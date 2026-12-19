@@ -19,6 +19,7 @@ import type { Database } from './db/database'
 import { loadFarmSpawn } from './farmSpawn'
 import { registerClientErrorRoute } from './http/clientErrorRoute'
 import { createHttpApp } from './http/createHttpApp'
+import { registerMailRoutes } from './http/mailRoutes'
 import { registerGiftRoute } from './http/friendRoutes'
 import { registerTrailRoute } from './http/trailRoute'
 import { attachGameRooms } from './rooms/attachGameRooms'
@@ -90,6 +91,7 @@ export async function startGameServer(
   const notices = new PlayerNotices()
   const friends = new FriendService(db, notices)
   const http = createHttpApp({ auth, accounts, friends, onError })
+  registerMailRoutes(http, auth, store)
   registerGiftRoute(http, auth, new GiftService({ friends, store, notices, now: clock.now }))
   const trails = new TrailService({
     db,

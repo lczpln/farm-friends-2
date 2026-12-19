@@ -356,7 +356,6 @@ export class MineScene extends Phaser.Scene {
       room,
       (text, icon) => this.hud.notify(this.toast, text, icon),
       (id) => this.audio.play(id),
-      () => this.bag.pulseButton(),
     )
     this.startMining(arrival)
     // A gift (#195), a reconnect or a lost blow: the room sends the doc again.

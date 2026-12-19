@@ -153,6 +153,8 @@ export class FarmTouch {
   /** The pan starts on empty ground only: not on a bubble, the HUD, a panel or Danilo's note. */
   startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {
     const p = this.parts
+    // A tab or row can destroy its own hit target before this pointer-up reaches the scene.
+    if (p.mailbox()?.isOpen) return true
     return over.some(
       (o) =>
         p.bubbles.owns(o) ||
@@ -316,6 +318,7 @@ export class FarmTouch {
     else if (choice.action === ACTION.travel || choice.action === ACTION.goHome)
       this.goThrough(doorOfTarget(p.map, choice.target))
     else if (choice.action === ACTION.growGarden) p.gardenGate()?.choose()
+    else if (choice.action === ACTION.openGift) p.walkTo(choice.tile.x, choice.tile.y, () => p.mailbox()?.openNext())
     else if (choice.action === ACTION.readLetter) {
       p.walkTo(choice.tile.x, choice.tile.y, () => p.mailbox()?.readNext())
     } else if (choice.action === ACTION.letters) p.walkTo(choice.tile.x, choice.tile.y, () => p.mailbox()?.showList())
@@ -410,10 +413,16 @@ export class FarmTouch {
     return target.target === `zone:${ZONE_KIND.plot}` ? this.plotTarget(target, cell.u, cell.v) : target
   }
 
-  /** The mailbox offers "Ler" while a letter is unread, else "Cartas" (#289). */
+  /** Only the owner sees what is waiting. The list is always available. */
   private mailboxTarget(target: Interactable): Interactable {
-    const hidden = this.parts.mailbox()?.hasUnread ? ACTION.letters : ACTION.readLetter
-    return { ...target, actions: target.actions.filter((action) => action !== hidden) }
+    const mailbox = this.parts.mailbox()
+    return {
+      ...target,
+      actions: target.actions.filter(
+        (action) =>
+          (action !== ACTION.openGift || mailbox?.hasGift) && (action !== ACTION.readLetter || mailbox?.hasUnread),
+      ),
+    }
   }
 
   /**
@@ -436,7 +445,10 @@ export class FarmTouch {
   /** A piece's owner bubbles on a visit; the mailbox only offers "Cartas", so a friend's unread letters stay unseen. */
   private visitorPieceTarget(target: Interactable): Interactable {
     if (target.target !== MAILBOX_TARGET) return target
-    return { ...target, actions: target.actions.filter((action) => action !== ACTION.readLetter) }
+    return {
+      ...target,
+      actions: target.actions.filter((action) => action !== ACTION.readLetter && action !== ACTION.openGift),
+    }
   }
 
   /** The room's plots, as a visitor sees the friend's farm. */

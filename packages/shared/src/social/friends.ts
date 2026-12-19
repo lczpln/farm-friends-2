@@ -79,8 +79,9 @@ export const SOCIAL_MSG = {
   friendRequest: 'friendRequest',
   /** server -> player: someone accepted your request (`FriendNotice`). */
   friendAccepted: 'friendAccepted',
-  /** server -> player: a friend sent you a gift, already in your Bolsa (`GiftNotice`, #195). */
+  /** server -> player: a friend sent you a gift, waiting in your mailbox (`GiftNotice`, #195). */
   giftReceived: 'giftReceived',
+  giftsWaiting: 'giftsWaiting',
 } as const
 
 export interface FriendNotice {
@@ -101,10 +102,7 @@ export interface GiftReply {
   giftsLeft: number
 }
 
-/** Told to the friend who got a gift (it is already in their Bolsa: the room sends their doc again). */
-export interface GiftNotice {
-  name: string
-  itemId: string
-  quality: number
-  qty: number
+export type GiftNotice = FriendNotice
+export interface GiftsWaitingNotice {
+  count: number
 }

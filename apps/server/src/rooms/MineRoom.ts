@@ -146,8 +146,10 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
       steps: new StepBudget(this.deps.now()),
       traveled: false,
       lastSeq: 0,
-      stopNotices: this.deps.notices.connect(
-        auth.playerId,
+      stopNotices: this.deps.notices.connectPlayer(
+        doc,
+        this.deps.store,
+        this.deps.now(),
         (type, message) => client.send(type, message),
         () => this.sendDoc(client, doc),
       ),
@@ -170,6 +172,7 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
 
   /** A dropped connection keeps its seat for a while: the client reconnects on its own and gets its doc again. */
   override onDrop(client: MineClient, code?: number): void {
+    client.userData?.stopNotices()
     if (client.userData?.traveled) return
     // The browser closed or left the page: nobody comes back on this seat, so others stop seeing the miner now.
     if (code === CloseCode.GOING_AWAY) return
@@ -180,7 +183,16 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
 
   override onReconnect(client: MineClient): void {
     const doc = this.deps.store.getPlayer(client.userData!.auth.playerId)
-    if (doc) this.sendDoc(client, doc)
+    if (doc) {
+      client.userData!.stopNotices = this.deps.notices.connectPlayer(
+        doc,
+        this.deps.store,
+        this.deps.now(),
+        (type, message) => client.send(type, message),
+        () => this.sendDoc(client, doc),
+      )
+      this.sendDoc(client, doc)
+    }
   }
 
   override onLeave(client: MineClient): void {

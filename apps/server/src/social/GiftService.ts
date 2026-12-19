@@ -1,8 +1,6 @@
 import {
-  checkGiftRoom,
   GIFT_REFUSAL,
   giftsLeft,
-  receiveGift,
   sendGift,
   SOCIAL_MSG,
   type EpochMs,
@@ -24,11 +22,6 @@ export interface GiftDeps {
   now: () => EpochMs
 }
 
-/**
- * Gifts between friends (#195). The server checks the friendship, the sender's Bolsa and the room in the friend's, moves the units from one doc to
- * the other in the GameStore (both kept in memory, online or not), and every room showing either player sends that
- * player's doc again; the friend also hears who sent what.
- */
 export class GiftService {
   constructor(private readonly deps: GiftDeps) {}
 
@@ -43,13 +36,21 @@ export class GiftService {
 
     // Nothing awaits between the check and the move: the docs cannot change in between.
     const at = now()
-    const refusal = checkGiftRoom(receiver, gift) ?? sendGift(sender, gift, at)
+    const refusal = sendGift(sender, gift, at)
     if (refusal) return { ok: false, refusal }
-    receiveGift(receiver, gift)
+    const live = notices.isConnected(friend.id)
+    receiver.gifts.waiting.push({
+      ...gift,
+      id: crypto.randomUUID(),
+      fromId: senderId,
+      fromName: senderName,
+      sentAt: at,
+      toldAt: live ? at : null,
+    })
     store.markPlayerDirty(senderId, friend.id)
     notices.docChanged(senderId)
     notices.docChanged(friend.id)
-    notices.notify(friend.id, SOCIAL_MSG.giftReceived, { name: senderName, ...gift } satisfies GiftNotice)
+    if (live) notices.notify(friend.id, SOCIAL_MSG.giftReceived, { name: senderName } satisfies GiftNotice)
     return { ok: true, value: { name: friend.name, giftsLeft: giftsLeft(sender, at) } }
   }
 }

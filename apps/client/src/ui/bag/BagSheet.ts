@@ -7,7 +7,7 @@ import {
   RECEIPT_FONT_INFO_KEY,
   RECEIPT_FONT_KEY,
 } from '../../constants/entry'
-import { bagFrameScene, bagPaperScene, HUD_SCENE } from '../../constants/entryArt'
+import { bagFrameScene, bagPaperScene } from '../../constants/entryArt'
 import {
   BAG_LAYER,
   BAG_SHEET,
@@ -22,6 +22,7 @@ import { fontMetrics } from '../atelierFont'
 import { iconFrame } from '../icons'
 import { countUp } from '../kit/feel'
 import { CountBadge } from '../kit/pressedSlot'
+import { addTabPaper, tabTop } from '../kit/tabPaper'
 import { WoodSheet } from '../kit/WoodSheet'
 import { formatReis } from '../formatReis'
 import { addScreenText } from '../paperSlice'
@@ -80,10 +81,6 @@ interface ReceiptText {
   kind: ReceiptPart['kind']
   text: Phaser.GameObjects.BitmapText
 }
-/** The open tab's frame of the tab picture: all but its rounded foot. */
-const OPEN_TAB_FRAME = 'aberta'
-/** Phaser's name for a texture's whole picture. */
-const WHOLE_FRAME = '__BASE'
 
 /**
  * The bag sheet (critique 04, Bolsa): a wood sheet (kit/WoodSheet) that rises out of the Bolsa's corner over a dimmed
@@ -305,7 +302,7 @@ export class BagSheet {
   private layout(x: number, y: number, a: number): void {
     const { tab } = BAG_SHEET
     // The open tab's foot covers the paper's top line, so tab and sheet are one piece of paper.
-    const openTop = this.paper.y + 1 - this.openTabHeight()
+    const openTop = tabTop(this.scene, this.paper.y, true)
 
     let tabX = x + tab.firstX
     this.tabs.forEach((parts, i) => {
@@ -440,33 +437,11 @@ export class BagSheet {
   }
 
   private makeTab(index: number): TabParts {
-    const { corner } = BAG_SHEET.tab
-    const frame = this.scene.textures.getFrame(HUD_SCENE.sheetTab, WHOLE_FRAME)
-    const paper = this.scene.add
-      .nineslice(0, 0, HUD_SCENE.sheetTab, WHOLE_FRAME, frame.width, frame.height, corner, corner, 0, 0)
-      .setOrigin(0, 0)
-      .setScrollFactor(0)
-      .setDepth(UI_DEPTH + BAG_LAYER.closedTab)
-      .setTint(BAG_SHEET.tab.closedTint)
+    const paper = addTabPaper(this.scene, false).setDepth(UI_DEPTH + BAG_LAYER.closedTab)
     paper.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
       if (index !== this.active) this.onTab(index)
     })
-    const openPaper = this.scene.add
-      .nineslice(
-        0,
-        0,
-        HUD_SCENE.sheetTab,
-        this.ensureOpenTabFrame(),
-        frame.width,
-        this.openTabHeight(),
-        corner,
-        corner,
-        0,
-        0,
-      )
-      .setOrigin(0, 0)
-      .setScrollFactor(0)
-      .setDepth(UI_DEPTH + BAG_LAYER.openTab)
+    const openPaper = addTabPaper(this.scene, true).setDepth(UI_DEPTH + BAG_LAYER.openTab)
     // The open tab takes taps too, so they never reach the ground under it.
     openPaper.setInteractive()
     const icon = this.scene.add
@@ -482,21 +457,6 @@ export class BagSheet {
       .setDepth(UI_DEPTH + BAG_LAYER.badge)
     const badge = new CountBadge(this.scene, UI_DEPTH + BAG_LAYER.badge + 1, { fontKey: COUNT_FONT_KEY })
     return { paper, openPaper, icon, title, titleIcon, badge }
-  }
-
-  /** The open tab's height: the tab picture without its rounded foot. */
-  private openTabHeight(): number {
-    // The whole picture's height (the texture's default frame may be the open tab's own frame once it is added).
-    return this.scene.textures.get(HUD_SCENE.sheetTab).getSourceImage().height - BAG_SHEET.tab.footRows
-  }
-
-  /** Adds (once) the tab picture's frame without its foot, and returns its name. */
-  private ensureOpenTabFrame(): string {
-    const texture = this.scene.textures.get(HUD_SCENE.sheetTab)
-    if (!texture.has(OPEN_TAB_FRAME)) {
-      texture.add(OPEN_TAB_FRAME, 0, 0, 0, texture.getSourceImage().width, this.openTabHeight())
-    }
-    return OPEN_TAB_FRAME
   }
 
   private setShown(shown: boolean): void {

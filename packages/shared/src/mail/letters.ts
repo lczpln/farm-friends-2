@@ -46,8 +46,6 @@ export function isUnlockId(value: unknown): value is UnlockId {
 export const LETTER_KIND = { unlock: 'unlock' } as const
 export type LetterKind = (typeof LETTER_KIND)[keyof typeof LETTER_KIND]
 
-/** The mailbox keeps this many letters; older ones drop (#289, my default). */
-export const MAILBOX_KEEP = 20
 /** A seal shows at most this many unlock icons side by side (#291 draws seals for 1 to 4). */
 export const LETTER_SEAL_MAX_ICONS = 4
 
@@ -83,22 +81,7 @@ export function deliverLetters(doc: PlayerDoc, now: EpochMs): Letter[] {
     readAt: null,
   }))
   doc.mailbox.push(...letters)
-  trimMailbox(doc)
   return letters
-}
-
-/**
- * Keeps the last MAILBOX_KEEP letters, dropping the oldest, but never a letter that still has to be read to open
- * something: an unread letter that opens the mine (#184) stays, or the player could never open it.
- */
-function trimMailbox(doc: PlayerDoc): void {
-  let over = doc.mailbox.length - MAILBOX_KEEP
-  if (over <= 0) return
-  doc.mailbox = doc.mailbox.filter((letter) => {
-    if (over <= 0 || isUnreadMineLetter(letter)) return true
-    over--
-    return false
-  })
 }
 
 /** Whether a letter announces this unlock. */
@@ -131,6 +114,7 @@ export function hasUnreadLetters(doc: PlayerDoc): boolean {
 export function readLetter(doc: PlayerDoc, id: string, now: EpochMs): boolean {
   const letter = doc.mailbox.find((kept) => kept.id === id)
   if (!letter) return false
+  doc.mailbox.splice(doc.mailbox.indexOf(letter), 1)
   letter.readAt ??= now
   if (letterOpens(letter, UNLOCK.mina)) doc.mineOpenedAt ??= now
   return true

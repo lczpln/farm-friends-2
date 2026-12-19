@@ -104,7 +104,6 @@ export class FarmUi {
       room,
       (text, icon) => this.hud.notify(this.toast, text, icon),
       (id) => this.audio.play(id),
-      () => this.bag.pulseButton(),
     )
     listenForVisits(
       room,

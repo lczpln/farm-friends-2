@@ -262,6 +262,15 @@ describe('upgradePlayerDoc', () => {
     expect(upgradePlayerDoc(v25).mine).toEqual({ day: 3, hits: { '1:2': 1 }, floor: 1, deepest: 1 })
   })
 
+  it('upgrades version 27 without resetting gifts sent today', () => {
+    const doc = playedDoc()
+    const sentToday = { day: 23, count: 3 }
+    expect(upgradePlayerDoc({ ...doc, v: 27, gifts: { sentToday } })).toEqual({
+      ...doc,
+      gifts: { sentToday, waiting: [] },
+    })
+  })
+
   it('upgrades a version 26 doc: the mine letter not read yet, the deepest floor the one they are on (#184)', () => {
     const v26: Record<string, unknown> = { ...playedDoc(), v: 26, mine: { day: 3, hits: {}, floor: 4 } }
     delete v26.mineOpenedAt

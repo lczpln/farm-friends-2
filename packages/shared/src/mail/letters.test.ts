@@ -18,7 +18,6 @@ import {
   deliverLetters,
   hasUnreadLetters,
   lettersNewestFirst,
-  MAILBOX_KEEP,
   queueLetter,
   readLetter,
   UNLOCK,
@@ -114,35 +113,36 @@ describe('reading', () => {
     const [letter] = deliverLetters(d, AFTER_MIDNIGHT)
     const read = runFarmCommand(farm(d, AFTER_MIDNIGHT + HOUR), { type: FARM_COMMAND.readLetter, id: letter!.id })
     expect(read.refusal).toBeNull()
-    expect(d.mailbox[0]!.readAt).toBe(AFTER_MIDNIGHT + HOUR)
+    expect(read.readMail).toEqual({ ...letter, readAt: AFTER_MIDNIGHT + HOUR })
+    expect(d.mailbox).toEqual([])
     readLetter(d, letter!.id, AFTER_MIDNIGHT + 2 * HOUR)
-    expect(d.mailbox[0]!.readAt).toBe(AFTER_MIDNIGHT + HOUR)
+    expect(letter!.readAt).toBe(AFTER_MIDNIGHT + HOUR)
     expect(unreadLetters(d)).toEqual([])
     const missing = runFarmCommand(farm(d, AFTER_MIDNIGHT), { type: FARM_COMMAND.readLetter, id: 'nada' })
     expect(missing.refusal).toBe(FARM_REFUSAL.noLetter)
   })
 
-  it('keeps the last 20 letters, newest first in the list', () => {
+  it('keeps all 25 letters, newest first in the list', () => {
     const d = doc()
-    for (let night = 0; night < MAILBOX_KEEP + 3; night++) {
+    for (let night = 0; night < 25; night++) {
       queueLetter(d, 'cedinho', night % 2 ? UNLOCK.ponte : UNLOCK.bancada, EVENING + night * DAY)
       deliverLetters(d, AFTER_MIDNIGHT + night * DAY)
     }
-    expect(d.mailbox).toHaveLength(MAILBOX_KEEP)
+    expect(d.mailbox).toHaveLength(25)
     const list = lettersNewestFirst(d)
-    expect(list[0]!.receivedAt).toBe(AFTER_MIDNIGHT + (MAILBOX_KEEP + 2) * DAY)
-    expect(list.at(-1)!.receivedAt).toBe(AFTER_MIDNIGHT + 3 * DAY)
+    expect(list[0]!.receivedAt).toBe(AFTER_MIDNIGHT + 24 * DAY)
+    expect(list.at(-1)!.receivedAt).toBe(AFTER_MIDNIGHT)
   })
 
-  it('never drops an unread letter that opens the mine, and drops it like any other once read (#184)', () => {
+  it('never drops an unread letter that opens the mine, and removes it once read (#184)', () => {
     const d = doc()
     queueLetter(d, 'cida', UNLOCK.mina, EVENING)
     const [mine] = deliverLetters(d, AFTER_MIDNIGHT)
-    for (let night = 1; night <= MAILBOX_KEEP + 2; night++) {
+    for (let night = 1; night <= 24; night++) {
       queueLetter(d, 'cedinho', night % 2 ? UNLOCK.ponte : UNLOCK.bancada, EVENING + night * DAY)
       deliverLetters(d, AFTER_MIDNIGHT + night * DAY)
     }
-    expect(d.mailbox).toHaveLength(MAILBOX_KEEP)
+    expect(d.mailbox).toHaveLength(25)
     expect(d.mailbox[0]!.id).toBe(mine!.id)
     expect(hasUnreadMineLetter(d)).toBe(true)
     readLetter(d, mine!.id, AFTER_MIDNIGHT + 30 * DAY)

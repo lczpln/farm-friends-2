@@ -21,8 +21,9 @@ export const GIFT_TEXT = {
   /** Beside the faint Presentear once today's gifts are spent (critic r1). */
   spent: (most: number) => `${most}/${most}`,
   sent: (name: string) => `Presente enviado a ${name}`,
-  /** To the friend, with the item's icon after the count. */
-  received: (name: string, qty: number) => `${name} te mandou ${qty}`,
+  received: (name: string) => name + ' te mandou um presente',
+  waiting: (count: number) =>
+    count === 1 ? 'Chegou presente no correio' : 'Chegaram ' + count + ' presentes no correio',
   /** No gifts left today (the friends list's button is faint then). */
   noneLeft: 'Volta amanhã',
   emptyBag: 'Nada para dar',
@@ -34,7 +35,6 @@ export const GIFT_REFUSAL_TEXT: Record<GiftRefusal, string> = {
   [GIFT_REFUSAL.badQty]: 'Quantidade inválida',
   [GIFT_REFUSAL.notInBag]: 'Isso não está mais na Bolsa',
   [GIFT_REFUSAL.dailyLimit]: GIFT_TEXT.noneLeft,
-  [GIFT_REFUSAL.friendBagFull]: 'A Bolsa do amigo está cheia',
 }
 export const GIFT_REFUSAL_FALLBACK = 'Não deu para enviar'
 
@@ -73,4 +73,35 @@ export const GIFT_FEEL = {
   offTop: atDensity(24),
   flyMs: 520,
   arc: atDensity(28),
+} as const
+
+export const GIFT_OPEN = {
+  scale: 3,
+  arc: atDensity(26),
+  riseMs: 300,
+  squashMs: 90,
+  bob: atDensity(3),
+  bobMs: 620,
+  wobble: [4, 7, 10],
+  wobbleMs: 120,
+  swell: 1.15,
+  swellMs: 100,
+  itemScale: 2,
+  popMs: 260,
+  overshoot: 1.3,
+  float: atDensity(12),
+  countMs: 400,
+  holdMs: 700,
+  senderY: atDensity(44),
+  countY: atDensity(17),
+  starY: atDensity(32),
+  starGap: atDensity(8),
+  nameWidth: atDensity(112),
+  starScale: 0.6,
+  headGap: atDensity(14),
+  shake: atDensity(4),
+  shakeMs: 60,
+  refusalMs: 580,
+  burstRadius: atDensity(44),
+  maxCopies: 3,
 } as const

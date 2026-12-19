@@ -102,8 +102,10 @@ export abstract class TrailRoom extends Room<{ state: TrailRoomState; client: Tr
       auth,
       steps: new StepBudget(this.deps.now()),
       traveled: false,
-      stopNotices: this.deps.notices.connect(
-        auth.playerId,
+      stopNotices: this.deps.notices.connectPlayer(
+        doc,
+        this.deps.store,
+        this.deps.now(),
         (type, message) => client.send(type, message),
         () => this.sendDoc(client, doc),
       ),
@@ -127,6 +129,7 @@ export abstract class TrailRoom extends Room<{ state: TrailRoomState; client: Tr
 
   /** A dropped connection keeps its seat for a while: the client reconnects on its own and gets its doc again. */
   override onDrop(client: TrailClient, code?: number): void {
+    client.userData?.stopNotices()
     if (client.userData?.traveled || code === CloseCode.GOING_AWAY) return
     const farmer = this.state.farmers.get(client.sessionId)
     if (farmer) farmer.moving = false
@@ -135,7 +138,16 @@ export abstract class TrailRoom extends Room<{ state: TrailRoomState; client: Tr
 
   override onReconnect(client: TrailClient): void {
     const doc = this.deps.store.getPlayer(client.userData!.auth.playerId)
-    if (doc) this.sendDoc(client, doc)
+    if (doc) {
+      client.userData!.stopNotices = this.deps.notices.connectPlayer(
+        doc,
+        this.deps.store,
+        this.deps.now(),
+        (type, message) => client.send(type, message),
+        () => this.sendDoc(client, doc),
+      )
+      this.sendDoc(client, doc)
+    }
   }
 
   override onLeave(client: TrailClient): void {

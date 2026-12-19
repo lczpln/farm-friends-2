@@ -391,7 +391,6 @@ export class VillageScene extends Phaser.Scene {
       room,
       (text, icon) => this.hud.notify(this.toast, text, icon),
       (id) => this.audio.play(id),
-      () => this.bag.pulseButton(),
     )
     // A gift (#195) changes the doc outside the village's own answers: the room sends it again.
     onRoomMessage<DocMessage>(room, FARM_MSG.doc, (message) => {

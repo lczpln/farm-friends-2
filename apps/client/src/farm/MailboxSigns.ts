@@ -18,6 +18,7 @@ export class MailboxSigns {
   private readonly bob: Phaser.Tweens.Tween
   private hop: Phaser.Time.TimerEvent | undefined
   private waiting = false
+  private gift = false
   private restY = 0
 
   constructor(
@@ -71,8 +72,13 @@ export class MailboxSigns {
    * A letter is unread, or none is. `animate` when it changed while the farm is on screen: the balloon pops in, or
    * pops away; otherwise the signs just stand as they are (entering the farm).
    */
-  set(unread: boolean, animate: boolean): void {
-    if (unread === this.waiting) return
+  set(unread: boolean, animate: boolean, gift: boolean): void {
+    if (unread === this.waiting && this.gift === gift) return
+    this.gift = gift
+    if (unread) {
+      const frame = iconFrame(this.scene, gift ? MAILBOX.balloon.gift : MAILBOX.balloon.icon)
+      for (const icon of this.balloon.list as Phaser.GameObjects.Image[]) icon.setFrame(frame)
+    }
     this.waiting = unread
     const { frames } = MAILBOX
     this.mailbox.setFrame(unread ? frames.flagUp : frames.flagDown)

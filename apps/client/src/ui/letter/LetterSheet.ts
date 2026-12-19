@@ -1,22 +1,37 @@
-import type { CharacterBody, Letter } from '@ff2/shared'
+import type { CharacterBody, Letter, MailEntry, GiftMail, ReadMail } from '@ff2/shared'
 import Phaser from 'phaser'
 import { BUTTON_FONT_KEY, ICONS_KEY, TIMING } from '../../constants/entry'
 import { LETTER_SCENE, letterSealScene, LETTER_ART } from '../../constants/entryArt'
 import { SOUND } from '../../constants/audio'
-import { LETTER_DEPTH, LETTER_LOOK, LETTER_TEXT, unlockDetail } from '../../constants/mailbox'
-import { CONTINUE_MARK, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
-import { iconFrame } from '../icons'
+import { MAILBOX, LETTER_DEPTH, LETTER_LOOK, LETTER_TEXT, unlockDetail } from '../../constants/mailbox'
+import { BAG_SHEET, PAPER_LABEL, QUALITY_STAR_ICON, CONTINUE_MARK, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
+import { GIFT_ICON } from '../../constants/gifts'
+import { addSender } from '../gift/GiftOpening'
+import type { FriendPortraits } from '../friends/FriendPortraits'
+import { addTabPaper, tabTop } from '../kit/tabPaper'
+import { MailHistory } from './MailHistory'
+import { addIcon, iconFrame } from '../icons'
 import { cutToWidth, letterDate, letterNews, letterPages, letterWords, senderName } from './letterText'
 import { npcHead } from './npcHead'
 
 /** What the sheet needs from the game. */
 export interface LetterSheetParts {
+  portraits: FriendPortraits
   body: () => CharacterBody
   /** The player's character name for the greeting, when known. */
   playerName: () => string | undefined
   play: (id: string) => void
   /** The sound of a letter opening (`carta`). */
   openSound: string
+}
+
+interface Listing {
+  inbox: () => MailEntry[]
+  onPick: (entry: MailEntry, back: (mail?: ReadMail) => void) => void
+  tab: 'inbox' | 'archive'
+  inboxPage: number
+  archivePage: number
+  advance?: boolean
 }
 
 /**
@@ -29,6 +44,7 @@ export interface LetterSheetParts {
 export class LetterSheet {
   private readonly dim: Phaser.GameObjects.Rectangle
   private readonly sheet: Phaser.GameObjects.Container
+  private readonly behind: Phaser.GameObjects.Container
   /** The paper's top piece and its foot: a list shorter than the paper shows its top and bottom, the fold left out. */
   private readonly paper: Phaser.GameObjects.Image
   private readonly paperFoot: Phaser.GameObjects.Image
@@ -62,10 +78,14 @@ export class LetterSheet {
     this.paper = scene.add.image(0, 0, LETTER_SCENE.paper).setOrigin(0.5, 0)
     this.paperFoot = scene.add.image(0, 0, LETTER_SCENE.paper).setOrigin(0.5, 1)
     this.paperHit = scene.add.zone(0, 0, this.paper.width, this.paper.height)
-    this.paperHit.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.onPaperTap())
+    this.paperHit
+      .setScrollFactor(0)
+      .setInteractive()
+      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.onPaperTap())
+    this.behind = scene.add.container(0, 0)
     this.content = scene.add.container(0, 0)
     this.sheet = scene.add
-      .container(0, 0, [this.paper, this.paperFoot, this.paperHit, this.content])
+      .container(0, 0, [this.behind, this.paper, this.paperFoot, this.paperHit, this.content])
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + LETTER_DEPTH.paper)
       .setVisible(false)
@@ -76,7 +96,12 @@ export class LetterSheet {
   }
 
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return gameObject === this.dim || gameObject === this.paperHit || this.content.exists(gameObject)
+    return (
+      gameObject === this.dim ||
+      gameObject === this.paperHit ||
+      this.content.exists(gameObject) ||
+      gameObject.parentContainer?.parentContainer === this.content
+    )
   }
 
   /** Opens one letter; `onClosed` runs when it is folded away. */
@@ -87,11 +112,44 @@ export class LetterSheet {
     this.unfold(onClosed)
   }
 
-  /** Opens the kept letters, newest first; a tap on one calls `onPick` (the list closes first). */
-  showList(letters: readonly Letter[], onPick: (letter: Letter) => void): void {
-    this.listing = { letters, onPick, page: 0 }
-    this.fillList()
+  remember(mail: ReadMail): void {
+    this.history.remember(mail)
+  }
+
+  showList(inbox: Listing['inbox'], onPick: Listing['onPick']): void {
+    this.listing = { inbox, onPick, tab: inbox().length ? 'inbox' : 'archive', inboxPage: 0, archivePage: 0 }
     this.unfold(undefined)
+    this.fillList()
+  }
+
+  showReceipt(gift: GiftMail, back: () => void): void {
+    this.listing = undefined
+    this.clear()
+    this.fitPaper(LETTER_LOOK.list.rowHeight * 4)
+    const y = this.box.top + LETTER_LOOK.headAt.y
+    const sender = this.scene.add.container(0, y)
+    addSender(
+      this.scene,
+      this.parts.portraits,
+      sender,
+      gift.fromName,
+      this.box.left + LETTER_LOOK.headAt.x,
+      0,
+      LETTER_LOOK.headRadius,
+    )
+    const name = this.scene.add
+      .bitmapText(this.box.left + LETTER_LOOK.headAt.x * 2, 0, LABEL_FONT_KEY, LETTER_TEXT.from(gift.fromName))
+      .setOrigin(0, 0.5)
+    fitWidth(name, this.box.width - LETTER_LOOK.headAt.x * 2 - LETTER_LOOK.padding)
+    sender.add(name)
+    const box = addIcon(this.scene, -50, 4, GIFT_ICON.gift).setScale(2)
+    const split = Math.round(box.height * 0.48)
+    box.setCrop(0, split, box.width, box.height - split)
+    const lid = addIcon(this.scene, -60, -6, GIFT_ICON.gift).setScale(2).setAngle(-20).setCrop(0, 0, box.width, split)
+    this.content.add([sender, box, lid])
+    this.addItem(gift, 28, 4, 1.5)
+    this.stamp(LETTER_TEXT.stamp(letterDate(gift.readAt!)), 22, 66, 1)
+    this.unfold(back)
   }
 
   /** Folds the sheet away. */
@@ -122,7 +180,8 @@ export class LetterSheet {
   }
 
   /** The list on show: its letters, what a pick does, and the page. */
-  private listing: { letters: readonly Letter[]; onPick: (letter: Letter) => void; page: number } | undefined
+  private listing?: Listing
+  private readonly history = new MailHistory()
 
   private onPaperTap(): void {
     // On the list, rows and arrows take their own taps; the paper around them does nothing.
@@ -178,6 +237,7 @@ export class LetterSheet {
     this.paper.setY(top)
     this.paperFoot.setY(top + shown)
     this.paperHit.setSize(this.paper.width, shown).setY(0)
+    ;(this.paperHit.input?.hitArea as Phaser.Geom.Rectangle | undefined)?.setSize(this.paper.width, shown)
     if (shown >= whole) {
       this.paper.setCrop()
       this.paperFoot.setVisible(false)
@@ -290,37 +350,233 @@ export class LetterSheet {
     return seal
   }
 
-  private fillList(): void {
+  private fillList(slide = false, moved?: { entry: MailEntry; row: number }): void {
     const listing = this.listing
-    if (!listing) return
+    if (!listing || !this.open) return
     const fill = this.clear()
-    const look = LETTER_LOOK
-    const { list } = look
-    const pages = Math.max(1, Math.ceil(listing.letters.length / list.rows))
-    const shown = listing.letters.slice(listing.page * list.rows, (listing.page + 1) * list.rows)
-    // The paper fits the rows: never fewer than minRows, and every page as tall as a full one when there are pages.
-    const rowCount = pages > 1 ? list.rows : Math.max(list.minRows, shown.length)
-    this.fitPaper(list.top + rowCount * list.rowHeight + look.padding)
+    const { list, padding } = LETTER_LOOK
+    const archive = listing.tab === 'archive'
+    const inbox = listing.inbox()
+    const entries = archive ? this.history.entries : inbox
+    const pages = Math.max(1, Math.ceil(entries.length / list.rows))
+    const key = archive ? 'archivePage' : 'inboxPage'
+    if (archive && listing.advance && !this.history.failed && !this.history.loading) {
+      if (listing.archivePage + 1 < pages) listing.archivePage++
+      listing.advance = false
+    }
+    listing[key] = Math.min(listing[key], pages - 1)
+    const page = listing[key]
+    if (archive && !this.history.loading && !this.history.failed && this.history.next !== null && page >= pages - 2)
+      this.loadPage()
+    const failedPage = archive && this.history.failed && listing.advance
+    const shown = failedPage ? [] : entries.slice(page * list.rows, (page + 1) * list.rows)
+    this.fitPaper(list.top + list.rows * list.rowHeight + padding)
     const { left, top, width } = this.box
     const title = this.scene.add
-      .bitmapText(0, top + look.padding, BUTTON_FONT_KEY, LETTER_TEXT.listTitle)
+      .bitmapText(0, top + padding, BUTTON_FONT_KEY, LETTER_TEXT.listTitle)
       .setOrigin(0.5, 0)
       .setTintMode(Phaser.TintModes.FILL)
-      .setTint(look.ink)
+      .setTint(LETTER_LOOK.ink)
     this.content.add(title)
-    shown.forEach((letter, i) => {
-      const rowY = top + list.top + list.rowHeight * i + Math.round(list.rowHeight / 2)
-      this.addRow(letter, left, rowY, width, fill, () => {
+    const { padX, iconGap, gap: tabGap } = BAG_SHEET.tab
+    const closedWidth = 2 * padX + PAPER_LABEL.iconSize
+    const titleSpace = width - 2 * closedWidth - tabGap - iconGap
+    const inboxTab = this.tab(listing, 'inbox', left, titleSpace, inbox.length)
+    const readTab = this.tab(listing, 'archive', left + inboxTab.width + tabGap, titleSpace, 0)
+    const rowY = (i: number) => top + list.top + list.rowHeight * (i + 0.5)
+    const rowStart = this.content.length
+    shown.forEach((entry, i) => {
+      const tap = () => {
+        if (!this.open) return
         this.close()
-        listing.onPick(letter)
-      })
+        this.listing = undefined
+        listing.onPick(entry, (mail) => {
+          if (mail) this.remember(mail)
+          this.listing = listing
+          this.unfold(undefined)
+          this.fillList(false, mail ? { entry, row: i } : undefined)
+        })
+      }
+      if (entry.kind === 'gift') this.addGiftRow(entry, rowY(i), tap)
+      else this.addRow(entry, left, rowY(i), width, fill, tap)
     })
-    if (shown.length === 0) {
-      this.content.add(
-        this.scene.add.bitmapText(0, top + list.top, LABEL_FONT_KEY, LETTER_TEXT.empty).setOrigin(0.5, 0),
+    if (!shown.length) {
+      if (archive && this.history.loading) {
+        for (let i = 0; i < list.rows; i++)
+          this.content.add(
+            this.scene.add.rectangle(
+              0,
+              rowY(i),
+              width - 2 * padding,
+              list.rowHeight - list.rowShade.gap,
+              LETTER_LOOK.ink,
+              list.rowShade.alpha,
+            ),
+          )
+      } else {
+        const message = archive ? (this.history.failed ? LETTER_TEXT.failed : LETTER_TEXT.emptyRead) : LETTER_TEXT.empty
+        const text = this.scene.add.bitmapText(0, 0, LABEL_FONT_KEY, message).setOrigin(0.5)
+        text.setScale(Math.min(1, (width - 2 * padding) / text.width))
+        this.content.add(text)
+      }
+    }
+    if (slide) {
+      for (const object of this.content.list.slice(rowStart)) {
+        const part = object as Phaser.GameObjects.Image
+        const x = part.x
+        part.x += archive ? padding : -padding
+        this.scene.tweens.add({ targets: part, x, ease: 'Quad.easeOut', duration: list.switchMs })
+      }
+    }
+    if (pages > 1 || (archive && this.history.next !== null)) this.addArrows(listing, pages, title.y + title.height / 2)
+    if (moved) {
+      const proxy = this.scene.add.container(0, rowY(moved.row))
+      const label = moved.entry.kind === 'gift' ? LETTER_TEXT.gift(moved.entry.fromName) : senderName(moved.entry)
+      const text = this.scene.add.bitmapText(0, 0, LABEL_FONT_KEY, label).setOrigin(0.5)
+      fitWidth(text, width - 2 * padding)
+      proxy.add([this.scene.add.rectangle(0, 0, width - 2 * padding, list.rowHeight, 0xf9dfb7), text])
+      this.content.add(proxy)
+      this.scene.tweens.add({
+        targets: proxy,
+        x: readTab.x,
+        y: readTab.y,
+        scale: 0.2,
+        alpha: 0,
+        delay: LETTER_LOOK.motion.inMs,
+        duration: list.switchMs * 2,
+        ease: 'Quad.easeIn',
+        onComplete: () => {
+          if (!readTab.active) return
+          this.scene.tweens.add({
+            targets: readTab,
+            y: readTab.y - BAG_SHEET.tab.closedDrop,
+            duration: MAILBOX.hop.stretchMs,
+            yoyo: true,
+          })
+        },
+      })
+    }
+  }
+
+  private loadPage(): void {
+    if (this.history.loading) return
+    void this.history.load().then(() => {
+      if (this.sheet.active && this.listing?.tab === 'archive' && this.open) this.fillList()
+    })
+  }
+
+  private tab(
+    listing: Listing,
+    id: Listing['tab'],
+    left: number,
+    titleSpace: number,
+    count: number,
+  ): Phaser.GameObjects.Container {
+    const active = listing.tab === id
+    const { padX, iconGap } = BAG_SHEET.tab
+    const size = PAPER_LABEL.iconSize
+    const text = this.scene.add.bitmapText(padX + size + iconGap, 0, LABEL_FONT_KEY, LETTER_TEXT[id]).setOrigin(0, 0.5)
+    text.setScale(LETTER_LOOK.list.tabScale).setVisible(active)
+    const width = 2 * padX + size + (active ? iconGap + Math.min(titleSpace, Math.ceil(text.displayWidth)) : 0)
+    const top = tabTop(this.scene, this.box.top, active)
+    const middle = Math.round((tabTop(this.scene, this.box.top, false) + this.box.top) / 2)
+    const tab = this.scene.add.container(left + Math.round(width / 2), middle).setSize(width, this.box.top - top)
+    const x = left - tab.x
+    const bg = addTabPaper(this.scene, active, width)
+    if (active) tab.add(bg.setPosition(x, top - middle))
+    else this.behind.add(bg.setPosition(left, top))
+    const hit = this.scene.add.rectangle(left, top, width, this.box.top - top, 0, 0).setOrigin(0)
+    hit
+      .setScrollFactor(0)
+      .setInteractive()
+      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+        if (active) return
+        listing.tab = id
+        this.parts.play(SOUND.tap)
+        this.fillList(true)
+      })
+    text.x += x
+    const iconX = x + padX + size / 2
+    tab.add([addIcon(this.scene, iconX, 0, 'carta'), text])
+    if (id === 'archive') {
+      tab.add(
+        addIcon(this.scene, iconX + size / 4, size / 4, 'confirmar')
+          .setScale(0.6)
+          .setTint(0x397c43),
       )
     }
-    if (pages > 1) this.addArrows(listing, pages, title.y + Math.round(title.height / 2))
+    if (count) {
+      const { pipRadius: r, pipMaxWidth } = LETTER_LOOK.list
+      const amount = this.scene.add.bitmapText(0, 0, BUTTON_FONT_KEY, count > 99 ? '99+' : String(count)).setOrigin(0.5)
+      amount.setScale(Math.min(0.5, (pipMaxWidth - iconGap) / amount.width))
+      const w = Math.max(2 * r, Math.ceil(amount.displayWidth + iconGap))
+      const pip = this.scene.add.container(iconX + size / 2 - w / 2, size / 2 - r)
+      const band = this.scene.add.graphics().fillStyle(LETTER_LOOK.list.unreadDot.colour).lineStyle(1, LETTER_LOOK.ink)
+      band.fillRoundedRect(-w / 2, -r, w, 2 * r, r).strokeRoundedRect(-w / 2, -r, w, 2 * r, r)
+      pip.add([band, amount])
+      tab.add(pip)
+    }
+    this.content.add([tab, hit])
+    return tab
+  }
+
+  private addGiftRow(gift: GiftMail, y: number, onTap: () => void): void {
+    const { list, padding, gap } = LETTER_LOOK
+    const { left, width } = this.box
+    const hit = this.scene.add.rectangle(
+      0,
+      y,
+      width - 2 * padding,
+      list.rowHeight - list.rowShade.gap,
+      LETTER_LOOK.ink,
+      list.rowShade.alpha,
+    )
+    hit.setScrollFactor(0).setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onTap)
+    this.content.add(hit)
+    const x = left + padding + list.headRadius
+    const start = x + list.headRadius + gap
+    const available = width / 2 - padding - start
+    const name = this.scene.add
+      .bitmapText(start, y - list.lineGap / 2, LABEL_FONT_KEY, LETTER_TEXT.gift(gift.fromName))
+      .setOrigin(0, 1)
+    const date = this.scene.add.bitmapText(start, y + list.lineGap / 2, LABEL_FONT_KEY, letterDate(gift.receivedAt))
+    this.content.add([name, date])
+    if (gift.readAt === null) {
+      this.content.add(addIcon(this.scene, x, y, GIFT_ICON.gift))
+      name.setScale(Math.min(1, available / name.width))
+    } else {
+      const portrait = this.scene.add.container(x, y)
+      this.content.add(portrait)
+      addSender(this.scene, this.parts.portraits, portrait, gift.fromName, 0, 0, list.headRadius)
+      date
+        .setOrigin(1, 1)
+        .setPosition(width / 2 - padding, y - list.lineGap / 2)
+        .setScale(0.75)
+      name.setScale(Math.min(1, (available - date.displayWidth - gap) / name.width))
+      this.addItem(gift, start + gap, y + list.rowHeight / 4, 0.65)
+      this.stamp(LETTER_TEXT.collected, width / 2 - padding - 38, y + list.rowHeight / 4, 0.7)
+    }
+  }
+
+  private addItem(gift: GiftMail, x: number, y: number, scale: number): void {
+    const item = addIcon(this.scene, x, y, gift.itemId).setScale(scale)
+    const amount = this.scene.add
+      .bitmapText(x + item.displayWidth / 2 + 4, y, LABEL_FONT_KEY, String(gift.qty))
+      .setOrigin(0, 0.5)
+    this.content.add([item, amount])
+    for (let i = 0; i < gift.quality; i++)
+      this.content.add(addIcon(this.scene, amount.x + amount.width + 8 + i * 10, y, QUALITY_STAR_ICON).setScale(0.4))
+  }
+
+  private stamp(text: string, x: number, y: number, scale: number): void {
+    const { stampAngle, stampColour } = LETTER_LOOK.list
+    const label = this.scene.add
+      .bitmapText(0, 0, LABEL_FONT_KEY, text)
+      .setOrigin(0.5)
+      .setTintMode(Phaser.TintModes.FILL)
+      .setTint(stampColour)
+    const mark = this.scene.add.rectangle(0, 0, label.width + 10, label.height + 4).setStrokeStyle(2, stampColour)
+    this.content.add(this.scene.add.container(x, y, [mark, label]).setAngle(stampAngle).setScale(scale))
   }
 
   /** One kept letter: the sender's head (a red dot while unread), their name and the date, the news; tappable. */
@@ -329,6 +585,7 @@ export class LetterSheet {
     // A light ink band: where to tap (fill alpha only, so it keeps its input).
     const hit = this.scene.add
       .rectangle(0, y, width - 2 * padding, list.rowHeight - list.rowShade.gap, LETTER_LOOK.ink, list.rowShade.alpha)
+      .setScrollFactor(0)
       .setInteractive()
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onTap)
     this.content.add(hit)
@@ -365,18 +622,32 @@ export class LetterSheet {
     const { list, padding } = LETTER_LOOK
     const { left, width } = this.box
     const turn = (step: number) => {
-      listing.page = (listing.page + step + pages) % pages
       this.parts.play(SOUND.tap)
+      if (
+        listing.tab === 'archive' &&
+        ((this.history.failed && !this.history.entries.length) ||
+          (step > 0 && listing.archivePage === pages - 1 && this.history.next !== null))
+      ) {
+        listing.advance = this.history.entries.length > 0
+        this.scene.tweens.add({ targets: next, angle: 12, yoyo: true, repeat: 1, duration: list.switchMs / 2 })
+        this.loadPage()
+        return
+      }
+      listing.advance = false
+      const key = listing.tab === 'archive' ? 'archivePage' : 'inboxPage'
+      listing[key] = (listing[key] + step + pages) % pages
       this.fillList()
     }
     const back = this.scene.add.image(left + padding, y, ICONS_KEY, iconFrame(this.scene, list.arrowIcons.back))
     const next = this.scene.add.image(left + width - padding, y, ICONS_KEY, iconFrame(this.scene, list.arrowIcons.next))
     back
       .setOrigin(0, 0.5)
+      .setScrollFactor(0)
       .setInteractive()
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => turn(-1))
     next
       .setOrigin(1, 0.5)
+      .setScrollFactor(0)
       .setInteractive()
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => turn(1))
     this.content.add([back, next])
@@ -405,6 +676,7 @@ export class LetterSheet {
   private clear(): number {
     this.blink?.remove()
     this.blink = undefined
+    this.behind.removeAll(true)
     this.content.removeAll(true)
     return ++this.fillId
   }

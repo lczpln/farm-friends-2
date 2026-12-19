@@ -1,3 +1,6 @@
+import { SOCIAL_MSG, type PlayerDoc, type GiftsWaitingNotice } from '@ff2/shared'
+import type { GameStore } from '../store/GameStore'
+
 /** Sends one notice to one connection (a room client's `send`). */
 export type NoticeSender = (type: string, message: unknown) => void
 
@@ -33,6 +36,18 @@ export class PlayerNotices {
       set.delete(connection)
       if (set.size === 0 && this.senders.get(playerId) === set) this.senders.delete(playerId)
     }
+  }
+
+  /** An offline delivery is announced by the first seat to connect, including a returning seat. */
+  connectPlayer(doc: PlayerDoc, store: GameStore, now: number, send: NoticeSender, resend: DocResender): () => void {
+    const stop = this.connect(doc.id, send, resend)
+    const gifts = doc.gifts.waiting.filter((gift) => gift.toldAt === null)
+    if (gifts.length) {
+      send(SOCIAL_MSG.giftsWaiting, { count: gifts.length } satisfies GiftsWaitingNotice)
+      for (const gift of gifts) gift.toldAt = now
+      store.markPlayerDirty(doc.id)
+    }
+    return stop
   }
 
   /** Whether the player holds a seat in any room right now (farm, village, mine, a friend's farm). */

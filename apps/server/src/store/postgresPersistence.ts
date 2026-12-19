@@ -1,8 +1,8 @@
-import { upgradePlayerDoc, type PlayerDoc, type VersionedDoc } from '@ff2/shared'
-import { sql } from 'drizzle-orm'
+import { MAIL_PAGE_SIZE, type ReadMail, upgradePlayerDoc, type PlayerDoc, type VersionedDoc } from '@ff2/shared'
+import { and, desc, eq, sql } from 'drizzle-orm'
 import { SAVE_CHUNK_SIZE } from '../config/constants'
 import type { Database } from '../db/database'
-import { playerDocs, worldDocs } from '../db/schema'
+import { playerDocs, readMail, worldDocs } from '../db/schema'
 import type { StoreChanges, StorePersistence, StoreSnapshot } from './GameStore'
 
 /** Reads a stored world doc of any known version as the current one (one upgrader per key). */
@@ -19,6 +19,29 @@ export function createPostgresPersistence(db: Database, worldUpgraders: WorldDoc
   return {
     loadAll: () => loadAll(db, worldUpgraders),
     save: (changes) => save(db, changes),
+    readMail: async (playerId, before) => {
+      // Millisecond ties are common in old saves. Order ASCII ids the same way as the pending list.
+      const key = sql`${readMail.id} collate "C"`
+      const older = before
+        ? sql`(${readMail.readAt}, ${key}) < (${new Date(before.readAt).toISOString()}::timestamptz, ${before.id})`
+        : undefined
+      const rows = await db
+        .select()
+        .from(readMail)
+        .where(and(eq(readMail.playerId, playerId), older))
+        .orderBy(desc(readMail.readAt), desc(key))
+        .limit(MAIL_PAGE_SIZE + 1)
+      return rows.map(
+        (row) =>
+          ({
+            ...row.entry,
+            id: row.id,
+            kind: row.kind,
+            receivedAt: row.receivedAt.getTime(),
+            readAt: row.readAt.getTime(),
+          }) as ReadMail,
+      )
+    },
   }
 }
 
@@ -55,6 +78,18 @@ async function save(db: Database, changes: StoreChanges): Promise<void> {
       await tx.execute(mirrorPlayers(chunk))
     }
 
+    const archive = changes.mail ?? []
+    for (let start = 0; start < archive.length; start += SAVE_CHUNK_SIZE) {
+      await tx
+        .insert(readMail)
+        .values(
+          archive.slice(start, start + SAVE_CHUNK_SIZE).map(({ playerId, mail }) => {
+            const { id, kind, receivedAt, readAt, ...entry } = mail
+            return { playerId, id, kind, receivedAt: new Date(receivedAt), readAt: new Date(readAt), entry }
+          }),
+        )
+        .onConflictDoNothing()
+    }
     if (worldEntries.length > 0) {
       await tx
         .insert(worldDocs)

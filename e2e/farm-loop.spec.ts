@@ -129,7 +129,7 @@ test('a letter in the mailbox: the flag and balloon show it, Ler opens it, readi
   await page.waitForFunction(() => window.__ff2!.mailbox().letterWaits)
   await tapTile(page, MAILBOX_TAP[0], MAILBOX_TAP[1])
   await page.waitForFunction(() => window.__ff2!.bubbleOptions().some((o) => o.action === 'read-letter'))
-  expect(await api(page, () => window.__ff2!.bubbleOptions().map((o) => o.action))).not.toContain('letters')
+  expect(await api(page, () => window.__ff2!.bubbleOptions().map((o) => o.action))).toContain('letters')
   const read = await bubbleOf(page, 'read-letter')
   await page.mouse.click(read.x, read.y)
   const middle = await tileOnPage(page, BY_THE_MAILBOX[0], BY_THE_MAILBOX[1])

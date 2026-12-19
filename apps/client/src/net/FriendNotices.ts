@@ -1,8 +1,8 @@
-import { SOCIAL_MSG, type FriendNotice, type GiftNotice } from '@ff2/shared'
+import { SOCIAL_MSG, type FriendNotice, type GiftNotice, type GiftsWaitingNotice } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
 import { FRIENDS_ICON, FRIENDS_TEXT } from '../constants/friends'
-import { GIFT_TEXT } from '../constants/gifts'
+import { GIFT_ICON, GIFT_TEXT } from '../constants/gifts'
 import { FriendBook } from '../state/FriendBook'
 import { onRoomMessage, type ListenableRoom } from './onRoomMessage'
 
@@ -17,8 +17,6 @@ export function listenForFriends(
   /** Shows a notice where the player looks (over the friends sheet while it is open). */
   notify: (text: string, iconId: string) => void,
   play: (id: string) => void,
-  /** A friend's gift landed in the Bolsa (#195): its button hops and wears its green pip. */
-  onGift: () => void,
 ): void {
   const book = FriendBook.of(scene.game)
   void book.refresh()
@@ -30,10 +28,28 @@ export function listenForFriends(
   }
   onRoomMessage<FriendNotice>(room, SOCIAL_MSG.friendRequest, ({ name }) => tell(FRIENDS_TEXT.wantsFriend(name)))
   onRoomMessage<FriendNotice>(room, SOCIAL_MSG.friendAccepted, ({ name }) => tell(FRIENDS_TEXT.acceptedYou(name)))
-  // The gift is already in the Bolsa (the room sends the doc again); the notice shows what came, its icon after it.
-  onRoomMessage<GiftNotice>(room, SOCIAL_MSG.giftReceived, ({ name, itemId, qty }) => {
-    notify(GIFT_TEXT.received(name, qty), itemId)
-    play(SOUND.notification)
-    onGift()
-  })
+  const gifts = giftNotices.get(room)
+  if (gifts) {
+    gifts.show = (text) => {
+      notify(text, GIFT_ICON.gift)
+      play(SOUND.notification)
+    }
+    for (const text of gifts.queue) gifts.show(text)
+    gifts.queue.length = 0
+  }
+}
+
+// The server can send the notice before the first doc, while the map and its HUD are still loading.
+interface GiftNotices {
+  queue: string[]
+  show?: (text: string) => void
+}
+const giftNotices = new WeakMap<ListenableRoom, GiftNotices>()
+
+export function bufferGifts(room: ListenableRoom): void {
+  const gifts: GiftNotices = { queue: [] }
+  giftNotices.set(room, gifts)
+  const tell = (text: string) => (gifts.show ? gifts.show(text) : gifts.queue.push(text))
+  onRoomMessage<GiftNotice>(room, SOCIAL_MSG.giftReceived, ({ name }) => tell(GIFT_TEXT.received(name)))
+  onRoomMessage<GiftsWaitingNotice>(room, SOCIAL_MSG.giftsWaiting, ({ count }) => tell(GIFT_TEXT.waiting(count)))
 }

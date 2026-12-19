@@ -20,7 +20,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 27
+export const PLAYER_DOC_VERSION = 28
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -72,7 +72,7 @@ export interface PlayerDoc {
   trail: TrailSuggestions
   steal: StealLedger
   story: StoryProgress
-  /** Letters from NPCs in the farm mailbox, oldest first, the last MAILBOX_KEEP (version 13, #289). */
+  /** Unread NPC letters, oldest first. The server archives read mail separately. */
   mailbox: Letter[]
   /** What NPCs have to tell, waiting for Danilo's next midnight round (version 13, #289; queued by #290). */
   pendingLetters: PendingLetter[]
@@ -142,7 +142,19 @@ export interface ForgeOrder {
 }
 
 /** Gifts sent (#195). */
+export interface WaitingGift {
+  id: string
+  fromId: PlayerId
+  fromName: string
+  itemId: string
+  quality: number
+  qty: number
+  sentAt: EpochMs
+  toldAt: EpochMs | null
+}
+
 export interface GiftLedger {
+  waiting: WaitingGift[]
   sentToday: DailyCount
 }
 

@@ -45,6 +45,61 @@ describe('Postgres persistence', () => {
     expect(reloaded.getWorldDoc(VILLAGE_KEY)).toEqual({ v: 1 })
   })
 
+  it('moves old read mail at boot and pages tied timestamps across pending and flushed entries', async () => {
+    const doc = samplePlayerDoc('mail')
+    const other = samplePlayerDoc('other')
+    await insertPlayerRows(db, doc)
+    await insertPlayerRows(db, other)
+    const first = new GameStore(createPostgresPersistence(db))
+    await first.hydrate()
+    doc.mailbox = Array.from({ length: 42 }, (_, i) => ({
+      kind: 'unlock',
+      id: 'letter' + i,
+      from: 'cida',
+      unlocks: ['mina'],
+      receivedAt: 100,
+      readAt: i === 0 ? null : 200,
+    }))
+    first.addPlayer(doc)
+    await first.flush()
+    const store = new GameStore(createPostgresPersistence(db))
+    await store.hydrate()
+    expect(store.getPlayer(doc.id)!.mailbox.map((m) => m.id)).toEqual(['letter0'])
+    const gift = {
+      kind: 'gift' as const,
+      id: 'gift',
+      fromId: other.id,
+      fromName: 'Iara',
+      itemId: 'tomate',
+      qty: 3,
+      quality: 2,
+      receivedAt: 110,
+      readAt: 202,
+    }
+    const [letter] = store.getPlayer(doc.id)!.mailbox.splice(0, 1)
+    store.archive(doc.id, { ...letter!, readAt: 201 })
+    store.archive(doc.id, gift)
+    const page = await store.readMail(doc.id)
+    expect(page.entries).toHaveLength(20)
+    expect(page.entries[0]).toEqual(gift)
+    expect(page.entries[1]).toEqual({ ...letter, readAt: 201 })
+    await store.flush()
+    const reloaded = new GameStore(createPostgresPersistence(db))
+    await reloaded.hydrate()
+    expect(reloaded.getPlayer(doc.id)!.mailbox).toEqual([])
+    expect(await reloaded.readMail(doc.id)).toEqual(page)
+    expect(await reloaded.readMail(other.id)).toEqual({ entries: [], next: null })
+    const next = async (cursor: string) => {
+      const [at, id] = cursor.split(':')
+      return reloaded.readMail(doc.id, { readAt: Number(at), id: id! })
+    }
+    const second = await next(page.next!)
+    const last = await next(second.next!)
+    expect(last.next).toBeNull()
+    expect(last.entries).toHaveLength(3)
+    expect(new Set([...page.entries, ...second.entries, ...last.entries].map((m) => m.id)).size).toBe(43)
+  })
+
   it('overwrites the stored doc on the next flush', async () => {
     const doc = samplePlayerDoc('p2')
     await insertPlayerRows(db, doc)

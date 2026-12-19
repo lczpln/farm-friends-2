@@ -167,11 +167,13 @@ export class FarmDebugView {
   }
 
   /** The mailbox (#289): whether its flag and balloon say a letter waits, a letter on show. */
-  get mailbox(): { letterWaits: boolean; sheetOpen: boolean } {
+  get mailbox(): { letterWaits: boolean; sheetOpen: boolean; giftReady: boolean; giftWaits: boolean } {
     const { mailbox } = this.parts()
     return {
       letterWaits: mailbox?.showsLetter ?? false,
       sheetOpen: mailbox?.isOpen ?? false,
+      giftReady: mailbox?.giftReady ?? false,
+      giftWaits: mailbox?.hasGift ?? false,
     }
   }
 
