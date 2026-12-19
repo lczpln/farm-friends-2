@@ -8,6 +8,7 @@ import {
   PIECE_LIGHTS,
 } from '../constants/lighting'
 import { SKY_LIGHT_KEYS } from '../constants/lighting'
+import { LAMP_LIGHTS } from '../constants/pieceLighting'
 import { brazilMinuteOfDay, daylightAt, flickerAt, mixColour, parseLightHour, skyLightAt } from './daylight'
 
 const hour = (h: number, m = 0) => h * 60 + m
@@ -113,5 +114,17 @@ describe('light helpers', () => {
   it('gives every piece light a known look', () => {
     for (const lights of Object.values(PIECE_LIGHTS))
       for (const light of lights) expect(LIGHT_LOOK[light.kind]).toBeDefined()
+  })
+
+  it('lights nearby pieces with one flickering bonfire flame and casts a softer pool below', () => {
+    const lights = PIECE_LIGHTS.fogueira ?? []
+    const flames = lights.filter(({ kind }) => LAMP_LIGHTS[kind])
+    expect(flames).toHaveLength(1)
+    const flame = flames[0]!
+    expect(LIGHT_LOOK[flame.kind].flicker).toBeGreaterThan(0)
+    expect(flame.y).toBeLessThan(0)
+    const pool = lights.find(({ y }) => y >= 0)
+    expect(pool).toBeDefined()
+    expect(LIGHT_LOOK[pool!.kind].strength).toBeLessThan(LIGHT_LOOK[flame.kind].strength)
   })
 })

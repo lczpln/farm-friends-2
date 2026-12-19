@@ -1,0 +1,27 @@
+{
+ "id": "movimento-fitas-do-bonfim",
+ "label": "Fitas do Bonfim",
+ "of": "fitas-do-bonfim",
+ "frames": 10,
+ "fps": 7,
+ "animate": [
+  {
+   "op": "set",
+   "param": "vento",
+   "value": {
+    "frames": [
+     [0, 0],
+     [1, 2],
+     [2, 4],
+     [3, 5],
+     [4, 4],
+     [5, 2],
+     [6, 0],
+     [7, -2],
+     [8, -3],
+     [9, -2]
+    ]
+   }
+  }
+ ]
+}

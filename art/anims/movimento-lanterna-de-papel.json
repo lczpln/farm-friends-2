@@ -1,0 +1,20 @@
+{
+ "id": "movimento-lanterna-de-papel",
+ "label": "Lanterna de papel",
+ "of": "lanterna-de-papel",
+ "frames": 2,
+ "fps": 2,
+ "animate": [
+  {
+   "op": "set",
+   "param": "brilho",
+   "value": {
+    "frames": [
+     [0, 0],
+     [1, 1]
+    ]
+   }
+  }
+ ],
+ "durations": [500, 1500]
+}

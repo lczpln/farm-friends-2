@@ -1,0 +1,152 @@
+{
+ "id": "mobile-de-garrafas",
+ "label": "Móbile de garrafas",
+ "density": 2,
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "groups": [
+  {
+   "id": "gesto",
+   "label": "Movimento",
+   "params": [
+    {
+     "id": "reflexo",
+     "label": "reflexo",
+     "type": "range",
+     "min": -3,
+     "max": 4,
+     "default": 0,
+     "step": 1
+    }
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "id": "madeira-escura",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 24, 0],
+    "union": [
+     {"solid": "box", "size": [26, 6, 20], "at": [0, 3, 0]}
+    ]
+   }
+  },
+  {
+   "id": "madeira",
+   "material": "@madeira",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 24, 0],
+    "union": [
+     {"solid": "box", "size": [4, 78, 4], "at": [0, 39, -9]},
+     {"solid": "box", "size": [5, 5, 25], "at": [0, 74, 1]}
+    ]
+   }
+  },
+  {
+   "id": "capacho",
+   "material": "@capacho",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 24, 0],
+    "union": [
+     {"solid": "tube", "points": [ [0, 73, 9], [-27, 61, 9], [27, 61, 9], [0, 73, 9] ], "r": 1},
+     {"solid": "tube", "points": [ [-24, 61, 9], [-24, 45, 9] ], "r": 1},
+     {"solid": "tube", "points": [ [-12, 61, 9], [-12, 39, 9] ], "r": 1},
+     {"solid": "tube", "points": [ [0, 61, 9], [0, 33, 9] ], "r": 1},
+     {"solid": "tube", "points": [ [12, 61, 9], [12, 39, 9] ], "r": 1},
+     {"solid": "tube", "points": [ [24, 61, 9], [24, 45, 9] ], "r": 1}
+    ]
+   }
+  },
+  {
+   "id": "agua",
+   "material": "@agua",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 24, 0],
+    "union": [
+     {"solid": "cone", "r1": 5, "r2": 5, "h": 15, "at": [-24, 33, 9]},
+     {"solid": "cone", "r1": 5, "r2": 2, "h": 4, "at": [-24, 41, 9]},
+     {"solid": "cone", "r1": 2, "r2": 2, "h": 7, "at": [-24, 46, 9]},
+     {"solid": "cone", "r1": 5, "r2": 5, "h": 15, "at": [12, 27, 9]},
+     {"solid": "cone", "r1": 5, "r2": 2, "h": 4, "at": [12, 35, 9]},
+     {"solid": "cone", "r1": 2, "r2": 2, "h": 7, "at": [12, 40, 9]}
+    ]
+   }
+  },
+  {
+   "id": "palha",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 24, 0],
+    "union": [
+     {"solid": "cone", "r1": 3, "r2": 3, "h": 3, "at": [-24, 49, 9]},
+     {"solid": "cone", "r1": 3, "r2": 3, "h": 3, "at": [-12, 43, 9]},
+     {"solid": "cone", "r1": 3, "r2": 3, "h": 3, "at": [0, 37, 9]},
+     {"solid": "cone", "r1": 3, "r2": 3, "h": 3, "at": [12, 43, 9]},
+     {"solid": "cone", "r1": 3, "r2": 3, "h": 3, "at": [24, 49, 9]}
+    ]
+   }
+  },
+  {
+   "id": "algodao",
+   "material": "@algodao",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 24, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [2, 5, 2], "at": [-24, "33 + $reflexo", 14]},
+     {"solid": "ellipsoid", "size": [2, 5, 2], "at": [-12, "27 + $reflexo", 14]},
+     {"solid": "ellipsoid", "size": [2, 5, 2], "at": [0, "21 + $reflexo", 14]},
+     {"solid": "ellipsoid", "size": [2, 5, 2], "at": [12, "27 + $reflexo", 14]},
+     {"solid": "ellipsoid", "size": [2, 5, 2], "at": [24, "33 + $reflexo", 14]}
+    ]
+   }
+  },
+  {
+   "id": "couve",
+   "material": "@couve",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 24, 0],
+    "union": [
+     {"solid": "cone", "r1": 5, "r2": 5, "h": 15, "at": [-12, 27, 9]},
+     {"solid": "cone", "r1": 5, "r2": 2, "h": 4, "at": [-12, 35, 9]},
+     {"solid": "cone", "r1": 2, "r2": 2, "h": 7, "at": [-12, 40, 9]},
+     {"solid": "cone", "r1": 5, "r2": 5, "h": 15, "at": [24, 33, 9]},
+     {"solid": "cone", "r1": 5, "r2": 2, "h": 4, "at": [24, 41, 9]},
+     {"solid": "cone", "r1": 2, "r2": 2, "h": 7, "at": [24, 46, 9]}
+    ]
+   }
+  },
+  {
+   "id": "agua-brilho",
+   "material": "@agua-brilho",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 24, 0],
+    "union": [
+     {"solid": "cone", "r1": 5, "r2": 5, "h": 15, "at": [0, 21, 9]},
+     {"solid": "cone", "r1": 5, "r2": 2, "h": 4, "at": [0, 29, 9]},
+     {"solid": "cone", "r1": 2, "r2": 2, "h": 7, "at": [0, 34, 9]}
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "Vidro e reflexo se distinguem em apenas dez pixels de largura."
+  },
+  {
+   "axis": "angles",
+   "why": "A travessa inclinada mantém os cinco frascos visíveis por inteiro."
+  }
+ ]
+}

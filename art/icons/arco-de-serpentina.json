@@ -1,0 +1,12 @@
+{
+ "id": "arco-de-serpentina",
+ "label": "Arco de serpentina",
+ "size": 32,
+ "outline": {
+  "place": "outside"
+ },
+ "from": {
+  "piece": "arco-de-serpentina",
+  "fit": true
+ }
+}

@@ -1,0 +1,153 @@
+{
+ "id": "fogueira",
+ "label": "Fogueira",
+ "density": 2,
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "groups": [
+  {
+   "id": "gesto",
+   "label": "Movimento",
+   "params": [
+    {
+     "id": "chama",
+     "label": "chama",
+     "type": "range",
+     "min": -3,
+     "max": 4,
+     "default": 0,
+     "step": 1
+    }
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "id": "ardosia",
+   "material": "@ardosia",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 18, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [11, 7, 10], "at": [22, 3, 0]},
+     {"solid": "ellipsoid", "size": [11, 7, 10], "at": [-11, 3, 19.05]},
+     {"solid": "ellipsoid", "size": [11, 7, 10], "at": [-11, 3, -19.05]}
+    ]
+   }
+  },
+  {
+   "id": "pedra",
+   "material": "@pedra",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 18, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [11, 7, 10], "at": [16.85, 3, 14.14]},
+     {"solid": "ellipsoid", "size": [11, 7, 10], "at": [3.82, 3, 21.67]},
+     {"solid": "ellipsoid", "size": [11, 7, 10], "at": [-20.67, 3, 7.52]},
+     {"solid": "ellipsoid", "size": [11, 7, 10], "at": [-20.67, 3, -7.52]},
+     {"solid": "ellipsoid", "size": [11, 7, 10], "at": [3.82, 3, -21.67]},
+     {"solid": "ellipsoid", "size": [11, 7, 10], "at": [16.85, 3, -14.14]}
+    ]
+   }
+  },
+  {
+   "id": "madeira-escura",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 18, 0],
+    "union": [
+     {"solid": "box", "size": [8, 8, 36], "at": [-9, 7, 0]},
+     {"solid": "box", "size": [8, 8, 36], "at": [9, 7, 0]}
+    ]
+   }
+  },
+  {
+   "id": "madeira",
+   "material": "@madeira",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 18, 0],
+    "union": [
+     {"solid": "box", "size": [36, 7, 7], "at": [0, 14, -9]},
+     {"solid": "box", "size": [36, 7, 7], "at": [0, 14, 9]}
+    ]
+   }
+  },
+  {
+   "id": "palha",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 18, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [6, 6, 2], "at": [-9, 7, 18]},
+     {"solid": "ellipsoid", "size": [2, 5, 5], "at": [18, 14, -9]},
+     {"solid": "ellipsoid", "size": [6, 6, 2], "at": [9, 7, 18]},
+     {"solid": "ellipsoid", "size": [2, 5, 5], "at": [18, 14, 9]}
+    ]
+   }
+  },
+  {
+   "id": "fruta",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 18, 0],
+    "union": [
+     {"solid": "tube", "points": [ [0, 14, 0], [0, 22, 0], ["$chama", 32, 0], ["-3 + $chama", "46 + $chama", 0] ], "r": [14, 11, 6, 1]}
+    ]
+   }
+  },
+  {
+   "id": "laranja",
+   "material": "@laranja",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 18, 0],
+    "union": [
+     {"solid": "tube", "points": [ [-6, 18, 4], [-9, 25, 5], ["-12 - $chama", "35 - $chama", 3] ], "r": [7, 5, 1]},
+     {"solid": "tube", "points": [ [6, 18, 4], [9, 25, 5], ["12 - $chama", "35 - $chama", 3] ], "r": [7, 5, 1]},
+     {"solid": "ellipsoid", "size": [2, 4, 2], "at": ["0 + $chama", "47 - $chama", 4]}
+    ]
+   }
+  },
+  {
+   "id": "milho",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 18, 0],
+    "union": [
+     {"solid": "tube", "points": [ [0, 18, 10], [0, 24, 11], ["1 - $chama", "37 + $chama", 6] ], "r": [8, 6, 1]},
+     {"solid": "ellipsoid", "size": [2, 4, 2], "at": ["-11 + $chama", "42 - $chama", 4]},
+     {"solid": "ellipsoid", "size": [2, 4, 2], "at": ["11 + $chama", "52 - $chama", 4]}
+    ]
+   }
+  },
+  {
+   "id": "janela",
+   "material": "@janela",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 18, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [7, 10, 5], "at": [0, 21, 15]}
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "As línguas de fogo alternam faixas limpas para preservar a silhueta em movimento."
+  },
+  {
+   "axis": "chroma",
+   "why": "O amarelo quente distingue a chama da lenha e das pedras."
+  }
+ ]
+}

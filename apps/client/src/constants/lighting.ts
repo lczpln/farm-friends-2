@@ -345,6 +345,11 @@ export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
     { kind: 'torch', x: TORCH_FLAME_X, y: TORCH_FLAME_Y },
     { kind: 'torchGround', x: 0, y: TORCH_GROUND_Y },
   ],
+  // The low flame above the logs and a smaller pool just beyond the ring of stones (#286).
+  fogueira: [
+    { kind: 'torch', x: -2, y: -20 },
+    { kind: 'lampGround', x: 0, y: 3 },
+  ],
   // A Lavra's open mouth (#184): a lantern on each post; the boarded mouth's (`mina-boca_fechada`) are out.
   'mina-boca': [
     ...MOUTH_LANTERNS.flatMap(([x, y, groundY]): PieceLight[] => [

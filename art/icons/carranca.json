@@ -1,0 +1,12 @@
+{
+ "id": "carranca",
+ "label": "Carranca",
+ "size": 32,
+ "outline": {
+  "place": "outside"
+ },
+ "from": {
+  "piece": "carranca",
+  "fit": true
+ }
+}

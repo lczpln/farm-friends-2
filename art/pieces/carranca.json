@@ -1,0 +1,154 @@
+{
+ "id": "carranca",
+ "label": "Carranca",
+ "density": 2,
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "parts": [
+  {
+   "id": "tabuas",
+   "material": "tabuas",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 32, 0],
+    "union": [
+     {"solid": "box", "size": [30, 6, 21], "at": [0, 3, 0]}
+    ]
+   }
+  },
+  {
+   "id": "madeira-escura",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 32, 0],
+    "union": [
+     {"solid": "box", "size": [12, 22, 12], "at": [0, 14, 0]}
+    ]
+   }
+  },
+  {
+   "id": "telhado",
+   "material": "@telhado",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 32, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [38, 46, 25], "at": [0, 35, 0]},
+     {"solid": "tube", "points": [ [-12, 46, 0], [-20, 54, 0], [-19, 63, 0] ], "r": [6, 4, 1]},
+     {"solid": "tube", "points": [ [12, 46, 0], [20, 54, 0], [19, 63, 0] ], "r": [6, 4, 1]}
+    ]
+   }
+  },
+  {
+   "id": "madeira",
+   "material": "@madeira",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 32, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [33, 39, 21], "at": [0, 35, 5]}
+    ]
+   }
+  },
+  {
+   "id": "capacho",
+   "material": "@capacho",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 32, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [12, 11, 8], "at": [-8, 40, 15]},
+     {"solid": "ellipsoid", "size": [12, 11, 8], "at": [8, 40, 15]}
+    ]
+   }
+  },
+  {
+   "id": "contorno",
+   "material": "@contorno",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 32, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [6, 7, 4], "at": [-8, 39, 19]},
+     {"solid": "ellipsoid", "size": [6, 7, 4], "at": [8, 39, 19]},
+     {"solid": "ellipsoid", "size": [24, 13, 10], "at": [0, 25, 14]}
+    ]
+   }
+  },
+  {
+   "id": "cabelo",
+   "material": "@cabelo",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 32, 0],
+    "union": [
+     {"solid": "box", "size": [17, 4, 7], "at": [-8, 45, 14], "rot": [0, 0, -22]},
+     {"solid": "box", "size": [17, 4, 7], "at": [8, 45, 14], "rot": [0, 0, 22]}
+    ]
+   }
+  },
+  {
+   "id": "fruta",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 32, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [9, 6, 7], "at": [-10, 32, 13]},
+     {"solid": "ellipsoid", "size": [9, 6, 7], "at": [10, 32, 13]},
+     {"solid": "ellipsoid", "size": [19, 4, 4], "at": [0, 21, 17]}
+    ]
+   }
+  },
+  {
+   "id": "tijolo",
+   "material": "@tijolo",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 32, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [11, 11, 10], "at": [0, 35, 17]}
+    ]
+   }
+  },
+  {
+   "id": "janela",
+   "material": "@janela",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 32, 0],
+    "union": [
+     {"solid": "box", "size": [3, 7, 3], "at": [-8, 28, 18]},
+     {"solid": "box", "size": [3, 4, 3], "at": [-4, 28, 18]},
+     {"solid": "box", "size": [3, 7, 3], "at": [0, 28, 18]},
+     {"solid": "box", "size": [3, 4, 3], "at": [4, 28, 18]},
+     {"solid": "box", "size": [3, 7, 3], "at": [8, 28, 18]}
+    ]
+   }
+  },
+  {
+   "id": "milho",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 32, 0],
+    "union": [
+     {"solid": "box", "size": [8, 8, 4], "at": [0, 52, 10], "rot": [0, 0, 45]}
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "Os dentes e as sobrancelhas usam planos de cor bem definidos para a expressão da escultura."
+  },
+  {
+   "axis": "spread",
+   "why": "O contraste entre os dentes e a boca escavada é parte da expressão da carranca."
+  }
+ ]
+}

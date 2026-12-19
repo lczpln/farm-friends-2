@@ -1,0 +1,126 @@
+{
+ "id": "lanterna-de-papel",
+ "label": "Lanterna de papel",
+ "density": 2,
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "groups": [
+  {
+   "id": "gesto",
+   "label": "Movimento",
+   "params": [
+    {
+     "id": "brilho",
+     "label": "brilho",
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "default": 0,
+     "step": 1
+    }
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "id": "madeira-escura",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 20, 0],
+    "union": [
+     {"solid": "box", "size": [25, 6, 19], "at": [0, 3, 0]},
+     {"solid": "cone", "r1": 10, "r2": 10, "h": 5, "at": [0, 25, 6]},
+     {"solid": "cone", "r1": 10, "r2": 10, "h": 5, "at": [0, 61, 6]}
+    ]
+   }
+  },
+  {
+   "id": "madeira",
+   "material": "@madeira",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 20, 0],
+    "union": [
+     {"solid": "box", "size": [5, 72, 5], "at": [0, 36, -12]},
+     {"solid": "box", "size": [6, 5, 31], "at": [0, 70, 0]}
+    ]
+   }
+  },
+  {
+   "id": "capacho",
+   "material": "@capacho",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 20, 0],
+    "union": [
+     {"solid": "tube", "points": [ [0, 70, 6], [0, 61, 6] ], "r": 2}
+    ]
+   }
+  },
+  {
+   "id": "fruta",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 20, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [37, 38, 37], "at": [0, 43, 6]}
+    ]
+   }
+  },
+  {
+   "id": "laranja",
+   "material": "@laranja",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 20, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": ["37.5 + $brilho * 1.5", 30, "37.5 + $brilho * 1.5"], "at": [0, 43, 6]}
+    ]
+   }
+  },
+  {
+   "id": "tijolo",
+   "material": "@tijolo",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 20, 0],
+    "union": [
+     {"solid": "torus", "r": 16.16, "tube": 1, "at": [0, 33, 6]},
+     {"solid": "torus", "r": 18.33, "tube": 1, "at": [0, 38, 6]},
+     {"solid": "torus", "r": 19, "tube": 1, "at": [0, 43, 6]},
+     {"solid": "torus", "r": 18.33, "tube": 1, "at": [0, 48, 6]},
+     {"solid": "torus", "r": 16.16, "tube": 1, "at": [0, 53, 6]}
+    ]
+   }
+  },
+  {
+   "id": "milho",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 20, 0],
+    "union": [
+     {"solid": "cone", "r1": 4, "r2": 1, "h": 13, "at": [0, 17, 6]}
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "As dobras de papel vermelho alternam com as faixas de luz."
+  },
+  {
+   "axis": "chroma",
+   "why": "O vermelho do papel continua visível com a luz acesa."
+  },
+  {
+   "axis": "steps",
+   "why": "Os aros horizontais marcam as dobras no contorno redondo da lanterna."
+  }
+ ]
+}

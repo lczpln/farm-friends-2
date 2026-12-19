@@ -1,0 +1,12 @@
+{
+ "id": "tapete-de-fuxico",
+ "label": "Tapete de fuxico",
+ "size": 32,
+ "outline": {
+  "place": "outside"
+ },
+ "from": {
+  "piece": "tapete-de-fuxico",
+  "fit": true
+ }
+}

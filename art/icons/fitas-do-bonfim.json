@@ -1,0 +1,12 @@
+{
+ "id": "fitas-do-bonfim",
+ "label": "Fitas do Bonfim",
+ "size": 32,
+ "outline": {
+  "place": "outside"
+ },
+ "from": {
+  "piece": "fitas-do-bonfim",
+  "fit": true
+ }
+}
