@@ -53,14 +53,22 @@ test('the landing site shows the four biome previews, the icons and a way into t
     await expect(panel.locator('#plus')).toHaveText(data.advantage)
     await expect(panel.locator('#minus')).toHaveText(data.drawback)
     await expect(panel.getByRole('img', { name: data.name })).toHaveJSProperty('complete', true)
-    await expect.poll(() => panel.locator('img').evaluate((image) => image.naturalWidth)).toBeGreaterThan(0)
+    await expect
+      .poll(() =>
+        panel.locator('img').evaluate((image) => (image instanceof HTMLImageElement ? image.naturalWidth : 0)),
+      )
+      .toBeGreaterThan(0)
   }
   await tabs.first().press('ArrowLeft')
   await expect(tabs.last()).toBeFocused()
   await tabs.last().press('Home')
   await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
   await expect
-    .poll(() => page.locator('img').evaluateAll((images) => images.every((image) => image.naturalWidth > 0)))
+    .poll(() =>
+      page
+        .locator('img')
+        .evaluateAll((images) => images.every((image) => image instanceof HTMLImageElement && image.naturalWidth > 0)),
+    )
     .toBe(true)
 
   await page.locator('header .wiki').click()
