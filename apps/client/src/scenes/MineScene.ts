@@ -437,6 +437,7 @@ export class MineScene extends Phaser.Scene {
       labels,
       stars: new StarReveal(this),
       levelUp: new LevelUpCelebration(this, {
+        now: () => this.store.now(),
         hud: this.hud,
         bag: this.bag,
         audio: this.audio,

@@ -16,7 +16,7 @@ import { Sparks } from '../kit/Sparks'
 import { SunRays } from './SunRays'
 import { centreInkOn } from '../textInk'
 import { UnlockBadge } from './UnlockBadge'
-import { unlockRows } from './unlockRows'
+import { fitUnlockStack, unlockRows } from './unlockRows'
 
 const FULL_RING_KEY = 'nivel-anel-cheio'
 const FULL_TURN = Math.PI * 2
@@ -31,6 +31,7 @@ export interface LevelUpGarden {
 
 /** What the level-up show reaches outside itself. */
 export interface LevelUpStage {
+  now: () => number
   hud: FarmHud
   bag: BagPanel
   audio: GameAudio
@@ -41,6 +42,22 @@ export interface LevelUpStage {
   raiseFarmer: (depth: number | undefined) => void
   /** The garden gate, on a map that has one (made after the show, so asked for when needed). */
   garden: () => LevelUpGarden | undefined
+}
+
+interface Gain {
+  from: number
+  to: number
+  at: (level: number) => number
+}
+
+/** Even gains queued across a Brasília midnight keep the shop window each level opened in. */
+function combine(previous: Gain | undefined, next: Gain): Gain {
+  if (!previous) return next
+  return {
+    from: previous.from,
+    to: next.to,
+    at: (level) => (level <= previous.to ? previous.at(level) : next.at(level)),
+  }
 }
 
 type Phase = 'idle' | 'showing' | 'leaving'
@@ -64,11 +81,12 @@ export class LevelUpCelebration {
   private readonly feetSparks: Sparks
   private readonly badges: UnlockBadge[] = []
   private phase: Phase = 'idle'
-  private armed?: { from: number; to: number }
-  private queued?: { from: number; to: number }
+  private armed?: Gain
+  private queued?: Gain
   private fallback?: Phaser.Time.TimerEvent
   private leaveTimer?: Phaser.Time.TimerEvent
-  private shown: { to: number; unlocks: LevelUnlock[]; slots: ScreenPoint[] } | undefined
+  private shown:
+    { to: number; unlocks: LevelUnlock[]; centre: ScreenPoint; slots: ScreenPoint[]; scale: number } | undefined
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -133,7 +151,9 @@ export class LevelUpCelebration {
    * moment later if none flies in.
    */
   arm(from: number, to: number): void {
-    this.armed = this.armed ? { from: this.armed.from, to } : { from, to }
+    // Read the server clock at the level change, not when the last XP or a queued show lands.
+    const now = this.stage.now()
+    this.armed = combine(this.armed, { from, to, at: () => now })
     this.fallback?.remove()
     this.fallback = this.scene.time.delayedCall(LEVEL_UP.fallbackMs, () => this.xpLanded())
   }
@@ -145,17 +165,17 @@ export class LevelUpCelebration {
     this.armed = undefined
     this.fallback?.remove()
     if (this.phase !== 'idle') {
-      this.queued = this.queued ? { from: this.queued.from, to: next.to } : next
+      this.queued = combine(this.queued, next)
       return
     }
-    this.start(next.from, next.to)
+    this.start(next)
   }
 
-  private start(from: number, to: number): void {
-    const unlocks = levelUnlocks(from, to)
-    const centre = this.stageCentre()
+  private start({ from, to, at }: Gain): void {
+    const unlocks = levelUnlocks(from, to, at)
     unlocks.forEach((unlock, i) => (this.badges[i] ??= new UnlockBadge(this.scene)).show(unlock))
-    this.shown = { to, unlocks, slots: this.unlockSlots(this.badges.slice(0, unlocks.length), centre, to) }
+    this.shown = { to, unlocks, ...this.unlockLayout(this.badges.slice(0, unlocks.length), to) }
+    const { centre } = this.shown
     this.phase = 'showing'
     this.catcher.setInteractive()
     this.stage.audio.play(SOUND.levelUp)
@@ -263,7 +283,7 @@ export class LevelUpCelebration {
       targets: badge.container,
       x: slot.x,
       y: slot.y,
-      scale: 1,
+      scale: this.shown!.scale,
       delay: LEVEL_UP.unlockFirstMs + i * LEVEL_UP.unlockEveryMs,
       duration: LEVEL_UP.unlockPopMs,
       ease: 'Back.easeOut',
@@ -275,7 +295,7 @@ export class LevelUpCelebration {
   private hurry(): void {
     if (this.phase !== 'showing' || !this.shown) return
     this.leaveTimer?.remove()
-    const centre = this.stageCentre()
+    const centre = this.shown.centre
     this.scene.tweens.killTweensOf([this.medal, this.number, this.numberShadow, this.title])
     this.medal.setPosition(Math.round(centre.x), Math.round(centre.y)).setScale(LEVEL_UP.medalScale)
     if (this.number.text !== String(this.shown.to)) this.rollOver(this.shown.to, centre)
@@ -286,7 +306,7 @@ export class LevelUpCelebration {
       const badge = this.badges[i]!
       this.scene.tweens.killTweensOf(badge.container)
       const slot = this.shown!.slots[i]!
-      badge.container.setPosition(slot.x, slot.y).setScale(1)
+      badge.container.setPosition(slot.x, slot.y).setScale(this.shown!.scale)
     })
     this.leave()
   }
@@ -323,6 +343,7 @@ export class LevelUpCelebration {
     }
     const homeGoing = badge.home === 'garden' && !this.stage.garden()?.signOnScreen()?.inView
     const from = { x: badge.container.x, y: badge.container.y }
+    const initialScale = badge.container.scale
     const flight = { t: 0 }
     badge.dropName(LEVEL_UP.titlePopMs)
     this.scene.tweens.add({
@@ -340,7 +361,7 @@ export class LevelUpCelebration {
             Math.round(Phaser.Math.Linear(from.x, end.x, flight.t)),
             Math.round(Phaser.Math.Linear(from.y, end.y, flight.t) - lift),
           )
-          .setScale(Phaser.Math.Linear(1, homeGoing ? 0 : LEVEL_UP.homeEndScale, flight.t))
+          .setScale(Phaser.Math.Linear(initialScale, homeGoing ? 0 : LEVEL_UP.homeEndScale, flight.t))
       },
       onComplete: () => this.landed(badge),
     })
@@ -377,7 +398,7 @@ export class LevelUpCelebration {
     this.phase = 'idle'
     const next = this.queued
     this.queued = undefined
-    if (next) this.start(next.from, next.to)
+    if (next) this.start(next)
   }
 
   private homeOf(badge: UnlockBadge): ScreenPoint {
@@ -394,7 +415,7 @@ export class LevelUpCelebration {
    */
   private towardsEdge(sign: ScreenPoint): ScreenPoint {
     const { width, height } = this.scene.scale
-    const centre = this.stageCentre()
+    const centre = this.shown!.centre
     const dx = sign.x - centre.x
     const dy = sign.y - centre.y
     const margin = LEVEL_UP.unlockIconHalf
@@ -404,28 +425,37 @@ export class LevelUpCelebration {
     return { x: centre.x + dx * t, y: centre.y + dy * t }
   }
 
-  /** The medal's place on the stage: the screen's middle, in its upper part (the farmer stays in view below). */
-  private stageCentre(): ScreenPoint {
-    return {
-      x: Math.round(this.scene.scale.width / 2),
-      y: Math.round(this.scene.scale.height * LEVEL_UP.stageY),
-    }
-  }
-
-  /** Where each unlock rests: rows under the title, a new row when the next tag would not fit the width (#140). */
-  private unlockSlots(badges: readonly UnlockBadge[], centre: ScreenPoint, to: number): ScreenPoint[] {
+  /** Raise the medal to fit the last tag. Only shrink badges if the row stack still exceeds the screen. */
+  private unlockLayout(badges: readonly UnlockBadge[], to: number) {
+    const { width, height } = this.scene.scale
     const medalHalf = (XP_RING.size * LEVEL_UP.medalScale) / 2
     this.title.setText(LEVEL_UP.title(to)).setScale(LEVEL_UP.titleScale)
-    const titleBottom = centre.y + medalHalf + LEVEL_UP.titleGap + this.title.height
-    const room = this.scene.scale.width - LEVEL_UP.unlockMargin * 2
-    const y = Math.round(titleBottom + LEVEL_UP.unlockRowGap + LEVEL_UP.unlockIconHalf)
+    const rowsTop = medalHalf + LEVEL_UP.titleGap + this.title.height + LEVEL_UP.unlockRowGap
+    const room = width - LEVEL_UP.unlockMargin * 2
     const places = unlockRows(
       badges.map((badge) => badge.width),
       room,
       LEVEL_UP.unlockGap,
       LEVEL_UP.unlockSpacing,
     )
-    return places.map(({ x, row }) => ({ x: centre.x + x, y: y + row * LEVEL_UP.unlockRowStep }))
+    const { unlockIconHalf, unlockRowStep, unlockSpacing: margin } = LEVEL_UP
+    const rowsHeight = places.reduce(
+      (max, { row }, i) => Math.max(max, unlockIconHalf + row * unlockRowStep + badges[i]!.belowCentre),
+      0,
+    )
+    const { y, scale } = fitUnlockStack(
+      height,
+      height * LEVEL_UP.stageY,
+      medalHalf + margin,
+      rowsTop + margin,
+      rowsHeight,
+    )
+    const centre = { x: Math.round(width / 2), y }
+    const slots = places.map(({ x, row }) => ({
+      x: centre.x + x,
+      y: Math.round(centre.y + rowsTop + scale * (unlockIconHalf + row * unlockRowStep)),
+    }))
+    return { centre, slots, scale }
   }
 
   private setNumber(text: string): void {

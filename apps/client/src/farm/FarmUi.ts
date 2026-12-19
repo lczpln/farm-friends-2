@@ -116,6 +116,7 @@ export class FarmUi {
     // Playing here again takes a new seat, which ends the other tab's.
     this.takenOver = new TakenOverPanel(scene, parts.restart)
     this.levelUp = new LevelUpCelebration(scene, {
+      now: () => store.now(),
       hud: this.hud,
       bag: this.bag,
       audio: this.audio,

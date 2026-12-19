@@ -1,3 +1,11 @@
+/** Keep the medal at its usual height if the last tag fits. Raise it before scaling the rows down. */
+export function fitUnlockStack(height: number, preferredY: number, minY: number, reserved: number, rowsHeight: number) {
+  const room = Math.max(0, height - reserved - minY)
+  const scale = rowsHeight > room ? room / rowsHeight : 1
+  const y = Math.round(Math.min(preferredY, Math.max(minY, height - reserved - rowsHeight * scale)))
+  return { y, scale }
+}
+
 /** Where one unlock rests: x from the rows' middle, and its row (0 first). */
 export interface UnlockPlace {
   x: number

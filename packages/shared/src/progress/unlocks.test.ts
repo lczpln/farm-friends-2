@@ -1,7 +1,44 @@
 import { describe, expect, it } from 'vitest'
+import { DECORATION, isDecorationAtCarpentry } from '../decoration'
 import { ENERGY_MAX_STEP, ENERGY_MAX_STEP_AFTER_CAP } from '../energy/energy'
 import { GARDEN_STEPS } from '../farming/garden'
 import { levelUnlocks } from './unlocks'
+
+describe('Tio’s decoration badge', () => {
+  const badges = (from: number, to: number, now?: number | ((level: number) => number)) =>
+    levelUnlocks(from, to, now)
+      .filter((unlock) => unlock.kind === 'decoration')
+      .map((unlock) => unlock.pieceIds)
+
+  it('shows one badge alone or alongside the other unlocks', () => {
+    expect(badges(1, 2)).toEqual([['canteiro-de-margaridas']])
+    expect(badges(11, 12)).toEqual([])
+    expect(badges(13, 14)).toEqual([['pilha-de-lenha']])
+    expect(badges(37, 38)).toEqual([['varal-de-roupas']])
+    expect(badges(45, 47)).toEqual([['balanco-de-pneu', 'mesa-com-toalha-xadrez']])
+  })
+
+  it('sorts seasonal pieces by unlock level and keeps the last icon current across a jump', () => {
+    const opening = Date.UTC(2026, 11, 1, 3)
+    expect(badges(3, 5, opening - 1)).toEqual([['placa-com-nome']])
+    expect(badges(3, 5, (level) => (level === 4 ? opening - 1 : opening))).toEqual([['placa-com-nome']])
+    expect(badges(3, 5, opening)).toEqual([['guirlanda', 'placa-com-nome']])
+    expect(badges(3, 4, Date.UTC(2027, 0, 7, 3))).toEqual([])
+    expect(badges(4, 5, Date.UTC(2026, 5, 15))).toEqual([['placa-com-nome', 'bandeirinhas']])
+  })
+
+  it('matches each Nível of Tio’s catalogue year-round without fair pieces', () => {
+    for (const month of [1, 3, 5, 11]) {
+      const now = Date.UTC(2026, month, 15)
+      for (let level = 2; level <= 60; level++) {
+        const ids = DECORATION.filter((p) => p.nivel === level && isDecorationAtCarpentry(p, now)).map((p) => p.id)
+        expect(badges(level - 1, level, now), `month ${month + 1}, Nível ${level}`).toEqual(ids.length ? [ids] : [])
+      }
+      const [all] = badges(1, 60, now)
+      expect(all!.some((id) => DECORATION.some((p) => p.id === id && p.fairOnly))).toBe(false)
+    }
+  })
+})
 
 describe('level unlocks', () => {
   it('lists seeds, fishing, energy growth and the garden in order', () => {
@@ -9,6 +46,7 @@ describe('level unlocks', () => {
       { kind: 'seed', seedId: 'semente-melancia' },
       { kind: 'bait', baitId: 'massa' },
       { kind: 'spot', spotId: 'corredeira' },
+      { kind: 'decoration', pieceIds: ['placa-com-nome'] },
       { kind: 'energy', amount: ENERGY_MAX_STEP },
       { kind: 'plot', steps: 1 },
     ])
@@ -32,7 +70,7 @@ describe('level unlocks', () => {
   })
 
   it('is empty for a level that opens nothing', () => {
-    expect(levelUnlocks(5, 6)).toEqual([])
+    expect(levelUnlocks(15, 16)).toEqual([])
   })
 
   it('opens the garden at every fence step level and nowhere else', () => {
