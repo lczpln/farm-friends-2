@@ -24,6 +24,14 @@ pnpm perf           # caminhada roteirizada: fps, p95, draw calls, heap
 pnpm art:export     # exporta a arte com o atelier para o jogo
 ```
 
+### Imagens no deploy
+
+Para rodar `pnpm build:deploy` localmente, instale `webp` (`brew install webp` ou `sudo apt-get install webp`).
+O Docker já instala o pacote no estágio de build. O build troca texturas do Phaser por WebP somente quando ficam
+menores, usando `cwebp -lossless -exact` para preservar inclusive as cores de pixels transparentes. As fontes do
+Atelier e os ícones de instalação continuam em PNG. O cache de conversão fica em
+`apps/client/node_modules/.cache/webp`, separado do `art-cache`. O build pode recriá-lo integralmente.
+
 ## Arte (uso do atelier)
 
 ```sh

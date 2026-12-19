@@ -17,3 +17,11 @@ describe('versionedUrl', () => {
     expect(versionedUrl('data:image/png;base64,AAAA', VERSIONS)).toBe('data:image/png;base64,AAAA')
   })
 })
+
+it('keeps a source PNG when present and maps lazy PNG requests to the shipped WebP otherwise', () => {
+  const png = 'assets/atelier/personagens/a.png'
+  const webp = 'assets/atelier/personagens/a.webp'
+  expect(versionedUrl(png, { [png]: 'v1', [webp]: 'v2' })).toBe(png + '?v=v1')
+  expect(versionedUrl(png, { [webp]: 'v2' })).toBe(webp + '?v=v2')
+  expect(versionedUrl(webp, { [webp]: 'v2' })).toBe(webp + '?v=v2')
+})
