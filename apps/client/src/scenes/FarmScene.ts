@@ -1,5 +1,7 @@
 import {
   FARM_PIECE,
+  needsFishingLesson,
+  ZONE_KIND,
   DEFAULT_SPAWN,
   MAP_SPAWN,
   FOOTPRINT_HALF_SIZE_TILES,
@@ -97,6 +99,7 @@ import { WorkQueue } from '../work/WorkQueue'
 import { WorkEffects } from '../farm/WorkEffects'
 import { FigureComings } from '../net/FigureComings'
 import { XpTally } from '../farm/XpTally'
+import { FishingLesson } from '../fishing/FishingLesson'
 import { FISHING_STATE, FishingSpot, type FishingState } from '../fishing/FishingSpot'
 import { CHARACTER_CYCLE } from '../constants/character'
 import { ROD } from '../constants/fishing'
@@ -566,7 +569,17 @@ export class FarmScene extends Phaser.Scene {
     // The fence blocks the ground only once the scene holds the gate (the blockers ask it for the footprints).
     this.clearing.reblockGround()
     // A visitor fishes a friend's water too (#405), on their own doc.
+    const lesson =
+      needsFishingLesson(this.store.doc) && this.map.zones.some((zone) => zone.kind === ZONE_KIND.water)
+        ? new FishingLesson(
+            this,
+            this.store.doc.look.body,
+            () => this.ui.bag.buttonTop,
+            (id, pitch) => this.ui.audio.play(id, pitch),
+          )
+        : undefined
     this.fishing = new FishingSpot(this, session, this.ui.toast, {
+      lesson,
       spent: (energy, at) => this.feedback.emit('worked', { energy, screenX: at.x, screenY: at.y }),
       rodReady: () => this.touch.holdRod(),
       landed: (result, from) => {
@@ -804,6 +817,7 @@ export class FarmScene extends Phaser.Scene {
       skip: () => session.run(SKIP_TOUR_COMMAND),
       play: (id, semitones) => this.ui.audio.play(id, semitones),
       quiet: () =>
+        this.fishing?.lesson?.visible ||
         this.bubbles.isOpen ||
         this.ui.bag.isOpen ||
         this.ui.hud.isMenuOpen ||

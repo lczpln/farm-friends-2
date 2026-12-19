@@ -8,6 +8,7 @@ import { FishingSpot, type FishingHooks } from './FishingSpot'
 const { pop } = vi.hoisted(() => ({ pop: vi.fn() }))
 vi.mock('./FishingView', () => ({
   FishingView: class {
+    drawLine = vi.fn()
     placeLine = vi.fn()
     showLine = vi.fn()
     showBiteMark = vi.fn()
@@ -23,17 +24,21 @@ const accepted = { refusal: null, cast } as const
 function setup() {
   const events = new SessionEvents()
   const run = vi.fn<FarmSession['run']>().mockReturnValue(accepted)
-  const session = { run, store: { now: () => 1000 }, on: events.on.bind(events) } as unknown as FarmSession
+  const now = vi.fn(() => 1000)
+  const doc = { story: { seen: [] }, fishing: { album: {} }, tools: { tiers: { vara: 0 } } }
+  const lesson = { show: vi.fn(), close: vi.fn() }
+  const session = { run, store: { now, doc }, on: events.on.bind(events) } as unknown as FarmSession
   const spent = vi.fn()
   const ready = vi.fn()
   const hooks = {
+    lesson,
     spent,
     rodReady: ready,
     toScreen: () => ({ x: 10, y: 20 }),
     noEnergy: vi.fn(),
     xp: { add: vi.fn(), flush: vi.fn() },
     play: vi.fn(),
-    angler: { pose: vi.fn() },
+    angler: { pose: vi.fn(), rodTip: vi.fn() },
     landed: vi.fn(),
   } as unknown as FishingHooks
   const spot = new FishingSpot(
@@ -42,10 +47,27 @@ function setup() {
     { show: vi.fn() } as unknown as Toast,
     hooks,
   )
-  return { run, events, spent, ready, spot, start: () => spot.cast(vec2(1, 1), vec2(2, 1)) }
+  return { now, lesson, run, events, spent, ready, spot, start: () => spot.cast(vec2(1, 1), vec2(2, 1)) }
 }
 
 describe('confirmed fishing feedback', () => {
+  it('cues the strike before the bite and the fight only after hooking', () => {
+    const { start, events, now, lesson, spot } = setup()
+    expect(start()).toBe(true)
+    events.emit('answered', { type: FARM_COMMAND.cast }, accepted)
+    expect(lesson.show).toHaveBeenLastCalledWith('cast')
+    spot.update(16)
+    expect(lesson.show).toHaveBeenLastCalledWith('wait')
+    now.mockReturnValue(cast.biteAt - 500)
+    spot.update(16)
+    expect(lesson.show).toHaveBeenLastCalledWith('strike')
+    now.mockReturnValue(cast.biteAt)
+    spot.update(16)
+    expect(lesson.show).toHaveBeenLastCalledWith('strike')
+    spot.tap()
+    expect(lesson.show).toHaveBeenLastCalledWith('fight')
+  })
+
   it('shows no deduction on a local or a server refusal', () => {
     const { run, events, spent, ready, start } = setup()
     run.mockReturnValueOnce({ refusal: FARM_REFUSAL.noEnergy })

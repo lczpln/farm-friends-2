@@ -4,6 +4,7 @@ import {
   FARM_COMMAND,
   FARM_REFUSAL,
   FIGHT_STATE,
+  needsFishingLesson,
   fishOf,
   fishingSpotOf,
   rodOfDoc,
@@ -28,6 +29,7 @@ import type { FarmSession } from '../farm/FarmSession'
 import { buzz } from '../ui/kit/feel'
 import type { ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { Toast } from '../ui/kit/Toast'
+import type { FishingLesson } from './FishingLesson'
 import { FishingView, type ToScreen } from './FishingView'
 
 /** Where fishing is at: nothing, waiting for the server's bite, the bobber floating, biting, fighting, reeling in. */
@@ -43,6 +45,7 @@ export type FishingState = (typeof FISHING_STATE)[keyof typeof FISHING_STATE]
 
 /** What fishing tells the scene (sounds and motion live there). */
 export interface FishingHooks {
+  lesson?: FishingLesson
   /** Only a server-confirmed cast spent energy. */
   spent: (energy: number, at: ScreenPoint) => void
   /** The fish got away or finished its pop into the bag. */
@@ -90,6 +93,7 @@ export class FishingSpot {
   /** The last reel sent, to send again if the server found it early. */
   private lastReel: { hookMs: number; taps: number[] } | undefined
   private showingCatch = false
+  private teaching = false
   /** Scene time of the cast: the line shows once the rod throws it (ROD.lineAfterMs). */
   private castAt = 0
   private readonly bobberWorld = vec2()
@@ -108,6 +112,10 @@ export class FishingSpot {
     this.view = new FishingView(scene, hooks.toScreen)
     session.on('answered', (command, outcome) => this.onAnswered(command, outcome))
     session.on('refused', (refusal) => this.onRefused(refusal))
+  }
+
+  get lesson(): FishingLesson | undefined {
+    return this.hooks.lesson
   }
 
   /** Fishing holds the farmer and takes every tap. */
@@ -140,6 +148,8 @@ export class FishingSpot {
     this.reelAnswered = false
     this.catchShown = false
     this.xpFrom = undefined
+    // Prediction marks the lesson seen, so read eligibility before running the command.
+    const first = this.lesson && needsFishingLesson(this.session.store.doc)
     const outcome = this.session.run({ type: FARM_COMMAND.cast })
     if (outcome.refusal) {
       this.tellRefusal(outcome.refusal)
@@ -152,6 +162,8 @@ export class FishingSpot {
     this.view.placeLine(farmerWorld.x, farmerWorld.y, this.bobberWorld.x, this.bobberWorld.y)
     this.view.showLine(true)
     this.castAt = this.scene.time.now
+    this.teaching = !!first
+    if (this.teaching) this.lesson?.show('cast')
     this.enter(FISHING_STATE.casting)
     return true
   }
@@ -200,6 +212,11 @@ export class FishingSpot {
     const line = this.line
     if (line && (this.state === FISHING_STATE.waiting || this.state === FISHING_STATE.bite)) {
       const sinceBite = this.serverNow() - line.biteAt
+      if (this.teaching) {
+        // Give each cue a third of the actual time to the bite. The short strike window needs advance notice.
+        const cueMs = (line.biteAt - line.castAt) / 3
+        if (sinceBite >= -2 * cueMs) this.lesson?.show(sinceBite < -cueMs ? 'wait' : 'strike')
+      }
       if (this.state === FISHING_STATE.waiting && sinceBite >= 0) this.bite()
       if (this.state === FISHING_STATE.bite && sinceBite > this.biteWindow()) this.reel(Math.round(sinceBite))
     }
@@ -245,6 +262,7 @@ export class FishingSpot {
     this.hookedAt = now
     this.taps.length = 0
     this.fight = new RhythmFight(fish, line.seed, rodOfDoc(this.session.store.doc).ring)
+    if (this.teaching) this.lesson?.show('fight')
     this.enter(FISHING_STATE.fighting)
     this.view.showBiteMark(false)
     this.view.showFight(true)
@@ -375,6 +393,8 @@ export class FishingSpot {
   }
 
   private stop(): void {
+    this.lesson?.close()
+    this.teaching = false
     this.enter(FISHING_STATE.idle)
     this.line = undefined
     this.fight = undefined

@@ -102,6 +102,13 @@ export function spotLockedUntil(doc: PlayerDoc, spot: SpotId): number | null {
   return level > doc.progress.level ? level : null
 }
 
+/** Older saves have no lesson marker. An existing line or a caught species also proves they have fished. */
+const FIRST_CAST = 'ana:primeiro-arremesso'
+
+export function needsFishingLesson(doc: PlayerDoc): boolean {
+  return !doc.story.seen.includes(FIRST_CAST) && !doc.fishing.cast && Object.keys(doc.fishing.album).length === 0
+}
+
 // --- Cast ---------------------------------------------------------------------------------------------------------
 
 export function checkCast(ctx: FarmContext): FarmRefusal | null {
@@ -141,6 +148,8 @@ export function castLine(ctx: FarmContext, rain = false): CastLine | FarmRefusal
     seed: Math.floor(random() * SEED_RANGE),
     sizeRoll: random(),
   }
+  // Record the accepted cast on the angler's own doc, even when fishing on a friend's farm.
+  if (!doc.story.seen.includes(FIRST_CAST)) doc.story.seen.push(FIRST_CAST)
   doc.fishing.cast = line
   return line
 }

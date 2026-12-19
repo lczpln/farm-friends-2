@@ -98,12 +98,27 @@ test(
     const tap = ({ x, y }: { x: number; y: number }) => (isMobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y))
     const tapWater = async () => tap(await tileOnPage(page, water.u, water.v))
     const cost = `-${CAST_ENERGY}`
+    let firstCast = true
     const finish = async () => {
       const labels = await page.waitForFunction((cost) => {
         const shown = window.__ff2!.floatingTexts().filter((t) => t === cost)
         return shown.length ? shown.length : null
       }, cost)
       expect(await labels.jsonValue()).toBe(1)
+      const { dialogs, screen } = await page.evaluate(() => window.__ff2entry!.layout())
+      if (firstCast) {
+        firstCast = false
+        expect(dialogs).toHaveLength(1)
+        expect(await page.evaluate(() => window.__ff2entry!.texts())).toContain('Ana:')
+        // Hurry Ana on the paper. This must not hook early, even on touch screens.
+        const box = dialogs[0]!
+        const canvas = (await page.locator('canvas').boundingBox())!
+        await tap({
+          x: canvas.x + ((box.x + box.width / 2) * canvas.width) / screen.width,
+          y: canvas.y + ((box.y + box.height / 2) * canvas.height) / screen.height,
+        })
+        expect(await api(page, () => window.__ff2!.fishing().state)).toBe('waiting')
+      } else expect(dialogs).toEqual([])
       expect(await api(page, () => window.__ff2!.doneButtonOnPage())).toBeNull()
       await page.waitForFunction((text) => window.__ff2!.noticeText() !== text, FISHING_TEXT.escaped.early)
       // An early tap loses the fish. Holding past the old 300 ms guard must not cast on release.

@@ -14,6 +14,16 @@ export const FISHING_STAND_RINGS_TILES = [1.3, 1.8, 2.3] as const
 /** Directions tried around the tapped water for a free place to stand, starting from the side the farmer comes from. */
 export const FISHING_STAND_TRIES = 12
 
+/** Ana speaks over the first real cast. The strike reminder starts before the brief bite window. */
+export const LESSON = {
+  cast: 'Mira na água, {primo}!',
+  wait: 'Olho na boia!',
+  strike: 'Afundou? Toca!',
+  fight: 'Toca quando os aros se juntarem!',
+} as const
+
+export const LESSON_PORTRAIT_RADIUS = atDensity(15)
+
 /** The bobber in the water: where it lands past the water's edge, its size and its moves. */
 export const BOBBER = {
   /** It lands this far past the water's nearest edge, along the cast (tiles). */
