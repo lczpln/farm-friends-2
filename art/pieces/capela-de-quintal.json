@@ -1,0 +1,294 @@
+{
+ "id": "capela-de-quintal",
+ "label": "Capela de quintal",
+ "accept": [
+  {"axis": "tones", "why": "As fachadas caiadas deixam a porta e o sino legíveis na miniatura."},
+  {"axis": "steps", "why": "O arco da porta e a rosácea distinguem o acesso e a empena da nave."},
+  {"axis": "angles", "why": "O telhado inclinado delimita a nave e a pequena torre do sino."},
+  {
+   "axis": "colours",
+   "why": "O dourado na cruz e no sino dá destaque ao campanário sobre o telhado cerâmico."
+  }
+ ],
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "parts": [
+  {
+   "id": "fundacao",
+   "material": "pedra-base",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [106, 14, 131], "at": [0, 7, 0]},
+     {"solid": "box", "size": [66, 7, 22], "at": [0, 4, 77]},
+     {"solid": "box", "size": [57, 6, 14], "at": [0, 10, 71]}
+    ],
+    "rot": [0, 7, 0]
+   }
+  },
+  {
+   "id": "nave",
+   "material": "@algodao",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [99, 85, 123], "at": [0, 55, 0]},
+     {"solid": "roof", "size": [99, 42, 123], "ridge": "z", "at": [0, 97, 0]}
+    ],
+    "rot": [0, 7, 0]
+   }
+  },
+  {
+   "id": "pilastras",
+   "material": "@janela",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [10, 91, 10], "at": [-46, 55, -59]},
+     {"solid": "box", "size": [10, 91, 10], "at": [-46, 55, 59]},
+     {"solid": "box", "size": [10, 91, 10], "at": [46, 55, -59]},
+     {"solid": "box", "size": [10, 91, 10], "at": [46, 55, 59]}
+    ],
+    "rot": [0, 7, 0]
+   }
+  },
+  {
+   "id": "telhas",
+   "material": "telha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [78, 6, 143], "at": [-29.25, 120.5, 0], "rot": [0, 0, 41]},
+     {"solid": "box", "size": [78, 6, 143], "at": [29.25, 120.5, 0], "rot": [0, 0, -41]}
+    ],
+    "rot": [0, 7, 0]
+   },
+   "uv": "slope",
+   "uvScale": 0.42
+  },
+  {
+   "id": "cumeeira",
+   "material": "@telhado",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "tube", "r": 4, "points": [[0, 146, -71.5], [0, 146, 71.5]]},
+     {"solid": "box", "size": [5, 7, 143], "at": [-58.5, 95, 0]},
+     {"solid": "box", "size": [5, 7, 143], "at": [58.5, 95, 0]}
+    ],
+    "rot": [0, 7, 0]
+   }
+  },
+  {
+   "id": "testeira",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "tube", "r": 3, "points": [[-58.5, 95, 71.5], [0, 146, 71.5]]},
+     {"solid": "tube", "r": 3, "points": [[58.5, 95, 71.5], [0, 146, 71.5]]}
+    ],
+    "rot": [0, 7, 0]
+   }
+  },
+  {
+   "id": "torre",
+   "material": "@algodao",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "box", "size": [38, 47, 35], "at": [0, 144, 45]}],
+    "rot": [0, 7, 0]
+   }
+  },
+  {
+   "id": "sineira",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [43, 5, 42], "at": [0, 168, 45]},
+     {"solid": "box", "size": [43, 6, 42], "at": [0, 132, 45]}
+    ],
+    "rot": [0, 7, 0]
+   }
+  },
+  {
+   "id": "vao",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [25, 21, 3], "at": [0, 145, 63]},
+     {"solid": "cylinder", "r": 12, "h": 3, "at": [0, 155, 63], "rot": [90, 0, 0]}
+    ],
+    "rot": [0, 7, 0]
+   }
+  },
+  {
+   "id": "sino",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "lathe",
+      "profile": [[0, 141], [10, 141], [10, 144], [7, 146], [6, 155], [4, 158], [0, 158]],
+      "at": [0, 0, 66]
+     },
+     {"solid": "ellipsoid", "size": [5, 6, 5], "at": [0, 140, 66]}
+    ],
+    "rot": [0, 7, 0]
+   }
+  },
+  {
+   "id": "cobertura",
+   "material": "telha",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "roof", "size": [51, 21, 51], "ridge": "z", "at": [0, 170, 45]}],
+    "rot": [0, 7, 0]
+   }
+  },
+  {
+   "id": "cruz",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [6, 31, 6], "at": [0, 204, 45]},
+     {"solid": "box", "size": [24, 5, 6], "at": [0, 210, 45]}
+    ],
+    "rot": [0, 7, 0]
+   }
+  },
+  {
+   "id": "arco",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [43, 39, 9], "at": [0, 32, 63]},
+     {"solid": "cylinder", "r": 21, "h": 9, "at": [0, 51, 63], "rot": [90, 0, 0]}
+    ],
+    "rot": [0, 7, 0]
+   }
+  },
+  {
+   "id": "portas",
+   "material": "@couve",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [34, 39, 5], "at": [0, 32, 67]},
+     {"solid": "cylinder", "r": 17, "h": 5, "at": [0, 51, 67], "rot": [90, 0, 0]}
+    ],
+    "rot": [0, 7, 0]
+   }
+  },
+  {
+   "id": "batentes",
+   "material": "@pinho",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [3, 53, 3], "at": [0, 40, 70]},
+     {"solid": "box", "size": [16, 4, 3], "at": [-9, 51, 70]},
+     {"solid": "box", "size": [16, 4, 3], "at": [9, 51, 70]}
+    ],
+    "rot": [0, 7, 0]
+   }
+  },
+  {
+   "id": "puxadores",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [5, 6, 4], "at": [-5, 34, 72]},
+     {"solid": "ellipsoid", "size": [5, 6, 4], "at": [5, 34, 72]}
+    ],
+    "rot": [0, 7, 0]
+   }
+  },
+  {
+   "id": "vitrais",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "cylinder", "r": 14, "h": 5, "at": [0, 94, 63], "rot": [90, 0, 0]},
+     {"solid": "box", "size": [5, 29, 18], "at": [49, 50, -38]},
+     {"solid": "cylinder", "r": 9, "h": 5, "at": [49, 64, -38], "rot": [0, 0, 90]},
+     {"solid": "box", "size": [5, 29, 18], "at": [49, 50, 0]},
+     {"solid": "cylinder", "r": 9, "h": 5, "at": [49, 64, 0], "rot": [0, 0, 90]},
+     {"solid": "box", "size": [5, 29, 18], "at": [49, 50, 38]},
+     {"solid": "cylinder", "r": 9, "h": 5, "at": [49, 64, 38], "rot": [0, 0, 90]}
+    ],
+    "rot": [0, 7, 0]
+   }
+  },
+  {
+   "id": "vidros",
+   "material": "@agua",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "cylinder", "r": 11, "h": 4, "at": [0, 94, 66], "rot": [90, 0, 0]},
+     {"solid": "box", "size": [4, 25, 12], "at": [52, 52, -38]},
+     {"solid": "cylinder", "r": 6, "h": 4, "at": [52, 64, -38], "rot": [0, 0, 90]},
+     {"solid": "box", "size": [4, 25, 12], "at": [52, 52, 0]},
+     {"solid": "cylinder", "r": 6, "h": 4, "at": [52, 64, 0], "rot": [0, 0, 90]},
+     {"solid": "box", "size": [4, 25, 12], "at": [52, 52, 38]},
+     {"solid": "cylinder", "r": 6, "h": 4, "at": [52, 64, 38], "rot": [0, 0, 90]}
+    ],
+    "rot": [0, 7, 0]
+   }
+  },
+  {
+   "id": "rosacea",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [23, 2, 2], "at": [0, 94, 69], "rot": [0, 0, 0]},
+     {"solid": "box", "size": [23, 2, 2], "at": [0, 94, 69], "rot": [0, 0, 45]},
+     {"solid": "box", "size": [23, 2, 2], "at": [0, 94, 69], "rot": [0, 0, 90]},
+     {"solid": "box", "size": [23, 2, 2], "at": [0, 94, 69], "rot": [0, 0, 135]},
+     {"solid": "box", "size": [3, 27, 2], "at": [54, 53, -38]},
+     {"solid": "box", "size": [3, 2, 14], "at": [54, 55, -38]},
+     {"solid": "box", "size": [3, 27, 2], "at": [54, 53, 0]},
+     {"solid": "box", "size": [3, 2, 14], "at": [54, 55, 0]},
+     {"solid": "box", "size": [3, 27, 2], "at": [54, 53, 38]},
+     {"solid": "box", "size": [3, 2, 14], "at": [54, 55, 38]}
+    ],
+    "rot": [0, 7, 0]
+   }
+  },
+  {
+   "id": "canteiros",
+   "material": "@folha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [34, 23, 21], "at": [-42, 12, 69]},
+     {"solid": "ellipsoid", "size": [34, 23, 21], "at": [42, 12, 69]}
+    ],
+    "rot": [0, 7, 0]
+   }
+  },
+  {
+   "id": "botao",
+   "material": "@flor",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [12, 12, 12], "at": [-50, 20, 74]},
+     {"solid": "ellipsoid", "size": [12, 12, 12], "at": [-34, 20, 74]},
+     {"solid": "ellipsoid", "size": [12, 12, 12], "at": [34, 20, 74]},
+     {"solid": "ellipsoid", "size": [12, 12, 12], "at": [50, 20, 74]}
+    ],
+    "rot": [0, 7, 0]
+   }
+  }
+ ]
+}

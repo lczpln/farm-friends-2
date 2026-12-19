@@ -1,0 +1,589 @@
+{
+ "id": "carro-de-boi",
+ "label": "Carro de boi",
+ "accept": [
+  {"axis": "tones", "why": "A pelagem dos dois bois destaca as cangas e as caudas em movimento."},
+  {"axis": "steps", "why": "Os aros das rodas e os chifres curvos se mantêm separados dos arreios."},
+  {
+   "axis": "angles",
+   "why": "O timão inclinado acompanha a diferença de altura entre o eixo da carroça e a canga."
+  },
+  {
+   "axis": "colours",
+   "why": "As pelagens diferentes e os fardos dourados precisam manter suas cores próprias na frente da carroça."
+  }
+ ],
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "groups": [
+  {
+   "id": "gesto",
+   "label": "Movimento",
+   "params": [
+    {
+     "id": "cauda",
+     "label": "Cauda do boi castanho",
+     "type": "range",
+     "min": -60,
+     "max": 60,
+     "step": 1,
+     "default": 0
+    },
+    {
+     "id": "rabo",
+     "label": "Cauda do boi claro",
+     "type": "range",
+     "min": -60,
+     "max": 60,
+     "step": 1,
+     "default": 0
+    }
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "id": "eixo",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "cylinder", "r": 5, "h": 82, "at": [-60, 25, 0], "rot": [90, 0, 0]}],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "rodas",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "cylinder", "r": 24, "h": 8, "at": [-60, 25, -34], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 24, "h": 8, "at": [-60, 25, 34], "rot": [90, 0, 0]}
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "aros",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "torus", "r": 23, "tube": 2.5, "at": [-60, 25, -37], "rot": [90, 0, 0]},
+     {"solid": "torus", "r": 23, "tube": 2.5, "at": [-60, 25, 37], "rot": [90, 0, 0]}
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "discos",
+   "material": "tabuas",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "cylinder", "r": 20, "h": 6, "at": [-60, 25, -37], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 20, "h": 6, "at": [-60, 25, 37], "rot": [90, 0, 0]}
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "travas",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [34, 4, 3], "at": [-60, 17, -41]},
+     {"solid": "box", "size": [34, 4, 3], "at": [-60, 17, 41]},
+     {"solid": "box", "size": [34, 4, 3], "at": [-60, 33, -41]},
+     {"solid": "box", "size": [34, 4, 3], "at": [-60, 33, 41]}
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "cubos",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "cylinder", "r": 6, "h": 6, "at": [-60, 25, -42], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 6, "h": 6, "at": [-60, 25, 42], "rot": [90, 0, 0]}
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "cheda",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [87, 6, 59], "at": [-59, 32, 0]},
+     {"solid": "box", "size": [143, 9, 9], "at": [7, 37, 0], "rot": [0, 0, 10]},
+     {"solid": "box", "size": [7, 14, 7], "at": [69, 50, 0]}
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "canis",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [5, 36, 5], "at": [-97, 50, -26]},
+     {"solid": "box", "size": [5, 36, 5], "at": [-73, 50, -26]},
+     {"solid": "box", "size": [5, 36, 5], "at": [-49, 50, -26]},
+     {"solid": "box", "size": [5, 36, 5], "at": [-23, 50, -26]},
+     {"solid": "box", "size": [5, 36, 5], "at": [-97, 50, 26]},
+     {"solid": "box", "size": [5, 36, 5], "at": [-73, 50, 26]},
+     {"solid": "box", "size": [5, 36, 5], "at": [-49, 50, 26]},
+     {"solid": "box", "size": [5, 36, 5], "at": [-23, 50, 26]}
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "tabuas",
+   "material": "tabuas",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [84, 11, 4], "at": [-59, 42, -28]},
+     {"solid": "box", "size": [84, 11, 4], "at": [-59, 56, -28]},
+     {"solid": "box", "size": [84, 11, 4], "at": [-59, 42, 28]},
+     {"solid": "box", "size": [84, 11, 4], "at": [-59, 56, 28]},
+     {"solid": "box", "size": [4, 26, 54], "at": [-99, 47, 0]}
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "carga",
+   "material": "palha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [37, 30, 44], "at": [-81, 53, 0], "round": 3},
+     {"solid": "box", "size": [37, 30, 44], "at": [-41, 53, 0], "round": 3},
+     {"solid": "box", "size": [45, 22, 37], "at": [-62, 78, 0], "round": 4}
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "fardos",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [4, 30, 46], "at": [-90, 54, 0]},
+     {"solid": "box", "size": [4, 30, 46], "at": [-71, 54, 0]},
+     {"solid": "box", "size": [4, 30, 46], "at": [-51, 54, 0]},
+     {"solid": "box", "size": [4, 30, 46], "at": [-32, 54, 0]},
+     {"solid": "box", "size": [4, 24, 39], "at": [-74, 78, 0]},
+     {"solid": "box", "size": [4, 24, 39], "at": [-50, 78, 0]}
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "malhado-pernas",
+   "material": "@pele-morena",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [44, 0, -30],
+      "union": [
+       {"solid": "tube", "r": [4, 5, 7], "points": [[-19, 6, -9], [-17, 19, -8], [-18, 32, -9]]},
+       {"solid": "tube", "r": [4, 5, 7], "points": [[-19, 6, 9], [-17, 19, 8], [-18, 32, 9]]},
+       {"solid": "tube", "r": [4, 5, 7], "points": [[19, 6, -9], [17, 19, -8], [18, 32, -9]]},
+       {"solid": "tube", "r": [4, 5, 7], "points": [[19, 6, 9], [17, 19, 8], [18, 32, 9]]}
+      ]
+     }
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "malhado-cascos",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [44, 0, -30],
+      "union": [
+       {"solid": "cylinder", "r": 5, "h": 6, "at": [-19, 3, -9]},
+       {"solid": "cylinder", "r": 5, "h": 6, "at": [-19, 3, 9]},
+       {"solid": "cylinder", "r": 5, "h": 6, "at": [19, 3, -9]},
+       {"solid": "cylinder", "r": 5, "h": 6, "at": [19, 3, 9]}
+      ]
+     }
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "malhado-lombo",
+   "material": "@pele-morena",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [44, 0, -30],
+      "union": [
+       {"solid": "ellipsoid", "size": [64, 38, 34], "at": [0, 35, 0]},
+       {"solid": "ellipsoid", "size": [26, 27, 28], "at": [17, 46, 0]},
+       {"solid": "ellipsoid", "size": [33, 26, 25], "at": [26, 37, 0], "rot": [0, 0, 21]},
+       {"solid": "ellipsoid", "size": [25, 29, 26], "at": [38, 39, 0]}
+      ]
+     }
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "malhado-orelhas",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [44, 0, -30],
+      "union": [
+       {"solid": "ellipsoid", "size": [12, 8, 17], "at": [38, 45, -15], "rot": [-22, 0, 0]},
+       {"solid": "ellipsoid", "size": [12, 8, 17], "at": [38, 45, 15], "rot": [22, 0, 0]}
+      ]
+     }
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "malhado-chifres",
+   "material": "@algodao",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [44, 0, -30],
+      "union": [
+       {"solid": "tube", "r": [4, 3, 1], "points": [[37, 49, -8], [34, 54, -16], [34, 62, -19]], "curve": true},
+       {"solid": "tube", "r": [4, 3, 1], "points": [[37, 49, 8], [34, 54, 16], [34, 62, 19]], "curve": true}
+      ]
+     }
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "malhado-olhos",
+   "material": "@contorno",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [44, 0, -30],
+      "union": [
+       {"solid": "ellipsoid", "size": [5, 6, 5], "at": [46, 41, -9]},
+       {"solid": "ellipsoid", "size": [5, 6, 5], "at": [46, 41, 9]}
+      ]
+     }
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "malhado-focinho",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [{"at": [44, 0, -30], "union": [{"solid": "ellipsoid", "size": [19, 15, 24], "at": [48, 32, 0]}]}],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "malhado-narinas",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [44, 0, -30],
+      "union": [
+       {"solid": "ellipsoid", "size": [4, 4, 4], "at": [56, 34, -5]},
+       {"solid": "ellipsoid", "size": [4, 4, 4], "at": [56, 34, 5]}
+      ]
+     }
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "malhado-coleira",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [44, 0, -30],
+      "union": [{"solid": "cylinder", "r": 13, "h": 5, "at": [28, 39, 0], "rot": [0, 0, -66]}]
+     }
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "malhado-sino",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [{"at": [44, 0, -30], "union": [{"solid": "cylinder", "r": 4, "h": 7, "at": [31, 24, 0]}]}],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "malhado-cauda",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [44, 0, -30],
+      "union": [
+       {
+        "at": [-28, 40, 0],
+        "rot": ["$cauda", 0, 0],
+        "union": [
+         {
+          "solid": "tube",
+          "r": 2,
+          "points": [[0, 3, 0], [-6, -7, 0], [-8, -20, 0], [-12, -24, 0]],
+          "curve": true
+         },
+         {"solid": "ellipsoid", "size": [7, 13, 7], "at": [-13, -26, 0], "rot": [0, 0, -34]}
+        ]
+       }
+      ]
+     }
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "claro-pernas",
+   "material": "@algodao",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [44, 0, 30],
+      "union": [
+       {"solid": "tube", "r": [4, 5, 7], "points": [[-19, 6, -9], [-17, 19, -8], [-18, 32, -9]]},
+       {"solid": "tube", "r": [4, 5, 7], "points": [[-19, 6, 9], [-17, 19, 8], [-18, 32, 9]]},
+       {"solid": "tube", "r": [4, 5, 7], "points": [[19, 6, -9], [17, 19, -8], [18, 32, -9]]},
+       {"solid": "tube", "r": [4, 5, 7], "points": [[19, 6, 9], [17, 19, 8], [18, 32, 9]]}
+      ]
+     }
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "claro-cascos",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [44, 0, 30],
+      "union": [
+       {"solid": "cylinder", "r": 5, "h": 6, "at": [-19, 3, -9]},
+       {"solid": "cylinder", "r": 5, "h": 6, "at": [-19, 3, 9]},
+       {"solid": "cylinder", "r": 5, "h": 6, "at": [19, 3, -9]},
+       {"solid": "cylinder", "r": 5, "h": 6, "at": [19, 3, 9]}
+      ]
+     }
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "claro-lombo",
+   "material": "@algodao",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [44, 0, 30],
+      "union": [
+       {"solid": "ellipsoid", "size": [64, 38, 34], "at": [0, 35, 0]},
+       {"solid": "ellipsoid", "size": [26, 27, 28], "at": [17, 46, 0]},
+       {"solid": "ellipsoid", "size": [33, 26, 25], "at": [26, 37, 0], "rot": [0, 0, 21]},
+       {"solid": "ellipsoid", "size": [25, 29, 26], "at": [38, 39, 0]}
+      ]
+     }
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "claro-orelhas",
+   "material": "@capacho",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [44, 0, 30],
+      "union": [
+       {"solid": "ellipsoid", "size": [12, 8, 17], "at": [38, 45, -15], "rot": [-22, 0, 0]},
+       {"solid": "ellipsoid", "size": [12, 8, 17], "at": [38, 45, 15], "rot": [22, 0, 0]}
+      ]
+     }
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "claro-chifres",
+   "material": "@algodao",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [44, 0, 30],
+      "union": [
+       {"solid": "tube", "r": [4, 3, 1], "points": [[37, 49, -8], [34, 54, -16], [34, 62, -19]], "curve": true},
+       {"solid": "tube", "r": [4, 3, 1], "points": [[37, 49, 8], [34, 54, 16], [34, 62, 19]], "curve": true}
+      ]
+     }
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "claro-olhos",
+   "material": "@contorno",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [44, 0, 30],
+      "union": [
+       {"solid": "ellipsoid", "size": [5, 6, 5], "at": [46, 41, -9]},
+       {"solid": "ellipsoid", "size": [5, 6, 5], "at": [46, 41, 9]}
+      ]
+     }
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "claro-focinho",
+   "material": "@capacho",
+   "shape": {
+    "scale": "$art",
+    "union": [{"at": [44, 0, 30], "union": [{"solid": "ellipsoid", "size": [19, 15, 24], "at": [48, 32, 0]}]}],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "claro-narinas",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [44, 0, 30],
+      "union": [
+       {"solid": "ellipsoid", "size": [4, 4, 4], "at": [56, 34, -5]},
+       {"solid": "ellipsoid", "size": [4, 4, 4], "at": [56, 34, 5]}
+      ]
+     }
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "claro-coleira",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [44, 0, 30],
+      "union": [{"solid": "cylinder", "r": 13, "h": 5, "at": [28, 39, 0], "rot": [0, 0, -66]}]
+     }
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "claro-sino",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [{"at": [44, 0, 30], "union": [{"solid": "cylinder", "r": 4, "h": 7, "at": [31, 24, 0]}]}],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "claro-cauda",
+   "material": "@capacho",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [44, 0, 30],
+      "union": [
+       {
+        "at": [-28, 40, 0],
+        "rot": ["$rabo", 0, 0],
+        "union": [
+         {
+          "solid": "tube",
+          "r": 2,
+          "points": [[0, 3, 0], [-6, -7, 0], [-8, -20, 0], [-12, -24, 0]],
+          "curve": true
+         },
+         {"solid": "ellipsoid", "size": [7, 13, 7], "at": [-13, -26, 0], "rot": [0, 0, -34]}
+        ]
+       }
+      ]
+     }
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "canga",
+   "material": "@madeira",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [9, 7, 95], "at": [69, 55, 0]},
+     {"solid": "box", "size": [9, 17, 6], "at": [69, 48, -45]},
+     {"solid": "box", "size": [9, 17, 6], "at": [69, 48, 45]}
+    ],
+    "rot": [0, 6, 0]
+   }
+  },
+  {
+   "id": "lacos",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [11, 10, 5], "at": [69, 55, -43]},
+     {"solid": "box", "size": [11, 10, 5], "at": [69, 55, -17]},
+     {"solid": "box", "size": [11, 10, 5], "at": [69, 55, 17]},
+     {"solid": "box", "size": [11, 10, 5], "at": [69, 55, 43]}
+    ],
+    "rot": [0, 6, 0]
+   }
+  }
+ ]
+}
