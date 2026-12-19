@@ -13,6 +13,7 @@ import {
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
+import { SITE } from './WorkSite'
 import { SOUND } from '../constants/audio'
 import { TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
 import { FISHING_TEXT } from '../constants/fishing'
@@ -382,7 +383,13 @@ export class FarmTouch {
   }
 
   private openBubbles(target: Interactable, cell: Cell): void {
-    const shown = this.shownTarget(target, cell)
+    const visible = this.shownTarget(target, cell)
+    // Lift only this presentation. The original anchor remains available for a second tap.
+    const repair = RepairPieces.repairOfTarget(visible.target)
+    const shown =
+      repair && this.parts.repairs()?.workingOn(repair)
+        ? { ...visible, anchor: vec2(visible.anchor.x, visible.anchor.y - SITE.bubbleLift) }
+        : visible
     this.lastTapped = shown
     this.parts.bubbles.show(shown, this.actionCounts(shown), this.actionExtras(shown))
     this.parts.audio.play(SOUND.bubbles)

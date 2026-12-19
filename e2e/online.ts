@@ -1,3 +1,4 @@
+import { FRIEND_ROUTES } from '@ff2/shared'
 import { test as base, expect, type BrowserContext, type Page } from '@playwright/test'
 
 /** A starter look the server accepts (shared defaultStarterLook('mulher')). */
@@ -42,4 +43,22 @@ async function signUp(page: Page, name: string, farmName: string): Promise<Page>
   )
   expect(statuses).toEqual([200, 204, 201])
   return page
+}
+
+/** Makes two players friends through the server's routes: one asks by name, the other accepts. */
+export async function befriend(asker: Page, asked: Page, askedName: string, askerName: string) {
+  const post = (page: Page, path: string, name: string) =>
+    page.evaluate(
+      async ([to, body]) =>
+        (
+          await fetch(to!, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: body }),
+          })
+        ).status,
+      [path, name],
+    )
+  expect(await post(asker, FRIEND_ROUTES.request, askedName)).toBe(200)
+  expect(await post(asked, FRIEND_ROUTES.accept, askerName)).toBe(200)
 }

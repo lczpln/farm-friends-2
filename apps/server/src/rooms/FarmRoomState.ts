@@ -101,6 +101,8 @@ export const FarmRoomState = schema(
     wilds: t.map(WildViewState),
     /** Danilo, out on the farm while he collects the shipping box at midnight (`outside` false otherwise). */
     danilo: NpcState,
+    /** Running Build as JSON, including its helpers and completion time (#447). */
+    job: t.string(),
   },
   'FarmRoom',
 )
