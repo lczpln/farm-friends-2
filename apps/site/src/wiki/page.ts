@@ -4,6 +4,7 @@ import { coinify, el, icon } from './dom'
 import { PAGE, SECTION_TEXT } from './texts'
 import { animalsSection } from './views/animalsView'
 import { cropsSection } from './views/cropsView'
+import { decorationsSection } from './views/decorationsView'
 import { fishingSection } from './views/fishingView'
 import { mineSection } from './views/mineView'
 import { repairsSection } from './views/repairsView'
@@ -22,6 +23,7 @@ const SECTIONS: readonly (() => HTMLElement)[] = [
   xpSection,
   toolsSection,
   repairsSection,
+  decorationsSection,
   mineSection,
   wildsSection,
   fishingSection,

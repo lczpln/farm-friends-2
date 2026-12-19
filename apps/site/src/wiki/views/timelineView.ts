@@ -2,7 +2,7 @@
 import { DEFAULT_LEVEL_RANGE, LEVEL_RANGES, SEARCH_ATTR, SECTION } from '../constants'
 import { el, icon } from '../dom'
 import { timeline } from '../model/timeline'
-import { LEVEL_RANGE_ALL, LEVEL_RANGE_GROUP, SECTION_TEXT, levelRangeLabel } from '../texts'
+import { LEVEL_RANGE_ALL, LEVEL_RANGE_GROUP, SECTION_TEXT, levelLabel, levelRangeLabel } from '../texts'
 import { paper, wikiSection } from './section'
 
 const ROW_RANGE = { from: 'data-de', to: 'data-ate' } as const
@@ -17,7 +17,7 @@ export function medal(level: number, small = ''): HTMLElement {
 }
 
 function rowOf(level: number, unlocks: ReturnType<typeof timeline>[number]['unlocks']): HTMLElement {
-  const label = `Nível ${level}`
+  const label = levelLabel(level)
   const chips = unlocks.map((unlock) =>
     el(
       'span',

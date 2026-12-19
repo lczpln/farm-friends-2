@@ -5,7 +5,6 @@
 import {
   AREA_TOOLS,
   CROPS,
-  DECORATION,
   FORGE_TOOLS,
   FORGE_UPGRADES,
   GARDEN_STEPS,
@@ -20,6 +19,7 @@ import {
   type AreaTool,
 } from '@ff2/shared'
 import { FIRST_LEVEL, LAST_LEVEL } from '../constants'
+import { carpentryPieces } from './decorations'
 import { repairRows } from './repairs'
 import { CARPENTRY, AREA_SHAPE, AREA_TOOL_LABEL, UNLOCK, toolIcon, toolWithTier } from '../texts'
 
@@ -81,10 +81,12 @@ export function unlocksAt(level: number): Unlock[] {
   const jobs = repairRows()
     .filter((job) => job.nivel === level)
     .map((job) => ({ icon: job.icon, label: CARPENTRY.chip(job.name) }))
-  const decorations = DECORATION.filter((piece) => piece.nivel === level && !piece.fairOnly).map((piece) => ({
-    icon: piece.id,
-    label: CARPENTRY.decoration(piece.name, !!piece.season),
-  }))
+  const decorations = carpentryPieces
+    .filter((piece) => piece.nivel === level)
+    .map((piece) => ({
+      icon: piece.id,
+      label: CARPENTRY.decoration(piece.name, !!piece.season),
+    }))
   return [...levelUpUnlocks(level), ...forgeUnlocks(level), ...worldUnlocks(level), ...jobs, ...decorations]
 }
 

@@ -397,6 +397,8 @@
   align-items: start;
 }
 
+.buscando .wk-filtros,
+body:not(.buscando) .fora-da-familia,
 .wk-marco.fora-da-faixa {
   display: none;
 }
@@ -425,7 +427,17 @@
   display: none !important;
 }
 
-/* ---------- Crop cards ---------- */
+/* ---------- Crop and decoration cards ---------- */
+.wk-ficha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-weight: 700;
+}
+
+.wk-enfeites,
 .wk-culturas {
   display: grid;
   gap: 12px;

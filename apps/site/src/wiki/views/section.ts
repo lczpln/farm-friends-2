@@ -1,6 +1,7 @@
 /** The building blocks every wiki section shares: the section frame with its plank heading, paper and tables. */
 import { SEARCH_ATTR, type SectionId } from '../constants'
-import { el, icon, type Child } from '../dom'
+import { append, el, icon, type Child } from '../dom'
+import { CROP_STAT } from '../texts'
 
 /** `<section>` with a wood plank heading (icon + bitmap title) over the content. */
 export function wikiSection(id: SectionId, title: string, iconId: string, ...body: Child[]): HTMLElement {
@@ -13,7 +14,26 @@ export function wikiSection(id: SectionId, title: string, iconId: string, ...bod
   return el('section', { class: 'wk-secao', id, 'data-secao': id, 'data-titulo': title }, heading, ...body)
 }
 
-export const paper = (...children: Child[]): HTMLDivElement => el('div', { class: 'papel wk-papel' }, ...children)
+/** Keep each heading with its results, so a filtered table or list leaves no orphan title. */
+export function paper(...children: Child[]): HTMLDivElement {
+  const panel = el('div', { class: 'papel wk-papel' })
+  let block = panel
+  for (const child of children) {
+    if (child instanceof HTMLHeadingElement) {
+      block = el('div', { [SEARCH_ATTR.group]: '' })
+      panel.append(block)
+    }
+    append(block, [child])
+  }
+  for (const group of panel.querySelectorAll(`:scope > div[${SEARCH_ATTR.group}]`)) {
+    if (!group.querySelector(`[${SEARCH_ATTR.item}]`)) {
+      group.removeAttribute(SEARCH_ATTR.group)
+      group.setAttribute(SEARCH_ATTR.item, '')
+    }
+  }
+  if (panel.querySelector(`[${SEARCH_ATTR.item}]`)) panel.setAttribute(SEARCH_ATTR.group, '')
+  return panel
+}
 
 /** Two papers side by side on wide screens, stacked on phones. */
 export const pair = (...papers: Child[]): HTMLDivElement => el('div', { class: 'wk-dois' }, ...papers)
@@ -22,7 +42,7 @@ export const heading3 = (title: string, iconId?: string): HTMLHeadingElement =>
   el('h3', {}, iconId ? icon(iconId) : null, title)
 
 export const bullets = (items: readonly Child[]): HTMLUListElement =>
-  el('ul', { class: 'wk-pontos' }, ...items.map((item) => el('li', {}, item)))
+  el('ul', { class: 'wk-pontos' }, ...items.map((item) => el('li', { [SEARCH_ATTR.item]: '' }, item)))
 
 export const note = (text: string): HTMLParagraphElement => el('p', { class: 'wk-nota' }, text)
 
@@ -48,10 +68,16 @@ export function table(
     {},
     ...head.map((label, column) => el('th', { class: isNumeric(column) ? 'n' : undefined }, label)),
   )
+  const levelColumn = head.indexOf(CROP_STAT.level)
   const body = rows.map((cells) =>
     el(
       'tr',
-      options.searchable === false ? {} : { [SEARCH_ATTR.item]: '' },
+      options.searchable === false
+        ? {}
+        : {
+            [SEARCH_ATTR.item]: '',
+            [SEARCH_ATTR.extra]: levelColumn < 0 ? undefined : `${CROP_STAT.level} ${cells[levelColumn]}`,
+          },
       ...cells.map((cell, column) =>
         el('td', { 'data-l': head[column], class: isNumeric(column) ? 'n' : undefined }, cell),
       ),
@@ -59,7 +85,7 @@ export function table(
   )
   return el(
     'div',
-    { class: 'wk-rolar' },
+    { class: 'wk-rolar', [SEARCH_ATTR.group]: options.searchable === false ? undefined : '' },
     el(
       'table',
       { class: options.compact ? 'wk-compacta' : options.stack ? 'wk-empilha' : undefined },

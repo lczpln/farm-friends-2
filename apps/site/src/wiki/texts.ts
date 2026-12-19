@@ -53,7 +53,12 @@ export const SECTION_TEXT = {
     title: 'Carpintaria',
     icon: 'tora',
     intro: (open: number, close: number) =>
-      `Peça o conserto ao Tio Cedinho na vila. Ele cuida de uma obra por vez, das ${open}h às ${close}h, no horário de Brasília. O tempo que faltar fica para o próximo dia de trabalho. Na aba Decoração, escolha o enfeite, ajuste a quantidade e toque em Comprar. As peças vão direto para a Bolsa, junto com os outros itens. Os enfeites sazonais só aparecem na época da festa.`,
+      `Peça o conserto ao Tio Cedinho na vila. Ele cuida de uma obra por vez, das ${open}h às ${close}h, no horário de Brasília. O tempo que faltar fica para o próximo dia de trabalho.`,
+  },
+  decoracao: {
+    title: 'Decoração',
+    icon: 'canteiro-de-margaridas',
+    intro: `Na carpintaria do Tio Cedinho, na aba Decoração, escolha o enfeite, ajuste a quantidade e toque em Comprar. As peças vão direto para a Bolsa, junto com os outros itens. Os enfeites sazonais só aparecem na época da festa.`,
   },
   mina: {
     title: 'Mina',
@@ -90,6 +95,14 @@ export const SORT_GROUP = 'Ordenar culturas'
 export const LEVEL_RANGE_GROUP = 'Mostrar níveis'
 export const LEVEL_RANGE_ALL = 'Todos'
 export const levelRangeLabel = (from: number, to: number): string => `${from} a ${to}`
+
+export const DECORATION_TEXT = {
+  group: 'Filtrar enfeites por família',
+  all: 'Todos',
+  seasons: { natal: 'Natal', 'festa-junina': 'Festa junina', carnaval: 'Carnaval' },
+} as const
+
+export const levelLabel = (level: number) => `Nível ${level}`
 
 export const CROP_STAT = {
   grow: 'Cresce',
@@ -411,5 +424,7 @@ export const BAG = {
   full: 'Com a Bolsa cheia, colheita, corte, mineração e pesca não funcionam: guarde ou venda antes.',
   quantity:
     'Escolha o item e ajuste a quantidade com os botões de menos e mais. Toque no número para alternar entre uma unidade e o máximo.',
+  bamboo:
+    'A vara de bambu ocupa espaço na Bolsa. Você pode guardá-la no Baú se estiver usando outra vara, mas não pode vendê-la nem dá-la de presente.',
   tabs: 'Na aba Bolsa, toque em Guardar para mandar os itens para o Baú. Na aba Baú, toque em Retirar para trazê-los de volta. Com Guardar iguais, você transfere de uma vez os itens que já estão no Baú com a mesma qualidade, até onde couber.',
 } as const
