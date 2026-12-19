@@ -107,6 +107,23 @@ describe('the trail map (#337, part 3)', () => {
     expect(Math.abs(signs[0]!.position.x - home.x)).toBeLessThan(3)
   })
 
+  it('marks the inner grass corner without obstructing the village road', () => {
+    const map = loadTiledMap(buildTrailMap(gates, tilesets, groundTileset))
+    const { villageU, laneV } = planTrail(gates)
+    const roadStart = laneV + TRAIL_LAYOUT.laneTiles
+    const signs = map.pieces.filter((piece) => piece.piece === TRAIL_PIECE.villageSign)
+    expect(signs).toHaveLength(1)
+    const { x, y } = signs[0]!.position
+    expect(x).toBeLessThan(villageU)
+    expect(y).toBeGreaterThan(roadStart)
+    expect(Math.hypot(x - villageU, y - roadStart)).toBeLessThan(3)
+    expect(map.collision.isBlockedAt(villageU + 1, y)).toBe(false)
+    const forest = new Set<string>(Object.values(TRAIL_BIOME_PIECES).flatMap((pieces) => [...pieces.forest]))
+    for (const { piece, position } of map.pieces) {
+      if (forest.has(piece)) expect(Math.hypot(position.x - x, position.y - y)).toBeGreaterThan(2)
+    }
+  })
+
   it('closes the fence right up to every gate, without holes (Lucas: no gap beside a gate)', () => {
     const map = loadTiledMap(buildTrailMap(gates, tilesets, groundTileset))
     const step = TRAIL_LAYOUT.fenceRunTiles

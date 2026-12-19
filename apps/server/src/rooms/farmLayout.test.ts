@@ -117,9 +117,14 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
     expect(checkPlacement(farm, { map: well.id }, OPEN_SPOT)).toBeNull()
   })
 
-  it('never moves the gate, the village sign or a wild thing', () => {
+  it('retires the village sign without reassigning its saved object id', () => {
+    const pieces = farmOn(file).wilds.map!.pieces
+    expect(pieces.some((piece) => piece.piece === 'placa-vila' || piece.id === 10)).toBe(false)
+  })
+
+  it('never moves the gate or a wild thing', () => {
     const farm = farmOn(file)
-    for (const frame of ['porteira', 'placa-vila', 'rocha_pequena']) {
+    for (const frame of ['porteira', 'rocha_pequena']) {
       expect(movePiece(farm, { map: pieceNamed(farm, frame).id }, OPEN_SPOT)).toBe(FARM_REFUSAL.notMovable)
     }
   })

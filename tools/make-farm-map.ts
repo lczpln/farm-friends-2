@@ -144,8 +144,6 @@ const YARD: readonly Placed[] = [
   ['caixote', 9.9, 31.4],
   // Tia Lurdinha's seed crate (#135): by the gate across the path from the shipping box, for night players.
   ['caixote_sementes', 14.4, 33.8],
-  // The signpost by the path reads the way to the village (painted on the piece).
-  ['placa-vila', 9.8, 29.5],
 ]
 
 /** Trees and bushes, mostly towards the map's edges so the yard stays open. */
@@ -450,10 +448,14 @@ function writeMap(file: FarmMapFile, water: readonly [number, number][]): void {
   const ground = layGround(water)
   const map = new TiledMapWriter(ground, `farm (${file}) written by tools/make-farm-map.ts`)
   const greenery = water.length ? [...GREENERY, ...FAR_BANK_GREENERY] : GREENERY
-  const standing = [...YARD, ...greenery, ...CLEARABLES].filter(clearOfWater(water))
+  const yard = YARD.filter(clearOfWater(water))
+  const outskirts = [...greenery, ...CLEARABLES].filter(clearOfWater(water))
+  const standing = [...yard, ...outskirts]
   const bank = bankDecor(water, standing)
   const decor = decorPieces(ground, [...standing, ...bank, ...BROKEN_PIECES])
-  map.addPieces([...standing, ...GATE_PIECES, ...bank, ...decor, ...BROKEN_PIECES])
+  map.addPieces(yard)
+  map.reserveObjectId() // Retired village sign. Existing saves still refer to all later ids.
+  map.addPieces([...outskirts, ...GATE_PIECES, ...bank, ...decor, ...BROKEN_PIECES])
   for (const run of rowRuns(water)) {
     map.addCollision(run)
     map.addZone(STREAM_NAME, ZONE_KIND.water, run)
