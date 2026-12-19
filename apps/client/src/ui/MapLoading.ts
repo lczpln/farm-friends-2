@@ -8,7 +8,7 @@ import { brazilMinuteOfDay, daylightAt } from '../world/daylight'
 import { mapCurtainColours, type MapCurtainColours } from './mapCurtain'
 import { ConnectionNotice } from './ConnectionNotice'
 import { HangingSign } from './HangingSign'
-import { entrySplash, safeInset } from './entrySplash'
+import { entrySplash } from './entrySplash'
 import { LoadingScreen } from './LoadingScreen'
 
 /** The step of a map's load the bar has reached (MAP_LOADING shares). */
@@ -43,7 +43,7 @@ export class MapLoading {
     }
     this.screen = new LoadingScreen(scene, {
       centreX: scene.scale.width / 2,
-      centreY: scene.scale.height - LAYOUT.titlePromptFromBottom - (splash ? safeInset(scene, 'bottom') : 0),
+      centreY: scene.scale.height - LAYOUT.titlePromptFromBottom,
       depth: MAP_LOADING.depth,
       curtain: splash
         ? undefined

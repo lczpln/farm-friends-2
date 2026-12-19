@@ -1,53 +1,53 @@
 import { describe, expect, it } from 'vitest'
-import { ART_DENSITY, atDensity } from '@ff2/shared'
-import { ART_PORTRAIT_WIDTH_PX, MAX_PORTRAIT_ASPECT, MIN_COLUMN_ART_PX } from '../constants/render'
+import { isDesktopLayout } from '../constants/render'
 import { computeViewport } from './viewport'
 
-/** At density 2 a whole zoom step is twice as coarse, so a phone can land up to about 11% off the target width. */
-const WIDTH_TOLERANCE = 0.12
-
 describe('computeViewport', () => {
-  it('shows about 180 density-1 art px across an upright phone, at a whole device zoom', () => {
-    const viewport = computeViewport(412, 915, 2.625)
-    expect(viewport.deviceZoom).toBe(6 / ART_DENSITY)
-    expect(viewport.width).toBe(atDensity(180))
-    expect(viewport.height).toBe(801)
-    expect(viewport.cssZoom).toBeCloseTo(6 / ART_DENSITY / 2.625)
+  it.each([
+    [320, 568],
+    [328, 568],
+    [375, 548],
+    [393, 682],
+    [393, 852 - 59 - 34],
+    [412, 915],
+    [768, 1024],
+    [1024, 1366],
+    [1366, 1024],
+  ])('fits the five-column panel, tabs and HUD in %i × %i safe CSS pixels', (w, h) => {
+    const { width, height, cssZoom } = computeViewport(w, h, false)
+    expect((width - 324) / 2).toBeGreaterThanOrEqual(18)
+    expect(height - 460 - 52 - 64).toBeGreaterThanOrEqual(64)
+    expect(width * cssZoom).toBeLessThanOrEqual(w + 1)
+    expect(height * cssZoom).toBeLessThanOrEqual(h + 1)
+    expect(cssZoom).toBeCloseTo(Math.min(w / 360, h / 640))
   })
 
-  it('keeps the art width near the target on other phones', () => {
-    for (const [width, height, ratio] of [
-      [390, 844, 3],
-      [360, 800, 3],
-    ] as const) {
-      const viewport = computeViewport(width, height, ratio)
-      expect(Number.isInteger(viewport.deviceZoom)).toBe(true)
-      expect(Math.abs(viewport.width - ART_PORTRAIT_WIDTH_PX)).toBeLessThan(ART_PORTRAIT_WIDTH_PX * WIDTH_TOLERANCE)
-    }
+  it('avoids a jump in HUD size as the available width crosses 328px', () => {
+    expect(computeViewport(320, 568, false).cssZoom).toEqual(computeViewport(328, 568, false).cssZoom)
   })
 
-  it('shows a portrait column in a landscape window', () => {
-    const viewport = computeViewport(1920, 1080, 1)
-    const nineBySixteen = (1080 * MAX_PORTRAIT_ASPECT) / viewport.cssZoom
-    expect(viewport.width).toBeLessThanOrEqual(Math.max(nineBySixteen + 1, MIN_COLUMN_ART_PX))
-    expect(viewport.height).toBeGreaterThan(viewport.width)
+  it('fills the short phone and portrait tablet with extra map instead of stretching art', () => {
+    expect(computeViewport(393, 682, false).width).toBe(369)
+    expect(computeViewport(768, 1024, false)).toEqual({ width: 480, height: 640, cssZoom: 1.6 })
   })
 
-  it('steps the zoom down rather than show a column narrower than the entry panels', () => {
-    // 1290 device px / zoom 4 would be 322 art px.
-    const viewport = computeViewport(430, 932, 3)
-    expect(viewport.deviceZoom).toBe(3)
-    expect(viewport.width).toBeGreaterThanOrEqual(MIN_COLUMN_ART_PX)
+  it('reserves the desktop layout for wide pointer-driven windows', () => {
+    expect(isDesktopLayout(computeViewport(1199, 800, true).width)).toBe(false)
+    expect(isDesktopLayout(computeViewport(1366, 1024, false).width)).toBe(false)
+    expect(isDesktopLayout(computeViewport(1200, 800, true).width)).toBe(true)
+    expect(computeViewport(1440, 900, true)).toEqual({ width: 1024, height: 640, cssZoom: 1.40625 })
   })
-
-  it("widens a short window's 9:16 column to the narrowest column", () => {
-    // iPhone SE with the browser bars: 9:16 of 548 css px is only 308 art px at zoom 2.
-    const viewport = computeViewport(375, 548, 2)
-    expect(viewport.deviceZoom).toBe(2)
-    expect(viewport.width).toBe(MIN_COLUMN_ART_PX)
-  })
-
-  it('never scales below one device pixel per art pixel', () => {
-    expect(computeViewport(100, 220, 1).deviceZoom).toBe(1)
+  it.each([
+    [1200, 1100],
+    [1366, 768],
+    [1920, 1080],
+    [2560, 1440],
+    [3440, 1440],
+  ])('fills a %i × %i desktop without distorting the world', (w, h) => {
+    const { width, height, cssZoom } = computeViewport(w, h, true)
+    expect(Math.abs(width * cssZoom - w)).toBeLessThanOrEqual(cssZoom / 2)
+    expect(Math.abs(height * cssZoom - h)).toBeLessThanOrEqual(cssZoom / 2)
+    expect(width - 324 - 20).toBeGreaterThan(width / 2)
+    expect(height).toBeGreaterThanOrEqual(640)
   })
 })

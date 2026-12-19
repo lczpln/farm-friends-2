@@ -1,3 +1,4 @@
+import { isDesktopLayout } from '../constants/render'
 import Phaser from 'phaser'
 import { itemInfo, decorationById, isDecorationId } from '@ff2/shared'
 import { decorationName } from '../constants/decoration'
@@ -484,7 +485,13 @@ export class BagPanel {
     return this.sheet.show(
       tabs,
       this.viewIndex,
-      view.shop ? { ...CARPENTRY_SCENE, shop: true } : { frame: bagFrameScene(rows), paper: bagPaperScene(rows) },
+      view.shop
+        ? {
+            ...CARPENTRY_SCENE,
+            shop: true,
+            dockRight: this.views === this.bagViews && isDesktopLayout(this.scene.scale.width),
+          }
+        : { frame: bagFrameScene(rows), paper: bagPaperScene(rows) },
       {
         layout: (left, top, alpha) => {
           if (view.shop) this.controls.layout(left, top, alpha)

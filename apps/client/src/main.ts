@@ -21,7 +21,9 @@ import { keepAudioRunning } from './audio/audioResume'
 // First, so an error while the game starts is reported too.
 errorReporter.install()
 
-const fit = () => computeViewport(window.innerWidth, window.innerHeight, window.devicePixelRatio)
+const host = document.getElementById(GAME_PARENT_ELEMENT_ID)!
+const desktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)')
+const fit = () => computeViewport(host.clientWidth, host.clientHeight, desktopPointer.matches)
 const viewport = fit()
 
 const game = new Phaser.Game({
@@ -58,9 +60,12 @@ exposeEntryDebugApi(game)
  */
 const typing = () => document.activeElement instanceof HTMLInputElement
 
-window.addEventListener('resize', () => {
-  if (typing()) return
+const refit = () => {
+  if (typing() || !host.clientWidth || !host.clientHeight) return
   const next = fit()
-  game.scale.resize(next.width, next.height)
-  game.scale.setZoom(next.cssZoom)
-})
+  if (next.width !== game.scale.width || next.height !== game.scale.height) game.scale.resize(next.width, next.height)
+  if (next.cssZoom !== game.scale.zoom) game.scale.setZoom(next.cssZoom)
+}
+new ResizeObserver(refit).observe(host)
+desktopPointer.addEventListener('change', refit)
+window.addEventListener('focusout', () => requestAnimationFrame(refit))

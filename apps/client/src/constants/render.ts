@@ -2,21 +2,18 @@ import { atDensity } from '@ff2/shared'
 import { BUBBLE_PAPER_COLOURS } from './interaction'
 /** Rendering and screen fitting. The game is played upright (portrait) on phones. */
 
-/** Target art pixels across the portrait width; the zoom is the whole number of device pixels closest to it. */
+// The 324px shop frame leaves 18 art pixels on each side. The tab, frame and bag
+// button must also fit beneath the HUD on phones with visible browser bars.
 export const ART_PORTRAIT_WIDTH_PX = atDensity(180)
-/**
- * The narrowest column the game draws, in art px: the entry screens' widest pieces (card, note, speech box, panels:
- * 156 density-1 px) plus a margin each side. A whole zoom that would leave the window narrower than this steps down,
- * and a wide, short window widens its 9:16 column to it, so no panel runs off the screen.
- */
-export const MIN_COLUMN_ART_PX = atDensity(164)
-/** Never scale the art below one device pixel per art pixel. */
-export const MIN_ZOOM = 1
-/**
- * Widest portrait frame, as width / height. 9:16 covers every phone held upright, even with the browser's bars
- * eating height; a wider window (desktop, tablet held sideways) shows the game in a centred column of this shape.
- */
-export const MAX_PORTRAIT_ASPECT = 9 / 16
+export const ART_PORTRAIT_HEIGHT_PX = atDensity(320)
+export const MAX_PORTRAIT_ASPECT = ART_PORTRAIT_WIDTH_PX / ART_PORTRAIT_HEIGHT_PX
+export const DESKTOP_MIN_WIDTH = 1200
+// Logical widths never overlap: a portrait tablet reaches 480px and a desktop
+// starts at 800px, leaving room for the bag beside the centre of the map.
+export const TABLET_MAX_ART_WIDTH = (ART_PORTRAIT_HEIGHT_PX * 3) / 4
+export const DESKTOP_MIN_ART_WIDTH = atDensity(400)
+export const DESKTOP_HUD_MARGIN = atDensity(10)
+export const isDesktopLayout = (width: number) => width >= DESKTOP_MIN_ART_WIDTH
 
 /** Beyond the map's edge the world is black. */
 export const BACKGROUND_COLOUR = '#000000'
