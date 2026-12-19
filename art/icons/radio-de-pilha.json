@@ -1,0 +1,7 @@
+{
+ "id": "radio-de-pilha",
+ "label": "Rádio de pilha",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "radio-de-pilha", "fit": true}
+}

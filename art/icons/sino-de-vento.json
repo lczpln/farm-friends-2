@@ -1,0 +1,7 @@
+{
+ "id": "sino-de-vento",
+ "label": "Sino de vento",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "sino-de-vento", "fit": true}
+}

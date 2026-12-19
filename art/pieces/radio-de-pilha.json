@@ -1,0 +1,85 @@
+{
+ "id": "radio-de-pilha",
+ "label": "Rádio de pilha",
+ "accept": [
+  {"axis": "tones", "why": "O acabamento liso pintado destaca o alto-falante e os dois botões marfim."},
+  {
+   "axis": "chroma",
+   "why": "O vermelho do rádio portátil destaca o gabinete pintado dos detalhes de metal e marfim."
+  }
+ ],
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "parts": [
+  {
+   "id": "caixa",
+   "material": "@fruta",
+   "shape": {"scale": "$art", "union": [{"solid": "box", "size": [45, 27, 16], "at": [0, 13.5, 0], "round": 2}]}
+  },
+  {
+   "id": "alca",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "tube", "r": 2, "points": [[-14, 26, 0], [-14, 35, 0], [14, 35, 0], [14, 26, 0]]}]
+   }
+  },
+  {
+   "id": "antena",
+   "material": "@ardosia",
+   "values": {"brightness": 0.18},
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "tube", "r": 1.45, "points": [[17, 25, -5], [26, 49, -5]]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [26, 49, -5]}
+    ]
+   }
+  },
+  {
+   "id": "aro",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "cylinder", "r": 11.5, "h": 2, "at": [-9, 13, 8], "rot": [90, 0, 0]}]
+   }
+  },
+  {
+   "id": "alto-falante",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "cylinder", "r": 9.5, "h": 2, "at": [-9, 13, 9.5], "rot": [90, 0, 0]}]
+   }
+  },
+  {
+   "id": "grade",
+   "material": "@ardosia",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [13, 1.5, 1], "at": [-9, 8, 11]},
+     {"solid": "box", "size": [13, 1.5, 1], "at": [-9, 13, 11]},
+     {"solid": "box", "size": [13, 1.5, 1], "at": [-9, 18, 11]}
+    ]
+   }
+  },
+  {
+   "id": "sintonia",
+   "material": "@algodao",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [16, 6, 2], "at": [11, 20, 8]},
+     {"solid": "cylinder", "r": 3.5, "h": 2, "at": [7, 8, 9], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 3.5, "h": 2, "at": [16, 8, 9], "rot": [90, 0, 0]}
+    ]
+   }
+  },
+  {
+   "id": "ponteiro",
+   "material": "@telhado",
+   "shape": {"scale": "$art", "union": [{"solid": "box", "size": [2, 5, 1], "at": [13, 20, 10]}]}
+  }
+ ]
+}

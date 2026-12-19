@@ -1,0 +1,9 @@
+{
+ "id": "vento-canteiro-de-margaridas",
+ "label": "Vento nas margaridas",
+ "of": "canteiro-de-margaridas",
+ "frames": 4,
+ "fps": 4,
+ "durations": [700, 450, 700, 450],
+ "animate": [{"op": "move", "parts": ["petalas", "miolos"], "x": {"frames": [[0, 0], [1, 1], [2, 0], [3, -1]]}}]
+}

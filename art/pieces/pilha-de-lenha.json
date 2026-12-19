@@ -1,0 +1,72 @@
+{
+ "id": "pilha-de-lenha",
+ "label": "Pilha de lenha",
+ "accept": [
+  {"axis": "tones", "why": "As pontas cortadas ficam separadas da casca por dois anéis de cores planas."}
+ ],
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "parts": [
+  {
+   "id": "casca",
+   "material": "casca",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "cylinder", "r": 6, "h": 39, "at": [-12, 6, 0], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 6, "h": 39, "at": [0, 6, 2], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 6, "h": 39, "at": [12, 6, -1], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 6, "h": 39, "at": [-6, 16, 1], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 6, "h": 39, "at": [6, 16, -2], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 6, "h": 39, "at": [0, 26, 2], "rot": [90, 0, 0]}
+    ]
+   }
+  },
+  {
+   "id": "cerne",
+   "material": "@palha",
+   "values": {"brightness": 0.18},
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "cylinder", "r": 4.6, "h": 2, "at": [-12, 6, 19.5], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 4.6, "h": 2, "at": [0, 6, 21.5], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 4.6, "h": 2, "at": [12, 6, 18.5], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 4.6, "h": 2, "at": [-6, 16, 20.5], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 4.6, "h": 2, "at": [6, 16, 17.5], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 4.6, "h": 2, "at": [0, 26, 21.5], "rot": [90, 0, 0]}
+    ]
+   }
+  },
+  {
+   "id": "aneis",
+   "material": "@madeira",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "cylinder", "r": 2.8, "h": 2, "at": [-12, 6, 20.6], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 2.8, "h": 2, "at": [0, 6, 22.6], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 2.8, "h": 2, "at": [12, 6, 19.6], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 2.8, "h": 2, "at": [-6, 16, 21.6], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 2.8, "h": 2, "at": [6, 16, 18.6], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 2.8, "h": 2, "at": [0, 26, 22.6], "rot": [90, 0, 0]}
+    ]
+   }
+  },
+  {
+   "id": "miolo",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "cylinder", "r": 1.5, "h": 2, "at": [-12, 6, 21.6], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 1.5, "h": 2, "at": [0, 6, 23.6], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 1.5, "h": 2, "at": [12, 6, 20.6], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 1.5, "h": 2, "at": [-6, 16, 22.6], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 1.5, "h": 2, "at": [6, 16, 19.6], "rot": [90, 0, 0]},
+     {"solid": "cylinder", "r": 1.5, "h": 2, "at": [0, 26, 23.6], "rot": [90, 0, 0]}
+    ]
+   }
+  }
+ ]
+}

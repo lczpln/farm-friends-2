@@ -1,0 +1,92 @@
+{
+ "id": "balaio-de-frutas",
+ "label": "Balaio de frutas",
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "Uma cor dominante por fruta ajuda a separar a manga das maçãs e das laranjas no cesto."
+  },
+  {
+   "axis": "chroma",
+   "why": "O cesto reúne as mesmas frutas maduras do pomar, com cores vivas que sinalizam a colheita."
+  },
+  {
+   "axis": "steps",
+   "why": "A alça arqueada atravessa a grade isométrica em trechos curtos para contornar as frutas sem se fundir à borda."
+  }
+ ],
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "parts": [
+  {
+   "id": "cesto",
+   "material": "palha",
+   "shape": {"scale": "$art", "union": [{"solid": "lathe", "profile": [[0, 0], [13, 0], [18, 16], [0, 16]]}]}
+  },
+  {
+   "id": "trama",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "cylinder", "r": 15, "h": 2, "at": [0, 5, 0]},
+     {"solid": "cylinder", "r": 17, "h": 2, "at": [0, 10, 0]},
+     {"solid": "cylinder", "r": 19, "h": 2, "at": [0, 16, 0]}
+    ]
+   }
+  },
+  {
+   "id": "arco",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "r": 1.8,
+      "points": [[-17, 14, 0], [-18, 25, 0], [-12, 35, 0], [0, 39, 0], [12, 35, 0], [18, 25, 0], [17, 14, 0]]
+     }
+    ]
+   }
+  },
+  {
+   "id": "macas",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [13, 13, 13], "at": [-10, 19, 4]},
+     {"solid": "ellipsoid", "size": [12, 12, 12], "at": [6, 20, 9]},
+     {"solid": "ellipsoid", "size": [12, 12, 12], "at": [4, 24, -3]}
+    ]
+   }
+  },
+  {
+   "id": "laranjas",
+   "material": "@laranja",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [12, 12, 12], "at": [10, 20, -4]},
+     {"solid": "ellipsoid", "size": [11, 11, 11], "at": [-4, 19, 10]}
+    ]
+   }
+  },
+  {
+   "id": "folhas",
+   "material": "@folha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [12, 4, 7], "at": [-7, 25, 7], "rot": [0, 0, 30]},
+     {"solid": "ellipsoid", "size": [9, 4, 6], "at": [9, 26, 8], "rot": [0, 0, -20]}
+    ]
+   }
+  },
+  {
+   "id": "mangas",
+   "material": "@milho",
+   "shape": {"scale": "$art", "union": [{"solid": "ellipsoid", "size": [10, 14, 9], "at": [-7, 23, -5]}]}
+  }
+ ]
+}

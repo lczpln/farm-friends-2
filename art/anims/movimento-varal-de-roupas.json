@@ -1,0 +1,15 @@
+{
+ "id": "movimento-varal-de-roupas",
+ "label": "Varal de roupas",
+ "of": "varal-de-roupas",
+ "frames": 10,
+ "fps": 8,
+ "durations": [370, 120, 130, 140, 150, 140, 150, 180, 220, 250],
+ "animate": [
+  {
+   "op": "set",
+   "param": "brisa",
+   "value": {"frames": [[0, 0], [1, 2], [2, 4], [3, 6], [4, 4], [5, 2], [6, 0], [7, -2], [8, -4], [9, -2]]}
+  }
+ ]
+}

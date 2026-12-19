@@ -1,0 +1,7 @@
+{
+ "id": "bebedouro-de-passarinho",
+ "label": "Bebedouro de passarinho",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "bebedouro-de-passarinho", "fit": true}
+}

@@ -1,0 +1,7 @@
+{
+ "id": "placa-com-nome",
+ "label": "Placa com nome",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "placa-com-nome", "fit": true}
+}

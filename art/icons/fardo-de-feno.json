@@ -1,0 +1,7 @@
+{
+ "id": "fardo-de-feno",
+ "label": "Fardo de feno",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "fardo-de-feno", "fit": true}
+}

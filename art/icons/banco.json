@@ -1,0 +1,7 @@
+{
+ "id": "banco",
+ "label": "Banco",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "banco", "fit": true}
+}

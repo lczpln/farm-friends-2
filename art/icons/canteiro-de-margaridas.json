@@ -1,0 +1,7 @@
+{
+ "id": "canteiro-de-margaridas",
+ "label": "Canteiro de margaridas",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "canteiro-de-margaridas", "fit": true}
+}

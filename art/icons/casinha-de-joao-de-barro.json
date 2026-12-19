@@ -1,0 +1,7 @@
+{
+ "id": "casinha-de-joao-de-barro",
+ "label": "Casinha de joão-de-barro",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "casinha-de-joao-de-barro", "fit": true}
+}
