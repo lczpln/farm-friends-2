@@ -9,11 +9,11 @@ import {
   TABLE_FROM_LEVEL,
   maxEnergyForLevel,
 } from '@ff2/shared'
-import { LEVEL_SEARCH_LIMIT, SECTION } from '../constants'
+import { FIRST_LEVEL, GUIDE, LEVEL_SEARCH_LIMIT, SECTION, XP_LAST_LEVEL } from '../constants'
 import { el } from '../dom'
 import { number, percent } from '../format'
 import { areaRows } from '../model/tools'
-import { energyFacts, levelBlocks, levelRows } from '../model/levels'
+import { energyFacts, levelRows } from '../model/levels'
 import { AREA_SHAPE, ENERGY, SECTION_TEXT, XP } from '../texts'
 import { bullets, heading3, note, paper, table, wikiSection } from './section'
 import { CAST_ENERGY } from '@ff2/shared'
@@ -35,13 +35,25 @@ function areaTable(): HTMLElement {
 }
 
 export function xpSection(): HTMLElement {
-  const blocks = levelBlocks(levelRows()).map((block) =>
-    table(
-      [XP.head.level, XP.head.span, XP.head.total, XP.head.energy],
-      block.map((row) => [String(row.level), number(row.span), number(row.total), number(row.maxEnergy)]),
-      { numeric: 'all' },
-    ),
+  const title = heading3(XP.tableTitle)
+  title.id = 'xp-tabela'
+  const list = table(
+    [XP.head.level, XP.head.span, XP.head.total, XP.head.energy],
+    levelRows(FIRST_LEVEL, XP_LAST_LEVEL).map((row) => [
+      String(row.level),
+      number(row.span),
+      number(row.total),
+      number(row.maxEnergy),
+    ]),
+    { numeric: 'all' },
   )
+  list.id = 'xp-rolar'
+  list.tabIndex = 0
+  list.setAttribute('role', 'region')
+  list.setAttribute('aria-labelledby', title.id)
+  for (const cell of list.querySelectorAll('tbody td:first-child'))
+    cell.replaceChildren(el('span', {}, cell.textContent))
+  handOffScroll(list)
   return wikiSection(
     SECTION.xp,
     SECTION_TEXT.xp.title,
@@ -70,8 +82,35 @@ export function xpSection(): HTMLElement {
         XP.table(TABLE_FROM_LEVEL, number(SPAN_STEP_AFTER_TABLE)),
         XP.rested(percent(RESTED_SHARE_PER_HOUR), XP.restedCap(RESTED_CAP_SPANS)),
       ]),
-      heading3(XP.tableTitle),
-      el('div', { class: 'wk-xp' }, ...blocks),
+      title,
+      el('div', { class: 'wk-xp' }, list),
     ),
+  )
+}
+
+/** Some touch browsers hold a gesture at an inner scroll boundary. Only assist if the page hasn't moved. */
+function handOffScroll(list: HTMLElement): void {
+  let edge: { y: number; page: number } | undefined
+  list.addEventListener(
+    'touchstart',
+    (e) => {
+      edge = e.touches.length === 1 ? { y: e.touches[0]!.clientY, page: scrollY } : undefined
+    },
+    { passive: true },
+  )
+  list.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!edge || e.touches.length !== 1 || Math.abs(scrollY - edge.page) > 1) {
+        edge = undefined
+        return
+      }
+      const y = e.touches[0]!.clientY
+      const dy = edge.y - y
+      const atEdge = dy > 0 ? list.scrollTop + list.clientHeight >= list.scrollHeight - 1 : list.scrollTop <= 0
+      if (atEdge && Math.abs(dy) > GUIDE.touchThreshold) window.scrollBy({ top: dy, behavior: 'instant' })
+      edge = { y, page: scrollY }
+    },
+    { passive: true },
   )
 }

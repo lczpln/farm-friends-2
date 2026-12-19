@@ -1,0 +1,88 @@
+#indice a {
+  --high: #fff1ac;
+  --rim: #e6953a;
+  --low: #994b19;
+  --wood: #ffdc9abf;
+  --lift: 5px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 56px;
+  min-width: 0;
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: 18px;
+  color: #361b10;
+  text-shadow: 0 1px #fff3bc;
+  transition: transform 120ms steps(5);
+  -webkit-tap-highlight-color: transparent;
+}
+#indice a:before {
+  position: absolute;
+  content: '';
+  z-index: -1;
+  inset: 0;
+  transition: box-shadow 120ms steps(5);
+  border: 2px solid var(--rim);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 3px var(--high),
+    inset 0 -3px var(--rim),
+    0 0 0 2px #431d0a,
+    0 var(--lift) 0 0 var(--low),
+    0 var(--lift) 0 2px #431d0a,
+    0 calc(var(--lift) + 4px) 0 2px #57210335;
+  background:
+    linear-gradient(var(--wood), var(--wood)),
+    url('../../../client/public/assets/atelier/cenas/hud-placa-bioma.png') center/108% 130%;
+  image-rendering: pixelated;
+}
+#indice a .icone {
+  filter: drop-shadow(0 2px #38180835);
+}
+@media (hover: hover) {
+  #indice a:not([aria-current]):hover {
+    --wood: #ffedb8cb;
+    --lift: 7px;
+    transform: translateY(-2px);
+  }
+}
+#indice a:focus-visible {
+  outline: 3px solid #214925;
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+#indice a:active,
+#indice a[aria-current]:active,
+#indice a:not([aria-current]):hover:active {
+  --lift: 0px;
+  transform: translateY(5px);
+}
+#indice a[aria-current] {
+  --rim: #48220e;
+  color: #fff4d7;
+  text-shadow: 0 2px #301309;
+  transform: translateY(5px);
+}
+#indice a[aria-current]:before {
+  background:
+    linear-gradient(#844f32, #ac7348),
+    url('../../../client/public/assets/atelier/cenas/hud-placa-bioma.png') center/108% 130%;
+  background-blend-mode: multiply;
+  box-shadow:
+    0 0 0 2px #341507,
+    0 2px 0 2px #fff1be,
+    inset 4px 6px #321308bd,
+    inset 7px 10px #431c0955,
+    inset -2px -3px #e5a45f,
+    inset -4px -6px #ac6038;
+}
+#indice a[aria-current] .icone {
+  filter: drop-shadow(0 1px #ffd689) drop-shadow(0 2px #241408);
+}
+#indice a[aria-current]:active {
+  transform: translateY(6px);
+}

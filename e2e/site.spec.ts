@@ -77,3 +77,42 @@ test('the landing site shows the four biome previews, the icons and a way into t
   await expect(page.locator('#hen, .galinha')).toHaveCount(0)
   expect(errors).toEqual([])
 })
+
+test('the wiki links to the full XP table, navigates subjects and searches across them @phone', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto(SITE_URL + 'wiki/#xp-tabela')
+  const table = page.locator('#xp-rolar')
+  const rows = table.locator('tbody tr')
+  await expect(table).toBeInViewport()
+  await expect(rows).toHaveCount(100)
+  await expect(rows.last().locator('td').first()).toHaveText('100')
+  await expect(page.locator('#indice a')).toHaveCount(13)
+  await expect(page.locator('#indice a[aria-current]')).toHaveAttribute('href', '#xp')
+  await expect(page.locator('#xp-tabela')).not.toBeFocused()
+  await rows.last().scrollIntoViewIfNeeded()
+  await expect(table.locator('thead')).toBeInViewport()
+  await expect(rows.first()).not.toBeInViewport()
+
+  const menu = page.locator('#menu')
+  if (isMobile) {
+    await menu.press('ArrowDown')
+    await expect(page.locator('#indice a[aria-current]')).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeFocused()
+    await menu.tap()
+  }
+  await page.locator('#indice a[href="#culturas"]').click()
+  await expect(page.locator('#culturas')).toBeVisible()
+  await expect(menu).toHaveAttribute('aria-expanded', 'false')
+  await expect(table).toBeHidden()
+  await page.goBack()
+  await expect(table).toBeInViewport()
+  await page.locator('#q').fill('milho')
+  await expect(page.locator('main section:visible')).toHaveCount(3)
+  await expect(page.locator('#culturas')).toBeVisible()
+  await page.locator('#limpar').click()
+  await expect(page.locator('main section:visible')).toHaveCount(1)
+  await expect(table).toBeVisible()
+})
