@@ -1,0 +1,7 @@
+{
+ "id": "ipe-amarelo",
+ "label": "Ipê-amarelo",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "ipe-amarelo", "fit": true, "preset": "Florido", "values": {"florido": 1}}
+}

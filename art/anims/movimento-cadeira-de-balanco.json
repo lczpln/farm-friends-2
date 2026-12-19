@@ -1,0 +1,17 @@
+{
+ "id": "movimento-cadeira-de-balanco",
+ "label": "Cadeira de balanço",
+ "of": "cadeira-de-balanco",
+ "frames": 12,
+ "fps": 8,
+ "durations": [165, 165, 165, 165, 165, 165, 165, 165, 165, 165, 165, 165],
+ "animate": [
+  {
+   "op": "set",
+   "param": "balanco",
+   "value": {
+    "frames": [[0, 0], [1, 4], [2, 6], [3, 7], [4, 6], [5, 4], [6, 0], [7, -4], [8, -6], [9, -7], [10, -6], [11, -4]]
+   }
+  }
+ ]
+}

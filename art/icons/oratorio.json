@@ -1,0 +1,7 @@
+{
+ "id": "oratorio",
+ "label": "Oratório",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "oratorio", "fit": true}
+}

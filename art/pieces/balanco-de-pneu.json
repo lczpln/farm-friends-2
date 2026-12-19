@@ -1,0 +1,132 @@
+{
+ "id": "balanco-de-pneu",
+ "label": "Balanço de pneu",
+ "accept": [
+  {"axis": "tones", "why": "O pneu escuro precisa de contraste contínuo com a corda de sisal."},
+  {"axis": "steps", "why": "O perfil circular do pneu conserva a espessura da borracha no furo e no aro."}
+ ],
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "groups": [
+  {
+   "id": "gesto",
+   "label": "Movimento",
+   "params": [{"id": "balanco", "label": "Balanço", "type": "range", "min": -18, "max": 18, "step": 1, "default": 0}]
+  }
+ ],
+ "parts": [
+  {
+   "id": "cavaletes",
+   "material": "@madeira",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "tube", "r": 4.5, "points": [[-48, 3, -24], [-48, 100, 0]]},
+     {"solid": "tube", "r": 4.5, "points": [[-48, 3, 24], [-48, 100, 0]]},
+     {"solid": "tube", "r": 4.5, "points": [[48, 3, -24], [48, 100, 0]]},
+     {"solid": "tube", "r": 4.5, "points": [[48, 3, 24], [48, 100, 0]]}
+    ],
+    "rot": [0, 12, 0]
+   }
+  },
+  {
+   "id": "trave",
+   "material": "casca",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "tube", "r": 6, "points": [[-57, 96, 0], [57, 96, 0]]}],
+    "rot": [0, 12, 0]
+   }
+  },
+  {
+   "id": "apoios",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [7, 7, 42], "at": [-48, 30, 0]},
+     {"solid": "box", "size": [7, 7, 42], "at": [48, 30, 0]}
+    ],
+    "rot": [0, 12, 0]
+   }
+  },
+  {
+   "id": "lacos",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "cylinder", "r": 7, "h": 9, "at": [-46, 96, 0], "rot": [0, 0, 90]},
+     {"solid": "cylinder", "r": 7, "h": 9, "at": [46, 96, 0], "rot": [0, 0, 90]}
+    ],
+    "rot": [0, 12, 0]
+   }
+  },
+  {
+   "id": "corda",
+   "material": "@palha",
+   "shape": {
+    "rot": [0, 12, 0],
+    "union": [
+     {
+      "scale": "$art",
+      "at": [0, "96 * $art", 0],
+      "rot": [0, 0, "$balanco"],
+      "union": [{"solid": "tube", "r": 2.3, "points": [[0, 0, 0], [0, -46, 0]]}]
+     }
+    ]
+   }
+  },
+  {
+   "id": "pneu",
+   "material": "@ferro",
+   "shape": {
+    "rot": [0, 12, 0],
+    "union": [
+     {
+      "scale": "$art",
+      "at": [0, "96 * $art", 0],
+      "rot": [0, 0, "$balanco"],
+      "union": [{"solid": "torus", "r": 17, "tube": 6, "at": [0, -61, 0], "rot": [90, 0, 0]}]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sulcos",
+   "material": "@rocha",
+   "shape": {
+    "rot": [0, 12, 0],
+    "union": [
+     {
+      "scale": "$art",
+      "at": [0, "96 * $art", 0],
+      "rot": [0, 0, "$balanco"],
+      "union": [
+       {"solid": "torus", "r": 17, "tube": 4.5, "at": [0, -61, -3], "rot": [90, 0, 0]},
+       {"solid": "torus", "r": 17, "tube": 4.5, "at": [0, -61, 3], "rot": [90, 0, 0]}
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "no",
+   "material": "@janela",
+   "shape": {
+    "rot": [0, 12, 0],
+    "union": [
+     {
+      "scale": "$art",
+      "at": [0, "96 * $art", 0],
+      "rot": [0, 0, "$balanco"],
+      "union": [
+       {"solid": "tube", "r": 2, "points": [[0, -35, -6], [0, -49, -6], [0, -49, 6], [0, -35, 6], [0, -32, 0]]},
+       {"solid": "cylinder", "r": 4, "h": 7, "at": [0, -33, 0]}
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

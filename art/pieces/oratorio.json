@@ -1,0 +1,178 @@
+{
+ "id": "oratorio",
+ "label": "Oratório",
+ "accept": [
+  {"axis": "tones", "why": "As áreas planas deixam a imagem e a vela legíveis dentro do nicho."},
+  {"axis": "angles", "why": "O nicho girado em 18 graus deixa a imagem visível entre as duas velas."}
+ ],
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "parts": [
+  {
+   "id": "fundacao",
+   "material": "pedra-base",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [54, 9, 38], "at": [0, 4, 0]},
+     {"solid": "box", "size": [45, 31, 30], "at": [0, 21, 0]}
+    ],
+    "rot": [0, 18, 0]
+   }
+  },
+  {
+   "id": "prateleira",
+   "material": "@madeira-escura",
+   "shape": {"scale": "$art", "union": [{"solid": "box", "size": [59, 6, 44], "at": [0, 37, 3]}], "rot": [0, 18, 0]}
+  },
+  {
+   "id": "painel",
+   "material": "@agua",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "box", "size": [48, 53, 6], "at": [0, 66, -12]}],
+    "rot": [0, 18, 0]
+   }
+  },
+  {
+   "id": "moldura",
+   "material": "tabuas",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [6, 54, 31], "at": [-23, 66, 0]},
+     {"solid": "box", "size": [6, 54, 31], "at": [23, 66, 0]},
+     {"solid": "box", "size": [54, 5, 32], "at": [0, 93, 0]}
+    ],
+    "rot": [0, 18, 0]
+   }
+  },
+  {
+   "id": "frontao",
+   "material": "@madeira",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [36, 6, 32], "at": [-13, 101, 0], "rot": [0, 0, 31]},
+     {"solid": "box", "size": [36, 6, 32], "at": [13, 101, 0], "rot": [0, 0, -31]},
+     {"solid": "box", "size": [40, 14, 25], "at": [0, 97, 0]}
+    ],
+    "rot": [0, 18, 0]
+   }
+  },
+  {
+   "id": "telhado",
+   "material": "telha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [44, 7, 43], "at": [-17, 103, 0], "rot": [0, 0, 31]},
+     {"solid": "box", "size": [44, 7, 43], "at": [17, 103, 0], "rot": [0, 0, -31]}
+    ],
+    "rot": [0, 18, 0]
+   }
+  },
+  {
+   "id": "cruz",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [5, 29, 5], "at": [0, 128, 0]},
+     {"solid": "box", "size": [23, 5, 5], "at": [0, 134, 0]}
+    ],
+    "rot": [0, 18, 0]
+   }
+  },
+  {
+   "id": "aureola",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "torus", "r": 12, "tube": 2.5, "at": [0, 74, 1], "rot": [90, 0, 0]}],
+    "rot": [0, 18, 0]
+   }
+  },
+  {
+   "id": "manto",
+   "material": "@algodao",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "lathe", "profile": [[0, 41], [12, 41], [8, 54], [6, 65], [0, 65]]},
+     {"solid": "ellipsoid", "size": [16, 19, 14], "at": [0, 71, 0]}
+    ],
+    "rot": [0, 18, 0]
+   }
+  },
+  {
+   "id": "rosto",
+   "material": "@pele",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [11, 12, 9], "at": [0, 71, 5]},
+     {"solid": "ellipsoid", "size": [6, 9, 7], "at": [0, 62, 8]}
+    ],
+    "rot": [0, 18, 0]
+   }
+  },
+  {
+   "id": "faixa",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "box", "size": [4, 19, 5], "at": [0, 52, 9], "rot": [0, 0, -23]}],
+    "rot": [0, 18, 0]
+   }
+  },
+  {
+   "id": "casticais",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "cylinder", "r": 5, "h": 3, "at": [-15, 42, 15]},
+     {"solid": "cylinder", "r": 5, "h": 3, "at": [15, 42, 15]}
+    ],
+    "rot": [0, 18, 0]
+   }
+  },
+  {
+   "id": "velas",
+   "material": "@janela",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "cylinder", "r": 3, "h": 11, "at": [-15, 49, 15]},
+     {"solid": "cylinder", "r": 3, "h": 11, "at": [15, 49, 15]}
+    ],
+    "rot": [0, 18, 0]
+   }
+  },
+  {
+   "id": "chamas",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [4, 8, 4], "at": [-15, 58, 15]},
+     {"solid": "ellipsoid", "size": [4, 8, 4], "at": [15, 58, 15]}
+    ],
+    "rot": [0, 18, 0]
+   }
+  },
+  {
+   "id": "friso",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [8, 4, 35], "at": [-23, 87, 0]},
+     {"solid": "box", "size": [8, 4, 35], "at": [23, 87, 0]}
+    ],
+    "rot": [0, 18, 0]
+   }
+  }
+ ]
+}

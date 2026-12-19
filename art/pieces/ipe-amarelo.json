@@ -1,0 +1,263 @@
+{
+ "id": "ipe-amarelo",
+ "label": "Ipê-amarelo",
+ "accept": [
+  {"axis": "tones", "why": "As copas alternam duas massas distintas de cor com as estações."},
+  {
+   "axis": "steps",
+   "why": "O contorno de cada tufo de folhas varia ao longo da copa assimétrica nas duas fases."
+  },
+  {"axis": "chroma", "why": "O amarelo vivo da floração distingue o ipê das copas verdes no inverno."},
+  {"axis": "angles", "why": "Os galhos e as raízes divergem do eixo do tronco em ângulos naturais."}
+ ],
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "groups": [
+  {
+   "id": "gesto",
+   "label": "Movimento",
+   "params": [{"id": "florido", "label": "Florada", "type": "range", "min": 0, "max": 2, "step": 1, "default": 0}]
+  }
+ ],
+ "presets": {
+  "Verde": {"florido": 0},
+  "Florido": {"florido": 2, "swap": {"pinho": "madeira", "folha": "milho", "grama": "janela"}}
+ },
+ "parts": [
+  {
+   "id": "tronco",
+   "material": "casca",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "r": [14, 8, 9, 5],
+      "points": [[0, 0, 0], [-4, 29, 0], [4, 57, -3], [0, 105, 0]],
+      "curve": true
+     },
+     {
+      "solid": "tube",
+      "r": [5, 8],
+      "points": [[0, 3, 21], [0, 18, 0]],
+      "repeat": {"ring": true, "count": 5, "turn": 0}
+     }
+    ]
+   }
+  },
+  {
+   "id": "galhos",
+   "material": "casca",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "tube", "r": [6, 5, 3], "points": [[0, 53, 0], [-31, 79, 4], [-36, 113, 5]]},
+     {"solid": "tube", "r": [6, 5, 3], "points": [[0, 61, 0], [-16, 82, 14], [-19, 127, 18]]},
+     {"solid": "tube", "r": [6, 5, 3], "points": [[0, 69, 0], [9, 85, 21], [11, 119, 26]]},
+     {"solid": "tube", "r": [6, 5, 3], "points": [[0, 77, 0], [32, 88, 9], [38, 120, 11]]},
+     {"solid": "tube", "r": [6, 5, 3], "points": [[0, 53, 0], [38, 91, -10], [45, 130, -12]]},
+     {"solid": "tube", "r": [6, 5, 3], "points": [[0, 61, 0], [13, 94, -20], [15, 139, -25]]},
+     {"solid": "tube", "r": [6, 5, 3], "points": [[0, 69, 0], [-17, 97, -13], [-20, 137, -16]]},
+     {"solid": "tube", "r": [6, 5, 3], "points": [[0, 77, 0], [-3, 100, 2], [-4, 151, 2]]}
+    ]
+   }
+  },
+  {
+   "id": "sombra",
+   "material": "@pinho",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [52, 43, 49], "at": [-36, 107, 5]},
+     {"solid": "ellipsoid", "size": [52, 43, 49], "at": [-19, 121, 18]},
+     {"solid": "ellipsoid", "size": [52, 43, 49], "at": [11, 113, 26]},
+     {"solid": "ellipsoid", "size": [52, 43, 49], "at": [38, 114, 11]},
+     {"solid": "ellipsoid", "size": [52, 43, 49], "at": [45, 124, -12]},
+     {"solid": "ellipsoid", "size": [52, 43, 49], "at": [15, 133, -25]},
+     {"solid": "ellipsoid", "size": [52, 43, 49], "at": [-20, 131, -16]},
+     {"solid": "ellipsoid", "size": [52, 43, 49], "at": [-4, 145, 2]}
+    ]
+   }
+  },
+  {
+   "id": "copa",
+   "material": "@folha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [31, 29, 32], "at": [-36, 113, 21]},
+     {"solid": "ellipsoid", "size": [31, 28, 32], "at": [-21, 115, 10]},
+     {"solid": "ellipsoid", "size": [31, 27, 32], "at": [-27, 109, -8]},
+     {"solid": "ellipsoid", "size": [31, 29, 32], "at": [-45, 117, -8]},
+     {"solid": "ellipsoid", "size": [31, 28, 32], "at": [-51, 111, 10]},
+     {"solid": "ellipsoid", "size": [31, 29, 32], "at": [-4, 124, 11]},
+     {"solid": "ellipsoid", "size": [31, 28, 32], "at": [-21, 128, 2]},
+     {"solid": "ellipsoid", "size": [31, 27, 32], "at": [-35, 129, 15]},
+     {"solid": "ellipsoid", "size": [31, 29, 32], "at": [-27, 124, 32]},
+     {"solid": "ellipsoid", "size": [31, 28, 32], "at": [-8, 131, 30]},
+     {"solid": "ellipsoid", "size": [31, 29, 32], "at": [-1, 123, 16]},
+     {"solid": "ellipsoid", "size": [31, 28, 32], "at": [-3, 115, 34]},
+     {"solid": "ellipsoid", "size": [31, 27, 32], "at": [15, 121, 42]},
+     {"solid": "ellipsoid", "size": [31, 29, 32], "at": [27, 120, 27]},
+     {"solid": "ellipsoid", "size": [31, 28, 32], "at": [17, 116, 11]},
+     {"solid": "ellipsoid", "size": [31, 29, 32], "at": [34, 118, 26]},
+     {"solid": "ellipsoid", "size": [31, 28, 32], "at": [51, 124, 20]},
+     {"solid": "ellipsoid", "size": [31, 27, 32], "at": [51, 116, 1]},
+     {"solid": "ellipsoid", "size": [31, 29, 32], "at": [33, 123, -4]},
+     {"solid": "ellipsoid", "size": [31, 28, 32], "at": [22, 120, 12]},
+     {"solid": "ellipsoid", "size": [31, 29, 32], "at": [61, 129, -14]},
+     {"solid": "ellipsoid", "size": [31, 28, 32], "at": [48, 129, -28]},
+     {"solid": "ellipsoid", "size": [31, 27, 32], "at": [31, 133, -19]},
+     {"solid": "ellipsoid", "size": [31, 29, 32], "at": [34, 126, -1]},
+     {"solid": "ellipsoid", "size": [31, 28, 32], "at": [52, 133, 2]},
+     {"solid": "ellipsoid", "size": [31, 29, 32], "at": [6, 143, -38]},
+     {"solid": "ellipsoid", "size": [31, 28, 32], "at": [0, 137, -21]},
+     {"solid": "ellipsoid", "size": [31, 27, 32], "at": [14, 139, -9]},
+     {"solid": "ellipsoid", "size": [31, 29, 32], "at": [30, 142, -19]},
+     {"solid": "ellipsoid", "size": [31, 28, 32], "at": [25, 135, -37]},
+     {"solid": "ellipsoid", "size": [31, 29, 32], "at": [-29, 133, -2]},
+     {"solid": "ellipsoid", "size": [31, 28, 32], "at": [-10, 141, -4]},
+     {"solid": "ellipsoid", "size": [31, 27, 32], "at": [-5, 134, -22]},
+     {"solid": "ellipsoid", "size": [31, 29, 32], "at": [-21, 138, -32]},
+     {"solid": "ellipsoid", "size": [31, 28, 32], "at": [-35, 139, -20]},
+     {"solid": "ellipsoid", "size": [31, 29, 32], "at": [12, 152, 4]},
+     {"solid": "ellipsoid", "size": [31, 28, 32], "at": [3, 148, -12]},
+     {"solid": "ellipsoid", "size": [31, 27, 32], "at": [-16, 155, -9]},
+     {"solid": "ellipsoid", "size": [31, 29, 32], "at": [-18, 148, 10]},
+     {"solid": "ellipsoid", "size": [31, 28, 32], "at": [-1, 152, 18]}
+    ]
+   }
+  },
+  {
+   "id": "pontas",
+   "material": "@grama",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [14, 12, 15], "at": [-36, 126, 24]},
+     {"solid": "ellipsoid", "size": [14, 11, 15], "at": [-18, 128, 11]},
+     {"solid": "ellipsoid", "size": [14, 10, 15], "at": [-25, 122, -10]},
+     {"solid": "ellipsoid", "size": [14, 12, 15], "at": [-47, 130, -10]},
+     {"solid": "ellipsoid", "size": [14, 11, 15], "at": [-54, 124, 11]},
+     {"solid": "ellipsoid", "size": [14, 12, 15], "at": [-2, 137, 10]},
+     {"solid": "ellipsoid", "size": [14, 11, 15], "at": [-21, 141, -1]},
+     {"solid": "ellipsoid", "size": [14, 10, 15], "at": [-38, 142, 14]},
+     {"solid": "ellipsoid", "size": [14, 12, 15], "at": [-28, 137, 35]},
+     {"solid": "ellipsoid", "size": [14, 11, 15], "at": [-6, 144, 32]},
+     {"solid": "ellipsoid", "size": [14, 12, 15], "at": [-3, 136, 14]},
+     {"solid": "ellipsoid", "size": [14, 11, 15], "at": [-5, 128, 36]},
+     {"solid": "ellipsoid", "size": [14, 10, 15], "at": [15, 134, 44]},
+     {"solid": "ellipsoid", "size": [14, 12, 15], "at": [30, 133, 28]},
+     {"solid": "ellipsoid", "size": [14, 11, 15], "at": [18, 129, 8]},
+     {"solid": "ellipsoid", "size": [14, 12, 15], "at": [33, 131, 29]},
+     {"solid": "ellipsoid", "size": [14, 11, 15], "at": [54, 137, 22]},
+     {"solid": "ellipsoid", "size": [14, 10, 15], "at": [53, 129, -1]},
+     {"solid": "ellipsoid", "size": [14, 12, 15], "at": [32, 136, -7]},
+     {"solid": "ellipsoid", "size": [14, 11, 15], "at": [19, 133, 12]},
+     {"solid": "ellipsoid", "size": [14, 12, 15], "at": [64, 142, -15]},
+     {"solid": "ellipsoid", "size": [14, 11, 15], "at": [48, 142, -31]},
+     {"solid": "ellipsoid", "size": [14, 10, 15], "at": [28, 146, -21]},
+     {"solid": "ellipsoid", "size": [14, 12, 15], "at": [31, 139, 1]},
+     {"solid": "ellipsoid", "size": [14, 11, 15], "at": [53, 146, 5]},
+     {"solid": "ellipsoid", "size": [14, 12, 15], "at": [5, 156, -41]},
+     {"solid": "ellipsoid", "size": [14, 11, 15], "at": [-3, 150, -20]},
+     {"solid": "ellipsoid", "size": [14, 10, 15], "at": [14, 152, -6]},
+     {"solid": "ellipsoid", "size": [14, 12, 15], "at": [33, 155, -18]},
+     {"solid": "ellipsoid", "size": [14, 11, 15], "at": [27, 148, -40]},
+     {"solid": "ellipsoid", "size": [14, 12, 15], "at": [-30, 146, 0]},
+     {"solid": "ellipsoid", "size": [14, 11, 15], "at": [-8, 154, -1]},
+     {"solid": "ellipsoid", "size": [14, 10, 15], "at": [-2, 147, -23]},
+     {"solid": "ellipsoid", "size": [14, 12, 15], "at": [-21, 151, -35]},
+     {"solid": "ellipsoid", "size": [14, 11, 15], "at": [-38, 152, -21]},
+     {"solid": "ellipsoid", "size": [14, 12, 15], "at": [15, 165, 5]},
+     {"solid": "ellipsoid", "size": [14, 11, 15], "at": [4, 161, -15]},
+     {"solid": "ellipsoid", "size": [14, 10, 15], "at": [-18, 168, -11]},
+     {"solid": "ellipsoid", "size": [14, 12, 15], "at": [-21, 161, 11]},
+     {"solid": "ellipsoid", "size": [14, 11, 15], "at": [-1, 165, 21]}
+    ]
+   }
+  },
+  {
+   "id": "brotos",
+   "material": "@folha",
+   "values": {"brightness": 0.18},
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [19, 14, 17], "at": [-36, 124, 5]},
+     {"solid": "ellipsoid", "size": [19, 14, 17], "at": [-19, 138, 18]},
+     {"solid": "ellipsoid", "size": [19, 14, 17], "at": [11, 130, 26]},
+     {"solid": "ellipsoid", "size": [19, 14, 17], "at": [38, 131, 11]},
+     {"solid": "ellipsoid", "size": [19, 14, 17], "at": [45, 141, -12]},
+     {"solid": "ellipsoid", "size": [19, 14, 17], "at": [15, 150, -25]},
+     {"solid": "ellipsoid", "size": [19, 14, 17], "at": [-20, 148, -16]},
+     {"solid": "ellipsoid", "size": [19, 14, 17], "at": [-4, 162, 2]}
+    ]
+   }
+  },
+  {
+   "id": "flores",
+   "material": "@milho",
+   "values": {"brightness": 0.18},
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [11, 11, 11], "at": [-24, 117, 31]},
+     {"solid": "ellipsoid", "size": [11, 11, 11], "at": [-17, 118, 25]},
+     {"solid": "ellipsoid", "size": [10, 9, 10], "at": [-18, 110, 29]},
+     {"solid": "ellipsoid", "size": [11, 11, 11], "at": [-7, 131, 44]},
+     {"solid": "ellipsoid", "size": [11, 11, 11], "at": [0, 132, 38]},
+     {"solid": "ellipsoid", "size": [10, 9, 10], "at": [-1, 124, 42]},
+     {"solid": "ellipsoid", "size": [11, 11, 11], "at": [23, 123, 52]},
+     {"solid": "ellipsoid", "size": [11, 11, 11], "at": [30, 124, 46]},
+     {"solid": "ellipsoid", "size": [10, 9, 10], "at": [29, 116, 50]},
+     {"solid": "ellipsoid", "size": [11, 11, 11], "at": [50, 124, 37]},
+     {"solid": "ellipsoid", "size": [11, 11, 11], "at": [57, 125, 31]},
+     {"solid": "ellipsoid", "size": [10, 9, 10], "at": [56, 117, 35]},
+     {"solid": "ellipsoid", "size": [11, 11, 11], "at": [57, 134, 14]},
+     {"solid": "ellipsoid", "size": [11, 11, 11], "at": [64, 135, 8]},
+     {"solid": "ellipsoid", "size": [10, 9, 10], "at": [63, 127, 12]},
+     {"solid": "ellipsoid", "size": [11, 11, 11], "at": [27, 143, 1]},
+     {"solid": "ellipsoid", "size": [11, 11, 11], "at": [34, 144, -5]},
+     {"solid": "ellipsoid", "size": [10, 9, 10], "at": [33, 136, -1]},
+     {"solid": "ellipsoid", "size": [11, 11, 11], "at": [-8, 141, 10]},
+     {"solid": "ellipsoid", "size": [11, 11, 11], "at": [-1, 142, 4]},
+     {"solid": "ellipsoid", "size": [10, 9, 10], "at": [-2, 134, 8]},
+     {"solid": "ellipsoid", "size": [11, 11, 11], "at": [8, 155, 28]},
+     {"solid": "ellipsoid", "size": [11, 11, 11], "at": [15, 156, 22]},
+     {"solid": "ellipsoid", "size": [10, 9, 10], "at": [14, 148, 26]}
+    ]
+   },
+   "if": "$florido > 0"
+  },
+  {
+   "id": "petalas",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [5, 3, 5], "at": [27, 1, 0]},
+     {"solid": "ellipsoid", "size": [6, 3, 5], "at": [-15, 1, 26]},
+     {"solid": "ellipsoid", "size": [7, 3, 5], "at": [-28, 1, -27]},
+     {"solid": "ellipsoid", "size": [5, 3, 5], "at": [26, 1, -12]},
+     {"solid": "ellipsoid", "size": [6, 3, 5], "at": [-5, 1, 22]},
+     {"solid": "ellipsoid", "size": [7, 3, 5], "at": [-36, 1, -16]},
+     {"solid": "ellipsoid", "size": [5, 3, 5], "at": [23, 1, -19]},
+     {"solid": "ellipsoid", "size": [6, 3, 5], "at": [5, 1, 43]},
+     {"solid": "ellipsoid", "size": [7, 3, 5], "at": [-41, 1, -6]},
+     {"solid": "ellipsoid", "size": [5, 3, 5], "at": [18, 1, -22]},
+     {"solid": "ellipsoid", "size": [6, 3, 5], "at": [14, 1, 33]},
+     {"solid": "ellipsoid", "size": [7, 3, 5], "at": [-43, 1, 0]},
+     {"solid": "ellipsoid", "size": [5, 3, 5], "at": [11, 1, -20]},
+     {"solid": "ellipsoid", "size": [6, 3, 5], "at": [23, 1, 22]},
+     {"solid": "ellipsoid", "size": [7, 3, 5], "at": [-41, 1, 10]},
+     {"solid": "ellipsoid", "size": [5, 3, 5], "at": [4, 1, -42]},
+     {"solid": "ellipsoid", "size": [6, 3, 5], "at": [29, 1, 12]},
+     {"solid": "ellipsoid", "size": [7, 3, 5], "at": [-36, 1, 15]},
+     {"solid": "ellipsoid", "size": [5, 3, 5], "at": [-3, 1, -36]}
+    ]
+   },
+   "if": "$florido > 1"
+  }
+ ]
+}

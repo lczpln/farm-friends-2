@@ -1,0 +1,7 @@
+{
+ "id": "fonte",
+ "label": "Fonte",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "fonte", "fit": true}
+}

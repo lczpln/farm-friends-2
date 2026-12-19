@@ -1,0 +1,17 @@
+{
+ "id": "movimento-balanco-de-pneu",
+ "label": "Balanço de pneu",
+ "of": "balanco-de-pneu",
+ "frames": 12,
+ "fps": 8,
+ "durations": [175, 175, 175, 175, 175, 175, 175, 175, 175, 175, 175, 175],
+ "animate": [
+  {
+   "op": "set",
+   "param": "balanco",
+   "value": {
+    "frames": [[0, 0], [1, 4], [2, 7], [3, 8], [4, 7], [5, 4], [6, 0], [7, -4], [8, -7], [9, -8], [10, -7], [11, -4]]
+   }
+  }
+ ]
+}
