@@ -1,9 +1,9 @@
-import { fitEnergyBar, hasEnergy, spendEnergy } from '../energy/energy'
+import { hasEnergy, spendEnergy } from '../energy/energy'
 import { addItem } from '../inventory/inventory'
 import { fitsInBag } from '../inventory/bag'
 import type { MineDayState, PlayerDoc } from '../player/PlayerDoc'
 import { sideWorkXp } from '../progress/sideWork'
-import { addFarmXp } from '../progress/level'
+import { awardXp } from '../progress/awardXp'
 import { brazilDayFrom } from '../time/brazilTime'
 import {
   MINE_ENERGY_PER_HIT,
@@ -116,8 +116,7 @@ export function hitMineRock(
   if (refusal) return refusal
   spendEnergy(doc.energy, MINE_ENERGY_PER_HIT, now)
   const xp = sideWorkXp(doc.progress.level, MINE_ENERGY_PER_HIT)
-  const levelsGained = addFarmXp(doc.progress, xp)
-  fitEnergyBar(doc.energy, doc.progress.level, now)
+  const levelsGained = awardXp(doc, xp, now)
 
   const hits = addMineHit(doc.mine, floor, rock.id, now)
   const hitsLeft = hitsToBreak(rock.ore) - hits

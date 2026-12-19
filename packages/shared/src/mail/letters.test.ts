@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { awardXp } from '../progress/awardXp'
+import { levelSpan } from '../progress/level'
+import { REPAIRS_SOON } from '../constants/repairs'
+import { UNLOCK_LETTERS } from './unlockLetters'
 import { defaultStarterLook } from '../account'
 import { runFarmCommand } from '../commands/runFarmCommand'
 import { FARM_COMMAND, parsePlayerCommand } from '../commands/farmCommand'
@@ -167,5 +171,44 @@ describe('reading', () => {
   it('reads a readLetter message only with an id', () => {
     expect(parsePlayerCommand({ type: 'readLetter', id: 'x' })).toEqual({ type: 'readLetter', id: 'x' })
     expect(parsePlayerCommand({ type: 'readLetter' })).toBeNull()
+  })
+})
+
+describe('village unlocks (#290)', () => {
+  it('writes only at a crossing, never retroactively or again after delivery', () => {
+    const d = doc()
+    d.progress.level = 21
+    awardXp(d, levelSpan(21), EVENING)
+    expect(d.pendingLetters).toEqual([{ from: 'cida', unlock: 'picareta-2', queuedAt: EVENING }])
+    deliverLetters(d, AFTER_MIDNIGHT)
+    awardXp(d, levelSpan(22), AFTER_MIDNIGHT)
+    expect(d.pendingLetters).toEqual([])
+  })
+
+  it('groups multiple new tiers and keeps the repair separate on a harvest', () => {
+    const d = doc()
+    d.progress.level = 5
+    awardXp(d, levelSpan(5) + levelSpan(6) + levelSpan(7), EVENING, 'harvest')
+    const sent = deliverLetters(d, AFTER_MIDNIGHT)
+    expect(sent).toMatchObject([
+      { from: 'cida', unlocks: ['regador-1', 'enxada-1'] },
+      { from: 'cedinho', unlocks: ['casinha'] },
+    ])
+  })
+
+  it('covers every available repair step once and no Em breve orders', () => {
+    const repairs = UNLOCK_LETTERS.filter(({ from }) => from === 'cedinho')
+    expect(repairs.map(({ level, unlock }) => [level, unlock])).toEqual([
+      [8, 'casinha'],
+      [18, 'ponte'],
+      [25, 'estufa'],
+      [28, 'estufa-4'],
+      [34, 'estufa-5'],
+      [36, 'bica'],
+      [40, 'bica-4'],
+      [45, 'bica-tudo'],
+    ])
+    for (const id of REPAIRS_SOON) expect(repairs.map(({ unlock }) => unlock)).not.toContain(id)
+    expect(new Set(UNLOCK_LETTERS.map(({ unlock }) => unlock)).size).toBe(UNLOCK_LETTERS.length)
   })
 })

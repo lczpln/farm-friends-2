@@ -11,6 +11,7 @@ import {
   farmMapFileOf,
   FOOTPRINT_HALF_SIZE_TILES,
   FARM_ROOM_JOIN_PATH,
+  UNLOCK_LETTERS,
   isMapId,
   MAP_ID,
   nameKey,
@@ -151,7 +152,10 @@ function startAsPlayer(doc: PlayerDoc, as: NonNullable<JoinFarmRequest['startAs'
   for (const [itemId, qty] of stacks) addItem(doc.inventory, itemId, qty)
   for (const [tool, tier] of asked) doc.tools.tiers[tool as ToolId] = tier as number
   // Queued at the epoch's start, so it is long past a midnight: the round of the seat's first tick delivers it.
-  if (letter !== undefined) queueLetter(doc, VILLAGE_NPC.cedinho, letter, 0)
+  if (letter !== undefined) {
+    const sender = UNLOCK_LETTERS.find(({ unlock }) => unlock === letter)?.from ?? VILLAGE_NPC.cedinho
+    queueLetter(doc, sender, letter, 0)
+  }
   if (level !== undefined) doc.progress = { ...doc.progress, level, xp: 0 }
   if (reis !== undefined) doc.wallet.reis = reis
   return true

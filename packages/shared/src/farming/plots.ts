@@ -1,4 +1,4 @@
-import { ENERGY_COST, fitEnergyBar, hasEnergy, spendEnergy } from '../energy/energy'
+import { ENERGY_COST, hasEnergy, spendEnergy } from '../energy/energy'
 import { GROUND_TERRAIN, SOIL_WATER } from '../ground/constants'
 import type { Biome } from '../account/biomes'
 import type { Ground } from '../ground/Ground'
@@ -7,7 +7,7 @@ import { fitsInBag, fitsInBagAtAnyQuality } from '../inventory/bag'
 import { cropById, cropOfSeed, isSellableItem, itemInfo } from '../items/catalogue'
 import type { CropSheet } from '../items/types'
 import { WATERING_CAN_CHARGES } from '../constants/tools'
-import { addHarvestXp } from '../progress/level'
+import { awardXp } from '../progress/awardXp'
 import { priceAtQuality } from '../quality/quality'
 import { careOf, rollQuality, seasonStarCap } from '../quality/harvestQuality'
 import { tileKey, type CropState, type EpochMs, type FarmTile, type PlayerDoc } from '../player/PlayerDoc'
@@ -330,8 +330,7 @@ export function harvestPlot(ctx: FarmContext, u: number, v: number): HarvestYiel
   tile.crop = null
   addItem(ctx.doc.inventory, sheet.id, qty, quality)
   const restedBefore = ctx.doc.progress.restedXp
-  const levelsGained = addHarvestXp(ctx.doc.progress, sheet.xp)
-  fitEnergyBar(ctx.doc.energy, ctx.doc.progress.level, ctx.now)
+  const levelsGained = awardXp(ctx.doc, sheet.xp, ctx.now, 'harvest')
   const restedXp = restedBefore - ctx.doc.progress.restedXp
   const xp = sheet.xp + restedXp
   return { itemId: sheet.id, qty, quality, xp, restedXp, levelsGained, level: ctx.doc.progress.level }

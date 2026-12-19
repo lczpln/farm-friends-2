@@ -1,5 +1,14 @@
-import { BRAZIL_UTC_OFFSET_MS, VILLAGE_NPCS, isVillageNpcId, type Letter } from '@ff2/shared'
-import { LETTER_TEXT, UNLOCK_NEWS } from '../../constants/mailbox'
+import {
+  BRAZIL_UTC_OFFSET_MS,
+  VILLAGE_NPCS,
+  isVillageNpcId,
+  UNLOCK,
+  VILLAGE_NPC,
+  type CharacterBody,
+  type Letter,
+} from '@ff2/shared'
+import { NEPHEW_WORD } from '../../constants/entry'
+import { LETTER_LOOK, LETTER_TEXT, unlockDetail } from '../../constants/mailbox'
 
 /** What a letter shows: its lines of text and the sender's name for the signature. */
 export interface LetterWords {
@@ -18,16 +27,51 @@ export function senderName(letter: Pick<Letter, 'from'>): string {
   return isVillageNpcId(letter.from) ? VILLAGE_NPCS[letter.from].name : letter.from
 }
 
-/** The news sentence: every unlock of the letter in one line, or the plain line when its seal is empty. */
-export function letterNews(letter: Pick<Letter, 'unlocks'>): string {
-  if (letter.unlocks.length === 0) return LETTER_TEXT.plainLine
-  return LETTER_TEXT.news.replace('{lista}', joinNews(letter.unlocks.map((unlock) => UNLOCK_NEWS[unlock])))
+type News = Pick<Letter, 'from' | 'unlocks'>
+
+/** One envelope per sender. Give the mine its own page and keep each pair of seals with its news. */
+export function letterPages(letter: Letter): Letter[] {
+  const others = letter.unlocks.filter((id) => id !== UNLOCK.mina)
+  const pages: Letter[] = []
+  if (letter.unlocks.includes(UNLOCK.mina)) pages.push({ ...letter, unlocks: [UNLOCK.mina] })
+  for (let i = 0; i < others.length; i += LETTER_LOOK.newsPerPage) {
+    pages.push({ ...letter, unlocks: others.slice(i, i + LETTER_LOOK.newsPerPage) })
+  }
+  return pages.length ? pages : [letter]
 }
 
-/** The letter's words (#289; the NPCs' own texts come with #290), addressed to the player by name when known. */
-export function letterWords(letter: Pick<Letter, 'from' | 'unlocks'>, playerName: string | undefined): LetterWords {
+/** One list for the Cartas preview or the current page. */
+export function letterNews(letter: News): string {
+  if (letter.unlocks.length === 0) return LETTER_TEXT.plainLine
+  const list = joinNews(letter.unlocks.map((id) => unlockDetail(id).name))
+  if (letter.from === VILLAGE_NPC.cida) {
+    const tools = letter.unlocks.filter((id) => id !== UNLOCK.mina)
+    const news = tools.length
+      ? LETTER_TEXT.forge.replace('{lista}', joinNews(tools.map((id) => unlockDetail(id).name)))
+      : ''
+    return [letter.unlocks.includes(UNLOCK.mina) && LETTER_TEXT.mine, news].filter(Boolean).join(' ')
+  }
+  if (letter.from === VILLAGE_NPC.cedinho) {
+    const [only] = letter.unlocks
+    if (
+      letter.unlocks.length === 1 &&
+      (only === UNLOCK.casinha || only === UNLOCK.ponte || only === UNLOCK.estufa || only === UNLOCK.bica)
+    ) {
+      return LETTER_TEXT.repair.replace('{coisa}', list)
+    }
+    return LETTER_TEXT.build.replace('{lista}', list)
+  }
+  return LETTER_TEXT.news.replace('{lista}', list)
+}
+
+export function letterWords(letter: News, playerName: string | undefined, body: CharacterBody): LetterWords {
   const greeting = playerName ? LETTER_TEXT.greeting.replace('{nome}', playerName) : LETTER_TEXT.greetingNoName
-  return { lines: [greeting, letterNews(letter), LETTER_TEXT.signOff], signature: senderName(letter) }
+  const uncle = letter.from === VILLAGE_NPC.cedinho
+  const lines = [uncle ? LETTER_TEXT.uncle.replace('{sobrinho}', NEPHEW_WORD[body]) : greeting, letterNews(letter)]
+  if (uncle) lines.push(LETTER_TEXT.visitShop)
+  if (letter.from === VILLAGE_NPC.cida && letter.unlocks.some((id) => id !== UNLOCK.mina))
+    lines.push(LETTER_TEXT.visitForge)
+  return { lines, signature: senderName(letter) }
 }
 
 /** The longest start of `line` (with "..." when cut: the label font has no ellipsis glyph) whose `measure` fits `width`; the whole line when it fits. */
