@@ -11,7 +11,8 @@ import { worldToPage as pageOfWorld, type ScreenPoint } from './worldDebugApi'
 
 /** What scripted checks (Playwright smoke and perf walk) can read and do. */
 export interface DebugApi {
-  ready: true
+  /** Scripts can send their first key or tap once the loading cover releases input. */
+  readonly ready: boolean
   position(): { u: number; v: number }
   facing(): string
   isWalking(): boolean
@@ -163,7 +164,9 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     return { x: canvas.left + point.x * cssPerArtPixel, y: canvas.top + point.y * cssPerArtPixel }
   }
   window.__ff2 = {
-    ready: true,
+    get ready() {
+      return scene.mapIn
+    },
     position: () => ({ u: player.position.x, v: player.position.y }),
     facing: () => player.facing,
     isWalking: () => player.isWalkingPath,
