@@ -82,6 +82,22 @@ describe("Tia Lurdinha's stall", () => {
     expect(d.wallet.reis).toBe(53)
   })
 
+  it('sells only the chosen units and buys a batch without accepting fractional or invalid quantities', () => {
+    const d = doc(100)
+    const now = brazilAt(10)
+    addItem(d.inventory, 'rabanete', 5, 3)
+    const stack = { itemId: 'rabanete', quality: 3, qty: 2 }
+    for (const qty of [0, -1, 1.5, NaN, Infinity]) {
+      expect(sellAtStall(d, [{ ...stack, qty }], now).refusal).toBe(FARM_REFUSAL.notEnoughItems)
+      expect(buySeedAtStall(d, 'semente-rabanete', qty, now)).toBe(FARM_REFUSAL.noSeed)
+    }
+    expect(sellAtStall(d, [stack], now)).toEqual({ reis: 6, refusal: null })
+    expect(countOf(d.inventory, 'rabanete', 3)).toBe(3)
+    expect(d.wallet.reis).toBe(106)
+    expect(buySeedAtStall(d, 'semente-rabanete', 3, now)).toBeNull()
+    expect(countOf(d.inventory, 'semente-rabanete')).toBe(3)
+  })
+
   it('buys seeds by day and refuses at night, away from post, or without enough réis', () => {
     const d = doc(10)
     expect(buySeedAtStall(d, 'semente-rabanete', 1, brazilAt(21))).toBe(FARM_REFUSAL.stallClosed)

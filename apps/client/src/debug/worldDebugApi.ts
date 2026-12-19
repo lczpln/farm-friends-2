@@ -1,4 +1,5 @@
 import { tileToWorld, vec2 } from '@ff2/shared'
+import type { BagPanel } from '../ui/BagPanel'
 import type Phaser from 'phaser'
 import { dollsDressing } from '../entities/Paperdoll'
 import type { Player } from '../entities/Player'
@@ -51,6 +52,15 @@ export interface WorldDebugApi {
   forgeButtonOnPage(): ScreenPoint | null
   /** Where a carpentry row's Consertar plank is on the page (village, #273); null when closed or not orderable. */
   repairButtonOnPage(repair: string): ScreenPoint | null
+  decorationOnPage(target: 'tab' | 'buy'): ScreenPoint | null
+  bagItem(index: number): string | undefined
+  bagButtonOnPage(): ScreenPoint | null
+  bagActionOnPage(): ScreenPoint | null
+  bagQuickOnPage(): ScreenPoint | null
+  bagQuantityOnPage(part: 'minus' | 'value' | 'plus'): ScreenPoint | null
+  bagPageOnPage(dir: -1 | 1): ScreenPoint | null
+  bagQuantity(): number
+  bagStackCount(index: number): number | null
   /** Who speaks in the open speech box and what (village); null when none is open. */
   npcLine(): { npc: string; line: string } | null
   /** The player's réis as the client holds them (null where the map has no store). */
@@ -93,6 +103,10 @@ export interface WorldDebugSource {
   forgeButton?: () => ScreenPoint | undefined
   /** A carpentry row's Consertar plank, in screen px (village, #273). */
   repairButton?: (repair: string) => ScreenPoint | undefined
+  decoration?: (target: 'tab' | 'buy') => ScreenPoint | undefined
+  bagItem?: (index: number) => string | undefined
+  bagPanel?: BagPanel
+  bagButton?: () => ScreenPoint
   /** The open speech box (village). */
   npcLine?: () => { npc: string; line: string } | undefined
   /** The player's réis. */
@@ -165,6 +179,24 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
       const at = source.orderDeliverButton?.(index)
       return at ? screenToPage(game, at) : null
     },
+    bagActionOnPage: () => {
+      const p = source.bagPanel?.actionCentre()
+      return p ? screenToPage(game, p) : null
+    },
+    bagQuickOnPage: () => {
+      const p = source.bagPanel?.quickCentre()
+      return p ? screenToPage(game, p) : null
+    },
+    bagQuantityOnPage: (part) => {
+      const p = source.bagPanel?.quantityCentre(part)
+      return p ? screenToPage(game, p) : null
+    },
+    bagPageOnPage: (dir) => {
+      const p = source.bagPanel?.pageCentre(dir)
+      return p ? screenToPage(game, p) : null
+    },
+    bagQuantity: () => source.bagPanel?.selectedQty ?? 0,
+    bagStackCount: (index) => source.bagPanel?.shownEntries()[index]?.qty ?? null,
     bagCellOnPage: (index) => {
       const at = source.bagCell?.(index)
       return at ? screenToPage(game, at) : null
@@ -183,6 +215,15 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     },
     npcLine: () => source.npcLine?.() ?? null,
     reis: () => source.reis?.() ?? null,
+    decorationOnPage: (target) => {
+      const at = source.decoration?.(target)
+      return at ? screenToPage(game, at) : null
+    },
+    bagItem: (index) => source.bagItem?.(index),
+    bagButtonOnPage: () => {
+      const at = source.bagButton?.()
+      return at ? screenToPage(game, at) : null
+    },
     repairButtonOnPage: (repair) => {
       const at = source.repairButton?.(repair)
       return at ? screenToPage(game, at) : null

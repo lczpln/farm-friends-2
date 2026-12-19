@@ -1,30 +1,35 @@
 import Phaser from 'phaser'
-import { itemInfo } from '@ff2/shared'
+import { itemInfo, decorationById, isDecorationId } from '@ff2/shared'
+import { decorationName } from '../constants/decoration'
 import { SOUND } from '../constants/audio'
 import { COUNT_FONT_KEY, ICONS_KEY } from '../constants/entry'
-import { BAG_SHEET_ART, bagFrameScene, bagPaperScene } from '../constants/entryArt'
+import { BAG_SHEET_ART, CARPENTRY_SCENE, bagFrameScene, bagPaperScene } from '../constants/entryArt'
 import {
   BAG,
   BAG_LAYER,
   BAG_SHEET,
   BAG_SLOT,
-  FEEL,
   FOOTER_FEEL,
   LEVEL_PIP,
   QUALITY_STAR_ICON,
   UI_DEPTH,
 } from '../constants/ui'
 import { STALL_FEEL } from '../constants/village'
+import { ShopControls, type QuantityPart } from './bag/ShopControls'
+import { ShopInput } from './bag/ShopInput'
+import { shopPages, quantityFor } from './bag/shopModel'
 import { BagButton } from './bag/BagButton'
 import { BagSheet } from './bag/BagSheet'
 import { footerContent, type Deal, type FooterContent } from './bag/footerDeal'
 import { iconFrame } from './icons'
 import { CountBadge, type CountBadgeLook, ensurePressedSlotTexture } from './kit/pressedSlot'
-import { pressFeel } from './kit/feel'
+import { pressFeel, pulseFeel } from './kit/feel'
 import { Pip } from './kit/Pip'
 
 /** One cell of the panel: an item's icon, its quality stars and the text at its lower right (a count, a price). */
 export interface BagEntry {
+  locked?: boolean
+  family?: string
   itemId: string
   /** Quality stars (0 to 3), drawn as star icons on the cell's top left. */
   quality: number
@@ -36,8 +41,28 @@ export interface BagEntry {
   dimmed?: boolean
 }
 
+export type BagLine = readonly (string | { icon: string } | { text: string; warn?: boolean })[]
+export type BagPoint = { x: number; y: number }
+export interface BagAction {
+  label: string
+  disabled?: boolean
+  locked?: boolean
+  /** Omit for single-step actions. A one-unit limit keeps both +/- buttons in place. */
+  max?: number
+  startMax?: boolean
+  run?(qty: number, centre: BagPoint): void
+}
+
 /** A page of the panel (a folder tab): its icon and title, what it lists and what a tap on a cell does. */
 export interface BagView {
+  /** Use a fixed grid, selection-only cells and an explicit action plank. */
+  shop?: boolean
+  heading?: string
+  families?: readonly string[]
+  quick?: { label: string; run: () => void }
+  actionOf?(entry: BagEntry): BagAction | undefined
+  descriptionOf?(entry: BagEntry): string | undefined
+  detailsOf?(entry: BagEntry, qty: number): readonly BagLine[]
   /** The tab's icon, shown open or closed. */
   tabIcon: string
   title(): string
@@ -54,23 +79,15 @@ export interface BagView {
    * receipt is never empty.
    */
   dealOf(entry: BagEntry): Deal
-  /** How many a long press buys (a pack): the footer shows "qty X unit" and counts up to its total meanwhile. */
-  longPressQty?(entry: BagEntry): number
-  /** When true, the first tap on a slot selects it and a second tap on the selected slot invokes `onTap`. */
-  selectToAct?: boolean
   /** A tap on a cell; `centre` is the cell's centre on the screen (where a flying icon starts). */
   onTap?(entry: BagEntry, centre: { x: number; y: number }): void
-  /** A long press (400 ms) on a cell. */
-  onLongPress?(entry: BagEntry, centre: { x: number; y: number }): void
   /**
    * Rows the grid keeps however few entries show (the Baú's two sides, #410: always their 20 slots, so moving stacks
    * one tap after another never shrinks the sheet under the finger).
    */
   minRows?: number
-  /** A number on the tab's icon while it is closed (the Baú's two sides, #410: how many slots each uses). */
-  tabBadge?(): string
-  /** What the footer teaches while nothing is selected (the forge's Fundir tab: "2 DÃO 1 BARRA", #173). */
-  idleFooter?(): { name: string; deal: Deal } | undefined
+  /** Keep both directions of a Baú transfer labelled, even on the inactive tab. */
+  keepTitle?: boolean
 }
 
 /** The bag's counts: small bare digits with their own dark outline, no block over the icon (Lucas 2026-12-10). */
@@ -89,12 +106,13 @@ interface Cell {
   /** The cell's pop-in (0 to 1) while the sheet opens. */
   pop: { value: number }
   /** The icon is drawn without colour (a sold-out seed). */
+  lock?: Phaser.GameObjects.Image
   greyed: boolean
 }
 
 /**
  * The bag (Bolsa, critique 04): the wood Bolsa button at the bottom right opens a sheet (`bag/BagSheet`) with one
- * view at a time; the views are its folder tabs (the bag and, until the village shop, the seed tab). The shipping box
+ * view at a time; the Bolsa has a single tab shared by all item kinds. The shipping box
  * opens the same sheet with its own views. The grid has 5 columns and its last rows are filled with empty slots, so
  * what the bag holds reads; a tapped item is named at the paper's foot. Cells are a pool, popped in one after another.
  */
@@ -106,6 +124,22 @@ export class BagPanel {
   private readonly selectionRim: Phaser.GameObjects.Rectangle
   /** The selected cell (named in the footer), or -1. */
   private selected = -1
+  private readonly controls: ShopControls
+  private exchange?: BagPoint
+  private page = 0
+  private pages = 1
+  private qty?: number
+  private shopDeal?: FooterContent
+  private readonly input: ShopInput
+  private get shop() {
+    return this.views[this.viewIndex]?.shop === true
+  }
+  private get metrics() {
+    const view = this.views[this.viewIndex]
+    if (!view?.shop) return { cell: BAG.cell, x: 0, y: 0 }
+    if (view.minRows === 4) return view.quick ? { cell: 48, x: 26, y: 48 } : { cell: 58, x: 1, y: 2 }
+    return { cell: 58, x: 1, y: 56 }
+  }
   private entries: readonly BagEntry[] = []
   private views: readonly BagView[] = []
   private viewIndex = 0
@@ -114,25 +148,43 @@ export class BagPanel {
   private slots = 0
   /** The grid's top left as last laid out, and the sheet's fade. */
   private grid = { left: 0, top: 0, alpha: 1 }
-  private longPressTimer: Phaser.Time.TimerEvent | undefined
-  private longPressFired = false
-  /** A long press's pack on the selected cell, shown in the footer until the next short tap or selection. */
-  private pack: { index: number; qty: number } | undefined
-
   /** `bagViews` are the tabs the Bolsa button opens. */
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly bagViews: readonly BagView[],
     private readonly play: PlaySound,
+    beforeToggle?: () => void,
   ) {
-    this.button = new BagButton(scene, () => this.toggle())
+    this.controls = new ShopControls(scene)
+    this.input = new ShopInput(scene, this.controls, {
+      action: () => this.currentAction(),
+      change: (n) => {
+        this.qty = n
+        this.nameSelected(0)
+      },
+      quantity: () => this.selectedQty,
+      page: (dir) => this.changePage(dir),
+      quick: () => this.views[this.viewIndex]?.quick?.run(),
+      centre: () => this.cellCentre(this.selected),
+      dismiss: () => {
+        if (this.shop && this.isOpen) this.close()
+      },
+      play,
+    })
+    this.button = new BagButton(scene, () => {
+      beforeToggle?.()
+      this.toggle()
+    })
     this.sheet = new BagSheet(
       scene,
       () => this.button.corner,
       (index) => this.showTab(index),
-      () => this.play(SOUND.close),
       () => {
-        this.cancelLongPress()
+        this.input.cancel()
+        this.play(SOUND.close)
+      },
+      () => {
+        this.controls.hide()
         for (const c of this.cells) this.setCellShown(c, false)
         this.selectionRim.setVisible(false)
       },
@@ -221,8 +273,12 @@ export class BagPanel {
   }
 
   /** Something landed in the bag: the button hops and shows it has something new. */
+  pulseCell(centre: BagPoint): void {
+    const cell = this.cells.find((c) => c.icon.visible && c.icon.x === centre.x && c.icon.y === centre.y)
+    if (cell) pulseFeel(this.scene, [cell.icon])
+  }
   pulseButton(): void {
-    if (this.isOpen) return
+    if (this.isOpen && !this.shop) return
     this.button.hop()
   }
 
@@ -239,22 +295,34 @@ export class BagPanel {
 
   toggle(): void {
     this.play(SOUND.tap)
-    if (this.isOpen) this.close()
+    if (this.isOpen && (!this.shop || this.views === this.bagViews)) this.close()
     else this.open(this.bagViews)
+  }
+
+  /** Freeze the submitted cell through the flight, never an unrelated sheet opened in the meantime. */
+  beginExchange(cell: BagPoint): () => void {
+    this.input.cancel()
+    const ticket = { ...cell }
+    this.exchange = ticket
+    return () => {
+      if (this.exchange !== ticket) return
+      this.exchange = undefined
+      this.refresh()
+    }
   }
 
   /** Redraws the panel if open (after the bag changed). */
   refresh(): void {
-    if (this.isOpen) this.draw()
+    if (this.isOpen && !this.exchange) this.draw()
   }
 
   /** Opens these views as tabs, showing the one at `index`. */
   open(views: readonly BagView[], index = 0): void {
+    this.resetShop()
     this.views = views
     this.viewIndex = index
-    this.pack = undefined
     this.entries = []
-    this.selected = this.firstSelection()
+    this.selected = 0
     if (views === this.bagViews) this.button.seen()
     if (this.draw()) {
       this.play(SOUND.open)
@@ -263,25 +331,17 @@ export class BagPanel {
   }
 
   close(): void {
-    this.cancelLongPress()
     this.sheet.hide()
   }
 
   /** What the footer shows while open (for scripted checks). */
   footer(): FooterContent | undefined {
-    return this.isOpen ? this.sheet.footer : undefined
+    return this.isOpen ? (this.shop ? this.shopDeal : this.sheet.footer) : undefined
   }
 
   /** The footer coin's centre on the screen while it shows an amount (a sale's coins leave from it). */
   footerCoinCentre(): { x: number; y: number } | null {
-    return this.sheet.amountCentre()
-  }
-
-  /** A pack bought by a long press was refused: the footer goes back to one unit at once. */
-  dropPack(): void {
-    if (!this.pack) return
-    this.pack = undefined
-    if (this.isOpen) this.nameSelected(0)
+    return this.shop ? this.controls.coinCentre() : this.sheet.amountCentre()
   }
 
   /** Blinks the footer's amount and coin red twice (e.g. missing réis at Tia Lurdinha's stall). */
@@ -294,21 +354,57 @@ export class BagPanel {
     )
   }
 
-  private showTab(index: number): void {
-    this.cancelLongPress()
-    this.play(SOUND.tap)
-    this.viewIndex = index
-    this.pack = undefined
+  get selectedQty(): number {
+    return this.qty ?? 1
+  }
+  selectedEntry() {
+    return this.isOpen ? this.entries[this.selected] : undefined
+  }
+  actionCentre() {
+    return this.sheet.isSettled ? this.controls.centre('act') : null
+  }
+  heroCentre() {
+    return this.sheet.isSettled ? this.controls.heroCentre() : null
+  }
+  quantityCentre(part: QuantityPart) {
+    return this.sheet.isSettled ? this.controls.centre(part) : null
+  }
+  quickCentre() {
+    return this.sheet.isSettled ? this.controls.centre('quick') : null
+  }
+  pageCentre(dir: -1 | 1) {
+    return this.sheet.isSettled ? this.controls.centre(dir === 1 ? 'next' : 'prev') : null
+  }
+
+  private resetShop() {
+    this.exchange = undefined
+    this.input.cancel()
+    this.qty = undefined
+    this.page = 0
+  }
+  private changePage(dir: -1 | 1) {
+    if (this.pages <= 1) return
+    this.page = (this.page + dir + this.pages) % this.pages
     this.entries = []
-    this.selected = this.firstSelection()
+    this.selected = 0
+    this.qty = undefined
+    this.play(SOUND.tap)
     this.draw()
     this.popCells()
   }
-
-  /** The cell selected when a view opens: the first, unless a tap acts on a selected cell (then none, so the first tap
-   * only selects, never buys or sells at once). */
-  private firstSelection(): number {
-    return this.views[this.viewIndex]?.selectToAct ? -1 : 0
+  private currentAction() {
+    const entry = this.selectedEntry()
+    return entry && this.views[this.viewIndex]?.actionOf?.(entry)
+  }
+  private showTab(index: number): void {
+    if (this.exchange) return
+    this.play(SOUND.tap)
+    this.resetShop()
+    this.viewIndex = index
+    this.entries = []
+    this.selected = 0
+    this.draw()
+    this.popCells()
   }
 
   /** Draws the open view; true when the sheet was closed and now rises. */
@@ -316,13 +412,27 @@ export class BagPanel {
     const view = this.views[this.viewIndex]
     if (!view) return false
     const selectedBefore = this.selected >= 0 ? this.entries[this.selected] : undefined
-    this.entries = view.entries()
-    this.keepSelection(view, selectedBefore)
     const { columns } = BAG
+    const shopRows = view.minRows ?? 3
+    if (view.shop) {
+      const pages = shopPages(view, shopRows * columns)
+      this.pages = pages.length
+      this.page = Math.min(this.page, pages.length - 1)
+      const current = pages[this.page]!
+      this.entries = current.entries
+      this.controls.setHeader(view, current.heading, this.page, this.pages)
+      if (this.selected < 0) this.selected = 0
+    } else {
+      this.entries = view.entries()
+      this.controls.hide()
+    }
+    this.keepSelection(view, selectedBefore)
     // A view that keeps its rows shows its empty slots, not the faded icon and line of an empty view.
-    const empty = this.entries.length === 0 && view.minRows === undefined
+    const empty = !view.shop && this.entries.length === 0 && view.minRows === undefined
     const fewest = Math.max(BAG_SHEET_ART.minRows, view.minRows ?? 0)
-    const rows = Math.min(this.maxRows(), Math.max(fewest, Math.ceil(this.entries.length / columns)))
+    const rows = view.shop
+      ? shopRows
+      : Math.min(this.maxRows(), Math.max(fewest, Math.ceil(this.entries.length / columns)))
     // An empty view shows no grid, only its faded icon and one line.
     this.slots = empty ? 0 : rows * columns
     this.shown = Math.min(this.entries.length, this.slots)
@@ -333,53 +443,59 @@ export class BagPanel {
       c.slot.setScale(1)
       const entry = i < this.shown ? this.entries[i] : undefined
       c.icon.setVisible(entry !== undefined)
+      if (entry?.locked && !c.lock)
+        c.lock = this.scene.add
+          .image(0, 0, ICONS_KEY, iconFrame(this.scene, 'cadeado'))
+          .setScale(0.56)
+          .setScrollFactor(0)
+          .setDepth(UI_DEPTH + BAG_LAYER.badge)
+      c.lock?.setVisible(entry?.locked === true)
       c.count.setVisible(entry !== undefined)
       c.stars.forEach((star, s) => star.setVisible(entry !== undefined && s < entry.quality))
       if (!entry) return
       c.icon.setFrame(iconFrame(this.scene, entry.itemId))
       this.setGreyed(c, entry.dimmed === true)
       c.count.setText(entry.label)
-      if (entry.level !== undefined) this.levelPipOf(c).show(entry.level)
+      if (entry.level !== undefined && !view.shop) this.levelPipOf(c).show(entry.level)
       else c.level?.hide()
     })
     const tabs = this.views.map((v, i) => ({
       iconId: v.tabIcon,
       title: v.title(),
       titleIcon: i === this.viewIndex && empty ? undefined : v.titleIcon,
-      badge: v.tabBadge?.(),
+      keepTitle: v.keepTitle,
     }))
     this.sheet.setEmpty(empty ? { iconId: view.emptyIcon ?? view.tabIcon, text: view.emptyTitle } : undefined)
     this.nameSelected()
     return this.sheet.show(
       tabs,
       this.viewIndex,
-      { frame: bagFrameScene(rows), paper: bagPaperScene(rows) },
+      view.shop ? { ...CARPENTRY_SCENE, shop: true } : { frame: bagFrameScene(rows), paper: bagPaperScene(rows) },
       {
         layout: (left, top, alpha) => {
-          this.grid = { left, top, alpha }
+          if (view.shop) this.controls.layout(left, top, alpha)
+          const m = this.metrics
+          this.grid = { left: left + m.x, top: top + m.y, alpha }
           for (let i = 0; i < this.slots; i++) this.placeCell(i)
         },
         onTap: (x, y) => this.onGridTap(x, y),
-        onPointerDown: (x, y) => this.onGridPointerDown(x, y),
-        onPointerCancel: () => {
-          this.cancelLongPress()
-          this.longPressFired = false
+        onPointerDown: (x, y) => {
+          if (view.shop && this.sheet.isSettled && !this.exchange) this.input.down(x, y)
         },
+        onPointerMove: (x, y) => this.input.move(x, y),
+        onPointerCancel: () => this.input.cancel(),
       },
     )
   }
 
-  /**
-   * After the entries changed, the selection follows its item. In a view where a tap acts on the selected cell, a
-   * selection whose item is gone (a stack sold) is dropped, so the next tap never acts on another item.
-   */
+  /** Follow the same stack through reordering. A replacement stack uses its own default quantity. */
   private keepSelection(view: BagView, before: BagEntry | undefined): void {
     if (!before || this.selected < 0) return
     const same = (e: BagEntry) => e.itemId === before.itemId && e.quality === before.quality
+    if (this.entries[this.selected] && same(this.entries[this.selected]!)) return
     const now = this.entries.findIndex(same)
     if (now >= 0) this.selected = now
-    else if (view.selectToAct) this.selected = -1
-    if (this.pack) this.pack = now >= 0 ? { ...this.pack, index: now } : undefined
+    else if (view.shop) this.qty = undefined
   }
 
   /** The most rows that fit between the HUD's top row and the Bolsa button. */
@@ -414,7 +530,8 @@ export class BagPanel {
   private placeCell(i: number): void {
     const c = this.cells[i]
     if (!c) return
-    const { columns, cell, countInset } = BAG
+    const { columns, countInset } = BAG
+    const { cell } = this.metrics
     const { left, top, alpha } = this.grid
     const x = left + (i % columns) * cell
     const y = top + Math.floor(i / columns) * cell
@@ -424,11 +541,16 @@ export class BagPanel {
     const scale =
       (BAG_SHEET.motion.cellPopFrom + (1 - BAG_SHEET.motion.cellPopFrom) * pop) * (selected ? BAG.selection.scale : 1)
     const middle = { x: x + cell / 2, y: y + cell / 2 }
-    const entryAlpha = i < this.shown && this.entries[i]?.dimmed ? a * BAG.dimmedAlpha : a
-    c.slot.setPosition(middle.x, middle.y).setScale(scale).setAlpha(entryAlpha)
+    const entryAlpha = i < this.shown && (this.entries[i]?.dimmed || this.entries[i]?.locked) ? a * BAG.dimmedAlpha : a
+    const slotSide = cell === BAG.cell ? c.slot.width : cell - 8
+    c.slot
+      .setPosition(middle.x, middle.y)
+      .setScale((slotSide / c.slot.width) * scale)
+      .setAlpha(i >= this.shown && this.shop ? a * 0.62 : entryAlpha)
+    c.lock?.setPosition(x + 10, y + 10).setAlpha(a)
     c.icon.setPosition(middle.x, middle.y).setScale(scale).setAlpha(entryAlpha)
     if (selected) {
-      const side = c.slot.width * scale + BAG.selection.width * 2
+      const side = slotSide * scale + BAG.selection.width * 2
       this.selectionRim.setPosition(middle.x, middle.y).setSize(side, side).setAlpha(a).setVisible(true)
     }
     c.stars.forEach((star, s) => star.setPosition(x + BAG.starX + s * BAG.starStep, y + BAG.starY).setAlpha(a))
@@ -438,8 +560,9 @@ export class BagPanel {
   }
 
   private hitCell(x: number, y: number): { index: number; entry: BagEntry; cell: Cell } | undefined {
-    const column = Math.floor(x / BAG.cell)
-    const row = Math.floor(y / BAG.cell)
+    const m = this.metrics
+    const column = Math.floor((x - m.x) / m.cell)
+    const row = Math.floor((y - m.y) / m.cell)
     if (column < 0 || column >= BAG.columns || row < 0) return undefined
     const index = row * BAG.columns + column
     const entry = index < this.shown ? this.entries[index] : undefined
@@ -447,50 +570,20 @@ export class BagPanel {
     return entry && cell ? { index, entry, cell } : undefined
   }
 
-  private onGridPointerDown(x: number, y: number): void {
-    this.cancelLongPress()
-    const view = this.views[this.viewIndex]
-    if (!view?.onLongPress) return
-    const hit = this.hitCell(x, y)
-    if (!hit) return
-    this.longPressTimer = this.scene.time.delayedCall(STALL_FEEL.longPressMs, () => {
-      this.longPressTimer = undefined
-      this.longPressFired = true
-      const before = this.selected
-      this.selected = hit.index
-      const qty = view.longPressQty?.(hit.entry)
-      this.pack = qty !== undefined && qty > 0 ? { index: hit.index, qty } : undefined
-      this.nameSelected(FEEL.countUpMs)
-      if (before >= 0) this.placeCell(before)
-      this.placeCell(hit.index)
-      pressFeel(this.scene, [hit.cell.icon])
-      view.onLongPress?.(hit.entry, { x: hit.cell.icon.x, y: hit.cell.icon.y })
-    })
-  }
-
-  private cancelLongPress(): void {
-    this.longPressTimer?.remove()
-    this.longPressTimer = undefined
-  }
-
   private onGridTap(x: number, y: number): void {
-    this.cancelLongPress()
-    if (this.longPressFired) {
-      this.longPressFired = false
-      return
-    }
+    if (this.shop && !this.input.up(x, y)) return
     const hit = this.hitCell(x, y)
     if (!hit) return
     const { index, entry, cell } = hit
     pressFeel(this.scene, [cell.icon])
     const view = this.views[this.viewIndex]
     const before = this.selected
+    if (before !== index) this.qty = undefined
     this.selected = index
-    this.pack = undefined
     this.nameSelected()
     if (before >= 0) this.placeCell(before)
     this.placeCell(index)
-    if (view?.selectToAct && before !== index) {
+    if (view?.shop) {
       this.play(SOUND.tap)
       return
     }
@@ -498,22 +591,35 @@ export class BagPanel {
     else this.play(SOUND.tap)
   }
 
-  /**
-   * The footer names the selected item with its receipt and amount (a long press's pack in place of one unit); the
-   * amount rolls to the new one over `rollMs`. The rim shows only around a selected cell.
-   */
   private nameSelected(rollMs: number = FOOTER_FEEL.rollMs): void {
     const entry = this.selected >= 0 ? this.entries[this.selected] : undefined
     const view = this.views[this.viewIndex]
     if (!entry || !view) {
       this.selectionRim.setVisible(false)
-      const idle = view?.idleFooter?.()
-      this.sheet.setFooter(idle ? footerContent(idle.name, idle.deal) : undefined)
+      if (view?.shop) {
+        this.shopDeal = undefined
+        this.controls.setReceipt({ view, name: view.emptyTitle, qty: 1 })
+        this.sheet.setFooter(undefined)
+        return
+      }
+      this.sheet.setFooter(undefined)
       return
     }
-    const name = view.nameOf?.(entry) ?? itemInfo(entry.itemId)?.name ?? entry.itemId
+    const name =
+      view.nameOf?.(entry) ??
+      (isDecorationId(entry.itemId)
+        ? decorationName(decorationById(entry.itemId))
+        : (itemInfo(entry.itemId)?.name ?? entry.itemId))
     let deal = view.dealOf(entry)
-    if (this.pack?.index === this.selected && deal.kind === 'price') deal = { ...deal, qty: this.pack.qty }
+    if (view.shop) {
+      const action = view.actionOf?.(entry)
+      this.qty = quantityFor(action, this.qty)
+      if (action?.max !== undefined && deal.kind === 'price') deal = { ...deal, qty: this.qty }
+      this.shopDeal = footerContent(name, deal)
+      this.sheet.setFooter(undefined)
+      this.controls.setReceipt({ view, entry, action, name, qty: this.qty, deal })
+      return
+    }
     this.sheet.setFooter(footerContent(name, deal), rollMs)
   }
 
@@ -536,6 +642,7 @@ export class BagPanel {
     c.slot.setVisible(shown)
     if (shown) return
     c.icon.setVisible(false)
+    c.lock?.setVisible(false)
     c.count.setVisible(false)
     c.level?.hide()
     for (const star of c.stars) star.setVisible(false)

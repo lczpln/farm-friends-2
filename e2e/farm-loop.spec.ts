@@ -79,7 +79,7 @@ test('plants from the seed arc with the energy cost over the finger, then waters
   await expect.poll(() => api(page, () => window.__ff2!.animation())).toMatch(/^idle-/)
 })
 
-test('by the gate: the shipping box opens its panel, the Bolsa has no seed tab, the seed crate sells a seed', async ({
+test('by the gate: the shipping box opens its panel, the Bolsa has one tab, the seed crate sells a seed', async ({
   page,
 }) => {
   await openGame(page, startingAt(10.5, 32.5))
@@ -89,9 +89,8 @@ test('by the gate: the shipping box opens its panel, the Bolsa has no seed tab, 
   await page.mouse.click(ship.x, ship.y)
   await page.waitForFunction(() => window.__ff2!.bagTab() === 0)
 
-  // The Bolsa button closes the box's panel, then opens the bag's (only the Bolsa tab, no provisional seed tab).
+  // One tap switches from the box to the single Bolsa tab.
   const bagButton = await api(page, () => window.__ff2!.bagButtonOnPage())
-  await page.mouse.click(bagButton.x, bagButton.y)
   await page.mouse.click(bagButton.x, bagButton.y)
   await page.waitForFunction(() => window.__ff2!.bagTab() === 0)
   await settled(page, (i) => window.__ff2!.bagTabOnPage(i), 0)
@@ -99,8 +98,7 @@ test('by the gate: the shipping box opens its panel, the Bolsa has no seed tab, 
   await page.mouse.click(bagButton.x, bagButton.y)
   await page.waitForFunction(() => window.__ff2!.bagTab() === -1)
 
-  // Tia Lurdinha's seed crate across the path (#135): Comprar opens its tab; a tap selects the radish, a second buys
-  // one on the server.
+  // Tia Lurdinha's crate (#135): selecting the same seed twice must not buy it.
   const start = await api(page, () => window.__ff2!.player())
   const seedsBefore = start.inventory.find((s) => s.itemId === 'semente-rabanete')?.qty ?? 0
   await walkTo(page, 12.5, 32.5)
@@ -111,11 +109,19 @@ test('by the gate: the shipping box opens its panel, the Bolsa has no seed tab, 
   await page.mouse.click(buy.x, buy.y)
   const radish = await settled(page, (i) => window.__ff2!.bagCellOnPage(i), 0)
   await page.mouse.click(radish.x, radish.y)
-  // The footer names the seed and what one costs (#350); the next tap buys it.
+  // The receipt and selector agree before the explicit purchase.
   await expect
     .poll(() => api(page, () => window.__ff2!.bagFooter()))
     .toEqual({ name: 'Rabanete', receipt: '1 UN', amount: 2 })
   await page.mouse.click(radish.x, radish.y)
+  expect(await api(page, () => window.__ff2!.player().reis)).toBe(start.reis)
+  const plus = await settled(page, () => window.__ff2!.bagQuantityOnPage('plus'), 0)
+  await page.mouse.click(plus.x, plus.y)
+  await expect.poll(() => api(page, () => window.__ff2!.bagFooter()?.amount)).toBe(4)
+  const minus = await settled(page, () => window.__ff2!.bagQuantityOnPage('minus'), 0)
+  await page.mouse.click(minus.x, minus.y)
+  const confirm = await settled(page, () => window.__ff2!.bagActionOnPage(), 0)
+  await page.mouse.click(confirm.x, confirm.y)
   await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
   const after = await api(page, () => window.__ff2!.player())
   expect(after.reis).toBe(start.reis - 2)
@@ -157,15 +163,21 @@ test('the Baú beside the house keeps a stack from the Bolsa and gives it back (
   const first = (await api(page, () => window.__ff2!.bagStacks()))[0]!
   const cell = await settled(page, (i) => window.__ff2!.bagCellOnPage(i), 0)
   await page.mouse.click(cell.x, cell.y)
+  expect(await api(page, () => window.__ff2!.player().chest)).toEqual([])
+  expect(await api(page, () => window.__ff2!.bagQuantity())).toBe(first.qty)
+  const store = await settled(page, () => window.__ff2!.bagActionOnPage(), 0)
+  await page.mouse.click(store.x, store.y)
   await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
   const kept = await api(page, () => window.__ff2!.player().chest)
   expect(kept).toEqual([{ itemId: first.itemId, quality: first.quality, qty: first.qty }])
-  // The Baú's tab lists it; a tap gives it back to the Bolsa.
+  // The Baú's tab lists it. Retirar gives it back to the Bolsa.
   const tab = await settled(page, (i) => window.__ff2!.bagTabOnPage(i), 1)
   await page.mouse.click(tab.x, tab.y)
   await page.waitForFunction(() => window.__ff2!.bagTab() === 1)
   const back = await settled(page, (i) => window.__ff2!.bagCellOnPage(i), 0)
   await page.mouse.click(back.x, back.y)
+  const take = await settled(page, () => window.__ff2!.bagActionOnPage(), 0)
+  await page.mouse.click(take.x, take.y)
   await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
   expect(await api(page, () => window.__ff2!.player().chest)).toEqual([])
 })

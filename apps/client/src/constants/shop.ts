@@ -1,0 +1,23 @@
+/** Shared wording for the shop receipt and its single action. */
+export const SHOP_TEXT = {
+  seed: 'SEMENTE',
+  crate: 'Sementes de hoje',
+  shipping: 'Envio à meia-noite',
+  stall: 'Na banca',
+  sale: 'Venda imediata',
+  repairs: 'Obras do sítio',
+  running: 'Em andamento',
+  done: 'Já consertado',
+  buy: 'Comprar',
+  sell: 'Vender',
+  send: 'Enviar',
+  take: 'Retirar',
+  store: 'Guardar',
+  plant: 'Plantar',
+  use: 'Usar',
+  place: 'Posicionar',
+  soldOut: 'Esgotado',
+  full: 'Bolsa cheia',
+  level: (level: number) => `Libera no nível ${level}`,
+  missing: (n: string) => `Faltam ${n} réis`,
+} as const

@@ -15,13 +15,6 @@ export const CARPENTRY_TEXT = {
     tomorrow: 'PRONTO AMANHÃ ÀS',
     inDays: (days: number) => `PRONTO EM ${days} DIAS ÀS`,
   },
-  hourMark: 'H',
-  /** A running job's time left under an hour (receipt word font: capitals). */
-  minuteMark: 'MIN',
-  doneNote: 'JÁ CONSERTADO',
-  soonNote: 'EM BREVE',
-  busyNote: 'UMA OBRA DE CADA VEZ',
-  levelNote: 'NÍVEL',
 } as const
 
 /** Each repair's name as the player reads it: its carpentry row, its piece's bubble and paper on the farm (#272). */
@@ -67,63 +60,8 @@ export const REPAIR_ICON: Readonly<Record<RepairId, string>> = {
 /** The Consertos tab's icon. */
 export const CARPENTRY_TAB_ICON = 'tabua'
 
-/**
- * The carpentry rows' look (#273), screen px. A row: the repair's icon on the left; its name on top and the Consertar
- * plank (or its state) at the top right; under them its costs (réis, wood, stone, copper bars, hours), each red while
- * the Bolsa lacks it.
- */
-export const CARPENTRY_LOOK = {
-  iconGap: atDensity(4),
-  nameTop: atDensity(2),
-  /** The costs line's middle from the row's top. */
-  costsMiddle: atDensity(18),
-  costIconScale: 0.5,
-  /** Between a cost's icon and its digits, and between two costs. */
-  costGap: atDensity(1),
-  costSpacing: atDensity(4),
-  /** Wide enough for "Consertar" in the HUD font with a margin (CutPaper stretches the Pedir plank up to 2x). */
-  plank: { w: atDensity(62), h: atDensity(12) },
-  /** The plank's (and a state word's) middle from the row's top. */
-  plankMiddle: atDensity(7),
-  /** A locked row's padlock (the weather panel's) before its Nível, at this scale. */
-  lockIcon: 'cadeado',
-  lockScale: 0.5,
-  lockGap: atDensity(1),
-  /** A greyed row (under its Nível, Em breve, Tio busy): its icon, name and costs this faint, never red. */
-  greyAlpha: 0.45,
-  /** What the Bolsa lacks turns this red (the order board's short ink). */
-  shortInk: 0xb3412f,
-  /** A touched row's wash (only while touched, fading out), and the hairline between rows. */
-  selected: { colour: 0xfde3c6, alpha: 0.8, fadeMs: 250 },
-  rule: { width: atDensity(0.5), colour: 0xc9b088 },
-  /** A done row's check, at the plank's place. */
-  doneIcon: 'confirmar',
-  doneScale: 0.75,
-  /** A running job's bar at the plank's place. */
-  bar: {
-    width: atDensity(48),
-    height: atDensity(10),
-    rim: atDensity(1),
-    paper: atDensity(1),
-    colours: {
-      ink: 0x30140f,
-      paper: 0xf9d2ab,
-      paperLight: 0xfde3c6,
-      track: 0xe5b27b,
-      fill: 0x8a9a48,
-      fillLight: 0xc0cc78,
-      fillDark: 0x5c6a2c,
-    },
-  },
-  /** A running bar never looks empty (critic r2): at least this share shows filled. */
-  barMinShare: 0.06,
-  /** The footer's left and right margin on the paper (critic r2: 12 px of air). */
-  footerInset: atDensity(6),
-  /** On a refusal the row's short costs pulse (Lucas 2026-12-18: Tio still says why in his box). */
-  shortPulse: { scale: 1.15, ms: 180, repeats: 2 },
-  /** How often an open sheet redraws a running job's bar (ms). */
-  barRefreshMs: 1000,
-} as const
+/** Horizontal inset used when checking receipt widths. */
+export const CARPENTRY_LOOK = { footerInset: atDensity(6) } as const
 
 /** How taking a job feels (#273): costs fly from the HUD into the row, then the sheet closes and Tio speaks. */
 export const CARPENTRY_FEEL = {

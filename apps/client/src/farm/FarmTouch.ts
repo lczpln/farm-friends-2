@@ -70,7 +70,6 @@ import { AREA_TOOL_OF } from '../constants/workArea'
 import { bagSeeds } from './seedBag'
 import type { CedinhoTour } from './CedinhoTour'
 import type { FarmMailbox } from './FarmMailbox'
-import type { FarmChest } from './FarmChest'
 import { RepairPieces } from './RepairPieces'
 
 /** The mailbox's bubbles target (#289). */
@@ -123,8 +122,6 @@ export interface FarmTouchParts {
   gardenGate: () => GardenGate | undefined
   /** The owner's mailbox and its letters (#289). */
   mailbox: () => FarmMailbox | undefined
-  /** The owner's Baú beside the house (#410). */
-  chest: () => FarmChest | undefined
   /** Tio Cedinho's broken pieces on the farm (#272). */
   repairs: () => RepairPieces | undefined
   /** Thefts between friends (#191): a visitor's Pegar, the owner's catch. */
@@ -172,8 +169,7 @@ export class FarmTouch {
         (p.tour()?.owns(o) ?? false) ||
         (p.fishing?.lesson?.owns(o) ?? false) ||
         (p.gardenGate()?.owns(o) ?? false) ||
-        (p.mailbox()?.owns(o) ?? false) ||
-        (p.chest()?.owns(o) ?? false),
+        (p.mailbox()?.owns(o) ?? false),
     )
   }
 
@@ -340,10 +336,10 @@ export class FarmTouch {
   }
 
   /**
-   * The tree seed came out of the Bolsa (#150): the Bolsa closes, the seed is in the hand with its count on the chip,
-   * and taps or one-finger drags on the grass mark where to plant, as a seed of the Plantar arc does on the plots.
+   * A seed came out of the Bolsa (#150): the Bolsa closes, the seed is in the hand with its count on the chip,
+   * and taps or drags work like the planting arc. The tree seed goes on grass, other seeds on plots.
    */
-  holdTreeSeed(): void {
+  holdSeed(seedId: string): void {
     const p = this.parts
     if (!p.plots || p.playBlocked()) return
     p.bag.close()
@@ -352,9 +348,9 @@ export class FarmTouch {
     p.walker.stopFollowing()
     const choice: ChosenAction = {
       target: BAG_TARGET,
-      action: ACTION.plantTree,
+      action: seedId === TREE_SEED.id ? ACTION.plantTree : ACTION.plant,
       tile: vec2(p.player.position.x, p.player.position.y),
-      seedId: TREE_SEED.id,
+      seedId,
     }
     this.lastAction = choice
     p.painter.hold(choice.action, choice.seedId)

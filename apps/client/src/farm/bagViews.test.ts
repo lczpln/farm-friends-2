@@ -1,0 +1,38 @@
+import { createPlayerDoc, defaultStarterLook, DECORATION, addItem } from '@ff2/shared'
+import { describe, expect, it } from 'vitest'
+import { decorationName, decorationWords, DECORATION_TEXT } from '../constants/decoration'
+import { createBagView, isSellable, stackEntries } from './bagViews'
+
+describe('Decoração in the Bolsa (#280)', () => {
+  it('mixes regular items with every owned decoration, even seasonal and fair pieces', () => {
+    const doc = createPlayerDoc({
+      id: 'owner',
+      look: defaultStarterLook('mulher'),
+      farm: { name: 'Sítio', biome: 'campo', world: { x: 0, y: 0 } },
+      spawn: { mapId: 'farm', x: 1, y: 1 },
+      now: Date.UTC(2026, 3, 20),
+    })
+    const items = createBagView(doc)
+    doc.inventory = []
+    addItem(doc.inventory, 'milho', 5)
+    expect(items.entries().map((e) => e.itemId)).toEqual(['milho'])
+    for (const piece of DECORATION) {
+      addItem(doc.inventory, piece.id, 2)
+      expect(items.entries().map((stack) => stack.itemId)).toEqual(['milho', piece.id])
+      const entries = items.entries().slice(1)
+      expect(entries).toEqual([{ itemId: piece.id, qty: 2, label: '2', quality: 0 }])
+      expect(items.dealOf(entries[0]!)).toEqual({ kind: 'note', words: decorationWords(piece) })
+      expect(items.actionOf?.(entries[0]!)).toMatchObject({ disabled: true, locked: true, label: 'Posicionar' })
+      expect(isSellable(entries[0]!)).toBe(false)
+      // The Baú still displays both kinds in its transfer list.
+      expect(stackEntries(doc.inventory)).toHaveLength(2)
+      doc.inventory.pop()
+    }
+  })
+  it('describes all effects in the receipt font and retains complete names', () => {
+    for (const piece of DECORATION) {
+      if (piece.effects.length) expect(decorationWords(piece)).not.toBe(DECORATION_TEXT.plain)
+      expect(decorationName(piece).toLowerCase()).toBe(piece.name.toLowerCase())
+    }
+  })
+})

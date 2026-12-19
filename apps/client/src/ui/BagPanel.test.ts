@@ -1,21 +1,24 @@
 import type Phaser from 'phaser'
 import { describe, expect, it, vi } from 'vitest'
-import { BAG, FOOTER_TEXT } from '../constants/ui'
+import { BAG } from '../constants/ui'
 import type { FooterContent } from './bag/footerDeal'
 
 interface CapturedContent {
   layout: (left: number, top: number, alpha: number) => void
   onTap: (x: number, y: number) => void
   onPointerDown?: (x: number, y: number) => void
+  onPointerMove?: (x: number, y: number) => void
   onPointerCancel?: () => void
 }
 
 let capturedContent: CapturedContent | undefined
 /** The footers the panel asked for, last one last. */
-let footers: (FooterContent | undefined)[] = []
+const footers: (FooterContent | undefined)[] = []
 
 vi.mock('phaser', () => ({
   default: {
+    Core: { Events: { BLUR: 'blur' } },
+    Input: { Events: { POINTER_UP_OUTSIDE: 'outside' } },
     Scale: { Events: { RESIZE: 'resize' } },
     Scenes: { Events: { SHUTDOWN: 'shutdown' } },
   },
@@ -31,6 +34,7 @@ vi.mock('./bag/BagButton', () => ({
 
 vi.mock('./bag/BagSheet', () => ({
   BagSheet: class {
+    isSettled = true
     isOpen = false
     setEmpty = vi.fn()
     setFooter = vi.fn((content: FooterContent | undefined) => footers.push(content))
@@ -44,6 +48,20 @@ vi.mock('./bag/BagSheet', () => ({
     hide = vi.fn(() => {
       this.isOpen = false
     })
+  },
+}))
+
+vi.mock('./bag/ShopControls', () => ({
+  ShopControls: class {
+    layout = vi.fn()
+    hide = vi.fn()
+    setHeader = vi.fn()
+    setReceipt = vi.fn()
+    press = vi.fn()
+    hit(x: number, y: number) {
+      if (y < 400) return
+      return x < 45 ? 'minus' : x < 90 ? 'value' : x < 135 ? 'plus' : 'act'
+    }
   },
 }))
 
@@ -95,6 +113,8 @@ function stubDisplayObject() {
 function makeScene() {
   let pendingTimer: (() => void) | undefined
   const scene = {
+    game: { canvas: new EventTarget(), events: { on: vi.fn() } },
+    input: { on: vi.fn() },
     add: {
       rectangle: () => stubDisplayObject(),
       image: () => stubDisplayObject(),
@@ -124,47 +144,84 @@ function makeScene() {
   }
 }
 
-const receipt = (content: FooterContent | undefined) => content?.receipt.map((part) => part.text).join(' ')
+function openShop(max = 10) {
+  const { scene, fireLongPress } = makeScene()
+  const run = vi.fn(),
+    play = vi.fn()
+  const view: BagView = {
+    shop: true,
+    tabIcon: 'semente',
+    title: () => 'Sementes',
+    emptyTitle: 'Vazio',
+    entries: () => ['semente-rabanete', 'semente-alface'].map((itemId) => ({ itemId, quality: 0, qty: 1, label: '' })),
+    dealOf: () => ({ kind: 'price', qty: 1, unit: 5 }),
+    actionOf: () => ({ label: 'Comprar', max, run }),
+  }
+  const panel = new BagPanel(scene, [view], play)
+  panel.open([view])
+  play.mockClear()
+  const content = capturedContent!
+  const tap = (x: number, y = 404) => {
+    content.onPointerDown?.(x, y)
+    content.onTap(x, y)
+  }
+  return { panel, content, fireLongPress, tap, run, play }
+}
 
-describe('BagPanel long press', () => {
-  it('shows the long press pack in the footer, then handles the next tap as one unit after the pointer left', () => {
-    capturedContent = undefined
-    footers = []
-    const { scene, fireLongPress } = makeScene()
-    const onTap = vi.fn()
-    const onLongPress = vi.fn()
-    const view: BagView = {
-      tabIcon: 'semente-rabanete',
-      title: () => 'Sementes',
-      emptyTitle: 'Vazio',
-      entries: () => [{ itemId: 'semente-rabanete', quality: 0, qty: 1, label: '10' }],
-      dealOf: () => ({ kind: 'price', qty: 1, unit: 5 }),
-      longPressQty: () => 10,
-      onTap,
-      onLongPress,
-    }
-
-    const panel = new BagPanel(scene, [view], vi.fn())
-    panel.open([view])
-    expect(capturedContent).toBeDefined()
-
-    const cellPoint = BAG.cell / 2
-    capturedContent!.onPointerDown?.(cellPoint, cellPoint)
+describe('BagPanel shop controls', () => {
+  it('repeats only while held, stops outside and requires an explicit action', () => {
+    const { panel, content, fireLongPress, tap, run } = openShop()
+    content.onPointerDown?.(112, 404)
     fireLongPress()
-    expect(onLongPress).toHaveBeenCalledTimes(1)
-    expect(onTap).not.toHaveBeenCalled()
-    // The footer shows the pack the press buys and its total (#350).
-    expect(receipt(footers.at(-1))).toBe('10 X 5')
-    expect(footers.at(-1)?.amount).toBe(50)
-
-    // Pointer leaves the paper (GAMEOBJECT_POINTER_OUT -> onPointerCancel) instead of releasing on it.
-    capturedContent!.onPointerCancel?.()
-
-    // The next tap on the cell must be handled as a normal tap, not swallowed.
-    capturedContent!.onTap(cellPoint, cellPoint)
+    expect(panel.selectedQty).toBe(3)
+    expect(panel.footer()?.amount).toBe(15)
+    content.onPointerMove?.(160, 404)
+    fireLongPress()
+    content.onTap(160, 404)
+    expect(panel.selectedQty).toBe(3)
+    expect(run).not.toHaveBeenCalled()
+    tap(212)
+    expect(run).toHaveBeenCalledWith(3, expect.objectContaining({ x: expect.any(Number) }))
+    content.onPointerDown?.(24, 404)
+    content.onPointerCancel?.()
+    fireLongPress()
+    expect(panel.selectedQty).toBe(2)
+  })
+  it('toggles the maximum, resets for another selection and never buys by tapping a slot twice', () => {
+    const { panel, tap, run } = openShop()
+    tap(68)
+    expect(panel.selectedQty).toBe(10)
+    tap(68)
+    expect(panel.selectedQty).toBe(1)
+    tap(112)
+    tap(88, 85)
+    tap(88, 85)
+    expect(panel.selectedEntry()?.itemId).toBe('semente-alface')
+    expect(panel.selectedQty).toBe(1)
+    expect(run).not.toHaveBeenCalled()
+  })
+  it('keeps all three controls inert at a one-unit cap', () => {
+    const { panel, tap, run, play } = openShop(1)
+    for (const x of [24, 68, 112]) tap(x)
+    expect(panel.selectedQty).toBe(1)
+    expect(play).not.toHaveBeenCalled()
+    expect(run).not.toHaveBeenCalled()
+  })
+  it('still takes an ordinary cell tap in the gift picker', () => {
+    const { scene } = makeScene()
+    const onTap = vi.fn()
+    const gift: BagView = {
+      tabIcon: 'bolsa',
+      title: () => 'Presente',
+      emptyTitle: 'Vazio',
+      entries: () => [{ itemId: 'alface', qty: 2, quality: 0, label: '2' }],
+      dealOf: () => ({ kind: 'price', qty: 2, unit: 7 }),
+      onTap,
+    }
+    const panel = new BagPanel(scene, [gift], vi.fn())
+    panel.open([gift])
+    capturedContent!.onTap(BAG.cell / 2, BAG.cell / 2)
     expect(onTap).toHaveBeenCalledTimes(1)
-    // A short tap goes back to one unit.
-    expect(receipt(footers.at(-1))).toBe(`1 ${FOOTER_TEXT.unit}`)
-    expect(footers.at(-1)?.amount).toBe(5)
+    expect(footers.at(-1)?.amount).toBe(14)
   })
 })

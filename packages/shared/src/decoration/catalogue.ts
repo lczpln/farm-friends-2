@@ -77,3 +77,13 @@ export const DECORATION = [
 
 export type Decoration = (typeof DECORATION)[number]
 export type DecorationId = Decoration['id']
+
+const byId = new Map<string, Decoration>(DECORATION.map((piece) => [piece.id, piece]))
+
+export function isDecorationId(value: unknown): value is DecorationId {
+  return typeof value === 'string' && byId.has(value)
+}
+
+export function decorationById(id: DecorationId): Decoration {
+  return byId.get(id)!
+}

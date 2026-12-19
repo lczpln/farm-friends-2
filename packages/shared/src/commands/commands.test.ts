@@ -71,6 +71,12 @@ describe('player commands from the network', () => {
   it('reads the Baú commands by a stack index (#410)', () => {
     expect(parsePlayerCommand({ type: 'guardarNoBau', index: 3 })).toEqual({ type: 'guardarNoBau', index: 3 })
     expect(parsePlayerCommand({ type: 'pegarDoBau', index: 0 })).toEqual({ type: 'pegarDoBau', index: 0 })
+    for (const type of ['pegarDoBau', 'guardarNoBau']) {
+      expect(parsePlayerCommand({ type, index: 0, qty: 2 })).toEqual({ type, index: 0, qty: 2 })
+      for (const qty of [0, -1, 1.5, '2', null, NaN, Infinity, 10000]) {
+        expect(parsePlayerCommand({ type, index: 0, qty })).toBeNull()
+      }
+    }
     expect(parsePlayerCommand({ type: 'pegarDoBau', index: -1 })).toBeNull()
     expect(parsePlayerCommand({ type: 'guardarNoBau', index: 1.5 })).toBeNull()
     expect(parsePlayerCommand({ type: 'guardarIguais', index: 2 })).toEqual({ type: 'guardarIguais' })

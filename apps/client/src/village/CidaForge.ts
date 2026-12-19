@@ -1,6 +1,7 @@
 import type { Room } from '@colyseus/sdk'
 import {
   FORGE_REFUSAL,
+  countOf,
   FORGE_TOOLS,
   VILLAGE_MSG,
   forgeShortfall,
@@ -20,18 +21,20 @@ import { toolTierIcon } from '../constants/wilds'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { PlayerStore } from '../state/PlayerStore'
-import type { BagEntry, BagPanel, BagView } from '../ui/BagPanel'
+import type { BagAction, BagLine, BagEntry, BagPanel, BagView } from '../ui/BagPanel'
 import type { Deal } from '../ui/bag/footerDeal'
 import { formatReis } from '../ui/formatReis'
+import { showShopPayment } from '../ui/kit/ShopExchange'
 import type { FlyingIcons, ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { Toast } from '../ui/kit/Toast'
 import { CidaSmelt } from './CidaSmelt'
-import { ForgePaper } from './ForgePaper'
+import type { FarmHud } from '../ui/FarmHud'
 
 export interface CidaForgeParts {
   scene: Phaser.Scene
   room: Room
   store: PlayerStore
+  hud: FarmHud
   bag: BagPanel
   toast: Toast
   audio: GameAudio
@@ -56,14 +59,10 @@ export interface CidaForgeParts {
   melt: () => void
 }
 
-/**
- * Dona Cida's forge in Vila do Sino (#170): Ferramentas opens the Bolsa on the 'Forja' tab, one slot per tool at its
- * next tier (faint while the Nível is not reached or once at gold); a tap shows the ForgePaper above the Bolsa, and
- * Forjar asks the room. On the room's yes the coins and bars fly to her, she hammers three beats, and the new tool flies
- * into the Bolsa.
- */
+/** The selected tool's next tier and its costs share the same sheet as smelting. */
 export class CidaForge {
-  private readonly paper: ForgePaper
+  private readonly orderView: BagView
+  private lastCentre?: ScreenPoint
   private readonly view: BagView
   /** The 'Fundir' tab beside 'Forja' (#173). */
   private readonly smelt: CidaSmelt
@@ -75,14 +74,34 @@ export class CidaForge {
 
   constructor(private readonly parts: CidaForgeParts) {
     const { scene, room } = parts
-    this.paper = new ForgePaper(
-      scene,
-      (tool) => this.forge(tool),
-      (tool) => this.refuseLevel(tool),
-    )
-    this.view = {
+    this.view = this.forgeView(false)
+    this.orderView = this.forgeView(true)
+    this.smelt = new CidaSmelt({
+      ...parts,
+      target: (at) => (at === 'board' ? parts.boardOnScreen() : parts.fireOnScreen()),
+    })
+    onRoomMessage<ForgeResultReply>(room, VILLAGE_MSG.forgeResult, (reply) => this.onResult(reply))
+    const watch = () => {
+      if (
+        !this.framed ||
+        parts.bag.isShowing(this.view) ||
+        parts.bag.isShowing(this.orderView) ||
+        parts.bag.isShowing(this.smelt.view)
+      )
+        return
+      this.framed = false
+      parts.unframe()
+    }
+    scene.events.on(Phaser.Scenes.Events.UPDATE, watch)
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, watch))
+  }
+
+  private forgeView(order: boolean): BagView {
+    return {
+      shop: true,
+      heading: order ? FORGE_TEXT.orderHeading : FORGE_TEXT.heading,
       tabIcon: FORGE_ICON,
-      title: () => FORGE_TEXT.tab,
+      title: () => (order ? FORGE_TEXT.orderTab : FORGE_TEXT.tab),
       emptyTitle: FORGE_TEXT.tab,
       entries: () => FORGE_TOOLS.map((tool) => this.entryOf(tool)),
       nameOf: (entry) => {
@@ -90,30 +109,41 @@ export class CidaForge {
         return tool ? FORGE_TEXT.toolAt(tool, this.shownTier(tool)) : undefined
       },
       dealOf: (entry) => this.dealOf(entry),
-      onTap: (entry) => {
-        const tool = this.toolOfIcon.get(entry.itemId)
-        if (!tool) return
-        parts.audio.play(SOUND.tap)
-        this.showPaper(tool)
-      },
+      detailsOf: (entry) => this.detailsOf(entry),
+      actionOf: (entry) => this.actionOf(entry),
     }
-    this.smelt = new CidaSmelt({
-      ...parts,
-      target: (at) => (at === 'board' ? parts.boardOnScreen() : parts.fireOnScreen()),
-    })
-    onRoomMessage<ForgeResultReply>(room, VILLAGE_MSG.forgeResult, (reply) => this.onResult(reply))
-    // The paper belongs to the Forja tab: leaving the tab puts it away; closing the Bolsa also gives the view back.
-    const watch = () => {
-      if (parts.bag.isShowing(this.view)) return
-      if (this.paper.isOpen) this.paper.hide()
-      if (parts.bag.isShowing(this.smelt.view)) return
-      if (this.framed) {
-        this.framed = false
-        parts.unframe()
-      }
+  }
+
+  private detailsOf(entry: BagEntry): readonly BagLine[] {
+    const tool = this.toolOfIcon.get(entry.itemId)
+    const doc = this.parts.store.doc
+    if (!tool) return []
+    if (openForgeOrder(doc, tool)) return [[FORGE_TEXT.arrives]]
+    const tier = nextForgeTier(doc, tool)
+    if (!tier) return [[FORGE_TEXT.maxed]]
+    const have = countOf(doc.inventory, tier.bars.itemId)
+    return [
+      [{ icon: tier.bars.itemId }, { text: String(have) + '/' + tier.bars.qty, warn: have < tier.bars.qty }],
+      [{ icon: COIN_ICON }, { text: formatReis(tier.reis), warn: doc.wallet.reis < tier.reis }],
+    ]
+  }
+
+  private actionOf(entry: BagEntry): BagAction | undefined {
+    const tool = this.toolOfIcon.get(entry.itemId)
+    const doc = this.parts.store.doc
+    if (!tool) return
+    if (openForgeOrder(doc, tool)) return { label: FORGE_TEXT.ordered, disabled: true }
+    const tier = nextForgeTier(doc, tool)
+    if (!tier) return { label: FORGE_TEXT.maxed, disabled: true }
+    if (doc.progress.level < tier.level) return { label: FORGE_TEXT.level(tier.level), disabled: true, locked: true }
+    const short = forgeShortfall(doc, tool)
+    if (short.reis) return { label: FORGE_TEXT.lowBalance, disabled: true }
+    if (short.bars) return { label: FORGE_TEXT.needBars, disabled: true }
+    return {
+      label: this.kind === 'order' ? FORGE_TEXT.order : FORGE_TEXT.forge,
+      disabled: this.busy,
+      run: (_, centre) => this.forge(tool, centre),
     }
-    scene.events.on(Phaser.Scenes.Events.UPDATE, watch)
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, watch))
   }
 
   /**
@@ -123,19 +153,15 @@ export class CidaForge {
   open(kind: ForgeRequestKind = 'upgrade'): void {
     this.kind = kind
     this.smelt.setPlace(kind === 'order' ? 'board' : 'anvil')
-    this.parts.bag.open([this.view, this.smelt.view])
+    this.parts.bag.open([kind === 'order' ? this.orderView : this.view, this.smelt.view])
     this.framed = true
     if (kind === 'order') this.parts.frameBoard()
     else this.parts.frameCida()
   }
 
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.paper.owns(gameObject)
-  }
-
-  /** The open paper's Forjar plank on the screen (scripted checks). */
   buttonCentre(): ScreenPoint | undefined {
-    return this.paper.buttonCentre()
+    const { bag } = this.parts
+    return bag.isShowing(this.view) || bag.isShowing(this.orderView) ? (bag.actionCentre() ?? undefined) : undefined
   }
 
   /** The tier a tool's slot shows: the next one, or gold once it is there. */
@@ -161,73 +187,46 @@ export class CidaForge {
     const tier = nextForgeTier(doc, tool)
     const itemId = toolTierIcon(tool, this.shownTier(tool))
     this.toolOfIcon.set(itemId, tool)
-    // The next tier always in full colour; one the Nível does not reach yet wears its Nível's medal (critic r1).
-    const level = tier && doc.progress.level < tier.level ? tier.level : undefined
-    return { itemId, quality: 0, qty: 0, label: '', level }
+    return { itemId, quality: 0, qty: 0, label: '', locked: !!tier && doc.progress.level < tier.level }
   }
 
-  private showPaper(tool: ForgeTool): void {
-    const { bag, store } = this.parts
-    this.paper.show(tool, store.doc, bag.sheetCentreX, bag.sheetTop, this.kind)
-  }
-
-  /** Forjar: what is missing blinks (the server would say no anyway); else the room is asked. */
-  private forge(tool: ForgeTool): void {
-    const { store, audio, toast, room } = this.parts
+  private forge(tool: ForgeTool, centre: ScreenPoint): void {
+    const { room, bag, audio } = this.parts
     if (this.busy) return
-    const tier = nextForgeTier(store.doc, tool)
-    if (!tier) return
-    const short = forgeShortfall(store.doc, tool)
-    if (short.reis > 0 || short.bars > 0) {
-      if (short.reis > 0) this.paper.blink('reis')
-      if (short.bars > 0) this.paper.blink('bars')
-      audio.play(SOUND.denied)
-      toast.show(
-        short.reis > 0
-          ? FORGE_TEXT.missingReis(formatReis(short.reis))
-          : FORGE_TEXT.missingBars(short.bars, tier.bars.itemId),
-        short.reis > 0 ? COIN_ICON : tier.bars.itemId,
-      )
-      return
-    }
-    this.busy = true
-    audio.play(SOUND.tap)
     const message = this.kind === 'order' ? VILLAGE_MSG.forgeOrder : VILLAGE_MSG.forgeUpgrade
-    sendIfOpen(room, message, { tool } satisfies ForgeUpgradeRequest)
-  }
-
-  private refuseLevel(tool: ForgeTool): void {
-    const tier = nextForgeTier(this.parts.store.doc, tool)
-    if (!tier) return
-    this.parts.audio.play(SOUND.denied)
-    this.parts.toast.show(FORGE_TEXT.level(tier.level), toolTierIcon(tool, this.shownTier(tool)))
+    if (!sendIfOpen(room, message, { tool } satisfies ForgeUpgradeRequest)) return
+    this.busy = true
+    this.lastCentre = centre
+    audio.play(SOUND.tap)
+    bag.refresh()
   }
 
   private onResult(reply: ForgeResultReply): void {
     const { store, bag, toast, audio } = this.parts
-    this.busy = false
-    // What the costs were, read before the doc moves on: they fly from the paper.
+    // Read costs before the new tier replaces the old one.
     const before = nextForgeTier(store.doc, reply.tool)
-    const from = { reis: this.paper.costCentre('reis'), bars: this.paper.costCentre('bars') }
+    const from = { reis: this.parts.hud.coinCentre(), bars: this.lastCentre ?? bag.buttonCentre() }
     Object.assign(store.doc, reply.doc)
     store.changed()
     if (reply.refusal) {
+      this.busy = false
       bag.refresh()
       audio.play(SOUND.denied)
       toast.show(FORGE_REFUSAL_TEXT[reply.refusal] ?? FORGE_TEXT.closed)
       if (reply.refusal === FORGE_REFUSAL.closed) bag.close()
-      else if (this.paper.isOpen) this.showPaper(reply.tool)
       return
     }
+    showShopPayment(this.parts.scene, before?.reis ?? 0, this.parts.hud.coinCentre().x)
+    this.parts.hud.pulseCoin()
     if (reply.kind === 'order') {
       this.payTheBoard(reply.tool, before, from)
       return
     }
-    // The slot and the paper keep the old tier until the new tool lands in the Bolsa.
+    // The slot keeps the old tier until the new tool lands in the Bolsa.
     this.payThenHammer(reply.tool, reply.tier, before, from)
   }
 
-  /** An order (#171): coins and bars arc to the board at her door; the paper says when it comes. */
+  /** An order (#171): coins and bars arc to the board at her door; the receipt says when it comes. */
   private payTheBoard(
     tool: ForgeTool,
     paid: ReturnType<typeof nextForgeTier>,
@@ -236,8 +235,8 @@ export class CidaForge {
     const { bag, toast, audio, store } = this.parts
     const board = () => this.parts.boardOnScreen() ?? from.reis
     this.pay(paid, from, board, () => {
+      this.busy = false
       bag.refresh()
-      if (this.paper.isOpen) this.showPaper(tool)
       audio.play(SOUND.buy)
       const tier = openForgeOrder(store.doc, tool)?.tier ?? 0
       toast.show(FORGE_TEXT.orderedToast(tool, tier), toolTierIcon(tool, tier))
@@ -255,7 +254,7 @@ export class CidaForge {
     this.pay(paid, from, head, () => this.hammer(tool, tier))
   }
 
-  /** The tier's coins and bars fly from the paper to `to`; `done` runs once the last of both has landed. */
+  /** The tier's coins and bars fly from the HUD and slot to `to`; `done` runs once the last of both has landed. */
   private pay(
     paid: ReturnType<typeof nextForgeTier>,
     from: { reis: ScreenPoint; bars: ScreenPoint },
@@ -313,8 +312,8 @@ export class CidaForge {
         () => bag.buttonMouth(),
         1,
         () => {
+          this.busy = false
           bag.refresh()
-          if (this.paper.isOpen) this.showPaper(tool)
           bag.pulseButton()
           audio.play(SOUND.buy)
           toast.show(FORGE_TEXT.done(tool, tier), toolTierIcon(tool, tier))

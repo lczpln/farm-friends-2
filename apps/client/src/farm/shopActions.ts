@@ -1,0 +1,25 @@
+import { INVENTORY, roomFor, type PlayerDoc } from '@ff2/shared'
+import type { BagAction } from '../ui/BagPanel'
+import { SHOP_TEXT } from '../constants/shop'
+import { formatReis } from '../ui/formatReis'
+
+/** One purchase never exceeds a stack, what is offered, what fits or what can be paid. */
+export function buyAction(
+  doc: PlayerDoc,
+  itemId: string,
+  price: number,
+  level: number,
+  run: BagAction['run'],
+  stock: number = INVENTORY.stackMax,
+): BagAction {
+  if (doc.progress.level < level) return { label: SHOP_TEXT.level(level), disabled: true, locked: true }
+  if (stock <= 0) return { label: SHOP_TEXT.soldOut, disabled: true }
+  const room = roomFor(doc.inventory, INVENTORY.bagSlots, itemId)
+  if (!room) return { label: SHOP_TEXT.full, disabled: true }
+  if (doc.wallet.reis < price) return { label: SHOP_TEXT.missing(formatReis(price - doc.wallet.reis)), disabled: true }
+  return {
+    label: SHOP_TEXT.buy,
+    max: Math.min(INVENTORY.stackMax, room, stock, Math.floor(doc.wallet.reis / price)),
+    run,
+  }
+}

@@ -31,6 +31,8 @@ import {
   type GoldenBookReply,
   type ForgeResultReply,
   type SmeltResultReply,
+  type DecorationResultReply,
+  DECORATION_REFUSAL,
   type RepairResultReply,
   REPAIRS,
   REPAIR_REFUSAL,
@@ -1018,7 +1020,7 @@ describe('farm room', () => {
       const closed = new Promise<number>((resolve) => older.onLeave.once(resolve))
       const newer = await joinRoom(owner.cookie)
       expect(await closed).toBe(FARM_CLOSE.replaced)
-      await until(() => stateOf(newer).farmers.size === 1)
+      await until(() => stateOf(newer).farmers?.size === 1)
       expect([...stateOf(newer).farmers.keys()]).toEqual([newer.sessionId])
       await newer.leave()
     },
@@ -1039,6 +1041,7 @@ describe('farm room', () => {
       const closed = new Promise<number>((resolve) => older.onLeave.once(resolve))
       const newer = await joinRoom(owner.cookie)
       expect(await closed).toBe(FARM_CLOSE.replaced)
+      await until(() => stateOf(newer).farmers?.has(newer.sessionId) === true)
       const toOlder = inbox<AppliedCommand>(older, FARM_MSG.applied)
       const toNewer = inbox<AppliedCommand>(newer, FARM_MSG.applied)
 
@@ -1693,6 +1696,58 @@ describe('village rooms', () => {
       })
       expect(countOf(doc.inventory, 'barra-prata')).toBe(2)
       await farm.leave()
+      clockShiftMs = before
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'buys decorations at the server price only beside Tio Cedinho at his post (#280)',
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(10)
+      const owner = await newFarmer('Florista', 'Sítio das Flores')
+      const doc = store.getPlayer(owner.id)!
+      doc.progress.level = 2
+      doc.wallet.reis = 40
+      const id = 'canteiro-de-margaridas'
+      const arrival = maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!
+      doc.location = { mapId: MAP_ID.village, ...arrival }
+      const far = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const farAnswers = inbox<DecorationResultReply>(far, VILLAGE_MSG.decorationResult)
+      far.send(VILLAGE_MSG.buyDecoration, { id, atCarpentry: true })
+      expect((await farAnswers.next()).refusal).toBe(DECORATION_REFUSAL.away)
+      expect(doc.wallet.reis).toBe(40)
+      await far.leave()
+
+      const post = maps.village.spawns.get(npcSpawn('cedinho', 'posto'))!
+      doc.location = { mapId: MAP_ID.village, x: post.x, y: post.y + 1 }
+      const near = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const answers = inbox<DecorationResultReply>(near, VILLAGE_MSG.decorationResult)
+      near.send(VILLAGE_MSG.buyDecoration, { id: 'milho' })
+      for (const qty of [0, -2, 1.5, '2', null]) near.send(VILLAGE_MSG.buyDecoration, { id, qty })
+      near.send(VILLAGE_MSG.buyDecoration, { id, reis: 0, qty: 99 })
+      expect((await answers.next()).refusal).toBe(DECORATION_REFUSAL.coins)
+      expect(doc.wallet.reis).toBe(40)
+      near.send(VILLAGE_MSG.buyDecoration, { id, reis: 0, qty: 2 })
+      const result = await answers.next()
+      expect(result.id).toBe(id)
+      expect(result.qty).toBe(2)
+      expect(result.refusal).toBeUndefined()
+      expect(result.doc.wallet.reis).toBe(0)
+      expect(countOf(result.doc.inventory, id)).toBe(2)
+      expect(doc.wallet.reis).toBe(0)
+      expect(countOf(doc.inventory, id)).toBe(2)
+      await near.leave()
+
+      clockShiftMs = untilBrazilHour(21)
+      const night = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const nightAnswers = inbox<DecorationResultReply>(night, VILLAGE_MSG.decorationResult)
+      night.send(VILLAGE_MSG.buyDecoration, { id, now: result.serverTime })
+      expect((await nightAnswers.next()).refusal).toBe(DECORATION_REFUSAL.away)
+      expect(doc.wallet.reis).toBe(0)
+      expect(countOf(doc.inventory, id)).toBe(2)
+      await night.leave()
       clockShiftMs = before
     },
     TIMEOUT_MS,

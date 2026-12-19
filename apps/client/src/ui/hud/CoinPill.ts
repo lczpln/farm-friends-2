@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
-import { COIN_PILL, HUD_ICON, HUD_LAYER, HUD_SHADOW } from '../../constants/hud'
+import { COIN_PILL, HUD_ICON, HUD_LAYER, HUD_MARGIN, HUD_SHADOW } from '../../constants/hud'
 import { LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { iconFrame } from '../icons'
 import { countUp, pulseFeel, type CountTiming } from '../kit/feel'
@@ -26,6 +26,7 @@ export class CoinPill {
   constructor(
     private readonly scene: Phaser.Scene,
     reis: number,
+    depth = UI_DEPTH,
   ) {
     const art = scene.textures.getFrame(HUD_SCENE.coinPill)
     const cap = COIN_PILL.capWidth
@@ -33,20 +34,61 @@ export class CoinPill {
       .nineslice(0, 0, HUD_SCENE.coinPill, undefined, art.width, art.height, cap, cap, 0, 0)
       .setOrigin(0, 0)
       .setScrollFactor(0)
-      .setDepth(UI_DEPTH + HUD_LAYER.base)
+      .setDepth(depth + HUD_LAYER.base)
     this.shadow = scene.add
       .nineslice(0, 0, HUD_SCENE.coinPill, undefined, art.width, art.height, cap, cap, 0, 0)
       .setOrigin(0, 0)
       .setScrollFactor(0)
-      .setDepth(UI_DEPTH + HUD_LAYER.shadow)
+      .setDepth(depth + HUD_LAYER.shadow)
       .setTintMode(Phaser.TintModes.FILL)
       .setTint(HUD_SHADOW.colour)
       .setAlpha(HUD_SHADOW.alpha)
     this.coin = scene.add
       .image(0, 0, ICONS_KEY, iconFrame(scene, HUD_ICON.coin))
       .setScrollFactor(0)
-      .setDepth(UI_DEPTH + HUD_LAYER.icon)
-    this.number = addScreenText(scene, LABEL_FONT_KEY, formatReis(reis)).setDepth(UI_DEPTH + HUD_LAYER.number)
+      .setDepth(depth + HUD_LAYER.icon)
+    this.number = addScreenText(scene, LABEL_FONT_KEY, formatReis(reis)).setDepth(depth + HUD_LAYER.number)
+  }
+
+  /** A temporary signed receipt, drawn over an open shop with the HUD's own art and type. */
+  static change(scene: Phaser.Scene, delta: number, depth: number, coinX: number): CoinPill {
+    const pill = new CoinPill(scene, delta, depth)
+    pill.number
+      .setText((delta < 0 ? '-' : '+') + formatReis(Math.abs(delta)))
+      .setTintMode(Phaser.TintModes.FILL)
+      .setTint(delta < 0 ? 0x762619 : 0x16492b)
+
+    // Scale the art alone. Keep the bitmap digits at their native size and on whole pixels.
+    const height = 22
+    const scale = height / pill.height
+    const top = HUD_MARGIN + pill.height + 5
+    const textX = 16
+    const width = Math.ceil((textX + pill.number.width + 8) / scale)
+    const clockLeft = scene.scale.width - HUD_MARGIN - scene.textures.getFrame(HUD_SCENE.clock).width
+    const left = Math.min(Math.round(coinX) - 3, clockLeft - 6 - HUD_SHADOW.offset - Math.ceil(width * scale))
+    pill.pill.setSize(width, pill.height).setScale(scale).setPosition(left, top)
+    pill.shadow
+      .setSize(width, pill.height)
+      .setScale(scale)
+      .setPosition(left + HUD_SHADOW.offset, top + HUD_SHADOW.offset)
+    pill.coin.setScale(0.75).setPosition(left + 3, top + height / 2)
+    pill.number.setPosition(left + textX, Math.round(top + (height - pill.number.height) / 2))
+    return pill
+  }
+
+  setAlpha(alpha: number): void {
+    this.pill.setAlpha(alpha)
+    this.shadow.setAlpha(alpha * HUD_SHADOW.alpha)
+    this.coin.setAlpha(alpha)
+    this.number.setAlpha(alpha)
+  }
+
+  destroy(): void {
+    this.count?.stop()
+    this.pill.destroy()
+    this.shadow.destroy()
+    this.coin.destroy()
+    this.number.destroy()
   }
 
   /** Width taken on screen, the coin hanging out of the pill included. */

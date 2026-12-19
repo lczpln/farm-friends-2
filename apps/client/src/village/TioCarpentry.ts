@@ -1,6 +1,12 @@
 import type { Room } from '@colyseus/sdk'
 import {
   CARPENTRY_LINES,
+  MINUTE_MS,
+  DECORATION_REFUSAL,
+  decorationById,
+  type BuyDecorationRequest,
+  type DecorationId,
+  type DecorationResultReply,
   REPAIR_REFUSAL,
   REPAIRS,
   VILLAGE_MSG,
@@ -10,23 +16,30 @@ import {
   type RepairResultReply,
   type Vec2,
 } from '@ff2/shared'
-import type Phaser from 'phaser'
+import Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
-import { CARPENTRY_FEEL } from '../constants/carpentry'
-import { COIN_ICON, FEEL } from '../constants/ui'
+import { CARPENTRY_FEEL, REPAIR_ICON } from '../constants/carpentry'
+import { DECORATION_TEXT } from '../constants/decoration'
+import { PaperNote } from '../ui/kit/PaperNote'
+import { BAG_FULL_NOTE, BAG_LAYER, UI_DEPTH, FEEL } from '../constants/ui'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { PlayerStore } from '../state/PlayerStore'
-import type { BagPanel } from '../ui/BagPanel'
+import type { FarmHud } from '../ui/FarmHud'
+import { shopFeedback } from '../farm/shopFeedback'
+import type { BagPanel, BagView } from '../ui/BagPanel'
+import { showShopPayment } from '../ui/kit/ShopExchange'
 import type { FlyingIcons, ScreenPoint } from '../ui/kit/FlyingIcons'
-import { CarpentrySheet, type CostKind } from './CarpentrySheet'
+import { decorationView } from './DecorationGrid'
+import { repairView, COST_ICON, type CostKind } from './CarpentrySheet'
 import type { NpcTalk } from './NpcTalk'
 
 export interface TioCarpentryParts {
   scene: Phaser.Scene
   room: Room
   store: PlayerStore
+  hud: FarmHud
   bag: BagPanel
   audio: GameAudio
   flying: FlyingIcons
@@ -45,64 +58,120 @@ export interface TioCarpentryParts {
 
 /** What flies for a paid cost: réis from the HUD's pill, wood and stone out of the Bolsa. */
 const PAID_KINDS: readonly CostKind[] = ['reis', 'wood', 'stone', 'bars']
-const FLYING_ICON: Readonly<Record<CostKind, string>> = {
-  reis: COIN_ICON,
-  wood: 'lenha',
-  stone: 'pedra',
-  bars: 'barra-cobre',
-}
-
-/**
- * Tio Cedinho's carpentry in Vila do Sino (#273): Consertos opens the CarpentrySheet; a row's plank asks the room
- * (`orderRepair`, the server decides, #446). On his yes the coins and materials fly out of the HUD into the row, the
- * sheet closes, he says a taking-a-job line and walks out of the village towards the farm (only this player sees him
- * go). On a no he says why.
- */
+/** The same panel hosts the two trades. Repair orders still finish with Tio leaving the village. */
 export class TioCarpentry {
-  private readonly sheet: CarpentrySheet
+  private readonly views: readonly [BagView, BagView]
+  private orderFrom?: ScreenPoint
+  private readonly notice: PaperNote
+  private purchaseFrom?: ScreenPoint
+  private minute?: number
   private busy = false
   private framed = false
 
   constructor(private readonly parts: TioCarpentryParts) {
-    const { scene, room, bag, store, audio } = parts
-    this.sheet = new CarpentrySheet(
-      scene,
-      () => bag.buttonCorner,
-      (id) => audio.play(id),
-      () => store.now(),
-      (repair) => this.order(repair),
-      () => this.closed(),
-    )
+    const { scene, room, bag, store } = parts
+    this.notice = new PaperNote(scene, false, UI_DEPTH + BAG_LAYER.flyingIcon)
+    this.views = [
+      repairView(
+        store.doc,
+        () => store.now(),
+        (repair, cell) => this.order(repair, cell),
+      ),
+      decorationView(
+        store.doc,
+        () => store.now(),
+        (id, qty, cell) => this.buy(id, qty, cell),
+      ),
+    ]
+    const watch = () => {
+      if (this.framed && !this.views.some((view) => bag.isShowing(view))) this.closed()
+    }
+    scene.events.on(Phaser.Scenes.Events.UPDATE, watch)
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, watch))
+    onRoomMessage<DecorationResultReply>(room, VILLAGE_MSG.decorationResult, (reply) => this.onPurchase(reply))
     onRoomMessage<RepairResultReply>(room, VILLAGE_MSG.repairResult, (reply) => this.onResult(reply))
   }
 
-  get isOpen(): boolean {
-    return this.sheet.isOpen
-  }
-
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.sheet.owns(gameObject)
-  }
-
-  /** A row's plank on the screen (scripted checks). */
   plankCentre(repair: RepairId): ScreenPoint | undefined {
-    return this.sheet.plankCentre(repair)
+    const { bag } = this.parts
+    return bag.isShowing(this.views[0]) && bag.selectedEntry()?.itemId === REPAIR_ICON[repair]
+      ? (bag.actionCentre() ?? undefined)
+      : undefined
   }
 
-  /** Opens the Consertos sheet, Tio framed above it. */
+  /** Keep the finish time and seasonal catalogue current without disturbing a held selector. */
+  refresh(now: number): void {
+    if (!this.framed) return
+    const minute = Math.floor(now / MINUTE_MS)
+    if (minute === this.minute) return
+    this.minute = minute
+    this.parts.bag.refresh()
+  }
+
   open(): void {
-    const { bag, store, frameTio } = this.parts
-    if (bag.isOpen) bag.close()
-    this.sheet.open(store.doc)
+    this.minute = Math.floor(this.parts.store.now() / MINUTE_MS)
+    this.parts.bag.open(this.views)
     this.framed = true
-    frameTio()
+    this.parts.frameTio()
   }
 
-  private order(repair: RepairId): void {
+  decorationPoint(target: 'tab' | 'buy'): ScreenPoint | undefined {
+    const { bag } = this.parts
+    if (!this.views.some((view) => bag.isShowing(view))) return
+    return (
+      (target === 'tab' ? bag.tabCentre(1) : bag.isShowing(this.views[1]) ? bag.actionCentre() : undefined) ?? undefined
+    )
+  }
+
+  private buy(id: DecorationId, qty: number, from: ScreenPoint): void {
     if (this.busy) return
-    this.busy = true
-    this.parts.audio.play(SOUND.tap)
-    sendIfOpen(this.parts.room, VILLAGE_MSG.orderRepair, { repair } satisfies OrderRepairRequest)
+    this.purchaseFrom = from
+    this.busy = sendIfOpen(this.parts.room, VILLAGE_MSG.buyDecoration, { id, qty } satisfies BuyDecorationRequest)
+  }
+
+  private onPurchase(reply: DecorationResultReply): void {
+    this.busy = false
+    const { bag, store, audio, talk } = this.parts
+    const from = this.purchaseFrom
+    this.purchaseFrom = undefined
+    Object.assign(store.doc, reply.doc)
+    const refusal = reply.refusal
+    if (!refusal && from && bag.isShowing(this.views[1]))
+      shopFeedback(this.parts, from, reply.id, decorationById(reply.id).reis * (reply.qty ?? 1), true)
+    store.changed()
+    bag.refresh()
+    if (!refusal) return
+    audio.play(SOUND.denied)
+    if (
+      refusal === DECORATION_REFUSAL.bagFull ||
+      refusal === DECORATION_REFUSAL.season ||
+      refusal === DECORATION_REFUSAL.fairOnly
+    ) {
+      const full = refusal === DECORATION_REFUSAL.bagFull
+      if (full) bag.refuseFull()
+      const text = full
+        ? BAG_FULL_NOTE.text
+        : refusal === DECORATION_REFUSAL.season
+          ? DECORATION_TEXT.season
+          : DECORATION_TEXT.fair
+      const button = this.decorationPoint('buy') ?? bag.buttonCentre()
+      this.notice.show(
+        text,
+        full ? BAG_FULL_NOTE.icon : reply.id,
+        { x: button.x, y: button.y - FEEL.toastHeight * 2 },
+        BAG_FULL_NOTE.holdMs,
+      )
+      return
+    }
+    if (refusal === DECORATION_REFUSAL.quantity) return
+    if (refusal === DECORATION_REFUSAL.away) this.close()
+    talk.say('cedinho', CARPENTRY_LINES.refusals[refusal].replace('{n}', String(decorationById(reply.id).nivel)))
+  }
+
+  private order(repair: RepairId, cell: ScreenPoint): void {
+    if (this.busy) return
+    this.orderFrom = cell
+    this.busy = sendIfOpen(this.parts.room, VILLAGE_MSG.orderRepair, { repair } satisfies OrderRepairRequest)
   }
 
   private onResult(reply: RepairResultReply): void {
@@ -111,15 +180,13 @@ export class TioCarpentry {
     // Where the costs sit and what they were, read before the doc moves on.
     const level = (store.doc.repairs[reply.repair] ?? 0) + 1
     const paid = REPAIRS[reply.repair][level - 1]
-    const targets = Object.fromEntries(
-      PAID_KINDS.map((kind) => [kind, this.sheet.costCentre(reply.repair, kind)]),
-    ) as Record<CostKind, ScreenPoint | undefined>
+    const target = this.orderFrom
+    this.orderFrom = undefined
     if (reply.refusal) {
       const number = repairRefusalNumber(store.doc, reply.repair, reply.refusal)
       Object.assign(store.doc, reply.doc)
       store.changed()
-      this.sheet.refresh(store.doc)
-      this.sheet.pulseShort(reply.repair)
+      this.parts.bag.refresh()
       audio.play(SOUND.denied)
       talk.say('cedinho', CARPENTRY_LINES.refusals[reply.refusal].replace('{n}', String(number ?? '')))
       if (reply.refusal === REPAIR_REFUSAL.away) this.close()
@@ -127,6 +194,7 @@ export class TioCarpentry {
     }
     Object.assign(store.doc, reply.doc)
     store.changed()
+    showShopPayment(this.parts.scene, paid?.reis ?? 0, this.parts.coinsOnScreen().x)
     this.payInto(
       {
         reis: paid?.reis ?? 0,
@@ -134,7 +202,7 @@ export class TioCarpentry {
         stone: paid?.stone ?? 0,
         bars: paid?.copperBars ?? 0,
       },
-      targets,
+      target,
       () => {
         this.parts.scene.time.delayedCall(CARPENTRY_FEEL.closeAfterMs, () => {
           this.close()
@@ -146,14 +214,11 @@ export class TioCarpentry {
     )
   }
 
-  /** The paid réis fly from the HUD's pill and the materials out of the Bolsa, each into its cost on the row. */
-  private payInto(
-    amounts: Record<CostKind, number>,
-    targets: Record<CostKind, ScreenPoint | undefined>,
-    done: () => void,
-  ): void {
+  /** The paid réis fly from the HUD's pill and the materials out of the Bolsa, into the selected repair. */
+  private payInto(amounts: Record<CostKind, number>, target: ScreenPoint | undefined, done: () => void): void {
     const { flying, audio, bag, coinsOnScreen } = this.parts
-    const flights = PAID_KINDS.filter((kind) => amounts[kind] > 0 && targets[kind])
+    if (!target) return done()
+    const flights = PAID_KINDS.filter((kind) => amounts[kind] > 0)
     let waiting = flights.length
     if (waiting === 0) return done()
     for (const kind of flights) {
@@ -162,12 +227,11 @@ export class TioCarpentry {
           ? Math.min(FEEL.maxCoinsFlying, Math.max(1, Math.round(amounts.reis / 1_000)))
           : Math.min(CARPENTRY_FEEL.maxMaterialsFlying, Math.max(1, Math.round(amounts[kind] / 10)))
       const from = kind === 'reis' ? coinsOnScreen() : bag.buttonMouth()
-      const to = targets[kind]!
       let landed = 0
       flying.fly(
-        FLYING_ICON[kind],
+        COST_ICON[kind],
         from,
-        () => to,
+        () => target,
         count,
         () => {
           landed++
@@ -180,8 +244,8 @@ export class TioCarpentry {
     }
   }
 
-  private close(): void {
-    this.sheet.close()
+  close(): void {
+    if (this.views.some((view) => this.parts.bag.isShowing(view))) this.parts.bag.close()
   }
 
   /** The sheet is gone (closed here, or by its X or the dim): the view goes back to the farmer. */

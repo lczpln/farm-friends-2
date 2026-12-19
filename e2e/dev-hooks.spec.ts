@@ -1,4 +1,13 @@
-import { ANA_TIPS, brazilClock, CARPENTRY_LINES, DEV_CLOCK_PATH, GARDEN_STEPS, isNightHour, REPAIRS } from '@ff2/shared'
+import {
+  ANA_TIPS,
+  INVENTORY,
+  brazilClock,
+  CARPENTRY_LINES,
+  DEV_CLOCK_PATH,
+  GARDEN_STEPS,
+  isNightHour,
+  REPAIRS,
+} from '@ff2/shared'
 import { expect, type Page } from '@playwright/test'
 import {
   api,
@@ -213,12 +222,106 @@ test("dev: Tio Cedinho's tour walks a new farmer from sowing to the first sale, 
     await owner.mouse.click(ship.x, ship.y)
     const radish = await settled(owner, (i) => window.__ff2!.bagCellOnPage(i), 0)
     await owner.mouse.click(radish.x, radish.y)
+    const send = await settled(owner, () => window.__ff2!.bagActionOnPage(), 0)
+    await owner.mouse.click(send.x, send.y)
     await owner.waitForFunction(() => window.__ff2!.player().tourStep === 'fim')
     await owner.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
 
     // Done is done: the game opened again shows no tour.
     errors.push(...(await openGame(owner, query)))
     await tourAt(owner, null)
+    expect(errors).toEqual([])
+  } finally {
+    await setClockOffset(owner, NO_OFFSET)
+  }
+})
+
+async function openVillageShop(owner: Page, target: string | { u: number; v: number }, action: string) {
+  const spot =
+    typeof target === 'string'
+      ? await (
+          await owner.waitForFunction((name) => window.__ff2world!.npcs().find((npc) => npc.name === name), target)
+        ).jsonValue()
+      : target
+  if (!spot) throw new Error('Shopkeeper not present')
+  await walkTo(owner, spot.u + 1, spot.v + 1)
+  await cameraSettled(owner)
+  const body = await owner.evaluate(({ u, v }) => window.__ff2world!.tileToPage(u, v), spot)
+  await owner.mouse.click(body.x, body.y - ABOVE_FOOT_PX)
+  await owner.waitForFunction((key) => window.__ff2world!.bubbleActions().includes(key), action)
+  const index = (await owner.evaluate(() => window.__ff2world!.bubbleActions())).indexOf(action)
+  const bubble = await stillOnPage(owner, () => owner.evaluate((i) => window.__ff2world!.bubblesOnPage()[i]!, index))
+  await owner.mouse.click(bubble.x, bubble.y)
+  await owner.waitForFunction(() => window.__ff2world!.bagActionOnPage())
+}
+
+async function pressShopAction(owner: Page) {
+  const button = await settled(owner, () => window.__ff2world!.bagActionOnPage(), 0)
+  await owner.mouse.click(button.x, button.y)
+}
+
+test('dev: Cida upgrades the can, smelts a chosen quantity and takes a hoe order at her board', async ({
+  newFarmer,
+}) => {
+  test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
+  const tag = unique()
+  const owner = await newFarmer(`Metal${tag}`, `Sitio Ferro ${tag}`)
+  try {
+    expect(await setClockOffset(owner, offsetToBrazilHour(VILLAGE_HOUR))).toBe(200)
+    const errors = await openVillage(owner, 'debug&nivel=9&reis=2500&bolsa=barra-cobre:6,minerio-cobre:7')
+    await openVillageShop(owner, 'Dona Cida', 'forge')
+    expect(await owner.evaluate(() => window.__ff2world!.bagItem(0))).toBe('ferramenta-regador-bronze')
+    await pressShopAction(owner)
+    await owner.waitForFunction(() => window.__ff2world!.bagItem(0) === 'ferramenta-regador-prata')
+    expect(await owner.evaluate(() => window.__ff2world!.reis())).toBe(1500)
+    const smelt = await settled(owner, (i) => window.__ff2world!.bagTabOnPage(i), 1)
+    await owner.mouse.click(smelt.x, smelt.y)
+    await owner.waitForFunction(() => window.__ff2world!.bagQuantity() === 3)
+    const minus = await settled(owner, () => window.__ff2world!.bagQuantityOnPage('minus'), 0)
+    await owner.mouse.click(minus.x, minus.y)
+    await pressShopAction(owner)
+    await owner.waitForFunction(() => window.__ff2world!.bagStackCount(0) === 3)
+    expect(await owner.evaluate(() => window.__ff2world!.bagQuantity())).toBe(1)
+    await owner.keyboard.press('Escape')
+    await owner.waitForFunction(() => !window.__ff2world!.bagCellOnPage(0))
+    // The board at the forge door in maps/vila.tmj.
+    await openVillageShop(owner, { u: 36, v: 34.8 }, 'forge-order')
+    const hoe = await settled(owner, (i) => window.__ff2world!.bagCellOnPage(i), 1)
+    await owner.mouse.click(hoe.x, hoe.y)
+    await pressShopAction(owner)
+    await owner.waitForFunction(() => window.__ff2world!.reis() === 0)
+    expect(errors).toEqual([])
+  } finally {
+    await setClockOffset(owner, NO_OFFSET)
+  }
+})
+
+test('dev: Tio Cedinho sells a flower bed on the Decoração tab and it appears in the Bolsa (#280)', async ({
+  newFarmer,
+}) => {
+  test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
+  const tag = unique()
+  const owner = await newFarmer(`Flores${tag}`, `Sitio Flor ${tag}`)
+  try {
+    expect(await setClockOffset(owner, offsetToBrazilHour(VILLAGE_HOUR))).toBe(200)
+    const errors = await openVillage(owner, 'debug&nivel=2&reis=50&bolsa=lenha:2')
+    await openVillageShop(owner, 'Tio Cedinho', 'repairs')
+    const tab = await (await owner.waitForFunction(() => window.__ff2world!.decorationOnPage('tab'))).jsonValue()
+    await owner.mouse.click(tab!.x, tab!.y)
+    await owner.waitForFunction(() => window.__ff2world!.decorationOnPage('buy'))
+    const buy = await stillOnPage(owner, () => owner.evaluate(() => window.__ff2world!.decorationOnPage('buy')!))
+    await owner.mouse.click(buy.x, buy.y)
+    await owner.waitForFunction(() => window.__ff2world!.reis() === 30)
+    const bag = await owner.evaluate(() => window.__ff2world!.bagButtonOnPage()!)
+    await owner.mouse.click(bag.x, bag.y)
+    await settled(owner, (i) => window.__ff2world!.bagCellOnPage(i), 0)
+    expect(await owner.evaluate(() => window.__ff2world!.bagTabOnPage(1))).toBeNull()
+    const items = await owner.evaluate(
+      (length) => Array.from({ length }, (_, i) => window.__ff2world!.bagItem(i)),
+      INVENTORY.bagSlots,
+    )
+    expect(items).toContain('lenha')
+    expect(items).toContain('canteiro-de-margaridas')
     expect(errors).toEqual([])
   } finally {
     await setClockOffset(owner, NO_OFFSET)
@@ -237,18 +340,7 @@ test("dev: Tio Cedinho takes the doghouse's repair at his carpentry: the réis a
       owner,
       `debug&nivel=${CASINHA.nivel}&reis=${CARPENTRY_REIS}&bolsa=lenha:${CASINHA.wood}`,
     )
-    await owner.waitForFunction(() => window.__ff2world!.npcs().some((npc) => npc.name === 'Tio Cedinho'))
-
-    // Beside Tio, a tap on him offers Consertos; the carpentry sheet opens on the doghouse.
-    const tio = (await owner.evaluate(() => window.__ff2world!.npcs())).find((npc) => npc.name === 'Tio Cedinho')!
-    await walkTo(owner, tio.u + 1, tio.v + 1)
-    await cameraSettled(owner)
-    const body = await owner.evaluate(([u, v]) => window.__ff2world!.tileToPage(u!, v!), [tio.u, tio.v])
-    await owner.mouse.click(body.x, body.y - ABOVE_FOOT_PX)
-    await owner.waitForFunction(() => window.__ff2world!.bubbleActions().includes('repairs'))
-    const index = (await owner.evaluate(() => window.__ff2world!.bubbleActions())).indexOf('repairs')
-    const repairs = await stillOnPage(owner, () => owner.evaluate((i) => window.__ff2world!.bubblesOnPage()[i]!, index))
-    await owner.mouse.click(repairs.x, repairs.y)
+    await openVillageShop(owner, 'Tio Cedinho', 'repairs')
     await owner.waitForFunction(() => window.__ff2world!.repairButtonOnPage('casinha') !== null)
     const plank = await stillOnPage(owner, () =>
       owner.evaluate(() => window.__ff2world!.repairButtonOnPage('casinha')!),

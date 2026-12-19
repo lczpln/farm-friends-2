@@ -1,9 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { ART_DENSITY, BAITS, CROPS, RODS, catalogueItems } from '@ff2/shared'
+import { ART_DENSITY, BAITS, CROPS, DECORATION, RODS, catalogueItems } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { bagPaperSize, BAG_SHEET_ART } from '../../constants/entryArt'
-import { BAG_SHEET, FOOTER_TEXT } from '../../constants/ui'
+import { decorationName, decorationWords } from '../../constants/decoration'
+import { CARPENTRY_LOOK } from '../../constants/carpentry'
+import { formatReis } from '../formatReis'
+import { bagPaperSize, BAG_SHEET_ART, carpentryPaperSize } from '../../constants/entryArt'
+import { BAG_SHEET, FOOTER_TEXT, PAPER_LABEL } from '../../constants/ui'
 import type { AtelierFontData } from '../atelierFont'
 import { footerContent, stackDeal, type FooterContent } from './footerDeal'
 
@@ -67,17 +70,33 @@ const LABEL_FONT = JSON.parse(
   readFileSync(fileURLToPath(new URL('../../../public/assets/atelier/fontes/rotulo.json', import.meta.url)), 'utf8'),
 ) as AtelierFontData
 
-function labelWidth(text: string): number {
+const WORD_FONT = JSON.parse(
+  readFileSync(fileURLToPath(new URL('../../../public/assets/atelier/fontes/nome.json', import.meta.url)), 'utf8'),
+) as AtelierFontData
+
+function labelWidth(text: string, font = LABEL_FONT): number {
   let width = 0
   for (const letter of text) {
-    const glyph = LABEL_FONT.chars[letter]
-    if (!glyph) throw new Error(`the label font has no "${letter}" (in "${text}")`)
+    const glyph = font.chars[letter]
+    if (!glyph) throw new Error(`the ${font.font} font has no "${letter}" (in "${text}")`)
     width += glyph.xadvance
   }
   return width
 }
 
 describe('footer names', () => {
+  it('fits all decoration names in the Bolsa and keeps the effect clear of the price at the carpentry', () => {
+    const bag = bagPaperSize(BAG_SHEET_ART.minRows).w * ART_DENSITY - BAG_SHEET.footerInset * 2
+    const shop = carpentryPaperSize().w * ART_DENSITY - CARPENTRY_LOOK.footerInset * 2
+    for (const piece of DECORATION) {
+      const name = decorationName(piece)
+      expect(labelWidth(name) + (name.length - 1) * BAG_SHEET.tightSpacing, name).toBeLessThanOrEqual(bag)
+      const words = labelWidth(decorationWords(piece), WORD_FONT)
+      const price = labelWidth(formatReis(piece.reis)) + PAPER_LABEL.iconGap + PAPER_LABEL.iconSize
+      expect(words + PAPER_LABEL.iconGap + price, name).toBeLessThanOrEqual(shop)
+    }
+  })
+
   it('fit on the footer line in the label font', () => {
     const line = bagPaperSize(BAG_SHEET_ART.minRows).w * ART_DENSITY - BAG_SHEET.footerInset * 2
     const names = [

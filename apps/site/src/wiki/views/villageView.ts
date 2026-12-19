@@ -58,6 +58,6 @@ export function bagSection(): HTMLElement {
     SECTION.bag,
     SECTION_TEXT.bolsa.title,
     SECTION_TEXT.bolsa.icon,
-    paper(bullets([BAG.bag(bagSlots, stackMax), BAG.chest(chestSlots), BAG.full, BAG.tabs])),
+    paper(bullets([BAG.bag(bagSlots, stackMax), BAG.chest(chestSlots), BAG.full, BAG.quantity, BAG.tabs])),
   )
 }

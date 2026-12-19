@@ -183,6 +183,8 @@ export interface StoreInSiloCommand {
 export interface ChestMoveCommand {
   type: typeof FARM_COMMAND.guardarNoBau | typeof FARM_COMMAND.pegarDoBau
   index: number
+  /** Omit to move as much of the stack as fits. */
+  qty?: number
 }
 
 export interface StoreMatchingCommand {
@@ -341,7 +343,9 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
       return isId(raw.id) ? { type: raw.type, id: raw.id } : null
     case FARM_COMMAND.guardarNoBau:
     case FARM_COMMAND.pegarDoBau:
-      return isStackIndex(raw.index) ? { type: raw.type, index: raw.index } : null
+      if (!isStackIndex(raw.index)) return null
+      if (raw.qty === undefined) return { type: raw.type, index: raw.index }
+      return isQty(raw.qty) ? { type: raw.type, index: raw.index, qty: raw.qty } : null
     case FARM_COMMAND.guardarIguais:
       return { type: raw.type }
     default:

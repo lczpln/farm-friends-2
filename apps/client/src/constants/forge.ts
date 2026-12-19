@@ -1,5 +1,4 @@
 import { atDensity, BAR_ITEM_ID, ORE_ITEM_ID, type ForgeRefusal, type ForgeTool, type SmeltRefusal } from '@ff2/shared'
-import { PAPER_INK } from './ui'
 import { TIER_NAMES } from './wilds'
 
 /** Dona Cida's forge piece on the village map (art/pieces/forja.json). */
@@ -11,9 +10,14 @@ export const FORGE_BOARD_STAND_TILES = 1.2
 /** The forge's bubble and Bolsa tab: the copper bar, what the forge works (#170). */
 export const FORGE_ICON = 'barra-cobre'
 
-/** Dona Cida's forge (#170): the Bolsa's 'Forja' tab, one slot per tool, and a paper above it with the next tier. */
+/** Dona Cida's forge (#170): the Bolsa's 'Forja' tab, one slot per tool, with the next tier on its receipt. */
 export const FORGE_TEXT = {
   tab: 'Forja',
+  orderTab: 'Encomenda',
+  heading: 'Ferramentas',
+  orderHeading: 'Entrega à meia-noite',
+  lowBalance: 'Faltam réis',
+  needBars: 'Faltam barras',
   /** "Regador de bronze": the tool at a tier. */
   toolAt: (tool: ForgeTool, tier: number) => `${FORGE_TOOL_NAMES[tool]} de ${TIER_NAMES[tier] ?? TIER_NAMES.at(-1)}`,
   forge: 'Forjar',
@@ -30,13 +34,10 @@ export const FORGE_TEXT = {
   /** Danilo's note line heading the tools he brought. */
   noteHeading: 'Encomenda da Dona Cida:',
   /** Instead of Forjar while the tier's Nível is not reached. */
-  level: (level: number) => `Nível ${level}`,
+  level: (level: number) => `Libera no nível ${level}`,
   maxed: 'No máximo',
   /** The toast when the new tool lands in the Bolsa. */
   done: (tool: ForgeTool, tier: number) => `${FORGE_TEXT.toolAt(tool, tier)}!`,
-  missingReis: (shortBy: string) => `Faltam ${shortBy} réis`,
-  missingBars: (shortBy: number, barItem: string) =>
-    `Falta${shortBy === 1 ? '' : 'm'} ${shortBy} ${shortBy === 1 ? 'barra' : 'barras'} de ${BAR_METAL_NAMES[barItem] ?? ''}`,
   closed: 'A forja está fechada',
 } as const
 
@@ -64,27 +65,6 @@ export const FORGE_REFUSAL_TEXT: Readonly<Record<ForgeRefusal, string>> = {
   encomendada: 'Já encomendada',
   'longe-do-quadro': 'Chegue mais perto do quadro',
 }
-
-/** The paper above the Bolsa with the chosen tool's next tier (GiftPaper's look). */
-export const FORGE_LOOK = {
-  width: atDensity(136),
-  padding: atDensity(8),
-  lineGap: atDensity(4),
-  ink: PAPER_INK,
-  /** A cost the purse or the Bolsa cannot pay shows in this brick red. */
-  shortInk: 0xa8432c,
-  /** Between a cost's icon and its number, and between the réis and the bars. */
-  iconGap: atDensity(2),
-  costGap: atDensity(10),
-  /** Wide enough for Encomendar (#171). */
-  button: { w: atDensity(68), h: atDensity(20) },
-  /** Forjar while the tier waits for its Nível: faint, a tap says why. */
-  lockedAlpha: 0.45,
-  /** Above the Bolsa's tabs, never over the slots. */
-  aboveBag: atDensity(4),
-  /** Over the Bolsa (added to UI_DEPTH), under the toast. */
-  depth: 40,
-} as const
 
 /** The upgrade's feel: coins and bars fly to Dona Cida, her hammer beats, then the new tool flies into the Bolsa. */
 export const FORGE_FEEL = {
@@ -115,9 +95,6 @@ export const FORGE_FEEL = {
   },
   /** The fire's bloom picture (BLOOM_LOOK.forge): punched to `peak` x its scale at the strike, back over `peakMs`, gone by `ms`. */
   flare: { scale: 1.4, peak: 1.5, peakMs: 120, alpha: 1, ms: 320 },
-  /** A missing amount blinks red this many times. */
-  blinks: 2,
-  blinkMs: 120,
 } as const
 
 /** The Fundir tab's icon: copper ore, what goes in (#173). */
@@ -126,9 +103,11 @@ export const SMELT_ICON = ORE_ITEM_ID.copper
 /** Smelting at the forge (#173): the 'Fundir' tab next to 'Forja', one slot per ore the player has. */
 export const SMELT_TEXT = {
   tab: 'Fundir',
+  heading: 'Minérios',
+  ready: 'Entrega às 5h',
+  working: 'Em andamento',
+  notEnough: 'Falta minério',
   emptyTitle: 'Sem minério',
-  /** The footer's name line while no ore is selected (under it, "2 DÃO 1 BARRA"). */
-  choose: 'Escolha um minério',
   /** The footer: "6 DÃO 3 BARRAS" (capitals font). */
   bars: 'BARRAS',
   bar: 'BARRA',
