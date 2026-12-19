@@ -9,13 +9,27 @@ export const E2E_HOUR = 'hora=12'
 
 /** Opens the game with its debug API at E2E_HOUR (unless the query names an hour) and waits until the farm is ready. */
 export async function openGame(page: Page, query = 'debug'): Promise<string[]> {
+  const errors = await loadGame(page, query)
+  await page.waitForFunction(() => window.__ff2?.ready === true)
+  return errors
+}
+
+/** Start from the saved location at the village gate, without replaying the farm/trail journey in unrelated checks. */
+export async function openVillage(page: Page, query = 'debug'): Promise<string[]> {
+  const seed = await page.request.post('/api/e2e/village')
+  expect(seed.status()).toBe(204)
+  const errors = await loadGame(page, query)
+  await sceneIs(page, 'village')
+  return errors
+}
+
+async function loadGame(page: Page, query: string): Promise<string[]> {
   const errors: string[] = []
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text())
   })
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto(`/?${query.includes('hora=') ? query : `${query}&${E2E_HOUR}`}`)
-  await page.waitForFunction(() => window.__ff2?.ready === true)
   return errors
 }
 

@@ -11,7 +11,7 @@ import { registerDevClockRoute } from './clock/devClockRoute'
 import { ServerClock } from './clock/ServerClock'
 import { AccountService } from './account/AccountService'
 import { relocateFarmsAtBoot } from './account/worldPlacement'
-import { createAuth } from './auth/createAuth'
+import { createAuth, type Auth } from './auth/createAuth'
 import { loadAuthPlugins } from './auth/loadAuthPlugins'
 import { WEATHER_TICK_MS } from './config/constants'
 import type { ServerConfig } from './config/env'
@@ -29,7 +29,7 @@ import { registerMineRoomRoute } from './rooms/mineRoomRoute'
 import { loadTrailMapBuilder } from './rooms/trailMaps'
 import { registerTrailRoomRoute } from './rooms/trailRoomRoute'
 import { registerVillageRoomRoute } from './rooms/villageRoomRoute'
-import { loadWorldMaps } from './rooms/worldMaps'
+import { loadWorldMaps, type WorldMaps } from './rooms/worldMaps'
 import { startFlushLoop } from './store/flushLoop'
 import { GameStore } from './store/GameStore'
 import { createPostgresPersistence } from './store/postgresPersistence'
@@ -61,6 +61,7 @@ export async function startGameServer(
   db: Database,
   config: ServerConfig,
   onError: (error: unknown) => void,
+  registerFixtures?: (http: ReturnType<typeof createHttpApp>, auth: Auth, store: GameStore, maps: WorldMaps) => void,
 ): Promise<GameServer> {
   const store = new GameStore(
     createPostgresPersistence(db, {
@@ -127,7 +128,10 @@ export async function startGameServer(
     mineArrival: maps.mine.spawns.get(MAP_SPAWN.mineFromVillage)!,
   })
   // The game clock moves only on a dev-login server: elsewhere the route does not exist (404).
-  if (config.devLogin) registerDevClockRoute(http, clock)
+  if (config.devLogin) {
+    registerDevClockRoute(http, clock)
+    registerFixtures?.(http, auth, store, maps)
+  }
   registerVillageRoomRoute(http, { auth, accounts, store, rooms })
   registerMineRoomRoute(http, { auth, accounts, store, rooms, allowDevFloor: config.devLogin })
   registerTrailRoomRoute(http, { auth, accounts, store, rooms, trails })
