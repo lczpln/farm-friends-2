@@ -64,14 +64,16 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 | Id | When | Status |
 |---|---|---|
 | `passo_terra_1..3`, `passo_grama_1..3`, `passo_madeira_1..3`, `passo_pedra_1..3`, `passo_agua_1..3` | Footsteps by ground tile (from the map's ground layer) | v1 |
-| `porta_abrir` / `porta_fechar` | House, barn, shop doors | v1 |
+| `porta_abrir` / `porta_fechar` | House, coop, barn, shop doors (#210) | v1 |
+| `bater_porta_1..2` | Knocking on a friend's house door (#210). Play one variant on the first `toc` of `bater`. It includes both knocks, 220 ms apart. | v1 |
 | `bau_abrir` / `bau_fechar` | The Baú chest by the house door: heavy lid creak; lid thud on a hollow box (#410) | v1 |
 | `porteira` | Farm gate (enter a friend's farm) | v1 |
 | `cerca_toc` | A garden fence board lands a cell out when the sign is paid (#139) | v1 |
 | `placa_desce` | The trail's biome sign drops on its cords (#337): cord swish, a knock where it stops at 0.4 s, soft cord creaks as it swings | v1, wired with #337 part 4 |
 | `placa_sobe` | The biome sign rises away | v1, wired with #337 part 4 |
 | `cavalo_trote_loop` | Riding (horse, decided) | later |
-| `deitar` | Going to bed / hammock | v1 |
+| `deitar` | Lying down in bed (#210) | v1 |
+| `bocejo` | Waking up in bed (#210), on the `bocejo` event of `acordar` | v1 |
 
 ## Edit mode (`audio/acoes.cx.js`, #209)
 
