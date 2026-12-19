@@ -116,7 +116,6 @@ import { ClosedHomes } from '../village/ClosedHomes'
 import { DEBUG_LIGHT_MINUTE, DEBUG_SKY } from '../debug/debugFlags'
 import { SkyWatch } from '../world/SkyWatch'
 import { Weather } from '../world/Weather'
-import { startFarmVisit } from './farmVisit'
 
 /** The interface sounds the village uses, besides its soundscape (constants/audio.ts VILLAGE_SOUNDS). */
 const VILLAGE_UI_SOUNDS = [
@@ -374,7 +373,6 @@ export class VillageScene extends Phaser.Scene {
         this.bag.close()
         this.bubbles.close()
       },
-      visit: (farm) => startFarmVisit(this, farm),
       gift: (name) => this.gifts.start(name),
       canGift: () => this.gifts.canGift(),
     })

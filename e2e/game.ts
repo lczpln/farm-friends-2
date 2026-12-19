@@ -215,14 +215,19 @@ export async function trailDoor(page: Page, name: string): Promise<{ near: numbe
   return { near: [door.u, door.v + inside], door: [door.u, door.v] }
 }
 
-/** Walks beside a gate (on whichever map plays), taps its door and chooses "Ir". */
-export async function goThroughGate(page: Page, near: readonly number[], door: readonly number[]): Promise<void> {
+/** Walks beside a gate (on whichever map plays), taps its door and chooses "Ir" or "Visitar". */
+export async function goThroughGate(
+  page: Page,
+  near: readonly number[],
+  door: readonly number[],
+  action: 'travel' | 'visit' = 'travel',
+): Promise<void> {
   await walkTo(page, near[0]!, near[1]!)
   await cameraSettled(page)
   const at = await page.evaluate(([u, v]) => window.__ff2world!.tileToPage(u!, v!), [door[0]!, door[1]!])
   await page.mouse.click(at.x, at.y)
   const actions = await page.evaluate(() => window.__ff2world!.bubbleActions())
-  expect(actions).toEqual(['walk', 'travel'])
+  expect(actions).toEqual(['walk', action])
   const bubble = await stillOnPage(page, () => page.evaluate(() => window.__ff2world!.bubblesOnPage()[1]!))
   await page.mouse.click(bubble.x, bubble.y)
 }

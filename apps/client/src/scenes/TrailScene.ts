@@ -295,7 +295,6 @@ export class TrailScene extends Phaser.Scene {
         this.bag.close()
         this.bubbles.close()
       },
-      visit: (farm) => startFarmVisit(this, farm),
       gift: (name) => this.gifts.start(name),
       canGift: () => this.gifts.canGift(),
     })

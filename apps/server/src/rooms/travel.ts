@@ -57,7 +57,7 @@ function travelToFriend(
   const target = checkTravel(from, door, at, maps.spawnOf)
   const front = from.spawns.get(gateSpawnOf(farm))
   if (typeof target === 'string' || !front) return { door, mapId: null }
-  doc.location = { mapId: MAP_ID.trail, x: front.x, y: front.y }
+  doc.location = { mapId: MAP_ID.trail, x: front.x, y: front.y, spawn: gateSpawnOf(farm) }
   return { door, mapId: MAP_ID.farm, visit: farm }
 }
 

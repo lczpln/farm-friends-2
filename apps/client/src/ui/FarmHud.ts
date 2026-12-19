@@ -39,8 +39,6 @@ export interface FarmHudOptions {
   play(id: string, semitones?: number): void
   /** The menu is about to open: the scene closes what would sit under it (the bag, bubbles). */
   onMenuOpen(): void
-  /** Visitar on the friends list: the scene takes the player to that farm. */
-  visit(farm: string): void
   /** Presentear on the friends list (#195): the scene opens the Bolsa to pick a gift for that friend. */
   gift(name: string): void
   /** Whether a gift is left today (the Presentear buttons are faint when not). */
@@ -113,7 +111,6 @@ export class FarmHud {
       (id) => options.play(id),
       () => this.menu.slideBack(),
       () => this.medal.setRaised(false),
-      (farm) => options.visit(farm),
       (name) => options.gift(name),
       () => options.canGift(),
     )
@@ -197,7 +194,7 @@ export class FarmHud {
   }
 
   /**
-   * Scripted checks tap the menu's way to a friend's farm: the medal, the menu's Amigos row, then a friend's Visitar.
+   * Scripted checks tap the medal and the menu's Amigos row to open the friends sheet.
    * Null while the piece is not there to tap (a sheet still moving).
    */
   menuPoint(which: 'medal' | 'friendsRow' | 'clock'): { x: number; y: number } | null {

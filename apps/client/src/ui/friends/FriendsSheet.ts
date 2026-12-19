@@ -39,7 +39,7 @@ export interface FriendsSheetAnchor {
  * one folds away. Its notices hang just under it.
  *
  * A friend's line (#166) shows their head, their farm, a green dot while they play (the list asks again every
- * FRIENDS_REFRESH_MS while open) and Visitar, which takes the player to their farm.
+ * FRIENDS_REFRESH_MS while open) and a gift button.
  */
 export class FriendsSheet {
   private readonly sheet: WoodSheet
@@ -74,8 +74,6 @@ export class FriendsSheet {
     private readonly onBack: () => void,
     /** The sheet was closed (its X or the dim): the HUD lowers the medal. */
     private readonly onClosed: () => void,
-    /** Visitar on a friend's line: the scene takes the player to that farm. */
-    private readonly onVisit: (farm: string) => void,
     /** Presentear on a friend's line (#195): the scene opens the Bolsa to pick the gift. */
     private readonly onGift: (name: string) => void,
     /** Whether a gift is left today: Presentear is faint when not (a tap still says why). */
@@ -204,25 +202,16 @@ export class FriendsSheet {
     this.say(text, iconId)
   }
 
-  /** Scripted checks: the field, and the middle of a person's accept or refuse button. */
+  /** Scripted checks: the field, and the middle of a person's accept, refuse or gift button. */
   get nameField(): TextField | undefined {
     return this.field
   }
 
-  buttonOf(name: string, which: 'accept' | 'refuse' | 'visit' | 'gift'): { x: number; y: number } | null {
+  buttonOf(name: string, which: 'accept' | 'refuse' | 'gift'): { x: number; y: number } | null {
     const line = this.lines.get(personKey(name))
     if (!line || !this.isSettled) return null
-    if (which === 'visit') return line.visitCentre()
     if (which === 'gift') return line.giftCentre()
     return which === 'accept' ? line.acceptCentre() : line.refuseCentre()
-  }
-
-  /** Visitar: the sheet closes and the scene takes the player to the friend's farm. */
-  private visit(farm: string): void {
-    if (!this.sheet.isOpen) return
-    this.play(SOUND.confirm)
-    this.sheet.hide()
-    this.onVisit(farm)
   }
 
   /** Presentear: the sheet closes and the scene opens the Bolsa for the friend's gift. */
@@ -362,7 +351,6 @@ export class FriendsSheet {
           {
             accept: (name) => void this.answer(name, true),
             refuse: (name) => void this.answer(name, false),
-            visit: (farm) => this.visit(farm),
             gift: (name) => this.gift(name),
             canGift: () => this.canGift(),
             moved: () => (this.dirty = true),

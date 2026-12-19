@@ -92,6 +92,11 @@ export abstract class TrailRoom extends Room<{ state: TrailRoomState; client: Tr
     const doc = this.deps.store.getPlayer(auth.playerId)
     if (!doc) throw new Error(`no doc for player ${auth.playerId}`)
     const at = this.arrivalOf(doc.location)
+    // Once back on the trail a previous gate must not grant another visit from farther down the road.
+    if (doc.location.spawn?.startsWith(TRAIL_MAP.fromGateSpawnPrefix)) {
+      doc.location = { mapId: MAP_ID.trail, x: at.x, y: at.y }
+      this.deps.store.markPlayerDirty(auth.playerId)
+    }
     seatOpened(this.deps, auth.playerId)
     client.userData = {
       auth,

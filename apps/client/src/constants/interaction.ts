@@ -227,7 +227,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'crate-buy': 'semente',
   travel: 'mapa',
   'go-home': 'casa',
-  // The friends list's own Visitar arrow and friends icon (#166, #165).
+  // A friend's gate offers a visit, a suggested neighbour's a friend request.
   visit: 'seta-direita',
   befriend: 'amigos',
   'grow-garden': 'cerca',

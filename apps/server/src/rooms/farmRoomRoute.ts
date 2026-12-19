@@ -8,6 +8,7 @@ import {
   isUnlockId,
   queueLetter,
   VILLAGE_NPC,
+  gateSpawnOf,
   farmMapFileOf,
   FOOTPRINT_HALF_SIZE_TILES,
   FARM_ROOM_JOIN_PATH,
@@ -60,6 +61,7 @@ export const FARM_ROOM_ERROR = {
   startBlocked: 'inicio-bloqueado',
   /** Visiting needs an accepted friendship with the farm's owner (#167). */
   notFriends: 'nao-e-amigo',
+  notAtGate: 'fora-da-porteira',
 } as const
 
 /**
@@ -108,9 +110,15 @@ export function registerFarmRoomRoute(app: FastifyInstance, deps: FarmRoomRouteD
       if (!found || !foundDoc) {
         return reply.status(HTTP_STATUS.notFound).send({ error: FARM_ROOM_ERROR.farmNotFound })
       }
-      // A visit is for friends (#167); dev builds may visit anyone, and one's own farm is always theirs.
-      const allowed = deps.allowVisits || found === playerId || (await deps.friends.areFriends(playerId, found))
-      if (!allowed) return reply.status(HTTP_STATUS.forbidden).send({ error: FARM_ROOM_ERROR.notFriends })
+      if (!deps.allowVisits && found !== playerId) {
+        if (!(await deps.friends.areFriends(playerId, found))) {
+          return reply.status(HTTP_STATUS.forbidden).send({ error: FARM_ROOM_ERROR.notFriends })
+        }
+        // The trail sets this only after checking the walker's position. Use the canonical spelling of the farm.
+        if (doc.location.mapId !== MAP_ID.trail || doc.location.spawn !== gateSpawnOf(foundDoc.farm.name)) {
+          return reply.status(HTTP_STATUS.forbidden).send({ error: FARM_ROOM_ERROR.notAtGate })
+        }
+      }
       ownerId = found
       owner = foundDoc
     }

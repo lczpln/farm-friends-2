@@ -93,7 +93,6 @@ import { doorOfTarget, fadeToMap, fadeToScene, sceneOfMap, type TravelSceneData 
 import { litGroundOfMap, worldBoundsOf } from '../world/worldBounds'
 import { WorldLighting } from '../world/WorldLighting'
 import { WorldWalker } from '../world/WorldWalker'
-import { startFarmVisit } from './farmVisit'
 
 /** The interface sounds the mine uses (no soundscape of its own yet). */
 const MINE_UI_SOUNDS = [
@@ -346,7 +345,6 @@ export class MineScene extends Phaser.Scene {
         this.bag.close()
         this.bubbles.close()
       },
-      visit: (farm) => startFarmVisit(this, farm),
       gift: (name) => this.gifts.start(name),
       canGift: () => this.gifts.canGift(),
     })
