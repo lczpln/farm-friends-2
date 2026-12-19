@@ -1,9 +1,10 @@
 # Installed game and first launch
 
-The JPGs in this directory are visual references only. The editable art lives in the game's Atelier project. The sources for the [hen and chick](../../../apps/client/public/pwa/hen-512.png), [sunrise](../../../apps/client/public/assets/atelier/cenas/pwa-amanhecer.png) and [sign](../../../apps/client/public/assets/atelier/cenas/pwa-placa.png) use the project's palette, drawn poses and screen scenes. The renderer places the game's tree, pine, stone house, barrel and well over a sunrise sky and a hand-drawn foreground. The painted poses belong only to their scenes, so the Phaser pack excludes the duplicate character sheets.
+The JPGs in this directory are visual references only. The editable art lives in the game's Atelier project. The sources for the [hen and chick](../../../apps/client/public/pwa/hen-512.png), [sunrise](../../../apps/client/public/assets/atelier/cenas/pwa-amanhecer.png) and [sign](../../../apps/client/public/assets/atelier/cenas/pwa-placa.png) use the project's palette, drawn poses and screen scenes. The renderer places the game's trees, stone house, barrel, well and hen at native scale. The title uses the lettering of `art/fonts/titulo.json` and the HUD's `painel-tabua` material. The painted poses belong only to their scenes, so the Phaser pack excludes the duplicate character sheets.
 
-- Edit the palettes and rows in `art/characters/pwa-*.json` and compositions in `art/scenes/pwa-*.json`. The wide icon crop leaves extra foliage for masks. The close crop supplies the regular icons.
-- The backdrop adds 108 art pixels of sky and 48 of grass around a 270 × 480 composition. HTML and Phaser distribute the crop in this ratio so the sun remains round. The logo is independent of the scene. The hen on the loading bar runs in Phaser.
+- Edit the palettes and rows in `art/characters/pwa-*.json` and compositions in `art/scenes/pwa-*.json`. Both icons use the same `galinha` GLB as the loading animation and the site. They show `ciscar` facing right at frame 1, the chick and shadow from `art/characters/pwa-icone.json`, a flower with a small tuft at the lower left and two faint `tufo` patches in the `Ralo` preset. The 40 × 40 scene supplies the regular icons, and the 50 × 50 scene adds room for masks. The lettered sign belongs to the opening screen.
+- The backdrop adds 52 art pixels of sky and 156 of grass around a 360 × 640 composition. HTML, Phaser and the offline page crop 25% of the excess at the top to keep the sun and roof below the sign. The separate sign measures 324 × 136. The hen on the loading bar runs in Phaser.
+- The static poses in `pwa-amanhecer` store the road, its texture, the ground shadows and the chick separately. The road follows the actual `chao` tile corners, projected from (170, 481) with 64 × 32 diamonds. Earth corners run from (0, 0) to (0, 4), then (7, 4) and (7, 16). The two road layers encode the tiles in the project's palette. The single shadow layer combines the pieces’ ground masks at 35% opacity. If you move a piece, move its shadow too. Export needs only the checked-in art project.
 - Use the current `main` of `lczpln/asset-atelier` in the sibling folder. This pass used `396f1bbd`. From the game root run the following commands. Export restores the shared art cache before rendering and uses nearest-neighbour sizing for the four platform icons.
 
 ```sh
@@ -16,7 +17,7 @@ node ../asset-atelier/mlab.mjs verify art
 pnpm check:maps
 ```
 
-The character checker expects a moving body. It flags the disconnected clouds and square icon silhouette on these static paintings. Scene critique identifies four isolated pixels in the tree and grass. Export verification checks exact reproduction separately.
+The character checker expects a moving body. It flags disconnected shapes in the shadow, chick and lettering layers. Scene critique reports 44 isolated pixels in the farm scene, including foliage in the existing trees, and small grass highlights in the icons. Rendering the scene without each tuft in turn confirms that the left `Ralo` patch contributes (5, 6) in the regular icon and (10, 11) in the maskable crop. The small `P` tuft beside the flower contributes (4, 32) in the maskable crop. Export verification checks exact reproduction separately.
 
 ## Download and recovery
 

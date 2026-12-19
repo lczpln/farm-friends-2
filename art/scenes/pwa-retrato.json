@@ -2,23 +2,93 @@
  "id": "pwa-retrato",
  "label": "Galinha e pintinho",
  "mode": "screen",
- "size": [
-  256,
-  256
- ],
  "layers": [
-  "painel"
+  "fazenda"
  ],
+ "size": [
+  80,
+  80
+ ],
+ "background": {
+  "material": "grama-chao",
+  "preset": "Normal",
+  "seed": 25
+ },
  "items": [
   {
-   "character": "pwa-icone",
    "at": [
-    128,
-    128
+    22,
+    20
    ],
-   "cycle": "idle",
+   "layer": "fazenda",
+   "piece": "tufo",
+   "preset": "Ralo",
+   "anchor": "foot",
+   "opacity": 0.62
+  },
+  {
+   "at": [
+    72,
+    22
+   ],
+   "layer": "fazenda",
+   "piece": "tufo",
+   "preset": "Ralo",
+   "anchor": "foot",
+   "opacity": 0.46
+  },
+  {
+   "at": [
+    6,
+    68
+   ],
+   "layer": "fazenda",
+   "piece": "tufo",
+   "preset": "P",
+   "anchor": "foot"
+  },
+  {
+   "at": [
+    14,
+    66
+   ],
+   "layer": "fazenda",
+   "piece": "florzinhas",
+   "preset": "P",
+   "anchor": "foot"
+  },
+  {
+   "at": [
+    44,
+    62
+   ],
+   "layer": "fazenda",
+   "character": "pwa-icone",
+   "cycle": "sombra",
    "facing": "down",
-   "layer": "painel"
+   "opacity": 0.35
+  },
+  {
+   "at": [
+    32,
+    62
+   ],
+   "layer": "fazenda",
+   "character": "galinha",
+   "cycle": "ciscar",
+   "facing": "right",
+   "frame": 1,
+   "anchor": "foot"
+  },
+  {
+   "at": [
+    64,
+    50
+   ],
+   "layer": "fazenda",
+   "character": "pwa-icone",
+   "cycle": "idle",
+   "facing": "down"
   }
  ]
 }

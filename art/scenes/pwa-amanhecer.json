@@ -1,126 +1,1121 @@
 {
  "id": "pwa-amanhecer",
- "label": "Amanhecer",
+ "label": "Amanhecer na varanda",
  "mode": "screen",
  "size": [
-  540,
-  1272
+  720,
+  1696
  ],
  "layers": [
   "painel"
  ],
+ "background": [
+  {
+   "name": "ceu",
+   "parallax": 0,
+   "at": [
+    0,
+    0
+   ],
+   "size": [
+    720,
+    660
+   ],
+   "sky": {
+    "colors": [
+     "#6593ad",
+     "#e7a588",
+     "#f8d2aa"
+    ],
+    "bands": 4,
+    "bandSizes": [
+     0.44,
+     0.22,
+     0.17,
+     0.17
+    ],
+    "edge": 0,
+    "puffs": {
+     "count": 7,
+     "size": [
+      52,
+      11
+     ],
+     "color": "#f9d8af",
+     "highlight": "#ffe8b7",
+     "shadow": "#da9b7f",
+     "yRange": [
+      0.04,
+      0.88
+     ],
+     "wrap": true
+    },
+    "body": {
+     "at": [
+      0.188,
+      0.83
+     ],
+     "radius": 54,
+     "color": "#fff3b9"
+    }
+   }
+  },
+  {
+   "name": "morros-longe",
+   "parallax": 1,
+   "at": [
+    0,
+    0
+   ],
+   "size": [
+    720,
+    660
+   ],
+   "horizon": {
+    "kind": "hills",
+    "y": 0.9,
+    "height": 0.13,
+    "color": "#a4887f",
+    "lit": {
+     "color": "#ce9a79",
+     "rows": 2
+    },
+    "roughness": 0.9,
+    "density": 1.6
+   }
+  },
+  {
+   "name": "morros",
+   "parallax": 2,
+   "at": [
+    0,
+    0
+   ],
+   "size": [
+    720,
+    660
+   ],
+   "horizon": {
+    "kind": "hills",
+    "y": 0.99,
+    "height": 0.1,
+    "color": "#728766",
+    "lit": {
+     "color": "#9fa866",
+     "rows": 2
+    }
+   }
+  },
+  {
+   "name": "grama",
+   "parallax": 3,
+   "material": "grama-chao",
+   "at": [
+    0,
+    658
+   ],
+   "size": [
+    720,
+    1038
+   ]
+  },
+  {
+   "name": "borda",
+   "parallax": 3,
+   "at": [
+    0,
+    652
+   ],
+   "size": [
+    720,
+    22
+   ],
+   "horizon": {
+    "kind": "hills",
+    "y": 0.35,
+    "height": 0.3,
+    "roughness": 1,
+    "density": 4,
+    "color": "#9ca762",
+    "fade": 12
+   }
+  }
+ ],
  "items": [
   {
    "character": "pwa-amanhecer",
-   "at": [
-    270,
-    1272
-   ],
-   "cycle": "idle",
+   "cycle": "trilha",
    "facing": "down",
+   "anchor": "top-left",
    "layer": "painel",
-   "anchor": "bottom"
+   "at": [
+    0,
+    930
+   ]
   },
   {
-   "piece": "arvore",
+   "character": "pwa-amanhecer",
+   "cycle": "terra",
+   "facing": "down",
+   "anchor": "top-left",
+   "layer": "painel",
+   "at": [
+    0,
+    936
+   ],
+   "opacity": 0.22
+  },
+  {
+   "character": "pwa-amanhecer",
+   "cycle": "sombras",
+   "facing": "down",
+   "anchor": "top-left",
+   "layer": "painel",
+   "at": [
+    0,
+    750
+   ],
+   "opacity": 0.35
+  },
+  {
+   "character": "pwa-amanhecer",
+   "cycle": "pintinho",
+   "facing": "down",
+   "anchor": "top-left",
+   "layer": "painel",
+   "at": [
+    350,
+    1144
+   ]
+  },
+  {
+   "piece": "florzinhas",
+   "at": [
+    18,
+    1284
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    648,
+    1526
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    4,
+    942
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "pedrinhas",
+   "at": [
+    112,
+    1280
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "florzinhas",
+   "at": [
+    620,
+    1024
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    234,
+    1604
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    148,
+    764
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "pedrinhas",
    "at": [
     30,
-    754
+    774
    ],
-   "scale": 0.41,
-   "anchor": "bottom",
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    274,
+    1326
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    470,
+    1170
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    668,
+    1116
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "florzinhas",
+   "at": [
+    526,
+    1568
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    344,
+    1032
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    254,
+    784
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    52,
+    904
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    90,
+    776
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    674,
+    1690
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    398,
+    1682
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "florzinhas",
+   "at": [
+    426,
+    908
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    348,
+    1312
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    438,
+    1584
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "pedrinhas",
+   "at": [
+    528,
+    994
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    710,
+    1636
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "florzinhas",
+   "at": [
+    632,
+    1578
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    98,
+    1214
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    662,
+    1642
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "florzinhas",
+   "at": [
+    170,
+    1432
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "florzinhas",
+   "at": [
+    662,
+    966
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    644,
+    1032
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    110,
+    1336
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "pedrinhas",
+   "at": [
+    454,
+    1588
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "florzinhas",
+   "at": [
+    436,
+    1008
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "florzinhas",
+   "at": [
+    8,
+    1410
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    136,
+    1650
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    440,
+    1042
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    226,
+    1266
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    214,
+    1622
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    672,
+    1272
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    462,
+    786
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "pedrinhas",
+   "at": [
+    682,
+    1544
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    194,
+    1652
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    528,
+    1050
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    516,
+    1264
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    144,
+    1182
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "florzinhas",
+   "at": [
+    482,
+    1654
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    312,
+    822
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    662,
+    806
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    636,
+    1588
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "pedrinhas",
+   "at": [
+    386,
+    1484
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "pedrinhas",
+   "at": [
+    626,
+    1230
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    22,
+    1336
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    710,
+    960
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "florzinhas",
+   "at": [
+    344,
+    720
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    502,
+    852
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    466,
+    1506
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    344,
+    752
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    596,
+    1020
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    598,
+    1412
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "florzinhas",
+   "at": [
+    420,
+    826
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    496,
+    1460
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "pedrinhas",
+   "at": [
+    368,
+    1000
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "florzinhas",
+   "at": [
+    282,
+    1620
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "florzinhas",
+   "at": [
+    220,
+    816
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    72,
+    1310
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    410,
+    1670
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "pedrinhas",
+   "at": [
+    488,
+    1002
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "pedrinhas",
+   "at": [
+    44,
+    900
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "pedrinhas",
+   "at": [
+    560,
+    928
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "florzinhas",
+   "at": [
+    536,
+    1096
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    354,
+    1034
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    94,
+    1154
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    140,
+    1656
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "florzinhas",
+   "at": [
+    604,
+    1484
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "pedrinhas",
+   "at": [
+    676,
+    1338
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    134,
+    826
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "florzinhas",
+   "at": [
+    378,
+    1624
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    4,
+    1258
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    622,
+    1630
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "florzinhas",
+   "at": [
+    10,
+    1040
+   ],
+   "anchor": "foot",
    "layer": "painel"
   },
   {
    "piece": "pinheiro",
    "at": [
-    512,
-    722
+    690,
+    784
    ],
-   "scale": 0.4,
-   "anchor": "bottom",
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "arvore",
+   "at": [
+    10,
+    846
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "arbusto",
+   "at": [
+    70,
+    870
+   ],
+   "anchor": "foot",
    "layer": "painel"
   },
   {
    "piece": "casa-pedra",
    "at": [
-    380,
-    802
+    410,
+    940
    ],
-   "scale": 0.425,
-   "anchor": "bottom",
+   "anchor": "foot",
    "layer": "painel"
   },
   {
    "piece": "barril",
    "at": [
-    254,
-    776
+    126,
+    986
    ],
-   "scale": 0.32,
-   "anchor": "bottom",
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "caixote",
+   "at": [
+    166,
+    1024
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    30,
+    978
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "lenha",
+   "at": [
+    566,
+    1040
+   ],
+   "anchor": "foot",
    "layer": "painel"
   },
   {
    "piece": "poco",
    "at": [
-    480,
-    850
+    594,
+    1166
    ],
-   "scale": 0.425,
-   "anchor": "bottom",
+   "anchor": "foot",
    "layer": "painel"
-  }
- ],
- "background": [
+  },
   {
-   "size": [
-    540,
-    736
+   "piece": "mato",
+   "at": [
+    462,
+    1102
    ],
-   "sky": {
-    "colors": [
-     "#407abd",
-     "#4580c6",
-     "#4882cc",
-     "#5189cc",
-     "#5287ca",
-     "#5489cb",
-     "#578acb",
-     "#588bcc",
-     "#5d91d3",
-     "#6197d9",
-     "#679de0",
-     "#6fa6e3",
-     "#77ace9",
-     "#80b3ee",
-     "#89baf0",
-     "#96bff1",
-     "#a8c0eb",
-     "#bac0df",
-     "#c8bdd6",
-     "#d6bdcc",
-     "#eabdc2",
-     "#f9b7a5",
-     "#ffc19b",
-     "#ffcf8d",
-     "#ffda82",
-     "#ffdf88",
-     "#ffe390"
-    ],
-    "dither": "organic",
-    "body": {
-     "at": [
-      150,
-      638
-     ],
-     "radius": 25,
-     "color": "#fffde5",
-     "glow": "#ffdf64",
-     "glowRadius": 160,
-     "glowStrength": 1
-    }
-   }
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "arvore",
+   "at": [
+    742,
+    1266
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    486,
+    1156
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "cerca",
+   "at": [
+    50,
+    1210
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "cerca",
+   "at": [
+    160,
+    1266
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    220,
+    1348
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "canteiro-de-margaridas",
+   "at": [
+    118,
+    1424
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "arbusto",
+   "at": [
+    688,
+    1438
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    620,
+    1478
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "pinheiro",
+   "at": [
+    -18,
+    1624
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "arvore",
+   "at": [
+    708,
+    1790
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    494,
+    1680
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    40,
+    1646
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    572,
+    1642
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "character": "galinha",
+   "at": [
+    352,
+    1178
+   ],
+   "cycle": "idle",
+   "facing": "right",
+   "layer": "painel",
+   "anchor": "foot"
   }
  ]
 }
