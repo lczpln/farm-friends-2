@@ -41,6 +41,11 @@ import {
   GARDEN_START,
   nextGardenStep,
   FARM_REFUSAL,
+  helpBuild,
+  repairOfFrame,
+  PLACE_REFUSAL,
+  PIECE_REACH_TILES,
+  type BuildHelp,
   FOOTPRINT_HALF_SIZE_TILES,
   type GardenSize,
   type TickCommand,
@@ -110,6 +115,7 @@ const DANILO_STAND_REACH = 2
 const MOVED_OFF_REACH_TILES = 3
 
 export interface FarmRoomDeps {
+  friends: { areFriends(one: string, other: string): Promise<boolean> }
   store: GameStore
   /** The farm maps, one per biome kind: a room plays its owner's. */
   worlds: FarmWorlds
@@ -229,6 +235,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
         }),
       SKY_CHECK_MS,
     )
+    this.onMessage(FARM_MSG.helpBuild, (client, message) => this.onHelpBuild(client, message))
     this.onMessage(FARM_MSG.steal, (client, message) => this.onSteal(client, message))
     this.onMessage(FARM_MSG.catchThief, (client, message) => this.onCatchThief(client, message))
     this.clock.setInterval(() => this.tickOwner(), OWNER_TICK_MS)
@@ -489,11 +496,38 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   /** The repairs as visitors draw them (#272); returns whether the levels changed. */
   private setRepairsView(): boolean {
     const view = repairsView(this.farm.doc, this.deps.now())
+    this.state.job = JSON.stringify(this.farm.doc.builds[0] ?? null)
     this.state.repairs = JSON.stringify(view)
     const levels = JSON.stringify(view.levels)
     const changed = this.repairLevels !== undefined && this.repairLevels !== levels
     this.repairLevels = levels
     return changed
+  }
+
+  /** Unlike fishing, help changes the owner's job. Never trust a visitor's copy of its location or helper list. */
+  private async onHelpBuild(client: FarmClient, message: unknown): Promise<void> {
+    const seat = client.userData
+    if (!seat || seat.replaced || !isRecord(message) || typeof message.startedAt !== 'number') return
+    const refuse = (refusal: string) => client.send(FARM_MSG.buildHelp, { refusal } satisfies BuildHelp)
+    if (seat.auth.playerId === this.ownerId) return refuse('not-friend')
+    const friend = await this.deps.friends.areFriends(this.ownerId, seat.auth.playerId).catch(() => false)
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (!farmer || seat.replaced || !this.clients.includes(client)) return
+    if (!friend) return refuse('not-friend')
+    const job = this.farm.doc.builds[0]
+    const now = this.deps.now()
+    if (!job || job.startedAt !== message.startedAt || job.readyAt <= now) return refuse(FARM_REFUSAL.noBuild)
+    const repair = typeof job.what === 'object' ? job.what.repair : null
+    const site = job.place ?? this.map.pieces.find((p) => repairOfFrame(p.piece) === repair)?.position
+    if (!site || Math.hypot(site.x - farmer.x, site.y - farmer.y) > PIECE_REACH_TILES + POSITION_SLACK_TILES)
+      return refuse(PLACE_REFUSAL.tooFar)
+    const refusal = helpBuild(this.farm.doc, seat.auth.playerId, now)
+    if (refusal) return refuse(refusal)
+    this.deps.store.markPlayerDirty(this.ownerId)
+    this.setRepairsView()
+    const owner = this.ownerClient()
+    if (owner) this.sendDoc(owner, this.farm.doc)
+    this.broadcast(FARM_MSG.buildHelp, { name: farmer.name, startedAt: job.startedAt } satisfies BuildHelp)
   }
 
   private setGardenView(): void {

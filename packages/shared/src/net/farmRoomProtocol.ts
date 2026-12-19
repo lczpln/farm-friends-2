@@ -11,6 +11,9 @@ import type { SoilWater } from '../ground/constants'
  * to the owner alone.
  */
 
+/** Accepted help goes to the whole farm. A refusal goes only to the visitor. */
+export type BuildHelp = { refusal: string } | { name: string; startedAt: number }
+
 /** The room type players join; one room per farm (filtered by owner). */
 export const FARM_ROOM_NAME = 'farm'
 /** HTTP route that hands out a seat in a farm room (the session cookie says who). */
@@ -49,6 +52,8 @@ export const FARM_MSG = {
   gauges: 'gauges',
   /** client -> server: a visiting friend starts taking from a ripe plot (`StealRequest`, #191). */
   steal: 'steal',
+  helpBuild: 'helpBuild',
+  buildHelp: 'buildHelp',
   /** client -> server: the owner tapped a thief in the act (`CatchThiefRequest`, #191). */
   catchThief: 'catch-thief',
   /** server -> everyone on the farm: how a theft goes (`TheftNotice`, #191). */
@@ -230,6 +235,8 @@ export interface FarmRoomView {
   layout: string
   /** The owner's RepairsView as JSON (#272): each repair piece in the owner's state. */
   repairs: string
+  /** Running Build as JSON, or "null" when no job is running (#447). */
+  job: string
   /** Friends may take from the owner's ripe plots now: past their first days and under the day's cap (#191). */
   robbable: boolean
 }

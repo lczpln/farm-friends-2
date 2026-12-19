@@ -35,6 +35,7 @@ import { FarmWorldLook } from '../farm/FarmWorldLook'
 import { FarmMailbox } from '../farm/FarmMailbox'
 import { FarmChest } from '../farm/FarmChest'
 import { RepairPieces } from '../farm/RepairPieces'
+import { SITE, WorkSite } from '../farm/WorkSite'
 import { RepairNote } from '../ui/repair/RepairNote'
 import { ownFarmerName } from '../net/ownFarmerName'
 import { FarmUi } from '../farm/FarmUi'
@@ -483,6 +484,31 @@ export class FarmScene extends Phaser.Scene {
     })
     this.gardenGate = this.makeGardenGate(session, shadows)
     this.repairPieces = new RepairPieces({
+      site: this.room
+        ? new WorkSite({
+            scene: this,
+            room: this.room,
+            visitor: !session.canWork,
+            playerId: this.store.doc.id,
+            now: () => this.store.now(),
+            say: (text) => this.ui.toast.show(text),
+            impact: (at) => {
+              this.ui.audio.play(SOUND.fenceKnock)
+              this.workEffects.playAtPoint(EFFECT.chips, at.x, at.y)
+              this.workEffects.playAtPoint(EFFECT.dust, at.x, at.y)
+            },
+            approach: (at, arrived) => {
+              const { x, y } = this.player.position
+              const share = Math.min(1, SITE.stand / Math.hypot(x - at.x, y - at.y))
+              const started = this.walkTo(at.x + (x - at.x) * share, at.y + (y - at.y) * share, () => {
+                this.player.face(at.x, at.y)
+                session.reportPosition(this.player.position, this.player.facing, false)
+                arrived()
+              })
+              if (!started) this.ui.toast.show('Chegue mais perto da obra.')
+            },
+          })
+        : undefined,
       map: this.map,
       pieceImages,
       shadows,

@@ -18,7 +18,7 @@ import {
   waitForWorkDone,
   walkTo,
 } from './game'
-import { test } from './online'
+import { befriend, test } from './online'
 
 const HOUR_MS = 3_600_000
 const BRAZIL_UTC_OFFSET_MS = -3 * HOUR_MS
@@ -245,6 +245,24 @@ test("dev: Tio Cedinho takes the doghouse's repair at his carpentry: the réis a
     expect(line.npc).toBe('cedinho')
     const said = (taken: string) => NEPHEW_WORDS.some((word) => taken.replace('{sobrinho}', word) === line.line)
     expect(CARPENTRY_LINES.taken.some(said)).toBe(true)
+
+    // A friend visits the farm while the owner is still at the carpentry. Tap the broken doghouse (#447).
+    const visitor = await newFarmer(`Ajuda${tag}`, `Sitio Ajuda ${tag}`)
+    await befriend(visitor, owner, `Obra${tag}`, `Ajuda${tag}`)
+    await visitor.setViewportSize({ width: 405, height: 720 })
+    const visitorErrors = await openGame(visitor, `debug&visitar=Sitio%20Obra%20${tag}`)
+    await visitor.waitForFunction(() => window.__ff2!.mapIn() && !window.__ff2!.isWalking())
+    await walkTo(visitor, 10.5, 16.5)
+    await cameraSettled(visitor)
+    await tapTile(visitor, 8.6, 14.8)
+    await visitor.waitForFunction(() => window.__ff2!.bubbleOptions().some((option) => option.action === 'repair-info'))
+    const obra = await stillOnPage(visitor, () => bubbleOf(visitor, 'repair-info'))
+    await visitor.mouse.click(obra.x, obra.y)
+    await visitor.waitForFunction(
+      (name) => window.__ff2!.noticeText()?.includes(name + ' ajudou na obra'),
+      `Ajuda${tag}`,
+    )
+    expect(visitorErrors).toEqual([])
     expect(errors).toEqual([])
   } finally {
     await setClockOffset(owner, NO_OFFSET)

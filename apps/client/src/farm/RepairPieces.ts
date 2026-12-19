@@ -1,3 +1,4 @@
+import type { WorkSite } from './WorkSite'
 import { repairFrame, repairOfFrame, type GameMap, type MapPiece, type RepairId, type RepairsView } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
@@ -13,6 +14,7 @@ import { repairCardOf, type RepairReader } from './repairCard'
 
 /** What the repair pieces need from the farm scene. */
 export interface RepairPiecesParts {
+  site: WorkSite | undefined
   map: GameMap
   pieceImages: readonly Phaser.GameObjects.Image[]
   shadows: GroundShadows
@@ -66,13 +68,18 @@ export class RepairPieces {
     return this.pieces.find((candidate) => candidate.repair === repair)?.image
   }
 
+  workingOn(repair: RepairId): boolean {
+    return this.parts.view().working === repair
+  }
+
   /** The piece's bubble: its own icon and its name under it. */
   bubbleOf(repair: RepairId): { caption: BubbleCaption; iconId: string } {
-    return { caption: { text: REPAIR_NAME[repair] }, iconId: REPAIR_ICON[repair] }
+    return { caption: { text: this.parts.site?.caption(repair) ?? REPAIR_NAME[repair] }, iconId: REPAIR_ICON[repair] }
   }
 
   /** Its bubble was chosen: the paper opens over the piece. */
   open(repair: RepairId): void {
+    if (this.parts.site?.choose(repair)) return
     const image = this.imageOf(repair)
     if (!image) return
     const top = this.parts.toScreen({ x: image.x, y: image.y - image.displayHeight * image.originY })
@@ -81,6 +88,7 @@ export class RepairPieces {
 
   /** Draws each piece at the farm's level when a level changed; a change after the first look blocks the ground again. */
   sync(): void {
+    this.parts.site?.sync(this.pieces)
     const levels = this.parts.view().levels
     const key = JSON.stringify(levels)
     if (key === this.shownLevels) return

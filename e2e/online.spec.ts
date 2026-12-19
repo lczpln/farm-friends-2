@@ -1,4 +1,4 @@
-import { FRIEND_ROUTES, gateDoorOf } from '@ff2/shared'
+import { gateDoorOf } from '@ff2/shared'
 import { expect, type Page, type WebSocketRoute } from '@playwright/test'
 import {
   api,
@@ -15,7 +15,7 @@ import {
   sceneIs,
   startingAt,
 } from './game'
-import { test } from './online'
+import { befriend, test } from './online'
 
 /** Colyseus reconnects only a room joined at least this long ago (its reconnection.minUptime, 5 s), plus margin. */
 const RECONNECT_MIN_UPTIME_MS = 5_500
@@ -24,24 +24,6 @@ const MAY_TRY_RECONNECT = 4010
 const stateIs = (page: Page, state: string) =>
   page.waitForFunction((want) => window.__ff2!.connectionState() === want, state)
 const unique = () => Math.random().toString(36).slice(2, 6)
-
-/** Makes two players friends through the server's routes: one asks by name, the other accepts. */
-async function befriend(asker: Page, asked: Page, askedName: string, askerName: string) {
-  const post = (page: Page, path: string, name: string) =>
-    page.evaluate(
-      async ([to, body]) =>
-        (
-          await fetch(to!, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: body }),
-          })
-        ).status,
-      [path, name],
-    )
-  expect(await post(asker, FRIEND_ROUTES.request, askedName)).toBe(200)
-  expect(await post(asked, FRIEND_ROUTES.accept, askerName)).toBe(200)
-}
 
 /** Taps on a point the debug API gave, failing when there is none. */
 async function tapPoint(page: Page, point: { x: number; y: number } | null) {

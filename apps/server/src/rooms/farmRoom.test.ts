@@ -102,6 +102,11 @@ import {
   grownSpots,
   GROWN_WILD_FIRST_ID,
   FRIEND_ROUTES,
+  startBuild,
+  JOB_HELP_MINUTES,
+  FARM_REFUSAL,
+  PLACE_REFUSAL,
+  type BuildHelp,
   SOCIAL_MSG,
   type FriendList,
   type FriendNotice,
@@ -154,6 +159,7 @@ interface RoomState {
   wilds: Map<string, { stage: string; moved: boolean; u: number; v: number }>
   gardenCols: number
   gardenRows: number
+  job: string
   layout: string
   robbable: boolean
   /** Village rooms only (#174). */
@@ -202,6 +208,7 @@ beforeAll(async () => {
   registerGiftRoute(app, auth, new GiftService({ friends, store, notices, now: () => Date.now() + clockShiftMs }))
   maps = await loadWorldMaps(world.map)
   const rooms: GameRooms = await attachGameRooms(app.server, {
+    friends,
     store,
     worlds,
     maps,
@@ -477,6 +484,52 @@ describe('farm room', () => {
       expect(await backVisits.next()).toEqual({ event: VISITOR_EVENT.left, name: 'Mané' })
       expect(backVisits.count).toBe(0)
       await back.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'checks friendship, reach, work hours and one help per visitor on a live repair (#447)',
+    async () => {
+      try {
+        clockShiftMs = untilBrazilHour(18)
+        const owner = await newFarmer('Dalva', 'Sítio da Dalva')
+        const helper = await newFarmer('Juca', 'Sítio do Juca')
+        const doc = store.getPlayer(owner.id)!
+        startBuild(doc, { repair: 'casinha', level: 1 }, null, Date.now() + clockShiftMs)
+        const { startedAt, readyAt } = doc.builds[0]!
+        const home = await joinRoom(owner.cookie)
+        const visit = await joinRoom(helper.cookie, 'Sítio da Dalva')
+        const replies = inbox<BuildHelp>(visit, FARM_MSG.buildHelp)
+        const notices = inbox<BuildHelp>(home, FARM_MSG.buildHelp)
+        const help = () => {
+          visit.send(FARM_MSG.helpBuild, { startedAt })
+          return replies.next()
+        }
+        expect(await help()).toEqual({ refusal: 'not-friend' })
+        await post(FRIEND_ROUTES.request, helper.cookie, { name: 'Dalva' })
+        await post(FRIEND_ROUTES.accept, owner.cookie, { name: 'Juca' })
+        expect(await help()).toEqual({ refusal: PLACE_REFUSAL.tooFar })
+        const seats = matchMaker.getLocalRoomById(visit.roomId).state as unknown as RoomState
+        Object.assign(
+          seats.farmers.get(visit.sessionId)!,
+          world.map.pieces.find((p) => p.piece === 'casinha-cachorro_quebrada')!.position,
+        )
+        expect(await help()).toEqual({ name: 'Juca', startedAt })
+        expect(await notices.next()).toEqual({ name: 'Juca', startedAt })
+        await until(() => JSON.parse(stateOf(visit).job)?.helpers.length === 1)
+        expect(JSON.parse(stateOf(visit).job)).toMatchObject({
+          helpers: [helper.id],
+          readyAt: readyAt - JOB_HELP_MINUTES * MINUTE_MS,
+        })
+        expect(await help()).toEqual({ refusal: FARM_REFUSAL.alreadyHelped })
+        clockShiftMs += 2 * HOUR_MS
+        expect(await help()).toEqual({ refusal: FARM_REFUSAL.workClosed })
+        await visit.leave()
+        await home.leave()
+      } finally {
+        clockShiftMs = 0
+      }
     },
     TIMEOUT_MS,
   )

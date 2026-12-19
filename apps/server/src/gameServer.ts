@@ -102,6 +102,7 @@ export async function startGameServer(
   // Colyseus rooms share the HTTP server (same port); seats are handed out by HTTP routes that know the session.
   const maps = await loadWorldMaps(worlds.plain.map)
   const rooms = await attachGameRooms(http.server, {
+    friends,
     store,
     worlds,
     maps,
