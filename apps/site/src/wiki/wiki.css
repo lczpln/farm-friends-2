@@ -254,7 +254,14 @@
   gap: 14px;
   width: min(100%, 1100px);
   margin-inline: auto;
-  scroll-margin-top: 70px;
+  scroll-margin-top: 14px;
+}
+
+@media (min-width: 900px) {
+  .wk-secao {
+    /* Clear the sticky index, including its double-size icons. */
+    scroll-margin-top: 118px;
+  }
 }
 
 .wk-secao[hidden],
@@ -622,6 +629,10 @@ tr:last-child td {
 @media (max-width: 600px) {
   table {
     font-size: 14px;
+  }
+
+  .wk-xp :is(td, th) {
+    padding-inline: 4px;
   }
 
   .wk-compacta thead {

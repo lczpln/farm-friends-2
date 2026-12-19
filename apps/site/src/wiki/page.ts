@@ -6,6 +6,7 @@ import { animalsSection } from './views/animalsView'
 import { cropsSection } from './views/cropsView'
 import { fishingSection } from './views/fishingView'
 import { mineSection } from './views/mineView'
+import { repairsSection } from './views/repairsView'
 import { qualitySection } from './views/qualityView'
 import { timelineSection } from './views/timelineView'
 import { toolsSection } from './views/toolsView'
@@ -20,6 +21,7 @@ const SECTIONS: readonly (() => HTMLElement)[] = [
   qualitySection,
   xpSection,
   toolsSection,
+  repairsSection,
   mineSection,
   wildsSection,
   fishingSection,
