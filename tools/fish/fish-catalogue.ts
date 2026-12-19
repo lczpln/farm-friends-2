@@ -10,12 +10,11 @@
  *   crops-balance.md). Early on (bamboo rod, level 1) it may pay more than the first crops: the river farm's start.
  * - Every new rod tier raises the best spot's value per energy (a reason to buy it) through the fish it opens.
  * - Harder fish escape more often and pay more, so a rare catch feels like a prize.
- * - Quality is the fish's size: a bigger fish of its species is a better quality. Bait and a perfect catch push the
- *   size up. The rule above counts quality with no bait.
+ * - Size determines the base quality. A perfect catch raises it one step. Bait changes bites only.
  * - One Nível (#404): fishing XP is side work, and the garden gives at least GARDEN_XP_LEAD times its XP per energy.
  * - The public river (Rio da estrada) mixes the fish of the river, the corredeira and the lagoa, so a home spot's
  *   advantage is that it filters the pool: the public river pays less than the home spot of the same group.
- * - Bait chooses fish, it does not multiply profit: the bought bait loses money with a weak rod, pays with the best.
+ * - Compare the net income from targeted baits against no bait, including the post-beta boat.
  * - Piracema: native migratory fish are released (no sale), yet fishing still pays the rule's floor.
  */
 import {
@@ -37,6 +36,7 @@ import {
   rodOf,
   rodRank as rank,
   sizeBonus,
+  usesBait,
   spotOf,
   type Bait,
   type Fish,
@@ -90,7 +90,7 @@ export const GARDEN_XP_LEAD = 2.35
 
 // --- Targets the check asserts ---
 export const FARM_SHARE = [0.15, 0.35] as const // best open spot vs farming, at the rod's Nível
-// Public river with the vara de prata, Nível 18; 14.96 % once the pesca size bonus went (#404)
+// Public river with the vara de prata, Nível 24; 14.04 % once the pesca size bonus went (#404)
 export const PUBLIC_SHARE = [0.14, 0.22] as const
 export const HOME_FILTER = 2 // a home spot's own prize fish bites at least 2x as often as at the public river
 export const FARM_BAIT_MAX_GAIN = 1.34 // a farm-made bait never adds more than a third at the best spot
@@ -142,10 +142,9 @@ export function reisPerEnergy(
   ctx: Ctx = CATALOGUE,
 ): number {
   const q = qualityFactor(bait)
-  const perCast = pool(spot, rod, night, bait, ctx).reduce(
-    (s, [f, share]) => s + share * landRate(f, rod) * (f.price * q - bait.price),
-    0,
-  )
+  const bites = pool(spot, rod, night, bait, ctx)
+  const spent = usesBait(bait, bites) ? bait.price : 0
+  const perCast = bites.reduce((s, [f, share]) => s + share * landRate(f, rod) * (f.price * q - spent), 0)
   return perCast / CAST_ENERGY
 }
 
@@ -213,7 +212,7 @@ function speciesTable(): string[] {
 
 function qualityTable(): string[] {
   const lines = ['| Isca | Comum | Bom | Ótimo | Perfeito | Preço médio |', '|---|---|---|---|---|---|']
-  for (const bait of [NO_BAIT, baitOf('massa'), baitOf('isca-boa')]) {
+  for (const bait of [NO_BAIT, ...BAITS]) {
     const odds = qualityOdds(sizeBonus(bait))
     lines.push(`| ${bait.name} | ${odds.map((p) => percent(p)).join(' | ')} | ×${fixed(qualityFactor(bait), 2)} |`)
   }
@@ -281,13 +280,13 @@ function baitTable(): string[] {
     `| Isca | ${RODS.map((r) => `${r.name}: melhor lugar`).join(' | ')} |`,
     `|---|${'---|'.repeat(RODS.length)}`,
   ]
-  for (const b of BAITS) {
+  for (const b of [NO_BAIT, ...BAITS]) {
     const cells = RODS.map((r) => {
       const [spot] = bestSpot(r.id, r.nivel)
       const base = best(spot, r.id)
       const withBait = best(spot, r.id, b)
       const change = withBait / base - 1
-      return `${fixed(withBait, 0)} (${change >= 0 ? '+' : ''}${percent(change)})`
+      return `${fixed(withBait, 0)} (${change >= 0 ? '+' : ''}${percent(change, 1)})`
     })
     lines.push(`| ${b.name}${b.price ? ` (${b.price} réis)` : ''} | ${cells.join(' | ')} |`)
   }
@@ -381,15 +380,19 @@ export function check(): string[] {
     if (harder.some((g) => g.price <= f.price)) errors.push(`${f.name}: a harder fish pays less or the same`)
   }
 
-  // Bought bait loses money with the iron rod and pays with the best rod.
-  const boa = baitOf('isca-boa')
-  for (const [rod, shouldPay] of [
-    ['bronze', false],
-    ['ouro', true],
+  // Current minimum rods still gate species (#399). Check a targeted bait at the same spot without it.
+  for (const [id, rod, shouldPay] of [
+    ['isca-viva', 'bronze', true],
+    ['isca-tucunare', 'prata', true],
+    ['isca-boa', 'bronze', false],
+    ['isca-boa', 'prata', true],
+    ['isca-boa', 'ouro', false],
   ] as const) {
     const [spot] = bestSpot(rod, rodOf(rod).nivel)
-    const pays = best(spot, rod, boa) > best(spot, rod)
-    if (pays !== shouldPay) errors.push(`isca boa ${shouldPay ? 'does not pay' : 'pays'} with the ${rodOf(rod).name}`)
+    const bait = baitOf(id)
+    const pays = best(spot, rod, bait) > best(spot, rod)
+    if (pays !== shouldPay)
+      errors.push(bait.name + (shouldPay ? ' does not pay' : ' pays') + ' with the ' + rodOf(rod).name)
   }
   // Farm-made bait never adds more than a third.
   for (const b of BAITS.filter((bait) => !bait.price)) {

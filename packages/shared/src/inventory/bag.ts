@@ -1,3 +1,4 @@
+import { fishingGearEquipped } from '../fishing/gear'
 import { INVENTORY } from '../constants/inventory'
 import { QUALITY_TIERS } from '../constants/player'
 import type { PlayerDoc } from '../player/PlayerDoc'
@@ -23,6 +24,8 @@ export function hasFreeBagSlot(doc: PlayerDoc): boolean {
 
 /** Moves the Bolsa's stack at `index` into the Baú; returns the units moved (0 = the Baú has no room for it). */
 export function putInChest(doc: PlayerDoc, index: number, qty?: number): number {
+  const item = doc.inventory[index]
+  if (item && fishingGearEquipped(doc, item.itemId)) return 0
   return moveStack(doc.inventory, index, doc.chest, INVENTORY.chestSlots, qty)
 }
 

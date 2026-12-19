@@ -1,4 +1,5 @@
-import { SHOP_TEXT } from '../constants/shop'
+import { levelLock } from '../ui/bag/shopModel'
+import { seedHint, SHOP_TEXT } from '../constants/shop'
 import {
   basicCrateSeeds,
   cropOfSeed,
@@ -95,7 +96,14 @@ export class SeedCrate {
     }))
     const daily = CROPS.filter((crop) => doc.seedCrate.stock[crop.seedId] !== undefined).map((crop) => {
       const left = doc.seedCrate.stock[crop.seedId] ?? 0
-      return { itemId: crop.seedId, quality: 0, qty: left, label: String(left), dimmed: left === 0 }
+      return {
+        itemId: crop.seedId,
+        quality: 0,
+        qty: left,
+        label: String(left),
+        dimmed: left === 0,
+        ...levelLock(crop.unlockLevel > doc.progress.level, seedHint(crop.id)),
+      }
     })
     return [...basics, ...daily]
   }

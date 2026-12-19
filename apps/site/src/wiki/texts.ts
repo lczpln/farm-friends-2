@@ -286,21 +286,18 @@ export const FISHING = {
   piracemaTag: 'piracema',
   exoticTag: 'livre na piracema',
   rodsTitle: 'Varas',
-  rodsHead: ['Vara', 'Nível'],
+  rodsHead: ['Vara', 'Nível', 'Preço'],
+  starter: 'Inicial',
+  shop: (count: number) =>
+    'A Ana vende varas e iscas na vila. Na primeira conversa, ela dá uma lata com ' +
+    count +
+    ' minhocas. Na Bolsa, escolha a vara ou a isca e toque em Usar. Dá para pescar sem isca. Você só gasta a isca quando pega um peixe. Se a sua vara não consegue fisgar nenhum dos peixes que a isca atrai naquele lugar e horário, ela fica na Bolsa.',
   spotsTitle: 'Pontos de pesca',
   spotsHead: ['Ponto', 'Nível', 'Onde fica'],
   baitsTitle: 'Iscas',
-  baitsHead: ['Isca', 'Atrai', 'Preço', 'Como conseguir'],
-  baitFree: 'Grátis',
-  baitPerFish: (formatted: string): string => `${formatted} por peixe`,
-  baitAll: 'Qualquer peixe',
-  baitNone: 'Nenhum em especial',
-  baitSource: {
-    minhoca: 'Aparece quando você ara. Sem isca, a mordida só demora mais.',
-    massa: 'Fubá do monjolo.',
-    fruta: 'Qualquer fruta.',
-    'isca-boa': 'Na feira da Tia Lurdinha.',
-  } as Record<string, string>,
+  baitsHead: ['Isca', 'Nível', 'Efeito', 'Preço por unidade'],
+  worm: (reduction: string) => 'Reduz a espera em ' + reduction,
+  notSold: 'Fora da loja',
   spotWhere: {
     rio: 'Só nas fazendas de rio, desde o primeiro dia.',
     estrada: 'Público, no mapa fora da fazenda. Abre pra todos com o conserto da ponte.',
@@ -398,9 +395,9 @@ export const VILLAGE = {
   whoHead: ['Quem', 'O que faz'],
   daniloName: 'Danilo',
   who: {
-    lurdinha: 'Vende as sementes no caixote, a ração e a isca boa, e pede colheitas no mural.',
+    lurdinha: 'Vende sementes no caixote e na barraca da vila e pede colheitas no mural.',
     cida: 'A ferreira da vila: forja as ferramentas, funde os minérios e abre a mina.',
-    ana: 'Sua prima, dona do Pancho, da Pantufa e da Pandora. Diz que ganhou um prêmio de pesca. A cada história, o peixe cresce.',
+    ana: 'Sua prima, dona do Pancho, da Pantufa e da Pandora. Vende varas e iscas e conta como ganhou seus prêmios de pesca. A cada história, o peixe cresce.',
     cedinho: 'Apresenta a fazenda no primeiro dia. Na carpintaria, aceita consertos e vende enfeites para o sítio.',
   } as Record<string, string>,
   danilo: 'O entregador: leva a caixa de envio e traz as cartas à meia-noite.',

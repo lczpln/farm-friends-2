@@ -1,3 +1,4 @@
+import { isRodItem } from '../fishing/catalogue'
 import { buySeed, checkSell, FARM_REFUSAL, type FarmRefusal } from '../farming/plots'
 import { countOf, removeItem } from '../inventory/inventory'
 import { itemInfo } from '../items/catalogue'
@@ -18,6 +19,8 @@ export function isStallOpenAt(now: EpochMs): boolean {
  * so the footer's receipt (qty X unit) always adds up to what she pays.
  */
 export function stallUnitPrice(stack: Pick<ItemStack, 'itemId' | 'quality'>): number {
+  // Ana's replacement tools already carry their half-price resale value.
+  if (isRodItem(stack.itemId)) return itemInfo(stack.itemId)?.sellPrice ?? 0
   return Math.floor(priceAtQuality(itemInfo(stack.itemId)?.sellPrice ?? 0, stack.quality) * STALL_PRICE_RATIO + 0.5)
 }
 

@@ -2,7 +2,10 @@
 import {
   BAITS,
   BIG_FISH_CM,
-  BIG_FISH_FACTOR,
+  FISHING_SHOP,
+  MAX_BAIT_QTY,
+  WORM_WAIT_SHARE,
+  baitItemId,
   CAST_ENERGY,
   EXOTIC_FISH,
   FIRST_CATCH_ENERGY,
@@ -11,11 +14,9 @@ import {
   RAIN_BITE_WAIT_SHARE,
   PIRACEMA_FISH,
   PIRACEMA_START,
-  RODS,
   SPOTS,
   fishItemId,
   rodOf,
-  type RodId,
   type SpotId,
 } from '@ff2/shared'
 
@@ -51,14 +52,13 @@ export function fishRows(): FishRow[] {
   }))
 }
 
-export function rodRows(): { id: RodId; name: string; level: number; bigFactor: number }[] {
-  return RODS.map((rod) => ({ id: rod.id, name: rod.name, level: rod.nivel, bigFactor: BIG_FISH_FACTOR[rod.id] }))
-}
+export const rodRows = () => FISHING_SHOP.filter((offer) => offer.kind === 'rod')
 
-export function baitRows(): { id: string; name: string; price: number; attracts: string[] }[] {
+export function baitRows() {
   return BAITS.map((bait) => ({
-    id: bait.id,
+    icon: baitItemId(bait),
     name: bait.name,
+    level: bait.nivel,
     price: bait.price,
     attracts: Object.keys(bait.attracts).map((id) => FISH.find((fish) => fish.id === id)?.name ?? id),
   }))
@@ -69,6 +69,8 @@ export const spotRows = (): { id: SpotId; name: string; level: number }[] =>
 
 export const fishingFacts = {
   castEnergy: CAST_ENERGY,
+  wormWaitShare: WORM_WAIT_SHARE,
+  can: MAX_BAIT_QTY,
   bigFishCm: BIG_FISH_CM,
   firstCatchEnergy: FIRST_CATCH_ENERGY,
   piracemaStart: PIRACEMA_START,

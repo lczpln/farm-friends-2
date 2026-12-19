@@ -183,8 +183,12 @@ describe('HTTP server', () => {
     const profile = await (await request(server, 'GET', ACCOUNT_ROUTES.profile, { cookie })).json()
     expect(profile).toEqual({ character: look, characterName: 'Lucas', farm })
     expect(server.store.playerCount).toBe(1)
-    const seeds = server.store.getPlayer(session.user.id)?.inventory.map((stack) => [stack.itemId, stack.qty])
-    expect(Object.fromEntries(seeds ?? [])).toEqual(STARTER_SEEDS)
+    const inventory = server.store.getPlayer(session.user.id)!.inventory
+    expect(inventory).toHaveLength(Object.keys(STARTER_SEEDS).length + 1)
+    expect(Object.fromEntries(inventory.map((stack) => [stack.itemId, stack.qty]))).toEqual({
+      'ferramenta-vara': 1,
+      ...STARTER_SEEDS,
+    })
     const placed = server.store.getPlayer(session.user.id)?.farm
     expect(placed && isInBlock(placed.world, placed.biome)).toBe(true)
     expect(placed?.worldVersion).toBe(WORLD_VERSION)

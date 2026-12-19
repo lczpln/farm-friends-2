@@ -14,8 +14,9 @@ import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { BAG_TAB_ICON } from '../constants/ui'
 import { STALL_TEXT } from '../constants/village'
-import { SHOP_TEXT } from '../constants/shop'
-import { isSellable, stackEntries } from '../farm/bagViews'
+import { levelLock } from '../ui/bag/shopModel'
+import { seedHint, SHOP_TEXT } from '../constants/shop'
+import { outgoingEntries, gearLock, lockedAction } from '../farm/bagViews'
 import { buyAction } from '../farm/shopActions'
 import { shopFeedback } from '../farm/shopFeedback'
 import { onRoomMessage } from '../net/onRoomMessage'
@@ -55,7 +56,7 @@ export class LurdinhaStall {
             quality: 0,
             qty: 0,
             label: '',
-            locked: crop.unlockLevel > store.doc.progress.level,
+            ...levelLock(crop.unlockLevel > store.doc.progress.level, seedHint(crop.id)),
           })),
         nameOf: (entry) => cropOfSeed(entry.itemId)?.name,
         dealOf: (entry) => ({ kind: 'price', qty: 1, unit: cropOfSeed(entry.itemId)?.seedPrice ?? 0 }),
@@ -75,20 +76,24 @@ export class LurdinhaStall {
         tabIcon: BAG_TAB_ICON.toShip,
         title: () => STALL_TEXT.sellTab,
         emptyTitle: STALL_TEXT.emptySell,
-        entries: () => stackEntries(store.doc.inventory.filter(isSellable)),
+        entries: () => outgoingEntries(store.doc, true),
+        descriptionOf: ({ itemId }) => gearLock(store.doc, itemId)?.toUpperCase(),
         dealOf: (entry) => ({ kind: 'price', qty: entry.qty, unit: stallUnitPrice(entry) }),
-        actionOf: ({ itemId, quality, qty: max }) => ({
-          label: SHOP_TEXT.sell,
-          max,
-          startMax: true,
-          run: (qty, centre) => {
-            if (this.pending) return
-            if (
-              sendIfOpen(room, VILLAGE_MSG.stallSell, { items: [{ itemId, quality, qty }] } satisfies StallSellRequest)
-            )
-              this.pending = centre
+        actionOf: ({ itemId, quality, qty: max }) =>
+          lockedAction(store.doc, itemId) ?? {
+            label: SHOP_TEXT.sell,
+            max,
+            startMax: true,
+            run: (qty, centre) => {
+              if (this.pending) return
+              if (
+                sendIfOpen(room, VILLAGE_MSG.stallSell, {
+                  items: [{ itemId, quality, qty }],
+                } satisfies StallSellRequest)
+              )
+                this.pending = centre
+            },
           },
-        }),
       },
     ]
     onRoomMessage<StallResultReply>(room, VILLAGE_MSG.stallResult, (reply) => this.onResult(reply))

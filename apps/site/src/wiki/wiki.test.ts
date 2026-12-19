@@ -4,7 +4,7 @@ import {
   REPAIRS,
   REPAIRS_SOON,
   REPAIR_IDS,
-  RODS,
+  FISHING_SHOP,
   SPOTS,
   FORGE_TOOLS,
   AREA_TOOLS,
@@ -26,7 +26,7 @@ import { describe, expect, it } from 'vitest'
 import { repairRows } from './model/repairs'
 import { CARPENTRY, AREA_SHAPE, AREA_TOOL_LABEL, UNLOCK, toolWithTier } from './texts'
 import { FIRST_LEVEL, LAST_LEVEL } from './constants'
-import { fishRows } from './model/fishing'
+import { baitRows, fishRows, rodRows } from './model/fishing'
 import { cropCards, sortCrops } from './model/crops'
 import { levelRows } from './model/levels'
 import { timeline, unlocksAt } from './model/timeline'
@@ -132,7 +132,7 @@ describe('timeline', () => {
         add(step.level, UNLOCK.area(AREA_SHAPE[WORK_AREA_SHAPES[index + 1]!], AREA_TOOL_LABEL[tool])),
       )
     }
-    for (const rod of RODS) add(rod.nivel, rod.name)
+    for (const offer of FISHING_SHOP) add(offer.nivel, offer.name)
     for (const spot of SPOTS) add(spot.level, UNLOCK.spot(spot.name))
     add(MINE_OPEN_LEVEL, UNLOCK.mine)
     add(COW_NIVEL, UNLOCK.cow)
@@ -169,6 +169,19 @@ it('shows every available repair stage and its live costs in level order', () =>
 })
 
 describe('fishing and animals', () => {
+  it('publishes the price, icon and level of every item in Ana’s shop', () => {
+    const rods = rodRows()
+    const baits = baitRows()
+    for (const offer of FISHING_SHOP) {
+      if (offer.kind === 'rod') expect(rods).toContainEqual(offer)
+      else
+        expect(baits).toContainEqual(
+          expect.objectContaining({ icon: offer.itemId, name: offer.name, price: offer.price, level: offer.nivel }),
+        )
+    }
+    expect(rods.some((rod) => rod.itemId === 'ferramenta-vara-ouro')).toBe(false)
+    expect(baits.find((bait) => bait.icon === 'isca-fruta')?.level).toBeUndefined()
+  })
   it('lists every fish of the catalogue with its price', () => {
     const rows = fishRows()
     expect(rows.map((row) => row.id)).toEqual(FISH.map((fish) => fish.id))

@@ -53,6 +53,7 @@ export interface WorldDebugApi {
   /** Where a carpentry row's Consertar plank is on the page (village, #273); null when closed or not orderable. */
   repairButtonOnPage(repair: string): ScreenPoint | null
   decorationOnPage(target: 'tab' | 'buy'): ScreenPoint | null
+  fishingGear(): { rod: string; bait?: string } | null
   bagItem(index: number): string | undefined
   bagButtonOnPage(): ScreenPoint | null
   bagActionOnPage(): ScreenPoint | null
@@ -104,6 +105,7 @@ export interface WorldDebugSource {
   /** A carpentry row's Consertar plank, in screen px (village, #273). */
   repairButton?: (repair: string) => ScreenPoint | undefined
   decoration?: (target: 'tab' | 'buy') => ScreenPoint | undefined
+  fishingGear?: () => { rod: string; bait?: string }
   bagItem?: (index: number) => string | undefined
   bagPanel?: BagPanel
   bagButton?: () => ScreenPoint
@@ -219,6 +221,7 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
       const at = source.decoration?.(target)
       return at ? screenToPage(game, at) : null
     },
+    fishingGear: () => source.fishingGear?.() ?? null,
     bagItem: (index) => source.bagItem?.(index),
     bagButtonOnPage: () => {
       const at = source.bagButton?.()

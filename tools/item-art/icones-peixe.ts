@@ -761,6 +761,80 @@ function iscaBoa(): Canvas {
   return c
 }
 
+/** A silvery live minnow under a cork float, distinct from a landed lambari. */
+function iscaViva(): Canvas {
+  const c = fish({
+    from: 5,
+    to: 22,
+    cy: 20,
+    height: 3.8,
+    back: ['agua', 1],
+    belly: ['algodao', 1],
+    tail: 'fork',
+    tailTone: ['laranja', 0],
+    dorsal: [0.46, 0.62, 3],
+    finTone: ['agua-brilho', 0],
+    lateral: true,
+  })
+  line([13, 4], [13, 15], (x, y) => put(c, x, y, 'algodao', 0))
+  ball(c, 13, 8, 3.5, 4.6, 'algodao', { base: 0, range: 2 })
+  ball(c, 13, 8, 3.5, 4.6, 'fruta', { base: 0, range: 2, cut: (_, y) => y >= 8 })
+  put(c, 12, 5, 'algodao', 2)
+  return c
+}
+
+/** A tiger-striped surface plug with an orange throat and a feathered tail. */
+function iscaTucunare(): Canvas {
+  const c = canvas()
+  hook(c, 11, 16, 25)
+  hook(c, 22, 15, 22)
+  tube(c, [22, 12], [30, 7], 1.8, 0.7, 'fruta', { base: 1, range: 2 })
+  tube(c, [23, 12], [30, 13], 1.5, 0.8, 'laranja', { base: 0, range: 2 })
+  tube(c, [7, 13], [24, 11], 5.8, 2.3, 'milho', { base: 1, range: 2, round: true }, (x, y, t, s) => {
+    if (s < -0.52) put(c, x, y, 'grama', 2)
+    if (s > 0.45) put(c, x, y, 'laranja', s > 0.78 ? -1 : 1)
+    if (x > 9 && x < 23 && (x + Math.floor(y / 3)) % 5 < 2 && s < 0.1) put(c, x, y, 'grama', -3)
+  })
+  ball(c, 7, 12, 3, 3, 'fruta', { range: 2 })
+  ball(c, 7, 12, 1.8, 1.8, 'contorno', { range: 0 })
+  put(c, 6, 11, 'algodao', 2)
+  put(c, 2, 13, 'ferro', 2)
+  return c
+}
+
+/** A rolled tin rim, moist soil and a pink worm draped over the edge. */
+function lataMinhoca(): Canvas {
+  const c = canvas()
+  ball(c, 16, 24, 11, 4, 'ardosia', { base: 1, range: 2 })
+  tube(c, [16, 10], [16, 24], 11, 11, 'agua', { base: 1, range: 3 })
+  for (const y of [16, 23]) ball(c, 16, y, 11, 3.6, 'agua-brilho', { base: 0, range: 2, cut: (_, py) => py < y + 1 })
+  for (const y of [16, 23]) ball(c, 16, y - 1, 11, 3.5, 'agua', { base: -1, range: 3, cut: (_, py) => py < y + 1 })
+  ball(c, 16, 10, 12, 5, 'agua-brilho', { base: 1, range: 2 })
+  ball(c, 16, 10, 10, 3.6, 'terra-arada', { base: 0, range: 2 })
+  for (const [x, y] of [
+    [9, 10],
+    [15, 8],
+    [22, 10],
+    [17, 11],
+  ] as const)
+    put(c, x, y, 'terra', 0)
+  const body: Pt[] = [
+    [9, 10],
+    [10, 6],
+    [13, 4],
+    [16, 5],
+    [17, 10],
+    [19, 15],
+    [22, 17],
+    [23, 20],
+    [21, 22],
+  ]
+  for (let i = 1; i < body.length; i++)
+    tube(c, body[i - 1]!, body[i]!, 1.9, 1.9, 'rabanete', { base: i === 5 ? 0 : 1, range: 2, round: true })
+  for (const [x, y] of body.slice(1, -1)) nudge(c, x, y, -1)
+  return c
+}
+
 export const ICONS: readonly Icon[] = [
   ['peixe-lambari', 'Lambari', lambari],
   ['peixe-tilapia', 'Tilápia', tilapia],
@@ -780,4 +854,7 @@ export const ICONS: readonly Icon[] = [
   ['isca-massa', 'Massa de fubá', massa],
   ['isca-fruta', 'Isca de fruta', iscaFruta],
   ['isca-boa', 'Isca boa', iscaBoa],
+  ['isca-viva', 'Isca viva', iscaViva],
+  ['isca-tucunare', 'Isca de tucunaré', iscaTucunare],
+  ['lata-minhoca', 'Lata de minhoca', lataMinhoca],
 ]

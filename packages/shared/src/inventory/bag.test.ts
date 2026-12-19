@@ -32,7 +32,10 @@ describe('the Baú', () => {
     doc.chest = [{ itemId: 'pedra', quality: 0, qty: 30 }]
     expect(takeFromChest(doc, 0)).toBe(30)
     expect(doc.chest).toEqual([])
-    expect(doc.inventory).toEqual([{ itemId: 'pedra', quality: 0, qty: 30 }])
+    expect(doc.inventory).toEqual([
+      { itemId: 'ferramenta-vara', quality: 0, qty: 1 },
+      { itemId: 'pedra', quality: 0, qty: 30 },
+    ])
   })
 
   it('"Guardar iguais" moves only the stacks whose item and stars are in the Baú', () => {

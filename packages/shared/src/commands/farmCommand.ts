@@ -22,6 +22,7 @@ export const FARM_COMMAND = {
   ship: 'ship',
   unship: 'unship',
   buySeed: 'buySeed',
+  equipFishingGear: 'equipFishingGear',
   cast: 'cast',
   reel: 'reel',
   /** One blow of the foice or the machado on a wild map piece (weeds, a small tree, a stump). */
@@ -227,6 +228,7 @@ export type PlayerCommand =
   | RefillCommand
   | StackCommand
   | BuySeedCommand
+  | { type: typeof FARM_COMMAND.equipFishingGear; itemId: string }
   | CastCommand
   | ReelCommand
   | CutCommand
@@ -306,6 +308,8 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
         : null
     case FARM_COMMAND.buySeed:
       return isId(raw.seedId) && isQty(raw.qty) ? { type: raw.type, seedId: raw.seedId, qty: raw.qty } : null
+    case FARM_COMMAND.equipFishingGear:
+      return isId(raw.itemId) ? { type: raw.type, itemId: raw.itemId } : null
     case FARM_COMMAND.cast:
       return { type: raw.type }
     case FARM_COMMAND.reel:

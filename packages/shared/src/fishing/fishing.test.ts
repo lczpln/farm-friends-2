@@ -4,7 +4,8 @@ import { GROUND_TERRAIN } from '../ground/constants'
 import { Ground } from '../ground/Ground'
 import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
-import { countOf } from '../inventory/inventory'
+import { equipFishingGear } from './gear'
+import { addItem, countOf } from '../inventory/inventory'
 import { fillBag } from '../inventory/testBag'
 import { itemInfo, isSellableItem } from '../items/catalogue'
 import { FARM_REFUSAL, type FarmContext } from '../farming/plots'
@@ -289,5 +290,53 @@ describe('fish items', () => {
     expect(itemInfo('peixe-lambari')).toMatchObject({ kind: 'fish', name: 'Lambari', sellPrice: 6 })
     expect(isSellableItem('peixe-lambari')).toBe(true)
     expect(isSellableItem('semente-milho')).toBe(false)
+  })
+})
+
+describe('gear at cast time (#328)', () => {
+  it('spends one worm only on landing, never on a miss, with no quality or species bonus', () => {
+    const dry = farm()
+    const normal = cast(dry)
+    const ctx = farm()
+    addItem(ctx.doc.inventory, 'isca-minhoca', 1)
+    expect(equipFishingGear(ctx.doc, 'isca-minhoca', ctx.now)).toBeNull()
+    const early = cast(ctx)
+    expect(early.biteAt).toBeLessThan(normal.biteAt)
+    expect(early.fishId).toBe(normal.fishId)
+    expect(reelIn(ctx, { hookMs: -1, taps: [] })).toMatchObject({ landed: false })
+    expect(countOf(ctx.doc.inventory, 'isca-minhoca')).toBe(1)
+    const retry = cast(ctx)
+    expect(reelPerfect(ctx, retry).quality).toBe(reelPerfect(dry, normal).quality)
+    expect(countOf(ctx.doc.inventory, 'isca-minhoca')).toBe(0)
+    expect(ctx.doc.fishing.bait).toBeUndefined()
+  })
+  it.each([
+    ['isca-viva', 0],
+    ['isca-tucunare', 1],
+  ] as const)('keeps %s when no target can bite', (bait, tier) => {
+    const ctx = farm()
+    ctx.doc.progress.level = 18
+    ctx.doc.tools.tiers.vara = tier
+    addItem(ctx.doc.inventory, bait, 1)
+    equipFishingGear(ctx.doc, bait, ctx.now)
+    const line = cast(ctx)
+    expect(line.bait).toBeUndefined()
+    expect(reelPerfect(ctx, line).landed).toBe(true)
+    expect(countOf(ctx.doc.inventory, bait)).toBe(1)
+  })
+  it('rejects swapping rods or bait during the fight and consumes a bait attracting an eligible species', () => {
+    const ctx = farm()
+    ctx.doc.progress.level = 12
+    for (const id of ['ferramenta-vara-bronze', 'isca-massa']) addItem(ctx.doc.inventory, id, 1)
+    equipFishingGear(ctx.doc, 'isca-massa', ctx.now)
+    const line = cast(ctx)
+    expect(line.bait).toBe('isca-massa')
+    expect(equipFishingGear(ctx.doc, 'ferramenta-vara-bronze', ctx.now)).toBe('casting')
+    expect(equipFishingGear(ctx.doc, 'isca-massa', ctx.now)).toBe('casting')
+    expect(ctx.doc.tools.tiers.vara).toBe(0)
+    expect(reelPerfect(ctx, line).landed).toBe(true)
+    expect(countOf(ctx.doc.inventory, 'isca-massa')).toBe(0)
+    expect(equipFishingGear(ctx.doc, 'ferramenta-vara-bronze', ctx.now)).toBeNull()
+    expect(ctx.doc.tools.tiers.vara).toBe(1)
   })
 })

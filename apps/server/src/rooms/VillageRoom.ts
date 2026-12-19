@@ -17,6 +17,10 @@ import {
   VILLAGE_PIECE,
   VILLAGE_ROOM_MAX_PLAYERS,
   buySeedAtStall,
+  buyFishingGear,
+  equipFishingGear,
+  giveFirstCan,
+  type FishingGearReply,
   isForgeTool,
   isSmeltableOre,
   isSmeltPlaceKind,
@@ -132,6 +136,8 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     this.state.donated = villageDocOf(this.deps.store).donated
     this.setSimulationInterval(() => this.tickNpcs(), NPC_TICK_MS)
     this.onMessage(VILLAGE_MSG.talk, (client, message) => this.onTalk(client, message))
+    this.onMessage(VILLAGE_MSG.buyFishingGear, (client, message) => this.onFishingGear(client, message, 'buy'))
+    this.onMessage(VILLAGE_MSG.equipFishingGear, (client, message) => this.onFishingGear(client, message, 'equip'))
     this.onMessage(VILLAGE_MSG.stallSell, (client, message) => this.onStallSell(client, message))
     this.onMessage(VILLAGE_MSG.stallBuy, (client, message) => this.onStallBuy(client, message))
     this.onMessage(VILLAGE_MSG.donate, (client, message) => this.onDonate(client, message))
@@ -227,9 +233,45 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     if (!doc) return
     const tip = message.tip ?? false
     if (typeof tip !== 'boolean' || (tip && message.npc !== 'ana')) return
-    const line = this.npcs.talk(message.npc, { x: farmer.x, y: farmer.y }, this.deps.now(), doc.story.seen, tip)
-    if (message.npc === 'ana' && typeof line === 'number') this.deps.store.markPlayerDirty(doc.id)
-    client.send(VILLAGE_MSG.said, { npc: message.npc, line, tip } satisfies NpcSaidReply)
+    // The can replaces the normal line. Only advance the tale if it was actually heard.
+    const seen = [...doc.story.seen]
+    const line = this.npcs.talk(message.npc, { x: farmer.x, y: farmer.y }, this.deps.now(), seen, tip)
+    const spokeToAna = message.npc === 'ana' && typeof line === 'number'
+    const primeiraLata = spokeToAna && !tip && giveFirstCan(doc)
+    if (spokeToAna) {
+      if (!primeiraLata) doc.story.seen = seen
+      this.deps.store.markPlayerDirty(doc.id)
+    }
+    client.send(VILLAGE_MSG.said, {
+      npc: message.npc,
+      line,
+      tip,
+      ...(primeiraLata ? { primeiraLata, doc } : {}),
+    } satisfies NpcSaidReply)
+  }
+
+  private onFishingGear(client: VillageClient, message: unknown, action: FishingGearReply['action']): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const session = client.userData
+    if (!farmer || !session || !isRecord(message) || typeof message.itemId !== 'string') return
+    const doc = this.deps.store.getPlayer(session.auth.playerId)
+    if (!doc) return
+    const qty = action === 'equip' ? 1 : message.qty
+    if (typeof qty !== 'number' || !Number.isSafeInteger(qty)) return
+    const now = this.deps.now()
+    const refusal =
+      action === 'buy'
+        ? buyFishingGear(doc, message.itemId, qty, this.npcs.isAtPost('ana', { x: farmer.x, y: farmer.y }, now))
+        : equipFishingGear(doc, message.itemId, now)
+    if (!refusal) this.deps.store.markPlayerDirty(doc.id)
+    client.send(VILLAGE_MSG.fishingGearResult, {
+      action,
+      doc,
+      itemId: message.itemId,
+      qty,
+      serverTime: now,
+      refusal: refusal ?? undefined,
+    } satisfies FishingGearReply)
   }
 
   private onStallSell(client: VillageClient, message: unknown): void {

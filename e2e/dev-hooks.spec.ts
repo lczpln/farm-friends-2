@@ -174,6 +174,7 @@ test('dev: Ana offers Dica alongside Conversar and says a fishing tip (#328)', a
     await owner.waitForFunction(() => window.__ff2world!.bubbleActions().includes('talk'))
     const actions = await owner.evaluate(() => window.__ff2world!.bubbleActions())
     expect(actions).toContain('tip')
+    expect(actions).toContain('fishing-shop')
     const tip = await stillOnPage(owner, () =>
       owner.evaluate((i) => window.__ff2world!.bubblesOnPage()[i]!, actions.indexOf('tip')),
     )
@@ -244,7 +245,8 @@ async function openVillageShop(owner: Page, target: string | { u: number; v: num
         ).jsonValue()
       : target
   if (!spot) throw new Error('Shopkeeper not present')
-  await walkTo(owner, spot.u + 1, spot.v + 1)
+  if (target === 'Ana') await walkTo(owner, spot.u + 1.5, spot.v + 0.3)
+  else await walkTo(owner, spot.u + 1, spot.v + 1)
   await cameraSettled(owner)
   const body = await owner.evaluate(({ u, v }) => window.__ff2world!.tileToPage(u, v), spot)
   await owner.mouse.click(body.x, body.y - ABOVE_FOOT_PX)
@@ -259,6 +261,63 @@ async function pressShopAction(owner: Page) {
   const button = await settled(owner, () => window.__ff2world!.bagActionOnPage(), 0)
   await owner.mouse.click(button.x, button.y)
 }
+
+test('dev: Ana sells one rod and a chosen bait quantity, both usable from the Bolsa (#328)', async ({ newFarmer }) => {
+  test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
+  const tag = unique()
+  const owner = await newFarmer(`Isca${tag}`, `Sitio Peixe ${tag}`)
+  try {
+    expect(await setClockOffset(owner, offsetToBrazilHour(VILLAGE_HOUR))).toBe(200)
+    const errors = await openVillage(owner, 'debug&nivel=12&reis=5000&bolsa=melancia:5')
+    await openVillageShop(owner, 'Ana', 'fishing-shop')
+    const select = async (itemId: string) => {
+      const index = await owner.evaluate(
+        ({ itemId, limit }) => Array.from({ length: limit }, (_, i) => window.__ff2world!.bagItem(i)).indexOf(itemId),
+        { itemId, limit: INVENTORY.bagSlots },
+      )
+      expect(index).toBeGreaterThanOrEqual(0)
+      const cell = await settled(owner, (i) => window.__ff2world!.bagCellOnPage(i), index)
+      await owner.mouse.click(cell.x, cell.y)
+      return index
+    }
+    const rod = 'ferramenta-vara-bronze'
+    const bait = 'isca-viva'
+    const bronze = await select(rod)
+    expect(await owner.evaluate(() => window.__ff2world!.reis())).toBe(5000)
+    await pressShopAction(owner)
+    await owner.waitForFunction((i) => window.__ff2world!.bagStackCount(i) === 1, bronze)
+    expect(await owner.evaluate(() => window.__ff2world!.reis())).toBe(1000)
+    const tab = await settled(owner, (i) => window.__ff2world!.bagTabOnPage(i), 1)
+    await owner.mouse.click(tab.x, tab.y)
+    await owner.waitForFunction(() => window.__ff2world!.bagItem(0) === 'isca-minhoca')
+    const live = await select(bait)
+    const plus = await settled(owner, () => window.__ff2world!.bagQuantityOnPage('plus'), 0)
+    await owner.mouse.click(plus.x, plus.y)
+    expect(await owner.evaluate(() => window.__ff2world!.bagQuantity())).toBe(2)
+    await pressShopAction(owner)
+    await owner.waitForFunction((i) => window.__ff2world!.bagStackCount(i) === 2, live)
+    expect(await owner.evaluate(() => window.__ff2world!.reis())).toBe(994)
+    const bag = await owner.evaluate(() => window.__ff2world!.bagButtonOnPage()!)
+    await owner.mouse.click(bag.x, bag.y)
+    await owner.waitForFunction(
+      () => window.__ff2world!.bagTabOnPage(1) === null && window.__ff2world!.bagItem(0) !== 'isca-minhoca',
+    )
+    await select(rod)
+    await pressShopAction(owner)
+    await owner.waitForFunction((id) => window.__ff2world!.fishingGear()?.rod === id, rod)
+    await select(bait)
+    await pressShopAction(owner)
+    await owner.waitForFunction((id) => window.__ff2world!.fishingGear()?.bait === id, bait)
+    await pressShopAction(owner)
+    await owner.waitForFunction(() => !window.__ff2world!.fishingGear()?.bait)
+    await select('ferramenta-vara')
+    await pressShopAction(owner)
+    await owner.waitForFunction(() => window.__ff2world!.fishingGear()?.rod === 'ferramenta-vara')
+    expect(errors).toEqual([])
+  } finally {
+    await setClockOffset(owner, NO_OFFSET)
+  }
+})
 
 test('dev: Cida upgrades the can, smelts a chosen quantity and takes a hoe order at her board', async ({
   newFarmer,

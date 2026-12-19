@@ -1,3 +1,4 @@
+import { rodItemId, rodOf } from '../fishing/catalogue'
 import { emptyBarn } from '../barn/barn'
 import { emptyLayout } from '../layout/layout'
 import { emptyCoop } from '../coop/coop'
@@ -49,7 +50,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     energy: { current: START_ENERGY_MAX, max: START_ENERGY_MAX, updatedAt: now, sleep: null },
     satisfiedUntil: 0,
     reputation: START_REPUTATION,
-    inventory: [],
+    inventory: [{ itemId: rodItemId(rodOf('bambu')), qty: 1, quality: 0 }],
     chest: [],
     tools: startTools(),
     garden: { ...GARDEN_START },

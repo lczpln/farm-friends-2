@@ -279,48 +279,59 @@ export interface Bait {
   nivel?: number // Only baits with an opening level get a badge (#328).
   source: string
   attracts: Readonly<Record<string, number>> // {fish: weight factor}
-  sizeBonus: number
   price: number // réis per fish landed (bait is spent only on a landed fish); 0 = made on the farm
 }
+export const NO_BAIT: Bait = { id: 'sem-isca', name: 'Sem isca', source: 'none', attracts: {}, price: 0 }
 export const BAITS: readonly Bait[] = [
-  {
-    id: 'minhoca',
-    name: 'Minhoca',
-    nivel: 1,
-    source: 'found when tilling; without bait bites only come slower',
-    attracts: {},
-    sizeBonus: 0,
-    price: 0,
-  },
+  { id: 'minhoca', name: 'Minhoca', nivel: 1, source: 'Ana', attracts: {}, price: 1 },
   {
     id: 'massa',
     name: 'Massa de fubá',
     nivel: 5,
-    source: 'fubá from the monjolo',
+    source: 'Ana',
     attracts: { tilapia: 1.5, piau: 1.5, pacu: 1.5 },
-    sizeBonus: 0.1,
-    price: 0,
+    price: 2,
   },
-  {
-    id: 'fruta',
-    name: 'Isca de fruta',
-    source: 'any fruit',
-    attracts: { pacu: 1.6, piau: 1.5 },
-    sizeBonus: 0.1,
-    price: 0,
-  },
+  { id: 'isca-viva', name: 'Isca viva', nivel: 10, source: 'Ana', attracts: { traira: 2, dourado: 2 }, price: 3 },
   {
     id: 'isca-boa',
     name: 'Isca boa',
     nivel: 18,
-    source: "Tia Lurdinha's fair",
-    attracts: Object.fromEntries(FISH.filter((f) => f.stars >= 3).map((f) => [f.id, 1.5])),
-    sizeBonus: 0.3,
-    price: 60,
+    source: 'Ana',
+    attracts: { pacu: 1.5, tucunare: 1.5, traira: 1.5, dourado: 1.5 },
+    price: 25,
   },
+  { id: 'isca-tucunare', name: 'Isca de tucunaré', nivel: 18, source: 'Ana', attracts: { tucunare: 2.5 }, price: 40 },
+  { id: 'fruta', name: 'Isca de fruta', source: 'any fruit', attracts: { pacu: 1.6, piau: 1.5 }, price: 0 },
 ]
 export const baitOf = (id: string): Bait => BAITS.find((b) => b.id === id)!
-export const NO_BAIT = baitOf('minhoca')
+export const baitItemId = (bait: Bait) => (bait.id.startsWith('isca-') ? bait.id : 'isca-' + bait.id)
+export const rodItemId = (rod: Rod) => (rod.id === 'bambu' ? 'ferramenta-vara' : 'ferramenta-vara-' + rod.id)
+
+export interface FishingOffer {
+  itemId: string
+  name: string
+  nivel: number
+  price: number
+  kind: 'rod' | 'bait'
+}
+
+const ROD_PRICE = { bambu: 0, bronze: 4000, prata: 30000 } as const
+/** Bamboo appears as owned. Gold and fruit are not sold. */
+export const FISHING_SHOP: readonly FishingOffer[] = [
+  ...RODS.flatMap((rod): FishingOffer[] =>
+    rod.id === 'ouro'
+      ? []
+      : [{ itemId: rodItemId(rod), name: rod.name, nivel: rod.nivel, price: ROD_PRICE[rod.id], kind: 'rod' }],
+  ),
+  ...BAITS.flatMap((bait): FishingOffer[] =>
+    bait.nivel === undefined
+      ? []
+      : [{ itemId: baitItemId(bait), name: bait.name, nivel: bait.nivel, price: bait.price, kind: 'bait' }],
+  ),
+]
+export const isRodItem = (id: string) => RODS.some((rod) => rodItemId(rod) === id)
+export const isBaitItem = (id: string) => FISHING_SHOP.some((offer) => offer.kind === 'bait' && offer.itemId === id)
 
 // --- Piracema (real closed season, 1 Nov - 28 Feb) ---
 // Native migratory fish still bite but go back to the water: a released fish gives XP, counts in the album and for

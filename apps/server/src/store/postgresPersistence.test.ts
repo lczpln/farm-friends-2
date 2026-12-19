@@ -45,6 +45,30 @@ describe('Postgres persistence', () => {
     expect(reloaded.getWorldDoc(VILLAGE_KEY)).toEqual({ v: 1 })
   })
 
+  it('materialises a legacy rod once across boot, flush and reload, even with a full bag', async () => {
+    const old = samplePlayerDoc('fisher')
+    old.tools.tiers.vara = 1
+    old.inventory = Array.from({ length: 20 }, (_, i) => ({ itemId: 'item-' + i, qty: 1, quality: 0 }))
+    await insertPlayerRows(db, old)
+    await db
+      .insert(playerDocs)
+      .values({ playerId: old.id, version: 28, doc: { ...old, v: 28 } as unknown as typeof old })
+    const store = new GameStore(createPostgresPersistence(db))
+    await store.hydrate()
+    const doc = store.getPlayer(old.id)!
+    expect(doc.inventory).toEqual([
+      ...old.inventory,
+      { itemId: 'ferramenta-vara', qty: 1, quality: 0 },
+      { itemId: 'ferramenta-vara-bronze', qty: 1, quality: 0 },
+    ])
+    expect(doc.tools.tiers.vara).toBe(1)
+    store.markPlayerDirty(old.id)
+    await store.flush()
+    const reloaded = new GameStore(createPostgresPersistence(db))
+    await reloaded.hydrate()
+    expect(reloaded.getPlayer(old.id)).toEqual(doc)
+  })
+
   it('reloads purchased decoration stacks and the exact balance after a flush (#280)', async () => {
     const doc = samplePlayerDoc('decor')
     await insertPlayerRows(db, doc)
@@ -64,7 +88,10 @@ describe('Postgres persistence', () => {
     const reloaded = new GameStore(createPostgresPersistence(db))
     await reloaded.hydrate()
     const saved = reloaded.getPlayer(doc.id)!
-    expect(saved.inventory).toEqual([{ itemId: id, quality: 0, qty: 2 }])
+    expect(saved.inventory).toEqual([
+      { itemId: 'ferramenta-vara', quality: 0, qty: 1 },
+      { itemId: id, quality: 0, qty: 2 },
+    ])
     expect(saved.wallet.reis).toBe(5)
   })
 

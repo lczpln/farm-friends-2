@@ -58,15 +58,18 @@ describe('level unlocks', () => {
     const bronze = { kind: 'rod', rodId: 'bronze' }
     const silver = { kind: 'rod', rodId: 'prata' }
     const dough = { kind: 'bait', baitId: 'massa' }
+    const live = { kind: 'bait', baitId: 'isca-viva' }
+    const lure = { kind: 'bait', baitId: 'isca-tucunare' }
     const goodBait = { kind: 'bait', baitId: 'isca-boa' }
     const rapids = { kind: 'spot', spotId: 'corredeira' }
     const pond = { kind: 'spot', spotId: 'lagoa' }
     expect(fishing(7, 8)).toEqual([])
     expect(fishing(11, 12)).toEqual([bronze, pond])
-    expect(fishing(17, 18)).toEqual([goodBait])
+    expect(fishing(9, 10)).toEqual([live])
+    expect(fishing(17, 18)).toEqual([goodBait, lure])
     expect(fishing(23, 24)).toEqual([silver])
-    expect(fishing(1, 24)).toEqual([bronze, silver, dough, goodBait, rapids, pond])
-    expect(fishing(0, 60)).toEqual([bronze, silver, dough, goodBait, rapids, pond])
+    expect(fishing(1, 24)).toEqual([bronze, silver, dough, live, goodBait, lure, rapids, pond])
+    expect(fishing(0, 60)).toEqual([bronze, silver, dough, live, goodBait, lure, rapids, pond])
   })
 
   it('is empty for a level that opens nothing', () => {

@@ -15,7 +15,7 @@ import type { ScreenPoint } from '../kit/FlyingIcons'
 import { Sparks } from '../kit/Sparks'
 import { SunRays } from './SunRays'
 import { centreInkOn } from '../textInk'
-import { UnlockBadge } from './UnlockBadge'
+import { shopUnlock, UnlockBadge } from './UnlockBadge'
 import { fitUnlockStack, unlockRows } from './unlockRows'
 
 const FULL_RING_KEY = 'nivel-anel-cheio'
@@ -80,6 +80,7 @@ export class LevelUpCelebration {
   private readonly sparks: Sparks
   private readonly feetSparks: Sparks
   private readonly badges: UnlockBadge[] = []
+  private reducedMotion = false
   private phase: Phase = 'idle'
   private armed?: Gain
   private queued?: Gain
@@ -173,19 +174,31 @@ export class LevelUpCelebration {
 
   private start({ from, to, at }: Gain): void {
     const unlocks = levelUnlocks(from, to, at)
-    unlocks.forEach((unlock, i) => (this.badges[i] ??= new UnlockBadge(this.scene)).show(unlock))
+    this.reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
+    unlocks.forEach((unlock, i) => (this.badges[i] ??= new UnlockBadge(this.scene)).show(unlock, this.reducedMotion))
     this.shown = { to, unlocks, ...this.unlockLayout(this.badges.slice(0, unlocks.length), to) }
     const { centre } = this.shown
     this.phase = 'showing'
     this.catcher.setInteractive()
     this.stage.audio.play(SOUND.levelUp)
+    if (this.reducedMotion) {
+      this.stage.hud.setMedalAway(true)
+      this.veil.setAlpha(LEVEL_UP.veilAlpha).setVisible(true)
+      this.setNumber(String(to))
+      this.medal.setPosition(centre.x, centre.y).setScale(LEVEL_UP.medalScale).setVisible(true)
+      this.showTitle(to, centre)
+      this.shown.slots.forEach(({ x, y }, i) => this.badges[i]!.container.setPosition(x, y).setScale(this.shown!.scale))
+      this.leaveTimer = this.scene.time.delayedCall(LEVEL_UP.reveal.reducedHoldMs, () => this.leave())
+      return
+    }
     this.fadeVeil(LEVEL_UP.veilAlpha)
     this.flyMedalIn(from, to, centre)
     this.celebrateFarmer()
     unlocks.forEach((unlock, i) => this.popUnlock(unlock, i, centre))
     const lastPop = unlocks.length > 0 ? LEVEL_UP.unlockFirstMs + unlocks.length * LEVEL_UP.unlockEveryMs : 0
     const settled = Math.max(lastPop + LEVEL_UP.unlockPopMs, LEVEL_UP.rollAtMs + LEVEL_UP.rollPopMs)
-    this.leaveTimer = this.scene.time.delayedCall(settled + LEVEL_UP.holdMs, () => this.leave())
+    const mysteries = unlocks.filter(shopUnlock).length
+    if (!mysteries) this.leaveTimer = this.scene.time.delayedCall(settled + LEVEL_UP.holdMs, () => this.leave())
   }
 
   /** The medal leaves the HUD and grows in the middle; the sunflower opens; the number rolls over. */
@@ -248,6 +261,10 @@ export class LevelUpCelebration {
     const y = centre.y + medalHalf + LEVEL_UP.titleGap + height / 2
     // Its top left on a whole pixel: the face keeps all its glyph columns.
     this.title.setPosition(Math.round(centre.x - width / 2) + width / 2, Math.round(y - height / 2) + height / 2)
+    if (this.reducedMotion) {
+      this.title.setVisible(true)
+      return
+    }
     this.title.setScale(0).setVisible(true)
     this.scene.tweens.add({
       targets: this.title,
@@ -287,14 +304,35 @@ export class LevelUpCelebration {
       delay: LEVEL_UP.unlockFirstMs + i * LEVEL_UP.unlockEveryMs,
       duration: LEVEL_UP.unlockPopMs,
       ease: 'Back.easeOut',
-      onStart: () => this.stage.audio.play(SOUND.confirm, LEVEL_UP.unlockSteps[i] ?? 0),
+      onStart: () => {
+        if (!shopUnlock(unlock)) this.stage.audio.play(SOUND.confirm, LEVEL_UP.unlockSteps[i] ?? 0)
+      },
+      onComplete: () => {
+        if (i === this.shown!.unlocks.length - 1) this.revealItems()
+      },
     })
+  }
+
+  /** Wait until every badge is in place, so a late arrival cannot cover a reveal. */
+  private revealItems(): void {
+    const { waitMs, staggerMs, liftMs, tagMs } = LEVEL_UP.reveal
+    let delay = waitMs
+    this.shown!.unlocks.forEach((unlock, i) => {
+      if (!shopUnlock(unlock)) return
+      this.badges[i]!.release(delay, () => this.stage.audio.play(SOUND.confirm, LEVEL_UP.unlockSteps[i] ?? 0))
+      delay += staggerMs
+    })
+    if (delay > waitMs)
+      this.leaveTimer = this.scene.time.delayedCall(delay - staggerMs + liftMs + tagMs + LEVEL_UP.holdMs, () =>
+        this.leave(),
+      )
   }
 
   /** A tap: whatever is still on its way lands at once, and the show goes home. */
   private hurry(): void {
     if (this.phase !== 'showing' || !this.shown) return
     this.leaveTimer?.remove()
+    if (this.reducedMotion) return this.leave()
     const centre = this.shown.centre
     this.scene.tweens.killTweensOf([this.medal, this.number, this.numberShadow, this.title])
     this.medal.setPosition(Math.round(centre.x), Math.round(centre.y)).setScale(LEVEL_UP.medalScale)
@@ -305,6 +343,7 @@ export class LevelUpCelebration {
     this.shown.unlocks.forEach((_, i) => {
       const badge = this.badges[i]!
       this.scene.tweens.killTweensOf(badge.container)
+      badge.finishReveal()
       const slot = this.shown!.slots[i]!
       badge.container.setPosition(slot.x, slot.y).setScale(this.shown!.scale)
     })
@@ -315,6 +354,16 @@ export class LevelUpCelebration {
   private leave(): void {
     if (this.phase !== 'showing' || !this.shown) return
     this.phase = 'leaving'
+    if (this.reducedMotion) {
+      this.shown.unlocks.forEach((unlock, i) => {
+        this.badges[i]!.hide()
+        if (unlock.kind === 'plot') this.stage.garden()?.levelOpened()
+      })
+      this.title.setVisible(false)
+      this.veil.setVisible(false)
+      this.medalHome()
+      return
+    }
     const count = this.shown.unlocks.length
     for (let i = 0; i < count; i++) this.sendHome(this.badges[i]!, i)
     this.scene.tweens.add({ targets: this.title, scale: 0, duration: LEVEL_UP.titlePopMs, ease: 'Quad.easeIn' })
@@ -392,7 +441,7 @@ export class LevelUpCelebration {
 
   private medalHome(): void {
     this.medal.setVisible(false)
-    this.stage.hud.setMedalAway(false, LEVEL_UP.land)
+    this.stage.hud.setMedalAway(false, this.reducedMotion ? undefined : LEVEL_UP.land)
     this.stage.audio.play(SOUND.tap)
     this.catcher.disableInteractive()
     this.phase = 'idle'
