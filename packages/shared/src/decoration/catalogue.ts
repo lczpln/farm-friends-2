@@ -1,0 +1,79 @@
+export type DecorationFamily = 'Pequenos' | 'Médios' | 'Grandes' | 'Sazonais' | 'Feira'
+export type DecorationSeason = 'natal' | 'festa-junina' | 'carnaval'
+export type DecorationEffect = 'mexe' | 'som' | 'toque' | 'luz'
+
+function piece<Id extends string>(
+  id: Id,
+  name: string,
+  family: DecorationFamily,
+  nivel: number,
+  reis: number,
+  effects: readonly DecorationEffect[] = [],
+  season?: DecorationSeason,
+) {
+  return { id, name, family, nivel, reis, effects, season, fairOnly: family === 'Feira' } as const
+}
+
+/**
+ * Fixed prices from #205. The early six, seasonal and fair pieces kept their original prices when the
+ * others moved up to Nível 60. The effects include the taps and night lights detailed in #283.
+ */
+export const DECORATION = [
+  piece('canteiro-de-margaridas', 'canteiro de margaridas', 'Pequenos', 2, 20, ['mexe']),
+  piece('vaso-de-flor', 'vaso de flor', 'Pequenos', 3, 40),
+  piece('placa-com-nome', 'placa com nome', 'Pequenos', 5, 100),
+  piece('banco', 'banco', 'Pequenos', 6, 120),
+  piece('galo-cata-vento', 'galo cata-vento', 'Pequenos', 7, 160, ['mexe']),
+  piece('lampiao', 'lampião', 'Pequenos', 8, 250),
+  piece('pilha-de-lenha', 'pilha de lenha', 'Pequenos', 14, 1_400),
+  piece('fardo-de-feno', 'fardo de feno', 'Pequenos', 17, 2_500),
+  piece('balaio-de-frutas', 'balaio de frutas', 'Pequenos', 20, 4_300),
+  piece('filtro-de-barro', 'filtro de barro', 'Pequenos', 23, 7_300),
+  piece('sino-de-vento', 'sino de vento', 'Pequenos', 31, 14_000, ['som', 'toque']),
+  piece('casinha-de-joao-de-barro', 'casinha de joão-de-barro', 'Pequenos', 32, 15_000, ['mexe']),
+  piece('varal-de-roupas', 'varal de roupas', 'Pequenos', 38, 22_000, ['mexe']),
+  piece('bebedouro-de-passarinho', 'bebedouro de passarinho', 'Pequenos', 39, 23_000, ['mexe']),
+  piece('radio-de-pilha', 'rádio de pilha', 'Pequenos', 40, 24_000, ['toque', 'som']),
+
+  piece('carrinho-de-mao', 'carrinho de mão', 'Médios', 41, 100_000),
+  piece('rede', 'rede', 'Médios', 42, 110_000, ['mexe', 'toque']),
+  piece('cadeira-de-balanco', 'cadeira de balanço', 'Médios', 43, 110_000, ['toque']),
+  piece('espantalho-enfeitado', 'espantalho enfeitado', 'Médios', 44, 120_000),
+  piece('balanco-de-pneu', 'balanço de pneu', 'Médios', 46, 130_000, ['mexe', 'toque']),
+  piece('mesa-com-toalha-xadrez', 'mesa com toalha xadrez', 'Médios', 47, 140_000),
+  piece('caramanchao', 'caramanchão', 'Médios', 48, 140_000),
+  piece('carroca-enfeitada', 'carroça enfeitada', 'Médios', 49, 150_000),
+  piece('lagoinha-com-patos', 'lagoinha com patos', 'Médios', 50, 160_000, ['mexe', 'som', 'toque']),
+  piece('ipe-amarelo', 'ipê-amarelo', 'Médios', 51, 170_000, ['mexe']),
+  piece('fonte', 'fonte', 'Médios', 52, 170_000),
+  piece('oratorio', 'oratório', 'Médios', 53, 180_000, ['luz']),
+
+  piece('moinho-de-vento', 'moinho de vento', 'Grandes', 54, 720_000),
+  piece('gazebo', 'gazebo', 'Grandes', 55, 760_000),
+  piece('carro-de-boi', 'carro de boi', 'Grandes', 56, 800_000, ['mexe']),
+  piece('roda-d-agua', "roda d'água", 'Grandes', 57, 840_000),
+  piece('casa-na-arvore', 'casa na árvore', 'Grandes', 58, 880_000, ['toque']),
+  piece('capela-de-quintal', 'capela de quintal', 'Grandes', 59, 920_000),
+  piece('mirante', 'mirante', 'Grandes', 60, 970_000, ['toque']),
+
+  piece('bandeirinhas', 'bandeirinhas', 'Sazonais', 5, 450, [], 'festa-junina'),
+  piece('fogueira', 'fogueira', 'Sazonais', 10, 2_500, [], 'festa-junina'),
+  piece('presepio', 'presépio', 'Sazonais', 10, 2_500, [], 'natal'),
+  piece('guirlanda', 'guirlanda', 'Sazonais', 4, 350, [], 'natal'),
+  piece('arco-de-serpentina', 'arco de serpentina', 'Sazonais', 6, 600, [], 'carnaval'),
+  piece('balao-de-enfeite', 'balão de enfeite', 'Sazonais', 7, 800, [], 'festa-junina'),
+  piece('arvore-de-natal', 'árvore de Natal', 'Sazonais', 8, 1_200, ['mexe', 'luz'], 'natal'),
+
+  // The order of the fair's eight-week rotation (#281).
+  piece('galo-de-barro', 'galo de barro', 'Feira', 4, 350, ['som']),
+  piece('fitas-do-bonfim', 'fitas do Bonfim', 'Feira', 5, 450, ['mexe']),
+  piece('boneca-de-pano', 'boneca de pano', 'Feira', 6, 600),
+  piece('tapete-de-fuxico', 'tapete de fuxico', 'Feira', 7, 800),
+  piece('carranca', 'carranca', 'Feira', 8, 1_200),
+  piece('mobile-de-garrafas', 'móbile de garrafas', 'Feira', 9, 1_600, ['mexe']),
+  piece('lanterna-de-papel', 'lanterna de papel', 'Feira', 11, 3_000, ['luz']),
+  piece('viola-caipira', 'viola caipira', 'Feira', 12, 4_500, ['toque', 'som']),
+] as const
+
+export type Decoration = (typeof DECORATION)[number]
+export type DecorationId = Decoration['id']
