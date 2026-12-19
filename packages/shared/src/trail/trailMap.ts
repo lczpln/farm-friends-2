@@ -139,8 +139,12 @@ export function buildTrailMap(
 
   for (const { gate, u } of plan.gates) addGate(map, plan, gate, u)
   addFence(map, plan)
-  map.addPieces([[TRAIL_PIECE.villageSign, plan.villageU + 3.4, plan.laneV + laneTiles + 0.6]])
-  map.addPieces(decor(plan, walk.areas))
+  // The inner grass corner on the left of the village road stays clear of the foreground canopy.
+  const signInset = 2.1
+  const signU = plan.villageU - signInset
+  const signV = plan.laneV + laneTiles + signInset
+  map.addPieces([[TRAIL_PIECE.villageSign, signU, signV]])
+  map.addPieces(decor(plan, walk.areas, signU, signV))
   for (const rect of blockedRects(plan)) map.addCollision(rect)
 
   const own = plan.gates.find(({ gate }) => gate.kind === TRAIL_GATE_KIND.own)
@@ -238,11 +242,17 @@ function blockedRects(plan: TrailPlan): CellRect[] {
 }
 
 /** The biome forest off the walkable ground and a few grass pieces on it, the same on every build. */
-function decor(plan: TrailPlan, areas: readonly CellRect[]): Placed[] {
+function decor(plan: TrailPlan, areas: readonly CellRect[], signU: number, signV: number): Placed[] {
   const placed: Placed[] = []
   const { treeClearBackTiles: back, treeClearFrontTiles: front } = TRAIL_LAYOUT
-  const nearWalk = (u: number, v: number) =>
-    areas.some((rect) => u > rect.u0 - back && u < rect.u1 + 1 + front && v > rect.v0 - back && v < rect.v1 + 1 + front)
+  // Reserve the sign’s cell for canopy clearance only. It remains outside the walkable road.
+  const su = Math.floor(signU)
+  const sv = Math.floor(signV)
+  const clearings = [...areas, { u0: su, u1: su, v0: sv, v1: sv }]
+  const nearClearing = (u: number, v: number) =>
+    clearings.some(
+      (rect) => u > rect.u0 - back && u < rect.u1 + 1 + front && v > rect.v0 - back && v < rect.v1 + 1 + front,
+    )
   const biomeAtU = (u: number) =>
     plan.stretches.find((stretch) => u >= stretch.u0 && u <= stretch.u1 + 1)?.biome ?? BLOCK_ORDER[0]!
   const step = TRAIL_LAYOUT.treeSpacingTiles
@@ -251,7 +261,7 @@ function decor(plan: TrailPlan, areas: readonly CellRect[]): Placed[] {
       const noise = cellNoise(Math.round(u * 10), Math.round(v * 10))
       const ju = u + ((noise % 7) - 3) / 8
       const jv = v + (((noise >> 3) % 7) - 3) / 8
-      if (nearWalk(ju, jv)) continue
+      if (nearClearing(ju, jv)) continue
       const forest = TRAIL_BIOME_PIECES[biomeAtU(ju)].forest
       placed.push([forest[noise % forest.length]!, ju, jv])
     }

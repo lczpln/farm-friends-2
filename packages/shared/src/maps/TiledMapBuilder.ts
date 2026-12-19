@@ -95,6 +95,11 @@ export class TiledMapBuilder {
     return this.tileByFrame.has(frame)
   }
 
+  /** Keep the id of a removed piece out of use when later ids are persisted. */
+  reserveObjectId(): void {
+    this.nextObjectId++
+  }
+
   addPieces(placed: readonly Placed[]): void {
     for (const piece of placed) this.pieces.push(this.pieceObject(piece))
   }

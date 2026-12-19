@@ -197,8 +197,8 @@ const GATE_PIECES: readonly Placed[] = [
 const ROAD_OUT: CellRect = { u0: GATE.u0, v0: MAP_SIZE_TILES, u1: GATE.u1, v1: MAP_SIZE_TILES + BORDER_TILES - 1 }
 /** Where a player coming from a farm appears, a few steps inside the gate, so the first look is the village. */
 const ARRIVAL_TILE = [29, 28.5] as const
-/** The signpost inside the gate reads the way home (painted on the piece). */
-const HOME_SIGN: Placed = ['placa-fazenda', 31.4, 30.6]
+/** The sign just inside the gate names the village. */
+const VILLAGE_SIGN: Placed = ['placa-vila', 31.4, 30.6]
 /**
  * Border cells this close to the village's edge get only low plants, so the canopy never covers the village. Tall
  * crowns reach up the screen, so the two edges nearest the camera (bottom left and bottom right) keep them farther.
@@ -390,7 +390,7 @@ function writeMap(): void {
   const buildings = BUILDINGS.map(([piece]) => piece)
   const village = [
     ...GATE_PIECES,
-    HOME_SIGN,
+    VILLAGE_SIGN,
     ...buildings,
     ...DRESSING,
     ...LAMPS,

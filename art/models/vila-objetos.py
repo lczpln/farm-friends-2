@@ -7,6 +7,7 @@
 - "chafariz": the square's fountain: a round stone basin with water and a spout pillar.
 - "placa-fazenda" / "placa-vila": signposts whose board carries the place name, painted on in the piece's drawn
   part (critic, 2026-12-09): one board wide enough for "FAZENDA", one tall enough for "VILA DO" over "SINO".
+- "placa-vila-trilha": the arrow to the village, seen on the other diagonal on the trail.
 - "poste": a rural street lamp for the squares (critic, 2026-12-10): a wooden post with a short arm and a hanging
   lantern whose glass is lit (the game adds its light pool at night, PIECE_LIGHTS).
 
@@ -21,7 +22,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import art_box, art_cone, art_sphere, export, lathe, lathe_at, material, prism, reset  # noqa: E402
 
 OUT = {"banca": "banca-feira.glb", "mural": "mural.glb", "banco": "banco.glb", "chafariz": "chafariz.glb",
-       "placa-fazenda": "placa-fazenda.glb", "placa-vila": "placa-vila.glb", "poste": "poste.glb"}
+       "placa-fazenda": "placa-fazenda.glb", "placa-vila": "placa-vila.glb",
+       "placa-vila-trilha": "placa-vila-trilha.glb", "poste": "poste.glb"}
 
 # The street lamp (art px at density 1): post height above its stone foot, arm length, lantern glass size.
 LAMP_POST_H = 30.0
@@ -34,7 +36,8 @@ AWNING_FRONT_Y = 36.0
 AWNING_VALANCE = 3.0
 
 # Name boards: (width, height, bottom) in art px at density 1. The drawn letters in the pieces fit these.
-NAME_BOARDS = {"placa-fazenda": (58.0, 11.0, 9.0), "placa-vila": (56.0, 25.0, 8.0)}
+NAME_BOARDS = {"placa-fazenda": (58.0, 11.0, 9.0), "placa-vila": (56.0, 25.0, 8.0),
+               "placa-vila-trilha": (56.0, 25.0, 8.0)}
 
 
 def object_name():
@@ -130,7 +133,13 @@ def placa_nome(name):
     post_h = bottom + h + 2
     for sx in (-w / 2 + 4, w / 2 - 4):
         art_box(f"post{sx}", (2.5, post_h, 2.5), (sx, post_h / 2, 0), slot("madeira-escura"))
-    art_box("placa", (w, h, 1.5), (0, bottom + h / 2, 1.6), slot("tabuas"))
+    centre = (0, bottom + h / 2, 1.6)
+    if name == "placa-vila-trilha":
+        x, y = w / 2, h / 2
+        profile = [(-x, -y), (x, -y), (x, y), (-x, y), (-x, 20), (-x - 19, 0), (-x, -20)]
+        prism("placa", profile, 1.5, slot("tabuas"), centre=centre)
+    else:
+        art_box("placa", (w, h, 1.5), centre, slot("tabuas"))
 
 
 def poste():

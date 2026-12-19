@@ -83,7 +83,7 @@ export const TRAIL_PIECE = {
   farmSign: 'placa-fazenda',
   mailbox: 'caixa-correio',
   fence: 'cerca-curta',
-  villageSign: 'placa-vila',
+  villageSign: 'placa-vila-trilha',
 } as const
 
 /** One grass piece in this many walkable grass cells, picked by cell noise (out of 1000). */
