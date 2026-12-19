@@ -1,0 +1,7 @@
+{
+ "id": "mirante",
+ "label": "Mirante",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "mirante", "fit": true}
+}

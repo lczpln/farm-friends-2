@@ -1,0 +1,7 @@
+{
+ "id": "gazebo",
+ "label": "Gazebo",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "gazebo", "fit": true}
+}

@@ -1,0 +1,7 @@
+{
+ "id": "moinho-de-vento",
+ "label": "Moinho de vento",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "moinho-de-vento", "fit": true}
+}

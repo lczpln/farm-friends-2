@@ -1,0 +1,7 @@
+{
+ "id": "capela-de-quintal",
+ "label": "Capela de quintal",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "capela-de-quintal", "fit": true}
+}

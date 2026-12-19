@@ -1,0 +1,7 @@
+{
+ "id": "roda-d-agua",
+ "label": "Roda d'água",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "roda-d-agua", "fit": true}
+}
