@@ -4,12 +4,31 @@ import { GARDEN_STEPS } from '../farming/garden'
 import { levelUnlocks } from './unlocks'
 
 describe('level unlocks', () => {
-  it('lists the seeds of the levels crossed, then the energy bar growing, then the garden', () => {
+  it('lists seeds, fishing, energy growth and the garden in order', () => {
     expect(levelUnlocks(4, 5)).toEqual([
       { kind: 'seed', seedId: 'semente-melancia' },
+      { kind: 'bait', baitId: 'massa' },
+      { kind: 'spot', spotId: 'corredeira' },
       { kind: 'energy', amount: ENERGY_MAX_STEP },
       { kind: 'plot', steps: 1 },
     ])
+  })
+
+  it('opens fishing gear and water once, skipping starting items, letters and post-beta gear', () => {
+    const fishing = (from: number, to: number) =>
+      levelUnlocks(from, to).filter((u) => u.kind === 'rod' || u.kind === 'bait' || u.kind === 'spot')
+    const bronze = { kind: 'rod', rodId: 'bronze' }
+    const silver = { kind: 'rod', rodId: 'prata' }
+    const dough = { kind: 'bait', baitId: 'massa' }
+    const goodBait = { kind: 'bait', baitId: 'isca-boa' }
+    const rapids = { kind: 'spot', spotId: 'corredeira' }
+    const pond = { kind: 'spot', spotId: 'lagoa' }
+    expect(fishing(7, 8)).toEqual([])
+    expect(fishing(11, 12)).toEqual([bronze, pond])
+    expect(fishing(17, 18)).toEqual([goodBait])
+    expect(fishing(23, 24)).toEqual([silver])
+    expect(fishing(1, 24)).toEqual([bronze, silver, dough, goodBait, rapids, pond])
+    expect(fishing(0, 60)).toEqual([bronze, silver, dough, goodBait, rapids, pond])
   })
 
   it('is empty for a level that opens nothing', () => {

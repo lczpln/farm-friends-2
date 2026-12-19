@@ -43,14 +43,18 @@ import {
   type RodId,
   type SpotId,
 } from '@ff2/shared'
+import { day } from '../crops/items-catalogue'
 import { isMain, reportCheck, scriptArgs } from '../lib/cli'
 import { fixed, general, percent } from '../lib/pyFormat'
 
 // --- Fixed inputs from the other design docs ---
 /** Farming réis per energy of the newest crop at a level: profit / (plant 2 + waterings), crops-balance.md 3. */
-export const FARM_REIS_PER_ENERGY: Readonly<Record<number, number>> = { 1: 3, 8: 28, 18: 307, 30: 1370 }
+// energy-sim.ts --table: at 12 girassol (220 / 3), at 24 morango (1640 / 3). Gold is post-beta.
+export const FARM_REIS_PER_ENERGY: Readonly<Record<number, number>> = { 1: 3, 12: 73, 24: 547, 30: 1370 }
 /** Casual player's income per day at a Nível ("DAY", economy-balance.md; items catalogue's day interpolation). */
-export const CASUAL_DAY: Readonly<Record<number, number>> = { 1: 200, 8: 2_700, 18: 30_000, 30: 120_000 }
+export const CASUAL_DAY: Readonly<Record<number, number>> = Object.fromEntries(
+  RODS.map(({ nivel }) => [nivel, day(nivel)]),
+)
 
 // --- Landing: share of bites a fair player (40+, Normal) lands, by the fish's difficulty stars ---
 export const LAND_RATE_BY_STARS: Readonly<Record<number, number>> = { 1: 0.95, 2: 0.9, 3: 0.8, 4: 0.65, 5: 0.5 }
