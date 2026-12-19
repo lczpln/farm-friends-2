@@ -2,7 +2,7 @@ import { TRAIL_GATE_KIND, type TrailGate } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { NAME_FONT_KEY } from '../constants/entry'
 import { BUBBLE_PAPER_COLOURS } from '../constants/interaction'
-import { GATE_TAG } from '../constants/trail'
+import { GATE_CLOSED, GATE_TAG } from '../constants/trail'
 import { PAPER_PANEL_CORNER, PAPER_PANEL_KEY } from '../constants/ui'
 import { addIcon } from '../ui/icons'
 import { shortName } from './gateTagName'
@@ -54,6 +54,7 @@ export class GateTag {
     anchorX: number,
     anchorY: number,
     depth: number,
+    closed = false,
   ) {
     this.anchorX = Math.round(anchorX)
     this.anchorY = Math.round(anchorY)
@@ -61,7 +62,8 @@ export class GateTag {
     const { padX, padY, rimPx, tailHeight, tailHalf } = GATE_TAG
     const text = scene.add.bitmapText(0, 0, NAME_FONT_KEY, shortName(gate.farm).toLocaleUpperCase('pt-BR'))
     // The owner's name under the farm's, past a fibre rule (Lucas 2026-12-18: show the player and the farm).
-    const owner = scene.add.bitmapText(0, 0, NAME_FONT_KEY, shortName(gate.owner).toLocaleUpperCase('pt-BR'))
+    const label = closed ? GATE_CLOSED.tag(shortName(gate.owner)) : shortName(gate.owner)
+    const owner = scene.add.bitmapText(0, 0, NAME_FONT_KEY, label.toLocaleUpperCase('pt-BR'))
     const { lineGap, ruleHeight } = GATE_TAG
     const c = PAPER_PANEL_CORNER
     const width = Math.max(c * 2, Math.max(text.width, owner.width) + padX * 2)
@@ -88,7 +90,10 @@ export class GateTag {
     let extentLeft = -left + rimPx
     let extentRight = left + width + rimPx
     let extentUp = -top + rimPx
-    if (gate.kind === TRAIL_GATE_KIND.friend) {
+    if (closed) {
+      paper.setTint(GATE_CLOSED.paper)
+      this.drawTailPaper(GATE_CLOSED.tail)
+    } else if (gate.kind === TRAIL_GATE_KIND.friend) {
       const heart = addIcon(scene, left - GATE_TAG.heartOut, badgeY, GATE_TAG.heartIcon)
       parts.push(heart)
       extentLeft = Math.max(extentLeft, -(heart.x - heart.displayWidth * heart.originX))
