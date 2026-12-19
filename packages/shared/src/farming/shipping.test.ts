@@ -3,6 +3,8 @@ import { defaultStarterLook } from '../account'
 import { addItem, countOf } from '../inventory/inventory'
 import { fillBag } from '../inventory/testBag'
 import { createPlayerDoc } from '../player/createPlayerDoc'
+import { orderPay } from '../village/orders'
+import { stallUnitPrice } from '../village/stall'
 import {
   collectShipping,
   isShippingDue,
@@ -32,6 +34,24 @@ function doc() {
 }
 
 describe('shipping box', () => {
+  it.each([
+    ['peixe-pacu', 1800],
+    ['peixe-tucunare', 4300],
+    ['peixe-pintado', 2000],
+  ] as const)('uses the catalogue price of %s for stored fish, the stall and new orders', (itemId, price) => {
+    const d = doc()
+    addItem(d.inventory, itemId, 1)
+    addItem(d.inventory, itemId, 1, 3)
+    expect(stallUnitPrice({ itemId, quality: 0 })).toBe(price / 2)
+    expect(orderPay(itemId, 1)).toBe(price * 1.5)
+    expect(shipItem(d, itemId, 1, 0, EVENING)).toBeNull()
+    expect(shipItem(d, itemId, 1, 3, EVENING)).toBeNull()
+    const expected = price + price * 2.5
+    expect(shippingValue(d)).toBe(expected)
+    expect(collectShipping(d, EVENING + 3 * HOUR)).toBe(expected)
+    expect(d.wallet.reis).toBe(50 + expected)
+  })
+
   it('pays at the next Brasília midnight, not before', () => {
     const d = doc()
     expect(shipItem(d, 'milho', 4, 0, EVENING)).toBeNull()

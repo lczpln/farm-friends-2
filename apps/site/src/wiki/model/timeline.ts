@@ -38,7 +38,7 @@ function levelUpUnlocks(level: number): Unlock[] {
       if (crop) out.push({ icon: unlock.seedId, label: UNLOCK.seed(crop.name) })
     } else if (unlock.kind === 'energy') {
       out.push({ icon: 'energia', label: UNLOCK.energy(unlock.amount, maxEnergyForLevel(level)) })
-    } else {
+    } else if (unlock.kind === 'plot') {
       const step = GARDEN_STEPS.find((candidate) => candidate.level === level)
       if (step) out.push({ icon: 'cerca', label: UNLOCK.garden(step.cols, step.rows, step.plots) })
     }

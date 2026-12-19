@@ -62,6 +62,11 @@ export const LEVEL_UP = {
   /** The whole show holds this long after the last unlock lands, then everything goes home. */
   holdMs: 800,
   /** Unlocks fly to the Bolsa or the energy bar one after another, the medal last. */
+  placeHoldMs: 400,
+  placeFadeMs: 250,
+  rippleY: atDensity(8),
+  rippleScale: 3,
+  rippleSpeed: 2,
   homeMs: 520,
   homeArc: atDensity(20),
   homeEveryMs: 120,

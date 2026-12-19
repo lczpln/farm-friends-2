@@ -313,6 +313,10 @@ export class LevelUpCelebration {
   }
 
   private sendHome(badge: UnlockBadge, i: number): void {
+    if (badge.home === 'place') {
+      badge.fadeInPlace()
+      return
+    }
     if (badge.home === 'garden' && !this.stage.garden()?.signOnScreen()) {
       this.shrinkAway(badge, i)
       return

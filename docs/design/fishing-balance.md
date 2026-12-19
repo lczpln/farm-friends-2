@@ -28,8 +28,8 @@ asserts the rules below and runs as `tools/fish/fish-catalogue.test.ts`). Never 
 | Rod | Nível | Ring | Extra |
 |---|---|---|---|
 | Vara de bambu | 1 (start, free) | normal | the start (Lucas 2026-12-11: rods go bambu, bronze, prata, ouro) |
-| Vara de bronze | 8 | +15 % | opens traíra, dourado |
-| Vara de prata | 18 | +30 % | opens pacu, tucunaré, pintado, arraia |
+| Vara de bronze | 12 | +15 % | opens traíra, dourado |
+| Vara de prata | 24 | +30 % | opens pacu, tucunaré, pintado, arraia |
 | Vara de ouro | 30 | +45 % | opens pirarucu; big fish (80 cm+) bite 2× as often |
 
 ## Spots
@@ -62,8 +62,8 @@ or the lagoa bites there as soon as the river opens (Nível 18). Price is at qua
 | Mandi | comum | rio 0/25, estrada 0/20 | nibble | ★★ | bambu | 15–30 cm | 17 | +0.1 |
 | Traíra | incomum | rio 2/3, estrada 2/3, lagoa 12/20 | strike | ★★★ | bronze | 30–60 cm | 65 | +0.3 |
 | Dourado | raro | rio 1/0, estrada 1/0.5, corredeira 3/1, barco 4/2 | jump | ★★★★ | bronze | 50–100 cm | 175 | +0.5 |
-| Pacu | raro | estrada 3.8/3.8, lagoa 5.5/5.5 | heavy | ★★★ | prata | 30–60 cm | 1200 | +0.3 |
-| Tucunaré | raro | estrada 2.2/0.8, lagoa 3.5/1.5 | strike | ★★★★ | prata | 30–70 cm | 2000 | +0.5 |
+| Pacu | raro | estrada 3.8/3.8, lagoa 5.5/5.5 | heavy | ★★★ | prata | 30–60 cm | 1800 | +0.3 |
+| Tucunaré | raro | estrada 2.2/0.8, lagoa 3.5/1.5 | strike | ★★★★ | prata | 30–70 cm | 4300 | +0.5 |
 | Pintado | raro | barco 3/4 | heavy | ★★★★ | prata | 80–150 cm | 2000 | +0.5 |
 | Arraia | muito raro | barco 0.6/1 | vanish | ★★★★★ | prata | 50–100 cm | 6200 | +0.8 |
 | Pirarucu | lendário | barco 0.08/0.08 | heavy | ★★★★★ | ouro | 150–300 cm | 88000 | +0.8 |
@@ -89,28 +89,33 @@ Odds per landed fish, perfect catches counted:
 | Massa de fubá | 40% | 36% | 17% | 7% | ×1.33 |
 | Isca boa | 36% | 36% | 19% | 8% | ×1.36 |
 
-Prices were lowered 20 % from the first pass so the 15–35 % rule holds with quality counted.
+At Nível 24 the silver rod now competes with morango (#406). Lucas set pacu to 1,800 réis and tucunaré to 4,300
+on 2026-12-18. With today's minimum rods, neither bites on bamboo or bronze. Recheck the income at each tier
+when #399 changes which fish can bite.
 
 ## What it pays: réis per energy (day / night)
 
-A cast costs 2 energy. Quality counted, no bait; the spot's Nível in brackets.
+A cast costs 2 energy. These estimates include quality and use no bait. The spot's Nível is in brackets.
+For the beta rods, `tools/crops/energy-sim.ts --table` gives the newest crop's profit divided by the cost of a
+cycle. At Nível 12 girassol earns 220 / 3 ≈ 73 réis per energy. At Nível 24 morango earns 1,640 / 3 ≈ 547.
+Gold retains the post-beta model's reference until the boat returns.
 
-| Lugar (Nível) | Vara de bambu (Nível 1) | Vara de bronze (Nível 8) | Vara de prata (Nível 18) | Vara de ouro (Nível 30) |
+| Lugar (Nível) | Vara de bambu (Nível 1) | Vara de bronze (Nível 12) | Vara de prata (Nível 24) | Vara de ouro (Nível 30) |
 |---|---|---|---|---|
 | Rio do quintal (1) | 6 / 9 | 7 / 10 | 7 / 10 | 8 / 10 |
-| Rio da estrada (18) | 6 / 8 | 7 / 10 | 46 / 38 | 47 / 39 |
+| Rio da estrada (18) | 6 / 8 | 7 / 10 | 77 / 57 | 79 / 59 |
 | Corredeira (5) | 7 / 7 | 10 / 9 | 10 / 9 | 13 / 10 |
-| Lagoa (12) | 7 / 6 | 11 / 17 | 97 / 97 | 99 / 99 |
+| Lagoa (12) | 7 / 6 | 11 / 17 | 167 / 153 | 171 / 157 |
 | Barco do Seu Zeca (30) | 8 / 10 | 18 / 13 | 151 / 133 | 398 / 339 |
-| Lavoura no Nível da vara | 3 | 28 | 307 | 1370 |
+| Lavoura no Nível da vara | 3 | 73 | 547 | 1370 |
 
 The rule, at the best spot open at the rod's Nível (a friend's or the public one counts):
 
 | Vara | Nível | Melhor lugar aberto | Réis por energia | % da lavoura no nível | XP por energia (% da horta) |
 |---|---|---|---|---|---|
 | Vara de bambu | 1 | Rio do quintal (noite) | 8.8 | 294% | 37% |
-| Vara de bronze | 8 | Corredeira | 9.8 | 35% | 37% |
-| Vara de prata | 18 | Lagoa (noite) | 97.3 | 32% | 39% |
+| Vara de bronze | 12 | Lagoa (noite) | 16.9 | 23% | 38% |
+| Vara de prata | 24 | Lagoa | 166.5 | 30% | 37% |
 | Vara de ouro | 30 | Barco do Seu Zeca | 398.2 | 29% | 42% |
 
 The home river stays a small steady income (better at night: bagre, mandi). A rio casual has about 1.7× the coins on
@@ -118,8 +123,8 @@ days 1–3 at the same level (PR 8's sim with these fish still passes its checks
 
 ## Home spot or public river
 
-With the vara de prata, the public river pays 14.96 % of farming (15 % before the pesca size bonus went, #404) and the lagoa 32 %. Prize fish, one catch in
-N casts:
+With the vara de prata, the public river pays 14.04 % of farming (target 14–22 %) and the lagoa 30.44 %.
+The table gives the average number of casts per prize fish.
 
 | Peixe | Pesqueiro de casa: 1 em N lances | Rio da estrada: 1 em N lances |
 |---|---|---|
@@ -147,27 +152,30 @@ Réis per energy at each rod's best open spot, and the change against minhoca (b
 
 | Isca | Vara de bambu: melhor lugar | Vara de bronze: melhor lugar | Vara de prata: melhor lugar | Vara de ouro: melhor lugar |
 |---|---|---|---|---|
-| Minhoca | 9 (+0%) | 10 (+0%) | 97 (+0%) | 398 (+0%) |
-| Massa de fubá | 9 (+0%) | 10 (+0%) | 111 (+14%) | 311 (-22%) |
-| Isca de fruta | 9 (+1%) | 10 (+0%) | 128 (+31%) | 311 (-22%) |
-| Isca boa (60 réis) | -18 (-307%) | -16 (-264%) | 104 (+7%) | 495 (+24%) |
+| Minhoca | 9 (+0%) | 17 (+0%) | 167 (+0%) | 398 (+0%) |
+| Massa de fubá | 9 (+0%) | 16 (-6%) | 173 (+4%) | 311 (-22%) |
+| Isca de fruta | 9 (+1%) | 17 (+1%) | 202 (+21%) | 311 (-22%) |
+| Isca boa (60 réis) | -18 (-307%) | -6 (-138%) | 201 (+21%) | 495 (+24%) |
 
-The isca boa loses money with the bamboo and iron rods and pays with the best one: a late-game item with one price.
+The isca boa loses money with bamboo and bronze. In the silver rod model, fruta and isca boa raise the lagoon's
+income by about 21 % to roughly 37 % of farming. The 15–35 % target is measured without bait. Check the bait
+gains again when Ana sells the new baits (#328).
 A bait that draws commons can cost money at the boat (massa and fruta draw piau there).
 
 ## Prizes: rare fish are rare and worth it
 
-Price of a ★★★+ fish in energy of farming at its rod's Nível, by rarity: incomum ~2, raro 4–7, muito raro ~20,
-lendário ~65 (about three quarters of a day of a casual's income, before quality: a Perfeito pirarucu is ~1.8 days).
+Each prize is valued at its rod's Nível using the farming reference above and the casual income interpolated
+by `day` in `tools/crops/items-catalogue.ts`. The shipping box prices stored fish at collection, including
+pending stock. Paid receipts and orders already drawn keep their recorded amounts.
 
 | Peixe | Lugar, vara | 1 em N lances | Preço Comum | Energia de lavoura | Dias de renda (DAY) |
 |---|---|---|---|---|---|
-| Traíra | lagoa, bronze | 7 | 65 | 2.3 | 0.02 |
-| Dourado | barco, bronze | 10 | 175 | 6.2 | 0.06 |
-| Pacu | lagoa, prata | 17 | 1200 | 3.9 | 0.04 |
-| Tucunaré | lagoa, prata | 32 | 2000 | 6.5 | 0.07 |
-| Pintado | barco, prata | 15 | 2000 | 6.5 | 0.07 |
-| Arraia | barco, prata | 88 | 6200 | 20.2 | 0.21 |
+| Traíra | lagoa, bronze | 7 | 65 | 0.9 | 0.01 |
+| Dourado | barco, bronze | 10 | 175 | 2.4 | 0.02 |
+| Pacu | lagoa, prata | 17 | 1800 | 3.3 | 0.02 |
+| Tucunaré | lagoa, prata | 32 | 4300 | 7.9 | 0.05 |
+| Pintado | barco, prata | 15 | 2000 | 3.7 | 0.02 |
+| Arraia | barco, prata | 88 | 6200 | 11.3 | 0.07 |
 | Pirarucu | barco, ouro | 385 | 88000 | 64.2 | 0.73 |
 
 ## XP
@@ -211,8 +219,9 @@ be kept, as under the real law.
 | Arraia | pode levar | — |
 | Pirarucu | pode levar | — |
 
-In the piracema fishing pays about half (best open spot: 22 % of farming with the iron rod, 17 % with steel and
-tempered steel), still over the 15 % floor (`--check` asserts it).
+The piracema simulation assigns no sale value to released fish. At the best open spot, bronze still earns
+23.16 % of farming and silver earns 18.09 % (98.94 réis per energy at the lagoa by day). Both clear the
+15 % floor in `--check`.
 
 ## Minigame: rhythm
 

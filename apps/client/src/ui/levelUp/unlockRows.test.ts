@@ -18,8 +18,9 @@ describe('unlock rows', () => {
   })
 
   it('starts a new row when the next tag does not fit the width', () => {
-    // A phone at Nível 5: seed, energy and garden tags, each about 180 px, on 508 px.
-    expect(unlockRows([180, 180, 180], 508, GAP, SPACING).map((p) => p.row)).toEqual([0, 0, 1])
-    expect(unlockRows([180, 180, 180], 508, GAP, SPACING)[2]!.x).toBe(0)
+    // Nível 5 on a 405 px phone: seed, bait, fishing spot, energy and garden.
+    const rows = unlockRows([102, 162, 130, 126, 136], 405 - 64, GAP, SPACING)
+    expect(rows.map((p) => p.row)).toEqual([0, 0, 1, 1, 2])
+    expect(rows[4]!.x).toBe(0)
   })
 })

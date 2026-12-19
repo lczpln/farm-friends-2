@@ -12,13 +12,14 @@ export interface Rod {
   id: RodId
   name: string
   nivel: number // farm level that sells it (bamboo: the starting rod, free)
+  afterBeta?: boolean
   ring: number // ring width factor: divides the escapes
 }
 export const RODS: readonly Rod[] = [
   { id: 'bambu', name: 'Vara de bambu', nivel: 1, ring: 1.0 },
-  { id: 'bronze', name: 'Vara de bronze', nivel: 8, ring: 1.15 },
-  { id: 'prata', name: 'Vara de prata', nivel: 18, ring: 1.3 },
-  { id: 'ouro', name: 'Vara de ouro', nivel: 30, ring: 1.45 },
+  { id: 'bronze', name: 'Vara de bronze', nivel: 12, ring: 1.15 },
+  { id: 'prata', name: 'Vara de prata', nivel: 24, ring: 1.3 },
+  { id: 'ouro', name: 'Vara de ouro', nivel: 30, afterBeta: true, ring: 1.45 },
 ]
 export const rodOf = (id: RodId): Rod => RODS.find((r) => r.id === id)!
 export const rodRank = (id: RodId): number => RODS.findIndex((r) => r.id === id)
@@ -28,6 +29,7 @@ export interface Spot {
   id: SpotId
   name: string
   level: number // Nível that opens it (#404: no pesca craft)
+  byLetter?: boolean
   where: string
 }
 export const SPOTS: readonly Spot[] = [
@@ -35,6 +37,7 @@ export const SPOTS: readonly Spot[] = [
   {
     id: 'estrada',
     name: 'Rio da estrada',
+    byLetter: true,
     level: 18,
     where: 'public, on the map outside the farm; everyone after the bridge repair (Nível 18), every fish at once',
   },
@@ -43,6 +46,7 @@ export const SPOTS: readonly Spot[] = [
   {
     id: 'barco',
     name: 'Barco do Seu Zeca',
+    byLetter: true,
     level: 30,
     where: "village dock, everyone; group boat 2-4 players; Seu Zeca's letter",
   },
@@ -205,7 +209,7 @@ export const FISH: readonly Fish[] = [
     fight: { beatS: 0.9, hits: 6 },
     rod: 'prata',
     size: [30, 60],
-    price: 1200,
+    price: 1800,
     spots: { estrada: [3.8, 3.8], lagoa: [5.5, 5.5] },
     rarity: 'raro',
   },
@@ -217,7 +221,7 @@ export const FISH: readonly Fish[] = [
     fight: { beatS: 1, hits: 6 },
     rod: 'prata',
     size: [30, 70],
-    price: 2000,
+    price: 4300,
     spots: { estrada: [2.2, 0.8], lagoa: [3.5, 1.5] },
     rarity: 'raro',
   },
@@ -272,6 +276,7 @@ export const PERFECT_CATCH_STEPS = 1 // a perfect catch lands one quality higher
 export interface Bait {
   id: string
   name: string
+  nivel?: number // Only baits with an opening level get a badge (#328).
   source: string
   attracts: Readonly<Record<string, number>> // {fish: weight factor}
   sizeBonus: number
@@ -281,6 +286,7 @@ export const BAITS: readonly Bait[] = [
   {
     id: 'minhoca',
     name: 'Minhoca',
+    nivel: 1,
     source: 'found when tilling; without bait bites only come slower',
     attracts: {},
     sizeBonus: 0,
@@ -289,6 +295,7 @@ export const BAITS: readonly Bait[] = [
   {
     id: 'massa',
     name: 'Massa de fubá',
+    nivel: 5,
     source: 'fubá from the monjolo',
     attracts: { tilapia: 1.5, piau: 1.5, pacu: 1.5 },
     sizeBonus: 0.1,
@@ -305,6 +312,7 @@ export const BAITS: readonly Bait[] = [
   {
     id: 'isca-boa',
     name: 'Isca boa',
+    nivel: 18,
     source: "Tia Lurdinha's fair",
     attracts: Object.fromEntries(FISH.filter((f) => f.stars >= 3).map((f) => [f.id, 1.5])),
     sizeBonus: 0.3,
