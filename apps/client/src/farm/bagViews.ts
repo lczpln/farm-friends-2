@@ -7,14 +7,13 @@ import {
   isSellableItem,
   itemInfo,
   priceAtQuality,
-  shippingValue,
   TREE_SEED,
   type ItemStack,
   type PlayerDoc,
   type PlayerCommand,
 } from '@ff2/shared'
 import { SOUND } from '../constants/audio'
-import { BAG_TAB_ICON, COIN_ICON, HUD_TEXT } from '../constants/ui'
+import { BAG_TAB_ICON, HUD_TEXT } from '../constants/ui'
 import type { FarmSession } from './FarmSession'
 import type { BagEntry, BagView } from '../ui/BagPanel'
 import { stackDeal, type Deal } from '../ui/bag/footerDeal'
@@ -106,11 +105,7 @@ export function createFarmBagViews(
   }
   const inBox: BagView = {
     tabIcon: BAG_TAB_ICON.inBox,
-    title: () => {
-      const sum = shippingValue(doc)
-      return sum > 0 ? `${HUD_TEXT.inBox} ${sum}` : HUD_TEXT.inBox
-    },
-    titleIcon: COIN_ICON,
+    title: () => HUD_TEXT.inBox,
     emptyTitle: HUD_TEXT.emptyBox,
     entries: () => stackEntries(doc.shipping.items),
     dealOf: shippingDeal,
