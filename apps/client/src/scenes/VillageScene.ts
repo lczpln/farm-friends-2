@@ -11,6 +11,7 @@ import {
   loadTiledMap,
   readGround,
   vec2,
+  wildSheetOf,
   worldToTile,
   type CharacterLook,
   type CorrectMessage,
@@ -335,6 +336,8 @@ export class VillageScene extends Phaser.Scene {
       this.player.placeAt(at.x, at.y)
     })
     this.interactions = new Interactions(this.map, pieceImages)
+    // Village trees and rocks are scenery, just like those along the trail.
+    for (const piece of this.map.pieces) if (wildSheetOf(piece.piece)) this.interactions.removePiece(piece.id)
     this.mineMouth.takeTaps(this.interactions)
     this.addForgeBoard(pieceImages)
     this.bubbles = new ActionBubbles(this, {
