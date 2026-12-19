@@ -1,0 +1,12 @@
+{
+ "id": "galo-de-barro",
+ "label": "Galo de barro",
+ "size": 32,
+ "outline": {
+  "place": "outside"
+ },
+ "from": {
+  "piece": "galo-de-barro",
+  "fit": true
+ }
+}

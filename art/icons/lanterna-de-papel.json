@@ -1,0 +1,12 @@
+{
+ "id": "lanterna-de-papel",
+ "label": "Lanterna de papel",
+ "size": 32,
+ "outline": {
+  "place": "outside"
+ },
+ "from": {
+  "piece": "lanterna-de-papel",
+  "fit": true
+ }
+}

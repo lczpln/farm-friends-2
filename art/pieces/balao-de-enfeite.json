@@ -1,0 +1,151 @@
+{
+ "id": "balao-de-enfeite",
+ "label": "Balão de enfeite",
+ "density": 2,
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "parts": [
+  {
+   "id": "tabuas",
+   "material": "tabuas",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 15, 0],
+    "union": [
+     {"solid": "box", "size": [20, 6, 19], "at": [0, 3, 0]}
+    ]
+   }
+  },
+  {
+   "id": "madeira-escura",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 15, 0],
+    "union": [
+     {"solid": "box", "size": [4, 88, 4], "at": [0, 44, -8]}
+    ]
+   }
+  },
+  {
+   "id": "madeira",
+   "material": "@madeira",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 15, 0],
+    "union": [
+     {"solid": "box", "size": [4, 4, 22], "at": [0, 87, 0]}
+    ]
+   }
+  },
+  {
+   "id": "fruta",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 15, 0],
+    "union": [
+     {"solid": "cone", "r1": 5, "r2": 21, "h": 28, "at": [0, 58, 5]},
+     {"solid": "tube", "points": [ [6, 44, 5], [11, 31, 5], [8, 20, 5], [12, 12, 5] ], "r": 1.4},
+     {"solid": "tube", "points": [ [4.24, 44, 0.76], [7.78, 31, -2.78], [5.66, 20, -0.66], [8.49, 12, -3.49] ], "r": 1.4}
+    ]
+   }
+  },
+  {
+   "id": "milho",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 15, 0],
+    "union": [
+     {"solid": "cone", "r1": 21, "r2": 3, "h": 12, "at": [0, 78, 5]},
+     {"solid": "tube", "points": [ [6, 44, 5], [21, 72, 5], [3, 84, 5] ], "r": 2},
+     {"solid": "tube", "points": [ [4.24, 44, 9.24], [7.78, 31, 12.78], [5.66, 20, 10.66], [8.49, 12, 13.49] ], "r": 1.4},
+     {"solid": "tube", "points": [ [0, 44, 11], [0, 72, 26], [0, 84, 8] ], "r": 2},
+     {"solid": "tube", "points": [ [-6, 44, 5], [-21, 72, 5], [-3, 84, 5] ], "r": 2},
+     {"solid": "tube", "points": [ [0, 44, -1], [0, 72, -16], [0, 84, 2] ], "r": 2}
+    ]
+   }
+  },
+  {
+   "id": "agua",
+   "material": "@agua",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 15, 0],
+    "union": [
+     {"solid": "tube", "points": [ [4.24, 44, 9.24], [14.85, 72, 19.85], [2.12, 84, 7.12] ], "r": 2},
+     {"solid": "tube", "points": [ [0, 44, 11], [0, 31, 16], [0, 20, 13], [0, 12, 17] ], "r": 1.4},
+     {"solid": "tube", "points": [ [-4.24, 44, 9.24], [-14.85, 72, 19.85], [-2.12, 84, 7.12] ], "r": 2},
+     {"solid": "tube", "points": [ [-4.24, 44, 0.76], [-14.85, 72, -9.85], [-2.12, 84, 2.88] ], "r": 2},
+     {"solid": "tube", "points": [ [4.24, 44, 0.76], [14.85, 72, -9.85], [2.12, 84, 2.88] ], "r": 2}
+    ]
+   }
+  },
+  {
+   "id": "rabanete",
+   "material": "@rabanete",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 15, 0],
+    "union": [
+     {"solid": "tube", "points": [ [-4.24, 44, 9.24], [-7.78, 31, 12.78], [-5.66, 20, 10.66], [-8.49, 12, 13.49] ], "r": 1.4}
+    ]
+   }
+  },
+  {
+   "id": "couve",
+   "material": "@couve",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 15, 0],
+    "union": [
+     {"solid": "tube", "points": [ [-6, 44, 5], [-11, 31, 5], [-8, 20, 5], [-12, 12, 5] ], "r": 1.4}
+    ]
+   }
+  },
+  {
+   "id": "laranja",
+   "material": "@laranja",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 15, 0],
+    "union": [
+     {"solid": "tube", "points": [ [-4.24, 44, 0.76], [-7.78, 31, -2.78], [-5.66, 20, -0.66], [-8.49, 12, -3.49] ], "r": 1.4},
+     {"solid": "cone", "r1": 8, "r2": 8, "h": 5, "at": [0, 43, 5]}
+    ]
+   }
+  },
+  {
+   "id": "flor",
+   "material": "@flor",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 15, 0],
+    "union": [
+     {"solid": "tube", "points": [ [0, 44, -1], [0, 31, -6], [0, 20, -3], [0, 12, -7] ], "r": 1.4}
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "As faces de papel são lisas, separadas por varetas de cor."
+  },
+  {
+   "axis": "chroma",
+   "why": "As faixas amarelas e azuis destacam as emendas do papel de festa."
+  },
+  {
+   "axis": "steps",
+   "why": "As varetas e fitas criam recortes na silhueta do balão."
+  },
+  {
+   "axis": "angles",
+   "why": "As varetas acompanham as faces inclinadas do balão preso ao suporte."
+  }
+ ]
+}

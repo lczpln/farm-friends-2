@@ -1,0 +1,12 @@
+{
+ "id": "boneca-de-pano",
+ "label": "Boneca de pano",
+ "size": 32,
+ "outline": {
+  "place": "outside"
+ },
+ "from": {
+  "piece": "boneca-de-pano",
+  "fit": true
+ }
+}

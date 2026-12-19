@@ -1,0 +1,169 @@
+{
+ "id": "carrinho-de-mao",
+ "label": "Carrinho de mão",
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "A chapa esmaltada tem reflexos largos para destacar as nervuras e os dois rebites."
+  },
+  {"axis": "chroma", "why": "O vermelho da caçamba pintada destaca o carrinho sobre a terra da horta."},
+  {
+   "axis": "angles",
+   "why": "O giro de 21 graus expõe a roda dianteira e separa as duas pegas na vista isométrica."
+  },
+  {
+   "axis": "steps",
+   "why": "As abas da caçamba inclinada sobem em passos de um e dois pixels para preservar a abertura superior."
+  }
+ ],
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "parts": [
+  {
+   "id": "pneu",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "cylinder", "r": 14, "h": 9, "at": [-45, 14, 0], "rot": [90, 0, 0]}],
+    "rot": [0, 21, 0]
+   }
+  },
+  {
+   "id": "aro",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "cylinder", "r": 9, "h": 10, "at": [-45, 14, 0], "rot": [90, 0, 0]}],
+    "rot": [0, 21, 0]
+   }
+  },
+  {
+   "id": "cubo",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "cylinder", "r": 5, "h": 13, "at": [-45, 14, 0], "rot": [90, 0, 0]}],
+    "rot": [0, 21, 0]
+   }
+  },
+  {
+   "id": "eixo",
+   "material": "@ardosia",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "cylinder", "r": 3, "h": 29, "at": [-45, 14, 0], "rot": [90, 0, 0]}],
+    "rot": [0, 21, 0]
+   }
+  },
+  {
+   "id": "longarinas",
+   "material": "@madeira",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "tube", "r": 3, "points": [[-48, 14, -9], [-13, 20, -12], [58, 40, -19]]},
+     {"solid": "tube", "r": 3, "points": [[-48, 14, 9], [-13, 20, 12], [58, 40, 19]]}
+    ],
+    "rot": [0, 21, 0]
+   }
+  },
+  {
+   "id": "pegas",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "tube", "r": 3.5, "points": [[43, 36, -17], [59, 40, -19]]},
+     {"solid": "tube", "r": 3.5, "points": [[43, 36, 17], [59, 40, 19]]}
+    ],
+    "rot": [0, 21, 0]
+   }
+  },
+  {
+   "id": "pes",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "tube", "r": 2.5, "points": [[2, 23, -12], [10, 2, -14], [20, 2, -14], [22, 29, -14]]},
+     {"solid": "tube", "r": 2.5, "points": [[2, 23, 12], [10, 2, 14], [20, 2, 14], [22, 29, 14]]}
+    ],
+    "rot": [0, 21, 0]
+   }
+  },
+  {
+   "id": "fundo",
+   "material": "@tijolo",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "box", "size": [44, 5, 36], "at": [-6, 26, 0], "rot": [0, 0, 14]}],
+    "rot": [0, 21, 0]
+   }
+  },
+  {
+   "id": "laterais",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [55, 19, 4], "at": [-9, 36, -18], "rot": [-12, 0, 14]},
+     {"solid": "box", "size": [55, 19, 4], "at": [-9, 36, 18], "rot": [12, 0, 14]}
+    ],
+    "rot": [0, 21, 0]
+   }
+  },
+  {
+   "id": "frentes",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [4, 23, 36], "at": [-34, 29, 0], "rot": [0, 0, 36]},
+     {"solid": "box", "size": [4, 23, 36], "at": [16, 42, 0], "rot": [0, 0, -8]}
+    ],
+    "rot": [0, 21, 0]
+   }
+  },
+  {
+   "id": "borda",
+   "material": "@fruta",
+   "values": {"brightness": 0.18},
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [60, 3, 5], "at": [-11, 46, -20], "rot": [0, 0, 14]},
+     {"solid": "box", "size": [60, 3, 5], "at": [-11, 46, 20], "rot": [0, 0, 14]},
+     {"solid": "box", "size": [5, 3, 40], "at": [-38, 39, 0]},
+     {"solid": "box", "size": [5, 3, 40], "at": [16, 53, 0]}
+    ],
+    "rot": [0, 21, 0]
+   }
+  },
+  {
+   "id": "nervuras",
+   "material": "@fruta",
+   "values": {"brightness": 0.18},
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [3, 11, 3], "at": [-18, 34, 19], "rot": [12, 0, 14]},
+     {"solid": "box", "size": [3, 11, 3], "at": [-9, 36.25, 19], "rot": [12, 0, 14]},
+     {"solid": "box", "size": [3, 11, 3], "at": [0, 38.5, 19], "rot": [12, 0, 14]}
+    ],
+    "rot": [0, 21, 0]
+   }
+  },
+  {
+   "id": "rebites",
+   "material": "@agua-brilho",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [4, 4, 4], "at": [-30, 34, 21]},
+     {"solid": "ellipsoid", "size": [4, 4, 4], "at": [10, 44, 21]}
+    ],
+    "rot": [0, 21, 0]
+   }
+  }
+ ]
+}

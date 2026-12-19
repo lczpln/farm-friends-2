@@ -1,0 +1,12 @@
+{
+ "id": "mobile-de-garrafas",
+ "label": "Móbile de garrafas",
+ "size": 32,
+ "outline": {
+  "place": "outside"
+ },
+ "from": {
+  "piece": "mobile-de-garrafas",
+  "fit": true
+ }
+}

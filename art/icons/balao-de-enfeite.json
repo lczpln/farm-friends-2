@@ -1,0 +1,12 @@
+{
+ "id": "balao-de-enfeite",
+ "label": "Balão de enfeite",
+ "size": 32,
+ "outline": {
+  "place": "outside"
+ },
+ "from": {
+  "piece": "balao-de-enfeite",
+  "fit": true
+ }
+}

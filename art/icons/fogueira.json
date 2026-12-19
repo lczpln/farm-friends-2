@@ -1,0 +1,12 @@
+{
+ "id": "fogueira",
+ "label": "Fogueira",
+ "size": 32,
+ "outline": {
+  "place": "outside"
+ },
+ "from": {
+  "piece": "fogueira",
+  "fit": true
+ }
+}

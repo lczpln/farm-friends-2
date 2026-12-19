@@ -1,0 +1,125 @@
+{
+ "id": "galo-de-barro",
+ "label": "Galo de barro",
+ "density": 2,
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "parts": [
+  {
+   "id": "tijolo",
+   "material": "@tijolo",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 10, 0],
+    "union": [
+     {"solid": "cone", "r1": 15, "r2": 13, "h": 6, "at": [0, 3, 0]},
+     {"solid": "ellipsoid", "size": [34, 26, 22], "at": [0, 19, 0]},
+     {"solid": "ellipsoid", "size": [16, 27, 16], "at": [11, 32, 0]}
+    ]
+   }
+  },
+  {
+   "id": "milho",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 10, 0],
+    "union": [
+     {"solid": "cone", "r1": 13, "r2": 13, "h": 2, "at": [0, 6, 0]},
+     {"solid": "extrude", "profile": [ [0, 3], [9, 0], [0, -3] ], "depth": 5, "at": [18, 37, 1]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [-7, 20, -13]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [-2, 20, -13]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [3, 20, -13]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [-7, 20, 13]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [-2, 20, 13]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [3, 20, 13]}
+    ]
+   }
+  },
+  {
+   "id": "pinho",
+   "material": "@pinho",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 10, 0],
+    "union": [
+     {"solid": "tube", "points": [ [-10, 22, 1], [-17, 36, 0], [-25, 39, 0], [-31, 30, 0] ], "r": [6, 5, 3, 1]}
+    ]
+   }
+  },
+  {
+   "id": "fruta",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 10, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [6, 8, 6], "at": [7, 45, 0]},
+     {"solid": "ellipsoid", "size": [6, 8, 6], "at": [11, 47.99, 0]},
+     {"solid": "ellipsoid", "size": [6, 8, 6], "at": [15, 45.42, 0]},
+     {"solid": "ellipsoid", "size": [6, 9, 4], "at": [16, 32, 2]}
+    ]
+   }
+  },
+  {
+   "id": "couve",
+   "material": "@couve",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 10, 0],
+    "union": [
+     {"solid": "tube", "points": [ [-10, 22, 1], [-17, 31, 0], [-25, 33, 0], [-31, 24, 0] ], "r": [6, 5, 3, 1]}
+    ]
+   }
+  },
+  {
+   "id": "agua",
+   "material": "@agua",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 10, 0],
+    "union": [
+     {"solid": "tube", "points": [ [-10, 22, 1], [-17, 26, 0], [-25, 27, 0], [-31, 18, 0] ], "r": [6, 5, 3, 1]},
+     {"solid": "ellipsoid", "size": [21, 15, 6], "at": [-2, 20, -10]},
+     {"solid": "ellipsoid", "size": [21, 15, 6], "at": [-2, 20, 10]}
+    ]
+   }
+  },
+  {
+   "id": "algodao",
+   "material": "@algodao",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 10, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [6, 6, 6], "at": [13, 40, -7]},
+     {"solid": "ellipsoid", "size": [6, 6, 6], "at": [13, 40, 7]}
+    ]
+   }
+  },
+  {
+   "id": "contorno",
+   "material": "@contorno",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 10, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [4, 4, 4], "at": [14, 40, -9]},
+     {"solid": "ellipsoid", "size": [4, 4, 4], "at": [14, 40, 9]}
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "A pintura do barro tem campos pequenos e lisos na asa e na crista."
+  },
+  {
+   "axis": "steps",
+   "why": "As três penas se separam nas pontas da cauda."
+  }
+ ]
+}

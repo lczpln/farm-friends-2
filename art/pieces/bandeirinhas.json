@@ -1,0 +1,181 @@
+{
+ "id": "bandeirinhas",
+ "label": "Bandeirinhas",
+ "density": 2,
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "parts": [
+  {
+   "id": "madeira-escura",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 22, 0],
+    "union": [
+     {"solid": "box", "size": [5, 60, 5], "at": [-48, 30, 0]},
+     {"solid": "box", "size": [5, 60, 5], "at": [48, 30, 0]}
+    ]
+   }
+  },
+  {
+   "id": "tabuas",
+   "material": "tabuas",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 22, 0],
+    "union": [
+     {"solid": "box", "size": [10, 8, 10], "at": [-48, 4, 0]},
+     {"solid": "box", "size": [10, 8, 10], "at": [48, 4, 0]}
+    ]
+   }
+  },
+  {
+   "id": "palha",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 22, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [6, 6, 6], "at": [-48, 61, 0]},
+     {"solid": "ellipsoid", "size": [6, 6, 6], "at": [48, 61, 0]}
+    ]
+   }
+  },
+  {
+   "id": "capacho",
+   "material": "@capacho",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 22, 0],
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [-48, 56, 0],
+       [-36, 51.63, 0],
+       [-24, 48.5, 0],
+       [-12, 46.63, 0],
+       [0, 46, 0],
+       [12, 46.63, 0],
+       [24, 48.5, 0],
+       [36, 51.63, 0],
+       [48, 56, 0]
+      ],
+      "r": 1
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [-48, 39, 0],
+       [-36, 34.63, 0],
+       [-24, 31.5, 0],
+       [-12, 29.63, 0],
+       [0, 29, 0],
+       [12, 29.63, 0],
+       [24, 31.5, 0],
+       [36, 34.63, 0],
+       [48, 39, 0]
+      ],
+      "r": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "fruta",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 22, 0],
+    "union": [
+     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [-39, 52.6, 1]},
+     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [13, 29.73, 1]}
+    ]
+   }
+  },
+  {
+   "id": "milho",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 22, 0],
+    "union": [
+     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [-26, 48.93, 1]},
+     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [26, 31.93, 1]}
+    ]
+   }
+  },
+  {
+   "id": "agua",
+   "material": "@agua",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 22, 0],
+    "union": [
+     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [-13, 46.73, 1]},
+     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [39, 35.6, 1]}
+    ]
+   }
+  },
+  {
+   "id": "rabanete",
+   "material": "@rabanete",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 22, 0],
+    "union": [
+     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [0, 46, 1]},
+     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [-39, 35.6, 1]}
+    ]
+   }
+  },
+  {
+   "id": "couve",
+   "material": "@couve",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 22, 0],
+    "union": [
+     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [13, 46.73, 1]},
+     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [-26, 31.93, 1]}
+    ]
+   }
+  },
+  {
+   "id": "laranja",
+   "material": "@laranja",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 22, 0],
+    "union": [
+     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [26, 48.93, 1]},
+     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [-13, 29.73, 1]}
+    ]
+   }
+  },
+  {
+   "id": "flor",
+   "material": "@flor",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 22, 0],
+    "union": [
+     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [39, 52.6, 1]},
+     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [0, 29, 1]}
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "As bandeiras de papel têm cores chapadas em panos de dez pixels."
+  },
+  {
+   "axis": "chroma",
+   "why": "Cada cor separa duas bandeiras vizinhas na versão de 32 px."
+  }
+ ]
+}

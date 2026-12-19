@@ -1,0 +1,123 @@
+{
+ "id": "fitas-do-bonfim",
+ "label": "Fitas do Bonfim",
+ "density": 2,
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "footprint": false,
+ "groups": [
+  {
+   "id": "gesto",
+   "label": "Movimento",
+   "params": [
+    {
+     "id": "vento",
+     "label": "vento",
+     "type": "range",
+     "min": -3,
+     "max": 5,
+     "default": 0,
+     "step": 1
+    }
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "id": "fruta",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 0, 0],
+    "union": [
+     {"solid": "tube", "points": [ [-18, 40, 0], [-18, 34, 2], [-21, 27, 4], ["-18 + $vento", 16, 5], ["-22 + $vento * 2", 9, 5] ], "r": 2},
+     {"solid": "ellipsoid", "size": [6, 5, 5], "at": [-18, 38, 2]}
+    ]
+   }
+  },
+  {
+   "id": "milho",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 0, 0],
+    "union": [
+     {"solid": "tube", "points": [ [-12, 40, 0], [-12, 34, 2], [-15, 27, 4], ["-12 + $vento", 16, 5], ["-16 + $vento * 2", 7.16, 5] ], "r": 2},
+     {"solid": "ellipsoid", "size": [6, 5, 5], "at": [-12, 38, 2]}
+    ]
+   }
+  },
+  {
+   "id": "agua",
+   "material": "@agua",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 0, 0],
+    "union": [
+     {"solid": "tube", "points": [ [-6, 40, 0], [-6, 34, 2], [-9, 27, 4], ["-6 + $vento", 16, 5], ["-10 + $vento * 2", 3.34, 5] ], "r": 2},
+     {"solid": "ellipsoid", "size": [6, 5, 5], "at": [-6, 38, 2]}
+    ]
+   }
+  },
+  {
+   "id": "rabanete",
+   "material": "@rabanete",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 0, 0],
+    "union": [
+     {"solid": "tube", "points": [ [0, 40, 0], [0, 34, 2], [-3, 27, 4], ["0 + $vento", 16, 5], ["-4 + $vento * 2", 1.04, 5] ], "r": 2},
+     {"solid": "ellipsoid", "size": [6, 5, 5], "at": [0, 38, 2]}
+    ]
+   }
+  },
+  {
+   "id": "couve",
+   "material": "@couve",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 0, 0],
+    "union": [
+     {"solid": "tube", "points": [ [6, 40, 0], [6, 34, 2], [3, 27, 4], ["6 + $vento", 16, 5], ["2 + $vento * 2", 2.39, 5] ], "r": 2},
+     {"solid": "ellipsoid", "size": [6, 5, 5], "at": [6, 38, 2]}
+    ]
+   }
+  },
+  {
+   "id": "laranja",
+   "material": "@laranja",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 0, 0],
+    "union": [
+     {"solid": "tube", "points": [ [12, 40, 0], [12, 34, 2], [9, 27, 4], ["12 + $vento", 16, 5], ["8 + $vento * 2", 6.13, 5] ], "r": 2},
+     {"solid": "ellipsoid", "size": [6, 5, 5], "at": [12, 38, 2]}
+    ]
+   }
+  },
+  {
+   "id": "flor",
+   "material": "@flor",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 0, 0],
+    "union": [
+     {"solid": "tube", "points": [ [18, 40, 0], [18, 34, 2], [15, 27, 4], ["18 + $vento", 16, 5], ["14 + $vento * 2", 8.84, 5] ], "r": 2},
+     {"solid": "ellipsoid", "size": [6, 5, 5], "at": [18, 38, 2]}
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "As fitas estreitas conservam uma cor de tecido por tira durante a animação."
+  },
+  {
+   "axis": "chroma",
+   "why": "Cada fita colorida se distingue das demais e da madeira da porteira."
+  }
+ ]
+}

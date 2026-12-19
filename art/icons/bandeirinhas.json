@@ -1,0 +1,12 @@
+{
+ "id": "bandeirinhas",
+ "label": "Bandeirinhas",
+ "size": 32,
+ "outline": {
+  "place": "outside"
+ },
+ "from": {
+  "piece": "bandeirinhas",
+  "fit": true
+ }
+}

@@ -1,0 +1,183 @@
+{
+ "id": "tapete-de-fuxico",
+ "label": "Tapete de fuxico",
+ "density": 2,
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "parts": [
+  {
+   "id": "couve",
+   "material": "@couve",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 0, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [-24, 2, -24]},
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [-12, 2, 0]},
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [0, 2, 24]},
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [24, 2, -12]}
+    ]
+   }
+  },
+  {
+   "id": "palha",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 0, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [-24, 4, -24]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [-24, 4, -12]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [-24, 4, 0]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [-24, 4, 12]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [-24, 4, 24]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [-12, 4, -24]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [-12, 4, -12]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [-12, 4, 0]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [-12, 4, 12]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [-12, 4, 24]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [0, 4, -24]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [0, 4, -12]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [0, 4, 0]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [0, 4, 12]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [0, 4, 24]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [12, 4, -24]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [12, 4, -12]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [12, 4, 0]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [12, 4, 12]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [12, 4, 24]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [24, 4, -24]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [24, 4, -12]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [24, 4, 0]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [24, 4, 12]},
+     {"solid": "ellipsoid", "size": [4, 3, 4], "at": [24, 4, 24]}
+    ]
+   }
+  },
+  {
+   "id": "flor",
+   "material": "@flor",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 0, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [-24, 2, -12]},
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [-12, 2, 12]},
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [12, 2, -24]},
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [24, 2, 0]}
+    ]
+   }
+  },
+  {
+   "id": "milho",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 0, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [-24, 2, 0]},
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [-12, 2, 24]},
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [12, 2, -12]},
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [24, 2, 12]}
+    ]
+   }
+  },
+  {
+   "id": "rabanete",
+   "material": "@rabanete",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 0, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [-24, 2, 12]},
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [0, 2, -24]},
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [12, 2, 0]},
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [24, 2, 24]}
+    ]
+   }
+  },
+  {
+   "id": "laranja",
+   "material": "@laranja",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 0, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [-24, 2, 24]},
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [0, 2, -12]},
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [12, 2, 12]}
+    ]
+   }
+  },
+  {
+   "id": "fruta",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 0, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [-12, 2, -24]},
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [0, 2, 0]},
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [12, 2, 24]}
+    ]
+   }
+  },
+  {
+   "id": "agua",
+   "material": "@agua",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 0, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [-12, 2, -12]},
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [0, 2, 12]},
+     {"solid": "ellipsoid", "size": [13, 4, 13], "at": [24, 2, -24]}
+    ]
+   }
+  },
+  {
+   "id": "algodao",
+   "material": "@algodao",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 0, 0],
+    "union": [
+     {"solid": "tube", "points": [ [-24, 2, -29], [-24, 1, -34] ], "r": 1.4},
+     {"solid": "tube", "points": [ [-24, 2, 29], [-24, 1, 34] ], "r": 1.4},
+     {"solid": "tube", "points": [ [-18, 2, -29], [-18, 1, -34] ], "r": 1.4},
+     {"solid": "tube", "points": [ [-18, 2, 29], [-18, 1, 34] ], "r": 1.4},
+     {"solid": "tube", "points": [ [-12, 2, -29], [-12, 1, -34] ], "r": 1.4},
+     {"solid": "tube", "points": [ [-12, 2, 29], [-12, 1, 34] ], "r": 1.4},
+     {"solid": "tube", "points": [ [-6, 2, -29], [-6, 1, -34] ], "r": 1.4},
+     {"solid": "tube", "points": [ [-6, 2, 29], [-6, 1, 34] ], "r": 1.4},
+     {"solid": "tube", "points": [ [0, 2, -29], [0, 1, -34] ], "r": 1.4},
+     {"solid": "tube", "points": [ [0, 2, 29], [0, 1, 34] ], "r": 1.4},
+     {"solid": "tube", "points": [ [6, 2, -29], [6, 1, -34] ], "r": 1.4},
+     {"solid": "tube", "points": [ [6, 2, 29], [6, 1, 34] ], "r": 1.4},
+     {"solid": "tube", "points": [ [12, 2, -29], [12, 1, -34] ], "r": 1.4},
+     {"solid": "tube", "points": [ [12, 2, 29], [12, 1, 34] ], "r": 1.4},
+     {"solid": "tube", "points": [ [18, 2, -29], [18, 1, -34] ], "r": 1.4},
+     {"solid": "tube", "points": [ [18, 2, 29], [18, 1, 34] ], "r": 1.4},
+     {"solid": "tube", "points": [ [24, 2, -29], [24, 1, -34] ], "r": 1.4},
+     {"solid": "tube", "points": [ [24, 2, 29], [24, 1, 34] ], "r": 1.4}
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "Os retalhos de pano formam flores pequenas com miolo de outra cor."
+  },
+  {
+   "axis": "chroma",
+   "why": "O contraste de cor separa os fuxicos na superfície baixa do tapete."
+  },
+  {
+   "axis": "steps",
+   "why": "Os fuxicos redondos e as franjas deixam a borda ondulada."
+  }
+ ]
+}

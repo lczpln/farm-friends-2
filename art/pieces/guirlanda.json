@@ -1,0 +1,132 @@
+{
+ "id": "guirlanda",
+ "label": "Guirlanda",
+ "density": 2,
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "parts": [
+  {
+   "id": "madeira-escura",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 27, 0],
+    "union": [
+     {"solid": "box", "size": [26, 6, 13], "at": [0, 3, 0]}
+    ]
+   }
+  },
+  {
+   "id": "madeira",
+   "material": "@madeira",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 27, 0],
+    "union": [
+     {"solid": "box", "size": [5, 37, 4], "at": [0, 21, -4]}
+    ]
+   }
+  },
+  {
+   "id": "pinho",
+   "material": "@pinho",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 27, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [13, 12, 11], "at": [20, 32, 0]},
+     {"solid": "ellipsoid", "size": [13, 12, 11], "at": [15.32, 44.86, 0]},
+     {"solid": "ellipsoid", "size": [13, 12, 11], "at": [3.47, 51.7, 0]},
+     {"solid": "ellipsoid", "size": [13, 12, 11], "at": [-10, 49.32, 0]},
+     {"solid": "ellipsoid", "size": [13, 12, 11], "at": [-18.79, 38.84, 0]},
+     {"solid": "ellipsoid", "size": [13, 12, 11], "at": [-18.79, 25.16, 0]},
+     {"solid": "ellipsoid", "size": [13, 12, 11], "at": [-10, 14.68, 0]},
+     {"solid": "ellipsoid", "size": [13, 12, 11], "at": [3.47, 12.3, 0]},
+     {"solid": "ellipsoid", "size": [13, 12, 11], "at": [15.32, 19.14, 0]}
+    ]
+   }
+  },
+  {
+   "id": "fruta",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 27, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [5, 5, 5], "at": [20, 32, 6]},
+     {"solid": "ellipsoid", "size": [5, 5, 5], "at": [10, 49.32, 6]},
+     {"solid": "ellipsoid", "size": [5, 5, 5], "at": [-10, 49.32, 6]},
+     {"solid": "ellipsoid", "size": [5, 5, 5], "at": [-20, 32, 6]},
+     {"solid": "ellipsoid", "size": [5, 5, 5], "at": [-10, 14.68, 6]},
+     {"solid": "ellipsoid", "size": [5, 5, 5], "at": [10, 14.68, 6]},
+     {"solid": "extrude", "profile": [ [0, 0], [-11, 6], [-12, -4], [-8, -6] ], "depth": 6, "at": [0, 50, 7]},
+     {"solid": "extrude", "profile": [ [0, 0], [11, 6], [12, -4], [8, -6] ], "depth": 6, "at": [0, 50, 7]}
+    ]
+   }
+  },
+  {
+   "id": "milho",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 27, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [24, 33, 6]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [14, 50.32, 6]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [-6, 50.32, 6]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [-16, 33, 6]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [-6, 15.68, 6]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [14, 15.68, 6]},
+     {"solid": "ellipsoid", "size": [7, 7, 7], "at": [0, 50, 11]}
+    ]
+   }
+  },
+  {
+   "id": "hera",
+   "material": "@hera",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 27, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [13, 12, 11], "at": [18.79, 38.84, 0]},
+     {"solid": "ellipsoid", "size": [13, 12, 11], "at": [10, 49.32, 0]},
+     {"solid": "ellipsoid", "size": [13, 12, 11], "at": [-3.47, 51.7, 0]},
+     {"solid": "ellipsoid", "size": [13, 12, 11], "at": [-15.32, 44.86, 0]},
+     {"solid": "ellipsoid", "size": [13, 12, 11], "at": [-20, 32, 0]},
+     {"solid": "ellipsoid", "size": [13, 12, 11], "at": [-15.32, 19.14, 0]},
+     {"solid": "ellipsoid", "size": [13, 12, 11], "at": [-3.47, 12.3, 0]},
+     {"solid": "ellipsoid", "size": [13, 12, 11], "at": [10, 14.68, 0]},
+     {"solid": "ellipsoid", "size": [13, 12, 11], "at": [18.79, 25.16, 0]}
+    ]
+   }
+  },
+  {
+   "id": "rabanete",
+   "material": "@rabanete",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 27, 0],
+    "union": [
+     {"solid": "box", "size": [5, 15, 3], "at": [-5, 43, 7], "rot": [0, 0, -24]},
+     {"solid": "box", "size": [5, 15, 3], "at": [5, 43, 7], "rot": [0, 0, 24]}
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "Os ramos pequenos alternam duas massas de verde em torno do aro."
+  },
+  {
+   "axis": "chroma",
+   "why": "O vermelho do laço e das bagas contrasta com os ramos."
+  },
+  {
+   "axis": "steps",
+   "why": "As folhas recortam o contorno externo do aro."
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "id": "viola-caipira",
+ "label": "Viola caipira",
+ "size": 32,
+ "outline": {
+  "place": "outside"
+ },
+ "from": {
+  "piece": "viola-caipira",
+  "fit": true
+ }
+}

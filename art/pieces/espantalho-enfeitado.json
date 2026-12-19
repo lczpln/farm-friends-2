@@ -1,0 +1,205 @@
+{
+ "id": "espantalho-enfeitado",
+ "label": "Espantalho enfeitado",
+ "accept": [
+  {"axis": "tones", "why": "As faixas de luz mantêm os olhos e o sorriso legíveis sob a aba do chapéu."},
+  {
+   "axis": "chroma",
+   "why": "O lenço vermelho contrasta com a camisa azul e a palha dourada para dar leitura à figura no campo."
+  }
+ ],
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "parts": [
+  {
+   "id": "estaca",
+   "material": "@madeira",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [7, 76, 7], "at": [0, 38, 0]},
+     {"solid": "box", "size": [91, 5, 5], "at": [0, 60, 0]}
+    ],
+    "rot": [0, 32, 0]
+   }
+  },
+  {
+   "id": "mato",
+   "material": "@grama",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [5, 16, 6], "at": [-7, 6, 2], "rot": [0, 0, 34]},
+     {"solid": "ellipsoid", "size": [5, 16, 6], "at": [7, 6, 2], "rot": [0, 0, -34]},
+     {"solid": "ellipsoid", "size": [6, 10, 5], "at": [0, 4, 6], "rot": [32, 0, 0]}
+    ],
+    "rot": [0, 32, 0]
+   }
+  },
+  {
+   "id": "palhas",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [19, 10, 11], "at": [-40, 60, 0], "rot": [0, 0, -5]},
+     {"solid": "ellipsoid", "size": [19, 10, 11], "at": [40, 60, 0], "rot": [0, 0, 5]},
+     {"solid": "tube", "r": 2, "points": [[-34, 60, 2], [-47, 54, 3]]},
+     {"solid": "tube", "r": 2, "points": [[34, 60, 2], [47, 54, 3]]},
+     {"solid": "tube", "r": 2.5, "points": [[-34, 60, 0], [-45, 68, 1]]},
+     {"solid": "tube", "r": 2.5, "points": [[34, 60, 0], [45, 68, 1]]},
+     {"solid": "tube", "r": 3, "points": [[-8, 41, 0], [-11.2, 33, 2]]},
+     {"solid": "tube", "r": 3, "points": [[0, 41, 0], [0, 30, 2]]},
+     {"solid": "tube", "r": 3, "points": [[6, 41, 0], [8.399999999999999, 31, 2]]},
+     {"solid": "tube", "r": 3, "points": [[11, 41, 0], [15.399999999999999, 31, 2]]}
+    ],
+    "rot": [0, 32, 0]
+   }
+  },
+  {
+   "id": "camisa",
+   "material": "@agua",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "lathe", "profile": [[15, 36], [13, 44], [17, 59], [13, 66], [5, 68]]},
+     {"solid": "ellipsoid", "size": [37, 17, 17], "at": [-20, 59, 0], "rot": [0, 0, 7]},
+     {"solid": "ellipsoid", "size": [37, 17, 17], "at": [20, 59, 0], "rot": [0, 0, -7]}
+    ],
+    "rot": [0, 32, 0]
+   }
+  },
+  {
+   "id": "punhos",
+   "material": "@agua",
+   "values": {"brightness": 0.18},
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "cylinder", "r": 10, "h": 6, "at": [-34, 58, 0], "rot": [0, 0, 97]},
+     {"solid": "cylinder", "r": 10, "h": 6, "at": [34, 58, 0], "rot": [0, 0, 83]}
+    ],
+    "rot": [0, 32, 0]
+   }
+  },
+  {
+   "id": "remendo",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "box", "size": [8, 8, 2], "at": [-6, 44, 12], "rot": [0, -19, 15]}],
+    "rot": [0, 32, 0]
+   }
+  },
+  {
+   "id": "botoes",
+   "material": "@algodao",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [4, 4, 4], "at": [2, 46, 13]},
+     {"solid": "ellipsoid", "size": [4, 4, 4], "at": [2, 54, 15]}
+    ],
+    "rot": [0, 32, 0]
+   }
+  },
+  {
+   "id": "cabelo",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [13, 21, 19], "at": [-13, 80, 0], "rot": [0, 0, -12]},
+     {"solid": "ellipsoid", "size": [13, 21, 19], "at": [13, 80, 0], "rot": [0, 0, 12]}
+    ],
+    "rot": [0, 32, 0]
+   }
+  },
+  {
+   "id": "rosto",
+   "material": "@janela",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "ellipsoid", "size": [33, 31, 30], "at": [0, 81, 1]}],
+    "rot": [0, 32, 0]
+   }
+  },
+  {
+   "id": "olhos",
+   "material": "@contorno",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [4, 6, 5], "at": [-7, 82, 14]},
+     {"solid": "ellipsoid", "size": [4, 6, 5], "at": [7, 82, 14]},
+     {"solid": "tube", "r": 1.2, "points": [[-4, 76, 14], [0, 75, 15], [5, 77, 14]]}
+    ],
+    "rot": [0, 32, 0]
+   }
+  },
+  {
+   "id": "nariz",
+   "material": "@laranja",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "ellipsoid", "size": [6, 5, 10], "at": [0, 80, 17]}],
+    "rot": [0, 32, 0]
+   }
+  },
+  {
+   "id": "lenco",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "cylinder", "r": 16, "h": 6, "at": [0, 67, 0]},
+     {"solid": "ellipsoid", "size": [11, 21, 6], "at": [11, 61, 13], "rot": [0, 0, 32]},
+     {"solid": "ellipsoid", "size": [10, 10, 9], "at": [7, 67, 13]}
+    ],
+    "rot": [0, 32, 0]
+   }
+  },
+  {
+   "id": "chapeu",
+   "material": "palha",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "lathe", "profile": [[0, 90], [23, 92], [24, 95], [16, 95], [14, 106], [10, 109], [0, 109]]}],
+    "rot": [0, 32, 0]
+   }
+  },
+  {
+   "id": "fita",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "cylinder", "r": 16, "h": 5, "at": [0, 98, 0]}],
+    "rot": [0, 32, 0]
+   }
+  },
+  {
+   "id": "flor",
+   "material": "@algodao",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [6, 6, 6], "at": [-6, 99, 14]},
+     {"solid": "ellipsoid", "size": [6, 6, 6], "at": [-9.456641005281996, 103.75584303919116, 14]},
+     {"solid": "ellipsoid", "size": [6, 6, 6], "at": [-15.047217205369213, 101.93598925280108, 14]},
+     {"solid": "ellipsoid", "size": [6, 6, 6], "at": [-15.041882625711619, 96.0566711294912, 14]},
+     {"solid": "ellipsoid", "size": [6, 6, 6], "at": [-9.448013157025368, 94.24696551251375, 14]}
+    ],
+    "rot": [0, 32, 0]
+   }
+  },
+  {
+   "id": "miolo",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "ellipsoid", "size": [6, 6, 5], "at": [-11, 99, 17]}],
+    "rot": [0, 32, 0]
+   }
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "id": "carro-de-boi",
+ "label": "Carro de boi",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "carro-de-boi", "fit": true}
+}

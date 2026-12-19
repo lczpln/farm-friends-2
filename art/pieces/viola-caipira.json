@@ -1,0 +1,112 @@
+{
+ "id": "viola-caipira",
+ "label": "Viola caipira",
+ "density": 2,
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "parts": [
+  {
+   "id": "madeira-escura",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 30, 0],
+    "union": [
+     {"solid": "box", "size": [33, 6, 16], "at": [0, 3, 0]},
+     {"solid": "box", "size": [10, 15, 7], "at": [0, 73, 1]}
+    ]
+   }
+  },
+  {
+   "id": "tijolo",
+   "material": "@tijolo",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 30, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [31, 30, 12], "at": [0, 18, 0]},
+     {"solid": "ellipsoid", "size": [24, 23, 12], "at": [0, 35, 0]}
+    ]
+   }
+  },
+  {
+   "id": "palha",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 30, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [29, 28, 8], "at": [0, 18, 4]},
+     {"solid": "ellipsoid", "size": [22, 21, 8], "at": [0, 35, 4]}
+    ]
+   }
+  },
+  {
+   "id": "cabelo",
+   "material": "@cabelo",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 30, 0],
+    "union": [
+     {"solid": "box", "size": [8, 37, 7], "at": [0, 52, 1]}
+    ]
+   }
+  },
+  {
+   "id": "milho",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 30, 0],
+    "union": [
+     {"solid": "box", "size": [17, 3, 3], "at": [0, 68, 1]},
+     {"solid": "box", "size": [17, 3, 3], "at": [0, 73, 1]},
+     {"solid": "box", "size": [17, 3, 3], "at": [0, 78, 1]}
+    ]
+   }
+  },
+  {
+   "id": "contorno",
+   "material": "@contorno",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 30, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [11, 11, 3], "at": [0, 32, 8]}
+    ]
+   }
+  },
+  {
+   "id": "telhado",
+   "material": "@telhado",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 30, 0],
+    "union": [
+     {"solid": "box", "size": [16, 4, 3], "at": [0, 16, 8]}
+    ]
+   }
+  },
+  {
+   "id": "algodao",
+   "material": "@algodao",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 30, 0],
+    "union": [
+     {"solid": "tube", "points": [ [-2, 16, 10], [-2, 69, 6] ], "r": 0.55},
+     {"solid": "tube", "points": [ [0, 16, 10], [0, 69, 6] ], "r": 0.55},
+     {"solid": "tube", "points": [ [2, 16, 10], [2, 69, 6] ], "r": 0.55}
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "As cordas claras têm um pixel de largura sobre o tampo de madeira."
+  }
+ ]
+}

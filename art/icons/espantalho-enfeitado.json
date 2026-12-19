@@ -1,0 +1,7 @@
+{
+ "id": "espantalho-enfeitado",
+ "label": "Espantalho enfeitado",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "espantalho-enfeitado", "fit": true}
+}

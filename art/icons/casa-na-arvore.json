@@ -1,0 +1,7 @@
+{
+ "id": "casa-na-arvore",
+ "label": "Casa na árvore",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "casa-na-arvore", "fit": true}
+}
