@@ -39,12 +39,13 @@ describe('occlusion fade', () => {
   })
 
   it('fades a piece only where its picture is opaque over the farmer, and only after a short hold each way', () => {
+    let boxX = TREE.x
     const image = {
       depth: depthOfFoot(TREE_FOOT_Y),
       alpha: 1,
       displayHeight: TREE.height,
       frame: { name: 'casa-pedra' },
-      getBounds: () => TREE,
+      getBounds: () => ({ ...TREE, x: boxX }),
       setAlpha(value: number) {
         this.alpha = value
         return this
@@ -69,5 +70,16 @@ describe('occlusion fade', () => {
     fade.update(OCCLUSION_FADE_MS, 52, 172)
     expect(image.alpha).toBe(1)
     expect(fade.hidingFarmer).toBe(false)
+
+    // The farmer stands still as the house moves from beside them to in front.
+    opaque = true
+    boxX = TREE.x + TREE.width * 2
+    fade.moved(piece)
+    fade.update(OCCLUSION_HIDE_AFTER_MS, 52, 172)
+    expect(fade.hidingFarmer).toBe(false)
+    boxX = TREE.x
+    fade.moved(piece)
+    fade.update(OCCLUSION_HIDE_AFTER_MS, 52, 172)
+    expect(fade.hidingFarmer).toBe(true)
   })
 })

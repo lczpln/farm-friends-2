@@ -1,3 +1,4 @@
+import { MOVABLE_FRAMES } from '@ff2/shared'
 import Phaser from 'phaser'
 import {
   CARRIED_LIGHT_LIFT,
@@ -179,7 +180,15 @@ export class WorldLighting {
       const sprite = night ? loopOnPiece(this.scene, piece, night) : undefined
       // Over the light map: a lamp's own glint is light, not something the night darkens.
       if (sprite) this.nightEffects.push(sprite.setVisible(false).setDepth(LIGHT_MAP_DEPTH + NIGHT_EFFECT_OVER_MAP))
-      for (const light of PIECE_LIGHTS[pieceNameOf(piece)] ?? []) {
+      const lights = PIECE_LIGHTS[pieceNameOf(piece)] ?? []
+      if (lights.length && MOVABLE_FRAMES.has(pieceNameOf(piece))) {
+        this.carryLights(
+          piece,
+          lights.map((spot) => ({ ...spot, x: piece.flipX ? -spot.x : spot.x })),
+        )
+        continue
+      }
+      for (const light of lights) {
         const offsetX = piece.flipX ? -light.x : light.x
         this.addLight(piece.x + offsetX, piece.y + light.y, light.kind)
       }

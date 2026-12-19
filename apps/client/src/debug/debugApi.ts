@@ -46,6 +46,8 @@ export interface DebugApi {
   toolInHand(): string | null
   /** Cells ("u,v") outlined as taking water while the can is in hand (#154). */
   waterOutlined(): string[]
+  /** The lifted piece in tiles, and the two controls in page coordinates. */
+  movePreview(): { ok: ScreenPoint; cancel: ScreenPoint; position: ScreenPoint; refusal: string | null } | null
   /** Where the "Pronto" button is on the page, or null when the strip is hidden. */
   doneButtonOnPage(): ScreenPoint | null
   /** The tool chip's work area slot on the page and the shape it shows, or null while hidden (#401). */
@@ -203,6 +205,10 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     pendingWork: () => scene.debugView.pendingWork,
     toolInHand: () => scene.debugView.toolInHand ?? null,
     waterOutlined: () => scene.debugView.waterOutlined,
+    movePreview: () => {
+      const preview = scene.debugView.movePreview
+      return preview ? { ...preview, ok: screenToPage(preview.ok), cancel: screenToPage(preview.cancel) } : null
+    },
     doneButtonOnPage: () => {
       const button = scene.debugView.doneButtonCentre()
       return button ? screenToPage(button) : null

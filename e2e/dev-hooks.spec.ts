@@ -13,6 +13,7 @@ import {
   api,
   BY_THE_MAILBOX,
   MAILBOX_TAP,
+  tapMailBubble,
   bubbleOf,
   cameraSettled,
   goThroughGate,
@@ -362,8 +363,7 @@ test('dev: Ana takes an isca boa order at night, charges once and mails it for c
     await walkTo(owner, ...BY_THE_MAILBOX)
     await cameraSettled(owner)
     await tapTile(owner, ...MAILBOX_TAP)
-    const read = await bubbleOf(owner, 'read-letter')
-    await owner.mouse.click(read.x, read.y)
+    await tapMailBubble(owner, 'read-letter')
     const claim = await settled(owner, () => window.__ff2!.claimOnPage(), 0)
     await owner.mouse.click(claim.x, claim.y)
     await owner.waitForFunction(

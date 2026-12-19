@@ -128,7 +128,9 @@ export interface FarmTouchParts {
   thefts: () => FarmThefts | undefined
   /** The work area of the hoe and the can (#401): its pick and its outline. */
   area: () => AreaControl | undefined
-  /** The world cannot be played now: the connection is down or the farm is open elsewhere. */
+  /** Lift an owner piece without walking to it. */
+  move: (pieceId: number) => void
+  /** The world cannot be played now, e.g. while editing or reconnecting. */
   playBlocked: () => boolean
   /** Walks the farmer to a ground point (tiles), then calls back. A walk order drops pending work. */
   walkTo: (u: number, v: number, onArrival?: () => void) => boolean
@@ -309,8 +311,9 @@ export class FarmTouch {
       if (p.painter.isHolding) p.chip.show(this.toolLook(choice))
       return
     }
-    p.audio.play(SOUND.tap)
     this.putToolDown()
+    if (choice.action === ACTION.move && choice.pieceId !== undefined) return p.move(choice.pieceId)
+    p.audio.play(SOUND.tap)
     if (choice.action === ACTION.plant) this.openSeedArc()
     else if (choice.action === ACTION.walk) p.walkTo(choice.tile.x, choice.tile.y)
     else if (choice.action === ACTION.drawWater) {

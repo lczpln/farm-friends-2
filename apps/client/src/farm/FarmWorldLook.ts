@@ -22,7 +22,7 @@ type Foot = { x: number; y: number }
  */
 export class FarmWorldLook {
   readonly lighting: WorldLighting
-  private readonly occlusion: OcclusionFade
+  readonly occlusion: OcclusionFade
   private readonly grass: GrassBends
   private readonly ambient: AmbientLife
   /** The server's sky over the farm (#304). */

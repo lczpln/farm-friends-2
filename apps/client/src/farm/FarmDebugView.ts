@@ -1,3 +1,4 @@
+import type { MovePiece } from '../edit/MovePiece'
 import type { GiftFlow } from '../ui/friends/GiftFlow'
 import type { Ground, GameMap, SoilWater } from '@ff2/shared'
 import type { RemoteFarmers } from '../net/RemoteFarmers'
@@ -29,6 +30,7 @@ import type { AreaControl } from './AreaControl'
 
 /** What the scripted checks read of the farm; everything is looked up when asked (the scene builds in steps). */
 export interface FarmDebugParts {
+  mover: MovePiece | undefined
   map: GameMap
   ground: Ground
   store: PlayerStore
@@ -172,7 +174,7 @@ export class FarmDebugView {
     const { mailbox } = this.parts()
     return {
       letterWaits: mailbox?.showsLetter ?? false,
-      sheetOpen: mailbox?.isOpen ?? false,
+      sheetOpen: mailbox?.sheetVisible ?? false,
       giftReady: mailbox?.giftReady ?? false,
       giftWaits: mailbox?.hasGift ?? false,
     }
@@ -188,6 +190,9 @@ export class FarmDebugView {
     return this.parts().mailbox?.claimCentre()
   }
 
+  get movePreview() {
+    return this.parts().mover?.preview
+  }
   doneButtonCentre(): { x: number; y: number } | undefined {
     return this.parts().chip.doneButtonCentre()
   }

@@ -107,6 +107,11 @@ export class LetterSheet {
       .setVisible(false)
   }
 
+  /** The dimmer still intercepts taps as the paper folds. Scripted checks wait for it to leave. */
+  get isVisible(): boolean {
+    return this.dim.visible
+  }
+
   get isOpen(): boolean {
     return this.open
   }

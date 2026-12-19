@@ -64,9 +64,9 @@ interface Occluder {
 
 /**
  * Tall pieces (trees, the house, the well) fade while the farmer stands behind them, so the farmer always reads.
- * The pieces never move, so their boxes are taken once. A piece whose box holds the farmer only hides them when
+ * The boxes are cached until a piece moves. A piece whose box holds the farmer only hides them when
  * its picture is opaque over their body (a box's empty corners never fade the house); that pixel test runs only
- * when the farmer moved.
+ * when the farmer or piece moved.
  */
 export class OcclusionFade {
   private readonly occluders: Occluder[]
@@ -94,6 +94,15 @@ export class OcclusionFade {
           pendingMs: 0,
         }
       })
+  }
+
+  /** Refresh only the moved piece and test even a stationary farmer against its new picture. */
+  moved(image: Phaser.GameObjects.Image): void {
+    const occluder = this.occluders.find((each) => each.image === image)
+    if (!occluder) return
+    const { x, y, width, height } = image.getBounds()
+    occluder.box = { x, y, width, height }
+    this.lastFootX = Number.NaN
   }
 
   /** Whether any piece in front of the farmer is faded (or fading) now. */
