@@ -1,0 +1,19 @@
+{
+ "id": "movimento-arvore-de-natal",
+ "label": "Árvore de Natal",
+ "of": "arvore-de-natal",
+ "frames": 2,
+ "fps": 3,
+ "animate": [
+  {
+   "op": "set",
+   "param": "luz",
+   "value": {
+    "frames": [
+     [0, 0],
+     [1, 1]
+    ]
+   }
+  }
+ ]
+}

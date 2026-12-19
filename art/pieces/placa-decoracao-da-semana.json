@@ -1,0 +1,117 @@
+{
+ "id": "placa-decoracao-da-semana",
+ "label": "Decoração da semana",
+ "footprint": false,
+ "density": 2,
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "parts": [
+  {
+   "id": "tabua",
+   "material": "tabuas",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 45, 0],
+    "union": [
+     {"solid": "box", "size": [84, 45, 5], "at": [0, 23, 0]}
+    ]
+   }
+  },
+  {
+   "id": "papel",
+   "material": "@algodao",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 45, 0],
+    "union": [
+     {"solid": "box", "size": [79, 40, 3], "at": [0, 23, 4]}
+    ]
+   }
+  },
+  {
+   "id": "dobra",
+   "material": "@janela",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 45, 0],
+    "union": [
+     {"solid": "box", "size": [79, 3, 2], "at": [0, 5, 6]}
+    ]
+   }
+  },
+  {
+   "id": "esquerda",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 45, 0],
+    "union": [
+     {"solid": "ellipsoid", "at": [-36, 40, 6], "size": [4, 4, 3]}
+    ]
+   }
+  },
+  {
+   "id": "direita",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 45, 0],
+    "union": [
+     {"solid": "ellipsoid", "at": [36, 40, 6], "size": [4, 4, 3]}
+    ]
+   }
+  },
+  {
+   "id": "decoracao",
+   "pixels": {
+    "at": ["6 * $art", "28 * $art", "6 * $art"],
+    "legend": {
+     "x": "@telhado"
+    },
+    "rows": [
+     "...........................................xx.x......",
+     "xxx.......................................x..x.......",
+     "x..x.................................................",
+     "x...x..xxx...xxx...xxx..x.xx...xxx...xxx...xxx...xxx.",
+     "x...x.x...x.x.....x...x.xx..x.....x.x.........x.x...x",
+     "x...x.xxxxx.x.....x...x.x......xxxx.x......xxxx.x...x",
+     "x..x..x.....x...x.x...x.x.....x...x.x...x.x...x.x...x",
+     "xxx....xxx...xxx...xxx..x......xxxx..xxx...xxxx..xxx.",
+     "......................................x..............",
+     ".....................................x..............."
+    ]
+   }
+  },
+  {
+   "id": "semana",
+   "pixels": {
+    "at": ["6 * $art", "12 * $art", "6 * $art"],
+    "legend": {
+     "x": "@contorno"
+    },
+    "rows": [
+     "....x..............................................",
+     "....x..............................................",
+     ".xx.x..xxx.......xxxx..xxx..xx.x...xxx..x.xx...xxx.",
+     "x..xx.....x.....x.....x...x.x.x.x.....x.xx..x.....x",
+     "x...x..xxxx......xxx..xxxxx.x.x.x..xxxx.x...x..xxxx",
+     "x...x.x...x.........x.x.....x.x.x.x...x.x...x.x...x",
+     ".xxxx..xxxx.....xxxx...xxx..x.x.x..xxxx.x...x..xxxx",
+     "..................................................."
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "A tinta tem uma cor por linha do letreiro."
+  },
+  {
+   "axis": "detail",
+   "why": "O papel fica liso em volta das letras e dos acentos para o letreiro continuar legível."
+  }
+ ]
+}

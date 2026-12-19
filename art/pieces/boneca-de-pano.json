@@ -1,0 +1,148 @@
+{
+ "id": "boneca-de-pano",
+ "label": "Boneca de pano",
+ "density": 2,
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "parts": [
+  {
+   "id": "algodao",
+   "material": "@algodao",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 25, 0],
+    "union": [
+     {"solid": "tube", "points": [ [-6, 15, 1], [-8, 5, 5] ], "r": 4},
+     {"solid": "tube", "points": [ [6, 15, 1], [8, 5, 5] ], "r": 4},
+     {"solid": "cone", "r1": 16, "r2": 14, "h": 4, "at": [0, 11, 0]}
+    ]
+   }
+  },
+  {
+   "id": "cabelo",
+   "material": "@cabelo",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 25, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [10, 8, 11], "at": [-8, 4, 7]},
+     {"solid": "ellipsoid", "size": [13, 12, 11], "at": [-13, 43, 0]},
+     {"solid": "ellipsoid", "size": [10, 8, 11], "at": [8, 4, 7]},
+     {"solid": "ellipsoid", "size": [13, 12, 11], "at": [13, 43, 0]},
+     {"solid": "ellipsoid", "size": [27, 27, 24], "at": [0, 40, 0]},
+     {"solid": "ellipsoid", "size": [13, 8, 8], "at": [-6, 48, 9]},
+     {"solid": "ellipsoid", "size": [13, 8, 8], "at": [6, 48, 9]}
+    ]
+   }
+  },
+  {
+   "id": "pele-morena",
+   "material": "@pele-morena",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 25, 0],
+    "union": [
+     {"solid": "tube", "points": [ [-6, 28, 0], [-17, 18, 4] ], "r": 4},
+     {"solid": "tube", "points": [ [6, 28, 0], [17, 18, 4] ], "r": 4},
+     {"solid": "ellipsoid", "size": [24, 22, 20], "at": [0, 38, 4]}
+    ]
+   }
+  },
+  {
+   "id": "rabanete",
+   "material": "@rabanete",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 25, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [11, 10, 10], "at": [-10, 27, 1]},
+     {"solid": "ellipsoid", "size": [11, 10, 10], "at": [10, 27, 1]},
+     {"solid": "cone", "r1": 15, "r2": 7, "h": 18, "at": [0, 19, 0]}
+    ]
+   }
+  },
+  {
+   "id": "milho",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 25, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [7, 7, 7], "at": [-10, 47, 4]},
+     {"solid": "ellipsoid", "size": [7, 7, 7], "at": [10, 47, 4]}
+    ]
+   }
+  },
+  {
+   "id": "janela",
+   "material": "@janela",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 25, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [12, 16, 0]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [9.71, 16, 7.05]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [3.71, 16, 11.41]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [-3.71, 16, 11.41]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [-9.71, 16, 7.05]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [-12, 16, 0]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [-9.71, 16, -7.05]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [-3.71, 16, -11.41]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [3.71, 16, -11.41]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [9.71, 16, -7.05]}
+    ]
+   }
+  },
+  {
+   "id": "contorno",
+   "material": "@contorno",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 25, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [-4, 39, 14]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [4, 39, 14]}
+    ]
+   }
+  },
+  {
+   "id": "fruta",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 25, 0],
+    "union": [
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [-7, 36, 12]},
+     {"solid": "ellipsoid", "size": [3, 3, 3], "at": [7, 36, 12]}
+    ]
+   }
+  },
+  {
+   "id": "telhado",
+   "material": "@telhado",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 25, 0],
+    "union": [
+     {"solid": "tube", "points": [ [-2, 34, 13], [0, 33, 13], [2, 34, 13] ], "r": 1}
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "Os olhos bordados e as pintas da saia ocupam dois ou três pixels."
+  },
+  {
+   "axis": "chroma",
+   "why": "O vestido de tecido rosa contrasta com os sapatos e o cabelo castanhos."
+  },
+  {
+   "axis": "steps",
+   "why": "Os coques, as mangas e a barra rendada recortam a silhueta da boneca."
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "id": "arvore-de-natal",
+ "label": "Árvore de Natal",
+ "size": 32,
+ "outline": {
+  "place": "outside"
+ },
+ "from": {
+  "piece": "arvore-de-natal",
+  "fit": true
+ }
+}

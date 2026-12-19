@@ -1,0 +1,25 @@
+{
+ "id": "movimento-fogueira",
+ "label": "Fogueira",
+ "of": "fogueira",
+ "frames": 8,
+ "fps": 10,
+ "animate": [
+  {
+   "op": "set",
+   "param": "chama",
+   "value": {
+    "frames": [
+     [0, 0],
+     [1, 2],
+     [2, 4],
+     [3, 1],
+     [4, -2],
+     [5, 1],
+     [6, -1],
+     [7, -3]
+    ]
+   }
+  }
+ ]
+}
