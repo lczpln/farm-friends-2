@@ -4,17 +4,14 @@ import {
   api,
   bubbleOf,
   cameraSettled,
-  goThroughGate,
   openGame,
+  openVillage,
   plantByDrag,
-  sceneIs,
   settled,
   startingAt,
   stillOnPage,
   tapTile,
   tileOnPage,
-  trailDoor,
-  TRAIL_VILLAGE_DOOR,
   waitForWorkDone,
   walkTo,
 } from './game'
@@ -40,8 +37,6 @@ const SHIPPING_BOX_TAP = { u: 9.7, v: 31.0 }
 const BY_THE_BOX = { u: 10.5, v: 32.5 }
 /** Far past a radish's growth, well within one watering (the soil stays wet). */
 const RIPEN_OFFSET_MS = HOUR_MS
-/** The farm gate (maps/farm.tmj door "porteira"). */
-const FARM_GATE = { near: [12, 33], door: [12, 35.5] } as const
 /** A morning hour, when Ana and Tio Cedinho stand at their posts (the village opens 05-19 Brasília). */
 const VILLAGE_HOUR = 10
 /** The doghouse's first level (#271); the player starts with a little more réis than it costs. */
@@ -49,7 +44,7 @@ const CASINHA = REPAIRS.casinha[0]!
 const CARPENTRY_REIS = CASINHA.reis + 500
 /** Tap a figure on its body, above the foot (CSS px). */
 const ABOVE_FOOT_PX = 24
-/** The village trip and Tio's walk: like the village spec, well past test.slow() on CI. */
+/** The village NPC walks: like the village spec, well past test.slow() on CI. */
 const VILLAGE_TEST_TIMEOUT_MS = 300_000
 /** What Tio Cedinho calls the player in his lines. */
 const NEPHEW_WORDS = ['sobrinho', 'sobrinha']
@@ -154,23 +149,13 @@ test('dev: the server clock jumps to an hour of the day and the farm shows its l
   }
 })
 
-async function travelToVillage(owner: Page): Promise<void> {
-  await goThroughGate(owner, FARM_GATE.near, FARM_GATE.door)
-  await sceneIs(owner, 'trail')
-  await owner.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
-  const road = await trailDoor(owner, TRAIL_VILLAGE_DOOR)
-  await goThroughGate(owner, road.near, road.door)
-  await sceneIs(owner, 'village')
-}
-
 test('dev: Ana offers Dica alongside Conversar and says a fishing tip (#328)', async ({ newFarmer }) => {
   test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
   const tag = unique()
   const owner = await newFarmer(`Lia${tag}`, `Sitio Lia ${tag}`)
   try {
     expect(await setClockOffset(owner, offsetToBrazilHour(VILLAGE_HOUR))).toBe(200)
-    const errors = await openGame(owner, startingAt(FARM_GATE.near[0], FARM_GATE.near[1]))
-    await travelToVillage(owner)
+    const errors = await openVillage(owner)
     const found = await owner.waitForFunction(() => window.__ff2world!.npcs().find((npc) => npc.name === 'Ana'))
     const ana = (await found.jsonValue())!
     await walkTo(owner, ana.u + 1.5, ana.v + 0.3)
@@ -248,11 +233,10 @@ test("dev: Tio Cedinho takes the doghouse's repair at his carpentry: the réis a
   const owner = await newFarmer(`Obra${tag}`, `Sitio Obra ${tag}`)
   try {
     expect(await setClockOffset(owner, offsetToBrazilHour(VILLAGE_HOUR))).toBe(200)
-    const errors = await openGame(
+    const errors = await openVillage(
       owner,
-      `${startingAt(FARM_GATE.near[0], FARM_GATE.near[1])}&nivel=${CASINHA.nivel}&reis=${CARPENTRY_REIS}&bolsa=lenha:${CASINHA.wood}`,
+      `debug&nivel=${CASINHA.nivel}&reis=${CARPENTRY_REIS}&bolsa=lenha:${CASINHA.wood}`,
     )
-    await travelToVillage(owner)
     await owner.waitForFunction(() => window.__ff2world!.npcs().some((npc) => npc.name === 'Tio Cedinho'))
 
     // Beside Tio, a tap on him offers Consertos; the carpentry sheet opens on the doghouse.

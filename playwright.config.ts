@@ -45,6 +45,7 @@ export default defineConfig({
       port: E2E_GAME_SERVER_PORT,
       env: {
         PORT: String(E2E_GAME_SERVER_PORT),
+        FF2_PLAYWRIGHT: '1',
         CLIENT_ORIGIN: GAME_ORIGIN,
         BETTER_AUTH_URL: GAME_ORIGIN,
       },

@@ -5,6 +5,7 @@ import {
   E2E_HOUR,
   goThroughGate,
   openGame,
+  openVillage,
   readWaitingLetter,
   sceneIs,
   startingAt,
@@ -20,8 +21,7 @@ const FARM_GATE = { near: [12, 33], door: [12, 35.5] } as const
 const VILLAGE_GATE = { near: [39, 40], door: [39, 42.5] } as const
 const VILLAGE_TEST_TIMEOUT_MS = 300_000
 /**
- * Most texture memory (decoded, MB) a trip to the village may hold at once: dressing every NPC together once held
- * 1.1 GB and an iPhone's tab died (Lucas 2026-12-12); one look at a time, NPCs with only their cycles, it stays well below this.
+ * Peak decoded MB: dressing every NPC together once held 1.1 GB and killed an iPhone tab (Lucas 2026-12-12).
  */
 const VILLAGE_TRIP_PEAK_MB = 600
 /** What coming home may hold beyond leaving it: the village's NPC dolls are freed with the village. */
@@ -30,15 +30,11 @@ const HOME_AGAIN_SLACK_MB = 10
 test('online: the farm gate leads out to the trail, its road to one shared village, the game reopens there, and back home', async ({
   newFarmer,
 }) => {
-  // Five trips, a reload and six walks (the trail between farm and village, #337): about 30 s locally, and CI runners are about 4.5x slower (the whole suite
-  // takes 3 min locally, 14 min on CI), past test.slow()'s 90 s.
+  // Lu makes the full round trip, including a reload in the shared village.
   test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
   const tag = Math.random().toString(36).slice(2, 6)
   const lu = await newFarmer(`Lu${tag}`, `Sitio Lu ${tag}`)
-  const bia = await newFarmer(`Bia${tag}`, `Sitio Bia ${tag}`)
-  // Both start beside the farm gate: the walk there is not what this checks.
   const luErrors = await openGame(lu, startingAt(FARM_GATE.near[0], FARM_GATE.near[1]))
-  const biaErrors = await openGame(bia, startingAt(FARM_GATE.near[0], FARM_GATE.near[1]))
 
   const hensBefore = await lu.evaluate(() => window.__ff2entry!.hensShown())
   const farmTextures = await lu.evaluate(() => window.__ff2world!.textureMb())
@@ -62,12 +58,9 @@ test('online: the farm gate leads out to the trail, its road to one shared villa
   await lu.mouse.click(pine.x, pine.y)
   expect(await lu.evaluate(() => window.__ff2world!.bubbleActions())).toEqual(['walk'])
 
-  await goThroughGate(bia, FARM_GATE.near, FARM_GATE.door)
-  await sceneIs(bia, 'trail')
-  await bia.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
-  const biaRoad = await trailDoor(bia, TRAIL_VILLAGE_DOOR)
-  await goThroughGate(bia, biaRoad.near, biaRoad.door)
-  await sceneIs(bia, 'village')
+  // Only run a second live game while checking multiplayer presence.
+  const bia = await newFarmer(`Bia${tag}`, `Sitio Bia ${tag}`)
+  const biaErrors = await openVillage(bia)
 
   // Both in the same copy of the village, each seeing the other (other checks may be walking there too).
   const sees = (page: Page, name: string, present = true) =>
@@ -75,16 +68,22 @@ test('online: the farm gate leads out to the trail, its road to one shared villa
       name,
       present,
     ] as const)
-  await sees(lu, `Bia${tag}`)
-  await sees(bia, `Lu${tag}`)
+  const together = () => Promise.all([sees(lu, `Bia${tag}`), sees(bia, `Lu${tag}`)])
+  await together()
 
   // The server remembers the village: a reload opens it again.
+  const byPine = await lu.evaluate(() => window.__ff2world!.position())
   await lu.reload()
   await sceneIs(lu, 'village')
+  await together()
+  const resumed = await lu.evaluate(() => window.__ff2world!.position())
+  expect(Math.hypot(resumed.u - byPine.u, resumed.v - byPine.v)).toBeLessThan(1)
 
   // Out through the village gate onto the trail, at the end of the village road, then home through the own gate.
   await goThroughGate(lu, VILLAGE_GATE.near, VILLAGE_GATE.door)
   await sceneIs(lu, 'trail')
+  await sees(bia, `Lu${tag}`, false)
+  await bia.close()
   await lu.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
   const homeGate = await trailDoor(lu, TRAIL_HOME_DOOR)
   await goThroughGate(lu, homeGate.near, homeGate.door)
@@ -93,10 +92,21 @@ test('online: the farm gate leads out to the trail, its road to one shared villa
   expect(await lu.evaluate(() => window.__ff2world!.textureMb())).toBeLessThan(farmTextures + HOME_AGAIN_SLACK_MB)
   const home = await lu.evaluate(() => window.__ff2world!.position())
   expect(Math.hypot(home.u - FARM_GATE.near[0], home.v - FARM_GATE.near[1])).toBeLessThan(1)
-  await sees(bia, `Lu${tag}`, false)
 
   expect(luErrors).toEqual([])
   expect(biaErrors).toEqual([])
+})
+
+test('the village fixture requires a signed-in, unplayed farmer and cannot reset a village session', async ({
+  request,
+  newFarmer,
+}) => {
+  const path = '/api/e2e/village'
+  expect((await request.post(path)).status()).toBe(401)
+  const tag = Math.random().toString(36).slice(2, 6)
+  const page = await newFarmer(`Sol${tag}`, `Sitio Sol ${tag}`)
+  expect((await page.request.post(path)).status()).toBe(204)
+  expect((await page.request.post(path)).status()).toBe(409)
 })
 
 /** Mine floor 1 (maps/mina-1.tmj): the hole's door "para-vila" and the spot in front of it where the stair lands. */
