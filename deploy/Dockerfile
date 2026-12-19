@@ -11,6 +11,7 @@ RUN corepack enable
 WORKDIR /app
 
 FROM base AS builder
+RUN apt-get update && apt-get install -y --no-install-recommends webp && rm -rf /var/lib/apt/lists/*
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json tsconfig.json ./
 COPY packages/shared/package.json ./packages/shared/
 COPY apps/client/package.json ./apps/client/
@@ -23,7 +24,7 @@ COPY apps/client ./apps/client
 COPY apps/server ./apps/server
 COPY apps/site ./apps/site
 COPY maps ./maps
-RUN pnpm build:deploy
+RUN --mount=type=cache,target=/app/apps/client/node_modules/.cache/webp pnpm build:deploy
 
 FROM base AS prod-deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
