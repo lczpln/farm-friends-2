@@ -30,6 +30,15 @@ export class FishingLesson {
     return object === this.disc || !!this.box?.owns(object)
   }
 
+  /** Phaser adds a new paper to its hit list on the next PRE_UPDATE. A fast
+   * tap in that gap still belongs to Ana, even when the lesson changes pages. */
+  takesTap(pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]): boolean {
+    if (over.some((object) => this.owns(object))) return true
+    if (!this.box?.bounds().contains(pointer.x, pointer.y)) return false
+    this.box.advance()
+    return true
+  }
+
   get visible(): boolean {
     return !!this.box
   }
