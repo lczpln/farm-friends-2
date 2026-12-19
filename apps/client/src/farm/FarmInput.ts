@@ -54,20 +54,26 @@ export class FarmInput {
     if (scene.input.keyboard) {
       for (const name of ACTION_KEYS) scene.input.keyboard.addKey(name).on('down', () => parts.touch().onActionKey())
     }
-    // Fishing takes a tap the moment the finger lands: the rhythm fight is about timing.
+    // A fishing tap starts on pointer-down. Its release still belongs to that beat even after a long press.
+    const fishingTaps = new WeakSet<Phaser.Input.Pointer>()
     scene.input.on(
       Phaser.Input.Events.POINTER_DOWN,
       (pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
         const fishing = parts.fishing()
-        if (!parts.blocked() && fishing?.active) fishing.tap()
-        else parts.touch().onPointerDown(pointer, over)
+        fishingTaps.delete(pointer)
+        if (fishing?.ownsTap) {
+          fishingTaps.add(pointer)
+          if (!parts.blocked()) fishing.tap()
+        } else parts.touch().onPointerDown(pointer, over)
       },
     )
     scene.input.on(
       Phaser.Input.Events.POINTER_WHEEL,
       (_pointer: Phaser.Input.Pointer, _over: unknown, _dx: number, dy: number) => parts.touch().onWheel(dy),
     )
-    listenForTaps(scene, (worldX, worldY, over) => parts.touch().onTap(worldX, worldY, over))
+    listenForTaps(scene, (worldX, worldY, over, pointer) => {
+      if (!fishingTaps.has(pointer)) parts.touch().onTap(worldX, worldY, over)
+    })
     scene.input.on(Phaser.Input.Events.POINTER_MOVE, (pointer: Phaser.Input.Pointer) =>
       parts.touch().onPointerMove(pointer),
     )

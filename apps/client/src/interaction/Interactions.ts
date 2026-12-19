@@ -235,7 +235,8 @@ export class Interactions {
       const cell = cellCentreOf(tile)
       const anchor = tileToWorld(cell.x, cell.y, vec2())
       anchor.y -= GROUND_BUBBLE_LIFT_PX
-      return { target, anchor, tile: cell, actions: withWalk(actions), outline: cellOutline(cell) }
+      const point = actions.includes(ACTION.fish) ? vec2(tile.x, tile.y) : cell
+      return { target, anchor, tile: point, actions: withWalk(actions), outline: cellOutline(cell) }
     }
     return undefined
   }

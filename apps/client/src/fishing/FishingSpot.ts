@@ -1,5 +1,6 @@
 import {
   BITE_WINDOW_MS,
+  CAST_ENERGY,
   FARM_COMMAND,
   FARM_REFUSAL,
   FIGHT_STATE,
@@ -40,11 +41,12 @@ export const FISHING_STATE = {
 } as const
 export type FishingState = (typeof FISHING_STATE)[keyof typeof FISHING_STATE]
 
-/** A tap's trailing pointer-up this soon after fishing ended is not a tap on the farm. */
-const AFTER_FISHING_QUIET_MS = 300
-
 /** What fishing tells the scene (sounds and motion live there). */
 export interface FishingHooks {
+  /** Only a server-confirmed cast spent energy. */
+  spent: (energy: number, at: ScreenPoint) => void
+  /** The fish got away or finished its pop into the bag. */
+  rodReady: () => void
   /** A landed fish flies on into the bag from where it popped up (screen px). */
   landed: (result: CatchResult, from: ScreenPoint) => void
   /** A sound by id. */
@@ -87,7 +89,7 @@ export class FishingSpot {
   private retries = 0
   /** The last reel sent, to send again if the server found it early. */
   private lastReel: { hookMs: number; taps: number[] } | undefined
-  private endedAt = Number.NEGATIVE_INFINITY
+  private showingCatch = false
   /** Scene time of the cast: the line shows once the rod throws it (ROD.lineAfterMs). */
   private castAt = 0
   private readonly bobberWorld = vec2()
@@ -113,9 +115,9 @@ export class FishingSpot {
     return this.state !== FISHING_STATE.idle
   }
 
-  /** Whether a tap at scene time `now` belongs to fishing (now, or the pointer-up of its last tap). */
-  ownsTap(now: number): boolean {
-    return this.active || now - this.endedAt < AFTER_FISHING_QUIET_MS
+  /** Inputs during the catch animation still belong to fishing, even after the rhythm game stops. */
+  get ownsTap(): boolean {
+    return this.active || this.showingCatch || (!!this.lastReel && this.session.pendingCommands > 0)
   }
 
   /** The name and size under a landed fish while it shows (scripted checks). */
@@ -132,7 +134,7 @@ export class FishingSpot {
 
   /** Casts from where the farmer stands (tiles); the bobber lands at `bobber` (tiles). Returns false if refused. */
   cast(farmer: Vec2, bobber: Vec2): boolean {
-    if (this.active) return false
+    if (this.ownsTap) return false
     this.retries = 0
     this.lastReel = undefined
     this.reelAnswered = false
@@ -143,6 +145,8 @@ export class FishingSpot {
       this.tellRefusal(outcome.refusal)
       return false
     }
+    // A quick second cast should not carry the previous escape notice over the new line.
+    if (Object.values(FISHING_TEXT.escaped).some((text) => text === this.toast.shownText)) this.toast.hide()
     const farmerWorld = tileToWorld(farmer.x, farmer.y, vec2())
     tileToWorld(bobber.x, bobber.y, this.bobberWorld)
     this.view.placeLine(farmerWorld.x, farmerWorld.y, this.bobberWorld.x, this.bobberWorld.y)
@@ -284,6 +288,7 @@ export class FishingSpot {
       return
     }
     const name = fishOf(result.fishId)?.name ?? result.fishId
+    this.showingCatch = true
     this.view.popCatch(result.itemId!, FISHING_TEXT.caught(name, result.sizeCm ?? 0), (from) => {
       this.hooks.landed(result, from)
       this.caughtShown(from)
@@ -295,15 +300,17 @@ export class FishingSpot {
 
   private onAnswered(command: FarmCommand, outcome: CommandOutcome): void {
     if (command.type === FARM_COMMAND.reel) {
+      this.lastReel = undefined
       // The cast's and the catch's Nível XP rise together once the server answered and the fish left for the bag (#404).
       this.hooks.xp.add(outcome.xpGain)
       this.reelAnswered = true
       this.showXp()
       return
     }
-    if (command.type !== FARM_COMMAND.cast) return
+    if (command.type !== FARM_COMMAND.cast || !outcome.cast) return
+    this.hooks.spent(CAST_ENERGY, this.hooks.toScreen(this.bobberWorld))
     if (this.hooks.xp.add(outcome.xpGain)) this.hooks.xp.flush(this.hooks.toScreen(this.bobberWorld))
-    if (this.state !== FISHING_STATE.casting || !outcome.cast) return
+    if (this.state !== FISHING_STATE.casting) return
     this.line = outcome.cast
     this.enter(FISHING_STATE.waiting)
   }
@@ -316,6 +323,7 @@ export class FishingSpot {
       this.scene.time.delayedCall(REEL_RETRY_MS, () => this.session.run({ type: FARM_COMMAND.reel, ...reel }))
       return
     }
+    this.lastReel = undefined
     if (this.state !== FISHING_STATE.casting) return
     this.tellRefusal(refusal)
     this.stop()
@@ -329,6 +337,8 @@ export class FishingSpot {
 
   /** The catch's show is over (the fish flew from `from` into the bag, or got away): its "+XP" may rise. */
   private caughtShown(from: ScreenPoint | undefined): void {
+    this.showingCatch = false
+    this.hooks.rodReady()
     this.catchShown = true
     this.xpFrom = from
     this.showXp()
@@ -368,7 +378,6 @@ export class FishingSpot {
     this.enter(FISHING_STATE.idle)
     this.line = undefined
     this.fight = undefined
-    this.endedAt = this.scene.time.now
     this.view.hide()
   }
 }
