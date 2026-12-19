@@ -567,6 +567,8 @@ export class FarmScene extends Phaser.Scene {
     this.clearing.reblockGround()
     // A visitor fishes a friend's water too (#405), on their own doc.
     this.fishing = new FishingSpot(this, session, this.ui.toast, {
+      spent: (energy, at) => this.feedback.emit('worked', { energy, screenX: at.x, screenY: at.y }),
+      rodReady: () => this.touch.holdRod(),
       landed: (result, from) => {
         this.feedback.emit('harvested', { itemId: result.itemId!, qty: 1, screenX: from.x, screenY: from.y })
       },
@@ -908,8 +910,10 @@ export class FarmScene extends Phaser.Scene {
   /** The farmer with the rod (#420): casts, holds it out, hauls while a fish fights, puts it away. */
   private poseAngler(state: FishingState): void {
     const player = this.player
-    if (state === FISHING_STATE.casting) player.startWorkThen(CHARACTER_CYCLE.cast, CHARACTER_CYCLE.fish)
-    else if (state === FISHING_STATE.fighting) player.loopWork(CHARACTER_CYCLE.reel)
+    if (state === FISHING_STATE.casting) {
+      this.ui.chip.hide()
+      player.startWorkThen(CHARACTER_CYCLE.cast, CHARACTER_CYCLE.fish)
+    } else if (state === FISHING_STATE.fighting) player.loopWork(CHARACTER_CYCLE.reel)
     else if (state === FISHING_STATE.reeling) player.loopWork(CHARACTER_CYCLE.fish)
     else if (state === FISHING_STATE.idle) player.endWork()
   }

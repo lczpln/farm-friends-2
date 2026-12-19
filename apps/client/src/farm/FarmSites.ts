@@ -5,7 +5,8 @@ import { EFFECT, PIECE_SQUASH } from '../constants/effects'
 import { WELL_SPLASH, WELL_USE } from '../constants/farm'
 import { TOUCH_FEEDBACK } from '../constants/ui'
 import type { Player } from '../entities/Player'
-import { bobberSpot, fishingStand } from '../fishing/fishingStand'
+import { FISHING_STAND_RINGS_TILES } from '../constants/fishing'
+import { fishingStand } from '../fishing/fishingStand'
 import type { FishingSpot } from '../fishing/FishingSpot'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { BagPanel } from '../ui/BagPanel'
@@ -32,7 +33,7 @@ export interface FarmSiteParts {
   well: Phaser.GameObjects.Image | undefined
   /** Tia Lurdinha's seed crate by the gate; only on one's own farm. */
   seedCrate: SeedCrate | undefined
-  /** The pond's fishing; only on one's own farm. */
+  /** The farm's water, including a friend's when visiting. */
   fishing: FishingSpot | undefined
   /** The Baú beside the house (#410); only on one's own farm. */
   chest: () => FarmChest | undefined
@@ -49,13 +50,17 @@ export class FarmSites {
     const { map, player, fishing, audio, walkTo } = this.parts
     if (!fishing) return
     const cast = () => {
-      const bobber = bobberSpot(map, player.position)
-      if (!bobber || !isNearWater(map, player.position)) return
-      player.face(bobber.x, bobber.y)
-      if (fishing.cast(player.position, bobber)) audio.play(SOUND.drawWater)
+      if (!isNearWater(map, player.position)) return
+      player.face(tapped.x, tapped.y)
+      if (fishing.cast(player.position, tapped)) audio.play(SOUND.drawWater)
       else audio.play(SOUND.denied)
     }
-    if (isNearWater(map, player.position)) {
+    const distance = Math.hypot(tapped.x - player.position.x, tapped.y - player.position.y)
+    if (
+      !player.isWalkingPath &&
+      distance <= Math.max(...FISHING_STAND_RINGS_TILES) &&
+      isNearWater(map, player.position)
+    ) {
       cast()
       return
     }

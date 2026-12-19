@@ -1,5 +1,7 @@
 import {
   countOf,
+  rodOfDoc,
+  isPointInPolygon,
   doorCentre,
   FARM_PIECE,
   TREE_SEED,
@@ -180,7 +182,7 @@ export class FarmTouch {
    */
   onTap(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
     const p = this.parts
-    if (p.fishing?.ownsTap(p.scene.time.now)) return
+    if (p.fishing?.ownsTap) return
     if (p.pan.consumedGesture || this.startsOnUi(over)) return
     if (p.playBlocked()) return
     // A tap beside the open fan of work areas only closes it (#401).
@@ -197,6 +199,12 @@ export class FarmTouch {
       return
     }
     const tile = worldToTile(worldX, worldY, this.scratch)
+    if (this.rodHeld) {
+      if (p.map.zones.some((zone) => zone.kind === ZONE_KIND.water && isPointInPolygon(tile.x, tile.y, zone.area))) {
+        p.sites.goFishing(vec2(tile.x, tile.y))
+      } else this.putToolAway()
+      return
+    }
     // The owner's tap on a friend in the act catches them (#191), before anything else it could open.
     if (p.thefts()?.catchAt(tile)) {
       p.bubbles.close()
@@ -223,8 +231,8 @@ export class FarmTouch {
   onActionKey(): void {
     const p = this.parts
     if (p.playBlocked()) return
-    if (p.fishing?.active) p.fishing.tap()
-    else this.openNearest()
+    if (p.fishing?.ownsTap) p.fishing.tap()
+    else if (!this.rodHeld) this.openNearest()
   }
 
   /**
@@ -353,6 +361,15 @@ export class FarmTouch {
     p.chip.show(this.toolLook(choice))
   }
 
+  get rodHeld(): boolean {
+    return this.lastAction?.action === ACTION.fish && this.parts.chip.isShown
+  }
+
+  /** After a catch or an escape the rod stays ready, without entering soil painting mode. */
+  holdRod(): void {
+    if (this.lastAction?.action === ACTION.fish) this.parts.chip.show(this.toolLook(this.lastAction))
+  }
+
   /** The chip for the tool in hand changed under the farmer (water used, seeds left): show it again. */
   refreshToolChip(): void {
     const p = this.parts
@@ -363,6 +380,7 @@ export class FarmTouch {
   putToolAway(): void {
     const p = this.parts
     p.painter.done()
+    if (this.rodHeld) p.walker.cancelArrival()
     const tool = p.chip.putAway()
     p.area()?.hide()
     p.area()?.closeFan()
@@ -560,6 +578,10 @@ export class FarmTouch {
   /** The chip for the tool in hand: the can and its water, a seed and how many are left, or the hoe. */
   private toolLook(choice: ChosenAction): ToolLook {
     const doc = this.parts.store.doc
+    if (choice.action === ACTION.fish) {
+      const rod = rodOfDoc(doc)
+      return { iconId: rod.id === 'bambu' ? ACTION_ICONS.fish : `ferramenta-vara-${rod.id}` }
+    }
     if (choice.action === ACTION.water) {
       const max = WATERING_CAN_CHARGES[doc.tools.tiers.regador] ?? WATERING_CAN_CHARGES[0]!
       return { iconId: ACTION_ICONS.water, water: { left: doc.tools.canCharges, max }, ...this.areaLook(choice) }

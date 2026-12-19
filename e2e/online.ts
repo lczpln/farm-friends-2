@@ -27,7 +27,7 @@ export const test = base.extend<{ newFarmer: NewFarmer }>({
 })
 
 /** A dev player with a character and a farm, signed in on the given page. */
-async function signUp(page: Page, name: string, farmName: string): Promise<Page> {
+export async function signUp(page: Page, name: string, farmName: string): Promise<Page> {
   await page.goto('/')
   const statuses = await page.evaluate(
     async ({ name, farmName, look }) => {

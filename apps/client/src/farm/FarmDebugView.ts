@@ -5,7 +5,7 @@ import type { ConnectionWatch } from '../net/ConnectionWatch'
 import type { Player } from '../entities/Player'
 import type { FishingSpot } from '../fishing/FishingSpot'
 import { bobberSpot, fishingStand } from '../fishing/fishingStand'
-import type { ActionId } from '../constants/interaction'
+import { ACTION, type ActionId } from '../constants/interaction'
 import type { SoilPainter } from '../interaction/SoilPainter'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { BagPanel } from '../ui/BagPanel'
@@ -122,7 +122,8 @@ export class FarmDebugView {
   }
 
   get toolInHand(): ActionId | undefined {
-    const { painter } = this.parts()
+    const { painter, touch } = this.parts()
+    if (touch.rodHeld) return ACTION.fish
     return painter.isHolding ? painter.action : undefined
   }
 
