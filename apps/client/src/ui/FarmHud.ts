@@ -11,7 +11,17 @@ import {
 import type { CountTiming } from './kit/feel'
 import Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
-import { CLOCK, ENERGY_BAR, HUD_BOTTOM, HUD_MARGIN, MENU, RESTED_RING, WEATHER_PANEL, XP_RING } from '../constants/hud'
+import {
+  CLOCK,
+  ENERGY_BAR,
+  HUD_ARRIVED,
+  HUD_BOTTOM,
+  HUD_MARGIN,
+  MENU,
+  RESTED_RING,
+  WEATHER_PANEL,
+  XP_RING,
+} from '../constants/hud'
 import { FriendBook } from '../state/FriendBook'
 import type { PlayerStore } from '../state/PlayerStore'
 import { FriendsSheet } from './friends/FriendsSheet'
@@ -362,6 +372,7 @@ export class FarmHud {
   /** The map is in (its loader has left): a new rested bonus waiting for it grows in now. */
   arrived(): void {
     this.hasArrived = true
+    this.scene.events.emit(HUD_ARRIVED)
     if (this.growPending) this.growRest()
   }
 
