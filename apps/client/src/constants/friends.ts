@@ -193,3 +193,14 @@ export const VISIT_ARRIVAL = {
   gateMs: 320,
   stepInTiles: 1,
 } as const
+
+/** Hanging sign (#255). The midpoint of its two rope loops relative to the gate's foot, in world pixels. */
+export const GATE_WORK_SIGN = {
+  frame: 'placa-arrumando',
+  hingeX: atDensity(4),
+  hingeY: -atDensity(13),
+  fromDegrees: -8,
+  swingMs: 400,
+  lift: atDensity(3),
+  liftMs: 200,
+} as const
