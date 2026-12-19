@@ -218,7 +218,7 @@ const DRESSING: readonly Placed[] = [
   ['balde', 26.6, 23.4],
   ['lenha', 24.6, 29.6],
   ['caixote', 24.5, 28.4],
-  ['barril', 15.6, 19.6],
+  ['mural', 16.9, 19.2], // Ana's fishing orders, beside her front door (#328).
   ['florzinhas_g', 13, 19.8],
   ['florzinhas_m', 5.3, 9.6],
   ['florzinhas_g', 10.3, 4.8],

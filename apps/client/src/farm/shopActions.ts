@@ -11,12 +11,15 @@ export function buyAction(
   level: number,
   run: BagAction['run'],
   stock: number = INVENTORY.stackMax,
+  delivery: 'now' | 'order' = 'now',
+  shortfall?: () => void,
 ): BagAction {
   if (doc.progress.level < level) return { label: SHOP_TEXT.level(level), disabled: true, locked: true }
   if (stock <= 0) return { label: SHOP_TEXT.soldOut, disabled: true }
-  const room = roomFor(doc.inventory, INVENTORY.bagSlots, itemId)
+  const room = delivery === 'order' ? stock : roomFor(doc.inventory, INVENTORY.bagSlots, itemId)
   if (!room) return { label: SHOP_TEXT.full, disabled: true }
-  if (doc.wallet.reis < price) return { label: SHOP_TEXT.missing(formatReis(price - doc.wallet.reis)), disabled: true }
+  if (doc.wallet.reis < price)
+    return { label: SHOP_TEXT.missing(formatReis(price - doc.wallet.reis)), disabled: true, onDisabled: shortfall }
   return {
     label: SHOP_TEXT.buy,
     max: Math.min(INVENTORY.stackMax, room, stock, Math.floor(doc.wallet.reis / price)),

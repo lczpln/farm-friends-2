@@ -135,9 +135,9 @@ export class GameStore {
     for (const doc of snapshot.players) {
       this.players.set(doc.id, doc)
       for (const letter of doc.mailbox) {
-        if (letter.readAt !== null) this.archive(doc.id, { ...letter, readAt: letter.readAt })
+        if (letter.readAt !== null && !letter.attachments) this.archive(doc.id, { ...letter, readAt: letter.readAt })
       }
-      doc.mailbox = doc.mailbox.filter((letter) => letter.readAt === null)
+      doc.mailbox = doc.mailbox.filter((letter) => letter.readAt === null || !!letter.attachments)
     }
     if (this.pendingMail.size) await this.flush()
     for (const [key, doc] of Object.entries(snapshot.worldDocs)) this.worldDocs.set(key, doc)

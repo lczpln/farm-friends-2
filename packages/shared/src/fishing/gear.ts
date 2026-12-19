@@ -1,3 +1,4 @@
+import { brazilDay } from '../time/brazilTime'
 import { INVENTORY } from '../constants/inventory'
 import { addItem, countOf, roomFor } from '../inventory/inventory'
 import type { PlayerDoc, EpochMs } from '../player/PlayerDoc'
@@ -5,7 +6,7 @@ import { FISHING_SHOP, RODS, isRodItem, isBaitItem, rodItemId, rodRank } from '.
 import { LINE_LASTS_MS } from './fishing'
 
 export type FishingGearRefusal =
-  'away' | 'level' | 'owned' | 'qty' | 'funds' | 'full' | 'invalid' | 'missing' | 'casting'
+  'away' | 'level' | 'owned' | 'qty' | 'funds' | 'full' | 'invalid' | 'missing' | 'casting' | 'ordered'
 export const MAX_BAIT_QTY = 10
 const bamboo = rodItemId(RODS[0]!)
 
@@ -19,6 +20,7 @@ export function ownsRod(doc: PlayerDoc, itemId: string, exceptGiftId?: string): 
     isRodItem(itemId) &&
     (itemId === bamboo ||
       itemId === equippedRodId(doc) ||
+      openFishingOrder(doc, itemId) !== undefined ||
       countOf(doc.inventory, itemId) > 0 ||
       countOf(doc.chest, itemId) > 0 ||
       countOf(doc.shipping.items, itemId) > 0 ||
@@ -37,23 +39,39 @@ export function fishingGearEquipped(doc: PlayerDoc, itemId: string): boolean {
   return (isRodItem(itemId) && itemId === equippedRodId(doc)) || (isBaitItem(itemId) && itemId === doc.fishing.bait)
 }
 
+export function openFishingOrder(doc: PlayerDoc, itemId: string) {
+  const pending = doc.fishing.orders.find((o) => o.itemId === itemId)
+  if (pending) return pending
+  for (const letter of doc.mailbox) {
+    const order = letter.attachments?.find((o) => o.itemId === itemId && o.claimedAt === undefined)
+    if (order) return order
+  }
+  return undefined
+}
+
 /** The caller checks the room's clock, NPC position and the player's reach together. */
 export function buyFishingGear(
   doc: PlayerDoc,
   itemId: string,
   qty: number,
-  atPost: boolean,
+  inReach: boolean,
+  orderAt?: EpochMs,
 ): FishingGearRefusal | null {
-  if (!atPost) return 'away'
+  if (!inReach) return 'away'
   const offer = FISHING_SHOP.find((row) => row.itemId === itemId)
   if (!offer || !offer.price) return 'invalid'
   if (!Number.isSafeInteger(qty) || qty < 1 || qty > (offer.kind === 'rod' ? 1 : MAX_BAIT_QTY)) return 'qty'
   if (doc.progress.level < offer.nivel) return 'level'
+  if (orderAt !== undefined && openFishingOrder(doc, itemId)) return 'ordered'
   if (ownsRod(doc, itemId)) return 'owned'
   const price = offer.price * qty
   if (doc.wallet.reis < price) return 'funds'
-  if (roomFor(doc.inventory, INVENTORY.bagSlots, itemId) < qty) return 'full'
-  addItem(doc.inventory, itemId, qty)
+  if (orderAt !== undefined) {
+    doc.fishing.orders.push({ itemId, qty, day: brazilDay(orderAt) })
+  } else {
+    if (roomFor(doc.inventory, INVENTORY.bagSlots, itemId) < qty) return 'full'
+    addItem(doc.inventory, itemId, qty)
+  }
   doc.wallet.reis -= price
   return null
 }

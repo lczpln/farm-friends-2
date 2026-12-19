@@ -1,3 +1,7 @@
+import { fitsInBag } from '../inventory/bag'
+import { addItem } from '../inventory/inventory'
+import { FARM_REFUSAL, type FarmRefusal } from '../farming/plots'
+import type { ReadMail } from './readMail'
 import { FORGE_TOOLS, FORGE_UPGRADES } from '../constants/tools'
 import type { EpochMs, Letter, PlayerDoc } from '../player/PlayerDoc'
 import { brazilDay } from '../time/brazilTime'
@@ -43,7 +47,7 @@ export function isUnlockId(value: unknown): value is UnlockId {
   return typeof value === 'string' && (UNLOCK_IDS as readonly string[]).includes(value)
 }
 
-export const LETTER_KIND = { unlock: 'unlock' } as const
+export const LETTER_KIND = { unlock: 'unlock', order: 'order' } as const
 export type LetterKind = (typeof LETTER_KIND)[keyof typeof LETTER_KIND]
 
 /** A seal shows at most this many unlock icons side by side (#291 draws seals for 1 to 4). */
@@ -114,7 +118,7 @@ export function hasUnreadLetters(doc: PlayerDoc): boolean {
 export function readLetter(doc: PlayerDoc, id: string, now: EpochMs): boolean {
   const letter = doc.mailbox.find((kept) => kept.id === id)
   if (!letter) return false
-  doc.mailbox.splice(doc.mailbox.indexOf(letter), 1)
+  if (!letter.attachments) doc.mailbox.splice(doc.mailbox.indexOf(letter), 1)
   letter.readAt ??= now
   if (letterOpens(letter, UNLOCK.mina)) doc.mineOpenedAt ??= now
   return true
@@ -123,4 +127,48 @@ export function readLetter(doc: PlayerDoc, id: string, now: EpochMs): boolean {
 /** The kept letters, newest first ("Cartas"). */
 export function lettersNewestFirst(doc: PlayerDoc): Letter[] {
   return [...doc.mailbox].reverse()
+}
+
+/** Group by the actual delivery day, even when several midnights passed between visits. */
+export function deliverFishingOrders(doc: PlayerDoc, now: EpochMs): number {
+  if (!doc.fishing.orders.length) return 0
+  const today = brazilDay(now)
+  const batches = new Map<number, typeof doc.fishing.orders>()
+  for (const order of doc.fishing.orders) {
+    if (order.day >= today) continue
+    batches.set(order.day, [...(batches.get(order.day) ?? []), order])
+  }
+  for (const [day, attachments] of batches) {
+    doc.mailbox.push({
+      id: 'ana-orders-' + day,
+      from: 'ana',
+      kind: LETTER_KIND.order,
+      unlocks: [],
+      attachments,
+      receivedAt: now,
+      readAt: null,
+    })
+  }
+  if (batches.size) doc.fishing.orders = doc.fishing.orders.filter((order) => order.day >= today)
+  return batches.size
+}
+
+/** The client identifies the letter and optionally one item, never the quantity. As with gifts, check
+ * the whole selection together before moving anything. Only the last pickup archives the envelope. */
+export function claimOrder(doc: PlayerDoc, id: string, now: EpochMs, itemId?: string): ReadMail | FarmRefusal | null {
+  const letter = doc.mailbox.find((entry) => entry.id === id)
+  if (!letter?.attachments || letter.claimedAt !== undefined) return FARM_REFUSAL.noLetter
+  const rows = letter.attachments.filter(
+    (row) => row.claimedAt === undefined && (itemId === undefined || row.itemId === itemId),
+  )
+  if (!rows.length) return FARM_REFUSAL.noLetter
+  if (!fitsInBag(doc, rows)) return FARM_REFUSAL.bagFull
+  for (const row of rows) {
+    addItem(doc.inventory, row.itemId, row.qty)
+    row.claimedAt = now
+  }
+  letter.readAt ??= now
+  if (letter.attachments.some((row) => row.claimedAt === undefined)) return null
+  doc.mailbox.splice(doc.mailbox.indexOf(letter), 1)
+  return { ...letter, readAt: letter.readAt, claimedAt: now }
 }

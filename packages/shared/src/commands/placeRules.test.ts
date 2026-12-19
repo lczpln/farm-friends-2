@@ -24,6 +24,7 @@ function farmMap(): GameMap {
       { id: 2, piece: FARM_PIECE.shippingBox, position: { x: 2, y: 15 }, footprint: [] },
       { id: 3, piece: 'mato', position: { x: 12, y: 2 }, footprint: [] },
       { id: 4, piece: FARM_PIECE.chest, position: { x: 2, y: 2 }, footprint: [] },
+      { id: 5, piece: FARM_PIECE.mailbox, position: { x: 11, y: 13 }, footprint: [] },
     ],
     spawns: new Map(),
     zones: [
@@ -55,6 +56,12 @@ function farmMap(): GameMap {
 describe('where a command may happen', () => {
   const map = farmMap()
   const till = (u: number, v: number) => ({ type: FARM_COMMAND.till, u, v }) as const
+
+  it('only hands out mail attachments at the mailbox', () => {
+    const claim = { type: FARM_COMMAND.claimOrder, id: 'ana-0-isca-boa' } as const
+    expect(checkPlace(map, { x: 11, y: 14 }, claim)).toBeNull()
+    expect(checkPlace(map, { x: 1, y: 1 }, claim)).toBe(PLACE_REFUSAL.tooFar)
+  })
 
   it('uses the Baú only standing by it (#410)', () => {
     const store = { type: FARM_COMMAND.guardarNoBau, index: 0 } as const

@@ -56,6 +56,12 @@ describe('createPlayerDoc', () => {
 })
 
 describe('upgradePlayerDoc', () => {
+  it('adds empty fishing orders to an old v29 save without changing its equipped bait', () => {
+    const doc = playedDoc()
+    doc.fishing.bait = 'isca-minhoca'
+    const fishing = { cast: null, album: {}, bait: doc.fishing.bait }
+    expect(upgradePlayerDoc({ ...doc, v: 29, fishing })).toEqual(doc)
+  })
   it.each([
     [0, 'ferramenta-vara'],
     [1, 'ferramenta-vara-bronze'],

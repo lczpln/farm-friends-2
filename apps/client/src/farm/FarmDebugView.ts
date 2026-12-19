@@ -184,6 +184,10 @@ export class FarmDebugView {
     return { step: tour?.step, hand: tour?.handVisible ?? false, skip: tour?.skipCentre() }
   }
 
+  claimCentre() {
+    return this.parts().mailbox?.claimCentre()
+  }
+
   doneButtonCentre(): { x: number; y: number } | undefined {
     return this.parts().chip.doneButtonCentre()
   }

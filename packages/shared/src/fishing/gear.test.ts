@@ -11,6 +11,7 @@ import { sellAtStall } from '../village/stall'
 import { sendGift, openGift } from '../social/gifts'
 import { DAY_MS } from '../constants/time'
 import { FARM_COMMAND, parsePlayerCommand } from '../commands/farmCommand'
+import { deliverFishingOrders, claimOrder, readLetter } from '../mail/letters'
 import { buyFishingGear, equipFishingGear, equippedRodId, giveFirstCan, ownsRod } from './gear'
 import { FISHING_SHOP } from './catalogue'
 
@@ -141,6 +142,108 @@ describe("Ana's fishing supplies", () => {
     expect(openGift(recipient, gift.id, now)).toBe('no-gift')
     expect(countOf(recipient.inventory, bronze)).toBe(1)
   })
+  it('charges the board once per batch, reserves rods against direct purchases and keeps a full order through reloads', () => {
+    const doc = setup()
+    const midnight = Date.UTC(2026, 5, 16, 3)
+    const bait = 'isca-boa'
+    addItem(doc.inventory, bait, 98)
+    fillBag(doc)
+    expect(buyFishingGear(doc, bait, 2, true, midnight - 1)).toBeNull()
+    expect(buyFishingGear(doc, bronze, 1, true, midnight - 1)).toBeNull()
+    expect(buyFishingGear(doc, bronze, 1, true)).toBe('owned')
+    expect(equipFishingGear(doc, bronze, midnight - 1)).toBe('missing')
+    expect(doc.wallet.reis).toBe(95950)
+    const saved = cloneDoc(doc)
+    deliverFishingOrders(doc, midnight - 1)
+    expect(doc).toEqual(saved)
+    expect(deliverFishingOrders(doc, midnight)).toBe(1)
+    const { id } = doc.mailbox.find((m) => m.attachments)!
+    expect(countOf(doc.inventory, bait)).toBe(98)
+    expect(claimOrder(doc, id, midnight)).toBe('bag-full')
+    expect(readLetter(doc, id, midnight)).toBe(true)
+    expect(buyFishingGear(doc, bait, 2, true, midnight)).toBe('ordered')
+    expect(buyFishingGear(doc, bronze, 1, true, midnight)).toBe('ordered')
+    expect(buyFishingGear(doc, bronze, 1, true)).toBe('owned')
+    doc.inventory.pop()
+    const oneFree = cloneDoc(doc)
+    expect(claimOrder(doc, id, midnight + DAY_MS)).toBe('bag-full')
+    expect(doc).toEqual(oneFree)
+    expect(claimOrder(doc, id, midnight + DAY_MS, bait)).toBeNull()
+    expect(claimOrder(doc, id, midnight + DAY_MS, bait)).toBe('no-letter')
+    const loaded = upgradePlayerDoc(JSON.parse(JSON.stringify(doc)))
+    expect(ownsRod(loaded, bronze)).toBe(true)
+    expect(claimOrder(loaded, id, midnight + DAY_MS, bronze)).toBe('bag-full')
+    loaded.inventory.splice(2, 1)
+    expect(claimOrder(loaded, id, midnight + 2 * DAY_MS)).toMatchObject({
+      attachments: [
+        { itemId: bait, claimedAt: midnight + DAY_MS },
+        { itemId: bronze, claimedAt: midnight + 2 * DAY_MS },
+      ],
+    })
+    expect(claimOrder(loaded, id, midnight + 2 * DAY_MS)).toBe('no-letter')
+    expect(countOf(loaded.inventory, bronze)).toBe(1)
+    expect(countOf(loaded.inventory, bait)).toBe(100)
+    expect(loaded.wallet.reis).toBe(95950)
+    expect(loaded.fishing.orders).toHaveLength(0)
+  })
+
+  it('packs all seven offers in one envelope, releases only claimed lines and retains a complete receipt', () => {
+    const doc = setup()
+    const offers = FISHING_SHOP.filter((offer) => offer.price > 0)
+    expect(offers).toHaveLength(7)
+    for (const offer of offers)
+      expect(buyFishingGear(doc, offer.itemId, offer.kind === 'bait' ? 3 : 1, true, now)).toBeNull()
+    const later = now + DAY_MS
+    expect(deliverFishingOrders(doc, later)).toBe(1)
+    expect(deliverFishingOrders(doc, later)).toBe(0)
+    const letter = doc.mailbox.find((m) => m.attachments)!
+    expect(letter.attachments).toHaveLength(7)
+    expect(claimOrder(doc, letter.id, later, worm)).toBeNull()
+    expect(claimOrder(doc, letter.id, later, worm)).toBe('no-letter')
+    expect(buyFishingGear(doc, worm, 2, true, later)).toBeNull()
+    expect(buyFishingGear(doc, bronze, 1, true, later)).toBe('ordered')
+    const loaded = upgradePlayerDoc(cloneDoc(doc))
+    expect(ownsRod(loaded, bronze)).toBe(true)
+    expect(deliverFishingOrders(loaded, later + DAY_MS)).toBe(1)
+    const receipt = claimOrder(loaded, letter.id, later + DAY_MS)
+    expect(receipt).toMatchObject({
+      id: letter.id,
+      attachments: offers.map((o) => ({
+        itemId: o.itemId,
+        qty: o.kind === 'bait' ? 3 : 1,
+        claimedAt: o.itemId === worm ? later : later + DAY_MS,
+      })),
+    })
+    expect(loaded.mailbox.filter((m) => m.attachments)).toHaveLength(1)
+    expect(loaded.mailbox.at(-1)!.id).not.toBe(letter.id)
+    expect(claimOrder(loaded, letter.id, later + DAY_MS)).toBe('no-letter')
+    for (const o of offers) expect(countOf(loaded.inventory, o.itemId)).toBe(o.kind === 'bait' ? 3 : 1)
+  })
+
+  it('applies all shop checks at the board, keeping daytime bait purchases independent', () => {
+    const doc = setup()
+    doc.progress.level = 12
+    doc.wallet.reis = 5
+    const before = cloneDoc(doc)
+    expect(buyFishingGear(doc, worm, 1, false, now)).toBe('away')
+    expect(buyFishingGear(doc, 'isca-boa', 1, true, now)).toBe('level')
+    expect(buyFishingGear(doc, bamboo, 1, true, now)).toBe('invalid')
+    expect(buyFishingGear(doc, bronze, 2, true, now)).toBe('qty')
+    expect(buyFishingGear(doc, worm, 11, true, now)).toBe('qty')
+    expect(buyFishingGear(doc, worm, 6, true, now)).toBe('funds')
+    expect(doc).toEqual(before)
+    expect(buyFishingGear(doc, worm, 2, true, now)).toBeNull()
+    expect(buyFishingGear(doc, worm, 3, true)).toBeNull()
+    expect(countOf(doc.inventory, worm)).toBe(3)
+    deliverFishingOrders(doc, now + DAY_MS)
+    expect(countOf(doc.inventory, worm)).toBe(3)
+    expect(claimOrder(doc, doc.mailbox.at(-1)!.id, now + DAY_MS)).toMatchObject({
+      attachments: [{ itemId: worm, qty: 2 }],
+    })
+    expect(countOf(doc.inventory, worm)).toBe(5)
+    expect(doc.wallet.reis).toBe(0)
+  })
+
   it('accepts only an equipment id at the farm command boundary', () => {
     const type = FARM_COMMAND.equipFishingGear
     expect(parsePlayerCommand({ type, itemId: bronze, tier: 3 })).toEqual({ type, itemId: bronze })

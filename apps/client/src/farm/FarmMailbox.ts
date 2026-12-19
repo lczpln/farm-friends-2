@@ -17,6 +17,7 @@ import { SOUND } from '../constants/audio'
 import type { PlayerStore } from '../state/PlayerStore'
 import { LetterSheet } from '../ui/letter/LetterSheet'
 import type { FarmSession } from './FarmSession'
+import { claimDelivery } from './claimDelivery'
 import { MailboxSigns } from './MailboxSigns'
 
 export interface FarmMailboxParts {
@@ -38,6 +39,8 @@ export interface FarmMailboxParts {
  * folded away, so the balloon pops on the farm, not under the sheet.
  */
 export class FarmMailbox {
+  private stopClaim?: () => void
+  private receipt?: ReadMail
   private readonly signs: MailboxSigns | undefined
   private readonly gift: GiftOpening
   private readonly sheet: LetterSheet
@@ -54,6 +57,14 @@ export class FarmMailbox {
       playerName: parts.playerName,
       play: parts.play,
       openSound: SOUND.letter,
+      bag: parts.bag,
+      claim: (id, itemId, done) => {
+        this.stopClaim = claimDelivery(parts.session, id, itemId, (confirmed) => {
+          if (confirmed?.claimedAt !== undefined && confirmed.readAt !== null)
+            this.receipt = { ...confirmed, readAt: confirmed.readAt }
+          done(confirmed)
+        })
+      },
     })
     const sign = (doc: PlayerDoc) => (doc.gifts.waiting.length ? 'gift' : hasUnreadLetters(doc) ? 'letter' : 'empty')
     const show = (state: string, animate: boolean) => this.signs?.set(state !== 'empty', animate, state === 'gift')
@@ -94,6 +105,10 @@ export class FarmMailbox {
     return this.signs?.showsLetter ?? false
   }
 
+  claimCentre() {
+    return this.sheet.claimCentre()
+  }
+
   get isOpen(): boolean {
     return this.sheet.isOpen || this.gift.isOpen
   }
@@ -122,6 +137,7 @@ export class FarmMailbox {
   }
 
   destroy(): void {
+    this.stopClaim?.()
     this.stopWatching()
     this.signs?.destroy()
   }
@@ -142,7 +158,9 @@ export class FarmMailbox {
   private open(letter: Letter, then?: (entry?: ReadMail) => void): void {
     this.sheet.showLetter(letter, () => {
       const mail =
-        letter.readAt === null ? this.parts.session.run({ type: 'readLetter', id: letter.id }).readMail : undefined
+        this.receipt ??
+        (letter.readAt === null ? this.parts.session.run({ type: 'readLetter', id: letter.id }).readMail : undefined)
+      this.receipt = undefined
       then?.(mail)
     })
   }

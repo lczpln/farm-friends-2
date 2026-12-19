@@ -143,6 +143,7 @@ export function checkPlace(
     case FARM_COMMAND.guardarIguais:
       // The Baú is used standing by it, beside the house door (#410).
       return isNearPiece(map, farmer, FARM_PIECE.chest, slack) ? null : PLACE_REFUSAL.tooFar
+    case FARM_COMMAND.claimOrder:
     case FARM_COMMAND.openGift:
     case FARM_COMMAND.readLetter:
       // Letters are read at the mailbox by the house (#289).

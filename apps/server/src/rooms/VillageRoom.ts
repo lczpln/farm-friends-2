@@ -27,6 +27,7 @@ import {
   smeltOre,
   type SmeltPlace,
   type SmeltResultReply,
+  isNearFishingBoard,
   isNearForgeBoard,
   orderTool,
   upgradeTool,
@@ -136,6 +137,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     this.state.donated = villageDocOf(this.deps.store).donated
     this.setSimulationInterval(() => this.tickNpcs(), NPC_TICK_MS)
     this.onMessage(VILLAGE_MSG.talk, (client, message) => this.onTalk(client, message))
+    this.onMessage(VILLAGE_MSG.orderFishingGear, (client, message) => this.onFishingGear(client, message, 'order'))
     this.onMessage(VILLAGE_MSG.buyFishingGear, (client, message) => this.onFishingGear(client, message, 'buy'))
     this.onMessage(VILLAGE_MSG.equipFishingGear, (client, message) => this.onFishingGear(client, message, 'equip'))
     this.onMessage(VILLAGE_MSG.stallSell, (client, message) => this.onStallSell(client, message))
@@ -259,10 +261,19 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     const qty = action === 'equip' ? 1 : message.qty
     if (typeof qty !== 'number' || !Number.isSafeInteger(qty)) return
     const now = this.deps.now()
+    const at = { x: farmer.x, y: farmer.y }
     const refusal =
-      action === 'buy'
-        ? buyFishingGear(doc, message.itemId, qty, this.npcs.isAtPost('ana', { x: farmer.x, y: farmer.y }, now))
-        : equipFishingGear(doc, message.itemId, now)
+      action === 'equip'
+        ? equipFishingGear(doc, message.itemId, now)
+        : action === 'order'
+          ? buyFishingGear(
+              doc,
+              message.itemId,
+              qty,
+              isNearFishingBoard(this.deps.maps.village, at, POSITION_SLACK_TILES),
+              now,
+            )
+          : buyFishingGear(doc, message.itemId, qty, this.npcs.isAtPost('ana', at, now))
     if (!refusal) this.deps.store.markPlayerDirty(doc.id)
     client.send(VILLAGE_MSG.fishingGearResult, {
       action,

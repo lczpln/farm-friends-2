@@ -79,6 +79,7 @@ export const CLOSED_PLAQUE = {
   inset: 10,
   twine: 0x30140f, // @contorno
   twineWidth: 2,
+  cord: 0xc89a4a, // @palha
   nail: 0x5a4c4c, // @ferro
   nailSize: 4,
   textNudgeY: 1,

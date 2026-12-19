@@ -11,28 +11,45 @@ import { CLOSED_PLAQUE } from '../constants/village'
 export class HangingPlaque {
   private readonly string: Phaser.GameObjects.Graphics
   private readonly plank: Phaser.GameObjects.Image
-  private readonly text: Phaser.GameObjects.BitmapText
+  private readonly words: Phaser.GameObjects.BitmapText[]
 
   /** `nailX`/`nailY`: the nail on the door (world px); the plank hangs under it. */
-  constructor(scene: Phaser.Scene, label: string, nailX: number, nailY: number, depth: number) {
+  constructor(
+    scene: Phaser.Scene,
+    label: string,
+    nailX: number,
+    nailY: number,
+    depth: number,
+    second?: { subject: string; width: number; height: number },
+  ) {
     const { drop, inset, twine, twineWidth, nail, nailSize, textNudgeY } = CLOSED_PLAQUE
     // made first at the plank's depth: drawn under it, never under the door it hangs on
     this.string = scene.add.graphics().setDepth(depth)
     this.plank = scene.add.image(0, 0, VILLAGE_SCENE.closedPlank).setOrigin(0, 0).setDepth(depth)
-    const left = Math.round(nailX - this.plank.width / 2)
+    if (second) this.plank.setDisplaySize(second.width, second.height)
+    const left = Math.round(nailX - this.plank.displayWidth / 2)
     const top = Math.round(nailY + drop)
     this.plank.setPosition(left, top)
-    this.text = scene.add
-      // The plaque font holds capitals only (atelier "case": "upper"); a small letter would be skipped.
-      .bitmapText(0, 0, PLAQUE_FONT_KEY, label.toLocaleUpperCase('pt-BR'))
-      .setDepth(depth + 1)
-    this.text.setPosition(
-      left + Math.round((this.plank.width - this.text.width) / 2),
-      top + Math.round((this.plank.height - this.text.height) / 2) + textNudgeY,
-    )
+    const lines = second ? [label, second.subject] : [label]
+    const lineHeight = this.plank.displayHeight / lines.length
+    this.words = lines.map((line, i) => {
+      // The plaque font holds capitals only (atelier "case": "upper").
+      const text = scene.add.bitmapText(0, 0, PLAQUE_FONT_KEY, line.toLocaleUpperCase('pt-BR')).setDepth(depth + 1)
+      if (second) text.setScale(Math.min(1, (second.width - inset) / text.width), i ? 0.8 : 1)
+      return text.setPosition(
+        left + Math.round((this.plank.displayWidth - text.displayWidth) / 2),
+        top + Math.round(lineHeight * i + (lineHeight - text.displayHeight) / 2) + textNudgeY,
+      )
+    })
     this.string.lineStyle(twineWidth, twine)
     this.string.lineBetween(nailX, nailY, left + inset, top + twineWidth)
-    this.string.lineBetween(nailX, nailY, left + this.plank.width - inset, top + twineWidth)
+    this.string.lineBetween(nailX, nailY, left + this.plank.displayWidth - inset, top + twineWidth)
+    if (second) {
+      // The school sign hangs against brick, where dark twine alone disappears.
+      this.string.lineStyle(twineWidth, CLOSED_PLAQUE.cord)
+      this.string.lineBetween(nailX, nailY + twineWidth, left + inset, top + twineWidth)
+      this.string.lineBetween(nailX, nailY + twineWidth, left + this.plank.displayWidth - inset, top + twineWidth)
+    }
     this.string.fillStyle(nail)
     this.string.fillRect(Math.round(nailX - nailSize / 2), Math.round(nailY - nailSize / 2), nailSize, nailSize)
     this.setVisible(false)
@@ -40,7 +57,7 @@ export class HangingPlaque {
 
   setVisible(visible: boolean): void {
     this.plank.setVisible(visible)
-    this.text.setVisible(visible)
+    for (const word of this.words) word.setVisible(visible)
     this.string.setVisible(visible)
   }
 
@@ -51,7 +68,7 @@ export class HangingPlaque {
 
   destroy(): void {
     this.plank.destroy()
-    this.text.destroy()
+    for (const word of this.words) word.destroy()
     this.string.destroy()
   }
 }

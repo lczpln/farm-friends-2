@@ -1,7 +1,8 @@
+import { itemInfo } from '@ff2/shared'
 import type { CharacterBody, Letter, MailEntry, GiftMail, ReadMail } from '@ff2/shared'
 import Phaser from 'phaser'
 import { BUTTON_FONT_KEY, ICONS_KEY, TIMING } from '../../constants/entry'
-import { LETTER_SCENE, letterSealScene, LETTER_ART } from '../../constants/entryArt'
+import { FRIENDS_SCENE, LETTER_SCENE, letterSealScene, LETTER_ART } from '../../constants/entryArt'
 import { SOUND } from '../../constants/audio'
 import { MAILBOX, LETTER_DEPTH, LETTER_LOOK, LETTER_TEXT, unlockDetail } from '../../constants/mailbox'
 import { BAG_SHEET, PAPER_LABEL, QUALITY_STAR_ICON, CONTINUE_MARK, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
@@ -9,9 +10,12 @@ import { GIFT_ICON } from '../../constants/gifts'
 import { addSender } from '../gift/GiftOpening'
 import type { FriendPortraits } from '../friends/FriendPortraits'
 import { addTabPaper, tabTop } from '../kit/tabPaper'
+import type { BagPanel } from '../BagPanel'
+import { FlyingIcons } from '../kit/FlyingIcons'
+import { parcelFlights, flyParcel, type ParcelFlight } from './parcelFlights'
 import { MailHistory } from './MailHistory'
 import { addIcon, iconFrame } from '../icons'
-import { cutToWidth, letterDate, letterNews, letterPages, letterWords, senderName } from './letterText'
+import { cutToWidth, letterDate, letterNews, letterPages, letterWords, mailStamp, senderName } from './letterText'
 import { npcHead } from './npcHead'
 
 /** What the sheet needs from the game. */
@@ -23,6 +27,8 @@ export interface LetterSheetParts {
   play: (id: string) => void
   /** The sound of a letter opening (`carta`). */
   openSound: string
+  bag: Pick<BagPanel, 'buttonCentre' | 'pulseButton'>
+  claim: (id: string, itemId: string | undefined, done: (confirmed?: Letter) => void) => void
 }
 
 interface Listing {
@@ -57,6 +63,15 @@ export class LetterSheet {
   /** What is drawn on the paper now (cleared for every letter or list page). */
   private readonly content: Phaser.GameObjects.Container
   private remaining: Letter[] = []
+  private readonly flying: FlyingIcons
+  private collecting = false
+  private ignorePaperUntil = 0
+  private claimButton?: Phaser.GameObjects.NineSlice
+  claimCentre() {
+    if (this.collecting || !this.open || !this.claimButton?.active || this.sheet.scaleY !== 1) return null
+    const { x, y } = this.sheet
+    return { x, y: y + this.claimButton.y }
+  }
   private open = false
   private onClosed: (() => void) | undefined
   /** Bumped on every fill, so a head that loads late never lands on another letter. */
@@ -66,6 +81,7 @@ export class LetterSheet {
     private readonly scene: Phaser.Scene,
     private readonly parts: LetterSheetParts,
   ) {
+    this.flying = new FlyingIcons(scene, UI_DEPTH + LETTER_DEPTH.paper + 2)
     this.dim = scene.add
       .rectangle(0, 0, 1, 1, 0x000000, 0)
       .setOrigin(0, 0)
@@ -138,9 +154,9 @@ export class LetterSheet {
       LETTER_LOOK.headRadius,
     )
     const name = this.scene.add
-      .bitmapText(this.box.left + LETTER_LOOK.headAt.x * 2, 0, LABEL_FONT_KEY, LETTER_TEXT.from(gift.fromName))
+      .bitmapText(this.box.left + LETTER_LOOK.headAt.x * 2, 0, LABEL_FONT_KEY, LETTER_TEXT.gift(gift.fromName, '\n'))
       .setOrigin(0, 0.5)
-    fitWidth(name, this.box.width - LETTER_LOOK.headAt.x * 2 - LETTER_LOOK.padding)
+    name.setScale(Math.min(1, (this.box.width - LETTER_LOOK.headAt.x * 2 - LETTER_LOOK.padding) / name.width))
     sender.add(name)
     const box = addIcon(this.scene, -50, 4, GIFT_ICON.gift).setScale(2)
     const split = Math.round(box.height * 0.48)
@@ -148,13 +164,13 @@ export class LetterSheet {
     const lid = addIcon(this.scene, -60, -6, GIFT_ICON.gift).setScale(2).setAngle(-20).setCrop(0, 0, box.width, split)
     this.content.add([sender, box, lid])
     this.addItem(gift, 28, 4, 1.5)
-    this.stamp(LETTER_TEXT.stamp(letterDate(gift.readAt!)), 22, 66, 1)
+    this.stamp(mailStamp(gift)!.full, 22, 66, 1)
     this.unfold(back)
   }
 
   /** Folds the sheet away. */
   close(): void {
-    if (!this.open) return
+    if (this.collecting || !this.open) return
     this.open = false
     this.remaining = []
     this.blink?.remove()
@@ -185,7 +201,7 @@ export class LetterSheet {
 
   private onPaperTap(): void {
     // On the list, rows and arrows take their own taps; the paper around them does nothing.
-    if (this.listing) return
+    if (this.collecting || this.listing || this.scene.time.now < this.ignorePaperUntil) return
     const next = this.remaining.shift()
     if (next) this.fillLetter(next)
     else this.close()
@@ -250,7 +266,7 @@ export class LetterSheet {
     this.paperFoot.setCrop(0, whole - footPart, this.paper.width, footPart).setVisible(true)
   }
 
-  private fillLetter(letter: Letter): void {
+  private fillLetter(letter: Letter, page = 0, picked: readonly ParcelFlight[] = []): void {
     const fill = this.clear()
     this.fitPaper(this.paper.height)
     const look = LETTER_LOOK
@@ -259,6 +275,11 @@ export class LetterSheet {
     const headY = top + look.headAt.y
     this.addHead(letter.from, headX, headY, look.headRadius, fill)
     const frame = this.scene.add.image(headX, headY, LETTER_SCENE.headFrame)
+    if (letter.attachments && letter.attachments.length > 1) {
+      this.content.add(frame)
+      this.fillOrder(letter, page, headY, picked)
+      return
+    }
     const words = letterWords(letter, this.parts.playerName(), this.parts.body())
     const [greeting = '', ...body] = words.lines
     // The greeting beside the head; the body under it, down to the seal's row, its lines clear of the fold.
@@ -266,6 +287,14 @@ export class LetterSheet {
       .bitmapText(headX + Math.round(frame.width / 2) + look.gap, headY, LABEL_FONT_KEY, greeting)
       .setOrigin(0, 0.5)
     fitWidth(hello, left + width - look.padding - hello.x)
+    if (letter.kind === 'unlock') {
+      const stamp = mailStamp(letter)
+      if (stamp) {
+        const { greetingY, x, y, scale } = look.list.readStamp
+        hello.setY(headY + greetingY)
+        this.stamp(stamp.full, x, headY + y, scale)
+      }
+    }
     const seal = this.addSeal(letter, left + width - look.sealFromCorner.x, top + height - look.sealFromCorner.y)
     const bodyTop = headY + Math.round(frame.height / 2) + look.gap
     const bodyBottom = seal.y - seal.height / 2 - look.gap
@@ -282,6 +311,174 @@ export class LetterSheet {
       callback: () => mark.setVisible(!mark.visible),
     })
     this.content.add([frame, hello, ...lines, signature, mark])
+    if (letter.attachments?.[0]) {
+      if (!picked.length) this.content.add(addIcon(this.scene, seal.x, seal.y, letter.attachments[0].itemId))
+      this.addParcel(letter)
+    }
+  }
+
+  private addParcel(letter: Letter): void {
+    const { y, width, height } = LETTER_LOOK.parcel
+    const stamp = mailStamp(letter)
+    if (stamp) {
+      this.stamp(stamp.full, 0, y, 1)
+      return
+    }
+    this.addClaimButton(letter, 0, y, width, height, LETTER_TEXT.claim)
+  }
+
+  private fillOrder(letter: Letter, page: number, headY: number, picked: readonly ParcelFlight[] = []): void {
+    const look = LETTER_LOOK.parcel
+    const rows = letter.attachments!
+    const size = look.rowY.length
+    const pages = Math.ceil(rows.length / size)
+    const title = (x: number, y: number, line: string, max: number, origin = 0.5) => {
+      const label = this.scene.add.bitmapText(x, y, LABEL_FONT_KEY, line).setOrigin(origin, 0.5)
+      label.setScale(Math.min(1, max / label.width))
+      this.content.add(label)
+      return label
+    }
+    title(look.headerX, headY - 10, LETTER_TEXT.parcelTitle, look.headerWidth, 0)
+    title(look.headerX, headY + 10, letterNews(letter), look.headerWidth, 0)
+    rows.slice(page * size, (page + 1) * size).forEach((row, i) => {
+      const y = look.rowY[i]!
+      const item = addIcon(this.scene, look.itemX, y, row.itemId)
+      this.content.add(item)
+      title(look.nameX, y - 8, itemInfo(row.itemId)!.name, look.nameWidth, 0)
+      title(look.nameX, y + 9, '×' + row.qty, look.nameWidth, 0)
+      if (row.claimedAt !== undefined) {
+        const { scale, lift, startScale, durationMs } = look.stamp
+        const mark = this.stamp(LETTER_TEXT.taken, look.actionX, y, scale)
+        // Only the row that just landed. Reopening or paging never replays the stamp.
+        const flight = picked.findIndex((f) => f.itemId === row.itemId)
+        if (flight >= 0) {
+          mark
+            .setScale(startScale)
+            .setY(y - lift)
+            .setVisible(false)
+          this.scene.tweens.add({
+            targets: mark,
+            y,
+            scale,
+            delay: flight * look.staggerMs,
+            onStart: () => {
+              item.setVisible(false)
+              mark.setVisible(true)
+            },
+            duration: durationMs,
+            ease: 'Back.easeOut',
+          })
+          mark.once(Phaser.GameObjects.Events.DESTROY, () => this.scene.tweens.killTweensOf(mark))
+        }
+        this.content.add(
+          this.scene.add.zone(look.actionX, y, look.actionWidth, look.actionHeight).setScrollFactor(0).setInteractive(),
+        )
+      } else
+        this.addClaimButton(
+          letter,
+          look.actionX,
+          y,
+          look.actionWidth,
+          look.actionHeight,
+          LETTER_TEXT.claim,
+          page,
+          row.itemId,
+        )
+    })
+    if (pages > 1) {
+      if (picked.some((f) => f.source === 'envelope')) this.content.add(addIcon(this.scene, 0, look.pageY, 'carta'))
+      else title(0, look.pageY, page + 1 + ' / ' + pages, look.pageX)
+      for (const dir of [-1, 1]) {
+        const icon = dir < 0 ? LETTER_LOOK.list.arrowIcons.back : LETTER_LOOK.list.arrowIcons.next
+        this.content.add(addIcon(this.scene, dir * look.pageX, look.pageY, icon))
+        const zone = this.scene.add.zone(dir * look.pageX, look.pageY, look.actionWidth, look.height)
+        zone
+          .setScrollFactor(0)
+          .setInteractive()
+          .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+            if (this.collecting) return
+            this.parts.play(SOUND.tap)
+            this.fillLetter(letter, (page + dir + pages) % pages)
+          })
+        this.content.add(zone)
+      }
+    }
+    const stamp = mailStamp(letter)
+    if (stamp) this.stamp(stamp.full, 0, look.controlY, 1)
+    else this.addClaimButton(letter, 0, look.controlY, look.allWidth, look.height, LETTER_TEXT.claimAll, page)
+  }
+
+  private addClaimButton(
+    letter: Letter,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    label: string,
+    page = 0,
+    itemId?: string,
+  ): void {
+    const flights = parcelFlights(letter, page, itemId)
+    const { edge } = LETTER_LOOK.parcel
+    const button = this.scene.add.nineslice(
+      x,
+      y,
+      FRIENDS_SCENE.askButton,
+      undefined,
+      width,
+      height,
+      edge,
+      edge,
+      edge,
+      edge,
+    )
+    const text = this.scene.add.bitmapText(x, y, BUTTON_FONT_KEY, label).setOrigin(0.5)
+    text.setScale(Math.min(1, (width - (itemId ? edge : 3 * edge)) / text.width))
+    button
+      .setScrollFactor(0)
+      .setInteractive()
+      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+        if (!this.open || this.collecting || !flights.length || this.sheet.scaleY !== 1) return
+        this.collecting = true
+        this.parts.claim(letter.id, itemId, (confirmed) => {
+          if (confirmed) {
+            this.deliver(confirmed, page, flights)
+            return
+          }
+          this.collecting = false
+          this.parts.play(SOUND.denied)
+          text
+            .setScale(1)
+            .setText(
+              itemId
+                ? LETTER_TEXT.noRoom
+                : letter.attachments!.length > 1
+                  ? LETTER_TEXT.notEnoughRoom
+                  : LETTER_TEXT.full,
+            )
+          text.setScale(Math.min(1, (width - (itemId ? edge : 2 * edge)) / text.width))
+        })
+      })
+    if (!itemId) this.claimButton = button
+    this.content.add([button, text])
+  }
+
+  private deliver(receipt: Letter, page: number, flights: readonly ParcelFlight[]): void {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    this.parts.play(SOUND.tap)
+    this.ignorePaperUntil = this.scene.time.now + LETTER_LOOK.parcel.doubleTapMs
+    this.fillLetter(receipt, page, reduced ? [] : flights)
+    const landed = () => {
+      this.collecting = false
+      this.parts.bag.pulseButton(reduced)
+      this.parts.play(SOUND.toolStowed)
+      if (receipt.claimedAt !== undefined) this.close()
+      else if (!reduced) this.fillLetter(receipt, page)
+    }
+    if (reduced) return landed()
+    const { left, top, width, height } = this.box
+    const seal = { x: left + width - LETTER_LOOK.sealFromCorner.x, y: top + height - LETTER_LOOK.sealFromCorner.y }
+    flyParcel(this.flying, flights, this.sheet, seal, () => this.parts.bag.buttonCentre(), landed)
   }
 
   /**
@@ -537,24 +734,27 @@ export class LetterSheet {
     const start = x + list.headRadius + gap
     const available = width / 2 - padding - start
     const name = this.scene.add
-      .bitmapText(start, y - list.lineGap / 2, LABEL_FONT_KEY, LETTER_TEXT.gift(gift.fromName))
+      .bitmapText(
+        start,
+        y - list.lineGap / 2,
+        LABEL_FONT_KEY,
+        gift.readAt === null ? LETTER_TEXT.gift(gift.fromName) : gift.fromName,
+      )
       .setOrigin(0, 1)
-    const date = this.scene.add.bitmapText(start, y + list.lineGap / 2, LABEL_FONT_KEY, letterDate(gift.receivedAt))
-    this.content.add([name, date])
+    this.content.add(name)
     if (gift.readAt === null) {
       this.content.add(addIcon(this.scene, x, y, GIFT_ICON.gift))
+      this.content.add(
+        this.scene.add.bitmapText(start, y + list.lineGap / 2, LABEL_FONT_KEY, letterDate(gift.receivedAt)),
+      )
       name.setScale(Math.min(1, available / name.width))
     } else {
       const portrait = this.scene.add.container(x, y)
       this.content.add(portrait)
       addSender(this.scene, this.parts.portraits, portrait, gift.fromName, 0, 0, list.headRadius)
-      date
-        .setOrigin(1, 1)
-        .setPosition(width / 2 - padding, y - list.lineGap / 2)
-        .setScale(0.75)
-      name.setScale(Math.min(1, (available - date.displayWidth - gap) / name.width))
+      this.alignRowName(name, gift)
       this.addItem(gift, start + gap, y + list.rowHeight / 4, 0.65)
-      this.stamp(LETTER_TEXT.collected, width / 2 - padding - 38, y + list.rowHeight / 4, 0.7)
+      this.rowStamp(gift, y + list.rowHeight / 4)
     }
   }
 
@@ -568,7 +768,27 @@ export class LetterSheet {
       this.content.add(addIcon(this.scene, amount.x + amount.width + 8 + i * 10, y, QUALITY_STAR_ICON).setScale(0.4))
   }
 
-  private stamp(text: string, x: number, y: number, scale: number): void {
+  /** Keep the sender intact, align the arrival date over the status stamp. */
+  private alignRowName(name: Phaser.GameObjects.BitmapText, entry: MailEntry): void {
+    const right = this.box.width / 2 - LETTER_LOOK.padding
+    const date = this.scene.add
+      .bitmapText(right, name.y, LABEL_FONT_KEY, letterDate(entry.receivedAt))
+      .setOrigin(1, 1)
+      .setScale(0.75)
+    this.content.add(date)
+    name.setScale(Math.min(1, (right - name.x - date.displayWidth - LETTER_LOOK.gap) / name.width))
+  }
+
+  private rowStamp(entry: MailEntry, y: number): number {
+    const stamp = mailStamp(entry)
+    if (!stamp) return 0
+    const { readInset, inset: collectedInset, scale } = LETTER_LOOK.list.rowStamp
+    const inset = entry.kind === 'unlock' ? readInset : collectedInset
+    this.stamp(stamp.short, this.box.width / 2 - LETTER_LOOK.padding - inset, y, scale)
+    return 2 * inset
+  }
+
+  private stamp(text: string, x: number, y: number, scale: number): Phaser.GameObjects.Container {
     const { stampAngle, stampColour } = LETTER_LOOK.list
     const label = this.scene.add
       .bitmapText(0, 0, LABEL_FONT_KEY, text)
@@ -576,7 +796,9 @@ export class LetterSheet {
       .setTintMode(Phaser.TintModes.FILL)
       .setTint(stampColour)
     const mark = this.scene.add.rectangle(0, 0, label.width + 10, label.height + 4).setStrokeStyle(2, stampColour)
-    this.content.add(this.scene.add.container(x, y, [mark, label]).setAngle(stampAngle).setScale(scale))
+    const imprint = this.scene.add.container(x, y, [mark, label]).setAngle(stampAngle).setScale(scale)
+    this.content.add(imprint)
+    return imprint
   }
 
   /** One kept letter: the sender's head (a red dot while unread), their name and the date, the news; tappable. */
@@ -598,22 +820,23 @@ export class LetterSheet {
       .setVisible(letter.readAt === null)
     this.content.add(dot)
     this.addHead(letter.from, headX, y, list.headRadius, fill, dot)
-    // Two lines beside the head: who wrote, then the day it came and the news, cut to the row's width.
+    // Only the preview can be shortened.
     const textLeft = headX + list.headRadius + gap
     const room = left + width - padding - textLeft
     const name = this.scene.add
-      .bitmapText(textLeft, y - list.lineGap / 2, LABEL_FONT_KEY, senderName(letter))
-      .setOrigin(0, 1)
-    fitWidth(name, room)
-    const line = this.scene.add
       .bitmapText(
         textLeft,
-        y + list.lineGap / 2,
+        y - list.lineGap / 2,
         LABEL_FONT_KEY,
-        `${letterDate(letter.receivedAt)}  ${letterNews(letter)}`,
+        letter.attachments && letter.claimedAt === undefined
+          ? senderName(letter) + ' - ' + LETTER_TEXT.claim
+          : senderName(letter),
       )
-      .setOrigin(0, 0)
-    fitWidth(line, room)
+      .setOrigin(0, 1)
+    this.alignRowName(name, letter)
+    const line = this.scene.add.bitmapText(textLeft, y + list.lineGap / 2, LABEL_FONT_KEY, letterNews(letter))
+    const stampWidth = this.rowStamp(letter, y + list.rowHeight / 4)
+    fitWidth(line, room - (stampWidth ? stampWidth + gap : 0))
     this.content.add([name, line])
   }
 

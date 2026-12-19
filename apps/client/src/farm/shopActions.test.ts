@@ -1,4 +1,4 @@
-import { CROPS, FARM_REFUSAL, VILLAGE_MSG, type StallResultReply } from '@ff2/shared'
+import { CROPS, FARM_REFUSAL, VILLAGE_MSG, type FishingGearReply, type StallResultReply } from '@ff2/shared'
 import { AnaShop } from '../village/AnaShop'
 import { unlockLook } from '../ui/levelUp/UnlockBadge'
 import { FarmChest, type FarmChestParts } from './FarmChest'
@@ -165,18 +165,33 @@ describe('the shop adapters', () => {
     doc.progress.level = 12
     doc.wallet.reis = 5000
     let views!: readonly BagView[]
+    let reply!: (answer: FishingGearReply) => void
     const parts = {
       scene: { events: { on: vi.fn(), once: vi.fn() } },
-      room: { onMessage: vi.fn() },
-      store: { doc },
+      room: {
+        connection: { isOpen: true },
+        send: vi.fn(),
+        onMessage: (_: string, cb: typeof reply) => {
+          reply = cb
+        },
+      },
+      store: { doc, changed: vi.fn() },
       frame: vi.fn(),
+      cheer: vi.fn(),
+      audio: { play: vi.fn() },
+      toast: { showAbove: vi.fn() },
       bag: {
+        isShowing: () => true,
+        blinkShortfall: vi.fn(),
+        refresh: vi.fn(),
+
         open: (tabs: BagView[]) => {
           views = tabs
         },
       },
     } as unknown as ConstructorParameters<typeof AnaShop>[0]
-    new AnaShop(parts).open()
+    const ana = new AnaShop(parts)
+    ana.open()
     const rods = views[0]!,
       baits = views[1]!
     expect(rods.title()).toBe('Varas')
@@ -198,8 +213,38 @@ describe('the shop adapters', () => {
     expect(baits.title()).toBe('Iscas')
     const live = baits.entries().find((e) => e.itemId === 'isca-viva')!
     expect(baits.actionOf?.(live)?.max).toBe(10)
+    const sale = { action: 'buy', itemId: live.itemId, qty: 2, serverTime: at(6), doc } as const
+    baits.actionOf!(live)!.run!(sale.qty, cell)
+    reply({ ...sale, refusal: 'level' })
+    expect(parts.cheer).not.toHaveBeenCalled()
+    baits.actionOf!(live)!.run!(sale.qty, cell)
+    expect(parts.cheer).not.toHaveBeenCalled()
+    reply(sale)
+    expect(parts.cheer).toHaveBeenCalledOnce()
     doc.wallet.reis = 7
     expect(baits.actionOf?.(live)?.max).toBe(2)
+    doc.wallet.reis = 1
+    const missing = baits.actionOf!(live)!
+    expect(missing).toMatchObject({ disabled: true, label: 'Faltam 2 réis' })
+    expect(missing.run).toBeUndefined()
+    missing.onDisabled!()
+    expect(parts.bag.blinkShortfall).toHaveBeenCalledOnce()
+    expect(parts.toast.showAbove).toHaveBeenCalledWith(undefined, 'Calma, prima. Campeã não dá desconto.')
+    ana.open(true)
+    expect(views[1]!.actionOf?.(live)?.onDisabled).toBeUndefined()
+    doc.wallet.reis = 7
+    doc.inventory = Array.from({ length: INVENTORY.bagSlots }, (_, i) => ({
+      itemId: 'filler-' + i,
+      qty: 1,
+      quality: 0,
+    }))
+    expect(baits.actionOf?.(live)?.disabled).toBe(true)
+    ana.open(true)
+    const board = views[1]!
+    expect(board.actionOf?.(live)).toMatchObject({ max: 2, label: 'Encomendar' })
+    doc.fishing.orders.push({ itemId: live.itemId, qty: 2, day: 0 })
+    expect(board.actionOf?.(live)).toMatchObject({ disabled: true, label: 'Encomendada' })
+    expect(board.dealOf(live)).toEqual({ kind: 'note', words: 'Encomenda: 2' })
   })
   it('locks underlevel gifts and protects the selected gear in outgoing views', () => {
     const doc = player(),

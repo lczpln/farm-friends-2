@@ -19,7 +19,7 @@ import {
 import { tillArea, waterArea, type AreaCell } from '../farming/workArea'
 import { openGift } from '../social/gifts'
 import type { ReadMail } from '../mail/readMail'
-import { deliverLetters, readLetter } from '../mail/letters'
+import { deliverLetters, readLetter, deliverFishingOrders, claimOrder } from '../mail/letters'
 import { queueMineLetter } from '../mine/mineEntrance'
 import { storeInChest, storeMatchingInChest, takeOutOfChest } from '../inventory/chest'
 import { feedAnimal, settleAnimals } from '../animals/animals'
@@ -179,13 +179,19 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return outcome(storeInSilo(ctx.doc, command.portions))
     case FARM_COMMAND.ordenhar:
       return outcome(milkAnimal(ctx.doc, command.animal))
+    case FARM_COMMAND.claimOrder:
     case FARM_COMMAND.openGift: {
-      const mail = openGift(ctx.doc, command.id, ctx.now)
+      const mail =
+        command.type === FARM_COMMAND.openGift
+          ? openGift(ctx.doc, command.id, ctx.now)
+          : claimOrder(ctx.doc, command.id, ctx.now, command.itemId)
+      if (mail === null) return ALLOWED
       return typeof mail === 'string' ? outcome(mail) : { refusal: null, readMail: mail }
     }
     case FARM_COMMAND.readLetter: {
       const letter = ctx.doc.mailbox.find((entry) => entry.id === command.id)
       if (!letter || !readLetter(ctx.doc, command.id, ctx.now)) return outcome(FARM_REFUSAL.noLetter)
+      if (letter.attachments) return ALLOWED
       return { refusal: null, readMail: { ...letter, readAt: ctx.now } }
     }
     case FARM_COMMAND.guardarNoBau:
@@ -209,8 +215,9 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       const paid = collectShipping(ctx.doc, ctx.now)
       deliverForgeOrders(ctx.doc, ctx.now)
       deliverSmelts(ctx.doc, ctx.now)
+      const orders = deliverFishingOrders(ctx.doc, ctx.now)
       queueMineLetter(ctx.doc, ctx.now)
-      const letters = command.holdLetters ? 0 : deliverLetters(ctx.doc, ctx.now).length
+      const letters = orders + (command.holdLetters ? 0 : deliverLetters(ctx.doc, ctx.now).length)
       settleSeedCrate(ctx.doc, ctx.now, ctx.random ?? Math.random)
       const grown = [...storm.grown, ...growWilds(ctx, command.farmers ?? [])]
       const { fell } = storm

@@ -44,7 +44,7 @@ export class Pip {
   }
 
   /** Shows the pip (bouncing in when it was hidden), with `count` when it carries one; 0 hides it. */
-  show(count = 1): void {
+  show(count = 1, bounce = true): void {
     if (count <= 0) return this.hide()
     if (this.count) {
       this.count.setText(String(count))
@@ -53,7 +53,7 @@ export class Pip {
     const appearing = !this.shown
     this.shown = true
     this.setPartsVisible(true)
-    if (appearing) this.bounce()
+    if (appearing && bounce) this.bounce()
   }
 
   hide(): void {

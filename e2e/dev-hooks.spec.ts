@@ -11,8 +11,14 @@ import {
 import { expect, type Page } from '@playwright/test'
 import {
   api,
+  BY_THE_MAILBOX,
+  MAILBOX_TAP,
   bubbleOf,
   cameraSettled,
+  goThroughGate,
+  sceneIs,
+  trailDoor,
+  TRAIL_HOME_DOOR,
   openGame,
   openVillage,
   plantByDrag,
@@ -268,7 +274,7 @@ test('dev: Ana sells one rod and a chosen bait quantity, both usable from the Bo
   const owner = await newFarmer(`Isca${tag}`, `Sitio Peixe ${tag}`)
   try {
     expect(await setClockOffset(owner, offsetToBrazilHour(VILLAGE_HOUR))).toBe(200)
-    const errors = await openVillage(owner, 'debug&nivel=12&reis=5000&bolsa=melancia:5')
+    const errors = await openVillage(owner, 'debug&nivel=18&reis=5000&bolsa=melancia:5')
     await openVillageShop(owner, 'Ana', 'fishing-shop')
     const select = async (itemId: string) => {
       const index = await owner.evaluate(
@@ -281,7 +287,7 @@ test('dev: Ana sells one rod and a chosen bait quantity, both usable from the Bo
       return index
     }
     const rod = 'ferramenta-vara-bronze'
-    const bait = 'isca-viva'
+    const bait = 'isca-boa'
     const bronze = await select(rod)
     expect(await owner.evaluate(() => window.__ff2world!.reis())).toBe(5000)
     await pressShopAction(owner)
@@ -290,13 +296,13 @@ test('dev: Ana sells one rod and a chosen bait quantity, both usable from the Bo
     const tab = await settled(owner, (i) => window.__ff2world!.bagTabOnPage(i), 1)
     await owner.mouse.click(tab.x, tab.y)
     await owner.waitForFunction(() => window.__ff2world!.bagItem(0) === 'isca-minhoca')
-    const live = await select(bait)
+    const selectedBait = await select(bait)
     const plus = await settled(owner, () => window.__ff2world!.bagQuantityOnPage('plus'), 0)
     await owner.mouse.click(plus.x, plus.y)
     expect(await owner.evaluate(() => window.__ff2world!.bagQuantity())).toBe(2)
     await pressShopAction(owner)
-    await owner.waitForFunction((i) => window.__ff2world!.bagStackCount(i) === 2, live)
-    expect(await owner.evaluate(() => window.__ff2world!.reis())).toBe(994)
+    await owner.waitForFunction((i) => window.__ff2world!.bagStackCount(i) === 2, selectedBait)
+    expect(await owner.evaluate(() => window.__ff2world!.reis())).toBe(950)
     const bag = await owner.evaluate(() => window.__ff2world!.bagButtonOnPage()!)
     await owner.mouse.click(bag.x, bag.y)
     await owner.waitForFunction(
@@ -313,6 +319,67 @@ test('dev: Ana sells one rod and a chosen bait quantity, both usable from the Bo
     await select('ferramenta-vara')
     await pressShopAction(owner)
     await owner.waitForFunction(() => window.__ff2world!.fishingGear()?.rod === 'ferramenta-vara')
+    expect(errors).toEqual([])
+  } finally {
+    await setClockOffset(owner, NO_OFFSET)
+  }
+})
+
+test('dev: Ana takes an isca boa order at night, charges once and mails it for collection the next day (#328)', async ({
+  newFarmer,
+}) => {
+  test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
+  const tag = unique()
+  const owner = await newFarmer(`Pesca${tag}`, `Sitio Anzol ${tag}`)
+  try {
+    const night = offsetToBrazilHour(NIGHT_HOUR)
+    expect(await setClockOffset(owner, night)).toBe(200)
+    const errors = await openVillage(owner, 'debug&nivel=18&hora=')
+    await openVillageShop(owner, { u: 26.9, v: 29.2 }, 'fishing-order')
+    const tab = await settled(owner, (i) => window.__ff2world!.bagTabOnPage(i), 1)
+    await owner.mouse.click(tab.x, tab.y)
+    await owner.waitForFunction(() => window.__ff2world!.bagItem(3) === 'isca-boa')
+    const bait = await settled(owner, (i) => window.__ff2world!.bagCellOnPage(i), 3)
+    await owner.mouse.click(bait.x, bait.y)
+    const plus = await settled(owner, () => window.__ff2world!.bagQuantityOnPage('plus'), 0)
+    await owner.mouse.click(plus.x, plus.y)
+    expect(await owner.evaluate(() => window.__ff2world!.bagQuantity())).toBe(2)
+    await pressShopAction(owner)
+    await owner.waitForFunction(() => window.__ff2world!.reis() === 0)
+    expect(await owner.evaluate(() => window.__ff2world!.bagStackCount(3))).toBe(0)
+    await owner.keyboard.press('Escape')
+    await owner.waitForFunction(() => !window.__ff2world!.bagCellOnPage(0))
+    await goThroughGate(owner, [39, 40], [39, 42.5])
+    await sceneIs(owner, 'trail')
+    await owner.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
+    expect(await setClockOffset(owner, night + 3 * HOUR_MS)).toBe(200)
+    const home = await trailDoor(owner, TRAIL_HOME_DOOR)
+    await goThroughGate(owner, home.near, home.door)
+    await sceneIs(owner, 'farm')
+    await owner.waitForFunction(() => window.__ff2?.ready === true)
+    await owner.waitForFunction(() => window.__ff2!.mailbox().letterWaits)
+    expect((await api(owner, () => window.__ff2!.player())).inventory.some((s) => s.itemId === 'isca-boa')).toBe(false)
+    await walkTo(owner, ...BY_THE_MAILBOX)
+    await cameraSettled(owner)
+    await tapTile(owner, ...MAILBOX_TAP)
+    const read = await bubbleOf(owner, 'read-letter')
+    await owner.mouse.click(read.x, read.y)
+    const claim = await settled(owner, () => window.__ff2!.claimOnPage(), 0)
+    await owner.mouse.click(claim.x, claim.y)
+    await owner.waitForFunction(
+      () =>
+        window.__ff2!.pendingCommands() === 0 && window.__ff2!.player().inventory.some((s) => s.itemId === 'isca-boa'),
+    )
+    const check = async () => {
+      const player = await api(owner, () => window.__ff2!.player())
+      expect(player.inventory.filter((s) => s.itemId === 'isca-boa')).toEqual([
+        { itemId: 'isca-boa', quality: 0, qty: 2 },
+      ])
+      expect(player.reis).toBe(0)
+    }
+    await check()
+    errors.push(...(await openGame(owner, 'debug&hora=')))
+    await check()
     expect(errors).toEqual([])
   } finally {
     await setClockOffset(owner, NO_OFFSET)
