@@ -12,6 +12,7 @@ import {
 } from '@ff2/shared'
 import Phaser from 'phaser'
 import { CHARACTER_CYCLE, WALK_CYCLE_FRAMES, type CharacterCycle, type CharacterLook } from '../constants/character'
+import { RECONNECT_AFTER_MS } from '../constants/net'
 import { PathWalker } from '../movement/PathWalker'
 import { depthOfFoot } from '../world/depth'
 import { FigureShadow } from './FigureShadow'
@@ -54,6 +55,7 @@ export class Player {
   private raisedDepth: number | undefined
   /** The tiers the held tools are drawn at (heldToolsKey): the farmer is re-dressed only when one changes. */
   private toolsKey: string
+  private outfit: CharacterLook
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -64,7 +66,8 @@ export class Player {
   ) {
     this.position = vec2(start.x, start.y)
     this.toolsKey = heldToolsKey(tiers)
-    this.doll = new Paperdoll(scene, withHeldTools(look, tiers))
+    this.outfit = withHeldTools(look, tiers)
+    this.doll = new Paperdoll(scene, this.outfit)
     this.sprite = this.doll.sprite
     this.shadow = new FigureShadow(scene, this.sprite)
     this.syncSprites(false)
@@ -75,12 +78,30 @@ export class Player {
     const key = heldToolsKey(tiers)
     if (key === this.toolsKey) return
     this.toolsKey = key
-    this.doll.setLook(withHeldTools(this.look, tiers))
+    this.outfit = withHeldTools(this.look, tiers)
+    this.doll.setLook(this.outfit)
   }
 
-  /** Ready when the farmer's look is loaded and on the sprite. */
-  get ready(): Promise<void> {
-    return this.doll.ready
+  /**
+   * Rejoining after suspension can succeed before the layer requests recover. Keep the map covered
+   * and retry the same outfit on the scene clock (cancelled on shutdown), without rejoining the room.
+   */
+  async waitForLook(loading: { offline(): void; retrying(): void }): Promise<void> {
+    while (this.sprite.active) {
+      const attempt = this.doll.ready
+      try {
+        await attempt
+        if (this.doll.ready === attempt) return
+      } catch (error) {
+        if (!this.sprite.active || this.doll.ready !== attempt) continue
+        console.error('[player] retrying farmer layers', error)
+        loading.offline()
+        await new Promise<void>((resolve) => this.scene.time.delayedCall(RECONNECT_AFTER_MS, resolve))
+        if (!this.sprite.active || this.doll.ready !== attempt) continue
+        loading.retrying()
+        this.doll.setLook(this.outfit)
+      }
+    }
   }
 
   get isMoving(): boolean {
