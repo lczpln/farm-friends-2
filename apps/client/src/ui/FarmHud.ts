@@ -1,3 +1,4 @@
+import { DESKTOP_HUD_MARGIN, isDesktopLayout } from '../constants/render'
 import {
   energyAt,
   farmInstruments,
@@ -105,7 +106,7 @@ export class FarmHud {
     if (!this.growPending) this.restShown = progress.restedXp
     this.menu = new GameMenu(
       scene,
-      () => ({ medalX: this.medal.centre().x, left: HUD_MARGIN, top: this.bottom + MENU.belowHud }),
+      () => ({ medalX: this.medal.centre().x, left: this.margin, top: this.bottom + MENU.belowHud }),
       () => {
         const { level, xp } = this.store.doc.progress
         return { name: options.playerName(), farm: this.store.doc.farm.name, xp, span: levelSpan(level) }
@@ -140,7 +141,7 @@ export class FarmHud {
       scene,
       () => ({
         clockX: this.clock.centre().x,
-        right: this.scene.scale.width - HUD_MARGIN,
+        right: this.scene.scale.width - this.margin,
         top: this.bottom + WEATHER_PANEL.belowHud,
       }),
       () => ({
@@ -407,13 +408,18 @@ export class FarmHud {
     this.scene.game.registry.set(RESTED_RING.shownKey, rested)
   }
 
+  private get margin(): number {
+    return isDesktopLayout(this.scene.scale.width) ? DESKTOP_HUD_MARGIN : HUD_MARGIN
+  }
+
   private layout(): void {
+    const margin = this.margin
     const ringSize = this.medal.size
-    const middleY = HUD_MARGIN + ringSize / 2
-    this.medal.setCentre(HUD_MARGIN + ringSize / 2, middleY)
-    this.energy.setTopLeft(HUD_MARGIN + ringSize - ENERGY_BAR.overlap, middleY - this.energy.height / 2)
-    const right = this.scene.scale.width - HUD_MARGIN
-    this.coins.setTopRight(right, HUD_MARGIN)
-    this.clock.setTopRight(right, HUD_MARGIN + this.coins.height + CLOCK.gap)
+    const middleY = margin + ringSize / 2
+    this.medal.setCentre(margin + ringSize / 2, middleY)
+    this.energy.setTopLeft(margin + ringSize - ENERGY_BAR.overlap, middleY - this.energy.height / 2)
+    const right = this.scene.scale.width - margin
+    this.coins.setTopRight(right, margin)
+    this.clock.setTopRight(right, margin + this.coins.height + CLOCK.gap)
   }
 }

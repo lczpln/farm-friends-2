@@ -13,17 +13,21 @@ body {
 }
 
 /* A landscape window shows the portrait game as a centred column. */
+#game,
+#splash {
+  position: fixed;
+  inset: var(--safe-top) env(safe-area-inset-right, 0px) var(--safe-bottom) env(safe-area-inset-left, 0px);
+}
+
 #game {
-  position: relative;
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  width: 100%;
-  height: 100%;
 }
 
 #game canvas {
   display: block;
+  flex: none;
   image-rendering: pixelated;
 }
 
@@ -54,8 +58,7 @@ body {
 }
 
 #splash {
-  position: fixed;
-  inset: 0;
+  container-type: size;
   z-index: 1;
   background: #000;
   image-rendering: pixelated;
@@ -68,15 +71,15 @@ body {
   transform: translateX(-50%);
 }
 #splash img:first-child {
-  width: min(100%, 56.25vh);
+  width: min(100%, 56.25cqh);
   height: 100%;
   object-fit: cover;
   object-position: 50% 69.23%;
   background: #588bcc;
 }
 #splash img:last-child {
-  width: min(90%, 50.625vh);
-  top: max(7%, env(safe-area-inset-top));
+  width: min(90%, 50.625cqh);
+  top: 7%;
 }
 :root {
   --safe-top: env(safe-area-inset-top, 0px);

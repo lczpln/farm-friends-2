@@ -1,3 +1,4 @@
+import { DESKTOP_HUD_MARGIN, isDesktopLayout } from '../../constants/render'
 import Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
@@ -61,10 +62,11 @@ export class CoinPill {
     // Scale the art alone. Keep the bitmap digits at their native size and on whole pixels.
     const height = 22
     const scale = height / pill.height
-    const top = HUD_MARGIN + pill.height + 5
+    const margin = isDesktopLayout(scene.scale.width) ? DESKTOP_HUD_MARGIN : HUD_MARGIN
+    const top = margin + pill.height + 5
     const textX = 16
     const width = Math.ceil((textX + pill.number.width + 8) / scale)
-    const clockLeft = scene.scale.width - HUD_MARGIN - scene.textures.getFrame(HUD_SCENE.clock).width
+    const clockLeft = scene.scale.width - margin - scene.textures.getFrame(HUD_SCENE.clock).width
     const left = Math.min(Math.round(coinX) - 3, clockLeft - 6 - HUD_SHADOW.offset - Math.ceil(width * scale))
     pill.pill.setSize(width, pill.height).setScale(scale).setPosition(left, top)
     pill.shadow

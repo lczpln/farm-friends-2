@@ -1,3 +1,4 @@
+import { DESKTOP_HUD_MARGIN, isDesktopLayout } from '../../constants/render'
 import Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
@@ -57,9 +58,10 @@ export class BagButton {
   /** Puts the disc in the screen's bottom right corner. */
   layout(): void {
     const half = this.disc.width / 2
+    const margin = isDesktopLayout(this.scene.scale.width) ? DESKTOP_HUD_MARGIN : BAG.margin
     this.rest = {
-      x: Math.round(this.scene.scale.width - BAG.margin - half),
-      y: Math.round(this.scene.scale.height - BAG.margin - half),
+      x: Math.round(this.scene.scale.width - margin - half),
+      y: Math.round(this.scene.scale.height - margin - half),
     }
     this.place(0)
   }

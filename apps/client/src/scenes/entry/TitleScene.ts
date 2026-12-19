@@ -11,7 +11,7 @@ import { DEV_LOGIN_ENABLED } from '../../constants/account'
 import { CONNECTION_NOTICE, ENTRY_DEPTH, ENTRY_TEXT, HUD_FONT_KEY, LAYOUT, TIMING } from '../../constants/entry'
 import { ConnectionNotice } from '../../ui/ConnectionNotice'
 import { ATELIER_PACK_JSON_KEY } from '../../constants/assets'
-import { entrySplash, safeInset } from '../../ui/entrySplash'
+import { entrySplash } from '../../ui/entrySplash'
 import { SCENE_KEY } from '../../constants/scenes'
 import { addText, retext } from '../../ui/entryText'
 import { LoadingScreen } from '../../ui/LoadingScreen'
@@ -168,6 +168,6 @@ export class TitleScene extends Phaser.Scene {
 
   private promptY(): number {
     const { height } = this.scale
-    return height - Math.max(height * 0.065, safeInset(this, 'bottom') + LAYOUT.titlePromptFromBottom * 0.6)
+    return height - Math.max(height * 0.065, LAYOUT.titlePromptFromBottom * 0.6)
   }
 }

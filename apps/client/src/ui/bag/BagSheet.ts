@@ -42,6 +42,8 @@ export interface SheetPictures {
   footerInset?: number
   /** A shop supplies its own receipt and centres the wider paper. */
   shop?: boolean
+  /** Only the standalone desktop bag docks above its own button. */
+  dockRight?: boolean
 }
 
 /** What the sheet's owner draws on the paper. */
@@ -224,7 +226,10 @@ export class BagSheet {
     this.writeTabs()
     const button = this.corner()
     const opening = this.sheet.show({
-      x: pictures.shop ? (this.scene.scale.width - this.frame.width) / 2 : button.right - this.frame.width,
+      x:
+        pictures.shop && !pictures.dockRight
+          ? (this.scene.scale.width - this.frame.width) / 2
+          : button.right - this.frame.width,
       y: button.top - BAG_SHEET.aboveButton - this.frame.height,
     })
     this.setShown(true)
