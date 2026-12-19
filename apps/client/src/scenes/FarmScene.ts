@@ -1,3 +1,4 @@
+import { MovePiece } from '../edit/MovePiece'
 import {
   FARM_PIECE,
   needsFishingLesson,
@@ -165,6 +166,7 @@ export class FarmScene extends Phaser.Scene {
   private interactions!: Interactions
   private bubbles!: ActionBubbles
   private walker!: WorldWalker
+  private mover: MovePiece | undefined
   private pan!: CameraPan
   /** The camera on whole art pixels (follow and pans), so the world never wobbles as it glides. */
   private painter!: SoilPainter
@@ -210,6 +212,7 @@ export class FarmScene extends Phaser.Scene {
    * conditionally is cleared here.
    */
   private forgetLastRun(): void {
+    this.mover = undefined
     this.session = undefined
     this.gardenGate = undefined
     this.room = undefined
@@ -292,7 +295,9 @@ export class FarmScene extends Phaser.Scene {
     loading.reached('doc')
     this.room = room
     // Pieces stand where the owner put them (#257): every part built below reads the laid-out map.
-    this.map = withLayout(this.map, layoutOfFarm(session, room))
+    // The scene updates its own pieces on landing. The rules still use the untouched map as drawn.
+    const laid = withLayout(this.map, layoutOfFarm(session, room))
+    this.map = { ...laid, pieces: laid.pieces.map((piece) => ({ ...piece })) }
     // A visitor comes in just inside the farm's gate, where the server seats them.
     const start = visit ? this.visitorStart() : session.store.doc.location
     this.build(session, worldBoundsOf(this.map), start)
@@ -425,7 +430,13 @@ export class FarmScene extends Phaser.Scene {
       this.forgetLastRun()
     })
     // A visitor's gate leads home to their own farm (#168); the owner's to the village.
-    this.interactions = new Interactions(this.map, pieceImages, session.canWork ? ACTION.travel : ACTION.goHome)
+    this.interactions = new Interactions(
+      this.map,
+      pieceImages,
+      session.canWork ? ACTION.travel : ACTION.goHome,
+      0,
+      session.canWork,
+    )
     this.bubbles = new ActionBubbles(this, {
       onChoose: (choice) => this.touch.onAction(choice),
       onPress: (choice) => this.touch.onBubblePress(choice),
@@ -595,12 +606,14 @@ export class FarmScene extends Phaser.Scene {
         rodTip: () => this.player.pointOf(ROD.tipPoint),
       },
     })
-    const house = this.map.pieces.find((piece) => piece.piece === FARM_PIECE.house)?.position
+    const house = this.map.pieces.find((piece) => piece.piece === FARM_PIECE.house)
     this.soundscape = new FarmSoundscape(this, this.ui.audio, this.ground, session.biome, {
       weather: this.look.weather,
       sky: this.sky!,
       roofTiles: () =>
-        house ? Math.hypot(this.player.position.x - house.x, this.player.position.y - house.y) : Infinity,
+        house
+          ? Math.hypot(this.player.position.x - house.position.x, this.player.position.y - house.position.y)
+          : Infinity,
     })
     this.ui.audio.load(FarmSoundscape.soundIds(session.biome))
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.ui.audio.stopAll())
@@ -634,6 +647,23 @@ export class FarmScene extends Phaser.Scene {
       },
     )
     this.setUpActions(session)
+    if (session.canWork)
+      this.mover = new MovePiece(this, {
+        session,
+        map: this.map,
+        images: pieceImages,
+        shadows,
+        audio: this.ui.audio,
+        toast: this.ui.toast,
+        effects: this.workEffects,
+        pan: this.pan,
+        walker: this.walker,
+        landed: (piece, image) => {
+          this.look.occlusion.moved(image)
+          this.interactions.moveFoot(piece.id, piece.position)
+          this.clearing.reblockGround()
+        },
+      })
     this.setUpTimers()
     this.refresh()
 
@@ -742,6 +772,14 @@ export class FarmScene extends Phaser.Scene {
       area: () => this.areaControl,
       mailbox: () => this.mailbox,
       repairs: () => this.repairPieces,
+      move: (id) => {
+        this.work.clear()
+        this.clearing.stop()
+        this.walker.cancelArrival()
+        this.player.stopPath()
+        this.bubbles.close()
+        this.mover?.start(id)
+      },
       playBlocked: () => this.playBlocked,
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
     })
@@ -814,6 +852,7 @@ export class FarmScene extends Phaser.Scene {
       skip: () => session.run(SKIP_TOUR_COMMAND),
       play: (id, semitones) => this.ui.audio.play(id, semitones),
       quiet: () =>
+        this.mover?.active ||
         this.fishing?.lesson?.visible ||
         this.bubbles.isOpen ||
         this.ui.bag.isOpen ||
@@ -862,13 +901,14 @@ export class FarmScene extends Phaser.Scene {
     this.repairPieces?.sync()
   }
 
-  /** The world cannot be played now: the connection is down or the farm is open elsewhere. */
+  /** Pause normal play while disconnected or a farm edit is in progress. */
   private get playBlocked(): boolean {
-    return (this.connection?.blocksPlay ?? false) || (this.gardenGate?.busy ?? false)
+    return !!this.mover?.active || (this.connection?.blocksPlay ?? false) || (this.gardenGate?.busy ?? false)
   }
 
   /** What scripted checks read of the farm (`window.__ff2`). */
   readonly debugView = new FarmDebugView(() => ({
+    mover: this.mover,
     map: this.map,
     ground: this.ground,
     store: this.store,
@@ -926,6 +966,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   private step(deltaMs: number): void {
+    this.mover?.update(deltaMs, this.connection?.blocksPlay ?? false)
     const paused = this.playBlocked
     this.work.update(deltaMs, paused)
     this.clearing.update(deltaMs, paused)

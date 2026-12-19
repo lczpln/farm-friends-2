@@ -1,0 +1,35 @@
+import { atDensity, PLACEMENT_REFUSAL, type PlacementRefusal } from '@ff2/shared'
+
+export const MOVE = {
+  liftPx: 7,
+  liftMs: 120,
+  shadowScale: 0.8,
+  snapMs: 60,
+  edgePx: atDensity(24),
+  tilesPerSecond: 6,
+  pulseMs: 800,
+  faint: 0.55,
+  bright: 0.8,
+  dashPx: atDensity(2),
+  gapPx: atDensity(4),
+  blockedAlpha: 0.55,
+  shakePx: 2,
+  swings: 3,
+  shakeMs: 240,
+  returnMs: 250,
+  dropMs: 120,
+  squashMs: 80,
+  scaleX: 1.1,
+  scaleY: 0.9,
+} as const
+
+export const MOVE_MARK = {
+  valid: { key: 'move-valid', line: 0x8a9a48, fill: 0x4a7560 },
+  blocked: { key: 'move-blocked', line: 0xc0473a, fill: 0xb83c5c },
+  old: { key: 'move-old', line: 0xffffff, fill: 0xffffff },
+} as const
+export const MOVE_REASON: Record<PlacementRefusal, string> = {
+  [PLACEMENT_REFUSAL.path]: 'Fecha o caminho',
+  [PLACEMENT_REFUSAL.gate]: 'Muito perto do portão',
+  [PLACEMENT_REFUSAL.occupied]: 'Lugar ocupado',
+}

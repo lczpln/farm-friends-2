@@ -19,7 +19,9 @@ export class MailboxSigns {
   private hop: Phaser.Time.TimerEvent | undefined
   private waiting = false
   private gift = false
-  private restY = 0
+  private get restY() {
+    return Math.round(this.mailbox.y - this.mailbox.displayOriginY - MAILBOX.balloon.gap)
+  }
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -59,7 +61,7 @@ export class MailboxSigns {
       repeat: -1,
       ease: 'Sine.easeInOut',
       paused: true,
-      onUpdate: () => this.balloon.setY(this.restY - Math.round(beat.t) * balloon.bob),
+      onUpdate: () => this.balloon.setPosition(this.mailbox.x, this.restY - Math.round(beat.t) * balloon.bob),
     })
   }
 
@@ -82,7 +84,6 @@ export class MailboxSigns {
     this.waiting = unread
     const { frames } = MAILBOX
     this.mailbox.setFrame(unread ? frames.flagUp : frames.flagDown)
-    this.restY = Math.round(this.mailbox.y - this.mailbox.displayOriginY - MAILBOX.balloon.gap)
     if (unread) this.raise(animate)
     else this.lower(animate)
   }

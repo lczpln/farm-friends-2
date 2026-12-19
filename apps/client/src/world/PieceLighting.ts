@@ -1,3 +1,4 @@
+import { MOVABLE_FRAMES } from '@ff2/shared'
 import Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { PIECE_LIGHTS } from '../constants/lighting'
@@ -30,6 +31,7 @@ const grey = (share: number): number => {
  */
 export class PieceLighting {
   private readonly lamps: PlacedLamp[] = []
+  private readonly carried: (() => void)[] = []
   /** The minute and night strength the sun and lamps were last set for; NaN forces a set. */
   private readonly last = { minute: NaN, lights: NaN, tint: NaN }
 
@@ -56,12 +58,17 @@ export class PieceLighting {
           .addLight(x, piece.y + spot.y, look.radius, look.colour, 0, look.z)
           .setVisible(false)
         this.lamps.push({ look, light })
+        if (MOVABLE_FRAMES.has(pieceNameOf(piece))) {
+          const offset = x - piece.x
+          this.carried.push(() => light.setPosition(piece.x + offset, piece.y + spot.y))
+        }
       }
     }
   }
 
-  /** The hour's sun and lamps; only does work when the minute or the night changed. */
+  /** Follow moving lamps. Colour and intensity need recalculating only when the minute or sky changed. */
   update(minute: number, nightLights: number, tint: number): void {
+    for (const follow of this.carried) follow()
     const { last } = this
     const wholeMinute = Math.floor(minute)
     if (last.minute === wholeMinute && last.lights === nightLights && last.tint === tint) return

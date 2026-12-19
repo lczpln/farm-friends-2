@@ -4,6 +4,7 @@ import {
   api,
   BY_THE_MAILBOX,
   MAILBOX_TAP,
+  tapMailBubble,
   bubbleOf,
   cameraSettled,
   openGame,
@@ -141,8 +142,7 @@ test('a letter in the mailbox: the flag and balloon show it, Ler opens it, readi
   await tapTile(page, MAILBOX_TAP[0], MAILBOX_TAP[1])
   await page.waitForFunction(() => window.__ff2!.bubbleOptions().some((o) => o.action === 'read-letter'))
   expect(await api(page, () => window.__ff2!.bubbleOptions().map((o) => o.action))).toContain('letters')
-  const read = await bubbleOf(page, 'read-letter')
-  await page.mouse.click(read.x, read.y)
+  await tapMailBubble(page, 'read-letter')
   const middle = await tileOnPage(page, BY_THE_MAILBOX[0], BY_THE_MAILBOX[1])
   await page.waitForFunction(() => window.__ff2!.mailbox().sheetOpen, undefined, { polling: 'raf' })
   // Still unread while it is on show; a tap, even while it is still unfolding, folds it away, and then the balloon
@@ -152,7 +152,7 @@ test('a letter in the mailbox: the flag and balloon show it, Ler opens it, readi
   await page.waitForFunction(() => !window.__ff2!.mailbox().sheetOpen)
   await page.waitForFunction(() => !window.__ff2!.mailbox().letterWaits)
   await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
-  // Read for good: the mailbox now offers the kept letters.
+  // With the sheet and dimmer off screen, the mailbox now offers the kept letters.
   await tapTile(page, MAILBOX_TAP[0], MAILBOX_TAP[1])
   await page.waitForFunction(() => window.__ff2!.bubbleOptions().some((o) => o.action === 'letters'))
 })

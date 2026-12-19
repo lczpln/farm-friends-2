@@ -1,0 +1,231 @@
+import { cellsOfPiece, tileToWorld, vec2, TILE_HEIGHT, TILE_WIDTH, type MapPiece, type Vec2 } from '@ff2/shared'
+import type Phaser from 'phaser'
+import { PIECES_ATLAS_KEY } from '../constants/assets'
+import { DEPTH } from '../constants/depth'
+import { MOVE, MOVE_MARK } from '../constants/edit'
+import { ICONS_KEY } from '../constants/entry'
+import { HUD_SCENE } from '../constants/entryArt'
+import { HUD_ICON } from '../constants/hud'
+import { WORK_MARK_SHAPE } from '../constants/interaction'
+import { SHADOW_ALPHA } from '../constants/shadow'
+import { UI_DEPTH } from '../constants/ui'
+import { iconFrame } from '../ui/icons'
+import { paintDiamondTexture } from '../work/workMarkTextures'
+import { depthOfPiece } from '../world/depth'
+import type { GroundShadows } from '../world/GroundShadows'
+import { shadowStampOf } from '../world/PieceLayer'
+
+function makeMarks(scene: Phaser.Scene) {
+  const shape = { width: TILE_WIDTH, height: TILE_HEIGHT, ...WORK_MARK_SHAPE }
+  for (const mark of Object.values(MOVE_MARK)) {
+    const old = mark === MOVE_MARK.old
+    paintDiamondTexture(
+      scene,
+      mark.key,
+      shape,
+      {
+        colours: { contour: 0x30140f, line: mark.line, fill: mark.fill },
+        alpha: { contour: 1, line: 1, fill: old ? 0 : 1 },
+      },
+      old ? MOVE.dashPx : undefined,
+    )
+  }
+}
+
+function button(scene: Phaser.Scene, texture: string, icon: string) {
+  const disc = scene.add.image(0, 0, texture)
+  const glyph = scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, icon))
+  return scene.add
+    .container(0, 0, [disc, glyph])
+    .setSize(disc.width, disc.height)
+    .setDepth(UI_DEPTH + 1)
+    .setScrollFactor(0)
+}
+
+export function stand(image: Phaser.GameObjects.Image, piece: MapPiece, shadows: GroundShadows) {
+  const foot = tileToWorld(piece.position.x, piece.position.y, vec2())
+  image.setPosition(foot.x, foot.y).setDepth(depthOfPiece(piece)).setScale(1)
+  shadows.replace(piece.id, shadowStampOf(image.texture, piece.piece, piece, foot.x, foot.y))
+}
+
+/** Only the temporary drawing moves. The farmer still sees the original obstacles until the server accepts. */
+export class MoveView {
+  private readonly original: Phaser.GameObjects.Image[]
+  private readonly marks: Phaser.GameObjects.Image[]
+  private readonly shadow: Phaser.GameObjects.Image | undefined
+  private readonly shield: Phaser.GameObjects.Zone
+  private readonly ok: Phaser.GameObjects.Container
+  private readonly cancel: Phaser.GameObjects.Container
+  private readonly pulse: Phaser.Tweens.Tween
+  private readonly foot: Vec2
+  private readonly offset: Vec2
+  private readonly rest: Vec2
+  private readonly lift = { y: 0 }
+  private readonly shake = { x: 0 }
+  readonly width: number
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly piece: MapPiece,
+    private readonly image: Phaser.GameObjects.Image,
+    private readonly shadows: GroundShadows,
+  ) {
+    makeMarks(scene)
+    this.rest = tileToWorld(piece.position.x, piece.position.y, vec2())
+    this.foot = { ...this.rest }
+    this.original = cellsOfPiece(piece).map(({ u, v }) => {
+      const pt = tileToWorld(u + 0.5, v + 0.5, vec2())
+      return scene.add.image(pt.x, pt.y, MOVE_MARK.old.key).setDepth(DEPTH.groundMarkers)
+    })
+    this.marks = this.original.map(({ x, y }) =>
+      scene.add
+        .image(x, y, MOVE_MARK.valid.key)
+        .setDepth(DEPTH.bubbles - 2)
+        .setAlpha(MOVE.faint),
+    )
+    this.pulse = scene.tweens.add({
+      targets: this.marks,
+      alpha: MOVE.bright,
+      duration: MOVE.pulseMs / 2,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    })
+    const left = Math.min(...this.original.map((p) => p.x))
+    const right = Math.max(...this.original.map((p) => p.x))
+    this.width = (right - left + TILE_WIDTH) / TILE_WIDTH
+    this.offset = vec2(
+      (left + right) / 2 - this.rest.x,
+      Math.max(...this.original.map((p) => p.y)) + TILE_HEIGHT / 2 - this.rest.y,
+    )
+    this.shield = scene.add
+      .zone(0, 0, scene.scale.width, scene.scale.height)
+      .setOrigin(0)
+      .setScrollFactor(0)
+      .setDepth(UI_DEPTH + 100)
+      .setInteractive()
+    this.ok = button(scene, HUD_SCENE.doneButton, HUD_ICON.done)
+    this.cancel = button(scene, HUD_SCENE.closeButton, 'fechar')
+    const stamp = shadowStampOf(image.texture, piece.piece, piece, image.x, image.y)
+    if (stamp) {
+      shadows.replace(piece.id, null)
+      this.shadow = scene.add
+        .image(image.x, image.y, PIECES_ATLAS_KEY, stamp.frame)
+        .setDepth(DEPTH.bubbles - 1)
+        .setAlpha(SHADOW_ALPHA)
+    }
+    image.setDepth(DEPTH.bubbles)
+    scene.tweens.add({ targets: this.lift, y: MOVE.liftPx, duration: MOVE.liftMs, ease: 'Quad.easeOut' })
+    this.update()
+  }
+
+  get buttons() {
+    return { ok: vec2(this.ok.x, this.ok.y), cancel: vec2(this.cancel.x, this.cancel.y) }
+  }
+
+  hit(x: number, y: number) {
+    for (const [name, pt] of Object.entries(this.buttons)) {
+      if (Math.hypot(x - pt.x, y - pt.y) <= this.ok.width / 2) return name
+    }
+    return null
+  }
+
+  update() {
+    const { width, height, scrollX, scrollY } = this.scene.cameras.main
+    if (this.shield.width !== width || this.shield.height !== height) {
+      this.shield.setSize(width, height)
+      this.shield.input?.hitArea.setSize(width, height)
+    }
+    const { x, y } = this.foot
+    this.image.setPosition(Math.round(x + this.shake.x), Math.round(y - this.lift.y))
+    this.shadow?.setPosition(x, y).setScale(1 - ((1 - MOVE.shadowScale) * this.lift.y) / MOVE.liftPx)
+    const r = this.ok.width / 2,
+      gap = MOVE.gapPx
+    const mid = Math.max(2 * r + gap, Math.min(width - 2 * r - gap, x + this.offset.x - scrollX))
+    const row = Math.round(Math.max(gap + r, Math.min(height - r - gap, y + this.offset.y - scrollY + r + gap)))
+    this.ok.setPosition(Math.round(mid + r + gap / 2), row)
+    this.cancel.setPosition(Math.round(mid - r - gap / 2), row)
+  }
+
+  preview(position: Vec2, valid: boolean, ms: number) {
+    const pt = tileToWorld(position.x, position.y, vec2())
+    this.scene.tweens.killTweensOf(this.foot)
+    this.scene.tweens.add({ targets: this.foot, ...pt, duration: ms, ease: 'Quad.easeOut' })
+    this.ok.setAlpha(valid ? 1 : MOVE.blockedAlpha)
+    this.marks.forEach((mark, i) => {
+      const origin = this.original[i]!
+      mark
+        .setTexture(valid ? MOVE_MARK.valid.key : MOVE_MARK.blocked.key)
+        .setPosition(origin.x + pt.x - this.rest.x, origin.y + pt.y - this.rest.y)
+    })
+  }
+
+  refuse() {
+    this.scene.tweens.killTweensOf(this.shake)
+    this.shake.x = 0
+    this.scene.tweens.add({
+      targets: this.shake,
+      x: 1,
+      duration: MOVE.shakeMs,
+      ease: (t: number) => Math.sin(t * Math.PI * 2 * MOVE.swings) * MOVE.shakePx,
+      onComplete: () => {
+        this.shake.x = 0
+      },
+    })
+  }
+
+  private land(onLand: () => void, onDone: () => void) {
+    this.update()
+    onLand()
+    // Animate a separate target. The mailbox flag hop cancels its own image tweens.
+    const scale = vec2(MOVE.scaleX, MOVE.scaleY)
+    this.image.setScale(scale.x, scale.y)
+    this.scene.tweens.add({
+      targets: scale,
+      x: 1,
+      y: 1,
+      duration: MOVE.squashMs,
+      ease: 'Quad.easeOut',
+      onUpdate: () => this.image.setScale(scale.x, scale.y),
+      onComplete: () => {
+        stand(this.image, this.piece, this.shadows)
+        this.shadow?.destroy()
+        this.shield.destroy()
+        this.ok.destroy()
+        this.cancel.destroy()
+        this.marks.forEach((obj) => obj.destroy())
+        this.original.forEach((obj) => obj.destroy())
+        onDone()
+      },
+    })
+  }
+
+  settle(returning: boolean, onLand: () => void, onDone: () => void) {
+    const { tweens } = this.scene
+    this.ok.setVisible(false)
+    this.cancel.setVisible(false)
+    this.pulse.stop()
+    this.marks.forEach((mark) => mark.setVisible(false))
+    tweens.killTweensOf(this.shake)
+    this.shake.x = 0
+    tweens.killTweensOf(this.lift)
+    const drop = () =>
+      tweens.add({
+        targets: this.lift,
+        y: 0,
+        duration: MOVE.dropMs,
+        ease: 'Quad.easeIn',
+        onComplete: () => this.land(onLand, onDone),
+      })
+    if (returning) {
+      tweens.killTweensOf(this.foot)
+      tweens.add({
+        targets: this.foot,
+        ...this.rest,
+        duration: MOVE.returnMs,
+        ease: 'Sine.easeInOut',
+        onComplete: drop,
+      })
+    } else drop()
+  }
+}

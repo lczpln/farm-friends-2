@@ -1,6 +1,7 @@
 import { FLAT_PIECES } from '../constants/depth'
 import {
   doorAt,
+  isMovablePiece,
   doorCentre,
   isPointInPolygon,
   tileToWorld,
@@ -74,6 +75,7 @@ export class Interactions {
     private readonly doorAction: ActionId | ((door: MapDoor) => ActionId) = ACTION.travel,
     /** How much higher a gate's bubbles open than its top (world px): the trail's open clear of the fence. */
     private readonly gateBubbleLiftPx = 0,
+    allowMoves = false,
   ) {
     map.pieces.forEach((piece, index) => {
       const door = doorAt(map, piece.position)
@@ -83,7 +85,7 @@ export class Interactions {
         return
       }
       const image = pieceImages[index]
-      if (image) this.addPiece(piece, image)
+      if (image) this.addPiece(piece, image, undefined, allowMoves && isMovablePiece(piece))
     })
   }
 
@@ -91,8 +93,14 @@ export class Interactions {
    * A piece with actions takes taps (a wild thing that grew by itself joins here when it appears, #147). `target` names
    * its actions when they belong to that one piece rather than to its kind (the garden sign, #139).
    */
-  addPiece(piece: MapPiece, image: Phaser.GameObjects.Image, target = `${PIECE_PREFIX}${piece.piece}`): void {
-    const actions = ACTIONS_BY_TARGET[target]
+  addPiece(
+    piece: MapPiece,
+    image: Phaser.GameObjects.Image,
+    target = `${PIECE_PREFIX}${piece.piece}`,
+    movable = false,
+  ): void {
+    const own = ACTIONS_BY_TARGET[target]
+    const actions = movable ? [...(own ?? []), ACTION.move] : own
     if (!actions) return
     // Small flat pieces (twigs) take a tap anywhere on their frame: pixel-perfect, a finger misses the thin sticks.
     image.setInteractive(FLAT_PIECES.has(piece.piece) ? undefined : { pixelPerfect: true })

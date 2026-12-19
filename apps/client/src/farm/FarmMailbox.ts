@@ -109,6 +109,11 @@ export class FarmMailbox {
     return this.sheet.claimCentre()
   }
 
+  /** The sheet on screen, including its close animation (scripted checks). */
+  get sheetVisible(): boolean {
+    return this.sheet.isVisible || this.gift.isOpen
+  }
+
   get isOpen(): boolean {
     return this.sheet.isOpen || this.gift.isOpen
   }

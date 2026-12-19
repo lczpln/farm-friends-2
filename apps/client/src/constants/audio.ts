@@ -28,6 +28,10 @@ export const SOUND = {
   /** The character screen's dice: a wooden die rolling on the paper. */
   dice: 'ui_dado',
   denied: 'ui_negado',
+  pieceLift: 'peca_levanta',
+  pieceDrag: 'peca_arrasta',
+  pieceLand: 'peca_assenta',
+  returnPiece: 'ui_voltar',
   confirm: 'ui_confirmar',
   /** A notice that something came for the player (a friend request, a friend's answer). */
   notification: 'notificacao',

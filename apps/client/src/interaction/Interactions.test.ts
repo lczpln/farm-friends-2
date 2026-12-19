@@ -1,4 +1,5 @@
-import { CollisionGrid, vec2, type GameMap } from '@ff2/shared'
+import type Phaser from 'phaser'
+import { MOVABLE_FRAMES, PLACED_PIECE_FIRST_ID, CollisionGrid, vec2, type GameMap } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { ACTION } from '../constants/interaction'
 import { Interactions } from './Interactions'
@@ -24,5 +25,26 @@ describe('Interactions on plain ground', () => {
       expect(target.outline?.cell).toEqual(vec2(4, 6))
       expect(target.tile).toEqual(vec2(4.5, 6.5))
     }
+  })
+})
+
+describe('Mover on an owner farm', () => {
+  function actions(piece: string, owner = true, id = 1) {
+    const position = vec2(4, 5)
+    const map = { ...plainGround, pieces: [{ piece, id, position, footprint: [] }] }
+    const image = { setInteractive: () => {}, getTopCenter: () => vec2() } as unknown as Phaser.GameObjects.Image
+    const interactions = new Interactions(map, [image], ACTION.travel, 0, owner)
+    return interactions.at(position, [image]).actions
+  }
+  it('appends Mover only to the owner’s map and placed pieces', () => {
+    for (const frame of MOVABLE_FRAMES) {
+      expect(actions(frame).at(-1)).toBe(ACTION.move)
+      expect(actions(frame, false)).not.toContain(ACTION.move)
+    }
+    expect(actions('poco')).toEqual([ACTION.walk, ACTION.drawWater, ACTION.move])
+    expect(actions('barril')).toEqual([ACTION.walk, ACTION.move])
+    expect(actions('fogueira', true, PLACED_PIECE_FIRST_ID)).toEqual([ACTION.walk, ACTION.move])
+    for (const frame of ['porteira', 'placa', 'gravetos', 'caixote_sementes'])
+      expect(actions(frame)).not.toContain(ACTION.move)
   })
 })

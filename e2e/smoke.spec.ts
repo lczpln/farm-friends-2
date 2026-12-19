@@ -1,6 +1,16 @@
 import { expect, test, type Page } from '@playwright/test'
 import { PNG } from 'pngjs'
-import { PHONE_TAG, bubbleOf, cameraSettled, openGame, position, startingAt, walkTo } from './game'
+import {
+  PHONE_TAG,
+  bubbleOf,
+  cameraSettled,
+  openGame,
+  position,
+  startingAt,
+  stillOnPage,
+  tileOnPage,
+  walkTo,
+} from './game'
 
 /** The camera has arrived when the player is within this share of the canvas from its centre. */
 const CENTRED_SHARE = 0.05
@@ -82,7 +92,7 @@ test('a tap on a thing opens "walk" and the actions that fit it: grass, tilled p
   await page.mouse.click(well.x, well.y)
   expect(await bubbleActions(page)).toEqual([])
   await page.mouse.click(well.x, well.y)
-  expect(await bubbleActions(page)).toEqual(['walk', 'draw-water'])
+  expect(await bubbleActions(page)).toEqual(['walk', 'draw-water', 'move'])
   const draw = await bubbleOf(page, 'draw-water')
   await page.mouse.click(draw.x, draw.y)
   expect(await page.evaluate(() => window.__ff2!.lastAction())).toEqual({ target: 'piece:poco', action: 'draw-water' })
@@ -178,3 +188,70 @@ test("a one-finger drag pans the camera; the farmer's pin and a walk order each 
   const end = await walkTo(page, 15, 21)
   await expect.poll(() => offCentre(end.u, end.v)).toBeLessThan(CENTRED_SHARE)
 })
+
+test(
+  'Mover leaves the well lifted until the check, persists on reload and honours X',
+  { tag: PHONE_TAG },
+  async ({ page, isMobile }) => {
+    const start = startingAt(18.5, 11.5)
+    await openGame(page, start)
+    const preview = () => page.evaluate(() => window.__ff2!.movePreview())
+    const tap = async (p: { x: number; y: number }) =>
+      isMobile ? page.touchscreen.tap(p.x, p.y) : page.mouse.click(p.x, p.y)
+    const cdp = await page.context().newCDPSession(page)
+    const canvas = (await page.locator('canvas').boundingBox())!
+    const offPiece = { x: canvas.x + canvas.width / 2, y: canvas.y + canvas.height * 0.6 }
+    const move = async (u: number, v: number) => {
+      await cameraSettled(page)
+      await tap(await tileOnPage(page, u, v))
+      await tap(await stillOnPage(page, () => bubbleOf(page, 'move')))
+      await expect.poll(preview).not.toBeNull()
+    }
+    const drag = async (du: number, dv: number) => {
+      // Drag from clear ground, not the piece itself, by a whole number of tiles.
+      const from = await tileOnPage(page, 0, 0)
+      const to = await tileOnPage(page, du, dv)
+      const finger = (share: number) => [
+        { x: offPiece.x + (to.x - from.x) * share, y: offPiece.y + (to.y - from.y) * share, id: 1 },
+      ]
+      if (!isMobile) {
+        const end = finger(1)[0]!
+        await page.mouse.move(offPiece.x, offPiece.y)
+        await page.mouse.down()
+        await page.mouse.move(end.x, end.y, { steps: 5 })
+        await page.mouse.up()
+        return
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: finger(0) })
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: finger(1) })
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    }
+    const finish = async (button: 'ok' | 'cancel') => {
+      const point = await stillOnPage(page, async () => (await preview())![button])
+      await tap(point)
+      await expect.poll(preview).toBeNull()
+    }
+    // Tap above the foot on the well's sprite. Dropping it on the barrel is refused.
+    await move(18.6, 9.1)
+    await tap(offPiece)
+    expect(await bubbleActions(page)).toEqual([])
+    await drag(-4, 0)
+    await expect.poll(preview).toMatchObject({ position: { x: 15, y: 9.5 }, refusal: 'ocupado' })
+    await expect.poll(() => page.evaluate(() => window.__ff2!.noticeText())).toBe('Lugar ocupado')
+    await tap(await stillOnPage(page, async () => (await preview())!.ok))
+    expect((await preview())?.refusal).toBe('ocupado')
+    await drag(6, 4)
+    await expect.poll(preview).toMatchObject({ position: { x: 21, y: 13.5 }, refusal: null })
+    await expect.poll(() => page.evaluate(() => window.__ff2!.noticeText())).not.toBe('Lugar ocupado')
+    await finish('ok')
+    await page.reload()
+    await page.waitForFunction(() => window.__ff2?.ready === true)
+    await move(20.6, 13.1)
+    expect((await preview())?.position).toEqual({ x: 21, y: 13.5 })
+    await drag(-2, -4)
+    await expect.poll(preview).toMatchObject({ position: { x: 19, y: 9.5 }, refusal: null })
+    await finish('cancel')
+    await tap(await tileOnPage(page, 20.6, 13.1))
+    expect(await bubbleActions(page)).toEqual(['walk', 'draw-water', 'move'])
+  },
+)

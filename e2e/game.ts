@@ -200,13 +200,18 @@ export const recordedAnimations = (page: Page) =>
 export const BY_THE_MAILBOX = [15.5, 13.5] as const
 export const MAILBOX_TAP = [14.3, 11.8] as const
 
+/** Let the expanded mailbox arc take input before the one tap. A position can already be read in its first frame. */
+export async function tapMailBubble(page: Page, action: 'read-letter' | 'open-gift') {
+  const point = await stillOnPage(page, () => bubbleOf(page, action))
+  await page.mouse.click(point.x, point.y)
+}
+
 /** Opens the waiting letter at the mailbox ("Ler"), folds it away with a tap and waits for the server to take the read. */
 export async function readWaitingLetter(page: Page): Promise<void> {
   await page.waitForFunction(() => window.__ff2!.mailbox().letterWaits)
   await tapTile(page, MAILBOX_TAP[0], MAILBOX_TAP[1])
   await page.waitForFunction(() => window.__ff2!.bubbleOptions().some((o) => o.action === 'read-letter'))
-  const read = await bubbleOf(page, 'read-letter')
-  await page.mouse.click(read.x, read.y)
+  await tapMailBubble(page, 'read-letter')
   await page.waitForFunction(() => window.__ff2!.mailbox().sheetOpen, undefined, { polling: 'raf' })
   await tapTile(page, BY_THE_MAILBOX[0], BY_THE_MAILBOX[1])
   await page.waitForFunction(() => !window.__ff2!.mailbox().letterWaits)

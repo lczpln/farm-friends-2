@@ -5,6 +5,7 @@ import {
   bubbleOf,
   BY_THE_MAILBOX,
   MAILBOX_TAP,
+  tapMailBubble,
   cameraSettled,
   freezeGame,
   goThroughGate,
@@ -315,7 +316,7 @@ async function openGiftAtMailbox(page: Page, cancel = false) {
   await cameraSettled(page)
   await page.waitForFunction(() => window.__ff2!.mailbox().letterWaits)
   await tapTile(page, ...MAILBOX_TAP)
-  await tapPoint(page, await bubbleOf(page, 'open-gift'))
+  await tapMailBubble(page, 'open-gift')
   await page.waitForFunction(() => window.__ff2!.mailbox().giftReady)
   const { width, height } = page.viewportSize()!
   await page.mouse.click(width / 2, cancel ? height / 4 : height / 2)
