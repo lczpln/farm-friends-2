@@ -1,0 +1,7 @@
+{
+ "id": "caramanchao",
+ "label": "Caramanchão",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "caramanchao", "fit": true}
+}

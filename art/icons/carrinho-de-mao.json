@@ -1,0 +1,7 @@
+{
+ "id": "carrinho-de-mao",
+ "label": "Carrinho de mão",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "carrinho-de-mao", "fit": true}
+}

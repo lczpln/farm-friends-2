@@ -1,0 +1,7 @@
+{
+ "id": "rede",
+ "label": "Rede",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "rede", "fit": true}
+}

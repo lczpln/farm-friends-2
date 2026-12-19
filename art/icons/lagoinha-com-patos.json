@@ -1,0 +1,7 @@
+{
+ "id": "lagoinha-com-patos",
+ "label": "Lagoinha com patos",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "lagoinha-com-patos", "fit": true}
+}

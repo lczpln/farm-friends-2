@@ -1,0 +1,7 @@
+{
+ "id": "balanco-de-pneu",
+ "label": "Balanço de pneu",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "balanco-de-pneu", "fit": true}
+}

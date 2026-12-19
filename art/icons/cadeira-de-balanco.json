@@ -1,0 +1,7 @@
+{
+ "id": "cadeira-de-balanco",
+ "label": "Cadeira de balanço",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "cadeira-de-balanco", "fit": true}
+}

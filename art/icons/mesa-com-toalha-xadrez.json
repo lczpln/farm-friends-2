@@ -1,0 +1,7 @@
+{
+ "id": "mesa-com-toalha-xadrez",
+ "label": "Mesa com toalha xadrez",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "mesa-com-toalha-xadrez", "fit": true}
+}

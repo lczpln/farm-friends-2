@@ -1,0 +1,7 @@
+{
+ "id": "carroca-enfeitada",
+ "label": "Carroça enfeitada",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "carroca-enfeitada", "fit": true}
+}
