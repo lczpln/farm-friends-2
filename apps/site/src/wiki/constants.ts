@@ -56,6 +56,7 @@ export const SECTION = {
   quality: 'estrelas',
   xp: 'xp',
   tools: 'ferramentas',
+  repairs: 'carpintaria',
   mine: 'mina',
   wilds: 'mato',
   fishing: 'pesca',

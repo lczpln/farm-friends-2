@@ -1,6 +1,16 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import {
+  REPAIRS,
+  REPAIRS_SOON,
+  REPAIR_IDS,
+  RODS,
+  SPOTS,
+  FORGE_TOOLS,
+  AREA_TOOLS,
+  WORK_AREA_SHAPES,
+  HOUR_MS,
+  MINE_OPEN_LEVEL,
   COW_NIVEL,
   CROPS,
   FISH,
@@ -12,7 +22,9 @@ import {
   totalXpToReach,
 } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { LAST_LEVEL } from './constants'
+import { repairRows } from './model/repairs'
+import { CARPENTRY, AREA_SHAPE, AREA_TOOL_LABEL, UNLOCK, toolWithTier } from './texts'
+import { FIRST_LEVEL, LAST_LEVEL } from './constants'
 import { fishRows } from './model/fishing'
 import { cropCards, sortCrops } from './model/crops'
 import { levelRows } from './model/levels'
@@ -53,12 +65,25 @@ describe('the wiki never types a game number', () => {
   })
 })
 
+it('keeps game figures out of the wiki copy, including quoted labels', () => {
+  const text = readFileSync(join(WIKI_DIR, 'texts.ts'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const literals = [...text.matchAll(/'([^'\n]*)'|`([^`]*)`/g)].map((match) =>
+    (match[1] ?? match[2] ?? '').replace(/\$\{[^}]+\}/g, ''),
+  )
+  expect(literals.filter((value) => /\b\d+/.test(value))).toEqual([])
+})
+
 describe('crop cards', () => {
   const cards = cropCards()
   it('match the ladder: count, order and every field', () => {
     expect(cards.map((card) => card.id)).toEqual(CROPS.map((crop) => crop.id))
     for (const [index, crop] of CROPS.entries()) {
-      expect(cards[index]).toMatchObject({
+      expect(cards[index]).toEqual({
+        id: crop.id,
+        seedId: crop.seedId,
+        climate: crop.climate,
+        profit: crop.sellPrice * crop.units - crop.seedPrice,
+        profitPerHour: (crop.sellPrice * crop.units - crop.seedPrice) / (crop.growMs / HOUR_MS),
         name: crop.name,
         level: crop.unlockLevel,
         growMs: crop.growMs,
@@ -94,14 +119,34 @@ describe('XP table', () => {
 
 describe('timeline', () => {
   it('lists exactly what the modules open at each Nível', () => {
-    for (const crop of CROPS) {
-      expect(unlocksAt(crop.unlockLevel).some((unlock) => unlock.icon === crop.seedId)).toBe(true)
+    const expected = new Map<number, string[]>()
+    const add = (level: number, label: string) => expected.set(level, [...(expected.get(level) ?? []), label])
+    for (const crop of CROPS) add(crop.unlockLevel, UNLOCK.seed(crop.name))
+    for (const step of GARDEN_STEPS) add(step.level, UNLOCK.garden(step.cols, step.rows, step.plots))
+    for (const tool of FORGE_TOOLS) {
+      FORGE_UPGRADES[tool].forEach((step, index) => add(step.level, toolWithTier(tool, index + 1)))
     }
-    for (const step of GARDEN_STEPS) {
-      expect(unlocksAt(step.level).some((unlock) => unlock.icon === 'cerca')).toBe(true)
+    for (const tool of AREA_TOOLS) {
+      FORGE_UPGRADES[tool].forEach((step, index) =>
+        add(step.level, UNLOCK.area(AREA_SHAPE[WORK_AREA_SHAPES[index + 1]!], AREA_TOOL_LABEL[tool])),
+      )
     }
-    for (const steps of Object.values(FORGE_UPGRADES)) {
-      for (const step of steps) expect(unlocksAt(step.level).length).toBeGreaterThan(0)
+    for (const rod of RODS) add(rod.nivel, rod.name)
+    for (const spot of SPOTS) add(spot.level, UNLOCK.spot(spot.name))
+    add(MINE_OPEN_LEVEL, UNLOCK.mine)
+    add(COW_NIVEL, UNLOCK.cow)
+    add(GOAT_NIVEL, UNLOCK.goat)
+    for (const row of repairRows()) add(row.nivel, CARPENTRY.chip(row.name))
+    for (let level = FIRST_LEVEL; level <= LAST_LEVEL; level++) {
+      const max = maxEnergyForLevel(level)
+      const extra = max - maxEnergyForLevel(level - 1)
+      if (extra > 0) add(level, UNLOCK.energy(extra, max))
+      expect(
+        unlocksAt(level)
+          .map((item) => item.label)
+          .sort(),
+        `Nível ${level}`,
+      ).toEqual((expected.get(level) ?? []).sort())
     }
   })
   it('has no empty row and keeps Níveis in order', () => {
@@ -109,6 +154,15 @@ describe('timeline', () => {
     expect(rows.every((row) => row.unlocks.length > 0)).toBe(true)
     expect(rows.map((row) => row.level)).toEqual([...rows.map((row) => row.level)].sort((a, b) => a - b))
   })
+})
+
+it('shows every available repair stage and its live costs in level order', () => {
+  const rows = repairRows()
+  for (const id of REPAIR_IDS) {
+    const expected = REPAIRS_SOON.has(id) ? [] : REPAIRS[id]
+    expect(rows.filter((row) => row.id === id)).toMatchObject(expected)
+  }
+  expect(rows.map((row) => row.nivel)).toEqual(rows.map((row) => row.nivel).sort((a, b) => a - b))
 })
 
 describe('fishing and animals', () => {

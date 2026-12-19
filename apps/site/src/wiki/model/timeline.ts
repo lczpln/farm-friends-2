@@ -1,6 +1,6 @@
 /**
  * What each Nível opens: one list of chips per Nível, built from the modules that own the unlock Níveis (the crop
- * ladder, the energy bar, the garden, the forge, the mine, the fishing spots and rods). A Nível with nothing has no row.
+ * ladder, the energy bar, the garden, the forge, repairs, animals, the mine, fishing spots and rods). A Nível with nothing has no row.
  */
 import {
   AREA_TOOLS,
@@ -19,7 +19,8 @@ import {
   type AreaTool,
 } from '@ff2/shared'
 import { FIRST_LEVEL, LAST_LEVEL } from '../constants'
-import { AREA_SHAPE, AREA_TOOL_LABEL, TIER_NAME, UNLOCK, toolIcon, toolWithTier } from '../texts'
+import { repairRows } from './repairs'
+import { CARPENTRY, AREA_SHAPE, AREA_TOOL_LABEL, TIER_NAME, UNLOCK, toolIcon, toolWithTier } from '../texts'
 
 export interface Unlock {
   icon: string
@@ -69,14 +70,18 @@ function worldUnlocks(level: number): Unlock[] {
   if (level === COW_NIVEL) out.push({ icon: 'leite', label: UNLOCK.cow })
   if (level === GOAT_NIVEL) out.push({ icon: 'leite-de-cabra', label: UNLOCK.goat })
   RODS.forEach((rod, index) => {
-    if (index > 0 && rod.nivel === level) out.push({ icon: `ferramenta-vara-${TIER_NAME[index]}`, label: rod.name })
+    if (rod.nivel === level)
+      out.push({ icon: index === 0 ? 'ferramenta-vara' : `ferramenta-vara-${TIER_NAME[index]}`, label: rod.name })
   })
   return out
 }
 
 /** Everything Nível `level` opens, seeds first. */
 export function unlocksAt(level: number): Unlock[] {
-  return [...levelUpUnlocks(level), ...forgeUnlocks(level), ...worldUnlocks(level)]
+  const jobs = repairRows()
+    .filter((job) => job.nivel === level)
+    .map((job) => ({ icon: job.icon, label: CARPENTRY.chip(job.name) }))
+  return [...levelUpUnlocks(level), ...forgeUnlocks(level), ...worldUnlocks(level), ...jobs]
 }
 
 export interface TimelineRow {

@@ -3,17 +3,18 @@
  * text never holds a game number: where a sentence needs one it is a function that takes the value, and the view fills
  * it from @ff2/shared. Update these in the same PR that changes the game system they describe.
  */
-import type { AreaTool, ForgeTool, WaterNeed, WorkAreaShape } from '@ff2/shared'
+import { workArea } from '@ff2/shared'
+import type { AreaTool, ForgeTool, RepairId, WaterNeed, WorkAreaShape } from '@ff2/shared'
 
 export const PAGE = {
   title: 'Wiki do sítio',
   intro:
     'O guia do sítio: quanto tempo cada coisa leva, quanto custa, quanto vende e em que nível se abre. Tudo vem direto das regras do jogo.',
   searchLabel: 'Buscar na wiki',
-  searchPlaceholder: 'Buscar: milho, mina, nível 22...',
+  searchPlaceholder: 'Buscar milho, mina, carpintaria...',
   clear: 'Limpar busca',
   nothing: 'Nada encontrado. Tente outra palavra.',
-  results: (count: number): string => (count === 1 ? '1 resultado' : `${count} resultados`),
+  results: (count: number): string => (count === 1 ? `${count} resultado` : `${count} resultados`),
   indexLabel: 'Seções',
   footer: 'Farm Friends. Wiki feita direto das regras do jogo.',
   play: 'Jogar',
@@ -47,6 +48,12 @@ export const SECTION_TEXT = {
   ferramentas: {
     title: 'Horta e ferramentas',
     icon: 'ferramenta-enxada-prata',
+  },
+  carpintaria: {
+    title: 'Carpintaria',
+    icon: 'tora',
+    intro: (open: number, close: number) =>
+      `Peça o conserto ao Tio Cedinho na vila. Ele cuida de uma obra por vez, das ${open}h às ${close}h, no horário de Brasília. O tempo que faltar fica para o próximo dia de trabalho.`,
   },
   mina: {
     title: 'Mina',
@@ -165,9 +172,9 @@ export const XP = {
 
 export const AREA_SHAPE: Record<WorkAreaShape, string> = {
   one: 'Uma cova',
-  line: 'Linha de 3',
-  cross: 'Cruz de 5',
-  square: 'Quadrado 3×3',
+  line: `Linha de ${workArea(0, 0, { shape: 'line', axis: 'u' }).length}`,
+  cross: `Cruz de ${workArea(0, 0, { shape: 'cross', axis: 'u' }).length}`,
+  square: `Quadrado de ${workArea(0, 0, { shape: 'square', axis: 'u' }).length} covas`,
 }
 
 export const TOOL_NAME: Record<ForgeTool, string> = {
@@ -209,6 +216,23 @@ export const FORGE = {
   barsTitle: 'Barras',
   smelt: (ores: number, bars: readonly string[], goldPrice: string): string =>
     `Dona Cida funde ${ores} minérios do mesmo metal em uma barra (${bars.join(', ').toLowerCase()}), pronta quando o dia da mina vira. Barras e minério de cobre e de prata não se vendem; o minério de ouro vale ${goldPrice}.`,
+} as const
+
+export const CARPENTRY = {
+  title: 'Consertos e melhorias',
+  head: ['Obra', 'Nível', 'Preço', 'Lenha', 'Pedra', 'Trabalho'],
+  names: {
+    casinha: 'Casinha do cachorro',
+    ponte: 'Ponte',
+    monjolo: 'Monjolo',
+    forno: 'Forno',
+    estufa: 'Estufa',
+    engenho: 'Engenho',
+    viveiro: 'Viveiro',
+    bica: 'Bica',
+  } satisfies Record<RepairId, string>,
+  order: (name: string, stage: number) => (stage === 1 ? name : `${name} · etapa ${stage}`),
+  chip: (name: string) => `Carpintaria · ${name}`,
 } as const
 
 export const MINE = {
@@ -324,7 +348,7 @@ export const ANIMALS = {
   coopSizes: (sizes: string): string => `O galinheiro cresce em tamanhos de ${sizes} galinhas.`,
   hen: (price: string): string => `Galinha: ${price}.`,
   racao: (price: string, milho: number, capim: number): string =>
-    `Ração pronta da Tia Lurdinha: ${price}. Em casa, 1 milho rende ${milho} porções e 1 capim rende ${capim}.`,
+    `Ração pronta da Tia Lurdinha: ${price}. Em casa, cada milho rende ${milho} porções e cada capim rende ${capim}.`,
   silo: (portions: number): string => `O silo guarda ${portions} porções e completa os cochos toda noite.`,
   egg: (price: string, eggs: number): string => `Ovo: ${price}, até ${eggs} por ninho.`,
   meal: (portions: number): string => `Cada bicho come ${portions} porção por noite.`,
@@ -375,7 +399,7 @@ export const VILLAGE = {
     lurdinha: 'Vende as sementes no caixote, a ração e a isca boa, e pede colheitas no mural.',
     cida: 'A ferreira da vila: forja as ferramentas, funde os minérios e abre a mina.',
     zeca: 'Dono do barco do cais, o mais distante ponto de pesca.',
-    cedinho: 'O tio que passa a fazenda pra você e mostra o primeiro dia.',
+    cedinho: 'Apresenta a fazenda no primeiro dia e recebe pedidos de conserto na carpintaria.',
   } as Record<string, string>,
   danilo: 'O entregador: leva a caixa de envio e traz as cartas à meia-noite.',
 } as const
