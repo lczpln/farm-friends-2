@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-mangueira-com-fruta 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 169,
+    "h": 177
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 169,
+    "h": 177
+   },
+   "sourceSize": {
+    "w": 169,
+    "h": 177
+   },
+   "duration": 700
+  },
+  "vento-mangueira-com-fruta 1": {
+   "frame": {
+    "x": 169,
+    "y": 0,
+    "w": 169,
+    "h": 177
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 169,
+    "h": 177
+   },
+   "sourceSize": {
+    "w": 169,
+    "h": 177
+   },
+   "duration": 450
+  },
+  "vento-mangueira-com-fruta 2": {
+   "frame": {
+    "x": 338,
+    "y": 0,
+    "w": 169,
+    "h": 177
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 169,
+    "h": 177
+   },
+   "sourceSize": {
+    "w": 169,
+    "h": 177
+   },
+   "duration": 700
+  },
+  "vento-mangueira-com-fruta 3": {
+   "frame": {
+    "x": 507,
+    "y": 0,
+    "w": 169,
+    "h": 177
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 169,
+    "h": 177
+   },
+   "sourceSize": {
+    "w": 169,
+    "h": 177
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-mangueira-com-fruta.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 676,
+   "h": 177
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-mangueira-com-fruta",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 76,
+   "y": 143
+  }
+ }
+}

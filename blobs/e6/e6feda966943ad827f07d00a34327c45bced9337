@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-tufo-capim 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 13,
+    "h": 15
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 13,
+    "h": 15
+   },
+   "sourceSize": {
+    "w": 13,
+    "h": 15
+   },
+   "duration": 700
+  },
+  "vento-tufo-capim 1": {
+   "frame": {
+    "x": 13,
+    "y": 0,
+    "w": 13,
+    "h": 15
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 13,
+    "h": 15
+   },
+   "sourceSize": {
+    "w": 13,
+    "h": 15
+   },
+   "duration": 450
+  },
+  "vento-tufo-capim 2": {
+   "frame": {
+    "x": 26,
+    "y": 0,
+    "w": 13,
+    "h": 15
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 13,
+    "h": 15
+   },
+   "sourceSize": {
+    "w": 13,
+    "h": 15
+   },
+   "duration": 700
+  },
+  "vento-tufo-capim 3": {
+   "frame": {
+    "x": 39,
+    "y": 0,
+    "w": 13,
+    "h": 15
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 13,
+    "h": 15
+   },
+   "sourceSize": {
+    "w": 13,
+    "h": 15
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-tufo-capim.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 52,
+   "h": 15
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-tufo-capim",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 7,
+   "y": 14
+  }
+ }
+}

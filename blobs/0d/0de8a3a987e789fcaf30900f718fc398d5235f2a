@@ -1,0 +1,279 @@
+{
+ "frames": {
+  "movimento-rede 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 111
+   },
+   "duration": 225
+  },
+  "movimento-rede 1": {
+   "frame": {
+    "x": 160,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 111
+   },
+   "duration": 225
+  },
+  "movimento-rede 2": {
+   "frame": {
+    "x": 320,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 111
+   },
+   "duration": 225
+  },
+  "movimento-rede 3": {
+   "frame": {
+    "x": 480,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 111
+   },
+   "duration": 225
+  },
+  "movimento-rede 4": {
+   "frame": {
+    "x": 640,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 111
+   },
+   "duration": 225
+  },
+  "movimento-rede 5": {
+   "frame": {
+    "x": 800,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 111
+   },
+   "duration": 225
+  },
+  "movimento-rede 6": {
+   "frame": {
+    "x": 960,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 111
+   },
+   "duration": 225
+  },
+  "movimento-rede 7": {
+   "frame": {
+    "x": 1120,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 111
+   },
+   "duration": 225
+  },
+  "movimento-rede 8": {
+   "frame": {
+    "x": 1280,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 111
+   },
+   "duration": 225
+  },
+  "movimento-rede 9": {
+   "frame": {
+    "x": 1440,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 111
+   },
+   "duration": 225
+  },
+  "movimento-rede 10": {
+   "frame": {
+    "x": 1600,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 111
+   },
+   "duration": 225
+  },
+  "movimento-rede 11": {
+   "frame": {
+    "x": 1760,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 111
+   },
+   "duration": 225
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "movimento-rede.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1920,
+   "h": 111
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "movimento-rede",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 71,
+   "y": 89
+  }
+ }
+}

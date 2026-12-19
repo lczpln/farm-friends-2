@@ -1,0 +1,133 @@
+{
+ "frames": {
+  "pisada-tufo-p-esq 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 10
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 10
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 10
+   },
+   "duration": 70
+  },
+  "pisada-tufo-p-esq 1": {
+   "frame": {
+    "x": 11,
+    "y": 0,
+    "w": 11,
+    "h": 10
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 10
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 10
+   },
+   "duration": 110
+  },
+  "pisada-tufo-p-esq 2": {
+   "frame": {
+    "x": 22,
+    "y": 0,
+    "w": 11,
+    "h": 10
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 10
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 10
+   },
+   "duration": 160
+  },
+  "pisada-tufo-p-esq 3": {
+   "frame": {
+    "x": 33,
+    "y": 0,
+    "w": 11,
+    "h": 10
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 10
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 10
+   },
+   "duration": 160
+  },
+  "pisada-tufo-p-esq 4": {
+   "frame": {
+    "x": 44,
+    "y": 0,
+    "w": 11,
+    "h": 10
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 10
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 10
+   },
+   "duration": 120
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "pisada-tufo-p-esq.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 55,
+   "h": 10
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "pisada-tufo-p-esq",
+    "from": 0,
+    "to": 4,
+    "direction": "forward",
+    "repeat": "1"
+   }
+  ],
+  "pivot": {
+   "x": 7,
+   "y": 9
+  }
+ }
+}

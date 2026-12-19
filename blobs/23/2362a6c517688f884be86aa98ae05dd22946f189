@@ -1,0 +1,237 @@
+{
+ "frames": {
+  "movimento-varal-de-roupas 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 90,
+    "h": 91
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 90,
+    "h": 91
+   },
+   "sourceSize": {
+    "w": 90,
+    "h": 91
+   },
+   "duration": 370
+  },
+  "movimento-varal-de-roupas 1": {
+   "frame": {
+    "x": 90,
+    "y": 0,
+    "w": 90,
+    "h": 91
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 90,
+    "h": 91
+   },
+   "sourceSize": {
+    "w": 90,
+    "h": 91
+   },
+   "duration": 120
+  },
+  "movimento-varal-de-roupas 2": {
+   "frame": {
+    "x": 180,
+    "y": 0,
+    "w": 90,
+    "h": 91
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 90,
+    "h": 91
+   },
+   "sourceSize": {
+    "w": 90,
+    "h": 91
+   },
+   "duration": 130
+  },
+  "movimento-varal-de-roupas 3": {
+   "frame": {
+    "x": 270,
+    "y": 0,
+    "w": 90,
+    "h": 91
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 90,
+    "h": 91
+   },
+   "sourceSize": {
+    "w": 90,
+    "h": 91
+   },
+   "duration": 140
+  },
+  "movimento-varal-de-roupas 4": {
+   "frame": {
+    "x": 360,
+    "y": 0,
+    "w": 90,
+    "h": 91
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 90,
+    "h": 91
+   },
+   "sourceSize": {
+    "w": 90,
+    "h": 91
+   },
+   "duration": 150
+  },
+  "movimento-varal-de-roupas 5": {
+   "frame": {
+    "x": 450,
+    "y": 0,
+    "w": 90,
+    "h": 91
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 90,
+    "h": 91
+   },
+   "sourceSize": {
+    "w": 90,
+    "h": 91
+   },
+   "duration": 140
+  },
+  "movimento-varal-de-roupas 6": {
+   "frame": {
+    "x": 540,
+    "y": 0,
+    "w": 90,
+    "h": 91
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 90,
+    "h": 91
+   },
+   "sourceSize": {
+    "w": 90,
+    "h": 91
+   },
+   "duration": 150
+  },
+  "movimento-varal-de-roupas 7": {
+   "frame": {
+    "x": 630,
+    "y": 0,
+    "w": 90,
+    "h": 91
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 90,
+    "h": 91
+   },
+   "sourceSize": {
+    "w": 90,
+    "h": 91
+   },
+   "duration": 180
+  },
+  "movimento-varal-de-roupas 8": {
+   "frame": {
+    "x": 720,
+    "y": 0,
+    "w": 90,
+    "h": 91
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 90,
+    "h": 91
+   },
+   "sourceSize": {
+    "w": 90,
+    "h": 91
+   },
+   "duration": 220
+  },
+  "movimento-varal-de-roupas 9": {
+   "frame": {
+    "x": 810,
+    "y": 0,
+    "w": 90,
+    "h": 91
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 90,
+    "h": 91
+   },
+   "sourceSize": {
+    "w": 90,
+    "h": 91
+   },
+   "duration": 250
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "movimento-varal-de-roupas.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 900,
+   "h": 91
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "movimento-varal-de-roupas",
+    "from": 0,
+    "to": 9,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 39,
+   "y": 70
+  }
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-laranjeira-flor 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 130
+   },
+   "duration": 700
+  },
+  "vento-laranjeira-flor 1": {
+   "frame": {
+    "x": 110,
+    "y": 0,
+    "w": 110,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 130
+   },
+   "duration": 450
+  },
+  "vento-laranjeira-flor 2": {
+   "frame": {
+    "x": 220,
+    "y": 0,
+    "w": 110,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 130
+   },
+   "duration": 700
+  },
+  "vento-laranjeira-flor 3": {
+   "frame": {
+    "x": 330,
+    "y": 0,
+    "w": 110,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 130
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-laranjeira-flor.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 440,
+   "h": 130
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-laranjeira-flor",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 48,
+   "y": 106
+  }
+ }
+}
