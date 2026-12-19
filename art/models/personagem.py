@@ -170,6 +170,7 @@ def bones_of(b):
         bones[f"forearm.{side}"] = (elbow, (sx * (sx_ + out_hand), 0, SHOULDER_Z - HAND_DROP), f"upperarm.{side}")
         bones[f"thigh.{side}"] = ((sx * HIP_X, 0, HIP_Z), (sx * HIP_X, 0, KNEE_Z), "hips")
         bones[f"shin.{side}"] = ((sx * HIP_X, 0, KNEE_Z), (sx * HIP_X, 0, ANKLE_Z), f"thigh.{side}")
+    bones["crease"] = ((0, 0, 0.60), (0, 0, 0.82), "hips")
     return bones
 
 
@@ -271,7 +272,8 @@ def wardrobe(arm, b, bones):
     seam = keep_below(ellipsoid("calca.vinco", (0.018, hr[1] + CLOTH + 0.004, hr[2] + CLOTH - 0.005), (0, 0, hz), "calca-vinco", 8, 12), seat)
     # below the seat, within the legs' depth: hidden from the side, a dark gap between them from the front and back
     gap_top = hz - hr[2]
-    bind(merged(seam, box("calca.vinco.pernas", (0.035, 0.3, gap_top - 0.12 + 0.05), (0, 0, (gap_top + 0.05 + 0.12) / 2), "calca-vinco")), arm, "hips")
+    bind(seam, arm, "hips")
+    bind(box("calca.vinco.pernas", (0.035, 0.3, gap_top - 0.12 + 0.05), (0, 0, (gap_top + 0.05 + 0.12) / 2), "calca-vinco"), arm, "crease")
     for side, sx in (("l", 1), ("r", -1)):
         ua = bones[f"upperarm.{side}"]
         top = arm_top(b, sx)
@@ -880,6 +882,82 @@ CYCLES = {
 }
 
 
+def sit(arm):
+    """Match the seat angle of movimento-cadeira-de-balanco. Hold frame zero on a fixed bench."""
+    angles = [0, 4, 6, 7, 6, 4, 0, -4, -6, -7, -6, -4]
+
+    def at(t, frame):
+        tilt = angles[round(len(angles) * t) % len(angles)]
+        v = {"free": 1, "tilt": tilt, "spine": 3, "head": -3, "lift": -0.31}
+        for side in ("l", "r"):
+            v[f"thigh.{side}"] = -89
+            v[f"shin.{side}"] = 83
+            v[f"arm.{side}"] = -23
+            v[f"fore.{side}"] = -20
+        pose(arm, frame, v)
+        # The standing trouser crease would hang down through the seat between bent legs.
+        key_world(arm, "crease", (-180, 0, 0), frame)
+
+    action(arm, "sentar", len(angles), at)
+
+
+def relax(arm):
+    """Rock around the long axis of the hammock. The two ends lift head and feet."""
+    angles = [0, 6, 10, 11, 10, 6, 0, -6, -10, -11, -10, -6]
+
+    def at(t, frame):
+        sway = angles[round(t * len(angles)) % len(angles)]
+        v = dict(free=1, tilt=-67, spine=8, head=24, roll=sway, lift=-0.19)
+        for side in ("l", "r"):
+            v[f"thigh.{side}"] = -42
+            v[f"shin.{side}"] = 15
+            v[f"arm.{side}"] = -9
+            v[f"fore.{side}"] = -38
+        pose(arm, frame, v)
+        key_world(arm, "crease", (-180, 0, 0), frame)
+    action(arm, "deitar-rede", len(angles), at)
+
+
+def swing(arm):
+    """Straddle the tyre and hold the rope, kicking on the forward arc."""
+    angles = [0, 4, 7, 8, 7, 4, 0, -4, -7, -8, -7, -4]
+
+    def at(t, frame):
+        angle = angles[round(t * len(angles)) % len(angles)]
+        v = dict(free=1, tilt=angle * 0.65, spine=-5, head=-6, lift=-0.26)
+        for side in ("l", "r"):
+            v[f"thigh.{side}"] = -86 - angle
+            v[f"shin.{side}"] = 55 - 3 * angle
+            v[f"arm.{side}"] = -78
+            v[f"fore.{side}"] = -38
+            v[f"armz.{side}"] = -37 if side == "l" else 37
+        pose(arm, frame, v)
+        key_world(arm, "crease", (-180, 0, 0), frame)
+    action(arm, "balançar", len(angles), at)
+
+
+def climb(arm):
+    """Repeat frames 0..7 along the ladder, then switch to the outward direction and wave."""
+    def at(t, frame):
+        i = round(t * 20)
+        v = dict(free=1, spine=-10, head=18)
+        if i < 8:
+            for side, sign in (("l", 1), ("r", -1)):
+                phase = math.cos(i * math.pi / 4) * sign
+                v[f"thigh.{side}"] = -39 - 34 * phase
+                v[f"shin.{side}"] = 48 + 40 * phase
+                v[f"arm.{side}"] = -119 + 34 * phase
+                v[f"fore.{side}"] = -31
+        else:
+            progress = min(1, (i - 8) / 4)
+            v = {"free": 1, "arm.r": -12 * progress, "army.r": 111 * progress,
+                 "fore.r": -20 * progress, "head": -6 * progress}
+        pose(arm, frame, v)
+        if i >= 8:
+            key_world(arm, "forearm.r", (0, (55 + 34 * math.sin((i - 12) * math.pi / 2)) * progress, 0), frame)
+    action(arm, "subir", 20, at)
+
+
 def build(name, b):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bones = bones_of(b)
@@ -887,6 +965,12 @@ def build(name, b):
     base_body(arm, b, bones)
     wardrobe(arm, b, bones)
     tools(arm, bones, b["height_art"] / BODY_TOP)
+    point("assento", (0, 0, HIP_Z - 0.19), arm, "hips")
+    sit(arm)
+    relax(arm)
+    swing(arm)
+    point("escada", (0, 0, 0), arm, "hips")
+    climb(arm)
     for cname, (frames, keys) in CYCLES.items():
         cycle(arm, cname, frames, keys)
     walk(arm)
