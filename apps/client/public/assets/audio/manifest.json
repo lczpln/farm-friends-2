@@ -1375,6 +1375,69 @@
         "audio/sfx/passo_terra_3.m4a"
       ]
     },
+    "peca_arrasta_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/peca_arrasta_1.ogg",
+        "audio/sfx/peca_arrasta_1.m4a"
+      ]
+    },
+    "peca_arrasta_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/peca_arrasta_2.ogg",
+        "audio/sfx/peca_arrasta_2.m4a"
+      ]
+    },
+    "peca_arrasta_3": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/peca_arrasta_3.ogg",
+        "audio/sfx/peca_arrasta_3.m4a"
+      ]
+    },
+    "peca_assenta_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/peca_assenta_1.ogg",
+        "audio/sfx/peca_assenta_1.m4a"
+      ]
+    },
+    "peca_assenta_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/peca_assenta_2.ogg",
+        "audio/sfx/peca_assenta_2.m4a"
+      ]
+    },
+    "peca_levanta_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/peca_levanta_1.ogg",
+        "audio/sfx/peca_levanta_1.m4a"
+      ]
+    },
+    "peca_levanta_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/peca_levanta_2.ogg",
+        "audio/sfx/peca_levanta_2.m4a"
+      ]
+    },
     "pedra_quebra": {
       "kind": "sfx",
       "loop": false,
@@ -1991,6 +2054,19 @@
       "passo_terra_1",
       "passo_terra_2",
       "passo_terra_3"
+    ],
+    "peca_arrasta": [
+      "peca_arrasta_1",
+      "peca_arrasta_2",
+      "peca_arrasta_3"
+    ],
+    "peca_assenta": [
+      "peca_assenta_1",
+      "peca_assenta_2"
+    ],
+    "peca_levanta": [
+      "peca_levanta_1",
+      "peca_levanta_2"
     ],
     "picareta": [
       "picareta_1",
