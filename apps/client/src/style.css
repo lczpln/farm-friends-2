@@ -52,3 +52,18 @@ body {
   font: bold 20px/1.4 sans-serif;
   text-align: center;
 }
+
+#splash {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #ffdc82;
+  image-rendering: pixelated;
+}
+#splash img:first-child {
+  width: min(80vw, 464px);
+}

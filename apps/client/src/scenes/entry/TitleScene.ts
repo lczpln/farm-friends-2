@@ -1,3 +1,4 @@
+import { cacheEnabled, downloadGame } from '../gameDownload'
 import Phaser from 'phaser'
 import { accountGateway } from '../../account/gateway'
 import { ENTRY_MUSIC, SOUND } from '../../constants/audio'
@@ -15,6 +16,8 @@ import { addText } from '../../ui/entryText'
 import { LoadingScreen } from '../../ui/LoadingScreen'
 import { prepareGameAssets, queueGameAssets } from '../gameAssets'
 import { ENTRY_SKIPPED, addBackdrop, addLogo, goToStep, relayoutOnResize } from './entryScreen'
+
+const INITIAL_SHARE = 0.1
 
 /**
  * The first screen: the farm under the logo while the game loads behind a straw loading bar, a hen walking after the
@@ -43,6 +46,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   preload(): void {
+    document.getElementById('splash')?.remove()
     addBackdrop(this, ENTRY_SCENE.titleBackdrop)
     addLogo(this)
     const loading = new LoadingScreen(this, {
@@ -55,13 +59,20 @@ export class TitleScene extends Phaser.Scene {
     // ahead and then fall back once the pack adds its files: the bar starts with the pack.
     let packQueued = false
     this.load.on(Phaser.Loader.Events.PROGRESS, (progress: number) => {
-      if (packQueued) loading.reach(progress)
+      if (packQueued) loading.reach(cacheEnabled ? progress * INITIAL_SHARE : progress)
     })
     queueGameAssets(this.load, () => (packQueued = true))
   }
 
   create(): void {
     prepareGameAssets(this)
+    if (!cacheEnabled) return this.readyToPlay()
+    void downloadGame((share) => this.loading?.reach(INITIAL_SHARE + share * (1 - INITIAL_SHARE))).then(() =>
+      this.readyToPlay(),
+    )
+  }
+
+  private readyToPlay(): void {
     if (ENTRY_SKIPPED) {
       this.leaveLoader(() => undefined)
       void this.continueToGame()

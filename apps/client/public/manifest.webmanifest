@@ -1,0 +1,14 @@
+{
+  "name": "Farm Friends",
+  "short_name": "Farm Friends",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffdc82",
+  "theme_color": "#ffdc82",
+  "icons": [
+    { "src": "pwa/hen-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "pwa/hen-512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}
