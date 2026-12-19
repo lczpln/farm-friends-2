@@ -1,0 +1,8 @@
+{
+ "id": "manga-ana",
+ "label": "Manga da Ana ao polir a medalha",
+ "note": "Ana's left arm and cream sleeve, above the vest for this gesture only.",
+ "layer": 4,
+ "slots": ["braco-ana", "manga-ana"],
+ "colors": {"braco-ana": "@pele", "manga-ana": "@algodao"}
+}

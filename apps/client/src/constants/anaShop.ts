@@ -5,6 +5,9 @@ export const ANA_SHOP = {
     chestX: { down: 3, 'down-left': -2, 'down-right': 3 } as Readonly<Record<string, number | undefined>>,
     aboveFoot: 21,
     idleMs: 11000,
+    postSlackTiles: 0.5, // Matches the village room post radius, including float32 replication.
+    polishKey: 'personagem_ana-polir',
+    polishCycle: 'polir',
     glintMs: 160,
     light: 0xfff4c7,
     gold: 0xffc342,

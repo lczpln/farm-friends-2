@@ -16,6 +16,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_ana-polir",
+    "textureURL": "personagens/ana-polir.png",
+    "atlasURL": "personagens/ana-polir.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_cachorro",
     "textureURL": "personagens/cachorro.png",
     "atlasURL": "personagens/cachorro.json"
