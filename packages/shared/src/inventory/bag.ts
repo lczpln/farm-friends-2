@@ -22,13 +22,13 @@ export function hasFreeBagSlot(doc: PlayerDoc): boolean {
 }
 
 /** Moves the Bolsa's stack at `index` into the Baú; returns the units moved (0 = the Baú has no room for it). */
-export function putInChest(doc: PlayerDoc, index: number): number {
-  return moveStack(doc.inventory, index, doc.chest, INVENTORY.chestSlots)
+export function putInChest(doc: PlayerDoc, index: number, qty?: number): number {
+  return moveStack(doc.inventory, index, doc.chest, INVENTORY.chestSlots, qty)
 }
 
 /** Moves the Baú's stack at `index` into the Bolsa; returns the units moved (0 = the Bolsa has no room for it). */
-export function takeFromChest(doc: PlayerDoc, index: number): number {
-  return moveStack(doc.chest, index, doc.inventory, INVENTORY.bagSlots)
+export function takeFromChest(doc: PlayerDoc, index: number, qty?: number): number {
+  return moveStack(doc.chest, index, doc.inventory, INVENTORY.bagSlots, qty)
 }
 
 /**

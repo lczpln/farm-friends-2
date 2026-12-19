@@ -52,6 +52,19 @@ describe('shipping box', () => {
     expect(d.wallet.reis).toBe(50 + expected)
   })
 
+  it('ships and takes back exact whole quantities without touching the other quality', () => {
+    const d = doc()
+    expect(shipItem(d, 'milho', 3, 0, EVENING)).toBeNull()
+    for (const qty of [1.5, NaN]) {
+      expect(shipItem(d, 'milho', qty, 0, EVENING)).toBe(FARM_REFUSAL.notEnoughItems)
+      expect(unshipItem(d, 'milho', qty, 0, EVENING)).toBe(FARM_REFUSAL.notEnoughItems)
+    }
+    expect(unshipItem(d, 'milho', 1, 0, EVENING)).toBeNull()
+    expect(countOf(d.inventory, 'milho')).toBe(2)
+    expect(countOf(d.inventory, 'milho', 3)).toBe(1)
+    expect(shippingValue(d)).toBe(600)
+  })
+
   it('pays at the next Brasília midnight, not before', () => {
     const d = doc()
     expect(shipItem(d, 'milho', 4, 0, EVENING)).toBeNull()

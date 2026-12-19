@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest'
+import type { BagEntry, BagView } from '../BagPanel'
+import { holdDelay, quantityFor, shopDetails, shopPages } from './shopModel'
+
+const entry: BagEntry = { itemId: 'melancia', quality: 0, qty: 5, label: '5' }
+const view: BagView = {
+  shop: true,
+  tabIcon: 'moeda',
+  title: () => 'Vender',
+  emptyTitle: 'Sem itens',
+  entries: () => [entry],
+  dealOf: () => ({ kind: 'price', unit: 40, qty: 5 }),
+}
+
+describe('fixed shop grid and receipt', () => {
+  it('keeps the item count out of pagination, paginating a family before the next one', () => {
+    const entries = Array.from({ length: 17 }, (_, n) => ({
+      ...entry,
+      itemId: String(n),
+      family: n === 16 ? 'Grandes' : 'Pequenos',
+    }))
+    const pages = shopPages({ ...view, families: ['Pequenos', 'Grandes'], entries: () => entries }, 15)
+    expect(pages.map((p) => [p.heading, p.entries.length])).toEqual([
+      ['Pequenos 1/2', 15],
+      ['Pequenos 2/2', 1],
+      ['Grandes', 1],
+    ])
+    expect(pages.flatMap((p) => p.entries)).toEqual(entries)
+    expect(shopPages({ ...view, entries: () => [] }, 15)).toHaveLength(1)
+  })
+  it('starts with the maximum on transfers, clamps on refresh and speeds up only while held', () => {
+    const action = { label: 'Guardar', max: 5, startMax: true }
+    expect(quantityFor(action)).toBe(5)
+    expect(quantityFor(action, 2)).toBe(2)
+    expect(quantityFor({ ...action, max: 1 }, 5)).toBe(1)
+    expect(quantityFor({ ...action, startMax: false })).toBe(1)
+    expect(holdDelay(1)).toBeLessThan(holdDelay(0))
+    expect(holdDelay(12)).toBeLessThan(holdDelay(1))
+  })
+  it('pairs both prices with coins while leaving a transfer entirely non-monetary', () => {
+    const price = view.dealOf(entry)
+    expect(shopDetails(view, entry, 5, price)).toEqual([
+      ['5 × 40', { icon: 'moeda' }],
+      ['Total 200', { icon: 'moeda' }],
+    ])
+    const transfer = [['Bolsa 5 → 3'], ['Baú 8 → 10']]
+    expect(shopDetails({ ...view, detailsOf: () => transfer }, entry, 2, price)).toEqual(transfer)
+  })
+})

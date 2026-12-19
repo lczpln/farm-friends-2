@@ -1,4 +1,5 @@
 import { INVENTORY } from '../constants/inventory'
+import { isDecorationId } from '../decoration/catalogue'
 import type { ItemStack } from '../player/PlayerDoc'
 
 /**
@@ -69,6 +70,12 @@ export function removeItem(inventory: ItemStack[], itemId: string, qty: number, 
 
 /** Units of an item at one quality that still fit: the room in its partial slots plus the free slots. */
 export function roomFor(inventory: readonly ItemStack[], slots: number, itemId: string, quality = 0): number {
+  // One slot per decoration id (#280), including transfers between Bolsa and Baú.
+  if (isDecorationId(itemId)) {
+    const stack = inventory.find((entry) => entry.itemId === itemId)
+    if (stack) return stack.quality === quality ? Math.max(0, INVENTORY.stackMax - stack.qty) : 0
+    return inventory.length < slots ? INVENTORY.stackMax : 0
+  }
   let room = Math.max(0, slots - inventory.length) * INVENTORY.stackMax
   for (const stack of inventory) {
     if (sameStack(stack, itemId, quality)) room += Math.max(0, INVENTORY.stackMax - stack.qty)
@@ -89,18 +96,23 @@ export function fitsIn(
   const trial = inventory.map((stack) => ({ ...stack }))
   for (const item of remove) removeItem(trial, item.itemId, item.qty, item.quality ?? 0)
   const before = trial.length
-  for (const item of add) addItem(trial, item.itemId, item.qty, item.quality ?? 0)
+  for (const item of add) {
+    if (isDecorationId(item.itemId) && item.qty > roomFor(trial, slots, item.itemId, item.quality)) return false
+    addItem(trial, item.itemId, item.qty, item.quality ?? 0)
+  }
   return trial.length === before || trial.length <= slots
 }
 
 /**
  * Moves the stack at `index` of `from` into `to` (`toSlots` slots): it tops up partial slots, then takes free ones;
- * what does not fit stays. Returns the units moved (0 = nothing fits, nothing changed).
+ * what does not fit stays. An explicit quantity moves only if the whole request fits. Returns the units moved (0 = nothing fits, nothing changed).
  */
-export function moveStack(from: ItemStack[], index: number, to: ItemStack[], toSlots: number): number {
+export function moveStack(from: ItemStack[], index: number, to: ItemStack[], toSlots: number, qty?: number): number {
   const stack = from[index]
   if (!stack) return 0
-  const moved = Math.min(stack.qty, roomFor(to, toSlots, stack.itemId, stack.quality))
+  const available = Math.min(stack.qty, roomFor(to, toSlots, stack.itemId, stack.quality))
+  if (qty !== undefined && (!Number.isSafeInteger(qty) || qty > available)) return 0
+  const moved = qty ?? available
   if (moved <= 0) return 0
   addItem(to, stack.itemId, moved, stack.quality)
   stack.qty -= moved

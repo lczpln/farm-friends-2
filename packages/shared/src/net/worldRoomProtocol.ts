@@ -1,5 +1,6 @@
 import type { PlaceRefusal } from '../commands/placeRules'
 import type { DonationAmount } from '../constants/donation'
+import type { DecorationId, DecorationRefusal } from '../decoration'
 import type { RepairId } from '../constants/repairs'
 import type { ForgeTool } from '../constants/tools'
 import type { FarmRefusal } from '../farming/plots'
@@ -92,6 +93,10 @@ export const VILLAGE_MSG = {
   forgeSmelt: 'forge-smelt',
   /** server -> client: the doc after the ore was left, or why not. */
   smeltResult: 'smelt-result',
+  /** client -> server: buy a piece of decoration from Tio Cedinho at the carpentry (#280). */
+  buyDecoration: 'buy-decoration',
+  /** server -> client: the doc after the purchase, or why it was refused. */
+  decorationResult: 'decoration-result',
   /** client -> server: order a repair's next level from Tio Cedinho at the carpentry, by day beside him (#273, #446). */
   orderRepair: 'order-repair',
   /** server -> client: the doc after the order (paid, his job started) and his line, or why not. */
@@ -207,6 +212,18 @@ export interface SmeltResultReply extends SmeltRequest {
   doc: PlayerDoc
   serverTime: number
   refusal?: SmeltRefusal
+}
+
+export interface BuyDecorationRequest {
+  id: DecorationId
+  /** One piece by default. */
+  qty?: number
+}
+
+export interface DecorationResultReply extends BuyDecorationRequest {
+  doc: PlayerDoc
+  serverTime: number
+  refusal?: DecorationRefusal
 }
 
 export interface OrderRepairRequest {

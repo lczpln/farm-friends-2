@@ -204,7 +204,9 @@ export class WoodSheet {
     this.dim.setAlpha(a)
     this.frame.setPosition(x, y).setAlpha(a)
     this.paper.setPosition(x + border, y + border).setAlpha(a)
-    this.close.setPosition(x + this.frame.width - border, y + border).setAlpha(a)
+    // A wide sheet can fill a small phone. Keep the whole X and its hit area inside the canvas.
+    const right = this.scene.scale.width - Math.ceil(this.close.width / 2)
+    this.close.setPosition(Math.min(right, x + this.frame.width - border), y + border).setAlpha(a)
     this.closeIcon.setPosition(this.close.x, this.close.y).setAlpha(a)
     this.options.layout(x, y, a)
   }

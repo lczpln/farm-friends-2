@@ -101,7 +101,7 @@ export const STALL_FEEL = {
 } as const
 
 export const STALL_TEXT = {
-  sellTab: 'Banca',
+  sellTab: 'Vender',
   seedsTab: 'Sementes',
   emptySell: 'Nada para vender',
   emptySeeds: 'Sem sementes',

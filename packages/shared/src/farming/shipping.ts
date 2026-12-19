@@ -76,7 +76,8 @@ export function unshipItem(
   now: EpochMs,
 ): FarmRefusal | null {
   collectShipping(doc, now)
-  if (qty < 1 || countOf(doc.shipping.items, itemId, quality) < qty) return FARM_REFUSAL.notEnoughItems
+  if (!Number.isSafeInteger(qty) || qty < 1 || countOf(doc.shipping.items, itemId, quality) < qty)
+    return FARM_REFUSAL.notEnoughItems
   if (!fitsInBag(doc, [{ itemId, qty, quality }])) return FARM_REFUSAL.bagFull
   removeItem(doc.shipping.items, itemId, qty, quality)
   addItem(doc.inventory, itemId, qty, quality)

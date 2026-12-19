@@ -1,0 +1,215 @@
+import Phaser from 'phaser'
+import { HUD_FONT_KEY, NAME_FONT_KEY } from '../../constants/entry'
+import { FRIENDS_SCENE } from '../../constants/entryArt'
+import { BAG_LAYER, COIN_ICON, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
+import type { BagAction, BagEntry, BagLine, BagPoint, BagView } from '../BagPanel'
+import { addIcon } from '../icons'
+import { pressFeel } from '../kit/feel'
+import { centreInkOn } from '../textInk'
+import type { Deal } from './footerDeal'
+import { shopDetails } from './shopModel'
+
+/** Within the carpenter's 292 × 428 inner paper. The action stays on its baseline even without quantity. */
+const middle = 146
+const buttonY = 404
+const buttonH = 46
+const heroX = 54
+const infoY = 323
+const lineGap = 27
+const stepW = 44
+const stepX = { minus: 24, value: 68, plus: 112 }
+export type QuantityPart = keyof typeof stepX
+export type ShopTarget = QuantityPart | 'act' | 'quick' | 'prev' | 'next'
+
+export interface ShopReceipt {
+  view: BagView
+  entry?: BagEntry
+  action?: BagAction
+  name: string
+  qty: number
+  deal?: Deal
+}
+
+/** Only the paper receives input. Every target below uses the same local coordinates to draw and to hit-test. */
+export class ShopControls {
+  private readonly body: Phaser.GameObjects.Container
+  private readonly header: Phaser.GameObjects.Container
+  private readonly detail: Phaser.GameObjects.Container
+  private readonly targets = new Map<ShopTarget, Phaser.GameObjects.Container>()
+  private coin?: BagPoint
+  private hasHero = false
+  private headerKey = ''
+  private detailKey = ''
+
+  constructor(private readonly scene: Phaser.Scene) {
+    this.body = scene.add
+      .container()
+      .setDepth(UI_DEPTH + BAG_LAYER.icon)
+      .setScrollFactor(0)
+      .setVisible(false)
+    this.header = scene.add.container()
+    this.detail = scene.add.container()
+    this.body.add([this.header, this.detail])
+  }
+
+  layout(x: number, y: number, alpha: number) {
+    this.body.setVisible(true).setPosition(x, y).setAlpha(alpha)
+  }
+  hide() {
+    this.body.setVisible(false)
+  }
+
+  private absolute(point: BagPoint): BagPoint {
+    return { x: this.body.x + point.x, y: this.body.y + point.y }
+  }
+  centre(target: ShopTarget) {
+    const part = this.targets.get(target)
+    return this.body.visible && part ? this.absolute(part) : null
+  }
+  heroCentre() {
+    return this.body.visible && this.hasHero ? this.absolute({ x: heroX, y: infoY }) : null
+  }
+  coinCentre() {
+    return this.body.visible && this.coin ? this.absolute(this.coin) : null
+  }
+  hit(x: number, y: number) {
+    for (const [key, part] of this.targets) {
+      if (Math.abs(x - part.x) <= part.width / 2 && Math.abs(y - part.y) <= part.height / 2) return key
+    }
+    return undefined
+  }
+  press(key: ShopTarget) {
+    const target = this.targets.get(key)
+    if (target) pressFeel(this.scene, [target])
+  }
+
+  private target(key: ShopTarget, x: number, y: number, w: number, h: number) {
+    const part = this.scene.add.container(x, y).setSize(w, h)
+    this.targets.set(key, part)
+    const holder = key === 'quick' || key === 'prev' || key === 'next' ? this.header : this.detail
+    holder.add(part)
+    return part
+  }
+
+  private label(value: string, x: number, y: number, max: number, font: string = LABEL_FONT_KEY) {
+    const word = this.scene.add.bitmapText(0, 0, font, value)
+    if (word.width > max) word.setLetterSpacing(-1)
+    centreInkOn(word, x, y)
+    if (word.width > max) word.setScale(max / word.width, 1)
+    return word
+  }
+
+  private plank(key: 'act' | 'quick', label: string, x: number, y: number, width: number, icon?: string) {
+    const part = this.target(key, x, y, width, buttonH)
+    const edge = 8
+    part.add(this.scene.add.nineslice(0, 0, FRIENDS_SCENE.askButton, undefined, width, buttonH, edge, edge, edge, edge))
+    const room = width - 14 - (icon ? 30 : 0)
+    const title = this.label(label, icon ? 15 : 0, 0, room, HUD_FONT_KEY)
+    if (icon) part.add(addIcon(this.scene, -Math.round(title.displayWidth / 2) - 1, 0, icon).setDisplaySize(26, 26))
+    part.add(title)
+    return part
+  }
+
+  setHeader(view: BagView, heading: string, page: number, pages: number) {
+    const key = JSON.stringify([view.quick?.label, heading, page, pages])
+    if (key === this.headerKey) return
+    this.headerKey = key
+    this.header.removeAll(true)
+    this.targets.delete('prev')
+    this.targets.delete('next')
+    this.targets.delete('quick')
+    if (view.quick) {
+      this.plank('quick', view.quick.label, middle, 23, 214, 'guardar')
+      return
+    }
+    if (heading) this.header.add(this.label(heading, middle, 21, pages > 1 ? 192 : 284))
+    if (pages <= 1) return
+    this.target('prev', 24, 22, 48, 46).add(addIcon(this.scene, 0, 0, 'seta-esquerda'))
+    this.target('next', 268, 22, 48, 46).add(addIcon(this.scene, 0, 0, 'seta-direita'))
+    for (let i = 0; i < pages; i++) {
+      this.header.add(
+        this.scene.add.circle(middle + Math.round((i - (pages - 1) / 2) * 11), 43, 3, i === page ? 0x773722 : 0xcd9b79),
+      )
+    }
+  }
+
+  setReceipt({ view, entry, action, name, qty, deal }: ShopReceipt) {
+    const lines = entry && deal ? shopDetails(view, entry, qty, deal) : []
+    const key = JSON.stringify([entry?.itemId, action, name, qty, lines])
+    if (key === this.detailKey) return
+    this.detailKey = key
+    this.detail.removeAll(true)
+    this.coin = undefined
+    this.hasHero = !!entry
+    this.targets.delete('act')
+    this.targets.delete('minus')
+    this.targets.delete('value')
+    this.targets.delete('plus')
+    this.detail.add(this.scene.add.rectangle(middle, 244, 288, 1, 0xbc8d69))
+    this.detail.add(this.label(name, middle, 268, 284))
+    if (!entry) return
+    this.detail.add(addIcon(this.scene, heroX, infoY, entry.itemId).setScale(2))
+    lines.forEach((line, i) =>
+      this.line(line, infoY + Math.round((i - (lines.length - 1) / 2) * lineGap), i === 0 && lines.length === 3),
+    )
+    if (!action) return
+    const stepper = !action.disabled && action.max !== undefined && action.max >= 1
+    if (stepper) {
+      for (const part of ['minus', 'value', 'plus'] as const) {
+        const value = part === 'minus' ? '-' : part === 'plus' ? '+' : String(qty)
+        const off = part === 'minus' ? qty <= 1 : part === 'plus' ? qty >= action.max! : false
+        const target = this.target(part, stepX[part], buttonY, stepW, buttonH)
+        target.add(
+          this.scene.add
+            .rectangle(0, 0, stepW, buttonH - 2, part === 'value' ? 0xffe1ad : 0xf2c994)
+            .setStrokeStyle(2, 0xa06839),
+        )
+        target.add(this.label(value, 0, 0, stepW - 4).setAlpha(off ? 0.34 : 1))
+      }
+    }
+    const plank = this.plank(
+      'act',
+      action.label,
+      stepper ? 217 : middle,
+      buttonY,
+      stepper ? 146 : 288,
+      action.locked ? 'cadeado' : undefined,
+    )
+    plank.setAlpha(action.disabled ? 0.62 : 1)
+  }
+
+  private line(tokens: BagLine, y: number, compact: boolean) {
+    const x = 100,
+      max = 188,
+      gap = 4,
+      iconSize = 24
+    const row = this.scene.add.container(x, y)
+    const iconCount = tokens.filter((t) => typeof t !== 'string' && 'icon' in t).length
+    const room = max - iconCount * iconSize - (tokens.length - 1) * gap
+    const words = tokens.map((token) => {
+      if (typeof token !== 'string' && 'icon' in token) return undefined
+      const value = typeof token === 'string' ? token : token.text
+      const text = this.label(value, 0, 0, room, compact && tokens.length === 1 ? NAME_FONT_KEY : LABEL_FONT_KEY)
+      if (typeof token !== 'string' && token.warn) text.setTintMode(Phaser.TintModes.FILL).setTint(0x9d301e)
+      return text
+    })
+    const width = words.reduce((w, o) => w + (o?.displayWidth ?? 0), 0)
+    const scale = Math.min(1, room / Math.max(1, width))
+    let cursor = 0
+    tokens.forEach((token, i) => {
+      const word = words[i]
+      if (word) {
+        word.setScale(word.scaleX * scale, 1)
+        word.x += cursor + Math.round(word.displayWidth / 2)
+        row.add(word)
+        cursor += Math.round(word.displayWidth) + gap
+      } else if (typeof token !== 'string' && 'icon' in token) {
+        const pos = cursor + iconSize / 2
+        row.add(addIcon(this.scene, pos, 0, token.icon).setDisplaySize(iconSize, iconSize))
+        if (token.icon === COIN_ICON) this.coin = { x: x + pos, y }
+        cursor += iconSize + gap
+      }
+    })
+    this.detail.add(row)
+  }
+}

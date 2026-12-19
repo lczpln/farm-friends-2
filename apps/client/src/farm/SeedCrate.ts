@@ -1,3 +1,4 @@
+import { SHOP_TEXT } from '../constants/shop'
 import {
   basicCrateSeeds,
   cropOfSeed,
@@ -10,16 +11,16 @@ import {
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
-import { PIECE_SQUASH } from '../constants/effects'
+import { buyAction } from './shopActions'
+import { shopFeedback } from './shopFeedback'
 import { SEED_CRATE_TEXT } from '../constants/farm'
-import { BAG_FULL_NOTE, BAG_TAB_ICON, COIN_ICON, FEEL, FOOTER_TEXT } from '../constants/ui'
-import { STALL_FEEL, STALL_TEXT } from '../constants/village'
+import { BAG_FULL_NOTE, BAG_TAB_ICON, FOOTER_TEXT } from '../constants/ui'
+import { STALL_TEXT } from '../constants/village'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { BagEntry, BagPanel, BagView } from '../ui/BagPanel'
 import type { Deal } from '../ui/bag/footerDeal'
 import type { FarmHud } from '../ui/FarmHud'
-import { squashFeel } from '../ui/kit/feel'
-import type { FlyingIcons, ScreenPoint } from '../ui/kit/FlyingIcons'
+import type { ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { Toast } from '../ui/kit/Toast'
 import type { FarmSession } from './FarmSession'
 
@@ -30,40 +31,44 @@ export interface SeedCrateParts {
   hud: FarmHud
   toast: Toast
   audio: GameAudio
-  flying: FlyingIcons
-  /** The crate's picture on the map (it squashes as a seed comes out). */
-  image: Phaser.GameObjects.Image | undefined
-  /** Where the crate is on the screen (coins fly into it, seeds out of it). */
-  onScreen: () => ScreenPoint
 }
 
 /**
  * Tia Lurdinha's seed crate at the farm gate (#135): the Bolsa sheet with one tab, 'Caixote'. The basic seeds come
- * first (no count: no limit), then the seeds of the day with what is left (a sold-out one faded with '0'). A tap
- * selects, a second tap buys 1, a long press buys 10 or what is left. The buy is an intent: the server checks the
+ * first (no count: no limit), then the seeds of the day with what is left (a sold-out one faded with '0'). The buy is an intent: the server checks the
  * réis, the stock and the Nível; the coins and the seed fly on its answer. When the server draws a new day while the
  * sheet is open, the sheet closes with a toast.
  */
 export class SeedCrate {
   private readonly view: BagView
   /** The cell a buy was sent from (where the seed's flight is aimed back at the bag). */
-  private lastTapCentre: ScreenPoint | undefined
+  private readonly pending = new Map<string, ScreenPoint>()
   private shownDay: number
 
   constructor(private readonly parts: SeedCrateParts) {
     const { session } = parts
     this.shownDay = this.store.doc.seedCrate.day
     this.view = {
+      shop: true,
+      heading: SHOP_TEXT.crate,
       tabIcon: BAG_TAB_ICON.seedCrate,
       title: () => SEED_CRATE_TEXT.tab,
       emptyTitle: SEED_CRATE_TEXT.empty,
       entries: () => this.entries(),
       nameOf: (entry) => cropOfSeed(entry.itemId)?.name,
       dealOf: (entry) => this.dealOf(entry),
-      longPressQty: (entry) => this.packOf(entry),
-      selectToAct: true,
-      onTap: (entry) => this.buy(entry, 1),
-      onLongPress: (entry) => this.buy(entry, this.packOf(entry)),
+      actionOf: (entry) => {
+        const crop = cropOfSeed(entry.itemId)
+        if (!crop) return
+        return buyAction(
+          this.store.doc,
+          crop.seedId,
+          crop.seedPrice,
+          crop.unlockLevel,
+          (qty, centre) => this.buy(entry, qty, centre),
+          this.left(entry),
+        )
+      },
     }
     session.on('answered', (command, outcome) => this.answered(command, outcome))
     session.on('refused', (refusal) => this.refused(refusal))
@@ -101,22 +106,16 @@ export class SeedCrate {
     return { kind: 'price', qty: 1, unit: cropOfSeed(entry.itemId)?.seedPrice ?? 0 }
   }
 
-  /** What a long press buys: 10, or what is left of a seed of the day. */
-  private packOf(entry: BagEntry): number {
-    return Math.min(STALL_FEEL.bulkBuyQty, this.left(entry))
-  }
-
   /** Units left of a seed of the day; the basic seeds have no limit. */
   private left(entry: BagEntry): number {
     return this.store.doc.seedCrate.stock[entry.itemId] ?? Number.POSITIVE_INFINITY
   }
 
-  private buy(entry: BagEntry, qty: number): void {
+  private buy(entry: BagEntry, qty: number, centre: ScreenPoint): void {
     const { session, audio, toast, bag } = this.parts
     const crop = cropOfSeed(entry.itemId)
     if (!crop) return
     if (qty <= 0 || this.left(entry) < qty) {
-      bag.dropPack()
       audio.play(SOUND.denied)
       toast.show(SEED_CRATE_TEXT.soldOut, BAG_TAB_ICON.seedCrate)
       return
@@ -127,50 +126,35 @@ export class SeedCrate {
       this.notEnoughMoney(cost - have)
       return
     }
+    if (this.pending.has(crop.seedId) && session.pendingCommands > 0) return
+    this.pending.set(crop.seedId, centre)
     const { refusal } = session.run({ type: FARM_COMMAND.buySeed, seedId: crop.seedId, qty })
     if (refusal) {
+      this.pending.delete(crop.seedId)
       audio.play(SOUND.denied)
-      bag.dropPack()
       bag.refresh()
       if (refusal === FARM_REFUSAL.bagFull) toast.show(BAG_FULL_NOTE.text, BAG_TAB_ICON.bag)
     }
   }
 
   private notEnoughMoney(shortBy: number): void {
-    this.parts.bag.dropPack()
     this.parts.bag.blinkFooterPrice()
     this.parts.audio.play(SOUND.denied)
     this.parts.toast.show(STALL_TEXT.missingReis(shortBy))
   }
 
-  /** The server sold: coins fly from the réis into the crate, then the seed flies out of it into the Bolsa. */
   private answered(command: FarmCommand, outcome: CommandOutcome): void {
     if (command.type !== FARM_COMMAND.buySeed || outcome.refusal) return
-    const { flying, hud, bag, audio, scene, image } = this.parts
-    const coins = Math.min(Math.max(1, command.qty), FEEL.maxCoinsFlying)
-    let landed = 0
-    flying.fly(COIN_ICON, hud.coinCentre(), this.parts.onScreen, coins, () => {
-      landed++
-      audio.playInRow(SOUND.coin)
-      if (landed !== coins) return
-      if (image) squashFeel(scene, image, PIECE_SQUASH)
-      flying.fly(
-        command.seedId,
-        this.parts.onScreen(),
-        () => bag.buttonMouth(),
-        1,
-        () => {
-          bag.pulseButton()
-          audio.play(SOUND.buy)
-        },
-      )
-    })
+    const cell = this.pending.get(command.seedId)
+    this.pending.delete(command.seedId)
+    const crop = cropOfSeed(command.seedId)
+    if (cell && crop && this.parts.bag.isShowing(this.view))
+      shopFeedback(this.parts, cell, command.seedId, command.qty * crop.seedPrice, true)
   }
 
   /** The server said no (the stock ran out meanwhile, a new day's draw): the sheet shows the truth again. */
   private refused(refusal: string): void {
     if (!this.parts.bag.isShowing(this.view)) return
-    this.parts.bag.dropPack()
     this.parts.bag.refresh()
     if (refusal === FARM_REFUSAL.soldOut || refusal === FARM_REFUSAL.notInCrate) {
       this.parts.toast.show(SEED_CRATE_TEXT.soldOut, BAG_TAB_ICON.seedCrate)
@@ -185,6 +169,7 @@ export class SeedCrate {
   private newDayCheck(): void {
     const day = this.store.doc.seedCrate.day
     if (day === this.shownDay) return
+    this.pending.clear()
     this.shownDay = day
     if (!this.parts.bag.isShowing(this.view)) return
     this.parts.bag.close()

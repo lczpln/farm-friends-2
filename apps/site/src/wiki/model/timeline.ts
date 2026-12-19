@@ -5,6 +5,7 @@
 import {
   AREA_TOOLS,
   CROPS,
+  DECORATION,
   FORGE_TOOLS,
   FORGE_UPGRADES,
   GARDEN_STEPS,
@@ -81,7 +82,11 @@ export function unlocksAt(level: number): Unlock[] {
   const jobs = repairRows()
     .filter((job) => job.nivel === level)
     .map((job) => ({ icon: job.icon, label: CARPENTRY.chip(job.name) }))
-  return [...levelUpUnlocks(level), ...forgeUnlocks(level), ...worldUnlocks(level), ...jobs]
+  const decorations = DECORATION.filter((piece) => piece.nivel === level && !piece.fairOnly).map((piece) => ({
+    icon: piece.id,
+    label: CARPENTRY.decoration(piece.name, !!piece.season),
+  }))
+  return [...levelUpUnlocks(level), ...forgeUnlocks(level), ...worldUnlocks(level), ...jobs, ...decorations]
 }
 
 export interface TimelineRow {

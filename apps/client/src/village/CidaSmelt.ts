@@ -8,7 +8,7 @@ import {
   barsFromOre,
   brazilMinuteOfDay,
   isSmeltableOre,
-  totalOf,
+  countOf,
   type SmeltPlace,
   type SmeltRequest,
   type SmeltResultReply,
@@ -40,8 +40,7 @@ export interface CidaSmeltParts {
 }
 
 /**
- * Smelting at Dona Cida's forge (#173): the Bolsa's 'Fundir' tab beside 'Forja', one slot per ore the player has. A
- * tap selects, a second tap leaves 2 ores for 1 bar, a long press leaves them all; a single ore stays, faded. On the
+ * Select a quantity of bars on Fundir, starting at the most that can be made from the chosen ore. On the
  * room's yes the ore flies from its slot into the fire (or onto the board at night), the fire flares, the bellows
  * then the anvil sound, and a toast says when the bars come (05:00, the farm's tick hands them over).
  */
@@ -54,20 +53,43 @@ export class CidaSmelt {
 
   constructor(private readonly parts: CidaSmeltParts) {
     this.view = {
+      shop: true,
+      heading: SMELT_TEXT.heading,
       tabIcon: SMELT_ICON,
       title: () => SMELT_TEXT.tab,
       emptyTitle: SMELT_TEXT.emptyTitle,
       emptyIcon: SMELT_ICON,
       entries: () => this.entries(),
       dealOf: (entry) => this.dealOf(entry),
-      // Nothing selected yet: the footer teaches the rule.
-      idleFooter: () => ({
-        name: SMELT_TEXT.choose,
-        deal: { kind: 'makes', give: SMELT.oresPerBar, get: 1, words: SMELT_TEXT.bar },
-      }),
-      selectToAct: true,
-      onTap: (entry, centre) => this.smelt(entry, 1, centre),
-      onLongPress: (entry, centre) => this.smelt(entry, barsFromOre(parts.store.doc, entry.itemId), centre),
+      detailsOf: (entry, qty) => {
+        const bars = Math.max(1, qty)
+        const ore = bars * SMELT.oresPerBar
+        return [
+          [
+            { text: String(ore), warn: ore > entry.qty },
+            { icon: entry.itemId },
+            '→',
+            String(bars),
+            { icon: BAR_OF_ORE[entry.itemId]! },
+          ],
+          [SMELT_TEXT.ready],
+        ]
+      },
+      actionOf: (entry) => {
+        const doc = parts.store.doc
+        const max = barsFromOre(doc, entry.itemId)
+        if (max === 0) {
+          const waiting = doc.forge.smelts.some((order) => order.itemId === BAR_OF_ORE[entry.itemId])
+          return { label: waiting ? SMELT_TEXT.working : SMELT_TEXT.notEnough, disabled: true }
+        }
+        return {
+          label: SMELT_TEXT.tab,
+          max,
+          startMax: true,
+          disabled: this.busy,
+          run: (qty, centre) => this.smelt(entry, qty, centre),
+        }
+      },
     }
     onRoomMessage<SmeltResultReply>(parts.room, VILLAGE_MSG.smeltResult, (reply) => this.onResult(reply))
   }
@@ -80,8 +102,7 @@ export class CidaSmelt {
   private entries(): BagEntry[] {
     const doc = this.parts.store.doc
     return Object.keys(BAR_OF_ORE)
-      .map((itemId) => ({ itemId, qty: totalOf(doc.inventory, itemId) }))
-      .filter(({ qty }) => qty > 0)
+      .map((itemId) => ({ itemId, qty: countOf(doc.inventory, itemId) }))
       .sort((a, b) => oreOrder(a.itemId) - oreOrder(b.itemId))
       .map(({ itemId, qty }) => ({ itemId, quality: 0, qty, label: String(qty), dimmed: qty < SMELT.oresPerBar }))
   }
@@ -107,10 +128,14 @@ export class CidaSmelt {
       toast.show(SMELT_TEXT.oneShortToast, entry.itemId)
       return
     }
-    this.busy = true
     this.lastCentre = centre
     audio.play(SOUND.tap)
-    sendIfOpen(room, VILLAGE_MSG.forgeSmelt, { ore: entry.itemId, bars, at: this.at } satisfies SmeltRequest)
+    this.busy = sendIfOpen(room, VILLAGE_MSG.forgeSmelt, {
+      ore: entry.itemId,
+      bars,
+      at: this.at,
+    } satisfies SmeltRequest)
+    bag.refresh()
   }
 
   private onResult(reply: SmeltResultReply): void {

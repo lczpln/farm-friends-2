@@ -1,17 +1,24 @@
+import { SHOP_TEXT } from '../constants/shop'
 import {
-  CROPS,
+  catalogueItems,
+  DECORATION,
+  ITEM_KIND,
+  decorationById,
+  isDecorationId,
   FARM_COMMAND,
   FARM_REFUSAL,
-  FISH,
-  fishItemId,
   isSellableItem,
   itemInfo,
   priceAtQuality,
   TREE_SEED,
+  INVENTORY,
+  roomFor,
+  cropOfSeed,
   type ItemStack,
   type PlayerDoc,
   type PlayerCommand,
 } from '@ff2/shared'
+import { decorationWords, decorationName } from '../constants/decoration'
 import { SOUND } from '../constants/audio'
 import { BAG_TAB_ICON, HUD_TEXT } from '../constants/ui'
 import type { FarmSession } from './FarmSession'
@@ -21,24 +28,27 @@ import { stackDeal, type Deal } from '../ui/bag/footerDeal'
 /** Plays a sound by its id (GameAudio). */
 type PlaySound = (id: string) => void
 
-/** Bag order: seeds first, then harvests, each in ladder order, then fish in catalogue order; better quality first. */
-const LADDER_ORDER = new Map<string, number>([
-  ...CROPS.flatMap((c, i): [string, number][] => [
-    [c.seedId, i],
-    [c.id, CROPS.length + i],
-  ]),
-  ...FISH.map((f, i): [string, number] => [fishItemId(f), 2 * CROPS.length + i]),
-])
-const QUALITY_ORDER_STEP = 10
-const orderOf = (stack: ItemStack) =>
-  (LADDER_ORDER.get(stack.itemId) ?? Number.MAX_SAFE_INTEGER) * QUALITY_ORDER_STEP - stack.quality
-
+/** Keep catalogue order within each kind (notably the seed ladder), then the carpenter's family order. */
+const items = catalogueItems()
+const BAG_ORDER = new Map(
+  [...Object.values(ITEM_KIND).flatMap((kind) => items.filter((item) => item.kind === kind)), ...DECORATION].map(
+    ({ id }, index) => [id, index],
+  ),
+)
 const stackEntry = (stack: ItemStack): BagEntry => ({
   ...stack,
   label: String(stack.qty),
 })
 export const stackEntries = (stacks: readonly ItemStack[]): BagEntry[] =>
-  [...stacks].sort((a, b) => orderOf(a) - orderOf(b)).map(stackEntry)
+  [...stacks]
+    .sort(
+      (a, b) =>
+        (BAG_ORDER.get(a.itemId) ?? BAG_ORDER.size) - (BAG_ORDER.get(b.itemId) ?? BAG_ORDER.size) ||
+        b.quality - a.quality,
+    )
+    .map(stackEntry)
+export const stackName = ({ itemId }: BagEntry) =>
+  isDecorationId(itemId) ? decorationName(decorationById(itemId)) : undefined
 export const isSellable = (stack: ItemStack) => isSellableItem(stack.itemId)
 /** What one unit of a stack sells for in the box, or nothing for what the box does not take. */
 const sellPrice = (stack: ItemStack): number | undefined => {
@@ -56,25 +66,39 @@ export interface FarmBagViews {
   shipping: readonly BagView[]
 }
 
-/** The Bolsa tab: what the player carries (every map shows it; it only looks). */
-export function createBagView(doc: PlayerDoc): BagView {
+/** The same Bolsa in every scene. Decorations stay visible outside their season and never quote a sale price. */
+export function createBagView(doc: PlayerDoc, holdSeed?: (id: string) => void): BagView {
   return {
+    shop: true,
+    minRows: 4,
     tabIcon: BAG_TAB_ICON.bag,
+    nameOf: stackName,
+    actionOf: ({ itemId, quality }) => {
+      const seed = quality === 0 && (itemId === TREE_SEED.id || !!cropOfSeed(itemId))
+      if (seed && holdSeed) return { label: SHOP_TEXT.plant, run: () => holdSeed(itemId) }
+      return {
+        label: isDecorationId(itemId) ? SHOP_TEXT.place : seed ? SHOP_TEXT.plant : SHOP_TEXT.use,
+        locked: true,
+        disabled: true,
+      }
+    },
     title: () => HUD_TEXT.bag,
     emptyTitle: HUD_TEXT.emptyBag,
     entries: () => stackEntries(doc.inventory),
-    dealOf: shippingDeal,
+    dealOf: (entry) =>
+      isDecorationId(entry.itemId)
+        ? { kind: 'note', words: decorationWords(decorationById(entry.itemId)) }
+        : cropOfSeed(entry.itemId)
+          ? { kind: 'note', words: SHOP_TEXT.seed }
+          : shippingDeal(entry),
   }
 }
 
-/**
- * The views the bag panel shows on the farm, as rules on the player doc. On the farm the Bolsa also hands out what is
- * used on the ground: a second tap on the tree seed takes it into the hand to plant (#150).
- */
+/** Only the owner can take a seed from the Bolsa into the hand. */
 export function createFarmBagViews(
   session: FarmSession,
   play: PlaySound,
-  holdTreeSeed: () => void,
+  holdSeed: (id: string) => void,
   /** Taking back from the box did not fit in the Bolsa (#410). */
   bagFull: () => void,
 ): FarmBagViews {
@@ -85,31 +109,42 @@ export function createFarmBagViews(
     play(refusal ? SOUND.denied : sound)
     if (refusal === FARM_REFUSAL.bagFull) bagFull()
   }
-  const stack = (entry: ItemStack) => ({ itemId: entry.itemId, qty: entry.qty, quality: entry.quality })
-
-  const bag: BagView = {
-    ...createBagView(doc),
-    selectToAct: true,
-    onTap: (entry) => {
-      if (entry.itemId === TREE_SEED.id && entry.quality === 0) holdTreeSeed()
-    },
-  }
+  const bag = createBagView(doc, session.canWork ? holdSeed : undefined)
   const toShip: BagView = {
+    shop: true,
+    heading: SHOP_TEXT.shipping,
     tabIcon: BAG_TAB_ICON.toShip,
     title: () => HUD_TEXT.sell,
     emptyTitle: HUD_TEXT.shippingEmpty,
     emptyIcon: BAG_TAB_ICON.inBox,
     entries: () => stackEntries(doc.inventory.filter(isSellable)),
     dealOf: shippingDeal,
-    onTap: (entry) => send({ type: FARM_COMMAND.ship, ...stack(entry) }, SOUND.itemIn),
+    actionOf: ({ itemId, quality, qty: max }) => ({
+      label: SHOP_TEXT.send,
+      max,
+      startMax: true,
+      run: (qty) => send({ type: FARM_COMMAND.ship, itemId, quality, qty }, SOUND.itemIn),
+    }),
   }
   const inBox: BagView = {
+    shop: true,
+    heading: SHOP_TEXT.shipping,
     tabIcon: BAG_TAB_ICON.inBox,
     title: () => HUD_TEXT.inBox,
     emptyTitle: HUD_TEXT.emptyBox,
     entries: () => stackEntries(doc.shipping.items),
     dealOf: shippingDeal,
-    onTap: (entry) => send({ type: FARM_COMMAND.unship, ...stack(entry) }, SOUND.itemIn),
+    actionOf: ({ itemId, quality, qty }) => {
+      const max = Math.min(qty, roomFor(doc.inventory, INVENTORY.bagSlots, itemId, quality))
+      return max
+        ? {
+            label: SHOP_TEXT.take,
+            max,
+            startMax: true,
+            run: (n) => send({ type: FARM_COMMAND.unship, itemId, quality, qty: n }, SOUND.itemIn),
+          }
+        : { label: SHOP_TEXT.full, disabled: true }
+    },
   }
   return { bag: [bag], shipping: [toShip, inBox] }
 }

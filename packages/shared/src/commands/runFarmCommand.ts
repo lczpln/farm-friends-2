@@ -181,9 +181,9 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return { refusal: null, readMail: { ...letter, readAt: ctx.now } }
     }
     case FARM_COMMAND.guardarNoBau:
-      return outcome(storeInChest(ctx.doc, command.index))
+      return outcome(storeInChest(ctx.doc, command.index, command.qty))
     case FARM_COMMAND.pegarDoBau:
-      return outcome(takeOutOfChest(ctx.doc, command.index))
+      return outcome(takeOutOfChest(ctx.doc, command.index, command.qty))
     case FARM_COMMAND.guardarIguais:
       return outcome(storeMatchingInChest(ctx.doc))
     case FARM_COMMAND.mover:

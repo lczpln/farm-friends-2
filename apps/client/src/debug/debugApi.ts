@@ -76,7 +76,12 @@ export interface DebugApi {
     v: number,
   ): { tilled: boolean; wet: boolean; crop: string | null; ripe: boolean; thirsty: boolean } | null
   bagButtonOnPage(): ScreenPoint
-  /** The cells the open panel shows (bag, seed tab or shipping box), in order. */
+  bagActionOnPage(): ScreenPoint | null
+  bagQuickOnPage(): ScreenPoint | null
+  bagQuantityOnPage(part: 'minus' | 'value' | 'plus'): ScreenPoint | null
+  bagPageOnPage(dir: -1 | 1): ScreenPoint | null
+  bagQuantity(): number
+  /** The cells the open panel shows (bag, seed crate or shipping box), in order. */
   bagStacks(): { itemId: string; quality: number; qty: number; label: string }[]
   /** The open sheet's footer (#350): the name, the receipt as one line ("10 X 2"), the amount it ends on. */
   bagFooter(): { name: string; receipt: string; amount: number | null } | null
@@ -258,6 +263,23 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     floatingTexts: () => scene.debugView.floatingTexts,
     noticeBounds: () => scene.debugView.notice.shownBounds,
     screenSize: () => ({ width: game.scale.width, height: game.scale.height }),
+    bagActionOnPage: () => {
+      const p = scene.debugView.bagPanel.actionCentre()
+      return p && screenToPage(p)
+    },
+    bagQuickOnPage: () => {
+      const p = scene.debugView.bagPanel.quickCentre()
+      return p && screenToPage(p)
+    },
+    bagQuantityOnPage: (part) => {
+      const p = scene.debugView.bagPanel.quantityCentre(part)
+      return p && screenToPage(p)
+    },
+    bagPageOnPage: (dir) => {
+      const p = scene.debugView.bagPanel.pageCentre(dir)
+      return p && screenToPage(p)
+    },
+    bagQuantity: () => scene.debugView.bagPanel.selectedQty,
     bagCellOnPage: (index) => {
       const centre = scene.debugView.bagPanel.cellCentre(index)
       return centre && screenToPage(centre)

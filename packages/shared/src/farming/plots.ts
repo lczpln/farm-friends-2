@@ -364,7 +364,8 @@ export function rollRipeQuality(ctx: FarmContext, tile: FarmTile, sheet: CropShe
 
 export function checkSell(doc: PlayerDoc, itemId: string, qty: number, quality: number): FarmRefusal | null {
   if (!isSellableItem(itemId)) return FARM_REFUSAL.notSellable
-  if (qty < 1 || countOf(doc.inventory, itemId, quality) < qty) return FARM_REFUSAL.notEnoughItems
+  if (!Number.isSafeInteger(qty) || qty < 1 || countOf(doc.inventory, itemId, quality) < qty)
+    return FARM_REFUSAL.notEnoughItems
   return null
 }
 
@@ -380,7 +381,7 @@ export function sellItem(doc: PlayerDoc, itemId: string, qty: number, quality: n
 
 export function checkBuySeed(doc: PlayerDoc, seedId: string, qty: number): FarmRefusal | null {
   const sheet = cropOfSeed(seedId)
-  if (!sheet || qty < 1) return FARM_REFUSAL.noSeed
+  if (!sheet || !Number.isSafeInteger(qty) || qty < 1) return FARM_REFUSAL.noSeed
   if (sheet.unlockLevel > doc.progress.level) return FARM_REFUSAL.locked
   if (doc.wallet.reis < sheet.seedPrice * qty) return FARM_REFUSAL.notEnoughMoney
   if (!fitsInBag(doc, [{ itemId: seedId, qty }])) return FARM_REFUSAL.bagFull

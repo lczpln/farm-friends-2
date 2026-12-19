@@ -1,9 +1,9 @@
-import { PLAYER_DOC_VERSION } from '@ff2/shared'
+import { buyDecoration, PLAYER_DOC_VERSION } from '@ff2/shared'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Database } from '../db/database'
 import { playerDocs, players } from '../db/schema'
-import { insertPlayerRows, samplePlayerDoc } from '../testing/fixtures'
+import { FIXED_NOW, insertPlayerRows, samplePlayerDoc } from '../testing/fixtures'
 import { createTestDatabase } from '../testing/testDatabase'
 import { GameStore } from './GameStore'
 import { createPostgresPersistence } from './postgresPersistence'
@@ -43,6 +43,29 @@ describe('Postgres persistence', () => {
     await reloaded.hydrate()
     expect(reloaded.getPlayer('p1')).toEqual(doc)
     expect(reloaded.getWorldDoc(VILLAGE_KEY)).toEqual({ v: 1 })
+  })
+
+  it('reloads purchased decoration stacks and the exact balance after a flush (#280)', async () => {
+    const doc = samplePlayerDoc('decor')
+    await insertPlayerRows(db, doc)
+    const store = new GameStore(createPostgresPersistence(db))
+    await store.hydrate()
+    doc.progress.level = 2
+    doc.wallet.reis = 45
+    store.addPlayer(doc)
+    await store.flush()
+
+    const id = 'canteiro-de-margaridas'
+    expect(buyDecoration(doc, id, FIXED_NOW, true)).toBeNull()
+    expect(buyDecoration(doc, id, FIXED_NOW, true)).toBeNull()
+    store.markPlayerDirty(doc.id)
+    await store.flush()
+
+    const reloaded = new GameStore(createPostgresPersistence(db))
+    await reloaded.hydrate()
+    const saved = reloaded.getPlayer(doc.id)!
+    expect(saved.inventory).toEqual([{ itemId: id, quality: 0, qty: 2 }])
+    expect(saved.wallet.reis).toBe(5)
   })
 
   it('moves old read mail at boot and pages tied timestamps across pending and flushed entries', async () => {

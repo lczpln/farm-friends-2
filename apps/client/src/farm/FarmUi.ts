@@ -38,8 +38,8 @@ export interface FarmUiParts {
   bubbles: ActionBubbles
   /** The tool chip's check (or a tap where the tool can never work) puts the tool away. */
   putToolAway: () => void
-  /** A second tap on the tree seed in the Bolsa: it comes into the hand to plant on the grass (#150). */
-  holdTreeSeed: () => void
+  /** Plantar takes the selected seed into the hand. */
+  holdSeed: (id: string) => void
   /** The tool chip's area slot (#401): a tap steps the shape, a long press opens the fan. */
   areaTap: () => void
   areaHold: (centreX: number, chipTop: number) => void
@@ -94,7 +94,7 @@ export class FarmUi {
     this.bagViews = createFarmBagViews(
       session,
       (id) => this.audio.play(id),
-      () => parts.holdTreeSeed(),
+      (id) => parts.holdSeed(id),
       () => this.toast.show(BAG_FULL_NOTE.text, BAG_TAB_ICON.bag),
     )
     this.bag = new BagPanel(scene, this.bagViews.bag, (id) => this.audio.play(id))

@@ -1,6 +1,5 @@
 import Phaser from 'phaser'
 import {
-  COUNT_FONT_KEY,
   ICONS_KEY,
   NAME_FONT_INFO_KEY,
   NAME_FONT_KEY,
@@ -21,20 +20,18 @@ import {
 import { fontMetrics } from '../atelierFont'
 import { iconFrame } from '../icons'
 import { countUp } from '../kit/feel'
-import { CountBadge } from '../kit/pressedSlot'
 import { addTabPaper, tabTop } from '../kit/tabPaper'
 import { WoodSheet } from '../kit/WoodSheet'
 import { formatReis } from '../formatReis'
 import { addScreenText } from '../paperSlice'
 import type { FooterContent, ReceiptPart } from './footerDeal'
 
-/** A folder tab: its icon always, its title (and an icon after it, a coin after a sum) only while open. */
+/** A folder tab always shows its icon. The title normally appears only while open. */
 export interface SheetTab {
   iconId: string
   title: string
   titleIcon?: string
-  /** A number on the closed tab's icon, in the bag's count digits (the Baú's two sides, #410: what each holds). */
-  badge?: string
+  keepTitle?: boolean
 }
 
 /** The wood frame's and the paper's screen-scene pictures. */
@@ -43,6 +40,8 @@ export interface SheetPictures {
   paper: string
   /** The footer's margin on the paper (screen px); the Bolsa's own when left out. */
   footerInset?: number
+  /** A shop supplies its own receipt and centres the wider paper. */
+  shop?: boolean
 }
 
 /** What the sheet's owner draws on the paper. */
@@ -53,6 +52,8 @@ export interface SheetContent {
   onTap(x: number, y: number): void
   /** Pointer down on the paper (for long-press gestures). */
   onPointerDown?(x: number, y: number): void
+  /** Pointer moved within the paper, e.g. a finger leaving the quantity control. */
+  onPointerMove?(x: number, y: number): void
   /** Pointer left the paper or was cancelled. */
   onPointerCancel?(): void
 }
@@ -65,8 +66,6 @@ interface TabParts {
   icon: Phaser.GameObjects.Image
   title: Phaser.GameObjects.BitmapText
   titleIcon: Phaser.GameObjects.Image
-  /** The closed tab's number (SheetTab.badge). */
-  badge: CountBadge
 }
 
 const ICON_SIZE = PAPER_LABEL.iconSize
@@ -146,6 +145,11 @@ export class BagSheet {
       const grid = this.gridOrigin()
       this.content?.onPointerDown?.(pointer.x - grid.x, pointer.y - grid.y)
     })
+    this.paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_MOVE, (pointer: Phaser.Input.Pointer) => {
+      if (!pointer.isDown || !this.content?.onPointerMove) return
+      const grid = this.gridOrigin()
+      this.content.onPointerMove(pointer.x - grid.x, pointer.y - grid.y)
+    })
     this.paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => {
       this.content?.onPointerCancel?.()
     })
@@ -220,10 +224,11 @@ export class BagSheet {
     this.writeTabs()
     const button = this.corner()
     const opening = this.sheet.show({
-      x: button.right - this.frame.width,
+      x: pictures.shop ? (this.scene.scale.width - this.frame.width) / 2 : button.right - this.frame.width,
       y: button.top - BAG_SHEET.aboveButton - this.frame.height,
     })
     this.setShown(true)
+    if (pictures.shop) this.footerLine.setVisible(false)
     return opening
   }
 
@@ -244,7 +249,7 @@ export class BagSheet {
    */
   setFooter(content: FooterContent | undefined, rollMs: number = FOOTER_FEEL.rollMs): void {
     this.footerContent = content
-    this.footerName.setText(content?.name ?? '')
+    this.footerName.setLetterSpacing(0).setText(content?.name ?? '')
     this.writeReceipt(content?.receipt ?? [])
     this.clearAmountTint()
     this.amountRoll?.stop()
@@ -318,8 +323,6 @@ export class BagSheet {
       parts.title.setPosition(cursor, middle - Math.round(parts.title.height / 2)).setAlpha(a)
       cursor += parts.title.width + tab.iconGap
       parts.titleIcon.setPosition(cursor, middle - ICON_SIZE / 2).setAlpha(a)
-      const out = tab.badgeOut
-      parts.badge.placeBottomRight(parts.icon.x + ICON_SIZE + out, parts.icon.y + ICON_SIZE + out, a)
       tabX += shown.width + tab.gap
     })
 
@@ -359,6 +362,8 @@ export class BagSheet {
       .setSize(right - left, BAG_SHEET.footerLine.width)
       .setAlpha(a)
     const label = fontMetrics(this.scene, LABEL_FONT_INFO_KEY)
+    // Keep the complete name (e.g. Casinha de joão-de-barro) on the narrower Bolsa and Baú papers.
+    if (this.footerName.width > right - left) this.footerName.setLetterSpacing(BAG_SHEET.tightSpacing)
     this.footerName.setPosition(left, footTop + footerNameBaseline - label.base).setAlpha(a)
 
     const dealBaseline = footTop + footerDealBaseline
@@ -408,7 +413,7 @@ export class BagSheet {
     this.footerLine.setVisible(this.isOpen && !empty)
   }
 
-  /** Sets every tab's parts: the open one wide with its title, the others an icon on darker paper. */
+  /** Sets every tab's parts: the open one wide with its title, the others on darker paper. */
   private writeTabs(): void {
     while (this.tabs.length < this.shownTabs.length) this.tabs.push(this.makeTab(this.tabs.length))
     const { padX, iconGap } = BAG_SHEET.tab
@@ -418,16 +423,15 @@ export class BagSheet {
       parts.paper.setVisible(tab !== undefined && !isOpen)
       parts.openPaper.setVisible(tab !== undefined && isOpen)
       parts.icon.setVisible(tab !== undefined)
-      parts.title.setVisible(tab !== undefined && isOpen)
+      const showTitle = tab !== undefined && (isOpen || tab.keepTitle === true)
+      parts.title.setVisible(showTitle)
       parts.titleIcon.setVisible(tab?.titleIcon !== undefined && isOpen)
-      parts.badge.setVisible(tab?.badge !== undefined && !isOpen)
       if (!tab) return
-      parts.badge.setText(tab.badge ?? '')
       parts.icon.setFrame(iconFrame(this.scene, tab.iconId))
-      parts.title.setText(isOpen ? tab.title : '')
+      parts.title.setText(showTitle ? tab.title : '')
       if (tab.titleIcon) parts.titleIcon.setFrame(iconFrame(this.scene, tab.titleIcon))
       let width = padX * 2 + ICON_SIZE
-      if (isOpen) width += iconGap + parts.title.width
+      if (showTitle) width += iconGap + parts.title.width
       if (isOpen && tab.titleIcon) width += iconGap + ICON_SIZE
       for (const paper of [parts.paper, parts.openPaper]) {
         paper.setSize(width, paper.height)
@@ -455,8 +459,7 @@ export class BagSheet {
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + BAG_LAYER.badge)
-    const badge = new CountBadge(this.scene, UI_DEPTH + BAG_LAYER.badge + 1, { fontKey: COUNT_FONT_KEY })
-    return { paper, openPaper, icon, title, titleIcon, badge }
+    return { paper, openPaper, icon, title, titleIcon }
   }
 
   private setShown(shown: boolean): void {
@@ -471,9 +474,8 @@ export class BagSheet {
       parts.paper.setVisible(tab !== undefined && i !== this.active)
       parts.openPaper.setVisible(tab !== undefined && i === this.active)
       parts.icon.setVisible(tab !== undefined)
-      parts.title.setVisible(tab !== undefined && i === this.active)
+      parts.title.setVisible(tab !== undefined && (i === this.active || tab.keepTitle === true))
       parts.titleIcon.setVisible(tab?.titleIcon !== undefined && i === this.active)
-      parts.badge.setVisible(tab?.badge !== undefined && i !== this.active)
     })
     if (!shown) this.content = undefined
   }

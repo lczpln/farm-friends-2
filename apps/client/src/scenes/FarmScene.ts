@@ -137,8 +137,6 @@ export class FarmScene extends Phaser.Scene {
   private session: FarmSession | undefined
   /** The garden's fence and the sign by its gate, where the fence's steps are paid (#139). */
   private gardenGate: GardenGate | undefined
-  /** Tia Lurdinha's seed crate by the gate (#135). */
-  private seedCrateImage: Phaser.GameObjects.Image | undefined
   private room: Room | undefined
   /** The sky over the farm, as the room tells it (#304); heard from the moment the seat is taken. */
   private sky: SkyWatch | undefined
@@ -214,7 +212,6 @@ export class FarmScene extends Phaser.Scene {
   private forgetLastRun(): void {
     this.session = undefined
     this.gardenGate = undefined
-    this.seedCrateImage = undefined
     this.room = undefined
     this.remoteFarmers = undefined
     this.thefts = undefined
@@ -367,7 +364,6 @@ export class FarmScene extends Phaser.Scene {
     this.groundLayer = new GroundLayer(this, this.mapKey, this.ground, GROUND_TILESET_TEXTURE_KEY)
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, bounds)
     this.well = pieceImages.find((image) => image.name === FARM_PIECE.well)
-    this.seedCrateImage = pieceImages.find((image) => image.name === FARM_PIECE.seedCrate)
     this.crops = new CropLayer(this)
     const crops = this.crops
     // The owner's doc lays their plots; a visitor's doc is their own farm's, so the room's plots draw this one.
@@ -461,7 +457,7 @@ export class FarmScene extends Phaser.Scene {
       putToolAway: () => this.touch.putToolAway(),
       areaTap: () => this.areaControl?.cycle(),
       areaHold: (x, top) => this.areaControl?.openFan(x, top),
-      holdTreeSeed: () => this.touch.holdTreeSeed(),
+      holdSeed: (id) => this.touch.holdSeed(id),
       restart: () => this.scene.restart(this.entry),
       garden: () => this.gardenGate,
     })
@@ -643,6 +639,7 @@ export class FarmScene extends Phaser.Scene {
     new DebugOverlay(this, this.map)
     exposeDebugApi(this.game, this, this.player, this.bubbles)
     exposeWorldDebugApi(this.game, this, {
+      bagPanel: this.ui.bag,
       player: this.player,
       bubbles: this.bubbles,
       walkTo: (u, v) => this.walkTo(u, v),
@@ -743,7 +740,6 @@ export class FarmScene extends Phaser.Scene {
       tour: () => this.tour,
       area: () => this.areaControl,
       mailbox: () => this.mailbox,
-      chest: () => this.chest,
       repairs: () => this.repairPieces,
       playBlocked: () => this.playBlocked,
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
@@ -829,7 +825,6 @@ export class FarmScene extends Phaser.Scene {
 
   /** The seed crate's sheet and its feel (#135). */
   private makeSeedCrate(session: FarmSession): SeedCrate {
-    const image = this.seedCrateImage
     return new SeedCrate({
       scene: this,
       session,
@@ -837,9 +832,6 @@ export class FarmScene extends Phaser.Scene {
       hud: this.ui.hud,
       toast: this.ui.toast,
       audio: this.ui.audio,
-      flying: this.ui.flying,
-      image,
-      onScreen: () => (image ? this.space.toScreen(image.getCenter()) : this.space.payoutFrom()),
     })
   }
 

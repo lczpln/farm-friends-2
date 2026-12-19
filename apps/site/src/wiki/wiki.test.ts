@@ -13,6 +13,7 @@ import {
   MINE_OPEN_LEVEL,
   COW_NIVEL,
   CROPS,
+  DECORATION,
   FISH,
   FORGE_UPGRADES,
   GOAT_NIVEL,
@@ -136,6 +137,8 @@ describe('timeline', () => {
     add(MINE_OPEN_LEVEL, UNLOCK.mine)
     add(COW_NIVEL, UNLOCK.cow)
     add(GOAT_NIVEL, UNLOCK.goat)
+    for (const piece of DECORATION)
+      if (!piece.fairOnly) add(piece.nivel, CARPENTRY.decoration(piece.name, !!piece.season))
     for (const row of repairRows()) add(row.nivel, CARPENTRY.chip(row.name))
     for (let level = FIRST_LEVEL; level <= LAST_LEVEL; level++) {
       const max = maxEnergyForLevel(level)

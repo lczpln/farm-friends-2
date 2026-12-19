@@ -414,12 +414,11 @@ export class VillageScene extends Phaser.Scene {
       hud: this.hud,
       toast: this.toast,
       audio: this.audio,
-      flying: new FlyingIcons(this),
-      lurdinhaHead: () => this.npcHeadOnScreen('lurdinha'),
     })
     const forgePiece = pieceImages.find((image) => pieceNameOf(image) === FORGE_PIECE)
     const forgeBeat = forgePiece ? new ForgeBeat(this, forgePiece) : undefined
     this.forge = new CidaForge({
+      hud: this.hud,
       scene: this,
       room,
       store: this.store,
@@ -445,6 +444,7 @@ export class VillageScene extends Phaser.Scene {
       )
     }
     this.carpentry = new TioCarpentry({
+      hud: this.hud,
       scene: this,
       room,
       store: this.store,
@@ -464,7 +464,11 @@ export class VillageScene extends Phaser.Scene {
     this.time.addEvent({
       delay: FARM_REFRESH_MS,
       loop: true,
-      callback: () => this.hud.updateEnergy(this.store.now()),
+      callback: () => {
+        const now = this.store.now()
+        this.hud.updateEnergy(now)
+        this.carpentry.refresh(now)
+      },
     })
 
     const keyboard = this.input.keyboard ? new KeyboardDirection(this.input.keyboard) : undefined
@@ -501,6 +505,7 @@ export class VillageScene extends Phaser.Scene {
 
     new DebugOverlay(this, this.map)
     exposeWorldDebugApi(this.game, this, {
+      bagPanel: this.bag,
       player: this.player,
       bubbles: this.bubbles,
       walkTo: (u, v) => this.walker?.walkTo(u, v) ?? false,
@@ -512,6 +517,9 @@ export class VillageScene extends Phaser.Scene {
       goldenBookButton: () => this.donation.bookButtonCentre(),
       orderDeliverButton: (index) => this.orderBoard.deliverCentre(index),
       forgeButton: () => this.forge.buttonCentre(),
+      decoration: (target) => this.carpentry.decorationPoint(target),
+      bagItem: (index) => this.bag.shownEntries()[index]?.itemId,
+      bagButton: () => this.bag.buttonCentre(),
       repairButton: (repair) => (isRepairId(repair) ? this.carpentry.plankCentre(repair) : undefined),
       reis: () => this.store.doc.wallet.reis,
       npcLine: () => {
@@ -569,8 +577,6 @@ export class VillageScene extends Phaser.Scene {
         this.hud.owns(o) ||
         this.bag.owns(o) ||
         this.gifts.owns(o) ||
-        this.forge.owns(o) ||
-        this.carpentry.owns(o) ||
         this.farmerPin.owns(o) ||
         this.talk.owns(o) ||
         this.donation.owns(o) ||

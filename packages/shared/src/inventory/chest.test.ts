@@ -17,6 +17,19 @@ function newDoc() {
 }
 
 describe('the Baú commands (#410)', () => {
+  it('moves a chosen quantity both ways at its own quality, refusing stale quantities atomically', () => {
+    const doc = newDoc()
+    doc.inventory = [{ itemId: 'milho', quality: 2, qty: 9 }]
+    expect(storeInChest(doc, 0, 5)).toBeNull()
+    expect(takeOutOfChest(doc, 0, 2)).toBeNull()
+    for (const qty of [7, -1, 0, 1.5, NaN]) {
+      expect(storeInChest(doc, 0, qty)).toBe(FARM_REFUSAL.notEnoughItems)
+      expect(takeOutOfChest(doc, 0, qty)).toBe(FARM_REFUSAL.notEnoughItems)
+    }
+    expect(doc.inventory).toEqual([{ itemId: 'milho', quality: 2, qty: 6 }])
+    expect(doc.chest).toEqual([{ itemId: 'milho', quality: 2, qty: 3 }])
+  })
+
   it('refuse a place with no stack', () => {
     const doc = newDoc()
     expect(storeInChest(doc, 40)).toBe(FARM_REFUSAL.noStack)
@@ -30,6 +43,7 @@ describe('the Baú commands (#410)', () => {
     expect(storeInChest(doc, 0)).toBe(FARM_REFUSAL.chestFull)
     expect(doc.inventory).toEqual([{ itemId: 'milho', quality: 0, qty: 3 }])
     doc.chest[0] = { itemId: 'milho', quality: 0, qty: 98 }
+    expect(storeInChest(doc, 0, 2)).toBe(FARM_REFUSAL.chestFull)
     expect(storeInChest(doc, 0)).toBeNull()
     expect(doc.inventory).toEqual([{ itemId: 'milho', quality: 0, qty: 2 }])
   })

@@ -407,6 +407,7 @@ export class MineScene extends Phaser.Scene {
 
     new DebugOverlay(this, this.map)
     exposeWorldDebugApi(this.game, this, {
+      bagPanel: this.bag,
       player: this.player,
       bubbles: this.bubbles,
       walkTo: (u, v) => this.walker?.walkTo(u, v) ?? false,

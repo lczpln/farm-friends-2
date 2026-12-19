@@ -1,0 +1,54 @@
+import { COIN_ICON } from '../../constants/ui'
+import { formatReis } from '../formatReis'
+import type { BagAction, BagEntry, BagLine, BagView } from '../BagPanel'
+import type { Deal } from './footerDeal'
+
+/** Flatten families into pages so dragging and the arrows have exactly the same stops. */
+export function shopPages(view: BagView, size: number) {
+  const list = view.entries()
+  const groups = view.families?.length ? view.families : [undefined]
+  return groups.flatMap((family) => {
+    const entries = family ? list.filter((e) => e.family === family) : list
+    const count = Math.max(1, Math.ceil(entries.length / size))
+    return Array.from({ length: count }, (_, index) => ({
+      heading: family
+        ? count === 1
+          ? family
+          : family + ' ' + (index + 1) + '/' + count
+        : count > 1
+          ? 'Página ' + (index + 1) + ' de ' + count
+          : (view.heading ?? ''),
+      entries: entries.slice(index * size, (index + 1) * size),
+    }))
+  })
+}
+
+export function quantityFor(action: BagAction | undefined, previous?: number) {
+  const max = Math.max(1, action?.max ?? 1)
+  return Math.max(1, Math.min(max, previous ?? (action?.startMax ? max : 1)))
+}
+
+export const holdDelay = (steps: number) => (steps === 0 ? 370 : steps < 5 ? 135 : steps < 11 ? 78 : 42)
+
+/** The consumer supplies custom transfer/material rows. Standard transactions always show both monetary amounts. */
+export function shopDetails(view: BagView, entry: BagEntry, qty: number, deal: Deal): readonly BagLine[] {
+  if (view.detailsOf) return view.detailsOf(entry, qty)
+  const desc = view.descriptionOf?.(entry)
+  const rows: BagLine[] = desc ? [[desc]] : []
+  const coin = { icon: COIN_ICON }
+  switch (deal.kind) {
+    case 'price':
+      rows.push([deal.qty + ' × ' + formatReis(deal.unit), coin], ['Total ' + formatReis(deal.qty * deal.unit), coin])
+      break
+    case 'locked':
+      rows.push([formatReis(deal.amount), coin])
+      break
+    case 'makes':
+      rows.push([deal.give + ' → ' + deal.get + ' ' + deal.words])
+      break
+    case 'note':
+      if (deal.words !== desc) rows.push([deal.words])
+      break
+  }
+  return rows
+}

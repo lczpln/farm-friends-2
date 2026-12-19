@@ -53,7 +53,7 @@ export const SECTION_TEXT = {
     title: 'Carpintaria',
     icon: 'tora',
     intro: (open: number, close: number) =>
-      `Peça o conserto ao Tio Cedinho na vila. Ele cuida de uma obra por vez, das ${open}h às ${close}h, no horário de Brasília. O tempo que faltar fica para o próximo dia de trabalho.`,
+      `Peça o conserto ao Tio Cedinho na vila. Ele cuida de uma obra por vez, das ${open}h às ${close}h, no horário de Brasília. O tempo que faltar fica para o próximo dia de trabalho. Na aba Decoração, escolha o enfeite, ajuste a quantidade e toque em Comprar. As peças vão direto para a Bolsa, junto com os outros itens. Os enfeites sazonais só aparecem na época da festa.`,
   },
   mina: {
     title: 'Mina',
@@ -232,6 +232,7 @@ export const CARPENTRY = {
     bica: 'Bica',
   } satisfies Record<RepairId, string>,
   order: (name: string, stage: number) => (stage === 1 ? name : `${name} · etapa ${stage}`),
+  decoration: (name: string, seasonal: boolean) => `Decoração · ${name}${seasonal ? ' (sazonal)' : ''}`,
   chip: (name: string) => `Carpintaria · ${name}`,
 } as const
 
@@ -334,7 +335,7 @@ export const WILDS = {
     `Arrancar o toco dá uma semente de árvore em ${odds} das vezes. Derrubar a árvore não dá semente.`,
   weedsSeed: (odds: string): string => `Cortar mato dá semente de ${odds} das vezes.`,
   plant: (energy: number, spacing: number): string =>
-    `Semente de árvore: toque na grama livre. Gasta ${energy} de energia e precisa de ${spacing} de distância de outra árvore.`,
+    `Na sua fazenda, escolha a semente de árvore na Bolsa, toque em Plantar e depois na grama livre. Gasta ${energy} de energia e precisa de ${spacing} de distância de outra árvore.`,
   plantGrow: (sprout: string, sapling: string, full: string): string =>
     `A semente brota com ${sprout}, vira muda com ${sapling} e é árvore com ${full}.`,
   storm: (min: number, max: number, odds: string): string =>
@@ -366,7 +367,7 @@ export const ANIMALS = {
 export const VILLAGE = {
   sellTitle: 'Vender',
   sell: (ratio: string): string =>
-    `Na caixa de envio o Danilo leva tudo à meia-noite e paga o preço cheio. Na barraca da vila a venda é na hora, por ${ratio} do preço.`,
+    `Escolha o item e a quantidade. Na caixa de envio, toque em Enviar. O Danilo leva tudo à meia-noite e paga o preço cheio. Até lá, abra a aba “Na caixa” para retirar itens. Na barraca da vila, toque em Vender para receber na hora ${ratio} do preço.`,
   hours: (open: number, close: number): string =>
     `A vila fica aberta das ${open}h às ${close}h (Brasília). Fora disso os moradores estão em casa.`,
   start: (reis: string, seeds: string): string => `Você começa com ${reis} e as sementes: ${seeds}.`,
@@ -400,7 +401,7 @@ export const VILLAGE = {
     lurdinha: 'Vende as sementes no caixote, a ração e a isca boa, e pede colheitas no mural.',
     cida: 'A ferreira da vila: forja as ferramentas, funde os minérios e abre a mina.',
     ana: 'Sua prima, dona do Pancho, da Pantufa e da Pandora. Diz que ganhou um prêmio de pesca. A cada história, o peixe cresce.',
-    cedinho: 'Apresenta a fazenda no primeiro dia e recebe pedidos de conserto na carpintaria.',
+    cedinho: 'Apresenta a fazenda no primeiro dia. Na carpintaria, aceita consertos e vende enfeites para o sítio.',
   } as Record<string, string>,
   danilo: 'O entregador: leva a caixa de envio e traz as cartas à meia-noite.',
 } as const
@@ -411,5 +412,7 @@ export const BAG = {
   chest: (slots: number): string =>
     `O Baú, ao lado da porta da casa, tem ${slots} espaços. Só mexe nele quem está perto.`,
   full: 'Com a Bolsa cheia, colheita, corte, mineração e pesca não funcionam: guarde ou venda antes.',
-  tabs: 'O Baú abre na mesma folha da Bolsa, em outra aba, e "Guardar iguais" manda pra ele tudo que a Bolsa tem de igual.',
+  quantity:
+    'Escolha o item e ajuste a quantidade com os botões de menos e mais. Toque no número para alternar entre uma unidade e o máximo.',
+  tabs: 'Na aba Bolsa, toque em Guardar para mandar os itens para o Baú. Na aba Baú, toque em Retirar para trazê-los de volta. Com Guardar iguais, você transfere de uma vez os itens que já estão no Baú com a mesma qualidade, até onde couber.',
 } as const

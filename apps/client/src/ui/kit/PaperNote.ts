@@ -15,8 +15,9 @@ export class PaperNote {
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly shrinks = false,
+    depth?: number,
   ) {
-    this.label = new PaperLabel(scene)
+    this.label = new PaperLabel(scene, depth)
   }
 
   get shownText(): string | null {

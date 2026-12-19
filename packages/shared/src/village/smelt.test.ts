@@ -33,6 +33,16 @@ describe("smelting at Dona Cida's forge (#173)", () => {
     expect(smeltOre(d, 'minerio-cobre', 1, DAY, AT_ANVIL)).toBe(SMELT_REFUSAL.notEnoughOre)
   })
 
+  it('accepts part of the available batch and refuses fractional and stale quantities', () => {
+    const d = doc()
+    addItem(d.inventory, 'minerio-cobre', 7)
+    expect(smeltOre(d, 'minerio-cobre', 2, DAY, AT_ANVIL)).toBeNull()
+    for (const n of [1.5, 2, NaN])
+      expect(smeltOre(d, 'minerio-cobre', n, DAY, AT_ANVIL)).toBe(SMELT_REFUSAL.notEnoughOre)
+    expect(countOf(d.inventory, 'minerio-cobre')).toBe(3)
+    expect(smeltsWaiting(d)).toEqual([{ itemId: 'barra-cobre', quality: 0, qty: 2 }])
+  })
+
   it('smelts each metal into its own bar', () => {
     const d = doc()
     addItem(d.inventory, 'minerio-prata', 2)
