@@ -12,18 +12,25 @@ const PAGES = {
   wiki: resolve(import.meta.dirname, 'wiki/index.html'),
 }
 
-const favicon = resolve(import.meta.dirname, '../client/public/pwa/hen-192.png')
-
 export default defineConfig({
   plugins: [
     {
-      name: 'game-favicon',
+      name: 'game-branding',
       transformIndexHtml: {
         order: 'pre',
-        handler(_, { server, filename }) {
-          // In dev the icon lives outside the site root. At build time Vite fingerprints the relative asset.
-          const href = server ? '/@fs/' + normalizePath(favicon) : normalizePath(relative(dirname(filename), favicon))
-          return [{ tag: 'link', attrs: { rel: 'icon', type: 'image/png', sizes: '192x192', href } }]
+        handler(html, { server, filename }) {
+          // In dev the game art lives outside the site root. At build time Vite fingerprints the relative assets.
+          const gameArt = (path: string) => {
+            const file = resolve(import.meta.dirname, '../client/public', path)
+            return server ? '/@fs/' + normalizePath(file) : normalizePath(relative(dirname(filename), file))
+          }
+          const href = gameArt('pwa/hen-192.png')
+          return {
+            html: html
+              .replace('%GAME_LOGO%', gameArt('assets/atelier/cenas/pwa-placa.png'))
+              .replace('%OLD_FARM%', gameArt('assets/atelier/cenas/sitio-abandonado.png')),
+            tags: [{ tag: 'link', attrs: { rel: 'icon', type: 'image/png', sizes: '192x192', href } }],
+          }
         },
       },
     },

@@ -1,0 +1,184 @@
+/* A selected plank sinks flush into the timber. Keep the touch targets in a two-by-two grid on phones. */
+.land {
+  padding-bottom: 94px;
+}
+.land > p {
+  margin: 16px auto 28px;
+  text-align: center;
+  text-wrap: balance;
+  max-width: 58ch;
+}
+[role='tablist'] {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  max-width: 856px;
+  margin: 0 auto 54px;
+}
+[role='tab'] {
+  --high: #fff1ac;
+  --rim: #e6953a;
+  --low: #994b19;
+  --wood: #ffdc9abf;
+  --lift: 5px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 56px;
+  min-width: 0;
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: 18px;
+  color: #361b10;
+  text-shadow: 0 1px #fff3bc;
+  transition: transform 120ms steps(5);
+  -webkit-tap-highlight-color: transparent;
+}
+[role='tab']:before {
+  position: absolute;
+  content: '';
+  z-index: -1;
+  inset: 0;
+  transition: box-shadow 120ms steps(5);
+  border: 2px solid var(--rim);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 3px var(--high),
+    inset 0 -3px var(--rim),
+    0 0 0 2px #431d0a,
+    0 var(--lift) 0 0 var(--low),
+    0 var(--lift) 0 2px #431d0a,
+    0 calc(var(--lift) + 4px) 0 2px #57210335;
+  background:
+    linear-gradient(var(--wood), var(--wood)),
+    url('../../client/public/assets/atelier/cenas/hud-placa-bioma.png') center/108% 130%;
+  image-rendering: pixelated;
+}
+[role='tab'] .icon {
+  filter: drop-shadow(0 2px #38180835);
+}
+@media (hover: hover) {
+  [role='tab']:not([aria-selected='true']):hover {
+    --wood: #ffedb8cb;
+    --lift: 7px;
+    transform: translateY(-2px);
+  }
+}
+[role='tab']:focus-visible {
+  outline: 3px solid #214925;
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+[role='tab']:active,
+[role='tab'][aria-selected='true']:active,
+[role='tab']:not([aria-selected='true']):hover:active {
+  --lift: 0px;
+  transform: translateY(5px);
+}
+[role='tab'][aria-selected='true'] {
+  --rim: #48220e;
+  color: #fff4d7;
+  text-shadow: 0 2px #301309;
+  transform: translateY(5px);
+}
+[role='tab'][aria-selected='true']:before {
+  background:
+    linear-gradient(#844f32, #ac7348),
+    url('../../client/public/assets/atelier/cenas/hud-placa-bioma.png') center/108% 130%;
+  background-blend-mode: multiply;
+  box-shadow:
+    0 0 0 2px #341507,
+    0 2px 0 2px #fff1be,
+    inset 4px 6px #321308bd,
+    inset 7px 10px #431c0955,
+    inset -2px -3px #e5a45f,
+    inset -4px -6px #ac6038;
+}
+[role='tab'][aria-selected='true'] .icon {
+  filter: drop-shadow(0 1px #ffd689) drop-shadow(0 2px #241408);
+}
+[role='tab'][aria-selected='true']:active {
+  transform: translateY(6px);
+}
+[role='tabpanel'] {
+  grid-template-columns: 50% 43%;
+  max-width: 1060px;
+}
+.biome-view {
+  background: var(--campo);
+  aspect-ratio: 3/2;
+}
+.readings h3 {
+  display: grid;
+  justify-items: start;
+  margin-bottom: 32px;
+}
+.readings p {
+  margin: 13px 0;
+}
+.readings b {
+  display: block;
+  color: #365512;
+  font-size: 16px;
+}
+.readings p + p b {
+  color: #8d3118;
+}
+.readings span {
+  font-size: 19px;
+}
+blockquote {
+  border-left: 4px solid #a35425;
+  margin-top: 28px;
+  padding-left: 16px;
+}
+blockquote span {
+  font-style: italic;
+}
+cite {
+  display: block;
+  font-size: 15px;
+  margin-top: 5px;
+  color: #72381d;
+  font-weight: 700;
+}
+@media (max-width: 1000px) {
+  .readings span {
+    font-size: 17px;
+  }
+  .spread[role='tabpanel'] {
+    grid-template-columns: 47% 46%;
+  }
+}
+@media (max-width: 900px) {
+  .spread[role='tabpanel'] {
+    grid-template-columns: 1fr;
+    max-width: 560px;
+    gap: 44px;
+  }
+  [role='tablist'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 450px;
+    gap: 14px;
+    margin-bottom: 46px;
+  }
+  [role='tab'] {
+    height: 50px;
+    font-size: clamp(14px, 4.2vw, 17px);
+    gap: clamp(2px, 1vw, 8px);
+  }
+  @media (max-width: 354px) {
+    [role='tablist'] {
+      margin-inline: -7px;
+    }
+    [role='tab'] {
+      gap: 1px;
+    }
+  }
+  .readings h3 {
+    margin-bottom: 20px;
+  }
+}

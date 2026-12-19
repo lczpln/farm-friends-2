@@ -6,7 +6,10 @@ const SITE_URL = `http://localhost:${SITE_PREVIEW_PORT}/`
 /** The game's address when VITE_GAME_URL is not set (apps/site/src/constants.ts). */
 const DEFAULT_GAME_PATH = '/jogar/'
 
-test('the landing site shows the biome cards, the icons and a way into the game', async ({ page }) => {
+test('the landing site shows the four biome previews, the icons and a way into the game @phone', async ({
+  page,
+  isMobile,
+}) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => {
@@ -14,27 +17,55 @@ test('the landing site shows the biome cards, the icons and a way into the game'
   })
   await page.goto(SITE_URL)
 
-  // The names are drawn with the game's bitmap font; the heading keeps the text as its label.
-  await expect(page.locator('.bioma h3 canvas')).toHaveCount(BIOMES.length)
-  const names = await page
-    .locator('.bioma h3')
-    .evaluateAll((headings) => headings.map((h) => h.getAttribute('aria-label')))
-  expect(names).toEqual(BIOMES.map((biome) => BIOME_TEXT[biome].name))
-  for (const link of await page.locator('[data-jogar]').all()) {
-    await expect(link).toHaveAttribute('href', DEFAULT_GAME_PATH)
-  }
-
-  // Every picture loaded and is drawn (layout width: the intro animations scale the chip) at a whole number of screen px per art px.
-  const pictures = await page.locator('img[data-arte]').evaluateAll((images) =>
-    (images as HTMLImageElement[]).map((image) => ({
-      src: image.src,
-      scale: image.offsetWidth / image.naturalWidth,
-    })),
-  )
-  expect(pictures.length).toBeGreaterThan(0)
-  for (const picture of pictures) expect(Number.isInteger(picture.scale) && picture.scale > 0, picture.src).toBe(true)
-
-  // The icons found their place in the sheet (the first icon sits at 0,0, so check a later one).
+  const links = page.locator('[data-jogar]')
+  await expect(links).toHaveCount(2)
+  for (const link of await links.all()) await expect(link).toHaveAttribute('href', DEFAULT_GAME_PATH)
   await expect(page.locator('[data-icone="cesta"]')).not.toHaveCSS('background-position', '0px 0px')
+
+  const slider = page.getByRole('slider')
+  await slider.press('End')
+  await expect(slider).toHaveValue('100')
+  await slider.press('Home')
+  await expect(slider).toHaveValue('0')
+
+  const tabs = page.getByRole('tab')
+  const panel = page.getByRole('tabpanel')
+  await expect(tabs).toHaveCount(BIOMES.length)
+  // An invalid CSS variable rendered every icon as the first sprite, even with valid data attributes.
+  const icons = tabs.locator('[data-icone]')
+  await expect(icons).toHaveCount(BIOMES.length)
+  await expect
+    .poll(
+      async () =>
+        new Set(await icons.evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).backgroundPosition)))
+          .size,
+    )
+    .toBe(BIOMES.length)
+  for (const biome of BIOMES) {
+    const data = BIOME_TEXT[biome]
+    const tab = page.getByRole('tab', { name: data.name, exact: true })
+    await expect(tab.locator(`[data-icone="bioma-${biome}"]`)).toBeVisible()
+    if (isMobile) await tab.tap()
+    else await tab.click()
+    await expect(tab).toHaveAttribute('aria-selected', 'true')
+    await expect(panel).toHaveAccessibleName(data.name)
+    await expect(panel.getByRole('heading', { name: data.name }).locator('canvas')).toBeVisible()
+    await expect(panel.locator('#plus')).toHaveText(data.advantage)
+    await expect(panel.locator('#minus')).toHaveText(data.drawback)
+    await expect(panel.getByRole('img', { name: data.name })).toHaveJSProperty('complete', true)
+    await expect.poll(() => panel.locator('img').evaluate((image) => image.naturalWidth)).toBeGreaterThan(0)
+  }
+  await tabs.first().press('ArrowLeft')
+  await expect(tabs.last()).toBeFocused()
+  await tabs.last().press('Home')
+  await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
+  await expect
+    .poll(() => page.locator('img').evaluateAll((images) => images.every((image) => image.naturalWidth > 0)))
+    .toBe(true)
+
+  await page.locator('header .wiki').click()
+  await expect(page).toHaveURL(SITE_URL + 'wiki/')
+  await expect(page.locator('#titulo-wiki')).toBeVisible()
+  await expect(page.locator('#hen, .galinha')).toHaveCount(0)
   expect(errors).toEqual([])
 })

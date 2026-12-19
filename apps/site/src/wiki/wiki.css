@@ -43,7 +43,7 @@
   align-content: space-between;
   justify-items: center;
   height: auto;
-  min-height: min(82svh, 680px);
+  min-height: clamp(560px, 82svh, 680px);
   padding: calc(env(safe-area-inset-top) + 16px) 12px 20px;
 }
 
