@@ -24,6 +24,29 @@ describe('GameStore', () => {
     expect(store.getPlayer('a')?.farm.name).toBe('Sítio a')
   })
 
+  it('keeps read letters with unclaimed orders in the inbox across a server restart', async () => {
+    const doc = samplePlayerDoc('a')
+    doc.mailbox.push({
+      kind: 'order',
+      id: 'ana-1-isca-boa',
+      from: 'ana',
+      attachments: [
+        { itemId: 'isca-boa', day: 1, qty: 2, claimedAt: 3 },
+        { itemId: 'isca-minhoca', day: 1, qty: 3 },
+      ],
+      readAt: 3,
+      receivedAt: 2,
+      unlocks: [],
+    })
+    const { persistence } = fakePersistence({
+      loadAll: async () => ({ players: [structuredClone(doc)], worldDocs: {} }),
+    })
+    const store = new GameStore(persistence)
+    await store.hydrate()
+    expect(store.getPlayer('a')!.mailbox).toEqual(doc.mailbox)
+    expect((await store.readMail('a')).entries).toEqual([])
+  })
+
   it('writes nothing on a change, only on flush, and only dirty docs', async () => {
     const { persistence, saved } = fakePersistence()
     const store = new GameStore(persistence)

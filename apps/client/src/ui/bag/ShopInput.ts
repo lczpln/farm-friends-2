@@ -104,7 +104,10 @@ export class ShopInput {
       case 'act': {
         const centre = this.selection.centre()
         if (centre && action && !action.disabled) action.run?.(quantityFor(action, this.selection.quantity()), centre)
-        else this.selection.play(SOUND.denied)
+        else {
+          this.selection.play(SOUND.denied)
+          if (action?.disabled) action.onDisabled?.()
+        }
         break
       }
     }

@@ -37,6 +37,8 @@ export class ShopControls {
   private readonly header: Phaser.GameObjects.Container
   private readonly detail: Phaser.GameObjects.Container
   private readonly targets = new Map<ShopTarget, Phaser.GameObjects.Container>()
+  private actionText?: Phaser.GameObjects.BitmapText
+  private blink?: Phaser.Time.TimerEvent
   private coin?: BagPoint
   private hasHero = false
   private headerKey = ''
@@ -57,7 +59,33 @@ export class ShopControls {
     this.body.setVisible(true).setPosition(x, y).setAlpha(alpha)
   }
   hide() {
+    this.clearBlink()
     this.body.setVisible(false)
+  }
+
+  /** Blink the disabled plank’s shortfall, not the legacy receipt hidden behind the shop. */
+  blinkShortfall(colour: number, count: number, phaseMs: number): void {
+    this.clearBlink()
+    const text = this.actionText
+    if (!text) return
+    let lit = true
+    text.setTintMode(Phaser.TintModes.FILL).setTint(colour)
+    this.blink = this.scene.time.addEvent({
+      delay: phaseMs,
+      repeat: count * 2 - 2,
+      callback: () => {
+        lit = !lit
+        if (!lit) text.setTintMode(Phaser.TintModes.MULTIPLY).clearTint()
+        else text.setTintMode(Phaser.TintModes.FILL).setTint(colour)
+      },
+    })
+  }
+
+  private clearBlink(): void {
+    if (!this.blink) return
+    this.blink.remove()
+    this.blink = undefined
+    this.actionText?.setTintMode(Phaser.TintModes.MULTIPLY).clearTint()
   }
 
   private absolute(point: BagPoint): BagPoint {
@@ -107,6 +135,7 @@ export class ShopControls {
     const room = width - 14 - (icon ? 30 : 0)
     const title = this.label(label, icon ? 15 : 0, 0, room, HUD_FONT_KEY)
     if (icon) part.add(addIcon(this.scene, -Math.round(title.displayWidth / 2) - 1, 0, icon).setDisplaySize(26, 26))
+    if (key === 'act') this.actionText = title
     part.add(title)
     return part
   }
@@ -139,6 +168,8 @@ export class ShopControls {
     const key = JSON.stringify([entry?.itemId, action, name, qty, lines])
     if (key === this.detailKey) return
     this.detailKey = key
+    this.clearBlink()
+    this.actionText = undefined
     this.detail.removeAll(true)
     this.coin = undefined
     this.hasHero = !!entry

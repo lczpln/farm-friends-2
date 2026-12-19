@@ -1,11 +1,13 @@
 import {
   BRAZIL_UTC_OFFSET_MS,
+  itemInfo,
   VILLAGE_NPCS,
   isVillageNpcId,
   UNLOCK,
   VILLAGE_NPC,
   type CharacterBody,
   type Letter,
+  type MailEntry,
 } from '@ff2/shared'
 import { NEPHEW_WORD } from '../../constants/entry'
 import { LETTER_LOOK, LETTER_TEXT, unlockDetail } from '../../constants/mailbox'
@@ -27,7 +29,17 @@ export function senderName(letter: Pick<Letter, 'from'>): string {
   return isVillageNpcId(letter.from) ? VILLAGE_NPCS[letter.from].name : letter.from
 }
 
-type News = Pick<Letter, 'from' | 'unlocks'>
+/** Opening a parcel does not collect it. Its final pickup has its own date, unlike a gift. */
+export function mailStamp(entry: MailEntry) {
+  const at = entry.kind === 'order' ? entry.claimedAt : entry.readAt
+  if (at == null) return undefined
+  const date = letterDate(at)
+  return entry.kind === 'unlock'
+    ? { short: LETTER_TEXT.read, full: LETTER_TEXT.readStamp(date) }
+    : { short: LETTER_TEXT.collected, full: LETTER_TEXT.stamp(date) }
+}
+
+type News = Pick<Letter, 'from' | 'unlocks' | 'attachments'>
 
 /** One envelope per sender. Give the mine its own page and keep each pair of seals with its news. */
 export function letterPages(letter: Letter): Letter[] {
@@ -42,6 +54,14 @@ export function letterPages(letter: Letter): Letter[] {
 
 /** One list for the Cartas preview or the current page. */
 export function letterNews(letter: News): string {
+  if (letter.attachments?.length) {
+    const first = letter.attachments[0]!
+    if (letter.attachments.length === 1) return LETTER_TEXT.order(itemInfo(first.itemId)!.name, first.qty)
+    const pending = letter.attachments.filter((row) => row.claimedAt === undefined).length
+    return pending && pending < letter.attachments.length
+      ? LETTER_TEXT.pending(pending)
+      : LETTER_TEXT.orders(letter.attachments.length)
+  }
   if (letter.unlocks.length === 0) return LETTER_TEXT.plainLine
   const list = joinNews(letter.unlocks.map((id) => unlockDetail(id).name))
   if (letter.from === VILLAGE_NPC.cida) {
@@ -67,7 +87,10 @@ export function letterNews(letter: News): string {
 export function letterWords(letter: News, playerName: string | undefined, body: CharacterBody): LetterWords {
   const greeting = playerName ? LETTER_TEXT.greeting.replace('{nome}', playerName) : LETTER_TEXT.greetingNoName
   const uncle = letter.from === VILLAGE_NPC.cedinho
-  const lines = [uncle ? LETTER_TEXT.uncle.replace('{sobrinho}', NEPHEW_WORD[body]) : greeting, letterNews(letter)]
+  const lines = [
+    uncle ? LETTER_TEXT.uncle.replace('{sobrinho}', NEPHEW_WORD[body]) : greeting,
+    (letter.attachments ? LETTER_TEXT.arrived : '') + letterNews(letter),
+  ]
   if (uncle) lines.push(LETTER_TEXT.visitShop)
   if (letter.from === VILLAGE_NPC.cida && letter.unlocks.some((id) => id !== UNLOCK.mina))
     lines.push(LETTER_TEXT.visitForge)

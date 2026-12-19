@@ -74,7 +74,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     mine: { day: 0, hits: {}, floor: 1, deepest: 1 },
     mineOpenedAt: null,
     seedCrate: { day: 0, stock: {} },
-    fishing: { cast: null, album: {} },
+    fishing: { cast: null, album: {}, orders: [] },
     tour: { step: TOUR_FIRST_STEP },
     coop: emptyCoop(),
     barn: emptyBarn(),

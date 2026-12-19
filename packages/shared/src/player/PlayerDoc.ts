@@ -20,7 +20,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 29
+export const PLAYER_DOC_VERSION = 30
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -72,7 +72,7 @@ export interface PlayerDoc {
   trail: TrailSuggestions
   steal: StealLedger
   story: StoryProgress
-  /** Unread NPC letters, oldest first. The server archives read mail separately. */
+  /** NPC letters, oldest first. Read letters stay here until all attachments are claimed. */
   mailbox: Letter[]
   /** What NPCs have to tell, waiting for Danilo's next midnight round (version 13, #289; queued by #290). */
   pendingLetters: PendingLetter[]
@@ -505,6 +505,9 @@ export interface Letter {
   /** The NPC who wrote it (their head and name come from the NPC table). */
   from: VillageNpcId
   kind: LetterKind
+  /** All orders from a single night, including those already claimed. */
+  attachments?: (FishingOrder & { claimedAt?: EpochMs })[]
+  claimedAt?: EpochMs
   /** What the seal shows, one icon per unlock (up to LETTER_SEAL_MAX_ICONS). */
   unlocks: UnlockId[]
   receivedAt: EpochMs
@@ -518,7 +521,15 @@ export interface PendingLetter {
   queuedAt: EpochMs
 }
 
+export interface FishingOrder {
+  itemId: string
+  qty: number
+  /** Brasília day paid at the board. Mail on the first later farm tick. */
+  day: number
+}
+
 export interface FishingState {
+  orders: FishingOrder[]
   /** Equipped bait item. Older saves and fishing without bait omit this. */
   bait?: string
   /** The line in the water, or null. The server rolled everything about the bite when it was cast. */

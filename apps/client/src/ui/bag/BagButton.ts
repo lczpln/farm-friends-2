@@ -65,8 +65,9 @@ export class BagButton {
   }
 
   /** Something landed in the bag: the button hops, and (when it is news) the pip says so until the bag is opened. */
-  hop(news = true): void {
-    if (news) this.pip.show()
+  hop(news = true, reducedMotion = false): void {
+    if (news) this.pip.show(1, !reducedMotion)
+    if (reducedMotion) return
     const lift = { y: 0 }
     this.scene.tweens.add({
       targets: lift,

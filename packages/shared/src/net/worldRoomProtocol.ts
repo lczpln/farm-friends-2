@@ -66,6 +66,7 @@ export const VILLAGE_MSG = {
   said: 'npc-said',
   /** client -> server: sell stacks on the spot at Tia Lurdinha's stall (50% of Danilo's price). */
   stallSell: 'stall-sell',
+  orderFishingGear: 'order-fishing-gear',
   buyFishingGear: 'buy-fishing-gear',
   equipFishingGear: 'equip-fishing-gear',
   fishingGearResult: 'fishing-gear-result',
@@ -136,7 +137,7 @@ export interface BuyFishingGearRequest extends EquipFishingGearRequest {
   qty: number
 }
 export interface FishingGearReply extends BuyFishingGearRequest {
-  action: 'buy' | 'equip'
+  action: 'buy' | 'equip' | 'order'
   doc: PlayerDoc
   serverTime: number
   refusal?: FishingGearRefusal

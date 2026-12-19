@@ -8,6 +8,7 @@ import {
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { Room } from '@colyseus/sdk'
+import { ANA_SHOP } from '../constants/anaShop'
 import { DEPTH } from '../constants/depth'
 import { NPC_HAT_CROWN, NPC_HEAD_ABOVE_FOOT, NPC_TAG } from '../constants/village'
 import { RemoteFigure } from '../net/RemoteFarmers'
@@ -52,6 +53,7 @@ const headAboveFootOf = (id: VillageNpcId): number => {
  * with a small paper name tag shown near the farmer. The room moves them; the client only draws and taps them.
  */
 export class VillageNpcFigures {
+  private nextGlint = 0
   private readonly villagers = new Map<VillageNpcId, Villager>()
   private readonly bySprite = new Map<Phaser.GameObjects.GameObject, VillageNpcId>()
   /** NPCs this player saw leave (Tio Cedinho off to their farm, #273): walked here, then never drawn again. */
@@ -81,6 +83,57 @@ export class VillageNpcFigures {
       else villager.figure.take(view, now)
       villager.figure.draw(now, view.moving)
       this.placeTag(id, villager, view, deltaMs, context)
+      if (id === 'ana' && now >= this.nextGlint) {
+        if (this.nextGlint) this.glint(villager.figure.sprite, view)
+        this.nextGlint = now + ANA_SHOP.medals.idleMs
+      }
+    })
+  }
+
+  /** Only the daytime sale makes Ana hop. Keep her feet and hit area tied to the room. */
+  cheerAna(): void {
+    const sprite = this.villagers.get('ana')?.figure.sprite
+    if (!sprite?.active || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const { hopScale, hopMs } = ANA_SHOP.medals
+    const { scaleX, scaleY } = sprite
+    this.scene.tweens.add({
+      targets: sprite,
+      scaleX: scaleX / hopScale,
+      scaleY: scaleY * hopScale,
+      duration: hopMs,
+      yoyo: true,
+      onComplete: () => {
+        if (!sprite.active) return
+        sprite.setScale(scaleX, scaleY)
+        const view = this.views().get('ana')
+        if (view) this.glint(sprite, view)
+      },
+    })
+    this.nextGlint = performance.now() + ANA_SHOP.medals.idleMs
+  }
+
+  private glint(sprite: Phaser.GameObjects.Sprite, view: NpcView): void {
+    const { chestX, aboveFoot, glintMs, light, gold } = ANA_SHOP.medals
+    const dx = chestX[view.facing]
+    if (
+      dx === undefined ||
+      view.moving ||
+      !sprite.visible ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return
+    const sparkle = this.scene.add
+      .graphics()
+      .setPosition(Math.round(sprite.x + dx), Math.round(sprite.y - aboveFoot))
+      .setDepth(sprite.depth + 1)
+    sparkle.fillStyle(gold).fillRect(-2, -2, 4, 4).fillStyle(light).fillRect(-1, -5, 2, 10).fillRect(-4, -1, 8, 2)
+    sparkle.setScale(0)
+    this.scene.tweens.add({
+      targets: sparkle,
+      scale: 1,
+      yoyo: true,
+      duration: glintMs,
+      onComplete: () => sparkle.destroy(),
     })
   }
 

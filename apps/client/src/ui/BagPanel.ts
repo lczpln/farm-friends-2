@@ -49,6 +49,8 @@ export type BagPoint = { x: number; y: number }
 export interface BagAction {
   label: string
   disabled?: boolean
+  /** Feedback on a denied tap only. Never submits the transaction. */
+  onDisabled?(): void
   locked?: boolean
   /** Omit for single-step actions. A one-unit limit keeps both +/- buttons in place. */
   max?: number
@@ -283,9 +285,9 @@ export class BagPanel {
     const cell = this.cells.find((c) => c.icon.visible && c.icon.x === centre.x && c.icon.y === centre.y)
     if (cell) pulseFeel(this.scene, [cell.icon])
   }
-  pulseButton(): void {
+  pulseButton(reducedMotion = false): void {
     if (this.isOpen && !this.shop) return
-    this.button.hop()
+    this.button.hop(true, reducedMotion)
   }
 
   /** Something of the player's went back in (the tool in hand): the button hops, but nothing new is shown. */
@@ -348,6 +350,10 @@ export class BagPanel {
   /** The footer coin's centre on the screen while it shows an amount (a sale's coins leave from it). */
   footerCoinCentre(): { x: number; y: number } | null {
     return this.shop ? this.controls.coinCentre() : this.sheet.amountCentre()
+  }
+
+  blinkShortfall(): void {
+    this.controls.blinkShortfall(STALL_FEEL.priceBlinkColour, STALL_FEEL.priceBlinkCount, STALL_FEEL.priceBlinkMs)
   }
 
   /** Blinks the footer's amount and coin red twice (e.g. missing réis at Tia Lurdinha's stall). */

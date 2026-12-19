@@ -46,6 +46,28 @@ export const LETTER_DEPTH = { dim: 50, paper: 51 } as const
  * right. Sizes in art px at density 2.
  */
 export const LETTER_LOOK = {
+  parcel: {
+    y: 50,
+    width: 154,
+    height: 44,
+    edge: 8,
+    doubleTapMs: 300,
+    staggerMs: 135,
+    stamp: { scale: 0.84, lift: 5, startScale: 0.98, durationMs: 215 },
+    rowY: [-63, -21, 27],
+    itemX: -108,
+    nameX: -87,
+    nameWidth: 122,
+    actionX: 84,
+    actionWidth: 78,
+    actionHeight: 40,
+    controlY: 117,
+    pageY: 72,
+    pageX: 84,
+    headerX: -48,
+    headerWidth: 168,
+    allWidth: 224,
+  },
   ink: PAPER_INK,
   /** The paper's inner margin, and the gaps between its parts. */
   padding: atDensity(12),
@@ -83,6 +105,8 @@ export const LETTER_LOOK = {
     pipMaxWidth: atDensity(15),
     pipRadius: atDensity(4.5),
     stampAngle: -6,
+    rowStamp: { readInset: 24, inset: 38, scale: 0.7 },
+    readStamp: { greetingY: -14, x: 34, y: 16, scale: 0.77 },
     stampColour: 0x905132,
     minRows: 3,
     /** Each row is a light ink band, a tap target, this much shorter than the row so bands never touch. */
@@ -117,6 +141,17 @@ export const UNLOCK_ICON: Readonly<Record<BuildingUnlock, string>> = {
 }
 
 export const LETTER_TEXT = {
+  order: (name: string, qty: number) => name + ' ×' + qty,
+  arrived: 'Sua encomenda chegou! ',
+  claim: 'Retirar',
+  noRoom: 'Sem vaga',
+  notEnoughRoom: 'Falta espaço',
+  claimAll: 'Retirar tudo',
+  parcelTitle: 'Encomenda da Ana',
+  taken: 'Retirado',
+  pending: (n: number) => (n === 1 ? '1 pendente' : n + ' pendentes'),
+  orders: (n: number) => n + ' pedidos',
+  full: 'Bolsa cheia',
   greeting: 'Oi, {nome}!',
   greetingNoName: 'Oi!',
   uncle: 'Ô, {sobrinho}!',
@@ -135,8 +170,10 @@ export const LETTER_TEXT = {
   empty: 'Nada novo no correio',
   emptyRead: 'Nada lido ainda',
   failed: 'Não deu pra abrir as cartas',
-  gift: (from: string) => 'Presente de ' + from,
+  gift: (from: string, separator = ' ') => 'Presente de' + separator + from,
   from: (name: string) => 'De ' + name,
+  read: 'Lida',
+  readStamp: (date: string) => 'Lida em ' + date,
   collected: 'Coletado',
   stamp: (date: string) => 'Coletado em ' + date,
 } as const

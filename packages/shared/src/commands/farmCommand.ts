@@ -46,6 +46,7 @@ export const FARM_COMMAND = {
   /** Opens a letter from the mailbox (#289): it counts as read. */
   readLetter: 'readLetter',
   openGift: 'openGift',
+  claimOrder: 'claimOrder',
   /** Moves the Bolsa's stack at `index` into the Baú beside the house (#410). */
   guardarNoBau: 'guardarNoBau',
   /** Moves the Baú's stack at `index` into the Bolsa (#410). */
@@ -235,6 +236,7 @@ export type PlayerCommand =
   | PlantTreeCommand
   | GrowGardenCommand
   | ReadNoteCommand
+  | { type: typeof FARM_COMMAND.claimOrder; id: string; itemId?: string }
   | SkipTourCommand
   | FeedCommand
   | EggCommand
@@ -342,6 +344,10 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     }
     case FARM_COMMAND.guardarNoSilo:
       return isQty(raw.portions) ? { type: raw.type, portions: raw.portions } : null
+    case FARM_COMMAND.claimOrder:
+      if (!isId(raw.id)) return null
+      if (raw.itemId === undefined) return { type: raw.type, id: raw.id }
+      return isId(raw.itemId) ? { type: raw.type, id: raw.id, itemId: raw.itemId } : null
     case FARM_COMMAND.openGift:
     case FARM_COMMAND.readLetter:
       return isId(raw.id) ? { type: raw.type, id: raw.id } : null

@@ -15,6 +15,7 @@ import { FARM_COMMAND, parsePlayerCommand, type PlayerCommand } from './farmComm
 import { executeFarmCommand, type FarmState } from './farmState'
 import { PredictedFarm } from './PredictedFarm'
 import { MAX_FIGHT_MS } from '../fishing/rhythm'
+import { buyFishingGear } from '../fishing/gear'
 import { CAST_ENERGY } from '../fishing/catalogue'
 import { sideWorkXp } from '../progress/sideWork'
 
@@ -82,6 +83,36 @@ describe('player commands from the network', () => {
     expect(parsePlayerCommand({ type: 'guardarIguais', index: 2 })).toEqual({ type: 'guardarIguais' })
   })
 
+  it('keeps Cida’s delivery independent of Ana’s paid envelopes, each redeemable once', () => {
+    const { server } = serverAndClient()
+    const doc = server.doc
+    doc.progress.level = 18
+    doc.forge.orders.push({ tool: 'enxada', tier: 1, day: 0 })
+    for (const id of ['isca-minhoca', 'isca-boa', 'isca-viva']) expect(buyFishingGear(doc, id, 1, true, T0)).toBeNull()
+    const tick = T0 + 24 * HOUR_MS
+    executeFarmCommand(server, { type: FARM_COMMAND.tick }, tick)
+    expect(doc.forge.delivered).toHaveLength(1)
+    executeFarmCommand(server, { type: FARM_COMMAND.readForge }, tick)
+    expect(doc.forge.delivered).toHaveLength(0)
+    const notices = doc.mailbox.filter((m) => m.attachments)
+    expect(notices).toHaveLength(1)
+    expect(notices[0]!.attachments).toHaveLength(3)
+    expect(countOf(doc.inventory, 'isca-boa')).toBe(0)
+    const id = notices[0]!.id
+    const claim = { type: FARM_COMMAND.claimOrder, id }
+    expect(parsePlayerCommand({ ...claim, qty: 99 })).toEqual(claim)
+    expect(parsePlayerCommand({ ...claim, id: undefined })).toBeNull()
+    expect(parsePlayerCommand({ ...claim, itemId: null })).toBeNull()
+    expect(executeFarmCommand(server, { ...claim, itemId: 'fake' }, tick).outcome.refusal).toBe('no-letter')
+    const first = executeFarmCommand(server, { type: FARM_COMMAND.readLetter, id }, tick)
+    expect(first.outcome.readMail).toBeUndefined()
+    expect(notices[0]!.readAt).toBe(tick)
+    expect(executeFarmCommand(server, claim, tick + 1).outcome.readMail).toMatchObject({ id, claimedAt: tick + 1 })
+    expect(executeFarmCommand(server, claim, tick + 2).outcome.refusal).toBe('no-letter')
+    executeFarmCommand(server, { type: FARM_COMMAND.tick }, tick + 3)
+    expect(doc.mailbox.filter((m) => m.attachments)).toHaveLength(0)
+    expect(countOf(doc.inventory, 'isca-boa')).toBe(1)
+  })
   it('reads a move of one named piece to a position in tiles (#257)', () => {
     const position = { x: 20, y: 28.5 }
     expect(parsePlayerCommand({ type: 'mover', piece: { map: 2 }, position })).toEqual({

@@ -43,6 +43,7 @@ export const ACTION = {
   /** Take a tool up a tier at Dona Cida's forge by day (#170). */
   forge: 'forge',
   /** Order a tool's next tier on the board at the forge door, any hour; Danilo brings it at midnight (#171). */
+  fishingOrder: 'fishing-order',
   forgeOrder: 'forge-order',
   /** Order a repair from Tio Cedinho at the carpentry by day (#273). */
   repairs: 'repairs',
@@ -106,6 +107,7 @@ export { ZONE_KIND }
 export const GARDEN_SIGN_TARGET = 'garden-sign'
 /** The board at Dona Cida's door: a `mural` told apart by standing by the forge (shared `forgeBoardOf`, #171). */
 export const FORGE_BOARD_TARGET = 'forge-board'
+export const FISHING_BOARD_TARGET = 'fishing-board'
 /** A rock of the day in the mine (#181): "Quebrar" (the map's own outcrops are the cave's walls, never broken). */
 export const MINE_ROCK_TARGET = 'mine-rock'
 /** The floor's passage rock (#183): "Quebrar", everyone's blows together. */
@@ -143,6 +145,7 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   /** The garden sign by the gate (#139): tapped like any thing, its bubble pays the fence's next step. */
   [GARDEN_SIGN_TARGET]: [ACTION.growGarden],
   /** The board at the forge door (#171): orders at any hour. */
+  [FISHING_BOARD_TARGET]: [ACTION.fishingOrder],
   [FORGE_BOARD_TARGET]: [ACTION.forgeOrder],
   [ORDER_BOARD_TARGET]: [ACTION.orders],
   /** Tio Cedinho's repairs on the farm (#272): one bubble, the piece's paper. */
@@ -176,6 +179,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   'stall-seeds': 'Sementes',
   forge: 'Ferramentas',
   'forge-order': 'Encomendar',
+  'fishing-order': 'Encomendar',
   repairs: 'Consertos',
   'crate-buy': 'Comprar',
   travel: 'Ir',
@@ -230,6 +234,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   forge: 'barra-cobre',
   // The forge's own bar, so the board reads as hers beside the village mural's and the mailbox's papers (critic).
   'forge-order': 'barra-cobre',
+  'fishing-order': 'ferramenta-vara',
   // A plank of the carpentry's own wood (#273).
   repairs: 'tabua',
   'crate-buy': 'semente',

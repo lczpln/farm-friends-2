@@ -6,6 +6,7 @@ import {
   VILLAGE_PIECE,
   GroundTileset,
   isDonationAmount,
+  fishingBoardOf,
   forgeBoardOf,
   smeltsWaiting,
   orderBoardOf,
@@ -37,7 +38,13 @@ import { PlaceSoundscape } from '../audio/PlaceSoundscape'
 import { WeatherSounds } from '../audio/WeatherSounds'
 import { FARM_REFRESH_MS } from '../constants/farm'
 import { ACTION_KEYS } from '../constants/input'
-import { ACTION, ACTION_LABELS, FORGE_BOARD_TARGET, ORDER_BOARD_TARGET } from '../constants/interaction'
+import {
+  ACTION,
+  ACTION_LABELS,
+  FISHING_BOARD_TARGET,
+  FORGE_BOARD_TARGET,
+  ORDER_BOARD_TARGET,
+} from '../constants/interaction'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
 import { PAPER_PANEL_KEY } from '../constants/ui'
@@ -109,12 +116,14 @@ import { CARPENTRY_FEEL } from '../constants/carpentry'
 import { ForgeBeat } from '../village/ForgeBeat'
 import { SmeltWaiting } from '../village/SmeltWaiting'
 import { FORGE_BOARD_STAND_TILES, FORGE_FEEL, FORGE_PIECE } from '../constants/forge'
+import { addIcon } from '../ui/icons'
 import { ANA_SHOP } from '../constants/anaShop'
 import { AnaShop } from '../village/AnaShop'
 import { LurdinhaStall } from '../village/LurdinhaStall'
 import { standBeside } from '../village/standBeside'
 import { NpcTalk } from '../village/NpcTalk'
 import { type NpcTagContext, VillageNpcFigures } from '../village/VillageNpcFigures'
+import { HangingPlaque } from '../village/HangingPlaque'
 import { ClosedHomes } from '../village/ClosedHomes'
 import { DEBUG_LIGHT_MINUTE, DEBUG_SKY } from '../debug/debugFlags'
 import { SkyWatch } from '../world/SkyWatch'
@@ -204,7 +213,8 @@ export class VillageScene extends Phaser.Scene {
   private forge!: CidaForge
   /** Tio Cedinho's carpentry (#273). */
   private carpentry!: TioCarpentry
-  /** The board at the forge door (#171), where night orders go. */
+  /** The boards by Ana’s and Cida’s doors take orders independently of shop hours. */
+  private fishingBoard: Phaser.GameObjects.Image | undefined
   private forgeBoard: Phaser.GameObjects.Image | undefined
   /** The chapel's donation box on the map (#174), where the farmer walks to give. */
   private donationFoot: Vec2 | undefined
@@ -352,6 +362,17 @@ export class VillageScene extends Phaser.Scene {
     for (const piece of this.map.pieces) if (wildSheetOf(piece.piece)) this.interactions.removePiece(piece.id)
     this.mineMouth.takeTaps(this.interactions)
     this.addForgeBoard(pieceImages)
+    const board = fishingBoardOf(this.map)
+    this.fishingBoard = board ? pieceImages[this.map.pieces.indexOf(board)] : undefined
+    if (board && this.fishingBoard) {
+      this.interactions.addPiece(board, this.fishingBoard, FISHING_BOARD_TARGET)
+      const mark = ANA_SHOP.boardMark
+      const { x, y } = this.fishingBoard.getCenter()
+      const badge = addIcon(this, x, y - this.fishingBoard.displayHeight * mark.aboveCentre, mark.icon)
+        .setScale(mark.scale)
+        .setDepth(this.fishingBoard.depth)
+      this.lighting.addLight(badge.x, badge.y, 'window')
+    }
     this.bubbles = new ActionBubbles(this, {
       onChoose: (choice) => this.onAction(choice),
       // Bubbles stay below the HUD (critic 2026-12-11: one landed on the clock).
@@ -427,7 +448,8 @@ export class VillageScene extends Phaser.Scene {
     this.stall = new LurdinhaStall(shop)
     this.fishingShop = new AnaShop({
       ...shop,
-      frame: () => this.frameNpc('ana', ANA_SHOP.fromTop),
+      cheer: () => this.npcs.cheerAna(),
+      frame: (order) => (order ? this.frameBoard(this.fishingBoard) : this.frameNpc('ana', ANA_SHOP.fromTop)),
       unframe: () => this.walker?.recentre(),
     })
     const forgePiece = pieceImages.find((image) => pieceNameOf(image) === FORGE_PIECE)
@@ -447,7 +469,7 @@ export class VillageScene extends Phaser.Scene {
       frameCida: () => this.frameNpc('cida', FORGE_FEEL.cidaFromTop),
       unframe: () => this.walker?.recentre(),
       boardOnScreen: () => this.forgeBoardOnScreen(),
-      frameBoard: () => this.frameForgeBoard(),
+      frameBoard: () => this.frameBoard(this.forgeBoard),
       fireOnScreen: () => (forgeBeat ? this.worldToScreen(forgeBeat.fireAt()) : undefined),
       melt: () => forgeBeat?.melt(),
     })
@@ -639,7 +661,11 @@ export class VillageScene extends Phaser.Scene {
       return
     }
     this.answerIfAsleep(over)
-    this.bubbles.show(this.interactions.at(tile, over))
+    this.bubbles.show(
+      this.interactions.at(tile, over),
+      {},
+      { [ACTION.fishingOrder]: { caption: { text: ACTION_LABELS[ACTION.fishingOrder] } } },
+    )
     this.audio.play(SOUND.bubbles)
   }
 
@@ -689,6 +715,10 @@ export class VillageScene extends Phaser.Scene {
       if (!npc || !image) return
       image.setInteractive({ pixelPerfect: true })
       this.homes.set(image, npc)
+      if (npc === 'ana') {
+        const sign = ANA_SHOP.lessons
+        new HangingPlaque(this, sign.name, image.x + sign.x, image.y + sign.y, image.depth, sign).setVisible(true)
+      }
     })
   }
 
@@ -715,6 +745,8 @@ export class VillageScene extends Phaser.Scene {
     else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(this.map, choice.target))
     else if (choice.action === ACTION.donate) this.goToPiece(this.donationFoot, () => this.donation.open())
     else if (choice.action === ACTION.orders) this.goToPiece(this.orderBoardFoot, () => this.orderBoard.open())
+    else if (choice.action === ACTION.fishingOrder)
+      this.goToPiece(fishingBoardOf(this.map)?.position, () => this.fishingShop.open(true))
     else if (choice.action === ACTION.forgeOrder) this.goToForgeBoard()
   }
 
@@ -825,8 +857,7 @@ export class VillageScene extends Phaser.Scene {
   }
 
   /** Glides the view so the board's top stands where Dona Cida's head does when she forges. */
-  private frameForgeBoard(): void {
-    const board = this.forgeBoard
+  private frameBoard(board: Phaser.GameObjects.Image | undefined): void {
     if (!board || !this.walker) return
     const camera = this.cameras.main
     const top = board.getTopCenter()

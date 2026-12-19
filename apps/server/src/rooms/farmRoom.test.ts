@@ -40,6 +40,7 @@ import {
   REPAIR_REFUSAL,
   npcSpawn,
   forgeBoardOf,
+  fishingBoardOf,
   orderBoardOf,
   type VillageDoc,
   MINE_ROOM_JOIN_PATH,
@@ -1709,6 +1710,61 @@ describe('village rooms', () => {
       expect(countOf(doc.inventory, 'barra-prata')).toBe(2)
       await farm.leave()
       clockShiftMs = before
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'takes a prepaid order only at Ana’s own board, including overnight with the village closed',
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(22)
+      try {
+        const fisher = await newFarmer('Embarque', 'Sitio da Boia')
+        const doc = store.getPlayer(fisher.id)!
+        doc.progress.level = 18
+        doc.wallet.reis = 500
+        const request = { itemId: 'isca-boa', qty: 2, price: 1, atBoard: true }
+        for (const board of [forgeBoardOf(maps.village)!, orderBoardOf(maps.village)!]) {
+          doc.location = { mapId: MAP_ID.village, x: board.position.x, y: board.position.y + 1 }
+          const far = await joinRoom(fisher.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+          const results = inbox<FishingGearReply>(far, VILLAGE_MSG.fishingGearResult)
+          far.send(VILLAGE_MSG.orderFishingGear, request)
+          expect((await results.next()).refusal).toBe('away')
+          await far.leave()
+        }
+        const board = fishingBoardOf(maps.village)!
+        doc.location = { mapId: MAP_ID.village, x: board.position.x, y: board.position.y + 1 }
+        const room = await joinRoom(fisher.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+        const answers = inbox<FishingGearReply>(room, VILLAGE_MSG.fishingGearResult)
+        room.send(VILLAGE_MSG.buyFishingGear, request)
+        expect((await answers.next()).refusal).toBe('away')
+        room.send(VILLAGE_MSG.orderFishingGear, request)
+        expect((await answers.next()).refusal).toBeUndefined()
+        room.send(VILLAGE_MSG.orderFishingGear, request)
+        expect((await answers.next()).refusal).toBe('ordered')
+        expect(doc.wallet.reis).toBe(450)
+        expect(countOf(doc.inventory, 'isca-boa')).toBe(0)
+        await room.leave()
+        clockShiftMs = untilBrazilHour(1)
+        doc.location = { mapId: MAP_ID.farm, ...world.map.spawns.get(MAP_SPAWN.farmFromVillage)! }
+        const home = await joinRoom(fisher.cookie)
+        const applied = inbox<AppliedCommand>(home, FARM_MSG.applied)
+        await applied.next()
+        expect(doc.wallet.reis).toBe(450)
+        expect(countOf(doc.inventory, 'isca-boa')).toBe(0)
+        expect(doc.fishing.orders).toEqual([])
+        expect(doc.mailbox).toContainEqual(
+          expect.objectContaining({
+            from: 'ana',
+            readAt: null,
+            attachments: [expect.objectContaining({ itemId: 'isca-boa', qty: 2 })],
+          }),
+        )
+        await home.leave()
+      } finally {
+        clockShiftMs = before
+      }
     },
     TIMEOUT_MS,
   )
