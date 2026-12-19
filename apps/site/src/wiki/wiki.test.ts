@@ -23,6 +23,7 @@ import {
   totalXpToReach,
 } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
+import { carpentryPieces } from './model/decorations'
 import { repairRows } from './model/repairs'
 import { CARPENTRY, AREA_SHAPE, AREA_TOOL_LABEL, UNLOCK, toolWithTier } from './texts'
 import { FIRST_LEVEL, LAST_LEVEL } from './constants'
@@ -152,6 +153,9 @@ describe('timeline', () => {
       ).toEqual((expected.get(level) ?? []).sort())
     }
   })
+  it('lists every carpenter decoration, including seasonal pieces, in catalogue order', () => {
+    expect(carpentryPieces).toEqual(DECORATION.filter((piece) => !piece.fairOnly))
+  })
   it('has no empty row and keeps Níveis in order', () => {
     const rows = timeline()
     expect(rows.every((row) => row.unlocks.length > 0)).toBe(true)
@@ -198,6 +202,8 @@ describe('search', () => {
     expect(matchesWords(normalize('Peixe Traíra'), words('traira'))).toBe(true)
     expect(matchesWords(normalize('Nível 22'), words('nivel 22'))).toBe(true)
     expect(matchesWords(normalize('Nível 22'), words('nivel 23'))).toBe(false)
+    expect(matchesWords(normalize('Nível 22'), words('nivel 2'))).toBe(false)
+    expect(matchesWords(normalize('Nível 38 · 22.000 réis'), words('nivel 22'))).toBe(false)
   })
   it('needs every word', () => {
     expect(matchesWords('semente de milho', words('milho trigo'))).toBe(false)

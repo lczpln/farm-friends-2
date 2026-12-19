@@ -3,6 +3,7 @@
  * (`data-item`), hides a group or a section that has nothing left, and counts what is shown.
  */
 import { SEARCH_ATTR, SEARCH_MIN_CHARS } from './constants'
+import { CROP_STAT } from './texts'
 
 /** Lower case without accents or extra spaces: "Traíra" and "traira" meet. */
 export function normalize(text: string): string {
@@ -14,6 +15,8 @@ export function normalize(text: string): string {
     .trim()
 }
 
+const LEVEL = normalize(CROP_STAT.level)
+
 export function words(query: string): string[] {
   const clean = normalize(query)
   return clean.length < SEARCH_MIN_CHARS ? [] : clean.split(' ')
@@ -21,7 +24,13 @@ export function words(query: string): string[] {
 
 /** Whether every word of the query is somewhere in the (already normalized) text. */
 export function matchesWords(haystack: string, queryWords: readonly string[]): boolean {
-  return queryWords.every((word) => haystack.includes(word))
+  // Keep a level and its number together. A price or an XP total can contain the same digits.
+  return queryWords.every((word, index) => {
+    if (queryWords[index - 1] === LEVEL && /^\d+$/.test(word)) {
+      return new RegExp(`${LEVEL} ${word}(?!\\d)`).test(haystack)
+    }
+    return haystack.includes(word)
+  })
 }
 
 const haystacks = new WeakMap<Element, string>()
