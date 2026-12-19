@@ -9,7 +9,10 @@ export const REMOTE_DELAY_MS = 100
 /** Positions closer than this are the same for sending (tiles). */
 export const POSITION_EPSILON_TILES = 0.001
 
-/** After the farm room's seat is lost for good (the server restarted, a long outage), the farm loads again after this long (ms). */
+/** A single round trip on an existing socket, shorter than joining and receiving a full farm. */
+export const RESUME_PING_TIMEOUT_MS = 4 * SECOND_MS
+
+/** Backoff only after a failed join. A confirmed seat loss starts recovery immediately. */
 export const RECONNECT_AFTER_MS = 2 * SECOND_MS
 
 /**
@@ -45,8 +48,6 @@ export const CONNECTION_TEXT = {
   connecting: 'Conectando...',
   /** Followed by dots that count. */
   reconnecting: 'Reconectando',
-  back: 'Conectado',
-  failed: 'Sem conexão. Tentando de novo...',
   /** The same on the loading screen's paper, in two lines. */
   failedOnPaper: 'Sem conexão.\nTentando de novo...',
   replaced: 'Aberta em outra aba',

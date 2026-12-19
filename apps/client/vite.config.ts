@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
 import { assetVersions } from './vite/assetVersions'
+import { entryNoticePlugin } from './vite/entryNotice'
 
 /** Phaser alone is ~1.4 MB minified (~360 KB gzipped); warn only when the bundle grows past it plus game code. */
 const CHUNK_SIZE_WARNING_KB = 1600
@@ -32,7 +33,11 @@ export default defineConfig(({ mode }) => ({
   base: mode === DEPLOY_MODE ? GAME_PATH : '/',
   // Tiled maps live at the repository root (maps/) and are served under /maps.
   // Every loaded file carries its content hash in the url (vite/assetVersions.ts).
-  plugins: [viteStaticCopy({ targets: [{ src: '../../maps', dest: '.' }] }), assetVersions(SERVED_DIRS)],
+  plugins: [
+    viteStaticCopy({ targets: [{ src: '../../maps', dest: '.' }] }),
+    assetVersions(SERVED_DIRS),
+    entryNoticePlugin(),
+  ],
   // Asset paths in the game are relative, so they follow the base.
   build: {
     target: 'es2022',

@@ -32,6 +32,7 @@ import { FARM_REFRESH_MS } from '../constants/farm'
 import { FRIENDS_ICON, FRIENDS_TEXT } from '../constants/friends'
 import { ACTION_KEYS } from '../constants/input'
 import { ACTION, type ActionId } from '../constants/interaction'
+import { watchMapRoom, type ConnectionWatch } from '../net/watchMapRoom'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
 import { GATE_CLOSED, TRAIL_GATE_BUBBLE_LIFT_PX, TRAIL_NAME, TRAIL_UI_SOUNDS } from '../constants/trail'
@@ -52,7 +53,7 @@ import { ClockSync } from '../net/ClockSync'
 import { listenForFriends } from '../net/FriendNotices'
 import { joinTrailRoom } from '../net/joinRoom'
 import { onRoomMessage } from '../net/onRoomMessage'
-import { reloadIfOutdated } from '../net/outdatedClient'
+import { reloadIfJoinRequiresEntry } from '../net/outdatedClient'
 import { ownFarmer } from '../net/ownFarmer'
 import { ownFarmerName } from '../net/ownFarmerName'
 import { parseLook } from '../net/parseLook'
@@ -108,6 +109,7 @@ interface Arrival {
 export class TrailScene extends Phaser.Scene {
   private map!: GameMap
   private gates: TrailGate[] = []
+  private connection?: ConnectionWatch
   private room: Room | undefined
   private store!: PlayerStore
   private player!: Player
@@ -143,11 +145,12 @@ export class TrailScene extends Phaser.Scene {
     super(SCENE_KEY.trail)
   }
 
-  create(): void {
+  create(data?: { splash?: boolean }): void {
+    this.connection = undefined
     this.leaving = false
     this.asking = false
     this.walker = undefined
-    this.loading = new MapLoading(this)
+    this.loading = new MapLoading(this, data?.splash)
     void this.connect()
   }
 
@@ -162,7 +165,7 @@ export class TrailScene extends Phaser.Scene {
       const joined = await joinTrailRoom()
       // The server says the player is not on the trail (e.g. they went home in another tab).
       if (joined.onMap) {
-        this.scene.start(sceneOfMap(joined.onMap))
+        this.scene.start(sceneOfMap(joined.onMap), { splash: loading.splash })
         return
       }
       loading.reached('joined')
@@ -175,7 +178,7 @@ export class TrailScene extends Phaser.Scene {
     } catch (error) {
       sync?.stop()
       void room?.leave()
-      if (reloadIfOutdated(error, this, loading)) return
+      if (reloadIfJoinRequiresEntry(error, this, loading)) return
       console.error('[trail] could not join the trail room', error)
       loading.offline()
       this.time.delayedCall(RECONNECT_AFTER_MS, () => {
@@ -184,7 +187,7 @@ export class TrailScene extends Phaser.Scene {
       })
       return
     }
-    if (!this.scene.isActive()) {
+    if (loading !== this.loading || !this.scene.isActive()) {
       sync.stop()
       void room.leave()
       return
@@ -193,16 +196,16 @@ export class TrailScene extends Phaser.Scene {
     this.room = room
     sync.seed(arrival.doc.serverTime)
     this.store = new PlayerStore(arrival.doc.doc, clock)
-    room.onLeave(() => this.onConnectionLost())
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       sync.stop()
       void room.leave()
       this.room = undefined
     })
     this.build(arrival)
-    loading.built()
+    this.connection = watchMapRoom(this, room, this.toast, () => this.leaving || room !== this.room)
+    loading.built(this.connection)
     await this.player.ready.catch((error: unknown) => console.error('[trail] the farmer could not be dressed', error))
-    if (!this.scene.isActive()) return
+    if (loading !== this.loading || !this.scene.isActive()) return
     loading.finish(
       () => {
         showNameCard(this, TRAIL_NAME)
@@ -210,11 +213,6 @@ export class TrailScene extends Phaser.Scene {
       },
       () => this.audio.play(SOUND.mapReady),
     )
-  }
-
-  private onConnectionLost(): void {
-    if (this.leaving || !this.scene.isActive()) return
-    this.time.delayedCall(RECONNECT_AFTER_MS, () => this.scene.restart())
   }
 
   /** The trail's map from the room's gates, with the same builder and tilesets as the server's (shared). */
@@ -406,7 +404,7 @@ export class TrailScene extends Phaser.Scene {
   }
 
   override update(_time: number, deltaMs: number): void {
-    if (!this.room || !this.walker) return
+    if (!this.room || !this.walker || this.connection?.blocksPlay) return
     try {
       this.step(deltaMs)
     } catch (error) {

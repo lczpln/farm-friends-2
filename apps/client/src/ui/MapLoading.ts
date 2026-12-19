@@ -1,11 +1,14 @@
 import type Phaser from 'phaser'
+import type { ConnectionWatch } from '../net/ConnectionWatch'
 import { ENTRY_TEXT, LAYOUT, TIMING } from '../constants/entry'
 import { CONNECTION_TEXT, UPDATING } from '../constants/net'
 import { HANGING_SIGN, MAP_LOADING } from '../constants/ui'
 import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
 import { brazilMinuteOfDay, daylightAt } from '../world/daylight'
 import { mapCurtainColours, type MapCurtainColours } from './mapCurtain'
+import { ConnectionNotice } from './ConnectionNotice'
 import { HangingSign } from './HangingSign'
+import { entrySplash, safeInset } from './entrySplash'
 import { LoadingScreen } from './LoadingScreen'
 
 /** The step of a map's load the bar has reached (MAP_LOADING shares). */
@@ -25,17 +28,31 @@ export class MapLoading {
   private readonly screen: LoadingScreen
   private readonly sign: HangingSign
 
-  constructor(private readonly scene: Phaser.Scene) {
+  private notice?: ConnectionNotice
+  private connection?: ConnectionWatch
+  private readonly backdrop?: Phaser.GameObjects.Image[]
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    readonly splash = false,
+  ) {
+    if (splash) {
+      this.backdrop = entrySplash(scene, MAP_LOADING.depth - 1)
+      // The scene builds behind the opaque art. Hold pointer events until it is uncovered.
+      scene.input.enabled = false
+    }
     this.screen = new LoadingScreen(scene, {
       centreX: scene.scale.width / 2,
-      centreY: scene.scale.height - LAYOUT.titlePromptFromBottom,
+      centreY: scene.scale.height - LAYOUT.titlePromptFromBottom - (splash ? safeInset(scene, 'bottom') : 0),
       depth: MAP_LOADING.depth,
-      curtain: {
-        colour: mapCurtainNow().solid,
-        dimAlpha: MAP_LOADING.dimAlpha,
-        revealMs: MAP_LOADING.revealMs,
-        liftMs: MAP_LOADING.curtainLiftMs,
-      },
+      curtain: splash
+        ? undefined
+        : {
+            colour: mapCurtainNow().solid,
+            dimAlpha: MAP_LOADING.dimAlpha,
+            revealMs: MAP_LOADING.revealMs,
+            liftMs: MAP_LOADING.curtainLiftMs,
+          },
     })
     const foot = this.screen.barFoot()
     this.sign = new HangingSign(scene, foot.x, foot.y, foot.width - HANGING_SIGN.narrowerPx, MAP_LOADING.depth)
@@ -43,6 +60,7 @@ export class MapLoading {
 
   /** The room answered: the sign of a failed try rises away. */
   reached(step: MapLoadStep): void {
+    this.notice?.hide()
     if (this.sign.isShown) this.sign.leave()
     this.screen.reach(MAP_LOADING[step])
   }
@@ -51,7 +69,11 @@ export class MapLoading {
    * The map is built: it shows, dimmed, behind the bar (the player sees where they are going), and the rest of the bar
    * is what the scene's loader still brings in (the farmer's look, sounds).
    */
-  built(): void {
+  built(connection: ConnectionWatch): void {
+    if (this.splash) {
+      this.connection = connection
+      connection.setCovered(true)
+    }
     this.screen.revealBehind()
     this.screen.reach(MAP_LOADING.built)
     this.screen.follow(this.scene.load, MAP_LOADING.built, 1)
@@ -59,17 +81,28 @@ export class MapLoading {
 
   /** The room could not be reached. */
   offline(): void {
-    this.sign.say(CONNECTION_TEXT.failedOnPaper)
+    if (this.splash) {
+      this.notice ??= new ConnectionNotice(
+        this.scene,
+        this.scene.scale.width / 2,
+        this.scene.scale.height * 0.48,
+        MAP_LOADING.depth,
+        true,
+      )
+      this.notice.showOffline(false)
+    } else this.sign.say(CONNECTION_TEXT.failedOnPaper)
   }
 
   /** The server runs another protocol version: this page is old and about to reload. */
   updating(): void {
+    this.notice?.hide()
     this.sign.say(UPDATING.text)
   }
 
   /** A new try is under way. */
   retrying(): void {
-    this.sign.say(ENTRY_TEXT.connecting, true)
+    if (this.notice) this.notice.showConnecting()
+    else this.sign.say(ENTRY_TEXT.connecting, true)
   }
 
   /**
@@ -78,6 +111,23 @@ export class MapLoading {
    */
   finish(then: () => void, arrived?: () => void): void {
     this.sign.leave()
+    if (this.backdrop) {
+      const targets = this.backdrop
+      this.screen.finish(() => {
+        arrived?.()
+        this.scene.tweens.add({
+          targets,
+          alpha: 0,
+          duration: TIMING.loaderLeaveMs,
+          onComplete: () => {
+            targets.forEach((item) => item.destroy())
+            this.connection?.setCovered(false)
+            then()
+          },
+        })
+      }, false)
+      return
+    }
     this.screen.finish(() => {
       arrived?.()
       this.scene.time.delayedCall(TIMING.loaderLeaveMs + MAP_LOADING.curtainLiftMs, then)

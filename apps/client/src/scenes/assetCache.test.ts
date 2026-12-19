@@ -28,10 +28,10 @@ it('updates just the changed asset and reuses the entire set on the next launch'
   const fetch = vi.fn(async () => new Response('new'))
   vi.stubGlobal('fetch', fetch)
   const progress = vi.fn()
-  await syncAssets(cache, base, versions, progress)
+  await syncAssets(cache, base, versions, progress, async () => true)
   expect(progress.mock.calls).toEqual([[0.5], [1]])
   expect(files).toEqual(new Set([map, current]))
-  await syncAssets(cache, base, versions, progress)
+  await syncAssets(cache, base, versions, progress, async () => true)
   expect(fetch).toHaveBeenCalledTimes(1)
   expect(fetch).toHaveBeenCalledWith(current, expect.anything())
 })
@@ -43,10 +43,38 @@ it('keeps old files and successful downloads on failure, then resumes only missi
     url === current ? new Response('', { status: 503 }) : new Response('music'),
   )
   vi.stubGlobal('fetch', fetch)
-  await expect(syncAssets(cache, base, next, vi.fn())).rejects.toThrow()
+  await expect(syncAssets(cache, base, next, vi.fn(), async () => true)).rejects.toThrow()
   expect(files).toEqual(new Set([old, map, base + 'assets/song.m4a?v=music']))
   fetch.mockClear().mockResolvedValue(new Response('new'))
-  await syncAssets(cache, base, next, vi.fn())
+  await syncAssets(cache, base, next, vi.fn(), async () => true)
   expect(fetch).toHaveBeenCalledTimes(1)
   expect(files.has(old)).toBe(false)
+})
+
+it('preserves files outside a stale or shared tab’s view of the release', async () => {
+  const { cache, files } = storage()
+  vi.stubGlobal('fetch', async () => new Response('new'))
+  await syncAssets(cache, base, versions, vi.fn(), async () => false)
+  expect(files).toEqual(new Set([old, map, current]))
+})
+
+it('rejects a changed response before it can poison a previous release URL', async () => {
+  const { cache, files } = storage()
+  vi.stubGlobal('fetch', async () => new Response('not the expected content'))
+  await expect(
+    syncAssets(cache, base, { 'assets/hen.png': 'e3b0c44298fc' }, vi.fn(), async () => true),
+  ).rejects.toThrow('Asset changed')
+  expect(files).toEqual(new Set([old, map]))
+})
+
+it('handles a quota failure without announcing completion or pruning other files', async () => {
+  const { cache, files } = storage()
+  vi.stubGlobal('fetch', async () => new Response('new'))
+  cache.put = async () => {
+    throw new DOMException('Full', 'QuotaExceededError')
+  }
+  const progress = vi.fn()
+  await expect(syncAssets(cache, base, versions, progress, async () => true)).rejects.toThrow('Full')
+  expect(progress.mock.calls).toEqual([[0.5]])
+  expect(files).toEqual(new Set([old, map]))
 })

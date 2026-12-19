@@ -1,26 +1,79 @@
-import versions from 'virtual:asset-versions'
+import versions, { revision } from 'virtual:asset-versions'
 import { syncAssets } from './assetCache'
 
 export const cacheEnabled = import.meta.env.PROD && 'serviceWorker' in navigator && 'caches' in window
 
-/** Start registration before Phaser boots so returning players can reuse the title assets too. */
-const registration = cacheEnabled ? navigator.serviceWorker.register('./sw.js').catch(() => undefined) : undefined
+// Eager registration can fail in private browsing. Catch even synchronous access failures.
+async function register() {
+  try {
+    return await navigator.serviceWorker.register('./sw.js')
+  } catch (error) {
+    console.warn('Farm Friends service worker', error)
+    return undefined
+  }
+}
+let registration = cacheEnabled ? register() : undefined
+
+function canPrune(): Promise<boolean> {
+  const controller = navigator.serviceWorker.controller
+  if (!controller) return Promise.resolve(false)
+  return new Promise((resolve) => {
+    const channel = new MessageChannel()
+    const finish = (ok: boolean) => {
+      channel.port1.close()
+      resolve(ok)
+    }
+    const timer = setTimeout(() => finish(false), 3000)
+    channel.port1.onmessage = (event) => {
+      clearTimeout(timer)
+      finish(event.data === true)
+    }
+    controller.postMessage({ type: 'check-release', revision }, [channel.port2])
+  })
+}
+
+function retryDownload(required = false): Promise<boolean> {
+  const dialog = document.querySelector<HTMLDialogElement>('#download-error')
+  if (!dialog?.showModal)
+    return Promise.resolve(
+      window.confirm('Falha ao baixar os arquivos. Confira sua conexão e o espaço livre. Tentar de novo?'),
+    )
+  return new Promise((resolve) => {
+    if (required) {
+      for (const line of dialog.querySelectorAll('p')) line.hidden = !line.hidden
+      dialog.querySelector('button[value="skip"]')?.remove()
+      dialog.addEventListener('cancel', (event) => event.preventDefault())
+    }
+    dialog.returnValue = ''
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'retry'), { once: true })
+    dialog.showModal()
+  })
+}
+
+/** Phaser calls create even when a required texture or the pack itself failed to load. */
+export function missingStartupFiles(failed: boolean): boolean {
+  if (!failed) return false
+  void retryDownload(true).then(() => window.location.reload())
+  return true
+}
 
 export async function downloadGame(progress: (share: number) => void): Promise<void> {
   if (!cacheEnabled) return
-  const worker = await registration
-  if (!worker) return
   while (true) {
     try {
-      const cache = await caches.open('ff2-assets:' + worker.scope)
-      await syncAssets(cache, worker.scope, versions, progress)
+      const worker = await (registration ??= register())
+      if (!worker) {
+        registration = undefined
+        throw new Error('Service worker unavailable')
+      }
+      const name = 'ff2-assets:' + worker.scope
+      const sync = async () => syncAssets(await caches.open(name), worker.scope, versions, progress, canPrune)
+      if (navigator.locks) await navigator.locks.request(name, sync)
+      else await sync()
       return
     } catch (error) {
       console.warn('Farm Friends asset download', error)
-      const retry = window.confirm(
-        'Não foi possível baixar os arquivos do jogo neste aparelho. Confira a conexão e o espaço livre. Tentar de novo? Cancele para jogar sem concluir o download.',
-      )
-      if (!retry) return
+      if (!(await retryDownload())) return
     }
   }
 }

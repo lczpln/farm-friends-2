@@ -9,6 +9,7 @@ export async function syncAssets(
   base: string,
   versions: Readonly<Record<string, string>>,
   progress: (share: number) => void,
+  canPrune: () => Promise<boolean>,
 ): Promise<void> {
   const wanted = new Set(
     Object.keys(versions)
@@ -31,6 +32,14 @@ export async function syncAssets(
         if (response.status !== 200 || response.headers.get('content-type')?.includes('text/html')) {
           throw new Error('Invalid asset: ' + url)
         }
+        // A deployment can replace an unversioned file while this tab still uses an older
+        // manifest. Never store those new bytes under a previous release's hash.
+        const version = new URL(url).searchParams.get('v')
+        if (version && /^[0-9a-f]{12}$/.test(version)) {
+          const hash = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer())
+          const prefix = Array.from(new Uint8Array(hash, 0, 6), (byte) => byte.toString(16).padStart(2, '0')).join('')
+          if (prefix !== version) throw new Error('Asset changed during download: ' + url)
+        }
         await cache.put(url, response)
         progress(++done / wanted.size)
       } catch (error) {
@@ -44,5 +53,8 @@ export async function syncAssets(
   const results = await Promise.allSettled(Array.from({ length: DOWNLOADS }, download))
   for (const result of results) if (result.status === 'rejected') throw result.reason
   // Only discard old versions after all replacements have been stored.
-  for (const url of existing) if (!wanted.has(url)) await cache.delete(url)
+  const stale = [...existing].filter((url) => !wanted.has(url))
+  if (stale.length && (await canPrune())) {
+    for (const url of stale) await cache.delete(url)
+  }
 }

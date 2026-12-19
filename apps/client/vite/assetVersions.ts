@@ -49,7 +49,20 @@ export function assetVersions(dirs: readonly ServedDir[]): Plugin {
     load(id) {
       if (id !== RESOLVED_ID) return undefined
       versions ??= collectAssetVersions(dirs)
-      return `export default ${JSON.stringify(versions)}`
+      const serialized = JSON.stringify(versions)
+      const revision = contentVersion(Buffer.from(serialized))
+      return `export const revision = "${revision}"; export default ${serialized}`
+    },
+    generateBundle() {
+      const revision = contentVersion(Buffer.from(JSON.stringify(versions ?? {})))
+      this.emitFile({ type: 'asset', fileName: 'asset-revision.txt', source: revision })
+    },
+    transformIndexHtml(html) {
+      versions ??= collectAssetVersions(dirs)
+      // HTML and Phaser must request exactly the same URLs on both launch and update.
+      return html.replace(/assets\/atelier\/cenas\/pwa-[\w-]+\.png/g, (path) =>
+        versions?.[path] ? `${path}?v=${versions[path]}` : path,
+      )
     },
     configureServer(server) {
       const forget = (path: string) => {

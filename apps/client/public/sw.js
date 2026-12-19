@@ -1,18 +1,91 @@
-// The page owns downloads and pruning. Only serve exact versioned game files.
-// Navigation and the bundle stay on the network so each launch sees the current release.
+// The page owns downloads. Only serve exact versioned static requests.
 const scope = self.registration.scope
 const assets = new URL('assets/', scope).href
 const maps = new URL('maps/', scope).href
 
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()))
+
+// A release may discard obsolete files only while it is current and alone.
+// An unreachable deployment or another tab just defers cleanup to a later launch.
+async function canPrune(event) {
+  const response = await fetch(new URL('asset-revision.txt', scope), { cache: 'no-store' })
+  if (!response.ok || (await response.text()) !== event.data.revision) return false
+  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+  return !windows.some((client) => client.id !== event.source.id && client.url.startsWith(scope))
+}
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'check-release' || !event.ports[0]) return
+  event.waitUntil(
+    canPrune(event)
+      .catch(() => false)
+      .then((ok) => event.ports[0].postMessage(ok)),
+  )
+})
+
+// Audio elements often request just the first bytes or seek within a track.
+// Cached files are complete, decoded bodies. Don't forward full-length or compression headers.
+async function serve(request) {
+  const hit = await caches.match(request.url, { cacheName: 'ff2-assets:' + scope })
+  if (!hit) return fetch(request)
+  const range = request.headers.get('range')
+  if (!range) return hit
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(range)
+  if (!match || (!match[1] && !match[2]) || request.headers.has('if-range')) return hit
+  const blob = await hit.blob()
+  const start = match[1] ? Number(match[1]) : Math.max(0, blob.size - Number(match[2]))
+  const end = match[1] && match[2] ? Math.min(blob.size - 1, Number(match[2])) : blob.size - 1
+  if (start > end) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + blob.size } })
+  return new Response(blob.slice(start, end + 1, blob.type), {
+    status: 206,
+    headers: {
+      'Accept-Ranges': 'bytes',
+      'Content-Range': `bytes ${start}-${end}/${blob.size}`,
+      'Content-Length': String(end - start + 1),
+    },
+  })
+}
+
+// Vite embeds the notice and sign directly in the installed worker. The scene is optional.
+const notice = '__ENTRY_NOTICE__'
+async function offlinePage() {
+  const path = 'assets/atelier/cenas/pwa-amanhecer.png'
+  const cacheName = 'ff2-assets:' + scope
+  let background
+  try {
+    background = await caches.match(new URL(path, scope), { ignoreSearch: true, cacheName })
+  } catch {
+    // Storage may be disabled or evicted. The installed worker already contains the controls.
+  }
+  const sunrise = background?.url
+    ? '<img class="sunrise" src="' + path + new URL(background.url).search + '" alt="">'
+    : ''
+  return new Response(
+    `<!doctype html><html lang="pt-BR">
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Farm Friends</title>
+    <style>
+    body{margin:0;background:#000}
+    main{position:relative;width:min(100%,56.25vh);height:100vh;margin:auto;background:linear-gradient(#588bcc,#ffc989)}
+    .sunrise,.sign,.notice{position:absolute;left:50%;transform:translateX(-50%);image-rendering:pixelated}
+    .sunrise{width:100%;height:100%;object-fit:cover;object-position:50% 69.23%}
+    .sign{width:90%;top:max(7%,env(safe-area-inset-top))}
+    .notice{top:49%;transform:translate(-50%,-50%)}
+    ${notice.css}
+    </style>
+    <main>${sunrise}<img class="sign" src="${notice.sign}" alt="Farm Friends">${notice.offline}</main></html>`,
+    { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } },
+  )
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request
-  if (request.method !== 'GET' || request.headers.has('range')) return
+  if (request.method !== 'GET') return
+  // No cached app shell or login. A standalone cold launch still explains the need for a connection.
+  if (request.mode === 'navigate' && new URL(request.url).pathname === new URL(scope).pathname) {
+    event.respondWith(fetch(request).catch(offlinePage))
+    return
+  }
   if (!request.url.startsWith(assets) && !request.url.startsWith(maps)) return
   if (!new URL(request.url).searchParams.has('v')) return
-  event.respondWith(
-    caches.match(request, { cacheName: 'ff2-assets:' + scope })
-      .catch(() => undefined)
-      .then((hit) => hit || fetch(request)),
-  )
+  event.respondWith(serve(request).catch(() => fetch(request)))
 })

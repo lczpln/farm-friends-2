@@ -1,7 +1,7 @@
 import type Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
 import { NOTICE_SCENE } from '../../constants/entryArt'
-import { FEEL, PAPER_LABEL, LABEL_FONT_KEY, TOAST_LAYER, UI_DEPTH } from '../../constants/ui'
+import { FEEL, TAKE_OVER, PAPER_LABEL, LABEL_FONT_KEY, TOAST_LAYER, UI_DEPTH } from '../../constants/ui'
 import { iconFrame } from '../icons'
 import { addScreenText } from '../paperSlice'
 import { CutPaper } from './CutPaper'
@@ -11,6 +11,7 @@ import { CutPaper } from './CutPaper'
  * until `hide` (a state such as "Reconectando..."). A new notice replaces the one shown.
  */
 export class Toast {
+  private readonly frame: CutPaper
   private readonly panel: CutPaper
   private readonly text: Phaser.GameObjects.BitmapText
   private readonly icon: Phaser.GameObjects.Image
@@ -23,6 +24,7 @@ export class Toast {
     /** Draw order: over the HUD by default; a sheet's own notices go over the sheet. */
     depth: number = UI_DEPTH + TOAST_LAYER.paper,
   ) {
+    this.frame = new CutPaper(scene, NOTICE_SCENE.frame, FEEL.toastCorner, depth)
     this.panel = new CutPaper(scene, NOTICE_SCENE.strip, FEEL.toastCorner, depth)
     this.text = addScreenText(scene, LABEL_FONT_KEY).setDepth(depth + 1)
     this.icon = scene.add
@@ -40,7 +42,7 @@ export class Toast {
   /** The shown notice's paper on the screen (scripted checks keep it inside the column). */
   get shownBounds(): { left: number; right: number; top: number; bottom: number } | null {
     if (!this.panel.visible) return null
-    const { x, y, width, height } = this.panel
+    const { x, y, width, height } = this.frame
     return { left: x, right: x + width, top: y, bottom: y + height }
   }
 
@@ -51,12 +53,12 @@ export class Toast {
 
   /** Optional shop feedback must leave the tabs and close button reachable on short screens. */
   showAbove(bottom: number, message: string, iconId?: string): void {
-    if (this.top + FEEL.toastHeight > bottom) return
+    if (this.top + FEEL.toastHeight + TAKE_OVER.border * 2 > bottom) return
     const previous = this.text.text
     this.wrap(iconId)
     const height = this.text.setText(message).height + FEEL.toastPadding * 2
     this.text.setText(previous)
-    if (this.top + height <= bottom) this.show(message, iconId)
+    if (this.top + height + TAKE_OVER.border * 2 <= bottom) this.show(message, iconId)
   }
 
   /** Shows a notice that fades by itself after `durationMs`. */
@@ -95,13 +97,14 @@ export class Toast {
 
   private wrap(iconId?: string) {
     const iconWidth = iconId ? PAPER_LABEL.iconSize + PAPER_LABEL.iconGap : 0
-    this.text.setMaxWidth(this.scene.scale.width - FEEL.toastPadding * 4 - iconWidth)
+    this.text.setMaxWidth(this.scene.scale.width - FEEL.toastPadding * 4 - TAKE_OVER.border * 2 - iconWidth)
     return iconWidth
   }
 
   private present(message: string, iconId?: string, widest: string = message): void {
     const { toastPadding: padding } = FEEL
-    const top = this.top
+    const border = TAKE_OVER.border
+    const top = this.top + border
     const iconWidth = this.wrap(iconId)
     const textWidth = this.text.setText(widest).width
     this.text.setText(message)
@@ -109,6 +112,7 @@ export class Toast {
     const width = padding * 2 + textWidth + iconWidth
     const height = Math.max(FEEL.toastHeight, this.text.height + padding * 2)
     const left = Math.round((this.scene.scale.width - width) / 2)
+    this.frame.place(left - border, this.top, width + 2 * border, height + 2 * border)
     this.panel.place(left, top, width, height)
     this.text.setPosition(left + padding, Math.round(top + (height - this.text.height) / 2))
     this.icon.setPosition(
@@ -125,10 +129,11 @@ export class Toast {
   }
 
   private parts(): (Phaser.GameObjects.BitmapText | Phaser.GameObjects.Image)[] {
-    return [...this.panel.parts, this.text, this.icon]
+    return [...this.frame.parts, ...this.panel.parts, this.text, this.icon]
   }
 
   private setVisible(visible: boolean, withIcon = visible): void {
+    this.frame.setVisible(visible)
     this.panel.setVisible(visible)
     this.text.setVisible(visible)
     this.icon.setVisible(visible && withIcon)

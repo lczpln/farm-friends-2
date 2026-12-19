@@ -12,6 +12,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ART_CACHE_BRANCH, StaleArtCacheError, publishArtCache, restoreArtCache } from './lib/artCache'
+import { RgbaImage } from './lib/image'
 import { packCharacterSheets } from './pack-character-sheets'
 import { packGroundTileset } from './pack-ground-tileset'
 import {
@@ -193,8 +194,10 @@ function exportWithCache(): void {
 exportWithCache()
 
 const pack = JSON.parse(readFileSync(join(EXPORT_DIR, PACK_FILE), 'utf8')) as Record<string, { files?: PackFile[] }>
-const urls = new Set<string>([PACK_FILE, ...EXTRA_CLIENT_FILES])
+const urls = new Set<string>(EXTRA_CLIENT_FILES)
 for (const section of Object.values(pack)) {
+  // Painted title poses are already baked into screen scenes, never loaded as characters.
+  if (section.files) section.files = section.files.filter((file) => !file.textureURL?.startsWith('personagens/pwa-'))
   for (const file of section.files ?? []) {
     for (const url of [file.url, file.textureURL, file.atlasURL, file.normalMap].flat()) {
       if (typeof url === 'string') urls.add(url)
@@ -203,12 +206,23 @@ for (const section of Object.values(pack)) {
 }
 
 const manifest = JSON.parse(readFileSync(join(EXPORT_DIR, MANIFEST_FILE), 'utf8')) as { scenes: ManifestScene[] }
+// Both crops are Atelier scenes. The maskable crop leaves extra foliage around the faces.
+const pwaDir = join(ROOT, 'apps/client/public/pwa')
+mkdirSync(pwaDir, { recursive: true })
+for (const { from, to } of scenePictureJobs(manifest, ['pwa-retrato', 'pwa-icone'], pwaDir, (id) => id)) {
+  const icon = RgbaImage.read(from)
+  const maskable = basename(to) === 'pwa-icone'
+  for (const size of maskable ? [512] : [180, 192, 512]) {
+    icon.resized(size, size).write(join(pwaDir, `hen-${size}${maskable ? '-maskable' : ''}.png`), { opaque: true })
+  }
+}
 const liveBackdrops = LIVE_BACKDROP_SCENES.map((sceneId) => ({ sceneId, ...liveBackdropJobs(sceneId) }))
 copyInto(CLIENT_ASSETS_DIR, [
   ...[...urls].map((url) => ({ from: join(EXPORT_DIR, url), to: join(CLIENT_ASSETS_DIR, url) })),
   ...scenePictureJobs(manifest, SCREEN_SCENE_IDS, CLIENT_ASSETS_DIR, sceneFile),
   ...liveBackdrops.flatMap((backdrop) => backdrop.jobs),
 ])
+writeFileSync(join(CLIENT_ASSETS_DIR, PACK_FILE), JSON.stringify(pack, null, 1))
 for (const { sceneId, info } of liveBackdrops) {
   writeFileSync(join(CLIENT_ASSETS_DIR, liveSceneInfoFile(sceneId)), `${JSON.stringify(info)}\n`)
 }

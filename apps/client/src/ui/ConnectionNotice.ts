@@ -1,82 +1,95 @@
 import Phaser from 'phaser'
-import { CONNECTION_NOTICE, ENTRY_TEXT } from '../constants/entry'
-import { ENTRY_SCENE } from '../constants/entryArt'
-import { LABEL_FONT_KEY } from '../constants/ui'
-import { placeWhole } from './entryText'
+import { CONNECTION_NOTICE, ENTRY_TEXT, BUTTON_FONT_KEY, HUD_FONT_KEY } from '../constants/entry'
+import { ENTRY_SCENE, NOTICE_SCENE } from '../constants/entryArt'
+import { LABEL_FONT_KEY, TAKE_OVER } from '../constants/ui'
+import { addText, retext } from './entryText'
 
-/**
- * The title's notice when the game server cannot be reached (the game is online only): dark text on the speech paper
- * so it reads on any backdrop. "Conectando..." while a try runs, so a tap is seen to have counted; a soft shake when
- * a try fails again.
- */
+/** The title's retry notice, using the takeover sheet's wood, ink and paper. */
 export class ConnectionNotice {
-  readonly container: Phaser.GameObjects.Container
-  private readonly text: Phaser.GameObjects.BitmapText
-  private readonly dots: Phaser.Time.TimerEvent
+  private readonly container: Phaser.GameObjects.Container
+  private readonly caption: Phaser.GameObjects.BitmapText
   private connecting = false
   private dotCount = 0
+  private readonly buttonY: number
 
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly centreX: number,
-    private readonly centreY: number,
+    centreY: number,
     depth: number,
+    private readonly automatic = false,
   ) {
-    const paper = scene.add.image(0, 0, ENTRY_SCENE.dialogBox)
-    this.text = scene.add.bitmapText(0, 0, LABEL_FONT_KEY, '').setOrigin(0.5, 0.5).setCenterAlign()
+    const image = (key: string) => scene.add.image(0, 0, key)
+    const frame = image(NOTICE_SCENE.frame)
+    const paper = image(NOTICE_SCENE.paper)
+    const button = image(ENTRY_SCENE.button).setVisible(!automatic)
+    const scale = Math.min(scene.scale.width * 0.94, frame.width / scene.scale.zoom) / frame.width
+    button.setDisplaySize(button.width, Math.max(button.height, 44 / scene.scale.zoom / scale))
+    this.buttonY = automatic
+      ? Math.round(paper.height / 6)
+      : Math.round(paper.height / 2 - TAKE_OVER.padding - button.displayHeight / 2)
+    button.y = this.buttonY
+    const title = addText(
+      scene,
+      0,
+      -paper.height / 2 + TAKE_OVER.padding + (automatic ? TAKE_OVER.padding : 0),
+      BUTTON_FONT_KEY,
+      ENTRY_TEXT.offline,
+    )
+      .setTintMode(Phaser.TintModes.FILL)
+      .setTint(TAKE_OVER.ink)
+    const hintY = (title.y + title.height + this.buttonY - button.displayHeight / 2) / 2
+    const hint = addText(scene, 0, hintY, LABEL_FONT_KEY, ENTRY_TEXT.offlineHint, 0.5, 0.5)
+      .setAlpha(TAKE_OVER.hintAlpha)
+      .setVisible(!automatic)
+    this.caption = addText(
+      scene,
+      0,
+      this.buttonY,
+      automatic ? LABEL_FONT_KEY : HUD_FONT_KEY,
+      ENTRY_TEXT.retryConnection,
+      0.5,
+      0.5,
+    )
     this.container = scene.add
-      .container(Math.round(centreX), Math.round(centreY), [paper, this.text])
+      .container(centreX, centreY, [frame, paper, title, hint, button, this.caption])
+      .setScrollFactor(0)
+      .setScale(scale)
       .setDepth(depth)
-      .setVisible(false)
-    this.dots = scene.time.addEvent({
+    scene.time.addEvent({
       delay: CONNECTION_NOTICE.dotEveryMs,
       loop: true,
-      callback: () => this.stepDots(),
+      callback: () => {
+        if (!this.connecting) return
+        this.dotCount = (this.dotCount + 1) % (CONNECTION_NOTICE.maxDots + 1)
+        retext(this.caption, ENTRY_TEXT.connecting + '.'.repeat(this.dotCount), 0, this.buttonY)
+      },
     })
   }
-
+  hide(): void {
+    this.container.setVisible(false)
+    this.connecting = false
+  }
   showConnecting(): void {
+    this.container.setVisible(true)
     this.connecting = true
     this.dotCount = 0
-    this.setText(ENTRY_TEXT.connecting)
-    this.container.setVisible(true)
+    retext(this.caption, ENTRY_TEXT.connecting, 0, this.buttonY)
   }
-
-  /** The server is still out of reach; `again` shakes the paper (a retry failed). */
-  showOffline(again: boolean, text: string = ENTRY_TEXT.offline): void {
+  showOffline(again: boolean): void {
     this.connecting = false
-    this.setText(text)
     this.container.setVisible(true)
-    if (again) this.shake()
-  }
-
-  destroy(): void {
-    this.dots.remove()
-    this.container.destroy()
-  }
-
-  private stepDots(): void {
-    if (!this.connecting) return
-    this.dotCount = (this.dotCount + 1) % (CONNECTION_NOTICE.maxDots + 1)
-    this.setText(ENTRY_TEXT.connecting + '.'.repeat(this.dotCount))
-  }
-
-  private setText(text: string): void {
-    this.text.setText(text)
-    placeWhole(this.text, 0, 0)
-  }
-
-  private shake(): void {
+    retext(this.caption, this.automatic ? ENTRY_TEXT.retryingConnection : ENTRY_TEXT.retryConnection, 0, this.buttonY)
+    if (!again) return
     this.scene.tweens.killTweensOf(this.container)
-    this.container.setX(Math.round(this.centreX))
+    this.container.x = this.centreX
     this.scene.tweens.add({
       targets: this.container,
-      x: Math.round(this.centreX) + CONNECTION_NOTICE.shakeOffset,
+      x: this.centreX + CONNECTION_NOTICE.shakeOffset,
       duration: CONNECTION_NOTICE.shakeMs,
       yoyo: true,
       repeat: CONNECTION_NOTICE.shakeRepeats - 1,
       ease: Phaser.Math.Easing.Sine.InOut,
-      onComplete: () => this.container.setX(Math.round(this.centreX)),
     })
   }
 }

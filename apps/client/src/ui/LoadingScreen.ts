@@ -89,17 +89,19 @@ export class LoadingScreen {
   }
 
   /** The load is done: the bar fills, and once the hen reaches its end she and the bar leave (the curtain lifts); then `then`. */
-  finish(then: () => void): void {
+  finish(then: () => void, waitForHen = true): void {
     if (this.finishing) return
     this.stopFollowing?.()
     this.bar.set(1)
     this.finishing = true
-    this.hen.whenCaughtUp(() => {
+    const leave = () => {
       this.bar.fadeOut(TIMING.loaderLeaveMs)
       this.hen.fadeOut(TIMING.loaderLeaveMs)
       this.liftCurtain()
       then()
-    })
+    }
+    if (waitForHen) this.hen.whenCaughtUp(leave)
+    else leave()
   }
 
   private addCurtain(

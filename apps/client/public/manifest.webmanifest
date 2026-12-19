@@ -5,10 +5,11 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ffdc82",
-  "theme_color": "#ffdc82",
+  "background_color": "#588bcc",
+  "theme_color": "#588bcc",
   "icons": [
     { "src": "pwa/hen-192.png", "type": "image/png", "sizes": "192x192" },
-    { "src": "pwa/hen-512.png", "type": "image/png", "sizes": "512x512" }
+    { "src": "pwa/hen-512.png", "type": "image/png", "sizes": "512x512" },
+    { "src": "pwa/hen-512-maskable.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
   ]
 }

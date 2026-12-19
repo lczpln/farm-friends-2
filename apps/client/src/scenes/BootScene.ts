@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { missingStartupFiles } from './gameDownload'
 import { ATELIER_PATH } from '../constants/assets'
 import {
   BUTTON_FONT_INFO_KEY,
@@ -65,13 +66,22 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
-    registerAtelierFont(this, HUD_FONT_KEY, HUD_FONT_INFO_KEY)
-    registerAtelierFont(this, BUTTON_FONT_KEY, BUTTON_FONT_INFO_KEY)
-    registerAtelierFont(this, LABEL_FONT_KEY, LABEL_FONT_INFO_KEY)
-    registerAtelierFont(this, COUNT_FONT_KEY, COUNT_FONT_INFO_KEY)
-    registerAtelierFont(this, NAME_FONT_KEY, NAME_FONT_INFO_KEY)
-    registerAtelierFont(this, PLAQUE_FONT_KEY, PLAQUE_FONT_INFO_KEY)
-    registerAtelierFont(this, RECEIPT_FONT_KEY, RECEIPT_FONT_INFO_KEY)
+    const fonts = [
+      [HUD_FONT_KEY, HUD_FONT_INFO_KEY],
+      [BUTTON_FONT_KEY, BUTTON_FONT_INFO_KEY],
+      [LABEL_FONT_KEY, LABEL_FONT_INFO_KEY],
+      [COUNT_FONT_KEY, COUNT_FONT_INFO_KEY],
+      [NAME_FONT_KEY, NAME_FONT_INFO_KEY],
+      [PLAQUE_FONT_KEY, PLAQUE_FONT_INFO_KEY],
+      [RECEIPT_FONT_KEY, RECEIPT_FONT_INFO_KEY],
+    ] as const
+    // Phaser counts transport failures separately from corrupt or undecodable responses.
+    const missing =
+      this.load.totalFailed > 0 ||
+      fonts.some(([texture, info]) => !this.textures.exists(texture) || !this.cache.json.exists(info)) ||
+      SCREEN_SCENE_IDS.some((key) => !this.textures.exists(key))
+    if (missingStartupFiles(missing)) return
+    for (const [texture, info] of fonts) registerAtelierFont(this, texture, info)
     this.scene.start(SCENE_KEY.title)
   }
 }

@@ -192,7 +192,7 @@ test('without the server the title says so in Portuguese, the loading hen leaves
   await page.goto(ENTRY_URL)
   await waitForScene(page, 'title')
 
-  const offline = 'Sem conexão.\nToque para tentar de novo.'
+  const offline = 'Sem conexão'
   const texts = () => page.evaluate(() => window.__ff2entry!.texts())
 
   // Once the game has loaded, the loading bar goes and the hen that walked on it goes with it (never left on air).
@@ -207,6 +207,7 @@ test('without the server the title says so in Portuguese, the loading hen leaves
     })
     .toBe(true)
   await expect.poll(texts).toContain(offline)
+  await expect.poll(texts).toEqual(expect.arrayContaining(['Conecte-se para jogar.', 'Tentar de novo']))
   expect(await scenes(page)).toEqual(['title'])
 
   // Back online, it tries again by itself (every few seconds) and goes on to the login without a tap.
