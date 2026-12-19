@@ -46,6 +46,24 @@ sfx("deitar", { norm: -14, fx: [reverb({ size: 0.4, mix: 0.15 })] },
   noise({ color: "pink", dur: 0.35, env: [0.05, 0.2, 0.3, 0.15], filter: { type: "bp", from: 1400, to: 700, q: 0.7 }, vol: 0.4 }),
   at(0.3, tone({ wave: "sine", freq: "E4", to: "C4", slide: 0.5, dur: 0.5, env: [0.1, 0.2, 0.4, 0.3], vol: 0.18 })))
 
+// At a friend's house (#215). A dry knuckle tap above the hollow door, answered a little more softly.
+// Each variant contains BOTH knocks. Play it once on the first toc of the bater cycle.
+;[0, 1].forEach((i) => {
+  const knock = (freq, vol, seed) => [
+    toc(freq, { vol: 0.65 * vol, seed }),
+    baque(155 + i * 12, { body: 0.043, decay: 0.08, drop: 0.86, crack: 0.015, cutoff: 920, noise: 0.55, vol: 0.72 * vol, seed: seed + 1 }),
+    caixaOca(248 + i * 15, { vol: 0.48 * vol }),
+  ]
+  const seed = 1100 + i * 4
+  sfx("bater_porta_" + (i + 1), { norm: -10, dur: 0.48, fx: [reverb({ size: 0.28, damp: 0.6, mix: 0.13 })] },
+    knock(418 + i * 39, 1, seed), at(0.22, knock(398 + i * 43, 0.84 + i * 0.08, seed + 2)))
+})
+// A sleepy breath opens into a rounded vowel, then softens to air again on waking.
+sfx("bocejo", { norm: -14, dur: 0.7, fx: [filter({ type: "lp", cutoff: 1660, q: 0.6 })] },
+  noise({ color: "pink", dur: 0.49, env: [0.11, 0.1, 0.72, 0.21], filter: { type: "bp", from: 1270, to: 690, q: 1.1 }, vol: 0.75, seed: 1110 }),
+  at(0.08, voz(168, 246, 0.218, { formant: 585, formant2: 1170, q: 1.25, env: [0.154, 0.055, 0.92, 0.08], vol: 0.32, breath: 0.68, seed: 1111 })),
+  at(0.266, voz(237, 137, 0.281, { formant: 493, formant2: 1070, q: 1.2, env: [0.084, 0.178, 0.32, 0.142], vol: 0.36, breath: 0.85, seed: 1112 })))
+
 // Edit mode (#256). The scrape opens up as the piece rises. Leave the snap dry and short
 // so even a slow pitch variation clears the next cell 60 ms later.
 ;[0, 1].forEach((i) => {

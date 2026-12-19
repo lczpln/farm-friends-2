@@ -99,6 +99,24 @@
         "audio/sfx/arvore_estala.m4a"
       ]
     },
+    "bater_porta_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/bater_porta_1.ogg",
+        "audio/sfx/bater_porta_1.m4a"
+      ]
+    },
+    "bater_porta_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/bater_porta_2.ogg",
+        "audio/sfx/bater_porta_2.m4a"
+      ]
+    },
     "bau_abrir": {
       "kind": "sfx",
       "loop": false,
@@ -133,6 +151,15 @@
       "urls": [
         "audio/sfx/bigorna_2.ogg",
         "audio/sfx/bigorna_2.m4a"
+      ]
+    },
+    "bocejo": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/bocejo.ogg",
+        "audio/sfx/bocejo.m4a"
       ]
     },
     "boia_belisca": {
@@ -1923,6 +1950,10 @@
     }
   },
   "variants": {
+    "bater_porta": [
+      "bater_porta_1",
+      "bater_porta_2"
+    ],
     "bigorna": [
       "bigorna_1",
       "bigorna_2"
