@@ -440,6 +440,134 @@
     "up-left",
     "up-right"
    ]
+  },
+  {
+   "name": "sentar",
+   "frames": 12,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    165,
+    165,
+    165,
+    165,
+    165,
+    165,
+    165,
+    165,
+    165,
+    165,
+    165,
+    165
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "deitar-rede",
+   "frames": 12,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    225,
+    225,
+    225,
+    225,
+    225,
+    225,
+    225,
+    225,
+    225,
+    225,
+    225,
+    225
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "balançar",
+   "frames": 12,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    175,
+    175,
+    175,
+    175,
+    175,
+    175,
+    175,
+    175,
+    175,
+    175,
+    175,
+    175
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "subir",
+   "frames": 20,
+   "fps": 8,
+   "loop": false,
+   "durations": [
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
   }
  ],
  "body": {
