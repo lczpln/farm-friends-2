@@ -114,8 +114,9 @@ describe('the trail map (#337, part 3)', () => {
     const signs = map.pieces.filter((piece) => piece.piece === TRAIL_PIECE.villageSign)
     expect(signs).toHaveLength(1)
     const { x, y } = signs[0]!.position
-    expect(x).toBeLessThan(villageU)
-    expect(y).toBeGreaterThan(roadStart)
+    expect(x).toBeLessThan(villageU - 2)
+    expect(y).toBeGreaterThan(roadStart + 2)
+    expect(map.collision.isBlockedAt(x, y)).toBe(true)
     expect(Math.hypot(x - villageU, y - roadStart)).toBeLessThan(3)
     expect(map.collision.isBlockedAt(villageU + 1, y)).toBe(false)
     const forest = new Set<string>(Object.values(TRAIL_BIOME_PIECES).flatMap((pieces) => [...pieces.forest]))

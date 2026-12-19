@@ -140,8 +140,9 @@ export function buildTrailMap(
   for (const { gate, u } of plan.gates) addGate(map, plan, gate, u)
   addFence(map, plan)
   // The inner grass corner on the left of the village road stays clear of the foreground canopy.
-  const signU = plan.villageU - 1.8
-  const signV = plan.laneV + laneTiles + 1.6
+  const signInset = 2.1
+  const signU = plan.villageU - signInset
+  const signV = plan.laneV + laneTiles + signInset
   map.addPieces([[TRAIL_PIECE.villageSign, signU, signV]])
   map.addPieces(decor(plan, walk.areas, signU, signV))
   for (const rect of blockedRects(plan)) map.addCollision(rect)
