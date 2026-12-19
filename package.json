@@ -24,7 +24,7 @@
     "lint:fix": "eslint . --fix && prettier --write .",
     "check:maps": "tsx tools/check-maps.ts",
     "e2e": "playwright test --trace off",
-    "perf": "VITE_DEV_LOGIN=1 pnpm --filter @ff2/client exec vite build --outDir dist-online && tsx e2e/perf-walk.ts",
+    "perf": "VITE_DEV_LOGIN=1 VITE_E2E=1 pnpm --filter @ff2/client exec vite build --outDir dist-online && tsx e2e/perf-walk.ts",
     "art:export": "tsx tools/export-art.ts",
     "audio:export": "tsx tools/export-audio.ts",
     "map:farm": "tsx tools/make-farm-map.ts",

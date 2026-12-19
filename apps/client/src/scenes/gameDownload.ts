@@ -1,7 +1,10 @@
 import versions, { revision } from 'virtual:asset-versions'
 import { syncAssets } from './assetCache'
 
-export const cacheEnabled = import.meta.env.PROD && 'serviceWorker' in navigator && 'caches' in window
+// E2E and perf use disposable browser contexts. Load the assets they actually visit
+// without installing a worker and downloading the full game for every fresh player.
+const scriptedBuild = import.meta.env.MODE !== 'deploy' && import.meta.env.VITE_E2E === '1'
+export const cacheEnabled = import.meta.env.PROD && !scriptedBuild && 'serviceWorker' in navigator && 'caches' in window
 
 // Eager registration can fail in private browsing. Catch even synchronous access failures.
 async function register() {

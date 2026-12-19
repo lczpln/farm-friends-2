@@ -58,7 +58,7 @@ export default defineConfig({
         'pnpm --filter @ff2/client exec vite build --outDir dist-online && ' +
         `pnpm --filter @ff2/client exec vite preview --outDir dist-online --port ${PREVIEW_PORT} --strictPort`,
       port: PREVIEW_PORT,
-      env: { VITE_DEV_LOGIN: '1', GAME_SERVER_PORT: String(E2E_GAME_SERVER_PORT) },
+      env: { VITE_DEV_LOGIN: '1', VITE_E2E: '1', GAME_SERVER_PORT: String(E2E_GAME_SERVER_PORT) },
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },
