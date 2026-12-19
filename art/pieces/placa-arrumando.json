@@ -1,0 +1,204 @@
+{
+ "id": "placa-arrumando",
+ "label": "Placa da porteira — Arrumando a fazenda",
+ "note": "As letras são as duas linhas da fonte placa, pintadas na madeira. As alças se apoiam na travessa da porteira.",
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "density": 2,
+ "footprint": false,
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "A placa pequena usa tinta e sombra chapadas para preservar cada letra da fonte placa na tela do celular."
+  }
+ ],
+ "parts": [
+  {
+   "id": "tabuas",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "124 * $art",
+     "36 * $art",
+     "4 * $art"
+    ],
+    "at": [
+     "14 * $art",
+     "7 * $art",
+     "4 * $art"
+    ]
+   }
+  },
+  {
+   "id": "cordas",
+   "material": "@palha",
+   "shape": {
+    "union": [
+     {
+      "solid": "tube",
+      "r": "2 * $art",
+      "points": [
+       [
+        "-8 * $art",
+        "31 * $art",
+        "-2 * $art"
+       ],
+       [
+        "-8 * $art",
+        "36 * $art",
+        0
+       ],
+       [
+        "-8 * $art",
+        "36 * $art",
+        "5 * $art"
+       ],
+       [
+        "-8 * $art",
+        "25 * $art",
+        "9 * $art"
+       ],
+       [
+        "-8 * $art",
+        "24 * $art",
+        "9 * $art"
+       ]
+      ]
+     },
+     {
+      "solid": "tube",
+      "r": "2 * $art",
+      "points": [
+       [
+        "36 * $art",
+        "31 * $art",
+        "-2 * $art"
+       ],
+       [
+        "36 * $art",
+        "36 * $art",
+        0
+       ],
+       [
+        "36 * $art",
+        "36 * $art",
+        "5 * $art"
+       ],
+       [
+        "36 * $art",
+        "25 * $art",
+        "9 * $art"
+       ],
+       [
+        "36 * $art",
+        "24 * $art",
+        "9 * $art"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "pregos",
+   "material": "@ferro",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       "5 * $art",
+       "4 * $art",
+       "2 * $art"
+      ],
+      "at": [
+       "-8 * $art",
+       "26 * $art",
+       "11 * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "5 * $art",
+       "4 * $art",
+       "2 * $art"
+      ],
+      "at": [
+       "36 * $art",
+       "26 * $art",
+       "11 * $art"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "arrumando",
+   "pixels": {
+    "at": [
+     "14 * $art",
+     "8 * $art",
+     0
+    ],
+    "on": {
+     "part": "tabuas",
+     "face": "front",
+     "line": false
+    },
+    "legend": {
+     "W": "@algodao",
+     "s": "@madeira-escura-2"
+    },
+    "rows": [
+     "..WW.....WWW.....WWW....WW..WW..WW......WW....WW....WW....WW...WWW......WW...",
+     ".WWWW...WWWWW...WWWWW...WWs.WWs.WWW....WWWs..WWWW...WWW...WWs.WWWWW....WWWW..",
+     "WWssWW..WWssWW..WWssWW..WWs.WWs.WWWW..WWWWs.WWssWW..WWWW..WWs.WWssWW..WWssWW.",
+     "WWs.WWs.WWs.WWs.WWs.WWs.WWs.WWs.WWWWs.WWWWs.WWs.WWs.WWWWs.WWs.WWs.WWs.WWs.WWs",
+     "WWWWWWs.WWWW.ss.WWWW.ss.WWs.WWs.WWssWW.sWWs.WWWWWWs.WWssWWWWs.WWs.WWs.WWs.WWs",
+     "WWWWWWs.WWWWs...WWWWs...WWs.WWs.WWs.WWs.WWs.WWWWWWs.WWs.WWWWs.WWs.WWs.WWs.WWs",
+     "WWssWWs.WWssWW..WWssWW..WWs.WWs.WWs..ss.WWs.WWssWWs.WWs..WWWs.WWs.WWs.WWs.WWs",
+     "WWs.WWs.WWs.WWs.WWs.WWs.WWs.WWs.WWs.....WWs.WWs.WWs.WWs...WWs.WWs.WWs.WWs.WWs",
+     "WWs.WWs.WWs.WWs.WWs.WWs.WWWWWWs.WWs.....WWs.WWs.WWs.WWs...WWs.WWWWWss..WWWWss",
+     "WWs.WWs.WWs.WWs.WWs.WWs..WWWWss.WWs.....WWs.WWs.WWs.WWs...WWs..WWWss....WWss.",
+     ".ss..ss..ss..ss..ss..ss...ssss...ss......ss..ss..ss..ss....ss...sss......ss.."
+    ]
+   }
+  },
+  {
+   "id": "a-fazenda",
+   "pixels": {
+    "at": [
+     "14 * $art",
+     "-7 * $art",
+     0
+    ],
+    "on": {
+     "part": "tabuas",
+     "face": "front",
+     "line": false
+    },
+    "legend": {
+     "W": "@algodao",
+     "s": "@madeira-escura-2"
+    },
+    "rows": [
+     "..WW.............WWWWW....WW....WWWWW....WWWWW..WW....WW...WWW......WW...",
+     ".WWWW...........WWWWWWs..WWWW...WWWWWW..WWWWWWs.WWW...WWs.WWWWW....WWWW..",
+     "WWssWW..........WWsssss.WWssWW...sssWWs.WWsssss.WWWW..WWs.WWssWW..WWssWW.",
+     "WWs.WWs.........WWs.....WWs.WWs.....WWs.WWs.....WWWWs.WWs.WWs.WWs.WWs.WWs",
+     "WWWWWWs.........WWWW....WWWWWWs...WWWss.WWWW....WWssWWWWs.WWs.WWs.WWWWWWs",
+     "WWWWWWs.........WWWWs...WWWWWWs..WWWss..WWWWs...WWs.WWWWs.WWs.WWs.WWWWWWs",
+     "WWssWWs.........WWWss...WWssWWs.WWsss...WWsss...WWs..WWWs.WWs.WWs.WWssWWs",
+     "WWs.WWs.........WWss....WWs.WWs.WWs.....WWs.....WWs...WWs.WWs.WWs.WWs.WWs",
+     "WWs.WWs.........WWs.....WWs.WWs.WWWWWW..WWWWWW..WWs...WWs.WWWWWss.WWs.WWs",
+     "WWs.WWs.........WWs.....WWs.WWs..WWWWWs..WWWWWs.WWs...WWs..WWWss..WWs.WWs",
+     ".ss..ss..........ss......ss..ss...sssss...sssss..ss....ss...sss....ss..ss"
+    ]
+   }
+  }
+ ]
+}
