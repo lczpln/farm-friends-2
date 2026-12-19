@@ -29,12 +29,12 @@ export function fireflyOffset(
   phase: number,
   wander: { x: number; y: number },
   wanderMs: number,
+  out: { x: number; y: number },
 ): { x: number; y: number } {
   const turn = ((ms / wanderMs + phase) % 1) * Math.PI * 2
-  return {
-    x: wander.x * (0.7 * Math.sin(turn) + 0.3 * Math.sin(turn * 3 + phase * 5)),
-    y: wander.y * (0.6 * Math.sin(turn * 2 + phase * 7) + 0.4 * Math.cos(turn * 5)),
-  }
+  out.x = wander.x * (0.7 * Math.sin(turn) + 0.3 * Math.sin(turn * 3 + phase * 5))
+  out.y = wander.y * (0.6 * Math.sin(turn * 2 + phase * 7) + 0.4 * Math.cos(turn * 5))
+  return out
 }
 
 /**

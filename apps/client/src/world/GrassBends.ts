@@ -42,9 +42,17 @@ export class GrassBends {
 
   /** Bends each tuft a foot has just walked into. Call every frame with everyone's feet. */
   update(feet: readonly Foot[]): void {
-    for (const tuft of this.tufts) {
+    for (let i = 0; i < this.tufts.length; i++) {
+      const tuft = this.tufts[i]!
       const { x, y } = tuft.sprite
-      const foot = feet.find((at) => footReaches(at.x - x, at.y - y, GRASS_STEP_REACH_TILES))
+      let foot: Foot | undefined
+      for (let j = 0; j < feet.length; j++) {
+        const at = feet[j]!
+        if (footReaches(at.x - x, at.y - y, GRASS_STEP_REACH_TILES)) {
+          foot = at
+          break
+        }
+      }
       if (foot && !tuft.underFoot) this.bend(tuft, foot)
       tuft.underFoot = foot !== undefined
     }

@@ -139,6 +139,7 @@ export class FarmScene extends Phaser.Scene {
   private room: Room | undefined
   /** The sky over the farm, as the room tells it (#304); heard from the moment the seat is taken. */
   private sky: SkyWatch | undefined
+  private readonly grassFeet: Vec2[] = []
   private remoteFarmers: RemoteFarmers | undefined
   /** Friends taking from ripe plots (#191), on the farm room only. */
   private thefts: FarmThefts | undefined
@@ -931,14 +932,15 @@ export class FarmScene extends Phaser.Scene {
     }
     this.crops.update(this.time.now, this.player.sprite.x, this.player.sprite.y)
     this.plots?.holdCan(this.painter.isHolding && this.painter.action === ACTION.water)
-    const feet = [...(this.remoteFarmers?.feet() ?? []), ...this.daniloFeet()]
+    const feet = this.grassFeet
+    feet.length = 1
+    feet[0] = this.player.sprite
+    this.remoteFarmers?.appendFeet(feet)
+    const danilo = this.danilo?.foot()
+    if (danilo) feet.push(danilo)
     this.look.update(deltaMs, this.player.sprite, feet, this.store.now())
     this.soundscape.update(deltaMs, this.store.now(), this.look.lighting.hour.minute)
     this.ui.hud.updateClock(this.look.lighting.hour.minute, this.sky)
-  }
-  private daniloFeet(): { x: number; y: number }[] {
-    const foot = this.danilo?.foot()
-    return foot ? [foot] : []
   }
 }
 

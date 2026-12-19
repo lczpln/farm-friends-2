@@ -300,7 +300,13 @@ export class WorldLighting {
   private updateBloom(lights: number): void {
     // Step with the light map's flames, so a halo and its pool waver together.
     const timeMs = Math.floor(this.scene.time.now / FLICKER_STEP_MS) * FLICKER_STEP_MS
-    for (const light of [...this.lights, ...this.carried]) {
+    this.updateHalos(this.lights, lights, timeMs)
+    this.updateHalos(this.carried, lights, timeMs)
+  }
+
+  private updateHalos(sources: readonly (PlacedLight | CarriedLight)[], lights: number, timeMs: number): void {
+    for (let i = 0; i < sources.length; i++) {
+      const light = sources[i]!
       if (!light.bloom) continue
       light.bloom.setVisible(lights > 0)
       if (lights === 0 || !hasBloom(light.kind)) continue
@@ -319,10 +325,11 @@ export class WorldLighting {
       (last.scrollX !== camera.scrollX || last.scrollY !== camera.scrollY) &&
       (this.drawn > 0 || this.anyLightInView(camera))
     // One number that changes when any carried light moves (a sum of positions, weighted so moves never cancel).
-    const carriedAt = this.carried.reduce(
-      (sum, light, i) => sum + (i + 1) * (light.target.x * 7919 + light.target.y),
-      0,
-    )
+    let carriedAt = 0
+    for (let i = 0; i < this.carried.length; i++) {
+      const { target } = this.carried[i]!
+      carriedAt += (i + 1) * (target.x * 7919 + target.y)
+    }
     const carried = lights > 0 && last.carried !== carriedAt
     const { top, horizon } = this.skyLight
     const sameSky = last.skyTop === top && last.skyHorizon === horizon

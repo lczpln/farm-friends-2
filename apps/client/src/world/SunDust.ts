@@ -29,6 +29,7 @@ interface Mote {
 export class SunDust {
   private readonly motes: Mote[] = []
   private readonly crowns: Phaser.Geom.Rectangle[]
+  private readonly visibleCrowns: Phaser.Geom.Rectangle[] = []
   private readonly buildings: Phaser.Geom.Rectangle[]
 
   constructor(
@@ -56,7 +57,8 @@ export class SunDust {
   update(minute: number): void {
     const golden = goldenShare(minute, SUN_DUST.windows) * this.clearAir
     const ms = this.scene.time.now
-    for (const mote of this.motes) {
+    for (let i = 0; i < this.motes.length; i++) {
+      const mote = this.motes[i]!
       if (ms - mote.bornMs >= mote.lifeMs && !(golden > 0 && this.respawn(mote, ms))) {
         mote.sprite.setVisible(false)
         continue
@@ -75,30 +77,43 @@ export class SunDust {
 
   /** A new life somewhere in a band of light; false when no place was found this frame. */
   private respawn(mote: Mote, ms: number): boolean {
-    const place = this.findPlace()
-    if (!place) return false
+    if (!this.findPlace(mote)) return false
     const lifeMs = between(SUN_DUST.lifeMs)
     // The first motes start part-way through their lives, so they never all rise and fade together.
     const head = mote.bornMs === -Infinity ? Math.random() * lifeMs : 0
-    Object.assign(mote, { bornMs: ms - head, lifeMs, x: place.x, y: place.y })
+    mote.bornMs = ms - head
+    mote.lifeMs = lifeMs
     return true
   }
 
-  private findPlace(): { x: number; y: number } | undefined {
+  private findPlace(mote: Mote): boolean {
     const camera = this.scene.cameras.main
     const view = camera.worldView
     const hudBottom = view.y + SUN_DUST.hudTop / camera.zoom
-    const crowns = this.crowns.filter((crown) => Phaser.Geom.Rectangle.Overlaps(crown, view))
+    let count = 0
+    for (let i = 0; i < this.crowns.length; i++) {
+      const crown = this.crowns[i]!
+      if (Phaser.Geom.Rectangle.Overlaps(crown, view)) this.visibleCrowns[count++] = crown
+    }
     for (let n = 0; n < PLACE_TRIES; n++) {
-      const crown = crowns.length > 0 && Math.random() < SUN_DUST.nearTrees ? crowns[n % crowns.length] : undefined
+      const crown = count > 0 && Math.random() < SUN_DUST.nearTrees ? this.visibleCrowns[n % count] : undefined
       const x = crown ? crown.x + Math.random() * crown.width : view.x + Math.random() * view.width
       const y = crown ? crown.y + Math.random() * crown.height * 0.7 : view.y + Math.random() * view.height
-      if (y < hudBottom || this.buildings.some((building) => building.contains(x, y))) continue
+      if (y < hudBottom || this.overBuilding(x, y)) continue
       // Thicker toward the sun in the upper left (critic r2): from full there to half in the far corner.
       const fromSun = ((x - view.x) / view.width + (y - view.y) / view.height) / 2
       const share = dustBandShare(x, y, SUN_DUST.bandSpacing) * (1 - fromSun / 2)
-      if (crown || Math.random() < share) return { x, y }
+      if (crown || Math.random() < share) {
+        mote.x = x
+        mote.y = y
+        return true
+      }
     }
-    return undefined
+    return false
+  }
+
+  private overBuilding(x: number, y: number): boolean {
+    for (let i = 0; i < this.buildings.length; i++) if (this.buildings[i]!.contains(x, y)) return true
+    return false
   }
 }
