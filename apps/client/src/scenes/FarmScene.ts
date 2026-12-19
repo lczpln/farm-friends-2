@@ -253,7 +253,7 @@ export class FarmScene extends Phaser.Scene {
    */
   private async connect(): Promise<void> {
     const loading = this.loading
-    // Visitar on the friends list names the farm; otherwise one's own (or a dev build's `?visitar=`).
+    // The gate on the trail names the farm; otherwise one's own (or a dev build's `?visitar=`).
     const request = this.entry.visit ? { visit: this.entry.visit } : devFarmRequest(window.location.search)
     const visit = request.visit ?? ''
     let session: FarmSession

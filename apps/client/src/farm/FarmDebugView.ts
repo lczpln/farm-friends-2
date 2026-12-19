@@ -141,8 +141,8 @@ export class FarmDebugView {
     return panel.isSettled ? panel.text : null
   }
 
-  /** A person's button on the friends sheet (accept, refuse, or a friend's Visitar), once the sheet stands still. */
-  friendButton(name: string, which: 'accept' | 'refuse' | 'visit' | 'gift'): { x: number; y: number } | null {
+  /** A person's button on the friends sheet (accept, refuse, or a friend's gift), once the sheet stands still. */
+  friendButton(name: string, which: 'accept' | 'refuse' | 'gift'): { x: number; y: number } | null {
     return this.parts().hud.friendsSheet.buttonOf(name, which)
   }
 

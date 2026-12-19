@@ -5,6 +5,7 @@ import {
   bubbleOf,
   cameraSettled,
   freezeGame,
+  goThroughGate,
   openGame,
   tapTile,
   trailDoor,
@@ -19,6 +20,8 @@ import { befriend, test } from './online'
 
 /** Colyseus reconnects only a room joined at least this long ago (its reconnection.minUptime, 5 s), plus margin. */
 const RECONNECT_MIN_UPTIME_MS = 5_500
+/** The trail can place the friend's gate on the far side of several biomes. */
+const VISIT_TIMEOUT_MS = 300_000
 /** A close code Colyseus reads as a drop worth reconnecting (CloseCode.MAY_TRY_RECONNECT). */
 const MAY_TRY_RECONNECT = 4010
 const stateIs = (page: Page, state: string) =>
@@ -32,16 +35,13 @@ async function tapPoint(page: Page, point: { x: number; y: number } | null) {
 }
 
 /** Taps the Nível medal, the menu's Amigos row and a button on the friend's line, each once it stands still. */
-async function tapFriendButton(page: Page, friend: string, which: 'visit' | 'gift') {
+async function tapFriendGift(page: Page, friend: string) {
   await tapPoint(page, await api(page, () => window.__ff2!.menuPointOnPage('medal')))
   await tapPoint(
     page,
     await (await page.waitForFunction(() => window.__ff2!.menuPointOnPage('friendsRow'))).jsonValue(),
   )
-  const button = await page.waitForFunction(
-    ([name, kind]) => window.__ff2!.friendButtonOnPage(name!, kind as 'visit' | 'gift'),
-    [friend, which],
-  )
+  const button = await page.waitForFunction((name) => window.__ff2!.friendButtonOnPage(name, 'gift'), friend)
   await tapPoint(page, await button.jsonValue())
 }
 
@@ -52,9 +52,10 @@ const FARM_GATE_INSIDE = [12, 33.5] as const
 
 const answered = (page: Page) => page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
 
-test('online: the server keeps the farm, and a friend visits from the friends list, both see each other walk, sends a gift and leaves by the gate', async ({
+test('online: the server keeps the farm, and a friend visits from the trail, both see each other walk, sends a gift and leaves by the gate', async ({
   newFarmer,
 }) => {
+  test.setTimeout(VISIT_TIMEOUT_MS)
   const tag = Math.random().toString(36).slice(2, 6)
   const farmName = `Sitio ${tag}`
   const owner = await newFarmer(`Dona${tag}`, farmName)
@@ -86,14 +87,18 @@ test('online: the server keeps the farm, and a friend visits from the friends li
   await tapPoint(owner, await api(owner, () => window.__ff2!.menuPointOnPage('clock')))
   await owner.waitForFunction(() => !window.__ff2!.weatherPanelText())
 
-  // A friend (#165) visits from the friends list (#166): the Nível medal, Amigos, Visitar on the owner's line.
+  // A friend (#165) walks through their own gate and then the owner's on the trail (#457).
   const visitor = await newFarmer(`Visita${tag}`, `Outro ${tag}`)
   await befriend(visitor, owner, `Dona${tag}`, `Visita${tag}`)
   // The owner is told who came and who left (#169); watched from before, as the notice fades by itself.
   const noticeOnOwner = (text: string) => owner.waitForFunction((shown) => window.__ff2!.noticeText() === shown, text)
   const arrived = noticeOnOwner(`Visita${tag} está na sua fazenda`)
-  const visitorErrors = await openGame(visitor)
-  await tapFriendButton(visitor, `Dona${tag}`, 'visit')
+  const visitorErrors = await openGame(visitor, startingAt(...FARM_GATE_INSIDE))
+  await goThroughGate(visitor, FARM_GATE_INSIDE, FARM_GATE)
+  await sceneIs(visitor, 'trail')
+  await visitor.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
+  const entrance = await trailDoor(visitor, gateDoorOf(farmName))
+  await goThroughGate(visitor, entrance.near, entrance.door, 'visit')
   await arrived
   await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 1)
   // The visitor's own farm closed and the friend's opened: the check reads the new farm once it is in, and the
@@ -107,7 +112,7 @@ test('online: the server keeps the farm, and a friend visits from the friends li
   await walkTo(visitor, 16.5, 25.5)
   await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 1)
 
-  // A visitor only walks, fishes and takes: the friend's own plot (the radish the owner planted, still dry) shows its
+  // The visitor cannot tend the owner's crops: the friend's own plot (the radish the owner planted, still dry) shows its
   // one bubble locked, from the room's view of it and not the visitor's own doc (#439); the same scene restarted from
   // the visitor's own farm, so nothing of that farm's plots may survive in it.
   await walkTo(visitor, 16.5, 19.5)
@@ -148,7 +153,7 @@ test('online: the server keeps the farm, and a friend visits from the friends li
   const ownerHad = await units(owner)
   const visitorHad = await units(visitor)
   const told = owner.waitForFunction((text) => window.__ff2!.noticeText() === text, `Visita${tag} te mandou 2`)
-  await tapFriendButton(visitor, `Dona${tag}`, 'gift')
+  await tapFriendGift(visitor, `Dona${tag}`)
   await tapPoint(visitor, await (await visitor.waitForFunction(() => window.__ff2!.bagCellOnPage(0))).jsonValue())
   await tapPoint(
     visitor,

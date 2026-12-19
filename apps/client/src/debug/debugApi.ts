@@ -113,8 +113,8 @@ export interface DebugApi {
   menuPointOnPage(which: 'medal' | 'friendsRow' | 'clock'): ScreenPoint | null
   /** The weather panel's rows as shown (#306), null while it is closed or still moving. */
   weatherPanelText(): string[][] | null
-  /** A person's button on the friends sheet (accept, refuse, a friend's Visitar), null until it stands still. */
-  friendButtonOnPage(name: string, which: 'accept' | 'refuse' | 'visit' | 'gift'): ScreenPoint | null
+  /** A person's button on the friends sheet (accept, refuse, a friend's gift), null until it stands still. */
+  friendButtonOnPage(name: string, which: 'accept' | 'refuse' | 'gift'): ScreenPoint | null
   /** A plank of the gift paper over the Bolsa (#195), null while it is closed. */
   giftButtonOnPage(which: 'less' | 'more' | 'all' | 'send'): ScreenPoint | null
   perfReset(): void

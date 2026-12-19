@@ -1888,7 +1888,7 @@ describe('friends', () => {
   const listOf = async (cookie: string) =>
     (await (await post(FRIEND_ROUTES.list, cookie, undefined, 'GET')).json()) as FriendList
 
-  it('lets a player visit only the farm of an accepted friend (production rule), a dev build any farm', async () => {
+  it('refuses visits without friendship or away from the right gate, but permits dev visits', async () => {
     const owner = await newFarmer('Anita', 'Sítio da Anita')
     const guest = await newFarmer('Beto', 'Sítio do Beto')
     routeFlags.allowVisits = false
@@ -1901,9 +1901,16 @@ describe('friends', () => {
       await ask(guest.cookie, FRIEND_ROUTES.request, 'Anita')
       expect(await visitStatus(guest.cookie, 'sitio da anita')).toBe(403)
       await ask(owner.cookie, FRIEND_ROUTES.accept, 'Beto')
-      // Friends visit each other's farm, and a name that is no farm is not found.
-      expect(await visitStatus(guest.cookie, 'sitio da anita')).toBe(200)
-      expect(await visitStatus(owner.cookie, 'sitio do beto')).toBe(200)
+      const doc = store.getPlayer(guest.id)!
+      expect(await visitStatus(guest.cookie, 'sitio do beto')).toBe(200)
+      for (const mapId of [MAP_ID.farm, MAP_ID.village, MAP_ID.mine, MAP_ID.trail]) {
+        doc.location = { mapId, x: 0, y: 0 }
+        const refused = await post(FARM_ROOM_JOIN_PATH, guest.cookie, { visit: 'sitio da anita' })
+        expect(refused.status).toBe(403)
+        expect(await refused.json()).toEqual({ error: 'fora-da-porteira' })
+      }
+      doc.location.spawn = gateSpawnOf('Outra fazenda')
+      expect(await visitStatus(guest.cookie, 'sitio da anita')).toBe(403)
       expect(await visitStatus(guest.cookie, 'sitio que nao existe')).toBe(404)
     } finally {
       routeFlags.allowVisits = true
@@ -2398,8 +2405,8 @@ describe('trail rooms (#337)', () => {
 
       const buildTrail = await loadTrailMapBuilder()
       /** Seats Lu on her trail standing at `at` (a blocked point puts her at her own gate). */
-      const joinTrail = async (at: { x: number; y: number }) => {
-        store.getPlayer(lu.id)!.location = { mapId: MAP_ID.trail, ...at }
+      const joinTrail = async (at?: { x: number; y: number }) => {
+        if (at) store.getPlayer(lu.id)!.location = { mapId: MAP_ID.trail, ...at }
         const reply = (await (await post(TRAIL_ROOM_JOIN_PATH, lu.cookie, {})).json()) as TrailSeatReply
         expect(isTrailSeatReply(reply)).toBe(true)
         const room = await new Client(`${url}${ROOMS_WS_PATH}`).consumeSeatReservation(reply.seat as SeatReservation)
@@ -2452,7 +2459,32 @@ describe('trail rooms (#337)', () => {
       expect(store.getPlayer(lu.id)!.location).toEqual({
         mapId: MAP_ID.trail,
         ...first.map.spawns.get(gateSpawnOf('Sítio da Bia trilha'))!,
+        spawn: gateSpawnOf('Sítio da Bia trilha'),
       })
+      routeFlags.allowVisits = false
+      try {
+        const visit = await joinRoom(lu.cookie, 'sitio da bia trilha')
+        const exit = inbox<TravelReply>(visit, TRAVEL_MSG.traveled)
+        visit.send(TRAVEL_MSG.travel, { door: 'porteira' })
+        expect(await exit.next()).toEqual({ door: 'porteira', mapId: MAP_ID.trail })
+        await visit.leave()
+        const { room: back, map: returnMap } = await joinTrail()
+        await until(() => stateOf(back).farmers?.size === 1)
+        expect((await post(FARM_ROOM_JOIN_PATH, lu.cookie, { visit: 'Sítio da Bia trilha' })).status).toBe(403)
+        // No cooldown: stepping back through the same gate authorizes a new visit immediately.
+        const seats = matchMaker.getLocalRoomById(back.roomId).state as unknown as RoomState
+        Object.assign(seats.farmers.get(back.sessionId)!, doorOf(returnMap, biaDoor))
+        const again = inbox<TravelReply>(back, TRAVEL_MSG.traveled)
+        back.send(TRAVEL_MSG.travel, { door: biaDoor })
+        expect(await again.next()).toEqual({ door: biaDoor, mapId: MAP_ID.farm, visit: 'Sítio da Bia trilha' })
+        await back.leave()
+        const secondVisit = await joinRoom(lu.cookie, 'Sítio da Bia trilha')
+        await until(() => stateOf(secondVisit).farmers?.has(secondVisit.sessionId))
+        expect(stateOf(secondVisit).farmName).toBe('Sítio da Bia trilha')
+        await secondVisit.leave()
+      } finally {
+        routeFlags.allowVisits = true
+      }
       // A suggested neighbour's gate has a door, but only for a friend request: going in is refused (Lucas).
       const suggested = first.gates.find((gate) => gate.kind === TRAIL_GATE_KIND.suggested)!
       const strangerDoor = gateDoorOf(suggested.farm)

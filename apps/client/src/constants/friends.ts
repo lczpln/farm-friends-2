@@ -45,7 +45,7 @@ export const FRIENDS_SHEET = {
   listGap: atDensity(FRIENDS_SHEET_ART.listGap),
   /** A person's line; a section's heading is shorter. */
   line: atDensity(FRIENDS_SHEET_ART.line),
-  /** A friend's line is taller (#166): their head, the name over the farm's name, and the Visitar button; heads keep
+  /** A friend's line is taller (#166): their head, the name over the farm's name, and the gift button; heads keep
    * room between them (critic r1). */
   friendLine: atDensity(27),
   /** Between the name and the farm's name under it. */
@@ -147,8 +147,6 @@ export const FRIENDS_ICON = {
   /** A request: a letter, received or sent. */
   request: 'carta',
   friend: 'coracao',
-  /** Visitar (#166): a cream arrow, "go there" (the back button's twin, which reads on wood; critic r1). */
-  visit: 'seta-direita',
   /** Presentear (#195): a wrapped box. */
   gift: 'presente',
 } as const
