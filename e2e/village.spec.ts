@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 import {
   BY_THE_MAILBOX,
+  cameraSettled,
   E2E_HOUR,
   goThroughGate,
   openGame,
@@ -10,6 +11,7 @@ import {
   trailDoor,
   TRAIL_HOME_DOOR,
   TRAIL_VILLAGE_DOOR,
+  walkTo,
 } from './game'
 import { test } from './online'
 
@@ -52,6 +54,14 @@ test('online: the farm gate leads out to the trail, its road to one shared villa
   // The village loads behind the loading hen on her straw bar, who leaves once it is in.
   expect(await lu.evaluate(() => window.__ff2entry!.hensShown())).toBeGreaterThan(hensBefore)
   await expect.poll(() => lu.evaluate(() => window.__ff2entry!.hen())).toBeNull()
+
+  // Tap the trunk of the pine at (28, 38) in vila.tmj. Village trees are scenery (#458).
+  await walkTo(lu, 31, 38)
+  await cameraSettled(lu)
+  const pine = await lu.evaluate(() => window.__ff2world!.tileToPage(27, 37))
+  await lu.mouse.click(pine.x, pine.y)
+  expect(await lu.evaluate(() => window.__ff2world!.bubbleActions())).toEqual(['walk'])
+
   await goThroughGate(bia, FARM_GATE.near, FARM_GATE.door)
   await sceneIs(bia, 'trail')
   await bia.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
