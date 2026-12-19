@@ -107,6 +107,7 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
     mineOpenedAt: null,
     mine: { ...(doc.mine as object), deepest: (doc.mine as { floor: number }).floor },
   }),
+  27: (doc) => ({ ...doc, gifts: { ...(doc.gifts as object), waiting: [] } }),
 }
 
 /**

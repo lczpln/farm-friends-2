@@ -16,6 +16,8 @@ import {
   type HarvestYield,
 } from '../farming/plots'
 import { tillArea, waterArea, type AreaCell } from '../farming/workArea'
+import { openGift } from '../social/gifts'
+import type { ReadMail } from '../mail/readMail'
 import { deliverLetters, readLetter } from '../mail/letters'
 import { queueMineLetter } from '../mine/mineEntrance'
 import { storeInChest, storeMatchingInChest, takeOutOfChest } from '../inventory/chest'
@@ -39,6 +41,7 @@ import { FARM_COMMAND, type FarmCommand } from './farmCommand'
 
 /** What running a command did, for the caller's sound and motion. The doc itself is the state. */
 export interface CommandOutcome {
+  readMail?: ReadMail
   refusal: FarmRefusal | null
   harvest?: HarvestYield
   /** Réis the shipping box paid while settling. */
@@ -168,8 +171,15 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return outcome(storeInSilo(ctx.doc, command.portions))
     case FARM_COMMAND.ordenhar:
       return outcome(milkAnimal(ctx.doc, command.animal))
-    case FARM_COMMAND.readLetter:
-      return outcome(readLetter(ctx.doc, command.id, ctx.now) ? null : FARM_REFUSAL.noLetter)
+    case FARM_COMMAND.openGift: {
+      const mail = openGift(ctx.doc, command.id, ctx.now)
+      return typeof mail === 'string' ? outcome(mail) : { refusal: null, readMail: mail }
+    }
+    case FARM_COMMAND.readLetter: {
+      const letter = ctx.doc.mailbox.find((entry) => entry.id === command.id)
+      if (!letter || !readLetter(ctx.doc, command.id, ctx.now)) return outcome(FARM_REFUSAL.noLetter)
+      return { refusal: null, readMail: { ...letter, readAt: ctx.now } }
+    }
     case FARM_COMMAND.guardarNoBau:
       return outcome(storeInChest(ctx.doc, command.index))
     case FARM_COMMAND.pegarDoBau:

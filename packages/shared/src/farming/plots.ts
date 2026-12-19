@@ -118,6 +118,7 @@ export const FARM_REFUSAL = {
   noMilk: 'no-milk',
   /** The mailbox keeps no letter by that id (#289). */
   noLetter: 'no-letter',
+  noGift: 'no-gift',
   /** The Baú or the Bolsa has no stack at that place (#410). */
   noStack: 'sem-pilha',
   /** The Baú has no room for any of the stack (#410). */

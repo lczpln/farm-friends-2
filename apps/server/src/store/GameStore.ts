@@ -1,4 +1,11 @@
-import type { PlayerDoc, PlayerId, VersionedDoc } from '@ff2/shared'
+import {
+  MAIL_PAGE_SIZE,
+  type MailPage,
+  type ReadMail,
+  type PlayerDoc,
+  type PlayerId,
+  type VersionedDoc,
+} from '@ff2/shared'
 
 /** What the store loads at boot. Docs are already upgraded to the current version. */
 export interface StoreSnapshot {
@@ -7,7 +14,12 @@ export interface StoreSnapshot {
 }
 
 /** What one flush writes: copies of every doc changed since the previous flush. */
+export interface MailCursor {
+  readAt: number
+  id: string
+}
 export interface StoreChanges {
+  mail?: { playerId: PlayerId; mail: ReadMail }[]
   players: PlayerDoc[]
   worldDocs: Record<string, VersionedDoc>
 }
@@ -15,6 +27,7 @@ export interface StoreChanges {
 /** Durable storage behind the store. The store never talks to the database itself. */
 export interface StorePersistence {
   loadAll: () => Promise<StoreSnapshot>
+  readMail?: (id: PlayerId, before?: MailCursor) => Promise<ReadMail[]>
   save: (changes: StoreChanges) => Promise<void>
 }
 
@@ -24,6 +37,7 @@ export interface StorePersistence {
  * database on an action, and rooms read and change docs only through this store.
  */
 export class GameStore {
+  private readonly pendingMail = new Map<PlayerId, ReadMail[]>()
   private readonly players = new Map<PlayerId, PlayerDoc>()
   private readonly worldDocs = new Map<string, VersionedDoc>()
   private readonly dirtyPlayers = new Set<PlayerId>()
@@ -59,6 +73,27 @@ export class GameStore {
 
   markPlayerDirty(...ids: PlayerId[]): void {
     for (const id of ids) this.dirtyPlayers.add(id)
+  }
+
+  archive(id: PlayerId, entry: ReadMail): void {
+    const waiting = this.pendingMail.get(id) ?? []
+    waiting.push(entry)
+    this.pendingMail.set(id, waiting)
+    this.markPlayerDirty(id)
+  }
+
+  async readMail(id: PlayerId, before?: MailCursor): Promise<MailPage> {
+    // Copy before awaiting SQL. A concurrent flush may remove these from memory or return them in both sets.
+    const pending =
+      this.pendingMail
+        .get(id)
+        ?.filter((m) => !before || m.readAt < before.readAt || (m.readAt === before.readAt && m.id < before.id)) ?? []
+    const stored = (await this.persistence.readMail?.(id, before)) ?? []
+    const unique = new Map([...pending, ...stored].map((m) => [m.id, m]))
+    const sorted = [...unique.values()].sort((a, b) => b.readAt - a.readAt || (a.id < b.id ? 1 : -1))
+    const entries = sorted.slice(0, MAIL_PAGE_SIZE)
+    const last = entries.at(-1)
+    return { entries, next: last && sorted.length > entries.length ? last.readAt + ':' + last.id : null }
   }
 
   getWorldDoc<Doc extends VersionedDoc>(key: string): Doc | undefined {
@@ -97,7 +132,14 @@ export class GameStore {
 
   private async load(): Promise<void> {
     const snapshot = await this.persistence.loadAll()
-    for (const doc of snapshot.players) this.players.set(doc.id, doc)
+    for (const doc of snapshot.players) {
+      this.players.set(doc.id, doc)
+      for (const letter of doc.mailbox) {
+        if (letter.readAt !== null) this.archive(doc.id, { ...letter, readAt: letter.readAt })
+      }
+      doc.mailbox = doc.mailbox.filter((letter) => letter.readAt === null)
+    }
+    if (this.pendingMail.size) await this.flush()
     for (const [key, doc] of Object.entries(snapshot.worldDocs)) this.worldDocs.set(key, doc)
   }
 
@@ -119,8 +161,16 @@ export class GameStore {
       if (doc) changes.worldDocs[key] = structuredClone(doc)
     }
 
+    const batch = new Map([...this.pendingMail].map(([id, mail]) => [id, mail.length]))
+    if (batch.size)
+      changes.mail = [...this.pendingMail].flatMap(([playerId, entries]) => entries.map((mail) => ({ playerId, mail })))
     try {
       await this.persistence.save(changes)
+      for (const [id, count] of batch) {
+        const entries = this.pendingMail.get(id)!
+        entries.splice(0, count)
+        if (!entries.length) this.pendingMail.delete(id)
+      }
     } catch (error) {
       for (const id of playerIds) this.dirtyPlayers.add(id)
       for (const key of worldKeys) this.dirtyWorldDocs.add(key)

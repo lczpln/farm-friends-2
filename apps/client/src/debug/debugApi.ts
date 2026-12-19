@@ -33,7 +33,7 @@ export interface DebugApi {
   /** Tio Cedinho's tour (#137): the step whose box shows (null when none), the hand, the Pular button on the page. */
   tour(): { step: string | null; hand: boolean; skipOnPage: ScreenPoint | null }
   /** The mailbox (#289): its flag and balloon say a letter waits, the Bolsa wears the envelope, a letter is open. */
-  mailbox(): { letterWaits: boolean; sheetOpen: boolean }
+  mailbox(): { letterWaits: boolean; sheetOpen: boolean; giftReady: boolean; giftWaits: boolean }
   lastAction(): { target: string; action: string } | null
   /** The ground at a cell: its terrain (undefined on a border) and whether it is watered. */
   /** water: SoilWater (0 dry, 1 drying, 2 wet). */

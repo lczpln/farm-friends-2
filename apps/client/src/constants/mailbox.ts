@@ -12,6 +12,7 @@ export const MAILBOX = {
   frames: { flagDown: 'caixa-correio', flagUp: 'caixa-correio_carta' },
   balloon: {
     icon: 'carta-balao',
+    gift: 'presente',
     /** Where the balloon's tail ends in its 32 px icon cell (a share of its height). */
     iconBottom: 28 / 32,
     /** Its tail stands this far over the mailbox's top. */
@@ -77,6 +78,12 @@ export const LETTER_LOOK = {
   list: {
     /** Rows per page; the paper fits the rows shown, never fewer than `minRows` (critic, #289 r1). */
     rows: 4,
+    switchMs: 150,
+    tabScale: 0.9,
+    pipMaxWidth: atDensity(15),
+    pipRadius: atDensity(4.5),
+    stampAngle: -6,
+    stampColour: 0x905132,
     minRows: 3,
     /** Each row is a light ink band, a tap target, this much shorter than the row so bands never touch. */
     rowShade: { alpha: 0.08, gap: atDensity(2) },
@@ -123,7 +130,15 @@ export const LETTER_TEXT = {
   and: ' e ',
   listTitle: 'Cartas',
   plainLine: 'Uma carta pra você.',
-  empty: 'Nenhuma carta ainda.',
+  inbox: 'Caixa de entrada',
+  archive: 'Lidas',
+  empty: 'Nada novo no correio',
+  emptyRead: 'Nada lido ainda',
+  failed: 'Não deu pra abrir as cartas',
+  gift: (from: string) => 'Presente de ' + from,
+  from: (name: string) => 'De ' + name,
+  collected: 'Coletado',
+  stamp: (date: string) => 'Coletado em ' + date,
 } as const
 
 const UNLOCK_NEWS: Readonly<Record<BuildingUnlock, string>> = {

@@ -153,8 +153,10 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
       auth,
       steps: new StepBudget(this.deps.now()),
       traveled: false,
-      stopNotices: this.deps.notices.connect(
-        auth.playerId,
+      stopNotices: this.deps.notices.connectPlayer(
+        doc,
+        this.deps.store,
+        this.deps.now(),
         (type, message) => client.send(type, message),
         () => this.sendDoc(client, doc),
       ),

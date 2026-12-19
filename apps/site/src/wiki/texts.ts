@@ -391,7 +391,8 @@ export const VILLAGE = {
     `Pegar da plantação de amigo: segure ${take} segundos sem se mexer. Leva ${units} unidade da colheita pronta, e o dono pode te pegar no ato.`,
   theftLimits: (thief: number, victim: number, days: number): string =>
     `Cada um pega até ${thief} vezes por dia e sofre até ${victim}. Quem chegou agora fica protegido por ${days} dias.`,
-  gifts: (perDay: number): string => `Presentes pra amigos: até ${perDay} por dia.`,
+  gifts: (perDay: number): string =>
+    `Presentes pra amigos: até ${perDay} por dia. O presente espera no correio até você abrir. Se a Bolsa estiver cheia, libere espaço e tente de novo.`,
   whoTitle: 'Quem é quem',
   whoHead: ['Quem', 'O que faz'],
   daniloName: 'Danilo',

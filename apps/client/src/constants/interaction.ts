@@ -57,8 +57,9 @@ export const ACTION = {
   /** Pay the garden sign by the gate: the fence grows a step (#139). */
   growGarden: 'grow-garden',
   /** Open the newest unread letter in the mailbox (#289). */
+  openGift: 'open-gift',
   readLetter: 'read-letter',
-  /** The kept letters, when every one is read (#289). */
+  /** The inbox and archive, even while mail is waiting (#437). */
   letters: 'letters',
   /** Open the Baú beside the house: the Bolsa and the Baú as two tabs (#410). */
   chest: 'chest',
@@ -134,7 +135,7 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   /** Tia Lurdinha's seed crate by the gate (#135): seeds at any hour. */
   'piece:caixote_sementes': [ACTION.crateBuy],
   /** The mailbox by the house (#289): "Ler" while a letter is unread, else "Cartas" (FarmTouch keeps the one that fits). */
-  'piece:caixa-correio': [ACTION.readLetter, ACTION.letters],
+  'piece:caixa-correio': [ACTION.openGift, ACTION.readLetter, ACTION.letters],
   /** The Baú beside the farmhouse door (#410): the owner's own; a visitor sees its bubble locked. */
   [`piece:${FARM_PIECE.chest}`]: [ACTION.chest],
   /** The garden sign by the gate (#139): tapped like any thing, its bubble pays the fence's next step. */
@@ -178,6 +179,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   visit: 'Visitar',
   befriend: 'Adicionar',
   'grow-garden': 'Aumentar',
+  'open-gift': 'Abrir',
   'read-letter': 'Ler',
   letters: 'Cartas',
   chest: 'Abrir',
@@ -231,6 +233,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   visit: 'seta-direita',
   befriend: 'amigos',
   'grow-garden': 'cerca',
+  'open-gift': 'presente',
   'read-letter': 'carta',
   letters: 'carta',
   chest: 'bau',

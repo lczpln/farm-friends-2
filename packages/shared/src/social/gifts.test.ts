@@ -4,8 +4,17 @@ import { defaultStarterLook } from '../account/characterLook'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { addItem, countOf } from '../inventory/inventory'
 import { fillBag } from '../inventory/testBag'
-import { checkGift, checkGiftRoom, GIFT_REFUSAL, giftsLeft, receiveGift, sendGift } from './gifts'
+import { checkGift, GIFT_REFUSAL, giftsLeft, openGift, sendGift } from './gifts'
 
+const box = (i: number) => ({
+  ...TOMATO,
+  qty: 5,
+  id: String(i),
+  fromId: 'sender' + Math.floor(i / 5),
+  fromName: 'Iara',
+  sentAt: NOW,
+  toldAt: null,
+})
 const NOW = Date.UTC(2026, 11, 17, 15)
 const DAY_MS = 86_400_000
 const TOMATO = { itemId: 'tomate', quality: 2 }
@@ -28,7 +37,18 @@ describe('gifts between friends (#195)', () => {
     const friend = doc('b')
     addItem(sender.inventory, TOMATO.itemId, 7, TOMATO.quality)
     expect(sendGift(sender, { ...TOMATO, qty: 5 }, NOW)).toBeNull()
-    receiveGift(friend, { ...TOMATO, qty: 5 })
+    friend.gifts.waiting.push(box(1))
+    expect(countOf(friend.inventory, 'tomate', 2)).toBe(0)
+    expect(openGift(friend, '1', NOW + 1)).toMatchObject({
+      kind: 'gift',
+      fromName: 'Iara',
+      itemId: 'tomate',
+      qty: 5,
+      quality: 2,
+      readAt: NOW + 1,
+    })
+    expect(friend.gifts.waiting).toEqual([])
+    expect(openGift(friend, '1', NOW + 2)).toBe('no-gift')
     expect(countOf(sender.inventory, 'tomate', 2)).toBe(2)
     expect(countOf(friend.inventory, 'tomate', 2)).toBe(5)
     expect(giftsLeft(sender, NOW)).toBe(GIFT.perSenderDay - 1)
@@ -47,12 +67,17 @@ describe('gifts between friends (#195)', () => {
     expect(giftsLeft(sender, NOW)).toBe(GIFT.perSenderDay)
   })
 
-  it("refuses a gift the friend's full Bolsa cannot take (#410)", () => {
+  it('keeps every waiting gift when even one unit would not fit', () => {
     const friend = doc('b')
     fillBag(friend)
-    expect(checkGiftRoom(friend, { ...TOMATO, qty: 1 })).toBe(GIFT_REFUSAL.friendBagFull)
     friend.inventory[0] = { ...TOMATO, qty: 98 }
-    expect(checkGiftRoom(friend, { ...TOMATO, qty: 1 })).toBeNull()
+    for (let i = 0; i < 30; i++) friend.gifts.waiting.push(box(i))
+    const before = JSON.parse(JSON.stringify(friend))
+    expect(openGift(friend, '0', NOW)).toBe('bag-full')
+    expect(friend).toEqual(before)
+    friend.inventory[0]!.qty = 94
+    expect(openGift(friend, '0', NOW)).toMatchObject({ qty: 5 })
+    expect(friend.gifts.waiting).toHaveLength(29)
   })
 
   it('allows five gifts a Brasília day, again the next day', () => {

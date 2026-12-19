@@ -6,7 +6,7 @@
  *   columns are mirrors of the doc, refreshed by the same flush, never read back into the game.
  * - friendships, friend_invites: social graph, written when it changes (not game state).
  */
-import type { CharacterLook, PlayerDoc, VersionedDoc, WeatherHour } from '@ff2/shared'
+import type { CharacterLook, PlayerDoc, ReadMail, VersionedDoc, WeatherHour } from '@ff2/shared'
 import { sql } from 'drizzle-orm'
 import {
   check,
@@ -131,3 +131,22 @@ export const weatherHours = pgTable('weather_hours', {
   hour: integer('hour').primaryKey(),
   data: jsonb('data').$type<WeatherHour>().notNull(),
 })
+
+/** Archived only in the same transaction that removes it from the player's inbox. */
+export const readMail = pgTable(
+  'read_mail',
+  {
+    playerId: text('player_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    id: text('id').notNull(),
+    kind: text('kind').$type<ReadMail['kind']>().notNull(),
+    entry: jsonb('entry').$type<Record<string, unknown>>().notNull(),
+    receivedAt: timestamp('received_at', { withTimezone: true }).notNull(),
+    readAt: timestamp('read_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.playerId, t.id] }),
+    index('read_mail_page').on(t.playerId, t.readAt.desc(), t.id.desc()),
+  ],
+)

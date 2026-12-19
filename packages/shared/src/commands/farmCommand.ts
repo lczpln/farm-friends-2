@@ -44,6 +44,7 @@ export const FARM_COMMAND = {
   ordenhar: 'ordenhar',
   /** Opens a letter from the mailbox (#289): it counts as read. */
   readLetter: 'readLetter',
+  openGift: 'openGift',
   /** Moves the Bolsa's stack at `index` into the Baú beside the house (#410). */
   guardarNoBau: 'guardarNoBau',
   /** Moves the Baú's stack at `index` into the Bolsa (#410). */
@@ -237,6 +238,7 @@ export type PlayerCommand =
   | MoveCommand
   | StoreInSiloCommand
   | ReadLetterCommand
+  | { type: typeof FARM_COMMAND.openGift; id: string }
   | ChestMoveCommand
   | StoreMatchingCommand
 /** Everything that changes a doc, the server's own commands included. */
@@ -334,6 +336,7 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     }
     case FARM_COMMAND.guardarNoSilo:
       return isQty(raw.portions) ? { type: raw.type, portions: raw.portions } : null
+    case FARM_COMMAND.openGift:
     case FARM_COMMAND.readLetter:
       return isId(raw.id) ? { type: raw.type, id: raw.id } : null
     case FARM_COMMAND.guardarNoBau:

@@ -258,8 +258,10 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       traveled: false,
       lastSeq: 0,
       replaced: false,
-      stopNotices: this.deps.notices.connect(
-        auth.playerId,
+      stopNotices: this.deps.notices.connectPlayer(
+        doc,
+        this.deps.store,
+        this.deps.now(),
         (type, message) => client.send(type, message),
         () => this.sendDoc(client, doc),
       ),
@@ -286,6 +288,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
    * and the farmer stands still meanwhile. A replaced owner seat, or one that went through a door, ends at once.
    */
   override onDrop(client: FarmClient, code?: number): void {
+    client.userData?.stopNotices()
     if (client.userData?.replaced || client.userData?.traveled) return
     // The browser closed or left the page: nobody comes back on this seat, so others stop seeing the farmer now.
     if (code === CloseCode.GOING_AWAY) return
@@ -303,7 +306,16 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const farmer = this.state.farmers.get(client.sessionId)
     if (farmer?.owner) this.ownerReconnection = undefined
     const doc = farmer?.owner ? this.farm.doc : this.deps.store.getPlayer(client.userData!.auth.playerId)
-    if (doc) this.sendDoc(client, doc)
+    if (doc) {
+      client.userData!.stopNotices = this.deps.notices.connectPlayer(
+        doc,
+        this.deps.store,
+        this.deps.now(),
+        (type, message) => client.send(type, message),
+        () => this.sendDoc(client, doc),
+      )
+      this.sendDoc(client, doc)
+    }
   }
 
   override onLeave(client: FarmClient): void {
@@ -611,6 +623,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const { outcome, applied } = executeFarmCommand(this.farm, command, this.deps.now(), seq, this.deps.random)
     if (outcome.refusal) return outcome
     this.deps.store.markPlayerDirty(this.ownerId)
+    if (outcome.readMail) this.deps.store.archive(this.ownerId, outcome.readMail)
     if (outcome.grown) this.grew(outcome.grown)
     if (outcome.fell) this.grew(outcome.fell)
     if (outcome.planted !== undefined) this.grew([outcome.planted])

@@ -305,7 +305,6 @@ export class TrailScene extends Phaser.Scene {
       room,
       (text, icon) => this.hud.notify(this.toast, text, icon),
       (id) => this.audio.play(id),
-      () => this.bag.pulseButton(),
     )
     // A gift (#195) or a reconnect: the room sends the doc again.
     onRoomMessage<DocMessage>(room, FARM_MSG.doc, (message) => {

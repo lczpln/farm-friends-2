@@ -783,12 +783,12 @@ describe('farm room', () => {
         expect(doc.pendingLetters).toEqual([])
         const id = doc.mailbox[0]!.id
         room.send(FARM_MSG.command, { seq: 1, command: { type: 'readLetter', id } })
-        while (doc.mailbox[0]!.readAt === null) await applied.next()
+        while (doc.mailbox.length) await applied.next()
         await room.leave()
         await new Promise((r) => setTimeout(r, 200))
 
         // Far from the mailbox, a letter is not opened.
-        doc.mailbox[0]!.readAt = null
+        expect((await store.readMail(doc.id)).entries[0]?.id).toBe(id)
         doc.location = { mapId: 'farm', x: mailbox.position.x + 8, y: mailbox.position.y + 8 }
         const third = await join()
         room = third.room
@@ -1999,7 +1999,60 @@ describe('friends', () => {
     await caioFarm.leave()
   })
 
-  it('moves a gift from one Bolsa to a friend at once, both screens told, five a day, friends only (#195)', async () => {
+  it('announces offline gifts once, then only the owner collects at the mailbox', async () => {
+    const sender = await newFarmer('Fabi', 'Sitio da Fabi')
+    const owner = await newFarmer('Irene', 'Sitio da Irene')
+    await ask(sender.cookie, FRIEND_ROUTES.request, 'Irene')
+    await ask(owner.cookie, FRIEND_ROUTES.accept, 'Fabi')
+    store.getPlayer(sender.id)!.inventory = [{ itemId: 'tomate', quality: 1, qty: 5 }]
+    const doc = store.getPlayer(owner.id)!
+    doc.inventory = Array.from({ length: 20 }, () => ({ itemId: 'milho', quality: 1, qty: 99 }))
+    for (let i = 0; i < 2; i++) {
+      expect(
+        (await post(FRIEND_ROUTES.gift, sender.cookie, { name: 'Irene', itemId: 'tomate', quality: 1, qty: 2 })).status,
+      ).toBe(200)
+    }
+    expect(doc.gifts.waiting.map((g) => g.toldAt)).toEqual([null, null])
+    const mailbox = world.map.pieces.find((piece) => piece.piece === FARM_PIECE.mailbox)!
+    doc.location = { mapId: 'farm', x: mailbox.position.x + 1, y: mailbox.position.y + 1 }
+    const box = doc.gifts.waiting[0]!
+    const room = await joinRoom(owner.cookie)
+    const waiting = inbox<{ count: number }>(room, SOCIAL_MSG.giftsWaiting)
+    expect(await waiting.next()).toEqual({ count: 2 })
+    expect(doc.gifts.waiting.every((g) => g.toldAt !== null)).toBe(true)
+    const told = box.toldAt
+    await room.leave()
+    const again = await joinRoom(owner.cookie)
+    const secondNotice = inbox<{ count: number }>(again, SOCIAL_MSG.giftsWaiting)
+    const first = await inbox<DocMessage>(again, FARM_MSG.doc).next()
+    expect(first.doc.gifts.waiting[0]!.toldAt).toBe(told)
+    const visitor = await joinRoom(sender.cookie, 'Sitio da Irene')
+    const visitorRefused = inbox<RefusedMessage>(visitor, FARM_MSG.refused)
+    const command = { type: 'openGift', id: box.id }
+    visitor.send(FARM_MSG.command, { seq: 1, command })
+    expect((await visitorRefused.next()).refusal).toBe(MALFORMED_COMMAND_REFUSAL)
+    await visitor.leave()
+    const refused = inbox<RefusedMessage>(again, FARM_MSG.refused)
+    again.send(FARM_MSG.command, { seq: 1, command })
+    expect((await refused.next()).refusal).toBe('bag-full')
+    expect(doc.gifts.waiting).toHaveLength(2)
+    doc.inventory.pop()
+    const applied = inbox<AppliedCommand>(again, FARM_MSG.applied)
+    again.send(FARM_MSG.command, { seq: 2, command })
+    while (doc.gifts.waiting.length === 2) await applied.next()
+    expect(doc.inventory.at(-1)).toEqual({ itemId: 'tomate', qty: 2, quality: 1 })
+    expect((await store.readMail(owner.id)).entries[0]).toMatchObject({
+      id: box.id,
+      fromName: 'Fabi',
+      itemId: 'tomate',
+      qty: 2,
+      quality: 1,
+    })
+    expect(secondNotice.count).toBe(0)
+    await again.leave()
+  })
+
+  it('moves a gift from one Bolsa to a mailbox at once, both screens told, five a day, friends only (#195)', async () => {
     const ana = await newFarmer('Graça', 'Sítio da Graça')
     const bia = await newFarmer('Jurema', 'Sítio da Jurema')
     const outsider = await newFarmer('Odete', 'Sítio da Odete')
@@ -2014,7 +2067,7 @@ describe('friends', () => {
     await ask(bia.cookie, FRIEND_ROUTES.accept, 'Graça')
     expect(await gift(outsider.cookie, 'Jurema', 1)).toEqual([404, { error: 'nao-e-amigo' }])
 
-    // Jurema plays on her farm, Graça in the village: both see their Bolsa change, Jurema hears who sent what.
+    // Jurema plays on her farm, Graça in the village: Jurema hears only the sender's name.
     const juremaFarm = await joinRoom(bia.cookie)
     const juremaDocs = inbox<DocMessage>(juremaFarm, FARM_MSG.doc)
     await juremaDocs.next()
@@ -2028,8 +2081,16 @@ describe('friends', () => {
     await graçaDocs.next()
 
     expect(await gift(ana.cookie, ' jurema ', 5)).toEqual([200, { name: 'Jurema', giftsLeft: 4 }])
-    expect(await notices.next()).toEqual({ name: 'Graça', itemId: 'tomate', quality: 2, qty: 5 })
-    expect((await juremaDocs.next()).doc.inventory).toContainEqual({ itemId: 'tomate', quality: 2, qty: 5 })
+    expect(await notices.next()).toEqual({ name: 'Graça' })
+    const delivery = (await juremaDocs.next()).doc
+    expect(delivery.inventory).not.toContainEqual({ itemId: 'tomate', quality: 2, qty: 5 })
+    expect(delivery.gifts.waiting[0]).toMatchObject({
+      fromName: 'Graça',
+      itemId: 'tomate',
+      quality: 2,
+      qty: 5,
+      toldAt: expect.any(Number),
+    })
     expect((await graçaDocs.next()).doc.inventory).toContainEqual({ itemId: 'tomate', quality: 2, qty: 4 })
 
     // More than the stack holds, another star or nothing at all takes nothing.
@@ -2041,7 +2102,7 @@ describe('friends', () => {
       expect(await gift(ana.cookie, 'Jurema', 1)).toEqual([200, { name: 'Jurema', giftsLeft: left }])
     store.getPlayer(ana.id)!.inventory.push({ itemId: 'tomate', quality: 2, qty: 1 })
     expect(await gift(ana.cookie, 'Jurema', 1)).toEqual([409, { error: 'limite-do-dia' }])
-    expect(store.getPlayer(bia.id)!.inventory).toContainEqual({ itemId: 'tomate', quality: 2, qty: 9 })
+    expect(store.getPlayer(bia.id)!.gifts.waiting.map((g) => g.qty)).toEqual([5, 1, 1, 1, 1])
 
     await juremaFarm.leave()
     await graçaVillage.leave()

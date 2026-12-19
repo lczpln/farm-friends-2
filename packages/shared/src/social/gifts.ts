@@ -1,15 +1,11 @@
+import { FARM_REFUSAL, type FarmRefusal } from '../farming/plots'
+import { giftMail, type ReadMail } from '../mail/readMail'
 import { GIFT } from '../constants/gifts'
 import { addItem, countOf, removeItem } from '../inventory/inventory'
 import { fitsInBag } from '../inventory/bag'
 import { itemInfo } from '../items/catalogue'
 import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
 import { countOne, countToday } from './theft'
-
-/**
- * Gifts between friends (#195). The sender picks a stack of their Bolsa (tools are not in the Bolsa, so they are never
- * given) and sends from one unit to all of it; it lands in the friend's Bolsa at once. A friend's full Bolsa refuses
- * it before anything moves (#410): the sender keeps it. The server checks everything and runs both sides.
- */
 
 /** Why a gift cannot be sent (the `error` of the gift route). */
 export const GIFT_REFUSAL = {
@@ -21,8 +17,6 @@ export const GIFT_REFUSAL = {
   notInBag: 'nao-tem',
   /** The player sent as many gifts as a day allows. */
   dailyLimit: 'limite-do-dia',
-  /** The friend's Bolsa has no room for it (#410): nothing moved. */
-  friendBagFull: 'bolsa-do-amigo-cheia',
 } as const
 export type GiftRefusal = (typeof GIFT_REFUSAL)[keyof typeof GIFT_REFUSAL]
 
@@ -56,12 +50,12 @@ export function sendGift(sender: PlayerDoc, gift: Gift, now: EpochMs): GiftRefus
   return null
 }
 
-/** Why the friend's Bolsa cannot take the gift, or null when every unit fits. */
-export function checkGiftRoom(receiver: PlayerDoc, gift: Gift): GiftRefusal | null {
-  return fitsInBag(receiver, [gift]) ? null : GIFT_REFUSAL.friendBagFull
-}
-
-/** Puts the gift in the friend's Bolsa (`checkGiftRoom` first). */
-export function receiveGift(receiver: PlayerDoc, gift: Gift): void {
-  addItem(receiver.inventory, gift.itemId, gift.qty, gift.quality)
+export function openGift(doc: PlayerDoc, id: string, now: EpochMs): ReadMail | FarmRefusal {
+  const index = doc.gifts.waiting.findIndex((gift) => gift.id === id)
+  const gift = doc.gifts.waiting[index]
+  if (!gift) return FARM_REFUSAL.noGift
+  if (!fitsInBag(doc, [gift])) return FARM_REFUSAL.bagFull
+  addItem(doc.inventory, gift.itemId, gift.qty, gift.quality)
+  doc.gifts.waiting.splice(index, 1)
+  return { ...giftMail(gift), readAt: now }
 }

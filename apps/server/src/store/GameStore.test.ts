@@ -65,6 +65,25 @@ describe('GameStore', () => {
     expect(store.dirtyCount).toBe(2)
   })
 
+  it('retries pending mail with its doc and keeps a later read for the next flush', async () => {
+    const { persistence, saved } = fakePersistence()
+    const store = new GameStore(persistence)
+    await store.hydrate()
+    vi.spyOn(persistence, 'save').mockRejectedValueOnce(new Error('offline'))
+    const letter = { kind: 'unlock' as const, id: 'a', from: 'cida' as const, unlocks: [], receivedAt: 0, readAt: 1 }
+    store.archive('a', letter)
+    await expect(store.flush()).rejects.toThrow('offline')
+    expect((await store.readMail('a')).entries).toEqual([letter])
+    const retry = store.flush()
+    const later = { ...letter, id: 'b', readAt: 2 }
+    store.archive('a', later)
+    await retry
+    expect(saved[0]).toMatchObject({ players: [{ id: 'a' }], mail: [{ playerId: 'a', mail: letter }] })
+    expect((await store.readMail('a')).entries).toEqual([later])
+    await store.flush()
+    expect(saved[1]?.mail).toEqual([{ playerId: 'a', mail: later }])
+  })
+
   it('never runs two saves at once', async () => {
     let running = 0
     let maxRunning = 0

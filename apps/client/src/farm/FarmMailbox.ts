@@ -1,5 +1,18 @@
-import { hasUnreadLetters, lettersNewestFirst, unreadLetters, type Letter } from '@ff2/shared'
+import {
+  hasUnreadLetters,
+  giftMail,
+  unreadLetters,
+  type Letter,
+  type MailEntry,
+  type ReadMail,
+  type PlayerDoc,
+  type GiftMail,
+} from '@ff2/shared'
 import type Phaser from 'phaser'
+import type { BagPanel } from '../ui/BagPanel'
+import type { ScreenPoint } from '../ui/kit/FlyingIcons'
+import { GiftOpening } from '../ui/gift/GiftOpening'
+import { FriendPortraits } from '../ui/friends/FriendPortraits'
 import { SOUND } from '../constants/audio'
 import type { PlayerStore } from '../state/PlayerStore'
 import { LetterSheet } from '../ui/letter/LetterSheet'
@@ -12,6 +25,9 @@ export interface FarmMailboxParts {
   store: PlayerStore
   /** The mailbox piece on the map, when the map has one. */
   image: Phaser.GameObjects.Image | undefined
+  bag: BagPanel
+  toScreen: (world: ScreenPoint) => ScreenPoint
+  bagFull: (x: number, y: number) => void
   playerName: () => string | undefined
   play: (id: string) => void
 }
@@ -23,23 +39,50 @@ export interface FarmMailboxParts {
  */
 export class FarmMailbox {
   private readonly signs: MailboxSigns | undefined
+  private readonly gift: GiftOpening
   private readonly sheet: LetterSheet
   private readonly stopWatching: () => void
 
   constructor(private readonly parts: FarmMailboxParts) {
     const { scene, store, image } = parts
     this.signs = image ? new MailboxSigns(scene, image) : undefined
+    const portraits = new FriendPortraits(scene)
+    this.gift = new GiftOpening(scene, parts, portraits)
     this.sheet = new LetterSheet(scene, {
+      portraits,
       body: () => store.doc.look.body,
       playerName: parts.playerName,
       play: parts.play,
       openSound: SOUND.letter,
     })
-    const show = (unread: boolean, animate: boolean) => {
-      this.signs?.set(unread, animate)
-    }
-    show(hasUnreadLetters(store.doc), false)
-    this.stopWatching = store.watch(hasUnreadLetters, (unread) => show(unread, true))
+    const sign = (doc: PlayerDoc) => (doc.gifts.waiting.length ? 'gift' : hasUnreadLetters(doc) ? 'letter' : 'empty')
+    const show = (state: string, animate: boolean) => this.signs?.set(state !== 'empty', animate, state === 'gift')
+    show(sign(store.doc), false)
+    this.stopWatching = store.watch(sign, (state) => show(state, true))
+    parts.session.on('answered', (_, outcome) => {
+      if (outcome.readMail) this.sheet.remember(outcome.readMail)
+    })
+  }
+
+  get hasGift(): boolean {
+    return this.parts.store.doc.gifts.waiting.length > 0
+  }
+  get giftReady(): boolean {
+    return this.gift.ready
+  }
+
+  openNext(): void {
+    const first = this.parts.store.doc.gifts.waiting[0]
+    if (first)
+      this.openGift(giftMail(first), (mail) => {
+        if (mail) this.openNext()
+      })
+  }
+
+  private openGift(gift: GiftMail, then: (mail?: ReadMail) => void): void {
+    const { image, toScreen, session } = this.parts
+    if (!image) return
+    this.gift.show(gift, toScreen(image.getCenter()), () => session.run({ type: 'openGift', id: gift.id }), then)
   }
 
   get hasUnread(): boolean {
@@ -52,11 +95,11 @@ export class FarmMailbox {
   }
 
   get isOpen(): boolean {
-    return this.sheet.isOpen
+    return this.sheet.isOpen || this.gift.isOpen
   }
 
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.sheet.owns(gameObject)
+    return this.sheet.owns(gameObject) || this.gift.owns(gameObject)
   }
 
   /** "Ler": the newest unread letter; once it is folded away, the next unread one opens, if any. */
@@ -66,7 +109,16 @@ export class FarmMailbox {
 
   /** "Cartas": the kept letters, newest first; a tap on one opens it. */
   showList(): void {
-    this.sheet.showList(lettersNewestFirst(this.parts.store.doc), (letter) => this.open(letter))
+    const inbox = (): MailEntry[] => {
+      const doc = this.parts.store.doc
+      return [...doc.mailbox, ...doc.gifts.waiting.map(giftMail)].reverse().sort((a, b) => b.receivedAt - a.receivedAt)
+    }
+    this.sheet.showList(inbox, (entry, back) => {
+      if (entry.kind === 'gift') {
+        if (entry.readAt !== null) this.sheet.showReceipt(entry, () => back())
+        else this.openGift(entry, back)
+      } else this.open(entry, back)
+    })
   }
 
   destroy(): void {
@@ -87,10 +139,11 @@ export class FarmMailbox {
     this.open(next, () => this.readUnread(shown))
   }
 
-  private open(letter: Letter, then?: () => void): void {
+  private open(letter: Letter, then?: (entry?: ReadMail) => void): void {
     this.sheet.showLetter(letter, () => {
-      if (letter.readAt === null) this.parts.session.run({ type: 'readLetter', id: letter.id })
-      then?.()
+      const mail =
+        letter.readAt === null ? this.parts.session.run({ type: 'readLetter', id: letter.id }).readMail : undefined
+      then?.(mail)
     })
   }
 }
