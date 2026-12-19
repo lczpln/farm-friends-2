@@ -6,7 +6,7 @@ include("acoes.cx.js")
 include("social.cx.js")
 include("ambiente.cx.js")
 const FALAS = { tio: "Deixa comigo, amanhã tá pronto.", tia: "Tomate bão hoje, pago o dobro!",
-  ana: "Três vezes. Três!", ferreiro: "Ferro bom custa caro.", feirante: "Semente rara, só hoje!" }
+  ana: "Um pintado de um metro!", ferreiro: "Ferro bom custa caro.", feirante: "Semente rara, só hoje!" }
 const vozDaFala = (npc) => npc === "ana" ? "tia" : npc
 const tomDaFala = (npc) => npc === "ana" ? 3 : 0
 const ritmoDaFala = (npc) => VOZES[vozDaFala(npc)].dur * 0.85 / 2 ** (tomDaFala(npc) / 12)
@@ -42,8 +42,8 @@ const CONVERSA = [
   ["tio", "Vim sim. E o sobrinho, já passou aqui hoje?"],
   ["tia", "Passou cedinho, levou semente de milho e foi embora correndo, uai!"],
   ["tio", "Tô indo lá consertar o poço dele amanhã."],
-  ["ana", "Sabia que eu ganhei o Torneio do Rio Grande? Três vezes. Três!"],
-  ["tio", "Eu sei, sobrinha. Já contei as medalhas, uai!"],
+  ["ana", "Ganhei o prêmio com um pintado de um metro!"],
+  ["tio", "Ô, sobrinha, esse peixe cresce até fora d'água!"],
 ]
 {
   let t = 0.6

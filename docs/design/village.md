@@ -66,7 +66,7 @@ Layout rules (critic, apply to every village map and building):
 |---|---|---|
 | Tia Lurdinha | Venda + fair stall at its door | Sells fixed basics and the daily fair; "Procura-se" requests |
 | Dona Cida | Forge (bottom right) | The blacksmith: daughter who took over her father's forge; crafts tools to order |
-| Ana | Her house (climbing) | Tio Cedinho’s niece and the player’s cousin. She recalls her fishing medals and wants the river restored |
+| Ana | Her house (climbing) | Tio Cedinho’s niece and the player’s cousin. She talks about fishing and her cats Pancho, Pantufa and Pandora. Her prize fish grows with each retelling. |
 | Tio Cedinho | Carpentry (bottom left) by day; his house (top) at night | Story, daily coffee, orders, and big repairs with a real-time timer |
 | Danilo | Not in the village | Collects the shipping box at midnight and delivers letters on the same round |
 

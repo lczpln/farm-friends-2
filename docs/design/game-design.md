@@ -406,14 +406,16 @@ quem cuida dela"**. The mechanics tell the story: replanting really brings the r
 2. **Pôr de pé:** fence, barn, the dog (a pup of Tio Cedinho's dog); pages about the old village and the festival.
 3. **O rio:** Ana, Tio Cedinho's niece and the player's cousin, learned to fish in this river as a child.
    She stayed in the village and traveled to tournaments when the river silted up and the fish disappeared.
-   She jokes about her medals and wants the fish back. She holds no grudge against her uncle.
+   She wants the fish back and holds no grudge against her uncle. She talks about fishing and her cats
+   Pancho, Pantufa and Pandora. She claims she won a fishing prize with a pintado. The village has its
+   doubts because the same fish gets longer every time she tells the story.
    Repairing the bridge opens the public river and her fishing lesson.
 4. **Engenho e mina:** workshops and the collapsed mine; the notebook reveals the uncle's guilt. The player's
    choice: charcoal the old way (fast, deforests) or managed (slower, replants). Both work, with real
    consequences in the weather.
 5. **A vila (collective, per map region):** players of a region replant the hill and rebuild the bandstand. When
    the region's rain returns (measured by the weather model) and the work is done, the Festa da Colheita returns.
-   Ana opens its first fishing contest on the restored river and wins her first medal at home.
+   Ana opens its first fishing contest on the restored river.
 
 The story is the same for everyone; choices change the path, not the ending.
 
@@ -474,7 +476,7 @@ After the beta (#329), Ana's group boat puts several players fishing side by sid
 |---|---|
 | Tio Cedinho | The uncle and carpenter: story, notebook, daily orders, axe, big repairs |
 | Tia Lurdinha | The village shop (venda) and the daily fair stall at its door; "Procura-se" requests |
-| Ana | The player's cousin and fishing champion. She teaches fishing, runs the fishing shop and takes groups out by boat after the beta (#329). |
+| Ana | The player's cousin and self-proclaimed fishing champion. She teaches fishing, runs the fishing shop and takes groups out by boat after the beta (#329). |
 | Dona Cida | The blacksmith: took over her father's forge; crafts tools to order (village.md section 7) |
 | Danilo | Collects the shipping box at midnight and delivers letters |
 

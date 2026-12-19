@@ -10,6 +10,7 @@ import {
   facingOfTileDelta,
   isFacing,
   isVillageOpen,
+  nextAnaLine,
   npcPlanAt,
   npcSpawn,
   strollSpawn,
@@ -110,12 +111,13 @@ class NpcActor {
   }
 
   /** A player asks to talk: in reach and out of doors, they turn to the player and answer with a line. */
-  talk(player: Vec2, now: number, random: () => number): NpcSaidReply['line'] {
+  talk(player: Vec2, now: number, seen: string[], random: () => number): NpcSaidReply['line'] {
     if (!this.state.outside) return 'asleep'
     if (Math.hypot(player.x - this.state.x, player.y - this.state.y) > NPC_TALK_REACH_TILES) return 'far'
     this.heldUntil = now + NPC_TALK_HOLD_MS
     this.state.moving = false
     this.state.facing = this.facingTo(player)
+    if (this.id === 'ana') return nextAnaLine(seen)
     return Math.floor(random() * NPC_LINES[this.id].length)
   }
 
@@ -206,8 +208,14 @@ export class VillageNpcs {
     for (const actor of this.actors.values()) actor.update(deltaMs, now, players)
   }
 
-  talk(npc: VillageNpcId, player: Vec2, now: number, random: () => number = Math.random): NpcSaidReply['line'] {
-    return this.actors.get(npc)!.talk(player, now, random)
+  talk(
+    npc: VillageNpcId,
+    player: Vec2,
+    now: number,
+    seen: string[],
+    random: () => number = Math.random,
+  ): NpcSaidReply['line'] {
+    return this.actors.get(npc)!.talk(player, now, seen, random)
   }
 
   isAtPost(npc: VillageNpcId, player: Vec2, now: number): boolean {
