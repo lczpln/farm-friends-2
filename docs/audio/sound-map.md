@@ -73,6 +73,18 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 | `cavalo_trote_loop` | Riding (horse, decided) | later |
 | `deitar` | Going to bed / hammock | v1 |
 
+## Edit mode (`audio/acoes.cx.js`, #209)
+
+| Id | When | Peak target (`norm`) | Status |
+|---|---|---|---|
+| `peca_levanta_1..2` | A piece lifts off its spot. A rising wooden knock over a stone scrape, 200 ms. | -12 dBFS | v1 |
+| `peca_arrasta_1..3` | The lifted piece snaps to a different cell. One dry, low tick per change, 35 ms. | -26 dBFS | v1 |
+| `peca_assenta_1..2` | The check confirms a move. A muted landing with a few grains settling, 350 ms. | -14 dBFS | v1 |
+
+Ten snaps 60 ms apart stay below footsteps (-15 dBFS), including at the slowest pitch variation.
+The landing stays below harvest (`colher`, -10 dBFS). Reuse `ui_negado` for a refused spot, `ui_voltar` for X,
+`tirar_bolsa` for Colocar and `guardar_bolsa` for Guardar.
+
 ## Farm actions (`audio/acoes.cx.js`)
 
 | Id | When | Status |

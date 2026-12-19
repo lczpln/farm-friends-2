@@ -46,6 +46,25 @@ sfx("deitar", { norm: -14, fx: [reverb({ size: 0.4, mix: 0.15 })] },
   noise({ color: "pink", dur: 0.35, env: [0.05, 0.2, 0.3, 0.15], filter: { type: "bp", from: 1400, to: 700, q: 0.7 }, vol: 0.4 }),
   at(0.3, tone({ wave: "sine", freq: "E4", to: "C4", slide: 0.5, dur: 0.5, env: [0.1, 0.2, 0.4, 0.3], vol: 0.18 })))
 
+// Edit mode (#256). The scrape opens up as the piece rises. Leave the snap dry and short
+// so even a slow pitch variation clears the next cell 60 ms later.
+;[0, 1].forEach((i) => {
+  const n = i + 1, s = 630 + i * 10
+  sfx("peca_levanta_" + n, { norm: -12, dur: 0.2, fx: [reverb({ size: 0.3, mix: 0.1 })] },
+    noise({ color: "pink", dur: 0.095, env: [0.012, 0.066, 0.5, 0.045], filter: { type: "bp", from: 420 + i * 70, to: 1650, q: 0.9 }, vol: 0.75, seed: s }),
+    at(0.026, toc(205 + i * 19, { vol: 0.4, seed: s + 1 })),
+    at(0.05, tone({ wave: "triangle", freq: 115 + i * 9, to: 235 + i * 12, slide: 0.105, dur: 0.085, env: [0.016, 0.07, 0.48, 0.06], vol: 0.33 })))
+  // The low body lands first. A muted plank and a few grains settle behind it.
+  sfx("peca_assenta_" + n, { norm: -14, dur: 0.35, fx: [reverb({ size: 0.3, mix: 0.12 })] },
+    baque(115 + i * 8, { body: 0.085, decay: 0.13, drop: 0.56, crack: 0.045, cutoff: 760 + i * 85, noise: 1.1, vol: 0.9, seed: s + 2 }),
+    at(0.009, toc(218 + i * 20, { vol: 0.45, seed: s + 3 })),
+    at(0.045, noise({ color: "pink", dur: 0.13, env: [0.005, 0.09, 0.18, 0.09], filter: { type: "bp", from: 1800, to: 620, q: 0.8 }, vol: 0.38, seed: s + 4 })),
+    at(0.085, espalhar(5, 0.19, s + 5, (r, k) => toc(390 + r() * 390, { vol: 0.08 - k * 0.01, seed: s + 6 + k }))))
+})
+V3.forEach((i) => sfx("peca_arrasta_" + (i + 1), { norm: -26 },
+  tone({ wave: "sine", freq: 247 + i * 13, to: 146 + i * 7, slide: 0.029, dur: 0.012, env: [0.002, 0.018, 0, 0.023], vol: 0.5 }),
+  noise({ color: "pink", dur: 0.011, env: [0.001, 0.015, 0, 0.018], filter: { type: "bp", cutoff: 835 + i * 95, q: 1.3 }, vol: 0.5, seed: 660 + i })))
+
 // ---- farm work --------------------------------------------------------------------------
 // Hoe: metal blade into soil (a bright tick) + a crumbly earth chunk.
 V3.forEach((i) => sfx("enxada_" + (i + 1), { norm: -9 },
