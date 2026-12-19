@@ -1,4 +1,4 @@
-import { brazilClock, CARPENTRY_LINES, DEV_CLOCK_PATH, GARDEN_STEPS, isNightHour, REPAIRS } from '@ff2/shared'
+import { ANA_TIPS, brazilClock, CARPENTRY_LINES, DEV_CLOCK_PATH, GARDEN_STEPS, isNightHour, REPAIRS } from '@ff2/shared'
 import { expect, type Page } from '@playwright/test'
 import {
   api,
@@ -42,15 +42,15 @@ const BY_THE_BOX = { u: 10.5, v: 32.5 }
 const RIPEN_OFFSET_MS = HOUR_MS
 /** The farm gate (maps/farm.tmj door "porteira"). */
 const FARM_GATE = { near: [12, 33], door: [12, 35.5] } as const
-/** A morning hour, when Tio Cedinho stands at his carpentry (the village opens 05-19 Brasília). */
-const CARPENTRY_HOUR = 10
+/** A morning hour, when Ana and Tio Cedinho stand at their posts (the village opens 05-19 Brasília). */
+const VILLAGE_HOUR = 10
 /** The doghouse's first level (#271); the player starts with a little more réis than it costs. */
 const CASINHA = REPAIRS.casinha[0]!
 const CARPENTRY_REIS = CASINHA.reis + 500
 /** Tap a figure on its body, above the foot (CSS px). */
 const ABOVE_FOOT_PX = 24
 /** The village trip and Tio's walk: like the village spec, well past test.slow() on CI. */
-const CARPENTRY_TEST_TIMEOUT_MS = 300_000
+const VILLAGE_TEST_TIMEOUT_MS = 300_000
 /** What Tio Cedinho calls the player in his lines. */
 const NEPHEW_WORDS = ['sobrinho', 'sobrinha']
 const unique = () => Math.random().toString(36).slice(2, 6)
@@ -154,6 +154,44 @@ test('dev: the server clock jumps to an hour of the day and the farm shows its l
   }
 })
 
+async function travelToVillage(owner: Page): Promise<void> {
+  await goThroughGate(owner, FARM_GATE.near, FARM_GATE.door)
+  await sceneIs(owner, 'trail')
+  await owner.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
+  const road = await trailDoor(owner, TRAIL_VILLAGE_DOOR)
+  await goThroughGate(owner, road.near, road.door)
+  await sceneIs(owner, 'village')
+}
+
+test('dev: Ana offers Dica alongside Conversar and says a fishing tip (#328)', async ({ newFarmer }) => {
+  test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
+  const tag = unique()
+  const owner = await newFarmer(`Lia${tag}`, `Sitio Lia ${tag}`)
+  try {
+    expect(await setClockOffset(owner, offsetToBrazilHour(VILLAGE_HOUR))).toBe(200)
+    const errors = await openGame(owner, startingAt(FARM_GATE.near[0], FARM_GATE.near[1]))
+    await travelToVillage(owner)
+    const found = await owner.waitForFunction(() => window.__ff2world!.npcs().find((npc) => npc.name === 'Ana'))
+    const ana = (await found.jsonValue())!
+    await walkTo(owner, ana.u + 1.5, ana.v + 0.3)
+    await cameraSettled(owner)
+    const body = await owner.evaluate(([u, v]) => window.__ff2world!.tileToPage(u!, v!), [ana.u, ana.v])
+    await owner.mouse.click(body.x, body.y - ABOVE_FOOT_PX)
+    await owner.waitForFunction(() => window.__ff2world!.bubbleActions().includes('talk'))
+    const actions = await owner.evaluate(() => window.__ff2world!.bubbleActions())
+    expect(actions).toContain('tip')
+    const tip = await stillOnPage(owner, () =>
+      owner.evaluate((i) => window.__ff2world!.bubblesOnPage()[i]!, actions.indexOf('tip')),
+    )
+    await owner.mouse.click(tip.x, tip.y)
+    const spoken = await owner.waitForFunction(() => window.__ff2world!.npcLine())
+    expect(await spoken.jsonValue()).toEqual({ npc: 'ana', line: ANA_TIPS[0] })
+    expect(errors).toEqual([])
+  } finally {
+    await setClockOffset(owner, NO_OFFSET)
+  }
+})
+
 test("dev: Tio Cedinho's tour walks a new farmer from sowing to the first sale, once (#137)", async ({ newFarmer }) => {
   const tag = unique()
   const owner = await newFarmer(`Tour${tag}`, `Sitio Tour ${tag}`)
@@ -205,21 +243,16 @@ test("dev: Tio Cedinho's tour walks a new farmer from sowing to the first sale, 
 test("dev: Tio Cedinho takes the doghouse's repair at his carpentry: the réis and wood leave and he says so (#273)", async ({
   newFarmer,
 }) => {
-  test.setTimeout(CARPENTRY_TEST_TIMEOUT_MS)
+  test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
   const tag = unique()
   const owner = await newFarmer(`Obra${tag}`, `Sitio Obra ${tag}`)
   try {
-    expect(await setClockOffset(owner, offsetToBrazilHour(CARPENTRY_HOUR))).toBe(200)
+    expect(await setClockOffset(owner, offsetToBrazilHour(VILLAGE_HOUR))).toBe(200)
     const errors = await openGame(
       owner,
       `${startingAt(FARM_GATE.near[0], FARM_GATE.near[1])}&nivel=${CASINHA.nivel}&reis=${CARPENTRY_REIS}&bolsa=lenha:${CASINHA.wood}`,
     )
-    await goThroughGate(owner, FARM_GATE.near, FARM_GATE.door)
-    await sceneIs(owner, 'trail')
-    await owner.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
-    const road = await trailDoor(owner, TRAIL_VILLAGE_DOOR)
-    await goThroughGate(owner, road.near, road.door)
-    await sceneIs(owner, 'village')
+    await travelToVillage(owner)
     await owner.waitForFunction(() => window.__ff2world!.npcs().some((npc) => npc.name === 'Tio Cedinho'))
 
     // Beside Tio, a tap on him offers Consertos; the carpentry sheet opens on the doghouse.

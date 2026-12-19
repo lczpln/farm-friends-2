@@ -25,15 +25,28 @@ const ANA_CHAT = [
 ] as const
 
 const ANA_LINES = [...ANA_TALE, ...ANA_CHAT]
-const ANA_MARK = 'ana:pintado:'
+const TIPS = [
+  ['fisgada', 'Espera a boia afundar. Viu o sinal de exclamação? Toca!'],
+  ['ritmo', 'Pega o ritmo, {primo}! Toca quando os dois aros se juntarem.'],
+  ['finta', 'Aro vermelho? É finta! Deixa passar sem tocar.'],
+  ['chuva', 'Começou a chover? Pega a vara! O peixe morde mais depressa.'],
+  ['noite', 'Quer pegar bagre no rio? Vai de noite, que de dia ele nem belisca.'],
+  ['bolsa', 'Guarda um espaço na Bolsa, senão nem dá pra jogar a linha.'],
+  ['album', 'Cada espécie nova no álbum dá XP extra, {primo}!'],
+  ['vara', 'Com uma vara melhor, sobra mais tempo pra acertar o toque.'],
+] as const
 
-/** One stable story marker per player survives village changes and reconnects. Only everyday chat loops. */
-export function nextAnaLine(seen: string[]): number {
-  const marker = seen.findIndex((id) => id.startsWith(ANA_MARK))
-  const last = seen[marker]?.slice(ANA_MARK.length)
-  const next = ANA_LINES.findIndex(([id]) => id === last) + 1
-  const index = next === ANA_LINES.length ? ANA_TALE.length : next
-  seen[marker < 0 ? seen.length : marker] = ANA_MARK + ANA_LINES[index]![0]
+export const ANA_TIPS = TIPS.map(([, text]) => text)
+
+/** Tips and chat have separate per-player markers. Only the tale is told once. */
+export function nextAnaLine(seen: string[], tip = false): number {
+  const prefix = tip ? 'ana:dica:' : 'ana:pintado:'
+  const lines = tip ? TIPS : ANA_LINES
+  const marker = seen.findIndex((id) => id.startsWith(prefix))
+  const last = seen[marker]?.slice(prefix.length)
+  const next = lines.findIndex(([id]) => id === last) + 1
+  const index = next < lines.length ? next : tip ? 0 : ANA_TALE.length
+  seen[marker < 0 ? seen.length : marker] = prefix + lines[index]![0]
   return index
 }
 

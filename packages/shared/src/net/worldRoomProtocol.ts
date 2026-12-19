@@ -100,11 +100,12 @@ export const VILLAGE_MSG = {
 
 export interface NpcTalkRequest {
   npc: string
+  /** Only Ana offers a fishing tip instead of conversation. */
+  tip?: boolean
 }
 
-export interface NpcSaidReply {
-  npc: string
-  /** Index into the NPC's NPC_LINES; `asleep` while they are in for the night; `far` when the player is out of reach. */
+export interface NpcSaidReply extends NpcTalkRequest {
+  /** Index into ANA_TIPS for a tip, otherwise NPC_LINES; `asleep` while they are in for the night; `far` when the player is out of reach. */
   line: number | 'asleep' | 'far'
 }
 

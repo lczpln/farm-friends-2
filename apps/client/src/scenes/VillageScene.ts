@@ -36,7 +36,7 @@ import { PlaceSoundscape } from '../audio/PlaceSoundscape'
 import { WeatherSounds } from '../audio/WeatherSounds'
 import { FARM_REFRESH_MS } from '../constants/farm'
 import { ACTION_KEYS } from '../constants/input'
-import { ACTION, FORGE_BOARD_TARGET, ORDER_BOARD_TARGET } from '../constants/interaction'
+import { ACTION, ACTION_LABELS, FORGE_BOARD_TARGET, ORDER_BOARD_TARGET } from '../constants/interaction'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
 import { PAPER_PANEL_KEY } from '../constants/ui'
@@ -47,7 +47,7 @@ import {
   NPC_TALK_OVER_BAG,
   NPC_TALK_STAND_TILES,
   NPC_TARGET_PREFIX,
-  NPC_TRADES,
+  NPC_ACTIONS,
 } from '../constants/village'
 import { VILLAGE_NAME } from '../constants/worldFeel'
 import { DebugOverlay } from '../debug/DebugOverlay'
@@ -605,7 +605,7 @@ export class VillageScene extends Phaser.Scene {
     const tile = worldToTile(worldX, worldY, this.scratch)
     const npc = this.npcs.npcAmong(over)
     if (npc) {
-      this.bubbles.show(this.npcTarget(npc, tile))
+      this.bubbles.show(this.npcTarget(npc, tile), {}, { [ACTION.tip]: { caption: { text: ACTION_LABELS.tip } } })
       this.audio.play(SOUND.bubbles)
       return
     }
@@ -614,10 +614,10 @@ export class VillageScene extends Phaser.Scene {
     this.audio.play(SOUND.bubbles)
   }
 
-  /** An NPC's bubbles: walk there, talk, and (for Tia Lurdinha by day) Vender and Sementes, over their head. */
+  /** An NPC's bubbles: walk there, talk and any actions specific to that villager. */
   private npcTarget(npc: VillageNpcId, tile: { x: number; y: number }): Interactable {
     const top = this.npcs.figureOf(npc)!.sprite.getTopCenter()
-    const actions = [ACTION.walk, ACTION.talk, ...(NPC_TRADES[npc] ?? [])]
+    const actions = [ACTION.walk, ACTION.talk, ...(NPC_ACTIONS[npc] ?? [])]
     return {
       target: `${NPC_TARGET_PREFIX}${npc}`,
       anchor: vec2(top.x, top.y + BUBBLE_ARC_RADIUS),
@@ -689,7 +689,7 @@ export class VillageScene extends Phaser.Scene {
     else if (choice.action === ACTION.forgeOrder) this.goToForgeBoard()
   }
 
-  /** Walks up beside an NPC (on the farmer's side of them), then runs the chosen action (talk, sell, or seeds). */
+  /** Walks up beside an NPC (on the farmer's side of them), then runs the chosen action. */
   private goToNpc(npc: VillageNpcId, action: ChosenAction['action']): void {
     const at = this.npcs.positionOf(npc)
     if (!at || !this.walker) return
@@ -700,7 +700,8 @@ export class VillageScene extends Phaser.Scene {
       if (action === ACTION.walk) return
       // The room judges the reach from where the player stands: report the stop before asking.
       this.reporter.report(this.player.position, this.player.facing, false)
-      if (action === ACTION.talk) this.talk.ask(npc)
+      if (action === ACTION.talk) this.talk.ask({ npc })
+      else if (action === ACTION.tip) this.talk.ask({ npc, tip: true })
       else if (action === ACTION.stallSell) this.stall.openSell()
       else if (action === ACTION.stallSeeds) this.stall.openSeeds()
       else if (action === ACTION.forge) this.forge.open()
