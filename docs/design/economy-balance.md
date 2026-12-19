@@ -43,7 +43,17 @@ Code: `tools/crops/items-catalogue.ts` (all constants and price formulas), `pnpm
 | Regador | 10 cargas | 20 cargas, 3 em linha | 40 cargas, 5 em cruz | 80 cargas, 3×3 |
 | Machado | árvore pequena e toco | + árvore grande | + madeira de lei (ipê, jatobá) | + arranca toco num golpe |
 | Picareta | rocha pequena (pedra) | + rocha grande, minério de ferro | + quartzo e camada funda | + ouro e pedras raras |
-| Vara de pescar | anel normal | anel +15 %, lança mais longe | anel +30 %, peixe grande | anel +45 %, pirarucu |
+
+### Ana's fishing shop (#328)
+
+Ana sells rods for réis alone. The farmer starts with bamboo. Bronze costs 4,000 at Nível 12 and silver costs
+30,000 at Nível 24. Gold stays outside the beta. A paid rod returns half its purchase price on resale through
+the shipping box. The equipped rod and the starter rod stay with the farmer.
+
+Ana gives one free can of ten worms. Orders take one to ten units at a fixed price per bait. Worms cost 1 at
+Nível 1, corn dough 2 at Nível 5, live bait 3 at Nível 10, isca boa 25 and the tucunaré lure 40 at Nível 18.
+Fruit bait stays outside the shop. A bait is spent on a landed fish only when active in that pool. See [the net returns](fishing-balance.md#bait)
+for the effect of the rod, bait and spot.
 
 ### Beds
 
@@ -183,7 +193,6 @@ The numbers live in shared `REPAIRS` (`constants/repairs.ts`, #271); this table 
 | Muda de árvore frutífera (antes do viveiro) | 1,5× a muda do viveiro |
 | Peça de conserto (tábua, telha, prego, vidro) | 2,5× o valor de venda |
 | Madeira e pedra (até 40 de cada por dia) | 3× o valor de venda |
-| Isca boa | 40 réis × nível de vara |
 | Decoração da semana | 0,3–2 DIA no nível do jogador |
 | Procura-se (missões da Tia Lurdinha, village.md seção 6) | paga ~1,5× o valor da caixa, 2–3 pedidos por dia |
 

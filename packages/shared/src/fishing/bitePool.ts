@@ -45,6 +45,11 @@ export function bitePool(
   return total ? weighted.filter(([, w]) => w).map(([f, w]) => [f, w / total]) : []
 }
 
+/** Until every rod hooks every species, keep a lure if none of its target fish could bite. */
+export function usesBait(bait: Bait, pool: readonly [Fish, number][]): boolean {
+  return bait.id === 'minhoca' || pool.some(([fish]) => (bait.attracts[fish.id] ?? 1) > 1)
+}
+
 /** Picks the fish that bites from a pool with one roll in [0, 1). */
 export function pickFish(pool: readonly [Fish, number][], roll: number): Fish | undefined {
   let left = roll
@@ -55,9 +60,9 @@ export function pickFish(pool: readonly [Fish, number][], roll: number): Fish | 
   return pool.at(-1)?.[0]
 }
 
-/** The size bonus a fisher brings: only the bait's (#404: no pesca craft). */
-export function sizeBonus(bait: Bait = NO_BAIT): number {
-  return bait.sizeBonus
+/** Bait changes the bite pool, never quality. Kept as the balance calculator's input. */
+export function sizeBonus(_bait: Bait = NO_BAIT): number {
+  return 0
 }
 
 /**

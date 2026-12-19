@@ -11,7 +11,7 @@ import {
   GIFT_TEXT,
 } from '../../constants/gifts'
 import { UI_DEPTH } from '../../constants/ui'
-import { shippingDeal, stackEntries } from '../../farm/bagViews'
+import { shippingDeal, outgoingEntries, gearLock } from '../../farm/bagViews'
 import { FriendBook } from '../../state/FriendBook'
 import type { BagPanel, BagView } from '../BagPanel'
 import { FlyingIcons, type ScreenPoint } from '../kit/FlyingIcons'
@@ -50,10 +50,16 @@ export class GiftFlow {
       tabIcon: GIFT_ICON.gift,
       title: () => GIFT_TEXT.tab(this.friend),
       emptyTitle: GIFT_TEXT.emptyBag,
-      entries: () => stackEntries(parts.doc().inventory),
+      entries: () => outgoingEntries(parts.doc()),
       // What the stack is worth at Danilo's price, as in the Bolsa (#350): the friend sees the size of the gift.
       dealOf: shippingDeal,
       onTap: (entry) => {
+        const lock = gearLock(parts.doc(), entry.itemId)
+        if (lock) {
+          play(SOUND.denied)
+          parts.toast().show(lock, entry.itemId)
+          return
+        }
         play(SOUND.tap)
         const stack = { itemId: entry.itemId, quality: entry.quality, qty: entry.qty }
         this.paper.show(this.friend, stack, parts.bag().sheetCentreX, parts.bag().sheetTop)

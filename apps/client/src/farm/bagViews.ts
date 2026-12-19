@@ -1,6 +1,12 @@
+import { ANA_SHOP } from '../constants/anaShop'
 import { SHOP_TEXT } from '../constants/shop'
 import {
+  FISHING_SHOP,
   catalogueItems,
+  equippedRodId,
+  isBaitItem,
+  isRodItem,
+  fishingGearLocked,
   DECORATION,
   ITEM_KIND,
   decorationById,
@@ -49,6 +55,26 @@ export const stackEntries = (stacks: readonly ItemStack[]): BagEntry[] =>
     .map(stackEntry)
 export const stackName = ({ itemId }: BagEntry) =>
   isDecorationId(itemId) ? decorationName(decorationById(itemId)) : undefined
+/** Keep protected tools visible, after the goods that can actually be sold or gifted. */
+export function outgoingEntries(doc: PlayerDoc, sale = false) {
+  const stacks = sale ? doc.inventory.filter((stack) => isSellable(stack) || isRodItem(stack.itemId)) : doc.inventory
+  return stackEntries(stacks)
+    .map((entry) => (fishingGearLocked(doc, entry.itemId) ? { ...entry, dimmed: true } : entry))
+    .sort((a, b) => Number(!!a.dimmed) - Number(!!b.dimmed))
+}
+export function gearLock(doc: PlayerDoc, itemId: string) {
+  if (!fishingGearLocked(doc, itemId)) return
+  if (isBaitItem(itemId)) return ANA_SHOP.hooked
+  return itemInfo(itemId)?.sellPrice ? ANA_SHOP.hand : ANA_SHOP.tool
+}
+export function lockedAction(doc: PlayerDoc, itemId: string) {
+  const lock = gearLock(doc, itemId)
+  if (lock) return { disabled: true, locked: true, label: lock === ANA_SHOP.tool ? ANA_SHOP.fixed : lock }
+}
+export function equipMessage(doc: PlayerDoc, itemId: string) {
+  const name = itemInfo(itemId)!.name
+  return isRodItem(itemId) ? ANA_SHOP.using(name) : doc.fishing.bait === itemId ? name + ' no anzol' : ANA_SHOP.removed
+}
 export const isSellable = (stack: ItemStack) => isSellableItem(stack.itemId)
 /** What one unit of a stack sells for in the box, or nothing for what the box does not take. */
 const sellPrice = (stack: ItemStack): number | undefined => {
@@ -67,13 +93,21 @@ export interface FarmBagViews {
 }
 
 /** The same Bolsa in every scene. Decorations stay visible outside their season and never quote a sale price. */
-export function createBagView(doc: PlayerDoc, holdSeed?: (id: string) => void): BagView {
+export function createBagView(doc: PlayerDoc, holdSeed?: (id: string) => void, equip?: (id: string) => void): BagView {
   return {
     shop: true,
     minRows: 4,
     tabIcon: BAG_TAB_ICON.bag,
     nameOf: stackName,
     actionOf: ({ itemId, quality }) => {
+      if (isRodItem(itemId) || isBaitItem(itemId)) {
+        if (equippedRodId(doc) === itemId) return { label: ANA_SHOP.hand, disabled: true }
+        const offer = FISHING_SHOP.find((row) => row.itemId === itemId)
+        if (offer && doc.progress.level < offer.nivel)
+          return { label: SHOP_TEXT.level(offer.nivel), locked: true, disabled: true }
+        if (equip)
+          return { label: doc.fishing.bait === itemId ? ANA_SHOP.takeOff : SHOP_TEXT.use, run: () => equip(itemId) }
+      }
       const seed = quality === 0 && (itemId === TREE_SEED.id || !!cropOfSeed(itemId))
       if (seed && holdSeed) return { label: SHOP_TEXT.plant, run: () => holdSeed(itemId) }
       return {
@@ -85,6 +119,7 @@ export function createBagView(doc: PlayerDoc, holdSeed?: (id: string) => void): 
     title: () => HUD_TEXT.bag,
     emptyTitle: HUD_TEXT.emptyBag,
     entries: () => stackEntries(doc.inventory),
+    descriptionOf: ({ itemId }) => ANA_SHOP.tip[itemId]?.toUpperCase(),
     dealOf: (entry) =>
       isDecorationId(entry.itemId)
         ? { kind: 'note', words: decorationWords(decorationById(entry.itemId)) }
@@ -101,6 +136,7 @@ export function createFarmBagViews(
   holdSeed: (id: string) => void,
   /** Taking back from the box did not fit in the Bolsa (#410). */
   bagFull: () => void,
+  equip?: (id: string) => void,
 ): FarmBagViews {
   // The session keeps this doc object (an online answer rebuilds it in place), so views may hold it.
   const doc = session.store.doc
@@ -109,7 +145,7 @@ export function createFarmBagViews(
     play(refusal ? SOUND.denied : sound)
     if (refusal === FARM_REFUSAL.bagFull) bagFull()
   }
-  const bag = createBagView(doc, session.canWork ? holdSeed : undefined)
+  const bag = createBagView(doc, session.canWork ? holdSeed : undefined, session.canWork ? equip : undefined)
   const toShip: BagView = {
     shop: true,
     heading: SHOP_TEXT.shipping,
@@ -117,14 +153,16 @@ export function createFarmBagViews(
     title: () => HUD_TEXT.sell,
     emptyTitle: HUD_TEXT.shippingEmpty,
     emptyIcon: BAG_TAB_ICON.inBox,
-    entries: () => stackEntries(doc.inventory.filter(isSellable)),
+    entries: () => outgoingEntries(doc, true),
+    descriptionOf: ({ itemId }) => gearLock(doc, itemId)?.toUpperCase(),
     dealOf: shippingDeal,
-    actionOf: ({ itemId, quality, qty: max }) => ({
-      label: SHOP_TEXT.send,
-      max,
-      startMax: true,
-      run: (qty) => send({ type: FARM_COMMAND.ship, itemId, quality, qty }, SOUND.itemIn),
-    }),
+    actionOf: ({ itemId, quality, qty: max }) =>
+      lockedAction(doc, itemId) ?? {
+        label: SHOP_TEXT.send,
+        max,
+        startMax: true,
+        run: (qty) => send({ type: FARM_COMMAND.ship, itemId, quality, qty }, SOUND.itemIn),
+      },
   }
   const inBox: BagView = {
     shop: true,

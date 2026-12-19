@@ -358,6 +358,18 @@ export class FarmTouch {
     p.chip.show(this.toolLook(choice))
   }
 
+  /** Select fishing from the Bolsa without starting a cast or a soil gesture. */
+  takeRod(): void {
+    const p = this.parts
+    p.bag.close()
+    p.bubbles.close()
+    p.workFlow.startGesture()
+    p.walker.stopFollowing()
+    p.painter.done()
+    this.lastAction = { target: BAG_TARGET, action: ACTION.fish, tile: vec2(p.player.position.x, p.player.position.y) }
+    this.holdRod()
+  }
+
   get rodHeld(): boolean {
     return this.lastAction?.action === ACTION.fish && this.parts.chip.isShown
   }

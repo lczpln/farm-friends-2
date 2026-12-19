@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { MYSTERY_COLOUR } from '../../constants/shop'
 import { HUD_FONT_KEY, NAME_FONT_KEY } from '../../constants/entry'
 import { FRIENDS_SCENE } from '../../constants/entryArt'
 import { BAG_LAYER, COIN_ICON, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
@@ -148,7 +149,9 @@ export class ShopControls {
     this.detail.add(this.scene.add.rectangle(middle, 244, 288, 1, 0xbc8d69))
     this.detail.add(this.label(name, middle, 268, 284))
     if (!entry) return
-    this.detail.add(addIcon(this.scene, heroX, infoY, entry.itemId).setScale(2))
+    const hero = addIcon(this.scene, heroX, infoY, entry.itemId).setScale(2)
+    if (entry.mystery) hero.setTintMode(Phaser.TintModes.FILL).setTint(MYSTERY_COLOUR)
+    this.detail.add(hero)
     lines.forEach((line, i) =>
       this.line(line, infoY + Math.round((i - (lines.length - 1) / 2) * lineGap), i === 0 && lines.length === 3),
     )

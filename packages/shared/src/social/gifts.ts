@@ -1,3 +1,4 @@
+import { fishingGearLocked, ownsRod } from '../fishing/gear'
 import { FARM_REFUSAL, type FarmRefusal } from '../farming/plots'
 import { giftMail, type ReadMail } from '../mail/readMail'
 import { GIFT } from '../constants/gifts'
@@ -35,7 +36,11 @@ export function giftsLeft(doc: PlayerDoc, now: EpochMs): number {
 /** Why the sender cannot send this gift now, or null when they can (the friendship is the server's to check). */
 export function checkGift(sender: PlayerDoc, gift: Gift, now: EpochMs): GiftRefusal | null {
   if (!Number.isInteger(gift.qty) || gift.qty < 1) return GIFT_REFUSAL.badQty
-  if (!itemInfo(gift.itemId) || countOf(sender.inventory, gift.itemId, gift.quality) < gift.qty)
+  if (
+    fishingGearLocked(sender, gift.itemId) ||
+    !itemInfo(gift.itemId) ||
+    countOf(sender.inventory, gift.itemId, gift.quality) < gift.qty
+  )
     return GIFT_REFUSAL.notInBag
   if (giftsLeft(sender, now) <= 0) return GIFT_REFUSAL.dailyLimit
   return null
@@ -53,7 +58,7 @@ export function sendGift(sender: PlayerDoc, gift: Gift, now: EpochMs): GiftRefus
 export function openGift(doc: PlayerDoc, id: string, now: EpochMs): ReadMail | FarmRefusal {
   const index = doc.gifts.waiting.findIndex((gift) => gift.id === id)
   const gift = doc.gifts.waiting[index]
-  if (!gift) return FARM_REFUSAL.noGift
+  if (!gift || ownsRod(doc, gift.itemId, gift.id)) return FARM_REFUSAL.noGift
   if (!fitsInBag(doc, [gift])) return FARM_REFUSAL.bagFull
   addItem(doc.inventory, gift.itemId, gift.qty, gift.quality)
   doc.gifts.waiting.splice(index, 1)

@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import { itemInfo, decorationById, isDecorationId } from '@ff2/shared'
 import { decorationName } from '../constants/decoration'
+import { MYSTERY_COLOUR, MYSTERY_NAME } from '../constants/shop'
 import { SOUND } from '../constants/audio'
 import { COUNT_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import { BAG_SHEET_ART, CARPENTRY_SCENE, bagFrameScene, bagPaperScene } from '../constants/entryArt'
@@ -28,6 +29,8 @@ import { Pip } from './kit/Pip'
 
 /** One cell of the panel: an item's icon, its quality stars and the text at its lower right (a count, a price). */
 export interface BagEntry {
+  /** A clue replaces the identity and the entire receipt until this offer unlocks. */
+  mystery?: string
   locked?: boolean
   family?: string
   itemId: string
@@ -89,6 +92,9 @@ export interface BagView {
   /** Keep both directions of a Baú transfer labelled, even on the inactive tab. */
   keepTitle?: boolean
 }
+
+/** Opaque pixels in the 32px cadeado frame start at (5, 2). Keep the shackle inside the drawn slot. */
+const LOCK = { left: 5, top: 2, inset: 4, scale: 0.56 } as const
 
 /** The bag's counts: small bare digits with their own dark outline, no block over the icon (Lucas 2026-12-10). */
 const BAG_COUNT_LOOK: CountBadgeLook = { fontKey: COUNT_FONT_KEY }
@@ -446,7 +452,7 @@ export class BagPanel {
       if (entry?.locked && !c.lock)
         c.lock = this.scene.add
           .image(0, 0, ICONS_KEY, iconFrame(this.scene, 'cadeado'))
-          .setScale(0.56)
+          .setScale(LOCK.scale)
           .setScrollFactor(0)
           .setDepth(UI_DEPTH + BAG_LAYER.badge)
       c.lock?.setVisible(entry?.locked === true)
@@ -455,7 +461,9 @@ export class BagPanel {
       if (!entry) return
       c.icon.setFrame(iconFrame(this.scene, entry.itemId))
       this.setGreyed(c, entry.dimmed === true)
-      c.count.setText(entry.label)
+      if (entry.mystery) c.icon.setTintMode(Phaser.TintModes.FILL).setTint(MYSTERY_COLOUR)
+      else c.icon.setTintMode(Phaser.TintModes.MULTIPLY).clearTint()
+      c.count.setText(entry.mystery ? '' : entry.label)
       if (entry.level !== undefined && !view.shop) this.levelPipOf(c).show(entry.level)
       else c.level?.hide()
     })
@@ -547,8 +555,16 @@ export class BagPanel {
       .setPosition(middle.x, middle.y)
       .setScale((slotSide / c.slot.width) * scale)
       .setAlpha(i >= this.shown && this.shop ? a * 0.62 : entryAlpha)
-    c.lock?.setPosition(x + 10, y + 10).setAlpha(a)
-    c.icon.setPosition(middle.x, middle.y).setScale(scale).setAlpha(entryAlpha)
+    if (c.lock) {
+      const inset = LOCK.inset - (slotSide * scale) / 2
+      const lockX = middle.x + inset + (c.lock.width / 2 - LOCK.left) * LOCK.scale
+      const lockY = middle.y + inset + (c.lock.height / 2 - LOCK.top) * LOCK.scale
+      c.lock.setPosition(Math.round(lockX), Math.round(lockY)).setAlpha(a)
+    }
+    c.icon
+      .setPosition(middle.x, middle.y)
+      .setScale(scale)
+      .setAlpha(this.entries[i]?.mystery ? a : entryAlpha)
     if (selected) {
       const side = slotSide * scale + BAG.selection.width * 2
       this.selectionRim.setPosition(middle.x, middle.y).setSize(side, side).setAlpha(a).setVisible(true)
@@ -605,12 +621,13 @@ export class BagPanel {
       this.sheet.setFooter(undefined)
       return
     }
-    const name =
-      view.nameOf?.(entry) ??
-      (isDecorationId(entry.itemId)
-        ? decorationName(decorationById(entry.itemId))
-        : (itemInfo(entry.itemId)?.name ?? entry.itemId))
-    let deal = view.dealOf(entry)
+    const name = entry.mystery
+      ? MYSTERY_NAME
+      : (view.nameOf?.(entry) ??
+        (isDecorationId(entry.itemId)
+          ? decorationName(decorationById(entry.itemId))
+          : (itemInfo(entry.itemId)?.name ?? entry.itemId)))
+    let deal: Deal = entry.mystery ? { kind: 'note', words: entry.mystery } : view.dealOf(entry)
     if (view.shop) {
       const action = view.actionOf?.(entry)
       this.qty = quantityFor(action, this.qty)

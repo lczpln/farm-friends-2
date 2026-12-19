@@ -3,6 +3,11 @@ import { formatReis } from '../formatReis'
 import type { BagAction, BagEntry, BagLine, BagView } from '../BagPanel'
 import type { Deal } from './footerDeal'
 
+/** Only a level gate can conceal an offer. Ordinary locks, repairs and missing resources stay visible. */
+export function levelLock(locked: boolean, hint: string) {
+  return { locked, mystery: locked ? hint : undefined }
+}
+
 /** Flatten families into pages so dragging and the arrows have exactly the same stops. */
 export function shopPages(view: BagView, size: number) {
   const list = view.entries()
@@ -32,6 +37,7 @@ export const holdDelay = (steps: number) => (steps === 0 ? 370 : steps < 5 ? 135
 
 /** The consumer supplies custom transfer/material rows. Standard transactions always show both monetary amounts. */
 export function shopDetails(view: BagView, entry: BagEntry, qty: number, deal: Deal): readonly BagLine[] {
+  if (entry.mystery) return [[entry.mystery]]
   if (view.detailsOf) return view.detailsOf(entry, qty)
   const desc = view.descriptionOf?.(entry)
   const rows: BagLine[] = desc ? [[desc]] : []

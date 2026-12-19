@@ -1,5 +1,7 @@
 import type Phaser from 'phaser'
 import { describe, expect, it, vi } from 'vitest'
+import { MYSTERY_COLOUR } from '../constants/shop'
+import { levelLock } from './bag/shopModel'
 import { BAG } from '../constants/ui'
 import type { FooterContent } from './bag/footerDeal'
 
@@ -17,6 +19,7 @@ const footers: (FooterContent | undefined)[] = []
 
 vi.mock('phaser', () => ({
   default: {
+    TintModes: { FILL: 1, MULTIPLY: 0 },
     Core: { Events: { BLUR: 'blur' } },
     Input: { Events: { POINTER_UP_OUTSIDE: 'outside' } },
     Scale: { Events: { RESIZE: 'resize' } },
@@ -89,6 +92,21 @@ function stubDisplayObject() {
     x: 0,
     y: 0,
     width: 32,
+    height: 32,
+    tint: 0,
+    mode: 0,
+    setTintMode: (mode: number) => {
+      obj.mode = mode
+      return obj
+    },
+    setTint: (tint: number) => {
+      obj.tint = tint
+      return obj
+    },
+    clearTint: () => {
+      obj.tint = 0
+      return obj
+    },
     visible: true,
     setStrokeStyle: () => obj,
     setScrollFactor: () => obj,
@@ -111,13 +129,18 @@ function stubDisplayObject() {
 }
 
 function makeScene() {
+  const images: ReturnType<typeof stubDisplayObject>[] = []
   let pendingTimer: (() => void) | undefined
   const scene = {
     game: { canvas: new EventTarget(), events: { on: vi.fn() } },
     input: { on: vi.fn() },
     add: {
       rectangle: () => stubDisplayObject(),
-      image: () => stubDisplayObject(),
+      image: () => {
+        const image = stubDisplayObject()
+        images.push(image)
+        return image
+      },
     },
     scale: { on: vi.fn(), off: vi.fn() },
     events: { once: vi.fn() },
@@ -135,6 +158,7 @@ function makeScene() {
     },
   }
   return {
+    images,
     scene: scene as unknown as Phaser.Scene,
     fireLongPress: () => {
       const cb = pendingTimer
@@ -169,6 +193,32 @@ function openShop(max = 10) {
 }
 
 describe('BagPanel shop controls', () => {
+  it('conceals the offer until its level opens, then clears the pooled tint and restores the receipt', () => {
+    const { scene, images } = makeScene()
+    let gated = true
+    const view: BagView = {
+      shop: true,
+      tabIcon: 'semente',
+      title: () => 'Sementes',
+      emptyTitle: 'Vazio',
+      entries: () => [
+        { itemId: 'semente-feijao', quality: 0, qty: 1, label: '', ...levelLock(gated, 'Cresce em vagens') },
+      ],
+      nameOf: () => 'Feijão',
+      dealOf: () => ({ kind: 'price', unit: 10, qty: 1 }),
+      actionOf: () =>
+        gated ? { disabled: true, locked: true, label: 'Libera no nível 2' } : { label: 'Faltam réis', disabled: true },
+    }
+    const panel = new BagPanel(scene, [view], vi.fn())
+    panel.open([view])
+    expect(panel.footer()).toEqual({ name: '???', receipt: [{ kind: 'word', text: 'Cresce em vagens' }] })
+    const hidden = images.find((i) => i.tint === MYSTERY_COLOUR)
+    expect(hidden?.mode).toBe(1)
+    gated = false
+    panel.refresh()
+    expect(hidden).toMatchObject({ tint: 0, mode: 0 })
+    expect(panel.footer()).toMatchObject({ name: 'Feijão', amount: 10 })
+  })
   it('repeats only while held, stops outside and requires an explicit action', () => {
     const { panel, content, fireLongPress, tap, run } = openShop()
     content.onPointerDown?.(112, 404)

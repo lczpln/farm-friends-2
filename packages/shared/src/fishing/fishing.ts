@@ -1,13 +1,16 @@
 import { hasEnergy, spendEnergy } from '../energy/energy'
 import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plots'
-import { addItem } from '../inventory/inventory'
+import { addItem, countOf, removeItem } from '../inventory/inventory'
 import { fitsInBag, hasFreeBagSlot } from '../inventory/bag'
 import { sideWorkXp } from '../progress/sideWork'
 import { awardXp } from '../progress/awardXp'
 import type { CastLine, EpochMs, PlayerDoc } from '../player/PlayerDoc'
 import { isBrazilNight } from '../time/brazilTime'
-import { bitePool, HOME_SPOT_BY_BIOME, pickFish, sizeBonus, sizeCm, sizeQuality, sizeShare } from './bitePool'
+import { usesBait, bitePool, HOME_SPOT_BY_BIOME, pickFish, sizeBonus, sizeCm, sizeQuality, sizeShare } from './bitePool'
 import {
+  BAITS,
+  baitItemId,
+  NO_BAIT,
   CAST_ENERGY,
   CATCH_BONUS_BY_STARS,
   FIRST_CATCH_ENERGY,
@@ -21,7 +24,7 @@ import {
 import { MAX_FIGHT_MS, replayFight } from './rhythm'
 
 /**
- * Fishing at the farm's own water (M6, first step: solo, bamboo rod, no bait). The server decides everything:
+ * Fishing with the equipped rod and optional bait, at home or visiting a friend. The server decides everything:
  * - cast: it spends the energy and rolls the whole bite (when, which fish, the fight's seed, the size) into the doc;
  * - reel: the client played the fight from that seed and sends when it hooked and every tap; the server replays the
  *   fight (rhythm.ts) and lands the fish or not.
@@ -33,6 +36,8 @@ export const CAST_FLIGHT_MS = 500
 export const BITE_WAIT_MS: readonly [min: number, max: number] = [1500, 4500]
 /** While it rains over the water the fish bite a little more (#305): the wait for a bite is this share of the dry one. */
 export const RAIN_BITE_WAIT_SHARE = 0.8
+/** A worm shortens the wait, without changing species or stars. */
+export const WORM_WAIT_SHARE = 0.8
 /** After the bite the player has this long to hook the fish with a tap (prototype, Normal), the same at every Nível. */
 export const BITE_WINDOW_MS = 650
 /**
@@ -136,12 +141,18 @@ export function castLine(ctx: FarmContext, rain = false): CastLine | FarmRefusal
   spendEnergy(doc.energy, CAST_ENERGY, now)
   awardXp(doc, sideWorkXp(doc.progress.level, CAST_ENERGY), now)
 
-  const wait = (BITE_WAIT_MS[0] + random() * (BITE_WAIT_MS[1] - BITE_WAIT_MS[0])) * (rain ? RAIN_BITE_WAIT_SHARE : 1)
+  const bait =
+    BAITS.find((b) => baitItemId(b) === doc.fishing.bait && countOf(doc.inventory, baitItemId(b)) > 0) ?? NO_BAIT
+  const wait =
+    (BITE_WAIT_MS[0] + random() * (BITE_WAIT_MS[1] - BITE_WAIT_MS[0])) *
+    (rain ? RAIN_BITE_WAIT_SHARE : 1) *
+    (bait.id === 'minhoca' ? WORM_WAIT_SHARE : 1)
   const biteAt = now + CAST_FLIGHT_MS + Math.round(wait)
-  const pool = bitePool(spot, rodOfDoc(doc).id, isBrazilNight(biteAt))
+  const pool = bitePool(spot, rodOfDoc(doc).id, isBrazilNight(biteAt), bait)
   const fish = pickFish(pool, random())!
   const line: CastLine = {
     spot,
+    ...(usesBait(bait, pool) ? { bait: baitItemId(bait) } : {}),
     castAt: now,
     biteAt,
     fishId: fish.id,
@@ -196,6 +207,10 @@ export function reelIn(ctx: FarmContext, play: ReelPlay): CatchResult | FarmRefu
   const quality = sizeQuality(share, fight.perfect)
   const itemId = fishItemId(fish)
   if (!fitsInBag(doc, [{ itemId, qty: 1, quality }])) return escaped(ESCAPE.bagFull)
+  if (line.bait) {
+    if (!removeItem(doc.inventory, line.bait, 1)) return escaped(ESCAPE.gone)
+    if (!countOf(doc.inventory, line.bait)) delete doc.fishing.bait
+  }
   addItem(doc.inventory, itemId, 1, quality)
 
   const known = doc.fishing.album[fish.id]

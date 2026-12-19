@@ -108,6 +108,19 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
     mine: { ...(doc.mine as object), deepest: (doc.mine as { floor: number }).floor },
   }),
   27: (doc) => ({ ...doc, gifts: { ...(doc.gifts as object), waiting: [] } }),
+  /** 28 -> 29: the starter rod and any legacy equipped upgrade now occupy real slots.
+   * Append without displacing anything, even in a full Bolsa. Keep stored rods where they are. */
+  28: (doc) => {
+    const inventory = [...(doc.inventory as ItemStack[])]
+    const chest = doc.chest as ItemStack[]
+    const { vara } = (doc.tools as { tiers: { vara: number } }).tiers
+    const rods = ['ferramenta-vara', 'ferramenta-vara-bronze', 'ferramenta-vara-prata', 'ferramenta-vara-ouro']
+    for (const itemId of [rods[0], rods[vara]]) {
+      if (itemId && !inventory.some((s) => s.itemId === itemId) && !chest.some((s) => s.itemId === itemId))
+        inventory.push({ itemId, qty: 1, quality: 0 })
+    }
+    return { ...doc, inventory }
+  },
 }
 
 /**

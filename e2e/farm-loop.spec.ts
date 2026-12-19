@@ -95,6 +95,10 @@ test('by the gate: the shipping box opens its panel, the Bolsa has one tab, the 
   await page.waitForFunction(() => window.__ff2!.bagTab() === 0)
   await settled(page, (i) => window.__ff2!.bagTabOnPage(i), 0)
   expect(await api(page, () => window.__ff2!.bagTabOnPage(1))).toBeNull()
+  const carried = await api(page, () => window.__ff2!.bagStacks())
+  expect(carried).toHaveLength((await api(page, () => window.__ff2!.player())).inventory.length)
+  expect(carried.filter((e) => e.itemId === 'ferramenta-vara').map((e) => e.qty)).toEqual([1])
+  expect(carried[0]?.itemId).toBe('semente-rabanete')
   await page.mouse.click(bagButton.x, bagButton.y)
   await page.waitForFunction(() => window.__ff2!.bagTab() === -1)
 
@@ -160,7 +164,10 @@ test('the Baú beside the house keeps a stack from the Bolsa and gives it back (
   const open = await bubbleOf(page, 'chest')
   await page.mouse.click(open.x, open.y)
   await page.waitForFunction(() => window.__ff2!.bagTab() === 0 && window.__ff2!.bagStacks().length > 0)
-  const first = (await api(page, () => window.__ff2!.bagStacks()))[0]!
+  const stacks = await api(page, () => window.__ff2!.bagStacks())
+  const first = stacks[0]!
+  expect(first.itemId).toBe('semente-rabanete')
+  expect(stacks.filter((e) => e.itemId === 'ferramenta-vara')).toHaveLength(1)
   const cell = await settled(page, (i) => window.__ff2!.bagCellOnPage(i), 0)
   await page.mouse.click(cell.x, cell.y)
   expect(await api(page, () => window.__ff2!.player().chest)).toEqual([])

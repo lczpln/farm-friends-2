@@ -12,7 +12,7 @@ import {
   COW_NIVEL,
   GOAT_NIVEL,
   MINE_OPEN_LEVEL,
-  RODS,
+  FISHING_SHOP,
   SPOTS,
   WORK_AREA_SHAPES,
   levelUnlocks,
@@ -21,7 +21,7 @@ import {
 } from '@ff2/shared'
 import { FIRST_LEVEL, LAST_LEVEL } from '../constants'
 import { repairRows } from './repairs'
-import { CARPENTRY, AREA_SHAPE, AREA_TOOL_LABEL, TIER_NAME, UNLOCK, toolIcon, toolWithTier } from '../texts'
+import { CARPENTRY, AREA_SHAPE, AREA_TOOL_LABEL, UNLOCK, toolIcon, toolWithTier } from '../texts'
 
 export interface Unlock {
   icon: string
@@ -70,10 +70,9 @@ function worldUnlocks(level: number): Unlock[] {
   for (const spot of SPOTS) if (spot.level === level) out.push({ icon: 'mapa', label: UNLOCK.spot(spot.name) })
   if (level === COW_NIVEL) out.push({ icon: 'leite', label: UNLOCK.cow })
   if (level === GOAT_NIVEL) out.push({ icon: 'leite-de-cabra', label: UNLOCK.goat })
-  RODS.forEach((rod, index) => {
-    if (rod.nivel === level)
-      out.push({ icon: index === 0 ? 'ferramenta-vara' : `ferramenta-vara-${TIER_NAME[index]}`, label: rod.name })
-  })
+  for (const offer of FISHING_SHOP) {
+    if (offer.nivel === level) out.push({ icon: offer.itemId, label: offer.name })
+  }
   return out
 }
 

@@ -20,7 +20,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 28
+export const PLAYER_DOC_VERSION = 29
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -519,6 +519,8 @@ export interface PendingLetter {
 }
 
 export interface FishingState {
+  /** Equipped bait item. Older saves and fishing without bait omit this. */
+  bait?: string
   /** The line in the water, or null. The server rolled everything about the bite when it was cast. */
   cast: CastLine | null
   /** The fisher's album: each species caught, by fish id, with the biggest one (records, fishing-balance.md). */
@@ -526,6 +528,8 @@ export interface FishingState {
 }
 
 export interface CastLine {
+  /** Bait used for this roll, paid only if the fish lands. */
+  bait?: string
   /** The spot fished (fishing catalogue SpotId). */
   spot: string
   castAt: EpochMs

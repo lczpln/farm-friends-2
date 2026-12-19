@@ -1,4 +1,6 @@
 import { DECORATION, decorationById, isDecorationAtCarpentry, type DecorationId, type PlayerDoc } from '@ff2/shared'
+import { decorationHint } from '../constants/shop'
+import { levelLock } from '../ui/bag/shopModel'
 import { DECORATION_TAB, decorationName, decorationWords } from '../constants/decoration'
 import { buyAction } from '../farm/shopActions'
 import type { BagEntry, BagPoint, BagView } from '../ui/BagPanel'
@@ -16,7 +18,11 @@ export function decorationView(
   const pieceOf = (entry: BagEntry) => decorationById(entry.itemId as DecorationId)
   return {
     shop: true,
-    tabIcon: DECORATION_TAB.iconId,
+    get tabIcon() {
+      return doc.progress.level < decorationById(DECORATION_TAB.iconId).nivel
+        ? DECORATION_TAB.hiddenIcon
+        : DECORATION_TAB.iconId
+    },
     title: () => DECORATION_TAB.title,
     emptyTitle: DECORATION_TAB.title,
     get families() {
@@ -29,7 +35,7 @@ export function decorationView(
         qty: 0,
         label: '',
         family: piece.family,
-        locked: doc.progress.level < piece.nivel,
+        ...levelLock(doc.progress.level < piece.nivel, decorationHint(piece)),
       })),
     nameOf: (entry) => decorationName(pieceOf(entry)),
     descriptionOf: (entry) => decorationWords(pieceOf(entry)),

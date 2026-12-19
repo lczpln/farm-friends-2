@@ -204,6 +204,28 @@ describe('server truth and client prediction', () => {
     expect(client.state.ground.terrainOf(1, 1)).toBe(GROUND_TERRAIN.tilled)
   })
 
+  it('predicts equipment, then replays the same baited cast without accepting a mid-fight swap', () => {
+    const server: FarmState = { doc: newDoc(), ground: new Ground(tileset, SIZE, SIZE) }
+    server.doc.farm.biome = 'rio'
+    server.doc.progress.level = 12
+    const rod = 'ferramenta-vara-bronze',
+      bait = 'isca-viva'
+    for (const id of [rod, bait]) addItem(server.doc.inventory, id, 1)
+    const client = new PredictedFarm(server.doc, new Ground(tileset, SIZE, SIZE), T0)
+    const equip = (itemId: string): PlayerCommand => ({ type: FARM_COMMAND.equipFishingGear, itemId })
+    for (const command of [equip(rod), equip(bait), { type: FARM_COMMAND.cast } as const]) {
+      const { seq } = client.run(command, T0)
+      expect(seq).not.toBeNull()
+      const { applied, outcome } = executeFarmCommand(server, command, T0, seq!, () => 0.4)
+      expect(outcome.refusal).toBeNull()
+      client.confirm(applied)
+      expect(client.state.doc).toEqual(server.doc)
+    }
+    expect(server.doc.tools.tiers.vara).toBe(1)
+    expect(server.doc.fishing.cast?.bait).toBe(bait)
+    expect(client.run(equip('ferramenta-vara'), T0).seq).toBeNull()
+  })
+
   it('takes the cast rolls from the server, so both sides play the same fish', () => {
     const server: FarmState = { doc: newDoc(), ground: new Ground(tileset, SIZE, SIZE) }
     server.doc.farm.biome = 'rio'

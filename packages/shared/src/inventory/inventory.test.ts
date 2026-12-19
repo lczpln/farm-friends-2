@@ -71,9 +71,10 @@ describe('inventory', () => {
     expect(fitsIn(bag, INVENTORY.bagSlots, [{ itemId: 'racao', qty: 2 }], [{ itemId: 'item-0', qty: 1 }])).toBe(true)
   })
 
-  it('lets a bag over its limit (an old save) top up, but take no new slot', () => {
+  it('blocks even top-ups while an old save is over its limit', () => {
     const bag = bagOf(INVENTORY.bagSlots + 2)
-    expect(fitsIn(bag, INVENTORY.bagSlots, [{ itemId: 'item-3', qty: 5 }])).toBe(true)
+    expect(fitsIn(bag, INVENTORY.bagSlots, [{ itemId: 'item-3', qty: 5 }])).toBe(false)
+    expect(roomFor(bag, INVENTORY.bagSlots, 'item-3')).toBe(0)
     expect(fitsIn(bag, INVENTORY.bagSlots, [{ itemId: 'novo', qty: 1 }])).toBe(false)
   })
 

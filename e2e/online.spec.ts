@@ -159,7 +159,11 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
     `Visita${tag} te mandou um presente`,
   )
   await tapFriendGift(visitor, `Dona${tag}`)
-  await tapPoint(visitor, await (await visitor.waitForFunction(() => window.__ff2!.bagCellOnPage(0))).jsonValue())
+  const firstGift = await (await visitor.waitForFunction(() => window.__ff2!.bagCellOnPage(0))).jsonValue()
+  const giftStacks = await api(visitor, () => window.__ff2!.bagStacks())
+  expect(giftStacks[0]?.itemId).toBe('semente-rabanete')
+  expect(giftStacks.filter((e) => e.itemId === 'ferramenta-vara')).toHaveLength(1)
+  await tapPoint(visitor, firstGift)
   await tapPoint(
     visitor,
     await (await visitor.waitForFunction(() => window.__ff2!.giftButtonOnPage('more'))).jsonValue(),

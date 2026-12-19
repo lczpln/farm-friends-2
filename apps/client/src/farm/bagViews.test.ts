@@ -1,4 +1,4 @@
-import { createPlayerDoc, defaultStarterLook, DECORATION, addItem } from '@ff2/shared'
+import { createPlayerDoc, giveStarterKit, defaultStarterLook, DECORATION, addItem } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { decorationName, decorationWords, DECORATION_TEXT } from '../constants/decoration'
 import { createBagView, isSellable, stackEntries } from './bagViews'
@@ -12,7 +12,12 @@ describe('Decoração in the Bolsa (#280)', () => {
       spawn: { mapId: 'farm', x: 1, y: 1 },
       now: Date.UTC(2026, 3, 20),
     })
+    giveStarterKit(doc)
     const items = createBagView(doc)
+    expect(items.entries()).toHaveLength(doc.inventory.length)
+    expect(items.entries().filter((e) => e.itemId === 'ferramenta-vara')).toEqual([
+      { itemId: 'ferramenta-vara', quality: 0, qty: 1, label: '1' },
+    ])
     doc.inventory = []
     addItem(doc.inventory, 'milho', 5)
     expect(items.entries().map((e) => e.itemId)).toEqual(['milho'])

@@ -1,3 +1,4 @@
+import { fishingGearLocked } from '../fishing/gear'
 import { ENERGY_COST, hasEnergy, spendEnergy } from '../energy/energy'
 import { GROUND_TERRAIN, SOIL_WATER } from '../ground/constants'
 import type { Biome } from '../account/biomes'
@@ -363,7 +364,7 @@ export function rollRipeQuality(ctx: FarmContext, tile: FarmTile, sheet: CropShe
 // --- Buy and sell -------------------------------------------------------------------------------------------------
 
 export function checkSell(doc: PlayerDoc, itemId: string, qty: number, quality: number): FarmRefusal | null {
-  if (!isSellableItem(itemId)) return FARM_REFUSAL.notSellable
+  if (!isSellableItem(itemId) || fishingGearLocked(doc, itemId)) return FARM_REFUSAL.notSellable
   if (!Number.isSafeInteger(qty) || qty < 1 || countOf(doc.inventory, itemId, quality) < qty)
     return FARM_REFUSAL.notEnoughItems
   return null

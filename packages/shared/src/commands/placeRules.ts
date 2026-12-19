@@ -117,6 +117,7 @@ export function checkPlace(
       const far = Math.hypot(foot.x - farmer.x, foot.y - farmer.y) > WILD_REACH_TILES + slack
       return far ? PLACE_REFUSAL.tooFar : null
     }
+    case FARM_COMMAND.equipFishingGear:
     case FARM_COMMAND.readNote:
     case FARM_COMMAND.readThefts:
     case FARM_COMMAND.readForge:
