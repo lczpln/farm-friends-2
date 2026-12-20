@@ -1,17 +1,23 @@
 import {
   blockLaidOutGround,
+  checkPlace,
   checkPlacement,
   CollisionGrid,
   createPlayerDoc,
   defaultStarterLook,
+  FARM_COMMAND,
   FARM_MAP_FILES,
   FARM_PIECE,
   FARM_REFUSAL,
   growthGroundFor,
   isLayoutEmpty,
+  isMovablePiece,
   MAP_ID,
   movePiece,
+  PLACE_REFUSAL,
   PLACED_PIECE_FIRST_ID,
+  storeInChest,
+  takeOutOfChest,
   withLayout,
   type FarmContext,
   type MapPiece,
@@ -71,6 +77,63 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
     // Back on its own spot: the layout forgets it.
     expect(movePiece(farm, { map: well.id }, well.position)).toBeNull()
     expect(isLayoutEmpty(farm.doc.layout)).toBe(true)
+  })
+
+  it('keeps one stocked Baú and moves its collision and reach with the saved layout (#527)', () => {
+    const farm = farmOn(file)
+    const chest = pieceNamed(farm, FARM_PIECE.chest)
+    const ref = { map: chest.id }
+    const corn = { itemId: 'milho', quality: 2, qty: 5 } as const
+    farm.doc.inventory = [{ ...corn }]
+    expect(storeInChest(farm.doc, 0)).toBeNull()
+    expect(movePiece(farm, ref, pieceNamed(farm, FARM_PIECE.house).position)).toBe(FARM_REFUSAL.spotTaken)
+    expect(isLayoutEmpty(farm.doc.layout)).toBe(true)
+    expect(farm.doc.chest).toEqual([corn])
+    expect(movePiece(farm, ref, OPEN_SPOT)).toBeNull()
+
+    const restored = farmOn(file)
+    restored.doc = structuredClone(farm.doc)
+    const map = withLayout(restored.wilds.map!, restored.doc.layout, groundOf(restored))
+    const at = restored.doc.layout.moved[chest.id]!
+    expect(map.pieces.filter((p) => p.piece === FARM_PIECE.chest)).toMatchObject([{ id: chest.id, position: at }])
+    expect(map.collision.isBlockedAt(chest.position.x, chest.position.y)).toBe(false)
+    expect(map.collision.isBlockedAt(at.x, at.y)).toBe(true)
+    expect(checkPlace(map, chest.position, { type: FARM_COMMAND.guardarIguais })).toBe(PLACE_REFUSAL.tooFar)
+    expect(checkPlace(map, { x: at.x, y: at.y + 1 }, { type: FARM_COMMAND.guardarIguais })).toBeNull()
+    expect(movePiece(restored, ref, chest.position)).toBeNull()
+    expect(isLayoutEmpty(restored.doc.layout)).toBe(true)
+    expect(restored.doc.chest).toEqual([corn])
+    expect(takeOutOfChest(restored.doc, 0)).toBeNull()
+    expect(restored.doc.chest).toEqual([])
+    expect(restored.doc.inventory).toEqual([corn])
+  })
+
+  it('allows only the original doorstep fit, never a chest overlapping a relocated house (#527)', () => {
+    const farm = farmOn(file)
+    const chest = pieceNamed(farm, FARM_PIECE.chest)
+    const house = pieceNamed(farm, FARM_PIECE.house)
+    const ref = { map: chest.id }
+    const shift = (at: Vec2) => ({ x: at.x + 11, y: at.y + 21 })
+    expect(checkPlacement(farm, ref, chest.position)).toBeNull()
+    farm.doc.layout.moved[house.id] = shift(house.position)
+    expect(checkPlacement(farm, ref, shift(chest.position))).toBe(FARM_REFUSAL.spotTaken)
+    farm.doc.layout.moved[house.id] = { x: house.position.x, y: house.position.y + 1 }
+    expect(checkPlacement(farm, ref, chest.position)).toBe(FARM_REFUSAL.spotTaken)
+    expect(movePiece(farm, { map: house.id }, house.position)).toBeNull()
+  })
+
+  it('lets every movable map piece return exactly to its original position (#527)', () => {
+    const farm = farmOn(file)
+    const pieces = farm.wilds.map!.pieces.filter(isMovablePiece)
+    expect(pieces).toHaveLength(8)
+    for (const piece of pieces) {
+      const ref = { map: piece.id }
+      // This clearing fits even the farmhouse on both maps.
+      expect(movePiece(farm, ref, { x: 34, y: 27 }), piece.piece).toBeNull()
+      expect(farm.doc.layout.moved[piece.id]).toBeDefined()
+      expect(movePiece(farm, ref, piece.position), piece.piece).toBeNull()
+      expect(isLayoutEmpty(farm.doc.layout), piece.piece).toBe(true)
+    }
   })
 
   it('snaps a move to whole tiles, keeping the piece where it sits in its cell', () => {

@@ -1,5 +1,5 @@
 import { CollisionGrid } from '../collision/CollisionGrid'
-import { PIECE_REACH_TILES, ZONE_KIND } from '../constants/reach'
+import { FARM_PIECE, PIECE_REACH_TILES, ZONE_KIND } from '../constants/reach'
 import { GARDEN_START, gardenBounds } from '../farming/garden'
 import { FARM_REFUSAL } from '../farming/plots'
 import { fenceCellsOf, gardenGate, gardenSign } from '../farming/gardenFence'
@@ -75,6 +75,18 @@ function isOffMap(map: GameMap, { u, v }: Cell): boolean {
 
 const cellKey = (u: number, v: number): string => `${u},${v}`
 
+/** The original Baú and doorstep share a placement cell on both farms (#527). Keep that exact fit only. */
+function originalDoorstep(map: GameMap, a: MapPiece, b: MapPiece): boolean {
+  const pair =
+    (a.piece === FARM_PIECE.chest && b.piece === FARM_PIECE.house) ||
+    (a.piece === FARM_PIECE.house && b.piece === FARM_PIECE.chest)
+  if (!pair) return false
+  return [a, b].every((piece) => {
+    const foot = map.pieces.find((drawn) => drawn.id === piece.id)?.position
+    return foot?.x === piece.position.x && foot.y === piece.position.y
+  })
+}
+
 /**
  * Cells a piece may not stand on: other pieces (wild ones while they stand), what grew, the map's blockers and its
  * water, tilled soil, and the fenced garden with its fence.
@@ -96,7 +108,7 @@ function takenCells(farm: PlacementFarm, map: GameMap, layout: FarmLayout, movin
     take(fenceCellsOf(farm.fieldOrigin, garden))
   }
   for (const piece of withLayout(map, layout).pieces) {
-    if (piece.id === moving.id) continue
+    if (piece.id === moving.id || originalDoorstep(map, moving, piece)) continue
     if (isWildFrame(piece.piece)) {
       const spot = farm.wilds.get(piece.id)
       if (spot && wildNow(farm.doc, farm.ground, spot, farm.now).stage !== null) take(cellsOfPiece(piece))
