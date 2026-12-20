@@ -45,6 +45,8 @@ import {
   checkBuyGardenStep,
   farmContext,
   gardenSign,
+  gardenOrigin,
+  removeStarterSoil,
   GARDEN_START,
   nextGardenStep,
   FARM_REFUSAL,
@@ -223,6 +225,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.setGardenView()
     this.setAnimalsView()
     this.setRepairsView()
+    removeStarterSoil(this.farm.ground, doc.layout)
     applyTilesToGround(this.farm.ground, doc, this.deps.now())
     this.collision = new CollisionGrid(this.world.map.widthTiles, this.world.map.heightTiles)
     this.map = withLayout(this.world.map, doc.layout, this.collision)
@@ -567,7 +570,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
 
   /** Where the garden gate's sign stands now; none on a map without a field. */
   private signFoot(): { x: number; y: number } | undefined {
-    const origin = this.world.fieldOrigin
+    const origin = this.world.fieldOrigin && gardenOrigin(this.farm.doc.layout, this.world.fieldOrigin)
     if (!origin) return undefined
     const sign = gardenSign(origin, this.garden())
     return { x: sign.u, y: sign.v }
@@ -583,7 +586,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
    * nothing, when one of them could not land clear.
    */
   private growGarden(client: FarmClient, seq: number): void {
-    const origin = this.world.fieldOrigin
+    const origin = this.world.fieldOrigin && gardenOrigin(this.farm.doc.layout, this.world.fieldOrigin)
     const next = nextGardenStep(this.garden())
     const ruled = checkBuyGardenStep(farmContext(this.farm, this.deps.now()))
     if (ruled) {
@@ -606,6 +609,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       farmer.moving = false
     }
     this.setGardenView()
+    this.state.layout = JSON.stringify(this.farm.doc.layout)
     this.refreshCollision()
   }
 
@@ -802,6 +806,10 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (outcome.fell) this.grew(outcome.fell)
     if (outcome.planted !== undefined) this.grew([outcome.planted])
     if (isLayoutCommand(command)) this.relayout()
+    if (command.type === FARM_COMMAND.mover && 'garden' in command.piece) {
+      for (const key of this.state.plots.keys()) if (!this.farm.doc.tiles[key]) this.state.plots.delete(key)
+      for (const key of Object.keys(this.farm.doc.tiles)) this.setPlot(key, now)
+    }
     this.setAnimalsView()
     // A repair Tio finished (the tick settles his jobs) swaps its piece for everyone; a mended bridge opens its deck.
     if (this.setRepairsView()) this.refreshCollision()

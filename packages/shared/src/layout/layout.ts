@@ -1,3 +1,5 @@
+import { fieldZoneOrigin } from '../farming/garden'
+import { gardenOrigin, moveFieldZone } from './gardenLayout'
 import type { GroundPolygon } from '../collision/polygon'
 import type { Vec2 } from '../iso/vector'
 import type { GameMap, MapPiece } from '../maps/GameMap'
@@ -26,6 +28,7 @@ export const MOVABLE_FRAMES: ReadonlySet<string> = new Set([
 
 /** Which piece a move names: a map piece by its Tiled id, or a placed one by its id. */
 export type PieceRef = { map: number } | { placed: number }
+export type MoveRef = PieceRef | { garden: true }
 
 /** A layout where nothing has moved and nothing is placed. */
 export function emptyLayout(): FarmLayout {
@@ -79,6 +82,8 @@ export function withLayout(map: GameMap, layout: FarmLayout, collision = map.col
   const laid = { ...map, collision, pieces: laidOutPieces(map, layout, mapId) }
   const house = map.pieces.find((piece) => piece.piece === 'casa-pedra')
   if (house && layout.moved[house.id]) moveHouseDoor(laid, house.position, layout.moved[house.id]!)
+  const field = fieldZoneOrigin(map)
+  if (field) moveFieldZone(laid, gardenOrigin(layout, field))
   return laid
 }
 

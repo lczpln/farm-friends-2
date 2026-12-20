@@ -1,4 +1,6 @@
 import {
+  checkBuyGardenStep,
+  farmContext,
   FARM_COMMAND,
   FARM_REFUSAL,
   fenceHop,
@@ -140,6 +142,15 @@ export class GardenGate {
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.destroy())
   }
 
+  lift() {
+    return this.fence.lift()
+  }
+
+  moveTo(origin: FieldOrigin) {
+    Object.assign(this.parts.origin, origin)
+    this.fence.showAt(this.parts.source.size())
+  }
+
   /** The farmer may not walk while the fence moves over them. */
   get busy(): boolean {
     return this.showing !== null
@@ -210,6 +221,15 @@ export class GardenGate {
     const owner = this.parts.owner
     const next = nextGardenStep(this.fence.garden)
     if (!owner || !next || this.showing) return
+    const { ground, fieldOrigin, wilds, store } = owner.session
+    if (
+      checkBuyGardenStep(farmContext({ doc: store.doc, ground, fieldOrigin, wilds }, store.now())) ===
+      FARM_REFUSAL.fenceBlocked
+    ) {
+      this.parts.audio.play(SOUND.denied)
+      owner.toast.show(GARDEN_GATE_TEXT.blocked)
+      return
+    }
     const sign = gardenSign(this.parts.origin, this.fence.garden)
     const { player } = this.parts
     const near = Math.hypot(player.position.x - sign.u, player.position.y - sign.v) <= PIECE_REACH_TILES
@@ -308,6 +328,7 @@ export class GardenGate {
       this.showing = null
       this.catcher.disableInteractive()
       audio.play(SOUND.denied)
+      if (outcome.refusal === FARM_REFUSAL.fenceBlocked) owner.toast.show(GARDEN_GATE_TEXT.blocked)
       if (outcome.refusal === FARM_REFUSAL.notEnoughMoney) owner.hud.blinkCoinShort(GARDEN_GATE.pillBlinks)
       return
     }

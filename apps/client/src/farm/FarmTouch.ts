@@ -450,7 +450,7 @@ export class FarmTouch {
     if (this.parts.repairs()?.site?.buildCaption(target.pieceId)) return { ...target, actions: [ACTION.repairInfo] }
     if (!this.parts.plots) return this.visitorTarget(target, cell)
     if (target.target === GARDEN_SIGN_TARGET && !this.parts.gardenGate()?.growBubble()) {
-      // The garden is as big as it gets: the sign only offers the walk.
+      // The garden is as big as it gets: the sign still offers moving the whole garden.
       return { ...target, actions: target.actions.filter((action) => action !== ACTION.growGarden) }
     }
     if (target.target === MAILBOX_TARGET) return this.mailboxTarget(target)

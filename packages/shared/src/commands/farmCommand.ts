@@ -4,7 +4,7 @@ import type { CoopBuildId } from '../constants/coop'
 import { MAX_FIGHT_MS } from '../fishing/rhythm'
 import type { EpochMs, WildPlace } from '../player/PlayerDoc'
 import type { AnimalTarget } from '../animals/animals'
-import { PLACED_PIECE_FIRST_ID, type PieceRef } from '../layout/layout'
+import { PLACED_PIECE_FIRST_ID, type MoveRef } from '../layout/layout'
 import { WORK_AREA_SHAPES, type WorkAreaShape } from '../constants/tools'
 import type { AreaAxis, WorkArea } from '../farming/workArea'
 import type { SoilWeather } from '../farming/soilWater'
@@ -179,7 +179,7 @@ export interface EggCommand {
 /** Moves a piece of the farm: its foot goes to `position` (tiles), snapped to whole tiles (#257). */
 export interface MoveCommand {
   type: typeof FARM_COMMAND.mover
-  piece: PieceRef
+  piece: MoveRef
   position: { x: number; y: number }
 }
 
@@ -380,7 +380,7 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     case FARM_COMMAND.guardar:
       return isWhole(raw.placed, PLACED_PIECE_FIRST_ID, MAX_PLACED_ID) ? { type: raw.type, placed: raw.placed } : null
     case FARM_COMMAND.mover: {
-      const piece = parsePieceRef(raw.piece)
+      const piece = parseMoveRef(raw.piece)
       const position = parsePosition(raw.position)
       return piece && position ? { type: raw.type, piece, position } : null
     }
@@ -430,9 +430,10 @@ const MAX_PIECE_ID = 1_000_000
 const MAX_PLACED_ID = PLACED_PIECE_FIRST_ID + 1_000_000
 const isAnimalId = (value: unknown): value is number => isWhole(value, 0, MAX_ANIMAL_ID)
 
-/** Exactly one of `{ map: id }` (a Tiled piece) or `{ placed: id }`. */
-function parsePieceRef(raw: unknown): PieceRef | null {
+/** Exactly one of `{ map: id }` (a Tiled piece), `{ placed: id }` or the entire `{ garden: true }`. */
+function parseMoveRef(raw: unknown): MoveRef | null {
   if (!isRecord(raw) || Object.keys(raw).length !== 1) return null
+  if (raw.garden === true) return { garden: true }
   if (isPieceId(raw.map)) return { map: raw.map }
   if (isWhole(raw.placed, PLACED_PIECE_FIRST_ID, MAX_PLACED_ID)) return { placed: raw.placed }
   return null

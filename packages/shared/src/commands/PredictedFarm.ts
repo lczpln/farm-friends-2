@@ -1,3 +1,4 @@
+import { removeStarterSoil } from '../layout/gardenLayout'
 import type { Biome } from '../account/biomes'
 import type { Ground, GroundCell } from '../ground/Ground'
 import { cloneDoc, type EpochMs, type PlayerDoc } from '../player/PlayerDoc'
@@ -56,6 +57,7 @@ export class PredictedFarm {
   ) {
     const confirmedGround = mapGround.clone()
     this.confirmed = { doc: cloneDoc(serverDoc), ground: confirmedGround, wilds, fieldOrigin, waterBiome }
+    removeStarterSoil(confirmedGround, this.confirmed.doc.layout)
     applyTilesToGround(confirmedGround, this.confirmed.doc, now)
     this.state = { doc: cloneDoc(this.confirmed.doc), ground: mapGround, wilds, fieldOrigin, waterBiome }
     mapGround.copyFrom(confirmedGround)
@@ -99,6 +101,7 @@ export class PredictedFarm {
   reset(serverDoc: PlayerDoc, mapGround: Ground, now: EpochMs, answeredSeq = Number.POSITIVE_INFINITY): GroundCell[] {
     this.confirmed.doc = cloneDoc(serverDoc)
     this.confirmed.ground.copyFrom(mapGround)
+    removeStarterSoil(this.confirmed.ground, this.confirmed.doc.layout)
     applyTilesToGround(this.confirmed.ground, this.confirmed.doc, now)
     this.pending = this.pending.filter((p) => p.seq > answeredSeq)
     return this.rebuild()

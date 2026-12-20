@@ -95,6 +95,8 @@ import {
   seasonGrowth,
   isCellInGarden,
   gardenSign,
+  GARDEN_SIGN_ID,
+  GARDEN_STEPS,
   fenceHop,
   gardenFencePieces,
   wildSpotsOf,
@@ -1671,6 +1673,39 @@ describe('farm room', () => {
     const response = await post(FARM_ROOM_JOIN_PATH, someone.cookie, { visit: 'Nenhum Lugar' })
     expect(response.status).toBe(404)
   })
+
+  it(
+    'moves the soil in the room state and takes payment at the new garden sign',
+    async () => {
+      const owner = await newFarmer('Horteira', 'Horta Nova')
+      const doc = store.getPlayer(owner.id)!
+      doc.progress.level = 12
+      doc.wallet.reis = 20000
+      doc.location = { mapId: 'farm', x: 30.5, y: 6.9 }
+      doc.tiles['18,17'] = { tilled: true, wetUntil: 0, crop: null }
+      const room = await joinRoom(owner.cookie)
+      try {
+        const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+        await inbox<DocMessage>(room, FARM_MSG.doc).next()
+        await applied.next()
+        await until(() => stateOf(room).plots.has('18,17'))
+        room.send(FARM_MSG.command, {
+          seq: 1,
+          command: { type: 'mover', piece: { garden: true }, position: { x: 30, y: 1 } },
+        })
+        await until(() => stateOf(room).plots.has('30,1'))
+        expect(stateOf(room).plots.has('18,17')).toBe(false)
+        expect(parseFarmLayout(stateOf(room).layout).moved[GARDEN_SIGN_ID]).toEqual({ x: 30.5, y: 6.5 })
+        room.send(FARM_MSG.command, { seq: 2, command: { type: 'growGarden' } })
+        await until(() => stateOf(room).gardenCols === 5)
+        expect(doc.wallet.reis).toBe(20000 - GARDEN_STEPS[0]!.price)
+        expect(parseFarmLayout(stateOf(room).layout)).toEqual(doc.layout)
+      } finally {
+        await room.leave()
+      }
+    },
+    TIMEOUT_MS,
+  )
 
   it(
     'grows the garden fence when its sign is paid, only standing by it, and hops the owner out with the front side',

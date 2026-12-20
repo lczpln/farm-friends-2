@@ -17,6 +17,18 @@ export class VisitorPlots {
     private readonly crops: CropLayer,
   ) {}
 
+  /** The waiting visitor may already have seen the previous patch (including soil from Tiled). */
+  relocate() {
+    const old = []
+    for (let v = 0; v < this.ground.height; v++)
+      for (let u = 0; u < this.ground.width; u++) {
+        if (this.ground.terrainOf(u, v) === GROUND_TERRAIN.tilled) old.push({ u, v })
+      }
+    for (const { u, v } of old) this.ground.setCell(u, v, GROUND_TERRAIN.grass)
+    for (const { u, v } of old) this.groundLayer.refresh(u, v)
+    this.refresh()
+  }
+
   refresh(): void {
     const plots = (this.room.state as { plots?: PlotMap }).plots
     if (!plots) return

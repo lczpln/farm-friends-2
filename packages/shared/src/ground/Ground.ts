@@ -91,6 +91,11 @@ export class Ground {
     return u >= 0 && v >= 0 && u < this.width && v < this.height
   }
 
+  /** A corner can meet a road or river even when this cell is only its grass border. */
+  touches(u: number, v: number, terrain: string): boolean {
+    return this.contains(u, v) && this.cornersOfCell(u, v).includes(this.tileset.terrainNumber(terrain))
+  }
+
   /** The terrain name of a cell when its four corners agree, else undefined (a border between two terrains). */
   terrainOf(u: number, v: number): string | undefined {
     if (!this.contains(u, v)) return undefined

@@ -67,7 +67,7 @@ export class MoveView {
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly piece: MapPiece,
-    private readonly image: Phaser.GameObjects.Image,
+    private readonly image: Phaser.GameObjects.Image | Phaser.GameObjects.Container,
     private readonly shadows: GroundShadows,
     fresh = false,
     construction = false,
@@ -110,7 +110,7 @@ export class MoveView {
       .setInteractive()
     this.ok = button(scene, HUD_SCENE.doneButton, HUD_ICON.done)
     this.cancel = button(scene, HUD_SCENE.closeButton, 'fechar')
-    const stamp = shadowStampOf(image.texture, piece.piece, piece, image.x, image.y)
+    const stamp = 'texture' in image && shadowStampOf(image.texture, piece.piece, piece, image.x, image.y)
     if (stamp) {
       shadows.replace(piece.id, null)
       this.shadow = scene.add
@@ -192,7 +192,8 @@ export class MoveView {
       ease: 'Quad.easeOut',
       onUpdate: () => this.image.setScale(scale.x, scale.y),
       onComplete: () => {
-        stand(this.image, this.piece, this.shadows)
+        if ('texture' in this.image) stand(this.image, this.piece, this.shadows)
+        else this.image.destroy()
         this.shadow?.destroy()
         this.shield.destroy()
         this.ok.destroy()

@@ -18,7 +18,11 @@ import {
   worldToTile,
   type GameMap,
   type MapPiece,
-  type PieceRef,
+  type MoveRef,
+  GARDEN_SIGN_ID,
+  gardenOrigin,
+  gardenPiece,
+  GARDEN_START,
   type PlacementRefusal,
   type Vec2,
 } from '@ff2/shared'
@@ -49,6 +53,7 @@ interface MoveParts {
   occupants: () => Iterable<Vec2>
   lift: () => boolean
   cancel: () => void
+  liftGarden: (piece: MapPiece) => { group: Phaser.GameObjects.Container; land: () => void }
   landed: (piece: MapPiece, image: Phaser.GameObjects.Image) => void
 }
 
@@ -65,8 +70,9 @@ interface Move {
   fixed?: boolean
   decoration?: DecorationId
   piece: MapPiece
-  image: Phaser.GameObjects.Image
-  ref: PieceRef
+  image: Phaser.GameObjects.Image | Phaser.GameObjects.Container
+  landGarden?: () => void
+  ref: MoveRef
   position: Vec2
   view: MoveView
   refusal: PlacementRefusal | null
@@ -103,8 +109,45 @@ export class MovePiece {
     return m && { position: m.position, refusal: m.refusal, ...m.view.buttons }
   }
 
+  private garden() {
+    const { fieldOrigin, store } = this.p.session
+    return fieldOrigin && gardenPiece(gardenOrigin(store.doc.layout, fieldOrigin), store.doc.garden ?? GARDEN_START)
+  }
+
+  /** Frame the whole fence, including the sign half a tile outside the gate, after a drag. */
+  private frameGarden(piece: MapPiece, position: Vec2) {
+    const far = piece.footprint[2]!
+    const middle = tileToWorld(
+      position.x + (far.x - piece.position.x) / 2,
+      position.y + (far.y - piece.position.y + 0.5) / 2,
+      vec2(),
+    )
+    this.p.walker.lookAt(middle.x, middle.y)
+  }
+
   start(id: number) {
     const { map, images, shadows, walker, session, audio } = this.p
+    if (id === GARDEN_SIGN_ID) {
+      const piece = this.garden()
+      if (!piece || this.active || !session.canWork || !this.p.lift()) return
+      walker.stopFollowing()
+      const { group, land } = this.p.liftGarden(piece)
+      const view = new MoveView(this.scene, piece, group, shadows)
+      this.frameGarden(piece, piece.position)
+      this.move = {
+        piece,
+        image: group,
+        ref: { garden: true },
+        landGarden: land,
+        view,
+        position: piece.position,
+        refusal: null,
+        phase: 'drag',
+      }
+      this.check(this.move)
+      audio.play(SOUND.pieceLift)
+      return
+    }
     const index = map.pieces.findIndex((piece) => piece.id === id)
     const piece = map.pieces[index]
     const image = images[index]
@@ -227,6 +270,7 @@ export class MovePiece {
     if (this.p.pan.consumedGesture) return
     this.track(m, d, 0)
     if (d.moved) {
+      if (m.landGarden) this.frameGarden(m.piece, m.position)
       if (m.refusal) this.refuse(m, m.refusal)
       return
     }
@@ -283,6 +327,7 @@ export class MovePiece {
 
   private resolved(m: Move) {
     const { wilds, store } = this.p.session
+    if ('garden' in m.ref) return this.garden()
     return wilds.map && pieceOf(wilds.map, store.doc.layout, m.ref)
   }
 
@@ -293,7 +338,7 @@ export class MovePiece {
       if (this.interrupted && !lost && !this.p.session.pendingCommands) {
         const { piece, image } = this.interrupted
         const resolved = this.resolved(this.interrupted)
-        if (resolved && !same(piece.position, resolved.position)) {
+        if ('texture' in image && resolved && !same(piece.position, resolved.position)) {
           Object.assign(piece, resolved)
           stand(image, piece, this.p.shadows)
           this.p.landed(piece, image)
@@ -305,7 +350,7 @@ export class MovePiece {
     m.view.update()
     if (m.phase === 'landing') return
     if (lost) {
-      if (!m.decoration && !m.build && m.phase === 'waiting') this.interrupted = m
+      if (!m.landGarden && !m.decoration && !m.build && m.phase === 'waiting') this.interrupted = m
       this.finish(m)
     } else if (m.phase === 'waiting') {
       if (this.p.session.pendingCommands) return
@@ -334,6 +379,7 @@ export class MovePiece {
   private finish(m: Move, resolved?: MapPiece) {
     const returning = !resolved
     if (returning && !m.build) this.p.cancel()
+    if (returning && m.landGarden) this.frameGarden(m.piece, m.piece.position)
     this.drag = undefined
     m.phase = 'landing'
     this.clearNotice(m.refusal)
@@ -348,14 +394,15 @@ export class MovePiece {
         this.p.audio.play(returning ? SOUND.returnPiece : SOUND.pieceLand)
       },
       () => {
-        if (m.decoration || m.build) {
+        if (m.landGarden) m.landGarden()
+        else if (m.decoration || m.build) {
           this.p.shadows.replace(m.piece.id, null)
           m.image.destroy()
           if (returning && m.fixed) {
             const index = this.p.map.pieces.findIndex((p) => p.id === m.piece.id)
             if (index >= 0) stand(this.p.images[index]!, this.p.map.pieces[index]!, this.p.shadows)
           }
-        } else if (resolved) this.p.landed(m.piece, m.image)
+        } else if (resolved && 'texture' in m.image) this.p.landed(m.piece, m.image)
         this.move = undefined
       },
     )
