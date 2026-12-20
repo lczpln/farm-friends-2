@@ -22,13 +22,25 @@ export class WorldWalker {
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly player: Player,
-    private readonly collision: CollisionGrid,
+    private collision: CollisionGrid,
     private readonly keyboard: KeyboardDirection | undefined,
     /** Called when the keyboard takes over (a scene drops queued work then). */
     private readonly onManualMove: () => void = () => {},
   ) {
     this.view = new PixelCamera(scene.cameras.main)
     this.walkTarget = scene.add.image(0, 0, WALK_TARGET_KEY).setDepth(DEPTH.groundMarkers).setVisible(false)
+  }
+
+  setAreaScale(scale: number) {
+    this.player.areaScale = scale
+    this.player.sprite.setScale(scale)
+    this.walkTarget.setScale(scale)
+  }
+  changeArea(grid: CollisionGrid, depth: number) {
+    this.cancelArrival()
+    this.walkTarget.setVisible(false).setDepth(depth)
+    this.collision = grid
+    this.player.setCollision(grid)
   }
 
   /** Walks the player to a ground point (tiles) along a path; false when there is no way there. */
@@ -43,7 +55,9 @@ export class WorldWalker {
     this.follow()
     const destination = path[path.length - 1]!
     tileToWorld(destination.x, destination.y, this.scratch)
-    this.walkTarget.setPosition(this.scratch.x, this.scratch.y).setVisible(true)
+    this.walkTarget
+      .setPosition(this.scratch.x * this.player.areaScale, this.scratch.y * this.player.areaScale)
+      .setVisible(true)
     return true
   }
 

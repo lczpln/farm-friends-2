@@ -1,0 +1,264 @@
+import type { Room } from '@colyseus/sdk'
+import {
+  moveHouseDoor,
+  doorCentre,
+  doorAt,
+  INTERIOR_MAP,
+  loadTiledMap,
+  tileToWorld,
+  TRAVEL_MSG,
+  vec2,
+  type GameMap,
+  type TiledMap,
+  type Vec2,
+  type EnterReply,
+} from '@ff2/shared'
+import type Phaser from 'phaser'
+import type { GameAudio } from '../audio/GameAudio'
+import { farmMapKey, PIECES_ATLAS_KEY, FOOT_SHADOW_KEY, SHADOW_FRAME_SUFFIX } from '../constants/assets'
+import { SOUND } from '../constants/audio'
+import { DEPTH } from '../constants/depth'
+import { ACTION, BUBBLE_ARC_RADIUS, BUBBLE_RADIUS } from '../constants/interaction'
+import { DOOR_OPEN_MS, INTERIOR_FADE_IN_MS, INTERIOR_FADE_OUT_MS } from '../constants/interiors'
+import type { Player } from '../entities/Player'
+import type { ActionBubbles } from '../interaction/ActionBubbles'
+import { onRoomMessage } from '../net/onRoomMessage'
+import { sendIfOpen } from '../net/sendIfOpen'
+import type { DebugOverlay } from '../debug/DebugOverlay'
+import type { WorldLighting } from '../world/WorldLighting'
+import { SHADOW_ALPHA } from '../constants/shadow'
+import { LIGHT_MAP_DEPTH } from '../constants/lighting'
+import { depthOfPiece } from '../world/depth'
+import { pieceCoversPoint } from '../world/pieceOpacity'
+import { addPieceImage } from '../world/PieceLayer'
+import type { WorldWalker } from '../world/WorldWalker'
+import type { FarmSession } from './FarmSession'
+
+const ROOM_DEPTH = LIGHT_MAP_DEPTH - 1000
+/** Width with the walls and margin, at the atlas density used for the 6x6 bedroom. */
+const ROOM_WIDTH_PX = 416
+
+/** The room covers the yard and its weather, below bubbles and HUD. Both use the same walking player. */
+export class FarmInterior {
+  private readonly bedroom: GameMap
+  private readonly door: Phaser.GameObjects.Image
+  private readonly sill: Phaser.GameObjects.Image
+  private readonly dark: Phaser.GameObjects.Rectangle
+  private readonly veil: Phaser.GameObjects.Rectangle
+  private readonly foot: Phaser.GameObjects.Image
+  private lights: object[] = []
+  private scale = 1
+  private readonly originals = new Map<Phaser.GameObjects.Image, Vec2>()
+  private houseAt: Vec2
+  /** The reply or a recovered seat resolves the request. Busy stays true until the second fade finishes. */
+  private awaiting = false
+  inside = false
+  busy = false
+
+  constructor(
+    private scene: Phaser.Scene,
+    private room: Room,
+    private session: FarmSession,
+    private yard: GameMap,
+    private player: Player,
+    private walker: WorldWalker,
+    private bubbles: ActionBubbles,
+    private audio: GameAudio,
+    private lighting: WorldLighting,
+    private overlay: DebugOverlay,
+    private walk: (x: number, y: number, arrive: () => void) => boolean,
+  ) {
+    const data = scene.cache.tilemap.get(farmMapKey(INTERIOR_MAP.house)).data as TiledMap
+    this.bedroom = loadTiledMap(data)
+    const house = yard.pieces.find((p) => p.piece === 'casa-pedra')!
+    this.houseAt = vec2(house.position.x, house.position.y)
+    const at = tileToWorld(house.position.x, house.position.y, vec2())
+    this.door = scene.add
+      .image(at.x, at.y, PIECES_ATLAS_KEY, 'casa-porta_closed')
+      .setDepth(depthOfPiece(house) + 0.01)
+      .setVisible(false)
+    this.dark = scene.add.rectangle(0, 0, 1, 1, 0x302322).setScrollFactor(0).setDepth(ROOM_DEPTH).setVisible(false)
+    this.veil = scene.add
+      .rectangle(0, 0, 1, 1, 0)
+      .setScrollFactor(0)
+      .setDepth(DEPTH.debugOverlay + 1)
+      .setAlpha(0)
+    this.foot = scene.add
+      .image(0, 0, FOOT_SHADOW_KEY)
+      .setAlpha(0.4)
+      .setDepth(ROOM_DEPTH + 9)
+      .setVisible(false)
+    for (const piece of this.bedroom.pieces) {
+      const image = addPieceImage(scene, piece)
+      const standing = ['mesinha', 'banquinho'].includes(piece.piece)
+      image.setDepth(ROOM_DEPTH + (standing ? image.y + 10 : 2))
+      if (piece.piece === 'janela') image.y -= 34
+      if (standing || piece.piece === 'esteira') {
+        const shadow = scene.add
+          .image(image.x, image.y, PIECES_ATLAS_KEY, piece.piece + SHADOW_FRAME_SUFFIX)
+          .setDepth(ROOM_DEPTH + 2)
+          .setAlpha(SHADOW_ALPHA)
+        this.originals.set(shadow.setVisible(false), vec2(shadow.x, shadow.y))
+      }
+      this.originals.set(image.setVisible(false), vec2(image.x, image.y))
+    }
+    // The rim renders just below its sprite. Keep it above the floor even along the sill's shared edge.
+    this.sill = [...this.originals.keys()].find((p) => p.name === 'quarto-soleira')!.setDepth(ROOM_DEPTH + 3)
+    audio.load([SOUND.doorOpen, SOUND.doorClose])
+    onRoomMessage<EnterReply>(room, TRAVEL_MSG.entered, (r) => this.entered(r))
+    const location = session.store.doc.location
+    if (session.canWork && location.mapId === INTERIOR_MAP.house) this.place(true, location)
+  }
+
+  private get passage() {
+    return (this.inside ? this.bedroom : this.yard).doors.find((d) => d.interior)!
+  }
+
+  moved(at: Vec2) {
+    moveHouseDoor(this.yard, this.houseAt, at)
+    this.houseAt = vec2(at.x, at.y)
+    const pos = tileToWorld(at.x, at.y, vec2())
+    const house = this.yard.pieces.find((p) => p.piece === 'casa-pedra')!
+    this.door.setPosition(pos.x, pos.y).setDepth(depthOfPiece(house) + 0.01)
+  }
+
+  tap(tile: Vec2, worldX: number, worldY: number) {
+    tile = vec2(tile.x / this.scale, tile.y / this.scale)
+    const door = doorAt(this.inside ? this.bedroom : this.yard, tile)
+    if (!this.inside && !pieceCoversPoint(this.door, worldX, worldY) && !door?.interior) return false
+    if (this.bubbles.isOpen) this.bubbles.close()
+    else if (door?.interior || !this.inside) this.showDoor()
+    else if (tile.x >= 0 && tile.y >= 0 && tile.x < this.bedroom.widthTiles && tile.y < this.bedroom.heightTiles - 1)
+      this.bubbles.show({
+        target: 'ground',
+        anchor: tileToWorld(tile.x * this.scale, tile.y * this.scale, vec2()),
+        tile,
+        actions: [ACTION.walk],
+      })
+    return true
+  }
+
+  showDoor() {
+    const door = this.passage
+    const tile = doorCentre(door)
+    const anchor = tileToWorld(tile.x * this.scale, tile.y * this.scale, vec2())
+    const image = this.inside ? this.sill : this.door
+    if (!this.inside) {
+      const top = image.getTopCenter()
+      // The frame also covers the right jamb. Centre the bubble on the wooden panel.
+      anchor.x = top.x - 10
+      anchor.y = top.y + BUBBLE_ARC_RADIUS - BUBBLE_RADIUS - 4
+    }
+    this.bubbles.show(
+      {
+        target: 'door:' + door.name,
+        anchor,
+        tile,
+        actions: [ACTION.enter],
+        outline: { images: [image] },
+        // The facade already includes the closed door. Overlay it only while its own rim is needed.
+        onSelection: image === this.door ? (selected) => image.setVisible(selected) : undefined,
+      },
+      {},
+      { enter: { locked: !!door.private && !this.session.canWork } },
+    )
+  }
+
+  walkThrough() {
+    const door = this.passage
+    const at = doorCentre(door)
+    const request = () => {
+      this.awaiting = this.busy = true
+      this.session.reportPosition(this.player.position, this.player.facing, false)
+      if (!sendIfOpen(this.room, TRAVEL_MSG.enter, { door: door.name })) this.awaiting = this.busy = false
+    }
+    if (Math.hypot(at.x - this.player.position.x, at.y - this.player.position.y) < 0.35) request()
+    else this.walk(at.x, at.y, request)
+  }
+
+  private entered(reply: EnterReply) {
+    if (!this.awaiting) return
+    this.awaiting = false
+    if (reply.refused || this.inside === (reply.area === INTERIOR_MAP.house)) {
+      this.busy = false
+      this.audio.play(SOUND.denied)
+      return
+    }
+    this.audio.play(SOUND.doorOpen)
+    this.door.setFrame('casa-porta_open').setVisible(true)
+    this.scene.tweens.add({
+      targets: this.veil,
+      alpha: 1,
+      delay: DOOR_OPEN_MS,
+      duration: INTERIOR_FADE_OUT_MS,
+      onComplete: () => {
+        this.place(reply.area === INTERIOR_MAP.house, reply)
+        this.audio.play(SOUND.doorClose)
+        this.scene.tweens.add({
+          targets: this.veil,
+          alpha: 0,
+          duration: INTERIOR_FADE_IN_MS,
+          onComplete: () => {
+            this.door.setFrame('casa-porta_closed').setVisible(false)
+            this.busy = false
+          },
+        })
+      },
+    })
+  }
+
+  private place(inside: boolean, at: Vec2) {
+    this.inside = inside
+    this.fit()
+    this.overlay.draw(inside ? this.bedroom : this.yard, this.scale)
+    this.dark.setVisible(inside)
+    this.foot.setVisible(inside)
+    for (const image of this.originals.keys()) image.setVisible(inside)
+    this.walker.changeArea((inside ? this.bedroom : this.yard).collision, inside ? ROOM_DEPTH + 8 : DEPTH.groundMarkers)
+    this.player.placeAt(at.x, at.y)
+    this.player.face(at.x, at.y + (inside ? -1 : 1))
+    if (!inside) this.player.setRaised(undefined)
+    this.walker.snapCamera()
+  }
+
+  /** Shrink only the room on narrow phones. The HUD stays at the same scale, and walking still uses local tiles. */
+  private fit() {
+    this.scale = this.inside ? Math.min(1, this.scene.cameras.main.width / ROOM_WIDTH_PX) : 1
+    for (const [image, point] of this.originals)
+      image.setScale(this.scale).setPosition(point.x * this.scale, point.y * this.scale)
+    this.walker.setAreaScale(this.scale)
+    this.foot.setScale(this.scale)
+    for (const light of this.lights) this.lighting.removeLight(light)
+    this.lights = []
+    if (this.inside) {
+      const pane = [...this.originals.keys()].find((p) => p.name === 'janela')!
+      this.lights.push(
+        this.lighting.addLight(pane.x, pane.y - 39 * this.scale, 'window'),
+        this.lighting.addLight(pane.x + 24 * this.scale, pane.y + 12 * this.scale, 'windowGround'),
+      )
+    }
+    this.lighting.setInterior(this.inside ? this.lights : undefined)
+  }
+
+  update() {
+    if (!this.busy && !this.inside) return
+    const camera = this.scene.cameras.main
+    for (const panel of [this.dark, this.veil])
+      if (panel.width !== camera.width + 2 || panel.height !== camera.height + 2)
+        panel.setPosition(camera.width / 2, camera.height / 2).setSize(camera.width + 2, camera.height + 2)
+    if (!this.inside) return
+    if (this.scale !== Math.min(1, camera.width / ROOM_WIDTH_PX)) {
+      this.fit()
+      this.overlay.draw(this.bedroom, this.scale)
+    }
+    const { x, y } = this.player.sprite
+    this.player.setRaised(ROOM_DEPTH + 10 + y / this.scale)
+    this.foot.setPosition(x, y)
+    // Follow within the room, keeping its sill and furniture on screen even on phones.
+    const dx = Math.min(32, Math.max(0, camera.width / 2 - (ROOM_WIDTH_PX / 2) * this.scale))
+    camera.setScroll(
+      Math.round(Math.max(-dx, Math.min(dx, camera.scrollX + camera.width / 2)) - camera.width / 2),
+      Math.round(60 * this.scale - camera.height / 2),
+    )
+  }
+}

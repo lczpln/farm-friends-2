@@ -35,7 +35,8 @@ export function travelThroughDoor(
     return travelToFriend(doc, from, request.door, gateFarm, at, maps)
   }
   const target = checkTravel(from, request.door, at, maps.spawnOf)
-  if (typeof target === 'string' || doorRefusal(doc, request.door)) return { door: request.door, mapId: null }
+  if (typeof target === 'string' || target.door.interior || doorRefusal(doc, request.door))
+    return { door: request.door, mapId: null }
   if (target.mapId === MAP_ID.mine) enterMineFromVillage(doc)
   doc.location = { mapId: target.mapId, x: target.position.x, y: target.position.y }
   if (target.mapId === MAP_ID.trail) doc.location.spawn = target.door.targetSpawn
@@ -75,7 +76,7 @@ export function travelOutOfVisit(
 ): TravelReply | undefined {
   if (!isRecord(request) || typeof request.door !== 'string') return undefined
   const gate = checkTravel(from, request.door, at, maps.spawnOf)
-  if (typeof gate === 'string') return { door: request.door, mapId: null }
+  if (typeof gate === 'string' || gate.door.interior) return { door: request.door, mapId: null }
   doc.location = { mapId: MAP_ID.trail, x: 0, y: 0, spawn: gateSpawnOf(visitedFarm) }
   return { door: request.door, mapId: MAP_ID.trail }
 }

@@ -15,6 +15,7 @@ import {
   DEFAULT_SPAWN,
   FARM_MAP_FILE,
   GROUND_TERRAIN,
+  INTERIOR_MAP,
   MAP_ID,
   MAP_SPAWN,
   ZONE_KIND,
@@ -469,8 +470,33 @@ function writeMap(file: FarmMapFile, water: readonly [number, number][]): void {
   map.addSpawn(MAP_SPAWN.farmFromVillage, FROM_VILLAGE_TILE[0], FROM_VILLAGE_TILE[1])
   map.addZone('field', 'plot', FIELD)
   map.addDoor('porteira', GATE, MAP_ID.trail, TRAIL_MAP.fromFarmSpawn)
+  map.addSpawn(MAP_SPAWN.farmFromHouse, 11.5, 15)
+  map.addDoor('casa', { u0: 11, v0: 14, u1: 11, v1: 14 }, INTERIOR_MAP.house, MAP_SPAWN.houseFromFarm, {
+    interior: true,
+    private: true,
+  })
   map.write(`${file}.tmj`)
 }
 
 writeMap(FARM_MAP_FILE.plain, [])
 writeMap(FARM_MAP_FILE.river, streamCells())
+
+// The sixth row ends at the sill. Only the threshold in the extra row is walkable.
+const bedroom = new TiledMapWriter(newGround(6, 7), 'Bedroom with one walkable threshold')
+bedroom.addPieces([
+  ['quarto-assoalho', 3, 3],
+  ['quarto-soleira', 2.5, 6.5],
+  ['quarto-parede', 3, 3],
+  ['janela', 1, 3],
+  ['esteira', 1, 2],
+  ['esteira-cobertor_recolhido', 1, 2],
+  ['mesinha', 4.75, 3.125],
+  ['banquinho', 4.25, 3.75],
+])
+bedroom.addCollision({ u0: 0, v0: 6, u1: 1, v1: 6 })
+bedroom.addCollision({ u0: 3, v0: 6, u1: 5, v1: 6 })
+bedroom.addZone('cama', 'cama', { u0: 0, v0: 1, u1: 1, v1: 2 })
+bedroom.addSpawn(DEFAULT_SPAWN, 2.5, 5.5)
+bedroom.addSpawn(MAP_SPAWN.houseFromFarm, 2.5, 5.5)
+bedroom.addDoor('sair', { u0: 2, v0: 6, u1: 2, v1: 6 }, MAP_ID.farm, MAP_SPAWN.farmFromHouse, { interior: true })
+bedroom.write(INTERIOR_MAP.house + '.tmj')

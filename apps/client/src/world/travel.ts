@@ -1,4 +1,4 @@
-import type { GameMap, MapDoor, MapId } from '@ff2/shared'
+import { INTERIOR_MAP, type GameMap, type MapDoor, type MapId } from '@ff2/shared'
 import Phaser from 'phaser'
 import { TRAVEL_FADE_MS } from '../constants/camera'
 import { DOOR_TARGET_PREFIX } from '../constants/interaction'
@@ -15,6 +15,7 @@ export interface TravelSceneData {
 /** The scene that plays each map. */
 const SCENE_OF_MAP: Readonly<Record<MapId, string>> = {
   farm: SCENE_KEY.farm,
+  [INTERIOR_MAP.house]: SCENE_KEY.farm,
   vila: SCENE_KEY.village,
   mina: SCENE_KEY.mine,
   trilha: SCENE_KEY.trail,

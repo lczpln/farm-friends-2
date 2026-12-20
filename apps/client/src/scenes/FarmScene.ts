@@ -1,3 +1,4 @@
+import { FarmInterior } from '../farm/FarmInterior'
 import { GateWorkSign } from '../farm/GateWorkSign'
 import { stand } from '../edit/MoveView'
 import { sendIfOpen } from '../net/sendIfOpen'
@@ -6,6 +7,8 @@ import { FRIENDS_TEXT } from '../constants/friends'
 import { MovePiece } from '../edit/MovePiece'
 import {
   FARM_MSG,
+  INTERIOR_MAP,
+  MAP_ID,
   FARM_PIECE,
   needsFishingLesson,
   ZONE_KIND,
@@ -134,6 +137,10 @@ import { releaseEntryArt } from './gameAssets'
  * players in the room walking around. There is no play without the server.
  */
 export class FarmScene extends Phaser.Scene {
+  private interior?: FarmInterior
+  get currentArea() {
+    return this.interior?.busy ? null : this.interior?.inside ? INTERIOR_MAP.house : MAP_ID.farm
+  }
   private map!: GameMap
   /** The cache key of the farm map variant in play. */
   private mapKey = ''
@@ -223,6 +230,7 @@ export class FarmScene extends Phaser.Scene {
     this.mover = undefined
     this.syncEdit = undefined
     this.waitingAtGate = false
+    this.interior = undefined
     this.session = undefined
     this.gardenGate = undefined
     this.room = undefined
@@ -338,7 +346,7 @@ export class FarmScene extends Phaser.Scene {
 
   /** A visitor walks onto a friend's farm through its gate, which opens with its sound (#168). */
   private comeInThroughGate(): void {
-    // The farm has one door: its gate, which leads to the village.
+    // The first door is the farm gate leading to the trail.
     const door = this.map.doors[0]
     if (!door) return
     playGateArrival({
@@ -444,7 +452,7 @@ export class FarmScene extends Phaser.Scene {
     this.interactions = new Interactions(
       this.map,
       pieceImages,
-      session.canWork ? ACTION.travel : ACTION.goHome,
+      (door) => (door.interior ? ACTION.enter : session.canWork ? ACTION.travel : ACTION.goHome),
       0,
       session.canWork,
     )
@@ -661,12 +669,24 @@ export class FarmScene extends Phaser.Scene {
         this.walker.recentre()
       },
     )
+    this.interior = new FarmInterior(
+      this,
+      this.room!,
+      session,
+      this.map,
+      this.player,
+      this.walker,
+      this.bubbles,
+      this.ui.audio,
+      this.look.lighting,
+      new DebugOverlay(this, this.map),
+      (x, y, arrive) => this.walkTo(x, y, arrive),
+    )
     this.setUpActions(session)
     this.setUpEditing(session, pieceImages, shadows)
     this.setUpTimers()
     this.refresh()
 
-    new DebugOverlay(this, this.map)
     exposeDebugApi(this.game, this, this.player, this.bubbles)
     exposeWorldDebugApi(this.game, this, {
       bagPanel: this.ui.bag,
@@ -688,6 +708,7 @@ export class FarmScene extends Phaser.Scene {
     const sign = new GateWorkSign(this, door ? this.interactions.gatesOf(door.name) : [])
     const moved = (index: number) => {
       const piece = this.map.pieces[index]!
+      if (piece.piece === FARM_PIECE.house) this.interior?.moved(piece.position)
       this.look.occlusion.moved(pieceImages[index]!)
       this.interactions.moveFoot(piece.id, piece.position)
       this.clearing.reblockGround()
@@ -805,6 +826,7 @@ export class FarmScene extends Phaser.Scene {
         })
       : undefined
     this.touch = new FarmTouch({
+      interior: this.interior,
       scene: this,
       map: this.map,
       session,
@@ -973,6 +995,7 @@ export class FarmScene extends Phaser.Scene {
   /** Pause normal play while disconnected or a farm edit is in progress. */
   private get playBlocked(): boolean {
     return (
+      this.interior?.busy ||
       this.waitingAtGate ||
       !!this.mover?.active ||
       (this.connection?.blocksPlay ?? false) ||
@@ -1047,8 +1070,10 @@ export class FarmScene extends Phaser.Scene {
     this.clearing.update(deltaMs, paused)
     this.fishing?.update(deltaMs, paused)
     this.walker.update(deltaMs, paused)
+    this.interior?.update()
     this.farmerPin.update(this.time.now)
-    this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
+    if (!this.interior?.busy)
+      this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update()
     this.thefts?.update()
     this.danilo?.update()

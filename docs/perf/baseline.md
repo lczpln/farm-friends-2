@@ -161,3 +161,18 @@ debug storm (`pnpm perf -- --tempo=tempestade`: 480 drops, splashes, cloud light
 A clear sky costs nothing measurable (cloud shadows and sway were there before). A storm adds about 3-4 ms a frame
 here: 480 drop sprites batch into one or two draw calls, so the cost is fill on the software renderer; drops only
 change texture when their look changes. Heap moves 10-20 MB between runs either way (GC timing).
+
+## Bedroom preloaded with the farm (#217, 2026-12-20)
+
+`pnpm perf` at 22h on the same Mac, 600 frames sampled per profile. Each cell gives desktop / phone.
+The walk stays outdoors. The bedroom map adds about 24 KiB gzipped at boot and uses the existing atlas.
+
+| build | visitors | avg fps | p95 ms | max ms | avg draw calls | heap MB |
+|---|---|---|---|---|---|---|
+| 133fa357 | 0 | 59.80 / 58.25 | 16.68 / 21.66 | 20.00 / 33.33 | 19.76 / 53.92 | 68.86 / 45.20 |
+| #217 | 0 | 60.00 / 58.35 | 16.67 / 20.00 | 16.68 / 25.00 | 20.10 / 52.10 | 77.63 / 51.02 |
+| 133fa357 | 4 | 47.93 / 60.00 | 31.67 / 16.67 | 41.68 / 16.68 | 28.88 / 72.33 | 61.04 / 77.63 |
+| #217 | 4 | 60.00 / 60.00 | 16.67 / 16.67 | 16.68 / 16.68 | 28.25 / 72.94 | 54.17 / 57.51 |
+
+No sustained frame cost was visible in these runs. Background tests were running during parts of the
+measurements, so the faster desktop run with four visitors should not be treated as a speedup.

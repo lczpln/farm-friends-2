@@ -23,6 +23,8 @@ export const MAP_PROPERTY = {
   zoneKind: 'kind',
   /** On a door: the map it leads to and the spawn there. */
   targetMap: 'map',
+  interior: 'interior',
+  private: 'private',
   targetSpawn: 'spawn',
 } as const
 

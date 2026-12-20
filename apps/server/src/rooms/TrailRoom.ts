@@ -115,6 +115,7 @@ export abstract class TrailRoom extends Room<{ state: TrailRoomState; client: Tr
     this.state.farmers.set(
       client.sessionId,
       new FarmerState({
+        area: MAP_ID.trail,
         playerId: auth.playerId,
         name: auth.name,
         look: JSON.stringify(doc.look),

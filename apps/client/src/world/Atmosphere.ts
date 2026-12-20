@@ -78,7 +78,7 @@ export class Atmosphere {
   }
 
   /** Once a frame: `night` is how far the night lights are up (0 by day, 1 at full night). */
-  update(night: number): void {
+  update(night: number, indoors = false): void {
     this.vignette.setAlpha(VIGNETTE.dayStrength + (VIGNETTE.nightStrength - VIGNETTE.dayStrength) * night)
     const day = 1 - night
     const ms = this.scene.time.now
@@ -89,7 +89,7 @@ export class Atmosphere {
     const shownCount = Math.round(this.clouds.length * this.sky.shown)
     const { x, y, width, height } = this.bounds
     for (const [n, cloud] of this.clouds.entries()) {
-      const visible = day > 0 && n < shownCount
+      const visible = !indoors && day > 0 && n < shownCount
       cloud.sprite.setVisible(visible).setAlpha(Math.min(1, CLOUD_SHADOW.alpha * day * this.sky.alphaScale))
       if (!visible) continue
       // Whole pixels, so the shadow's dither never shimmers as it slides.

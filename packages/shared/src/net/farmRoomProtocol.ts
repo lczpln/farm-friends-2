@@ -247,6 +247,7 @@ export interface FarmRoomView {
 
 /** The room's render state as the client reads it (Colyseus schema on the server mirrors this shape). */
 export interface FarmerView {
+  area?: string
   playerId: string
   name: string
   /** CharacterLook as JSON. */

@@ -24,6 +24,10 @@ import {
   MAP_ID,
   MAP_SPAWN,
   TRAVEL_MSG,
+  withLayout,
+  emptyLayout,
+  INTERIOR_MAP,
+  type EnterReply,
   VILLAGE_ROOM_JOIN_PATH,
   VILLAGE_DOC_KEY,
   goldenTierOf,
@@ -350,6 +354,80 @@ function fieldCell(): { u: number; v: number; stand: { x: number; y: number } } 
 }
 
 describe('farm room', () => {
+  it('carries the front door and return spawn with a moved house in both biomes', () => {
+    for (const { map } of [worlds.plain, worlds.of('rio')]) {
+      const house = map.pieces.find((p) => p.piece === FARM_PIECE.house)!
+      const layout = emptyLayout()
+      layout.moved[house.id] = { x: house.position.x + 3, y: house.position.y - 2 }
+      const moved = withLayout(map, layout)
+      expect(doorCentre(moved.doors.find((d) => d.interior)!)).toEqual({ x: 14.5, y: 12.5 })
+      expect(moved.spawns.get(MAP_SPAWN.farmFromHouse)).toEqual({ x: 14.5, y: 13 })
+      expect(map.spawns.get(MAP_SPAWN.farmFromHouse)).toEqual({ x: 11.5, y: 15 })
+    }
+  })
+  it('denies a visitor standing at the private door through either travel route', async () => {
+    const owner = await newFarmer('CrisCasa', 'Casa de Cris')
+    const guest = await newFarmer('RuiCasa', 'Casa de Rui')
+    const room = await joinRoom(owner.cookie)
+    const visitor = await joinRoom(guest.cookie, 'Casa de Cris')
+    const seats = matchMaker.getLocalRoomById(room.roomId).state as unknown as RoomState
+    const at = doorCentre(world.map.doors.find((d) => d.interior)!)
+    Object.assign(seats.farmers.get(visitor.sessionId)!, at)
+    const entries = inbox<EnterReply>(visitor, TRAVEL_MSG.entered)
+    visitor.send(TRAVEL_MSG.enter, { door: 'casa' })
+    expect(await entries.next()).toMatchObject({ ...at, area: MAP_ID.farm, refused: true })
+    const trips = inbox<TravelReply>(visitor, TRAVEL_MSG.traveled)
+    visitor.send(TRAVEL_MSG.travel, { door: 'casa' })
+    expect(await trips.next()).toEqual({ door: 'casa', mapId: null })
+    await visitor.leave()
+    await room.leave()
+  })
+  it('keeps the bedroom walk inside its grid, resumes there and walks back out through the sill', async () => {
+    const lu = await newFarmer('LuCasa', 'Sítio da Lu Casa')
+    const doc = store.getPlayer(lu.id)!
+    doc.location = { mapId: MAP_ID.farm, ...doorCentre(world.map.doors.find((d) => d.interior)!) }
+    const room = await joinRoom(lu.cookie)
+    const entries = inbox<EnterReply>(room, TRAVEL_MSG.entered)
+    room.send(TRAVEL_MSG.enter, { door: 'casa' })
+    const inside = { area: INTERIOR_MAP.house, x: 2.5, y: 5.5 }
+    expect(await entries.next()).toEqual({ ...inside, refused: false, spawn: MAP_SPAWN.houseFromFarm })
+    await until(() => stateOf(room).farmers?.get(room.sessionId)?.area === INTERIOR_MAP.house)
+    expect(doc.location).toEqual({ mapId: INTERIOR_MAP.house, x: inside.x, y: inside.y })
+    const correction = inbox<{ x: number; y: number }>(room, FARM_MSG.correct)
+    room.send(FARM_MSG.move, { x: 1.5, y: 6.5, facing: 'down', moving: true })
+    expect(await correction.next()).toEqual({ x: 2.5, y: 5.5 })
+    const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
+    room.send(FARM_MSG.command, { seq: 1, command: { type: 'till', u: 19, v: 19 } })
+    expect(await refused.next()).toMatchObject({ seq: 1, refusal: PLACE_REFUSAL.tooFar })
+    // Even a location-independent command such as moving the well must not run inside.
+    const well = world.map.pieces.find((p) => p.piece === FARM_PIECE.well)!
+    room.send(FARM_MSG.command, {
+      seq: 2,
+      command: { type: 'mover', piece: { map: well.id }, position: { x: 23, y: 32.5 } },
+    })
+    expect(await refused.next()).toMatchObject({ seq: 2, refusal: PLACE_REFUSAL.tooFar })
+    const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+    room.send(FARM_MSG.command, { seq: 3, command: { type: 'readNote' } })
+    expect(await applied.next()).toMatchObject({ seq: 3 })
+    room.send(FARM_MSG.move, { x: 2.5, y: 5, facing: 'up', moving: false })
+    await until(() => doc.location.y === 5)
+    await room.leave()
+    const returned = await joinRoom(lu.cookie)
+    await until(() => stateOf(returned).farmers?.get(returned.sessionId)?.area === INTERIOR_MAP.house)
+    expect(stateOf(returned).farmers.get(returned.sessionId)!.y).toBe(5)
+    const exits = inbox<EnterReply>(returned, TRAVEL_MSG.entered)
+    returned.send(TRAVEL_MSG.enter, { door: 'sair' })
+    expect(await exits.next()).toEqual({
+      area: MAP_ID.farm,
+      x: 11.5,
+      y: 15,
+      refused: false,
+      spawn: MAP_SPAWN.farmFromHouse,
+    })
+    await returned.leave()
+    expect(doc.location).toEqual({ mapId: MAP_ID.farm, x: 11.5, y: 15 })
+  })
+
   it('needs a session to hand out a seat', async () => {
     expect((await post(FARM_ROOM_JOIN_PATH, undefined, {})).status).toBe(401)
   })

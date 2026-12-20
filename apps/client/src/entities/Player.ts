@@ -60,7 +60,7 @@ export class Player {
   constructor(
     private readonly scene: Phaser.Scene,
     start: Vec2,
-    private readonly grid: CollisionGrid,
+    private grid: CollisionGrid,
     private readonly look: CharacterLook,
     tiers: Readonly<Partial<Record<ToolId, number>>>,
   ) {
@@ -202,6 +202,11 @@ export class Player {
     this.syncSprites(false)
   }
 
+  areaScale = 1
+  setCollision(grid: CollisionGrid) {
+    this.grid = grid
+  }
+
   /** Puts the character at a ground point at once (the server corrected its position). Stops any path. */
   placeAt(x: number, y: number): void {
     this.walker.stop()
@@ -304,7 +309,7 @@ export class Player {
   }
 
   private placeSprite(): void {
-    this.sprite.setPosition(this.world.x, this.world.y - Math.round(this.lift))
+    this.sprite.setPosition(this.world.x * this.areaScale, this.world.y * this.areaScale - Math.round(this.lift))
     const depth = this.raisedDepth ?? depthOfFoot(this.world.y)
     // Phaser queues a scene sort even when setDepth writes the same value.
     if (this.sprite.depth !== depth) this.sprite.setDepth(depth)

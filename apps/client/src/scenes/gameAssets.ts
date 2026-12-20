@@ -1,4 +1,4 @@
-import { FARM_MAP_FILES, MINE_MAP_FILES } from '@ff2/shared'
+import { INTERIOR_MAP, FARM_MAP_FILES, MINE_MAP_FILES } from '@ff2/shared'
 import Phaser from 'phaser'
 import {
   ATELIER_PACK_JSON_KEY,
@@ -61,7 +61,8 @@ export function queueGameAssets(load: Phaser.Loader.LoaderPlugin, onPackQueued: 
   load.setPath(AUDIO_PATH)
   load.json(AUDIO_MANIFEST_KEY, AUDIO_MANIFEST_URL)
   load.setPath(MAPS_PATH)
-  for (const file of FARM_MAP_FILES) load.tilemapTiledJSON(farmMapKey(file), farmMapUrl(file))
+  for (const file of [...FARM_MAP_FILES, ...Object.values(INTERIOR_MAP)])
+    load.tilemapTiledJSON(farmMapKey(file), farmMapUrl(file))
   load.tilemapTiledJSON(VILLAGE_MAP_KEY, VILLAGE_MAP_URL)
   for (const file of MINE_MAP_FILES) load.tilemapTiledJSON(mineMapKey(file), mineMapUrl(file))
   for (const tileset of Object.values(TRAIL_TILESETS)) load.json(tileset.key, tileset.url)

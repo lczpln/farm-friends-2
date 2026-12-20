@@ -25,7 +25,18 @@ export const VILLAGE_ROOM_JOIN_PATH = '/api/rooms/village'
 /** Players per village copy, all of them visible (Lucas, 2026-12-07: "se for 30, dá pra ver 30"). */
 export const VILLAGE_ROOM_MAX_PLAYERS = 30
 
+/** Local area changes stay in the farm room. A recovered seat has coordinates but no new spawn. */
+export interface EnterReply {
+  spawn?: string
+  area: string
+  x: number
+  y: number
+  refused: boolean
+}
 export const TRAVEL_MSG = {
+  /** client -> server: use a local door without changing rooms. */
+  enter: 'enter',
+  entered: 'entered',
   /** client -> server: let me go through this door. */
   travel: 'travel',
   /** server -> client: the answer; when allowed, the doc already says the player is on the other map. */

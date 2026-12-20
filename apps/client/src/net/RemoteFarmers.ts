@@ -199,9 +199,10 @@ export class RemoteFarmers {
   update(now = performance.now()): void {
     const farmers = (this.room.state as { farmers?: Map<string, FarmerView> }).farmers
     if (!farmers) return
+    const localArea = farmers.get(this.room.sessionId)?.area
     this.present.clear()
     farmers.forEach((view, sessionId) => {
-      if (sessionId === this.room.sessionId) return
+      if (sessionId === this.room.sessionId || view.area !== localArea) return
       this.present.add(sessionId)
       let farmer = this.farmers.get(sessionId)
       if (!farmer) {

@@ -11,6 +11,7 @@ export const FarmerState = schema(
     name: t.string(),
     look: t.string(),
     owner: t.boolean(),
+    area: t.string(),
     x: t.float32(),
     y: t.float32(),
     facing: t.string(),
