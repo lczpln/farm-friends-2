@@ -20,7 +20,23 @@ export async function paintFonts(root: ParentNode = document): Promise<void> {
       if (!(font in FONT)) return
       const text = element.dataset.texto ?? element.textContent ?? ''
       element.dataset.texto = text
+      element.setAttribute('aria-label', text)
       element.replaceChildren(await drawText(font, text, scaleOf(element)))
+    }),
+  )
+}
+
+/** Subheadings are painted once. Keep their original words available to search and screen readers. */
+export async function paintSubheadings(): Promise<void> {
+  await Promise.all(
+    [...document.querySelectorAll<HTMLElement>('.wk-papel h3')].map(async (heading) => {
+      const text = heading.textContent?.trim() ?? ''
+      const label = document.createElement('span')
+      label.className = 'sr-only'
+      label.textContent = text
+      const canvas = await drawText('label', text, 1, true)
+      canvas.style.setProperty('--w', canvas.width + 'px')
+      heading.replaceChildren(...heading.querySelectorAll('.icone'), label, canvas)
     }),
   )
 }

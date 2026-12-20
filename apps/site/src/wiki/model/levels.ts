@@ -13,7 +13,7 @@ import {
   maxEnergyForLevel,
   totalXpToReach,
 } from '@ff2/shared'
-import { FIRST_LEVEL, LAST_LEVEL, XP_BLOCK_LEVELS } from '../constants'
+import { FIRST_LEVEL, LAST_LEVEL } from '../constants'
 
 export interface LevelRow {
   level: number
@@ -30,13 +30,6 @@ export function levelRows(first = FIRST_LEVEL, last = LAST_LEVEL): LevelRow[] {
     rows.push({ level, span: levelSpan(level), total: totalXpToReach(level), maxEnergy: maxEnergyForLevel(level) })
   }
   return rows
-}
-
-/** The rows cut into blocks of `XP_BLOCK_LEVELS` Níveis, one table each. */
-export function levelBlocks(rows: readonly LevelRow[] = levelRows()): LevelRow[][] {
-  const blocks: LevelRow[][] = []
-  for (let at = 0; at < rows.length; at += XP_BLOCK_LEVELS) blocks.push(rows.slice(at, at + XP_BLOCK_LEVELS))
-  return blocks
 }
 
 /** The first Níveis at which the energy bar grows past the soft cap's step, for the energy text. */

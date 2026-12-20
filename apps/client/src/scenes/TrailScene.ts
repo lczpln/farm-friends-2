@@ -204,7 +204,7 @@ export class TrailScene extends Phaser.Scene {
     this.build(arrival)
     this.connection = watchMapRoom(this, room, this.toast, () => this.leaving || room !== this.room)
     loading.built(this.connection)
-    await this.player.ready.catch((error: unknown) => console.error('[trail] the farmer could not be dressed', error))
+    await this.player.waitForLook(loading)
     if (loading !== this.loading || !this.scene.isActive()) return
     loading.finish(
       () => {

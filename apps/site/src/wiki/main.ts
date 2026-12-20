@@ -1,10 +1,10 @@
-/** The wiki page: builds every section from @ff2/shared, paints the headings and icons, wires the search and the hen. */
+/** The wiki page: builds every section from @ff2/shared, paints the headings and icons, wires the search and navigation. */
 import { GAME_URL, SELECTOR } from '../constants'
 import { placeIcons } from '../icons'
 import { sizePictures } from '../pixelScale'
-import { TitleScene } from '../titleScene'
+import { bindNavigation } from './navigation'
 import { ID, SEARCH_DELAY_MS, WIDE_FROM_PX } from './constants'
-import { paintFonts } from './fonts'
+import { paintFonts, paintSubheadings } from './fonts'
 import { fillPageTexts, mountPage } from './page'
 import { applySearch } from './search'
 import { PAGE } from './texts'
@@ -18,12 +18,14 @@ const count = document.getElementById(ID.count)!
 const box = document.getElementById(ID.search)!
 const indexItems = document.querySelectorAll<HTMLElement>('[data-para]')
 
+const navigation = bindNavigation(sections, input)
 function search(): void {
   const { shown } = applySearch(content, input.value)
   box.classList.toggle('tem', input.value.length > 0)
   count.textContent = shown === undefined ? '' : shown === 0 ? PAGE.nothing : PAGE.results(shown)
   for (const item of indexItems)
     item.hidden = sections.find((section) => section.id === item.dataset.para)?.hidden ?? false
+  navigation.filtered()
 }
 
 let timer = 0
@@ -39,19 +41,16 @@ clear.addEventListener('click', () => {
 
 for (const link of document.querySelectorAll<HTMLAnchorElement>(SELECTOR.playLink)) link.href = GAME_URL
 
-const title = new TitleScene()
-const relayout = (): void => {
-  sizePictures()
-  void title.layout()
-}
 let wasWide = innerWidth >= WIDE_FROM_PX
 addEventListener('resize', () => {
-  relayout()
+  sizePictures()
   const wide = innerWidth >= WIDE_FROM_PX
   if (wide !== wasWide) void paintFonts()
   wasWide = wide
 })
 
-relayout()
-void placeIcons()
-void paintFonts()
+sizePictures()
+void Promise.all([placeIcons(), paintFonts(), paintSubheadings()]).then(() => {
+  document.body.classList.add('ready')
+  requestAnimationFrame(() => navigation.arrive())
+})

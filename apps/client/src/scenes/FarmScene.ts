@@ -308,7 +308,7 @@ export class FarmScene extends Phaser.Scene {
       () => this.onConnectionLost(),
     )
     loading.built(this.connection)
-    await this.player.ready.catch((error: unknown) => console.error('[farm] the farmer could not be dressed', error))
+    await this.player.waitForLook(loading)
     if (loading !== this.loading || !this.scene.isActive()) return
     loading.finish(
       () => {

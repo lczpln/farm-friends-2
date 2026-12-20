@@ -1,0 +1,190 @@
+/* Wooden menu switch and tuck-away subject index */
+#menu-shade {
+  display: none;
+}
+@media (max-width: 879px) {
+  #menu {
+    position: relative;
+    isolation: isolate;
+    flex: none;
+    min-height: 44px;
+    padding: 0 10px;
+    gap: 8px;
+    line-height: 1;
+    color: #341708;
+    text-shadow: 0 1px #ffefb4;
+    transform: translateY(-2px);
+    transition: transform 100ms steps(3);
+    -webkit-tap-highlight-color: transparent;
+  }
+  #menu:before {
+    content: '';
+    position: absolute;
+    inset: 1px 0;
+    z-index: -1;
+    border-radius: 4px;
+    border: 2px solid #dc8436;
+    box-shadow:
+      inset 0 3px #fff1a9,
+      inset 0 -2px #d9903e,
+      0 0 0 2px #321606,
+      0 4px #87431a,
+      0 4px 0 2px #321606;
+    background:
+      linear-gradient(#ffdc9abf, #ffdc9abf),
+      url('../../../client/public/assets/atelier/cenas/hud-placa-bioma.png') center/108% 130%;
+    image-rendering: pixelated;
+  }
+  #menu[aria-expanded='true'],
+  #menu:active {
+    transform: translateY(2px);
+    color: #fff5d7;
+    text-shadow: 0 2px #311405;
+  }
+  #menu[aria-expanded='true']:before,
+  #menu:active:before {
+    border-color: #50250d;
+    background:
+      linear-gradient(#844f32, #ac7348),
+      url('../../../client/public/assets/atelier/cenas/hud-placa-bioma.png') center/108% 130%;
+    background-blend-mode: multiply;
+    box-shadow:
+      inset 3px 4px #331505af,
+      inset -2px -3px #d28b50,
+      0 0 0 2px #321606;
+  }
+  #menu:focus-visible {
+    outline: 3px solid #ffdf68;
+    outline-offset: 4px;
+  }
+  #menu span {
+    display: grid;
+    position: relative;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+  }
+  #menu span:before,
+  #menu span:after,
+  #menu i {
+    content: '';
+    display: block;
+    position: absolute;
+    width: 18px;
+    height: 3px;
+    background: currentColor;
+    transition: transform 180ms steps(5);
+  }
+  #menu span:before {
+    transform: translateY(-6px);
+  }
+  #menu span:after {
+    transform: translateY(6px);
+  }
+  #menu[aria-expanded='true'] span:before {
+    transform: rotate(45deg);
+  }
+  #menu[aria-expanded='true'] span:after {
+    transform: rotate(-45deg);
+  }
+  #menu[aria-expanded='true'] i {
+    transform: scaleX(0);
+  }
+  #menu-shade {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #2113098a;
+    z-index: 11;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s steps(6);
+    touch-action: none;
+  }
+  #menu-shade.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #indice-nav.wk-indice {
+    display: block;
+    position: fixed;
+    inset: var(--menu-top, var(--toolbar)) 0 auto;
+    margin: 0 auto;
+    max-width: 590px;
+    max-height: calc(100dvh - var(--menu-top, var(--toolbar)) - 10px - env(safe-area-inset-bottom));
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: #f8dca7;
+    border: solid #4d210e;
+    border-width: 0 3px 4px;
+    border-radius: 0 0 8px 8px;
+    box-shadow:
+      inset 0 -4px #bd7439,
+      inset 0 -6px #ffe8b1,
+      0 8px #27140344,
+      0 20px 38px #1b120a44;
+    transform-origin: top;
+    visibility: hidden;
+    pointer-events: none;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-12px);
+    transition:
+      clip-path 0.15s ease-in,
+      transform 0.15s steps(5),
+      visibility 0s 0.15s;
+  }
+  #indice-nav.open {
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    clip-path: inset(0 0 -46px 0);
+    transition:
+      clip-path 0.28s cubic-bezier(0.16, 0.72, 0.15, 1),
+      transform 0.32s cubic-bezier(0.2, 1.8, 0.45, 1),
+      visibility 0s;
+  }
+  #indice-nav.wk-indice #indice {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    padding: 14px 12px 24px;
+    gap: 14px 12px;
+  }
+  #indice-nav.wk-indice #indice a {
+    height: 52px;
+    font-size: 14px;
+    padding: 4px 7px;
+    gap: 5px;
+  }
+  #indice-nav #indice a:focus-visible {
+    outline-offset: 1px;
+    outline: 3px solid #27614e;
+  }
+}
+@media (max-width: 380px) {
+  #menu,
+  .wrap:has(#subir:not([hidden])) #menu {
+    font-size: 0;
+    width: 44px;
+    gap: 0;
+  }
+  #indice-nav.wk-indice #indice {
+    grid-template-columns: 1fr;
+  }
+  #indice-nav.wk-indice #indice a {
+    height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #menu,
+  #menu span:before,
+  #menu span:after,
+  #menu i,
+  #indice-nav,
+  #menu-shade,
+  #indice a,
+  #indice a:before {
+    transition: none !important;
+  }
+}

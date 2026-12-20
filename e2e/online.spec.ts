@@ -334,9 +334,22 @@ test('online: a refused reconnect cannot expose the old farm before a single fre
         sample()
       }),
   )
+  // A transient outage outlasts Phaser's built-in attempts for the body sheet. The rejoined
+  // map must not become playable with the farmer still on its invisible placeholder.
+  let interrupted = false
+  await owner.route(
+    '**/personagens/**/corpo.png*',
+    async (route) => {
+      interrupted = true
+      await route.abort()
+    },
+    { times: 3 },
+  )
   await reconnect!.close({ code: 4005 })
   expect(await staleFrame).toBe(false)
   await owner.waitForFunction(() => window.__ff2?.connectionState() === 'up')
+  expect(interrupted).toBe(true)
+  expect(await owner.evaluate(() => window.__ff2!.animation())).not.toBeNull()
   expect(joins).toBe(2)
 })
 

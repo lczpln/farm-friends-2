@@ -26,7 +26,7 @@ import { describe, expect, it } from 'vitest'
 import { carpentryPieces } from './model/decorations'
 import { repairRows } from './model/repairs'
 import { CARPENTRY, AREA_SHAPE, AREA_TOOL_LABEL, UNLOCK, toolWithTier } from './texts'
-import { FIRST_LEVEL, LAST_LEVEL } from './constants'
+import { FIRST_LEVEL, LAST_LEVEL, XP_LAST_LEVEL } from './constants'
 import { baitRows, fishRows, rodRows } from './model/fishing'
 import { cropCards, sortCrops } from './model/crops'
 import { levelRows } from './model/levels'
@@ -108,6 +108,16 @@ describe('crop cards', () => {
 })
 
 describe('XP table', () => {
+  it('lists every level through 100 in the continuous XP table', () => {
+    const rows = levelRows(FIRST_LEVEL, XP_LAST_LEVEL)
+    expect(rows.map((row) => row.level)).toEqual(Array.from({ length: 100 }, (_, index) => index + 1))
+    expect(rows.at(-1)).toMatchObject({
+      span: levelSpan(100),
+      total: totalXpToReach(100),
+      maxEnergy: maxEnergyForLevel(100),
+    })
+  })
+
   it('matches levelSpan, totalXpToReach and the energy bar for every Nível', () => {
     const rows = levelRows()
     expect(rows).toHaveLength(LAST_LEVEL)
