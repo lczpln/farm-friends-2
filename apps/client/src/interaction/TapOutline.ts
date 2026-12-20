@@ -50,7 +50,7 @@ export class TapOutline {
     let used = 0
     for (const image of target.images ?? []) {
       if (!image.visible) continue
-      for (const [dx, dy] of RIM_DIRECTIONS) this.rimCopy(used++, image, dx, dy)
+      for (const [dx, dy] of RIM_DIRECTIONS) this.rimCopy(used++, image, dx, dy, target.baseDepth)
     }
   }
 
@@ -65,6 +65,7 @@ export class TapOutline {
     image: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite,
     dx: number,
     dy: number,
+    baseDepth = image.depth,
   ): void {
     const copy = (this.rim[index] ??= this.scene.add
       .image(0, 0, image.texture.key)
@@ -78,7 +79,7 @@ export class TapOutline {
       .setFlip(image.flipX, image.flipY)
       .setScale(image.scaleX, image.scaleY)
       .setPosition(image.x + dx * TAP_OUTLINE.rim, image.y + dy * TAP_OUTLINE.rim)
-      .setDepth(image.depth - RIM_DEPTH_BELOW)
+      .setDepth(baseDepth - RIM_DEPTH_BELOW)
       .setVisible(true)
   }
 }

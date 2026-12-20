@@ -46,11 +46,13 @@ export function fitEnergyBar(state: EnergyState, level: number, now: EpochMs): v
   state.current = Math.min(state.current, max)
 }
 
-function regenPerMs(state: EnergyState): number {
-  const perMinute = state.sleep
+export function energyPerMinute(state: EnergyState): number {
+  return state.sleep
     ? ENERGY_REGEN_ASLEEP_PER_MINUTE * (BED_SLEEP_MULTIPLIERS[state.sleep.bedTier] ?? 1)
     : ENERGY_REGEN_AWAKE_PER_MINUTE
-  return perMinute / MINUTE_MS
+}
+function regenPerMs(state: EnergyState): number {
+  return energyPerMinute(state) / MINUTE_MS
 }
 
 /** Energy at `now`, derived from the stored value and the time since (no timers). Fractional; show it floored. */

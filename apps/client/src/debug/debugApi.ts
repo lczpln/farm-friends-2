@@ -1,4 +1,4 @@
-import { energyAt, tileKey, tileToWorld, vec2 } from '@ff2/shared'
+import { energyPerMinute, energyAt, tileKey, tileToWorld, vec2 } from '@ff2/shared'
 import Phaser from 'phaser'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
@@ -60,6 +60,8 @@ export interface DebugApi {
   bubbleOptions(): { action: string; seedId?: string; count?: number; caption?: string; locked?: boolean }[]
   /** The player doc's numbers (the prediction of the server's doc). */
   player(): {
+    changingPose: boolean
+    energyRate: number
     energy: number
     maxEnergy: number
     reis: number
@@ -241,6 +243,8 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       const doc = store.doc
       return {
         energy: energyAt(doc.energy, store.now()),
+        changingPose: scene.changingPose,
+        energyRate: energyPerMinute(doc.energy),
         maxEnergy: doc.energy.max,
         reis: doc.wallet.reis,
         level: doc.progress.level,

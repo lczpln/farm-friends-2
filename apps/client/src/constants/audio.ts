@@ -20,6 +20,8 @@ export const AUDIO_FADE_MS = 2000
 
 /** Sound ids the farm plays (a variant family names all its `_n` sounds). */
 export const SOUND = {
+  lieDown: 'deitar',
+  yawn: 'bocejo',
   doorOpen: 'porta_abrir',
   doorClose: 'porta_fechar',
   bobberSplash: 'boia_cai',

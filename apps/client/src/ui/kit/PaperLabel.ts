@@ -64,6 +64,9 @@ export class PaperLabel {
     this.setVisible(true, iconId !== undefined)
   }
 
+  setAlpha(alpha: number): void {
+    for (const part of this.parts) part.setAlpha(alpha)
+  }
   hide(): void {
     this.shrink?.stop()
     this.shrink = undefined

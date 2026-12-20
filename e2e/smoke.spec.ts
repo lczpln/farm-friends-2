@@ -36,6 +36,29 @@ test('the same farm opens the private bedroom and returns through its sill', asy
     await page.mouse.click(enter.x, enter.y)
     await page.waitForFunction((area) => window.__ff2?.area === area, area)
     expect(await position(page)).toEqual({ u: x, v: y })
+    if (area === 'casa-quarto') {
+      const mat = await tileOnPage(page, 1, 2)
+      await page.mouse.click(mat.x, mat.y)
+      const sleep = await stillOnPage(page, () => bubbleOf(page, 'sleep'))
+      await page.mouse.click(sleep.x, sleep.y)
+      await page.waitForFunction(
+        () =>
+          window.__ff2!.player().energyRate === 1.1 &&
+          !window.__ff2!.player().changingPose &&
+          window.__ff2!.pendingCommands() === 0,
+      )
+      const floor = await tileOnPage(page, 3, 3)
+      await page.mouse.click(floor.x, floor.y)
+      expect(await bubbleActions(page)).toEqual(['wake'])
+      const wake = await stillOnPage(page, () => bubbleOf(page, 'wake'))
+      await page.mouse.click(wake.x, wake.y)
+      await page.waitForFunction(
+        () =>
+          window.__ff2!.player().energyRate === 0.5 &&
+          !window.__ff2!.player().changingPose &&
+          window.__ff2!.pendingCommands() === 0,
+      )
+    }
   }
   expect(errors).toEqual([])
 })

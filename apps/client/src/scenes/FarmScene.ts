@@ -138,6 +138,10 @@ import { releaseEntryArt } from './gameAssets'
  */
 export class FarmScene extends Phaser.Scene {
   private interior?: FarmInterior
+  get changingPose() {
+    return !!this.interior?.changingPose
+  }
+
   get currentArea() {
     return this.interior?.busy ? null : this.interior?.inside ? INTERIOR_MAP.house : MAP_ID.farm
   }
@@ -1069,7 +1073,7 @@ export class FarmScene extends Phaser.Scene {
     this.work.update(deltaMs, paused)
     this.clearing.update(deltaMs, paused)
     this.fishing?.update(deltaMs, paused)
-    this.walker.update(deltaMs, paused)
+    this.walker.update(deltaMs, paused || !!this.interior?.resting)
     this.interior?.update()
     this.farmerPin.update(this.time.now)
     if (!this.interior?.busy)

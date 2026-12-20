@@ -1,3 +1,4 @@
+import { settleEnergy } from '../energy/energy'
 import { equipFishingGear } from '../fishing/gear'
 import type { GardenStep } from '../farming/garden'
 import { buyGardenStep } from '../farming/gardenGate'
@@ -103,6 +104,29 @@ function gainBetween(before: LevelProgress, after: LevelProgress): XpGain | null
 }
 
 function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
+  const { energy } = ctx.doc
+  const type = command.type
+  if (command.type === FARM_COMMAND.deitar || command.type === FARM_COMMAND.acordar) {
+    const lieDown = type === FARM_COMMAND.deitar
+    if (lieDown === !!energy.sleep) return outcome(FARM_REFUSAL.locked)
+    settleEnergy(energy, ctx.now)
+    energy.sleep = lieDown ? { bedTier: 0, since: ctx.now } : null
+    return ALLOWED
+  }
+  // Background settlements and dismissing a notice are independent of the farmer's actions.
+  if (
+    energy.sleep &&
+    ![
+      FARM_COMMAND.tick,
+      FARM_COMMAND.robbed,
+      FARM_COMMAND.announcePayout,
+      FARM_COMMAND.readNote,
+      FARM_COMMAND.readThefts,
+      FARM_COMMAND.readForge,
+      FARM_COMMAND.readSmelt,
+    ].some((t) => t === type)
+  )
+    return outcome(FARM_REFUSAL.locked)
   switch (command.type) {
     case FARM_COMMAND.till:
       if (command.rainAt !== undefined) ctx = { ...ctx, rainAt: command.rainAt }
