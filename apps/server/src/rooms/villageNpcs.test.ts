@@ -1,5 +1,9 @@
 import { readFileSync } from 'node:fs'
 import {
+  CAT_LINES,
+  CAT_MEOW_MIN_GAP_MS,
+  strollSpawn,
+  triggersAllergy,
   ANA_TIPS,
   MINUTE_MS,
   NPC_TALK_HOLD_MS,
@@ -15,6 +19,8 @@ import {
 } from '@ff2/shared'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { SERVER_PATHS } from '../paths'
+import { VillageRoomState } from './VillageRoomState'
+import { VillageCat } from './villageCat'
 import { VillageNpcs, type NpcFields } from './villageNpcs'
 import { NPC_TICK_MS } from './constants'
 
@@ -187,5 +193,70 @@ describe('village NPCs', () => {
     expect(npcs.isAtPost('lurdinha', beside, day)).toBe(true)
     expect(npcs.isAtPost('lurdinha', { x: lurdinha.x + 6, y: lurdinha.y }, day)).toBe(false)
     expect(village(brasilia(22)).isAtPost('lurdinha', beside, brasilia(22))).toBe(false)
+  })
+})
+
+describe('village cat', () => {
+  it('includes the third tile and waits a full minute before the next sneeze', () => {
+    const cat = { x: 0, y: 1 }
+    expect(triggersAllergy(cat, { x: 3.01, y: 1 }, 60_000)).toBe(false)
+    expect(triggersAllergy(cat, { x: 3, y: 1 }, 59_999)).toBe(false)
+    expect(triggersAllergy(cat, { x: 3, y: 1 }, 60_000)).toBe(true)
+  })
+  it('startles, runs and leaves Patricia free to sell and return to her post', () => {
+    let now = brasilia(10)
+    const npcs = village(now)
+    const patricia = npcs.stateOf('patricia')
+    const post = { x: patricia.x, y: patricia.y }
+    const cat = new VillageRoomState().cat
+    const actor = new VillageCat(map, cat, now, () => 0)
+    function tick() {
+      now += NPC_TICK_MS
+      npcs.update(NPC_TICK_MS, now, [post])
+      actor.update(NPC_TICK_MS, now, npcs)
+    }
+    const deadline = now + 15_000
+    while (!cat.sneezing && now < deadline) tick()
+    expect(cat.pose).toBe('susto')
+    expect(cat.line).toBe(CAT_LINES[0])
+    const start = { x: cat.x, y: cat.y }
+    const reaction = now
+    while (now < reaction + 1500) tick()
+    expect(Math.hypot(cat.x - start.x, cat.y - start.y)).toBeCloseTo(2)
+    expect(Math.hypot(patricia.x - post.x, patricia.y - post.y)).toBeCloseTo(1)
+    expect(npcs.isAtPost('patricia', { x: post.x - 2.4, y: post.y }, now)).toBe(true)
+    expect(npcs.isAtPost('patricia', { x: post.x - 3, y: post.y }, now)).toBe(false)
+    while (now < reaction + 4500) tick()
+    expect(patricia).toMatchObject(post)
+    expect(cat.line).toBe('')
+  })
+  it('takes daytime breaks, spaces out meows and sleeps on the square after closing', () => {
+    let now = brasilia(10)
+    const npcs = village(now)
+    const cat = new VillageRoomState().cat
+    const actor = new VillageCat(map, cat, now, () => 0)
+    const square = map.spawns.get(strollSpawn(0))!
+    let last = -Infinity
+    let napped = false
+    let blocked = false
+    for (let elapsed = 0; elapsed < 150_000; elapsed += NPC_TICK_MS) {
+      now += NPC_TICK_MS
+      const count = cat.meows
+      npcs.update(NPC_TICK_MS, now, [])
+      actor.update(NPC_TICK_MS, now, npcs)
+      if (cat.meows > count) {
+        expect(now - last).toBeGreaterThanOrEqual(CAT_MEOW_MIN_GAP_MS)
+        last = now
+      }
+      blocked ||= map.collision.isBlockedAt(cat.x, cat.y)
+      if (cat.pose === 'dormir') napped = true
+    }
+    expect(cat.meows).toBeGreaterThan(1)
+    expect(napped).toBe(true)
+    expect(blocked).toBe(false)
+    const count = cat.meows
+    for (let elapsed = 0; elapsed < 60_000; elapsed += NPC_TICK_MS)
+      actor.update(NPC_TICK_MS, brasilia(19) + elapsed, npcs)
+    expect(cat).toMatchObject({ ...square, pose: 'dormir', meows: count })
   })
 })

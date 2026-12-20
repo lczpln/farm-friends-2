@@ -70,6 +70,8 @@ class NpcActor {
   private readonly walker: NpcWalker
   private errand: Errand = 'post'
   private heldUntil = 0
+  /** A temporary detour leaves the ordinary walk and its goals intact. */
+  private retreat: { origin: Vec2; walker: NpcWalker; stepAt: number; returnAt: number; returning: boolean } | undefined
   private strolledOnDay = -1
 
   constructor(
@@ -93,6 +95,21 @@ class NpcActor {
   }
 
   update(deltaMs: number, now: number, players: readonly Vec2[]): void {
+    const retreat = this.retreat
+    if (retreat) {
+      if (now >= retreat.returnAt && !retreat.returning) {
+        retreat.walker.setOff([retreat.origin])
+        retreat.returning = true
+      }
+      this.state.moving = now >= retreat.stepAt && retreat.walker.walking
+      if (this.state.moving) {
+        const facing = this.facing
+        const arrived = retreat.walker.step(this.state, deltaMs, facing)
+        if (!retreat.returning) this.state.facing = facing
+        else if (arrived) this.retreat = undefined
+      }
+      return
+    }
     this.followTheClock(now)
     const near = this.nearest(players, NPC_NOTICE_TILES)
     const walking = this.walker.walking && this.state.outside
@@ -110,6 +127,13 @@ class NpcActor {
     this.walk(deltaMs)
   }
 
+  backOff(walker: NpcWalker, cat: Vec2, stepAt: number, returnAt: number): void {
+    const { x, y } = this.state
+    this.retreat = { origin: { x, y }, walker, stepAt, returnAt, returning: false }
+    this.state.moving = false
+    this.state.facing = this.facingTo(cat)
+  }
+
   /** A player asks to talk: in reach and out of doors, they turn to the player and answer with a line. */
   talk(player: Vec2, now: number, seen: string[], tip: boolean, random: () => number): NpcSaidReply['line'] {
     if (!this.state.outside) return 'asleep'
@@ -124,10 +148,18 @@ class NpcActor {
   /** Whether the NPC is outside, standing at their post during open hours, and within reach of `player`. */
   isAtPost(player: Vec2, now: number): boolean {
     if (!this.state.outside || !isVillageOpen(brazilMinuteOfDay(now))) return false
-    if (Math.hypot(this.state.x - this.spots.post.x, this.state.y - this.spots.post.y) > NPC_POST_SLACK_TILES) {
+    // A sneeze must not interrupt a sale, nor count a passing walker as a shopkeeper.
+    const at = this.retreat?.origin ?? this.state
+    if (Math.hypot(at.x - this.spots.post.x, at.y - this.spots.post.y) > NPC_POST_SLACK_TILES) {
       return false
     }
-    if (Math.hypot(player.x - this.state.x, player.y - this.state.y) > NPC_TALK_REACH_TILES) return false
+    if (
+      Math.min(
+        Math.hypot(player.x - at.x, player.y - at.y),
+        Math.hypot(player.x - this.state.x, player.y - this.state.y),
+      ) > NPC_TALK_REACH_TILES
+    )
+      return false
     this.heldUntil = now + NPC_TALK_HOLD_MS
     this.state.facing = this.facingTo(player)
     return true
@@ -221,6 +253,10 @@ export class VillageNpcs {
 
   isAtPost(npc: VillageNpcId, player: Vec2, now: number): boolean {
     return this.actors.get(npc)!.isAtPost(player, now)
+  }
+
+  backOffPatricia(walker: NpcWalker, cat: Vec2, stepAt: number, returnAt: number): void {
+    this.actors.get('patricia')!.backOff(walker, cat, stepAt, returnAt)
   }
 
   stateOf(npc: VillageNpcId): NpcFields {

@@ -56,11 +56,12 @@ export class RemoteFigure {
     view: FigureView,
     now: number,
     private pose?: CharacterCycle,
+    extraCycle = pose,
   ) {
     this.doll = new Paperdoll(
       scene,
       parseLook(view.look),
-      pose ? [...REMOTE_FIGURE_CYCLES, pose] : REMOTE_FIGURE_CYCLES,
+      extraCycle ? [...REMOTE_FIGURE_CYCLES, extraCycle] : REMOTE_FIGURE_CYCLES,
     )
     this.shadow = new FigureShadow(scene, this.doll.sprite)
     this.name = scene.add.bitmapText(0, 0, HUD_FONT_KEY, view.name).setOrigin(0.5, 1).setDepth(DEPTH.names)
@@ -81,7 +82,7 @@ export class RemoteFigure {
     if (this.samples.length > MAX_SAMPLES) this.samples.shift()
   }
 
-  draw(now: number, moving: boolean, abovePreview = false): void {
+  draw(now: number, moving: boolean, abovePreview = false, gesture?: CharacterCycle): void {
     const at = now - REMOTE_DELAY_MS
     const samples = this.samples
     let x = samples[samples.length - 1]!.x
@@ -103,7 +104,7 @@ export class RemoteFigure {
     this.tile.x = x
     this.tile.y = y
     tileToWorld(x, y, this.world)
-    this.doll.play(this.pose ?? (moving ? CHARACTER_CYCLE.walk : CHARACTER_CYCLE.idle), this.facing)
+    this.doll.play(gesture ?? this.pose ?? (moving ? CHARACTER_CYCLE.walk : CHARACTER_CYCLE.idle), this.facing)
     const sprite = this.doll.sprite
     sprite.setPosition(this.world.x, this.world.y)
     const depth = (abovePreview ? DEPTH.farmerGhost : 0) + depthOfFoot(this.world.y)

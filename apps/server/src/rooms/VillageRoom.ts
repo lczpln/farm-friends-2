@@ -77,6 +77,7 @@ import type { SeatAuth } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
 import { SKY_CHECK_MS, SkyFeed, type SkySource } from './skyFeed'
 import { answerTravel } from './travel'
+import { VillageCat } from './villageCat'
 import { NpcState, VillageRoomState } from './VillageRoomState'
 import { VillageNpcs } from './villageNpcs'
 import { seatClosed, seatOpened } from './presence'
@@ -118,6 +119,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
   override seatReservationTimeout = SEAT_RESERVATION_SECONDS
   override state = new VillageRoomState()
   private npcs!: VillageNpcs
+  private cat!: VillageCat
   /** The sky at the village's point, told to everyone in it. */
   private sky!: SkyFeed
 
@@ -138,6 +140,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
       this.state.npcs.set(npc, state)
       return state
     })
+    this.cat = new VillageCat(this.deps.maps.village, this.state.cat, this.deps.now())
     this.sky = new SkyFeed(this.deps.weather, VILLAGE_POINT)
     this.clock.setInterval(() => this.sky.tick((type, message) => this.broadcast(type, message)), SKY_CHECK_MS)
     this.state.donated = villageDocOf(this.deps.store).donated
@@ -247,7 +250,9 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
   private tickNpcs(): void {
     this.state.donated = villageDocOf(this.deps.store).donated
     const players = [...this.state.farmers.values()].map((farmer) => ({ x: farmer.x, y: farmer.y }))
-    this.npcs.update(NPC_TICK_MS, this.deps.now(), players)
+    const now = this.deps.now()
+    this.npcs.update(NPC_TICK_MS, now, players)
+    this.cat.update(NPC_TICK_MS, now, this.npcs)
   }
 
   private onTalk(client: VillageClient, message: unknown): void {
