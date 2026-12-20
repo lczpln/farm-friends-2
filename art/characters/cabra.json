@@ -1,0 +1,601 @@
+{
+ "id": "cabra",
+ "label": "Cabra branca",
+ "body": {
+  "plan": "quadruped",
+  "species": "goat",
+  "height": 27,
+  "build": {
+   "legs": 0.48,
+   "length": 1.05,
+   "girth": 0.33,
+   "neck": 0.39,
+   "head": 0.35185185185185186,
+   "muzzle": 0.44,
+   "tail": 0.3,
+   "ears": 0.2,
+   "horns": 0
+  },
+  "colors": {
+   "coat": "@algodao",
+   "belly": "@algodao",
+   "hoof": "@contorno",
+   "muzzle": "@pele-escura",
+   "horn": "@madeira-escura",
+   "tail": "@capacho",
+   "palpebra": "@algodao"
+  },
+  "parts": {
+   "earr": {
+    "r": 2,
+    "r2": 1.6,
+    "color": "@capacho"
+   },
+   "earl": {
+    "r": 2,
+    "r2": 1.6,
+    "color": "@capacho"
+   },
+   "upperfl": {
+    "move": [
+     -4,
+     5,
+     0
+    ]
+   },
+   "hooffl": {
+    "r": 2.8,
+    "r2": 3.1
+   },
+   "lowerfl": {
+    "r": 2.7,
+    "r2": 2.5
+   },
+   "upperfr": {
+    "move": [
+     -4,
+     5,
+     0
+    ]
+   },
+   "hooffr": {
+    "r": 2.8,
+    "r2": 3.1
+   },
+   "lowerfr": {
+    "r": 2.7,
+    "r2": 2.5
+   },
+   "upperhl": {
+    "move": [
+     4,
+     5,
+     0
+    ]
+   },
+   "hoofhl": {
+    "r": 2.8,
+    "r2": 3.1
+   },
+   "lowerhl": {
+    "r": 2.7,
+    "r2": 2.5
+   },
+   "upperhr": {
+    "move": [
+     4,
+     5,
+     0
+    ]
+   },
+   "hoofhr": {
+    "r": 2.8,
+    "r2": 3.1
+   },
+   "lowerhr": {
+    "r": 2.7,
+    "r2": 2.5
+   }
+  },
+  "attach": [
+   {
+    "on": "belly",
+    "at": [
+     9,
+     -3,
+     0
+    ],
+    "solid": {
+     "solid": "ellipsoid",
+     "size": [
+      23,
+      14,
+      15
+     ]
+    },
+    "color": "@algodao"
+   },
+   {
+    "on": "head",
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "solid": {
+     "solid": "capsule",
+     "a": [
+      11,
+      -6,
+      0
+     ],
+     "b": [
+      8,
+      -17,
+      0
+     ],
+     "r": 3.7,
+     "r2": 1
+    },
+    "color": "@madeira-escura"
+   },
+   {
+    "on": "muzzle",
+    "at": [
+     3,
+     -1,
+     0
+    ],
+    "solid": {
+     "solid": "ellipsoid",
+     "size": [
+      8,
+      6,
+      11
+     ]
+    },
+    "color": "@pele-escura"
+   },
+   {
+    "on": "head",
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "solid": {
+     "solid": "capsule",
+     "a": [
+      -1,
+      4,
+      -3
+     ],
+     "b": [
+      -3,
+      11,
+      -5
+     ],
+     "r": 2.5,
+     "r2": 2.1
+    },
+    "color": "@madeira-escura"
+   },
+   {
+    "on": "head",
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "solid": {
+     "solid": "capsule",
+     "a": [
+      -3,
+      11,
+      -5
+     ],
+     "b": [
+      -9,
+      15,
+      -6
+     ],
+     "r": 2.1,
+     "r2": 0.75
+    },
+    "color": "@madeira-escura"
+   },
+   {
+    "on": "muzzle",
+    "at": [
+     6,
+     -0.2,
+     -2
+    ],
+    "solid": {
+     "solid": "ellipsoid",
+     "size": [
+      3,
+      3.2,
+      3
+     ]
+    },
+    "color": "@contorno"
+   },
+   {
+    "on": "head",
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "solid": {
+     "solid": "capsule",
+     "a": [
+      -1,
+      4,
+      3
+     ],
+     "b": [
+      -3,
+      11,
+      5
+     ],
+     "r": 2.5,
+     "r2": 2.1
+    },
+    "color": "@madeira-escura"
+   },
+   {
+    "on": "head",
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "solid": {
+     "solid": "capsule",
+     "a": [
+      -3,
+      11,
+      5
+     ],
+     "b": [
+      -9,
+      15,
+      6
+     ],
+     "r": 2.1,
+     "r2": 0.75
+    },
+    "color": "@madeira-escura"
+   },
+   {
+    "on": "muzzle",
+    "at": [
+     6,
+     -0.2,
+     2
+    ],
+    "solid": {
+     "solid": "ellipsoid",
+     "size": [
+      3,
+      3.2,
+      3
+     ]
+    },
+    "color": "@contorno"
+   },
+   {
+    "on": "head",
+    "cycles": [
+     "dormir"
+    ],
+    "color": "palpebra",
+    "at": [
+     3.8000000000000003,
+     -1.1875,
+     0
+    ],
+    "solid": {
+     "intersect": [
+      {
+       "solid": "sphere",
+       "r": 9.3295
+      },
+      {
+       "solid": "box",
+       "size": [
+        19,
+        14.25,
+        19
+       ],
+       "at": [
+        3.8949999999999996,
+        1.33,
+        0
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "on": "head",
+    "cycles": [
+     "dormir"
+    ],
+    "color": "@contorno",
+    "at": [
+     9.4525,
+     4.94,
+     -4.37
+    ],
+    "solid": {
+     "solid": "capsule",
+     "a": [
+      -1.35,
+      -0.65,
+      -1.9
+     ],
+     "b": [
+      1.35,
+      0.65,
+      1.9
+     ],
+     "r": 0.9,
+     "r2": 0.95
+    }
+   },
+   {
+    "on": "head",
+    "cycles": [
+     "dormir"
+    ],
+    "color": "@contorno",
+    "at": [
+     9.4525,
+     4.94,
+     4.37
+    ],
+    "solid": {
+     "solid": "capsule",
+     "a": [
+      -1.35,
+      -0.65,
+      1.9
+     ],
+     "b": [
+      1.35,
+      0.65,
+      -1.9
+     ],
+     "r": 0.9,
+     "r2": 0.95
+    }
+   }
+  ],
+  "paint": [],
+  "smooth": 0.65,
+  "face": {
+   "legend": {
+    "e": "@contorno-1",
+    "l": "@algodao+2"
+   },
+   "over": [
+    "muzzle",
+    "coat",
+    "@madeira-escura"
+   ],
+   "lift": 1.5,
+   "down": {
+    "rows": [
+     "le.....le",
+     "ee.....ee",
+     "ee.....ee"
+    ]
+   },
+   "three": {
+    "rows": [
+     "lee",
+     "eee",
+     "eee"
+    ],
+    "anchor": [
+     4,
+     1
+    ]
+   },
+   "side": {
+    "rows": [
+     "le",
+     "ee",
+     "ee"
+    ],
+    "anchor": [
+     5,
+     1
+    ]
+   }
+  }
+ },
+ "directions": 8,
+ "finish": {
+  "clean": true
+ },
+ "cycles": {
+  "idle": {
+   "motion": "idle",
+   "frames": 4,
+   "fps": 3.3333333333333335,
+   "durations": [
+    300,
+    300,
+    300,
+    300
+   ],
+   "sway": 1.5,
+   "keys": [
+    {
+     "t": 0,
+     "bones": {},
+     "crouch": 0
+    },
+    {
+     "t": 0.25,
+     "bones": {
+      "earl": 57,
+      "earr": -37
+     },
+     "crouch": 0
+    },
+    {
+     "t": 0.5,
+     "bones": {},
+     "crouch": 0
+    },
+    {
+     "t": 0.75,
+     "bones": {
+      "earr": 22
+     },
+     "crouch": 0
+    },
+    {
+     "t": 1,
+     "bones": {},
+     "crouch": 0
+    }
+   ]
+  },
+  "walk": {
+   "motion": "walk",
+   "frames": 8,
+   "fps": 10,
+   "stride": 0.47,
+   "lift": 0.12
+  },
+  "comer": {
+   "motion": "still",
+   "frames": 4,
+   "fps": 5,
+   "keys": [
+    {
+     "t": 0,
+     "bones": {
+      "neck": -26,
+      "head": 9
+     },
+     "crouch": 0
+    },
+    {
+     "t": 0.25,
+     "bones": {
+      "neck": -58,
+      "head": 25
+     },
+     "crouch": 0.035
+    },
+    {
+     "t": 0.5,
+     "bones": {
+      "neck": -71,
+      "head": 32
+     },
+     "crouch": 0.06
+    },
+    {
+     "t": 0.75,
+     "bones": {
+      "neck": -61,
+      "head": 26
+     },
+     "crouch": 0.035
+    },
+    {
+     "t": 1,
+     "bones": {
+      "neck": -26,
+      "head": 9
+     },
+     "crouch": 0
+    }
+   ]
+  },
+  "dormir": {
+   "motion": "still",
+   "frames": 2,
+   "fps": 0.8333333333333334,
+   "durations": [
+    1200,
+    1200
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "bones": {
+      "neck": -77,
+      "head": 57,
+      "tail0": -23,
+      "tail1": -29
+     },
+     "crouch": 0.35
+    },
+    {
+     "t": 0.5,
+     "bones": {
+      "neck": -77,
+      "head": 57,
+      "tail0": -23,
+      "tail1": -29
+     },
+     "crouch": 0.31
+    },
+    {
+     "t": 1,
+     "bones": {
+      "neck": -77,
+      "head": 57,
+      "tail0": -23,
+      "tail1": -29
+     },
+     "crouch": 0.35
+    }
+   ]
+  },
+  "ordenhada": {
+   "motion": "still",
+   "frames": 2,
+   "fps": 3.3333333333333335,
+   "durations": [
+    300,
+    300
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "bones": {
+      "tail0": -5,
+      "tail1": 6
+     },
+     "crouch": 0
+    },
+    {
+     "t": 0.5,
+     "bones": {
+      "tail0": -43,
+      "tail1": -24
+     },
+     "crouch": 0
+    },
+    {
+     "t": 1,
+     "bones": {
+      "tail0": -5,
+      "tail1": 6
+     },
+     "crouch": 0
+    }
+   ]
+  }
+ }
+}

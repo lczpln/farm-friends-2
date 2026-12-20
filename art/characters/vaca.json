@@ -1,0 +1,725 @@
+{
+ "id": "vaca",
+ "label": "Vaca malhada",
+ "body": {
+  "plan": "quadruped",
+  "species": "cow",
+  "height": 38,
+  "build": {
+   "legs": 0.44,
+   "length": 1.1,
+   "girth": 0.37,
+   "neck": 0.26,
+   "head": 0.3157894736842105,
+   "muzzle": 0.45,
+   "tail": 0.58,
+   "ears": 0.2,
+   "horns": 0.11
+  },
+  "colors": {
+   "coat": "@algodao",
+   "belly": "@algodao",
+   "hoof": "@contorno",
+   "muzzle": "@pele",
+   "horn": "@capacho",
+   "tail": "@madeira-escura",
+   "palpebra": "@algodao",
+   "malha": "@madeira-escura"
+  },
+  "parts": {
+   "tail2": {
+    "r": 2.1,
+    "r2": 3.1
+   },
+   "hornl": {
+    "r": 2.1,
+    "r2": 0.9
+   },
+   "hornr": {
+    "r": 2.1,
+    "r2": 0.9
+   },
+   "earr": {
+    "r": 3,
+    "r2": 2.5,
+    "color": "@madeira-escura"
+   },
+   "earl": {
+    "r": 3,
+    "r2": 2.5,
+    "color": "@madeira-escura"
+   },
+   "upperfl": {
+    "move": [
+     -5,
+     7,
+     0
+    ]
+   },
+   "hooffl": {
+    "r": 4,
+    "r2": 4.4
+   },
+   "lowerfl": {
+    "r": 3.8,
+    "r2": 3.7
+   },
+   "upperfr": {
+    "move": [
+     -5,
+     7,
+     0
+    ]
+   },
+   "hooffr": {
+    "r": 4,
+    "r2": 4.4
+   },
+   "lowerfr": {
+    "r": 3.8,
+    "r2": 3.7
+   },
+   "upperhl": {
+    "move": [
+     5,
+     7,
+     0
+    ]
+   },
+   "hoofhl": {
+    "r": 4,
+    "r2": 4.4
+   },
+   "lowerhl": {
+    "r": 3.8,
+    "r2": 3.7
+   },
+   "upperhr": {
+    "move": [
+     5,
+     7,
+     0
+    ]
+   },
+   "hoofhr": {
+    "r": 4,
+    "r2": 4.4
+   },
+   "lowerhr": {
+    "r": 3.8,
+    "r2": 3.7
+   }
+  },
+  "attach": [
+   {
+    "on": "belly",
+    "at": [
+     12,
+     -4,
+     0
+    ],
+    "solid": {
+     "solid": "ellipsoid",
+     "size": [
+      32,
+      23,
+      25
+     ]
+    },
+    "color": "@algodao"
+   },
+   {
+    "on": "belly",
+    "at": [
+     4,
+     -7,
+     0
+    ],
+    "solid": {
+     "solid": "ellipsoid",
+     "size": [
+      12,
+      10,
+      13
+     ]
+    },
+    "color": "@pele"
+   },
+   {
+    "on": "muzzle",
+    "at": [
+     4,
+     -2,
+     0
+    ],
+    "solid": {
+     "solid": "ellipsoid",
+     "size": [
+      12,
+      11,
+      17
+     ]
+    },
+    "color": "@pele"
+   },
+   {
+    "on": "muzzle",
+    "at": [
+     9,
+     -1,
+     -4
+    ],
+    "solid": {
+     "solid": "ellipsoid",
+     "size": [
+      3,
+      3.2,
+      3
+     ]
+    },
+    "color": "@contorno"
+   },
+   {
+    "on": "muzzle",
+    "at": [
+     9,
+     -1,
+     4
+    ],
+    "solid": {
+     "solid": "ellipsoid",
+     "size": [
+      3,
+      3.2,
+      3
+     ]
+    },
+    "color": "@contorno"
+   },
+   {
+    "on": "head",
+    "cycles": [
+     "dormir"
+    ],
+    "color": "palpebra",
+    "at": [
+     4.800000000000001,
+     -1.5,
+     0
+    ],
+    "solid": {
+     "intersect": [
+      {
+       "solid": "sphere",
+       "r": 11.482000000000001
+      },
+      {
+       "solid": "box",
+       "size": [
+        24,
+        18,
+        24
+       ],
+       "at": [
+        4.92,
+        1.6800000000000002,
+        0
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "on": "earr",
+    "cycles": [
+     "dormir"
+    ],
+    "color": "malha",
+    "solid": {
+     "solid": "capsule",
+     "a": [
+      0,
+      0,
+      0
+     ],
+     "b": [
+      -3,
+      0.46,
+      -9.04
+     ],
+     "r": 3.65,
+     "r2": 3.15
+    }
+   },
+   {
+    "on": "head",
+    "cycles": [
+     "dormir"
+    ],
+    "color": "malha",
+    "at": [
+     4.800000000000001,
+     -1.5,
+     0
+    ],
+    "solid": {
+     "intersect": [
+      {
+       "solid": "sphere",
+       "r": 11.732000000000001
+      },
+      {
+       "solid": "sphere",
+       "r": 8.15,
+       "at": [
+        -1.35,
+        3.2,
+        -9
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "on": "head",
+    "cycles": [
+     "dormir"
+    ],
+    "color": "@contorno",
+    "at": [
+     11.94,
+     6.24,
+     -5.5200000000000005
+    ],
+    "solid": {
+     "solid": "capsule",
+     "a": [
+      -1.35,
+      -0.65,
+      -1.9
+     ],
+     "b": [
+      1.35,
+      0.65,
+      1.9
+     ],
+     "r": 0.9,
+     "r2": 0.95
+    }
+   },
+   {
+    "on": "earl",
+    "cycles": [
+     "dormir"
+    ],
+    "color": "malha",
+    "solid": {
+     "solid": "capsule",
+     "a": [
+      0,
+      0,
+      0
+     ],
+     "b": [
+      -3,
+      0.46,
+      9.04
+     ],
+     "r": 3.65,
+     "r2": 3.15
+    }
+   },
+   {
+    "on": "head",
+    "cycles": [
+     "dormir"
+    ],
+    "color": "malha",
+    "at": [
+     4.800000000000001,
+     -1.5,
+     0
+    ],
+    "solid": {
+     "intersect": [
+      {
+       "solid": "sphere",
+       "r": 11.732000000000001
+      },
+      {
+       "solid": "sphere",
+       "r": 7.15,
+       "at": [
+        -1.35,
+        3.2,
+        9
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "on": "head",
+    "cycles": [
+     "dormir"
+    ],
+    "color": "@contorno",
+    "at": [
+     11.94,
+     6.24,
+     5.5200000000000005
+    ],
+    "solid": {
+     "solid": "capsule",
+     "a": [
+      -1.35,
+      -0.65,
+      1.9
+     ],
+     "b": [
+      1.35,
+      0.65,
+      -1.9
+     ],
+     "r": 0.9,
+     "r2": 0.95
+    }
+   }
+  ],
+  "paint": [
+   {
+    "on": "body",
+    "sphere": {
+     "at": [
+      6,
+      9,
+      -5
+     ],
+     "r": 11
+    },
+    "color": "@madeira-escura"
+   },
+   {
+    "on": "body",
+    "sphere": {
+     "at": [
+      22,
+      5,
+      8
+     ],
+     "r": 9
+    },
+    "color": "@madeira-escura"
+   },
+   {
+    "on": "body",
+    "sphere": {
+     "at": [
+      32,
+      5,
+      5
+     ],
+     "r": 8
+    },
+    "color": "@madeira-escura"
+   },
+   {
+    "on": "body",
+    "sphere": {
+     "at": [
+      29,
+      1,
+      -10
+     ],
+     "r": 8
+    },
+    "color": "@madeira-escura"
+   },
+   {
+    "on": "body",
+    "sphere": {
+     "at": [
+      3,
+      0,
+      11
+     ],
+     "r": 9
+    },
+    "color": "@madeira-escura"
+   },
+   {
+    "on": "body",
+    "sphere": {
+     "at": [
+      5,
+      -3,
+      10
+     ],
+     "r": 6
+    },
+    "color": "@madeira-escura"
+   },
+   {
+    "on": "body",
+    "sphere": {
+     "at": [
+      12,
+      0,
+      -12
+     ],
+     "r": 5
+    },
+    "color": "@madeira-escura"
+   },
+   {
+    "on": "head",
+    "sphere": {
+     "at": [
+      2,
+      1,
+      -9
+     ],
+     "r": 8
+    },
+    "color": "@madeira-escura"
+   },
+   {
+    "on": "head",
+    "sphere": {
+     "at": [
+      2,
+      1,
+      9
+     ],
+     "r": 7
+    },
+    "color": "@madeira-escura"
+   }
+  ],
+  "smooth": 0.65,
+  "face": {
+   "legend": {
+    "e": "@contorno-1",
+    "l": "@algodao+2"
+   },
+   "over": [
+    "muzzle",
+    "coat",
+    "@madeira-escura"
+   ],
+   "lift": 1.5,
+   "down": {
+    "rows": [
+     "lee.......lee",
+     "eee.......eee",
+     "eee.......eee",
+     "eee.......eee"
+    ]
+   },
+   "three": {
+    "rows": [
+     "lee",
+     "eee",
+     "eee",
+     "eee"
+    ],
+    "anchor": [
+     5,
+     1
+    ]
+   },
+   "side": {
+    "rows": [
+     "lee",
+     "eee",
+     "eee",
+     "eee"
+    ],
+    "anchor": [
+     6,
+     1
+    ]
+   }
+  }
+ },
+ "directions": 8,
+ "finish": {
+  "clean": true
+ },
+ "cycles": {
+  "idle": {
+   "motion": "idle",
+   "frames": 4,
+   "fps": 3.3333333333333335,
+   "durations": [
+    300,
+    300,
+    300,
+    300
+   ],
+   "sway": 1.5,
+   "keys": [
+    {
+     "t": 0,
+     "bones": {},
+     "crouch": 0
+    },
+    {
+     "t": 0.25,
+     "bones": {
+      "earl": 57,
+      "earr": -37
+     },
+     "crouch": 0
+    },
+    {
+     "t": 0.5,
+     "bones": {},
+     "crouch": 0
+    },
+    {
+     "t": 0.75,
+     "bones": {
+      "earr": 22
+     },
+     "crouch": 0
+    },
+    {
+     "t": 1,
+     "bones": {},
+     "crouch": 0
+    }
+   ]
+  },
+  "walk": {
+   "motion": "walk",
+   "frames": 8,
+   "fps": 10,
+   "stride": 0.47,
+   "lift": 0.12
+  },
+  "comer": {
+   "motion": "still",
+   "frames": 4,
+   "fps": 5,
+   "keys": [
+    {
+     "t": 0,
+     "bones": {
+      "neck": -26,
+      "head": 9
+     },
+     "crouch": 0
+    },
+    {
+     "t": 0.25,
+     "bones": {
+      "neck": -58,
+      "head": 25
+     },
+     "crouch": 0.035
+    },
+    {
+     "t": 0.5,
+     "bones": {
+      "neck": -71,
+      "head": 32
+     },
+     "crouch": 0.06
+    },
+    {
+     "t": 0.75,
+     "bones": {
+      "neck": -61,
+      "head": 26
+     },
+     "crouch": 0.035
+    },
+    {
+     "t": 1,
+     "bones": {
+      "neck": -26,
+      "head": 9
+     },
+     "crouch": 0
+    }
+   ]
+  },
+  "dormir": {
+   "motion": "still",
+   "frames": 2,
+   "fps": 0.8333333333333334,
+   "durations": [
+    1200,
+    1200
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "bones": {
+      "neck": -77,
+      "head": 57,
+      "tail0": -23,
+      "tail1": -29
+     },
+     "crouch": 0.28
+    },
+    {
+     "t": 0.5,
+     "bones": {
+      "neck": -77,
+      "head": 57,
+      "tail0": -23,
+      "tail1": -29
+     },
+     "crouch": 0.24000000000000002
+    },
+    {
+     "t": 1,
+     "bones": {
+      "neck": -77,
+      "head": 57,
+      "tail0": -23,
+      "tail1": -29
+     },
+     "crouch": 0.28
+    }
+   ]
+  },
+  "ordenhada": {
+   "motion": "still",
+   "frames": 2,
+   "fps": 3.3333333333333335,
+   "durations": [
+    300,
+    300
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "bones": {
+      "tail0": -5,
+      "tail1": 6
+     },
+     "crouch": 0
+    },
+    {
+     "t": 0.5,
+     "bones": {
+      "tail0": -43,
+      "tail1": -24
+     },
+     "crouch": 0
+    },
+    {
+     "t": 1,
+     "bones": {
+      "tail0": -5,
+      "tail1": 6
+     },
+     "crouch": 0
+    }
+   ]
+  }
+ }
+}
