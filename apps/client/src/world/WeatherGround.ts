@@ -1,7 +1,7 @@
 import { GROUND_TERRAIN, tileToWorld, vec2, type Ground } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { EFFECT, type EffectArt } from '../constants/effects'
-import { DEW, FROST, PUDDLES } from '../constants/weather'
+import { DEW, FROST, PUDDLES, RIME_CHANGE } from '../constants/weather'
 import { addStripAnimation, LOOP_FOREVER, stripFrameNames } from '../entities/asepriteSheet'
 import { cellDice, frostPatchAt, rimeShareOf } from './weatherLook'
 
@@ -40,7 +40,7 @@ export interface GroundWeatherNow {
 }
 
 /**
- * What the weather leaves on the ground (#304): rime in patches on the grass on a frost morning (thickest in the shade
+ * What the weather leaves on the ground (#304): rime over plots and in patches on the grass on a frost morning (thickest in the shade
  * at the foot of trees and fences, melting there last), puddles on paths
  * and bare soil after rain fading over two hours, dew glinting on the plots at dawn. Built once (a blitter for the
  * rime, a few pooled images and sprites); a frame only sets opacities and frames.
@@ -71,14 +71,15 @@ export class WeatherGround {
         const terrain = ground.terrainOf(u, v)
         if (terrain === GROUND_TERRAIN.water) continue
         tileToWorld(u + CELL_CENTRE, v + CELL_CENTRE, at)
-        const frostiness = frostPatchAt(u, v) + (shade.has(`${u},${v}`) ? FROST.shadeBonus : 0)
-        if (this.rime && rimeSize && terrain === GROUND_TERRAIN.grass && frostiness >= FROST.patchFrom) {
+        const plot = terrain === GROUND_TERRAIN.tilled
+        const frostiness = plot ? 1 : frostPatchAt(u, v) + (shade.has(`${u},${v}`) ? FROST.shadeBonus : 0)
+        if (this.rime && rimeSize && (terrain === GROUND_TERRAIN.grass || plot) && frostiness >= FROST.patchFrom) {
           const left = Math.round(at.x - EFFECT.rime.origin[0] * rimeSize.width)
           const top = Math.round(at.y - EFFECT.rime.origin[1] * rimeSize.height)
           const bob = this.rime.create(left, top).setFlipX(cellDice(u, v, 1) < 0.5)
           this.rimeCells.push({ bob, frostiness })
         }
-        if (terrain === GROUND_TERRAIN.tilled) this.plots.push({ x: at.x, y: at.y })
+        if (plot) this.plots.push({ x: at.x, y: at.y })
         if (terrain === GROUND_TERRAIN.path) puddleCells.push({ x: at.x, y: at.y, u, v })
       }
     }
@@ -107,6 +108,7 @@ export class WeatherGround {
     const stepped = Math.round(frost * RIME_STEPS) / RIME_STEPS
     if (!this.rime || stepped === this.rimeShown) return
     this.rimeShown = stepped
+    this.scene.events.emit(RIME_CHANGE, stepped)
     this.rime.setVisible(stepped > 0).setAlpha(FROST.alpha)
     for (const { bob, frostiness } of this.rimeCells) {
       const share = rimeShareOf(frostiness, stepped)
