@@ -1,0 +1,16 @@
+{
+ "id": "hud-passagem",
+ "label": "HUD: pedra da passagem",
+ "mode": "screen",
+ "size": [
+  168,
+  32
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "encaixe-ardosia"
+ },
+ "items": []
+}

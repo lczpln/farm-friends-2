@@ -1,8 +1,6 @@
 import { atDensity, MINE_ORE, ORE_ITEM_ID, type MineOre } from '@ff2/shared'
 import { EFFECT } from './effects'
-import { BUBBLE_PAPER_COLOURS } from './interaction'
 import { LIGHT_MAP_DEPTH, type DaylightKey } from './lighting'
-import type { PaperBarLook } from '../ui/kit/paperBar'
 
 /**
  * A Lavra on screen (#180, docs/design/mine.md). The mine has no day and night (Lucas 2026-12-17): its light is fixed
@@ -154,28 +152,12 @@ export const MINE_STAIR_FRAME = 'pedra-passagem_quebrada'
 /** The passage rock's piece id: just under the day's rocks' (it is no map piece either). */
 export const MINE_PASSAGE_PIECE_ID = MINE_ROCK_PIECE_FIRST_ID - 1
 
-/**
- * Everyone's blows on the passage rock (#183): a paper bar with a cold blue fill (the crack's light) over the rock
- * while anyone hits it, and "3 batendo" under it when several do. Same paper as the theft bar.
- */
+/** Shared progress on the passage rock, drawn above the hitters and their energy labels. */
 export const PASSAGE_BAR = {
-  width: atDensity(34),
-  height: atDensity(9),
-  rim: atDensity(1),
-  paper: atDensity(1),
   /** The bar's middle this far over the rock's top: clear of the hitters' name chips and the "-1" (proof r1). */
   overRock: atDensity(22),
-  /** The "N batendo" line's foot this far over the bar's middle (under it, it sat on the rock's crack). */
+  /** Show the hitter count above the stone frame. */
   hittersAbove: atDensity(6),
-  colours: {
-    ink: BUBBLE_PAPER_COLOURS.outline,
-    paper: BUBBLE_PAPER_COLOURS.paper,
-    paperLight: BUBBLE_PAPER_COLOURS.light,
-    track: BUBBLE_PAPER_COLOURS.fibre,
-    fill: 0x6aa6dc,
-    fillLight: 0xc4e2fa,
-    fillDark: 0x3c6894,
-  },
   /** It springs up and fades like the theft bar; the fill slides to each new count. */
   appearMs: 140,
   fadeMs: 200,
@@ -185,7 +167,7 @@ export const PASSAGE_BAR = {
    * the bolt and the "-1" of several miners stacked into noise); they come back when the blows stop.
    */
   quietNamesTiles: 1.6,
-} as const satisfies PaperBarLook & Record<string, unknown>
+} as const
 
 /**
  * The passage rock breaking (#183, the `quebrar` recipe played in code): the rock strains (a quick shake in whole

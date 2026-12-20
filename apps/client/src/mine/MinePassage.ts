@@ -43,7 +43,7 @@ export interface MinePassageParts {
 
 /**
  * The floor's passage rock on screen (#183), from the room's state: the cracked boulder with the cold light leaking
- * from its crack, everyone's blows on a blue paper bar over it, and, once broken, the open stair in its place. A break
+ * from its crack, everyone's blows on a blue bar framed in slate over it, and, once broken, the open stair in its place. A break
  * seen on screen plays the `quebrar` beat in code (strain, flash, chips and dust, the pieces sinking into the hole, the
  * camera shaking) and the stair pops up (`aparecer`), with the breaking sound and "A passagem abriu!" for everyone on
  * the floor. Arriving at a floor whose stair is already open simply shows the stair.
