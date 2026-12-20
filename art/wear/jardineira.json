@@ -1,0 +1,41 @@
+{
+ "id": "jardineira",
+ "label": "Jardineira jeans",
+ "slot": "apron",
+ "layer": 4,
+ "slots": [
+  "jeans",
+  "jeans-l",
+  "jeans-r",
+  "fiapo",
+  "rebite",
+  "bolso"
+ ],
+ "colors": {
+  "jeans": {
+   "material": "plain",
+   "values": {
+    "color": "@agua",
+    "brightness": 0.27
+   }
+  },
+  "jeans-l": {
+   "material": "plain",
+   "values": {
+    "color": "@agua",
+    "brightness": 0.27
+   }
+  },
+  "jeans-r": {
+   "material": "plain",
+   "values": {
+    "color": "@agua",
+    "brightness": 0.27
+   }
+  },
+  "fiapo": "@algodao",
+  "rebite": "@milho",
+  "bolso": "@agua"
+ },
+ "note": "A piece of Patricia (Lucas 2026-12-15, drawn from the real Patricia), reusable by players once the wardrobe unlocks."
+}

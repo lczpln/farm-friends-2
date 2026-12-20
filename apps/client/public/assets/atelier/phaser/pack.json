@@ -351,6 +351,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem-retrato__camisa_xadrez-vermelho",
+    "textureURL": "personagens/homem-retrato/camisa_xadrez-vermelho.png",
+    "atlasURL": "personagens/homem-retrato/camisa_xadrez-vermelho.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem-retrato__cabelo-chanel",
     "textureURL": "personagens/homem-retrato/cabelo-chanel.png",
     "atlasURL": "personagens/homem-retrato/cabelo-chanel.json"
@@ -462,6 +468,12 @@
     "key": "personagem_homem-retrato__cabelo-longo_grisalho",
     "textureURL": "personagens/homem-retrato/cabelo-longo_grisalho.png",
     "atlasURL": "personagens/homem-retrato/cabelo-longo_grisalho.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem-retrato__cabelo-longo_castanho-mechas",
+    "textureURL": "personagens/homem-retrato/cabelo-longo_castanho-mechas.png",
+    "atlasURL": "personagens/homem-retrato/cabelo-longo_castanho-mechas.json"
    },
    {
     "type": "aseprite",
@@ -662,6 +674,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem-retrato_morena__camisa_xadrez-vermelho",
+    "textureURL": "personagens/homem-retrato_morena/camisa_xadrez-vermelho.png",
+    "atlasURL": "personagens/homem-retrato/camisa_xadrez-vermelho.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem-retrato_morena__cabelo-chanel",
     "textureURL": "personagens/homem-retrato_morena/cabelo-chanel.png",
     "atlasURL": "personagens/homem-retrato/cabelo-chanel.json"
@@ -773,6 +791,12 @@
     "key": "personagem_homem-retrato_morena__cabelo-longo_grisalho",
     "textureURL": "personagens/homem-retrato_morena/cabelo-longo_grisalho.png",
     "atlasURL": "personagens/homem-retrato/cabelo-longo_grisalho.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem-retrato_morena__cabelo-longo_castanho-mechas",
+    "textureURL": "personagens/homem-retrato_morena/cabelo-longo_castanho-mechas.png",
+    "atlasURL": "personagens/homem-retrato/cabelo-longo_castanho-mechas.json"
    },
    {
     "type": "aseprite",
@@ -973,6 +997,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem-retrato_escura__camisa_xadrez-vermelho",
+    "textureURL": "personagens/homem-retrato_escura/camisa_xadrez-vermelho.png",
+    "atlasURL": "personagens/homem-retrato/camisa_xadrez-vermelho.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem-retrato_escura__cabelo-chanel",
     "textureURL": "personagens/homem-retrato_escura/cabelo-chanel.png",
     "atlasURL": "personagens/homem-retrato/cabelo-chanel.json"
@@ -1084,6 +1114,12 @@
     "key": "personagem_homem-retrato_escura__cabelo-longo_grisalho",
     "textureURL": "personagens/homem-retrato_escura/cabelo-longo_grisalho.png",
     "atlasURL": "personagens/homem-retrato/cabelo-longo_grisalho.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem-retrato_escura__cabelo-longo_castanho-mechas",
+    "textureURL": "personagens/homem-retrato_escura/cabelo-longo_castanho-mechas.png",
+    "atlasURL": "personagens/homem-retrato/cabelo-longo_castanho-mechas.json"
    },
    {
     "type": "aseprite",
@@ -1284,6 +1320,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem__camisa_xadrez-vermelho",
+    "textureURL": "personagens/homem/camisa_xadrez-vermelho.png",
+    "atlasURL": "personagens/homem/camisa_xadrez-vermelho.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem__cabelo-chanel",
     "textureURL": "personagens/homem/cabelo-chanel.png",
     "atlasURL": "personagens/homem/cabelo-chanel.json"
@@ -1395,6 +1437,12 @@
     "key": "personagem_homem__cabelo-longo_grisalho",
     "textureURL": "personagens/homem/cabelo-longo_grisalho.png",
     "atlasURL": "personagens/homem/cabelo-longo_grisalho.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__cabelo-longo_castanho-mechas",
+    "textureURL": "personagens/homem/cabelo-longo_castanho-mechas.png",
+    "atlasURL": "personagens/homem/cabelo-longo_castanho-mechas.json"
    },
    {
     "type": "aseprite",
@@ -1799,6 +1847,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem_morena__camisa_xadrez-vermelho",
+    "textureURL": "personagens/homem_morena/camisa_xadrez-vermelho.png",
+    "atlasURL": "personagens/homem/camisa_xadrez-vermelho.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem_morena__cabelo-chanel",
     "textureURL": "personagens/homem_morena/cabelo-chanel.png",
     "atlasURL": "personagens/homem/cabelo-chanel.json"
@@ -1910,6 +1964,12 @@
     "key": "personagem_homem_morena__cabelo-longo_grisalho",
     "textureURL": "personagens/homem_morena/cabelo-longo_grisalho.png",
     "atlasURL": "personagens/homem/cabelo-longo_grisalho.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__cabelo-longo_castanho-mechas",
+    "textureURL": "personagens/homem_morena/cabelo-longo_castanho-mechas.png",
+    "atlasURL": "personagens/homem/cabelo-longo_castanho-mechas.json"
    },
    {
     "type": "aseprite",
@@ -2314,6 +2374,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem_escura__camisa_xadrez-vermelho",
+    "textureURL": "personagens/homem_escura/camisa_xadrez-vermelho.png",
+    "atlasURL": "personagens/homem/camisa_xadrez-vermelho.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem_escura__cabelo-chanel",
     "textureURL": "personagens/homem_escura/cabelo-chanel.png",
     "atlasURL": "personagens/homem/cabelo-chanel.json"
@@ -2425,6 +2491,12 @@
     "key": "personagem_homem_escura__cabelo-longo_grisalho",
     "textureURL": "personagens/homem_escura/cabelo-longo_grisalho.png",
     "atlasURL": "personagens/homem/cabelo-longo_grisalho.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__cabelo-longo_castanho-mechas",
+    "textureURL": "personagens/homem_escura/cabelo-longo_castanho-mechas.png",
+    "atlasURL": "personagens/homem/cabelo-longo_castanho-mechas.json"
    },
    {
     "type": "aseprite",
@@ -2829,6 +2901,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher-retrato__camisa_xadrez-vermelho",
+    "textureURL": "personagens/mulher-retrato/camisa_xadrez-vermelho.png",
+    "atlasURL": "personagens/mulher-retrato/camisa_xadrez-vermelho.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher-retrato__colete-pesca",
     "textureURL": "personagens/mulher-retrato/colete-pesca.png",
     "atlasURL": "personagens/mulher-retrato/colete-pesca.json"
@@ -2946,6 +3024,12 @@
     "key": "personagem_mulher-retrato__cabelo-longo_grisalho",
     "textureURL": "personagens/mulher-retrato/cabelo-longo_grisalho.png",
     "atlasURL": "personagens/mulher-retrato/cabelo-longo_grisalho.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher-retrato__cabelo-longo_castanho-mechas",
+    "textureURL": "personagens/mulher-retrato/cabelo-longo_castanho-mechas.png",
+    "atlasURL": "personagens/mulher-retrato/cabelo-longo_castanho-mechas.json"
    },
    {
     "type": "aseprite",
@@ -3158,6 +3242,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher-retrato_morena__camisa_xadrez-vermelho",
+    "textureURL": "personagens/mulher-retrato_morena/camisa_xadrez-vermelho.png",
+    "atlasURL": "personagens/mulher-retrato/camisa_xadrez-vermelho.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher-retrato_morena__colete-pesca",
     "textureURL": "personagens/mulher-retrato/colete-pesca.png",
     "atlasURL": "personagens/mulher-retrato_escura/colete-pesca.json"
@@ -3275,6 +3365,12 @@
     "key": "personagem_mulher-retrato_morena__cabelo-longo_grisalho",
     "textureURL": "personagens/mulher-retrato_morena/cabelo-longo_grisalho.png",
     "atlasURL": "personagens/mulher-retrato/cabelo-longo_grisalho.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher-retrato_morena__cabelo-longo_castanho-mechas",
+    "textureURL": "personagens/mulher-retrato_morena/cabelo-longo_castanho-mechas.png",
+    "atlasURL": "personagens/mulher-retrato/cabelo-longo_castanho-mechas.json"
    },
    {
     "type": "aseprite",
@@ -3487,6 +3583,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher-retrato_escura__camisa_xadrez-vermelho",
+    "textureURL": "personagens/mulher-retrato_escura/camisa_xadrez-vermelho.png",
+    "atlasURL": "personagens/mulher-retrato/camisa_xadrez-vermelho.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher-retrato_escura__colete-pesca",
     "textureURL": "personagens/mulher-retrato/colete-pesca.png",
     "atlasURL": "personagens/mulher-retrato_escura/colete-pesca.json"
@@ -3604,6 +3706,12 @@
     "key": "personagem_mulher-retrato_escura__cabelo-longo_grisalho",
     "textureURL": "personagens/mulher-retrato_escura/cabelo-longo_grisalho.png",
     "atlasURL": "personagens/mulher-retrato/cabelo-longo_grisalho.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher-retrato_escura__cabelo-longo_castanho-mechas",
+    "textureURL": "personagens/mulher-retrato_escura/cabelo-longo_castanho-mechas.png",
+    "atlasURL": "personagens/mulher-retrato/cabelo-longo_castanho-mechas.json"
    },
    {
     "type": "aseprite",
@@ -3816,6 +3924,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher__camisa_xadrez-vermelho",
+    "textureURL": "personagens/mulher/camisa_xadrez-vermelho.png",
+    "atlasURL": "personagens/mulher/camisa_xadrez-vermelho.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher__colete-pesca",
     "textureURL": "personagens/mulher/colete-pesca.png",
     "atlasURL": "personagens/mulher/colete-pesca.json"
@@ -3936,6 +4050,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher__cabelo-longo_castanho-mechas",
+    "textureURL": "personagens/mulher/cabelo-longo_castanho-mechas.png",
+    "atlasURL": "personagens/mulher/cabelo-longo_castanho-mechas.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher__cabelo-moicano",
     "textureURL": "personagens/mulher/cabelo-moicano.png",
     "atlasURL": "personagens/mulher/cabelo-moicano.json"
@@ -4029,6 +4149,18 @@
     "key": "personagem_mulher__cabelo-topete_branco",
     "textureURL": "personagens/mulher/cabelo-topete_branco.png",
     "atlasURL": "personagens/mulher/cabelo-topete_branco.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__jardineira",
+    "textureURL": "personagens/mulher/jardineira.png",
+    "atlasURL": "personagens/mulher/jardineira.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__manga-xadrez",
+    "textureURL": "personagens/mulher/manga-xadrez.png",
+    "atlasURL": "personagens/mulher/manga-xadrez.json"
    },
    {
     "type": "aseprite",
@@ -4149,6 +4281,12 @@
     "key": "personagem_mulher__oculos-gatinho",
     "textureURL": "personagens/mulher/oculos-gatinho.png",
     "atlasURL": "personagens/mulher/oculos-gatinho.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__oculos-grau",
+    "textureURL": "personagens/mulher/oculos-grau.png",
+    "atlasURL": "personagens/mulher/oculos-grau.json"
    },
    {
     "type": "aseprite",
@@ -4349,6 +4487,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher_morena__camisa_xadrez-vermelho",
+    "textureURL": "personagens/mulher_morena/camisa_xadrez-vermelho.png",
+    "atlasURL": "personagens/mulher/camisa_xadrez-vermelho.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher_morena__colete-pesca",
     "textureURL": "personagens/mulher/colete-pesca.png",
     "atlasURL": "personagens/mulher_escura/colete-pesca.json"
@@ -4469,6 +4613,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher_morena__cabelo-longo_castanho-mechas",
+    "textureURL": "personagens/mulher_morena/cabelo-longo_castanho-mechas.png",
+    "atlasURL": "personagens/mulher/cabelo-longo_castanho-mechas.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher_morena__cabelo-moicano",
     "textureURL": "personagens/mulher_morena/cabelo-moicano.png",
     "atlasURL": "personagens/mulher/cabelo-moicano.json"
@@ -4562,6 +4712,18 @@
     "key": "personagem_mulher_morena__cabelo-topete_branco",
     "textureURL": "personagens/mulher_morena/cabelo-topete_branco.png",
     "atlasURL": "personagens/mulher/cabelo-topete_branco.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__jardineira",
+    "textureURL": "personagens/mulher_morena/jardineira.png",
+    "atlasURL": "personagens/mulher/jardineira.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__manga-xadrez",
+    "textureURL": "personagens/mulher_morena/manga-xadrez.png",
+    "atlasURL": "personagens/mulher/manga-xadrez.json"
    },
    {
     "type": "aseprite",
@@ -4682,6 +4844,12 @@
     "key": "personagem_mulher_morena__oculos-gatinho",
     "textureURL": "personagens/mulher/oculos-gatinho.png",
     "atlasURL": "personagens/mulher_escura/oculos-gatinho.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__oculos-grau",
+    "textureURL": "personagens/mulher/oculos-grau.png",
+    "atlasURL": "personagens/mulher_escura/oculos-grau.json"
    },
    {
     "type": "aseprite",
@@ -4882,6 +5050,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher_escura__camisa_xadrez-vermelho",
+    "textureURL": "personagens/mulher_escura/camisa_xadrez-vermelho.png",
+    "atlasURL": "personagens/mulher/camisa_xadrez-vermelho.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher_escura__colete-pesca",
     "textureURL": "personagens/mulher/colete-pesca.png",
     "atlasURL": "personagens/mulher_escura/colete-pesca.json"
@@ -5002,6 +5176,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher_escura__cabelo-longo_castanho-mechas",
+    "textureURL": "personagens/mulher_escura/cabelo-longo_castanho-mechas.png",
+    "atlasURL": "personagens/mulher/cabelo-longo_castanho-mechas.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher_escura__cabelo-moicano",
     "textureURL": "personagens/mulher_escura/cabelo-moicano.png",
     "atlasURL": "personagens/mulher/cabelo-moicano.json"
@@ -5095,6 +5275,18 @@
     "key": "personagem_mulher_escura__cabelo-topete_branco",
     "textureURL": "personagens/mulher_escura/cabelo-topete_branco.png",
     "atlasURL": "personagens/mulher/cabelo-topete_branco.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__jardineira",
+    "textureURL": "personagens/mulher_escura/jardineira.png",
+    "atlasURL": "personagens/mulher/jardineira.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__manga-xadrez",
+    "textureURL": "personagens/mulher_escura/manga-xadrez.png",
+    "atlasURL": "personagens/mulher/manga-xadrez.json"
    },
    {
     "type": "aseprite",
@@ -5215,6 +5407,12 @@
     "key": "personagem_mulher_escura__oculos-gatinho",
     "textureURL": "personagens/mulher/oculos-gatinho.png",
     "atlasURL": "personagens/mulher_escura/oculos-gatinho.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__oculos-grau",
+    "textureURL": "personagens/mulher/oculos-grau.png",
+    "atlasURL": "personagens/mulher_escura/oculos-grau.json"
    },
    {
     "type": "aseprite",

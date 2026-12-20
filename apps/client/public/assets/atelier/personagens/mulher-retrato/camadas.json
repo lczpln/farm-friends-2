@@ -133,6 +133,12 @@
      "atlas": "personagens/mulher-retrato/camisa_branca.png",
      "atlasScreen": "personagens/mulher-retrato/camisa_branca@2x.png",
      "sheet": "personagens/mulher-retrato/camisa_branca.json"
+    },
+    {
+     "variant": "xadrez-vermelho",
+     "atlas": "personagens/mulher-retrato/camisa_xadrez-vermelho.png",
+     "atlasScreen": "personagens/mulher-retrato/camisa_xadrez-vermelho@2x.png",
+     "sheet": "personagens/mulher-retrato/camisa_xadrez-vermelho.json"
     }
    ]
   },
@@ -288,6 +294,12 @@
      "atlas": "personagens/mulher-retrato/cabelo-longo_grisalho.png",
      "atlasScreen": "personagens/mulher-retrato/cabelo-longo_grisalho@2x.png",
      "sheet": "personagens/mulher-retrato/cabelo-longo_grisalho.json"
+    },
+    {
+     "variant": "castanho-mechas",
+     "atlas": "personagens/mulher-retrato/cabelo-longo_castanho-mechas.png",
+     "atlasScreen": "personagens/mulher-retrato/cabelo-longo_castanho-mechas@2x.png",
+     "sheet": "personagens/mulher-retrato/cabelo-longo_castanho-mechas.json"
     }
    ]
   },

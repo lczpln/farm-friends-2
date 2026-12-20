@@ -459,6 +459,25 @@
     135,
     135
    ]
+  },
+  "espirrar": {
+   "clip": "espirrar",
+   "frames": 6,
+   "durations": [
+    90,
+    110,
+    140,
+    90,
+    130,
+    140
+   ],
+   "events": [
+    {
+     "frame": 3,
+     "name": "atchim"
+    }
+   ],
+   "loop": false
   }
  },
  "tools": {
@@ -555,7 +574,10 @@
   "mao-enxada",
   "mao-machado",
   "mao-picareta",
-  "mao-vara"
+  "mao-vara",
+  "oculos-grau",
+  "manga-xadrez",
+  "jardineira"
  ],
  "variants": {
   "morena": {
@@ -900,6 +922,202 @@
       7,
       7
      ]
+    }
+   },
+   "swap": {
+    "espirrar": {
+     "frames": [
+      3
+     ],
+     "views": {
+      "down": {
+       "rows": [
+        "......yzyyy......",
+        "....zzzzzyyyy....",
+        "...zzzzzzyyyyy...",
+        "..zzzzzzzyyyyyy..",
+        "..zzzzzzyyyyyyy..",
+        ".zzzzzzyyyyyyyyx.",
+        ".yzzzyyyyyyyyyyx.",
+        "yyyyyyyyyyyyyyxxx",
+        "yyyyyyyyyyyyyyxxx",
+        ".yyypppyyypppxxw.",
+        "..yyyyyyyyyyxxx..",
+        "..yyryyyyyxxrxw..",
+        "...yyyyyxxxxxw...",
+        "....xxxxxxxww....",
+        "......xxxww......",
+        "......wwwww......"
+       ],
+       "anchor": [
+        8,
+        7
+       ]
+      },
+      "up": {
+       "rows": [
+        "......yzyyy......",
+        "....zzzzzyyyy....",
+        "...zzzzzzyyyyy...",
+        "..zzzzzzzyyyyyy..",
+        "..zzzzzzyyyyyyy..",
+        ".zzzzzzyyyyyyyyx.",
+        ".yzzzyyyyyyyyyyx.",
+        ".yyyyyyyyyyyyyxx.",
+        "yyyyyyyyyyyyyyxxx",
+        "yyyyyyyyyyyyyxxxx",
+        ".xyyyyyyyyyyxxxx.",
+        "..yyyyyyyyxxxxw..",
+        "...yyyyyxxxxxw...",
+        "....xxxxxxxww....",
+        "......xxxww......"
+       ],
+       "anchor": [
+        8,
+        7
+       ]
+      },
+      "left": {
+       "rows": [
+        "......zyy......",
+        "...zzzzzyyyy...",
+        "..zzzzzzyyyyy..",
+        ".zzzzzzzyyyyyy.",
+        ".zzzzzzyyyyyyy.",
+        ".zzzzzyyyyyyyy.",
+        "yzzzzyyyyyyyyxx",
+        "yyyyyyyyyyyyyxx",
+        "yypyyyyyyyyyxxx",
+        ".yyyyyyyyyyxxx.",
+        ".yryyyyyyyxxxw.",
+        ".yyyyyyyxwxxxw.",
+        "..yyyyyxxxxww..",
+        "...xxxxxxxww...",
+        "......xxw......"
+       ],
+       "anchor": [
+        7,
+        7
+       ]
+      },
+      "right": {
+       "rows": [
+        "......zyy......",
+        "...zzzzzyyyy...",
+        "..zzzzzzyyyyy..",
+        ".zzzzzzzyyyyyy.",
+        ".zzzzzzyyyyyyy.",
+        ".zzzzzyyyyyyyy.",
+        "yzzzzyyyyyyyyxx",
+        "yyyyyyyyyyyyyxx",
+        "yyyyyyyyyyyyppx",
+        ".yyyyyyyyyyxxx.",
+        ".yyyyyyyyyxxrw.",
+        ".yyyyxwyyxxxxw.",
+        "..yyyyyxxxxww..",
+        "...xxxxxxxww...",
+        "......xxw......"
+       ],
+       "anchor": [
+        7,
+        7
+       ]
+      },
+      "down-left": {
+       "rows": [
+        ".....zzyy......",
+        "...zzzzzyyyy...",
+        "..zzzzzzyyyyy..",
+        ".zzzzzzzyyyyyy.",
+        ".zzzzzzyyyyyyy.",
+        "yzzzzzyyyyyyyyx",
+        "yzzzzyyyyyyyyyx",
+        "yyyyyyyyyyyyyxw",
+        "yyyyyyyyyyyyyyy",
+        "yppppppyyyyyxyx",
+        ".yyyyyyyyyyxxyw",
+        ".yyyyyryyxxxxw.",
+        "..yyyyyyxxxxw..",
+        "...xxxxxxxww...",
+        "...wwwxxww.....",
+        "......ww......."
+       ],
+       "anchor": [
+        7,
+        7
+       ]
+      },
+      "down-right": {
+       "rows": [
+        "......zyyy.....",
+        "...zzzzzyyyy...",
+        "..zzzzzzyyyyy..",
+        ".zzzzzzzyyyyyy.",
+        ".zzzzzzyyyyyyy.",
+        "yzzzzzyyyyyyyyx",
+        "yzzzyyyyyyyyyyx",
+        "yyyyyyyyyyyyyxx",
+        "yyyyyyyyyyyyyyx",
+        "yyyyyyyypppppxw",
+        "yyyyyyyyyyxxxx.",
+        ".yyyyyyyrxxxxw.",
+        "..yyyyyxxxxxw..",
+        "...xxxxxxwww...",
+        ".....xxwwwww...",
+        ".......ww......"
+       ],
+       "anchor": [
+        7,
+        7
+       ]
+      },
+      "up-left": {
+       "rows": [
+        "......zyyy.....",
+        "...zzzzzyyyy...",
+        "..zzzzzzyyyyy..",
+        ".zzzzzzzyyyyyy.",
+        ".zzzzzzyyyyyyy.",
+        "yzzzzzyyyyyyyyx",
+        "yzzzyyyyyyyyyyx",
+        "yyyyyyyyyyyyyxx",
+        "yyyyyyyyyyyyxxx",
+        "yyyyyyyyyyyxxxw",
+        ".yyyyyyyyyxxxx.",
+        ".yyyyyyyyxxxxw.",
+        "..yyyyyxxxxxw..",
+        "...xxxxxxxww...",
+        ".....xxww......"
+       ],
+       "anchor": [
+        7,
+        7
+       ]
+      },
+      "up-right": {
+       "rows": [
+        ".....zzyy......",
+        "...zzzzzyyyy...",
+        "..zzzzzzyyyyy..",
+        ".zzzzzzzyyyyyy.",
+        ".zzzzzzyyyyyyy.",
+        "yzzzzzyyyyyyyyx",
+        "yzzzzyyyyyyyyyx",
+        "yyyyyyyyyyyyyxx",
+        "yyyyyyyyyyyyyxx",
+        "yyyyyyyyyyyyxxw",
+        ".yyyyyyyyyyywx.",
+        ".yyyyyyyyxxxxw.",
+        "..yyyyyyxxxxw..",
+        "...xxxxxxxww...",
+        "......xxww....."
+       ],
+       "anchor": [
+        7,
+        7
+       ]
+      }
+     }
     }
    }
   }

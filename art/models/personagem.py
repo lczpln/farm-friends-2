@@ -958,12 +958,57 @@ def climb(arm):
     action(arm, "subir", 20, at)
 
 
+def patricia(arm, bones):
+    # The checked oversleeves are separate so every existing shirt keeps its short cut.
+    bind(box("bib", (0.48, 0.09, 0.47), (0, -0.34, 1.18), "jeans"), arm, "spine")
+    bind(box("pocket", (0.27, 0.04, 0.15), (0, -0.397, 1.22), "bolso"), arm, "spine")
+    bind(ellipsoid("seat", (0.49, 0.34, 0.34), (0, 0, 0.87), "jeans", 16, 10), arm, "hips")
+    for side, sx in (("l", 1), ("r", -1)):
+        upper, lower = f"upperarm.{side}", f"forearm.{side}"
+        elbow, hand = map(Vector, bones[lower][:2])
+        cuff = elbow.lerp(hand, 0.68)
+        bind(capsule("sleeve", bones[upper][0], elbow, 0.19, 0.18, "flanela"), arm, upper)
+        bind(capsule("forearm", elbow, cuff, 0.18, 0.15, "flanela", caps=False), arm, lower)
+        # Keep the two-pixel check legible on curved arms where the texture foreshortens.
+        checks = None
+        for row in range(4):
+            for col in range(row % 2, 10, 2):
+                angle = col * math.tau / 10
+                centre = Vector(bones[upper][0]).lerp(elbow, (row + 0.5) * 0.125 / ELBOW_DROP)
+                centre += Vector((math.sin(angle) * 0.188, -math.cos(angle) * 0.188, 0.10))
+                check = box("check", (0.121, 0.036, 0.125), centre, "xadrez")
+                check.data.transform(Matrix.Translation(centre) @ Matrix.Rotation(angle, 4, "Z") @ Matrix.Translation(-centre))
+                checks = check if checks is None else merged(checks, check)
+        bind(checks, arm, upper)
+        bind(capsule("roll", elbow.lerp(hand, 0.45), cuff, 0.193, 0.193, "punho"), arm, lower)
+        x = sx * HIP_X
+        bind(box("strap", (0.105, 0.08, 0.39), (x, -0.339, 1.53), "jeans"), arm, "spine")
+        bind(box("button", (0.08, 0.04, 0.08), (x, -0.4, 1.38), "rebite"), arm, "spine")
+        thigh, shin = f"thigh.{side}", f"shin.{side}"
+        hip, knee = bones[thigh][:2]
+        denim = f"jeans-{side}"
+        bind(capsule("thigh", hip, knee, 0.22, 0.204, denim), arm, thigh)
+        bind(capsule("shin", knee, (x, 0, ANKLE_Z + 0.15), 0.205, 0.196, denim, caps=False), arm, shin)
+        bind(box("rip", (0.18, 0.04, 0.06), (x, -0.205, KNEE_Z + 0.08), "fiapo"), arm, thigh)
+        bind(box("thread", (0.06, 0.035, 0.055), (x + sx * 0.05, -0.202, KNEE_Z + 0.03), "fiapo"), arm, thigh)
+
+    # Intake, hold, double over into the raised sleeve, step back and settle.
+    poses = [{}, {"spine": -7, "head": -11, "arm.r": -34, "fore.r": -50},
+             {"spine": -16, "head": -17, "arm.r": -49, "fore.r": -66, "arm.l": 20},
+             {"spine": 36, "head": 15, "drop": 0.17, "arm.r": -72, "fore.r": -68, "arm.l": -36},
+             {"spine": 10, "head": 6, "thigh.l": 24, "shin.l": 8, "arm.r": -58, "fore.r": -38},
+             {"spine": -3, "arm.r": -10}, {}]
+    action(arm, "espirrar", 6, lambda t, frame: pose(arm, frame, poses[frame - 1]))
+
+
 def build(name, b):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bones = bones_of(b)
     arm = armature(bones)
     base_body(arm, b, bones)
     wardrobe(arm, b, bones)
+    if name == "mulher":
+        patricia(arm, bones)
     tools(arm, bones, b["height_art"] / BODY_TOP)
     point("assento", (0, 0, HIP_Z - 0.19), arm, "hips")
     sit(arm)

@@ -21,7 +21,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import art_box, art_cone, art_sphere, export, lathe, lathe_at, material, prism, reset  # noqa: E402
 
-OUT = {"banca": "banca-feira.glb", "mural": "mural.glb", "banco": "banco.glb", "chafariz": "chafariz.glb",
+OUT = {"animais": "banca-animais.glb", "banca": "banca-feira.glb", "mural": "mural.glb", "banco": "banco.glb", "chafariz": "chafariz.glb",
        "placa-fazenda": "placa-fazenda.glb", "placa-vila": "placa-vila.glb",
        "placa-vila-trilha": "placa-vila-trilha.glb", "poste": "poste.glb"}
 
@@ -52,7 +52,7 @@ def slot(name):
     return material(name, (0.6, 0.45, 0.35))
 
 
-def banca():
+def banca(animals=False):
     w, d, top = 46.0, 18.0, 16.0
     wood = slot("madeira")
     art_box("counter", (w, 3, d), (0, top - 1.5, 0), slot("balcao"))
@@ -68,6 +68,33 @@ def banca():
         for z in (-d / 2 + 2, d / 2 - 2):
             h = cloth_y(z) - 0.9
             art_box(f"post{x}{z}", (2.4, h, 2.4), (x, h / 2, z), wood)
+    if animals:
+        # A thick thatch with a ragged edge, over the same frame as the fair stall.
+        for i in range(26):
+            x = -25 + 2 * i
+            z = front_z + (i * 7 % 5) * 0.42
+            y = cloth_y(z)
+            prism(f"thatch{i}", [(back_z, back_y+1), (z, y+1), (z, y-1.5), (back_z, back_y-1.5)],
+                  2, slot("palha"), along="x", centre=(x, 0, 0))
+        art_box("edge", (52, 1.1, 1), (0, front_y-1.7, front_z-1), wood)
+        # Egg basket on the counter, hens peeking out beside it.
+        lathe_at("basket", [(0, 0), (5, 0), (6, 4), (5, 4)], (-9, top, 2), wood, segments=12)
+        for i in range(3):
+            art_sphere("egg", 1.55, (-12 + i*3, top+4, 2), slot("pena"))
+        art_box("crate", (24, 11, 15), (36, 5.5, 2), slot("caixotes"))
+        for x in (25, 47):
+            art_box("corner", (2, 12, 2), (x, 6, 10), wood)
+        for h in (1, 6, 11):
+            art_box("slat", (24, 1, 1), (36, h, 10), wood)
+        for x, h in ((30, 16), (41, 15)):
+            art_sphere("hen", 4.65, (x, h-3, 4), slot("pena"))
+            art_sphere("head", 3.8, (x, h, 5), slot("pena"))
+            for j in range(3):
+                art_sphere("comb", 1.3, (x, h+3.6, 3+j*1.6), slot("crista"))
+            art_sphere("eye", 0.83, (x+2.6, h+0.75, 7.8), slot("olho"))
+            art_box("beak", (2, 1.6, 2.7), (x, h-0.4, 9), slot("bico"))
+            art_sphere("wattle", 1, (x, h-2, 8.4), slot("crista"))
+        return
     # Striped cloth: stripes alternate two slots; a darker hem under the street edge and a scalloped valance
     stripes = 6
     sw = (w + 6) / stripes
@@ -169,5 +196,5 @@ NAME = object_name()
 if NAME in NAME_BOARDS:
     placa_nome(NAME)
 else:
-    {"banca": banca, "mural": mural, "banco": banco, "chafariz": chafariz, "poste": poste}[NAME]()
+    {"animais": lambda: banca(True), "banca": banca, "mural": mural, "banco": banco, "chafariz": chafariz, "poste": poste}[NAME]()
 export(OUT[NAME])

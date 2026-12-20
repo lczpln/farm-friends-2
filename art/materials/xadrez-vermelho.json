@@ -1,0 +1,45 @@
+{
+ "id": "xadrez-vermelho",
+ "label": "Flanela xadrez vermelha",
+ "size": [
+  32,
+  32
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette"
+ ],
+ "defaults": {
+  "color": "@fruta",
+  "amplitude": 0.05
+ },
+ "ops": [],
+ "drawn": {
+  "legend": {
+   "r": "@fruta+1",
+   "d": "@contorno",
+   "w": "@fruta"
+  },
+  "rows": [
+   "rwddrwddrwddrwdd",
+   "rrddrrddrrddrrdd",
+   "ddrwddrwddrwddrw",
+   "ddrrddrrddrrddrr",
+   "rwddrwddrwddrwdd",
+   "rrddrrddrrddrrdd",
+   "ddrwddrwddrwddrw",
+   "ddrrddrrddrrddrr",
+   "rwddrwddrwddrwdd",
+   "rrddrrddrrddrrdd",
+   "ddrwddrwddrwddrw",
+   "ddrrddrrddrrddrr",
+   "rwddrwddrwddrwdd",
+   "rrddrrddrrddrrdd",
+   "ddrwddrwddrwddrw",
+   "ddrrddrrddrrddrr"
+  ],
+  "shade": "rdw",
+  "mix": 0
+ }
+}
