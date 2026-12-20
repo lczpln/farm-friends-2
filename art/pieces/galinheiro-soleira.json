@@ -2,7 +2,29 @@
  "id": "galinheiro-soleira",
  "label": "Soleira do galinheiro",
  "footprint": false,
- "note": "Exactly one extra tile at (width/2 - 1, depth), zero based, in front of the floor. Spawn one tile inside. Select this piece alone from inside, galinheiro-porta alone from outside.",
+ "note": "Exactly one extra tile at (width/2 - 1, depth), zero based, in front of the floor. Spawn one tile inside. Select this piece alone from inside, galinheiro-porta alone from outside. Barn: center the single celeiro sill across the two middle exit cells, one tile beyond the front row. Its 173-unit width matches celeiro-porta peitoril.",
+ "groups": [
+  {
+   "id": "forma",
+   "label": "Forma",
+   "params": [
+    {
+     "id": "dupla",
+     "label": "Porta dupla",
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 1,
+     "default": 0
+    }
+   ]
+  }
+ ],
+ "presets": {
+  "celeiro": {
+   "dupla": 1
+  }
+ },
  "parts": [
   {
    "id": "base",
@@ -10,7 +32,7 @@
    "shape": {
     "solid": "box",
     "size": [
-     90.5,
+     "90.5 + 82.5 * $dupla",
      16,
      90.5
     ],
@@ -27,7 +49,7 @@
    "shape": {
     "solid": "box",
     "size": [
-     90.5,
+     "90.5 + 82.5 * $dupla",
      8,
      28.8
     ],
@@ -45,7 +67,7 @@
    "shape": {
     "solid": "box",
     "size": [
-     90.5,
+     "90.5 + 82.5 * $dupla",
      8,
      28.8
     ],
@@ -63,7 +85,7 @@
    "shape": {
     "solid": "box",
     "size": [
-     90.5,
+     "90.5 + 82.5 * $dupla",
      8,
      28.8
     ],
@@ -81,7 +103,7 @@
    "shape": {
     "solid": "box",
     "size": [
-     90.5,
+     "90.5 + 82.5 * $dupla",
      10,
      10
     ],
@@ -103,7 +125,7 @@
      6
     ],
     "at": [
-     -34,
+     "-34 - 41 * $dupla",
      3,
      40
     ]
@@ -121,7 +143,7 @@
      6
     ],
     "at": [
-     34,
+     "34 + 41 * $dupla",
      3,
      40
     ]

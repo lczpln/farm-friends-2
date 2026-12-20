@@ -12,7 +12,7 @@
      "label": "Largura",
      "type": "range",
      "min": 543,
-     "max": 905,
+     "max": 1086,
      "step": 1,
      "default": 543
     },
@@ -21,7 +21,7 @@
      "label": "Fundo",
      "type": "range",
      "min": 453,
-     "max": 634,
+     "max": 724,
      "step": 1,
      "default": 453
     }
@@ -40,6 +40,10 @@
   "12": {
    "w": 905,
    "d": 634
+  },
+  "celeiro": {
+   "w": 1086,
+   "d": 724
   }
  },
  "parts": [
