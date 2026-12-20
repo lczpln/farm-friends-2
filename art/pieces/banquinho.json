@@ -1,0 +1,114 @@
+{
+ "id": "banquinho",
+ "label": "Banquinho",
+ "parts": [
+  {
+   "id": "tampo",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     36,
+     6,
+     36
+    ],
+    "at": [
+     0,
+     32,
+     0
+    ]
+   }
+  },
+  {
+   "id": "saia",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     28,
+     10,
+     28
+    ],
+    "at": [
+     0,
+     24,
+     0
+    ]
+   }
+  },
+  {
+   "id": "pe00",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     8,
+     22,
+     8
+    ],
+    "at": [
+     -10,
+     11,
+     -10
+    ]
+   }
+  },
+  {
+   "id": "pe02",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     8,
+     22,
+     8
+    ],
+    "at": [
+     -10,
+     11,
+     10
+    ]
+   }
+  },
+  {
+   "id": "pe20",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     8,
+     22,
+     8
+    ],
+    "at": [
+     10,
+     11,
+     -10
+    ]
+   }
+  },
+  {
+   "id": "pe22",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     8,
+     22,
+     8
+    ],
+    "at": [
+     10,
+     11,
+     10
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "The stool is small and uses only wood."
+  }
+ ]
+}

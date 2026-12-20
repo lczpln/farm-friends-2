@@ -1,0 +1,142 @@
+{
+ "id": "mesinha",
+ "label": "Mesinha",
+ "parts": [
+  {
+   "id": "tampo",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     92,
+     8,
+     64
+    ],
+    "at": [
+     0,
+     60,
+     0
+    ]
+   }
+  },
+  {
+   "id": "saia",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     84,
+     10,
+     56
+    ],
+    "at": [
+     0,
+     52,
+     0
+    ]
+   }
+  },
+  {
+   "id": "pe00",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     8,
+     50,
+     8
+    ],
+    "at": [
+     -38,
+     25,
+     -24
+    ]
+   }
+  },
+  {
+   "id": "pe02",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     8,
+     50,
+     8
+    ],
+    "at": [
+     -38,
+     25,
+     24
+    ]
+   }
+  },
+  {
+   "id": "pe20",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     8,
+     50,
+     8
+    ],
+    "at": [
+     38,
+     25,
+     -24
+    ]
+   }
+  },
+  {
+   "id": "pe22",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     8,
+     50,
+     8
+    ],
+    "at": [
+     38,
+     25,
+     24
+    ]
+   }
+  },
+  {
+   "id": "gaveta",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     46,
+     12,
+     6
+    ],
+    "at": [
+     0,
+     48,
+     28
+    ]
+   }
+  },
+  {
+   "id": "puxador",
+   "material": "@ferro",
+   "shape": {
+    "solid": "box",
+    "size": [
+     8,
+     6,
+     6
+    ],
+    "at": [
+     0,
+     48,
+     32
+    ]
+   }
+  }
+ ]
+}

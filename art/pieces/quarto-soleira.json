@@ -1,0 +1,146 @@
+{
+ "id": "quarto-soleira",
+ "label": "Soleira do quarto",
+ "parts": [
+  {
+   "id": "base",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     90.5,
+     16,
+     90.5
+    ],
+    "at": [
+     0,
+     -10,
+     0
+    ]
+   }
+  },
+  {
+   "id": "regua-0",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     90.5,
+     8,
+     28.8
+    ],
+    "at": [
+     0,
+     -4,
+     -30.6
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "regua-1",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     90.5,
+     8,
+     28.8
+    ],
+    "at": [
+     0,
+     -4,
+     -0.40000000000000213
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "regua-2",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     90.5,
+     8,
+     28.8
+    ],
+    "at": [
+     0,
+     -4,
+     29.799999999999997
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "batente",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     90.5,
+     10,
+     10
+    ],
+    "at": [
+     0,
+     -2,
+     39.5
+    ]
+   }
+  },
+  {
+   "id": "cravo-esquerdo",
+   "material": "@ferro",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     4,
+     6
+    ],
+    "at": [
+     -34,
+     3,
+     40
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "cravo-direito",
+   "material": "@ferro",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     4,
+     6
+    ],
+    "at": [
+     34,
+     3,
+     40
+    ]
+   },
+   "outline": false
+  }
+ ],
+ "note": "One walkable tile outside the 6x6 room (#217). With the back corner at (0,0), place at (u=2,v=6) zero-based, centered at (2.5,6.5). Its pivot is 128 art pixels left and 48 down from the center pivot of quarto-assoalho. Leads into (2,5).",
+ "footprint": false,
+ "accept": [
+  {
+   "axis": "stray",
+   "why": "Two small iron nails catch the light on the outer lip."
+  },
+  {
+   "axis": "tones",
+   "why": "The board grain and trim use the same wood as the adjacent planks."
+  },
+  {
+   "axis": "steps",
+   "why": "Parallel plank ends follow the same iso edge as the floor."
+  }
+ ]
+}

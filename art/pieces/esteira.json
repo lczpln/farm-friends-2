@@ -1,0 +1,106 @@
+{
+ "id": "esteira",
+ "label": "Esteira de palha",
+ "parts": [
+  {
+   "id": "palha",
+   "material": "palha",
+   "shape": {
+    "solid": "box",
+    "size": [
+     140,
+     6,
+     76
+    ],
+    "at": [
+     0,
+     3,
+     0
+    ]
+   }
+  },
+  {
+   "id": "debrum-1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     7,
+     76
+    ],
+    "at": [
+     -64,
+     3.5,
+     0
+    ]
+   }
+  },
+  {
+   "id": "debrum1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     7,
+     76
+    ],
+    "at": [
+     64,
+     3.5,
+     0
+    ]
+   }
+  },
+  {
+   "id": "travesseiro",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "size": [
+     32,
+     10,
+     54
+    ],
+    "at": [
+     -48,
+     10,
+     0
+    ]
+   }
+  },
+  {
+   "id": "fronha",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "size": [
+     26,
+     4,
+     50
+    ],
+    "at": [
+     -48,
+     16,
+     0
+    ]
+   },
+   "outline": false
+  }
+ ],
+ "accept": [
+  {
+   "axis": "steps",
+   "why": "Parallel reed ends at the short edge of the mat."
+  },
+  {
+   "axis": "tones",
+   "why": "Straw and cotton are kept quiet behind the separate blanket."
+  },
+  {
+   "axis": "stray",
+   "why": "The straw weave shows through at the foot of the mat."
+  }
+ ]
+}

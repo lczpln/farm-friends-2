@@ -1,0 +1,403 @@
+{
+ "id": "quarto-assoalho",
+ "label": "Assoalho do quarto",
+ "parts": [
+  {
+   "id": "regua-0",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     544,
+     12,
+     30
+    ],
+    "at": [
+     0,
+     -6,
+     -256
+    ]
+   },
+   "values": {
+    "brightness": -0.03
+   },
+   "outline": false
+  },
+  {
+   "id": "regua-1",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     544,
+     12,
+     30
+    ],
+    "at": [
+     0,
+     -6,
+     -224
+    ]
+   },
+   "values": {
+    "brightness": -0.01
+   },
+   "outline": false
+  },
+  {
+   "id": "regua-2",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     544,
+     12,
+     30
+    ],
+    "at": [
+     0,
+     -6,
+     -192
+    ]
+   },
+   "values": {
+    "brightness": -0.045
+   },
+   "outline": false
+  },
+  {
+   "id": "regua-3",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     544,
+     12,
+     30
+    ],
+    "at": [
+     0,
+     -6,
+     -160
+    ]
+   },
+   "values": {
+    "brightness": 0.015
+   },
+   "outline": false
+  },
+  {
+   "id": "regua-4",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     544,
+     12,
+     30
+    ],
+    "at": [
+     0,
+     -6,
+     -128
+    ]
+   },
+   "values": {
+    "brightness": -0.03
+   },
+   "outline": false
+  },
+  {
+   "id": "regua-5",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     544,
+     12,
+     30
+    ],
+    "at": [
+     0,
+     -6,
+     -96
+    ]
+   },
+   "values": {
+    "brightness": -0.01
+   },
+   "outline": false
+  },
+  {
+   "id": "regua-6",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     544,
+     12,
+     30
+    ],
+    "at": [
+     0,
+     -6,
+     -64
+    ]
+   },
+   "values": {
+    "brightness": -0.045
+   },
+   "outline": false
+  },
+  {
+   "id": "regua-7",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     544,
+     12,
+     30
+    ],
+    "at": [
+     0,
+     -6,
+     -32
+    ]
+   },
+   "values": {
+    "brightness": 0.015
+   },
+   "outline": false
+  },
+  {
+   "id": "regua-8",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     544,
+     12,
+     30
+    ],
+    "at": [
+     0,
+     -6,
+     0
+    ]
+   },
+   "values": {
+    "brightness": -0.03
+   },
+   "outline": false
+  },
+  {
+   "id": "regua-9",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     544,
+     12,
+     30
+    ],
+    "at": [
+     0,
+     -6,
+     32
+    ]
+   },
+   "values": {
+    "brightness": -0.01
+   },
+   "outline": false
+  },
+  {
+   "id": "regua-10",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     544,
+     12,
+     30
+    ],
+    "at": [
+     0,
+     -6,
+     64
+    ]
+   },
+   "values": {
+    "brightness": -0.045
+   },
+   "outline": false
+  },
+  {
+   "id": "regua-11",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     544,
+     12,
+     30
+    ],
+    "at": [
+     0,
+     -6,
+     96
+    ]
+   },
+   "values": {
+    "brightness": 0.015
+   },
+   "outline": false
+  },
+  {
+   "id": "regua-12",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     544,
+     12,
+     30
+    ],
+    "at": [
+     0,
+     -6,
+     128
+    ]
+   },
+   "values": {
+    "brightness": -0.03
+   },
+   "outline": false
+  },
+  {
+   "id": "regua-13",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     544,
+     12,
+     30
+    ],
+    "at": [
+     0,
+     -6,
+     160
+    ]
+   },
+   "values": {
+    "brightness": -0.01
+   },
+   "outline": false
+  },
+  {
+   "id": "regua-14",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     544,
+     12,
+     30
+    ],
+    "at": [
+     0,
+     -6,
+     192
+    ]
+   },
+   "values": {
+    "brightness": -0.045
+   },
+   "outline": false
+  },
+  {
+   "id": "regua-15",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     544,
+     12,
+     30
+    ],
+    "at": [
+     0,
+     -6,
+     224
+    ]
+   },
+   "values": {
+    "brightness": 0.015
+   },
+   "outline": false
+  },
+  {
+   "id": "regua-16",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     544,
+     12,
+     30
+    ],
+    "at": [
+     0,
+     -6,
+     256
+    ]
+   },
+   "values": {
+    "brightness": -0.03
+   },
+   "outline": false
+  },
+  {
+   "id": "testeira",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     546,
+     14,
+     546
+    ],
+    "at": [
+     0,
+     -9,
+     0
+    ]
+   }
+  }
+ ],
+ "footprint": false,
+ "accept": [
+  {
+   "axis": "steps",
+   "why": "Parallel straight plank seams at the isometric floor edge."
+  },
+  {
+   "axis": "stray",
+   "why": "The staggered glints are grain at the seams of the plank floor."
+  },
+  {
+   "axis": "tones",
+   "why": "One existing hardwood material throughout the room."
+  },
+  {
+   "axis": "spread",
+   "why": "Low contrast on the walking surface keeps the furniture legible."
+  },
+  {
+   "axis": "chroma",
+   "why": "Unpainted honey wood matches the porch."
+  }
+ ]
+}

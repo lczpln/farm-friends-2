@@ -1,0 +1,290 @@
+{
+ "id": "quarto-parede",
+ "label": "Paredes do quarto",
+ "parts": [
+  {
+   "id": "taipa-esquerda",
+   "material": "taipa",
+   "shape": {
+    "subtract": [
+     {
+      "solid": "box",
+      "size": [
+       12,
+       166,
+       544
+      ],
+      "at": [
+       -278,
+       83,
+       0
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       36,
+       82,
+       106
+      ],
+      "at": [
+       -278,
+       92,
+       -96
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "rodape-esquerda",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     18,
+     14,
+     544
+    ],
+    "at": [
+     -276,
+     7,
+     0
+    ]
+   }
+  },
+  {
+   "id": "friso-esquerda",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     18,
+     6,
+     544
+    ],
+    "at": [
+     -276,
+     17,
+     0
+    ]
+   }
+  },
+  {
+   "id": "viga-esquerda",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     20,
+     16,
+     552
+    ],
+    "at": [
+     -276,
+     164,
+     0
+    ]
+   }
+  },
+  {
+   "id": "remate-esquerda",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     20,
+     4,
+     552
+    ],
+    "at": [
+     -276,
+     154,
+     0
+    ]
+   }
+  },
+  {
+   "id": "pilar16-esquerda",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     20,
+     170,
+     16
+    ],
+    "at": [
+     -276,
+     85,
+     32
+    ]
+   }
+  },
+  {
+   "id": "pilar133-esquerda",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     20,
+     170,
+     16
+    ],
+    "at": [
+     -276,
+     85,
+     266
+    ]
+   }
+  },
+  {
+   "id": "taipa-direita",
+   "material": "taipa",
+   "shape": {
+    "solid": "box",
+    "size": [
+     544,
+     166,
+     12
+    ],
+    "at": [
+     0,
+     83,
+     -278
+    ]
+   }
+  },
+  {
+   "id": "rodape-direita",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     544,
+     14,
+     18
+    ],
+    "at": [
+     0,
+     7,
+     -276
+    ]
+   }
+  },
+  {
+   "id": "friso-direita",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     544,
+     6,
+     18
+    ],
+    "at": [
+     0,
+     17,
+     -276
+    ]
+   }
+  },
+  {
+   "id": "viga-direita",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     552,
+     16,
+     20
+    ],
+    "at": [
+     0,
+     164,
+     -276
+    ]
+   }
+  },
+  {
+   "id": "remate-direita",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     552,
+     4,
+     20
+    ],
+    "at": [
+     0,
+     154,
+     -276
+    ]
+   }
+  },
+  {
+   "id": "pilar16-direita",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     16,
+     170,
+     20
+    ],
+    "at": [
+     32,
+     85,
+     -276
+    ]
+   }
+  },
+  {
+   "id": "pilar133-direita",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     16,
+     170,
+     20
+    ],
+    "at": [
+     266,
+     85,
+     -276
+    ]
+   }
+  },
+  {
+   "id": "esteio",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     24,
+     172,
+     24
+    ],
+    "at": [
+     -272,
+     86,
+     -272
+    ]
+   }
+  }
+ ],
+ "footprint": false,
+ "note": "Center on the same origin as quarto-assoalho. The window recess is centered at x=-139 z=-48 (art pixels).",
+ "accept": [
+  {
+   "axis": "steps",
+   "why": "Separated timber ends form the corner joints."
+  },
+  {
+   "axis": "tones",
+   "why": "Both lit and shaded taipa share the same piece with timber beams and exposed laths."
+  }
+ ]
+}
