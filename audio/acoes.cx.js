@@ -263,3 +263,17 @@ const voltaMoedor = (freq, seed) => [
   at(0.115, graos(22, 0.16, seed + 2)),
 ]
 sfx("moedor", { norm: -12 }, voltaMoedor(132, 760), at(0.3, voltaMoedor(117, 790)))
+
+// Barn (#240). A short stream hitting a hollow pail, one per jato, softer than footsteps.
+;[0, 1].forEach((i) => sfx("ordenhar_" + (i + 1), { norm: -17 },
+  noise({ color: "pink", dur: 0.138 + i * 0.014, env: [0.014, 0.06, 0.68, 0.048], filter: { type: "bp", from: 3100, to: 1100 + i * 180, q: 0.9 }, vol: 0.85, seed: 820 + i }),
+  at(0.022, caixaOca(263 + i * 17, { vol: 0.12 })),
+  at(0.02, espalhar(7, 0.13, 830 + i, (r) => bolha(430 + r() * 650, { up: 1.2 + r() * 0.5, slide: 0.02, dur: 0.018, vol: 0.055 + r() * 0.045 })))))
+
+// The screw binds, shifts under load and settles into a low wooden stop.
+sfx("prensa", { norm: -12 },
+  rangido(106, 158, 0.16, { cutoff: 670, vol: 0.32 }),
+  at(0.175, toc(325, { vol: 0.26, seed: 838 }), rangido(139, 166, 0.08, { cutoff: 800, vol: 0.26 })),
+  at(0.29, rangido(138, 94, 0.21, { cutoff: 555, vol: 0.33 })),
+  noise({ color: "brown", dur: 0.49, env: [0.06, 0.19, 0.65, 0.05], filter: { type: "bp", from: 740, to: 310, q: 1.6 }, vol: 0.75, seed: 840 }),
+  at(0.46, caixaOca(161, { vol: 0.22 })), at(0.51, toc(310, { vol: 0.4, seed: 841 })))

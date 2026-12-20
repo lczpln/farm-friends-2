@@ -1276,6 +1276,15 @@
         "audio/sfx/notificacao.m4a"
       ]
     },
+    "obra_pronta": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/obra_pronta.ogg",
+        "audio/sfx/obra_pronta.m4a"
+      ]
+    },
     "oficina_pronta": {
       "kind": "sfx",
       "loop": false,
@@ -1283,6 +1292,24 @@
       "urls": [
         "audio/sfx/oficina_pronta.ogg",
         "audio/sfx/oficina_pronta.m4a"
+      ]
+    },
+    "ordenhar_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/ordenhar_1.ogg",
+        "audio/sfx/ordenhar_1.m4a"
+      ]
+    },
+    "ordenhar_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/ordenhar_2.ogg",
+        "audio/sfx/ordenhar_2.m4a"
       ]
     },
     "ovelha": {
@@ -1734,6 +1761,15 @@
         "audio/sfx/praga_catar.m4a"
       ]
     },
+    "prensa": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/prensa.ogg",
+        "audio/sfx/prensa.m4a"
+      ]
+    },
     "radio_viola": {
       "kind": "music",
       "loop": true,
@@ -2180,6 +2216,10 @@
     "martelo": [
       "martelo_1",
       "martelo_2"
+    ],
+    "ordenhar": [
+      "ordenhar_1",
+      "ordenhar_2"
     ],
     "passo_agua": [
       "passo_agua_1",
