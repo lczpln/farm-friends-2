@@ -10,10 +10,12 @@ import {
   type GrowthSpeed,
   type PlotView,
 } from '@ff2/shared'
-import type Phaser from 'phaser'
+import Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { HARVEST_POP } from '../constants/effects'
 import { CROP_FRAME_SEPARATOR } from '../constants/farm'
+import { RIME_CHANGE } from '../constants/weather'
+import { cropRime } from './cropRime'
 import { depthOfFoot } from '../world/depth'
 import { ThirstSigns } from './ThirstSigns'
 
@@ -25,6 +27,8 @@ const CELL_CENTRE = 0.5
  */
 export class CropLayer {
   private readonly images = new Map<string, Phaser.GameObjects.Image>()
+  private readonly ice = new Map<string, Phaser.GameObjects.Image>()
+  private frost = 0
   private readonly seen = new Set<string>()
   private readonly foot = vec2()
   /** The pulled crop's jump plays on this copy, so the cell's own image can be hidden at once. */
@@ -33,6 +37,12 @@ export class CropLayer {
 
   constructor(private readonly scene: Phaser.Scene) {
     this.thirst = new ThirstSigns(scene)
+    const melt = (share: number) => {
+      this.frost = share
+      for (const [key, plant] of this.images) this.showIce(key, plant)
+    }
+    scene.events.on(RIME_CHANGE, melt)
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(RIME_CHANGE, melt))
   }
 
   /** Each frame: thirst drops step away from the farmer's foot (world px). */
@@ -119,13 +129,26 @@ export class CropLayer {
   private place(key: string, cropId: string, stage: string, thirsty: boolean, grown: boolean): void {
     const image = this.imageAt(key).setFrame(`${cropId}${CROP_FRAME_SEPARATOR}${stage}`).setVisible(true)
     this.thirst.set(key, image, thirsty, grown)
+    this.showIce(key, image)
     this.seen.add(key)
+  }
+
+  private showIce(key: string, plant: Phaser.GameObjects.Image): void {
+    const previous = this.ice.get(key)
+    if (!this.frost || !plant.visible) {
+      previous?.setVisible(false)
+      return
+    }
+    const ice = cropRime(this.scene, plant, previous)
+    ice.setAlpha(this.frost)
+    if (!previous) this.ice.set(key, ice)
   }
 
   private hideUnseen(): void {
     for (const [key, image] of this.images) {
       if (this.seen.has(key)) continue
       image.setVisible(false)
+      this.ice.get(key)?.setVisible(false)
       this.thirst.hide(key, image)
     }
   }

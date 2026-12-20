@@ -135,10 +135,11 @@ export const FOG = {
   pxPerKmh: atDensity(0.15),
 } as const
 
-/** Frost: rime over every ground cell on a frost morning, melting away by 9h (#304). */
+/** The weather sends the crops a new frost share only when the melt advances. */
+export const RIME_CHANGE = 'rime-change'
 export const FROST = {
   alpha: 0.75,
-  /** Rime lies in patches on the grass only (critic r2): a smooth noise over cells this wide... */
+  /** Rime lies in patches on grass: a smooth noise over cells this wide... */
   patchCells: 6,
   /** ...frosts a grass cell whose frostiness (noise, plus the shade by a standing piece) is at least this. */
   patchFrom: 0.6,
