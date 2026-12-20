@@ -1,0 +1,20 @@
+{
+ "id": "hud-progresso-verde",
+ "label": "HUD: progresso da obra",
+ "mode": "screen",
+ "size": [
+  152,
+  16
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "HUD",
+  "values": {
+   "color": "@hera+2"
+  }
+ },
+ "items": []
+}

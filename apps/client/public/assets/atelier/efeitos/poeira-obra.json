@@ -1,0 +1,318 @@
+{
+ "frames": {
+  "poeira-obra 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 84
+   },
+   "duration": 56
+  },
+  "poeira-obra 1": {
+   "frame": {
+    "x": 104,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 84
+   },
+   "duration": 56
+  },
+  "poeira-obra 2": {
+   "frame": {
+    "x": 208,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 84
+   },
+   "duration": 56
+  },
+  "poeira-obra 3": {
+   "frame": {
+    "x": 312,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 84
+   },
+   "duration": 56
+  },
+  "poeira-obra 4": {
+   "frame": {
+    "x": 416,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 84
+   },
+   "duration": 56
+  },
+  "poeira-obra 5": {
+   "frame": {
+    "x": 520,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 84
+   },
+   "duration": 56
+  },
+  "poeira-obra 6": {
+   "frame": {
+    "x": 624,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 84
+   },
+   "duration": 56
+  },
+  "poeira-obra 7": {
+   "frame": {
+    "x": 728,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 84
+   },
+   "duration": 56
+  },
+  "poeira-obra 8": {
+   "frame": {
+    "x": 832,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 84
+   },
+   "duration": 56
+  },
+  "poeira-obra 9": {
+   "frame": {
+    "x": 936,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 84
+   },
+   "duration": 56
+  },
+  "poeira-obra 10": {
+   "frame": {
+    "x": 1040,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 84
+   },
+   "duration": 56
+  },
+  "poeira-obra 11": {
+   "frame": {
+    "x": 1144,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 84
+   },
+   "duration": 56
+  },
+  "poeira-obra 12": {
+   "frame": {
+    "x": 1248,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 84
+   },
+   "duration": 56
+  },
+  "poeira-obra 13": {
+   "frame": {
+    "x": 1352,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 84
+   },
+   "duration": 56
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "poeira-obra.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1456,
+   "h": 84
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "poeira-obra",
+    "from": 0,
+    "to": 13,
+    "direction": "forward",
+    "repeat": "1"
+   }
+  ]
+ }
+}

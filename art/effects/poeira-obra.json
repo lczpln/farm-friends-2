@@ -1,0 +1,81 @@
+{
+ "id": "poeira-obra",
+ "label": "Poeira de obra",
+ "note": "One burst per occupied tile, debris like quebrar.",
+ "frames": 14,
+ "fps": 18,
+ "canvas": [
+  104,
+  84
+ ],
+ "origin": [
+  52,
+  59
+ ],
+ "burst": true,
+ "colors": [
+  "@terra+1",
+  "@capacho+1",
+  "@palha+1"
+ ],
+ "layers": [
+  {
+   "count": 19,
+   "life": 12,
+   "lifeVary": 0.3,
+   "speed": [
+    2,
+    5
+   ],
+   "angle": [
+    -170,
+    -10
+   ],
+   "gravity": -0.05,
+   "drag": 0.15,
+   "radius": [
+    5,
+    13,
+    2
+   ],
+   "sizeVary": 0.4,
+   "shape": "puff",
+   "fade": 0.5,
+   "emit": {
+    "line": [
+     [
+      28,
+      59
+     ],
+     [
+      76,
+      59
+     ]
+    ]
+   }
+  },
+  {
+   "count": 5,
+   "life": 6,
+   "speed": [
+    2,
+    3.5
+   ],
+   "angle": [
+    -150,
+    -30
+   ],
+   "gravity": 0.7,
+   "radius": [
+    1.2,
+    1
+   ],
+   "shape": "blob",
+   "colors": [
+    "@terra-arada"
+   ],
+   "outline": true,
+   "fade": false
+  }
+ ]
+}

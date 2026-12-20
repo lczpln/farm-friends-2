@@ -459,6 +459,24 @@
     135,
     135
    ]
+  },
+  "martelar": {
+   "clip": "arar",
+   "frames": 6,
+   "durations": [
+    45,
+    50,
+    110,
+    40,
+    95,
+    60
+   ],
+   "events": [
+    {
+     "frame": 4,
+     "name": "impact"
+    }
+   ]
   }
  },
  "tools": {
@@ -524,6 +542,15 @@
    "lancar",
    "pescar",
    "puxar"
+  ],
+  "martelo-cabo": [
+   "martelar"
+  ],
+  "martelo-cabeca": [
+   "martelar"
+  ],
+  "martelo-face": [
+   "martelar"
   ]
  },
  "wardrobe": [
@@ -552,7 +579,8 @@
   "mao-enxada",
   "mao-machado",
   "mao-picareta",
-  "mao-vara"
+  "mao-vara",
+  "mao-martelo"
  ],
  "variants": {
   "morena": {
@@ -678,6 +706,10 @@
   "bater": [
    "down-right",
    "up-left"
+  ],
+  "martelar": [
+   "down-right",
+   "up-right"
   ]
  },
  "drawn": [

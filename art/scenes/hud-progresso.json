@@ -1,0 +1,16 @@
+{
+ "id": "hud-progresso",
+ "label": "HUD: trilho do progresso",
+ "mode": "screen",
+ "size": [
+  168,
+  32
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "encaixe"
+ },
+ "items": []
+}
