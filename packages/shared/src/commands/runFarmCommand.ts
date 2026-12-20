@@ -21,7 +21,8 @@ import {
 import { tillArea, waterArea, type AreaCell } from '../farming/workArea'
 import { openGift } from '../social/gifts'
 import type { ReadMail } from '../mail/readMail'
-import { deliverLetters, readLetter, deliverFishingOrders, claimOrder } from '../mail/letters'
+import { BUILD_ID } from '../constants/builds'
+import { queueLetter, UNLOCK, deliverLetters, readLetter, deliverFishingOrders, claimOrder } from '../mail/letters'
 import { queueMineLetter } from '../mine/mineEntrance'
 import { storeInChest, storeMatchingInChest, takeOutOfChest } from '../inventory/chest'
 import { feedAnimal, settleAnimals } from '../animals/animals'
@@ -250,7 +251,11 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       const storm = settleStorms(ctx, storms, command.farmers ?? [])
       touchPlayer(ctx.doc.progress, ctx.now)
       settleAnimals(ctx.doc, ctx.now)
-      const built = settleBuilds(ctx.doc, ctx.now).map((build) => build.what)
+      const finished = settleBuilds(ctx.doc, ctx.now)
+      // Even if the farm wakes up days later, the next round after completion should have Patricia’s invitation.
+      const firstCoop = finished.find((build) => build.what === BUILD_ID.coop4)
+      if (firstCoop) queueLetter(ctx.doc, 'patricia', UNLOCK.galinhas, firstCoop.readyAt)
+      const built = finished.map((build) => build.what)
       const paid = command.holdShipping ? 0 : collectShipping(ctx.doc, ctx.now)
       deliverForgeOrders(ctx.doc, ctx.now)
       deliverSmelts(ctx.doc, ctx.now)

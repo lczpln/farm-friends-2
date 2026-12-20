@@ -10,7 +10,7 @@ import type Phaser from 'phaser'
 import type { Room } from '@colyseus/sdk'
 import { ANA_SHOP } from '../constants/anaShop'
 import { DEPTH } from '../constants/depth'
-import { NPC_HAT_CROWN, NPC_HEAD_ABOVE_FOOT, NPC_TAG } from '../constants/village'
+import { headAboveFootOf, NPC_TAG } from '../constants/village'
 import { RemoteFigure } from '../net/RemoteFarmers'
 import { AnaPolish } from './AnaPolish'
 import { PaperTag } from '../ui/PaperTag'
@@ -41,12 +41,6 @@ interface Villager {
   figure: RemoteFigure
   tag: PaperTag
   headAboveFoot: number
-}
-
-const headAboveFootOf = (id: VillageNpcId): number => {
-  const look = VILLAGE_NPCS[id].look
-  const hat = Math.max(0, ...look.wearing.map((worn) => NPC_HAT_CROWN[worn.item] ?? 0))
-  return NPC_HEAD_ABOVE_FOOT[look.body] + hat
 }
 
 /**

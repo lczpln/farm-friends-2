@@ -1,3 +1,4 @@
+import { PATRICIA_LOOK } from './patricia'
 import type { CharacterLook } from '../account/characterLook'
 import type { Facing } from '../iso/facing'
 import { HOUR_MS, MINUTE_MS } from '../constants/time'
@@ -9,6 +10,7 @@ import { HOUR_MS, MINUTE_MS } from '../constants/time'
  */
 export const VILLAGE_NPC = {
   lurdinha: 'lurdinha',
+  patricia: 'patricia',
   cida: 'cida',
   ana: 'ana',
   cedinho: 'cedinho',
@@ -49,6 +51,8 @@ export const UNCLE_LOOK: CharacterLook = {
 }
 
 export const VILLAGE_NPCS: Readonly<Record<VillageNpcId, VillageNpcInfo>> = {
+  // Patricia stays by the animals through closing time.
+  patricia: { name: 'Patricia', look: PATRICIA_LOOK, postFacing: 'down', strollMinute: VILLAGE_CLOSE_MINUTE },
   lurdinha: {
     postFacing: 'down-left',
     name: 'Tia Lurdinha',

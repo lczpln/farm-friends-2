@@ -1,6 +1,11 @@
+import { BUILD_ID } from '../constants/builds'
+import { COOP_BUILDS, HEN_PRICE, RACAO_PRICE } from '../constants/coop'
+import { newHen } from '../coop/coop'
+import { fitsInBag } from '../inventory/bag'
+import { COOP_ITEM_ID } from '../items/coop'
 import { isRodItem } from '../fishing/catalogue'
 import { buySeed, checkSell, FARM_REFUSAL, type FarmRefusal } from '../farming/plots'
-import { countOf, removeItem } from '../inventory/inventory'
+import { addItem, countOf, removeItem } from '../inventory/inventory'
 import { itemInfo } from '../items/catalogue'
 import type { EpochMs, ItemStack, PlayerDoc } from '../player/PlayerDoc'
 import { priceAtQuality } from '../quality/quality'
@@ -71,7 +76,7 @@ export function sellAtStall(
   return { reis, refusal: null }
 }
 
-/** Buys `qty` of `seedId` at Tia Lurdinha's stall at village price; refused `stall-closed` at night or away from post. */
+/** Buys `qty` of seeds or feed at Tia Lurdinha's stall at village price; refused `stall-closed` at night or away from post. */
 export function buySeedAtStall(
   doc: PlayerDoc,
   seedId: string,
@@ -80,5 +85,42 @@ export function buySeedAtStall(
   atPost = true,
 ): FarmRefusal | null {
   if (!atPost || !isStallOpenAt(now)) return FARM_REFUSAL.stallClosed
-  return buySeed(doc, seedId, qty)
+  if (seedId !== COOP_ITEM_ID.racao) return buySeed(doc, seedId, qty)
+  if (!Number.isSafeInteger(qty) || qty < 1) return FARM_REFUSAL.noFeed
+  if (doc.wallet.reis < RACAO_PRICE * qty) return FARM_REFUSAL.notEnoughMoney
+  if (!fitsInBag(doc, [{ itemId: seedId, qty }])) return FARM_REFUSAL.bagFull
+  doc.wallet.reis -= RACAO_PRICE * qty
+  addItem(doc.inventory, seedId, qty)
+  return null
+}
+
+/** The level of Tio's first coop (#229). */
+export const HEN_UNLOCK_LEVEL = COOP_BUILDS[BUILD_ID.coop4].nivel
+
+export type HenRefusal =
+  | typeof FARM_REFUSAL.locked
+  | 'no-coop'
+  | 'coop-full'
+  | typeof FARM_REFUSAL.notEnoughMoney
+  | typeof FARM_REFUSAL.stallClosed
+
+/** Both the shop's button and the server use the same requirements. */
+export function checkHenPurchase(doc: PlayerDoc): HenRefusal | null {
+  if (doc.progress.level < HEN_UNLOCK_LEVEL) return FARM_REFUSAL.locked
+  const { size, hens } = doc.coop
+  if (!size) return 'no-coop'
+  if (hens.length >= size) return 'coop-full'
+  if (doc.wallet.reis < HEN_PRICE) return FARM_REFUSAL.notEnoughMoney
+  return null
+}
+
+/** Hens arrive directly in the coop, even when the bag is full. */
+export function buyHen(doc: PlayerDoc, now: EpochMs, atPost: boolean): HenRefusal | null {
+  if (!atPost || !isStallOpenAt(now)) return FARM_REFUSAL.stallClosed
+  const refusal = checkHenPurchase(doc)
+  if (refusal) return refusal
+  const { hens } = doc.coop
+  doc.wallet.reis -= HEN_PRICE
+  hens.push(newHen(1 + Math.max(-1, ...hens.map((h) => h.id))))
+  return null
 }

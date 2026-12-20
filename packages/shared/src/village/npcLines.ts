@@ -54,6 +54,11 @@ export function nextAnaLine(seen: string[], tip = false): number {
  * The room picks each villager's line. The client fills in `{sobrinho}` and `{primo}` for the player's character.
  */
 export const NPC_LINES: Readonly<Record<VillageNpcId, readonly string[]>> = {
+  patricia: [
+    'Oi, oi! Veio ver as galinhas? Tão gordinhas hoje!',
+    'A mãe disse que você passou na banca dela. Leva uma galinha também!',
+    'O Danilo jura que as minhas galinhas reconhecem ele. Bobo.',
+  ],
   lurdinha: [
     'Bom dia, meu bem! A venda tá sempre aberta pra você.',
     'Passa na banca, que todo dia chega coisa nova da feira.',

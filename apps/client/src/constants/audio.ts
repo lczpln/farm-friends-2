@@ -126,17 +126,23 @@ export const NPC_VOICE = {
   uncle: 'fala_tio',
 } as const
 
-const ANA_PITCH = 3
+const HIGH_VOICE_PITCH = 3
 const SEMITONES_PER_OCTAVE = 12
+const HIGH_VOICE = {
+  id: 'fala_tia',
+  semitones: HIGH_VOICE_PITCH,
+  speed: 2 ** (HIGH_VOICE_PITCH / SEMITONES_PER_OCTAVE),
+}
 
 /**
  * The village's people's voices, by VillageNpcId: a syllable family and a pitch step (semitones) on top of the line's
- * own. Dona Cida and Ana share Tia Lurdinha's syllables. Ana's faster text keeps up with the shorter sounds.
+ * own. Dona Cida, Ana and Patricia share Tia Lurdinha's syllables. The higher voices also speak faster.
  */
 export const VILLAGE_NPC_VOICE: Readonly<Record<VillageNpcId, { id: string; semitones: number; speed?: number }>> = {
+  patricia: HIGH_VOICE,
   lurdinha: { id: 'fala_tia', semitones: 0 },
   cida: { id: 'fala_tia', semitones: -2 },
-  ana: { id: 'fala_tia', semitones: ANA_PITCH, speed: 2 ** (ANA_PITCH / SEMITONES_PER_OCTAVE) },
+  ana: HIGH_VOICE,
   cedinho: { id: NPC_VOICE.uncle, semitones: 0 },
 }
 

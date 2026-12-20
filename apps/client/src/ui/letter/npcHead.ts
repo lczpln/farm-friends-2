@@ -1,6 +1,7 @@
 import { VILLAGE_NPCS, isVillageNpcId } from '@ff2/shared'
 import Phaser from 'phaser'
-import { ENTRY_DOLL_CYCLES, FARMER_HEAD_ABOVE_FOOT } from '../../constants/character'
+import { headAboveFootOf } from '../../constants/village'
+import { ENTRY_DOLL_CYCLES } from '../../constants/character'
 import { FARMER_PIN } from '../../constants/ui'
 import { Paperdoll } from '../../entities/Paperdoll'
 import { paintHeadPortrait } from '../headPortrait'
@@ -33,7 +34,7 @@ export async function npcHead(
     const frame = scene.textures.getFrame(sprite.texture.key, frameName)
     paintHeadPortrait(
       scene,
-      { key, frame: frameName, radius, focusBelowHead, headAboveFoot: FARMER_HEAD_ABOVE_FOOT },
+      { key, frame: frameName, radius, focusBelowHead, headAboveFoot: headAboveFootOf(npcId) },
       sprite.texture.key,
       sprite.originX * frame.realWidth,
       sprite.originY * frame.realHeight,

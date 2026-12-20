@@ -160,6 +160,7 @@ const BUILDINGS: readonly (readonly [piece: Placed, lot: CellRect])[] = [
   [['banco', 11.4, 11.6], { u0: 10, v0: 11, u1: 12, v1: 11 }],
   // The board at the forge door, where night tool orders go (#171).
   [['mural', 26, 24.8], { u0: 25, v0: 24, u1: 26, v1: 24 }],
+  [['banca-animais', 22.5, 17.6], { u0: 21, v0: 17, u1: 23, v1: 18 }],
   [['banca-feira', 18.5, 17.6], { u0: 17, v0: 17, u1: 19, v1: 18 }],
   [['mural', 17.8, 22.4], { u0: 17, v0: 22, u1: 18, v1: 22 }],
   [['banco', 20.2, 22.5], { u0: 19, v0: 22, u1: 21, v1: 22 }],
@@ -172,6 +173,7 @@ const BUILDINGS: readonly (readonly [piece: Placed, lot: CellRect])[] = [
  */
 const NPC_SPOTS: Readonly<Record<VillageNpcId, { casa: readonly [number, number]; posto: readonly [number, number] }>> =
   {
+    patricia: { casa: [20.6, 16.7], posto: [22.5, 19.4] },
     lurdinha: { casa: [20.6, 16.7], posto: [20.3, 17.7] },
     cida: { casa: [29.8, 24.3], posto: [29.0, 25.4] },
     ana: { casa: [13.6, 20.4], posto: [13.2, 21.4] },

@@ -6,6 +6,7 @@ import type { RepairId } from '../constants/repairs'
 import type { ForgeTool } from '../constants/tools'
 import type { FarmRefusal } from '../farming/plots'
 import type { MapId } from '../maps/mapIds'
+import type { HenRefusal } from '../village/stall'
 import type { ItemStack, PlayerDoc } from '../player/PlayerDoc'
 import type { OrderRefusal } from '../village/orders'
 import type { ForgeRefusal } from '../village/forge'
@@ -89,7 +90,10 @@ export const VILLAGE_MSG = {
   buyFishingGear: 'buy-fishing-gear',
   equipFishingGear: 'equip-fishing-gear',
   fishingGearResult: 'fishing-gear-result',
-  /** client -> server: buy seeds at Tia Lurdinha's stall by day. */
+  /** One hen at Patricia's stall. Price, destination and available space come from the server. */
+  buyHen: 'buy-hen',
+  henResult: 'hen-result',
+  /** client -> server: buy seeds or ready feed at Tia Lurdinha's stall by day. */
   stallBuy: 'stall-buy',
   /** server -> client: updated doc after a stall sale or purchase, plus any refusal. */
   stallResult: 'stall-result',
@@ -164,6 +168,11 @@ export interface FishingGearReply extends BuyFishingGearRequest {
   doc: PlayerDoc
   serverTime: number
   refusal?: FishingGearRefusal
+}
+
+export interface HenResultReply {
+  doc: PlayerDoc
+  refusal?: HenRefusal
 }
 
 export interface StallResultReply {

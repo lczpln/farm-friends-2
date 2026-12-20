@@ -1,6 +1,8 @@
 import type { Room } from '@colyseus/sdk'
 import {
   CROPS,
+  COOP_ITEM_ID,
+  RACAO_PRICE,
   FARM_REFUSAL,
   VILLAGE_MSG,
   cropOfSeed,
@@ -26,6 +28,8 @@ import type { BagPanel, BagPoint, BagView } from '../ui/BagPanel'
 import type { FarmHud } from '../ui/FarmHud'
 import type { Toast } from '../ui/kit/Toast'
 
+const priceOf = (id: string) => (id === COOP_ITEM_ID.racao ? RACAO_PRICE : (cropOfSeed(id)?.seedPrice ?? 0))
+
 export interface LurdinhaStallParts {
   scene: Phaser.Scene
   room: Room
@@ -50,22 +54,23 @@ export class LurdinhaStall {
         tabIcon: BAG_TAB_ICON.seeds,
         title: () => STALL_TEXT.seedsTab,
         emptyTitle: STALL_TEXT.emptySeeds,
-        entries: () =>
-          CROPS.map((crop) => ({
+        entries: () => [
+          { itemId: COOP_ITEM_ID.racao, quality: 0, qty: 0, label: '' },
+          ...CROPS.map((crop) => ({
             itemId: crop.seedId,
             quality: 0,
             qty: 0,
             label: '',
             ...levelLock(crop.unlockLevel > store.doc.progress.level, seedHint(crop.id)),
           })),
+        ],
         nameOf: (entry) => cropOfSeed(entry.itemId)?.name,
-        dealOf: (entry) => ({ kind: 'price', qty: 1, unit: cropOfSeed(entry.itemId)?.seedPrice ?? 0 }),
+        dealOf: (entry) => ({ kind: 'price', qty: 1, unit: priceOf(entry.itemId) }),
         actionOf: (entry) => {
           const crop = cropOfSeed(entry.itemId)
-          if (!crop) return
-          return buyAction(store.doc, crop.seedId, crop.seedPrice, crop.unlockLevel, (qty, centre) => {
+          return buyAction(store.doc, entry.itemId, priceOf(entry.itemId), crop?.unlockLevel ?? 0, (qty, centre) => {
             if (this.pending) return
-            if (sendIfOpen(room, VILLAGE_MSG.stallBuy, { seedId: crop.seedId, qty } satisfies StallBuyRequest))
+            if (sendIfOpen(room, VILLAGE_MSG.stallBuy, { seedId: entry.itemId, qty } satisfies StallBuyRequest))
               this.pending = centre
           })
         },
@@ -111,7 +116,7 @@ export class LurdinhaStall {
     const cell = this.pending
     this.pending = undefined
     const buy = reply.action === 'buy'
-    const cost = (cropOfSeed(reply.itemId ?? '')?.seedPrice ?? 0) * (reply.qty ?? 1)
+    const cost = priceOf(reply.itemId ?? '') * (reply.qty ?? 1)
     Object.assign(store.doc, reply.doc)
     if (!reply.refusal && cell && reply.itemId && bag.isShowing(this.views[buy ? 0 : 1])) {
       shopFeedback(this.parts, cell, reply.itemId, buy ? cost : (reply.reis ?? 0), buy)
