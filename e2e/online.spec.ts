@@ -394,6 +394,10 @@ test('offline gifts wait in the mailbox until opened (#437) @phone', async ({ ne
     to = 'Bia' + tag
   const sender = await newFarmer(from, 'Lago' + tag)
   const owner = await newFarmer(to, 'Serra' + tag)
+  const ownerJoins: string[] = []
+  owner.on('request', (request) => {
+    if (new URL(request.url()).pathname === FARM_ROOM_JOIN_PATH) ownerJoins.push(request.url())
+  })
   await befriend(sender, owner, to, from)
   await openGame(sender, startingAt(...BY_THE_MAILBOX) + '&bolsa=tomate:8')
   for (const qty of [2, 1]) {
@@ -415,6 +419,7 @@ test('offline gifts wait in the mailbox until opened (#437) @phone', async ({ ne
   // Stop rendering Lia's game, keeping her signed-in context for the history check.
   const senderRequest = sender.request
   await sender.close()
+  expect(ownerJoins).toHaveLength(0)
   const errors = await openGame(owner, startingAt(...BY_THE_MAILBOX) + '&carta=galinheiro')
   await owner.waitForFunction(() => window.__ff2!.noticeText() === 'Chegaram 2 presentes no correio')
   const units = () => api(owner, () => window.__ff2!.player().inventory.reduce((sum, s) => sum + s.qty, 0))

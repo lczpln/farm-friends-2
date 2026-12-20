@@ -28,7 +28,11 @@ export const test = base.extend<{ newFarmer: NewFarmer }>({
 
 /** A dev player with a character and a farm, signed in on the given page. */
 export async function signUp(page: Page, name: string, farmName: string, biome?: Biome): Promise<Page> {
-  await page.goto('/')
+  // Setup needs a same-origin document for fetch, without starting the game. Opening '/' can now
+  // auto-join as soon as sign-in completes, consuming one-shot notices before openGame.
+  const setup = '/e2e-setup'
+  await page.route(setup, (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), { times: 1 })
+  await page.goto(setup)
   const statuses = await page.evaluate(
     async ({ name, farmName, look, biome }) => {
       const send = (path: string, body: unknown, method = 'POST') =>

@@ -88,7 +88,7 @@ import { waitForDoc } from '../net/roomLoad'
 import { GameClock } from '../state/GameClock'
 import { PlayerStore } from '../state/PlayerStore'
 import { BagPanel } from '../ui/BagPanel'
-import { MapLoading } from '../ui/MapLoading'
+import { MapLoading, type MapSplash } from '../ui/MapLoading'
 import { FarmHud } from '../ui/FarmHud'
 import { FarmerPin } from '../ui/FarmerPin'
 import { GiftFlow } from '../ui/friends/GiftFlow'
@@ -235,7 +235,7 @@ export class VillageScene extends Phaser.Scene {
     super(SCENE_KEY.village)
   }
 
-  create(data?: { splash?: boolean }): void {
+  create(data?: { splash?: MapSplash }): void {
     this.connection = undefined
     this.leaving = false
     // Phaser restarts a scene on the same object: the last visit's buildings are gone.

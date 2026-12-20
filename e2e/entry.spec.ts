@@ -73,14 +73,7 @@ async function openTitle(page: Page): Promise<string[]> {
     if (message.type() === 'error') errors.push(message.text())
   })
   await page.goto(ENTRY_URL)
-  await waitForScene(page, 'title')
-  // The tap is taken once the game has loaded behind the bar.
-  await expect
-    .poll(async () => {
-      await tapScreen(page, 0.5)
-      return scenes(page)
-    })
-    .not.toContain('title')
+  await page.waitForFunction(() => window.__ff2entry?.scenes().some((key) => key !== 'boot' && key !== 'title'))
   return errors
 }
 
@@ -153,9 +146,29 @@ test('a new player goes from the title through login, character and farm creatio
   await page.waitForFunction(() => window.__ff2?.ready === true)
   expect(errors).toEqual([])
 
-  // Back on the title, a player with a farm goes straight in.
+  // A returning player needs no tap. Hold the first join to inspect the in-between state.
+  let joins = 0
+  let release!: () => void
+  const held = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route('**/api/rooms/farm', async (route) => {
+    if (++joins === 1) {
+      await held
+      return route.abort('connectionrefused')
+    }
+    await route.continue()
+  })
   await openTitle(page)
+  await expect
+    .poll(() => page.evaluate(() => window.__ff2entry!.texts()))
+    .toContainEqual(expect.stringMatching(/^Entrando na fazenda/))
+  expect(joins).toBe(1)
+  expect(await page.evaluate(() => window.__ff2entry!.hen())).not.toBeNull()
+  expect(await page.evaluate(() => window.__ff2?.ready)).not.toBe(true)
+  release()
   await page.waitForFunction(() => window.__ff2?.ready === true)
+  expect(joins).toBe(2)
   expect(await scenes(page)).toEqual(['farm'])
 })
 
@@ -184,7 +197,7 @@ test.describe('on a wide, short window (iPhone SE with the browser bars)', () =>
   })
 })
 
-test('without the server the title says so in Portuguese, the loading hen leaves with the bar, and it offers to try again', async ({
+test('without the server the title says so in Portuguese, keeps the loading hen on the bar, and it offers to try again', async ({
   page,
 }) => {
   // The game is online only: every call to the server fails as if it were down.
@@ -195,18 +208,8 @@ test('without the server the title says so in Portuguese, the loading hen leaves
   const offline = 'Sem conexão'
   const texts = () => page.evaluate(() => window.__ff2entry!.texts())
 
-  // Once the game has loaded, the loading bar goes and the hen that walked on it goes with it (never left on air).
-  await expect.poll(texts).toContain('Toque para começar')
-  await expect.poll(() => page.evaluate(() => window.__ff2entry!.hen())).toBeNull()
-
-  // The tap is taken once the game has loaded behind the bar; then the try shows "Conectando" and fails.
-  await expect
-    .poll(async () => {
-      await tapScreen(page, 0.5)
-      return (await texts()).some((text) => text.startsWith('Conectando') || text === offline)
-    })
-    .toBe(true)
   await expect.poll(texts).toContain(offline)
+  expect(await page.evaluate(() => window.__ff2entry!.hen())).not.toBeNull()
   await expect.poll(texts).toEqual(expect.arrayContaining(['Conecte-se para jogar.', 'Tentar de novo']))
   expect(await scenes(page)).toEqual(['title'])
 

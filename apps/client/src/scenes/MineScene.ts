@@ -80,7 +80,7 @@ import { FlyingIcons } from '../ui/kit/FlyingIcons'
 import { Toast } from '../ui/kit/Toast'
 import { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
 import { StarReveal } from '../ui/StarReveal'
-import { MapLoading } from '../ui/MapLoading'
+import { MapLoading, type MapSplash } from '../ui/MapLoading'
 import { showNameCard } from '../ui/NameCard'
 import { createPaperPanelTexture } from '../ui/paperPanelTexture'
 import { FarmerGhost } from '../world/FarmerGhost'
@@ -189,7 +189,7 @@ export class MineScene extends Phaser.Scene {
     super(SCENE_KEY.mine)
   }
 
-  create(data?: Partial<TravelSceneData> & { splash?: boolean }): void {
+  create(data?: Partial<TravelSceneData> & { splash?: MapSplash }): void {
     this.connection = undefined
     this.leaving = false
     this.riding = false
