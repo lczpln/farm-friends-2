@@ -167,6 +167,7 @@ interface RoomState {
   gardenRows: number
   job: string
   layout: string
+  arrumando: boolean
   robbable: boolean
   /** Village rooms only (#174). */
   donated: number
@@ -1171,6 +1172,73 @@ describe('farm room', () => {
       expect((await refused.next()).refusal).toBe('too-far')
 
       await watcher.leave()
+      await room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'refuses an edit when a visitor is already inside (#261)',
+    async () => {
+      const owner = await newFarmer('Bento', 'Vale do Bento')
+      const guest = await newFarmer('Nena', 'Vale da Nena')
+      const room = await joinRoom(owner.cookie)
+      const visitor = await joinRoom(guest.cookie, 'Vale do Bento')
+      await until(() => stateOf(room).farmers.size === 2)
+      const denied = inbox(room, FARM_MSG.editDenied)
+      const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
+      room.send(FARM_MSG.beginEdit)
+      await denied.next()
+      expect(stateOf(room).arrumando).toBe(false)
+      const well = world.map.pieces.find((p) => p.piece === FARM_PIECE.well)!
+      room.send(FARM_MSG.command, {
+        seq: 1,
+        command: { type: 'mover', piece: { map: well.id }, position: { x: 23, y: 32.5 } },
+      })
+      expect((await refused.next()).refusal).toBe('visita')
+      await visitor.leave()
+      await room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it.each(['cancel', 'drop', 'confirm'])(
+    'keeps a new visitor at the gate until %s (#261)',
+    async (end) => {
+      const owner = await newFarmer('Rui' + end, 'Casa ' + end)
+      const guest = await newFarmer('Eva' + end, 'Vila ' + end)
+      const room = await joinRoom(owner.cookie)
+      const visits = inbox<VisitorNotice>(room, FARM_MSG.visitor)
+      room.send(FARM_MSG.beginEdit)
+      await until(() => stateOf(room).arrumando)
+      const visitor = await joinRoom(guest.cookie, 'Casa ' + end)
+      expect(await visits.next()).toEqual({ event: VISITOR_EVENT.waiting, name: 'Eva' + end })
+      await until(() => stateOf(visitor).arrumando)
+      const corrections = inbox<{ x: number; y: number }>(visitor, FARM_MSG.correct)
+      const gate = stateOf(visitor).farmers.get(visitor.sessionId)!
+      const step = { x: gate.x, y: gate.y - 2.1, facing: 'up', moving: true }
+      visitor.send(FARM_MSG.cancelEdit)
+      visitor.send(FARM_MSG.move, step)
+      expect((await corrections.next()).y).toBeCloseTo(gate.y)
+      expect(stateOf(visitor).arrumando).toBe(true)
+      if (end === 'cancel') room.send(FARM_MSG.cancelEdit)
+      if (end === 'drop') {
+        room.reconnection.minUptime = 0
+        void room.leave(false)
+      }
+      if (end === 'confirm') {
+        const well = world.map.pieces.find((p) => p.piece === FARM_PIECE.well)!
+        room.send(FARM_MSG.command, {
+          seq: 1,
+          command: { type: 'mover', piece: { map: well.id }, position: { x: 23, y: 32.5 } },
+        })
+        await until(() => parseFarmLayout(stateOf(visitor).layout).moved[well.id] !== undefined)
+      }
+      await until(() => !stateOf(visitor).arrumando)
+      visitor.send(FARM_MSG.move, step)
+      await until(() => Math.abs(stateOf(visitor).farmers.get(visitor.sessionId)!.y - step.y) < 0.001)
+      await visitor.leave()
+      if (end === 'drop') await until(() => !room.reconnection.isReconnecting)
       await room.leave()
     },
     TIMEOUT_MS,

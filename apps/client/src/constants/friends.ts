@@ -171,6 +171,8 @@ export const FRIENDS_TEXT = {
   wantsFriend: (name: string) => `${name} quer ser seu amigo`,
   acceptedYou: (name: string) => `${name} aceitou seu pedido`,
   /** A friend on the owner's farm (#169). */
+  visitorWaiting: (name: string) => `${name} chegou no portão`,
+  hasVisitor: 'Tem visita na fazenda',
   visitorArrived: (name: string) => `${name} está na sua fazenda`,
   visitorLeft: (name: string) => `${name} foi embora`,
   typeName: 'Escreva o nome do personagem',

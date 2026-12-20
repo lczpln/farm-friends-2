@@ -222,6 +222,12 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.refreshCollision()
     this.refreshPlots()
 
+    this.onMessage(FARM_MSG.beginEdit, (client) => {
+      if (!this.isCurrentOwner(client) || this.state.arrumando) return
+      if (this.hasVisitor()) client.send(FARM_MSG.editDenied, {})
+      else this.state.arrumando = true
+    })
+    this.onMessage(FARM_MSG.cancelEdit, (client) => this.endEdit(client))
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(FARM_MSG.command, (client, message) => this.onCommand(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
@@ -248,7 +254,10 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const owner = auth.playerId === this.ownerId
     const doc = owner ? this.farm.doc : this.deps.store.getPlayer(auth.playerId)
     if (!doc) throw new Error(`no doc for player ${auth.playerId}`)
-    if (owner) this.dropOtherOwnerSeats(client)
+    if (owner) {
+      this.state.arrumando = false
+      this.dropOtherOwnerSeats(client)
+    }
 
     const spawn = owner ? doc.location : this.visitorSpawn()
     seatOpened(this.deps, auth.playerId)
@@ -280,7 +289,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       }),
     )
     this.sendDoc(client, doc)
-    if (!owner) this.tellOwner(VISITOR_EVENT.arrived, auth.name)
+    if (!owner) this.tellOwner(this.state.arrumando ? VISITOR_EVENT.waiting : VISITOR_EVENT.arrived, auth.name)
   }
 
   /**
@@ -288,6 +297,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
    * and the farmer stands still meanwhile. A replaced owner seat, or one that went through a door, ends at once.
    */
   override onDrop(client: FarmClient, code?: number): void {
+    this.endEdit(client)
     client.userData?.stopNotices()
     if (client.userData?.replaced || client.userData?.traveled) return
     // The browser closed or left the page: nobody comes back on this seat, so others stop seeing the farmer now.
@@ -319,6 +329,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   }
 
   override onLeave(client: FarmClient): void {
+    this.endEdit(client)
     client.userData?.stopNotices()
     const farmer = this.state.farmers.get(client.sessionId)
     // Gone through the gate: the doc already says where they arrived. A connection left behind (a reload, a dropped
@@ -336,9 +347,35 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
 
   // --- Messages -----------------------------------------------------------------------------------------------------
 
+  private hasVisitor(): boolean {
+    return Array.from(this.state.farmers.values()).some((farmer) => !farmer.owner)
+  }
+
+  private isCurrentOwner(client: FarmClient): boolean {
+    return !!this.state.farmers.get(client.sessionId)?.owner && !client.userData?.replaced && !client.userData?.traveled
+  }
+
+  private endEdit(client: FarmClient): void {
+    if (this.isCurrentOwner(client)) this.state.arrumando = false
+  }
+
   private onMove(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     if (!farmer) return
+    // The normal StepBudget still applies inside the two-tile waiting area.
+    if (
+      !farmer.owner &&
+      this.state.arrumando &&
+      isRecord(message) &&
+      typeof message.x === 'number' &&
+      typeof message.y === 'number'
+    ) {
+      const gate = this.visitorSpawn()
+      if (Math.hypot(message.x - gate.x, message.y - gate.y) > 2) {
+        client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
+        return
+      }
+    }
     const result = applyMove(farmer, message, this.collision, client.userData!.steps, this.deps.now())
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
     if (result === 'moved') this.thefts.moved(client.sessionId, farmer)
@@ -354,6 +391,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const reply = answerTravel(this.deps.store, this.deps.maps, this.map, client.userData, farmer, message, {
       visiting,
     })
+    if (farmer?.owner && !client.userData?.replaced && client.userData?.traveled) this.state.arrumando = false
     if (reply) client.send(TRAVEL_MSG.traveled, reply)
   }
 
@@ -380,6 +418,12 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       return
     }
     seat.lastSeq = message.seq
+    if (parsed.type === FARM_COMMAND.mover) {
+      // Only a lift accepted before the visitors arrived may land while they wait.
+      if (!this.state.arrumando && this.hasVisitor()) return this.refuse(client, message.seq, 'visita')
+      this.endEdit(client)
+    }
+    if (!farmer.owner && this.state.arrumando) return this.refuse(client, message.seq, 'visita')
     const placeRefusal = checkPlace(
       this.map,
       farmer,
@@ -525,6 +569,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const friend = await this.deps.friends.areFriends(this.ownerId, seat.auth.playerId).catch(() => false)
     const farmer = this.state.farmers.get(client.sessionId)
     if (!farmer || seat.replaced || !this.clients.includes(client)) return
+    if (this.state.arrumando) return refuse('visita')
     if (!friend) return refuse('not-friend')
     const job = this.farm.doc.builds[0]
     const now = this.deps.now()
@@ -558,7 +603,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   /** A visiting friend starts taking from a ripe plot; the owner never steals from themselves. */
   private onSteal(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    if (!farmer || farmer.owner || !isStealRequest(message)) return
+    if (!farmer || farmer.owner || this.state.arrumando || !isStealRequest(message)) return
     this.thefts.start(client.sessionId, farmer.name, farmer, message.u, message.v)
   }
 

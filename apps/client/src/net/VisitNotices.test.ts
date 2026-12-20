@@ -9,6 +9,10 @@ describe('visit notices', () => {
       text: 'Rosa está na sua fazenda',
       soundId: SOUND.visitArrives,
     })
+    expect(visitShown({ event: VISITOR_EVENT.waiting, name: 'Bia' })).toMatchObject({
+      text: 'Bia chegou no portão',
+      soundId: SOUND.visitArrives,
+    })
     const left = visitShown({ event: VISITOR_EVENT.left, name: 'Rosa' })
     expect(left?.text).toBe('Rosa foi embora')
     expect(left?.soundId).toBeUndefined()

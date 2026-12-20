@@ -1,5 +1,11 @@
+import { GateWorkSign } from '../farm/GateWorkSign'
+import { stand } from '../edit/MoveView'
+import { sendIfOpen } from '../net/sendIfOpen'
+import { onRoomMessage } from '../net/onRoomMessage'
+import { FRIENDS_TEXT } from '../constants/friends'
 import { MovePiece } from '../edit/MovePiece'
 import {
+  FARM_MSG,
   FARM_PIECE,
   needsFishingLesson,
   ZONE_KIND,
@@ -167,6 +173,8 @@ export class FarmScene extends Phaser.Scene {
   private bubbles!: ActionBubbles
   private walker!: WorldWalker
   private mover: MovePiece | undefined
+  private syncEdit?: () => void
+  private waitingAtGate = false
   private pan!: CameraPan
   /** The camera on whole art pixels (follow and pans), so the world never wobbles as it glides. */
   private painter!: SoilPainter
@@ -213,6 +221,8 @@ export class FarmScene extends Phaser.Scene {
    */
   private forgetLastRun(): void {
     this.mover = undefined
+    this.syncEdit = undefined
+    this.waitingAtGate = false
     this.session = undefined
     this.gardenGate = undefined
     this.room = undefined
@@ -316,7 +326,7 @@ export class FarmScene extends Phaser.Scene {
         // A visitor reads whose farm this is on the same card as one's own farm's name, gone after a moment (#168 critic).
         if (session.visitedFarm !== null) showNameCard(this, `${CONNECTION_TEXT.visiting} ${session.visitedFarm}`)
         else if (this.entry.arrived) showNameCard(this, this.store.doc.farm.name)
-        if (visit) this.comeInThroughGate()
+        if (visit && !this.waitingAtGate) this.comeInThroughGate()
         this.mapIn = true
         this.danilo?.allowNotes((reis) => this.ui.hud.previewPayment(reis))
         this.ui.hud.arrived()
@@ -441,7 +451,10 @@ export class FarmScene extends Phaser.Scene {
     this.bubbles = new ActionBubbles(this, {
       onChoose: (choice) => this.touch.onAction(choice),
       onPress: (choice) => this.touch.onBubblePress(choice),
-      onRefuse: (choice) => this.touch.onBubbleRefused(choice),
+      onRefuse: (choice) => {
+        this.touch.onBubbleRefused(choice)
+        if (choice.action === ACTION.move) this.ui.toast.show(FRIENDS_TEXT.hasVisitor)
+      },
     })
 
     this.player = new Player(this, spawn, this.map.collision, this.store.doc.look, this.store.doc.tools.tiers)
@@ -649,23 +662,7 @@ export class FarmScene extends Phaser.Scene {
       },
     )
     this.setUpActions(session)
-    if (session.canWork)
-      this.mover = new MovePiece(this, {
-        session,
-        map: this.map,
-        images: pieceImages,
-        shadows,
-        audio: this.ui.audio,
-        toast: this.ui.toast,
-        effects: this.workEffects,
-        pan: this.pan,
-        walker: this.walker,
-        landed: (piece, image) => {
-          this.look.occlusion.moved(image)
-          this.interactions.moveFoot(piece.id, piece.position)
-          this.clearing.reblockGround()
-        },
-      })
+    this.setUpEditing(session, pieceImages, shadows)
     this.setUpTimers()
     this.refresh()
 
@@ -680,6 +677,76 @@ export class FarmScene extends Phaser.Scene {
       lighting: () => this.look.lighting.state(),
       weather: () => this.look.weather.state(),
     })
+  }
+
+  /** Keep the owner and late arrivals on the same layout while the farm is being rearranged. */
+  private setUpEditing(session: FarmSession, pieceImages: Phaser.GameObjects.Image[], shadows: GroundShadows): void {
+    const room = this.room!
+    const view = () => room.state as FarmRoomView & { farmers: Map<string, unknown> }
+    const hasVisitor = () => (view().farmers?.size ?? 0) > 1
+    const door = this.map.doors[0]
+    const sign = new GateWorkSign(this, door ? this.interactions.gatesOf(door.name) : [])
+    const moved = (index: number) => {
+      const piece = this.map.pieces[index]!
+      this.look.occlusion.moved(pieceImages[index]!)
+      this.interactions.moveFoot(piece.id, piece.position)
+      this.clearing.reblockGround()
+    }
+    if (session.canWork) {
+      room.onDrop(() => this.mover?.denied())
+      onRoomMessage(room, FARM_MSG.editDenied, () => {
+        this.mover?.denied()
+        this.ui.toast.show(FRIENDS_TEXT.hasVisitor)
+      })
+      this.mover = new MovePiece(this, {
+        session,
+        map: this.map,
+        images: pieceImages,
+        shadows,
+        audio: this.ui.audio,
+        toast: this.ui.toast,
+        effects: this.workEffects,
+        pan: this.pan,
+        walker: this.walker,
+        lift: () => {
+          if (!hasVisitor()) return sendIfOpen(room, FARM_MSG.beginEdit)
+          this.ui.toast.show(FRIENDS_TEXT.hasVisitor)
+          return false
+        },
+        cancel: () => sendIfOpen(room, FARM_MSG.cancelEdit),
+        landed: (piece) => moved(this.map.pieces.indexOf(piece)),
+      })
+    }
+    let layout = view().layout
+    this.syncEdit = () => {
+      const state = view()
+      if (session.canWork) {
+        if (this.bubbles.isOpen) this.bubbles.setActionLocked(ACTION.move, hasVisitor())
+      } else if (layout !== state.layout && session.wilds.map) {
+        // The waiting visitor built this map before the owner confirmed the move.
+        layout = state.layout
+        const current = withLayout(session.wilds.map, parseFarmLayout(layout))
+        current.pieces.forEach((next, index) => {
+          const piece = this.map.pieces[index]
+          if (
+            !piece ||
+            piece.id !== next.id ||
+            (piece.position.x === next.position.x && piece.position.y === next.position.y)
+          )
+            return
+          Object.assign(piece, next)
+          stand(pieceImages[index]!, piece, shadows)
+          moved(index)
+        })
+      }
+      if (state.arrumando) sign.show()
+      else sign.hide()
+      const waiting = !session.canWork && state.arrumando
+      const released = this.waitingAtGate && !waiting
+      this.waitingAtGate = waiting
+      if (released && this.mapIn) this.comeInThroughGate()
+    }
+    this.syncEdit()
   }
 
   /** The farmer's work, places and touch handling, once everything they use is built. */
@@ -905,7 +972,12 @@ export class FarmScene extends Phaser.Scene {
 
   /** Pause normal play while disconnected or a farm edit is in progress. */
   private get playBlocked(): boolean {
-    return !!this.mover?.active || (this.connection?.blocksPlay ?? false) || (this.gardenGate?.busy ?? false)
+    return (
+      this.waitingAtGate ||
+      !!this.mover?.active ||
+      (this.connection?.blocksPlay ?? false) ||
+      (this.gardenGate?.busy ?? false)
+    )
   }
 
   /** What scripted checks read of the farm (`window.__ff2`). */
@@ -968,6 +1040,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   private step(deltaMs: number): void {
+    this.syncEdit?.()
     this.mover?.update(deltaMs, this.connection?.blocksPlay ?? false)
     const paused = this.playBlocked
     this.work.update(deltaMs, paused)
