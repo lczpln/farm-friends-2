@@ -1,5 +1,6 @@
 import { FLAT_PIECES } from '../constants/depth'
 import {
+  atDensity,
   doorAt,
   isMovablePiece,
   doorCentre,
@@ -23,11 +24,22 @@ import {
   KEYBOARD_REACH_TILES,
   type ActionId,
 } from '../constants/interaction'
+import { pieceCoversPoint } from '../world/pieceOpacity'
 import type { Interactable } from './Interactable'
 
 const ZONE_PREFIX = 'zone:'
 const PIECE_PREFIX = 'piece:'
 const TILE_CENTRE_OFFSET = 0.5
+
+// A finger can land just beyond an opaque edge. Probe two small rings in art pixels, never the whole frame.
+const TAP_PADDING = atDensity(3)
+const TAP_RADII = [TAP_PADDING / 2, TAP_PADDING]
+const TAP_OFFSETS = TAP_RADII.flatMap((radius) =>
+  Array.from({ length: 8 }, (_, i) => {
+    const angle = (i * Math.PI) / 4
+    return vec2(Math.round(Math.cos(angle) * radius), Math.round(Math.sin(angle) * radius))
+  }),
+)
 
 /** Every bubble list starts with "walk there". */
 const withWalk = (actions: readonly ActionId[] = []): readonly ActionId[] => [ACTION.walk, ...actions]
@@ -139,12 +151,41 @@ export class Interactions {
     }
     const door = doorAt(this.map, tapped)
     if (door) return this.doorTarget(door, cellCentreOf(tapped))
+    const near = this.nearSprite(tapped)
+    if (near) return near
     const zone = this.zoneAt(tapped)
     if (zone) return zone
     const cell = cellCentreOf(tapped)
     const anchor = tileToWorld(cell.x, cell.y, vec2())
     anchor.y -= GROUND_BUBBLE_LIFT_PX
     return { target: GROUND_TARGET, anchor, tile: cell, actions: withWalk(), outline: cellOutline(cell) }
+  }
+
+  /** Phaser already tried direct hits in draw order. Only expand a miss, before falling through to a plot or ground. */
+  private nearSprite(tile: Vec2): Interactable | undefined {
+    const { x, y } = tileToWorld(tile.x, tile.y, vec2())
+    let best: Phaser.GameObjects.Image | undefined
+    let distance = Infinity
+    const consider = (image: Phaser.GameObjects.Image, rockCell = false) => {
+      if (!image.visible || !image.input?.enabled || image.alpha === 0) return
+      // Even a small mineable rock blocks its tile. Its empty corners still offer the pickaxe.
+      const d = rockCell ? 0 : nearbyPixel(image, x, y)
+      if (d < distance || (best && d === distance && image.depth >= best.depth)) {
+        distance = d
+        best = image
+      }
+    }
+    for (const { image, actions, foot } of this.byImage.values()) {
+      const rockCell =
+        actions.includes(ACTION.mine) &&
+        Math.floor(foot.x) === Math.floor(tile.x) &&
+        Math.floor(foot.y) === Math.floor(tile.y)
+      consider(image, rockCell)
+    }
+    for (const gates of this.gatesByDoor.values()) for (const gate of gates) consider(gate)
+    if (!best) return undefined
+    const door = this.doorByImage.get(best)
+    return door ? this.doorTarget(door, doorCentre(door)) : this.pieceTarget(this.byImage.get(best)!, tile)
   }
 
   /** For the keyboard: a door within reach, the zone the player stands in, else the nearest piece with actions. */
@@ -248,4 +289,16 @@ export class Interactions {
     }
     return undefined
   }
+}
+
+/** Static world pieces are drawn at native scale. Reject distant frames before sampling the current atlas frame. */
+function nearbyPixel(image: Phaser.GameObjects.Image, x: number, y: number): number {
+  const u = x - image.x + image.displayOriginX
+  const v = y - image.y + image.displayOriginY
+  if (u < -TAP_PADDING || v < -TAP_PADDING || u >= image.width + TAP_PADDING || v >= image.height + TAP_PADDING)
+    return Infinity
+  for (const { x: dx, y: dy } of TAP_OFFSETS) {
+    if (pieceCoversPoint(image, x + dx, y + dy)) return dx ** 2 + dy ** 2
+  }
+  return Infinity
 }
