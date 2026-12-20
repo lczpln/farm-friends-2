@@ -125,3 +125,9 @@ song("jingle_capitulo", { bpm: 84, loop: false, vol: 0.75, fx: [reverb({ size: 0
   track("pifano", "A4 - C5 - E5 - - - D5 - C5 - D5 - - - E5 - - - - - - -"),
   track("violao", "A2+E3+A3+C4 - - - - - - - F2+C3+F3+A3 - - - - - - - E2+B2+E3+G#3 - - - - - - -"),
   track("pad", "A3+C4+E4 - - - - - - - F3+A3+C4 - - - - - - - E3+G#3+B3 - - - - - - -"))
+
+// The last knock of the hammer and a rising chime for a finished building or machine (#240).
+sfx("obra_pronta", { norm: -10 },
+  play("martelo_1"),
+  at(0.14, sino("G5", { index: 1.1, decay: 0.2, vol: 0.26 })),
+  at(0.26, sino("C6", { index: 1.3, decay: 0.45, release: 0.42, vol: 0.31 })))
