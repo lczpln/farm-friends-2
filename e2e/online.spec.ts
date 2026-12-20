@@ -3,7 +3,6 @@ import { expect, type Page, type WebSocketRoute } from '@playwright/test'
 import {
   api,
   bubbleOf,
-  stillOnPage,
   BY_THE_MAILBOX,
   MAILBOX_TAP,
   tapMailBubble,
@@ -367,21 +366,30 @@ test('online: a visitor (dev) sees their own HUD and can knock at the private do
   const tag = unique()
   const farmName = `Sitio Casa ${tag}`
   const owner = await newFarmer(`Casa${tag}`, farmName)
-  await openGame(owner, startingAt(12, 16))
   const visitor = await newFarmer(`Ver${tag}`, `Outro Ver ${tag}`)
+  await Promise.all([owner.setViewportSize(VISITOR_VIEWPORT), visitor.setViewportSize(VISITOR_VIEWPORT)])
   const errors = await openGame(visitor, `debug&visitar=${encodeURIComponent(farmName.toLowerCase())}`)
   const seen = await api(visitor, () => window.__ff2!.player())
   // A new farmer starts with seeds and a full bar; a blank doc held neither.
   expect(seen.inventory.some((stack) => stack.itemId.startsWith('semente-'))).toBe(true)
   expect(seen.energy).toBeGreaterThan(0)
   expect(seen.energy).toBe(seen.maxEnergy)
-  await readyAfterWalk(visitor)
+  // The gate arrival owns the first walk. Keep only one farm rendering during the trip to the house.
+  await visitor.waitForFunction(() => window.__ff2!.mapIn() && !window.__ff2!.isWalking())
   await walkTo(visitor, 12, 16)
+  await openGame(owner, startingAt(12, 16))
+  await owner.waitForFunction(() => window.__ff2!.mapIn() && window.__ff2!.otherFarmers() === 1)
   await readyAfterWalk(visitor)
   await tapTile(visitor, 9.9, 11.2)
-  const knock = await stillOnPage(visitor, () => bubbleOf(visitor, 'knock'))
-  expect(await visitor.evaluate(() => window.__ff2!.bubbleOptions().map((o) => o.action))).toEqual(['knock'])
-  await tapPoint(visitor, knock)
+  // As at the gate, the bubble scales around its fixed, tappable centre from the first frame.
+  const menu = await visitor.waitForFunction(() => {
+    const actions = window.__ff2world!.bubbleActions()
+    const centre = window.__ff2world!.bubblesOnPage()[0]
+    return actions.length && centre ? { actions, centre } : null
+  })
+  const { actions, centre } = (await menu.jsonValue())!
+  expect(actions).toEqual(['knock'])
+  await tapPoint(visitor, centre)
   await Promise.all([
     owner.waitForFunction((text) => window.__ff2!.noticeText() === text, 'Ver' + tag + ' bateu na sua porta'),
     visitor.waitForFunction((text) => window.__ff2!.noticeText() === text, 'A casa de Casa' + tag + ' é só dele(a)'),
