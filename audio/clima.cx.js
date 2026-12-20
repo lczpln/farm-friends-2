@@ -24,10 +24,10 @@ const ribombo = (len, seed, o = {}) => [
   noise({ color: "brown", dur: len, env: [o.attack ?? 0.05, len * 0.4, 0.4, len * 0.5], filter: { type: "lp", from: o.lp ?? 900, to: 120 }, tremolo: { rate: 3.5, depth: 0.5 }, vol: 1, seed }),
   noise({ color: "brown", dur: len * 0.7, env: [0.3, len * 0.3, 0.3, len * 0.4], filter: { type: "lp", cutoff: 250 }, tremolo: { rate: 1.7, depth: 0.6 }, vol: 0.8, seed: seed + 1 }),
 ]
-sfx("trovao_perto", { norm: -4, fx: [reverb({ size: 0.9, damp: 0.6, mix: 0.3 }), limiter({ ceiling: 0.95 })] },
+sfx("trovao_perto", { norm: -8, fx: [reverb({ size: 0.9, damp: 0.6, mix: 0.3 }), limiter({ ceiling: 0.95 })] },
   noise({ dur: 0.08, env: [0.001, 0.06, 0.2, 0.08], filter: { type: "hp", cutoff: 1200 }, vol: 0.8, seed: 740 }),
   at(0.03, ribombo(3.2, 741, { attack: 0.01, lp: 2500 })))
-sfx("trovao_longe", { norm: -10, fx: [reverb({ size: 0.9, damp: 0.7, mix: 0.35 })] }, ribombo(4, 750, { attack: 0.5, lp: 500 }))
+sfx("trovao_longe", { norm: -11.5, fx: [reverb({ size: 0.9, damp: 0.7, mix: 0.35 })] }, ribombo(4, 750, { attack: 0.5, lp: 500 }))
 
 // Wind: noise through a slowly moving band, gusts as slow tremolo; strong wind adds a whistle.
 sfx("vento_fraco_loop", { dur: 16, loop: true, norm: -16 },
@@ -57,20 +57,20 @@ sfx("sapos_loop", { dur: 16, loop: true, norm: -14, fx: [reverb({ size: 0.7, dam
 
 // A storm fells a big tree (#305): the trunk splits with a sharp crack and groans as it tips (about 1.2 s), then
 // tronco_baque when it lands (played on the landing, so the two stay in step with the animation).
-sfx("arvore_estala", { norm: -6, fx: [reverb({ size: 0.6, mix: 0.2 }), limiter({ ceiling: 0.9 })] },
+sfx("arvore_estala", { norm: -7, fx: [reverb({ size: 0.6, mix: 0.2 }), limiter({ ceiling: 0.9 })] },
   noise({ dur: 0.05, env: [0.0005, 0.04, 0, 0.03], filter: { type: "hp", cutoff: 900 }, vol: 0.9, seed: 960 }),
   espalhar(22, 0.35, 961, (r) => noise({ dur: 0.004 + r() * 0.01, env: [0.0005, 0.02, 0, 0.02], filter: { type: "bp", cutoff: 1200 + r() * 3000, q: 1.2 }, vol: 0.25 + r() * 0.45 })),
   at(0.02, baque(140, { body: 0.03, decay: 0.12, crack: 0.04, cutoff: 1500, vol: 0.7, seed: 962 })),
   at(0.18, rangido(78, 52, 1.0, { cutoff: 450, vol: 0.4 })),
   at(0.6, noise({ color: "pink", dur: 0.6, env: [0.15, 0.2, 0.7, 0.2], filter: { type: "bp", from: 1800, to: 4500, q: 0.6 }, vol: 0.4, seed: 963 })))
-sfx("tronco_baque", { norm: -5, fx: [reverb({ size: 0.6, mix: 0.2 }), limiter({ ceiling: 0.9 })] },
+sfx("tronco_baque", { norm: -7, fx: [reverb({ size: 0.6, mix: 0.2 }), limiter({ ceiling: 0.9 })] },
   baque(55, { body: 0.12, decay: 0.4, slide: 0.22, crack: 0.09, cutoff: 550, color: "brown", noise: 1.5, vol: 1, seed: 970 }),
   at(0.06, baque(80, { body: 0.05, decay: 0.2, crack: 0.04, cutoff: 700, color: "brown", vol: 0.5, seed: 971 })),
   at(0.03, espalhar(10, 0.55, 972, (r) => noise({ dur: 0.01, env: [0.001, 0.03, 0, 0.02], filter: { type: "bp", cutoff: 2200 + r() * 2500, q: 1 }, vol: 0.1 + r() * 0.15 }))),
   at(0.05, noise({ color: "pink", dur: 0.5, env: [0.02, 0.25, 0.3, 0.25], filter: { type: "bp", from: 3500, to: 1500, q: 0.6 }, vol: 0.3, seed: 973 })))
 
 // A step into a puddle (#309): a wetter, bigger splash than passo_agua, two sizes.
-;[0, 1].forEach((i) => sfx("poca_pisar_" + (i + 1), { norm: -13 },
+;[0, 1].forEach((i) => sfx("poca_pisar_" + (i + 1), { norm: -11 },
   noise({ color: "pink", dur: 0.1, env: [0.003, 0.1, 0.15, 0.08], filter: { type: "bp", from: 700 + i * 150, to: 3000, q: 0.7 }, vol: 0.6, seed: 980 + i }),
   at(0.02, bolha(320 + i * 60, { up: 1.9, vol: 0.45 })), at(0.06, bolha(540 + i * 80, { up: 1.6, vol: 0.3 })),
   at(0.09, espalhar(4, 0.12, 985 + i, (r) => bolha(900 + r() * 900, { up: 1.4, vol: 0.12 })))))

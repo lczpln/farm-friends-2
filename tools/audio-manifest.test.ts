@@ -20,12 +20,34 @@ describe('audio manifest rules', () => {
     expect(busOf('vila', 'music')).toBe('music')
     expect(busOf('jingle_missao', 'music')).toBe('jingle')
     expect(busOf('amb_noite', 'sfx')).toBe('ambience')
-    expect(busOf('trovao_longe', 'sfx')).toBe('ambience')
     expect(busOf('canto_passaro_1', 'sfx')).toBe('ambience')
     expect(busOf('ui_toque', 'sfx')).toBe('ui')
     expect(busOf('fala_tio', 'sfx')).toBe('ui')
     expect(busOf('venda', 'sfx')).toBe('ui')
     expect(busOf('machado_1', 'sfx')).toBe('sfx')
+  })
+
+  it('keeps weather loops under ambience and single impacts under effects', () => {
+    for (const id of [
+      'chuva_fraca_loop',
+      'chuva_forte_loop',
+      'chuva_telhado_loop',
+      'vento_fraco_loop',
+      'vento_forte_loop',
+      'sapos_loop',
+    ]) {
+      expect(busOf(id, 'sfx'), id).toBe('ambience')
+    }
+    for (const id of [
+      'trovao_perto',
+      'trovao_longe',
+      'arvore_estala',
+      'tronco_baque',
+      'poca_pisar_1',
+      'poca_pisar_2',
+    ]) {
+      expect(busOf(id, 'sfx'), id).toBe('sfx')
+    }
   })
 
   it('groups numbered variants, lists ogg before m4a for sfx, and m4a only for music', () => {
@@ -43,6 +65,12 @@ describe('audio manifest rules', () => {
 
 describe('exported audio (pnpm audio:export)', () => {
   const manifest = JSON.parse(readFileSync(join(ASSETS, 'audio/manifest.json'), 'utf8')) as AudioManifest
+
+  it('ships the mixer bus selected for each sound', () => {
+    for (const [id, entry] of Object.entries(manifest.sounds)) {
+      expect(entry.bus, id).toBe(busOf(id, entry.kind))
+    }
+  })
 
   it('has every file the manifest names', () => {
     const missing = Object.values(manifest.sounds)

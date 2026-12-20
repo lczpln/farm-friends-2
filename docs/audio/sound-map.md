@@ -168,7 +168,7 @@ short). The client plays them at random near the animal, never in sync.
 
 Driven by the server's sky over the place (#309, client `audio/WeatherSounds`, levels from `audio/weatherMix`,
 tuning `WEATHER_AUDIO`): each loop eases to its level over 3 s; the place's ambience ducks to 40 % under full heavy
-rain. Farm and village alike (the roof only on the farm).
+rain. Farm and village alike (the roof only on the farm). Weather loops use the ambience bus. Thunder, tree impacts and puddle steps use the effects bus.
 
 | Id | When | Status |
 |---|---|---|
