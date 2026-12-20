@@ -568,6 +568,30 @@
     "up-left",
     "up-right"
    ]
+  },
+  {
+   "name": "martelar",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    45,
+    50,
+    110,
+    40,
+    95,
+    60
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
   }
  ],
  "body": {
@@ -1179,6 +1203,19 @@
      "atlas": "personagens/homem_escura/mao-machado_ouro.png",
      "atlasScreen": "personagens/homem_escura/mao-machado_ouro@2x.png",
      "sheet": "personagens/homem/mao-machado_ouro.json"
+    }
+   ]
+  },
+  {
+   "item": "mao-martelo",
+   "slot": "tool",
+   "layer": 15,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem_escura/mao-martelo.png",
+     "atlasScreen": "personagens/homem_escura/mao-martelo@2x.png",
+     "sheet": "personagens/homem/mao-martelo.json"
     }
    ]
   },

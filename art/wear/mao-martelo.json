@@ -1,0 +1,36 @@
+{
+ "id": "mao-martelo",
+ "label": "Martelo na mão (martelar)",
+ "slot": "tool",
+ "layer": 15,
+ "slots": [
+  "martelo-cabo",
+  "martelo-cabeca",
+  "martelo-face"
+ ],
+ "colors": {
+  "martelo-cabo": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira",
+    "amplitude": 0.12
+   }
+  },
+  "martelo-cabeca": {
+   "material": "plain",
+   "values": {
+    "color": "@ferro",
+    "amplitude": 0.12,
+    "brightness": 0.15
+   }
+  },
+  "martelo-face": {
+   "material": "plain",
+   "values": {
+    "color": "@ferro",
+    "amplitude": 0.06,
+    "brightness": 0.45
+   }
+  }
+ }
+}

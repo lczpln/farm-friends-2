@@ -88,6 +88,15 @@ export const WIDGETS: Readonly<Record<string, Widget>> = {
   'ui-nota': { label: 'Nota do bioma (lado bom e desafio)', material: PAPER, preset: 'Etiqueta', w: 156, h: 62 },
   // The farm's HUD (critique 04, Lucas 2026-12-10): wood for what is touched or framed, paper for numbers.
   'hud-medalha': { label: 'medalha do Nível', material: WOOD, preset: 'Bolha', w: 22, h: 22 },
+  'hud-progresso': { label: 'trilho do progresso', material: SLOT, preset: null, w: 42, h: 8 },
+  'hud-progresso-verde': {
+    label: 'progresso da obra',
+    material: WOOD,
+    preset: 'HUD',
+    values: { color: '@hera+2' },
+    w: 38,
+    h: 4,
+  },
   'hud-energia': { label: 'trilho da barra de energia', material: SLOT, preset: null, w: 62, h: 9 },
   'hud-passagem': { label: 'pedra da passagem', material: 'encaixe-ardosia', preset: null, w: 42, h: 8 },
   'hud-passagem-azul': {

@@ -53,6 +53,8 @@ export const HUD_SCENE = {
   /** The bag sheet's folder tab (paper, stretched sideways only) and its round wood close button. */
   sheetTab: 'hud-aba',
   closeButton: 'hud-fechar',
+  progress: 'hud-progresso',
+  progressFill: 'hud-progresso-verde',
 } as const
 
 /**

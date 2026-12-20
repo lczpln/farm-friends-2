@@ -1,0 +1,641 @@
+{
+ "id": "bancada",
+ "label": "Bancada de construção",
+ "groups": [
+  {
+   "id": "forma",
+   "label": "Forma",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Golpe",
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 1,
+     "default": 0
+    }
+   ]
+  }
+ ],
+ "presets": {
+  "idle": {
+   "fase": 0
+  },
+  "working": {
+   "fase": 1
+  }
+ },
+ "animations": {
+  "martelar": {
+   "frames": 2,
+   "fps": 4,
+   "values": {
+    "fase": {
+     "steps": [
+      0,
+      1
+     ]
+    }
+   }
+  }
+ },
+ "parts": [
+  {
+   "id": "pe-1--1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     17,
+     51,
+     17
+    ],
+    "at": [
+     -68,
+     26,
+     -28
+    ]
+   }
+  },
+  {
+   "id": "sapata-1--1",
+   "material": "ferro-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     19,
+     8,
+     19
+    ],
+    "at": [
+     -68,
+     8,
+     -28
+    ]
+   }
+  },
+  {
+   "id": "pe-1-1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     17,
+     51,
+     17
+    ],
+    "at": [
+     -68,
+     26,
+     28
+    ]
+   }
+  },
+  {
+   "id": "sapata-1-1",
+   "material": "ferro-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     19,
+     8,
+     19
+    ],
+    "at": [
+     -68,
+     8,
+     28
+    ]
+   }
+  },
+  {
+   "id": "pe1--1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     17,
+     51,
+     17
+    ],
+    "at": [
+     68,
+     26,
+     -28
+    ]
+   }
+  },
+  {
+   "id": "sapata1--1",
+   "material": "ferro-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     19,
+     8,
+     19
+    ],
+    "at": [
+     68,
+     8,
+     -28
+    ]
+   }
+  },
+  {
+   "id": "pe1-1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     17,
+     51,
+     17
+    ],
+    "at": [
+     68,
+     26,
+     28
+    ]
+   }
+  },
+  {
+   "id": "sapata1-1",
+   "material": "ferro-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     19,
+     8,
+     19
+    ],
+    "at": [
+     68,
+     8,
+     28
+    ]
+   }
+  },
+  {
+   "id": "trava-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     139,
+     12,
+     10
+    ],
+    "at": [
+     0,
+     40,
+     -31
+    ]
+   }
+  },
+  {
+   "id": "prateleira-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     124,
+     7,
+     24
+    ],
+    "at": [
+     0,
+     15,
+     -12
+    ]
+   }
+  },
+  {
+   "id": "trava1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     139,
+     12,
+     10
+    ],
+    "at": [
+     0,
+     40,
+     31
+    ]
+   }
+  },
+  {
+   "id": "prateleira1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     124,
+     7,
+     24
+    ],
+    "at": [
+     0,
+     15,
+     12
+    ]
+   }
+  },
+  {
+   "id": "tampo-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     174,
+     10,
+     27
+    ],
+    "at": [
+     0,
+     54,
+     -28
+    ]
+   }
+  },
+  {
+   "id": "tampo0",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     174,
+     10,
+     27
+    ],
+    "at": [
+     0,
+     54,
+     0
+    ]
+   }
+  },
+  {
+   "id": "tampo1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     174,
+     10,
+     27
+    ],
+    "at": [
+     0,
+     54,
+     28
+    ]
+   }
+  },
+  {
+   "id": "prancha0",
+   "material": "@palha",
+   "shape": {
+    "solid": "box",
+    "size": [
+     83,
+     6,
+     20
+    ],
+    "at": [
+     -32,
+     62,
+     -24
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "prancha1",
+   "material": "@palha",
+   "shape": {
+    "solid": "box",
+    "size": [
+     83,
+     6,
+     20
+    ],
+    "at": [
+     -25,
+     68,
+     -24
+    ],
+    "rot": [
+     0,
+     4,
+     0
+    ]
+   }
+  },
+  {
+   "id": "serrote",
+   "material": "@agua-brilho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     65,
+     5,
+     17
+    ],
+    "at": [
+     -28,
+     62,
+     14
+    ],
+    "rot": [
+     0,
+     8,
+     0
+    ]
+   }
+  },
+  {
+   "id": "dente0",
+   "material": "@agua-brilho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     5,
+     10
+    ],
+    "at": [
+     -54,
+     62,
+     30
+    ],
+    "rot": [
+     0,
+     45,
+     0
+    ]
+   }
+  },
+  {
+   "id": "dente1",
+   "material": "@agua-brilho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     5,
+     10
+    ],
+    "at": [
+     -46,
+     62,
+     29
+    ],
+    "rot": [
+     0,
+     45,
+     0
+    ]
+   }
+  },
+  {
+   "id": "dente2",
+   "material": "@agua-brilho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     5,
+     10
+    ],
+    "at": [
+     -38,
+     62,
+     28
+    ],
+    "rot": [
+     0,
+     45,
+     0
+    ]
+   }
+  },
+  {
+   "id": "dente3",
+   "material": "@agua-brilho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     5,
+     10
+    ],
+    "at": [
+     -30,
+     62,
+     27
+    ],
+    "rot": [
+     0,
+     45,
+     0
+    ]
+   }
+  },
+  {
+   "id": "dente4",
+   "material": "@agua-brilho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     5,
+     10
+    ],
+    "at": [
+     -22,
+     62,
+     26
+    ],
+    "rot": [
+     0,
+     45,
+     0
+    ]
+   }
+  },
+  {
+   "id": "dente5",
+   "material": "@agua-brilho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     5,
+     10
+    ],
+    "at": [
+     -14,
+     62,
+     25
+    ],
+    "rot": [
+     0,
+     45,
+     0
+    ]
+   }
+  },
+  {
+   "id": "dente6",
+   "material": "@agua-brilho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     5,
+     10
+    ],
+    "at": [
+     -6,
+     62,
+     24
+    ],
+    "rot": [
+     0,
+     45,
+     0
+    ]
+   }
+  },
+  {
+   "id": "punho",
+   "material": "@fruta",
+   "shape": {
+    "solid": "box",
+    "size": [
+     18,
+     9,
+     24
+    ],
+    "at": [
+     -66,
+     63,
+     19
+    ]
+   }
+  },
+  {
+   "id": "furo",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     7,
+     4,
+     11
+    ],
+    "at": [
+     -66,
+     68,
+     19
+    ]
+   }
+  },
+  {
+   "id": "cabo",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     9,
+     9,
+     50
+    ],
+    "at": [
+     51,
+     "68+12*$fase",
+     1
+    ],
+    "rot": [
+     "28*$fase",
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "martelo",
+   "material": "ferro-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     36,
+     17,
+     16
+    ],
+    "at": [
+     51,
+     "68+22*$fase",
+     "-19+3*$fase"
+    ]
+   }
+  },
+  {
+   "id": "face",
+   "material": "@agua-brilho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     8,
+     17,
+     16
+    ],
+    "at": [
+     33,
+     "68+22*$fase",
+     "-19+3*$fase"
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "contrast",
+   "why": "Pés, travessas e madeira formam uma só estrutura nas juntas."
+  },
+  {
+   "axis": "spread",
+   "why": "O aço polido do serrote reflete luz sobre a madeira escura."
+  },
+  {
+   "axis": "tones",
+   "why": "Aço, madeira serrada e madeira envelhecida têm acabamentos diferentes."
+  },
+  {
+   "axis": "colours",
+   "why": "As ferramentas devem continuar legíveis no tampo com pranchas de pinho e cabo vermelho."
+  },
+  {
+   "axis": "flicker",
+   "why": "O martelo levanta e bate a cada 500 ms. A bancada permanece fixa."
+  },
+  {
+   "axis": "alike",
+   "why": "Os quadros mostram duas fases da mesma martelada, só o martelo se move."
+  },
+  {
+   "axis": "jaggy",
+   "why": "A borda acompanha o martelo saliente pousado no tampo."
+  }
+ ],
+ "note": "Rear supports and the far edges of beams are naturally obscured in this view. Keep the full volume for grounding and shadows."
+}

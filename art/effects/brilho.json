@@ -1,0 +1,54 @@
+{
+ "id": "brilho",
+ "label": "Brilho de conclusão",
+ "note": "Rising, then fading as in coletar.",
+ "frames": 26,
+ "fps": 20,
+ "burst": true,
+ "canvas": [
+  122,
+  110
+ ],
+ "origin": [
+  61,
+  83
+ ],
+ "colors": [
+  "@algodao+2",
+  "@milho+2"
+ ],
+ "layers": [
+  {
+   "count": 14,
+   "life": 17,
+   "window": 9,
+   "speed": [
+    1.3,
+    3.3
+   ],
+   "angle": [
+    -112,
+    -68
+   ],
+   "radius": [
+    2,
+    5,
+    1.5
+   ],
+   "shape": "star",
+   "fade": 0.4,
+   "emit": {
+    "line": [
+     [
+      23,
+      83
+     ],
+     [
+      99,
+      83
+     ]
+    ]
+   }
+  }
+ ]
+}

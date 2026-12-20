@@ -1,0 +1,860 @@
+{
+ "id": "andaime",
+ "label": "Andaime",
+ "groups": [
+  {
+   "id": "forma",
+   "label": "Forma",
+   "params": [
+    {
+     "id": "w",
+     "label": "Largura",
+     "type": "range",
+     "min": 1,
+     "max": 6,
+     "step": 1,
+     "default": 1
+    },
+    {
+     "id": "d",
+     "label": "Fundo",
+     "type": "range",
+     "min": 1,
+     "max": 5,
+     "step": 1,
+     "default": 1
+    }
+   ]
+  }
+ ],
+ "presets": {
+  "1x1": {
+   "w": 1,
+   "d": 1
+  },
+  "1x2": {
+   "w": 1,
+   "d": 2
+  },
+  "1x3": {
+   "w": 1,
+   "d": 3
+  },
+  "1x4": {
+   "w": 1,
+   "d": 4
+  },
+  "1x5": {
+   "w": 1,
+   "d": 5
+  },
+  "2x1": {
+   "w": 2,
+   "d": 1
+  },
+  "2x2": {
+   "w": 2,
+   "d": 2
+  },
+  "2x3": {
+   "w": 2,
+   "d": 3
+  },
+  "2x4": {
+   "w": 2,
+   "d": 4
+  },
+  "2x5": {
+   "w": 2,
+   "d": 5
+  },
+  "3x1": {
+   "w": 3,
+   "d": 1
+  },
+  "3x2": {
+   "w": 3,
+   "d": 2
+  },
+  "3x3": {
+   "w": 3,
+   "d": 3
+  },
+  "3x4": {
+   "w": 3,
+   "d": 4
+  },
+  "3x5": {
+   "w": 3,
+   "d": 5
+  },
+  "4x1": {
+   "w": 4,
+   "d": 1
+  },
+  "4x2": {
+   "w": 4,
+   "d": 2
+  },
+  "4x3": {
+   "w": 4,
+   "d": 3
+  },
+  "4x4": {
+   "w": 4,
+   "d": 4
+  },
+  "4x5": {
+   "w": 4,
+   "d": 5
+  },
+  "5x1": {
+   "w": 5,
+   "d": 1
+  },
+  "5x2": {
+   "w": 5,
+   "d": 2
+  },
+  "5x3": {
+   "w": 5,
+   "d": 3
+  },
+  "5x4": {
+   "w": 5,
+   "d": 4
+  },
+  "5x5": {
+   "w": 5,
+   "d": 5
+  },
+  "6x1": {
+   "w": 6,
+   "d": 1
+  },
+  "6x2": {
+   "w": 6,
+   "d": 2
+  },
+  "6x3": {
+   "w": 6,
+   "d": 3
+  },
+  "6x4": {
+   "w": 6,
+   "d": 4
+  },
+  "6x5": {
+   "w": 6,
+   "d": 5
+  }
+ },
+ "parts": [
+  {
+   "id": "poste-x-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     12,
+     105,
+     12
+    ],
+    "at": [
+     "($i-$w/2)*(90-20/$w)",
+     53,
+     "-1*($d*45-10)"
+    ],
+    "repeat": {
+     "step": [
+      0,
+      0,
+      0
+     ],
+     "count": "$w+1"
+    }
+   }
+  },
+  {
+   "id": "poste-z-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     12,
+     105,
+     12
+    ],
+    "at": [
+     "-1*($w*45-10)",
+     53,
+     "($i-$d/2)*(90-20/$d)"
+    ],
+    "repeat": {
+     "step": [
+      0,
+      0,
+      0
+     ],
+     "count": "$d+1"
+    }
+   }
+  },
+  {
+   "id": "travessa-x-1-28",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "$w*90-8",
+     10,
+     8
+    ],
+    "at": [
+     0,
+     28,
+     "-1*($d*45-10)"
+    ]
+   }
+  },
+  {
+   "id": "travessa-z-1-28",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     8,
+     10,
+     "$d*90-8"
+    ],
+    "at": [
+     "-1*($w*45-10)",
+     28,
+     0
+    ]
+   }
+  },
+  {
+   "id": "travessa-x-1-82",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "$w*90-8",
+     10,
+     8
+    ],
+    "at": [
+     0,
+     82,
+     "-1*($d*45-10)"
+    ]
+   }
+  },
+  {
+   "id": "travessa-z-1-82",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     8,
+     10,
+     "$d*90-8"
+    ],
+    "at": [
+     "-1*($w*45-10)",
+     82,
+     0
+    ]
+   }
+  },
+  {
+   "id": "ponte-x-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "$w*90-5",
+     7,
+     22
+    ],
+    "at": [
+     0,
+     89,
+     "-1*($d*45-24)"
+    ]
+   }
+  },
+  {
+   "id": "ponte-z-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     22,
+     7,
+     "$d*90-5"
+    ],
+    "at": [
+     "-1*($w*45-24)",
+     89,
+     0
+    ]
+   }
+  },
+  {
+   "id": "escora-x-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "(90-20/$w)*1.18",
+     9,
+     7
+    ],
+    "at": [
+     "($i+0.5-$w/2)*(90-20/$w)",
+     55,
+     "-1*($d*45-5)"
+    ],
+    "rot": [
+     0,
+     0,
+     -33
+    ],
+    "repeat": {
+     "step": [
+      0,
+      0,
+      0
+     ],
+     "count": "$w"
+    }
+   }
+  },
+  {
+   "id": "escora-z-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     7,
+     9,
+     "(90-20/$d)*1.18"
+    ],
+    "at": [
+     "-1*($w*45-5)",
+     55,
+     "($i+0.5-$d/2)*(90-20/$d)"
+    ],
+    "rot": [
+     -33,
+     0,
+     0
+    ],
+    "repeat": {
+     "step": [
+      0,
+      0,
+      0
+     ],
+     "count": "$d"
+    }
+   }
+  },
+  {
+   "id": "poste-x1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     12,
+     105,
+     12
+    ],
+    "at": [
+     "($i-$w/2)*(90-20/$w)",
+     53,
+     "1*($d*45-10)"
+    ],
+    "repeat": {
+     "step": [
+      0,
+      0,
+      0
+     ],
+     "count": "$w+1"
+    }
+   }
+  },
+  {
+   "id": "poste-z1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     12,
+     105,
+     12
+    ],
+    "at": [
+     "1*($w*45-10)",
+     53,
+     "($i-$d/2)*(90-20/$d)"
+    ],
+    "repeat": {
+     "step": [
+      0,
+      0,
+      0
+     ],
+     "count": "$d+1"
+    }
+   }
+  },
+  {
+   "id": "travessa-x1-28",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "$w*90-8",
+     10,
+     8
+    ],
+    "at": [
+     0,
+     28,
+     "1*($d*45-10)"
+    ]
+   }
+  },
+  {
+   "id": "travessa-z1-28",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     8,
+     10,
+     "$d*90-8"
+    ],
+    "at": [
+     "1*($w*45-10)",
+     28,
+     0
+    ]
+   }
+  },
+  {
+   "id": "travessa-x1-82",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "$w*90-8",
+     10,
+     8
+    ],
+    "at": [
+     0,
+     82,
+     "1*($d*45-10)"
+    ]
+   }
+  },
+  {
+   "id": "travessa-z1-82",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     8,
+     10,
+     "$d*90-8"
+    ],
+    "at": [
+     "1*($w*45-10)",
+     82,
+     0
+    ]
+   }
+  },
+  {
+   "id": "ponte-x1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "$w*90-5",
+     7,
+     22
+    ],
+    "at": [
+     0,
+     89,
+     "1*($d*45-24)"
+    ]
+   }
+  },
+  {
+   "id": "ponte-z1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     22,
+     7,
+     "$d*90-5"
+    ],
+    "at": [
+     "1*($w*45-24)",
+     89,
+     0
+    ]
+   }
+  },
+  {
+   "id": "escora-x1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "(90-20/$w)*1.18",
+     9,
+     7
+    ],
+    "at": [
+     "($i+0.5-$w/2)*(90-20/$w)",
+     55,
+     "1*($d*45-5)"
+    ],
+    "rot": [
+     0,
+     0,
+     33
+    ],
+    "repeat": {
+     "step": [
+      0,
+      0,
+      0
+     ],
+     "count": "$w"
+    }
+   }
+  },
+  {
+   "id": "escora-z1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     7,
+     9,
+     "(90-20/$d)*1.18"
+    ],
+    "at": [
+     "1*($w*45-5)",
+     55,
+     "($i+0.5-$d/2)*(90-20/$d)"
+    ],
+    "rot": [
+     33,
+     0,
+     0
+    ],
+    "repeat": {
+     "step": [
+      0,
+      0,
+      0
+     ],
+     "count": "$d"
+    }
+   }
+  },
+  {
+   "id": "lona0",
+   "material": "@fruta",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     54,
+     5
+    ],
+    "at": [
+     "$w*45-26",
+     68,
+     "$d*45+4"
+    ]
+   }
+  },
+  {
+   "id": "dobra0",
+   "material": "@fruta",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     5,
+     42
+    ],
+    "at": [
+     "$w*45-26",
+     94,
+     "$d*45-14"
+    ]
+   }
+  },
+  {
+   "id": "faixa0",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     8,
+     6
+    ],
+    "at": [
+     "$w*45-26",
+     51,
+     "$d*45+4"
+    ]
+   }
+  },
+  {
+   "id": "lona1",
+   "material": "@fruta",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     57,
+     5
+    ],
+    "at": [
+     "$w*45-35",
+     68,
+     "$d*45+6"
+    ]
+   }
+  },
+  {
+   "id": "dobra1",
+   "material": "@fruta",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     5,
+     42
+    ],
+    "at": [
+     "$w*45-35",
+     94,
+     "$d*45-14"
+    ]
+   }
+  },
+  {
+   "id": "faixa1",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     8,
+     6
+    ],
+    "at": [
+     "$w*45-35",
+     50,
+     "$d*45+6"
+    ]
+   }
+  },
+  {
+   "id": "lona2",
+   "material": "@fruta",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     60,
+     5
+    ],
+    "at": [
+     "$w*45-44",
+     68,
+     "$d*45+4"
+    ]
+   }
+  },
+  {
+   "id": "dobra2",
+   "material": "@fruta",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     5,
+     42
+    ],
+    "at": [
+     "$w*45-44",
+     94,
+     "$d*45-14"
+    ]
+   }
+  },
+  {
+   "id": "faixa2",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     8,
+     6
+    ],
+    "at": [
+     "$w*45-44",
+     49,
+     "$d*45+4"
+    ]
+   }
+  },
+  {
+   "id": "lona3",
+   "material": "@fruta",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     54,
+     5
+    ],
+    "at": [
+     "$w*45-53",
+     68,
+     "$d*45+6"
+    ]
+   }
+  },
+  {
+   "id": "dobra3",
+   "material": "@fruta",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     5,
+     42
+    ],
+    "at": [
+     "$w*45-53",
+     94,
+     "$d*45-14"
+    ]
+   }
+  },
+  {
+   "id": "faixa3",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     8,
+     6
+    ],
+    "at": [
+     "$w*45-53",
+     51,
+     "$d*45+6"
+    ]
+   }
+  },
+  {
+   "id": "lona4",
+   "material": "@fruta",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     57,
+     5
+    ],
+    "at": [
+     "$w*45-62",
+     68,
+     "$d*45+4"
+    ]
+   }
+  },
+  {
+   "id": "dobra4",
+   "material": "@fruta",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     5,
+     42
+    ],
+    "at": [
+     "$w*45-62",
+     94,
+     "$d*45-14"
+    ]
+   }
+  },
+  {
+   "id": "faixa4",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     8,
+     6
+    ],
+    "at": [
+     "$w*45-62",
+     50,
+     "$d*45+4"
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "A iluminação das escoras diagonais ao longo dos vãos varia sobre os veios da mesma madeira da casa."
+  },
+  {
+   "axis": "colours",
+   "why": "As dobras vermelhas e a faixa clara identificam o local de obra diante das madeiras claras e escuras."
+  },
+  {
+   "axis": "chroma",
+   "why": "O vermelho da lona sinaliza o canto ativo da obra, mesmo nas estruturas de área pequena."
+  },
+  {
+   "axis": "contrast",
+   "why": "Pés, travessas e madeira formam uma só estrutura nas juntas."
+  },
+  {
+   "axis": "angles",
+   "why": "As escoras atravessam o vão em diagonal para contraventar os postes verticais."
+  },
+  {
+   "axis": "speckle",
+   "why": "Tábuas estreitas mantêm os veios de madeira da casa sobre o piso das passarelas."
+  }
+ ],
+ "note": "Rear supports and the far edges of beams are naturally obscured in this view. Keep the full volume for grounding and shadows."
+}
