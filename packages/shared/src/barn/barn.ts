@@ -15,6 +15,20 @@ export function newBarnAnimal(id: number, kind: BarnAnimalKind, stall: number): 
   return { id, kind, stall, slot: 0, streak: 0, milk: null }
 }
 
+/**
+ * First owner visit inside the barn (#245): return the sounds with their stall positions once.
+ * Read from the saved animals so a reload between the purchase and the visit loses no arrivals.
+ */
+export function takeBarnArrivalCalls(barn: BarnState): Pick<BarnAnimal, 'kind' | 'stall'>[] {
+  const calls: Pick<BarnAnimal, 'kind' | 'stall'>[] = []
+  for (const animal of barn.animals) {
+    if (!animal.arrivalCall) continue
+    calls.push({ kind: animal.kind, stall: animal.stall })
+    delete animal.arrivalCall
+  }
+  return calls
+}
+
 /** Whether a size is one the barn can have (0 = not built). */
 export function barnSizeValid(size: number): size is BarnSize {
   return size === 0 || (BARN_SIZES as readonly number[]).includes(size)

@@ -236,6 +236,8 @@ export interface BarnState {
 export interface BarnAnimal {
   id: number
   kind: BarnAnimalKind
+  /** Bought at Patricia’s stall. Cleared on the owner’s first visit inside the barn (#245). */
+  arrivalCall?: true
   /** Her stall (0 to size - 1). */
   stall: number
   /** Portions in her trough slot (0 or 1). */

@@ -34,7 +34,7 @@ export interface BagEntry {
   mystery?: string
   locked?: boolean
   family?: string
-  artwork?: { texture: string; frame: string }
+  artwork?: { texture: string; frame: string; scale?: number }
   itemId: string
   /** Quality stars (0 to 3), drawn as star icons on the cell's top left. */
   quality: number
@@ -581,7 +581,7 @@ export class BagPanel {
     }
     c.icon
       .setPosition(middle.x, middle.y)
-      .setScale(this.views[this.viewIndex]?.featured ? scale * 2 : scale)
+      .setScale(scale * (this.views[this.viewIndex]?.featured ? 2 : 1) * (this.entries[i]?.artwork?.scale ?? 1))
       .setAlpha(this.entries[i]?.mystery ? a : entryAlpha)
     if (selected) {
       const side = slotSide * scale + BAG.selection.width * 2
