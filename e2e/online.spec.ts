@@ -3,6 +3,7 @@ import { expect, type Page, type WebSocketRoute } from '@playwright/test'
 import {
   api,
   bubbleOf,
+  stillOnPage,
   BY_THE_MAILBOX,
   MAILBOX_TAP,
   tapMailBubble,
@@ -362,11 +363,11 @@ test('online: a refused reconnect cannot expose the old farm before a single fre
   expect(joins).toBe(2)
 })
 
-test('online: a visitor (dev) sees their own numbers in the HUD, not a blank farm', async ({ newFarmer }) => {
+test('online: a visitor (dev) sees their own HUD and can knock at the private door', async ({ newFarmer }) => {
   const tag = unique()
   const farmName = `Sitio Casa ${tag}`
   const owner = await newFarmer(`Casa${tag}`, farmName)
-  await openGame(owner)
+  await openGame(owner, startingAt(12, 16))
   const visitor = await newFarmer(`Ver${tag}`, `Outro Ver ${tag}`)
   const errors = await openGame(visitor, `debug&visitar=${encodeURIComponent(farmName.toLowerCase())}`)
   const seen = await api(visitor, () => window.__ff2!.player())
@@ -374,6 +375,17 @@ test('online: a visitor (dev) sees their own numbers in the HUD, not a blank far
   expect(seen.inventory.some((stack) => stack.itemId.startsWith('semente-'))).toBe(true)
   expect(seen.energy).toBeGreaterThan(0)
   expect(seen.energy).toBe(seen.maxEnergy)
+  await readyAfterWalk(visitor)
+  await walkTo(visitor, 12, 16)
+  await readyAfterWalk(visitor)
+  await tapTile(visitor, 9.9, 11.2)
+  const knock = await stillOnPage(visitor, () => bubbleOf(visitor, 'knock'))
+  expect(await visitor.evaluate(() => window.__ff2!.bubbleOptions().map((o) => o.action))).toEqual(['knock'])
+  await tapPoint(visitor, knock)
+  await Promise.all([
+    owner.waitForFunction((text) => window.__ff2!.noticeText() === text, 'Ver' + tag + ' bateu na sua porta'),
+    visitor.waitForFunction((text) => window.__ff2!.noticeText() === text, 'A casa de Casa' + tag + ' é só dele(a)'),
+  ])
   expect(errors).toEqual([])
 })
 

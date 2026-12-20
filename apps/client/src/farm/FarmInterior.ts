@@ -1,5 +1,8 @@
 import type { Room } from '@colyseus/sdk'
 import {
+  type Knocked,
+  KNOCK_COOLDOWN_MS,
+  atDensity,
   moveHouseDoor,
   doorCentre,
   doorAt,
@@ -19,7 +22,21 @@ import { farmMapKey, PIECES_ATLAS_KEY, FOOT_SHADOW_KEY, SHADOW_FRAME_SUFFIX } fr
 import { SOUND } from '../constants/audio'
 import { DEPTH } from '../constants/depth'
 import { ACTION, BUBBLE_ARC_RADIUS, BUBBLE_RADIUS } from '../constants/interaction'
-import { DOOR_OPEN_MS, INTERIOR_FADE_IN_MS, INTERIOR_FADE_OUT_MS } from '../constants/interiors'
+import { CHARACTER_CYCLE } from '../constants/character'
+import {
+  DOOR_SHAKE_ART_PX,
+  DOOR_SHAKE_MS,
+  KNOCK_INSIDE_DB,
+  KNOCK_STEP_MS,
+  KNOCK_STEP_LEFT,
+  KNOCK_STEP_UP,
+  KNOCK_FIRST_MS,
+  KNOCK_SECOND_MS,
+  KNOCK_END_MS,
+  DOOR_OPEN_MS,
+  INTERIOR_FADE_IN_MS,
+  INTERIOR_FADE_OUT_MS,
+} from '../constants/interiors'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import { onRoomMessage } from '../net/onRoomMessage'
@@ -54,6 +71,8 @@ export class FarmInterior {
   private houseAt: Vec2
   /** The reply or a recovered seat resolves the request. Busy stays true until the second fade finishes. */
   private awaiting = false
+  private nextKnock = 0
+  private step?: { progress: number }
   inside = false
   busy = false
 
@@ -68,6 +87,7 @@ export class FarmInterior {
     private audio: GameAudio,
     private lighting: WorldLighting,
     private overlay: DebugOverlay,
+    private say: (message: string) => void,
     private walk: (x: number, y: number, arrive: () => void) => boolean,
   ) {
     const data = scene.cache.tilemap.get(farmMapKey(INTERIOR_MAP.house)).data as TiledMap
@@ -107,7 +127,8 @@ export class FarmInterior {
     // The rim renders just below its sprite. Keep it above the floor even along the sill's shared edge.
     this.sill = [...this.originals.keys()].find((p) => p.name === 'quarto-soleira')!.setDepth(ROOM_DEPTH + 3)
     this.bed = new FarmSleep(scene, player, session, bubbles, audio, [...this.originals.keys()])
-    audio.load([SOUND.doorOpen, SOUND.doorClose])
+    audio.load([SOUND.doorOpen, SOUND.doorClose, SOUND.knock])
+    onRoomMessage<Knocked>(room, TRAVEL_MSG.knocked, (event) => this.knocked(event))
     onRoomMessage<EnterReply>(room, TRAVEL_MSG.entered, (r) => this.entered(r))
     const location = session.store.doc.location
     if (session.canWork && location.mapId === INTERIOR_MAP.house) this.place(true, location)
@@ -170,31 +191,82 @@ export class FarmInterior {
       anchor.x = top.x - 10
       anchor.y = top.y + BUBBLE_ARC_RADIUS - BUBBLE_RADIUS - 4
     }
-    this.bubbles.show(
-      {
-        target: 'door:' + door.name,
-        anchor,
-        tile,
-        actions: [ACTION.enter],
-        outline: { images: [image] },
-        // The facade already includes the closed door. Overlay it only while its own rim is needed.
-        onSelection: image === this.door ? (selected) => image.setVisible(selected) : undefined,
-      },
-      {},
-      { enter: { locked: !!door.private && !this.session.canWork } },
-    )
+    this.bubbles.show({
+      target: 'door:' + door.name,
+      anchor,
+      tile,
+      actions: [door.private && !this.session.canWork ? ACTION.knock : ACTION.enter],
+      outline: { images: [image] },
+      // The facade already includes the closed door. Overlay it only while its own rim is needed.
+      onSelection: image === this.door ? (selected) => image.setVisible(selected) : undefined,
+    })
   }
 
   walkThrough() {
     const door = this.passage
     const at = doorCentre(door)
+    const knock = door.private && !this.session.canWork
+    if (knock && Date.now() < this.nextKnock) return
     const request = () => {
+      if (knock) {
+        if (Date.now() < this.nextKnock) return
+        this.player.face(this.player.position.x, this.player.position.y - 1)
+        this.session.reportPosition(this.player.position, this.player.facing, false)
+        if (sendIfOpen(this.room, TRAVEL_MSG.knock, { door: door.name }))
+          this.nextKnock = Date.now() + KNOCK_COOLDOWN_MS
+        return
+      }
       this.awaiting = this.busy = true
       this.session.reportPosition(this.player.position, this.player.facing, false)
       if (!sendIfOpen(this.room, TRAVEL_MSG.enter, { door: door.name })) this.awaiting = this.busy = false
     }
     if (Math.hypot(at.x - this.player.position.x, at.y - this.player.position.y) < 0.35) request()
     else this.walk(at.x, at.y, request)
+  }
+
+  private knocked(event: Knocked) {
+    const self = event.sessionId === this.room.sessionId
+    if (self) {
+      this.busy = true
+      this.step = { progress: 0 }
+      this.player.loopWork(CHARACTER_CYCLE.walk)
+      this.scene.tweens.add({ targets: this.step, progress: 1, duration: KNOCK_STEP_MS })
+      this.scene.time.delayedCall(KNOCK_STEP_MS, () => this.player.startWork(CHARACTER_CYCLE.knock))
+    }
+    this.scene.time.delayedCall(KNOCK_FIRST_MS, () => {
+      this.audio.play(SOUND.knock, undefined, this.inside ? 10 ** (KNOCK_INSIDE_DB / 20) : 1)
+      this.shakeDoor()
+    })
+    this.scene.time.delayedCall(KNOCK_SECOND_MS, () => this.shakeDoor())
+    this.scene.time.delayedCall(KNOCK_END_MS, () => {
+      if (self) {
+        this.player.face(this.player.position.x, this.player.position.y + 1)
+        this.player.loopWork(CHARACTER_CYCLE.walk)
+        this.scene.tweens.add({
+          targets: this.step,
+          progress: 0,
+          duration: KNOCK_STEP_MS,
+          onComplete: () => {
+            this.step = undefined
+            this.busy = false
+            this.player.endWork()
+          },
+        })
+        this.say('A casa de ' + event.owner + ' é só dele(a)')
+      } else if (this.session.canWork) this.say(event.visitor + ' bateu na sua porta')
+    })
+  }
+
+  private shakeDoor() {
+    if (this.inside || (this.busy && !this.step)) return
+    const x = this.door.x
+    const offset = atDensity(DOOR_SHAKE_ART_PX)
+    // An independent overlay keeps simultaneous knocks from moving the selection or an opening door.
+    const panel = this.scene.add
+      .image(x - offset, this.door.y, PIECES_ATLAS_KEY, this.door.frame.name)
+      .setDepth(this.door.depth + 0.01)
+    this.scene.time.delayedCall(DOOR_SHAKE_MS / 2, () => panel.setX(x + offset))
+    this.scene.time.delayedCall(DOOR_SHAKE_MS, () => panel.destroy())
   }
 
   private entered(reply: EnterReply) {
@@ -262,6 +334,11 @@ export class FarmInterior {
   }
 
   update() {
+    if (this.step) {
+      const foot = this.door.getBottomCenter()
+      this.player.stepOnto(foot.x - KNOCK_STEP_LEFT, foot.y - KNOCK_STEP_UP, this.step.progress)
+      return
+    }
     if (!this.busy && !this.inside) return
     const camera = this.scene.cameras.main
     for (const panel of [this.dark, this.veil])

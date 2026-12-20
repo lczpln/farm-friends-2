@@ -2,6 +2,9 @@ import { CloseCode, Deferred, Room, type Client } from '@colyseus/core'
 import {
   CollisionGrid,
   checkTravel,
+  withinDoorReach,
+  KNOCK_COOLDOWN_MS,
+  type Knocked,
   INTERIOR_MAP,
   type EnterReply,
   FARM_COMMAND,
@@ -118,7 +121,7 @@ const DANILO_STAND_REACH = 2
 const MOVED_OFF_REACH_TILES = 3
 
 export interface FarmRoomDeps {
-  friends: { areFriends(one: string, other: string): Promise<boolean> }
+  friends: { nameOf(id: string): Promise<string | null>; areFriends(one: string, other: string): Promise<boolean> }
   store: GameStore
   /** The farm maps, one per biome kind: a room plays its owner's. */
   worlds: FarmWorlds
@@ -174,6 +177,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   override state = new FarmRoomState()
 
   private ownerId = ''
+  private readonly lastKnock = new Map<string, number>()
   private farm!: FarmState
   private world!: FarmWorld
   /** The farm's own ground blockers: the map's, minus the wild pieces its owner cleared away. */
@@ -234,6 +238,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(FARM_MSG.command, (client, message) => this.onCommand(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
+    this.onMessage(TRAVEL_MSG.knock, (client, message) => this.knock(client, message))
     this.onMessage(TRAVEL_MSG.enter, (client, message) => this.enterArea(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.sky = new SkyFeed(this.deps.weather, doc.farm.world)
@@ -405,6 +410,26 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       return
     }
     if (result === 'moved') this.thefts.moved(client.sessionId, farmer)
+  }
+
+  private async knock(client: FarmClient, message: unknown): Promise<void> {
+    const seat = client.userData
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (!seat || seat.traveled || !farmer || farmer.owner || farmer.area !== MAP_ID.farm || !isRecord(message)) return
+    const door = this.map.doors.find((d) => d.name === message.door)
+    if (!door?.private || !withinDoorReach(door, farmer)) return
+    const now = this.deps.now()
+    const id = seat.auth.playerId
+    if (now - (this.lastKnock.get(id) ?? -Infinity) < KNOCK_COOLDOWN_MS) return
+    this.lastKnock.set(id, now)
+    const owner =
+      this.ownerClient()?.userData?.auth.name ?? (await this.deps.friends.nameOf(this.ownerId).catch(() => null))
+    if (!owner || !this.state.farmers.has(client.sessionId)) return
+    const notice: Knocked = { door: door.name, sessionId: client.sessionId, visitor: farmer.name, owner }
+    for (const peer of this.clients) {
+      const other = this.state.farmers.get(peer.sessionId)
+      if (other?.owner || other?.area === farmer.area) peer.send(TRAVEL_MSG.knocked, notice)
+    }
   }
 
   /** A private door changes the local grid and saved point without leaving this room. */

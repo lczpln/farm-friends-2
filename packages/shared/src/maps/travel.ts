@@ -8,6 +8,13 @@ import { isMapId, type MapId } from './mapIds'
 /** How far from a door's middle (tiles) a player may stand and still go through it. */
 export const DOOR_REACH_TILES = 1.5
 
+export const KNOCK_COOLDOWN_MS = 10_000
+
+export function withinDoorReach(door:MapDoor,at:Vec2): boolean {
+ const centre = doorCentre(door, vec2())
+ return isPointInPolygon(at.x,at.y,door.area) || Math.hypot(at.x-centre.x,at.y-centre.y)<=DOOR_REACH_TILES
+}
+
 export type TravelRefusal = 'no-door' | 'too-far' | 'no-target' | 'private'
 
 /** Where a door puts the player: the target map and the spawn there. */
@@ -31,9 +38,7 @@ export function checkTravel(
   const door = from.doors.find((d) => d.name === doorName)
   if (!door) return 'no-door'
   if (door.private && !owner) return 'private'
-  const centre = doorCentre(door, vec2())
-  const inside = isPointInPolygon(at.x, at.y, door.area)
-  if (!inside && Math.hypot(at.x - centre.x, at.y - centre.y) > DOOR_REACH_TILES) return 'too-far'
+  if (!withinDoorReach(door,at)) return 'too-far'
   if (!isMapId(door.targetMap)) return 'no-target'
   const position = targetSpawn(door.targetMap, door.targetSpawn)
   if (!position) return 'no-target'

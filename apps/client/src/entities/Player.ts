@@ -302,6 +302,15 @@ export class Player {
     this.syncSprites(false)
   }
 
+  /** Draw a step up a raised doorstep without changing the server's walkable ground point. */
+  stepOnto(x: number, y: number, progress: number): void {
+    this.sprite.setPosition(
+      Math.round(this.world.x + (x - this.world.x) * progress),
+      Math.round(this.world.y + (y - this.world.y) * progress),
+    )
+    this.shadow.follow()
+  }
+
   private syncSprites(walking: boolean): void {
     tileToWorld(this.position.x, this.position.y, this.world)
     if (!this.working) this.doll.play(walking ? CHARACTER_CYCLE.walk : CHARACTER_CYCLE.idle, this.facing)

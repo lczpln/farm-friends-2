@@ -684,6 +684,7 @@ export class FarmScene extends Phaser.Scene {
       this.ui.audio,
       this.look.lighting,
       new DebugOverlay(this, this.map),
+      (message) => this.ui.toast.show(message),
       (x, y, arrive) => this.walkTo(x, y, arrive),
     )
     this.setUpActions(session)
