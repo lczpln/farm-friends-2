@@ -10,7 +10,7 @@ export const PLACED_PIECE_FIRST_ID = 500_000
 
 /**
  * The farm map's pieces the owner may move (#257, owner 2026-12-15): the house, the well, the shipping box, the
- * mailbox and the small props. Every placed piece moves too. Never: the gate, the village sign, wild things, ground
+ * mailbox, chest (#527) and the small props. Every placed piece moves too. Never: the gate, the village sign, wild things, ground
  * details, water and the bank.
  */
 export const MOVABLE_FRAMES: ReadonlySet<string> = new Set([
@@ -18,6 +18,7 @@ export const MOVABLE_FRAMES: ReadonlySet<string> = new Set([
   'poco',
   'caixote',
   'caixa-correio',
+  'bau',
   'barril',
   'lenha',
   'balde',
@@ -106,10 +107,12 @@ export function layoutWith(layout: FarmLayout, ref: PieceRef, position: Vec2): F
  * Where a move of `piece` towards `wanted` lands: shifted by whole tiles, so the piece keeps its offset inside its
  * cell as the map has it (#257).
  */
-export function snappedPosition(piece: MapPiece, wanted: Vec2): Vec2 {
+export function snappedPosition(piece: MapPiece, wanted: Vec2, map?: GameMap): Vec2 {
+  // Anchor to the original foot. Adding and subtracting whole tiles from 14.8 can change its last bit (#527).
+  const origin = map?.pieces.find((drawn) => drawn.id === piece.id)?.position ?? piece.position
   return {
-    x: piece.position.x + Math.round(wanted.x - piece.position.x),
-    y: piece.position.y + Math.round(wanted.y - piece.position.y),
+    x: origin.x + Math.round(wanted.x - origin.x),
+    y: origin.y + Math.round(wanted.y - origin.y),
   }
 }
 

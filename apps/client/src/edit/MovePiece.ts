@@ -170,7 +170,7 @@ export class MovePiece {
       this.p.walker.panBy(-dx * speed, -dy * speed)
     }
     const delta = worldToTile(x - downX + camera.scrollX - scroll.x, y - downY + camera.scrollY - scroll.y, vec2())
-    const position = snappedPosition(m.piece, vec2(start.x + delta.x, start.y + delta.y))
+    const position = snappedPosition(m.piece, vec2(start.x + delta.x, start.y + delta.y), this.p.session.wilds.map)
     if (same(position, m.position)) return
     m.position = position
     this.check(m)

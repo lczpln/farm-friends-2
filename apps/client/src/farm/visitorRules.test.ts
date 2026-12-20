@@ -21,6 +21,7 @@ describe('what a visitor may do on a friend farm', () => {
       ACTION.ship,
       ACTION.growGarden,
       ACTION.chest,
+      ACTION.move,
       ACTION.crateBuy,
       ACTION.drawWater,
       ACTION.letters,
