@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account'
 import { weatherHourOf } from '../weather/weatherClock'
 import { HOUR_MS } from '../constants/time'
+import { shipItem, unreadPayoutReis } from '../farming/shipping'
 import { cropById } from '../items/catalogue'
 import { GROUND_TERRAIN } from '../ground/constants'
 import { Ground } from '../ground/Ground'
@@ -108,6 +109,7 @@ describe('player commands from the network', () => {
     expect(parsePlayerCommand({ type: 'ship', itemId: 'rabanete', qty: 0, quality: 0 })).toBeNull()
     expect(parsePlayerCommand({ type: 'ship', itemId: 'rabanete', qty: 1, quality: 9 })).toBeNull()
     expect(parsePlayerCommand({ type: 'tick' })).toBeNull()
+    expect(parsePlayerCommand({ type: 'announcePayout' })).toBeNull()
     expect(parsePlayerCommand({ type: 'cut', pieceId: 12, stage: 'mato' })).toEqual({ type: 'cut', pieceId: 12 })
     expect(parsePlayerCommand({ type: 'cut', pieceId: 0 })).toBeNull()
     expect(parsePlayerCommand('till')).toBeNull()
@@ -262,6 +264,28 @@ describe('server truth and client prediction', () => {
     expect(client.confirm(tick).ownCommand).toBe(false)
     expect(client.pendingCount).toBe(1)
     expect(client.state.ground.terrainOf(4, 4)).toBe(GROUND_TERRAIN.tilled)
+  })
+
+  it('keeps an in-person sale visible through reconnect and closing the receipt (#539)', () => {
+    const { server, client } = serverAndClient()
+    addItem(server.doc.inventory, 'rabanete', 3)
+    expect(shipItem(server.doc, 'rabanete', 3, 0, T0)).toBeNull()
+    client.reset(server.doc, server.ground, T0, 0)
+    const now = T0 + 24 * HOUR_MS
+    const shown = () => client.state.doc.wallet.reis - unreadPayoutReis(client.state.doc)
+    client.confirm(executeFarmCommand(server, { type: 'tick' }, now).applied)
+    expect(shown()).toBe(100)
+    client.confirm(executeFarmCommand(server, { type: 'announcePayout' }, now).applied)
+    expect(shown()).toBe(106)
+    client.reset(server.doc, server.ground, now, 0)
+    expect(client.state.doc.shipping.lastPayout).toMatchObject({ seen: false, paidInPerson: true })
+    expect(shown()).toBe(106)
+    const read = client.run({ type: 'readNote' }, now)
+    expect(shown()).toBe(106)
+    client.confirm(executeFarmCommand(server, { type: 'readNote' }, now, read.seq!).applied)
+    expect(client.state.doc.shipping.lastPayout?.seen).toBe(true)
+    expect(client.state.doc).toEqual(server.doc)
+    expect(shown()).toBe(106)
   })
 
   it('after a reconnect, drops what the server already took and keeps the rest to send again', () => {

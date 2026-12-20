@@ -66,6 +66,7 @@ export const DANILO_EMPTY_BOX = {
   boxTopAboveFoot: atDensity(10),
   shoulderAboveFoot: 26,
   boxSquash: { squash: 0.14, rebound: 0.05, downMs: 70, upMs: 90, settleMs: 80 },
+  reach: { degrees: 10, scaleY: 0.91, ms: 170 },
   heft: { scaleY: 0.97, ms: 80 },
   /** The flying items' depth over the light map (the names are higher still). */
   flightOverLightMap: 2,

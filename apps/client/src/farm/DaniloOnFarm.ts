@@ -173,7 +173,7 @@ export class DaniloOnFarm {
     this.figure = undefined
   }
 
-  /** An unread note opens once the farm is shown, unless he is here to say it himself. */
+  /** Receipts come first, once Danilo has left the farm. Only the owner has a payout. */
   private openWaitingNote(): void {
     if (!this.notesAllowed || this.note.isOpen || this.isHere) return
     const payout = this.parts.payout()
@@ -181,6 +181,9 @@ export class DaniloOnFarm {
       this.openTheftsNote()
       return
     }
+    // His farewell may still be waiting for a tap when he leaves.
+    this.box?.container.destroy()
+    this.box = undefined
     this.showPayout(payout, () => this.parts.readNote())
   }
 
@@ -188,7 +191,7 @@ export class DaniloOnFarm {
     this.parts.play(SOUND.letter, 0)
     this.note.show(payout, (coinAt) => {
       // Pay first: the coins set how the réis roll, then the read note lets the HUD count them in.
-      this.parts.pay(payout.reis, coinAt)
+      if (!payout.paidInPerson) this.parts.pay(payout.reis, coinAt)
       read()
     })
   }
@@ -233,18 +236,21 @@ export class DaniloOnFarm {
   private emptyBox(reis: number): void {
     this.unsaidPay?.remove()
     this.unsaidPay = undefined
+    const payout = this.parts.payout()
     const box = this.parts.box
     if (!box || !this.figure) {
-      this.parts.pay(reis)
+      if (payout) this.parts.pay(reis)
       return
     }
     const { body, tag } = this.figure
-    const items = (this.parts.payout()?.items ?? []).map((stack) => stack.itemId)
+    const items = (payout?.items ?? []).map((stack) => stack.itemId)
     const doneMs = emptyBoxIntoSack(
       this.scene,
       { box, body: body.sprite, foot: body.foot, tag, dust: this.parts.dust },
       items,
     )
+    // Visitors see him reach for the box but the coins belong to the owner.
+    if (!payout) return
     const foot = body.foot
     this.parts.pay(reis, this.parts.toScreen({ x: foot.x, y: foot.y - DANILO_EMPTY_BOX.shoulderAboveFoot }), doneMs)
   }

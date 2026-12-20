@@ -30,7 +30,7 @@ export function isShippingDue(doc: PlayerDoc, now: EpochMs): boolean {
   return doc.shipping.items.length > 0 && brazilDay(now) > doc.shipping.day
 }
 
-/** The player has been told of the last payout (Danilo in person, or his note read). */
+/** The player closed the last receipt. */
 export function markPayoutSeen(doc: PlayerDoc): void {
   if (doc.shipping.lastPayout) doc.shipping.lastPayout.seen = true
 }
@@ -38,7 +38,7 @@ export function markPayoutSeen(doc: PlayerDoc): void {
 /** Réis paid that the player has not been told of yet: the HUD counts them in when Danilo or his note says so. */
 export function unreadPayoutReis(doc: PlayerDoc): number {
   const payout = doc.shipping.lastPayout
-  return payout && !payout.seen ? payout.reis : 0
+  return payout && !payout.seen && !payout.paidInPerson ? payout.reis : 0
 }
 
 /** What the box will pay at midnight. */
