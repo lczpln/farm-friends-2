@@ -2,6 +2,9 @@ import { matchMaker } from '@colyseus/core'
 import { Client, type SeatReservation, type Room } from '@colyseus/sdk'
 import {
   addItem,
+  shipItem,
+  shippingValue,
+  type DaniloSaidMessage,
   countOf,
   newBarnAnimal,
   parseFarmLayout,
@@ -130,7 +133,7 @@ import {
   gateSpawnOf,
   type TrailSeatReply,
 } from '@ff2/shared'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { AccountService } from '../account/AccountService'
 import { createAuth } from '../auth/createAuth'
 import { loadAuthPlugins } from '../auth/loadAuthPlugins'
@@ -147,6 +150,7 @@ import { newDevFarmer, sendJson } from '../testing/devFarmer'
 import { createTestDatabase } from '../testing/testDatabase'
 import { attachGameRooms, type GameRooms } from './attachGameRooms'
 import { registerFarmRoomRoute } from './farmRoomRoute'
+import { SoilFeed } from './soilFeed'
 import { loadFarmWorlds, type FarmWorld, type FarmWorlds } from './farmWorld'
 import { registerMineRoomRoute } from './mineRoomRoute'
 import { loadTrailMapBuilder } from './trailMaps'
@@ -752,6 +756,54 @@ describe('farm room', () => {
         await room.leave()
       } finally {
         clockShiftMs = 0
+      }
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'keeps the midnight pickup for Danilo when the hourly soil tick runs first (#539)',
+    async () => {
+      const owner = await newFarmer('Garoa', 'Sítio do Orvalho')
+      const doc = store.getPlayer(owner.id)!
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(23)
+      const room = await joinRoom(owner.cookie)
+      const said = inbox<DaniloSaidMessage>(room, FARM_MSG.danilo)
+      room.onMessage(FARM_MSG.applied, () => {})
+      await inbox<DocMessage>(room, FARM_MSG.doc).next()
+      const weather = vi.spyOn(SoilFeed.prototype, 'weather')
+      try {
+        const now = Date.now() + clockShiftMs
+        addItem(doc.inventory, 'rabanete', 3, 0)
+        expect(shipItem(doc, 'rabanete', 3, 0, now)).toBeNull()
+        queueLetter(doc, 'cedinho', UNLOCK.galinheiro, now)
+        const value = shippingValue(doc)
+        const balance = doc.wallet.reis
+        clockShiftMs += HOUR_MS
+        // A normal command settles the newly arrived weather before the minute timer fires.
+        const hour = epochHourOf(now)
+        doc.soilHour = hour
+        weather.mockReturnValueOnce({ fromHour: hour, hours: [{ rain: false, dew: false, stretch: 0 }] })
+        room.send(FARM_MSG.command, { seq: 1, command: { type: 'readNote' } })
+        await until(() => doc.soilHour > hour)
+        expect(doc.shipping.items).toHaveLength(1)
+        expect(doc.mailbox).toHaveLength(0)
+        expect(doc.wallet.reis).toBe(balance)
+        expect((await said.next()).line).toBe('greet')
+        expect(await said.next()).toMatchObject({ line: 'paid', reis: value })
+        expect(doc.shipping.items).toHaveLength(0)
+        expect(doc.shipping.lastPayout?.seen).toBe(true)
+        expect(doc.mailbox).toHaveLength(0)
+        clockShiftMs += MINUTE_MS
+        expect((await said.next()).line).toBe('letters')
+        expect(doc.mailbox).toHaveLength(1)
+        expect(doc.wallet.reis).toBe(balance + value)
+        expect(said.count).toBe(0)
+      } finally {
+        weather.mockRestore()
+        clockShiftMs = before
+        await room.leave()
       }
     },
     TIMEOUT_MS,

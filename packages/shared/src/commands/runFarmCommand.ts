@@ -213,7 +213,7 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       touchPlayer(ctx.doc.progress, ctx.now)
       settleAnimals(ctx.doc, ctx.now)
       const built = settleBuilds(ctx.doc, ctx.now).map((build) => build.what)
-      const paid = collectShipping(ctx.doc, ctx.now)
+      const paid = command.holdShipping ? 0 : collectShipping(ctx.doc, ctx.now)
       deliverForgeOrders(ctx.doc, ctx.now)
       deliverSmelts(ctx.doc, ctx.now)
       const orders = deliverFishingOrders(ctx.doc, ctx.now)

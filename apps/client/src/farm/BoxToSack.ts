@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { REMOTE_DELAY_MS } from '../constants/net'
 import { DANILO_EMPTY_BOX } from '../constants/danilo'
 import { ICONS_KEY } from '../constants/entry'
 import { iconFrame } from '../ui/icons'
@@ -24,17 +25,31 @@ export interface BoxToSackParts {
 export function emptyBoxIntoSack(scene: Phaser.Scene, parts: BoxToSackParts, itemIds: readonly string[]): number {
   const look = DANILO_EMPTY_BOX
   const kinds = [...new Set(itemIds)].slice(0, look.maxIcons)
-  parts.dust({ x: parts.box.x, y: parts.box.y })
+  // Let the interpolated walk finish, then dip toward the box. The first item leaves at full reach.
+  const { reach } = look
+  scene.time.delayedCall(REMOTE_DELAY_MS, () => {
+    const direction = Math.sign(parts.box.x - parts.body.x)
+    scene.tweens.add({
+      targets: parts.body,
+      angle: direction * reach.degrees,
+      scaleY: parts.body.scaleY * reach.scaleY,
+      duration: reach.ms,
+      ease: 'Sine.easeInOut',
+      yoyo: true,
+    })
+  })
+  const pickupMs = REMOTE_DELAY_MS + reach.ms
   parts.tag.setAlpha(look.tagAlpha)
   const each = Math.max(1, kinds.length)
   for (let i = 0; i < each; i++) {
-    scene.time.delayedCall(i * look.everyMs, () => {
+    scene.time.delayedCall(pickupMs + i * look.everyMs, () => {
+      if (i === 0) parts.dust({ x: parts.box.x, y: parts.box.y })
       squashWithRebound(scene, parts.box)
       const itemId = kinds[i]
       if (itemId) flyToShoulder(scene, parts, itemId)
     })
   }
-  const doneMs = (each - 1) * look.everyMs + look.flight.ms
+  const doneMs = pickupMs + (each - 1) * look.everyMs + look.flight.ms
   scene.time.delayedCall(doneMs + look.tagBackAfterMs, () => parts.tag.setAlpha(1))
   return doneMs
 }

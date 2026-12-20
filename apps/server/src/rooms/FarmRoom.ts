@@ -288,7 +288,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
         moving: false,
       }),
     )
-    this.sendDoc(client, doc)
+    this.sendDoc(client, doc, true)
     if (!owner) this.tellOwner(this.state.arrumando ? VISITOR_EVENT.waiting : VISITOR_EVENT.arrived, auth.name)
   }
 
@@ -687,9 +687,10 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   }
 
   /** The player's own doc; for the owner, settled to now first (rested XP, the box at midnight). */
-  private sendDoc(client: FarmClient, doc: PlayerDoc): void {
+  private sendDoc(client: FarmClient, doc: PlayerDoc, entering = false): void {
     const owner = doc === this.farm.doc
-    if (owner) this.run(this.tick())
+    // An offline sale settles on entry. A resync on the same seat must not pay ahead of Danilo.
+    if (owner && !this.danilo?.active && (entering || !this.ensureRound())) this.run(this.tick())
     const message: DocMessage = { doc, serverTime: this.deps.now(), answeredSeq: client.userData!.lastSeq }
     client.send(FARM_MSG.doc, message)
     this.sky.join(client)
@@ -742,16 +743,22 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
    * letters go in when he reaches the mailbox (#289), not before.
    */
   private tickOwner(): void {
-    if (!this.ownerClient() || this.danilo?.active) return
+    if (!this.ownerClient() || this.ensureRound()) return
+    this.run(this.tick())
+  }
+
+  /** Start a pending round once, whichever clock gets to midnight first. */
+  private ensureRound(): boolean {
+    if (this.danilo?.active) return true
     const stops = this.dueStops()
     if (this.danilo && stops.length > 0) {
       this.daniloBringsLetters = stops.some((stop) => stop.kind === 'mailbox')
       this.danilo.start(stops)
       const index = Math.floor(this.deps.random() * DANILO_LINES.greet.length)
       this.broadcast(FARM_MSG.danilo, { line: 'greet', index, reis: 0 } satisfies DaniloSaidMessage)
-      return
+      return true
     }
-    this.run(this.tick())
+    return false
   }
 
   /** Where Danilo has something to do now: the box if it is due, the mailbox if letters are. */
@@ -827,8 +834,16 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private settleSoil(): void {
     const soil = this.soil.weather(this.farm.doc, this.deps.now())
     if (soil && (soil.hours.length > 0 || this.farm.doc.soilHour === 0)) {
-      // The farmers go with it: a storm that passed drops nothing on them (#305).
-      this.run({ type: FARM_COMMAND.tick, farmers: this.farmersNow(), soil })
+      // A new hour can reach the soil before the owner's minute timer, or while Danilo is walking.
+      // Settle the weather immediately, but let him empty the box and deliver his letters at their stops.
+      const visiting = !!this.ownerClient() && this.ensureRound()
+      this.run({
+        type: FARM_COMMAND.tick,
+        farmers: this.farmersNow(),
+        soil,
+        holdShipping: visiting,
+        holdLetters: visiting && this.daniloBringsLetters,
+      })
     }
   }
 
@@ -843,6 +858,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   // --- Views --------------------------------------------------------------------------------------------------------
 
   private refreshPlots(): void {
+    // Check the midnight crossing even if the weather service has not advanced its hour yet.
+    if (this.ownerClient()) this.ensureRound()
     this.settleSoil()
     const now = this.deps.now()
     applyTilesToGround(this.farm.ground, this.farm.doc, now)

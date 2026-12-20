@@ -210,6 +210,8 @@ export interface TickCommand {
    * (#289). Absent = delivered with the round, as for a player away.
    */
   holdLetters?: boolean
+  /** An online pickup is under way. Leave the goods for Danilo until he reaches the box. */
+  holdShipping?: boolean
   /** The weather of the hours since the farm was last settled, as the server read it for the farm's cell (#302). */
   soil?: SoilWeather
 }
