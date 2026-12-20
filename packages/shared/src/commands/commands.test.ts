@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account'
+import { weatherHourOf } from '../weather/weatherClock'
 import { HOUR_MS } from '../constants/time'
 import { cropById } from '../items/catalogue'
 import { GROUND_TERRAIN } from '../ground/constants'
@@ -8,7 +9,7 @@ import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
 import { countOf } from '../inventory/inventory'
 import { createPlayerDoc } from '../player/createPlayerDoc'
-import { tileKey, type PlayerDoc } from '../player/PlayerDoc'
+import { cloneDoc, tileKey, type PlayerDoc } from '../player/PlayerDoc'
 import { addItem } from '../inventory/inventory'
 import type { AppliedCommand } from './applied'
 import { FARM_COMMAND, parsePlayerCommand, type PlayerCommand } from './farmCommand'
@@ -49,6 +50,50 @@ const water = (u: number, v: number): PlayerCommand => ({ type: FARM_COMMAND.wat
 const harvest = (u: number, v: number): PlayerCommand => ({ type: FARM_COMMAND.harvest, u, v })
 
 describe('player commands from the network', () => {
+  it('wets only newly worked cells in the current rain, even across a garden expansion (#524)', () => {
+    const doc = newDoc()
+    doc.wallet.reis = 4000
+    doc.progress.level = 5
+    doc.tools.tiers.enxada = 1
+    doc.soilHour = weatherHourOf(T0)
+    const fieldOrigin = { u: 0, v: 0 }
+    const server = { doc, ground: new Ground(tileset, SIZE, SIZE), fieldOrigin }
+    const client = new PredictedFarm(doc, server.ground.clone(), T0, undefined, fieldOrigin)
+    const send = (command: PlayerCommand, raining = false) => {
+      const { seq } = client.run(command, T0)
+      expect(seq).not.toBeNull()
+      const actual = raining && command.type === FARM_COMMAND.till ? { ...command, rainAt: T0 } : command
+      const { applied, outcome } = executeFarmCommand(server, actual, T0, seq!)
+      expect(outcome.refusal).toBeNull()
+      client.confirm(applied)
+      expect(client.state.doc).toEqual(doc)
+    }
+    const forged = parsePlayerCommand({ type: 'till', u: 1, v: 1, rainAt: T0 })!
+    send(forged)
+    expect(server.ground.isWet(1, 1)).toBe(false)
+    const soil = { fromHour: doc.soilHour, hours: [{ rain: true, dew: false, stretch: 0 }] }
+    const tick = executeFarmCommand(server, { type: FARM_COMMAND.tick, soil }, T0)
+    client.confirm(tick.applied)
+    expect(server.ground.isWet(1, 1)).toBe(true)
+    send(till(2, 2), true)
+    expect(client.state.ground.isWet(2, 2)).toBe(true)
+    send(plant(2, 2))
+    const existing = cloneDoc(doc).tiles[tileKey(2, 2)]!
+    expect(existing.crop?.cropId).toBe('rabanete')
+    expect(existing.wetUntil).toBe(doc.tiles[tileKey(1, 1)]!.wetUntil)
+    expect(client.run(till(5, 2), T0).outcome.refusal).toBe('outside-garden')
+    send({ type: FARM_COMMAND.growGarden })
+    send(till(5, 1), true)
+    send({ type: FARM_COMMAND.till, u: 5, v: 3, area: { shape: 'line', axis: 'v' } }, true)
+    for (let v = 1; v <= 4; v++) {
+      expect(server.ground.isWet(5, v)).toBe(true)
+      expect(client.state.ground.isWet(5, v)).toBe(true)
+      expect(doc.tiles[tileKey(5, v)]!.wetUntil).toBe(existing.wetUntil)
+    }
+    expect(doc.tiles[tileKey(2, 2)]).toEqual(existing)
+    expect(doc.tools.canCharges).toBe(newDoc().tools.canCharges)
+  })
+
   it('reads well-formed commands and refuses anything else', () => {
     expect(parsePlayerCommand({ type: 'till', u: 2, v: 3 })).toEqual({ type: 'till', u: 2, v: 3 })
     expect(parsePlayerCommand({ type: 'plant', u: 2, v: 3, seedId: 'semente-alface', extra: 1 })).toEqual({

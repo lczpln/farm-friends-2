@@ -37,6 +37,8 @@ export interface FarmContext {
   /** The farm's ground, kept in step with `doc.tiles` (see applyTilesToGround). */
   ground: Ground
   now: EpochMs
+  /** The current rain fill for newly tilled cells (#524). */
+  rainAt?: EpochMs
   /** The farm's growth speed (its biome's seasons); normal speed when missing. */
   growth?: GrowthSpeed
   /** Dice for harvest quality and what cutting gives (tests pass a fixed one). */
@@ -199,7 +201,12 @@ export function tillPlot(ctx: FarmContext, u: number, v: number): FarmRefusal | 
 /** Tills a cell its checks allowed, paying nothing (the caller pays: one plot, or a whole area at once). */
 export function tillCell(ctx: FarmContext, u: number, v: number): void {
   till(ctx.ground, u, v)
-  ownTile(ctx, u, v).tilled = true
+  const tile = ownTile(ctx, u, v)
+  tile.tilled = true
+  if (ctx.rainAt !== undefined) {
+    fillPlot(tile, ctx.rainAt)
+    ctx.ground.setWater(u, v, SOIL_WATER.wet)
+  }
 }
 
 // --- Plant --------------------------------------------------------------------------------------------------------

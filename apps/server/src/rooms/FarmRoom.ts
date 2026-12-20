@@ -620,7 +620,12 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   /** `run`, with all the rules said about it (what a theft took). */
   private apply(command: FarmCommand, seq?: number, sender?: FarmClient): CommandOutcome {
     if (command.type !== FARM_COMMAND.tick) this.settleSoil()
-    const { outcome, applied } = executeFarmCommand(this.farm, command, this.deps.now(), seq, this.deps.random)
+    const now = this.deps.now()
+    if (command.type === FARM_COMMAND.till) {
+      const rainAt = this.soil.rainAt(now)
+      if (rainAt !== undefined) command = { ...command, rainAt }
+    }
+    const { outcome, applied } = executeFarmCommand(this.farm, command, now, seq, this.deps.random)
     if (outcome.refusal) return outcome
     this.deps.store.markPlayerDirty(this.ownerId)
     if (outcome.readMail) this.deps.store.archive(this.ownerId, outcome.readMail)
