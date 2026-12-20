@@ -1,0 +1,475 @@
+{
+ "id": "celeiro-porta",
+ "label": "Porta dupla do celeiro",
+ "footprint": false,
+ "groups": [
+  {
+   "id": "forma",
+   "label": "Forma",
+   "params": [
+    {
+     "id": "abrir",
+     "label": "Abrir",
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 1,
+     "default": 0
+    }
+   ]
+  }
+ ],
+ "presets": {
+  "closed": {
+   "abrir": 0
+  },
+  "open": {
+   "abrir": 1
+  }
+ },
+ "parts": [
+  {
+   "id": "portal",
+   "material": "@contorno",
+   "shape": {
+    "solid": "box",
+    "size": [
+     155,
+     171,
+     8
+    ],
+    "at": [
+     0,
+     107,
+     55
+    ]
+   }
+  },
+  {
+   "id": "batente",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     174,
+     10,
+     22
+    ],
+    "at": [
+     0,
+     195,
+     63
+    ]
+   }
+  },
+  {
+   "id": "peitoril",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     173,
+     7,
+     22
+    ],
+    "at": [
+     0,
+     24,
+     63
+    ]
+   }
+  },
+  {
+   "id": "umbral-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     176,
+     19
+    ],
+    "at": [
+     -81,
+     109,
+     64
+    ]
+   }
+  },
+  {
+   "id": "folha-1-0",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     74,
+     162,
+     8
+    ],
+    "at": [
+     -38,
+     108,
+     63
+    ]
+   },
+   "if": "$abrir==0",
+   "uvTurn": 90
+  },
+  {
+   "id": "trava-1-0--1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     74,
+     10,
+     7
+    ],
+    "at": [
+     -38,
+     37,
+     70
+    ]
+   },
+   "if": "$abrir==0"
+  },
+  {
+   "id": "cruz-1--1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     148,
+     8,
+     5
+    ],
+    "at": [
+     -38,
+     109,
+     70
+    ],
+    "rot": [
+     0,
+     0,
+     -64
+    ]
+   },
+   "if": "$abrir==0"
+  },
+  {
+   "id": "trava-1-0-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     74,
+     10,
+     7
+    ],
+    "at": [
+     -38,
+     181,
+     70
+    ]
+   },
+   "if": "$abrir==0"
+  },
+  {
+   "id": "cruz-1-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     148,
+     8,
+     5
+    ],
+    "at": [
+     -38,
+     109,
+     70
+    ],
+    "rot": [
+     0,
+     0,
+     64
+    ]
+   },
+   "if": "$abrir==0"
+  },
+  {
+   "id": "puxador-1",
+   "material": "@palha",
+   "shape": {
+    "solid": "box",
+    "size": [
+     9,
+     14,
+     6
+    ],
+    "at": [
+     -10,
+     108,
+     76
+    ]
+   },
+   "if": "$abrir==0"
+  },
+  {
+   "id": "folha-1-1",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     14,
+     162,
+     8
+    ],
+    "at": [
+     -69,
+     108,
+     63
+    ]
+   },
+   "if": "$abrir==1",
+   "uvTurn": 90
+  },
+  {
+   "id": "trava-1-1--1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     14,
+     10,
+     7
+    ],
+    "at": [
+     -69,
+     37,
+     70
+    ]
+   },
+   "if": "$abrir==1"
+  },
+  {
+   "id": "trava-1-1-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     14,
+     10,
+     7
+    ],
+    "at": [
+     -69,
+     181,
+     70
+    ]
+   },
+   "if": "$abrir==1"
+  },
+  {
+   "id": "umbral1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     176,
+     19
+    ],
+    "at": [
+     81,
+     109,
+     64
+    ]
+   }
+  },
+  {
+   "id": "folha1-0",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     74,
+     162,
+     8
+    ],
+    "at": [
+     38,
+     108,
+     63
+    ]
+   },
+   "if": "$abrir==0",
+   "uvTurn": 90
+  },
+  {
+   "id": "trava1-0--1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     74,
+     10,
+     7
+    ],
+    "at": [
+     38,
+     37,
+     70
+    ]
+   },
+   "if": "$abrir==0"
+  },
+  {
+   "id": "cruz1--1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     148,
+     8,
+     5
+    ],
+    "at": [
+     38,
+     109,
+     70
+    ],
+    "rot": [
+     0,
+     0,
+     -64
+    ]
+   },
+   "if": "$abrir==0"
+  },
+  {
+   "id": "trava1-0-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     74,
+     10,
+     7
+    ],
+    "at": [
+     38,
+     181,
+     70
+    ]
+   },
+   "if": "$abrir==0"
+  },
+  {
+   "id": "cruz1-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     148,
+     8,
+     5
+    ],
+    "at": [
+     38,
+     109,
+     70
+    ],
+    "rot": [
+     0,
+     0,
+     64
+    ]
+   },
+   "if": "$abrir==0"
+  },
+  {
+   "id": "puxador1",
+   "material": "@palha",
+   "shape": {
+    "solid": "box",
+    "size": [
+     9,
+     14,
+     6
+    ],
+    "at": [
+     10,
+     108,
+     76
+    ]
+   },
+   "if": "$abrir==0"
+  },
+  {
+   "id": "folha1-1",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     14,
+     162,
+     8
+    ],
+    "at": [
+     69,
+     108,
+     63
+    ]
+   },
+   "if": "$abrir==1",
+   "uvTurn": 90
+  },
+  {
+   "id": "trava1-1--1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     14,
+     10,
+     7
+    ],
+    "at": [
+     69,
+     37,
+     70
+    ]
+   },
+   "if": "$abrir==1"
+  },
+  {
+   "id": "trava1-1-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     14,
+     10,
+     7
+    ],
+    "at": [
+     69,
+     181,
+     70
+    ]
+   },
+   "if": "$abrir==1"
+  }
+ ],
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "This separate overlay contains only the two leaves and dark recess. The surrounding tiles, windows and stone steps are on the barn sprite."
+  },
+  {
+   "axis": "stray",
+   "why": "The one pixel at 21,90 marks the lower tip of the diagonal timber brace against the darker door. It sits inside the opaque leaf."
+  }
+ ]
+}

@@ -1,0 +1,1212 @@
+{
+ "id": "celeiro-animais",
+ "label": "Celeiro de animais",
+ "note": "Each bay adds a tile on each axis. Ground tile = 90.51 units. Keep the double door on the same origin for every size.",
+ "groups": [
+  {
+   "id": "forma",
+   "label": "Forma",
+   "params": [
+    {
+     "id": "w",
+     "label": "Largura",
+     "type": "range",
+     "min": 362,
+     "max": 543,
+     "step": 1,
+     "default": 362
+    },
+    {
+     "id": "d",
+     "label": "Fundo",
+     "type": "range",
+     "min": 272,
+     "max": 453,
+     "step": 1,
+     "default": 272
+    }
+   ]
+  }
+ ],
+ "presets": {
+  "4": {
+   "w": 362,
+   "d": 272
+  },
+  "8": {
+   "w": 453,
+   "d": 362
+  },
+  "12": {
+   "w": 543,
+   "d": 453
+  }
+ },
+ "parts": [
+  {
+   "id": "base",
+   "material": "pedra-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "$w",
+     24,
+     "$d-90"
+    ],
+    "at": [
+     0,
+     12,
+     "90-$d/2"
+    ]
+   }
+  },
+  {
+   "id": "corpo",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "$w-20",
+     183,
+     "$d-90"
+    ],
+    "at": [
+     0,
+     112,
+     "90-$d/2"
+    ]
+   },
+   "uvTurn": 90
+  },
+  {
+   "id": "cinta",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "$w",
+     16,
+     "$d-78"
+    ],
+    "at": [
+     0,
+     199,
+     "90-$d/2"
+    ]
+   }
+  },
+  {
+   "id": "pilar-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     19,
+     202,
+     18
+    ],
+    "at": [
+     "-1*($w/2-10)",
+     107,
+     45
+    ]
+   }
+  },
+  {
+   "id": "fuste-1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     19,
+     185,
+     19
+    ],
+    "at": [
+     -88,
+     108,
+     47
+    ]
+   }
+  },
+  {
+   "id": "pilar1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     19,
+     202,
+     18
+    ],
+    "at": [
+     "1*($w/2-10)",
+     107,
+     45
+    ]
+   }
+  },
+  {
+   "id": "fuste1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     19,
+     185,
+     19
+    ],
+    "at": [
+     88,
+     108,
+     47
+    ]
+   }
+  },
+  {
+   "id": "quina",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     18,
+     189,
+     18
+    ],
+    "at": [
+     "$w/2-9",
+     109,
+     "145-$d"
+    ]
+   }
+  },
+  {
+   "id": "vao",
+   "material": "@contorno",
+   "shape": {
+    "solid": "box",
+    "size": [
+     164,
+     173,
+     8
+    ],
+    "at": [
+     0,
+     109,
+     49
+    ]
+   }
+  },
+  {
+   "id": "soleira",
+   "material": "pedra-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     182,
+     20,
+     48
+    ],
+    "at": [
+     0,
+     10,
+     68
+    ]
+   }
+  },
+  {
+   "id": "soleira-baixa",
+   "material": "pedra-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     163,
+     10,
+     42
+    ],
+    "at": [
+     0,
+     5,
+     114
+    ]
+   }
+  },
+  {
+   "id": "lateralcaixa-0",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     12,
+     59,
+     52
+    ],
+    "at": [
+     "$w/2-10+0",
+     119,
+     -2
+    ]
+   }
+  },
+  {
+   "id": "lateralvidro-0",
+   "material": "@janela",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     46,
+     40
+    ],
+    "at": [
+     "$w/2-10+6",
+     119,
+     -2
+    ]
+   }
+  },
+  {
+   "id": "lateralvertical-0",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     5,
+     48,
+     5
+    ],
+    "at": [
+     "$w/2-10+10",
+     119,
+     -2
+    ]
+   }
+  },
+  {
+   "id": "lateraltravessa-0",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     5,
+     43
+    ],
+    "at": [
+     "$w/2-10+10",
+     120,
+     -2
+    ]
+   }
+  },
+  {
+   "id": "lateralpeitoril-0",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     21,
+     8,
+     59
+    ],
+    "at": [
+     "$w/2-10+6",
+     90,
+     -2
+    ]
+   }
+  },
+  {
+   "id": "lateral-0",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     13,
+     187,
+     12
+    ],
+    "at": [
+     "$w/2-6",
+     107,
+     -45
+    ]
+   }
+  },
+  {
+   "id": "lateralcaixa-1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     12,
+     59,
+     52
+    ],
+    "at": [
+     "$w/2-10+0",
+     119,
+     -87
+    ]
+   }
+  },
+  {
+   "id": "lateralvidro-1",
+   "material": "@janela",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     46,
+     40
+    ],
+    "at": [
+     "$w/2-10+6",
+     119,
+     -87
+    ]
+   }
+  },
+  {
+   "id": "lateralvertical-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     5,
+     48,
+     5
+    ],
+    "at": [
+     "$w/2-10+10",
+     119,
+     -87
+    ]
+   }
+  },
+  {
+   "id": "lateraltravessa-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     5,
+     43
+    ],
+    "at": [
+     "$w/2-10+10",
+     120,
+     -87
+    ]
+   }
+  },
+  {
+   "id": "lateralpeitoril-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     21,
+     8,
+     59
+    ],
+    "at": [
+     "$w/2-10+6",
+     90,
+     -87
+    ]
+   }
+  },
+  {
+   "id": "lateral-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     13,
+     187,
+     12
+    ],
+    "at": [
+     "$w/2-6",
+     107,
+     -130
+    ]
+   }
+  },
+  {
+   "id": "lateralcaixa-2",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     12,
+     59,
+     52
+    ],
+    "at": [
+     "$w/2-10+0",
+     119,
+     -172
+    ]
+   },
+   "if": "$d>300"
+  },
+  {
+   "id": "lateralvidro-2",
+   "material": "@janela",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     46,
+     40
+    ],
+    "at": [
+     "$w/2-10+6",
+     119,
+     -172
+    ]
+   },
+   "if": "$d>300"
+  },
+  {
+   "id": "lateralvertical-2",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     5,
+     48,
+     5
+    ],
+    "at": [
+     "$w/2-10+10",
+     119,
+     -172
+    ]
+   },
+   "if": "$d>300"
+  },
+  {
+   "id": "lateraltravessa-2",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     5,
+     43
+    ],
+    "at": [
+     "$w/2-10+10",
+     120,
+     -172
+    ]
+   },
+   "if": "$d>300"
+  },
+  {
+   "id": "lateralpeitoril-2",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     21,
+     8,
+     59
+    ],
+    "at": [
+     "$w/2-10+6",
+     90,
+     -172
+    ]
+   },
+   "if": "$d>300"
+  },
+  {
+   "id": "lateral-2",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     13,
+     187,
+     12
+    ],
+    "at": [
+     "$w/2-6",
+     107,
+     -215
+    ]
+   },
+   "if": "$d>300"
+  },
+  {
+   "id": "lateralcaixa-3",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     12,
+     59,
+     52
+    ],
+    "at": [
+     "$w/2-10+0",
+     119,
+     -257
+    ]
+   },
+   "if": "$d>390"
+  },
+  {
+   "id": "lateralvidro-3",
+   "material": "@janela",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     46,
+     40
+    ],
+    "at": [
+     "$w/2-10+6",
+     119,
+     -257
+    ]
+   },
+   "if": "$d>390"
+  },
+  {
+   "id": "lateralvertical-3",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     5,
+     48,
+     5
+    ],
+    "at": [
+     "$w/2-10+10",
+     119,
+     -257
+    ]
+   },
+   "if": "$d>390"
+  },
+  {
+   "id": "lateraltravessa-3",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     5,
+     43
+    ],
+    "at": [
+     "$w/2-10+10",
+     120,
+     -257
+    ]
+   },
+   "if": "$d>390"
+  },
+  {
+   "id": "lateralpeitoril-3",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     21,
+     8,
+     59
+    ],
+    "at": [
+     "$w/2-10+6",
+     90,
+     -257
+    ]
+   },
+   "if": "$d>390"
+  },
+  {
+   "id": "lateral-3",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     13,
+     187,
+     12
+    ],
+    "at": [
+     "$w/2-6",
+     107,
+     -300
+    ]
+   },
+   "if": "$d>390"
+  },
+  {
+   "id": "janela-1caixa",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     52,
+     59,
+     12
+    ],
+    "at": [
+     "-1*($w/4+41)",
+     114,
+     49
+    ]
+   }
+  },
+  {
+   "id": "janela-1vidro",
+   "material": "@janela",
+   "shape": {
+    "solid": "box",
+    "size": [
+     40,
+     46,
+     6
+    ],
+    "at": [
+     "-1*($w/4+41)",
+     114,
+     55
+    ]
+   }
+  },
+  {
+   "id": "janela-1vertical",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     5,
+     48,
+     5
+    ],
+    "at": [
+     "-1*($w/4+41)",
+     114,
+     59
+    ]
+   }
+  },
+  {
+   "id": "janela-1travessa",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     43,
+     5,
+     6
+    ],
+    "at": [
+     "-1*($w/4+41)",
+     115,
+     59
+    ]
+   }
+  },
+  {
+   "id": "janela-1peitoril",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     59,
+     8,
+     21
+    ],
+    "at": [
+     "-1*($w/4+41)",
+     85,
+     55
+    ]
+   }
+  },
+  {
+   "id": "rodape-1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "$w/2-94",
+     11,
+     9
+    ],
+    "at": [
+     "-1*($w/4+44)",
+     33,
+     48
+    ]
+   }
+  },
+  {
+   "id": "janela1caixa",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     52,
+     59,
+     12
+    ],
+    "at": [
+     "1*($w/4+41)",
+     114,
+     49
+    ]
+   }
+  },
+  {
+   "id": "janela1vidro",
+   "material": "@janela",
+   "shape": {
+    "solid": "box",
+    "size": [
+     40,
+     46,
+     6
+    ],
+    "at": [
+     "1*($w/4+41)",
+     114,
+     55
+    ]
+   }
+  },
+  {
+   "id": "janela1vertical",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     5,
+     48,
+     5
+    ],
+    "at": [
+     "1*($w/4+41)",
+     114,
+     59
+    ]
+   }
+  },
+  {
+   "id": "janela1travessa",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     43,
+     5,
+     6
+    ],
+    "at": [
+     "1*($w/4+41)",
+     115,
+     59
+    ]
+   }
+  },
+  {
+   "id": "janela1peitoril",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     59,
+     8,
+     21
+    ],
+    "at": [
+     "1*($w/4+41)",
+     85,
+     55
+    ]
+   }
+  },
+  {
+   "id": "rodape1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "$w/2-94",
+     11,
+     9
+    ],
+    "at": [
+     "1*($w/4+44)",
+     33,
+     48
+    ]
+   }
+  },
+  {
+   "id": "frontao",
+   "material": "tabuas",
+   "uv": "slope",
+   "shape": {
+    "solid": "roof",
+    "ridge": "z",
+    "size": [
+     "$w-20",
+     126,
+     "$d-90"
+    ],
+    "at": [
+     0,
+     199,
+     "90-$d/2"
+    ]
+   }
+  },
+  {
+   "id": "telhado-1",
+   "material": "telha",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "sqrt(($w+28)*($w+28)/4+15876)+8",
+     17,
+     "$d-36"
+    ],
+    "at": [
+     "-1*($w+28)/4",
+     277,
+     "90-$d/2"
+    ],
+    "rot": [
+     0,
+     0,
+     "1*atan2(252,$w+28)"
+    ]
+   }
+  },
+  {
+   "id": "beiral-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "sqrt(($w+28)*($w+28)/4+15876)+8",
+     19,
+     14
+    ],
+    "at": [
+     "-1*($w+28)/4",
+     271,
+     74
+    ],
+    "rot": [
+     0,
+     0,
+     "1*atan2(252,$w+28)"
+    ]
+   }
+  },
+  {
+   "id": "testeira-1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     14,
+     15,
+     "$d-38"
+    ],
+    "at": [
+     "-1*($w/2+13)",
+     207,
+     "90-$d/2"
+    ]
+   }
+  },
+  {
+   "id": "telhado1",
+   "material": "telha",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "sqrt(($w+28)*($w+28)/4+15876)+8",
+     17,
+     "$d-36"
+    ],
+    "at": [
+     "1*($w+28)/4",
+     277,
+     "90-$d/2"
+    ],
+    "rot": [
+     0,
+     0,
+     "-1*atan2(252,$w+28)"
+    ]
+   }
+  },
+  {
+   "id": "beiral1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "sqrt(($w+28)*($w+28)/4+15876)+8",
+     19,
+     14
+    ],
+    "at": [
+     "1*($w+28)/4",
+     271,
+     74
+    ],
+    "rot": [
+     0,
+     0,
+     "-1*atan2(252,$w+28)"
+    ]
+   }
+  },
+  {
+   "id": "testeira1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     14,
+     15,
+     "$d-38"
+    ],
+    "at": [
+     "1*($w/2+13)",
+     207,
+     "90-$d/2"
+    ]
+   }
+  },
+  {
+   "id": "cumeeira",
+   "material": "@telhado",
+   "shape": {
+    "solid": "box",
+    "size": [
+     25,
+     17,
+     "$d-33"
+    ],
+    "at": [
+     0,
+     341,
+     "90-$d/2"
+    ]
+   }
+  },
+  {
+   "id": "sotao",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     68,
+     61,
+     13
+    ],
+    "at": [
+     0,
+     248,
+     49
+    ]
+   }
+  },
+  {
+   "id": "sombra",
+   "material": "@contorno",
+   "shape": {
+    "solid": "box",
+    "size": [
+     53,
+     46,
+     6
+    ],
+    "at": [
+     0,
+     247,
+     58
+    ]
+   }
+  },
+  {
+   "id": "veneziana0",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     52,
+     6,
+     6
+    ],
+    "at": [
+     0,
+     235,
+     62
+    ]
+   }
+  },
+  {
+   "id": "veneziana1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     52,
+     6,
+     6
+    ],
+    "at": [
+     0,
+     247,
+     62
+    ]
+   }
+  },
+  {
+   "id": "veneziana2",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     52,
+     6,
+     6
+    ],
+    "at": [
+     0,
+     259,
+     62
+    ]
+   }
+  },
+  {
+   "id": "viga",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     215,
+     14,
+     30
+    ],
+    "at": [
+     0,
+     203,
+     63
+    ]
+   }
+  },
+  {
+   "id": "torre",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     70,
+     69,
+     68
+    ],
+    "at": [
+     0,
+     356,
+     "90-$d/2"
+    ]
+   }
+  },
+  {
+   "id": "respiradouro",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     73,
+     24,
+     71
+    ],
+    "at": [
+     0,
+     379,
+     "90-$d/2"
+    ]
+   }
+  },
+  {
+   "id": "filete",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     75,
+     5,
+     73
+    ],
+    "at": [
+     0,
+     379,
+     "90-$d/2"
+    ]
+   }
+  },
+  {
+   "id": "cobertura",
+   "material": "telha",
+   "uv": "slope",
+   "shape": {
+    "solid": "roof",
+    "ridge": "z",
+    "size": [
+     100,
+     39,
+     92
+    ],
+    "at": [
+     0,
+     391,
+     "90-$d/2"
+    ]
+   }
+  },
+  {
+   "id": "chapeu",
+   "material": "@telhado",
+   "shape": {
+    "solid": "box",
+    "size": [
+     16,
+     11,
+     98
+    ],
+    "at": [
+     0,
+     429,
+     "90-$d/2"
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "The small barn uses 17.5 tones per colour to keep the tiled ventilator, weathered plank siding and stone steps consistent across all three linked sizes."
+  }
+ ]
+}
