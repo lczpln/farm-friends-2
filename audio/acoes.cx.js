@@ -277,3 +277,10 @@ sfx("prensa", { norm: -12 },
   at(0.29, rangido(138, 94, 0.21, { cutoff: 555, vol: 0.33 })),
   noise({ color: "brown", dur: 0.49, env: [0.06, 0.19, 0.65, 0.05], filter: { type: "bp", from: 740, to: 310, q: 1.6 }, vol: 0.75, seed: 840 }),
   at(0.46, caixaOca(161, { vol: 0.22 })), at(0.51, toc(310, { vol: 0.4, seed: 841 })))
+
+// Dawn irrigation: a hollow bamboo rush, then two drops as the flow subsides.
+sfx("bica_agua", { norm: -17 },
+  noise({ color: "pink", dur: 1.19, env: [0.09, 0.5, 0.75, 0.24], filter: { type: "bp", from: 770, to: 1400, q: 0.85 }, vol: 0.6, seed: 2791 }),
+  noise({ color: "pink", dur: 1, env: [0.12, 0.3, 0.7, 0.22], filter: { type: "bp", cutoff: 385, q: 5 }, vol: 0.8, seed: 2792 }),
+  espalhar(34, 1.13, 2793, (r) => bolha(310 + r() * 560, { up: 1.25 + r() * 0.35, vol: 0.05 + r() * 0.12 })),
+  at(1.21, bolha(485, { vol: 0.12 })), at(1.39, bolha(630, { vol: 0.075 })))

@@ -144,6 +144,15 @@
         "audio/sfx/bau_fechar.m4a"
       ]
     },
+    "bica_agua": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/bica_agua.ogg",
+        "audio/sfx/bica_agua.m4a"
+      ]
+    },
     "bicar_1": {
       "kind": "sfx",
       "loop": false,
@@ -618,6 +627,15 @@
       "urls": [
         "audio/sfx/espirro.ogg",
         "audio/sfx/espirro.m4a"
+      ]
+    },
+    "estufa": {
+      "kind": "sfx",
+      "loop": true,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/estufa.ogg",
+        "audio/sfx/estufa.m4a"
       ]
     },
     "fala_feirante_1": {
@@ -1821,6 +1839,15 @@
       "urls": [
         "audio/sfx/sapos_loop.ogg",
         "audio/sfx/sapos_loop.m4a"
+      ]
+    },
+    "selo": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/selo.ogg",
+        "audio/sfx/selo.m4a"
       ]
     },
     "serrote": {

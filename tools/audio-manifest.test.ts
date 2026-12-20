@@ -66,6 +66,12 @@ describe('audio manifest rules', () => {
 describe('exported audio (pnpm audio:export)', () => {
   const manifest = JSON.parse(readFileSync(join(ASSETS, 'audio/manifest.json'), 'utf8')) as AudioManifest
 
+  it('loops only the greenhouse bed among the repair sounds', () => {
+    expect(manifest.sounds.bica_agua).toMatchObject({ bus: 'sfx', loop: false })
+    expect(manifest.sounds.selo).toMatchObject({ bus: 'ui', loop: false })
+    expect(manifest.sounds.estufa).toMatchObject({ bus: 'ambience', loop: true })
+  })
+
   it('ships the mixer bus selected for each sound', () => {
     for (const [id, entry] of Object.entries(manifest.sounds)) {
       expect(entry.bus, id).toBe(busOf(id, entry.kind))

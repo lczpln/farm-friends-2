@@ -42,6 +42,7 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 | `ui_tecido` | Character screen: a clothing or hair option changes (cloth swish) | v1 |
 | `ui_dado` | Character screen: the dice draws a random look (dice roll) | v1 |
 | `obra_pronta` | Scaffold becomes a finished building or workbench finishes a machine (#240), −10 dBFS | v1 |
+| `selo` | Unlock seal appears (#274), paper pop and a short bell, UI −12 dBFS | v1 |
 | `notificacao` | Toast: letter arrived, dog barked at home, friend visit | v1 |
 | `moeda` / `venda` / `compra` | One coin / sale at Tia Lurdinha / purchase | v1 |
 | `item_pegar` | Item to inventory | v1 |
@@ -103,6 +104,7 @@ The landing stays below harvest (`colher`, -10 dBFS). Reuse `ui_negado` for a re
 | `borrifar` | Tia Lurdinha's spray | v1 |
 | `muda_plantar` | Plant a sapling (trees regrow) | v1 |
 | `bicar_1..2` | Hens eating at the coop feeder (#204), at most once every 300 ms across all hens, −14 dBFS | v1 |
+| `bica_agua` | Bamboo irrigation at 05:00 (#277), once per watering, SFX −17 dBFS | v1 |
 | `moedor` | Grinding corn or grass into feed (#204), two turns per grind, −12 dBFS | v1 |
 | `ordenhar_1..2` | Milk hitting the bucket on each `jato` (#238), −17 dBFS | v1 |
 | `prensa` | Cheese press at start and when cheese is ready (#246), −12 dBFS | v1 |
@@ -216,6 +218,7 @@ played one at a time at a random wait from the place's call set.
 | Id | Content | Status |
 |---|---|---|
 | `amb_rio` | Water flowing, frogs | v2 |
+| `estufa` | Greenhouse interior (#276), warm air and quiet drips under farm music, ambience loop −20 dBFS | v1 |
 | `amb_mata` | Leaves, cicadas, a woodpecker knock | v2 |
 | `amb_serra` | Open wind, a far hawk | v2 |
 | `amb_campo` | Cicadas, dry breeze, a seriema-like far call | v2 |
