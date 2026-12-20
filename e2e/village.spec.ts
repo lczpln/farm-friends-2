@@ -1,3 +1,4 @@
+import { villageStretchBiome } from '@ff2/shared'
 import { expect, type Page } from '@playwright/test'
 import {
   BY_THE_MAILBOX,
@@ -14,7 +15,7 @@ import {
   TRAIL_VILLAGE_DOOR,
   walkTo,
 } from './game'
-import { test } from './online'
+import { signUp, test } from './online'
 
 /** The farm gate (maps/farm.tmj door "porteira") and the village gate (maps/vila.tmj, inside its forest border). */
 const FARM_GATE = { near: [12, 33], door: [12, 35.5] } as const
@@ -32,12 +33,14 @@ const VILLAGE_TRIP_PEAK_MB = 600
 const HOME_AGAIN_SLACK_MB = 10
 
 test('online: the farm gate leads out to the trail, its road to one shared village, the game reopens there, and back home', async ({
+  page,
   newFarmer,
 }) => {
   // Lu makes the full round trip, including a reload in the shared village.
   test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
   const tag = Math.random().toString(36).slice(2, 6)
-  const lu = await newFarmer(`Lu${tag}`, `Sitio Lu ${tag}`)
+  // Stay on the village's stretch so both trips use real gates without crossing random extra biomes.
+  const lu = await signUp(page, `Lu${tag}`, `Sitio Lu ${tag}`, villageStretchBiome())
   await lu.setViewportSize(TRAVELLER_VIEWPORT)
   const luErrors = await openGame(lu, startingAt(FARM_GATE.near[0], FARM_GATE.near[1]))
 
@@ -57,7 +60,7 @@ test('online: the farm gate leads out to the trail, its road to one shared villa
   await expect.poll(() => lu.evaluate(() => window.__ff2entry!.hen())).toBeNull()
 
   // Tap the trunk of the pine at (28, 38) in vila.tmj. Village trees are scenery (#458).
-  await walkTo(lu, 31, 38)
+  await walkTo(lu, 36, 40)
   await readyAfterWalk(lu)
   const pine = await lu.evaluate(() => window.__ff2world!.tileToPage(27, 37))
   await lu.mouse.click(pine.x, pine.y)

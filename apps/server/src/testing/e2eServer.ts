@@ -1,4 +1,6 @@
-import { MAP_ID, MAP_SPAWN } from '@ff2/shared'
+import { BIOMES, MAP_ID, MAP_SPAWN } from '@ff2/shared'
+import { AccountService } from '../account/AccountService'
+import { loadFarmSpawn } from '../farmSpawn'
 import { HTTP_STATUS } from '../http/httpErrors'
 import { registerWithSession } from '../http/sessionScope'
 import { ENV, loadServerConfig } from '../config/env'
@@ -13,14 +15,33 @@ import { createTestDatabase } from './testDatabase'
 async function main(): Promise<void> {
   const { db, close } = await createTestDatabase()
   const config = loadServerConfig({ ...process.env, [ENV.databaseUrl]: 'pglite://memory', [ENV.devLogin]: '1' })
+  const spawn = await loadFarmSpawn()
   const server = await startGameServer(
     db,
     config,
     (error) => console.error('[e2e-server]', error),
     (http, auth, store, maps) => {
-      // Only Playwright, never pnpm dev. Seed the signed-in farmer at the real village gate before opening the game.
+      // Only Playwright, never pnpm dev.
       if (process.env.FF2_PLAYWRIGHT !== '1') return
+      // Use real onboarding with a fixed biome roll, shared per biome so concurrent placements see each other.
+      const accounts = new Map(
+        BIOMES.map(
+          (biome, index) =>
+            [biome, new AccountService({ db, store, spawn, random01: () => (index + 0.5) / BIOMES.length })] as const,
+        ),
+      )
       registerWithSession(http, auth, (scope) => {
+        scope.post<{ Body: { name: string; biome: (typeof BIOMES)[number] } }>(
+          '/api/e2e/farm',
+          async (request, reply) => {
+            const service = accounts.get(request.body.biome)
+            if (!service) return reply.status(HTTP_STATUS.badRequest).send()
+            const result = await service.createFarm(request.userId, request.body.name)
+            if (!result.ok) return reply.status(HTTP_STATUS.conflict).send(result.refusal)
+            return reply.status(HTTP_STATUS.created).send(result.value)
+          },
+        )
+        // Seed the signed-in farmer at the real village gate before opening the game.
         scope.post('/api/e2e/village', async (request, reply) => {
           const doc = store.getPlayer(request.userId)
           if (doc?.location.mapId !== MAP_ID.farm || doc.progress.seenAt !== undefined)
