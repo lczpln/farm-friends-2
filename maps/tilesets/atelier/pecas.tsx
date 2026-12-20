@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.10.2" name="pecas" tilewidth="440" tileheight="732" tilecount="359" columns="0" objectalignment="center">
+<tileset version="1.10" tiledversion="1.10.2" name="pecas" tilewidth="600" tileheight="732" tilecount="375" columns="0" objectalignment="center">
  <grid orientation="orthogonal" width="1" height="1"/>
  <tile id="0">
   <properties>
@@ -1456,6 +1456,29 @@
  </tile>
  <tile id="141">
   <properties>
+   <property name="piece" value="comedouro"/>
+   <property name="frame" value="comedouro"/>
+  </properties>
+  <image source="pecas/comedouro.png" width="42" height="46"/>
+ </tile>
+ <tile id="142">
+  <properties>
+   <property name="piece" value="comedouro"/>
+   <property name="variant" value="empty"/>
+   <property name="frame" value="comedouro_empty"/>
+  </properties>
+  <image source="pecas/comedouro.png" width="42" height="46"/>
+ </tile>
+ <tile id="143">
+  <properties>
+   <property name="piece" value="comedouro"/>
+   <property name="variant" value="full"/>
+   <property name="frame" value="comedouro_full"/>
+  </properties>
+  <image source="pecas/comedouro_full.png" width="42" height="46"/>
+ </tile>
+ <tile id="144">
+  <properties>
    <property name="piece" value="coreto"/>
    <property name="frame" value="coreto"/>
   </properties>
@@ -1466,7 +1489,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="142">
+ <tile id="145">
   <properties>
    <property name="piece" value="coreto"/>
    <property name="variant" value="Restaurado"/>
@@ -1479,7 +1502,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="143">
+ <tile id="146">
   <properties>
    <property name="piece" value="coreto"/>
    <property name="variant" value="Ruina"/>
@@ -1492,14 +1515,14 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="144">
+ <tile id="147">
   <properties>
    <property name="piece" value="couve"/>
    <property name="frame" value="couve"/>
   </properties>
   <image source="pecas/couve.png" width="32" height="46"/>
  </tile>
- <tile id="145">
+ <tile id="148">
   <properties>
    <property name="piece" value="couve"/>
    <property name="variant" value="Semente"/>
@@ -1507,7 +1530,7 @@
   </properties>
   <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
- <tile id="146">
+ <tile id="149">
   <properties>
    <property name="piece" value="couve"/>
    <property name="variant" value="Broto"/>
@@ -1515,7 +1538,7 @@
   </properties>
   <image source="pecas/couve_broto.png" width="14" height="20"/>
  </tile>
- <tile id="147">
+ <tile id="150">
   <properties>
    <property name="piece" value="couve"/>
    <property name="variant" value="Jovem"/>
@@ -1523,7 +1546,7 @@
   </properties>
   <image source="pecas/couve_jovem.png" width="22" height="34"/>
  </tile>
- <tile id="148">
+ <tile id="151">
   <properties>
    <property name="piece" value="couve"/>
    <property name="variant" value="Maduro"/>
@@ -1531,7 +1554,7 @@
   </properties>
   <image source="pecas/couve.png" width="32" height="46"/>
  </tile>
- <tile id="149">
+ <tile id="152">
   <properties>
    <property name="piece" value="engenho"/>
    <property name="frame" value="engenho"/>
@@ -1543,7 +1566,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="150">
+ <tile id="153">
   <properties>
    <property name="piece" value="engenho"/>
    <property name="variant" value="Quebrada"/>
@@ -1556,7 +1579,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="151">
+ <tile id="154">
   <properties>
    <property name="piece" value="enxada"/>
    <property name="frame" value="enxada"/>
@@ -1568,7 +1591,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="152">
+ <tile id="155">
   <properties>
    <property name="piece" value="espantalho-enfeitado"/>
    <property name="frame" value="espantalho-enfeitado"/>
@@ -1580,7 +1603,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="153">
+ <tile id="156">
   <properties>
    <property name="piece" value="estacao"/>
    <property name="frame" value="estacao"/>
@@ -1592,7 +1615,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="154">
+ <tile id="157">
   <properties>
    <property name="piece" value="estacao"/>
    <property name="variant" value="Nivel 2"/>
@@ -1605,7 +1628,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="155">
+ <tile id="158">
   <properties>
    <property name="piece" value="estacao"/>
    <property name="variant" value="Nivel 3"/>
@@ -1618,14 +1641,14 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="156">
+ <tile id="159">
   <properties>
    <property name="piece" value="esteira-cobertor"/>
    <property name="frame" value="esteira-cobertor"/>
   </properties>
   <image source="pecas/esteira-cobertor.png" width="78" height="44"/>
  </tile>
- <tile id="157">
+ <tile id="160">
   <properties>
    <property name="piece" value="esteira-cobertor"/>
    <property name="variant" value="Recolhido"/>
@@ -1633,7 +1656,7 @@
   </properties>
   <image source="pecas/esteira-cobertor_recolhido.png" width="78" height="40"/>
  </tile>
- <tile id="158">
+ <tile id="161">
   <properties>
    <property name="piece" value="esteira"/>
    <property name="frame" value="esteira"/>
@@ -1645,7 +1668,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="159">
+ <tile id="162">
   <properties>
    <property name="piece" value="estufa"/>
    <property name="frame" value="estufa"/>
@@ -1657,7 +1680,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="160">
+ <tile id="163">
   <properties>
    <property name="piece" value="estufa"/>
    <property name="variant" value="Restaurada"/>
@@ -1670,7 +1693,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="161">
+ <tile id="164">
   <properties>
    <property name="piece" value="estufa"/>
    <property name="variant" value="Quebrada"/>
@@ -1683,7 +1706,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="162">
+ <tile id="165">
   <properties>
    <property name="piece" value="fardo-de-feno"/>
    <property name="frame" value="fardo-de-feno"/>
@@ -1695,14 +1718,14 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="163">
+ <tile id="166">
   <properties>
    <property name="piece" value="feijao"/>
    <property name="frame" value="feijao"/>
   </properties>
   <image source="pecas/feijao.png" width="28" height="76"/>
  </tile>
- <tile id="164">
+ <tile id="167">
   <properties>
    <property name="piece" value="feijao"/>
    <property name="variant" value="Semente"/>
@@ -1710,7 +1733,7 @@
   </properties>
   <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
- <tile id="165">
+ <tile id="168">
   <properties>
    <property name="piece" value="feijao"/>
    <property name="variant" value="Broto"/>
@@ -1718,7 +1741,7 @@
   </properties>
   <image source="pecas/feijao_broto.png" width="14" height="26"/>
  </tile>
- <tile id="166">
+ <tile id="169">
   <properties>
    <property name="piece" value="feijao"/>
    <property name="variant" value="Jovem"/>
@@ -1726,7 +1749,7 @@
   </properties>
   <image source="pecas/feijao_jovem.png" width="22" height="60"/>
  </tile>
- <tile id="167">
+ <tile id="170">
   <properties>
    <property name="piece" value="feijao"/>
    <property name="variant" value="Flor"/>
@@ -1734,7 +1757,7 @@
   </properties>
   <image source="pecas/feijao_flor.png" width="26" height="72"/>
  </tile>
- <tile id="168">
+ <tile id="171">
   <properties>
    <property name="piece" value="feijao"/>
    <property name="variant" value="Maduro"/>
@@ -1742,7 +1765,7 @@
   </properties>
   <image source="pecas/feijao.png" width="28" height="76"/>
  </tile>
- <tile id="169">
+ <tile id="172">
   <properties>
    <property name="piece" value="feixe"/>
    <property name="frame" value="feixe"/>
@@ -1754,7 +1777,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="170">
+ <tile id="173">
   <properties>
    <property name="piece" value="filtro-de-barro"/>
    <property name="frame" value="filtro-de-barro"/>
@@ -1766,21 +1789,21 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="171">
+ <tile id="174">
   <properties>
    <property name="piece" value="fitas-do-bonfim"/>
    <property name="frame" value="fitas-do-bonfim"/>
   </properties>
   <image source="pecas/fitas-do-bonfim.png" width="50" height="88"/>
  </tile>
- <tile id="172">
+ <tile id="175">
   <properties>
    <property name="piece" value="florzinhas"/>
    <property name="frame" value="florzinhas"/>
   </properties>
   <image source="pecas/florzinhas.png" width="14" height="22"/>
  </tile>
- <tile id="173">
+ <tile id="176">
   <properties>
    <property name="piece" value="florzinhas"/>
    <property name="variant" value="P"/>
@@ -1788,7 +1811,7 @@
   </properties>
   <image source="pecas/florzinhas_p.png" width="8" height="16"/>
  </tile>
- <tile id="174">
+ <tile id="177">
   <properties>
    <property name="piece" value="florzinhas"/>
    <property name="variant" value="M"/>
@@ -1796,7 +1819,7 @@
   </properties>
   <image source="pecas/florzinhas.png" width="14" height="22"/>
  </tile>
- <tile id="175">
+ <tile id="178">
   <properties>
    <property name="piece" value="florzinhas"/>
    <property name="variant" value="G"/>
@@ -1804,7 +1827,7 @@
   </properties>
   <image source="pecas/florzinhas_g.png" width="20" height="30"/>
  </tile>
- <tile id="176">
+ <tile id="179">
   <properties>
    <property name="piece" value="fogueira"/>
    <property name="frame" value="fogueira"/>
@@ -1816,7 +1839,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="177">
+ <tile id="180">
   <properties>
    <property name="piece" value="fonte"/>
    <property name="frame" value="fonte"/>
@@ -1828,7 +1851,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="178">
+ <tile id="181">
   <properties>
    <property name="piece" value="forja"/>
    <property name="frame" value="forja"/>
@@ -1840,7 +1863,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="179">
+ <tile id="182">
   <properties>
    <property name="piece" value="forno"/>
    <property name="frame" value="forno"/>
@@ -1852,7 +1875,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="180">
+ <tile id="183">
   <properties>
    <property name="piece" value="forno"/>
    <property name="variant" value="Quebrada"/>
@@ -1865,14 +1888,76 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="181">
+ <tile id="184">
+  <properties>
+   <property name="piece" value="galinheiro-chao"/>
+   <property name="frame" value="galinheiro-chao"/>
+  </properties>
+  <image source="pecas/galinheiro-chao.png" width="354" height="196"/>
+ </tile>
+ <tile id="185">
+  <properties>
+   <property name="piece" value="galinheiro-chao"/>
+   <property name="variant" value="4"/>
+   <property name="frame" value="galinheiro-chao_4"/>
+  </properties>
+  <image source="pecas/galinheiro-chao.png" width="354" height="196"/>
+ </tile>
+ <tile id="186">
+  <properties>
+   <property name="piece" value="galinheiro-chao"/>
+   <property name="variant" value="8"/>
+   <property name="frame" value="galinheiro-chao_8"/>
+  </properties>
+  <image source="pecas/galinheiro-chao_8.png" width="450" height="242"/>
+ </tile>
+ <tile id="187">
+  <properties>
+   <property name="piece" value="galinheiro-chao"/>
+   <property name="variant" value="12"/>
+   <property name="frame" value="galinheiro-chao_12"/>
+  </properties>
+  <image source="pecas/galinheiro-chao_12.png" width="546" height="290"/>
+ </tile>
+ <tile id="188">
+  <properties>
+   <property name="piece" value="galinheiro-parede"/>
+   <property name="frame" value="galinheiro-parede"/>
+  </properties>
+  <image source="pecas/galinheiro-parede.png" width="406" height="318"/>
+ </tile>
+ <tile id="189">
+  <properties>
+   <property name="piece" value="galinheiro-parede"/>
+   <property name="variant" value="4"/>
+   <property name="frame" value="galinheiro-parede_4"/>
+  </properties>
+  <image source="pecas/galinheiro-parede.png" width="406" height="318"/>
+ </tile>
+ <tile id="190">
+  <properties>
+   <property name="piece" value="galinheiro-parede"/>
+   <property name="variant" value="8"/>
+   <property name="frame" value="galinheiro-parede_8"/>
+  </properties>
+  <image source="pecas/galinheiro-parede_8.png" width="504" height="366"/>
+ </tile>
+ <tile id="191">
+  <properties>
+   <property name="piece" value="galinheiro-parede"/>
+   <property name="variant" value="12"/>
+   <property name="frame" value="galinheiro-parede_12"/>
+  </properties>
+  <image source="pecas/galinheiro-parede_12.png" width="600" height="414"/>
+ </tile>
+ <tile id="192">
   <properties>
    <property name="piece" value="galinheiro-porta"/>
    <property name="frame" value="galinheiro-porta"/>
   </properties>
   <image source="pecas/galinheiro-porta.png" width="90" height="124"/>
  </tile>
- <tile id="182">
+ <tile id="193">
   <properties>
    <property name="piece" value="galinheiro-porta"/>
    <property name="variant" value="closed"/>
@@ -1880,7 +1965,7 @@
   </properties>
   <image source="pecas/galinheiro-porta.png" width="90" height="124"/>
  </tile>
- <tile id="183">
+ <tile id="194">
   <properties>
    <property name="piece" value="galinheiro-porta"/>
    <property name="variant" value="open"/>
@@ -1888,7 +1973,14 @@
   </properties>
   <image source="pecas/galinheiro-porta_open.png" width="90" height="124"/>
  </tile>
- <tile id="184">
+ <tile id="195">
+  <properties>
+   <property name="piece" value="galinheiro-soleira"/>
+   <property name="frame" value="galinheiro-soleira"/>
+  </properties>
+  <image source="pecas/galinheiro-soleira.png" width="66" height="50"/>
+ </tile>
+ <tile id="196">
   <properties>
    <property name="piece" value="galinheiro"/>
    <property name="frame" value="galinheiro"/>
@@ -1900,7 +1992,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="185">
+ <tile id="197">
   <properties>
    <property name="piece" value="galinheiro"/>
    <property name="variant" value="4"/>
@@ -1913,7 +2005,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="186">
+ <tile id="198">
   <properties>
    <property name="piece" value="galinheiro"/>
    <property name="variant" value="8"/>
@@ -1926,7 +2018,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="187">
+ <tile id="199">
   <properties>
    <property name="piece" value="galinheiro"/>
    <property name="variant" value="12"/>
@@ -1939,7 +2031,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="188">
+ <tile id="200">
   <properties>
    <property name="piece" value="galo-cata-vento"/>
    <property name="frame" value="galo-cata-vento"/>
@@ -1951,7 +2043,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="189">
+ <tile id="201">
   <properties>
    <property name="piece" value="galo-de-barro"/>
    <property name="frame" value="galo-de-barro"/>
@@ -1963,7 +2055,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="190">
+ <tile id="202">
   <properties>
    <property name="piece" value="gazebo"/>
    <property name="frame" value="gazebo"/>
@@ -1975,14 +2067,14 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="191">
+ <tile id="203">
   <properties>
    <property name="piece" value="girassol"/>
    <property name="frame" value="girassol"/>
   </properties>
   <image source="pecas/girassol.png" width="30" height="128"/>
  </tile>
- <tile id="192">
+ <tile id="204">
   <properties>
    <property name="piece" value="girassol"/>
    <property name="variant" value="Semente"/>
@@ -1990,7 +2082,7 @@
   </properties>
   <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
- <tile id="193">
+ <tile id="205">
   <properties>
    <property name="piece" value="girassol"/>
    <property name="variant" value="Broto"/>
@@ -1998,7 +2090,7 @@
   </properties>
   <image source="pecas/abobora_broto.png" width="14" height="20"/>
  </tile>
- <tile id="194">
+ <tile id="206">
   <properties>
    <property name="piece" value="girassol"/>
    <property name="variant" value="Jovem"/>
@@ -2006,7 +2098,7 @@
   </properties>
   <image source="pecas/girassol_jovem.png" width="26" height="56"/>
  </tile>
- <tile id="195">
+ <tile id="207">
   <properties>
    <property name="piece" value="girassol"/>
    <property name="variant" value="Botão"/>
@@ -2014,7 +2106,7 @@
   </properties>
   <image source="pecas/girassol_botao.png" width="30" height="96"/>
  </tile>
- <tile id="196">
+ <tile id="208">
   <properties>
    <property name="piece" value="girassol"/>
    <property name="variant" value="Maduro"/>
@@ -2022,14 +2114,14 @@
   </properties>
   <image source="pecas/girassol.png" width="30" height="128"/>
  </tile>
- <tile id="197">
+ <tile id="209">
   <properties>
    <property name="piece" value="gravetos"/>
    <property name="frame" value="gravetos"/>
   </properties>
   <image source="pecas/gravetos.png" width="28" height="38"/>
  </tile>
- <tile id="198">
+ <tile id="210">
   <properties>
    <property name="piece" value="guirlanda"/>
    <property name="frame" value="guirlanda"/>
@@ -2041,7 +2133,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="199">
+ <tile id="211">
   <properties>
    <property name="piece" value="ipe-amarelo"/>
    <property name="frame" value="ipe-amarelo"/>
@@ -2053,7 +2145,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="200">
+ <tile id="212">
   <properties>
    <property name="piece" value="ipe-amarelo"/>
    <property name="variant" value="Verde"/>
@@ -2066,7 +2158,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="201">
+ <tile id="213">
   <properties>
    <property name="piece" value="ipe-amarelo"/>
    <property name="variant" value="Florido"/>
@@ -2079,7 +2171,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="202">
+ <tile id="214">
   <properties>
    <property name="piece" value="jabuticabeira"/>
    <property name="frame" value="jabuticabeira"/>
@@ -2091,7 +2183,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="203">
+ <tile id="215">
   <properties>
    <property name="piece" value="jabuticabeira"/>
    <property name="variant" value="Muda"/>
@@ -2104,7 +2196,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="204">
+ <tile id="216">
   <properties>
    <property name="piece" value="jabuticabeira"/>
    <property name="variant" value="Jovem"/>
@@ -2117,7 +2209,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="205">
+ <tile id="217">
   <properties>
    <property name="piece" value="jabuticabeira"/>
    <property name="variant" value="Adulta"/>
@@ -2130,7 +2222,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="206">
+ <tile id="218">
   <properties>
    <property name="piece" value="jabuticabeira"/>
    <property name="variant" value="Flor"/>
@@ -2143,7 +2235,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="207">
+ <tile id="219">
   <properties>
    <property name="piece" value="jabuticabeira"/>
    <property name="variant" value="Com fruta"/>
@@ -2156,21 +2248,21 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="208">
+ <tile id="220">
   <properties>
    <property name="piece" value="janela"/>
    <property name="frame" value="janela"/>
   </properties>
   <image source="pecas/janela.png" width="92" height="152"/>
  </tile>
- <tile id="209">
+ <tile id="221">
   <properties>
    <property name="piece" value="lagoa"/>
    <property name="frame" value="lagoa"/>
   </properties>
   <image source="pecas/lagoa.png" width="130" height="64"/>
  </tile>
- <tile id="210">
+ <tile id="222">
   <properties>
    <property name="piece" value="lagoinha-com-patos"/>
    <property name="frame" value="lagoinha-com-patos"/>
@@ -2182,7 +2274,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="211">
+ <tile id="223">
   <properties>
    <property name="piece" value="lampiao"/>
    <property name="frame" value="lampiao"/>
@@ -2194,7 +2286,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="212">
+ <tile id="224">
   <properties>
    <property name="piece" value="lanterna-de-papel"/>
    <property name="frame" value="lanterna-de-papel"/>
@@ -2206,7 +2298,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="213">
+ <tile id="225">
   <properties>
    <property name="piece" value="laranjeira"/>
    <property name="frame" value="laranjeira"/>
@@ -2218,7 +2310,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="214">
+ <tile id="226">
   <properties>
    <property name="piece" value="laranjeira"/>
    <property name="variant" value="Muda"/>
@@ -2231,7 +2323,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="215">
+ <tile id="227">
   <properties>
    <property name="piece" value="laranjeira"/>
    <property name="variant" value="Jovem"/>
@@ -2244,7 +2336,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="216">
+ <tile id="228">
   <properties>
    <property name="piece" value="laranjeira"/>
    <property name="variant" value="Adulta"/>
@@ -2257,7 +2349,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="217">
+ <tile id="229">
   <properties>
    <property name="piece" value="laranjeira"/>
    <property name="variant" value="Flor"/>
@@ -2270,7 +2362,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="218">
+ <tile id="230">
   <properties>
    <property name="piece" value="laranjeira"/>
    <property name="variant" value="Com fruta"/>
@@ -2283,7 +2375,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="219">
+ <tile id="231">
   <properties>
    <property name="piece" value="lenha"/>
    <property name="frame" value="lenha"/>
@@ -2295,14 +2387,14 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="220">
+ <tile id="232">
   <properties>
    <property name="piece" value="mandioca"/>
    <property name="frame" value="mandioca"/>
   </properties>
   <image source="pecas/mandioca.png" width="52" height="116"/>
  </tile>
- <tile id="221">
+ <tile id="233">
   <properties>
    <property name="piece" value="mandioca"/>
    <property name="variant" value="Maniva"/>
@@ -2310,7 +2402,7 @@
   </properties>
   <image source="pecas/mandioca_maniva.png" width="20" height="16"/>
  </tile>
- <tile id="222">
+ <tile id="234">
   <properties>
    <property name="piece" value="mandioca"/>
    <property name="variant" value="Broto"/>
@@ -2318,7 +2410,7 @@
   </properties>
   <image source="pecas/mandioca_broto.png" width="18" height="24"/>
  </tile>
- <tile id="223">
+ <tile id="235">
   <properties>
    <property name="piece" value="mandioca"/>
    <property name="variant" value="Jovem"/>
@@ -2326,7 +2418,7 @@
   </properties>
   <image source="pecas/mandioca_jovem.png" width="26" height="58"/>
  </tile>
- <tile id="224">
+ <tile id="236">
   <properties>
    <property name="piece" value="mandioca"/>
    <property name="variant" value="Crescida"/>
@@ -2334,7 +2426,7 @@
   </properties>
   <image source="pecas/mandioca_crescida.png" width="46" height="96"/>
  </tile>
- <tile id="225">
+ <tile id="237">
   <properties>
    <property name="piece" value="mandioca"/>
    <property name="variant" value="Madura"/>
@@ -2342,7 +2434,7 @@
   </properties>
   <image source="pecas/mandioca.png" width="52" height="116"/>
  </tile>
- <tile id="226">
+ <tile id="238">
   <properties>
    <property name="piece" value="mangueira"/>
    <property name="frame" value="mangueira"/>
@@ -2354,7 +2446,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="227">
+ <tile id="239">
   <properties>
    <property name="piece" value="mangueira"/>
    <property name="variant" value="Muda"/>
@@ -2367,7 +2459,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="228">
+ <tile id="240">
   <properties>
    <property name="piece" value="mangueira"/>
    <property name="variant" value="Jovem"/>
@@ -2380,7 +2472,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="229">
+ <tile id="241">
   <properties>
    <property name="piece" value="mangueira"/>
    <property name="variant" value="Adulta"/>
@@ -2393,7 +2485,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="230">
+ <tile id="242">
   <properties>
    <property name="piece" value="mangueira"/>
    <property name="variant" value="Flor"/>
@@ -2406,7 +2498,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="231">
+ <tile id="243">
   <properties>
    <property name="piece" value="mangueira"/>
    <property name="variant" value="Com fruta"/>
@@ -2419,21 +2511,21 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="232">
+ <tile id="244">
   <properties>
    <property name="piece" value="mato"/>
    <property name="frame" value="mato"/>
   </properties>
   <image source="pecas/mato.png" width="46" height="84"/>
  </tile>
- <tile id="233">
+ <tile id="245">
   <properties>
    <property name="piece" value="melancia"/>
    <property name="frame" value="melancia"/>
   </properties>
   <image source="pecas/melancia.png" width="56" height="46"/>
  </tile>
- <tile id="234">
+ <tile id="246">
   <properties>
    <property name="piece" value="melancia"/>
    <property name="variant" value="Semente"/>
@@ -2441,7 +2533,7 @@
   </properties>
   <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
- <tile id="235">
+ <tile id="247">
   <properties>
    <property name="piece" value="melancia"/>
    <property name="variant" value="Broto"/>
@@ -2449,7 +2541,7 @@
   </properties>
   <image source="pecas/abobora_broto.png" width="14" height="20"/>
  </tile>
- <tile id="236">
+ <tile id="248">
   <properties>
    <property name="piece" value="melancia"/>
    <property name="variant" value="Rama"/>
@@ -2457,7 +2549,7 @@
   </properties>
   <image source="pecas/melancia_rama.png" width="44" height="42"/>
  </tile>
- <tile id="237">
+ <tile id="249">
   <properties>
    <property name="piece" value="melancia"/>
    <property name="variant" value="Flor"/>
@@ -2465,7 +2557,7 @@
   </properties>
   <image source="pecas/melancia_flor.png" width="52" height="48"/>
  </tile>
- <tile id="238">
+ <tile id="250">
   <properties>
    <property name="piece" value="melancia"/>
    <property name="variant" value="Maduro"/>
@@ -2473,7 +2565,7 @@
   </properties>
   <image source="pecas/melancia.png" width="56" height="46"/>
  </tile>
- <tile id="239">
+ <tile id="251">
   <properties>
    <property name="piece" value="mesa-com-toalha-xadrez"/>
    <property name="frame" value="mesa-com-toalha-xadrez"/>
@@ -2485,7 +2577,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="240">
+ <tile id="252">
   <properties>
    <property name="piece" value="mesinha"/>
    <property name="frame" value="mesinha"/>
@@ -2497,14 +2589,14 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="241">
+ <tile id="253">
   <properties>
    <property name="piece" value="milho-pipoca"/>
    <property name="frame" value="milho-pipoca"/>
   </properties>
   <image source="pecas/milho-pipoca.png" width="40" height="102"/>
  </tile>
- <tile id="242">
+ <tile id="254">
   <properties>
    <property name="piece" value="milho-pipoca"/>
    <property name="variant" value="Semente"/>
@@ -2512,7 +2604,7 @@
   </properties>
   <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
- <tile id="243">
+ <tile id="255">
   <properties>
    <property name="piece" value="milho-pipoca"/>
    <property name="variant" value="Broto"/>
@@ -2520,7 +2612,7 @@
   </properties>
   <image source="pecas/abobora_broto.png" width="14" height="20"/>
  </tile>
- <tile id="244">
+ <tile id="256">
   <properties>
    <property name="piece" value="milho-pipoca"/>
    <property name="variant" value="Jovem"/>
@@ -2528,7 +2620,7 @@
   </properties>
   <image source="pecas/milho-pipoca_jovem.png" width="24" height="36"/>
  </tile>
- <tile id="245">
+ <tile id="257">
   <properties>
    <property name="piece" value="milho-pipoca"/>
    <property name="variant" value="Pendao"/>
@@ -2536,7 +2628,7 @@
   </properties>
   <image source="pecas/milho-pipoca_pendao.png" width="40" height="102"/>
  </tile>
- <tile id="246">
+ <tile id="258">
   <properties>
    <property name="piece" value="milho-pipoca"/>
    <property name="variant" value="Maduro"/>
@@ -2544,14 +2636,14 @@
   </properties>
   <image source="pecas/milho-pipoca.png" width="40" height="102"/>
  </tile>
- <tile id="247">
+ <tile id="259">
   <properties>
    <property name="piece" value="milho"/>
    <property name="frame" value="milho"/>
   </properties>
   <image source="pecas/milho.png" width="44" height="126"/>
  </tile>
- <tile id="248">
+ <tile id="260">
   <properties>
    <property name="piece" value="milho"/>
    <property name="variant" value="Semente"/>
@@ -2559,7 +2651,7 @@
   </properties>
   <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
- <tile id="249">
+ <tile id="261">
   <properties>
    <property name="piece" value="milho"/>
    <property name="variant" value="Broto"/>
@@ -2567,7 +2659,7 @@
   </properties>
   <image source="pecas/abobora_broto.png" width="14" height="20"/>
  </tile>
- <tile id="250">
+ <tile id="262">
   <properties>
    <property name="piece" value="milho"/>
    <property name="variant" value="Jovem"/>
@@ -2575,7 +2667,7 @@
   </properties>
   <image source="pecas/milho_jovem.png" width="34" height="48"/>
  </tile>
- <tile id="251">
+ <tile id="263">
   <properties>
    <property name="piece" value="milho"/>
    <property name="variant" value="Pendao"/>
@@ -2583,7 +2675,7 @@
   </properties>
   <image source="pecas/milho_pendao.png" width="44" height="126"/>
  </tile>
- <tile id="252">
+ <tile id="264">
   <properties>
    <property name="piece" value="milho"/>
    <property name="variant" value="Maduro"/>
@@ -2591,7 +2683,7 @@
   </properties>
   <image source="pecas/milho.png" width="44" height="126"/>
  </tile>
- <tile id="253">
+ <tile id="265">
   <properties>
    <property name="piece" value="mina-boca"/>
    <property name="frame" value="mina-boca"/>
@@ -2603,7 +2695,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="254">
+ <tile id="266">
   <properties>
    <property name="piece" value="mina-boca"/>
    <property name="variant" value="Fechada"/>
@@ -2616,7 +2708,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="255">
+ <tile id="267">
   <properties>
    <property name="piece" value="mina-cacamba"/>
    <property name="frame" value="mina-cacamba"/>
@@ -2628,14 +2720,14 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="256">
+ <tile id="268">
   <properties>
    <property name="piece" value="mina-escada"/>
    <property name="frame" value="mina-escada"/>
   </properties>
   <image source="pecas/mina-escada.png" width="64" height="38"/>
  </tile>
- <tile id="257">
+ <tile id="269">
   <properties>
    <property name="piece" value="mina-escada"/>
    <property name="variant" value="Buraco"/>
@@ -2643,14 +2735,14 @@
   </properties>
   <image source="pecas/mina-escada_buraco.png" width="64" height="38"/>
  </tile>
- <tile id="258">
+ <tile id="270">
   <properties>
    <property name="piece" value="mina-trilho"/>
    <property name="frame" value="mina-trilho"/>
   </properties>
   <image source="pecas/mina-trilho.png" width="208" height="110"/>
  </tile>
- <tile id="259">
+ <tile id="271">
   <properties>
    <property name="piece" value="mirante"/>
    <property name="frame" value="mirante"/>
@@ -2662,7 +2754,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="260">
+ <tile id="272">
   <properties>
    <property name="piece" value="mobile-de-garrafas"/>
    <property name="frame" value="mobile-de-garrafas"/>
@@ -2674,7 +2766,19 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="261">
+ <tile id="273">
+  <properties>
+   <property name="piece" value="moedor"/>
+   <property name="frame" value="moedor"/>
+  </properties>
+  <image source="pecas/moedor.png" width="68" height="108"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="34" y="54">
+    <polygon points="0.9,-9.82 19.45,-0.55 -5.99,12.17 -24.54,2.89"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="274">
   <properties>
    <property name="piece" value="moinho-de-vento"/>
    <property name="frame" value="moinho-de-vento"/>
@@ -2686,7 +2790,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="262">
+ <tile id="275">
   <properties>
    <property name="piece" value="monjolo"/>
    <property name="frame" value="monjolo"/>
@@ -2698,7 +2802,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="263">
+ <tile id="276">
   <properties>
    <property name="piece" value="monjolo"/>
    <property name="variant" value="Quebrada"/>
@@ -2711,14 +2815,14 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="264">
+ <tile id="277">
   <properties>
    <property name="piece" value="morango"/>
    <property name="frame" value="morango"/>
   </properties>
   <image source="pecas/morango.png" width="38" height="56"/>
  </tile>
- <tile id="265">
+ <tile id="278">
   <properties>
    <property name="piece" value="morango"/>
    <property name="variant" value="Semente"/>
@@ -2726,7 +2830,7 @@
   </properties>
   <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
- <tile id="266">
+ <tile id="279">
   <properties>
    <property name="piece" value="morango"/>
    <property name="variant" value="Broto"/>
@@ -2734,7 +2838,7 @@
   </properties>
   <image source="pecas/morango_broto.png" width="14" height="26"/>
  </tile>
- <tile id="267">
+ <tile id="280">
   <properties>
    <property name="piece" value="morango"/>
    <property name="variant" value="Jovem"/>
@@ -2742,7 +2846,7 @@
   </properties>
   <image source="pecas/morango_jovem.png" width="30" height="44"/>
  </tile>
- <tile id="268">
+ <tile id="281">
   <properties>
    <property name="piece" value="morango"/>
    <property name="variant" value="Flor"/>
@@ -2750,7 +2854,7 @@
   </properties>
   <image source="pecas/morango_flor.png" width="34" height="50"/>
  </tile>
- <tile id="269">
+ <tile id="282">
   <properties>
    <property name="piece" value="morango"/>
    <property name="variant" value="Maduro"/>
@@ -2758,7 +2862,7 @@
   </properties>
   <image source="pecas/morango.png" width="38" height="56"/>
  </tile>
- <tile id="270">
+ <tile id="283">
   <properties>
    <property name="piece" value="mural"/>
    <property name="frame" value="mural"/>
@@ -2770,7 +2874,30 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="271">
+ <tile id="284">
+  <properties>
+   <property name="piece" value="ninho"/>
+   <property name="frame" value="ninho"/>
+  </properties>
+  <image source="pecas/ninho.png" width="38" height="48"/>
+ </tile>
+ <tile id="285">
+  <properties>
+   <property name="piece" value="ninho"/>
+   <property name="variant" value="empty"/>
+   <property name="frame" value="ninho_empty"/>
+  </properties>
+  <image source="pecas/ninho.png" width="38" height="48"/>
+ </tile>
+ <tile id="286">
+  <properties>
+   <property name="piece" value="ninho"/>
+   <property name="variant" value="egg"/>
+   <property name="frame" value="ninho_egg"/>
+  </properties>
+  <image source="pecas/ninho_egg.png" width="38" height="48"/>
+ </tile>
+ <tile id="287">
   <properties>
    <property name="piece" value="oratorio"/>
    <property name="frame" value="oratorio"/>
@@ -2782,7 +2909,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="272">
+ <tile id="288">
   <properties>
    <property name="piece" value="parreira"/>
    <property name="frame" value="parreira"/>
@@ -2794,7 +2921,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="273">
+ <tile id="289">
   <properties>
    <property name="piece" value="parreira"/>
    <property name="variant" value="Muda"/>
@@ -2807,7 +2934,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="274">
+ <tile id="290">
   <properties>
    <property name="piece" value="parreira"/>
    <property name="variant" value="Jovem"/>
@@ -2820,7 +2947,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="275">
+ <tile id="291">
   <properties>
    <property name="piece" value="parreira"/>
    <property name="variant" value="Adulta"/>
@@ -2833,7 +2960,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="276">
+ <tile id="292">
   <properties>
    <property name="piece" value="parreira"/>
    <property name="variant" value="Com uva"/>
@@ -2846,28 +2973,28 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="277">
+ <tile id="293">
   <properties>
    <property name="piece" value="passaro-baixo"/>
    <property name="frame" value="passaro-baixo"/>
   </properties>
   <image source="pecas/passaro-baixo.png" width="14" height="10"/>
  </tile>
- <tile id="278">
+ <tile id="294">
   <properties>
    <property name="piece" value="passaro-cima"/>
    <property name="frame" value="passaro-cima"/>
   </properties>
   <image source="pecas/passaro-cima.png" width="16" height="16"/>
  </tile>
- <tile id="279">
+ <tile id="295">
   <properties>
    <property name="piece" value="passaro-meio"/>
    <property name="frame" value="passaro-meio"/>
   </properties>
   <image source="pecas/passaro-meio.png" width="16" height="12"/>
  </tile>
- <tile id="280">
+ <tile id="296">
   <properties>
    <property name="piece" value="pedra-passagem"/>
    <property name="frame" value="pedra-passagem"/>
@@ -2879,7 +3006,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="281">
+ <tile id="297">
   <properties>
    <property name="piece" value="pedra-passagem"/>
    <property name="variant" value="Quebrada"/>
@@ -2892,14 +3019,14 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="282">
+ <tile id="298">
   <properties>
    <property name="piece" value="pedrinhas"/>
    <property name="frame" value="pedrinhas"/>
   </properties>
   <image source="pecas/pedrinhas.png" width="18" height="20"/>
  </tile>
- <tile id="283">
+ <tile id="299">
   <properties>
    <property name="piece" value="pedrinhas"/>
    <property name="variant" value="P"/>
@@ -2907,7 +3034,7 @@
   </properties>
   <image source="pecas/pedrinhas_p.png" width="8" height="12"/>
  </tile>
- <tile id="284">
+ <tile id="300">
   <properties>
    <property name="piece" value="pedrinhas"/>
    <property name="variant" value="M"/>
@@ -2915,7 +3042,7 @@
   </properties>
   <image source="pecas/pedrinhas.png" width="18" height="20"/>
  </tile>
- <tile id="285">
+ <tile id="301">
   <properties>
    <property name="piece" value="pedrinhas"/>
    <property name="variant" value="G"/>
@@ -2923,7 +3050,7 @@
   </properties>
   <image source="pecas/pedrinhas_g.png" width="24" height="28"/>
  </tile>
- <tile id="286">
+ <tile id="302">
   <properties>
    <property name="piece" value="pedrinhas"/>
    <property name="variant" value="Dupla"/>
@@ -2931,7 +3058,7 @@
   </properties>
   <image source="pecas/pedrinhas_dupla.png" width="14" height="12"/>
  </tile>
- <tile id="287">
+ <tile id="303">
   <properties>
    <property name="piece" value="pedrinhas"/>
    <property name="variant" value="Cinco"/>
@@ -2939,7 +3066,7 @@
   </properties>
   <image source="pecas/pedrinhas_cinco.png" width="16" height="20"/>
  </tile>
- <tile id="288">
+ <tile id="304">
   <properties>
    <property name="piece" value="pedrinhas"/>
    <property name="variant" value="Trio"/>
@@ -2947,7 +3074,7 @@
   </properties>
   <image source="pecas/pedrinhas_trio.png" width="18" height="14"/>
  </tile>
- <tile id="289">
+ <tile id="305">
   <properties>
    <property name="piece" value="pilha-de-lenha"/>
    <property name="frame" value="pilha-de-lenha"/>
@@ -2959,7 +3086,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="290">
+ <tile id="306">
   <properties>
    <property name="piece" value="pinheiro"/>
    <property name="frame" value="pinheiro"/>
@@ -2971,14 +3098,14 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="291">
+ <tile id="307">
   <properties>
    <property name="piece" value="placa-arrumando"/>
    <property name="frame" value="placa-arrumando"/>
   </properties>
   <image source="pecas/placa-arrumando.png" width="114" height="80"/>
  </tile>
- <tile id="292">
+ <tile id="308">
   <properties>
    <property name="piece" value="placa-com-nome"/>
    <property name="frame" value="placa-com-nome"/>
@@ -2990,14 +3117,14 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="293">
+ <tile id="309">
   <properties>
    <property name="piece" value="placa-decoracao-da-semana"/>
    <property name="frame" value="placa-decoracao-da-semana"/>
   </properties>
   <image source="pecas/placa-decoracao-da-semana.png" width="110" height="84"/>
  </tile>
- <tile id="294">
+ <tile id="310">
   <properties>
    <property name="piece" value="placa-fazenda"/>
    <property name="frame" value="placa-fazenda"/>
@@ -3009,7 +3136,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="295">
+ <tile id="311">
   <properties>
    <property name="piece" value="placa-vila-trilha"/>
    <property name="frame" value="placa-vila-trilha"/>
@@ -3021,7 +3148,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="296">
+ <tile id="312">
   <properties>
    <property name="piece" value="placa-vila"/>
    <property name="frame" value="placa-vila"/>
@@ -3033,7 +3160,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="297">
+ <tile id="313">
   <properties>
    <property name="piece" value="placa"/>
    <property name="frame" value="placa"/>
@@ -3045,7 +3172,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="298">
+ <tile id="314">
   <properties>
    <property name="piece" value="poco"/>
    <property name="frame" value="poco"/>
@@ -3057,14 +3184,14 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="299">
+ <tile id="315">
   <properties>
    <property name="piece" value="ponte"/>
    <property name="frame" value="ponte"/>
   </properties>
   <image source="pecas/ponte.png" width="192" height="152"/>
  </tile>
- <tile id="300">
+ <tile id="316">
   <properties>
    <property name="piece" value="ponte"/>
    <property name="variant" value="Restaurada"/>
@@ -3072,7 +3199,7 @@
   </properties>
   <image source="pecas/ponte.png" width="192" height="152"/>
  </tile>
- <tile id="301">
+ <tile id="317">
   <properties>
    <property name="piece" value="ponte"/>
    <property name="variant" value="Ruina"/>
@@ -3080,7 +3207,7 @@
   </properties>
   <image source="pecas/ponte_ruina.png" width="212" height="154"/>
  </tile>
- <tile id="302">
+ <tile id="318">
   <properties>
    <property name="piece" value="porteira"/>
    <property name="frame" value="porteira"/>
@@ -3092,7 +3219,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="303">
+ <tile id="319">
   <properties>
    <property name="piece" value="poste"/>
    <property name="frame" value="poste"/>
@@ -3104,7 +3231,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="304">
+ <tile id="320">
   <properties>
    <property name="piece" value="presepio"/>
    <property name="frame" value="presepio"/>
@@ -3116,35 +3243,35 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="305">
+ <tile id="321">
   <properties>
    <property name="piece" value="quarto-assoalho"/>
    <property name="frame" value="quarto-assoalho"/>
   </properties>
   <image source="pecas/quarto-assoalho.png" width="388" height="210"/>
  </tile>
- <tile id="306">
+ <tile id="322">
   <properties>
    <property name="piece" value="quarto-parede"/>
    <property name="frame" value="quarto-parede"/>
   </properties>
   <image source="pecas/quarto-parede.png" width="440" height="352"/>
  </tile>
- <tile id="307">
+ <tile id="323">
   <properties>
    <property name="piece" value="quarto-soleira"/>
    <property name="frame" value="quarto-soleira"/>
   </properties>
   <image source="pecas/quarto-soleira.png" width="66" height="50"/>
  </tile>
- <tile id="308">
+ <tile id="324">
   <properties>
    <property name="piece" value="rabanete"/>
    <property name="frame" value="rabanete"/>
   </properties>
   <image source="pecas/rabanete.png" width="28" height="54"/>
  </tile>
- <tile id="309">
+ <tile id="325">
   <properties>
    <property name="piece" value="rabanete"/>
    <property name="variant" value="Semente"/>
@@ -3152,7 +3279,7 @@
   </properties>
   <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
- <tile id="310">
+ <tile id="326">
   <properties>
    <property name="piece" value="rabanete"/>
    <property name="variant" value="Broto"/>
@@ -3160,7 +3287,7 @@
   </properties>
   <image source="pecas/abobora_broto.png" width="14" height="20"/>
  </tile>
- <tile id="311">
+ <tile id="327">
   <properties>
    <property name="piece" value="rabanete"/>
    <property name="variant" value="Jovem"/>
@@ -3168,7 +3295,7 @@
   </properties>
   <image source="pecas/rabanete_jovem.png" width="22" height="30"/>
  </tile>
- <tile id="312">
+ <tile id="328">
   <properties>
    <property name="piece" value="rabanete"/>
    <property name="variant" value="Maduro"/>
@@ -3176,7 +3303,7 @@
   </properties>
   <image source="pecas/rabanete.png" width="28" height="54"/>
  </tile>
- <tile id="313">
+ <tile id="329">
   <properties>
    <property name="piece" value="radio-de-pilha"/>
    <property name="frame" value="radio-de-pilha"/>
@@ -3188,7 +3315,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="314">
+ <tile id="330">
   <properties>
    <property name="piece" value="rede"/>
    <property name="frame" value="rede"/>
@@ -3200,7 +3327,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="315">
+ <tile id="331">
   <properties>
    <property name="piece" value="regador"/>
    <property name="frame" value="regador"/>
@@ -3212,7 +3339,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="316">
+ <tile id="332">
   <properties>
    <property name="piece" value="rocha"/>
    <property name="frame" value="rocha"/>
@@ -3224,7 +3351,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="317">
+ <tile id="333">
   <properties>
    <property name="piece" value="rocha"/>
    <property name="variant" value="Pequena"/>
@@ -3237,7 +3364,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="318">
+ <tile id="334">
   <properties>
    <property name="piece" value="rocha"/>
    <property name="variant" value="Grande"/>
@@ -3250,7 +3377,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="319">
+ <tile id="335">
   <properties>
    <property name="piece" value="rocha"/>
    <property name="variant" value="Pequena Cobre"/>
@@ -3263,7 +3390,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="320">
+ <tile id="336">
   <properties>
    <property name="piece" value="rocha"/>
    <property name="variant" value="Pequena Prata"/>
@@ -3276,7 +3403,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="321">
+ <tile id="337">
   <properties>
    <property name="piece" value="rocha"/>
    <property name="variant" value="Pequena Ouro"/>
@@ -3289,7 +3416,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="322">
+ <tile id="338">
   <properties>
    <property name="piece" value="rocha"/>
    <property name="variant" value="Grande Cobre"/>
@@ -3302,7 +3429,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="323">
+ <tile id="339">
   <properties>
    <property name="piece" value="rocha"/>
    <property name="variant" value="Grande Prata"/>
@@ -3315,7 +3442,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="324">
+ <tile id="340">
   <properties>
    <property name="piece" value="rocha"/>
    <property name="variant" value="Grande Ouro"/>
@@ -3328,7 +3455,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="325">
+ <tile id="341">
   <properties>
    <property name="piece" value="rochedo"/>
    <property name="frame" value="rochedo"/>
@@ -3340,7 +3467,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="326">
+ <tile id="342">
   <properties>
    <property name="piece" value="roda-d-agua"/>
    <property name="frame" value="roda-d-agua"/>
@@ -3352,7 +3479,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="327">
+ <tile id="343">
   <properties>
    <property name="piece" value="semente-mao"/>
    <property name="frame" value="semente-mao"/>
@@ -3364,7 +3491,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="328">
+ <tile id="344">
   <properties>
    <property name="piece" value="silo"/>
    <property name="frame" value="silo"/>
@@ -3376,7 +3503,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="329">
+ <tile id="345">
   <properties>
    <property name="piece" value="sino-de-vento"/>
    <property name="frame" value="sino-de-vento"/>
@@ -3388,7 +3515,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="330">
+ <tile id="346">
   <properties>
    <property name="piece" value="tapete-de-fuxico"/>
    <property name="frame" value="tapete-de-fuxico"/>
@@ -3400,7 +3527,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="331">
+ <tile id="347">
   <properties>
    <property name="piece" value="termometro"/>
    <property name="frame" value="termometro"/>
@@ -3412,7 +3539,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="332">
+ <tile id="348">
   <properties>
    <property name="piece" value="tocha"/>
    <property name="frame" value="tocha"/>
@@ -3424,7 +3551,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="333">
+ <tile id="349">
   <properties>
    <property name="piece" value="toco"/>
    <property name="frame" value="toco"/>
@@ -3436,7 +3563,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="334">
+ <tile id="350">
   <properties>
    <property name="piece" value="toco"/>
    <property name="variant" value="Muda"/>
@@ -3449,14 +3576,14 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="335">
+ <tile id="351">
   <properties>
    <property name="piece" value="tomate"/>
    <property name="frame" value="tomate"/>
   </properties>
   <image source="pecas/tomate.png" width="36" height="96"/>
  </tile>
- <tile id="336">
+ <tile id="352">
   <properties>
    <property name="piece" value="tomate"/>
    <property name="variant" value="Semente"/>
@@ -3464,7 +3591,7 @@
   </properties>
   <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
- <tile id="337">
+ <tile id="353">
   <properties>
    <property name="piece" value="tomate"/>
    <property name="variant" value="Broto"/>
@@ -3472,7 +3599,7 @@
   </properties>
   <image source="pecas/algodao_broto.png" width="14" height="20"/>
  </tile>
- <tile id="338">
+ <tile id="354">
   <properties>
    <property name="piece" value="tomate"/>
    <property name="variant" value="Jovem"/>
@@ -3480,7 +3607,7 @@
   </properties>
   <image source="pecas/tomate_jovem.png" width="18" height="28"/>
  </tile>
- <tile id="339">
+ <tile id="355">
   <properties>
    <property name="piece" value="tomate"/>
    <property name="variant" value="Flor"/>
@@ -3488,7 +3615,7 @@
   </properties>
   <image source="pecas/tomate_flor.png" width="34" height="92"/>
  </tile>
- <tile id="340">
+ <tile id="356">
   <properties>
    <property name="piece" value="tomate"/>
    <property name="variant" value="Verde"/>
@@ -3496,7 +3623,7 @@
   </properties>
   <image source="pecas/tomate_verde.png" width="36" height="96"/>
  </tile>
- <tile id="341">
+ <tile id="357">
   <properties>
    <property name="piece" value="tomate"/>
    <property name="variant" value="Maduro"/>
@@ -3504,7 +3631,7 @@
   </properties>
   <image source="pecas/tomate.png" width="36" height="96"/>
  </tile>
- <tile id="342">
+ <tile id="358">
   <properties>
    <property name="piece" value="tora"/>
    <property name="frame" value="tora"/>
@@ -3516,7 +3643,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="343">
+ <tile id="359">
   <properties>
    <property name="piece" value="torre"/>
    <property name="frame" value="torre"/>
@@ -3528,7 +3655,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="344">
+ <tile id="360">
   <properties>
    <property name="piece" value="torre"/>
    <property name="variant" value="Restaurada"/>
@@ -3541,7 +3668,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="345">
+ <tile id="361">
   <properties>
    <property name="piece" value="torre"/>
    <property name="variant" value="Ruina"/>
@@ -3554,14 +3681,14 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="346">
+ <tile id="362">
   <properties>
    <property name="piece" value="tufo"/>
    <property name="frame" value="tufo"/>
   </properties>
   <image source="pecas/tufo.png" width="18" height="26"/>
  </tile>
- <tile id="347">
+ <tile id="363">
   <properties>
    <property name="piece" value="tufo"/>
    <property name="variant" value="P"/>
@@ -3569,7 +3696,7 @@
   </properties>
   <image source="pecas/tufo_p.png" width="10" height="18"/>
  </tile>
- <tile id="348">
+ <tile id="364">
   <properties>
    <property name="piece" value="tufo"/>
    <property name="variant" value="M"/>
@@ -3577,7 +3704,7 @@
   </properties>
   <image source="pecas/tufo.png" width="18" height="26"/>
  </tile>
- <tile id="349">
+ <tile id="365">
   <properties>
    <property name="piece" value="tufo"/>
    <property name="variant" value="G"/>
@@ -3585,7 +3712,7 @@
   </properties>
   <image source="pecas/tufo_g.png" width="24" height="34"/>
  </tile>
- <tile id="350">
+ <tile id="366">
   <properties>
    <property name="piece" value="tufo"/>
    <property name="variant" value="Capim"/>
@@ -3593,7 +3720,7 @@
   </properties>
   <image source="pecas/tufo_capim.png" width="14" height="28"/>
  </tile>
- <tile id="351">
+ <tile id="367">
   <properties>
    <property name="piece" value="tufo"/>
    <property name="variant" value="Flor"/>
@@ -3601,7 +3728,7 @@
   </properties>
   <image source="pecas/tufo_flor.png" width="18" height="26"/>
  </tile>
- <tile id="352">
+ <tile id="368">
   <properties>
    <property name="piece" value="tufo"/>
    <property name="variant" value="Ralo"/>
@@ -3609,7 +3736,7 @@
   </properties>
   <image source="pecas/tufo_ralo.png" width="14" height="18"/>
  </tile>
- <tile id="353">
+ <tile id="369">
   <properties>
    <property name="piece" value="varal-de-roupas"/>
    <property name="frame" value="varal-de-roupas"/>
@@ -3621,7 +3748,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="354">
+ <tile id="370">
   <properties>
    <property name="piece" value="vaso-de-flor"/>
    <property name="frame" value="vaso-de-flor"/>
@@ -3633,7 +3760,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="355">
+ <tile id="371">
   <properties>
    <property name="piece" value="venda"/>
    <property name="frame" value="venda"/>
@@ -3645,7 +3772,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="356">
+ <tile id="372">
   <properties>
    <property name="piece" value="viola-caipira"/>
    <property name="frame" value="viola-caipira"/>
@@ -3657,7 +3784,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="357">
+ <tile id="373">
   <properties>
    <property name="piece" value="viveiro"/>
    <property name="frame" value="viveiro"/>
@@ -3669,7 +3796,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="358">
+ <tile id="374">
   <properties>
    <property name="piece" value="viveiro"/>
    <property name="variant" value="Quebrada"/>

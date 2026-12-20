@@ -1,0 +1,56 @@
+{
+ "id": "racao",
+ "label": "Ração",
+ "size": 32,
+ "outline": {
+  "place": "outside"
+ },
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@capacho-2",
+   "b": "@capacho",
+   "c": "@capacho+2",
+   "d": "@capacho+3",
+   "r": "@fruta-1",
+   "R": "@fruta+1",
+   "T": "@madeira-escura",
+   "Y": "@milho+1",
+   "F": "@madeira-escura-1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "..........bccbccbccbcc..........",
+   "..........bccbccbccbcc..........",
+   "...........ccbccbccbc...........",
+   "............cbccbccb............",
+   ".............bccbcc.............",
+   "............RRrrrrrr............",
+   "............RRrrrrrr............",
+   "............rrrrrrrr............",
+   "..........bccccccccccb..........",
+   "........bdcccccccccccbbb........",
+   ".......bddcccccccccccbbba.......",
+   "......bdddcccccTcccccbbbaa......",
+   "......bdddccccTYTccccbbbaa......",
+   ".....bddddccccTYTccccbbbaaa.....",
+   ".....bddddcTTcTYTcTTcbbbaaa.....",
+   ".....bddddcTYTcTcTYTcbbbaaa.....",
+   "....bdddddcTYYTcTYYTcbbbaaaa....",
+   "....bdddddccTTTFTTTccbbbaaaa....",
+   "....bdddddcTTccFccTTcbbbaaaa....",
+   "....bdddddcTYTcFcTYTcbbbaaaa....",
+   "....bdddddcTYYTFTYYTcbbbaaaa....",
+   "....bdddddccTTTFTTTccbbbaaaa....",
+   "....bccccccccccFcccccbbbaaaa....",
+   "....bccccccccccFcccccbbbaaaa....",
+   "....bccccccccccccccccbbbaaaa....",
+   ".....bbbbbbbbbbbbbbbbbbbaaa.....",
+   "......bbbbaaaaaaaaaaaaaaaa......",
+   "........aaaaaaaaaaaaaaaa........",
+   "................................",
+   "................................"
+  ]
+ }
+}

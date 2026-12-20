@@ -1,0 +1,507 @@
+{
+ "id": "moedor",
+ "label": "Moedor de ração",
+ "align": false,
+ "groups": [
+  {
+   "id": "forma",
+   "label": "Forma",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Giro",
+     "type": "range",
+     "min": 0,
+     "max": 3,
+     "step": 1,
+     "default": 0
+    }
+   ]
+  }
+ ],
+ "animations": {
+  "girar": {
+   "frames": 4,
+   "fps": 13.333,
+   "values": {
+    "fase": {
+     "steps": [
+      0,
+      1,
+      2,
+      3
+     ]
+    }
+   }
+  }
+ },
+ "parts": [
+  {
+   "id": "pe-1--1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     41,
+     10
+    ],
+    "at": [
+     -22,
+     21,
+     -23
+    ]
+   }
+  },
+  {
+   "id": "pe-1-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     41,
+     10
+    ],
+    "at": [
+     -22,
+     21,
+     7
+    ]
+   }
+  },
+  {
+   "id": "pe1--1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     41,
+     10
+    ],
+    "at": [
+     22,
+     21,
+     -23
+    ]
+   }
+  },
+  {
+   "id": "pe1-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     41,
+     10
+    ],
+    "at": [
+     22,
+     21,
+     7
+    ]
+   }
+  },
+  {
+   "id": "mesa",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     60,
+     9,
+     44
+    ],
+    "at": [
+     0,
+     44,
+     -8
+    ]
+   }
+  },
+  {
+   "id": "moinho",
+   "material": "ferro-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     30,
+     31,
+     30
+    ],
+    "at": [
+     0,
+     62,
+     -8
+    ]
+   }
+  },
+  {
+   "id": "bica",
+   "material": "@ferro",
+   "shape": {
+    "solid": "box",
+    "size": [
+     15,
+     10,
+     26
+    ],
+    "at": [
+     0,
+     54,
+     12
+    ]
+   },
+   "values": {
+    "brightness": -0.125
+   }
+  },
+  {
+   "id": "funil0",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     32,
+     9,
+     32
+    ],
+    "at": [
+     0,
+     80,
+     -8
+    ]
+   }
+  },
+  {
+   "id": "funil1",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     40,
+     9,
+     40
+    ],
+    "at": [
+     0,
+     88,
+     -8
+    ]
+   }
+  },
+  {
+   "id": "funil2",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     48,
+     9,
+     48
+    ],
+    "at": [
+     0,
+     96,
+     -8
+    ]
+   }
+  },
+  {
+   "id": "boca",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     37,
+     2,
+     37
+    ],
+    "at": [
+     0,
+     101,
+     -8
+    ]
+   },
+   "outline": false,
+   "values": {
+    "brightness": -0.25
+   }
+  },
+  {
+   "id": "milho",
+   "material": "@milho",
+   "shape": {
+    "solid": "ellipsoid",
+    "size": [
+     30,
+     9,
+     30
+    ],
+    "at": [
+     0,
+     102,
+     -8
+    ]
+   },
+   "outline": false,
+   "values": {
+    "brightness": -0.25
+   }
+  },
+  {
+   "id": "saco",
+   "material": "@capacho",
+   "shape": {
+    "solid": "ellipsoid",
+    "size": [
+     34,
+     38,
+     30
+    ],
+    "at": [
+     0,
+     18,
+     29
+    ]
+   },
+   "values": {
+    "brightness": 0.25
+   }
+  },
+  {
+   "id": "borda",
+   "material": "@capacho",
+   "shape": {
+    "solid": "ellipsoid",
+    "size": [
+     30,
+     9,
+     27
+    ],
+    "at": [
+     0,
+     35,
+     29
+    ]
+   },
+   "values": {
+    "brightness": 0.375
+   }
+  },
+  {
+   "id": "racao",
+   "material": "@milho",
+   "shape": {
+    "solid": "ellipsoid",
+    "size": [
+     22,
+     8,
+     20
+    ],
+    "at": [
+     0,
+     37,
+     29
+    ]
+   },
+   "outline": false,
+   "values": {
+    "brightness": -0.25
+   }
+  },
+  {
+   "id": "eixo",
+   "material": "@ferro",
+   "shape": {
+    "solid": "box",
+    "size": [
+     17,
+     9,
+     9
+    ],
+    "at": [
+     22,
+     63,
+     -8
+    ]
+   }
+  },
+  {
+   "id": "manivela0",
+   "material": "@ferro",
+   "shape": {
+    "solid": "box",
+    "size": [
+     7,
+     26,
+     7
+    ],
+    "at": [
+     31,
+     73,
+     -8
+    ]
+   },
+   "if": "$fase == 0",
+   "values": {
+    "brightness": 0.25
+   }
+  },
+  {
+   "id": "punho0",
+   "material": "@fruta",
+   "shape": {
+    "solid": "box",
+    "size": [
+     18,
+     10,
+     10
+    ],
+    "at": [
+     40,
+     83,
+     -8
+    ]
+   },
+   "if": "$fase == 0"
+  },
+  {
+   "id": "manivela1",
+   "material": "@ferro",
+   "shape": {
+    "solid": "box",
+    "size": [
+     7,
+     7,
+     26
+    ],
+    "at": [
+     31,
+     63,
+     -18
+    ]
+   },
+   "if": "$fase == 1",
+   "values": {
+    "brightness": 0.25
+   }
+  },
+  {
+   "id": "punho1",
+   "material": "@fruta",
+   "shape": {
+    "solid": "box",
+    "size": [
+     18,
+     10,
+     10
+    ],
+    "at": [
+     40,
+     63,
+     -28
+    ]
+   },
+   "if": "$fase == 1"
+  },
+  {
+   "id": "manivela2",
+   "material": "@ferro",
+   "shape": {
+    "solid": "box",
+    "size": [
+     7,
+     26,
+     7
+    ],
+    "at": [
+     31,
+     53,
+     -8
+    ]
+   },
+   "if": "$fase == 2",
+   "values": {
+    "brightness": 0.25
+   }
+  },
+  {
+   "id": "punho2",
+   "material": "@fruta",
+   "shape": {
+    "solid": "box",
+    "size": [
+     18,
+     10,
+     10
+    ],
+    "at": [
+     40,
+     43,
+     -8
+    ]
+   },
+   "if": "$fase == 2"
+  },
+  {
+   "id": "manivela3",
+   "material": "@ferro",
+   "shape": {
+    "solid": "box",
+    "size": [
+     7,
+     7,
+     26
+    ],
+    "at": [
+     31,
+     63,
+     2
+    ]
+   },
+   "if": "$fase == 3",
+   "values": {
+    "brightness": 0.25
+   }
+  },
+  {
+   "id": "punho3",
+   "material": "@fruta",
+   "shape": {
+    "solid": "box",
+    "size": [
+     18,
+     10,
+     10
+    ],
+    "at": [
+     40,
+     63,
+     12
+    ]
+   },
+   "if": "$fase == 3"
+  }
+ ],
+ "accept": [
+  {
+   "axis": "spread",
+   "why": "The feed in the hopper catches light above a dark iron mill."
+  },
+  {
+   "axis": "flicker",
+   "why": "The handle changes from vertical to horizontal each quarter turn. The stand stays fixed."
+  },
+  {
+   "axis": "contrast",
+   "why": "The legs join the worktop as a single timber stand."
+  },
+  {
+   "axis": "colours",
+   "why": "The crank, metal mill, corn and sack are distinct materials at one tile, as the grinder also stands outside."
+  }
+ ]
+}

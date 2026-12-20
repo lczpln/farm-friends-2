@@ -1,0 +1,522 @@
+{
+ "id": "galinheiro-parede",
+ "label": "Paredes do galinheiro",
+ "footprint": false,
+ "groups": [
+  {
+   "id": "forma",
+   "label": "Forma",
+   "params": [
+    {
+     "id": "w",
+     "label": "Largura",
+     "type": "range",
+     "min": 543,
+     "max": 905,
+     "step": 1,
+     "default": 543
+    },
+    {
+     "id": "d",
+     "label": "Fundo",
+     "type": "range",
+     "min": 453,
+     "max": 634,
+     "step": 1,
+     "default": 453
+    }
+   ]
+  }
+ ],
+ "presets": {
+  "4": {
+   "w": 543,
+   "d": 453
+  },
+  "8": {
+   "w": 724,
+   "d": 543
+  },
+  "12": {
+   "w": 905,
+   "d": 634
+  }
+ },
+ "note": "Use the same preset and center pivot as galinheiro-chao. The two runs of planks stretch together with the posts spaced at thirds.",
+ "parts": [
+  {
+   "id": "fundo-regua0",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "$w",
+     24,
+     11
+    ],
+    "at": [
+     0,
+     12,
+     "-$d/2+-5"
+    ]
+   },
+   "outline": false,
+   "values": {
+    "brightness": 0
+   }
+  },
+  {
+   "id": "fundo-regua1",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "$w",
+     24,
+     11
+    ],
+    "at": [
+     0,
+     36,
+     "-$d/2+-5"
+    ]
+   },
+   "outline": false,
+   "values": {
+    "brightness": 0.05
+   }
+  },
+  {
+   "id": "fundo-regua2",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "$w",
+     24,
+     11
+    ],
+    "at": [
+     0,
+     60,
+     "-$d/2+-5"
+    ]
+   },
+   "outline": false,
+   "values": {
+    "brightness": -0.06
+   }
+  },
+  {
+   "id": "fundo-regua3",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "$w",
+     24,
+     11
+    ],
+    "at": [
+     0,
+     84,
+     "-$d/2+-5"
+    ]
+   },
+   "outline": false,
+   "values": {
+    "brightness": 0
+   }
+  },
+  {
+   "id": "fundo-regua4",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "$w",
+     24,
+     11
+    ],
+    "at": [
+     0,
+     108,
+     "-$d/2+-5"
+    ]
+   },
+   "outline": false,
+   "values": {
+    "brightness": 0.05
+   }
+  },
+  {
+   "id": "fundo-regua5",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "$w",
+     24,
+     11
+    ],
+    "at": [
+     0,
+     132,
+     "-$d/2+-5"
+    ]
+   },
+   "outline": false,
+   "values": {
+    "brightness": -0.06
+   }
+  },
+  {
+   "id": "fundo-poste0",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     15,
+     146,
+     19
+    ],
+    "at": [
+     "$w*-3/6",
+     73,
+     "-$d/2+0"
+    ]
+   }
+  },
+  {
+   "id": "fundo-poste1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     15,
+     146,
+     19
+    ],
+    "at": [
+     "$w*-1/6",
+     73,
+     "-$d/2+0"
+    ]
+   }
+  },
+  {
+   "id": "fundo-poste2",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     15,
+     146,
+     19
+    ],
+    "at": [
+     "$w*1/6",
+     73,
+     "-$d/2+0"
+    ]
+   }
+  },
+  {
+   "id": "fundo-poste3",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     15,
+     146,
+     19
+    ],
+    "at": [
+     "$w*3/6",
+     73,
+     "-$d/2+0"
+    ]
+   }
+  },
+  {
+   "id": "fundo-rodape",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "$w",
+     12,
+     15
+    ],
+    "at": [
+     0,
+     6,
+     "-$d/2+1"
+    ]
+   }
+  },
+  {
+   "id": "fundo-viga",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "$w+18",
+     16,
+     22
+    ],
+    "at": [
+     0,
+     145,
+     "-$d/2+-1"
+    ]
+   }
+  },
+  {
+   "id": "lado-regua0",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     11,
+     24,
+     "$d"
+    ],
+    "at": [
+     "-$w/2+-5",
+     12,
+     0
+    ]
+   },
+   "outline": false,
+   "values": {
+    "brightness": 0
+   }
+  },
+  {
+   "id": "lado-regua1",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     11,
+     24,
+     "$d"
+    ],
+    "at": [
+     "-$w/2+-5",
+     36,
+     0
+    ]
+   },
+   "outline": false,
+   "values": {
+    "brightness": 0.05
+   }
+  },
+  {
+   "id": "lado-regua2",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     11,
+     24,
+     "$d"
+    ],
+    "at": [
+     "-$w/2+-5",
+     60,
+     0
+    ]
+   },
+   "outline": false,
+   "values": {
+    "brightness": -0.06
+   }
+  },
+  {
+   "id": "lado-regua3",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     11,
+     24,
+     "$d"
+    ],
+    "at": [
+     "-$w/2+-5",
+     84,
+     0
+    ]
+   },
+   "outline": false,
+   "values": {
+    "brightness": 0
+   }
+  },
+  {
+   "id": "lado-regua4",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     11,
+     24,
+     "$d"
+    ],
+    "at": [
+     "-$w/2+-5",
+     108,
+     0
+    ]
+   },
+   "outline": false,
+   "values": {
+    "brightness": 0.05
+   }
+  },
+  {
+   "id": "lado-regua5",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     11,
+     24,
+     "$d"
+    ],
+    "at": [
+     "-$w/2+-5",
+     132,
+     0
+    ]
+   },
+   "outline": false,
+   "values": {
+    "brightness": -0.06
+   }
+  },
+  {
+   "id": "lado-poste0",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     19,
+     146,
+     15
+    ],
+    "at": [
+     "-$w/2+0",
+     73,
+     "$d*-3/6"
+    ]
+   }
+  },
+  {
+   "id": "lado-poste1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     19,
+     146,
+     15
+    ],
+    "at": [
+     "-$w/2+0",
+     73,
+     "$d*-1/6"
+    ]
+   }
+  },
+  {
+   "id": "lado-poste2",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     19,
+     146,
+     15
+    ],
+    "at": [
+     "-$w/2+0",
+     73,
+     "$d*1/6"
+    ]
+   }
+  },
+  {
+   "id": "lado-poste3",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     19,
+     146,
+     15
+    ],
+    "at": [
+     "-$w/2+0",
+     73,
+     "$d*3/6"
+    ]
+   }
+  },
+  {
+   "id": "lado-rodape",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     15,
+     12,
+     "$d"
+    ],
+    "at": [
+     "-$w/2+1",
+     6,
+     0
+    ]
+   }
+  },
+  {
+   "id": "lado-viga",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     22,
+     16,
+     "$d+18"
+    ],
+    "at": [
+     "-$w/2+-1",
+     145,
+     0
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "stray",
+   "why": "Single glints in the grain follow the long diagonal top beams."
+  },
+  {
+   "axis": "tones",
+   "why": "Both runs of planks share the coop timber and exposed posts."
+  },
+  {
+   "axis": "steps",
+   "why": "The end posts project beyond the plank edges in the two isometric wall runs."
+  },
+  {
+   "axis": "contrast",
+   "why": "The uprights and rails use the same timber. Relief and the plank seams pick out each upright."
+  }
+ ]
+}
