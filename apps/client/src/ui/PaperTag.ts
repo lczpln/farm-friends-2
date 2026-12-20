@@ -33,6 +33,10 @@ export class PaperTag {
     this.setAlpha(0)
   }
 
+  makeInteractive() {
+    return this.paper.setInteractive()
+  }
+
   get height(): number {
     return this.paper.height
   }

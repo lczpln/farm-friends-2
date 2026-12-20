@@ -121,6 +121,7 @@ import { FORGE_BOARD_STAND_TILES, FORGE_FEEL, FORGE_PIECE } from '../constants/f
 import { addIcon } from '../ui/icons'
 import { ANA_SHOP } from '../constants/anaShop'
 import { AnaShop } from '../village/AnaShop'
+import { FairStall } from '../village/FairStall'
 import { LurdinhaStall } from '../village/LurdinhaStall'
 import { standBeside } from '../village/standBeside'
 import { NpcTalk } from '../village/NpcTalk'
@@ -210,6 +211,7 @@ export class VillageScene extends Phaser.Scene {
   private readonly isOutside = (npc: VillageNpcId) => this.npcs.isOutside(npc)
   private closedHomes!: ClosedHomes
   private talk!: NpcTalk
+  private fair?: FairStall
   private stall!: LurdinhaStall
   private fishingShop!: AnaShop
   private donation!: DonationBox
@@ -445,6 +447,9 @@ export class VillageScene extends Phaser.Scene {
       audio: this.audio,
     }
     this.stall = new LurdinhaStall(shop)
+    const fairIndex = this.map.pieces.findIndex((piece) => piece.piece === VILLAGE_PIECE.fair)
+    const fairImage = pieceImages[fairIndex]
+    this.fair = fairImage ? new FairStall(shop, fairImage, this.map.pieces[fairIndex]!.position) : undefined
     this.fishingShop = new AnaShop({
       ...shop,
       cheer: () => this.npcs.cheerAna(),
@@ -589,6 +594,7 @@ export class VillageScene extends Phaser.Scene {
     this.tagContext.hudBottomWorldY = this.cameras.main.worldView.y + this.hud.bottom
     this.npcs.update(deltaMs, this.tagContext)
     this.closedHomes.update(this.isOutside)
+    this.fair?.update()
     this.donation.update()
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
@@ -657,6 +663,11 @@ export class VillageScene extends Phaser.Scene {
         },
       )
       this.audio.play(SOUND.bubbles)
+      return
+    }
+    if (this.fair?.owns(over)) {
+      const fair = this.fair
+      this.goToPiece(fair.foot, () => fair.open())
       return
     }
     this.answerIfAsleep(over)

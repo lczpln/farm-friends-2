@@ -41,3 +41,18 @@ export function decorationWords(piece: Decoration): string {
 export function decorationName(piece: Decoration): string {
   return piece.name.charAt(0).toUpperCase() + piece.name.slice(1)
 }
+
+/** Offsets from banca-feira's foot. Keep the display left of Lurdinha's name tag. */
+export const FAIR_DISPLAY = {
+  title: 'Decoração da semana',
+  tag: 'Decoração\nda semana',
+  padX: 6,
+  padY: 3,
+  gap: 3,
+  icon: { x: -17, y: -36 },
+  lock: { x: 12, y: 10, scale: 0.55 },
+  puff: { offsets: [-12, 0, 12], radius: 7, color: 0xffe5b5, alpha: 0.8, rise: 14, scale: 1.6, duration: 360 },
+  heading: (nivel: number) => 'Nível ' + nivel + ' - Até domingo',
+  hint: 'Volta a cada 8 semanas',
+  changed: 'A feira mudou de peça',
+} as const
