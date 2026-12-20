@@ -57,6 +57,15 @@ function docAt(soilHour: number): PlayerDoc {
 }
 
 describe('SoilFeed (#302)', () => {
+  it('fills new soil only for the current qualifying cell hour, even once settled (#524)', () => {
+    const feed = new SoilFeed(sourceOf([row(NOW_HOUR, 0.5)], 900), POINT, 'campo')
+    expect(feed.weather(docAt(NOW_HOUR + 1), NOW)).toBeUndefined()
+    expect(feed.rainAt(NOW)).toBe(weatherHourStart(NOW_HOUR))
+    expect(feed.rainAt(weatherHourStart(NOW_HOUR + 1))).toBeUndefined()
+    const drizzle = new SoilFeed(sourceOf([row(NOW_HOUR, 0.49)], 900), POINT, 'campo')
+    expect(drizzle.rainAt(NOW)).toBeUndefined()
+  })
+
   it('says the next row after now for a farm never settled, with no hours', () => {
     const feed = new SoilFeed(sourceOf([], 0), POINT, 'campo')
     expect(feed.weather(docAt(0), NOW)).toEqual({ fromHour: NOW_HOUR + 1, hours: [] })

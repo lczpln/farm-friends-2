@@ -9,6 +9,8 @@ import {
   soilHourOf,
   weatherCalendarOf,
   weatherHourOf,
+  weatherHourStart,
+  RAIN_WETS_FROM_MM,
   WORLD_COLS,
   type Biome,
   type CellHour,
@@ -81,6 +83,14 @@ export class SoilFeed {
 
   private remember(rows: readonly WeatherHour[] | undefined): void {
     for (const row of rows ?? []) for (const cell of this.cellOf(row)) this.rows.set(row.hour, cell)
+  }
+
+  /** New soil missed this hour's settlement. Give it exactly the same fill time, never a previous hour's rain. */
+  rainAt(now: EpochMs): EpochMs | undefined {
+    const hour = weatherHourOf(now)
+    if (this.source?.hour !== hour) return undefined
+    if (!this.rows.has(hour)) this.remember(this.source.recentHours(hour, hour))
+    return (this.rows.get(hour)?.rainMm ?? 0) >= RAIN_WETS_FROM_MM ? weatherHourStart(hour) : undefined
   }
 
   /** The weather the farm has not felt yet at `now`, or undefined when there is none (or no sky yet). */
