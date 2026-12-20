@@ -43,7 +43,9 @@ describe('Mover on an owner farm', () => {
     }
     expect(actions('poco')).toEqual([ACTION.walk, ACTION.drawWater, ACTION.move])
     expect(actions('barril')).toEqual([ACTION.walk, ACTION.move])
-    expect(actions('fogueira', true, PLACED_PIECE_FIRST_ID)).toEqual([ACTION.walk, ACTION.move])
+    expect(actions('fogueira', true, PLACED_PIECE_FIRST_ID)).toEqual([ACTION.walk, ACTION.move, ACTION.storeDecoration])
+    expect(actions('fogueira', false, PLACED_PIECE_FIRST_ID)).toEqual([ACTION.walk])
+    expect(actions('poco', true, PLACED_PIECE_FIRST_ID)).not.toContain(ACTION.storeDecoration)
     for (const frame of ['porteira', 'placa', 'gravetos', 'caixote_sementes'])
       expect(actions(frame)).not.toContain(ACTION.move)
   })

@@ -134,6 +134,8 @@ export function checkPlace(
     case FARM_COMMAND.pegarOvo:
     case FARM_COMMAND.guardarNoSilo:
     case FARM_COMMAND.ordenhar:
+    case FARM_COMMAND.colocar:
+    case FARM_COMMAND.guardar:
     case FARM_COMMAND.mover:
       // The coop's and barn's doors and insides come with #229/#230 and #243/#245; until then the rules refuse a farm
       // with no coop or barn built.

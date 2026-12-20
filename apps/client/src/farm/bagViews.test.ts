@@ -27,12 +27,31 @@ describe('Decoração in the Bolsa (#280)', () => {
       const entries = items.entries().slice(1)
       expect(entries).toEqual([{ itemId: piece.id, qty: 2, label: '2', quality: 0 }])
       expect(items.dealOf(entries[0]!)).toEqual({ kind: 'note', words: decorationWords(piece) })
-      expect(items.actionOf?.(entries[0]!)).toMatchObject({ disabled: true, locked: true, label: 'Posicionar' })
+      expect(items.actionOf?.(entries[0]!)).toMatchObject({ disabled: true, locked: true, label: 'Colocar' })
       expect(isSellable(entries[0]!)).toBe(false)
       // The Baú still displays both kinds in its transfer list.
       expect(stackEntries(doc.inventory)).toHaveLength(2)
       doc.inventory.pop()
     }
+  })
+  it('enables Colocar only when the owner has returned to the farm', () => {
+    const doc = createPlayerDoc({
+      id: 'owner',
+      look: defaultStarterLook('mulher'),
+      farm: { name: 'Sítio', biome: 'campo', world: { x: 0, y: 0 } },
+      spawn: { mapId: 'farm', x: 1, y: 1 },
+      now: Date.UTC(2026, 3, 20),
+    })
+    addItem(doc.inventory, 'canteiro-de-margaridas', 1)
+    const entry = stackEntries(doc.inventory).find((item) => item.itemId === 'canteiro-de-margaridas')!
+    const bag = createBagView(doc, undefined, undefined, () => ({ label: 'Colocar', run: () => {} }))
+    for (const area of ['trilha', 'vila', 'casa-quarto'] as const) {
+      doc.location.mapId = area
+      expect(bag.actionOf?.(entry)).toMatchObject({ locked: true, disabled: true })
+    }
+    doc.location.mapId = 'farm'
+    expect(bag.actionOf?.(entry)?.run).toBeTypeOf('function')
+    expect(createBagView(doc).actionOf?.(entry)).toMatchObject({ locked: true, disabled: true })
   })
   it('describes all effects in the receipt font and retains complete names', () => {
     for (const piece of DECORATION) {

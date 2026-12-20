@@ -19,6 +19,7 @@ import {
 export const ACTION = {
   walk: 'walk',
   move: 'move',
+  storeDecoration: 'store-decoration',
   till: 'till',
   plant: 'plant',
   water: 'water',
@@ -166,6 +167,7 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
 export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   walk: 'Andar',
   move: 'Mover',
+  'store-decoration': 'Guardar',
   till: 'Arar',
   plant: 'Plantar',
   water: 'Regar',
@@ -224,6 +226,7 @@ export const PAINT_ACTIONS: ReadonlySet<ActionId> = new Set([
 export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   walk: 'andar',
   move: 'mover',
+  'store-decoration': 'guardar',
   till: 'enxada',
   plant: 'semente',
   water: 'regador',

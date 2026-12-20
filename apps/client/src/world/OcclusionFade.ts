@@ -81,19 +81,29 @@ export class OcclusionFade {
     /** Opens a window round the farmer through tall pieces instead of fading them whole. */
     private readonly cutout?: OcclusionCutout,
   ) {
-    this.occluders = images
-      .filter((image) => image.displayHeight >= OCCLUDER_MIN_HEIGHT_PX)
-      .map((image) => {
-        const { x, y, width, height } = image.getBounds()
-        return {
-          image,
-          box: { x, y, width, height },
-          faded: occludedAlphaOf(pieceNameOf(image)),
-          covering: false,
-          hiding: false,
-          pendingMs: 0,
-        }
-      })
+    this.occluders = []
+    for (const image of images) this.add(image)
+  }
+
+  add(image: Phaser.GameObjects.Image) {
+    if (image.displayHeight < OCCLUDER_MIN_HEIGHT_PX) return
+    const { x, y, width, height } = image.getBounds()
+    this.occluders.push({
+      image,
+      box: { x, y, width, height },
+      faded: occludedAlphaOf(pieceNameOf(image)),
+      covering: false,
+      hiding: false,
+      pendingMs: 0,
+    })
+    this.lastFootX = Number.NaN
+  }
+
+  remove(image: Phaser.GameObjects.Image) {
+    const i = this.occluders.findIndex((each) => each.image === image)
+    if (i < 0) return
+    if (this.cutout?.fits(image)) this.cutout.set(image, false)
+    this.occluders.splice(i, 1)
   }
 
   /** Refresh only the moved piece and test even a stationary farmer against its new picture. */

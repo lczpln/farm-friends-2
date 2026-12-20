@@ -20,6 +20,8 @@ import {
   INVENTORY,
   roomFor,
   cropOfSeed,
+  MAP_ID,
+  type DecorationId,
   type ItemStack,
   type PlayerDoc,
   type PlayerCommand,
@@ -28,7 +30,7 @@ import { decorationWords, decorationName } from '../constants/decoration'
 import { SOUND } from '../constants/audio'
 import { BAG_TAB_ICON, HUD_TEXT } from '../constants/ui'
 import type { FarmSession } from './FarmSession'
-import type { BagEntry, BagView } from '../ui/BagPanel'
+import type { BagAction, BagEntry, BagView } from '../ui/BagPanel'
 import { stackDeal, type Deal } from '../ui/bag/footerDeal'
 
 /** Plays a sound by its id (GameAudio). */
@@ -93,13 +95,20 @@ export interface FarmBagViews {
 }
 
 /** The same Bolsa in every scene. Decorations stay visible outside their season and never quote a sale price. */
-export function createBagView(doc: PlayerDoc, holdSeed?: (id: string) => void, equip?: (id: string) => void): BagView {
+export type PlaceAction = (id: DecorationId) => BagAction
+export function createBagView(
+  doc: PlayerDoc,
+  holdSeed?: (id: string) => void,
+  equip?: (id: string) => void,
+  place?: PlaceAction,
+): BagView {
   return {
     shop: true,
     minRows: 4,
     tabIcon: BAG_TAB_ICON.bag,
     nameOf: stackName,
     actionOf: ({ itemId, quality }) => {
+      if (quality === 0 && place && doc.location.mapId === MAP_ID.farm && isDecorationId(itemId)) return place(itemId)
       if (isRodItem(itemId) || isBaitItem(itemId)) {
         if (equippedRodId(doc) === itemId) return { label: ANA_SHOP.hand, disabled: true }
         const offer = FISHING_SHOP.find((row) => row.itemId === itemId)
@@ -137,6 +146,7 @@ export function createFarmBagViews(
   /** Taking back from the box did not fit in the Bolsa (#410). */
   bagFull: () => void,
   equip?: (id: string) => void,
+  place?: PlaceAction,
 ): FarmBagViews {
   // The session keeps this doc object (an online answer rebuilds it in place), so views may hold it.
   const doc = session.store.doc
@@ -145,7 +155,12 @@ export function createFarmBagViews(
     play(refusal ? SOUND.denied : sound)
     if (refusal === FARM_REFUSAL.bagFull) bagFull()
   }
-  const bag = createBagView(doc, session.canWork ? holdSeed : undefined, session.canWork ? equip : undefined)
+  const bag = createBagView(
+    doc,
+    session.canWork ? holdSeed : undefined,
+    session.canWork ? equip : undefined,
+    session.canWork ? place : undefined,
+  )
   const toShip: BagView = {
     shop: true,
     heading: SHOP_TEXT.shipping,

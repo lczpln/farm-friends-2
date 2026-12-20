@@ -67,7 +67,7 @@ export const SHOP_TEXT = {
   store: 'Guardar',
   plant: 'Plantar',
   use: 'Usar',
-  place: 'Posicionar',
+  place: 'Colocar',
   soldOut: 'Esgotado',
   full: 'Bolsa cheia',
   level: (level: number) => `Libera no nível ${level}`,

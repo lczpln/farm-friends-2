@@ -1,6 +1,9 @@
 import Phaser from 'phaser'
 import {
   checkPlacement,
+  decorationCandidate,
+  placedMapPiece,
+  type DecorationId,
   isMovablePiece,
   pieceOf,
   PLACED_PIECE_FIRST_ID,
@@ -24,6 +27,7 @@ import type { CameraPan } from '../input/CameraPan'
 import type { Toast } from '../ui/kit/Toast'
 import type { GroundShadows } from '../world/GroundShadows'
 import type { WorldWalker } from '../world/WorldWalker'
+import { addPieceImage } from '../world/PieceLayer'
 import { MoveView, stand } from './MoveView'
 
 interface MoveParts {
@@ -49,6 +53,7 @@ interface Drag {
 }
 
 interface Move {
+  decoration?: DecorationId
   piece: MapPiece
   image: Phaser.GameObjects.Image
   ref: PieceRef
@@ -100,6 +105,34 @@ export class MovePiece {
     audio.play(SOUND.pieceLift)
   }
 
+  place(decoration: DecorationId, point: Vec2) {
+    const { session, shadows, walker, audio, map } = this.p
+    if (this.active || !session.canWork || !this.p.lift()) return
+    walker.stopFollowing()
+    const camera = this.scene.cameras.main
+    const wanted = worldToTile(point.x + camera.scrollX, point.y + camera.scrollY, vec2())
+    const { piece: placed } = decorationCandidate(this.farm(), decoration, wanted)
+    const piece = placedMapPiece(map, placed)
+    const image = addPieceImage(this.scene, piece)
+    const view = new MoveView(this.scene, piece, image, shadows, true)
+    this.move = {
+      decoration,
+      piece,
+      image,
+      ref: { placed: piece.id },
+      view,
+      position: piece.position,
+      refusal: null,
+      phase: 'drag',
+    }
+    this.check(this.move)
+    audio.play(SOUND.pieceLift)
+  }
+  private farm() {
+    const { ground, wilds, fieldOrigin, store } = this.p.session
+    return { ground, wilds, ...(fieldOrigin ? { fieldOrigin } : {}), doc: store.doc, now: store.now() }
+  }
+
   denied() {
     if (this.move?.phase === 'drag') this.finish(this.move)
   }
@@ -110,12 +143,10 @@ export class MovePiece {
 
   private check(m: Move) {
     const old = m.refusal
-    const { ground, wilds, fieldOrigin, store } = this.p.session
-    m.refusal = checkPlacement(
-      { ground, wilds, ...(fieldOrigin ? { fieldOrigin } : {}), doc: store.doc, now: store.now() },
-      m.ref,
-      m.position,
-    )
+    const farm = this.farm()
+    m.refusal = m.decoration
+      ? decorationCandidate(farm, m.decoration, m.position).refusal
+      : checkPlacement(farm, m.ref, m.position)
     if (old !== m.refusal) this.clearNotice(old)
     m.view.preview(m.position, !m.refusal, MOVE.snapMs)
   }
@@ -152,7 +183,11 @@ export class MovePiece {
       return
     }
     m.phase = 'waiting'
-    const result = this.p.session.run({ type: 'mover', piece: m.ref, position: m.position })
+    const result = this.p.session.run(
+      m.decoration
+        ? { type: 'colocar', decoration: m.decoration, position: m.position }
+        : { type: 'mover', piece: m.ref, position: m.position },
+    )
     if (result.refusal) this.finish(m)
   }
 
@@ -208,7 +243,7 @@ export class MovePiece {
     m.view.update()
     if (m.phase === 'landing') return
     if (lost) {
-      if (m.phase === 'waiting') this.interrupted = m
+      if (!m.decoration && m.phase === 'waiting') this.interrupted = m
       this.finish(m)
     } else if (m.phase === 'waiting') {
       if (this.p.session.pendingCommands) return
@@ -235,7 +270,10 @@ export class MovePiece {
         this.p.audio.play(returning ? SOUND.returnPiece : SOUND.pieceLand)
       },
       () => {
-        if (resolved) this.p.landed(m.piece, m.image)
+        if (m.decoration) {
+          this.p.shadows.replace(m.piece.id, null)
+          m.image.destroy()
+        } else if (resolved) this.p.landed(m.piece, m.image)
         this.move = undefined
       },
     )

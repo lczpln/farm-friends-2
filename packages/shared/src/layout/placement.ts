@@ -61,6 +61,12 @@ export function checkPlacement(farm: PlacementFarm, ref: PieceRef, position: Vec
   const layout = layoutWith(farm.doc.layout, ref, position)
   const piece = pieceOf(map, layout, ref)
   if (!piece) return PLACEMENT_REFUSAL.occupied
+  if (piece.piece === 'fitas-do-bonfim' && 'placed' in ref) {
+    const sameSpot = (at: Vec2) => at.x === position.x && at.y === position.y
+    const post = map.pieces.some((p) => p.piece === 'porteira' && sameSpot(p.position))
+    const occupied = layout.placed.some((p) => p.id !== ref.placed && p.map === MAP_ID.farm && sameSpot(p.position))
+    return post && !occupied ? null : PLACEMENT_REFUSAL.occupied
+  }
   const cells = cellsOfPiece(piece)
   const taken = takenCells(farm, map, layout, piece)
   if (cells.some((cell) => isOffMap(map, cell) || taken.has(cellKey(cell.u, cell.v)))) return PLACEMENT_REFUSAL.occupied

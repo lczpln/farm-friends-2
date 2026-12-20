@@ -3,6 +3,8 @@ import {
   atDensity,
   doorAt,
   isMovablePiece,
+  isDecorationId,
+  PLACED_PIECE_FIRST_ID,
   doorCentre,
   isPointInPolygon,
   tileToWorld,
@@ -92,7 +94,7 @@ export class Interactions {
     map.pieces.forEach((piece, index) => {
       const door = doorAt(map, piece.position)
       const gate = pieceImages[index]
-      if (door && gate) {
+      if (door && gate && piece.id < PLACED_PIECE_FIRST_ID) {
         this.addGate(door, gate)
         return
       }
@@ -112,7 +114,8 @@ export class Interactions {
     movable = false,
   ): void {
     const own = ACTIONS_BY_TARGET[target]
-    const actions = movable ? [...(own ?? []), ACTION.move] : own
+    const store = piece.id >= PLACED_PIECE_FIRST_ID && isDecorationId(piece.piece)
+    const actions = movable ? [...(own ?? []), ACTION.move, ...(store ? [ACTION.storeDecoration] : [])] : own
     if (!actions) return
     // Small flat pieces (twigs) take a tap anywhere on their frame: pixel-perfect, a finger misses the thin sticks.
     image.setInteractive(FLAT_PIECES.has(piece.piece) ? undefined : { pixelPerfect: true })

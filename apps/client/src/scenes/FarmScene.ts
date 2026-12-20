@@ -4,9 +4,13 @@ import { stand } from '../edit/MoveView'
 import { sendIfOpen } from '../net/sendIfOpen'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { FRIENDS_TEXT } from '../constants/friends'
+import { syncDecorations } from '../edit/DecorationLayer'
+import { SHOP_TEXT } from '../constants/shop'
+import { BAG_FULL_NOTE } from '../constants/ui'
 import { MovePiece } from '../edit/MovePiece'
 import {
   FARM_MSG,
+  FARM_REFUSAL,
   INTERIOR_MAP,
   MAP_ID,
   FARM_PIECE,
@@ -465,7 +469,8 @@ export class FarmScene extends Phaser.Scene {
       onPress: (choice) => this.touch.onBubblePress(choice),
       onRefuse: (choice) => {
         this.touch.onBubbleRefused(choice)
-        if (choice.action === ACTION.move) this.ui.toast.show(FRIENDS_TEXT.hasVisitor)
+        if (choice.action === ACTION.move || choice.action === ACTION.storeDecoration)
+          this.ui.toast.show(FRIENDS_TEXT.hasVisitor)
       },
     })
 
@@ -495,6 +500,21 @@ export class FarmScene extends Phaser.Scene {
       areaTap: () => this.areaControl?.cycle(),
       areaHold: (x, top) => this.areaControl?.openFan(x, top),
       holdSeed: (id) => this.touch.holdSeed(id),
+      placeAction: (id) => {
+        const label = SHOP_TEXT.place
+        if (this.currentArea !== MAP_ID.farm) return { label, disabled: true, locked: true }
+        if (this.hasVisitor())
+          return { label, disabled: true, locked: true, onDisabled: () => this.ui.toast.show(FRIENDS_TEXT.hasVisitor) }
+        return {
+          label,
+          run: (_, point) => {
+            this.ui.bag.close()
+            this.touch.putToolAway()
+            this.stopForEditing()
+            this.mover?.place(id, point)
+          },
+        }
+      },
       holdRod: () => this.touch.takeRod(),
       restart: () => this.onConnectionLost(),
       garden: () => this.gardenGate,
@@ -703,11 +723,24 @@ export class FarmScene extends Phaser.Scene {
     })
   }
 
+  private hasVisitor() {
+    return ((this.room?.state as { farmers?: Map<string, unknown> })?.farmers?.size ?? 0) > 1
+  }
+
+  private stopForEditing() {
+    this.work.clear()
+    this.clearing.stop()
+    this.walker.cancelArrival()
+    this.player.stopPath()
+    this.bubbles.close()
+  }
+
   /** Keep the owner and late arrivals on the same layout while the farm is being rearranged. */
   private setUpEditing(session: FarmSession, pieceImages: Phaser.GameObjects.Image[], shadows: GroundShadows): void {
     const room = this.room!
     const view = () => room.state as FarmRoomView & { farmers: Map<string, unknown> }
-    const hasVisitor = () => (view().farmers?.size ?? 0) > 1
+    const hasVisitor = () => this.hasVisitor()
+    let blocked = hasVisitor()
     const door = this.map.doors[0]
     const sign = new GateWorkSign(this, door ? this.interactions.gatesOf(door.name) : [])
     const moved = (index: number) => {
@@ -743,14 +776,42 @@ export class FarmScene extends Phaser.Scene {
       })
     }
     let layout = view().layout
+    const sync = (next: FarmLayout) => {
+      if (
+        syncDecorations(
+          this,
+          this.map,
+          pieceImages,
+          next,
+          shadows,
+          this.look.occlusion,
+          this.interactions,
+          session.canWork,
+        )
+      )
+        this.clearing.reblockGround()
+    }
     this.syncEdit = () => {
       const state = view()
       if (session.canWork) {
-        if (this.bubbles.isOpen) this.bubbles.setActionLocked(ACTION.move, hasVisitor())
+        if (blocked !== hasVisitor()) {
+          blocked = hasVisitor()
+          this.ui.bag.refresh()
+        }
+        if (this.bubbles.isOpen) {
+          this.bubbles.setActionLocked(ACTION.move, blocked)
+          this.bubbles.setActionLocked(ACTION.storeDecoration, blocked)
+        }
+        if (layout !== state.layout && !this.mover?.active && !session.pendingCommands) {
+          layout = state.layout
+          sync(parseFarmLayout(layout))
+        }
       } else if (layout !== state.layout && session.wilds.map) {
         // The waiting visitor built this map before the owner confirmed the move.
         layout = state.layout
-        const current = withLayout(session.wilds.map, parseFarmLayout(layout))
+        const nextLayout = parseFarmLayout(layout)
+        sync(nextLayout)
+        const current = withLayout(session.wilds.map, nextLayout)
         current.pieces.forEach((next, index) => {
           const piece = this.map.pieces[index]
           if (
@@ -867,12 +928,19 @@ export class FarmScene extends Phaser.Scene {
       area: () => this.areaControl,
       mailbox: () => this.mailbox,
       repairs: () => this.repairPieces,
+      storeDecoration: (placed) => {
+        if (!this.session?.canWork || this.currentArea !== MAP_ID.farm) return
+        this.stopForEditing()
+        if (this.hasVisitor()) {
+          this.ui.toast.show(FRIENDS_TEXT.hasVisitor)
+          return
+        }
+        const { refusal } = this.session.run({ type: 'guardar', placed })
+        if (refusal === FARM_REFUSAL.bagFull) this.ui.toast.show(BAG_FULL_NOTE.text)
+        this.ui.audio.play(refusal ? SOUND.denied : SOUND.toolStowed)
+      },
       move: (id) => {
-        this.work.clear()
-        this.clearing.stop()
-        this.walker.cancelArrival()
-        this.player.stopPath()
-        this.bubbles.close()
+        this.stopForEditing()
         this.mover?.start(id)
       },
       playBlocked: () => this.playBlocked,
