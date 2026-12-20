@@ -41,6 +41,7 @@ interface Bubble {
   shakeStart: Phaser.Time.TimerEvent | undefined
   /** Where the paper and icon stand at rest, and the count beside them (x, world px). */
   homeX: number
+  iconX: number
   countX: number
   lockX: number
 }
@@ -151,6 +152,7 @@ export class ActionBubbles {
         refusal: [],
         shakeStart: undefined,
         homeX: 0,
+        iconX: 0,
         countX: 0,
         lockX: 0,
       })
@@ -271,15 +273,15 @@ export class ActionBubbles {
       paper.setPosition(centre.x, centre.y).setInteractive()
       icon.setPosition(centre.x, centre.y).setFrame(iconFrame(this.scene, option.iconId))
       bubble.homeX = centre.x
+      bubble.iconX = centre.x
       this.setEmpty(bubble, option.empty === true)
       if (option.risky && !option.empty) paper.setTint(BUBBLE_RISKY.paperTint)
-      if (option.locked) paper.setTint(BUBBLE_LOCKED.paperTint)
+
       this.springIn([paper, icon], i)
-      if (bubble.empty) icon.setAlpha(option.locked ? BUBBLE_LOCKED.iconAlpha : BUBBLE_EMPTY.iconAlpha)
+      if (bubble.empty && !option.locked) icon.setAlpha(BUBBLE_EMPTY.iconAlpha)
       if (option.locked) {
-        const offset = BUBBLE_LOCKED.badgeOffsetPx
-        lock.setPosition(Math.round(centre.x + offset), Math.round(centre.y + offset)).setAlpha(0)
-        bubble.lockX = lock.x
+        this.applyLock(bubble)
+        lock.setAlpha(0)
         // The padlock lands once its bubble has sprung up, like a count.
         this.scene.tweens.add({ targets: lock, alpha: 1, delay: this.inDelay(i) + BUBBLE_FEEL.inMs / 2, duration: 1 })
       }
@@ -303,6 +305,35 @@ export class ActionBubbles {
         this.scene.tweens.add({ targets: count, alpha, delay: this.inDelay(i) + BUBBLE_FEEL.inMs / 2, duration: 1 })
       }
     })
+  }
+
+  /** A visitor may arrive or leave with the arc already open. */
+  setActionLocked(action: ActionId, locked: boolean) {
+    const i = this.options.findIndex((choice) => choice.action === action)
+    const option = this.options[i]
+    const bubble = this.bubbles[i]
+    if (!option || !bubble || !!option.locked === locked) return
+    this.stopRefusal(bubble)
+    option.locked = locked
+    option.empty = locked
+    this.setEmpty(bubble, locked)
+    bubble.lock.setVisible(locked)
+    if (locked) this.applyLock(bubble, 2)
+    else {
+      bubble.iconX = bubble.homeX
+      bubble.icon.setPosition(bubble.homeX, bubble.paper.y).setAlpha(1)
+    }
+  }
+
+  private applyLock(bubble: Bubble, inset = 0) {
+    const { paper, icon, lock } = bubble
+    const offset = BUBBLE_LOCKED.badgeOffsetPx
+    paper.setTint(BUBBLE_LOCKED.paperTint)
+    // The four-way arrow fills its frame. Make room for the badge inside the rim.
+    icon.setPosition(paper.x - inset, paper.y - inset).setAlpha(BUBBLE_LOCKED.iconAlpha)
+    lock.setPosition(Math.round(paper.x + offset - inset / 2), Math.round(paper.y + offset - inset)).setAlpha(1)
+    bubble.iconX = icon.x
+    bubble.lockX = lock.x
   }
 
   /** Greys a bubble out or gives it back its colour (a pooled bubble serves both). */
@@ -382,7 +413,7 @@ export class ActionBubbles {
     bubble.refusal.length = 0
     const { paper, icon, count, caption } = bubble
     paper.setScale(1).setX(bubble.homeX)
-    icon.setScale(1).setX(bubble.homeX)
+    icon.setScale(1).setX(bubble.iconX)
     count.setX(bubble.countX)
     bubble.lock.setX(bubble.lockX).setAngle(0)
     caption.container.setX(bubble.homeX)

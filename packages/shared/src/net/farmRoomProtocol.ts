@@ -30,6 +30,9 @@ export const MOVE_SEND_INTERVAL_MS = 100
 export const FARM_MSG = {
   /** client -> server: where my character is. */
   move: 'move',
+  beginEdit: 'comecarMover',
+  cancelEdit: 'cancelarMover',
+  editDenied: 'visita',
   /** client -> server: a farm command (owner only). */
   command: 'cmd',
   /** client -> server -> client: clock sync. */
@@ -98,7 +101,7 @@ export interface TheftNotice {
 }
 
 /** What a visitor did, told to the owner while they are on the farm (#169). */
-export const VISITOR_EVENT = { arrived: 'arrived', left: 'left' } as const
+export const VISITOR_EVENT = { arrived: 'arrived', waiting: 'waiting', left: 'left' } as const
 export type VisitorEvent = (typeof VISITOR_EVENT)[keyof typeof VISITOR_EVENT]
 
 export interface VisitorNotice {
@@ -233,6 +236,7 @@ export interface FarmRoomView {
   gardenRows: number
   /** The owner's FarmLayout as JSON (#257); read it with parseFarmLayout. */
   layout: string
+  arrumando: boolean
   /** The owner's RepairsView as JSON (#272): each repair piece in the owner's state. */
   repairs: string
   /** Running Build as JSON, or "null" when no job is running (#447). */

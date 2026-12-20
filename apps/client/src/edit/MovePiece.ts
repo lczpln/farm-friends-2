@@ -36,6 +36,8 @@ interface MoveParts {
   effects: WorkEffects
   pan: CameraPan
   walker: WorldWalker
+  lift: () => boolean
+  cancel: () => void
   landed: (piece: MapPiece, image: Phaser.GameObjects.Image) => void
 }
 
@@ -88,6 +90,7 @@ export class MovePiece {
     const piece = map.pieces[index]
     const image = images[index]
     if (this.active || !session.canWork || !piece || !image || !isMovablePiece(piece)) return
+    if (!this.p.lift()) return
     walker.stopFollowing()
     const ref = piece.id >= PLACED_PIECE_FIRST_ID ? { placed: id } : { map: id }
     const view = new MoveView(this.scene, piece, image, shadows)
@@ -95,6 +98,10 @@ export class MovePiece {
     this.move = move
     this.check(move)
     audio.play(SOUND.pieceLift)
+  }
+
+  denied() {
+    if (this.move?.phase === 'drag') this.finish(this.move)
   }
 
   private clearNotice(reason: PlacementRefusal | null) {
@@ -213,6 +220,7 @@ export class MovePiece {
 
   private finish(m: Move, resolved?: MapPiece) {
     const returning = !resolved
+    if (returning) this.p.cancel()
     this.drag = undefined
     m.phase = 'landing'
     this.clearNotice(m.refusal)

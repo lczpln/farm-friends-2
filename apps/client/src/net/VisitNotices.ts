@@ -15,6 +15,9 @@ export function visitShown(notice: unknown): VisitShown | undefined {
   if (typeof notice !== 'object' || notice === null) return undefined
   const { event, name } = notice as Partial<VisitorNotice>
   if (typeof name !== 'string' || name === '') return undefined
+  if (event === VISITOR_EVENT.waiting) {
+    return { text: FRIENDS_TEXT.visitorWaiting(name), iconId: FRIENDS_ICON.friends, soundId: SOUND.visitArrives }
+  }
   if (event === VISITOR_EVENT.arrived) {
     return { text: FRIENDS_TEXT.visitorArrived(name), iconId: FRIENDS_ICON.friends, soundId: SOUND.visitArrives }
   }
