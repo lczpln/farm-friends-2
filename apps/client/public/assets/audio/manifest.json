@@ -144,6 +144,24 @@
         "audio/sfx/bau_fechar.m4a"
       ]
     },
+    "bicar_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/bicar_1.ogg",
+        "audio/sfx/bicar_1.m4a"
+      ]
+    },
+    "bicar_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/bicar_2.ogg",
+        "audio/sfx/bicar_2.m4a"
+      ]
+    },
     "bigorna_1": {
       "kind": "sfx",
       "loop": false,
@@ -591,6 +609,15 @@
       "urls": [
         "audio/sfx/enxada_3.ogg",
         "audio/sfx/enxada_3.m4a"
+      ]
+    },
+    "espirro": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/espirro.ogg",
+        "audio/sfx/espirro.m4a"
       ]
     },
     "fala_feirante_1": {
@@ -1202,6 +1229,15 @@
       "urls": [
         "audio/sfx/moeda.ogg",
         "audio/sfx/moeda.m4a"
+      ]
+    },
+    "moedor": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/moedor.ogg",
+        "audio/sfx/moedor.m4a"
       ]
     },
     "monjolo": {
@@ -2033,6 +2069,10 @@
     "bater_porta": [
       "bater_porta_1",
       "bater_porta_2"
+    ],
+    "bicar": [
+      "bicar_1",
+      "bicar_2"
     ],
     "bigorna": [
       "bigorna_1",

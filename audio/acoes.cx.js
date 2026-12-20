@@ -247,3 +247,19 @@ sfx("placa_desce", { norm: -12, fx: [reverb({ size: 0.35, mix: 0.15 })] },
 sfx("placa_sobe", { norm: -15 },
   noise({ dur: 0.38, env: [0.04, 0.2, 0.5, 0.1], filter: { type: "bp", from: 1800, to: 900, q: 1.2 }, vol: 0.18, seed: 1070 }),
   rangido(240, 290, 0.15, { cutoff: 1400, vol: 0.08 }))
+
+// Coop (#227). Each bica event gets a whole flurry. Space events at least 300 ms apart.
+const graos = (count, span, seed) => espalhar(count, span, seed, (r, i) =>
+  noise({ dur: 0.008, env: [0.001, 0.007, 0.1, 0.012], filter: { type: "bp", cutoff: 1700 + r() * 3600, q: 2 }, vol: 0.13 + r() * 0.19, seed: seed + i }))
+const bicada = (freq, vol, seed) => [toc(freq, { vol, seed }), at(0.01, graos(4, 0.047, seed + 1))]
+sfx("bicar_1", { norm: -14 }, bicada(715, 0.9, 710), at(0.092, bicada(835, 0.6, 720)), at(0.18, bicada(680, 0.76, 730)))
+sfx("bicar_2", { norm: -14 }, bicada(620, 0.68, 740), at(0.163, bicada(785, 0.92, 750)))
+
+// One crank turn per 300 ms. The axle strains before the grain breaks.
+const voltaMoedor = (freq, seed) => [
+  toc(freq * 2, { vol: 0.4, seed }),
+  rangido(freq, freq * 1.46, 0.16, { cutoff: 760, vol: 0.56 }),
+  at(0.08, noise({ color: "brown", dur: 0.16, env: [0.05, 0.09, 0.35, 0.05], filter: { type: "bp", from: 1650, to: 480, q: 1 }, vol: 1.2, seed: seed + 1 })),
+  at(0.115, graos(22, 0.16, seed + 2)),
+]
+sfx("moedor", { norm: -12 }, voltaMoedor(132, 760), at(0.3, voltaMoedor(117, 790)))
