@@ -21,11 +21,13 @@ import {
   MAP_SPAWN,
   FOOTPRINT_HALF_SIZE_TILES,
   visitorEntry,
+  doorCentre,
   FARM_MAP_FILE,
   fieldZoneOrigin,
   GARDEN_START,
   GROUND_TERRAIN,
   type FarmRoomView,
+  type Build,
   type FarmerView,
   tileToWorld,
   vec2,
@@ -71,7 +73,7 @@ import { FarmWorkFlow } from '../farm/FarmWorkFlow'
 import { ScreenSpace } from '../farm/ScreenSpace'
 import { CONNECTION_TEXT, RECONNECT_AFTER_MS } from '../constants/net'
 import { devFarmRequest } from '../net/devFarmRequest'
-import { playGateArrival } from '../farm/GateArrival'
+import { playGateArrival, playGateSwing } from '../farm/GateArrival'
 import type { FarmSession } from '../farm/FarmSession'
 import { VisitorPlots } from '../farm/VisitorPlots'
 import { ConnectionWatch } from '../net/ConnectionWatch'
@@ -546,11 +548,49 @@ export class FarmScene extends Phaser.Scene {
       refused: (refusal) => this.workFlow.refused(refusal),
     })
     this.gardenGate = this.makeGardenGate(session, shadows)
+    this.ui.audio.load([SOUND.buildDone])
     this.repairPieces = new RepairPieces({
       site: this.room
         ? new WorkSite({
             scene: this,
             room: this.room,
+            map: this.map,
+            walker: () => this.walker,
+            gate: this.visitorStart(),
+            exit: this.map.doors[0] ? doorCentre(this.map.doors[0]) : this.farmEntrance(),
+            crossGate: () => {
+              const door = this.map.doors[0]
+              if (door)
+                playGateSwing({
+                  scene: this,
+                  gates: this.interactions.gatesOf(door.name),
+                  play: (id) => this.ui.audio.play(id),
+                })
+            },
+            carryLights: (target, lights) => this.look.lighting.carryLights(target, lights),
+            ready: () => this.mapIn && !this.interior?.inside && !this.interior?.busy && !this.mover?.active,
+            delivery: () => (session.canWork ? session.store.doc.buildDeliveries?.[0] : undefined),
+            reveal: (job: Build) => {
+              const at = job.place!
+              const index = this.map.pieces.findIndex(
+                (p) =>
+                  p.position.x === at.x &&
+                  p.position.y === at.y &&
+                  (p.piece.startsWith('galinheiro_') || p.piece === 'silo'),
+              )
+              this.ui.audio.play(SOUND.buildDone)
+              this.ui.audio.play(SOUND.fenceKnock)
+              this.workEffects.shake(2, 140)
+              this.cameras.main.flash(330, 255, 213, 137)
+              this.workEffects.playAtPoint(EFFECT.constructionDust, at.x, at.y, 2)
+              this.workEffects.playAtPoint(EFFECT.sparkle, at.x, at.y, 1.4)
+              const image = pieceImages[index]
+              if (image) {
+                image.setScale(0.85)
+                this.tweens.add({ targets: image, scaleX: 1, scaleY: 1, duration: 460, ease: 'Back.easeOut' })
+              }
+              if (session.canWork) session.run({ type: 'readBuild', startedAt: job.startedAt })
+            },
             visitor: !session.canWork,
             playerId: this.store.doc.id,
             now: () => this.store.now(),
@@ -858,10 +898,14 @@ export class FarmScene extends Phaser.Scene {
           moved(index)
         })
       }
-      if (siteJob !== state.job || siteLayout !== layout) {
-        siteJob = state.job
+      if (siteJob !== state.job) this.repairPieces?.sync()
+      const hold =
+        this.repairPieces?.site?.scaffold ?? (session.canWork ? session.store.doc.buildDeliveries?.[0] : undefined)
+      const visibleJob = hold ? JSON.stringify(hold) : state.job
+      if (siteJob !== visibleJob || siteLayout !== layout) {
+        siteJob = visibleJob
         siteLayout = layout
-        syncBuildSite(this.map, pieceImages, state.job, shadows, this.look.occlusion)
+        syncBuildSite(this.map, pieceImages, visibleJob, shadows, this.look.occlusion)
         // Retire the progress bar and builder in the very frame the scaffold comes down.
         this.repairPieces?.sync()
       }
@@ -1108,6 +1152,7 @@ export class FarmScene extends Phaser.Scene {
   private get playBlocked(): boolean {
     return (
       this.interior?.busy ||
+      this.repairPieces?.site?.busy ||
       this.waitingAtGate ||
       !!this.mover?.active ||
       (this.connection?.blocksPlay ?? false) ||
@@ -1175,6 +1220,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   private step(deltaMs: number): void {
+    this.repairPieces?.site?.update(deltaMs)
     this.syncEdit?.()
     this.mover?.update(deltaMs, this.connection?.blocksPlay ?? false)
     const paused = this.playBlocked

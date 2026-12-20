@@ -69,6 +69,8 @@ export interface PlayerDoc {
   repairs: Partial<Record<RepairId, number>>
   /** Tio Cedinho's jobs under way (version 23, #242): done by the clock, never by a timer. One at a time. */
   builds: Build[]
+  /** Finished sites awaiting their owner on the farm, oldest first. */
+  buildDeliveries?: Build[]
   /** Unpaid choice at the carpentry. The farm validates its site and price before starting the job. */
   buildPlan: CoopBuildId | null
   /** The day's suggested neighbours on the trail (version 25, #337): the same all Brasília day. */
@@ -466,6 +468,7 @@ export interface Build {
   readyAt: EpochMs
   /** The visitors who already helped this job once. */
   helpers: PlayerId[]
+  helperNames?: string[]
 }
 
 /** Stealing limits (design 6, decided shape; numbers still open). Day = Brazil calendar day index. */

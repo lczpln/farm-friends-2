@@ -114,6 +114,10 @@ export class WorldWalker {
     this.view.glideTo({ x, y }, CAMERA_RECENTRE_MS)
   }
 
+  track(target: Vec2) {
+    this.view.glideTo(target, 600)
+  }
+
   stopFollowing(): void {
     this.view.stopFollow()
   }

@@ -1,3 +1,4 @@
+import { COOP_BUILDS } from '../constants/coop'
 import { BUILD_HOURS, BUILD_ID, JOB_HELP_MINUTES } from '../constants/builds'
 import { HOUR_MS, MINUTE_MS } from '../constants/time'
 import { FARM_REFUSAL, type FarmRefusal } from '../farming/plots'
@@ -76,7 +77,11 @@ export function settleBuilds(doc: PlayerDoc, now: EpochMs): Build[] {
   const done = doc.builds.filter((build) => now >= build.readyAt)
   if (done.length === 0) return done
   doc.builds = doc.builds.filter((build) => now < build.readyAt)
-  for (const build of done) applyBuild(doc, build.what)
+  for (const build of done) {
+    applyBuild(doc, build.what)
+    if (build.place && typeof build.what === 'string' && Object.hasOwn(COOP_BUILDS, build.what))
+      (doc.buildDeliveries ??= []).push(build)
+  }
   return done
 }
 
@@ -89,7 +94,7 @@ export function workLeft(build: Build, now: EpochMs): number {
  * A visitor's help (#242): once per job and only while Tio works, it takes JOB_HELP_MINUTES of working time off, but
  * never finishes the job on the spot (the job is ready at the next minute at the earliest).
  */
-export function helpBuild(doc: PlayerDoc, helper: PlayerId, now: EpochMs): FarmRefusal | null {
+export function helpBuild(doc: PlayerDoc, helper: PlayerId, now: EpochMs, name?: string): FarmRefusal | null {
   const build = doc.builds[0]
   if (!build) return FARM_REFUSAL.noBuild
   if (!isWorkTime(now)) return FARM_REFUSAL.workClosed
@@ -97,5 +102,6 @@ export function helpBuild(doc: PlayerDoc, helper: PlayerId, now: EpochMs): FarmR
   const left = Math.max(MINUTE_MS, workLeft(build, now) - JOB_HELP_MINUTES * MINUTE_MS)
   build.readyAt = addWorkingTime(now, left)
   build.helpers.push(helper)
+  if (name) (build.helperNames ??= []).push(name)
   return null
 }

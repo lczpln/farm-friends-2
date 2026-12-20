@@ -55,9 +55,13 @@ export class RemoteFigure {
     scene: Phaser.Scene,
     view: FigureView,
     now: number,
-    private readonly pose?: CharacterCycle,
+    private pose?: CharacterCycle,
   ) {
-    this.doll = new Paperdoll(scene, parseLook(view.look), pose ? [pose] : REMOTE_FIGURE_CYCLES)
+    this.doll = new Paperdoll(
+      scene,
+      parseLook(view.look),
+      pose ? [...REMOTE_FIGURE_CYCLES, pose] : REMOTE_FIGURE_CYCLES,
+    )
     this.shadow = new FigureShadow(scene, this.doll.sprite)
     this.name = scene.add.bitmapText(0, 0, HUD_FONT_KEY, view.name).setOrigin(0.5, 1).setDepth(DEPTH.names)
     this.chip = scene.add
@@ -107,6 +111,16 @@ export class RemoteFigure {
     this.shadow.follow()
     placeWhole(this.name, this.world.x, this.world.y - FARMER_HEAD_ABOVE_FOOT)
     placeWhole(this.chip, this.world.x, this.world.y - FARMER_HEAD_ABOVE_FOOT + NAME_CHIP.padY)
+  }
+
+  strike() {
+    this.doll.playOnce(CHARACTER_CYCLE.hammer, this.facing)
+  }
+  work(active: boolean) {
+    this.pose = active ? CHARACTER_CYCLE.hammer : undefined
+  }
+  lantern(look: FigureView) {
+    this.doll.setLook(parseLook(look.look))
   }
 
   destroy(): void {

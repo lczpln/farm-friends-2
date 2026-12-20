@@ -68,6 +68,7 @@ export const FARM_COMMAND = {
   readThefts: 'readThefts',
   /** Danilo's note about tools he brought from the forge was read (#171). */
   readForge: 'readForge',
+  readBuild: 'readBuild',
   /** The owner was told of the bars Dona Cida left at 05:00 (#173). */
   readSmelt: 'readSmelt',
   /** Server only: the game sees the player (rested XP) and the shipping box is settled. */
@@ -259,6 +260,7 @@ export type PlayerCommand =
   | EggCommand
   | MilkCommand
   | MoveCommand
+  | { type: typeof FARM_COMMAND.readBuild; startedAt: number }
   | { type: typeof FARM_COMMAND.construir; what: CoopBuildId; position: MoveCommand['position'] | null }
   | { type: typeof FARM_COMMAND.colocar; decoration: DecorationId; position: MoveCommand['position'] }
   | { type: typeof FARM_COMMAND.guardar; placed: number }
@@ -359,6 +361,10 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
       return isAnimalId(raw.hen) ? { type: raw.type, hen: raw.hen } : null
     case FARM_COMMAND.ordenhar:
       return isAnimalId(raw.animal) ? { type: raw.type, animal: raw.animal } : null
+    case FARM_COMMAND.readBuild:
+      return typeof raw.startedAt === 'number' && Number.isSafeInteger(raw.startedAt)
+        ? { type: raw.type, startedAt: raw.startedAt }
+        : null
     case FARM_COMMAND.construir: {
       if (!isCoopBuildId(raw.what)) return null
       if (raw.position === null) return { type: raw.type, what: raw.what, position: null }

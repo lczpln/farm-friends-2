@@ -68,6 +68,10 @@ export class RepairPieces {
     return this.pieces.find((candidate) => candidate.repair === repair)?.image
   }
 
+  get site() {
+    return this.parts.site
+  }
+
   workingOn(repair: RepairId): boolean {
     return this.parts.view().working === repair
   }

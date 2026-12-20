@@ -688,7 +688,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const site = job.place ?? this.map.pieces.find((p) => repairOfFrame(p.piece) === repair)?.position
     if (!site || Math.hypot(site.x - farmer.x, site.y - farmer.y) > PIECE_REACH_TILES + POSITION_SLACK_TILES)
       return refuse(PLACE_REFUSAL.tooFar)
-    const refusal = helpBuild(this.farm.doc, seat.auth.playerId, now)
+    if (farmer.area !== MAP_ID.farm || seat.traveled) return refuse(PLACE_REFUSAL.tooFar)
+    const refusal = helpBuild(this.farm.doc, seat.auth.playerId, now, farmer.name)
     if (refusal) return refuse(refusal)
     this.deps.store.markPlayerDirty(this.ownerId)
     this.setRepairsView()

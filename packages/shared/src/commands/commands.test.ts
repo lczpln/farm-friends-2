@@ -1,3 +1,5 @@
+import { startBuild, helpBuild } from '../builds/builds'
+import { BUILD_ID } from '../constants/builds'
 import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account'
 import { weatherHourOf } from '../weather/weatherClock'
@@ -51,6 +53,27 @@ const water = (u: number, v: number): PlayerCommand => ({ type: FARM_COMMAND.wat
 const harvest = (u: number, v: number): PlayerCommand => ({ type: FARM_COMMAND.harvest, u, v })
 
 describe('player commands from the network', () => {
+  it('keeps a finished coop for one delivery after a reload and names the helpers even after they leave', () => {
+    const { server } = serverAndClient()
+    const spot = { x: 2, y: 2 }
+    expect(startBuild(server.doc, BUILD_ID.coop4, spot, T0)).toBeNull()
+    expect(helpBuild(server.doc, 'guest', T0 + 1, 'Nina')).toBeNull()
+    expect(helpBuild(server.doc, 'guest', T0 + 2, 'Nina')).not.toBeNull()
+    const now = T0 + 6 * HOUR_MS
+    executeFarmCommand(server, { type: 'tick' }, now)
+    server.doc = cloneDoc(server.doc)
+    executeFarmCommand(server, { type: 'tick' }, now + 1000)
+    const receipt = { type: FARM_COMMAND.readBuild, startedAt: T0 }
+    expect(parsePlayerCommand(receipt)).toEqual(receipt)
+    executeFarmCommand(server, { ...receipt, startedAt: T0 - 1 }, now)
+    expect(server.doc.buildDeliveries).toMatchObject([{ what: BUILD_ID.coop4, place: spot, helperNames: ['Nina'] }])
+    executeFarmCommand(server, receipt, now)
+    server.doc = cloneDoc(server.doc)
+    executeFarmCommand(server, { type: 'tick' }, now + 2000)
+    expect(server.doc.buildDeliveries).toEqual([])
+    expect(server.doc.coop.size).toBe(4)
+  })
+
   it('wets only newly worked cells in the current rain, even across a garden expansion (#524)', () => {
     const doc = newDoc()
     doc.wallet.reis = 4000

@@ -188,6 +188,9 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
     case FARM_COMMAND.readThefts:
       readTheftNote(ctx.doc)
       return ALLOWED
+    case FARM_COMMAND.readBuild:
+      if (ctx.doc.buildDeliveries?.[0]?.startedAt === command.startedAt) ctx.doc.buildDeliveries.shift()
+      return ALLOWED
     case FARM_COMMAND.readForge:
       readForgeNote(ctx.doc)
       return ALLOWED

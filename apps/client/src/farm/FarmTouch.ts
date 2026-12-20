@@ -345,6 +345,7 @@ export class FarmTouch {
     else if (choice.action === ACTION.repairInfo) {
       const repair = RepairPieces.repairOfTarget(choice.target)
       if (repair) p.repairs()?.open(repair)
+      else p.repairs()?.site?.chooseBuild(choice.pieceId)
     }
   }
 
@@ -446,6 +447,7 @@ export class FarmTouch {
    * offer actions that fit).
    */
   private shownTarget(target: Interactable, cell: Cell): Interactable {
+    if (this.parts.repairs()?.site?.buildCaption(target.pieceId)) return { ...target, actions: [ACTION.repairInfo] }
     if (!this.parts.plots) return this.visitorTarget(target, cell)
     if (target.target === GARDEN_SIGN_TARGET && !this.parts.gardenGate()?.growBubble()) {
       // The garden is as big as it gets: the sign only offers the walk.
@@ -538,6 +540,8 @@ export class FarmTouch {
     }
     const lockedUntil = target.actions.includes(ACTION.fish) ? this.parts.fishing?.lockedUntil() : null
     if (lockedUntil) extras[ACTION.fish] = { caption: { text: FISHING_TEXT.lockedCaption(lockedUntil) }, empty: true }
+    const build = this.parts.repairs()?.site?.buildCaption(target.pieceId)
+    if (build) extras[ACTION.repairInfo] = { caption: { text: build }, iconId: 'desbloqueio-galinheiro' }
     const repair = RepairPieces.repairOfTarget(target.target)
     if (repair) {
       const bubble = this.parts.repairs()?.bubbleOf(repair)

@@ -1,0 +1,244 @@
+import {
+  BUILD_ID,
+  DANILO_WALK_SPEED_TILES_PER_SECOND,
+  NpcWalker,
+  VILLAGE_NPCS,
+  facingOfTileDelta,
+  tileToWorld,
+  vec2,
+  FOOTPRINT_HALF_SIZE_TILES,
+  findPath,
+  type Build,
+  type GameMap,
+  type Vec2,
+} from '@ff2/shared'
+import type Phaser from 'phaser'
+import { CHARACTER_CYCLE, FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
+import { DEPTH } from '../constants/depth'
+import { RemoteFigure } from '../net/RemoteFarmers'
+import { PaperTag } from '../ui/PaperTag'
+import { DaniloLantern, type CarryLights } from './DaniloLantern'
+import type { WorldWalker } from '../world/WorldWalker'
+
+export interface BuilderParts {
+  scene: Phaser.Scene
+  map: GameMap
+  gate: Vec2
+  exit: Vec2
+  crossGate: () => void
+  walker: () => WorldWalker
+  carryLights: CarryLights
+  impact: (at: Vec2) => void
+  reveal: (job: Build) => void
+  say: (text: string) => void
+}
+
+export function completionLine(names: readonly string[]) {
+  if (names.length === 0) return 'Pronto! Agora deixa eu voltar pra minha rede.'
+  const who = names.length > 2 ? names[0] + ' e mais ' + (names.length - 1) : names.join(' e ')
+  return 'Valeu pela mãozinha, ' + who + '!'
+}
+
+/** A reachable scaffold edge, preferring the front corner. */
+function edge({ map, gate }: BuilderParts, site: Vec2, job: Build) {
+  const front = job.what === BUILD_ID.silo ? 1.4 : 2.1
+  for (const dx of [-1.17, 0, 1.17]) {
+    const point = { x: site.x + dx, y: site.y + front }
+    if (
+      !map.collision.isSquareBlocked(point.x, point.y, FOOTPRINT_HALF_SIZE_TILES) &&
+      findPath(map.collision, gate, point).length
+    )
+      return point
+  }
+  return findPath(map.collision, gate, site).at(-1) ?? gate
+}
+
+type Phase = 'arrive' | 'work' | 'show' | 'leave' | 'fade' | 'gone'
+
+export class Builder {
+  readonly figure: RemoteFigure
+  private body
+  private path: NpcWalker
+  private lantern?: DaniloLantern
+  private phase: Phase
+  private elapsed = 0
+  private seal?: PaperTag
+  private label?: PaperTag
+  private focus = false
+  private zoom = 1
+  private revealed = false
+  private swung = false
+  private accelerated = false
+  private readonly stand: Vec2
+  private readonly site: Vec2
+  constructor(
+    private p: BuilderParts,
+    private job: Build,
+    arrive: boolean,
+  ) {
+    this.site = job.place!
+    this.stand = edge(p, this.site, job)
+    this.phase = arrive ? 'arrive' : 'work'
+    const { name, look } = VILLAGE_NPCS.cedinho
+    this.body = {
+      name,
+      look: JSON.stringify({ ...look, wearing: [...look.wearing, { item: 'mao-martelo' }] }),
+      ...(arrive ? p.gate : this.stand),
+      facing: 'right',
+    }
+    this.figure = new RemoteFigure(p.scene, this.body, performance.now(), CHARACTER_CYCLE.hammer)
+    this.figure.hideName()
+    this.path = new NpcWalker(p.map.collision, DANILO_WALK_SPEED_TILES_PER_SECOND)
+    if (arrive) {
+      this.p.crossGate()
+      this.path.setOff([this.stand])
+    }
+    this.draw()
+  }
+
+  get gone() {
+    return this.phase === 'gone'
+  }
+  get busy() {
+    return this.phase === 'show' || this.focus
+  }
+  get leaving() {
+    return this.phase === 'leave' || this.phase === 'fade'
+  }
+  get scaffold() {
+    return this.phase === 'show' && !this.revealed ? this.job : null
+  }
+
+  private draw() {
+    const now = performance.now()
+    const hammer = this.phase === 'work' || (this.phase === 'show' && !this.revealed)
+    if (hammer) this.body.facing = facingOfTileDelta(this.site.x - this.body.x, this.site.y - this.body.y, 'right')
+    this.figure.work(hammer)
+    this.figure.take(this.body, now)
+    this.figure.draw(now, this.path.walking)
+    this.lantern?.follow()
+    this.label?.placeFoot(this.figure.foot.x, this.figure.foot.y - FARMER_HEAD_ABOVE_FOOT - 10)
+  }
+
+  private tag(line: string) {
+    this.label?.destroy()
+    this.label = new PaperTag(this.p.scene, line, DEPTH.names + 4, 8, 5)
+    this.label.setAlpha(1)
+  }
+
+  finish(job: Build) {
+    this.job = job
+    this.body.x = this.stand.x
+    this.body.y = this.stand.y
+    this.path.setOff([])
+    this.phase = 'show'
+    this.elapsed = 0
+    this.label?.destroy()
+    this.label = undefined
+    const pt = tileToWorld(this.site.x, this.site.y, vec2())
+    this.p.walker().lookAt(pt.x, pt.y - 42)
+    const camera = this.p.scene.cameras.main
+    this.zoom = camera.zoom
+    // The HUD shares this camera. Keep the push inside the six-pixel safe margin on every display.
+    const push = 12 / Math.max(camera.width, camera.height)
+    camera.zoomTo(this.zoom * (1 + push), 680, 'Sine.easeInOut')
+    this.p.scene.input.on('pointerdown', this.hurry, this)
+  }
+
+  private hurry() {
+    if (this.phase === 'show') this.elapsed = Math.max(this.elapsed, this.revealed ? 3650 : 640)
+    else if (this.focus) {
+      this.focus = false
+      this.p.walker().recentre()
+      this.p.scene.input.off('pointerdown', this.hurry, this)
+    }
+    this.accelerated = true
+  }
+
+  leave(night: boolean) {
+    if (this.leaving || this.gone) return
+    this.phase = 'leave'
+    this.elapsed = 0
+    if (night) {
+      const { look } = VILLAGE_NPCS.cedinho
+      this.figure.lantern({
+        ...this.body,
+        look: JSON.stringify({ ...look, wearing: [...look.wearing, { item: 'lampiao' }] }),
+      })
+      this.lantern = new DaniloLantern(this.p.scene, this.figure, this.p.carryLights)
+      this.tag('Até amanhã!')
+    } else {
+      this.p.scene.cameras.main.zoomTo(this.zoom, 460, 'Sine.easeInOut', true)
+      this.focus = true
+      this.seal?.destroy()
+      this.seal = undefined
+      this.label?.destroy()
+      this.label = undefined
+      this.p.walker().track(this.figure.foot)
+    }
+    this.path.setOff([this.p.exit])
+  }
+
+  update(ms: number) {
+    if (this.gone) return
+    this.elapsed += ms
+    if (this.phase === 'fade') {
+      this.figure.sprite.setAlpha(Math.max(0, 1 - this.elapsed / 300))
+      if (this.elapsed >= 300) this.destroy()
+      return
+    }
+    if (this.phase === 'show') {
+      // The atelier impact is frame 4, 245 ms into the six-frame swing.
+      if (!this.swung && this.elapsed >= 435) {
+        this.swung = true
+        this.figure.strike()
+      }
+      if (this.elapsed >= 680 && !this.revealed) {
+        this.revealed = true
+        this.p.reveal(this.job)
+        this.body.facing = 'down'
+        const pt = tileToWorld(this.site.x, this.site.y, vec2())
+        const title =
+          this.job.what === BUILD_ID.silo
+            ? 'Silo pronto'
+            : this.job.what === BUILD_ID.coop4
+              ? 'Galinheiro pronto'
+              : 'Galinheiro ampliado'
+        this.seal = new PaperTag(this.p.scene, title, DEPTH.names + 2, 10, 6)
+        this.seal.placeFoot(pt.x, pt.y - 170)
+        this.seal.setAlpha(1)
+        this.p.say(completionLine(this.job.helperNames ?? []))
+      }
+      if (this.elapsed > 3800 || (this.accelerated && this.elapsed > 1450)) this.leave(false)
+    } else if (this.path.walking) {
+      if (this.path.step(this.body, ms, 'right')) {
+        if (this.phase === 'arrive') {
+          this.phase = 'work'
+          this.elapsed = 0
+          this.tag('Deixa com o tio!')
+        } else {
+          this.draw()
+          this.p.crossGate()
+          this.phase = 'fade'
+          this.elapsed = 0
+          return
+        }
+      }
+    } else if (this.phase === 'work' && this.elapsed > 2100 && this.label) {
+      this.label.destroy()
+      this.label = undefined
+    }
+    this.draw()
+  }
+
+  destroy() {
+    this.p.scene.input.off('pointerdown', this.hurry, this)
+    if (this.focus) this.p.walker().recentre()
+    this.focus = false
+    this.phase = 'gone'
+    this.lantern?.destroy()
+    this.label?.destroy()
+    this.seal?.destroy()
+    this.figure.destroy()
+  }
+}

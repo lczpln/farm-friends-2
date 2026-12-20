@@ -20,7 +20,15 @@ export interface GateArrivalParts {
  * opens, to its sound, and they walk in past the entrance, facing the farm.
  */
 export function playGateArrival(parts: GateArrivalParts): void {
-  const { scene, gates, door, entrance } = parts
+  const { door, entrance } = parts
+  playGateSwing(parts)
+  const inward = stepInFrom(doorCentre(door, vec2()), entrance, VISIT_ARRIVAL.stepInTiles)
+  parts.walkTo(inward.x, inward.y)
+}
+
+/** The same gate reacts to a farmer arriving or the builder crossing in either direction. */
+export function playGateSwing(parts: Pick<GateArrivalParts, 'scene' | 'gates' | 'play'>) {
+  const { scene, gates } = parts
   parts.play(SOUND.gate)
   for (const gate of gates) {
     const { scaleX, scaleY } = gate
@@ -32,8 +40,6 @@ export function playGateArrival(parts: GateArrivalParts): void {
       ease: 'Back.easeOut',
     })
   }
-  const inward = stepInFrom(doorCentre(door, vec2()), entrance, VISIT_ARRIVAL.stepInTiles)
-  parts.walkTo(inward.x, inward.y)
 }
 
 /** The point `tiles` further from the gate than the entrance, on the line from the gate through it. */
