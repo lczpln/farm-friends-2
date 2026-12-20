@@ -1,0 +1,196 @@
+{
+ "id": "ninho",
+ "label": "Ninho",
+ "footprint": false,
+ "groups": [
+  {
+   "id": "forma",
+   "label": "Forma",
+   "params": [
+    {
+     "id": "ovo",
+     "label": "Ovo",
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 1,
+     "default": 0
+    }
+   ]
+  }
+ ],
+ "presets": {
+  "empty": {
+   "ovo": 0
+  },
+  "egg": {
+   "ovo": 1
+  }
+ },
+ "note": "Repeat every (-16,+8) art pixels along the left wall.",
+ "parts": [
+  {
+   "id": "base",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     49,
+     10,
+     44
+    ],
+    "at": [
+     0,
+     6,
+     0
+    ]
+   }
+  },
+  {
+   "id": "costas",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     34,
+     44
+    ],
+    "at": [
+     -22,
+     17,
+     0
+    ]
+   }
+  },
+  {
+   "id": "lado-1",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     48,
+     20,
+     5
+    ],
+    "at": [
+     0,
+     14,
+     -19
+    ]
+   }
+  },
+  {
+   "id": "lado1",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     48,
+     20,
+     5
+    ],
+    "at": [
+     0,
+     14,
+     19
+    ]
+   }
+  },
+  {
+   "id": "frente",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     13,
+     45
+    ],
+    "at": [
+     22,
+     11,
+     0
+    ]
+   }
+  },
+  {
+   "id": "palha",
+   "material": "palha",
+   "shape": {
+    "solid": "ellipsoid",
+    "size": [
+     44,
+     19,
+     37
+    ],
+    "at": [
+     1,
+     19,
+     0
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "cova",
+   "material": "@terra",
+   "shape": {
+    "solid": "ellipsoid",
+    "size": [
+     30,
+     8,
+     26
+    ],
+    "at": [
+     1,
+     26,
+     0
+    ]
+   },
+   "outline": false,
+   "values": {
+    "brightness": -0.125
+   }
+  },
+  {
+   "id": "ovo",
+   "material": "@algodao",
+   "shape": {
+    "solid": "ellipsoid",
+    "size": [
+     22,
+     29,
+     22
+    ],
+    "at": [
+     1,
+     39,
+     0
+    ]
+   },
+   "if": "$ovo == 1",
+   "values": {
+    "brightness": 0.125
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "spread",
+   "why": "A bright egg against the hollow is the pickup cue."
+  },
+  {
+   "axis": "tones",
+   "why": "The plain white egg remains legible against the straw at phone size."
+  },
+  {
+   "axis": "colours",
+   "why": "The pale shell and straw sit in a crate with the same grain as the feeder."
+  },
+  {
+   "axis": "alike",
+   "why": "Only the removable egg should change. The wooden box stays fixed during collection."
+  }
+ ]
+}

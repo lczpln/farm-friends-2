@@ -1,0 +1,265 @@
+{
+ "id": "comedouro",
+ "label": "Comedouro",
+ "footprint": false,
+ "groups": [
+  {
+   "id": "forma",
+   "label": "Forma",
+   "params": [
+    {
+     "id": "cheio",
+     "label": "Ração",
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 1,
+     "default": 0
+    }
+   ]
+  }
+ ],
+ "presets": {
+  "empty": {
+   "cheio": 0
+  },
+  "full": {
+   "cheio": 1
+  }
+ },
+ "note": "One bay. Repeat every (+20,+10) art pixels along the back wall. Each divider belongs to its right bay.",
+ "parts": [
+  {
+   "id": "base",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     57,
+     10,
+     45
+    ],
+    "at": [
+     0,
+     6,
+     0
+    ]
+   }
+  },
+  {
+   "id": "fundo",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     57,
+     5,
+     40
+    ],
+    "at": [
+     0,
+     14,
+     0
+    ]
+   },
+   "outline": false,
+   "values": {
+    "brightness": -0.25
+   }
+  },
+  {
+   "id": "tabua-1",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     57,
+     21,
+     6
+    ],
+    "at": [
+     0,
+     18,
+     -20
+    ]
+   }
+  },
+  {
+   "id": "tabua1",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     57,
+     21,
+     6
+    ],
+    "at": [
+     0,
+     18,
+     20
+    ]
+   }
+  },
+  {
+   "id": "divisao",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     5,
+     23,
+     46
+    ],
+    "at": [
+     -26,
+     18,
+     0
+    ]
+   }
+  },
+  {
+   "id": "rebite",
+   "material": "@ferro",
+   "shape": {
+    "solid": "box",
+    "size": [
+     4,
+     4,
+     2
+    ],
+    "at": [
+     -23,
+     19,
+     24
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "graos",
+   "material": "@milho",
+   "shape": {
+    "solid": "ellipsoid",
+    "size": [
+     47,
+     30,
+     36
+    ],
+    "at": [
+     2,
+     22,
+     0
+    ]
+   },
+   "if": "$cheio == 1",
+   "values": {
+    "brightness": -0.25
+   }
+  },
+  {
+   "id": "milho1",
+   "material": "@laranja",
+   "shape": {
+    "solid": "ellipsoid",
+    "size": [
+     8,
+     7,
+     8
+    ],
+    "at": [
+     -5,
+     32,
+     7
+    ]
+   },
+   "outline": false,
+   "if": "$cheio == 1"
+  },
+  {
+   "id": "milho2",
+   "material": "@milho",
+   "shape": {
+    "solid": "ellipsoid",
+    "size": [
+     8,
+     7,
+     8
+    ],
+    "at": [
+     2,
+     34,
+     2
+    ]
+   },
+   "outline": false,
+   "if": "$cheio == 1",
+   "values": {
+    "brightness": -0.125
+   }
+  },
+  {
+   "id": "milho3",
+   "material": "@laranja",
+   "shape": {
+    "solid": "ellipsoid",
+    "size": [
+     8,
+     7,
+     8
+    ],
+    "at": [
+     9,
+     32,
+     7
+    ]
+   },
+   "outline": false,
+   "if": "$cheio == 1"
+  },
+  {
+   "id": "milho4",
+   "material": "@milho",
+   "shape": {
+    "solid": "ellipsoid",
+    "size": [
+     8,
+     7,
+     8
+    ],
+    "at": [
+     16,
+     30,
+     2
+    ]
+   },
+   "outline": false,
+   "if": "$cheio == 1",
+   "values": {
+    "brightness": -0.125
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "spread",
+   "why": "The bright grain must stand out against the empty trough."
+  },
+  {
+   "axis": "chroma",
+   "why": "Ripe yellow corn marks a filled bay even with twelve bays side by side."
+  },
+  {
+   "axis": "tones",
+   "why": "The oak boards stay the same in both states, only the golden grain changes."
+  },
+  {
+   "axis": "contrast",
+   "why": "The divider and back plank join in a single continuous wooden trough."
+  },
+  {
+   "axis": "colours",
+   "why": "The grain heap adds yellow and orange over a fixed timber bay."
+  }
+ ]
+}

@@ -1,0 +1,142 @@
+{
+ "id": "galinheiro-soleira",
+ "label": "Soleira do galinheiro",
+ "footprint": false,
+ "note": "Exactly one extra tile at (width/2 - 1, depth), zero based, in front of the floor. Spawn one tile inside. Select this piece alone from inside, galinheiro-porta alone from outside.",
+ "parts": [
+  {
+   "id": "base",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     90.5,
+     16,
+     90.5
+    ],
+    "at": [
+     0,
+     -12,
+     0
+    ]
+   }
+  },
+  {
+   "id": "regua0",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     90.5,
+     8,
+     28.8
+    ],
+    "at": [
+     0,
+     -4,
+     -30.6
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "regua1",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     90.5,
+     8,
+     28.8
+    ],
+    "at": [
+     0,
+     -4,
+     -0.40000000000000213
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "regua2",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     90.5,
+     8,
+     28.8
+    ],
+    "at": [
+     0,
+     -4,
+     29.799999999999997
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "batente",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     90.5,
+     10,
+     10
+    ],
+    "at": [
+     0,
+     -2,
+     39.5
+    ]
+   }
+  },
+  {
+   "id": "cravo-1",
+   "material": "@ferro",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     4,
+     6
+    ],
+    "at": [
+     -34,
+     3,
+     40
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "cravo1",
+   "material": "@ferro",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     4,
+     6
+    ],
+    "at": [
+     34,
+     3,
+     40
+    ]
+   },
+   "outline": false
+  }
+ ],
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "The plank grain and iron studs match the bedroom step."
+  },
+  {
+   "axis": "steps",
+   "why": "Three plank ends and the raised lip follow the same diagonal as quarto-soleira."
+  }
+ ]
+}
