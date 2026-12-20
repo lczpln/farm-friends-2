@@ -110,6 +110,7 @@ export class MapLoading {
    * then `then` (its name card).
    */
   finish(then: () => void, arrived?: () => void): void {
+    this.notice?.hide()
     this.sign.leave()
     if (this.backdrop) {
       const targets = this.backdrop
