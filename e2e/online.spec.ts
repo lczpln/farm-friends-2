@@ -388,7 +388,7 @@ async function openGiftAtMailbox(page: Page, cancel = false) {
   await page.waitForFunction(() => !window.__ff2!.mailbox().sheetOpen)
 }
 
-test('offline gift waits in the mailbox until opened (#437) @phone', async ({ newFarmer }) => {
+test('offline gifts wait in the mailbox until opened (#437) @phone', async ({ newFarmer }) => {
   const tag = unique(),
     from = 'Lia' + tag,
     to = 'Bia' + tag
@@ -396,31 +396,65 @@ test('offline gift waits in the mailbox until opened (#437) @phone', async ({ ne
   const owner = await newFarmer(to, 'Serra' + tag)
   await befriend(sender, owner, to, from)
   await openGame(sender, startingAt(...BY_THE_MAILBOX) + '&bolsa=tomate:8')
-  const status = await sender.evaluate(async (name) => {
-    const { itemId, quality } = window.__ff2!.player().inventory.find((s) => s.itemId === 'tomate')!
-    return (
-      await fetch('/api/friends/gift', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ name, itemId, quality, qty: 2 }),
-      })
-    ).status
-  }, to)
-  expect(status).toBe(200)
+  for (const qty of [2, 1]) {
+    const status = await sender.evaluate(
+      async ({ name, qty }) => {
+        const { itemId, quality } = window.__ff2!.player().inventory.find((s) => s.itemId === 'tomate')!
+        return (
+          await fetch('/api/friends/gift', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ name, itemId, quality, qty }),
+          })
+        ).status
+      },
+      { name: to, qty },
+    )
+    expect(status).toBe(200)
+  }
   // Stop rendering Lia's game, keeping her signed-in context for the history check.
   const senderRequest = sender.request
   await sender.close()
-  const errors = await openGame(owner, startingAt(...BY_THE_MAILBOX))
-  await owner.waitForFunction(() => window.__ff2!.noticeText() === 'Chegou presente no correio')
+  const errors = await openGame(owner, startingAt(...BY_THE_MAILBOX) + '&carta=galinheiro')
+  await owner.waitForFunction(() => window.__ff2!.noticeText() === 'Chegaram 2 presentes no correio')
   const units = () => api(owner, () => window.__ff2!.player().inventory.reduce((sum, s) => sum + s.qty, 0))
   const before = await units()
   await openGiftAtMailbox(owner, true)
   expect(await units()).toBe(before)
   expect(await api(owner, () => window.__ff2!.mailbox().giftWaits)).toBe(true)
-  await openGiftAtMailbox(owner)
-  expect(await units()).toBe(before + 2)
+  // A second letter arrives on rejoin. The two unopened gifts must not inflate its badge.
+  errors.push(...(await openGame(owner, startingAt(...BY_THE_MAILBOX) + '&carta=mina')))
+  await cameraSettled(owner)
+  await tapTile(owner, ...MAILBOX_TAP)
+  const mailActions = () =>
+    api(owner, () =>
+      window
+        .__ff2!.bubbleOptions()
+        .filter((o) => ['read-letter', 'letters', 'open-gift'].includes(o.action))
+        .map((o) => [o.action, o.count]),
+    )
+  await expect.poll(mailActions).toEqual([
+    ['open-gift', undefined],
+    ['letters', 2],
+  ])
+  await tapMailBubble(owner, 'open-gift')
+  const { width, height } = owner.viewportSize()!
+  for (const received of [2, 3]) {
+    await owner.waitForFunction(() => window.__ff2!.mailbox().giftReady)
+    await owner.mouse.click(width / 2, height / 2)
+    await expect.poll(units).toBe(before + received)
+  }
+  await owner.waitForFunction(() => !window.__ff2!.mailbox().sheetOpen && window.__ff2!.pendingCommands() === 0)
+  await tapTile(owner, ...MAILBOX_TAP)
+  await expect.poll(mailActions).toEqual([['letters', 2]])
   const history = async (page: Page) => page.evaluate(async () => (await fetch('/api/mail/read')).json())
-  expect(await history(owner)).toMatchObject({ entries: [{ kind: 'gift', fromName: from, qty: 2 }], next: null })
+  expect(await history(owner)).toMatchObject({
+    entries: [
+      { kind: 'gift', fromName: from, qty: 1 },
+      { kind: 'gift', fromName: from, qty: 2 },
+    ],
+    next: null,
+  })
   const sent = await senderRequest.get('/api/mail/read')
   expect(sent.status()).toBe(200)
   expect(await sent.json()).toMatchObject({ entries: [], next: null })

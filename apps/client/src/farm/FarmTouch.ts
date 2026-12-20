@@ -328,7 +328,7 @@ export class FarmTouch {
     else if (choice.action === ACTION.growGarden) p.gardenGate()?.choose()
     else if (choice.action === ACTION.openGift) p.walkTo(choice.tile.x, choice.tile.y, () => p.mailbox()?.openNext())
     else if (choice.action === ACTION.readLetter) {
-      p.walkTo(choice.tile.x, choice.tile.y, () => p.mailbox()?.readNext())
+      p.walkTo(choice.tile.x, choice.tile.y, () => p.mailbox()?.readSingle())
     } else if (choice.action === ACTION.letters) p.walkTo(choice.tile.x, choice.tile.y, () => p.mailbox()?.showList())
     else if (choice.action === ACTION.chest) p.walkTo(choice.tile.x, choice.tile.y, () => p.sites.openChest())
     else if (choice.action === ACTION.steal) this.goSteal(cellOf(choice.tile.x, choice.tile.y))
@@ -443,15 +443,19 @@ export class FarmTouch {
     return target.target === `zone:${ZONE_KIND.plot}` ? this.plotTarget(target, cell.u, cell.v) : target
   }
 
-  /** Only the owner sees what is waiting. The list is always available. */
+  /** Only the owner sees what is waiting. One envelope, plus a separate gift when present. */
   private mailboxTarget(target: Interactable): Interactable {
     const mailbox = this.parts.mailbox()
+    const single = mailbox?.unreadCount === 1
     return {
       ...target,
-      actions: target.actions.filter(
-        (action) =>
-          (action !== ACTION.openGift || mailbox?.hasGift) && (action !== ACTION.readLetter || mailbox?.hasUnread),
-      ),
+      onSelection: (selected) => mailbox?.setSelected(selected),
+      actions: target.actions.filter((action) => {
+        if (action === ACTION.openGift) return mailbox?.hasGift
+        if (action === ACTION.readLetter) return single
+        if (action === ACTION.letters) return !single
+        return true
+      }),
     }
   }
 
@@ -550,6 +554,10 @@ export class FarmTouch {
 
   /** Plantar shows how many kinds of seed the bag holds, greyed out at none (#312). */
   private actionCounts(target: Interactable): ActionCounts {
+    if (target.actions.includes(ACTION.letters) && this.parts.session.canWork) {
+      const unread = this.parts.mailbox()?.unreadCount ?? 0
+      return unread > 1 ? { [ACTION.letters]: unread } : {}
+    }
     if (!target.actions.includes(ACTION.plant)) return {}
     return { [ACTION.plant]: bagSeeds(this.parts.store.doc.inventory).length }
   }

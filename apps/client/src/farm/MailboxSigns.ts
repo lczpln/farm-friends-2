@@ -17,6 +17,7 @@ export class MailboxSigns {
   private readonly specks: Phaser.GameObjects.Rectangle[]
   private readonly bob: Phaser.Tweens.Tween
   private hop: Phaser.Time.TimerEvent | undefined
+  private selected = false
   private waiting = false
   private gift = false
   private get restY() {
@@ -65,6 +66,12 @@ export class MailboxSigns {
     })
   }
 
+  /** Keep the flag raised, but avoid a second envelope or gift behind the action bubbles. */
+  setSelected(selected: boolean): void {
+    this.selected = selected
+    this.balloon.setVisible(this.waiting && !selected)
+  }
+
   /** Whether the flag and the balloon say a letter waits (scripted checks). */
   get showsLetter(): boolean {
     return this.waiting
@@ -85,7 +92,7 @@ export class MailboxSigns {
     const { frames } = MAILBOX
     this.mailbox.setFrame(unread ? frames.flagUp : frames.flagDown)
     if (unread) this.raise(animate)
-    else this.lower(animate)
+    else this.lower(animate && !this.selected)
   }
 
   destroy(): void {
@@ -98,7 +105,7 @@ export class MailboxSigns {
   private raise(animate: boolean): void {
     const { balloon, hop } = MAILBOX
     this.scene.tweens.killTweensOf(this.balloon)
-    this.balloon.setPosition(this.mailbox.x, this.restY).setScale(1).setAlpha(1).setVisible(true)
+    this.balloon.setPosition(this.mailbox.x, this.restY).setScale(1).setAlpha(1).setVisible(!this.selected)
     if (animate) {
       this.balloon.setScale(0)
       this.scene.tweens.add({ targets: this.balloon, scale: 1, duration: balloon.inMs, ease: 'Back.easeOut' })

@@ -141,7 +141,7 @@ test('a letter in the mailbox: the flag and balloon show it, Ler opens it, readi
   await page.waitForFunction(() => window.__ff2!.mailbox().letterWaits)
   await tapTile(page, MAILBOX_TAP[0], MAILBOX_TAP[1])
   await page.waitForFunction(() => window.__ff2!.bubbleOptions().some((o) => o.action === 'read-letter'))
-  expect(await api(page, () => window.__ff2!.bubbleOptions().map((o) => o.action))).toContain('letters')
+  expect(await api(page, () => window.__ff2!.bubbleOptions().map((o) => o.action))).not.toContain('letters')
   await tapMailBubble(page, 'read-letter')
   const middle = await tileOnPage(page, BY_THE_MAILBOX[0], BY_THE_MAILBOX[1])
   await page.waitForFunction(() => window.__ff2!.mailbox().sheetOpen, undefined, { polling: 'raf' })
@@ -149,9 +149,12 @@ test('a letter in the mailbox: the flag and balloon show it, Ler opens it, readi
   // pops and the flag drops.
   expect(await api(page, () => window.__ff2!.mailbox().letterWaits)).toBe(true)
   await page.mouse.click(middle.x, middle.y)
-  await page.waitForFunction(() => !window.__ff2!.mailbox().sheetOpen)
   await page.waitForFunction(() => !window.__ff2!.mailbox().letterWaits)
   await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
+  // Closing the only letter leaves the list accessible, including the new receipt in Lidas.
+  expect(await api(page, () => window.__ff2!.mailbox().sheetOpen)).toBe(true)
+  await page.mouse.click(8, 8)
+  await page.waitForFunction(() => !window.__ff2!.mailbox().sheetOpen)
   // With the sheet and dimmer off screen, the mailbox now offers the kept letters.
   await tapTile(page, MAILBOX_TAP[0], MAILBOX_TAP[1])
   await page.waitForFunction(() => window.__ff2!.bubbleOptions().some((o) => o.action === 'letters'))

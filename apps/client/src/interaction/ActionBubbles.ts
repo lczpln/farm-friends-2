@@ -214,6 +214,7 @@ export class ActionBubbles {
 
   /** Closes the bubbles: they shrink away (one that burst, `burst`, is hidden at once) and the outline goes. */
   close(burst?: number): void {
+    this.open?.onSelection?.(false)
     this.open = undefined
     this.options = []
     this.outline.hide()
@@ -247,7 +248,9 @@ export class ActionBubbles {
   }
 
   private showOptions(interactable: Interactable, options: BubbleOption[]): void {
+    this.open?.onSelection?.(false)
     this.open = interactable
+    interactable.onSelection?.(true)
     this.options = options.slice(0, MAX_BUBBLES)
     layoutBubbles(interactable.anchor, this.options.length, this.centres)
     this.keepOnScreen(this.options.length)
