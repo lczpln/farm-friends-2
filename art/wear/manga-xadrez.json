@@ -1,0 +1,17 @@
+{
+ "id": "manga-xadrez",
+ "label": "Mangas dobradas",
+ "slot": "sleeves",
+ "layer": 4,
+ "slots": [
+  "flanela",
+  "xadrez",
+  "punho"
+ ],
+ "colors": {
+  "flanela": "@fruta",
+  "xadrez": "@cabelo",
+  "punho": "@fruta"
+ },
+ "note": "A piece of Patricia (Lucas 2026-12-15, drawn from the real Patricia), reusable by players once the wardrobe unlocks."
+}

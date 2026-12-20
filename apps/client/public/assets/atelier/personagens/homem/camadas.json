@@ -655,6 +655,12 @@
      "atlas": "personagens/homem/camisa_branca.png",
      "atlasScreen": "personagens/homem/camisa_branca@2x.png",
      "sheet": "personagens/homem/camisa_branca.json"
+    },
+    {
+     "variant": "xadrez-vermelho",
+     "atlas": "personagens/homem/camisa_xadrez-vermelho.png",
+     "atlasScreen": "personagens/homem/camisa_xadrez-vermelho@2x.png",
+     "sheet": "personagens/homem/camisa_xadrez-vermelho.json"
     }
    ]
   },
@@ -797,6 +803,12 @@
      "atlas": "personagens/homem/cabelo-longo_grisalho.png",
      "atlasScreen": "personagens/homem/cabelo-longo_grisalho@2x.png",
      "sheet": "personagens/homem/cabelo-longo_grisalho.json"
+    },
+    {
+     "variant": "castanho-mechas",
+     "atlas": "personagens/homem/cabelo-longo_castanho-mechas.png",
+     "atlasScreen": "personagens/homem/cabelo-longo_castanho-mechas@2x.png",
+     "sheet": "personagens/homem/cabelo-longo_castanho-mechas.json"
     }
    ]
   },

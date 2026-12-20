@@ -568,6 +568,30 @@
     "up-left",
     "up-right"
    ]
+  },
+  {
+   "name": "espirrar",
+   "frames": 6,
+   "fps": 8,
+   "loop": false,
+   "durations": [
+    90,
+    110,
+    140,
+    90,
+    130,
+    140
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
   }
  ],
  "body": {
@@ -655,6 +679,12 @@
      "atlas": "personagens/mulher_morena/camisa_branca.png",
      "atlasScreen": "personagens/mulher_morena/camisa_branca@2x.png",
      "sheet": "personagens/mulher/camisa_branca.json"
+    },
+    {
+     "variant": "xadrez-vermelho",
+     "atlas": "personagens/mulher_morena/camisa_xadrez-vermelho.png",
+     "atlasScreen": "personagens/mulher_morena/camisa_xadrez-vermelho@2x.png",
+     "sheet": "personagens/mulher/camisa_xadrez-vermelho.json"
     }
    ]
   },
@@ -810,6 +840,12 @@
      "atlas": "personagens/mulher_morena/cabelo-longo_grisalho.png",
      "atlasScreen": "personagens/mulher_morena/cabelo-longo_grisalho@2x.png",
      "sheet": "personagens/mulher/cabelo-longo_grisalho.json"
+    },
+    {
+     "variant": "castanho-mechas",
+     "atlas": "personagens/mulher_morena/cabelo-longo_castanho-mechas.png",
+     "atlasScreen": "personagens/mulher_morena/cabelo-longo_castanho-mechas@2x.png",
+     "sheet": "personagens/mulher/cabelo-longo_castanho-mechas.json"
     }
    ]
   },
@@ -934,6 +970,32 @@
      "atlas": "personagens/mulher_morena/cabelo-topete_branco.png",
      "atlasScreen": "personagens/mulher_morena/cabelo-topete_branco@2x.png",
      "sheet": "personagens/mulher/cabelo-topete_branco.json"
+    }
+   ]
+  },
+  {
+   "item": "jardineira",
+   "slot": "apron",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher_morena/jardineira.png",
+     "atlasScreen": "personagens/mulher_morena/jardineira@2x.png",
+     "sheet": "personagens/mulher/jardineira.json"
+    }
+   ]
+  },
+  {
+   "item": "manga-xadrez",
+   "slot": "sleeves",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher_morena/manga-xadrez.png",
+     "atlasScreen": "personagens/mulher_morena/manga-xadrez@2x.png",
+     "sheet": "personagens/mulher/manga-xadrez.json"
     }
    ]
   },
@@ -1131,6 +1193,19 @@
      "atlas": "personagens/mulher/oculos-gatinho.png",
      "atlasScreen": "personagens/mulher/oculos-gatinho@2x.png",
      "sheet": "personagens/mulher_escura/oculos-gatinho.json"
+    }
+   ]
+  },
+  {
+   "item": "oculos-grau",
+   "slot": "eyes",
+   "layer": 8,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher/oculos-grau.png",
+     "atlasScreen": "personagens/mulher/oculos-grau@2x.png",
+     "sheet": "personagens/mulher_escura/oculos-grau.json"
     }
    ]
   },
