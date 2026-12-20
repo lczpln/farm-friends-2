@@ -4,7 +4,7 @@
  * outside this file).
  */
 
-/** The Níveis the timeline and the XP table show (the range the pages cover). */
+/** The Níveis the timeline shows (the range the pages cover). */
 export const FIRST_LEVEL = 1
 export const LAST_LEVEL = 60
 /** Níveis shown together by the timeline's range buttons, and the first range shown. */
@@ -20,8 +20,16 @@ export const DEFAULT_LEVEL_RANGE = 0
 /** Highest Nível searched when looking for where a rule starts (the energy soft cap). */
 export const LEVEL_SEARCH_LIMIT = 1000
 
-/** The XP table's columns: each block lists this many Níveis. */
-export const XP_BLOCK_LEVELS = 10
+/** Number of levels listed in the continuous XP table, independent of the unlock timeline. */
+export const XP_LAST_LEVEL = 100
+export const GUIDE = {
+  compact: '(max-width:879px)',
+  backToTop: 550,
+  sectionTop: 126,
+  menuPadding: 12,
+  center: 0.5,
+  touchThreshold: 3,
+} as const
 
 /** Water drops shown for each need, by the crop's WaterNeed. */
 export const WATER_DROPS = { low: 1, medium: 2, high: 3 } as const

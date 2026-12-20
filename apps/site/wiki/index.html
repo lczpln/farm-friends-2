@@ -10,10 +10,13 @@
     />
     <meta name="theme-color" content="#909e4d" />
     <link rel="stylesheet" href="/src/wiki/wiki.css" />
+    <link rel="stylesheet" href="/src/wiki/subjects.css" />
+    <link rel="stylesheet" href="/src/wiki/guide.css" />
+    <link rel="stylesheet" href="/src/wiki/panels.css" />
+    <link rel="stylesheet" href="/src/wiki/menu.css" />
   </head>
   <body>
     <header class="tela wk-topo" id="tela">
-      <div class="cena" id="cena" aria-hidden="true"></div>
       <div class="wk-marca">
         <h1>
           <a href="/" aria-label="Farm Friends: página inicial">
@@ -21,30 +24,46 @@
           </a>
         </h1>
         <p class="wk-placa wk-tabua" id="titulo-wiki">
-          <span id="titulo-texto" data-fonte="plank" data-escala="titulo"></span>
+          <span id="titulo-texto" data-fonte="hud"></span>
         </p>
       </div>
-      <div class="wk-boas papel" id="convite">
-        <p id="intro"></p>
-        <label class="wk-busca" id="busca">
-          <span class="icone" data-icone="lupa" aria-hidden="true"></span>
-          <span class="sr-only" id="busca-rotulo"></span>
-          <input id="q" type="search" autocomplete="off" enterkeyhint="search" />
-          <button type="button" id="limpar">×</button>
-        </label>
-        <p class="wk-contagem" id="contagem" aria-live="polite"></p>
-      </div>
+      <p id="intro"></p>
     </header>
+    <div class="toolbar">
+      <div class="wrap">
+        <a href="/" class="back">← Página inicial</a>
+        <button type="button" id="menu" aria-controls="indice-nav" aria-expanded="false" aria-label="Assuntos">
+          <span aria-hidden="true"><i></i></span>Assuntos
+        </button>
+        <div class="wk-boas" id="convite">
+          <label class="wk-busca" id="busca">
+            <span class="icone" data-icone="lupa" aria-hidden="true"></span>
+            <span class="sr-only" id="busca-rotulo"></span>
+            <input id="q" type="search" autocomplete="off" enterkeyhint="search" />
+            <button type="button" id="limpar">×</button>
+          </label>
+        </div>
+        <a href="/jogar/" data-jogar class="play"><img src="/arte/site-botao-jogar.png" alt="Jogar agora" /></a>
+        <a class="wk-subir" id="subir" href="#tela" hidden>↑</a>
+      </div>
+    </div>
+    <div id="menu-shade" aria-hidden="true"></div>
+    <div class="book">
+      <nav class="wk-indice" id="indice-nav">
+        <h2>Assuntos</h2>
+        <ul id="indice"></ul>
+      </nav>
 
-    <nav class="wk-indice" id="indice-nav"><ul id="indice"></ul></nav>
-
-    <main class="wk-principal" id="conteudo"></main>
+      <div class="guide">
+        <p class="wk-contagem" id="contagem" aria-live="polite"></p>
+        <main class="wk-principal" id="conteudo"></main>
+      </div>
+    </div>
 
     <footer class="rodape">
       <span id="rodape-texto"></span>
       <small><a href="/" id="rodape-inicio"></a> · <a href="/jogar/" data-jogar id="rodape-jogar"></a></small>
     </footer>
-    <a class="wk-subir" id="subir" href="#tela">↑</a>
     <script type="module" src="/src/wiki/main.ts"></script>
   </body>
 </html>
