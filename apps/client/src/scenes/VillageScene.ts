@@ -140,6 +140,8 @@ const VILLAGE_UI_SOUNDS = [
   SOUND.anaGreeting,
   SOUND.bubbles,
   SOUND.tap,
+  SOUND.cat,
+  SOUND.sneeze,
   SOUND.denied,
   SOUND.open,
   SOUND.close,
@@ -355,7 +357,9 @@ export class VillageScene extends Phaser.Scene {
     })
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.remote = new RemoteFarmers(this, room)
-    this.npcs = new VillageNpcFigures(this, room, this.map.spawns.get(npcSpawn('ana', 'posto')))
+    this.npcs = new VillageNpcFigures(this, room, this.map.spawns.get(npcSpawn('ana', 'posto')), (id) =>
+      this.audio.play(id),
+    )
     this.closedHomes = new ClosedHomes(this, this.map)
     this.markHomes(pieceImages)
     this.reporter = new PositionReporter(room)

@@ -12,6 +12,8 @@ import { ANA_SHOP } from '../constants/anaShop'
 import { DEPTH } from '../constants/depth'
 import { headAboveFootOf, NPC_TAG } from '../constants/village'
 import { RemoteFigure } from '../net/RemoteFarmers'
+import { VillageCatFigure } from './VillageCatFigure'
+import { CHARACTER_CYCLE } from '../constants/character'
 import { AnaPolish } from './AnaPolish'
 import { PaperTag } from '../ui/PaperTag'
 
@@ -49,6 +51,7 @@ interface Villager {
  */
 export class VillageNpcFigures {
   private polish?: AnaPolish
+  private readonly cat: VillageCatFigure
   private readonly villagers = new Map<VillageNpcId, Villager>()
   private readonly bySprite = new Map<Phaser.GameObjects.GameObject, VillageNpcId>()
   /** NPCs this player saw leave (Tio Cedinho off to their farm, #273): walked here, then never drawn again. */
@@ -59,9 +62,13 @@ export class VillageNpcFigures {
     private readonly scene: Phaser.Scene,
     private readonly room: Room,
     private readonly anaPost: Vec2 | undefined,
-  ) {}
+    play: (id: string) => void,
+  ) {
+    this.cat = new VillageCatFigure(scene, room, play)
+  }
 
   update(deltaMs: number, context: NpcTagContext, now = performance.now()): void {
+    this.cat.update(deltaMs, context.player)
     this.views().forEach((view, id) => {
       if (!isVillageNpcId(id)) return
       let villager = this.villagers.get(id)
@@ -77,7 +84,12 @@ export class VillageNpcFigures {
       }
       if (!villager) villager = this.add(id, view, now)
       else villager.figure.take(view, now)
-      villager.figure.draw(now, view.moving)
+      villager.figure.draw(
+        now,
+        view.moving,
+        false,
+        id === 'patricia' && this.cat.view?.sneezing ? CHARACTER_CYCLE.sneeze : undefined,
+      )
       this.placeTag(id, villager, view, deltaMs, context)
       if (id === 'ana' && this.polish?.update(view, context.talking === id || context.bubblesOpen, now)) {
         this.glint(villager.figure.sprite, view)
@@ -215,19 +227,29 @@ export class VillageNpcFigures {
 
   /** Where the NPCs stand (world px): grass bends under them too. */
   appendFeet(feet: Vec2[]): void {
+    if (this.cat.sprite.visible) feet.push(this.cat.sprite)
     for (const villager of this.villagers.values()) feet.push(villager.figure.foot)
   }
 
   /** Who is drawn and where the room has them (scripted checks). */
   drawn(): { name: string; u: number; v: number }[] {
-    return [...this.villagers.keys()].map((id) => {
+    const list = [...this.villagers.keys()].map((id) => {
       const view = this.views().get(id)!
       return { name: view.name, u: view.x, v: view.y }
     })
+    const cat = this.cat.view
+    if (cat && this.cat.sprite.visible) list.push({ name: 'Gato', u: cat.x, v: cat.y })
+    return list
   }
 
   private add(id: VillageNpcId, view: NpcView, now: number): Villager {
-    const figure = new RemoteFigure(this.scene, view, now)
+    const figure = new RemoteFigure(
+      this.scene,
+      view,
+      now,
+      undefined,
+      id === 'patricia' ? CHARACTER_CYCLE.sneeze : undefined,
+    )
     figure.hideName()
     if (id === 'ana') this.polish = new AnaPolish(figure.sprite, this.anaPost, now)
     // Tappable once dressed (a hit area taken from the empty texture before that would be a dot). The whole frame,
@@ -246,8 +268,14 @@ export class VillageNpcFigures {
     const foot = villager.figure.foot
     villager.tag.placeFoot(foot.x, foot.y - villager.headAboveFoot - NPC_TAG.gapOverHead)
     const near = Math.hypot(view.x - context.player.x, view.y - context.player.y) <= NPC_TAG.showWithinTiles
+    const speaking =
+      id === 'patricia' &&
+      this.cat.showLine(foot.x, villager.tag.top + villager.tag.height, context.bubblesOpen || !!context.talking)
     const wanted =
-      (near || context.talking === id) && !context.bubblesOpen && villager.tag.top >= context.hudBottomWorldY
+      !speaking &&
+      (near || context.talking === id) &&
+      !context.bubblesOpen &&
+      villager.tag.top >= context.hudBottomWorldY
     villager.tag.fadeTowards(wanted ? 1 : 0, (NPC_TAG.fadePerSecond * deltaMs) / 1000)
   }
 

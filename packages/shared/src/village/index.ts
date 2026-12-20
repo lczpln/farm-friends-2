@@ -1,6 +1,7 @@
 export * from './villageNpcs'
 export * from './npcRoutine'
 export * from './npcLines'
+export * from './cat'
 export * from './danilo'
 export * from './patricia'
 export * from './stall'
