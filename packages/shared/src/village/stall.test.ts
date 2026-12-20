@@ -4,7 +4,17 @@ import { INVENTORY } from '../constants/inventory'
 import { FARM_REFUSAL } from '../farming/plots'
 import { addItem, countOf } from '../inventory/inventory'
 import { createPlayerDoc } from '../player/createPlayerDoc'
-import { buyHen, buySeedAtStall, isStallOpenAt, sellAtStall, stallQuote, stallUnitPrice } from './stall'
+import { newBarnAnimal, takeBarnArrivalCalls } from '../barn/barn'
+import {
+  buyAnimal,
+  isAnimalKind,
+  buyHen,
+  buySeedAtStall,
+  isStallOpenAt,
+  sellAtStall,
+  stallQuote,
+  stallUnitPrice,
+} from './stall'
 
 /** Epoch ms for a Brasília hour/minute on 2026-12-12 (UTC-3). */
 const brazilAt = (hour: number, minute = 0) => Date.UTC(2026, 11, 12, hour + 3, minute)
@@ -149,5 +159,70 @@ describe('animal stalls', () => {
     expect(buySeedAtStall(d, 'racao', 1, brazilAt(10))).toBe(FARM_REFUSAL.notEnoughMoney)
     expect(countOf(d.inventory, 'racao')).toBe(2)
     expect(d.wallet.reis).toBe(0)
+  })
+})
+
+describe("Patricia's animals", () => {
+  it.each([
+    ['vaca', 30, 8000],
+    ['cabra', 34, 15000],
+  ] as const)('only delivers a %s at the right level, price, time and place', (kind, level, price) => {
+    const d = doc(price)
+    const buy = () => buyAnimal(d, kind, brazilAt(10), true)
+    d.progress.level = level - 1
+    expect(buy()).toBe(FARM_REFUSAL.locked)
+    d.progress.level = level
+    expect(buy()).toBe('no-stall')
+    d.barn.size = 4
+    expect(buyAnimal(d, kind, brazilAt(19), true)).toBe(FARM_REFUSAL.stallClosed)
+    expect(buyAnimal(d, kind, brazilAt(10), false)).toBe(FARM_REFUSAL.stallClosed)
+    expect(d.wallet.reis).toBe(price)
+    d.wallet.reis--
+    expect(buy()).toBe(FARM_REFUSAL.notEnoughMoney)
+    expect(d.wallet.reis).toBe(price - 1)
+    expect(d.barn.animals).toEqual([])
+    d.wallet.reis++
+    const inventory = d.inventory.map((stack) => ({ ...stack }))
+    expect(buy()).toBeNull()
+    expect(d.wallet.reis).toBe(0)
+    expect(d.inventory).toEqual(inventory)
+    expect(d.barn.animals).toEqual([{ id: 0, kind, stall: 0, slot: 0, streak: 0, milk: null, arrivalCall: true }])
+  })
+
+  it.each([4, 8, 12] as const)(
+    'fills the first vacancy of %i shared stalls and keeps arrival sounds through a reload',
+    (size) => {
+      const d = doc(100000)
+      d.progress.level = 34
+      d.barn.size = size
+      d.barn.animals = Array.from({ length: size }, (_, id) => newBarnAnimal(id, id % 2 ? 'vaca' : 'cabra', id))
+        .filter((a) => a.id !== 1 && a.id !== 2)
+        .reverse()
+      expect(buyAnimal(d, 'cabra', brazilAt(5), true)).toBeNull()
+      expect(buyAnimal(d, 'vaca', brazilAt(5), true)).toBeNull()
+      expect(d.barn.animals.slice(-2)).toMatchObject([
+        { kind: 'cabra', stall: 1, id: size },
+        { kind: 'vaca', stall: 2, id: size + 1 },
+      ])
+      expect(buyAnimal(d, 'cabra', brazilAt(5), true)).toBe('no-stall')
+      expect(buyAnimal(d, 'vaca', brazilAt(5), true)).toBe('no-stall')
+      expect(d.wallet.reis).toBe(77000)
+      const barn = JSON.parse(JSON.stringify(d.barn)) as typeof d.barn
+      expect(takeBarnArrivalCalls(barn)).toEqual([
+        { kind: 'cabra', stall: 1 },
+        { kind: 'vaca', stall: 2 },
+      ])
+      expect(takeBarnArrivalCalls(barn)).toEqual([])
+    },
+  )
+
+  it('allows only the three catalogued kinds and keeps hens out of the barn', () => {
+    for (const bad of [undefined, null, '__proto__', 'constructor', 'boi', {}]) expect(isAnimalKind(bad)).toBe(false)
+    const d = doc(3000)
+    d.progress.level = 22
+    d.coop.size = 4
+    expect(buyAnimal(d, 'galinha', brazilAt(10), true)).toBeNull()
+    expect(d.coop.hens).toHaveLength(1)
+    expect(d.barn.animals).toEqual([])
   })
 })

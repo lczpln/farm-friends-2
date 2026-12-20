@@ -154,7 +154,7 @@ function makeScene() {
     },
     scale: { on: vi.fn(), off: vi.fn() },
     events: { once: vi.fn() },
-    textures: { getFrame: () => ({ height: 100 }) },
+    textures: { getFrame: () => ({ height: 100 }), exists: () => true },
     tweens: { killTweensOf: vi.fn(), add: vi.fn() },
     time: {
       delayedCall: (_delay: number, callback: () => void) => {
@@ -203,14 +203,23 @@ function openShop(max = 10) {
 }
 
 describe('BagPanel shop controls', () => {
-  it('shows the whole shop grid for Patricia’s single hen and restores the icon atlas in the next shop', () => {
+  it('shows the whole grid with Patricia’s hen and two level-gated animals and restores the icon atlas in the next shop', () => {
     const { scene, images } = makeScene()
     const bag = new BagPanel(scene, [], vi.fn())
+    const doc = {
+      progress: { level: 22 },
+      coop: { size: 4, hens: [] },
+      barn: { size: 4, animals: [] },
+      wallet: { reis: 16000 },
+    }
+    const send = vi.fn()
     const shop = new PatriciaShop(
       {
+        scene,
         bag,
-        room: { onMessage: vi.fn() },
-        store: { doc: { progress: { level: 22 }, coop: { size: 4, hens: [] }, wallet: { reis: 3000 } } },
+        room: { onMessage: vi.fn(), send, connection: { isOpen: true } },
+        store: { doc },
+        toast: { show: vi.fn() },
       } as unknown as LurdinhaStallParts,
       {} as NpcTalk,
     )
@@ -220,6 +229,27 @@ describe('BagPanel shop controls', () => {
     const icon = images.find((image) => image.visible && image.texture === LOADING_HEN.textureKey)
     expect(icon).toMatchObject({ x: slots[0]!.x, y: slots[0]!.y })
     expect(bag.footer()?.name).toBe('Galinha')
+    const tap = (x: number, y: number) => {
+      capturedContent!.onPointerDown?.(x, y)
+      capturedContent!.onTap(x, y)
+    }
+    for (const [index, kind, level, price, name] of [
+      [1, 'vaca', 30, 8000, 'Vaca'],
+      [2, 'cabra', 34, 15000, 'Cabra'],
+    ] as const) {
+      const animal = images.find((i) => i.visible && i.texture === 'personagem_' + kind)!
+      expect(animal).toMatchObject({ x: slots[index]!.x, y: slots[index]!.y, tint: MYSTERY_COLOUR })
+      tap(animal.x, animal.y)
+      expect(bag.footer()?.name).toBe('???')
+      tap(200, 404)
+      expect(send).not.toHaveBeenCalled()
+      doc.progress.level = level
+      bag.refresh()
+      expect(animal.tint).toBe(0)
+      expect(bag.footer()).toMatchObject({ name, amount: price })
+    }
+    tap(200, 404)
+    expect(send).toHaveBeenCalledWith('comprarAnimal', { kind: 'cabra' })
     bag.open([
       {
         shop: true,

@@ -184,7 +184,7 @@ export class ShopControls {
       entry.artwork
         ? this.scene.add.image(heroX, infoY, entry.artwork.texture, entry.artwork.frame)
         : addIcon(this.scene, heroX, infoY, entry.itemId)
-    ).setScale(2)
+    ).setScale(2 * (entry.artwork?.scale ?? 1))
     if (entry.mystery) hero.setTintMode(Phaser.TintModes.FILL).setTint(MYSTERY_COLOUR)
     this.detail.add(hero)
     lines.forEach((line, i) =>

@@ -1,3 +1,5 @@
+import { barnSizeValid, newBarnAnimal } from '../barn/barn'
+import { COW_NIVEL, COW_PRICE, GOAT_NIVEL, GOAT_PRICE, type BarnAnimalKind } from '../constants/barn'
 import { BUILD_ID } from '../constants/builds'
 import { COOP_BUILDS, HEN_PRICE, RACAO_PRICE } from '../constants/coop'
 import { newHen } from '../coop/coop'
@@ -122,5 +124,56 @@ export function buyHen(doc: PlayerDoc, now: EpochMs, atPost: boolean): HenRefusa
   const { hens } = doc.coop
   doc.wallet.reis -= HEN_PRICE
   hens.push(newHen(1 + Math.max(-1, ...hens.map((h) => h.id))))
+  return null
+}
+
+export type AnimalKind = 'galinha' | BarnAnimalKind
+export const ANIMAL_OFFERS = {
+  galinha: { price: HEN_PRICE, level: HEN_UNLOCK_LEVEL },
+  vaca: { price: COW_PRICE, level: COW_NIVEL },
+  cabra: { price: GOAT_PRICE, level: GOAT_NIVEL },
+} as const satisfies Record<AnimalKind, { price: number; level: number }>
+
+export function isAnimalKind(kind: unknown): kind is AnimalKind {
+  return typeof kind === 'string' && Object.hasOwn(ANIMAL_OFFERS, kind)
+}
+export type AnimalRefusal = HenRefusal | 'no-stall'
+
+/** Stall identity is independent of array order. A vacancy left in the middle is filled first. */
+function freeStall({ barn }: PlayerDoc): number | undefined {
+  if (!barnSizeValid(barn.size)) return undefined
+  for (let stall = 0; stall < barn.size; stall++) {
+    if (!barn.animals.some((animal) => animal.stall === stall)) return stall
+  }
+  return undefined
+}
+
+function availableStall(doc: PlayerDoc, kind: BarnAnimalKind): number | AnimalRefusal {
+  const { level, price } = ANIMAL_OFFERS[kind]
+  if (doc.progress.level < level) return FARM_REFUSAL.locked
+  const stall = freeStall(doc)
+  if (stall === undefined) return 'no-stall'
+  if (doc.wallet.reis < price) return FARM_REFUSAL.notEnoughMoney
+  return stall
+}
+
+export function checkAnimalPurchase(doc: PlayerDoc, kind: AnimalKind): AnimalRefusal | null {
+  if (kind === 'galinha') return checkHenPurchase(doc)
+  const stall = availableStall(doc, kind)
+  return typeof stall === 'number' ? null : stall
+}
+
+/** One live animal goes directly to its home. The client chooses only its kind. */
+export function buyAnimal(doc: PlayerDoc, kind: AnimalKind, now: EpochMs, atPost: boolean): AnimalRefusal | null {
+  if (kind === 'galinha') return buyHen(doc, now, atPost)
+  if (!atPost || !isStallOpenAt(now)) return FARM_REFUSAL.stallClosed
+  const stall = availableStall(doc, kind)
+  if (typeof stall !== 'number') return stall
+  const { animals } = doc.barn
+  const id = 1 + Math.max(-1, ...animals.map((animal) => animal.id))
+  const animal = newBarnAnimal(id, kind, stall)
+  animal.arrivalCall = true
+  animals.push(animal)
+  doc.wallet.reis -= ANIMAL_OFFERS[kind].price
   return null
 }

@@ -16,7 +16,8 @@ import {
   VILLAGE_NPCS,
   VILLAGE_PIECE,
   VILLAGE_ROOM_MAX_PLAYERS,
-  buyHen,
+  buyAnimal,
+  isAnimalKind,
   buySeedAtStall,
   buyFishingGear,
   equipFishingGear,
@@ -58,7 +59,8 @@ import {
   sellAtStall,
   type ItemStack,
   type NpcSaidReply,
-  type HenResultReply,
+  type AnimalKind,
+  type AnimalResultReply,
   type StallResultReply,
   type CorrectMessage,
   type DonatedReply,
@@ -150,7 +152,10 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     this.onMessage(VILLAGE_MSG.buyFishingGear, (client, message) => this.onFishingGear(client, message, 'buy'))
     this.onMessage(VILLAGE_MSG.equipFishingGear, (client, message) => this.onFishingGear(client, message, 'equip'))
     this.onMessage(VILLAGE_MSG.stallSell, (client, message) => this.onStallSell(client, message))
-    this.onMessage(VILLAGE_MSG.buyHen, (client) => this.onBuyHen(client))
+    this.onMessage(VILLAGE_MSG.buyAnimal, (client, message: unknown) => {
+      if (isRecord(message) && isAnimalKind(message.kind)) this.onBuyAnimal(client, message.kind)
+    })
+    this.onMessage(VILLAGE_MSG.buyHen, (client) => this.onBuyAnimal(client, 'galinha', true))
     this.onMessage(VILLAGE_MSG.stallBuy, (client, message) => this.onStallBuy(client, message))
     this.onMessage(VILLAGE_MSG.donate, (client, message) => this.onDonate(client, message))
     this.onMessage(VILLAGE_MSG.readGoldenBook, (client) => this.onReadGoldenBook(client))
@@ -335,7 +340,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     } satisfies StallResultReply)
   }
 
-  private onBuyHen(client: VillageClient): void {
+  private onBuyAnimal(client: VillageClient, kind: AnimalKind, legacy = false): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const session = client.userData
     if (!farmer || !session) return
@@ -343,9 +348,13 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     if (!doc) return
     const now = this.deps.now()
     const atPost = this.npcs.isAtPost('patricia', { x: farmer.x, y: farmer.y }, now)
-    const refusal = buyHen(doc, now, atPost)
+    const refusal = buyAnimal(doc, kind, now, atPost)
     if (!refusal) this.deps.store.markPlayerDirty(doc.id)
-    client.send(VILLAGE_MSG.henResult, { doc, refusal: refusal ?? undefined } satisfies HenResultReply)
+    client.send(legacy ? VILLAGE_MSG.henResult : VILLAGE_MSG.animalResult, {
+      kind,
+      doc,
+      refusal: refusal ?? undefined,
+    } satisfies AnimalResultReply)
   }
 
   private onStallBuy(client: VillageClient, message: unknown): void {

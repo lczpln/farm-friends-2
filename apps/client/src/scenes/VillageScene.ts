@@ -457,6 +457,7 @@ export class VillageScene extends Phaser.Scene {
     }
     this.stall = new LurdinhaStall(shop)
     this.patricia = new PatriciaShop(shop, this.talk)
+    void this.patricia.load()
     const fairIndex = this.map.pieces.findIndex((piece) => piece.piece === VILLAGE_PIECE.fair)
     const fairImage = pieceImages[fairIndex]
     this.fair = fairImage ? new FairStall(shop, fairImage, this.map.pieces[fairIndex]!.position) : undefined
