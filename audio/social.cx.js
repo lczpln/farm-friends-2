@@ -61,3 +61,13 @@ sfx("cavalo", { norm: -8, fx: [reverb({ size: 0.6, mix: 0.2 })] },
 // Bees: several detuned buzzing saws drifting.
 sfx("abelhas_loop", { dur: 4, loop: true, norm: -16 },
   [0, 1, 2, 3].map((i) => tone({ wave: "saw", freq: 215 + i * 9, dur: 4.5, env: [0.3, 0, 1, 0.3], vibrato: { rate: 0.6 + i * 0.37, depth: 0.5 }, tremolo: { rate: 0.3 + i * 0.21, depth: 0.6 }, filter: { type: "bp", cutoff: 1300 + i * 200, q: 2 }, vol: 0.2, pan: i * 0.4 - 0.6 })))
+
+// Patricia (#227) uses Tia's recorded vowels three semitones up. Two false starts, then "atchim!".
+const patricia = (syllable, vol) => play("fala_tia_" + syllable, { pitch: 3, vol })
+sfx("espirro", { norm: -11 },
+  patricia(2, 0.45), at(0.177, patricia(2, 0.72)),
+  at(0.265, noise({ color: "pink", dur: 0.13, env: [0.09, 0.03, 0.5, 0.025], filter: { type: "bp", from: 1150, to: 2700, q: 1 }, vol: 0.22, seed: 820 })),
+  at(0.423, patricia(2, 1)),
+  at(0.506, noise({ dur: 0.11, env: [0.002, 0.07, 0.32, 0.105], filter: { type: "bp", from: 5200, to: 1450, q: 1.1 }, vol: 0.42, seed: 821 })),
+  at(0.565, patricia(4, 0.94)),
+  at(0.64, voz(210, 148, 0.087, { formant: 410, env: [0.014, 0.05, 0.6, 0.075], vol: 0.28, seed: 822 })))

@@ -101,7 +101,9 @@ The landing stays below harvest (`colher`, -10 dBFS). Reuse `ui_negado` for a re
 | `praga_catar` | Pick a caterpillar by hand | v1 |
 | `borrifar` | Tia Lurdinha's spray | v1 |
 | `muda_plantar` | Plant a sapling (trees regrow) | v1 |
-| `ordenhar`, `ovo_pegar`, `mel_colher`, `tosquiar` | Animal produce | v1 (`ovo_pegar`), later |
+| `bicar_1..2` | Hens eating at the coop feeder (#204), at most once every 300 ms across all hens, −14 dBFS | v1 |
+| `moedor` | Grinding corn or grass into feed (#204), two turns per grind, −12 dBFS | v1 |
+| `ordenhar`, `ovo_pegar`, `mel_colher`, `tosquiar` | Animal produce, including eggs from the coop's nests (#204) | v1 (`ovo_pegar`), later |
 
 ## Clearing, mining, workshops (`audio/acoes.cx.js`)
 
@@ -141,11 +143,12 @@ The landing stays below harvest (`colher`, -10 dBFS). Reuse `ui_negado` for a re
 | `roubo_pego` | Caught red-handed: thief drops loot | v1 |
 | `visita_chega` | A friend enters your farm (the owner's notice, #169; leaving is silent) | v1 |
 | `emote` | Emote/sticker pop | v1 |
+| `espirro` | Patricia sneezes at the village cat (#204), −11 dBFS | v1 |
 | `mutirao` | A hand given on a mutirão | v1 |
 
 ## Animals (`audio/social.cx.js`)
 
-`galinha_1..2`, `pintinho`, `galo` (dawn), `vaca`, `cabra`, `ovelha`, `gato`, `cavalo`, `abelhas_loop`: v1 (stylised,
+`galinha_1..2`, `pintinho`, `galo` (dawn), `vaca`, `cabra`, `ovelha`, `gato` (village cat, #232), `cavalo`, `abelhas_loop`: v1 (stylised,
 short). The client plays them at random near the animal, never in sync.
 
 ## Decoration (`audio/decoracao.cx.js`, #287)
