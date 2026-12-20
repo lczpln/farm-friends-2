@@ -20,6 +20,8 @@ export interface WorldDebugApi {
   scene(): string
   position(): { u: number; v: number }
   isWalking(): boolean
+  /** Can a tap land at its final page position after a walk with the camera following? */
+  readyAfterWalk(): boolean
   walkTo(u: number, v: number): boolean
   /** Where a ground point (tiles) is on the page, in CSS px, for real clicks. */
   tileToPage(u: number, v: number): ScreenPoint
@@ -154,6 +156,12 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     scene: () => scene.scene.key,
     position: () => ({ u: player.position.x, v: player.position.y }),
     isWalking: () => player.isWalkingPath,
+    readyAfterWalk: () => {
+      if (!scene.input.enabled || player.isWalkingPath) return false
+      // PixelCamera rounds the scroll. The drawn view has caught up once the foot is within half an art pixel.
+      const view = scene.cameras.main.worldView
+      return Math.abs(player.sprite.x - view.centerX) <= 0.5 && Math.abs(player.sprite.y - view.centerY) <= 0.5
+    },
     walkTo: (u, v) => source.walkTo(u, v),
     tileToPage: (u, v) => {
       const world = tileToWorld(u, v, vec2())
