@@ -1,0 +1,776 @@
+{
+ "id": "baia",
+ "label": "Baia com cocho",
+ "groups": [
+  {
+   "id": "forma",
+   "label": "Forma",
+   "params": [
+    {
+     "id": "cheio",
+     "label": "Ração",
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 1,
+     "default": 0
+    },
+    {
+     "id": "lado",
+     "label": "Parede lateral",
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 1,
+     "default": 0
+    }
+   ]
+  }
+ ],
+ "presets": {
+  "empty": {
+   "cheio": 0,
+   "lado": 0
+  },
+  "full": {
+   "cheio": 1,
+   "lado": 0
+  },
+  "side_empty": {
+   "cheio": 0,
+   "lado": 1
+  },
+  "side_full": {
+   "cheio": 1,
+   "lado": 1
+  }
+ },
+ "parts": [
+  {
+   "id": "poste-1--1",
+   "material": "madeira-kit",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       12,
+       51,
+       12
+      ],
+      "at": [
+       -45.255,
+       25.5,
+       -83
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   }
+  },
+  {
+   "id": "prego-1--1",
+   "material": "@ferro",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       5,
+       5,
+       2
+      ],
+      "at": [
+       -45.255,
+       38,
+       -77
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "poste-1-1",
+   "material": "madeira-kit",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       12,
+       51,
+       12
+      ],
+      "at": [
+       -45.255,
+       25.5,
+       83
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   }
+  },
+  {
+   "id": "prego-1-1",
+   "material": "@ferro",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       5,
+       5,
+       2
+      ],
+      "at": [
+       -45.255,
+       38,
+       89
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "travessa-1-17",
+   "material": "tabuas",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       7,
+       13,
+       161
+      ],
+      "at": [
+       -45.255,
+       17,
+       0
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   }
+  },
+  {
+   "id": "travessa-1-38",
+   "material": "tabuas",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       7,
+       13,
+       161
+      ],
+      "at": [
+       -45.255,
+       38,
+       0
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   }
+  },
+  {
+   "id": "poste1--1",
+   "material": "madeira-kit",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       12,
+       51,
+       12
+      ],
+      "at": [
+       45.255,
+       25.5,
+       -83
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   }
+  },
+  {
+   "id": "prego1--1",
+   "material": "@ferro",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       5,
+       5,
+       2
+      ],
+      "at": [
+       45.255,
+       38,
+       -77
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "poste1-1",
+   "material": "madeira-kit",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       12,
+       51,
+       12
+      ],
+      "at": [
+       45.255,
+       25.5,
+       83
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   }
+  },
+  {
+   "id": "prego1-1",
+   "material": "@ferro",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       5,
+       5,
+       2
+      ],
+      "at": [
+       45.255,
+       38,
+       89
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "travessa1-17",
+   "material": "tabuas",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       7,
+       13,
+       161
+      ],
+      "at": [
+       45.255,
+       17,
+       0
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   }
+  },
+  {
+   "id": "travessa1-38",
+   "material": "tabuas",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       7,
+       13,
+       161
+      ],
+      "at": [
+       45.255,
+       38,
+       0
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   }
+  },
+  {
+   "id": "cocho-fundo",
+   "material": "@madeira-escura",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       74,
+       11,
+       47
+      ],
+      "at": [
+       0,
+       7,
+       -61
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   }
+  },
+  {
+   "id": "cocho-tabua-1",
+   "material": "tabuas",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       73,
+       24,
+       6
+      ],
+      "at": [
+       0,
+       17,
+       -82
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   }
+  },
+  {
+   "id": "cocho-lado-1",
+   "material": "madeira-kit",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       7,
+       30,
+       49
+      ],
+      "at": [
+       -33,
+       16,
+       -61
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   }
+  },
+  {
+   "id": "cocho-rebite-1",
+   "material": "@ferro",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       4,
+       4,
+       2
+      ],
+      "at": [
+       -26,
+       22,
+       -36
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "cocho-tabua1",
+   "material": "tabuas",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       73,
+       24,
+       6
+      ],
+      "at": [
+       0,
+       17,
+       -40
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   }
+  },
+  {
+   "id": "cocho-lado1",
+   "material": "madeira-kit",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       7,
+       30,
+       49
+      ],
+      "at": [
+       33,
+       16,
+       -61
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   }
+  },
+  {
+   "id": "cocho-rebite1",
+   "material": "@ferro",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       4,
+       4,
+       2
+      ],
+      "at": [
+       26,
+       22,
+       -36
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "racao",
+   "material": "@milho",
+   "shape": {
+    "union": [
+     {
+      "solid": "ellipsoid",
+      "size": [
+       61,
+       36,
+       39
+      ],
+      "at": [
+       0,
+       27,
+       -61
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   },
+   "if": "$cheio == 1",
+   "values": {
+    "brightness": -0.25
+   }
+  },
+  {
+   "id": "grao1",
+   "material": "@laranja",
+   "shape": {
+    "union": [
+     {
+      "solid": "ellipsoid",
+      "size": [
+       10,
+       8,
+       9
+      ],
+      "at": [
+       -18,
+       39,
+       -55
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   },
+   "if": "$cheio == 1",
+   "outline": false
+  },
+  {
+   "id": "grao2",
+   "material": "@milho",
+   "shape": {
+    "union": [
+     {
+      "solid": "ellipsoid",
+      "size": [
+       10,
+       8,
+       9
+      ],
+      "at": [
+       -9,
+       44,
+       -66
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   },
+   "if": "$cheio == 1",
+   "outline": false,
+   "values": {
+    "brightness": 0
+   }
+  },
+  {
+   "id": "grao3",
+   "material": "@laranja",
+   "shape": {
+    "union": [
+     {
+      "solid": "ellipsoid",
+      "size": [
+       10,
+       8,
+       9
+      ],
+      "at": [
+       4,
+       41,
+       -51
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   },
+   "if": "$cheio == 1",
+   "outline": false
+  },
+  {
+   "id": "grao4",
+   "material": "@milho",
+   "shape": {
+    "union": [
+     {
+      "solid": "ellipsoid",
+      "size": [
+       10,
+       8,
+       9
+      ],
+      "at": [
+       15,
+       43,
+       -63
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   },
+   "if": "$cheio == 1",
+   "outline": false,
+   "values": {
+    "brightness": 0
+   }
+  },
+  {
+   "id": "grao5",
+   "material": "@laranja",
+   "shape": {
+    "union": [
+     {
+      "solid": "ellipsoid",
+      "size": [
+       10,
+       8,
+       9
+      ],
+      "at": [
+       20,
+       37,
+       -54
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   },
+   "if": "$cheio == 1",
+   "outline": false
+  },
+  {
+   "id": "grao6",
+   "material": "@milho",
+   "shape": {
+    "union": [
+     {
+      "solid": "ellipsoid",
+      "size": [
+       10,
+       8,
+       9
+      ],
+      "at": [
+       -4,
+       45,
+       -59
+      ]
+     }
+    ],
+    "rot": [
+     0,
+     "90*$lado",
+     0
+    ]
+   },
+   "if": "$cheio == 1",
+   "outline": false,
+   "values": {
+    "brightness": 0
+   }
+  }
+ ],
+ "note": "Center each stall one tile from the wall. Repeat every (32,16) art pixels, or (-32,16) with the side presets. Adjacent stalls share the same posts.",
+ "accept": [
+  {
+   "axis": "detail",
+   "why": "The thin horizontal slats leave an open gap through which the straw remains visible."
+  },
+  {
+   "axis": "tones",
+   "why": "The empty stall uses the coop timber throughout. Grain adds two small areas of yellow only in the full trough."
+  },
+  {
+   "axis": "chroma",
+   "why": "Yellow corn distinguishes a full trough at phone scale, even in the second row."
+  },
+  {
+   "axis": "contrast",
+   "why": "Paired stalls share one line of posts. Using the same timber on posts, rails and trough ends keeps the seams continuous and the yellow feed distinct."
+  }
+ ]
+}
