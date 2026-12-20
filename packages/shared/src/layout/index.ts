@@ -1,4 +1,5 @@
 export * from './layout'
+export * from './construction'
 export * from './layoutGround'
 export * from './placement'
 export * from './moveRules'

@@ -56,6 +56,13 @@ describe('createPlayerDoc', () => {
 })
 
 describe('upgradePlayerDoc', () => {
+  it('loads a v30 farm without a pending construction plan', () => {
+    const doc = playedDoc()
+    const old: Record<string, unknown> = { ...doc, v: 30 }
+    delete old.buildPlan
+    expect(upgradePlayerDoc(old)).toEqual(doc)
+  })
+
   it('adds empty fishing orders to an old v29 save without changing its equipped bait', () => {
     const doc = playedDoc()
     doc.fishing.bait = 'isca-minhoca'

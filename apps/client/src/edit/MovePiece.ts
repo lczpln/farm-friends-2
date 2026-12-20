@@ -1,6 +1,12 @@
 import Phaser from 'phaser'
 import {
   checkPlacement,
+  buildingSite,
+  PLACEMENT_REFUSAL,
+  buildCandidate,
+  type CoopBuildId,
+  tileToWorld,
+  checkCoopBuild,
   decorationCandidate,
   placedMapPiece,
   type DecorationId,
@@ -40,6 +46,7 @@ interface MoveParts {
   effects: WorkEffects
   pan: CameraPan
   walker: WorldWalker
+  occupants: () => Iterable<Vec2>
   lift: () => boolean
   cancel: () => void
   landed: (piece: MapPiece, image: Phaser.GameObjects.Image) => void
@@ -53,6 +60,9 @@ interface Drag {
 }
 
 interface Move {
+  site?: ReturnType<typeof buildingSite>
+  build?: CoopBuildId
+  fixed?: boolean
   decoration?: DecorationId
   piece: MapPiece
   image: Phaser.GameObjects.Image
@@ -80,6 +90,10 @@ export class MovePiece {
     scene.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, this.up, this)
   }
 
+  get building() {
+    return !!this.move?.build && this.move.phase !== 'landing'
+  }
+
   get active() {
     return !!this.move
   }
@@ -94,6 +108,11 @@ export class MovePiece {
     const index = map.pieces.findIndex((piece) => piece.id === id)
     const piece = map.pieces[index]
     const image = images[index]
+    const job = session.store.doc.builds[0]
+    if (piece && job?.place && same(piece.position, job.place)) {
+      this.p.toast.show('Obra em andamento')
+      return
+    }
     if (this.active || !session.canWork || !piece || !image || !isMovablePiece(piece)) return
     if (!this.p.lift()) return
     walker.stopFollowing()
@@ -128,6 +147,40 @@ export class MovePiece {
     this.check(this.move)
     audio.play(SOUND.pieceLift)
   }
+  build(what: CoopBuildId) {
+    const { session, walker, map, shadows, audio, toast } = this.p
+    if (this.active || !session.canWork) return
+    const rejection = checkCoopBuild(session.store.doc, what)
+    if (rejection) {
+      toast.show('Confira a obra com o Tio')
+      session.run({ type: 'construir', what, position: null })
+      return
+    }
+    walker.stopFollowing()
+    const { piece: placed, upgrade, refusal } = buildCandidate(this.farm(), what, walker.position)
+    const piece = placedMapPiece(map, placed)
+    if (upgrade) {
+      const at = tileToWorld(piece.position.x, piece.position.y, vec2())
+      walker.lookAt(at.x, at.y)
+      if (refusal) toast.show('Mova o galinheiro antes de aumentar')
+    }
+    const image = addPieceImage(this.scene, piece)
+    const view = new MoveView(this.scene, piece, image, shadows, true, true)
+    this.move = {
+      build: what,
+      fixed: upgrade,
+      piece,
+      image,
+      ref: { placed: piece.id },
+      view,
+      position: piece.position,
+      refusal,
+      phase: 'drag',
+    }
+    this.check(this.move)
+    audio.play(SOUND.pieceLift)
+  }
+
   private farm() {
     const { ground, wilds, fieldOrigin, store } = this.p.session
     return { ground, wilds, ...(fieldOrigin ? { fieldOrigin } : {}), doc: store.doc, now: store.now() }
@@ -144,9 +197,14 @@ export class MovePiece {
   private check(m: Move) {
     const old = m.refusal
     const farm = this.farm()
-    m.refusal = m.decoration
-      ? decorationCandidate(farm, m.decoration, m.position).refusal
-      : checkPlacement(farm, m.ref, m.position)
+    m.refusal = m.build
+      ? buildCandidate(farm, m.build, m.position).refusal
+      : m.decoration
+        ? decorationCandidate(farm, m.decoration, m.position).refusal
+        : checkPlacement(farm, m.ref, m.position)
+    m.site = m.refusal ? undefined : buildingSite(this.p.map, m.piece, m.position)
+    if (m.site && (m.site([this.p.walker.position]) || m.site(this.p.occupants())))
+      m.refusal = PLACEMENT_REFUSAL.occupied
     if (old !== m.refusal) this.clearNotice(old)
     m.view.preview(m.position, !m.refusal, MOVE.snapMs)
   }
@@ -175,6 +233,7 @@ export class MovePiece {
     const button = m.view.hit(pointer.x, pointer.y)
     if (!button || button !== m.view.hit(pointer.downX, pointer.downY)) return
     if (button === 'cancel') {
+      if (m.build) this.p.session.run({ type: 'construir', what: m.build, position: null })
       this.finish(m)
       return
     }
@@ -184,9 +243,11 @@ export class MovePiece {
     }
     m.phase = 'waiting'
     const result = this.p.session.run(
-      m.decoration
-        ? { type: 'colocar', decoration: m.decoration, position: m.position }
-        : { type: 'mover', piece: m.ref, position: m.position },
+      m.build
+        ? { type: 'construir', what: m.build, position: m.position }
+        : m.decoration
+          ? { type: 'colocar', decoration: m.decoration, position: m.position }
+          : { type: 'mover', piece: m.ref, position: m.position },
     )
     if (result.refusal) this.finish(m)
   }
@@ -198,6 +259,7 @@ export class MovePiece {
   }
 
   private track(m: Move, d: Drag, ms: number) {
+    if (m.fixed) return
     const { pointer, start, scroll } = d
     const { x, y, downX, downY } = pointer
     if (!d.moved && Math.hypot(x - downX, y - downY) <= TAP_MAX_TRAVEL_ART_PX) return
@@ -243,19 +305,35 @@ export class MovePiece {
     m.view.update()
     if (m.phase === 'landing') return
     if (lost) {
-      if (!m.decoration && m.phase === 'waiting') this.interrupted = m
+      if (!m.decoration && !m.build && m.phase === 'waiting') this.interrupted = m
       this.finish(m)
     } else if (m.phase === 'waiting') {
       if (this.p.session.pendingCommands) return
       const resolved = this.resolved(m)
-      if (!resolved || !same(resolved.position, m.position)) this.finish(m)
+      if (m.build && this.p.session.store.doc.buildPlan === m.build) {
+        m.phase = 'drag'
+        this.check(m)
+        this.refuse(m, m.refusal ?? PLACEMENT_REFUSAL.occupied)
+        return
+      }
+      if (!resolved || resolved.piece !== m.piece.piece || !same(resolved.position, m.position)) this.finish(m)
       else this.finish(m, resolved)
-    } else if (this.drag && !this.p.pan.consumedGesture) this.track(m, this.drag, ms)
+    } else {
+      if (this.drag && !this.p.pan.consumedGesture) this.track(m, this.drag, ms)
+      if (m.site) {
+        const taken = m.site([this.p.walker.position]) || m.site(this.p.occupants())
+        if (taken !== !!m.refusal) {
+          this.clearNotice(m.refusal)
+          m.refusal = taken ? PLACEMENT_REFUSAL.occupied : null
+          m.view.preview(m.position, !taken, MOVE.snapMs)
+        }
+      }
+    }
   }
 
   private finish(m: Move, resolved?: MapPiece) {
     const returning = !resolved
-    if (returning) this.p.cancel()
+    if (returning && !m.build) this.p.cancel()
     this.drag = undefined
     m.phase = 'landing'
     this.clearNotice(m.refusal)
@@ -270,9 +348,13 @@ export class MovePiece {
         this.p.audio.play(returning ? SOUND.returnPiece : SOUND.pieceLand)
       },
       () => {
-        if (m.decoration) {
+        if (m.decoration || m.build) {
           this.p.shadows.replace(m.piece.id, null)
           m.image.destroy()
+          if (returning && m.fixed) {
+            const index = this.p.map.pieces.findIndex((p) => p.id === m.piece.id)
+            if (index >= 0) stand(this.p.images[index]!, this.p.map.pieces[index]!, this.p.shadows)
+          }
         } else if (resolved) this.p.landed(m.piece, m.image)
         this.move = undefined
       },

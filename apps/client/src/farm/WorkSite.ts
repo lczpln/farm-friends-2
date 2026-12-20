@@ -1,5 +1,7 @@
 import {
   atDensity,
+  isCoopBuildId,
+  BUILD_ID,
   buildHours,
   FARM_MSG,
   FARM_REFUSAL,
@@ -20,12 +22,15 @@ import {
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import { FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
+import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
+import { HUD_SCENE } from '../constants/entryArt'
 import { HUD_FONT_KEY } from '../constants/entry'
-import { THEFT_BAR } from '../constants/theft'
+import { SCAFFOLD } from '../constants/carpentry'
+import { CHARACTER_CYCLE } from '../constants/character'
 import { RemoteFigure } from '../net/RemoteFarmers'
 import { onRoomMessage } from '../net/onRoomMessage'
-import { drawPaperBar } from '../ui/kit/paperBar'
+import { FramedProgressBar } from '../ui/kit/FramedProgressBar'
 import { PaperTag } from '../ui/PaperTag'
 
 export const SITE = {
@@ -56,7 +61,7 @@ export class WorkSite {
   private encoded: string | undefined
   private job: Build | null = null
   private tio: RemoteFigure | undefined
-  private bar: Phaser.GameObjects.Graphics | undefined
+  private bar: FramedProgressBar | undefined
   private site: Vec2 | undefined
   private minute = -1
   constructor(private parts: SiteParts) {
@@ -82,7 +87,7 @@ export class WorkSite {
     if (minute === this.minute) return
     this.minute = minute
     this.bar.setAlpha(open ? 1 : 0.55)
-    drawPaperBar(this.bar, THEFT_BAR, 1 - workLeft(this.job, now) / (buildHours(this.job.what) * HOUR_MS))
+    this.bar.setProgress(1 - workLeft(this.job, now) / (buildHours(this.job.what) * HOUR_MS))
   }
 
   private place(pieces: readonly SitePiece[]): void {
@@ -96,27 +101,39 @@ export class WorkSite {
     this.minute = -1
     if (this.site && this.job) {
       const foot = tileToWorld(this.site.x, this.site.y, vec2())
-      const height = piece ? piece.image.displayHeight * piece.image.originY : FARMER_HEAD_ABOVE_FOOT
-      this.bar = this.parts.scene.add
-        .graphics()
-        .setPosition(foot.x, foot.y - height - SITE.gap)
-        .setDepth(DEPTH.names + 1)
+      const frame = isCoopBuildId(what) ? this.parts.scene.textures.getFrame(PIECES_ATLAS_KEY, SCAFFOLD[what]) : null
+      const height = frame
+        ? frame.realHeight * frame.pivotY
+        : piece
+          ? piece.image.displayHeight * piece.image.originY
+          : FARMER_HEAD_ABOVE_FOOT
+      this.bar = new FramedProgressBar(
+        this.parts.scene,
+        Math.round(foot.x),
+        Math.round(foot.y - height - SITE.gap),
+        HUD_SCENE.progress,
+        HUD_SCENE.progressFill,
+      ).setDepth(DEPTH.names + 1)
     }
   }
 
   private showTio(open: boolean, site: Vec2, now: number): void {
     if (open && !this.tio) {
       const { name, look } = VILLAGE_NPCS.cedinho
+      const what = this.job?.what
+      const coop = isCoopBuildId(what)
+      const front = what === BUILD_ID.silo ? 1.4 : 2.1
       this.tio = new RemoteFigure(
         this.parts.scene,
         {
           name,
-          look: JSON.stringify(look),
+          look: JSON.stringify({ ...look, wearing: [...look.wearing, { item: 'mao-martelo' }] }),
           x: site.x - SITE.offset,
-          y: site.y + SITE.offset,
+          y: site.y + (coop ? front : SITE.offset),
           facing: 'right',
         },
         now,
+        CHARACTER_CYCLE.hammer,
       )
       this.tio.hideName()
       this.tio.draw(now, false)

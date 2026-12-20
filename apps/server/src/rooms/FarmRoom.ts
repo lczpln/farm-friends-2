@@ -528,7 +528,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       ].some((kind) => kind === parsed.type)
     )
       return this.refuse(client, message.seq, PLACE_REFUSAL.tooFar)
-    if (isLayoutCommand(parsed)) {
+    if (isLayoutCommand(parsed) && parsed.type !== FARM_COMMAND.construir) {
       // Only a lift accepted before the visitors arrived may land while they wait.
       if (!this.state.arrumando && this.hasVisitor()) return this.refuse(client, message.seq, 'visita')
       this.endEdit(client)
@@ -781,7 +781,19 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       const rainAt = this.soil.rainAt(now)
       if (rainAt !== undefined) command = { ...command, rainAt }
     }
-    const { outcome, applied } = executeFarmCommand(this.farm, command, now, seq, this.deps.random)
+    const farm =
+      command.type === FARM_COMMAND.construir || command.type === FARM_COMMAND.mover
+        ? {
+            ...this.farm,
+            occupants: [...this.state.farmers.entries()]
+              .filter(([id]) => {
+                const seat = this.clientOf(id)?.userData
+                return !seat?.traveled && !seat?.replaced
+              })
+              .map(([, farmer]) => farmer),
+          }
+        : this.farm
+    const { outcome, applied } = executeFarmCommand(farm, command, now, seq, this.deps.random)
     if (outcome.refusal) return outcome
     this.deps.store.markPlayerDirty(this.ownerId)
     if (outcome.readMail) this.deps.store.archive(this.ownerId, outcome.readMail)

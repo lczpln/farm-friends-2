@@ -1,3 +1,4 @@
+import type { SiteOccupant } from '../layout/placement'
 import { fishingGearLocked } from '../fishing/gear'
 import { ENERGY_COST, hasEnergy, spendEnergy } from '../energy/energy'
 import { GROUND_TERRAIN, SOIL_WATER } from '../ground/constants'
@@ -33,6 +34,7 @@ import { isWildStandingIn, type WildSpots } from '../wilds/wildSpots'
  * Where an action may happen (the plot zone, collisions) is the caller's: it knows the map.
  */
 export interface FarmContext {
+  occupants?: Iterable<SiteOccupant>
   doc: PlayerDoc
   /** The farm's ground, kept in step with `doc.tiles` (see applyTilesToGround). */
   ground: Ground

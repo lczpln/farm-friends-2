@@ -70,7 +70,9 @@ export class MoveView {
     private readonly image: Phaser.GameObjects.Image,
     private readonly shadows: GroundShadows,
     fresh = false,
+    construction = false,
   ) {
+    const depth = construction ? DEPTH.farmerGhost - 3 : DEPTH.bubbles
     makeMarks(scene)
     this.rest = tileToWorld(piece.position.x, piece.position.y, vec2())
     this.foot = { ...this.rest }
@@ -82,7 +84,7 @@ export class MoveView {
     this.marks = this.original.map(({ x, y }) =>
       scene.add
         .image(x, y, MOVE_MARK.valid.key)
-        .setDepth(DEPTH.bubbles - 2)
+        .setDepth(depth - 2)
         .setAlpha(MOVE.faint),
     )
     this.pulse = scene.tweens.add({
@@ -113,10 +115,10 @@ export class MoveView {
       shadows.replace(piece.id, null)
       this.shadow = scene.add
         .image(image.x, image.y, PIECES_ATLAS_KEY, stamp.frame)
-        .setDepth(DEPTH.bubbles - 1)
+        .setDepth(depth - 1)
         .setAlpha(SHADOW_ALPHA)
     }
-    image.setDepth(DEPTH.bubbles)
+    image.setDepth(depth)
     scene.tweens.add({ targets: this.lift, y: MOVE.liftPx, duration: MOVE.liftMs, ease: 'Quad.easeOut' })
     this.update()
   }

@@ -124,6 +124,8 @@ export const VILLAGE_MSG = {
   /** server -> client: the doc after the purchase, or why it was refused. */
   decorationResult: 'decoration-result',
   /** client -> server: order a repair's next level from Tio Cedinho at the carpentry, by day beside him (#273, #446). */
+  planBuild: 'plan-build',
+  buildPlan: 'build-plan',
   orderRepair: 'order-repair',
   /** server -> client: the doc after the order (paid, his job started) and his line, or why not. */
   repairResult: 'repair-result',
@@ -265,6 +267,11 @@ export interface DecorationResultReply extends BuyDecorationRequest {
   doc: PlayerDoc
   serverTime: number
   refusal?: DecorationRefusal
+}
+
+export interface BuildPlanReply {
+  doc: PlayerDoc
+  accepted: boolean
 }
 
 export interface OrderRepairRequest {

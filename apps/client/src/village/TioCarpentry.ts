@@ -1,6 +1,10 @@
 import type { Room } from '@colyseus/sdk'
 import {
+  BUILD_ID,
   CARPENTRY_LINES,
+  type BuildPlanReply,
+  checkCoopBuild,
+  FARM_REFUSAL,
   MINUTE_MS,
   DECORATION_REFUSAL,
   decorationById,
@@ -76,6 +80,21 @@ export class TioCarpentry {
         store.doc,
         () => store.now(),
         (repair, cell) => this.order(repair, cell),
+        (what) => {
+          if (this.busy) return
+          const issue = checkCoopBuild(store.doc, what)
+          if (issue) {
+            parts.audio.play(SOUND.denied)
+            this.notice.show(
+              issue === FARM_REFUSAL.notEnoughMoney ? 'Faltam réis' : 'Faltam materiais',
+              issue === FARM_REFUSAL.notEnoughMoney ? 'moeda' : 'lenha',
+              bag.buttonCentre(),
+              BAG_FULL_NOTE.holdMs,
+            )
+            return
+          }
+          this.busy = sendIfOpen(room, VILLAGE_MSG.planBuild, { what })
+        },
       ),
       decorationView(
         store.doc,
@@ -88,6 +107,22 @@ export class TioCarpentry {
     }
     scene.events.on(Phaser.Scenes.Events.UPDATE, watch)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, watch))
+    onRoomMessage<BuildPlanReply>(room, VILLAGE_MSG.buildPlan, (reply) => {
+      this.busy = false
+      Object.assign(store.doc, reply.doc)
+      store.changed()
+      this.close()
+      parts.talk.say(
+        'cedinho',
+        !reply.accepted
+          ? 'Passe aqui na carpintaria pra gente acertar a obra.'
+          : reply.doc.buildPlan === BUILD_ID.coop4
+            ? 'Mostra pro tio onde você quer o galinheiro.'
+            : reply.doc.buildPlan === BUILD_ID.silo
+              ? 'Mostra pro tio onde você quer o silo.'
+              : 'Confirma lá na fazenda que o tio aumenta o galinheiro.',
+      )
+    })
     onRoomMessage<DecorationResultReply>(room, VILLAGE_MSG.decorationResult, (reply) => this.onPurchase(reply))
     onRoomMessage<RepairResultReply>(room, VILLAGE_MSG.repairResult, (reply) => this.onResult(reply))
   }

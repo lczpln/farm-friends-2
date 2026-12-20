@@ -1,3 +1,4 @@
+import { confirmBuild } from '../layout/construction'
 import { settleEnergy } from '../energy/energy'
 import { equipFishingGear } from '../fishing/gear'
 import type { GardenStep } from '../farming/garden'
@@ -229,6 +230,8 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return outcome(takeOutOfChest(ctx.doc, command.index, command.qty))
     case FARM_COMMAND.guardarIguais:
       return outcome(storeMatchingInChest(ctx.doc))
+    case FARM_COMMAND.construir:
+      return outcome(confirmBuild(ctx, command.what, command.position))
     case FARM_COMMAND.colocar:
       return outcome(placeDecoration(ctx, command.decoration, command.position))
     case FARM_COMMAND.guardar:

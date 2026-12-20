@@ -1450,6 +1450,59 @@ describe('farm room', () => {
     TIMEOUT_MS,
   )
 
+  it(
+    'checks again when a visitor walks into an approved preview and syncs the site after they leave it (#229)',
+    async () => {
+      const owner = await newFarmer('Nico', 'Casa do Nico')
+      const guest = await newFarmer('Marisa', 'Casa da Marisa')
+      const doc = store.getPlayer(owner.id)!
+      doc.buildPlan = 'coop-4'
+      doc.wallet.reis = 100000
+      doc.progress.level = 26
+      addItem(doc.inventory, 'lenha', 60)
+      addItem(doc.inventory, 'pedra', 40)
+      const room = await joinRoom(owner.cookie)
+      const visitor = await joinRoom(guest.cookie, 'Casa do Nico')
+      const previous = clockShiftMs
+      try {
+        await until(() => stateOf(room).farmers.size === 2)
+        const command = { type: 'construir', what: 'coop-4', position: { x: 22.5, y: 33.5 } } as const
+        const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
+        const predicted = new PredictedFarm(doc, world.newGround(), Date.now(), world.wilds, world.fieldOrigin)
+        const pending = predicted.run(command, Date.now())
+        expect(pending.seq).toBe(1)
+        expect(predicted.state.doc.wallet.reis).toBe(100000)
+        const step = async (x: number) => {
+          clockShiftMs += 1200
+          visitor.send(FARM_MSG.move, { x, y: 33.5, facing: 'right', moving: true })
+          await until(
+            () =>
+              Math.abs(stateOf(room).farmers.get(visitor.sessionId)!.x - x) < 0.01 &&
+              Math.abs(stateOf(room).farmers.get(visitor.sessionId)!.y - 33.5) < 0.01,
+          )
+        }
+        for (const x of [12, 15.5, 18.5, 20.5, 22.5]) await step(x)
+        room.send(FARM_MSG.command, { seq: 1, command })
+        expect((await refused.next()).refusal).toBe(FARM_REFUSAL.spotTaken)
+        expect(doc.wallet.reis).toBe(100000)
+        expect(totalOf(doc.inventory, 'lenha')).toBe(60)
+        expect(doc.builds).toHaveLength(0)
+        expect(doc.layout.placed).toHaveLength(0)
+        await step(20.5)
+        room.send(FARM_MSG.command, { seq: 2, command })
+        await until(() => stateOf(visitor).layout.includes('galinheiro_4') && stateOf(visitor).job.includes('coop-4'))
+        expect(stateOf(visitor).arrumando).toBe(false)
+        expect(doc.wallet.reis).toBe(40000)
+        expect(totalOf(doc.inventory, 'lenha')).toBe(0)
+      } finally {
+        clockShiftMs = previous
+        await visitor.leave()
+        await room.leave()
+      }
+    },
+    TIMEOUT_MS,
+  )
+
   it.each(['cancel', 'drop', 'confirm'])(
     'keeps a new visitor at the gate until %s (#261)',
     async (end) => {

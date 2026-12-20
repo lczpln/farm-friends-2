@@ -76,7 +76,7 @@ export class PredictedFarm {
    * number to send it with (a refused command is not sent: nothing would change).
    */
   run(command: PlayerCommand, now: EpochMs): { outcome: CommandOutcome; seq: number | null } {
-    const outcome = runFarmCommand(farmContext(this.state, now, PENDING_DICE), command)
+    const outcome = this.predict(command, now)
     if (outcome.refusal) return { outcome, seq: null }
     const seq = this.nextSeq++
     this.pending.push({ seq, command, now })
@@ -104,11 +104,17 @@ export class PredictedFarm {
     return this.rebuild()
   }
 
+  // A visitor may walk into a building preview. Reserve neither money nor materials before the server accepts it.
+  private predict(command: PlayerCommand, now: EpochMs): CommandOutcome {
+    if (command.type === 'construir' && command.position) return { refusal: null }
+    return runFarmCommand(farmContext(this.state, now, PENDING_DICE), command)
+  }
+
   private rebuild(): GroundCell[] {
     this.previousGround.copyFrom(this.state.ground)
     replaceContents(this.state.doc, cloneDoc(this.confirmed.doc))
     this.state.ground.copyFrom(this.confirmed.ground)
-    for (const p of this.pending) runFarmCommand(farmContext(this.state, p.now, PENDING_DICE), p.command)
+    for (const p of this.pending) this.predict(p.command, p.now)
     return this.state.ground.cellsChangedFrom(this.previousGround)
   }
 }

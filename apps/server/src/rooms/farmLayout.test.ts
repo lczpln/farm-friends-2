@@ -1,5 +1,9 @@
 import {
   INVENTORY,
+  BUILD_ID,
+  buildCandidate,
+  confirmBuild,
+  settleBuilds,
   addItem,
   countOf,
   placeDecoration,
@@ -70,6 +74,80 @@ function groundOf(farm: ReturnType<typeof farmOn>): CollisionGrid {
 const OPEN_SPOT: Vec2 = { x: 23, y: 32.5 }
 
 describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
+  it('checks the site before charging, including an upgrade over an obstacle', () => {
+    const farm = farmOn(file)
+    const { doc } = farm
+    doc.wallet.reis = 140000
+    doc.progress.level = 26
+    addItem(doc.inventory, 'lenha', 140)
+    addItem(doc.inventory, 'pedra', 100)
+    addItem(doc.inventory, 'barra-cobre', 5)
+    const first = BUILD_ID.coop4
+    const next = BUILD_ID.coop8
+    expect(confirmBuild(farm, first, OPEN_SPOT)).toBe(FARM_REFUSAL.locked)
+    doc.buildPlan = first
+    expect(confirmBuild(farm, first, null)).toBeNull()
+    expect(doc.buildPlan).toBeNull()
+    expect(doc.wallet.reis).toBe(140000)
+    doc.buildPlan = first
+    const blocked = pieceNamed(farm, 'casa-pedra').position
+    expect(confirmBuild(farm, first, blocked)).toBe(FARM_REFUSAL.spotTaken)
+    expect(doc.wallet.reis).toBe(140000)
+    const at = { x: 22.5, y: 33.5 }
+    expect(confirmBuild({ ...farm, occupants: [at] }, first, at)).toBe(FARM_REFUSAL.spotTaken)
+    expect(doc.wallet.reis).toBe(140000)
+    expect(buildCandidate({ ...farm, occupants: [{ ...at, area: 'casa-quarto' }] }, first, at).refusal).toBeNull()
+    expect(buildCandidate({ ...farm, occupants: [{ x: at.x + 1.6, y: at.y }] }, first, at).refusal).toBe(
+      FARM_REFUSAL.spotTaken,
+    )
+    expect(buildCandidate({ ...farm, occupants: [at] }, BUILD_ID.silo, at).refusal).toBe(FARM_REFUSAL.spotTaken)
+    expect(confirmBuild(farm, first, at)).toBeNull()
+    const coop = doc.layout.placed[0]!
+    expect(doc.wallet.reis).toBe(80000)
+    expect(groundOf(farm).isBlockedAt(coop.position.x, coop.position.y)).toBe(true)
+    expect(movePiece(farm, { placed: coop.id }, at)).toBe(FARM_REFUSAL.workBusy)
+    settleBuilds(doc, doc.builds[0]!.readyAt)
+    doc.buildPlan = next
+    expect(buildCandidate(farm, next, coop.position).refusal).toBeNull()
+    expect(confirmBuild({ ...farm, occupants: [{ x: at.x + 2, y: at.y }] }, next, at)).toBe(FARM_REFUSAL.spotTaken)
+    expect(doc.wallet.reis).toBe(80000)
+    doc.layout.placed.push({
+      ...coop,
+      id: doc.layout.nextPlacedId++,
+      frame: 'silo',
+      position: { x: coop.position.x + 2, y: coop.position.y },
+    })
+    expect(confirmBuild(farm, next, coop.position)).toBe(FARM_REFUSAL.spotTaken)
+    expect(doc.wallet.reis).toBe(80000)
+    expect(countOf(doc.inventory, 'barra-cobre')).toBe(5)
+    doc.layout.placed.pop()
+    expect(confirmBuild(farm, next, blocked)).toBe(FARM_REFUSAL.notMovable)
+    expect(confirmBuild(farm, next, coop.position)).toBeNull()
+    expect(doc.layout.placed).toEqual([{ ...coop, frame: 'galinheiro_8' }])
+    expect(doc.wallet.reis).toBe(0)
+    expect(doc.coop.size).toBe(4)
+    settleBuilds(doc, doc.builds[0]!.readyAt)
+    expect(doc.coop.size).toBe(8)
+
+    doc.buildPlan = BUILD_ID.coop12
+    doc.progress.level = 31
+    doc.wallet.reis = 120000
+    addItem(doc.inventory, 'lenha', 100)
+    addItem(doc.inventory, 'pedra', 80)
+    addItem(doc.inventory, 'barra-prata', 5)
+    // The larger coop no longer fits beside the greenhouse. Only a separate move can change its anchor.
+    expect(confirmBuild(farm, BUILD_ID.coop12, at)).toBe(FARM_REFUSAL.spotTaken)
+    expect(doc.wallet.reis).toBe(120000)
+    expect(countOf(doc.inventory, 'barra-prata')).toBe(5)
+    const clear = { x: 31.5, y: 3.5 }
+    expect(movePiece(farm, { placed: coop.id }, clear)).toBeNull()
+    expect(confirmBuild(farm, BUILD_ID.coop12, clear)).toBeNull()
+    expect(doc.layout.placed).toEqual([{ id: coop.id, position: clear, frame: 'galinheiro_12', map: MAP_ID.farm }])
+    expect(doc.coop.size).toBe(8)
+    settleBuilds(doc, doc.builds[0]!.readyAt)
+    expect(doc.coop.size).toBe(12)
+  })
+
   it('places, moves and stores only owned decoration on the farm (#282)', () => {
     const farm = farmOn(file)
     const { doc } = farm

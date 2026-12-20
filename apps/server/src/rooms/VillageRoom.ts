@@ -37,6 +37,9 @@ import {
   type DecorationResultReply,
   isRepairId,
   orderRepair,
+  isCoopBuildId,
+  checkCoopBuild,
+  type BuildPlanReply,
   CARPENTRY_LINES,
   type RepairResultReply,
   type ForgeRequestKind,
@@ -152,6 +155,19 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     this.onMessage(VILLAGE_MSG.forgeSmelt, (client, message) => this.onSmelt(client, message))
     this.onMessage(VILLAGE_MSG.buyDecoration, (client, message) => this.onBuyDecoration(client, message, false))
     this.onMessage(VILLAGE_MSG.buyFairPiece, (client, message) => this.onBuyDecoration(client, message, true))
+    this.onMessage(VILLAGE_MSG.planBuild, (client, message) => {
+      const farmer = this.state.farmers.get(client.sessionId)
+      const doc = this.ownDoc(client)
+      if (!farmer || !doc || !isRecord(message) || !isCoopBuildId(message.what)) return
+      const accepted =
+        this.npcs.isAtPost('cedinho', { x: farmer.x, y: farmer.y }, this.deps.now()) &&
+        !checkCoopBuild(doc, message.what)
+      if (accepted) {
+        doc.buildPlan = message.what
+        this.deps.store.markPlayerDirty(doc.id)
+      }
+      client.send(VILLAGE_MSG.buildPlan, { doc, accepted } satisfies BuildPlanReply)
+    })
     this.onMessage(VILLAGE_MSG.orderRepair, (client, message) => this.onOrderRepair(client, message))
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))

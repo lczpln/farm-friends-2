@@ -1,8 +1,15 @@
-import { REPAIR_UNLOCK, atDensity, type RepairId, type RepairUnlock } from '@ff2/shared'
+import { BUILD_ID, type CoopBuildId, REPAIR_UNLOCK, atDensity, type RepairId, type RepairUnlock } from '@ff2/shared'
+
+export const SCAFFOLD: Record<CoopBuildId, string> = {
+  [BUILD_ID.coop4]: 'andaime_3x3',
+  [BUILD_ID.coop8]: 'andaime_4x3',
+  [BUILD_ID.coop12]: 'andaime_5x4',
+  [BUILD_ID.silo]: 'andaime_2x2',
+}
 
 /** The Consertos tab and what a carpentry row says (#273). In-game text in pt-BR. */
 export const CARPENTRY_TEXT = {
-  tab: 'Consertos',
+  tab: 'Obras',
   repair: 'Consertar',
   upgrade: 'Aumentar',
   soon: 'Em breve',

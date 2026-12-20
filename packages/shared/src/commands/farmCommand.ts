@@ -1,4 +1,6 @@
 import { isDecorationId, type DecorationId } from '../decoration/catalogue'
+import { isCoopBuildId } from '../coop/construction'
+import type { CoopBuildId } from '../constants/coop'
 import { MAX_FIGHT_MS } from '../fishing/rhythm'
 import type { EpochMs, WildPlace } from '../player/PlayerDoc'
 import type { AnimalTarget } from '../animals/animals'
@@ -59,6 +61,7 @@ export const FARM_COMMAND = {
   guardarIguais: 'guardarIguais',
   /** Moves a piece of the owner's farm to another spot (#257, edit mode). */
   mover: 'mover',
+  construir: 'construir',
   colocar: 'colocar',
   guardar: 'guardar',
   /** Danilo's note about thefts while away was read (#191): its lines are gone. */
@@ -256,6 +259,7 @@ export type PlayerCommand =
   | EggCommand
   | MilkCommand
   | MoveCommand
+  | { type: typeof FARM_COMMAND.construir; what: CoopBuildId; position: MoveCommand['position'] | null }
   | { type: typeof FARM_COMMAND.colocar; decoration: DecorationId; position: MoveCommand['position'] }
   | { type: typeof FARM_COMMAND.guardar; placed: number }
   | StoreInSiloCommand
@@ -355,6 +359,12 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
       return isAnimalId(raw.hen) ? { type: raw.type, hen: raw.hen } : null
     case FARM_COMMAND.ordenhar:
       return isAnimalId(raw.animal) ? { type: raw.type, animal: raw.animal } : null
+    case FARM_COMMAND.construir: {
+      if (!isCoopBuildId(raw.what)) return null
+      if (raw.position === null) return { type: raw.type, what: raw.what, position: null }
+      const position = parsePosition(raw.position)
+      return position ? { type: raw.type, what: raw.what, position } : null
+    }
     case FARM_COMMAND.colocar: {
       const position = parsePosition(raw.position)
       return isDecorationId(raw.decoration) && position
@@ -465,6 +475,7 @@ function isTaps(value: unknown): value is number[] {
 export function isLayoutCommand(command: FarmCommand): boolean {
   return (
     command.type === FARM_COMMAND.mover ||
+    command.type === FARM_COMMAND.construir ||
     command.type === FARM_COMMAND.colocar ||
     command.type === FARM_COMMAND.guardar
   )

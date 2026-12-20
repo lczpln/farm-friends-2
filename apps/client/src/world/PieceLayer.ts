@@ -41,11 +41,29 @@ export function createPieceLayer(
  */
 export function addPieceImage(scene: Phaser.Scene, piece: MapPiece): Phaser.GameObjects.Image {
   const foot = tileToWorld(piece.position.x, piece.position.y, vec2())
-  return (
+  const image = (
     loopingPiece(scene, piece.piece, foot.x, foot.y) ?? scene.add.image(foot.x, foot.y, PIECES_ATLAS_KEY, piece.piece)
   )
     .setName(piece.piece)
     .setDepth(depthOfPiece(piece))
+  if (piece.piece.startsWith('galinheiro_')) {
+    const door = scene.add.image(image.x, image.y, PIECES_ATLAS_KEY, 'galinheiro-porta_closed')
+    const align = () => {
+      door
+        .setPosition(image.x, image.y)
+        .setDepth(image.depth + 0.001)
+        .setScale(image.scaleX, image.scaleY)
+        .setAlpha(image.alpha)
+        .setVisible(image.visible && image.frame.name === piece.piece)
+    }
+    align()
+    scene.events.on('postupdate', align)
+    image.once('destroy', () => {
+      scene.events.off('postupdate', align)
+      door.destroy()
+    })
+  }
+  return image
 }
 
 /** The ground shadow a piece frame casts with its foot at (x, y), if its atlas has one. */

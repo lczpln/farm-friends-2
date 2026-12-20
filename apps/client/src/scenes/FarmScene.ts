@@ -4,9 +4,10 @@ import { stand } from '../edit/MoveView'
 import { sendIfOpen } from '../net/sendIfOpen'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { FRIENDS_TEXT } from '../constants/friends'
-import { syncDecorations } from '../edit/DecorationLayer'
+import { syncDecorations, syncBuildSite } from '../edit/DecorationLayer'
 import { SHOP_TEXT } from '../constants/shop'
-import { BAG_FULL_NOTE } from '../constants/ui'
+import { showShopPayment } from '../ui/kit/ShopExchange'
+import { BAG_FULL_NOTE, COIN_ICON, FEEL } from '../constants/ui'
 import { MovePiece } from '../edit/MovePiece'
 import {
   FARM_MSG,
@@ -25,6 +26,10 @@ import {
   GARDEN_START,
   GROUND_TERRAIN,
   type FarmRoomView,
+  type FarmerView,
+  tileToWorld,
+  vec2,
+  COOP_BUILDS,
   GroundTileset,
   loadTiledMap,
   readGround,
@@ -739,7 +744,7 @@ export class FarmScene extends Phaser.Scene {
   /** Keep the owner and late arrivals on the same layout while the farm is being rearranged. */
   private setUpEditing(session: FarmSession, pieceImages: Phaser.GameObjects.Image[], shadows: GroundShadows): void {
     const room = this.room!
-    const view = () => room.state as FarmRoomView & { farmers: Map<string, unknown> }
+    const view = () => room.state as FarmRoomView & { farmers: Map<string, FarmerView> }
     const hasVisitor = () => this.hasVisitor()
     let blocked = hasVisitor()
     const door = this.map.doors[0]
@@ -757,6 +762,20 @@ export class FarmScene extends Phaser.Scene {
         this.mover?.denied()
         this.ui.toast.show(FRIENDS_TEXT.hasVisitor)
       })
+      session.on('answered', (command, outcome) => {
+        if (command.type !== 'construir' || !command.position || outcome.refusal) return
+        const cost = COOP_BUILDS[command.what].reis
+        const from = this.ui.hud.coinCentre()
+        const at = tileToWorld(command.position.x, command.position.y, vec2())
+        showShopPayment(this, cost, from.x)
+        this.ui.flying.fly(
+          COIN_ICON,
+          from,
+          () => this.space.toScreen(at),
+          FEEL.maxCoinsFlying,
+          () => this.ui.audio.playInRow(SOUND.coin),
+        )
+      })
       this.mover = new MovePiece(this, {
         session,
         map: this.map,
@@ -767,6 +786,11 @@ export class FarmScene extends Phaser.Scene {
         effects: this.workEffects,
         pan: this.pan,
         walker: this.walker,
+        occupants: function* () {
+          for (const farmer of view().farmers.values()) {
+            if (!farmer.owner) yield farmer
+          }
+        },
         lift: () => {
           if (!hasVisitor()) return sendIfOpen(room, FARM_MSG.beginEdit)
           this.ui.toast.show(FRIENDS_TEXT.hasVisitor)
@@ -776,6 +800,9 @@ export class FarmScene extends Phaser.Scene {
         landed: (piece) => moved(this.map.pieces.indexOf(piece)),
       })
     }
+    let siteJob: string | undefined
+    let siteLayout: string | undefined
+    let offered = false
     let layout = view().layout
     const sync = (next: FarmLayout) => {
       if (
@@ -795,6 +822,11 @@ export class FarmScene extends Phaser.Scene {
     this.syncEdit = () => {
       const state = view()
       if (session.canWork) {
+        const plan = session.store.doc.buildPlan
+        if (!offered && plan && this.mapIn && !this.playBlocked && !this.interior?.inside && !session.pendingCommands) {
+          offered = true
+          this.mover?.build(plan)
+        }
         if (blocked !== hasVisitor()) {
           blocked = hasVisitor()
           this.ui.bag.refresh()
@@ -825,6 +857,13 @@ export class FarmScene extends Phaser.Scene {
           stand(pieceImages[index]!, piece, shadows)
           moved(index)
         })
+      }
+      if (siteJob !== state.job || siteLayout !== layout) {
+        siteJob = state.job
+        siteLayout = layout
+        syncBuildSite(this.map, pieceImages, state.job, shadows, this.look.occlusion)
+        // Retire the progress bar and builder in the very frame the scaffold comes down.
+        this.repairPieces?.sync()
       }
       if (state.arrumando) sign.show()
       else sign.hide()
@@ -1147,7 +1186,7 @@ export class FarmScene extends Phaser.Scene {
     this.farmerPin.update(this.time.now)
     if (!this.interior?.busy)
       this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
-    this.remoteFarmers?.update()
+    this.remoteFarmers?.update(performance.now(), this.mover?.building)
     this.thefts?.update()
     this.danilo?.update()
     if (this.mapIn) this.smeltDelivery?.update()
