@@ -234,6 +234,9 @@ export async function trailDoor(page: Page, name: string): Promise<{ near: numbe
   return { near: [door.u, door.v + inside], door: [door.u, door.v] }
 }
 
+/** For walks ending on the farmer, wait for the actual camera position, not extra frames after it stops. */
+export const readyAfterWalk = (page: Page) => page.waitForFunction(() => window.__ff2world!.readyAfterWalk())
+
 /** Walks beside a gate (on whichever map plays), taps its door and chooses "Ir" or "Visitar". */
 export async function goThroughGate(
   page: Page,
@@ -242,11 +245,14 @@ export async function goThroughGate(
   action: 'travel' | 'visit' = 'travel',
 ): Promise<void> {
   await walkTo(page, near[0]!, near[1]!)
-  await cameraSettled(page)
+  await readyAfterWalk(page)
   const at = await page.evaluate(([u, v]) => window.__ff2world!.tileToPage(u!, v!), [door[0]!, door[1]!])
   await page.mouse.click(at.x, at.y)
-  const actions = await page.evaluate(() => window.__ff2world!.bubbleActions())
+  // ActionBubbles.springIn scales each live hit area around its fixed centre from the first frame.
+  const { actions, bubble } = await page.evaluate(() => ({
+    actions: window.__ff2world!.bubbleActions(),
+    bubble: window.__ff2world!.bubblesOnPage()[1]!,
+  }))
   expect(actions).toEqual(['walk', action])
-  const bubble = await stillOnPage(page, () => page.evaluate(() => window.__ff2world!.bubblesOnPage()[1]!))
   await page.mouse.click(bubble.x, bubble.y)
 }

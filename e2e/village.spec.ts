@@ -1,11 +1,11 @@
 import { expect, type Page } from '@playwright/test'
 import {
   BY_THE_MAILBOX,
-  cameraSettled,
   E2E_HOUR,
   goThroughGate,
   openGame,
   openVillage,
+  readyAfterWalk,
   readWaitingLetter,
   sceneIs,
   startingAt,
@@ -19,6 +19,10 @@ import { test } from './online'
 /** The farm gate (maps/farm.tmj door "porteira") and the village gate (maps/vila.tmj, inside its forest border). */
 const FARM_GATE = { near: [12, 33], door: [12, 35.5] } as const
 const VILLAGE_GATE = { near: [39, 40], door: [39, 42.5] } as const
+/** A 5:4 desktop fits the whole desktop HUD at its minimum art width (800 × 640) with less software rendering. */
+const TRAVELLER_VIEWPORT = { width: 1200, height: 960 }
+/** Bia only observes presence. A phone-sized canvas keeps her real village cheap to draw beside Lu's desktop. */
+const OBSERVER_VIEWPORT = { width: 360, height: 640 }
 const VILLAGE_TEST_TIMEOUT_MS = 300_000
 /**
  * Peak decoded MB: dressing every NPC together once held 1.1 GB and killed an iPhone tab (Lucas 2026-12-12).
@@ -34,6 +38,7 @@ test('online: the farm gate leads out to the trail, its road to one shared villa
   test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
   const tag = Math.random().toString(36).slice(2, 6)
   const lu = await newFarmer(`Lu${tag}`, `Sitio Lu ${tag}`)
+  await lu.setViewportSize(TRAVELLER_VIEWPORT)
   const luErrors = await openGame(lu, startingAt(FARM_GATE.near[0], FARM_GATE.near[1]))
 
   const hensBefore = await lu.evaluate(() => window.__ff2entry!.hensShown())
@@ -53,13 +58,14 @@ test('online: the farm gate leads out to the trail, its road to one shared villa
 
   // Tap the trunk of the pine at (28, 38) in vila.tmj. Village trees are scenery (#458).
   await walkTo(lu, 31, 38)
-  await cameraSettled(lu)
+  await readyAfterWalk(lu)
   const pine = await lu.evaluate(() => window.__ff2world!.tileToPage(27, 37))
   await lu.mouse.click(pine.x, pine.y)
   expect(await lu.evaluate(() => window.__ff2world!.bubbleActions())).toEqual(['walk'])
 
   // Only run a second live game while checking multiplayer presence.
   const bia = await newFarmer(`Bia${tag}`, `Sitio Bia ${tag}`)
+  await bia.setViewportSize(OBSERVER_VIEWPORT)
   const biaErrors = await openVillage(bia)
 
   // Both in the same copy of the village, each seeing the other (other checks may be walking there too).
