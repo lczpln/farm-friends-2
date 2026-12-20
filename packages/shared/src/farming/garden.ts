@@ -5,7 +5,7 @@ import type { GardenSize, PlayerDoc } from '../player/PlayerDoc'
 /** Starting fenced garden dimensions (decided 2026-12-15): 4x4 = 16 cells. */
 export const GARDEN_START: Readonly<GardenSize> = { cols: 4, rows: 4 }
 
-/** One grass cell of margin all round inside the 8x8 field zone (6x6 + margin fills 8x8). */
+/** One non-plantable cell on each edge of the field. Only the front and right margins are inside the fence. */
 export const GARDEN_MARGIN_CELLS = 1
 
 export interface GardenStep {

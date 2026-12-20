@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account'
+import { CollisionGrid } from '../collision/CollisionGrid'
+import { FOOTPRINT_HALF_SIZE_TILES } from '../constants/movement'
 import { checkPlace, PLACE_REFUSAL } from '../commands/placeRules'
 import { FARM_COMMAND, parsePlayerCommand } from '../commands/farmCommand'
 import { runFarmCommand } from '../commands/runFarmCommand'
@@ -10,7 +12,7 @@ import { makeTestTilesetData } from '../ground/testTileset'
 import type { GameMap } from '../maps/GameMap'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { WildSpots } from '../wilds/wildSpots'
-import { GARDEN_START, GARDEN_STEPS } from './garden'
+import { gardenBounds, GARDEN_START, GARDEN_STEPS } from './garden'
 import {
   FENCE_SIDE,
   fenceCellsOf,
@@ -61,37 +63,56 @@ describe('the garden fence at each step', () => {
       const lines = fenceLines(ORIGIN, size)
       const width = lines.u1 - lines.u0
       const depth = lines.v1 - lines.v0
-      expect(width).toBe(size.cols + 2)
-      expect(depth).toBe(size.rows + 2)
+      expect(width).toBe(size.cols + 1)
+      expect(depth).toBe(size.rows + 1)
       const runs = gardenFencePieces(ORIGIN, size).filter((piece) => piece.key !== 'sign')
       // Two sides of each length, less the gate's run on the front.
       expect(runs).toHaveLength(2 * width + 2 * depth - 1)
     }
-    // At 6x6 the fence closes the whole 8x8 field: the field's edges are its lines.
-    expect(fenceLines(ORIGIN, { cols: 6, rows: 6 })).toEqual({ u0: 17, v0: 16, u1: 25, v1: 24 })
+    // At 6x6 the rear runs touch the first plots, the foreground runs reach the field edge.
+    expect(fenceLines(ORIGIN, { cols: 6, rows: 6 })).toEqual({ u0: 18, v0: 17, u1: 25, v1: 24 })
   })
 
-  it('moves only the right side for a new column and only the front side (gate and sign too) for a new row', () => {
-    const at = (size: { cols: number; rows: number }) =>
-      new Map(gardenFencePieces(ORIGIN, size).map((piece) => [piece.key, piece]))
-    const start = at(GARDEN_START)
-    const wider = at({ cols: 5, rows: 4 })
-    for (const [key, piece] of start) {
-      const moved = wider.get(key)!
-      const shift = piece.side === FENCE_SIDE.right ? 1 : 0
-      expect([moved.u - piece.u, moved.v - piece.v]).toEqual([shift, 0])
+  it('keeps the rear rows walkable against the fence and the second run open at every size (#528)', () => {
+    for (const size of [GARDEN_START, ...GARDEN_STEPS]) {
+      const plots = gardenBounds(ORIGIN, size)
+      const grid = new CollisionGrid(36, 36)
+      for (const piece of gardenFencePieces(ORIGIN, size)) grid.blockPolygon(piece.footprint)
+      for (let u = plots.u0; u < plots.u1; u++) {
+        expect(grid.isBlockedAt(u + 0.5, plots.v0)).toBe(true)
+        expect(grid.isSquareBlocked(u + 0.5, plots.v0 + 0.5, FOOTPRINT_HALF_SIZE_TILES)).toBe(false)
+      }
+      for (let v = plots.v0; v < plots.v1; v++) {
+        expect(grid.isBlockedAt(plots.u0, v + 0.5)).toBe(true)
+        expect(grid.isSquareBlocked(plots.u0 + 0.5, v + 0.5, FOOTPRINT_HALF_SIZE_TILES)).toBe(false)
+      }
+      const gate = gardenGate(ORIGIN, size)
+      expect(gate).toEqual({ x: 19.5, y: plots.v1 + 1 })
+      expect(grid.isSquareBlocked(gate.x, gate.y, FOOTPRINT_HALF_SIZE_TILES)).toBe(false)
+      expect(gardenSign(ORIGIN, size)).toMatchObject({ u: 18.5, v: gate.y + 0.5 })
     }
-    // The new corner runs: one more on the back and on the front.
-    expect([...wider.keys()].filter((key) => !start.has(key)).sort()).toEqual(['back:6', 'front:6'])
+  })
 
-    const deeper = at({ cols: 5, rows: 5 })
-    for (const [key, piece] of wider) {
-      const moved = deeper.get(key)!
-      const shift = piece.side === FENCE_SIDE.front ? 1 : 0
-      expect([moved.u - piece.u, moved.v - piece.v]).toEqual([0, shift])
+  it('retains every board and adds exactly the two new corners through all four animations', () => {
+    let before = gardenFencePieces(ORIGIN)
+    let size = GARDEN_START
+    for (const step of GARDEN_STEPS) {
+      const after = gardenFencePieces(ORIGIN, step)
+      const next = new Map(after.map((piece) => [piece.key, piece]))
+      for (const piece of before) {
+        const moved = next.get(piece.key)!
+        expect(moved.u - piece.u).toBe(piece.side === FENCE_SIDE.right ? step.cols - size.cols : 0)
+        expect(moved.v - piece.v).toBe(piece.side === FENCE_SIDE.front ? step.rows - size.rows : 0)
+        next.delete(piece.key)
+      }
+      expect([...next.keys()].sort()).toEqual(
+        step.cols > size.cols
+          ? [`back:${step.cols}`, `front:${step.cols}`]
+          : [`left:${step.rows}`, `right:${step.rows}`],
+      )
+      before = after
+      size = step
     }
-    expect(gardenGate(ORIGIN, { cols: 5, rows: 5 })).toEqual({ x: 18.5, y: 23 })
-    expect(gardenSign(ORIGIN, { cols: 5, rows: 5 })).toMatchObject({ u: 17.5, v: 23.5 })
   })
 
   it('lists the cells under the fence, both sides of each line, and those of every step for what grows (#314)', () => {
@@ -120,11 +141,11 @@ describe('a farmer beside the fence when it grows (#314)', () => {
     const from = { cols: 5, rows: 4 }
     const to = { cols: 5, rows: 5 }
     // Paying at the sign: standing in front of it.
-    const fromSign = fenceHop(ORIGIN, from, to, { x: 17.5, y: 22.9 })!
-    expect(fromSign.x).toBe(17.5)
+    const fromSign = fenceHop(ORIGIN, from, to, { x: 18.5, y: 22.9 })!
+    expect(fromSign.x).toBe(18.5)
     expect(fromSign.y).toBeGreaterThan(23.9)
     // Where the sign lands, a little further out: out in front of it.
-    const signLanding = fenceHop(ORIGIN, from, to, { x: 17.5, y: 23.5 })!
+    const signLanding = fenceHop(ORIGIN, from, to, { x: 18.5, y: 23.5 })!
     expect(signLanding.y).toBeGreaterThan(23.8)
     // Inside the garden, or two cells out: nothing.
     expect(fenceHop(ORIGIN, from, to, { x: 19.5, y: 21.5 })).toBeNull()
@@ -177,8 +198,8 @@ describe('paying the sign for a fence step (#139)', () => {
     const sign = gardenSign(ORIGIN, GARDEN_START)
     const signFoot = { x: sign.u, y: sign.v }
     const command = { type: FARM_COMMAND.growGarden } as const
-    expect(checkPlace(map, { x: 17.5, y: 23.2 }, command, 0, undefined, signFoot)).toBeNull()
+    expect(checkPlace(map, { x: 18.5, y: 23.2 }, command, 0, undefined, signFoot)).toBeNull()
     expect(checkPlace(map, { x: 25, y: 28 }, command, 0, undefined, signFoot)).toBe(PLACE_REFUSAL.tooFar)
-    expect(checkPlace(map, { x: 17.5, y: 23.2 }, command)).toBe(PLACE_REFUSAL.tooFar)
+    expect(checkPlace(map, { x: 18.5, y: 23.2 }, command)).toBe(PLACE_REFUSAL.tooFar)
   })
 })

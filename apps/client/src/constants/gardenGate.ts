@@ -21,9 +21,11 @@ export const GARDEN_GATE = {
   /** 1400 ms: the sign hops, the gate creaks. */
   signHopAtMs: 1400,
   signHop: { height: atDensity(4), ms: 200 },
-  /** 1420 to 2200 ms: the moving side's runs jump one cell out, back to front, 130 ms apart. */
+  /** Even the longest side (seven jumps) lands before the corners grow at 2190 ms. */
   boardsAtMs: 1420,
-  boardEveryMs: 130,
+  /** On a new row, let the sign settle before starting the boards and the rest of the show. */
+  afterSignMs: 120,
+  boardEveryMs: 65,
   board: {
     crouchScaleY: 0.8,
     crouchMs: 60,

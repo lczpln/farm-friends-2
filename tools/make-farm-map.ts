@@ -76,7 +76,7 @@ const STREAM_LINE: readonly (readonly [number, number, number])[] = [
  */
 const BROKEN_PIECES: readonly Placed[] = [
   ['casinha-cachorro_quebrada', 8.6, 14.8],
-  ['bica_quebrada', 17, 14.4],
+  ['bica_quebrada', TILLED.u0, TILLED.v0 - 1.6],
   ['estufa_quebrada', 19.5, 30],
   ['forno_quebrada', 30, 8.4],
   ['monjolo_quebrada', 13.5, 5],
@@ -188,7 +188,8 @@ const CLEARABLES: readonly Placed[] = [
   ['rocha_pequena', 33.5, 8.5],
   ['toco', 22.5, 17.5],
   ['toco', 4.5, 16.5],
-  ['gravetos', 18.5, 22.5],
+  // Keep the existing twig id and its regrowth timer, clear of the garden upgrade sign (#528).
+  ['gravetos', 16.5, 19.5],
   // Twigs fall under the trees (Lucas 2026-12-10: picked by hand, they fall again).
   ['gravetos', 6.8, 7.6],
   ['gravetos', 28.6, 5.4],
@@ -452,7 +453,11 @@ function writeMap(file: FarmMapFile, water: readonly [number, number][]): void {
   const outskirts = [...greenery, ...CLEARABLES].filter(clearOfWater(water))
   const standing = [...yard, ...outskirts]
   const bank = bankDecor(water, standing)
-  const decor = decorPieces(ground, [...standing, ...bank, ...BROKEN_PIECES])
+  // Moving the bica must not reshuffle the lawn decoration and renumber the repair pieces in old saves.
+  const decorAnchors = BROKEN_PIECES.map((piece): Placed =>
+    piece[0] === 'bica_quebrada' ? ['bica_quebrada', 17, 14.4] : piece,
+  )
+  const decor = decorPieces(ground, [...standing, ...bank, ...decorAnchors])
   map.addPieces(yard)
   map.reserveObjectId() // Retired village sign. Existing saves still refer to all later ids.
   map.addPieces([...outskirts, ...GATE_PIECES, ...bank, ...decor, ...BROKEN_PIECES])
