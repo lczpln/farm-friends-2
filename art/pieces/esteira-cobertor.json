@@ -1,0 +1,183 @@
+{
+ "id": "esteira-cobertor",
+ "label": "Cobertor da esteira",
+ "parts": [
+  {
+   "id": "coberta",
+   "material": "@fruta",
+   "shape": {
+    "solid": "box",
+    "size": [
+     94,
+     8,
+     80
+    ],
+    "at": [
+     20,
+     10,
+     0
+    ]
+   },
+   "if": "$fase < 3"
+  },
+  {
+   "id": "dobra",
+   "material": "@fruta",
+   "shape": {
+    "solid": "box",
+    "size": [
+     32,
+     10,
+     80
+    ],
+    "at": [
+     51,
+     11,
+     0
+    ]
+   },
+   "if": "$fase == 3"
+  },
+  {
+   "id": "relevo",
+   "material": "@fruta",
+   "shape": {
+    "solid": "ellipsoid",
+    "size": [
+     66,
+     "20 + $fase",
+     52
+    ],
+    "at": [
+     0,
+     9,
+     0
+    ]
+   },
+   "if": "$fase < 3",
+   "outline": false
+  },
+  {
+   "id": "barra",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     8,
+     78
+    ],
+    "at": [
+     -24,
+     16,
+     0
+    ]
+   },
+   "if": "$fase < 3"
+  },
+  {
+   "id": "barra-recolhida",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "size": [
+     10,
+     8,
+     78
+    ],
+    "at": [
+     36,
+     16,
+     0
+    ]
+   },
+   "if": "$fase == 3"
+  },
+  {
+   "id": "lista25",
+   "material": "@palha",
+   "shape": {
+    "solid": "box",
+    "size": [
+     4,
+     12,
+     80
+    ],
+    "at": [
+     50,
+     12,
+     0
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "lista29",
+   "material": "@palha",
+   "shape": {
+    "solid": "box",
+    "size": [
+     4,
+     12,
+     80
+    ],
+    "at": [
+     58,
+     12,
+     0
+    ]
+   },
+   "outline": false
+  }
+ ],
+ "align": false,
+ "footprint": false,
+ "groups": [
+  {
+   "id": "forma",
+   "label": "Forma",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Respiração",
+     "type": "range",
+     "min": 0,
+     "max": 3,
+     "step": 1,
+     "default": 0
+    }
+   ]
+  }
+ ],
+ "presets": {
+  "Recolhido": {
+   "fase": 3
+  }
+ },
+ "animations": {
+  "respirar": {
+   "frames": 4,
+   "fps": 2,
+   "values": {
+    "fase": {
+     "steps": [
+      0,
+      1,
+      2,
+      1
+     ]
+    }
+   }
+  }
+ },
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "The folded blanket has only two narrow visible bands."
+  },
+  {
+   "axis": "chroma",
+   "why": "The red blanket picks out the bed at phone scale."
+  }
+ ]
+}

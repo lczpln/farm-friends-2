@@ -1,0 +1,202 @@
+{
+ "id": "janela",
+ "label": "Janela do quarto",
+ "parts": [
+  {
+   "id": "vidro",
+   "material": "@janela",
+   "shape": {
+    "solid": "box",
+    "size": [
+     4,
+     84,
+     110
+    ],
+    "at": [
+     0,
+     92,
+     0
+    ]
+   }
+  },
+  {
+   "id": "peitoril",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     34,
+     10,
+     134
+    ],
+    "at": [
+     6,
+     48,
+     0
+    ]
+   }
+  },
+  {
+   "id": "verga",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     22,
+     12,
+     130
+    ],
+    "at": [
+     4,
+     138,
+     0
+    ]
+   }
+  },
+  {
+   "id": "cruz",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     8,
+     4,
+     110
+    ],
+    "at": [
+     6,
+     92,
+     0
+    ]
+   }
+  },
+  {
+   "id": "caixilho-28",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     14,
+     84,
+     10
+    ],
+    "at": [
+     6,
+     92,
+     -56
+    ]
+   }
+  },
+  {
+   "id": "caixilho28",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     14,
+     84,
+     10
+    ],
+    "at": [
+     6,
+     92,
+     56
+    ]
+   }
+  },
+  {
+   "id": "caixilho0",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     14,
+     84,
+     6
+    ],
+    "at": [
+     6,
+     92,
+     0
+    ]
+   }
+  },
+  {
+   "id": "luz",
+   "pixels": {
+    "at": [
+     0,
+     51,
+     0
+    ],
+    "on": {
+     "part": "vidro",
+     "face": "right",
+     "light": false
+    },
+    "legend": {
+     "l": "@janela-1",
+     "g": "@janela-2",
+     "h": "@janela"
+    },
+    "rows": [
+     "ggggggggggggggggggggggggggggggggggggggg",
+     "ggggggggggggggggggggggggggggggggggggggg",
+     "hlllllllllllllllllhhhlllllllllllllllllh",
+     "lllllllllllllllllhhhlllllllllllllllllhh",
+     "llllllllllllllllhhhlllllllllllllllllhhh",
+     "lllllllllllllllhhhlllllllllllllllllhhhl",
+     "llllllllllllllhhhlllllllllllllllllhhhll",
+     "lllllllllllllhhhlllllllllllllllllhhhlll",
+     "llllllllllllhhhlllllllllllllllllhhhllll",
+     "lllllllllllhhhlllllllllllllllllhhhlllll",
+     "llllllllllhhhlllllllllllllllllhhhllllll",
+     "lllllllllhhhlllllllllllllllllhhhlllllll",
+     "llllllllhhhlllllllllllllllllhhhllllllll",
+     "lllllllhhhlllllllllllllllllhhhlllllllll",
+     "llllllhhhlllllllllllllllllhhhllllllllll",
+     "lllllhhhlllllllllllllllllhhhlllllllllll",
+     "llllhhhlllllllllllllllllhhhllllllllllll",
+     "lllhhhlllllllllllllllllhhhlllllllllllll",
+     "ggggggggggggggggggggggggggggggggggggggg",
+     "ggggggggggggggggggggggggggggggggggggggg",
+     "hhhlllllllllllllllllhhhllllllllllllllll",
+     "hhlllllllllllllllllhhhlllllllllllllllll",
+     "hlllllllllllllllllhhhlllllllllllllllllh",
+     "lllllllllllllllllhhhlllllllllllllllllhh",
+     "llllllllllllllllhhhlllllllllllllllllhhh",
+     "lllllllllllllllhhhlllllllllllllllllhhhl",
+     "llllllllllllllhhhlllllllllllllllllhhhll",
+     "lllllllllllllhhhlllllllllllllllllhhhlll",
+     "llllllllllllhhhlllllllllllllllllhhhllll",
+     "lllllllllllhhhlllllllllllllllllhhhlllll",
+     "llllllllllhhhlllllllllllllllllhhhllllll",
+     "lllllllllhhhlllllllllllllllllhhhlllllll",
+     "llllllllhhhlllllllllllllllllhhhllllllll",
+     "lllllllhhhlllllllllllllllllhhhlllllllll",
+     "llllllhhhlllllllllllllllllhhhllllllllll",
+     "lllllhhhlllllllllllllllllhhhlllllllllll"
+    ]
+   }
+  }
+ ],
+ "footprint": false,
+ "accept": [
+  {
+   "axis": "spread",
+   "why": "Hour-lit glass requires contrast with the dark wooden mullions."
+  },
+  {
+   "axis": "alike",
+   "why": "The sill and frame are joined timber, a single window surround."
+  },
+  {
+   "axis": "tones",
+   "why": "Plain emissive glass stays separate from the timber frame."
+  },
+  {
+   "axis": "stray",
+   "why": "Tiny highlights mark the corner joints of the lintel."
+  }
+ ]
+}
