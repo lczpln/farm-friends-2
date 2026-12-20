@@ -24,7 +24,8 @@ const ORIGIN = `http://localhost:${PORT}`
 /** Night (22h Brasília) is the light's worst case: the light map is redrawn every frame with the lanterns. */
 /** `pnpm perf -- --tempo=tempestade` walks under a debug sky (#304: heavy rain, splashes, lightning), drawn only. */
 const SKY = process.argv.find((arg) => arg.startsWith('--tempo='))?.slice('--tempo='.length)
-const URL = `${ORIGIN}/?perf&hora=22${SKY ? `&tempo=${SKY}` : ''}`
+const DECORATIONS = process.argv.includes('--decoracoes') ? '&decoracoes=30' : ''
+const URL = `${ORIGIN}/?perf&hora=22${DECORATIONS}${SKY ? `&tempo=${SKY}` : ''}`
 const SERVER_START_TIMEOUT_MS = 30_000
 const WALK_TIMEOUT_MS = 30_000
 const LAPS = 2

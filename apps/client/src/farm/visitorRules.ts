@@ -6,6 +6,7 @@ import { isWildAction } from '../constants/wilds'
 const VISITOR_ACTIONS: ReadonlySet<ActionId> = new Set([
   ACTION.walk,
   ACTION.knock,
+  ACTION.decorate,
   ACTION.fish,
   ACTION.steal,
   ACTION.goHome,

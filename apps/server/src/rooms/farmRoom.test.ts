@@ -2,6 +2,9 @@ import { matchMaker } from '@colyseus/core'
 import { Client, type SeatReservation, type Room } from '@colyseus/sdk'
 import {
   addItem,
+  USE_DECORATION,
+  STOP_DECORATION,
+  type DecorationNotice,
   shipItem,
   shippingValue,
   unreadPayoutReis,
@@ -173,6 +176,7 @@ const CLIENT_ORIGIN = 'http://localhost:5173'
 const TIMEOUT_MS = 30_000
 
 interface RoomState {
+  radios: Map<string, boolean>
   biome: string
   farmName: string
   farmers: Map<string, FarmerView>
@@ -370,6 +374,57 @@ describe('farm room', () => {
       expect(moved.spawns.get(MAP_SPAWN.farmFromHouse)).toEqual({ x: 14.5, y: 13 })
       expect(map.spawns.get(MAP_SPAWN.farmFromHouse)).toEqual({ x: 11.5, y: 15 })
     }
+  })
+  it('echoes only reachable touch pieces to the owner and visitor and lets a walk interrupt the pose', async () => {
+    const owner = await newFarmer('IvoDecor', 'Casa de IvoDecor')
+    const guest = await newFarmer('AnaDecor', 'Casa de AnaDecor')
+    const layout = store.getPlayer(owner.id)!.layout
+    const id = layout.nextPlacedId++
+    const position = { x: 21.5, y: 13.5 }
+    layout.placed.push(
+      { frame: 'rede', position, id, map: MAP_ID.farm },
+      { frame: 'oratorio', position, id: layout.nextPlacedId++, map: MAP_ID.farm },
+      { frame: 'radio-de-pilha', position, id: layout.nextPlacedId++, map: MAP_ID.farm },
+    )
+    const room = await joinRoom(owner.cookie)
+    const visit = await joinRoom(guest.cookie, 'Casa de IvoDecor')
+    const seats = matchMaker.getLocalRoomById(room.roomId).state as unknown as RoomState
+    const caller = seats.farmers.get(visit.sessionId)!
+    const received = inbox<DecorationNotice>(room, USE_DECORATION)
+    const echo = inbox<DecorationNotice>(visit, USE_DECORATION)
+    const barrier = async () => {
+      const replies = inbox<EnterReply>(visit, TRAVEL_MSG.entered)
+      visit.send(TRAVEL_MSG.enter, { door: 'unknown' })
+      await replies.next()
+    }
+    Object.assign(caller, { x: 2, y: 2 })
+    visit.send(USE_DECORATION, id)
+    await barrier()
+    expect(echo.count).toBe(0)
+    Object.assign(caller, position)
+    visit.send(USE_DECORATION, id + 1)
+    visit.send(USE_DECORATION, 'rede')
+    await barrier()
+    expect(echo.count).toBe(0)
+    visit.send(USE_DECORATION, id)
+    visit.send(USE_DECORATION, id)
+    visit.send(USE_DECORATION, STOP_DECORATION)
+    for (const pieceId of [id, STOP_DECORATION]) {
+      const notice = { sessionId: visit.sessionId, pieceId }
+      expect(await received.next()).toEqual(notice)
+      expect(await echo.next()).toEqual(notice)
+    }
+    await barrier()
+    expect(echo.count).toBe(0)
+    visit.send(USE_DECORATION, id + 2)
+    await echo.next()
+    expect(seats.radios.has(String(id + 2))).toBe(true)
+    Object.assign(seats.farmers.get(room.sessionId)!, position)
+    room.send(USE_DECORATION, id + 2)
+    await echo.next()
+    expect(seats.radios.has(String(id + 2))).toBe(false)
+    await visit.leave()
+    await room.leave()
   })
   it('relays only nearby visitor knocks at the private door, with a cooldown even when the owner is inside', async () => {
     const owner = await newFarmer('AnaPorta', 'Casa da AnaPorta')

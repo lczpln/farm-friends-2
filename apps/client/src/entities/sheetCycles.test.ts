@@ -32,6 +32,20 @@ const sheet: AsepriteSheet = {
 }
 
 describe('a character sheet cut to some cycles', () => {
+  it('keeps the hammock pose separate from the bed when baking a visitor', () => {
+    const poses: AsepriteSheet = {
+      frames: { 'deitar-down 0': frame(0), 'deitar-rede-down-left 0': frame(50) },
+      meta: {
+        size: { w: 100, h: 80 },
+        frameTags: [
+          { name: 'deitar-down', from: 0, to: 0 },
+          { name: 'deitar-rede-down-left', from: 1, to: 1 },
+        ],
+      },
+    }
+    expect(Object.keys(sheetForCycles(poses, ['deitar-rede']).sheet.frames)).toEqual(['deitar-rede-down-left 0'])
+    expect(Object.keys(sheetForCycles(poses, ['deitar']).sheet.frames)).toEqual(['deitar-down 0'])
+  })
   it('keeps the whole sheet when no cycles are named', () => {
     expect(sheetForCycles(sheet, undefined)).toEqual({ sheet, area: { x: 0, y: 0, w: 300, h: 80 } })
   })
