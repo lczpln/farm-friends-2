@@ -20,6 +20,8 @@ export interface MapZone {
 export interface MapDoor {
   name: string
   targetMap: string
+  interior?: boolean
+  private?: boolean
   targetSpawn: string
   area: GroundPolygon
 }

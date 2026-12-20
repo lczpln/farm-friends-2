@@ -133,10 +133,20 @@ export class TiledMapBuilder {
   }
 
   /** A door over whole cells: walking through it leads to a spawn of another map. */
-  addDoor(name: string, rect: CellRect, targetMap: string, targetSpawn: string): void {
+  addDoor(
+    name: string,
+    rect: CellRect,
+    targetMap: string,
+    targetSpawn: string,
+    options: { interior?: boolean; private?: boolean } = {},
+  ): void {
     this.doors.push({
       ...this.rectObject(name, MAP_OBJECT_CLASS.door, rect),
-      properties: [property(MAP_PROPERTY.targetMap, targetMap), property(MAP_PROPERTY.targetSpawn, targetSpawn)],
+      properties: [
+        property(MAP_PROPERTY.targetMap, targetMap),
+        property(MAP_PROPERTY.targetSpawn, targetSpawn),
+        ...Object.entries(options).map(([name, value]) => ({ name, type: 'bool', value })),
+      ],
     })
   }
 

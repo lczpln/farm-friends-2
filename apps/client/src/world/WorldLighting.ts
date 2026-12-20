@@ -99,6 +99,8 @@ export class WorldLighting {
   private readonly groundDiamond: Phaser.Math.Vector2[]
   private glowDrawn = 0
   private readonly lights: PlacedLight[] = []
+  private interiorLights?: readonly object[]
+
   /** Effects shown only at night (PIECE_NIGHT_EFFECTS), such as a lamp caught in the fountain's water. */
   private readonly nightEffects: Phaser.GameObjects.Sprite[] = []
   private readonly daylight: Daylight = { colour: DAYLIGHT_NEUTRAL, lights: 0, glow: 0 }
@@ -170,6 +172,16 @@ export class WorldLighting {
     }
     scene.scale.on(Phaser.Scale.Events.RESIZE, onResize)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.scale.off(Phaser.Scale.Events.RESIZE, onResize))
+  }
+
+  /** Keep the hour but replace the yard's lamps and atmosphere with the active interior's windows. */
+  setInterior(lamps?: readonly object[]): void {
+    this.interiorLights = lamps
+    this.last.colour = NaN
+  }
+
+  private inArea(light: PlacedLight | CarriedLight): boolean {
+    return !this.interiorLights || this.interiorLights.includes(light) || light.kind === 'carried'
   }
 
   /** Adds the lights of every piece that carries some (PIECE_LIGHTS), at the piece's foot, its lamps and night effects. */
@@ -280,13 +292,13 @@ export class WorldLighting {
     this.hour.minute = minute
     this.hour.lights = lights
     this.pieceLighting.update(minute, lights, colour)
-    this.sunGlow.setVisible(glow !== 0)
+    this.sunGlow.setVisible(!this.interiorLights && glow !== 0)
     if (glow !== 0 && glow !== this.glowDrawn) {
       this.glowDrawn = glow
       this.sunGlow.clear().fillStyle(glow).fillPoints(this.groundDiamond, true)
     }
-    for (const sprite of this.nightEffects) sprite.setVisible(lights >= NIGHT_EFFECT_LIGHTS)
-    this.atmosphere.update(lights)
+    for (const sprite of this.nightEffects) sprite.setVisible(!this.interiorLights && lights >= NIGHT_EFFECT_LIGHTS)
+    this.atmosphere.update(lights, !!this.interiorLights)
     this.updateBloom(lights)
     const plainSky = this.skyLight.top === DAYLIGHT_NEUTRAL && this.skyLight.horizon === DAYLIGHT_NEUTRAL
     const plainDay = colour === DAYLIGHT_NEUTRAL && lights === 0 && plainSky
@@ -317,7 +329,7 @@ export class WorldLighting {
     for (let i = 0; i < sources.length; i++) {
       const light = sources[i]!
       if (!light.bloom) continue
-      light.bloom.setVisible(lights > 0)
+      light.bloom.setVisible(lights > 0 && this.inArea(light))
       if (lights === 0 || !hasBloom(light.kind)) continue
       if ('target' in light) light.bloom.setPosition(light.target.x + light.x, light.target.y + light.y)
       const look = BLOOM_LOOK[light.kind]
@@ -362,6 +374,7 @@ export class WorldLighting {
       const left = camera.scrollX
       const top = camera.scrollY
       for (const light of this.lights) {
+        if (!this.inArea(light)) continue
         const { look } = light
         const x = Math.round(light.x - left)
         const y = Math.round(light.y - top)
@@ -372,6 +385,7 @@ export class WorldLighting {
         this.drawn++
       }
       for (const light of this.carried) {
+        if (!this.inArea(light)) continue
         const look = LIGHT_LOOK[light.kind]
         const x = Math.round(light.target.x + light.x - left)
         const y = Math.round(light.target.y + light.y - top)

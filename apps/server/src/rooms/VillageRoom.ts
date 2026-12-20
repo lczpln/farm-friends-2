@@ -178,6 +178,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     this.state.farmers.set(
       client.sessionId,
       new FarmerState({
+        area: MAP_ID.village,
         playerId: auth.playerId,
         name: auth.name,
         look: JSON.stringify(doc.look),

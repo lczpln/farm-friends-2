@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { vec2 } from '../iso/vector'
 import type { GameMap } from './GameMap'
-import { MAP_ID, MAP_SPAWN } from './mapIds'
+import { INTERIOR_MAP, MAP_ID, MAP_SPAWN } from './mapIds'
 import { checkTravel } from './travel'
 
 const gate = {
@@ -22,6 +22,18 @@ describe('checkTravel', () => {
     })
   })
 
+  it('admits only the nearby owner through the bedroom door', () => {
+    const room = {
+      doors: [{ ...gate, private: true, interior: true, targetMap: INTERIOR_MAP.house, targetSpawn: 'da-porta' }],
+    } as unknown as GameMap
+    const lookup = () => vec2(2.5, 5.5)
+    expect(checkTravel(room, gate.name, vec2(11, 10), lookup, true)).toMatchObject({
+      mapId: INTERIOR_MAP.house,
+      position: lookup(),
+    })
+    expect(checkTravel(room, gate.name, vec2(1, 10), lookup, true)).toBe('too-far')
+    expect(checkTravel(room, gate.name, vec2(11, 10), lookup, false)).toBe('private')
+  })
   it('allows a player a step away from the door', () => {
     expect(checkTravel(map, 'porteira', vec2(11, 11.8), spawns)).not.toBeTypeOf('string')
   })

@@ -83,7 +83,15 @@ export function loadTiledMap(tiled: TiledMap): GameMap {
     const targetMap = stringProperty(object, MAP_PROPERTY.targetMap)
     const targetSpawn = stringProperty(object, MAP_PROPERTY.targetSpawn) ?? DEFAULT_SPAWN
     if (!targetMap) problems.push(`door object ${object.id} has no "${MAP_PROPERTY.targetMap}" property`)
-    else doors.push({ name: object.name, targetMap, targetSpawn, area: areaOf(object) })
+    else
+      doors.push({
+        name: object.name,
+        targetMap,
+        targetSpawn,
+        interior: object.properties?.some((p) => p.name === MAP_PROPERTY.interior && p.value === true),
+        private: object.properties?.some((p) => p.name === MAP_PROPERTY.private && p.value === true),
+        area: areaOf(object),
+      })
   }
 
   if (problems.length > 0) throw new MapFormatError(problems)
@@ -131,4 +139,3 @@ function objectArea(object: TiledObject, toTile: (x: number, y: number) => Vec2)
     toTile(object.x, object.y + object.height),
   ]
 }
-

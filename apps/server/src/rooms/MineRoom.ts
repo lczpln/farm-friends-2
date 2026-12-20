@@ -157,6 +157,7 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
     this.state.farmers.set(
       client.sessionId,
       new FarmerState({
+        area: MAP_ID.mine,
         playerId: auth.playerId,
         name: auth.name,
         look: JSON.stringify(doc.look),

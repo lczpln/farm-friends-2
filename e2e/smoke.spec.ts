@@ -24,6 +24,22 @@ const TWO_FINGER_STEP_PX = 12
 
 const bubbleActions = (page: Page) => page.evaluate(() => window.__ff2!.bubbleOptions().map((option) => option.action))
 
+test('the same farm opens the private bedroom and returns through its sill', async ({ page }) => {
+  const errors = await openGame(page, startingAt(12, 16))
+  for (const [u, v, area, x, y] of [
+    [9.9, 11.2, 'casa-quarto', 2.5, 5.5],
+    [2.5, 6.5, 'farm', 11.5, 15],
+  ] as const) {
+    const door = await tileOnPage(page, u, v)
+    await page.mouse.click(door.x, door.y)
+    const enter = await stillOnPage(page, () => bubbleOf(page, 'enter'))
+    await page.mouse.click(enter.x, enter.y)
+    await page.waitForFunction((area) => window.__ff2?.area === area, area)
+    expect(await position(page)).toEqual({ u: x, v: y })
+  }
+  expect(errors).toEqual([])
+})
+
 test('the keyboard walks and turns the farmer, and the action key opens the bubbles of the zone', async ({
   page,
   isMobile,

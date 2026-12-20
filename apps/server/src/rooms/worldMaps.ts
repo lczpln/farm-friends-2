@@ -3,6 +3,7 @@ import {
   isTrailSpawnName,
   loadTiledMap,
   MAP_ID,
+  INTERIOR_MAP,
   MINE_MAP_FILES,
   mineMapFileOfFloor,
   type GameMap,
@@ -15,6 +16,7 @@ import { SERVER_PATHS } from '../paths'
 
 /** Every map the server plays, read once at boot: doors between them are checked against both ends. */
 export interface WorldMaps {
+  bedroom: GameMap
   farm: GameMap
   village: GameMap
   /** The mine's first floor, where the way down from the village arrives (its spawns are every band's). */
@@ -33,6 +35,7 @@ async function readMap(url: URL): Promise<GameMap> {
 }
 
 export async function loadWorldMaps(farm: GameMap): Promise<WorldMaps> {
+  const bedroom = await readMap(SERVER_PATHS.farmMapFile(INTERIOR_MAP.house))
   const village = await readMap(SERVER_PATHS.villageMap)
   const floors = new Map<MineMapFile, GameMap>()
   for (const file of MINE_MAP_FILES) floors.set(file, await readMap(SERVER_PATHS.mineMapFile(file)))
@@ -40,10 +43,12 @@ export async function loadWorldMaps(farm: GameMap): Promise<WorldMaps> {
   const mine = mineFloor(1)
   const byId: Readonly<Record<Exclude<MapId, typeof MAP_ID.trail>, GameMap>> = {
     [MAP_ID.farm]: farm,
+    [INTERIOR_MAP.house]: bedroom,
     [MAP_ID.village]: village,
     [MAP_ID.mine]: mine,
   }
   return {
+    bedroom,
     farm,
     village,
     mine,

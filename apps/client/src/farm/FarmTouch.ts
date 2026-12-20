@@ -1,3 +1,4 @@
+import type { FarmInterior } from './FarmInterior'
 import {
   countOf,
   rodOfDoc,
@@ -84,6 +85,7 @@ const BAG_TARGET = 'bag'
 export const cellOf = (u: number, v: number): Cell => ({ u: Math.floor(u), v: Math.floor(v) })
 
 export interface FarmTouchParts {
+  interior?: FarmInterior
   scene: Phaser.Scene
   map: GameMap
   session: FarmSession
@@ -198,6 +200,7 @@ export class FarmTouch {
       return
     }
     const tile = worldToTile(worldX, worldY, this.scratch)
+    if (p.interior?.tap(tile, worldX, worldY)) return
     if (this.rodHeld) {
       if (p.map.zones.some((zone) => zone.kind === ZONE_KIND.water && isPointInPolygon(tile.x, tile.y, zone.area))) {
         p.sites.goFishing(vec2(tile.x, tile.y))
@@ -231,6 +234,7 @@ export class FarmTouch {
     const p = this.parts
     if (p.playBlocked()) return
     if (p.fishing?.ownsTap) p.fishing.tap()
+    else if (p.interior?.inside) p.interior.showDoor()
     else if (!this.rodHeld) this.openNearest()
   }
 
@@ -312,6 +316,7 @@ export class FarmTouch {
       return
     }
     this.putToolDown()
+    if (choice.action === ACTION.enter) return p.interior?.walkThrough()
     if (choice.action === ACTION.move && choice.pieceId !== undefined) return p.move(choice.pieceId)
     p.audio.play(SOUND.tap)
     if (choice.action === ACTION.plant) this.openSeedArc()

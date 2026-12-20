@@ -13,6 +13,7 @@ import { worldToPage as pageOfWorld, type ScreenPoint } from './worldDebugApi'
 export interface DebugApi {
   /** Scripts can send their first key or tap once the loading cover releases input. */
   readonly ready: boolean
+  readonly area: string | null
   position(): { u: number; v: number }
   facing(): string
   isWalking(): boolean
@@ -169,6 +170,9 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     return { x: canvas.left + point.x * cssPerArtPixel, y: canvas.top + point.y * cssPerArtPixel }
   }
   window.__ff2 = {
+    get area() {
+      return scene.currentArea
+    },
     get ready() {
       return scene.mapIn
     },
@@ -183,7 +187,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     fishing: () => scene.debugView.fishingDebug,
     tileToPage: (u, v) => {
       const world = tileToWorld(u, v, vec2())
-      return worldToPage(world.x, world.y)
+      return worldToPage(world.x * player.areaScale, world.y * player.areaScale)
     },
     bubblesOnPage: () => bubbles.bubbleCentres().map((centre) => worldToPage(centre.x, centre.y)),
     gardenBusy: () => scene.debugView.gardenBusy,

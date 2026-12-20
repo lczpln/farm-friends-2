@@ -1,7 +1,7 @@
 import type { GroundPolygon } from '../collision/polygon'
 import type { Vec2 } from '../iso/vector'
 import type { GameMap, MapPiece } from '../maps/GameMap'
-import { MAP_ID, type MapId } from '../maps/mapIds'
+import { INTERIOR_MAP, MAP_SPAWN, MAP_ID, type MapId } from '../maps/mapIds'
 import type { FarmLayout, PlacedPiece } from '../player/PlayerDoc'
 import { pieceAt } from '../wilds/wildCollision'
 
@@ -76,7 +76,20 @@ export function laidOutPieces(map: GameMap, layout: FarmLayout, mapId: MapId = M
  */
 export function withLayout(map: GameMap, layout: FarmLayout, collision = map.collision, mapId?: MapId): GameMap {
   if (isLayoutEmpty(layout) && collision === map.collision) return map
-  return { ...map, collision, pieces: laidOutPieces(map, layout, mapId) }
+  const laid = { ...map, collision, pieces: laidOutPieces(map, layout, mapId) }
+  const house = map.pieces.find((piece) => piece.piece === 'casa-pedra')
+  if (house && layout.moved[house.id]) moveHouseDoor(laid, house.position, layout.moved[house.id]!)
+  return laid
+}
+
+/** A move carries both passage points. Never modify the shared Tiled map or another farm's entrances. */
+export function moveHouseDoor(map: GameMap, from: Vec2, to: Vec2): void {
+  const shift = (at: Vec2) => ({ x: at.x + to.x - from.x, y: at.y + to.y - from.y })
+  map.doors = map.doors.map((door) =>
+    door.targetMap === INTERIOR_MAP.house ? { ...door, area: door.area.map(shift) } : door,
+  )
+  const spawn = map.spawns.get(MAP_SPAWN.farmFromHouse)
+  if (spawn) map.spawns = new Map(map.spawns).set(MAP_SPAWN.farmFromHouse, shift(spawn))
 }
 
 /** The piece a ref names, as the layout has it now; undefined when there is none. */
