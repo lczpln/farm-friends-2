@@ -131,3 +131,8 @@ sfx("obra_pronta", { norm: -10 },
   play("martelo_1"),
   at(0.14, sino("G5", { index: 1.1, decay: 0.2, vol: 0.26 })),
   at(0.26, sino("C6", { index: 1.3, decay: 0.45, release: 0.42, vol: 0.31 })))
+
+// The unlock seal lands on paper with one light chime.
+sfx("selo", { norm: -12 },
+  papel(1150, 3550, 0.075, 2794), at(0.05, toc(530, { vol: 0.55, seed: 2795 })),
+  at(0.085, sino(1320, { index: 0.7, dur: 0.065, decay: 0.16, release: 0.19, vol: 0.32 })))

@@ -79,3 +79,8 @@ sfx("canto_cao_2", CALL(-22), latidoLonge(360, 896), at(0.26, latidoLonge(340, 8
 // Village hens, across the square.
 sfx("canto_galinha_1", CALL(-22), [0, 0.1].map((t, i) => at(t, voz(600, 540, 0.05, { formant: 1500, env: [0.005, 0.03, 0.6, 0.02], vol: 0.6, pan: 0.4, seed: 899 + i }))))
 sfx("canto_galinha_2", CALL(-22), [0, 0.12, 0.22].map((t, i) => at(t, voz(560 + i * 20, 520, 0.06, { formant: 1500, env: [0.005, 0.03, 0.6, 0.02], vol: 0.6, pan: -0.3, seed: 901 + i }))))
+
+// Greenhouse: warm air under the farm music, with condensation falling from the roof.
+sfx("estufa", { dur: AMB, loop: true, norm: -20, fx: [AR()] },
+  noise({ color: "pink", dur: AMB + 0.5, env: [0.4, 0, 1, 0.4], filter: { type: "bp", cutoff: 280, q: 2.4 }, tremolo: { rate: 0.125, depth: 0.2 }, vol: 0.45, seed: 2796 }),
+  espalhar(12, AMB, 2797, (r) => bolha(610 + r() * 460, { up: 1.45, vol: 0.06 + r() * 0.055, pan: r() - 0.5 })))
