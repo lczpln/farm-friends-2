@@ -54,12 +54,12 @@ export const VILLAGE_NPCS: Readonly<Record<VillageNpcId, VillageNpcInfo>> = {
     name: 'Tia Lurdinha',
     look: {
       body: 'mulher',
-      tone: 'morena',
       wearing: [
         { item: 'botas' },
         { item: 'calca', variant: 'marrom' },
         { item: 'camisa', variant: 'creme' },
-        { item: 'cabelo-coque', variant: 'grisalho' },
+        { item: 'cabelo-coque' },
+        { item: 'oculos-grau' },
         { item: 'lenco' },
         { item: 'avental' },
       ],
