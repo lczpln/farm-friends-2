@@ -1,3 +1,4 @@
+import { gardenOrigin } from './gardenLayout'
 import type { CollisionGrid } from '../collision/CollisionGrid'
 import { GARDEN_START, type FieldOrigin } from '../farming/garden'
 import { gardenFencePieces } from '../farming/gardenFence'
@@ -29,7 +30,9 @@ export function blockLaidOutGround(
   garden: GardenSize = farm.doc.garden ?? GARDEN_START,
 ): void {
   const { doc, ground, wilds, fieldOrigin, now } = farm
-  const fence = fieldOrigin ? gardenFencePieces(fieldOrigin, garden).map((piece) => piece.footprint) : []
+  const fence = fieldOrigin
+    ? gardenFencePieces(gardenOrigin(doc.layout, fieldOrigin), garden).map((piece) => piece.footprint)
+    : []
   blockFarmGround(
     grid,
     map,

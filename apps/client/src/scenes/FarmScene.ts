@@ -36,6 +36,9 @@ import {
   loadTiledMap,
   readGround,
   wildSpotsOf,
+  gardenOrigin,
+  moveFieldZone,
+  removeStarterSoil,
   withLayout,
   parseFarmLayout,
   type FarmLayout,
@@ -330,7 +333,9 @@ export class FarmScene extends Phaser.Scene {
     this.room = room
     // Pieces stand where the owner put them (#257): every part built below reads the laid-out map.
     // The scene updates its own pieces on landing. The rules still use the untouched map as drawn.
-    const laid = withLayout(this.map, layoutOfFarm(session, room))
+    const layout = layoutOfFarm(session, room)
+    if (visit) removeStarterSoil(session.ground, layout)
+    const laid = withLayout(this.map, layout)
     this.map = { ...laid, pieces: laid.pieces.map((piece) => ({ ...piece })) }
     // A visitor comes in just inside the farm's gate, where the server seats them.
     const start = visit ? this.visitorStart() : session.store.doc.location
@@ -784,6 +789,16 @@ export class FarmScene extends Phaser.Scene {
   /** Keep the owner and late arrivals on the same layout while the farm is being rearranged. */
   private setUpEditing(session: FarmSession, pieceImages: Phaser.GameObjects.Image[], shadows: GroundShadows): void {
     const room = this.room!
+    const syncGarden = (layout: FarmLayout, landing = false) => {
+      const original = session.wilds.map && fieldZoneOrigin(session.wilds.map)
+      const current = fieldZoneOrigin(this.map)
+      if (!original || !current) return
+      const origin = gardenOrigin(layout, original)
+      if (!landing && current.u === origin.u && current.v === origin.v) return
+      moveFieldZone(this.map, origin)
+      this.gardenGate?.moveTo(origin)
+      this.visitorPlots?.relocate()
+    }
     const view = () => room.state as FarmRoomView & { farmers: Map<string, FarmerView> }
     const hasVisitor = () => this.hasVisitor()
     let blocked = hasVisitor()
@@ -837,6 +852,28 @@ export class FarmScene extends Phaser.Scene {
           return false
         },
         cancel: () => sendIfOpen(room, FARM_MSG.cancelEdit),
+        liftGarden: (piece) => {
+          const foot = tileToWorld(piece.position.x, piece.position.y, vec2())
+          const group = this.add.container(foot.x, foot.y)
+          const restore = this.groundLayer.liftGarden(group, piece)
+          const images = [...this.gardenGate!.lift(), ...this.crops.lift()]
+          for (const image of images.sort((a, b) => a.depth - b.depth)) {
+            group.add(
+              this.add
+                .image(image.x - foot.x, image.y - foot.y, image.texture, image.frame.name)
+                .setOrigin(image.originX, image.originY),
+            )
+          }
+          return {
+            group,
+            land: () => {
+              restore()
+              this.crops.land()
+              this.plots?.refresh()
+              syncGarden(session.store.doc.layout, true)
+            },
+          }
+        },
         landed: (piece) => moved(this.map.pieces.indexOf(piece)),
       })
     }
@@ -845,6 +882,7 @@ export class FarmScene extends Phaser.Scene {
     let offered = false
     let layout = view().layout
     const sync = (next: FarmLayout) => {
+      syncGarden(next)
       if (
         syncDecorations(
           this,
@@ -1062,7 +1100,7 @@ export class FarmScene extends Phaser.Scene {
       source,
       reblock: () => this.clearing.reblockGround(),
       tappable: {
-        add: (piece, image) => this.interactions.addPiece(piece, image, GARDEN_SIGN_TARGET),
+        add: (piece, image) => this.interactions.addPiece(piece, image, GARDEN_SIGN_TARGET, session.canWork),
         moved: (pieceId, foot) => this.interactions.moveFoot(pieceId, foot),
       },
       owner: session.canWork

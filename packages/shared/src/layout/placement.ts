@@ -1,20 +1,22 @@
+import { isFenceLineBlocked } from '../farming/fenceClearance'
+import { gardenOrigin, originForMove, recordFence } from './gardenLayout'
 import { FOOTPRINT_HALF_SIZE_TILES } from '../constants/movement'
 import { COOP_FRAME } from '../constants/coop'
 import { CollisionGrid } from '../collision/CollisionGrid'
 import { FARM_PIECE, PIECE_REACH_TILES, ZONE_KIND } from '../constants/reach'
 import { GARDEN_START, gardenBounds } from '../farming/garden'
 import { FARM_REFUSAL } from '../farming/plots'
-import { fenceCellsOf, gardenGate, gardenSign } from '../farming/gardenFence'
+import { fenceLines, fenceCellsOf, gardenGate, gardenSign } from '../farming/gardenFence'
 import { GROUND_TERRAIN } from '../ground/constants'
 import type { Vec2 } from '../iso/vector'
 import type { GameMap, MapPiece } from '../maps/GameMap'
 import { MAP_ID, MAP_SPAWN } from '../maps/mapIds'
 import { reachableCells, reachesNear } from '../pathfinding/reachable'
-import type { FarmLayout } from '../player/PlayerDoc'
+import type { FarmLayout, GardenSize } from '../player/PlayerDoc'
 import { cellsOfPiece, cellsUnder, GATE_CLEAR_TILES, type Cell } from '../wilds/growthGround'
 import { isWildFrame } from '../wilds/wildSheets'
-import { grownPieces, wildNow } from '../wilds/wildSpots'
-import { layoutWith, pieceOf, withLayout, type PieceRef } from './layout'
+import { grownPieces, wildNow, placeOfWild, standingPieceOf } from '../wilds/wildSpots'
+import { layoutWith, pieceOf, withLayout, type MoveRef } from './layout'
 import { blockLaidOutGround, type FarmGroundSource } from './layoutGround'
 
 /** Why a piece may not stand somewhere (#257); the client shows each as its own notice (#258). */
@@ -86,9 +88,10 @@ export function buildingSite(map: GameMap, piece: MapPiece, position: Vec2) {
  * Whether `ref` may stand at `position` (its foot, tiles) on the farm, with everything else where the doc has it.
  * One shared check: the client runs it while dragging, the server on every move (#257). Returns null when it may.
  */
-export function checkPlacement(farm: PlacementFarm, ref: PieceRef, position: Vec2): PlacementRefusal | null {
+export function checkPlacement(farm: PlacementFarm, ref: MoveRef, position: Vec2): PlacementRefusal | null {
   const map = farm.wilds.map
   if (!map) return PLACEMENT_REFUSAL.occupied
+  if ('garden' in ref) return checkGardenPlacement(farm, position)
   const layout = layoutWith(farm.doc.layout, ref, position)
   const piece = pieceOf(map, layout, ref)
   if (!piece) return PLACEMENT_REFUSAL.occupied
@@ -129,27 +132,39 @@ function originalDoorstep(map: GameMap, a: MapPiece, b: MapPiece): boolean {
  * Cells a piece may not stand on: other pieces (wild ones while they stand), what grew, the map's blockers and its
  * water, tilled soil, and the fenced garden with its fence.
  */
-function takenCells(farm: PlacementFarm, map: GameMap, layout: FarmLayout, moving: MapPiece): Set<string> {
+function takenCells(
+  farm: PlacementFarm,
+  map: GameMap,
+  layout: FarmLayout,
+  moving?: MapPiece,
+  starterGarden = false,
+): Set<string> {
   const taken = new Set<string>()
   const take = (cells: readonly Cell[]) => {
     for (const cell of cells) taken.add(cellKey(cell.u, cell.v))
   }
-  for (let v = 0; v < map.heightTiles; v++) {
-    for (let u = 0; u < map.widthTiles; u++) {
-      if (farm.ground.terrainOf(u, v) === GROUND_TERRAIN.tilled) taken.add(cellKey(u, v))
+  if (moving) {
+    for (let v = 0; v < map.heightTiles; v++) {
+      for (let u = 0; u < map.widthTiles; u++) {
+        if (farm.ground.terrainOf(u, v) === GROUND_TERRAIN.tilled) taken.add(cellKey(u, v))
+      }
+    }
+    if (farm.fieldOrigin) {
+      const garden = farm.doc.garden ?? GARDEN_START
+      const origin = gardenOrigin(layout, farm.fieldOrigin)
+      const { u0, v0, u1, v1 } = fenceLines(origin, garden)
+      for (let v = v0; v < v1; v++) for (let u = u0; u < u1; u++) taken.add(cellKey(u, v))
+      take(fenceCellsOf(origin, garden))
     }
   }
-  if (farm.fieldOrigin) {
-    const garden = farm.doc.garden ?? GARDEN_START
-    const { u0, v0, u1, v1 } = gardenBounds(farm.fieldOrigin, garden)
-    for (let v = v0; v < v1; v++) for (let u = u0; u < u1; u++) taken.add(cellKey(u, v))
-    take(fenceCellsOf(farm.fieldOrigin, garden))
-  }
   for (const piece of withLayout(map, layout).pieces) {
-    if (piece.id === moving.id || originalDoorstep(map, moving, piece)) continue
+    if (moving && (piece.id === moving.id || originalDoorstep(map, moving, piece))) continue
     if (isWildFrame(piece.piece)) {
       const spot = farm.wilds.get(piece.id)
-      if (spot && wildNow(farm.doc, farm.ground, spot, farm.now).stage !== null) take(cellsOfPiece(piece))
+      const at = placeOfWild(farm.doc, piece.id)
+      if (!spot || (starterGarden && !at)) continue
+      const stage = wildNow(farm.doc, farm.ground, spot, farm.now).stage
+      if (stage !== null) take(cellsOfPiece(standingPieceOf(farm.wilds, piece, at, stage)))
       continue
     }
     // Ground details (tufts, pebbles, flowers) have no footprint and never block: they hide while covered.
@@ -179,7 +194,9 @@ function keepsEveryPath(farm: PlacementFarm, map: GameMap, layout: FarmLayout): 
   const laid = withLayout(map, layout, new CollisionGrid(map.widthTiles, map.heightTiles))
   blockLaidOutGround(laid.collision, { ...farm, doc: { ...farm.doc, layout } }, laid)
   const reached = reachableCells(laid.collision, gate)
-  return usePoints(farm, laid).every((point) => reachesNear(laid.collision, reached, point, PIECE_REACH_TILES))
+  return usePoints({ ...farm, doc: { ...farm.doc, layout } }, laid).every((point) =>
+    reachesNear(laid.collision, reached, point, PIECE_REACH_TILES),
+  )
 }
 
 /** Where one stands to use each thing on the farm: PATH_TARGETS pieces, the garden's gate and its sign. */
@@ -192,8 +209,41 @@ export function usePoints(farm: Pick<PlacementFarm, 'doc' | 'fieldOrigin'>, map:
   }
   if (farm.fieldOrigin) {
     const garden = farm.doc.garden ?? GARDEN_START
-    const sign = gardenSign(farm.fieldOrigin, garden)
-    points.push(gardenGate(farm.fieldOrigin, garden), { x: sign.u, y: sign.v })
+    const origin = gardenOrigin(farm.doc.layout, farm.fieldOrigin)
+    const sign = gardenSign(origin, garden)
+    points.push(gardenGate(origin, garden), { x: sign.u, y: sign.v })
   }
   return points
+}
+
+/** Check a move or the next paid size against the whole enclosed rectangle, gate and sign. */
+export function checkGardenPlacement(
+  farm: PlacementFarm,
+  at: Vec2,
+  size: GardenSize = farm.doc.garden ?? GARDEN_START,
+): PlacementRefusal | null {
+  const { wilds, ground, doc, fieldOrigin } = farm
+  const map = wilds.map
+  if (!map || !fieldOrigin) return PLACEMENT_REFUSAL.occupied
+  const origin = originForMove(at)
+  const { u0, v0, u1, v1 } = fenceLines(origin, size)
+  const cells = cellsUnder(gardenSign(origin, size).footprint)
+  for (let v = v0; v < v1; v++) for (let u = u0; u < u1; u++) cells.push({ u, v })
+  const home = origin.u === fieldOrigin.u && origin.v === fieldOrigin.v
+  // The starter garden has weeds inside the original fence to clear (#314).
+  const taken = takenCells(farm, map, doc.layout, undefined, home)
+  if (isFenceLineBlocked(farm, origin, size)) return PLACEMENT_REFUSAL.occupied
+  if (cells.some((cell) => isOffMap(map, cell) || taken.has(cellKey(cell.u, cell.v)))) return PLACEMENT_REFUSAL.occupied
+  if (cells.some((cell) => isNearGate(map, cell))) return PLACEMENT_REFUSAL.gate
+  // A path or river corner in the first ring means less than two full grass cells separate the soils.
+  const soil = gardenBounds(origin, size)
+  for (let v = soil.v0 - 1; v <= soil.v1; v++)
+    for (let u = soil.u0 - 1; u <= soil.u1; u++) {
+      if (ground.touches(u, v, GROUND_TERRAIN.path) || ground.touches(u, v, GROUND_TERRAIN.water))
+        return PLACEMENT_REFUSAL.occupied
+    }
+  const layout = { ...doc.layout, moved: { ...doc.layout.moved } }
+  recordFence(layout, fieldOrigin, origin, size)
+  if (!keepsEveryPath({ ...farm, doc: { ...doc, garden: size } }, map, layout)) return PLACEMENT_REFUSAL.path
+  return null
 }

@@ -85,6 +85,7 @@ export const GARDEN_GATE_TEXT = {
   level: (level: number) => `Nível ${level}`,
   locked: (level: number) => `A horta cresce no nível ${level}`,
   missing: (reis: string) => `Faltam ${reis} réis`,
+  blocked: 'Mova a horta antes de ampliar',
   bigger: 'Horta maior!',
   plots: (plots: number) => `${plots} canteiros`,
   full: 'A horta já está no tamanho máximo',

@@ -1,4 +1,15 @@
 import {
+  harvestPlot,
+  plantSeed,
+  waterPlot,
+  cropById,
+  PredictedFarm,
+  GROUND_TERRAIN,
+  gardenOrigin,
+  GARDEN_STEPS,
+  gardenFencePieces,
+  buyGardenStep,
+  checkGardenPlacement,
   INVENTORY,
   BUILD_ID,
   buildCandidate,
@@ -358,3 +369,85 @@ function wallAroundDoor(house: MapPiece, gap: Vec2): PlacedPiece[] {
   }
   return ring
 }
+
+describe.each(FARM_MAP_FILES)('moving the fenced garden on %s', (file) => {
+  const garden = { garden: true } as const
+  const near = { x: 17, y: 18 }
+  it('carries the half-grown crop, its care and the map soil through an overlapping shift and a reload', () => {
+    const farm = farmOn(file)
+    const sheet = cropById('alface')!
+    addItem(farm.doc.inventory, sheet.seedId, 1)
+    expect(plantSeed(farm, 19, 18, sheet.seedId)).toBeNull()
+    expect(waterPlot(farm, 19, 18)).toBeNull()
+    const wetUntil = farm.doc.tiles['19,18']!.wetUntil
+    const control = structuredClone(farm.doc)
+    const half = NOON + sheet.growMs / 2
+    const command = { type: FARM_COMMAND.mover, piece: garden, position: { x: 17.2, y: 18.3 } }
+    expect(parsePlayerCommand(command)).toEqual(command)
+    expect(parsePlayerCommand({ ...command, piece: { garden: true, map: 2 } })).toBeNull()
+    expect(movePiece({ ...farm, now: half }, garden, command.position)).toBeNull()
+    const tile = farm.doc.tiles['18,19']
+    expect(tile).toMatchObject({
+      wetUntil,
+      crop: { checkedAt: half, grownMs: sheet.growMs / 2, wetMs: sheet.growMs / 2, dryMs: 0 },
+    })
+    expect(farm.doc.tiles['19,18']?.crop).toBeNull()
+    expect(Object.keys(farm.doc.tiles)).toHaveLength(16)
+    const origin = gardenOrigin(farm.doc.layout, farm.fieldOrigin!)
+    expect(origin).toEqual({ u: 16, v: 17 })
+    expect(Object.keys(farm.doc.layout.moved)).toHaveLength(gardenFencePieces(origin).length)
+    const reloaded = new PredictedFarm(farm.doc, worlds.byFile(file).newGround(), half, farm.wilds, farm.fieldOrigin)
+    expect(reloaded.state.doc.tiles['18,19']).toEqual(tile)
+    for (const ground of [farm.ground, reloaded.state.ground]) {
+      expect(ground.terrainOf(21, 17)).not.toBe(GROUND_TERRAIN.tilled)
+      expect(ground.terrainOf(17, 21)).toBe(GROUND_TERRAIN.tilled)
+      expect(ground.waterAt(18, 19)).toEqual(farm.ground.waterAt(18, 19))
+    }
+    const ripe = { ...farm, now: NOON + sheet.growMs, random: () => 0.04 }
+    const expected = harvestPlot({ ...ripe, doc: control }, 19, 18)
+    expect(expected).toMatchObject({ quality: 2 })
+    expect(harvestPlot(ripe, 18, 19)).toEqual(expected)
+  })
+  it('settles dry time exactly once and returns the whole patch home', () => {
+    const farm = farmOn(file)
+    const sheet = cropById('alface')!
+    addItem(farm.doc.inventory, sheet.seedId, 1)
+    expect(plantSeed(farm, 19, 18, sheet.seedId)).toBeNull()
+    const now = NOON + 5000
+    expect(movePiece({ ...farm, now }, garden, near)).toBeNull()
+    expect(farm.doc.tiles['18,19']!.crop).toMatchObject({ checkedAt: now, dryMs: 5000 })
+    expect(movePiece({ ...farm, now }, garden, { x: 18, y: 17 })).toBeNull()
+    expect(farm.doc.tiles['19,18']!.crop).toMatchObject({ checkedAt: now, dryMs: 5000 })
+    expect(isLayoutEmpty(farm.doc.layout)).toBe(true)
+  })
+  it('can still pay all the original garden steps beside the bica', () => {
+    const farm = farmOn(file)
+    farm.doc.progress.level = 35
+    farm.doc.wallet.reis = 500000
+    for (const step of GARDEN_STEPS) expect(buyGardenStep(farm)).toEqual(step)
+  })
+  it('fits a step at the new site or refuses without charging', () => {
+    const farm = farmOn(file)
+    farm.doc.progress.level = 35
+    farm.doc.wallet.reis = 99999
+    expect(movePiece(farm, garden, near)).toBeNull()
+    expect(buyGardenStep(farm)).toBe(FARM_REFUSAL.fenceBlocked)
+    expect(farm.doc.wallet.reis).toBe(99999)
+    expect(movePiece(farm, garden, { x: 30, y: 1 })).toBeNull()
+    expect(farm.ground.terrainOf(18, 18)).toBe(GROUND_TERRAIN.grass)
+    expect(buyGardenStep(farm)).toEqual(GARDEN_STEPS[0])
+    expect(farm.doc.wallet.reis).toBe(99999 - GARDEN_STEPS[0]!.price)
+    expect(Object.keys(farm.doc.layout.moved)).toHaveLength(gardenFencePieces({ u: 29, v: 0 }, farm.doc.garden).length)
+  })
+  it.each([GROUND_TERRAIN.water, GROUND_TERRAIN.path])('keeps two cells of grass before %s', (terrain) => {
+    const farm = farmOn(file)
+    const at = { x: 30, y: 1 }
+    expect(checkGardenPlacement(farm, at)).toBeNull()
+    expect(farm.ground.setCell(27, 2, terrain)).toBe(true)
+    expect(checkGardenPlacement(farm, at)).toBeNull()
+    expect(farm.ground.setCell(28, 2, terrain)).toBe(true)
+    const before = structuredClone(farm.doc)
+    expect(movePiece(farm, garden, at)).toBe(FARM_REFUSAL.spotTaken)
+    expect(farm.doc).toEqual(before)
+  })
+})

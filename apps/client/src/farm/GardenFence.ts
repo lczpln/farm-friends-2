@@ -1,5 +1,6 @@
 import {
   gardenFencePieces,
+  fencePieceId,
   tileToWorld,
   vec2,
   type FieldOrigin,
@@ -13,9 +14,6 @@ import { GARDEN_GATE } from '../constants/gardenGate'
 import { depthOfPiece } from '../world/depth'
 import type { GroundShadows } from '../world/GroundShadows'
 import { addPieceImage, shadowStampOf } from '../world/PieceLayer'
-
-/** Shadow ids of the fence's pieces: below every map piece id (Tiled ids start at 1). */
-const FENCE_SHADOW_ID_BASE = -1_000
 
 /** What the fence asks of the scene as its boards land: dust at the foot, a short shake, a knock. */
 export interface FenceHooks {
@@ -39,7 +37,7 @@ interface ShownPiece {
  */
 export class GardenFence {
   private readonly shown = new Map<string, ShownPiece>()
-  private readonly shadowIds = new Map<string, number>()
+
   private size: GardenSize
   private readonly tweens: Phaser.Tweens.Tween[] = []
   private readonly timers: Phaser.Time.TimerEvent[] = []
@@ -79,6 +77,16 @@ export class GardenFence {
   footprints(): GardenFencePiece['footprint'][] {
     // During the staggered jump the sprites still span two sizes. Collision already uses the paid size.
     return gardenFencePieces(this.origin, this.size).map((piece) => piece.footprint)
+  }
+
+  lift() {
+    const images = []
+    for (const { image, shadowId } of this.shown.values()) {
+      images.push(image)
+      image.setVisible(false)
+      this.shadows.replace(shadowId, null)
+    }
+    return images
   }
 
   /** Shows the fence at a size at once (a doc that arrived, a show hurried to its end). */
@@ -165,12 +173,12 @@ export class GardenFence {
     const mapPiece = this.mapPiece(piece)
     if (!shown) {
       const image = addPieceImage(this.scene, mapPiece)
-      shown = { image, piece, shadowId: this.shadowIdOf(piece.key) }
+      shown = { image, piece, shadowId: fencePieceId(piece.key) }
       this.shown.set(piece.key, shown)
     }
     shown.piece = piece
     const foot = tileToWorld(piece.u, piece.v, vec2())
-    shown.image.setPosition(foot.x, foot.y).setScale(1).setAngle(0).setDepth(depthOfPiece(mapPiece))
+    shown.image.setVisible(true).setPosition(foot.x, foot.y).setScale(1).setAngle(0).setDepth(depthOfPiece(mapPiece))
     const atlas = this.scene.textures.get(PIECES_ATLAS_KEY)
     this.shadows.replace(shown.shadowId, shadowStampOf(atlas, piece.frame, mapPiece, foot.x, foot.y))
     return shown
@@ -239,19 +247,10 @@ export class GardenFence {
 
   private mapPiece(piece: GardenFencePiece): MapPiece {
     return {
-      id: this.shadowIdOf(piece.key),
+      id: fencePieceId(piece.key),
       piece: piece.frame,
       position: { x: piece.u, y: piece.v },
       footprint: piece.footprint,
     } as MapPiece
-  }
-
-  private shadowIdOf(key: string): number {
-    let id = this.shadowIds.get(key)
-    if (id === undefined) {
-      id = FENCE_SHADOW_ID_BASE - this.shadowIds.size
-      this.shadowIds.set(key, id)
-    }
-    return id
   }
 }

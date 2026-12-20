@@ -1,4 +1,5 @@
 import {
+  gardenOrigin,
   FARM_COMMAND,
   TILE_HEIGHT,
   TILE_WIDTH,
@@ -152,7 +153,7 @@ export class CedinhoTour {
   refresh(now: EpochMs = this.parts.store.now()): void {
     if (!this.box || this.hidden || this.shownStep === undefined) return
     const { store, fieldOrigin, isTilled } = this.parts
-    const target = tourTarget(this.shownStep, store.doc, fieldOrigin, now, isTilled)
+    const target = tourTarget(this.shownStep, store.doc, gardenOrigin(store.doc.layout, fieldOrigin), now, isTilled)
     if (!target || !this.aimAt(target)) {
       this.hidePointer()
       return

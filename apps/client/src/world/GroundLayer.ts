@@ -1,4 +1,16 @@
-import { MAP_LAYER, TILE_HALF_WIDTH, type Ground, type MapDoor } from '@ff2/shared'
+import {
+  GROUND_TERRAIN,
+  MAP_LAYER,
+  TILE_HEIGHT,
+  TILE_WIDTH,
+  tileToWorld,
+  vec2,
+  type MapPiece,
+  cellsOfPiece,
+  TILE_HALF_WIDTH,
+  type Ground,
+  type MapDoor,
+} from '@ff2/shared'
 import type Phaser from 'phaser'
 import { GROUND_BANKS_INFO_KEY, GROUND_BANKS_TEXTURE_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
@@ -19,6 +31,7 @@ const NEIGHBOURHOOD = 1
  * at once, under the watering effect.
  */
 export class GroundLayer {
+  private readonly tileset: Phaser.Tilemaps.Tileset
   private readonly layer: Phaser.Tilemaps.TilemapLayer
   private readonly firstGid: number
   private readonly banks: GroundBanks
@@ -41,6 +54,7 @@ export class GroundLayer {
     const layer = tilemap.createLayer(MAP_LAYER.ground, tileset, -TILE_HALF_WIDTH, 0)
     if (!layer || !('putTileAt' in layer)) throw new Error(`map "${mapKey}" has no "${MAP_LAYER.ground}" layer`)
     this.layer = layer.setDepth(DEPTH.ground) as Phaser.Tilemaps.TilemapLayer
+    this.tileset = tileset
     this.firstGid = tileset.firstgid
     this.fade = new GroundFade(scene, tilemap, tileset, -TILE_HALF_WIDTH)
     this.shownWater = new Uint8Array(ground.width * ground.height)
@@ -92,6 +106,32 @@ export class GroundLayer {
   private layWater(u: number, v: number): void {
     this.shownWater[v * this.ground.width + u] = this.ground.waterAt(u, v)
     this.lay(u, v)
+  }
+
+  /** Copy the actual wet/dry soil into the lifted group. Leave the predicted model untouched until confirmation. */
+  liftGarden(group: Phaser.GameObjects.Container, piece: MapPiece) {
+    const bare = this.ground.clone()
+    const texture = this.tileset.image!
+    const cells = cellsOfPiece(piece)
+    for (const { u, v } of cells) {
+      if (this.ground.terrainOf(u, v) !== GROUND_TERRAIN.tilled) continue
+      const gid = this.ground.tileAt(u, v) + this.firstGid
+      const coords = this.tileset.getTileTextureCoordinates(gid) as { x: number; y: number } | null
+      if (!coords) continue
+      const frame = 'lift-' + gid
+      if (!texture.has(frame)) texture.add(frame, 0, coords.x, coords.y, TILE_WIDTH, TILE_HEIGHT)
+      const pt = tileToWorld(u + 0.5, v + 0.5, vec2())
+      group.add(this.scene.add.image(pt.x - group.x, pt.y - group.y, texture, frame).setAlpha(0.55))
+      bare.setCell(u, v, GROUND_TERRAIN.grass)
+    }
+    const hidden = this.ground.cellsChangedFrom(bare)
+    for (const { u, v } of hidden) {
+      this.layer.putTileAt(bare.tileAt(u, v) + this.firstGid, u, v)
+    }
+    return () => {
+      // A matching acknowledgement has no changed cells: prediction already shifted the model.
+      for (const { u, v } of this.ground.cellsChangedFrom(bare)) this.layWater(u, v)
+    }
   }
 
   private lay(u: number, v: number): void {

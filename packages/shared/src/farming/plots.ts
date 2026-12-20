@@ -1,3 +1,4 @@
+import { gardenOrigin } from '../layout/gardenLayout'
 import type { SiteOccupant } from '../layout/placement'
 import { fishingGearLocked } from '../fishing/gear'
 import { ENERGY_COST, hasEnergy, spendEnergy } from '../energy/energy'
@@ -184,7 +185,10 @@ export function checkTill(ctx: FarmContext, u: number, v: number): FarmRefusal |
 
 /** Why the hoe cannot work this cell, whatever the bar holds (null = it can); an area's plots are checked by this. */
 export function tillRefusal(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
-  if (ctx.fieldOrigin && !isCellInGarden(u, v, ctx.fieldOrigin, ctx.doc.garden ?? GARDEN_START)) {
+  if (
+    ctx.fieldOrigin &&
+    !isCellInGarden(u, v, gardenOrigin(ctx.doc.layout, ctx.fieldOrigin), ctx.doc.garden ?? GARDEN_START)
+  ) {
     return FARM_REFUSAL.outsideGarden
   }
   if (!canTill(ctx.ground, u, v)) return FARM_REFUSAL.cannotTill

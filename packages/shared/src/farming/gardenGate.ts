@@ -1,6 +1,8 @@
-import { wildNow, wildSpotsInCell } from '../wilds/wildSpots'
-import { expandGarden, GARDEN_START, nextGardenStep, unlockedGardenStep, type GardenStep } from './garden'
-import { fenceCellsOf, isNearFence } from './gardenFence'
+import { gardenOrigin, recordFence } from '../layout/gardenLayout'
+import { checkGardenPlacement } from '../layout/placement'
+import { isFenceLineBlocked } from './fenceClearance'
+export { WILD_FENCE_CLEARANCE_TILES } from './fenceClearance'
+import { gardenBounds, expandGarden, GARDEN_START, nextGardenStep, unlockedGardenStep, type GardenStep } from './garden'
 import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from './plots'
 
 /**
@@ -13,7 +15,13 @@ export function checkBuyGardenStep(ctx: FarmContext): FarmRefusal | null {
   if (!next) return FARM_REFUSAL.gardenFull
   if (!unlockedGardenStep(ctx.doc.progress.level, garden)) return FARM_REFUSAL.gardenLocked
   if (ctx.doc.wallet.reis < next.price) return FARM_REFUSAL.notEnoughMoney
-  if (isFenceLineBlocked(ctx, next)) return FARM_REFUSAL.fenceBlocked
+  if (ctx.fieldOrigin) {
+    const origin = gardenOrigin(ctx.doc.layout, ctx.fieldOrigin)
+    const { u0, v0 } = gardenBounds(origin, next)
+    if (ctx.wilds?.map && checkGardenPlacement({ ...ctx, wilds: ctx.wilds }, { x: u0, y: v0 }, next))
+      return FARM_REFUSAL.fenceBlocked
+    if (!ctx.wilds?.map && isFenceLineBlocked(ctx, origin, next)) return FARM_REFUSAL.fenceBlocked
+  }
   return null
 }
 
@@ -22,26 +30,7 @@ export function buyGardenStep(ctx: FarmContext): GardenStep | FarmRefusal {
   const refusal = checkBuyGardenStep(ctx)
   if (refusal) return refusal
   const step = expandGarden(ctx.doc)!
+  if (ctx.fieldOrigin) recordFence(ctx.doc.layout, ctx.fieldOrigin, gardenOrigin(ctx.doc.layout, ctx.fieldOrigin), step)
   ctx.doc.wallet.reis -= step.price
   return step
-}
-
-/** A wild thing's foot this near a fence run (tiles) stands where the run's posts go. */
-export const WILD_FENCE_CLEARANCE_TILES = 0.3
-
-/**
- * Whether a wild thing stands where the step's fence will go (#314). The map keeps its wild things off every step's
- * fence and nothing grows on its cells, so this guards against what should never happen. Things inside the new strip
- * stay there for the player to clear (Lucas 2026-12-16).
- */
-function isFenceLineBlocked(ctx: FarmContext, step: GardenStep): boolean {
-  if (!ctx.fieldOrigin || !ctx.wilds) return false
-  const { wilds, fieldOrigin } = ctx
-  return fenceCellsOf(fieldOrigin, step).some((cell) =>
-    wildSpotsInCell(ctx.doc, wilds, cell.u, cell.v, ctx.now).some(
-      (spot) =>
-        wildNow(ctx.doc, ctx.ground, spot, ctx.now).stage !== null &&
-        isNearFence(fieldOrigin, step, spot.position, WILD_FENCE_CLEARANCE_TILES),
-    ),
-  )
 }

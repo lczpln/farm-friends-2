@@ -98,8 +98,23 @@ export class CropLayer {
     })
   }
 
+  private lifted = false
+
+  lift() {
+    this.lifted = true
+    const shown = [...this.images.values()].filter((image) => image.visible)
+    this.seen.clear()
+    this.hideUnseen()
+    return shown
+  }
+
+  land() {
+    this.lifted = false
+  }
+
   /** Lays every crop of the doc's tiles at `now`. */
   sync(tiles: Readonly<Record<string, FarmTile>>, now: number, growth?: GrowthSpeed): void {
+    if (this.lifted) return
     this.seen.clear()
     for (const key in tiles) {
       const tile = tiles[key]!
