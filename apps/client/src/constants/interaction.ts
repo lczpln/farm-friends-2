@@ -1,6 +1,7 @@
 import {
   atDensity,
   FARM_PIECE,
+  TOUCH_DECORATIONS,
   MINE_CART_PIECE,
   REPAIR_IDS,
   TREE_SEED,
@@ -56,6 +57,7 @@ export const ACTION = {
   travel: 'travel',
   enter: 'enter',
   knock: 'knock',
+  decorate: 'decorate',
   sleep: 'sleep',
   wake: 'wake',
   /** A visitor at a friend's gate goes back out to the trail (#168, #337). */
@@ -136,6 +138,7 @@ export const BUBBLE_EXTRA_LIFT: Readonly<Partial<Record<string, number>>> = { [G
 
 export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = {
   [`zone:${ZONE_KIND.plot}`]: [ACTION.harvest, ACTION.till, ACTION.plant, ACTION.water],
+  ...Object.fromEntries(TOUCH_DECORATIONS.map((id) => ['piece:' + id, [ACTION.decorate]])),
   'piece:poco': [ACTION.drawWater],
   [MINE_ROCK_TARGET]: [ACTION.mine],
   [MINE_PASSAGE_TARGET]: [ACTION.mine],
@@ -195,6 +198,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   travel: 'Ir',
   enter: 'Entrar',
   knock: 'Bater',
+  decorate: 'Usar',
   sleep: 'Dormir',
   wake: 'Acordar',
   'go-home': 'Voltar',
@@ -258,6 +262,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   travel: 'mapa',
   enter: 'porta',
   knock: 'mao',
+  decorate: 'mao',
   sleep: 'lua',
   wake: 'olho',
   'go-home': 'casa',

@@ -46,6 +46,7 @@ export class RemoteFigure {
   /** Where the figure is drawn standing (tiles). */
   private readonly tile = vec2()
   private facing: Facing = 'down'
+  private ridingFacing?: Facing
   private destroyed = false
   /** The chip is on (an arriving player's shows once they stand there) and not quieted by the scene. */
   private named = true
@@ -57,11 +58,23 @@ export class RemoteFigure {
     now: number,
     private pose?: CharacterCycle,
     extraCycle = pose,
+    farmGuest = false,
   ) {
     this.doll = new Paperdoll(
       scene,
       parseLook(view.look),
-      extraCycle ? [...REMOTE_FIGURE_CYCLES, extraCycle] : REMOTE_FIGURE_CYCLES,
+      farmGuest
+        ? [
+            ...REMOTE_FIGURE_CYCLES,
+            CHARACTER_CYCLE.sit,
+            CHARACTER_CYCLE.climb,
+            CHARACTER_CYCLE.hammock,
+            CHARACTER_CYCLE.swing,
+            CHARACTER_CYCLE.talk,
+          ]
+        : extraCycle
+          ? [...REMOTE_FIGURE_CYCLES, extraCycle]
+          : REMOTE_FIGURE_CYCLES,
     )
     this.shadow = new FigureShadow(scene, this.doll.sprite)
     this.name = scene.add.bitmapText(0, 0, HUD_FONT_KEY, view.name).setOrigin(0.5, 1).setDepth(DEPTH.names)
@@ -104,7 +117,10 @@ export class RemoteFigure {
     this.tile.x = x
     this.tile.y = y
     tileToWorld(x, y, this.world)
-    this.doll.play(gesture ?? this.pose ?? (moving ? CHARACTER_CYCLE.walk : CHARACTER_CYCLE.idle), this.facing)
+    this.doll.play(
+      gesture ?? this.pose ?? (moving ? CHARACTER_CYCLE.walk : CHARACTER_CYCLE.idle),
+      this.ridingFacing ?? this.facing,
+    )
     const sprite = this.doll.sprite
     sprite.setPosition(this.world.x, this.world.y)
     const depth = (abovePreview ? DEPTH.farmerGhost : 0) + depthOfFoot(this.world.y)
@@ -114,6 +130,17 @@ export class RemoteFigure {
     placeWhole(this.chip, this.world.x, this.world.y - FARMER_HEAD_ABOVE_FOOT + NAME_CHIP.padY)
   }
 
+  decorate(pose: CharacterCycle | undefined, at?: { x: number; y: number; depth: number }) {
+    this.pose = pose
+    // A change of pose can arrive between walk samples. The last step need not face the seat.
+    this.ridingFacing = pose ? (pose === CHARACTER_CYCLE.hammock ? 'right' : 'down') : undefined
+    if (at) {
+      this.doll.sprite.setPosition(at.x, at.y).setDepth(at.depth)
+      this.shadow.follow()
+      placeWhole(this.name, at.x, at.y - FARMER_HEAD_ABOVE_FOOT)
+      placeWhole(this.chip, at.x, at.y - FARMER_HEAD_ABOVE_FOOT + NAME_CHIP.padY)
+    }
+  }
   strike() {
     this.doll.playOnce(CHARACTER_CYCLE.hammer, this.facing)
   }
@@ -214,6 +241,7 @@ export class RemoteFarmers {
     private readonly room: Room,
     /** How players come and go while the map is on screen; without it they appear and vanish at once. */
     private readonly comings?: FigureComings,
+    private readonly onFarm = false,
   ) {}
 
   update(now = performance.now(), abovePreview = false): void {
@@ -226,7 +254,7 @@ export class RemoteFarmers {
       this.present.add(sessionId)
       let farmer = this.farmers.get(sessionId)
       if (!farmer) {
-        farmer = new RemoteFigure(this.scene, view, now)
+        farmer = new RemoteFigure(this.scene, view, now, undefined, undefined, this.onFarm)
         this.farmers.set(sessionId, farmer)
         if (this.seeded) this.comings?.arrive(farmer)
       } else farmer.take(view, now)
@@ -239,6 +267,13 @@ export class RemoteFarmers {
       else farmer.destroy()
     }
     this.seeded = true
+  }
+
+  moving(id: string) {
+    return (this.room.state as { farmers?: Map<string, FarmerView> }).farmers?.get(id)?.moving
+  }
+  figureOf(id: string) {
+    return this.farmers.get(id)
   }
 
   get count(): number {

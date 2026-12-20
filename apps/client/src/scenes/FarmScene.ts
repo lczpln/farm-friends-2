@@ -1,3 +1,4 @@
+import { FarmDecorations } from '../farm/FarmDecorations'
 import { FarmInterior } from '../farm/FarmInterior'
 import { GateWorkSign } from '../farm/GateWorkSign'
 import { stand } from '../edit/MoveView'
@@ -173,6 +174,7 @@ export class FarmScene extends Phaser.Scene {
   /** The sky over the farm, as the room tells it (#304); heard from the moment the seat is taken. */
   private sky: SkyWatch | undefined
   private readonly grassFeet: Vec2[] = []
+  private decorations?: FarmDecorations
   private remoteFarmers: RemoteFarmers | undefined
   /** Friends taking from ripe plots (#191), on the farm room only. */
   private thefts: FarmThefts | undefined
@@ -252,6 +254,7 @@ export class FarmScene extends Phaser.Scene {
     this.session = undefined
     this.gardenGate = undefined
     this.room = undefined
+    this.decorations = undefined
     this.remoteFarmers = undefined
     this.thefts = undefined
     this.danilo = undefined
@@ -420,7 +423,7 @@ export class FarmScene extends Phaser.Scene {
     this.look = new FarmWorldLook(this, this.map, this.ground, pieceImages, shadows, this.sky!)
     if (this.room) {
       const comings = new FigureComings(this, (u, v, scale) => this.workEffects.playAtPoint(EFFECT.dust, u, v, scale))
-      this.remoteFarmers = new RemoteFarmers(this, this.room, comings)
+      this.remoteFarmers = new RemoteFarmers(this, this.room, comings, true)
       this.danilo = new DaniloOnFarm(this, this.room, {
         play: (id, semitones) => this.ui.audio.play(id, semitones),
         pay: (reis, from, afterMs) => this.feedback.emit('paid', { reis, from, afterMs }),
@@ -757,6 +760,17 @@ export class FarmScene extends Phaser.Scene {
       (message) => this.ui.toast.show(message),
       (x, y, arrive) => this.walkTo(x, y, arrive),
     )
+    this.decorations = new FarmDecorations(
+      this,
+      this.room!,
+      this.map,
+      pieceImages,
+      this.ui.audio,
+      this.look.lighting,
+      this.player,
+      this.remoteFarmers,
+      this.sky!,
+    )
     this.setUpActions(session)
     this.setUpEditing(session, pieceImages, shadows)
     this.setUpTimers()
@@ -894,8 +908,10 @@ export class FarmScene extends Phaser.Scene {
           this.interactions,
           session.canWork,
         )
-      )
+      ) {
+        this.decorations?.refresh()
         this.clearing.reblockGround()
+      }
     }
     this.syncEdit = () => {
       const state = view()
@@ -1013,6 +1029,11 @@ export class FarmScene extends Phaser.Scene {
         })
       : undefined
     this.touch = new FarmTouch({
+      decorate: (id) => {
+        this.bubbles.close()
+        this.decorations?.use(id, (x, y, arrive) => this.walkTo(x, y, arrive))
+      },
+      finishLookout: () => this.decorations?.hurry() ?? false,
       interior: this.interior,
       scene: this,
       map: this.map,
@@ -1232,6 +1253,7 @@ export class FarmScene extends Phaser.Scene {
 
   /** Walks the player to a ground point (tiles) along a path around obstacles. A walk order drops pending work. */
   walkTo(u: number, v: number, onArrival?: () => void): boolean {
+    this.decorations?.stand()
     this.work.clear()
     this.clearing.stop()
     return this.walker.walkTo(u, v, onArrival)
@@ -1271,6 +1293,7 @@ export class FarmScene extends Phaser.Scene {
     if (!this.interior?.busy)
       this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update(performance.now(), this.mover?.building)
+    this.decorations?.update(deltaMs, this.store.now(), this.currentArea !== MAP_ID.farm, !!this.mover?.active)
     this.thefts?.update()
     this.danilo?.update()
     if (this.mapIn) this.smeltDelivery?.update()

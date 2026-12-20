@@ -133,6 +133,8 @@ export interface FarmTouchParts {
   /** Lift an owner piece without walking to it. */
   move: (pieceId: number) => void
   storeDecoration: (pieceId: number) => void
+  decorate: (id: number) => void
+  finishLookout: () => boolean
   /** The world cannot be played now, e.g. while editing or reconnecting. */
   playBlocked: () => boolean
   /** Walks the farmer to a ground point (tiles), then calls back. A walk order drops pending work. */
@@ -186,6 +188,7 @@ export class FarmTouch {
     const p = this.parts
     if (p.fishing?.ownsTap) return
     if (p.pan.consumedGesture || this.startsOnUi(over)) return
+    if (p.finishLookout()) return
     if (p.playBlocked()) return
     // A tap beside the open fan of work areas only closes it (#401).
     if (p.area()?.fanOpen) {
@@ -317,6 +320,7 @@ export class FarmTouch {
       return
     }
     this.putToolDown()
+    if (choice.action === ACTION.decorate && choice.pieceId !== undefined) return p.decorate(choice.pieceId)
     if (choice.action === ACTION.storeDecoration && choice.pieceId !== undefined)
       return p.storeDecoration(choice.pieceId)
     if (choice.action === ACTION.sleep || choice.action === ACTION.wake)

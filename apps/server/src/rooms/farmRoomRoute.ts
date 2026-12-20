@@ -1,5 +1,6 @@
 import {
   addItem,
+  DECORATION,
   countOf,
   fitsInBag,
   INVENTORY,
@@ -110,6 +111,26 @@ export function registerFarmRoomRoute(app: FastifyInstance, deps: FarmRoomRouteD
       if (!placeAt(doc, startAt, deps.worlds)) {
         return reply.status(HTTP_STATUS.badRequest).send({ error: FARM_ROOM_ERROR.startBlocked })
       }
+    }
+    if (
+      !visit &&
+      deps.allowDevStart &&
+      typeof request.body?.decorations === 'string' &&
+      doc.layout.placed.length === 0
+    ) {
+      const list = request.body.decorations
+      const animated = DECORATION.filter((d) => d.effects.some((e) => e === 'mexe') && d.id !== 'ipe-amarelo')
+      const frames =
+        list === '30'
+          ? Array.from({ length: 30 }, (_, i) => animated[i % animated.length]!.id)
+          : list.split(',').slice(0, 30).filter(isDecorationId)
+      frames.forEach((frame, i) => {
+        const position =
+          list === '30'
+            ? { x: 5.5 + (i % 10) * 2.5, y: 8.5 + Math.floor(i / 10) * 7 }
+            : { x: 21.5 + [0, -1, 1, -2, 2][i % 5]! * 3, y: 13.5 + Math.floor(i / 5) * 3 }
+        doc.layout.placed.push({ frame, position, id: doc.layout.nextPlacedId++, map: MAP_ID.farm })
+      })
     }
     if (!visit && request.body?.skipTour === true && deps.allowDevStart) skipTour(doc)
     let owner = doc

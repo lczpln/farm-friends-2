@@ -130,6 +130,8 @@ export interface JoinFarmRequest {
    * farm (tiles), instead of walking there from the spawn first.
    */
   startAt?: { x: number; y: number }
+  /** Dev login only: comma-separated display pieces, or 30 for the animation benchmark. */
+  decorations?: string
   /**
    * Dev-login builds only (Lucas, 2026-12-15): start the owner at this Nível (with no XP into it) and/or this many
    * réis, to test what a Nível or a purse unlocks without playing for days; `letter` (#289) has Tio Cedinho write
@@ -237,6 +239,8 @@ export interface FarmRoomView {
   /** The owner's FarmLayout as JSON (#257); read it with parseFarmLayout. */
   layout: string
   arrumando: boolean
+  /** Placed radios playing in this room, including those started before a guest arrived. */
+  radios: ReadonlyMap<string, boolean>
   /** The owner's RepairsView as JSON (#272): each repair piece in the owner's state. */
   repairs: string
   /** Running Build as JSON, or "null" when no job is running (#447). */

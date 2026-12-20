@@ -1,3 +1,4 @@
+import { isFacing } from '@ff2/shared'
 import type { AsepriteSheet } from './asepriteSheet'
 
 /** The rectangle of a layer sheet a bake takes, in sheet px. */
@@ -8,8 +9,10 @@ export interface SheetArea {
   h: number
 }
 
-/** The cycle a tag belongs to: atelier names tags `<cycle>-<facing>`. */
-const cycleOfTag = (tag: string) => tag.slice(0, tag.indexOf('-'))
+/** Both cycle and direction may contain a hyphen, e.g. deitar-rede-down-left. */
+function matchesCycle(tag: string, cycle: string) {
+  return tag.startsWith(cycle + '-') && isFacing(tag.slice(cycle.length + 1))
+}
 
 /**
  * The part of a character sheet that holds these cycles (atelier lays each cycle's frames side by side, every
@@ -23,7 +26,7 @@ export function sheetForCycles(
 ): { sheet: AsepriteSheet; area: SheetArea } {
   if (!cycles) return { sheet, area: { x: 0, y: 0, w: sheet.meta.size.w, h: sheet.meta.size.h } }
   const names = Object.keys(sheet.frames)
-  const tags = sheet.meta.frameTags.filter((tag) => cycles.includes(cycleOfTag(tag.name)))
+  const tags = sheet.meta.frameTags.filter((tag) => cycles.some((cycle) => matchesCycle(tag.name, cycle)))
   const kept = new Set<number>()
   for (const tag of tags) for (let i = tag.from; i <= tag.to; i++) kept.add(i)
   if (kept.size === 0) throw new Error(`the sheet has none of the cycles ${cycles.join(', ')}`)

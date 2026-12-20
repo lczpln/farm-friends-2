@@ -1,3 +1,4 @@
+import { TOUCH_DECORATIONS } from '../decoration/touch'
 import { isFenceLineBlocked } from '../farming/fenceClearance'
 import { gardenOrigin, originForMove, recordFence } from './gardenLayout'
 import { FOOTPRINT_HALF_SIZE_TILES } from '../constants/movement'
@@ -42,6 +43,7 @@ export const PATH_TARGETS: readonly string[] = [
   'silo',
   'casa-pedra',
   'poco',
+  ...TOUCH_DECORATIONS,
   'caixote',
   'caixote_sementes',
   'caixa-correio',

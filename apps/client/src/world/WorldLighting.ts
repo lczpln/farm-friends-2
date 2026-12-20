@@ -167,8 +167,7 @@ export class WorldLighting {
       .setBlendMode(Phaser.BlendModes.ADD)
       .setVisible(false)
     const onResize = (size: Phaser.Structs.Size) => {
-      this.map.resize(size.width, size.height)
-      this.last.colour = NaN
+      this.sizeLightMap(size.width, size.height)
     }
     scene.scale.on(Phaser.Scale.Events.RESIZE, onResize)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.scale.off(Phaser.Scale.Events.RESIZE, onResize))
@@ -276,6 +275,21 @@ export class WorldLighting {
     return this.atmosphere
   }
 
+  /** Reserve the widest lookout view once per visit, avoiding a texture resize on every zoom frame. */
+  private overscan = 1
+  coverView(zoom: number) {
+    if (this.overscan === zoom) return
+    this.overscan = zoom
+    const { width, height } = this.scene.scale
+    this.sizeLightMap(width, height)
+  }
+  private sizeLightMap(width: number, height: number) {
+    const padX = Math.ceil((width * (1 / this.overscan - 1)) / 2)
+    const padY = Math.ceil((height * (1 / this.overscan - 1)) / 2)
+    this.map.resize(width + padX * 2, height + padY * 2)
+    this.map.setPosition(-padX, -padY)
+    this.last.colour = NaN
+  }
   /** Once a frame, after the camera moved: the hour's light at `now` (server time), redrawn only if it changed. */
   update(now: number): void {
     const minute = this.fixedMinute ?? brazilMinuteOfDay(now)
@@ -371,8 +385,8 @@ export class WorldLighting {
     this.fillSky()
     this.drawn = 0
     if (strength > 0) {
-      const left = camera.scrollX
-      const top = camera.scrollY
+      const left = camera.scrollX + map.x
+      const top = camera.scrollY + map.y
       for (const light of this.lights) {
         if (!this.inArea(light)) continue
         const { look } = light
@@ -426,7 +440,8 @@ export class WorldLighting {
 
   private anyLightInView(camera: Phaser.Cameras.Scene2D.Camera): boolean {
     for (const light of this.lights) {
-      if (this.inView(light.x - camera.scrollX, light.y - camera.scrollY, light.look)) return true
+      if (this.inView(light.x - camera.scrollX - this.map.x, light.y - camera.scrollY - this.map.y, light.look))
+        return true
     }
     return false
   }

@@ -284,6 +284,18 @@ const PASSAGE_GROUND_Y = 6
  * Add a piece here when its art lands.
  */
 export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
+  oratorio: [
+    { kind: 'window', x: 0, y: -55 },
+    { kind: 'windowGround', x: 0, y: 0 },
+  ],
+  'lanterna-de-papel': [
+    { kind: 'lantern', x: 0, y: -42 },
+    { kind: 'lanternGround', x: 0, y: 4 },
+  ],
+  'arvore-de-natal': [
+    { kind: 'window', x: 0, y: -54 },
+    { kind: 'windowGround', x: 0, y: 3 },
+  ],
   'casa-pedra': [
     { kind: 'window', x: -68, y: -92 },
     { kind: 'window', x: -76, y: -30 },
