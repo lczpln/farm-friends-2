@@ -237,6 +237,7 @@ export class FarmScene extends Phaser.Scene {
     this.frozen = false
     this.mapIn = false
     this.loading = new MapLoading(this, this.entry.splash)
+    this.loading.enteringFarm()
     void this.connect()
   }
 

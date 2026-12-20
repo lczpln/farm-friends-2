@@ -187,6 +187,7 @@ export const CONNECTION_NOTICE = {
 } as const
 
 export const TIMING = {
+  slowJoinMs: 500,
   promptBlinkMs: 600,
   buttonPressMs: 80,
   typewriterCharMs: 28,
@@ -268,7 +269,7 @@ export const FIELD_SHAKE = { px: atDensity(3), swings: 3, ms: 360 } as const
 /** Every text of the entry screens (pt-BR, Minas speech for Tio Cedinho). */
 export const ENTRY_TEXT = {
   loading: 'Carregando...',
-  tapToStart: 'Toque para começar',
+  enteringFarm: 'Entrando na fazenda',
   googleSignIn: 'Entrar com Google',
   devSignIn: 'Entrar sem conta (dev)',
   signingIn: 'Entrando...',

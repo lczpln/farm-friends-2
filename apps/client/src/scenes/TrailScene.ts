@@ -75,7 +75,7 @@ import { FarmerPin } from '../ui/FarmerPin'
 import { friendRefusalText } from '../ui/friends/friendRefusal'
 import { GiftFlow } from '../ui/friends/GiftFlow'
 import { Toast } from '../ui/kit/Toast'
-import { MapLoading } from '../ui/MapLoading'
+import { MapLoading, type MapSplash } from '../ui/MapLoading'
 import { showNameCard } from '../ui/NameCard'
 import { createPaperPanelTexture } from '../ui/paperPanelTexture'
 import { FarmerGhost } from '../world/FarmerGhost'
@@ -145,7 +145,7 @@ export class TrailScene extends Phaser.Scene {
     super(SCENE_KEY.trail)
   }
 
-  create(data?: { splash?: boolean }): void {
+  create(data?: { splash?: MapSplash }): void {
     this.connection = undefined
     this.leaving = false
     this.asking = false

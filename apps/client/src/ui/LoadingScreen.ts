@@ -3,7 +3,12 @@ import { LOADING_HEN, TIMING } from '../constants/entry'
 import { LoadingBar } from './LoadingBar'
 import { LoadingHen } from './LoadingHen'
 
+/** Reserve the last part of the title bar for authentication and the first playable map. */
+export const STARTUP_ASSETS = 0.7
+export type StartupProgress = { henOffset: number }
+
 export interface LoadingScreenOptions {
+  startup?: StartupProgress
   centreX: number
   centreY: number
   /** The bar's depth; the hen and her specks draw just over it. */
@@ -46,9 +51,18 @@ export class LoadingScreen {
     const bar = this.bar
     this.hen = new LoadingHen(
       scene,
-      { startX: bar.innerLeft(), footY: bar.top() + LOADING_HEN.footIntoBarPx, edgeX: () => bar.fillEdgeX() },
+      {
+        startX: bar.innerLeft() + (options.startup?.henOffset ?? 0),
+        footY: bar.top() + LOADING_HEN.footIntoBarPx,
+        edgeX: () => bar.fillEdgeX(),
+      },
       options.depth + 1,
     )
+  }
+
+  /** Preserve the hen's actual position, even if she is still chasing a fast download. */
+  checkpoint(): StartupProgress {
+    return { henOffset: this.hen.state().x - this.bar.innerLeft() }
   }
 
   /** The bar's foot: its centre, bottom edge and width (canvas px), where a sign can hang. */

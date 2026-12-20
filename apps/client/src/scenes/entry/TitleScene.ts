@@ -1,35 +1,40 @@
 import { cacheEnabled, downloadGame, missingStartupFiles } from '../gameDownload'
 import Phaser from 'phaser'
 import { accountGateway } from '../../account/gateway'
-import { ENTRY_MUSIC, SOUND } from '../../constants/audio'
-import { GameAudio } from '../../audio/GameAudio'
-import { playButtonSounds } from '../../ui/kit/buttonSounds'
 import { nextEntryStep } from '../../account/entryRoute'
 import { AccountError, type PlayerProfile } from '../../account/AccountGateway'
 import { enterAsDevPlayer } from '../../account/devEntry'
 import { DEV_LOGIN_ENABLED } from '../../constants/account'
-import { CONNECTION_NOTICE, ENTRY_DEPTH, ENTRY_TEXT, HUD_FONT_KEY, LAYOUT, TIMING } from '../../constants/entry'
+import { CONNECTION_NOTICE, ENTRY_DEPTH, HUD_FONT_KEY, LAYOUT } from '../../constants/entry'
 import { ConnectionNotice } from '../../ui/ConnectionNotice'
 import { ATELIER_PACK_JSON_KEY } from '../../constants/assets'
 import { entrySplash } from '../../ui/entrySplash'
 import { SCENE_KEY } from '../../constants/scenes'
 import { addText, retext } from '../../ui/entryText'
-import { LoadingScreen } from '../../ui/LoadingScreen'
+import { LoadingScreen, STARTUP_ASSETS } from '../../ui/LoadingScreen'
 import { prepareGameAssets, queueGameAssets } from '../gameAssets'
-import { ENTRY_SKIPPED, goToStep, relayoutOnResize } from './entryScreen'
+import { ENTRY_SKIPPED, goToStep } from './entryScreen'
 
 const INITIAL_SHARE = 0.1
 
-/**
- * The first screen: the farm under the logo while the game loads behind a straw loading bar, a hen walking after the
- * straw and pecking at it, then "Toque para começar" (the bar and the hen fade away). A tap sends the player
- * to whatever they still lack (login, character, farm) or into the farm.
- */
+/** Start the account request in parallel, consuming failures even if the asset load never finishes. */
+async function checkAccount() {
+  try {
+    const gateway = accountGateway()
+    if (ENTRY_SKIPPED && DEV_LOGIN_ENABLED) await enterAsDevPlayer(gateway)
+    const session = await gateway.getSession()
+    const profile: PlayerProfile | null = session ? await gateway.getProfile() : null
+    return { session, profile }
+  } catch (error) {
+    if (error instanceof AccountError && error.code === 'nao-autenticado') return { session: null, profile: null }
+    return { error }
+  }
+}
+
 export class TitleScene extends Phaser.Scene {
-  private loading: LoadingScreen | undefined
+  private loading!: LoadingScreen
+  private account!: ReturnType<typeof checkAccount>
   private leaving = false
-  private prompt: Phaser.GameObjects.BitmapText | undefined
-  private blink: Phaser.Time.TimerEvent | undefined
   private notice: ConnectionNotice | undefined
   private retry: Phaser.Time.TimerEvent | undefined
 
@@ -38,10 +43,8 @@ export class TitleScene extends Phaser.Scene {
   }
 
   init(): void {
-    this.loading = undefined
+    this.account = checkAccount()
     this.leaving = false
-    this.prompt = undefined
-    this.blink = undefined
     this.notice = undefined
     this.retry = undefined
   }
@@ -52,7 +55,7 @@ export class TitleScene extends Phaser.Scene {
     this.game.events.once(Phaser.Core.Events.POST_RENDER, () => document.getElementById('splash')?.remove())
     const loading = new LoadingScreen(this, {
       centreX: this.scale.width / 2,
-      centreY: this.promptY(),
+      centreY: this.scale.height - LAYOUT.titlePromptFromBottom,
       depth: ENTRY_DEPTH.characters,
     })
     this.loading = loading
@@ -60,7 +63,7 @@ export class TitleScene extends Phaser.Scene {
     // ahead and then fall back once the pack adds its files: the bar starts with the pack.
     let packQueued = false
     this.load.on(Phaser.Loader.Events.PROGRESS, (progress: number) => {
-      if (packQueued) loading.reach(cacheEnabled ? progress * INITIAL_SHARE : progress)
+      if (packQueued) loading.reach(progress * (cacheEnabled ? INITIAL_SHARE : STARTUP_ASSETS))
     })
     queueGameAssets(this.load, () => (packQueued = true))
   }
@@ -70,10 +73,10 @@ export class TitleScene extends Phaser.Scene {
     prepareGameAssets(this)
     if (!cacheEnabled) return this.readyToPlay()
     const x = this.scale.width / 2
-    const y = this.loading!.barFoot().y
+    const y = this.loading.barFoot().y
     const status = addText(this, x, y, HUD_FONT_KEY, '').setDepth(ENTRY_DEPTH.widgets).setScale(this.textScale())
     void downloadGame((share) => {
-      this.loading?.reach(INITIAL_SHARE + share * (1 - INITIAL_SHARE))
+      this.loading.reach(INITIAL_SHARE + share * (STARTUP_ASSETS - INITIAL_SHARE))
       const text = share === 1 ? '' : `Baixando arquivos ${Math.floor(share * 100)}%`
       if (status.text !== text) retext(status, text, x, y)
     }).then(() => {
@@ -83,39 +86,8 @@ export class TitleScene extends Phaser.Scene {
   }
 
   private readyToPlay(): void {
-    if (ENTRY_SKIPPED) {
-      this.leaveLoader(() => undefined)
-      void this.continueToGame()
-      return
-    }
-    const audio = new GameAudio(this)
-    audio.load([SOUND.tap])
-    playButtonSounds(this, audio)
-    audio.playAcrossScenes(ENTRY_MUSIC)
-    this.leaveLoader(() => this.showPrompt())
-    this.waitForTap()
-    relayoutOnResize(this, () => ({}))
-  }
-
-  /** "Toque para começar", blinking where the bar was; not over the paper of a try already under way. */
-  private showPrompt(): void {
-    if (this.leaving || this.notice) return
-    this.prompt = addText(this, this.scale.width / 2, this.promptY(), HUD_FONT_KEY, ENTRY_TEXT.tapToStart, 0.5, 0.5)
-    this.prompt.setDepth(ENTRY_DEPTH.widgets).setCenterAlign().setScale(this.textScale())
-    const prompt = this.prompt
-    this.blink = this.time.addEvent({
-      delay: TIMING.promptBlinkMs,
-      loop: true,
-      callback: () => prompt.setVisible(!prompt.visible),
-    })
-  }
-
-  /** The loader leaves over the steady backdrop (no fade-in here, the picture has been on screen since the load began). */
-  private leaveLoader(then: () => void): void {
-    const loading = this.loading
-    this.loading = undefined
-    if (loading) loading.finish(then)
-    else then()
+    this.loading.reach(STARTUP_ASSETS)
+    void this.continueToGame()
   }
 
   private waitForTap(): void {
@@ -133,25 +105,23 @@ export class TitleScene extends Phaser.Scene {
     this.retry?.remove()
     this.notice?.showConnecting()
     const startedAt = this.time.now
-    try {
-      const gateway = accountGateway()
-      if (ENTRY_SKIPPED && DEV_LOGIN_ENABLED) await enterAsDevPlayer(gateway)
-      const session = await gateway.getSession()
-      const profile: PlayerProfile | null = session ? await gateway.getProfile() : null
-      goToStep(this, nextEntryStep(session, profile), profile)
-    } catch (error) {
+    const result = await (this.notice ? checkAccount() : this.account)
+    if ('error' in result) {
+      const { error } = result
       if (!(error instanceof AccountError) || error.code !== 'rede') throw error
       const shownFor = this.notice ? CONNECTION_NOTICE.minConnectingMs : 0
       this.time.delayedCall(Math.max(0, startedAt + shownFor - this.time.now), () => {
         this.leaving = false
         this.showOffline()
       })
+      return
     }
+    const step = nextEntryStep(result.session, result.profile)
+    if (step !== 'farm') this.loading.finish(() => undefined, false)
+    goToStep(this, step, result.profile, this.loading.checkpoint())
   }
 
   private showOffline(): void {
-    this.blink?.remove()
-    this.prompt?.setVisible(false)
     const again = this.notice !== undefined
     this.notice ??= new ConnectionNotice(this, this.scale.width / 2, this.scale.height * 0.48, ENTRY_DEPTH.widgets)
     this.notice.showOffline(again)
@@ -164,10 +134,5 @@ export class TitleScene extends Phaser.Scene {
   /** Narrow high-DPI windows sometimes use a half-size game canvas in CSS pixels. */
   private textScale(): number {
     return Math.min(1.5, Math.max(1, 0.8 / this.scale.zoom))
-  }
-
-  private promptY(): number {
-    const { height } = this.scale
-    return height - Math.max(height * 0.065, LAYOUT.titlePromptFromBottom * 0.6)
   }
 }
