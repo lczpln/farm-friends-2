@@ -1,0 +1,20 @@
+import { BARN_BUILDS, BARN_FRAME } from './barn'
+import { COOP_BUILDS, COOP_FRAME } from './coop'
+import { BUILD_ID } from './builds'
+
+/** Tio's buildings that the player places in the farm editor. */
+export const PLACED_BUILDS = { ...COOP_BUILDS, ...BARN_BUILDS }
+export const BUILD_FRAME = { ...COOP_FRAME, ...BARN_FRAME }
+export type PlacedBuildId = keyof typeof PLACED_BUILDS
+export const PREVIOUS_BUILD: Readonly<Partial<Record<PlacedBuildId, PlacedBuildId>>> = {
+  [BUILD_ID.coop8]: BUILD_ID.coop4,
+  [BUILD_ID.coop12]: BUILD_ID.coop8,
+  [BUILD_ID.barn8]: BUILD_ID.barn4,
+  [BUILD_ID.barn12]: BUILD_ID.barn8,
+}
+export function isPlacedBuildId(value: unknown): value is PlacedBuildId {
+  return typeof value === 'string' && Object.hasOwn(PLACED_BUILDS, value)
+}
+export function isBuildingFrame(frame: string) {
+  return Object.values<string>(BUILD_FRAME).includes(frame)
+}

@@ -85,6 +85,58 @@ function groundOf(farm: ReturnType<typeof farmOn>): CollisionGrid {
 const OPEN_SPOT: Vec2 = { x: 23, y: 32.5 }
 
 describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
+  it('reserves the whole barn during work, then expands in place only where the larger footprint fits', () => {
+    const farm = farmOn(file)
+    const { doc } = farm
+    const start = { x: 20.5, y: 25.5 },
+      clear = { x: 14.5, y: 26.5 }
+    doc.progress.level = 38
+    doc.wallet.reis = 610000
+    for (const [id, qty] of Object.entries({ lenha: 470, pedra: 300, 'barra-prata': 5, 'barra-ouro': 5 }))
+      addItem(doc.inventory, id, qty)
+    const command = { type: FARM_COMMAND.construir, what: BUILD_ID.barn4, position: start }
+    expect(parsePlayerCommand(command)).toEqual(command)
+    expect(confirmBuild(farm, BUILD_ID.barn4, start)).toBe(FARM_REFUSAL.locked)
+    doc.buildPlan = BUILD_ID.barn4
+    expect(confirmBuild(farm, BUILD_ID.barn4, null)).toBeNull()
+    expect(doc.buildPlan).toBeNull()
+    doc.buildPlan = BUILD_ID.barn4
+    expect(confirmBuild({ ...farm, occupants: [start] }, BUILD_ID.barn4, start)).toBe(FARM_REFUSAL.spotTaken)
+    expect(doc.wallet.reis).toBe(610000)
+    expect(confirmBuild(farm, BUILD_ID.barn4, start)).toBeNull()
+    const piece = doc.layout.placed[0]!
+    const ref = { placed: piece.id }
+    expect(piece).toMatchObject({ frame: 'celeiro-animais_4', position: start })
+    expect(groundOf(farm).isBlockedAt(start.x + 1.8, start.y)).toBe(true)
+    expect(movePiece(farm, ref, clear)).toBe(FARM_REFUSAL.workBusy)
+    expect(doc.barn.size).toBe(0)
+    settleBuilds(doc, doc.builds[0]!.readyAt)
+    expect(doc.barn.size).toBe(4)
+    doc.buildPlan = BUILD_ID.barn8
+    expect(confirmBuild(farm, BUILD_ID.barn8, clear)).toBe(FARM_REFUSAL.notMovable)
+    expect(confirmBuild({ ...farm, occupants: [{ x: start.x, y: start.y - 2.2 }] }, BUILD_ID.barn8, start)).toBe(
+      FARM_REFUSAL.spotTaken,
+    )
+    expect(confirmBuild(farm, BUILD_ID.barn8, start)).toBeNull()
+    expect(doc.layout.placed).toEqual([{ id: piece.id, frame: 'celeiro-animais_8', position: start, map: MAP_ID.farm }])
+    settleBuilds(doc, doc.builds[0]!.readyAt)
+    doc.buildPlan = BUILD_ID.barn12
+    expect(confirmBuild(farm, BUILD_ID.barn12, start)).toBe(FARM_REFUSAL.spotTaken)
+    expect(doc.wallet.reis).toBe(260000)
+    expect(countOf(doc.inventory, 'barra-ouro')).toBe(5)
+    expect(movePiece(farm, ref, clear)).toBeNull()
+    expect(confirmBuild(farm, BUILD_ID.barn12, clear)).toBeNull()
+    expect(doc.layout.placed).toEqual([
+      { id: piece.id, frame: 'celeiro-animais_12', position: clear, map: MAP_ID.farm },
+    ])
+    expect(doc.barn.size).toBe(8)
+    expect(doc.wallet.reis).toBe(0)
+    expect(countOf(doc.inventory, 'barra-ouro')).toBe(0)
+    settleBuilds(doc, doc.builds[0]!.readyAt)
+    expect(doc.barn.size).toBe(12)
+    expect(groundOf(farm).isBlockedAt(clear.x, clear.y - 3)).toBe(true)
+    expect(doc.coop.size).toBe(0)
+  })
   it('checks the site before charging, including an upgrade over an obstacle', () => {
     const farm = farmOn(file)
     const { doc } = farm

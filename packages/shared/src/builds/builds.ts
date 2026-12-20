@@ -1,4 +1,4 @@
-import { COOP_BUILDS } from '../constants/coop'
+import { PLACED_BUILDS } from '../constants/construction'
 import { BUILD_HOURS, BUILD_ID, JOB_HELP_MINUTES } from '../constants/builds'
 import { HOUR_MS, MINUTE_MS } from '../constants/time'
 import { FARM_REFUSAL, type FarmRefusal } from '../farming/plots'
@@ -79,7 +79,7 @@ export function settleBuilds(doc: PlayerDoc, now: EpochMs): Build[] {
   doc.builds = doc.builds.filter((build) => now < build.readyAt)
   for (const build of done) {
     applyBuild(doc, build.what)
-    if (build.place && typeof build.what === 'string' && Object.hasOwn(COOP_BUILDS, build.what))
+    if (build.place && typeof build.what === 'string' && Object.hasOwn(PLACED_BUILDS, build.what))
       (doc.buildDeliveries ??= []).push(build)
   }
   return done

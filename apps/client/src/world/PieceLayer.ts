@@ -1,4 +1,4 @@
-import { isFallenTree, tileToWorld, vec2, type GameMap, type MapPiece } from '@ff2/shared'
+import { isBarnFrame, isFallenTree, tileToWorld, vec2, type GameMap, type MapPiece } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY, SHADOW_FRAME_SUFFIX } from '../constants/assets'
 import { LOOP_SPEED_SPREAD, PIECE_LOOPS } from '../constants/motion'
@@ -46,8 +46,14 @@ export function addPieceImage(scene: Phaser.Scene, piece: MapPiece): Phaser.Game
   )
     .setName(piece.piece)
     .setDepth(depthOfPiece(piece))
-  if (piece.piece.startsWith('galinheiro_')) {
-    const door = scene.add.image(image.x, image.y, PIECES_ATLAS_KEY, 'galinheiro-porta_closed')
+  const barn = isBarnFrame(piece.piece)
+  if (barn || piece.piece.startsWith('galinheiro_')) {
+    const door = scene.add.image(
+      image.x,
+      image.y,
+      PIECES_ATLAS_KEY,
+      barn ? 'celeiro-porta_closed' : 'galinheiro-porta_closed',
+    )
     const align = () => {
       door
         .setPosition(image.x, image.y)
