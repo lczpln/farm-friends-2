@@ -1,0 +1,223 @@
+{
+ "id": "galinheiro-porta",
+ "label": "Porta do galinheiro",
+ "footprint": false,
+ "groups": [
+  {
+   "id": "forma",
+   "label": "Forma",
+   "params": [
+    {
+     "id": "abrir",
+     "label": "Abrir",
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 1,
+     "default": 0
+    }
+   ]
+  }
+ ],
+ "presets": {
+  "closed": {
+   "abrir": 0
+  },
+  "open": {
+   "abrir": 1
+  }
+ },
+ "parts": [
+  {
+   "id": "portal",
+   "material": "@contorno",
+   "shape": {
+    "solid": "box",
+    "size": [
+     74,
+     112,
+     6
+    ],
+    "at": [
+     0,
+     88,
+     64
+    ]
+   }
+  },
+  {
+   "id": "batente-1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     116,
+     20
+    ],
+    "at": [
+     -38,
+     88,
+     71
+    ]
+   }
+  },
+  {
+   "id": "batente1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     116,
+     20
+    ],
+    "at": [
+     38,
+     88,
+     71
+    ]
+   }
+  },
+  {
+   "id": "soleira",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     84,
+     7,
+     22
+    ],
+    "at": [
+     0,
+     31,
+     71
+    ]
+   }
+  },
+  {
+   "id": "topo",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     84,
+     7,
+     22
+    ],
+    "at": [
+     0,
+     145,
+     71
+    ]
+   }
+  },
+  {
+   "id": "porta",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     72,
+     110,
+     6
+    ],
+    "at": [
+     0,
+     88,
+     70
+    ]
+   },
+   "uvTurn": true,
+   "if": "$abrir==0"
+  },
+  {
+   "id": "dobradica-1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     70,
+     10,
+     5
+    ],
+    "at": [
+     0,
+     50,
+     75
+    ]
+   },
+   "if": "$abrir==0"
+  },
+  {
+   "id": "dobradica1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     70,
+     10,
+     5
+    ],
+    "at": [
+     0,
+     126,
+     75
+    ]
+   },
+   "if": "$abrir==0"
+  },
+  {
+   "id": "trava",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     91,
+     8,
+     6
+    ],
+    "at": [
+     0,
+     88,
+     75
+    ],
+    "rot": [
+     0,
+     0,
+     48
+    ]
+   },
+   "if": "$abrir==0"
+  },
+  {
+   "id": "puxador",
+   "material": "@palha",
+   "shape": {
+    "solid": "box",
+    "size": [
+     9,
+     11,
+     6
+    ],
+    "at": [
+     24,
+     88,
+     77
+    ]
+   },
+   "if": "$abrir==0"
+  }
+ ],
+ "accept": [
+  {
+   "axis": "detail",
+   "why": "The open overlay is only a dark recess. The timber jambs and threshold remain on the coop itself."
+  },
+  {
+   "axis": "tones",
+   "why": "The closed leaf uses the timber and plank surfaces, while the open recess intentionally has no wood grain."
+  }
+ ]
+}
