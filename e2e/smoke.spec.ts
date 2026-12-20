@@ -33,7 +33,10 @@ test('the keyboard walks and turns the farmer, and the action key opens the bubb
   await openGame(page, startingAt(20, 24.4))
   const start = await position(page)
   await page.keyboard.down('d')
-  await page.waitForTimeout(400)
+  await page.waitForFunction(({ u, v }) => {
+    const current = window.__ff2!.position()
+    return current.u !== u || current.v !== v
+  }, start)
   await page.keyboard.up('d')
   const end = await position(page)
   // Screen-right on iso ground is +u and -v.

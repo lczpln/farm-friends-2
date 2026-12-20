@@ -1,4 +1,4 @@
-import { FRIEND_ROUTES } from '@ff2/shared'
+import { FRIEND_ROUTES, type Biome } from '@ff2/shared'
 import { test as base, expect, type BrowserContext, type Page } from '@playwright/test'
 
 /** A starter look the server accepts (shared defaultStarterLook('mulher')). */
@@ -27,19 +27,19 @@ export const test = base.extend<{ newFarmer: NewFarmer }>({
 })
 
 /** A dev player with a character and a farm, signed in on the given page. */
-export async function signUp(page: Page, name: string, farmName: string): Promise<Page> {
+export async function signUp(page: Page, name: string, farmName: string, biome?: Biome): Promise<Page> {
   await page.goto('/')
   const statuses = await page.evaluate(
-    async ({ name, farmName, look }) => {
+    async ({ name, farmName, look, biome }) => {
       const send = (path: string, body: unknown, method = 'POST') =>
         fetch(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       return [
         (await send('/api/auth/dev/sign-in', { name })).status,
         (await send('/api/profile/character', { name, look }, 'PUT')).status,
-        (await send('/api/farm', { name: farmName })).status,
+        (await send(biome ? '/api/e2e/farm' : '/api/farm', { name: farmName, biome })).status,
       ]
     },
-    { name, farmName, look: LOOK },
+    { name, farmName, look: LOOK, biome },
   )
   expect(statuses).toEqual([200, 204, 201])
   return page

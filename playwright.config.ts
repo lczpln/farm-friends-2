@@ -20,6 +20,8 @@ export default defineConfig({
   // judged by its progress, the camera by frames), so a slow runner makes a test longer, never red.
   timeout: TEST_HANG_GUARD_MS,
   expect: { timeout: TEST_HANG_GUARD_MS },
+  // The two-core CI runner already renders multiple WebGL games in a single multiplayer test.
+  workers: process.env.CI ? 1 : undefined,
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: GAME_ORIGIN, trace: 'off' },
   projects: [

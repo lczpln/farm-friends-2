@@ -11,6 +11,7 @@ describe('production server build', () => {
     expect(bundle).not.toContain('ff2-dev-login')
     expect(bundle).not.toContain('devLoginPlugin')
     expect(bundle).not.toContain('/api/e2e/village')
+    expect(bundle).not.toContain('/api/e2e/farm')
     expect(bundle).not.toContain('FF2_PLAYWRIGHT')
   }, 30_000)
 })
