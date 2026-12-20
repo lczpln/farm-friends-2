@@ -1,11 +1,10 @@
 import {
   BUILD_ID,
+  isBarnBuildId,
   DANILO_WALK_SPEED_TILES_PER_SECOND,
   NpcWalker,
   VILLAGE_NPCS,
   facingOfTileDelta,
-  tileToWorld,
-  vec2,
   FOOTPRINT_HALF_SIZE_TILES,
   findPath,
   type Build,
@@ -14,6 +13,7 @@ import {
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { CHARACTER_CYCLE, FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
+import { buildingCentre } from '../constants/carpentry'
 import { DEPTH } from '../constants/depth'
 import { RemoteFigure } from '../net/RemoteFarmers'
 import { PaperTag } from '../ui/PaperTag'
@@ -42,7 +42,8 @@ export function completionLine(names: readonly string[]) {
 /** A reachable scaffold edge, preferring the front corner. */
 function edge({ map, gate }: BuilderParts, site: Vec2, job: Build) {
   const front = job.what === BUILD_ID.silo ? 1.4 : 2.1
-  for (const dx of [-1.17, 0, 1.17]) {
+  const corners = isBarnBuildId(job.what) ? [1.17, 0, -1.17] : [-1.17, 0, 1.17]
+  for (const dx of corners) {
     const point = { x: site.x + dx, y: site.y + front }
     if (
       !map.collision.isSquareBlocked(point.x, point.y, FOOTPRINT_HALF_SIZE_TILES) &&
@@ -135,13 +136,15 @@ export class Builder {
     this.elapsed = 0
     this.label?.destroy()
     this.label = undefined
-    const pt = tileToWorld(this.site.x, this.site.y, vec2())
-    this.p.walker().lookAt(pt.x, pt.y - 42)
+    const pt = buildingCentre(job.what, this.site)
+    this.p.walker().lookAt(pt.x, pt.y - (isBarnBuildId(job.what) ? 66 : 42))
     const camera = this.p.scene.cameras.main
     this.zoom = camera.zoom
     // The HUD shares this camera. Keep the push inside the six-pixel safe margin on every display.
     const push = 12 / Math.max(camera.width, camera.height)
-    camera.zoomTo(this.zoom * (1 + push), 680, 'Sine.easeInOut')
+    // The full barn spans 358 art pixels, almost the entire narrow view.
+    const scale = job.what === BUILD_ID.barn12 ? Math.min(1 + push, camera.width / 370) : 1 + push
+    camera.zoomTo(this.zoom * scale, 680, 'Sine.easeInOut')
     this.p.scene.input.on('pointerdown', this.hurry, this)
   }
 
@@ -197,15 +200,19 @@ export class Builder {
         this.revealed = true
         this.p.reveal(this.job)
         this.body.facing = 'down'
-        const pt = tileToWorld(this.site.x, this.site.y, vec2())
+        const pt = buildingCentre(this.job.what, this.site)
         const title =
           this.job.what === BUILD_ID.silo
             ? 'Silo pronto'
-            : this.job.what === BUILD_ID.coop4
-              ? 'Galinheiro pronto'
-              : 'Galinheiro ampliado'
+            : isBarnBuildId(this.job.what)
+              ? this.job.what === BUILD_ID.barn4
+                ? 'Celeiro pronto'
+                : 'Celeiro ampliado'
+              : this.job.what === BUILD_ID.coop4
+                ? 'Galinheiro pronto'
+                : 'Galinheiro ampliado'
         this.seal = new PaperTag(this.p.scene, title, DEPTH.names + 2, 10, 6)
-        this.seal.placeFoot(pt.x, pt.y - 170)
+        this.seal.placeFoot(pt.x, pt.y - (isBarnBuildId(this.job.what) ? 232 : 170))
         this.seal.setAlpha(1)
         this.p.say(completionLine(this.job.helperNames ?? []))
       }

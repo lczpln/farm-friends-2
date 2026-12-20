@@ -1,6 +1,7 @@
 import {
   atDensity,
-  isCoopBuildId,
+  isBarnBuildId,
+  isPlacedBuildId,
   buildHours,
   FARM_MSG,
   FARM_REFUSAL,
@@ -25,7 +26,7 @@ import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
 import { HUD_SCENE } from '../constants/entryArt'
 import { HUD_FONT_KEY } from '../constants/entry'
-import { SCAFFOLD } from '../constants/carpentry'
+import { scaffoldFoot, SCAFFOLD } from '../constants/carpentry'
 import { CHARACTER_CYCLE } from '../constants/character'
 import { Builder, type BuilderParts } from './Builder'
 import { RemoteFigure } from '../net/RemoteFarmers'
@@ -86,7 +87,7 @@ export class WorkSite {
       this.builder.finish(job)
     }
     const live = this.job
-    if (!this.busy && live?.place && isCoopBuildId(live.what) && live.startedAt !== this.seen) {
+    if (!this.busy && live?.place && isPlacedBuildId(live.what) && live.startedAt !== this.seen) {
       const open = isWorkTime(this.parts.now())
       if (open && (!this.builder || this.builder.gone)) {
         const arrive = this.lastJob !== undefined || this.parts.now() - live.startedAt < 10000
@@ -117,7 +118,7 @@ export class WorkSite {
       this.job = encoded ? (JSON.parse(encoded) as Build | null) : null
       if (
         previous?.place &&
-        isCoopBuildId(previous.what) &&
+        isPlacedBuildId(previous.what) &&
         previous.startedAt !== this.job?.startedAt &&
         this.parts.visitor &&
         previous.startedAt !== this.seen
@@ -130,7 +131,7 @@ export class WorkSite {
     if (!this.job || !this.site || !this.bar) return
     const now = this.parts.now()
     const open = isWorkTime(now)
-    if (!isCoopBuildId(this.job.what)) this.showTio(open, this.site, now)
+    if (!isPlacedBuildId(this.job.what)) this.showTio(open, this.site, now)
     const minute = Math.floor(now / MINUTE_MS)
     if (minute === this.minute) return
     this.minute = minute
@@ -148,8 +149,8 @@ export class WorkSite {
     this.bar = undefined
     this.minute = -1
     if (this.site && this.job) {
-      const foot = tileToWorld(this.site.x, this.site.y, vec2())
-      const frame = isCoopBuildId(what) ? this.parts.scene.textures.getFrame(PIECES_ATLAS_KEY, SCAFFOLD[what]) : null
+      const foot = isPlacedBuildId(what) ? scaffoldFoot(this.site, what) : tileToWorld(this.site.x, this.site.y, vec2())
+      const frame = isPlacedBuildId(what) ? this.parts.scene.textures.getFrame(PIECES_ATLAS_KEY, SCAFFOLD[what]) : null
       const height = frame
         ? frame.realHeight * frame.pivotY
         : piece
@@ -188,13 +189,17 @@ export class WorkSite {
     }
   }
 
+  get buildIcon() {
+    return isBarnBuildId(this.job?.what) ? 'desbloqueio-celeiro' : 'desbloqueio-galinheiro'
+  }
+
   buildCaption(id?: number) {
     const live = this.job
     const piece = this.parts.map.pieces.find((p) => p.id === id)
     if (
       !piece ||
       !live?.place ||
-      !isCoopBuildId(live.what) ||
+      !isPlacedBuildId(live.what) ||
       piece.position.x !== live.place.x ||
       piece.position.y !== live.place.y
     )

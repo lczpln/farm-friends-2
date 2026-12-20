@@ -229,9 +229,12 @@ describe('village unlocks (#290)', () => {
       [26, 'galinheiro-8'],
       [26, 'silo'],
       [28, 'estufa-4'],
+      [30, 'celeiro'],
       [31, 'galinheiro-12'],
+      [34, 'celeiro-8'],
       [34, 'estufa-5'],
       [36, 'bica'],
+      [38, 'celeiro-12'],
       [40, 'bica-4'],
       [45, 'bica-tudo'],
     ])

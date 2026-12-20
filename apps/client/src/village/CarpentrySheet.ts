@@ -1,4 +1,4 @@
-import { BUILD_ID, BUILD_HOURS, COOP_BUILDS, countOf, type CoopBuildId } from '@ff2/shared'
+import { isBarnBuildId, BUILD_ID, BUILD_HOURS, PLACED_BUILDS, countOf, type PlacedBuildId } from '@ff2/shared'
 import type { PlayerDoc, RepairId } from '@ff2/shared'
 import {
   CARPENTRY_TAB_ICON,
@@ -70,9 +70,9 @@ export function repairView(
   doc: PlayerDoc,
   now: () => number,
   order: (repair: RepairId, centre: BagPoint) => void,
-  plan?: (what: CoopBuildId) => void,
+  plan?: (what: PlacedBuildId) => void,
 ): BagView {
-  const jobs = new Map<string, CoopBuildId>()
+  const jobs = new Map<string, PlacedBuildId>()
   const buildings = () => {
     const next =
       doc.coop.size === 0
@@ -82,15 +82,24 @@ export function repairView(
           : doc.coop.size === 8
             ? BUILD_ID.coop12
             : undefined
+    const barn =
+      doc.barn.size === 0
+        ? BUILD_ID.barn4
+        : doc.barn.size === 4
+          ? BUILD_ID.barn8
+          : doc.barn.size === 8
+            ? BUILD_ID.barn12
+            : undefined
     jobs.clear()
     if (next) jobs.set('desbloqueio-galinheiro', next)
     if (!doc.coop.silo.built) jobs.set('desbloqueio-silo', BUILD_ID.silo)
+    if (barn) jobs.set('desbloqueio-celeiro', barn)
     return Array.from(jobs, ([itemId, what]) => ({
       itemId,
       qty: 0,
       quality: 0,
       label: '',
-      locked: doc.progress.level < COOP_BUILDS[what].nivel,
+      locked: doc.progress.level < PLACED_BUILDS[what].nivel,
     }))
   }
   const byIcon = new Map<string, CarpentryRow>()
@@ -118,6 +127,7 @@ export function repairView(
     ],
     nameOf: (entry) => {
       const what = jobs.get(entry.itemId)
+      if (isBarnBuildId(what)) return 'Celeiro · ' + what.split('-')[1] + ' baias'
       if (what) return what === BUILD_ID.silo ? 'Silo' : 'Galinheiro · ' + what.split('-')[1] + ' galinhas'
       const row = rowOf(entry)
       if (row.repair === 'casinha' || row.state === 'soon' || row.state === 'done' || row.job)
@@ -126,12 +136,12 @@ export function repairView(
     },
     dealOf: (entry) => {
       const what = jobs.get(entry.itemId)
-      return { kind: 'price', qty: 1, unit: what ? COOP_BUILDS[what].reis : rowOf(entry).cost.reis }
+      return { kind: 'price', qty: 1, unit: what ? PLACED_BUILDS[what].reis : rowOf(entry).cost.reis }
     },
     detailsOf: (entry) => {
       const what = jobs.get(entry.itemId)
       if (!what) return costs(rowOf(entry), now())
-      const { materials, reis } = COOP_BUILDS[what]
+      const { materials, reis } = PLACED_BUILDS[what]
       const job = doc.builds.find((b) => b.what === what)
       if (job) {
         const left = timeLeft(now(), job.readyAt)
@@ -153,7 +163,7 @@ export function repairView(
     actionOf: (entry) => {
       const what = jobs.get(entry.itemId)
       if (!what) return action(rowOf(entry), order)
-      const row = COOP_BUILDS[what]
+      const row = PLACED_BUILDS[what]
       if (doc.progress.level < row.nivel) return { label: SHOP_TEXT.level(row.nivel), locked: true, disabled: true }
       const job = doc.builds[0]
       if (job) return { label: job.what === what ? SHOP_TEXT.running : CARPENTRY_TEXT.busy, disabled: true }

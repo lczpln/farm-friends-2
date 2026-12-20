@@ -1,9 +1,37 @@
-import { BUILD_ID, type CoopBuildId, REPAIR_UNLOCK, atDensity, type RepairId, type RepairUnlock } from '@ff2/shared'
+import {
+  isBarnBuildId,
+  tileToWorld,
+  vec2,
+  type Vec2,
+  BUILD_ID,
+  type PlacedBuildId,
+  REPAIR_UNLOCK,
+  atDensity,
+  type RepairId,
+  type RepairUnlock,
+} from '@ff2/shared'
 
-export const SCAFFOLD: Record<CoopBuildId, string> = {
+/** The barn grows backwards while its door stays fixed. Its scaffold is centred over the occupied rectangle. */
+export function scaffoldFoot(at: Vec2, what: PlacedBuildId) {
+  const shift = what === BUILD_ID.barn12 ? 1 : what === BUILD_ID.barn8 ? 0.5 : 0
+  return tileToWorld(at.x, at.y - shift, vec2())
+}
+
+/** All three roofs have their visible centre seven design pixels to the right of the scaffold's foot.
+ * The frame's transparent padding is asymmetric, so centring its bounds cuts the eaves off on phones. */
+export function buildingCentre(what: unknown, at: Vec2) {
+  const foot = tileToWorld(at.x, at.y, vec2())
+  if (isBarnBuildId(what)) foot.x = scaffoldFoot(at, what).x + atDensity(7)
+  return foot
+}
+
+export const SCAFFOLD: Record<PlacedBuildId, string> = {
   [BUILD_ID.coop4]: 'andaime_3x3',
   [BUILD_ID.coop8]: 'andaime_4x3',
   [BUILD_ID.coop12]: 'andaime_5x4',
+  [BUILD_ID.barn4]: 'andaime_4x3',
+  [BUILD_ID.barn8]: 'andaime_5x4',
+  [BUILD_ID.barn12]: 'andaime_6x5',
   [BUILD_ID.silo]: 'andaime_2x2',
 }
 

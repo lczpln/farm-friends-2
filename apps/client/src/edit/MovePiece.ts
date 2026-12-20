@@ -1,12 +1,13 @@
 import Phaser from 'phaser'
 import {
+  isBarnBuildId,
   checkPlacement,
   buildingSite,
   PLACEMENT_REFUSAL,
   buildCandidate,
-  type CoopBuildId,
+  type PlacedBuildId,
   tileToWorld,
-  checkCoopBuild,
+  checkPlacedBuild,
   decorationCandidate,
   placedMapPiece,
   type DecorationId,
@@ -27,6 +28,7 @@ import {
   type Vec2,
 } from '@ff2/shared'
 import type { GameAudio } from '../audio/GameAudio'
+import { buildingCentre, scaffoldFoot } from '../constants/carpentry'
 import { SOUND } from '../constants/audio'
 import { MOVE, MOVE_REASON } from '../constants/edit'
 import { EFFECT } from '../constants/effects'
@@ -66,7 +68,7 @@ interface Drag {
 
 interface Move {
   site?: ReturnType<typeof buildingSite>
-  build?: CoopBuildId
+  build?: PlacedBuildId
   fixed?: boolean
   decoration?: DecorationId
   piece: MapPiece
@@ -190,10 +192,10 @@ export class MovePiece {
     this.check(this.move)
     audio.play(SOUND.pieceLift)
   }
-  build(what: CoopBuildId) {
+  build(what: PlacedBuildId) {
     const { session, walker, map, shadows, audio, toast } = this.p
     if (this.active || !session.canWork) return
-    const rejection = checkCoopBuild(session.store.doc, what)
+    const rejection = checkPlacedBuild(session.store.doc, what)
     if (rejection) {
       toast.show('Confira a obra com o Tio')
       session.run({ type: 'construir', what, position: null })
@@ -203,9 +205,10 @@ export class MovePiece {
     const { piece: placed, upgrade, refusal } = buildCandidate(this.farm(), what, walker.position)
     const piece = placedMapPiece(map, placed)
     if (upgrade) {
-      const at = tileToWorld(piece.position.x, piece.position.y, vec2())
+      const at = buildingCentre(what, piece.position)
       walker.lookAt(at.x, at.y)
-      if (refusal) toast.show('Mova o galinheiro antes de aumentar')
+      if (refusal)
+        toast.show(isBarnBuildId(what) ? 'Mova o celeiro antes de aumentar' : 'Mova o galinheiro antes de aumentar')
     }
     const image = addPieceImage(this.scene, piece)
     const view = new MoveView(this.scene, piece, image, shadows, true, true)
@@ -271,6 +274,10 @@ export class MovePiece {
     this.track(m, d, 0)
     if (d.moved) {
       if (m.landGarden) this.frameGarden(m.piece, m.position)
+      if (isBarnBuildId(m.build)) {
+        const at = buildingCentre(m.build, m.position)
+        this.p.walker.lookAt(at.x, at.y)
+      }
       if (m.refusal) this.refuse(m, m.refusal)
       return
     }
@@ -398,6 +405,10 @@ export class MovePiece {
         else if (m.decoration || m.build) {
           this.p.shadows.replace(m.piece.id, null)
           m.image.destroy()
+          if (resolved && isBarnBuildId(m.build)) {
+            const at = scaffoldFoot(resolved.position, m.build)
+            this.p.walker.lookAt(at.x, at.y)
+          }
           if (returning && m.fixed) {
             const index = this.p.map.pieces.findIndex((p) => p.id === m.piece.id)
             if (index >= 0) stand(this.p.images[index]!, this.p.map.pieces[index]!, this.p.shadows)

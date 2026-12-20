@@ -128,6 +128,31 @@ describe('the shared shop receipt', () => {
     action?.run?.(2, cell)
     expect(buy).toHaveBeenCalledWith(get().itemId, 2, cell)
   })
+  it('quotes just the next barn, asks for a plan without charging, and retires the row at twelve stalls', () => {
+    const doc = player()
+    const plan = vi.fn()
+    const view = repairView(doc, () => at(6), vi.fn(), plan)
+    const barn = () => view.entries().find((e) => e.itemId === 'desbloqueio-celeiro')
+    for (const [size, next, level, price] of [
+      [0, 4, 30, 150000],
+      [4, 8, 34, 200000],
+      [8, 12, 38, 260000],
+    ] as const) {
+      doc.barn.size = size
+      doc.progress.level = level - 1
+      expect(view.actionOf?.(barn()!)).toMatchObject({ locked: true, disabled: true })
+      doc.progress.level = level
+      doc.wallet.reis = price
+      const entry = barn()!
+      expect(view.nameOf?.(entry)).toBe('Celeiro · ' + next + ' baias')
+      expect(view.dealOf?.(entry)).toMatchObject({ unit: price })
+      view.actionOf?.(entry)?.run?.(1, cell)
+      expect(plan).toHaveBeenLastCalledWith('barn-' + next)
+      expect(doc.wallet.reis).toBe(price)
+    }
+    doc.barn.size = 12
+    expect(barn()).toBeUndefined()
+  })
   it('targets the selected repair, keeps unavailable workshops disabled and quotes materials and time', () => {
     const doc = player()
     const order = vi.fn()

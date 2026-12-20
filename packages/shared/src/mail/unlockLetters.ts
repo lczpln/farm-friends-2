@@ -1,3 +1,4 @@
+import { BARN_BUILDS } from '../constants/barn'
 import { COOP_BUILDS } from '../constants/coop'
 import { BUILD_ID } from '../constants/builds'
 import { REPAIRS, REPAIRS_SOON, type RepairId } from '../constants/repairs'
@@ -30,6 +31,9 @@ export const UNLOCK_LETTERS: readonly UnlockLetter[] = [
   { level: COOP_BUILDS[BUILD_ID.coop8].nivel, from: VILLAGE_NPC.cedinho, unlock: UNLOCK.galinheiro8 },
   { level: COOP_BUILDS[BUILD_ID.silo].nivel, from: VILLAGE_NPC.cedinho, unlock: UNLOCK.silo },
   { level: COOP_BUILDS[BUILD_ID.coop12].nivel, from: VILLAGE_NPC.cedinho, unlock: UNLOCK.galinheiro12 },
+  { level: BARN_BUILDS[BUILD_ID.barn4].nivel, from: VILLAGE_NPC.cedinho, unlock: UNLOCK.celeiro },
+  { level: BARN_BUILDS[BUILD_ID.barn8].nivel, from: VILLAGE_NPC.cedinho, unlock: UNLOCK.celeiro8 },
+  { level: BARN_BUILDS[BUILD_ID.barn12].nivel, from: VILLAGE_NPC.cedinho, unlock: UNLOCK.celeiro12 },
   ...repairs('casinha', UNLOCK.casinha),
   ...repairs('ponte', UNLOCK.ponte),
   ...repairs('estufa', UNLOCK.estufa, UNLOCK.estufa4, UNLOCK.estufa5),

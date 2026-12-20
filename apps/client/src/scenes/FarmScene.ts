@@ -31,7 +31,8 @@ import {
   type FarmerView,
   tileToWorld,
   vec2,
-  COOP_BUILDS,
+  isBuildingFrame,
+  PLACED_BUILDS,
   GroundTileset,
   loadTiledMap,
   readGround,
@@ -578,10 +579,7 @@ export class FarmScene extends Phaser.Scene {
             reveal: (job: Build) => {
               const at = job.place!
               const index = this.map.pieces.findIndex(
-                (p) =>
-                  p.position.x === at.x &&
-                  p.position.y === at.y &&
-                  (p.piece.startsWith('galinheiro_') || p.piece === 'silo'),
+                (p) => p.position.x === at.x && p.position.y === at.y && isBuildingFrame(p.piece),
               )
               this.ui.audio.play(SOUND.buildDone)
               this.ui.audio.play(SOUND.fenceKnock)
@@ -819,7 +817,7 @@ export class FarmScene extends Phaser.Scene {
       })
       session.on('answered', (command, outcome) => {
         if (command.type !== 'construir' || !command.position || outcome.refusal) return
-        const cost = COOP_BUILDS[command.what].reis
+        const cost = PLACED_BUILDS[command.what].reis
         const from = this.ui.hud.coinCentre()
         const at = tileToWorld(command.position.x, command.position.y, vec2())
         showShopPayment(this, cost, from.x)

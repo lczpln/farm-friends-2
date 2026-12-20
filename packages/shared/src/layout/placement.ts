@@ -1,7 +1,8 @@
 import { isFenceLineBlocked } from '../farming/fenceClearance'
 import { gardenOrigin, originForMove, recordFence } from './gardenLayout'
 import { FOOTPRINT_HALF_SIZE_TILES } from '../constants/movement'
-import { COOP_FRAME } from '../constants/coop'
+import { BARN_FRAME } from '../constants/barn'
+import { isBuildingFrame } from '../constants/construction'
 import { CollisionGrid } from '../collision/CollisionGrid'
 import { FARM_PIECE, PIECE_REACH_TILES, ZONE_KIND } from '../constants/reach'
 import { GARDEN_START, gardenBounds } from '../farming/garden'
@@ -39,6 +40,7 @@ export const PATH_TARGETS: readonly string[] = [
   'galinheiro_4',
   'galinheiro_8',
   'galinheiro_12',
+  ...Object.values(BARN_FRAME),
   'silo',
   'casa-pedra',
   'poco',
@@ -56,6 +58,10 @@ export const USE_POINT_OFFSET: Readonly<Partial<Record<string, Vec2>>> = {
   galinheiro_4: { x: 0, y: 2 },
   galinheiro_8: { x: 0, y: 2 },
   galinheiro_12: { x: 0, y: 2 },
+  // All three barns grow towards the back, with the same doorstep.
+  'celeiro-animais_4': { x: 0, y: 2 },
+  'celeiro-animais_8': { x: 0, y: 2 },
+  'celeiro-animais_12': { x: 0, y: 2 },
   'casa-pedra': { x: -0.25, y: 3.4 },
 }
 
@@ -67,7 +73,7 @@ export type PlacementFarm = FarmGroundSource & { occupants?: Iterable<SiteOccupa
 
 /** Rasterise once per snapped site using the same squares as walking, including the player's outer edges. */
 export function buildingSite(map: GameMap, piece: MapPiece, position: Vec2) {
-  if (piece.piece !== FARM_PIECE.house && !Object.values<string>(COOP_FRAME).includes(piece.piece)) return
+  if (piece.piece !== FARM_PIECE.house && !isBuildingFrame(piece.piece)) return
   const grid = new CollisionGrid(map.widthTiles, map.heightTiles)
   grid.blockPolygon(
     piece.footprint.map((p) => ({

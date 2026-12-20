@@ -11,7 +11,7 @@
  */
 import type { Biome, CharacterLook } from '../account'
 import type { BarnAnimalKind, BarnSize } from '../constants/barn'
-import type { CoopBuildId } from '../constants/coop'
+import type { PlacedBuildId } from '../constants/construction'
 import type { BuildId } from '../constants/builds'
 import type { RepairId } from '../constants/repairs'
 import type { ForgeTool } from '../constants/tools'
@@ -72,7 +72,7 @@ export interface PlayerDoc {
   /** Finished sites awaiting their owner on the farm, oldest first. */
   buildDeliveries?: Build[]
   /** Unpaid choice at the carpentry. The farm validates its site and price before starting the job. */
-  buildPlan: CoopBuildId | null
+  buildPlan: PlacedBuildId | null
   /** The day's suggested neighbours on the trail (version 25, #337): the same all Brasília day. */
   trail: TrailSuggestions
   steal: StealLedger

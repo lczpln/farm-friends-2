@@ -540,8 +540,9 @@ export class FarmTouch {
     }
     const lockedUntil = target.actions.includes(ACTION.fish) ? this.parts.fishing?.lockedUntil() : null
     if (lockedUntil) extras[ACTION.fish] = { caption: { text: FISHING_TEXT.lockedCaption(lockedUntil) }, empty: true }
-    const build = this.parts.repairs()?.site?.buildCaption(target.pieceId)
-    if (build) extras[ACTION.repairInfo] = { caption: { text: build }, iconId: 'desbloqueio-galinheiro' }
+    const site = this.parts.repairs()?.site
+    const build = site?.buildCaption(target.pieceId)
+    if (build && site) extras[ACTION.repairInfo] = { caption: { text: build }, iconId: site.buildIcon }
     const repair = RepairPieces.repairOfTarget(target.target)
     if (repair) {
       const bubble = this.parts.repairs()?.bubbleOf(repair)

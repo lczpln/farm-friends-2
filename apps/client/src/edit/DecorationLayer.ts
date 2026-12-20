@@ -1,16 +1,18 @@
 import {
+  tileToWorld,
+  vec2,
   MAP_ID,
-  isCoopBuildId,
-  COOP_FRAME,
+  isPlacedBuildId,
+  BUILD_FRAME,
   type Build,
   isDecorationId,
-  isCoopFrame,
+  isBuildingFrame,
   PLACED_PIECE_FIRST_ID,
   placedMapPiece,
   type FarmLayout,
   type GameMap,
 } from '@ff2/shared'
-import { SCAFFOLD } from '../constants/carpentry'
+import { SCAFFOLD, scaffoldFoot } from '../constants/carpentry'
 import type Phaser from 'phaser'
 import type { Interactions } from '../interaction/Interactions'
 import type { GroundShadows } from '../world/GroundShadows'
@@ -30,14 +32,14 @@ export function syncDecorations(
   owner: boolean,
 ) {
   const placed = layout.placed.filter(
-    (piece) => piece.map === MAP_ID.farm && (isDecorationId(piece.frame) || isCoopFrame(piece.frame)),
+    (piece) => piece.map === MAP_ID.farm && (isDecorationId(piece.frame) || isBuildingFrame(piece.frame)),
   )
   let changed = false
   for (let i = map.pieces.length - 1; i >= 0; i--) {
     const piece = map.pieces[i]!
     if (
       piece.id < PLACED_PIECE_FIRST_ID ||
-      (!isDecorationId(piece.piece) && !isCoopFrame(piece.piece)) ||
+      (!isDecorationId(piece.piece) && !isBuildingFrame(piece.piece)) ||
       placed.some((p) => p.id === piece.id && p.frame === piece.piece)
     )
       continue
@@ -73,13 +75,17 @@ export function syncBuildSite(
 ) {
   const job: Build | null = encoded ? JSON.parse(encoded) : null
   const what = job?.what
-  const build = isCoopBuildId(what) ? what : null
+  const build = isPlacedBuildId(what) ? what : null
   for (const [index, piece] of map.pieces.entries()) {
-    if (piece.id < PLACED_PIECE_FIRST_ID || !isCoopFrame(piece.piece)) continue
+    if (piece.id < PLACED_PIECE_FIRST_ID || !isBuildingFrame(piece.piece)) continue
     const image = images[index]!
-    const frame = build && piece.piece === COOP_FRAME[build] ? SCAFFOLD[build] : piece.piece
+    const frame = build && piece.piece === BUILD_FRAME[build] ? SCAFFOLD[build] : piece.piece
     if (image.frame.name === frame) continue
-    image.setFrame(frame)
+    const at =
+      build && frame !== piece.piece
+        ? scaffoldFoot(piece.position, build)
+        : tileToWorld(piece.position.x, piece.position.y, vec2())
+    image.setFrame(frame).setPosition(at.x, at.y)
     shadows.replace(piece.id, shadowStampOf(image.texture, frame, piece, image.x, image.y))
     occlusion.moved(image)
   }

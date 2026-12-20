@@ -1,6 +1,5 @@
 import { isDecorationId, type DecorationId } from '../decoration/catalogue'
-import { isCoopBuildId } from '../coop/construction'
-import type { CoopBuildId } from '../constants/coop'
+import { isPlacedBuildId, type PlacedBuildId } from '../constants/construction'
 import { MAX_FIGHT_MS } from '../fishing/rhythm'
 import type { EpochMs, WildPlace } from '../player/PlayerDoc'
 import type { AnimalTarget } from '../animals/animals'
@@ -261,7 +260,7 @@ export type PlayerCommand =
   | MilkCommand
   | MoveCommand
   | { type: typeof FARM_COMMAND.readBuild; startedAt: number }
-  | { type: typeof FARM_COMMAND.construir; what: CoopBuildId; position: MoveCommand['position'] | null }
+  | { type: typeof FARM_COMMAND.construir; what: PlacedBuildId; position: MoveCommand['position'] | null }
   | { type: typeof FARM_COMMAND.colocar; decoration: DecorationId; position: MoveCommand['position'] }
   | { type: typeof FARM_COMMAND.guardar; placed: number }
   | StoreInSiloCommand
@@ -366,7 +365,7 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
         ? { type: raw.type, startedAt: raw.startedAt }
         : null
     case FARM_COMMAND.construir: {
-      if (!isCoopBuildId(raw.what)) return null
+      if (!isPlacedBuildId(raw.what)) return null
       if (raw.position === null) return { type: raw.type, what: raw.what, position: null }
       const position = parsePosition(raw.position)
       return position ? { type: raw.type, what: raw.what, position } : null

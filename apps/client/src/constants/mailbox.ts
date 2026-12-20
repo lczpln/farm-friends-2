@@ -140,6 +140,8 @@ export const UNLOCK_ICON: Readonly<Record<BuildingUnlock, string>> = {
   [UNLOCK.silo]: 'desbloqueio-silo',
   [UNLOCK.bancada]: 'desbloqueio-bancada',
   [UNLOCK.celeiro]: 'desbloqueio-celeiro',
+  [UNLOCK.celeiro8]: 'desbloqueio-celeiro',
+  [UNLOCK.celeiro12]: 'desbloqueio-celeiro',
   [UNLOCK.casinha]: 'casa',
 }
 
@@ -199,6 +201,8 @@ const UNLOCK_NEWS: Readonly<Record<BuildingUnlock, string>> = {
   [UNLOCK.silo]: 'o silo',
   [UNLOCK.bancada]: 'a bancada',
   [UNLOCK.celeiro]: 'o celeiro',
+  [UNLOCK.celeiro8]: 'a ampliação do celeiro para 8 baias',
+  [UNLOCK.celeiro12]: 'a ampliação do celeiro para 12 baias',
   [UNLOCK.casinha]: 'a casinha do cachorro',
 }
 

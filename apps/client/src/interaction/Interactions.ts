@@ -2,6 +2,7 @@ import { FLAT_PIECES } from '../constants/depth'
 import {
   atDensity,
   doorAt,
+  isBuildingFrame,
   isMovablePiece,
   isDecorationId,
   PLACED_PIECE_FIRST_ID,
@@ -113,8 +114,7 @@ export class Interactions {
     target = `${PIECE_PREFIX}${piece.piece}`,
     movable = false,
   ): void {
-    const own =
-      ACTIONS_BY_TARGET[target] ?? (piece.piece.startsWith('galinheiro_') || piece.piece === 'silo' ? [] : undefined)
+    const own = ACTIONS_BY_TARGET[target] ?? (isBuildingFrame(piece.piece) ? [] : undefined)
     const store = piece.id >= PLACED_PIECE_FIRST_ID && isDecorationId(piece.piece)
     const actions = movable ? [...(own ?? []), ACTION.move, ...(store ? [ACTION.storeDecoration] : [])] : own
     if (!actions) return
