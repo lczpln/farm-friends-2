@@ -91,7 +91,8 @@ export function planTrail(gates: readonly TrailGate[]): TrailPlan {
   stretches[stretches.length - 1]!.u1 = widthTiles - 1
   const gateV = borderTiles
   const laneV = gateV + 1 + spurTiles
-  const heightTiles = laneV + laneTiles + roadTiles + borderTiles
+  // Reserve a final row for the three-cell threshold beyond the forest edge.
+  const heightTiles = laneV + laneTiles + roadTiles + borderTiles + 1
   const roadEndV = heightTiles - 2
   return { widthTiles, heightTiles, stretches, gates: planned, villageU, gateV, laneV, roadEndV }
 }
@@ -159,7 +160,7 @@ export function buildTrailMap(
   for (const { biome, u0, u1 } of plan.stretches) {
     map.addZone(biome, TRAIL_MAP.biomeZoneKind, { u0, v0: 0, u1, v1: plan.heightTiles - 1 })
   }
-  const villageDoor = { u0: plan.villageU, v0: plan.roadEndV + 1, u1: plan.villageU + 1, v1: plan.roadEndV + 1 }
+  const villageDoor = villageThreshold(plan)
   map.addDoor(TRAIL_MAP.villageDoor, villageDoor, MAP_ID.village, MAP_SPAWN.villageFromFarm)
   return map.build()
 }
@@ -206,14 +207,18 @@ function addFence(map: TiledMapBuilder, plan: TrailPlan): void {
   map.addPieces(runs)
 }
 
+function villageThreshold({ villageU, roadEndV }: TrailPlan): CellRect {
+  return { u0: villageU, u1: villageU + 2, v0: roadEndV + 1, v1: roadEndV + 1 }
+}
+
 /** The ground the farmer walks: dirt paths (corridor, gate paths, road, door cells) and the grass beside them. */
 function walkableRects(plan: TrailPlan): { paths: CellRect[]; areas: CellRect[] } {
   const { gateV, laneV, roadEndV, villageU, widthTiles } = plan
   const lane = { u0: borderTiles, v0: laneV, u1: widthTiles - borderTiles - 1, v1: laneV + laneTiles - 1 }
-  const road = { u0: villageU, v0: laneV + laneTiles, u1: villageU + laneTiles - 1, v1: roadEndV + 1 }
+  const road = { u0: villageU, v0: laneV + laneTiles, u1: villageU + laneTiles - 1, v1: roadEndV }
   const spurs = plan.gates.map(({ u }) => ({ u0: u, v0: gateV, u1: u + laneTiles - 1, v1: laneV - 1 }))
   const verge = { u0: borderTiles, v0: gateV + 1, u1: widthTiles - borderTiles - 1, v1: laneV - 1 }
-  return { paths: [lane, road, ...spurs], areas: [verge, lane, road, ...spurs] }
+  return { paths: [lane, road, villageThreshold(plan), ...spurs], areas: [verge, lane, road, ...spurs] }
 }
 
 /** Everything off the walkable ground (the forest), as collision over whole cells. */
@@ -229,7 +234,8 @@ function blockedRects(plan: TrailPlan): CellRect[] {
     { u0: 0, v0: gateV, u1: borderTiles - 1, v1: lastV },
     { u0: insideU1 + 1, v0: gateV, u1: lastU, v1: lastV },
     { u0: borderTiles, v0: roadsideV0, u1: villageU - 1, v1: lastV },
-    { u0: villageU + laneTiles, v0: roadsideV0, u1: insideU1, v1: lastV },
+    { u0: villageU + laneTiles, v0: roadsideV0, u1: insideU1, v1: plan.roadEndV },
+    { u0: villageThreshold(plan).u1 + 1, v0: lastV, u1: insideU1, v1: lastV },
   ]
   // The fence line is ground behind the fence, except the gates' own cells.
   let from = borderTiles
@@ -256,7 +262,7 @@ function decor(plan: TrailPlan, areas: readonly CellRect[], signU: number, signV
   const biomeAtU = (u: number) =>
     plan.stretches.find((stretch) => u >= stretch.u0 && u <= stretch.u1 + 1)?.biome ?? BLOCK_ORDER[0]!
   const step = TRAIL_LAYOUT.treeSpacingTiles
-  for (let v = step / 2; v < plan.heightTiles; v += step) {
+  for (let v = step / 2; v < plan.heightTiles - 1; v += step) {
     for (let u = step / 2; u < plan.widthTiles; u += step) {
       const noise = cellNoise(Math.round(u * 10), Math.round(v * 10))
       const ju = u + ((noise % 7) - 3) / 8

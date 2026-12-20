@@ -1,4 +1,4 @@
-import { MAP_LAYER, TILE_HALF_WIDTH, type Ground } from '@ff2/shared'
+import { MAP_LAYER, TILE_HALF_WIDTH, type Ground, type MapDoor } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { GROUND_BANKS_INFO_KEY, GROUND_BANKS_TEXTURE_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
@@ -31,7 +31,10 @@ export class GroundLayer {
     mapKey: string,
     private readonly ground: Ground,
     tilesetTextureKey: string,
+    threshold?: MapDoor,
   ) {
+    const edges = threshold?.area.map((point) => point.x)
+    const ledge = edges ? { first: Math.min(...edges), last: Math.max(...edges) - 1 } : undefined
     const tilemap = scene.make.tilemap({ key: mapKey })
     const tileset = tilemap.addTilesetImage(ground.tileset.name, tilesetTextureKey)
     if (!tileset) throw new Error(`tileset "${ground.tileset.name}" is not in map "${mapKey}"`)
@@ -44,10 +47,11 @@ export class GroundLayer {
     for (let v = 0; v < ground.height; v++)
       for (let u = 0; u < ground.width; u++) {
         this.shownWater[v * ground.width + u] = ground.waterAt(u, v)
-        this.lay(u, v)
+        if (ledge && v === ground.height - 1 && (u < ledge.first || u > ledge.last)) this.layer.removeTileAt(u, v)
+        else this.lay(u, v)
       }
     const banks = scene.cache.json.get(GROUND_BANKS_INFO_KEY) as GroundBanksData
-    this.banks = new GroundBanks(scene, ground, banks, GROUND_BANKS_TEXTURE_KEY)
+    this.banks = new GroundBanks(scene, ground, banks, GROUND_BANKS_TEXTURE_KEY, ledge)
   }
 
   /** Re-lays a changed cell and the cells around it; where the cell dried, the old look fades out. */

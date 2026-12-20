@@ -1,5 +1,6 @@
 import {
   buildTrailMap,
+  doorAt,
   doorCentre,
   FARM_MSG,
   farmOfGateDoor,
@@ -237,7 +238,8 @@ export class TrailScene extends Phaser.Scene {
   private build(arrival: Arrival): void {
     const room = this.room!
     const ground = this.layTrail(arrival.gates)
-    new GroundLayer(this, TRAIL_MAP_KEY, ground, GROUND_TILESET_TEXTURE_KEY)
+    const road = this.map.doors.find((door) => door.name === TRAIL_MAP.villageDoor)!
+    new GroundLayer(this, TRAIL_MAP_KEY, ground, GROUND_TILESET_TEXTURE_KEY, road)
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, worldBoundsOf(this.map))
     this.shadows = shadows
     this.lighting = new WorldLighting(this, litGroundOfMap(this.map), DEBUG_LIGHT_MINUTE)
@@ -456,6 +458,8 @@ export class TrailScene extends Phaser.Scene {
       return
     }
     const tile = worldToTile(worldX, worldY, vec2())
+    // Outside the threshold, the last row is empty space beyond the bank.
+    if (tile.y >= this.map.heightTiles - 1 && !doorAt(this.map, tile)) return
     this.showActions(this.interactions.at(tile, over))
     this.audio.play(SOUND.bubbles)
   }

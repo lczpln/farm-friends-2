@@ -1,7 +1,13 @@
 import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH, type Ground } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
-import { groundBankCells, groundBankFrameName, type GroundBankCell, type GroundBanksData } from './groundBankCells'
+import {
+  groundBankCells,
+  groundBankFrameName,
+  type GroundBankCell,
+  type GroundBanksData,
+  type GroundLedge,
+} from './groundBankCells'
 
 /**
  * The bank of earth under the map's two front edges (Lucas 2026-12-11: the map reads as a block, not a thin sheet over
@@ -17,6 +23,7 @@ export class GroundBanks {
     private readonly ground: Ground,
     data: GroundBanksData,
     private readonly textureKey: string,
+    ledge?: GroundLedge,
   ) {
     const texture = scene.textures.get(textureKey)
     for (const frame of data.frames) {
@@ -24,7 +31,7 @@ export class GroundBanks {
       if (!texture.has(name)) texture.add(name, 0, frame.x, frame.y, frame.w, frame.h)
     }
     const offsetOf = new Map(data.frames.map((frame) => [frame.face, frame.offset]))
-    this.cells = groundBankCells(ground.width, ground.height, data.period)
+    this.cells = groundBankCells(ground.width, ground.height, data.period, ledge)
     for (const cell of this.cells) {
       const [dx, dy] = offsetOf.get(cell.side) ?? [0, 0]
       const x = (cell.u - cell.v) * TILE_HALF_WIDTH - TILE_HALF_WIDTH + dx
