@@ -4,6 +4,7 @@ import {
   addItem,
   shipItem,
   shippingValue,
+  unreadPayoutReis,
   type DaniloSaidMessage,
   countOf,
   newBarnAnimal,
@@ -793,13 +794,19 @@ describe('farm room', () => {
         expect((await said.next()).line).toBe('greet')
         expect(await said.next()).toMatchObject({ line: 'paid', reis: value })
         expect(doc.shipping.items).toHaveLength(0)
-        expect(doc.shipping.lastPayout?.seen).toBe(true)
+        expect(doc.shipping.lastPayout).toMatchObject({ seen: false, paidInPerson: true, reis: value })
+        expect(unreadPayoutReis(doc)).toBe(0)
         expect(doc.mailbox).toHaveLength(0)
         clockShiftMs += MINUTE_MS
         expect((await said.next()).line).toBe('letters')
         expect(doc.mailbox).toHaveLength(1)
         expect(doc.wallet.reis).toBe(balance + value)
         expect(said.count).toBe(0)
+        expect(doc.shipping.lastPayout?.seen).toBe(false)
+        room.send(FARM_MSG.command, { seq: 2, command: { type: 'readNote' } })
+        await until(() => doc.shipping.lastPayout?.seen === true)
+        expect(unreadPayoutReis(doc)).toBe(0)
+        expect(doc.wallet.reis).toBe(balance + value)
       } finally {
         weather.mockRestore()
         clockShiftMs = before

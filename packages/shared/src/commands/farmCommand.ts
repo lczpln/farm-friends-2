@@ -63,6 +63,8 @@ export const FARM_COMMAND = {
   readSmelt: 'readSmelt',
   /** Server only: the game sees the player (rested XP) and the shipping box is settled. */
   tick: 'tick',
+  /** Server only: Danilo announced the payment at the box, before leaving the receipt. */
+  announcePayout: 'announcePayout',
   /** Server only: a visiting friend's bar filled over the plot (u, v) and they took a unit (#191). */
   robbed: 'robbed',
 } as const
@@ -252,7 +254,7 @@ export type PlayerCommand =
   | ChestMoveCommand
   | StoreMatchingCommand
 /** Everything that changes a doc, the server's own commands included. */
-export type FarmCommand = PlayerCommand | TickCommand | RobbedCommand
+export type FarmCommand = PlayerCommand | TickCommand | RobbedCommand | { type: typeof FARM_COMMAND.announcePayout }
 
 /** Commands aimed at a farm cell (the server checks the cell is in the field and within the farmer's reach). */
 export type CellTargetCommand = CellCommand | PlantCommand

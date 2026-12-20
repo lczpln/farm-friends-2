@@ -153,6 +153,9 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       const result = buyGardenStep(ctx)
       return typeof result === 'string' ? outcome(result) : { refusal: null, gardenStep: result }
     }
+    case FARM_COMMAND.announcePayout:
+      if (ctx.doc.shipping.lastPayout) ctx.doc.shipping.lastPayout.paidInPerson = true
+      return ALLOWED
     case FARM_COMMAND.readNote:
       markPayoutSeen(ctx.doc)
       return ALLOWED

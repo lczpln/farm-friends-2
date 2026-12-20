@@ -363,10 +363,9 @@ export interface Payout {
   reis: number
   /** What was in the box. */
   items: ItemStack[]
-  /**
-   * The player has been told: Danilo paid them in person (online at midnight) or they read his note on the next
-   * entry. Until then the farm shows the note.
-   */
+  /** Danilo already showed the owner the payment in person. The receipt can still be unread. */
+  paidInPerson?: boolean
+  /** The owner closed the detailed receipt. */
   seen: boolean
 }
 

@@ -807,7 +807,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       ? { line: 'paid', index: 0, reis: payout.reis }
       : { line: 'empty', index: 0, reis: 0 }
     this.broadcast(FARM_MSG.danilo, said)
-    if (fresh) this.run({ type: 'readNote' })
+    // After the paid line so the owner's coin flight is in place when the balance starts rolling.
+    if (fresh) this.run({ type: FARM_COMMAND.announcePayout })
   }
 
   /** At the mailbox he puts the letters in (the flag goes up for the owner) and says so (#289). */
