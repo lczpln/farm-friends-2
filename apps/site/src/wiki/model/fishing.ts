@@ -1,7 +1,6 @@
 /** Fish, rods, baits and spots, read from the fishing catalogue. */
 import {
   BAITS,
-  BIG_FISH_CM,
   FISHING_SHOP,
   MAX_BAIT_QTY,
   WORM_WAIT_SHARE,
@@ -71,7 +70,6 @@ export const fishingFacts = {
   castEnergy: CAST_ENERGY,
   wormWaitShare: WORM_WAIT_SHARE,
   can: MAX_BAIT_QTY,
-  bigFishCm: BIG_FISH_CM,
   firstCatchEnergy: FIRST_CATCH_ENERGY,
   piracemaStart: PIRACEMA_START,
   piracemaEnd: PIRACEMA_END,

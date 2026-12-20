@@ -35,6 +35,8 @@ export const BOBBER = {
   /** A bite pulls it under by this much, twitching every `twitchMs`. */
   dipPx: atDensity(3),
   twitchMs: 90,
+  strainMs: 180,
+  strainPx: 2,
   /** The line leaves the farmer from about the hand's height. */
   handLiftPx: atDensity(14),
   colours: { top: 0xd8402c, bottom: 0xf6ead0, line: 0xf6ead0, outline: 0x30140f },
@@ -113,10 +115,16 @@ export const CATCH_POP = {
   riseMs: 320,
   /** Shown with its label this long before flying to the bag. */
   holdMs: 1000,
+  leapMs: 300,
+  leapHeight: atDensity(24),
+  leapWidth: atDensity(12),
+  starLift: atDensity(17),
+  captionGap: atDensity(12),
 } as const
 
 /** In-game text (pt-BR). */
 export const FISHING_TEXT = {
+  gotAway: (article: string, name: string) => `Era ${article} ${name.toLowerCase()}!`,
   perfect: 'Perfeito!',
   good: 'Bom',
   miss: 'Errou',

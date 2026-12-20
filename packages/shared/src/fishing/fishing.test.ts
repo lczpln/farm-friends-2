@@ -10,7 +10,15 @@ import { fillBag } from '../inventory/testBag'
 import { itemInfo, isSellableItem } from '../items/catalogue'
 import { FARM_REFUSAL, type FarmContext } from '../farming/plots'
 import { createPlayerDoc } from '../player/createPlayerDoc'
-import { CAST_ENERGY, CATCH_BONUS_BY_STARS, FIRST_CATCH_ENERGY, FISH, fishOf, PUBLIC_SPOT, SPOTS } from './catalogue'
+import {
+  CAST_ENERGY,
+  CATCH_BONUS_BY_DIFFICULTY,
+  FIRST_CATCH_ENERGY,
+  FISH,
+  fishOf,
+  PUBLIC_SPOT,
+  SPOTS,
+} from './catalogue'
 import { bitePool } from './bitePool'
 import { sideWorkXp } from '../progress/sideWork'
 import { totalXpToReach } from '../progress/level'
@@ -19,6 +27,7 @@ import {
   BITE_WAIT_MS,
   BITE_WINDOW_MS,
   catchXp,
+  fishQuality,
   CAST_FLIGHT_MS,
   castLine,
   needsFishingLesson,
@@ -26,6 +35,7 @@ import {
   ESCAPE,
   LINE_LASTS_MS,
   reelIn,
+  rodOfDoc,
   REEL_EARLY_SLACK_MS,
   spotLockedUntil,
   type CatchResult,
@@ -63,8 +73,8 @@ function farmXp(doc: PlayerDoc): number {
 /** Reels in after the whole fight, hooking `hookMs` after the bite. */
 function reelPerfect(ctx: FarmContext, line: CastLine, hookMs = 200): CatchResult {
   const fish = fishOf(line.fishId)!
-  const taps = perfectTaps(fish, line.seed)
-  const { endMs } = replayFight(fish, line.seed, taps)
+  const taps = perfectTaps(fish, line.seed, rodOfDoc(ctx.doc))
+  const { endMs } = replayFight(fish, line.seed, taps, rodOfDoc(ctx.doc))
   const result = reelIn({ ...ctx, now: line.biteAt + hookMs + endMs }, { hookMs, taps })
   if (typeof result === 'string') throw new Error(result)
   return result
@@ -158,7 +168,7 @@ describe('casting', () => {
   })
 
   it('bites every fish of the Rio da estrada table as soon as it opens', () => {
-    const table = FISH.filter((f) => f.spots[PUBLIC_SPOT] && f.rod === 'bambu').map((f) => f.id)
+    const table = FISH.filter((f) => f.spots[PUBLIC_SPOT]).map((f) => f.id)
     const bites = new Set([false, true].flatMap((night) => bitePool(PUBLIC_SPOT, 'bambu', night).map(([f]) => f.id)))
     expect([...bites].sort()).toEqual(table.sort())
   })
@@ -178,31 +188,33 @@ describe('casting', () => {
   })
 
   it('bites night fish at night', () => {
-    const night = { ...farm('rio', [0.5, 0.99, 0.1, 0.1]), now: Date.UTC(2026, 11, 7, 2) }
-    expect(['bagre', 'mandi', 'piau']).toContain(cast(night).fishId)
+    const night = { ...farm('rio', [0.5, 0.55, 0.1, 0.1]), now: Date.UTC(2026, 11, 7, 2) }
+    expect(cast(night).fishId).toBe('bagre')
   })
 })
 
 describe('reeling in', () => {
-  it('lands a fish played well: bag, album, first-catch XP, perfect catch one quality up', () => {
+  it('lands a fish played well: bag, album, first-catch XP, stars come from care and the roll', () => {
     const ctx = farm()
     const line = cast(ctx)
     const xpBefore = farmXp(ctx.doc)
     const result = reelPerfect(ctx, line)
     expect(result).toMatchObject({ landed: true, perfect: true, firstCatch: true, record: true })
-    // Size roll 0.5 -> Comum by size, +1 for the perfect catch.
-    expect(result.quality).toBe(1)
-    expect(countOf(ctx.doc.inventory, 'peixe-lambari', 1)).toBe(1)
+    // Quality roll 0.5 is outside the star chance, even after a perfect catch.
+    expect(result.quality).toBe(0)
+    expect(countOf(ctx.doc.inventory, 'peixe-lambari', 0)).toBe(1)
     expect(ctx.doc.fishing.cast).toBeNull()
-    expect(ctx.doc.fishing.album.lambari).toEqual({ caught: 1, bestCm: result.sizeCm, bestQuality: 1 })
-    // Lambari is a 1-star fish: no difficulty bonus, only the first catch.
+    expect(ctx.doc.fishing.album.lambari).toEqual({ caught: 1, bestCm: result.sizeCm, bestQuality: 0 })
+    // Lambari is difficulty 1: no difficulty bonus, only the first catch.
     expect(farmXp(ctx.doc) - xpBefore).toBeCloseTo(sideWorkXp(1, FIRST_CATCH_ENERGY))
     expect(result.xp).toBeCloseTo(sideWorkXp(1, FIRST_CATCH_ENERGY))
   })
 
   it('gives a landed fish its difficulty share of the cast XP, and the first catch once', () => {
-    for (const stars of [1, 2, 3, 4, 5]) {
-      expect(catchXp(12, stars, false)).toBeCloseTo(sideWorkXp(12, CAST_ENERGY) * CATCH_BONUS_BY_STARS[stars]!)
+    for (const difficulty of [1, 2, 3, 4, 5]) {
+      expect(catchXp(12, difficulty, false)).toBeCloseTo(
+        sideWorkXp(12, CAST_ENERGY) * CATCH_BONUS_BY_DIFFICULTY[difficulty]!,
+      )
     }
     expect(catchXp(12, 3, true) - catchXp(12, 3, false)).toBeCloseTo(sideWorkXp(12, FIRST_CATCH_ENERGY))
   })
@@ -264,12 +276,28 @@ describe('reeling in', () => {
     })
   })
 
+  it('records a fought escape once and still awards the first catch later', () => {
+    const ctx = farm()
+    const lose = () => {
+      const line = cast(ctx)
+      reelIn({ ...ctx, now: line.biteAt + 60000 }, { hookMs: 100, taps: [] })
+    }
+    lose()
+    expect(ctx.doc.fishing.album.lambari).toEqual({ caught: 0, bestCm: 0, bestQuality: 0 })
+    ctx.random = () => 0
+    const result = reelPerfect(ctx, cast(ctx))
+    expect(result).toMatchObject({ landed: true, firstCatch: true, record: true, quality: 3 })
+    const saved = { ...ctx.doc.fishing.album.lambari }
+    lose()
+    expect(ctx.doc.fishing.album.lambari).toEqual(saved)
+  })
+
   it('refuses a fight reported before it could have ended, and keeps the line', () => {
     const ctx = farm()
     const line = cast(ctx)
     const fish = fishOf(line.fishId)!
-    const taps = perfectTaps(fish, line.seed)
-    const { endMs } = replayFight(fish, line.seed, taps)
+    const taps = perfectTaps(fish, line.seed, rodOfDoc(ctx.doc))
+    const { endMs } = replayFight(fish, line.seed, taps, rodOfDoc(ctx.doc))
     const tooEarly = line.biteAt + 100 + endMs - REEL_EARLY_SLACK_MS - 1
     expect(reelIn({ ...ctx, now: tooEarly }, { hookMs: 100, taps })).toBe(FARM_REFUSAL.tooSoon)
     expect(ctx.doc.fishing.cast).toEqual(line)
@@ -311,7 +339,7 @@ describe('gear at cast time (#328)', () => {
     expect(ctx.doc.fishing.bait).toBeUndefined()
   })
   it.each([
-    ['isca-viva', 0],
+    ['isca-tucunare', 0],
     ['isca-tucunare', 1],
   ] as const)('keeps %s when no target can bite', (bait, tier) => {
     const ctx = farm()
@@ -339,4 +367,15 @@ describe('gear at cast time (#328)', () => {
     expect(equipFishingGear(ctx.doc, 'ferramenta-vara-bronze', ctx.now)).toBeNull()
     expect(ctx.doc.tools.tiers.vara).toBe(1)
   })
+})
+
+it('uses harvest care, level cap and luck for quality independently of fish size', () => {
+  const pacu = fishOf('pacu')!
+  expect(fishQuality(pacu, 24, 1, 0)).toBe(3)
+  expect(fishQuality(pacu, 24, 0.89, 0)).toBe(2)
+  expect(fishQuality(pacu, 24, 0.49, 0)).toBe(0)
+  expect(fishQuality(pacu, 24, 1, 0.21)).toBe(0)
+  expect(fishQuality(pacu, 25, 1, 0.21)).toBe(1)
+  expect(fishQuality(pacu, 45, 1, 0.41)).toBe(0)
+  expect(fishQuality(pacu, 45, 1, 0.41, 0.05)).toBe(1)
 })

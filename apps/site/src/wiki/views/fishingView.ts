@@ -44,7 +44,8 @@ export function fishingSection(): HTMLElement {
       bullets([
         FISHING.facts.cast(facts.castEnergy),
         FISHING.facts.first(facts.firstCatchEnergy),
-        FISHING.facts.big(facts.bigFishCm),
+        FISHING.facts.rods,
+        FISHING.facts.stars,
         FISHING.facts.piracema(FISHING.month(startDay, startMonth), FISHING.month(endDay, endMonth)),
         FISHING.rain(percent(1 - facts.rainBiteShare)),
       ]),

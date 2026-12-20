@@ -288,13 +288,14 @@ export const FISHING = {
     cast: (energy: number): string => `Cada lançamento gasta ${energy} de energia. Perder o peixe não custa mais nada.`,
     first: (energy: number): string =>
       `A primeira vez que você pega cada espécie rende o XP de ${energy} de energia, uma vez só.`,
-    big: (cm: number): string =>
-      `Peixe de ${cm} cm ou mais é "grande". A vara melhor sorteia peixe grande com mais frequência.`,
+    rods: 'Toda vara pode fisgar os peixes do lugar. Uma vara melhor aumenta as chances de encontrar peixes raros e facilita a disputa.',
+    stars:
+      'Como na horta, as estrelas dependem do seu nível e do cuidado. Acerte os toques e evite as fintas. As iscas não dão estrelas.',
     piracema: (from: string, to: string): string =>
       `Piracema, de ${from} a ${to}: os peixes nativos migradores ainda mordem, mas voltam pra água. Dão XP e entram no álbum, só não vendem.`,
   },
   rain: (faster: string): string => `Na chuva o peixe morde mais cedo: a espera cai ${faster}.`,
-  fishHead: ['Peixe', 'Vara', 'Tamanho', 'Venda', 'Onde', 'Raridade'],
+  fishHead: ['Peixe', 'Vara indicada', 'Tamanho', 'Venda', 'Onde', 'Raridade'],
   size: (min: number, max: number): string => `${min} a ${max} cm`,
   piracemaTag: 'piracema',
   exoticTag: 'livre na piracema',
@@ -304,7 +305,7 @@ export const FISHING = {
   shop: (count: number) =>
     'A Ana vende varas e iscas na vila. Na primeira conversa, ela dá uma lata com ' +
     count +
-    ' minhocas. Na Bolsa, escolha a vara ou a isca e toque em Usar. Dá para pescar sem isca. Você só gasta a isca quando pega um peixe. Se a sua vara não consegue fisgar nenhum dos peixes que a isca atrai naquele lugar e horário, ela fica na Bolsa.',
+    ' minhocas. Na Bolsa, escolha a vara ou a isca e toque em Usar. Dá para pescar sem isca. Você só gasta a isca quando pega um peixe. Se nenhum peixe atraído pela isca morde naquele lugar e horário, ela fica na Bolsa.',
   spotsTitle: 'Pontos de pesca',
   spotsHead: ['Ponto', 'Nível', 'Onde fica'],
   baitsTitle: 'Iscas',
@@ -315,7 +316,7 @@ export const FISHING = {
     rio: 'Só nas fazendas de rio, desde o primeiro dia.',
     estrada: 'Público, no mapa fora da fazenda. Abre pra todos com o conserto da ponte.',
     corredeira: 'Nas terras das fazendas de serra.',
-    lagoa: 'Nas terras das fazendas de mata, com a vara de bronze.',
+    lagoa: 'Nas fazendas de mata.',
     barco: 'No cais da vila, no barco da Ana.',
   } as Record<string, string>,
   month: (day: number, month: number): string => `${day}/${month}`,

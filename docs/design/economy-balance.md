@@ -53,7 +53,8 @@ the shipping box. The equipped rod and the starter rod stay with the farmer.
 Ana gives one free can of ten worms. Orders take one to ten units at a fixed price per bait. Worms cost 1 at
 Nível 1, corn dough 2 at Nível 5, live bait 3 at Nível 10, isca boa 25 and the tucunaré lure 40 at Nível 18.
 Fruit bait stays outside the shop. A bait is spent on a landed fish only when active in that pool. See [the net returns](fishing-balance.md#bait)
-for the effect of the rod, bait and spot.
+for the effect of the rod, bait and spot. Since #399, rod tiers shift the odds and fight difficulty.
+A specialized lure can now be consumed even with bamboo or bronze if the target lives in that water.
 
 ### Beds
 

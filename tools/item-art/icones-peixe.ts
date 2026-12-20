@@ -471,6 +471,117 @@ const traira = (): Canvas =>
     },
   })
 
+const jeju = (): Canvas =>
+  fish({
+    from: 3,
+    to: 24,
+    cy: 16,
+    height: 4.7,
+    up: FLAT_HEAD_UP,
+    back: ['capacho', -1],
+    belly: ['palha', 1],
+    tail: 'round',
+    tailLength: 6,
+    tailTone: ['pedra', 0],
+    dorsal: [0.45, 0.7, 4],
+    dorsalShape: 'round',
+    finTone: ['madeira', -1],
+    iris: ['milho', 1],
+    mouth: 4,
+    marks: (c, at) => {
+      // A dark, broken stripe from the gill to the rounded tail.
+      spots('madeira-escura', -3, (x, y, p) => p.t > 0.22 && Math.abs(y - 16) <= (x % 5 < 3 ? 1 : 0))(c, at)
+    },
+  })
+
+const piabanha = (): Canvas =>
+  fish({
+    from: 3,
+    to: 22,
+    cy: 16,
+    height: 5.8,
+    back: ['agua-brilho', -1],
+    belly: ['algodao', 1],
+    tail: 'fork',
+    tailLength: 8,
+    tailTone: ['milho', 0],
+    tailEdge: ['ardosia', -2],
+    finTone: ['palha', 0],
+    dorsal: [0.43, 0.59, 5],
+    anal: [0.64, 0.84, 3],
+    adipose: true,
+    scales: true,
+    iris: ['milho', 1],
+    marks: spots('ardosia', -2, (_x, _y, p) => p.t > 0.3 && p.t < 0.42 && p.v > 0.24 && p.v < 0.53),
+  })
+
+const piranha = (): Canvas =>
+  fish({
+    from: 4,
+    to: 23,
+    cy: 16,
+    height: 8,
+    up: [0.25, 0.5, 0.97, 1, 0.8, 0.4, 0.26],
+    down: DEEP_DOWN,
+    back: ['rocha', 1],
+    belly: ['fruta', 1],
+    bellyFrom: 0.49,
+    tail: 'lunate',
+    tailTone: ['rocha', -2],
+    dorsal: [0.4, 0.61, 5],
+    dorsalShape: 'sail',
+    anal: [0.55, 0.87, 3],
+    finTone: ['rocha', -1],
+    iris: ['fruta', 2],
+    mouth: 5,
+    marks: (c, at) => {
+      spots('algodao', 0, (x, y, p) => p.t > 0.29 && p.v < 0.51 && speck(x, y, 4, 3))(c, at)
+      for (const x of [4, 6]) put(c, x, 18, 'algodao', 3)
+    },
+  })
+
+const truta = (): Canvas =>
+  fish({
+    from: 3,
+    to: 24,
+    cy: 16,
+    height: 5.1,
+    back: ['couve', 0],
+    belly: ['algodao', 1],
+    tail: 'square',
+    tailLength: 6,
+    tailTone: ['couve', -1],
+    dorsal: [0.4, 0.6, 4],
+    adipose: true,
+    finTone: ['agua-brilho', -2],
+    mouth: 4,
+    marks: (c, at) => {
+      // Rainbow trout's pink band just below its freckled back.
+      spots('rabanete', 2, (_x, _y, p) => p.t > 0.24 && p.v >= 0.4 && p.v < 0.62)(c, at)
+      spots('pinho', -3, (x, y, p) => p.t > 0.2 && p.v < 0.48 && speck(x, y, 3, 8))(c, at)
+    },
+  })
+
+const piracanjuba = (): Canvas =>
+  fish({
+    from: 3,
+    to: 23,
+    cy: 16,
+    height: 6.4,
+    back: ['palha', 0],
+    belly: ['algodao', 0],
+    tail: 'fork',
+    tailTone: ['fruta', 1],
+    tailEdge: ['fruta', -2],
+    dorsal: [0.45, 0.64, 5],
+    finTone: ['fruta', 0],
+    anal: [0.6, 0.85, 3],
+    adipose: true,
+    scales: true,
+    lateral: true,
+    marks: spots('rocha-funda', -1, (_x, _y, p) => p.t > 0.78 && Math.abs(p.v - 0.48) < 0.24),
+  })
+
 const cascudo = (): Canvas =>
   fish({
     from: 3,
@@ -850,6 +961,11 @@ export const ICONS: readonly Icon[] = [
   ['peixe-pintado', 'Pintado', pintado],
   ['peixe-arraia', 'Arraia', arraia],
   ['peixe-pirarucu', 'Pirarucu', pirarucu],
+  ['peixe-jeju', 'Jeju', jeju],
+  ['peixe-piabanha', 'Piabanha', piabanha],
+  ['peixe-piranha', 'Piranha', piranha],
+  ['peixe-truta', 'Truta', truta],
+  ['peixe-piracanjuba', 'Piracanjuba', piracanjuba],
   ['isca-minhoca', 'Minhoca', minhoca],
   ['isca-massa', 'Massa de fubá', massa],
   ['isca-fruta', 'Isca de fruta', iscaFruta],

@@ -3,7 +3,8 @@ import type Phaser from 'phaser'
 import { ICONS_KEY } from '../constants/entry'
 import { BITE_CUE, BOBBER, CATCH_POP, FIGHT_VIEW, FISHING_TEXT } from '../constants/fishing'
 import { DEPTH } from '../constants/depth'
-import { UI_DEPTH } from '../constants/ui'
+import { StarReveal } from '../ui/StarReveal'
+import { FEEL, STAR_REVEAL, UI_DEPTH } from '../constants/ui'
 import type { ScreenPoint } from '../ui/kit/FlyingIcons'
 import { PaperLabel } from '../ui/kit/PaperLabel'
 import { iconFrame } from '../ui/icons'
@@ -33,6 +34,8 @@ export class FishingView {
   private tappedBeat?: Beat
   private readonly word: PaperLabel
   private readonly mark: PaperLabel
+  private readonly stars: StarReveal
+  private readonly escapeLabel: PaperLabel
   private readonly catchLabel: PaperLabel
   private readonly catchIcon: Phaser.GameObjects.Image
   private wordLeftMs = 0
@@ -53,6 +56,8 @@ export class FishingView {
       .setDepth(UI_DEPTH + 1)
     this.word = new PaperLabel(scene)
     this.mark = new PaperLabel(scene)
+    this.stars = new StarReveal(scene)
+    this.escapeLabel = new PaperLabel(scene)
     this.catchLabel = new PaperLabel(scene)
     this.catchIcon = scene.add
       .image(0, 0, ICONS_KEY)
@@ -60,6 +65,14 @@ export class FishingView {
       .setDepth(UI_DEPTH + 3)
       .setVisible(false)
     this.hide()
+  }
+
+  get feedback() {
+    return {
+      escapeText: this.escapeLabel.shownText,
+      leaping: this.escapeLabel.shownText !== null && this.catchIcon.visible,
+      stars: this.stars.shown,
+    }
   }
 
   /** The text under the landed fish while it shows, or null (scripted checks). */
@@ -92,14 +105,16 @@ export class FishingView {
    * The line in the water: floating (`bite` = 0) or pulled under by a bite (0-1). `biteAgeMs` is how long the fish
    * has been biting (null while it has not): splash rings spread from the bobber meanwhile.
    */
-  drawLine(timeMs: number, bite: number, biteAgeMs: number | null): void {
+  drawLine(timeMs: number, bite: number, biteAgeMs: number | null, strainAge?: number): void {
     const g = this.world.clear()
     const bob = Math.round(Math.sin((timeMs / BOBBER.bobMs) * Math.PI * 2) * BOBBER.bobPx)
     const twitch = bite > 0 && Math.floor(timeMs / BOBBER.twitchMs) % 2 === 0 ? 1 : 0
     const x = Math.round(this.bobber.x)
     const y = Math.round(this.bobber.y + bob + bite * BOBBER.dipPx + twitch)
     if (biteAgeMs !== null) this.drawSplash(g, biteAgeMs)
-    this.drawSaggingLine(g, x, y - BOBBER.radius, BOBBER.lineSagPx * (1 - bite))
+    const strain = strainAge === undefined ? 0 : Math.max(0, 1 - strainAge / BOBBER.strainMs)
+    const shake = Math.round(Math.sin(((strainAge ?? 0) / BOBBER.strainMs) * Math.PI * 4) * BOBBER.strainPx * strain)
+    this.drawSaggingLine(g, x, y - BOBBER.radius, BOBBER.lineSagPx * (1 - bite), shake, strain)
     const r = BOBBER.radius
     g.fillStyle(BOBBER.colours.outline).fillCircle(x, y, r + 1)
     g.fillStyle(BOBBER.colours.bottom).fillCircle(x, y, r)
@@ -209,11 +224,53 @@ export class FishingView {
     }
   }
 
+  /** A fought escape stays at the float and never flies into the bag. */
+  leap(iconId: string, label: string, splash: () => void, done: () => void): void {
+    const { cx, cy } = this.fightCentre()
+    const icon = this.catchIcon.setFrame(iconFrame(this.scene, iconId)).setPosition(cx, cy).setScale(1).setVisible(true)
+    this.escapeLabel.showAt(label, cx, Math.max(0, cy - CATCH_POP.leapHeight - FEEL.toastHeight - CATCH_POP.starLift))
+    const arc = { t: 0 }
+    this.scene.tweens.add({
+      targets: arc,
+      t: 1,
+      duration: CATCH_POP.leapMs,
+      onUpdate: () => {
+        const t = arc.t
+        icon.setPosition(
+          cx + Math.round(CATCH_POP.leapWidth * t),
+          cy - Math.round(4 * t * (1 - t) * CATCH_POP.leapHeight),
+        )
+      },
+      onComplete: () => {
+        icon.setVisible(false)
+        splash()
+        this.world.setVisible(true)
+        this.scene.tweens.add({
+          targets: { ms: 0 },
+          ms: BITE_CUE.ringPeriodMs,
+          duration: BITE_CUE.ringPeriodMs,
+          onUpdate: (_tween, target) => this.drawSplash(this.world.clear(), target.ms),
+          onComplete: () => this.showLine(false),
+        })
+        this.scene.time.delayedCall(CATCH_POP.holdMs, () => {
+          this.escapeLabel.hide()
+          done()
+        })
+      },
+    })
+  }
+
   /**
    * The landed fish rises from the bobber to just over the farmer's hat, held up and bigger, with its name and size above it; after a moment
    * it hides and `done` gets where it was (screen px) so it can fly on to the bag from there.
    */
-  popCatch(iconId: string, label: string, done: (from: ScreenPoint) => void): void {
+  popCatch(
+    iconId: string,
+    label: string,
+    done: (from: ScreenPoint) => void,
+    quality: number,
+    onStar: (i: number) => void,
+  ): void {
     const from = this.toScreen(this.bobber)
     const to = this.toScreen({ x: this.foot.x, y: this.foot.y - CATCH_POP.liftPx })
     const icon = this.catchIcon.setFrame(iconFrame(this.scene, iconId)).setPosition(from.x, from.y)
@@ -227,11 +284,17 @@ export class FishingView {
       duration: CATCH_POP.riseMs,
       ease: 'Back.easeOut',
       onComplete: () => {
+        const starY = to.y - CATCH_POP.starLift
         const above = this.toScreen({ x: this.foot.x, y: this.foot.y - CATCH_POP.labelLiftPx })
-        this.catchLabel.showAt(label, above.x, above.y)
+        const top = quality ? starY - STAR_REVEAL.rise - CATCH_POP.captionGap - FEEL.toastHeight : above.y
+        this.catchLabel.showAt(label, above.x, Math.max(0, top))
+        if (quality) this.stars.reveal(quality, { x: to.x, y: starY }, onStar)
       },
     })
-    this.scene.time.delayedCall(CATCH_POP.riseMs + CATCH_POP.holdMs, () => {
+    const hold = quality
+      ? (quality - 1) * STAR_REVEAL.everyMs + STAR_REVEAL.popMs + STAR_REVEAL.holdMs + STAR_REVEAL.leaveMs
+      : CATCH_POP.holdMs
+    this.scene.time.delayedCall(CATCH_POP.riseMs + hold, () => {
       icon.setVisible(false)
       this.catchLabel.hide()
       done(to)
@@ -270,10 +333,23 @@ export class FishingView {
   }
 
   /** The line from the rod's tip to (x, y), hanging `sag` px at its middle: a quadratic curve in straight pieces. */
-  private drawSaggingLine(g: Phaser.GameObjects.Graphics, x: number, y: number, sag: number): void {
-    const { x: x0, y: y0 } = this.hand
+  private drawSaggingLine(
+    g: Phaser.GameObjects.Graphics,
+    x: number,
+    y: number,
+    sag: number,
+    shake: number,
+    strain: number,
+  ): void {
+    const x0 = this.hand.x + Math.sign(x - this.hand.x) * Math.round(BOBBER.radius * strain)
+    const y0 = this.hand.y + Math.round(BOBBER.radius * strain)
+    if (strain > 0) {
+      // A loaded rod flexes beyond the baked tip towards the water.
+      g.lineStyle(BOBBER.strainPx, BOBBER.colours.outline).beginPath().moveTo(this.hand.x, this.hand.y)
+      g.lineTo(x0, this.hand.y).lineTo(x0, y0).strokePath()
+    }
     // The control point of a curve whose middle hangs `sag` below the chord's middle.
-    const cx = (x0 + x) / 2
+    const cx = (x0 + x) / 2 + 2 * shake
     const cy = (y0 + y) / 2 + sag * 2
     g.lineStyle(1, BOBBER.colours.line, BOBBER.lineAlpha)
     g.beginPath()

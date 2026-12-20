@@ -1,8 +1,8 @@
-import { FIGHT_KIND, type Fish } from './catalogue'
+import { FIGHT_KIND, rodOf, rodRank, type Fish, type Rod } from './catalogue'
 
 /**
  * The fishing fight, minigame C "Ritmo" (Lucas, 2026-12-07; docs/design/fishing-balance.md "Minigame: rhythm"): a ring
- * closes toward a circle, tap when it touches. One hook bar starts by the fish's stars, drains outside feints, rises on
+ * closes toward a circle, tap when it touches. One hook bar starts by the fish's difficulty, drains outside feints, rises on
  * a good tap and drops on a miss, a late beat or a tapped feint. Full: landed. Empty: the fish gets away.
  *
  * The fight is a pure function of the fish, a seed and the tap times, so the server replays exactly what the player
@@ -11,7 +11,7 @@ import { FIGHT_KIND, type Fish } from './catalogue'
  * Numbers are the prototype's first guess (docs/design/prototypes/pesca.html), tuned in play tests.
  */
 
-/** Tempo changes: chance per beat by stars (index = stars), spread per star, and the bounds of the tempo factor. */
+/** Tempo changes: chance per beat by difficulty (index = difficulty), spread per difficulty point, and the bounds of the tempo factor. */
 export const TEMPO_CHANGE_ODDS_BY_STARS: readonly number[] = [0, 0, 0.15, 0.25, 0.35, 0.45]
 export const TEMPO_SPREAD_PER_STAR = 0.12
 export const TEMPO_MIN = 0.55
@@ -25,7 +25,7 @@ export const NIBBLE_DOUBLE_BEAT = 0.45
 export const STRIKE_ODDS = 0.3
 export const STRIKE_PAUSE_MS: readonly [min: number, max: number] = [800, 1400]
 export const STRIKE_BEAT = 0.55
-/** Red rings test restraint. Jump fish specialise in them, other fish ease them in from two stars. */
+/** Red rings test restraint. Jump fish specialise in them, other fish ease them in from difficulty two. */
 export const FEINT_ODDS_BY_STARS: readonly number[] = [0, 0, 0.05, 0.07, 0.09, 0.1]
 export const FEINT_MIN_CLOSE_MS = 750
 export const JUMP_FEINT_ODDS = 0.25
@@ -36,7 +36,7 @@ export const VANISH_FROM_RING = 0.55
 export const HEAVY_DRIFT = 0.15
 export const HEAVY_SWELL_BEATS = 12
 
-/** The hook bar (0-1): start and drain per second by stars (index = stars). */
+/** The hook bar (0-1): start and drain per second by difficulty (index = difficulty). */
 export const HOOK_START_BY_STARS: readonly number[] = [0, 0.5, 0.45, 0.35, 0.3, 0.3]
 export const HOOK_DRAIN_PER_S_BY_STARS: readonly number[] = [0, 0.02, 0.03, 0.045, 0.055, 0.055]
 /** Feints and pauses only while the bar is this full (Lucas, 2026-12-07): no beat the player cannot win when low. */
@@ -51,6 +51,12 @@ export const HIT_GOOD = 0.12
 /** A fight that drags on this long is lost (a player tapping just enough to never end it). */
 export const MAX_FIGHT_MS = 120_000
 
+// Multipliers over the base difficulty. Use the same two-rank penalty for post-beta fish above it.
+const MISMATCH = [
+  { start: 1, drain: 1 },
+  { start: 0.8, drain: 2.8 },
+  { start: 0.7, drain: 3.1 },
+] as const
 const MS_PER_S = 1000
 
 export const FIGHT_STATE = { fighting: 'fighting', landed: 'landed', lost: 'lost' } as const
@@ -106,8 +112,19 @@ export class RhythmFight {
   state: FightState = FIGHT_STATE.fighting
   /** The hook bar, 0-1. */
   hook: number
-  /** No miss, no late beat, no tapped feint so far: a landed fish is a perfect catch. */
-  clean = true
+  private scored = 0
+  private missed = 0
+
+  get clean(): boolean {
+    return this.missed === 0
+  }
+
+  get care(): number {
+    return this.scored / Math.max(1, this.scored + this.missed)
+  }
+
+  readonly hits: number
+  readonly ranksAbove: number
   /** When the fight ended, or undefined while it goes on. */
   endMs: number | undefined
   beat: Beat
@@ -118,16 +135,20 @@ export class RhythmFight {
   private readonly startHook: number
   private readonly drainPerMs: number
 
-  /** `ring` is the rod's ring factor (wider ring = wider hit window). */
+  /** Match the species' own fight by default when testing a fish in isolation. */
   constructor(
     private readonly fish: Fish,
     seed: number,
-    private readonly ring = 1,
+    private readonly rod: Rod = rodOf(fish.rod),
   ) {
     this.random = seededRandom(seed)
-    this.startHook = HOOK_START_BY_STARS[fish.stars] ?? HOOK_START_BY_STARS[1]!
+    const gap = rodRank(fish.rod) - rodRank(rod.id)
+    this.ranksAbove = Math.max(0, gap)
+    this.hits = Math.max(3, fish.fight.hits + gap)
+    const penalty = MISMATCH[Math.min(this.ranksAbove, MISMATCH.length - 1)]!
+    this.startHook = HOOK_START_BY_STARS[fish.difficulty]! * penalty.start
     this.hook = this.startHook
-    this.drainPerMs = (HOOK_DRAIN_PER_S_BY_STARS[fish.stars] ?? 0) / MS_PER_S
+    this.drainPerMs = (HOOK_DRAIN_PER_S_BY_STARS[fish.difficulty]! * penalty.drain) / MS_PER_S
     this.beat = this.nextBeat(0, 0)
   }
 
@@ -144,7 +165,7 @@ export class RhythmFight {
 
   /** What a perfect tap adds: fills the rest of the bar in the fish's hits, plus one beat's drain. */
   get perfectGain(): number {
-    return (1 - this.startHook) / this.fish.fight.hits + this.drainPerMs * this.fish.fight.beatS * MS_PER_S
+    return (1 - this.startHook) / this.hits + this.drainPerMs * this.fish.fight.beatS * MS_PER_S
   }
 
   /** Runs the clock to `timeMs`: the bar drains and rings that close untapped count as late. */
@@ -156,7 +177,7 @@ export class RhythmFight {
       if (!this.drain(next)) return
       if (next < beatEnd) break
       if (!this.tapped && !this.beat.feint) {
-        this.clean = false
+        this.missed++
         if (!this.changeHook(-HOOK_MISS, next)) return
       }
       this.beat = this.nextBeat(this.beat.index + 1, beatEnd)
@@ -172,20 +193,22 @@ export class RhythmFight {
     if (ring === null) return TAP_RESULT.ignored
     this.tapped = true
     if (this.beat.feint) {
-      this.clean = false
+      this.missed++
       this.changeHook(-HOOK_MISS, timeMs)
       return TAP_RESULT.feint
     }
-    const off = Math.abs(ring - RING_TARGET) / this.ring
+    const off = Math.abs(ring - RING_TARGET) / this.rod.ring
     if (off < HIT_PERFECT) {
+      this.scored++
       this.changeHook(this.perfectGain, timeMs)
       return TAP_RESULT.perfect
     }
     if (off < HIT_GOOD) {
+      this.scored++
       this.changeHook(this.perfectGain * HOOK_GOOD_SHARE, timeMs)
       return TAP_RESULT.good
     }
-    this.clean = false
+    this.missed++
     this.changeHook(-HOOK_MISS, timeMs)
     return TAP_RESULT.miss
   }
@@ -219,12 +242,12 @@ export class RhythmFight {
 
   /** Rolls the next ring. The order of rolls is part of the rule: changing it changes every replay. */
   private nextBeat(index: number, startMs: number): Beat {
-    const { kind, stars, fight } = this.fish
+    const { kind, difficulty, fight } = this.fish
     this.tapped = false
     const fair = this.hook >= FEINT_MIN_HOOK
     let cue = false
-    if (this.random() < (TEMPO_CHANGE_ODDS_BY_STARS[stars] ?? 0)) {
-      const spread = TEMPO_SPREAD_PER_STAR * stars
+    if (this.random() < (TEMPO_CHANGE_ODDS_BY_STARS[difficulty] ?? 0)) {
+      const spread = TEMPO_SPREAD_PER_STAR * difficulty
       const next = Math.max(TEMPO_MIN, Math.min(TEMPO_MAX, 1 + (this.random() * 2 - 1) * spread))
       cue = Math.abs(next - this.tempo) > TEMPO_CUE_STEP
       this.tempo = next
@@ -244,7 +267,7 @@ export class RhythmFight {
     }
     const vanish = kind === FIGHT_KIND.vanish && this.random() < VANISH_ODDS
     const closeMs = Math.round(beat * MS_PER_S)
-    const odds = kind === FIGHT_KIND.jump ? JUMP_FEINT_ODDS : (FEINT_ODDS_BY_STARS[stars] ?? 0)
+    const odds = kind === FIGHT_KIND.jump ? JUMP_FEINT_ODDS : (FEINT_ODDS_BY_STARS[difficulty] ?? 0)
     // Give every red ring a normal lead-in and keep it clear of the fish's other tricks.
     const feint =
       fair &&
@@ -264,25 +287,31 @@ export class RhythmFight {
 export interface FightResult {
   landed: boolean
   perfect: boolean
+  care: number
   /** When the fight ended, ms after the hook. */
   endMs: number
 }
 
 /** Plays a fight from its taps (ms after the hook, in order) to its end. */
-export function replayFight(fish: Fish, seed: number, taps: readonly number[], ring = 1): FightResult {
-  const fight = new RhythmFight(fish, seed, ring)
+export function replayFight(
+  fish: Fish,
+  seed: number,
+  taps: readonly number[],
+  rod: Rod = rodOf(fish.rod),
+): FightResult {
+  const fight = new RhythmFight(fish, seed, rod)
   for (const t of taps) {
     if (fight.state !== FIGHT_STATE.fighting) break
     fight.tap(t)
   }
   fight.advanceTo(MAX_FIGHT_MS)
   const landed = fight.state === FIGHT_STATE.landed
-  return { landed, perfect: landed && fight.clean, endMs: fight.endMs ?? MAX_FIGHT_MS }
+  return { landed, perfect: landed && fight.clean, care: fight.care, endMs: fight.endMs ?? MAX_FIGHT_MS }
 }
 
 /** The tap times that hit every scoring ring at its target (tests, sims and the e2e "perfect player"). */
-export function perfectTaps(fish: Fish, seed: number, ring = 1): number[] {
-  const fight = new RhythmFight(fish, seed, ring)
+export function perfectTaps(fish: Fish, seed: number, rod: Rod = rodOf(fish.rod)): number[] {
+  const fight = new RhythmFight(fish, seed, rod)
   const taps: number[] = []
   while (fight.state === FIGHT_STATE.fighting) {
     const { startMs, gapMs, closeMs, feint } = fight.beat

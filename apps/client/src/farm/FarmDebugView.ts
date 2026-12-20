@@ -232,6 +232,9 @@ export class FarmDebugView {
     bank: { u: number; v: number } | null
     msToTarget: number | null
     catchText: string | null
+    escapeText: string | null
+    leaping: boolean
+    stars: number
   } {
     const { map, player, fishing, store, session } = this.parts()
     // The water nearest the farmer (where a cast from here would land), and the bank to stand on for it.
@@ -245,6 +248,7 @@ export class FarmDebugView {
       bank: bank ? { u: bank.x, v: bank.y } : null,
       msToTarget: fishing?.msToTarget() ?? null,
       catchText: fishing?.catchText ?? null,
+      ...(fishing?.feedback ?? { escapeText: null, leaping: false, stars: 0 }),
     }
   }
 }
