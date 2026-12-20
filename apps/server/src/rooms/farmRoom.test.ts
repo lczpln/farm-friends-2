@@ -382,6 +382,53 @@ describe('farm room', () => {
     await visitor.leave()
     await room.leave()
   })
+
+  it('sleeps only on the mat, keeps the boosted rate offline and settles before waking', async () => {
+    const lu = await newFarmer('LuaSono', 'Sítio Lua Sono')
+    const doc = store.getPlayer(lu.id)!
+    doc.location = { mapId: INTERIOR_MAP.house, x: 2.5, y: 5.5 }
+    const outside = await joinRoom(lu.cookie)
+    const denied = inbox<RefusedMessage>(outside, FARM_MSG.refused)
+    outside.send(FARM_MSG.command, { seq: 1, command: { type: 'deitar' } })
+    expect(await denied.next()).toMatchObject({ seq: 1, refusal: PLACE_REFUSAL.tooFar })
+    await outside.leave()
+    doc.location = { mapId: INTERIOR_MAP.house, x: 1.5, y: 2.5 }
+    const room = await joinRoom(lu.cookie)
+    const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
+    room.send(FARM_MSG.command, { seq: 1, command: { type: 'acordar' } })
+    expect(await refused.next()).toMatchObject({ seq: 1 })
+    Object.assign(doc.energy, { current: 5, updatedAt: Date.now() + clockShiftMs - 600000 })
+    room.send(FARM_MSG.command, { seq: 2, command: { type: 'deitar' } })
+    await until(() => !!doc.energy.sleep)
+    expect(doc.energy.current).toBeCloseTo(10, 1)
+    for (const [seq, type] of [
+      [3, 'deitar'],
+      [4, 'refill'],
+    ] as const) {
+      room.send(FARM_MSG.command, { seq, command: { type } })
+      expect(await refused.next()).toMatchObject({ seq })
+    }
+    await room.leave()
+    clockShiftMs += 600000
+    try {
+      const back = await joinRoom(lu.cookie)
+      expect(doc.energy.sleep?.bedTier).toBe(0)
+      await until(() => stateOf(back).farmers?.get(back.sessionId)?.area === INTERIOR_MAP.house)
+      const correction = inbox<{ x: number; y: number }>(back, FARM_MSG.correct)
+      back.send(FARM_MSG.move, { x: 1.5, y: 2.75, facing: 'down', moving: true })
+      expect(await correction.next()).toEqual({ x: 1.5, y: 2.5 })
+      const applied = inbox<AppliedCommand>(back, FARM_MSG.applied)
+      back.send(FARM_MSG.command, { seq: 1, command: { type: 'readNote' } })
+      expect(await applied.next()).toMatchObject({ seq: 1 })
+      back.send(FARM_MSG.command, { seq: 2, command: { type: 'acordar' } })
+      await until(() => !doc.energy.sleep)
+      expect(doc.energy.current).toBeCloseTo(21, 1)
+      await back.leave()
+    } finally {
+      clockShiftMs -= 600000
+    }
+  })
+
   it('keeps the bedroom walk inside its grid, resumes there and walks back out through the sill', async () => {
     const lu = await newFarmer('LuCasa', 'Sítio da Lu Casa')
     const doc = store.getPlayer(lu.id)!

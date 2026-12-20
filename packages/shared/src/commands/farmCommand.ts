@@ -31,6 +31,9 @@ export const FARM_COMMAND = {
   plantTree: 'plantTree',
   /** Pays the garden gate's sign for the next fence step (#139): the fence grows one row or column. */
   growGarden: 'growGarden',
+  /** Change the rate at the instant the farmer lies down or gets up. */
+  deitar: 'deitar',
+  acordar: 'acordar',
   /** The player read Danilo's note about the last midnight's payout. */
   readNote: 'readNote',
   /** "Pular" on Tio Cedinho's first-day tour (#137): the tour ends for good. */
@@ -241,6 +244,8 @@ export type PlayerCommand =
   | CutCommand
   | PlantTreeCommand
   | GrowGardenCommand
+  | { type: typeof FARM_COMMAND.deitar }
+  | { type: typeof FARM_COMMAND.acordar }
   | ReadNoteCommand
   | { type: typeof FARM_COMMAND.claimOrder; id: string; itemId?: string }
   | SkipTourCommand
@@ -328,6 +333,8 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
       return isPieceId(raw.pieceId) ? { type: raw.type, pieceId: raw.pieceId } : null
     case FARM_COMMAND.plantTree:
       return isCell(raw.u) && isCell(raw.v) ? { type: raw.type, u: raw.u, v: raw.v } : null
+    case FARM_COMMAND.deitar:
+    case FARM_COMMAND.acordar:
     case FARM_COMMAND.readNote:
     case FARM_COMMAND.readThefts:
     case FARM_COMMAND.readForge:

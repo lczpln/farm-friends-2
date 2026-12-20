@@ -86,6 +86,12 @@ export function checkPlace(
   signFoot?: SignFoot,
 ): PlaceRefusal | null {
   switch (command.type) {
+    case FARM_COMMAND.deitar:
+      return map.zones.some((zone) => zone.name === 'cama' && isPointInPolygon(farmer.x, farmer.y, zone.area))
+        ? null
+        : PLACE_REFUSAL.tooFar
+    case FARM_COMMAND.acordar:
+      return null
     case FARM_COMMAND.till:
     case FARM_COMMAND.plant:
     case FARM_COMMAND.water:

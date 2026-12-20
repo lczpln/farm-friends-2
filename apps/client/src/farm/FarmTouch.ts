@@ -316,6 +316,8 @@ export class FarmTouch {
       return
     }
     this.putToolDown()
+    if (choice.action === ACTION.sleep || choice.action === ACTION.wake)
+      return p.interior?.rest(choice.action === ACTION.sleep)
     if (choice.action === ACTION.enter) return p.interior?.walkThrough()
     if (choice.action === ACTION.move && choice.pieceId !== undefined) return p.move(choice.pieceId)
     p.audio.play(SOUND.tap)

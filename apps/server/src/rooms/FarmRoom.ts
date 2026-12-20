@@ -390,6 +390,11 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       }
     }
     const grid = farmer.area === INTERIOR_MAP.house ? this.deps.maps.bedroom.collision : this.collision
+    if (farmer.owner && this.farm.doc.energy.sleep) {
+      if (isRecord(message) && (message.x !== farmer.x || message.y !== farmer.y))
+        client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
+      return
+    }
     const result = applyMove(farmer, message, grid, client.userData!.steps, this.deps.now())
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
     if (result === 'moved' && farmer.area === INTERIOR_MAP.house) {
@@ -425,6 +430,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       } satisfies EnterReply)
     if (
       typeof target === 'string' ||
+      this.farm.doc.energy.sleep ||
       !target.door.interior ||
       this.state.arrumando ||
       !this.isCurrentOwner(client) ||
@@ -478,8 +484,15 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     }
     seat.lastSeq = message.seq
     if (
+      (parsed.type === FARM_COMMAND.deitar || parsed.type === FARM_COMMAND.acordar) &&
+      farmer.area !== INTERIOR_MAP.house
+    )
+      return this.refuse(client, message.seq, PLACE_REFUSAL.tooFar)
+    if (
       farmer.area !== MAP_ID.farm &&
       ![
+        FARM_COMMAND.deitar,
+        FARM_COMMAND.acordar,
         FARM_COMMAND.readNote,
         FARM_COMMAND.readForge,
         FARM_COMMAND.readThefts,

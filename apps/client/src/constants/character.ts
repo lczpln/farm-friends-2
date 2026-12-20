@@ -31,6 +31,8 @@ export type { CharacterBody, CharacterTone as SkinTone }
  * (critique 01) hold their tool only while they play: the hoe in `arar`, the can in `regar`.
  */
 export const CHARACTER_CYCLE = {
+  lieDown: 'deitar',
+  wake: 'acordar',
   idle: 'idle',
   walk: 'walk',
   till: 'arar',

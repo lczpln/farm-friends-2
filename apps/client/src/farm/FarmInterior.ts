@@ -32,6 +32,7 @@ import { depthOfPiece } from '../world/depth'
 import { pieceCoversPoint } from '../world/pieceOpacity'
 import { addPieceImage } from '../world/PieceLayer'
 import type { WorldWalker } from '../world/WorldWalker'
+import { FarmSleep } from './FarmSleep'
 import type { FarmSession } from './FarmSession'
 
 const ROOM_DEPTH = LIGHT_MAP_DEPTH - 1000
@@ -40,6 +41,7 @@ const ROOM_WIDTH_PX = 416
 
 /** The room covers the yard and its weather, below bubbles and HUD. Both use the same walking player. */
 export class FarmInterior {
+  private readonly bed: FarmSleep
   private readonly bedroom: GameMap
   private readonly door: Phaser.GameObjects.Image
   private readonly sill: Phaser.GameObjects.Image
@@ -104,6 +106,7 @@ export class FarmInterior {
     }
     // The rim renders just below its sprite. Keep it above the floor even along the sill's shared edge.
     this.sill = [...this.originals.keys()].find((p) => p.name === 'quarto-soleira')!.setDepth(ROOM_DEPTH + 3)
+    this.bed = new FarmSleep(scene, player, session, bubbles, audio, [...this.originals.keys()])
     audio.load([SOUND.doorOpen, SOUND.doorClose])
     onRoomMessage<EnterReply>(room, TRAVEL_MSG.entered, (r) => this.entered(r))
     const location = session.store.doc.location
@@ -126,7 +129,9 @@ export class FarmInterior {
     tile = vec2(tile.x / this.scale, tile.y / this.scale)
     const door = doorAt(this.inside ? this.bedroom : this.yard, tile)
     if (!this.inside && !pieceCoversPoint(this.door, worldX, worldY) && !door?.interior) return false
+    if (this.inside && this.bed.skip()) return true
     if (this.bubbles.isOpen) this.bubbles.close()
+    else if (this.inside && (this.resting || this.bed.hit(worldX, worldY))) this.bed.show()
     else if (door?.interior || !this.inside) this.showDoor()
     else if (tile.x >= 0 && tile.y >= 0 && tile.x < this.bedroom.widthTiles && tile.y < this.bedroom.heightTiles - 1)
       this.bubbles.show({
@@ -138,7 +143,23 @@ export class FarmInterior {
     return true
   }
 
+  get changingPose() {
+    return this.bed.animating
+  }
+
+  get resting() {
+    return this.inside && this.bed.resting
+  }
+
+  rest(sleep: boolean) {
+    if (!sleep) return this.bed.change(false)
+    const { x, y } = this.bed.side
+    if (Math.hypot(x - this.player.position.x, y - this.player.position.y) < 0.1) this.bed.change(true)
+    else this.walk(x, y, () => this.bed.change(true))
+  }
+
   showDoor() {
+    if (this.resting) return this.bed.show()
     const door = this.passage
     const tile = doorCentre(door)
     const anchor = tileToWorld(tile.x * this.scale, tile.y * this.scale, vec2())
@@ -253,12 +274,13 @@ export class FarmInterior {
     }
     const { x, y } = this.player.sprite
     this.player.setRaised(ROOM_DEPTH + 10 + y / this.scale)
-    this.foot.setPosition(x, y)
     // Follow within the room, keeping its sill and furniture on screen even on phones.
     const dx = Math.min(32, Math.max(0, camera.width / 2 - (ROOM_WIDTH_PX / 2) * this.scale))
     camera.setScroll(
       Math.round(Math.max(-dx, Math.min(dx, camera.scrollX + camera.width / 2)) - camera.width / 2),
       Math.round(60 * this.scale - camera.height / 2),
     )
+    this.bed.update()
+    this.foot.setPosition(x, y).setVisible(!this.bed.covered)
   }
 }
