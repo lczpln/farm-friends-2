@@ -66,6 +66,10 @@ export class SunRays {
     })
   }
 
+  move(x: number, y: number): void {
+    this.image.setPosition(x, y)
+  }
+
   /** Fades away and stops turning. */
   close(): void {
     if (!this.image.visible) return
