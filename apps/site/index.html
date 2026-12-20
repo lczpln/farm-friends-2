@@ -9,116 +9,125 @@
       content="Herde um sítio largado do Tio Cedinho e faça ele florescer: plante, regue, conserte e visite os amigos. Jogo de fazenda em pixel art, de graça no celular."
     />
     <meta name="theme-color" content="#909e4d" />
-    <link rel="icon" href="/arte/bioma-campo.png" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <header class="tela" id="tela">
-      <div class="cena" id="cena" aria-hidden="true"></div>
-      <div class="topo">
-        <h1><img id="logo" class="logo" src="/arte/logo.png" alt="Farm Friends" /></h1>
-        <div class="selo" id="selo">
-          <img src="/arte/hud-chip-largo.png" alt="" data-arte data-max="1" data-fit="0.9" />
-          <span class="sr-only">Versão beta</span>
+    <header>
+      <div class="vista">
+        <div class="sitio">
+          <img width="960" height="540" alt="" src="/arte/site-panorama.png" /><button
+            type="button"
+            id="hen"
+            aria-label="Chamar a galinha"
+          >
+            <canvas width="51" height="42"></canvas><b aria-hidden="true">Có!</b>
+          </button>
         </div>
       </div>
-      <div class="convite" id="convite">
-        <div class="papel">
-          <p class="chamada">Herde um sítio largado e faça ele florescer, junto com a família e os amigos.</p>
-          <a class="botao respira" href="/jogar/" data-jogar>
-            <img src="/arte/site-botao-jogar.png" alt="Jogar agora" data-arte data-fit="0.9" data-max="2" />
-          </a>
-          <p class="nota">De graça, no navegador do celular. É só entrar com a conta Google.</p>
+      <div class="hero">
+        <div class="marca">
+          <h1><img src="%GAME_LOGO%" width="324" height="136" alt="Farm Friends" /></h1>
+          <div class="sign"><span data-type>Versão de teste</span></div>
         </div>
+        <div class="invite">
+          <h2 data-type>Seu sítio, sua turma</h2>
+          <p>Tio Cedinho te deixou um sítio. Plante milho, pesque no rio e chame os amigos pro mutirão.</p>
+          <a class="play" href="/jogar/" data-jogar
+            ><img src="/arte/site-botao-jogar.png" width="240" height="44" alt="Jogar agora"
+          /></a>
+          <small>Grátis no navegador · Entre com o Google</small>
+        </div>
+        <nav>
+          <a class="story" href="#historia"
+            ><span aria-hidden="true" class="icon" data-icone="carta"></span> A história</a
+          ><a class="wiki" href="/wiki/"
+            ><span aria-hidden="true" class="icon" data-icone="livro-ouro"></span> Wiki do sítio</a
+          >
+        </nav>
       </div>
-      <a class="mais" href="#historia" aria-label="Saiba mais"><span class="saiba" id="saiba"></span></a>
     </header>
-
-    <main>
-      <section class="secao" aria-labelledby="historia">
-        <h2 id="historia">
-          <img
-            src="/arte/site-faixa-historia.png"
-            alt="A história"
-            class="faixa"
-            data-arte
-            data-fit="0.95"
-            data-max="2"
-          />
-        </h2>
-        <div class="papel">
-          <p>Tio Cedinho cansou da lida. Mudou pra vila e repartiu o sítio velho entre os sobrinhos.</p>
-          <p>O seu pedaço está largado: mato alto, cerca caída, poço entupido. Mas a terra é boa, uai.</p>
-          <p>E ninguém explica por que a vila parou de fazer a Festa da Colheita...</p>
+    <main id="historia">
+      <section class="letter">
+        <div class="spread">
+          <div class="message">
+            <div class="eyebrow">
+              <span aria-hidden="true" class="icon" data-icone="carta"></span> Uma carta de Tio Cedinho
+            </div>
+            <h2 data-type data-ink>O sítio é seu!</h2>
+            <p>Cansei da lida e vim morar na vila. Reparti o sítio entre vocês, meus sobrinhos.</p>
+            <p>A cerca caiu, o poço entupiu e o mato tomou conta. Mas a terra é boa, uai!</p>
+            <p>Quando vier à vila, pergunte por que a gente parou de fazer a Festa da Colheita…</p>
+            <div class="signature" data-type data-ink data-size="1.5">Um abraço, Tio Cedinho</div>
+          </div>
+          <figure>
+            <div class="compare">
+              <img src="%OLD_FARM%" alt="O sítio abandonado, com mato alto e cerca caída" />
+              <img class="restored" src="/arte/titulo-sitio.png" alt="O sítio recuperado, com poço e cerca nova" />
+              <div class="before" data-type>Antes</div>
+              <div class="after" data-type>Depois</div>
+              <div class="slider-line">
+                <span
+                  ><span aria-hidden="true" class="icon" data-icone="seta-esquerda"></span
+                  ><span aria-hidden="true" class="icon" data-icone="seta-direita"></span
+                ></span>
+              </div>
+              <input type="range" min="0" max="100" value="37" aria-label="Comparar o sítio antes e depois" />
+            </div>
+            <figcaption>Arraste a divisão pra ver o que muda no sítio.</figcaption>
+          </figure>
         </div>
       </section>
-
-      <section class="secao" aria-labelledby="biomas">
-        <h2 id="biomas">
-          <img
-            src="/arte/site-faixa-biomas.png"
-            alt="Qual vai ser o seu chão?"
-            class="faixa"
-            data-arte
-            data-fit="0.95"
-            data-max="2"
-          />
-        </h2>
-        <p class="papel intro">
-          Cada sítio cai num chão sorteado, e ele é seu pra sempre. Cada um tem o seu lado bom e o seu desafio.
-        </p>
-        <ul id="biomas-lista" class="biomas"></ul>
-        <template id="bioma-cartao">
-          <li class="bioma papel" tabindex="0" role="button" aria-expanded="false">
-            <img data-campo="figura" data-arte data-max="1" alt="" />
-            <h3 class="nome" data-campo="nome"></h3>
-            <p class="vantagem">
-              <span class="mais-menos" aria-hidden="true">+</span><span data-campo="vantagem"></span>
-            </p>
-            <p class="desafio">
-              <span class="mais-menos" aria-hidden="true">−</span><span data-campo="desafio"></span>
-            </p>
-            <div class="fala" data-campo="fala" aria-live="polite">
-              <b>Tio Cedinho</b><span data-campo="fala-texto"></span>
-            </div>
+      <section class="steps">
+        <h2 data-type>Da roça à vila</h2>
+        <ul>
+          <li>
+            <span aria-hidden="true" class="icon" data-icone="enxada"></span>
+            <h3>Prepare a terra</h3>
+            <p>Roce o mato e abra os primeiros canteiros.</p>
           </li>
-        </template>
-        <p class="dica">Toque num chão pra ouvir o Tio.</p>
+          <li>
+            <span aria-hidden="true" class="icon" data-icone="regador"></span>
+            <h3>Cuide da horta</h3>
+            <p>Plante e regue todo dia. Quando chove, o céu ajuda.</p>
+          </li>
+          <li>
+            <span aria-hidden="true" class="icon" data-icone="cesta"></span>
+            <h3>Venda na feira</h3>
+            <p>Leve a colheita à vila e junte réis para os reparos.</p>
+          </li>
+          <li>
+            <span aria-hidden="true" class="icon" data-icone="amigos"></span>
+            <h3>Faça um mutirão</h3>
+            <p>Visite a turma e dê uma mão nas obras dos amigos.</p>
+          </li>
+        </ul>
       </section>
-
-      <section class="secao" aria-labelledby="como">
-        <h2 id="como">
-          <img
-            src="/arte/site-faixa-como.png"
-            alt="Como se joga"
-            class="faixa"
-            data-arte
-            data-fit="0.95"
-            data-max="2"
-          />
-        </h2>
-        <ol class="papel passos">
-          <li><span class="icone" data-icone="enxada"></span>Roce o mato e prepare a terra.</li>
-          <li><span class="icone" data-icone="regador"></span>Plante e regue. A chuva também ajuda.</li>
-          <li><span class="icone" data-icone="cesta"></span>Colha e venda na feira da vila.</li>
-          <li><span class="icone" data-icone="machado"></span>Conserte o sítio: cada reparo traz novidade.</li>
-          <li><span class="icone" data-icone="amigos"></span>Chame os amigos pro mutirão. E fique de olho na horta!</li>
-        </ol>
-      </section>
-
-      <section class="secao fim">
-        <div class="papel">
-          <h3>O sítio tá esperando por você.</h3>
-          <a class="botao" href="/jogar/" data-jogar>
-            <img src="/arte/site-botao-jogar.png" alt="Jogar agora" data-arte data-fit="0.9" data-max="2" />
-          </a>
+      <section class="land">
+        <h2 data-type data-ink>Qual vai ser o seu chão?</h2>
+        <p>O jogo sorteia um dos quatro biomas no começo. Esse será o seu chão pra sempre.</p>
+        <div role="tablist" aria-label="Conheça os biomas"></div>
+        <div class="spread" role="tabpanel" id="bioma" tabindex="0">
+          <div class="biome-view"><img alt="" /></div>
+          <div class="readings" aria-live="polite">
+            <h3></h3>
+            <p><b>Vantagem</b><span id="plus"></span></p>
+            <p><b>Desafio</b><span id="minus"></span></p>
+            <blockquote><span id="uncle"></span><cite>Tio Cedinho</cite></blockquote>
+          </div>
         </div>
       </section>
     </main>
-
-    <footer class="rodape">
-      Farm Friends. Feito com carinho, pixel por pixel.
-      <small><a href="/wiki/">Wiki do jogo</a></small>
+    <footer>
+      <div class="outro">
+        <h2 data-type>A turma te espera!</h2>
+        <a class="play" href="/jogar/" data-jogar
+          ><img src="/arte/site-botao-jogar.png" width="240" height="44" alt="Jogar agora"
+        /></a>
+        <small>Grátis no navegador · Entre com o Google</small
+        ><a class="wiki" href="/wiki/"
+          ><span aria-hidden="true" class="icon" data-icone="livro-ouro"></span> Wiki do sítio</a
+        >
+      </div>
     </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>

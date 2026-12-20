@@ -42,7 +42,12 @@ function loadFont(font: string): Promise<LoadedFont> {
 }
 
 /** The glyph drawing rule of the font's json: pen on the baseline, each rect at pen + xoffset, base + yoffset. */
-export async function drawText(font: keyof typeof FONT, text: string, scale = 1): Promise<HTMLCanvasElement> {
+export async function drawText(
+  font: keyof typeof FONT,
+  text: string,
+  scale = 1,
+  padded = false,
+): Promise<HTMLCanvasElement> {
   const { info, image } = await loadFont(FONT[font])
   const glyphs = [...text].flatMap((char) => {
     const glyph = info.chars[char] ?? info.chars['?'] ?? info.chars[' ']
@@ -60,9 +65,10 @@ export async function drawText(font: keyof typeof FONT, text: string, scale = 1)
     right = Math.max(right, at + glyph.xoffset + glyph.w)
     return at
   })
-  const left = Math.min(0, ...glyphs.map((glyph, i) => (pens[i] ?? 0) + glyph.xoffset))
+  // The landing page keeps a pixel around the advances, including the HUD font’s negative bearings.
+  const left = padded ? -1 : Math.min(0, ...glyphs.map((glyph, i) => (pens[i] ?? 0) + glyph.xoffset))
   const canvas = document.createElement('canvas')
-  canvas.width = Math.max(1, right - left)
+  canvas.width = Math.max(1, padded ? pen + 2 : right - left)
   canvas.height = Math.max(1, bottom - top)
   const context = canvas.getContext('2d')
   if (!context) throw new Error('no 2d canvas')
@@ -82,7 +88,7 @@ export async function drawText(font: keyof typeof FONT, text: string, scale = 1)
       )
   })
   canvas.style.width = `${canvas.width * scale}px`
-  canvas.style.height = `${canvas.height * scale}px`
+  if (!padded) canvas.style.height = `${canvas.height * scale}px`
   canvas.setAttribute('aria-hidden', 'true')
   return canvas
 }

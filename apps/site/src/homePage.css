@@ -1,0 +1,445 @@
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  --cacau: #361d16;
+  --creme: #fff1cf;
+  --lima: #f9cb63;
+  --mato: #293c20;
+  --campo: #909e4d;
+  --terra: #924a27;
+  margin: 0;
+  font:
+    600 18px/1.48 ui-rounded,
+    'Trebuchet MS',
+    system-ui,
+    sans-serif;
+  color: var(--cacau);
+  background: var(--creme);
+}
+h1,
+h2,
+h3,
+p,
+figure,
+blockquote {
+  margin: 0;
+}
+button,
+a,
+input {
+  touch-action: manipulation;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 4px solid var(--lima);
+  outline-offset: 5px;
+}
+img,
+canvas,
+.icon,
+.sign,
+.sitio {
+  display: block;
+  image-rendering: pixelated;
+}
+img {
+  width: 100%;
+  height: auto;
+}
+canvas {
+  max-width: 100%;
+  height: auto;
+}
+.icon {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  background: url('/arte/icones.png') no-repeat;
+  background-position: calc(-1px * var(--icon-x)) calc(-1px * var(--icon-y));
+}
+[data-type] {
+  display: grid;
+  place-items: center;
+}
+.play {
+  display: block;
+  position: relative;
+  width: min(400px, 87%);
+  margin: 12px auto 0;
+  filter: drop-shadow(0 5px 0 #341508a6);
+  transition: transform 0.1s steps(2);
+  overflow: hidden;
+}
+.play:hover {
+  transform: translateY(-4px);
+}
+.play:active {
+  transform: translateY(3px);
+}
+.play:after {
+  position: absolute;
+  content: '';
+  inset: 0;
+  background: linear-gradient(115deg, transparent 40%, #fff5c85c 50%, transparent 60%) 140% 0/300% 100%;
+  animation: glow 5s linear infinite;
+}
+@keyframes glow {
+  0%,
+  75% {
+    background-position: 140% 0;
+  }
+  96%,
+  100% {
+    background-position: -40% 0;
+  }
+}
+small {
+  font:
+    600 15px/1.5 system-ui,
+    sans-serif;
+}
+[hidden] {
+  display: none !important;
+}
+main,
+footer {
+  position: relative;
+}
+section {
+  padding: 82px max(6vw, 28px);
+}
+.spread {
+  max-width: 1160px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 42% 51%;
+  justify-content: space-between;
+  align-items: center;
+}
+.letter,
+.land {
+  background: #ffe0b9;
+  isolation: isolate;
+  position: relative;
+}
+.letter:before,
+.land:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('../../client/public/assets/atelier/cenas/hud-bolsa-papel-3.png') center/110% 112%;
+  image-rendering: pixelated;
+  opacity: 0.62;
+}
+.letter {
+  border-top: 10px solid #884522;
+  box-shadow:
+    inset 0 4px #552714,
+    0 -3px #391b0c;
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 750;
+  color: #793618;
+}
+.message h2 {
+  margin: 17px 0 28px;
+  justify-items: start;
+}
+.message p {
+  font-size: clamp(17px, 1.45vw, 20px);
+  font-weight: 550;
+  margin: 0 0 14px;
+  max-width: 42ch;
+}
+.signature {
+  margin-top: 26px;
+  justify-items: start;
+}
+/* Both scenes use the same 432 x 800 camera. Reveal rows 200 to 624 in the comparison. */
+.compare,
+.biome-view {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    0 0 0 4px var(--cacau),
+    0 0 0 11px #a65527,
+    0 0 0 14px #592617,
+    0 8px 0 14px #733c1833;
+  border-radius: 2px;
+}
+.letter figure {
+  width: min(100%, 530px);
+  justify-self: center;
+}
+.compare {
+  --split: 37%;
+  aspect-ratio: 432/424;
+  background: var(--campo);
+}
+.compare > img {
+  position: absolute;
+  inset: auto 0;
+  top: -47.17%;
+}
+.compare .restored {
+  clip-path: inset(0 0 0 var(--split));
+}
+.before,
+.after {
+  position: absolute;
+  top: 14px;
+  background: #37180fbc;
+  padding: 10px 14px;
+  border-radius: 3px;
+}
+.before {
+  left: 14px;
+}
+.after {
+  right: 14px;
+}
+.slider-line {
+  position: absolute;
+  left: var(--split);
+  top: 0;
+  height: 100%;
+  width: 4px;
+  transform: translateX(-50%);
+  background: #fff4d7;
+  box-shadow:
+    2px 0 #52280f75,
+    -2px 0 #52280f75;
+}
+.slider-line > span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  padding: 4px 0;
+  background: url('../../client/public/assets/atelier/cenas/hud-placa-bioma.png') center/100% 100%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px #51261488);
+}
+.compare input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.compare:focus-within .slider-line > span {
+  outline: 4px solid var(--lima);
+}
+figcaption {
+  text-align: center;
+  margin-top: 32px;
+  font-size: 15px;
+  color: #67371b;
+}
+.compare {
+  touch-action: pan-y pinch-zoom;
+  cursor: ew-resize;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.compare img {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.steps {
+  color: var(--creme);
+  background: #344927;
+  border-block: 5px solid #26351e;
+  box-shadow:
+    inset 0 3px #596936,
+    inset 0 -3px #596936;
+  padding-block: 60px 68px;
+}
+.steps ul {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 0;
+  margin: 42px auto 0;
+  list-style: none;
+  max-width: 1160px;
+  text-align: center;
+}
+.steps li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+.steps li:not(:last-child):after {
+  position: absolute;
+  content: '';
+  left: 68%;
+  width: 64%;
+  top: 30px;
+  border-top: 4px dotted #d8c68b75;
+}
+.steps .icon {
+  transform: scale(2);
+  filter: drop-shadow(0 2px #16200e66);
+  margin: 16px 0 32px;
+}
+.steps h3 {
+  font-size: 22px;
+  color: var(--lima);
+  margin-bottom: 4px;
+}
+.steps p {
+  font-weight: 500;
+  max-width: 23ch;
+  font-size: 17px;
+  text-wrap: balance;
+}
+footer {
+  min-height: 410px;
+  display: grid;
+  place-items: center;
+  color: var(--creme);
+  background:
+    linear-gradient(#1621138f, #182411c9),
+    url('/arte/site-panorama.png') center 70% / cover;
+  image-rendering: pixelated;
+  border-top: 8px solid var(--cacau);
+}
+.outro {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 64px 16px;
+  text-shadow: 1px 2px #241d13;
+}
+.outro .wiki {
+  margin-top: 12px;
+}
+@media (max-width: 1000px) {
+  .steps ul {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 34px 0;
+  }
+  .steps li:nth-child(even):after {
+    display: none;
+  }
+  .spread {
+    grid-template-columns: 47% 46%;
+  }
+  .message p {
+    font-size: 16px;
+  }
+}
+@media (max-width: 900px) {
+  section {
+    padding: 54px 7vw;
+  }
+  .spread {
+    grid-template-columns: 1fr;
+    max-width: 560px;
+    gap: 44px;
+  }
+  .message p {
+    max-width: 100%;
+  }
+  .steps ul {
+    max-width: 590px;
+  }
+}
+@media (max-width: 580px) {
+  .steps ul {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin-top: 30px;
+  }
+  .steps li {
+    grid-template-columns: 80px 1fr;
+    text-align: left;
+    justify-items: start;
+  }
+  .steps .icon {
+    grid-row: 1/3;
+    transform: scale(1.6);
+    justify-self: center;
+  }
+  .steps li:after {
+    display: none;
+  }
+  .steps h3 {
+    font-size: 19px;
+  }
+  .steps p {
+    font-size: 16px;
+    max-width: 100%;
+  }
+  .land > p {
+    font-size: 16px;
+  }
+  .letter,
+  .land {
+    padding-inline: 8vw;
+  }
+  figcaption {
+    font-size: 14px;
+  }
+  .signature {
+    margin-top: 20px;
+  }
+  .before,
+  .after {
+    top: 6px;
+    padding: 5px;
+  }
+  .before {
+    left: 6px;
+  }
+  .after {
+    right: 6px;
+  }
+  .compare,
+  .biome-view {
+    box-shadow:
+      0 0 0 2px var(--cacau),
+      0 0 0 7px #a65527,
+      0 0 0 9px #592617,
+      0 5px 0 9px #733c1833;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

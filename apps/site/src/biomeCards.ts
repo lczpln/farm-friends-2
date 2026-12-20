@@ -1,62 +1,74 @@
-/** The four biome cards: picture, name in the game's label font, + and − lines; a tap shows Tio Cedinho's line. */
+/** Preview the possible draws without changing the player's actual biome. */
 import { BIOMES, BIOME_TEXT, type Biome } from '@ff2/shared'
-import { BIOME_CARD_FIELD, SELECTOR, SPEECH_LETTER_MS, artFile, biomeArtId } from './constants'
+import { BIOME_FADE_MS, REDUCED_MOTION, SELECTOR, TITLE_SCALE, artFile, biomeArtId } from './constants'
 import { drawText } from './bitmapText'
 
-function field(card: ParentNode, name: string): HTMLElement {
-  const element = card.querySelector<HTMLElement>(`[data-campo="${name}"]`)
-  if (!element) throw new Error(`biome card has no field ${name}`)
-  return element
-}
-
-const typing = new WeakMap<HTMLElement, number>()
-
-function toggleSpeech(card: HTMLElement, line: string): void {
-  const open = card.classList.toggle('aberto')
-  card.setAttribute('aria-expanded', String(open))
-  const target = field(card, BIOME_CARD_FIELD.speechText)
-  window.clearInterval(typing.get(card))
-  if (!open) return
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    target.textContent = line
-    return
+export function nextTab(key: string, index: number, count: number): number | undefined {
+  switch (key) {
+    case 'ArrowLeft':
+      return (index + count - 1) % count
+    case 'ArrowRight':
+      return (index + 1) % count
+    case 'Home':
+      return 0
+    case 'End':
+      return count - 1
   }
-  let letters = 0
-  target.textContent = ''
-  typing.set(
-    card,
-    window.setInterval(() => {
-      target.textContent = line.slice(0, ++letters)
-      if (letters >= line.length) window.clearInterval(typing.get(card))
-    }, SPEECH_LETTER_MS),
-  )
 }
 
-async function biomeCard(template: HTMLTemplateElement, biome: Biome): Promise<DocumentFragment> {
-  const fragment = template.content.cloneNode(true) as DocumentFragment
-  const text = BIOME_TEXT[biome]
-  const card = fragment.firstElementChild as HTMLElement
-  const picture = field(fragment, BIOME_CARD_FIELD.picture) as HTMLImageElement
-  picture.src = artFile(biomeArtId(biome))
-  picture.alt = `Sítio na ${text.name}`
-  const name = field(fragment, BIOME_CARD_FIELD.name)
-  name.setAttribute('aria-label', text.name)
-  name.append(await drawText('label', text.name))
-  field(fragment, BIOME_CARD_FIELD.advantage).textContent = text.advantage
-  field(fragment, BIOME_CARD_FIELD.drawback).textContent = text.drawback
-  const open = (): void => toggleSpeech(card, text.uncle)
-  card.addEventListener('click', open)
-  card.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return
-    event.preventDefault()
-    open()
+export function fillBiomes(): void {
+  const list = document.querySelector<HTMLElement>(SELECTOR.biomeList)!
+  const panel = document.querySelector<HTMLElement>(SELECTOR.biomePanel)!
+  const heading = panel.querySelector('h3')!
+  const picture = panel.querySelector('img')!
+  const motion = matchMedia(REDUCED_MOTION)
+  const first: Biome = 'campo'
+  const order = [first, ...BIOMES.filter((b) => b !== first)]
+  const tabs = order.map((biome) => {
+    const tab = document.createElement('button')
+    tab.type = 'button'
+    tab.id = biome
+    tab.setAttribute('role', 'tab')
+    tab.setAttribute('aria-controls', panel.id)
+    const icon = document.createElement('span')
+    icon.className = 'icon'
+    icon.dataset.icone = biomeArtId(biome)
+    icon.setAttribute('aria-hidden', 'true')
+    tab.append(icon, BIOME_TEXT[biome].name)
+    return tab
   })
-  return fragment
-}
-
-export async function fillBiomes(): Promise<void> {
-  const list = document.querySelector(SELECTOR.biomeList)
-  const template = document.querySelector<HTMLTemplateElement>(SELECTOR.biomeTemplate)
-  if (!list || !template) return
-  list.replaceChildren(...(await Promise.all(BIOMES.map((biome) => biomeCard(template, biome)))))
+  function select(biome: Biome): void {
+    if (panel.getAttribute('aria-labelledby') === biome) return
+    for (const tab of tabs) {
+      const active = tab.id === biome
+      tab.tabIndex = active ? 0 : -1
+      tab.setAttribute('aria-selected', String(active))
+    }
+    panel.setAttribute('aria-labelledby', biome)
+    const data = BIOME_TEXT[biome]
+    picture.src = artFile(biomeArtId(biome))
+    picture.alt = data.name
+    panel.querySelector('#plus')!.textContent = data.advantage
+    panel.querySelector('#minus')!.textContent = data.drawback
+    panel.querySelector('#uncle')!.textContent = '“' + data.uncle + '”'
+    heading.textContent = data.name
+    heading.setAttribute('aria-label', data.name)
+    void drawText('label', data.name, TITLE_SCALE, true).then((canvas) => {
+      if (panel.getAttribute('aria-labelledby') === biome) heading.replaceChildren(canvas)
+    })
+    if (!motion.matches)
+      picture.animate([{ opacity: 0.72 }, { opacity: 1 }], { duration: BIOME_FADE_MS, easing: 'steps(4)' })
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(order[i]!))
+    tab.addEventListener('keydown', (event) => {
+      const next = nextTab(event.key, i, tabs.length)
+      if (next === undefined) return
+      event.preventDefault()
+      select(order[next]!)
+      tabs[next]!.focus()
+    })
+  })
+  list.replaceChildren(...tabs)
+  select(first)
 }
