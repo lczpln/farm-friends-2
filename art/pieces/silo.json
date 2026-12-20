@@ -1,0 +1,281 @@
+{
+ "id": "silo",
+ "label": "Silo de ração",
+ "footprint": [
+  90.51,
+  90.51
+ ],
+ "note": "Two ground tiles in each direction at the exported 64 by 32 isometric grid.",
+ "parts": [
+  {
+   "id": "pe",
+   "material": "pedra-kit",
+   "uv": "cyl",
+   "uvTurn": true,
+   "shape": {
+    "solid": "cylinder",
+    "r": 87,
+    "h": 25,
+    "at": [
+     0,
+     13,
+     0
+    ]
+   }
+  },
+  {
+   "id": "corpo",
+   "material": "tabuas",
+   "uv": "cyl",
+   "uvTurn": true,
+   "shape": {
+    "solid": "cylinder",
+    "r": 78,
+    "h": 210,
+    "at": [
+     0,
+     126,
+     0
+    ]
+   }
+  },
+  {
+   "id": "aro0",
+   "material": "ferro-kit",
+   "uv": "cyl",
+   "uvTurn": true,
+   "shape": {
+    "solid": "cylinder",
+    "r": 81,
+    "h": 11,
+    "at": [
+     0,
+     34,
+     0
+    ]
+   }
+  },
+  {
+   "id": "aro1",
+   "material": "ferro-kit",
+   "uv": "cyl",
+   "uvTurn": true,
+   "shape": {
+    "solid": "cylinder",
+    "r": 81,
+    "h": 11,
+    "at": [
+     0,
+     125,
+     0
+    ]
+   }
+  },
+  {
+   "id": "aro2",
+   "material": "ferro-kit",
+   "uv": "cyl",
+   "uvTurn": true,
+   "shape": {
+    "solid": "cylinder",
+    "r": 81,
+    "h": 11,
+    "at": [
+     0,
+     216,
+     0
+    ]
+   }
+  },
+  {
+   "id": "palha0",
+   "material": "palha",
+   "uv": "cyl",
+   "uvTurn": true,
+   "shape": {
+    "solid": "lathe",
+    "profile": [
+     [
+      0,
+      0
+     ],
+     [
+      99,
+      0
+     ],
+     [
+      99,
+      8
+     ],
+     [
+      0,
+      110
+     ]
+    ],
+    "at": [
+     0,
+     228,
+     0
+    ]
+   }
+  },
+  {
+   "id": "palha1",
+   "material": "palha",
+   "uv": "cyl",
+   "uvTurn": true,
+   "shape": {
+    "solid": "lathe",
+    "profile": [
+     [
+      0,
+      0
+     ],
+     [
+      70,
+      0
+     ],
+     [
+      70,
+      8
+     ],
+     [
+      0,
+      80
+     ]
+    ],
+    "at": [
+     0,
+     261,
+     0
+    ]
+   }
+  },
+  {
+   "id": "palha2",
+   "material": "palha",
+   "uv": "cyl",
+   "uvTurn": true,
+   "shape": {
+    "solid": "lathe",
+    "profile": [
+     [
+      0,
+      0
+     ],
+     [
+      41,
+      0
+     ],
+     [
+      41,
+      8
+     ],
+     [
+      0,
+      50
+     ]
+    ],
+    "at": [
+     0,
+     294,
+     0
+    ]
+   }
+  },
+  {
+   "id": "pino",
+   "material": "@madeira-escura",
+   "uv": "cyl",
+   "uvTurn": true,
+   "shape": {
+    "solid": "cylinder",
+    "r": 10,
+    "h": 25,
+    "at": [
+     0,
+     342,
+     0
+    ]
+   }
+  },
+  {
+   "id": "quadro",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     65,
+     66,
+     17
+    ],
+    "at": [
+     0,
+     76,
+     78
+    ]
+   }
+  },
+  {
+   "id": "portinhola",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     51,
+     53,
+     9
+    ],
+    "at": [
+     0,
+     76,
+     90
+    ]
+   }
+  },
+  {
+   "id": "trinco",
+   "material": "ferro-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     29,
+     9,
+     7
+    ],
+    "at": [
+     13,
+     75,
+     97
+    ]
+   }
+  },
+  {
+   "id": "puxador",
+   "material": "@palha",
+   "shape": {
+    "solid": "box",
+    "size": [
+     8,
+     10,
+     8
+    ],
+    "at": [
+     6,
+     76,
+     103
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "spread",
+   "why": "The sunlit straw cap contrasts with the pair of dark iron hoops, matching the barrel and coop."
+  },
+  {
+   "axis": "tones",
+   "why": "The cylinder repeats narrow staves with dark hoops. The same straw as the coop catches light on the cone."
+  }
+ ]
+}

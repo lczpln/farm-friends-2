@@ -1,0 +1,1059 @@
+{
+ "id": "galinheiro",
+ "label": "Galinheiro",
+ "note": "A 90.51-unit ground tile. The shared ramp and doorway stay at x=0, z=48. Growth adds bays on both sides and at the back. Align galinheiro-porta at the same anchor.",
+ "groups": [
+  {
+   "id": "forma",
+   "label": "Forma",
+   "params": [
+    {
+     "id": "w",
+     "label": "Largura",
+     "type": "range",
+     "min": 272,
+     "max": 453,
+     "step": 1,
+     "default": 272
+    },
+    {
+     "id": "d",
+     "label": "Fundo",
+     "type": "range",
+     "min": 272,
+     "max": 362,
+     "step": 1,
+     "default": 272
+    }
+   ]
+  }
+ ],
+ "presets": {
+  "4": {
+   "w": 272,
+   "d": 272
+  },
+  "8": {
+   "w": 362,
+   "d": 272
+  },
+  "12": {
+   "w": 453,
+   "d": 362
+  }
+ },
+ "parts": [
+  {
+   "id": "piso",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "$w",
+     25,
+     "($d-88)"
+    ],
+    "at": [
+     0,
+     15,
+     "(92-$d/2)"
+    ]
+   }
+  },
+  {
+   "id": "casa",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "($w-20)",
+     148,
+     "($d-88)"
+    ],
+    "at": [
+     0,
+     100,
+     "(92-$d/2)"
+    ]
+   }
+  },
+  {
+   "id": "pilar-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     16,
+     178,
+     16
+    ],
+    "at": [
+     "-1*($w/2-9)",
+     89,
+     48
+    ]
+   }
+  },
+  {
+   "id": "pe-1",
+   "material": "pedra-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     18,
+     22,
+     18
+    ],
+    "at": [
+     "-1*($w/2-9)",
+     11,
+     "136-$d+9"
+    ]
+   }
+  },
+  {
+   "id": "pilar1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     16,
+     178,
+     16
+    ],
+    "at": [
+     "1*($w/2-9)",
+     89,
+     48
+    ]
+   }
+  },
+  {
+   "id": "pe1",
+   "material": "pedra-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     18,
+     22,
+     18
+    ],
+    "at": [
+     "1*($w/2-9)",
+     11,
+     "136-$d+9"
+    ]
+   }
+  },
+  {
+   "id": "quina",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     16,
+     164,
+     16
+    ],
+    "at": [
+     "$w/2-9",
+     96,
+     "145-$d"
+    ]
+   }
+  },
+  {
+   "id": "viga",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "$w",
+     14,
+     "($d-88)+8"
+    ],
+    "at": [
+     0,
+     167,
+     "(92-$d/2)"
+    ]
+   }
+  },
+  {
+   "id": "marco",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     100,
+     128,
+     16
+    ],
+    "at": [
+     0,
+     95,
+     54
+    ]
+   }
+  },
+  {
+   "id": "vao",
+   "material": "@contorno",
+   "shape": {
+    "solid": "box",
+    "size": [
+     76,
+     115,
+     8
+    ],
+    "at": [
+     0,
+     88,
+     61
+    ]
+   }
+  },
+  {
+   "id": "rampa",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     80,
+     8,
+     89
+    ],
+    "at": [
+     0,
+     16,
+     94
+    ],
+    "rot": [
+     20,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "degrau0",
+   "material": "@madeira",
+   "shape": {
+    "solid": "box",
+    "size": [
+     76,
+     5,
+     7
+    ],
+    "at": [
+     0,
+     34,
+     62
+    ],
+    "rot": [
+     20,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "degrau1",
+   "material": "@madeira",
+   "shape": {
+    "solid": "box",
+    "size": [
+     76,
+     5,
+     7
+    ],
+    "at": [
+     0,
+     26,
+     84
+    ],
+    "rot": [
+     20,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "degrau2",
+   "material": "@madeira",
+   "shape": {
+    "solid": "box",
+    "size": [
+     76,
+     5,
+     7
+    ],
+    "at": [
+     0,
+     18,
+     106
+    ],
+    "rot": [
+     20,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "degrau3",
+   "material": "@madeira",
+   "shape": {
+    "solid": "box",
+    "size": [
+     76,
+     5,
+     7
+    ],
+    "at": [
+     0,
+     10,
+     128
+    ],
+    "rot": [
+     20,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "janela-1caixa",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     52,
+     59,
+     12
+    ],
+    "at": [
+     "-1*($w/4+24)+0",
+     101,
+     49
+    ]
+   }
+  },
+  {
+   "id": "janela-1vidro",
+   "material": "@janela",
+   "shape": {
+    "solid": "box",
+    "size": [
+     40,
+     46,
+     6
+    ],
+    "at": [
+     "-1*($w/4+24)+0",
+     101,
+     55
+    ]
+   }
+  },
+  {
+   "id": "janela-1vertical",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     5,
+     48,
+     5
+    ],
+    "at": [
+     "-1*($w/4+24)+0",
+     101,
+     59
+    ]
+   }
+  },
+  {
+   "id": "janela-1travessa",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     43,
+     5,
+     6
+    ],
+    "at": [
+     "-1*($w/4+24)+0",
+     102,
+     59
+    ]
+   }
+  },
+  {
+   "id": "janela-1peitoril",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     59,
+     8,
+     21
+    ],
+    "at": [
+     "-1*($w/4+24)+0",
+     72,
+     55
+    ]
+   }
+  },
+  {
+   "id": "janela1caixa",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     52,
+     59,
+     12
+    ],
+    "at": [
+     "1*($w/4+24)+0",
+     101,
+     49
+    ]
+   }
+  },
+  {
+   "id": "janela1vidro",
+   "material": "@janela",
+   "shape": {
+    "solid": "box",
+    "size": [
+     40,
+     46,
+     6
+    ],
+    "at": [
+     "1*($w/4+24)+0",
+     101,
+     55
+    ]
+   }
+  },
+  {
+   "id": "janela1vertical",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     5,
+     48,
+     5
+    ],
+    "at": [
+     "1*($w/4+24)+0",
+     101,
+     59
+    ]
+   }
+  },
+  {
+   "id": "janela1travessa",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     43,
+     5,
+     6
+    ],
+    "at": [
+     "1*($w/4+24)+0",
+     102,
+     59
+    ]
+   }
+  },
+  {
+   "id": "janela1peitoril",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     59,
+     8,
+     21
+    ],
+    "at": [
+     "1*($w/4+24)+0",
+     72,
+     55
+    ]
+   }
+  },
+  {
+   "id": "lateralcaixa",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     12,
+     59,
+     52
+    ],
+    "at": [
+     "$w/2-10+0",
+     103,
+     -37
+    ]
+   }
+  },
+  {
+   "id": "lateralvidro",
+   "material": "@janela",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     46,
+     40
+    ],
+    "at": [
+     "$w/2-10+6",
+     103,
+     -37
+    ]
+   }
+  },
+  {
+   "id": "lateralvertical",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     5,
+     48,
+     5
+    ],
+    "at": [
+     "$w/2-10+10",
+     103,
+     -37
+    ]
+   }
+  },
+  {
+   "id": "lateraltravessa",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     5,
+     43
+    ],
+    "at": [
+     "$w/2-10+10",
+     104,
+     -37
+    ]
+   }
+  },
+  {
+   "id": "lateralpeitoril",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     21,
+     8,
+     59
+    ],
+    "at": [
+     "$w/2-10+6",
+     74,
+     -37
+    ]
+   }
+  },
+  {
+   "id": "extracaixa",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     12,
+     59,
+     52
+    ],
+    "at": [
+     "$w/2-10+0",
+     103,
+     -132
+    ]
+   },
+   "if": "$d>300"
+  },
+  {
+   "id": "extravidro",
+   "material": "@janela",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     46,
+     40
+    ],
+    "at": [
+     "$w/2-10+6",
+     103,
+     -132
+    ]
+   },
+   "if": "$d>300"
+  },
+  {
+   "id": "extravertical",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     5,
+     48,
+     5
+    ],
+    "at": [
+     "$w/2-10+10",
+     103,
+     -132
+    ]
+   },
+   "if": "$d>300"
+  },
+  {
+   "id": "extratravessa",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     6,
+     5,
+     43
+    ],
+    "at": [
+     "$w/2-10+10",
+     104,
+     -132
+    ]
+   },
+   "if": "$d>300"
+  },
+  {
+   "id": "extrapeitoril",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     21,
+     8,
+     59
+    ],
+    "at": [
+     "$w/2-10+6",
+     74,
+     -132
+    ]
+   },
+   "if": "$d>300"
+  },
+  {
+   "id": "telha0",
+   "material": "tabuas",
+   "uv": "slope",
+   "shape": {
+    "solid": "roof",
+    "ridge": "z",
+    "size": [
+     "($w-20)",
+     95,
+     "($d-88)"
+    ],
+    "at": [
+     0,
+     169,
+     "(92-$d/2)"
+    ]
+   }
+  },
+  {
+   "id": "beiral-1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     13,
+     12,
+     "($d-88)+50"
+    ],
+    "at": [
+     "-1*($w/2+9)",
+     173,
+     "(92-$d/2)"
+    ]
+   }
+  },
+  {
+   "id": "beiral1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     13,
+     12,
+     "($d-88)+50"
+    ],
+    "at": [
+     "1*($w/2+9)",
+     173,
+     "(92-$d/2)"
+    ]
+   }
+  },
+  {
+   "id": "cumeeira",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     26,
+     18,
+     "($d-88)+54"
+    ],
+    "at": [
+     0,
+     278,
+     "(92-$d/2)"
+    ]
+   }
+  },
+  {
+   "id": "palha1--1",
+   "material": "palha",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "sqrt(($w+22)*($w+22)/4+9025)/4+7",
+     18,
+     "($d-88)+50"
+    ],
+    "at": [
+     "-1*($w+22)*0.0625",
+     267.25,
+     "(92-$d/2)"
+    ],
+    "rot": [
+     0,
+     0,
+     "1*atan2(190,$w+22)"
+    ]
+   },
+   "uvTurn": true,
+   "values": {
+    "brightness": -0.035
+   }
+  },
+  {
+   "id": "palha1-1",
+   "material": "palha",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "sqrt(($w+22)*($w+22)/4+9025)/4+7",
+     18,
+     "($d-88)+50"
+    ],
+    "at": [
+     "1*($w+22)*0.0625",
+     267.25,
+     "(92-$d/2)"
+    ],
+    "rot": [
+     0,
+     0,
+     "-1*atan2(190,$w+22)"
+    ]
+   },
+   "uvTurn": true,
+   "values": {
+    "brightness": -0.035
+   }
+  },
+  {
+   "id": "palha2--1",
+   "material": "palha",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "sqrt(($w+22)*($w+22)/4+9025)/4+7",
+     18,
+     "($d-88)+50"
+    ],
+    "at": [
+     "-1*($w+22)*0.1875",
+     241.75,
+     "(92-$d/2)"
+    ],
+    "rot": [
+     0,
+     0,
+     "1*atan2(190,$w+22)"
+    ]
+   },
+   "uvTurn": true,
+   "values": {
+    "brightness": -0.09
+   }
+  },
+  {
+   "id": "palha2-1",
+   "material": "palha",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "sqrt(($w+22)*($w+22)/4+9025)/4+7",
+     18,
+     "($d-88)+50"
+    ],
+    "at": [
+     "1*($w+22)*0.1875",
+     241.75,
+     "(92-$d/2)"
+    ],
+    "rot": [
+     0,
+     0,
+     "-1*atan2(190,$w+22)"
+    ]
+   },
+   "uvTurn": true,
+   "values": {
+    "brightness": -0.09
+   }
+  },
+  {
+   "id": "palha3--1",
+   "material": "palha",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "sqrt(($w+22)*($w+22)/4+9025)/4+7",
+     18,
+     "($d-88)+50"
+    ],
+    "at": [
+     "-1*($w+22)*0.3125",
+     216.25,
+     "(92-$d/2)"
+    ],
+    "rot": [
+     0,
+     0,
+     "1*atan2(190,$w+22)"
+    ]
+   },
+   "uvTurn": true,
+   "values": {
+    "brightness": -0.035
+   }
+  },
+  {
+   "id": "palha3-1",
+   "material": "palha",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "sqrt(($w+22)*($w+22)/4+9025)/4+7",
+     18,
+     "($d-88)+50"
+    ],
+    "at": [
+     "1*($w+22)*0.3125",
+     216.25,
+     "(92-$d/2)"
+    ],
+    "rot": [
+     0,
+     0,
+     "-1*atan2(190,$w+22)"
+    ]
+   },
+   "uvTurn": true,
+   "values": {
+    "brightness": -0.035
+   }
+  },
+  {
+   "id": "palha4--1",
+   "material": "palha",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "sqrt(($w+22)*($w+22)/4+9025)/4+7",
+     18,
+     "($d-88)+50"
+    ],
+    "at": [
+     "-1*($w+22)*0.4375",
+     190.75,
+     "(92-$d/2)"
+    ],
+    "rot": [
+     0,
+     0,
+     "1*atan2(190,$w+22)"
+    ]
+   },
+   "uvTurn": true,
+   "values": {
+    "brightness": -0.09
+   }
+  },
+  {
+   "id": "palha4-1",
+   "material": "palha",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "sqrt(($w+22)*($w+22)/4+9025)/4+7",
+     18,
+     "($d-88)+50"
+    ],
+    "at": [
+     "1*($w+22)*0.4375",
+     190.75,
+     "(92-$d/2)"
+    ],
+    "rot": [
+     0,
+     0,
+     "-1*atan2(190,$w+22)"
+    ]
+   },
+   "uvTurn": true,
+   "values": {
+    "brightness": -0.09
+   }
+  },
+  {
+   "id": "testeira-1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "sqrt(($w+22)*($w+22)/4+9025)+8",
+     12,
+     13
+    ],
+    "at": [
+     "-1*($w+22)/4",
+     224,
+     73
+    ],
+    "rot": [
+     0,
+     0,
+     "1*atan2(190,$w+22)"
+    ]
+   }
+  },
+  {
+   "id": "testeira1",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "sqrt(($w+22)*($w+22)/4+9025)+8",
+     12,
+     13
+    ],
+    "at": [
+     "1*($w+22)/4",
+     224,
+     73
+    ],
+    "rot": [
+     0,
+     0,
+     "-1*atan2(190,$w+22)"
+    ]
+   }
+  },
+  {
+   "id": "placa",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     69,
+     48,
+     10
+    ],
+    "at": [
+     0,
+     198,
+     57
+    ]
+   }
+  },
+  {
+   "id": "galinha",
+   "pixels": {
+    "on": {
+     "part": "placa",
+     "face": "front",
+     "line": true,
+     "relief": 1
+    },
+    "at": [
+     0,
+     178,
+     0
+    ],
+    "legend": {
+     "R": "@flor",
+     "Y": "@palha",
+     "W": "@algodao",
+     "B": "@contorno"
+    },
+    "rows": [
+     "..............R.R........",
+     ".............RRRRR.......",
+     "............RRRRRRR......",
+     "............WWWWWWW......",
+     "...........WWWWWWWWW.....",
+     "..W........WWWWWBWWW.....",
+     "..WW.......WWWWWWWWWYY...",
+     "W.WWWW....WWWWWWWWWWYYYY.",
+     ".WWWWWWWWWWWWWWWWWWYY....",
+     "..WWWWWWWWWWWWWWWWR......",
+     "...WWWWWWWWWWWWWWWR......",
+     "....WWWWWWWWWWWWWW.......",
+     ".....WWWWWWWWWWWW........",
+     "......WWWWWWWWWW.........",
+     "........WWWWWW...........",
+     ".........Y..Y............",
+     ".........Y..Y............",
+     ".........YYYYYY.........."
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "stray",
+   "why": "The eye and beak on the small hen crest and the points of light on the ramp are single pixels at native size."
+  }
+ ]
+}
