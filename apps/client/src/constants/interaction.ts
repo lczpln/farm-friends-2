@@ -40,7 +40,8 @@ export const ACTION = {
   fishingShop: 'fishing-shop',
   /** Sell harvests on the spot at Tia Lurdinha's stall. */
   stallSell: 'stall-sell',
-  /** Buy seeds at Tia Lurdinha's stall by day. */
+  animalShop: 'animal-shop',
+  /** Buy seeds and feed at Tia Lurdinha's stall by day. */
   stallSeeds: 'stall-seeds',
   /** Take a tool up a tier at Dona Cida's forge by day (#170). */
   forge: 'forge',
@@ -184,7 +185,8 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   tip: 'Dica',
   'fishing-shop': 'Loja',
   'stall-sell': 'Vender',
-  'stall-seeds': 'Sementes',
+  'animal-shop': 'Comprar',
+  'stall-seeds': 'Comprar',
   forge: 'Ferramentas',
   'forge-order': 'Encomendar',
   'fishing-order': 'Encomendar',
@@ -244,6 +246,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   tip: 'ferramenta-vara',
   'fishing-shop': 'moeda',
   'stall-sell': 'moeda',
+  'animal-shop': 'moeda',
   'stall-seeds': 'semente',
   forge: 'barra-cobre',
   // The forge's own bar, so the board reads as hers beside the village mural's and the mailbox's papers (critic).

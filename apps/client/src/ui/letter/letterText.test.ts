@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { cutToWidth, letterDate, letterNews, letterPages, letterWords, mailStamp } from './letterText'
 
 describe('letter words', () => {
+  it('signs the first coop invitation as Patricia', () => {
+    expect(letterWords({ from: 'patricia', unlocks: ['galinhas'] }, 'Lia', 'mulher')).toEqual({
+      lines: ['Atchim!', 'Desculpa. Tenho galinhas boas na banca, viu? Passa lá!'],
+      signature: 'Patricia',
+    })
+  })
   it('dates information at reading, gifts at opening and orders only on the final collection', () => {
     const readAt = Date.UTC(2026, 11, 18, 1)
     const claimedAt = Date.UTC(2026, 11, 19, 4)

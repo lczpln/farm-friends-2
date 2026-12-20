@@ -180,7 +180,11 @@ export class ShopControls {
     this.detail.add(this.scene.add.rectangle(middle, 244, 288, 1, 0xbc8d69))
     this.detail.add(this.label(name, middle, 268, 284))
     if (!entry) return
-    const hero = addIcon(this.scene, heroX, infoY, entry.itemId).setScale(2)
+    const hero = (
+      entry.artwork
+        ? this.scene.add.image(heroX, infoY, entry.artwork.texture, entry.artwork.frame)
+        : addIcon(this.scene, heroX, infoY, entry.itemId)
+    ).setScale(2)
     if (entry.mystery) hero.setTintMode(Phaser.TintModes.FILL).setTint(MYSTERY_COLOUR)
     this.detail.add(hero)
     lines.forEach((line, i) =>

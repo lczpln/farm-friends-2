@@ -2,7 +2,11 @@ import type Phaser from 'phaser'
 import { describe, expect, it, vi } from 'vitest'
 import { MYSTERY_COLOUR } from '../constants/shop'
 import { levelLock } from './bag/shopModel'
-import { BAG } from '../constants/ui'
+import { PatriciaShop } from '../village/PatriciaShop'
+import type { LurdinhaStallParts } from '../village/LurdinhaStall'
+import type { NpcTalk } from '../village/NpcTalk'
+import { ICONS_KEY, LOADING_HEN } from '../constants/entry'
+import { BAG, BAG_SLOT } from '../constants/ui'
 import type { FooterContent } from './bag/footerDeal'
 
 interface CapturedContent {
@@ -117,6 +121,11 @@ function stubDisplayObject() {
     },
     setScale: () => obj,
     setFrame: () => obj,
+    texture: '',
+    setTexture: (key: string) => {
+      obj.texture = key
+      return obj
+    },
     setPosition: (x: number, y: number) => {
       obj.x = x
       obj.y = y
@@ -136,8 +145,9 @@ function makeScene() {
     input: { on: vi.fn() },
     add: {
       rectangle: () => stubDisplayObject(),
-      image: () => {
+      image: (_x: number, _y: number, texture: string) => {
         const image = stubDisplayObject()
+        image.texture = texture
         images.push(image)
         return image
       },
@@ -193,6 +203,36 @@ function openShop(max = 10) {
 }
 
 describe('BagPanel shop controls', () => {
+  it('shows the whole shop grid for Patricia’s single hen and restores the icon atlas in the next shop', () => {
+    const { scene, images } = makeScene()
+    const bag = new BagPanel(scene, [], vi.fn())
+    const shop = new PatriciaShop(
+      {
+        bag,
+        room: { onMessage: vi.fn() },
+        store: { doc: { progress: { level: 22 }, coop: { size: 4, hens: [] }, wallet: { reis: 3000 } } },
+      } as unknown as LurdinhaStallParts,
+      {} as NpcTalk,
+    )
+    shop.open()
+    const slots = images.filter((image) => image.visible && image.texture === BAG_SLOT.key)
+    expect(slots).toHaveLength(BAG.columns * 3)
+    const icon = images.find((image) => image.visible && image.texture === LOADING_HEN.textureKey)
+    expect(icon).toMatchObject({ x: slots[0]!.x, y: slots[0]!.y })
+    expect(bag.footer()?.name).toBe('Galinha')
+    bag.open([
+      {
+        shop: true,
+        tabIcon: 'semente',
+        title: () => 'Comprar',
+        emptyTitle: 'Vazio',
+        entries: () => [{ itemId: 'racao', quality: 0, qty: 0, label: '' }],
+        dealOf: () => ({ kind: 'price', qty: 1, unit: 150 }),
+      },
+    ])
+    expect(icon?.texture).toBe(ICONS_KEY)
+  })
+
   it('conceals the offer until its level opens, then clears the pooled tint and restores the receipt', () => {
     const { scene, images } = makeScene()
     let gated = true

@@ -64,6 +64,7 @@ export function letterNews(letter: News): string {
   }
   if (letter.unlocks.length === 0) return LETTER_TEXT.plainLine
   const list = joinNews(letter.unlocks.map((id) => unlockDetail(id).name))
+  if (letter.from === VILLAGE_NPC.patricia) return LETTER_TEXT.animals.replace('{lista}', list)
   if (letter.from === VILLAGE_NPC.cida) {
     const tools = letter.unlocks.filter((id) => id !== UNLOCK.mina)
     const news = tools.length
@@ -85,6 +86,8 @@ export function letterNews(letter: News): string {
 }
 
 export function letterWords(letter: News, playerName: string | undefined, body: CharacterBody): LetterWords {
+  if (letter.from === VILLAGE_NPC.patricia)
+    return { lines: [LETTER_TEXT.sneeze, letterNews(letter)], signature: senderName(letter) }
   const greeting = playerName ? LETTER_TEXT.greeting.replace('{nome}', playerName) : LETTER_TEXT.greetingNoName
   const uncle = letter.from === VILLAGE_NPC.cedinho
   const lines = [

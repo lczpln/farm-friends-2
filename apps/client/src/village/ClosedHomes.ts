@@ -1,8 +1,14 @@
-import { npcSpawn, tileToWorld, vec2, VILLAGE_NPC_IDS, type GameMap, type VillageNpcId } from '@ff2/shared'
+import { npcSpawn, tileToWorld, vec2, type GameMap, type VillageNpcId } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
 import { HUD_FONT_KEY } from '../constants/entry'
-import { CLOSED_PLAQUE, CLOSED_PLAQUE_DOOR_X, CLOSED_PLAQUE_TEXT, NIGHT_ZZZ } from '../constants/village'
+import {
+  NPC_HOME_PIECE,
+  CLOSED_PLAQUE,
+  CLOSED_PLAQUE_DOOR_X,
+  CLOSED_PLAQUE_TEXT,
+  NIGHT_ZZZ,
+} from '../constants/village'
 import { depthOfFoot } from '../world/depth'
 import { HangingPlaque } from './HangingPlaque'
 
@@ -20,7 +26,8 @@ export class ClosedHomes {
     private readonly scene: Phaser.Scene,
     map: GameMap,
   ) {
-    for (const npc of VILLAGE_NPC_IDS) {
+    // Patricia and Tia Lurdinha sleep behind the same door. Hang one plaque per home.
+    for (const npc of new Set(Object.values(NPC_HOME_PIECE))) {
       const door = map.spawns.get(npcSpawn(npc, 'casa'))
       if (!door) continue
       const at = tileToWorld(door.x, door.y, vec2())

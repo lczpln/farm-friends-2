@@ -34,6 +34,7 @@ export interface BagEntry {
   mystery?: string
   locked?: boolean
   family?: string
+  artwork?: { texture: string; frame: string }
   itemId: string
   /** Quality stars (0 to 3), drawn as star icons on the cell's top left. */
   quality: number
@@ -469,7 +470,8 @@ export class BagPanel {
       c.count.setVisible(entry !== undefined)
       c.stars.forEach((star, s) => star.setVisible(entry !== undefined && s < entry.quality))
       if (!entry) return
-      c.icon.setFrame(iconFrame(this.scene, entry.itemId))
+      if (entry.artwork) c.icon.setTexture(entry.artwork.texture, entry.artwork.frame)
+      else c.icon.setTexture(ICONS_KEY, iconFrame(this.scene, entry.itemId))
       this.setGreyed(c, entry.dimmed === true)
       if (entry.mystery) c.icon.setTintMode(Phaser.TintModes.FILL).setTint(MYSTERY_COLOUR)
       else c.icon.setTintMode(Phaser.TintModes.MULTIPLY).clearTint()

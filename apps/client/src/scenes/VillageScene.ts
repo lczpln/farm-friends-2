@@ -124,6 +124,7 @@ import { addIcon } from '../ui/icons'
 import { ANA_SHOP } from '../constants/anaShop'
 import { AnaShop } from '../village/AnaShop'
 import { FairStall } from '../village/FairStall'
+import { PatriciaShop } from '../village/PatriciaShop'
 import { LurdinhaStall } from '../village/LurdinhaStall'
 import { standBeside } from '../village/standBeside'
 import { NpcTalk } from '../village/NpcTalk'
@@ -214,6 +215,7 @@ export class VillageScene extends Phaser.Scene {
   private closedHomes!: ClosedHomes
   private talk!: NpcTalk
   private fair?: FairStall
+  private patricia!: PatriciaShop
   private stall!: LurdinhaStall
   private fishingShop!: AnaShop
   private donation!: DonationBox
@@ -450,6 +452,7 @@ export class VillageScene extends Phaser.Scene {
       audio: this.audio,
     }
     this.stall = new LurdinhaStall(shop)
+    this.patricia = new PatriciaShop(shop, this.talk)
     const fairIndex = this.map.pieces.findIndex((piece) => piece.piece === VILLAGE_PIECE.fair)
     const fairImage = pieceImages[fairIndex]
     this.fair = fairImage ? new FairStall(shop, fairImage, this.map.pieces[fairIndex]!.position) : undefined
@@ -778,6 +781,7 @@ export class VillageScene extends Phaser.Scene {
       if (action === ACTION.talk) this.talk.ask({ npc })
       else if (action === ACTION.tip) this.talk.ask({ npc, tip: true })
       else if (action === ACTION.fishingShop) this.fishingShop.open()
+      else if (action === ACTION.animalShop) this.patricia.open()
       else if (action === ACTION.stallSell) this.stall.openSell()
       else if (action === ACTION.stallSeeds) this.stall.openSeeds()
       else if (action === ACTION.forge) this.forge.open()

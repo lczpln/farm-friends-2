@@ -25,6 +25,7 @@ export const UNLOCK = {
   bica4: 'bica-4',
   bicaAll: 'bica-tudo',
   galinheiro: 'galinheiro',
+  galinhas: 'galinhas',
   galinheiro8: 'galinheiro-8',
   galinheiro12: 'galinheiro-12',
   silo: 'silo',

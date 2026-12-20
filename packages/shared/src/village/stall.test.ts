@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account'
+import { INVENTORY } from '../constants/inventory'
 import { FARM_REFUSAL } from '../farming/plots'
 import { addItem, countOf } from '../inventory/inventory'
 import { createPlayerDoc } from '../player/createPlayerDoc'
-import { buySeedAtStall, isStallOpenAt, sellAtStall, stallQuote, stallUnitPrice } from './stall'
+import { buyHen, buySeedAtStall, isStallOpenAt, sellAtStall, stallQuote, stallUnitPrice } from './stall'
 
 /** Epoch ms for a Brasília hour/minute on 2026-12-12 (UTC-3). */
 const brazilAt = (hour: number, minute = 0) => Date.UTC(2026, 11, 12, hour + 3, minute)
@@ -108,5 +109,45 @@ describe("Tia Lurdinha's stall", () => {
 
     d.wallet.reis = 0
     expect(buySeedAtStall(d, 'semente-rabanete', 1, brazilAt(10))).toBe(FARM_REFUSAL.notEnoughMoney)
+  })
+})
+
+describe('animal stalls', () => {
+  it('buys one hen directly into an empty nest and feeder', () => {
+    const d = doc(3000)
+    d.progress.level = 22
+    d.coop.size = 4
+    addItem(d.inventory, 'milho', INVENTORY.stackMax * (INVENTORY.bagSlots - d.inventory.length))
+    const bag = d.inventory.map((stack) => ({ ...stack }))
+    expect(buySeedAtStall(d, 'racao', 1, brazilAt(5))).toBe(FARM_REFUSAL.bagFull)
+    expect(buyHen(d, brazilAt(5), true)).toBeNull()
+    expect(d.wallet.reis).toBe(0)
+    expect(d.inventory).toEqual(bag)
+    expect(d.coop.hens).toEqual([{ id: 0, slot: 0, nest: null, streak: 0 }])
+  })
+  it('requires a coop, a free slot, enough money and an open stall in reach', () => {
+    const d = doc(12000)
+    expect(buyHen(d, brazilAt(12), true)).toBe(FARM_REFUSAL.locked)
+    d.progress.level = 22
+    expect(buyHen(d, brazilAt(12), true)).toBe('no-coop')
+    d.coop.size = 4
+    expect(buyHen(d, brazilAt(12), false)).toBe(FARM_REFUSAL.stallClosed)
+    expect(buyHen(d, brazilAt(19), true)).toBe(FARM_REFUSAL.stallClosed)
+    expect(d.wallet.reis).toBe(12000)
+    for (let i = 0; i < 4; i++) expect(buyHen(d, brazilAt(12), true)).toBeNull()
+    expect(buyHen(d, brazilAt(12), true)).toBe('coop-full')
+    d.coop.size = 8
+    expect(buyHen(d, brazilAt(12), true)).toBe(FARM_REFUSAL.notEnoughMoney)
+    expect(d.coop.hens.map((h) => h.id)).toEqual([0, 1, 2, 3])
+    expect(d.wallet.reis).toBe(0)
+  })
+  it('sells feed in whole portions for 150 reis at the daytime stall', () => {
+    const d = doc(300)
+    expect(buySeedAtStall(d, 'racao', -1, brazilAt(10))).toBe(FARM_REFUSAL.noFeed)
+    expect(buySeedAtStall(d, 'racao', 2, brazilAt(19))).toBe(FARM_REFUSAL.stallClosed)
+    expect(buySeedAtStall(d, 'racao', 2, brazilAt(10))).toBeNull()
+    expect(buySeedAtStall(d, 'racao', 1, brazilAt(10))).toBe(FARM_REFUSAL.notEnoughMoney)
+    expect(countOf(d.inventory, 'racao')).toBe(2)
+    expect(d.wallet.reis).toBe(0)
   })
 })

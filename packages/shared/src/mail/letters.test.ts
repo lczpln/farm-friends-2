@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { startBuild } from '../builds/builds'
+import { BUILD_ID } from '../constants/builds'
 import { awardXp } from '../progress/awardXp'
 import { levelSpan } from '../progress/level'
 import { REPAIRS_SOON } from '../constants/repairs'
@@ -50,6 +52,24 @@ function doc() {
 }
 
 describe('the midnight round', () => {
+  it('delivers Patricia’s offer once after the first coop finishes, even during an offline night', () => {
+    const d = doc()
+    expect(startBuild(d, BUILD_ID.coop4, null, EVENING - 12 * HOUR)).toBeNull()
+    const ready = d.builds[0]!.readyAt
+    runFarmCommand(farm(d, ready - 1), { type: FARM_COMMAND.tick })
+    expect(d.pendingLetters).toEqual([])
+    runFarmCommand(farm(d, AFTER_MIDNIGHT), { type: FARM_COMMAND.tick, holdLetters: true })
+    expect(d.coop.size).toBe(4)
+    expect(d.pendingLetters).toEqual([{ from: 'patricia', unlock: 'galinhas', queuedAt: ready }])
+    runFarmCommand(farm(d, AFTER_MIDNIGHT), { type: FARM_COMMAND.tick })
+    expect(d.mailbox).toEqual([expect.objectContaining({ from: 'patricia', unlocks: ['galinhas'] })])
+    expect(startBuild(d, BUILD_ID.coop8, null, AFTER_MIDNIGHT)).toBeNull()
+    runFarmCommand(farm(d, AFTER_MIDNIGHT + DAY), { type: FARM_COMMAND.tick })
+    expect(d.coop.size).toBe(8)
+    expect(d.mailbox).toHaveLength(1)
+    expect(d.pendingLetters).toEqual([])
+  })
+
   it('puts two unlocks from the same NPC on one letter', () => {
     const d = doc()
     queueLetter(d, 'cedinho', UNLOCK.galinheiro, EVENING)

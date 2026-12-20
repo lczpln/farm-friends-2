@@ -1,4 +1,4 @@
-import { atDensity, type VillageNpcId } from '@ff2/shared'
+import { VILLAGE_NPCS, atDensity, type VillageNpcId } from '@ff2/shared'
 import { ACTION, type ActionId } from './interaction'
 
 /** Bubble targets of the village's people: `npc:<VillageNpcId>`. */
@@ -55,6 +55,12 @@ export const NPC_HAT_CROWN: Readonly<Record<string, number>> = {
   lenco: 2,
 }
 
+export const headAboveFootOf = (id: VillageNpcId): number => {
+  const look = VILLAGE_NPCS[id].look
+  const hat = Math.max(0, ...look.wearing.map((worn) => NPC_HAT_CROWN[worn.item] ?? 0))
+  return NPC_HEAD_ABOVE_FOOT[look.body] + hat
+}
+
 /** At night, a tap on a closed home: "z z z" floats up from where it landed, and a short note says when they open. */
 export const NIGHT_ZZZ = {
   letters: 3,
@@ -103,7 +109,7 @@ export const STALL_FEEL = {
 
 export const STALL_TEXT = {
   sellTab: 'Vender',
-  seedsTab: 'Sementes',
+  seedsTab: 'Comprar',
   emptySell: 'Nada para vender',
   emptySeeds: 'Sem sementes',
   missingReis: (shortBy: number) => `Faltam ${shortBy} réis`,
@@ -113,6 +119,7 @@ export const STALL_TEXT = {
 /** Actions besides walking. Leave space between Ana's two captions. */
 export const NPC_ACTIONS: Partial<Record<VillageNpcId, readonly ActionId[]>> = {
   ana: [ACTION.tip, ACTION.talk, ACTION.fishingShop],
+  patricia: [ACTION.talk, ACTION.animalShop],
   lurdinha: [ACTION.talk, ACTION.stallSell, ACTION.stallSeeds],
   cida: [ACTION.talk, ACTION.forge],
   cedinho: [ACTION.talk, ACTION.repairs],
