@@ -34,6 +34,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_gato",
+    "textureURL": "personagens/gato.png",
+    "atlasURL": "personagens/gato.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem-retrato",
     "textureURL": "personagens/homem-retrato.png",
     "atlasURL": "personagens/homem-retrato.json"
