@@ -1,0 +1,147 @@
+{
+ "id": "gato",
+ "label": "Gato da vila",
+ "note": "A stray tabby with cream paws and a ringed tail. Model and cycles in art/models/gato.py.",
+ "glb": {
+  "file": "models/gato.glb",
+  "height": 32,
+  "materials": {
+   "pelo": "@laranja",
+   "creme": "@algodao",
+   "risca": "@telhado",
+   "rosa": "@fruta",
+   "nariz": "@cabelo",
+   "olho-e": "@contorno",
+   "olho-d": "@contorno"
+  },
+  "stamps": {
+   "olho-e": {
+    "rows": [
+     "le",
+     "ee",
+     "ee"
+    ],
+    "legend": {
+     "e": "@contorno",
+     "l": "@algodao"
+    },
+    "replace": "neighbor",
+    "dx": 1,
+    "dy": -1
+   },
+   "olho-d": {
+    "rows": [
+     "le",
+     "ee",
+     "ee"
+    ],
+    "legend": {
+     "e": "@contorno",
+     "l": "@algodao"
+    },
+    "replace": "neighbor",
+    "dx": -1,
+    "dy": -1
+   }
+  }
+ },
+ "outline": {
+  "mode": "dark",
+  "color": "@contorno",
+  "scope": "outer"
+ },
+ "directions": 4,
+ "finish": {
+  "clean": true
+ },
+ "cycles": {
+  "idle": {
+   "clip": "idle",
+   "frames": 4,
+   "fps": 4
+  },
+  "walk": {
+   "clip": "walk",
+   "frames": 8,
+   "fps": 12
+  },
+  "dormir": {
+   "clip": "dormir",
+   "frames": 2,
+   "fps": 0.8333333333333334,
+   "durations": [
+    1200,
+    1200
+   ],
+   "stamps": {
+    "olho-e": {
+     "frames": [
+      0,
+      1
+     ],
+     "rows": [
+      "eee"
+     ]
+    },
+    "olho-d": {
+     "frames": [
+      0,
+      1
+     ],
+     "rows": [
+      "eee"
+     ]
+    }
+   }
+  },
+  "susto": {
+   "clip": "susto",
+   "frames": 4,
+   "fps": 10,
+   "loop": false
+  }
+ },
+ "drawn": {
+  "at": "face.mid",
+  "legend": {
+   "e": "@contorno",
+   "l": "@algodao"
+  },
+  "views": {
+   "right": {
+    "rows": [
+     "le",
+     "ee",
+     "ee"
+    ]
+   },
+   "left": {
+    "rows": [
+     "le",
+     "ee",
+     "ee"
+    ]
+   }
+  },
+  "swap": {
+   "dormir": {
+    "frames": [
+     0,
+     1
+    ],
+    "views": {
+     "right": {
+      "rows": [
+       "..."
+      ]
+     },
+     "left": {
+      "rows": [
+       "..."
+      ]
+     }
+    }
+   }
+  }
+ }
+}
