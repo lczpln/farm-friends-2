@@ -129,8 +129,8 @@ export class UnlockBadge {
   }
 
   /** The lock leaves inside the icon's bounds. The final name already reserved its full width in show(). */
-  release(delay: number, chime: () => void): void {
-    if (!this.lock?.visible) return
+  release(delay: number, chime: () => void, revealed?: () => void): void {
+    if (!this.lock?.visible) return revealed?.()
     const { lift, liftMs, tagMs } = LEVEL_UP.reveal
     this.scene.tweens.add({
       targets: this.lock,
@@ -143,7 +143,12 @@ export class UnlockBadge {
       ease: 'Quad.easeIn',
       onComplete: () => {
         this.uncover()
-        this.scene.tweens.add({ targets: [this.name, ...this.tag.parts], alpha: 1, duration: tagMs })
+        this.scene.tweens.add({
+          targets: [this.name, ...this.tag.parts],
+          alpha: 1,
+          duration: tagMs,
+          onComplete: revealed,
+        })
         this.glitter()
         chime()
       },
@@ -180,7 +185,7 @@ export class UnlockBadge {
     }
   }
 
-  /** A tap, or returning this badge to the pool, must not leave a hidden tag or a pending sound. */
+  /** Returning this badge to the pool must not leave a hidden tag or a pending sound. */
   finishReveal(): void {
     if (!this.lock) return
     this.scene.tweens.killTweensOf([this.lock, this.name, ...this.tag.parts, ...this.stars])

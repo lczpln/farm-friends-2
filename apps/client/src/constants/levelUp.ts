@@ -5,8 +5,8 @@ import { XP_RING_COLOURS } from './hud'
 /**
  * A new Nível (Lucas 2026-12-11, design A "girassol"): when the "+XP" lands in the ring, the medal leaves the HUD and
  * grows in the screen's upper middle over a dimmed world, gold sunflower rays open and turn behind it, its number
- * rolls to the new level with a burst of stars, and what the level opened pops out of it one by one; then each
- * unlock flies to where it lives (the Bolsa, the energy bar) and the medal flies home. A tap anywhere hurries it.
+ * rolls to the new level with a burst of stars, and what the level opened pops out of it one by one; after a fresh tap each
+ * unlock flies to where it lives (the Bolsa, the energy bar) and the medal flies home.
  */
 export const LEVEL_UP = {
   title: (level: number) => `Nível ${level}!`,
@@ -59,7 +59,6 @@ export const LEVEL_UP = {
     sparkScale: 0.77,
     sparkMs: 380,
     tagMs: 130,
-    reducedHoldMs: 2100,
   },
   /** Half the icon as shown: a 32 px icon at twice its size. */
   unlockIconHalf: atDensity(16),
@@ -74,8 +73,6 @@ export const LEVEL_UP = {
   /** The name's parchment tag: room round the ink. */
   tagPaddingX: atDensity(4),
   tagPaddingY: atDensity(2),
-  /** The whole show holds this long after the last unlock lands, then everything goes home. */
-  holdMs: 800,
   /** Unlocks fly to the Bolsa or the energy bar one after another, the medal last. */
   placeHoldMs: 400,
   placeFadeMs: 250,
