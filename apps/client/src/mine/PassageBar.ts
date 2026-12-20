@@ -1,21 +1,22 @@
 import { PASSAGE_ROCK } from '@ff2/shared'
 import type Phaser from 'phaser'
+import { HUD_SCENE } from '../constants/entryArt'
 import { DEPTH } from '../constants/depth'
 import { HUD_FONT_KEY } from '../constants/entry'
 import { MINE_TEXT, PASSAGE_BAR } from '../constants/mine'
-import { drawPaperBar } from '../ui/kit/paperBar'
+import { FramedProgressBar } from '../ui/kit/FramedProgressBar'
 
-/** Over the other players' names, under the bubbles (paper, so the mine's light stays off it). */
+/** Over the other players' names, under the bubbles. */
 const BAR_DEPTH = DEPTH.names + 1
 
 /**
- * Everyone's blows on the passage rock (#183): the theft bar's paper with a cold blue fill, over the rock while anyone
- * hits it, sliding to each new count, and "3 batendo" under it while several do. Drawn in the world (`at` is its
+ * Everyone's blows on the passage rock (#183): a slate frame with a cold blue fill, over the rock while anyone
+ * hits it, sliding to each new count, and "3 batendo" above it while several do. Drawn in the world (`at` is its
  * middle), so it stays over the rock as the camera pans.
  */
 export class PassageBar {
   private readonly root: Phaser.GameObjects.Container
-  private readonly bar: Phaser.GameObjects.Graphics
+  private readonly bar: FramedProgressBar
   private readonly hitters: Phaser.GameObjects.BitmapText
   /** The share drawn now, tweened towards the count. */
   private readonly fill = { share: 0 }
@@ -27,7 +28,7 @@ export class PassageBar {
     private readonly scene: Phaser.Scene,
     at: { x: number; y: number },
   ) {
-    this.bar = scene.add.graphics()
+    this.bar = new FramedProgressBar(scene, 0, 0, HUD_SCENE.passageTrack, HUD_SCENE.passageFill)
     this.hitters = scene.add.bitmapText(0, -PASSAGE_BAR.hittersAbove, HUD_FONT_KEY, '').setOrigin(0.5, 1)
     this.root = scene.add
       .container(Math.round(at.x), Math.round(at.y), [this.bar, this.hitters])
@@ -47,7 +48,7 @@ export class PassageBar {
         share,
         duration: PASSAGE_BAR.fillMs,
         ease: 'Quad.easeOut',
-        onUpdate: () => drawPaperBar(this.bar, PASSAGE_BAR, this.fill.share),
+        onUpdate: () => this.bar.setProgress(this.fill.share),
       })
     }
     this.hitters.setText(hitters > 1 ? MINE_TEXT.hitters(hitters) : '')
@@ -69,13 +70,14 @@ export class PassageBar {
   }
 
   destroy(): void {
+    this.scene.tweens.killTweensOf(this.fill)
     this.root.destroy()
   }
 
   private show(): void {
     if (this.shown) return
     this.shown = true
-    drawPaperBar(this.bar, PASSAGE_BAR, this.fill.share)
+    this.bar.setProgress(this.fill.share)
     this.scene.tweens.killTweensOf(this.root)
     this.root.setVisible(true).setScale(0.4).setAlpha(0)
     this.scene.tweens.add({

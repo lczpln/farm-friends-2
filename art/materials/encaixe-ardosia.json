@@ -1,0 +1,76 @@
+{
+ "id": "encaixe-ardosia",
+ "label": "Moldura de ardósia da passagem",
+ "size": [
+  84,
+  16
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette",
+  "grain",
+  "stains",
+  "border",
+  "frame"
+ ],
+ "defaults": {
+  "color": "@ardosia",
+  "amplitude": 0.16,
+  "grainAmount": 0.03,
+  "noiseAmount": 0.04,
+  "borderType": "straight",
+  "borderDepth": 2,
+  "borderCorner": 4,
+  "edgeDark": 3,
+  "edgeWidth": 2,
+  "outline": true,
+  "outlineColor": "@contorno"
+ },
+ "ops": [
+  {
+   "op": "blotches",
+   "scale": 14,
+   "amount": 0.12,
+   "steps": 3
+  },
+  {
+   "op": "speckles",
+   "density": 6,
+   "amount": 0.18,
+   "light": 0.55
+  }
+ ],
+ "presets": {
+  "Normal": {}
+ },
+ "drawn": {
+  "legend": {
+   "L": "@ardosia+3",
+   "l": "@ardosia+2",
+   "m": "@ardosia+1",
+   "d": "@ardosia",
+   "s": "@ardosia-2",
+   "j": "@ardosia-3"
+  },
+  "rows": [
+   "LLLLLLllLLLllLlmslLLLllLLLLLLLLm",
+   "lmmmlmmmmllmmmmdslmmmmlmmlmmmmmd",
+   "mmmdmmmmmmmdmmmdsmmmdmmmmmmdmmmd",
+   "dddddmdddddddmmsddddddmmddddddds",
+   "sssssssjsssssjjjjsssssssssssjsss",
+   "jjjsssssssssssssssssssjsssssssjj",
+   "ssssssjjsssssjsssssssssssssssjss",
+   "ssssssssssssjsssssssjsssssssssss",
+   "ssssjsssssssssssssssjsssssssssss",
+   "ssssssjsssssssjsssssssssssssssss",
+   "ssssssssssjsssssssssssssssjsssss",
+   "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj",
+   "mlmmmmmdslmmmmmmmlmmmmdslmmmmmmm",
+   "mmmdmmmdsmdmmmdmmmmmmmdsmdmmmdmm",
+   "dddddddsjdddddddddddddsjdddddddd",
+   "sssssssjjsssssssssssssjjssssssss"
+  ],
+  "mix": 0
+ }
+}

@@ -89,6 +89,15 @@ export const WIDGETS: Readonly<Record<string, Widget>> = {
   // The farm's HUD (critique 04, Lucas 2026-12-10): wood for what is touched or framed, paper for numbers.
   'hud-medalha': { label: 'medalha do Nível', material: WOOD, preset: 'Bolha', w: 22, h: 22 },
   'hud-energia': { label: 'trilho da barra de energia', material: SLOT, preset: null, w: 62, h: 9 },
+  'hud-passagem': { label: 'pedra da passagem', material: 'encaixe-ardosia', preset: null, w: 42, h: 8 },
+  'hud-passagem-azul': {
+    label: 'progresso da passagem',
+    material: WOOD,
+    preset: 'HUD',
+    values: { color: '@agua+2' },
+    w: 38,
+    h: 4,
+  },
   'hud-moedas': {
     label: 'pílula das moedas',
     material: PAPER,

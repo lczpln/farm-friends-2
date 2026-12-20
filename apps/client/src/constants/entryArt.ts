@@ -39,6 +39,8 @@ export const ENTRY_SCENE = {
  */
 export const HUD_SCENE = {
   medal: 'hud-medalha',
+  passageTrack: 'hud-passagem',
+  passageFill: 'hud-passagem-azul',
   energyTrack: 'hud-energia',
   coinPill: 'hud-moedas',
   clock: 'hud-relogio',

@@ -1,0 +1,20 @@
+{
+ "id": "hud-passagem-azul",
+ "label": "HUD: progresso da passagem",
+ "mode": "screen",
+ "size": [
+  152,
+  16
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "HUD",
+  "values": {
+   "color": "@agua+2"
+  }
+ },
+ "items": []
+}
