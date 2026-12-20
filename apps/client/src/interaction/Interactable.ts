@@ -20,6 +20,8 @@ export interface Interactable {
   actions: readonly ActionId[]
   /** What lights up while the bubbles are open. */
   outline?: OutlineTarget
+  /** Let a world sign yield its space to the action arc while this target is selected. */
+  onSelection?: (selected: boolean) => void
   /** The map piece tapped (its Tiled object id), for actions on that one piece (cutting it). */
   pieceId?: number
 }

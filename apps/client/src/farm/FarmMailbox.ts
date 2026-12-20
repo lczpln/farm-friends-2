@@ -35,7 +35,7 @@ export interface FarmMailboxParts {
 
 /**
  * The owner's mailbox (#289): its signs follow the doc (flag, balloon, the Bolsa's envelope pip), "Ler" opens the
- * newest unread letter and then each next one, "Cartas" lists the kept letters. A letter counts as read when it is
+ * only unread letter, then the list, "Cartas" lists the kept letters. A letter counts as read when it is
  * folded away, so the balloon pops on the farm, not under the sheet.
  */
 export class FarmMailbox {
@@ -75,6 +75,10 @@ export class FarmMailbox {
     })
   }
 
+  setSelected(selected: boolean): void {
+    this.signs?.setSelected(selected)
+  }
+
   get hasGift(): boolean {
     return this.parts.store.doc.gifts.waiting.length > 0
   }
@@ -96,8 +100,8 @@ export class FarmMailbox {
     this.gift.show(gift, toScreen(image.getCenter()), () => session.run({ type: 'openGift', id: gift.id }), then)
   }
 
-  get hasUnread(): boolean {
-    return hasUnreadLetters(this.parts.store.doc)
+  get unreadCount(): number {
+    return unreadLetters(this.parts.store.doc).length
   }
 
   /** Whether the flag and the balloon say a letter waits (scripted checks). */
@@ -122,9 +126,14 @@ export class FarmMailbox {
     return this.sheet.owns(gameObject) || this.gift.owns(gameObject)
   }
 
-  /** "Ler": the newest unread letter; once it is folded away, the next unread one opens, if any. */
-  readNext(): void {
-    this.readUnread(new Set())
+  /** Recheck on arrival in case another letter arrived during the walk. */
+  readSingle(): void {
+    const letters = unreadLetters(this.parts.store.doc)
+    if (letters.length !== 1) return this.showList()
+    this.open(letters[0]!, (mail) => {
+      if (mail) this.sheet.remember(mail)
+      this.showList()
+    })
   }
 
   /** "Cartas": the kept letters, newest first; a tap on one opens it. */
@@ -147,26 +156,13 @@ export class FarmMailbox {
     this.signs?.destroy()
   }
 
-  /**
-   * Opens the newest unread letter not yet shown in this round. A letter shown once is never shown again in the same
-   * round, even when its read is refused or still on its way, so a tap that folds it away always ends there.
-   */
-  private readUnread(shown: Set<string>): void {
-    const next = unreadLetters(this.parts.store.doc)
-      .filter((letter) => !shown.has(letter.id))
-      .at(-1)
-    if (!next) return
-    shown.add(next.id)
-    this.open(next, () => this.readUnread(shown))
-  }
-
-  private open(letter: Letter, then?: (entry?: ReadMail) => void): void {
+  private open(letter: Letter, then: (entry?: ReadMail) => void): void {
     this.sheet.showLetter(letter, () => {
       const mail =
         this.receipt ??
         (letter.readAt === null ? this.parts.session.run({ type: 'readLetter', id: letter.id }).readMail : undefined)
       this.receipt = undefined
-      then?.(mail)
+      then(mail)
     })
   }
 }
