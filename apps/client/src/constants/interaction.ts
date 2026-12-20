@@ -139,7 +139,7 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   'piece:caixote': [ACTION.ship],
   /** Tia Lurdinha's seed crate by the gate (#135): seeds at any hour. */
   'piece:caixote_sementes': [ACTION.crateBuy],
-  /** The mailbox by the house (#289): "Ler" while a letter is unread, else "Cartas" (FarmTouch keeps the one that fits). */
+  /** The mailbox by the house (#289): "Ler" with exactly one unread letter, else "Cartas" (FarmTouch keeps the one that fits). */
   'piece:caixa-correio': [ACTION.openGift, ACTION.readLetter, ACTION.letters],
   /** The Baú beside the farmhouse door (#410): the owner's own; a visitor sees its bubble locked. */
   [`piece:${FARM_PIECE.chest}`]: [ACTION.chest],

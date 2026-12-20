@@ -1,5 +1,5 @@
 import { MAX_FIGHT_MS } from '../fishing/rhythm'
-import type { WildPlace } from '../player/PlayerDoc'
+import type { EpochMs, WildPlace } from '../player/PlayerDoc'
 import type { AnimalTarget } from '../animals/animals'
 import { PLACED_PIECE_FIRST_ID, type PieceRef } from '../layout/layout'
 import { WORK_AREA_SHAPES, type WorkAreaShape } from '../constants/tools'
@@ -74,6 +74,8 @@ export interface CellCommand {
   v: number
   /** The hoe's or the can's work area around (u, v) (#401); one plot when missing. Never on a harvest. */
   area?: WorkArea
+  /** Only the server supplies this hour's qualifying rain when confirming a till. */
+  rainAt?: EpochMs
 }
 
 export interface PlantCommand {

@@ -105,6 +105,7 @@ function gainBetween(before: LevelProgress, after: LevelProgress): XpGain | null
 function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
   switch (command.type) {
     case FARM_COMMAND.till:
+      if (command.rainAt !== undefined) ctx = { ...ctx, rainAt: command.rainAt }
       if (command.area) return areaOutcome(tillArea(ctx, command.u, command.v, command.area))
       return outcome(tillPlot(ctx, command.u, command.v))
     case FARM_COMMAND.plant:
