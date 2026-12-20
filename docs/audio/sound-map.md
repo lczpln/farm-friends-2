@@ -148,6 +148,20 @@ The landing stays below harvest (`colher`, -10 dBFS). Reuse `ui_negado` for a re
 `galinha_1..2`, `pintinho`, `galo` (dawn), `vaca`, `cabra`, `ovelha`, `gato`, `cavalo`, `abelhas_loop`: v1 (stylised,
 short). The client plays them at random near the animal, never in sync.
 
+## Decoration (`audio/decoracao.cx.js`, #287)
+
+The sounds are exported. Piece interactions, timing and distance belong to #283.
+Peaks below are targets in dBFS before encoding.
+
+| Id | Bus | Peak | Trigger |
+|---|---|---|---|
+| `sino_vento_1..3` | SFX | -11 | Wind chimes on tap or every 20–40 s in the wind nearby. Pick one variant. |
+| `radio_viola` | Music | ≤ -2 | A 20 s moda de viola through a pocket radio. Tap to toggle and fade with distance. |
+| `pato_1..2` | SFX | -9 | Tap the duck pond for a single or double quack. |
+| `viola_ponteio` | SFX | -8 | Tap the viola caipira for a 3 s phrase. |
+| `galo_barro` | SFX | -11 | The clay rooster crows at 05:00, softer than the farm rooster. |
+| `balanco` | SFX | -11 | A creak while using the hammock, rocking chair or tyre swing. |
+
 ## Fishing minigame, Aim variant (`audio/pesca.cx.js`)
 
 | Id | Step | Status |

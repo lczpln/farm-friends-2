@@ -99,6 +99,15 @@
         "audio/sfx/arvore_estala.m4a"
       ]
     },
+    "balanco": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/balanco.ogg",
+        "audio/sfx/balanco.m4a"
+      ]
+    },
     "bater_porta_1": {
       "kind": "sfx",
       "loop": false,
@@ -1022,6 +1031,15 @@
         "audio/sfx/galo.m4a"
       ]
     },
+    "galo_barro": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/galo_barro.ogg",
+        "audio/sfx/galo_barro.m4a"
+      ]
+    },
     "gato": {
       "kind": "sfx",
       "loop": false,
@@ -1402,6 +1420,24 @@
         "audio/sfx/passo_terra_3.m4a"
       ]
     },
+    "pato_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/pato_1.ogg",
+        "audio/sfx/pato_1.m4a"
+      ]
+    },
+    "pato_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/pato_2.ogg",
+        "audio/sfx/pato_2.m4a"
+      ]
+    },
     "peca_arrasta_1": {
       "kind": "sfx",
       "loop": false,
@@ -1662,6 +1698,14 @@
         "audio/sfx/praga_catar.m4a"
       ]
     },
+    "radio_viola": {
+      "kind": "music",
+      "loop": true,
+      "bus": "music",
+      "urls": [
+        "audio/music/radio_viola.m4a"
+      ]
+    },
     "regar": {
       "kind": "sfx",
       "loop": false,
@@ -1714,6 +1758,33 @@
       "urls": [
         "audio/sfx/serrote.ogg",
         "audio/sfx/serrote.m4a"
+      ]
+    },
+    "sino_vento_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/sino_vento_1.ogg",
+        "audio/sfx/sino_vento_1.m4a"
+      ]
+    },
+    "sino_vento_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/sino_vento_2.ogg",
+        "audio/sfx/sino_vento_2.m4a"
+      ]
+    },
+    "sino_vento_3": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/sino_vento_3.ogg",
+        "audio/sfx/sino_vento_3.m4a"
       ]
     },
     "tabuas_rangem": {
@@ -1930,6 +2001,15 @@
         "audio/music/vila.m4a"
       ]
     },
+    "viola_ponteio": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/viola_ponteio.ogg",
+        "audio/sfx/viola_ponteio.m4a"
+      ]
+    },
     "visita_chega": {
       "kind": "sfx",
       "loop": false,
@@ -2086,6 +2166,10 @@
       "passo_terra_2",
       "passo_terra_3"
     ],
+    "pato": [
+      "pato_1",
+      "pato_2"
+    ],
     "peca_arrasta": [
       "peca_arrasta_1",
       "peca_arrasta_2",
@@ -2111,6 +2195,11 @@
     "poca_pisar": [
       "poca_pisar_1",
       "poca_pisar_2"
+    ],
+    "sino_vento": [
+      "sino_vento_1",
+      "sino_vento_2",
+      "sino_vento_3"
     ]
   }
 }
