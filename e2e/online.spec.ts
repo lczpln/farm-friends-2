@@ -398,6 +398,9 @@ test('offline gift waits in the mailbox until opened (#437) @phone', async ({ ne
     ).status
   }, to)
   expect(status).toBe(200)
+  // Stop rendering Lia's game, keeping her signed-in context for the history check.
+  const senderRequest = sender.request
+  await sender.close()
   const errors = await openGame(owner, startingAt(...BY_THE_MAILBOX))
   await owner.waitForFunction(() => window.__ff2!.noticeText() === 'Chegou presente no correio')
   const units = () => api(owner, () => window.__ff2!.player().inventory.reduce((sum, s) => sum + s.qty, 0))
@@ -409,6 +412,8 @@ test('offline gift waits in the mailbox until opened (#437) @phone', async ({ ne
   expect(await units()).toBe(before + 2)
   const history = async (page: Page) => page.evaluate(async () => (await fetch('/api/mail/read')).json())
   expect(await history(owner)).toMatchObject({ entries: [{ kind: 'gift', fromName: from, qty: 2 }], next: null })
-  expect(await history(sender)).toMatchObject({ entries: [], next: null })
+  const sent = await senderRequest.get('/api/mail/read')
+  expect(sent.status()).toBe(200)
+  expect(await sent.json()).toMatchObject({ entries: [], next: null })
   expect(errors).toEqual([])
 })

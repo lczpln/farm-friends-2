@@ -1,25 +1,36 @@
 import { expect, test, type Page } from '@playwright/test'
-import { CAST_ENERGY, FIRST_CATCH_ENERGY, HOME_SPOT_BY_BIOME, sideWorkXp, type Biome } from '@ff2/shared'
+import { CAST_ENERGY, catchXp, FISH, fishItemId, sideWorkXp, type Biome } from '@ff2/shared'
 import { XP_LABEL } from '../apps/client/src/constants/ui'
 import { FISHING_TEXT } from '../apps/client/src/constants/fishing'
-import { api, bubbleOf, cameraSettled, openGame, PHONE_TAG, stillOnPage, tapTile, tileOnPage, walkTo } from './game'
+import {
+  api,
+  bubbleOf,
+  cameraSettled,
+  freezeGame,
+  openGame,
+  PHONE_TAG,
+  stillOnPage,
+  tapTile,
+  tileOnPage,
+  unfreezeGame,
+  walkTo,
+} from './game'
 import { signUp } from './online'
 
 const CATCH_SHOWN_TIMEOUT_MS = 3_000
 
-/**
- * Fishing at the farm's water (M6). The biome is drawn by the server: only a rio farm has water (a stream across the
- * yard, Lucas 2026-12-09), so on any other farm there is nothing to fish in. On a rio farm the farmer walks to the
- * bank, casts, hooks on the bite and plays the fight, tapped near each ring's target; landed or not, the server must
- * agree with the screen. All of it feeds the one Nível (#404): a landed fish's "+N XP" rises and the medal fills.
- */
+test('the campo farm has no fishing water', async ({ page }) => {
+  await fishingFarm(page, 'campo')
+  const errors = await openGame(page)
+  expect(await api(page, () => window.__ff2!.fishing())).toMatchObject({ biome: 'campo', water: null })
+  expect(errors).toEqual([])
+})
+
 test('casts into the stream, hooks on the bite and plays the rhythm fight to its end', async ({ page }) => {
-  await openGame(page)
+  await fishingFarm(page, 'rio')
+  const errors = await openGame(page)
   const start = await api(page, () => window.__ff2!.fishing())
-  if (HOME_SPOT_BY_BIOME[start.biome as Biome] !== 'rio') {
-    expect(start.water).toBeNull()
-    return
-  }
+  expect(start.biome).toBe('rio')
   const bank = start.bank!
   await walkTo(page, bank.u, bank.v)
   await cameraSettled(page)
@@ -30,15 +41,41 @@ test('casts into the stream, hooks on the bite and plays the rhythm fight to its
   const fish = await bubbleOf(page, 'fish')
   await page.mouse.click(fish.x, fish.y)
 
-  await page.waitForFunction(() => window.__ff2!.fishing().state === 'bite')
-  await page.keyboard.press('Space')
-  await page.waitForFunction(() => window.__ff2!.fishing().state !== 'bite')
-  while ((await api(page, () => window.__ff2!.fishing().state)) === 'fighting') {
-    const wait = await api(page, () => window.__ff2!.fishing().msToTarget)
-    if (wait !== null && wait > 0) await page.waitForTimeout(wait)
-    await page.keyboard.press('Space')
-    await page.waitForTimeout(50)
-  }
+  // React on the frame with the bite/ring, without a Playwright round trip or a wall-clock sleep per beat.
+  // Phaser handles the same Space key events as in play. The server still replays every tap.
+  await page.evaluate(async () => {
+    const nextFrame = () => new Promise(requestAnimationFrame)
+    const pressSpace = () => {
+      for (const type of ['keydown', 'keyup']) {
+        window.dispatchEvent(new KeyboardEvent(type, { key: ' ', code: 'Space', keyCode: 32, bubbles: true }))
+      }
+    }
+    const fishing = () => window.__ff2!.fishing()
+    // The click can still be queued for the first input frame. Once the cast starts, idle means a lost bite.
+    let state = fishing().state
+    while (state === 'idle') {
+      await nextFrame()
+      state = fishing().state
+    }
+    while (state !== 'bite') {
+      if (state === 'idle') throw new Error('The cast ended before the bite')
+      await nextFrame()
+      state = fishing().state
+    }
+    pressSpace()
+    await nextFrame()
+    if (fishing().state !== 'fighting') throw new Error('The bite did not start a fight')
+    let tapped = false
+    while (fishing().state === 'fighting') {
+      const wait = fishing().msToTarget!
+      if (wait > 0) tapped = false
+      else if (!tapped) {
+        pressSpace()
+        tapped = true
+      }
+      await nextFrame()
+    }
+  })
   await page.waitForFunction(() => window.__ff2!.fishing().state === 'idle')
   // A landed fish pops up over the farmer with its name and size for a moment before flying to the bag; an escape
   // shows its notice. Both are read in one wait, as they show, since either fades within seconds.
@@ -56,9 +93,12 @@ test('casts into the stream, hooks on the bite and plays the rhythm fight to its
     )
     .then((handle) => handle.jsonValue())
   if (!outcome) throw new Error('the fight ended with neither a catch nor an escape notice')
+  const caught = FISH.find((fish) => outcome.catchText?.startsWith(`${fish.name},`))
   if (outcome.catchText) {
-    // The first lambari of the album is worth the cast and the first catch: "+4 XP" at Nível 1, on the server's answer.
-    const xp = Math.floor(sideWorkXp(before.level, CAST_ENERGY) + sideWorkXp(before.level, FIRST_CATCH_ENERGY))
+    if (!caught) throw new Error(`Unknown catch: ${outcome.catchText}`)
+    expect(outcome.catchText).toMatch(/, \d+ cm$/)
+    // A fresh album always earns the first-catch bonus, plus the species' difficulty bonus.
+    const xp = Math.floor(sideWorkXp(before.level, CAST_ENERGY) + catchXp(before.level, caught.stars, true))
     await page.waitForFunction((text) => window.__ff2!.floatingTexts().includes(text), XP_LABEL.text(xp))
   }
   await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
@@ -67,29 +107,23 @@ test('casts into the stream, hooks on the bite and plays the rhythm fight to its
   expect(after.energy).toBeLessThanOrEqual(before.energy - CAST_ENERGY + 1)
   expect(after.level * 1e6 + after.xp).toBeGreaterThan(before.level * 1e6 + before.xp)
   const fishes = after.inventory.filter((stack) => stack.itemId.startsWith('peixe-'))
-  if (fishes.length > 0) expect(outcome.catchText).toMatch(/cm/)
-  else expect(escapes).toContain(outcome.escape)
+  expect(fishes.map((stack) => stack.itemId)).toEqual(caught ? [fishItemId(caught)] : [])
+  if (!caught) expect(escapes).toContain(outcome.escape)
+  expect(errors).toEqual([])
   await expectNoticeInsideScreen(page)
   await page.waitForFunction(() => window.__ff2!.toolInHand() === 'fish')
 })
 
-/** Only the rio map has water. Ask the dev server for fresh farms until one has a river. */
-async function riverFarm(page: Page): Promise<void> {
-  const tag = Math.random().toString(36).slice(2, 7)
-  for (let i = 0; i < 60; i++) {
-    const name = `Rio${tag}${i}`
-    await signUp(page, name, `Sitio ${name}`)
-    const profile = await page.evaluate(async () => (await fetch('/api/profile')).json())
-    if (profile.farm.biome === 'rio') return
-  }
-  throw new Error('No river farm drawn')
+async function fishingFarm(page: Page, biome: Biome): Promise<void> {
+  const name = `Pesca${Math.random().toString(36).slice(2, 8)}`
+  await signUp(page, name, `Sitio ${name}`, biome)
 }
 
 test(
   'keeps the rod after a miss, recasts once per tap and stows with the check or on land',
   { tag: PHONE_TAG },
   async ({ page, isMobile }) => {
-    await riverFarm(page)
+    await fishingFarm(page, 'rio')
     const errors = await openGame(page)
     const bank = (await api(page, () => window.__ff2!.fishing())).bank!
     await walkTo(page, bank.u, bank.v)
@@ -99,7 +133,7 @@ test(
     const tapWater = async () => tap(await tileOnPage(page, water.u, water.v))
     const cost = `-${CAST_ENERGY}`
     let firstCast = true
-    const finish = async () => {
+    const miss = async () => {
       const labels = await page.waitForFunction((cost) => {
         const shown = window.__ff2!.floatingTexts().filter((t) => t === cost)
         return shown.length ? shown.length : null
@@ -125,6 +159,17 @@ test(
       const point = await tileOnPage(page, water.u, water.v)
       if (isMobile) await tap(point)
       else await page.mouse.click(point.x, point.y, { delay: 400 })
+    }
+    const castAndMiss = async (cast: () => Promise<void>) => {
+      // Only test the controls here. Keep the random bite from expiring between Playwright calls
+      // while the server answers the cast and real pointer events reach the lesson and water.
+      await freezeGame(page)
+      try {
+        await cast()
+        await miss()
+      } finally {
+        await unfreezeGame(page)
+      }
       await page.waitForFunction(() => window.__ff2!.toolInHand() === 'fish' && window.__ff2!.pendingCommands() === 0)
       expect(await api(page, () => window.__ff2!.fishing().state)).toBe('idle')
       expect(await api(page, () => window.__ff2!.bubbleOptions())).toEqual([])
@@ -132,12 +177,11 @@ test(
     }
     const start = async () => {
       await tapWater()
-      await tap(await bubbleOf(page, 'fish'))
-      await finish()
+      const fish = await bubbleOf(page, 'fish')
+      await castAndMiss(() => tap(fish))
     }
     await start()
-    await tapWater()
-    await finish()
+    await castAndMiss(tapWater)
     const check = await stillOnPage(page, () => api(page, () => window.__ff2!.doneButtonOnPage()!))
     await tap(check)
     await page.waitForFunction(() => window.__ff2!.doneButtonOnPage() === null)

@@ -2,17 +2,15 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ArtCacheShrinkError, StaleArtCacheError, publishArtCache, restoreArtCache } from './artCache'
 
 const run = (cwd: string, ...args: string[]): void => void execFileSync('git', args, { cwd, stdio: 'ignore' })
 
 /** A checkout with a local bare `origin` and a cache folder holding one entry and one blob. */
 function checkout(remote: string, name: string): { root: string; cache: string } {
-  const root = join(mkdtempSync(join(tmpdir(), 'art-cache-test-')), name)
-  run(tmpdir(), 'clone', remote, root)
-  run(root, 'config', 'user.email', 't@example.com')
-  run(root, 'config', 'user.name', 'test')
+  const root = join(tmpdir(), name)
+  run(tmpdir(), 'clone', '-c', 'user.email=t@example.com', '-c', 'user.name=test', remote, root)
   const cache = join(root, 'cache')
   for (const folder of ['export', 'blobs', 'pieces']) mkdirSync(join(cache, folder), { recursive: true })
   writeFileSync(join(cache, 'export', `${name}.job`), name)
@@ -22,6 +20,16 @@ function checkout(remote: string, name: string): { root: string; cache: string }
 }
 
 describe('art export cache branch', () => {
+  // Keep the bare origin, checkouts and temporary archives in one disposable sandbox.
+  beforeEach(() => {
+    const sandbox = mkdtempSync(join(tmpdir(), 'art-cache-test-'))
+    for (const key of ['TMPDIR', 'TMP', 'TEMP']) vi.stubEnv(key, sandbox)
+    return () => {
+      vi.unstubAllEnvs()
+      rmSync(sandbox, { recursive: true, force: true })
+    }
+  })
+
   it('carries export and blobs only, and refuses to overwrite another agent', () => {
     const remote = mkdtempSync(join(tmpdir(), 'art-cache-remote-'))
     run(remote, 'init', '--bare')
@@ -45,21 +53,22 @@ describe('art export cache branch', () => {
     const remote = mkdtempSync(join(tmpdir(), 'art-cache-remote-'))
     run(remote, 'init', '--bare')
     const full = checkout(remote, 'full')
-    for (let i = 0; i < 20; i++) writeFileSync(join(full.cache, 'export', `job${i}`), String(i))
+    const jobs = Array.from({ length: 20 }, (_, i) => `job${i}`)
+    for (const [i, name] of jobs.entries()) writeFileSync(join(full.cache, 'export', name), String(i))
     publishArtCache(full.root, full.cache, null)
 
     // A run that touched one new job after a restore publishes the union, not just its own job.
     const next = checkout(remote, 'next')
     const head = restoreArtCache(next.root, next.cache)
     writeFileSync(join(next.cache, 'export', 'new.job'), 'new')
-    publishArtCache(next.root, next.cache, head)
-    const check = checkout(remote, 'check')
-    restoreArtCache(check.root, check.cache)
-    for (const name of ['full.job', 'job19', 'new.job'])
-      expect(existsSync(join(check.cache, 'export', name))).toBe(true)
+    const published = publishArtCache(next.root, next.cache, head)
+    rmSync(next.cache, { recursive: true })
+    const latest = restoreArtCache(next.root, next.cache)
+    expect(latest).toBe(published)
+    expect(readdirSync(join(next.cache, 'export')).sort()).toEqual([...jobs, 'full.job', 'next.job', 'new.job'].sort())
+    expect(readdirSync(join(next.cache, 'blobs')).sort()).toEqual(['full', 'next'])
 
     // A cache that lost most of its jobs (a prune, a partial restore) is refused.
-    const latest = restoreArtCache(next.root, next.cache)
     for (const name of readdirSync(join(next.cache, 'export'))) rmSync(join(next.cache, 'export', name))
     writeFileSync(join(next.cache, 'export', 'only.job'), 'x')
     expect(() => publishArtCache(next.root, next.cache, latest)).toThrow(ArtCacheShrinkError)

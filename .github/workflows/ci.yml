@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -25,20 +25,47 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm check:maps
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop, phone, dev-hooks]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       # The runner image's packages.microsoft.com apt source is currently unsigned (403) and makes
       # `apt-get update` exit 100 inside playwright's --with-deps; nothing here needs it.
       - run: (grep -rlE 'packages\.microsoft\.com' /etc/apt/sources.list.d || true) | xargs -r sudo rm -f
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm e2e
+      # Each runner has its own game server and clock. The dev hooks can run in parallel without
+      # repeating desktop and phone, which are dependencies only when they share a local server.
+      - run: pnpm e2e --project=${{ matrix.project }} --no-deps
       # Informational (no budget fails it): software WebGL on CI runners, compare runs with each other, not with a
       # phone. Only on main, where the history of runs lives; it rebuilds the client and takes about 2 minutes.
-      - if: github.event_name == 'push'
+      - if: github.event_name == 'push' && matrix.project == 'phone'
+        shell: bash
         run: pnpm perf | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: perf-and-test-results
+          name: perf-and-test-results-${{ matrix.project }}
           path: |
             perf/results/
             test-results/
           if-no-files-found: ignore
+
+  # Keep the required check. A failed, cancelled or skipped dependency must never count as a pass.
+  check:
+    needs: [verify, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.verify.result }}" = success && test "${{ needs.e2e.result }}" = success
