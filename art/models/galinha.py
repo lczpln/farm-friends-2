@@ -158,7 +158,18 @@ def run(arm):
     action(arm, "correr", 6, at)
 
 
+# Both feet stay tucked in the plumage while she breathes on her nest.
+REST = {"leg.l": 104, "leg.r": 104, "lift": -0.2, "turn": 132, "head": 19, "neck": -26, "tail": -18}
+READY = {**STANCE, "body": 6, "neck": 12, "head": -20, "tail": -3}
+
 CYCLES = {
+    # Reach over the feeder, strike on frame 2, then swallow.
+    "comer": (4, [(0, READY),
+                  (0.25, {**STANCE, "body": 12, "neck": 26, "head": -25, "tail": -6}),
+                  (0.5, {**STANCE, "body": 22, "neck": 33, "head": -17, "tail": -10}),
+                  (0.75, {**STANCE, "body": 14, "neck": 24, "head": -21, "tail": -7}),
+                  (1, READY)]),
+    "dormir": (2, [(0, REST), (0.5, {**REST, "lift": -0.16, "wing": 1}), (1, REST)]),
     # idle: still (a sub-pixel breath only reshuffles shading), then a glance aside and back
     "idle": (8, [(0, dict(STANCE)), (0.62, dict(STANCE)), (0.72, {**STANCE, "turn": 35, "head": -6}),
                  (0.88, {**STANCE, "turn": 35, "head": -6}), (1, dict(STANCE))]),
