@@ -118,12 +118,12 @@ test('the village fixture requires a signed-in, unplayed farmer and cannot reset
   expect((await page.request.post(path)).status()).toBe(409)
 })
 
-/** Mine floor 1 (maps/mina-1.tmj): the hole's door "para-vila" and the spot in front of it where the stair lands. */
-const MINE_HOLE = { near: [14.5, 16], door: [14.5, 14.5] } as const
+/** Mine floor 1 (maps/mina-1.tmj): the ledge's door "para-vila" and the spot in front of it where the stair lands. */
+const MINE_EXIT = { near: [12.5, 24.5], door: [12.5, 26.5] } as const
 /** The mine mouth at the end of the serra lane (maps/vila.tmj door "para-mina") and the spawn "da-mina" before it. */
 const MINE_MOUTH = { near: [23.5, 11.6], door: [23.5, 10.5] } as const
 
-test('online: the mine letter opens the mouth; up the hole to the village and back in through the mouth (#184)', async ({
+test('online: the mine letter opens the mouth; across the ledge to the village and back in through the mouth (#184)', async ({
   newFarmer,
 }) => {
   test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
@@ -132,10 +132,10 @@ test('online: the mine letter opens the mouth; up the hole to the village and ba
   // Dona Cida's letter about the mine waits in the mailbox; reading it opens the mouth.
   const farmErrors = await openGame(page, `${startingAt(BY_THE_MAILBOX[0], BY_THE_MAILBOX[1])}&carta=mina`)
   await readWaitingLetter(page)
-  // Down on floor 1 (dev builds start there), then up the hole: the village opens before the mouth.
+  // Down on floor 1 (dev builds start there), then across the ledge: the village opens before the mouth.
   await page.goto(`/?debug&mina=1&${E2E_HOUR}`)
   await sceneIs(page, 'mine')
-  await goThroughGate(page, MINE_HOLE.near, MINE_HOLE.door)
+  await goThroughGate(page, MINE_EXIT.near, MINE_EXIT.door)
   await sceneIs(page, 'village')
   const up = await page.evaluate(() => window.__ff2world!.position())
   expect(Math.hypot(up.u - MINE_MOUTH.near[0], up.v - MINE_MOUTH.near[1])).toBeLessThan(1)

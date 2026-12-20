@@ -1,8 +1,10 @@
 import {
+  doorAt,
   doorCentre,
   FARM_MSG,
   GroundTileset,
   loadTiledMap,
+  MAP_ID,
   mineMapFileOfFloor,
   readGround,
   tileToWorld,
@@ -141,7 +143,7 @@ function rocksOfState(state: MineStateView): MineRock[] {
 
 /**
  * A floor of A Lavra (#180): the floor's band map on the dark stone, the bank under its front edges, the room's rocks
- * (gravel where this player broke one today), the hole the farmer came down by (the way up to the village), and a
+ * (gravel where this player broke one today), the ledge back to the village, and a
  * fixed light per floor: no day and night underground, torches always lit (Lucas 2026-12-17). Online only: the mine
  * room decides where each player stands and every pickaxe blow (#181, `mine/MineMining`); the day's rocks come from
  * the room and change at 05:00 while the floor is on screen (`mine/MineRocks`).
@@ -280,7 +282,8 @@ export class MineScene extends Phaser.Scene {
   private build(arrival: Arrival): void {
     const room = this.room!
     const { key, ground } = this.layFloor(arrival)
-    new GroundLayer(this, key, ground, GROUND_TILESET_TEXTURE_KEY)
+    const exit = this.map.doors.find((door) => door.targetMap === MAP_ID.village)
+    new GroundLayer(this, key, ground, GROUND_TILESET_TEXTURE_KEY, exit)
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, worldBoundsOf(this.map))
     this.shadows = shadows
     this.lighting = new WorldLighting(this, litGroundOfMap(this.map), MINE_LIGHT_MINUTE, [mineLightOfFloor(this.floor)])
@@ -489,7 +492,7 @@ export class MineScene extends Phaser.Scene {
     this.mining.docArrived(arrival.doc)
   }
 
-  /** Only the first floor is near enough the surface: a little daylight falls round the hole the farmer came down. */
+  /** Only the first floor is near enough the surface: a little daylight falls round the entrance. */
   private addDaylightDownTheWayIn(): void {
     if (this.floor !== 1) return
     for (const door of this.map.doors) {
@@ -548,6 +551,7 @@ export class MineScene extends Phaser.Scene {
       return
     }
     const tile = worldToTile(worldX, worldY, this.scratch)
+    if (tile.y >= this.map.heightTiles - 1 && !doorAt(this.map, tile)) return
     this.showBubbles(this.interactions.at(tile, over))
   }
 
@@ -634,7 +638,7 @@ export class MineScene extends Phaser.Scene {
     if (!this.walker.walkTo(stand.x, stand.y, ask)) ask()
   }
 
-  /** The way up: walk into the hole, the room lets the player through, the village opens. */
+  /** The way up: walk onto the ledge, the room lets the player through, the village opens. */
   private goThrough(door: MapDoor | undefined): void {
     const room = this.room
     if (!door || !room || !this.walker) return

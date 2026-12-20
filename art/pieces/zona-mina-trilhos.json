@@ -1,0 +1,46 @@
+{
+ "id": "zona-mina-trilhos",
+ "label": "Trilhos da caçamba",
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "Madeira e metal planos e discretos sobre o chão para casar com os trilhos originais da caçamba e manter em destaque os minérios."
+  }
+ ],
+ "note": "The fixed two-tile bed under the moving mine cart, using its original rails and sleepers.",
+ "footprint": false,
+ "glb": {
+  "file": "models/mina-cacamba.glb",
+  "unit": 2,
+  "textureMode": "material",
+  "hide": [
+   "madeira",
+   "madeira-dentro",
+   "ferro",
+   "cinta",
+   "cubo",
+   "forro",
+   "rebite"
+  ]
+ },
+ "materials": {
+  "dormente": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura"
+   }
+  },
+  "trilho": {
+   "material": "plain",
+   "values": {
+    "color": "#8a807c",
+    "amplitude": 0.03
+   }
+  }
+ },
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "density": 2
+}

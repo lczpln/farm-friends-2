@@ -5,7 +5,7 @@
  "name": "pecas",
  "tilewidth": 600,
  "tileheight": 732,
- "tilecount": 410,
+ "tilecount": 415,
  "columns": 0,
  "margin": 0,
  "spacing": 0,
@@ -13245,7 +13245,7 @@
   {
    "id": 302,
    "image": "pecas/mina-cacamba.png",
-   "imagewidth": 90,
+   "imagewidth": 82,
    "imageheight": 102,
    "properties": [
     {
@@ -13276,24 +13276,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 45,
+      "x": 41,
       "y": 51,
       "polygon": [
        {
-        "x": -17.81,
-        "y": -23.87
+        "x": -4.62,
+        "y": -19.31
        },
        {
-        "x": 47.18,
-        "y": 8.63
+        "x": 26.77,
+        "y": -3.62
        },
        {
-        "x": 17.68,
-        "y": 23.38
+        "x": 4.45,
+        "y": 7.54
        },
        {
-        "x": -47.31,
-        "y": -9.11
+        "x": -26.94,
+        "y": -8.16
        }
       ]
      }
@@ -17795,6 +17795,96 @@
      }
     ]
    }
+  },
+  {
+   "id": 410,
+   "image": "pecas/zona-mina-agulhas-baixas.png",
+   "imagewidth": 30,
+   "imageheight": 50,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "zona-mina-agulhas-baixas"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "zona-mina-agulhas-baixas"
+    }
+   ]
+  },
+  {
+   "id": 411,
+   "image": "pecas/zona-mina-agulhas.png",
+   "imagewidth": 48,
+   "imageheight": 78,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "zona-mina-agulhas"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "zona-mina-agulhas"
+    }
+   ]
+  },
+  {
+   "id": 412,
+   "image": "pecas/zona-mina-crista.png",
+   "imagewidth": 118,
+   "imageheight": 250,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "zona-mina-crista"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "zona-mina-crista"
+    }
+   ]
+  },
+  {
+   "id": 413,
+   "image": "pecas/zona-mina-lajes.png",
+   "imagewidth": 108,
+   "imageheight": 206,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "zona-mina-lajes"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "zona-mina-lajes"
+    }
+   ]
+  },
+  {
+   "id": 414,
+   "image": "pecas/zona-mina-trilhos.png",
+   "imagewidth": 90,
+   "imageheight": 54,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "zona-mina-trilhos"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "zona-mina-trilhos"
+    }
+   ]
   }
  ]
 }

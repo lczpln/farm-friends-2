@@ -1,0 +1,201 @@
+{
+ "id": "zona-mina-crista",
+ "label": "Paredão alto",
+ "density": 2,
+ "polish": {
+  "tones": 4,
+  "drawn": true
+ },
+ "parts": [
+  {
+   "id": "rocha0",
+   "material": "pedra-bruta",
+   "values": {
+    "color": "@ardosia",
+    "grainAmount": 0.07,
+    "brightness": 0.1,
+    "amplitude": 0.24
+   },
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [3.86,0,0],
+       [5.79,35.82,0],
+       [3.86,39.53,0],
+       [5.79,101.29,-1.93],
+       [5.79,123.52,0]
+      ],
+      "sides": 6,
+      "r": [32.81,29.53,26.25,24.61,18.37]
+     }
+    ]
+   }
+  },
+  {
+   "id": "rocha1",
+   "material": "pedra-bruta",
+   "values": {
+    "color": "@rocha",
+    "grainAmount": 0.07,
+    "brightness": 0,
+    "amplitude": 0.24
+   },
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [-27.02,0,1.93],
+       [-25.09,25.19,1.93],
+       [-27.02,27.79,1.93],
+       [-30.88,71.22,0],
+       [-30.88,86.85,1.93]
+      ],
+      "sides": 7,
+      "r": [25.09,22.58,20.07,18.82,14.05]
+     }
+    ]
+   }
+  },
+  {
+   "id": "rocha2",
+   "material": "pedra-bruta",
+   "values": {
+    "color": "@ardosia",
+    "grainAmount": 0.07,
+    "brightness": -0.05,
+    "amplitude": 0.24
+   },
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [11.58,0,19.3],
+       [13.51,20.71,19.3],
+       [11.58,22.85,19.3],
+       [13.51,58.56,17.37],
+       [13.51,71.41,19.3]
+      ],
+      "sides": 6,
+      "r": [23.16,20.84,18.53,17.37,12.97]
+     }
+    ]
+   }
+  },
+  {
+   "id": "rocha3",
+   "material": "pedra-bruta",
+   "values": {
+    "color": "@rocha",
+    "grainAmount": 0.07,
+    "brightness": 0,
+    "amplitude": 0.24
+   },
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [28.95,0,0],
+       [30.88,25.19,0],
+       [28.95,27.79,0],
+       [32.81,71.22,-1.93],
+       [32.81,86.85,0]
+      ],
+      "sides": 7,
+      "r": [21.23,19.11,16.98,15.92,11.89]
+     }
+    ]
+   }
+  },
+  {
+   "id": "rocha4",
+   "material": "pedra-bruta",
+   "values": {
+    "color": "@ardosia",
+    "grainAmount": 0.07,
+    "brightness": -0.05,
+    "amplitude": 0.24
+   },
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [-11.58,0,23.16],
+       [-9.65,12.87,23.16],
+       [-11.58,14.2,23.16],
+       [-9.65,36.4,21.23],
+       [-9.65,44.39,23.16]
+      ],
+      "sides": 6,
+      "r": [21.23,19.11,16.98,15.92,11.89]
+     }
+    ]
+   }
+  },
+  {
+   "id": "rocha5",
+   "material": "pedra-bruta",
+   "values": {
+    "color": "@rocha",
+    "grainAmount": 0.07,
+    "brightness": 0,
+    "amplitude": 0.24
+   },
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [27.02,0,25.09],
+       [28.95,7.28,25.09],
+       [27.02,8.03,25.09],
+       [27.02,20.57,23.16],
+       [27.02,25.09,25.09]
+      ],
+      "sides": 7,
+      "r": [13.51,12.16,10.81,10.13,7.57]
+     }
+    ]
+   }
+  },
+  {
+   "id": "rocha6",
+   "material": "pedra-bruta",
+   "values": {
+    "color": "@ardosia",
+    "grainAmount": 0.07,
+    "brightness": -0.05,
+    "amplitude": 0.24
+   },
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [-34.74,0,23.16],
+       [-32.81,10.63,23.16],
+       [-34.74,11.73,23.16],
+       [-32.81,30.07,21.23],
+       [-32.81,36.67,23.16]
+      ],
+      "sides": 6,
+      "r": [15.44,13.9,12.35,11.58,8.65]
+     }
+    ]
+   }
+  }
+ ],
+ "footprint": false
+}
