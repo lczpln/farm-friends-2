@@ -1,11 +1,16 @@
 {
  "id": "mina-cacamba",
  "label": "caçamba da mina",
- "note": "The mine cart in A Lavra (#190, art/models/mina-cacamba.py): an iron-banded wooden tub on four wheels, empty, on a short stretch of rails over wooden sleepers. The farmer is drawn over it in the game.",
+ "note": "Moving tub and wheels only. The rails in the same model are rendered separately as zona-mina-trilhos so they stay on the floor.",
  "glb": {
   "file": "models/mina-cacamba.glb",
   "unit": 2,
-  "textureMode": "material"
+  "textureMode": "material",
+  "hide": [
+   "trilho",
+   "dormente"
+  ],
+  "ground": false
  },
  "materials": {
   "madeira": {
@@ -18,19 +23,6 @@
    "material": "madeira-kit",
    "values": {
     "color": "#5a3326"
-   }
-  },
-  "dormente": {
-   "material": "plain",
-   "values": {
-    "color": "@madeira-escura"
-   }
-  },
-  "trilho": {
-   "material": "plain",
-   "values": {
-    "color": "#8a807c",
-    "amplitude": 0.03
    }
   },
   "ferro": {

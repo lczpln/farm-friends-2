@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.10.2" name="pecas" tilewidth="600" tileheight="732" tilecount="410" columns="0" objectalignment="center">
+<tileset version="1.10" tiledversion="1.10.2" name="pecas" tilewidth="600" tileheight="732" tilecount="415" columns="0" objectalignment="center">
  <grid orientation="orthogonal" width="1" height="1"/>
  <tile id="0">
   <properties>
@@ -3165,10 +3165,10 @@
    <property name="piece" value="mina-cacamba"/>
    <property name="frame" value="mina-cacamba"/>
   </properties>
-  <image source="pecas/mina-cacamba.png" width="90" height="102"/>
+  <image source="pecas/mina-cacamba.png" width="82" height="102"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="45" y="51">
-    <polygon points="-17.81,-23.87 47.18,8.63 17.68,23.38 -47.31,-9.11"/>
+   <object id="1" name="pegada" x="41" y="51">
+    <polygon points="-4.62,-19.31 26.77,-3.62 4.45,7.54 -26.94,-8.16"/>
    </object>
   </objectgroup>
  </tile>
@@ -4260,5 +4260,40 @@
     <polygon points="-18.37,-34.18 65.26,7.63 2.59,38.97 -81.05,-2.84"/>
    </object>
   </objectgroup>
+ </tile>
+ <tile id="410">
+  <properties>
+   <property name="piece" value="zona-mina-agulhas-baixas"/>
+   <property name="frame" value="zona-mina-agulhas-baixas"/>
+  </properties>
+  <image source="pecas/zona-mina-agulhas-baixas.png" width="30" height="50"/>
+ </tile>
+ <tile id="411">
+  <properties>
+   <property name="piece" value="zona-mina-agulhas"/>
+   <property name="frame" value="zona-mina-agulhas"/>
+  </properties>
+  <image source="pecas/zona-mina-agulhas.png" width="48" height="78"/>
+ </tile>
+ <tile id="412">
+  <properties>
+   <property name="piece" value="zona-mina-crista"/>
+   <property name="frame" value="zona-mina-crista"/>
+  </properties>
+  <image source="pecas/zona-mina-crista.png" width="118" height="250"/>
+ </tile>
+ <tile id="413">
+  <properties>
+   <property name="piece" value="zona-mina-lajes"/>
+   <property name="frame" value="zona-mina-lajes"/>
+  </properties>
+  <image source="pecas/zona-mina-lajes.png" width="108" height="206"/>
+ </tile>
+ <tile id="414">
+  <properties>
+   <property name="piece" value="zona-mina-trilhos"/>
+   <property name="frame" value="zona-mina-trilhos"/>
+  </properties>
+  <image source="pecas/zona-mina-trilhos.png" width="90" height="54"/>
  </tile>
 </tileset>

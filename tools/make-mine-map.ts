@@ -1,8 +1,8 @@
 /**
  * Writes the floors of A Lavra (#180, docs/design/mine.md): one map per band of five floors (maps/mina-1.tmj,
- * mina-2.tmj, mina-3.tmj), all on the dark `pedra-mina` stone. A floor is a cave block: a wall of boulders along the
+ * mina-2.tmj, mina-3.tmj), all on the dark `pedra-mina` stone. A floor is a cave block: a wall of slate along the
  * two back edges, the bank under the two front edges (GroundBanks, as on the farm), outcrops inside that differ by
- * band, the hole the farmer came down by (the way up), and the zones where the day's rocks (#181) and the stair down
+ * band, a stone ledge back to the village, and the zones where the day's rocks (#181) and the stair down
  * (#183) may stand. Deeper bands are tighter, with more outcrops and less of the miners' gear.
  * Run `pnpm art:export` first so the tilesets are current.
  * usage: pnpm map:mine
@@ -17,15 +17,20 @@ import {
   MINE_ZONE,
   type MineMapFile,
 } from '@ff2/shared'
-import { cellNoise, inRect, newGround, TiledMapWriter, type CellRect, type Placed } from './lib/tiledMapWriter'
+import { cellNoise, newGround, TiledMapWriter, type CellRect, type Placed } from './lib/tiledMapWriter'
 
-/** Every floor is this many tiles a side: room in front of the way in, so arriving shows cave, not the void past the bank. */
+/** Side of the cave block, excluding the ledge. */
 const MAP_SIZE_TILES = 26
-/** The boulder wall along the two back edges (top left and top right on screen), never walkable. */
+/** The slate wall along the two back edges (top left and top right on screen), never walkable. */
 const WALL_TILES = 3
-/** Boulders of the wall stand on a jittered grid this many tiles apart. */
-const WALL_SPACING = 1.7
-const WALL_PIECES: readonly string[] = ['rochedo', 'rocha_grande', 'rochedo', 'rochedo', 'rocha_grande']
+/** The narrowest wall is 105 world pixels wide. Leave overlap for the irregular silhouettes. */
+const WALL_SPACING = 1.67
+const HIGH_WALL = 'zona-mina-crista'
+const LOW_WALL = 'zona-mina-lajes'
+const SPIRES = 'zona-mina-agulhas'
+const LOW_SPIRES = 'zona-mina-agulhas-baixas'
+/** One section of the cart's model is 65 world pixels along x, on a 32 px half tile. */
+const RAIL_STEP = 2
 /** The last row and column before the bank: the farmer never walks off the block's front edges. */
 const FRONT_EDGE_TILES = 1
 
@@ -43,12 +48,11 @@ const LOOSE_STONE_ONE_IN = 9
 /** What one band's floor looks like. */
 interface MineFloorLayout {
   note: string
-  /** The cell of the hole the farmer came down by: its door leads up to the village. */
-  hole: readonly [u: number, v: number]
   /** Rock outcrops inside the cave (boulders with footprints). */
   outcrops: readonly Placed[]
   /** The miners' gear by the way in, the empty cart (#190) among it. */
   gear: readonly Placed[]
+  spires: readonly Placed[]
   /** Torches (`tocha`), always lit: the only light underground but floor 1's bit of daylight (Lucas 2026-12-17). */
   torches: readonly Placed[]
   /** Where the day's rocks may stand: kept clear of outcrops, gear and the way in. */
@@ -64,7 +68,6 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
   // Floors 1-5: a worked gallery, roomy, with the miners' gear by the way in.
   'mina-1': {
     note: 'A Lavra, floors 1-5 (band 1): a roomy gallery',
-    hole: [14, 14],
     outcrops: [
       ['rochedo', 5.2, 17.4],
       ['rocha_grande', 4.8, 19.6],
@@ -78,11 +81,22 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
       ['balde', 15.9, 16.3],
       [MINE_CART_PIECE, 11.6, 14.6],
     ],
+    spires: [
+      [SPIRES, 5.3, 22.2],
+      [LOW_SPIRES, 6.2, 22.35],
+      [LOW_SPIRES, 6.3, 4.45],
+      [LOW_SPIRES, 12.4, 4.2],
+      [SPIRES, 21.8, 17.4],
+      [LOW_SPIRES, 21, 6.2],
+      [LOW_SPIRES, 23.8, 12.9],
+    ],
     torches: [
-      ['tocha', 13.5, 12.8],
-      ['tocha', 3.6, 15.4],
-      ['tocha', 21.4, 15.0],
-      ['tocha', 12.4, 21.4],
+      ['tocha', 12.9, 13.4],
+      ['tocha', 3.55, 13.5],
+      ['tocha', 11.8, 21.5],
+      ['tocha', 6.5, 16.6],
+      ['tocha', 19, 15.25],
+      ['tocha', 10, 4.8],
     ],
     rocks: [
       TEST_ROCK_AREA,
@@ -98,7 +112,6 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
   // Floors 6-10: rougher, outcrops break the floor into bays.
   'mina-2': {
     note: 'A Lavra, floors 6-10 (band 2): bays between outcrops',
-    hole: [13, 15],
     outcrops: [
       ['rochedo', 5.4, 15.2],
       ['rochedo', 17.0, 13.4],
@@ -109,14 +122,25 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
     gear: [
       ['caixote', 15.4, 16.6],
       ['lenha', 11.2, 15.6],
-      [MINE_CART_PIECE, 15.6, 20.6],
+      [MINE_CART_PIECE, 13.6, 13.6],
+    ],
+    spires: [
+      [SPIRES, 4.7, 7.6],
+      [LOW_SPIRES, 7.5, 5.2],
+      [LOW_SPIRES, 8.5, 4.1],
+      [LOW_SPIRES, 11.5, 16.8],
+      [SPIRES, 20.6, 5.5],
+      [LOW_SPIRES, 21.6, 5.6],
+      [LOW_SPIRES, 23.5, 13.7],
+      [LOW_SPIRES, 22.4, 20.3],
     ],
     torches: [
-      ['tocha', 12.2, 14.3],
-      ['tocha', 9.0, 3.6],
-      ['tocha', 3.6, 16.8],
-      ['tocha', 20.5, 13.0],
-      ['tocha', 19.0, 21.0],
+      ['tocha', 14.75, 12.6],
+      ['tocha', 3.55, 14.6],
+      ['tocha', 12.3, 18.5],
+      ['tocha', 7.8, 16.3],
+      ['tocha', 19.2, 15.1],
+      ['tocha', 9, 4.1],
     ],
     rocks: [
       TEST_ROCK_AREA,
@@ -132,7 +156,6 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
   // Floors 11-15: deep and tight, boulders everywhere, nothing left behind by miners but a barrel.
   'mina-3': {
     note: 'A Lavra, floors 11-15 (band 3): deep and tight',
-    hole: [14, 15],
     outcrops: [
       ['rochedo', 4.6, 14.8],
       ['rochedo', 6.2, 17.6],
@@ -145,13 +168,27 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
     ],
     gear: [
       ['barril', 16.4, 16.8],
-      [MINE_CART_PIECE, 13.0, 18.2],
+      [MINE_CART_PIECE, 13.5, 20.9],
+    ],
+    spires: [
+      [SPIRES, 6.6, 19.3],
+      [LOW_SPIRES, 7.3, 19.5],
+      [LOW_SPIRES, 12.8, 17.6],
+      [LOW_SPIRES, 15.4, 6.2],
+      [SPIRES, 18.5, 5.2],
+      [LOW_SPIRES, 19.45, 5.5],
+      [LOW_SPIRES, 16.8, 13.5],
+      [LOW_SPIRES, 23.7, 18.2],
+      [SPIRES, 5.8, 7.7],
+      [LOW_SPIRES, 17.2, 23.7],
     ],
     torches: [
-      ['tocha', 13.2, 14.3],
-      ['tocha', 9.4, 3.6],
-      ['tocha', 20.6, 16.0],
-      ['tocha', 8.4, 21.0],
+      ['tocha', 14.4, 20.1],
+      ['tocha', 3.6, 19.8],
+      ['tocha', 13.1, 14.1],
+      ['tocha', 9.7, 14.15],
+      ['tocha', 19.5, 16.2],
+      ['tocha', 8.4, 4.2],
     ],
     rocks: [
       TEST_ROCK_AREA,
@@ -166,31 +203,54 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
   },
 }
 
-/** The farmer comes up out of the hole and stands this far in front of it (towards the camera, tiles). */
-const ARRIVAL_IN_FRONT_TILES = 1.5
+/** Three stone tiles beyond the front bank, shared by all floors. */
+const EXIT: CellRect = { u0: 11, v0: MAP_SIZE_TILES, u1: 13, v1: MAP_SIZE_TILES }
+const ARRIVAL = [(EXIT.u0 + EXIT.u1 + 1) / 2, EXIT.v0 - 1.5] as const
 /** A cart ride (#184) ends with the farmer stepping out this far in front of the cart (towards the camera, tiles). */
 const CART_ARRIVAL_IN_FRONT_TILES = 1.4
 
-/** The wall along the back edges: boulders on a jittered grid inside the wall band. */
-function wallBoulders(): Placed[] {
-  const boulders: Placed[] = []
-  for (let v = 0.9; v < MAP_SIZE_TILES; v += WALL_SPACING) {
-    for (let u = 0.9; u < MAP_SIZE_TILES; u += WALL_SPACING) {
-      if (u > WALL_TILES - 0.5 && v > WALL_TILES - 0.5) continue
-      const noise = cellNoise(Math.round(u * 10), Math.round(v * 10))
-      boulders.push([WALL_PIECES[noise % WALL_PIECES.length]!, u + ((noise % 7) - 3) / 10, v + ((noise % 5) - 2) / 10])
+/** Only the existing wall band blocks movement. Stalagmites hug the walls and frame the opening. */
+function caveEdges(cart: Placed): Placed[] {
+  const edges: Placed[] = [
+    [SPIRES, 8, 25.4],
+    [LOW_SPIRES, 9, 25.3],
+    [SPIRES, 10.35, 25.6],
+    [SPIRES, 15.7, 25.2],
+    [LOW_SPIRES, 16.5, 25.35],
+    [LOW_SPIRES, 19.8, 25.25],
+    [SPIRES, 20.7, 25.5],
+    [SPIRES, 25.4, 11.4],
+    [LOW_SPIRES, 25.4, 12.1],
+    [SPIRES, 25.35, 19.6],
+  ]
+  for (let i = 0; i < 15; i++) {
+    const along = 1.1 + i * WALL_SPACING
+    const inset = 1.4 + ((cellNoise(i, 1) % 7) - 3) / 10
+    edges.push([i % 3 === 0 ? HIGH_WALL : LOW_WALL, along, inset])
+    if (i > 0) edges.push([i % 3 === 1 ? HIGH_WALL : LOW_WALL, inset, along])
+    if (i % 2 === 1) {
+      edges.push([LOW_SPIRES, along + 0.5, 2.6])
+      if (Math.abs(along - cart[2]) > RAIL_STEP) edges.push([LOW_SPIRES, 2.65, along - 0.4])
     }
   }
-  return boulders
+  return edges
 }
 
-/** Loose stones scattered over the open floor (off the hole and its door). */
-function looseStones(hole: readonly [number, number]): Placed[] {
+/** Keep the track under the wheels when the cart leaves in the -u direction (MineCart.roll). */
+function track([, u, v]: Placed): Placed[] {
+  const rails: Placed[] = []
+  for (let x = u; x >= RAIL_STEP / 2; x -= RAIL_STEP) rails.push(['zona-mina-trilhos', x, v])
+  return rails
+}
+
+/** Loose stones scattered over the open floor. */
+function looseStones(cart: Placed): Placed[] {
   const stones: Placed[] = []
   for (let v = WALL_TILES; v < MAP_SIZE_TILES - FRONT_EDGE_TILES; v++) {
     for (let u = WALL_TILES; u < MAP_SIZE_TILES - FRONT_EDGE_TILES; u++) {
+      if (u <= cart[1] + 1 && Math.abs(v + 0.5 - cart[2]) < 1) continue
       const noise = cellNoise(u, v)
-      if (noise % LOOSE_STONE_ONE_IN !== 0 || (u === hole[0] && v === hole[1])) continue
+      if (noise % LOOSE_STONE_ONE_IN !== 0) continue
       stones.push([LOOSE_STONES[noise % LOOSE_STONES.length]!, u + (noise % 10) / 10, v + ((noise >> 3) % 10) / 10])
     }
   }
@@ -200,45 +260,44 @@ function looseStones(hole: readonly [number, number]): Placed[] {
 /** The blockers round the block: the wall band on the back edges, one row and column on the front edges. */
 const EDGE_BLOCKERS: readonly CellRect[] = [
   { u0: 0, v0: 0, u1: MAP_SIZE_TILES - 1, v1: WALL_TILES - 1 },
-  { u0: 0, v0: WALL_TILES, u1: WALL_TILES - 1, v1: MAP_SIZE_TILES - 1 },
-  { u0: MAP_SIZE_TILES - FRONT_EDGE_TILES, v0: WALL_TILES, u1: MAP_SIZE_TILES - 1, v1: MAP_SIZE_TILES - 1 },
-  {
-    u0: WALL_TILES,
-    v0: MAP_SIZE_TILES - FRONT_EDGE_TILES,
-    u1: MAP_SIZE_TILES - FRONT_EDGE_TILES - 1,
-    v1: MAP_SIZE_TILES - 1,
-  },
+  { u0: 0, v0: WALL_TILES, u1: WALL_TILES - 1, v1: EXIT.v1 },
+  { u0: MAP_SIZE_TILES - FRONT_EDGE_TILES, v0: WALL_TILES, u1: MAP_SIZE_TILES - 1, v1: EXIT.v1 },
+  { u0: WALL_TILES, v0: MAP_SIZE_TILES - FRONT_EDGE_TILES, u1: EXIT.u0 - 1, v1: EXIT.v1 },
+  { u0: EXIT.u1 + 1, v0: MAP_SIZE_TILES - FRONT_EDGE_TILES, u1: MAP_SIZE_TILES - FRONT_EDGE_TILES - 1, v1: EXIT.v1 },
 ]
 
 function writeFloor(file: MineMapFile): void {
   const layout = LAYOUTS[file]
-  const [holeU, holeV] = layout.hole
-  const holeCell: CellRect = { u0: holeU, v0: holeV, u1: holeU, v1: holeV }
+  const cart = layout.gear.find(([frame]) => frame === MINE_CART_PIECE)
+  if (!cart) throw new Error(`${file}: every band has the cart (#184)`)
   for (const zone of [...layout.rocks, ...layout.stair]) {
-    if (inRect(zone, holeU, holeV)) throw new Error(`${file}: a mine zone covers the way up`)
+    if (zone.v1 >= Math.floor(ARRIVAL[1]) && zone.u0 <= EXIT.u1 && zone.u1 >= EXIT.u0)
+      throw new Error(`${file}: a mine zone covers the way up`)
+    // The track goes west from the cart to the wall. Neither an ore nor the passage rock can spawn on it.
+    if (zone.u0 < cart[1] + RAIL_STEP / 2 && zone.v0 <= cart[2] && zone.v1 + 1 > cart[2])
+      throw new Error(`${file}: a mine zone covers the cart track`)
   }
   const map = new TiledMapWriter(
-    newGround(MAP_SIZE_TILES, MAP_SIZE_TILES, GROUND_TERRAIN.mineStone),
+    newGround(MAP_SIZE_TILES, EXIT.v1 + 1, GROUND_TERRAIN.mineStone),
     `${layout.note}; written by tools/make-mine-map.ts (docs/design/mine.md)`,
   )
   map.addPieces([
-    ['mina-escada_buraco', holeU + 0.5, holeV + 0.5],
-    ...wallBoulders(),
+    ['tocha', EXIT.u1 + 1.5, EXIT.v0 - 0.5],
+    ...caveEdges(cart),
+    ...track(cart),
+    ...layout.spires,
     ...layout.outcrops,
     ...layout.gear,
     ...layout.torches,
-    ...looseStones(layout.hole),
+    ...looseStones(cart),
   ])
   for (const rect of EDGE_BLOCKERS) map.addCollision(rect)
-  const arrival = [holeU + 0.5, holeV + 0.5 + ARRIVAL_IN_FRONT_TILES] as const
-  map.addSpawn(DEFAULT_SPAWN, ...arrival)
-  map.addSpawn(MAP_SPAWN.mineFromVillage, ...arrival)
-  const cart = layout.gear.find(([frame]) => frame === MINE_CART_PIECE)
-  if (!cart) throw new Error(`${file}: every band has the cart (#184)`)
+  map.addSpawn(DEFAULT_SPAWN, ...ARRIVAL)
+  map.addSpawn(MAP_SPAWN.mineFromVillage, ...ARRIVAL)
   map.addSpawn(MAP_SPAWN.mineFromCart, cart[1], cart[2] + CART_ARRIVAL_IN_FRONT_TILES)
   layout.rocks.forEach((rect, i) => map.addZone(`${MINE_ZONE.rocks}-${i + 1}`, MINE_ZONE.rocks, rect))
   layout.stair.forEach((rect, i) => map.addZone(`${MINE_ZONE.stair}-${i + 1}`, MINE_ZONE.stair, rect))
-  map.addDoor('para-vila', holeCell, MAP_ID.village, MAP_SPAWN.villageFromMine)
+  map.addDoor('para-vila', EXIT, MAP_ID.village, MAP_SPAWN.villageFromMine)
   map.write(`${file}.tmj`)
 }
 

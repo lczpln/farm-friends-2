@@ -22,6 +22,7 @@ import {
   PROTOCOL_HEADER,
   PROTOCOL_VERSION,
   doorCentre,
+  doorAt,
   KNOCK_COOLDOWN_MS,
   type Knocked,
   MAP_ID,
@@ -2638,6 +2639,22 @@ describe('friends', () => {
 })
 
 describe('mine rooms', () => {
+  it('keeps exactly three ledge cells open to the village on each mine map', () => {
+    for (const floor of [1, 6, 11]) {
+      const map = maps.mineFloor(floor)
+      const arrival = map.spawns.get(MAP_SPAWN.mineFromVillage)!
+      expect(doorAt(map, arrival)).toBeUndefined()
+      const open = []
+      for (let column = 0; column < map.widthTiles; column++) {
+        const point = { x: column + 0.5, y: map.heightTiles - 0.5 }
+        const blocked = map.collision.isBlockedAt(point.x, point.y)
+        expect(doorAt(map, point)?.targetMap).toBe(blocked ? undefined : MAP_ID.village)
+        if (!blocked) open.push(point.x)
+      }
+      expect(open).toEqual([arrival.x - 1, arrival.x, arrival.x + 1])
+    }
+  })
+
   /** The rocks a floor draws for the mine day on the server's clock (#181). */
   const rocksOf = (floor: number) =>
     drawMineRocks(floor, mineDay(Date.now() + clockShiftMs), mineRockCells(maps.mineFloor(floor)))

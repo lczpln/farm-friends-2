@@ -49,15 +49,17 @@ Status: **numbers approved by the owner, 2026-12-15** (issue #178). The code rea
 
 - Map id `mina`, played on one Tiled map per band of five floors (#180): `maps/mina-1.tmj` (floors 1-5),
   `mina-2.tmj` (6-10), `mina-3.tmj` (11-15), written by `pnpm map:mine` (tools/make-mine-map.ts) on the dark
-  `pedra-mina` stone. Each is a cave block: boulders along the back edges, the bank under the front edges, outcrops
+  `pedra-mina` stone. Each is a cave block: slate walls along the back edges, the bank under the front edges, outcrops
   that differ by band, zones `rochas` (where the day's rocks may stand, #181) and `escada` (where the stair may open,
   #183, never sharing a cell with a rock zone; `pnpm check:maps` checks both are free and walkable), standing torches
-  (`tocha`), and the hole the farmer came down by (`mina-escada_buraco`) whose door `para-vila` leads to the village
-  spawn `da-mina`. Shared `mineMapFileOfFloor` picks the file; the room state carries `floor`. No door of the
-  village leads down yet (#184); dev-login builds enter with `?debug&mina=<floor>`.
+  (`tocha`), and a three-tile stone ledge beyond the front bank. Its door `para-vila` leads back to the village spawn
+  `da-mina`. Arrivals from the village or a stair stand just inside the ledge. Cart stops retain their own spawn.
+  The slate and stalagmites have no footprint. The back wall band blocks movement. The cart and track share
+  `mina-cacamba.glb`, with the wheels drawn over static two-tile rail sections running towards the wall along -u.
+  Shared `mineMapFileOfFloor` picks the file. Dev-login builds can enter with `?debug&mina=<floor>`.
 - Light (Lucas 2026-12-17): no day and night underground. Each floor has one fixed light (client `constants/mine.ts`
   `mineLightOfFloor`): always fairly dark with the torches lit, darker by band; only the first floor gets a little
-  daylight round the hole. The HUD clock still shows the Brasília hour.
+  daylight around the ledge. The HUD clock still shows the Brasília hour.
 - The day's rocks (#181, shared `mine/rockDraw.ts`): `drawMineRocks(floor, mineDay, mineRockCells(map))` shuffles the
   cells of the `rochas` zones with a dice seeded by the mine day and the floor (`mineDrawSeed`), so every copy of a floor
   and every restart draws the same rocks; each rock rolls its ore by `oreOdds` and takes the first cell keeping
