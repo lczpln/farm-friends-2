@@ -1,15 +1,16 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { inlineImage } from './deployImages'
+import { versionedUrl } from '../src/scenes/versionedUrl'
 import { PNG } from 'pngjs'
 import type { Plugin } from 'vite'
 import type { AtelierFontData } from '../src/ui/atelierFont'
 
 /** The TakenOverPanel art and type, usable before Phaser and even when Cache Storage is unavailable.
  * Embed just the fixed lines, not three full glyph atlases. The native controls keep their accessible names. */
-export function entryNotice(publicDir: string) {
+export function entryNotice(publicDir: string, versions: Record<string, string> = {}, deploy = false) {
   const art = join(publicDir, 'assets/atelier')
-  const scene = (name: string) =>
-    'data:image/png;base64,' + readFileSync(join(art, 'cenas', name + '.png')).toString('base64')
+  const scene = (name: string) => inlineImage(readFileSync(join(art, 'cenas', name + '.png')), deploy)
   function font(name: string) {
     const file = join(art, 'fontes', name)
     const info: AtelierFontData = JSON.parse(readFileSync(file + '.json', 'utf8'))
@@ -24,7 +25,7 @@ export function entryNotice(publicDir: string) {
       }
       // The panel title uses the button face tinted with the parchment's dark ink.
       if (name === 'botao') for (let i = 0; i < line.data.length; i += 4) line.data.set([48, 20, 15], i)
-      return `<img width="${line.width}" height="${line.height}" style="width:${((100 * line.width) / width).toFixed(3)}%" alt="${text}" src="data:image/png;base64,${PNG.sync.write(line).toString('base64')}">`
+      return `<img width="${line.width}" height="${line.height}" style="width:${((100 * line.width) / width).toFixed(3)}%" alt="${text}" src="${inlineImage(PNG.sync.write(line), deploy)}">`
     }
   }
   const heading = font('botao'),
@@ -61,17 +62,19 @@ export function entryNotice(publicDir: string) {
   const template = readFileSync(join(publicDir, 'sw.js'), 'utf8')
   const marker = "'__ENTRY_NOTICE__'"
   if (!template.includes(marker)) throw new Error('Offline worker notice placeholder is missing')
-  const worker = template.replace(marker, () => JSON.stringify({ css, offline, sign: scene('pwa-placa') }))
+  const sunrise = versionedUrl('assets/atelier/cenas/pwa-amanhecer.png', versions)
+  const worker = template.replace(marker, () => JSON.stringify({ css, offline, sunrise, sign: scene('pwa-placa') }))
   return { download, worker }
 }
 
-export function entryNoticePlugin(): Plugin {
-  let notice: ReturnType<typeof entryNotice>
+export function entryNoticePlugin(
+  publicDir: string,
+  versions: Record<string, string> | undefined,
+  deploy: boolean,
+): Plugin {
+  const notice = entryNotice(publicDir, versions, deploy)
   return {
     name: 'ff2-entry-notice',
-    configResolved(config) {
-      notice = entryNotice(config.publicDir)
-    },
     transformIndexHtml(html) {
       return html.replace('<!-- download notice -->', () => notice.download)
     },

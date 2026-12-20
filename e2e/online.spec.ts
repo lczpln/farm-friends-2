@@ -104,6 +104,13 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
   await goThroughGate(visitor, FARM_GATE_INSIDE, FARM_GATE)
   await sceneIs(visitor, 'trail')
   await visitor.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
+  // Returning to FarmScene must still resolve the character sheets against the manifest.
+  // A bare PNG happens to load in this build but is absent in the WebP deployment.
+  const sheets: URL[] = []
+  visitor.on('request', (request) => {
+    const url = new URL(request.url())
+    if (url.pathname.includes('/assets/atelier/personagens/')) sheets.push(url)
+  })
   const entrance = await trailDoor(visitor, gateDoorOf(farmName))
   // A notice fades by itself. Watch each one alongside the action that triggers it, never across unrelated steps.
   const noticeOnOwner = (text: string) => owner.waitForFunction((shown) => window.__ff2!.noticeText() === shown, text)
@@ -116,6 +123,8 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
   // visitor's few steps in through the gate are over.
   await visitor.waitForFunction(() => window.__ff2?.visiting() && window.__ff2.otherFarmers() === 1)
   await visitor.waitForFunction(() => window.__ff2!.mapIn() && !window.__ff2!.isWalking())
+  expect(sheets.some((url) => /\/corpo\.(png|webp)$/.test(url.pathname))).toBe(true)
+  expect(sheets.filter((url) => !url.searchParams.get('v')).map((url) => url.pathname)).toEqual([])
 
   // The visitor's own steps reach the owner's screen through the room. A short walk from the farm's entrance, where
   // visitors come in, up the path to the side path under the field's fence, in view of the plot: on the CI runner a
@@ -338,7 +347,7 @@ test('online: a refused reconnect cannot expose the old farm before a single fre
   // map must not become playable with the farmer still on its invisible placeholder.
   let interrupted = false
   await owner.route(
-    '**/personagens/**/corpo.png*',
+    '**/personagens/**/corpo.{png,webp}*',
     async (route) => {
       interrupted = true
       await route.abort()

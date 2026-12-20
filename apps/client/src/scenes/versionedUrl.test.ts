@@ -25,3 +25,11 @@ it('keeps a source PNG when present and maps lazy PNG requests to the shipped We
   expect(versionedUrl(png, { [webp]: 'v2' })).toBe(webp + '?v=v2')
   expect(versionedUrl(webp, { [webp]: 'v2' })).toBe(webp + '?v=v2')
 })
+
+it('uses the same versioned WebP for the loader and cache, including on a second pass', () => {
+  const versions = { 'assets/atelier/tiles/grass.webp': 'abc' }
+  const texture = versionedUrl('./assets/atelier/tiles/grass.png', versions)
+  expect(texture).toBe('./assets/atelier/tiles/grass.webp?v=abc')
+  expect(versionedUrl(texture, versions)).toBe(texture)
+  expect(versionedUrl('./assets/atelier/tiles/grass.webp', versions)).toBe(texture)
+})

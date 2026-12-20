@@ -48,16 +48,16 @@ async function serve(request) {
 // Vite embeds the notice and sign directly in the installed worker. The scene is optional.
 const notice = '__ENTRY_NOTICE__'
 async function offlinePage() {
-  const path = 'assets/atelier/cenas/pwa-amanhecer.png'
+  const path = notice.sunrise
   const cacheName = 'ff2-assets:' + scope
   let background
   try {
-    background = await caches.match(new URL(path, scope), { ignoreSearch: true, cacheName })
+    background = await caches.match(new URL(path, scope), { cacheName })
   } catch {
     // Storage may be disabled or evicted. The installed worker already contains the controls.
   }
   const sunrise = background?.url
-    ? '<img class="sunrise" src="' + path + new URL(background.url).search + '" alt="">'
+    ? '<img class="sunrise" src="' + path + '" alt="">'
     : ''
   return new Response(
     `<!doctype html><html lang="pt-BR">
