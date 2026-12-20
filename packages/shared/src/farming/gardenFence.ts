@@ -3,12 +3,12 @@ import { FOOTPRINT_HALF_SIZE_TILES } from '../constants/movement'
 import { COLLISION_CELLS_PER_TILE } from '../constants/world'
 import type { Vec2 } from '../iso/vector'
 import type { GardenSize } from '../player/PlayerDoc'
-import { GARDEN_MARGIN_CELLS, GARDEN_START, GARDEN_STEPS, type FieldOrigin } from './garden'
+import { gardenBounds, GARDEN_MARGIN_CELLS, GARDEN_START, GARDEN_STEPS, type FieldOrigin } from './garden'
 
 /**
  * The fence round the fenced garden (#139, #314): one tile-long run (atelier piece `cerca-horta`) on every cell edge of
- * the garden's outline, which is the garden plus its 1-cell grass margin. The left and back sides never move (the
- * garden is anchored at the field's back-left corner); a step that adds a column moves the right side one cell out, a
+ * the garden's outline, including a grass margin only on the front and right. The left and back sides never move.
+ * A step that adds a column moves the right side one cell out, a
  * step that adds a row moves the front side, with its gate and the sign. Server and client read the same layout: the
  * server for collision, the sign's place and who hops, the client to draw it.
  */
@@ -57,11 +57,12 @@ export interface GardenFencePiece {
 
 /** The garden's fence lines for a garden size. */
 export function fenceLines(origin: FieldOrigin, garden: GardenSize = GARDEN_START): FenceLines {
+  const { u0, v0, u1, v1 } = gardenBounds(origin, garden)
   return {
-    u0: origin.u,
-    v0: origin.v,
-    u1: origin.u + garden.cols + 2 * GARDEN_MARGIN_CELLS,
-    v1: origin.v + garden.rows + 2 * GARDEN_MARGIN_CELLS,
+    u0,
+    v0,
+    u1: u1 + GARDEN_MARGIN_CELLS,
+    v1: v1 + GARDEN_MARGIN_CELLS,
   }
 }
 

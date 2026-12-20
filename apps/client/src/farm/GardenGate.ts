@@ -2,6 +2,7 @@ import {
   FARM_COMMAND,
   FARM_REFUSAL,
   fenceHop,
+  gardenBounds,
   gardenSign,
   isCellInGarden,
   nextGardenStep,
@@ -336,7 +337,8 @@ export class GardenGate {
     // 1400 ms: the sign hops and the gate creaks.
     this.at(GARDEN_GATE.signHopAtMs, () => {
       audio.play(SOUND.gate)
-      this.hopSign()
+      // A row expansion moves the sign before the boards.
+      if (to.rows === from.rows) this.hopSign()
     })
     this.playFence(from, to, GARDEN_GATE.boardsAtMs, step)
   }
@@ -344,17 +346,18 @@ export class GardenGate {
   /** From the boards to the end: the fence moves, the farmers hop, the strip lights up, the title shows. */
   private playFence(from: GardenSize, to: GardenSize, boardsAtMs: number, step?: GardenStep): void {
     if (!this.showing) this.startShow(to)
-    this.fence.grow(to, boardsAtMs)
     const landing = fenceHop(this.parts.origin, from, to, this.parts.player.position)
     if (landing) this.at(boardsAtMs, () => this.hopFarmer(landing, to))
-    const flashAt = boardsAtMs + GARDEN_GATE.flashAtMs - GARDEN_GATE.boardsAtMs
-    this.at(flashAt, () => this.lightStrip(from, to))
-    if (step) {
-      this.at(boardsAtMs + GARDEN_GATE.titleAtMs - GARDEN_GATE.boardsAtMs, () => this.title(step, from, to))
-      this.at(boardsAtMs + GARDEN_GATE.endAtMs - GARDEN_GATE.boardsAtMs, () => this.finish())
-    } else {
-      this.at(flashAt + GARDEN_GATE.flashMs, () => this.finish())
-    }
+    this.fence.grow(to, boardsAtMs, () => {
+      const flashAt = GARDEN_GATE.flashAtMs - GARDEN_GATE.boardsAtMs
+      this.at(flashAt, () => this.lightStrip(from, to))
+      if (step) {
+        this.at(GARDEN_GATE.titleAtMs - GARDEN_GATE.boardsAtMs, () => this.title(step, from, to))
+        this.at(GARDEN_GATE.endAtMs - GARDEN_GATE.boardsAtMs, () => this.finish())
+      } else {
+        this.at(flashAt + GARDEN_GATE.flashMs, () => this.finish())
+      }
+    })
   }
 
   private startShow(to: GardenSize): void {
@@ -513,10 +516,10 @@ export class GardenGate {
 /** The cells the garden gained (plots, not the margin). */
 function newCells(origin: FieldOrigin, from: GardenSize, to: GardenSize): { u: number; v: number }[] {
   const cells: { u: number; v: number }[] = []
-  const reach = 2 + Math.max(to.cols, to.rows)
-  for (let v = origin.v; v < origin.v + reach; v++) {
-    for (let u = origin.u; u < origin.u + reach; u++) {
-      if (isCellInGarden(u, v, origin, to) && !isCellInGarden(u, v, origin, from)) cells.push({ u, v })
+  const { u0, v0, u1, v1 } = gardenBounds(origin, to)
+  for (let v = v0; v < v1; v++) {
+    for (let u = u0; u < u1; u++) {
+      if (!isCellInGarden(u, v, origin, from)) cells.push({ u, v })
     }
   }
   return cells

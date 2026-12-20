@@ -77,7 +77,8 @@ export class GardenFence {
 
   /** Every footprint the fence blocks now. */
   footprints(): GardenFencePiece['footprint'][] {
-    return [...this.shown.values()].map((shown) => shown.piece.footprint)
+    // During the staggered jump the sprites still span two sizes. Collision already uses the paid size.
+    return gardenFencePieces(this.origin, this.size).map((piece) => piece.footprint)
   }
 
   /** Shows the fence at a size at once (a doc that arrived, a show hurried to its end). */
@@ -92,7 +93,7 @@ export class GardenFence {
    * The garden grew from the size shown to `to`: `startMs` from now the moving side's runs jump out one after
    * another, then the new corner runs grow. The footprints change at once (the rules already moved them).
    */
-  grow(to: GardenSize, startMs: number): void {
+  grow(to: GardenSize, startMs: number, boardsStarted: () => void): void {
     this.finishMotion()
     this.size = to
     const next = gardenFencePieces(this.origin, to)
@@ -101,12 +102,22 @@ export class GardenFence {
       return shown && (shown.piece.u !== piece.u || shown.piece.v !== piece.v)
     })
     const fresh = next.filter((piece) => !this.shown.has(piece.key))
-    // Back to front: along the moving side, the far end first.
-    moving.sort((a, b) => a.u + a.v - (b.u + b.v))
-    moving.forEach((piece, i) => this.later(startMs + i * GARDEN_GATE.boardEveryMs, () => this.jump(piece, i)))
-    const growAt = startMs + GARDEN_GATE.growAtMs - GARDEN_GATE.boardsAtMs
-    for (const piece of fresh) this.later(growAt, () => this.sprout(piece))
-    if (fresh.length > 0) this.later(growAt, () => this.hooks.grew())
+    const sign = next.find((piece) => piece.key === 'sign')!
+    this.shown.get('sign')!.piece = sign
+    const boards = moving.filter((piece) => piece !== sign).sort((a, b) => a.u + a.v - (b.u + b.v))
+    const startBoards = () => {
+      boardsStarted()
+      boards.forEach((piece, i) => this.later(i * GARDEN_GATE.boardEveryMs, () => this.jump(piece, i)))
+      const growAt = GARDEN_GATE.growAtMs - GARDEN_GATE.boardsAtMs
+      for (const piece of fresh) this.later(growAt, () => this.sprout(piece))
+      if (fresh.length > 0) this.later(growAt, () => this.hooks.grew())
+    }
+    // The new front line crosses the sign. Wait for its entire jump, even on slow frames.
+    if (moving.includes(sign)) {
+      this.later(startMs, () => this.jump(sign, 0, () => this.later(GARDEN_GATE.afterSignMs, startBoards)))
+    } else {
+      this.later(startMs, startBoards)
+    }
     this.hooks.moved()
   }
 
@@ -166,7 +177,7 @@ export class GardenFence {
   }
 
   /** One run (or the sign) jumps to its new place: crouch, an arc stretched tall, a bounce on landing. */
-  private jump(piece: GardenFencePiece, index: number): void {
+  private jump(piece: GardenFencePiece, index: number, done?: () => void): void {
     const shown = this.shown.get(piece.key)
     if (!shown) return
     const { board } = GARDEN_GATE
@@ -206,7 +217,7 @@ export class GardenFence {
             this.hooks.landed(piece.u, piece.v, index)
           },
         },
-        { scaleY: 1, duration: board.landMs / 2, ease: 'Quad.easeIn' },
+        { scaleY: 1, duration: board.landMs / 2, ease: 'Quad.easeIn', onComplete: done },
       ],
     })
     this.tweens.push(chain as unknown as Phaser.Tweens.Tween)
