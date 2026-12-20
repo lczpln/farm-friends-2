@@ -34,8 +34,7 @@ const MAP_FILE = `${MAP_ID.village}.tmj`
 /** The walkable village, in its own coordinates (the rest of this file); the map adds a forest border around it. */
 const MAP_SIZE_TILES = 33
 /**
- * Forest around the village, never walkable: about one portrait screen past every edge, so the camera never shows
- * the black beyond the map (village doc: the arrival screen shows only village; critic, 2026-12-07).
+ * Forest around the village. Only the road to the trail crosses this border.
  */
 const BORDER_TILES = 10
 const WORLD_SIZE_TILES = MAP_SIZE_TILES + 2 * BORDER_TILES
@@ -44,7 +43,7 @@ const BORDER_TREE_SPACING = 2.6
 const BORDER_TREES: readonly string[] = ['arvore', 'pinheiro', 'arvore_larga', 'pinheiro', 'arvore_alta', 'arbusto']
 /**
  * Lanes are one cell wide (the ground's corner blend draws them about two tiles wide); the road from the gate is two,
- * like the double gate. Narrow lanes with grass up to the houses keep the village from feeling empty (critic, 2026-12-09).
+ * wide enough for two farmers. Narrow lanes with grass up to the houses keep the village from feeling empty (critic, 2026-12-09).
  */
 const LANE_WIDTH = 1
 const ROAD_WIDTH = 2
@@ -186,18 +185,11 @@ const STROLL_LOOP: readonly (readonly [number, number])[] = [
   [17.4, 18.7],
 ]
 
-/** The gate to the farms (on the bottom left edge, across the street): walking through it leads home. */
-const GATE: CellRect = { u0: 28, v0: MAP_SIZE_TILES - 1, u1: 29, v1: MAP_SIZE_TILES - 1 }
-/** A double gate: two leaves (a run of 1.15 tiles each) across the two-cell street. */
-const GATE_PIECES: readonly Placed[] = [
-  ['porteira', GATE.u0 + 0.5, MAP_SIZE_TILES - 0.5],
-  ['porteira', GATE.u1 + 0.5, MAP_SIZE_TILES - 0.5],
-]
-/** The road on from the gate into the forest (only seen: the border is not walkable). */
-const ROAD_OUT: CellRect = { u0: GATE.u0, v0: MAP_SIZE_TILES, u1: GATE.u1, v1: MAP_SIZE_TILES + BORDER_TILES - 1 }
-/** Where a player coming from a farm appears, a few steps inside the gate, so the first look is the village. */
-const ARRIVAL_TILE = [29, 28.5] as const
-/** The sign just inside the gate names the village. */
+/** The last three cells project beyond the forest, like the other end on the trail. */
+const ROAD_OUT: CellRect = { u0: 28, v0: MAP_SIZE_TILES, u1: 29, v1: MAP_SIZE_TILES + BORDER_TILES - 1 }
+const GATE: CellRect = { u0: ROAD_OUT.u0, v0: ROAD_OUT.v1 + 1, u1: ROAD_OUT.u1 + 1, v1: ROAD_OUT.v1 + 1 }
+const ARRIVAL_TILE = [ROAD_OUT.u0 + 1, ROAD_OUT.v1] as const
+/** Keep the village sign at the inner end of the road. */
 const VILLAGE_SIGN: Placed = ['placa-vila', 31.4, 30.6]
 /**
  * Border cells this close to the village's edge get only low plants, so the canopy never covers the village. Tall
@@ -309,12 +301,12 @@ const shiftRect = (r: CellRect): CellRect => ({
 const shiftPlaced = ([frame, u, v]: Placed): Placed => [frame, u + BORDER_TILES, v + BORDER_TILES]
 
 function layGround(): Ground {
-  const ground = newGround(WORLD_SIZE_TILES, WORLD_SIZE_TILES)
+  const ground = newGround(WORLD_SIZE_TILES, WORLD_SIZE_TILES + 1)
   const cells = new Set<string>()
   // Exits run on into the forest; only the gate road leaves past the village's edge on the bottom.
-  for (const rect of [...STREETS, ROAD_OUT]) {
+  for (const rect of [...STREETS, ROAD_OUT, GATE]) {
     for (const [u, v] of cellsOf(shiftRect(rect))) {
-      if (u >= 0 && v >= 0 && u < WORLD_SIZE_TILES && v < WORLD_SIZE_TILES) cells.add(`${u},${v}`)
+      if (u >= 0 && v >= 0 && u < WORLD_SIZE_TILES && v < ground.height) cells.add(`${u},${v}`)
     }
   }
   const list = [...cells].map((key) => key.split(',').map(Number) as [number, number])
@@ -335,6 +327,13 @@ function borderTrees(ground: Ground): Placed[] {
       const noise = cellNoise(Math.round(u * 10), Math.round(v * 10))
       const at: [number, number] = [u + ((noise % 9) - 4) / 10, v + ((noise % 7) - 3) / 10]
       if (inside(at[0], at[1])) continue
+      // Leave the passage clear of trunks and foreground canopies on both sides.
+      if (
+        at[1] >= MAP_SIZE_TILES + BORDER_TILES &&
+        at[0] > BORDER_TILES + ROAD_OUT.u0 - 1.5 &&
+        at[0] < BORDER_TILES + ROAD_OUT.u1 + 5
+      )
+        continue
       if (inRect(shiftRect(MINE_MOUTH_LOT), at[0], at[1])) continue
       if (ground.terrainOf(Math.floor(at[0]), Math.floor(at[1])) === GROUND_TERRAIN.path) continue
       const front = at[0] > BORDER_TILES + MAP_SIZE_TILES || at[1] > BORDER_TILES + MAP_SIZE_TILES
@@ -355,10 +354,14 @@ function edgeDistance(u: number, v: number): number {
   return Math.hypot(du, dv)
 }
 
-/** The forest blocks walking: four bands round the village. */
+/** Split the front band around the approach and its wider last row. */
+const road = shiftRect(ROAD_OUT)
+const gate = shiftRect(GATE)
 const BORDER_BANDS: readonly CellRect[] = [
   { u0: 0, v0: 0, u1: WORLD_SIZE_TILES - 1, v1: BORDER_TILES - 1 },
-  { u0: 0, v0: BORDER_TILES + MAP_SIZE_TILES, u1: WORLD_SIZE_TILES - 1, v1: WORLD_SIZE_TILES - 1 },
+  { u0: 0, v0: road.v0, u1: road.u0 - 1, v1: gate.v1 },
+  { u0: road.u1 + 1, v0: road.v0, u1: WORLD_SIZE_TILES - 1, v1: road.v1 },
+  { u0: gate.u1 + 1, v0: gate.v0, u1: WORLD_SIZE_TILES - 1, v1: gate.v1 },
   { u0: 0, v0: BORDER_TILES, u1: BORDER_TILES - 1, v1: BORDER_TILES + MAP_SIZE_TILES - 1 },
   {
     u0: BORDER_TILES + MAP_SIZE_TILES,
@@ -389,7 +392,6 @@ function writeMap(): void {
   const map = new TiledMapWriter(ground, 'Vila do Sino written by tools/make-village-map.ts (docs/design/village.md)')
   const buildings = BUILDINGS.map(([piece]) => piece)
   const village = [
-    ...GATE_PIECES,
     VILLAGE_SIGN,
     ...buildings,
     ...DRESSING,
@@ -409,7 +411,7 @@ function writeMap(): void {
   }
   STROLL_LOOP.forEach(([u, v], index) => map.addSpawn(strollSpawn(index), u + BORDER_TILES, v + BORDER_TILES))
   for (const band of BORDER_BANDS) map.addCollision(band)
-  map.addDoor('porteira', shiftRect(GATE), MAP_ID.trail, TRAIL_MAP.fromVillageSpawn)
+  map.addDoor('porteira', gate, MAP_ID.trail, TRAIL_MAP.fromVillageSpawn)
   map.addDoor(MINE_DOOR, shiftRect(MINE_DOOR_CELL), MAP_ID.mine, MAP_SPAWN.mineFromVillage)
   map.write(MAP_FILE)
 }

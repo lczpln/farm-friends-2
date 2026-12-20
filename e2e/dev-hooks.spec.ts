@@ -351,7 +351,7 @@ test('dev: Ana takes an isca boa order at night, charges once and mails it for c
     expect(await owner.evaluate(() => window.__ff2world!.bagStackCount(3))).toBe(0)
     await owner.keyboard.press('Escape')
     await owner.waitForFunction(() => !window.__ff2world!.bagCellOnPage(0))
-    await goThroughGate(owner, [39, 40], [39, 42.5])
+    await goThroughGate(owner, [39, 51], [39.5, 53.5])
     await sceneIs(owner, 'trail')
     await owner.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
     expect(await setClockOffset(owner, night + 3 * HOUR_MS)).toBe(200)

@@ -3,7 +3,7 @@ import { GROUND_TERRAIN } from '../ground/constants'
 import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
 import { loadTiledMap } from '../maps/loadTiledMap'
-import { doorCentre } from '../maps/doors'
+import { doorAt, doorCentre } from '../maps/doors'
 import { trailBiomeAt } from './trailSky'
 import { MAP_ID } from '../maps/mapIds'
 import { MAP_PROPERTY } from '../maps/mapSchema'
@@ -95,6 +95,23 @@ describe('the trail map (#337, part 3)', () => {
       expect(map.collision.isBlockedAt(at.x, at.y)).toBe(false)
     }
     expect(map.zones.map((zone) => zone.name)).toEqual(BLOCK_ORDER)
+  })
+
+  it('exposes exactly three passage cells beyond the last row and returns inside the road', () => {
+    const map = loadTiledMap(buildTrailMap(gates, tilesets, groundTileset))
+    const { villageU, roadEndV, heightTiles, widthTiles } = planTrail(gates)
+    const open = []
+    for (let u = 0; u < widthTiles; u++) {
+      const point = { x: u + 0.5, y: heightTiles - 0.5 }
+      const door = doorAt(map, point)
+      if (!map.collision.isBlockedAt(point.x, point.y)) open.push(u)
+      expect(door?.name).toBe(u >= villageU && u < villageU + 3 ? TRAIL_MAP.villageDoor : undefined)
+    }
+    expect(open).toEqual([villageU, villageU + 1, villageU + 2])
+    const arrival = map.spawns.get(TRAIL_MAP.fromVillageSpawn)!
+    expect(arrival.y).toBe(roadEndV)
+    expect(doorAt(map, arrival)).toBeUndefined()
+    expect(map.collision.isBlockedAt(arrival.x, arrival.y)).toBe(false)
   })
 
   it('puts the FAZENDA sign at the player’s own gate only (Lucas: a neighbour is named by its tag)', () => {

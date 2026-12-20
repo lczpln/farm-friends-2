@@ -17,9 +17,9 @@ import {
 } from './game'
 import { signUp, test } from './online'
 
-/** The farm gate (maps/farm.tmj door "porteira") and the village gate (maps/vila.tmj, inside its forest border). */
+/** The farm gate (maps/farm.tmj door "porteira") and the village gate (maps/vila.tmj, beyond the forest border). */
 const FARM_GATE = { near: [12, 33], door: [12, 35.5] } as const
-const VILLAGE_GATE = { near: [39, 40], door: [39, 42.5] } as const
+const VILLAGE_GATE = { near: [39, 51], door: [39.5, 53.5] } as const
 /** A 5:4 desktop fits the whole desktop HUD at its minimum art width (800 × 640) with less software rendering. */
 const TRAVELLER_VIEWPORT = { width: 1200, height: 960 }
 /** Bia only observes presence. A phone-sized canvas keeps her real village cheap to draw beside Lu's desktop. */
