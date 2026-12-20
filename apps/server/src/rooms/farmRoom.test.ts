@@ -21,6 +21,8 @@ import {
   PROTOCOL_HEADER,
   PROTOCOL_VERSION,
   doorCentre,
+  KNOCK_COOLDOWN_MS,
+  type Knocked,
   MAP_ID,
   MAP_SPAWN,
   TRAVEL_MSG,
@@ -364,6 +366,54 @@ describe('farm room', () => {
       expect(moved.spawns.get(MAP_SPAWN.farmFromHouse)).toEqual({ x: 14.5, y: 13 })
       expect(map.spawns.get(MAP_SPAWN.farmFromHouse)).toEqual({ x: 11.5, y: 15 })
     }
+  })
+  it('relays only nearby visitor knocks at the private door, with a cooldown even when the owner is inside', async () => {
+    const owner = await newFarmer('AnaPorta', 'Casa da AnaPorta')
+    const guest = await newFarmer('LuPorta', 'Casa de LuPorta')
+    const room = await joinRoom(owner.cookie)
+    const visit = await joinRoom(guest.cookie, 'Casa da AnaPorta')
+    const seats = matchMaker.getLocalRoomById(room.roomId).state as unknown as RoomState
+    const host = seats.farmers.get(room.sessionId)!
+    const caller = seats.farmers.get(visit.sessionId)!
+    const door = world.map.doors.find((d) => d.interior)!
+    const gate = world.map.doors[0]!
+    const received = inbox<Knocked>(room, TRAVEL_MSG.knocked)
+    const echo = inbox<Knocked>(visit, TRAVEL_MSG.knocked)
+    const request = { door: door.name }
+    // A refused travel reply on the same connection is a barrier for each batch.
+    const barrier = async (peer: Room) => {
+      const replies = inbox<EnterReply>(peer, TRAVEL_MSG.entered)
+      peer.send(TRAVEL_MSG.enter, { door: 'unknown' })
+      await replies.next()
+    }
+    Object.assign(host, doorCentre(door))
+    room.send(TRAVEL_MSG.knock, request)
+    await barrier(room)
+    Object.assign(caller, doorCentre(gate))
+    visit.send(TRAVEL_MSG.knock, request)
+    visit.send(TRAVEL_MSG.knock, { door: gate.name })
+    visit.send(TRAVEL_MSG.knock, { door: 'unknown' })
+    await barrier(visit)
+    expect(echo.count).toBe(0)
+    expect(received.count).toBe(0)
+    Object.assign(caller, doorCentre(door))
+    host.area = INTERIOR_MAP.house
+    visit.send(TRAVEL_MSG.knock, request)
+    visit.send(TRAVEL_MSG.knock, request)
+    const expected = { ...request, visitor: 'LuPorta', owner: 'AnaPorta', sessionId: visit.sessionId }
+    expect(await received.next()).toEqual(expected)
+    expect(await echo.next()).toEqual(expected)
+    await barrier(visit)
+    expect(echo.count).toBe(0)
+    clockShiftMs += KNOCK_COOLDOWN_MS
+    try {
+      visit.send(TRAVEL_MSG.knock, request)
+      expect(await echo.next()).toEqual(expected)
+    } finally {
+      clockShiftMs -= KNOCK_COOLDOWN_MS
+    }
+    await visit.leave()
+    await room.leave()
   })
   it('denies a visitor standing at the private door through either travel route', async () => {
     const owner = await newFarmer('CrisCasa', 'Casa de Cris')

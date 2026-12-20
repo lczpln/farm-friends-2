@@ -318,7 +318,7 @@ export class FarmTouch {
     this.putToolDown()
     if (choice.action === ACTION.sleep || choice.action === ACTION.wake)
       return p.interior?.rest(choice.action === ACTION.sleep)
-    if (choice.action === ACTION.enter) return p.interior?.walkThrough()
+    if (choice.action === ACTION.enter || choice.action === ACTION.knock) return p.interior?.walkThrough()
     if (choice.action === ACTION.move && choice.pieceId !== undefined) return p.move(choice.pieceId)
     p.audio.play(SOUND.tap)
     if (choice.action === ACTION.plant) this.openSeedArc()
@@ -423,6 +423,8 @@ export class FarmTouch {
   }
 
   private openBubbles(target: Interactable, cell: Cell): void {
+    // Keyboard proximity and pointer taps must use the same private-door action and outline.
+    if (target.actions.includes(ACTION.enter) && this.parts.interior) return this.parts.interior.showDoor()
     const visible = this.shownTarget(target, cell)
     // Lift only this presentation. The original anchor remains available for a second tap.
     const repair = RepairPieces.repairOfTarget(visible.target)

@@ -33,7 +33,15 @@ export interface EnterReply {
   y: number
   refused: boolean
 }
+export interface Knocked {
+  door: string
+  sessionId: string
+  visitor: string
+  owner: string
+}
 export const TRAVEL_MSG = {
+  knock: 'knock',
+  knocked: 'knocked',
   /** client -> server: use a local door without changing rooms. */
   enter: 'enter',
   entered: 'entered',

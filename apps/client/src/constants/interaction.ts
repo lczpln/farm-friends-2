@@ -53,6 +53,7 @@ export const ACTION = {
   /** Go through a door to another map (the farm gate and the village's lead out to the trail, #337). */
   travel: 'travel',
   enter: 'enter',
+  knock: 'knock',
   sleep: 'sleep',
   wake: 'wake',
   /** A visitor at a friend's gate goes back out to the trail (#168, #337). */
@@ -189,6 +190,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   'crate-buy': 'Comprar',
   travel: 'Ir',
   enter: 'Entrar',
+  knock: 'Bater',
   sleep: 'Dormir',
   wake: 'Acordar',
   'go-home': 'Voltar',
@@ -249,6 +251,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'crate-buy': 'semente',
   travel: 'mapa',
   enter: 'porta',
+  knock: 'mao',
   sleep: 'lua',
   wake: 'olho',
   'go-home': 'casa',

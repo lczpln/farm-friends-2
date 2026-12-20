@@ -22,6 +22,7 @@ export const AUDIO_FADE_MS = 2000
 export const SOUND = {
   lieDown: 'deitar',
   yawn: 'bocejo',
+  knock: 'bater_porta',
   doorOpen: 'porta_abrir',
   doorClose: 'porta_fechar',
   bobberSplash: 'boia_cai',
