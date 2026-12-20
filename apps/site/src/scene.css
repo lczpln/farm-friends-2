@@ -1,4 +1,4 @@
-/* The title scene's layers and the hen, shared by the landing page and the wiki header (titleScene.ts, hen.ts). */
+/* The layered backdrop of the wiki header (titleScene.ts). */
 .cena {
   position: absolute;
   inset: 0 auto auto 0;
@@ -21,13 +21,4 @@
   to {
     background-position-x: calc(-1px * var(--ceu-w));
   }
-}
-
-.galinha {
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.balao {
-  pointer-events: none;
 }

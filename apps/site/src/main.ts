@@ -1,35 +1,23 @@
-/**
- * The landing page as a game title screen: the scene and hen (titleScene), the biome cards, the how-to icons and the
- * play links, with every picture at a whole scale.
- */
-import { GAME_URL, SELECTOR } from './constants'
+/** The landing page is also served outside the game, so keep real links in the HTML. */
+import { GAME_URL, SELECTOR, TITLE_SCALE } from './constants'
 import { drawText } from './bitmapText'
 import { fillBiomes } from './biomeCards'
 import { placeIcons } from './icons'
-import { sizePictures } from './pixelScale'
-import { TitleScene } from './titleScene'
+import { startHen } from './hen'
+import { bindComparison } from './comparison'
 
-function pointPlayLinks(): void {
-  for (const link of document.querySelectorAll<HTMLAnchorElement>(SELECTOR.playLink)) link.href = GAME_URL
+async function paintHeading(element: HTMLElement): Promise<void> {
+  const text = element.textContent?.trim()
+  if (!text) return
+  const scale = Number(element.dataset.size ?? (element.matches('h2') ? TITLE_SCALE : 1))
+  const canvas = await drawText(element.hasAttribute('data-ink') ? 'label' : 'hud', text, scale, true)
+  element.setAttribute('aria-label', text)
+  element.replaceChildren(canvas)
 }
 
-async function bitmapLabels(): Promise<void> {
-  const badge = document.querySelector<HTMLElement>(SELECTOR.badge)
-  const chip = badge?.querySelector('img')
-  if (badge && chip) badge.append(await drawText('label', 'Versão beta'))
-  const learnMore = document.querySelector<HTMLElement>(SELECTOR.learnMore)
-  if (learnMore) learnMore.append(await drawText('hud', 'Saiba mais'), await drawText('hud', '↓'))
-}
-
-const title = new TitleScene()
-const relayout = (): void => {
-  sizePictures()
-  void title.layout()
-}
-
-pointPlayLinks()
-relayout()
-addEventListener('resize', relayout)
-void fillBiomes().then(() => sizePictures())
+for (const link of document.querySelectorAll<HTMLAnchorElement>(SELECTOR.playLink)) link.href = GAME_URL
+for (const element of document.querySelectorAll<HTMLElement>(SELECTOR.bitmap)) void paintHeading(element)
+fillBiomes()
 void placeIcons()
-void bitmapLabels()
+bindComparison(document.querySelector<HTMLElement>(SELECTOR.compare)!)
+void startHen(document.querySelector<HTMLButtonElement>(SELECTOR.hen)!)
