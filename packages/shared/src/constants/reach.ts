@@ -37,6 +37,7 @@ export const ZONE_KIND = { plot: 'plot', water: 'agua' } as const
 
 /** Village pieces players use (by atlas frame): the chapel's donation box (#174), the forge and its door's board (#171). */
 export const VILLAGE_PIECE = {
+  fair: 'banca-feira',
   donationBox: 'caixa-doacao',
   forge: 'forja',
   fishingShop: 'casa-ana',

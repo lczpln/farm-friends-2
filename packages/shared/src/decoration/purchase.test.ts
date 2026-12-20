@@ -9,7 +9,8 @@ import { FARM_REFUSAL, sellItem } from '../farming/plots'
 import { GIFT_REFUSAL, sendGift } from '../social/gifts'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { DECORATION, decorationById, isDecorationId } from './catalogue'
-import { buyDecoration, checkBuyDecoration, DECORATION_REFUSAL } from './purchase'
+import { FAIR_START, fairPieceOf } from './availability'
+import { buyFairPiece, buyDecoration, checkBuyDecoration, DECORATION_REFUSAL } from './purchase'
 
 const JUNE = Date.parse('2026-06-01T10:00:00-03:00')
 const CHRISTMAS = Date.parse('2026-12-25T10:00:00-03:00')
@@ -118,5 +119,29 @@ describe('buying decorations from Tio Cedinho (#280)', () => {
     expect(doc.inventory).toEqual([BAMBOO, { itemId: DAISIES, qty: 99, quality: 0 }])
     expect(countOf(doc.chest, DAISIES)).toBe(1)
     expect(fitsInBag(doc, [{ itemId: 'milho', qty: 100 }])).toBe(true)
+  })
+})
+
+describe('weekly fair (#281)', () => {
+  const week = 7 * 86400000
+  const noon = FAIR_START + 12 * 3600000
+  it('rotates in catalogue order at midnight in Brasília and wraps in both directions', () => {
+    const ids = DECORATION.filter((p) => p.fairOnly).map((p) => p.id)
+    expect(ids).toHaveLength(8)
+    expect(Array.from({ length: 9 }, (_, i) => fairPieceOf(FAIR_START + i * week).id)).toEqual([...ids, ids[0]])
+    expect(fairPieceOf(FAIR_START - 1).id).toBe(ids[7])
+    expect(fairPieceOf(FAIR_START + week - 1).id).toBe(ids[0])
+  })
+  it('rejects stale, remote, closed, locked or unaffordable offers before charging', () => {
+    const doc = farm(4, 700)
+    const id = 'galo-de-barro'
+    expect(buyFairPiece(doc, id, noon + week, true)).toBe(DECORATION_REFUSAL.season)
+    expect(buyFairPiece(doc, id, noon, false)).toBe(DECORATION_REFUSAL.away)
+    expect(buyFairPiece(doc, id, FAIR_START, true)).toBe(DECORATION_REFUSAL.away)
+    expect(buyFairPiece(farm(3), id, noon, true)).toBe(DECORATION_REFUSAL.level)
+    expect(buyFairPiece(doc, id, noon, true, 3)).toBe(DECORATION_REFUSAL.coins)
+    expect(buyFairPiece(doc, id, noon, true, 2)).toBeNull()
+    expect(doc.wallet.reis).toBe(0)
+    expect(countOf(doc.inventory, id)).toBe(2)
   })
 })

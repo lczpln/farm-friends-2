@@ -100,6 +100,8 @@ export const VILLAGE_MSG = {
   smeltResult: 'smelt-result',
   /** client -> server: buy a piece of decoration from Tio Cedinho at the carpentry (#280). */
   buyDecoration: 'buy-decoration',
+  buyFairPiece: 'buy-fair-piece',
+  fairResult: 'fair-result',
   /** server -> client: the doc after the purchase, or why it was refused. */
   decorationResult: 'decoration-result',
   /** client -> server: order a repair's next level from Tio Cedinho at the carpentry, by day beside him (#273, #446). */

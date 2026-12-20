@@ -1,5 +1,6 @@
 import {
   ANA_TIPS,
+  fairPieceOf,
   INVENTORY,
   brazilClock,
   CARPENTRY_LINES,
@@ -498,6 +499,40 @@ test("dev: Tio Cedinho takes the doghouse's repair at his carpentry: the réis a
       `Ajuda${tag}`,
     )
     expect(visitorErrors).toEqual([])
+    expect(errors).toEqual([])
+  } finally {
+    await setClockOffset(owner, NO_OFFSET)
+  }
+})
+
+test('dev: village fair sells this week’s decoration (#281)', async ({ newFarmer }) => {
+  test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
+  const tag = unique()
+  const owner = await newFarmer('Feira' + tag, 'Sitio Feira ' + tag)
+  try {
+    const offset = offsetToBrazilHour(VILLAGE_HOUR)
+    const piece = fairPieceOf(Date.now() + offset)
+    expect(await setClockOffset(owner, offset)).toBe(200)
+    const errors = await openVillage(owner, 'debug&nivel=12&reis=4500')
+    await walkTo(owner, 28.5, 29.5)
+    await cameraSettled(owner)
+    const at = await owner.evaluate(() => window.__ff2world!.tileToPage(28.5, 27.6))
+    // Tap the striped awning above Lurdinha’s counter.
+    await owner.mouse.click(at.x, at.y - 80)
+    await owner.waitForFunction((id) => window.__ff2world!.bagItem(0) === id, piece.id)
+    await pressShopAction(owner)
+    await owner.waitForFunction((amount) => window.__ff2world!.reis() === amount, 4500 - piece.reis)
+    const bag = await owner.evaluate(() => window.__ff2world!.bagButtonOnPage()!)
+    await owner.mouse.click(bag.x, bag.y)
+    await owner.waitForFunction(
+      (id) => window.__ff2world!.bagItem(0) !== id && window.__ff2world!.bagCellOnPage(0) !== null,
+      piece.id,
+    )
+    const items = await owner.evaluate(
+      (n) => Array.from({ length: n }, (_, i) => window.__ff2world!.bagItem(i)),
+      INVENTORY.bagSlots,
+    )
+    expect(items).toContain(piece.id)
     expect(errors).toEqual([])
   } finally {
     await setClockOffset(owner, NO_OFFSET)

@@ -32,6 +32,7 @@ import {
   orderTool,
   upgradeTool,
   buyDecoration,
+  buyFairPiece,
   isDecorationId,
   type DecorationResultReply,
   isRepairId,
@@ -149,7 +150,8 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     this.onMessage(VILLAGE_MSG.forgeUpgrade, (client, message) => this.onForge(client, message, 'upgrade'))
     this.onMessage(VILLAGE_MSG.forgeOrder, (client, message) => this.onForge(client, message, 'order'))
     this.onMessage(VILLAGE_MSG.forgeSmelt, (client, message) => this.onSmelt(client, message))
-    this.onMessage(VILLAGE_MSG.buyDecoration, (client, message) => this.onBuyDecoration(client, message))
+    this.onMessage(VILLAGE_MSG.buyDecoration, (client, message) => this.onBuyDecoration(client, message, false))
+    this.onMessage(VILLAGE_MSG.buyFairPiece, (client, message) => this.onBuyDecoration(client, message, true))
     this.onMessage(VILLAGE_MSG.orderRepair, (client, message) => this.onOrderRepair(client, message))
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
@@ -475,17 +477,25 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     } satisfies SmeltResultReply)
   }
 
-  private onBuyDecoration(client: VillageClient, message: unknown): void {
+  private onBuyDecoration(client: VillageClient, message: unknown, fair: boolean): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const doc = this.ownDoc(client)
     if (!farmer || !doc || !isRecord(message) || !isDecorationId(message.id)) return
     const { id, qty = 1 } = message
     if (typeof qty !== 'number' || !Number.isSafeInteger(qty) || qty < 1) return
     const now = this.deps.now()
-    const atCarpentry = this.npcs.isAtPost('cedinho', { x: farmer.x, y: farmer.y }, now)
-    const refusal = buyDecoration(doc, id, now, atCarpentry, qty)
+    const at = { x: farmer.x, y: farmer.y }
+    const refusal = fair
+      ? buyFairPiece(
+          doc,
+          id,
+          now,
+          isNearPiece(this.deps.maps.village, at, VILLAGE_PIECE.fair, POSITION_SLACK_TILES),
+          qty,
+        )
+      : buyDecoration(doc, id, now, this.npcs.isAtPost('cedinho', at, now), qty)
     if (!refusal) this.deps.store.markPlayerDirty(doc.id)
-    client.send(VILLAGE_MSG.decorationResult, {
+    client.send(fair ? VILLAGE_MSG.fairResult : VILLAGE_MSG.decorationResult, {
       id,
       qty,
       doc,

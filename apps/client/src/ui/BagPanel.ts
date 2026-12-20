@@ -63,6 +63,8 @@ export interface BagAction {
 export interface BagView {
   /** Use a fixed grid, selection-only cells and an explicit action plank. */
   shop?: boolean
+  /** A single enlarged offer instead of a grid, like the weekly fair. */
+  featured?: boolean
   heading?: string
   families?: readonly string[]
   quick?: { label: string; run: () => void }
@@ -146,6 +148,7 @@ export class BagPanel {
   private get metrics() {
     const view = this.views[this.viewIndex]
     if (!view?.shop) return { cell: BAG.cell, x: 0, y: 0 }
+    if (view.featured) return { cell: 116, x: 88, y: 85 }
     if (view.minRows === 4) return view.quick ? { cell: 48, x: 26, y: 48 } : { cell: 58, x: 1, y: 2 }
     return { cell: 58, x: 1, y: 56 }
   }
@@ -447,7 +450,7 @@ export class BagPanel {
       ? shopRows
       : Math.min(this.maxRows(), Math.max(fewest, Math.ceil(this.entries.length / columns)))
     // An empty view shows no grid, only its faded icon and one line.
-    this.slots = empty ? 0 : rows * columns
+    this.slots = empty ? 0 : view.featured ? 1 : rows * columns
     this.shown = Math.min(this.entries.length, this.slots)
     this.selected = Math.min(this.selected, this.shown - 1)
     while (this.cells.length < this.slots) this.cells.push(this.makeCell())
@@ -576,7 +579,7 @@ export class BagPanel {
     }
     c.icon
       .setPosition(middle.x, middle.y)
-      .setScale(scale)
+      .setScale(this.views[this.viewIndex]?.featured ? scale * 2 : scale)
       .setAlpha(this.entries[i]?.mystery ? a : entryAlpha)
     if (selected) {
       const side = slotSide * scale + BAG.selection.width * 2
