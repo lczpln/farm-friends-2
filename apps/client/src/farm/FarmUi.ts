@@ -26,7 +26,7 @@ import { Veil } from '../ui/kit/Veil'
 import { LevelUpCelebration, type LevelUpGarden } from '../ui/levelUp/LevelUpCelebration'
 import { StarReveal } from '../ui/StarReveal'
 import { TakenOverPanel } from '../ui/TakenOverPanel'
-import { createFarmBagViews, equipMessage, type FarmBagViews } from './bagViews'
+import { createFarmBagViews, type PlaceAction, equipMessage, type FarmBagViews } from './bagViews'
 import { FarmFeel } from './FarmFeel'
 import type { FarmSession } from './FarmSession'
 import type { ScreenSpace } from './ScreenSpace'
@@ -44,6 +44,7 @@ export interface FarmUiParts {
   /** Plantar takes the selected seed into the hand. */
   holdSeed: (id: string) => void
   holdRod: () => void
+  placeAction: PlaceAction
   /** The tool chip's area slot (#401): a tap steps the shape, a long press opens the fan. */
   areaTap: () => void
   areaHold: (centreX: number, chipTop: number) => void
@@ -111,6 +112,7 @@ export class FarmUi {
         if (isRodItem(itemId)) parts.holdRod()
         this.toast.showAbove(this.bag.isOpen ? this.bag.sheetTop : Infinity, equipMessage(store.doc, itemId), itemId)
       },
+      parts.placeAction,
     )
     this.bag = new BagPanel(scene, this.bagViews.bag, (id) => this.audio.play(id))
     this.toast = new Toast(scene)

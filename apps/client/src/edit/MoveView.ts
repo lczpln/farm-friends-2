@@ -69,6 +69,7 @@ export class MoveView {
     private readonly piece: MapPiece,
     private readonly image: Phaser.GameObjects.Image,
     private readonly shadows: GroundShadows,
+    fresh = false,
   ) {
     makeMarks(scene)
     this.rest = tileToWorld(piece.position.x, piece.position.y, vec2())
@@ -77,6 +78,7 @@ export class MoveView {
       const pt = tileToWorld(u + 0.5, v + 0.5, vec2())
       return scene.add.image(pt.x, pt.y, MOVE_MARK.old.key).setDepth(DEPTH.groundMarkers)
     })
+    if (fresh) this.original.forEach((mark) => mark.setVisible(false))
     this.marks = this.original.map(({ x, y }) =>
       scene.add
         .image(x, y, MOVE_MARK.valid.key)

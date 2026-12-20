@@ -1,4 +1,10 @@
 import {
+  INVENTORY,
+  addItem,
+  countOf,
+  placeDecoration,
+  storeDecoration,
+  parsePlayerCommand,
   blockLaidOutGround,
   checkPlace,
   checkPlacement,
@@ -64,6 +70,54 @@ function groundOf(farm: ReturnType<typeof farmOn>): CollisionGrid {
 const OPEN_SPOT: Vec2 = { x: 23, y: 32.5 }
 
 describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
+  it('places, moves and stores only owned decoration on the farm (#282)', () => {
+    const farm = farmOn(file)
+    const { doc } = farm
+    const id = 'canteiro-de-margaridas'
+    const first = doc.layout.nextPlacedId
+    const garden = farm.fieldOrigin!
+    expect(parsePlayerCommand({ type: 'colocar', decoration: 'bau', position: OPEN_SPOT })).toBeNull()
+    expect(parsePlayerCommand({ type: 'guardar', placed: first - 1 })).toBeNull()
+    expect(placeDecoration(farm, id, OPEN_SPOT)).toBe(FARM_REFUSAL.notEnoughItems)
+    addItem(doc.inventory, id, 2)
+    expect(placeDecoration(farm, id, { x: garden.u + 2, y: garden.v + 2 })).toBe(FARM_REFUSAL.spotTaken)
+    expect(placeDecoration(farm, id, OPEN_SPOT)).toBeNull()
+    expect(countOf(doc.inventory, id)).toBe(1)
+    expect(doc.layout.placed[0]?.id).toBe(first)
+    expect(movePiece(farm, { placed: first }, { x: -1, y: 0 })).toBe(FARM_REFUSAL.spotTaken)
+    for (const area of [MAP_ID.trail, MAP_ID.village] as const) {
+      doc.location.mapId = area
+      expect(storeDecoration(farm, first)).toBe(FARM_REFUSAL.notMovable)
+      expect(placeDecoration(farm, id, OPEN_SPOT)).toBe(FARM_REFUSAL.notMovable)
+      expect(doc.layout.placed).toHaveLength(1)
+      expect(countOf(doc.inventory, id)).toBe(1)
+    }
+    doc.location.mapId = MAP_ID.farm
+    expect(storeDecoration(farm, first)).toBeNull()
+    expect(storeDecoration(farm, first)).toBe(FARM_REFUSAL.notMovable)
+    expect(countOf(doc.inventory, id)).toBe(2)
+    expect(doc.layout.placed).toHaveLength(0)
+  })
+  it('keeps a decoration placed when the last slot has been used', () => {
+    const farm = farmOn(file)
+    const id = 'canteiro-de-margaridas'
+    addItem(farm.doc.inventory, id, 1)
+    expect(placeDecoration(farm, id, OPEN_SPOT)).toBeNull()
+    addItem(farm.doc.inventory, 'lenha', INVENTORY.bagSlots * INVENTORY.stackMax)
+    expect(storeDecoration(farm, PLACED_PIECE_FIRST_ID)).toBe(FARM_REFUSAL.bagFull)
+    expect(farm.doc.layout.placed).toHaveLength(1)
+    expect(countOf(farm.doc.inventory, id)).toBe(0)
+  })
+  it('only ties ribbons to a free gate post', () => {
+    const farm = farmOn(file)
+    const id = 'fitas-do-bonfim'
+    addItem(farm.doc.inventory, id, 2)
+    const post = pieceNamed(farm, 'porteira')
+    expect(placeDecoration(farm, id, OPEN_SPOT)).toBe(FARM_REFUSAL.spotTaken)
+    expect(placeDecoration(farm, id, post.position)).toBeNull()
+    expect(placeDecoration(farm, id, post.position)).toBe(FARM_REFUSAL.spotTaken)
+    expect(movePiece(farm, { placed: farm.doc.layout.placed[0]!.id }, OPEN_SPOT)).toBe(FARM_REFUSAL.spotTaken)
+  })
   it('moves the well: its new foot is kept, the ground blocks there and frees its old spot', () => {
     const farm = farmOn(file)
     const well = pieceNamed(farm, FARM_PIECE.well)

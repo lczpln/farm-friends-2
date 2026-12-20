@@ -8,6 +8,7 @@ import {
   INTERIOR_MAP,
   type EnterReply,
   FARM_COMMAND,
+  isLayoutCommand,
   FACINGS,
   FARM_CLOSE,
   MALFORMED_COMMAND_REFUSAL,
@@ -527,7 +528,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       ].some((kind) => kind === parsed.type)
     )
       return this.refuse(client, message.seq, PLACE_REFUSAL.tooFar)
-    if (parsed.type === FARM_COMMAND.mover) {
+    if (isLayoutCommand(parsed)) {
       // Only a lift accepted before the visitors arrived may land while they wait.
       if (!this.state.arrumando && this.hasVisitor()) return this.refuse(client, message.seq, 'visita')
       this.endEdit(client)
@@ -787,7 +788,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (outcome.grown) this.grew(outcome.grown)
     if (outcome.fell) this.grew(outcome.fell)
     if (outcome.planted !== undefined) this.grew([outcome.planted])
-    if (command.type === FARM_COMMAND.mover) this.relayout()
+    if (isLayoutCommand(command)) this.relayout()
     this.setAnimalsView()
     // A repair Tio finished (the tick settles his jobs) swaps its piece for everyone; a mended bridge opens its deck.
     if (this.setRepairsView()) this.refreshCollision()

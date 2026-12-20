@@ -49,7 +49,7 @@ export function piecePosition(layout: FarmLayout, piece: MapPiece): Vec2 {
 
 /** A placed piece as a map piece: its frame's footprint (from the map's pieces tileset) around its foot. */
 export function placedMapPiece(map: GameMap, placed: PlacedPiece): MapPiece {
-  const shape: GroundPolygon = map.footprints?.get(placed.frame) ?? []
+  const shape: GroundPolygon = placed.frame === 'fitas-do-bonfim' ? [] : (map.footprints?.get(placed.frame) ?? [])
   const { x, y } = placed.position
   return {
     id: placed.id,

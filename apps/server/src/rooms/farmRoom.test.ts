@@ -9,6 +9,7 @@ import {
   countOf,
   newBarnAnimal,
   parseFarmLayout,
+  PLACED_PIECE_FIRST_ID,
   newHen,
   queueLetter,
   readLetter,
@@ -1430,6 +1431,19 @@ describe('farm room', () => {
         command: { type: 'mover', piece: { map: well.id }, position: { x: 23, y: 32.5 } },
       })
       expect((await refused.next()).refusal).toBe('visita')
+      const visitorRefused = inbox<RefusedMessage>(visitor, FARM_MSG.refused)
+      const before = stateOf(room).layout
+      let seq = 1
+      for (const command of [
+        { type: 'colocar', decoration: 'canteiro-de-margaridas', position: { x: 23, y: 32.5 } },
+        { type: 'guardar', placed: PLACED_PIECE_FIRST_ID },
+      ]) {
+        room.send(FARM_MSG.command, { seq: ++seq, command })
+        expect((await refused.next()).refusal).toBe('visita')
+        visitor.send(FARM_MSG.command, { seq: 1, command })
+        expect((await visitorRefused.next()).refusal).toBe(MALFORMED_COMMAND_REFUSAL)
+      }
+      expect(stateOf(room).layout).toBe(before)
       await visitor.leave()
       await room.leave()
     },

@@ -1,3 +1,4 @@
+import { isDecorationId, type DecorationId } from '../decoration/catalogue'
 import { MAX_FIGHT_MS } from '../fishing/rhythm'
 import type { EpochMs, WildPlace } from '../player/PlayerDoc'
 import type { AnimalTarget } from '../animals/animals'
@@ -58,6 +59,8 @@ export const FARM_COMMAND = {
   guardarIguais: 'guardarIguais',
   /** Moves a piece of the owner's farm to another spot (#257, edit mode). */
   mover: 'mover',
+  colocar: 'colocar',
+  guardar: 'guardar',
   /** Danilo's note about thefts while away was read (#191): its lines are gone. */
   readThefts: 'readThefts',
   /** Danilo's note about tools he brought from the forge was read (#171). */
@@ -253,6 +256,8 @@ export type PlayerCommand =
   | EggCommand
   | MilkCommand
   | MoveCommand
+  | { type: typeof FARM_COMMAND.colocar; decoration: DecorationId; position: MoveCommand['position'] }
+  | { type: typeof FARM_COMMAND.guardar; placed: number }
   | StoreInSiloCommand
   | ReadLetterCommand
   | { type: typeof FARM_COMMAND.openGift; id: string }
@@ -350,6 +355,14 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
       return isAnimalId(raw.hen) ? { type: raw.type, hen: raw.hen } : null
     case FARM_COMMAND.ordenhar:
       return isAnimalId(raw.animal) ? { type: raw.type, animal: raw.animal } : null
+    case FARM_COMMAND.colocar: {
+      const position = parsePosition(raw.position)
+      return isDecorationId(raw.decoration) && position
+        ? { type: raw.type, decoration: raw.decoration, position }
+        : null
+    }
+    case FARM_COMMAND.guardar:
+      return isWhole(raw.placed, PLACED_PIECE_FIRST_ID, MAX_PLACED_ID) ? { type: raw.type, placed: raw.placed } : null
     case FARM_COMMAND.mover: {
       const piece = parsePieceRef(raw.piece)
       const position = parsePosition(raw.position)
@@ -447,4 +460,12 @@ function isTaps(value: unknown): value is number[] {
     last = tap
   }
   return true
+}
+
+export function isLayoutCommand(command: FarmCommand): boolean {
+  return (
+    command.type === FARM_COMMAND.mover ||
+    command.type === FARM_COMMAND.colocar ||
+    command.type === FARM_COMMAND.guardar
+  )
 }

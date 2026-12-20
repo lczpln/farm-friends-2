@@ -25,6 +25,7 @@ import { queueMineLetter } from '../mine/mineEntrance'
 import { storeInChest, storeMatchingInChest, takeOutOfChest } from '../inventory/chest'
 import { feedAnimal, settleAnimals } from '../animals/animals'
 import { milkAnimal } from '../barn/barn'
+import { placeDecoration, storeDecoration } from '../layout/decoration'
 import { movePiece } from '../layout/moveRules'
 import { storeInSilo, takeEgg } from '../coop/coop'
 import { castLine, reelIn, type CatchResult } from '../fishing/fishing'
@@ -228,6 +229,10 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return outcome(takeOutOfChest(ctx.doc, command.index, command.qty))
     case FARM_COMMAND.guardarIguais:
       return outcome(storeMatchingInChest(ctx.doc))
+    case FARM_COMMAND.colocar:
+      return outcome(placeDecoration(ctx, command.decoration, command.position))
+    case FARM_COMMAND.guardar:
+      return outcome(storeDecoration(ctx, command.placed))
     case FARM_COMMAND.mover:
       return outcome(movePiece(ctx, command.piece, command.position))
     case FARM_COMMAND.tick: {

@@ -132,6 +132,7 @@ export interface FarmTouchParts {
   area: () => AreaControl | undefined
   /** Lift an owner piece without walking to it. */
   move: (pieceId: number) => void
+  storeDecoration: (pieceId: number) => void
   /** The world cannot be played now, e.g. while editing or reconnecting. */
   playBlocked: () => boolean
   /** Walks the farmer to a ground point (tiles), then calls back. A walk order drops pending work. */
@@ -316,6 +317,8 @@ export class FarmTouch {
       return
     }
     this.putToolDown()
+    if (choice.action === ACTION.storeDecoration && choice.pieceId !== undefined)
+      return p.storeDecoration(choice.pieceId)
     if (choice.action === ACTION.sleep || choice.action === ACTION.wake)
       return p.interior?.rest(choice.action === ACTION.sleep)
     if (choice.action === ACTION.enter || choice.action === ACTION.knock) return p.interior?.walkThrough()
