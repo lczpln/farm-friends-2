@@ -1772,7 +1772,7 @@
     "trovao_longe": {
       "kind": "sfx",
       "loop": false,
-      "bus": "ambience",
+      "bus": "sfx",
       "urls": [
         "audio/sfx/trovao_longe.ogg",
         "audio/sfx/trovao_longe.m4a"
@@ -1781,7 +1781,7 @@
     "trovao_perto": {
       "kind": "sfx",
       "loop": false,
-      "bus": "ambience",
+      "bus": "sfx",
       "urls": [
         "audio/sfx/trovao_perto.ogg",
         "audio/sfx/trovao_perto.m4a"
