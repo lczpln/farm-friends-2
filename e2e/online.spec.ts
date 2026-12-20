@@ -10,6 +10,7 @@ import {
   freezeGame,
   goThroughGate,
   openGame,
+  readyAfterWalk,
   tapTile,
   trailDoor,
   unfreezeGame,
@@ -25,6 +26,10 @@ import { befriend, test } from './online'
 const RECONNECT_MIN_UPTIME_MS = 5_500
 /** The trail can place the friend's gate on the far side of several biomes. */
 const VISIT_TIMEOUT_MS = 300_000
+// A desktop view wide enough to see the friend's approach, and a phone view for the visitor.
+// Drawing two wide farms at once is expensive on the CI runner's software WebGL.
+const OWNER_VIEWPORT = { width: 1200, height: 960 }
+const VISITOR_VIEWPORT = { width: 360, height: 640 }
 /** A close code Colyseus reads as a drop worth reconnecting (CloseCode.MAY_TRY_RECONNECT). */
 const MAY_TRY_RECONNECT = 4010
 const stateIs = (page: Page, state: string) =>
@@ -62,6 +67,7 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
   const tag = Math.random().toString(36).slice(2, 6)
   const farmName = `Sitio ${tag}`
   const owner = await newFarmer(`Dona${tag}`, farmName)
+  await owner.setViewportSize(OWNER_VIEWPORT)
   const ownerErrors = await openGame(owner, startingAt(21.5, 21.5))
 
   // Planting runs at once on the prediction; the server's answers leave it as it was.
@@ -92,21 +98,23 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
 
   // A friend (#165) walks through their own gate and then the owner's on the trail (#457).
   const visitor = await newFarmer(`Visita${tag}`, `Outro ${tag}`)
+  await visitor.setViewportSize(VISITOR_VIEWPORT)
   await befriend(visitor, owner, `Dona${tag}`, `Visita${tag}`)
-  // The owner is told who came and who left (#169); watched from before, as the notice fades by itself.
-  const noticeOnOwner = (text: string) => owner.waitForFunction((shown) => window.__ff2!.noticeText() === shown, text)
-  const arrived = noticeOnOwner(`Visita${tag} está na sua fazenda`)
   const visitorErrors = await openGame(visitor, startingAt(...FARM_GATE_INSIDE))
   await goThroughGate(visitor, FARM_GATE_INSIDE, FARM_GATE)
   await sceneIs(visitor, 'trail')
   await visitor.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
   const entrance = await trailDoor(visitor, gateDoorOf(farmName))
-  await goThroughGate(visitor, entrance.near, entrance.door, 'visit')
-  await arrived
+  // A notice fades by itself. Watch each one alongside the action that triggers it, never across unrelated steps.
+  const noticeOnOwner = (text: string) => owner.waitForFunction((shown) => window.__ff2!.noticeText() === shown, text)
+  await Promise.all([
+    noticeOnOwner(`Visita${tag} está na sua fazenda`),
+    goThroughGate(visitor, entrance.near, entrance.door, 'visit'),
+  ])
   await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 1)
   // The visitor's own farm closed and the friend's opened: the check reads the new farm once it is in, and the
   // visitor's few steps in through the gate are over.
-  await visitor.waitForFunction(() => window.__ff2?.otherFarmers() === 1)
+  await visitor.waitForFunction(() => window.__ff2?.visiting() && window.__ff2.otherFarmers() === 1)
   await visitor.waitForFunction(() => window.__ff2!.mapIn() && !window.__ff2!.isWalking())
 
   // The visitor's own steps reach the owner's screen through the room. A short walk from the farm's entrance, where
@@ -119,7 +127,7 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
   // one bubble locked, from the room's view of it and not the visitor's own doc (#439); the same scene restarted from
   // the visitor's own farm, so nothing of that farm's plots may survive in it.
   await walkTo(visitor, 16.5, 19.5)
-  await cameraSettled(visitor)
+  await readyAfterWalk(visitor)
   await tapTile(visitor, 19.5, 18.5)
   await bubbleOf(visitor, 'walk')
   const options = await api(visitor, () => window.__ff2!.bubbleOptions())
@@ -131,9 +139,10 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
   const lockedWater = await bubbleOf(visitor, 'water')
   await visitor.mouse.click(lockedWater.x, lockedWater.y)
   expect(await api(visitor, () => window.__ff2!.isWalking())).toBe(false)
-  // The shipping box offers Vender locked, never the visitor's own box.
-  await walkTo(visitor, 11.5, 31.5)
-  await cameraSettled(visitor)
+  // The visitor heads to the shipping box while the owner walks to the mailbox.
+  // Both remain in the same room; the owner will only open the gift after the delivery notice.
+  await Promise.all([walkTo(visitor, 11.5, 31.5), walkTo(owner, ...BY_THE_MAILBOX)])
+  await readyAfterWalk(visitor)
   // The locked bubbles stay open after their soft no: a tap beside them only closes them, the next opens the box's.
   await tapTile(visitor, SHIPPING_BOX_TAP.u, SHIPPING_BOX_TAP.v)
   await visitor.waitForFunction(() => window.__ff2!.bubbleOptions().length === 0)
@@ -155,10 +164,6 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
     api(page, () => window.__ff2!.player().inventory.reduce((sum, stack) => sum + stack.qty, 0))
   const ownerHad = await units(owner)
   const visitorHad = await units(visitor)
-  const told = owner.waitForFunction(
-    (text) => window.__ff2!.noticeText() === text,
-    `Visita${tag} te mandou um presente`,
-  )
   await tapFriendGift(visitor, `Dona${tag}`)
   const firstGift = await (await visitor.waitForFunction(() => window.__ff2!.bagCellOnPage(0))).jsonValue()
   const giftStacks = await api(visitor, () => window.__ff2!.bagStacks())
@@ -169,10 +174,9 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
     visitor,
     await (await visitor.waitForFunction(() => window.__ff2!.giftButtonOnPage('more'))).jsonValue(),
   )
-  await tapPoint(visitor, await api(visitor, () => window.__ff2!.giftButtonOnPage('send')))
-  await told
+  const send = await api(visitor, () => window.__ff2!.giftButtonOnPage('send'))
+  await Promise.all([noticeOnOwner(`Visita${tag} te mandou um presente`), tapPoint(visitor, send)])
   expect(await units(owner)).toBe(ownerHad)
-  await walkTo(owner, ...BY_THE_MAILBOX)
   await openGiftAtMailbox(owner)
   await owner.waitForFunction(
     (had) => window.__ff2!.player().inventory.reduce((sum, s) => sum + s.qty, 0) === had + 2,
@@ -186,16 +190,14 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
   // Voltar on the friend's gate (#168): the visitor walks to it and goes out onto the trail, in front of the friend's
   // gate (#337). The walk home along the trail is not repeated here: gates may stand far apart, and the village spec
   // already walks the trail through a gate.
-  const left = noticeOnOwner(`Visita${tag} foi embora`)
   await walkTo(visitor, FARM_GATE_INSIDE[0], FARM_GATE_INSIDE[1])
-  await cameraSettled(visitor)
+  await readyAfterWalk(visitor)
   await tapTile(visitor, FARM_GATE[0], FARM_GATE[1])
   const voltar = await bubbleOf(visitor, 'go-home')
-  await visitor.mouse.click(voltar.x, voltar.y)
+  await Promise.all([noticeOnOwner(`Visita${tag} foi embora`), visitor.mouse.click(voltar.x, voltar.y)])
   await sceneIs(visitor, 'trail')
   await visitor.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
   await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 0)
-  await left
   const friendGate = await trailDoor(visitor, gateDoorOf(farmName))
   const outside = await visitor.evaluate(() => window.__ff2world!.position())
   // On the lane right in front of the friend's gate (its spawn `de:<farm>`), not at the far own gate.
