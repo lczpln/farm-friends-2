@@ -4,9 +4,10 @@ import { stand } from '../edit/MoveView'
 import { sendIfOpen } from '../net/sendIfOpen'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { FRIENDS_TEXT } from '../constants/friends'
-import { syncDecorations } from '../edit/DecorationLayer'
+import { syncDecorations, syncBuildSite } from '../edit/DecorationLayer'
 import { SHOP_TEXT } from '../constants/shop'
-import { BAG_FULL_NOTE } from '../constants/ui'
+import { showShopPayment } from '../ui/kit/ShopExchange'
+import { BAG_FULL_NOTE, COIN_ICON, FEEL } from '../constants/ui'
 import { MovePiece } from '../edit/MovePiece'
 import {
   FARM_MSG,
@@ -20,11 +21,17 @@ import {
   MAP_SPAWN,
   FOOTPRINT_HALF_SIZE_TILES,
   visitorEntry,
+  doorCentre,
   FARM_MAP_FILE,
   fieldZoneOrigin,
   GARDEN_START,
   GROUND_TERRAIN,
   type FarmRoomView,
+  type Build,
+  type FarmerView,
+  tileToWorld,
+  vec2,
+  COOP_BUILDS,
   GroundTileset,
   loadTiledMap,
   readGround,
@@ -66,7 +73,7 @@ import { FarmWorkFlow } from '../farm/FarmWorkFlow'
 import { ScreenSpace } from '../farm/ScreenSpace'
 import { CONNECTION_TEXT, RECONNECT_AFTER_MS } from '../constants/net'
 import { devFarmRequest } from '../net/devFarmRequest'
-import { playGateArrival } from '../farm/GateArrival'
+import { playGateArrival, playGateSwing } from '../farm/GateArrival'
 import type { FarmSession } from '../farm/FarmSession'
 import { VisitorPlots } from '../farm/VisitorPlots'
 import { ConnectionWatch } from '../net/ConnectionWatch'
@@ -541,11 +548,49 @@ export class FarmScene extends Phaser.Scene {
       refused: (refusal) => this.workFlow.refused(refusal),
     })
     this.gardenGate = this.makeGardenGate(session, shadows)
+    this.ui.audio.load([SOUND.buildDone])
     this.repairPieces = new RepairPieces({
       site: this.room
         ? new WorkSite({
             scene: this,
             room: this.room,
+            map: this.map,
+            walker: () => this.walker,
+            gate: this.visitorStart(),
+            exit: this.map.doors[0] ? doorCentre(this.map.doors[0]) : this.farmEntrance(),
+            crossGate: () => {
+              const door = this.map.doors[0]
+              if (door)
+                playGateSwing({
+                  scene: this,
+                  gates: this.interactions.gatesOf(door.name),
+                  play: (id) => this.ui.audio.play(id),
+                })
+            },
+            carryLights: (target, lights) => this.look.lighting.carryLights(target, lights),
+            ready: () => this.mapIn && !this.interior?.inside && !this.interior?.busy && !this.mover?.active,
+            delivery: () => (session.canWork ? session.store.doc.buildDeliveries?.[0] : undefined),
+            reveal: (job: Build) => {
+              const at = job.place!
+              const index = this.map.pieces.findIndex(
+                (p) =>
+                  p.position.x === at.x &&
+                  p.position.y === at.y &&
+                  (p.piece.startsWith('galinheiro_') || p.piece === 'silo'),
+              )
+              this.ui.audio.play(SOUND.buildDone)
+              this.ui.audio.play(SOUND.fenceKnock)
+              this.workEffects.shake(2, 140)
+              this.cameras.main.flash(330, 255, 213, 137)
+              this.workEffects.playAtPoint(EFFECT.constructionDust, at.x, at.y, 2)
+              this.workEffects.playAtPoint(EFFECT.sparkle, at.x, at.y, 1.4)
+              const image = pieceImages[index]
+              if (image) {
+                image.setScale(0.85)
+                this.tweens.add({ targets: image, scaleX: 1, scaleY: 1, duration: 460, ease: 'Back.easeOut' })
+              }
+              if (session.canWork) session.run({ type: 'readBuild', startedAt: job.startedAt })
+            },
             visitor: !session.canWork,
             playerId: this.store.doc.id,
             now: () => this.store.now(),
@@ -739,7 +784,7 @@ export class FarmScene extends Phaser.Scene {
   /** Keep the owner and late arrivals on the same layout while the farm is being rearranged. */
   private setUpEditing(session: FarmSession, pieceImages: Phaser.GameObjects.Image[], shadows: GroundShadows): void {
     const room = this.room!
-    const view = () => room.state as FarmRoomView & { farmers: Map<string, unknown> }
+    const view = () => room.state as FarmRoomView & { farmers: Map<string, FarmerView> }
     const hasVisitor = () => this.hasVisitor()
     let blocked = hasVisitor()
     const door = this.map.doors[0]
@@ -757,6 +802,20 @@ export class FarmScene extends Phaser.Scene {
         this.mover?.denied()
         this.ui.toast.show(FRIENDS_TEXT.hasVisitor)
       })
+      session.on('answered', (command, outcome) => {
+        if (command.type !== 'construir' || !command.position || outcome.refusal) return
+        const cost = COOP_BUILDS[command.what].reis
+        const from = this.ui.hud.coinCentre()
+        const at = tileToWorld(command.position.x, command.position.y, vec2())
+        showShopPayment(this, cost, from.x)
+        this.ui.flying.fly(
+          COIN_ICON,
+          from,
+          () => this.space.toScreen(at),
+          FEEL.maxCoinsFlying,
+          () => this.ui.audio.playInRow(SOUND.coin),
+        )
+      })
       this.mover = new MovePiece(this, {
         session,
         map: this.map,
@@ -767,6 +826,11 @@ export class FarmScene extends Phaser.Scene {
         effects: this.workEffects,
         pan: this.pan,
         walker: this.walker,
+        occupants: function* () {
+          for (const farmer of view().farmers.values()) {
+            if (!farmer.owner) yield farmer
+          }
+        },
         lift: () => {
           if (!hasVisitor()) return sendIfOpen(room, FARM_MSG.beginEdit)
           this.ui.toast.show(FRIENDS_TEXT.hasVisitor)
@@ -776,6 +840,9 @@ export class FarmScene extends Phaser.Scene {
         landed: (piece) => moved(this.map.pieces.indexOf(piece)),
       })
     }
+    let siteJob: string | undefined
+    let siteLayout: string | undefined
+    let offered = false
     let layout = view().layout
     const sync = (next: FarmLayout) => {
       if (
@@ -795,6 +862,11 @@ export class FarmScene extends Phaser.Scene {
     this.syncEdit = () => {
       const state = view()
       if (session.canWork) {
+        const plan = session.store.doc.buildPlan
+        if (!offered && plan && this.mapIn && !this.playBlocked && !this.interior?.inside && !session.pendingCommands) {
+          offered = true
+          this.mover?.build(plan)
+        }
         if (blocked !== hasVisitor()) {
           blocked = hasVisitor()
           this.ui.bag.refresh()
@@ -825,6 +897,17 @@ export class FarmScene extends Phaser.Scene {
           stand(pieceImages[index]!, piece, shadows)
           moved(index)
         })
+      }
+      if (siteJob !== state.job) this.repairPieces?.sync()
+      const hold =
+        this.repairPieces?.site?.scaffold ?? (session.canWork ? session.store.doc.buildDeliveries?.[0] : undefined)
+      const visibleJob = hold ? JSON.stringify(hold) : state.job
+      if (siteJob !== visibleJob || siteLayout !== layout) {
+        siteJob = visibleJob
+        siteLayout = layout
+        syncBuildSite(this.map, pieceImages, visibleJob, shadows, this.look.occlusion)
+        // Retire the progress bar and builder in the very frame the scaffold comes down.
+        this.repairPieces?.sync()
       }
       if (state.arrumando) sign.show()
       else sign.hide()
@@ -1069,6 +1152,7 @@ export class FarmScene extends Phaser.Scene {
   private get playBlocked(): boolean {
     return (
       this.interior?.busy ||
+      this.repairPieces?.site?.busy ||
       this.waitingAtGate ||
       !!this.mover?.active ||
       (this.connection?.blocksPlay ?? false) ||
@@ -1136,6 +1220,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   private step(deltaMs: number): void {
+    this.repairPieces?.site?.update(deltaMs)
     this.syncEdit?.()
     this.mover?.update(deltaMs, this.connection?.blocksPlay ?? false)
     const paused = this.playBlocked
@@ -1147,7 +1232,7 @@ export class FarmScene extends Phaser.Scene {
     this.farmerPin.update(this.time.now)
     if (!this.interior?.busy)
       this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
-    this.remoteFarmers?.update()
+    this.remoteFarmers?.update(performance.now(), this.mover?.building)
     this.thefts?.update()
     this.danilo?.update()
     if (this.mapIn) this.smeltDelivery?.update()

@@ -1,3 +1,4 @@
+import type { SiteOccupant } from '../layout/placement'
 import type { Biome } from '../account/biomes'
 import type { FieldOrigin } from '../farming/garden'
 import type { FarmContext } from '../farming/plots'
@@ -13,6 +14,7 @@ import { runFarmCommand, type CommandOutcome } from './runFarmCommand'
 
 /** A farm as the rules see it: its owner's doc and its ground, kept in step with each other. */
 export interface FarmState {
+  occupants?: Iterable<SiteOccupant>
   doc: PlayerDoc
   ground: Ground
   /** The map's wild pieces (what the player can cut); none on a farm without them. */
@@ -26,6 +28,7 @@ export interface FarmState {
 /** The rules' context for a farm at a time: the farm's seasons decide growth speed. */
 export function farmContext(state: FarmState, now: EpochMs, random?: () => number): FarmContext {
   return {
+    occupants: state.occupants,
     doc: state.doc,
     ground: state.ground,
     now,

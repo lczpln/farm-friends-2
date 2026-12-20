@@ -11,6 +11,7 @@
  */
 import type { Biome, CharacterLook } from '../account'
 import type { BarnAnimalKind, BarnSize } from '../constants/barn'
+import type { CoopBuildId } from '../constants/coop'
 import type { BuildId } from '../constants/builds'
 import type { RepairId } from '../constants/repairs'
 import type { ForgeTool } from '../constants/tools'
@@ -20,7 +21,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 30
+export const PLAYER_DOC_VERSION = 31
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -68,6 +69,10 @@ export interface PlayerDoc {
   repairs: Partial<Record<RepairId, number>>
   /** Tio Cedinho's jobs under way (version 23, #242): done by the clock, never by a timer. One at a time. */
   builds: Build[]
+  /** Finished sites awaiting their owner on the farm, oldest first. */
+  buildDeliveries?: Build[]
+  /** Unpaid choice at the carpentry. The farm validates its site and price before starting the job. */
+  buildPlan: CoopBuildId | null
   /** The day's suggested neighbours on the trail (version 25, #337): the same all Brasília day. */
   trail: TrailSuggestions
   steal: StealLedger
@@ -463,6 +468,7 @@ export interface Build {
   readyAt: EpochMs
   /** The visitors who already helped this job once. */
   helpers: PlayerId[]
+  helperNames?: string[]
 }
 
 /** Stealing limits (design 6, decided shape; numbers still open). Day = Brazil calendar day index. */

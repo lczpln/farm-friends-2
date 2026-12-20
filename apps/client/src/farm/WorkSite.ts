@@ -1,5 +1,6 @@
 import {
   atDensity,
+  isCoopBuildId,
   buildHours,
   FARM_MSG,
   FARM_REFUSAL,
@@ -20,12 +21,16 @@ import {
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import { FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
+import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
+import { HUD_SCENE } from '../constants/entryArt'
 import { HUD_FONT_KEY } from '../constants/entry'
-import { THEFT_BAR } from '../constants/theft'
+import { SCAFFOLD } from '../constants/carpentry'
+import { CHARACTER_CYCLE } from '../constants/character'
+import { Builder, type BuilderParts } from './Builder'
 import { RemoteFigure } from '../net/RemoteFarmers'
 import { onRoomMessage } from '../net/onRoomMessage'
-import { drawPaperBar } from '../ui/kit/paperBar'
+import { FramedProgressBar } from '../ui/kit/FramedProgressBar'
 import { PaperTag } from '../ui/PaperTag'
 
 export const SITE = {
@@ -40,7 +45,10 @@ export const SITE = {
   padY: atDensity(3),
 }
 type SitePiece = { repair: RepairId; piece: { position: Vec2 }; image: Phaser.GameObjects.Image }
-interface SiteParts {
+interface SiteParts extends BuilderParts {
+  ready: () => boolean
+  delivery: () => Build | undefined
+
   scene: Phaser.Scene
   room: Room
   visitor: boolean
@@ -53,10 +61,47 @@ interface SiteParts {
 
 /** A repair is its own work site until a placed scaffold replaces it. All visitors follow the room's clock and job. */
 export class WorkSite {
+  private builder?: Builder
+  private waiting?: Build
+  private seen?: number
+  private lastJob?: number
+  get busy() {
+    return !!this.builder?.busy
+  }
+  get scaffold() {
+    return this.builder?.scaffold ?? this.waiting
+  }
+  update(ms: number) {
+    if (!this.parts.ready()) return
+    const pending = this.parts.delivery()
+    if (pending && pending.startedAt !== this.seen) this.waiting = pending
+    const job = this.waiting
+    if (job?.place && !this.busy) {
+      if (!this.builder || this.builder.gone || this.builder.leaving) {
+        if (this.builder && !this.builder.gone) this.builder.destroy()
+        this.builder = new Builder(this.parts, job, false)
+      }
+      this.waiting = undefined
+      this.seen = job.startedAt
+      this.builder.finish(job)
+    }
+    const live = this.job
+    if (!this.busy && live?.place && isCoopBuildId(live.what) && live.startedAt !== this.seen) {
+      const open = isWorkTime(this.parts.now())
+      if (open && (!this.builder || this.builder.gone)) {
+        const arrive = this.lastJob !== undefined || this.parts.now() - live.startedAt < 10000
+        this.builder = new Builder(this.parts, live, arrive)
+      }
+      if (!open) this.builder?.leave(true)
+      this.lastJob = live.startedAt
+    }
+    this.builder?.update(ms)
+  }
+
   private encoded: string | undefined
   private job: Build | null = null
   private tio: RemoteFigure | undefined
-  private bar: Phaser.GameObjects.Graphics | undefined
+  private bar: FramedProgressBar | undefined
   private site: Vec2 | undefined
   private minute = -1
   constructor(private parts: SiteParts) {
@@ -70,6 +115,14 @@ export class WorkSite {
       this.encoded = encoded
       const previous = this.job
       this.job = encoded ? (JSON.parse(encoded) as Build | null) : null
+      if (
+        previous?.place &&
+        isCoopBuildId(previous.what) &&
+        previous.startedAt !== this.job?.startedAt &&
+        this.parts.visitor &&
+        previous.startedAt !== this.seen
+      )
+        this.waiting = previous
       this.minute = -1
       // Help changes the clock and helper list without moving the work site or rebaking the figure.
       if (this.job?.startedAt !== previous?.startedAt) this.place(pieces)
@@ -77,12 +130,12 @@ export class WorkSite {
     if (!this.job || !this.site || !this.bar) return
     const now = this.parts.now()
     const open = isWorkTime(now)
-    this.showTio(open, this.site, now)
+    if (!isCoopBuildId(this.job.what)) this.showTio(open, this.site, now)
     const minute = Math.floor(now / MINUTE_MS)
     if (minute === this.minute) return
     this.minute = minute
     this.bar.setAlpha(open ? 1 : 0.55)
-    drawPaperBar(this.bar, THEFT_BAR, 1 - workLeft(this.job, now) / (buildHours(this.job.what) * HOUR_MS))
+    this.bar.setProgress(1 - workLeft(this.job, now) / (buildHours(this.job.what) * HOUR_MS))
   }
 
   private place(pieces: readonly SitePiece[]): void {
@@ -96,11 +149,19 @@ export class WorkSite {
     this.minute = -1
     if (this.site && this.job) {
       const foot = tileToWorld(this.site.x, this.site.y, vec2())
-      const height = piece ? piece.image.displayHeight * piece.image.originY : FARMER_HEAD_ABOVE_FOOT
-      this.bar = this.parts.scene.add
-        .graphics()
-        .setPosition(foot.x, foot.y - height - SITE.gap)
-        .setDepth(DEPTH.names + 1)
+      const frame = isCoopBuildId(what) ? this.parts.scene.textures.getFrame(PIECES_ATLAS_KEY, SCAFFOLD[what]) : null
+      const height = frame
+        ? frame.realHeight * frame.pivotY
+        : piece
+          ? piece.image.displayHeight * piece.image.originY
+          : FARMER_HEAD_ABOVE_FOOT
+      this.bar = new FramedProgressBar(
+        this.parts.scene,
+        Math.round(foot.x),
+        Math.round(foot.y - height - SITE.gap),
+        HUD_SCENE.progress,
+        HUD_SCENE.progressFill,
+      ).setDepth(DEPTH.names + 1)
     }
   }
 
@@ -111,12 +172,13 @@ export class WorkSite {
         this.parts.scene,
         {
           name,
-          look: JSON.stringify(look),
+          look: JSON.stringify({ ...look, wearing: [...look.wearing, { item: 'mao-martelo' }] }),
           x: site.x - SITE.offset,
           y: site.y + SITE.offset,
           facing: 'right',
         },
         now,
+        CHARACTER_CYCLE.hammer,
       )
       this.tio.hideName()
       this.tio.draw(now, false)
@@ -126,9 +188,35 @@ export class WorkSite {
     }
   }
 
+  buildCaption(id?: number) {
+    const live = this.job
+    const piece = this.parts.map.pieces.find((p) => p.id === id)
+    if (
+      !piece ||
+      !live?.place ||
+      !isCoopBuildId(live.what) ||
+      piece.position.x !== live.place.x ||
+      piece.position.y !== live.place.y
+    )
+      return
+    return this.timeCaption(live)
+  }
+
+  chooseBuild(id?: number) {
+    if (!this.buildCaption(id)) return
+    if (!this.parts.visitor) {
+      this.parts.say(this.timeCaption(this.job!))
+      return
+    }
+    this.help()
+  }
+
   caption(id: RepairId): string | undefined {
     const job = this.job
     if (!job || typeof job.what === 'string' || job.what.repair !== id) return
+    return this.timeCaption(job)
+  }
+  private timeCaption(job: Build) {
     const now = this.parts.now()
     if (!isWorkTime(now)) return 'Obra - Tio volta às 5h'
     const mins = Math.ceil(workLeft(job, now) / MINUTE_MS)
@@ -139,10 +227,16 @@ export class WorkSite {
   choose(id: RepairId): boolean {
     const { job, site, parts } = this
     if (!job || !site || !parts.visitor || !this.caption(id)) return false
+    this.help()
+    return true
+  }
+
+  private help() {
+    const { job, site, parts } = this
+    if (!site || !job) return
     if (!isWorkTime(parts.now())) parts.say('O Tio volta às 5h.')
     else if (job.helpers.includes(parts.playerId)) parts.say('Você já ajudou nesta obra.')
     else parts.approach(site, () => parts.room.send(FARM_MSG.helpBuild, { startedAt: job.startedAt }))
-    return true
   }
 
   private hear(answer: BuildHelp): void {
@@ -171,9 +265,10 @@ export class WorkSite {
       duration: SITE.riseMs,
       onComplete: () => label.destroy(),
     })
-    if (this.tio) {
+    const tio = this.builder && !this.builder.gone ? this.builder.figure : this.tio
+    if (tio) {
       const thanks = new PaperTag(scene, 'Valeu!', DEPTH.names + 2, SITE.padX, SITE.padY)
-      thanks.placeFoot(this.tio.foot.x, this.tio.foot.y - FARMER_HEAD_ABOVE_FOOT - SITE.gap)
+      thanks.placeFoot(tio.foot.x, tio.foot.y - FARMER_HEAD_ABOVE_FOOT - SITE.gap)
       thanks.setAlpha(1)
       scene.time.delayedCall(SITE.thanksMs, () => thanks.destroy())
     }

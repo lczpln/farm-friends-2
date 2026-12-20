@@ -113,7 +113,8 @@ export class Interactions {
     target = `${PIECE_PREFIX}${piece.piece}`,
     movable = false,
   ): void {
-    const own = ACTIONS_BY_TARGET[target]
+    const own =
+      ACTIONS_BY_TARGET[target] ?? (piece.piece.startsWith('galinheiro_') || piece.piece === 'silo' ? [] : undefined)
     const store = piece.id >= PLACED_PIECE_FIRST_ID && isDecorationId(piece.piece)
     const actions = movable ? [...(own ?? []), ACTION.move, ...(store ? [ACTION.storeDecoration] : [])] : own
     if (!actions) return

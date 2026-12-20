@@ -1,7 +1,7 @@
 import { isFacing, tileToWorld, vec2, type FarmerView, type Facing, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { Room } from '@colyseus/sdk'
-import { CHARACTER_CYCLE } from '../constants/character'
+import { CHARACTER_CYCLE, type CharacterCycle } from '../constants/character'
 import { DEPTH } from '../constants/depth'
 import { REMOTE_DELAY_MS } from '../constants/net'
 import { HUD_FONT_KEY } from '../constants/entry'
@@ -51,8 +51,17 @@ export class RemoteFigure {
   private named = true
   private quiet = false
 
-  constructor(scene: Phaser.Scene, view: FigureView, now: number) {
-    this.doll = new Paperdoll(scene, parseLook(view.look), REMOTE_FIGURE_CYCLES)
+  constructor(
+    scene: Phaser.Scene,
+    view: FigureView,
+    now: number,
+    private pose?: CharacterCycle,
+  ) {
+    this.doll = new Paperdoll(
+      scene,
+      parseLook(view.look),
+      pose ? [...REMOTE_FIGURE_CYCLES, pose] : REMOTE_FIGURE_CYCLES,
+    )
     this.shadow = new FigureShadow(scene, this.doll.sprite)
     this.name = scene.add.bitmapText(0, 0, HUD_FONT_KEY, view.name).setOrigin(0.5, 1).setDepth(DEPTH.names)
     this.chip = scene.add
@@ -72,7 +81,7 @@ export class RemoteFigure {
     if (this.samples.length > MAX_SAMPLES) this.samples.shift()
   }
 
-  draw(now: number, moving: boolean): void {
+  draw(now: number, moving: boolean, abovePreview = false): void {
     const at = now - REMOTE_DELAY_MS
     const samples = this.samples
     let x = samples[samples.length - 1]!.x
@@ -94,14 +103,24 @@ export class RemoteFigure {
     this.tile.x = x
     this.tile.y = y
     tileToWorld(x, y, this.world)
-    this.doll.play(moving ? CHARACTER_CYCLE.walk : CHARACTER_CYCLE.idle, this.facing)
+    this.doll.play(this.pose ?? (moving ? CHARACTER_CYCLE.walk : CHARACTER_CYCLE.idle), this.facing)
     const sprite = this.doll.sprite
     sprite.setPosition(this.world.x, this.world.y)
-    const depth = depthOfFoot(this.world.y)
+    const depth = (abovePreview ? DEPTH.farmerGhost : 0) + depthOfFoot(this.world.y)
     if (sprite.depth !== depth) sprite.setDepth(depth)
     this.shadow.follow()
     placeWhole(this.name, this.world.x, this.world.y - FARMER_HEAD_ABOVE_FOOT)
     placeWhole(this.chip, this.world.x, this.world.y - FARMER_HEAD_ABOVE_FOOT + NAME_CHIP.padY)
+  }
+
+  strike() {
+    this.doll.playOnce(CHARACTER_CYCLE.hammer, this.facing)
+  }
+  work(active: boolean) {
+    this.pose = active ? CHARACTER_CYCLE.hammer : undefined
+  }
+  lantern(look: FigureView) {
+    this.doll.setLook(parseLook(look.look))
   }
 
   destroy(): void {
@@ -196,7 +215,7 @@ export class RemoteFarmers {
     private readonly comings?: FigureComings,
   ) {}
 
-  update(now = performance.now()): void {
+  update(now = performance.now(), abovePreview = false): void {
     const farmers = (this.room.state as { farmers?: Map<string, FarmerView> }).farmers
     if (!farmers) return
     const localArea = farmers.get(this.room.sessionId)?.area
@@ -210,7 +229,7 @@ export class RemoteFarmers {
         this.farmers.set(sessionId, farmer)
         if (this.seeded) this.comings?.arrive(farmer)
       } else farmer.take(view, now)
-      farmer.draw(now, view.moving)
+      farmer.draw(now, view.moving, abovePreview)
     })
     for (const [sessionId, farmer] of this.farmers) {
       if (this.present.has(sessionId)) continue

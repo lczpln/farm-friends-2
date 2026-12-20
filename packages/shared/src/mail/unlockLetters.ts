@@ -1,3 +1,5 @@
+import { COOP_BUILDS } from '../constants/coop'
+import { BUILD_ID } from '../constants/builds'
 import { REPAIRS, REPAIRS_SOON, type RepairId } from '../constants/repairs'
 import { MINE_OPEN_LEVEL } from '../mine/constants'
 import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
@@ -24,6 +26,10 @@ function repairs(id: RepairId, ...steps: UnlockId[]): UnlockLetter[] {
 export const UNLOCK_LETTERS: readonly UnlockLetter[] = [
   { level: MINE_OPEN_LEVEL, from: VILLAGE_NPC.cida, unlock: UNLOCK.mina },
   ...TOOL_LETTERS.map(({ level, unlock }) => ({ level, from: VILLAGE_NPC.cida, unlock })),
+  { level: COOP_BUILDS[BUILD_ID.coop4].nivel, from: VILLAGE_NPC.cedinho, unlock: UNLOCK.galinheiro },
+  { level: COOP_BUILDS[BUILD_ID.coop8].nivel, from: VILLAGE_NPC.cedinho, unlock: UNLOCK.galinheiro8 },
+  { level: COOP_BUILDS[BUILD_ID.silo].nivel, from: VILLAGE_NPC.cedinho, unlock: UNLOCK.silo },
+  { level: COOP_BUILDS[BUILD_ID.coop12].nivel, from: VILLAGE_NPC.cedinho, unlock: UNLOCK.galinheiro12 },
   ...repairs('casinha', UNLOCK.casinha),
   ...repairs('ponte', UNLOCK.ponte),
   ...repairs('estufa', UNLOCK.estufa, UNLOCK.estufa4, UNLOCK.estufa5),

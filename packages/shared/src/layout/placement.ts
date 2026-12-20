@@ -1,3 +1,5 @@
+import { FOOTPRINT_HALF_SIZE_TILES } from '../constants/movement'
+import { COOP_FRAME } from '../constants/coop'
 import { CollisionGrid } from '../collision/CollisionGrid'
 import { FARM_PIECE, PIECE_REACH_TILES, ZONE_KIND } from '../constants/reach'
 import { GARDEN_START, gardenBounds } from '../farming/garden'
@@ -32,6 +34,10 @@ export type PlacementRefusal = (typeof PLACEMENT_REFUSAL)[keyof typeof PLACEMENT
  * its bubble with #289.
  */
 export const PATH_TARGETS: readonly string[] = [
+  'galinheiro_4',
+  'galinheiro_8',
+  'galinheiro_12',
+  'silo',
   'casa-pedra',
   'poco',
   'caixote',
@@ -45,11 +51,36 @@ export const PATH_TARGETS: readonly string[] = [
  * its front left face (read off the casa-pedra picture: the step's foot is about 3 tiles down v from the pivot).
  */
 export const USE_POINT_OFFSET: Readonly<Partial<Record<string, Vec2>>> = {
+  galinheiro_4: { x: 0, y: 2 },
+  galinheiro_8: { x: 0, y: 2 },
+  galinheiro_12: { x: 0, y: 2 },
   'casa-pedra': { x: -0.25, y: 3.4 },
 }
 
+/** Live positions only. A player inside the house does not stand on the ground outside. */
+export type SiteOccupant = Vec2 & { area?: string }
+
 /** The farm a placement is checked on: its doc, ground and wild things, and the map as drawn (`wilds.map`). */
-export type PlacementFarm = FarmGroundSource
+export type PlacementFarm = FarmGroundSource & { occupants?: Iterable<SiteOccupant> }
+
+/** Rasterise once per snapped site using the same squares as walking, including the player's outer edges. */
+export function buildingSite(map: GameMap, piece: MapPiece, position: Vec2) {
+  if (piece.piece !== FARM_PIECE.house && !Object.values<string>(COOP_FRAME).includes(piece.piece)) return
+  const grid = new CollisionGrid(map.widthTiles, map.heightTiles)
+  grid.blockPolygon(
+    piece.footprint.map((p) => ({
+      x: p.x + (position.x - piece.position.x),
+      y: p.y + (position.y - piece.position.y),
+    })),
+  )
+  return (farmers: Iterable<SiteOccupant>) => {
+    for (const farmer of farmers) {
+      if (farmer.area !== undefined && farmer.area !== MAP_ID.farm) continue
+      if (grid.isSquareBlocked(farmer.x, farmer.y, FOOTPRINT_HALF_SIZE_TILES)) return true
+    }
+    return false
+  }
+}
 
 /**
  * Whether `ref` may stand at `position` (its foot, tiles) on the farm, with everything else where the doc has it.
@@ -67,6 +98,7 @@ export function checkPlacement(farm: PlacementFarm, ref: PieceRef, position: Vec
     const occupied = layout.placed.some((p) => p.id !== ref.placed && p.map === MAP_ID.farm && sameSpot(p.position))
     return post && !occupied ? null : PLACEMENT_REFUSAL.occupied
   }
+  if (farm.occupants && buildingSite(map, piece, position)?.(farm.occupants)) return PLACEMENT_REFUSAL.occupied
   const cells = cellsOfPiece(piece)
   const taken = takenCells(farm, map, layout, piece)
   if (cells.some((cell) => isOffMap(map, cell) || taken.has(cellKey(cell.u, cell.v)))) return PLACEMENT_REFUSAL.occupied

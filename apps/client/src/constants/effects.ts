@@ -16,6 +16,8 @@ const effect = (id: string, canvas: [number, number], ground: [number, number]):
   origin: [ground[0] / canvas[0], ground[1] / canvas[1]],
 })
 export const EFFECT = {
+  constructionDust: effect('poeira-obra', [52, 42], [26, 34]),
+  sparkle: effect('brilho', [61, 55], [30, 50]),
   dust: effect('poeira', [64, 40], [32, 30]),
   splash: effect('respingo', [48, 28], [24, 20]),
   seeds: effect('semente', [54, 36], [27, 27]),

@@ -14,6 +14,8 @@ export function movePiece(ctx: FarmContext, ref: PieceRef, wanted: Vec2): FarmRe
   const layout = ctx.doc.layout
   const piece = pieceOf(map, layout, ref)
   if (!piece || !isMovablePiece(piece)) return FARM_REFUSAL.notMovable
+  const job = ctx.doc.builds[0]
+  if (job?.place && job.place.x === piece.position.x && job.place.y === piece.position.y) return FARM_REFUSAL.workBusy
   const position = snappedPosition(piece, wanted, map)
   const refusal = checkPlacement({ ...ctx, wilds }, ref, position)
   if (refusal) return refusal

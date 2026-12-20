@@ -23,6 +23,7 @@ export const SOUND = {
   lieDown: 'deitar',
   yawn: 'bocejo',
   knock: 'bater_porta',
+  buildDone: 'obra_pronta',
   doorOpen: 'porta_abrir',
   doorClose: 'porta_fechar',
   bobberSplash: 'boia_cai',

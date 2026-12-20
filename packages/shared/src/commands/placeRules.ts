@@ -126,6 +126,7 @@ export function checkPlace(
     case FARM_COMMAND.equipFishingGear:
     case FARM_COMMAND.readNote:
     case FARM_COMMAND.readThefts:
+    case FARM_COMMAND.readBuild:
     case FARM_COMMAND.readForge:
     case FARM_COMMAND.readSmelt:
     case FARM_COMMAND.skipTour:
@@ -134,6 +135,7 @@ export function checkPlace(
     case FARM_COMMAND.pegarOvo:
     case FARM_COMMAND.guardarNoSilo:
     case FARM_COMMAND.ordenhar:
+    case FARM_COMMAND.construir:
     case FARM_COMMAND.colocar:
     case FARM_COMMAND.guardar:
     case FARM_COMMAND.mover:

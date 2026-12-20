@@ -179,7 +179,10 @@ describe('village unlocks (#290)', () => {
     const d = doc()
     d.progress.level = 21
     awardXp(d, levelSpan(21), EVENING)
-    expect(d.pendingLetters).toEqual([{ from: 'cida', unlock: 'picareta-2', queuedAt: EVENING }])
+    expect(d.pendingLetters).toEqual([
+      { from: 'cida', unlock: 'picareta-2', queuedAt: EVENING },
+      { from: 'cedinho', unlock: 'galinheiro', queuedAt: EVENING },
+    ])
     deliverLetters(d, AFTER_MIDNIGHT)
     awardXp(d, levelSpan(22), AFTER_MIDNIGHT)
     expect(d.pendingLetters).toEqual([])
@@ -201,8 +204,12 @@ describe('village unlocks (#290)', () => {
     expect(repairs.map(({ level, unlock }) => [level, unlock])).toEqual([
       [8, 'casinha'],
       [18, 'ponte'],
+      [22, 'galinheiro'],
       [25, 'estufa'],
+      [26, 'galinheiro-8'],
+      [26, 'silo'],
       [28, 'estufa-4'],
+      [31, 'galinheiro-12'],
       [34, 'estufa-5'],
       [36, 'bica'],
       [40, 'bica-4'],

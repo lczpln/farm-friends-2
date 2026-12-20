@@ -1,3 +1,4 @@
+import { BUILD_ID, BUILD_HOURS, COOP_BUILDS, countOf, type CoopBuildId } from '@ff2/shared'
 import type { PlayerDoc, RepairId } from '@ff2/shared'
 import {
   CARPENTRY_TAB_ICON,
@@ -69,7 +70,29 @@ export function repairView(
   doc: PlayerDoc,
   now: () => number,
   order: (repair: RepairId, centre: BagPoint) => void,
+  plan?: (what: CoopBuildId) => void,
 ): BagView {
+  const jobs = new Map<string, CoopBuildId>()
+  const buildings = () => {
+    const next =
+      doc.coop.size === 0
+        ? BUILD_ID.coop4
+        : doc.coop.size === 4
+          ? BUILD_ID.coop8
+          : doc.coop.size === 8
+            ? BUILD_ID.coop12
+            : undefined
+    jobs.clear()
+    if (next) jobs.set('desbloqueio-galinheiro', next)
+    if (!doc.coop.silo.built) jobs.set('desbloqueio-silo', BUILD_ID.silo)
+    return Array.from(jobs, ([itemId, what]) => ({
+      itemId,
+      qty: 0,
+      quality: 0,
+      label: '',
+      locked: doc.progress.level < COOP_BUILDS[what].nivel,
+    }))
+  }
   const byIcon = new Map<string, CarpentryRow>()
   const rowOf = (entry: BagEntry) => byIcon.get(entry.itemId)!
   return {
@@ -78,8 +101,8 @@ export function repairView(
     tabIcon: CARPENTRY_TAB_ICON,
     title: () => CARPENTRY_TEXT.tab,
     emptyTitle: CARPENTRY_TEXT.tab,
-    entries: () =>
-      carpentryRows(doc).map((row) => {
+    entries: () => [
+      ...carpentryRows(doc).map((row) => {
         const itemId = REPAIR_ICON[row.repair]
         byIcon.set(itemId, row)
         return {
@@ -91,14 +114,50 @@ export function repairView(
           dimmed: row.state === 'done',
         }
       }),
+      ...buildings(),
+    ],
     nameOf: (entry) => {
+      const what = jobs.get(entry.itemId)
+      if (what) return what === BUILD_ID.silo ? 'Silo' : 'Galinheiro · ' + what.split('-')[1] + ' galinhas'
       const row = rowOf(entry)
       if (row.repair === 'casinha' || row.state === 'soon' || row.state === 'done' || row.job)
         return REPAIR_NAME[row.repair]
       return CARPENTRY_TEXT.footerName(REPAIR_NAME[row.repair], REPAIR_UNLOCK_WORDS[row.cost.unlocks])
     },
-    dealOf: (entry) => ({ kind: 'price', qty: 1, unit: rowOf(entry).cost.reis }),
-    detailsOf: (entry) => costs(rowOf(entry), now()),
-    actionOf: (entry) => action(rowOf(entry), order),
+    dealOf: (entry) => {
+      const what = jobs.get(entry.itemId)
+      return { kind: 'price', qty: 1, unit: what ? COOP_BUILDS[what].reis : rowOf(entry).cost.reis }
+    },
+    detailsOf: (entry) => {
+      const what = jobs.get(entry.itemId)
+      if (!what) return costs(rowOf(entry), now())
+      const { materials, reis } = COOP_BUILDS[what]
+      const job = doc.builds.find((b) => b.what === what)
+      if (job) {
+        const left = timeLeft(now(), job.readyAt)
+        return [[SHOP_TEXT.running], [left.hours + ' h ' + left.minutes + ' min']]
+      }
+      return [
+        Object.entries(materials).flatMap(([icon, n]) => [
+          { icon },
+          { text: formatReis(n), warn: countOf(doc.inventory, icon) < n },
+        ]),
+        [
+          { text: formatReis(reis), warn: doc.wallet.reis < reis },
+          { icon: COIN_ICON },
+          '· ' + BUILD_HOURS[what] + ' h',
+        ],
+        ['CONFIRME NA FAZENDA'],
+      ]
+    },
+    actionOf: (entry) => {
+      const what = jobs.get(entry.itemId)
+      if (!what) return action(rowOf(entry), order)
+      const row = COOP_BUILDS[what]
+      if (doc.progress.level < row.nivel) return { label: SHOP_TEXT.level(row.nivel), locked: true, disabled: true }
+      const job = doc.builds[0]
+      if (job) return { label: job.what === what ? SHOP_TEXT.running : CARPENTRY_TEXT.busy, disabled: true }
+      return { label: row.from ? CARPENTRY_TEXT.upgrade : 'Construir', run: () => plan?.(what) }
+    },
   }
 }
