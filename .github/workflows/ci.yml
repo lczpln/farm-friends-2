@@ -21,6 +21,11 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Exercise the lossless conversion tests on every PR, even when the runner lacks WebP tools.
+      - run: |
+          (grep -rlE 'packages\.microsoft\.com' /etc/apt/sources.list.d || true) | xargs -r sudo rm -f
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends webp
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

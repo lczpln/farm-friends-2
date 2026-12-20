@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
+import { versionedUrl } from '../src/scenes/versionedUrl'
 import type { Plugin } from 'vite'
 import { ASSET_VERSIONS_MODULE_ID } from '../src/constants/assetVersions'
 
@@ -41,8 +42,7 @@ export function collectAssetVersions(dirs: readonly ServedDir[]): Record<string,
  * src/scenes/AssetVersionPlugin), so a new file is a new url to every cache on the way. Hashed at build time, and in
  * dev again after any served file changes.
  */
-export function assetVersions(dirs: readonly ServedDir[]): Plugin {
-  let versions: Record<string, string> | undefined
+export function assetVersions(dirs: readonly ServedDir[], versions?: Record<string, string>): Plugin {
   return {
     name: 'ff2-asset-versions',
     resolveId: (id) => (id === ASSET_VERSIONS_MODULE_ID ? RESOLVED_ID : undefined),
@@ -57,12 +57,13 @@ export function assetVersions(dirs: readonly ServedDir[]): Plugin {
       const revision = contentVersion(Buffer.from(JSON.stringify(versions ?? {})))
       this.emitFile({ type: 'asset', fileName: 'asset-revision.txt', source: revision })
     },
-    transformIndexHtml(html) {
-      versions ??= collectAssetVersions(dirs)
-      // HTML and Phaser must request exactly the same URLs on both launch and update.
-      return html.replace(/assets\/atelier\/cenas\/pwa-[\w-]+\.png/g, (path) =>
-        versions?.[path] ? `${path}?v=${versions[path]}` : path,
-      )
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html) {
+        const manifest = (versions ??= collectAssetVersions(dirs))
+        // Resolve before Vite checks public files and applies the deployment base.
+        return html.replace(/assets\/atelier\/cenas\/pwa-[\w-]+\.png/g, (path) => versionedUrl(path, manifest))
+      },
     },
     configureServer(server) {
       const forget = (path: string) => {

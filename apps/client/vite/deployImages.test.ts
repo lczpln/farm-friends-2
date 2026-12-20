@@ -6,17 +6,21 @@ import { PNG } from 'pngjs'
 import { expect, it } from 'vitest'
 import { versionedUrl } from '../src/scenes/versionedUrl'
 import { collectAssetVersions, contentVersion } from './assetVersions'
+import { entryNotice } from './entryNotice'
+import { fileURLToPath } from 'node:url'
 import { deployImages, isGameTexture } from './deployImages'
 
-it('keeps install icons, HTML, offline images and maps on their public URLs', () => {
+it('converts all Atelier textures while preserving install icons and map sources', () => {
   expect(isGameTexture('pwa/hen-192.png')).toBe(false)
-  expect(isGameTexture('assets/atelier/cenas/pwa-amanhecer.png')).toBe(false)
+  expect(isGameTexture('assets/atelier/cenas/pwa-amanhecer.png')).toBe(true)
+  expect(isGameTexture('assets/atelier/fontes/botao.png')).toBe(true)
+  expect(isGameTexture('assets/atelier/icones/icones.png')).toBe(true)
   expect(isGameTexture('maps/tilesets/atelier/chao.png')).toBe(false)
   expect(isGameTexture('assets/atelier/phaser/pecas_n.png')).toBe(true)
 })
 
 const hasCodec = ['cwebp', 'dwebp'].every((tool) => spawnSync(tool, ['-version']).status === 0)
-it.skipIf(!hasCodec)('versions only the smaller, pixel-exact deploy texture and reuses its encoding', async () => {
+it.skipIf(!hasCodec)('preserves transparent RGB and verifies cached encodings before reuse', async () => {
   const root = mkdtempSync(join(tmpdir(), 'ff2-codec-'))
   try {
     const source = join(root, 'source')
@@ -55,5 +59,43 @@ it.skipIf(!hasCodec)('versions only the smaller, pixel-exact deploy texture and 
     await expect(deployImages(source, cache)).rejects.toThrow('Conflicting WebP source')
   } finally {
     rmSync(root, { recursive: true, force: true })
+  }
+})
+
+it.skipIf(!hasCodec)('ships WebP even when the PNG is smaller', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'ff2-format-'))
+  try {
+    const source = join(root, 'source')
+    const name = 'assets/atelier/phaser/normal'
+    mkdirSync(join(source, 'assets/atelier/phaser'), { recursive: true })
+    // Small, noisy RGBA texture with little to compress.
+    const png = new PNG({ width: 12, height: 12 })
+    let seed = 2
+    for (let i = 0; i < png.data.length; i++) {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
+      png.data[i] = seed >>> 24
+    }
+    const original = PNG.sync.write(png)
+    writeFileSync(join(source, name + '.png'), original)
+    const stage = await deployImages(source, join(root, 'cache'))
+    const encoded = readFileSync(join(stage, name + '.webp'))
+    expect(encoded.length).toBeGreaterThan(original.length)
+    expect(readdirSync(join(stage, 'assets/atelier/phaser'))).toEqual(['normal.webp'])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+it.skipIf(!hasCodec)('embeds lossless offline controls and resolves the versioned WebP sunrise', () => {
+  const sunrise = 'assets/atelier/cenas/pwa-amanhecer.webp'
+  const { worker, download } = entryNotice(
+    fileURLToPath(new URL('../public/', import.meta.url)),
+    { [sunrise]: 'abc' },
+    true,
+  )
+  expect(worker).toContain(sunrise + '?v=abc')
+  for (const output of [worker, download]) {
+    expect(output).toContain('data:image/webp;base64,')
+    expect(output).not.toContain('data:image/png')
   }
 })

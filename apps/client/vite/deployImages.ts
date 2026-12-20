@@ -19,6 +19,13 @@ const encode = promisify(execFile)
 const flags = ['-quiet', '-lossless', '-exact']
 const maxWorkers = 4
 
+/** Inline UI elements must also work offline, before the asset cache is ready. */
+export function inlineImage(png: Buffer, deploy: boolean): string {
+  if (!deploy) return 'data:image/png;base64,' + png.toString('base64')
+  const image = execFileSync('cwebp', [...flags, '-o', '-', '--', '-'], { input: png })
+  return 'data:image/webp;base64,' + image.toString('base64')
+}
+
 function digest(bytes: Buffer) {
   return createHash('sha256').update(bytes).digest()
 }
@@ -31,9 +38,9 @@ function cachedImage(file: string) {
   if (image.length && digest(image).equals(record.subarray(0, 32))) return image
 }
 
-/** Only Phaser textures. Keep the install icons, HTML/offline artwork and Tiled sources at their public URLs. */
+/** All game artwork ships as WebP. Install icons and Tiled sources keep their public URLs. */
 export function isGameTexture(path: string): boolean {
-  return /^assets\/atelier\/(personagens|phaser|tiles|efeitos|pecas)\/.+\.png$/.test(path)
+  return /^assets\/atelier\/.+\.png$/.test(path)
 }
 
 /** Give Vite and the version manifest the same deploy-only public tree. Never edit Atelier's exports. */
@@ -71,12 +78,11 @@ export async function deployImages(source: string, cache: string): Promise<strin
           renameSync(output, cached)
           encoded++
         }
-        if (image.length < bytes.length) {
-          writeFileSync(join(stage, webp), image)
-          converted++
-          saved += bytes.length - image.length
-          continue
-        }
+
+        writeFileSync(join(stage, webp), image)
+        converted++
+        saved += bytes.length - image.length
+        continue
       }
       copyFileSync(file, output)
     }
@@ -84,7 +90,7 @@ export async function deployImages(source: string, cache: string): Promise<strin
   const workers = Array.from({ length: Math.min(maxWorkers, availableParallelism()) }, worker)
   try {
     await Promise.all(workers)
-    console.log('WebP: ' + converted + ' smaller textures, ' + saved + ' bytes saved, ' + encoded + ' new encodings')
+    console.log('WebP: ' + converted + ' lossless textures, ' + saved + ' bytes saved, ' + encoded + ' new encodings')
     return stage
   } catch (error) {
     files.length = 0

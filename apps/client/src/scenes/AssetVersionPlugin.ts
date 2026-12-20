@@ -8,7 +8,12 @@ import { versionedUrl } from './versionedUrl'
  */
 export class AssetVersionPlugin extends Phaser.Plugins.ScenePlugin {
   override boot(): void {
-    this.scene?.load.on(Phaser.Loader.Events.ADD, versionFile)
+    // Phaser clears loader listeners at shutdown. The same scene boots once but starts on every visit.
+    this.scene?.sys.events.on(Phaser.Scenes.Events.START, () => {
+      const loader = this.scene?.load
+      loader?.off(Phaser.Loader.Events.ADD, versionFile)
+      loader?.on(Phaser.Loader.Events.ADD, versionFile)
+    })
   }
 }
 

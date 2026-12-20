@@ -5,7 +5,7 @@ import { rmSync } from 'node:fs'
 import { deployImages } from './vite/deployImages'
 import { defineConfig } from 'vite'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
-import { assetVersions } from './vite/assetVersions'
+import { assetVersions, collectAssetVersions } from './vite/assetVersions'
 import { entryNoticePlugin } from './vite/entryNotice'
 
 /** Phaser alone is ~1.4 MB minified (~360 KB gzipped); warn only when the bundle grows past it plus game code. */
@@ -34,6 +34,11 @@ export default defineConfig(async ({ mode, command }) => {
   const publicDir = deploy
     ? await deployImages(PUBLIC, fileURLToPath(new URL('node_modules/.cache/webp', import.meta.url)))
     : PUBLIC
+  const dirs = [
+    { dir: publicDir, urlPrefix: '' },
+    { dir: MAPS, urlPrefix: 'maps/' },
+  ]
+  const versions = command === 'build' ? collectAssetVersions(dirs) : undefined
   return {
     publicDir,
     base: mode === DEPLOY_MODE ? GAME_PATH : '/',
@@ -41,15 +46,12 @@ export default defineConfig(async ({ mode, command }) => {
     // Every loaded file carries its content hash in the url (vite/assetVersions.ts).
     plugins: [
       viteStaticCopy({ targets: [{ src: '../../maps', dest: '.' }] }),
-      assetVersions([
-        { dir: publicDir, urlPrefix: '' },
-        { dir: MAPS, urlPrefix: 'maps/' },
-      ]),
+      assetVersions(dirs, versions),
       deploy && {
         name: 'ff2-clean-staged-images',
         closeBundle: () => rmSync(publicDir, { recursive: true, force: true }),
       },
-      entryNoticePlugin(),
+      entryNoticePlugin(PUBLIC, versions, deploy),
     ],
     // Asset paths in the game are relative, so they follow the base.
     build: {
