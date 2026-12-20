@@ -140,6 +140,9 @@ export interface DebugApi {
     bank: { u: number; v: number } | null
     msToTarget: number | null
     catchText: string | null
+    escapeText: string | null
+    leaping: boolean
+    stars: number
   }
   /** Video memory of every loaded texture (RGBA, MB) and character sheet / baked paperdoll counts. */
   textureMemory(): { mb: number; characterSheets: number; bakedPaperdolls: number }

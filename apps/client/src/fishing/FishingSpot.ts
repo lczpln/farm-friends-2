@@ -1,6 +1,9 @@
 import {
   BITE_WINDOW_MS,
   CAST_ENERGY,
+  ESCAPE,
+  fishItemId,
+  rodRank,
   FARM_COMMAND,
   FARM_REFUSAL,
   FIGHT_STATE,
@@ -22,7 +25,7 @@ import {
   type Vec2,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
-import { SOUND } from '../constants/audio'
+import { SOUND, STAR_TICK_STEPS } from '../constants/audio'
 import type { XpTally } from '../farm/XpTally'
 import { BITE_CUE, FISHING_TEXT, REEL_RETRIES, REEL_RETRY_MS, ROD } from '../constants/fishing'
 import type { FarmSession } from '../farm/FarmSession'
@@ -53,7 +56,7 @@ export interface FishingHooks {
   /** A landed fish flies on into the bag from where it popped up (screen px). */
   landed: (result: CatchResult, from: ScreenPoint) => void
   /** A sound by id. */
-  play: (soundId: string) => void
+  play: (soundId: string, semitones?: number) => void
   /** A world point on the screen. */
   toScreen: ToScreen
   /** A cast was refused for lack of energy (#293). */
@@ -85,6 +88,7 @@ export class FishingSpot {
   private readonly view: FishingView
   private line: CastLine | undefined
   private fight: RhythmFight | undefined
+  private strained = false
   private hookMs = 0
   /** Scene time of the hook: the fight's zero. */
   private hookedAt = 0
@@ -129,6 +133,10 @@ export class FishingSpot {
   }
 
   /** The name and size under a landed fish while it shows (scripted checks). */
+  get feedback() {
+    return this.view.feedback
+  }
+
   get catchText(): string | null {
     return this.view.catchText
   }
@@ -225,7 +233,11 @@ export class FishingSpot {
     const tip = this.hooks.angler.rodTip()
     if (tip) this.view.moveHand(tip.x, tip.y)
     if (this.state === FISHING_STATE.casting && now - this.castAt < ROD.lineAfterMs) this.view.clearLine()
-    else this.view.drawLine(now, biting || this.state === FISHING_STATE.fighting ? 1 : 0, biteAge)
+    else {
+      const fighting = this.state === FISHING_STATE.fighting
+      const strainAge = fighting && this.strained ? now - this.hookedAt - this.fight!.beat.startMs : undefined
+      this.view.drawLine(now, biting || fighting ? 1 : 0, biteAge, strainAge)
+    }
     if (this.state === FISHING_STATE.fighting) {
       this.fight!.advanceTo(now - this.hookedAt)
       this.view.drawFight(this.fight!, now - this.hookedAt, deltaMs)
@@ -261,7 +273,9 @@ export class FishingSpot {
     this.hookMs = Math.round(this.serverNow() - line.biteAt)
     this.hookedAt = now
     this.taps.length = 0
-    this.fight = new RhythmFight(fish, line.seed, rodOfDoc(this.session.store.doc).ring)
+    const rod = rodOfDoc(this.session.store.doc)
+    this.strained = rodRank(fish.rod) > rodRank(rod.id)
+    this.fight = new RhythmFight(fish, line.seed, rod)
     if (this.teaching) this.lesson?.show('fight')
     this.enter(FISHING_STATE.fighting)
     this.view.showBiteMark(false)
@@ -299,18 +313,35 @@ export class FishingSpot {
   }
 
   private showCatch(result: CatchResult): void {
+    const fish = fishOf(result.fishId)
     if (!result.landed) {
+      if (fish && result.escape === ESCAPE.fought) {
+        this.showingCatch = true
+        this.view.leap(
+          fishItemId(fish),
+          FISHING_TEXT.gotAway(fish.article, fish.name),
+          () => this.hooks.play(SOUND.bobberSplash),
+          () => this.caughtShown(undefined),
+        )
+        return
+      }
       this.toast.show(FISHING_TEXT.escaped[result.escape ?? 'gone'])
       this.hooks.play(SOUND.denied)
       this.caughtShown(undefined)
       return
     }
-    const name = fishOf(result.fishId)?.name ?? result.fishId
+    const name = fish?.name ?? result.fishId
     this.showingCatch = true
-    this.view.popCatch(result.itemId!, FISHING_TEXT.caught(name, result.sizeCm ?? 0), (from) => {
-      this.hooks.landed(result, from)
-      this.caughtShown(from)
-    })
+    this.view.popCatch(
+      result.itemId!,
+      FISHING_TEXT.caught(name, result.sizeCm ?? 0),
+      (from) => {
+        this.hooks.landed(result, from)
+        this.caughtShown(from)
+      },
+      result.quality ?? 0,
+      (i) => this.hooks.play(SOUND.confirm, STAR_TICK_STEPS[i] ?? 0),
+    )
     // The bonus is its own notice under the top bar; the name and size stay with the fish.
     const bonus = result.perfect ? FISHING_TEXT.perfectCatch : result.firstCatch ? FISHING_TEXT.firstCatch : null
     if (bonus) this.toast.show(bonus, result.itemId)

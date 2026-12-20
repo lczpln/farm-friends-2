@@ -1,5 +1,5 @@
 /**
- * Fish of farm-friends-2: species, spots, rods, quality by size, baits and XP (docs/design/fishing-balance.md, decided
+ * Fish of farm-friends-2: species, spots, rods, quality by care, baits and XP (docs/design/fishing-balance.md, decided
  * by Lucas 2026-12-06/07). The game's rules (`fishing.ts`, `rhythm.ts`) and the balance tool
  * (tools/fish/fish-catalogue.ts, which prints the doc's tables and checks the balance) read the same data.
  */
@@ -75,10 +75,12 @@ export interface Fish {
   name: string
   /** Minigame fight: calm, deep, jump, vanish, heavy (prototype), nibble (quick steps), strike (sudden dash). */
   kind: FightKind
-  stars: number // difficulty 1-5
+  article: 'um' | 'uma'
+  refLevel: number
+  difficulty: number
   fight: FishFight
-  rod: RodId // weakest rod that can land it
-  size: readonly [min: number, max: number] // cm: quality follows where the fish falls in it
+  rod: RodId // bite and fight group, not a requirement
+  size: readonly [min: number, max: number] // cm: quality determines the size band
   price: number // réis at quality Comum
   spots: SpotWeights
   rarity: string // as the player sees it
@@ -92,156 +94,253 @@ export interface FishFight {
   hits: number
 }
 
+// Pacu, tucunaré and pintado keep their existing prices. Scale #399 weights to 30% at home and 20% on the road.
 export const FISH: readonly Fish[] = [
   {
     id: 'lambari',
     name: 'Lambari',
+    article: 'um',
     kind: 'calm',
-    stars: 1,
+    difficulty: 1,
     fight: { beatS: 1.15, hits: 4 },
     rod: 'bambu',
+    refLevel: rodOf('bambu').nivel,
     size: [8, 15],
     price: 6,
-    spots: { rio: [40, 10], estrada: [40, 15], corredeira: [30, 20] },
+    spots: { rio: [40, 10], corredeira: [40, 25], estrada: [40, 12.5] },
     rarity: 'comum',
   },
   {
     id: 'tilapia',
     name: 'Tilápia',
+    article: 'uma',
     kind: 'calm',
-    stars: 1,
+    difficulty: 1,
     fight: { beatS: 1.15, hits: 4 },
     rod: 'bambu',
+    refLevel: rodOf('bambu').nivel,
     size: [20, 35],
     price: 11,
-    spots: { rio: [30, 10], estrada: [30, 10], lagoa: [30, 15] },
+    spots: { rio: [30, 10], lagoa: [35, 20], estrada: [30, 10] },
     rarity: 'comum',
   },
   {
     id: 'cara',
     name: 'Cará',
+    article: 'um',
     kind: 'nibble',
-    stars: 1,
+    difficulty: 1,
     fight: { beatS: 1.1, hits: 4 },
     rod: 'bambu',
+    refLevel: rodOf('bambu').nivel,
     size: [10, 20],
     price: 10,
-    spots: { rio: [10, 5], estrada: [10, 5], lagoa: [30, 20] },
+    spots: { rio: [10, 5], lagoa: [35, 25], estrada: [17.5, 12.5] },
     rarity: 'comum',
   },
   {
     id: 'piau',
     name: 'Piau',
+    article: 'um',
     kind: 'nibble',
-    stars: 2,
+    difficulty: 2,
     fight: { beatS: 1.1, hits: 5 },
     rod: 'bambu',
+    refLevel: rodOf('bambu').nivel,
     size: [20, 40],
     price: 14,
-    spots: { rio: [20, 15], estrada: [20, 15], corredeira: [15, 10], barco: [25, 15] },
+    spots: { rio: [20, 15], corredeira: [25, 15], estrada: [20, 15], barco: [25, 15] },
     rarity: 'comum',
   },
   {
     id: 'cascudo',
     name: 'Cascudo',
+    article: 'um',
     kind: 'deep',
-    stars: 2,
+    difficulty: 2,
     fight: { beatS: 1.05, hits: 5 },
     rod: 'bambu',
+    refLevel: rodOf('bambu').nivel,
     size: [15, 30],
     price: 16,
-    spots: { estrada: [10, 10], corredeira: [35, 35] },
+    spots: { corredeira: [35, 40], estrada: [17.5, 20] },
     rarity: 'comum',
   },
   {
     id: 'bagre',
     name: 'Bagre',
+    article: 'um',
     kind: 'deep',
-    stars: 2,
+    difficulty: 2,
     fight: { beatS: 1.05, hits: 5 },
     rod: 'bambu',
+    refLevel: rodOf('bambu').nivel,
     size: [30, 60],
     price: 18,
-    spots: { rio: [0, 35], estrada: [0, 30], barco: [0, 30] },
+    spots: { rio: [0, 35], estrada: [0, 35], barco: [0, 30] },
     rarity: 'comum',
   },
   {
     id: 'mandi',
     name: 'Mandi',
+    article: 'um',
     kind: 'nibble',
-    stars: 2,
+    difficulty: 2,
     fight: { beatS: 1.1, hits: 5 },
     rod: 'bambu',
+    refLevel: rodOf('bambu').nivel,
     size: [15, 30],
     price: 17,
-    spots: { rio: [0, 25], estrada: [0, 20] },
+    spots: { rio: [0, 25], estrada: [0, 25] },
+    rarity: 'comum',
+  },
+  {
+    id: 'jeju',
+    name: 'Jeju',
+    article: 'um',
+    kind: 'deep',
+    difficulty: 2,
+    fight: { beatS: 1.05, hits: 5 },
+    rod: 'bambu',
+    refLevel: rodOf('bambu').nivel,
+    size: [15, 30],
+    price: 15,
+    spots: { lagoa: [20, 35], estrada: [10, 17.5] },
     rarity: 'comum',
   },
   {
     id: 'traira',
     name: 'Traíra',
+    article: 'uma',
     kind: 'strike',
-    stars: 3,
-    fight: { beatS: 1, hits: 5 },
+    difficulty: 3,
+    fight: { beatS: 1.0, hits: 5 },
     rod: 'bronze',
+    refLevel: rodOf('bronze').nivel,
     size: [30, 60],
     price: 65,
-    spots: { rio: [2, 3], estrada: [2, 3], lagoa: [12, 20] },
+    spots: { rio: [20, 28], lagoa: [20, 30], estrada: [10, 15] },
     rarity: 'incomum',
   },
   {
     id: 'dourado',
     name: 'Dourado',
+    article: 'um',
     kind: 'jump',
-    stars: 4,
+    difficulty: 4,
     fight: { beatS: 0.95, hits: 6 },
     rod: 'bronze',
+    refLevel: rodOf('bronze').nivel,
     size: [50, 100],
     price: 175,
-    spots: { rio: [1, 0], estrada: [1, 0.5], corredeira: [3, 1], barco: [4, 2] },
+    spots: { rio: [12, 6], corredeira: [14, 6], estrada: [7, 3], barco: [4, 2] },
     rarity: 'raro',
+  },
+  {
+    id: 'piabanha',
+    name: 'Piabanha',
+    article: 'uma',
+    kind: 'jump',
+    difficulty: 3,
+    fight: { beatS: 0.95, hits: 5 },
+    rod: 'bronze',
+    refLevel: rodOf('bronze').nivel,
+    size: [30, 60],
+    price: 90,
+    spots: { corredeira: [20, 22], estrada: [10, 11] },
+    rarity: 'incomum',
+  },
+  {
+    id: 'piranha',
+    name: 'Piranha',
+    article: 'uma',
+    kind: 'strike',
+    difficulty: 3,
+    fight: { beatS: 1.0, hits: 5 },
+    rod: 'bronze',
+    refLevel: rodOf('bronze').nivel,
+    size: [15, 35],
+    price: 70,
+    spots: { lagoa: [15, 10], estrada: [7.5, 5] },
+    rarity: 'incomum',
   },
   {
     id: 'pacu',
     name: 'Pacu',
+    article: 'um',
     kind: 'heavy',
-    stars: 3,
+    difficulty: 3,
     fight: { beatS: 0.9, hits: 6 },
     rod: 'prata',
+    refLevel: rodOf('prata').nivel,
     size: [30, 60],
     price: 1800,
-    spots: { estrada: [3.8, 3.8], lagoa: [5.5, 5.5] },
-    rarity: 'raro',
-  },
-  {
-    id: 'tucunare',
-    name: 'Tucunaré',
-    kind: 'strike',
-    stars: 4,
-    fight: { beatS: 1, hits: 6 },
-    rod: 'prata',
-    size: [30, 70],
-    price: 4300,
-    spots: { estrada: [2.2, 0.8], lagoa: [3.5, 1.5] },
+    spots: { rio: [6.6, 4.8], lagoa: [7.2, 7.2], estrada: [2.4, 2.4] },
     rarity: 'raro',
   },
   {
     id: 'pintado',
     name: 'Pintado',
+    article: 'um',
     kind: 'heavy',
-    stars: 4,
+    difficulty: 4,
     fight: { beatS: 0.9, hits: 6 },
     rod: 'prata',
+    refLevel: rodOf('prata').nivel,
     size: [80, 150],
     price: 2000,
-    spots: { barco: [3, 4] },
+    spots: { rio: [4.8, 6.6], estrada: [1.6, 2.2] },
+    rarity: 'raro',
+  },
+  {
+    id: 'tucunare',
+    name: 'Tucunaré',
+    article: 'um',
+    kind: 'strike',
+    difficulty: 4,
+    fight: { beatS: 1.0, hits: 6 },
+    rod: 'prata',
+    refLevel: rodOf('prata').nivel,
+    size: [30, 70],
+    price: 4300,
+    spots: { lagoa: [5.4, 2.4], estrada: [1.8, 0.8] },
+    rarity: 'raro',
+  },
+  {
+    id: 'truta',
+    name: 'Truta',
+    article: 'uma',
+    kind: 'jump',
+    difficulty: 4,
+    fight: { beatS: 0.95, hits: 6 },
+    rod: 'prata',
+    refLevel: rodOf('prata').nivel,
+    size: [25, 50],
+    price: 500,
+    spots: { corredeira: [22, 12], estrada: [11, 6] },
+    rarity: 'raro',
+  },
+  {
+    id: 'piracanjuba',
+    name: 'Piracanjuba',
+    article: 'uma',
+    kind: 'heavy',
+    difficulty: 4,
+    fight: { beatS: 0.9, hits: 6 },
+    rod: 'prata',
+    refLevel: rodOf('prata').nivel,
+    size: [40, 70],
+    price: 560,
+    spots: { corredeira: [16, 22], estrada: [8, 11] },
     rarity: 'raro',
   },
   {
     id: 'arraia',
     name: 'Arraia',
+    article: 'uma',
+    refLevel: rodOf('prata').nivel,
     kind: 'vanish',
-    stars: 5,
+    difficulty: 5,
     fight: { beatS: 1, hits: 6 },
     rod: 'prata',
     size: [50, 100],
@@ -252,8 +351,10 @@ export const FISH: readonly Fish[] = [
   {
     id: 'pirarucu',
     name: 'Pirarucu',
+    article: 'um',
+    refLevel: rodOf('ouro').nivel,
     kind: 'heavy',
-    stars: 5,
+    difficulty: 5,
     fight: { beatS: 0.9, hits: 7 },
     rod: 'ouro',
     size: [150, 300],
@@ -262,16 +363,15 @@ export const FISH: readonly Fish[] = [
     rarity: 'lendário',
   },
 ]
-/** The best rod draws big fish (80 cm or more) more often: "peixe grande" of PR 7's rod tiers. */
-export const BIG_FISH_CM = 80
-export const BIG_FISH_FACTOR: Readonly<Record<RodId, number>> = { bambu: 1, bronze: 1, prata: 1, ouro: 2 }
+// Relative bite weights by held rod and fish group. The boat and gold rod remain post-beta.
+export const ROD_GROUP_WEIGHT: Readonly<Record<RodId, Readonly<Record<RodId, number>>>> = {
+  bambu: { bambu: 1, bronze: 0.15, prata: 0.03, ouro: 0.03 },
+  bronze: { bambu: 0.8, bronze: 1, prata: 0.12, ouro: 0.12 },
+  prata: { bambu: 0.64, bronze: 0.8, prata: 1, ouro: 1 },
+  ouro: { bambu: 0.64, bronze: 0.8, prata: 1, ouro: 2 },
+}
 
-/**
- * Size is drawn as u in [0, 1] of the species' range, u = r ** (1 / (1 + bonus)) with r uniform: with no bonus the
- * cut points give the crops' base odds 60/25/12/3 %; a bonus pushes sizes up.
- */
-export const QUALITY_CUTS = [0.6, 0.85, 0.97] as const
-export const PERFECT_CATCH_STEPS = 1 // a perfect catch lands one quality higher (Perfeito stays Perfeito)
+export const SIZE_BANDS = [0, 0.6, 0.85, 0.97, 1] as const
 
 export interface Bait {
   id: string
@@ -339,12 +439,21 @@ export const isBaitItem = (id: string) => FISHING_SHOP.some((offer) => offer.kin
 // follows the weather sim's first heavy rain after 1 November.
 export const PIRACEMA_START = [11, 1] as const // [month, day], earliest
 export const PIRACEMA_END = [2, 28] as const
-export const PIRACEMA_FISH: ReadonlySet<string> = new Set(['piau', 'dourado', 'pacu', 'pintado', 'cascudo', 'mandi'])
-export const EXOTIC_FISH: ReadonlySet<string> = new Set(['tilapia', 'tucunare'])
+export const PIRACEMA_FISH: ReadonlySet<string> = new Set([
+  'piau',
+  'dourado',
+  'pacu',
+  'pintado',
+  'cascudo',
+  'mandi',
+  'piabanha',
+  'piracanjuba',
+])
+export const EXOTIC_FISH: ReadonlySet<string> = new Set(['tilapia', 'tucunare', 'truta'])
 
 // --- XP (#404: all of it goes to the Nível, as side work) ---
-/** A landed fish adds this share of its cast's side XP on top, by difficulty (stars). */
-export const CATCH_BONUS_BY_STARS: Readonly<Record<number, number>> = { 1: 0, 2: 0.1, 3: 0.3, 4: 0.5, 5: 0.8 }
+/** A landed fish adds this share of its cast's side XP on top, by difficulty. */
+export const CATCH_BONUS_BY_DIFFICULTY: Readonly<Record<number, number>> = { 1: 0, 2: 0.1, 3: 0.3, 4: 0.5, 5: 0.8 }
 /** The first of a species in the fisher's album gives the side XP of this much energy, once. */
 export const FIRST_CATCH_ENERGY = 10
 

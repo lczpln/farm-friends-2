@@ -534,7 +534,7 @@ export interface FishingState {
   bait?: string
   /** The line in the water, or null. The server rolled everything about the bite when it was cast. */
   cast: CastLine | null
-  /** The fisher's album: each species caught, by fish id, with the biggest one (records, fishing-balance.md). */
+  /** The fisher's album: each species seen (caught = 0 until landed), by fish id, with the biggest one (records, fishing-balance.md). */
   album: Record<string, AlbumEntry>
 }
 
@@ -551,6 +551,8 @@ export interface CastLine {
   seed: number
   /** Uniform roll for the fish's size, 0-1. */
   sizeRoll: number
+  /** Independent quality roll. Casts saved before #399 have only a size roll. */
+  qualityRoll?: number
 }
 
 export interface AlbumEntry {

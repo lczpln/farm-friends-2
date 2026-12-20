@@ -77,6 +77,7 @@ import {
   levelSpan,
   MINUTE_MS,
   perfectTaps,
+  rodOfDoc,
   replayFight,
   plotViewOf,
   seasonGrowth,
@@ -938,10 +939,11 @@ describe('farm room', () => {
         room.send(FARM_MSG.command, { seq: 1, command: { type: 'cast', rain: true } })
         const cast = await applied.next()
         expect(cast.command).toEqual({ type: 'cast', rain: false })
-        expect(cast.rolls.length).toBe(4)
+        expect(cast.rolls).toHaveLength(5)
+        expect(doc.fishing.cast?.qualityRoll).toBe(cast.rolls[4])
         const line = doc.fishing.cast!
         const fish = fishOf(line.fishId)!
-        const taps = perfectTaps(fish, line.seed)
+        const taps = perfectTaps(fish, line.seed, rodOfDoc(doc))
         const reel = { type: 'reel', hookMs: 200, taps }
 
         // Reported before the fight could have ended on the server clock: refused, the line stays.
@@ -949,7 +951,7 @@ describe('farm room', () => {
         expect((await refused.next()).refusal).toBe('too-soon')
         expect(doc.fishing.cast).toEqual(line)
 
-        clockShiftMs += line.biteAt - Date.now() + 200 + replayFight(fish, line.seed, taps).endMs
+        clockShiftMs += line.biteAt - Date.now() + 200 + replayFight(fish, line.seed, taps, rodOfDoc(doc)).endMs
         room.send(FARM_MSG.command, { seq: 3, command: reel })
         await applied.next()
         expect(doc.fishing.cast).toBeNull()
@@ -997,8 +999,8 @@ describe('farm room', () => {
         expect(line.spot).toBe('rio')
         expect(visitorDoc.energy.current).toBeLessThan(energy)
         const fish = fishOf(line.fishId)!
-        const taps = perfectTaps(fish, line.seed)
-        clockShiftMs += line.biteAt - Date.now() + 200 + replayFight(fish, line.seed, taps).endMs
+        const taps = perfectTaps(fish, line.seed, rodOfDoc(visitorDoc))
+        clockShiftMs += line.biteAt - Date.now() + 200 + replayFight(fish, line.seed, taps, rodOfDoc(visitorDoc)).endMs
         visit.send(FARM_MSG.command, { seq: 2, command: { type: 'reel', hookMs: 200, taps } })
         await applied.next()
         expect(visitorDoc.fishing.album[fish.id]?.caught).toBe(1)

@@ -79,14 +79,14 @@ test('casts into the stream, hooks on the bite and plays the rhythm fight to its
   await page.waitForFunction(() => window.__ff2!.fishing().state === 'idle')
   // A landed fish pops up over the farmer with its name and size for a moment before flying to the bag; an escape
   // shows its notice. Both are read in one wait, as they show, since either fades within seconds.
-  const escapes = Object.values(FISHING_TEXT.escaped)
+  const escapes = [...Object.values(FISHING_TEXT.escaped), ...FISH.map((f) => FISHING_TEXT.gotAway(f.article, f.name))]
   const outcome = await page
     .waitForFunction(
       (escaped) => {
-        const catchText = window.__ff2!.fishing().catchText
-        const notice = window.__ff2!.noticeText()
-        if (catchText) return { catchText, escape: null }
-        return notice && escaped.includes(notice) ? { catchText: null, escape: notice } : null
+        const { catchText, escapeText, stars } = window.__ff2!.fishing()
+        const notice = escapeText ?? window.__ff2!.noticeText()
+        if (catchText) return { catchText, escape: null, stars }
+        return notice && escaped.includes(notice) ? { catchText: null, escape: notice, stars } : null
       },
       escapes,
       { timeout: CATCH_SHOWN_TIMEOUT_MS },
@@ -98,7 +98,7 @@ test('casts into the stream, hooks on the bite and plays the rhythm fight to its
     if (!caught) throw new Error(`Unknown catch: ${outcome.catchText}`)
     expect(outcome.catchText).toMatch(/, \d+ cm$/)
     // A fresh album always earns the first-catch bonus, plus the species' difficulty bonus.
-    const xp = Math.floor(sideWorkXp(before.level, CAST_ENERGY) + catchXp(before.level, caught.stars, true))
+    const xp = Math.floor(sideWorkXp(before.level, CAST_ENERGY) + catchXp(before.level, caught.difficulty, true))
     await page.waitForFunction((text) => window.__ff2!.floatingTexts().includes(text), XP_LABEL.text(xp))
   }
   await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
@@ -109,9 +109,41 @@ test('casts into the stream, hooks on the bite and plays the rhythm fight to its
   const fishes = after.inventory.filter((stack) => stack.itemId.startsWith('peixe-'))
   expect(fishes.map((stack) => stack.itemId)).toEqual(caught ? [fishItemId(caught)] : [])
   if (!caught) expect(escapes).toContain(outcome.escape)
+  expect(outcome.stars).toBe(fishes[0]?.quality ?? 0)
   expect(errors).toEqual([])
   await expectNoticeInsideScreen(page)
   await page.waitForFunction(() => window.__ff2!.toolInHand() === 'fish')
+
+  // Recast with the same rod, hook, then let the bar drain. Count the leap in the browser
+  // so a slow round trip cannot lose the first 300 ms of the escape.
+  await tapTile(page, water.u, water.v)
+  const escaped = await page.evaluate(async () => {
+    const nextFrame = () => new Promise(requestAnimationFrame)
+    const fishing = () => window.__ff2!.fishing()
+    while (fishing().state === 'idle') await nextFrame()
+    while (fishing().state !== 'bite') {
+      if (fishing().state === 'idle') throw new Error('Lost the second bite')
+      await nextFrame()
+    }
+    for (const type of ['keydown', 'keyup'])
+      window.dispatchEvent(new KeyboardEvent(type, { key: ' ', code: 'Space', keyCode: 32, bubbles: true }))
+    let leaps = 0,
+      up = false,
+      text: string | null = null
+    do {
+      await nextFrame()
+      const frame = fishing()
+      if (frame.leaping && !up) leaps++
+      up = frame.leaping
+      if (frame.escapeText) text = frame.escapeText
+    } while (fishing().state !== 'idle' || fishing().escapeText)
+    return { leaps, text }
+  })
+  expect(escaped.leaps).toBe(1)
+  expect(FISH.map((f) => FISHING_TEXT.gotAway(f.article, f.name))).toContain(escaped.text)
+  await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
+  expect((await api(page, () => window.__ff2!.player())).inventory).toEqual(after.inventory)
+  expect(errors).toEqual([])
 })
 
 async function fishingFarm(page: Page, biome: Biome): Promise<void> {

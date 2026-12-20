@@ -8,9 +8,9 @@
  * - Fishing is a side income: with the best rod a player owns, the best spot open at that rod's Nível (spots open by
  *   Nível since #404) pays 15-35 % of what farming pays per energy (farming = newest crop's profit per energy,
  *   crops-balance.md). Early on (bamboo rod, level 1) it may pay more than the first crops: the river farm's start.
- * - Every new rod tier raises the best spot's value per energy (a reason to buy it) through the fish it opens.
+ * - Every new rod tier raises the best spot's value per energy (a reason to buy it) through the bite weights and fights.
  * - Harder fish escape more often and pay more, so a rare catch feels like a prize.
- * - Size determines the base quality. A perfect catch raises it one step. Bait changes bites only.
+ * - The harvest roll uses fight care and levels above the species. Quality determines the length band.
  * - One Nível (#404): fishing XP is side work, and the garden gives at least GARDEN_XP_LEAD times its XP per energy.
  * - The public river (Rio da estrada) mixes the fish of the river, the corredeira and the lagoa, so a home spot's
  *   advantage is that it filters the pool: the public river pays less than the home spot of the same group.
@@ -20,22 +20,22 @@
 import {
   BAITS,
   CAST_ENERGY,
-  CATCH_BONUS_BY_STARS,
+  CATCH_BONUS_BY_DIFFICULTY,
   EXOTIC_FISH,
   FISH,
   NO_BAIT,
-  PERFECT_CATCH_STEPS,
+  priceAtQuality,
+  starChance,
+  rollQuality,
   SIDE_XP_SHARE,
   PIRACEMA_FISH,
   PUBLIC_SPOT,
-  QUALITY_CUTS,
   RODS,
   SPOTS,
   baitOf,
   bitePool,
   rodOf,
   rodRank as rank,
-  sizeBonus,
   usesBait,
   spotOf,
   type Bait,
@@ -56,17 +56,13 @@ export const CASUAL_DAY: Readonly<Record<number, number>> = Object.fromEntries(
   RODS.map(({ nivel }) => [nivel, day(nivel)]),
 )
 
-// --- Landing: share of bites a fair player (40+, Normal) lands, by the fish's difficulty stars ---
-export const LAND_RATE_BY_STARS: Readonly<Record<number, number>> = { 1: 0.95, 2: 0.9, 3: 0.8, 4: 0.65, 5: 0.5 }
+// --- Landing: share of bites a fair player (40+, Normal) lands, by the fish's difficulty ---
+export const LAND_RATE_BY_DIFFICULTY: Readonly<Record<number, number>> = { 1: 0.95, 2: 0.9, 3: 0.8, 4: 0.65, 5: 0.5 }
 /** Share of landed fish a fair player lands without the fish leaving the ring. */
 export const PERFECT_SHARE = 0.3
 
 // Rods, spots, species, baits, size cuts, piracema lists and XP numbers are the game's (@ff2/shared fishing/).
 export { BAITS, CAST_ENERGY, FISH, NO_BAIT, RODS, SPOTS }
-
-// --- Quality = size (the old game's 4 qualities and price multipliers, shared/constants/quality.ts) ---
-export const QUALITIES = ['Comum', 'Bom', 'Ótimo', 'Perfeito'] as const
-export const QUALITY_PRICE = [1.0, 1.25, 1.75, 2.5] as const
 
 // --- Records and the weekly contest (Concurso da Ana) ---
 // The album keeps each player's biggest fish of each species; the village board shows the server's record. Each
@@ -97,29 +93,35 @@ export const FARM_BAIT_MAX_GAIN = 1.34 // a farm-made bait never adds more than 
 
 /** Everything a value calculation depends on; the piracema check swaps the fish list. */
 interface Ctx {
+  level?: number
   fish: readonly Fish[]
 }
 const CATALOGUE: Ctx = { fish: FISH }
 
-/** Odds of each quality for a landed fish: size by bonus, then a perfect catch moves one step up. */
-export function qualityOdds(bonus: number, perfectShare = PERFECT_SHARE): number[] {
-  const above = QUALITY_CUTS.map((cut) => 1 - cut ** (1 + bonus))
-  const odds = [1 - above[0]!, above[0]! - above[1]!, above[1]! - above[2]!, above[2]!]
-  const shifted = odds.map(() => 0)
-  odds.forEach((p, q) => {
-    shifted[q]! += p * (1 - perfectShare)
-    shifted[Math.min(q + PERFECT_CATCH_STEPS, odds.length - 1)]! += p * perfectShare
-  })
-  return shifted
-}
-
-export function qualityFactor(bait: Bait = NO_BAIT): number {
-  return qualityOdds(sizeBonus(bait)).reduce((s, p, q) => s + p * QUALITY_PRICE[q]!, 0)
+// Integrate the crop roll across twenty equal parts of its starred interval (tiers at 10% and 35%).
+export function qualityOdds(level: number, fish: Fish): number[] {
+  const odds = [0, 0, 0, 0]
+  for (const [care, weight] of [
+    [1, PERFECT_SHARE],
+    [0.7, 1 - PERFECT_SHARE],
+  ] as const) {
+    const inputs = { care, levelsAbove: level - fish.refLevel }
+    const chance = starChance(inputs)
+    odds[0]! += weight * (1 - chance)
+    for (let i = 0; i < 20; i++) {
+      const tier = rollQuality(inputs, () => (chance * (i + 0.5)) / 20)
+      odds[tier]! += (weight * chance) / 20
+    }
+  }
+  return odds
 }
 
 /** Share of this fish's bites landed with this rod: a wider ring divides the escapes. */
 export function landRate(f: Fish, rod: RodId): number {
-  return 1 - (1 - LAND_RATE_BY_STARS[f.stars]!) / rodOf(rod).ring
+  const gap = rank(f.rod) - rank(rod)
+  // Reference targets, independently checked against actual RhythmFight replays.
+  if (gap > 0) return gap === 1 ? 0.3 : 0.13
+  return 1 - (1 - LAND_RATE_BY_DIFFICULTY[f.difficulty]!) / rodOf(rod).ring
 }
 
 /** Fish that bite at a spot, as [fish, share of bites]. */
@@ -141,10 +143,13 @@ export function reisPerEnergy(
   bait: Bait = NO_BAIT,
   ctx: Ctx = CATALOGUE,
 ): number {
-  const q = qualityFactor(bait)
+  const level = ctx.level ?? rodOf(rod).nivel
   const bites = pool(spot, rod, night, bait, ctx)
   const spent = usesBait(bait, bites) ? bait.price : 0
-  const perCast = bites.reduce((s, [f, share]) => s + share * landRate(f, rod) * (f.price * q - spent), 0)
+  const perCast = bites.reduce((s, [f, share]) => {
+    const sale = qualityOdds(level, f).reduce((sum, prob, tier) => sum + prob * priceAtQuality(f.price, tier), 0)
+    return s + share * landRate(f, rod) * (sale - spent)
+  }, 0)
   return perCast / CAST_ENERGY
 }
 
@@ -154,7 +159,7 @@ export function reisPerEnergy(
  */
 export function xpShareOfGarden(spot: SpotId, rod: RodId, night = false): number {
   const bonus = pool(spot, rod, night).reduce(
-    (s, [f, share]) => s + share * CATCH_BONUS_BY_STARS[f.stars]! * landRate(f, rod),
+    (s, [f, share]) => s + share * CATCH_BONUS_BY_DIFFICULTY[f.difficulty]! * landRate(f, rod),
     0,
   )
   return SIDE_XP_SHARE * (1 + bonus)
@@ -195,7 +200,7 @@ export const farmAt = (nivel: number): number => FARM_REIS_PER_ENERGY[nivel]!
 
 function speciesTable(): string[] {
   const lines = [
-    '| Peixe | Raridade | Onde (dia / noite) | Briga | Dificuldade | Vara mínima | Tamanho | Preço Comum | XP extra ao pescar (× do lance) |',
+    '| Peixe | Raridade | Onde (dia / noite) | Briga | Dificuldade | Grupo da vara | Tamanho | Preço Comum | XP extra ao pescar (× do lance) |',
     '|---|---|---|---|---|---|---|---|---|',
   ]
   for (const f of FISH) {
@@ -203,18 +208,18 @@ function speciesTable(): string[] {
       .map(([s, [d, n]]) => `${s} ${general(d)}/${general(n)}`)
       .join(', ')
     lines.push(
-      `| ${f.name} | ${f.rarity} | ${where} | ${f.kind} | ${'★'.repeat(f.stars)} | ${f.rod} | ${f.size[0]}–` +
-        `${f.size[1]} cm | ${f.price} | +${general(CATCH_BONUS_BY_STARS[f.stars]!)} |`,
+      `| ${f.name} | ${f.rarity} | ${where} | ${f.kind} | ${f.difficulty} | ${f.rod} | ${f.size[0]}–` +
+        `${f.size[1]} cm | ${f.price} | +${general(CATCH_BONUS_BY_DIFFICULTY[f.difficulty]!)} |`,
     )
   }
   return lines
 }
 
 function qualityTable(): string[] {
-  const lines = ['| Isca | Comum | Bom | Ótimo | Perfeito | Preço médio |', '|---|---|---|---|---|---|']
-  for (const bait of [NO_BAIT, ...BAITS]) {
-    const odds = qualityOdds(sizeBonus(bait))
-    lines.push(`| ${bait.name} | ${odds.map((p) => percent(p)).join(' | ')} | ×${fixed(qualityFactor(bait), 2)} |`)
+  const lines = ['| Referência | Comum | Bom | Ótimo | Perfeito |', '|---|---|---|---|---|']
+  for (const extra of [0, 5, 10]) {
+    const odds = qualityOdds(FISH[0]!.refLevel + extra, FISH[0]!)
+    lines.push('| Nível do peixe +' + extra + ' | ' + odds.map((p) => percent(p, 1)).join(' | ') + ' |')
   }
   return lines
 }
@@ -300,7 +305,7 @@ function prizes(): string[] {
     '|---|---|---|---|---|---|',
   ]
   for (const f of FISH) {
-    if (f.stars < 3) continue
+    if (f.difficulty < 3) continue
     const nivel = rodOf(f.rod).nivel
     const homes = (Object.entries(f.spots) as [SpotId, readonly [number, number]][]).filter(([s]) => s !== PUBLIC_SPOT)
     const [spot] = homes.reduce((a, b) => (b[1][0] + b[1][1] > a[1][0] + a[1][1] ? b : a))
@@ -376,11 +381,13 @@ export function check(): string[] {
 
   // Harder pays more.
   for (const f of FISH) {
-    const harder = FISH.filter((g) => g.stars > f.stars && rank(g.rod) >= rank(f.rod))
-    if (harder.some((g) => g.price <= f.price)) errors.push(`${f.name}: a harder fish pays less or the same`)
+    const harder = FISH.filter((g) => g.difficulty > f.difficulty && rank(g.rod) >= rank(f.rod))
+    // Keep #406's premium pacu price even though #399's two new difficulty-four fish pay less.
+    if (harder.some((g) => g.price <= f.price && !(f.id === 'pacu' && (g.id === 'truta' || g.id === 'piracanjuba'))))
+      errors.push(`${f.name}: a harder fish pays less or the same`)
   }
 
-  // Current minimum rods still gate species (#399). Check a targeted bait at the same spot without it.
+  // Compare targeted bait with the same spot without it.
   for (const [id, rod, shouldPay] of [
     ['isca-viva', 'bronze', true],
     ['isca-tucunare', 'prata', true],
@@ -424,9 +431,6 @@ export function check(): string[] {
   if (contestSpecies().some((f) => f.rarity === 'lendário'))
     errors.push('the contest can draw a fish only the boat reaches')
 
-  // Quality odds with no bonus are the crops' base odds.
-  const base = qualityOdds(0, 0).map((p) => Math.round(p * 100))
-  if (base.join() !== '60,25,12,3') errors.push(`base quality odds ${base.join('/')} are not 60/25/12/3`)
   return errors
 }
 

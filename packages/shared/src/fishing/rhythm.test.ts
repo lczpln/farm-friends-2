@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FISH, type Fish } from './catalogue'
+import { rodOf, RODS, rodRank, FISH, type Fish } from './catalogue'
 import {
   FEINT_MIN_HOOK,
   FEINT_MIN_CLOSE_MS,
@@ -31,7 +31,7 @@ describe('seeded fight dice', () => {
 })
 
 describe('rhythm fight', () => {
-  it('starts the hook bar by the fish stars', () => {
+  it('starts the hook bar by difficulty', () => {
     expect(new RhythmFight(fishOf('lambari'), 1).hook).toBe(HOOK_START_BY_STARS[1])
     expect(new RhythmFight(fishOf('dourado'), 1).hook).toBe(HOOK_START_BY_STARS[4])
   })
@@ -110,7 +110,7 @@ describe('rhythm fight', () => {
         previousRed = feint
       }
     }
-    expect(seen > 0).toBe(fish.stars >= 2)
+    expect(seen > 0).toBe(fish.difficulty >= 2)
   })
 
   it('keeps low bars free of feints, even after the opening beat', () => {
@@ -168,9 +168,36 @@ describe('rhythm fight', () => {
   it('lets a wider rod ring turn a miss into a hit', () => {
     const fish = fishOf('lambari')
     const offBy = (fight: RhythmFight) => fight.beat.startMs + Math.round((1 - RING_TARGET - 0.13) * fight.beat.closeMs)
-    const bamboo = new RhythmFight(fish, 9, 1)
-    const tempered = new RhythmFight(fish, 9, 1.45)
+    const bamboo = new RhythmFight(fish, 9, rodOf('bambu'))
+    const tempered = new RhythmFight(fish, 9, rodOf('ouro'))
     expect(bamboo.tap(offBy(bamboo))).toBe(TAP_RESULT.miss)
     expect(tempered.tap(offBy(tempered))).toBe(TAP_RESULT.good)
   })
+})
+
+it('adjusts the hit count by rank, with a floor of three and a winnable fight', () => {
+  for (const fish of FISH.filter((f) => f.spots.estrada))
+    for (const rod of RODS) {
+      const gap = rodRank(fish.rod) - rodRank(rod.id)
+      const fight = new RhythmFight(fish, 1, rod)
+      expect(fight.hits).toBe(Math.max(3, fish.fight.hits + gap))
+      for (let seed = 1; seed <= 20; seed++) {
+        const play = replayFight(fish, seed, perfectTaps(fish, seed, rod), rod)
+        expect(play).toMatchObject({ landed: true, care: 1 })
+      }
+    }
+})
+it('counts missed beats, missed taps and tapped feints once per ring for care', () => {
+  const fight = new RhythmFight(fishOf('lambari'), 1)
+  const next = () => fight.advanceTo(fight.beat.startMs + fight.beat.closeMs)
+  fight.tap(fight.beat.closeMs * (1 - RING_TARGET))
+  next()
+  next()
+  expect(fight.care).toBe(0.5)
+  fight.tap(fight.beat.startMs + 10)
+  next()
+  expect(fight.care).toBeCloseTo(1 / 3)
+  fight.beat.feint = true
+  fight.tap(fight.beat.startMs + 10)
+  expect(fight.care).toBe(0.25)
 })

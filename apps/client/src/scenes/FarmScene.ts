@@ -587,6 +587,7 @@ export class FarmScene extends Phaser.Scene {
             (id, pitch) => this.ui.audio.play(id, pitch),
           )
         : undefined
+    this.ui.audio.load([SOUND.bobberSplash])
     this.fishing = new FishingSpot(this, session, this.ui.toast, {
       lesson,
       spent: (energy, at) => this.feedback.emit('worked', { energy, screenX: at.x, screenY: at.y }),
@@ -594,7 +595,7 @@ export class FarmScene extends Phaser.Scene {
       landed: (result, from) => {
         this.feedback.emit('harvested', { itemId: result.itemId!, qty: 1, screenX: from.x, screenY: from.y })
       },
-      play: (id) => this.ui.audio.play(id),
+      play: (id, pitch) => this.ui.audio.play(id, pitch),
       toScreen: (world) => this.space.toScreen(world),
       noEnergy: () => this.feedback.emit('noEnergy', {}),
       bagFull: () => {

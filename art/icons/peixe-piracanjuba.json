@@ -1,0 +1,63 @@
+{
+ "id": "peixe-piracanjuba",
+ "label": "Piracanjuba",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@fruta+1",
+   "B": "@fruta",
+   "C": "@fruta-1",
+   "D": "@palha+1",
+   "E": "@palha",
+   "F": "@palha+2",
+   "G": "@fruta-2",
+   "H": "@algodao+3",
+   "I": "@contorno",
+   "J": "@rocha-funda-1",
+   "K": "@algodao",
+   "L": "@algodao-1",
+   "M": "@palha-3",
+   "N": "@algodao-2",
+   "O": "@algodao-3",
+   "P": "@fruta+2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..............A.................",
+   "..............A.................",
+   ".............BBA................",
+   ".............BCA................",
+   ".......DEDDDEDCCA...............",
+   "......DDDDDFDDDFDD...........G..",
+   "....DDFEDDEDDDEDDDE.........G...",
+   "...FDDFEDFDDDFDDDFDD.AA...AAG...",
+   "...DDFFEEDDEEDDDEDDDEDBB.ABBG...",
+   "..DDFHIDEEEDEEEFEDJJJJEEBBAG....",
+   "..DDFIIDDDDDFDDDFDJJJJJJAAG.....",
+   "..KEKDDDLDKEKDKEKDJJJJJJBGG.....",
+   "...MKKKKNLKKLLKLLLJJNNNNAGG.....",
+   "...LLLKNLLLKLLLKLLLNNN.BBAG.....",
+   "...NNLKNLAALLLNLLNNNB..BABBG....",
+   ".....NLONBBAPNNNNNNCBB...AABG...",
+   "......LONNBBPNNNNNCCBA....BAG...",
+   "........NNNNPNN.BBCCA.......G...",
+   "................BBCCA........G..",
+   ".................BBA............",
+   ".................AA.............",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

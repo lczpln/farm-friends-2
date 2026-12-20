@@ -1,3 +1,4 @@
+import { rollQuality } from '../quality/harvestQuality'
 import { hasEnergy, spendEnergy } from '../energy/energy'
 import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plots'
 import { addItem, countOf, removeItem } from '../inventory/inventory'
@@ -6,18 +7,19 @@ import { sideWorkXp } from '../progress/sideWork'
 import { awardXp } from '../progress/awardXp'
 import type { CastLine, EpochMs, PlayerDoc } from '../player/PlayerDoc'
 import { isBrazilNight } from '../time/brazilTime'
-import { usesBait, bitePool, HOME_SPOT_BY_BIOME, pickFish, sizeBonus, sizeCm, sizeQuality, sizeShare } from './bitePool'
+import { usesBait, bitePool, HOME_SPOT_BY_BIOME, pickFish, sizeCm, sizeShare } from './bitePool'
 import {
   BAITS,
   baitItemId,
   NO_BAIT,
   CAST_ENERGY,
-  CATCH_BONUS_BY_STARS,
+  CATCH_BONUS_BY_DIFFICULTY,
   FIRST_CATCH_ENERGY,
   fishItemId,
   fishOf,
   RODS,
   spotOf,
+  type Fish,
   type Rod,
   type SpotId,
 } from './catalogue'
@@ -158,6 +160,7 @@ export function castLine(ctx: FarmContext, rain = false): CastLine | FarmRefusal
     fishId: fish.id,
     seed: Math.floor(random() * SEED_RANGE),
     sizeRoll: random(),
+    qualityRoll: random(),
   }
   // Record the accepted cast on the angler's own doc, even when fishing on a friend's farm.
   if (!doc.story.seen.includes(FIRST_CAST)) doc.story.seen.push(FIRST_CAST)
@@ -181,10 +184,14 @@ export function checkReel(ctx: FarmContext, play: ReelPlay): FarmRefusal | null 
   if (play.hookMs < 0 || play.hookMs > BITE_WINDOW_MS) return null
   const fish = fishOf(line.fishId)
   if (!fish) return null
-  const { endMs } = replayFight(fish, line.seed, play.taps, rodOfDoc(ctx.doc).ring)
+  const { endMs } = replayFight(fish, line.seed, play.taps, rodOfDoc(ctx.doc))
   // A fight reported before it could have ended is a forged report: refuse it, the line stays in the water.
   if (ctx.now + REEL_EARLY_SLACK_MS < line.biteAt + play.hookMs + endMs) return FARM_REFUSAL.tooSoon
   return null
+}
+
+export function fishQuality(fish: Fish, level: number, care: number, roll: number, luckBonus = 0): number {
+  return rollQuality({ care, levelsAbove: level - fish.refLevel, luckBonus }, () => roll)
 }
 
 /** Ends the line in the water: the fight is replayed from the taps and the fish lands in the bag, or gets away. */
@@ -199,12 +206,15 @@ export function reelIn(ctx: FarmContext, play: ReelPlay): CatchResult | FarmRefu
   if (!fish || ctx.now > line.biteAt + LINE_LASTS_MS) return escaped(ESCAPE.gone)
   if (play.hookMs < 0) return escaped(ESCAPE.early)
   if (play.hookMs > BITE_WINDOW_MS) return escaped(ESCAPE.late)
-  const fight = replayFight(fish, line.seed, play.taps, rodOfDoc(doc).ring)
-  if (!fight.landed) return escaped(ESCAPE.fought)
+  const fight = replayFight(fish, line.seed, play.taps, rodOfDoc(doc))
+  if (!fight.landed) {
+    doc.fishing.album[fish.id] ??= { caught: 0, bestCm: 0, bestQuality: 0 }
+    return escaped(ESCAPE.fought)
+  }
 
-  const share = sizeShare(line.sizeRoll, sizeBonus())
+  const quality = fishQuality(fish, doc.progress.level, fight.care, line.qualityRoll ?? line.sizeRoll)
+  const share = sizeShare(line.sizeRoll, quality)
   const cm = sizeCm(fish, share)
-  const quality = sizeQuality(share, fight.perfect)
   const itemId = fishItemId(fish)
   if (!fitsInBag(doc, [{ itemId, qty: 1, quality }])) return escaped(ESCAPE.bagFull)
   if (line.bait) {
@@ -214,13 +224,13 @@ export function reelIn(ctx: FarmContext, play: ReelPlay): CatchResult | FarmRefu
   addItem(doc.inventory, itemId, 1, quality)
 
   const known = doc.fishing.album[fish.id]
-  const firstCatch = known === undefined
+  const firstCatch = !known?.caught
   const record = known === undefined || cm > known.bestCm
   doc.fishing.album[fish.id] =
     known === undefined || record
       ? { caught: (known?.caught ?? 0) + 1, bestCm: cm, bestQuality: quality }
       : { ...known, caught: known.caught + 1 }
-  const xp = catchXp(doc.progress.level, fish.stars, firstCatch)
+  const xp = catchXp(doc.progress.level, fish.difficulty, firstCatch)
   const levelsGained = awardXp(doc, xp, ctx.now)
   return {
     fishId: fish.id,
@@ -240,8 +250,8 @@ export function reelIn(ctx: FarmContext, play: ReelPlay): CatchResult | FarmRefu
  * Farm XP a landed fish adds on top of its cast (#404): its difficulty's share of the cast's side XP, plus the side XP
  * of FIRST_CATCH_ENERGY for the first of its species.
  */
-export function catchXp(level: number, stars: number, firstCatch: boolean): number {
-  const bonus = sideWorkXp(level, CAST_ENERGY) * (CATCH_BONUS_BY_STARS[stars] ?? 0)
+export function catchXp(level: number, difficulty: number, firstCatch: boolean): number {
+  const bonus = sideWorkXp(level, CAST_ENERGY) * (CATCH_BONUS_BY_DIFFICULTY[difficulty] ?? 0)
   return bonus + (firstCatch ? sideWorkXp(level, FIRST_CATCH_ENERGY) : 0)
 }
 
