@@ -6,8 +6,14 @@ import type { SoundManifest } from '../audio/soundManifest'
 import { sceneSoundIds } from '../audio/sceneSounds'
 import { soundsFor } from '../audio/soundManifest'
 
-const painted = { type: 'atlas', key: 'pecas', textureURL: 'phaser/pecas.png' }
-const lit = { type: 'atlas', key: 'pecas_luz', textureURL: 'phaser/pecas_cor.png', normalMap: 'phaser/pecas_n.png' }
+const painted = { type: 'atlas', key: 'pecas', textureURL: 'phaser/pecas.png', atlasURL: 'phaser/pecas.json' }
+const lit = {
+  type: 'atlas',
+  key: 'pecas_luz',
+  textureURL: 'phaser/pecas_cor.png',
+  atlasURL: 'phaser/pecas.json',
+  normalMap: 'phaser/pecas_n.png',
+}
 const pack: AssetPack = { atelier: { files: [painted, lit] } }
 const track = (id: string) => ({
   bus: 'sfx',
@@ -63,6 +69,20 @@ it('excludes only editor files and the superseded painted atlas while preserving
   expect(downloadVersions(pngVersions, { atelier: { files: [painted] } }, manifest, () => undefined)).toEqual(
     pngVersions,
   )
+})
+
+it('downloads both lit pages and their normals without the painted atlas or its frame list', () => {
+  const selected = { type: 'multiatlas', key: 'pecas_luz', url: 'phaser/pecas_luz.json' }
+  const pages = ['pecas_luz.json', 'pecas_cor.webp', 'pecas_cor-1.webp', 'pecas_n.webp', 'pecas_n-1.webp']
+  const files = (names: string[]) => Object.fromEntries(names.map((name) => ['assets/atelier/phaser/' + name, name]))
+  expect(
+    downloadVersions(
+      files([...pages, 'pecas.json', 'pecas.webp']),
+      { atelier: { files: [painted, selected] } },
+      manifest,
+      () => undefined,
+    ),
+  ).toEqual(files(pages))
 })
 
 it.each(['ogg', 'm4a'])(

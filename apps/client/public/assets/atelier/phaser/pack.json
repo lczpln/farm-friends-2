@@ -8,11 +8,9 @@
     "atlasURL": "phaser/pecas.json"
    },
    {
-    "type": "atlas",
+    "type": "multiatlas",
     "key": "pecas_luz",
-    "textureURL": "phaser/pecas_cor.png",
-    "normalMap": "phaser/pecas_n.png",
-    "atlasURL": "phaser/pecas.json"
+    "url": "phaser/pecas_luz.json"
    },
    {
     "type": "aseprite",
