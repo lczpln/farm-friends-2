@@ -66,3 +66,31 @@ describe('Decoração in the Bolsa (#280)', () => {
     }
   })
 })
+
+it('keeps planting one tap away while offering catalogue facts only for crop seeds', () => {
+  const doc = createPlayerDoc({
+    id: 'owner',
+    look: defaultStarterLook('mulher'),
+    farm: { name: 'Sítio', biome: 'campo', world: { x: 0, y: 0 } },
+    spawn: { mapId: 'farm', x: 1, y: 1 },
+    now: 0,
+  })
+  giveStarterKit(doc)
+  const held: string[] = []
+  const bag = createBagView(doc, (id) => held.push(id))
+  expect(bag.cropOfSeed?.('semente-rabanete')).toMatchObject({
+    growMs: 120000,
+    climate: { minC: 12, maxC: 26 },
+    water: 'medium',
+  })
+  expect(bag.cropOfSeed?.('semente-alface')).toMatchObject({
+    growMs: 300000,
+    climate: { minC: 12, maxC: 21 },
+    water: 'high',
+  })
+  expect(bag.cropOfSeed?.('ferramenta-vara')).toBeUndefined()
+  expect(bag.cropOfSeed?.('rabanete')).toBeUndefined()
+  expect(held).toEqual([])
+  bag.actionOf?.(bag.entries().find((e) => e.itemId === 'semente-alface')!)?.run?.(1, { x: 0, y: 0 })
+  expect(held).toEqual(['semente-alface'])
+})

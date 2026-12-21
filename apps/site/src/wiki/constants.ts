@@ -38,9 +38,6 @@ export const MAX_WATER_DROPS = 3
 /** Percent scale for shares drawn as bars and shown as "20%". */
 export const PERCENT = 100
 
-/** Digits of the minutes in "1 h 05". */
-export const MINUTE_DIGITS = 2
-
 /** Decimals of multipliers. */
 export const MULTIPLIER_DECIMALS = 2
 

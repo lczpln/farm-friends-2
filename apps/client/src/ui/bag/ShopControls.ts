@@ -8,6 +8,7 @@ import { addIcon } from '../icons'
 import { pressFeel } from '../kit/feel'
 import { centreInkOn } from '../textInk'
 import type { Deal } from './footerDeal'
+import { seedCard, SEED_HERO_X } from './seedCard'
 import { shopDetails } from './shopModel'
 
 /** Within the carpenter's 292 × 428 inner paper. The action stays on its baseline even without quantity. */
@@ -20,7 +21,7 @@ const lineGap = 27
 const stepW = 44
 const stepX = { minus: 24, value: 68, plus: 112 }
 export type QuantityPart = keyof typeof stepX
-export type ShopTarget = QuantityPart | 'act' | 'quick' | 'prev' | 'next'
+export type ShopTarget = QuantityPart | 'act' | 'info' | 'quick' | 'prev' | 'next'
 
 export interface ShopReceipt {
   view: BagView
@@ -40,6 +41,7 @@ export class ShopControls {
   private actionText?: Phaser.GameObjects.BitmapText
   private blink?: Phaser.Time.TimerEvent
   private coin?: BagPoint
+  private toggleCard?: () => void
   private hasHero = false
   private headerKey = ''
   private detailKey = ''
@@ -58,8 +60,27 @@ export class ShopControls {
   layout(x: number, y: number, alpha: number) {
     this.body.setVisible(true).setPosition(x, y).setAlpha(alpha)
   }
-  hide() {
+  toggleInfo() {
+    this.toggleCard?.()
+  }
+
+  private clearDetail() {
     this.clearBlink()
+    this.actionText = undefined
+    this.detail.removeAll(true)
+    this.coin = undefined
+    this.hasHero = false
+    this.toggleCard = undefined
+    this.targets.delete('info')
+    this.targets.delete('act')
+    this.targets.delete('minus')
+    this.targets.delete('value')
+    this.targets.delete('plus')
+  }
+
+  hide() {
+    this.detailKey = ''
+    this.clearDetail()
     this.body.setVisible(false)
   }
 
@@ -96,7 +117,9 @@ export class ShopControls {
     return this.body.visible && part ? this.absolute(part) : null
   }
   heroCentre() {
-    return this.body.visible && this.hasHero ? this.absolute({ x: heroX, y: infoY }) : null
+    return this.body.visible && this.hasHero
+      ? this.absolute({ x: this.toggleCard ? SEED_HERO_X : heroX, y: infoY })
+      : null
   }
   coinCentre() {
     return this.body.visible && this.coin ? this.absolute(this.coin) : null
@@ -164,19 +187,13 @@ export class ShopControls {
   }
 
   setReceipt({ view, entry, action, name, qty, deal }: ShopReceipt) {
-    const lines = entry && deal ? shopDetails(view, entry, qty, deal) : []
-    const key = JSON.stringify([entry?.itemId, action, name, qty, lines])
+    const crop = entry && !entry.mystery ? view.cropOfSeed?.(entry.itemId) : undefined
+    const lines = entry && deal && !crop ? shopDetails(view, entry, qty, deal) : []
+    const key = JSON.stringify([entry?.itemId, action, name, qty, lines, crop?.id])
     if (key === this.detailKey) return
     this.detailKey = key
-    this.clearBlink()
-    this.actionText = undefined
-    this.detail.removeAll(true)
-    this.coin = undefined
+    this.clearDetail()
     this.hasHero = !!entry
-    this.targets.delete('act')
-    this.targets.delete('minus')
-    this.targets.delete('value')
-    this.targets.delete('plus')
     this.detail.add(this.scene.add.rectangle(middle, 244, 288, 1, 0xbc8d69))
     this.detail.add(this.label(name, middle, 268, 284))
     if (!entry) return
@@ -186,10 +203,15 @@ export class ShopControls {
         : addIcon(this.scene, heroX, infoY, entry.itemId)
     ).setScale(2 * (entry.artwork?.scale ?? 1))
     if (entry.mystery) hero.setTintMode(Phaser.TintModes.FILL).setTint(MYSTERY_COLOUR)
-    this.detail.add(hero)
-    lines.forEach((line, i) =>
-      this.line(line, infoY + Math.round((i - (lines.length - 1) / 2) * lineGap), i === 0 && lines.length === 3),
-    )
+    if (crop) {
+      const info = this.target('info', 266, 322, 46, 46)
+      this.toggleCard = seedCard(this.scene, this.detail, hero, info, crop, this.label.bind(this))
+    } else {
+      this.detail.add(hero)
+      lines.forEach((line, i) =>
+        this.line(line, infoY + Math.round((i - (lines.length - 1) / 2) * lineGap), i === 0 && lines.length === 3),
+      )
+    }
     if (!action) return
     const stepper = !action.disabled && action.max !== undefined && action.max >= 1
     if (stepper) {

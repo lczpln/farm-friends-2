@@ -109,6 +109,7 @@ export function createBagView(
     minRows: 4,
     tabIcon: BAG_TAB_ICON.bag,
     nameOf: stackName,
+    cropOfSeed,
     actionOf: ({ itemId, quality }) => {
       if (quality === 0 && place && canPlaceHere(doc.location.mapId, itemId) && isPlaceableId(itemId))
         return place(itemId)
