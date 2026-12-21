@@ -90,12 +90,13 @@ export class AreaControl {
   }
 
   /** The mouse wheel over the field: one size up (wheel up) or down. */
-  wheel(deltaY: number): void {
+  wheel(deltaY: number): boolean {
     const hand = this.toolInHand()
-    if (!hand || deltaY === 0 || !this.parts.areas.hasChoice(hand.tier)) return
+    if (!hand || deltaY === 0 || !this.parts.areas.hasChoice(hand.tier)) return false
     const before = this.parts.areas.current(hand.tool, hand.tier)
     const shape = this.parts.areas.step(hand.tool, hand.tier, deltaY < 0 ? 1 : -1)
     if (shape !== before) this.changed(shape)
+    return true
   }
 
   private pick(shape: WorkAreaShape): void {

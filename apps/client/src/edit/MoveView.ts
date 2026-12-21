@@ -148,7 +148,7 @@ export class MoveView {
   }
 
   update() {
-    const { width, height, scrollX, scrollY } = this.scene.cameras.main
+    const { width, height, worldView, zoom } = this.scene.cameras.main
     if (this.shield.width !== width || this.shield.height !== height) {
       this.shield.setSize(width, height)
       this.shield.input?.hitArea.setSize(width, height)
@@ -158,8 +158,10 @@ export class MoveView {
     this.shadow?.setPosition(x, y).setScale(1 - ((1 - MOVE.shadowScale) * this.lift.y) / MOVE.liftPx)
     const r = this.ok.width / 2,
       gap = MOVE.gapPx
-    const mid = Math.max(2 * r + gap, Math.min(width - 2 * r - gap, x + this.offset.x - scrollX))
-    const row = Math.round(Math.max(gap + r, Math.min(height - r - gap, y + this.offset.y - scrollY + r + gap)))
+    const mid = Math.max(2 * r + gap, Math.min(width - 2 * r - gap, (x + this.offset.x - worldView.x) * zoom))
+    const row = Math.round(
+      Math.max(gap + r, Math.min(height - r - gap, (y + this.offset.y - worldView.y) * zoom + r + gap)),
+    )
     this.ok.setPosition(Math.round(mid + r + gap / 2), row)
     this.cancel.setPosition(Math.round(mid - r - gap / 2), row)
   }

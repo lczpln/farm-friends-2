@@ -753,6 +753,13 @@ export class FarmScene extends Phaser.Scene {
       touch: () => this.touch,
       fishing: () => this.fishing,
       blocked: () => this.playBlocked,
+      canZoom: () =>
+        (!this.playBlocked || !!this.mover?.active) &&
+        !this.interior?.inside &&
+        !this.decorations?.watching &&
+        !this.fishing?.ownsTap &&
+        !this.ui.bag.isOpen &&
+        !this.ui.hud.isMenuOpen,
       onWalkStart: () => {
         this.thefts?.chase.cancel()
         this.work.clear()

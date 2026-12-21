@@ -134,7 +134,7 @@ export interface WorldDebugSource {
 export function worldToPage(game: Phaser.Game, scene: Phaser.Scene, worldX: number, worldY: number): ScreenPoint {
   const camera = scene.cameras.main
   const canvas = game.canvas.getBoundingClientRect()
-  const cssPerArtPixel = canvas.width / game.scale.width
+  const cssPerArtPixel = (camera.zoom * canvas.width) / game.scale.width
   return {
     x: canvas.left + (worldX - camera.worldView.x) * cssPerArtPixel,
     y: canvas.top + (worldY - camera.worldView.y) * cssPerArtPixel,

@@ -512,7 +512,14 @@ export class VillageScene extends Phaser.Scene {
         this.walker?.stopFollowing()
         this.bubbles.close()
       },
-      (dx, dy) => this.walker?.panBy(dx, dy),
+      this.walker!,
+      (over) =>
+        !this.bag.isOpen &&
+        !this.hud.isMenuOpen &&
+        !this.startsOnUi(over) &&
+        !this.talk.isOpen &&
+        !this.donation.isOpen &&
+        !this.orderBoard.isOpen,
     )
     const onResize = (size: Phaser.Structs.Size) => {
       this.cameras.main.setSize(size.width, size.height)
@@ -571,7 +578,7 @@ export class VillageScene extends Phaser.Scene {
     this.tagContext.player = this.player.position
     this.tagContext.talking = this.talk.speaking
     this.tagContext.bubblesOpen = this.bubbles.isOpen
-    this.tagContext.hudBottomWorldY = this.cameras.main.worldView.y + this.hud.bottom
+    this.tagContext.hudBottomWorldY = this.cameras.main.worldView.y + this.hud.bottom / this.cameras.main.zoom
     this.npcs.update(deltaMs, this.tagContext)
     this.closedHomes.update(this.isOutside)
     this.fair?.update()
@@ -695,7 +702,7 @@ export class VillageScene extends Phaser.Scene {
     if (!figure) return undefined
     const top = figure.sprite.getTopCenter()
     const cam = this.cameras.main
-    return { x: (top.x - cam.scrollX) * cam.zoom, y: (top.y - cam.scrollY) * cam.zoom }
+    return { x: (top.x - cam.worldView.x) * cam.zoom, y: (top.y - cam.worldView.y) * cam.zoom }
   }
 
   /** The NPCs' buildings take taps, so a closed door at night answers. */
@@ -845,7 +852,7 @@ export class VillageScene extends Phaser.Scene {
 
   private worldToScreen(point: { x: number; y: number }): { x: number; y: number } {
     const cam = this.cameras.main
-    return { x: (point.x - cam.scrollX) * cam.zoom, y: (point.y - cam.scrollY) * cam.zoom }
+    return { x: (point.x - cam.worldView.x) * cam.zoom, y: (point.y - cam.worldView.y) * cam.zoom }
   }
 
   /** Glides the view so the board's top stands where Dona Cida's head does when she forges. */

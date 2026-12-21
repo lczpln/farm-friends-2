@@ -201,7 +201,7 @@ export class MovePiece {
     const camera = this.scene.cameras.main
     const wanted = isMachineId(decoration)
       ? machineStart(this.farm(), decoration, walker.position, this.p.facing())
-      : worldToTile(point.x + camera.scrollX, point.y + camera.scrollY, vec2())
+      : worldToTile(point.x / camera.zoom + camera.worldView.x, point.y / camera.zoom + camera.worldView.y, vec2())
     const { piece: placed } = decorationCandidate(this.farm(), decoration, wanted)
     const piece = placedMapPiece(map, placed)
     const image = addPieceImage(this.scene, piece)
@@ -363,7 +363,11 @@ export class MovePiece {
       const speed = (MOVE.tilesPerSecond * ms) / 1000 / Math.hypot(direction.x, direction.y)
       this.p.walker.panBy(-dx * speed, -dy * speed)
     }
-    const delta = worldToTile(x - downX + camera.scrollX - scroll.x, y - downY + camera.scrollY - scroll.y, vec2())
+    const delta = worldToTile(
+      (x - downX) / camera.zoom + camera.scrollX - scroll.x,
+      (y - downY) / camera.zoom + camera.scrollY - scroll.y,
+      vec2(),
+    )
     // The saved pivot can fall exactly between two valid anchors. Quantise travel first so
     // a subpixel of screen rounding cannot move the item a row on a horizontal drag.
     const scale = this.p.interior()?.roomScale ?? 1

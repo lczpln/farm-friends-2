@@ -25,6 +25,7 @@ export const DEPTH = {
   /** Other players' names, over everything on the ground. */
   names: 800_000,
   bubbles: 900_000,
+  actionArc: 900_001,
   /** Over the world and bubbles, under the screen UI (UI_DEPTH), so proofs read the notices. */
   debugOverlay: 940_000,
 } as const

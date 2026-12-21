@@ -29,7 +29,7 @@ export class BubbleCaptionTag {
     this.label = scene.add.bitmapText(0, 0, LABEL_FONT_KEY, '').setOrigin(0, 0)
     this.container = scene.add
       .container(0, 0, [...this.tag.parts, this.symbol, this.label])
-      .setDepth(DEPTH.bubbles)
+      .setDepth(DEPTH.actionArc)
       .setVisible(false)
   }
 
