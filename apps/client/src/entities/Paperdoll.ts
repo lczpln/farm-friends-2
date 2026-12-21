@@ -128,6 +128,18 @@ export class Paperdoll {
     this.sprite.anims.timeScale = cycle === CHARACTER_CYCLE.walk ? WALK_CYCLE_TIME_SCALE : DRAWN_TIME_SCALE
   }
 
+  /** Show an art frame without starting the underlying loop. Retry naturally while the outfit loads. */
+  pose(cycle: CharacterCycle, facing: Facing, index: number): void {
+    const frame = this.sprite.anims.get(cycleTag(cycle, facing))?.frames[index]
+    if (!frame) return
+    if (this.playing) {
+      this.sprite.stop()
+      this.playing = ''
+      this.cycle = undefined
+    }
+    if (this.sprite.frame.name !== frame.textureFrame) this.sprite.setFrame(frame.textureFrame)
+  }
+
   /** Plays a cycle once from its first frame (a work action), even if it is the one playing. */
   playOnce(cycle: CharacterCycle, facing: Facing): void {
     const tag = cycleTag(cycle, facing)

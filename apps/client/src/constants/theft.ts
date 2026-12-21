@@ -1,39 +1,43 @@
 import { atDensity, THEFT, THEFT_REFUSAL } from '@ff2/shared'
 import { BUBBLE_PAPER_COLOURS } from './interaction'
-import { XP_RING_COLOURS } from './hud'
+import { CHARACTER_CYCLE, type CharacterCycle } from './character'
+
+/** Only the two low, empty-handed frames of plantar alternate. Never start a planting command. */
+export const THEFT_CYCLE = { crop: CHARACTER_CYCLE.plant } as const
+/** Crouch once. Animate just the reach and pull until the room ends the theft. */
+export function theftFrame(share: number): number {
+  const elapsed = share * THEFT.takeMs
+  if (elapsed < 65) return 0
+  if (elapsed < 145) return 1
+  if (elapsed < 245) return 2
+  return 3 + (Math.floor((elapsed - 245) / 175) % 2)
+}
+
+export interface TheftGesture {
+  readonly frame: number
+  cycle: CharacterCycle
+  x: number
+  y: number
+}
 
 /**
- * Crop theft between friends (#191): a visiting friend's 'Pegar' on a ripe plot fills a paper bar over it while the
+ * Crop theft between friends (#191): a visiting friend's 'Pegar' on a ripe plot fills a framed bar over it while the
  * tense loop plays; the unit pops out and flies to the thief's Bolsa, or the owner taps the thief and the bar breaks.
  * Sizes at density 1 go through atDensity (world px).
  */
 
-/** The paper bar over the plot: a paper strip with an ink rim and a gold fill, the crop's icon at its left. */
+/** Dark wood and amber. */
 export const THEFT_BAR = {
-  width: atDensity(34),
-  height: atDensity(9),
-  /** Ink rim and paper margin around the track, each this thick. */
-  rim: atDensity(1),
-  paper: atDensity(1),
-  /**
-   * The bar hangs just over the plant being taken (critic r2: over the thief's name chip it sat three cells from the
-   * plant, so with several plants nobody could tell which one): this high over the plot's centre, clear of a ripe crop.
-   */
-  overPlant: atDensity(16),
-  /** The crop's icon at the bar's left end, this scale of a 32 px icon. */
-  iconScale: 0.75,
-  iconGap: atDensity(2),
+  splitGap: atDensity(2),
+  gap: atDensity(2),
+  crouchHeight: atDensity(21),
   fillMs: THEFT.takeMs,
   colours: {
-    ink: BUBBLE_PAPER_COLOURS.outline,
-    paper: BUBBLE_PAPER_COLOURS.paper,
-    paperLight: BUBBLE_PAPER_COLOURS.light,
-    track: BUBBLE_PAPER_COLOURS.fibre,
-    fill: XP_RING_COLOURS.gold,
-    fillLight: XP_RING_COLOURS.goldLight,
-    fillDark: XP_RING_COLOURS.goldDark,
-    /** The rim's warning colour (the Pegar bubble's brick). */
-    warn: 0xa8452e,
+    frame: 0xbb98a6,
+    fillTop: 0xffed99,
+    fillBottom: 0xff891f,
+    flash: BUBBLE_PAPER_COLOURS.light,
+    warn: 0xff7760,
   },
   /** In the bar's last share the rim blinks brick, every `warnBlinkMs`: the owner has little time left to catch them. */
   warnFrom: 0.8,
@@ -58,11 +62,6 @@ export const THEFT_FEEL = {
   speckMs: 260,
   /** Stopped (the thief walked off): it just fades. */
   fadeMs: 160,
-  /** Caught: the crop that was coming out falls back onto the plant with a bounce. */
-  dropBackRise: atDensity(14),
-  dropBackMs: 420,
-  /** Share of the drop when Bounce.easeOut first touches down (1/2.75 of the way is its first hit, ~0.36). */
-  dropBackFirstTouch: 0.36,
   /** Taken, on everyone else's screen: the crop flies to the thief's head and shrinks away. */
   toThiefMs: 420,
   thiefHeadAbove: atDensity(28),

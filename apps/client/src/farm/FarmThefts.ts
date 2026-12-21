@@ -7,7 +7,6 @@ import {
   tileToWorld,
   vec2,
   type Vec2,
-  type PlotView,
   type TheftNotice,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
@@ -17,6 +16,9 @@ import { DEPTH } from '../constants/depth'
 import { ICONS_KEY } from '../constants/entry'
 import {
   THEFT_BAR,
+  THEFT_CYCLE,
+  theftFrame,
+  type TheftGesture,
   THEFT_FEEL,
   THEFT_ICON,
   THEFT_REFUSAL_FALLBACK,
@@ -34,9 +36,9 @@ import { GuardDog } from './GuardDog'
 import { TheftBar } from './TheftBar'
 import { canTakeFrom } from './theftRules'
 
-type PlotMap = { get(key: string): PlotView | undefined }
-
 export interface FarmTheftsParts {
+  liftNames: (bounds: Phaser.Geom.Rectangle, sessionId: string) => number | undefined
+  localGesture: (gesture?: TheftGesture) => void
   position: () => Vec2
   walk: (x: number, y: number) => boolean
   walking: () => boolean
@@ -55,15 +57,12 @@ export interface FarmTheftsParts {
   toScreen: (world: { x: number; y: number }) => ScreenPoint
   /** Where another player stands (world px), by seat. */
   footOf: (sessionId: string) => { x: number; y: number } | undefined
-  /** A puff of dust on the ground at a world point. */
-  dust: (world: { x: number; y: number }) => void
 }
 
 interface ShownTheft {
+  gesture: TheftGesture
   bar: TheftBar
-  u: number
-  v: number
-  itemId: string
+  ceiling: number
 }
 
 /**
@@ -73,6 +72,8 @@ interface ShownTheft {
  */
 export class FarmThefts {
   private readonly shown = new Map<string, ShownTheft>()
+  /** Keep labels above a fading or breaking bar without prolonging the gesture or the sound. */
+  private readonly visible = new Map<string, ShownTheft>()
   private stopLoop: (() => void) | undefined
   readonly chase: TheftChase
 
@@ -81,7 +82,15 @@ export class FarmThefts {
     this.chase = new TheftChase(parts)
     if (parts.doghouse) this.dog = new GuardDog(parts.scene, parts.doghouse, parts.audio)
     const unsubscribe = onRoomMessage<TheftNotice>(parts.room, FARM_MSG.theft, (notice) => this.heard(notice))
+    // During a disconnect this seat can miss the final stopped/done notice.
+    const clear = () => {
+      for (const id of this.shown.keys()) this.take(id)?.bar.destroy()
+    }
+    parts.room.onDrop(clear)
+    parts.room.onLeave(clear)
     parts.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      parts.room.onDrop.remove(clear)
+      parts.room.onLeave.remove(clear)
       unsubscribe()
       this.destroy()
     })
@@ -102,10 +111,23 @@ export class FarmThefts {
     return this.shown.size
   }
 
+  gestureOf(sessionId: string): TheftGesture | undefined {
+    return this.shown.get(sessionId)?.gesture
+  }
+
   update(): void {
-    this.chase.update()
     this.dog?.update((this.parts.room.state as { farmers?: Map<string, unknown> }).farmers?.size ?? 0)
-    for (const theft of this.shown.values()) theft.bar.update()
+    for (const [id, theft] of this.visible) {
+      if (!theft.bar.visible) {
+        this.visible.delete(id)
+        continue
+      }
+      theft.bar.update()
+      const bounds = theft.bar.bounds
+      const nameTop = this.parts.liftNames(bounds, id)
+      theft.ceiling = Math.min(bounds.top, nameTop ?? bounds.top)
+    }
+    this.chase.update(this.visible)
   }
 
   private heard(notice: TheftNotice): void {
@@ -130,13 +152,23 @@ export class FarmThefts {
 
   private started(notice: TheftNotice): void {
     this.take(notice.sessionId)?.bar.destroy()
-    const itemId = this.cropOn(notice.u, notice.v)
-    const bar = new TheftBar(this.parts.scene, this.barAt(notice), itemId || THEFT_ICON)
+    const bar = new TheftBar(this.parts.scene, this.barAnchor(notice))
     if (this.dog?.active) {
       this.dog.warn(this.parts.footOf(notice.sessionId) ?? this.plotCentre(notice.u, notice.v))
       if (this.parts.owner) this.parts.toast.show(THEFT_TEXT.dogAlert, 'cachorro-latido')
     }
-    this.shown.set(notice.sessionId, { bar, u: notice.u, v: notice.v, itemId })
+    const gesture = {
+      get frame() {
+        return theftFrame(bar.share)
+      },
+      cycle: THEFT_CYCLE.crop,
+      x: notice.u + 0.5,
+      y: notice.v + 0.5,
+    }
+    const theft = { bar, gesture, ceiling: bar.bounds.top }
+    this.shown.set(notice.sessionId, theft)
+    this.visible.set(notice.sessionId, theft)
+    if (notice.sessionId === this.parts.room.sessionId) this.parts.localGesture(gesture)
     this.stopLoop ??= this.parts.audio.loop(SOUND.theftLoop)
   }
 
@@ -145,12 +177,13 @@ export class FarmThefts {
     const theft = this.take(notice.sessionId)
     theft?.bar.finish()
     const { crops, feedback, audio, toScreen } = this.parts
-    const itemId = notice.itemId ?? theft?.itemId ?? ''
+    const itemId = notice.itemId
     audio.play(SOUND.theftDone)
     crops.popAt(notice.u, notice.v)
     if (!itemId) return
-    const from = toScreen(theft?.bar.iconPoint ?? this.plotCentre(notice.u, notice.v))
+    const plot = this.plotCentre(notice.u, notice.v)
     if (mine) {
+      const from = toScreen(plot)
       feedback.emit('collected', { iconId: itemId, screenX: from.x, screenY: from.y })
       feedback.emit('harvestJudged', {
         stars: notice.quality ?? 0,
@@ -161,19 +194,16 @@ export class FarmThefts {
       })
       return
     }
-    this.flyToThief(notice.sessionId, itemId, theft?.bar.iconPoint ?? this.plotCentre(notice.u, notice.v))
+    this.flyToThief(notice.sessionId, itemId, plot)
   }
 
-  /** Caught: the bar snaps, the crop that was coming out drops back onto the plant, and both sides are told. */
+  /** Caught: snap the bar without showing loot that was never taken. */
   private caught(notice: TheftNotice, mine: boolean): void {
     const theft = this.take(notice.sessionId)
     this.chase.cancel(notice.sessionId)
     const { audio, toast } = this.parts
     audio.play(SOUND.theftCaught)
-    if (theft) {
-      theft.bar.break()
-      if (theft.itemId) this.dropBack(theft.itemId, theft.bar.iconPoint, notice.u, notice.v)
-    }
+    theft?.bar.break()
     if (mine) toast.showCooldown(THEFT_TEXT.caughtThief, cooldown(notice.waitMs), THEFT_ICON)
     else if (this.parts.owner) {
       const foot = this.parts.footOf(notice.sessionId)
@@ -227,6 +257,7 @@ export class FarmThefts {
   private take(sessionId: string): ShownTheft | undefined {
     const theft = this.shown.get(sessionId)
     this.shown.delete(sessionId)
+    if (theft && sessionId === this.parts.room.sessionId) this.parts.localGesture()
     if (this.shown.size === 0) {
       this.stopLoop?.()
       this.stopLoop = undefined
@@ -234,17 +265,13 @@ export class FarmThefts {
     return theft
   }
 
-  private cropOn(u: number, v: number): string {
-    const plots = (this.parts.room.state as { plots?: PlotMap }).plots
-    return plots?.get(`${u},${v}`)?.cropId ?? ''
-  }
-
-  /** Keep the plot's bar above the mask and name when the farmer stands on the crop. */
-  private barAt(notice: TheftNotice): { x: number; y: number } {
+  /** Align with the thief and their name. Give taller crops room to clear the frame. */
+  private barAnchor(notice: TheftNotice): { x: number; y: number } {
     const plot = this.plotCentre(notice.u, notice.v)
+    const plant = this.parts.crops.imageOn(notice.u, notice.v)
+    const plantTop = plant ? plant.y - plant.displayHeight * plant.originY : plot.y
     const foot = this.parts.footOf(notice.sessionId)
-    const y = plot.y - THEFT_BAR.overPlant
-    return { x: plot.x, y: foot ? Math.min(y, foot.y - THEFT_FACE_HEIGHT - 42) : y }
+    return { x: foot?.x ?? plot.x, y: foot ? Math.min(plantTop, foot.y - THEFT_BAR.crouchHeight) : plantTop }
   }
 
   private plotCentre(u: number, v: number): { x: number; y: number } {
@@ -268,32 +295,6 @@ export class FarmThefts {
     })
   }
 
-  /** The crop falls back from the bar onto its plant with a bounce and fades into it. */
-  private dropBack(itemId: string, from: { x: number; y: number }, u: number, v: number): void {
-    const plant = this.plotCentre(u, v)
-    const icon = this.worldIcon(itemId, { x: from.x, y: from.y - THEFT_FEEL.dropBackRise })
-    let landed = false
-    this.parts.scene.tweens.chain({
-      targets: icon,
-      tweens: [
-        {
-          x: plant.x,
-          y: plant.y,
-          duration: THEFT_FEEL.dropBackMs,
-          ease: 'Bounce.easeOut',
-          // The first touch of the plant raises a puff of dust (critic r1).
-          onUpdate: (tween) => {
-            if (landed || tween.progress < THEFT_FEEL.dropBackFirstTouch) return
-            landed = true
-            this.parts.dust(plant)
-            this.parts.crops.popAt(u, v)
-          },
-        },
-        { alpha: 0, duration: THEFT_FEEL.fadeMs, onComplete: () => icon.destroy() },
-      ],
-    })
-  }
-
   private worldIcon(itemId: string, at: { x: number; y: number }): Phaser.GameObjects.Image {
     return this.parts.scene.add
       .image(at.x, at.y, ICONS_KEY, iconFrame(this.parts.scene, itemId))
@@ -303,7 +304,8 @@ export class FarmThefts {
 
   private destroy(): void {
     this.chase.destroy()
-    for (const theft of this.shown.values()) theft.bar.destroy()
+    for (const theft of this.visible.values()) theft.bar.destroy()
+    this.visible.clear()
     this.shown.clear()
     this.stopLoop?.()
     this.stopLoop = undefined

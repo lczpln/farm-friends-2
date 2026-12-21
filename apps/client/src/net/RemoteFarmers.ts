@@ -1,4 +1,5 @@
-import { isFacing, tileToWorld, vec2, type FarmerView, type Facing, type Vec2 } from '@ff2/shared'
+import { THEFT_CYCLE, type TheftGesture } from '../constants/theft'
+import { facingOfTileDelta, isFacing, tileToWorld, vec2, type FarmerView, type Facing, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { Room } from '@colyseus/sdk'
 import { CHARACTER_CYCLE, type CharacterCycle } from '../constants/character'
@@ -66,6 +67,7 @@ export class RemoteFigure {
       farmGuest
         ? [
             ...REMOTE_FIGURE_CYCLES,
+            ...Object.values(THEFT_CYCLE),
             CHARACTER_CYCLE.sit,
             CHARACTER_CYCLE.climb,
             CHARACTER_CYCLE.hammock,
@@ -99,7 +101,7 @@ export class RemoteFigure {
     now: number,
     moving: boolean,
     abovePreview = false,
-    gesture?: CharacterCycle,
+    gesture?: CharacterCycle | TheftGesture,
     interior?: { scale: number; depth: number },
   ): void {
     const at = now - REMOTE_DELAY_MS
@@ -123,10 +125,14 @@ export class RemoteFigure {
     this.tile.x = x
     this.tile.y = y
     tileToWorld(x, y, this.world)
-    this.doll.play(
-      gesture ?? this.pose ?? (moving ? CHARACTER_CYCLE.walk : CHARACTER_CYCLE.idle),
-      this.ridingFacing ?? this.facing,
-    )
+    if (typeof gesture === 'object') {
+      this.doll.pose(gesture.cycle, facingOfTileDelta(gesture.x - x, gesture.y - y, this.facing), gesture.frame)
+    } else {
+      this.doll.play(
+        gesture ?? this.pose ?? (moving ? CHARACTER_CYCLE.walk : CHARACTER_CYCLE.idle),
+        this.ridingFacing ?? this.facing,
+      )
+    }
     const sprite = this.doll.sprite
     const floorY = this.world.y
     if (interior) {
@@ -234,6 +240,16 @@ export class RemoteFigure {
     return this.doll.sprite
   }
 
+  /** The next draw places the chip back at its usual height when the obstacle goes away. */
+  liftNameOver(bounds: Phaser.Geom.Rectangle): void {
+    const chip = this.nameBounds()
+    if (chip.right < bounds.left || chip.left > bounds.right || chip.bottom < bounds.top || chip.top > bounds.bottom)
+      return
+    const lift = chip.bottom - bounds.top
+    this.name.y -= lift
+    this.chip.y -= lift
+  }
+
   /** Where the name chip is (world px). */
   nameBounds(): Phaser.Geom.Rectangle {
     return this.chip.getBounds()
@@ -256,6 +272,7 @@ export class RemoteFarmers {
     /** How players come and go while the map is on screen; without it they appear and vanish at once. */
     private readonly comings?: FigureComings,
     private readonly onFarm = false,
+    private readonly theftOf?: (id: string) => TheftGesture | undefined,
   ) {}
 
   update(now = performance.now(), abovePreview = false, interior?: { scale: number; depth: number }): void {
@@ -272,7 +289,8 @@ export class RemoteFarmers {
         this.farmers.set(sessionId, farmer)
         if (this.seeded) this.comings?.arrive(farmer)
       } else farmer.take(view, now)
-      farmer.draw(now, view.moving, abovePreview, undefined, interior)
+      const gesture = view.moving ? undefined : this.theftOf?.(sessionId)
+      farmer.draw(now, view.moving, abovePreview, gesture, interior)
     })
     for (const [sessionId, farmer] of this.farmers) {
       if (this.present.has(sessionId)) continue
@@ -292,6 +310,12 @@ export class RemoteFarmers {
 
   get count(): number {
     return this.farmers.size
+  }
+
+  /** Keep the bar clear even when a bystander's name reaches over the plot. */
+  liftNames(bounds: Phaser.Geom.Rectangle, id: string): number | undefined {
+    for (const farmer of this.farmers.values()) farmer.liftNameOver(bounds)
+    return this.farmers.get(id)?.nameBounds().top
   }
 
   /** Where the other players' name chips are (world px): place labels hide under them. */

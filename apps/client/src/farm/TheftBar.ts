@@ -1,47 +1,43 @@
 import Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
-import { ICONS_KEY } from '../constants/entry'
 import { BUBBLE_FEEL } from '../constants/interaction'
 import { THEFT_BAR, THEFT_FEEL } from '../constants/theft'
-import { iconFrame } from '../ui/icons'
-import { drawPaperBar } from '../ui/kit/paperBar'
+import { HUD_SCENE } from '../constants/entryArt'
+import { FramedProgressBar } from '../ui/kit/FramedProgressBar'
 
-/** Draw order: over the other players' names, under the bubbles (paper, so the night's tint stays off it). */
+/** Draw order: over the other players' names, under the bubbles. */
 const BAR_DEPTH = DEPTH.names + 1
 
-/**
- * The paper bar over a thief while they take from a plot (#191): an ink-rimmed paper strip whose gold fill grows over
- * THEFT_BAR.fillMs, the crop's icon at its left. Drawn in the world (`at` is its middle), so it stays put as the camera pans. The
- * bar is two halves, so a caught theft can snap it in two.
- */
+/** Framed progress over the action. */
 export class TheftBar {
+  /** Stable footprint at full scale, even while the frame is springing in. */
+  readonly bounds: Phaser.Geom.Rectangle
   private readonly root: Phaser.GameObjects.Container
-  private readonly halves: [Phaser.GameObjects.Graphics, Phaser.GameObjects.Graphics]
-  private readonly icon: Phaser.GameObjects.Image
+  private readonly bar: FramedProgressBar
   private readonly startedAt: number
   private ended = false
 
   constructor(
     private readonly scene: Phaser.Scene,
-    at: { x: number; y: number },
-    iconId: string,
+    above: { x: number; y: number },
   ) {
     this.startedAt = scene.time.now
-    const left = scene.add.graphics()
-    const right = scene.add.graphics()
-    this.halves = [left, right]
-    const iconX = -THEFT_BAR.width / 2 - THEFT_BAR.iconGap
-    this.icon = scene.add
-      .image(iconX, 0, ICONS_KEY, iconFrame(scene, iconId))
-      .setOrigin(1, 0.5)
-      .setScale(THEFT_BAR.iconScale)
-    this.root = scene.add
-      .container(Math.round(at.x), Math.round(at.y), [left, right, this.icon])
-      .setDepth(BAR_DEPTH)
-      .setScale(0.4)
-      .setAlpha(0)
+    this.bar = new FramedProgressBar(scene, 0, 0, HUD_SCENE.progress, HUD_SCENE.progressFill).tintFill(
+      THEFT_BAR.colours.fillTop,
+      THEFT_BAR.colours.fillBottom,
+    )
+    const { width, height } = this.bar
+    const x = Math.round(above.x)
+    const y = Math.round(above.y - THEFT_BAR.gap - height / 2)
+    this.bounds = new Phaser.Geom.Rectangle(x - width / 2, y - height / 2, width, height)
+    Phaser.Geom.Rectangle.Inflate(this.bounds, THEFT_BAR.gap, THEFT_BAR.gap)
+    this.root = scene.add.container(x, y, [this.bar]).setDepth(BAR_DEPTH).setScale(0.4).setAlpha(0)
     scene.tweens.add({ targets: this.root, scale: 1, alpha: 1, duration: THEFT_FEEL.appearMs, ease: 'Back.easeOut' })
     this.draw(0)
+  }
+
+  get visible(): boolean {
+    return this.root.active
   }
 
   /** The share filled now (0-1). */
@@ -52,11 +48,6 @@ export class TheftBar {
   /** Each frame while it fills. */
   update(): void {
     if (!this.ended) this.draw(this.share)
-  }
-
-  /** Where the crop's icon sits (world px): the loot starts there. */
-  get iconPoint(): { x: number; y: number } {
-    return { x: this.root.x + this.icon.x - this.icon.displayWidth / 2, y: this.root.y }
   }
 
   /** Full: it swells a little and fades. */
@@ -76,25 +67,26 @@ export class TheftBar {
   /** Caught: a paper flash and specks snap out of its middle, the halves tip away and drop. */
   break(): void {
     this.end()
-    this.snap()
-    this.halves.forEach((half, index) => {
-      const away = index === 0 ? -1 : 1
+    const { width, height, track } = this.bar
+    this.bar.setVisible(false)
+    for (const away of [-1, 1]) {
+      const half = this.scene.add
+        .image(0, 0, track.texture.key)
+        .setTint(THEFT_BAR.colours.frame)
+        .setCrop(away < 0 ? 0 : width / 2, 0, width / 2, height)
+      this.root.add(half)
       this.scene.tweens.add({
         targets: half,
         angle: Phaser.Math.RadToDeg(THEFT_FEEL.breakTurn) * away,
         y: THEFT_FEEL.breakDrop,
-        x: away * THEFT_BAR.rim * 2,
+        x: away * THEFT_BAR.splitGap,
         alpha: 0,
         duration: THEFT_FEEL.breakMs,
         ease: 'Quad.easeIn',
+        onComplete: away > 0 ? () => this.root.destroy() : undefined,
       })
-    })
-    this.scene.tweens.add({
-      targets: this.icon,
-      alpha: 0,
-      duration: THEFT_FEEL.breakMs,
-      onComplete: () => this.root.destroy(),
-    })
+    }
+    this.snap()
   }
 
   /** Stopped (the thief walked off or left): it fades. */
@@ -115,8 +107,8 @@ export class TheftBar {
 
   /** The snap's flash (two frames of light paper over the bar) and its paper specks. */
   private snap(): void {
-    const { width, height, colours } = THEFT_BAR
-    const flash = this.scene.add.rectangle(0, 0, width, height, colours.paperLight)
+    const { width, height } = this.bar
+    const flash = this.scene.add.rectangle(0, 0, width, height, THEFT_BAR.colours.flash)
     this.root.add(flash)
     this.scene.tweens.add({ targets: flash, alpha: 0, duration: THEFT_FEEL.flashMs, onComplete: () => flash.destroy() })
     for (let i = 0; i < THEFT_FEEL.specks; i++) {
@@ -144,13 +136,10 @@ export class TheftBar {
     this.root.setScale(1).setAlpha(1)
   }
 
-  /** Both halves, split at the bar's middle, each drawn about the middle so it tips from there, filled to `share`. */
   private draw(share: number): void {
     const warn =
       share >= THEFT_BAR.warnFrom && share < 1 && Math.floor(this.scene.time.now / THEFT_BAR.warnBlinkMs) % 2 === 0
-    const rimColour = warn ? THEFT_BAR.colours.warn : THEFT_BAR.colours.ink
-    const [left, right] = this.halves
-    drawPaperBar(left, THEFT_BAR, share, rimColour, -Infinity, 0)
-    drawPaperBar(right, THEFT_BAR, share, rimColour, 0, Infinity)
+    this.bar.track.setTint(warn ? THEFT_BAR.colours.warn : THEFT_BAR.colours.frame)
+    this.bar.setProgress(share)
   }
 }

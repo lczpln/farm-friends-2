@@ -4,7 +4,7 @@ import { BUBBLE_PAPER_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
 import { ICONS_KEY } from '../constants/entry'
 import { BUBBLE_RADIUS, BUBBLE_RISKY } from '../constants/interaction'
-import { THEFT_ICON } from '../constants/theft'
+import { THEFT_BAR, THEFT_ICON } from '../constants/theft'
 import { iconFrame } from '../ui/icons'
 import type { FarmTheftsParts } from './FarmThefts'
 
@@ -56,7 +56,7 @@ export class TheftChase {
     this.destination = undefined
     this.parts.stop()
   }
-  update() {
+  update(shown: ReadonlyMap<string, { ceiling: number }>) {
     const { scene, room, owner } = this.parts
     const state = room.state as View
     const sameArea = state.farmers?.get(room.sessionId)?.area === MAP_ID.farm
@@ -78,6 +78,11 @@ export class TheftChase {
       const point = this.parts.toScreen(foot)
       const x = owner ? Phaser.Math.Clamp(point.x, 26, width - 26) : point.x
       let y = point.y - THEFT_FACE_HEIGHT
+      const theft = shown.get(id)
+      if (theft) {
+        const top = point.y - (foot.y - theft.ceiling) * scene.cameras.main.zoom
+        y = Math.min(y, top - BUBBLE_RADIUS - THEFT_BAR.gap)
+      }
       if (owner) {
         y = Phaser.Math.Clamp(y, 120, height - 112)
         for (const other of placed)

@@ -12,6 +12,7 @@ import {
 } from '@ff2/shared'
 import Phaser from 'phaser'
 import { CHARACTER_CYCLE, WALK_CYCLE_FRAMES, type CharacterCycle, type CharacterLook } from '../constants/character'
+import type { TheftGesture } from '../constants/theft'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { PathWalker } from '../movement/PathWalker'
 import { depthOfFoot } from '../world/depth'
@@ -41,7 +42,8 @@ export class Player {
   private landed = false
   /** Footsteps landed since the farmer arrived (read by scripted checks). */
   stepsTaken = 0
-  /** The work cycle playing (a hoe swing...), or undefined: then the farmer idles or walks. */
+  private theft?: TheftGesture
+  /** A work cycle playing independently of movement (a hoe swing, for example). */
   private working: CharacterCycle | undefined
   private readonly world = vec2()
   private readonly moved = vec2()
@@ -156,11 +158,21 @@ export class Player {
     const dv = this.position.y - startV
     const walking = du !== 0 || dv !== 0
     this.moving = walking
-    if (walking) this.working = undefined
-    if (walking) this.facing = facingOfTileDelta(du, dv, this.facing)
+    if (walking) {
+      this.working = undefined
+      this.theft = undefined
+      this.facing = facingOfTileDelta(du, dv, this.facing)
+    }
     this.syncSprites(walking)
     this.landed = this.steps.update(walking ? this.doll.walkFrame() : undefined)
     if (this.landed) this.stepsTaken++
+  }
+
+  /** The server owns the theft. A step can release its pose before the stop notice arrives. */
+  setTheft(gesture?: TheftGesture): void {
+    this.theft = gesture
+    if (gesture) this.face(gesture.x, gesture.y)
+    else this.syncSprites(this.moving)
   }
 
   /** Plays a work cycle once, facing the way it faces now (call face() first); walking ends it. */
@@ -313,7 +325,8 @@ export class Player {
 
   private syncSprites(walking: boolean): void {
     tileToWorld(this.position.x, this.position.y, this.world)
-    if (!this.working) this.doll.play(walking ? CHARACTER_CYCLE.walk : CHARACTER_CYCLE.idle, this.facing)
+    if (this.theft) this.doll.pose(this.theft.cycle, this.facing, this.theft.frame)
+    else if (!this.working) this.doll.play(walking ? CHARACTER_CYCLE.walk : CHARACTER_CYCLE.idle, this.facing)
     this.placeSprite()
   }
 

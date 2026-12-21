@@ -440,7 +440,7 @@ export class FarmScene extends Phaser.Scene {
     this.look = new FarmWorldLook(this, this.map, this.ground, pieceImages, shadows, this.sky!)
     if (this.room) {
       const comings = new FigureComings(this, (u, v, scale) => this.workEffects.playAtPoint(EFFECT.dust, u, v, scale))
-      this.remoteFarmers = new RemoteFarmers(this, this.room, comings, true)
+      this.remoteFarmers = new RemoteFarmers(this, this.room, comings, true, (id) => this.thefts?.gestureOf(id))
       this.danilo = new DaniloOnFarm(this, this.room, {
         boxBottom: () => Math.min(this.ui.bag.buttonTop, this.ui.chip.top ?? Infinity) - NPC_TALK_OVER_BAG,
         play: (id, semitones) => this.ui.audio.play(id, semitones),
@@ -658,6 +658,8 @@ export class FarmScene extends Phaser.Scene {
     })
     this.thefts = this.room
       ? new FarmThefts({
+          liftNames: (bounds, id) => this.remoteFarmers?.liftNames(bounds, id),
+          localGesture: (gesture) => this.player.setTheft(gesture),
           doghouse: this.repairPieces.imageOf('casinha'),
           position: () => this.player.position,
           walk: (x, y) => this.walkTo(x, y),
@@ -678,10 +680,6 @@ export class FarmScene extends Phaser.Scene {
           toScreen: (world) => this.space.toScreen(world),
           footOf: (sessionId) =>
             sessionId === this.room?.sessionId ? this.player.sprite : this.remoteFarmers?.footOf(sessionId),
-          dust: (at) => {
-            const tile = worldToTile(at.x, at.y, { x: 0, y: 0 })
-            this.workEffects.playAtPoint(EFFECT.dust, tile.x, tile.y)
-          },
         })
       : undefined
     this.tour = session.canWork ? this.makeTour(session, pieceImages) : undefined
