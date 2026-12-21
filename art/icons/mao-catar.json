@@ -1,0 +1,58 @@
+{
+ "id": "mao-catar",
+ "label": "Catar",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "h": "@pele+2",
+   "k": "@pele+1",
+   "p": "@pele",
+   "s": "@pele-1",
+   "d": "@pele-2",
+   "t": "@madeira-escura",
+   "b": "@agua",
+   "B": "@agua+1",
+   "c": "@agua-1",
+   "w": "@algodao",
+   "W": "@algodao+1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".....BBBBBBB....................",
+   "....BBBBBBBBb...................",
+   "...BBBBBBBBbww..................",
+   "..BBBBBBbbbwwW..................",
+   "..BBBBbbbbwwWkkkkkkkk...........",
+   "..BBBbbbbwwWhhhhhkkkkkk.........",
+   "..BBbbbbwwWhhkkkkkkkkkkkk.......",
+   "..BbbbbwwWhkkkkkkkkkkkkppp......",
+   "..bbbbwwWhkkkkkkkkppkkkkppp.....",
+   "..bbbcwwhkkkkkkkkpppppkkpppp....",
+   "..bccwwhkkkkkkkkpppsssppppppp...",
+   "...ccwwkkkpppppppsstddsspsppp...",
+   "....cwwkpppppppsstdpppsdspsps...",
+   ".....wppppssssstdpspppsdpspss...",
+   "......ppssssttttsspsppsdpspst...",
+   "......kppss.....dtssppsdssts....",
+   "......kppps......ttpppsdtss.....",
+   "......kkpps.......spppsdtt......",
+   "......hkkpps.....skkppsd........",
+   ".......hkkpp....khkkpps.........",
+   "........kkps....kkppss..........",
+   ".........ss......sss............",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

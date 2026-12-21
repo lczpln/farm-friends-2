@@ -1,0 +1,53 @@
+{
+ "id": "zona-sitio-pequi",
+ "label": "Pequi",
+ "groups": [],
+ "defaults": {},
+ "parts": [
+  {
+   "id": "coleta",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "H": "@milho+2",
+     "Y": "@milho",
+     "O": "@laranja",
+     "o": "@laranja-1",
+     "g": "@grama+1",
+     "G": "@grama",
+     "L": "@folha",
+     "l": "@folha-1",
+     "w": "@algodao",
+     "k": "@madeira-escura",
+     "K": "@contorno"
+    },
+    "rows": [
+     ".........KKKK..KK.........",
+     "........KggggKKkkKKKKKK...",
+     "........KLGGggkkKKgggggK..",
+     ".........KLLGGkKKggGGGK...",
+     "......KKKKKKlkkGGGLLLK....",
+     ".....KgggggggGGLLKKKK.....",
+     "....KggwwwwwwwwGLLK.......",
+     "....KgwwwYYYYwwwGLK.......",
+     "...KgwwYYHHYYYYwwGLK......",
+     "..KgGwYHHYYYYYYOwGLK......",
+     "..KgGwYYYYYYYYOOwGLK......",
+     "..KgGwwYYYYYYOOwwGLK......",
+     "..KgGGwwYOOOOOwwGLlK......",
+     "...KGGGwwoooowwGLLlK......",
+     "....KGGGGGGGGGLLLlK.......",
+     "....KLLGGGGGGLLLllK.......",
+     ".....KLLLLLLLLlllK........",
+     "......KKlllllllKK.........",
+     "........KKKKKKK..........."
+    ]
+   }
+  }
+ ]
+}

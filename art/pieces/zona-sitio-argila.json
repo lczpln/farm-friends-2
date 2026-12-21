@@ -1,0 +1,53 @@
+{
+ "id": "zona-sitio-argila",
+ "label": "Argila",
+ "groups": [],
+ "defaults": {},
+ "parts": [
+  {
+   "id": "coleta",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "h": "@janela+1",
+     "H": "@laranja+1",
+     "o": "@laranja-1",
+     "O": "@madeira+1",
+     "r": "@tijolo+1",
+     "s": "@tijolo",
+     "t": "@tijolo-1",
+     "d": "@tijolo-3",
+     "k": "@madeira-escura-4",
+     "K": "@contorno"
+    },
+    "rows": [
+     "............KKKKK...........",
+     ".........KKKoooooKKK........",
+     ".......KKooHHHoooOOOKK......",
+     "......KoHooOOOOOOoooorK.....",
+     "......KOOOrrrroooorrsrK.....",
+     "......KrrrooHHHrrrssstK.....",
+     "......KrrrrOOOrrssstttK.....",
+     "......KrrOrrstrstttdddKK....",
+     "....KKoorrsstttdddkkkooOK...",
+     "..KKooHHooorkdddkddoHoooOK..",
+     ".KoHHoooOOOOOOrdooOOOrrrstK.",
+     ".KoOOOrrOOOooodrrrrossstttK.",
+     ".KorrOOOooooootdsossstttddK.",
+     ".KOrroHHrrrrrrskdssstdddddK.",
+     ".KrOOOoOOrrssstkttttdddkkK..",
+     ".KsrrrOrrssssstdkddddkkKK...",
+     ".KtrrrssssttttttdkkkKKK.....",
+     "..KKKddttdddddkkKKKK........",
+     ".....KKddddkkkKK............",
+     ".......KKKKKKK.............."
+    ]
+   }
+  }
+ ]
+}

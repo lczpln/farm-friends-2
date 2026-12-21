@@ -80,21 +80,6 @@ function areia(): Canvas {
   return c
 }
 
-function argila(): Canvas {
-  const c = canvas()
-  tiltedBall(c, 16, 18, 13, 8.5, -0.1, 'tijolo', { base: 0, range: 2, glint: ['tijolo', 3] })
-  // finger presses: hollows lit on their lower right
-  for (const [x, y] of [
-    [10, 15],
-    [16, 13],
-    [21, 17],
-  ] as const) {
-    tiltedBall(c, x, y, 2.5, 1.8, 0.3, 'tijolo', { base: -1, range: 1, dither: false })
-    put(c, x + 1, y + 1, 'tijolo', 1)
-  }
-  return c
-}
-
 /** An ingot: a trapezoid block, wider at the base, lit on its top. */
 function ingot(c: Canvas, x: number, y: number, family: string): void {
   const top: Pt[] = [
@@ -907,7 +892,7 @@ export const ICONS: readonly Icon[] = [
   ['la', 'Lã', la],
   ['madeira', 'Madeira', madeira],
   ['pedra', 'Pedra', pedra],
-  ['argila', 'Argila', argila],
+  // Argila is authored directly in art/icons alongside the other forage icons.
   ['areia', 'Areia', areia],
   ['calcario', 'Calcário', calcario],
   ['minerio-de-ferro', 'Minério de ferro', minerioDeFerro],

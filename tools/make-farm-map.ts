@@ -21,6 +21,8 @@ import {
   COOP_SIZES,
   DEFAULT_SPAWN,
   FARM_MAP_FILE,
+  FORAGE,
+  forageFrame,
   GROUND_TERRAIN,
   INTERIOR_MAP,
   MAP_ID,
@@ -486,6 +488,26 @@ const BANKS: readonly [number, number][] = [
   [2, 8.4],
 ]
 
+/** A pair on each farm, at the edge of a grove or on the near bank. Same two-day return as twigs. */
+const FINDS: Record<FarmMapFile, Placed[]> = {
+  [FARM_MAP_FILE.plain]: [
+    [FORAGE.campo, 6.5, 21.5],
+    [FORAGE.campo, 27.5, 17.5],
+  ],
+  [FARM_MAP_FILE.mountain]: [
+    [FORAGE.serra, 4.5, 15.5],
+    [FORAGE.serra, 32.5, 13.5],
+  ],
+  [FARM_MAP_FILE.forest]: [
+    [FORAGE.mata, 4.5, 15.5],
+    [FORAGE.mata, 5.5, 28.5],
+  ],
+  [FARM_MAP_FILE.river]: [
+    [FORAGE.rio, 9.5, 20.5],
+    [FORAGE.rio, 9.5, 29.5],
+  ],
+}
+
 /**
  * Writes one farm map. Piece ids are kept: the doc keys wild things by them, so a piece standing today keeps its place
  * in the list and new pieces (the repairs') go last.
@@ -531,6 +553,7 @@ function writeMap(file: FarmMapFile, water: readonly [number, number][]): void {
       { scenery: true },
     )
   }
+  map.addPieces(FINDS[file].map(([id, u, v]) => [forageFrame(id), u, v]))
   map.write(`${file}.tmj`)
 }
 
