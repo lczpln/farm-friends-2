@@ -50,7 +50,7 @@ describe('the carpentry rows (#273)', () => {
     expect(entry()?.mystery).toBeUndefined()
     expect(shop.detailsOf?.(entry()!, 1)).toEqual([
       [{ icon: 'lenha' }, { text: '60', warn: false }, { icon: 'pedra' }, { text: '40', warn: false }],
-      ['4 h'],
+      [{ icon: 'relogio' }, '4 h'],
       ['CONFIRME NA FAZENDA'],
     ])
     shop.actionOf?.(entry()!)?.run?.(1, { x: 0, y: 0 })

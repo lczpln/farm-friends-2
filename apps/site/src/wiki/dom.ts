@@ -56,3 +56,7 @@ export function coinify(root: ParentNode): void {
     text.replaceWith(...parts.filter((part): part is Node | string => Boolean(part)))
   }
 }
+
+export function durationLabel(value: string): HTMLSpanElement {
+  return el('span', { class: 'wk-duration' }, icon('relogio'), value)
+}

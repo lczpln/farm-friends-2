@@ -1,6 +1,6 @@
 /** "Culturas": one card per crop, read from the crop ladder, with the sort buttons and the watering table. */
 import { PERCENT, MAX_WATER_DROPS, SEARCH_ATTR, SECTION, WATER_DROPS } from '../constants'
-import { el, icon } from '../dom'
+import { el, icon, durationLabel } from '../dom'
 import { duration, number, percent, reis } from '../format'
 import { cropCards, sortCrops, wateringFacts, type CropCard, type CropOrder } from '../model/crops'
 import { CROP_STAT, SECTION_TEXT, SEEDS, SORT_GROUP, SORT_LABEL, WATERING, WATER_LABEL } from '../texts'
@@ -10,7 +10,7 @@ import { CROPS, STARTER_SEEDS, STARTING_REIS } from '@ff2/shared'
 
 const ORDERS: readonly CropOrder[] = ['level', 'hour', 'harvest']
 
-function stat(label: string, value: string): HTMLElement {
+function stat(label: string, value: string | HTMLElement): HTMLElement {
   return el('div', {}, el('small', {}, label), el('strong', {}, value))
 }
 
@@ -32,7 +32,7 @@ function card(crop: CropCard, bestPerHour: number): HTMLElement {
     el(
       'div',
       { class: 'wk-stats' },
-      stat(CROP_STAT.grow, duration(crop.growMs)),
+      stat(CROP_STAT.grow, durationLabel(duration(crop.growMs))),
       stat(CROP_STAT.seed, reis(crop.seedPrice)),
       stat(CROP_STAT.sell, reis(crop.sellPrice)),
       stat(CROP_STAT.units, number(crop.units)),

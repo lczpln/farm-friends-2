@@ -1,3 +1,6 @@
+import { DURATION_ICON, isDurationCaption } from '../ui/duration'
+import { ICONS_KEY } from '../constants/entry'
+import { iconFrame } from '../ui/icons'
 import {
   atDensity,
   BUILD_ID,
@@ -59,7 +62,7 @@ interface SiteParts extends BuilderParts {
   playerId: string
   now: () => number
   impact: (at: Vec2) => void
-  say: (text: string) => void
+  say: (text: string, iconId?: string) => void
   approach: (at: Vec2, arrived: () => void) => void
 }
 
@@ -242,7 +245,8 @@ export class WorkSite {
   chooseBuild(id?: number) {
     if (!this.buildCaption(id)) return
     if (!this.parts.visitor) {
-      this.parts.say(this.timeCaption(this.job!))
+      const caption = this.timeCaption(this.job!)
+      this.parts.say(caption, isDurationCaption(caption) ? DURATION_ICON : undefined)
       return
     }
     this.help()
@@ -291,16 +295,24 @@ export class WorkSite {
     if (answer.startedAt !== this.job?.startedAt || !this.site || !this.bar) return
     impact(this.site)
     const saved = '-' + JOB_HELP_MINUTES + ' min'
-    say(answer.name + ' ajudou na obra! ' + saved)
+    say(answer.name + ' ajudou na obra! ' + saved, DURATION_ICON)
     const label = scene.add
       .bitmapText(this.bar.x, this.bar.y - SITE.gap, HUD_FONT_KEY, saved)
       .setDepth(DEPTH.names + 2)
       .setOrigin(0.5, 1)
+    const clock = scene.add
+      .image(label.x - label.width / 2 - 2, label.y, ICONS_KEY, iconFrame(scene, DURATION_ICON))
+      .setOrigin(1, 1)
+      .setDisplaySize(label.height, label.height)
+      .setDepth(DEPTH.names + 2)
     scene.tweens.add({
-      targets: label,
+      targets: [label, clock],
       y: label.y - SITE.rise,
       duration: SITE.riseMs,
-      onComplete: () => label.destroy(),
+      onComplete: () => {
+        label.destroy()
+        clock.destroy()
+      },
     })
     const tio = this.builder && !this.builder.gone ? this.builder.figure : this.tio
     if (tio) {

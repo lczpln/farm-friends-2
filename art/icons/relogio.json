@@ -1,0 +1,50 @@
+{
+ "id": "relogio",
+ "label": "Duração",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "r": "@madeira",
+   "w": "@janela+1",
+   "k": "@cabelo"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "............rrrrrrrr............",
+   "..........rrrrrrrrrrrr..........",
+   "........rrrrrrrrrrrrrrrr........",
+   ".......rrrrwwwwwwwwwwrrrr.......",
+   "......rrrrwwwwwwwwwwwwrrrr......",
+   ".....rrrwwwwwwkkkkwwwwwwrrr.....",
+   "....rrrwwwwwwwkkkkwwwwwwwrrr....",
+   "....rrrwwwwwwwkkkkwwwwwwwrrr....",
+   "...rrrwwwwwwwwkkkkwwwwwwwwrrr...",
+   "...rrwwwwwwwwwkkkkwwwwwwwwwrr...",
+   "..rrrwwwwwwwwwkkkkwwwwwwwwwrrr..",
+   "..rrrwwwwwwwwwkkkkwwwwwwwwwrrr..",
+   "..rrrwwwwwwwwwkkkkkkkkkkwwwrrr..",
+   "..rrrwwwwwwwwwkkkkkkkkkkwwwrrr..",
+   "..rrrwwwwwwwwwkkkkkkkkkkwwwrrr..",
+   "..rrrwwwwwwwwwwwkkkkkkkkwwwrrr..",
+   "..rrrwwwwwwwwwwwwwwwwwwwwwwrrr..",
+   "..rrrwwwwwwwwwwwwwwwwwwwwwwrrr..",
+   "...rrwwwwwwwwwwwwwwwwwwwwwwrr...",
+   "...rrrwwwwwwwwwwwwwwwwwwwwrrr...",
+   "....rrrwwwwwwwwwwwwwwwwwwrrr....",
+   "....rrrwwwwwwwwwwwwwwwwwwrrr....",
+   ".....rrrwwwwwwwwwwwwwwwwrrr.....",
+   "......rrrrwwwwwwwwwwwwrrrr......",
+   ".......rrrrwwwwwwwwwwrrrr.......",
+   "........rrrrrrrrrrrrrrrr........",
+   "..........rrrrrrrrrrrr..........",
+   "............rrrrrrrr............",
+   "................................",
+   "................................"
+  ]
+ }
+}

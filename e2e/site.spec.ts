@@ -105,6 +105,11 @@ test('the wiki links to the full XP table, navigates subjects and searches acros
   }
   await page.locator('#indice a[href="#culturas"]').click()
   await expect(page.locator('#culturas')).toBeVisible()
+  for (const section of ['culturas', 'carpintaria']) {
+    const labels = page.locator('#' + section + ' .wk-duration')
+    await expect(labels.first()).toHaveText(/\d+ (?:min|h|dia)/)
+    await expect(labels.locator('[data-icone="relogio"][aria-hidden="true"]')).toHaveCount(await labels.count())
+  }
   await expect(menu).toHaveAttribute('aria-expanded', 'false')
   await expect(table).toBeHidden()
   await page.goBack()

@@ -1,3 +1,4 @@
+import { DURATION_ICON } from '../ui/duration'
 import { machineActions } from '../edit/machineActions'
 import type { Workbench } from './Workbench'
 import type { FarmInterior } from './FarmInterior'
@@ -373,7 +374,7 @@ export class FarmTouch {
     else if (bench && choice.action === ACTION.workbench && this.lastTapped) {
       const target = this.lastTapped
       if (choice.machine) bench.inspect(choice.machine)
-      else if (bench.countdown) p.toast.show(bench.countdown, 'desbloqueio-bancada')
+      else if (bench.countdown) p.toast.show(bench.countdown, DURATION_ICON)
       else bench.approach(p.walkTo, () => bench.showRecipes(target, p.bubbles))
     } else if (choice.action === ACTION.plant) this.openSeedArc()
     else if (choice.action === ACTION.walk) p.walkTo(choice.tile.x, choice.tile.y)

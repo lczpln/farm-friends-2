@@ -1,3 +1,4 @@
+import { duration } from './format'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import {
@@ -219,4 +220,9 @@ describe('search', () => {
     expect(matchesWords('semente de milho', words('milho trigo'))).toBe(false)
     expect(words('   ')).toEqual([])
   })
+})
+
+it('keeps the readable duration text for both hour and multi-day clocks', () => {
+  expect(duration(2 * HOUR_MS)).toBe('2 h')
+  expect(duration(48 * HOUR_MS)).toBe('2 dias')
 })

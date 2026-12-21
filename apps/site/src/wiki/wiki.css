@@ -802,3 +802,15 @@ tr:last-child td {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.wk-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.wk-duration .icone {
+  --icone-k: 0.5;
+  flex: none;
+}

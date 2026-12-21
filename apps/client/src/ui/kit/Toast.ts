@@ -1,3 +1,4 @@
+import { DURATION_ICON } from '../duration'
 import type Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
 import { NOTICE_SCENE } from '../../constants/entryArt'
@@ -114,9 +115,10 @@ export class Toast {
     const left = Math.round((this.scene.scale.width - width) / 2)
     this.frame.place(left - border, this.top, width + 2 * border, height + 2 * border)
     this.panel.place(left, top, width, height)
-    this.text.setPosition(left + padding, Math.round(top + (height - this.text.height) / 2))
+    const before = iconId === DURATION_ICON
+    this.text.setPosition(left + padding + (before ? iconWidth : 0), Math.round(top + (height - this.text.height) / 2))
     this.icon.setPosition(
-      left + padding + textWidth + PAPER_LABEL.iconGap,
+      left + padding + (before ? 0 : textWidth + PAPER_LABEL.iconGap),
       Math.round(top + (height - PAPER_LABEL.iconSize) / 2),
     )
     this.setVisible(true, iconId !== undefined)

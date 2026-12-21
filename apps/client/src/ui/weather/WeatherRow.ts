@@ -1,3 +1,4 @@
+import { DURATION_ICON, isDurationCaption } from '../duration'
 import type Phaser from 'phaser'
 import type { WeatherInstrument } from '@ff2/shared'
 import { ICONS_KEY } from '../../constants/entry'
@@ -17,6 +18,7 @@ const LOCK_ICON = 'cadeado'
  */
 export class WeatherRow {
   private readonly icon: Phaser.GameObjects.Image
+  private readonly clock: Phaser.GameObjects.Image
   private readonly lock: Phaser.GameObjects.Image
   private readonly labels: Phaser.GameObjects.BitmapText[]
   private readonly values: Phaser.GameObjects.BitmapText[]
@@ -29,6 +31,12 @@ export class WeatherRow {
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(depth)
+    this.clock = scene.add
+      .image(0, 0, ICONS_KEY, iconFrame(scene, DURATION_ICON))
+      .setOrigin(1, 0.5)
+      .setScrollFactor(0)
+      .setDepth(depth)
+      .setVisible(false)
     this.lock = scene.add
       .image(0, 0, ICONS_KEY, iconFrame(scene, LOCK_ICON))
       .setOrigin(1, 0.5)
@@ -56,6 +64,7 @@ export class WeatherRow {
 
   setVisible(visible: boolean): void {
     for (const part of this.parts()) part.setVisible(visible)
+    this.clock.setVisible(visible && this.values.some((v) => isDurationCaption(v.text)))
     this.lock.setVisible(visible && this.line?.locked === true)
   }
 
@@ -76,6 +85,11 @@ export class WeatherRow {
       const textTop = lineMiddle - Math.round(label.height / 2)
       label.setPosition(textLeft, textTop).setAlpha(alpha * (locked ? labelAlpha : 1))
       value.setPosition(right - value.width, textTop).setAlpha(alpha)
+      if (isDurationCaption(value.text))
+        this.clock
+          .setPosition(value.x - 2, lineMiddle)
+          .setDisplaySize(value.height, value.height)
+          .setAlpha(alpha)
       if (index === 0) this.lock.setPosition(value.x - WEATHER_PANEL.gap, lineMiddle)
       lineMiddle += WEATHER_PANEL.line
     })
