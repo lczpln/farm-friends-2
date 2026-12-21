@@ -47,6 +47,8 @@ function staticOptions(root: string, prefix: string, decorateReply: boolean) {
     cacheControl: false,
     setHeaders: (reply: FastifyReply, path: string) => {
       reply.header('cache-control', isHashed(root, path) ? HASHED_CACHE : REVALIDATE_CACHE)
+      // Tiled JSON extensions otherwise default to octet-stream and miss proxy compression.
+      if (path.endsWith('.tmj') || path.endsWith('.tsj')) reply.header('content-type', 'application/json')
     },
   }
 }

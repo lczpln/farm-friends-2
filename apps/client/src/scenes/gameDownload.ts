@@ -1,5 +1,9 @@
+import Phaser from 'phaser'
 import versions, { revision } from 'virtual:asset-versions'
+import type { SoundManifest } from '../audio/soundManifest'
+import type { AssetPack } from '../entities/characterPack'
 import { syncAssets } from './assetCache'
+import { downloadVersions } from './downloadVersions'
 
 // E2E and perf use disposable browser contexts. Load the assets they actually visit
 // without installing a worker and downloading the full game for every fresh player.
@@ -60,8 +64,19 @@ export function missingStartupFiles(failed: boolean): boolean {
   return true
 }
 
-export async function downloadGame(progress: (share: number) => void): Promise<void> {
+export async function downloadGame(
+  game: Phaser.Game,
+  pack: AssetPack,
+  audio: SoundManifest,
+  progress: (share: number) => void,
+): Promise<void> {
   if (!cacheEnabled) return
+  const wanted = downloadVersions(
+    versions,
+    pack,
+    audio,
+    (urls) => Phaser.Loader.FileTypes.AudioFile.getAudioURL(game, urls)?.url,
+  )
   while (true) {
     try {
       const worker = await (registration ??= register())
@@ -70,7 +85,7 @@ export async function downloadGame(progress: (share: number) => void): Promise<v
         throw new Error('Service worker unavailable')
       }
       const name = 'ff2-assets:' + worker.scope
-      const sync = async () => syncAssets(await caches.open(name), worker.scope, versions, progress, canPrune)
+      const sync = async () => syncAssets(await caches.open(name), worker.scope, wanted, progress, canPrune)
       if (navigator.locks) await navigator.locks.request(name, sync)
       else await sync()
       return

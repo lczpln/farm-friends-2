@@ -35,8 +35,9 @@ import {
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
 import { GameAudio } from '../audio/GameAudio'
+import { villageSoundIds } from '../audio/sceneSounds'
 import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, VILLAGE_MAP_KEY } from '../constants/assets'
-import { BOARDED_MOUTH_SOUND, SOUND, VILLAGE_NPC_VOICE, VILLAGE_SOUNDS } from '../constants/audio'
+import { SOUND, VILLAGE_SOUNDS } from '../constants/audio'
 import { PlaceSoundscape } from '../audio/PlaceSoundscape'
 import { WeatherSounds } from '../audio/WeatherSounds'
 import { FARM_REFRESH_MS } from '../constants/farm'
@@ -134,31 +135,6 @@ import { ClosedHomes } from '../village/ClosedHomes'
 import { DEBUG_LIGHT_MINUTE, DEBUG_SKY } from '../debug/debugFlags'
 import { SkyWatch } from '../world/SkyWatch'
 import { Weather } from '../world/Weather'
-
-/** The interface sounds the village uses, besides its soundscape (constants/audio.ts VILLAGE_SOUNDS). */
-const VILLAGE_UI_SOUNDS = [
-  SOUND.anaGreeting,
-  SOUND.bubbles,
-  SOUND.tap,
-  SOUND.cat,
-  SOUND.sneeze,
-  SOUND.denied,
-  SOUND.open,
-  SOUND.close,
-  SOUND.mapReady,
-  SOUND.coin,
-  SOUND.sell,
-  SOUND.buy,
-  // Friends (#165): the sheet's answers and the notices from the room.
-  SOUND.confirm,
-  SOUND.itemIn,
-  SOUND.notification,
-  // The donation box (#174): a goal reached; the Golden Book (#175): a name written.
-  SOUND.levelUp,
-  SOUND.chapter,
-  // The order board (#194): an order delivered.
-  SOUND.mission,
-]
 
 /** What the room said on joining: the player's own doc and where they stand. */
 interface Arrival {
@@ -392,14 +368,7 @@ export class VillageScene extends Phaser.Scene {
     this.soundscape = new PlaceSoundscape(this, this.audio, VILLAGE_SOUNDS)
     this.weatherSounds = new WeatherSounds(this, this.audio, this.sky!)
     this.weather.onLightning(() => this.weatherSounds.thunder())
-    const voices = [...new Set(Object.values(VILLAGE_NPC_VOICE).map((voice) => voice.id))]
-    this.audio.load([
-      ...VILLAGE_UI_SOUNDS,
-      ...voices,
-      ...PlaceSoundscape.soundIds(VILLAGE_SOUNDS),
-      ...WeatherSounds.soundIds(),
-      BOARDED_MOUTH_SOUND,
-    ])
+    this.audio.load(villageSoundIds())
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
     this.gifts = new GiftFlow({
