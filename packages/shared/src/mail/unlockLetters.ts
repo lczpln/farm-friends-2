@@ -1,3 +1,4 @@
+import { WORKBENCH_BUILD } from '../constants/machines'
 import { BARN_BUILDS } from '../constants/barn'
 import { COOP_BUILDS } from '../constants/coop'
 import { BUILD_ID } from '../constants/builds'
@@ -23,11 +24,12 @@ function repairs(id: RepairId, ...steps: UnlockId[]): UnlockLetter[] {
   })
 }
 
-/** Only orders actually available in the village. The station, animals and machines await their shops. */
+/** Only orders actually available in the village. The workbench shares the coop’s first letter. */
 export const UNLOCK_LETTERS: readonly UnlockLetter[] = [
   { level: MINE_OPEN_LEVEL, from: VILLAGE_NPC.cida, unlock: UNLOCK.mina },
   ...TOOL_LETTERS.map(({ level, unlock }) => ({ level, from: VILLAGE_NPC.cida, unlock })),
   { level: COOP_BUILDS[BUILD_ID.coop4].nivel, from: VILLAGE_NPC.cedinho, unlock: UNLOCK.galinheiro },
+  { level: WORKBENCH_BUILD.nivel, from: VILLAGE_NPC.cedinho, unlock: UNLOCK.bancada },
   { level: COOP_BUILDS[BUILD_ID.coop8].nivel, from: VILLAGE_NPC.cedinho, unlock: UNLOCK.galinheiro8 },
   { level: COOP_BUILDS[BUILD_ID.silo].nivel, from: VILLAGE_NPC.cedinho, unlock: UNLOCK.silo },
   { level: COOP_BUILDS[BUILD_ID.coop12].nivel, from: VILLAGE_NPC.cedinho, unlock: UNLOCK.galinheiro12 },

@@ -125,6 +125,8 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   29: (doc) => ({ ...doc, fishing: { ...(doc.fishing as object), orders: [] } }),
   /** 30 -> 31: no unpaid construction plan waiting at the farm. */
   30: (doc) => ({ ...doc, buildPlan: null }),
+  /** 31 -> 32: no learned machine recipes or active crafts yet. */
+  31: (doc) => ({ ...doc, recipes: [], bench: null }),
 }
 
 /**

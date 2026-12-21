@@ -1,3 +1,4 @@
+import { craftMachine, collectMachine } from './machines'
 import { confirmBuild } from '../layout/construction'
 import { settleEnergy } from '../energy/energy'
 import { equipFishingGear } from '../fishing/gear'
@@ -234,6 +235,10 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return outcome(takeOutOfChest(ctx.doc, command.index, command.qty))
     case FARM_COMMAND.guardarIguais:
       return outcome(storeMatchingInChest(ctx.doc))
+    case FARM_COMMAND.construirMaquina:
+      return outcome(craftMachine(ctx.doc, command.machine, ctx.now))
+    case FARM_COMMAND.pegarMaquina:
+      return outcome(collectMachine(ctx.doc, ctx.now))
     case FARM_COMMAND.construir:
       return outcome(confirmBuild(ctx, command.what, command.position))
     case FARM_COMMAND.colocar:

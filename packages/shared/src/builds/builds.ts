@@ -35,7 +35,7 @@ export function startBuild(doc: PlayerDoc, what: BuildWhat, place: Build['place'
   return null
 }
 
-/** What a finished build changes on the farm. Builds with no state of their own yet (the workbench, #244) change nothing. */
+/** What a finished build changes on the farm. The placed workbench is usable once its build leaves the queue. */
 function applyBuild(doc: PlayerDoc, what: BuildWhat): void {
   if (typeof what !== 'string') {
     // The unlock of a repair level is switched on by the system it opens (#275, #276, #277, #192) from this level.

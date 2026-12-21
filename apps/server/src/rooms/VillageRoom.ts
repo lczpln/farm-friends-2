@@ -24,6 +24,9 @@ import {
   giveFirstCan,
   type FishingGearReply,
   isForgeTool,
+  isMachineId,
+  buyRecipe,
+  type RecipeResultReply,
   isSmeltableOre,
   isSmeltPlaceKind,
   smeltOre,
@@ -161,6 +164,20 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     this.onMessage(VILLAGE_MSG.readGoldenBook, (client) => this.onReadGoldenBook(client))
     this.onMessage(VILLAGE_MSG.readOrders, (client) => this.onReadOrders(client))
     this.onMessage(VILLAGE_MSG.deliverOrder, (client, message) => this.onDeliverOrder(client, message))
+    this.onMessage(VILLAGE_MSG.comprarReceita, (client, message) => {
+      const farmer = this.state.farmers.get(client.sessionId)
+      const doc = this.ownDoc(client)
+      if (!farmer || !doc || !isRecord(message) || !isMachineId(message.machine)) return
+      const now = this.deps.now()
+      const refusal = buyRecipe(doc, message.machine, now, this.npcs.isAtPost('cida', farmer, now))
+      if (!refusal) this.deps.store.markPlayerDirty(doc.id)
+      client.send(VILLAGE_MSG.recipeResult, {
+        machine: message.machine,
+        doc,
+        serverTime: now,
+        refusal: refusal ?? undefined,
+      } satisfies RecipeResultReply)
+    })
     this.onMessage(VILLAGE_MSG.forgeUpgrade, (client, message) => this.onForge(client, message, 'upgrade'))
     this.onMessage(VILLAGE_MSG.forgeOrder, (client, message) => this.onForge(client, message, 'order'))
     this.onMessage(VILLAGE_MSG.forgeSmelt, (client, message) => this.onSmelt(client, message))

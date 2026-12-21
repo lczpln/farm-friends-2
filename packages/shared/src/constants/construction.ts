@@ -1,10 +1,11 @@
+import { WORKBENCH_BUILD, WORKBENCH_FRAME } from './machines'
 import { BARN_BUILDS, BARN_FRAME } from './barn'
 import { COOP_BUILDS, COOP_FRAME } from './coop'
 import { BUILD_ID } from './builds'
 
 /** Tio's buildings that the player places in the farm editor. */
-export const PLACED_BUILDS = { ...COOP_BUILDS, ...BARN_BUILDS }
-export const BUILD_FRAME = { ...COOP_FRAME, ...BARN_FRAME }
+export const PLACED_BUILDS = { ...COOP_BUILDS, ...BARN_BUILDS, [BUILD_ID.workbench]: WORKBENCH_BUILD }
+export const BUILD_FRAME = { ...COOP_FRAME, ...BARN_FRAME, [BUILD_ID.workbench]: WORKBENCH_FRAME }
 export type PlacedBuildId = keyof typeof PLACED_BUILDS
 export const PREVIOUS_BUILD: Readonly<Partial<Record<PlacedBuildId, PlacedBuildId>>> = {
   [BUILD_ID.coop8]: BUILD_ID.coop4,

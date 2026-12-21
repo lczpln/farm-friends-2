@@ -41,7 +41,7 @@ export function completionLine(names: readonly string[]) {
 
 /** A reachable scaffold edge, preferring the front corner. */
 function edge({ map, gate }: BuilderParts, site: Vec2, job: Build) {
-  const front = job.what === BUILD_ID.silo ? 1.4 : 2.1
+  const front = job.what === BUILD_ID.silo || job.what === BUILD_ID.workbench ? 1.4 : 2.1
   const corners = isBarnBuildId(job.what) ? [1.17, 0, -1.17] : [-1.17, 0, 1.17]
   for (const dx of corners) {
     const point = { x: site.x + dx, y: site.y + front }
@@ -202,15 +202,17 @@ export class Builder {
         this.body.facing = 'down'
         const pt = buildingCentre(this.job.what, this.site)
         const title =
-          this.job.what === BUILD_ID.silo
-            ? 'Silo pronto'
-            : isBarnBuildId(this.job.what)
-              ? this.job.what === BUILD_ID.barn4
-                ? 'Celeiro pronto'
-                : 'Celeiro ampliado'
-              : this.job.what === BUILD_ID.coop4
-                ? 'Galinheiro pronto'
-                : 'Galinheiro ampliado'
+          this.job.what === BUILD_ID.workbench
+            ? 'Bancada pronta'
+            : this.job.what === BUILD_ID.silo
+              ? 'Silo pronto'
+              : isBarnBuildId(this.job.what)
+                ? this.job.what === BUILD_ID.barn4
+                  ? 'Celeiro pronto'
+                  : 'Celeiro ampliado'
+                : this.job.what === BUILD_ID.coop4
+                  ? 'Galinheiro pronto'
+                  : 'Galinheiro ampliado'
         this.seal = new PaperTag(this.p.scene, title, DEPTH.names + 2, 10, 6)
         this.seal.placeFoot(pt.x, pt.y - (isBarnBuildId(this.job.what) ? 232 : 170))
         this.seal.setAlpha(1)

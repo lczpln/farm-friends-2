@@ -1,3 +1,4 @@
+import { WORKBENCH_FRAME } from '../constants/machines'
 import { closestPointOfPolygon, isPointInPolygon } from '../collision/polygon'
 import {
   FARM_PIECE,
@@ -131,6 +132,9 @@ export function checkPlace(
     case FARM_COMMAND.readSmelt:
     case FARM_COMMAND.skipTour:
       return null
+    case FARM_COMMAND.construirMaquina:
+    case FARM_COMMAND.pegarMaquina:
+      return isNearPiece(map, farmer, WORKBENCH_FRAME, slack) ? null : PLACE_REFUSAL.tooFar
     case FARM_COMMAND.alimentar:
     case FARM_COMMAND.pegarOvo:
     case FARM_COMMAND.guardarNoSilo:

@@ -1,3 +1,4 @@
+import { MACHINES, MACHINE_IDS } from '../constants/machines'
 import { FISHING_SHOP, FISH, fishItemId, RODS, rodItemId } from '../fishing/catalogue'
 import { CROPS } from './crops'
 import { ORE_ITEM_IDS, ORE_ITEM_NAMES, ORE_SELL_PRICE } from '../mine/ores'
@@ -14,6 +15,7 @@ const cropsById = new Map<string, CropSheet>(CROPS.map((crop) => [crop.id, crop]
 const cropsBySeed = new Map<string, CropSheet>(CROPS.map((crop) => [crop.seedId, crop]))
 
 const items = new Map<string, ItemInfo>()
+for (const id of MACHINE_IDS) items.set(id, { id, kind: ITEM_KIND.machine, name: MACHINES[id].name, sellPrice: 0 })
 for (const crop of CROPS) {
   items.set(crop.id, { id: crop.id, kind: ITEM_KIND.crop, name: crop.name, cropId: crop.id, sellPrice: crop.sellPrice })
   items.set(crop.seedId, {

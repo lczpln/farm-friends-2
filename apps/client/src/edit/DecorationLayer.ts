@@ -5,7 +5,7 @@ import {
   isPlacedBuildId,
   BUILD_FRAME,
   type Build,
-  isDecorationId,
+  isPlaceableId,
   isBuildingFrame,
   PLACED_PIECE_FIRST_ID,
   placedMapPiece,
@@ -32,14 +32,14 @@ export function syncDecorations(
   owner: boolean,
 ) {
   const placed = layout.placed.filter(
-    (piece) => piece.map === MAP_ID.farm && (isDecorationId(piece.frame) || isBuildingFrame(piece.frame)),
+    (piece) => piece.map === MAP_ID.farm && (isPlaceableId(piece.frame) || isBuildingFrame(piece.frame)),
   )
   let changed = false
   for (let i = map.pieces.length - 1; i >= 0; i--) {
     const piece = map.pieces[i]!
     if (
       piece.id < PLACED_PIECE_FIRST_ID ||
-      (!isDecorationId(piece.piece) && !isBuildingFrame(piece.piece)) ||
+      (!isPlaceableId(piece.piece) && !isBuildingFrame(piece.piece)) ||
       placed.some((p) => p.id === piece.id && p.frame === piece.piece)
     )
       continue

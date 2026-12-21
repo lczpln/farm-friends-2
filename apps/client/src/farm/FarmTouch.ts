@@ -1,6 +1,8 @@
+import type { Workbench } from './Workbench'
 import type { FarmInterior } from './FarmInterior'
 import {
   countOf,
+  WORKBENCH_FRAME,
   rodOfDoc,
   isPointInPolygon,
   doorCentre,
@@ -131,6 +133,7 @@ export interface FarmTouchParts {
   /** The work area of the hoe and the can (#401): its pick and its outline. */
   area: () => AreaControl | undefined
   /** Lift an owner piece without walking to it. */
+  bench: () => Workbench | undefined
   move: (pieceId: number) => void
   storeDecoration: (pieceId: number) => void
   decorate: (id: number) => void
@@ -163,6 +166,7 @@ export class FarmTouch {
     if (p.mailbox()?.isOpen) return true
     return over.some(
       (o) =>
+        p.bench()?.owns(o) ||
         p.bubbles.owns(o) ||
         p.chip.owns(o) ||
         p.hud.owns(o) ||
@@ -220,7 +224,19 @@ export class FarmTouch {
     const painted = p.painter.tap(cell)
     if (painted === 'putDown') this.putToolAway()
     if (painted !== 'none') return
-    if (this.doubleTap.tap(cell, p.scene.time.now) && p.plots?.isRipe(cell.u, cell.v)) {
+    const double = this.doubleTap.tap(cell, p.scene.time.now)
+    const bench = p.bench()
+    if (
+      double &&
+      bench?.ready &&
+      this.lastTapped?.target === 'piece:' + WORKBENCH_FRAME &&
+      p.interactions.at(tile, over).target === this.lastTapped.target
+    ) {
+      p.bubbles.close()
+      bench.approach(p.walkTo, () => bench.collect())
+      return
+    }
+    if (double && p.plots?.isRipe(cell.u, cell.v)) {
       p.bubbles.close()
       p.workFlow.markCell(cell, ACTION.harvest)
       return
@@ -300,6 +316,11 @@ export class FarmTouch {
 
   /** A greyed-out bubble was tapped (Plantar with no seeds, Aumentar out of reach): it shook; the refusal's sound. */
   onBubbleRefused(choice: ChosenAction): void {
+    if (choice.machine) {
+      this.parts.bubbles.close()
+      this.parts.bench()?.inspect(choice.machine)
+      return
+    }
     if (this.lockedOnVisit(choice.action)) this.refuseOnVisit(choice.action)
     else if (choice.action === ACTION.growGarden) this.parts.gardenGate()?.refused()
     else {
@@ -328,7 +349,14 @@ export class FarmTouch {
     if (choice.action === ACTION.enter || choice.action === ACTION.knock) return p.interior?.walkThrough()
     if (choice.action === ACTION.move && choice.pieceId !== undefined) return p.move(choice.pieceId)
     p.audio.play(SOUND.tap)
-    if (choice.action === ACTION.plant) this.openSeedArc()
+    const bench = p.bench()
+    if (bench && choice.action === ACTION.takeMachine) bench.approach(p.walkTo, () => bench.collect())
+    else if (bench && choice.action === ACTION.workbench && this.lastTapped) {
+      const target = this.lastTapped
+      if (choice.machine) bench.inspect(choice.machine)
+      else if (bench.countdown) p.toast.show(bench.countdown, 'desbloqueio-bancada')
+      else bench.approach(p.walkTo, () => bench.showRecipes(target, p.bubbles))
+    } else if (choice.action === ACTION.plant) this.openSeedArc()
     else if (choice.action === ACTION.walk) p.walkTo(choice.tile.x, choice.tile.y)
     else if (choice.action === ACTION.drawWater) {
       p.sites.goToWell()
@@ -457,6 +485,17 @@ export class FarmTouch {
       // The garden is as big as it gets: the sign still offers moving the whole garden.
       return { ...target, actions: target.actions.filter((action) => action !== ACTION.growGarden) }
     }
+    const bench = this.parts.bench()
+    if (bench && target.target === 'piece:' + WORKBENCH_FRAME)
+      return {
+        ...target,
+        anchor: vec2(target.anchor.x, target.anchor.y - SITE.bubbleLift - (bench.countdown ? 14 : 0)),
+        actions: [
+          ...target.actions.filter((id) => id !== ACTION.move),
+          bench.ready ? ACTION.takeMachine : ACTION.workbench,
+          ACTION.move,
+        ],
+      }
     if (target.target === MAILBOX_TARGET) return this.mailboxTarget(target)
     return target.target === `zone:${ZONE_KIND.plot}` ? this.plotTarget(target, cell.u, cell.v) : target
   }
@@ -538,6 +577,10 @@ export class FarmTouch {
    */
   private actionExtras(target: Interactable): ActionExtras {
     const extras: ActionExtras = {}
+    if (target.actions.includes(ACTION.workbench))
+      extras[ACTION.workbench] = { caption: { text: this.parts.bench()?.countdown ? 'Em construção' : 'Construir' } }
+    if (target.actions.includes(ACTION.takeMachine))
+      extras[ACTION.takeMachine] = { caption: { text: 'Pegar' }, iconId: this.parts.store.doc.bench?.machine }
     if (target.actions.includes(ACTION.growGarden)) {
       const grow = this.parts.gardenGate()?.growBubble()
       if (grow) extras[ACTION.growGarden] = grow

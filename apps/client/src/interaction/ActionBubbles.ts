@@ -255,6 +255,12 @@ export class ActionBubbles {
     interactable.onSelection?.(true)
     this.options = options.slice(0, MAX_BUBBLES)
     layoutBubbles(interactable.anchor, this.options.length, this.centres)
+    // The workbench shows both machine names at once. Leave room for each paper label.
+    if (this.options[0]?.machine) {
+      const step = 104
+      for (let i = 0; i < this.options.length; i++)
+        this.centres[i]!.x = Math.round(interactable.anchor.x + (i - (this.options.length - 1) / 2) * step)
+    }
     this.keepOnScreen(this.options.length)
     this.outline.show(interactable.outline)
     this.bubbles.forEach((bubble, i) => {
@@ -478,7 +484,7 @@ export class ActionBubbles {
   /** Slides the whole arc so every bubble stays inside the camera's view (a tap near the screen's edge), below the top inset. */
   private keepOnScreen(count: number): void {
     const view = this.scene.cameras.main.worldView
-    const margin = BUBBLE_RADIUS + BUBBLE_SCREEN_MARGIN_PX
+    const margin = (this.options[0]?.machine ? 48 : BUBBLE_RADIUS) + BUBBLE_SCREEN_MARGIN_PX
     let dx = 0
     let dy = 0
     for (let i = 0; i < count; i++) {
@@ -504,6 +510,7 @@ export class ActionBubbles {
       action: option.action,
       tile: target.tile,
       seedId: option.seedId,
+      machine: option.machine,
       stop: option.stop,
     }
   }

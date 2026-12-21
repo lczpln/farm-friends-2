@@ -117,15 +117,17 @@ export class TioCarpentry {
         'cedinho',
         !reply.accepted
           ? 'Passe aqui na carpintaria pra gente acertar a obra.'
-          : isBarnBuildId(reply.doc.buildPlan)
-            ? reply.doc.buildPlan === BUILD_ID.barn4
-              ? 'Mostra pro tio onde você quer o celeiro.'
-              : 'Confirma lá na fazenda que o tio aumenta o celeiro.'
-            : reply.doc.buildPlan === BUILD_ID.coop4
-              ? 'Mostra pro tio onde você quer o galinheiro.'
-              : reply.doc.buildPlan === BUILD_ID.silo
-                ? 'Mostra pro tio onde você quer o silo.'
-                : 'Confirma lá na fazenda que o tio aumenta o galinheiro.',
+          : reply.doc.buildPlan === BUILD_ID.workbench
+            ? 'Mostra pro tio onde você quer a bancada.'
+            : isBarnBuildId(reply.doc.buildPlan)
+              ? reply.doc.buildPlan === BUILD_ID.barn4
+                ? 'Mostra pro tio onde você quer o celeiro.'
+                : 'Confirma lá na fazenda que o tio aumenta o celeiro.'
+              : reply.doc.buildPlan === BUILD_ID.coop4
+                ? 'Mostra pro tio onde você quer o galinheiro.'
+                : reply.doc.buildPlan === BUILD_ID.silo
+                  ? 'Mostra pro tio onde você quer o silo.'
+                  : 'Confirma lá na fazenda que o tio aumenta o galinheiro.',
       )
     })
     onRoomMessage<DecorationResultReply>(room, VILLAGE_MSG.decorationResult, (reply) => this.onPurchase(reply))

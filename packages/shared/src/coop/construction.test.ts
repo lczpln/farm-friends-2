@@ -120,8 +120,9 @@ describe.each([
   })
 })
 
-it('only accepts coop, silo and barn building orders', () => {
+it('only accepts coop, silo, workbench and barn building orders', () => {
+  expect(isPlacedBuildId(BUILD_ID.workbench)).toBe(true)
   expect(isPlacedBuildId(BUILD_ID.silo)).toBe(true)
   expect(isPlacedBuildId(BUILD_ID.barn4)).toBe(true)
-  for (const id of [BUILD_ID.workbench, 'constructor', null, {}]) expect(isPlacedBuildId(id)).toBe(false)
+  for (const id of ['unknown', 'constructor', null, {}]) expect(isPlacedBuildId(id)).toBe(false)
 })

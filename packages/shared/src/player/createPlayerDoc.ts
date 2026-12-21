@@ -61,6 +61,8 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     repairs: {},
     builds: [],
     buildPlan: null,
+    recipes: [],
+    bench: null,
     trail: { day: 0, ids: [] },
     steal: {
       protectedUntil: now + NEWBIE_STEAL_PROTECTION_DAYS * DAY_MS,

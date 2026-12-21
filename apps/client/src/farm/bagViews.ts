@@ -21,7 +21,8 @@ import {
   roomFor,
   cropOfSeed,
   MAP_ID,
-  type DecorationId,
+  type PlaceableId,
+  isPlaceableId,
   type ItemStack,
   type PlayerDoc,
   type PlayerCommand,
@@ -95,7 +96,7 @@ export interface FarmBagViews {
 }
 
 /** The same Bolsa in every scene. Decorations stay visible outside their season and never quote a sale price. */
-export type PlaceAction = (id: DecorationId) => BagAction
+export type PlaceAction = (id: PlaceableId) => BagAction
 export function createBagView(
   doc: PlayerDoc,
   holdSeed?: (id: string) => void,
@@ -108,7 +109,7 @@ export function createBagView(
     tabIcon: BAG_TAB_ICON.bag,
     nameOf: stackName,
     actionOf: ({ itemId, quality }) => {
-      if (quality === 0 && place && doc.location.mapId === MAP_ID.farm && isDecorationId(itemId)) return place(itemId)
+      if (quality === 0 && place && doc.location.mapId === MAP_ID.farm && isPlaceableId(itemId)) return place(itemId)
       if (isRodItem(itemId) || isBaitItem(itemId)) {
         if (equippedRodId(doc) === itemId) return { label: ANA_SHOP.hand, disabled: true }
         const offer = FISHING_SHOP.find((row) => row.itemId === itemId)
@@ -120,7 +121,7 @@ export function createBagView(
       const seed = quality === 0 && (itemId === TREE_SEED.id || !!cropOfSeed(itemId))
       if (seed && holdSeed) return { label: SHOP_TEXT.plant, run: () => holdSeed(itemId) }
       return {
-        label: isDecorationId(itemId) ? SHOP_TEXT.place : seed ? SHOP_TEXT.plant : SHOP_TEXT.use,
+        label: isPlaceableId(itemId) ? SHOP_TEXT.place : seed ? SHOP_TEXT.plant : SHOP_TEXT.use,
         locked: true,
         disabled: true,
       }

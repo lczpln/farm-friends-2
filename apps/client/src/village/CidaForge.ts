@@ -1,6 +1,11 @@
 import type { Room } from '@colyseus/sdk'
 import {
   FORGE_REFUSAL,
+  MACHINES,
+  MACHINE_IDS,
+  type MachineId,
+  type RecipeResultReply,
+  type BuyRecipeRequest,
   countOf,
   FORGE_TOOLS,
   VILLAGE_MSG,
@@ -63,6 +68,7 @@ export interface CidaForgeParts {
 
 /** The selected tool's next tier and its costs share the same sheet as smelting. */
 export class CidaForge {
+  private readonly recipes: BagView
   private readonly orderView: BagView
   private lastCentre?: ScreenPoint
   private readonly view: BagView
@@ -76,18 +82,21 @@ export class CidaForge {
 
   constructor(private readonly parts: CidaForgeParts) {
     const { scene, room } = parts
+    this.recipes = this.recipeView()
     this.view = this.forgeView(false)
     this.orderView = this.forgeView(true)
     this.smelt = new CidaSmelt({
       ...parts,
       target: (at) => (at === 'board' ? parts.boardOnScreen() : parts.fireOnScreen()),
     })
+    onRoomMessage<RecipeResultReply>(room, VILLAGE_MSG.recipeResult, (reply) => this.onRecipe(reply))
     onRoomMessage<ForgeResultReply>(room, VILLAGE_MSG.forgeResult, (reply) => this.onResult(reply))
     const watch = () => {
       if (
         !this.framed ||
         parts.bag.isShowing(this.view) ||
         parts.bag.isShowing(this.orderView) ||
+        parts.bag.isShowing(this.recipes) ||
         parts.bag.isShowing(this.smelt.view)
       )
         return
@@ -96,6 +105,96 @@ export class CidaForge {
     }
     scene.events.on(Phaser.Scenes.Events.UPDATE, watch)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, watch))
+  }
+
+  private recipeView(): BagView {
+    const { store } = this.parts
+    return {
+      shop: true,
+      heading: 'Máquinas da bancada',
+      tabIcon: 'receita',
+      title: () => 'Receitas',
+      emptyTitle: 'Receitas',
+      entries: () =>
+        MACHINE_IDS.map((itemId) => ({
+          itemId,
+          qty: 0,
+          quality: 0,
+          label: '',
+          ...levelLock(
+            store.doc.progress.level < MACHINES[itemId].nivel,
+            itemId === 'moedor' ? 'Prepara ração' : 'Transforma o leite',
+          ),
+        })),
+      dealOf: (entry) => ({ kind: 'price', qty: 1, unit: MACHINES[entry.itemId as MachineId].reis }),
+      detailsOf: (entry) => {
+        const { nivel, reis } = MACHINES[entry.itemId as MachineId]
+        return [
+          ['Nível ' + nivel],
+          [
+            {
+              text: formatReis(reis),
+              warn: !store.doc.recipes.includes(entry.itemId as MachineId) && store.doc.wallet.reis < reis,
+            },
+            { icon: COIN_ICON },
+          ],
+        ]
+      },
+      actionOf: (entry) => {
+        const machine = entry.itemId as MachineId
+        const { nivel, reis } = MACHINES[machine]
+        if (store.doc.progress.level < nivel) return { label: FORGE_TEXT.level(nivel), locked: true, disabled: true }
+        if (store.doc.recipes.includes(machine)) return { label: 'Aprendida', disabled: true }
+        if (store.doc.wallet.reis < reis) return { label: FORGE_TEXT.lowBalance, disabled: true }
+        return {
+          label: 'Comprar',
+          disabled: this.busy,
+          run: (_, centre) => {
+            const { room, audio, bag } = this.parts
+            if (this.busy || !sendIfOpen(room, VILLAGE_MSG.comprarReceita, { machine } satisfies BuyRecipeRequest))
+              return
+            this.busy = true
+            this.lastCentre = centre
+            audio.play(SOUND.tap)
+            bag.refresh()
+          },
+        }
+      },
+    }
+  }
+
+  private onRecipe(reply: RecipeResultReply) {
+    const { store, bag, toast, audio, hud, scene, flying } = this.parts
+    Object.assign(store.doc, reply.doc)
+    store.changed()
+    this.busy = false
+    bag.refresh()
+    if (reply.refusal) {
+      audio.play(SOUND.denied)
+      toast.show(FORGE_REFUSAL_TEXT[reply.refusal] ?? FORGE_TEXT.closed)
+      if (reply.refusal === FORGE_REFUSAL.closed) bag.close()
+      return
+    }
+    const { reis, name } = MACHINES[reply.machine]
+    const from = hud.coinCentre()
+    showShopPayment(scene, reis, from.x)
+    hud.pulseCoin()
+    const cell = this.lastCentre ?? bag.buttonCentre()
+    const finish = () => {
+      hud.pulseLevel()
+      toast.show(name + ': receita aprendida', 'receita')
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      finish()
+      return
+    }
+    const head = () => {
+      const p = this.parts.cidaHead()
+      return p && p.y > 0 && (!bag.isOpen || p.y < bag.tabsTop) ? p : cell
+    }
+    this.pay({ reis }, { reis: from, bars: cell }, head, () =>
+      flying.fly('receita', head(), () => hud.medalCentre(), 1, finish),
+    )
   }
 
   private forgeView(order: boolean): BagView {
@@ -155,7 +254,9 @@ export class CidaForge {
   open(kind: ForgeRequestKind = 'upgrade'): void {
     this.kind = kind
     this.smelt.setPlace(kind === 'order' ? 'board' : 'anvil')
-    this.parts.bag.open([kind === 'order' ? this.orderView : this.view, this.smelt.view])
+    this.parts.bag.open(
+      kind === 'order' ? [this.orderView, this.smelt.view] : [this.view, this.smelt.view, this.recipes],
+    )
     this.framed = true
     if (kind === 'order') this.parts.frameBoard()
     else this.parts.frameCida()
@@ -264,14 +365,14 @@ export class CidaForge {
 
   /** The tier's coins and bars fly from the HUD and slot to `to`; `done` runs once the last of both has landed. */
   private pay(
-    paid: ReturnType<typeof nextForgeTier>,
+    paid: { reis: number; bars?: { itemId: string; qty: number } } | undefined,
     from: { reis: ScreenPoint; bars: ScreenPoint },
     to: () => ScreenPoint,
     done: () => void,
   ): void {
     const { flying, audio } = this.parts
     const coins = Math.min(FEEL.maxCoinsFlying, Math.max(1, Math.round((paid?.reis ?? 0) / 1_000)))
-    const bars = Math.min(FORGE_FEEL.maxBarsFlying, paid?.bars.qty ?? 0)
+    const bars = Math.min(FORGE_FEEL.maxBarsFlying, paid?.bars?.qty ?? 0)
     let waiting = 2
     const landed = () => {
       waiting--
@@ -283,7 +384,7 @@ export class CidaForge {
       audio.playInRow(SOUND.coin)
       if (coinsIn === coins) landed()
     })
-    if (!paid || bars === 0) return landed()
+    if (!paid?.bars || bars === 0) return landed()
     let barsIn = 0
     flying.fly(paid.bars.itemId, from.bars, to, bars, () => {
       barsIn++

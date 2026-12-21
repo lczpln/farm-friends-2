@@ -44,6 +44,8 @@ import {
   VILLAGE_PIECE,
   type DonatedReply,
   type GoldenBookReply,
+  WORKBENCH_FRAME,
+  type RecipeResultReply,
   type ForgeResultReply,
   type SmeltResultReply,
   type FishingGearReply,
@@ -2075,6 +2077,62 @@ describe('village rooms', () => {
       expect((await answers.next()).refusal).toBe(ORDER_REFUSAL.delivered)
       await atBoard.leave()
       clockShiftMs = before
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'buys a permanent recipe only beside Cida and collects a finished machine once after reconnect (#244)',
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(11)
+      const owner = await newFarmer('ClaraTorno', 'Sítio do Torno')
+      const doc = store.getPlayer(owner.id)!
+      doc.progress.level = 22
+      doc.wallet.reis = 16000
+      doc.location = { mapId: MAP_ID.village, ...maps.village.spawns.get(MAP_SPAWN.villageFromFarm)! }
+      let room = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      try {
+        const far = inbox<RecipeResultReply>(room, VILLAGE_MSG.recipeResult)
+        room.send(VILLAGE_MSG.comprarReceita, { machine: 'moedor' })
+        expect((await far.next()).refusal).toBe('forja-fechada')
+        await room.leave()
+        const post = maps.village.spawns.get(npcSpawn('cida', 'posto'))!
+        doc.location = { mapId: MAP_ID.village, x: post.x, y: post.y + 1 }
+        room = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+        const answers = inbox<RecipeResultReply>(room, VILLAGE_MSG.recipeResult)
+        for (const machine of ['constructor', 'moedor', 'moedor']) room.send(VILLAGE_MSG.comprarReceita, { machine })
+        expect((await answers.next()).refusal).toBeUndefined()
+        expect((await answers.next()).refusal).toBe('no-maximo')
+        expect(doc.wallet.reis).toBe(8000)
+        expect(doc.recipes).toEqual(['moedor'])
+        await room.leave()
+        doc.layout.placed.push({
+          id: doc.layout.nextPlacedId++,
+          frame: WORKBENCH_FRAME,
+          position: { x: 14.5, y: 26.5 },
+          map: MAP_ID.farm,
+        })
+        doc.location = { mapId: MAP_ID.farm, x: 14.5, y: 28.5 }
+        for (const [id, n] of Object.entries({ lenha: 20, pedra: 10, 'barra-cobre': 2 })) addItem(doc.inventory, id, n)
+        room = await joinRoom(owner.cookie)
+        const denied = inbox<RefusedMessage>(room, FARM_MSG.refused)
+        room.send(FARM_MSG.command, { seq: 1, command: { type: 'construirMaquina', machine: 'moedor' } })
+        room.send(FARM_MSG.command, { seq: 2, command: { type: 'pegarMaquina' } })
+        expect(await denied.next()).toMatchObject({ seq: 2, refusal: 'too-soon' })
+        expect(doc.bench?.machine).toBe('moedor')
+        await room.leave()
+        clockShiftMs += 2 * HOUR_MS + 1000
+        room = await joinRoom(owner.cookie)
+        const duplicate = inbox<RefusedMessage>(room, FARM_MSG.refused)
+        for (const seq of [1, 2]) room.send(FARM_MSG.command, { seq, command: { type: 'pegarMaquina' } })
+        expect(await duplicate.next()).toMatchObject({ seq: 2, refusal: 'locked' })
+        expect(countOf(doc.inventory, 'moedor')).toBe(1)
+        expect(doc.bench).toBeNull()
+      } finally {
+        clockShiftMs = before
+        await room.leave()
+      }
     },
     TIMEOUT_MS,
   )

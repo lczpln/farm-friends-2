@@ -11,6 +11,7 @@
  */
 import type { Biome, CharacterLook } from '../account'
 import type { BarnAnimalKind, BarnSize } from '../constants/barn'
+import type { MachineId } from '../constants/machines'
 import type { PlacedBuildId } from '../constants/construction'
 import type { BuildId } from '../constants/builds'
 import type { RepairId } from '../constants/repairs'
@@ -21,7 +22,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 31
+export const PLAYER_DOC_VERSION = 32
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -73,6 +74,9 @@ export interface PlayerDoc {
   buildDeliveries?: Build[]
   /** Unpaid choice at the carpentry. The farm validates its site and price before starting the job. */
   buildPlan: PlacedBuildId | null
+  /** Permanent recipes learned from Dona Cida. A finished craft stays on the bench until collected. */
+  recipes: MachineId[]
+  bench: { machine: MachineId; startedAt: EpochMs; readyAt: EpochMs } | null
   /** The day's suggested neighbours on the trail (version 25, #337): the same all Brasília day. */
   trail: TrailSuggestions
   steal: StealLedger

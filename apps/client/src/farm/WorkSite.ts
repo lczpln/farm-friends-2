@@ -1,5 +1,6 @@
 import {
   atDensity,
+  BUILD_ID,
   isBarnBuildId,
   isPlacedBuildId,
   buildHours,
@@ -190,6 +191,7 @@ export class WorkSite {
   }
 
   get buildIcon() {
+    if (this.job?.what === BUILD_ID.workbench) return 'desbloqueio-bancada'
     return isBarnBuildId(this.job?.what) ? 'desbloqueio-celeiro' : 'desbloqueio-galinheiro'
   }
 

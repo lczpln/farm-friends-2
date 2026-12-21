@@ -19,6 +19,8 @@ import {
  */
 export const ACTION = {
   walk: 'walk',
+  workbench: 'workbench',
+  takeMachine: 'take-machine',
   move: 'move',
   storeDecoration: 'store-decoration',
   till: 'till',
@@ -171,6 +173,8 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
 /** Action names shown to the player (pt-BR). */
 export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   walk: 'Andar',
+  workbench: 'Construir',
+  'take-machine': 'Pegar',
   move: 'Mover',
   'store-decoration': 'Guardar',
   till: 'Arar',
@@ -233,6 +237,8 @@ export const PAINT_ACTIONS: ReadonlySet<ActionId> = new Set([
 /** Atelier icons (icones/icones.json) drawn on each action's bubble. */
 export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   walk: 'andar',
+  workbench: 'desbloqueio-bancada',
+  'take-machine': 'guardar',
   move: 'mover',
   'store-decoration': 'guardar',
   till: 'enxada',
