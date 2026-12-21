@@ -105,6 +105,15 @@ async function main(): Promise<void> {
           store.markPlayerDirty(request.userId)
           return reply.status(HTTP_STATUS.noContent).send()
         })
+        // Skip the trip home after placing a repair order. The farm's joining tick still settles the real job.
+        scope.post('/api/e2e/return-from-carpentry', async (request, reply) => {
+          const doc = store.getPlayer(request.userId)
+          if (doc?.location.mapId !== MAP_ID.village || typeof doc.builds[0]?.what !== 'object')
+            return reply.status(HTTP_STATUS.conflict).send()
+          doc.location = { ...spawn }
+          store.markPlayerDirty(request.userId)
+          return reply.status(HTTP_STATUS.noContent).send()
+        })
       })
     },
   )

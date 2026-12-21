@@ -1,3 +1,4 @@
+import { repairScaffold } from './repairFinish'
 import type { WorkSite } from './WorkSite'
 import { repairFrame, repairOfFrame, type GameMap, type MapPiece, type RepairId, type RepairsView } from '@ff2/shared'
 import type Phaser from 'phaser'
@@ -44,6 +45,7 @@ interface RepairPiece {
  */
 export class RepairPieces {
   private readonly pieces: RepairPiece[] = []
+  private scaffold?: Phaser.GameObjects.Image
   private shownLevels: string | null = null
 
   constructor(private readonly parts: RepairPiecesParts) {
@@ -94,13 +96,23 @@ export class RepairPieces {
   sync(): void {
     this.parts.site?.sync(this.pieces)
     const levels = this.parts.view().levels
-    const key = JSON.stringify(levels)
+    const active = this.site?.repairInProgress
+    const key = JSON.stringify([levels, active])
     if (key === this.shownLevels) return
     const first = this.shownLevels === null
     this.shownLevels = key
+    this.scaffold?.destroy()
+    this.scaffold = undefined
     const atlas = this.parts.pieceImages[0]?.scene.textures.get(PIECES_ATLAS_KEY)
     for (const { repair, piece, image } of this.pieces) {
-      const frame = repairFrame(repair, levels[repair] ?? 0)
+      let level = levels[repair] ?? 0
+      if (active?.repair === repair) {
+        level = active.level - 1
+        this.scaffold = image.scene.add
+          .image(image.x, image.y, PIECES_ATLAS_KEY, repairScaffold(active))
+          .setDepth(image.depth + 0.1)
+      }
+      const frame = repairFrame(repair, level)
       if (!frame || frame === pieceNameOf(image)) continue
       image.setFrame(frame).setName(frame)
       if (atlas) this.parts.shadows.replace(piece.id, shadowStampOf(atlas, frame, piece, image.x, image.y))

@@ -16,6 +16,8 @@ import { CHARACTER_CYCLE, FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
 import { buildingCentre } from '../constants/carpentry'
 import { DEPTH } from '../constants/depth'
 import { RemoteFigure } from '../net/RemoteFarmers'
+import { RepairSeal } from '../ui/repair/RepairSeal'
+import { repairFinishLine, repairSealText } from './repairFinish'
 import { PaperTag } from '../ui/PaperTag'
 import { DaniloLantern, type CarryLights } from './DaniloLantern'
 import type { WorldWalker } from '../world/WorldWalker'
@@ -41,8 +43,16 @@ export function completionLine(names: readonly string[]) {
 
 /** A reachable scaffold edge, preferring the front corner. */
 function edge({ map, gate }: BuilderParts, site: Vec2, job: Build) {
-  const front = job.what === BUILD_ID.silo || job.what === BUILD_ID.workbench ? 1.4 : 2.1
-  const corners = isBarnBuildId(job.what) ? [1.17, 0, -1.17] : [-1.17, 0, 1.17]
+  const greenhouse = typeof job.what === 'object' && job.what.repair === 'estufa'
+  const smallRepair = typeof job.what === 'object' && !greenhouse
+  // Leave enough room for the builder to clear the greenhouse's collision box.
+  const front = greenhouse
+    ? 2.75
+    : smallRepair || job.what === BUILD_ID.silo || job.what === BUILD_ID.workbench
+      ? 1.4
+      : 2.1
+  const wide = isBarnBuildId(job.what) || greenhouse
+  const corners = smallRepair ? [0, -1.17, 1.17] : wide ? [1.17, 0, -1.17] : [-1.17, 0, 1.17]
   for (const dx of corners) {
     const point = { x: site.x + dx, y: site.y + front }
     if (
@@ -64,6 +74,8 @@ export class Builder {
   private phase: Phase
   private elapsed = 0
   private seal?: PaperTag
+  private repairSeal?: RepairSeal
+  private thanked = false
   private label?: PaperTag
   private focus = false
   private zoom = 1
@@ -175,6 +187,8 @@ export class Builder {
       this.focus = true
       this.seal?.destroy()
       this.seal = undefined
+      this.repairSeal?.destroy()
+      this.repairSeal = undefined
       this.label?.destroy()
       this.label = undefined
       this.p.walker().track(this.figure.foot)
@@ -201,22 +215,39 @@ export class Builder {
         this.p.reveal(this.job)
         this.body.facing = 'down'
         const pt = buildingCentre(this.job.what, this.site)
-        const title =
-          this.job.what === BUILD_ID.workbench
-            ? 'Bancada pronta'
-            : this.job.what === BUILD_ID.silo
-              ? 'Silo pronto'
-              : isBarnBuildId(this.job.what)
-                ? this.job.what === BUILD_ID.barn4
-                  ? 'Celeiro pronto'
-                  : 'Celeiro ampliado'
-                : this.job.what === BUILD_ID.coop4
-                  ? 'Galinheiro pronto'
-                  : 'Galinheiro ampliado'
-        this.seal = new PaperTag(this.p.scene, title, DEPTH.names + 2, 10, 6)
-        this.seal.placeFoot(pt.x, pt.y - (isBarnBuildId(this.job.what) ? 232 : 170))
-        this.seal.setAlpha(1)
-        this.p.say(completionLine(this.job.helperNames ?? []))
+        if (typeof this.job.what === 'object') {
+          const text = repairSealText(this.job.what)
+          if (text)
+            this.repairSeal = new RepairSeal(
+              this.p.scene,
+              pt.x,
+              pt.y - (this.job.what.repair === 'estufa' ? 112 : 60),
+              text,
+            )
+          this.p.say(repairFinishLine(this.job.what))
+        } else {
+          const title =
+            this.job.what === BUILD_ID.workbench
+              ? 'Bancada pronta'
+              : this.job.what === BUILD_ID.silo
+                ? 'Silo pronto'
+                : isBarnBuildId(this.job.what)
+                  ? this.job.what === BUILD_ID.barn4
+                    ? 'Celeiro pronto'
+                    : 'Celeiro ampliado'
+                  : this.job.what === BUILD_ID.coop4
+                    ? 'Galinheiro pronto'
+                    : 'Galinheiro ampliado'
+          this.seal = new PaperTag(this.p.scene, title, DEPTH.names + 2, 10, 6)
+          this.seal.placeFoot(pt.x, pt.y - (isBarnBuildId(this.job.what) ? 232 : 170))
+          this.seal.setAlpha(1)
+          this.p.say(completionLine(this.job.helperNames ?? []))
+        }
+      }
+      this.repairSeal?.update(this.elapsed - 680)
+      if (this.repairSeal && !this.thanked && this.elapsed >= 3280 && this.job.helperNames?.length) {
+        this.thanked = true
+        this.p.say(completionLine(this.job.helperNames))
       }
       if (this.elapsed > 3800 || (this.accelerated && this.elapsed > 1450)) this.leave(false)
     } else if (this.path.walking) {
@@ -248,6 +279,7 @@ export class Builder {
     this.lantern?.destroy()
     this.label?.destroy()
     this.seal?.destroy()
+    this.repairSeal?.destroy()
     this.figure.destroy()
   }
 }

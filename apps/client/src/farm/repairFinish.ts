@@ -1,0 +1,42 @@
+import {
+  GREENHOUSE_UPGRADE_LINE,
+  REPAIR_FINISH_LINES,
+  REPAIRS,
+  REPAIR_UNLOCK,
+  type BuildWhat,
+  type RepairUnlock,
+} from '@ff2/shared'
+import { REPAIR_UNLOCK_WORDS } from '../constants/carpentry'
+
+type Repair = Exclude<BuildWhat, string>
+
+const TITLE: Record<RepairUnlock, string> = {
+  [REPAIR_UNLOCK.dog]: 'Casinha consertada',
+  [REPAIR_UNLOCK.riverRoad]: 'Ponte consertada',
+  [REPAIR_UNLOCK.estufa3]: 'Estufa consertada',
+  [REPAIR_UNLOCK.estufa4]: 'Estufa maior',
+  [REPAIR_UNLOCK.estufa5]: 'Estufa maior',
+  [REPAIR_UNLOCK.bica2Rows]: 'Bica consertada',
+  [REPAIR_UNLOCK.bica4Rows]: 'Bica consertada',
+  [REPAIR_UNLOCK.bicaAll]: 'Bica consertada',
+  [REPAIR_UNLOCK.soon]: '',
+}
+
+export function repairSealText({ repair, level }: Repair) {
+  const unlock = REPAIRS[repair][level - 1]?.unlocks
+  if (!unlock || unlock === REPAIR_UNLOCK.soon) return
+  // #192 has not brought the dog to the farm yet.
+  const detail = unlock === REPAIR_UNLOCK.dog ? 'Abrigo pronto' : REPAIR_UNLOCK_WORDS[unlock]
+  return TITLE[unlock] + '\n' + detail
+}
+
+export function repairFinishLine({ repair, level }: Repair, random = Math.random) {
+  if (repair === 'estufa' && level > 1) return GREENHOUSE_UPGRADE_LINE
+  return REPAIR_FINISH_LINES[Math.floor(random() * REPAIR_FINISH_LINES.length)]!
+}
+
+export function repairScaffold({ repair, level }: Repair) {
+  if (repair === 'estufa') return 'andaime_3x3'
+  if (repair === 'bica') return 'andaime_' + (level + 1) + 'x1'
+  return 'andaime_2x2'
+}

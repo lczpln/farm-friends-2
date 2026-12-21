@@ -1,6 +1,12 @@
 import { REPAIR_REFUSAL, type RepairRefusal } from '../repairs/repairs'
 import type { VillageNpcId } from './villageNpcs'
 
+export const REPAIR_FINISH_LINES = [
+  'Pronto. Agora deixa eu voltar pra minha rede.',
+  'Ficou bom, né? Pode chamar o tio de novo, sô.',
+] as const
+export const GREENHOUSE_UPGRADE_LINE = 'Por fora é igual, por dentro cabe mais. Segredo de carpinteiro.'
+
 /** One prize, one pintado. Each retelling makes the same fish longer. */
 const ANA_TALE = [
   ['premio', 'Ganhei o prêmio de pesca, {primo}! Um pintado de um metro!'],
