@@ -21,11 +21,17 @@ The character checker expects a moving body. It flags disconnected shapes in the
 
 ## Download and recovery
 
-A production build at `/jogar/` registers a worker for that scope. Only versioned resources under `assets/` and `maps/` enter Cache Storage. The progress label counts files successfully stored, including previously completed files. The bar reserves its first tenth for Phaser's initial load. If storage or registration fails the player may retry or continue online. Missing required startup files need a reload. Standalone launch without a connection offers a retry page and uses cached artwork when available. Gameplay still requires the server.
+A production build at `/jogar/` registers a worker for that scope. Only versioned resources under `assets/` and `maps/` enter Cache Storage. After the opening artwork and the two manifests load, the title screen downloads the selected files before Phaser requests the large atlases and maps. This lets the worker serve those requests even on WebKit, which may still transfer some opening files twice. The progress label counts files successfully stored, including previously completed files. The bar reserves the next tenth for Phaser to load the pack. If storage or registration fails the player may retry or continue online. Missing required startup files need a reload. Standalone launch without a connection offers a retry page and uses cached artwork when available. Gameplay still requires the server.
 
 The browser recovery panels use the same Atelier wood, paper and bitmap fonts as the in-game session takeover panel. The Vite plugin in `apps/client/vite/entryNotice.ts` composes the labels from existing glyphs at build time. It embeds the retry controls in the HTML and installed worker. The worker carries a copy of the title sign, so even an empty asset cache leaves a readable recovery screen. Test the built output because the source worker contains a placeholder. First-ever offline visitors still need one online visit to install the worker.
 
 A newer release reuses unchanged URLs. A different response digest during a deployment stops the sync before the cache write. Cleanup runs after successful sync when the release fingerprint still matches the server and no other game tab is open. Otherwise it waits for a later launch. Cold launch always requests fresh HTML.
+
+### Choosing what to download
+
+`apps/client/src/scenes/downloadVersions.ts` filters the initial download only. The server and the release version table retain every file, so later Phaser requests for omitted assets still use their versioned URLs and can fetch them online. Tiled's editor PNG and TSX files under `maps/tilesets/atelier/` stay out of the download. The game uses the TMJ maps and TSJ tilesets, served as JSON for compression. A pack with `pecas_luz` uses the colour and normal textures and can omit the unused painted atlas. Older packs keep the painted atlas.
+
+For new audio, export the sound and include its ID in the scene's `GameAudio.load` list. Check that `sceneSoundIds()` in `apps/client/src/audio/sceneSounds.ts` includes that list. It already collects every biome's farm sounds, village, mine, trail, decorations and entry sounds. Share a new scene's list with this function so its sounds are cached on first launch. Families expand to every variant. Phaser's `AudioFile.getAudioURL` chooses the playable file in manifest order, just as it does when loading the scene. The cache also reserves the existing chest and Danilo sound IDs without changing when those sounds play. Run `pnpm exec vitest run apps/client/src/scenes/downloadVersions.test.ts` to check the IDs against the exported manifest and exercise format selection.
 
 ### Character layers in deploy builds
 
@@ -41,9 +47,9 @@ On visibility restoration the map pauses input and checks the live seat with a p
 
 Run `pnpm --filter @ff2/client build:deploy` followed by `pnpm --filter @ff2/client exec vite preview --mode deploy --host localhost`. Use a clean browser context for each first launch. Tests use localhost, without signing in.
 
-- Chromium and WebKit mobile viewports cached 2,033 files (about 278 MiB before transport compression). All 220 versioned asset requests on reload were served by the worker. The cache contained no API or account requests.
+- With the filtered deploy, Chromium and WebKit mobile viewports cached 584 files when OGG and M4A were both supported. The exact count depends on the export and available codecs. Reload transferred zero asset and map bytes in both browsers. The cache contained no API or account requests.
 - Chromium interruption after 369 completed writes resumed successfully. Simulated registration denial and quota errors both offered retry. A missing required font triggered the startup retry. WebKit used an interrupted local origin to test network loss.
-- With all Cache Storage entries deleted and the worker still installed, Chromium and WebKit showed the offline sign and working retry control. Both repopulated all 2,033 files after reconnection.
+- With all Cache Storage entries deleted and the worker still installed, Chromium and WebKit showed the offline sign and working retry control. Both repopulated the cache after reconnection.
 - During an offline run, artwork and maps returned 200. Cached audio supported a bounded range, an open range and a suffix with 206, and returned 416 for an invalid offset. The API remained unavailable. Reloading offline showed the retry page. Restoring the connection reopened the game.
 - An older release fingerprint and a concurrent tab each prevented cleanup. With one current tab the next sync recovered a deliberately evicted track and removed two simulated obsolete entries. Only the missing track was rewritten.
 - Check square, rounded and circular icons at 32 and 48 pixels. Compare HTML and Phaser at 320 × 568, 375 × 812 and 390 × 844 and in a desktop portrait column.

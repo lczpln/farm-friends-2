@@ -26,8 +26,9 @@ import {
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
 import { GameAudio } from '../audio/GameAudio'
+import { MINE_UI_SOUNDS } from '../audio/sceneSounds'
 import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, mineMapKey } from '../constants/assets'
-import { CART_SOUND, SOUND } from '../constants/audio'
+import { SOUND } from '../constants/audio'
 import { FARM_REFRESH_MS } from '../constants/farm'
 import { ACTION_KEYS } from '../constants/input'
 import { ACTION, ACTION_ICONS, MINE_CART_TARGET, MINE_PASSAGE_TARGET, MINE_ROCK_TARGET } from '../constants/interaction'
@@ -96,22 +97,6 @@ import { doorOfTarget, fadeToMap, fadeToScene, sceneOfMap, type TravelSceneData 
 import { litGroundOfMap, worldBoundsOf } from '../world/worldBounds'
 import { WorldLighting } from '../world/WorldLighting'
 import { WorldWalker } from '../world/WorldWalker'
-
-/** The interface sounds the mine uses (no soundscape of its own yet). */
-const MINE_UI_SOUNDS = [
-  SOUND.bubbles,
-  SOUND.tap,
-  SOUND.denied,
-  SOUND.open,
-  SOUND.close,
-  SOUND.mapReady,
-  SOUND.confirm,
-  SOUND.itemIn,
-  SOUND.notification,
-  SOUND.pickaxe,
-  SOUND.rockBreaks,
-  ...Object.values(CART_SOUND),
-]
 
 /** What the room said on joining: the player's own doc, where they stand, the floor and its rocks. */
 interface Arrival {

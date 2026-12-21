@@ -8,14 +8,17 @@ import { DEV_LOGIN_ENABLED } from '../../constants/account'
 import { CONNECTION_NOTICE, ENTRY_DEPTH, HUD_FONT_KEY, LAYOUT } from '../../constants/entry'
 import { ConnectionNotice } from '../../ui/ConnectionNotice'
 import { ATELIER_PACK_JSON_KEY } from '../../constants/assets'
+import { AUDIO_MANIFEST_KEY } from '../../constants/audio'
+import type { SoundManifest } from '../../audio/soundManifest'
+import type { AssetPack } from '../../entities/characterPack'
 import { entrySplash } from '../../ui/entrySplash'
 import { SCENE_KEY } from '../../constants/scenes'
 import { addText, retext } from '../../ui/entryText'
 import { LoadingScreen, STARTUP_ASSETS } from '../../ui/LoadingScreen'
-import { prepareGameAssets, queueGameAssets } from '../gameAssets'
+import { prepareGameAssets, queueGameAssets, queueGameManifests } from '../gameAssets'
 import { ENTRY_SKIPPED, goToStep } from './entryScreen'
 
-const INITIAL_SHARE = 0.1
+const DOWNLOAD_SHARE = STARTUP_ASSETS - 0.1
 
 /** Start the account request in parallel, consuming failures even if the asset load never finishes. */
 async function checkAccount() {
@@ -53,41 +56,45 @@ export class TitleScene extends Phaser.Scene {
     entrySplash(this, ENTRY_DEPTH.backdrop)
     // Keep HTML over the canvas until Phaser has actually painted the same composition.
     this.game.events.once(Phaser.Core.Events.POST_RENDER, () => document.getElementById('splash')?.remove())
-    const loading = new LoadingScreen(this, {
+    this.loading = new LoadingScreen(this, {
       centreX: this.scale.width / 2,
       centreY: this.scale.height - LAYOUT.titlePromptFromBottom,
       depth: ENTRY_DEPTH.characters,
     })
-    this.loading = loading
-    // Before the atelier pack is read, the loader counts only the few files queued so far, so its progress would leap
-    // ahead and then fall back once the pack adds its files: the bar starts with the pack.
-    let packQueued = false
-    this.load.on(Phaser.Loader.Events.PROGRESS, (progress: number) => {
-      if (packQueued) loading.reach(progress * (cacheEnabled ? INITIAL_SHARE : STARTUP_ASSETS))
-    })
-    queueGameAssets(this.load, () => (packQueued = true))
+    queueGameManifests(this.load)
   }
 
   create(): void {
-    if (missingStartupFiles(this.load.totalFailed > 0 || !this.cache.json.exists(ATELIER_PACK_JSON_KEY))) return
-    prepareGameAssets(this)
-    if (!cacheEnabled) return this.readyToPlay()
+    const pack = this.cache.json.get(ATELIER_PACK_JSON_KEY) as AssetPack | undefined
+    const audio = this.cache.json.get(AUDIO_MANIFEST_KEY) as SoundManifest | undefined
+    if (this.load.totalFailed > 0 || !pack || !audio) {
+      missingStartupFiles(true)
+      return
+    }
+    if (!cacheEnabled) return this.loadPack(pack)
     const x = this.scale.width / 2
     const y = this.loading.barFoot().y
     const status = addText(this, x, y, HUD_FONT_KEY, '').setDepth(ENTRY_DEPTH.widgets).setScale(this.textScale())
-    void downloadGame((share) => {
-      this.loading.reach(INITIAL_SHARE + share * (STARTUP_ASSETS - INITIAL_SHARE))
+    void downloadGame(this.game, pack, audio, (share) => {
+      this.loading.reach(share * DOWNLOAD_SHARE)
       const text = share === 1 ? '' : `Baixando arquivos ${Math.floor(share * 100)}%`
       if (status.text !== text) retext(status, text, x, y)
     }).then(() => {
       status.destroy()
-      this.readyToPlay()
+      this.loadPack(pack)
     })
   }
 
-  private readyToPlay(): void {
-    this.loading.reach(STARTUP_ASSETS)
-    void this.continueToGame()
+  private loadPack(pack: AssetPack): void {
+    queueGameAssets(this.load, pack)
+    this.loading.follow(this.load, cacheEnabled ? DOWNLOAD_SHARE : 0, STARTUP_ASSETS)
+    this.load.once(Phaser.Loader.Events.COMPLETE, () => {
+      if (missingStartupFiles(this.load.totalFailed > 0)) return
+      prepareGameAssets(this)
+      this.loading.reach(STARTUP_ASSETS)
+      void this.continueToGame()
+    })
+    this.load.start()
   }
 
   private waitForTap(): void {

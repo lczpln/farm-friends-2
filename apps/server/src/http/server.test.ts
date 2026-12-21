@@ -226,6 +226,8 @@ describe('HTTP server', () => {
     await writeFile(join(game, HASHED_ASSETS_DIR, 'main-AbC123xy.js'), 'code')
     await mkdir(join(game, 'assets'), { recursive: true })
     await writeFile(join(game, 'assets', 'pecas.png'), 'art')
+    await mkdir(join(game, 'maps'))
+    for (const file of ['farm.tmj', 'pecas.tsj']) await writeFile(join(game, 'maps', file), '{}')
     const server = await startServer({}, { site: `${site}/`, game: `${game}/` })
 
     const home = await request(server, 'GET', '/')
@@ -238,6 +240,12 @@ describe('HTTP server', () => {
     expect(bundle.headers.get('cache-control')).toContain('immutable')
     const art = await request(server, 'GET', `${GAME_PATH}assets/pecas.png`)
     expect(art.headers.get('cache-control')).toBe('no-cache')
+    for (const file of ['farm.tmj', 'pecas.tsj']) {
+      const map = await request(server, 'GET', `${GAME_PATH}maps/${file}?v=abcdef`)
+      expect(map.headers.get('content-type')).toMatch(/^application\/json\b/)
+      expect(map.headers.get('cache-control')).toBe('no-cache')
+      expect(await map.text()).toBe('{}')
+    }
     const bare = await fetch(`${server.url}${GAME_PATH.slice(0, -1)}`, { redirect: 'manual' })
     expect([bare.status, bare.headers.get('location')]).toEqual([301, GAME_PATH])
     expect((await request(server, 'GET', ACCOUNT_ROUTES.profile)).status).toBe(401)
