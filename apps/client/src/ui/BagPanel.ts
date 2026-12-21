@@ -1,4 +1,5 @@
 import { isDesktopLayout } from '../constants/render'
+import { THEFT_ICON } from '../constants/theft'
 import Phaser from 'phaser'
 import { type CropSheet, itemInfo, decorationById, isDecorationId } from '@ff2/shared'
 import { decorationName } from '../constants/decoration'
@@ -32,6 +33,7 @@ import { Pip } from './kit/Pip'
 export interface BagEntry {
   /** A clue replaces the identity and the entire receipt until this offer unlocks. */
   mystery?: string
+  pendingLoot?: boolean
   locked?: boolean
   family?: string
   artwork?: { texture: string; frame: string; scale?: number }
@@ -465,13 +467,15 @@ export class BagPanel {
       c.slot.setScale(1)
       const entry = i < this.shown ? this.entries[i] : undefined
       c.icon.setVisible(entry !== undefined)
-      if (entry?.locked && !c.lock)
+      const badge = entry?.pendingLoot ? THEFT_ICON : entry?.locked ? 'cadeado' : undefined
+      if (badge && !c.lock)
         c.lock = this.scene.add
-          .image(0, 0, ICONS_KEY, iconFrame(this.scene, 'cadeado'))
+          .image(0, 0, ICONS_KEY, iconFrame(this.scene, badge))
           .setScale(LOCK.scale)
           .setScrollFactor(0)
           .setDepth(UI_DEPTH + BAG_LAYER.badge)
-      c.lock?.setVisible(entry?.locked === true)
+      else if (badge) c.lock?.setFrame(iconFrame(this.scene, badge))
+      c.lock?.setVisible(!!badge)
       c.count.setVisible(entry !== undefined)
       c.stars.forEach((star, s) => star.setVisible(entry !== undefined && s < entry.quality))
       if (!entry) return
@@ -522,7 +526,8 @@ export class BagPanel {
   /** Follow the same stack through reordering. A replacement stack uses its own default quantity. */
   private keepSelection(view: BagView, before: BagEntry | undefined): void {
     if (!before || this.selected < 0) return
-    const same = (e: BagEntry) => e.itemId === before.itemId && e.quality === before.quality
+    const same = (e: BagEntry) =>
+      e.itemId === before.itemId && e.quality === before.quality && e.pendingLoot === before.pendingLoot
     if (this.entries[this.selected] && same(this.entries[this.selected]!)) return
     const now = this.entries.findIndex(same)
     if (now >= 0) this.selected = now
@@ -592,7 +597,11 @@ export class BagPanel {
       const side = slotSide * scale + BAG.selection.width * 2
       this.selectionRim.setPosition(middle.x, middle.y).setSize(side, side).setAlpha(a).setVisible(true)
     }
-    c.stars.forEach((star, s) => star.setPosition(x + BAG.starX + s * BAG.starStep, y + BAG.starY).setAlpha(a))
+    c.stars.forEach((star, s) =>
+      star
+        .setPosition(x + BAG.starX + (this.entries[i]?.pendingLoot ? 16 : 0) + s * BAG.starStep, y + BAG.starY)
+        .setAlpha(a),
+    )
     c.count.placeBottomRight(x + cell - countInset, y + cell - countInset, a)
     const pipMiddle = BAG.levelInset + LEVEL_PIP.size / 2
     c.level?.setPosition(x + pipMiddle, y + pipMiddle, a, i < this.shown)

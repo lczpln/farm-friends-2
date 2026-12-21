@@ -489,7 +489,9 @@ export interface TheftVisit {
   x: number
   y: number
   caught: boolean
-  /** Reserved until the gate or the next success. Never spendable while recoverable. */
+  /** Earlier units stay out of inventory until the server ends this visit. */
+  earlier?: ItemStack[]
+  /** Only this unit is still recoverable by the owner. */
   last?: ItemStack & { u: number; v: number; reported: boolean }
 }
 

@@ -181,6 +181,7 @@ const CLIENT_ORIGIN = 'http://localhost:5173'
 const TIMEOUT_MS = 30_000
 
 interface RoomState {
+  thieves: Map<string, boolean>
   radios: Map<string, boolean>
   biome: string
   farmName: string
@@ -2707,6 +2708,35 @@ describe('village rooms', () => {
   )
 
   it(
+    'resumes all reserved loot after a disconnect without cashing it out',
+    async () => {
+      const owner = await newFarmer('Celia', 'Sitio Celia')
+      const guest = await newFarmer('Teo', 'Sitio Teo')
+      const doc = store.getPlayer(guest.id)!
+      const entrance = world.map.spawns.get(MAP_SPAWN.farmFromVillage)!
+      doc.steal.visit = {
+        ownerId: owner.id,
+        farm: 'Sitio Celia',
+        x: entrance.x,
+        y: entrance.y,
+        caught: false,
+        earlier: [{ itemId: 'rabanete', qty: 1, quality: 2 }],
+        last: { itemId: 'cenoura', qty: 1, quality: 3, u: 1, v: 1, reported: false },
+      }
+      for (let connection = 0; connection < 2; connection++) {
+        const room = await joinRoom(guest.cookie)
+        await until(() => stateOf(room).thieves?.get(room.sessionId) === true)
+        expect(doc.steal.visit?.earlier).toHaveLength(1)
+        expect(doc.steal.visit?.last?.itemId).toBe('cenoura')
+        expect(countOf(doc.inventory, 'rabanete', 2)).toBe(0)
+        expect(countOf(doc.inventory, 'cenoura', 3)).toBe(0)
+        await room.leave()
+      }
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
     "takes a visitor out through a friend's gate back to the trail in front of it, only when they stand at it",
     async () => {
       const host = await newFarmer('Iara', 'Sítio da Iara')
@@ -2737,6 +2767,7 @@ describe('village rooms', () => {
         x: entrance.x,
         y: entrance.y,
         caught: false,
+        earlier: [{ itemId: 'rabanete', qty: 1, quality: 3 }],
         last: { itemId: 'rabanete', qty: 1, quality: 3, u: 1, v: 1, reported: false },
       }
       visit.send(TRAVEL_MSG.travel, { door: 'porteira' })
@@ -2754,7 +2785,7 @@ describe('village rooms', () => {
       visit.send(TRAVEL_MSG.travel, { door: 'porteira' })
       expect(await trips.next()).toEqual({ door: 'porteira', mapId: MAP_ID.trail })
       await visit.leave()
-      expect(countOf(visitor.inventory, 'rabanete', 3)).toBe(1)
+      expect(countOf(visitor.inventory, 'rabanete', 3)).toBe(2)
       expect(visitor.steal.visit).toBeUndefined()
       expect(store.getPlayer(guest.id)!.location).toEqual({
         mapId: MAP_ID.trail,

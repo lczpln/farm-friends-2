@@ -1,7 +1,7 @@
 import { createPlayerDoc, giveStarterKit, defaultStarterLook, DECORATION, addItem } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { decorationName, decorationWords, DECORATION_TEXT } from '../constants/decoration'
-import { createBagView, isSellable, stackEntries } from './bagViews'
+import { outgoingEntries, createBagView, isSellable, stackEntries } from './bagViews'
 
 describe('Decoração in the Bolsa (#280)', () => {
   it('mixes regular items with every owned decoration, even seasonal and fair pieces', () => {
@@ -93,4 +93,32 @@ it('keeps planting one tap away while offering catalogue facts only for crop see
   expect(held).toEqual([])
   bag.actionOf?.(bag.entries().find((e) => e.itemId === 'semente-alface')!)?.run?.(1, { x: 0, y: 0 })
   expect(held).toEqual(['semente-alface'])
+})
+
+it('shows masked loot separately and excludes it from sale and gift choices', () => {
+  const doc = createPlayerDoc({
+    id: 'visitor',
+    look: defaultStarterLook('mulher'),
+    farm: { name: 'Sítio', biome: 'campo', world: { x: 0, y: 0 } },
+    spawn: { mapId: 'farm', x: 1, y: 1 },
+    now: Date.UTC(2026, 3, 20),
+  })
+  const crop = { itemId: 'rabanete', quality: 0, qty: 10 }
+  doc.inventory = [crop]
+  doc.steal.visit = {
+    ownerId: 'host',
+    farm: 'Rio',
+    caught: false,
+    x: 0,
+    y: 0,
+    last: { ...crop, qty: 1, u: 1, v: 1, reported: false },
+  }
+  const bag = createBagView(doc)
+  const [normal, held] = bag.entries()
+  expect(normal).toMatchObject(crop)
+  expect(held).toMatchObject({ ...crop, qty: 1, pendingLoot: true })
+  expect(bag.actionOf?.(held!)).toEqual({ disabled: true, label: 'Espólio' })
+  expect(bag.dealOf(normal!).kind).toBe('price')
+  expect(outgoingEntries(doc)).toEqual([normal])
+  expect(outgoingEntries(doc, true)).toEqual([normal])
 })
