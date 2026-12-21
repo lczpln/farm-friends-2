@@ -25,9 +25,8 @@ import {
   LAYOUT,
   NAME_PROBLEM_TEXT,
   NO_ITEM_LABEL,
-  TONE_SWATCH,
   GARMENT_LABEL,
-  WEAR_VARIANT_LABEL,
+  OPTION_VALUE,
 } from '../../constants/entry'
 import { ENTRY_SCENE } from '../../constants/entryArt'
 import { SCENE_KEY } from '../../constants/scenes'
@@ -63,14 +62,13 @@ interface CharacterSceneData {
 
 type CharacterStep = (typeof CHARACTER_STEPS)[number]
 
-/** What a choice reads as on the panel. */
-function choiceLabel(option: DraftRow, choice: string): string {
+/** A style label or a colour sample. */
+function choiceValue(option: DraftRow, choice: string): string | number {
   if (choice === NO_ITEM_CHOICE) return NO_ITEM_LABEL
   if (option === 'corpo') return BODY_LABEL[choice as keyof typeof BODY_LABEL]
-  if (option === 'pele') return ''
   if (option === 'blusa' || option === 'parte-baixo') return GARMENT_LABEL[choice] ?? choice
   if (option === 'corte') return HAIR_STYLE_LABEL[choice] ?? choice
-  return WEAR_VARIANT_LABEL[option][choice] ?? choice
+  return OPTION_VALUE[option][choice] ?? choice
 }
 
 /**
@@ -254,11 +252,10 @@ export class CharacterScene extends Phaser.Scene {
         left,
         Math.round(firstRowY + row * LAYOUT.optionRowHeight),
         CHARACTER_OPTION_LABEL[id],
-        option.choices.map((choice) => choiceLabel(id, choice)),
+        option.choices.map((choice) => choiceValue(id, choice)),
         option.index,
         (index) => this.pick(id, index),
-        style ? 'style' : pairedColor ? 'color' : id === 'pele' ? 'tone' : 'regular',
-        id === 'pele' ? option.choices.map((tone) => TONE_SWATCH[tone]!) : undefined,
+        style ? 'style' : pairedColor ? 'color' : 'regular',
       )
       this.selectors.set(id, selector)
       if (!style) row += 1
