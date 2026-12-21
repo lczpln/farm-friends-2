@@ -21,7 +21,7 @@ export class ShopInput {
   private repeat?: Phaser.Time.TimerEvent
   constructor(
     private readonly scene: Phaser.Scene,
-    private readonly controls: Pick<ShopControls, 'hit' | 'press'>,
+    private readonly controls: Pick<ShopControls, 'hit' | 'press' | 'toggleInfo'>,
     private readonly selection: Selection,
   ) {
     const stop = () => this.cancel()
@@ -91,6 +91,10 @@ export class ShopInput {
       case 'next':
       case 'prev':
         this.selection.page(down.target === 'next' ? 1 : -1)
+        break
+      case 'info':
+        this.controls.toggleInfo()
+        this.selection.play(SOUND.tap)
         break
       case 'quick':
         this.selection.quick()

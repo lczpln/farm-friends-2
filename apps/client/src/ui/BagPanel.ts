@@ -1,6 +1,6 @@
 import { isDesktopLayout } from '../constants/render'
 import Phaser from 'phaser'
-import { itemInfo, decorationById, isDecorationId } from '@ff2/shared'
+import { type CropSheet, itemInfo, decorationById, isDecorationId } from '@ff2/shared'
 import { decorationName } from '../constants/decoration'
 import { MYSTERY_COLOUR, MYSTERY_NAME } from '../constants/shop'
 import { SOUND } from '../constants/audio'
@@ -71,6 +71,8 @@ export interface BagView {
   quick?: { label: string; run: () => void }
   actionOf?(entry: BagEntry): BagAction | undefined
   descriptionOf?(entry: BagEntry): string | undefined
+  /** Only the standalone bag offers the seed card. Transfers and shops keep their receipts. */
+  cropOfSeed?(itemId: string): CropSheet | undefined
   detailsOf?(entry: BagEntry, qty: number): readonly BagLine[]
   /** The tab's icon, shown open or closed. */
   tabIcon: string
