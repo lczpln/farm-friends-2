@@ -15,7 +15,7 @@ from abandono import weeds  # noqa: E402
 from common import art_box, export, material, prism, reset  # noqa: E402
 from conserto import loose_stones, state_arg  # noqa: E402
 
-STATES = ("quebrada", "restaurada")
+STATES = ("quebrada", "restaurada", "brotos", "cheia")
 STATE = state_arg("estufa.py", STATES)
 BROKEN = STATE == "quebrada"
 SIDE = 64.0        # the square floor's side
@@ -183,5 +183,21 @@ if BROKEN:
     loose_stones("pedra-solta", ((-half - 4, half - 6, 2.2), (half + 3, -half + 8, 1.8)), stone)
     weeds("mato", ((-18, -14, 7), (12, -6, 8), (-6, 16, 6), (20, 18, 6), (-half - 3, 6, 6), (half + 2, half - 2, 6),
                    (6, half + 3, 5)))
+
+# Soft silhouettes under the pane reflections. Empty uses the original restored mesh.
+if STATE in ("brotos", "cheia"):
+    deep, light = material("folhagem"), material("broto")
+    for face, bays in (("x", range(4)), ("z", (0, 3))):
+        for k in bays:
+            if STATE == "brotos" and k not in (0, 2):
+                continue
+            mid = -half + (k + 0.5) * bay
+            for i, (x, height, direction) in enumerate(((-3, 8, -1), (0, 12, 1), (3, 7, 1))):
+                h = (height - (k % 3)) * (0.7 if STATE == "brotos" else 1)
+                profile = [(0, 0), (-2, h*0.45), (-1, h*0.78), (direction*3, h),
+                           (direction*2 + 1, h*0.65), (2, h*0.35), (1, 0)]
+                a = half + 0.38 + i*0.04
+                location = (a, KNEE, mid+x) if face == "x" else (mid+x, KNEE, a)
+                prism("cultivo", profile, 0.05, light if i == 2 else deep, along=face, centre=location)
 
 export(f"estufa-{STATE}.glb")
