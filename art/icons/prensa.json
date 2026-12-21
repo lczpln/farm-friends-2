@@ -1,0 +1,13 @@
+{
+ "id": "prensa",
+ "label": "Prensa de queijo",
+ "size": 32,
+ "outline": {
+  "place": "outside"
+ },
+ "from": {
+  "piece": "prensa",
+  "preset": "idle",
+  "fit": true
+ }
+}

@@ -77,7 +77,11 @@
      "amplitude": 0.06,
      "brightness": 0.8
     }
-   }
+   },
+   "banco-ordenha": "@madeira",
+   "balde": "@madeira",
+   "balde-aro": "@ferro",
+   "balde-leite": "@algodao"
   }
  },
  "directions": 8,
@@ -478,6 +482,28 @@
     }
    ],
    "loop": false
+  },
+  "ordenhar": {
+   "clip": "ordenhar",
+   "frames": 6,
+   "durations": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "events": [
+    {
+     "frame": 2,
+     "name": "jato"
+    },
+    {
+     "frame": 5,
+     "name": "jato"
+    }
+   ]
   }
  },
  "tools": {
@@ -543,6 +569,18 @@
    "lancar",
    "pescar",
    "puxar"
+  ],
+  "banco-ordenha": [
+   "ordenhar"
+  ],
+  "balde": [
+   "ordenhar"
+  ],
+  "balde-aro": [
+   "ordenhar"
+  ],
+  "balde-leite": [
+   "ordenhar"
   ]
  },
  "wardrobe": [

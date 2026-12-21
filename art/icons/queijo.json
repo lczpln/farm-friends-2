@@ -1,0 +1,66 @@
+{
+ "id": "queijo",
+ "label": "Queijo",
+ "size": 32,
+ "outline": {
+  "place": "outside"
+ },
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@milho+2",
+   "B": "@milho+1",
+   "C": "@milho",
+   "D": "@milho-1",
+   "E": "@laranja+1",
+   "F": "@laranja",
+   "G": "@laranja-1",
+   "H": "@laranja-2",
+   "J": "@milho-2",
+   "K": "@milho-3"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..........AAAAAAABBBBB..........",
+   ".......AAAABBBBBBBBBBBCCC.......",
+   ".....AAABBBBBBBBBBBBBBBBCCC.....",
+   "....AABBBBDDCBBBBBDDDABBBBCC....",
+   "...AABBBBBAAABBBBBBAABBBBBBCC...",
+   "..AABBBBBBBBBBBBBBBBBBBBBBBBCC..",
+   "..ABBBBBBBBBBBBBBCCCDDDDDEEEFF..",
+   "..ABBBBBDDDDBBBBBJBBBBBBBBBBBC..",
+   "..EABBBBBAABBBBBCBJBBBDDBBBBBC..",
+   "..EEABBBBBBBBBBBCBBJBBBCBBBDDC..",
+   "..EEEABBBBBBBBBBBBBBJBBBBBBBBC..",
+   "..EEEEEABBBBBBBBBBBBBJBBBBBBBC..",
+   "..EEEEEFFABBBBBBBBBBBBJBBBDDBC..",
+   "..EEEEEFFFFCCCCCCCCCCCJBBBBC....",
+   "..EEEEEFFFFFFGGGGFFFFGJBBB......",
+   "..FEEEEFFFFFGGGGGGGGGGJK........",
+   "..FFEEEFFFFFFGGGGGGGGG..........",
+   "...FFEEEFFFFFGGGGGGGGG..........",
+   "....FFFEFFFFFFGGGGGGGG..........",
+   "......FFFFFFFFGGGGGGGG..........",
+   ".........FFFFFGGGGGGGG..........",
+   ".............GGGGG..............",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ },
+ "variants": {
+  "cabra": {
+   "label": "Queijo de cabra",
+   "swap": {
+    "milho": "algodao",
+    "laranja": "ardosia"
+   }
+  }
+ }
+}

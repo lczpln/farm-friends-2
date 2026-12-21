@@ -1,0 +1,88 @@
+{
+ "id": "queijo-sai",
+ "label": "Queijo saindo da prensa",
+ "of": "icon:queijo",
+ "frames": 13,
+ "fps": 16,
+ "loop": false,
+ "events": [
+  {
+   "frame": 12,
+   "name": "coletado"
+  }
+ ],
+ "animate": [
+  {
+   "op": "move",
+   "y": {
+    "frames": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      13
+     ],
+     [
+      4,
+      23
+     ],
+     [
+      5,
+      26
+     ],
+     [
+      6,
+      28
+     ],
+     [
+      7,
+      28
+     ],
+     [
+      8,
+      26
+     ],
+     [
+      9,
+      23
+     ],
+     [
+      10,
+      20
+     ],
+     [
+      11,
+      22
+     ],
+     [
+      12,
+      21
+     ]
+    ]
+   }
+  },
+  {
+   "op": "sweep",
+   "pos": {
+    "from": -0.1,
+    "to": 1.1
+   },
+   "width": 0.2,
+   "strength": 1,
+   "from": 4,
+   "to": 9,
+   "note": "the shine"
+  }
+ ],
+ "note": "Coletar: antecipa, sobe com desaceleração e quica, mantendo o último quadro para a transferência à Bolsa."
+}
