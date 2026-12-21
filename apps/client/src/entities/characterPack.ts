@@ -1,11 +1,9 @@
 import { CHARACTER_KEY_PREFIX } from '../constants/character'
 
 /** One file entry of a Phaser asset pack (the fields the game reads). */
-export interface PackFile {
+export interface PackFile extends Partial<SheetUrls> {
   type: string
   key: string
-  textureURL?: string
-  atlasURL?: string
   /** A lit atlas's normal map (pecas_luz). */
   normalMap?: string
   url?: string
@@ -17,6 +15,8 @@ export type AssetPack = Record<string, { files?: PackFile[] } & Record<string, u
 export interface SheetUrls {
   textureURL: string
   atlasURL: string
+  /** Deploy-only index into the atlas's RGBA palettes. Absent for ordinary Aseprite sheets. */
+  palette?: number
 }
 
 const SHEET_TYPE = 'aseprite'
@@ -38,7 +38,7 @@ export function splitCharacterSheets(pack: AssetPack): { pack: AssetPack; sheets
     const files: PackFile[] = []
     for (const file of section.files) {
       if (isCharacterSheet(file) && file.textureURL && file.atlasURL) {
-        sheets.set(file.key, { textureURL: file.textureURL, atlasURL: file.atlasURL })
+        sheets.set(file.key, { textureURL: file.textureURL, atlasURL: file.atlasURL, palette: file.palette })
       } else files.push(file)
     }
     out[name] = { ...section, files }

@@ -1,5 +1,6 @@
 import type Phaser from 'phaser'
 import type { SheetUrls } from './characterPack'
+import { decodeLayer, type IndexedSheet } from './characterPalette'
 
 /** Phaser.Loader.Events.COMPLETE string value (kept local so unit tests run without a browser DOM). */
 const LOADER_COMPLETE = 'complete'
@@ -52,10 +53,9 @@ export class CharacterSheets {
       const waitFor: Promise<void>[] = []
       const toQueue: string[] = []
       for (const key of unique) {
-        if (scene.textures.exists(key)) continue
         const pending = this.inFlight.get(key)
         if (pending) waitFor.push(pending)
-        else toQueue.push(key)
+        else if (!scene.textures.exists(key)) toQueue.push(key)
       }
 
       if (toQueue.length > 0) {
@@ -70,7 +70,9 @@ export class CharacterSheets {
         )
       }
 
-      if (waitFor.length > 0) await Promise.all(waitFor)
+      // Never release another batch's keys while it is still decoding a layer.
+      const failed = (await Promise.allSettled(waitFor)).find((result) => result.status === 'rejected')
+      if (failed) throw failed.reason
       return release
     } catch (error) {
       release()
@@ -88,17 +90,43 @@ export class CharacterSheets {
       loader.setPath(this.basePath)
       for (const key of keys) {
         const urls = this.sheets.get(key)!
-        loader.aseprite(key, urls.textureURL, urls.atlasURL)
+        if (urls.palette === undefined) loader.aseprite(key, urls.textureURL, urls.atlasURL)
+        else {
+          loader.binary(key, urls.textureURL)
+          loader.json(key, urls.atlasURL)
+        }
       }
       loader.setPath(previousPath)
-      const onComplete = () => {
-        scene.events.off(SCENE_SHUTDOWN, onShutdown)
-        if (keys.every((key) => scene.textures.exists(key))) resolve()
-        else reject(new Error(`could not load ${keys.filter((key) => !scene.textures.exists(key)).join(', ')}`))
+      let cancelled = false
+      const onComplete = async () => {
+        try {
+          // One scratch canvas at a time, even when a look wears many items.
+          for (const key of keys) {
+            const { palette } = this.sheets.get(key)!
+            if (palette === undefined) continue
+            const sheet = scene.cache.json.get(key) as IndexedSheet | undefined
+            const data = scene.cache.binary.get(key) as ArrayBuffer | undefined
+            if (!sheet || !data) throw new Error(`could not load ${key}`)
+            scene.cache.binary.remove(key)
+            const pixels = await decodeLayer(data, sheet, palette)
+            if (cancelled) return
+            const { w, h } = sheet.meta.size
+            const texture = scene.textures.create(key, pixels, w, h)
+            if (!texture || !scene.textures.addAtlas(key, texture, sheet)) throw new Error(`could not add ${key}`)
+          }
+          const missing = keys.filter((key) => !scene.textures.exists(key))
+          if (missing.length) throw new Error(`could not load ${missing.join(', ')}`)
+          resolve()
+        } catch (error) {
+          reject(error)
+        } finally {
+          if (!cancelled) scene.events.off(SCENE_SHUTDOWN, onShutdown)
+        }
       }
       // A scene that shuts down mid-load drops its loader's listeners: without this the load never settles, and every
       // later bake in the game waits behind it (the friends sheet's portraits when Visitar leaves the farm, #168).
       const onShutdown = () => {
+        cancelled = true
         loader.off(LOADER_COMPLETE, onComplete)
         reject(new Error(`scene left while loading ${keys.join(', ')}`))
       }
@@ -116,6 +144,7 @@ export class CharacterSheets {
         continue
       }
       this.inUse.delete(key)
+      if (this.sheets.get(key)?.palette !== undefined && scene.cache.binary.exists(key)) scene.cache.binary.remove(key)
       if (scene.textures.exists(key)) scene.textures.remove(key)
       if (scene.cache.json.exists(key)) scene.cache.json.remove(key)
     }

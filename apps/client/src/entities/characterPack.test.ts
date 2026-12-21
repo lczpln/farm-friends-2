@@ -2,6 +2,19 @@ import { describe, expect, it } from 'vitest'
 import { splitCharacterSheets, type AssetPack } from './characterPack'
 
 describe('splitCharacterSheets', () => {
+  it('keeps palette zero and the shared URLs for the on-demand loader', () => {
+    const layer = {
+      key: 'personagem_mulher__camisa',
+      type: 'aseprite',
+      textureURL: 'personagens/mulher/camisa.indexed.webp',
+      atlasURL: 'personagens/mulher/camisa.json',
+      palette: 0,
+    }
+    const { sheets, pack } = splitCharacterSheets({ atelier: { files: [layer] } })
+    expect(sheets.get(layer.key)).toEqual({ textureURL: layer.textureURL, atlasURL: layer.atlasURL, palette: 0 })
+    expect(pack.atelier?.files).toEqual([])
+  })
+
   it('pulls character aseprite sheets out of the pack and keeps everything else', () => {
     const input: AssetPack = {
       atelier: {
