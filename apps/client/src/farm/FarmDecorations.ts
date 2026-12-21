@@ -19,7 +19,6 @@ import { sendIfOpen } from '../net/sendIfOpen'
 import type { SkyWatch } from '../world/SkyWatch'
 import { windKmh } from '../world/weatherLook'
 import type { WorldLighting } from '../world/WorldLighting'
-import { keepScreensFixed } from './LookoutView'
 import { DecorationMotion } from './DecorationMotion'
 
 type Walk = (x: number, y: number, arrive: () => void) => boolean
@@ -46,7 +45,6 @@ export class FarmDecorations {
     private readonly others: RemoteFarmers | undefined,
     private readonly sky: SkyWatch,
   ) {
-    keepScreensFixed(scene)
     this.refresh()
     const off = onRoomMessage<DecorationNotice>(room, USE_DECORATION, ({ pieceId, sessionId }) => {
       const motion = this.pieces.get(pieceId)
@@ -89,11 +87,14 @@ export class FarmDecorations {
     })
   }
   private release(id: string) {
+    const ride = this.rides.get(id)
     if (!this.rides.delete(id)) return
     if (id === this.room.sessionId) {
       this.player.endWork()
-      this.scene.cameras.main.setZoom(this.zoom)
-      this.lighting.coverView(1)
+      if (ride?.motion.id === 'mirante' && ride.ms > 0) {
+        this.scene.cameras.main.setZoom(this.zoom)
+        this.lighting.coverView(1)
+      }
     } else this.others?.figureOf(id)?.decorate(undefined)
   }
   stand() {
@@ -101,6 +102,9 @@ export class FarmDecorations {
     if (!this.rides.has(id)) return
     this.release(id)
     sendIfOpen(this.room, USE_DECORATION, STOP_DECORATION)
+  }
+  get watching() {
+    return this.rides.get(this.room.sessionId)?.motion.id === 'mirante'
   }
   hurry() {
     const ride = this.rides.get(this.room.sessionId)
@@ -143,7 +147,7 @@ export class FarmDecorations {
       return
     }
     if (climb && tower && local) {
-      this.lighting.coverView(T.wide)
+      this.lighting.coverView(T.wide * this.zoom)
       this.scene.cameras.main.setZoom(this.zoom * lookoutZoom(t - T.climb))
     }
     if (!climb && (ride.creak -= delta) <= 0) {

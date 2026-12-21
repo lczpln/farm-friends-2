@@ -280,8 +280,8 @@ export class FarmTouch {
   }
 
   /** The mouse wheel over the field steps the hoe's or the can's area (#401). */
-  onWheel(deltaY: number): void {
-    if (!this.parts.playBlocked()) this.parts.area()?.wheel(deltaY)
+  onWheel(deltaY: number): boolean {
+    return !this.parts.playBlocked() && !!this.parts.area()?.wheel(deltaY)
   }
 
   /**

@@ -1,3 +1,5 @@
+import type { CollisionGrid } from '@ff2/shared'
+import { clampFocus } from './worldZoom'
 import type Phaser from 'phaser'
 import { CAMERA_FOLLOW_LERP } from '../constants/camera'
 
@@ -63,9 +65,12 @@ export class PixelCamera {
   }
 
   /** Moves the view by a drag of this many art pixels (the world slides with the finger). */
-  panBy(dx: number, dy: number): void {
-    this.focusX -= dx
-    this.focusY -= dy
+  panBy(dx: number, dy: number, grid?: CollisionGrid): void {
+    const x = this.focusX - dx
+    const y = this.focusY - dy
+    const point = grid ? clampFocus(x, y, grid) : { x, y }
+    this.focusX = point.x
+    this.focusY = point.y
     this.apply()
   }
 
@@ -87,7 +92,7 @@ export class PixelCamera {
 
   private apply(): void {
     const { camera } = this
-    // The camera's zoom is 1 (the canvas is in art pixels): its scroll is the focus less half the view.
+    // Phaser zooms around its centre, so scroll is the focus less half the view.
     camera.setScroll(Math.round(this.focusX - camera.width / 2), Math.round(this.focusY - camera.height / 2))
   }
 }

@@ -21,6 +21,7 @@ export interface FarmInputParts {
   touch: () => FarmTouch
   fishing: () => FishingSpot | undefined
   blocked: () => boolean
+  canZoom: () => boolean
   /** The farmer set off on their own: drop pending work. */
   onWalkStart: () => void
 }
@@ -44,7 +45,9 @@ export class FarmInput {
         this.walker.stopFollowing()
         bubbles.close()
       },
-      (dx, dy) => this.walker.panBy(dx, dy),
+      this.walker,
+      (over) => parts.canZoom() && !parts.touch().startsOnUi(over),
+      (dy) => parts.touch().onWheel(dy),
     )
     const onResize = (size: Phaser.Structs.Size) => {
       scene.cameras.main.setSize(size.width, size.height)
@@ -66,10 +69,6 @@ export class FarmInput {
           if (!parts.blocked() && !fishing.lesson?.takesTap(pointer, over)) fishing.tap()
         } else parts.touch().onPointerDown(pointer, over)
       },
-    )
-    scene.input.on(
-      Phaser.Input.Events.POINTER_WHEEL,
-      (_pointer: Phaser.Input.Pointer, _over: unknown, _dx: number, dy: number) => parts.touch().onWheel(dy),
     )
     listenForTaps(scene, (worldX, worldY, over, pointer) => {
       if (!fishingTaps.has(pointer)) parts.touch().onTap(worldX, worldY, over)

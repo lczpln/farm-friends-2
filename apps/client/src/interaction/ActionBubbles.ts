@@ -19,6 +19,7 @@ import {
 } from '../constants/interaction'
 import { shakeFeel } from '../ui/kit/feel'
 import { iconFrame } from '../ui/icons'
+import { bubbleAnchors } from '../view/keepScreensFixed'
 import { layoutBubbles } from './bubbleLayout'
 import type { ActionId } from '../constants/interaction'
 import { BubbleCaptionTag } from './BubbleCaptionTag'
@@ -103,8 +104,8 @@ export class ActionBubbles {
     this.topInset = handlers.topInset ?? (() => 0)
     this.outline = new TapOutline(scene)
     this.burst = {
-      paper: scene.add.image(0, 0, BUBBLE_PAPER_KEY).setDepth(DEPTH.bubbles).setVisible(false),
-      icon: scene.add.image(0, 0, ICONS_KEY).setDepth(DEPTH.bubbles).setVisible(false),
+      paper: scene.add.image(0, 0, BUBBLE_PAPER_KEY).setDepth(DEPTH.actionArc).setVisible(false),
+      icon: scene.add.image(0, 0, ICONS_KEY).setDepth(DEPTH.actionArc).setVisible(false),
       specks: Array.from({ length: BUBBLE_FEEL.specks }, (_, i) =>
         scene.add
           .rectangle(
@@ -114,22 +115,22 @@ export class ActionBubbles {
             BUBBLE_FEEL.speckSize,
             BUBBLE_FEEL.speckColours[i % BUBBLE_FEEL.speckColours.length],
           )
-          .setDepth(DEPTH.bubbles)
+          .setDepth(DEPTH.actionArc)
           .setVisible(false),
       ),
     }
     for (let i = 0; i < MAX_BUBBLES; i++) {
       const paper = scene.add
         .image(0, 0, BUBBLE_PAPER_KEY)
-        .setDepth(DEPTH.bubbles)
+        .setDepth(DEPTH.actionArc)
         .setInteractive(
           new Phaser.Geom.Circle(BUBBLE_RADIUS, BUBBLE_RADIUS, BUBBLE_RADIUS),
           Phaser.Geom.Circle.Contains,
         )
         .setVisible(false)
-      const icon = scene.add.image(0, 0, ICONS_KEY).setDepth(DEPTH.bubbles).setVisible(false)
-      const count = scene.add.bitmapText(0, 0, COUNT_FONT_KEY, '').setDepth(DEPTH.bubbles).setVisible(false)
-      const lock = scene.add.image(0, 0, LOCK_BADGE.key).setDepth(DEPTH.bubbles).setVisible(false)
+      const icon = scene.add.image(0, 0, ICONS_KEY).setDepth(DEPTH.actionArc).setVisible(false)
+      const count = scene.add.bitmapText(0, 0, COUNT_FONT_KEY, '').setDepth(DEPTH.actionArc).setVisible(false)
+      const lock = scene.add.image(0, 0, LOCK_BADGE.key).setDepth(DEPTH.actionArc).setVisible(false)
       paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
         const choice = this.choiceAt(i)
         if (choice && !this.bubbles[i]!.empty) onPress?.(choice)
@@ -178,7 +179,13 @@ export class ActionBubbles {
 
   /** The bubble centres currently shown, in world px (for scripted checks). */
   bubbleCentres(): Vec2[] {
-    return this.centres.slice(0, this.options.length).map((centre) => vec2(centre.x, centre.y))
+    const anchor = this.open?.anchor
+    const zoom = this.scene.cameras.main.zoom
+    return this.centres
+      .slice(0, this.options.length)
+      .map(({ x, y }) =>
+        anchor ? vec2(anchor.x + (x - anchor.x) / zoom, anchor.y + (y - anchor.y) / zoom) : vec2(x, y),
+      )
   }
 
   /** The options shown, in bubble order (for scripted checks). */
@@ -262,6 +269,7 @@ export class ActionBubbles {
     this.open = interactable
     interactable.onSelection?.(true)
     this.options = options.slice(0, MAX_BUBBLES)
+    bubbleAnchors.set(this.scene, interactable.anchor)
     layoutBubbles(interactable.anchor, this.options.length, this.centres)
     // Leave room for the workbench's two recipe names or the two edit countdowns above a machine.
     const countdown = this.options.some((o) => o.action === ACTION.move && o.caption)
@@ -515,7 +523,11 @@ export class ActionBubbles {
 
   /** Slides the whole arc so every bubble stays inside the camera's view (a tap near the screen's edge), below the top inset. */
   private keepOnScreen(count: number, countdown: boolean): void {
-    const view = this.scene.cameras.main.worldView
+    const { worldView: view, zoom } = this.scene.cameras.main
+    const origin = this.open!.anchor
+    const left = origin.x + (view.left - origin.x) * zoom
+    const right = origin.x + (view.right - origin.x) * zoom
+    const top = origin.y + (view.top - origin.y) * zoom
     const margin =
       (this.options[0]?.action === ACTION.press && count === 1
         ? 110
@@ -528,9 +540,9 @@ export class ActionBubbles {
     let dy = 0
     for (let i = 0; i < count; i++) {
       const { x, y } = this.centres[i]!
-      dx = Math.max(dx, view.left + margin - x)
-      dx = Math.min(dx, view.right - margin - x)
-      dy = Math.max(dy, view.top + this.topInset() + margin - y)
+      dx = Math.max(dx, left + margin - x)
+      dx = Math.min(dx, right - margin - x)
+      dy = Math.max(dy, top + this.topInset() + margin - y)
     }
     if (dx === 0 && dy === 0) return
     for (let i = 0; i < count; i++) {

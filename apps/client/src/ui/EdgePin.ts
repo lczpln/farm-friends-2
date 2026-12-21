@@ -68,7 +68,11 @@ export abstract class EdgePin {
   update(timeMs: number): void {
     const camera = this.scene.cameras.main
     this.setBox(this.view, 0, 0, this.scene.scale.width, this.scene.scale.height)
-    this.readTarget(camera.scrollX, camera.scrollY)
+    this.readTarget(camera.worldView.x, camera.worldView.y)
+    this.target.left *= camera.zoom
+    this.target.top *= camera.zoom
+    this.target.right *= camera.zoom
+    this.target.bottom *= camera.zoom
     const outside = isOutside(this.view, this.target)
     if (outside !== this.shown) {
       if (outside) this.springIn()

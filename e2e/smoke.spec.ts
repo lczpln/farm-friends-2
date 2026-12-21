@@ -141,31 +141,41 @@ test('a tap on a thing opens "walk" and the actions that fit it: grass, tilled p
   expect(await page.evaluate(() => window.__ff2!.bubblesOnPage())).toEqual([])
 })
 
-test(
-  'dragging with two fingers pans the camera and opens no bubbles',
-  { tag: PHONE_TAG },
-  async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'touch only')
-    await openGame(page)
-    await cameraSettled(page)
-    const before = await page.evaluate(() => window.__ff2!.cameraScroll())
-    const box = (await page.locator('canvas').boundingBox())!
-    const cdp = await page.context().newCDPSession(page)
-    const fingers = (dy: number) => [
-      { x: box.x + box.width * 0.4, y: box.y + box.height * 0.5 + dy, id: 1 },
-      { x: box.x + box.width * 0.6, y: box.y + box.height * 0.5 + dy, id: 2 },
-    ]
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(0) })
-    for (let step = 1; step <= TWO_FINGER_DRAG_STEPS; step++) {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(step * TWO_FINGER_STEP_PX) })
-    }
+test('parallel fingers pan and a pinch changes only the world zoom', { tag: PHONE_TAG }, async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only')
+  await openGame(page)
+  await cameraSettled(page)
+  const before = await page.evaluate(() => window.__ff2!.cameraScroll())
+  const box = (await page.locator('canvas').boundingBox())!
+  const cdp = await page.context().newCDPSession(page)
+  const span = async () => page.evaluate(() => window.__ff2!.tileToPage(2, 1).x - window.__ff2!.tileToPage(1, 1).x)
+  const initial = await span()
+  const bag = await page.evaluate(() => window.__ff2!.bagButtonOnPage())
+  const fingers = (dy: number, gap = 0.1) => [
+    { x: box.x + box.width * (0.5 - gap), y: box.y + box.height * 0.5 + dy, id: 1 },
+    { x: box.x + box.width * (0.5 + gap), y: box.y + box.height * 0.5 + dy, id: 2 },
+  ]
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(0) })
+  for (let step = 1; step <= TWO_FINGER_DRAG_STEPS; step++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(step * TWO_FINGER_STEP_PX) })
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  const after = await page.evaluate(() => window.__ff2!.cameraScroll())
+  // Fingers moved down, so the camera scrolls up (shows what is above).
+  expect(after.y).toBeLessThan(before.y - 10)
+  expect(await span()).toBeCloseTo(initial)
+  const pinch = async (start: number, end: number) => {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(0, start) })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(0, end) })
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    const after = await page.evaluate(() => window.__ff2!.cameraScroll())
-    // Fingers moved down, so the camera scrolls up (shows what is above).
-    expect(after.y).toBeLessThan(before.y - 10)
-    expect(await page.evaluate(() => window.__ff2!.bubblesOnPage())).toEqual([])
-  },
-)
+  }
+  await pinch(0.3, 0.1)
+  await expect.poll(span).toBeCloseTo(initial * 0.67)
+  expect(await page.evaluate(() => window.__ff2!.bagButtonOnPage())).toEqual(bag)
+  await pinch(0.1, 0.3)
+  await expect.poll(span).toBeCloseTo(initial)
+  expect(await page.evaluate(() => window.__ff2!.bubblesOnPage())).toEqual([])
+})
 
 test("a one-finger drag pans the camera; the farmer's pin and a walk order each bring it back to the player", async ({
   page,

@@ -594,7 +594,7 @@ export class FarmInterior {
       image.setScale(this.scale).setPosition(point.x * this.scale, point.y * this.scale)
     this.fitMachines()
     this.coop.room?.fit(this.scale)
-    this.walker.setAreaScale(this.scale)
+    this.walker.setAreaScale(this.scale, this.inside)
     this.foot.setScale(this.scale)
     for (const light of this.lights) this.lighting.removeLight(light)
     this.lights = []

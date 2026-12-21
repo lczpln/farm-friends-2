@@ -377,7 +377,8 @@ export class MineScene extends Phaser.Scene {
         this.walker?.stopFollowing()
         this.bubbles.close()
       },
-      (dx, dy) => this.walker?.panBy(dx, dy),
+      this.walker!,
+      (over) => !this.bag.isOpen && !this.hud.isMenuOpen && !this.startsOnUi(over),
     )
     const onResize = (size: Phaser.Structs.Size) => this.cameras.main.setSize(size.width, size.height)
     this.scale.on(Phaser.Scale.Events.RESIZE, onResize)

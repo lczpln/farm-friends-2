@@ -5,7 +5,11 @@ import { CAMERA_RECENTRE_MS } from '../constants/camera'
 import { DEPTH } from '../constants/depth'
 import type { Player } from '../entities/Player'
 import type { KeyboardDirection } from '../input/KeyboardDirection'
+import { keepScreensFixed } from '../view/keepScreensFixed'
+import { clampZoom, pivotShift } from '../view/worldZoom'
 import { PixelCamera } from '../view/PixelCamera'
+
+const preferences = new WeakMap<Phaser.Game, number>()
 
 /**
  * Moves the player on a map, the same way in every scene: walk orders along a path around obstacles (with the
@@ -27,11 +31,16 @@ export class WorldWalker {
     /** Called when the keyboard takes over (a scene drops queued work then). */
     private readonly onManualMove: () => void = () => {},
   ) {
+    keepScreensFixed(scene)
+    scene.cameras.main.setZoom(preferences.get(scene.game) ?? 1)
     this.view = new PixelCamera(scene.cameras.main)
     this.walkTarget = scene.add.image(0, 0, WALK_TARGET_KEY).setDepth(DEPTH.groundMarkers).setVisible(false)
   }
 
-  setAreaScale(scale: number) {
+  private indoors = false
+  setAreaScale(scale: number, indoors = false) {
+    this.indoors = indoors
+    this.scene.cameras.main.setZoom(indoors ? 1 : (preferences.get(this.scene.game) ?? 1))
     this.player.areaScale = scale
     this.player.sprite.setScale(scale)
     this.walkTarget.setScale(scale)
@@ -124,7 +133,25 @@ export class WorldWalker {
 
   /** A drag of this many art pixels moves the view (the world slides with the finger). */
   panBy(dx: number, dy: number): void {
-    this.view.panBy(dx, dy)
+    this.view.panBy(dx, dy, this.indoors ? undefined : this.collision)
+  }
+
+  /** Move from one screen-space pivot to another, accounting for zoom before and after the gesture. */
+  frame(fromX: number, fromY: number, x: number, y: number, ratio: number) {
+    if (this.indoors) return
+    const camera = this.scene.cameras.main
+    const before = camera.zoom
+    const zoom = clampZoom(before * ratio)
+    if (zoom === before && x === fromX && y === fromY) return
+    this.stopFollowing()
+    if (zoom !== before) {
+      camera.setZoom(zoom)
+      preferences.set(this.scene.game, zoom)
+    }
+    this.panBy(
+      pivotShift(fromX, x, camera.width / 2, before, zoom),
+      pivotShift(fromY, y, camera.height / 2, before, zoom),
+    )
   }
 
   get position(): Vec2 {

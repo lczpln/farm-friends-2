@@ -1,4 +1,5 @@
 import { MOVABLE_FRAMES } from '@ff2/shared'
+import { FAR_ZOOM } from '../view/worldZoom'
 import Phaser from 'phaser'
 import {
   CARRIED_LIGHT_LIFT,
@@ -283,7 +284,14 @@ export class WorldLighting {
 
   /** Reserve the widest lookout view once per visit, avoiding a texture resize on every zoom frame. */
   private overscan = 1
+  private effectZoom = 1
   coverView(zoom: number) {
+    this.effectZoom = zoom
+    this.fitZoom()
+  }
+
+  private fitZoom() {
+    const zoom = this.effectZoom < 1 ? this.effectZoom : this.scene.cameras.main.zoom < 1 ? FAR_ZOOM : 1
     if (this.overscan === zoom) return
     this.overscan = zoom
     const { width, height } = this.scene.scale
@@ -298,6 +306,7 @@ export class WorldLighting {
   }
   /** Once a frame, after the camera moved: the hour's light at `now` (server time), redrawn only if it changed. */
   update(now: number): void {
+    this.fitZoom()
     const minute = this.fixedMinute ?? brazilMinuteOfDay(now)
     const daylight = daylightAt(minute, this.keys, this.daylight)
     const { lights } = daylight
