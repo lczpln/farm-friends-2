@@ -44,6 +44,9 @@ export class CoopRoom {
       if (state(index)) this.hens.push(new CoopHen(scene, nest, feeder, map, depth + 10, sound))
     })
   }
+  hasEgg(index: number) {
+    return (this.state(index)?.egg ?? -1) >= 0
+  }
   fit(scale: number) {
     const place = (image: Phaser.GameObjects.Image, tile: Vec2, s: number) => {
       const at = tileToWorld(tile.x, tile.y, vec2())

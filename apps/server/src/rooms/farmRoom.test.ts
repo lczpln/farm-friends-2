@@ -184,6 +184,7 @@ const CLIENT_ORIGIN = 'http://localhost:5173'
 const TIMEOUT_MS = 30_000
 
 interface RoomState {
+  hens: { at(i: number): { egg: number } | undefined }
   thieves: Map<string, boolean>
   radios: Map<string, boolean>
   biome: string
@@ -610,41 +611,74 @@ describe('farm room', () => {
     TIMEOUT_MS,
   )
 
-  it('lets a visitor cross the placed coop door, not take its eggs or move the owner', async () => {
-    const owner = await newFarmer('BiaNinho', 'Ovinhos')
-    const guest = await newFarmer('LiaNinho', 'Visitante Ovo')
-    const doc = store.getPlayer(owner.id)!
-    doc.layout.placed.push({
-      id: doc.layout.nextPlacedId++,
-      map: MAP_ID.farm,
-      frame: 'galinheiro_8',
-      position: { x: 9, y: 20 },
-    })
-    doc.coop.size = 8
-    doc.coop.hens = [{ ...newHen(0), nest: 2 }]
-    const before = { ...doc.location }
-    const room = await joinRoom(owner.cookie)
-    const visitor = await joinRoom(guest.cookie, 'Ovinhos')
-    const state = matchMaker.getLocalRoomById(room.roomId).state as unknown as RoomState
-    const seat = state.farmers.get(visitor.sessionId)!
-    const entries = inbox<EnterReply>(visitor, TRAVEL_MSG.entered)
-    visitor.send(TRAVEL_MSG.enter, { door: 'galinheiro' })
-    expect((await entries.next()).refused).toBe(true)
-    Object.assign(seat, { x: 9, y: 22 })
-    visitor.send(TRAVEL_MSG.enter, { door: 'galinheiro' })
-    expect(await entries.next()).toMatchObject({ refused: false, x: 3.5, y: 5.5, area: INTERIOR_MAP.coop })
-    Object.assign(seat, { x: 1.5, y: 1.5 })
-    const denied = inbox<RefusedMessage>(visitor, FARM_MSG.refused)
-    visitor.send(FARM_MSG.command, { seq: 1, command: { type: 'pegarOvo', hen: 0 } })
-    await denied.next()
-    expect(doc.coop.hens[0]!.nest).toBe(2)
-    Object.assign(seat, { x: 3.5, y: 6.5 })
-    visitor.send(TRAVEL_MSG.enter, { door: 'sair' })
-    expect(await entries.next()).toMatchObject({ refused: false, x: 9, y: 22, area: MAP_ID.farm })
-    expect(doc.location).toEqual(before)
-    await visitor.leave()
-    await room.leave()
-  })
+  it(
+    'keeps owner pickup private and allows theft only inside the coop on a three-second timer',
+    async () => {
+      const owner = await newFarmer('BiaNinho', 'Ovinhos')
+      const guest = await newFarmer('LiaNinho', 'Visitante Ovo')
+      const doc = store.getPlayer(owner.id)!
+      const thief = store.getPlayer(guest.id)!
+      doc.progress.level = thief.progress.level = 8
+      doc.layout.placed.push({
+        id: doc.layout.nextPlacedId++,
+        map: MAP_ID.farm,
+        frame: 'galinheiro_8',
+        position: { x: 9, y: 20 },
+      })
+      doc.coop.size = 8
+      doc.coop.hens = [{ ...newHen(0), nest: 2 }]
+      const before = { ...doc.location }
+      const room = await joinRoom(owner.cookie)
+      const visitor = await joinRoom(guest.cookie, 'Ovinhos')
+      const state = matchMaker.getLocalRoomById(room.roomId).state as unknown as RoomState
+      const seat = state.farmers.get(visitor.sessionId)!
+      const entries = inbox<EnterReply>(visitor, TRAVEL_MSG.entered)
+      visitor.send(TRAVEL_MSG.enter, { door: 'galinheiro' })
+      expect((await entries.next()).refused).toBe(true)
+      Object.assign(seat, { x: 9, y: 22 })
+      visitor.send(TRAVEL_MSG.enter, { door: 'galinheiro' })
+      expect(await entries.next()).toMatchObject({ refused: false, x: 3.5, y: 5.5, area: INTERIOR_MAP.coop })
+      Object.assign(seat, { x: 1.5, y: 1.5 })
+      const denied = inbox<RefusedMessage>(visitor, FARM_MSG.refused)
+      visitor.send(FARM_MSG.command, { seq: 1, command: { type: 'pegarOvo', hen: 0 } })
+      await denied.next()
+      expect(doc.coop.hens[0]!.nest).toBe(2)
+      const heard = inbox<TheftNotice>(visitor, FARM_MSG.theft)
+      const take = () => visitor.send(FARM_MSG.steal, { nest: 0 })
+      Object.assign(seat, { x: 5, y: 5 })
+      take()
+      expect((await heard.next()).refusal).toBe(PLACE_REFUSAL.tooFar)
+      Object.assign(seat, { x: 1.5, y: 1.5 })
+      take()
+      expect((await heard.next()).event).toBe(THEFT_EVENT.started)
+      Object.assign(seat, { x: 3.5, y: 6.5 })
+      visitor.send(TRAVEL_MSG.enter, { door: 'sair' })
+      expect(await entries.next()).toMatchObject({ refused: false, x: 9, y: 22, area: MAP_ID.farm })
+      expect(doc.location).toEqual(before)
+      expect((await heard.next()).event).toBe(THEFT_EVENT.stopped)
+      expect(doc.coop.hens[0]!.nest).toBe(2)
+      visitor.send(TRAVEL_MSG.enter, { door: 'galinheiro' })
+      expect((await entries.next()).refused).toBe(false)
+      Object.assign(seat, { x: 1.5, y: 1.5 })
+      take()
+      expect((await heard.next()).event).toBe(THEFT_EVENT.started)
+      expect(await heard.next()).toMatchObject({
+        event: THEFT_EVENT.done,
+        area: INTERIOR_MAP.coop,
+        itemId: 'ovo',
+        quality: 2,
+        qty: 1,
+      })
+      expect(doc.coop.hens[0]!.nest).toBeNull()
+      expect(thief.steal.visit?.last).toMatchObject({ itemId: 'ovo', quality: 2, qty: 1 })
+      await until(() => stateOf(visitor).hens.at(0)?.egg === -1 && stateOf(room).hens.at(0)?.egg === -1)
+      take()
+      expect((await heard.next()).refusal).toBe(THEFT_REFUSAL.emptyNest)
+      await visitor.leave()
+      await room.leave()
+    },
+    TIMEOUT_MS,
+  )
   it('lets a visitor cross the placed barn door, not take its milk or move the owner', async () => {
     const owner = await newFarmer('BiaBaia', 'Leite')
     const guest = await newFarmer('LiaBaia', 'Visitante Vaca')

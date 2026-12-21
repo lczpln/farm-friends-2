@@ -2,6 +2,8 @@ import { estufaOf } from './plotSpace'
 import Phaser from 'phaser'
 import {
   FARM_MSG,
+  INTERIOR_MAP,
+  type StealRequest,
   itemInfo,
   THEFT_REFUSAL,
   THEFT_EVENT,
@@ -39,6 +41,7 @@ import { sameTheftArea, canTakeFrom } from './theftRules'
 
 export interface FarmTheftsParts {
   area: () => string | null
+  roomScale: () => number
   liftNames: (bounds: Phaser.Geom.Rectangle, sessionId: string) => number | undefined
   localGesture: (gesture?: TheftGesture) => void
   position: () => Vec2
@@ -104,6 +107,10 @@ export class FarmThefts {
     this.parts.room.send(FARM_MSG.steal, { u, v })
   }
 
+  requestNest(nest: number) {
+    this.parts.room.send(FARM_MSG.steal, { nest } satisfies StealRequest)
+  }
+
   /** Whether this visitor may offer 'Pegar' on (u, v) now. */
   canTake(u: number, v: number): boolean {
     const room = estufaOf(this.parts.scene)
@@ -146,7 +153,7 @@ export class FarmThefts {
     const here = sameTheftArea(this.parts.area(), notice.area)
     // A bark reaches the owner inside the house too. Never project a foreign plot into this room.
     if (notice.event === THEFT_EVENT.started && this.dog?.active && (here || this.parts.owner)) {
-      this.dog.warn(here ? (this.parts.footOf(notice.sessionId) ?? this.plotCentre(notice.u, notice.v)) : undefined)
+      this.dog.warn(here ? (this.parts.footOf(notice.sessionId) ?? this.sourcePoint(notice)) : undefined)
       if (this.parts.owner) this.parts.toast.show(THEFT_TEXT.dogAlert, 'cachorro-latido')
     }
     if (!here) return
@@ -170,14 +177,15 @@ export class FarmThefts {
 
   private started(notice: TheftNotice): void {
     this.take(notice.sessionId)?.bar.destroy()
-    const bar = new TheftBar(this.parts.scene, this.barAnchor(notice))
+    const bar = new TheftBar(this.parts.scene, () => this.barAnchor(notice))
+    const offset = notice.area === INTERIOR_MAP.coop ? 0 : 0.5
     const gesture = {
       get frame() {
         return theftFrame(bar.share)
       },
       cycle: THEFT_CYCLE.crop,
-      x: notice.u + 0.5,
-      y: notice.v + 0.5,
+      x: notice.u + offset,
+      y: notice.v + offset,
     }
     const theft = { area: notice.area, bar, gesture, ceiling: bar.bounds.top }
     this.shown.set(notice.sessionId, theft)
@@ -194,9 +202,9 @@ export class FarmThefts {
     const itemId = notice.itemId
     audio.play(SOUND.theftDone)
     const layer = estufaOf(this.parts.scene) ?? crops
-    layer.popAt(notice.u, notice.v)
+    if (notice.area !== INTERIOR_MAP.coop) layer.popAt(notice.u, notice.v)
     if (!itemId) return
-    const plot = this.plotCentre(notice.u, notice.v)
+    const plot = this.sourcePoint(notice)
     if (mine) {
       const from = toScreen(plot)
       feedback.emit('collected', { iconId: itemId, qty: notice.qty, screenX: from.x, screenY: from.y })
@@ -231,9 +239,9 @@ export class FarmThefts {
         const hands = foot
           ? this.parts.toScreen({
               x: foot.x,
-              y: foot.y - (THEFT_FEEL.thiefHeadAbove * (estufaOf(this.parts.scene)?.scale ?? 1)) / 2,
+              y: foot.y - (THEFT_FEEL.thiefHeadAbove * this.parts.roomScale()) / 2,
             })
-          : this.parts.toScreen(this.plotCentre(notice.u, notice.v))
+          : this.parts.toScreen(this.sourcePoint(notice))
         this.parts.feedback.emit('collected', {
           iconId: notice.itemId,
           screenX: hands.x,
@@ -285,20 +293,21 @@ export class FarmThefts {
 
   /** Align with the thief and their name. Give taller crops room to clear the frame. */
   private barAnchor(notice: TheftNotice): { x: number; y: number } {
-    const plot = this.plotCentre(notice.u, notice.v)
+    const plot = this.sourcePoint(notice)
     const room = estufaOf(this.parts.scene)
-    const plant = (room ?? this.parts.crops).imageOn(notice.u, notice.v)
+    const plant = notice.area === INTERIOR_MAP.coop ? undefined : (room ?? this.parts.crops).imageOn(notice.u, notice.v)
     const plantTop = plant ? plant.y - plant.displayHeight * plant.originY : plot.y
     const foot = this.parts.footOf(notice.sessionId)
     return {
       x: foot?.x ?? plot.x,
-      y: foot ? Math.min(plantTop, foot.y - THEFT_BAR.crouchHeight * (room?.scale ?? 1)) : plantTop,
+      y: foot ? Math.min(plantTop, foot.y - THEFT_BAR.crouchHeight * this.parts.roomScale()) : plantTop,
     }
   }
 
-  private plotCentre(u: number, v: number): { x: number; y: number } {
-    const at = tileToWorld(u + 0.5, v + 0.5, vec2())
-    const scale = estufaOf(this.parts.scene)?.scale ?? 1
+  private sourcePoint({ area, u, v }: TheftNotice): { x: number; y: number } {
+    const offset = area === INTERIOR_MAP.coop ? 0 : 0.5
+    const at = tileToWorld(u + offset, v + offset, vec2())
+    const scale = this.parts.roomScale()
     return { x: at.x * scale, y: at.y * scale }
   }
 
@@ -310,7 +319,7 @@ export class FarmThefts {
     this.parts.scene.tweens.add({
       targets: icon,
       x: foot.x,
-      y: foot.y - THEFT_FEEL.thiefHeadAbove * (estufaOf(this.parts.scene)?.scale ?? 1),
+      y: foot.y - THEFT_FEEL.thiefHeadAbove * this.parts.roomScale(),
       scale: 0.2,
       duration: THEFT_FEEL.toThiefMs,
       ease: 'Quad.easeIn',

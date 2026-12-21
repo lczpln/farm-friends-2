@@ -18,7 +18,7 @@ import { ACTION } from '../constants/interaction'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import type { ChosenAction, Interactable } from '../interaction/Interactable'
-import type { CoopRoom, Station } from './CoopRoom'
+import { CoopRoom, type Station } from './CoopRoom'
 import { DEFAULT_FLIGHT } from '../ui/kit/FlyingIcons'
 import type { FarmSession } from './FarmSession'
 import type { FarmUi } from './FarmUi'
@@ -31,6 +31,7 @@ const ingredients = ['milho', 'capim'] as const
 
 export class CoopActions {
   room?: CoopRoom | BarnRoom
+  stealEgg?: (nest: number) => void
   milking = false
   private held?: Ingredient | 'racao'
   private marked = new Map<number, Station>()
@@ -188,8 +189,21 @@ export class CoopActions {
       finish()
   }
   station(s: Station) {
+    if (!this.session.canWork) {
+      if (s.kind === 'nest' && this.room instanceof CoopRoom && this.room.hasEgg(s.index)) {
+        this.selected = s
+        this.bubbles.show({
+          target: 'piece:nest',
+          anchor: { x: s.image.x, y: s.image.y },
+          tile: s.tile,
+          actions: [ACTION.steal],
+          outline: { images: [s.image] },
+        })
+      }
+      return
+    }
     const hen = this.occupant(s.index)
-    if (!this.session.canWork || !hen) return
+    if (!hen) return
     this.selected = s
     const animal = s.kind === 'animal' && this.room instanceof BarnRoom ? this.room.stalls[s.index]?.animal : undefined
     const target: Interactable = {
@@ -358,7 +372,15 @@ export class CoopActions {
     )
   }
   choose(choice: ChosenAction) {
-    if (choice.action === ACTION.milk && this.selected) this.milk(this.selected)
+    if (
+      choice.action === ACTION.steal &&
+      choice.target === 'piece:nest' &&
+      this.selected?.kind === 'nest' &&
+      this.room instanceof CoopRoom
+    ) {
+      const nest = this.selected
+      this.approach(nest.tile, () => this.stealEgg?.(nest.index))
+    } else if (choice.action === ACTION.milk && this.selected) this.milk(this.selected)
     else if (choice.action === ACTION.egg && this.selected) this.egg(this.selected)
     else if (choice.action === ACTION.feed && this.selected) {
       this.held = 'racao'

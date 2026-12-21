@@ -19,7 +19,7 @@ export class TheftBar {
 
   constructor(
     private readonly scene: Phaser.Scene,
-    above: { x: number; y: number },
+    private readonly anchor: () => { x: number; y: number },
   ) {
     this.startedAt = scene.time.now
     this.bar = new FramedProgressBar(scene, 0, 0, HUD_SCENE.progress, HUD_SCENE.progressFill).tintFill(
@@ -27,11 +27,9 @@ export class TheftBar {
       THEFT_BAR.colours.fillBottom,
     )
     const { width, height } = this.bar
-    const x = Math.round(above.x)
-    const y = Math.round(above.y - THEFT_BAR.gap - height / 2)
-    this.bounds = new Phaser.Geom.Rectangle(x - width / 2, y - height / 2, width, height)
-    Phaser.Geom.Rectangle.Inflate(this.bounds, THEFT_BAR.gap, THEFT_BAR.gap)
-    this.root = scene.add.container(x, y, [this.bar]).setDepth(BAR_DEPTH).setScale(0.4).setAlpha(0)
+    this.bounds = new Phaser.Geom.Rectangle(0, 0, width + 2 * THEFT_BAR.gap, height + 2 * THEFT_BAR.gap)
+    this.root = scene.add.container(0, 0, [this.bar]).setDepth(BAR_DEPTH).setScale(0.4).setAlpha(0)
+    this.align()
     scene.tweens.add({ targets: this.root, scale: 1, alpha: 1, duration: THEFT_FEEL.appearMs, ease: 'Back.easeOut' })
     this.draw(0)
   }
@@ -45,9 +43,20 @@ export class TheftBar {
     return Math.min(1, (this.scene.time.now - this.startedAt) / THEFT_BAR.fillMs)
   }
 
-  /** Each frame while it fills. */
+  /** The remote sprite may still be interpolating its last step when the start notice arrives. */
+  private align(): void {
+    const above = this.anchor()
+    const x = Math.round(above.x)
+    const y = Math.round(above.y - this.bounds.height / 2)
+    this.root.setPosition(x, y)
+    this.bounds.setPosition(x - this.bounds.width / 2, y - this.bounds.height / 2)
+  }
+
+  /** Keep the last position once the bar fades or breaks. */
   update(): void {
-    if (!this.ended) this.draw(this.share)
+    if (this.ended) return
+    this.align()
+    this.draw(this.share)
   }
 
   /** Full: it swells a little and fades. */

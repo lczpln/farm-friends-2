@@ -667,19 +667,23 @@ export class FarmScene extends Phaser.Scene {
     this.thefts = this.room
       ? new FarmThefts({
           area: () => this.currentArea,
+          roomScale: () => this.interior?.visitorView?.scale ?? 1,
           liftNames: (bounds, id) => this.remoteFarmers?.liftNames(bounds, id),
           localGesture: (gesture) => this.player.setTheft(gesture),
           doghouse: this.repairPieces.imageOf('casinha'),
           position: () => this.player.position,
           walk: (x, y) => this.walkTo(x, y),
           walking: () => this.player.isWalkingPath,
-          clear: (a, b) => isLineClear(this.interior?.estufa?.map.collision ?? this.map.collision, a, b),
+          clear: (a, b) =>
+            isLineClear(this.interior?.inside ? this.interior.bedroom.collision : this.map.collision, a, b),
           stop: () => {
             this.walker.cancelArrival()
             this.player.stopPath()
           },
           blocked: () =>
-            this.playBlocked || (this.currentArea !== MAP_ID.farm && !this.interior?.estufa) || !!this.fishing?.ownsTap,
+            this.playBlocked ||
+            (this.currentArea !== MAP_ID.farm && !this.interior?.visitorView) ||
+            !!this.fishing?.ownsTap,
           scene: this,
           room: this.room,
           owner: session.canWork,
@@ -817,6 +821,7 @@ export class FarmScene extends Phaser.Scene {
       pieceImages,
       this.workEffects,
     )
+    this.interior.coop.stealEgg = (nest) => this.thefts?.requestNest(nest)
     this.decorations = new FarmDecorations(
       this,
       this.room!,

@@ -1,3 +1,4 @@
+import { nestYield } from '../coop/coop'
 import { THEFT } from '../constants/theft'
 import { addItem } from '../inventory/inventory'
 import { fitsInBag, fitsInBagAtAnyQuality, pendingLoot } from '../inventory/bag'
@@ -15,6 +16,7 @@ import { BRAZIL_UTC_OFFSET_MS, brazilDay } from '../time/brazilTime'
 /** Why a theft cannot happen: farm refusals, since the owner's side runs as a farm command. */
 export const THEFT_REFUSAL = {
   notRipe: FARM_REFUSAL.notRipe,
+  emptyNest: FARM_REFUSAL.nestEmpty,
   nothingToSpare: FARM_REFUSAL.theftNothingToSpare,
   ownerLevel: FARM_REFUSAL.theftOwnerLevel,
   visitorLevel: FARM_REFUSAL.theftVisitorLevel,
@@ -74,11 +76,25 @@ export function canSpare(crop: CropState): boolean {
   return sheet !== undefined && (crop.stolen ?? 0) === 0
 }
 
-/** Why `thief` may not take from the owner's plot (u, v) now, or null when they may. */
-export function checkTheft(owner: FarmContext, thief: PlayerDoc, u: number, v: number): TheftRefusal | null {
+/** Why `thief` may not take from the owner's plot or nest now, or null when they may. */
+export function checkTheft(
+  owner: FarmContext,
+  thief: PlayerDoc,
+  u: number,
+  v: number,
+  henId?: number,
+): TheftRefusal | null {
   const level = theftLevelRefusal(owner.doc, thief)
   if (level) return level
   if (wasCaught(thief, owner.doc.id, owner.now)) return THEFT_REFUSAL.caught
+  if (henId !== undefined) {
+    const hen = owner.doc.coop.hens.find((h) => h.id === henId)
+    const egg = hen && nestYield(hen)
+    if (!egg) return THEFT_REFUSAL.emptyNest
+    if (theftsLeft(thief, owner.now) === 0) return THEFT_REFUSAL.thiefLimit
+    if (!fitsInBag(thief, [egg])) return THEFT_REFUSAL.bagFull
+    return victimRefusal(owner.doc, owner.now)
+  }
   if (checkRipe(owner, u, v)) return THEFT_REFUSAL.notRipe
   if (!canSpare(tileOf(owner, u, v).crop!)) return THEFT_REFUSAL.nothingToSpare
   if (theftsLeft(thief, owner.now) === 0) return THEFT_REFUSAL.thiefLimit
@@ -107,9 +123,29 @@ export function robPlot(
   const refusal = victimRefusal(owner.doc, owner.now)
   if (refusal) return refusal
   const { sheet, qty, quality } = takeRipeCrop(owner, u, v)
+  return recordLoss(owner, thiefName, ownerAway, { itemId: sheet.id, qty, quality })
+}
+
+/** The server has checked the visitor's space. Depleting the nest never affects feeding or streaks. */
+export function robNest(
+  owner: FarmContext,
+  henId: number,
+  thiefName: string,
+  ownerAway: boolean,
+): StolenUnit | TheftRefusal {
+  const hen = owner.doc.coop.hens.find((h) => h.id === henId)
+  const egg = hen && nestYield(hen)
+  if (!hen || !egg) return THEFT_REFUSAL.emptyNest
+  const refusal = victimRefusal(owner.doc, owner.now)
+  if (refusal) return refusal
+  hen.nest = null
+  return recordLoss(owner, thiefName, ownerAway, egg)
+}
+
+function recordLoss(owner: FarmContext, thiefName: string, ownerAway: boolean, unit: StolenUnit): StolenUnit {
   countOne(owner.doc.steal.lostToday, owner.now)
-  if (ownerAway) noteTheft(owner.doc, thiefName, sheet.id, qty)
-  return { itemId: sheet.id, qty, quality }
+  if (ownerAway) noteTheft(owner.doc, thiefName, unit.itemId, unit.qty)
+  return unit
 }
 
 export function finishTheftVisit(thief: PlayerDoc): void {
