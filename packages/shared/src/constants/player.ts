@@ -15,9 +15,6 @@ export const REPUTATION_MIN = -100
 export const REPUTATION_MAX = 100
 export const START_REPUTATION = 0
 
-/** New players cannot be stolen from for their first days (design 6, decided). */
-export const NEWBIE_STEAL_PROTECTION_DAYS = 3
-
 /** Harvest quality tiers, as in the old game (x1, x1.25, x1.75, x2.5 price). */
 export const QUALITY_TIERS = 4
 

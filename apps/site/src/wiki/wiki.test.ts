@@ -13,6 +13,7 @@ import {
   HOUR_MS,
   MINE_OPEN_LEVEL,
   COW_NIVEL,
+  THEFT,
   CROPS,
   DECORATION,
   FISH,
@@ -147,6 +148,7 @@ describe('timeline', () => {
     for (const offer of FISHING_SHOP) add(offer.nivel, offer.name)
     for (const spot of SPOTS) add(spot.level, UNLOCK.spot(spot.name))
     add(MINE_OPEN_LEVEL, UNLOCK.mine)
+    add(THEFT.minLevel, UNLOCK.theft)
     add(COW_NIVEL, UNLOCK.cow)
     add(GOAT_NIVEL, UNLOCK.goat)
     for (const piece of DECORATION)

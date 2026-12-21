@@ -73,7 +73,8 @@ export const FARM_REFUSAL = {
   /** Taking from this ripe plot would leave its owner nothing, or a friend already took this ripening (#191). */
   theftNothingToSpare: 'theft-nothing-to-spare',
   /** The owner is still in their first days: nobody may take from them (#191). */
-  theftNewcomer: 'theft-newcomer',
+  theftOwnerLevel: 'theft-owner-level',
+  theftVisitorLevel: 'theft-visitor-level',
   /** The owner has been robbed as often as a day allows (#191). */
   theftVictimLimit: 'theft-victim-limit',
   /** The thief has stolen as often as a day allows (#191). */

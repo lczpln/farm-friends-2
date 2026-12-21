@@ -89,7 +89,8 @@ export const THEFT_TEXT = {
 export const THEFT_REFUSAL_TEXT: Readonly<Record<string, string>> = {
   [THEFT_REFUSAL.notRipe]: 'Já não está madura',
   [THEFT_REFUSAL.nothingToSpare]: 'Não sobra nada para pegar',
-  [THEFT_REFUSAL.newcomer]: 'Fazenda nova, deixa crescer',
+  [THEFT_REFUSAL.ownerLevel]: `O dono precisa chegar ao nível ${THEFT.minLevel}.`,
+  [THEFT_REFUSAL.visitorLevel]: `Você precisa chegar ao nível ${THEFT.minLevel}.`,
   [THEFT_REFUSAL.victimLimit]: 'Já pegaram demais daqui hoje',
   [THEFT_REFUSAL.thiefLimit]: 'Chega de pegar por hoje',
   [THEFT_REFUSAL.busy]: 'Alguém já está pegando aí',

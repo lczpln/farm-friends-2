@@ -4,6 +4,7 @@ import { EFFECT } from '../../constants/effects'
 import { ICONS_KEY } from '../../constants/entry'
 import { NOTICE_SCENE } from '../../constants/entryArt'
 import { MYSTERY_COLOUR } from '../../constants/shop'
+import { THEFT_ICON } from '../../constants/theft'
 import { LEVEL_UP } from '../../constants/levelUp'
 import { FEEL, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { addStripAnimation } from '../../entities/asepriteSheet'
@@ -18,6 +19,7 @@ export type UnlockHome = 'bag' | 'energy' | 'garden' | 'place'
 
 /** What one unlock shows: its icon, its short name, and where it goes. */
 export function unlockLook(unlock: LevelUnlock): { iconId: string; name: string; home: UnlockHome } {
+  if (unlock.kind === 'theft') return { iconId: THEFT_ICON, name: 'Roubo em visitas liberado', home: 'place' }
   if (unlock.kind === 'energy') {
     return { iconId: LEVEL_UP.energyIcon, name: LEVEL_UP.energyLabel(unlock.amount), home: 'energy' }
   }

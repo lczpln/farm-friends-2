@@ -10,7 +10,7 @@ import { BRAZIL_UTC_OFFSET_MS, brazilDay } from '../time/brazilTime'
 /**
  * Crop theft between friends (#191). A visiting friend takes THEFT.units from a ripe plot: the owner always keeps at
  * least one unit, each ripening can be robbed once, and both sides have daily caps (Brasília days). Newcomers are
- * protected for their first days (`steal.protectedUntil`). The unit keeps the stars its owner would get harvesting it
+ * protected until the shared level unlock. The unit keeps the stars its owner would get harvesting it
  * then (Lucas 2026-12-15). The server checks everything; the room runs `robPlot` on the owner's doc as a server command
  * and `receiveStolen` on the thief's.
  */
@@ -19,7 +19,8 @@ import { BRAZIL_UTC_OFFSET_MS, brazilDay } from '../time/brazilTime'
 export const THEFT_REFUSAL = {
   notRipe: FARM_REFUSAL.notRipe,
   nothingToSpare: FARM_REFUSAL.theftNothingToSpare,
-  newcomer: FARM_REFUSAL.theftNewcomer,
+  ownerLevel: FARM_REFUSAL.theftOwnerLevel,
+  visitorLevel: FARM_REFUSAL.theftVisitorLevel,
   victimLimit: FARM_REFUSAL.theftVictimLimit,
   thiefLimit: FARM_REFUSAL.theftThiefLimit,
   busy: FARM_REFUSAL.theftBusy,
@@ -51,9 +52,16 @@ export function countOne(count: DailyCount, now: EpochMs): void {
   count.count += 1
 }
 
-/** Why nobody may rob this player now (newcomer, or robbed enough today), or null when they may be. */
+export function theftLevelRefusal(owner: PlayerDoc, visitor?: PlayerDoc): TheftRefusal | null {
+  if (owner.progress.level < THEFT.minLevel) return THEFT_REFUSAL.ownerLevel
+  if (visitor && visitor.progress.level < THEFT.minLevel) return THEFT_REFUSAL.visitorLevel
+  return null
+}
+
+/** Why nobody may rob this player now (under level, or robbed enough today), or null when they may be. */
 export function victimRefusal(owner: PlayerDoc, now: EpochMs): TheftRefusal | null {
-  if (now < owner.steal.protectedUntil) return THEFT_REFUSAL.newcomer
+  const level = theftLevelRefusal(owner)
+  if (level) return level
   if (countToday(owner.steal.lostToday, now) >= THEFT.perVictimDay) return THEFT_REFUSAL.victimLimit
   return null
 }
@@ -71,6 +79,8 @@ export function canSpare(crop: CropState): boolean {
 
 /** Why `thief` may not take from the owner's plot (u, v) now, or null when they may. */
 export function checkTheft(owner: FarmContext, thief: PlayerDoc, u: number, v: number): TheftRefusal | null {
+  const level = theftLevelRefusal(owner.doc, thief)
+  if (level) return level
   if (wasCaught(thief, owner.doc.id, owner.now)) return THEFT_REFUSAL.caught
   if (checkRipe(owner, u, v)) return THEFT_REFUSAL.notRipe
   if (!canSpare(owner.doc.tiles[tileKey(u, v)]!.crop!)) return THEFT_REFUSAL.nothingToSpare

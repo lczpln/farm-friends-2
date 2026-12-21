@@ -5,7 +5,6 @@ import { emptyCoop } from '../coop/coop'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 import type { CharacterLook } from '../account'
 import {
-  NEWBIE_STEAL_PROTECTION_DAYS,
   START_ENERGY_MAX,
   START_LEVEL,
   START_MAP_ID,
@@ -13,7 +12,6 @@ import {
   START_REPUTATION,
   START_STORY_CHAPTER,
 } from '../constants/player'
-import { DAY_MS } from '../constants/time'
 import {
   PLAYER_DOC_VERSION,
   type EpochMs,
@@ -65,7 +63,6 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     bench: null,
     trail: { day: 0, ids: [] },
     steal: {
-      protectedUntil: now + NEWBIE_STEAL_PROTECTION_DAYS * DAY_MS,
       lastStoleFrom: {},
       takenToday: { day: 0, count: 0 },
       lostToday: { day: 0, count: 0 },

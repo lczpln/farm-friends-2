@@ -497,8 +497,6 @@ export interface StealLedger {
   visit?: TheftVisit
   /** Last day caught on each farm, in Brasília. */
   caughtOn?: Record<PlayerId, number>
-  /** Nobody can steal from this player before this time (newbie protection). */
-  protectedUntil: EpochMs
   /** Last visit that stole from each victim, for the ~6 h per-victim wait. */
   lastStoleFrom: Record<PlayerId, EpochMs>
   /** What this player stole today, for the daily cap per thief. */

@@ -99,8 +99,6 @@ import {
   isLineClear,
   type TheftNotice,
   receiveStolen,
-  thiefHasRoom,
-  theftsLeft,
   victimRefusal,
   THEFT_EVENT,
   THEFT_REFUSAL,
@@ -981,9 +979,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const thief = this.thiefDoc(sessionId)
     const name = this.state.farmers.get(sessionId)?.name
     if (!thief || !name || thief.steal.visit?.ownerId !== this.ownerId) return THEFT_REFUSAL.notRipe
-    if (theftsLeft(thief, now) === 0) return THEFT_REFUSAL.thiefLimit
-    // The thief's Bolsa may have filled while the bar ran (a gift came): then nothing is taken.
-    if (!thiefHasRoom(farmContext(this.farm, now), thief, u, v)) return THEFT_REFUSAL.bagFull
+    const refusal = checkTheft(farmContext(this.farm, now), thief, u, v)
+    if (refusal) return refusal
     const outcome = this.apply({ type: FARM_COMMAND.robbed, u, v, thief: name, away: !this.ownerClient() })
     if (outcome.refusal || !outcome.stolen) return outcome.refusal ?? THEFT_REFUSAL.notRipe
     receiveStolen(thief, outcome.stolen, now, u, v, !this.ownerClient())

@@ -142,6 +142,7 @@ import {
   type VisitorNotice,
   visitorEntry,
   THEFT_EVENT,
+  THEFT_REFUSAL,
   type TheftNotice,
   TRAIL_ROOM_JOIN_PATH,
   TRAIL_GATE_KIND,
@@ -955,7 +956,9 @@ describe('farm room', () => {
       const key = tileKey(cell.u, cell.v)
       const doc = store.getPlayer(owner.id)!
       doc.garden = { cols: 5, rows: 4 }
-      doc.steal.protectedUntil = 0
+      doc.progress.level = 8
+      const visitingDoc = store.getPlayer(thief.id)!
+      visitingDoc.progress.level = 7
       const sheet = cropById('rabanete')!
       const now = Date.now() + clockShiftMs
       const crop = {
@@ -981,6 +984,24 @@ describe('farm room', () => {
       const seats = matchMaker.getLocalRoomById(visit.roomId).state as unknown as RoomState
       Object.assign(seats.farmers.get(visit.sessionId)!, cell.stand)
       const steal = () => visit.send(FARM_MSG.steal, { u: cell.u, v: cell.v })
+
+      doc.progress.level = 7
+      steal()
+      expect((await thiefHears.next()).refusal).toBe(THEFT_REFUSAL.ownerLevel)
+      doc.progress.level = 8
+      steal()
+      expect((await thiefHears.next()).refusal).toBe(THEFT_REFUSAL.visitorLevel)
+      visitingDoc.progress.level = 8
+      // The transfer must recheck both levels even after the server started a bar.
+      steal()
+      expect((await heard.next()).event).toBe(THEFT_EVENT.started)
+      expect((await thiefHears.next()).event).toBe(THEFT_EVENT.started)
+      visitingDoc.progress.level = 7
+      expect((await heard.next()).event).toBe(THEFT_EVENT.stopped)
+      expect((await thiefHears.next()).event).toBe(THEFT_EVENT.stopped)
+      expect((await thiefHears.next()).refusal).toBe(THEFT_REFUSAL.visitorLevel)
+      expect(doc.tiles[key]!.crop!.stolen ?? 0).toBe(0)
+      visitingDoc.progress.level = 8
 
       // A distant tap is not a capture. Only when the owner reaches the thief can they interrupt.
       steal()
