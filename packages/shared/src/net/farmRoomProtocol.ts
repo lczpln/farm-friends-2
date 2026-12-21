@@ -77,10 +77,7 @@ export const THEFT_EVENT = {
 } as const
 export type TheftEvent = (typeof THEFT_EVENT)[keyof typeof THEFT_EVENT]
 
-export interface StealRequest {
-  u: number
-  v: number
-}
+export type StealRequest = { u: number; v: number } | { nest: number }
 
 export interface CatchThiefRequest {
   /** The thief's seat (their key in the room's `farmers`). */
@@ -98,6 +95,7 @@ export interface TheftNotice {
   /** The thief's seat and character name. */
   sessionId: string
   name: string
+  /** Plot cell or exact nest centre in the coop. */
   u: number
   v: number
   /** `done`: what was taken and its stars. */

@@ -85,6 +85,7 @@ export const THEFT_TEXT = {
 
 /** Why not now, told to the thief (the 'Pegar' bubble only shows when it may, so these are races). */
 export const THEFT_REFUSAL_TEXT: Readonly<Record<string, string>> = {
+  [THEFT_REFUSAL.emptyNest]: 'O ninho está vazio',
   [THEFT_REFUSAL.notRipe]: 'Já não está madura',
   [THEFT_REFUSAL.nothingToSpare]: 'Não sobra nada para pegar',
   [THEFT_REFUSAL.ownerLevel]: `O dono precisa chegar ao nível ${THEFT.minLevel}.`,

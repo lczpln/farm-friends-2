@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account'
+import { newHen, takeEgg } from '../coop/coop'
+import { executeFarmCommand, replayFarmCommand } from '../commands/farmState'
 import { THEFT } from '../constants/theft'
 import { DAY_MS } from '../constants/time'
 import { GROUND_TERRAIN } from '../ground/constants'
@@ -25,6 +27,7 @@ import {
   readTheftNote,
   receiveStolen,
   robPlot,
+  robNest,
   THEFT_REFUSAL,
   type StolenUnit,
 } from './theft'
@@ -287,4 +290,107 @@ it('reserves previous loot after recovery, respecting partial stacks in a full b
   expect(fitsInBag(thief, [{ ...unit, qty: 2 }])).toBe(false)
   finishTheftVisit(thief)
   expect(thief.inventory[0]!.qty).toBe(INVENTORY.stackMax - 1)
+})
+
+describe('egg theft (#233)', () => {
+  function withEggs() {
+    const ctx = ripeFarm(['rabanete', 'rabanete'])
+    ctx.doc.coop.size = 4
+    ctx.doc.coop.hens = Array.from({ length: 4 }, (_, i) => ({
+      ...newHen(i + 10),
+      nest: i === 0 ? (0 as const) : (2 as const),
+      streak: 6,
+    }))
+    return ctx
+  }
+  it('replays one exact owner pickup with no RNG or XP and only empties the selected nest', () => {
+    const ctx = withEggs(),
+      replay = withEggs(),
+      normal = withEggs(),
+      thief = marked()
+    const before = { ...ctx.doc.progress }
+    expect(takeEgg(normal.doc, 11)).toBeNull()
+    const command = { type: 'robbed', u: 0.5, v: 2.5, hen: 11, thief: 'Rosa', away: true } as const
+    const { outcome, applied } = executeFarmCommand(ctx, command, LATER)
+    expect(applied.rolls).toEqual([])
+    expect(outcome.stolen).toEqual(normal.doc.inventory.find((item) => item.itemId === 'ovo'))
+    expect(outcome.stolen).toEqual({ itemId: 'ovo', qty: 1, quality: 2 })
+    expect(ctx.doc.coop).toEqual(normal.doc.coop)
+    expect(ctx.doc.progress).toEqual(before)
+    expect(replayFarmCommand(replay, applied).stolen).toEqual(outcome.stolen)
+    expect(replayFarmCommand(replay, applied).refusal).toBe(THEFT_REFUSAL.emptyNest)
+    expect(replay.doc.coop).toEqual(ctx.doc.coop)
+    expect(replay.doc.steal.lostToday.count).toBe(1)
+    const xp = thief.progress.xp
+    receiveStolen(thief, outcome.stolen!, LATER, 0.5, 2.5, true)
+    expect(pendingLoot(thief)).toEqual([outcome.stolen])
+    expect(countOf(thief.inventory, 'ovo', 2)).toBe(0)
+    finishTheftVisit(thief)
+    finishTheftVisit(thief)
+    expect(countOf(thief.inventory, 'ovo', 2)).toBe(1)
+    expect(thief.progress.xp).toBe(xp)
+  })
+
+  it('shares the third loss and fifth theft with crops, reports only unrecovered quantities', () => {
+    const ctx = withEggs(),
+      thief = marked()
+    const egg = (id: number) => robNest(ctx, id, 'Rosa', true) as StolenUnit
+    const unit = rob(ctx, 0, true) as StolenUnit
+    receiveStolen(thief, unit, LATER, 0, 1, true)
+    for (const n of [10, 11]) receiveStolen(thief, egg(n), LATER, 0.5, n - 8.5, true)
+    expect(ctx.doc.steal.robbed).toEqual([
+      { name: 'Rosa', itemId: 'rabanete', qty: 3 },
+      { name: 'Rosa', itemId: 'ovo', qty: 2 },
+    ])
+    expect(checkTheft(ctx, thief, 0, 0, 12)).toBe(THEFT_REFUSAL.victimLimit)
+    expect(checkTheft(ctx, thief, 1, 1)).toBe(THEFT_REFUSAL.victimLimit)
+    expect(egg(12)).toBe(THEFT_REFUSAL.victimLimit)
+    const other = withEggs()
+    other.doc.id = 'outra'
+    finishTheftVisit(thief)
+    thief.steal.visit = { ownerId: 'outra', farm: 'outra', x: 0, y: 0, caught: false }
+    receiveStolen(thief, rob(other, 0, true) as StolenUnit, LATER, 0, 1, true)
+    const last = robNest(other, 11, 'Rosa', true) as StolenUnit
+    receiveStolen(thief, last, LATER, 0.5, 2.5, true)
+    expect(checkTheft(other, thief, 0, 0, 12)).toBe(THEFT_REFUSAL.thiefLimit)
+    expect(checkTheft(other, thief, 1, 1)).toBe(THEFT_REFUSAL.thiefLimit)
+    fillBag(other.doc)
+    expect(recoverStolen(other.doc, thief, 'Rosa', LATER)?.recovered).toBe('full')
+    expect(thief.steal.visit?.last).toMatchObject(last)
+    other.doc.inventory.pop()
+    expect(recoverStolen(other.doc, thief, 'Rosa', LATER)?.recovered).toBe('bag')
+    expect(recoverStolen(other.doc, thief, 'Rosa', LATER)).toBeUndefined()
+    expect(other.doc.steal.robbed).toEqual([{ name: 'Rosa', itemId: 'rabanete', qty: 3 }])
+    expect(other.doc.coop.hens[1]?.nest).toBeNull()
+    expect(countOf(other.doc.inventory, 'ovo', 2)).toBe(1)
+  })
+  it('leaves the thief empty-handed when the owner takes the egg during the bar', () => {
+    const ctx = withEggs()
+    const thief = marked()
+    expect(checkTheft(ctx, thief, 0.5, 1.5, 10)).toBeNull()
+    expect(takeEgg(ctx.doc, 10)).toBeNull()
+    expect(checkTheft(ctx, thief, 0.5, 1.5, 10)).toBe(THEFT_REFUSAL.emptyNest)
+    expect(robNest(ctx, 10, 'Rosa', true)).toBe(THEFT_REFUSAL.emptyNest)
+    expect(ctx.doc.steal.lostToday.count).toBe(0)
+    expect(ctx.doc.steal.robbed).toEqual([])
+    expect(countOf(ctx.doc.inventory, 'ovo', 0)).toBe(1)
+  })
+
+  it('requires both levels and reserves only the already rolled quality', () => {
+    const ctx = withEggs(),
+      thief = marked()
+    const check = () => checkTheft(ctx, thief, 0.5, 1.5, 10)
+    ctx.doc.progress.level = 7
+    expect(check()).toBe(THEFT_REFUSAL.ownerLevel)
+    ctx.doc.progress.level = 8
+    thief.progress.level = 7
+    expect(check()).toBe(THEFT_REFUSAL.visitorLevel)
+    thief.progress.level = 8
+    fillBag(thief)
+    expect(check()).toBe(THEFT_REFUSAL.bagFull)
+    expect(ctx.doc.coop.hens[0]?.nest).toBe(0)
+    thief.inventory[0] = { itemId: 'ovo', qty: 1, quality: 0 }
+    expect(check()).toBeNull()
+    expect(checkTheft(ctx, thief, 0.5, 2.5, 11)).toBe(THEFT_REFUSAL.bagFull)
+  })
 })

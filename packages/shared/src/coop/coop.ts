@@ -32,14 +32,19 @@ function henOf(doc: PlayerDoc, id: number): Hen | undefined {
   return doc.coop.hens.find((hen) => hen.id === id)
 }
 
+// Quality is rolled at laying time. Both the owner and a visitor take exactly this stack.
+export function nestYield(hen: Hen) {
+  return hen.nest === null ? null : { itemId: COOP_ITEM_ID.ovo, qty: EGGS_PER_NEST, quality: hen.nest }
+}
+
 /** Moves the egg in a hen's nest to the bag, with its tier. */
 export function takeEgg(doc: PlayerDoc, henId: number): FarmRefusal | null {
   const hen = henOf(doc, henId)
   if (!hen) return FARM_REFUSAL.noHen
-  if (hen.nest === null) return FARM_REFUSAL.nestEmpty
-  if (!fitsInBag(doc, [{ itemId: COOP_ITEM_ID.ovo, qty: EGGS_PER_NEST, quality: hen.nest }]))
-    return FARM_REFUSAL.bagFull
-  addItem(doc.inventory, COOP_ITEM_ID.ovo, EGGS_PER_NEST, hen.nest)
+  const egg = nestYield(hen)
+  if (!egg) return FARM_REFUSAL.nestEmpty
+  if (!fitsInBag(doc, [egg])) return FARM_REFUSAL.bagFull
+  addItem(doc.inventory, egg.itemId, egg.qty, egg.quality)
   hen.nest = null
   return null
 }
