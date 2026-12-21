@@ -49,6 +49,34 @@
      }
     }
    }
+  },
+  "preto": {
+   "colors": {
+    "calca": "@rocha-funda",
+    "calca-perna-l": "@rocha-funda",
+    "calca-perna-r": "@rocha-funda",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@rocha-funda",
+      "brightness": -0.35
+     }
+    }
+   }
+  },
+  "verde-escuro": {
+   "colors": {
+    "calca": "@pinho",
+    "calca-perna-l": "@pinho",
+    "calca-perna-r": "@pinho",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@pinho",
+      "brightness": -0.35
+     }
+    }
+   }
   }
  },
  "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer."

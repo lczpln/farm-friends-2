@@ -1,0 +1,35 @@
+{
+ "id": "saia",
+ "label": "Saia",
+ "slot": "bottom",
+ "layer": 2,
+ "slots": [
+  "saia"
+ ],
+ "colors": {
+  "saia": "@agua"
+ },
+ "variants": {
+  "marrom": {
+   "colors": {
+    "saia": "@madeira-escura"
+   }
+  },
+  "caqui": {
+   "colors": {
+    "saia": "@capacho"
+   }
+  },
+  "preto": {
+   "colors": {
+    "saia": "@rocha-funda"
+   }
+  },
+  "verde-escuro": {
+   "colors": {
+    "saia": "@pinho"
+   }
+  }
+ },
+ "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer."
+}

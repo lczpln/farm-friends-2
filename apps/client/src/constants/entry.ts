@@ -72,6 +72,15 @@ export const LAYOUT = {
   optionLabelX: atDensity(10),
   optionValueX: atDensity(104),
   optionArrowOffset: atDensity(40),
+  pairedStyleX: atDensity(39),
+  pairedColorX: atDensity(117),
+  pairedArrowOffset: atDensity(27),
+  toneValueX: atDensity(113),
+  toneArrowOffset: atDensity(31),
+  textInset: atDensity(2),
+  swatchWidth: atDensity(24),
+  swatchHeight: atDensity(10),
+  swatchEdge: atDensity(1),
   panelGap: atDensity(5),
   /** Half a round wood button (ui-bolha, 20 wide): the back arrow beside a plank. */
   roundButtonHalf: atDensity(10),
@@ -240,7 +249,13 @@ export const CHARACTER_STEPS = [
   { title: 'Nome e corpo', rows: ['corpo'], askName: true, dice: false, hatOff: false },
   // the hat comes off while the hair is picked: it would hide the cut
   { title: 'Cabelo e pele', rows: ['corte', 'cabelo', 'pele', 'barba'], askName: false, dice: true, hatOff: true },
-  { title: 'Roupas', rows: ['camisa', 'calca', 'botas', 'chapeu'], askName: false, dice: true, hatOff: false },
+  {
+    title: 'Roupas',
+    rows: ['blusa', 'camisa', 'parte-baixo', 'calca', 'botas', 'chapeu'],
+    askName: false,
+    dice: true,
+    hatOff: false,
+  },
 ] as const satisfies readonly {
   title: string
   rows: readonly CharacterOption[]
@@ -322,10 +337,12 @@ export const UNCLE_BEFORE_DRAW = 'Agora vamos ver que chão te coube...'
 export const NEPHEW_WORD: Record<CharacterBody, string> = { homem: 'sobrinho', mulher: 'sobrinha' }
 
 /** Character creation: the rows of the options panel, in order. */
-export type CharacterOption = 'corpo' | 'pele' | 'corte' | WearSlot
+export type CharacterOption = 'corpo' | 'pele' | 'corte' | 'blusa' | 'parte-baixo' | WearSlot
 export const CHARACTER_OPTION_LABEL: Record<CharacterOption, string> = {
   corpo: 'Corpo',
-  pele: 'Pele',
+  pele: 'Tom de pele',
+  blusa: 'Modelo',
+  'parte-baixo': 'Peça',
   corte: 'Corte',
   /** The hair's colour (beside "Corte" on the hair step, so one word reads). */
   cabelo: 'Cor',
@@ -337,13 +354,38 @@ export const CHARACTER_OPTION_LABEL: Record<CharacterOption, string> = {
 }
 export const BODY_LABEL: Record<CharacterBody, string> = { homem: 'Homem', mulher: 'Mulher' }
 /** Skin tones: the base tone (no variant) first. */
-export const TONE_LABEL = { base: 'Clara', morena: 'Morena', escura: 'Escura' } as const
+export const TONE_SWATCH: Record<string, number> = { base: 0xd9a07a, morena: 0xb07a52, escura: 0x704c3c }
+export const SWATCH_EDGE = 0x30140f
+export const GARMENT_LABEL: Record<string, string> = {
+  camisa: 'Camisa',
+  'camisa-botoes': 'Botões',
+  'blusa-alca': 'Alças',
+  calca: 'Calça',
+  saia: 'Saia',
+}
 /** Colour names of the wear variants (atelier variant ids); `base` is each item's own colour. */
 export const WEAR_VARIANT_LABEL: Record<WearSlot, Record<string, string>> = {
-  cabelo: { base: 'Castanho', loiro: 'Loiro', ruivo: 'Ruivo', grisalho: 'Grisalho' },
-  barba: { com: 'Com' },
-  camisa: { base: 'Vermelha', azul: 'Azul', verde: 'Verde', creme: 'Creme' },
-  calca: { base: 'Azul', marrom: 'Marrom', caqui: 'Cáqui' },
+  cabelo: {
+    base: 'Castanho',
+    loiro: 'Loiro',
+    ruivo: 'Ruivo',
+    grisalho: 'Grisalho',
+    preto: 'Preto',
+    'castanho-claro': 'Cast. claro',
+    branco: 'Branco',
+  },
+  barba: { barba: 'Cheia', bigode: 'Bigode', cavanhaque: 'Cavanhaque' },
+  camisa: {
+    base: 'Vermelha',
+    azul: 'Azul',
+    verde: 'Verde',
+    creme: 'Creme',
+    preto: 'Preta',
+    amarelo: 'Amarela',
+    rosa: 'Rosa',
+    lilas: 'Lilás',
+  },
+  calca: { base: 'Azul', marrom: 'Marrom', caqui: 'Cáqui', preto: 'Preta', 'verde-escuro': 'Pinho' },
   botas: { base: 'Escuras', claras: 'Claras' },
   chapeu: { base: 'Palha' },
 }
@@ -357,6 +399,8 @@ export const HAIR_STYLE_LABEL: Record<string, string> = {
   'cabelo-longo': 'Longo',
   'cabelo-coque': 'Coque',
   'cabelo-chanel': 'Chanel',
+  'cabelo-militar': 'Militar',
+  'cabelo-maria-chiquinha': 'Maria-chiquinha',
   [BALD_STYLE]: 'Careca',
 }
 

@@ -25,7 +25,8 @@ import {
   LAYOUT,
   NAME_PROBLEM_TEXT,
   NO_ITEM_LABEL,
-  TONE_LABEL,
+  TONE_SWATCH,
+  GARMENT_LABEL,
   WEAR_VARIANT_LABEL,
 } from '../../constants/entry'
 import { ENTRY_SCENE } from '../../constants/entryArt'
@@ -66,7 +67,8 @@ type CharacterStep = (typeof CHARACTER_STEPS)[number]
 function choiceLabel(option: DraftRow, choice: string): string {
   if (choice === NO_ITEM_CHOICE) return NO_ITEM_LABEL
   if (option === 'corpo') return BODY_LABEL[choice as keyof typeof BODY_LABEL]
-  if (option === 'pele') return TONE_LABEL[choice as keyof typeof TONE_LABEL]
+  if (option === 'pele') return ''
+  if (option === 'blusa' || option === 'parte-baixo') return GARMENT_LABEL[choice] ?? choice
   if (option === 'corte') return HAIR_STYLE_LABEL[choice] ?? choice
   return WEAR_VARIANT_LABEL[option][choice] ?? choice
 }
@@ -244,6 +246,9 @@ export class CharacterScene extends Phaser.Scene {
     for (const id of this.step.rows) {
       const option = this.draft.option(id)
       if (!option) continue // a row this body has not (the beard)
+      const style = id === 'blusa' || id === 'parte-baixo'
+      const pairedColor =
+        (id === 'camisa' && this.draft.option('blusa')) || (id === 'calca' && this.draft.option('parte-baixo'))
       const selector = new ArrowSelector(
         this,
         left,
@@ -252,9 +257,11 @@ export class CharacterScene extends Phaser.Scene {
         option.choices.map((choice) => choiceLabel(id, choice)),
         option.index,
         (index) => this.pick(id, index),
+        style ? 'style' : pairedColor ? 'color' : id === 'pele' ? 'tone' : 'regular',
+        id === 'pele' ? option.choices.map((tone) => TONE_SWATCH[tone]!) : undefined,
       )
       this.selectors.set(id, selector)
-      row += 1
+      if (!style) row += 1
     }
   }
 

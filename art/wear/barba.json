@@ -26,6 +26,21 @@
    "colors": {
     "barba": "@ferro"
    }
+  },
+  "preto": {
+   "colors": {
+    "barba": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "barba": "@terra"
+   }
+  },
+  "branco": {
+   "colors": {
+    "barba": "@algodao"
+   }
   }
  },
  "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer.",

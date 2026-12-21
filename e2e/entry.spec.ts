@@ -185,12 +185,26 @@ test.describe('on a wide, short window (iPhone SE with the browser bars)', () =>
     expect(await offscreen()).toEqual([])
     const characterName = `Zé ${Math.random().toString(36).slice(2, 8)}`
     expect(await page.evaluate((name) => window.__ff2entry!.typeName(name), characterName)).toBe(true)
-    for (const step of ['Próximo', 'Próximo']) {
-      await press(page, step)
-      expect(await offscreen()).toEqual([])
-    }
+    await press(page, 'Corpo >')
+    await press(page, 'Próximo')
+    await press(page, 'Tom de pele <')
+    const labels = await page.evaluate(() => window.__ff2entry!.texts())
+    expect(labels).toContain('Tom de pele')
+    expect(labels).not.toContain('Escura')
+    expect(await offscreen()).toEqual([])
+    await press(page, 'Próximo')
+    await press(page, 'Modelo <')
+    await press(page, 'Peça >')
+    await press(page, 'Camisa <')
+    expect(await offscreen()).toEqual([])
     await press(page, 'Pronto')
     await signDeed(page)
+    const profile = await page.request.get('/api/profile')
+    expect((await profile.json()).character).toMatchObject({
+      body: 'mulher',
+      tone: 'escura',
+      wearing: expect.arrayContaining([{ item: 'blusa-alca', variant: 'lilas' }, { item: 'saia' }]),
+    })
     await checkRevealLayout(page)
     expect(await offscreen()).toEqual([])
     expect(errors).toEqual([])

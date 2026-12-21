@@ -2,6 +2,7 @@
 one skeleton, with every item they may wear and every tool they hold as meshes bound to the same bones.
 
     MLAB blender art/models/personagem.py --out art/models/      -> homem.glb, mulher.glb
+    MLAB blender art/models/martelar.py --out art/models/        -> homem.glb with Tio’s hammer
 
 Atelier draws each .glb as a character (characters/<id>.json "glb"): the bare body is the slots no item owns, each item
 of wear/<id>.json owns its "slots" and is drawn as a paperdoll layer, each tool shows only in its cycle. Material slots
@@ -253,6 +254,36 @@ def base_body(arm, b, bones):
 
 # ---- what it may wear: each item its own slot, a shell a little over what it covers
 
+def starter_clothes(arm, b):
+    """Buttons sit outside the shirt front. Borrow the shirt itself through the same material slot."""
+    seam = ([(0.91, 0.29), (1.13, 0.24), (1.30, 0.27), (1.40, 0.309), (1.53, 0.27), (1.67, 0.23)]
+            if b["bust"] else [(0.91, 0.27), (1.13, 0.275), (1.3, 0.3), (1.49, 0.31), (1.67, 0.245)])
+    for i, ((z, depth), (top, end)) in enumerate(zip(seam, seam[1:])):
+        a, btm = (0, -depth - CLOTH, z), (0, -end - CLOTH, top)
+        bind(capsule(f"vista.{i}", a, btm, 0.02, 0.02, "vista", 8, caps=False), arm, "spine")
+    for i, (height, depth) in enumerate([seam[1], (1.37, 0.31), (1.595, 0.26 if b["bust"] else 0.27)]):
+        bind(ellipsoid(f"botao.{i}", (0.048, 0.04, 0.048), (0, -depth - CLOTH - 0.016, height), "botao", 10, 6), arm, "spine")
+    if not b["bust"]:
+        return
+    # A second shell follows the shoulders of the undershirt, leaving both arms free.
+    form = b["hem"] + [r for r in b["torso"] if b["hem"][-1][0] < r[0] <= 1.6] + [(1.69, 0.275, 0.216)] + [(1.69, 0.275, 0.216)]
+    bind(loft("blusa", grown(form, CLOTH), "blusa"), arm, "spine")
+    bind(ellipsoid("blusa.busto", [q + CLOTH for q in b["bust"]], (0, -b["chest"][1] * 0.72, CHEST_Z + 0.12), "blusa", 12, 8), arm, "spine")
+    for side in (-1, 1):
+        bind(ellipsoid(f"alca.{side}", (0.064, 0.271, 0.19), (0.235 * side, 0, 1.59), "blusa", 14, 12), arm, "spine")
+    # A flared skirt. The waistband follows the hips, each half of the hem follows the nearer thigh.
+    rings = [(0.37, 0.565, 0.415), (0.45, 0.55, 0.395), (0.7, 0.495, 0.325),
+             (0.87, 0.47, 0.31), (1.01, 0.39, 0.26), (1.12, 0.275, 0.24)]
+    skirt = bind(loft("saia", rings, "saia", 32), arm, "hips")
+    left, right = [skirt.vertex_groups.new(name=f"thigh.{side}") for side in ("l", "r")]
+    for vertex in skirt.data.vertices:
+        weight = min(1, max(0, (HIP_Z - vertex.co.z) / 0.31))
+        share = min(1, max(0, 0.5 + vertex.co.x * 2))
+        skirt.vertex_groups["hips"].add([vertex.index], 1 - weight, "REPLACE")
+        left.add([vertex.index], weight * share, "REPLACE")
+        right.add([vertex.index], weight * (1 - share), "REPLACE")
+
+
 def wardrobe(arm, b, bones):
     # camisa: the chest and short sleeves
     # the torso's shape a cloth out, its hem flaring a little over the waist, and a collar band round the neck (the
@@ -353,6 +384,7 @@ def wardrobe(arm, b, bones):
     on_head(tip_back(capsule("chapeu.fita", (0, 0.1, brim_z + 0.02), (0, 0.1, brim_z + 0.12), HEAD_R * (HAT_CROWN_R + 0.04), HEAD_R * (HAT_CROWN_R + 0.01), "chapeu-fita", 16, caps=False)), arm)
     villager_wear(arm, b)
     carter_wear(arm, b, bones)
+    starter_clothes(arm, b)
 
 
 # ---- the villagers' own pieces (Lucas 2026-12-11): new wear for the village's people, built as ordinary items so a

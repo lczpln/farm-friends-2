@@ -3,7 +3,21 @@
  "label": "Retrato (mulher): a tela de personagem",
  "note": "The same Blender body as mulher.json drawn three times as tall for the character screen (Lucas 2026-12-10: the farmer on the same pixel grid as the panel, no 2x blow-up). One cycle: it breathes (clip respirar: torso and head up one art px) and blinks on frame 1 (cycle stamps).",
  "glb": {
-  "bands": {"camisa": 3, "calca": 3, "calca-perna-l": 3, "calca-perna-r": 3, "botas": 3, "botas-l": 3, "botas-r": 3, "roupa-cima": 3, "roupa-baixo": 3, "calca-vinco": 3, "pele-braco": 3},
+  "bands": {
+   "camisa": 3,
+   "calca": 3,
+   "calca-perna-l": 3,
+   "calca-perna-r": 3,
+   "botas": 3,
+   "botas-l": 3,
+   "botas-r": 3,
+   "roupa-cima": 3,
+   "roupa-baixo": 3,
+   "calca-vinco": 3,
+   "pele-braco": 3,
+   "saia": 3,
+   "blusa": 3
+  },
   "file": "models/mulher.glb",
   "height": 138,
   "materials": {
@@ -123,18 +137,25 @@
   "cabelo-ondas",
   "cabelo-coque",
   "cabelo-chanel",
-  "barba"
+  "barba",
+  "cabelo-militar",
+  "cabelo-maria-chiquinha",
+  "camisa-botoes",
+  "saia",
+  "blusa-alca"
  ],
  "variants": {
   "morena": {
    "colors": {
-    "pele": "@pele-morena", "pele-braco": "@pele-morena",
+    "pele": "@pele-morena",
+    "pele-braco": "@pele-morena",
     "cabeca": "@pele-morena"
    }
   },
   "escura": {
    "colors": {
-    "pele": "@pele-escura", "pele-braco": "@pele-escura",
+    "pele": "@pele-escura",
+    "pele-braco": "@pele-escura",
     "cabeca": "@pele-escura"
    }
   }

@@ -29,7 +29,7 @@ export type WearSlot = (typeof WEAR_SLOTS)[number]
 
 export interface StarterWearSlot {
   slot: WearSlot
-  /** The items on offer for each body (hair styles), its default first; an empty list: not offered to that body. */
+  /** The items on offer for each body (hair styles and garments), its default first; an empty list: not offered to that body. */
   itemsByBody: Record<CharacterBody, readonly string[]>
   /** The colour variants on offer; `undefined` is the item's own colours. */
   variants: readonly (string | undefined)[]
@@ -56,6 +56,8 @@ const HAIR_STYLES = [
   'cabelo-longo',
   'cabelo-coque',
   'cabelo-chanel',
+  'cabelo-militar',
+  'cabelo-maria-chiquinha',
 ] as const
 /** The hair "style" of a bald head: no hair item worn (Lucas 2026-12-10). */
 export const BALD_STYLE = 'careca'
@@ -67,28 +69,28 @@ export const STARTER_WEAR: readonly StarterWearSlot[] = [
   {
     slot: 'cabelo',
     itemsByBody: { homem: hairFirst('cabelo-curto'), mulher: hairFirst('cabelo-longo') },
-    variants: [undefined, 'loiro', 'ruivo', 'grisalho'],
+    variants: [undefined, 'loiro', 'ruivo', 'grisalho', 'preto', 'castanho-claro', 'branco'],
     optional: false,
     mayBeBare: true,
   },
   {
     slot: 'barba',
-    itemsByBody: { homem: ['barba'], mulher: [] },
+    itemsByBody: { homem: ['barba', 'bigode', 'cavanhaque'], mulher: [] },
     // the hair's colours, in the hair's order (the beard's own grisalho is Tio Cedinho's white)
-    variants: [undefined, 'loiro', 'ruivo', 'cinza'],
+    variants: [undefined, 'loiro', 'ruivo', 'cinza', 'preto', 'castanho-claro', 'branco'],
     optional: true,
     colourOf: 'cabelo',
   },
   {
     slot: 'camisa',
-    itemsByBody: { homem: ['camisa'], mulher: ['camisa'] },
-    variants: [undefined, 'azul', 'verde', 'creme'],
+    itemsByBody: { homem: ['camisa', 'camisa-botoes'], mulher: ['camisa', 'camisa-botoes', 'blusa-alca'] },
+    variants: [undefined, 'azul', 'verde', 'creme', 'preto', 'amarelo', 'rosa', 'lilas'],
     optional: false,
   },
   {
     slot: 'calca',
-    itemsByBody: { homem: ['calca'], mulher: ['calca'] },
-    variants: [undefined, 'marrom', 'caqui'],
+    itemsByBody: { homem: ['calca'], mulher: ['calca', 'saia'] },
+    variants: [undefined, 'marrom', 'caqui', 'preto', 'verde-escuro'],
     optional: false,
   },
   {

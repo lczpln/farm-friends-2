@@ -31,6 +31,24 @@
     "cabelo-longo": "@madeira-escura",
     "pontas": "@palha"
    }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-longo": "@rocha-funda",
+    "pontas": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-longo": "@terra",
+    "pontas": "@terra"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-longo": "@algodao",
+    "pontas": "@algodao"
+   }
   }
  },
  "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer. A piece of Patricia (Lucas 2026-12-15, drawn from the real Patricia), reusable by players once the wardrobe unlocks.",
