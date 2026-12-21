@@ -5,7 +5,7 @@
  "name": "pecas",
  "tilewidth": 690,
  "tileheight": 732,
- "tilecount": 437,
+ "tilecount": 441,
  "columns": 0,
  "margin": 0,
  "spacing": 0,
@@ -18884,6 +18884,78 @@
      "name": "frame",
      "type": "string",
      "value": "zona-mina-trilhos"
+    }
+   ]
+  },
+  {
+   "id": 437,
+   "image": "pecas/zona-sitio-argila.png",
+   "imagewidth": 28,
+   "imageheight": 42,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "zona-sitio-argila"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "zona-sitio-argila"
+    }
+   ]
+  },
+  {
+   "id": 438,
+   "image": "pecas/zona-sitio-cogumelo.png",
+   "imagewidth": 28,
+   "imageheight": 40,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "zona-sitio-cogumelo"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "zona-sitio-cogumelo"
+    }
+   ]
+  },
+  {
+   "id": 439,
+   "image": "pecas/zona-sitio-pequi.png",
+   "imagewidth": 24,
+   "imageheight": 40,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "zona-sitio-pequi"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "zona-sitio-pequi"
+    }
+   ]
+  },
+  {
+   "id": 440,
+   "image": "pecas/zona-sitio-pinhao.png",
+   "imagewidth": 22,
+   "imageheight": 40,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "zona-sitio-pinhao"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "zona-sitio-pinhao"
     }
    ]
   }

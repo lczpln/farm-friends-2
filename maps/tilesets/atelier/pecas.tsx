@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.10.2" name="pecas" tilewidth="690" tileheight="732" tilecount="437" columns="0" objectalignment="center">
+<tileset version="1.10" tiledversion="1.10.2" name="pecas" tilewidth="690" tileheight="732" tilecount="441" columns="0" objectalignment="center">
  <grid orientation="orthogonal" width="1" height="1"/>
  <tile id="0">
   <properties>
@@ -4531,5 +4531,33 @@
    <property name="frame" value="zona-mina-trilhos"/>
   </properties>
   <image source="pecas/zona-mina-trilhos.png" width="90" height="54"/>
+ </tile>
+ <tile id="437">
+  <properties>
+   <property name="piece" value="zona-sitio-argila"/>
+   <property name="frame" value="zona-sitio-argila"/>
+  </properties>
+  <image source="pecas/zona-sitio-argila.png" width="28" height="42"/>
+ </tile>
+ <tile id="438">
+  <properties>
+   <property name="piece" value="zona-sitio-cogumelo"/>
+   <property name="frame" value="zona-sitio-cogumelo"/>
+  </properties>
+  <image source="pecas/zona-sitio-cogumelo.png" width="28" height="40"/>
+ </tile>
+ <tile id="439">
+  <properties>
+   <property name="piece" value="zona-sitio-pequi"/>
+   <property name="frame" value="zona-sitio-pequi"/>
+  </properties>
+  <image source="pecas/zona-sitio-pequi.png" width="24" height="40"/>
+ </tile>
+ <tile id="440">
+  <properties>
+   <property name="piece" value="zona-sitio-pinhao"/>
+   <property name="frame" value="zona-sitio-pinhao"/>
+  </properties>
+  <image source="pecas/zona-sitio-pinhao.png" width="22" height="40"/>
  </tile>
 </tileset>

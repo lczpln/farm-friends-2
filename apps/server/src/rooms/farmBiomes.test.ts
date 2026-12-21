@@ -1,5 +1,18 @@
 import {
   gardenSizes,
+  FORAGE,
+  FORAGE_FRAMES,
+  forageFrame,
+  checkCut,
+  cutWild,
+  FARM_REFUSAL,
+  TWIGS_REGROW_MS,
+  storeInChest,
+  takeOutOfChest,
+  shipItem,
+  shippingValue,
+  collectShipping,
+  INVENTORY,
   GROUND_TERRAIN,
   cellsOfPiece,
   withLayout,
@@ -25,13 +38,68 @@ beforeAll(async () => {
 })
 const keys = (p: MapPiece) => cellsOfPiece(p).map(({ u, v }) => tileKey(u, v))
 
+describe.each(['campo', 'mata', 'serra', 'rio'] as const)('%s foraging', (biome) => {
+  it('keeps only local finds on reachable lawn and pays once after storage and regrowth', () => {
+    const world = worlds.of(biome)
+    const farm = newLayoutFarm(worlds, world.file)
+    const id = FORAGE[biome]
+    const finds = [...farm.wilds.all()].filter((s) => FORAGE_FRAMES.has(s.frame))
+    expect(finds.map((s) => s.frame)).toEqual([forageFrame(id), forageFrame(id)])
+    const grid = groundOf(farm)
+    const reached = reachableCells(grid, world.map.spawns.get(MAP_SPAWN.farmFromVillage)!)
+    for (const spot of finds) {
+      expect(farm.ground.terrainOf(spot.u, spot.v)).toBe(GROUND_TERRAIN.grass)
+      expect(grid.isSquareBlocked(spot.position.x, spot.position.y, 0.1)).toBe(false)
+      expect(reachesNear(grid, reached, spot.position, PIECE_REACH_TILES)).toBe(true)
+    }
+    const spot = finds[0]!
+    const well = world.map.pieces.find((p) => p.piece === 'poco')!
+    const covered = structuredClone(farm.doc)
+    covered.layout.moved[well.id] = spot.position
+    expect(checkCut({ ...farm, doc: covered }, spot.id)).toBe(FARM_REFUSAL.nothingToCut)
+    const full = structuredClone(farm.doc)
+    while (full.inventory.length < INVENTORY.bagSlots)
+      full.inventory.push({ itemId: 'full-' + full.inventory.length, qty: 1, quality: 0 })
+    expect(cutWild({ ...farm, doc: full }, spot.id)).toBe(FARM_REFUSAL.bagFull)
+    expect(full.wilds[spot.id]).toBeUndefined()
+    expect(cutWild(farm, spot.id)).toMatchObject({ drops: [{ itemId: id, qty: 1 }] })
+    expect(
+      storeInChest(
+        farm.doc,
+        farm.doc.inventory.findIndex((s) => s.itemId === id),
+      ),
+    ).toBeNull()
+    const doc = JSON.parse(JSON.stringify(farm.doc)) as typeof farm.doc
+    expect(
+      takeOutOfChest(
+        doc,
+        doc.chest.findIndex((s) => s.itemId === id),
+      ),
+    ).toBeNull()
+    const now = farm.now + TWIGS_REGROW_MS
+    expect(checkCut({ ...farm, doc, now: now - 1 }, spot.id)).toBe(FARM_REFUSAL.nothingToCut)
+    doc.layout.moved[well.id] = spot.position
+    expect(checkCut({ ...farm, doc, now }, spot.id)).toBe(FARM_REFUSAL.nothingToCut)
+    delete doc.layout.moved[well.id]
+    expect(cutWild({ ...farm, doc, now }, spot.id)).toMatchObject({ drops: [{ itemId: id, qty: 1 }] })
+    expect(doc.inventory.filter((s) => s.itemId === id)).toEqual([{ itemId: id, qty: 2, quality: 0 }])
+    expect(shipItem(doc, id, 2, 0, now)).toBeNull()
+    expect(shippingValue(doc)).toBe(10)
+    expect(collectShipping(doc, now + TWIGS_REGROW_MS)).toBe(10)
+    expect(doc.shipping.lastPayout).toMatchObject({ reis: 10, items: [{ itemId: id, qty: 2 }] })
+    expect(collectShipping(doc, now + TWIGS_REGROW_MS)).toBe(0)
+  })
+})
+
 describe.each(['serra', 'mata'] as const)('%s farm (#588)', (biome) => {
   it('keeps shared ids, wild resources, doors, spawns and every grass cell on the common layout', () => {
     const plain = worlds.plain,
       variant = worlds.of(biome)
     expect(variant.file).toBe('farm-' + biome)
-    expect(variant.map.pieces.filter((p) => !p.scenery)).toEqual(plain.map.pieces)
-    expect([...variant.wilds.all()]).toEqual([...plain.wilds.all()])
+    const common = (p: MapPiece) => !p.scenery && !FORAGE_FRAMES.has(p.piece)
+    expect(variant.map.pieces.filter(common)).toEqual(plain.map.pieces.filter(common))
+    const resources = (world: typeof plain) => [...world.wilds.all()].filter((s) => !FORAGE_FRAMES.has(s.frame))
+    expect(resources(variant)).toEqual(resources(plain))
     expect(variant.map.spawns).toEqual(plain.map.spawns)
     expect(variant.map.doors).toEqual(plain.map.doors)
     expect(variant.map.zones).toEqual(plain.map.zones)

@@ -2,6 +2,7 @@ import { ANA_SHOP } from '../constants/anaShop'
 import { SHOP_TEXT } from '../constants/shop'
 import {
   FISHING_SHOP,
+  FORAGE_IDS,
   catalogueItems,
   equippedRodId,
   isBaitItem,
@@ -130,7 +131,7 @@ export function createBagView(
     title: () => HUD_TEXT.bag,
     emptyTitle: HUD_TEXT.emptyBag,
     entries: () => stackEntries(doc.inventory),
-    descriptionOf: ({ itemId }) => ANA_SHOP.tip[itemId]?.toUpperCase(),
+    descriptionOf: ({ itemId }) => (FORAGE_IDS.has(itemId) ? 'VENDA OU GUARDE' : ANA_SHOP.tip[itemId]?.toUpperCase()),
     dealOf: (entry) =>
       isDecorationId(entry.itemId)
         ? { kind: 'note', words: decorationWords(decorationById(entry.itemId)) }

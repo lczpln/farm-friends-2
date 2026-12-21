@@ -114,6 +114,8 @@ import {
   ROOMS_WS_PATH,
   tileKey,
   totalOf,
+  FORAGE,
+  forageFrame,
   WILD_FRAME,
   type AppliedCommand,
   type DocMessage,
@@ -1407,10 +1409,12 @@ describe('farm room', () => {
       const before = JSON.stringify(ownerDoc)
       try {
         // Clearing the friend's farm is not a visitor's: refused, nothing changes.
-        const weeds = [...river.wilds.all()].find((spot) => spot.frame === WILD_FRAME.weeds)!
-        Object.assign(seats.farmers.get(visit.sessionId)!, standBeside(river.map, weeds.position))
-        visit.send(FARM_MSG.command, { seq: 1, command: { type: 'cut', pieceId: weeds.id } })
-        expect((await refused.next()).refusal).toBe(MALFORMED_COMMAND_REFUSAL)
+        for (const frame of [WILD_FRAME.weeds, forageFrame(FORAGE.rio)]) {
+          const find = [...river.wilds.all()].find((spot) => spot.frame === frame)!
+          Object.assign(seats.farmers.get(visit.sessionId)!, standBeside(river.map, find.position))
+          visit.send(FARM_MSG.command, { seq: 1, command: { type: 'cut', pieceId: find.id } })
+          expect((await refused.next()).refusal).toBe(MALFORMED_COMMAND_REFUSAL)
+        }
 
         Object.assign(seats.farmers.get(visit.sessionId)!, bankOf(river.map))
         const energy = visitorDoc.energy.current

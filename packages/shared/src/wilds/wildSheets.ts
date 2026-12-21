@@ -1,5 +1,5 @@
 import { DAY_MS } from '../constants/time'
-import { MATERIAL_ID, type MaterialId } from '../items/materials'
+import { forageFrame, FORAGE, MATERIAL_ID, type MaterialId } from '../items/materials'
 import { TREE_SEED } from '../items/treeSeed'
 import type { ToolId } from '../player/PlayerDoc'
 import { FALLEN_TREES, isFallenTree } from './fallenTrees'
@@ -210,6 +210,9 @@ export const WILD_SHEETS: ReadonlyMap<string, WildSheet> = new Map<string, WildS
   [WILD_FRAME.stump, STUMP],
   [WILD_FRAME.stumpSapling, STUMP],
   [WILD_FRAME.twigs, TWIGS],
+  ...Object.values(FORAGE).map(
+    (itemId) => [forageFrame(itemId), { ...TWIGS, drops: { ...TWIGS.drops, itemId } }] as const,
+  ),
   [WILD_FRAME.smallRock, SMALL_ROCK],
   [WILD_FRAME.bigRock, BIG_ROCK],
   ...BIG_TREE_FRAMES.map((frame) => [frame, BIG_TREE] as const),

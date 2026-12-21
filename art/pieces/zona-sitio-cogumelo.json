@@ -1,0 +1,51 @@
+{
+ "id": "zona-sitio-cogumelo",
+ "label": "Cogumelo",
+ "groups": [],
+ "defaults": {},
+ "parts": [
+  {
+   "id": "coleta",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "w": "@algodao+1",
+     "h": "@janela+1",
+     "s": "@janela-1",
+     "b": "@terra",
+     "l": "@madeira+2",
+     "r": "@laranja-1",
+     "R": "@madeira",
+     "d": "@madeira-escura",
+     "K": "@contorno"
+    },
+    "rows": [
+     "......KKKKKKKK............",
+     ".....KlllllllrK...........",
+     "....KllhhlrrrrrK..........",
+     "....KlhhlrrrrrRRK.........",
+     "...KlhllrrrrrrRRK.........",
+     "..KlrrrrrRrRRRRRRK........",
+     "..KRrrRrRRRRRRRRdK........",
+     "..KRRRRRRRRRRddddK.KKK....",
+     "...KdRRRRddddddbKKKlllKK..",
+     "....KKbbsssbbKKKllllrrRRK.",
+     "......KshhssbKKllhrrrRRRK.",
+     "......KshhssbKKlrrRRRRRRdK",
+     "......KshhssbKKRRRRRdddddK",
+     ".....KshwhhssK.KddddddbbK.",
+     "....KshwwhhssK..KKhhsbKK..",
+     "....KshwwhsssK...KhwsbK...",
+     "....KshhhsssbK..KswhssK...",
+     ".....KsssbbbK...KshsssK...",
+     "......KKKKKK.....KKKKK...."
+    ]
+   }
+  }
+ ]
+}

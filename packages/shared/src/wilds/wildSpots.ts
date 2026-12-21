@@ -1,3 +1,9 @@
+import { FORAGE_FRAMES } from '../items/materials'
+import { fieldZoneOrigin, GARDEN_START } from '../farming/garden'
+import { fenceLines } from '../farming/gardenFence'
+import { gardenOrigin } from '../layout/gardenLayout'
+import { MAP_ID } from '../maps/mapIds'
+import { placedMapPiece, pieceOf } from '../layout/layout'
 import { GROUND_TERRAIN } from '../ground/constants'
 import type { Ground } from '../ground/Ground'
 import type { Vec2 } from '../iso/vector'
@@ -5,7 +11,7 @@ import type { GameMap, MapPiece } from '../maps/GameMap'
 import { tileKey, type EpochMs, type PlayerDoc, type WildPlace, type WildState } from '../player/PlayerDoc'
 import { fallenRootOf, fallenTreeLookOf, isFallenTree } from './fallenTrees'
 import { pieceAt } from './wildCollision'
-import { growthGroundOf, type GrowthGround } from './growthGround'
+import { cellsOfPiece, growthGroundOf, type GrowthGround } from './growthGround'
 import { isGrownWildId } from './wildIds'
 import {
   isWildFrame,
@@ -31,6 +37,8 @@ export interface WildSpot {
   /** The farm cell the foot stands in. */
   u: number
   v: number
+  /** Authored forage can be under a building in an older layout or after a pickup. */
+  covered?: (doc: PlayerDoc) => boolean
 }
 
 /**
@@ -85,6 +93,24 @@ export class WildSpots {
 
 const NONE: readonly WildSpot[] = []
 
+/** A find waits for its own patch to be free. Its original timer keeps running behind the obstruction. */
+function forageCovered(map: GameMap, doc: PlayerDoc, u: number, v: number): boolean {
+  const { layout } = doc
+  const overlaps = (p: MapPiece | undefined) => p && cellsOfPiece(p).some((c) => c.u === u && c.v === v)
+  for (const id in layout.moved) if (overlaps(pieceOf(map, layout, { map: Number(id) }))) return true
+  for (const p of layout.placed) if (p.map === MAP_ID.farm && overlaps(placedMapPiece(map, p))) return true
+  const field = Object.keys(layout.moved).length ? fieldZoneOrigin(map) : undefined
+  if (field) {
+    const bounds = fenceLines(gardenOrigin(layout, field), doc.garden ?? GARDEN_START)
+    if (u >= bounds.u0 && u <= bounds.u1 && v >= bounds.v0 && v <= bounds.v1) return true
+  }
+  for (const id in doc.wilds) {
+    const state = doc.wilds[id]!
+    if (state.stage && state.at && Math.floor(state.at.u) === u && Math.floor(state.at.v) === v) return true
+  }
+  return false
+}
+
 export function wildSpotsOf(map: GameMap): WildSpots {
   const spots: WildSpot[] = []
   const templates = new Map<string, MapPiece>()
@@ -92,7 +118,9 @@ export function wildSpotsOf(map: GameMap): WildSpots {
     if (piece.scenery || !isWildFrame(piece.piece)) continue
     const u = Math.floor(piece.position.x)
     const v = Math.floor(piece.position.y)
-    spots.push({ id: piece.id, frame: piece.piece, position: piece.position, u, v })
+    const spot: WildSpot = { id: piece.id, frame: piece.piece, position: piece.position, u, v }
+    if (FORAGE_FRAMES.has(spot.frame)) spot.covered = (doc) => forageCovered(map, doc, u, v)
+    spots.push(spot)
     if (!templates.has(piece.piece)) templates.set(piece.piece, piece)
   }
   return new WildSpots(spots, templates, growthGroundOf(map), map)
@@ -216,6 +244,8 @@ export interface WildNow {
  * day, like one felled that day (#149).
  */
 export function wildNow(doc: PlayerDoc, ground: Ground, spot: WildSpot, now: EpochMs): WildNow {
+  if (spot.covered && (isCellTilled(doc, ground, spot) || spot.covered(doc)))
+    return { stage: null, hits: 0, regrowAt: doc.wilds[spot.id]?.regrowAt ?? null }
   const state = doc.wilds[spot.id]
   const planted = state && plantedTreeNow(state, now)
   if (planted) return planted
@@ -311,6 +341,6 @@ export function wildSpotsInCell(doc: PlayerDoc, spots: WildSpots, u: number, v: 
  */
 export function wildIdsTimeChanges(doc: PlayerDoc, spots: WildSpots): number[] {
   const ids = new Set(Object.keys(doc.wilds).map(Number))
-  for (const spot of spots.all()) if (regrowAtOfMapStump(doc, spot) !== null) ids.add(spot.id)
+  for (const spot of spots.all()) if (spot.covered || regrowAtOfMapStump(doc, spot) !== null) ids.add(spot.id)
   return [...ids]
 }

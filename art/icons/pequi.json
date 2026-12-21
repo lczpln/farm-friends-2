@@ -1,0 +1,57 @@
+{
+ "id": "pequi",
+ "label": "Pequi",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "H": "@milho+2",
+   "Y": "@milho",
+   "O": "@laranja",
+   "o": "@laranja-1",
+   "g": "@grama+1",
+   "G": "@grama",
+   "L": "@folha",
+   "l": "@folha-1",
+   "w": "@algodao",
+   "k": "@madeira-escura"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".........ggggg.....k............",
+   "..........Gggggg..kk............",
+   "...........LGGgggkk...gggggg....",
+   "............LLGGGk..gggGGGG.....",
+   "..............llkkGGGGLLL.......",
+   ".........ggggggLkkLLLL..........",
+   ".......ggggggggGGGLL............",
+   "......ggwwwwwwwwwwGLL...........",
+   ".....ggwwwYYYYYYwwwGLL..........",
+   "....gGwwYYHHHYYYYYwwGLL.........",
+   "....gGwYYHHYYYYYYYwwGLL.........",
+   "...gGGwYHHYYYYYYYYOwGLL.........",
+   "...gGGwYYYYYYYYYYOOwGLL.........",
+   "...gGGwwYYYYYYYYOOwwGLL.........",
+   "...gGGGwwYOOOOOOOwwGLLl.........",
+   "....GGGGwwwoooowwwGLLll.........",
+   "....GGGGGwwwwwwwwGLLLll.........",
+   ".....LGGGGGGGGGGGLLLll..........",
+   "......LLGGGGGGGLLLLll...........",
+   ".......LLLLLLLLLLlll............",
+   ".........lllllllll..............",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

@@ -41,7 +41,7 @@ export const ACTION = {
   chop: 'chop',
   /** Break a rock with the picareta (Lucas 2026-12-11). */
   mine: 'mine',
-  /** Pick up dry twigs by hand. */
+  /** Pick up dry twigs or local finds by hand. */
   gather: 'gather',
   talk: 'talk',
   tip: 'tip',
@@ -141,7 +141,13 @@ export const ORDER_BOARD_TARGET = 'order-board'
  * Pieces whose bubbles open this much higher than the usual arc over their top: the garden sign is short, so the arc
  * and the price line under it would cover its board and the selection rim (critic, #139).
  */
-export const BUBBLE_EXTRA_LIFT: Readonly<Partial<Record<string, number>>> = { [GARDEN_SIGN_TARGET]: atDensity(32) }
+export const BUBBLE_EXTRA_LIFT: Readonly<Partial<Record<string, number>>> = {
+  [GARDEN_SIGN_TARGET]: atDensity(32),
+  // A hand-sized find stays visible below the arc, including the selected outline.
+  ...Object.fromEntries(
+    WILD_TARGETS.filter(([, action]) => action === ACTION.gather).map(([frame]) => ['piece:' + frame, atDensity(18)]),
+  ),
+}
 
 export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = {
   [`zone:${ZONE_KIND.plot}`]: [ACTION.harvest, ACTION.till, ACTION.plant, ACTION.water],
@@ -266,7 +272,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   cut: 'foice',
   chop: 'machado',
   mine: 'ferramenta-picareta',
-  gather: 'lenha',
+  gather: 'mao-catar',
   talk: 'conversar',
   tip: 'ferramenta-vara',
   'fishing-shop': 'moeda',

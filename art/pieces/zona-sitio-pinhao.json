@@ -1,0 +1,49 @@
+{
+ "id": "zona-sitio-pinhao",
+ "label": "Pinhão",
+ "groups": [],
+ "defaults": {},
+ "parts": [
+  {
+   "id": "coleta",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "H": "@janela",
+     "Y": "@palha",
+     "a": "@tijolo+2",
+     "r": "@fruta-1",
+     "b": "@tijolo-1",
+     "d": "@madeira-escura-2",
+     "K": "@contorno"
+    },
+    "rows": [
+     ".....................K....",
+     "....................KHK...",
+     "...................KHHK...",
+     "..................KHHYK...",
+     ".................KHHYYK...",
+     "...............KKaaarrK...",
+     "..............KaaarrrrK...",
+     ".............KaaaarrrbK...",
+     "..........KKKaaaarrrrbK...",
+     ".........KaaaarrrrrbbbK...",
+     ".......KKaaaarrrrrbbbK....",
+     "......KaaarrrrrrrrbbbK....",
+     ".....KaaarrrrrrrbbbbK.....",
+     "....KaarrrrrrbbbbbbdK.....",
+     "....KrrrrrbbbbbbddKK......",
+     "....KrrbbbbbbbdddK........",
+     "....KbbbbbbbbddKK.........",
+     "....KbbbbbdddKK...........",
+     ".....KKKKKKKK............."
+    ]
+   }
+  }
+ ]
+}

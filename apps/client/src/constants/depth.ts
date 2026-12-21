@@ -1,3 +1,5 @@
+import { FORAGE_FRAMES } from '@ff2/shared'
+
 /**
  * Draw order. Ground and shadows sit under everything; world sprites are y-sorted by their foot's world y,
  * offset by WORLD_SPRITES so they always stay above the shadows.
@@ -33,6 +35,7 @@ export const DEPTH = {
  */
 export const FLAT_PIECES: ReadonlySet<string> = new Set([
   'gravetos',
+  ...FORAGE_FRAMES,
   'pedrinhas_p',
   'pedrinhas_m',
   'mina-trilho',
