@@ -11,8 +11,8 @@ import { isMovablePiece, pieceOf, snappedPosition, type MoveRef } from './layout
 import { checkPlacement } from './placement'
 
 /**
- * "Mover" (#257): puts a piece of the owner's farm at `wanted` (its foot, tiles), snapped to whole tiles from where it
- * stands, if it may stand there. No energy or réis cost (owner default). The server then blocks the ground again.
+ * "Mover" (#257): puts a piece of the owner's farm at `wanted` (its foot, tiles), snapped to its footprint grid,
+ * if it may stand there. No energy or réis cost (owner default). The server then blocks the ground again.
  */
 export function movePiece(ctx: FarmContext, ref: MoveRef, wanted: Vec2): FarmRefusal | null {
   const wilds = ctx.wilds

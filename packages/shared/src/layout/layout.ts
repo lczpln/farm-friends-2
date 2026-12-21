@@ -1,6 +1,6 @@
+import { footAnchor, placedShape } from './footAnchor'
 import { fieldZoneOrigin } from '../farming/garden'
 import { gardenOrigin, moveFieldZone } from './gardenLayout'
-import type { GroundPolygon } from '../collision/polygon'
 import type { Vec2 } from '../iso/vector'
 import type { GameMap, MapPiece } from '../maps/GameMap'
 import { INTERIOR_MAP, MAP_SPAWN, MAP_ID, type MapId } from '../maps/mapIds'
@@ -52,7 +52,7 @@ export function piecePosition(layout: FarmLayout, piece: MapPiece): Vec2 {
 
 /** A placed piece as a map piece: its frame's footprint (from the map's pieces tileset) around its foot. */
 export function placedMapPiece(map: GameMap, placed: PlacedPiece): MapPiece {
-  const shape: GroundPolygon = placed.frame === 'fitas-do-bonfim' ? [] : (map.footprints?.get(placed.frame) ?? [])
+  const shape = placedShape(map, placed.frame)
   const { x, y } = placed.position
   return {
     id: placed.id,
@@ -121,17 +121,23 @@ export function layoutWith(layout: FarmLayout, ref: PieceRef, position: Vec2): F
   return { ...layout, placed: layout.placed.map((each) => (each.id === ref.placed ? { ...each, position: at } : each)) }
 }
 
-/**
- * Where a move of `piece` towards `wanted` lands: shifted by whole tiles, so the piece keeps its offset inside its
- * cell as the map has it (#257).
- */
+/** A drag uses the same lattice as a new placement. The original Tiled slot and any saved position
+ * remain exact, even if the old foot was off that lattice. Loading never re-snaps existing pieces. */
 export function snappedPosition(piece: MapPiece, wanted: Vec2, map?: GameMap): Vec2 {
-  // Anchor to the original foot. Adding and subtracting whole tiles from 14.8 can change its last bit (#527).
-  const origin = map?.pieces.find((drawn) => drawn.id === piece.id)?.position ?? piece.position
-  return {
-    x: origin.x + Math.round(wanted.x - origin.x),
-    y: origin.y + Math.round(wanted.y - origin.y),
+  const drawn = map?.pieces.find((p) => p.id === piece.id)?.position
+  const shape = piece.footprint.length
+    ? (map?.footprints?.get(piece.piece) ??
+      piece.footprint.map((p) => ({ x: p.x - piece.position.x, y: p.y - piece.position.y })))
+    : undefined
+  const original = drawn ?? (piece.id < PLACED_PIECE_FIRST_ID ? piece.position : undefined)
+  const at = footAnchor(shape, wanted, original)
+  const slot = (position: Vec2) => {
+    const snapped = footAnchor(shape, position, original)
+    return snapped.x === at.x && snapped.y === at.y
   }
+  if (slot(piece.position)) return { ...piece.position }
+  if (drawn && slot(drawn)) return { ...drawn }
+  return at
 }
 
 /** Reads a layout sent as JSON (a visitor's room state); an empty one for anything malformed. */

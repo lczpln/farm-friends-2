@@ -27,12 +27,8 @@ import {
   placeDecoration,
   storeDecoration,
   parsePlayerCommand,
-  blockLaidOutGround,
   checkPlace,
   checkPlacement,
-  CollisionGrid,
-  createPlayerDoc,
-  defaultStarterLook,
   FARM_COMMAND,
   FARM_MAP_FILES,
   FARM_PIECE,
@@ -47,46 +43,21 @@ import {
   storeInChest,
   takeOutOfChest,
   withLayout,
-  type FarmContext,
+  snappedPosition,
   type MapPiece,
   type PlacedPiece,
   type Vec2,
 } from '@ff2/shared'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { loadFarmWorlds, type FarmWorlds } from './farmWorld'
-
-/** 2026-12-06 12:00 in Brasília. */
-const NOON = Date.UTC(2026, 11, 6, 15)
+import { newLayoutFarm, pieceNamed, groundOf, NOON } from './farmLayoutFixture'
 
 let worlds: FarmWorlds
 beforeAll(async () => {
   worlds = await loadFarmWorlds()
 })
 
-/** A new farm on a map file, as the rules see it. */
-function farmOn(file: (typeof FARM_MAP_FILES)[number]): FarmContext & { wilds: NonNullable<FarmContext['wilds']> } {
-  const world = worlds.byFile(file)
-  const doc = createPlayerDoc({
-    id: 'p',
-    look: defaultStarterLook('mulher'),
-    farm: { name: 'S', biome: file === 'farm-rio' ? 'rio' : 'campo', world: { x: 0, y: 0 } },
-    spawn: { mapId: MAP_ID.farm, x: 0, y: 0 },
-    now: NOON,
-  })
-  return { doc, ground: world.newGround(), wilds: world.wilds, fieldOrigin: world.fieldOrigin, now: NOON }
-}
-
-function pieceNamed(farm: ReturnType<typeof farmOn>, frame: string): MapPiece {
-  return farm.wilds.map!.pieces.find((piece) => piece.piece === frame)!
-}
-
-/** The collision the room blocks for this farm, its pieces where the layout has them. */
-function groundOf(farm: ReturnType<typeof farmOn>): CollisionGrid {
-  const map = farm.wilds.map!
-  const grid = new CollisionGrid(map.widthTiles, map.heightTiles)
-  blockLaidOutGround(grid, farm, withLayout(map, farm.doc.layout, grid))
-  return grid
-}
+const farmOn = (file: (typeof FARM_MAP_FILES)[number]) => newLayoutFarm(worlds, file)
 
 /** A free grass spot in front of the house, clear of the gate, the garden and the wild things on both maps. */
 const OPEN_SPOT: Vec2 = { x: 23, y: 32.5 }
@@ -151,7 +122,7 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
   it('reserves the whole barn during work, then expands in place only where the larger footprint fits', () => {
     const farm = farmOn(file)
     const { doc } = farm
-    const start = { x: 20.5, y: 25.5 },
+    const start = buildCandidate(farm, BUILD_ID.barn4, { x: 20.5, y: 25.5 }).piece.position,
       clear = { x: 14.5, y: 26.5 }
     doc.progress.level = 38
     doc.wallet.reis = 610000
@@ -219,7 +190,7 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
     const blocked = pieceNamed(farm, 'casa-pedra').position
     expect(confirmBuild(farm, first, blocked)).toBe(FARM_REFUSAL.spotTaken)
     expect(doc.wallet.reis).toBe(140000)
-    const at = { x: 22.5, y: 33.5 }
+    const at = buildCandidate(farm, first, { x: 22.5, y: 33.5 }).piece.position
     expect(confirmBuild({ ...farm, occupants: [at] }, first, at)).toBe(FARM_REFUSAL.spotTaken)
     expect(doc.wallet.reis).toBe(140000)
     expect(buildCandidate({ ...farm, occupants: [{ ...at, area: 'casa-quarto' }] }, first, at).refusal).toBeNull()
@@ -265,7 +236,11 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
     expect(confirmBuild(farm, BUILD_ID.coop12, at)).toBe(FARM_REFUSAL.spotTaken)
     expect(doc.wallet.reis).toBe(120000)
     expect(countOf(doc.inventory, 'barra-prata')).toBe(5)
-    const clear = { x: 31.5, y: 3.5 }
+    const clear = snappedPosition(
+      withLayout(farm.wilds.map!, doc.layout).pieces.find((p) => p.id === coop.id)!,
+      { x: 31.5, y: 3.5 },
+      farm.wilds.map,
+    )
     expect(movePiece(farm, { placed: coop.id }, clear)).toBeNull()
     expect(confirmBuild(farm, BUILD_ID.coop12, clear)).toBeNull()
     expect(doc.layout.placed).toEqual([{ id: coop.id, position: clear, frame: 'galinheiro_12', map: MAP_ID.farm }])
@@ -328,7 +303,7 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
     const before = groundOf(farm)
     expect(before.isBlockedAt(well.position.x, well.position.y)).toBe(true)
     expect(movePiece(farm, { map: well.id }, OPEN_SPOT)).toBeNull()
-    expect(farm.doc.layout.moved[well.id]).toEqual(OPEN_SPOT)
+    expect(farm.doc.layout.moved[well.id]).toEqual({ x: 23, y: 33 })
     const after = groundOf(farm)
     expect(after.isBlockedAt(OPEN_SPOT.x, OPEN_SPOT.y)).toBe(true)
     expect(after.isBlockedAt(well.position.x, well.position.y)).toBe(false)
@@ -392,15 +367,6 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
       expect(movePiece(farm, ref, piece.position), piece.piece).toBeNull()
       expect(isLayoutEmpty(farm.doc.layout), piece.piece).toBe(true)
     }
-  })
-
-  it('snaps a move to whole tiles, keeping the piece where it sits in its cell', () => {
-    const farm = farmOn(file)
-    const box = pieceNamed(farm, FARM_PIECE.shippingBox)
-    expect(movePiece(farm, { map: box.id }, { x: 20.3, y: 27.8 })).toBeNull()
-    const at = farm.doc.layout.moved[box.id]!
-    expect(at.x - box.position.x).toBeCloseTo(Math.round(at.x - box.position.x))
-    expect(at.y - box.position.y).toBeCloseTo(Math.round(at.y - box.position.y))
   })
 
   it('refuses ocupado on another piece, a wild thing, the garden or off the map', () => {
