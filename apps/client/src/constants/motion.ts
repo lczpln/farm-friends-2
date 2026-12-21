@@ -10,6 +10,7 @@ export const WIND_LOOP_PREFIX = 'pilha_vento-'
 
 export const PIECE_LOOPS: Readonly<Record<string, string>> = {
   arvore: 'pilha_vento-arvore',
+  arvore_cipos: 'pilha_vento-arvore-cipos',
   arvore_larga: 'pilha_vento-arvore-larga',
   arvore_alta: 'pilha_vento-arvore-alta',
   pinheiro: 'pilha_vento-pinheiro',

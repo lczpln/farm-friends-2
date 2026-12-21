@@ -1,3 +1,4 @@
+import type { MapPiece } from '@ff2/shared'
 import type Phaser from 'phaser'
 
 /**
@@ -6,4 +7,9 @@ import type Phaser from 'phaser'
  */
 export function pieceNameOf(image: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite): string {
   return image.name || image.frame.name
+}
+
+/** Only Mata has fixed broadleaf scenery. The original map frame still governs saves and collisions. */
+export function pieceArtFrame({ scenery, piece }: MapPiece): string {
+  return scenery && (piece === 'arvore' || piece === 'arvore_larga') ? 'arvore_cipos' : piece
 }

@@ -8,6 +8,7 @@ import { depthOfPiece } from './depth'
 import { GroundShadows, type ShadowStamp } from './GroundShadows'
 import { loopSpreadAt } from './loopSpread'
 import { addPieceEffects } from './pieceEffects'
+import { pieceArtFrame } from './pieceName'
 import type { WorldBounds } from './worldBounds'
 
 /**
@@ -26,9 +27,10 @@ export function createPieceLayer(
 
   const images = map.pieces.map((piece) => {
     tileToWorld(piece.position.x, piece.position.y, foot)
-    const stamp = shadowStampOf(atlas, piece.piece, piece, foot.x, foot.y)
+    const frame = pieceArtFrame(piece)
+    const stamp = shadowStampOf(atlas, frame, piece, foot.x, foot.y)
     if (stamp) shadows.add({ ...stamp, pieceId: piece.id })
-    return addPieceImage(scene, piece)
+    return addPieceImage(scene, piece, frame)
   })
 
   addPieceEffects(scene, images)
@@ -43,12 +45,14 @@ const doors = new WeakMap<Phaser.GameObjects.Image, Phaser.GameObjects.Image>()
 export function buildingDoor(image: Phaser.GameObjects.Image) {
   return doors.get(image)
 }
-export function addPieceImage(scene: Phaser.Scene, piece: MapPiece): Phaser.GameObjects.Image {
+export function addPieceImage(
+  scene: Phaser.Scene,
+  piece: MapPiece,
+  frame = pieceArtFrame(piece),
+): Phaser.GameObjects.Image {
   const foot = tileToWorld(piece.position.x, piece.position.y, vec2())
-  const image = (
-    loopingPiece(scene, piece.piece, foot.x, foot.y) ?? scene.add.image(foot.x, foot.y, PIECES_ATLAS_KEY, piece.piece)
-  )
-    .setName(piece.piece)
+  const image = (loopingPiece(scene, frame, foot.x, foot.y) ?? scene.add.image(foot.x, foot.y, PIECES_ATLAS_KEY, frame))
+    .setName(frame)
     .setDepth(depthOfPiece(piece))
   const barn = isBarnFrame(piece.piece)
   if (barn || piece.piece.startsWith('galinheiro_')) {
