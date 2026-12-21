@@ -36,7 +36,7 @@ import { ACTION, type ActionId } from '../constants/interaction'
 import { watchMapRoom, type ConnectionWatch } from '../net/watchMapRoom'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
-import { GATE_CLOSED, TRAIL_GATE_BUBBLE_LIFT_PX, TRAIL_NAME, TRAIL_UI_SOUNDS } from '../constants/trail'
+import { GATE_CLOSED, TRAIL_GATE_BUBBLE_LIFT_PX, TRAIL_UI_SOUNDS } from '../constants/trail'
 import { FARMER_PIN, PAPER_PANEL_KEY } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
@@ -77,7 +77,6 @@ import { friendRefusalText } from '../ui/friends/friendRefusal'
 import { GiftFlow } from '../ui/friends/GiftFlow'
 import { Toast } from '../ui/kit/Toast'
 import { MapLoading, type MapSplash } from '../ui/MapLoading'
-import { showNameCard } from '../ui/NameCard'
 import { createPaperPanelTexture } from '../ui/paperPanelTexture'
 import { FarmerGhost } from '../world/FarmerGhost'
 import { GroundLayer } from '../world/GroundLayer'
@@ -209,7 +208,7 @@ export class TrailScene extends Phaser.Scene {
     if (loading !== this.loading || !this.scene.isActive()) return
     loading.finish(
       () => {
-        showNameCard(this, TRAIL_NAME)
+        this.biomeSigns.arrived()
         this.hud.arrived()
       },
       () => this.audio.play(SOUND.mapReady),

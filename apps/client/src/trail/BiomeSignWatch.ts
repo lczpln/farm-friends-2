@@ -1,6 +1,6 @@
 import { BiomeSignGate, trailBiomeAt, type Biome, type GameMap, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
-import { BIOME_SIGN } from '../constants/trail'
+import { BIOME_SIGN, TRAIL_NAME } from '../constants/trail'
 import { BiomeSign } from './BiomeSign'
 import type { TrailSkies } from './TrailSkies'
 import { weatherLine } from './weatherLine'
@@ -8,7 +8,7 @@ import { weatherLine } from './weatherLine'
 /**
  * Drops the biome sign as the farmer walks into a biome's stretch (#337): `BiomeSignGate` decides (no repeats at a
  * border), the sign drops `BIOME_SIGN.delayMs` after the crossing with the sky over that stretch. The stretch the
- * farmer arrives in shows none: the place's name card says where they are.
+ * farmer arrives in shows none: the place sign says where they are.
  */
 export class BiomeSignWatch {
   private readonly gate = new BiomeSignGate()
@@ -25,6 +25,10 @@ export class BiomeSignWatch {
     play: (sound: string) => void,
   ) {
     this.sign = new BiomeSign(scene, play)
+  }
+
+  arrived(): void {
+    this.sign.showPlace('trail', TRAIL_NAME)
   }
 
   /** The biome of the sign hanging now (debug API). */

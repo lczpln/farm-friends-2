@@ -8,7 +8,7 @@ const LOOK = {
 }
 
 /** Signs up a dev player with a character and a farm. */
-export type NewFarmer = (name: string, farmName: string) => Promise<Page>
+export type NewFarmer = (name: string, farmName: string, biome?: Biome) => Promise<Page>
 
 /**
  * The test with `newFarmer`: each farmer plays in a browser context of their own, closed when the test ends (a
@@ -17,10 +17,10 @@ export type NewFarmer = (name: string, farmName: string) => Promise<Page>
 export const test = base.extend<{ newFarmer: NewFarmer }>({
   newFarmer: async ({ browser }, use) => {
     const contexts: BrowserContext[] = []
-    await use(async (name, farmName) => {
+    await use(async (name, farmName, biome) => {
       const context = await browser.newContext()
       contexts.push(context)
-      return signUp(await context.newPage(), name, farmName)
+      return signUp(await context.newPage(), name, farmName, biome)
     })
     await Promise.all(contexts.map((context) => context.close()))
   },

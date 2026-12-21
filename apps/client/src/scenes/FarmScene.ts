@@ -86,7 +86,7 @@ import { DEPTH } from '../constants/depth'
 import { TreeRoomHint } from '../farm/TreeRoomHint'
 import { FarmWorkFlow } from '../farm/FarmWorkFlow'
 import { ScreenSpace } from '../farm/ScreenSpace'
-import { CONNECTION_TEXT, RECONNECT_AFTER_MS } from '../constants/net'
+import { RECONNECT_AFTER_MS } from '../constants/net'
 import { devFarmRequest } from '../net/devFarmRequest'
 import { playGateArrival, playGateSwing } from '../farm/GateArrival'
 import type { FarmSession } from '../farm/FarmSession'
@@ -152,7 +152,7 @@ import { FarmClearing } from '../farm/FarmClearing'
 import { sceneOfMap } from '../world/travel'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import type { WorldWalker } from '../world/WorldWalker'
-import { showNameCard } from '../ui/NameCard'
+import { showFarmSign } from '../ui/PlaceSign'
 import { worldBoundsOf, type WorldBounds } from '../world/worldBounds'
 import type { FarmSceneData } from './entry/entryScreen'
 import type { WildStagesView } from '../farm/FarmWilds'
@@ -370,9 +370,9 @@ export class FarmScene extends Phaser.Scene {
     if (loading !== this.loading || !this.scene.isActive()) return
     loading.finish(
       () => {
-        // A visitor reads whose farm this is on the same card as one's own farm's name, gone after a moment (#168 critic).
-        if (session.visitedFarm !== null) showNameCard(this, `${CONNECTION_TEXT.visiting} ${session.visitedFarm}`)
-        else if (this.entry.arrived) showNameCard(this, this.store.doc.farm.name)
+        // Only announce the destination after its room and map are ready.
+        if (session.visitedFarm !== null || this.entry.arrived)
+          showFarmSign(this, session, session.canWork ? this.store.doc.location.mapId : undefined)
         if (visit && !resumed && !this.waitingAtGate) this.comeInThroughGate()
         this.mapIn = true
         this.danilo?.allowNotes((reis) => this.ui.hud.previewPayment(reis))
