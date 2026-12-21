@@ -12,6 +12,9 @@
  * usage: pnpm map:farm
  */
 import {
+  COOP_FLOOR,
+  COOP_FILES,
+  COOP_SIZES,
   DEFAULT_SPAWN,
   FARM_MAP_FILE,
   GROUND_TERRAIN,
@@ -31,6 +34,7 @@ import {
   layCells,
   newGround,
   TiledMapWriter,
+  readMapTilesets,
   type CellRect,
   type Placed,
 } from './lib/tiledMapWriter'
@@ -478,25 +482,53 @@ function writeMap(file: FarmMapFile, water: readonly [number, number][]): void {
   map.write(`${file}.tmj`)
 }
 
-writeMap(FARM_MAP_FILE.plain, [])
-writeMap(FARM_MAP_FILE.river, streamCells())
+// Share the farm writer and tilesets. A coop upgrade keeps a single logical map id.
+for (const size of COOP_SIZES) {
+  const [w, h] = COOP_FLOOR[size],
+    x = w / 2 - 1
+  // Machines borrow their footprint from the yard. Embed only the three room fixtures.
+  const tilesets = readMapTilesets()
+  const frames = new Set(['galinheiro-chao_' + size, 'galinheiro-parede_' + size, 'galinheiro-soleira'])
+  tilesets.pieces.tiles = tilesets.pieces.tiles
+    ?.filter((t) => t.properties.some((p) => frames.has(p.value)))
+    .map((t, id) => ({ ...t, id }))
+  tilesets.pieces.tilecount = tilesets.pieces.tiles?.length
+  const room = new TiledMapWriter(newGround(w, h + 1), 'Coop with a walkable threshold', tilesets)
+  room.addPieces([
+    ['galinheiro-chao_' + size, w / 2, h / 2],
+    ['galinheiro-parede_' + size, w / 2, h / 2],
+    ['galinheiro-soleira', x + 0.5, h + 0.5],
+  ])
+  room.addCollision({ u0: 0, v0: 0, u1: w - 1, v1: 0 })
+  room.addCollision({ u0: 0, v0: 1, u1: 0, v1: h - 1 })
+  room.addCollision({ u0: 0, v0: h, u1: x - 1, v1: h })
+  room.addCollision({ u0: x + 1, v0: h, u1: w - 1, v1: h })
+  room.addSpawn(DEFAULT_SPAWN, x + 0.5, h - 0.5)
+  room.addSpawn(MAP_SPAWN.houseFromFarm, x + 0.5, h - 0.5)
+  room.addDoor('sair', { u0: x, v0: h, u1: x, v1: h }, MAP_ID.farm, MAP_SPAWN.farmFromCoop, { interior: true })
+  room.write(COOP_FILES[size] + '.tmj')
+}
+if (!process.argv.includes('--coop-only')) {
+  writeMap(FARM_MAP_FILE.plain, [])
+  writeMap(FARM_MAP_FILE.river, streamCells())
 
-// The sixth row ends at the sill. Only the threshold in the extra row is walkable.
-const bedroom = new TiledMapWriter(newGround(6, 7), 'Bedroom with one walkable threshold')
-bedroom.addPieces([
-  ['quarto-assoalho', 3, 3],
-  ['quarto-soleira', 2.5, 6.5],
-  ['quarto-parede', 3, 3],
-  ['janela', 1, 3],
-  ['esteira', 1, 2],
-  ['esteira-cobertor_recolhido', 1, 2],
-  ['mesinha', 4.75, 3.125],
-  ['banquinho', 4.25, 3.75],
-])
-bedroom.addCollision({ u0: 0, v0: 6, u1: 1, v1: 6 })
-bedroom.addCollision({ u0: 3, v0: 6, u1: 5, v1: 6 })
-bedroom.addZone('cama', 'cama', { u0: 0, v0: 1, u1: 1, v1: 2 })
-bedroom.addSpawn(DEFAULT_SPAWN, 2.5, 5.5)
-bedroom.addSpawn(MAP_SPAWN.houseFromFarm, 2.5, 5.5)
-bedroom.addDoor('sair', { u0: 2, v0: 6, u1: 2, v1: 6 }, MAP_ID.farm, MAP_SPAWN.farmFromHouse, { interior: true })
-bedroom.write(INTERIOR_MAP.house + '.tmj')
+  // The sixth row ends at the sill. Only the threshold in the extra row is walkable.
+  const bedroom = new TiledMapWriter(newGround(6, 7), 'Bedroom with one walkable threshold')
+  bedroom.addPieces([
+    ['quarto-assoalho', 3, 3],
+    ['quarto-soleira', 2.5, 6.5],
+    ['quarto-parede', 3, 3],
+    ['janela', 1, 3],
+    ['esteira', 1, 2],
+    ['esteira-cobertor_recolhido', 1, 2],
+    ['mesinha', 4.75, 3.125],
+    ['banquinho', 4.25, 3.75],
+  ])
+  bedroom.addCollision({ u0: 0, v0: 6, u1: 1, v1: 6 })
+  bedroom.addCollision({ u0: 3, v0: 6, u1: 5, v1: 6 })
+  bedroom.addZone('cama', 'cama', { u0: 0, v0: 1, u1: 1, v1: 2 })
+  bedroom.addSpawn(DEFAULT_SPAWN, 2.5, 5.5)
+  bedroom.addSpawn(MAP_SPAWN.houseFromFarm, 2.5, 5.5)
+  bedroom.addDoor('sair', { u0: 2, v0: 6, u1: 2, v1: 6 }, MAP_ID.farm, MAP_SPAWN.farmFromHouse, { interior: true })
+  bedroom.write(INTERIOR_MAP.house + '.tmj')
+}

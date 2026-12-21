@@ -1,7 +1,6 @@
 import Phaser from 'phaser'
 import {
   MAP_ID,
-  INTERIOR_MAP,
   isMachineId,
   machineStart,
   machineJob,
@@ -379,9 +378,7 @@ export class MovePiece {
   private resolved(m: Move) {
     const { wilds, store } = this.p.session
     if ('garden' in m.ref) return this.garden()
-    return (
-      wilds.map && pieceOf(wilds.map, store.doc.layout, m.ref, this.p.interior() ? INTERIOR_MAP.house : MAP_ID.farm)
-    )
+    return wilds.map && pieceOf(wilds.map, store.doc.layout, m.ref, this.p.interior()?.area ?? MAP_ID.farm)
   }
 
   update(ms: number, lost: boolean) {

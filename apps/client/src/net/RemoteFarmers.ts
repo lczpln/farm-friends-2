@@ -95,7 +95,13 @@ export class RemoteFigure {
     if (this.samples.length > MAX_SAMPLES) this.samples.shift()
   }
 
-  draw(now: number, moving: boolean, abovePreview = false, gesture?: CharacterCycle): void {
+  draw(
+    now: number,
+    moving: boolean,
+    abovePreview = false,
+    gesture?: CharacterCycle,
+    interior?: { scale: number; depth: number },
+  ): void {
     const at = now - REMOTE_DELAY_MS
     const samples = this.samples
     let x = samples[samples.length - 1]!.x
@@ -122,8 +128,16 @@ export class RemoteFigure {
       this.ridingFacing ?? this.facing,
     )
     const sprite = this.doll.sprite
+    const floorY = this.world.y
+    if (interior) {
+      this.world.x *= interior.scale
+      this.world.y *= interior.scale
+      sprite.setScale(interior.scale)
+    }
     sprite.setPosition(this.world.x, this.world.y)
-    const depth = (abovePreview ? DEPTH.farmerGhost : 0) + depthOfFoot(this.world.y)
+    const depth = interior
+      ? interior.depth + floorY
+      : (abovePreview ? DEPTH.farmerGhost : 0) + depthOfFoot(this.world.y)
     if (sprite.depth !== depth) sprite.setDepth(depth)
     this.shadow.follow()
     placeWhole(this.name, this.world.x, this.world.y - FARMER_HEAD_ABOVE_FOOT)
@@ -244,7 +258,7 @@ export class RemoteFarmers {
     private readonly onFarm = false,
   ) {}
 
-  update(now = performance.now(), abovePreview = false): void {
+  update(now = performance.now(), abovePreview = false, interior?: { scale: number; depth: number }): void {
     const farmers = (this.room.state as { farmers?: Map<string, FarmerView> }).farmers
     if (!farmers) return
     const localArea = farmers.get(this.room.sessionId)?.area
@@ -258,7 +272,7 @@ export class RemoteFarmers {
         this.farmers.set(sessionId, farmer)
         if (this.seeded) this.comings?.arrive(farmer)
       } else farmer.take(view, now)
-      farmer.draw(now, view.moving, abovePreview)
+      farmer.draw(now, view.moving, abovePreview, undefined, interior)
     })
     for (const [sessionId, farmer] of this.farmers) {
       if (this.present.has(sessionId)) continue

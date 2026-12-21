@@ -30,7 +30,7 @@ import { feedAnimal, settleAnimals } from '../animals/animals'
 import { milkAnimal } from '../barn/barn'
 import { placeDecoration, storeDecoration } from '../layout/decoration'
 import { movePiece } from '../layout/moveRules'
-import { storeInSilo, takeEgg } from '../coop/coop'
+import { grindFeed, storeInSilo, takeEgg } from '../coop/coop'
 import { castLine, reelIn, type CatchResult } from '../fishing/fishing'
 import type { BuildWhat, CastLine, LevelProgress } from '../player/PlayerDoc'
 import { totalXpToReach, touchPlayer } from '../progress/level'
@@ -208,6 +208,14 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
     }
     case FARM_COMMAND.alimentar:
       return outcome(feedAnimal(ctx.doc, command.target))
+    case FARM_COMMAND.moer: {
+      const mill = ctx.doc.layout.placed.find(
+        (p) => p.id === command.placed && p.map === ctx.doc.location.mapId && p.frame === 'moedor',
+      )
+      return outcome(
+        !mill ? FARM_REFUSAL.notMovable : mill.grind ? FARM_REFUSAL.machineBusy : grindFeed(ctx.doc, command.item),
+      )
+    }
     case FARM_COMMAND.pegarOvo:
       return outcome(takeEgg(ctx.doc, command.hen))
     case FARM_COMMAND.guardarNoSilo:

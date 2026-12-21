@@ -24,7 +24,7 @@ import {
   UNLOCK_LETTERS,
   isMapId,
   MAP_ID,
-  INTERIOR_MAP,
+  isInteriorMap,
   nameKey,
   skipTour,
   type ForgeTool,
@@ -102,7 +102,7 @@ export function registerFarmRoomRoute(app: FastifyInstance, deps: FarmRoomRouteD
       deps.store.markPlayerDirty(playerId)
     }
     // Back home only through the village gate: the doc says where the player is.
-    if (!visit && doc.location.mapId !== MAP_ID.farm && doc.location.mapId !== INTERIOR_MAP.house) {
+    if (!visit && doc.location.mapId !== MAP_ID.farm && !isInteriorMap(doc.location.mapId)) {
       const onMap = isMapId(doc.location.mapId) ? doc.location.mapId : MAP_ID.village
       return { onMap } satisfies OnOtherMapReply
     }

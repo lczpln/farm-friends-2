@@ -38,8 +38,8 @@ export function newGround(width: number, height: number, fill?: string): Ground 
 
 /** One map being written: add pieces, spawns, zones and doors, then write it. */
 export class TiledMapWriter extends TiledMapBuilder {
-  constructor(ground: Ground, note: string) {
-    super(ground, readMapTilesets(), note)
+  constructor(ground: Ground, note: string, tilesets = readMapTilesets()) {
+    super(ground, tilesets, note)
   }
 
   write(file: string): void {

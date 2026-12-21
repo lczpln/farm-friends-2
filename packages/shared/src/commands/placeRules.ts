@@ -1,3 +1,4 @@
+import { coopStations, roomSize } from '../coop/room'
 import { WORKBENCH_FRAME } from '../constants/machines'
 import { closestPointOfPolygon, isPointInPolygon } from '../collision/polygon'
 import {
@@ -85,6 +86,7 @@ export function checkPlace(
   slack = 0,
   wildFootOf: WildFootOf = mapFootOf(map),
   signFoot?: SignFoot,
+  hens: readonly { id: number }[] = [],
 ): PlaceRefusal | null {
   switch (command.type) {
     case FARM_COMMAND.deitar:
@@ -136,15 +138,33 @@ export function checkPlace(
     case FARM_COMMAND.pegarMaquina:
       return isNearPiece(map, farmer, WORKBENCH_FRAME, slack) ? null : PLACE_REFUSAL.tooFar
     case FARM_COMMAND.alimentar:
-    case FARM_COMMAND.pegarOvo:
+    case FARM_COMMAND.pegarOvo: {
+      const id =
+        command.type === FARM_COMMAND.pegarOvo
+          ? command.hen
+          : 'coop' in command.target
+            ? command.target.coop
+            : undefined
+      if (id === undefined) return null // Barn reach arrives with its own interior.
+      const size = roomSize(map)
+      const station = size ? coopStations(size)[hens.findIndex((h) => h.id === id)] : undefined
+      if (!station) return PLACE_REFUSAL.tooFar
+      const at = command.type === FARM_COMMAND.pegarOvo ? station.nest : station.feeder
+      return Math.hypot(at.x - farmer.x, at.y - farmer.y) <= PIECE_REACH_TILES + slack ? null : PLACE_REFUSAL.tooFar
+    }
     case FARM_COMMAND.guardarNoSilo:
+      return isNearPiece(map, farmer, 'silo', slack) ? null : PLACE_REFUSAL.tooFar
+    case FARM_COMMAND.moer: {
+      const p = map.pieces.find((p) => p.id === command.placed && p.piece === 'moedor')
+      return p && Math.hypot(p.position.x - farmer.x, p.position.y - farmer.y) <= PIECE_REACH_TILES + slack
+        ? null
+        : PLACE_REFUSAL.tooFar
+    }
     case FARM_COMMAND.ordenhar:
     case FARM_COMMAND.construir:
     case FARM_COMMAND.colocar:
     case FARM_COMMAND.guardar:
     case FARM_COMMAND.mover:
-      // The coop's and barn's doors and insides come with #229/#230 and #243/#245; until then the rules refuse a farm
-      // with no coop or barn built.
       return null
     case FARM_COMMAND.growGarden: {
       // The fence is paid at the sign by the garden gate, which moves out with the front side (#139).

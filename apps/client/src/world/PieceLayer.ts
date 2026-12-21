@@ -39,6 +39,10 @@ export function createPieceLayer(
  * One piece's image on its foot (a sprite playing its loop when it has one), named by its frame and drawn by its foot.
  * The atlas frame's pivot (the foot) becomes the image's origin.
  */
+const doors = new WeakMap<Phaser.GameObjects.Image, Phaser.GameObjects.Image>()
+export function buildingDoor(image: Phaser.GameObjects.Image) {
+  return doors.get(image)
+}
 export function addPieceImage(scene: Phaser.Scene, piece: MapPiece): Phaser.GameObjects.Image {
   const foot = tileToWorld(piece.position.x, piece.position.y, vec2())
   const image = (
@@ -54,6 +58,7 @@ export function addPieceImage(scene: Phaser.Scene, piece: MapPiece): Phaser.Game
       PIECES_ATLAS_KEY,
       barn ? 'celeiro-porta_closed' : 'galinheiro-porta_closed',
     )
+    doors.set(image, door)
     const align = () => {
       door
         .setPosition(image.x, image.y)

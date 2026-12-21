@@ -15,7 +15,6 @@ import { MovePiece } from '../edit/MovePiece'
 import {
   FARM_MSG,
   FARM_REFUSAL,
-  INTERIOR_MAP,
   isMachineId,
   type MachineId,
   canPlaceHere,
@@ -165,7 +164,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   get currentArea() {
-    return this.interior?.busy ? null : this.interior?.inside ? INTERIOR_MAP.house : MAP_ID.farm
+    return this.interior?.busy ? null : (this.interior?.area ?? MAP_ID.farm)
   }
   private map!: GameMap
   /** The cache key of the farm map variant in play. */
@@ -766,6 +765,10 @@ export class FarmScene extends Phaser.Scene {
       new DebugOverlay(this, this.map),
       (message) => this.ui.toast.show(message),
       (x, y, arrive) => this.walkTo(x, y, arrive),
+      this.ui,
+      this.space,
+      pieceImages,
+      this.workEffects,
     )
     this.decorations = new FarmDecorations(
       this,
@@ -1334,7 +1337,7 @@ export class FarmScene extends Phaser.Scene {
     this.farmerPin.update(this.time.now)
     if (!this.interior?.busy)
       this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
-    this.remoteFarmers?.update(performance.now(), this.mover?.building)
+    this.remoteFarmers?.update(performance.now(), this.mover?.building, this.interior?.visitorView)
     this.decorations?.update(deltaMs, this.store.now(), this.currentArea !== MAP_ID.farm, !!this.mover?.active)
     this.thefts?.update()
     this.danilo?.update()

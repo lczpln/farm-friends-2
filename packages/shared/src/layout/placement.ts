@@ -1,3 +1,4 @@
+import { COOP_DOOR_OFFSET } from '../coop/room'
 import { MACHINE_IDS, WORKBENCH_FRAME } from '../constants/machines'
 import { TOUCH_DECORATIONS } from '../decoration/touch'
 import { isFenceLineBlocked } from '../farming/fenceClearance'
@@ -14,7 +15,7 @@ import { GROUND_TERRAIN } from '../ground/constants'
 import type { Vec2 } from '../iso/vector'
 import type { GameMap, MapPiece } from '../maps/GameMap'
 import { checkInteriorPlacement } from './interior'
-import { INTERIOR_MAP, MAP_ID, MAP_SPAWN } from '../maps/mapIds'
+import { isInteriorMap, MAP_ID, MAP_SPAWN } from '../maps/mapIds'
 import { reachableCells, reachesNear } from '../pathfinding/reachable'
 import type { FarmLayout, GardenSize } from '../player/PlayerDoc'
 import { cellsOfPiece, cellsUnder, GATE_CLEAR_TILES, type Cell } from '../wilds/growthGround'
@@ -61,9 +62,9 @@ export const PATH_TARGETS: readonly string[] = [
  * its front left face (read off the casa-pedra picture: the step's foot is about 3 tiles down v from the pivot).
  */
 export const USE_POINT_OFFSET: Readonly<Partial<Record<string, Vec2>>> = {
-  galinheiro_4: { x: 0, y: 2 },
-  galinheiro_8: { x: 0, y: 2 },
-  galinheiro_12: { x: 0, y: 2 },
+  galinheiro_4: COOP_DOOR_OFFSET,
+  galinheiro_8: COOP_DOOR_OFFSET,
+  galinheiro_12: COOP_DOOR_OFFSET,
   // All three barns grow towards the back, with the same doorstep.
   'celeiro-animais_4': { x: 0, y: 2 },
   'celeiro-animais_8': { x: 0, y: 2 },
@@ -103,7 +104,7 @@ export function buildingSite(map: GameMap, piece: MapPiece, position: Vec2) {
 export function checkPlacement(farm: PlacementFarm, ref: MoveRef, position: Vec2): PlacementRefusal | null {
   const map = farm.wilds.map
   if (!map) return PLACEMENT_REFUSAL.occupied
-  if (farm.doc.location.mapId === INTERIOR_MAP.house) return checkInteriorPlacement(farm, ref, position)
+  if (isInteriorMap(farm.doc.location.mapId)) return checkInteriorPlacement(farm, ref, position)
   if ('garden' in ref) return checkGardenPlacement(farm, position)
   const layout = layoutWith(farm.doc.layout, ref, position)
   const piece = pieceOf(map, layout, ref)

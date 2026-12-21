@@ -261,11 +261,15 @@ export class ActionBubbles {
     layoutBubbles(interactable.anchor, this.options.length, this.centres)
     // Leave room for the workbench's two recipe names or the two edit countdowns above a machine.
     const countdown = this.options.some((o) => o.action === ACTION.move && o.caption)
-    if (this.options[0]?.machine || countdown) {
-      const step = countdown ? 72 : 104
+    const grain = this.options[0]?.action === ACTION.grind
+    const feed = this.options[0]?.action === ACTION.feed
+    if (this.options[0]?.machine || countdown || grain || feed) {
+      const step = grain ? 66 : feed ? 135 : countdown ? 72 : 104
       for (let i = 0; i < this.options.length; i++) {
         this.centres[i]!.x = Math.round(interactable.anchor.x + (i - (this.options.length - 1) / 2) * step)
-        if (countdown) this.centres[i]!.y -= 50
+        if (grain) this.centres[i]!.y = Math.round(interactable.anchor.y - 90)
+        else if (feed) this.centres[i]!.y = Math.round(interactable.anchor.y - 78)
+        else if (countdown) this.centres[i]!.y -= 50
       }
     }
     this.keepOnScreen(this.options.length)

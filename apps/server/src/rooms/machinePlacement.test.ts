@@ -1,5 +1,10 @@
 import {
   addItem,
+  COOP_SIZES,
+  coopStations,
+  checkPlace,
+  roomMachines,
+  PLACE_REFUSAL,
   countOf,
   decorationCandidate,
   FARM_REFUSAL,
@@ -87,4 +92,52 @@ it('rejects the final machine when a wall of machines would cut the approach to 
   addItem(farm.doc.inventory, 'moedor', 6)
   for (const x of [0.5, 1.5, 2.5, 3.5, 4.5]) expect(placeDecoration(farm, 'moedor', { x, y: 4.5 })).toBeNull()
   expect(placeDecoration(farm, 'moedor', { x: 5.5, y: 4.5 })).toBe(FARM_REFUSAL.cutsPath)
+})
+
+it.each(COOP_SIZES)('reserves every feeder, nest and the threshold in a coop of %i', async (size) => {
+  const farm = inside()
+  const room = (await loadWorldMaps(worlds.byFile('farm').map)).coops[size]
+  farm.interior = room
+  const { doc } = farm
+  doc.location = { mapId: INTERIOR_MAP.coop, ...room.spawns.get('da-porta')! }
+  const hens = Array.from({ length: size }, (_, i) => ({ id: i + 1 }))
+  for (const { feeder, nest } of coopStations(size)) {
+    for (const at of [feeder, nest]) expect(placeDecoration(farm, 'moedor', at)).toBe(FARM_REFUSAL.spotTaken)
+  }
+  for (const y of [doc.location.y, doc.location.y + 1])
+    expect(placeDecoration(farm, 'moedor', { x: doc.location.x, y })).toBe(FARM_REFUSAL.nearGate)
+  const feed = { type: 'alimentar', target: { coop: 1 } } as const
+  const egg = { type: 'pegarOvo', hen: 1 } as const
+  for (const cmd of [feed, egg]) {
+    expect(checkPlace(room, doc.location, cmd, 0, undefined, undefined, hens)).toBe(PLACE_REFUSAL.tooFar)
+    expect(checkPlace(room, { x: 1.5, y: 1.5 }, cmd, 0, undefined, undefined, hens)).toBeNull()
+    expect(checkPlace(interior, { x: 1.5, y: 1.5 }, cmd, 0, undefined, undefined, hens)).toBe(PLACE_REFUSAL.tooFar)
+  }
+  const at = machineStart(farm, 'moedor', doc.location, 'up-left')
+  expect(placeDecoration(farm, 'moedor', at)).toBeNull()
+  const layout = JSON.parse(JSON.stringify(doc.layout))
+  expect(roomCollision(room, farm.wilds.map!, layout).isBlockedAt(at.x, at.y)).toBe(true)
+  expect(roomMachines(farm.wilds.map!, layout)).toHaveLength(0)
+  const machines = roomMachines(farm.wilds.map!, layout, INTERIOR_MAP.coop)
+  const cmd = { type: 'moer', item: 'milho', placed: machines[0]!.id } as const
+  expect(checkPlace({ ...room, pieces: machines }, at, cmd)).toBeNull()
+  expect(checkPlace(room, at, cmd)).toBe(PLACE_REFUSAL.tooFar)
+  expect(storeDecoration(farm, cmd.placed)).toBeNull()
+})
+
+it('checks the silo and the selected grinder on the farm, even with a second grinder in reach', () => {
+  const farm = inside()
+  const pieces = ['silo', 'moedor', 'moedor'].map((piece, id) => ({
+    piece,
+    id,
+    footprint: [],
+    position: { x: id * 8, y: 1 },
+  }))
+  const yard = { ...farm.wilds.map!, pieces }
+  const silo = { type: 'guardarNoSilo', portions: 3 } as const
+  expect(checkPlace(yard, { x: 1, y: 1 }, silo)).toBeNull()
+  expect(checkPlace(yard, { x: 8, y: 1 }, silo)).toBe(PLACE_REFUSAL.tooFar)
+  const mill = { type: 'moer', item: 'capim', placed: 2 } as const
+  expect(checkPlace(yard, { x: 8, y: 1 }, mill)).toBe(PLACE_REFUSAL.tooFar)
+  expect(checkPlace(yard, { x: 16, y: 1 }, mill)).toBeNull()
 })

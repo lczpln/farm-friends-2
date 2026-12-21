@@ -7,6 +7,9 @@ import {
   KNOCK_COOLDOWN_MS,
   type Knocked,
   INTERIOR_MAP,
+  isInteriorMap,
+  coopEntrance,
+  roomMachines,
   type EnterReply,
   FARM_COMMAND,
   isLayoutCommand,
@@ -194,6 +197,13 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private collision!: CollisionGrid
   /** Never mutate the global bedroom shared by all farms. */
   private bedroomCollision!: CollisionGrid
+  private coopCollision!: CollisionGrid
+  private get coop() {
+    return this.deps.maps.coops[this.farm.doc.coop.size || 4]
+  }
+  private roomMap(area: string) {
+    return area === INTERIOR_MAP.coop ? this.coop : this.deps.maps.bedroom
+  }
   /** The farm map as its owner laid it out (#257): every check of where a piece stands reads this one. */
   private map!: GameMap
   /** The owner's dropped seat, held while they may come back (a new owner seat cancels it). */
@@ -224,7 +234,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (!doc) throw new Error(`no farm for player ${options.ownerId}`)
     this.ownerId = options.ownerId
     this.world = this.deps.worlds.of(doc.farm.biome)
-    this.bedroomCollision = roomCollision(this.deps.maps.bedroom, this.world.map, doc.layout)
+
     this.farm = {
       interior: this.deps.maps.bedroom,
       doc,
@@ -232,6 +242,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       wilds: this.world.wilds,
       fieldOrigin: this.world.fieldOrigin,
     }
+    this.refreshRooms()
     this.soil = new SoilFeed(this.deps.weather, doc.farm.world, doc.farm.biome)
     // A farm nobody opened for days reads the weather it missed before its first seat, so rain it got is settled first.
     await this.soil.load(doc)
@@ -435,7 +446,12 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
         return
       }
     }
-    const grid = farmer.area === INTERIOR_MAP.house ? this.bedroomCollision : this.collision
+    const grid =
+      farmer.area === INTERIOR_MAP.coop
+        ? this.coopCollision
+        : farmer.area === INTERIOR_MAP.house
+          ? this.bedroomCollision
+          : this.collision
     if (farmer.owner && this.farm.doc.energy.sleep) {
       if (isRecord(message) && (message.x !== farmer.x || message.y !== farmer.y))
         client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
@@ -443,7 +459,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     }
     const result = applyMove(farmer, message, grid, client.userData!.steps, this.deps.now())
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
-    if (result === 'moved' && farmer.area === INTERIOR_MAP.house) {
+    if (result === 'moved' && isInteriorMap(farmer.area)) {
       if (farmer.owner) {
         Object.assign(this.farm.doc.location, { x: farmer.x, y: farmer.y })
         this.deps.store.markPlayerDirty(this.ownerId)
@@ -473,17 +489,30 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     }
   }
 
-  /** A private door changes the local grid and saved point without leaving this room. */
+  /** An interior changes the local grid without leaving this room. Only the owner saves the new position. */
   private enterArea(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     if (!farmer || !isRecord(message) || typeof message.door !== 'string') return
-    const inside = farmer.area === INTERIOR_MAP.house
-    const from = inside ? this.deps.maps.bedroom : this.map
+    const inside = isInteriorMap(farmer.area)
+    const building = this.map.pieces.find((p) => p.piece === 'galinheiro_' + this.farm.doc.coop.size)
+    const coop = building && coopEntrance(building.position)
+    const from = inside
+      ? this.roomMap(farmer.area)
+      : coop
+        ? { ...this.map, doors: [...this.map.doors, coop.door] }
+        : this.map
     const target = checkTravel(
       from,
       message.door,
       farmer,
-      (id, spawn) => (id === MAP_ID.farm ? this.map.spawns.get(spawn) : this.deps.maps.spawnOf(id, spawn)),
+      (id, spawn) =>
+        id === INTERIOR_MAP.coop
+          ? this.coop.spawns.get(spawn)
+          : id === MAP_ID.farm && spawn === MAP_SPAWN.farmFromCoop
+            ? coop?.spawn
+            : id === MAP_ID.farm
+              ? this.map.spawns.get(spawn)
+              : this.deps.maps.spawnOf(id, spawn),
       farmer.owner,
     )
     const reply = (refused: boolean, spawn?: string) =>
@@ -496,11 +525,16 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       } satisfies EnterReply)
     if (
       typeof target === 'string' ||
-      this.farm.doc.energy.sleep ||
+      (farmer.owner && this.farm.doc.energy.sleep) ||
       !target.door.interior ||
       this.state.arrumando ||
-      !this.isCurrentOwner(client) ||
-      target.mapId !== (inside ? MAP_ID.farm : INTERIOR_MAP.house)
+      (farmer.owner
+        ? !this.isCurrentOwner(client)
+        : !client.userData ||
+          client.userData.traveled ||
+          client.userData.replaced ||
+          (inside ? farmer.area !== INTERIOR_MAP.coop : target.mapId !== INTERIOR_MAP.coop)) ||
+      (inside ? target.mapId !== MAP_ID.farm : !isInteriorMap(target.mapId))
     )
       return reply(true)
     const { x, y } =
@@ -509,15 +543,18 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
         : target.position
     Object.assign(farmer, { area: target.mapId, x, y, moving: false })
     client.userData!.steps = new StepBudget(this.deps.now())
-    this.farm.doc.location = { mapId: target.mapId, x, y }
-    this.deps.store.markPlayerDirty(this.ownerId)
+    if (farmer.owner) {
+      this.farm.doc.location = { mapId: target.mapId, x, y }
+      this.farm.interior = this.roomMap(target.mapId)
+      this.deps.store.markPlayerDirty(this.ownerId)
+    }
     reply(false, target.door.targetSpawn)
   }
 
   /** The gate takes owners and visitors to different positions on the trail (#337). */
   private onTravel(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    if (farmer?.area === INTERIOR_MAP.house) return
+    if (isInteriorMap(farmer?.area)) return
     const visiting = farmer !== undefined && !farmer.owner ? this.state.farmName : undefined
     const reply = answerTravel(this.deps.store, this.deps.maps, this.map, client.userData, farmer, message, {
       visiting,
@@ -556,8 +593,13 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       return this.refuse(client, message.seq, PLACE_REFUSAL.tooFar)
     if (
       farmer.area !== MAP_ID.farm &&
+      !(
+        farmer.area === INTERIOR_MAP.coop &&
+        (parsed.type === FARM_COMMAND.pegarOvo || (parsed.type === FARM_COMMAND.alimentar && 'coop' in parsed.target))
+      ) &&
       !(parsed.type === FARM_COMMAND.mover && 'placed' in parsed.piece) &&
       ![
+        FARM_COMMAND.moer,
         FARM_COMMAND.colocar,
         FARM_COMMAND.guardar,
         FARM_COMMAND.deitar,
@@ -578,12 +620,17 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     }
     if (!farmer.owner && this.state.arrumando) return this.refuse(client, message.seq, 'visita')
     const placeRefusal = checkPlace(
-      farmer.area === INTERIOR_MAP.house ? this.deps.maps.bedroom : this.map,
+      isInteriorMap(farmer.area)
+        ? parsed.type === FARM_COMMAND.moer
+          ? { ...this.roomMap(farmer.area), pieces: roomMachines(this.world.map, this.farm.doc.layout, farmer.area) }
+          : this.roomMap(farmer.area)
+        : this.map,
       farmer,
       parsed,
       POSITION_SLACK_TILES,
       (pieceId) => wildWorkFootOf(this.farm.doc, this.farm.ground, this.world.wilds, pieceId, this.deps.now()),
       this.signFoot(),
+      this.farm.doc.coop.hens,
     )
     if (placeRefusal) {
       this.refuse(client, message.seq, placeRefusal)
@@ -1092,8 +1139,13 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
    * A piece moved (#257): the map, the ground, the room's layout and Danilo's round follow it, and a farmer standing
    * where it now stands steps off to the nearest free ground.
    */
-  private relayout(): void {
+  private refreshRooms() {
+    this.coopCollision = roomCollision(this.coop, this.world.map, this.farm.doc.layout)
+    this.farm.interior = this.roomMap(this.farm.doc.location.mapId)
     this.bedroomCollision = roomCollision(this.deps.maps.bedroom, this.world.map, this.farm.doc.layout)
+  }
+  private relayout(): void {
+    this.refreshRooms()
     for (const key of this.state.radios.keys()) {
       if (!this.farm.doc.layout.placed.some((p) => p.id === Number(key))) this.state.radios.delete(key)
     }

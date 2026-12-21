@@ -263,8 +263,16 @@ export class FarmTouch {
    * A finger (or the mouse button) went down: with the hoe or the can in hand, the area it would work shows under it
    * with its cost before it lifts (#401).
    */
+  get feeding() {
+    return this.parts.interior?.coop.painting
+  }
   onPointerDown(pointer: Phaser.Input.Pointer, over: readonly Phaser.GameObjects.GameObject[]): void {
     const p = this.parts
+    if (this.feeding && p.interior && !p.playBlocked() && !this.startsOnUi(over)) {
+      const point = pointer.positionToCamera(p.scene.cameras.main) as Phaser.Math.Vector2
+      p.interior.coop.drag(point.x, point.y, p.interior.roomScale)
+      return
+    }
     if (p.playBlocked() || !p.painter.isHolding || this.startsOnUi(over)) return
     p.area()?.showAt(pointer)
   }
@@ -284,6 +292,11 @@ export class FarmTouch {
       if (p.painter.isHolding && !p.playBlocked()) p.area()?.showAt(pointer)
       return
     }
+    if (this.feeding && p.interior && !p.playBlocked() && !p.pan.consumedGesture) {
+      const point = pointer.positionToCamera(p.scene.cameras.main) as Phaser.Math.Vector2
+      p.interior.coop.drag(point.x, point.y, p.interior.roomScale)
+      return
+    }
     if (!p.painter.paintsOnDrag || p.pan.consumedGesture) return
     if (Math.hypot(pointer.x - pointer.downX, pointer.y - pointer.downY) <= TAP_MAX_TRAVEL_ART_PX) return
     p.area()?.hide()
@@ -296,6 +309,7 @@ export class FarmTouch {
 
   /** The finger lifted: a paint gesture ends. */
   onPointerUp(): void {
+    this.parts.interior?.coop.release()
     const p = this.parts
     p.area()?.hide()
     p.workFlow.startGesture()
@@ -333,6 +347,10 @@ export class FarmTouch {
   /** A bubble was chosen. */
   onAction(choice: ChosenAction): void {
     const p = this.parts
+    if (p.interior?.coop.choose(choice)) {
+      this.lastAction = undefined
+      return
+    }
     this.lastAction = choice
     if (this.isPaint(choice)) {
       // A tap on a paint bubble: its cell is marked and the tool comes out of the Bolsa into the hand until put away.
@@ -434,6 +452,7 @@ export class FarmTouch {
 
   /** The player put the tool away (its check, or a tap where it can never work): the chip slides down with a sound. */
   putToolAway(): void {
+    this.parts.interior?.coop.clear()
     const p = this.parts
     p.painter.done()
     if (this.rodHeld) p.walker.cancelArrival()
@@ -445,6 +464,7 @@ export class FarmTouch {
   }
 
   private putToolDown(): void {
+    this.parts.interior?.coop.clear()
     const p = this.parts
     p.painter.done()
     p.area()?.hide()
