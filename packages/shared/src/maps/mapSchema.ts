@@ -19,6 +19,8 @@ export const MAP_OBJECT_CLASS = {
 export const MAP_PROPERTY = {
   /** On a tile of atelier's pieces tileset: the atlas frame to draw. */
   frame: 'frame',
+  /** On a piece: permanent biome scenery even if its frame normally yields resources. */
+  scenery: 'scenery',
   /** On a zone: what the zone is for (plot, shop, talk, fishing...). */
   zoneKind: 'kind',
   /** On a door: the map it leads to and the spawn there. */

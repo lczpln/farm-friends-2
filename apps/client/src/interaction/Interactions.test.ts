@@ -29,13 +29,17 @@ describe('Interactions on plain ground', () => {
 })
 
 describe('Mover on an owner farm', () => {
-  function actions(piece: string, owner = true, id = 1) {
+  function actions(piece: string, owner = true, id = 1, scenery = false) {
     const position = vec2(4, 5)
-    const map = { ...plainGround, pieces: [{ piece, id, position, footprint: [] }] }
+    const map = { ...plainGround, pieces: [{ piece, id, position, footprint: [], scenery }] }
     const image = { setInteractive: () => {}, getTopCenter: () => vec2() } as unknown as Phaser.GameObjects.Image
     const interactions = new Interactions(map, [image], ACTION.travel, 0, owner)
     return interactions.at(position, [image]).actions
   }
+  it('offers an axe for a harvestable pine but never for the same frame in the biome scenery', () => {
+    expect(actions('pinheiro')).toContain(ACTION.chop)
+    expect(actions('pinheiro', true, 1, true)).toEqual([ACTION.walk])
+  })
   it('appends Mover only to the owner’s map and placed pieces', () => {
     for (const frame of MOVABLE_FRAMES) {
       expect(actions(frame).at(-1)).toBe(ACTION.move)

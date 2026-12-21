@@ -12,13 +12,13 @@ export type MapId = InteriorId | (typeof MAP_ID)[keyof typeof MAP_ID]
  * spot); the others have no water until their own is drawn (the serra's rapids, the mata's pond). Every variant keeps
  * the same spawns, doors and field, so the rules and travel read any of them alike. File names in maps/ without .tmj.
  */
-export const FARM_MAP_FILE = { plain: 'farm', river: 'farm-rio' } as const
+export const FARM_MAP_FILE = { plain: 'farm', river: 'farm-rio', mountain: 'farm-serra', forest: 'farm-mata' } as const
 export type FarmMapFile = (typeof FARM_MAP_FILE)[keyof typeof FARM_MAP_FILE]
 export const FARM_MAP_FILES: readonly FarmMapFile[] = Object.values(FARM_MAP_FILE)
 const FARM_MAP_BY_BIOME: Readonly<Record<Biome, FarmMapFile>> = {
   rio: FARM_MAP_FILE.river,
-  mata: FARM_MAP_FILE.plain,
-  serra: FARM_MAP_FILE.plain,
+  mata: FARM_MAP_FILE.forest,
+  serra: FARM_MAP_FILE.mountain,
   campo: FARM_MAP_FILE.plain,
 }
 

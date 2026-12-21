@@ -1,5 +1,5 @@
 /**
- * Writes the farm maps, one per variant (maps/farm.tmj, maps/farm-rio.tmj; @ff2/shared FARM_MAP_FILE): atelier's
+ * Writes the farm maps, one per variant (@ff2/shared FARM_MAP_FILE): atelier's
  * iso ground (grass, a dirt path, a tilled patch), the stone house, the well, a fenced field (the plot zone), yard
  * props, trees, things to clear later, small ground decor and the gate to the village. The rio farm also has a
  * stream crossing the yard (Lucas, 2026-12-09): water ground, blocked, in a water zone the farmer fishes from.
@@ -450,6 +450,42 @@ function bankDecor(water: readonly [number, number][], others: readonly Placed[]
   return decor
 }
 
+// The low western grass beside the yard (u 5–8, v 16–34) frames the future
+// Corredeira in Serra and Lagoa in Mata. Only the banks are drawn; neither is water yet.
+// Keep the expansion area east of the gate free for buildings.
+const GROVES: readonly Placed[] = [
+  ['arvore_larga', 3.1, 33],
+  ['arvore_larga', 4.5, 34.7],
+  ['arvore', 6, 32.9],
+  ['arvore_larga', 5.3, 31.4],
+  ['arvore', 4.1, 28.1],
+  ['arvore_larga', 4.3, 26],
+  ['arvore', 3.5, 19],
+  ['arvore_larga', 3.5, 14.5],
+  ['arvore_larga', 2, 10],
+  ['arvore', 3.4, 6],
+  ['arvore', 8.2, 4.7],
+  ['arvore', 22, 1.4],
+  ['arvore_larga', 18.5, 34.9],
+  ['arvore', 31.6, 31.4],
+  ['arvore_larga', 32.3, 17],
+  ['arvore', 33.4, 23],
+]
+const BANKS: readonly [number, number][] = [
+  [6, 34.7],
+  [7.6, 31.4],
+  [8.1, 29.4],
+  [6, 29.4],
+  [6, 25.4],
+  [6.2, 22.7],
+  [3, 17],
+  [17, 35.1],
+  [27, 32],
+  [31, 21.4],
+  [4, 7.7],
+  [2, 8.4],
+]
+
 /**
  * Writes one farm map. Piece ids are kept: the doc keys wild things by them, so a piece standing today keeps its place
  * in the list and new pieces (the repairs') go last.
@@ -483,6 +519,18 @@ function writeMap(file: FarmMapFile, water: readonly [number, number][]): void {
     interior: true,
     private: true,
   })
+  // Append after all shared object ids. Saves address trees and moved pieces by Tiled id.
+  if (file === FARM_MAP_FILE.mountain || file === FARM_MAP_FILE.forest) {
+    const mountain = file === FARM_MAP_FILE.mountain
+    map.addPieces(
+      BANKS.map(([u, v]) => [mountain ? 'rochedo' : 'arbusto', u, v]),
+      { scenery: true },
+    )
+    map.addPieces(
+      GROVES.map(([frame, u, v]) => [mountain ? 'pinheiro' : frame, u, v]),
+      { scenery: true },
+    )
+  }
   map.write(`${file}.tmj`)
 }
 
@@ -537,6 +585,8 @@ for (const barn of [false, true])
 if (!process.argv.includes('--coop-only') && !process.argv.includes('--barn-only')) {
   writeMap(FARM_MAP_FILE.plain, [])
   writeMap(FARM_MAP_FILE.river, streamCells())
+  writeMap(FARM_MAP_FILE.mountain, [])
+  writeMap(FARM_MAP_FILE.forest, [])
 
   // The sixth row ends at the sill. Only the threshold in the extra row is walkable.
   const bedroom = new TiledMapWriter(newGround(6, 7), 'Bedroom with one walkable threshold')

@@ -100,8 +100,12 @@ export class TiledMapBuilder {
     this.nextObjectId++
   }
 
-  addPieces(placed: readonly Placed[]): void {
-    for (const piece of placed) this.pieces.push(this.pieceObject(piece))
+  addPieces(placed: readonly Placed[], options?: { scenery: boolean }): void {
+    for (const piece of placed) {
+      const object = this.pieceObject(piece)
+      if (options?.scenery) object.properties = [{ name: MAP_PROPERTY.scenery, type: 'bool', value: true }]
+      this.pieces.push(object)
+    }
   }
 
   /** Extra blockers over whole cells (pieces block their own footprint already). */

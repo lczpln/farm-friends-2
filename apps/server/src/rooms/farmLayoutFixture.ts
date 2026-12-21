@@ -1,4 +1,6 @@
 import {
+  BIOMES,
+  farmMapFileOf,
   blockLaidOutGround,
   CollisionGrid,
   createPlayerDoc,
@@ -23,7 +25,7 @@ export function newLayoutFarm(
   const doc = createPlayerDoc({
     id: 'p',
     look: defaultStarterLook('mulher'),
-    farm: { name: 'S', biome: file === 'farm-rio' ? 'rio' : 'campo', world: { x: 0, y: 0 } },
+    farm: { name: 'S', biome: BIOMES.find((biome) => farmMapFileOf(biome) === file)!, world: { x: 0, y: 0 } },
     spawn: { mapId: MAP_ID.farm, x: 0, y: 0 },
     now: NOON,
   })

@@ -64,6 +64,7 @@ import {
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
 import { FarmDebugView } from '../farm/FarmDebugView'
+import { dressFarm } from '../farm/farmBiome'
 import { FarmWorldLook } from '../farm/FarmWorldLook'
 import { FarmMailbox } from '../farm/FarmMailbox'
 import { FarmChest } from '../farm/FarmChest'
@@ -418,6 +419,7 @@ export class FarmScene extends Phaser.Scene {
     this.ground = session.ground
     this.groundLayer = new GroundLayer(this, this.mapKey, this.ground, GROUND_TILESET_TEXTURE_KEY)
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, bounds)
+    dressFarm(this, session.biome, this.ground, this.groundLayer, pieceImages)
     this.well = pieceImages.find((image) => image.name === FARM_PIECE.well)
     this.crops = new CropLayer(this)
     const crops = this.crops

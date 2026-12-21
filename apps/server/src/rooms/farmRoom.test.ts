@@ -1326,6 +1326,20 @@ describe('farm room', () => {
     TIMEOUT_MS,
   )
 
+  it.each(['campo', 'serra', 'mata', 'rio'] as const)(
+    'selects the host farm for owners and visitors in %s',
+    async (biome) => {
+      const owner = await newFarmer('Dona' + biome, 'Sitio ' + biome)
+      const guest = await newFarmer('Amigo' + biome, 'Quintal ' + biome)
+      store.getPlayer(owner.id)!.farm.biome = biome
+      store.getPlayer(guest.id)!.farm.biome = biome === 'campo' ? 'rio' : 'campo'
+      const host = await post(FARM_ROOM_JOIN_PATH, owner.cookie, {})
+      const visit = await post(FARM_ROOM_JOIN_PATH, guest.cookie, { visit: 'Sitio ' + biome })
+      expect(((await host.json()) as FarmSeatReply).farmMap).toBe(worlds.of(biome).file)
+      expect(((await visit.json()) as FarmSeatReply).farmMap).toBe(worlds.of(biome).file)
+    },
+  )
+
   it(
     'fishes at the farm water: the server rolls the bite and replays the fight from the taps',
     async () => {

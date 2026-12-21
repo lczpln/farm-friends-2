@@ -192,6 +192,8 @@ export interface VillageOrder {
  * positions only through `layout/` (piecePosition, withLayout), never from the map alone.
  */
 export interface FarmLayout {
+  /** Biome edge object ids omitted to preserve the previous layout (#588). */
+  hiddenScenery?: number[]
   /** The foot (tiles) of each map piece the owner moved, by its Tiled object id. */
   moved: Record<number, Vec2>
   /** Pieces that are not in the map: buildings Tio Cedinho builds and machines (#242, #244, #260). */
