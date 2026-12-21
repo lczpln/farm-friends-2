@@ -2,6 +2,7 @@ import { PREVIOUS_BUILD, BUILD_FRAME, type PlacedBuildId } from '../constants/co
 import { orderPlacedBuild } from '../coop/construction'
 import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plots'
 import type { Vec2 } from '../iso/vector'
+import { footAnchor, placedShape } from './footAnchor'
 import { MAP_ID } from '../maps/mapIds'
 import type { PlacedPiece } from '../player/PlayerDoc'
 import { checkPlacement, PLACEMENT_REFUSAL, type PlacementFarm } from './placement'
@@ -12,7 +13,7 @@ export function buildCandidate(farm: PlacementFarm, what: PlacedBuildId, wanted:
   const previous = PREVIOUS_BUILD[what]
   const old = previous && layout.placed.find((p) => p.map === MAP_ID.farm && p.frame === BUILD_FRAME[previous])
   const frame = BUILD_FRAME[what]
-  const position = old?.position ?? { x: Math.floor(wanted.x) + 0.5, y: Math.floor(wanted.y) + 0.5 }
+  const position = old?.position ?? footAnchor(placedShape(farm.wilds.map, frame), wanted)
   const piece: PlacedPiece = { id: old?.id ?? layout.nextPlacedId, position, frame, map: MAP_ID.farm }
   const placed = old ? layout.placed.map((p) => (p.id === old.id ? piece : p)) : [...layout.placed, piece]
   const doc = { ...farm.doc, layout: { ...layout, placed } }

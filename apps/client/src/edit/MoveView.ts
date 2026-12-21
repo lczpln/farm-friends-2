@@ -1,4 +1,13 @@
-import { cellsOfPiece, tileToWorld, vec2, TILE_HEIGHT, TILE_WIDTH, type MapPiece, type Vec2 } from '@ff2/shared'
+import {
+  cellsOfPiece,
+  pieceAt,
+  tileToWorld,
+  vec2,
+  TILE_HEIGHT,
+  TILE_WIDTH,
+  type MapPiece,
+  type Vec2,
+} from '@ff2/shared'
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
@@ -51,7 +60,9 @@ export function stand(image: Phaser.GameObjects.Image, piece: MapPiece, shadows:
 /** Only the temporary drawing moves. The farmer still sees the original obstacles until the server accepts. */
 export class MoveView {
   private readonly original: Phaser.GameObjects.Image[]
-  private readonly marks: Phaser.GameObjects.Image[]
+  private readonly marks: Phaser.GameObjects.Image[] = []
+  private readonly tintPulse = { alpha: MOVE.faint }
+  private readonly markDepth: number
   private readonly shadow: Phaser.GameObjects.Image | undefined
   private readonly shield: Phaser.GameObjects.Zone
   private readonly ok: Phaser.GameObjects.Container
@@ -62,7 +73,7 @@ export class MoveView {
   private readonly rest: Vec2
   private readonly lift = { y: 0 }
   private readonly shake = { x: 0 }
-  readonly width: number
+  width = 0
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -81,27 +92,19 @@ export class MoveView {
       return scene.add.image(pt.x, pt.y, MOVE_MARK.old.key).setDepth(DEPTH.groundMarkers)
     })
     if (fresh) this.original.forEach((mark) => mark.setVisible(false))
-    this.marks = this.original.map(({ x, y }) =>
-      scene.add
-        .image(x, y, MOVE_MARK.valid.key)
-        .setDepth(depth - 2)
-        .setAlpha(MOVE.faint),
-    )
+    this.markDepth = depth - 2
     this.pulse = scene.tweens.add({
-      targets: this.marks,
+      targets: this.tintPulse,
       alpha: MOVE.bright,
       duration: MOVE.pulseMs / 2,
       yoyo: true,
       repeat: -1,
       ease: 'Sine.easeInOut',
+      onUpdate: () => {
+        for (const mark of this.marks) mark.setAlpha(this.tintPulse.alpha)
+      },
     })
-    const left = Math.min(...this.original.map((p) => p.x))
-    const right = Math.max(...this.original.map((p) => p.x))
-    this.width = (right - left + TILE_WIDTH) / TILE_WIDTH
-    this.offset = vec2(
-      (left + right) / 2 - this.rest.x,
-      Math.max(...this.original.map((p) => p.y)) + TILE_HEIGHT / 2 - this.rest.y,
-    )
+    this.offset = vec2()
     this.shield = scene.add
       .zone(0, 0, scene.scale.width, scene.scale.height)
       .setOrigin(0)
@@ -156,12 +159,28 @@ export class MoveView {
     this.scene.tweens.killTweensOf(this.foot)
     this.scene.tweens.add({ targets: this.foot, ...pt, duration: ms, ease: 'Quad.easeOut' })
     this.ok.setAlpha(valid ? 1 : MOVE.blockedAlpha)
-    this.marks.forEach((mark, i) => {
-      const origin = this.original[i]!
+    // A saved foot can be off-grid. Rebuild the marks for the actual landing cells, keeping
+    // the dashed source outline and the sprite's pivot independent of the snapped footprint.
+    const cells = cellsOfPiece(pieceAt(this.piece, { u: position.x, v: position.y }))
+    let left = Infinity,
+      right = -Infinity,
+      bottom = -Infinity
+    cells.forEach(({ u, v }, i) => {
+      const center = tileToWorld(u + 0.5, v + 0.5, vec2())
+      const mark = (this.marks[i] ??= this.scene.add.image(0, 0, MOVE_MARK.valid.key).setDepth(this.markDepth))
       mark
         .setTexture(valid ? MOVE_MARK.valid.key : MOVE_MARK.blocked.key)
-        .setPosition(origin.x + pt.x - this.rest.x, origin.y + pt.y - this.rest.y)
+        .setVisible(true)
+        .setAlpha(this.tintPulse.alpha)
+        .setPosition(center.x, center.y)
+      left = Math.min(left, center.x)
+      right = Math.max(right, center.x)
+      bottom = Math.max(bottom, center.y)
     })
+    for (let i = cells.length; i < this.marks.length; i++) this.marks[i]!.setVisible(false)
+    this.width = (right - left + TILE_WIDTH) / TILE_WIDTH
+    this.offset.x = (left + right) / 2 - pt.x
+    this.offset.y = bottom + TILE_HEIGHT / 2 - pt.y
   }
 
   refuse() {

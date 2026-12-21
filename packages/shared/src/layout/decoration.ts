@@ -4,6 +4,7 @@ import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plo
 import { fitsInBag } from '../inventory/bag'
 import { addItem, removeItem } from '../inventory/inventory'
 import type { Vec2 } from '../iso/vector'
+import { footAnchor, placedShape } from './footAnchor'
 import { MAP_ID } from '../maps/mapIds'
 import type { PlacedPiece } from '../player/PlayerDoc'
 import { checkPlacement, type PlacementFarm } from './placement'
@@ -16,7 +17,7 @@ export function isPlaceableId(value: unknown): value is PlaceableId {
 /** Preview a new piece against the same layout used by Mover without reserving a bag item. */
 export function decorationCandidate(farm: PlacementFarm, frame: PlaceableId, wanted: Vec2) {
   const layout = farm.doc.layout
-  const position = { x: Math.floor(wanted.x) + 0.5, y: Math.floor(wanted.y) + 0.5 }
+  const position = footAnchor(placedShape(farm.wilds.map, frame), wanted)
   const piece: PlacedPiece = { id: layout.nextPlacedId, frame, map: MAP_ID.farm, position }
   const doc = { ...farm.doc, layout: { ...layout, placed: [...layout.placed, piece] } }
   const refusal = checkPlacement({ ...farm, doc }, { placed: piece.id }, position)

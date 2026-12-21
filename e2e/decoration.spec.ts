@@ -22,7 +22,7 @@ test(
     await expect.poll(preview).not.toBeNull()
     const start = (await preview())!.position
     const from = await tileOnPage(page, start.x, start.y)
-    const to = await tileOnPage(page, 23.5, 32.5)
+    const to = await tileOnPage(page, 23, 32.5)
     const centre = page.viewportSize()!
     const x = centre.width / 2,
       y = centre.height / 2
@@ -30,7 +30,7 @@ test(
     await page.mouse.down()
     await page.mouse.move(x + to.x - from.x, y + to.y - from.y, { steps: 4 })
     await page.mouse.up()
-    await expect.poll(preview).toMatchObject({ position: { x: 23.5, y: 32.5 }, refusal: null })
+    await expect.poll(preview).toMatchObject({ position: { x: 23, y: 32.5 }, refusal: null })
     const ok = await stillOnPage(page, async () => (await preview())!.ok)
     await tap(ok)
     await expect.poll(preview).toBeNull()
