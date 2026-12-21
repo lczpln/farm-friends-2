@@ -1,3 +1,4 @@
+import { CheesePress } from './CheesePress'
 import { machineActions } from '../edit/machineActions'
 import type { Room } from '@colyseus/sdk'
 import {
@@ -84,6 +85,8 @@ export class FarmInterior {
   get bedroom() {
     return this.coop.room?.map ?? this.house
   }
+  private readonly yardPressIndices = new Map<number, number>()
+  readonly press: CheesePress
   readonly coop: CoopActions
   get area() {
     return this.inside
@@ -136,6 +139,25 @@ export class FarmInterior {
     const data = scene.cache.tilemap.get(farmMapKey(INTERIOR_MAP.house)).data as TiledMap
     this.house = loadTiledMap(data)
     this.coop = new CoopActions(scene, session, ui, effects, space, bubbles, player, walk)
+    this.press = new CheesePress(
+      scene,
+      session,
+      ui,
+      space,
+      bubbles,
+      (tile, run) => this.coop.approach(tile, run),
+      (id) => {
+        if (this.inside) return this.machines.get(id)?.image
+        // A layout edit can reorder the layer. Only scan the yard when its cached index no longer points at this press.
+        let index = this.yardPressIndices.get(id)
+        if (index === undefined || this.yard.pieces[index]?.id !== id) {
+          index = this.yard.pieces.findIndex((p) => p.id === id)
+          if (index < 0) return
+          this.yardPressIndices.set(id, index)
+        }
+        return this.yardImages[index]
+      },
+    )
     const house = yard.pieces.find((p) => p.piece === 'casa-pedra')!
     this.houseAt = vec2(house.position.x, house.position.y)
     const at = tileToWorld(house.position.x, house.position.y, vec2())
@@ -218,6 +240,8 @@ export class FarmInterior {
     const { piece, image } = hit
     const { store } = this.session
     if (!this.session.canWork) return true
+    if (piece.piece === 'prensa') return this.press.show(piece, image)
+    if (this.bubbles.isOpen) return false
     if (piece.piece === 'moedor' && !store.doc.layout.placed.find((p) => p.id === piece.id)?.grind) {
       this.coop.showMill(hit, {
         target: 'piece:moedor',
@@ -267,6 +291,8 @@ export class FarmInterior {
         const piece = this.yard.pieces[i]!,
           image = this.yardImages[i]
         if (!image?.visible) continue
+        if (piece.piece === 'prensa' && this.session.canWork && pieceCoversPoint(image, worldX, worldY))
+          return this.press.show(piece, image)
         const barn = isBarnFrame(piece.piece)
         if (barn || piece.piece.startsWith('galinheiro_')) {
           const panel = buildingDoor(image)
@@ -317,8 +343,8 @@ export class FarmInterior {
     }
     if (!this.inside && !pieceCoversPoint(this.door, worldX, worldY) && !door?.interior) return false
     if (this.inside && this.bed.skip()) return true
+    if (this.inside && !this.resting && this.selectMachine(worldX, worldY)) return true
     if (this.bubbles.isOpen) this.bubbles.close()
-    else if (this.inside && !this.resting && this.selectMachine(worldX, worldY)) return true
     else if (this.inside && (this.resting || (!this.coop.room && this.bed.hit(worldX, worldY)))) this.bed.show()
     else if (door?.interior || !this.inside) this.showDoor()
     else if (tile.x >= 0 && tile.y >= 0 && tile.x < this.bedroom.widthTiles && tile.y < this.bedroom.heightTiles - 1)
@@ -583,6 +609,7 @@ export class FarmInterior {
   }
 
   update() {
+    this.press.update()
     if (this.step) {
       const foot = this.door.getBottomCenter()
       this.player.stepOnto(foot.x - KNOCK_STEP_LEFT, foot.y - KNOCK_STEP_UP, this.step.progress)

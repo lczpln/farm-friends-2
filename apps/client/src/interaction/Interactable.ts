@@ -33,6 +33,7 @@ export interface BubbleOption {
   action: ActionId
   /** Atelier icon id shown on the bubble. */
   iconId: string
+  milk?: { itemId: string; tier: number }
   machine?: MachineId
   seedId?: string
   count?: number
@@ -51,6 +52,7 @@ export interface BubbleOption {
 /** A line under a bubble, on a parchment tag: a price with a coin, or a plain text. */
 export interface BubbleCaption {
   text: string
+  stars?: number
   coin?: boolean
 }
 
@@ -61,6 +63,7 @@ export interface ChosenAction {
   pieceId?: number
   action: ActionId
   tile: Vec2
+  milk?: { itemId: string; tier: number }
   /** The seed picked in the planting arc. */
   machine?: MachineId
   seedId?: string

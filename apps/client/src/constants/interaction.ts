@@ -20,6 +20,8 @@ import {
 export const ACTION = {
   walk: 'walk',
   feed: 'feed',
+  press: 'press',
+  takeCheese: 'take-cheese',
   grind: 'grind',
   milk: 'milk',
   egg: 'egg',
@@ -179,6 +181,8 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
 export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   walk: 'Andar',
   feed: 'Alimentar',
+  press: 'Prensar',
+  'take-cheese': 'Pegar',
   grind: 'Moer',
   milk: 'Ordenhar',
   egg: 'Pegar',
@@ -248,6 +252,8 @@ export const PAINT_ACTIONS: ReadonlySet<ActionId> = new Set([
 export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   walk: 'andar',
   feed: 'racao',
+  press: 'prensa',
+  'take-cheese': 'queijo',
   grind: 'moedor',
   milk: 'leite-vaca',
   egg: 'ovo',

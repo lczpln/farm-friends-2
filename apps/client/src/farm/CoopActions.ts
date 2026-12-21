@@ -84,7 +84,7 @@ export class CoopActions {
   private count(item: string) {
     return countOf(this.session.store.doc.inventory, item)
   }
-  private approach(tile: Vec2, run: () => void, approach?: Vec2) {
+  approach(tile: Vec2, run: () => void, approach?: Vec2) {
     const generation = this.generation
     const perform = () => {
       if (generation !== this.generation) return
