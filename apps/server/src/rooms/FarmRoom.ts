@@ -615,6 +615,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       ) &&
       !(parsed.type === FARM_COMMAND.mover && 'placed' in parsed.piece) &&
       ![
+        FARM_COMMAND.prensar,
+        FARM_COMMAND.pegarQueijo,
         FARM_COMMAND.moer,
         FARM_COMMAND.colocar,
         FARM_COMMAND.guardar,
@@ -637,7 +639,9 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (!farmer.owner && this.state.arrumando) return this.refuse(client, message.seq, 'visita')
     const placeRefusal = checkPlace(
       isInteriorMap(farmer.area)
-        ? parsed.type === FARM_COMMAND.moer
+        ? parsed.type === FARM_COMMAND.moer ||
+          parsed.type === FARM_COMMAND.prensar ||
+          parsed.type === FARM_COMMAND.pegarQueijo
           ? { ...this.roomMap(farmer.area), pieces: roomMachines(this.world.map, this.farm.doc.layout, farmer.area) }
           : this.roomMap(farmer.area)
         : this.map,

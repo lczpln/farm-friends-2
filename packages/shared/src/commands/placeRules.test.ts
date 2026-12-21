@@ -57,6 +57,23 @@ describe('where a command may happen', () => {
   const map = farmMap()
   const till = (u: number, v: number) => ({ type: FARM_COMMAND.till, u, v }) as const
 
+  it('requires reach of the exact press for filling and collecting, even with another nearby', () => {
+    const yard = farmMap()
+    yard.pieces = [
+      ...yard.pieces,
+      { id: 6, piece: 'prensa', position: { x: 4, y: 12 }, footprint: [] },
+      { id: 7, piece: 'prensa', position: { x: 15, y: 12 }, footprint: [] },
+    ]
+    for (const command of [
+      { type: FARM_COMMAND.prensar, press: 6, milk: 'leite-vaca', tier: 3 },
+      { type: FARM_COMMAND.pegarQueijo, press: 6 },
+    ] as const) {
+      expect(checkPlace(yard, { x: 4, y: 13 }, command)).toBeNull()
+      expect(checkPlace(yard, { x: 15, y: 13 }, command)).toBe(PLACE_REFUSAL.tooFar)
+      expect(checkPlace(yard, { x: 2, y: 2 }, { ...command, press: 4 })).toBe(PLACE_REFUSAL.tooFar)
+    }
+  })
+
   it('only hands out mail attachments at the mailbox', () => {
     const claim = { type: FARM_COMMAND.claimOrder, id: 'ana-0-isca-boa' } as const
     expect(checkPlace(map, { x: 11, y: 14 }, claim)).toBeNull()

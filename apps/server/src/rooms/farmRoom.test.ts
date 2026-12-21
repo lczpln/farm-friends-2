@@ -612,6 +612,37 @@ describe('farm room', () => {
     }
   })
 
+  it('presses perfect goat milk at 08:00 and collects perfect goat cheese at noon in the barn', async () => {
+    const owner = await newFarmer('LuCabra', 'Sítio do Queijo')
+    const doc = store.getPlayer(owner.id)!
+    doc.layout.placed.push({
+      id: doc.layout.nextPlacedId++,
+      map: MAP_ID.farm,
+      frame: 'celeiro-animais_8',
+      position: { x: 9, y: 20 },
+    })
+    doc.barn.size = 8
+    doc.location = { mapId: INTERIOR_MAP.barn, x: 5, y: 6.5 }
+    const id = doc.layout.nextPlacedId++
+    doc.layout.placed.push({ id, position: { x: 4.5, y: 5.5 }, map: INTERIOR_MAP.barn, frame: 'prensa' })
+    addItem(doc.inventory, 'leite-cabra', 1, 3)
+    const room = await joinRoom(owner.cookie)
+    const before = clockShiftMs
+    try {
+      clockShiftMs = untilBrazilHour(8)
+      const press = () => doc.layout.placed.find((p) => p.id === id)?.press
+      room.send(FARM_MSG.command, { seq: 1, command: { type: 'prensar', press: id, milk: 'leite-cabra', tier: 3 } })
+      await until(() => !!press())
+      clockShiftMs += 4 * HOUR_MS
+      room.send(FARM_MSG.command, { seq: 2, command: { type: 'pegarQueijo', press: id } })
+      await until(() => press() === null)
+      expect(doc.inventory).toContainEqual({ itemId: 'queijo-cabra', quality: 3, qty: 1 })
+    } finally {
+      clockShiftMs = before
+      await room.leave()
+    }
+  })
+
   it('refuses both edit commands for a working press in the bedroom', async () => {
     const owner = await newFarmer('LuPrensa', 'Sítio da Prensa')
     const doc = store.getPlayer(owner.id)!

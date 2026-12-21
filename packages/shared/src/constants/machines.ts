@@ -30,3 +30,7 @@ export const MACHINES = {
 export type MachineId = keyof typeof MACHINES
 export const MACHINE_IDS = Object.keys(MACHINES) as MachineId[]
 export const isMachineId = (id: unknown): id is MachineId => typeof id === 'string' && Object.hasOwn(MACHINES, id)
+
+/** Processing one milk bucket runs through the night, independently of crafting the press. */
+export const PRESS_HOURS = 4
+export const PRESS_BUCKETS = 1
