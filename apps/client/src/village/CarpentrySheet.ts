@@ -1,3 +1,4 @@
+import { DURATION_ICON } from '../ui/duration'
 import { levelLock } from '../ui/bag/shopModel'
 import {
   hasWorkbench,
@@ -43,13 +44,19 @@ function costs(row: CarpentryRow, now: number): readonly BagLine[] {
   const finish = day + ' ' + when.hour + 'h' + String(when.minute).padStart(2, '0')
   if (job) {
     const left = timeLeft(now, job.readyAt)
-    return [[unlock], [left.hours + ' h ' + left.minutes + ' min'], [finish]]
+    return [[unlock], [{ icon: DURATION_ICON }, left.hours + ' h ' + left.minutes + ' min'], [finish]]
   }
   const material = (kind: CostKind, qty: number) =>
     qty ? [{ icon: COST_ICON[kind] }, { text: formatReis(qty), warn: short[kind] }] : []
   return [
     [...material('wood', cost.wood), ...material('stone', cost.stone), ...material('bars', cost.copperBars ?? 0)],
-    [{ text: formatReis(cost.reis), warn: short.reis }, { icon: COIN_ICON }, '· ' + cost.hours + ' h'],
+    [
+      { text: formatReis(cost.reis), warn: short.reis },
+      { icon: COIN_ICON },
+      '·',
+      { icon: DURATION_ICON },
+      cost.hours + ' h',
+    ],
     [finish],
   ]
 }
@@ -158,7 +165,7 @@ export function repairView(
       const job = doc.builds.find((b) => b.what === what)
       if (job) {
         const left = timeLeft(now(), job.readyAt)
-        return [[SHOP_TEXT.running], [left.hours + ' h ' + left.minutes + ' min']]
+        return [[SHOP_TEXT.running], [{ icon: DURATION_ICON }, left.hours + ' h ' + left.minutes + ' min']]
       }
       return [
         Object.entries(materials).flatMap(([icon, n]) => [
@@ -166,11 +173,13 @@ export function repairView(
           { text: formatReis(n), warn: countOf(doc.inventory, icon) < n },
         ]),
         reis === 0
-          ? [BUILD_HOURS[what] + ' h']
+          ? [{ icon: DURATION_ICON }, BUILD_HOURS[what] + ' h']
           : [
               { text: formatReis(reis), warn: doc.wallet.reis < reis },
               { icon: COIN_ICON },
-              '· ' + BUILD_HOURS[what] + ' h',
+              '·',
+              { icon: DURATION_ICON },
+              BUILD_HOURS[what] + ' h',
             ],
         ['CONFIRME NA FAZENDA'],
       ]

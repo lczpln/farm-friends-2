@@ -612,7 +612,7 @@ export class FarmScene extends Phaser.Scene {
             visitor: !session.canWork,
             playerId: this.store.doc.id,
             now: () => this.store.now(),
-            say: (text) => this.ui.toast.show(text),
+            say: (text, iconId) => this.ui.toast.show(text, iconId),
             impact: (at) => {
               this.ui.audio.play(SOUND.fenceKnock)
               this.workEffects.playAtPoint(EFFECT.chips, at.x, at.y)

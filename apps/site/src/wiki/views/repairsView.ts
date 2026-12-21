@@ -1,6 +1,6 @@
 import { HOUR_MS } from '@ff2/shared'
 import { SECTION } from '../constants'
-import { el, icon } from '../dom'
+import { el, icon, durationLabel } from '../dom'
 import { duration, number, reis } from '../format'
 import { repairRows } from '../model/repairs'
 import { villageFacts } from '../model/village'
@@ -15,7 +15,7 @@ export function repairsSection(): HTMLElement {
     reis(row.reis),
     number(row.wood),
     number(row.stone),
-    duration(row.hours * HOUR_MS),
+    durationLabel(duration(row.hours * HOUR_MS)),
   ])
   return wikiSection(
     SECTION.repairs,

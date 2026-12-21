@@ -25,6 +25,10 @@ import { BubbleCaptionTag } from './BubbleCaptionTag'
 import type { BubbleCaption, BubbleOption, ChosenAction, Interactable } from './Interactable'
 import { TapOutline } from './TapOutline'
 
+// The clock plus “3h 59” needs its own space under both Move and Store.
+const EDIT_TIMER_STEP = 100
+// Clear the top of the running press and its progress bar outdoors and indoors.
+const TIMER_LIFT = 140
 const MAX_BUBBLES = Math.max(8, MAX_SEED_BUBBLES)
 
 interface Bubble {
@@ -265,12 +269,13 @@ export class ActionBubbles {
     const feed = this.options[0]?.action === ACTION.feed
     const press = this.options.some((o) => o.action === ACTION.press) && !this.options[0]?.milk
     if (this.options[0]?.machine || countdown || grain || feed || press) {
-      const step = press ? 60 : grain ? 66 : feed ? 135 : countdown ? 72 : 104
+      const step = press ? 60 : grain ? 66 : feed ? 135 : countdown ? EDIT_TIMER_STEP : 104
       for (let i = 0; i < this.options.length; i++) {
         this.centres[i]!.x = Math.round(interactable.anchor.x + (i - (this.options.length - 1) / 2) * step)
-        if (grain || press) this.centres[i]!.y = Math.round(interactable.anchor.y - 90)
+        if (countdown || (press && this.options.length === 1))
+          this.centres[i]!.y = Math.round(interactable.anchor.y - TIMER_LIFT)
+        else if (grain || press) this.centres[i]!.y = Math.round(interactable.anchor.y - 90)
         else if (feed) this.centres[i]!.y = Math.round(interactable.anchor.y - 78)
-        else if (countdown) this.centres[i]!.y -= 50
       }
     }
     // Two rows keep both kinds and all four qualities reachable on phones.
@@ -282,7 +287,7 @@ export class ActionBubbles {
         centre.y = Math.round(interactable.anchor.y - (index < 4 ? 160 : 84))
       }
     }
-    this.keepOnScreen(this.options.length)
+    this.keepOnScreen(this.options.length, countdown)
     this.outline.show(interactable.outline)
     this.bubbles.forEach((bubble, i) => {
       const { paper, icon, count, caption, lock } = bubble
@@ -509,11 +514,16 @@ export class ActionBubbles {
   }
 
   /** Slides the whole arc so every bubble stays inside the camera's view (a tap near the screen's edge), below the top inset. */
-  private keepOnScreen(count: number): void {
+  private keepOnScreen(count: number, countdown: boolean): void {
     const view = this.scene.cameras.main.worldView
     const margin =
-      (this.options[0]?.action === ACTION.press && count === 1 ? 104 : this.options[0]?.machine ? 48 : BUBBLE_RADIUS) +
-      BUBBLE_SCREEN_MARGIN_PX
+      (this.options[0]?.action === ACTION.press && count === 1
+        ? 110
+        : countdown
+          ? EDIT_TIMER_STEP / 2
+          : this.options[0]?.machine
+            ? 48
+            : BUBBLE_RADIUS) + BUBBLE_SCREEN_MARGIN_PX
     let dx = 0
     let dy = 0
     for (let i = 0; i < count; i++) {

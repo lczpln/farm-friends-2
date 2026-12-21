@@ -167,7 +167,13 @@ describe('the shared shop receipt', () => {
     addItem(doc.inventory, 'lenha', 30)
     const entry = view.entries()[0]!
     expect(view.nameOf?.(entry)).toBe('Casinha do cachorro')
-    expect(view.detailsOf?.(entry, 1)?.[1]).toEqual([{ text: '3.500', warn: false }, { icon: 'moeda' }, '· 2 h'])
+    expect(view.detailsOf?.(entry, 1)?.[1]).toEqual([
+      { text: '3.500', warn: false },
+      { icon: 'moeda' },
+      '·',
+      { icon: 'relogio' },
+      '2 h',
+    ])
     view.actionOf?.(entry)?.run?.(1, cell)
     expect(order).toHaveBeenCalledWith('casinha', cell)
   })

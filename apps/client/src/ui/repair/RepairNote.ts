@@ -1,3 +1,4 @@
+import { DURATION_ICON } from '../duration'
 import Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
 import { MENU_SCENE } from '../../constants/entryArt'
@@ -25,7 +26,6 @@ export class RepairNote {
   private readonly paper: CutPaper
   private readonly title: Phaser.GameObjects.BitmapText
   private readonly costs: readonly CostPart[]
-  private readonly hours: Phaser.GameObjects.BitmapText
   private readonly line: Phaser.GameObjects.BitmapText
   private timer: Phaser.Time.TimerEvent | undefined
   private shownCard: RepairCard | null = null
@@ -39,15 +39,16 @@ export class RepairNote {
         .setTint(REPAIR_NOTE.ink)
         .setDepth(depth + 1)
     this.title = ink(addScreenText(scene, LABEL_FONT_KEY))
-    this.costs = [REPAIR_COST_ICON.reis, REPAIR_COST_ICON.wood, REPAIR_COST_ICON.stone].map((iconId) => ({
-      icon: scene.add
-        .image(0, 0, ICONS_KEY, iconFrame(scene, iconId))
-        .setOrigin(0, 0.5)
-        .setScrollFactor(0)
-        .setDepth(depth + 1),
-      text: ink(addScreenText(scene, LABEL_FONT_KEY)),
-    }))
-    this.hours = ink(addScreenText(scene, LABEL_FONT_KEY))
+    this.costs = [REPAIR_COST_ICON.reis, REPAIR_COST_ICON.wood, REPAIR_COST_ICON.stone, DURATION_ICON].map(
+      (iconId) => ({
+        icon: scene.add
+          .image(0, 0, ICONS_KEY, iconFrame(scene, iconId))
+          .setOrigin(0, 0.5)
+          .setScrollFactor(0)
+          .setDepth(depth + 1),
+        text: ink(addScreenText(scene, LABEL_FONT_KEY)),
+      }),
+    )
     this.line = ink(addScreenText(scene, LABEL_FONT_KEY)).setMaxWidth(REPAIR_NOTE.width - REPAIR_NOTE.padding * 2)
     this.setVisible(false)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.timer?.remove())
@@ -94,16 +95,21 @@ export class RepairNote {
   /** Sets the cost numbers and fades them when out of reach; returns the row's height. */
   private fillCosts(card: RepairCard): number {
     const cost = card.cost!
-    const values = [formatReis(cost.reis), String(cost.wood), String(cost.stone)]
+    const values = [formatReis(cost.reis), String(cost.wood), String(cost.stone), REPAIR_TEXT.hours(cost.hours)]
     this.costs.forEach((part, i) => part.text.setText(values[i]!))
-    this.hours.setText(REPAIR_TEXT.hours(cost.hours))
     const alpha = card.greyed ? REPAIR_NOTE.greyAlpha : 1
-    for (const part of this.costs) {
-      part.icon.setAlpha(alpha)
-      part.text.setAlpha(alpha)
+    for (const p of this.costs) {
+      p.icon.setScale(1)
+      p.text.setScale(1)
     }
-    this.hours.setAlpha(alpha)
-    return Math.max(this.costs[0]!.icon.height, this.hours.height)
+    const { padding, iconGap, costGap } = REPAIR_NOTE
+    const gaps = this.shownCosts(card).length * (iconGap + costGap) - costGap
+    const scale = Math.min(1, (this.scene.scale.width - 4 * padding - gaps) / (this.rowWidth(card) - gaps))
+    for (const part of this.costs) {
+      part.icon.setScale(scale).setAlpha(alpha)
+      part.text.setScale(scale).setAlpha(alpha)
+    }
+    return Math.max(this.costs[0]!.icon.height, this.costs[0]!.text.height)
   }
 
   /** Name centred on top, the costs in one centred row (a cost of 0 is left out), the line centred under them. */
@@ -115,15 +121,14 @@ export class RepairNote {
     top += this.title.height + lineGap
     if (card.cost) {
       const shown = this.shownCosts(card)
-      const partWidth = (part: CostPart) => part.icon.width + iconGap + part.text.width
+      const partWidth = (part: CostPart) => part.icon.displayWidth + iconGap + part.text.displayWidth
       let left = Math.round(centreX - this.rowWidth(card) / 2)
       const middle = Math.round(top + rowHeight / 2)
       for (const part of shown) {
         part.icon.setPosition(left, middle)
-        part.text.setPosition(left + part.icon.width + iconGap, Math.round(middle - part.text.height / 2))
+        part.text.setPosition(left + part.icon.displayWidth + iconGap, Math.round(middle - part.text.displayHeight / 2))
         left += partWidth(part) + costGap
       }
-      this.hours.setPosition(left, Math.round(middle - this.hours.height / 2))
       top += rowHeight + lineGap
     }
     this.line.setPosition(Math.round(centreX - this.line.width / 2), top)
@@ -134,25 +139,20 @@ export class RepairNote {
     const { iconGap, costGap } = REPAIR_NOTE
     const parts = this.shownCosts(card)
     return (
-      parts.reduce((sum, part) => sum + part.icon.width + iconGap + part.text.width + costGap, 0) + this.hours.width
+      parts.reduce((sum, part) => sum + part.icon.displayWidth + iconGap + part.text.displayWidth + costGap, 0) -
+      costGap
     )
   }
 
   /** The costs the card asks for: réis always, wood and stone only when the level needs some. */
   private shownCosts(card: RepairCard): CostPart[] {
     const cost = card.cost!
-    const amounts = [cost.reis, cost.wood, cost.stone]
+    const amounts = [cost.reis, cost.wood, cost.stone, cost.hours]
     return this.costs.filter((_, i) => i === 0 || amounts[i]! > 0)
   }
 
   private parts(): readonly { setAlpha: (alpha: number) => unknown; alpha: number }[] {
-    return [
-      ...this.paper.parts,
-      this.title,
-      ...this.costs.flatMap((part) => [part.icon, part.text]),
-      this.hours,
-      this.line,
-    ]
+    return [...this.paper.parts, this.title, ...this.costs.flatMap((part) => [part.icon, part.text]), this.line]
   }
 
   /** Fades in (a cut paper does not scale cleanly: its parts are crops of one picture). */
@@ -177,7 +177,6 @@ export class RepairNote {
       part.icon.setVisible(on)
       part.text.setVisible(on)
     }
-    this.hours.setVisible(costShown)
     this.line.setVisible(shown && card?.line != null)
   }
 }
