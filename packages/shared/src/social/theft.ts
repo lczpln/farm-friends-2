@@ -1,6 +1,6 @@
 import { THEFT } from '../constants/theft'
 import { addItem } from '../inventory/inventory'
-import { fitsInBag, fitsInBagAtAnyQuality } from '../inventory/bag'
+import { fitsInBag, fitsInBagAtAnyQuality, pendingLoot } from '../inventory/bag'
 import { cropById } from '../items/catalogue'
 import { checkRipe, FARM_REFUSAL, rollRipeQuality, unitsLeft, type FarmContext } from '../farming/plots'
 import { tileKey, type CropState, type DailyCount, type EpochMs, type PlayerDoc } from '../player/PlayerDoc'
@@ -120,13 +120,8 @@ export function robPlot(
   return { itemId: sheet.id, qty: THEFT.units, quality }
 }
 
-function releaseLoot(thief: PlayerDoc): void {
-  const held = thief.steal.visit?.last
-  if (held) addItem(thief.inventory, held.itemId, held.qty, held.quality)
-}
-
 export function finishTheftVisit(thief: PlayerDoc): void {
-  releaseLoot(thief)
+  for (const held of pendingLoot(thief)) addItem(thief.inventory, held.itemId, held.qty, held.quality)
   delete thief.steal.visit
 }
 
@@ -140,7 +135,7 @@ export function receiveStolen(
   reported: boolean,
 ): void {
   const visit = thief.steal.visit!
-  releaseLoot(thief)
+  if (visit.last) visit.earlier = pendingLoot(thief)
   visit.last = { ...unit, u, v, reported }
   visit.caught = false
   countOne(thief.steal.takenToday, now)

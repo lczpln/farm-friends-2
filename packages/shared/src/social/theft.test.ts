@@ -6,7 +6,9 @@ import { GROUND_TERRAIN } from '../ground/constants'
 import { Ground } from '../ground/Ground'
 import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
-import { countOf } from '../inventory/inventory'
+import { pendingLoot, hasFreeBagSlot, fitsInBag } from '../inventory/bag'
+import { INVENTORY } from '../constants/inventory'
+import { countOf, removeItem } from '../inventory/inventory'
 import { fillBag } from '../inventory/testBag'
 import { cropById } from '../items/catalogue'
 import { createPlayerDoc } from '../player/createPlayerDoc'
@@ -169,13 +171,16 @@ it('keeps only the last unit at risk, even after harvest, and recovers it only o
   receiveStolen(thief, first, LATER, 0, 1, true)
   const last = rob(ctx, 1, true) as StolenUnit
   receiveStolen(thief, last, LATER, 1, 1, true)
-  expect(countOf(thief.inventory, first.itemId, first.quality)).toBe(1)
+  expect(countOf(thief.inventory, first.itemId, first.quality)).toBe(0)
+  expect(pendingLoot(thief).reduce((n, stack) => n + stack.qty, 0)).toBe(2)
   harvestPlot(ctx, 1, 1)
   const before = countOf(ctx.doc.inventory, last.itemId, last.quality)
   expect(recoverStolen(ctx.doc, thief, 'Rosa', LATER)?.recovered).toBe('bag')
   expect(recoverStolen(ctx.doc, thief, 'Rosa', LATER)).toBeUndefined()
   expect(countOf(ctx.doc.inventory, last.itemId, last.quality)).toBe(before + 1)
   expect(ctx.doc.steal.robbed).toEqual([{ name: 'Rosa', itemId: 'rabanete', qty: 1 }])
+  expect(pendingLoot(thief)).toEqual([first])
+  expect(countOf(thief.inventory, first.itemId, first.quality)).toBe(0)
   finishTheftVisit(thief)
   expect(countOf(thief.inventory, first.itemId, first.quality)).toBe(1)
 })
@@ -219,4 +224,37 @@ it('survives a new visit and reload until Brazil midnight, scoped by farm and ah
   back.steal.takenToday = { day: Math.floor((midnight - 1 - 3 * 3600000) / DAY_MS), count: THEFT.perThiefDay }
   expect(checkTheft({ ...ctx, now: midnight - 1 }, back, 0, 1)).toBe(THEFT_REFUSAL.caught)
   expect(checkTheft({ ...ctx, now: midnight }, back, 0, 1)).toBeNull()
+})
+
+it('keeps ten ordinary units usable and all loot masked through reconnect until the gate', () => {
+  const thief = marked()
+  const unit = { itemId: 'rabanete', quality: 2, qty: 1 }
+  thief.inventory = [{ ...unit, qty: 10 }]
+  receiveStolen(thief, unit, LATER, 1, 1, false)
+  receiveStolen(thief, unit, LATER, 2, 1, false)
+  const resumed = JSON.parse(JSON.stringify(thief)) as PlayerDoc
+  expect(removeItem(resumed.inventory, unit.itemId, 11, 2)).toBe(false)
+  expect(removeItem(resumed.inventory, unit.itemId, 10, 2)).toBe(true)
+  expect(pendingLoot(resumed)).toEqual([{ ...unit, qty: 2 }])
+  resumed.steal.visit!.caught = true
+  finishTheftVisit(resumed)
+  finishTheftVisit(resumed)
+  expect(resumed.inventory).toEqual([{ ...unit, qty: 2 }])
+  expect(pendingLoot(resumed)).toEqual([])
+})
+it('reserves previous loot after recovery, respecting partial stacks in a full bag', () => {
+  const thief = marked()
+  const unit = { itemId: 'rabanete', quality: 1, qty: 1 }
+  fillBag(thief)
+  thief.inventory[0] = { ...unit, qty: INVENTORY.stackMax - 2 }
+  expect(fitsInBag(thief, [unit])).toBe(true)
+  receiveStolen(thief, unit, LATER, 1, 1, false)
+  receiveStolen(thief, unit, LATER, 2, 1, false)
+  expect(fitsInBag(thief, [unit])).toBe(false)
+  expect(hasFreeBagSlot(thief)).toBe(false)
+  expect(recoverStolen(player('dona'), thief, 'Rosa', LATER)?.recovered).toBe('bag')
+  expect(fitsInBag(thief, [unit])).toBe(true)
+  expect(fitsInBag(thief, [{ ...unit, qty: 2 }])).toBe(false)
+  finishTheftVisit(thief)
+  expect(thief.inventory[0]!.qty).toBe(INVENTORY.stackMax - 1)
 })

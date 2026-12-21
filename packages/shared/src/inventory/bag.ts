@@ -1,16 +1,26 @@
 import { fishingGearEquipped } from '../fishing/gear'
 import { INVENTORY } from '../constants/inventory'
 import { QUALITY_TIERS } from '../constants/player'
-import type { PlayerDoc } from '../player/PlayerDoc'
-import { fitsIn, moveStack, type ItemUnits } from './inventory'
+import type { ItemStack, PlayerDoc } from '../player/PlayerDoc'
+import { addItem, fitsIn, moveStack, type ItemUnits } from './inventory'
+
+/** Display and reserve pending stacks separately from spendable inventory. */
+export function pendingLoot(doc: PlayerDoc): ItemStack[] {
+  const visit = doc.steal.visit
+  const stacks = visit?.earlier?.map((stack) => ({ ...stack })) ?? []
+  if (visit?.last) {
+    const { itemId, qty, quality } = visit.last
+    addItem(stacks, itemId, qty, quality)
+  }
+  return stacks
+}
 
 /**
  * The Bolsa's limit (#410): every action that puts items in the Bolsa first asks `fitsInBag` for all of its units,
  * and does nothing at all when they do not fit (no energy spent, nothing broken, nothing paid).
  */
 export function fitsInBag(doc: PlayerDoc, add: readonly ItemUnits[], remove: readonly ItemUnits[] = []): boolean {
-  const held = doc.steal.visit?.last
-  return fitsIn(doc.inventory, INVENTORY.bagSlots, held ? [...add, held] : add, remove)
+  return fitsIn(doc.inventory, INVENTORY.bagSlots, doc.steal.visit ? [...add, ...pendingLoot(doc)] : add, remove)
 }
 
 /** Whether the Bolsa has every slot taken (the HUD's red pip). */
@@ -20,7 +30,7 @@ export function isBagFull(doc: PlayerDoc): boolean {
 
 /** Whether the Bolsa has a free slot: what casting the rod asks, since the fish and its stars are not known yet. */
 export function hasFreeBagSlot(doc: PlayerDoc): boolean {
-  return doc.steal.visit?.last ? fitsInBag(doc, [UNPICKED_ITEM]) : doc.inventory.length < INVENTORY.bagSlots
+  return doc.steal.visit ? fitsInBag(doc, [UNPICKED_ITEM]) : doc.inventory.length < INVENTORY.bagSlots
 }
 
 /** Moves the Bolsa's stack at `index` into the Baú; returns the units moved (0 = the Baú has no room for it). */

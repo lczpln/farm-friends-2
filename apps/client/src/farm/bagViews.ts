@@ -19,6 +19,7 @@ import {
   priceAtQuality,
   TREE_SEED,
   INVENTORY,
+  pendingLoot,
   roomFor,
   cropOfSeed,
   type PlaceableId,
@@ -110,7 +111,8 @@ export function createBagView(
     tabIcon: BAG_TAB_ICON.bag,
     nameOf: stackName,
     cropOfSeed,
-    actionOf: ({ itemId, quality }) => {
+    actionOf: ({ itemId, quality, pendingLoot }) => {
+      if (pendingLoot) return { label: 'Espólio', disabled: true }
       if (quality === 0 && place && canPlaceHere(doc.location.mapId, itemId) && isPlaceableId(itemId))
         return place(itemId)
       if (isRodItem(itemId) || isBaitItem(itemId)) {
@@ -131,14 +133,20 @@ export function createBagView(
     },
     title: () => HUD_TEXT.bag,
     emptyTitle: HUD_TEXT.emptyBag,
-    entries: () => stackEntries(doc.inventory),
-    descriptionOf: ({ itemId }) => (FORAGE_IDS.has(itemId) ? 'VENDA OU GUARDE' : ANA_SHOP.tip[itemId]?.toUpperCase()),
+    entries: () => [
+      ...stackEntries(doc.inventory),
+      ...stackEntries(pendingLoot(doc)).map((entry) => ({ ...entry, pendingLoot: true })),
+    ],
+    descriptionOf: ({ itemId, pendingLoot }) =>
+      pendingLoot ? 'LIBERA AO SAIR' : FORAGE_IDS.has(itemId) ? 'VENDA OU GUARDE' : ANA_SHOP.tip[itemId]?.toUpperCase(),
     dealOf: (entry) =>
-      isDecorationId(entry.itemId)
-        ? { kind: 'note', words: decorationWords(decorationById(entry.itemId)) }
-        : cropOfSeed(entry.itemId)
-          ? { kind: 'note', words: SHOP_TEXT.seed }
-          : shippingDeal(entry),
+      entry.pendingLoot
+        ? { kind: 'note', words: 'DA FAZENDA' }
+        : isDecorationId(entry.itemId)
+          ? { kind: 'note', words: decorationWords(decorationById(entry.itemId)) }
+          : cropOfSeed(entry.itemId)
+            ? { kind: 'note', words: SHOP_TEXT.seed }
+            : shippingDeal(entry),
   }
 }
 
