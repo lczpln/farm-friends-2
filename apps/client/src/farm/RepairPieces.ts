@@ -1,3 +1,4 @@
+import { BicaFlow } from './BicaFlow'
 import { repairScaffold } from './repairFinish'
 import type { WorkSite } from './WorkSite'
 import { repairFrame, repairOfFrame, type GameMap, type MapPiece, type RepairId, type RepairsView } from '@ff2/shared'
@@ -44,6 +45,13 @@ interface RepairPiece {
  * bubble opens the piece's paper. The owner's doc and a visitor's room view both feed it.
  */
 export class RepairPieces {
+  private readonly bicaFlow = new BicaFlow()
+
+  playBicaWater(): void {
+    const bica = this.imageOf('bica')
+    if (bica) this.bicaFlow.play(bica)
+  }
+
   private readonly pieces: RepairPiece[] = []
   private scaffold?: Phaser.GameObjects.Image
   private shownLevels: string | null = null
