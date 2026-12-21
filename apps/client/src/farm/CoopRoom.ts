@@ -5,7 +5,7 @@ import { HEN_CLUCK_MIN_GAP_MS, HEN_DAY_START_HOUR, HEN_DAY_END_HOUR } from '../c
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { addPieceImage } from '../world/PieceLayer'
 
-export type Station = { kind: 'nest' | 'feeder'; tile: Vec2; index: number; image: Phaser.GameObjects.Image }
+export type Station = { kind: 'animal' | 'nest' | 'feeder'; tile: Vec2; index: number; image: Phaser.GameObjects.Image }
 type HenStatus = { fed: boolean; egg: number }
 export class CoopRoom {
   private fixtures: Phaser.GameObjects.Image[] = []

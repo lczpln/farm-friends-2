@@ -1,4 +1,4 @@
-import { COOP_DOOR_OFFSET } from '../coop/room'
+import { LIVESTOCK_DOOR_OFFSET } from '../coop/room'
 import { MACHINE_IDS, WORKBENCH_FRAME } from '../constants/machines'
 import { TOUCH_DECORATIONS } from '../decoration/touch'
 import { isFenceLineBlocked } from '../farming/fenceClearance'
@@ -62,13 +62,13 @@ export const PATH_TARGETS: readonly string[] = [
  * its front left face (read off the casa-pedra picture: the step's foot is about 3 tiles down v from the pivot).
  */
 export const USE_POINT_OFFSET: Readonly<Partial<Record<string, Vec2>>> = {
-  galinheiro_4: COOP_DOOR_OFFSET,
-  galinheiro_8: COOP_DOOR_OFFSET,
-  galinheiro_12: COOP_DOOR_OFFSET,
+  galinheiro_4: LIVESTOCK_DOOR_OFFSET,
+  galinheiro_8: LIVESTOCK_DOOR_OFFSET,
+  galinheiro_12: LIVESTOCK_DOOR_OFFSET,
   // All three barns grow towards the back, with the same doorstep.
-  'celeiro-animais_4': { x: 0, y: 2 },
-  'celeiro-animais_8': { x: 0, y: 2 },
-  'celeiro-animais_12': { x: 0, y: 2 },
+  'celeiro-animais_4': LIVESTOCK_DOOR_OFFSET,
+  'celeiro-animais_8': LIVESTOCK_DOOR_OFFSET,
+  'celeiro-animais_12': LIVESTOCK_DOOR_OFFSET,
   'casa-pedra': { x: -0.25, y: 3.4 },
 }
 

@@ -1,3 +1,4 @@
+import { barnSize, barnStations } from '../barn/room'
 import { coopStations, roomSize } from '../coop/room'
 import { WORKBENCH_FRAME } from '../constants/machines'
 import { closestPointOfPolygon, isPointInPolygon } from '../collision/polygon'
@@ -87,6 +88,7 @@ export function checkPlace(
   wildFootOf: WildFootOf = mapFootOf(map),
   signFoot?: SignFoot,
   hens: readonly { id: number }[] = [],
+  animals: readonly { id: number; stall: number }[] = [],
 ): PlaceRefusal | null {
   switch (command.type) {
     case FARM_COMMAND.deitar:
@@ -137,15 +139,29 @@ export function checkPlace(
     case FARM_COMMAND.construirMaquina:
     case FARM_COMMAND.pegarMaquina:
       return isNearPiece(map, farmer, WORKBENCH_FRAME, slack) ? null : PLACE_REFUSAL.tooFar
+    case FARM_COMMAND.ordenhar:
     case FARM_COMMAND.alimentar:
     case FARM_COMMAND.pegarOvo: {
+      if (command.type === 'ordenhar' || (command.type === 'alimentar' && 'barn' in command.target)) {
+        const animal =
+          command.type === 'ordenhar' ? command.animal : 'barn' in command.target ? command.target.barn : undefined
+        const size = barnSize(map),
+          match = animals.find((a) => a.id === animal)
+        const station = size && match ? barnStations(size)[match.stall] : undefined
+        if (!station) return PLACE_REFUSAL.tooFar
+        const at = command.type === 'ordenhar' ? station.approach : station.feeder
+        return Math.hypot(at.x - farmer.x, at.y - farmer.y) <=
+          (command.type === 'ordenhar' ? 0.5 : PIECE_REACH_TILES) + slack
+          ? null
+          : PLACE_REFUSAL.tooFar
+      }
       const id =
         command.type === FARM_COMMAND.pegarOvo
           ? command.hen
           : 'coop' in command.target
             ? command.target.coop
             : undefined
-      if (id === undefined) return null // Barn reach arrives with its own interior.
+      if (id === undefined) return PLACE_REFUSAL.tooFar
       const size = roomSize(map)
       const station = size ? coopStations(size)[hens.findIndex((h) => h.id === id)] : undefined
       if (!station) return PLACE_REFUSAL.tooFar
@@ -160,7 +176,6 @@ export function checkPlace(
         ? null
         : PLACE_REFUSAL.tooFar
     }
-    case FARM_COMMAND.ordenhar:
     case FARM_COMMAND.construir:
     case FARM_COMMAND.colocar:
     case FARM_COMMAND.guardar:

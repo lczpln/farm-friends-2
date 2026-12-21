@@ -511,6 +511,41 @@ describe('farm room', () => {
     await visitor.leave()
     await room.leave()
   })
+  it('lets a visitor cross the placed barn door, not take its milk or move the owner', async () => {
+    const owner = await newFarmer('BiaBaia', 'Leite')
+    const guest = await newFarmer('LiaBaia', 'Visitante Vaca')
+    const doc = store.getPlayer(owner.id)!
+    doc.layout.placed.push({
+      id: doc.layout.nextPlacedId++,
+      map: MAP_ID.farm,
+      frame: 'celeiro-animais_8',
+      position: { x: 9, y: 20 },
+    })
+    doc.barn.size = 8
+    doc.barn.animals = [{ ...newBarnAnimal(0, 'vaca', 0), milk: 2, arrivalCall: true }]
+    const before = { ...doc.location }
+    const room = await joinRoom(owner.cookie)
+    const visitor = await joinRoom(guest.cookie, 'Leite')
+    const state = matchMaker.getLocalRoomById(room.roomId).state as unknown as RoomState
+    const seat = state.farmers.get(visitor.sessionId)!
+    const entries = inbox<EnterReply>(visitor, TRAVEL_MSG.entered)
+    visitor.send(TRAVEL_MSG.enter, { door: 'celeiro' })
+    expect((await entries.next()).refused).toBe(true)
+    Object.assign(seat, { x: 9, y: 22 })
+    visitor.send(TRAVEL_MSG.enter, { door: 'celeiro' })
+    expect(await entries.next()).toMatchObject({ refused: false, x: 5, y: 6.5, area: INTERIOR_MAP.barn })
+    Object.assign(seat, { x: 2.5, y: 5.5 })
+    const denied = inbox<RefusedMessage>(visitor, FARM_MSG.refused)
+    visitor.send(FARM_MSG.command, { seq: 1, command: { type: 'ordenhar', animal: 0 } })
+    await denied.next()
+    expect(doc.barn.animals[0]).toMatchObject({ milk: 2, arrivalCall: true })
+    Object.assign(seat, { x: 5.5, y: 7.5 })
+    visitor.send(TRAVEL_MSG.enter, { door: 'sair' })
+    expect(await entries.next()).toMatchObject({ refused: false, x: 9, y: 22, area: MAP_ID.farm })
+    expect(doc.location).toEqual(before)
+    await visitor.leave()
+    await room.leave()
+  })
   it('denies a visitor standing at the private door through either travel route', async () => {
     const owner = await newFarmer('CrisCasa', 'Casa de Cris')
     const guest = await newFarmer('RuiCasa', 'Casa de Rui')
@@ -1019,9 +1054,9 @@ describe('farm room', () => {
         const visitCoop = (inside: boolean) => {
           const state = matchMaker.getLocalRoomById(room.roomId).state as unknown as RoomState
           Object.assign(state.farmers.get(room.sessionId)!, {
-            area: inside ? INTERIOR_MAP.coop : MAP_ID.farm,
-            x: 1.5,
-            y: 1.5,
+            area: inside ? INTERIOR_MAP.coop : INTERIOR_MAP.barn,
+            x: inside ? 1.5 : 2.5,
+            y: inside ? 1.5 : 4.5,
           })
         }
         // Command numbers start again at 1 in every seat.
@@ -1055,6 +1090,7 @@ describe('farm room', () => {
         }
         expect(doc.coop.hens[0]).toMatchObject({ streak: 7, nest: 3 })
         expect(doc.barn.animals[0]).toMatchObject({ streak: 7, milk: 3 })
+        visitCoop(false)
         // Visitors see the same barn.
         await until(() => room.state.barnAnimals?.[0]?.milk === 3)
         expect(room.state.barnAnimals[0]).toMatchObject({ kind: 'vaca', stall: 0, fed: false })

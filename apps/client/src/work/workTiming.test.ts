@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { WORK_DURATION_MS, WORK_IMPACT_MS, type ActionId } from '../constants/interaction'
+import { MILK_JETS_MS, MILK_MS } from '../constants/barn'
 import { WORK_LOOK } from '../constants/effects'
 
 /** A work cycle as art/characters/<body>.json writes it: frame durations and the frame its blow lands on. */
@@ -16,6 +17,12 @@ const cyclesOf = (body: string): Partial<Record<string, CycleArt>> =>
 describe('work timing', () => {
   for (const body of BODIES) {
     const cycles = cyclesOf(body)
+    it(body + ': both milk sounds line up with the jets', () => {
+      const cycle = cycles.ordenhar!
+      const elapsed = (index: number) => cycle.durations.slice(0, index).reduce((sum, ms) => sum + ms, 0)
+      expect(elapsed(cycle.durations.length)).toBe(MILK_MS)
+      expect(cycle.events?.filter((e) => e.name === 'jato').map((e) => elapsed(e.frame))).toEqual(MILK_JETS_MS)
+    })
     for (const [action, look] of Object.entries(WORK_LOOK)) {
       it(`${body}: ${action} lands on the frame of the cycle's event and lasts one work`, () => {
         const cycle = cycles[look!.cycle]!

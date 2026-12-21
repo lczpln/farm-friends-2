@@ -59,3 +59,39 @@ test('inside the coop place a mill, grind corn and feed one hen', { tag: PHONE_T
   await page.waitForFunction(() => window.__ff2?.area === 'farm')
   expect(errors).toEqual([])
 })
+
+test(
+  'enter a barn, feed the cow, collect starred milk and leave through the double door',
+  { tag: PHONE_TAG },
+  async ({ page, isMobile }) => {
+    const name = 'Barn' + Math.random().toString(36).slice(2, 8)
+    await signUp(page, name, 'Sitio ' + name, 'campo')
+    expect((await page.request.post('/api/e2e/coop', { data: { size: 4, barn: true } })).status()).toBe(204)
+    const errors = await openGame(page, 'debug&hora=12')
+    const tap = async ({ x, y }: { x: number; y: number }) =>
+      isMobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y)
+    const bubble = async (id: string, seed?: string) => tap(await stillOnPage(page, () => bubbleOf(page, id, seed)))
+    const tile = async (x: number, y: number) => tap(await tileOnPage(page, x, y))
+    await cameraSettled(page)
+    await tile(7.9, 19.7)
+    await bubble('enter')
+    await page.waitForFunction(() => window.__ff2?.area === 'celeiro')
+    await cameraSettled(page)
+    await tile(0.5, 4.5)
+    await bubble('feed')
+    await page.waitForFunction(() => window.__ff2!.player().fedStalls[0] && !window.__ff2!.pendingCommands())
+    expect(await page.evaluate(() => window.__ff2!.player().inventory.find((s) => s.itemId === 'racao')?.qty)).toBe(11)
+    const cow = await tileOnPage(page, 1.35, 4.1)
+    await tap(cow)
+    await tap(cow)
+    await page.waitForFunction(
+      () =>
+        window.__ff2!.player().inventory.some((s) => s.itemId === 'leite-vaca' && s.quality === 2) &&
+        !window.__ff2!.pendingCommands(),
+    )
+    await tile(4, 6.5)
+    await bubble('enter')
+    await page.waitForFunction(() => window.__ff2?.area === 'farm')
+    expect(errors).toEqual([])
+  },
+)

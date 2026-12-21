@@ -61,6 +61,7 @@ export interface DebugApi {
   /** The player doc's numbers (the prediction of the server's doc). */
   player(): {
     changingPose: boolean
+    fedStalls: boolean[]
     fedSlots: boolean[]
     energyRate: number
     energy: number
@@ -243,6 +244,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       const store = scene.debugView.playerStore
       const doc = store.doc
       return {
+        fedStalls: doc.barn.animals.map((a) => !!a.slot),
         fedSlots: doc.coop.hens.map((h) => h.slot > 0),
         energy: energyAt(doc.energy, store.now()),
         changingPose: scene.changingPose,

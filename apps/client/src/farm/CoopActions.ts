@@ -1,5 +1,6 @@
 import {
   countOf,
+  MILK_ITEM_OF,
   PIECE_REACH_TILES,
   SILO_CAPACITY,
   RACAO_PER_CAPIM,
@@ -8,6 +9,9 @@ import {
   type MapPiece,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
+import { BarnRoom } from './BarnRoom'
+import { MILK_MS, MILK_JETS_MS } from '../constants/barn'
+import { CHARACTER_CYCLE } from '../constants/character'
 import { GRIND_MS, GRIND_TURNS, HEN_SOUNDS } from '../constants/coop'
 import { WORK_LOOK } from '../constants/effects'
 import { ACTION } from '../constants/interaction'
@@ -26,7 +30,8 @@ type Ingredient = 'milho' | 'capim'
 const ingredients = ['milho', 'capim'] as const
 
 export class CoopActions {
-  room?: CoopRoom
+  room?: CoopRoom | BarnRoom
+  milking = false
   private held?: Ingredient | 'racao'
   private marked = new Map<number, Station>()
   private working = false
@@ -79,7 +84,7 @@ export class CoopActions {
   private count(item: string) {
     return countOf(this.session.store.doc.inventory, item)
   }
-  private approach(tile: Vec2, run: () => void) {
+  private approach(tile: Vec2, run: () => void, approach?: Vec2) {
     const generation = this.generation
     const perform = () => {
       if (generation !== this.generation) return
@@ -87,18 +92,24 @@ export class CoopActions {
       this.session.reportPosition(this.player.position, this.player.facing, false)
       run()
     }
-    if (this.distance(tile) <= PIECE_REACH_TILES - 0.25) {
+    if (approach ? this.distance(approach) <= 0.15 : this.distance(tile) <= PIECE_REACH_TILES - 0.25) {
       perform()
       return true
     }
-    return this.walk(tile.x, tile.y, perform)
+    return this.walk(approach?.x ?? tile.x, approach?.y ?? tile.y, perform)
   }
   private distance(tile: Vec2) {
     const p = this.player.position
     return Math.hypot(tile.x - p.x, tile.y - p.y)
   }
+  private animal(index: number) {
+    return this.session.store.doc.barn.animals.find((a) => a.stall === index)
+  }
+  private occupant(index: number) {
+    return this.room instanceof BarnRoom ? this.animal(index) : this.session.store.doc.coop.hens[index]
+  }
   private mark(s: Station) {
-    const hen = this.session.store.doc.coop.hens[s.index]
+    const hen = this.occupant(s.index)
     if (s.kind === 'feeder' && hen && !hen.slot && this.marked.size < this.count('racao')) this.marked.set(s.index, s)
   }
   drag(x: number, y: number, scale: number) {
@@ -133,52 +144,83 @@ export class CoopActions {
       this.next()
     }
     if (
-      !this.approach(s.tile, () => {
-        if (generation !== this.generation) return
-        const look = WORK_LOOK.plant!,
-          arc = look.arc!
-        this.player.startWork(look.cycle)
-        this.scene.time.delayedCall(140, () => {
-          const hand = this.player.pointOf(arc.from) ?? {
-            x: this.player.sprite.x,
-            y: this.player.sprite.y - 20,
-            front: true,
-          }
-          this.player.endWork()
+      !this.approach(
+        s.tile,
+        () => {
           if (generation !== this.generation) return
-          this.effects.throwOnto(
-            { ...arc, flightMs: 230, lift: 26 },
-            look.effect,
-            hand,
-            this.player.sprite.depth,
-            s.tile.x - 0.5,
-            s.tile.y - 0.5,
-            s.image,
-          )
-          this.scene.time.delayedCall(230, () => {
+          const look = WORK_LOOK.plant!,
+            arc = look.arc!
+          this.player.startWork(look.cycle)
+          this.scene.time.delayedCall(140, () => {
+            const hand = this.player.pointOf(arc.from) ?? {
+              x: this.player.sprite.x,
+              y: this.player.sprite.y - 20,
+              front: true,
+            }
+            this.player.endWork()
             if (generation !== this.generation) return
-            const hen = this.session.store.doc.coop.hens[s.index]
-            if (hen && !hen.slot && !this.session.run({ type: 'alimentar', target: { coop: hen.id } }).refusal)
-              this.room?.feed(s.index)
-            finish()
+            this.effects.throwOnto(
+              { ...arc, flightMs: 230, lift: 26 },
+              look.effect,
+              hand,
+              this.player.sprite.depth,
+              s.tile.x - 0.5,
+              s.tile.y - 0.5,
+              this.room instanceof BarnRoom ? this.room.trough(s.index) : s.image,
+            )
+            this.scene.time.delayedCall(230, () => {
+              if (generation !== this.generation) return
+              const hen = this.occupant(s.index)
+              if (
+                hen &&
+                !hen.slot &&
+                !this.session.run({ type: 'alimentar', target: 'stall' in hen ? { barn: hen.id } : { coop: hen.id } })
+                  .refusal
+              )
+                this.room?.feed(s.index)
+              finish()
+            })
           })
-        })
-      })
+        },
+        this.room instanceof BarnRoom ? this.room.stalls[s.index]?.approach : undefined,
+      )
     )
       finish()
   }
   station(s: Station) {
-    const hen = this.session.store.doc.coop.hens[s.index]
+    const hen = this.occupant(s.index)
     if (!this.session.canWork || !hen) return
     this.selected = s
+    const animal = s.kind === 'animal' && this.room instanceof BarnRoom ? this.room.stalls[s.index]?.animal : undefined
     const target: Interactable = {
       target: 'piece:' + s.kind,
-      anchor: { x: s.image.x, y: s.image.y },
+      anchor: animal
+        ? { x: animal.x, y: animal.y - animal.displayHeight * 0.7 }
+        : this.room instanceof BarnRoom
+          ? this.room.trough(s.index)
+          : { x: s.image.x, y: s.image.y },
       tile: s.tile,
       actions: [],
-      outline: { images: [s.image] },
+      outline: { images: [animal ?? s.image] },
     }
-    if (s.kind === 'nest') {
+    if (s.kind === 'animal' && 'milk' in hen) {
+      if (hen.milk === null || this.working || this.milking) return
+      if (this.painting) {
+        this.clear()
+        this.putAway()
+      }
+      if (this.lastNest?.index === s.index && this.scene.time.now - this.lastNest.time < 420) {
+        this.bubbles.close()
+        this.milk(s)
+        return
+      }
+      this.lastNest = { index: s.index, time: this.scene.time.now }
+      this.bubbles.showArc(target, [
+        { action: ACTION.milk, iconId: MILK_ITEM_OF[hen.kind], caption: { text: 'Ordenhar' } },
+      ])
+      return
+    }
+    if (s.kind === 'nest' && 'nest' in hen) {
       if (hen.nest === null) return
       if (this.lastNest?.index === s.index && this.scene.time.now - this.lastNest.time < 420) {
         this.bubbles.close()
@@ -215,6 +257,43 @@ export class CoopActions {
               caption: { text: hen.slot ? 'Cheio' : 'Alimentar' },
             },
           ],
+    )
+  }
+  private milk(s: Station) {
+    this.lastNest = undefined
+    const room = this.room
+    if (!(room instanceof BarnRoom) || this.milking) return
+    const stall = room.stalls[s.index]!
+    this.approach(
+      stall.position,
+      () => {
+        const animal = this.animal(s.index)
+        if (!animal || animal.milk === null || this.milking) return
+        const stars = animal.milk
+        this.milking = true
+        room.milk(s.index)
+        this.player.startWork(CHARACTER_CYCLE.milk)
+        MILK_JETS_MS.forEach((ms, i) =>
+          this.scene.time.delayedCall(ms, () => this.ui.audio.play('ordenhar_' + (i + 1))),
+        )
+        this.scene.time.delayedCall(MILK_MS, () => {
+          this.player.endWork()
+          this.milking = false
+          if (this.session.run({ type: 'ordenhar', animal: animal.id }).refusal) {
+            this.ui.toast.show('Bolsa cheia')
+            return
+          }
+          this.ui.flying.fly(
+            MILK_ITEM_OF[animal.kind],
+            this.space.toScreen(stall.image),
+            () => this.ui.bag.buttonCentre(),
+            1,
+            () => this.ui.bag.pulseButton(false),
+            { ...DEFAULT_FLIGHT, stars },
+          )
+        })
+      },
+      stall.approach,
     )
   }
   private egg(s: Station) {
@@ -279,7 +358,8 @@ export class CoopActions {
     )
   }
   choose(choice: ChosenAction) {
-    if (choice.action === ACTION.egg && this.selected) this.egg(this.selected)
+    if (choice.action === ACTION.milk && this.selected) this.milk(this.selected)
+    else if (choice.action === ACTION.egg && this.selected) this.egg(this.selected)
     else if (choice.action === ACTION.feed && this.selected) {
       this.held = 'racao'
       this.showChip()
