@@ -77,8 +77,7 @@ export const THEFT_TEXT = {
   recovered: (qty: number, name: string) => 'Você recuperou ' + qty + 'x ' + name.toLowerCase() + '!',
   missed: 'Limite diário de roubos.',
   farmLimit: 'Esta horta atingiu o limite diário.',
-  dogAlert: (name: string) => name + ' está tentando roubar sua horta!',
-  attemptVerb: 'tentou',
+  dogAlert: 'Au! Au! Au!',
   /** To the owner, who caught them. */
   caughtOwner: (name: string) => `Você pegou ${name}!`,
   /** Danilo's note line for a theft while the owner was away: the name, this, the crop's icon and its count. */

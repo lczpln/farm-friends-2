@@ -175,12 +175,6 @@ export function theftWait(now: EpochMs) {
   return (brazilDay(now) + 1) * DAY_MS - BRAZIL_UTC_OFFSET_MS - now
 }
 
-export function noteDogAttempt(doc: PlayerDoc, name: string): void {
-  const line = doc.steal.robbed.find((entry) => entry.attempt && entry.name === name)
-  if (line) line.qty++
-  else doc.steal.robbed.push({ attempt: true, name, qty: 1 })
-}
-
 /** Danilo's note was read: its theft lines are gone. */
 export function readTheftNote(doc: PlayerDoc): void {
   doc.steal.robbed = []

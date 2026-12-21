@@ -27,6 +27,7 @@ import { PaperTag } from '../ui/PaperTag'
 import { openSpeechBox } from '../ui/speechBox'
 import { emptyBoxIntoSack } from './BoxToSack'
 import { DaniloLantern, type CarryLights } from './DaniloLantern'
+import { theftLosses } from './theftRules'
 import { DaniloNote } from './DaniloNote'
 
 /** Where coins fly from on the screen. */
@@ -198,7 +199,7 @@ export class DaniloOnFarm {
 
   /** Who took what while the owner was away (#191): after the payout's note, on the same paper. */
   private openTheftsNote(): void {
-    const lines = this.parts.theftLines()
+    const lines = theftLosses(this.parts.theftLines())
     if (lines.length === 0) {
       this.openForgeNote()
       return

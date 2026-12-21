@@ -15,7 +15,6 @@ import { createPlayerDoc } from '../player/createPlayerDoc'
 import { tileKey, type PlayerDoc } from '../player/PlayerDoc'
 import { buySeed, harvestPlot, plantSeed, tillPlot, waterPlot, type FarmContext } from '../farming/plots'
 import {
-  noteDogAttempt,
   finishTheftVisit,
   recoverStolen,
   blockThefts,
@@ -151,17 +150,16 @@ describe('crop theft between friends (#191)', () => {
   })
 })
 
-it('groups attempted thefts separately from real losses on the note', () => {
+it('removes the only loss after a recovery even alongside a legacy attempt', () => {
   const ctx = ripeFarm(['rabanete'])
-  noteDogAttempt(ctx.doc, 'Lia')
-  noteDogAttempt(ctx.doc, 'Lia')
-  robPlot(ctx, 0, 1, 'Lia', true)
-  expect(ctx.doc.steal.robbed).toEqual([
-    { attempt: true, name: 'Lia', qty: 2 },
-    { itemId: 'rabanete', name: 'Lia', qty: 1 },
-  ])
-  readTheftNote(ctx.doc)
-  expect(ctx.doc.steal.robbed).toEqual([])
+  const thief = marked()
+  const legacy = { attempt: true as const, name: 'Lia', qty: 2 }
+  ctx.doc.steal.robbed.push(legacy)
+  const unit = robPlot(ctx, 0, 1, 'Lia', true) as StolenUnit
+  receiveStolen(thief, unit, LATER, 0, 1, true)
+  expect(ctx.doc.steal.robbed).toEqual([legacy, { itemId: 'rabanete', name: 'Lia', qty: 1 }])
+  expect(recoverStolen(ctx.doc, thief, 'Lia', LATER)?.recovered).toBe('bag')
+  expect(ctx.doc.steal.robbed).toEqual([legacy])
 })
 
 it('keeps only the last unit at risk, even after harvest, and recovers it only once', () => {

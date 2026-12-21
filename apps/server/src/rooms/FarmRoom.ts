@@ -90,7 +90,6 @@ import {
   type GameMap,
   visitorEntry,
   checkTheft,
-  noteDogAttempt,
   recoverStolen,
   blockThefts,
   theftWait,
@@ -883,10 +882,6 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
         x: farmer.x,
         y: farmer.y,
         caught: false,
-      }
-      if (this.farm.doc.repairs.casinha && !this.ownerClient()) {
-        noteDogAttempt(this.farm.doc, notice.name)
-        this.deps.store.markPlayerDirty(this.ownerId)
       }
     }
     const visit = thief.steal.visit

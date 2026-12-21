@@ -1,4 +1,4 @@
-import { cropById, type PlotView } from '@ff2/shared'
+import { cropById, type PlotView, type TheftNote } from '@ff2/shared'
 
 type PlotMap = { get(key: string): PlotView | undefined }
 
@@ -11,4 +11,9 @@ export function canTakeFrom(view: { plots?: PlotMap }, u: number, v: number): bo
   if (!plot?.spare || !plot.cropId) return false
   const stages = cropById(plot.cropId)?.stages
   return stages !== undefined && plot.stage === stages[stages.length - 1]
+}
+
+/** Skip legacy attempts before deciding whether to open a note or continue to the forge delivery. */
+export function theftLosses(lines: readonly TheftNote[]) {
+  return lines.filter((line) => !line.attempt)
 }

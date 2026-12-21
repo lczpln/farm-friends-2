@@ -80,8 +80,11 @@ export class FarmThefts {
   constructor(private readonly parts: FarmTheftsParts) {
     this.chase = new TheftChase(parts)
     if (parts.doghouse) this.dog = new GuardDog(parts.scene, parts.doghouse, parts.audio)
-    onRoomMessage<TheftNotice>(parts.room, FARM_MSG.theft, (notice) => this.heard(notice))
-    parts.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.destroy())
+    const unsubscribe = onRoomMessage<TheftNotice>(parts.room, FARM_MSG.theft, (notice) => this.heard(notice))
+    parts.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      unsubscribe()
+      this.destroy()
+    })
   }
 
   /** The visitor's 'Pegar', standing by the plot: the server starts the bar (or says why not). */
@@ -131,7 +134,7 @@ export class FarmThefts {
     const bar = new TheftBar(this.parts.scene, this.barAt(notice), itemId || THEFT_ICON)
     if (this.dog?.active) {
       this.dog.warn(this.parts.footOf(notice.sessionId) ?? this.plotCentre(notice.u, notice.v))
-      if (this.parts.owner) this.parts.toast.show(THEFT_TEXT.dogAlert(notice.name), THEFT_ICON)
+      if (this.parts.owner) this.parts.toast.show(THEFT_TEXT.dogAlert, 'cachorro-latido')
     }
     this.shown.set(notice.sessionId, { bar, u: notice.u, v: notice.v, itemId })
     this.stopLoop ??= this.parts.audio.loop(SOUND.theftLoop)
