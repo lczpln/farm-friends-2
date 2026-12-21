@@ -795,6 +795,44 @@ describe('farm room', () => {
   )
 
   it(
+    'settles the 10h doghouse at noon and delivers it once on the farm (#274)',
+    async () => {
+      const before = clockShiftMs
+      try {
+        clockShiftMs = untilBrazilHour(10)
+        const owner = await newFarmer('Iraci', 'Sítio da Iraci')
+        const doc = store.getPlayer(owner.id)!
+        const startedAt = Date.now() + clockShiftMs
+        expect(startBuild(doc, { repair: 'casinha', level: 1 }, null, startedAt)).toBeNull()
+        const noon = startedAt + 2 * HOUR_MS
+        expect(doc.builds[0]!.readyAt).toBe(noon)
+
+        clockShiftMs = noon - MINUTE_MS - Date.now()
+        const early = await joinRoom(owner.cookie)
+        await inbox<AppliedCommand>(early, FARM_MSG.applied).next()
+        expect(doc.repairs.casinha ?? 0).toBe(0)
+        expect(doc.buildDeliveries ?? []).toEqual([])
+        await early.leave()
+
+        clockShiftMs = noon - Date.now()
+        const home = await joinRoom(owner.cookie)
+        const applied = inbox<AppliedCommand>(home, FARM_MSG.applied)
+        await applied.next()
+        expect(doc.repairs.casinha).toBe(1)
+        expect(doc.builds).toEqual([])
+        expect(doc.buildDeliveries).toMatchObject([{ startedAt, what: { repair: 'casinha', level: 1 } }])
+        home.send(FARM_MSG.command, { seq: 1, command: { type: 'readBuild', startedAt } })
+        await applied.next()
+        expect(doc.buildDeliveries).toEqual([])
+        await home.leave()
+      } finally {
+        clockShiftMs = before
+      }
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
     'checks friendship, reach, work hours and one help per visitor on a live repair (#447)',
     async () => {
       try {

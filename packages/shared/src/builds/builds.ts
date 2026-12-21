@@ -16,6 +16,17 @@ export function hasJobRunning(doc: PlayerDoc): boolean {
   return doc.builds.length > 0
 }
 
+// Only queue a reveal where the farm has a physical target. The bridge (#275) and the
+// greenhouse's interior upgrades (#276) don't have a site on today's maps.
+export function hasFarmRepairSite(
+  what: BuildWhat,
+): what is { repair: 'casinha' | 'bica'; level: number } | { repair: 'estufa'; level: 1 } {
+  return (
+    typeof what === 'object' &&
+    (what.repair === 'casinha' || what.repair === 'bica' || (what.repair === 'estufa' && what.level === 1))
+  )
+}
+
 /** The working hours a job takes: a building's, or the repair level's (#271). */
 export function buildHours(what: BuildWhat): number {
   return typeof what === 'string' ? BUILD_HOURS[what] : REPAIRS[what.repair][what.level - 1]!.hours
@@ -79,7 +90,10 @@ export function settleBuilds(doc: PlayerDoc, now: EpochMs): Build[] {
   doc.builds = doc.builds.filter((build) => now < build.readyAt)
   for (const build of done) {
     applyBuild(doc, build.what)
-    if (build.place && typeof build.what === 'string' && Object.hasOwn(PLACED_BUILDS, build.what))
+    if (
+      hasFarmRepairSite(build.what) ||
+      (build.place && typeof build.what === 'string' && Object.hasOwn(PLACED_BUILDS, build.what))
+    )
       (doc.buildDeliveries ??= []).push(build)
   }
   return done

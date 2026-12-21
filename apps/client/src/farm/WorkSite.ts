@@ -8,6 +8,7 @@ import {
   FARM_REFUSAL,
   HOUR_MS,
   isWorkTime,
+  hasFarmRepairSite,
   JOB_HELP_MINUTES,
   MINUTE_MS,
   tileToWorld,
@@ -29,6 +30,7 @@ import { HUD_SCENE } from '../constants/entryArt'
 import { HUD_FONT_KEY } from '../constants/entry'
 import { scaffoldFoot, SCAFFOLD } from '../constants/carpentry'
 import { CHARACTER_CYCLE } from '../constants/character'
+import { repairScaffold } from './repairFinish'
 import { Builder, type BuilderParts } from './Builder'
 import { RemoteFigure } from '../net/RemoteFarmers'
 import { onRoomMessage } from '../net/onRoomMessage'
@@ -63,7 +65,22 @@ interface SiteParts extends BuilderParts {
 
 /** A repair is its own work site until a placed scaffold replaces it. All visitors follow the room's clock and job. */
 export class WorkSite {
+  private pieces: readonly SitePiece[] = []
   private builder?: Builder
+  private located(job: Build) {
+    const what = job.what
+    if (!hasFarmRepairSite(what)) return job
+    const piece = this.pieces.find((p) => p.repair === what.repair)
+    return piece ? { ...job, place: piece.piece.position } : job
+  }
+
+  get repairInProgress() {
+    // Keep the prior frame until the hammer hits, even if the room has already sent the new level.
+    const pending = this.parts.delivery() ?? this.job
+    const job = this.scaffold ?? (pending?.startedAt !== this.seen ? pending : undefined)
+    return job && hasFarmRepairSite(job.what) ? job.what : undefined
+  }
+
   private waiting?: Build
   private seen?: number
   private lastJob?: number
@@ -76,7 +93,8 @@ export class WorkSite {
   update(ms: number) {
     if (!this.parts.ready()) return
     const pending = this.parts.delivery()
-    if (pending && pending.startedAt !== this.seen) this.waiting = pending
+    if (pending && pending.startedAt !== this.seen && pending.startedAt !== this.waiting?.startedAt)
+      this.waiting = this.located(pending)
     const job = this.waiting
     if (job?.place && !this.busy) {
       if (!this.builder || this.builder.gone || this.builder.leaving) {
@@ -88,7 +106,12 @@ export class WorkSite {
       this.builder.finish(job)
     }
     const live = this.job
-    if (!this.busy && live?.place && isPlacedBuildId(live.what) && live.startedAt !== this.seen) {
+    if (
+      !this.busy &&
+      live?.place &&
+      (isPlacedBuildId(live.what) || hasFarmRepairSite(live.what)) &&
+      live.startedAt !== this.seen
+    ) {
       const open = isWorkTime(this.parts.now())
       if (open && (!this.builder || this.builder.gone)) {
         const arrive = this.lastJob !== undefined || this.parts.now() - live.startedAt < 10000
@@ -112,14 +135,16 @@ export class WorkSite {
   }
 
   sync(pieces: readonly SitePiece[]): void {
+    this.pieces = pieces
     const encoded = (this.parts.room.state as FarmRoomView).job
     if (this.encoded !== encoded) {
       this.encoded = encoded
       const previous = this.job
       this.job = encoded ? (JSON.parse(encoded) as Build | null) : null
+      if (this.job) this.job = this.located(this.job)
       if (
         previous?.place &&
-        isPlacedBuildId(previous.what) &&
+        (isPlacedBuildId(previous.what) || hasFarmRepairSite(previous.what)) &&
         previous.startedAt !== this.job?.startedAt &&
         this.parts.visitor &&
         previous.startedAt !== this.seen
@@ -132,7 +157,7 @@ export class WorkSite {
     if (!this.job || !this.site || !this.bar) return
     const now = this.parts.now()
     const open = isWorkTime(now)
-    if (!isPlacedBuildId(this.job.what)) this.showTio(open, this.site, now)
+    if (!isPlacedBuildId(this.job.what) && !hasFarmRepairSite(this.job.what)) this.showTio(open, this.site, now)
     const minute = Math.floor(now / MINUTE_MS)
     if (minute === this.minute) return
     this.minute = minute
@@ -151,9 +176,14 @@ export class WorkSite {
     this.minute = -1
     if (this.site && this.job) {
       const foot = isPlacedBuildId(what) ? scaffoldFoot(this.site, what) : tileToWorld(this.site.x, this.site.y, vec2())
-      const frame = isPlacedBuildId(what) ? this.parts.scene.textures.getFrame(PIECES_ATLAS_KEY, SCAFFOLD[what]) : null
+      const name = isPlacedBuildId(what)
+        ? SCAFFOLD[what]
+        : what && hasFarmRepairSite(what)
+          ? repairScaffold(what)
+          : undefined
+      const frame = name ? this.parts.scene.textures.getFrame(PIECES_ATLAS_KEY, name) : null
       const height = frame
-        ? frame.realHeight * frame.pivotY
+        ? Math.max(frame.realHeight * frame.pivotY, piece ? piece.image.displayHeight * piece.image.originY : 0)
         : piece
           ? piece.image.displayHeight * piece.image.originY
           : FARMER_HEAD_ABOVE_FOOT

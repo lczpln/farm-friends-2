@@ -476,7 +476,7 @@ test('dev: Tio Cedinho sells a flower bed on the Decoração tab and it appears 
   }
 })
 
-test("dev: Tio Cedinho takes the doghouse's repair at his carpentry: the réis and wood leave and he says so (#273)", async ({
+test("dev: Tio Cedinho charges for the doghouse's repair and delivers it at home with a seal (#273, #274)", async ({
   newFarmer,
 }) => {
   test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
@@ -509,6 +509,8 @@ test("dev: Tio Cedinho takes the doghouse's repair at his carpentry: the réis a
     await visitor.setViewportSize({ width: 405, height: 720 })
     const visitorErrors = await openGame(visitor, `debug&visitar=Sitio%20Obra%20${tag}`)
     await visitor.waitForFunction(() => window.__ff2!.mapIn() && !window.__ff2!.isWalking())
+    await visitor.waitForFunction(() => window.__ff2!.hasFrame('andaime_2x2'))
+    expect(await visitor.evaluate(() => window.__ff2!.hasFrame('casinha-cachorro_quebrada'))).toBe(true)
     await walkTo(visitor, 10.5, 16.5)
     await cameraSettled(visitor)
     await tapTile(visitor, 8.6, 14.8)
@@ -519,6 +521,19 @@ test("dev: Tio Cedinho takes the doghouse's repair at his carpentry: the réis a
       (name) => window.__ff2!.noticeText()?.includes(name + ' ajudou na obra'),
       `Ajuda${tag}`,
     )
+    // Resume at home after the workday instead of exercising the whole village/trail trip here.
+    expect(await setClockOffset(owner, offsetToBrazilHour(MIDDAY_HOUR))).toBe(200)
+    await owner.goto('about:blank')
+    expect((await owner.request.post('/api/e2e/return-from-carpentry')).status()).toBe(204)
+    const homeErrors = await openGame(owner, startingAt(10.5, 16.5))
+    await owner.waitForFunction(() => window.__ff2entry!.texts().includes('Casinha consertada\nAbrigo pronto'))
+    for (const player of [owner, visitor]) {
+      await player.waitForFunction(
+        () => window.__ff2?.hasFrame('casinha-cachorro') && !window.__ff2.hasFrame('andaime_2x2'),
+      )
+    }
+    await owner.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
+    expect(homeErrors).toEqual([])
     expect(visitorErrors).toEqual([])
     expect(errors).toEqual([])
   } finally {
