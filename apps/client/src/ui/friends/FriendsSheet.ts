@@ -16,7 +16,7 @@ import { WoodButton } from '../kit/WoodButton'
 import { WoodSheet } from '../kit/WoodSheet'
 import { addScreenText } from '../paperSlice'
 import { TextField } from '../TextField'
-import { friendLines, maxScroll, personKey } from './friendLines'
+import { friendLines, friendStops, personKey } from './friendLines'
 import { friendRefusalText as refusalText } from './friendRefusal'
 import { FriendLineView } from './FriendLineView'
 import { FriendPortraits } from './FriendPortraits'
@@ -55,7 +55,10 @@ export class FriendsSheet {
   private readonly lines = new Map<string, FriendLineView>()
   private anchor: FriendsSheetAnchor = { medalX: 0, left: 0, top: 0 }
   private scroll = 0
-  private drag: { startY: number; startScroll: number; moved: boolean } | undefined
+  private stops = [0]
+  private drag: { pointer: Phaser.Input.Pointer; startIndex: number } | undefined
+  private readonly shield: Phaser.GameObjects.Zone
+  private readonly thumb: Phaser.GameObjects.Rectangle
   private busy = false
   /** A line moved, sprang or folded this frame: the sheet lays its lines out again before drawing. */
   private dirty = false
@@ -121,9 +124,17 @@ export class FriendsSheet {
     this.notice = new Toast(scene, 0, over)
     this.hearts = new Sparks(scene, FRIENDS_MOTION.hearts.count, over, FRIENDS_ICON.friend, FRIENDS_MOTION.hearts.scale)
     this.letters = new FlyingIcons(scene, over)
-    this.sheet.paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (pointer: Phaser.Input.Pointer) =>
-      this.startDrag(pointer),
-    )
+    // A swipe can start on a gift and end on another control, even on the dim outside the list.
+    this.shield = scene.add.zone(0, 0, 1, 1).setScrollFactor(0).setDepth(over).setVisible(false).setInteractive()
+    this.thumb = scene.add
+      .rectangle(0, 0, FRIENDS_SHEET.rule.width * 2, 1, MENU.card.ink)
+      .setScrollFactor(0)
+      .setDepth(over)
+      .setOrigin(0.5, 0)
+      .setVisible(false)
+    scene.input.on(Phaser.Input.Events.POINTER_DOWN, this.startDrag, this)
+    scene.input.on(Phaser.Input.Events.POINTER_WHEEL, this.wheel, this)
+    scene.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, this.endDrag, this)
     scene.events.on(Phaser.Scenes.Events.UPDATE, this.relayoutIfMoved, this)
     scene.input.on(Phaser.Input.Events.POINTER_MOVE, this.onDrag, this)
     scene.input.on(Phaser.Input.Events.POINTER_UP, this.endDrag, this)
@@ -131,6 +142,9 @@ export class FriendsSheet {
       this.stopWatching?.()
       this.refresher?.remove()
       scene.events.off(Phaser.Scenes.Events.UPDATE, this.relayoutIfMoved, this)
+      scene.input.off(Phaser.Input.Events.POINTER_DOWN, this.startDrag, this)
+      scene.input.off(Phaser.Input.Events.POINTER_WHEEL, this.wheel, this)
+      scene.input.off(Phaser.Input.Events.POINTER_UP_OUTSIDE, this.endDrag, this)
       scene.input.off(Phaser.Input.Events.POINTER_MOVE, this.onDrag, this)
       scene.input.off(Phaser.Input.Events.POINTER_UP, this.endDrag, this)
     })
@@ -147,6 +161,7 @@ export class FriendsSheet {
 
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
     return (
+      gameObject === this.shield ||
       this.sheet.owns(gameObject) ||
       this.back.owns(gameObject) ||
       gameObject === this.askButton ||
@@ -372,11 +387,18 @@ export class FriendsSheet {
     const ordered = next.map((line) => [line.key, this.lines.get(line.key)!] as const)
     this.lines.clear()
     for (const [key, view] of ordered) this.lines.set(key, view)
-    this.scroll = Math.min(this.scroll, maxScroll(y, FRIENDS_SHEET.window))
+    const index = this.stops.indexOf(this.scroll)
+    this.stops = friendStops(
+      [...this.lines.values()].map((view) => ({ heading: view.line.kind === 'heading', height: view.height })),
+      FRIENDS_SHEET.window,
+    )
+    this.scroll = this.stops[Math.min(index, this.stops.length - 1)]!
     if (this.sheet.isOpen) this.sheet.layout()
   }
 
   private cleared(): void {
+    this.endDrag()
+    this.thumb.setVisible(false)
     this.stopWatching?.()
     this.stopWatching = undefined
     this.refresher?.remove()
@@ -402,24 +424,46 @@ export class FriendsSheet {
     if (this.sheet.isOpen) this.sheet.layout()
   }
 
-  private startDrag(pointer: Phaser.Input.Pointer): void {
+  private inList(pointer: Phaser.Input.Pointer): boolean {
     const w = this.window
-    const inList =
-      pointer.x >= w.left && pointer.x <= w.left + w.width && pointer.y >= w.top && pointer.y <= w.top + w.height
-    if (inList) this.drag = { startY: pointer.y, startScroll: this.scroll, moved: false }
+    return (
+      this.isSettled &&
+      pointer.x >= w.left &&
+      pointer.x <= w.left + w.width &&
+      pointer.y >= w.top &&
+      pointer.y <= w.top + w.height
+    )
   }
 
-  private onDrag(pointer: Phaser.Input.Pointer): void {
-    if (!this.drag || !pointer.isDown) return
-    const dy = pointer.y - this.drag.startY
-    if (!this.drag.moved && Math.abs(dy) < FRIENDS_MOTION.dragSlop) return
-    this.drag.moved = true
-    const contentHeight = [...this.lines.values()].reduce((sum, line) => sum + line.height, 0)
-    this.scroll = Phaser.Math.Clamp(this.drag.startScroll - dy, 0, maxScroll(contentHeight, FRIENDS_SHEET.window))
+  private startDrag(pointer: Phaser.Input.Pointer): void {
+    if (this.inList(pointer)) this.drag = { pointer, startIndex: this.stops.indexOf(this.scroll) }
+  }
+
+  private wheel(pointer: Phaser.Input.Pointer, _over: unknown, _dx: number, dy: number): void {
+    if (this.inList(pointer)) this.scrollTo(this.stops.indexOf(this.scroll) + Math.sign(dy))
+  }
+
+  private scrollTo(index: number): void {
+    const next = this.stops[Phaser.Math.Clamp(index, 0, this.stops.length - 1)]!
+    if (this.scroll === next) return
+    this.scroll = next
     this.sheet.layout()
   }
 
-  private endDrag(): void {
+  private onDrag(pointer: Phaser.Input.Pointer): void {
+    if (this.drag?.pointer !== pointer || !pointer.isDown) return
+    if (!this.shield.visible && pointer.getDistance() < FRIENDS_MOTION.dragSlop) return
+    const { width, height } = this.scene.scale
+    this.shield
+      .setPosition(width / 2, height / 2)
+      .setSize(width, height)
+      .setVisible(true)
+    this.scrollTo(this.drag.startIndex + Math.round((pointer.downY - pointer.y) / FRIENDS_SHEET.friendLine))
+  }
+
+  private endDrag(pointer?: Phaser.Input.Pointer): void {
+    if (pointer && this.drag?.pointer !== pointer) return
+    this.shield.setVisible(false)
     this.drag = undefined
   }
 
@@ -448,9 +492,25 @@ export class FriendsSheet {
 
     this.window = { left, top, width, height: FRIENDS_SHEET.window }
     const shown = this.sheet.isOpen || alpha > 0
+    let pinned: FriendLineView | undefined
     for (const line of this.lines.values()) {
-      const lineTop = top + line.shownY - this.scroll
-      const inWindow = lineTop >= top - 1 && lineTop + line.height <= top + FRIENDS_SHEET.window + 1
+      if (line.target > this.scroll) break
+      if (line.line.kind === 'heading') pinned = line
+    }
+    const start = top + FRIENDS_SHEET.heading
+    const height = FRIENDS_SHEET.window - FRIENDS_SHEET.heading
+    const last = this.stops[this.stops.length - 1]!
+    const thumbHeight = Math.max(FRIENDS_SHEET.heading, Math.round((height * height) / (height + last)))
+    this.thumb
+      .setVisible(shown && last > 0)
+      .setAlpha(alpha * 0.5)
+      .setDisplaySize(FRIENDS_SHEET.rule.width * 2, thumbHeight)
+      .setPosition(right + padding / 2, start + Math.round(((height - thumbHeight) * this.scroll) / (last || 1)))
+    for (const line of this.lines.values()) {
+      const lineTop = line === pinned ? top : top + line.shownY - this.scroll
+      const inWindow =
+        line === pinned ||
+        (lineTop >= (pinned ? start : top) - 1 && lineTop + line.height <= top + FRIENDS_SHEET.window + 1)
       line.place(left, width, lineTop, alpha, inWindow, shown)
     }
   }
