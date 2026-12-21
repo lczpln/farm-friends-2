@@ -1,0 +1,122 @@
+{
+ "id": "camisa-botoes",
+ "label": "Camisa de botões",
+ "slot": "top",
+ "layer": 3,
+ "slots": [
+  "camisa",
+  "botao",
+  "vista"
+ ],
+ "colors": {
+  "camisa": "@fruta",
+  "botao": "@janela",
+  "vista": {
+   "material": "plain",
+   "values": {
+    "color": "@fruta",
+    "brightness": -0.21
+   }
+  }
+ },
+ "variants": {
+  "azul": {
+   "colors": {
+    "camisa": "@ardosia",
+    "botao": "@janela",
+    "vista": {
+     "material": "plain",
+     "values": {
+      "color": "@ardosia",
+      "brightness": -0.21
+     }
+    }
+   }
+  },
+  "verde": {
+   "colors": {
+    "camisa": "@hera",
+    "botao": "@janela",
+    "vista": {
+     "material": "plain",
+     "values": {
+      "color": "@hera",
+      "brightness": -0.21
+     }
+    }
+   }
+  },
+  "creme": {
+   "colors": {
+    "camisa": "@algodao",
+    "botao": "@janela",
+    "vista": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": -0.21
+     }
+    }
+   }
+  },
+  "preto": {
+   "colors": {
+    "camisa": "@rocha-funda",
+    "botao": "@janela",
+    "vista": {
+     "material": "plain",
+     "values": {
+      "color": "@rocha-funda",
+      "brightness": -0.21
+     }
+    }
+   }
+  },
+  "amarelo": {
+   "colors": {
+    "camisa": "@milho",
+    "botao": "@janela",
+    "vista": {
+     "material": "plain",
+     "values": {
+      "color": "@milho",
+      "brightness": -0.21
+     }
+    }
+   }
+  },
+  "rosa": {
+   "colors": {
+    "camisa": {
+     "material": "plain",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.32
+     }
+    },
+    "botao": "@janela",
+    "vista": {
+     "material": "plain",
+     "values": {
+      "color": "@rabanete",
+      "brightness": -0.21
+     }
+    }
+   }
+  },
+  "lilas": {
+   "colors": {
+    "camisa": "@flor",
+    "botao": "@janela",
+    "vista": {
+     "material": "plain",
+     "values": {
+      "color": "@flor",
+      "brightness": -0.21
+     }
+    }
+   }
+  }
+ },
+ "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer. A piece of Patricia (Lucas 2026-12-15, drawn from the real Patricia), reusable by players once the wardrobe unlocks. Pair xadrez-vermelho with manga-xadrez for the rolled long sleeves."
+}

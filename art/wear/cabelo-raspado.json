@@ -26,6 +26,16 @@
    "colors": {
     "cabelo-raspado": "@algodao"
    }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-raspado": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-raspado": "@terra"
+   }
   }
  },
  "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer. A hair style of the character screen (Lucas 2026-12-10).",

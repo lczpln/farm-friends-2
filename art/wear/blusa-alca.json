@@ -1,0 +1,56 @@
+{
+ "id": "blusa-alca",
+ "label": "Blusa de alça",
+ "slot": "top",
+ "layer": 3,
+ "slots": [
+  "blusa"
+ ],
+ "colors": {
+  "blusa": "@fruta"
+ },
+ "variants": {
+  "azul": {
+   "colors": {
+    "blusa": "@ardosia"
+   }
+  },
+  "verde": {
+   "colors": {
+    "blusa": "@hera"
+   }
+  },
+  "creme": {
+   "colors": {
+    "blusa": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "blusa": "@rocha-funda"
+   }
+  },
+  "amarelo": {
+   "colors": {
+    "blusa": "@milho"
+   }
+  },
+  "rosa": {
+   "colors": {
+    "blusa": {
+     "material": "plain",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.32
+     }
+    }
+   }
+  },
+  "lilas": {
+   "colors": {
+    "blusa": "@flor"
+   }
+  }
+ },
+ "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer. A piece of Patricia (Lucas 2026-12-15, drawn from the real Patricia), reusable by players once the wardrobe unlocks. Pair xadrez-vermelho with manga-xadrez for the rolled long sleeves."
+}

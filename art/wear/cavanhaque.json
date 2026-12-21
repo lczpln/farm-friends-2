@@ -21,6 +21,26 @@
    "colors": {
     "barba": "@tijolo"
    }
+  },
+  "preto": {
+   "colors": {
+    "barba": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "barba": "@terra"
+   }
+  },
+  "branco": {
+   "colors": {
+    "barba": "@algodao"
+   }
+  },
+  "cinza": {
+   "colors": {
+    "barba": "@ferro"
+   }
   }
  },
  "note": "Drawn per direction (scratch generator gen3.mjs style cavanhaque), like the barba. A piece of Danilo the carter (Lucas 2026-12-11, drawn from the real Danilo), reusable by players once the wardrobe unlocks.",

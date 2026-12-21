@@ -1,4 +1,8 @@
+import { readFileSync } from 'node:fs'
+import { CHARACTER_BODIES, CHARACTER_TONES, STARTER_WEAR } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
+import { PORTRAIT_SHEET_SUFFIX } from '../constants/character'
+import { layerKeys, layersInfoKey, type CharacterLayersInfo } from './characterLook'
 import { splitCharacterSheets, type AssetPack } from './characterPack'
 
 describe('splitCharacterSheets', () => {
@@ -60,4 +64,27 @@ describe('splitCharacterSheets', () => {
     ])
     expect(pack.meta).toEqual({ generated: 'atelier' })
   })
+})
+
+it('exports every starter option for both the creation portrait and the in-game character, in every skin tone', () => {
+  const root = new URL('../../public/assets/atelier/', import.meta.url)
+  const source = JSON.parse(readFileSync(new URL('phaser/pack.json', root), 'utf8')) as AssetPack
+  const { pack, sheets } = splitCharacterSheets(source)
+  const files = Object.values(pack).flatMap((section) => section.files ?? [])
+  for (const body of CHARACTER_BODIES) {
+    const wearing = STARTER_WEAR.flatMap((slot) =>
+      slot.itemsByBody[body].flatMap((item) =>
+        slot.variants.map((variant) => (variant ? { item, variant } : { item })),
+      ),
+    )
+    for (const tone of [undefined, ...CHARACTER_TONES]) {
+      for (const suffix of ['', PORTRAIT_SHEET_SUFFIX]) {
+        const look = { body: body + suffix, tone, wearing }
+        const url = files.find((file) => file.key === layersInfoKey(look))?.url
+        if (!url) throw new Error('Missing wardrobe: ' + layersInfoKey(look))
+        const info = JSON.parse(readFileSync(new URL(url, root), 'utf8')) as CharacterLayersInfo
+        for (const key of layerKeys(look, info)) expect(sheets.has(key), key).toBe(true)
+      }
+    }
+  }
 })

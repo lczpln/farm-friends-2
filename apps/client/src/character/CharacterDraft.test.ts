@@ -60,3 +60,48 @@ describe('CharacterDraft rows', () => {
     expect(draft.option('corpo')!.index).toBe(0)
   })
 })
+
+describe('starter wardrobe', () => {
+  it('keeps the skirt and colour independent of the top, across reopening and changing bodies', () => {
+    const draft = new CharacterDraft()
+    draft.pick('corpo', 1)
+    draft.pick('pele', 2)
+    draft.pick('parte-baixo', 1)
+    draft.pick('calca', draft.option('calca')!.choices.indexOf('verde-escuro'))
+    draft.pick('camisa', draft.option('camisa')!.choices.indexOf('lilas'))
+    for (const [index, item] of ['camisa', 'camisa-botoes', 'blusa-alca'].entries()) {
+      draft.pick('blusa', index)
+      const look = draft.look()
+      expect(look.wearing).toContainEqual({ item, variant: 'lilas' })
+      expect(look.wearing).toContainEqual({ item: 'saia', variant: 'verde-escuro' })
+      expect(isStarterLook(look)).toBe(true)
+      expect(new CharacterDraft(look).look()).toEqual(look)
+    }
+    const before = draft.look()
+    expect(isStarterLook({ ...before, body: 'homem' })).toBe(false)
+    draft.pick('corpo', 0)
+    expect(draft.option('parte-baixo')).toBeUndefined()
+    expect(draft.look().wearing).toContainEqual({ item: 'calca', variant: 'verde-escuro' })
+    expect(isStarterLook(draft.look())).toBe(true)
+    draft.pick('corpo', 1)
+    expect(draft.look()).toEqual(before)
+  })
+
+  it('restores the facial hair style and colour even on a bald head', () => {
+    const draft = new CharacterDraft()
+    for (const [style, item] of ['barba', 'bigode', 'cavanhaque'].entries()) {
+      draft.pick('barba', style + 1)
+      for (const [index, colour] of draft.option('cabelo')!.choices.entries()) {
+        draft.pick('cabelo', index)
+        for (const hair of ['cabelo-militar', 'cabelo-maria-chiquinha', BALD_STYLE]) {
+          draft.pick('corte', draft.option('corte')!.choices.indexOf(hair))
+          const look = draft.look()
+          const variant = colour === 'grisalho' ? 'cinza' : colour
+          expect(look.wearing).toContainEqual(colour === 'base' ? { item } : { item, variant })
+          expect(isStarterLook(look)).toBe(true)
+          expect(new CharacterDraft(look).look()).toEqual(look)
+        }
+      }
+    }
+  })
+})

@@ -14,7 +14,9 @@
    "roupa-cima": 3,
    "roupa-baixo": 3,
    "calca-vinco": 3,
-   "pele-braco": 3
+   "pele-braco": 3,
+   "saia": 3,
+   "blusa": 3
   },
   "file": "models/mulher.glb",
   "height": 46,
@@ -615,7 +617,12 @@
   "mao-vara",
   "oculos-grau",
   "manga-xadrez",
-  "jardineira"
+  "jardineira",
+  "cabelo-militar",
+  "cabelo-maria-chiquinha",
+  "camisa-botoes",
+  "saia",
+  "blusa-alca"
  ],
  "variants": {
   "morena": {

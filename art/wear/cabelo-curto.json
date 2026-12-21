@@ -26,6 +26,16 @@
    "colors": {
     "cabelo-curto": "@algodao"
    }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-curto": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-curto": "@terra"
+   }
   }
  },
  "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer.",
