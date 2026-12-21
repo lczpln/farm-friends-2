@@ -5,17 +5,10 @@ import { SOUND } from '../constants/audio'
 import { CHARACTER_CYCLE } from '../constants/character'
 import { ACTION } from '../constants/interaction'
 import { LIGHT_MAP_DEPTH } from '../constants/lighting'
-import {
-  BLANKET_BREATH_MS,
-  SLEEP_DIM,
-  SLEEP_DIM_MS,
-  SLEEP_Z_EVERY_MS,
-  SLEEP_Z_LIFE_MS,
-  SLEEP_Z_RISE_ART_PX,
-} from '../constants/sleep'
+import { BLANKET_BREATH_MS, SLEEP_DIM, SLEEP_DIM_MS, SLEEP_MARK } from '../constants/sleep'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
-import { PaperLabel } from '../ui/kit/PaperLabel'
+import { addIcon } from '../ui/icons'
 import { pieceCoversPoint } from '../world/pieceOpacity'
 import type { FarmSession } from './FarmSession'
 
@@ -31,7 +24,7 @@ export class FarmSleep {
   private readonly mat: Phaser.GameObjects.Image
   private readonly blanket: Phaser.GameObjects.Image
   private readonly shade: Phaser.GameObjects.Rectangle
-  private readonly z: PaperLabel
+  private readonly marks: Phaser.GameObjects.Image[]
   private asleep = false
   animating = false
   private yawned = false
@@ -56,7 +49,11 @@ export class FarmSleep {
       .setScrollFactor(0)
       .setDepth(LIGHT_MAP_DEPTH + 1)
       .setAlpha(0)
-    this.z = new PaperLabel(scene, LIGHT_MAP_DEPTH + 2)
+    this.marks = Array.from({ length: SLEEP_MARK.count }, () =>
+      addIcon(scene, 0, 0, SLEEP_MARK.icon)
+        .setDepth(LIGHT_MAP_DEPTH + 2)
+        .setVisible(false),
+    )
     audio.load([SOUND.lieDown, SOUND.yawn])
   }
 
@@ -94,7 +91,7 @@ export class FarmSleep {
     this.asleep = sleep
     this.animating = true
     this.yawned = false
-    this.z.hide()
+    for (const mark of this.marks) mark.setVisible(false)
     this.player.face(this.player.position.x, this.player.position.y - 1)
     this.player.startWork(sleep ? CHARACTER_CYCLE.lieDown : CHARACTER_CYCLE.wake)
   }
@@ -119,6 +116,22 @@ export class FarmSleep {
     if (!this.asleep && !this.yawned) this.audio.play(SOUND.yawn)
     this.finish(true)
     return true
+  }
+
+  /** Reuse one set of scene images. A restored sleeper needs no timers or previous animation state. */
+  private driftMarks(elapsed: number) {
+    const { x, y, scaleX: scale } = this.mat
+    const cycle = elapsed / BLANKET_BREATH_MS
+    this.marks.forEach((mark, index) => {
+      const t = (cycle + index / this.marks.length) % 1
+      const alpha = Math.min(1, t / SLEEP_MARK.fadeIn, (1 - t) / SLEEP_MARK.fadeOut)
+      const dx = SLEEP_MARK.pillowX + t * SLEEP_MARK.drift + SLEEP_MARK.sway * Math.sin(t * Math.PI * 2)
+      mark
+        .setVisible(!this.bubbles.isOpen)
+        .setPosition(x + dx * scale, y + (SLEEP_MARK.pillowY - t * SLEEP_MARK.rise) * scale)
+        .setScale(scale * (SLEEP_MARK.startScale + t * (SLEEP_MARK.endScale - SLEEP_MARK.startScale)))
+        .setAlpha(alpha)
+    })
   }
 
   update() {
@@ -158,15 +171,7 @@ export class FarmSleep {
         anim.setProgress(1)
         anim.pause()
       }
-      const t = (elapsed % SLEEP_Z_EVERY_MS) / SLEEP_Z_LIFE_MS
-      if (t < 1 && !this.bubbles.isOpen) {
-        this.z.showAt(
-          'z',
-          this.mat.x - camera.scrollX - 18 * scale,
-          this.mat.y - camera.scrollY - (61 + t * SLEEP_Z_RISE_ART_PX) * scale,
-        )
-        this.z.setAlpha(1 - t)
-      } else this.z.hide()
+      this.driftMarks(elapsed)
     }
     const frame = this.covered
       ? 'esteira-cobertor_respirar ' +
