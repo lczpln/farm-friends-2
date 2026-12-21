@@ -31,6 +31,7 @@ export function registerTrailRoomRoute(app: FastifyInstance, deps: TrailRoomRout
     const doc = deps.store.getPlayer(playerId)
     const trail = await deps.trails.trailOf(playerId)
     if (!doc || !trail) return reply.status(HTTP_STATUS.conflict).send({ error: FARM_ROOM_ERROR.noFarm })
+    if (doc.steal.visit) return { onMap: MAP_ID.farm } satisfies OnOtherMapReply
     if (doc.location.mapId !== MAP_ID.trail) {
       const onMap = isMapId(doc.location.mapId) ? doc.location.mapId : MAP_ID.farm
       return { onMap } satisfies OnOtherMapReply

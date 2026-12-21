@@ -12,7 +12,21 @@ import { cropById } from '../items/catalogue'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { tileKey, type PlayerDoc } from '../player/PlayerDoc'
 import { buySeed, harvestPlot, plantSeed, tillPlot, waterPlot, type FarmContext } from '../farming/plots'
-import { canSpare, checkTheft, readTheftNote, receiveStolen, robPlot, THEFT_REFUSAL, type StolenUnit } from './theft'
+import {
+  noteDogAttempt,
+  finishTheftVisit,
+  recoverStolen,
+  blockThefts,
+  theftWait,
+  wasCaught,
+  canSpare,
+  checkTheft,
+  readTheftNote,
+  receiveStolen,
+  robPlot,
+  THEFT_REFUSAL,
+  type StolenUnit,
+} from './theft'
 
 // Past the owner's first days (they are protected for NEWBIE_STEAL_PROTECTION_DAYS from T0).
 const T0 = Date.UTC(2026, 11, 6, 12)
@@ -30,6 +44,12 @@ function player(id: string): PlayerDoc {
 }
 
 /** The owner's farm with a ripe crop on (u, 1) for every crop given, watered all the way. */
+function marked() {
+  const thief = player('ladra')
+  thief.steal.visit = { ownerId: 'dona', farm: 'Sítio dona', caught: false, x: 1, y: 2 }
+  return thief
+}
+
 function ripeFarm(crops: string[], now = LATER, random?: () => number): FarmContext {
   const doc = player('dona')
   doc.wallet.reis = 1000
@@ -56,8 +76,10 @@ describe('crop theft between friends (#191)', () => {
     expect(owners).toMatchObject({ itemId: 'rabanete' })
     expect(unit).toEqual({ itemId: 'rabanete', qty: THEFT.units, quality: (owners as StolenUnit).quality })
 
-    const thief = player('ladra')
-    receiveStolen(thief, unit, LATER)
+    const thief = marked()
+    receiveStolen(thief, unit, LATER, 0, 1, false)
+    expect(countOf(thief.inventory, 'rabanete', unit.quality)).toBe(0)
+    finishTheftVisit(thief)
     expect(countOf(thief.inventory, 'rabanete', unit.quality)).toBe(1)
     // The robbed owner harvests a unit less.
     expect(harvestPlot(robbed, 0, 1)).toMatchObject({ qty: cropById('rabanete')!.units - THEFT.units })
@@ -97,9 +119,9 @@ describe('crop theft between friends (#191)', () => {
     expect(checkTheft(ctx, player('ladra'), 3, 1)).toBe(THEFT_REFUSAL.victimLimit)
     expect(checkTheft({ ...ctx, now: LATER + DAY_MS }, player('ladra'), 3, 1)).toBeNull()
 
-    const thief = player('ladra')
+    const thief = marked()
     const unit = { itemId: 'rabanete', qty: 1, quality: 0 }
-    for (let n = 0; n < THEFT.perThiefDay; n++) receiveStolen(thief, unit, LATER)
+    for (let n = 0; n < THEFT.perThiefDay; n++) receiveStolen(thief, unit, LATER, n, 1, false)
     const fresh = ripeFarm(['rabanete'])
     expect(checkTheft(fresh, thief, 0, 1)).toBe(THEFT_REFUSAL.thiefLimit)
     expect(checkTheft({ ...fresh, now: LATER + DAY_MS }, thief, 0, 1)).toBeNull()
@@ -115,4 +137,76 @@ describe('crop theft between friends (#191)', () => {
     readTheftNote(ctx.doc)
     expect(ctx.doc.steal.robbed).toEqual([])
   })
+})
+
+it('groups attempted thefts separately from real losses on the note', () => {
+  const ctx = ripeFarm(['rabanete'])
+  noteDogAttempt(ctx.doc, 'Lia')
+  noteDogAttempt(ctx.doc, 'Lia')
+  robPlot(ctx, 0, 1, 'Lia', true)
+  expect(ctx.doc.steal.robbed).toEqual([
+    { attempt: true, name: 'Lia', qty: 2 },
+    { itemId: 'rabanete', name: 'Lia', qty: 1 },
+  ])
+  readTheftNote(ctx.doc)
+  expect(ctx.doc.steal.robbed).toEqual([])
+})
+
+it('keeps only the last unit at risk, even after harvest, and recovers it only once', () => {
+  const ctx = ripeFarm(['rabanete', 'rabanete'])
+  const thief = marked()
+  const first = rob(ctx, 0, true) as StolenUnit
+  receiveStolen(thief, first, LATER, 0, 1, true)
+  const last = rob(ctx, 1, true) as StolenUnit
+  receiveStolen(thief, last, LATER, 1, 1, true)
+  expect(countOf(thief.inventory, first.itemId, first.quality)).toBe(1)
+  harvestPlot(ctx, 1, 1)
+  const before = countOf(ctx.doc.inventory, last.itemId, last.quality)
+  expect(recoverStolen(ctx.doc, thief, 'Rosa', LATER)?.recovered).toBe('bag')
+  expect(recoverStolen(ctx.doc, thief, 'Rosa', LATER)).toBeUndefined()
+  expect(countOf(ctx.doc.inventory, last.itemId, last.quality)).toBe(before + 1)
+  expect(ctx.doc.steal.robbed).toEqual([{ name: 'Rosa', itemId: 'rabanete', qty: 1 }])
+  finishTheftVisit(thief)
+  expect(countOf(thief.inventory, first.itemId, first.quality)).toBe(1)
+})
+
+it('keeps the unit reserved if the owner is full, then retries on a matching stack without mail', () => {
+  const owner = player('dona'),
+    thief = marked()
+  const unit = { itemId: 'rabanete', qty: 1, quality: 3 }
+  receiveStolen(thief, unit, LATER, 0, 1, false)
+  fillBag(owner)
+  expect(recoverStolen(owner, thief, 'Rosa', LATER)?.recovered).toBe('full')
+  expect(wasCaught(thief, owner.id, LATER)).toBe(true)
+  expect(owner.mailbox).toEqual([])
+  expect(thief.steal.visit?.last).toMatchObject(unit)
+  owner.inventory[0] = { ...unit }
+  expect(recoverStolen(owner, thief, 'Rosa', LATER)?.recovered).toBe('bag')
+  expect(owner.inventory[0]!.qty).toBe(2)
+})
+
+it('reserves space for the held item on another attempt', () => {
+  const ctx = ripeFarm(['rabanete']),
+    thief = marked()
+  fillBag(thief)
+  thief.inventory.pop()
+  receiveStolen(thief, { itemId: 'cenoura', quality: 0, qty: 1 }, LATER, 1, 1, false)
+  expect(checkTheft(ctx, thief, 0, 1)).toBe(THEFT_REFUSAL.bagFull)
+  finishTheftVisit(thief)
+  expect(countOf(thief.inventory, 'cenoura')).toBe(1)
+})
+
+it('survives a new visit and reload until Brazil midnight, scoped by farm and ahead of the cap', () => {
+  const ctx = ripeFarm(['rabanete']),
+    thief = marked()
+  const midnight = Date.UTC(2026, 11, 17, 3)
+  blockThefts(thief, ctx.doc.id, midnight - 1)
+  finishTheftVisit(thief)
+  const back = JSON.parse(JSON.stringify(thief))
+  expect(theftWait(midnight - 1)).toBe(1)
+  expect(wasCaught(back, 'outra', midnight - 1)).toBe(false)
+  expect(wasCaught(back, ctx.doc.id, midnight)).toBe(false)
+  back.steal.takenToday = { day: Math.floor((midnight - 1 - 3 * 3600000) / DAY_MS), count: THEFT.perThiefDay }
+  expect(checkTheft({ ...ctx, now: midnight - 1 }, back, 0, 1)).toBe(THEFT_REFUSAL.caught)
+  expect(checkTheft({ ...ctx, now: midnight }, back, 0, 1)).toBeNull()
 })

@@ -175,6 +175,7 @@ export class FarmTouch {
         p.bag.owns(o) ||
         p.gifts.owns(o) ||
         p.farmerPin.owns(o) ||
+        p.thefts()?.chase.owns(o) ||
         p.levelUp.owns(o) ||
         p.takenOver.owns(o) ||
         (p.danilo()?.owns(o) ?? false) ||
@@ -193,7 +194,12 @@ export class FarmTouch {
   onTap(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
     const p = this.parts
     if (p.fishing?.ownsTap) return
+    if (!p.pan.consumedGesture && !p.playBlocked() && p.thefts()?.chase.tap(over)) {
+      p.bubbles.close()
+      return
+    }
     if (p.pan.consumedGesture || this.startsOnUi(over)) return
+    p.thefts()?.chase.cancel()
     if (p.finishLookout()) return
     if (p.playBlocked()) return
     // A tap beside the open fan of work areas only closes it (#401).
@@ -215,11 +221,6 @@ export class FarmTouch {
       if (p.map.zones.some((zone) => zone.kind === ZONE_KIND.water && isPointInPolygon(tile.x, tile.y, zone.area))) {
         p.sites.goFishing(vec2(tile.x, tile.y))
       } else this.putToolAway()
-      return
-    }
-    // The owner's tap on a friend in the act catches them (#191), before anything else it could open.
-    if (p.thefts()?.catchAt(tile)) {
-      p.bubbles.close()
       return
     }
     const cell = cellOf(tile.x, tile.y)
@@ -547,7 +548,7 @@ export class FarmTouch {
     const p = this.parts
     if (target.target !== `zone:${ZONE_KIND.plot}`) return this.visitorPieceTarget(target)
     const walk = target.actions.filter((action) => action === ACTION.walk)
-    if (p.thefts()?.canTake(cell.u, cell.v, p.store.doc, p.store.now())) {
+    if (p.thefts()?.canTake(cell.u, cell.v)) {
       const crop = p.crops.imageOn(cell.u, cell.v)
       return { ...target, actions: [...walk, ACTION.steal], outline: { ...target.outline, images: crop ? [crop] : [] } }
     }

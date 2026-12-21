@@ -982,7 +982,7 @@ describe('farm room', () => {
       Object.assign(seats.farmers.get(visit.sessionId)!, cell.stand)
       const steal = () => visit.send(FARM_MSG.steal, { u: cell.u, v: cell.v })
 
-      // Caught in the act: nothing taken.
+      // A distant tap is not a capture. Only when the owner reaches the thief can they interrupt.
       steal()
       expect(await heard.next()).toMatchObject({
         event: THEFT_EVENT.started,
@@ -990,7 +990,21 @@ describe('farm room', () => {
         sessionId: visit.sessionId,
       })
       ownerRoom.send(FARM_MSG.catchThief, { sessionId: visit.sessionId })
+      // Round trip on the owner socket proves the remote catch didn't win.
+      const ticks = inbox<{ clientTime: number }>(ownerRoom, FARM_MSG.time)
+      ownerRoom.send(FARM_MSG.time, { clientTime: 1 })
+      expect(await ticks.next()).toMatchObject({ clientTime: 1 })
+      expect(heard.count).toBe(0)
+      Object.assign(seats.farmers.get(ownerRoom.sessionId)!, cell.stand)
+      ownerRoom.send(FARM_MSG.catchThief, { sessionId: visit.sessionId })
       expect(await heard.next()).toMatchObject({ event: THEFT_EVENT.caught, name: 'Matilde' })
+      expect((await thiefDocs.next()).doc.steal.caughtOn?.[doc.id]).toBeDefined()
+      steal()
+      expect((await thiefHears.next()).event).toBe(THEFT_EVENT.started)
+      expect((await thiefHears.next()).event).toBe(THEFT_EVENT.caught)
+      expect(await thiefHears.next()).toMatchObject({ event: THEFT_EVENT.refused, refusal: 'theft-caught' })
+      // Simulate the next day for the remaining interaction checks.
+      delete store.getPlayer(thief.id)!.steal.caughtOn
 
       // A walk that says "moving" a beat after it stopped breaks nothing; a step does.
       steal()
@@ -1010,7 +1024,8 @@ describe('farm room', () => {
       // Full care and the dice's 0: the stars the owner would have harvested.
       expect(await heard.next()).toMatchObject({ event: THEFT_EVENT.done, itemId: 'rabanete', quality: 3 })
       expect(Date.now() - startedAt).toBeGreaterThanOrEqual(3_000 - 50)
-      expect(countOf(store.getPlayer(thief.id)!.inventory, 'rabanete', 3)).toBe(1)
+      expect(countOf(store.getPlayer(thief.id)!.inventory, 'rabanete', 3)).toBe(0)
+      expect(store.getPlayer(thief.id)!.steal.visit?.last).toMatchObject({ itemId: 'rabanete', quality: 3 })
       expect((await thiefDocs.next()).doc.steal.takenToday.count).toBe(1)
       expect(doc.tiles[key]!.crop!.stolen).toBe(1)
       // The owner was here: Danilo has nothing to tell.
@@ -1021,6 +1036,15 @@ describe('farm room', () => {
       let told = await thiefHears.next()
       while (told.event !== THEFT_EVENT.refused) told = await thiefHears.next()
       expect(told.refusal).toBe('theft-nothing-to-spare')
+      ownerRoom.send(FARM_MSG.catchThief, { sessionId: visit.sessionId })
+      expect(await heard.next()).toMatchObject({
+        event: THEFT_EVENT.caught,
+        recovered: 'bag',
+        itemId: 'rabanete',
+        quality: 3,
+      })
+      expect(countOf(doc.inventory, 'rabanete', 3)).toBe(1)
+      expect(store.getPlayer(thief.id)!.steal.visit?.last).toBeUndefined()
       await visit.leave()
       await ownerRoom.leave()
     },
@@ -2685,8 +2709,19 @@ describe('village rooms', () => {
 
       // Walked in to the entrance, the gate is out of reach: refused, and the guest stays.
       await walkTo(entrance.y)
+      const visitor = store.getPlayer(guest.id)!
+      visitor.steal.visit = {
+        ownerId: host.id,
+        farm: 'Sítio da Iara',
+        x: entrance.x,
+        y: entrance.y,
+        caught: false,
+        last: { itemId: 'rabanete', qty: 1, quality: 3, u: 1, v: 1, reported: false },
+      }
       visit.send(TRAVEL_MSG.travel, { door: 'porteira' })
       expect(await trips.next()).toEqual({ door: 'porteira', mapId: null })
+      expect(countOf(visitor.inventory, 'rabanete', 3)).toBe(0)
+      expect(visitor.steal.visit?.last?.qty).toBe(1)
       // Walked back to the gate (steps at walking pace), the door takes them back to the trail, in front of this
       // farm's gate (#337), not to the village.
       const gate = gateOf(world.map)
@@ -2698,6 +2733,8 @@ describe('village rooms', () => {
       visit.send(TRAVEL_MSG.travel, { door: 'porteira' })
       expect(await trips.next()).toEqual({ door: 'porteira', mapId: MAP_ID.trail })
       await visit.leave()
+      expect(countOf(visitor.inventory, 'rabanete', 3)).toBe(1)
+      expect(visitor.steal.visit).toBeUndefined()
       expect(store.getPlayer(guest.id)!.location).toEqual({
         mapId: MAP_ID.trail,
         x: 0,

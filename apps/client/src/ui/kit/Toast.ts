@@ -15,6 +15,8 @@ export class Toast {
   private readonly frame: CutPaper
   private readonly panel: CutPaper
   private readonly text: Phaser.GameObjects.BitmapText
+  private readonly clock: Phaser.GameObjects.Image
+  private readonly duration: Phaser.GameObjects.BitmapText
   private readonly icon: Phaser.GameObjects.Image
   private hideTimer?: Phaser.Time.TimerEvent
 
@@ -28,6 +30,12 @@ export class Toast {
     this.frame = new CutPaper(scene, NOTICE_SCENE.frame, FEEL.toastCorner, depth)
     this.panel = new CutPaper(scene, NOTICE_SCENE.strip, FEEL.toastCorner, depth)
     this.text = addScreenText(scene, LABEL_FONT_KEY).setDepth(depth + 1)
+    this.duration = addScreenText(scene, LABEL_FONT_KEY).setDepth(depth + 1)
+    this.clock = scene.add
+      .image(0, 0, ICONS_KEY)
+      .setOrigin(0, 0.5)
+      .setScrollFactor(0)
+      .setDepth(depth + 1)
     this.icon = scene.add
       .image(0, 0, ICONS_KEY)
       .setOrigin(0, 0)
@@ -37,7 +45,8 @@ export class Toast {
   }
 
   get shownText(): string | null {
-    return this.panel.visible ? this.text.text : null
+    if (!this.panel.visible) return null
+    return this.text.text + (this.clock.visible ? ' ' + this.duration.text : '')
   }
 
   /** The shown notice's paper on the screen (scripted checks keep it inside the column). */
@@ -60,6 +69,12 @@ export class Toast {
     const height = this.text.setText(message).height + FEEL.toastPadding * 2
     this.text.setText(previous)
     if (this.top + height + TAKE_OVER.border * 2 <= bottom) this.show(message, iconId)
+  }
+
+  /** Keep the retry time together on its own line, with the action icon still at the right. */
+  showCooldown(message: string, duration: string, iconId: string): void {
+    this.present(message, iconId, message, duration)
+    this.hideTimer = this.scene.time.delayedCall(FEEL.toastMs, () => this.hide())
   }
 
   /** Shows a notice that fades by itself after `durationMs`. */
@@ -102,12 +117,21 @@ export class Toast {
     return iconWidth
   }
 
-  private present(message: string, iconId?: string, widest: string = message): void {
+  private present(message: string, iconId?: string, widest: string = message, duration?: string): void {
     const { toastPadding: padding } = FEEL
     const border = TAKE_OVER.border
     const top = this.top + border
     const iconWidth = this.wrap(iconId)
-    const textWidth = this.text.setText(widest).width
+    let textWidth = this.text.setText(widest).width
+    let clockX = 0
+    if (duration) {
+      const prefix = 'Tente em'
+      clockX = this.text.setText(prefix).width + PAPER_LABEL.iconGap
+      this.clock.setFrame(iconFrame(this.scene, DURATION_ICON)).setDisplaySize(this.text.height, this.text.height)
+      this.duration.setText(duration)
+      textWidth = Math.max(textWidth, clockX + this.clock.displayWidth + PAPER_LABEL.iconGap + this.duration.width)
+      message += '\n' + prefix
+    }
     this.text.setText(message)
     if (iconId) this.icon.setFrame(iconFrame(this.scene, iconId))
     const width = padding * 2 + textWidth + iconWidth
@@ -122,6 +146,11 @@ export class Toast {
       Math.round(top + (height - PAPER_LABEL.iconSize) / 2),
     )
     this.setVisible(true, iconId !== undefined)
+    if (duration) {
+      const y = this.text.y + this.text.height - this.duration.height
+      this.clock.setPosition(this.text.x + clockX, y + this.duration.height / 2).setVisible(true)
+      this.duration.setPosition(this.clock.x + this.clock.displayWidth + PAPER_LABEL.iconGap, y).setVisible(true)
+    }
     const parts = this.parts()
     this.scene.tweens.killTweensOf(parts)
     for (const part of parts) part.setAlpha(0)
@@ -131,7 +160,7 @@ export class Toast {
   }
 
   private parts(): (Phaser.GameObjects.BitmapText | Phaser.GameObjects.Image)[] {
-    return [...this.frame.parts, ...this.panel.parts, this.text, this.icon]
+    return [...this.frame.parts, ...this.panel.parts, this.text, this.icon, this.clock, this.duration]
   }
 
   private setVisible(visible: boolean, withIcon = visible): void {
@@ -139,5 +168,7 @@ export class Toast {
     this.panel.setVisible(visible)
     this.text.setVisible(visible)
     this.icon.setVisible(visible && withIcon)
+    this.clock.setVisible(false)
+    this.duration.setVisible(false)
   }
 }

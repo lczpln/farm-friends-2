@@ -26,6 +26,7 @@ import {
   MAP_SPAWN,
   FOOTPRINT_HALF_SIZE_TILES,
   visitorEntry,
+  isLineClear,
   doorCentre,
   FARM_MAP_FILE,
   fieldZoneOrigin,
@@ -309,7 +310,7 @@ export class FarmScene extends Phaser.Scene {
     const loading = this.loading
     // The gate on the trail names the farm; otherwise one's own (or a dev build's `?visitar=`).
     const request = this.entry.visit ? { visit: this.entry.visit } : devFarmRequest(window.location.search)
-    const visit = request.visit ?? ''
+    let visit = request.visit ?? ''
     let session: FarmSession
     let room: Room
     try {
@@ -320,6 +321,7 @@ export class FarmScene extends Phaser.Scene {
         return
       }
       loading.reached('joined')
+      visit = joined.resumeVisit ?? visit
       room = joined.room
       this.sky = new SkyWatch(room, DEBUG_SKY)
       this.loadFarmMap(joined.farmMap ?? FARM_MAP_FILE.plain)
@@ -351,7 +353,8 @@ export class FarmScene extends Phaser.Scene {
     const laid = withLayout(this.map, layout)
     this.map = { ...laid, pieces: laid.pieces.map((piece) => ({ ...piece })) }
     // A visitor comes in just inside the farm's gate, where the server seats them.
-    const start = visit ? this.visitorStart() : session.store.doc.location
+    const resumed = visit && session.store.doc.steal.visit
+    const start = visit ? resumed || this.visitorStart() : session.store.doc.location
     this.build(session, worldBoundsOf(this.map), start)
     this.connection = new ConnectionWatch(
       this,
@@ -367,7 +370,7 @@ export class FarmScene extends Phaser.Scene {
         // A visitor reads whose farm this is on the same card as one's own farm's name, gone after a moment (#168 critic).
         if (session.visitedFarm !== null) showNameCard(this, `${CONNECTION_TEXT.visiting} ${session.visitedFarm}`)
         else if (this.entry.arrived) showNameCard(this, this.store.doc.farm.name)
-        if (visit && !this.waitingAtGate) this.comeInThroughGate()
+        if (visit && !resumed && !this.waitingAtGate) this.comeInThroughGate()
         this.mapIn = true
         this.danilo?.allowNotes((reis) => this.ui.hud.previewPayment(reis))
         this.ui.hud.arrived()
@@ -642,6 +645,16 @@ export class FarmScene extends Phaser.Scene {
     })
     this.thefts = this.room
       ? new FarmThefts({
+          doghouse: this.repairPieces.imageOf('casinha'),
+          position: () => this.player.position,
+          walk: (x, y) => this.walkTo(x, y),
+          walking: () => this.player.isWalkingPath,
+          clear: (a, b) => isLineClear(this.map.collision, a, b),
+          stop: () => {
+            this.walker.cancelArrival()
+            this.player.stopPath()
+          },
+          blocked: () => this.playBlocked || this.currentArea !== MAP_ID.farm || !!this.fishing?.ownsTap,
           scene: this,
           room: this.room,
           owner: session.canWork,
@@ -650,7 +663,8 @@ export class FarmScene extends Phaser.Scene {
           toast: this.ui.toast,
           feedback: this.feedback,
           toScreen: (world) => this.space.toScreen(world),
-          footOf: (sessionId) => this.remoteFarmers?.footOf(sessionId),
+          footOf: (sessionId) =>
+            sessionId === this.room?.sessionId ? this.player.sprite : this.remoteFarmers?.footOf(sessionId),
           dust: (at) => {
             const tile = worldToTile(at.x, at.y, { x: 0, y: 0 })
             this.workEffects.playAtPoint(EFFECT.dust, tile.x, tile.y)
@@ -740,6 +754,7 @@ export class FarmScene extends Phaser.Scene {
       fishing: () => this.fishing,
       blocked: () => this.playBlocked,
       onWalkStart: () => {
+        this.thefts?.chase.cancel()
         this.work.clear()
         this.clearing.stop()
         this.fishing?.cancel()

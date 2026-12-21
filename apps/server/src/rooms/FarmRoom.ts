@@ -90,10 +90,19 @@ import {
   type GameMap,
   visitorEntry,
   checkTheft,
+  noteDogAttempt,
+  recoverStolen,
+  blockThefts,
+  theftWait,
+  wasCaught,
+  THEFT,
+  isLineClear,
+  type TheftNotice,
   receiveStolen,
   thiefHasRoom,
   theftsLeft,
   victimRefusal,
+  THEFT_EVENT,
   THEFT_REFUSAL,
   type CommandOutcome,
   type StealRequest,
@@ -225,8 +234,15 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     later: (run, ms) => this.clock.setTimeout(run, ms),
     refusal: (sessionId, u, v) => this.theftRefusal(sessionId, u, v),
     take: (sessionId, u, v) => this.takeUnit(sessionId, u, v),
-    broadcast: (notice) => this.broadcast(FARM_MSG.theft, notice),
-    tell: (sessionId, notice) => this.clientOf(sessionId)?.send(FARM_MSG.theft, notice),
+    broadcast: (notice) => {
+      this.markTheft(notice)
+      this.broadcast(
+        FARM_MSG.theft,
+        notice.event === THEFT_EVENT.caught ? { ...notice, waitMs: theftWait(this.deps.now()) } : notice,
+      )
+    },
+    tell: (sessionId, notice) =>
+      this.clientOf(sessionId)?.send(FARM_MSG.theft, { ...notice, waitMs: theftWait(this.deps.now()) }),
   })
   /** Where his round can stop on this map: the shipping box and the mailbox (#289), when the map has them. */
   private daniloStops: Partial<Record<DaniloStop['kind'], DaniloStop>> = {}
@@ -326,7 +342,24 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       this.dropOtherOwnerSeats(client)
     }
 
-    const spawn = owner ? doc.location : this.visitorSpawn()
+    const visit = !owner && doc.steal.visit?.ownerId === this.ownerId ? doc.steal.visit : undefined
+    if (!owner) {
+      for (const other of this.clients) {
+        if (client === other || other.userData?.auth.playerId !== auth.playerId) continue
+        other.userData.replaced = true
+        this.thefts.left(other.sessionId)
+        other.leave(FARM_CLOSE.replaced)
+      }
+    }
+    const spawn = owner
+      ? doc.location
+      : visit && !this.collision.isSquareBlocked(visit.x, visit.y, FOOTPRINT_HALF_SIZE_TILES)
+        ? visit
+        : this.visitorSpawn()
+    if (visit) {
+      visit.x = spawn.x
+      visit.y = spawn.y
+    }
     seatOpened(this.deps, auth.playerId)
     client.userData = {
       auth,
@@ -356,6 +389,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
         moving: false,
       }),
     )
+    if (visit) this.state.thieves.set(client.sessionId, !!visit.last && !visit.caught)
     this.sendDoc(client, doc, true)
     if (!owner) this.tellOwner(this.state.arrumando ? VISITOR_EVENT.waiting : VISITOR_EVENT.arrived, auth.name)
   }
@@ -417,6 +451,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       this.deps.store.markPlayerDirty(this.ownerId)
     }
     this.thefts.left(client.sessionId)
+    this.state.thieves.delete(client.sessionId)
     this.state.farmers.delete(client.sessionId)
     if (farmer && !farmer.owner) this.tellOwner(VISITOR_EVENT.left, farmer.name)
     if (client.userData) seatClosed(this.deps, client.userData.auth.playerId)
@@ -475,7 +510,17 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       }
       return
     }
-    if (result === 'moved') this.thefts.moved(client.sessionId, farmer)
+    if (result === 'moved') {
+      this.thefts.moved(client.sessionId, farmer)
+      const doc =
+        this.state.thieves.has(client.sessionId) && !farmer.owner ? this.thiefDoc(client.sessionId) : undefined
+      const visit = doc?.steal.visit
+      if (doc && visit && visit.ownerId === this.ownerId) {
+        visit.x = farmer.x
+        visit.y = farmer.y
+        this.deps.store.markPlayerDirty(doc.id)
+      }
+    }
   }
 
   private async knock(client: FarmClient, message: unknown): Promise<void> {
@@ -566,12 +611,16 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   /** The gate takes owners and visitors to different positions on the trail (#337). */
   private onTravel(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    if (isInteriorMap(farmer?.area)) return
+    if (isInteriorMap(farmer?.area) || client.userData?.replaced) return
     const visiting = farmer !== undefined && !farmer.owner ? this.state.farmName : undefined
     const reply = answerTravel(this.deps.store, this.deps.maps, this.map, client.userData, farmer, message, {
       visiting,
     })
     if (farmer?.owner && !client.userData?.replaced && client.userData?.traveled) this.state.arrumando = false
+    if (reply?.mapId && farmer && !farmer.owner) {
+      this.thefts.left(client.sessionId)
+      this.state.thieves.delete(client.sessionId)
+    }
     if (reply) client.send(TRAVEL_MSG.traveled, reply)
   }
 
@@ -823,26 +872,102 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
 
   // --- Thefts between friends (#191) --------------------------------------------------------------------------------
 
+  /** The public mark survives the progress bar. Only an accepted attempt creates a visit ledger. */
+  private markTheft(notice: TheftNotice): void {
+    const farmer = this.state.farmers.get(notice.sessionId)
+    if (!farmer || farmer.owner) return
+    const thief = this.deps.store.getPlayer(farmer.playerId)
+    if (!thief) return
+    if (notice.event === THEFT_EVENT.started) {
+      thief.steal.visit ??= {
+        ownerId: this.ownerId,
+        farm: this.state.farmName,
+        x: farmer.x,
+        y: farmer.y,
+        caught: false,
+      }
+      if (this.farm.doc.repairs.casinha && !this.ownerClient()) {
+        noteDogAttempt(this.farm.doc, notice.name)
+        this.deps.store.markPlayerDirty(this.ownerId)
+      }
+    }
+    const visit = thief.steal.visit
+    if (!visit || visit.ownerId !== this.ownerId) return
+    if (notice.event === THEFT_EVENT.caught) {
+      visit.caught = true
+      blockThefts(thief, this.ownerId, this.deps.now())
+      const client = this.clientOf(notice.sessionId)
+      if (client) this.sendDoc(client, thief)
+    }
+    this.state.thieves.set(notice.sessionId, notice.event === THEFT_EVENT.started || (!!visit.last && !visit.caught))
+    this.deps.store.markPlayerDirty(thief.id)
+  }
+
   /** A visiting friend starts taking from a ripe plot; the owner never steals from themselves. */
   private onSteal(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    if (!farmer || farmer.owner || this.state.arrumando || !isStealRequest(message)) return
+    if (
+      !farmer ||
+      farmer.owner ||
+      farmer.area !== MAP_ID.farm ||
+      client.userData?.traveled ||
+      client.userData?.replaced ||
+      this.state.arrumando ||
+      !isStealRequest(message)
+    )
+      return
     this.thefts.start(client.sessionId, farmer.name, farmer, message.u, message.v)
   }
 
-  /** The owner tapped a thief in the act: the bar breaks and nothing is taken. */
+  /** The owner reached a marked visitor. Interrupt the current bar or return the latest unit, never both. */
   private onCatchThief(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     if (!farmer?.owner || farmer.area !== MAP_ID.farm || client.userData?.replaced || !isCatchThiefRequest(message))
       return
-    this.thefts.caught(message.sessionId)
+    const target = this.state.farmers.get(message.sessionId)
+    if (
+      client.userData?.traveled ||
+      !target ||
+      target.owner ||
+      target.area !== MAP_ID.farm ||
+      !this.state.thieves.get(message.sessionId) ||
+      Math.hypot(target.x - farmer.x, target.y - farmer.y) > THEFT.catchTiles ||
+      !isLineClear(this.collision, farmer, target)
+    )
+      return
+    if (this.thefts.caught(message.sessionId)) return
+    const thief = this.thiefDoc(message.sessionId)
+    if (!thief) return
+    const result = recoverStolen(this.farm.doc, thief, target.name, this.deps.now())
+    if (!result) return
+    if (result.recovered === 'bag') this.state.thieves.set(message.sessionId, false)
+    this.deps.store.markPlayerDirty(thief.id)
+    this.deps.store.markPlayerDirty(this.ownerId)
+    if (result.recovered === 'bag') this.sendDoc(client, this.farm.doc)
+    const visitor = this.clientOf(message.sessionId)
+    if (visitor) this.sendDoc(visitor, thief)
+    const { u, v, itemId, quality } = result.held
+    this.broadcast(FARM_MSG.theft, {
+      event: THEFT_EVENT.caught,
+      sessionId: message.sessionId,
+      name: target.name,
+      u,
+      v,
+      itemId,
+      quality,
+      recovered: result.recovered,
+      qty: result.held.qty,
+      waitMs: theftWait(this.deps.now()),
+    } satisfies TheftNotice)
   }
 
   /** Why this visitor may not start taking from (u, v): where they stand, then the theft rules on both docs. */
   private theftRefusal(sessionId: string, u: number, v: number): string | null {
     const farmer = this.state.farmers.get(sessionId)
     const thief = this.thiefDoc(sessionId)
-    if (!farmer || !thief) return THEFT_REFUSAL.notRipe
+    if (!farmer || !thief || (thief.steal.visit && thief.steal.visit.ownerId !== this.ownerId))
+      return THEFT_REFUSAL.notRipe
+    if (wasCaught(thief, this.ownerId, this.deps.now())) return THEFT_REFUSAL.caught
     const reach = checkPlace(this.map, farmer, { type: FARM_COMMAND.harvest, u, v }, POSITION_SLACK_TILES)
     return reach ?? checkTheft(farmContext(this.farm, this.deps.now()), thief, u, v)
   }
@@ -855,18 +980,19 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const now = this.deps.now()
     const thief = this.thiefDoc(sessionId)
     const name = this.state.farmers.get(sessionId)?.name
-    if (!thief || !name) return THEFT_REFUSAL.notRipe
+    if (!thief || !name || thief.steal.visit?.ownerId !== this.ownerId) return THEFT_REFUSAL.notRipe
     if (theftsLeft(thief, now) === 0) return THEFT_REFUSAL.thiefLimit
     // The thief's Bolsa may have filled while the bar ran (a gift came): then nothing is taken.
     if (!thiefHasRoom(farmContext(this.farm, now), thief, u, v)) return THEFT_REFUSAL.bagFull
     const outcome = this.apply({ type: FARM_COMMAND.robbed, u, v, thief: name, away: !this.ownerClient() })
     if (outcome.refusal || !outcome.stolen) return outcome.refusal ?? THEFT_REFUSAL.notRipe
-    receiveStolen(thief, outcome.stolen, now)
+    receiveStolen(thief, outcome.stolen, now, u, v, !this.ownerClient())
     this.deps.store.markPlayerDirty(thief.id)
     const client = this.clientOf(sessionId)
     if (client) this.sendDoc(client, thief)
     this.refreshPlot(u, v)
     this.state.robbable = victimRefusal(this.farm.doc, now) === null
+    this.state.theftLimit = victimRefusal(this.farm.doc, now) === THEFT_REFUSAL.victimLimit
     return outcome.stolen
   }
 
@@ -1110,6 +1236,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     applyTilesToGround(this.farm.ground, this.farm.doc, now)
     for (const key of Object.keys(this.farm.doc.tiles)) this.setPlot(key, now)
     this.state.robbable = victimRefusal(this.farm.doc, now) === null
+    this.state.theftLimit = victimRefusal(this.farm.doc, now) === THEFT_REFUSAL.victimLimit
     // Twigs fall again and stumps grow back with time, the map's own stumps too (#149); planted seeds grow (#150).
     let grownChanged = false
     for (const id of wildIdsTimeChanges(this.farm.doc, this.world.wilds)) {

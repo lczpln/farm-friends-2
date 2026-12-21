@@ -9,17 +9,18 @@ import { fitsIn, moveStack, type ItemUnits } from './inventory'
  * and does nothing at all when they do not fit (no energy spent, nothing broken, nothing paid).
  */
 export function fitsInBag(doc: PlayerDoc, add: readonly ItemUnits[], remove: readonly ItemUnits[] = []): boolean {
-  return fitsIn(doc.inventory, INVENTORY.bagSlots, add, remove)
+  const held = doc.steal.visit?.last
+  return fitsIn(doc.inventory, INVENTORY.bagSlots, held ? [...add, held] : add, remove)
 }
 
 /** Whether the Bolsa has every slot taken (the HUD's red pip). */
 export function isBagFull(doc: PlayerDoc): boolean {
-  return doc.inventory.length >= INVENTORY.bagSlots
+  return !hasFreeBagSlot(doc)
 }
 
 /** Whether the Bolsa has a free slot: what casting the rod asks, since the fish and its stars are not known yet. */
 export function hasFreeBagSlot(doc: PlayerDoc): boolean {
-  return doc.inventory.length < INVENTORY.bagSlots
+  return doc.steal.visit?.last ? fitsInBag(doc, [UNPICKED_ITEM]) : doc.inventory.length < INVENTORY.bagSlots
 }
 
 /** Moves the Bolsa's stack at `index` into the Baú; returns the units moved (0 = the Baú has no room for it). */

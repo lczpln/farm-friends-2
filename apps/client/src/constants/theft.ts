@@ -68,15 +68,17 @@ export const THEFT_FEEL = {
   thiefHeadAbove: atDensity(28),
 } as const
 
-/** The owner's tap catches a thief this close (tiles) to where they stand or to the plot they take from. */
-export const CATCH_REACH_TILES = 1.2
-
-/** The 'Pegar' icon: a hand pulling up a sprout. */
+/** The 'Pegar' icon: a masked face. */
 export const THEFT_ICON = 'mao-pegar'
 
 export const THEFT_TEXT = {
   /** To the thief, caught. */
   caughtThief: 'Pego no flagra!',
+  recovered: (qty: number, name: string) => 'Você recuperou ' + qty + 'x ' + name.toLowerCase() + '!',
+  missed: 'Limite diário de roubos.',
+  farmLimit: 'Esta horta atingiu o limite diário.',
+  dogAlert: (name: string) => name + ' está tentando roubar sua horta!',
+  attemptVerb: 'tentou',
   /** To the owner, who caught them. */
   caughtOwner: (name: string) => `Você pegou ${name}!`,
   /** Danilo's note line for a theft while the owner was away: the name, this, the crop's icon and its count. */
