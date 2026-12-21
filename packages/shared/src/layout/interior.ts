@@ -4,6 +4,7 @@ import { isMachineId } from '../constants/machines'
 import { FARM_REFUSAL } from '../farming/plots'
 import type { Vec2 } from '../iso/vector'
 import type { GameMap } from '../maps/GameMap'
+import { barnSize, barnStations } from '../barn/room'
 import { coopStations, roomSize } from '../coop/room'
 import { INTERIOR_MAP, MAP_SPAWN } from '../maps/mapIds'
 import { reachableCells, reachesNear } from '../pathfinding/reachable'
@@ -25,7 +26,11 @@ export function roomCollision(room: GameMap, yard: GameMap, layout: FarmLayout) 
   for (const polygon of room.blockers) grid.blockPolygon(polygon)
   for (const piece of [
     ...room.pieces,
-    ...roomMachines(yard, layout, roomSize(room) ? INTERIOR_MAP.coop : INTERIOR_MAP.house),
+    ...roomMachines(
+      yard,
+      layout,
+      barnSize(room) ? INTERIOR_MAP.barn : roomSize(room) ? INTERIOR_MAP.coop : INTERIOR_MAP.house,
+    ),
   ])
     if (piece.footprint.length) grid.blockPolygon(piece.footprint)
   return grid
@@ -46,6 +51,7 @@ export function checkInteriorPlacement(farm: PlacementFarm, ref: MoveRef, positi
   if (cells.some((c) => c.u < 0 || c.v < 0 || c.u >= room.widthTiles || c.v >= room.heightTiles))
     return FARM_REFUSAL.spotTaken
   if (
+    (area === INTERIOR_MAP.barn && overlaps({ u: door.x - 1, v: Math.floor(door.y) })) ||
     overlaps({ u: Math.floor(door.x), v: Math.floor(door.y) }) ||
     room.doors.some((d) => cellsUnder(d.area).some(overlaps))
   )
@@ -63,13 +69,16 @@ export function checkInteriorPlacement(farm: PlacementFarm, ref: MoveRef, positi
     if (grid.isSquareBlocked(player.x, player.y, FOOTPRINT_HALF_SIZE_TILES)) return FARM_REFUSAL.spotTaken
     if (!reachesNear(grid, reached, player, 0.25)) return FARM_REFUSAL.cutsPath
   }
+  const barn = barnSize(room)
   const size = roomSize(room)
   if (
-    size
-      ? coopStations(size).some(
-          ({ nest, feeder }) => !reachesNear(grid, reached, nest, 1.5) || !reachesNear(grid, reached, feeder, 1.5),
-        )
-      : !reachesNear(grid, reached, BED_SIDE, 0.5)
+    barn
+      ? barnStations(barn).some(({ approach }) => !reachesNear(grid, reached, approach, 0.25))
+      : size
+        ? coopStations(size).some(
+            ({ nest, feeder }) => !reachesNear(grid, reached, nest, 1.5) || !reachesNear(grid, reached, feeder, 1.5),
+          )
+        : !reachesNear(grid, reached, BED_SIDE, 0.5)
   )
     return FARM_REFUSAL.cutsPath
   if (pieces.some((p) => !reachesNear(grid, reached, p.position, 1))) return FARM_REFUSAL.cutsPath

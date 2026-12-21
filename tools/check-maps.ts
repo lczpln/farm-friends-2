@@ -22,6 +22,7 @@ import {
   MAP_ID,
   MAP_SPAWN,
   COOP_FILES,
+  BARN_FILES,
   MINE_MAP_FILES,
   MINE_ZONE,
   type Ground,
@@ -90,14 +91,14 @@ for (const [id, map] of maps) {
     for (const file of files) {
       const target = maps.get(file)
       if (!target) problems.push(`${id}: door "${door.name}" leads to unknown map "${file}"`)
-      // The return point moves with the completed building. Every coop still needs its own entry point.
+      // The return point moves with the completed building. Every barn or coop still needs its own entry point.
       else if (
         door.targetMap === MAP_ID.farm &&
-        door.targetSpawn === MAP_SPAWN.farmFromCoop &&
-        Object.values(COOP_FILES).some((file) => file === id)
+        ((door.targetSpawn === MAP_SPAWN.farmFromBarn && Object.values(BARN_FILES).some((file) => file === id)) ||
+          (door.targetSpawn === MAP_SPAWN.farmFromCoop && Object.values(COOP_FILES).some((file) => file === id)))
       ) {
         if (!door.interior || door.private || !map.spawns.has(MAP_SPAWN.houseFromFarm))
-          problems.push(id + ': missing shared coop passage')
+          problems.push(id + ': missing shared passage')
       } else if (!target.spawns.has(door.targetSpawn)) {
         problems.push(`${id}: door "${door.name}" leads to unknown spawn "${door.targetSpawn}" in "${file}"`)
       }

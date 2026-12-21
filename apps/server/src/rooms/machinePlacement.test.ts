@@ -1,6 +1,8 @@
 import {
   addItem,
   COOP_SIZES,
+  BARN_SIZES,
+  barnStations,
   coopStations,
   checkPlace,
   roomMachines,
@@ -140,4 +142,36 @@ it('checks the silo and the selected grinder on the farm, even with a second gri
   const mill = { type: 'moer', item: 'capim', placed: 2 } as const
   expect(checkPlace(yard, { x: 8, y: 1 }, mill)).toBe(PLACE_REFUSAL.tooFar)
   expect(checkPlace(yard, { x: 16, y: 1 }, mill)).toBeNull()
+})
+
+it.each(BARN_SIZES)('keeps both door tiles, troughs and milking spots clear in a barn of %i', async (size) => {
+  const farm = inside()
+  const room = (await loadWorldMaps(worlds.byFile('farm').map)).barns[size]
+  farm.interior = room
+  const door = room.spawns.get('da-porta')!
+  farm.doc.location = { mapId: INTERIOR_MAP.barn, ...door }
+  for (const x of [door.x - 0.5, door.x + 0.5])
+    for (const y of [door.y, door.y + 1]) expect(placeDecoration(farm, 'prensa', { x, y })).toBe(FARM_REFUSAL.nearGate)
+  const stations = barnStations(size)
+  for (const [stall, { feeder, approach }] of stations.entries()) {
+    expect(placeDecoration(farm, 'prensa', feeder)).toBe(FARM_REFUSAL.spotTaken)
+    expect(placeDecoration(farm, 'prensa', approach)).toBe(FARM_REFUSAL.cutsPath)
+    const animals = [{ id: 42, stall }]
+    for (const cmd of [
+      { type: 'ordenhar', animal: 42 },
+      { type: 'alimentar', target: { barn: 42 } },
+    ] as const) {
+      expect(checkPlace(room, approach, cmd, 0, undefined, undefined, [], animals)).toBeNull()
+      expect(checkPlace(interior, approach, cmd, 0, undefined, undefined, [], animals)).toBe(PLACE_REFUSAL.tooFar)
+      expect(checkPlace(room, { x: room.widthTiles - 0.5, y: door.y }, cmd, 0, undefined, undefined, [], animals)).toBe(
+        PLACE_REFUSAL.tooFar,
+      )
+    }
+  }
+  const at = { x: 0.5, y: door.y }
+  expect(placeDecoration(farm, 'prensa', at)).toBeNull()
+  const layout = JSON.parse(JSON.stringify(farm.doc.layout))
+  expect(roomCollision(room, farm.wilds.map!, layout).isBlockedAt(at.x, at.y)).toBe(true)
+  expect(roomMachines(farm.wilds.map!, layout, INTERIOR_MAP.coop)).toHaveLength(0)
+  expect(roomMachines(farm.wilds.map!, layout, INTERIOR_MAP.barn)).toHaveLength(1)
 })

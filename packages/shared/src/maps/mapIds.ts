@@ -2,9 +2,9 @@ import type { Biome } from '../account/biomes'
 
 /** The game's maps (file names in maps/ without .tmj) and the spawns their doors lead to. */
 export const MAP_ID = { farm: 'farm', village: 'vila', mine: 'mina', trail: 'trilha' } as const
-export const INTERIOR_MAP = { house: 'casa-quarto',coop:'galinheiro' } as const
+export const INTERIOR_MAP = { house: 'casa-quarto',coop:'galinheiro',barn:'celeiro' } as const
 export type InteriorId = (typeof INTERIOR_MAP)[keyof typeof INTERIOR_MAP]
-export function isInteriorMap(id:unknown):id is InteriorId{return id===INTERIOR_MAP.house||id===INTERIOR_MAP.coop}
+export function isInteriorMap(id:unknown):id is InteriorId{return id===INTERIOR_MAP.house||id===INTERIOR_MAP.coop||id===INTERIOR_MAP.barn}
 export type MapId = InteriorId | (typeof MAP_ID)[keyof typeof MAP_ID]
 
 /**
@@ -32,7 +32,7 @@ export function isFarmMapFile(value: unknown): value is FarmMapFile {
 
 /** Named spawns: where a door between the farm and the village puts the player. */
 export const MAP_SPAWN = {
-  farmFromCoop:'do-galinheiro',farmFromHouse: 'da-casa',
+  farmFromBarn:'do-celeiro',farmFromCoop:'do-galinheiro',farmFromHouse: 'da-casa',
   houseFromFarm: 'da-porta',
   /** On the farm: at its gate, coming back from the village. */
   farmFromVillage: 'da-vila',

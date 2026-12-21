@@ -1255,6 +1255,7 @@ export class FarmScene extends Phaser.Scene {
     return (
       this.bench?.open ||
       this.interior?.busy ||
+      this.interior?.coop.milking ||
       this.repairPieces?.site?.busy ||
       this.waitingAtGate ||
       !!this.mover?.active ||
