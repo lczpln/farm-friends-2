@@ -82,6 +82,9 @@ export function isOnOtherMapReply(value: unknown): value is OnOtherMapReply {
 
 /** The village's people (stage 4): talking to one and trading at Tia Lurdinha's stall. */
 export const VILLAGE_MSG = {
+  landmarksReady: 'landmarks-ready',
+  restorations: 'restorations',
+  bell: 'bell',
   /** client -> server: talk to this NPC (the player walked up to them). */
   talk: 'npc-talk',
   /** server -> client: what they said, or why not. */

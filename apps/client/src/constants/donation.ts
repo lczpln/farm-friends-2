@@ -112,3 +112,20 @@ export const GOLDEN_BOOK_FEEL = {
   /** Draw order above the donation paper's (its buttons are +2). */
   overPaper: 3,
 } as const
+
+export const LANDMARKS = {
+  capela: { frame: 'capela_restaurada', toast: 'A capela foi restaurada!' },
+  torre: { frame: 'torre_restaurada', toast: 'A torre do sino foi restaurada!' },
+  coreto: { frame: 'coreto_restaurado', toast: 'O coreto foi restaurado!' },
+} as const satisfies Record<VillageGoalId, { frame: string; toast: string }>
+
+export const RESTORATION = {
+  bell: 'sino',
+  jingle: 'jingle_conserto',
+  glideMs: 1500,
+  coinWaitMs: 1200,
+  appearMs: 280,
+  sparkles: 10,
+  sparkleMs: 640,
+  sparkleIcon: 'estrela-selo',
+} as const

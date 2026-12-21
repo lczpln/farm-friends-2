@@ -1859,6 +1859,15 @@
         "audio/sfx/serrote.m4a"
       ]
     },
+    "sino": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/sino.ogg",
+        "audio/sfx/sino.m4a"
+      ]
+    },
     "sino_vento_1": {
       "kind": "sfx",
       "loop": false,

@@ -119,8 +119,8 @@ export class WorldWalker {
   }
 
   /** The view glides to a world point and stays there (a trade framing its NPC) until a walk or a recentre. */
-  lookAt(x: number, y: number): void {
-    this.view.glideTo({ x, y }, CAMERA_RECENTRE_MS)
+  lookAt(x: number, y: number, ms = CAMERA_RECENTRE_MS): void {
+    this.view.glideTo({ x, y }, ms)
   }
 
   track(target: Vec2) {

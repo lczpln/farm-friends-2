@@ -331,3 +331,9 @@ describe('upgradePlayerDoc', () => {
     expect(doc.mine).toEqual({ day: 3, hits: {}, floor: 4, deepest: 4 })
   })
 })
+
+it('keeps the donation history when adding the village announcement cursor', () => {
+  const old: Record<string, unknown> = { ...newDoc(), v: 32, donated: 35000 }
+  delete old.villageRestorationsSeen
+  expect(upgradePlayerDoc(old)).toEqual({ ...newDoc(), donated: 35000 })
+})

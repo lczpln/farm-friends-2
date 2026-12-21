@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account'
 import { FARM_REFUSAL } from '../farming/plots'
 import { createPlayerDoc } from '../player/createPlayerDoc'
-import { donate, emptyVillageDoc, isDonationAmount, upgradeVillageDoc, villageGoalProgress } from './donation'
+import {
+  claimRestorations,
+  donate,
+  emptyVillageDoc,
+  isDonationAmount,
+  upgradeVillageDoc,
+  villageGoalProgress,
+} from './donation'
 
 function doc(reis: number) {
   const d = createPlayerDoc({
@@ -50,8 +57,31 @@ describe("the chapel's donation box", () => {
   })
 
   it('reads a stored village doc, giving one from before the Golden Book an empty book', () => {
-    expect(upgradeVillageDoc({ v: 1, donated: 300 })).toEqual({ v: 2, donated: 300, goldenBook: [] })
+    expect(upgradeVillageDoc({ v: 1, donated: 300 })).toEqual({ v: 3, donated: 300, goldenBook: [], unveiled: 0 })
+    const prior = { v: 2, donated: 24900, goldenBook: [{ name: 'Lia', tier: 2, playerId: 'u' }] }
+    expect(upgradeVillageDoc(prior)).toEqual({ ...prior, v: 3, unveiled: 0 })
     expect(upgradeVillageDoc(emptyVillageDoc())).toEqual(emptyVillageDoc())
-    expect(() => upgradeVillageDoc({ v: 3, donated: 0, goldenBook: [] })).toThrow()
+    expect(() => upgradeVillageDoc({ v: 4, donated: 0, goldenBook: [] })).toThrow()
   })
+})
+
+it('awards each restoration to one witness across saves and notifies every other farmer only once', () => {
+  let village = emptyVillageDoc()
+  const donor = doc(175_000)
+  const visitor = doc(0)
+  for (const [total, goal] of [
+    [25_000, 'capela'],
+    [75_000, 'torre'],
+    [175_000, 'coreto'],
+  ] as const) {
+    village.donated = total - 100
+    expect(claimRestorations(village, donor).unveil).toEqual([])
+    donate(donor, village, 100)
+    expect(claimRestorations(village, donor)).toMatchObject({ announce: [goal], unveil: [goal] })
+    village = upgradeVillageDoc(JSON.parse(JSON.stringify(village)))
+    expect(claimRestorations(village, { ...donor })).toMatchObject({ announce: [], unveil: [] })
+  }
+  const all = ['capela', 'torre', 'coreto']
+  expect(claimRestorations(village, visitor)).toEqual({ restored: all, announce: all, unveil: [] })
+  expect(claimRestorations(village, visitor)).toEqual({ restored: all, announce: [], unveil: [] })
 })
