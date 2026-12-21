@@ -66,11 +66,20 @@ export function letterNews(letter: News): string {
   const list = joinNews(letter.unlocks.map((id) => unlockDetail(id).name))
   if (letter.from === VILLAGE_NPC.patricia) return LETTER_TEXT.animals.replace('{lista}', list)
   if (letter.from === VILLAGE_NPC.cida) {
-    const tools = letter.unlocks.filter((id) => id !== UNLOCK.mina)
-    const news = tools.length
-      ? LETTER_TEXT.forge.replace('{lista}', joinNews(tools.map((id) => unlockDetail(id).name)))
-      : ''
-    return [letter.unlocks.includes(UNLOCK.mina) && LETTER_TEXT.mine, news].filter(Boolean).join(' ')
+    const tools: string[] = []
+    const recipes: string[] = []
+    for (const id of letter.unlocks) {
+      if (id === UNLOCK.mina) continue
+      const names = id === UNLOCK.receitaMoedor || id === UNLOCK.receitaPrensa ? recipes : tools
+      names.push(unlockDetail(id).name)
+    }
+    return [
+      letter.unlocks.includes(UNLOCK.mina) && LETTER_TEXT.mine,
+      tools.length && LETTER_TEXT.forge.replace('{lista}', joinNews(tools)),
+      recipes.length && LETTER_TEXT.recipes.replace('{lista}', joinNews(recipes)),
+    ]
+      .filter(Boolean)
+      .join(' ')
   }
   if (letter.from === VILLAGE_NPC.cedinho) {
     const [only] = letter.unlocks

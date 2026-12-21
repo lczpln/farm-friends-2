@@ -1,5 +1,5 @@
-import { WORKBENCH_BUILD } from '../constants/machines'
-import { BARN_BUILDS } from '../constants/barn'
+import { MACHINES, WORKBENCH_BUILD } from '../constants/machines'
+import { BARN_BUILDS, COW_NIVEL, GOAT_NIVEL } from '../constants/barn'
 import { COOP_BUILDS } from '../constants/coop'
 import { BUILD_ID } from '../constants/builds'
 import { REPAIRS, REPAIRS_SOON, type RepairId } from '../constants/repairs'
@@ -28,6 +28,10 @@ function repairs(id: RepairId, ...steps: UnlockId[]): UnlockLetter[] {
 export const UNLOCK_LETTERS: readonly UnlockLetter[] = [
   { level: MINE_OPEN_LEVEL, from: VILLAGE_NPC.cida, unlock: UNLOCK.mina },
   ...TOOL_LETTERS.map(({ level, unlock }) => ({ level, from: VILLAGE_NPC.cida, unlock })),
+  { level: MACHINES.moedor.nivel, from: VILLAGE_NPC.cida, unlock: UNLOCK.receitaMoedor },
+  { level: MACHINES.prensa.nivel, from: VILLAGE_NPC.cida, unlock: UNLOCK.receitaPrensa },
+  { level: COW_NIVEL, from: VILLAGE_NPC.patricia, unlock: UNLOCK.vacas },
+  { level: GOAT_NIVEL, from: VILLAGE_NPC.patricia, unlock: UNLOCK.cabras },
   { level: COOP_BUILDS[BUILD_ID.coop4].nivel, from: VILLAGE_NPC.cedinho, unlock: UNLOCK.galinheiro },
   { level: WORKBENCH_BUILD.nivel, from: VILLAGE_NPC.cedinho, unlock: UNLOCK.bancada },
   { level: COOP_BUILDS[BUILD_ID.coop8].nivel, from: VILLAGE_NPC.cedinho, unlock: UNLOCK.galinheiro8 },
