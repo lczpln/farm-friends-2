@@ -82,14 +82,19 @@ export class MoveView {
     private readonly shadows: GroundShadows,
     fresh = false,
     construction = false,
+    private readonly roomScale?: number,
   ) {
     const depth = construction ? DEPTH.farmerGhost - 3 : DEPTH.bubbles
     makeMarks(scene)
-    this.rest = tileToWorld(piece.position.x, piece.position.y, vec2())
+    this.rest = this.project(piece.position.x, piece.position.y)
+    if (roomScale) image.setScale(roomScale)
     this.foot = { ...this.rest }
     this.original = cellsOfPiece(piece).map(({ u, v }) => {
-      const pt = tileToWorld(u + 0.5, v + 0.5, vec2())
-      return scene.add.image(pt.x, pt.y, MOVE_MARK.old.key).setDepth(DEPTH.groundMarkers)
+      const pt = this.project(u + 0.5, v + 0.5)
+      return scene.add
+        .image(pt.x, pt.y, MOVE_MARK.old.key)
+        .setScale(roomScale ?? 1)
+        .setDepth(roomScale ? depth - 3 : DEPTH.groundMarkers)
     })
     if (fresh) this.original.forEach((mark) => mark.setVisible(false))
     this.markDepth = depth - 2
@@ -113,7 +118,7 @@ export class MoveView {
       .setInteractive()
     this.ok = button(scene, HUD_SCENE.doneButton, HUD_ICON.done)
     this.cancel = button(scene, HUD_SCENE.closeButton, 'fechar')
-    const stamp = 'texture' in image && shadowStampOf(image.texture, piece.piece, piece, image.x, image.y)
+    const stamp = !roomScale && 'texture' in image && shadowStampOf(image.texture, piece.piece, piece, image.x, image.y)
     if (stamp) {
       shadows.replace(piece.id, null)
       this.shadow = scene.add
@@ -126,6 +131,11 @@ export class MoveView {
     this.update()
   }
 
+  private project(x: number, y: number) {
+    const p = tileToWorld(x, y, vec2())
+    const scale = this.roomScale ?? 1
+    return vec2(p.x * scale, p.y * scale)
+  }
   get buttons() {
     return { ok: vec2(this.ok.x, this.ok.y), cancel: vec2(this.cancel.x, this.cancel.y) }
   }
@@ -155,7 +165,7 @@ export class MoveView {
   }
 
   preview(position: Vec2, valid: boolean, ms: number) {
-    const pt = tileToWorld(position.x, position.y, vec2())
+    const pt = this.project(position.x, position.y)
     this.scene.tweens.killTweensOf(this.foot)
     this.scene.tweens.add({ targets: this.foot, ...pt, duration: ms, ease: 'Quad.easeOut' })
     this.ok.setAlpha(valid ? 1 : MOVE.blockedAlpha)
@@ -166,9 +176,10 @@ export class MoveView {
       right = -Infinity,
       bottom = -Infinity
     cells.forEach(({ u, v }, i) => {
-      const center = tileToWorld(u + 0.5, v + 0.5, vec2())
+      const center = this.project(u + 0.5, v + 0.5)
       const mark = (this.marks[i] ??= this.scene.add.image(0, 0, MOVE_MARK.valid.key).setDepth(this.markDepth))
       mark
+        .setScale(this.roomScale ?? 1)
         .setTexture(valid ? MOVE_MARK.valid.key : MOVE_MARK.blocked.key)
         .setVisible(true)
         .setAlpha(this.tintPulse.alpha)
@@ -180,7 +191,7 @@ export class MoveView {
     for (let i = cells.length; i < this.marks.length; i++) this.marks[i]!.setVisible(false)
     this.width = (right - left + TILE_WIDTH) / TILE_WIDTH
     this.offset.x = (left + right) / 2 - pt.x
-    this.offset.y = bottom + TILE_HEIGHT / 2 - pt.y
+    this.offset.y = bottom + (TILE_HEIGHT * (this.roomScale ?? 1)) / 2 - pt.y
   }
 
   refuse() {
@@ -202,16 +213,17 @@ export class MoveView {
     onLand()
     // Animate a separate target. The mailbox flag hop cancels its own image tweens.
     const scale = vec2(MOVE.scaleX, MOVE.scaleY)
-    this.image.setScale(scale.x, scale.y)
+    const factor = this.roomScale ?? 1
+    this.image.setScale(scale.x * factor, scale.y * factor)
     this.scene.tweens.add({
       targets: scale,
       x: 1,
       y: 1,
       duration: MOVE.squashMs,
       ease: 'Quad.easeOut',
-      onUpdate: () => this.image.setScale(scale.x, scale.y),
+      onUpdate: () => this.image.setScale(scale.x * factor, scale.y * factor),
       onComplete: () => {
-        if ('texture' in this.image) stand(this.image, this.piece, this.shadows)
+        if ('texture' in this.image && !this.roomScale) stand(this.image, this.piece, this.shadows)
         else this.image.destroy()
         this.shadow?.destroy()
         this.shield.destroy()

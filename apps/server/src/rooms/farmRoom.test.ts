@@ -540,6 +540,29 @@ describe('farm room', () => {
     }
   })
 
+  it('refuses both edit commands for a working press in the bedroom', async () => {
+    const owner = await newFarmer('LuPrensa', 'Sítio da Prensa')
+    const doc = store.getPlayer(owner.id)!
+    doc.location = { mapId: INTERIOR_MAP.house, x: 2.5, y: 5.5 }
+    const id = doc.layout.nextPlacedId++
+    const press = { milk: 'leite-vaca' as const, tier: 1, startedAt: Date.now(), readyAt: Date.now() + 3600000 }
+    doc.layout.placed.push({ id, position: { x: 2.5, y: 4.5 }, map: INTERIOR_MAP.house, frame: 'prensa', press })
+    const room = await joinRoom(owner.cookie)
+    try {
+      const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
+      room.send(FARM_MSG.command, {
+        seq: 1,
+        command: { type: 'mover', piece: { placed: id }, position: { x: 1.5, y: 5.5 } },
+      })
+      expect(await refused.next()).toMatchObject({ seq: 1, refusal: 'trabalhando' })
+      room.send(FARM_MSG.command, { seq: 2, command: { type: 'guardar', placed: id } })
+      expect(await refused.next()).toMatchObject({ seq: 2, refusal: 'trabalhando' })
+      expect(doc.layout.placed[0]).toMatchObject({ press, position: { x: 2.5, y: 4.5 } })
+    } finally {
+      await room.leave()
+    }
+  })
+
   it('keeps the bedroom walk inside its grid, resumes there and walks back out through the sill', async () => {
     const lu = await newFarmer('LuCasa', 'Sítio da Lu Casa')
     const doc = store.getPlayer(lu.id)!

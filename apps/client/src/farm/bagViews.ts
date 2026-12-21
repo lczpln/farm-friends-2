@@ -20,8 +20,8 @@ import {
   INVENTORY,
   roomFor,
   cropOfSeed,
-  MAP_ID,
   type PlaceableId,
+  canPlaceHere,
   isPlaceableId,
   type ItemStack,
   type PlayerDoc,
@@ -109,7 +109,8 @@ export function createBagView(
     tabIcon: BAG_TAB_ICON.bag,
     nameOf: stackName,
     actionOf: ({ itemId, quality }) => {
-      if (quality === 0 && place && doc.location.mapId === MAP_ID.farm && isPlaceableId(itemId)) return place(itemId)
+      if (quality === 0 && place && canPlaceHere(doc.location.mapId, itemId) && isPlaceableId(itemId))
+        return place(itemId)
       if (isRodItem(itemId) || isBaitItem(itemId)) {
         if (equippedRodId(doc) === itemId) return { label: ANA_SHOP.hand, disabled: true }
         const offer = FISHING_SHOP.find((row) => row.itemId === itemId)

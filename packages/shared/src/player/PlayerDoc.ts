@@ -202,6 +202,9 @@ export interface FarmLayout {
 
 /** A piece the map does not have, standing where the owner put it. */
 export interface PlacedPiece {
+  /** Processing belongs to this placement, not the workbench that crafted the machine. */
+  press?: { milk: 'leite-vaca' | 'leite-cabra'; tier: Quality; startedAt: EpochMs; readyAt: EpochMs } | null
+  grind?: { readyAt: EpochMs } | null
   /** `PLACED_PIECE_FIRST_ID` and up: apart from Tiled ids and from things that grew (#147). */
   id: number
   /** Its frame in the pieces atlas (its footprint comes from the pieces tileset). */

@@ -1,3 +1,4 @@
+import type { GameMap } from '../maps/GameMap'
 import { gardenOrigin } from '../layout/gardenLayout'
 import type { SiteOccupant } from '../layout/placement'
 import { fishingGearLocked } from '../fishing/gear'
@@ -35,6 +36,7 @@ import { isWildStandingIn, type WildSpots } from '../wilds/wildSpots'
  * Where an action may happen (the plot zone, collisions) is the caller's: it knows the map.
  */
 export interface FarmContext {
+  interior?: GameMap
   occupants?: Iterable<SiteOccupant>
   doc: PlayerDoc
   /** The farm's ground, kept in step with `doc.tiles` (see applyTilesToGround). */
@@ -138,6 +140,7 @@ export const FARM_REFUSAL = {
   /** Placement (#257): too near the gate. */
   nearGate: 'portao',
   /** Tio Cedinho has a job running: one at a time (#242, "Uma obra de cada vez!"). */
+  machineBusy: 'trabalhando',
   workBusy: 'obra-em-andamento',
   /** No job to help with (#242). */
   noBuild: 'sem-obra',

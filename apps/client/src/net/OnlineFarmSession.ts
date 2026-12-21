@@ -55,6 +55,7 @@ export class OwnerFarmSession implements FarmSession {
     onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (message) => this.onCorrect(message))
   }
 
+  enterArea: NonNullable<FarmSession['enterArea']> = (location, interior) => this.play.enterArea(location, interior)
   get store(): PlayerStore {
     return this.play.store
   }

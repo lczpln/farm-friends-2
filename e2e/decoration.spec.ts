@@ -45,3 +45,50 @@ test(
     expect(errors).toEqual([])
   },
 )
+
+test(
+  'inside the house a grinder can return to the bag on cancel or after reloading',
+  { tag: PHONE_TAG },
+  async ({ page, isMobile }) => {
+    const errors = await openGame(page, startingAt(12, 16) + '&bolsa=moedor:2')
+    const tap = async (p: { x: number; y: number }) =>
+      isMobile ? page.touchscreen.tap(p.x, p.y) : page.mouse.click(p.x, p.y)
+    const bubble = async (id: string) => tap(await stillOnPage(page, () => bubbleOf(page, id)))
+    const preview = () => page.evaluate(() => window.__ff2!.movePreview())
+    const quantity = () => page.evaluate(() => window.__ff2!.player().inventory.find((s) => s.itemId === 'moedor')?.qty)
+    const select = async () => {
+      await tap(await page.evaluate(() => window.__ff2!.bagButtonOnPage()))
+      await page.waitForFunction(() => window.__ff2!.bagCellOnPage(0))
+      const index = await page.evaluate(() => window.__ff2!.bagStacks().findIndex((s) => s.itemId === 'moedor'))
+      await tap(await stillOnPage(page, () => page.evaluate((i) => window.__ff2!.bagCellOnPage(i)!, index)))
+      await tap(await stillOnPage(page, () => page.evaluate(() => window.__ff2!.bagActionOnPage()!)))
+      await expect.poll(preview).toMatchObject({ refusal: null })
+    }
+    const finish = async (key: 'ok' | 'cancel') => {
+      await tap(await stillOnPage(page, async () => (await preview())![key]))
+      await expect.poll(preview).toBeNull()
+    }
+    await cameraSettled(page)
+    await tap(await tileOnPage(page, 9.9, 11.2))
+    await bubble('enter')
+    await page.waitForFunction(() => window.__ff2?.area === 'casa-quarto')
+    await select()
+    await finish('cancel')
+    expect(await quantity()).toBe(2)
+    await select()
+    const at = (await preview())!.position
+    await finish('ok')
+    await expect.poll(quantity).toBe(1)
+    // Reload without forcing the test's farm spawn or reseeding inventory.
+    await page.evaluate(() => history.replaceState(null, '', '?debug&hora=12'))
+    await page.reload()
+    await page.waitForFunction(() => window.__ff2?.area === 'casa-quarto' && window.__ff2.ready)
+    await cameraSettled(page)
+    const pt = await tileOnPage(page, at.x, at.y)
+    await tap({ x: pt.x, y: pt.y - 12 })
+    await bubble('store-decoration')
+    await page.waitForFunction(() => !window.__ff2!.pendingCommands())
+    await expect.poll(quantity).toBe(2)
+    expect(errors).toEqual([])
+  },
+)
