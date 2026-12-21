@@ -17,6 +17,7 @@ export function soundLookAt(sounds: PlaceSounds, minuteOfDay: number): PlaceSoun
  */
 export class PlaceSoundscape {
   private look: PlaceSoundLook | undefined
+  private ambience?: string
   private nextCall: Phaser.Time.TimerEvent | undefined
 
   constructor(
@@ -26,13 +27,19 @@ export class PlaceSoundscape {
   ) {}
 
   /** Follows the hour (the light's minute, so `?hora=` in debug builds sets the sound too). Cheap; call every frame. */
-  updateHour(minuteOfDay: number): void {
+  updateHour(minuteOfDay: number, interior?: string): void {
     const look = soundLookAt(this.sounds, minuteOfDay)
-    if (look === this.look) return
+    const ambience = interior ?? look.ambience
+    if (look === this.look && ambience === this.ambience) return
+    if (look.music && look.music !== this.look?.music) this.audio.playMusic(look.music)
+    if (ambience !== this.ambience) this.audio.playAmbience(ambience)
     this.look = look
-    if (look.music) this.audio.playMusic(look.music)
-    this.audio.playAmbience(look.ambience)
-    this.scheduleCall(look.calls)
+    this.ambience = ambience
+    // Distant outdoor calls stay outside. The farm music still follows the hour behind glass.
+    if (interior) {
+      this.nextCall?.remove()
+      this.nextCall = undefined
+    } else this.scheduleCall(look.calls)
   }
 
   /** Every id the place may play, for the background loader. */

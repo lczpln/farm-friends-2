@@ -1,4 +1,6 @@
 import type Phaser from 'phaser'
+import { SOUND } from '../../constants/audio'
+import { askButtonSound } from '../kit/buttonSounds'
 import { DEPTH } from '../../constants/depth'
 import { LABEL_FONT_KEY, PAPER_PANEL_CORNER, PAPER_PANEL_KEY } from '../../constants/ui'
 
@@ -16,6 +18,7 @@ export class RepairSeal {
       .container(Math.round(x), Math.round(y), [paper, label])
       .setDepth(DEPTH.names + 2)
       .setScale(0)
+    askButtonSound(scene, SOUND.repairSeal)
   }
 
   update(age: number) {

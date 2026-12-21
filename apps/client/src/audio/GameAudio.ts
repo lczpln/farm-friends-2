@@ -28,6 +28,7 @@ export class GameAudio {
   private readonly manifest: SoundManifest | undefined
   private music: Phaser.Sound.BaseSound | undefined
   private ambience: Phaser.Sound.BaseSound | undefined
+  private readonly transitions = new WeakMap<Phaser.Sound.BaseSound, Phaser.Tweens.Tween>()
   /** Loops fading out: a scene that ends mid-fade drops its tween, so `stopAll` destroys these too. */
   private readonly fadingOut = new Set<Phaser.Sound.BaseSound>()
   /** Loops a caller drives by level (LevelLoop): `stopAll` ends them with the scene. */
@@ -182,6 +183,7 @@ export class GameAudio {
     this.music?.destroy()
     this.ambience?.destroy()
     this.music = this.ambience = undefined
+    this.wantedMusic = this.wantedAmbience = undefined
   }
 
   private startLoops(): void {
@@ -198,6 +200,13 @@ export class GameAudio {
         current.destroy()
       })
     }
+    // Turning straight back through a door reverses the outgoing fade, without starting a second copy.
+    for (const previous of this.fadingOut) {
+      if (previous.key !== wanted) continue
+      this.fadingOut.delete(previous)
+      this.fadeTo(previous, 1)
+      return previous
+    }
     const next = this.scene.sound.add(wanted, { loop: true, volume: 0 })
     fades.set(next, 0)
     next.play()
@@ -208,7 +217,8 @@ export class GameAudio {
   /** Fades a loop to `share` of its volume; the volume is read at every step, so the menu's sliders reach it. */
   private fadeTo(sound: Phaser.Sound.BaseSound, share: number, then?: () => void): void {
     const fade = { share: fades.get(sound) ?? 1 }
-    this.scene.tweens.add({
+    this.transitions.get(sound)?.stop()
+    const tween = this.scene.tweens.add({
       targets: fade,
       share,
       duration: AUDIO_FADE_MS,
@@ -216,8 +226,12 @@ export class GameAudio {
         fades.set(sound, fade.share)
         this.setLoopVolume(sound)
       },
-      onComplete: then,
+      onComplete: () => {
+        this.transitions.delete(sound)
+        then?.()
+      },
     })
+    this.transitions.set(sound, tween)
   }
 
   /** The player changed the sound settings: every loop playing takes its new volume at once. */
