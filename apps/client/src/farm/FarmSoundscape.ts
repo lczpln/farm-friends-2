@@ -1,3 +1,4 @@
+import { estufaOf } from './plotSpace'
 import type Phaser from 'phaser'
 import { GROUND_TERRAIN, type Ground } from '@ff2/shared'
 import type { GameAudio } from '../audio/GameAudio'
@@ -25,7 +26,7 @@ export class FarmSoundscape {
   private readonly weatherSounds: WeatherSounds
 
   constructor(
-    scene: Phaser.Scene,
+    private readonly scene: Phaser.Scene,
     private readonly audio: GameAudio,
     private readonly ground: Ground,
     biome: string,
@@ -38,7 +39,7 @@ export class FarmSoundscape {
 
   /** Picks music, ambience and calls for the Brasília minute of the day and mixes the weather. Cheap; call every frame. */
   update(deltaMs: number, now: number, minuteOfDay: number): void {
-    this.place.updateHour(minuteOfDay)
+    this.place.updateHour(minuteOfDay, estufaOf(this.scene) ? SOUND.greenhouse : undefined)
     this.weatherSounds.update(deltaMs, now, minuteOfDay)
   }
 

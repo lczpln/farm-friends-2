@@ -21,6 +21,8 @@ export const AUDIO_FADE_MS = 2000
 /** Sound ids the farm plays (a variant family names all its `_n` sounds). */
 export const SOUND = {
   bica: 'bica_agua',
+  repairSeal: 'selo',
+  greenhouse: 'estufa',
   cat: 'gato',
   sneeze: 'espirro',
   lieDown: 'deitar',
