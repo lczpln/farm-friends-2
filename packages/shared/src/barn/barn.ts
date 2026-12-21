@@ -34,14 +34,21 @@ export function barnSizeValid(size: number): size is BarnSize {
   return size === 0 || (BARN_SIZES as readonly number[]).includes(size)
 }
 
+// Milk is rolled when produced. The same unchanged bucket goes to an owner or a thief.
+export function milkYield(animal: BarnAnimal) {
+  return animal.milk === null
+    ? null
+    : { itemId: MILK_ITEM_OF[animal.kind], qty: MILK_PER_MILKING, quality: animal.milk }
+}
+
 /** Moves an animal's milk to the bag as her kind's milk bucket, with its tier. */
 export function milkAnimal(doc: PlayerDoc, animalId: number): FarmRefusal | null {
   const animal = doc.barn.animals.find((each) => each.id === animalId)
   if (!animal) return FARM_REFUSAL.noAnimal
-  if (animal.milk === null) return FARM_REFUSAL.noMilk
-  const milk = { itemId: MILK_ITEM_OF[animal.kind], qty: MILK_PER_MILKING, quality: animal.milk }
+  const milk = milkYield(animal)
+  if (!milk) return FARM_REFUSAL.noMilk
   if (!fitsInBag(doc, [milk])) return FARM_REFUSAL.bagFull
-  addItem(doc.inventory, MILK_ITEM_OF[animal.kind], MILK_PER_MILKING, animal.milk)
+  addItem(doc.inventory, milk.itemId, milk.qty, milk.quality)
   animal.milk = null
   return null
 }

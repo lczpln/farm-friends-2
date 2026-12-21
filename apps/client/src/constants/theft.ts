@@ -1,9 +1,16 @@
 import { atDensity, THEFT, THEFT_REFUSAL } from '@ff2/shared'
 import { BUBBLE_PAPER_COLOURS } from './interaction'
+import { MILK_MS } from './barn'
 import { CHARACTER_CYCLE, type CharacterCycle } from './character'
 
 /** Only the two low, empty-handed frames of plantar alternate. Never start a planting command. */
-export const THEFT_CYCLE = { crop: CHARACTER_CYCLE.plant } as const
+export const THEFT_CYCLE = { crop: CHARACTER_CYCLE.plant, milk: CHARACTER_CYCLE.milk } as const
+
+/** The six equally timed milking poses repeat until the server resolves the attempt. */
+export function milkTheftFrame(share: number) {
+  return Math.floor((share * THEFT.takeMs) / (MILK_MS / 6)) % 6
+}
+
 /** Crouch once. Animate just the reach and pull until the room ends the theft. */
 export function theftFrame(share: number): number {
   const elapsed = share * THEFT.takeMs
@@ -85,6 +92,7 @@ export const THEFT_TEXT = {
 
 /** Why not now, told to the thief (the 'Pegar' bubble only shows when it may, so these are races). */
 export const THEFT_REFUSAL_TEXT: Readonly<Record<string, string>> = {
+  [THEFT_REFUSAL.noMilk]: 'Ainda não tem leite',
   [THEFT_REFUSAL.emptyNest]: 'O ninho está vazio',
   [THEFT_REFUSAL.notRipe]: 'Já não está madura',
   [THEFT_REFUSAL.nothingToSpare]: 'Não sobra nada para pegar',

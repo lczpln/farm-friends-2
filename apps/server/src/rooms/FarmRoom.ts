@@ -12,6 +12,8 @@ import {
   isInteriorMap,
   livestockEntrance,
   coopStations,
+  barnStations,
+  type AnimalTheft,
   takeBarnArrivalCalls,
   roomMachines,
   type EnterReply,
@@ -245,8 +247,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   /** Visiting friends taking from ripe plots (#191). */
   private readonly thefts = new FarmThefts({
     later: (run, ms) => this.clock.setTimeout(run, ms),
-    refusal: (sessionId, u, v, hen) => this.theftRefusal(sessionId, u, v, hen),
-    take: (sessionId, u, v, hen) => this.takeUnit(sessionId, u, v, hen),
+    refusal: (sessionId, u, v, target) => this.theftRefusal(sessionId, u, v, target),
+    take: (sessionId, u, v, target) => this.takeUnit(sessionId, u, v, target),
     broadcast: (notice) => {
       this.markTheft(notice)
       this.broadcast(
@@ -560,6 +562,11 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     }
   }
 
+  private barnDoor() {
+    const stable = this.map.pieces.find((p) => p.piece === 'celeiro-animais_' + this.farm.doc.barn.size)
+    return stable && livestockEntrance(stable.position, INTERIOR_MAP.barn)
+  }
+
   private coopDoor() {
     const building = this.map.pieces.find((p) => p.piece === 'galinheiro_' + this.farm.doc.coop.size)
     return building && livestockEntrance(building.position)
@@ -571,8 +578,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (!farmer || !isRecord(message) || typeof message.door !== 'string') return
     const inside = isInteriorMap(farmer.area)
     const coop = this.coopDoor()
-    const stable = this.map.pieces.find((p) => p.piece === 'celeiro-animais_' + this.farm.doc.barn.size)
-    const barn = stable && livestockEntrance(stable.position, INTERIOR_MAP.barn)
+    const barn = this.barnDoor()
     const estufa = this.estufaDoor()
     const from = inside
       ? this.roomMap(farmer.area)
@@ -916,11 +922,13 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (notice.event === THEFT_EVENT.started) {
       // A guest reconnects outside. Never interpret indoor tile coordinates as a position in the yard.
       const arrival =
-        farmer.area === INTERIOR_MAP.coop
-          ? (this.coopDoor()?.spawn ?? this.visitorSpawn())
-          : farmer.area === INTERIOR_MAP.estufa
-            ? (this.estufaDoor()?.spawn ?? this.visitorSpawn())
-            : farmer
+        farmer.area === INTERIOR_MAP.barn
+          ? (this.barnDoor()?.spawn ?? this.visitorSpawn())
+          : farmer.area === INTERIOR_MAP.coop
+            ? (this.coopDoor()?.spawn ?? this.visitorSpawn())
+            : farmer.area === INTERIOR_MAP.estufa
+              ? (this.estufaDoor()?.spawn ?? this.visitorSpawn())
+              : farmer
       thief.steal.visit ??= {
         ownerId: this.ownerId,
         farm: this.state.farmName,
@@ -947,22 +955,36 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (
       !farmer ||
       farmer.owner ||
-      (farmer.area !== MAP_ID.farm && farmer.area !== INTERIOR_MAP.estufa && farmer.area !== INTERIOR_MAP.coop) ||
+      (farmer.area !== MAP_ID.farm &&
+        farmer.area !== INTERIOR_MAP.estufa &&
+        farmer.area !== INTERIOR_MAP.coop &&
+        farmer.area !== INTERIOR_MAP.barn) ||
       client.userData?.traveled ||
       client.userData?.replaced ||
       this.state.arrumando ||
       !isStealRequest(message)
     )
       return
+    if ('stall' in message) {
+      const { size, animals } = this.farm.doc.barn
+      if (farmer.area !== INTERIOR_MAP.barn || !size) return
+      const stall = barnStations(size)[message.stall]
+      const animal = animals.find((a) => a.stall === message.stall)
+      if (stall && animal)
+        this.thefts.start(client.sessionId, farmer.name, farmer, stall.position.x, stall.position.y, {
+          animal: animal.id,
+        })
+      return
+    }
     if ('nest' in message) {
       const { size, hens } = this.farm.doc.coop
       if (farmer.area !== INTERIOR_MAP.coop || !size) return
       const nest = coopStations(size)[message.nest]?.nest
       const hen = hens[message.nest]
-      if (nest && hen) this.thefts.start(client.sessionId, farmer.name, farmer, nest.x, nest.y, hen.id)
+      if (nest && hen) this.thefts.start(client.sessionId, farmer.name, farmer, nest.x, nest.y, { hen: hen.id })
       return
     }
-    if (farmer.area !== INTERIOR_MAP.coop)
+    if (farmer.area === MAP_ID.farm || farmer.area === INTERIOR_MAP.estufa)
       this.thefts.start(client.sessionId, farmer.name, farmer, message.u, message.v)
   }
 
@@ -971,7 +993,10 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const farmer = this.state.farmers.get(client.sessionId)
     if (
       !farmer?.owner ||
-      (farmer.area !== MAP_ID.farm && farmer.area !== INTERIOR_MAP.estufa && farmer.area !== INTERIOR_MAP.coop) ||
+      (farmer.area !== MAP_ID.farm &&
+        farmer.area !== INTERIOR_MAP.estufa &&
+        farmer.area !== INTERIOR_MAP.coop &&
+        farmer.area !== INTERIOR_MAP.barn) ||
       client.userData?.replaced ||
       !isCatchThiefRequest(message)
     )
@@ -985,11 +1010,13 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       !this.state.thieves.get(message.sessionId) ||
       Math.hypot(target.x - farmer.x, target.y - farmer.y) > THEFT.catchTiles ||
       !isLineClear(
-        farmer.area === INTERIOR_MAP.coop
-          ? this.coopCollision
-          : farmer.area === INTERIOR_MAP.estufa
-            ? this.estufa.collision
-            : this.collision,
+        farmer.area === INTERIOR_MAP.barn
+          ? this.barnCollision
+          : farmer.area === INTERIOR_MAP.coop
+            ? this.coopCollision
+            : farmer.area === INTERIOR_MAP.estufa
+              ? this.estufa.collision
+              : this.collision,
         farmer,
         target,
       )
@@ -1023,25 +1050,30 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   }
 
   /** Why this visitor may not start taking from (u, v): where they stand, then the theft rules on both docs. */
-  private theftRefusal(sessionId: string, u: number, v: number, hen?: number): string | null {
+  private theftRefusal(sessionId: string, u: number, v: number, target?: AnimalTheft): string | null {
     const farmer = this.state.farmers.get(sessionId)
     const thief = this.thiefDoc(sessionId)
     if (!farmer || !thief || (thief.steal.visit && thief.steal.visit.ownerId !== this.ownerId))
       return THEFT_REFUSAL.notRipe
     if (wasCaught(thief, this.ownerId, this.deps.now())) return THEFT_REFUSAL.caught
     const estufa = farmer.area === INTERIOR_MAP.estufa
-    if (hen !== undefined) {
-      if (farmer.area !== INTERIOR_MAP.coop) return THEFT_REFUSAL.emptyNest
+    if (target) {
+      const milk = 'animal' in target
+      if (milk && farmer.area !== INTERIOR_MAP.barn) return THEFT_REFUSAL.noMilk
+      if (!milk && farmer.area !== INTERIOR_MAP.coop) return THEFT_REFUSAL.emptyNest
       const reach = checkPlace(
-        this.coop,
+        milk ? this.barn : this.coop,
         farmer,
-        { type: FARM_COMMAND.pegarOvo, hen },
+        milk
+          ? { type: FARM_COMMAND.ordenhar, animal: target.animal }
+          : { type: FARM_COMMAND.pegarOvo, hen: target.hen },
         POSITION_SLACK_TILES,
         undefined,
         undefined,
         this.farm.doc.coop.hens,
+        this.farm.doc.barn.animals,
       )
-      return reach ?? checkTheft(farmContext(this.farm, this.deps.now()), thief, u, v, hen)
+      return reach ?? checkTheft(farmContext(this.farm, this.deps.now()), thief, u, v, target)
     }
     if (!estufa && farmer.area !== MAP_ID.farm) return THEFT_REFUSAL.notRipe
     const reach = checkPlace(
@@ -1060,16 +1092,16 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
    * The bar filled: the owner's doc gives the harvest up as a server command (their screen replays it; away, Danilo's
    * note learns who took it), and it lands in the thief's bag with the stars the owner would have harvested.
    */
-  private takeUnit(sessionId: string, u: number, v: number, hen?: number): StolenUnit | string {
+  private takeUnit(sessionId: string, u: number, v: number, target?: AnimalTheft): StolenUnit | string {
     const now = this.deps.now()
     const thief = this.thiefDoc(sessionId)
     const name = this.state.farmers.get(sessionId)?.name
     if (!thief || !name || thief.steal.visit?.ownerId !== this.ownerId) return THEFT_REFUSAL.notRipe
-    const refusal = this.theftRefusal(sessionId, u, v, hen)
+    const refusal = this.theftRefusal(sessionId, u, v, target)
     if (refusal) return refusal
     const estufa = this.state.farmers.get(sessionId)?.area === INTERIOR_MAP.estufa
     const outcome = this.apply(
-      { type: FARM_COMMAND.robbed, u, v, hen, thief: name, away: !this.ownerClient() },
+      { type: FARM_COMMAND.robbed, u, v, ...target, thief: name, away: !this.ownerClient() },
       undefined,
       undefined,
       estufa,
@@ -1079,7 +1111,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.deps.store.markPlayerDirty(thief.id)
     const client = this.clientOf(sessionId)
     if (client) this.sendDoc(client, thief)
-    if (hen === undefined) this.refreshPlot(u, v, estufa)
+    if (!target) this.refreshPlot(u, v, estufa)
     this.state.robbable = victimRefusal(this.farm.doc, now) === null
     this.state.theftLimit = victimRefusal(this.farm.doc, now) === THEFT_REFUSAL.victimLimit
     return outcome.stolen
@@ -1493,6 +1525,7 @@ function isSeq(value: unknown): value is number {
 
 function isStealRequest(value: unknown): value is StealRequest {
   if (!isRecord(value)) return false
+  if ('stall' in value) return Number.isSafeInteger(value.stall) && !('u' in value || 'v' in value || 'nest' in value)
   if ('nest' in value) return Number.isSafeInteger(value.nest) && !('u' in value || 'v' in value)
   return Number.isInteger(value.u) && Number.isInteger(value.v)
 }

@@ -1,3 +1,4 @@
+import { milkYield } from '../barn/barn'
 import { nestYield } from '../coop/coop'
 import { THEFT } from '../constants/theft'
 import { addItem } from '../inventory/inventory'
@@ -16,6 +17,7 @@ import { BRAZIL_UTC_OFFSET_MS, brazilDay } from '../time/brazilTime'
 /** Why a theft cannot happen: farm refusals, since the owner's side runs as a farm command. */
 export const THEFT_REFUSAL = {
   notRipe: FARM_REFUSAL.notRipe,
+  noMilk: FARM_REFUSAL.noMilk,
   emptyNest: FARM_REFUSAL.nestEmpty,
   nothingToSpare: FARM_REFUSAL.theftNothingToSpare,
   ownerLevel: FARM_REFUSAL.theftOwnerLevel,
@@ -76,29 +78,37 @@ export function canSpare(crop: CropState): boolean {
   return sheet !== undefined && (crop.stolen ?? 0) === 0
 }
 
-/** Why `thief` may not take from the owner's plot or nest now, or null when they may. */
+export type AnimalTheft = { hen: number } | { animal: number }
+
+/** Why `thief` may not take from the owner's plot, nest or stall now, or null when they may. */
 export function checkTheft(
   owner: FarmContext,
   thief: PlayerDoc,
   u: number,
   v: number,
-  henId?: number,
+  target?: AnimalTheft,
 ): TheftRefusal | null {
   const level = theftLevelRefusal(owner.doc, thief)
   if (level) return level
   if (wasCaught(thief, owner.doc.id, owner.now)) return THEFT_REFUSAL.caught
-  if (henId !== undefined) {
-    const hen = owner.doc.coop.hens.find((h) => h.id === henId)
+  let product: StolenUnit | undefined
+  if (target && 'animal' in target) {
+    const animal = owner.doc.barn.animals.find((a) => a.id === target.animal)
+    const milk = animal && milkYield(animal)
+    if (!milk) return THEFT_REFUSAL.noMilk
+    product = milk
+  } else if (target) {
+    const hen = owner.doc.coop.hens.find((h) => h.id === target.hen)
     const egg = hen && nestYield(hen)
     if (!egg) return THEFT_REFUSAL.emptyNest
-    if (theftsLeft(thief, owner.now) === 0) return THEFT_REFUSAL.thiefLimit
-    if (!fitsInBag(thief, [egg])) return THEFT_REFUSAL.bagFull
-    return victimRefusal(owner.doc, owner.now)
+    product = egg
+  } else {
+    if (checkRipe(owner, u, v)) return THEFT_REFUSAL.notRipe
+    if (!canSpare(tileOf(owner, u, v).crop!)) return THEFT_REFUSAL.nothingToSpare
   }
-  if (checkRipe(owner, u, v)) return THEFT_REFUSAL.notRipe
-  if (!canSpare(tileOf(owner, u, v).crop!)) return THEFT_REFUSAL.nothingToSpare
   if (theftsLeft(thief, owner.now) === 0) return THEFT_REFUSAL.thiefLimit
-  if (!thiefHasRoom(owner, thief, u, v)) return THEFT_REFUSAL.bagFull
+  const fits = product ? fitsInBag(thief, [product]) : thiefHasRoom(owner, thief, u, v)
+  if (!fits) return THEFT_REFUSAL.bagFull
   return victimRefusal(owner.doc, owner.now)
 }
 
@@ -140,6 +150,21 @@ export function robNest(
   if (refusal) return refusal
   hen.nest = null
   return recordLoss(owner, thiefName, ownerAway, egg)
+}
+
+export function robMilk(
+  owner: FarmContext,
+  animalId: number,
+  thiefName: string,
+  ownerAway: boolean,
+): StolenUnit | TheftRefusal {
+  const animal = owner.doc.barn.animals.find((a) => a.id === animalId)
+  const milk = animal && milkYield(animal)
+  if (!animal || !milk) return THEFT_REFUSAL.noMilk
+  const refusal = victimRefusal(owner.doc, owner.now)
+  if (refusal) return refusal
+  animal.milk = null
+  return recordLoss(owner, thiefName, ownerAway, milk)
 }
 
 function recordLoss(owner: FarmContext, thiefName: string, ownerAway: boolean, unit: StolenUnit): StolenUnit {

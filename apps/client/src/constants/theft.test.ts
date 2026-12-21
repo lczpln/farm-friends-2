@@ -2,7 +2,17 @@ import { readFileSync } from 'node:fs'
 import { CHARACTER_BODIES, THEFT } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import type { AsepriteSheet } from '../entities/asepriteSheet'
-import { THEFT_CYCLE, theftFrame } from './theft'
+import { THEFT_CYCLE, theftFrame, milkTheftFrame } from './theft'
+
+it.each(CHARACTER_BODIES)('repeats all six milking poses on %s through the entire theft', (body) => {
+  const path = new URL(`../../public/assets/atelier/personagens/${body}.json`, import.meta.url)
+  const sheet = JSON.parse(readFileSync(path, 'utf8')) as AsepriteSheet
+  const tags = sheet.meta.frameTags.filter((t) => t.name.startsWith(THEFT_CYCLE.milk + '-'))
+  expect(tags).toHaveLength(8)
+  expect(tags.every((t) => t.to - t.from === 5)).toBe(true)
+  const frames = Array.from({ length: THEFT.takeMs / 200 }, (_, i) => milkTheftFrame((i * 200) / THEFT.takeMs))
+  expect(frames).toEqual([0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 0, 1, 2])
+})
 
 describe('crop theft pose', () => {
   it('crouches once and stays down through a full bar while waiting for the room', () => {

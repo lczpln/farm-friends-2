@@ -237,8 +237,9 @@ export interface TickCommand {
 /** A friend harvested the owner's ripe plot (#191); `away`: the owner was not on the farm (Danilo's note). */
 export interface RobbedCommand {
   type: typeof FARM_COMMAND.robbed
-  /** Authoritative occupant of a selected nest, or absent for a plot. */
+  /** Authoritative occupant of a selected nest or stall. Both absent for a plot. */
   hen?: number
+  animal?: number
   u: number
   v: number
   /** The thief's character name. */

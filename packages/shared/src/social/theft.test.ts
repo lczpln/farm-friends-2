@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account'
+import { newBarnAnimal, milkAnimal } from '../barn/barn'
 import { newHen, takeEgg } from '../coop/coop'
 import { executeFarmCommand, replayFarmCommand } from '../commands/farmState'
 import { THEFT } from '../constants/theft'
@@ -28,6 +29,7 @@ import {
   receiveStolen,
   robPlot,
   robNest,
+  robMilk,
   THEFT_REFUSAL,
   type StolenUnit,
 } from './theft'
@@ -342,7 +344,7 @@ describe('egg theft (#233)', () => {
       { name: 'Rosa', itemId: 'rabanete', qty: 3 },
       { name: 'Rosa', itemId: 'ovo', qty: 2 },
     ])
-    expect(checkTheft(ctx, thief, 0, 0, 12)).toBe(THEFT_REFUSAL.victimLimit)
+    expect(checkTheft(ctx, thief, 0, 0, { hen: 12 })).toBe(THEFT_REFUSAL.victimLimit)
     expect(checkTheft(ctx, thief, 1, 1)).toBe(THEFT_REFUSAL.victimLimit)
     expect(egg(12)).toBe(THEFT_REFUSAL.victimLimit)
     const other = withEggs()
@@ -352,7 +354,7 @@ describe('egg theft (#233)', () => {
     receiveStolen(thief, rob(other, 0, true) as StolenUnit, LATER, 0, 1, true)
     const last = robNest(other, 11, 'Rosa', true) as StolenUnit
     receiveStolen(thief, last, LATER, 0.5, 2.5, true)
-    expect(checkTheft(other, thief, 0, 0, 12)).toBe(THEFT_REFUSAL.thiefLimit)
+    expect(checkTheft(other, thief, 0, 0, { hen: 12 })).toBe(THEFT_REFUSAL.thiefLimit)
     expect(checkTheft(other, thief, 1, 1)).toBe(THEFT_REFUSAL.thiefLimit)
     fillBag(other.doc)
     expect(recoverStolen(other.doc, thief, 'Rosa', LATER)?.recovered).toBe('full')
@@ -367,9 +369,9 @@ describe('egg theft (#233)', () => {
   it('leaves the thief empty-handed when the owner takes the egg during the bar', () => {
     const ctx = withEggs()
     const thief = marked()
-    expect(checkTheft(ctx, thief, 0.5, 1.5, 10)).toBeNull()
+    expect(checkTheft(ctx, thief, 0.5, 1.5, { hen: 10 })).toBeNull()
     expect(takeEgg(ctx.doc, 10)).toBeNull()
-    expect(checkTheft(ctx, thief, 0.5, 1.5, 10)).toBe(THEFT_REFUSAL.emptyNest)
+    expect(checkTheft(ctx, thief, 0.5, 1.5, { hen: 10 })).toBe(THEFT_REFUSAL.emptyNest)
     expect(robNest(ctx, 10, 'Rosa', true)).toBe(THEFT_REFUSAL.emptyNest)
     expect(ctx.doc.steal.lostToday.count).toBe(0)
     expect(ctx.doc.steal.robbed).toEqual([])
@@ -379,7 +381,7 @@ describe('egg theft (#233)', () => {
   it('requires both levels and reserves only the already rolled quality', () => {
     const ctx = withEggs(),
       thief = marked()
-    const check = () => checkTheft(ctx, thief, 0.5, 1.5, 10)
+    const check = () => checkTheft(ctx, thief, 0.5, 1.5, { hen: 10 })
     ctx.doc.progress.level = 7
     expect(check()).toBe(THEFT_REFUSAL.ownerLevel)
     ctx.doc.progress.level = 8
@@ -391,6 +393,107 @@ describe('egg theft (#233)', () => {
     expect(ctx.doc.coop.hens[0]?.nest).toBe(0)
     thief.inventory[0] = { itemId: 'ovo', qty: 1, quality: 0 }
     expect(check()).toBeNull()
-    expect(checkTheft(ctx, thief, 0.5, 2.5, 11)).toBe(THEFT_REFUSAL.bagFull)
+    expect(checkTheft(ctx, thief, 0.5, 2.5, { hen: 11 })).toBe(THEFT_REFUSAL.bagFull)
+  })
+})
+
+describe('milk theft (#248)', () => {
+  function withMilk() {
+    const ctx = ripeFarm(['rabanete'])
+    ctx.doc.barn = {
+      size: 4,
+      animals: [
+        { ...newBarnAnimal(45, 'vaca', 2), milk: 2, streak: 6 },
+        { ...newBarnAnimal(37, 'cabra', 0), milk: 0, streak: 3 },
+      ],
+    }
+    ctx.doc.coop.size = 4
+    ctx.doc.coop.hens = [{ ...newHen(1), nest: 1 }]
+    return ctx
+  }
+  it.each([
+    [45, 'leite-vaca', 2],
+    [37, 'leite-cabra', 0],
+  ] as const)('replays a single owner-equivalent milking of %i without XP or RNG', (animal, itemId, quality) => {
+    const ctx = withMilk(),
+      normal = withMilk(),
+      replay = withMilk(),
+      thief = marked()
+    const before = { ...ctx.doc.progress },
+      xp = thief.progress.xp
+    expect(milkAnimal(normal.doc, animal)).toBeNull()
+    const { outcome, applied } = executeFarmCommand(
+      ctx,
+      { type: 'robbed', animal, thief: 'Rosa', away: true, u: 1, v: 2 },
+      LATER,
+    )
+    expect(outcome.stolen).toEqual({ itemId, qty: 1, quality })
+    expect(outcome.stolen).toEqual(normal.doc.inventory.find((s) => s.itemId === itemId))
+    expect(ctx.doc.barn).toEqual(normal.doc.barn)
+    expect(ctx.doc.progress).toEqual(before)
+    expect(applied.rolls).toEqual([])
+    expect(replayFarmCommand(replay, applied).stolen).toEqual(outcome.stolen)
+    expect(replayFarmCommand(replay, applied).refusal).toBe(THEFT_REFUSAL.noMilk)
+    expect(replay.doc.barn).toEqual(ctx.doc.barn)
+    expect(replay.doc.steal.robbed).toEqual([{ itemId, qty: 1, name: 'Rosa' }])
+    receiveStolen(thief, outcome.stolen!, LATER, 1, 2, true)
+    expect(pendingLoot(thief)).toEqual([outcome.stolen])
+    expect(countOf(thief.inventory, itemId)).toBe(0)
+    finishTheftVisit(thief)
+    finishTheftVisit(thief)
+    expect(countOf(thief.inventory, itemId, quality)).toBe(1)
+    expect(thief.progress.xp).toBe(xp)
+  })
+  it('checks the exact tier and kind before taking, then rechecks readiness after owner pickup', () => {
+    const ctx = withMilk(),
+      thief = marked()
+    const check = () => checkTheft(ctx, thief, 1, 2, { animal: 45 })
+    thief.progress.level = 7
+    expect(check()).toBe(THEFT_REFUSAL.visitorLevel)
+    thief.progress.level = 8
+    ctx.doc.progress.level = 7
+    expect(check()).toBe(THEFT_REFUSAL.ownerLevel)
+    ctx.doc.progress.level = 8
+    fillBag(thief)
+    thief.inventory[0] = { itemId: 'leite-vaca', quality: 1, qty: 1 }
+    expect(check()).toBe(THEFT_REFUSAL.bagFull)
+    expect(ctx.doc.barn.animals[0]?.milk).toBe(2)
+    thief.inventory[0]!.quality = 2
+    expect(check()).toBeNull()
+    expect(checkTheft(ctx, thief, 1, 2, { animal: 37 })).toBe(THEFT_REFUSAL.bagFull)
+    expect(milkAnimal(ctx.doc, 45)).toBeNull()
+    expect(check()).toBe(THEFT_REFUSAL.noMilk)
+    expect(robMilk(ctx, 45, 'Rosa', true)).toBe(THEFT_REFUSAL.noMilk)
+    expect(ctx.doc.steal.lostToday.count).toBe(0)
+  })
+  it('shares both caps with eggs and crops, keeping only unrecovered quantities for Danilo', () => {
+    const ctx = withMilk(),
+      thief = marked()
+    const take = (unit: StolenUnit | string) => receiveStolen(thief, unit as StolenUnit, LATER, 1, 2, true)
+    take(rob(ctx, 0, true))
+    take(robNest(ctx, 1, 'Rosa', true))
+    take(robMilk(ctx, 45, 'Rosa', true))
+    expect(checkTheft(ctx, thief, 1, 2, { animal: 37 })).toBe(THEFT_REFUSAL.victimLimit)
+    expect(robMilk(ctx, 37, 'Rosa', true)).toBe(THEFT_REFUSAL.victimLimit)
+    expect(ctx.doc.steal.robbed).toEqual([
+      { name: 'Rosa', itemId: 'rabanete', qty: 3 },
+      { name: 'Rosa', itemId: 'ovo', qty: 1 },
+      { name: 'Rosa', itemId: 'leite-vaca', qty: 1 },
+    ])
+    finishTheftVisit(thief)
+    const other = withMilk()
+    other.doc.id = 'outra'
+    thief.steal.visit = { ownerId: 'outra', farm: 'outra', caught: false, x: 1, y: 2 }
+    take(robNest(other, 1, 'Rosa', true))
+    take(robMilk(other, 37, 'Rosa', true))
+    expect(checkTheft(other, thief, 1, 2, { animal: 45 })).toBe(THEFT_REFUSAL.thiefLimit)
+    fillBag(other.doc)
+    expect(recoverStolen(other.doc, thief, 'Rosa', LATER)?.recovered).toBe('full')
+    expect(thief.steal.visit?.last?.itemId).toBe('leite-cabra')
+    other.doc.inventory.pop()
+    expect(recoverStolen(other.doc, thief, 'Rosa', LATER)?.recovered).toBe('bag')
+    expect(countOf(other.doc.inventory, 'leite-cabra', 0)).toBe(1)
+    expect(other.doc.steal.robbed).toEqual([{ name: 'Rosa', itemId: 'ovo', qty: 1 }])
+    expect(other.doc.barn.animals[1]?.milk).toBeNull()
   })
 })

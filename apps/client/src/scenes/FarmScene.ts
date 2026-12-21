@@ -821,6 +821,7 @@ export class FarmScene extends Phaser.Scene {
       pieceImages,
       this.workEffects,
     )
+    this.interior.coop.stealMilk = (stall) => this.thefts?.requestMilk(stall)
     this.interior.coop.stealEgg = (nest) => this.thefts?.requestNest(nest)
     this.decorations = new FarmDecorations(
       this,

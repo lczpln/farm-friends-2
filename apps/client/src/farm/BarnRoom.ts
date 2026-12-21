@@ -156,6 +156,10 @@ export class BarnRoom {
   feed(index: number) {
     this.stalls[index]!.eat = 1800
   }
+  readyMilk(index: number) {
+    const view = this.state(index)
+    return view && view.milk >= 0 && (view.kind === 'vaca' || view.kind === 'cabra') ? view.kind : undefined
+  }
   milk(index: number) {
     this.stalls[index]!.milk = MILK_MS
   }

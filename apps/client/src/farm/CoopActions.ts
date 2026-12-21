@@ -31,6 +31,7 @@ const ingredients = ['milho', 'capim'] as const
 
 export class CoopActions {
   room?: CoopRoom | BarnRoom
+  stealMilk?: (stall: number) => void
   stealEgg?: (nest: number) => void
   milking = false
   private held?: Ingredient | 'racao'
@@ -190,6 +191,22 @@ export class CoopActions {
   }
   station(s: Station) {
     if (!this.session.canWork) {
+      if (s.kind === 'animal' && this.room instanceof BarnRoom) {
+        const kind = this.room.readyMilk(s.index)
+        const sprite = this.room.stalls[s.index]?.animal
+        if (!kind || !sprite) return
+        this.selected = s
+        this.bubbles.showArc(
+          {
+            target: 'piece:animal',
+            anchor: { x: sprite.x, y: sprite.y - sprite.displayHeight * 0.7 },
+            tile: s.tile,
+            actions: [],
+            outline: { images: [sprite] },
+          },
+          [{ action: ACTION.milk, iconId: MILK_ITEM_OF[kind], caption: { text: 'Ordenhar' } }],
+        )
+      }
       if (s.kind === 'nest' && this.room instanceof CoopRoom && this.room.hasEgg(s.index)) {
         this.selected = s
         this.bubbles.show({
@@ -278,6 +295,10 @@ export class CoopActions {
     const room = this.room
     if (!(room instanceof BarnRoom) || this.milking) return
     const stall = room.stalls[s.index]!
+    if (!this.session.canWork) {
+      this.approach(stall.position, () => this.stealMilk?.(s.index), stall.approach)
+      return
+    }
     this.approach(
       stall.position,
       () => {

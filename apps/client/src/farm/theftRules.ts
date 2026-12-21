@@ -17,7 +17,13 @@ export function theftLosses(lines: readonly TheftNote[]) {
   return lines.filter((line) => !line.attempt)
 }
 
-/** The yard, coop and greenhouse share a socket but their tile coordinates are unrelated. */
+/** The yard and interiors share a socket but their tile coordinates are unrelated. */
 export function sameTheftArea(local: string | null, event: string | undefined) {
-  return (local === MAP_ID.farm || local === INTERIOR_MAP.estufa || local === INTERIOR_MAP.coop) && local === event
+  return (
+    (local === MAP_ID.farm ||
+      local === INTERIOR_MAP.estufa ||
+      local === INTERIOR_MAP.coop ||
+      local === INTERIOR_MAP.barn) &&
+    local === event
+  )
 }
