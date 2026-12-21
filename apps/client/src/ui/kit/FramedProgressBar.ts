@@ -3,12 +3,14 @@ import { fillSpan } from './fillSpan'
 
 /** A fixed frame and an inset fill, both centred at native art resolution. */
 export class FramedProgressBar extends Phaser.GameObjects.Container {
+  readonly track: Phaser.GameObjects.Image
   private readonly strip: Phaser.GameObjects.Image
   private readonly tip: Phaser.GameObjects.Image
 
   constructor(scene: Phaser.Scene, x: number, y: number, trackKey: string, fillKey: string) {
     super(scene, x, y)
     const track = scene.add.image(0, 0, trackKey)
+    this.track = track
     this.strip = scene.add.image(0, 0, fillKey)
     this.tip = scene.add.image(0, 0, fillKey)
     const { width, height } = this.strip
@@ -17,6 +19,12 @@ export class FramedProgressBar extends Phaser.GameObjects.Container {
     this.setSize(track.width, track.height)
     this.setProgress(0)
     scene.add.existing(this)
+  }
+
+  tintFill(top: number, bottom: number): this {
+    for (const image of [this.strip, this.tip])
+      image.setTint(top, top, bottom, bottom).setTintMode(Phaser.TintModes.FILL)
+    return this
   }
 
   setProgress(share: number): this {
