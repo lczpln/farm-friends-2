@@ -1,0 +1,109 @@
+import type Phaser from 'phaser'
+import { expect, it, vi } from 'vitest'
+import { CARRIED_LIGHT_LIFT, FLICKER_STEP_MS, GLOW_ATLAS_KEY } from '../constants/lighting'
+import { WorldLighting } from './WorldLighting'
+
+vi.mock('phaser', () => ({
+  default: {
+    BlendModes: { ADD: 1, MULTIPLY: 2 },
+    Scale: { Events: { RESIZE: 'resize' } },
+    Scenes: { Events: { SHUTDOWN: 'shutdown' } },
+  },
+}))
+vi.mock('./Atmosphere', () => ({
+  Atmosphere: class {
+    update = vi.fn()
+  },
+}))
+vi.mock('./PieceLighting', () => ({
+  PieceLighting: class {
+    update = vi.fn()
+  },
+}))
+vi.mock('./glowTexture', () => ({ glowAtlas: vi.fn() }))
+
+function night() {
+  const camera = { scrollX: 0, scrollY: 0 }
+  const time = { now: 0 }
+  const bounds = { x: 0, y: 0, width: 360, height: 640 }
+  const map = {
+    ...bounds,
+    setOrigin: () => map,
+    setScrollFactor: () => map,
+    setDepth: () => map,
+    setBlendMode: () => map,
+    setVisible: () => map,
+    clear: () => map,
+    fillStyle: () => map,
+    fillPoints: () => map,
+    fill: vi.fn(),
+    stamp: vi.fn(),
+    render: vi.fn(),
+  }
+  const scene = {
+    time,
+    cameras: { main: camera },
+    scale: { ...bounds, on: vi.fn() },
+    events: { once: vi.fn() },
+    add: { renderTexture: () => map, graphics: () => map },
+  } as unknown as Phaser.Scene
+  const light = new WorldLighting(scene, { bounds, outline: [] }, 22 * 60)
+  function pan(x: number) {
+    camera.scrollX = x
+    map.stamp.mockClear()
+    map.render.mockClear()
+    time.now += FLICKER_STEP_MS
+    light.update(time.now)
+  }
+  return { map, light, pan }
+}
+
+it('moves the steady player pool with the view, clears it offscreen and restores it on reentry', () => {
+  const { light, map, pan } = night()
+  const player = { x: 180, y: 300 }
+  light.carry(player)
+  pan(0)
+  pan(100)
+  expect(map.stamp).toHaveBeenCalledWith(GLOW_ATLAS_KEY, 'carried', 80, 300 - CARRIED_LIGHT_LIFT, expect.anything())
+  pan(500)
+  expect(map.render).toHaveBeenCalledOnce()
+  expect(map.stamp).not.toHaveBeenCalled()
+  pan(510)
+  expect(map.render).not.toHaveBeenCalled()
+  pan(-40)
+  expect(map.stamp).toHaveBeenCalledWith(GLOW_ATLAS_KEY, 'carried', 220, 300 - CARRIED_LIGHT_LIFT, expect.anything())
+  player.x += 10
+  pan(-40)
+  expect(map.stamp).toHaveBeenCalledWith(GLOW_ATLAS_KEY, 'carried', 230, 300 - CARRIED_LIGHT_LIFT, expect.anything())
+})
+
+it('restores a house pool without the farmer and ignores offscreen flicker while idle', () => {
+  const { light, map, pan } = night()
+  light.carryLights({ x: 180, y: 300 }, [{ kind: 'groundPool', x: -78, y: 22 }])
+  light.addLight(2000, 2000, 'lampGround')
+  pan(500)
+  pan(0)
+  expect(map.stamp).toHaveBeenCalledWith(GLOW_ATLAS_KEY, 'groundPool', 102, 322, expect.anything())
+  pan(0)
+  expect(map.render).not.toHaveBeenCalled()
+})
+
+it('keeps a mine torch pool anchored and flickering only while visible', () => {
+  const { light, map, pan } = night()
+  pan(0)
+  light.addLight(150, 200, 'torchGround')
+  pan(0)
+  expect(map.render).toHaveBeenCalledOnce()
+  pan(40)
+  expect(map.stamp).toHaveBeenCalledWith(GLOW_ATLAS_KEY, 'torchGround', 110, 200, expect.anything())
+  const alpha = map.stamp.mock.calls[0]![4].alpha
+  pan(40)
+  expect(map.render).toHaveBeenCalledOnce()
+  expect(map.stamp.mock.calls[0]![4].alpha).not.toBe(alpha)
+  pan(600)
+  expect(map.stamp).not.toHaveBeenCalled()
+  pan(600)
+  expect(map.render).not.toHaveBeenCalled()
+  pan(0)
+  expect(map.stamp).toHaveBeenCalledWith(GLOW_ATLAS_KEY, 'torchGround', 150, 200, expect.anything())
+})

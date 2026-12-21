@@ -18,7 +18,6 @@ import {
   PIECE_LIGHTS,
   type DaylightKey,
   type LightKind,
-  type LightLook,
 } from '../constants/lighting'
 import { ATMOSPHERE_TEXTURE, BLOOM_LOOK, type BloomKind } from '../constants/atmosphere'
 import { CLOUD_LIGHT } from '../constants/weather'
@@ -39,11 +38,10 @@ import { PieceLighting } from './PieceLighting'
 import { pieceNameOf } from './pieceName'
 import type { LitGround } from './worldBounds'
 
-/** A light placed in the world: its heart (world px), look, pool texture and flicker phase. */
+/** A light placed in the world: its heart (world px), pool texture and flicker phase. */
 interface PlacedLight {
   x: number
   y: number
-  look: LightLook
   kind: LightKind
   phase: number
   /** Lit glass and flames: an additive halo over the light map at night (beauty pass step 3). */
@@ -123,8 +121,8 @@ export class WorldLighting {
     carried: NaN,
   }
   private drawn = 0
-  /** Whether any light is a flame (then the map is redrawn every night frame). */
-  private hasFlames = false
+  /** Only a flickering pool in the last draw needs a timed redraw. */
+  private flameDrawn = false
   private lastFlickerStep = -1
   /** Lights that move with someone: the farmer's glow, Danilo's lantern. */
   private readonly carried: CarriedLight[] = []
@@ -208,11 +206,10 @@ export class WorldLighting {
 
   /** Adds a light; the returned handle takes it away again (`removeLight`). */
   addLight(x: number, y: number, kind: LightKind): object {
-    const look = LIGHT_LOOK[kind]
     const bloom = this.addBloom(x, y, kind)
-    const light = { x, y, look, kind, phase: (this.lights.length * PHASE_STEP) % 1, bloom }
+    const light = { x, y, kind, phase: (this.lights.length * PHASE_STEP) % 1, bloom }
     this.lights.push(light)
-    if (look.flicker > 0) this.hasFlames = true
+    this.last.colour = NaN
     return light
   }
 
@@ -222,7 +219,6 @@ export class WorldLighting {
     if (index < 0) return
     const [light] = this.lights.splice(index, 1)
     light!.bloom?.destroy()
-    this.hasFlames = this.lights.some((other) => other.look.flicker > 0)
     // The map is redrawn on the next update.
     this.last.colour = NaN
   }
@@ -255,13 +251,23 @@ export class WorldLighting {
       bloom: this.addBloom(target.x + light.x, target.y + light.y, light.kind),
     }))
     this.carried.push(...added)
-    if (lights.some((light) => LIGHT_LOOK[light.kind].flicker > 0)) this.hasFlames = true
+    this.last.carried = NaN
     return () => {
       for (const light of added) {
         this.carried.splice(this.carried.indexOf(light), 1)
         light.bloom?.destroy()
       }
       this.last.carried = NaN
+    }
+  }
+
+  /** A placed bonfire lights both the ground and nearby pieces for the same lifetime. */
+  carryBonfire(image: Phaser.GameObjects.Image): () => void {
+    const pools = this.carryLights(image, PIECE_LIGHTS.fogueira!)
+    const lamps = this.pieceLighting.addPieceLamps([image], true)
+    return () => {
+      pools()
+      lamps()
     }
   }
 
@@ -319,13 +325,14 @@ export class WorldLighting {
     this.map.setVisible(!plainDay)
     if (plainDay) {
       this.drawn = 0
+      this.flameDrawn = false
       return
     }
     const camera = this.scene.cameras.main
     // Flames step on a slow beat; between steps (and with no flame on screen) the map is redrawn only when the
     // light or the view changed.
     const flickerStep = Math.floor(this.scene.time.now / FLICKER_STEP_MS)
-    const flickers = lights > 0 && this.hasFlames && this.drawn > 0 && flickerStep !== this.lastFlickerStep
+    const flickers = lights > 0 && this.flameDrawn && flickerStep !== this.lastFlickerStep
     if (!this.changed(colour, lights, camera) && !flickers) return
     this.lastFlickerStep = flickerStep
     this.redraw(colour, lights, camera, flickerStep * FLICKER_STEP_MS)
@@ -380,37 +387,37 @@ export class WorldLighting {
   }
 
   private redraw(colour: number, strength: number, camera: Phaser.Cameras.Scene2D.Camera, timeMs: number): void {
-    const { map, stamp } = this
+    const { map } = this
     map.fill(colour, 1)
     this.fillSky()
     this.drawn = 0
+    this.flameDrawn = false
     if (strength > 0) {
       const left = camera.scrollX + map.x
       const top = camera.scrollY + map.y
-      for (const light of this.lights) {
-        if (!this.inArea(light)) continue
-        const { look } = light
-        const x = Math.round(light.x - left)
-        const y = Math.round(light.y - top)
-        if (!this.inView(x, y, look)) continue
-        stamp.tint = look.colour
-        stamp.alpha = look.strength * strength * flickerAt(timeMs, look.flicker, light.phase, look.flickerSpeed)
-        map.stamp(GLOW_ATLAS_KEY, light.kind, x, y, stamp)
-        this.drawn++
-      }
-      for (const light of this.carried) {
-        if (!this.inArea(light)) continue
-        const look = LIGHT_LOOK[light.kind]
-        const x = Math.round(light.target.x + light.x - left)
-        const y = Math.round(light.target.y + light.y - top)
-        if (!this.inView(x, y, look)) continue
-        stamp.tint = look.colour
-        stamp.alpha = look.strength * strength * flickerAt(timeMs, look.flicker, light.phase, look.flickerSpeed)
-        map.stamp(GLOW_ATLAS_KEY, light.kind, x, y, stamp)
-        if (look.flicker > 0) this.drawn++
-      }
+      this.drawPools(this.lights, left, top, strength, timeMs)
+      this.drawPools(this.carried, left, top, strength, timeMs)
     }
     map.render()
+  }
+
+  private drawPools(
+    sources: readonly (PlacedLight | CarriedLight)[],
+    left: number,
+    top: number,
+    strength: number,
+    timeMs: number,
+  ): void {
+    const { map, stamp } = this
+    for (const light of sources) {
+      if (!this.project(light, left, top)) continue
+      const look = LIGHT_LOOK[light.kind]
+      stamp.tint = look.colour
+      stamp.alpha = look.strength * strength * flickerAt(timeMs, look.flicker, light.phase, look.flickerSpeed)
+      map.stamp(GLOW_ATLAS_KEY, light.kind, this.pool.x, this.pool.y, stamp)
+      this.drawn++
+      if (look.flicker > 0) this.flameDrawn = true
+    }
   }
 
   /** A screen scene's sky band in its own light: hard steps from the horizon colour at the bottom to the top colour. */
@@ -432,17 +439,26 @@ export class WorldLighting {
     }
   }
 
-  /** Whether a pool with its heart at screen point (x, y) reaches into the view. */
-  private inView(x: number, y: number, look: LightLook): boolean {
+  /** Reuse the same projected centre for pan visibility checks and stamping, including movable buildings. */
+  private readonly pool = { x: 0, y: 0 }
+
+  private project(light: PlacedLight | CarriedLight, left: number, top: number): boolean {
+    if (!this.inArea(light)) return false
+    const target = 'target' in light ? light.target : undefined
+    const x = Math.round((target?.x ?? 0) + light.x - left)
+    const y = Math.round((target?.y ?? 0) + light.y - top)
+    this.pool.x = x
+    this.pool.y = y
+    const look = LIGHT_LOOK[light.kind]
     const { map } = this
     return x > -look.radiusX && y > -look.radiusY && x < map.width + look.radiusX && y < map.height + look.radiusY
   }
 
   private anyLightInView(camera: Phaser.Cameras.Scene2D.Camera): boolean {
-    for (const light of this.lights) {
-      if (this.inView(light.x - camera.scrollX - this.map.x, light.y - camera.scrollY - this.map.y, light.look))
-        return true
-    }
+    const left = camera.scrollX + this.map.x
+    const top = camera.scrollY + this.map.y
+    for (const light of this.lights) if (this.project(light, left, top)) return true
+    for (const light of this.carried) if (this.project(light, left, top)) return true
     return false
   }
 

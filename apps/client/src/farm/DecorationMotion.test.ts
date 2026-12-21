@@ -8,7 +8,7 @@ import { DecorationMotion } from './DecorationMotion'
 function fixture(piece: DecorationId) {
   const hour = { minute: 0, lights: 0 }
   const dark = vi.fn()
-  const lighting = { hour, carryLights: vi.fn(() => dark) }
+  const lighting = { hour, carryBonfire: vi.fn(() => dark), carryLights: vi.fn(() => dark) }
   const radio = { stop: vi.fn(), setLevel: vi.fn() }
   const audio = { play: vi.fn(), load: vi.fn(), levelLoop: vi.fn(() => radio) }
   const image = {
@@ -70,6 +70,18 @@ it('blinks the light with the lit frame at night and releases it on removal', ()
   tick(100)
   item.dispose()
   expect(dark).toHaveBeenCalledTimes(2)
+})
+it('lights a newly placed bonfire once, follows its image and clears it on storage', () => {
+  const { image, item, tick, hour, lighting, dark } = fixture('fogueira')
+  hour.lights = 1
+  tick(100)
+  image.x += 1000
+  tick(100)
+  expect(lighting.carryBonfire).toHaveBeenCalledExactlyOnceWith(image)
+  expect(lighting.carryLights).not.toHaveBeenCalled()
+  expect(dark).not.toHaveBeenCalled()
+  item.dispose()
+  expect(dark).toHaveBeenCalledOnce()
 })
 it('stops and resumes one radio loop across the hearing radius', () => {
   const { item, tick, audio, radio } = fixture('radio-de-pilha')

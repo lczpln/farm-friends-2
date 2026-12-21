@@ -111,10 +111,13 @@ export class DecorationMotion {
       }
       if (image.frame.name !== frame) image.setFrame(frame)
     }
-    const lamps = id === 'fogueira' ? undefined : PIECE_LIGHTS[id]
+    const lamps = PIECE_LIGHTS[id]
     if (!lamps) return
-    const shine = visible && lights > 0 && (id !== 'arvore-de-natal' || frame.endsWith(' 1'))
-    if (shine) this.darken ??= this.lighting.carryLights(image, lamps)
+    // WorldLighting clips each pool by its own radius, which can extend beyond the sprite.
+    const shine =
+      !inside && image.visible && lights > 0 && (id !== 'arvore-de-natal' || image.frame.name.endsWith(' 1'))
+    if (shine)
+      this.darken ??= id === 'fogueira' ? this.lighting.carryBonfire(image) : this.lighting.carryLights(image, lamps)
     else if (this.darken) {
       this.darken()
       this.darken = undefined

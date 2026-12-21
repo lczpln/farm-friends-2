@@ -8,6 +8,6 @@ test('night darkens the farm to blue and lights the house, without console error
   const light = await page.evaluate(() => window.__ff2world!.lighting()!)
   expect(light).toMatchObject({ ambient: NIGHT_AMBIENT, lights: 1, shown: true })
   // The house stands by the spawn: its windows and lantern are on screen.
-  expect(light.drawn).toBeGreaterThan(0)
+  expect(light.drawn).toBeGreaterThan(1)
   expect(errors).toEqual([])
 })
