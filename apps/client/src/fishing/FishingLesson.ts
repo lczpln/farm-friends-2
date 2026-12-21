@@ -1,7 +1,7 @@
 import { VILLAGE_NPCS, type CharacterBody } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { VILLAGE_NPC_VOICE } from '../constants/audio'
-import { LESSON, LESSON_PORTRAIT_RADIUS } from '../constants/fishing'
+import { FISHING_INTRO, LESSON, LESSON_PORTRAIT_RADIUS } from '../constants/fishing'
 import { FRIEND_PORTRAIT } from '../constants/friends'
 import { TOUR_FEEL } from '../constants/tour'
 import type { DialogBox } from '../ui/DialogBox'
@@ -10,7 +10,7 @@ import { ensureRingedDisc } from '../ui/headPortrait'
 import { openSpeechBox } from '../ui/speechBox'
 import { npcLine } from '../village/npcLine'
 
-/** A tap on Ana's paper finishes typing. Only the fishing game advances the lesson. */
+/** The player advances the introduction. The game advances the cues once the line is cast. */
 export class FishingLesson {
   private box?: DialogBox
   private disc?: Phaser.GameObjects.Image
@@ -43,10 +43,23 @@ export class FishingLesson {
     return !!this.box
   }
 
+  introduce(onDone: () => void): void {
+    this.close()
+    this.open(FISHING_INTRO, onDone)
+  }
+
+  advance(): void {
+    this.box?.advance()
+  }
+
   show(step: keyof typeof LESSON): void {
     if (this.step === step) return
     this.close()
     this.step = step
+    this.open([LESSON[step]])
+  }
+
+  private open(lines: readonly string[], onDone?: () => void): void {
     const { scene } = this
     const box = openSpeechBox(
       scene,
@@ -57,8 +70,15 @@ export class FishingLesson {
       true,
     )
     this.box = box
-    box.holdLastPage()
-    box.say([npcLine(LESSON[step], this.body)], () => {})
+    if (!onDone) box.holdLastPage()
+    box.say(
+      lines.map((line) => npcLine(line, this.body)),
+      () => {
+        if (!onDone || this.box !== box) return
+        this.close()
+        onDone()
+      },
+    )
     void this.portrait.then((key) => {
       if (!key || !box.container.active || this.box !== box) return
       const { ring, colours } = FRIEND_PORTRAIT

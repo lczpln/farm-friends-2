@@ -40,6 +40,8 @@ test('casts into the stream, hooks on the bite and plays the rhythm fight to its
   await tapTile(page, water.u, water.v)
   const fish = await bubbleOf(page, 'fish')
   await page.mouse.click(fish.x, fish.y)
+  const cast = await readIntroduction(page, ({ x, y }) => page.mouse.click(x, y))
+  await cast()
 
   // React on the frame with the bite/ring, without a Playwright round trip or a wall-clock sleep per beat.
   // Phaser handles the same Space key events as in play. The server still replays every tap.
@@ -223,7 +225,11 @@ test(
     const start = async () => {
       await tapWater()
       const fish = await bubbleOf(page, 'fish')
-      await castAndMiss(() => tap(fish))
+      if (firstCast) {
+        // Read on the live clock. The last tap starts the cast, so freeze only for that tap.
+        await tap(fish)
+        await castAndMiss(await readIntroduction(page, tap))
+      } else await castAndMiss(() => tap(fish))
     }
     await start()
     await castAndMiss(tapWater)
@@ -239,6 +245,29 @@ test(
     expect(errors).toEqual([])
   },
 )
+
+/** Read Ana's first lesson without spending energy. Return the tap that actually casts. */
+async function readIntroduction(page: Page, tap: (point: { x: number; y: number }) => Promise<void>) {
+  await page.waitForFunction(() => window.__ff2!.fishing().state === 'intro')
+  const energy = await api(page, () => window.__ff2!.player().energy)
+  const advance = async () => {
+    const { dialogs, screen } = await page.evaluate(() => window.__ff2entry!.layout())
+    expect(dialogs).toHaveLength(1)
+    const box = dialogs[0]!
+    const canvas = (await page.locator('canvas').boundingBox())!
+    await tap({
+      x: canvas.x + ((box.x + box.width / 2) * canvas.width) / screen.width,
+      y: canvas.y + ((box.y + box.height / 2) * canvas.height) / screen.height,
+    })
+  }
+  for (const ending of ['sobrinha do tio Cedinho.', 'campeã de pesca da vila!', 'Ela tava lá!']) {
+    await page.waitForFunction((end) => window.__ff2entry!.texts().some((text) => text.endsWith(end)), ending)
+    expect(await api(page, () => window.__ff2!.fishing().state)).toBe('intro')
+    expect((await api(page, () => window.__ff2!.player())).energy).toBe(energy)
+    if (ending !== 'Ela tava lá!') await advance()
+  }
+  return advance
+}
 
 /** Whatever notice shows (an escape, the album's first) sits inside the game's column. */
 async function expectNoticeInsideScreen(page: Page): Promise<void> {

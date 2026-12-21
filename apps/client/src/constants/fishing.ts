@@ -13,9 +13,14 @@ export const FISHING_STAND_RINGS_TILES = [1.3, 1.8, 2.3] as const
 /** Directions tried around the tapped water for a free place to stand, starting from the side the farmer comes from. */
 export const FISHING_STAND_TRIES = 12
 
-/** Ana speaks over the first real cast. The strike reminder starts before the brief bite window. */
+/** Player-paced introduction before the first cast. */
+export const FISHING_INTRO = [
+  'Oi, {primo}! Sou a Ana, sobrinha do tio Cedinho.',
+  'Quem vai te ensinar é a campeã de pesca da vila! Se duvidar, pergunta pra Pandora, minha gata. Ela tava lá!',
+] as const
+
+/** The strike reminder starts before the brief bite window. */
 export const LESSON = {
-  cast: 'Mira na água, {primo}!',
   wait: 'Olho na boia!',
   strike: 'Afundou? Toca!',
   fight: 'Toca quando os aros se juntarem!',

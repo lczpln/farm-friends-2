@@ -1,6 +1,7 @@
 import {
   BITE_WINDOW_MS,
   CAST_ENERGY,
+  checkCast,
   ESCAPE,
   fishItemId,
   rodRank,
@@ -38,6 +39,7 @@ import { FishingView, type ToScreen } from './FishingView'
 /** Where fishing is at: nothing, waiting for the server's bite, the bobber floating, biting, fighting, reeling in. */
 export const FISHING_STATE = {
   idle: 'idle',
+  intro: 'intro',
   casting: 'casting',
   waiting: 'waiting',
   bite: 'bite',
@@ -151,13 +153,33 @@ export class FishingSpot {
   /** Casts from where the farmer stands (tiles); the bobber lands at `bobber` (tiles). Returns false if refused. */
   cast(farmer: Vec2, bobber: Vec2): boolean {
     if (this.ownsTap) return false
+    const { store, ground, biome } = this.session
+    if (this.lesson && needsFishingLesson(store.doc)) {
+      // Check availability without sending a command. Only an accepted cast records the lesson server-side.
+      const refusal = checkCast({ doc: store.doc, ground, waterBiome: biome as Biome, now: this.serverNow() })
+      if (refusal) {
+        this.tellRefusal(refusal)
+        return false
+      }
+      this.enter(FISHING_STATE.intro)
+      this.lesson.introduce(() => {
+        if (this.state !== FISHING_STATE.intro) return
+        if (!this.throwLine(farmer, bobber, true)) {
+          this.stop()
+          this.hooks.play(SOUND.denied)
+        }
+      })
+      return true
+    }
+    return this.throwLine(farmer, bobber, false)
+  }
+
+  private throwLine(farmer: Vec2, bobber: Vec2, teaching: boolean): boolean {
     this.retries = 0
     this.lastReel = undefined
     this.reelAnswered = false
     this.catchShown = false
     this.xpFrom = undefined
-    // Prediction marks the lesson seen, so read eligibility before running the command.
-    const first = this.lesson && needsFishingLesson(this.session.store.doc)
     const outcome = this.session.run({ type: FARM_COMMAND.cast })
     if (outcome.refusal) {
       this.tellRefusal(outcome.refusal)
@@ -170,9 +192,10 @@ export class FishingSpot {
     this.view.placeLine(farmerWorld.x, farmerWorld.y, this.bobberWorld.x, this.bobberWorld.y)
     this.view.showLine(true)
     this.castAt = this.scene.time.now
-    this.teaching = !!first
-    if (this.teaching) this.lesson?.show('cast')
+    this.teaching = teaching
+    if (this.teaching) this.lesson?.show('wait')
     this.enter(FISHING_STATE.casting)
+    this.hooks.play(SOUND.drawWater)
     return true
   }
 
@@ -180,14 +203,20 @@ export class FishingSpot {
   tap(): void {
     const now = this.scene.time.now
     switch (this.state) {
+      case FISHING_STATE.intro:
+        this.lesson?.advance()
+        return
       case FISHING_STATE.casting:
       case FISHING_STATE.waiting:
-        if (this.line) this.reel(Math.round(this.serverNow() - this.line.biteAt))
-        else this.stop()
+      case FISHING_STATE.bite: {
+        if (!this.line) return this.stop()
+        // Input may precede the frame that shows or clears the bite cue.
+        const sinceBite = this.serverNow() - this.line.biteAt
+        if (sinceBite < 0) this.reel(Math.floor(sinceBite))
+        else if (sinceBite > BITE_WINDOW_MS) this.reel(Math.ceil(sinceBite))
+        else this.hook(now, Math.round(sinceBite))
         return
-      case FISHING_STATE.bite:
-        this.hook(now)
-        return
+      }
       case FISHING_STATE.fighting: {
         const t = Math.round(now - this.hookedAt)
         const result = this.fight!.tap(t)
@@ -211,7 +240,7 @@ export class FishingSpot {
   }
 
   update(deltaMs: number, paused = false): void {
-    if (!this.active) return
+    if (!this.active || this.state === FISHING_STATE.intro) return
     if (paused) {
       if (this.state === FISHING_STATE.fighting) this.hookedAt += deltaMs
       return
@@ -221,12 +250,12 @@ export class FishingSpot {
     if (line && (this.state === FISHING_STATE.waiting || this.state === FISHING_STATE.bite)) {
       const sinceBite = this.serverNow() - line.biteAt
       if (this.teaching) {
-        // Give each cue a third of the actual time to the bite. The short strike window needs advance notice.
+        // Reserve the last third for the strike cue, before the brief bite window.
         const cueMs = (line.biteAt - line.castAt) / 3
-        if (sinceBite >= -2 * cueMs) this.lesson?.show(sinceBite < -cueMs ? 'wait' : 'strike')
+        if (sinceBite >= -cueMs) this.lesson?.show('strike')
       }
       if (this.state === FISHING_STATE.waiting && sinceBite >= 0) this.bite()
-      if (this.state === FISHING_STATE.bite && sinceBite > this.biteWindow()) this.reel(Math.round(sinceBite))
+      if (this.state === FISHING_STATE.bite && sinceBite > BITE_WINDOW_MS) this.reel(Math.ceil(sinceBite))
     }
     const biting = this.state === FISHING_STATE.bite
     const biteAge = biting && line ? this.serverNow() - line.biteAt : null
@@ -255,10 +284,6 @@ export class FishingSpot {
     return this.session.store.now()
   }
 
-  private biteWindow(): number {
-    return BITE_WINDOW_MS
-  }
-
   private bite(): void {
     this.enter(FISHING_STATE.bite)
     this.view.showBiteMark(true)
@@ -266,11 +291,11 @@ export class FishingSpot {
     buzz(BITE_CUE.buzzMs)
   }
 
-  private hook(now: number): void {
+  private hook(now: number, hookMs: number): void {
     const line = this.line!
     const fish = fishOf(line.fishId)
     if (!fish) return
-    this.hookMs = Math.round(this.serverNow() - line.biteAt)
+    this.hookMs = hookMs
     this.hookedAt = now
     this.taps.length = 0
     const rod = rodOfDoc(this.session.store.doc)
