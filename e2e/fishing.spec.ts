@@ -186,23 +186,36 @@ test(
         expect(await api(page, () => window.__ff2!.fishing().state)).toBe('waiting')
       } else expect(dialogs).toEqual([])
       expect(await api(page, () => window.__ff2!.doneButtonOnPage())).toBeNull()
-      await page.waitForFunction((text) => window.__ff2!.noticeText() !== text, FISHING_TEXT.escaped.early)
       // An early tap loses the fish. Holding past the old 300 ms guard must not cast on release.
       const point = await tileOnPage(page, water.u, water.v)
       if (isMobile) await tap(point)
       else await page.mouse.click(point.x, point.y, { delay: 400 })
     }
     const castAndMiss = async (cast: () => Promise<void>) => {
-      // Only test the controls here. Keep the random bite from expiring between Playwright calls
-      // while the server answers the cast and real pointer events reach the lesson and water.
+      // Let the previous escape notice finish fading before stopping the tween clock.
+      await page.waitForFunction((text) => window.__ff2!.noticeText() !== text, FISHING_TEXT.escaped.early)
+      // Freezing the scene alone stops the bite animation, but tap() still reads Date.now() to score
+      // the hook. Hold that clock at each cast too, keeping the 400 ms press and socket replies live.
+      const realNow = await page.evaluateHandle(() => {
+        const now = Date.now
+        const castTime = now()
+        Date.now = () => castTime
+        return now
+      })
       await freezeGame(page)
       try {
         await cast()
         await miss()
+        expect(await api(page, () => window.__ff2!.noticeText())).toBe(FISHING_TEXT.escaped.early)
       } finally {
+        await realNow.evaluate((now) => {
+          Date.now = now
+        })
+        await realNow.dispose()
         await unfreezeGame(page)
       }
-      await page.waitForFunction(() => window.__ff2!.toolInHand() === 'fish' && window.__ff2!.pendingCommands() === 0)
+      await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
+      expect(await api(page, () => window.__ff2!.toolInHand())).toBe('fish')
       expect(await api(page, () => window.__ff2!.fishing().state)).toBe('idle')
       expect(await api(page, () => window.__ff2!.bubbleOptions())).toEqual([])
       await page.waitForFunction((cost) => !window.__ff2!.floatingTexts().includes(cost), cost)

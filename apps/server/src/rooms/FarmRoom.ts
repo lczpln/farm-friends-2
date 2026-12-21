@@ -8,7 +8,8 @@ import {
   type Knocked,
   INTERIOR_MAP,
   isInteriorMap,
-  coopEntrance,
+  livestockEntrance,
+  takeBarnArrivalCalls,
   roomMachines,
   type EnterReply,
   FARM_COMMAND,
@@ -197,12 +198,16 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private collision!: CollisionGrid
   /** Never mutate the global bedroom shared by all farms. */
   private bedroomCollision!: CollisionGrid
+  private barnCollision!: CollisionGrid
+  private get barn() {
+    return this.deps.maps.barns[this.farm.doc.barn.size || 4]
+  }
   private coopCollision!: CollisionGrid
   private get coop() {
     return this.deps.maps.coops[this.farm.doc.coop.size || 4]
   }
   private roomMap(area: string) {
-    return area === INTERIOR_MAP.coop ? this.coop : this.deps.maps.bedroom
+    return area === INTERIOR_MAP.barn ? this.barn : area === INTERIOR_MAP.coop ? this.coop : this.deps.maps.bedroom
   }
   /** The farm map as its owner laid it out (#257): every check of where a piece stands reads this one. */
   private map!: GameMap
@@ -447,11 +452,13 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       }
     }
     const grid =
-      farmer.area === INTERIOR_MAP.coop
-        ? this.coopCollision
-        : farmer.area === INTERIOR_MAP.house
-          ? this.bedroomCollision
-          : this.collision
+      farmer.area === INTERIOR_MAP.barn
+        ? this.barnCollision
+        : farmer.area === INTERIOR_MAP.coop
+          ? this.coopCollision
+          : farmer.area === INTERIOR_MAP.house
+            ? this.bedroomCollision
+            : this.collision
     if (farmer.owner && this.farm.doc.energy.sleep) {
       if (isRecord(message) && (message.x !== farmer.x || message.y !== farmer.y))
         client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
@@ -495,24 +502,23 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (!farmer || !isRecord(message) || typeof message.door !== 'string') return
     const inside = isInteriorMap(farmer.area)
     const building = this.map.pieces.find((p) => p.piece === 'galinheiro_' + this.farm.doc.coop.size)
-    const coop = building && coopEntrance(building.position)
+    const coop = building && livestockEntrance(building.position)
+    const stable = this.map.pieces.find((p) => p.piece === 'celeiro-animais_' + this.farm.doc.barn.size)
+    const barn = stable && livestockEntrance(stable.position, INTERIOR_MAP.barn)
     const from = inside
       ? this.roomMap(farmer.area)
-      : coop
-        ? { ...this.map, doors: [...this.map.doors, coop.door] }
-        : this.map
+      : { ...this.map, doors: [...this.map.doors, ...(coop ? [coop.door] : []), ...(barn ? [barn.door] : [])] }
     const target = checkTravel(
       from,
       message.door,
       farmer,
-      (id, spawn) =>
-        id === INTERIOR_MAP.coop
-          ? this.coop.spawns.get(spawn)
-          : id === MAP_ID.farm && spawn === MAP_SPAWN.farmFromCoop
-            ? coop?.spawn
-            : id === MAP_ID.farm
-              ? this.map.spawns.get(spawn)
-              : this.deps.maps.spawnOf(id, spawn),
+      (id, spawn) => {
+        if (isInteriorMap(id)) return this.roomMap(id).spawns.get(spawn)
+        if (id !== MAP_ID.farm) return this.deps.maps.spawnOf(id, spawn)
+        if (spawn === MAP_SPAWN.farmFromBarn) return barn?.spawn
+        if (spawn === MAP_SPAWN.farmFromCoop) return coop?.spawn
+        return this.map.spawns.get(spawn)
+      },
       farmer.owner,
     )
     const reply = (refused: boolean, spawn?: string) =>
@@ -522,6 +528,10 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
         y: farmer.y,
         refused,
         spawn,
+        arrivals:
+          !refused && farmer.owner && farmer.area === INTERIOR_MAP.barn
+            ? takeBarnArrivalCalls(this.farm.doc.barn)
+            : undefined,
       } satisfies EnterReply)
     if (
       typeof target === 'string' ||
@@ -533,7 +543,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
         : !client.userData ||
           client.userData.traveled ||
           client.userData.replaced ||
-          (inside ? farmer.area !== INTERIOR_MAP.coop : target.mapId !== INTERIOR_MAP.coop)) ||
+          (inside ? farmer.area : target.mapId) === INTERIOR_MAP.house) ||
       (inside ? target.mapId !== MAP_ID.farm : !isInteriorMap(target.mapId))
     )
       return reply(true)
@@ -597,6 +607,10 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
         farmer.area === INTERIOR_MAP.coop &&
         (parsed.type === FARM_COMMAND.pegarOvo || (parsed.type === FARM_COMMAND.alimentar && 'coop' in parsed.target))
       ) &&
+      !(
+        farmer.area === INTERIOR_MAP.barn &&
+        (parsed.type === 'ordenhar' || (parsed.type === 'alimentar' && 'barn' in parsed.target))
+      ) &&
       !(parsed.type === FARM_COMMAND.mover && 'placed' in parsed.piece) &&
       ![
         FARM_COMMAND.moer,
@@ -631,6 +645,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       (pieceId) => wildWorkFootOf(this.farm.doc, this.farm.ground, this.world.wilds, pieceId, this.deps.now()),
       this.signFoot(),
       this.farm.doc.coop.hens,
+      this.farm.doc.barn.animals,
     )
     if (placeRefusal) {
       this.refuse(client, message.seq, placeRefusal)
@@ -1140,6 +1155,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
    * where it now stands steps off to the nearest free ground.
    */
   private refreshRooms() {
+    this.barnCollision = roomCollision(this.barn, this.world.map, this.farm.doc.layout)
     this.coopCollision = roomCollision(this.coop, this.world.map, this.farm.doc.layout)
     this.farm.interior = this.roomMap(this.farm.doc.location.mapId)
     this.bedroomCollision = roomCollision(this.deps.maps.bedroom, this.world.map, this.farm.doc.layout)

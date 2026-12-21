@@ -29,6 +29,7 @@ export const VILLAGE_ROOM_MAX_PLAYERS = 30
 
 /** Local area changes stay in the farm room. A recovered seat has coordinates but no new spawn. */
 export interface EnterReply {
+  arrivals?: { kind: 'vaca' | 'cabra'; stall: number }[]
   spawn?: string
   area: string
   x: number

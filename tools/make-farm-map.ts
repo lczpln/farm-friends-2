@@ -14,6 +14,10 @@
 import {
   COOP_FLOOR,
   COOP_FILES,
+  BARN_FILES,
+  BARN_FLOOR,
+  BARN_SIZES,
+  barnStations,
   COOP_SIZES,
   DEFAULT_SPAWN,
   FARM_MAP_FILE,
@@ -482,33 +486,55 @@ function writeMap(file: FarmMapFile, water: readonly [number, number][]): void {
   map.write(`${file}.tmj`)
 }
 
-// Share the farm writer and tilesets. A coop upgrade keeps a single logical map id.
-for (const size of COOP_SIZES) {
-  const [w, h] = COOP_FLOOR[size],
-    x = w / 2 - 1
-  // Machines borrow their footprint from the yard. Embed only the three room fixtures.
-  const tilesets = readMapTilesets()
-  const frames = new Set(['galinheiro-chao_' + size, 'galinheiro-parede_' + size, 'galinheiro-soleira'])
-  tilesets.pieces.tiles = tilesets.pieces.tiles
-    ?.filter((t) => t.properties.some((p) => frames.has(p.value)))
-    .map((t, id) => ({ ...t, id }))
-  tilesets.pieces.tilecount = tilesets.pieces.tiles?.length
-  const room = new TiledMapWriter(newGround(w, h + 1), 'Coop with a walkable threshold', tilesets)
-  room.addPieces([
-    ['galinheiro-chao_' + size, w / 2, h / 2],
-    ['galinheiro-parede_' + size, w / 2, h / 2],
-    ['galinheiro-soleira', x + 0.5, h + 0.5],
-  ])
-  room.addCollision({ u0: 0, v0: 0, u1: w - 1, v1: 0 })
-  room.addCollision({ u0: 0, v0: 1, u1: 0, v1: h - 1 })
-  room.addCollision({ u0: 0, v0: h, u1: x - 1, v1: h })
-  room.addCollision({ u0: x + 1, v0: h, u1: w - 1, v1: h })
-  room.addSpawn(DEFAULT_SPAWN, x + 0.5, h - 0.5)
-  room.addSpawn(MAP_SPAWN.houseFromFarm, x + 0.5, h - 0.5)
-  room.addDoor('sair', { u0: x, v0: h, u1: x, v1: h }, MAP_ID.farm, MAP_SPAWN.farmFromCoop, { interior: true })
-  room.write(COOP_FILES[size] + '.tmj')
-}
-if (!process.argv.includes('--coop-only')) {
+// Share the farm writer and tilesets. A barn or coop upgrade keeps a single logical map id.
+for (const barn of [false, true])
+  for (const size of barn ? BARN_SIZES : COOP_SIZES) {
+    if (process.argv.includes(barn ? '--coop-only' : '--barn-only')) continue
+    const frame = barn ? ({ 4: 8, 8: 12, 12: 'celeiro' } as const)[size] : size,
+      sill = barn ? 'galinheiro-soleira_celeiro' : 'galinheiro-soleira'
+    const [w, h] = (barn ? BARN_FLOOR : COOP_FLOOR)[size],
+      x = w / 2 - 1
+    // Machines borrow their footprint from the yard. Embed only the three room fixtures.
+    const tilesets = readMapTilesets()
+    const frames = new Set(['galinheiro-chao_' + frame, 'galinheiro-parede_' + frame, sill])
+    tilesets.pieces.tiles = tilesets.pieces.tiles
+      ?.filter((t) => t.properties.some((p) => frames.has(p.value)))
+      .map((t, id) => ({ ...t, id }))
+    tilesets.pieces.tilecount = tilesets.pieces.tiles?.length
+    const room = new TiledMapWriter(
+      newGround(w, h + 1),
+      barn ? 'Barn with a double door' : 'Coop with a walkable threshold',
+      tilesets,
+    )
+    room.addPieces([
+      ['galinheiro-chao_' + frame, w / 2, h / 2],
+      ['galinheiro-parede_' + frame, w / 2, h / 2],
+      [sill, x + (barn ? 1 : 0.5), h + 0.5],
+    ])
+    if (barn) {
+      for (const { side, feeder } of barnStations(size)) {
+        const u0 = Math.floor(feeder.x),
+          v0 = Math.floor(feeder.y)
+        room.addCollision({ u0, v0, u1: u0 + Number(side), v1: v0 + Number(!side) })
+      }
+    } else {
+      room.addCollision({ u0: 0, v0: 0, u1: w - 1, v1: 0 })
+      room.addCollision({ u0: 0, v0: 1, u1: 0, v1: h - 1 })
+    }
+    room.addCollision({ u0: 0, v0: h, u1: x - 1, v1: h })
+    room.addCollision({ u0: x + (barn ? 2 : 1), v0: h, u1: w - 1, v1: h })
+    room.addSpawn(DEFAULT_SPAWN, x + (barn ? 1 : 0.5), h - 0.5)
+    room.addSpawn(MAP_SPAWN.houseFromFarm, x + (barn ? 1 : 0.5), h - 0.5)
+    room.addDoor(
+      'sair',
+      { u0: x, v0: h, u1: x + Number(barn), v1: h },
+      MAP_ID.farm,
+      barn ? MAP_SPAWN.farmFromBarn : MAP_SPAWN.farmFromCoop,
+      { interior: true },
+    )
+    room.write((barn ? BARN_FILES : COOP_FILES)[size] + '.tmj')
+  }
+if (!process.argv.includes('--coop-only') && !process.argv.includes('--barn-only')) {
   writeMap(FARM_MAP_FILE.plain, [])
   writeMap(FARM_MAP_FILE.river, streamCells())
 

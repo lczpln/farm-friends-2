@@ -4,8 +4,10 @@ import {
   parseFarmLayout,
   roomCollision,
   COOP_FILES,
-  coopEntrance,
+  BARN_FILES,
+  livestockEntrance,
   isInteriorMap,
+  isBarnFrame,
   type InteriorId,
   type BuiltCoop,
   roomMachines,
@@ -30,6 +32,7 @@ import {
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { farmMapKey, PIECES_ATLAS_KEY, FOOT_SHADOW_KEY, SHADOW_FRAME_SUFFIX } from '../constants/assets'
+import { BARN_SOUNDS } from '../constants/barn'
 import { SOUND } from '../constants/audio'
 import { DEPTH } from '../constants/depth'
 import { ACTION, BUBBLE_ARC_RADIUS, BUBBLE_RADIUS } from '../constants/interaction'
@@ -58,6 +61,7 @@ import { SHADOW_ALPHA } from '../constants/shadow'
 import { LIGHT_MAP_DEPTH } from '../constants/lighting'
 import { depthOfPiece } from '../world/depth'
 import { pieceCoversPoint } from '../world/pieceOpacity'
+import { BarnRoom } from './BarnRoom'
 import { CoopRoom } from './CoopRoom'
 import { CoopActions } from './CoopActions'
 import type { FarmUi } from './FarmUi'
@@ -82,9 +86,15 @@ export class FarmInterior {
   }
   readonly coop: CoopActions
   get area() {
-    return this.inside ? (this.coop.room ? INTERIOR_MAP.coop : INTERIOR_MAP.house) : MAP_ID.farm
+    return this.inside
+      ? this.coop.room instanceof BarnRoom
+        ? INTERIOR_MAP.barn
+        : this.coop.room
+          ? INTERIOR_MAP.coop
+          : INTERIOR_MAP.house
+      : MAP_ID.farm
   }
-  private exterior?: { panel: Phaser.GameObjects.Image; size: BuiltCoop; entry: ReturnType<typeof coopEntrance> }
+  private exterior?: { panel: Phaser.GameObjects.Image; size: BuiltCoop; entry: ReturnType<typeof livestockEntrance> }
   private get roomWidth() {
     return this.coop.room ? (this.bedroom.widthTiles + this.bedroom.heightTiles) * 32 + 30 : ROOM_WIDTH_PX
   }
@@ -257,11 +267,16 @@ export class FarmInterior {
         const piece = this.yard.pieces[i]!,
           image = this.yardImages[i]
         if (!image?.visible) continue
-        if (piece.piece.startsWith('galinheiro_')) {
+        const barn = isBarnFrame(piece.piece)
+        if (barn || piece.piece.startsWith('galinheiro_')) {
           const panel = buildingDoor(image)
           if (panel?.visible && pieceCoversPoint(panel, worldX, worldY)) {
             const size = Number(piece.piece.split('_')[1]) as BuiltCoop
-            this.exterior = { panel, size, entry: coopEntrance(piece.position) }
+            this.exterior = {
+              panel,
+              size,
+              entry: livestockEntrance(piece.position, barn ? INTERIOR_MAP.barn : INTERIOR_MAP.coop),
+            }
             this.showDoor()
             return true
           }
@@ -431,7 +446,12 @@ export class FarmInterior {
     }
     this.audio.play(SOUND.doorOpen)
     const panel = this.exterior?.panel ?? this.door
-    const prefix = this.exterior ? 'galinheiro-porta_' : 'casa-porta_'
+    const prefix =
+      this.exterior?.entry.door.targetMap === INTERIOR_MAP.barn
+        ? 'celeiro-porta_'
+        : this.exterior
+          ? 'galinheiro-porta_'
+          : 'casa-porta_'
     panel.setFrame(prefix + 'open').setVisible(true)
     this.scene.tweens.add({
       targets: this.veil,
@@ -439,7 +459,7 @@ export class FarmInterior {
       delay: DOOR_OPEN_MS,
       duration: INTERIOR_FADE_OUT_MS,
       onComplete: () => {
-        this.place(isInteriorMap(reply.area) ? reply.area : undefined, reply)
+        this.place(isInteriorMap(reply.area) ? reply.area : undefined, reply, reply.arrivals)
         this.audio.play(SOUND.doorClose)
         this.scene.tweens.add({
           targets: this.veil,
@@ -455,13 +475,13 @@ export class FarmInterior {
     })
   }
 
-  private place(area: InteriorId | undefined, at: Vec2) {
+  private place(area: InteriorId | undefined, at: Vec2, arrivals?: EnterReply['arrivals']) {
     const inside = !!area
     // Skip the opaque yard behind the coop. Preserve per-camera exclusions and restore them on exit.
     const { main } = this.scene.cameras
     for (const object of this.hiddenYard) object.cameraFilter &= ~main.id
     this.hiddenYard.length = 0
-    if (area === INTERIOR_MAP.coop) {
+    if (area === INTERIOR_MAP.barn || area === INTERIOR_MAP.coop) {
       for (const image of this.yardImages) {
         if (image.cameraFilter & main.id) continue
         this.hiddenYard.push(image)
@@ -479,17 +499,37 @@ export class FarmInterior {
         obj.cameraFilter |= main.id
       }
       if (!this.exterior) {
-        const index = this.yard.pieces.findIndex((p) => p.piece === 'galinheiro_' + this.session.store.doc.coop.size)
+        const barn = area === INTERIOR_MAP.barn,
+          size = barn ? this.session.store.doc.barn.size : this.session.store.doc.coop.size
+        const index = this.yard.pieces.findIndex((p) => p.piece === (barn ? 'celeiro-animais_' : 'galinheiro_') + size)
         const building = this.yard.pieces[index],
           panel = index >= 0 ? buildingDoor(this.yardImages[index]!) : undefined
-        if (building && panel && this.session.store.doc.coop.size)
-          this.exterior = { panel, size: this.session.store.doc.coop.size, entry: coopEntrance(building.position) }
+        if (building && panel && size)
+          this.exterior = { panel, size, entry: livestockEntrance(building.position, area) }
       }
     }
     this.coop.clear()
     this.coop.room?.destroy()
     this.coop.room = undefined
-    if (area === INTERIOR_MAP.coop) {
+    if (area === INTERIOR_MAP.barn) {
+      this.audio.load(BARN_SOUNDS)
+      const size = this.exterior?.size || this.session.store.doc.barn.size || 4
+      const map = loadTiledMap(this.scene.cache.tilemap.get(farmMapKey(BARN_FILES[size])).data as TiledMap)
+      this.coop.room = new BarnRoom(
+        this.scene,
+        map,
+        size,
+        ROOM_DEPTH,
+        (index) => {
+          if (!this.session.canWork)
+            return this.room.state.barnAnimals.find((a: { stall: number }) => a.stall === index)
+          const animal = this.session.store.doc.barn.animals.find((a) => a.stall === index)
+          return animal ? { kind: animal.kind, fed: !!animal.slot, milk: animal.milk ?? -1 } : undefined
+        },
+        (id) => this.audio.play(id),
+        arrivals,
+      )
+    } else if (area === INTERIOR_MAP.coop) {
       const size = this.exterior?.size || this.session.store.doc.coop.size || 4
       const map = loadTiledMap(this.scene.cache.tilemap.get(farmMapKey(COOP_FILES[size])).data as TiledMap)
       this.coop.room = new CoopRoom(

@@ -4,6 +4,8 @@ import {
   loadTiledMap,
   MAP_ID,
   COOP_FILES,
+  BARN_FILES,
+  type BuiltBarn,
   INTERIOR_MAP,
   type BuiltCoop,
   MINE_MAP_FILES,
@@ -18,6 +20,7 @@ import { SERVER_PATHS } from '../paths'
 
 /** Every map the server plays, read once at boot: doors between them are checked against both ends. */
 export interface WorldMaps {
+  barns: Record<BuiltBarn, GameMap>
   coops: Record<BuiltCoop, GameMap>
   bedroom: GameMap
   farm: GameMap
@@ -39,6 +42,8 @@ async function readMap(url: URL): Promise<GameMap> {
 
 export async function loadWorldMaps(farm: GameMap): Promise<WorldMaps> {
   const bedroom = await readMap(SERVER_PATHS.farmMapFile(INTERIOR_MAP.house))
+  const barn = (size: BuiltBarn) => readMap(SERVER_PATHS.farmMapFile(BARN_FILES[size]))
+  const barns = { 4: await barn(4), 8: await barn(8), 12: await barn(12) }
   const coop = (size: BuiltCoop) => readMap(SERVER_PATHS.farmMapFile(COOP_FILES[size]))
   const coops = { 4: await coop(4), 8: await coop(8), 12: await coop(12) }
   const village = await readMap(SERVER_PATHS.villageMap)
@@ -49,12 +54,14 @@ export async function loadWorldMaps(farm: GameMap): Promise<WorldMaps> {
   const byId: Readonly<Record<Exclude<MapId, typeof MAP_ID.trail>, GameMap>> = {
     [MAP_ID.farm]: farm,
     [INTERIOR_MAP.house]: bedroom,
+    [INTERIOR_MAP.barn]: barns[4],
     [INTERIOR_MAP.coop]: coops[4],
     [MAP_ID.village]: village,
     [MAP_ID.mine]: mine,
   }
   return {
     coops,
+    barns,
     bedroom,
     farm,
     village,
