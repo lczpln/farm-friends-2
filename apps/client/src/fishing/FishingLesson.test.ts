@@ -2,7 +2,11 @@ import type Phaser from 'phaser'
 import { expect, it, vi } from 'vitest'
 import { FishingLesson } from './FishingLesson'
 
-const { advance, paper } = vi.hoisted(() => ({ advance: vi.fn(), paper: {} as Phaser.GameObjects.GameObject }))
+const { advance, paper, say } = vi.hoisted(() => ({
+  say: vi.fn(),
+  advance: vi.fn(),
+  paper: {} as Phaser.GameObjects.GameObject,
+}))
 vi.mock('../ui/friends/FriendPortraits', () => ({
   FriendPortraits: class {
     async portraitOf() {
@@ -14,7 +18,7 @@ vi.mock('../ui/headPortrait', () => ({}))
 vi.mock('../ui/speechBox', () => ({
   openSpeechBox: () => ({
     holdLastPage: vi.fn(),
-    say: vi.fn(),
+    say,
     owns: (object: unknown) => object === paper,
     bounds: () => ({ contains: (x: number, y: number) => x === 120 && y === 480 }),
     advance,
@@ -25,7 +29,7 @@ vi.mock('../ui/speechBox', () => ({
 it('reserves the lesson paper before Phaser registers it and leaves other taps to fishing', () => {
   const lesson = new FishingLesson({} as Phaser.Scene, 'mulher', () => 560, vi.fn())
   const tap = { x: 120, y: 480 } as Phaser.Input.Pointer
-  lesson.show('cast')
+  lesson.show('wait')
   expect(lesson.takesTap(tap, [])).toBe(true)
   expect(advance).toHaveBeenCalledOnce()
   // Once registered, the normal pointer-up handler advances the line.
@@ -34,4 +38,22 @@ it('reserves the lesson paper before Phaser registers it and leaves other taps t
   lesson.close()
   expect(lesson.takesTap(tap, [])).toBe(false)
   expect(advance).toHaveBeenCalledOnce()
+})
+
+it.each([
+  ['mulher', 'prima'],
+  ['homem', 'primo'],
+] as const)('introduces Ana once to her %s cousin', (body, word) => {
+  const lesson = new FishingLesson({} as Phaser.Scene, body, () => 560, vi.fn())
+  const done = vi.fn()
+  lesson.introduce(done)
+  const [lines, finish] = say.mock.lastCall!
+  expect(lines).toHaveLength(2)
+  expect(lines[0]).toContain('Oi, ' + word + '!')
+  expect(lines[1]).toContain('Pandora')
+  expect(done).not.toHaveBeenCalled()
+  finish()
+  finish()
+  expect(done).toHaveBeenCalledOnce()
+  expect(lesson.visible).toBe(false)
 })

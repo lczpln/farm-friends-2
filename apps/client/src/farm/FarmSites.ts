@@ -52,8 +52,7 @@ export class FarmSites {
     const cast = () => {
       if (!isNearWater(map, player.position)) return
       player.face(tapped.x, tapped.y)
-      if (fishing.cast(player.position, tapped)) audio.play(SOUND.drawWater)
-      else audio.play(SOUND.denied)
+      if (!fishing.cast(player.position, tapped)) audio.play(SOUND.denied)
     }
     const distance = Math.hypot(tapped.x - player.position.x, tapped.y - player.position.y)
     if (

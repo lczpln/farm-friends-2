@@ -1186,6 +1186,8 @@ export class FarmScene extends Phaser.Scene {
   private makeTour(session: FarmSession, pieceImages: readonly Phaser.GameObjects.Image[]): CedinhoTour | undefined {
     const fieldOrigin = fieldZoneOrigin(this.map)
     if (!fieldOrigin) return undefined
+    // Ana only teaches the first cast. Keep Cedinho quiet through later casts and between them, too.
+    const fishing = () => this.fishing?.ownsTap || this.touch.rodHeld
     return new CedinhoTour({
       scene: this,
       store: this.store,
@@ -1199,10 +1201,12 @@ export class FarmScene extends Phaser.Scene {
       farmerFoot: () => this.player.sprite,
       hudBottomRowTop: () => Math.min(this.ui.bag.buttonTop, this.ui.chip.top ?? Infinity),
       skip: () => session.run(SKIP_TOUR_COMMAND),
-      play: (id, semitones) => this.ui.audio.play(id, semitones),
+      play: (id, semitones) => {
+        if (!fishing()) this.ui.audio.play(id, semitones)
+      },
       quiet: () =>
         this.mover?.active ||
-        this.fishing?.lesson?.visible ||
+        fishing() ||
         this.bubbles.isOpen ||
         this.ui.bag.isOpen ||
         this.ui.hud.isMenuOpen ||

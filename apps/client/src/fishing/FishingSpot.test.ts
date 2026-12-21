@@ -1,4 +1,14 @@
-import { BITE_WINDOW_MS, CAST_ENERGY, FARM_COMMAND, FARM_REFUSAL, vec2, type CommandOutcome } from '@ff2/shared'
+import {
+  createPlayerDoc,
+  defaultStarterLook,
+  MAP_ID,
+  BITE_WINDOW_MS,
+  CAST_ENERGY,
+  FARM_COMMAND,
+  FARM_REFUSAL,
+  vec2,
+  type CommandOutcome,
+} from '@ff2/shared'
 import type Phaser from 'phaser'
 import { describe, expect, it, vi } from 'vitest'
 import { SessionEvents, type FarmSession } from '../farm/FarmSession'
@@ -27,8 +37,14 @@ function setup() {
   const events = new SessionEvents()
   const run = vi.fn<FarmSession['run']>().mockReturnValue(accepted)
   const now = vi.fn(() => 1000)
-  const doc = { story: { seen: [] }, fishing: { album: {} }, tools: { tiers: { vara: 0 } } }
-  const lesson = { show: vi.fn(), close: vi.fn() }
+  const doc = createPlayerDoc({
+    id: 'p',
+    look: defaultStarterLook('mulher'),
+    farm: { name: 'Sítio', biome: 'rio', world: { x: 0, y: 0 } },
+    spawn: { mapId: MAP_ID.farm, x: 1, y: 1 },
+    now: 0,
+  })
+  const lesson = { introduce: vi.fn((done: () => void) => done()), advance: vi.fn(), show: vi.fn(), close: vi.fn() }
   const session = { run, store: { now, doc }, on: events.on.bind(events) } as unknown as FarmSession
   const spent = vi.fn()
   const ready = vi.fn()
@@ -49,15 +65,88 @@ function setup() {
     { show: vi.fn() } as unknown as Toast,
     hooks,
   )
-  return { now, lesson, run, events, spent, ready, spot, start: () => spot.cast(vec2(1, 1), vec2(2, 1)) }
+  return { doc, now, lesson, run, events, spent, ready, spot, start: () => spot.cast(vec2(1, 1), vec2(2, 1)) }
 }
 
 describe('confirmed fishing feedback', () => {
+  it('waits for Ana before running the first cast and skips the introduction after a confirmed cast', () => {
+    const { lesson, run, start, spot, now, spent, events, doc } = setup()
+    lesson.introduce.mockImplementation(() => {})
+    expect(start()).toBe(true)
+    now.mockReturnValue(60_000)
+    spot.update(60_000)
+    spot.tap()
+    expect(lesson.advance).toHaveBeenCalledOnce()
+    expect(spot.ownsTap).toBe(true)
+    expect(start()).toBe(false)
+    expect(run).not.toHaveBeenCalled()
+    expect(spent).not.toHaveBeenCalled()
+    const done = lesson.introduce.mock.calls[0]![0]
+    done()
+    done()
+    expect(run).toHaveBeenCalledExactlyOnceWith({ type: FARM_COMMAND.cast })
+    expect(lesson.show).toHaveBeenLastCalledWith('wait')
+    events.emit('answered', { type: FARM_COMMAND.cast }, accepted)
+    expect(spent).toHaveBeenCalledOnce()
+    spot.cancel()
+    doc.story.seen.push('ana:primeiro-arremesso')
+    expect(start()).toBe(true)
+    expect(lesson.introduce).toHaveBeenCalledOnce()
+    expect(run).toHaveBeenCalledTimes(2)
+  })
+
+  it('cannot cast from a dismissed introduction', () => {
+    const { lesson, run, start, spot } = setup()
+    lesson.introduce.mockImplementation(() => {})
+    start()
+    spot.cancel()
+    lesson.introduce.mock.calls[0]![0]()
+    expect(run).not.toHaveBeenCalled()
+    expect(spot.ownsTap).toBe(false)
+  })
+
+  it.each([0, 1, BITE_WINDOW_MS])('hooks at bite + %i ms before the next scene update', (offset) => {
+    const { start, events, now, spot, run, lesson } = setup()
+    expect(start()).toBe(true)
+    events.emit('answered', { type: FARM_COMMAND.cast }, accepted)
+    now.mockReturnValue(cast.biteAt - 1)
+    spot.update(16)
+    // Input can arrive before update() has changed waiting into bite.
+    now.mockReturnValue(cast.biteAt + offset)
+    spot.tap()
+    expect(run).toHaveBeenCalledTimes(1)
+    expect(spot.state).toBe('fighting')
+    expect(lesson.show).toHaveBeenLastCalledWith('fight')
+  })
+
+  // Clock sync estimates half a round trip, so even half milliseconds must stay outside the window.
+  it.each([
+    [-1, -1, -1],
+    [-1, -0.5, -1],
+    [-1, BITE_WINDOW_MS + 1, BITE_WINDOW_MS + 1],
+    [BITE_WINDOW_MS, BITE_WINDOW_MS + 0.5, BITE_WINDOW_MS + 1],
+  ])('reels outside the window between frames at %s and %s ms', (frame, tap, hookMs) => {
+    const { start, events, now, spot, run, ready } = setup()
+    start()
+    events.emit('answered', { type: FARM_COMMAND.cast }, accepted)
+    now.mockReturnValue(cast.biteAt + frame)
+    spot.update(16)
+    now.mockReturnValue(cast.biteAt + tap)
+    run.mockReturnValueOnce({
+      refusal: null,
+      catch: { fishId: cast.fishId, landed: false, escape: hookMs < 0 ? 'early' : 'late' },
+    })
+    spot.tap()
+    expect(run).toHaveBeenLastCalledWith({ type: FARM_COMMAND.reel, hookMs, taps: [] })
+    expect(spot.state).toBe('idle')
+    expect(ready).toHaveBeenCalledOnce()
+  })
+
   it('cues the strike before the bite and the fight only after hooking', () => {
     const { start, events, now, lesson, spot } = setup()
     expect(start()).toBe(true)
     events.emit('answered', { type: FARM_COMMAND.cast }, accepted)
-    expect(lesson.show).toHaveBeenLastCalledWith('cast')
+    expect(lesson.show).toHaveBeenLastCalledWith('wait')
     spot.update(16)
     expect(lesson.show).toHaveBeenLastCalledWith('wait')
     now.mockReturnValue(cast.biteAt - 500)
@@ -110,7 +199,8 @@ describe('confirmed fishing feedback', () => {
   })
 
   it('shows no deduction on a local or a server refusal', () => {
-    const { run, events, spent, ready, start } = setup()
+    const { doc, run, events, spent, ready, start } = setup()
+    doc.story.seen.push('ana:primeiro-arremesso')
     run.mockReturnValueOnce({ refusal: FARM_REFUSAL.noEnergy })
     expect(start()).toBe(false)
     expect(start()).toBe(true)
