@@ -3,6 +3,7 @@ import { matchMaker } from '@colyseus/core'
 import { WebSocketTransport } from '@colyseus/ws-transport'
 import {
   FARM_ROOM_NAME,
+  FOREST_ROOM_NAME,
   MINE_ROOM_NAME,
   ROOMS_WS_PATH,
   TRAIL_ROOM_NAME,
@@ -11,6 +12,7 @@ import {
   type TrailGate,
 } from '@ff2/shared'
 import { farmRoomWith, type FarmRoomDeps, type FarmRoomOptions, type SeatAuth } from './FarmRoom'
+import { forestRoomWith } from './ForestRoom'
 import { mineRoomWith, type MineRoomOptions } from './MineRoom'
 import type { TrailMapBuilder } from './trailMaps'
 import { trailRoomWith, type TrailRoomOptions } from './TrailRoom'
@@ -24,6 +26,7 @@ export interface GameRooms {
   /** Reserves a seat for a player in a farm's room, creating the room when nobody is there yet. */
   seatIn: (ownerId: PlayerId, auth: SeatAuth) => Promise<SeatReservation>
   /** Reserves a seat in a copy of the village with room, opening a new copy when all are full. */
+  seatInForest: (auth: SeatAuth) => Promise<SeatReservation>
   seatInVillage: (auth: SeatAuth) => Promise<SeatReservation>
   /** Reserves a seat on a floor of the mine (a copy with room, a new one when all are full). */
   seatInMine: (auth: SeatAuth, floor: number) => Promise<SeatReservation>
@@ -44,6 +47,7 @@ export async function attachGameRooms(
 ): Promise<GameRooms> {
   await matchMaker.setup()
   matchMaker.defineRoomType(FARM_ROOM_NAME, farmRoomWith(deps)).filterBy(['ownerId'])
+  matchMaker.defineRoomType(FOREST_ROOM_NAME, forestRoomWith(deps))
   matchMaker.defineRoomType(VILLAGE_ROOM_NAME, villageRoomWith(deps))
   matchMaker.defineRoomType(MINE_ROOM_NAME, mineRoomWith(deps)).filterBy(['floor'])
   matchMaker.defineRoomType(TRAIL_ROOM_NAME, trailRoomWith(deps))
@@ -70,6 +74,8 @@ export async function attachGameRooms(
       const options: FarmRoomOptions = { ownerId }
       return matchMaker.reserveSeatFor(await openOrCreate(FARM_ROOM_NAME, `farm:${ownerId}`, options), {}, auth)
     },
+    seatInForest: async (auth) =>
+      matchMaker.reserveSeatFor(await openOrCreate(FOREST_ROOM_NAME, FOREST_ROOM_NAME, {}), {}, auth),
     seatInVillage: async (auth) =>
       matchMaker.reserveSeatFor(await openOrCreate(VILLAGE_ROOM_NAME, VILLAGE_ROOM_NAME, {}), {}, auth),
     seatInMine: async (auth, floor) => {

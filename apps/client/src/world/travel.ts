@@ -21,6 +21,7 @@ const SCENE_OF_MAP: Readonly<Record<MapId, string>> = {
   [INTERIOR_MAP.house]: SCENE_KEY.farm,
   vila: SCENE_KEY.village,
   mina: SCENE_KEY.mine,
+  morro: SCENE_KEY.morro,
   trilha: SCENE_KEY.trail,
 }
 

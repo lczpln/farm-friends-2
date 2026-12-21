@@ -1,4 +1,4 @@
-import { MAP_ID, VILLAGE_ROOM_JOIN_PATH, isMapId, type OnOtherMapReply } from '@ff2/shared'
+import { FOREST_ROOM_JOIN_PATH, MAP_ID, VILLAGE_ROOM_JOIN_PATH, isMapId, type OnOtherMapReply } from '@ff2/shared'
 import { fromNodeHeaders } from 'better-auth/node'
 import type { FastifyInstance } from 'fastify'
 import type { AccountService } from '../account/AccountService'
@@ -21,18 +21,23 @@ export interface VillageRoomRouteDeps {
  * through the farm gate, or left the game there); anyone else is told which map they are on.
  */
 export function registerVillageRoomRoute(app: FastifyInstance, deps: VillageRoomRouteDeps): void {
-  app.post(VILLAGE_ROOM_JOIN_PATH, async (request, reply) => {
-    if (refuseStaleClient(request, reply)) return reply
-    const session = await deps.auth.api.getSession({ headers: fromNodeHeaders(request.headers) })
-    if (!session) return reply.status(HTTP_STATUS.unauthorized).send({ error: HTTP_ERROR_CODE.unauthenticated })
-    const playerId = session.user.id
-    const doc = deps.store.getPlayer(playerId)
-    if (!doc) return reply.status(HTTP_STATUS.conflict).send({ error: FARM_ROOM_ERROR.noFarm })
-    if (doc.location.mapId !== MAP_ID.village) {
-      const onMap = isMapId(doc.location.mapId) ? doc.location.mapId : MAP_ID.farm
-      return { onMap } satisfies OnOtherMapReply
-    }
-    const profile = await deps.accounts.getProfile(playerId)
-    return deps.rooms.seatInVillage({ playerId, name: profile.characterName ?? '' })
-  })
+  for (const [path, target] of [
+    [VILLAGE_ROOM_JOIN_PATH, MAP_ID.village],
+    [FOREST_ROOM_JOIN_PATH, MAP_ID.morro],
+  ] as const)
+    app.post(path, async (request, reply) => {
+      if (refuseStaleClient(request, reply)) return reply
+      const session = await deps.auth.api.getSession({ headers: fromNodeHeaders(request.headers) })
+      if (!session) return reply.status(HTTP_STATUS.unauthorized).send({ error: HTTP_ERROR_CODE.unauthenticated })
+      const playerId = session.user.id
+      const doc = deps.store.getPlayer(playerId)
+      if (!doc) return reply.status(HTTP_STATUS.conflict).send({ error: FARM_ROOM_ERROR.noFarm })
+      if (doc.location.mapId !== target) {
+        const onMap = isMapId(doc.location.mapId) ? doc.location.mapId : MAP_ID.farm
+        return { onMap } satisfies OnOtherMapReply
+      }
+      const profile = await deps.accounts.getProfile(playerId)
+      const auth = { playerId, name: profile.characterName ?? '' }
+      return target === MAP_ID.village ? deps.rooms.seatInVillage(auth) : deps.rooms.seatInForest(auth)
+    })
 }

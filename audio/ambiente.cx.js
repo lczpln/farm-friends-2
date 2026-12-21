@@ -90,3 +90,19 @@ sfx("sino", { dur: 4.4, norm: -6, fx: [reverb({ size: 0.82, damp: 0.42, mix: 0.3
   sino(392, { ratio: 2.76, index: 1.35, fmDecay: 0.14, dur: 0.05, decay: 1.4, release: 1.6, vol: 0.5 }),
   ...[[196, 0.42], [392, 0.55], [466, 0.19], [587, 0.12], [588, 0.12], [784, 0.11]].map(([freq, vol]) =>
     tone({ wave: "sine", freq, dur: 0.08, env: [0.009, 2.1, 0, 2.9], vol })))
+
+// Morro de todos (#320). The frogs are mixed independently as the player follows the western stream.
+sfx("amb_morro_aves", { dur: AMB, loop: true, norm: -16, fx: [AR()] },
+  folhas(0.16, 1320),
+  espalhar(8, AMB - 2, 1321, (r) => canto(r, r() * 1.4 - 0.7)),
+  at(10, Array.from({ length: 5 }, (_, i) => at(i * 0.086, toc(630 + 20 * i, { vol: 0.15 })))))
+sfx("amb_morro_cigarras", { dur: AMB, loop: true, norm: -18, fx: [AR()] },
+  folhas(0.12, 1322),
+  espalhar(7, AMB - 4, 1323, (r) => cigarra(r, r() * 1.5 - 0.75)),
+  espalhar(6, AMB - 1, 1324, (r) => grilo(4040 + r() * 400, r() - 0.5, 2)))
+sfx("amb_morro_grilos", { dur: AMB, loop: true, norm: -19, fx: [AR()] },
+  folhas(0.07, 1325),
+  espalhar(34, AMB - 1, 1326, (r) => grilo(4000 + r() * 640, r() * 1.7 - 0.85, 2 + Math.floor(r() * 3))))
+sfx("amb_morro_sapos", { dur: AMB, loop: true, norm: -19, fx: [AR()] },
+  correnteza(0.15, 1327),
+  espalhar(9, AMB - 1, 1328, (r) => sapo(r, -0.6 + r() * 0.8)))

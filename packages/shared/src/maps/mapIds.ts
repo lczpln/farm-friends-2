@@ -1,7 +1,7 @@
 import type { Biome } from '../account/biomes'
 
 /** The game's maps (file names in maps/ without .tmj) and the spawns their doors lead to. */
-export const MAP_ID = { farm: 'farm', village: 'vila', mine: 'mina', trail: 'trilha' } as const
+export const MAP_ID = { farm: 'farm', village: 'vila', mine: 'mina', morro:'morro', trail: 'trilha' } as const
 export const INTERIOR_MAP = { house: 'casa-quarto', coop: 'galinheiro', barn: 'celeiro', estufa: 'estufa' } as const
 export const ESTUFA_SIDES = [3, 4, 5] as const
 export type EstufaSide = (typeof ESTUFA_SIDES)[number]
@@ -48,6 +48,8 @@ export const MAP_SPAWN = {
   /** In the village: inside its gate, coming from a farm. */
   villageFromFarm: 'da-fazenda',
   /** In the village: at the mine's mouth, coming up from the mine. */
+  villageFromMorro:'do-morro',
+  morroFromVillage:'da-vila',
   villageFromMine: 'da-mina',
   /** In the mine: at the foot of the way down, coming from the village. */
   mineFromVillage: 'da-vila',

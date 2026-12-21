@@ -1,4 +1,4 @@
-import { BARN_FILES, COOP_FILES, ESTUFA_FILES, INTERIOR_MAP, FARM_MAP_FILES, MINE_MAP_FILES } from '@ff2/shared'
+import { MAP_ID, BARN_FILES, COOP_FILES, ESTUFA_FILES, INTERIOR_MAP, FARM_MAP_FILES, MINE_MAP_FILES } from '@ff2/shared'
 import Phaser from 'phaser'
 import {
   ATELIER_PACK_JSON_KEY,
@@ -73,6 +73,7 @@ export function queueGameAssets(load: Phaser.Loader.LoaderPlugin, data: AssetPac
   ])
     load.tilemapTiledJSON(farmMapKey(file), farmMapUrl(file))
   load.tilemapTiledJSON(VILLAGE_MAP_KEY, VILLAGE_MAP_URL)
+  load.tilemapTiledJSON(MAP_ID.morro, MAP_ID.morro + '.tmj')
   for (const file of MINE_MAP_FILES) load.tilemapTiledJSON(mineMapKey(file), mineMapUrl(file))
   for (const tileset of Object.values(TRAIL_TILESETS)) load.json(tileset.key, tileset.url)
   // Character sheets are loaded per look worn.

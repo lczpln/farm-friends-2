@@ -1,5 +1,9 @@
 import { readFile } from 'node:fs/promises'
 import {
+  GroundTileset,
+  readGround,
+  type Ground,
+  type GroundTilesetData,
   isTrailSpawnName,
   loadTiledMap,
   MAP_ID,
@@ -28,6 +32,8 @@ export interface WorldMaps {
   bedroom: GameMap
   farm: GameMap
   village: GameMap
+  morro: GameMap
+  morroGround: Ground
   /** The mine's first floor, where the way down from the village arrives (its spawns are every band's). */
   mine: GameMap
   /** The map a mine floor (1 to 15) is played on: one per band (#180). */
@@ -52,6 +58,15 @@ export async function loadWorldMaps(farm: GameMap): Promise<WorldMaps> {
   const coop = (size: BuiltCoop) => readMap(SERVER_PATHS.farmMapFile(COOP_FILES[size]))
   const coops = { 4: await coop(4), 8: await coop(8), 12: await coop(12) }
   const village = await readMap(SERVER_PATHS.villageMap)
+  const tiled = JSON.parse(await readFile(SERVER_PATHS.farmMapFile(MAP_ID.morro), 'utf8')) as TiledMap
+  const morro = loadTiledMap(tiled)
+  const problems: string[] = []
+  const morroGround = readGround(
+    tiled,
+    new GroundTileset(JSON.parse(await readFile(SERVER_PATHS.groundTileset, 'utf8')) as GroundTilesetData),
+    problems,
+  )
+  if (problems.length) throw new Error(problems.join('\n'))
   const floors = new Map<MineMapFile, GameMap>()
   for (const file of MINE_MAP_FILES) floors.set(file, await readMap(SERVER_PATHS.mineMapFile(file)))
   const mineFloor = (floor: number) => floors.get(mineMapFileOfFloor(floor))!
@@ -63,6 +78,7 @@ export async function loadWorldMaps(farm: GameMap): Promise<WorldMaps> {
     [INTERIOR_MAP.barn]: barns[4],
     [INTERIOR_MAP.coop]: coops[4],
     [MAP_ID.village]: village,
+    [MAP_ID.morro]: morro,
     [MAP_ID.mine]: mine,
   }
   return {
@@ -72,6 +88,8 @@ export async function loadWorldMaps(farm: GameMap): Promise<WorldMaps> {
     bedroom,
     farm,
     village,
+    morro,
+    morroGround,
     mine,
     mineFloor,
     spawnOf: (mapId, spawn) => {

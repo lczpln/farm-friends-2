@@ -7,5 +7,6 @@ export const SCENE_KEY = {
   farm: 'farm',
   village: 'village',
   mine: 'mine',
+  morro: 'morro',
   trail: 'trail',
 } as const

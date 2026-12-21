@@ -150,3 +150,19 @@ test('online: the mine letter opens the mouth; across the ledge to the village a
   await sceneIs(page, 'mine')
   expect(farmErrors).toEqual([])
 })
+
+test('online: the eastern bridge reaches the common forest and returns to the village (#320)', async ({
+  newFarmer,
+}) => {
+  const tag = Math.random().toString(36).slice(2, 6)
+  const page = await newFarmer('Ipe' + tag, 'Recanto ' + tag)
+  await page.setViewportSize(OBSERVER_VIEWPORT)
+  const errors = await openVillage(page)
+  await goThroughGate(page, [50, 29.5], [52.5, 29.5])
+  await sceneIs(page, 'morro')
+  await expectArrival(page, 'Morro de todos', 'morro')
+  await goThroughGate(page, [1.5, 19.5], [0.5, 19.5])
+  await sceneIs(page, 'village')
+  await expectArrival(page, 'Vila do Sino', 'village')
+  expect(errors).toEqual([])
+})

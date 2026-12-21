@@ -36,6 +36,11 @@ export interface GroundLedge {
   last: number
 }
 
+/** An exit on the first (west) or last (east) column, perpendicular to the usual front row. */
+export interface SideLedge extends GroundLedge {
+  u: number
+}
+
 /** The texture frame name of a bank frame. */
 export const groundBankFrameName = (terrain: string, side: GroundSide, place: number, corner: boolean): string =>
   `${terrain}_${side}_${place}${corner ? '_canto' : ''}`
@@ -44,17 +49,27 @@ export const groundBankFrameName = (terrain: string, side: GroundSide, place: nu
  * The cells whose lower sides are the map's front edges: every cell of the last row shows its left side, every cell
  * of the last column its right side. Places count from the front corner (the diamond's bottom), as atelier draws them.
  */
-export function groundBankCells(width: number, height: number, period: number, ledge?: GroundLedge): GroundBankCell[] {
+export function groundBankCells(
+  width: number,
+  height: number,
+  period: number,
+  ledge?: GroundLedge,
+  side?: SideLedge,
+): GroundBankCell[] {
   const front = height - (ledge ? 2 : 1)
   const cells: GroundBankCell[] = []
-  for (let u = 0; u < width; u++) {
+  const left = side?.u === 0 ? 1 : 0
+  const right = side?.u === width - 1 ? width - 2 : width - 1
+  for (let u = left; u <= right; u++) {
     const v = ledge && u >= ledge.first && u <= ledge.last ? front + 1 : front
-    cells.push({ u, v, side: 'left', place: (width - 1 - u) % period, corner: false })
+    cells.push({ u, v, side: 'left', place: (right - u) % period, corner: false })
   }
   if (ledge) cells.push({ u: ledge.last, v: front + 1, side: 'right', place: 0, corner: true })
   for (let v = 0; v <= front; v++) {
-    const distance = front - v
-    cells.push({ u: width - 1, v, side: 'right', place: distance % period, corner: distance === 0 })
+    const raised = side && side.u > 0 && v >= side.first && v <= side.last
+    const distance = (raised ? side.last : front) - v
+    cells.push({ u: raised ? side.u : right, v, side: 'right', place: distance % period, corner: distance === 0 })
   }
+  if (side) cells.push({ u: side.u, v: side.last, side: 'left', place: 0, corner: false })
   return cells
 }
