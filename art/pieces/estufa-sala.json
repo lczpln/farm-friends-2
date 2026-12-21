@@ -1,0 +1,82 @@
+{
+ "id": "estufa-sala",
+ "label": "Interior da estufa",
+ "note": "Place at map center. A one-tile walk surrounds the 3, 4 or 5 plots per side. The door sill extends one tile toward +z on the middle (left for even size) path. Leave this sill in the entry trigger. Transparent bed over the existing garden GroundLayer. Render the tilled plots using Ground.tileAt for the dry, drying and wet states.",
+ "glb": {
+  "file": "models/estufa-sala-3.glb",
+  "unit": 2,
+  "center": false,
+  "textureMode": "material",
+  "ground": false
+ },
+ "presets": {
+  "3": {},
+  "4": {
+   "glb": {
+    "file": "models/estufa-sala-4.glb"
+   }
+  },
+  "5": {
+   "glb": {
+    "file": "models/estufa-sala-5.glb"
+   }
+  }
+ },
+ "materials": {
+  "pedra": {
+   "material": "pedra-base"
+  },
+  "madeira": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": -0.1
+   }
+  },
+  "vidro": {
+   "material": "plain",
+   "values": {
+    "color": "@agua-brilho-1",
+    "amplitude": 0.015
+   }
+  },
+  "ceu": {
+   "material": "plain",
+   "values": {
+    "color": "@agua-brilho",
+    "amplitude": 0.015
+   }
+  },
+  "brilho": {
+   "material": "plain",
+   "values": {
+    "color": "@agua-brilho+1",
+    "amplitude": 0
+   }
+  },
+  "tabua": {
+   "material": "assoalho"
+  },
+  "sol": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira+1",
+    "amplitude": 0.025,
+    "brightness": 0.1
+   }
+  },
+  "vaso": {
+   "material": "@tijolo"
+  },
+  "erva": {
+   "material": "@folha"
+  },
+  "folha": {
+   "material": "@grama"
+  }
+ },
+ "polish": {
+  "tones": 3
+ },
+ "density": 2,
+ "footprint": false
+}

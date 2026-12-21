@@ -1,0 +1,527 @@
+{
+ "frames": {
+  "estufa-nevoa 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 1": {
+   "frame": {
+    "x": 148,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 2": {
+   "frame": {
+    "x": 296,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 3": {
+   "frame": {
+    "x": 444,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 4": {
+   "frame": {
+    "x": 592,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 5": {
+   "frame": {
+    "x": 740,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 6": {
+   "frame": {
+    "x": 888,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 7": {
+   "frame": {
+    "x": 1036,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 8": {
+   "frame": {
+    "x": 1184,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 9": {
+   "frame": {
+    "x": 1332,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 10": {
+   "frame": {
+    "x": 1480,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 11": {
+   "frame": {
+    "x": 1628,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 12": {
+   "frame": {
+    "x": 1776,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 13": {
+   "frame": {
+    "x": 1924,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 14": {
+   "frame": {
+    "x": 2072,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 15": {
+   "frame": {
+    "x": 2220,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 16": {
+   "frame": {
+    "x": 2368,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 17": {
+   "frame": {
+    "x": 2516,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 18": {
+   "frame": {
+    "x": 2664,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 19": {
+   "frame": {
+    "x": 2812,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 20": {
+   "frame": {
+    "x": 2960,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 21": {
+   "frame": {
+    "x": 3108,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 22": {
+   "frame": {
+    "x": 3256,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  },
+  "estufa-nevoa 23": {
+   "frame": {
+    "x": 3404,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 40
+   },
+   "duration": 250
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "estufa-nevoa.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 3552,
+   "h": 40
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "estufa-nevoa",
+    "from": 0,
+    "to": 23,
+    "direction": "forward"
+   }
+  ]
+ }
+}

@@ -194,6 +194,12 @@
    },
    {
     "type": "aseprite",
+    "key": "efeito_estufa-nevoa",
+    "textureURL": "efeitos/estufa-nevoa.png",
+    "atlasURL": "efeitos/estufa-nevoa.json"
+   },
+   {
+    "type": "aseprite",
     "key": "efeito_folha-solta",
     "textureURL": "efeitos/folha-solta.png",
     "atlasURL": "efeitos/folha-solta.json"

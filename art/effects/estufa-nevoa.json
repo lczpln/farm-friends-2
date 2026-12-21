@@ -1,0 +1,89 @@
+{
+ "id": "estufa-nevoa",
+ "label": "Vapor suave da estufa",
+ "note": "Six-second drifting mist over the greenhouse beds. Use at 25% opacity above the crop foliage.",
+ "frames": 24,
+ "fps": 4,
+ "canvas": [
+  148,
+  40
+ ],
+ "origin": [
+  74,
+  20
+ ],
+ "seed": 17,
+ "colors": [
+  "@agua-brilho+3"
+ ],
+ "layers": [
+  {
+   "life": 24,
+   "velocity": [
+    0.48,
+    -0.15
+   ],
+   "spread": [
+    0.13,
+    0.05
+   ],
+   "sizeVary": 0.28,
+   "shape": "blob",
+   "wobble": 0.14,
+   "fade": 0.94,
+   "lit": false,
+   "count": 13,
+   "emit": {
+    "line": [
+     [
+      24,
+      25
+     ],
+     [
+      120,
+      25
+     ]
+    ]
+   },
+   "radius": [
+    5,
+    11,
+    4
+   ]
+  },
+  {
+   "life": 24,
+   "velocity": [
+    -0.48,
+    -0.15
+   ],
+   "spread": [
+    0.13,
+    0.05
+   ],
+   "sizeVary": 0.28,
+   "shape": "blob",
+   "wobble": 0.14,
+   "fade": 0.94,
+   "lit": false,
+   "count": 9,
+   "emit": {
+    "line": [
+     [
+      24,
+      19
+     ],
+     [
+      120,
+      19
+     ]
+    ]
+   },
+   "radius": [
+    5,
+    9,
+    4
+   ]
+  }
+ ]
+}
