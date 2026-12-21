@@ -1,14 +1,6 @@
-import {
-  cellsOfPiece,
-  pieceAt,
-  tileToWorld,
-  vec2,
-  TILE_HEIGHT,
-  TILE_WIDTH,
-  type MapPiece,
-  type Vec2,
-} from '@ff2/shared'
+import { tileToWorld, vec2, TILE_HEIGHT, TILE_WIDTH, type MapPiece, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
+import { moveCells } from './moveCells'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
 import { MOVE, MOVE_MARK } from '../constants/edit'
@@ -54,7 +46,7 @@ function button(scene: Phaser.Scene, texture: string, icon: string) {
 export function stand(image: Phaser.GameObjects.Image, piece: MapPiece, shadows: GroundShadows) {
   const foot = tileToWorld(piece.position.x, piece.position.y, vec2())
   image.setPosition(foot.x, foot.y).setDepth(depthOfPiece(piece)).setScale(1)
-  shadows.replace(piece.id, shadowStampOf(image.texture, piece.piece, piece, foot.x, foot.y))
+  shadows.replace(piece.id, shadowStampOf(image.texture, image.frame.name, piece, foot.x, foot.y))
 }
 
 /** Only the temporary drawing moves. The farmer still sees the original obstacles until the server accepts. */
@@ -74,22 +66,29 @@ export class MoveView {
   private readonly lift = { y: 0 }
   private readonly shake = { x: 0 }
   width = 0
+  private readonly roomScale?: number
+  private readonly attachment?: MapPiece
 
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly piece: MapPiece,
     private readonly image: Phaser.GameObjects.Image | Phaser.GameObjects.Container,
     private readonly shadows: GroundShadows,
-    fresh = false,
-    construction = false,
-    private readonly roomScale?: number,
+    {
+      fresh = false,
+      construction = false,
+      roomScale,
+      attachment,
+    }: { fresh?: boolean; construction?: boolean; roomScale?: number; attachment?: MapPiece } = {},
   ) {
+    this.roomScale = roomScale
+    this.attachment = attachment
     const depth = construction ? DEPTH.farmerGhost - 3 : DEPTH.bubbles
     makeMarks(scene)
     this.rest = this.project(piece.position.x, piece.position.y)
     if (roomScale) image.setScale(roomScale)
     this.foot = { ...this.rest }
-    this.original = cellsOfPiece(piece).map(({ u, v }) => {
+    this.original = moveCells(piece, piece.position, attachment).map(({ u, v }) => {
       const pt = this.project(u + 0.5, v + 0.5)
       return scene.add
         .image(pt.x, pt.y, MOVE_MARK.old.key)
@@ -173,7 +172,7 @@ export class MoveView {
     this.ok.setAlpha(valid ? 1 : MOVE.blockedAlpha)
     // A saved foot can be off-grid. Rebuild the marks for the actual landing cells, keeping
     // the dashed source outline and the sprite's pivot independent of the snapped footprint.
-    const cells = cellsOfPiece(pieceAt(this.piece, { u: position.x, v: position.y }))
+    const cells = moveCells(this.piece, position, this.attachment)
     let left = Infinity,
       right = -Infinity,
       bottom = -Infinity

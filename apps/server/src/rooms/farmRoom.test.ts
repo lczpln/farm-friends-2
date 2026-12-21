@@ -113,6 +113,9 @@ import {
   PredictedFarm,
   ROOMS_WS_PATH,
   tileKey,
+  gardenBounds,
+  bicaMorning,
+  WET_FLOOR_MS,
   totalOf,
   FORAGE,
   forageFrame,
@@ -1227,6 +1230,47 @@ describe('farm room', () => {
   )
 
   it(
+    'waters an offline garden at 05:00 once and keeps the original fill at 06:00 (#277)',
+    async () => {
+      const owner = await newFarmer('Orvalho', 'Sitio Bica')
+      const doc = store.getPlayer(owner.id)!
+      const before = clockShiftMs
+      const { u0, v0 } = gardenBounds(world.fieldOrigin!, doc.garden)
+      const key = tileKey(u0, v0)
+      doc.tiles[key] = { tilled: true, wetUntil: 0, crop: null }
+      doc.repairs.bica = 1
+      try {
+        clockShiftMs = untilBrazilHour(5) + 30_000
+        const dawn = bicaMorning(Date.now() + clockShiftMs)
+        const room = await joinRoom(owner.cookie)
+        const pulses = inbox(room, FARM_MSG.bica)
+        const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+        await inbox<DocMessage>(room, FARM_MSG.doc).next()
+        expect(doc.tiles[key]?.filledAt).toBe(dawn)
+        expect(doc.tiles[key]?.wetUntil).toBe(dawn + WET_FLOOR_MS)
+        clockShiftMs += HOUR_MS
+        doc.tiles[key]!.wetUntil = 0
+        room.send(FARM_MSG.command, { seq: 1, command: { type: 'readNote' } })
+        while ((await applied.next()).seq !== 1) {
+          /* skip server ticks */
+        }
+        expect(doc.tiles[key]?.wetUntil).toBe(0)
+        expect(doc.bicaWateredAt).toBe(dawn)
+        expect(pulses.count).toBe(0)
+        clockShiftMs = untilBrazilHour(5)
+        room.send(FARM_MSG.command, { seq: 2, command: { type: 'readNote' } })
+        await until(() => pulses.count === 1)
+        expect(await pulses.next()).toMatchObject({ at: dawn + DAY_MS })
+        expect(doc.tiles[key]?.filledAt).toBe(dawn + DAY_MS)
+        await room.leave()
+      } finally {
+        clockShiftMs = before
+      }
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
     'keeps the midnight pickup for Danilo when the hourly soil tick runs first (#539)',
     async () => {
       const owner = await newFarmer('Garoa', 'Sítio do Orvalho')
@@ -1975,6 +2019,36 @@ describe('farm room', () => {
     expect(response.status).toBe(404)
   })
 
+  it.each(['player', 'chest'])(
+    'refuses a garden when just the tier-three pipe overlaps the %s',
+    async (conflict) => {
+      const owner = await newFarmer(
+        conflict === 'player' ? 'Hortela' : 'Coentro',
+        conflict === 'player' ? 'Horta da Bica' : 'Horta do Bau',
+      )
+      const doc = store.getPlayer(owner.id)!
+      for (const spot of world.wilds.all()) doc.wilds[spot.id] = { stage: null, hits: 0, regrowAt: null, at: null }
+      doc.repairs.bica = 3
+      const end = { x: 26.25, y: 16.5 }
+      if (conflict === 'player') doc.location = { mapId: 'farm', ...end }
+      else doc.layout.placed.push({ id: doc.layout.nextPlacedId++, frame: 'bau', map: 'farm', position: end })
+      const room = await joinRoom(owner.cookie)
+      try {
+        const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
+        await inbox<DocMessage>(room, FARM_MSG.doc).next()
+        room.send(FARM_MSG.command, {
+          seq: 1,
+          command: { type: 'mover', piece: { garden: true }, position: { x: 23, y: 18 } },
+        })
+        expect(await refused.next()).toMatchObject({ seq: 1, refusal: FARM_REFUSAL.spotTaken })
+        expect(doc.layout.moved).toEqual({})
+      } finally {
+        await room.leave()
+      }
+    },
+    TIMEOUT_MS,
+  )
+
   it(
     'moves the soil in the room state and takes payment at the new garden sign',
     async () => {
@@ -1982,7 +2056,8 @@ describe('farm room', () => {
       const doc = store.getPlayer(owner.id)!
       doc.progress.level = 12
       doc.wallet.reis = 20000
-      doc.location = { mapId: 'farm', x: 30.5, y: 6.9 }
+      for (const spot of world.wilds.all()) doc.wilds[spot.id] = { stage: null, hits: 0, regrowAt: null, at: null }
+      doc.location = { mapId: 'farm', x: 23.5, y: 23.9 }
       doc.tiles['18,17'] = { tilled: true, wetUntil: 0, crop: null }
       const room = await joinRoom(owner.cookie)
       try {
@@ -1992,11 +2067,11 @@ describe('farm room', () => {
         await until(() => stateOf(room).plots.has('18,17'))
         room.send(FARM_MSG.command, {
           seq: 1,
-          command: { type: 'mover', piece: { garden: true }, position: { x: 30, y: 1 } },
+          command: { type: 'mover', piece: { garden: true }, position: { x: 23, y: 18 } },
         })
-        await until(() => stateOf(room).plots.has('30,1'))
+        await until(() => stateOf(room).plots.has('23,18'))
         expect(stateOf(room).plots.has('18,17')).toBe(false)
-        expect(parseFarmLayout(stateOf(room).layout).moved[GARDEN_SIGN_ID]).toEqual({ x: 30.5, y: 6.5 })
+        expect(parseFarmLayout(stateOf(room).layout).moved[GARDEN_SIGN_ID]).toEqual({ x: 23.5, y: 23.5 })
         room.send(FARM_MSG.command, { seq: 2, command: { type: 'growGarden' } })
         await until(() => stateOf(room).gardenCols === 5)
         expect(doc.wallet.reis).toBe(20000 - GARDEN_STEPS[0]!.price)
@@ -2641,6 +2716,51 @@ describe('village rooms', () => {
       expect(countOf(doc.inventory, id)).toBe(2)
       await night.leave()
       clockShiftMs = before
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'refuses a longer bica before payment when only its extension is occupied',
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(10)
+      const owner = await newFarmer('Bicas', 'Bicas da Serra')
+      const doc = store.getPlayer(owner.id)!
+      const level = REPAIRS.bica[2]!
+      doc.progress.level = level.nivel
+      doc.wallet.reis = level.reis
+      doc.repairs.bica = 2
+      for (const [id, qty] of [
+        ['lenha', level.wood],
+        ['pedra', level.stone],
+      ] as const)
+        for (let n = qty; n > 0; n -= 99) addItem(doc.inventory, id, Math.min(n, 99))
+      doc.layout.placed.push({
+        id: doc.layout.nextPlacedId++,
+        frame: 'bau',
+        map: 'farm',
+        position: { x: 21.5, y: 15.5 },
+      })
+      const post = maps.village.spawns.get(npcSpawn('cedinho', 'posto'))!
+      doc.location = { mapId: MAP_ID.village, x: post.x, y: post.y + 1 }
+      const near = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      try {
+        const answers = inbox<RepairResultReply>(near, VILLAGE_MSG.repairResult)
+        near.send(VILLAGE_MSG.orderRepair, { repair: 'bica' })
+        expect((await answers.next()).refusal).toBe(REPAIR_REFUSAL.blocked)
+        expect(doc.builds).toHaveLength(0)
+        expect(doc.wallet.reis).toBe(level.reis)
+        expect(countOf(doc.inventory, 'lenha')).toBe(level.wood)
+        expect(countOf(doc.inventory, 'pedra')).toBe(level.stone)
+        doc.layout.placed = []
+        near.send(VILLAGE_MSG.orderRepair, { repair: 'bica' })
+        expect((await answers.next()).refusal).toBeUndefined()
+        expect(doc.wallet.reis).toBe(0)
+      } finally {
+        clockShiftMs = before
+        await near.leave()
+      }
     },
     TIMEOUT_MS,
   )

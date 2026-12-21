@@ -14,6 +14,7 @@ import { BAG_FULL_NOTE, COIN_ICON, FEEL } from '../constants/ui'
 import { MovePiece } from '../edit/MovePiece'
 import {
   FARM_MSG,
+  type BicaRun,
   FARM_REFUSAL,
   isMachineId,
   type MachineId,
@@ -44,6 +45,7 @@ import {
   loadTiledMap,
   readGround,
   wildSpotsOf,
+  gardenBica,
   gardenOrigin,
   moveFieldZone,
   removeStarterSoil,
@@ -80,6 +82,7 @@ import { GardenGate, type GardenSource } from '../farm/GardenGate'
 import { FarmThefts } from '../farm/FarmThefts'
 import { FarmInput } from '../farm/FarmInput'
 import { FarmTouch } from '../farm/FarmTouch'
+import { DEPTH } from '../constants/depth'
 import { TreeRoomHint } from '../farm/TreeRoomHint'
 import { FarmWorkFlow } from '../farm/FarmWorkFlow'
 import { ScreenSpace } from '../farm/ScreenSpace'
@@ -553,6 +556,7 @@ export class FarmScene extends Phaser.Scene {
     this.clearing = new FarmClearing({
       fence: () => this.gardenGate?.footprints() ?? [],
       bridgeOpen: () => isBridgeOpen(this.repairsNow().levels),
+      bicaLevel: () => this.repairsNow().levels.bica ?? 0,
       scene: this,
       session,
       map: this.map,
@@ -572,7 +576,16 @@ export class FarmScene extends Phaser.Scene {
       refused: (refusal) => this.workFlow.refused(refusal),
     })
     this.gardenGate = this.makeGardenGate(session, shadows)
-    this.ui.audio.load([SOUND.buildDone])
+    this.ui.audio.load([SOUND.buildDone, SOUND.bica])
+    if (this.room) {
+      const stop = onRoomMessage<BicaRun>(this.room, FARM_MSG.bica, ({ rows }) => {
+        if (this.currentArea !== MAP_ID.farm || !this.mapIn) return
+        this.repairPieces?.playBicaWater()
+        this.ui.audio.play(SOUND.bica)
+        this.groundLayer.waterRows(rows, (u, v) => this.workEffects.playAt(EFFECT.splash, u, v))
+      })
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, stop)
+    }
     this.repairPieces = new RepairPieces({
       site: this.room
         ? new WorkSite({
@@ -854,6 +867,18 @@ export class FarmScene extends Phaser.Scene {
       if (!original || !current) return
       const origin = gardenOrigin(layout, original)
       if (!landing && current.u === origin.u && current.v === origin.v) return
+      const raw = session.wilds.map!
+      const bica = gardenBica(raw, original, origin)
+      if (bica) {
+        const index = this.map.pieces.findIndex((p) => p.id === bica.id)
+        const piece = this.map.pieces[index]
+        if (piece) {
+          Object.assign(piece, layout.moved[bica.id] ? bica : raw.pieces.find((p) => p.id === bica.id))
+          const image = pieceImages[index]!
+          stand(image.setVisible(true), piece, shadows)
+          moved(index)
+        }
+      }
       moveFieldZone(this.map, origin)
       this.gardenGate?.moveTo(origin)
       this.visitorPlots?.relocate()
@@ -916,10 +941,32 @@ export class FarmScene extends Phaser.Scene {
         },
         cancel: () => sendIfOpen(room, FARM_MSG.cancelEdit),
         liftGarden: (piece) => {
+          this.player.setRaised(DEPTH.bubbles + 1)
           const foot = tileToWorld(piece.position.x, piece.position.y, vec2())
           const group = this.add.container(foot.x, foot.y)
           const restore = this.groundLayer.liftGarden(group, piece)
+          this.gardenGate!.showBicaRange(this.repairPieces?.bicaLevel ?? 0, group)
           const images = [...this.gardenGate!.lift(), ...this.crops.lift()]
+          const bica = this.repairPieces?.imageOf('bica')
+          const target =
+            session.wilds.map &&
+            session.fieldOrigin &&
+            gardenBica(
+              session.wilds.map,
+              session.fieldOrigin,
+              gardenOrigin(session.store.doc.layout, session.fieldOrigin),
+              session.store.doc.repairs.bica,
+            )
+          if (target && bica) {
+            bica.setVisible(false)
+            shadows.replace(target.id, null)
+            const point = tileToWorld(target.position.x, target.position.y, vec2())
+            group.add(
+              this.add
+                .image(point.x - foot.x, point.y - foot.y, bica.texture, bica.frame.name)
+                .setOrigin(bica.originX, bica.originY),
+            )
+          }
           for (const image of images.sort((a, b) => a.depth - b.depth)) {
             group.add(
               this.add
@@ -929,7 +976,9 @@ export class FarmScene extends Phaser.Scene {
           }
           return {
             group,
+            bica: target,
             land: () => {
+              this.player.setRaised(undefined)
               restore()
               this.crops.land()
               this.plots?.refresh()

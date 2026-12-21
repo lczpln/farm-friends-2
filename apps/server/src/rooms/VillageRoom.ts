@@ -41,6 +41,7 @@ import {
   isDecorationId,
   type DecorationResultReply,
   isRepairId,
+  canExtendBica,
   orderRepair,
   isCoopBuildId,
   checkCoopBuild,
@@ -88,10 +89,12 @@ import { VillageNpcs } from './villageNpcs'
 import { seatClosed, seatOpened } from './presence'
 import { villageDocOf } from './villageDoc'
 import { applyMove, isRecord } from './walking'
+import type { FarmWorlds } from './farmWorld'
 import type { WorldMaps } from './worldMaps'
 
 export interface VillageRoomDeps {
   store: GameStore
+  worlds: FarmWorlds
   maps: WorldMaps
   now: () => number
   /** Dice for the rules (the order board's draw; tests pass fixed ones). */
@@ -579,7 +582,13 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     const { repair } = message
     const now = this.deps.now()
     const atCarpentry = this.npcs.isAtPost('cedinho', { x: farmer.x, y: farmer.y }, now)
-    const refusal = orderRepair(doc, repair, now, atCarpentry)
+    const refusal = orderRepair(doc, repair, now, atCarpentry, (level) => {
+      const world = this.deps.worlds.of(doc.farm.biome)
+      return canExtendBica(
+        { doc, now, wilds: world.wilds, ground: world.newGround(), fieldOrigin: world.fieldOrigin },
+        level,
+      )
+    })
     const reply: RepairResultReply = { repair, doc, serverTime: now }
     if (refusal) reply.refusal = refusal
     else {

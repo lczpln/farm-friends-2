@@ -47,6 +47,10 @@ interface RepairPiece {
 export class RepairPieces {
   private readonly bicaFlow = new BicaFlow()
 
+  get bicaLevel() {
+    return this.parts.view().levels.bica ?? 0
+  }
+
   playBicaWater(): void {
     const bica = this.imageOf('bica')
     if (bica) this.bicaFlow.play(bica)

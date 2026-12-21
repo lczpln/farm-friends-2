@@ -1,5 +1,6 @@
 import {
   GROUND_TERRAIN,
+  SOIL_WATER,
   MAP_LAYER,
   TILE_HEIGHT,
   TILE_WIDTH,
@@ -37,6 +38,7 @@ export class GroundLayer {
   private readonly banks: GroundBanks
   private readonly fade: GroundFade
   /** The water level each cell was last laid with, to tell drying (faded) from watering (cut). */
+  private readonly bicaWaiting = new Set<number>()
   private readonly shownWater: Uint8Array
   private landTint?: number
   private readonly details = new Map<number, Phaser.GameObjects.Image[]>()
@@ -88,6 +90,23 @@ export class GroundLayer {
       }
     const banks = scene.cache.json.get(GROUND_BANKS_INFO_KEY) as GroundBanksData
     this.banks = new GroundBanks(scene, ground, banks, GROUND_BANKS_TEXTURE_KEY, ledge)
+  }
+
+  /** Keep the current soil visible until the bamboo stream reaches each row, for owner and visitors alike. */
+  waterRows(rows: { u: number; v: number }[][], splash: (u: number, v: number) => void) {
+    const stepMs = 120
+    rows.forEach((row, index) => {
+      for (const { u, v } of row) this.bicaWaiting.add(v * this.ground.width + u)
+      this.scene.time.delayedCall((index + 1) * stepMs, () => {
+        for (const { u, v } of row) {
+          this.bicaWaiting.delete(v * this.ground.width + u)
+          // A visitor redraws from the schema only once a second. The server has already confirmed these cells.
+          this.ground.setWater(u, v, SOIL_WATER.wet)
+          this.layWater(u, v)
+          splash(u, v)
+        }
+      })
+    })
   }
 
   /** Re-lays a changed cell and the cells around it; where the cell dried, the old look fades out. */
@@ -157,6 +176,7 @@ export class GroundLayer {
   }
 
   private lay(u: number, v: number): void {
+    if (this.bicaWaiting.has(v * this.ground.width + u)) return
     const tile = this.ground.tileAt(u, v)
     if (tile >= 0) this.paint(u, v, this.layer.putTileAt(this.firstGid + tile, u, v))
   }

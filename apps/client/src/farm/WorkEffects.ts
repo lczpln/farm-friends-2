@@ -1,6 +1,6 @@
 import { tileToWorld, vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
-import { EFFECT_POOL, type EffectArt, type WorkArc } from '../constants/effects'
+import { EFFECT, EFFECT_POOL, type EffectArt, type WorkArc } from '../constants/effects'
 import { addStripAnimation } from '../entities/asepriteSheet'
 import type { DollPoint } from '../entities/Paperdoll'
 import { depthOfFoot } from '../world/depth'
@@ -182,19 +182,24 @@ export class WorkEffects {
   }
 
   private poolOf(effect: EffectArt): Phaser.GameObjects.Sprite[] | undefined {
-    const ready = this.pools.get(effect.key)
-    if (ready) return ready
-    if (!this.scene.textures.exists(effect.key)) return undefined
-    addStripAnimation(this.scene, effect.key)
-    const pool = Array.from({ length: EFFECT_POOL }, () => {
+    const pool = this.pools.get(effect.key) ?? []
+    if (!pool.length) {
+      if (!this.scene.textures.exists(effect.key)) return undefined
+      addStripAnimation(this.scene, effect.key)
+      this.pools.set(effect.key, pool)
+    } else {
+      // Grow only for a burst of concurrent splashes, e.g. six outlets on the bica.
+      if (effect !== EFFECT.splash || pool.length >= 36 || !pool.every((sprite) => sprite.visible)) return pool
+      this.next.set(effect.key, pool.length)
+    }
+    for (let i = 0; i < EFFECT_POOL; i++) {
       const sprite = this.scene.add
         .sprite(0, 0, effect.key)
         .setOrigin(effect.origin[0], effect.origin[1])
         .setVisible(false)
       sprite.on('animationcomplete', () => sprite.setVisible(false))
-      return sprite
-    })
-    this.pools.set(effect.key, pool)
+      pool.push(sprite)
+    }
     return pool
   }
 }

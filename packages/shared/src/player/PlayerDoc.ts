@@ -109,6 +109,8 @@ export interface PlayerDoc {
   mealDay: number
   /** The next weather history row (a game hour, `weatherHourOf`) the plots' water has not felt yet (version 22, #302); 0 = never settled. */
   soilHour: number
+  /** Most recent 05:00 Brasília processed by the bica. */
+  bicaWateredAt?: EpochMs
   /** Where the owner put the farm's pieces (version 12, #257): moved map pieces and pieces the map does not have. */
   layout: FarmLayout
   /** Réis this player gave at the chapel's donation box, all time (version 13, #174); the Livro de Ouro reads it. */

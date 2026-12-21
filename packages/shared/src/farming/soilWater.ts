@@ -97,7 +97,12 @@ function stretchOf(hour: SoilHour, sheet: CropSheet | undefined): number {
  * `doc.soilHour` is the next row to settle and moves past the hours given; 0 means the farm was never settled, and
  * only starts counting (the caller gives no hours then: `fromHour` is the next row).
  */
-export function settleSoilWater(doc: PlayerDoc, soil: SoilWeather, growth: GrowthSpeed = NORMAL_GROWTH): void {
+export function settleSoilWater(
+  doc: PlayerDoc,
+  soil: SoilWeather,
+  growth: GrowthSpeed = NORMAL_GROWTH,
+  afterHour?: (at: number) => void,
+): void {
   const first = doc.soilHour === 0 ? soil.fromHour + soil.hours.length : soil.fromHour
   const hours = doc.soilHour === 0 ? [] : soil.hours
   const growing = Object.values(doc.tiles).filter((tile) => tile.tilled)
@@ -120,6 +125,7 @@ export function settleSoilWater(doc: PlayerDoc, soil: SoilWeather, growth: Growt
       }
       growUpTo([tile], end, hourGrowth)
     }
+    afterHour?.(end)
   }
   doc.soilHour = first + hours.length
 }

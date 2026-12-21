@@ -18,6 +18,7 @@ export const REPAIR_REFUSAL = {
   level: 'nivel',
   /** Tio has a job running: one at a time ("Uma obra de cada vez!"). */
   busy: 'obra-em-andamento',
+  blocked: 'cano-bloqueado',
   coins: 'faltam-reis',
   wood: 'falta-lenha',
   stone: 'falta-pedra',
@@ -63,10 +64,12 @@ export function orderRepair(
   repair: RepairId,
   now: EpochMs,
   atCarpentry: boolean,
+  fitsBica?: (level: number) => boolean,
 ): RepairRefusal | null {
   const refusal = checkOrderRepair(doc, repair, atCarpentry)
   if (refusal) return refusal
   const level = repairLevelOf(doc, repair) + 1
+  if (repair === 'bica' && level > 1 && fitsBica && !fitsBica(level)) return REPAIR_REFUSAL.blocked
   const next = REPAIRS[repair][level - 1]!
   doc.wallet.reis -= next.reis
   removeItem(doc.inventory, MATERIAL_ID.lenha, next.wood)

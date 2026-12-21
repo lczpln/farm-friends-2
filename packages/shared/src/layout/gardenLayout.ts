@@ -1,3 +1,5 @@
+import { bicaAtLevel } from '../repairs/repairPieces'
+import { pieceAt } from '../wilds/wildCollision'
 import { ZONE_KIND } from '../constants/reach'
 import { fieldZoneOrigin, GARDEN_MARGIN_CELLS, type FieldOrigin } from '../farming/garden'
 import { fenceLines, gardenFencePieces } from '../farming/gardenFence'
@@ -42,8 +44,28 @@ export function gardenPiece(origin: FieldOrigin, size: GardenSize): MapPiece {
   }
 }
 
-export function recordFence(layout: FarmLayout, original: FieldOrigin, origin: FieldOrigin, size: GardenSize) {
+// Tiled owns the anchor. The rear corner stays put as the other sides expand.
+export function gardenBica(map: GameMap, original: FieldOrigin, origin: FieldOrigin, level = 0) {
+  const bica = map.pieces.find((piece) => piece.piece === 'bica_quebrada')
+  if (!bica) return
+  return pieceAt(bicaAtLevel(map, bica, level), {
+    u: bica.position.x + (origin.u - original.u),
+    v: bica.position.y + (origin.v - original.v),
+  })
+}
+
+export function recordFence(
+  layout: FarmLayout,
+  original: FieldOrigin,
+  origin: FieldOrigin,
+  size: GardenSize,
+  bica?: MapPiece,
+) {
   const home = origin.u === original.u && origin.v === original.v
+  if (bica) {
+    if (home) delete layout.moved[bica.id]
+    else layout.moved[bica.id] = bica.position
+  }
   for (const run of gardenFencePieces(origin, size)) {
     const id = fencePieceId(run.key)
     if (home) delete layout.moved[id]

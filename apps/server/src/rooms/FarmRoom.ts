@@ -45,6 +45,7 @@ import {
   StepBudget,
   tileKey,
   applyTilesToGround,
+  attachGardenBica,
   protectFarmScenery,
   placeOfWild,
   wildIdsTimeChanges,
@@ -55,6 +56,8 @@ import {
   fenceHop,
   checkBuyGardenStep,
   farmContext,
+  bicaDue,
+  BICA_LIVE_MS,
   gardenSign,
   gardenOrigin,
   removeStarterSoil,
@@ -273,6 +276,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.setRepairsView()
     removeStarterSoil(this.farm.ground, doc.layout)
     applyTilesToGround(this.farm.ground, doc, this.deps.now())
+    attachGardenBica({ ...this.farm, wilds: this.world.wilds, now: this.deps.now() })
     protectFarmScenery({ ...this.farm, wilds: this.world.wilds, now: this.deps.now() })
     this.collision = new CollisionGrid(this.world.map.widthTiles, this.world.map.heightTiles)
     this.map = withLayout(this.world.map, doc.layout, this.collision)
@@ -1029,6 +1033,11 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const { outcome, applied } = executeFarmCommand(farm, command, now, seq, this.deps.random)
     if (outcome.refusal) return outcome
     this.deps.store.markPlayerDirty(this.ownerId)
+    if (outcome.bica && now - outcome.bica.at < BICA_LIVE_MS) {
+      for (const row of outcome.bica.rows) for (const { u, v } of row) this.setPlot(tileKey(u, v), now)
+      for (const peer of this.clients)
+        if (this.state.farmers.get(peer.sessionId)?.area === MAP_ID.farm) peer.send(FARM_MSG.bica, outcome.bica)
+    }
     if (outcome.readMail) this.deps.store.archive(this.ownerId, outcome.readMail)
     if (outcome.grown) this.grew(outcome.grown)
     if (outcome.fell) this.grew(outcome.fell)
@@ -1196,7 +1205,10 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   /** Lets the weather of the hours since the last settle act on the soil, before anything reads or changes its water (#302). */
   private settleSoil(): void {
     const soil = this.soil.weather(this.farm.doc, this.deps.now())
-    if (soil && (soil.hours.length > 0 || this.farm.doc.soilHour === 0)) {
+    if (
+      (soil && (soil.hours.length > 0 || this.farm.doc.soilHour === 0)) ||
+      (this.farm.fieldOrigin && bicaDue(this.farm.doc, this.deps.now()))
+    ) {
       // A new hour can reach the soil before the owner's minute timer, or while Danilo is walking.
       // Settle the weather immediately, but let him empty the box and deliver his letters at their stops.
       const visiting = !!this.ownerClient() && this.ensureRound()

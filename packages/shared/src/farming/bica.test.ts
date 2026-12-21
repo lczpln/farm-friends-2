@@ -1,0 +1,99 @@
+import { describe, it, expect } from 'vitest'
+import { defaultStarterLook } from '../account'
+import { createPlayerDoc } from '../player/createPlayerDoc'
+import { tileKey } from '../player/PlayerDoc'
+import { Ground } from '../ground/Ground'
+import { GroundTileset } from '../ground/GroundTileset'
+import { makeTestTilesetData } from '../ground/testTileset'
+import { GROUND_TERRAIN } from '../ground/constants'
+import { executeFarmCommand } from '../commands/farmState'
+import { FARM_COMMAND } from '../commands/farmCommand'
+import { HOUR_MS, DAY_MS } from '../constants/time'
+import { weatherHourOf } from '../weather/weatherClock'
+import { WET_FLOOR_MS } from './soilConstants'
+import { bicaMorning, bicaDue } from './bica'
+const dawn = Date.UTC(2026, 11, 18, 8)
+function farm(level: number, size = 6) {
+  const doc = createPlayerDoc({
+    id: 'p',
+    look: defaultStarterLook('mulher'),
+    farm: { name: 'Sitio', biome: 'campo', world: { x: 0, y: 0 } },
+    spawn: { mapId: 'farm', x: 1, y: 1 },
+    now: dawn - HOUR_MS,
+  })
+  doc.garden = { cols: size, rows: size }
+  doc.repairs.bica = level
+  doc.bicaWateredAt = dawn - DAY_MS
+  doc.tiles = {}
+  for (let v = 1; v <= 6; v++)
+    for (let u = 1; u <= 6; u++) doc.tiles[tileKey(u, v)] = { tilled: true, wetUntil: 0, crop: null }
+  doc.tiles['8,8'] = { tilled: true, wetUntil: 0, crop: null }
+  const ground = new Ground(new GroundTileset(makeTestTilesetData(Object.values(GROUND_TERRAIN))), 10, 10)
+  return { doc, ground, fieldOrigin: { u: 0, v: 0 } }
+}
+describe('bica (#277)', () => {
+  it.each([
+    [0, 0],
+    [1, 2],
+    [2, 4],
+    [3, 6],
+  ])('tier %i reaches only the nearest %i rows', (level, rows) => {
+    const state = farm(level)
+    const { doc } = state
+    const energy = { ...doc.energy },
+      can = doc.tools.canCharges
+    executeFarmCommand(state, { type: FARM_COMMAND.tick }, dawn - 1)
+    expect(doc.tiles['1,1']!.wetUntil).toBe(0)
+    executeFarmCommand(state, { type: FARM_COMMAND.tick }, dawn)
+    for (const [key, tile] of Object.entries(doc.tiles))
+      expect(tile.wetUntil).toBe(Number(key.split(',')[1]) <= rows ? dawn + WET_FLOOR_MS : 0)
+    expect(doc.energy).toEqual(energy)
+    expect(doc.tools.canCharges).toBe(can)
+  })
+  it('never backdates a 10:00 repair, then waters on the following morning', () => {
+    const state = farm(0)
+    const { doc } = state
+    delete doc.bicaWateredAt
+    doc.builds.push({
+      id: 1,
+      what: { repair: 'bica', level: 1 },
+      place: null,
+      startedAt: dawn - DAY_MS,
+      readyAt: dawn + 5 * HOUR_MS,
+      helpers: [],
+    })
+    for (const hour of [5, 6, 23]) {
+      const now = dawn + hour * HOUR_MS
+      const { outcome } = executeFarmCommand(state, { type: FARM_COMMAND.tick }, now)
+      expect(outcome.bica).toBeUndefined()
+      expect(bicaDue(doc, now)).toBe(false)
+      expect(doc.tiles['1,1']!.wetUntil).toBe(0)
+    }
+    const at = dawn + DAY_MS
+    expect(bicaDue(doc, at)).toBe(true)
+    expect(executeFarmCommand(state, { type: FARM_COMMAND.tick }, at).outcome.bica?.rows).toHaveLength(2)
+    expect(bicaDue(doc, at)).toBe(false)
+  })
+  it('limits water to the current plot, leaves wet soil alone and processes missed weather in order', () => {
+    const state = farm(3, 4)
+    const { doc } = state
+    const wet = doc.tiles['2,1']!
+    wet.wetUntil = dawn + WET_FLOOR_MS
+    const tile = doc.tiles['1,1']!
+    tile.crop = { cropId: 'rabanete', plantedAt: dawn - HOUR_MS, checkedAt: dawn - HOUR_MS, grownMs: 0 }
+    doc.soilHour = weatherHourOf(dawn)
+    const dry = { rain: false, stretch: 0, dew: false }
+    const result = executeFarmCommand(
+      state,
+      { type: FARM_COMMAND.tick, soil: { fromHour: doc.soilHour, hours: [dry, dry] } },
+      dawn + HOUR_MS,
+    )
+    expect(result.outcome.bica?.rows.flat()).toHaveLength(15)
+    expect(tile.filledAt).toBe(dawn)
+    expect(wet.filledAt).toBeUndefined()
+    expect(tile.crop.grownMs).toBeGreaterThan(0)
+    expect(tile.crop.dryMs).toBe(HOUR_MS)
+    expect(doc.tiles['1,5']!.wetUntil).toBe(0)
+    expect(bicaMorning(dawn - 1)).toBe(dawn - DAY_MS)
+  })
+})

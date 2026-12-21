@@ -1,4 +1,5 @@
 import {
+  bicaBounds,
   checkBuyGardenStep,
   farmContext,
   FARM_COMMAND,
@@ -40,6 +41,8 @@ import { squashFeel } from '../ui/kit/feel'
 import type { Toast } from '../ui/kit/Toast'
 import type { GroundShadows } from '../world/GroundShadows'
 import type { FarmSession } from './FarmSession'
+import { TREE_ROOM_HINT } from '../constants/wilds'
+import { drawTileRange } from './drawTileRange'
 import { GardenFence } from './GardenFence'
 import type { ScreenSpace } from './ScreenSpace'
 import type { WorkEffects } from './WorkEffects'
@@ -140,6 +143,20 @@ export class GardenGate {
       })
     }
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.destroy())
+  }
+
+  private waterRange?: Phaser.GameObjects.Graphics
+
+  showBicaRange(level: number, group?: Phaser.GameObjects.Container) {
+    this.waterRange?.destroy()
+    this.waterRange = undefined
+    if (level <= 0) return
+    const { scene, origin, source } = this.parts
+    const lines = scene.add.graphics().setDepth(DEPTH.groundMarkers)
+    lines.fillStyle(0x4dcaff, 0.23).lineStyle(TREE_ROOM_HINT.width, 0xa5efff, 1)
+    drawTileRange(lines, bicaBounds(origin, source.size(), level), true)
+    if (group) group.add(lines.setPosition(-group.x, -group.y))
+    else this.waterRange = lines
   }
 
   lift() {
