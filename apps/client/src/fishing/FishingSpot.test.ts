@@ -1,19 +1,19 @@
-import { CAST_ENERGY, FARM_COMMAND, FARM_REFUSAL, vec2, type CommandOutcome } from '@ff2/shared'
+import { BITE_WINDOW_MS, CAST_ENERGY, FARM_COMMAND, FARM_REFUSAL, vec2, type CommandOutcome } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { describe, expect, it, vi } from 'vitest'
 import { SessionEvents, type FarmSession } from '../farm/FarmSession'
 import type { Toast } from '../ui/kit/Toast'
 import { FishingSpot, type FishingHooks } from './FishingSpot'
 
-const { pop } = vi.hoisted(() => ({ pop: vi.fn() }))
+const { pop, mark, hide } = vi.hoisted(() => ({ pop: vi.fn(), mark: vi.fn(), hide: vi.fn() }))
 vi.mock('./FishingView', () => ({
   FishingView: class {
     drawLine = vi.fn()
     placeLine = vi.fn()
     showLine = vi.fn()
-    showBiteMark = vi.fn()
+    showBiteMark = mark
     showFight = vi.fn()
-    hide = vi.fn()
+    hide = hide
     popCatch = pop
   },
 }))
@@ -22,6 +22,8 @@ const cast = { spot: 'rio', castAt: 0, biteAt: 3000, fishId: 'lambari', seed: 1,
 const accepted = { refusal: null, cast } as const
 
 function setup() {
+  mark.mockClear()
+  hide.mockClear()
   const events = new SessionEvents()
   const run = vi.fn<FarmSession['run']>().mockReturnValue(accepted)
   const now = vi.fn(() => 1000)
@@ -66,6 +68,45 @@ describe('confirmed fishing feedback', () => {
     expect(lesson.show).toHaveBeenLastCalledWith('strike')
     spot.tap()
     expect(lesson.show).toHaveBeenLastCalledWith('fight')
+  })
+
+  it('shows one cue from the first through the last actionable frame, then hides on hook', () => {
+    const { start, events, now, spot } = setup()
+    start()
+    events.emit('answered', { type: FARM_COMMAND.cast }, accepted)
+    now.mockReturnValue(cast.biteAt - 1)
+    spot.update(16)
+    expect(mark).not.toHaveBeenCalled()
+    now.mockReturnValue(cast.biteAt)
+    spot.update(16)
+    expect(mark.mock.calls).toEqual([[true]])
+    now.mockReturnValue(cast.biteAt + BITE_WINDOW_MS)
+    spot.update(16)
+    expect(mark.mock.calls).toEqual([[true]])
+    spot.tap()
+    expect(mark.mock.calls).toEqual([[true], [false]])
+  })
+
+  it('clears the cue on a miss, waits through a recast and clears on cancellation', () => {
+    const { start, events, now, spot } = setup()
+    start()
+    events.emit('answered', { type: FARM_COMMAND.cast }, accepted)
+    now.mockReturnValue(cast.biteAt)
+    spot.update(16)
+    now.mockReturnValue(cast.biteAt + BITE_WINDOW_MS + 1)
+    spot.update(16)
+    expect(mark.mock.calls).toEqual([[true], [false]])
+    const next = { ...cast, spot: 'lagoa', castAt: now(), biteAt: now() + 3000 }
+    expect(start()).toBe(true)
+    events.emit('answered', { type: FARM_COMMAND.cast }, { refusal: null, cast: next })
+    spot.update(16)
+    expect(mark).toHaveBeenCalledTimes(2)
+    now.mockReturnValue(next.biteAt)
+    spot.update(16)
+    expect(mark.mock.calls).toEqual([[true], [false], [true]])
+    hide.mockClear()
+    spot.cancel()
+    expect(hide).toHaveBeenCalledOnce()
   })
 
   it('shows no deduction on a local or a server refusal', () => {
