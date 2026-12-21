@@ -26,32 +26,26 @@ export class ArrowSelector {
     left: number,
     private readonly centreY: number,
     rowName: string,
-    private readonly choices: readonly string[],
+    private readonly choices: readonly (string | number)[],
     startIndex: number,
     private readonly onChange: (index: number) => void,
-    mode: 'regular' | 'style' | 'color' | 'tone' = 'regular',
-    private readonly tones?: readonly number[],
+    mode: 'regular' | 'style' | 'color' = 'regular',
   ) {
     this.index = startIndex
     const paired = mode === 'style' || mode === 'color'
-    const offset = paired ? LAYOUT.pairedArrowOffset : tones ? LAYOUT.toneArrowOffset : LAYOUT.optionArrowOffset
+    const hasSwatch = choices.some((choice) => typeof choice === 'number')
+    // All swatches align under the same arrows, including rows paired with a garment selector.
+    const offset = paired || hasSwatch ? LAYOUT.pairedArrowOffset : LAYOUT.optionArrowOffset
     this.valueWidth = 2 * (offset - LAYOUT.roundButtonHalf - LAYOUT.textInset)
     if (!paired) addText(scene, left + LAYOUT.optionLabelX, centreY, LABEL_FONT_KEY, rowName, 0, 0.5)
     const valueX =
-      left +
-      (mode === 'style'
-        ? LAYOUT.pairedStyleX
-        : mode === 'color'
-          ? LAYOUT.pairedColorX
-          : tones
-            ? LAYOUT.toneValueX
-            : LAYOUT.optionValueX)
-    if (tones)
+      left + (mode === 'style' ? LAYOUT.pairedStyleX : hasSwatch ? LAYOUT.pairedColorX : LAYOUT.optionValueX)
+    if (hasSwatch)
       this.swatch = scene.add
-        .rectangle(valueX, this.valueY, LAYOUT.swatchWidth, LAYOUT.swatchHeight, tones[startIndex])
+        .rectangle(valueX, this.valueY, LAYOUT.swatchWidth, LAYOUT.swatchHeight)
         .setStrokeStyle(LAYOUT.swatchEdge, SWATCH_EDGE)
     this.valueX = valueX
-    this.value = addText(scene, valueX, this.valueY, LABEL_FONT_KEY, choices[startIndex] ?? '', 0.5, 0.5)
+    this.value = addText(scene, valueX, this.valueY, LABEL_FONT_KEY, '', 0.5, 0.5)
     const firstPipX = valueX - ((choices.length - 1) * OPTION_PIPS.spacing) / 2
     this.pips = choices.map((_, i) =>
       addIcon(scene, firstPipX + i * OPTION_PIPS.spacing, this.pipsY, OPTION_PIPS.other),
@@ -75,10 +69,13 @@ export class ArrowSelector {
   /** Shows a choice picked elsewhere (the dice), without calling back. */
   show(index: number): void {
     this.index = index
-    retext(this.value, this.choices[index] ?? '', this.valueX, this.valueY)
+    const choice = this.choices[index]
+    const colour = typeof choice === 'number'
+    this.swatch?.setVisible(colour)
+    if (colour) this.swatch?.setFillStyle(choice)
+    retext(this.value, typeof choice === 'string' ? choice : '', this.valueX, this.valueY)
     const scale = Math.min(1, this.valueWidth / Math.max(1, this.value.width))
     this.value.setScale(scale, Math.sqrt(scale))
-    this.swatch?.setFillStyle(this.tones?.[index])
     this.showPips()
   }
 

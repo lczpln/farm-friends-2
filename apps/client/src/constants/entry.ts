@@ -75,8 +75,6 @@ export const LAYOUT = {
   pairedStyleX: atDensity(39),
   pairedColorX: atDensity(117),
   pairedArrowOffset: atDensity(27),
-  toneValueX: atDensity(113),
-  toneArrowOffset: atDensity(31),
   textInset: atDensity(2),
   swatchWidth: atDensity(24),
   swatchHeight: atDensity(10),
@@ -353,8 +351,6 @@ export const CHARACTER_OPTION_LABEL: Record<CharacterOption, string> = {
   chapeu: 'Chapéu',
 }
 export const BODY_LABEL: Record<CharacterBody, string> = { homem: 'Homem', mulher: 'Mulher' }
-/** Skin tones: the base tone (no variant) first. */
-export const TONE_SWATCH: Record<string, number> = { base: 0xd9a07a, morena: 0xb07a52, escura: 0x704c3c }
 export const SWATCH_EDGE = 0x30140f
 export const GARMENT_LABEL: Record<string, string> = {
   camisa: 'Camisa',
@@ -363,30 +359,34 @@ export const GARMENT_LABEL: Record<string, string> = {
   calca: 'Calça',
   saia: 'Saia',
 }
-/** Colour names of the wear variants (atelier variant ids); `base` is each item's own colour. */
-export const WEAR_VARIANT_LABEL: Record<WearSlot, Record<string, string>> = {
+/**
+ * Colour options use a swatch from the portrait's palette. Style and equipment choices keep their names.
+ * The shirt and trousers palettes also cover the alternate tops and skirt. "base" is the original variant.
+ */
+export const OPTION_VALUE: Record<WearSlot | 'pele', Record<string, string | number>> = {
+  pele: { base: 0xd9a07a, morena: 0xb07a52, escura: 0x704c3c },
   cabelo: {
-    base: 'Castanho',
-    loiro: 'Loiro',
-    ruivo: 'Ruivo',
-    grisalho: 'Grisalho',
-    preto: 'Preto',
-    'castanho-claro': 'Cast. claro',
-    branco: 'Branco',
+    base: 0x533629,
+    loiro: 0xecbb75,
+    ruivo: 0xa05d46,
+    grisalho: 0x786a6a,
+    preto: 0x212227,
+    'castanho-claro': 0xb5906e,
+    branco: 0xfef6e9,
   },
   barba: { barba: 'Cheia', bigode: 'Bigode', cavanhaque: 'Cavanhaque' },
   camisa: {
-    base: 'Vermelha',
-    azul: 'Azul',
-    verde: 'Verde',
-    creme: 'Creme',
-    preto: 'Preta',
-    amarelo: 'Amarela',
-    rosa: 'Rosa',
-    lilas: 'Lilás',
+    base: 0xc0473a,
+    azul: 0x566070,
+    verde: 0x587040,
+    creme: 0xddd3bf,
+    preto: 0x2a2b30,
+    amarelo: 0xe2b53c,
+    rosa: 0xed687e,
+    lilas: 0xb88cc0,
   },
-  calca: { base: 'Azul', marrom: 'Marrom', caqui: 'Cáqui', preto: 'Preta', 'verde-escuro': 'Pinho' },
-  botas: { base: 'Escuras', claras: 'Claras' },
+  calca: { base: 0x3a6a8a, marrom: 0x7f4430, caqui: 0x9a8762, preto: 0x2a2b30, 'verde-escuro': 0x34482a },
+  botas: { base: 0x5e2314, claras: 0xae6331 },
   chapeu: { base: 'Palha' },
 }
 export const NO_ITEM_LABEL = 'Sem'
@@ -400,7 +400,7 @@ export const HAIR_STYLE_LABEL: Record<string, string> = {
   'cabelo-coque': 'Coque',
   'cabelo-chanel': 'Chanel',
   'cabelo-militar': 'Militar',
-  'cabelo-maria-chiquinha': 'Maria-chiquinha',
+  'cabelo-maria-chiquinha': 'Chiquinha',
   [BALD_STYLE]: 'Careca',
 }
 

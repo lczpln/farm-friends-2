@@ -188,14 +188,21 @@ test.describe('on a wide, short window (iPhone SE with the browser bars)', () =>
     await press(page, 'Corpo >')
     await press(page, 'Próximo')
     await press(page, 'Tom de pele <')
+    await press(page, 'Cor >')
     const labels = await page.evaluate(() => window.__ff2entry!.texts())
     expect(labels).toContain('Tom de pele')
     expect(labels).not.toContain('Escura')
+    expect(labels).not.toContain('Loiro')
     expect(await offscreen()).toEqual([])
     await press(page, 'Próximo')
     await press(page, 'Modelo <')
     await press(page, 'Peça >')
     await press(page, 'Camisa <')
+    await press(page, 'Botas >')
+    await press(page, 'Chapéu >')
+    const clothes = await page.evaluate(() => window.__ff2entry!.texts())
+    expect(clothes).toEqual(expect.arrayContaining(['Alças', 'Saia', 'Sem']))
+    for (const colour of ['Lilás', 'Azul', 'Claras']) expect(clothes).not.toContain(colour)
     expect(await offscreen()).toEqual([])
     await press(page, 'Pronto')
     await signDeed(page)
@@ -203,7 +210,12 @@ test.describe('on a wide, short window (iPhone SE with the browser bars)', () =>
     expect((await profile.json()).character).toMatchObject({
       body: 'mulher',
       tone: 'escura',
-      wearing: expect.arrayContaining([{ item: 'blusa-alca', variant: 'lilas' }, { item: 'saia' }]),
+      wearing: expect.arrayContaining([
+        { item: 'cabelo-longo', variant: 'loiro' },
+        { item: 'blusa-alca', variant: 'lilas' },
+        { item: 'saia' },
+        { item: 'botas', variant: 'claras' },
+      ]),
     })
     await checkRevealLayout(page)
     expect(await offscreen()).toEqual([])
