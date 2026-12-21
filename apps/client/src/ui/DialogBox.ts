@@ -3,7 +3,8 @@ import { CONTINUE_MARK, LABEL_FONT_KEY } from '../constants/ui'
 import { ENTRY_SCENE } from '../constants/entryArt'
 import { LAYOUT, TIMING } from '../constants/entry'
 import { addText } from './entryText'
-import { splitIntoPages } from './dialogPages'
+import { continueMarkLayout, splitIntoPages } from './dialogPages'
+import { addSpeechPortrait, speechHead, type SpeakerId } from './speechPortrait'
 import { DialogVoice } from '../audio/dialogVoice'
 
 /** A fitted box keeps the sheet's corners whole and never gets shorter than this many lines of text. */
@@ -39,6 +40,8 @@ export class DialogBox {
   private onSpeaking: (speaking: boolean) => void = () => {}
   private readonly voice: DialogVoice | undefined
   private holdsLastPage = false
+  private portrait?: ReturnType<typeof addSpeechPortrait>
+  private speakerId?: SpeakerId
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -85,9 +88,24 @@ export class DialogBox {
     })
   }
 
-  /** Whether a tapped object is this box's paper (a scene's own tap handler then leaves the tap to the box). */
+  /** The speaker belongs to this box only. Replacing the box while loading discards the result. */
+  showSpeaker(id: SpeakerId): void {
+    if (this.speakerId === id) return
+    this.speakerId = id
+    this.portrait?.disc.destroy()
+    this.portrait?.head.destroy()
+    this.portrait = undefined
+    void speechHead(this.scene, id).then((key) => {
+      if (!key || this.speakerId !== id || this.portrait || !this.container.active || !this.scene.sys.isActive()) return
+      this.portrait = addSpeechPortrait(this.scene, key, () => this.advance())
+      this.container.add([this.portrait.disc, this.portrait.head])
+      this.portrait.place(this.paper.width, this.paper.height)
+    })
+  }
+
+  /** Leave taps on the paper and the portrait to this box. */
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return gameObject === this.paper
+    return gameObject === this.paper || gameObject === this.portrait?.disc
   }
 
   get height(): number {
@@ -112,8 +130,10 @@ export class DialogBox {
     const top = -Math.floor(paper.height / 2) + LAYOUT.dialogPadding
     this.name.setPosition(left, top)
     this.body.setPosition(left, top + this.name.height + LAYOUT.textLineGap)
-    this.mark.setPosition(-left, -top + LAYOUT.dialogPadding / 2)
+    const mark = continueMarkLayout(paper.width, LAYOUT.dialogPadding, this.mark.width)
+    this.mark.setScale(mark.scale).setPosition(mark.x, -top + LAYOUT.dialogPadding / 2)
     this.container.setY(Math.round(this.bottom - paper.height / 2))
+    this.portrait?.place(paper.width, paper.height)
   }
 
   /** Shrinks a fitted paper to its tallest page, keeping room for at least DIALOG_FIT_MIN_LINES lines. */

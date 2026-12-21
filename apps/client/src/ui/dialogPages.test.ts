@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { splitIntoPages } from './dialogPages'
+import { continueMarkLayout, splitIntoPages } from './dialogPages'
 
 /** A box that holds at most `size` characters. */
 const holds = (size: number) => (text: string) => text.length <= size
@@ -27,4 +27,14 @@ describe('splitIntoPages', () => {
   it('gives a word longer than the box a page of its own', () => {
     expect(splitIntoPages('a enormíssimo b', holds(5))).toEqual(['a', 'enormíssimo', 'b'])
   })
+})
+
+it.each([10, 12, 16])('keeps a %i px continuation mark clear of a full final line and inside the paper', (width) => {
+  const paperWidth = 312
+  const padding = 14
+  const { x, scale } = continueMarkLayout(paperWidth, padding, width)
+  expect(x - width * scale).toBeGreaterThan(paperWidth / 2 - padding)
+  expect(x).toBeLessThan(paperWidth / 2)
+  expect(scale).toBeGreaterThan(0)
+  expect(scale).toBeLessThanOrEqual(1)
 })

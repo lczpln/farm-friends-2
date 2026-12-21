@@ -19,7 +19,14 @@ export class PaperButton {
     this.paper
       .setInteractive({ useHandCursor: true })
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => pressFeel(scene, [this.parts]))
-      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onPress)
+      .on(
+        Phaser.Input.Events.GAMEOBJECT_POINTER_UP,
+        (_pointer: Phaser.Input.Pointer, _x: number, _y: number, event: Phaser.Types.Input.EventData) => {
+          // Pular can destroy this button synchronously before the farm inspects the hit list.
+          event.stopPropagation()
+          onPress()
+        },
+      )
   }
 
   get width(): number {

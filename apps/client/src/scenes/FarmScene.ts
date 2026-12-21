@@ -131,6 +131,7 @@ import { WorkQueue } from '../work/WorkQueue'
 import { WorkEffects } from '../farm/WorkEffects'
 import { FigureComings } from '../net/FigureComings'
 import { XpTally } from '../farm/XpTally'
+import { NPC_TALK_OVER_BAG } from '../constants/village'
 import { FishingLesson } from '../fishing/FishingLesson'
 import { FISHING_STATE, FishingSpot, type FishingState } from '../fishing/FishingSpot'
 import { CHARACTER_CYCLE } from '../constants/character'
@@ -435,6 +436,7 @@ export class FarmScene extends Phaser.Scene {
       const comings = new FigureComings(this, (u, v, scale) => this.workEffects.playAtPoint(EFFECT.dust, u, v, scale))
       this.remoteFarmers = new RemoteFarmers(this, this.room, comings, true)
       this.danilo = new DaniloOnFarm(this, this.room, {
+        boxBottom: () => Math.min(this.ui.bag.buttonTop, this.ui.chip.top ?? Infinity) - NPC_TALK_OVER_BAG,
         play: (id, semitones) => this.ui.audio.play(id, semitones),
         pay: (reis, from, afterMs) => this.feedback.emit('paid', { reis, from, afterMs }),
         payout: () => (session.canWork ? session.store.doc.shipping.lastPayout : null),

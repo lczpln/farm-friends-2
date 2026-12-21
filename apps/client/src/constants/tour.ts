@@ -36,8 +36,9 @@ export const TOUR_FEEL = {
   ringPulseMs: 1000,
   /** The next step's box opens this long after the action that finished the last one. */
   nextStepMs: 400,
-  /** The Pular button sits this far in from the speech box's right edge, hanging over its top. */
+  /** The Pular button sits this far in from the speech box's right edge, hanging below its bottom edge. */
   skipInset: atDensity(8),
+  skipOverlap: atDensity(3),
   /** A page of a long line stays as long as a notice once typed, then the next page types out (the last one stays). */
   pageHoldMs: FEEL.toastMs,
   /** The box's bottom stands this far above the HUD's bottom row (the Bolsa, the tool chip). */

@@ -122,6 +122,7 @@ export class NpcTalk {
     const speaker = written ? NPC_NOTE_FROM(name) : name
     const voice = written ? null : VILLAGE_NPC_VOICE[npc]
     const box = openSpeechBox(this.scene, speaker, voice, this.play, this.boxBottom(), true)
+    if (!written) box.showSpeaker(npc)
     this.box = box
     this.lastBox = box
     this.speaker = npc
