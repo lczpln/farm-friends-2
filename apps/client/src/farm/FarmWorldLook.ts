@@ -1,4 +1,4 @@
-import { isDecorationId, GROUND_TERRAIN, type GameMap, type Ground } from '@ff2/shared'
+import { PLACED_PIECE_FIRST_ID, isDecorationId, GROUND_TERRAIN, type GameMap, type Ground } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
 import type { GroundShadows } from '../world/GroundShadows'
@@ -43,7 +43,9 @@ export class FarmWorldLook {
     this.lighting = new WorldLighting(scene, litGroundOfMap(map), DEBUG_LIGHT_MINUTE)
     // Placed lights move and disappear with their decoration.
     this.lighting.addPieceLights(
-      pieceImages.filter((image) => !isDecorationId(image.name) || image.name === 'fogueira'),
+      pieceImages.filter(
+        (image, index) => !isDecorationId(image.name) || map.pieces[index]!.id < PLACED_PIECE_FIRST_ID,
+      ),
     )
     this.ambient = new AmbientLife(scene, pieceImages, waterLife.bank)
     this.weather = new Weather({

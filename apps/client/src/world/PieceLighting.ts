@@ -11,6 +11,7 @@ import { pieceNameOf } from './pieceName'
 interface PlacedLamp {
   look: LampLight
   light: Phaser.GameObjects.Light
+  follow?: () => void
 }
 
 /** Anything drawn from a texture that can be lit by its normal map. */
@@ -30,8 +31,8 @@ const grey = (share: number): number => {
  * WorldLighting, which tells it the hour.
  */
 export class PieceLighting {
-  private readonly lamps: PlacedLamp[] = []
-  private readonly carried: (() => void)[] = []
+  private readonly lamps = new Set<PlacedLamp>()
+  private readonly carried = new Set<() => void>()
   /** The minute and night strength the sun and lamps were last set for; NaN forces a set. */
   private readonly last = { minute: NaN, lights: NaN, tint: NaN }
 
@@ -48,7 +49,8 @@ export class PieceLighting {
   }
 
   /** Adds the lamps of every piece that carries some (PIECE_LIGHTS kinds with a LAMP_LIGHTS look). */
-  addPieceLamps(pieces: readonly Phaser.GameObjects.Image[]): void {
+  addPieceLamps(pieces: readonly Phaser.GameObjects.Image[], movable = false): () => void {
+    const added: PlacedLamp[] = []
     for (const piece of pieces) {
       for (const spot of PIECE_LIGHTS[pieceNameOf(piece)] ?? []) {
         const look = LAMP_LIGHTS[spot.kind]
@@ -57,11 +59,22 @@ export class PieceLighting {
         const light = this.scene.lights
           .addLight(x, piece.y + spot.y, look.radius, look.colour, 0, look.z)
           .setVisible(false)
-        this.lamps.push({ look, light })
-        if (MOVABLE_FRAMES.has(pieceNameOf(piece))) {
+        const lamp: PlacedLamp = { look, light }
+        this.lamps.add(lamp)
+        added.push(lamp)
+        if (movable || MOVABLE_FRAMES.has(pieceNameOf(piece))) {
           const offset = x - piece.x
-          this.carried.push(() => light.setPosition(piece.x + offset, piece.y + spot.y))
+          lamp.follow = () => light.setPosition(piece.x + offset, piece.y + spot.y)
+          this.carried.add(lamp.follow)
         }
+      }
+    }
+    this.last.minute = NaN
+    return () => {
+      for (const lamp of added) {
+        if (lamp.follow) this.carried.delete(lamp.follow)
+        this.lamps.delete(lamp)
+        this.scene.lights.removeLight(lamp.light)
       }
     }
   }
