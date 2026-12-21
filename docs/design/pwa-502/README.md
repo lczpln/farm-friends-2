@@ -27,6 +27,12 @@ The browser recovery panels use the same Atelier wood, paper and bitmap fonts as
 
 A newer release reuses unchanged URLs. A different response digest during a deployment stops the sync before the cache write. Cleanup runs after successful sync when the release fingerprint still matches the server and no other game tab is open. Otherwise it waits for a later launch. Cold launch always requests fresh HTML.
 
+### Character layers in deploy builds
+
+`apps/client/vite/characterPalettes.ts` groups character sheets with identical Aseprite data except for `meta.image`. It changes only the staged deploy files. The Phaser pack keeps every key and points compatible variants at a shared atlas JSON and an opaque lossless WebP. Each pixel indexes the tuple of RGBA colours across all variants, which preserves patterns, shadows and seams at different skin tones. The index is `R + 256*G + 65536*B`. The pack's zero-based `palette` selects a base64 string from the atlas's `palettes` array, with four RGBA bytes per index. Single images and groups over 4,096 colours keep the ordinary Aseprite path without `palette`.
+
+The worker caches the deployed files under their versioned URLs. `CharacterSheets` decodes only the layers a look wears, one at a time, and uploads the restored pixels to Phaser. The layers are released after the paperdoll renders. Each layer still contains all of its actions to keep the request count low. Adding an action can therefore invalidate the entire layer and its atlas, including frames for unchanged actions.
+
 ### Returning from the background
 
 On visibility restoration the map pauses input and checks the live seat with a ping. Time spent away alone never expires a seat. A slow reply shows the framed reconnecting notice after 400 ms. After four seconds without a reply the client closes the silent transport and lets Colyseus attempt the same seat. A successful reconnect resumes play after an acknowledgement. A refusal starts the sunrise screen immediately and keeps it through any failed joins. The button for a farm opened elsewhere remains a separate, explicit way to take back the seat. Travel between maps retains its original curtain.
