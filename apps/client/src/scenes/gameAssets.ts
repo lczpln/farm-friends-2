@@ -1,4 +1,4 @@
-import { INTERIOR_MAP, FARM_MAP_FILES, MINE_MAP_FILES } from '@ff2/shared'
+import { COOP_FILES, INTERIOR_MAP, FARM_MAP_FILES, MINE_MAP_FILES } from '@ff2/shared'
 import Phaser from 'phaser'
 import {
   ATELIER_PACK_JSON_KEY,
@@ -64,7 +64,7 @@ export function queueGameManifests(load: Phaser.Loader.LoaderPlugin): void {
 /** Only queue the large atlases and maps once the service worker can serve them from the download. */
 export function queueGameAssets(load: Phaser.Loader.LoaderPlugin, data: AssetPack): void {
   load.setPath(MAPS_PATH)
-  for (const file of [...FARM_MAP_FILES, ...Object.values(INTERIOR_MAP)])
+  for (const file of [...FARM_MAP_FILES, INTERIOR_MAP.house, ...Object.values(COOP_FILES)])
     load.tilemapTiledJSON(farmMapKey(file), farmMapUrl(file))
   load.tilemapTiledJSON(VILLAGE_MAP_KEY, VILLAGE_MAP_URL)
   for (const file of MINE_MAP_FILES) load.tilemapTiledJSON(mineMapKey(file), mineMapUrl(file))

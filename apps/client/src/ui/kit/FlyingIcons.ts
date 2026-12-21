@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
-import { BAG_LAYER, FEEL, UI_DEPTH } from '../../constants/ui'
+import { BAG_LAYER, FEEL, UI_DEPTH, QUALITY_STAR_ICON } from '../../constants/ui'
 import { iconFrame } from '../icons'
 
 export interface ScreenPoint {
@@ -14,6 +14,7 @@ export interface ScreenPoint {
  */
 /** How one flight moves: its time, the height of its arc, and the icon's scale as it lands. */
 export interface FlightLook {
+  stars?: number
   ms: number
   arc: number
   endScale: number
@@ -63,6 +64,14 @@ export class FlyingIcons {
         .setPosition(from.x, from.y)
         .setAlpha(0)
         .setScale(look.startScale ?? 1)
+      const stars = Array.from({ length: look.stars ?? 0 }, () =>
+        this.scene.add
+          .image(0, 0, ICONS_KEY, iconFrame(this.scene, QUALITY_STAR_ICON))
+          .setDepth(this.depth + 1)
+          .setScrollFactor(0)
+          .setScale(0.55)
+          .setVisible(false),
+      )
       const flight = { t: 0 }
       let dots = 0
       this.scene.tweens.add({
@@ -78,6 +87,9 @@ export class FlyingIcons {
           const lift = Math.sin(flight.t * Math.PI) * look.arc
           icon.setScale(Phaser.Math.Linear(look.startScale ?? 1, look.endScale, flight.t))
           icon.setPosition(Math.round(x), Math.round(Phaser.Math.Linear(from.y, end.y, flight.t) - lift))
+          stars.forEach((star, index) =>
+            star.setPosition(icon.x + (index - (stars.length - 1) / 2) * 10, icon.y - 14).setVisible(true),
+          )
           if (look.trail && dots < FLIGHT_TRAIL.dots && flight.t >= (dots + 1) * FLIGHT_TRAIL.everyShare) {
             dots += 1
             this.trailDot(frame, icon)
@@ -85,6 +97,7 @@ export class FlyingIcons {
         },
         onComplete: () => {
           icon.setVisible(false)
+          stars.forEach((star) => star.destroy())
           this.pool.push(icon)
           onLand()
         },

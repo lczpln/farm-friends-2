@@ -476,6 +476,41 @@ describe('farm room', () => {
     await visit.leave()
     await room.leave()
   })
+  it('lets a visitor cross the placed coop door, not take its eggs or move the owner', async () => {
+    const owner = await newFarmer('BiaNinho', 'Ovinhos')
+    const guest = await newFarmer('LiaNinho', 'Visitante Ovo')
+    const doc = store.getPlayer(owner.id)!
+    doc.layout.placed.push({
+      id: doc.layout.nextPlacedId++,
+      map: MAP_ID.farm,
+      frame: 'galinheiro_8',
+      position: { x: 9, y: 20 },
+    })
+    doc.coop.size = 8
+    doc.coop.hens = [{ ...newHen(0), nest: 2 }]
+    const before = { ...doc.location }
+    const room = await joinRoom(owner.cookie)
+    const visitor = await joinRoom(guest.cookie, 'Ovinhos')
+    const state = matchMaker.getLocalRoomById(room.roomId).state as unknown as RoomState
+    const seat = state.farmers.get(visitor.sessionId)!
+    const entries = inbox<EnterReply>(visitor, TRAVEL_MSG.entered)
+    visitor.send(TRAVEL_MSG.enter, { door: 'galinheiro' })
+    expect((await entries.next()).refused).toBe(true)
+    Object.assign(seat, { x: 9, y: 22 })
+    visitor.send(TRAVEL_MSG.enter, { door: 'galinheiro' })
+    expect(await entries.next()).toMatchObject({ refused: false, x: 3.5, y: 5.5, area: INTERIOR_MAP.coop })
+    Object.assign(seat, { x: 1.5, y: 1.5 })
+    const denied = inbox<RefusedMessage>(visitor, FARM_MSG.refused)
+    visitor.send(FARM_MSG.command, { seq: 1, command: { type: 'pegarOvo', hen: 0 } })
+    await denied.next()
+    expect(doc.coop.hens[0]!.nest).toBe(2)
+    Object.assign(seat, { x: 3.5, y: 6.5 })
+    visitor.send(TRAVEL_MSG.enter, { door: 'sair' })
+    expect(await entries.next()).toMatchObject({ refused: false, x: 9, y: 22, area: MAP_ID.farm })
+    expect(doc.location).toEqual(before)
+    await visitor.leave()
+    await room.leave()
+  })
   it('denies a visitor standing at the private door through either travel route', async () => {
     const owner = await newFarmer('CrisCasa', 'Casa de Cris')
     const guest = await newFarmer('RuiCasa', 'Casa de Rui')
@@ -980,11 +1015,23 @@ describe('farm room', () => {
       }
       try {
         let room = await join()
+        // This test advances seven days. Set the seat next to each animal, leaving the actual door walk to the coop test.
+        const visitCoop = (inside: boolean) => {
+          const state = matchMaker.getLocalRoomById(room.roomId).state as unknown as RoomState
+          Object.assign(state.farmers.get(room.sessionId)!, {
+            area: inside ? INTERIOR_MAP.coop : MAP_ID.farm,
+            x: 1.5,
+            y: 1.5,
+          })
+        }
         // Command numbers start again at 1 in every seat.
         let seq = 0
         for (let night = 1; night <= 7; night++) {
           addItem(doc.inventory, 'racao', 2)
+          visitCoop(true)
           room.send(FARM_MSG.command, { seq: ++seq, command: { type: 'alimentar', target: { coop: 0 } } })
+          await until(() => !!doc.coop.hens[0]!.slot || refusals.length > 0)
+          visitCoop(false)
           room.send(FARM_MSG.command, { seq: ++seq, command: { type: 'alimentar', target: { barn: 0 } } })
           await until(() => doc.barn.animals[0]!.slot === 1 || refusals.length > 0)
           expect(refusals).toEqual([])
@@ -997,7 +1044,11 @@ describe('farm room', () => {
           expect(doc.coop.hens[0]!.streak).toBe(night)
           expect(doc.barn.animals[0]!.streak).toBe(night)
           if (night < 7) {
+            visitCoop(true)
             room.send(FARM_MSG.command, { seq: ++seq, command: { type: 'pegarOvo', hen: 0 } })
+            await until(() => doc.coop.hens[0]!.nest === null || refusals.length > 0)
+            expect(refusals).toEqual([])
+            visitCoop(false)
             room.send(FARM_MSG.command, { seq: ++seq, command: { type: 'ordenhar', animal: 0 } })
             await until(() => doc.coop.hens[0]!.nest === null && doc.barn.animals[0]!.milk === null)
           }
@@ -1010,6 +1061,7 @@ describe('farm room', () => {
         room.send(FARM_MSG.command, { seq: ++seq, command: { type: 'ordenhar', animal: 0 } })
         await until(() => doc.barn.animals[0]!.milk === null)
         expect(countOf(doc.inventory, 'leite-vaca', 3)).toBe(1)
+        visitCoop(true)
         room.send(FARM_MSG.command, { seq: ++seq, command: { type: 'pegarOvo', hen: 0 } })
         await until(() => doc.coop.hens[0]!.nest === null)
         expect(countOf(doc.inventory, 'ovo', 3)).toBe(1)

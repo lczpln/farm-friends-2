@@ -1,4 +1,4 @@
-import { BIOMES, MAP_ID, MAP_SPAWN } from '@ff2/shared'
+import { INTERIOR_MAP, newHen, addItem, BIOMES, MAP_ID, MAP_SPAWN } from '@ff2/shared'
 import { AccountService } from '../account/AccountService'
 import { loadFarmSpawn } from '../farmSpawn'
 import { HTTP_STATUS } from '../http/httpErrors'
@@ -41,6 +41,30 @@ async function main(): Promise<void> {
             return reply.status(HTTP_STATUS.created).send(result.value)
           },
         )
+        scope.post<{ Body: { size: 4 | 8 | 12; inside?: boolean } }>('/api/e2e/coop', async (request, reply) => {
+          const doc = store.getPlayer(request.userId)
+          const size = request.body.size
+          if (!doc || doc.progress.seenAt !== undefined || ![4, 8, 12].includes(size))
+            return reply.status(HTTP_STATUS.conflict).send()
+          doc.location = request.body.inside
+            ? { mapId: INTERIOR_MAP.coop, ...maps.coops[size].spawns.get(MAP_SPAWN.houseFromFarm)! }
+            : { mapId: MAP_ID.farm, x: 9, y: 22.5 }
+          doc.coop = {
+            size,
+            hens: Array.from({ length: size }, (_, i) => newHen(i)),
+            silo: { built: true, portions: 120 },
+          }
+          doc.coop.hens[0]!.nest = 2
+          doc.layout.placed.push(
+            { id: doc.layout.nextPlacedId++, map: MAP_ID.farm, frame: 'galinheiro_' + size, position: { x: 9, y: 20 } },
+            { id: doc.layout.nextPlacedId++, map: MAP_ID.farm, frame: 'silo', position: { x: 13, y: 20 } },
+          )
+          addItem(doc.inventory, 'moedor', 1)
+          addItem(doc.inventory, 'milho', 1)
+          addItem(doc.inventory, 'capim', 1)
+          store.markPlayerDirty(request.userId)
+          return reply.status(HTTP_STATUS.noContent).send()
+        })
         // Seed the signed-in farmer at the real village gate before opening the game.
         scope.post('/api/e2e/village', async (request, reply) => {
           const doc = store.getPlayer(request.userId)

@@ -1,5 +1,5 @@
 import { machineJob, canPlaceHere } from './decoration'
-import { INTERIOR_MAP, MAP_ID } from '../maps/mapIds'
+import { isInteriorMap, MAP_ID } from '../maps/mapIds'
 import { gardenOrigin, originForMove, recordFence } from './gardenLayout'
 import { GARDEN_START } from '../farming/garden'
 import { fenceLines } from '../farming/gardenFence'
@@ -21,7 +21,7 @@ export function movePiece(ctx: FarmContext, ref: MoveRef, wanted: Vec2): FarmRef
   const map = wilds?.map
   if (!wilds || !map) return FARM_REFUSAL.notMovable
   const area = ctx.doc.location.mapId
-  if (area !== MAP_ID.farm && area !== INTERIOR_MAP.house) return FARM_REFUSAL.notMovable
+  if (area !== MAP_ID.farm && !isInteriorMap(area)) return FARM_REFUSAL.notMovable
   if ('placed' in ref) {
     const placed = ctx.doc.layout.placed.find((p) => p.id === ref.placed)
     if (!placed || placed.map !== area || !canPlaceHere(area, placed.frame)) return FARM_REFUSAL.notMovable

@@ -43,6 +43,7 @@ export const FARM_COMMAND = {
   skipTour: 'skipTour',
   /** Puts a portion of racao in a hen's feeder or a barn animal's trough slot (#228, #241). */
   alimentar: 'alimentar',
+  moer: 'moer',
   /** Takes the egg from a hen's nest (#228). */
   pegarOvo: 'pegarOvo',
   /** Stores racao from the bag in the silo (#228). */
@@ -259,6 +260,7 @@ export type PlayerCommand =
   | { type: typeof FARM_COMMAND.claimOrder; id: string; itemId?: string }
   | SkipTourCommand
   | FeedCommand
+  | { type: typeof FARM_COMMAND.moer; placed: number; item: 'milho' | 'capim' }
   | EggCommand
   | MilkCommand
   | MoveCommand
@@ -364,6 +366,10 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
       const target = parseAnimalTarget(raw.target)
       return target ? { type: raw.type, target } : null
     }
+    case FARM_COMMAND.moer:
+      return isWhole(raw.placed, PLACED_PIECE_FIRST_ID, MAX_PLACED_ID) && (raw.item === 'milho' || raw.item === 'capim')
+        ? { type: raw.type, item: raw.item, placed: raw.placed }
+        : null
     case FARM_COMMAND.pegarOvo:
       return isAnimalId(raw.hen) ? { type: raw.type, hen: raw.hen } : null
     case FARM_COMMAND.ordenhar:

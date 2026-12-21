@@ -6,7 +6,7 @@ import { fitsInBag } from '../inventory/bag'
 import { addItem, removeItem } from '../inventory/inventory'
 import type { Vec2 } from '../iso/vector'
 import { footAnchor, placedShape } from './footAnchor'
-import { INTERIOR_MAP, MAP_ID } from '../maps/mapIds'
+import { isInteriorMap, MAP_ID } from '../maps/mapIds'
 import type { PlacedPiece } from '../player/PlayerDoc'
 import { checkPlacement, type PlacementFarm } from './placement'
 
@@ -16,7 +16,7 @@ export function isPlaceableId(value: unknown): value is PlaceableId {
 }
 
 export function canPlaceHere(area: string, frame: string) {
-  return area === MAP_ID.farm || (area === INTERIOR_MAP.house && isMachineId(frame))
+  return area === MAP_ID.farm || (isInteriorMap(area) && isMachineId(frame))
 }
 
 /** A finished batch still needs collecting before its placement can disappear. */
@@ -31,7 +31,7 @@ export function decorationCandidate(farm: PlacementFarm, frame: PlaceableId, wan
   const piece: PlacedPiece = {
     id: layout.nextPlacedId,
     frame,
-    map: farm.doc.location.mapId === INTERIOR_MAP.house ? INTERIOR_MAP.house : MAP_ID.farm,
+    map: isInteriorMap(farm.doc.location.mapId) ? farm.doc.location.mapId : MAP_ID.farm,
     position,
   }
   const doc = { ...farm.doc, layout: { ...layout, placed: [...layout.placed, piece] } }
@@ -41,7 +41,7 @@ export function decorationCandidate(farm: PlacementFarm, frame: PlaceableId, wan
 
 /** Try the adjacent tile ahead first, then the nearest usable floor by distance to the farmer. */
 export function machineStart(farm: PlacementFarm, frame: MachineId, farmer: Vec2, facing: Facing) {
-  const room = farm.doc.location.mapId === INTERIOR_MAP.house ? farm.interior : farm.wilds.map
+  const room = isInteriorMap(farm.doc.location.mapId) ? farm.interior : farm.wilds.map
   if (!room) return farmer
   const u = Math.floor(farmer.x),
     v = Math.floor(farmer.y)

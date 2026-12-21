@@ -9,6 +9,7 @@
  * Compare runs on the same machine; judge real devices by hand with ?perf and window.__ff2.perfStats().
  */
 import { devices, chromium, type BrowserContextOptions } from '@playwright/test'
+import { defaultStarterLook } from '@ff2/shared'
 import { spawn } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -25,29 +26,38 @@ const ORIGIN = `http://localhost:${PORT}`
 /** `pnpm perf -- --tempo=tempestade` walks under a debug sky (#304: heavy rain, splashes, lightning), drawn only. */
 const SKY = process.argv.find((arg) => arg.startsWith('--tempo='))?.slice('--tempo='.length)
 const DECORATIONS = process.argv.includes('--decoracoes') ? '&decoracoes=30' : ''
-const URL = `${ORIGIN}/?perf&hora=22${DECORATIONS}${SKY ? `&tempo=${SKY}` : ''}`
+/** --galinheiro profiles the largest coop at midday, when all twelve hens are active. */
+const COOP = process.argv.includes('--galinheiro')
+const URL = COOP ? ORIGIN + '/?perf&hora=12' : `${ORIGIN}/?perf&hora=22${DECORATIONS}${SKY ? `&tempo=${SKY}` : ''}`
 const SERVER_START_TIMEOUT_MS = 30_000
 const WALK_TIMEOUT_MS = 30_000
 const LAPS = 2
 /** Visitors walking the farm in the second run of each profile (M3: visits are dev only; a farm's busy afternoon). */
 const VISITORS = 4
-const RUNS = [0, VISITORS] as const
+const RUNS = COOP ? [0] : [0, VISITORS]
 const PROFILE_PATH = '/api/profile'
 
 /**
  * Ground waypoints (tiles) on the basic farm: behind the house, past the well, round the fenced field, in through
  * its opening, down the path to the entrance and back.
  */
-const ROUTE: readonly (readonly [number, number])[] = [
-  [11, 7],
-  [12.5, 16.5],
-  [21, 12],
-  [27, 16],
-  [26, 26],
-  [20, 21],
-  [11.5, 30],
-  [12.5, 16.5],
-]
+const ROUTE: readonly (readonly [number, number])[] = COOP
+  ? [
+      [1.5, 1.5],
+      [8.5, 1.5],
+      [8.5, 5.5],
+      [4.5, 6.5],
+    ]
+  : [
+      [11, 7],
+      [12.5, 16.5],
+      [21, 12],
+      [27, 16],
+      [26, 26],
+      [20, 21],
+      [11.5, 30],
+      [12.5, 16.5],
+    ]
 
 const PROFILES: Record<string, BrowserContextOptions> = {
   desktop: { viewport: { width: 1280, height: 720 } },
@@ -73,7 +83,13 @@ async function startServers(): Promise<() => void> {
     cwd: ROOT,
     stdio: 'ignore',
     detached: true,
-    env: { ...process.env, PORT: String(GAME_SERVER_PORT), CLIENT_ORIGIN: ORIGIN, BETTER_AUTH_URL: ORIGIN },
+    env: {
+      ...process.env,
+      FF2_PLAYWRIGHT: COOP ? '1' : undefined,
+      PORT: String(GAME_SERVER_PORT),
+      CLIENT_ORIGIN: ORIGIN,
+      BETTER_AUTH_URL: ORIGIN,
+    },
   })
   const preview = spawn(
     'pnpm',
@@ -109,9 +125,21 @@ async function walkProfile(name: string, options: BrowserContextOptions, visitor
   const browser = await chromium.launch()
   let bots: { stop: () => Promise<void> } | undefined
   try {
-    const page = await (await browser.newContext(options)).newPage()
+    const page = await (await browser.newContext({ ...options, baseURL: ORIGIN })).newPage()
+    if (COOP) {
+      const player = 'Teste' + name
+      await page.request.post('/api/auth/dev/sign-in', { data: { name: player } })
+      await page.request.put('/api/profile/character', { data: { name: player, look: defaultStarterLook('mulher') } })
+      await page.request.post('/api/e2e/farm', { data: { name: 'Sitio ' + player, biome: 'campo' } })
+      const seed = await page.request.post('/api/e2e/coop', { data: { size: 12, inside: true } })
+      if (!seed.ok()) throw Error('Could not seed coop')
+    }
     await page.goto(URL)
     await page.waitForFunction(() => window.__ff2?.ready === true)
+    if (COOP)
+      await page.waitForFunction(
+        () => window.__ff2?.area === 'galinheiro' && window.__ff2.player().fedSlots.length === 12,
+      )
     if (visitors > 0) {
       // ?perf signed a new dev player in with a farm of their own; the visitors come to it by its name.
       const farmName = await page.evaluate(
@@ -154,7 +182,7 @@ try {
   for (const [name, options] of Object.entries(PROFILES)) {
     for (const visitors of RUNS) {
       const stats = await walkProfile(name, options, visitors)
-      const file = `${stamp}-${name}${visitors > 0 ? `-${visitors}-visitors` : ''}.json`
+      const file = `${stamp}-${COOP ? 'coop-12-' : ''}${name}${visitors > 0 ? `-${visitors}-visitors` : ''}.json`
       writeFileSync(join(RESULTS_DIR, file), `${JSON.stringify(stats, null, 2)}\n`)
       const heap = stats.heapUsedMb === null ? 'n/a' : stats.heapUsedMb.toFixed(1)
       console.log(

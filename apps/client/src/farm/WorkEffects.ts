@@ -80,13 +80,14 @@ export class WorkEffects {
     bodyDepth: number,
     u: number,
     v: number,
+    destination?: { x: number; y: number },
   ): void {
     if (!from || !this.flyerPoolOf(arc.art)) {
       this.playAt(effect, u, v)
       return
     }
     tileToWorld(u + CELL_CENTRE, v + CELL_CENTRE, this.foot)
-    const to = { x: this.foot.x, y: this.foot.y }
+    const to = destination ?? { x: this.foot.x, y: this.foot.y }
     const depth = bodyDepth + (from.front ? FRONT_OF_BODY : -FRONT_OF_BODY)
     for (let i = 0; i < arc.count; i++) {
       const flyer = this.takeFlyer(arc.art)
@@ -108,7 +109,7 @@ export class WorkEffects {
         },
         onComplete: () => {
           flyer.setVisible(false)
-          if (i === 0) this.playAt(effect, u, v)
+          if (i === 0 && !destination) this.playAt(effect, u, v)
         },
       })
     }
