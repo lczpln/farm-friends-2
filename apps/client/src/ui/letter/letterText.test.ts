@@ -2,6 +2,21 @@ import { describe, expect, it } from 'vitest'
 import { cutToWidth, letterDate, letterNews, letterPages, letterWords, mailStamp } from './letterText'
 
 describe('letter words', () => {
+  it('distinguishes recipes for sale from tools Cida can make', () => {
+    const mixed = letterWords({ from: 'cida', unlocks: ['picareta-2', 'receita-moedor'] }, 'Lu', 'mulher')
+    expect(mixed.lines[1]).toBe('Aprendi a fazer picareta de prata. Já vendo a receita do moedor.')
+    expect(letterNews({ from: 'cida', unlocks: ['receita-moedor', 'receita-prensa'] })).toBe(
+      'Já vendo a receita do moedor e a receita da prensa.',
+    )
+  })
+
+  it('joins animal offers in Patricia’s voice', () => {
+    expect(letterWords({ from: 'patricia', unlocks: ['vacas', 'cabras'] }, 'Lu', 'mulher')).toEqual({
+      lines: ['Atchim!', 'Desculpa. Tenho vacas e cabras boas na banca, viu? Passa lá!'],
+      signature: 'Patricia',
+    })
+  })
+
   it('signs the first coop invitation as Patricia', () => {
     expect(letterWords({ from: 'patricia', unlocks: ['galinhas'] }, 'Lia', 'mulher')).toEqual({
       lines: ['Atchim!', 'Desculpa. Tenho galinhas boas na banca, viu? Passa lá!'],

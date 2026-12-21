@@ -201,14 +201,32 @@ describe('village unlocks (#290)', () => {
     awardXp(d, levelSpan(21), EVENING)
     expect(d.pendingLetters).toEqual([
       { from: 'cida', unlock: 'picareta-2', queuedAt: EVENING },
+      { from: 'cida', unlock: 'receita-moedor', queuedAt: EVENING },
       { from: 'cedinho', unlock: 'galinheiro', queuedAt: EVENING },
       { from: 'cedinho', unlock: 'bancada', queuedAt: EVENING },
     ])
-    expect(deliverLetters(d, AFTER_MIDNIGHT).filter((letter) => letter.from === 'cedinho')).toMatchObject([
-      { unlocks: ['galinheiro', 'bancada'] },
+    expect(deliverLetters(d, AFTER_MIDNIGHT)).toMatchObject([
+      { from: 'cida', unlocks: ['picareta-2', 'receita-moedor'] },
+      { from: 'cedinho', unlocks: ['galinheiro', 'bancada'] },
     ])
     awardXp(d, levelSpan(22), AFTER_MIDNIGHT)
     expect(d.pendingLetters).toEqual([])
+  })
+
+  it.each([
+    [26, { cedinho: ['galinheiro-8', 'silo'] }],
+    [30, { cedinho: ['celeiro'], cida: ['receita-prensa'], patricia: ['vacas'] }],
+    [31, { cedinho: ['galinheiro-12'] }],
+    [34, { cedinho: ['celeiro-8', 'estufa-5'], patricia: ['cabras'] }],
+  ] as const)('delivers one letter per sender on crossing level %i', (level, expected) => {
+    const d = doc()
+    d.progress.level = level - 1
+    awardXp(d, levelSpan(level - 1), EVENING)
+    expect(deliverLetters(d, EVENING)).toEqual([])
+    const sent = deliverLetters(d, AFTER_MIDNIGHT)
+    expect(sent).toHaveLength(Object.keys(expected).length)
+    expect(Object.fromEntries(sent.map(({ from, unlocks }) => [from, unlocks]))).toEqual(expected)
+    expect(deliverLetters(d, AFTER_MIDNIGHT + DAY)).toEqual([])
   })
 
   it('groups multiple new tiers and keeps the repair separate on a harvest', () => {
