@@ -1,4 +1,13 @@
 import type Phaser from 'phaser'
+import type { PlayerDoc } from '@ff2/shared'
+import { accountGateway } from '../../account/gateway'
+import { FRIENDS_ICON } from '../../constants/friends'
+import { HUD_FONT_KEY } from '../../constants/entry'
+import { WoodButton } from '../kit/WoodButton'
+import { pressFeel } from '../kit/feel'
+import { albumLines, toolLines } from './profileData'
+import { ProfileList } from './ProfileList'
+
 import { SOUND, type SoundGroup } from '../../constants/audio'
 import { MENU_SCENE } from '../../constants/entryArt'
 import { MENU, MENU_ICON, MENU_LAYER, MENU_TEXT } from '../../constants/hud'
@@ -7,7 +16,7 @@ import { withLevel } from '../../audio/soundSettings'
 import { SoundPrefs } from '../../state/SoundPrefs'
 import { WoodSheet } from '../kit/WoodSheet'
 import { addScreenText } from '../paperSlice'
-import { FriendsRow } from './FriendsRow'
+import { ProfileRow } from './ProfileRow'
 import { PlayerCard, type PlayerCardInfo } from './PlayerCard'
 import { SoundButton } from './SoundButton'
 import { VolumeRow } from './VolumeRow'
@@ -28,18 +37,22 @@ export interface MenuAnchor {
   top: number
 }
 
-/**
- * The menu a tap on the Nível medal opens (Lucas 2026-12-11): a wood sheet hung from the medal by a wood strap, with
- * the player's card on top and the sound under it. The speaker turns all sound on or off; each group's slot sets its
- * volume, and every change ticks (higher for a louder level) so the player hears it. Settings are the game's
- * (state/SoundPrefs), kept in this browser.
- */
+/** Profile and child pages share one sheet. Amigos brings its own sheet for search and gifting. */
 export class GameMenu {
+  private page: 'profile' | 'tools' | 'album' | 'settings' = 'profile'
+  private readonly links: ProfileRow[]
+  private readonly back: WoodButton
+  private readonly title: Phaser.GameObjects.BitmapText
+  private readonly list: ProfileList
+  private readonly rules: Phaser.GameObjects.Rectangle[]
+  private readonly logout: Phaser.GameObjects.Container
+  private readonly logoutText: Phaser.GameObjects.BitmapText
+  private signingOut = false
   private readonly sheet: WoodSheet
   private readonly strap: Phaser.GameObjects.Image
   private anchor: MenuAnchor = { medalX: 0, left: 0, top: 0 }
   private readonly card: PlayerCard
-  private readonly friends: FriendsRow
+  private readonly friends: ProfileRow
   private readonly divider: Phaser.GameObjects.Rectangle
   private readonly soundButton: SoundButton
   private readonly soundWord: Phaser.GameObjects.BitmapText
@@ -55,6 +68,7 @@ export class GameMenu {
     private readonly onOpenChange: (open: boolean) => void,
     /** The Amigos row: the HUD slides the friends sheet in, in the menu's place. */
     onFriends: () => void,
+    private readonly player: () => PlayerDoc,
   ) {
     this.prefs = SoundPrefs.of(scene.game)
     this.sheet = new WoodSheet(scene, {
@@ -77,10 +91,45 @@ export class GameMenu {
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + MENU_LAYER.strap)
     this.card = new PlayerCard(scene)
-    this.friends = new FriendsRow(scene, () => {
+    this.friends = new ProfileRow(scene, () => {
       this.play(SOUND.tap)
       onFriends()
     })
+    this.links = [
+      this.friends,
+      new ProfileRow(scene, () => this.visit('tools'), 'perfil-ferramentas', 'Ferramentas'),
+      new ProfileRow(scene, () => this.visit('album'), 'perfil-album', 'Álbum de pesca'),
+      new ProfileRow(scene, () => this.visit('settings'), 'perfil-ajustes', 'Configurações'),
+    ]
+    const width = this.sheet.frame.width - 2 * (MENU.border + MENU.padding)
+    this.rules = this.links.map(() =>
+      scene.add
+        .rectangle(0, 0, width, 1, MENU.divider.colour)
+        .setOrigin(0)
+        .setScrollFactor(0)
+        .setDepth(UI_DEPTH + MENU_LAYER.slot),
+    )
+    this.back = new WoodButton(scene, FRIENDS_ICON.back, UI_DEPTH + MENU_LAYER.close, () => this.visit('profile'))
+    this.title = addScreenText(scene, LABEL_FONT_KEY).setDepth(UI_DEPTH + MENU_LAYER.content)
+    this.list = new ProfileList(scene)
+    this.logoutText = addScreenText(scene, HUD_FONT_KEY, 'Sair da conta').setOrigin(0.5)
+    const half = width / 2
+    const plate = scene.add.graphics()
+    plate.fillStyle(0x5f2318).fillRoundedRect(-half, -17, width, 34, 5)
+    plate.fillStyle(0xa7442b).fillRoundedRect(2 - half, -16, width - 4, 30, 4)
+    plate.fillStyle(0xcf7250).fillRect(5 - half, -16, width - 10, 2)
+    for (const x of [7 - half, half - 7]) for (const y of [-10, 9]) plate.fillStyle(0x673326).fillCircle(x, y, 2)
+    this.logout = scene.add
+      .container(0, 0, [plate, this.logoutText])
+      .setSize(width, 36)
+      .setScrollFactor(0)
+      .setDepth(UI_DEPTH + MENU_LAYER.content)
+      .setInteractive()
+    this.logout
+      .on('pointerdown', () => pressFeel(scene, [this.logout]))
+      .on('pointerup', (p: Phaser.Input.Pointer) => {
+        if (this.isSettled && p.getDistance() < 10) void this.signOut()
+      })
     this.divider = scene.add
       .rectangle(0, 0, 1, MENU.divider.width, MENU.divider.colour)
       .setOrigin(0, 0)
@@ -107,7 +156,9 @@ export class GameMenu {
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
     return (
       this.sheet.owns(gameObject) ||
-      this.friends.owns(gameObject) ||
+      this.links.some((row) => row.owns(gameObject)) ||
+      this.back.owns(gameObject) ||
+      gameObject === this.logout ||
       this.soundButton.owns(gameObject) ||
       this.rows.some(({ row }) => row.owns(gameObject))
     )
@@ -115,12 +166,12 @@ export class GameMenu {
 
   /** The speaker's middle on the screen, once the menu is still (scripted checks tap there). */
   soundButtonCentre(): { x: number; y: number } | null {
-    return this.isSettled ? this.soundButton.centre() : null
+    return this.isSettled && this.page === 'settings' ? this.soundButton.centre() : null
   }
 
   /** The Amigos row's middle on the screen, once the menu is still (scripted checks tap there). */
   friendsRowCentre(): { x: number; y: number } | null {
-    return this.isSettled ? this.friends.centre() : null
+    return this.isSettled && this.page === 'profile' ? this.friends.centre() : null
   }
 
   /** Friend requests waiting for an answer: the Amigos row's red count. */
@@ -135,6 +186,7 @@ export class GameMenu {
 
   /** Back from the friends sheet: the menu slides in again from the left. */
   slideBack(): void {
+    this.page = 'profile'
     this.card.show(this.info())
     this.showSettings()
     this.setContentVisible(true)
@@ -154,6 +206,7 @@ export class GameMenu {
 
   open(): void {
     if (this.isOpen) return
+    this.page = 'profile'
     this.card.show(this.info())
     this.showSettings()
     this.setContentVisible(true)
@@ -167,6 +220,28 @@ export class GameMenu {
     this.sheet.hide()
   }
 
+  private async signOut() {
+    if (this.signingOut) return
+    this.signingOut = true
+    this.logoutText.setText('Saindo...')
+    try {
+      await accountGateway().signOut()
+      window.location.replace(window.location.pathname)
+    } catch {
+      this.signingOut = false
+      this.logoutText.setText('Tente de novo')
+    }
+  }
+  private visit(page: GameMenu['page']) {
+    if (!this.isSettled) return
+    this.play(SOUND.tap)
+    this.page = page
+    this.title.setText({ tools: 'Ferramentas', album: 'Álbum de pesca', settings: 'Configurações', profile: '' }[page])
+    if (page === 'tools') this.list.show(toolLines(this.player().tools))
+    if (page === 'album') this.list.show(albumLines(this.player().fishing))
+    this.setContentVisible(true)
+    this.sheet.layout()
+  }
   private toggleSound(): void {
     const on = !this.prefs.settings.on
     this.prefs.set({ ...this.prefs.settings, on })
@@ -188,13 +263,20 @@ export class GameMenu {
   }
 
   private setContentVisible(visible: boolean): void {
-    this.card.setVisible(visible)
-    this.friends.setVisible(visible)
+    const main = visible && this.page === 'profile',
+      sound = visible && this.page === 'settings'
+    this.card.setVisible(main)
+    for (const row of this.links) row.setVisible(main)
+    this.rules.forEach((rule) => rule.setVisible(main))
+    this.logout.setVisible(main)
+    this.back.setVisible(visible && !main)
+    this.title.setVisible(visible && !main)
+    this.list.setVisible(visible && !main && !sound)
     this.strap.setVisible(visible)
-    this.divider.setVisible(visible)
-    this.soundButton.setVisible(visible)
-    this.soundWord.setVisible(visible)
-    for (const { row } of this.rows) row.setVisible(visible)
+    this.divider.setVisible(visible && !main)
+    this.soundButton.setVisible(sound)
+    this.soundWord.setVisible(sound)
+    for (const { row } of this.rows) row.setVisible(sound)
   }
 
   /** Lays the paper's content out with the frame's top left at (x, y), at the motion's fade. */
@@ -204,10 +286,23 @@ export class GameMenu {
     // The strap runs from under the medal into the frame's top, so the sheet hangs from it.
     this.strap.setPosition(this.anchor.medalX, y + MENU.border).setAlpha(alpha)
     let top = y + MENU.border + MENU.padding
-    this.card.layout(left, top, alpha)
-    top += MENU.card.height + MENU.sectionGap
-    this.friends.setTopLeft(left, top, right, alpha)
-    top += MENU.friendsRow
+    if (this.page === 'profile') {
+      this.card.layout(left, top, alpha)
+      top += MENU.card.height + MENU.sectionGap
+      const step = Math.floor(
+        (this.sheet.frame.height - 2 * (MENU.border + MENU.padding) - MENU.card.height - MENU.sectionGap - 42) / 4,
+      )
+      for (const [i, row] of this.links.entries()) {
+        row.setTopLeft(left, top, right, alpha)
+        top += step
+        this.rules[i]!.setPosition(left, top - Math.round((step - row.size) / 2)).setAlpha(alpha)
+      }
+      this.logout.setPosition((left + right) / 2, top + 21).setAlpha(alpha)
+      return
+    }
+    this.back.setCentre(left + this.back.size / 2, top + 18, alpha)
+    this.title.setPosition(left + this.back.size + 14, top + 18 - this.title.height / 2).setAlpha(alpha)
+    top += 36
 
     const dividerY = top + Math.round(MENU.divider.gap / 2)
     this.divider
@@ -216,6 +311,10 @@ export class GameMenu {
       .setAlpha(alpha)
     top += MENU.divider.gap
 
+    if (this.page !== 'settings') {
+      this.list.place(left, top, alpha)
+      return
+    }
     this.soundButton.setTopLeft(left, top, alpha)
     const soundMiddle = top + Math.round(MENU.sound.row / 2)
     this.soundWord

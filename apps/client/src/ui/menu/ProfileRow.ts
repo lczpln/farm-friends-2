@@ -1,4 +1,4 @@
-import Phaser from 'phaser'
+import type Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
 import { FRIEND_COUNT_PIP, FRIENDS_ICON, FRIENDS_TEXT } from '../../constants/friends'
@@ -9,15 +9,13 @@ import { pressFeel } from '../kit/feel'
 import { Pip } from '../kit/Pip'
 import { addScreenText } from '../paperSlice'
 
-/**
- * The menu's Amigos row (#165): the friends icon on a wood disc (the medal's, like the sound switch), the word, and a
- * red count of the requests waiting, breathing until they are answered. A tap anywhere on it opens the friends sheet.
- */
-export class FriendsRow {
+/** One full-width profile link. Only Amigos has a pending request count. */
+export class ProfileRow {
+  private readonly hit: Phaser.GameObjects.Zone
   private readonly disc: Phaser.GameObjects.Image
   private readonly icon: Phaser.GameObjects.Image
   private readonly word: Phaser.GameObjects.BitmapText
-  private readonly count: Pip
+  private readonly count?: Pip
   private visible = false
   /** Where the count sits (the row's right end), from the last layout. */
   private countAt = { x: 0, y: 0, alpha: 1 }
@@ -25,23 +23,30 @@ export class FriendsRow {
   constructor(
     private readonly scene: Phaser.Scene,
     onPress: () => void,
+    iconId: string = FRIENDS_ICON.friends,
+    label: string = FRIENDS_TEXT.menuRow,
   ) {
     this.disc = scene.add
       .image(0, 0, HUD_SCENE.medal)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + MENU_LAYER.slot)
     this.icon = scene.add
-      .image(0, 0, ICONS_KEY, iconFrame(scene, FRIENDS_ICON.friends))
+      .image(0, 0, ICONS_KEY, iconFrame(scene, iconId))
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + MENU_LAYER.content)
-    this.word = addScreenText(scene, LABEL_FONT_KEY, FRIENDS_TEXT.menuRow).setDepth(UI_DEPTH + MENU_LAYER.content)
-    this.count = new Pip(scene, FRIEND_COUNT_PIP, UI_DEPTH + MENU_LAYER.close, true)
-    for (const target of [this.disc, this.word]) {
-      target
-        .setInteractive()
-        .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => pressFeel(this.scene, [this.disc, this.icon]))
-        .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onPress)
-    }
+    this.word = addScreenText(scene, LABEL_FONT_KEY, label).setDepth(UI_DEPTH + MENU_LAYER.content)
+    if (iconId === FRIENDS_ICON.friends)
+      this.count = new Pip(scene, FRIEND_COUNT_PIP, UI_DEPTH + MENU_LAYER.close, true)
+    this.hit = scene.add
+      .zone(0, 0, 1, 1)
+      .setScrollFactor(0)
+      .setDepth(UI_DEPTH + MENU_LAYER.content)
+      .setInteractive()
+    this.hit
+      .on('pointerdown', () => pressFeel(this.scene, [this.disc, this.icon]))
+      .on('pointerup', (p: Phaser.Input.Pointer) => {
+        if (p.getDistance() < 10) onPress()
+      })
   }
 
   get size(): number {
@@ -49,7 +54,7 @@ export class FriendsRow {
   }
 
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return gameObject === this.disc || gameObject === this.word
+    return gameObject === this.hit
   }
 
   centre(): { x: number; y: number } {
@@ -58,19 +63,20 @@ export class FriendsRow {
 
   /** Requests waiting for an answer: the red count (none hides it). */
   setCount(waiting: number): void {
-    this.count.show(waiting)
+    this.count?.show(waiting)
     this.placeCount()
   }
 
   setVisible(visible: boolean): void {
     this.visible = visible
-    for (const part of [this.disc, this.icon, this.word]) part.setVisible(visible)
+    for (const part of [this.hit, this.disc, this.icon, this.word]) part.setVisible(visible)
     this.placeCount()
   }
 
   /** Lays the row out from its top left and its right edge (the count sits at the right), at the sheet's fade. */
   setTopLeft(left: number, top: number, right: number, alpha: number): void {
     this.disc.setPosition(left + this.disc.width / 2, top + this.disc.height / 2).setAlpha(alpha)
+    this.hit.setPosition((left + right) / 2, this.disc.y).setSize(right - left, this.size, true)
     this.icon.setPosition(this.disc.x, this.disc.y).setAlpha(alpha)
     this.word
       .setPosition(left + this.disc.width + MENU.sound.iconGap, Math.round(this.disc.y - this.word.height / 2))
@@ -80,6 +86,6 @@ export class FriendsRow {
   }
 
   private placeCount(): void {
-    this.count.setPosition(this.countAt.x, this.countAt.y, this.countAt.alpha, this.visible)
+    this.count?.setPosition(this.countAt.x, this.countAt.y, this.countAt.alpha, this.visible)
   }
 }

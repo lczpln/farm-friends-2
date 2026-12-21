@@ -114,6 +114,7 @@ export class FarmHud {
       (id, semitones) => options.play(id, semitones),
       (open) => this.medal.setRaised(open),
       () => this.openFriends(),
+      () => this.store.doc,
     )
     const book = FriendBook.of(scene.game)
     this.friends = new FriendsSheet(
