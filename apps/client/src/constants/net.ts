@@ -53,8 +53,6 @@ export const CONNECTION_TEXT = {
   replaced: 'Aberta em outra aba',
   replacedHint: 'Feche esta aba ou jogue aqui.',
   takeBack: 'Jogar aqui',
-  /** A visitor's line: whose farm this is. */
-  visiting: 'Visitando',
 } as const
 
 /** How long the client waits for the room to answer a trip through a door before giving up (ms). */

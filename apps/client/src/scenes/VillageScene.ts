@@ -96,7 +96,7 @@ import { MapLoading, type MapSplash } from '../ui/MapLoading'
 import { FarmHud } from '../ui/FarmHud'
 import { FarmerPin } from '../ui/FarmerPin'
 import { GiftFlow } from '../ui/friends/GiftFlow'
-import { showNameCard } from '../ui/NameCard'
+import { showPlaceSign } from '../ui/PlaceSign'
 import { createPaperPanelTexture } from '../ui/paperPanelTexture'
 import { GroundLayer } from '../world/GroundLayer'
 import { FarmerGhost } from '../world/FarmerGhost'
@@ -293,7 +293,7 @@ export class VillageScene extends Phaser.Scene {
     if (loading !== this.loading || !this.scene.isActive()) return
     loading.finish(
       () => {
-        showNameCard(this, VILLAGE_NAME)
+        showPlaceSign(this, 'village', VILLAGE_NAME)
         this.hud.arrived()
         this.restoration.ready()
       },

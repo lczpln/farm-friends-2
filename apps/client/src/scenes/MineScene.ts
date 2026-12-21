@@ -84,7 +84,7 @@ import { Toast } from '../ui/kit/Toast'
 import { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
 import { StarReveal } from '../ui/StarReveal'
 import { MapLoading, type MapSplash } from '../ui/MapLoading'
-import { showNameCard } from '../ui/NameCard'
+import { showPlaceSign } from '../ui/PlaceSign'
 import { createPaperPanelTexture } from '../ui/paperPanelTexture'
 import { FarmerGhost } from '../world/FarmerGhost'
 import { GroundLayer } from '../world/GroundLayer'
@@ -242,7 +242,7 @@ export class MineScene extends Phaser.Scene {
     if (loading !== this.loading || !this.scene.isActive()) return
     loading.finish(
       () => {
-        showNameCard(this, mineFloorName(this.floor))
+        showPlaceSign(this, 'mine', mineFloorName(this.floor))
         this.hud.arrived()
         if (this.byCart) this.cart.rollIn(this.player, vec2(arrival.x, arrival.y), () => (this.riding = false))
       },

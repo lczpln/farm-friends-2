@@ -17,6 +17,7 @@ import {
   waitForWorkDone,
   walkTo,
   plantByDrag,
+  expectArrival,
   sceneIs,
   startingAt,
 } from './game'
@@ -66,7 +67,7 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
   test.setTimeout(VISIT_TIMEOUT_MS)
   const tag = Math.random().toString(36).slice(2, 6)
   const farmName = `Sitio ${tag}`
-  const owner = await newFarmer(`Dona${tag}`, farmName)
+  const owner = await newFarmer(`Dona${tag}`, farmName, 'mata')
   await owner.setViewportSize(OWNER_VIEWPORT)
   const ownerErrors = await openGame(owner, startingAt(21.5, 21.5))
 
@@ -97,12 +98,13 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
   await owner.waitForFunction(() => !window.__ff2!.weatherPanelText())
 
   // A friend (#165) walks through their own gate and then the owner's on the trail (#457).
-  const visitor = await newFarmer(`Visita${tag}`, `Outro ${tag}`)
+  const visitor = await newFarmer(`Visita${tag}`, `Outro ${tag}`, 'mata')
   await visitor.setViewportSize(VISITOR_VIEWPORT)
   await befriend(visitor, owner, `Dona${tag}`, `Visita${tag}`)
   const visitorErrors = await openGame(visitor, startingAt(...FARM_GATE_INSIDE))
   await goThroughGate(visitor, FARM_GATE_INSIDE, FARM_GATE)
   await sceneIs(visitor, 'trail')
+  await expectArrival(visitor, 'Trilha', 'trail')
   await visitor.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
   // Returning to FarmScene must still resolve the character sheets against the manifest.
   // A bare PNG happens to load in this build but is absent in the WebP deployment.
@@ -118,6 +120,7 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
     noticeOnOwner(`Visita${tag} está na sua fazenda`),
     goThroughGate(visitor, entrance.near, entrance.door, 'visit'),
   ])
+  await expectArrival(visitor, farmName, 'mata')
   await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 1)
   // The visitor's own farm closed and the friend's opened: the check reads the new farm once it is in, and the
   // visitor's few steps in through the gate are over.
@@ -205,6 +208,7 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
   const voltar = await bubbleOf(visitor, 'go-home')
   await Promise.all([noticeOnOwner(`Visita${tag} foi embora`), visitor.mouse.click(voltar.x, voltar.y)])
   await sceneIs(visitor, 'trail')
+  await expectArrival(visitor, 'Trilha', 'trail')
   await visitor.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
   await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 0)
   const friendGate = await trailDoor(visitor, gateDoorOf(farmName))
@@ -365,10 +369,11 @@ test('online: a refused reconnect cannot expose the old farm before a single fre
 test('online: a visitor (dev) sees their own HUD and can knock at the private door', async ({ newFarmer }) => {
   const tag = unique()
   const farmName = `Sitio Casa ${tag}`
-  const owner = await newFarmer(`Casa${tag}`, farmName)
-  const visitor = await newFarmer(`Ver${tag}`, `Outro Ver ${tag}`)
+  const owner = await newFarmer(`Casa${tag}`, farmName, 'rio')
+  const visitor = await newFarmer(`Ver${tag}`, `Outro Ver ${tag}`, 'campo')
   await Promise.all([owner.setViewportSize(VISITOR_VIEWPORT), visitor.setViewportSize(VISITOR_VIEWPORT)])
   const errors = await openGame(visitor, `debug&visitar=${encodeURIComponent(farmName.toLowerCase())}`)
+  await expectArrival(visitor, farmName, 'rio')
   const seen = await api(visitor, () => window.__ff2!.player())
   // A new farmer starts with seeds and a full bar; a blank doc held neither.
   expect(seen.inventory.some((stack) => stack.itemId.startsWith('semente-'))).toBe(true)

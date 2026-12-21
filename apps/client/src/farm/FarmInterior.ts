@@ -1,3 +1,4 @@
+import { showFarmSign } from '../ui/PlaceSign'
 import { CheesePress } from './CheesePress'
 import { machineActions } from '../edit/machineActions'
 import type { Room } from '@colyseus/sdk'
@@ -536,6 +537,7 @@ export class FarmInterior {
               this.glassDoor = undefined
             }
             this.busy = false
+            showFarmSign(this.scene, this.session, reply.area)
           },
         })
       },

@@ -7,7 +7,7 @@ import { DEPTH } from '../constants/depth'
 import { LANDMARKS, RESTORATION } from '../constants/donation'
 import { ICONS_KEY } from '../constants/entry'
 import { FEEL } from '../constants/ui'
-import { NAME_CARD } from '../constants/worldFeel'
+import { BIOME_SIGN } from '../constants/trail'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import { iconFrame } from '../ui/icons'
@@ -42,7 +42,7 @@ export class VillageRestoration {
   }
 
   ready(): void {
-    this.nameCardUntil = this.parts.scene.time.now + NAME_CARD.showMs + 2 * NAME_CARD.slideMs
+    this.nameCardUntil = this.parts.scene.time.now + BIOME_SIGN.totalMs
     sendIfOpen(this.parts.room, VILLAGE_MSG.landmarksReady)
   }
 

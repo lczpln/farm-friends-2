@@ -1,4 +1,4 @@
-import { atDensity, type Biome } from '@ff2/shared'
+import { atDensity, type Biome, type InteriorId, INTERIOR_MAP } from '@ff2/shared'
 import type { WeatherKind } from './weather'
 import { BIOME_SIGN_SOUND, SOUND } from './audio'
 
@@ -131,7 +131,7 @@ export const BIOME_SIGN = {
   /** Going up at once when the next biome's sign drops. */
   hurryMs: 200,
   /** The plank hangs this far under the HUD's bottom; the cords run up to the screen's top. */
-  gapUnderHud: atDensity(10),
+  gapUnderHud: atDensity(24),
   cordWidth: atDensity(1),
   /** Each cord this far in from the plank's side. */
   cordInset: atDensity(18),
@@ -140,6 +140,9 @@ export const BIOME_SIGN = {
   weatherY: atDensity(27),
   /** Between the sky's icon and its words. */
   weatherIconGap: atDensity(1),
+  /** Text and ornaments keep this much space around the plank's ends. */
+  nameInset: atDensity(11),
+  screenInset: atDensity(9),
   /** The shadow under the plank. */
   shadowDrop: atDensity(3),
   shadowAlpha: 0.35,
@@ -151,6 +154,8 @@ export interface SignOrnament {
   /** In from the plank's side and up from its top (its foot stands on the plank's top edge). */
   in: number
   up: number
+  /** Independent sizes keep loose stones from looking like two mirrored piles. */
+  scale?: readonly [left: number, right: number]
 }
 
 /**
@@ -169,6 +174,31 @@ export const BIOME_SIGN_ORNAMENTS: Readonly<Record<Biome, readonly SignOrnament[
   ],
   rio: [{ icon: 'placa-rio', in: atDensity(4), up: atDensity(2) }],
   mata: [{ icon: 'placa-mata', in: atDensity(4), up: atDensity(2) }],
+}
+
+export const INTERIOR_NAMES = {
+  [INTERIOR_MAP.house]: 'Casa',
+  [INTERIOR_MAP.coop]: 'Galinheiro',
+  [INTERIOR_MAP.barn]: 'Celeiro',
+  [INTERIOR_MAP.estufa]: 'Estufa',
+} as const satisfies Record<InteriorId, string>
+
+export type PlaceStyle = Biome | InteriorId | 'trail' | 'mine' | 'village'
+const corner = (icon: string): SignOrnament => ({ icon, in: atDensity(5), up: atDensity(4) })
+
+export const PLACE_ORNAMENTS: Record<PlaceStyle, readonly SignOrnament[]> = {
+  ...BIOME_SIGN_ORNAMENTS,
+  trail: [corner('placa-com-nome')],
+  mine: [
+    { icon: 'pedra', in: atDensity(6), up: 0, scale: [1, 0.875] },
+    { icon: 'pedra', in: atDensity(15), up: atDensity(-3), scale: [0.5, 0.625] },
+    { icon: 'pedra', in: atDensity(21), up: atDensity(-4), scale: [0.25, 0.1875] },
+  ],
+  village: [corner('sino')],
+  [INTERIOR_MAP.house]: [corner('casa')],
+  [INTERIOR_MAP.coop]: [corner('desbloqueio-galinheiro')],
+  [INTERIOR_MAP.barn]: [corner('desbloqueio-celeiro')],
+  [INTERIOR_MAP.estufa]: [corner('desbloqueio-estufa')],
 }
 
 /** The sky's icon on the sign, by day and by night (atelier icons, the same as the weather's). */

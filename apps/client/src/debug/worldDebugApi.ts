@@ -81,6 +81,7 @@ export interface WorldDebugApi {
   trailDoors(): { name: string; u: number; v: number }[]
   /** The biome of the trail's hanging sign now, null when none hangs (trail, #337). */
   biomeSign(): string | null
+  placeSigns(): { label: string; style: string; weather?: string }[]
 }
 
 declare global {
@@ -221,6 +222,12 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     minePassage: () => source.minePassage?.() ?? null,
     trailDoors: () => source.trailDoors?.() ?? [],
     biomeSign: () => source.biomeSign?.() ?? null,
+    placeSigns: () =>
+      scene.children.getAll('name', 'place-sign').map((sign) => ({
+        label: sign.getData('label') as string,
+        style: sign.getData('style') as string,
+        weather: sign.getData('weather') as string | undefined,
+      })),
     forgeButtonOnPage: () => {
       const at = source.forgeButton?.()
       return at ? screenToPage(game, at) : null

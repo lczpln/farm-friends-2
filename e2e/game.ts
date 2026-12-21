@@ -256,3 +256,12 @@ export async function goThroughGate(
   expect(actions).toEqual(['walk', action])
   await page.mouse.click(bubble.x, bubble.y)
 }
+
+/** Inspect the first visible arrival frame, before any other interaction or biome crossing. */
+export async function expectArrival(page: Page, label: string, style: string): Promise<void> {
+  const signs = await page.waitForFunction(() => {
+    const active = window.__ff2world?.placeSigns()
+    return active?.length ? active : null
+  })
+  expect(await signs.jsonValue()).toEqual([{ label, style, weather: undefined }])
+}

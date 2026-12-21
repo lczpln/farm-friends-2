@@ -8,6 +8,7 @@ import {
   openVillage,
   readyAfterWalk,
   readWaitingLetter,
+  expectArrival,
   sceneIs,
   startingAt,
   trailDoor,
@@ -49,10 +50,12 @@ test('online: the farm gate leads out to the trail, its road to one shared villa
   await lu.evaluate(() => window.__ff2world!.resetTexturePeak())
   await goThroughGate(lu, FARM_GATE.near, FARM_GATE.door)
   await sceneIs(lu, 'trail')
+  await expectArrival(lu, 'Trilha', 'trail')
   await lu.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
   const road = await trailDoor(lu, TRAIL_VILLAGE_DOOR)
   await goThroughGate(lu, road.near, road.door)
   await sceneIs(lu, 'village')
+  await expectArrival(lu, 'Vila do Sino', 'village')
   await lu.waitForFunction(() => window.__ff2world!.dollsDressing() === 0)
   expect(await lu.evaluate(() => window.__ff2world!.texturePeakMb())).toBeLessThan(VILLAGE_TRIP_PEAK_MB)
   // The village loads behind the loading hen on her straw bar, who leaves once it is in.
@@ -91,12 +94,14 @@ test('online: the farm gate leads out to the trail, its road to one shared villa
   // Out through the village gate onto the trail, at the end of the village road, then home through the own gate.
   await goThroughGate(lu, VILLAGE_GATE.near, VILLAGE_GATE.door)
   await sceneIs(lu, 'trail')
+  await expectArrival(lu, 'Trilha', 'trail')
   await sees(bia, `Lu${tag}`, false)
   await bia.close()
   await lu.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
   const homeGate = await trailDoor(lu, TRAIL_HOME_DOOR)
   await goThroughGate(lu, homeGate.near, homeGate.door)
   await sceneIs(lu, 'farm')
+  await expectArrival(lu, `Sitio Lu ${tag}`, villageStretchBiome())
   await lu.waitForFunction(() => window.__ff2?.ready === true)
   expect(await lu.evaluate(() => window.__ff2world!.textureMb())).toBeLessThan(farmTextures + HOME_AGAIN_SLACK_MB)
   const home = await lu.evaluate(() => window.__ff2world!.position())
@@ -135,6 +140,7 @@ test('online: the mine letter opens the mouth; across the ledge to the village a
   // Down on floor 1 (dev builds start there), then across the ledge: the village opens before the mouth.
   await page.goto(`/?debug&mina=1&${E2E_HOUR}`)
   await sceneIs(page, 'mine')
+  await expectArrival(page, 'A Lavra · Andar 1', 'mine')
   await goThroughGate(page, MINE_EXIT.near, MINE_EXIT.door)
   await sceneIs(page, 'village')
   const up = await page.evaluate(() => window.__ff2world!.position())

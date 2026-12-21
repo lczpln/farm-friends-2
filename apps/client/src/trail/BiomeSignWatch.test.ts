@@ -5,10 +5,15 @@ import { BIOME_SIGN } from '../constants/trail'
 import { BiomeSignWatch } from './BiomeSignWatch'
 import type { TrailSkies } from './TrailSkies'
 
+const place = vi.fn()
+const sky = vi.fn()
+
 vi.mock('./BiomeSign', () => ({
   BiomeSign: class {
     shown?: Biome
-    show(biome: Biome) {
+    showPlace = place
+    show(biome: Biome, weather: unknown) {
+      sky(biome, weather)
       this.shown = biome
     }
     hurryAway() {
@@ -41,7 +46,7 @@ function crossing() {
   const watch = new BiomeSignWatch(
     scene as unknown as Phaser.Scene,
     { zones } as unknown as GameMap,
-    { of: () => undefined } as unknown as TrailSkies,
+    { of: () => ({ rainMm: 3, temperature: 22 }) } as unknown as TrailSkies,
     () => true,
     vi.fn(),
   )
@@ -51,6 +56,24 @@ function crossing() {
 }
 
 describe('biome sign on the trail (#337)', () => {
+  it('shows only the trail at arrival and weather on the next stretch (#519)', () => {
+    vi.useFakeTimers()
+    try {
+      sky.mockClear()
+      const { watch, enter } = crossing()
+      watch.arrived()
+      vi.advanceTimersByTime(BIOME_SIGN.delayMs)
+      expect(place).toHaveBeenCalledWith('trail', 'Trilha')
+      expect(sky).not.toHaveBeenCalled()
+      enter(1)
+      vi.advanceTimersByTime(BIOME_SIGN.delayMs)
+      expect(sky).toHaveBeenCalledOnce()
+      expect(sky).toHaveBeenCalledWith('rio', { icon: 'chuva-dia', text: 'Chuva · 22°' })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('cancels an unfinished crossing without spending the sign’s repeat time', () => {
     vi.useFakeTimers()
     try {
