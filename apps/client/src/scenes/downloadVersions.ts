@@ -27,12 +27,17 @@ export function downloadVersions(
     const files = Object.values(active).flatMap((section) => section.files ?? [])
     for (const section of Object.values(pack)) {
       for (const file of section.files ?? []) {
-        const image = file.textureURL
-        if (file.key !== PIECES_ATLAS_KEY || !image) continue
-        if (files.some((other) => other.textureURL === image || other.normalMap === image || other.url === image))
-          continue
-        const path = versionedUrl(ATELIER_PATH + image, versions).split('?')[0]!
-        delete wanted[path]
+        if (file.key !== PIECES_ATLAS_KEY) continue
+        // The lit multiatlas has its own frame list. Keep a shared atlas JSON when using a single page.
+        for (const url of [file.textureURL, file.atlasURL]) {
+          if (
+            !url ||
+            files.some((other) => [other.textureURL, other.normalMap, other.url, other.atlasURL].includes(url))
+          )
+            continue
+          const path = versionedUrl(ATELIER_PATH + url, versions).split('?')[0]!
+          delete wanted[path]
+        }
       }
     }
   }

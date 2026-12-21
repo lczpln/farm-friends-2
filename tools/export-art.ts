@@ -15,6 +15,7 @@ import { ART_CACHE_BRANCH, StaleArtCacheError, publishArtCache, restoreArtCache 
 import { RgbaImage } from './lib/image'
 import { packCharacterSheets } from './pack-character-sheets'
 import { packGroundTileset } from './pack-ground-tileset'
+import { packLitPieces } from './pack-lit-pieces'
 import {
   ATELIER_FONT,
   BIOME_SCENE,
@@ -237,6 +238,7 @@ const packed = packGroundTileset({
 console.log(
   `copied the Tiled pieces and ground tilesets to ${MAPS_TILESET_DIR} (packed chao.png ${packed.before.width}x${packed.before.height} -> ${packed.after.width}x${packed.after.height})`,
 )
+packLitPieces(CLIENT_ASSETS_DIR)
 const packedChars = packCharacterSheets(CLIENT_ASSETS_DIR)
 console.log(
   `packed ${packedChars.pngs} character PNGs across ${packedChars.atlases} atlases (${packedChars.totalBeforeMb.toFixed(1)} MB -> ${packedChars.totalAfterMb.toFixed(1)} MB decoded, largest ${packedChars.largestSheet} at ${packedChars.maxAfterMb.toFixed(2)} MB)`,
