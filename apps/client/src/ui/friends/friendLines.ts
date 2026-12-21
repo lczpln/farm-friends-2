@@ -45,7 +45,20 @@ export function fitText(text: string, maxWidth: number, widthOf: (text: string) 
   return CUT_MARK
 }
 
-/** How far the list may scroll: none while it fits its window. */
-export function maxScroll(contentHeight: number, windowHeight: number): number {
-  return Math.max(0, contentHeight - windowHeight)
+/** Snap at whole people like Danilo's receipt. Leave room for the current section title at every stop. */
+export function friendStops(lines: { heading: boolean; height: number }[], windowHeight: number): number[] {
+  const total = lines.reduce((sum, line) => sum + line.height, 0)
+  const stops = [0]
+  let y = 0
+  let title = 0
+  for (const line of lines) {
+    if (line.heading) title = line.height
+    else {
+      const offset = y - title
+      if (offset > 0) stops.push(offset)
+      if (offset + windowHeight >= total) break
+    }
+    y += line.height
+  }
+  return stops
 }

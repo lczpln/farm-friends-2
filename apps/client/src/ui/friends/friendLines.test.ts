@@ -1,6 +1,6 @@
 import type { Friend } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { fitText, friendLines, personKey } from './friendLines'
+import { fitText, friendLines, friendStops, personKey } from './friendLines'
 
 const friend = (name: string, level = 1): Friend => ({
   name,
@@ -50,5 +50,21 @@ describe('fitText', () => {
 
   it('never ends the cut text on a space', () => {
     expect(fitText('Sítio do Zé Grande', 54, widthOf)).toBe('Sítio...')
+  })
+})
+
+describe('friendStops', () => {
+  const title = { heading: true, height: 12 }
+  const request = { heading: false, height: 18 }
+  const row = { heading: false, height: 27 }
+
+  it('leaves short lists still and stops when the last friend fits', () => {
+    expect(friendStops([], 108)).toEqual([0])
+    expect(friendStops([title, row, row, row], 108)).toEqual([0])
+    expect(friendStops([title, row, row, row, row, row], 108)).toEqual([0, 27, 54])
+  })
+
+  it('keeps space for the current heading and skips the next heading as a separate stop', () => {
+    expect(friendStops([title, request, request, title, row, row, row, title, request], 108)).toEqual([0, 18, 48, 75])
   })
 })
