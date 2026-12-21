@@ -177,7 +177,7 @@ export class FarmThefts {
 
   private started(notice: TheftNotice): void {
     this.take(notice.sessionId)?.bar.destroy()
-    const bar = new TheftBar(this.parts.scene, this.barAnchor(notice))
+    const bar = new TheftBar(this.parts.scene, () => this.barAnchor(notice))
     const offset = notice.area === INTERIOR_MAP.coop ? 0 : 0.5
     const gesture = {
       get frame() {
