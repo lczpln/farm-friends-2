@@ -65,6 +65,7 @@ export interface ClearingParts {
   fence: () => readonly GroundPolygon[]
   /** Whether the bridge is mended (#272), so its deck blocks nothing. */
   bridgeOpen: () => boolean
+  bicaLevel: () => number
   scene: Phaser.Scene
   session: FarmSession
   map: GameMap
@@ -132,6 +133,7 @@ export class FarmClearing {
       fell: (spot, image, standing) => this.stormFelled(spot, image, standing),
       fence: parts.fence,
       bridgeOpen: parts.bridgeOpen,
+      bicaLevel: parts.bicaLevel,
     })
     this.work = new WildWork(
       player,

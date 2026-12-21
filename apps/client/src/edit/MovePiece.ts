@@ -65,7 +65,7 @@ interface MoveParts {
   occupants: () => Iterable<Vec2>
   lift: () => boolean
   cancel: () => void
-  liftGarden: (piece: MapPiece) => { group: Phaser.GameObjects.Container; land: () => void }
+  liftGarden: (piece: MapPiece) => { group: Phaser.GameObjects.Container; bica: MapPiece | undefined; land: () => void }
   landed: (piece: MapPiece, image: Phaser.GameObjects.Image) => void
 }
 
@@ -140,11 +140,15 @@ export class MovePiece {
   start(id: number) {
     const { map, images, shadows, walker, session, audio } = this.p
     if (id === GARDEN_SIGN_ID) {
+      if (session.store.doc.builds.some((job) => typeof job.what === 'object' && job.what.repair === 'bica')) {
+        this.p.toast.show(MOVE_REASON[PLACEMENT_REFUSAL.busy])
+        return
+      }
       const piece = this.garden()
       if (!piece || this.active || !session.canWork || !this.p.lift()) return
       walker.stopFollowing()
-      const { group, land } = this.p.liftGarden(piece)
-      const view = new MoveView(this.scene, piece, group, shadows)
+      const { group, land, bica } = this.p.liftGarden(piece)
+      const view = new MoveView(this.scene, piece, group, shadows, { attachment: bica })
       this.frameGarden(piece, piece.position)
       this.move = {
         piece,
@@ -169,7 +173,7 @@ export class MovePiece {
       const { piece } = entry
       entry.image.setVisible(false)
       const image = addPieceImage(this.scene, piece)
-      const view = new MoveView(this.scene, piece, image, shadows, false, false, interior.roomScale)
+      const view = new MoveView(this.scene, piece, image, shadows, { roomScale: interior.roomScale })
       this.move = { piece, image, ref: { placed: id }, view, position: piece.position, refusal: null, phase: 'drag' }
       this.check(this.move)
       audio.play(SOUND.pieceLift)
@@ -205,7 +209,10 @@ export class MovePiece {
     const { piece: placed } = decorationCandidate(this.farm(), decoration, wanted)
     const piece = placedMapPiece(map, placed)
     const image = addPieceImage(this.scene, piece)
-    const view = new MoveView(this.scene, piece, image, shadows, true, false, this.p.interior()?.roomScale)
+    const view = new MoveView(this.scene, piece, image, shadows, {
+      fresh: true,
+      roomScale: this.p.interior()?.roomScale,
+    })
     this.move = {
       decoration,
       piece,
@@ -238,7 +245,7 @@ export class MovePiece {
         toast.show(isBarnBuildId(what) ? 'Mova o celeiro antes de aumentar' : 'Mova o galinheiro antes de aumentar')
     }
     const image = addPieceImage(this.scene, piece)
-    const view = new MoveView(this.scene, piece, image, shadows, true, true)
+    const view = new MoveView(this.scene, piece, image, shadows, { fresh: true, construction: true })
     this.move = {
       build: what,
       fixed: upgrade,

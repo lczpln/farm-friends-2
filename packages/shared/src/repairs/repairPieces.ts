@@ -1,3 +1,4 @@
+import type { GameMap, MapPiece } from '../maps/GameMap'
 import { REPAIR_ID, REPAIRS, type RepairId } from '../constants/repairs'
 import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
 import { repairLevelOf } from './repairs'
@@ -35,6 +36,16 @@ export function repairFrame(repair: RepairId, level: number): string | undefined
   const frames = REPAIR_FRAMES[repair]
   if (!frames) return undefined
   return frames[Math.min(level, frames.length - 1)]
+}
+
+// All levels share the same Tiled object and anchor, but their pipes have different footprints.
+export function bicaAtLevel(map: GameMap, piece: MapPiece, level = 0): MapPiece {
+  if (piece.piece !== 'bica_quebrada' || level === 0) return piece
+  const frame = repairFrame(REPAIR_ID.bica, level)
+  const shape = frame && map.footprints?.get(frame)
+  if (!shape) return piece
+  const footprint = shape.map((p) => ({ x: piece.position.x + p.x, y: piece.position.y + p.y }))
+  return { ...piece, footprint }
 }
 
 /** What everyone on a farm sees of its repairs: the level each reached, and the one Tio is working on now. */

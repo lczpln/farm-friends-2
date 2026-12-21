@@ -47,5 +47,6 @@ export function blockLaidOutGround(
     grownPieces(doc, wilds, now),
     fence,
     isBridgeOpen(doc.repairs),
+    doc.repairs.bica,
   )
 }

@@ -1,6 +1,6 @@
 import { machineJob, canPlaceHere } from './decoration'
 import { isInteriorMap, MAP_ID } from '../maps/mapIds'
-import { gardenOrigin, originForMove, recordFence } from './gardenLayout'
+import { gardenBica, gardenOrigin, originForMove, recordFence } from './gardenLayout'
 import { GARDEN_START } from '../farming/garden'
 import { fenceLines } from '../farming/gardenFence'
 import { tileKey, type FarmTile } from '../player/PlayerDoc'
@@ -78,7 +78,7 @@ function shiftGarden(ctx: FarmContext, position: Vec2): FarmRefusal | null {
       if (carried.get(tileKey(u + du, v + dv))?.tilled) ground.setCell(u, v, GROUND_TERRAIN.grass)
     }
   for (const [key, tile] of carried) doc.tiles[key] = tile
-  recordFence(doc.layout, fieldOrigin, to, size)
+  recordFence(doc.layout, fieldOrigin, to, size, gardenBica(ctx.wilds!.map!, fieldOrigin, to))
   applyTilesToGround(ground, doc, ctx.now)
   return null
 }

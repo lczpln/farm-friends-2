@@ -7,6 +7,7 @@ import type { GardenStep } from '../farming/garden'
 import { buyGardenStep } from '../farming/gardenGate'
 import { buyFromCrate, settleSeedCrate } from '../farming/seedCrate'
 import { collectShipping, markPayoutSeen, shipItem, unshipItem } from '../farming/shipping'
+import { bicaHour, bicaMorning, waterBica, type BicaRun } from '../farming/bica'
 import { settleSoilWater } from '../farming/soilWater'
 import {
   harvestPlot,
@@ -48,6 +49,7 @@ import { FARM_COMMAND, type FarmCommand } from './farmCommand'
 
 /** What running a command did, for the caller's sound and motion. The doc itself is the state. */
 export interface CommandOutcome {
+  bica?: BicaRun
   readMail?: ReadMail
   refusal: FarmRefusal | null
   harvest?: HarvestYield
@@ -262,14 +264,22 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return outcome(movePiece(ctx, command.piece, command.position))
     case FARM_COMMAND.tick: {
       const storms = command.soil ? stormsPassed(ctx, command.soil) : []
+      let bica: BicaRun | undefined
       if (command.soil) {
-        settleSoilWater(ctx.doc, command.soil, ctx.growth)
-        applyTilesToGround(ctx.ground, ctx.doc, ctx.now)
+        settleSoilWater(ctx.doc, command.soil, ctx.growth, (at) => {
+          if (bicaHour(at)) bica = waterBica(ctx, at) ?? bica
+        })
       }
+      // Weather can lag the clock or be unavailable. Always use the scheduled instant.
+      bica = waterBica(ctx, bicaMorning(ctx.now)) ?? bica
+      if (command.soil || bica) applyTilesToGround(ctx.ground, ctx.doc, ctx.now)
       const storm = settleStorms(ctx, storms, command.farmers ?? [])
       touchPlayer(ctx.doc.progress, ctx.now)
       settleAnimals(ctx.doc, ctx.now)
       const finished = settleBuilds(ctx.doc, ctx.now)
+      // If the channel was first repaired after 05:00, do not backdate it to that morning.
+      if (finished.some(({ what }) => typeof what !== 'string' && what.repair === 'bica'))
+        ctx.doc.bicaWateredAt = bicaMorning(ctx.now)
       // Even if the farm wakes up days later, the next round after completion should have Patricia’s invitation.
       const firstCoop = finished.find((build) => build.what === BUILD_ID.coop4)
       if (firstCoop) queueLetter(ctx.doc, 'patricia', UNLOCK.galinhas, firstCoop.readyAt)
@@ -283,9 +293,11 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       settleSeedCrate(ctx.doc, ctx.now, ctx.random ?? Math.random)
       const grown = [...storm.grown, ...growWilds(ctx, command.farmers ?? [])]
       const { fell } = storm
-      if (paid === 0 && grown.length === 0 && letters === 0 && built.length === 0 && fell.length === 0) return ALLOWED
+      if (!bica && paid === 0 && grown.length === 0 && letters === 0 && built.length === 0 && fell.length === 0)
+        return ALLOWED
       return {
         refusal: null,
+        ...(bica && { bica }),
         ...(paid > 0 && { paid }),
         ...(grown.length > 0 && { grown }),
         ...(fell.length > 0 && { fell }),

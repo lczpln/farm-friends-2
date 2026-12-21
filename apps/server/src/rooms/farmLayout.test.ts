@@ -1,4 +1,10 @@
 import {
+  attachGardenBica,
+  gardenBica,
+  canExtendBica,
+  recordFence,
+  GARDEN_START,
+  waterBica,
   harvestPlot,
   plantSeed,
   waterPlot,
@@ -454,6 +460,112 @@ function wallAroundDoor(house: MapPiece, gap: Vec2): PlacedPiece[] {
 describe.each(FARM_MAP_FILES)('moving the fenced garden on %s', (file) => {
   const garden = { garden: true } as const
   const near = { x: 17, y: 18 }
+  const cleared = { x: 23, y: 18 }
+  function clearPlot(farm: ReturnType<typeof farmOn>) {
+    for (const spot of farm.wilds.all()) farm.doc.wilds[spot.id] = { stage: null, hits: 0, regrowAt: null, at: null }
+  }
+
+  it('moves the bica with every repair level and keeps the anchor on expansion, visits and reload', () => {
+    for (const level of [0, 1, 2, 3]) {
+      const farm = farmOn(file)
+      const { doc, wilds } = farm
+      doc.repairs.bica = level
+      const bica = pieceNamed(farm, 'bica_quebrada')
+      expect(movePiece(farm, garden, near)).toBeNull()
+      const position = { x: 17, y: 16.4 }
+      expect(doc.layout.moved[bica.id]).toEqual(position)
+      const visit = withLayout(wilds.map!, structuredClone(doc.layout))
+      expect(visit.pieces.find((p) => p.id === bica.id)?.position).toEqual(position)
+      expect(bica.position).toEqual({ x: 18, y: 15.4 })
+      expect(doc.repairs.bica).toBe(level)
+      const run = waterBica(farm, NOON)
+      expect(run?.rows.length ?? 0).toBe(Math.min(4, level * 2))
+      if (level) expect(run?.rows[0]?.[0]).toEqual({ u: 17, v: 18 })
+      doc.location = { mapId: 'farm', x: 19.5, y: 19.5 }
+      delete doc.layout.moved[bica.id]
+      attachGardenBica(farm)
+      expect(doc.layout.moved[bica.id]).toEqual(position)
+      expect(movePiece(farm, garden, { x: 18, y: 17 })).toBeNull()
+      expect(isLayoutEmpty(doc.layout)).toBe(true)
+    }
+  })
+
+  it.each([
+    [0, 9, 1],
+    [1, 6, 1],
+    [2, 8, 2],
+    [3, 10, 3],
+  ])('checks the actual pipe end at tier %i against players and objects', (level, count, extension) => {
+    const farm = farmOn(file)
+    clearPlot(farm)
+    const { doc } = farm
+    doc.repairs.bica = level
+    const target = gardenBica(farm.wilds.map!, farm.fieldOrigin!, { u: 22, v: 17 }, level)!
+    const end = { x: cleared.x + extension + 0.25, y: 16.5 }
+    expect(cellsOfPiece(target)).toHaveLength(count)
+    expect(cellsOfPiece(target)).toContainEqual({ u: Math.floor(end.x), v: 16 })
+    expect(checkGardenPlacement(farm, cleared)).toBeNull()
+    expect(movePiece({ ...farm, occupants: [end] }, garden, cleared)).toBe(FARM_REFUSAL.spotTaken)
+    const tipCell = { ...end, y: 17.5 }
+    expect(movePiece({ ...farm, occupants: [{ x: 2, y: 2 }, tipCell] }, garden, cleared)).toBe(FARM_REFUSAL.spotTaken)
+    expect(checkGardenPlacement({ ...farm, occupants: [{ ...end, area: 'casa-quarto' }] }, cleared)).toBeNull()
+    doc.layout.placed.push({ id: PLACED_PIECE_FIRST_ID, frame: 'bau', map: 'farm', position: end })
+    expect(movePiece(farm, garden, cleared)).toBe(FARM_REFUSAL.spotTaken)
+    expect(doc.layout.moved).toEqual({})
+    doc.layout.placed = []
+    expect(movePiece(farm, garden, cleared)).toBeNull()
+    expect(groundOf(farm).isBlockedAt(end.x, end.y)).toBe(true)
+    expect(checkPlacement(farm, { map: pieceNamed(farm, 'bau').id }, end)).toBe(FARM_REFUSAL.spotTaken)
+  })
+
+  it.each([2, 3])('reserves the extension before the bica reaches level %i', (level) => {
+    const farm = farmOn(file)
+    const { doc } = farm
+    doc.repairs.bica = level - 1
+    expect(canExtendBica(farm, level)).toBe(true)
+    clearPlot(farm)
+    expect(movePiece(farm, garden, cleared)).toBeNull()
+    const tip = { x: cleared.x + level + 0.5, y: 16.5 }
+    doc.layout.placed.push({ id: PLACED_PIECE_FIRST_ID, frame: 'bau', map: 'farm', position: tip })
+    expect(canExtendBica(farm, level)).toBe(false)
+    doc.layout.placed = []
+    expect(canExtendBica(farm, level)).toBe(true)
+    doc.builds.push({
+      id: 1,
+      what: { repair: 'bica', level },
+      place: null,
+      startedAt: NOON,
+      readyAt: NOON + HOUR_MS,
+      helpers: [],
+    })
+    expect(checkPlacement(farm, { map: pieceNamed(farm, 'bau').id }, tip)).toBe(FARM_REFUSAL.spotTaken)
+  })
+
+  it('refuses a bica off the edge, on a blocker or under construction without touching the farm', () => {
+    const farm = farmOn(file)
+    expect(movePiece(farm, garden, { x: 30, y: 1 })).toBe(FARM_REFUSAL.spotTaken)
+    clearPlot(farm)
+    expect(checkGardenPlacement(farm, cleared)).toBeNull()
+    expect(checkGardenPlacement({ ...farm, occupants: [{ x: 23, y: 16.4 }] }, cleared)).toBe(FARM_REFUSAL.spotTaken)
+    farm.doc.layout.placed.push({
+      id: PLACED_PIECE_FIRST_ID,
+      frame: 'bau',
+      map: 'farm',
+      position: { x: 23.5, y: 15.5 },
+    })
+    expect(movePiece(farm, garden, cleared)).toBe(FARM_REFUSAL.spotTaken)
+    farm.doc.layout.placed = []
+    farm.doc.builds.push({
+      id: 1,
+      what: { repair: 'bica', level: 1 },
+      place: null,
+      startedAt: NOON,
+      readyAt: NOON + HOUR_MS,
+      helpers: [],
+    })
+    expect(movePiece(farm, garden, cleared)).toBe(FARM_REFUSAL.workBusy)
+    expect(isLayoutEmpty(farm.doc.layout)).toBe(true)
+  })
   it('carries the half-grown crop, its care and the map soil through an overlapping shift and a reload', () => {
     const farm = farmOn(file)
     const sheet = cropById('alface')!
@@ -476,7 +588,7 @@ describe.each(FARM_MAP_FILES)('moving the fenced garden on %s', (file) => {
     expect(Object.keys(farm.doc.tiles)).toHaveLength(16)
     const origin = gardenOrigin(farm.doc.layout, farm.fieldOrigin!)
     expect(origin).toEqual({ u: 16, v: 17 })
-    expect(Object.keys(farm.doc.layout.moved)).toHaveLength(gardenFencePieces(origin).length)
+    expect(Object.keys(farm.doc.layout.moved)).toHaveLength(gardenFencePieces(origin).length + 1)
     const reloaded = new PredictedFarm(farm.doc, worlds.byFile(file).newGround(), half, farm.wilds, farm.fieldOrigin)
     expect(reloaded.state.doc.tiles['18,19']).toEqual(tile)
     for (const ground of [farm.ground, reloaded.state.ground]) {
@@ -489,6 +601,18 @@ describe.each(FARM_MAP_FILES)('moving the fenced garden on %s', (file) => {
     expect(expected).toMatchObject({ quality: 2 })
     expect(harvestPlot(ripe, 18, 19)).toEqual(expected)
   })
+  it('keeps an older garden near the map edge intact until safely repositioned', () => {
+    const farm = farmOn(file)
+    const { layout } = farm.doc
+    recordFence(layout, farm.fieldOrigin!, { u: 29, v: 0 }, GARDEN_START)
+    const saved = structuredClone(layout)
+    attachGardenBica(farm)
+    expect(layout).toEqual(saved)
+    clearPlot(farm)
+    expect(movePiece(farm, garden, cleared)).toBeNull()
+    expect(layout.moved[pieceNamed(farm, 'bica_quebrada').id]).toEqual({ x: 23, y: 16.4 })
+  })
+
   it('settles dry time exactly once and returns the whole patch home', () => {
     const farm = farmOn(file)
     const sheet = cropById('alface')!
@@ -514,19 +638,24 @@ describe.each(FARM_MAP_FILES)('moving the fenced garden on %s', (file) => {
     expect(movePiece(farm, garden, near)).toBeNull()
     expect(buyGardenStep(farm)).toBe(FARM_REFUSAL.fenceBlocked)
     expect(farm.doc.wallet.reis).toBe(99999)
-    expect(movePiece(farm, garden, { x: 30, y: 1 })).toBeNull()
+    clearPlot(farm)
+    expect(movePiece(farm, garden, cleared)).toBeNull()
     expect(farm.ground.terrainOf(18, 18)).toBe(GROUND_TERRAIN.grass)
     expect(buyGardenStep(farm)).toEqual(GARDEN_STEPS[0])
     expect(farm.doc.wallet.reis).toBe(99999 - GARDEN_STEPS[0]!.price)
-    expect(Object.keys(farm.doc.layout.moved)).toHaveLength(gardenFencePieces({ u: 29, v: 0 }, farm.doc.garden).length)
+    expect(farm.doc.layout.moved[pieceNamed(farm, 'bica_quebrada').id]).toEqual({ x: 23, y: 16.4 })
+    expect(Object.keys(farm.doc.layout.moved)).toHaveLength(
+      gardenFencePieces({ u: 22, v: 17 }, farm.doc.garden).length + 1,
+    )
   })
   it.each([GROUND_TERRAIN.water, GROUND_TERRAIN.path])('keeps two cells of grass before %s', (terrain) => {
     const farm = farmOn(file)
-    const at = { x: 30, y: 1 }
+    clearPlot(farm)
+    const at = cleared
     expect(checkGardenPlacement(farm, at)).toBeNull()
-    expect(farm.ground.setCell(27, 2, terrain)).toBe(true)
+    expect(farm.ground.setCell(29, 19, terrain)).toBe(true)
     expect(checkGardenPlacement(farm, at)).toBeNull()
-    expect(farm.ground.setCell(28, 2, terrain)).toBe(true)
+    expect(farm.ground.setCell(28, 19, terrain)).toBe(true)
     const before = structuredClone(farm.doc)
     expect(movePiece(farm, garden, at)).toBe(FARM_REFUSAL.spotTaken)
     expect(farm.doc).toEqual(before)

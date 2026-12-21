@@ -488,11 +488,21 @@ export class FarmTouch {
     // Lift only this presentation. The original anchor remains available for a second tap.
     const repair = RepairPieces.repairOfTarget(visible.target)
     const shown =
-      repair && this.parts.repairs()?.workingOn(repair)
+      repair && (repair === 'bica' || this.parts.repairs()?.workingOn(repair))
         ? { ...visible, anchor: vec2(visible.anchor.x, visible.anchor.y - SITE.bubbleLift) }
         : visible
-    this.lastTapped = shown
-    this.parts.bubbles.show(shown, this.actionCounts(shown), this.actionExtras(shown))
+    const selection =
+      repair === 'bica'
+        ? {
+            ...shown,
+            onSelection: (selected: boolean) => {
+              shown.onSelection?.(selected)
+              this.parts.gardenGate()?.showBicaRange(selected ? (this.parts.repairs()?.bicaLevel ?? 0) : 0)
+            },
+          }
+        : shown
+    this.lastTapped = selection
+    this.parts.bubbles.show(selection, this.actionCounts(shown), this.actionExtras(shown))
     this.parts.audio.play(SOUND.bubbles)
     if (shown.target === GARDEN_SIGN_TARGET) this.parts.gardenGate()?.tapped()
   }

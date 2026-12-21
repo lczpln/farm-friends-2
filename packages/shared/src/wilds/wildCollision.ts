@@ -2,7 +2,7 @@ import type { CollisionGrid } from '../collision/CollisionGrid'
 import type { GroundPolygon } from '../collision/polygon'
 import type { GameMap, MapPiece } from '../maps/GameMap'
 import type { WildPlace } from '../player/PlayerDoc'
-import { BRIDGE_ZONE_KIND } from '../repairs/repairPieces'
+import { bicaAtLevel, BRIDGE_ZONE_KIND } from '../repairs/repairPieces'
 
 /**
  * Where a wild piece stands now: gone (cleared away), or at the map's own spot (`at` null) or a place the doc chose;
@@ -29,11 +29,13 @@ export function blockFarmGround(
   grown: readonly MapPiece[] = [],
   fence: readonly GroundPolygon[] = [],
   bridgeOpen = false,
+  bicaLevel = 0,
 ): void {
   grid.clear()
   for (const area of map.blockers) grid.blockPolygon(area)
   if (!bridgeOpen) for (const zone of map.zones) if (zone.kind === BRIDGE_ZONE_KIND) grid.blockPolygon(zone.area)
-  for (const piece of map.pieces) {
+  for (const drawn of map.pieces) {
+    const piece = bicaAtLevel(map, drawn, bicaLevel)
     if (piece.footprint.length === 0) continue
     const state = standing(piece)
     if (state.cleared) continue

@@ -1,3 +1,4 @@
+export * from './bica'
 export * from './soil'
 export * from './soilConstants'
 export * from './soilWater'

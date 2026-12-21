@@ -137,6 +137,7 @@ export const CARPENTRY_LINES: {
     'Aposentado que nada. Cadê o martelo?',
   ],
   refusals: {
+    [REPAIR_REFUSAL.blocked]: 'Abre espaço na ponta da bica pro tio esticar o cano!',
     [REPAIR_REFUSAL.busy]: 'Uma obra de cada vez!',
     [REPAIR_REFUSAL.coins]: 'Falta dinheiro, {sobrinho}.',
     [REPAIR_REFUSAL.wood]: 'Falta material: {n} de madeira.',

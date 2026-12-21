@@ -28,6 +28,7 @@ export const ROOMS_WS_PATH = '/rooms'
 export const MOVE_SEND_INTERVAL_MS = 100
 
 export const FARM_MSG = {
+  bica: 'bica',
   /** client -> server: where my character is. */
   move: 'move',
   beginEdit: 'comecarMover',
