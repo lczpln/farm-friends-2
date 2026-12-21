@@ -1,3 +1,4 @@
+import { machineActions } from '../edit/machineActions'
 import type { Workbench } from './Workbench'
 import type { FarmInterior } from './FarmInterior'
 import {
@@ -576,7 +577,7 @@ export class FarmTouch {
    * Pescar on water the Nível doesn't open yet is greyed with that Nível under it (#404).
    */
   private actionExtras(target: Interactable): ActionExtras {
-    const extras: ActionExtras = {}
+    const extras: ActionExtras = machineActions(this.parts.store.doc, target.pieceId, this.parts.store.now())
     if (target.actions.includes(ACTION.workbench))
       extras[ACTION.workbench] = { caption: { text: this.parts.bench()?.countdown ? 'Em construção' : 'Construir' } }
     if (target.actions.includes(ACTION.takeMachine))

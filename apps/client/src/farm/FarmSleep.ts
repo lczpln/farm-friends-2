@@ -1,4 +1,4 @@
-import { FARM_COMMAND, vec2 } from '@ff2/shared'
+import { BED_SIDE, FARM_COMMAND, vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
@@ -27,7 +27,7 @@ const YAWN_FRAME = 3 + 1
 
 /** The document owns sleep. A join or a correction goes straight to the matching pose, silently. */
 export class FarmSleep {
-  readonly side = vec2(1.5, 2.5)
+  readonly side = BED_SIDE
   private readonly mat: Phaser.GameObjects.Image
   private readonly blanket: Phaser.GameObjects.Image
   private readonly shade: Phaser.GameObjects.Rectangle

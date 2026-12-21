@@ -4,6 +4,8 @@ import {
   type Facing,
   type FieldOrigin,
   type Ground,
+  type PlayerDoc,
+  type GameMap,
   type GroundCell,
   type PlayerCommand,
   type Vec2,
@@ -33,6 +35,7 @@ export interface FarmSessionEvents {
  * intents through `run`; it never changes the doc itself.
  */
 export interface FarmSession {
+  enterArea?: (location: PlayerDoc['location'], interior?: GameMap) => void
   /** The player's own doc (HUD, bag): the owner's farm, or a visitor's own numbers. */
   readonly store: PlayerStore
   /** The farm's ground as shown, kept in step with the doc. */

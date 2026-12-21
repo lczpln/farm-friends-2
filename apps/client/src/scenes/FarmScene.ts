@@ -1,3 +1,4 @@
+import { machineCountdown } from '../edit/machineActions'
 import { Workbench } from '../farm/Workbench'
 import { FarmDecorations } from '../farm/FarmDecorations'
 import { FarmInterior } from '../farm/FarmInterior'
@@ -15,6 +16,9 @@ import {
   FARM_MSG,
   FARM_REFUSAL,
   INTERIOR_MAP,
+  isMachineId,
+  type MachineId,
+  canPlaceHere,
   MAP_ID,
   FARM_PIECE,
   needsFishingLesson,
@@ -489,7 +493,7 @@ export class FarmScene extends Phaser.Scene {
       onPress: (choice) => this.touch.onBubblePress(choice),
       onRefuse: (choice) => {
         this.touch.onBubbleRefused(choice)
-        if (choice.action === ACTION.move || choice.action === ACTION.storeDecoration)
+        if (this.hasVisitor() && (choice.action === ACTION.move || choice.action === ACTION.storeDecoration))
           this.ui.toast.show(FRIENDS_TEXT.hasVisitor)
       },
     })
@@ -522,7 +526,8 @@ export class FarmScene extends Phaser.Scene {
       holdSeed: (id) => this.touch.holdSeed(id),
       placeAction: (id) => {
         const label = SHOP_TEXT.place
-        if (this.currentArea !== MAP_ID.farm) return { label, disabled: true, locked: true }
+        if (!this.currentArea || !canPlaceHere(this.currentArea, id) || this.interior?.resting)
+          return { label, disabled: true, locked: true }
         if (this.hasVisitor())
           return { label, disabled: true, locked: true, onDisabled: () => this.ui.toast.show(FRIENDS_TEXT.hasVisitor) }
         return {
@@ -794,6 +799,15 @@ export class FarmScene extends Phaser.Scene {
     return ((this.room?.state as { farmers?: Map<string, unknown> })?.farmers?.size ?? 0) > 1
   }
 
+  private returnMachine(id: MachineId, world: { x: number; y: number }) {
+    const land = () => {
+      this.ui.audio.play(SOUND.toolStowed)
+      this.ui.bag.pulseButton(false)
+    }
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) land()
+    else this.ui.flying.fly(id, this.space.toScreen(world), () => this.ui.bag.buttonCentre(), 1, land)
+  }
+
   private stopForEditing() {
     this.work.clear()
     this.clearing.stop()
@@ -849,6 +863,9 @@ export class FarmScene extends Phaser.Scene {
         )
       })
       this.mover = new MovePiece(this, {
+        interior: () => (this.interior?.inside ? this.interior : undefined),
+        facing: () => this.player.facing,
+        returnMachine: (id, point) => this.returnMachine(id, point),
         session,
         map: this.map,
         images: pieceImages,
@@ -929,12 +946,14 @@ export class FarmScene extends Phaser.Scene {
           this.ui.bag.refresh()
         }
         if (this.bubbles.isOpen) {
-          this.bubbles.setActionLocked(ACTION.move, blocked)
-          this.bubbles.setActionLocked(ACTION.storeDecoration, blocked)
+          const timer = machineCountdown(session.store.doc, this.bubbles.selectedPiece, session.store.now())
+          this.bubbles.setActionLocked(ACTION.move, blocked || !!timer, timer)
+          this.bubbles.setActionLocked(ACTION.storeDecoration, blocked || !!timer, timer)
         }
         if (layout !== state.layout && !this.mover?.active && !session.pendingCommands) {
           layout = state.layout
           sync(parseFarmLayout(layout))
+          if (this.interior?.inside) this.interior.syncMachines()
         }
       } else if (layout !== state.layout && session.wilds.map) {
         // The waiting visitor built this map before the owner confirmed the move.
@@ -1035,6 +1054,14 @@ export class FarmScene extends Phaser.Scene {
           refreshChip: () => this.touch.refreshToolChip(),
         })
       : undefined
+    const returning = new Map<number, { frame: MachineId; point: { x: number; y: number } }>()
+    session.on('answered', (command, outcome) => {
+      if (command.type !== 'guardar') return
+      const flight = returning.get(command.placed)
+      returning.delete(command.placed)
+      if (flight && !outcome.refusal) this.returnMachine(flight.frame, flight.point)
+    })
+    session.on('refused', () => returning.clear())
     this.touch = new FarmTouch({
       bench: () => this.bench,
       decorate: (id) => {
@@ -1080,15 +1107,20 @@ export class FarmScene extends Phaser.Scene {
       mailbox: () => this.mailbox,
       repairs: () => this.repairPieces,
       storeDecoration: (placed) => {
-        if (!this.session?.canWork || this.currentArea !== MAP_ID.farm) return
+        if (!this.session?.canWork || !this.currentArea) return
         this.stopForEditing()
         if (this.hasVisitor()) {
           this.ui.toast.show(FRIENDS_TEXT.hasVisitor)
           return
         }
+        const entry = this.session.store.doc.layout.placed.find((p) => p.id === placed)
         const { refusal } = this.session.run({ type: 'guardar', placed })
         if (refusal === FARM_REFUSAL.bagFull) this.ui.toast.show(BAG_FULL_NOTE.text)
-        this.ui.audio.play(refusal ? SOUND.denied : SOUND.toolStowed)
+        if (!refusal && entry && isMachineId(entry.frame)) {
+          const scale = this.interior?.roomScale ?? 1
+          const pt = tileToWorld(entry.position.x, entry.position.y, vec2())
+          returning.set(placed, { frame: entry.frame, point: vec2(pt.x * scale, pt.y * scale) })
+        } else this.ui.audio.play(refusal ? SOUND.denied : SOUND.toolStowed)
       },
       move: (id) => {
         this.stopForEditing()

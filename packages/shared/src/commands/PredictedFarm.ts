@@ -1,4 +1,5 @@
 import { removeStarterSoil } from '../layout/gardenLayout'
+import type { GameMap } from '../maps/GameMap'
 import type { Biome } from '../account/biomes'
 import type { Ground, GroundCell } from '../ground/Ground'
 import { cloneDoc, type EpochMs, type PlayerDoc } from '../player/PlayerDoc'
@@ -62,6 +63,14 @@ export class PredictedFarm {
     this.state = { doc: cloneDoc(this.confirmed.doc), ground: mapGround, wilds, fieldOrigin, waterBiome }
     mapGround.copyFrom(confirmedGround)
     this.previousGround = mapGround.clone()
+  }
+
+  /** Area travel is acknowledged separately from the farm command stream. */
+  enterArea(location: PlayerDoc['location'], interior?: GameMap) {
+    for (const farm of [this.confirmed, this.state]) {
+      farm.doc.location = { ...location }
+      farm.interior = interior
+    }
   }
 
   get pendingCount(): number {

@@ -1,5 +1,9 @@
+import { machineActions } from '../edit/machineActions'
 import type { Room } from '@colyseus/sdk'
 import {
+  roomCollision,
+  roomMachines,
+  type MapPiece,
   type Knocked,
   KNOCK_COOLDOWN_MS,
   atDensity,
@@ -7,6 +11,7 @@ import {
   doorCentre,
   doorAt,
   INTERIOR_MAP,
+  MAP_ID,
   loadTiledMap,
   tileToWorld,
   TRAVEL_MSG,
@@ -59,7 +64,8 @@ const ROOM_WIDTH_PX = 416
 /** The room covers the yard and its weather, below bubbles and HUD. Both use the same walking player. */
 export class FarmInterior {
   private readonly bed: FarmSleep
-  private readonly bedroom: GameMap
+  readonly bedroom: GameMap
+  private readonly machines = new Map<number, { piece: MapPiece; image: Phaser.GameObjects.Image }>()
   private readonly door: Phaser.GameObjects.Image
   private readonly sill: Phaser.GameObjects.Image
   private readonly dark: Phaser.GameObjects.Rectangle
@@ -134,6 +140,55 @@ export class FarmInterior {
     if (session.canWork && location.mapId === INTERIOR_MAP.house) this.place(true, location)
   }
 
+  get roomScale() {
+    return this.scale
+  }
+  machine(id: number) {
+    return this.inside ? this.machines.get(id) : undefined
+  }
+  syncMachines() {
+    for (const { image } of this.machines.values()) image.destroy()
+    this.machines.clear()
+    if (!this.inside) return
+    const layout = this.session.store.doc.layout
+    const map = this.bedroom
+    map.collision = roomCollision(map, this.yard, layout)
+    for (const piece of roomMachines(this.yard, layout)) {
+      const image = addPieceImage(this.scene, piece)
+      image.setDepth(ROOM_DEPTH + 10 + image.y)
+      this.machines.set(piece.id, { piece, image })
+    }
+    this.fitMachines()
+    this.walker.changeArea(map.collision, ROOM_DEPTH + 8)
+  }
+  private fitMachines() {
+    for (const { image, piece } of this.machines.values()) {
+      const pt = tileToWorld(piece.position.x, piece.position.y, vec2())
+      image.setPosition(pt.x * this.scale, pt.y * this.scale).setScale(this.scale)
+    }
+  }
+  private selectMachine(x: number, y: number) {
+    const hit = [...this.machines.values()]
+      .filter((m) => pieceCoversPoint(m.image, x, y))
+      .sort((a, b) => b.image.depth - a.image.depth)[0]
+    if (!hit) return false
+    const { piece, image } = hit
+    const { store } = this.session
+    this.bubbles.show(
+      {
+        target: 'piece:' + piece.piece,
+        anchor: vec2(image.x, image.y),
+        tile: piece.position,
+        pieceId: piece.id,
+        actions: [ACTION.walk, ACTION.move, ACTION.storeDecoration],
+        outline: { images: [image] },
+      },
+      {},
+      machineActions(store.doc, piece.id, store.now()),
+    )
+    return true
+  }
+
   private get passage() {
     return (this.inside ? this.bedroom : this.yard).doors.find((d) => d.interior)!
   }
@@ -152,6 +207,7 @@ export class FarmInterior {
     if (!this.inside && !pieceCoversPoint(this.door, worldX, worldY) && !door?.interior) return false
     if (this.inside && this.bed.skip()) return true
     if (this.bubbles.isOpen) this.bubbles.close()
+    else if (this.inside && !this.resting && this.selectMachine(worldX, worldY)) return true
     else if (this.inside && (this.resting || this.bed.hit(worldX, worldY))) this.bed.show()
     else if (door?.interior || !this.inside) this.showDoor()
     else if (tile.x >= 0 && tile.y >= 0 && tile.x < this.bedroom.widthTiles && tile.y < this.bedroom.heightTiles - 1)
@@ -302,6 +358,11 @@ export class FarmInterior {
 
   private place(inside: boolean, at: Vec2) {
     this.inside = inside
+    this.session.enterArea?.(
+      { mapId: inside ? INTERIOR_MAP.house : MAP_ID.farm, x: at.x, y: at.y },
+      inside ? this.bedroom : undefined,
+    )
+    this.syncMachines()
     this.fit()
     this.overlay.draw(inside ? this.bedroom : this.yard, this.scale)
     this.dark.setVisible(inside)
@@ -319,6 +380,7 @@ export class FarmInterior {
     this.scale = this.inside ? Math.min(1, this.scene.cameras.main.width / ROOM_WIDTH_PX) : 1
     for (const [image, point] of this.originals)
       image.setScale(this.scale).setPosition(point.x * this.scale, point.y * this.scale)
+    this.fitMachines()
     this.walker.setAreaScale(this.scale)
     this.foot.setScale(this.scale)
     for (const light of this.lights) this.lighting.removeLight(light)

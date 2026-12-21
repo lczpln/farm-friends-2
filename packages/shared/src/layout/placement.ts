@@ -1,4 +1,4 @@
-import { WORKBENCH_FRAME } from '../constants/machines'
+import { MACHINE_IDS, WORKBENCH_FRAME } from '../constants/machines'
 import { TOUCH_DECORATIONS } from '../decoration/touch'
 import { isFenceLineBlocked } from '../farming/fenceClearance'
 import { gardenOrigin, originForMove, recordFence } from './gardenLayout'
@@ -13,7 +13,8 @@ import { fenceLines, fenceCellsOf, gardenGate, gardenSign } from '../farming/gar
 import { GROUND_TERRAIN } from '../ground/constants'
 import type { Vec2 } from '../iso/vector'
 import type { GameMap, MapPiece } from '../maps/GameMap'
-import { MAP_ID, MAP_SPAWN } from '../maps/mapIds'
+import { checkInteriorPlacement } from './interior'
+import { INTERIOR_MAP, MAP_ID, MAP_SPAWN } from '../maps/mapIds'
 import { reachableCells, reachesNear } from '../pathfinding/reachable'
 import type { FarmLayout, GardenSize } from '../player/PlayerDoc'
 import { cellsOfPiece, cellsUnder, GATE_CLEAR_TILES, type Cell } from '../wilds/growthGround'
@@ -45,6 +46,7 @@ export const PATH_TARGETS: readonly string[] = [
   ...Object.values(BARN_FRAME),
   'silo',
   WORKBENCH_FRAME,
+  ...MACHINE_IDS,
   'casa-pedra',
   'poco',
   ...TOUCH_DECORATIONS,
@@ -73,7 +75,7 @@ export const USE_POINT_OFFSET: Readonly<Partial<Record<string, Vec2>>> = {
 export type SiteOccupant = Vec2 & { area?: string }
 
 /** The farm a placement is checked on: its doc, ground and wild things, and the map as drawn (`wilds.map`). */
-export type PlacementFarm = FarmGroundSource & { occupants?: Iterable<SiteOccupant> }
+export type PlacementFarm = FarmGroundSource & { interior?: GameMap; occupants?: Iterable<SiteOccupant> }
 
 /** Rasterise once per snapped site using the same squares as walking, including the player's outer edges. */
 export function buildingSite(map: GameMap, piece: MapPiece, position: Vec2) {
@@ -101,6 +103,7 @@ export function buildingSite(map: GameMap, piece: MapPiece, position: Vec2) {
 export function checkPlacement(farm: PlacementFarm, ref: MoveRef, position: Vec2): PlacementRefusal | null {
   const map = farm.wilds.map
   if (!map) return PLACEMENT_REFUSAL.occupied
+  if (farm.doc.location.mapId === INTERIOR_MAP.house) return checkInteriorPlacement(farm, ref, position)
   if ('garden' in ref) return checkGardenPlacement(farm, position)
   const layout = layoutWith(farm.doc.layout, ref, position)
   const piece = pieceOf(map, layout, ref)

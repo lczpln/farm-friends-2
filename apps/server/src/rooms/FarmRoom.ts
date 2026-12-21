@@ -1,5 +1,6 @@
 import { CloseCode, Deferred, Room, type Client } from '@colyseus/core'
 import {
+  roomCollision,
   CollisionGrid,
   checkTravel,
   withinDoorReach,
@@ -191,6 +192,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private world!: FarmWorld
   /** The farm's own ground blockers: the map's, minus the wild pieces its owner cleared away. */
   private collision!: CollisionGrid
+  /** Never mutate the global bedroom shared by all farms. */
+  private bedroomCollision!: CollisionGrid
   /** The farm map as its owner laid it out (#257): every check of where a piece stands reads this one. */
   private map!: GameMap
   /** The owner's dropped seat, held while they may come back (a new owner seat cancels it). */
@@ -221,7 +224,14 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (!doc) throw new Error(`no farm for player ${options.ownerId}`)
     this.ownerId = options.ownerId
     this.world = this.deps.worlds.of(doc.farm.biome)
-    this.farm = { doc, ground: this.world.newGround(), wilds: this.world.wilds, fieldOrigin: this.world.fieldOrigin }
+    this.bedroomCollision = roomCollision(this.deps.maps.bedroom, this.world.map, doc.layout)
+    this.farm = {
+      interior: this.deps.maps.bedroom,
+      doc,
+      ground: this.world.newGround(),
+      wilds: this.world.wilds,
+      fieldOrigin: this.world.fieldOrigin,
+    }
     this.soil = new SoilFeed(this.deps.weather, doc.farm.world, doc.farm.biome)
     // A farm nobody opened for days reads the weather it missed before its first seat, so rain it got is settled first.
     await this.soil.load(doc)
@@ -240,7 +250,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.refreshPlots()
 
     this.onMessage(FARM_MSG.beginEdit, (client) => {
-      if (!this.isCurrentOwner(client) || this.state.arrumando || this.farm.doc.location.mapId !== MAP_ID.farm) return
+      if (!this.isCurrentOwner(client) || this.state.arrumando) return
       if (this.hasVisitor()) client.send(FARM_MSG.editDenied, {})
       else this.state.arrumando = true
     })
@@ -425,7 +435,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
         return
       }
     }
-    const grid = farmer.area === INTERIOR_MAP.house ? this.deps.maps.bedroom.collision : this.collision
+    const grid = farmer.area === INTERIOR_MAP.house ? this.bedroomCollision : this.collision
     if (farmer.owner && this.farm.doc.energy.sleep) {
       if (isRecord(message) && (message.x !== farmer.x || message.y !== farmer.y))
         client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
@@ -546,7 +556,10 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       return this.refuse(client, message.seq, PLACE_REFUSAL.tooFar)
     if (
       farmer.area !== MAP_ID.farm &&
+      !(parsed.type === FARM_COMMAND.mover && 'placed' in parsed.piece) &&
       ![
+        FARM_COMMAND.colocar,
+        FARM_COMMAND.guardar,
         FARM_COMMAND.deitar,
         FARM_COMMAND.acordar,
         FARM_COMMAND.readNote,
@@ -814,7 +827,9 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       if (rainAt !== undefined) command = { ...command, rainAt }
     }
     const farm =
-      command.type === FARM_COMMAND.construir || command.type === FARM_COMMAND.mover
+      command.type === FARM_COMMAND.construir ||
+      command.type === FARM_COMMAND.mover ||
+      command.type === FARM_COMMAND.colocar
         ? {
             ...this.farm,
             occupants: [...this.state.farmers.entries()]
@@ -1078,6 +1093,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
    * where it now stands steps off to the nearest free ground.
    */
   private relayout(): void {
+    this.bedroomCollision = roomCollision(this.deps.maps.bedroom, this.world.map, this.farm.doc.layout)
     for (const key of this.state.radios.keys()) {
       if (!this.farm.doc.layout.placed.some((p) => p.id === Number(key))) this.state.radios.delete(key)
     }

@@ -1,3 +1,4 @@
+import type { GameMap } from '../maps/GameMap'
 import type { SiteOccupant } from '../layout/placement'
 import type { Biome } from '../account/biomes'
 import type { FieldOrigin } from '../farming/garden'
@@ -14,6 +15,7 @@ import { runFarmCommand, type CommandOutcome } from './runFarmCommand'
 
 /** A farm as the rules see it: its owner's doc and its ground, kept in step with each other. */
 export interface FarmState {
+  interior?: GameMap
   occupants?: Iterable<SiteOccupant>
   doc: PlayerDoc
   ground: Ground
@@ -28,6 +30,7 @@ export interface FarmState {
 /** The rules' context for a farm at a time: the farm's seasons decide growth speed. */
 export function farmContext(state: FarmState, now: EpochMs, random?: () => number): FarmContext {
   return {
+    interior: state.interior,
     occupants: state.occupants,
     doc: state.doc,
     ground: state.ground,

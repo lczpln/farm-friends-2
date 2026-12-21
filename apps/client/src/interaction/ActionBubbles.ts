@@ -4,6 +4,7 @@ import { BUBBLE_PAPER_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
 import { COUNT_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import {
+  ACTION,
   ACTION_ICONS,
   BUBBLE_COUNT_OFFSET_PX,
   BUBBLE_EMPTY,
@@ -159,6 +160,9 @@ export class ActionBubbles {
     }
   }
 
+  get selectedPiece() {
+    return this.open?.pieceId
+  }
   get isOpen(): boolean {
     return this.open !== undefined
   }
@@ -255,11 +259,14 @@ export class ActionBubbles {
     interactable.onSelection?.(true)
     this.options = options.slice(0, MAX_BUBBLES)
     layoutBubbles(interactable.anchor, this.options.length, this.centres)
-    // The workbench shows both machine names at once. Leave room for each paper label.
-    if (this.options[0]?.machine) {
-      const step = 104
-      for (let i = 0; i < this.options.length; i++)
+    // Leave room for the workbench's two recipe names or the two edit countdowns above a machine.
+    const countdown = this.options.some((o) => o.action === ACTION.move && o.caption)
+    if (this.options[0]?.machine || countdown) {
+      const step = countdown ? 72 : 104
+      for (let i = 0; i < this.options.length; i++) {
         this.centres[i]!.x = Math.round(interactable.anchor.x + (i - (this.options.length - 1) / 2) * step)
+        if (countdown) this.centres[i]!.y -= 50
+      }
     }
     this.keepOnScreen(this.options.length)
     this.outline.show(interactable.outline)
@@ -314,11 +321,17 @@ export class ActionBubbles {
   }
 
   /** A visitor may arrive or leave with the arc already open. */
-  setActionLocked(action: ActionId, locked: boolean) {
+  setActionLocked(action: ActionId, locked: boolean, countdown?: string) {
     const i = this.options.findIndex((choice) => choice.action === action)
     const option = this.options[i]
     const bubble = this.bubbles[i]
-    if (!option || !bubble || !!option.locked === locked) return
+    if (!option || !bubble) return
+    if (option.caption?.text !== countdown) {
+      option.caption = countdown ? { text: countdown } : undefined
+      if (option.caption) bubble.caption.show(option.caption, bubble.homeX, bubble.paper.y)
+      else bubble.caption.hide()
+    }
+    if (!!option.locked === locked) return
     this.stopRefusal(bubble)
     option.locked = locked
     option.empty = locked

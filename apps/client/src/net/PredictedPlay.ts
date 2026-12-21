@@ -43,6 +43,7 @@ export interface PredictedPlayWorld {
  */
 export class PredictedPlay {
   readonly store: PlayerStore
+  enterArea: PredictedFarm['enterArea'] = (location, interior) => this.predicted.enterArea(location, interior)
   private readonly predicted: PredictedFarm
   private readonly pristine: Ground
   /** The seat dropped: commands wait (kept as pending) until the server's doc says where to resume from. */

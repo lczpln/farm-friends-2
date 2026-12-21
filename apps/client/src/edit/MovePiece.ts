@@ -1,5 +1,12 @@
 import Phaser from 'phaser'
 import {
+  MAP_ID,
+  INTERIOR_MAP,
+  isMachineId,
+  machineStart,
+  machineJob,
+  type Facing,
+  type MachineId,
   isBarnBuildId,
   checkPlacement,
   buildingSite,
@@ -33,6 +40,7 @@ import { SOUND } from '../constants/audio'
 import { MOVE, MOVE_REASON } from '../constants/edit'
 import { EFFECT } from '../constants/effects'
 import { TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
+import type { FarmInterior } from '../farm/FarmInterior'
 import type { FarmSession } from '../farm/FarmSession'
 import type { WorkEffects } from '../farm/WorkEffects'
 import type { CameraPan } from '../input/CameraPan'
@@ -43,6 +51,9 @@ import { addPieceImage } from '../world/PieceLayer'
 import { MoveView, stand } from './MoveView'
 
 interface MoveParts {
+  interior: () => FarmInterior | undefined
+  facing: () => Facing
+  returnMachine: (id: MachineId, point: Vec2) => void
   session: FarmSession
   map: GameMap
   images: readonly Phaser.GameObjects.Image[]
@@ -150,6 +161,21 @@ export class MovePiece {
       audio.play(SOUND.pieceLift)
       return
     }
+    if (machineJob(session.store.doc.layout.placed.find((p) => p.id === id))) return
+    const interior = this.p.interior()
+    if (interior) {
+      const entry = interior.machine(id)
+      if (!entry || this.active || !session.canWork || !this.p.lift()) return
+      walker.stopFollowing()
+      const { piece } = entry
+      entry.image.setVisible(false)
+      const image = addPieceImage(this.scene, piece)
+      const view = new MoveView(this.scene, piece, image, shadows, false, false, interior.roomScale)
+      this.move = { piece, image, ref: { placed: id }, view, position: piece.position, refusal: null, phase: 'drag' }
+      this.check(this.move)
+      audio.play(SOUND.pieceLift)
+      return
+    }
     const index = map.pieces.findIndex((piece) => piece.id === id)
     const piece = map.pieces[index]
     const image = images[index]
@@ -174,11 +200,13 @@ export class MovePiece {
     if (this.active || !session.canWork || !this.p.lift()) return
     walker.stopFollowing()
     const camera = this.scene.cameras.main
-    const wanted = worldToTile(point.x + camera.scrollX, point.y + camera.scrollY, vec2())
+    const wanted = isMachineId(decoration)
+      ? machineStart(this.farm(), decoration, walker.position, this.p.facing())
+      : worldToTile(point.x + camera.scrollX, point.y + camera.scrollY, vec2())
     const { piece: placed } = decorationCandidate(this.farm(), decoration, wanted)
     const piece = placedMapPiece(map, placed)
     const image = addPieceImage(this.scene, piece)
-    const view = new MoveView(this.scene, piece, image, shadows, true)
+    const view = new MoveView(this.scene, piece, image, shadows, true, false, this.p.interior()?.roomScale)
     this.move = {
       decoration,
       piece,
@@ -190,7 +218,7 @@ export class MovePiece {
       phase: 'drag',
     }
     this.check(this.move)
-    audio.play(SOUND.pieceLift)
+    audio.play(isMachineId(decoration) ? SOUND.toolTaken : SOUND.pieceLift)
   }
   build(what: PlacedBuildId) {
     const { session, walker, map, shadows, audio, toast } = this.p
@@ -229,15 +257,27 @@ export class MovePiece {
 
   private farm() {
     const { ground, wilds, fieldOrigin, store } = this.p.session
-    return { ground, wilds, ...(fieldOrigin ? { fieldOrigin } : {}), doc: store.doc, now: store.now() }
+    return {
+      interior: this.p.interior()?.bedroom,
+      occupants: [this.p.walker.position, ...this.p.occupants()],
+      ground,
+      wilds,
+      ...(fieldOrigin ? { fieldOrigin } : {}),
+      doc: store.doc,
+      now: store.now(),
+    }
   }
 
   denied() {
     if (this.move?.phase === 'drag') this.finish(this.move)
   }
 
+  private notice(reason: PlacementRefusal) {
+    return this.p.interior() && reason === PLACEMENT_REFUSAL.gate ? 'Deixe a porta livre' : MOVE_REASON[reason]
+  }
+
   private clearNotice(reason: PlacementRefusal | null) {
-    if (reason && this.p.toast.shownText === MOVE_REASON[reason]) this.p.toast.hide()
+    if (reason && this.p.toast.shownText === this.notice(reason)) this.p.toast.hide()
   }
 
   private check(m: Move) {
@@ -306,7 +346,7 @@ export class MovePiece {
   private refuse(m: Move, reason: PlacementRefusal) {
     m.view.refuse()
     this.p.audio.play(SOUND.denied)
-    this.p.toast.show(MOVE_REASON[reason])
+    this.p.toast.show(this.notice(reason))
   }
 
   private track(m: Move, d: Drag, ms: number) {
@@ -327,7 +367,8 @@ export class MovePiece {
     const delta = worldToTile(x - downX + camera.scrollX - scroll.x, y - downY + camera.scrollY - scroll.y, vec2())
     // The saved pivot can fall exactly between two valid anchors. Quantise travel first so
     // a subpixel of screen rounding cannot move the item a row on a horizontal drag.
-    const target = vec2(start.x + Math.round(delta.x), start.y + Math.round(delta.y))
+    const scale = this.p.interior()?.roomScale ?? 1
+    const target = vec2(start.x + Math.round(delta.x / scale), start.y + Math.round(delta.y / scale))
     const position = snappedPosition(m.piece, target, this.p.session.wilds.map)
     if (same(position, m.position)) return
     m.position = position
@@ -338,7 +379,9 @@ export class MovePiece {
   private resolved(m: Move) {
     const { wilds, store } = this.p.session
     if ('garden' in m.ref) return this.garden()
-    return wilds.map && pieceOf(wilds.map, store.doc.layout, m.ref)
+    return (
+      wilds.map && pieceOf(wilds.map, store.doc.layout, m.ref, this.p.interior() ? INTERIOR_MAP.house : MAP_ID.farm)
+    )
   }
 
   update(ms: number, lost: boolean) {
@@ -360,7 +403,8 @@ export class MovePiece {
     m.view.update()
     if (m.phase === 'landing') return
     if (lost) {
-      if (!m.landGarden && !m.decoration && !m.build && m.phase === 'waiting') this.interrupted = m
+      if (!this.p.interior() && !m.landGarden && !m.decoration && !m.build && m.phase === 'waiting')
+        this.interrupted = m
       this.finish(m)
     } else if (m.phase === 'waiting') {
       if (this.p.session.pendingCommands) return
@@ -393,18 +437,27 @@ export class MovePiece {
     this.drag = undefined
     m.phase = 'landing'
     this.clearNotice(m.refusal)
+    const toBag = returning && isMachineId(m.decoration) ? m.decoration : undefined
+    if (toBag) {
+      this.p.returnMachine(toBag, vec2(m.image.x, m.image.y))
+      m.image.setVisible(false)
+    }
     m.view.settle(
-      returning,
+      returning && !toBag,
       () => {
         if (resolved) {
           Object.assign(m.piece, resolved)
         }
         const { x, y } = m.piece.position
-        this.p.effects.playAtPoint(EFFECT.dust, x, y, m.view.width)
+        if (toBag) return
+        if (!this.p.interior()) this.p.effects.playAtPoint(EFFECT.dust, x, y, m.view.width)
         this.p.audio.play(returning ? SOUND.returnPiece : SOUND.pieceLand)
       },
       () => {
-        if (m.landGarden) m.landGarden()
+        const interior = this.p.interior()
+        if (interior) {
+          interior.syncMachines()
+        } else if (m.landGarden) m.landGarden()
         else if (m.decoration || m.build) {
           this.p.shadows.replace(m.piece.id, null)
           m.image.destroy()

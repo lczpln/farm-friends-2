@@ -1,3 +1,5 @@
+import { machineJob, canPlaceHere } from './decoration'
+import { INTERIOR_MAP, MAP_ID } from '../maps/mapIds'
 import { gardenOrigin, originForMove, recordFence } from './gardenLayout'
 import { GARDEN_START } from '../farming/garden'
 import { fenceLines } from '../farming/gardenFence'
@@ -18,16 +20,24 @@ export function movePiece(ctx: FarmContext, ref: MoveRef, wanted: Vec2): FarmRef
   const wilds = ctx.wilds
   const map = wilds?.map
   if (!wilds || !map) return FARM_REFUSAL.notMovable
+  const area = ctx.doc.location.mapId
+  if (area !== MAP_ID.farm && area !== INTERIOR_MAP.house) return FARM_REFUSAL.notMovable
+  if ('placed' in ref) {
+    const placed = ctx.doc.layout.placed.find((p) => p.id === ref.placed)
+    if (!placed || placed.map !== area || !canPlaceHere(area, placed.frame)) return FARM_REFUSAL.notMovable
+    if (machineJob(placed)) return FARM_REFUSAL.machineBusy
+  } else if (area !== MAP_ID.farm) return FARM_REFUSAL.notMovable
   if ('garden' in ref) {
     const refusal = checkPlacement({ ...ctx, wilds }, ref, wanted)
     if (refusal) return refusal
     return shiftGarden(ctx, wanted)
   }
   const layout = ctx.doc.layout
-  const piece = pieceOf(map, layout, ref)
+  const piece = pieceOf(map, layout, ref, area)
   if (!piece || !isMovablePiece(piece)) return FARM_REFUSAL.notMovable
   const job = ctx.doc.builds[0]
-  if (job?.place && job.place.x === piece.position.x && job.place.y === piece.position.y) return FARM_REFUSAL.workBusy
+  if (area === MAP_ID.farm && job?.place && job.place.x === piece.position.x && job.place.y === piece.position.y)
+    return FARM_REFUSAL.workBusy
   const position = snappedPosition(piece, wanted, map)
   const refusal = checkPlacement({ ...ctx, wilds }, ref, position)
   if (refusal) return refusal
