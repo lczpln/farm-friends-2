@@ -1,3 +1,4 @@
+import { placePlotMark } from '../farm/plotSpace'
 import { TILE_HEIGHT, TILE_WIDTH, tileToWorld, vec2 } from '@ff2/shared'
 import Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
@@ -44,8 +45,9 @@ export class TapOutline {
     if (!target) return
     if (target.cell) {
       tileToWorld(target.cell.x + CELL_CENTRE, target.cell.y + CELL_CENTRE, this.at)
-      this.cell.setPosition(this.at.x, this.at.y).setVisible(true).setScale(TAP_OUTLINE.fromScale)
-      this.scene.tweens.add({ targets: this.cell, scale: 1, duration: TAP_OUTLINE.inMs, ease: 'Quad.easeOut' })
+      const scale = placePlotMark(this.scene, this.cell, this.at, DEPTH.groundMarkers)
+      this.cell.setVisible(true).setScale(scale * TAP_OUTLINE.fromScale)
+      this.scene.tweens.add({ targets: this.cell, scale, duration: TAP_OUTLINE.inMs, ease: 'Quad.easeOut' })
     }
     let used = 0
     for (const image of target.images ?? []) {

@@ -1,4 +1,15 @@
-import { INTERIOR_MAP, newBarnAnimal, newHen, addItem, BIOMES, MAP_ID, MAP_SPAWN } from '@ff2/shared'
+import {
+  skipTour,
+  cropById,
+  tileKey,
+  INTERIOR_MAP,
+  newBarnAnimal,
+  newHen,
+  addItem,
+  BIOMES,
+  MAP_ID,
+  MAP_SPAWN,
+} from '@ff2/shared'
 import { AccountService } from '../account/AccountService'
 import { loadFarmSpawn } from '../farmSpawn'
 import { HTTP_STATUS } from '../http/httpErrors'
@@ -39,6 +50,42 @@ async function main(): Promise<void> {
             const result = await service.createFarm(request.userId, request.body.name)
             if (!result.ok) return reply.status(HTTP_STATUS.conflict).send(result.refusal)
             return reply.status(HTTP_STATUS.created).send(result.value)
+          },
+        )
+        scope.post<{ Body: { level: number; inside?: boolean; planted?: boolean } }>(
+          '/api/e2e/estufa',
+          async (request, reply) => {
+            const doc = store.getPlayer(request.userId)
+            const level = request.body.level
+            if (!doc || doc.progress.seenAt !== undefined || ![1, 2, 3].includes(level))
+              return reply.status(HTTP_STATUS.conflict).send()
+            skipTour(doc)
+            doc.progress.level = level === 1 ? 25 : level === 2 ? 28 : 34
+            doc.repairs.estufa = level
+            if (request.body.planted) {
+              doc.estufa = {}
+              const now = Date.now()
+              for (let u = 1; u <= level + 2; u++)
+                for (let v = 1; v <= level + 2; v++) {
+                  if (level === 2 && u > 2) continue
+                  const sheet = cropById(['rabanete', 'cenoura', 'milho', 'alface'][(u + v) % 4]!)!
+                  const grownMs = sheet.growMs
+                  doc.estufa[tileKey(u, v)] = {
+                    tilled: true,
+                    wetUntil: now + 3600000,
+                    crop: { cropId: sheet.id, plantedAt: now - grownMs, grownMs, wetMs: grownMs, checkedAt: now },
+                  }
+                }
+            }
+            doc.location = request.body.inside
+              ? {
+                  mapId: INTERIOR_MAP.estufa,
+                  ...maps.estufas[level === 1 ? 3 : level === 2 ? 4 : 5].spawns.get(MAP_SPAWN.houseFromFarm)!,
+                }
+              : { mapId: MAP_ID.farm, x: 19.5, y: 32.5 }
+            addItem(doc.inventory, 'semente-rabanete', 3)
+            store.markPlayerDirty(request.userId)
+            return reply.status(HTTP_STATUS.noContent).send()
           },
         )
         scope.post<{ Body: { size: 4 | 8 | 12; inside?: boolean; barn?: boolean } }>(

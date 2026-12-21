@@ -14,6 +14,8 @@ import {
   FARM_REFUSAL,
   areaCost,
   farmContext,
+  estufaContext,
+  INTERIOR_MAP,
   GROUND_TERRAIN,
   seasonGrowth,
   planTill,
@@ -99,7 +101,8 @@ export class FarmPlots {
 
   private context(): FarmContext {
     const { ground, wilds, fieldOrigin } = this.session
-    return farmContext({ doc: this.store.doc, ground, wilds, fieldOrigin }, this.store.now())
+    const ctx = farmContext({ doc: this.store.doc, ground, wilds, fieldOrigin }, this.store.now())
+    return ctx.doc.location.mapId === INTERIOR_MAP.estufa ? (estufaContext(ctx) ?? ctx) : ctx
   }
 
   /** The farm's seasons: growth speed by its biome and the Brazil calendar month. */
@@ -202,7 +205,7 @@ export class FarmPlots {
     const command = commandOf(job)
     if (!command) return { action: job.action, refusal: 'cannot-till' }
     const outcome = this.session.run(command)
-    if (!outcome.refusal) {
+    if (!outcome.refusal && this.store.doc.location.mapId !== INTERIOR_MAP.estufa) {
       for (const cell of outcome.worked ?? [job]) this.groundLayer.refresh(cell.u, cell.v)
       this.refresh()
       if (job.action === ACTION.till) this.onTill?.()
@@ -265,8 +268,8 @@ export class FarmPlots {
       seen.add(key)
       if (takesWater(ctx, u, v)) cells.push({ u, v })
     }
-    for (const cell of this.mapTilled) consider(cell.u, cell.v)
-    for (const key of Object.keys(ctx.doc.tiles)) {
+    if (ctx.estufaSide === undefined) for (const cell of this.mapTilled) consider(cell.u, cell.v)
+    for (const key of Object.keys(ctx.estufaSide === undefined ? ctx.doc.tiles : (ctx.doc.estufa ?? {}))) {
       const [u, v] = key.split(',').map(Number) as [number, number]
       consider(u, v)
     }

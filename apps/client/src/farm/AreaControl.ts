@@ -1,3 +1,4 @@
+import { estufaOf } from './plotSpace'
 import { WORK_AREA_SHAPES, worldToTile, vec2, type AreaTool, type WorkAreaShape } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
@@ -132,7 +133,8 @@ export class AreaControl {
     }
     const world = pointer.positionToCamera(this.parts.scene.cameras.main) as Phaser.Math.Vector2
     const tile = worldToTile(world.x, world.y, this.scratch)
-    const cell = { u: Math.floor(tile.x), v: Math.floor(tile.y) }
+    const scale = estufaOf(this.parts.scene)?.scale ?? 1
+    const cell = { u: Math.floor(tile.x / scale), v: Math.floor(tile.y / scale) }
     const plan = this.parts.workFlow.isFieldCell(cell) ? this.plan(cell, hand.action) : undefined
     if (!plan) {
       this.hide()

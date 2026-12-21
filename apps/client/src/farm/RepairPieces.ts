@@ -1,7 +1,15 @@
 import { BicaFlow } from './BicaFlow'
 import { repairScaffold } from './repairFinish'
 import type { WorkSite } from './WorkSite'
-import { repairFrame, repairOfFrame, type GameMap, type MapPiece, type RepairId, type RepairsView } from '@ff2/shared'
+import {
+  ESTUFA_SIDES,
+  repairFrame,
+  repairOfFrame,
+  type GameMap,
+  type MapPiece,
+  type RepairId,
+  type RepairsView,
+} from '@ff2/shared'
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { REPAIR_TARGET_PREFIX } from '../constants/interaction'
@@ -16,6 +24,7 @@ import { repairCardOf, type RepairReader } from './repairCard'
 
 /** What the repair pieces need from the farm scene. */
 export interface RepairPiecesParts {
+  estufaCount: () => number
   site: WorkSite | undefined
   map: GameMap
   pieceImages: readonly Phaser.GameObjects.Image[]
@@ -58,6 +67,7 @@ export class RepairPieces {
 
   private readonly pieces: RepairPiece[] = []
   private scaffold?: Phaser.GameObjects.Image
+  private previousLevels?: string
   private shownLevels: string | null = null
 
   constructor(private readonly parts: RepairPiecesParts) {
@@ -107,9 +117,13 @@ export class RepairPieces {
   /** Draws each piece at the farm's level when a level changed; a change after the first look blocks the ground again. */
   sync(): void {
     this.parts.site?.sync(this.pieces)
-    const levels = this.parts.view().levels
+    const { levels, working } = this.parts.view()
     const active = this.site?.repairInProgress
-    const key = JSON.stringify([levels, active])
+    const side = ESTUFA_SIDES[(levels.estufa ?? 0) - 1]
+    const planted = side ? this.parts.estufaCount() : 0
+    const glass = side && planted ? (planted >= side * side ? 'estufa_cheia' : 'estufa_brotos') : undefined
+    const expanding = side && working === 'estufa'
+    const key = JSON.stringify([levels, active, glass, expanding])
     if (key === this.shownLevels) return
     const first = this.shownLevels === null
     this.shownLevels = key
@@ -124,11 +138,20 @@ export class RepairPieces {
           .image(image.x, image.y, PIECES_ATLAS_KEY, repairScaffold(active))
           .setDepth(image.depth + 0.1)
       }
-      const frame = repairFrame(repair, level)
+      if (repair === 'estufa' && expanding && !active) {
+        const scaffold = image.scene.add.image(image.x, image.y, PIECES_ATLAS_KEY, 'andaime_3x3')
+        this.scaffold = scaffold
+          .setDepth(image.depth + 0.1)
+          .setScale(0.7)
+          .setAlpha(0.55)
+          .setCrop(0, 0, scaffold.width, Math.floor(scaffold.height / 3))
+      }
+      const frame = repair === 'estufa' && level > 0 && glass ? glass : repairFrame(repair, level)
       if (!frame || frame === pieceNameOf(image)) continue
       image.setFrame(frame).setName(frame)
       if (atlas) this.parts.shadows.replace(piece.id, shadowStampOf(atlas, frame, piece, image.x, image.y))
     }
-    if (!first) this.parts.reblock()
+    if (!first && this.previousLevels !== JSON.stringify(levels)) this.parts.reblock()
+    this.previousLevels = JSON.stringify(levels)
   }
 }

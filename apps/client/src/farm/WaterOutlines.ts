@@ -1,3 +1,4 @@
+import { placePlotMark } from './plotSpace'
 import { TILE_HEIGHT, TILE_WIDTH, tileKey, tileToWorld, vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
@@ -73,14 +74,15 @@ export class WaterOutlines {
   }
 
   private outlineAt(key: string, cell: Cell): Phaser.GameObjects.Image {
-    const existing = this.outlines.get(key)
-    if (existing) return existing
     tileToWorld(cell.u + CELL_CENTRE, cell.v + CELL_CENTRE, this.at)
-    const outline = this.scene.add
-      .image(this.at.x, this.at.y, WATER_OUTLINE.key)
-      .setDepth(DEPTH.waterOutlines)
-      .setAlpha(0)
-      .setVisible(false)
+    const outline =
+      this.outlines.get(key) ??
+      this.scene.add
+        .image(this.at.x, this.at.y, WATER_OUTLINE.key)
+        .setDepth(DEPTH.waterOutlines)
+        .setAlpha(0)
+        .setVisible(false)
+    placePlotMark(this.scene, outline, this.at, DEPTH.waterOutlines)
     this.outlines.set(key, outline)
     return outline
   }

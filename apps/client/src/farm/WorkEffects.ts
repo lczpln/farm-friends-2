@@ -1,3 +1,4 @@
+import { estufaOf } from './plotSpace'
 import { tileToWorld, vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { EFFECT, EFFECT_POOL, type EffectArt, type WorkArc } from '../constants/effects'
@@ -29,21 +30,23 @@ export class WorkEffects {
 
   /** Plays the effect on the middle of cell (u, v). A no-op if the effect's art is not exported. */
   playAt(effect: EffectArt, u: number, v: number): void {
-    this.playAtPoint(effect, u + CELL_CENTRE, v + CELL_CENTRE)
+    this.playAtPoint(effect, u + CELL_CENTRE, v + CELL_CENTRE, 1, true)
   }
 
   /** Plays the effect on a ground point (tiles), such as the farmer's foot. A no-op if its art is not exported. */
-  playAtPoint(effect: EffectArt, u: number, v: number, scale = 1): void {
+  playAtPoint(effect: EffectArt, u: number, v: number, scale = 1, plot = false): void {
     const pool = this.poolOf(effect)
     if (!pool) return
     const index = this.next.get(effect.key) ?? 0
     this.next.set(effect.key, (index + 1) % pool.length)
     const sprite = pool[index]!
     tileToWorld(u, v, this.foot)
+    const room = plot ? estufaOf(this.scene) : undefined
+    const factor = room?.scale ?? 1
     sprite
-      .setPosition(this.foot.x, this.foot.y)
-      .setScale(scale)
-      .setDepth(depthOfFoot(this.foot.y) + ABOVE_FOOT)
+      .setPosition(this.foot.x * factor, this.foot.y * factor)
+      .setScale(scale * factor)
+      .setDepth(room ? room.depth + 11 + this.foot.y : depthOfFoot(this.foot.y) + ABOVE_FOOT)
       .setVisible(true)
       .play({ key: effect.key, repeat: 0 })
   }
@@ -87,11 +90,12 @@ export class WorkEffects {
       return
     }
     tileToWorld(u + CELL_CENTRE, v + CELL_CENTRE, this.foot)
-    const to = destination ?? { x: this.foot.x, y: this.foot.y }
+    const scale = destination ? 1 : (estufaOf(this.scene)?.scale ?? 1)
+    const to = destination ?? { x: this.foot.x * scale, y: this.foot.y * scale }
     const depth = bodyDepth + (from.front ? FRONT_OF_BODY : -FRONT_OF_BODY)
     for (let i = 0; i < arc.count; i++) {
       const flyer = this.takeFlyer(arc.art)
-      flyer.setPosition(from.x, from.y).setDepth(depth).setVisible(false)
+      flyer.setPosition(from.x, from.y).setScale(scale).setDepth(depth).setVisible(false)
       this.scene.tweens.addCounter({
         from: 0,
         to: 1,
@@ -136,7 +140,7 @@ export class WorkEffects {
       const side = look.count > 1 ? (i / (look.count - 1)) * 2 - 1 : 0
       // the middle drops leap highest
       const rise = look.rise * (1 - Math.abs(side) / 3)
-      flyer.setPosition(x, y).setDepth(depth).setVisible(false)
+      flyer.setPosition(x, y).setScale(1).setDepth(depth).setVisible(false)
       this.scene.tweens.addCounter({
         from: 0,
         to: 1,

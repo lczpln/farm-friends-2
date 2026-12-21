@@ -1,4 +1,4 @@
-import { energyPerMinute, energyAt, tileKey, tileToWorld, vec2 } from '@ff2/shared'
+import { INTERIOR_MAP, energyPerMinute, energyAt, tileKey, tileToWorld, vec2 } from '@ff2/shared'
 import Phaser from 'phaser'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
@@ -266,7 +266,8 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     },
     tile: (u, v) => {
       const store = scene.debugView.playerStore
-      const tile = store.doc.tiles[tileKey(u, v)]
+      const tiles = store.doc.location.mapId === INTERIOR_MAP.estufa ? store.doc.estufa : store.doc.tiles
+      const tile = tiles?.[tileKey(u, v)]
       if (!tile) return null
       return {
         tilled: tile.tilled,

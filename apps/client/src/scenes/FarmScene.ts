@@ -587,6 +587,14 @@ export class FarmScene extends Phaser.Scene {
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, stop)
     }
     this.repairPieces = new RepairPieces({
+      estufaCount: () => {
+        if (session.canWork) return Object.values(this.store.doc.estufa ?? {}).filter((tile) => tile.crop).length
+        let count = 0
+        this.room?.state.estufaPlots?.forEach((plot: { cropId: string }) => {
+          if (plot.cropId) count++
+        })
+        return count
+      },
       site: this.room
         ? new WorkSite({
             scene: this,
@@ -658,18 +666,20 @@ export class FarmScene extends Phaser.Scene {
     })
     this.thefts = this.room
       ? new FarmThefts({
+          area: () => this.currentArea,
           liftNames: (bounds, id) => this.remoteFarmers?.liftNames(bounds, id),
           localGesture: (gesture) => this.player.setTheft(gesture),
           doghouse: this.repairPieces.imageOf('casinha'),
           position: () => this.player.position,
           walk: (x, y) => this.walkTo(x, y),
           walking: () => this.player.isWalkingPath,
-          clear: (a, b) => isLineClear(this.map.collision, a, b),
+          clear: (a, b) => isLineClear(this.interior?.estufa?.map.collision ?? this.map.collision, a, b),
           stop: () => {
             this.walker.cancelArrival()
             this.player.stopPath()
           },
-          blocked: () => this.playBlocked || this.currentArea !== MAP_ID.farm || !!this.fishing?.ownsTap,
+          blocked: () =>
+            this.playBlocked || (this.currentArea !== MAP_ID.farm && !this.interior?.estufa) || !!this.fishing?.ownsTap,
           scene: this,
           room: this.room,
           owner: session.canWork,

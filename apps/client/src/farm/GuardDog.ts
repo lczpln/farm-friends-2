@@ -87,10 +87,10 @@ export class GuardDog {
     this.until = this.scene.time.now + 1300
     this.wagAt = this.until + WAG_INTERVAL
   }
-  warn(at: { x: number; y: number }) {
+  warn(at?: { x: number; y: number }) {
     this.audio.play(SOUND.dogBark)
     if (!this.sprite) return
-    const dir = (at.y < this.sprite.y ? 'up-' : 'down-') + (at.x < this.sprite.x ? 'left' : 'right')
+    const dir = !at ? HOME : (at.y < this.sprite.y ? 'up-' : 'down-') + (at.x < this.sprite.x ? 'left' : 'right')
     this.sprite.play('latir-' + dir)
     this.until = this.scene.time.now + 1400
     this.wagAt = this.until + WAG_INTERVAL

@@ -6,7 +6,7 @@ import { fitsInBag } from '../inventory/bag'
 import { addItem, removeItem } from '../inventory/inventory'
 import type { Vec2 } from '../iso/vector'
 import { footAnchor, placedShape } from './footAnchor'
-import { isInteriorMap, MAP_ID } from '../maps/mapIds'
+import { isInteriorMap, INTERIOR_MAP, MAP_ID } from '../maps/mapIds'
 import type { PlacedPiece } from '../player/PlayerDoc'
 import { checkPlacement, type PlacementFarm } from './placement'
 
@@ -16,7 +16,7 @@ export function isPlaceableId(value: unknown): value is PlaceableId {
 }
 
 export function canPlaceHere(area: string, frame: string) {
-  return area === MAP_ID.farm || (isInteriorMap(area) && isMachineId(frame))
+  return area === MAP_ID.farm || (isInteriorMap(area) && area !== INTERIOR_MAP.estufa && isMachineId(frame))
 }
 
 /** A finished batch still needs collecting before its placement can disappear. */

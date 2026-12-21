@@ -59,6 +59,8 @@ export interface PlayerDoc {
   garden: GardenSize
   /** Farm tiles the player changed, keyed by tileKey(x, y); untouched tiles come from the map. */
   tiles: Record<string, FarmTile>
+  /** Interior coordinates, separate from the outdoor garden. Empty until the first plot is worked. */
+  estufa?: Record<string, FarmTile>
   /**
    * The farm's wild things the player cut (weeds, trees, stumps), keyed by the map piece id; a piece with no entry
    * stands as the map has it (version 3, wilds/wilds.ts).

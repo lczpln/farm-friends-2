@@ -2,8 +2,8 @@ import { THEFT } from '../constants/theft'
 import { addItem } from '../inventory/inventory'
 import { fitsInBag, fitsInBagAtAnyQuality, pendingLoot } from '../inventory/bag'
 import { cropById } from '../items/catalogue'
-import { checkRipe, FARM_REFUSAL, rollRipeQuality, unitsLeft, type FarmContext } from '../farming/plots'
-import { tileKey, type CropState, type DailyCount, type EpochMs, type PlayerDoc } from '../player/PlayerDoc'
+import { checkRipe, FARM_REFUSAL, rollRipeQuality, tileOf, unitsLeft, type FarmContext } from '../farming/plots'
+import type { CropState, DailyCount, EpochMs, PlayerDoc } from '../player/PlayerDoc'
 import { DAY_MS } from '../constants/time'
 import { BRAZIL_UTC_OFFSET_MS, brazilDay } from '../time/brazilTime'
 
@@ -83,7 +83,7 @@ export function checkTheft(owner: FarmContext, thief: PlayerDoc, u: number, v: n
   if (level) return level
   if (wasCaught(thief, owner.doc.id, owner.now)) return THEFT_REFUSAL.caught
   if (checkRipe(owner, u, v)) return THEFT_REFUSAL.notRipe
-  if (!canSpare(owner.doc.tiles[tileKey(u, v)]!.crop!)) return THEFT_REFUSAL.nothingToSpare
+  if (!canSpare(tileOf(owner, u, v).crop!)) return THEFT_REFUSAL.nothingToSpare
   if (theftsLeft(thief, owner.now) === 0) return THEFT_REFUSAL.thiefLimit
   if (!thiefHasRoom(owner, thief, u, v)) return THEFT_REFUSAL.bagFull
   return victimRefusal(owner.doc, owner.now)
@@ -91,8 +91,8 @@ export function checkTheft(owner: FarmContext, thief: PlayerDoc, u: number, v: n
 
 /** Whether the unit of the owner's ripe plot (u, v) fits the thief's Bolsa, whatever its stars. */
 export function thiefHasRoom(owner: FarmContext, thief: PlayerDoc, u: number, v: number): boolean {
-  const crop = owner.doc.tiles[tileKey(u, v)]?.crop
-  return crop !== null && crop !== undefined && fitsInBagAtAnyQuality(thief, crop.cropId, THEFT.units)
+  const crop = tileOf(owner, u, v).crop
+  return crop !== null && fitsInBagAtAnyQuality(thief, crop.cropId, THEFT.units)
 }
 
 /**
@@ -107,7 +107,7 @@ export function robPlot(
   ownerAway: boolean,
 ): StolenUnit | TheftRefusal {
   if (checkRipe(owner, u, v)) return THEFT_REFUSAL.notRipe
-  const tile = owner.doc.tiles[tileKey(u, v)]!
+  const tile = tileOf(owner, u, v)
   const crop = tile.crop!
   if (!canSpare(crop)) return THEFT_REFUSAL.nothingToSpare
   const refusal = victimRefusal(owner.doc, owner.now)

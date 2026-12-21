@@ -1,3 +1,4 @@
+import { estufaOf } from '../farm/plotSpace'
 import { findPath, vec2, type CollisionGrid, type WorkArea } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { WORK_LOOK } from '../constants/effects'
@@ -45,7 +46,7 @@ export class WorkQueue {
   private landed = false
 
   constructor(
-    scene: Phaser.Scene,
+    private readonly scene: Phaser.Scene,
     private readonly player: Player,
     private readonly collision: CollisionGrid,
     private readonly perform: (job: WorkJob) => boolean,
@@ -130,7 +131,11 @@ export class WorkQueue {
       this.beginWork(job)
       return
     }
-    const path = findPath(this.collision, this.player.position, vec2(job.u + CELL_CENTRE, job.v + CELL_CENTRE))
+    const path = findPath(
+      estufaOf(this.scene)?.map.collision ?? this.collision,
+      this.player.position,
+      vec2(job.u + CELL_CENTRE, job.v + CELL_CENTRE),
+    )
     if (path.length === 0) {
       this.finish(job, false)
       return

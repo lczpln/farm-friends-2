@@ -13,7 +13,7 @@ function farm() {
     tell: vi.fn(),
     refusal: () => null,
   })
-  const start = () => thefts.start('visitor', 'Lia', { x: 2, y: 2 }, 2, 2)
+  const start = () => thefts.start('visitor', 'Lia', { x: 2, y: 2, area: 'farm' }, 2, 2)
   start()
   return { start, take, broadcast, later, thefts, clear }
 }
@@ -38,4 +38,18 @@ it('only the owner catching a thief stops the transfer with a caught notice', ()
   expect(broadcast.mock.calls[1]![0].event).toBe('caught')
   later.mock.calls[0]![0]()
   expect(take).not.toHaveBeenCalled()
+})
+
+it('keeps both thefts on identical coordinates isolated by area through completion and interruption', () => {
+  const { thefts, broadcast, later } = farm()
+  thefts.start('other', 'Sol', { x: 2, y: 2, area: 'estufa' }, 2, 2)
+  expect(later).toHaveBeenCalledTimes(2)
+  later.mock.calls[1]![0]()
+  thefts.left('visitor')
+  expect(broadcast.mock.calls.map(([event]) => [event.event, event.area])).toEqual([
+    ['started', 'farm'],
+    ['started', 'estufa'],
+    ['done', 'estufa'],
+    ['stopped', 'farm'],
+  ])
 })

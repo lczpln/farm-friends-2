@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
-import { FARM_MSG, MAP_ID, THEFT, type FarmerView, type FarmRoomView, type Vec2 } from '@ff2/shared'
+import { sameTheftArea } from './theftRules'
+import { FARM_MSG, THEFT, type FarmerView, type FarmRoomView, type Vec2 } from '@ff2/shared'
 import { BUBBLE_PAPER_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
 import { ICONS_KEY } from '../constants/entry'
@@ -59,18 +60,20 @@ export class TheftChase {
   update(shown: ReadonlyMap<string, { ceiling: number }>) {
     const { scene, room, owner } = this.parts
     const state = room.state as View
-    const sameArea = state.farmers?.get(room.sessionId)?.area === MAP_ID.farm
+    const area = this.parts.area()
+    const sameArea = (id: string) => sameTheftArea(area, state.farmers?.get(id)?.area)
     for (const [id, mark] of this.marks) {
-      if (sameArea && state.thieves?.has(id) && this.parts.footOf(id)) continue
+      if (sameArea(id) && state.thieves?.has(id) && this.parts.footOf(id)) continue
       this.cancel(id)
       mark.paper.destroy()
       mark.face.destroy()
       this.marks.delete(id)
     }
-    if (!sameArea || !state.thieves) return
+    if (!state.thieves) return
     const { width, height } = scene.scale
     const placed: Mark[] = []
     for (const [id, enabled] of state.thieves) {
+      if (!sameArea(id)) continue
       const foot = this.parts.footOf(id)
       if (!foot) continue
       const mark = this.marks.get(id) ?? this.create()
@@ -100,7 +103,7 @@ export class TheftChase {
     const id = this.target
     if (!id) return
     const target = state.farmers?.get(id)
-    if (!target || !state.thieves.get(id) || this.parts.blocked()) return this.cancel()
+    if (!target || !sameArea(id) || !state.thieves.get(id) || this.parts.blocked()) return this.cancel()
     const now = scene.time.now
     if (now < this.next) return
     this.next = now + REPATH_MS

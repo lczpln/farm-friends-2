@@ -1,3 +1,4 @@
+import { estufaOf } from './plotSpace'
 import Phaser from 'phaser'
 import {
   FARM_MSG,
@@ -34,9 +35,10 @@ import type { CropLayer } from './CropLayer'
 import { TheftChase, THEFT_FACE_HEIGHT } from './TheftChase'
 import { GuardDog } from './GuardDog'
 import { TheftBar } from './TheftBar'
-import { canTakeFrom } from './theftRules'
+import { sameTheftArea, canTakeFrom } from './theftRules'
 
 export interface FarmTheftsParts {
+  area: () => string | null
   liftNames: (bounds: Phaser.Geom.Rectangle, sessionId: string) => number | undefined
   localGesture: (gesture?: TheftGesture) => void
   position: () => Vec2
@@ -60,6 +62,7 @@ export interface FarmTheftsParts {
 }
 
 interface ShownTheft {
+  area: string
   gesture: TheftGesture
   bar: TheftBar
   ceiling: number
@@ -103,7 +106,8 @@ export class FarmThefts {
 
   /** Whether this visitor may offer 'Pegar' on (u, v) now. */
   canTake(u: number, v: number): boolean {
-    return !this.parts.owner && canTakeFrom(this.parts.room.state, u, v)
+    const room = estufaOf(this.parts.scene)
+    return !this.parts.owner && canTakeFrom(room ? { plots: room.visitor } : this.parts.room.state, u, v)
   }
 
   /** Whether a bar is filling now (scripted checks). */
@@ -112,12 +116,19 @@ export class FarmThefts {
   }
 
   gestureOf(sessionId: string): TheftGesture | undefined {
-    return this.shown.get(sessionId)?.gesture
+    const theft = this.shown.get(sessionId)
+    return theft && sameTheftArea(this.parts.area(), theft.area) ? theft.gesture : undefined
   }
 
   update(): void {
     this.dog?.update((this.parts.room.state as { farmers?: Map<string, unknown> }).farmers?.size ?? 0)
     for (const [id, theft] of this.visible) {
+      if (!sameTheftArea(this.parts.area(), theft.area)) {
+        this.take(id)
+        theft.bar.destroy()
+        this.visible.delete(id)
+        continue
+      }
       if (!theft.bar.visible) {
         this.visible.delete(id)
         continue
@@ -132,6 +143,13 @@ export class FarmThefts {
 
   private heard(notice: TheftNotice): void {
     const mine = notice.sessionId === this.parts.room.sessionId
+    const here = sameTheftArea(this.parts.area(), notice.area)
+    // A bark reaches the owner inside the house too. Never project a foreign plot into this room.
+    if (notice.event === THEFT_EVENT.started && this.dog?.active && (here || this.parts.owner)) {
+      this.dog.warn(here ? (this.parts.footOf(notice.sessionId) ?? this.plotCentre(notice.u, notice.v)) : undefined)
+      if (this.parts.owner) this.parts.toast.show(THEFT_TEXT.dogAlert, 'cachorro-latido')
+    }
+    if (!here) return
     switch (notice.event) {
       case THEFT_EVENT.started:
         this.started(notice)
@@ -153,10 +171,6 @@ export class FarmThefts {
   private started(notice: TheftNotice): void {
     this.take(notice.sessionId)?.bar.destroy()
     const bar = new TheftBar(this.parts.scene, this.barAnchor(notice))
-    if (this.dog?.active) {
-      this.dog.warn(this.parts.footOf(notice.sessionId) ?? this.plotCentre(notice.u, notice.v))
-      if (this.parts.owner) this.parts.toast.show(THEFT_TEXT.dogAlert, 'cachorro-latido')
-    }
     const gesture = {
       get frame() {
         return theftFrame(bar.share)
@@ -165,7 +179,7 @@ export class FarmThefts {
       x: notice.u + 0.5,
       y: notice.v + 0.5,
     }
-    const theft = { bar, gesture, ceiling: bar.bounds.top }
+    const theft = { area: notice.area, bar, gesture, ceiling: bar.bounds.top }
     this.shown.set(notice.sessionId, theft)
     this.visible.set(notice.sessionId, theft)
     if (notice.sessionId === this.parts.room.sessionId) this.parts.localGesture(gesture)
@@ -179,7 +193,8 @@ export class FarmThefts {
     const { crops, feedback, audio, toScreen } = this.parts
     const itemId = notice.itemId
     audio.play(SOUND.theftDone)
-    crops.popAt(notice.u, notice.v)
+    const layer = estufaOf(this.parts.scene) ?? crops
+    layer.popAt(notice.u, notice.v)
     if (!itemId) return
     const plot = this.plotCentre(notice.u, notice.v)
     if (mine) {
@@ -214,7 +229,12 @@ export class FarmThefts {
       }
       if (notice.recovered === 'bag' && notice.itemId && notice.qty) {
         // Fly once from the visitor's hands, only after the server actually credited our bag.
-        const hands = foot ? this.parts.toScreen({ x: foot.x, y: foot.y - THEFT_FEEL.thiefHeadAbove / 2 }) : at
+        const hands = foot
+          ? this.parts.toScreen({
+              x: foot.x,
+              y: foot.y - (THEFT_FEEL.thiefHeadAbove * (estufaOf(this.parts.scene)?.scale ?? 1)) / 2,
+            })
+          : at
         this.parts.feedback.emit('collected', {
           iconId: notice.itemId,
           screenX: hands.x,
@@ -268,15 +288,20 @@ export class FarmThefts {
   /** Align with the thief and their name. Give taller crops room to clear the frame. */
   private barAnchor(notice: TheftNotice): { x: number; y: number } {
     const plot = this.plotCentre(notice.u, notice.v)
-    const plant = this.parts.crops.imageOn(notice.u, notice.v)
+    const room = estufaOf(this.parts.scene)
+    const plant = (room ?? this.parts.crops).imageOn(notice.u, notice.v)
     const plantTop = plant ? plant.y - plant.displayHeight * plant.originY : plot.y
     const foot = this.parts.footOf(notice.sessionId)
-    return { x: foot?.x ?? plot.x, y: foot ? Math.min(plantTop, foot.y - THEFT_BAR.crouchHeight) : plantTop }
+    return {
+      x: foot?.x ?? plot.x,
+      y: foot ? Math.min(plantTop, foot.y - THEFT_BAR.crouchHeight * (room?.scale ?? 1)) : plantTop,
+    }
   }
 
   private plotCentre(u: number, v: number): { x: number; y: number } {
     const at = tileToWorld(u + 0.5, v + 0.5, vec2())
-    return { x: at.x, y: at.y }
+    const scale = estufaOf(this.parts.scene)?.scale ?? 1
+    return { x: at.x * scale, y: at.y * scale }
   }
 
   /** On everyone else's screen the loot hops to the thief's head and shrinks into them. */
@@ -287,7 +312,7 @@ export class FarmThefts {
     this.parts.scene.tweens.add({
       targets: icon,
       x: foot.x,
-      y: foot.y - THEFT_FEEL.thiefHeadAbove,
+      y: foot.y - THEFT_FEEL.thiefHeadAbove * (estufaOf(this.parts.scene)?.scale ?? 1),
       scale: 0.2,
       duration: THEFT_FEEL.toThiefMs,
       ease: 'Quad.easeIn',

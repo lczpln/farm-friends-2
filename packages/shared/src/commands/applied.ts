@@ -7,6 +7,8 @@ import type { FarmCommand } from './farmCommand'
  */
 export interface AppliedCommand {
   command: FarmCommand
+  /** Authoritative room of a plot action, even if its owner is outside when a visitor takes a crop. */
+  estufa?: true
   /** Server time the command ran at. */
   now: EpochMs
   /** Dice rolls it used (harvest quality). */

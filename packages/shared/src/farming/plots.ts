@@ -41,6 +41,8 @@ export interface FarmContext {
   doc: PlayerDoc
   /** The farm's ground, kept in step with `doc.tiles` (see applyTilesToGround). */
   ground: Ground
+  /** Interior plot dimensions. The one-cell walkway is never worked. */
+  estufaSide?: number
   now: EpochMs
   /** The current rain fill for newly tilled cells (#524). */
   rainAt?: EpochMs
@@ -157,7 +159,8 @@ export type FarmRefusal = (typeof FARM_REFUSAL)[keyof typeof FARM_REFUSAL]
 
 /** The doc's record of a cell, or what the map gives an untouched cell. Read-only: never stored by this call. */
 export function tileOf(ctx: FarmContext, u: number, v: number): FarmTile {
-  return ctx.doc.tiles[tileKey(u, v)] ?? untouchedTile(ctx.ground, u, v)
+  const tiles = ctx.estufaSide === undefined ? ctx.doc.tiles : ctx.doc.estufa
+  return tiles?.[tileKey(u, v)] ?? untouchedTile(ctx.ground, u, v)
 }
 
 function untouchedTile(ground: Ground, u: number, v: number): FarmTile {
@@ -167,7 +170,8 @@ function untouchedTile(ground: Ground, u: number, v: number): FarmTile {
 /** The doc's record of a cell, created (from the map) when the player first changes it. */
 function ownTile(ctx: FarmContext, u: number, v: number): FarmTile {
   const key = tileKey(u, v)
-  return (ctx.doc.tiles[key] ??= untouchedTile(ctx.ground, u, v))
+  const tiles = ctx.estufaSide === undefined ? ctx.doc.tiles : (ctx.doc.estufa ??= {})
+  return (tiles[key] ??= untouchedTile(ctx.ground, u, v))
 }
 
 function sheetOf(tile: FarmTile): CropSheet | undefined {
@@ -188,8 +192,13 @@ export function checkTill(ctx: FarmContext, u: number, v: number): FarmRefusal |
   return null
 }
 
+export function isEstufaPlot(side: number, u: number, v: number): boolean {
+  return Number.isInteger(u) && Number.isInteger(v) && u >= 1 && v >= 1 && u <= side && v <= side
+}
+
 /** Why the hoe cannot work this cell, whatever the bar holds (null = it can); an area's plots are checked by this. */
 export function tillRefusal(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
+  if (ctx.estufaSide !== undefined && !isEstufaPlot(ctx.estufaSide, u, v)) return FARM_REFUSAL.outsideGarden
   if (
     ctx.fieldOrigin &&
     !isCellInGarden(u, v, gardenOrigin(ctx.doc.layout, ctx.fieldOrigin), ctx.doc.garden ?? GARDEN_START)
@@ -214,7 +223,7 @@ export function tillCell(ctx: FarmContext, u: number, v: number): void {
   till(ctx.ground, u, v)
   const tile = ownTile(ctx, u, v)
   tile.tilled = true
-  if (ctx.rainAt !== undefined) {
+  if (ctx.estufaSide === undefined && ctx.rainAt !== undefined) {
     fillPlot(tile, ctx.rainAt)
     ctx.ground.setWater(u, v, SOIL_WATER.wet)
   }
@@ -421,7 +430,11 @@ export function buySeed(doc: PlayerDoc, seedId: string, qty: number): FarmRefusa
  * Lays the doc's tiles onto the ground read from the map (tilled cells, their water now). Returns the cells whose
  * look changed, for the caller to redraw.
  */
-export function applyTilesToGround(ground: Ground, doc: PlayerDoc, now: EpochMs): { u: number; v: number }[] {
+export function applyTilesToGround(
+  ground: Ground,
+  doc: Pick<PlayerDoc, 'tiles'>,
+  now: EpochMs,
+): { u: number; v: number }[] {
   const changed: { u: number; v: number }[] = []
   for (const [key, tile] of Object.entries(doc.tiles)) {
     const [u, v] = key.split(',').map(Number) as [number, number]

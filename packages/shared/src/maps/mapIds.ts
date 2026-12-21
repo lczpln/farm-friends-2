@@ -2,9 +2,15 @@ import type { Biome } from '../account/biomes'
 
 /** The game's maps (file names in maps/ without .tmj) and the spawns their doors lead to. */
 export const MAP_ID = { farm: 'farm', village: 'vila', mine: 'mina', trail: 'trilha' } as const
-export const INTERIOR_MAP = { house: 'casa-quarto',coop:'galinheiro',barn:'celeiro' } as const
+export const INTERIOR_MAP = { house: 'casa-quarto', coop: 'galinheiro', barn: 'celeiro', estufa: 'estufa' } as const
+export const ESTUFA_SIDES = [3, 4, 5] as const
+export type EstufaSide = (typeof ESTUFA_SIDES)[number]
+export const ESTUFA_FILES = { 3: 'estufa-3', 4: 'estufa-4', 5: 'estufa-5' } as const
 export type InteriorId = (typeof INTERIOR_MAP)[keyof typeof INTERIOR_MAP]
-export function isInteriorMap(id:unknown):id is InteriorId{return id===INTERIOR_MAP.house||id===INTERIOR_MAP.coop||id===INTERIOR_MAP.barn}
+const INTERIOR_IDS: ReadonlySet<string> = new Set(Object.values(INTERIOR_MAP))
+export function isInteriorMap(id: unknown): id is InteriorId {
+  return typeof id === 'string' && INTERIOR_IDS.has(id)
+}
 export type MapId = InteriorId | (typeof MAP_ID)[keyof typeof MAP_ID]
 
 /**
@@ -32,7 +38,10 @@ export function isFarmMapFile(value: unknown): value is FarmMapFile {
 
 /** Named spawns: where a door between the farm and the village puts the player. */
 export const MAP_SPAWN = {
-  farmFromBarn:'do-celeiro',farmFromCoop:'do-galinheiro',farmFromHouse: 'da-casa',
+  farmFromEstufa: 'da-estufa',
+  farmFromBarn: 'do-celeiro',
+  farmFromCoop: 'do-galinheiro',
+  farmFromHouse: 'da-casa',
   houseFromFarm: 'da-porta',
   /** On the farm: at its gate, coming back from the village. */
   farmFromVillage: 'da-vila',
@@ -46,7 +55,7 @@ export const MAP_SPAWN = {
   mineFromCart: 'da-cacamba',
 } as const
 
-const MAP_IDS: ReadonlySet<string> = new Set([...Object.values(MAP_ID), ...Object.values(INTERIOR_MAP)])
+const MAP_IDS: ReadonlySet<string> = new Set([...Object.values(MAP_ID), ...INTERIOR_IDS])
 
 export function isMapId(value: unknown): value is MapId {
   return typeof value === 'string' && MAP_IDS.has(value)

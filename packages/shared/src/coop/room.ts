@@ -17,7 +17,7 @@ export function coopStations(size: BuiltCoop) {
 /** The building can move. Its approach tile doubles as the return spawn. */
 export function livestockEntrance(
   p: Vec2,
-  area: typeof INTERIOR_MAP.coop | typeof INTERIOR_MAP.barn = INTERIOR_MAP.coop,
+  area: typeof INTERIOR_MAP.coop | typeof INTERIOR_MAP.barn | typeof INTERIOR_MAP.estufa = INTERIOR_MAP.coop,
 ): { door: MapDoor; spawn: Vec2 } {
   const x = p.x + LIVESTOCK_DOOR_OFFSET.x,
     y = p.y + LIVESTOCK_DOOR_OFFSET.y

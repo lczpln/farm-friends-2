@@ -15,6 +15,7 @@ export interface TravelSceneData {
 /** The scene that plays each map. */
 const SCENE_OF_MAP: Readonly<Record<MapId, string>> = {
   farm: SCENE_KEY.farm,
+  [INTERIOR_MAP.estufa]: SCENE_KEY.farm,
   [INTERIOR_MAP.barn]: SCENE_KEY.farm,
   [INTERIOR_MAP.coop]: SCENE_KEY.farm,
   [INTERIOR_MAP.house]: SCENE_KEY.farm,
