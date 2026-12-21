@@ -3,8 +3,7 @@ import { MAP_ID, INTERIOR_MAP, cropById, type PlotView, type TheftNote } from '@
 type PlotMap = { get(key: string): PlotView | undefined }
 
 /**
- * Whether a visitor may offer 'Pegar' on the plot (u, v) of the farm they visit (#191): a ripe crop that can spare a
- * unit, even during level protection or cooldown so tapping explains the refusal. The server checks it all again.
+ * Whether a visitor may offer 'Pegar' on the plot (u, v) of the farm they visit (#191): an eligible ripe crop, even during level protection or cooldown so tapping explains the refusal. The server checks it all again.
  */
 export function canTakeFrom(view: { plots?: PlotMap }, u: number, v: number): boolean {
   const plot = view.plots?.get(`${u},${v}`)

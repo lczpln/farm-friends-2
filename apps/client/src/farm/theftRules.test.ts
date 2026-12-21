@@ -13,8 +13,9 @@ const room = (plot: Partial<PlotView>, robbable = true) => ({
 })
 
 describe("the visitor's Pegar bubble (#191)", () => {
-  it('shows on a ripe plot that can spare a unit, on a farm friends may take from', () => {
+  it('shows on an eligible ripe plot, on a farm friends may take from', () => {
     expect(canTakeFrom(room({}), 2, 3)).toBe(true)
+    expect(canTakeFrom(room({ cropId: 'alface', stage: cropById('alface')!.stages.at(-1)! }), 2, 3)).toBe(true)
     expect(canTakeFrom(room({}), 2, 4)).toBe(false)
     expect(canTakeFrom(room({ stage: rabanete.stages[0]! }), 2, 3)).toBe(false)
     expect(canTakeFrom(room({ spare: false }), 2, 3)).toBe(false)

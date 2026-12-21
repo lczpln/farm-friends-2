@@ -1,4 +1,4 @@
-import { CAN_FEEL, COIN_ICON, FEEL, STAR_REVEAL, XP_LABEL } from '../constants/ui'
+import { BAG_FULL_NOTE, CAN_FEEL, COIN_ICON, FEEL, STAR_REVEAL, XP_LABEL } from '../constants/ui'
 import { SOUND, STAR_TICK_STEPS } from '../constants/audio'
 import { TOOL_CHIP } from '../constants/hud'
 import type { GameAudio } from '../audio/GameAudio'
@@ -67,11 +67,12 @@ export class FarmFeel {
     feedback.on('toolMissing', (event) => this.toolMissing(event))
   }
 
-  /** Nothing went in: the paper says why over what was touched, the Bolsa hops with its red pip. */
+  /** Either notice keeps the same denial sound and bounce on the Bolsa. */
   private bagFull(event: FeedbackEvents['bagFull']): void {
     const { audio, bag, bagFullNote } = this.parts
     audio.play(SOUND.denied)
-    bagFullNote.show(this.above(event))
+    if ('toast' in event) this.parts.toast.show(BAG_FULL_NOTE.text, BAG_FULL_NOTE.icon)
+    else bagFullNote.show(this.above(event))
     bag.refuseFull()
   }
 
@@ -111,6 +112,7 @@ export class FarmFeel {
       1,
       () => {
         bag.pulseButton()
+        if (event.qty) this.parts.labels.rise('+' + event.qty, bag.buttonCentre())
         audio.play(SOUND.itemIn)
       },
       { ...DEFAULT_FLIGHT, startScale: event.fromScale ?? 1, trail: event.trail },

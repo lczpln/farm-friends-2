@@ -27,7 +27,7 @@ export const PlotState = schema(
     water: t.uint8(),
     cropId: t.string(),
     stage: t.string(),
-    /** The crop can spare a unit to a visiting friend (#191). */
+    /** A visiting friend can take this crop once ripe (#191). */
     spare: t.boolean(),
   },
   'Plot',

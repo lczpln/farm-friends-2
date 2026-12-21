@@ -72,7 +72,7 @@ export const FARM_REFUSAL = {
   stillWet: 'still-wet',
   nothingToHarvest: 'nothing-to-harvest',
   notRipe: 'not-ripe',
-  /** Taking from this ripe plot would leave its owner nothing, or a friend already took this ripening (#191). */
+  /** A visitor already took a unit from this legacy crop before thefts switched to whole harvests. */
   theftNothingToSpare: 'theft-nothing-to-spare',
   /** The owner is still in their first days: nobody may take from them (#191). */
   theftOwnerLevel: 'theft-owner-level',
@@ -352,11 +352,7 @@ export function checkHarvest(ctx: FarmContext, u: number, v: number): FarmRefusa
 export function harvestPlot(ctx: FarmContext, u: number, v: number): HarvestYield | FarmRefusal {
   const refusal = checkHarvest(ctx, u, v)
   if (refusal) return refusal
-  const tile = ownTile(ctx, u, v)
-  const sheet = sheetOf(tile)!
-  const quality = rollRipeQuality(ctx, tile, sheet)
-  const qty = unitsLeft(tile.crop!, sheet)
-  tile.crop = null
+  const { sheet, quality, qty } = takeRipeCrop(ctx, u, v)
   addItem(ctx.doc.inventory, sheet.id, qty, quality)
   const restedBefore = ctx.doc.progress.restedXp
   const levelsGained = awardXp(ctx.doc, sheet.xp, ctx.now, 'harvest')
@@ -365,7 +361,17 @@ export function harvestPlot(ctx: FarmContext, u: number, v: number): HarvestYiel
   return { itemId: sheet.id, qty, quality, xp, restedXp, levelsGained, level: ctx.doc.progress.level }
 }
 
-/** Units a ripe crop still gives its owner: its sheet's, less what friends took (#191). */
+/** Called after verifying ripeness and bag space. Both harvest and theft draw once, keeping the soil and water. */
+export function takeRipeCrop(ctx: FarmContext, u: number, v: number) {
+  const tile = ownTile(ctx, u, v)
+  const sheet = sheetOf(tile)!
+  const quality = rollRipeQuality(ctx, tile, sheet)
+  const qty = unitsLeft(tile.crop!, sheet)
+  tile.crop = null
+  return { sheet, quality, qty }
+}
+
+/** Crops saved before whole-harvest theft may already be missing a unit. */
 export function unitsLeft(crop: CropState, sheet: CropSheet): number {
   return sheet.units - (crop.stolen ?? 0)
 }

@@ -65,7 +65,7 @@ export const FARM_MSG = {
 } as const
 
 /**
- * How a theft goes (#191): `started` (the bar starts filling), `done` (the unit is taken), `stopped` (the thief moved,
+ * How a theft goes (#191): `started` (the bar starts filling), `done` (the harvest is taken), `stopped` (the thief moved,
  * left or the plot changed), `caught` (the owner tapped them); `refused` goes to the thief alone, with why.
  */
 export const THEFT_EVENT = {
@@ -282,6 +282,6 @@ export interface PlotView {
   cropId: string
   /** The crop's stage name (its atelier frame suffix), '' when empty. */
   stage: string
-  /** The crop can spare a unit to a friend (#191): not robbed this ripening, and more than one unit. */
+  /** A visitor may take this crop once ripe, including crops that yield a single unit. */
   spare: boolean
 }
