@@ -947,7 +947,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.thefts.start(client.sessionId, farmer.name, farmer, message.u, message.v)
   }
 
-  /** The owner reached a marked visitor. Interrupt the current bar or return the latest unit, never both. */
+  /** The owner reached a marked visitor. Interrupt the current bar or return the latest harvest, never both. */
   private onCatchThief(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     if (
@@ -1017,7 +1017,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   }
 
   /**
-   * The bar filled: the owner's doc gives the unit up as a server command (their screen replays it; away, Danilo's
+   * The bar filled: the owner's doc gives the harvest up as a server command (their screen replays it; away, Danilo's
    * note learns who took it), and it lands in the thief's bag with the stars the owner would have harvested.
    */
   private takeUnit(sessionId: string, u: number, v: number): StolenUnit | string {

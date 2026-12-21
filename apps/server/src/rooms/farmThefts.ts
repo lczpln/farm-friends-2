@@ -10,7 +10,7 @@ export interface TheftHost {
   later(run: () => void, ms: number): TheftTimer
   /** Why this visitor may not start taking from the plot (u, v) now (reach, ripeness, caps), or null. */
   refusal(sessionId: string, u: number, v: number): string | null
-  /** The bar filled: the owner's side runs and the thief gets the unit. Returns what was taken, or why not. */
+  /** The bar filled: the owner's side runs and the thief gets the harvest. Returns what was taken, or why not. */
   take(sessionId: string, u: number, v: number): StolenUnit | string
   /** Tells everyone on the farm. */
   broadcast(notice: TheftNotice): void
@@ -103,6 +103,7 @@ export class FarmThefts {
       v,
       itemId: taken.itemId,
       quality: taken.quality,
+      qty: taken.qty,
     })
   }
 

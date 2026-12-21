@@ -81,7 +81,7 @@ export const FARM_COMMAND = {
   tick: 'tick',
   /** Server only: Danilo announced the payment at the box, before leaving the receipt. */
   announcePayout: 'announcePayout',
-  /** Server only: a visiting friend's bar filled over the plot (u, v) and they took a unit (#191). */
+  /** Server only: a visiting friend's bar filled over the plot (u, v) and they took the harvest (#191). */
   robbed: 'robbed',
 } as const
 export type FarmCommandType = (typeof FARM_COMMAND)[keyof typeof FARM_COMMAND]
@@ -234,7 +234,7 @@ export interface TickCommand {
   soil?: SoilWeather
 }
 
-/** A friend took a unit from the owner's ripe plot (#191); `away`: the owner was not on the farm (Danilo's note). */
+/** A friend harvested the owner's ripe plot (#191); `away`: the owner was not on the farm (Danilo's note). */
 export interface RobbedCommand {
   type: typeof FARM_COMMAND.robbed
   u: number

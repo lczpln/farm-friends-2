@@ -32,7 +32,7 @@ import { iconFrame } from '../ui/icons'
 import type { ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { Toast } from '../ui/kit/Toast'
 import type { CropLayer } from './CropLayer'
-import { TheftChase, THEFT_FACE_HEIGHT } from './TheftChase'
+import { TheftChase } from './TheftChase'
 import { GuardDog } from './GuardDog'
 import { TheftBar } from './TheftBar'
 import { sameTheftArea, canTakeFrom } from './theftRules'
@@ -70,8 +70,8 @@ interface ShownTheft {
 
 /**
  * Thefts between friends on the farm's screen (#191): every player there sees a friend's bar fill over a plot and hears
- * the tense loop; the thief sees the unit pop out and fly into their Bolsa with its stars; the owner's tap starts a chase. Catching
- * the thief interrupts the bar or recovers the latest completed unit. The server decides; this only shows.
+ * the tense loop; the thief sees the harvest pop out and fly into their Bolsa with its stars; the owner's tap starts a chase. Catching
+ * the thief interrupts the bar or recovers the latest completed harvest. The server decides; this only shows.
  */
 export class FarmThefts {
   private readonly shown = new Map<string, ShownTheft>()
@@ -199,7 +199,7 @@ export class FarmThefts {
     const plot = this.plotCentre(notice.u, notice.v)
     if (mine) {
       const from = toScreen(plot)
-      feedback.emit('collected', { iconId: itemId, screenX: from.x, screenY: from.y })
+      feedback.emit('collected', { iconId: itemId, qty: notice.qty, screenX: from.x, screenY: from.y })
       feedback.emit('harvestJudged', {
         stars: notice.quality ?? 0,
         xp: 0,
@@ -221,20 +221,19 @@ export class FarmThefts {
     theft?.bar.break()
     if (mine) toast.showCooldown(THEFT_TEXT.caughtThief, cooldown(notice.waitMs), THEFT_ICON)
     else if (this.parts.owner) {
-      const foot = this.parts.footOf(notice.sessionId)
-      const at = this.parts.toScreen(foot ?? this.plotCentre(notice.u, notice.v))
       if (notice.recovered === 'full') {
-        this.parts.feedback.emit('bagFull', { screenX: at.x, screenY: at.y - THEFT_FACE_HEIGHT - 16 })
+        this.parts.feedback.emit('bagFull', { toast: true })
         return
       }
       if (notice.recovered === 'bag' && notice.itemId && notice.qty) {
         // Fly once from the visitor's hands, only after the server actually credited our bag.
+        const foot = this.parts.footOf(notice.sessionId)
         const hands = foot
           ? this.parts.toScreen({
               x: foot.x,
               y: foot.y - (THEFT_FEEL.thiefHeadAbove * (estufaOf(this.parts.scene)?.scale ?? 1)) / 2,
             })
-          : at
+          : this.parts.toScreen(this.plotCentre(notice.u, notice.v))
         this.parts.feedback.emit('collected', {
           iconId: notice.itemId,
           screenX: hands.x,
@@ -250,8 +249,7 @@ export class FarmThefts {
 
   private refused(notice: TheftNotice): void {
     if (notice.refusal === THEFT_REFUSAL.bagFull) {
-      const at = this.parts.toScreen(this.plotCentre(notice.u, notice.v))
-      this.parts.feedback.emit('bagFull', { screenX: at.x, screenY: at.y })
+      this.parts.feedback.emit('bagFull', { toast: true })
       return
     }
     this.parts.audio.play(SOUND.denied)

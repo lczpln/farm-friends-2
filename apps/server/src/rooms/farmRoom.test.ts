@@ -600,7 +600,8 @@ describe('farm room', () => {
       let answer = await applied.next()
       while (answer.command.type === 'tick') answer = await applied.next()
       expect(answer).toMatchObject({ estufa: true, command: { type: 'robbed', u: 2, v: 4 } })
-      expect(doc.estufa['2,4']!.crop?.stolen).toBe(1)
+      expect(doc.estufa['2,4']!.crop).toBeNull()
+      expect(thief.steal.visit?.last?.qty).toBe(sheet.units)
       expect(doc.tiles['2,4']).toBeUndefined()
       expect(thief.steal.visit?.x).toBe(building.position.x)
       await visitor.leave()
@@ -1078,7 +1079,7 @@ describe('farm room', () => {
   )
 
   it(
-    'lets a visiting friend take a unit from a ripe plot as a 3 s bar fills, broken by a step or the owner (#191)',
+    'lets a visiting friend take a whole ripe plot as a 3 s bar fills, broken by a step or the owner (#191)',
     async () => {
       const owner = await newFarmer('Celeste', 'Sítio da Celeste')
       const thief = await newFarmer('Matilde', 'Sítio da Matilde')
@@ -1167,18 +1168,27 @@ describe('farm room', () => {
       expect((await heard.next()).event).toBe(THEFT_EVENT.stopped)
       expect(doc.tiles[key]!.crop!.stolen ?? 0).toBe(0)
 
-      // Standing still for the whole bar: the unit is the thief's, the plot spares nothing more this ripening.
+      // Standing still for the whole bar: the plot is empty, and the full harvest is reserved.
       visit.send(FARM_MSG.move, { x: cell.stand.x + 0.2, y: cell.stand.y, facing: 'right', moving: false })
       const startedAt = Date.now()
       steal()
       expect((await heard.next()).event).toBe(THEFT_EVENT.started)
       // Full care and the dice's 0: the stars the owner would have harvested.
-      expect(await heard.next()).toMatchObject({ event: THEFT_EVENT.done, itemId: 'rabanete', quality: 3 })
+      expect(await heard.next()).toMatchObject({
+        event: THEFT_EVENT.done,
+        itemId: 'rabanete',
+        quality: 3,
+        qty: sheet.units,
+      })
       expect(Date.now() - startedAt).toBeGreaterThanOrEqual(3_000 - 50)
       expect(countOf(store.getPlayer(thief.id)!.inventory, 'rabanete', 3)).toBe(0)
-      expect(store.getPlayer(thief.id)!.steal.visit?.last).toMatchObject({ itemId: 'rabanete', quality: 3 })
+      expect(store.getPlayer(thief.id)!.steal.visit?.last).toMatchObject({
+        itemId: 'rabanete',
+        quality: 3,
+        qty: sheet.units,
+      })
       expect((await thiefDocs.next()).doc.steal.takenToday.count).toBe(1)
-      expect(doc.tiles[key]!.crop!.stolen).toBe(1)
+      expect(doc.tiles[key]!.crop).toBeNull()
       // The owner was here: Danilo has nothing to tell.
       expect(doc.steal.robbed).toEqual([])
       await until(() => stateOf(visit).plots.get(key)?.spare === false)
@@ -1186,15 +1196,16 @@ describe('farm room', () => {
       // The thief heard every step of it too; then, alone, why not now.
       let told = await thiefHears.next()
       while (told.event !== THEFT_EVENT.refused) told = await thiefHears.next()
-      expect(told.refusal).toBe('theft-nothing-to-spare')
+      expect(told.refusal).toBe(THEFT_REFUSAL.notRipe)
       ownerRoom.send(FARM_MSG.catchThief, { sessionId: visit.sessionId })
       expect(await heard.next()).toMatchObject({
         event: THEFT_EVENT.caught,
         recovered: 'bag',
+        qty: sheet.units,
         itemId: 'rabanete',
         quality: 3,
       })
-      expect(countOf(doc.inventory, 'rabanete', 3)).toBe(1)
+      expect(countOf(doc.inventory, 'rabanete', 3)).toBe(sheet.units)
       expect(store.getPlayer(thief.id)!.steal.visit?.last).toBeUndefined()
       await visit.leave()
       await ownerRoom.leave()

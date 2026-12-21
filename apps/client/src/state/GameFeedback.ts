@@ -5,7 +5,7 @@ export interface FeedbackEvents {
   /** Units went into the bag from a plot or a catch (predicted at once). */
   harvested: { itemId: string; qty: number; screenX: number; screenY: number }
   /** One thing lying in the world (a log off a fallen tree) flies from where it lies into the bag, drawn as this icon. */
-  collected: { iconId: string; screenX: number; screenY: number; fromScale?: number; trail?: boolean }
+  collected: { iconId: string; qty?: number; screenX: number; screenY: number; fromScale?: number; trail?: boolean }
   /** The tool in hand was put away: its icon flies from the tool chip into the Bolsa (nothing new in it, no pip). */
   toolStowed: { iconId: string; screenX: number; screenY: number }
   /** What the server rolled for a harvest of this player's: its stars and the XP it gave (`restedXp` of it doubled). */
@@ -24,8 +24,8 @@ export interface FeedbackEvents {
   canFilled: { screenX: number; screenY: number }
   /** An action was refused for lack of energy (optionally on a plot cell). */
   noEnergy: { cell?: { u: number; v: number } }
-  /** Something did not fit in the Bolsa (#410), touched at this screen point: nothing happened. */
-  bagFull: { screenX: number; screenY: number }
+  /** An action did not fit in the Bolsa (#410). Theft alerts use the framed HUD toast. */
+  bagFull: { screenX: number; screenY: number } | { toast: true }
   /** The tool in hand is too weak for what was touched at this screen point (#182): paper with the tool it asks for. */
   toolMissing: { text: string; iconId: string; screenX: number; screenY: number; holdMs: number }
   /** The box was paid: coins fly from `from` (screen px; the shipping box when left out), `afterMs` from now. */

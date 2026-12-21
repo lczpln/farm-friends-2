@@ -2,7 +2,7 @@ import { it, vi, expect } from 'vitest'
 import { FarmThefts } from './farmThefts'
 
 function farm() {
-  const take = vi.fn(() => ({ itemId: 'rabanete', qty: 1, quality: 0 })),
+  const take = vi.fn(() => ({ itemId: 'rabanete', qty: 3, quality: 0 })),
     broadcast = vi.fn(),
     clear = vi.fn()
   const later = vi.fn((_run: () => void, _ms: number) => ({ clear }))
@@ -28,7 +28,7 @@ it('announces one valid start and awards the crop after three seconds', () => {
   expect(take).not.toHaveBeenCalled()
   later.mock.calls[0]![0]()
   expect(take).toHaveBeenCalledOnce()
-  expect(broadcast.mock.calls[1]![0].event).toBe('done')
+  expect(broadcast.mock.calls[1]![0]).toMatchObject({ event: 'done', qty: 3, quality: 0 })
 })
 
 it('only the owner catching a thief stops the transfer with a caught notice', () => {

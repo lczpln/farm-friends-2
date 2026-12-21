@@ -2,17 +2,14 @@ import { THEFT } from '../constants/theft'
 import { addItem } from '../inventory/inventory'
 import { fitsInBag, fitsInBagAtAnyQuality, pendingLoot } from '../inventory/bag'
 import { cropById } from '../items/catalogue'
-import { checkRipe, FARM_REFUSAL, rollRipeQuality, tileOf, unitsLeft, type FarmContext } from '../farming/plots'
+import { checkRipe, FARM_REFUSAL, takeRipeCrop, tileOf, unitsLeft, type FarmContext } from '../farming/plots'
 import type { CropState, DailyCount, EpochMs, PlayerDoc } from '../player/PlayerDoc'
 import { DAY_MS } from '../constants/time'
 import { BRAZIL_UTC_OFFSET_MS, brazilDay } from '../time/brazilTime'
 
 /**
- * Crop theft between friends (#191). A visiting friend takes THEFT.units from a ripe plot: the owner always keeps at
- * least one unit, each ripening can be robbed once, and both sides have daily caps (Brasília days). Newcomers are
- * protected until the shared level unlock. The unit keeps the stars its owner would get harvesting it
- * then (Lucas 2026-12-15). The server checks everything; the room runs `robPlot` on the owner's doc as a server command
- * and `receiveStolen` on the thief's.
+ * A visitor takes the whole harvest, with the owner's quality roll but no XP. Each plot counts once against
+ * both daily caps. The owner's client replays robPlot and the thief's visit reserves the yield until the gate.
  */
 
 /** Why a theft cannot happen: farm refusals, since the owner's side runs as a farm command. */
@@ -25,12 +22,12 @@ export const THEFT_REFUSAL = {
   thiefLimit: FARM_REFUSAL.theftThiefLimit,
   busy: FARM_REFUSAL.theftBusy,
   caught: FARM_REFUSAL.theftCaught,
-  /** The thief's Bolsa has no room for the unit (#410): the owner's plot is not touched. */
+  /** The thief's Bolsa has no room for the harvest (#410): the owner's plot is not touched. */
   bagFull: FARM_REFUSAL.bagFull,
 } as const
 export type TheftRefusal = (typeof THEFT_REFUSAL)[keyof typeof THEFT_REFUSAL]
 
-/** What a theft took: one unit of the crop at the stars its owner would have got. */
+/** What a theft took: the whole harvest at the stars its owner would have got. */
 export interface StolenUnit {
   itemId: string
   qty: number
@@ -71,10 +68,10 @@ export function theftsLeft(thief: PlayerDoc, now: EpochMs): number {
   return Math.max(0, THEFT.perThiefDay - countToday(thief.steal.takenToday, now))
 }
 
-/** Whether a crop can spare a unit: robbed no time this ripening and with more units than a theft takes. */
+/** Keep legacy partially robbed crops reserved for their owner. Single-unit crops are eligible too. */
 export function canSpare(crop: CropState): boolean {
   const sheet = cropById(crop.cropId)
-  return sheet !== undefined && (crop.stolen ?? 0) === 0 && unitsLeft(crop, sheet) > THEFT.units
+  return sheet !== undefined && (crop.stolen ?? 0) === 0
 }
 
 /** Why `thief` may not take from the owner's plot (u, v) now, or null when they may. */
@@ -89,16 +86,14 @@ export function checkTheft(owner: FarmContext, thief: PlayerDoc, u: number, v: n
   return victimRefusal(owner.doc, owner.now)
 }
 
-/** Whether the unit of the owner's ripe plot (u, v) fits the thief's Bolsa, whatever its stars. */
+/** Whether the full yield of the owner's ripe plot (u, v) fits the thief's Bolsa, whatever its stars. */
 export function thiefHasRoom(owner: FarmContext, thief: PlayerDoc, u: number, v: number): boolean {
   const crop = tileOf(owner, u, v).crop
-  return crop !== null && fitsInBagAtAnyQuality(thief, crop.cropId, THEFT.units)
+  const sheet = crop && cropById(crop.cropId)
+  return !!crop && !!sheet && fitsInBagAtAnyQuality(thief, sheet.id, unitsLeft(crop, sheet))
 }
 
-/**
- * The owner's side of a theft (a server command, so the owner's screen replays it): the plot's crop gives a unit less,
- * the day's count of thefts suffered goes up, and while the owner is away Danilo's note learns who took what.
- */
+/** Remove the ripe crop and record its full quantity for Danilo when the owner is away. */
 export function robPlot(
   owner: FarmContext,
   u: number,
@@ -107,17 +102,14 @@ export function robPlot(
   ownerAway: boolean,
 ): StolenUnit | TheftRefusal {
   if (checkRipe(owner, u, v)) return THEFT_REFUSAL.notRipe
-  const tile = tileOf(owner, u, v)
-  const crop = tile.crop!
+  const crop = tileOf(owner, u, v).crop!
   if (!canSpare(crop)) return THEFT_REFUSAL.nothingToSpare
   const refusal = victimRefusal(owner.doc, owner.now)
   if (refusal) return refusal
-  const sheet = cropById(crop.cropId)!
-  const quality = rollRipeQuality(owner, tile, sheet)
-  crop.stolen = (crop.stolen ?? 0) + THEFT.units
+  const { sheet, qty, quality } = takeRipeCrop(owner, u, v)
   countOne(owner.doc.steal.lostToday, owner.now)
-  if (ownerAway) noteTheft(owner.doc, thiefName, sheet.id)
-  return { itemId: sheet.id, qty: THEFT.units, quality }
+  if (ownerAway) noteTheft(owner.doc, thiefName, sheet.id, qty)
+  return { itemId: sheet.id, qty, quality }
 }
 
 export function finishTheftVisit(thief: PlayerDoc): void {
@@ -141,7 +133,7 @@ export function receiveStolen(
   countOne(thief.steal.takenToday, now)
 }
 
-/** Keep the harvest debited even when caught. Replanting or harvesting during a chase cannot duplicate the unit. */
+/** Keep the harvest debited even when caught. Replanting or harvesting during a chase cannot duplicate the harvest. */
 export function recoverStolen(owner: PlayerDoc, thief: PlayerDoc, name: string, now: EpochMs) {
   const visit = thief.steal.visit
   const held = visit?.last
@@ -154,7 +146,10 @@ export function recoverStolen(owner: PlayerDoc, thief: PlayerDoc, name: string, 
   if (held.reported) {
     const lines = owner.steal.robbed
     const index = lines.findIndex((line) => !line.attempt && line.itemId === itemId && line.name === name)
-    if (index >= 0 && --lines[index]!.qty === 0) lines.splice(index, 1)
+    if (index >= 0) {
+      lines[index]!.qty -= qty
+      if (lines[index]!.qty <= 0) lines.splice(index, 1)
+    }
   }
   addItem(owner.inventory, itemId, qty, quality)
   return { held, recovered: 'bag' as const }
@@ -181,8 +176,8 @@ export function readTheftNote(doc: PlayerDoc): void {
 }
 
 /** One line per thief and crop: a second theft of the same adds to its count. */
-function noteTheft(doc: PlayerDoc, name: string, itemId: string): void {
+function noteTheft(doc: PlayerDoc, name: string, itemId: string, qty: number): void {
   const line = doc.steal.robbed.find((note) => !note.attempt && note.name === name && note.itemId === itemId)
-  if (line) line.qty += THEFT.units
-  else doc.steal.robbed.push({ name, itemId, qty: THEFT.units })
+  if (line) line.qty += qty
+  else doc.steal.robbed.push({ name, itemId, qty })
 }

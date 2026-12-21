@@ -40,7 +40,7 @@ export function villageSection(): HTMLElement {
       heading3(VILLAGE.friendsTitle, 'coracao'),
       bullets([
         VILLAGE.friends,
-        VILLAGE.theft(facts.theft.takeSeconds, facts.theft.units),
+        VILLAGE.theft(facts.theft.takeSeconds),
         VILLAGE.theftLimits(facts.theft.perThiefDay, facts.theft.perVictimDay, facts.theft.minLevel),
         VILLAGE.gifts(facts.giftsPerDay),
       ]),

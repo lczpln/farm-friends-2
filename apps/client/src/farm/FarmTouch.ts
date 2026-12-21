@@ -585,7 +585,7 @@ export class FarmTouch {
   }
 
   /**
-   * A visitor walks, fishes and, on a friend's ripe plot that can spare a unit, takes one: 'Pegar' (#191). Everything
+   * A visitor walks, fishes and, takes the whole yield from a friend's eligible ripe plot: 'Pegar' (#191). Everything
    * else the owner would be offered stays, shown locked (#405, #439), so the rule is seen before any tap. Plots show
    * the one bubble their room state would give the owner, never the visitor's own doc.
    */

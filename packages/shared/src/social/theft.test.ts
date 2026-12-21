@@ -13,7 +13,7 @@ import { fillBag } from '../inventory/testBag'
 import { cropById } from '../items/catalogue'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { tileKey, type PlayerDoc } from '../player/PlayerDoc'
-import { buySeed, harvestPlot, plantSeed, tillPlot, waterPlot, type FarmContext } from '../farming/plots'
+import { FARM_REFUSAL, buySeed, harvestPlot, plantSeed, tillPlot, waterPlot, type FarmContext } from '../farming/plots'
 import {
   finishTheftVisit,
   recoverStolen,
@@ -69,31 +69,60 @@ function ripeFarm(crops: string[], now = LATER, random?: () => number): FarmCont
 const rob = (ctx: FarmContext, u = 0, away = false) => robPlot(ctx, u, 1, 'Rosa', away)
 
 describe('crop theft between friends (#191)', () => {
-  it('gives the thief the stars the owner would have harvested, and the owner keeps the rest', () => {
-    const dice = () => 0.04
-    const robbed = ripeFarm(['rabanete'], LATER, dice)
-    const kept = ripeFarm(['rabanete'], LATER, dice)
-    const unit = rob(robbed) as StolenUnit
-    const owners = harvestPlot(kept, 0, 1)
-    expect(owners).toMatchObject({ itemId: 'rabanete' })
-    expect(unit).toEqual({ itemId: 'rabanete', qty: THEFT.units, quality: (owners as StolenUnit).quality })
-
+  it.each(['rabanete', 'alface', 'cenoura'])('takes the same %s harvest and one roll without awarding XP', (id) => {
+    let rolls = 0
+    const robbed = ripeFarm([id], LATER, () => {
+      rolls++
+      return 0.04
+    })
+    const kept = ripeFarm([id], LATER, () => 0.04)
     const thief = marked()
+    const before = [{ ...robbed.doc.progress }, { ...thief.progress }]
+    const tile = robbed.doc.tiles[tileKey(0, 1)]!
+    const soil = { ...tile, crop: null }
+    expect(canSpare(tile.crop!)).toBe(true)
+    expect(checkTheft(robbed, thief, 0, 1)).toBeNull()
+    expect(rolls).toBe(0)
+    const unit = rob(robbed) as StolenUnit
+    expect(rolls).toBe(1)
+    expect(harvestPlot(kept, 0, 1)).toMatchObject(unit)
+    expect(unit.qty).toBe(cropById(id)!.units)
+    expect(tile).toEqual(soil)
+    expect(rob(robbed)).toBe(THEFT_REFUSAL.notRipe)
+    expect(harvestPlot(robbed, 0, 1)).toBe(FARM_REFUSAL.nothingToHarvest)
+    expect(rolls).toBe(1)
     receiveStolen(thief, unit, LATER, 0, 1, false)
-    expect(countOf(thief.inventory, 'rabanete', unit.quality)).toBe(0)
-    finishTheftVisit(thief)
-    expect(countOf(thief.inventory, 'rabanete', unit.quality)).toBe(1)
-    // The robbed owner harvests a unit less.
-    expect(harvestPlot(robbed, 0, 1)).toMatchObject({ qty: cropById('rabanete')!.units - THEFT.units })
+    expect([robbed.doc.progress, thief.progress]).toEqual(before)
+    expect(robbed.doc.steal.lostToday.count).toBe(1)
+    expect(thief.steal.takenToday.count).toBe(1)
+    expect(countOf(thief.inventory, id, unit.quality)).toBe(0)
+    const resumed = JSON.parse(JSON.stringify(thief))
+    expect(pendingLoot(resumed)).toEqual([unit])
+    finishTheftVisit(resumed)
+    finishTheftVisit(resumed)
+    expect(countOf(resumed.inventory, id, unit.quality)).toBe(unit.qty)
   })
 
-  it('takes once per ripening and never the last unit', () => {
-    const ctx = ripeFarm(['rabanete', 'alface'])
-    expect(rob(ctx, 0)).toMatchObject({ itemId: 'rabanete' })
-    expect(canSpare(ctx.doc.tiles[tileKey(0, 1)]!.crop!)).toBe(false)
-    expect(rob(ctx, 0)).toBe(THEFT_REFUSAL.nothingToSpare)
-    // Lettuce gives one unit: nothing to spare.
-    expect(rob(ctx, 1)).toBe(THEFT_REFUSAL.nothingToSpare)
+  it('leaves the remainder of a partially robbed legacy crop for its owner', () => {
+    const ctx = ripeFarm(['rabanete'])
+    const crop = ctx.doc.tiles[tileKey(0, 1)]!.crop!
+    crop.stolen = 1
+    expect(canSpare(crop)).toBe(false)
+    expect(rob(ctx)).toBe(THEFT_REFUSAL.nothingToSpare)
+    expect(harvestPlot(ctx, 0, 1)).toMatchObject({ qty: 2 })
+  })
+
+  it('requires room for the whole harvest at every quality before rolling', () => {
+    const ctx = ripeFarm(['rabanete'])
+    const thief = marked()
+    fillBag(thief)
+    for (let quality = 0; quality < 4; quality++) {
+      thief.inventory[quality] = { itemId: 'rabanete', quality, qty: INVENTORY.stackMax - 3 }
+    }
+    expect(checkTheft(ctx, thief, 0, 1)).toBeNull()
+    thief.inventory[2]!.qty++
+    expect(checkTheft(ctx, thief, 0, 1)).toBe(THEFT_REFUSAL.bagFull)
+    expect(ctx.doc.tiles[tileKey(0, 1)]!.crop).not.toBeNull()
   })
 
   it("refuses a thief whose Bolsa is full, leaving the owner's plot untouched (#410)", () => {
@@ -144,7 +173,7 @@ describe('crop theft between friends (#191)', () => {
     expect(ctx.doc.steal.robbed).toEqual([])
     rob(ctx, 1, true)
     rob(ctx, 2, true)
-    expect(ctx.doc.steal.robbed).toEqual([{ name: 'Rosa', itemId: 'rabanete', qty: 2 }])
+    expect(ctx.doc.steal.robbed).toEqual([{ name: 'Rosa', itemId: 'rabanete', qty: 6 }])
     readTheftNote(ctx.doc)
     expect(ctx.doc.steal.robbed).toEqual([])
   })
@@ -157,12 +186,12 @@ it('removes the only loss after a recovery even alongside a legacy attempt', () 
   ctx.doc.steal.robbed.push(legacy)
   const unit = robPlot(ctx, 0, 1, 'Lia', true) as StolenUnit
   receiveStolen(thief, unit, LATER, 0, 1, true)
-  expect(ctx.doc.steal.robbed).toEqual([legacy, { itemId: 'rabanete', name: 'Lia', qty: 1 }])
+  expect(ctx.doc.steal.robbed).toEqual([legacy, { itemId: 'rabanete', name: 'Lia', qty: 3 }])
   expect(recoverStolen(ctx.doc, thief, 'Lia', LATER)?.recovered).toBe('bag')
   expect(ctx.doc.steal.robbed).toEqual([legacy])
 })
 
-it('keeps only the last unit at risk, even after harvest, and recovers it only once', () => {
+it('keeps only the last harvest at risk, and recovers it only once', () => {
   const ctx = ripeFarm(['rabanete', 'rabanete'])
   const thief = marked()
   const first = rob(ctx, 0, true) as StolenUnit
@@ -170,32 +199,35 @@ it('keeps only the last unit at risk, even after harvest, and recovers it only o
   const last = rob(ctx, 1, true) as StolenUnit
   receiveStolen(thief, last, LATER, 1, 1, true)
   expect(countOf(thief.inventory, first.itemId, first.quality)).toBe(0)
-  expect(pendingLoot(thief).reduce((n, stack) => n + stack.qty, 0)).toBe(2)
-  harvestPlot(ctx, 1, 1)
+  expect(pendingLoot(thief).reduce((n, stack) => n + stack.qty, 0)).toBe(6)
+  expect(harvestPlot(ctx, 1, 1)).toBe(FARM_REFUSAL.nothingToHarvest)
   const before = countOf(ctx.doc.inventory, last.itemId, last.quality)
   expect(recoverStolen(ctx.doc, thief, 'Rosa', LATER)?.recovered).toBe('bag')
   expect(recoverStolen(ctx.doc, thief, 'Rosa', LATER)).toBeUndefined()
-  expect(countOf(ctx.doc.inventory, last.itemId, last.quality)).toBe(before + 1)
-  expect(ctx.doc.steal.robbed).toEqual([{ name: 'Rosa', itemId: 'rabanete', qty: 1 }])
+  expect(countOf(ctx.doc.inventory, last.itemId, last.quality)).toBe(before + 3)
+  expect(ctx.doc.steal.robbed).toEqual([{ name: 'Rosa', itemId: 'rabanete', qty: 3 }])
   expect(pendingLoot(thief)).toEqual([first])
   expect(countOf(thief.inventory, first.itemId, first.quality)).toBe(0)
   finishTheftVisit(thief)
-  expect(countOf(thief.inventory, first.itemId, first.quality)).toBe(1)
+  expect(countOf(thief.inventory, first.itemId, first.quality)).toBe(3)
 })
 
 it('keeps the unit reserved if the owner is full, then retries on a matching stack without mail', () => {
   const owner = player('dona'),
     thief = marked()
-  const unit = { itemId: 'rabanete', qty: 1, quality: 3 }
+  const unit = { itemId: 'rabanete', qty: 3, quality: 3 }
   receiveStolen(thief, unit, LATER, 0, 1, false)
   fillBag(owner)
   expect(recoverStolen(owner, thief, 'Rosa', LATER)?.recovered).toBe('full')
   expect(wasCaught(thief, owner.id, LATER)).toBe(true)
   expect(owner.mailbox).toEqual([])
   expect(thief.steal.visit?.last).toMatchObject(unit)
-  owner.inventory[0] = { ...unit }
+  owner.inventory[0] = { ...unit, qty: INVENTORY.stackMax - 2 }
+  expect(recoverStolen(owner, thief, 'Rosa', LATER)?.recovered).toBe('full')
+  expect(thief.steal.visit?.last).toMatchObject(unit)
+  owner.inventory[0]!.qty--
   expect(recoverStolen(owner, thief, 'Rosa', LATER)?.recovered).toBe('bag')
-  expect(owner.inventory[0]!.qty).toBe(2)
+  expect(owner.inventory[0]!.qty).toBe(INVENTORY.stackMax)
 })
 
 it('reserves space for the held item on another attempt', () => {

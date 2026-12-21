@@ -80,19 +80,17 @@ Watering is **required** for crops to grow; rain waters every plot, drought asks
 ## 6. Social: needing each other
 
 - **Visit and live presence:** one Colyseus room per farm; owner and visitors see each other (rewrite plan).
-- **Steal stays on for everyone, family included.** Only ready items (ripe plots, ready eggs/milk). **Everything
-  stolen goes to the thief (decided; the old 60/40 split is gone)**, so limits protect the owner (decided, numbers
-  to balance): up to 3 items/plots per visit, then leave; the same victim again only after about 6 h; at most about
-  25 % of what was ready per victim per day; a daily cap per thief on top of the energy cost (12).
-  **New players are protected from stealing for their first 3 days (decided).**
-  **Caught red-handed (decided):** stealing a plot takes a ~3 s bar; if the owner, or a friend of the owner who is
-  on the farm ("vizinho vigia"), reaches and taps the thief during it, the thief drops everything taken in this
-  visit (back to the owner), is sent off the farm for some hours and loses more reputation. Earlier visits are not
-  undone. The dog's bark sends the owner a notification so they can run there.
-  **Friends choose sides (decided):** a friend on the farm can help catch the thief or steal along with them.
-  Group stealing: each thief has their own bar, loot and limits, but the victim's daily cap (~25 %) is shared by
-  all thieves together, so a group cannot sweep a farm; the dog chases one thief at a time (a group can distract
-  it); each caught thief drops only their own loot and loses reputation.
+- **Stealing from friends.** Both players must be level 8 or above. Stand still for 3 seconds to take the
+  whole harvest of one ripe plot in the garden or greenhouse, including single-unit crops. The game uses the
+  owner's harvest roll and clears the plant, leaving the tilled soil and its water. Neither player receives XP.
+  The thief must have room for the full yield at any quality. Each successful plot counts once toward the
+  daily limits of five taken per thief and three lost per owner, shared across visitors. They reset at midnight
+  in Brasília. Danilo reports the quantities taken while the owner was away.
+- **Caught red-handed.** The dog barks to alert the owner. Moving or leaving interrupts the progress bar.
+  Catching the thief during the bar interrupts the attempt. After a theft, the owner can retrieve the latest
+  full harvest until the thief leaves. If the owner's bag is full, nothing transfers and they can try again.
+  A catch blocks new attempts at that farm until midnight in Brasília. Stolen produce occupies bag space but
+  stays locked through reconnects until the thief exits. Earlier harvests remain with the thief.
   *Future idea:* playful, non-violent scare tools (water bucket, broom, throwing an overripe tomato, a good use for
   spoiled produce): a hit makes the thief drop items on the ground and slows them; no health or damage; usable only
   on a player who is stealing right now, never on ordinary visitors.
@@ -482,7 +480,7 @@ After the beta (#329), Ana's group boat puts several players fishing side by sid
 
 ## 10. Open
 
-- **Stealing:** exact numbers; future scare tools.
+- **Stealing:** future scare tools.
 
 - Weather: tuning backlog (section 6a).
 - Soil: per plot vs per area; nutrient numbers; ore depletion rates.

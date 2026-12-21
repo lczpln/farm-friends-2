@@ -19,7 +19,7 @@ import { cropById } from '../items/catalogue'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { cloneDoc } from '../player/PlayerDoc'
 import { seasonGrowth } from '../seasons/seasonGrowth'
-import { checkTheft, robPlot } from '../social/theft'
+import { checkTheft } from '../social/theft'
 import { canPlaceHere } from '../layout/decoration'
 import { INTERIOR_MAP } from '../maps/mapIds'
 import { PredictedFarm } from './PredictedFarm'
@@ -140,8 +140,16 @@ describe('estufa (#276)', () => {
     ctx.now += cropById('rabanete')!.growMs
     const room = estufaContext(ctx)!
     expect(checkTheft(room, thief, 1, 1)).toBeNull()
-    expect(robPlot(room, 1, 1, 'friend', false)).toMatchObject({ itemId: 'rabanete', qty: 1 })
-    expect(ctx.doc.estufa!['1,1']!.crop!.stolen).toBe(1)
+    const owner = new PredictedFarm(ctx.doc, ctx.ground, ctx.now)
+    const command = { type: 'robbed', ...cell, thief: 'friend', away: false } as const
+    const { applied, outcome } = executeFarmCommand(ctx, command, ctx.now, undefined, () => 0.04, true)
+    expect(applied.rolls).toEqual([0.04])
+    expect(outcome.stolen).toMatchObject({ itemId: 'rabanete', qty: 3 })
+    expect(owner.confirm(applied).outcome.stolen).toEqual(outcome.stolen)
+    expect(owner.state.doc).toEqual(ctx.doc)
+    expect(owner.confirm(applied).outcome.stolen).toBeUndefined()
+    expect(owner.state.doc.steal.lostToday.count).toBe(1)
+    expect(ctx.doc.estufa!['1,1']!.crop).toBeNull()
     expect(ctx.doc.tiles).toEqual({})
   })
 })
