@@ -1,3 +1,4 @@
+import { repairView } from './CarpentrySheet'
 import {
   BRAZIL_UTC_OFFSET_MS,
   HOUR_MS,
@@ -31,6 +32,37 @@ function farm(level: number, reis = 1_000_000): PlayerDoc {
 const rowOf = (doc: PlayerDoc, repair: string) => carpentryRows(doc).find((row) => row.repair === repair)!
 
 describe('the carpentry rows (#273)', () => {
+  it('offers one bench from level 22 with materials and hours only (#244)', () => {
+    const doc = farm(21, 0)
+    let selected = ''
+    const shop = repairView(
+      doc,
+      () => at(10),
+      () => {},
+      (what) => {
+        selected = what
+      },
+    )
+    const entry = () => shop.entries().find((e) => e.itemId === 'desbloqueio-bancada')
+    expect(entry()?.mystery).toBeTruthy()
+    expect(shop.actionOf?.(entry()!)).toMatchObject({ locked: true, disabled: true })
+    doc.progress.level++
+    expect(entry()?.mystery).toBeUndefined()
+    expect(shop.detailsOf?.(entry()!, 1)).toEqual([
+      [{ icon: 'lenha' }, { text: '60', warn: false }, { icon: 'pedra' }, { text: '40', warn: false }],
+      ['4 h'],
+      ['CONFIRME NA FAZENDA'],
+    ])
+    shop.actionOf?.(entry()!)?.run?.(1, { x: 0, y: 0 })
+    expect(selected).toBe('bancada')
+    doc.layout.placed.push({
+      id: doc.layout.nextPlacedId++,
+      frame: 'bancada_idle',
+      position: { x: 1, y: 1 },
+      map: 'farm',
+    })
+    expect(entry()).toBeUndefined()
+  })
   it('lists every repair once, by its next level`s Nível', () => {
     const rows = carpentryRows(farm(1))
     expect(rows.map((row) => row.repair)).toEqual([

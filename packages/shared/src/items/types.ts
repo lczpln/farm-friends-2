@@ -3,6 +3,7 @@
  * draws an item by its id. A crop's world piece shares the crop's id (art/pieces/<id>.json).
  */
 export const ITEM_KIND = {
+  machine: 'machine',
   seed: 'seed',
   rod: 'rod',
   bait: 'bait',

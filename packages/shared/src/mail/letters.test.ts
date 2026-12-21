@@ -202,8 +202,11 @@ describe('village unlocks (#290)', () => {
     expect(d.pendingLetters).toEqual([
       { from: 'cida', unlock: 'picareta-2', queuedAt: EVENING },
       { from: 'cedinho', unlock: 'galinheiro', queuedAt: EVENING },
+      { from: 'cedinho', unlock: 'bancada', queuedAt: EVENING },
     ])
-    deliverLetters(d, AFTER_MIDNIGHT)
+    expect(deliverLetters(d, AFTER_MIDNIGHT).filter((letter) => letter.from === 'cedinho')).toMatchObject([
+      { unlocks: ['galinheiro', 'bancada'] },
+    ])
     awardXp(d, levelSpan(22), AFTER_MIDNIGHT)
     expect(d.pendingLetters).toEqual([])
   })
@@ -225,6 +228,7 @@ describe('village unlocks (#290)', () => {
       [8, 'casinha'],
       [18, 'ponte'],
       [22, 'galinheiro'],
+      [22, 'bancada'],
       [25, 'estufa'],
       [26, 'galinheiro-8'],
       [26, 'silo'],

@@ -1,3 +1,4 @@
+import { WORKBENCH_FRAME } from '../constants/machines'
 import { TOUCH_DECORATIONS } from '../decoration/touch'
 import { isFenceLineBlocked } from '../farming/fenceClearance'
 import { gardenOrigin, originForMove, recordFence } from './gardenLayout'
@@ -43,6 +44,7 @@ export const PATH_TARGETS: readonly string[] = [
   'galinheiro_12',
   ...Object.values(BARN_FRAME),
   'silo',
+  WORKBENCH_FRAME,
   'casa-pedra',
   'poco',
   ...TOUCH_DECORATIONS,

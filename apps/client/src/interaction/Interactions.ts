@@ -4,7 +4,7 @@ import {
   doorAt,
   isBuildingFrame,
   isMovablePiece,
-  isDecorationId,
+  isPlaceableId,
   PLACED_PIECE_FIRST_ID,
   doorCentre,
   isPointInPolygon,
@@ -115,7 +115,7 @@ export class Interactions {
     movable = false,
   ): void {
     const own = ACTIONS_BY_TARGET[target] ?? (isBuildingFrame(piece.piece) ? [] : undefined)
-    const store = piece.id >= PLACED_PIECE_FIRST_ID && isDecorationId(piece.piece)
+    const store = piece.id >= PLACED_PIECE_FIRST_ID && isPlaceableId(piece.piece)
     const actions = movable ? [...(own ?? []), ACTION.move, ...(store ? [ACTION.storeDecoration] : [])] : own
     if (!actions) return
     // Small flat pieces (twigs) take a tap anywhere on their frame: pixel-perfect, a finger misses the thin sticks.

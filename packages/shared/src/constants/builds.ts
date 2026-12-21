@@ -1,3 +1,4 @@
+import { WORKBENCH_HOURS } from './machines'
 /**
  * Tio Cedinho's builds take real working hours (#242, owner approved 2026-12-15). The rules live in `builds/`; what
  * each build costs and unlocks is its own issue (#229 coop, #243 barn, #244 workbench).
@@ -21,7 +22,7 @@ export const BUILD_HOURS: Readonly<Record<BuildId, number>> = {
   [BUILD_ID.coop8]: 12,
   [BUILD_ID.coop12]: 18,
   [BUILD_ID.silo]: 4,
-  [BUILD_ID.workbench]: 4,
+  [BUILD_ID.workbench]: WORKBENCH_HOURS,
   [BUILD_ID.barn4]: 12,
   [BUILD_ID.barn8]: 18,
   [BUILD_ID.barn12]: 24,

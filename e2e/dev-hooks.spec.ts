@@ -387,6 +387,27 @@ test('dev: Ana takes an isca boa order at night, charges once and mails it for c
   }
 })
 
+test('dev: buy the Moedor recipe at Cida’s forge once and see Aprendida (#244)', async ({ newFarmer }) => {
+  test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
+  const tag = unique()
+  const owner = await newFarmer('Oficina' + tag, 'Sitio Oficina ' + tag)
+  try {
+    expect(await setClockOffset(owner, offsetToBrazilHour(VILLAGE_HOUR))).toBe(200)
+    const errors = await openVillage(owner, 'debug&nivel=22&reis=16000')
+    await openVillageShop(owner, 'Dona Cida', 'forge')
+    const recipes = await settled(owner, (i) => window.__ff2world!.bagTabOnPage(i), 2)
+    await owner.mouse.click(recipes.x, recipes.y)
+    await owner.waitForFunction(() => window.__ff2world!.bagItem(0) === 'moedor')
+    expect(await owner.evaluate(() => window.__ff2world!.bagActionLabel())).toBe('Comprar')
+    await pressShopAction(owner)
+    await owner.waitForFunction(() => window.__ff2world!.bagActionLabel() === 'Aprendida')
+    expect(await owner.evaluate(() => window.__ff2world!.reis())).toBe(8000)
+    expect(errors).toEqual([])
+  } finally {
+    await setClockOffset(owner, NO_OFFSET)
+  }
+})
+
 test('dev: Cida upgrades the can, smelts a chosen quantity and takes a hoe order at her board', async ({
   newFarmer,
 }) => {

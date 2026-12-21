@@ -1,3 +1,4 @@
+import { Workbench } from '../farm/Workbench'
 import { FarmDecorations } from '../farm/FarmDecorations'
 import { FarmInterior } from '../farm/FarmInterior'
 import { GateWorkSign } from '../farm/GateWorkSign'
@@ -34,6 +35,7 @@ import {
   vec2,
   isBuildingFrame,
   PLACED_BUILDS,
+  WORKBENCH_FRAME,
   GroundTileset,
   loadTiledMap,
   readGround,
@@ -223,6 +225,7 @@ export class FarmScene extends Phaser.Scene {
   private well: Phaser.GameObjects.Image | undefined
   private ui!: FarmUi
   private farmInput!: FarmInput
+  private bench?: Workbench
   private touch!: FarmTouch
   private sites!: FarmSites
   private workFlow!: FarmWorkFlow
@@ -250,6 +253,7 @@ export class FarmScene extends Phaser.Scene {
   private forgetLastRun(): void {
     this.mover = undefined
     this.syncEdit = undefined
+    this.bench = undefined
     this.waitingAtGate = false
     this.interior = undefined
     this.session = undefined
@@ -832,6 +836,7 @@ export class FarmScene extends Phaser.Scene {
       session.on('answered', (command, outcome) => {
         if (command.type !== 'construir' || !command.position || outcome.refusal) return
         const cost = PLACED_BUILDS[command.what].reis
+        if (!cost) return
         const from = this.ui.hud.coinCentre()
         const at = tileToWorld(command.position.x, command.position.y, vec2())
         showShopPayment(this, cost, from.x)
@@ -958,6 +963,10 @@ export class FarmScene extends Phaser.Scene {
         siteJob = visibleJob
         siteLayout = layout
         syncBuildSite(this.map, pieceImages, visibleJob, shadows, this.look.occlusion)
+        if (session.canWork && !this.bench) {
+          const bench = pieceImages.find((i) => i.name === WORKBENCH_FRAME)
+          if (bench) this.bench = new Workbench(this, session, this.ui, this.space, bench)
+        }
         // Retire the progress bar and builder in the very frame the scaffold comes down.
         this.repairPieces?.sync()
       }
@@ -1027,6 +1036,7 @@ export class FarmScene extends Phaser.Scene {
         })
       : undefined
     this.touch = new FarmTouch({
+      bench: () => this.bench,
       decorate: (id) => {
         this.bubbles.close()
         this.decorations?.use(id, (x, y, arrive) => this.walkTo(x, y, arrive))
@@ -1208,6 +1218,7 @@ export class FarmScene extends Phaser.Scene {
   /** Pause normal play while disconnected or a farm edit is in progress. */
   private get playBlocked(): boolean {
     return (
+      this.bench?.open ||
       this.interior?.busy ||
       this.repairPieces?.site?.busy ||
       this.waitingAtGate ||
@@ -1280,6 +1291,7 @@ export class FarmScene extends Phaser.Scene {
   private step(deltaMs: number): void {
     this.repairPieces?.site?.update(deltaMs)
     this.syncEdit?.()
+    this.bench?.update(!!this.mover?.active || this.currentArea !== MAP_ID.farm)
     this.mover?.update(deltaMs, this.connection?.blocksPlay ?? false)
     const paused = this.playBlocked
     this.work.update(deltaMs, paused)

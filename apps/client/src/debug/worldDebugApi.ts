@@ -58,6 +58,7 @@ export interface WorldDebugApi {
   fishingGear(): { rod: string; bait?: string } | null
   bagItem(index: number): string | undefined
   bagButtonOnPage(): ScreenPoint | null
+  bagActionLabel(): string | null
   bagActionOnPage(): ScreenPoint | null
   bagQuickOnPage(): ScreenPoint | null
   bagQuantityOnPage(part: 'minus' | 'value' | 'plus'): ScreenPoint | null
@@ -189,6 +190,7 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
       const at = source.orderDeliverButton?.(index)
       return at ? screenToPage(game, at) : null
     },
+    bagActionLabel: () => source.bagPanel?.actionLabel() ?? null,
     bagActionOnPage: () => {
       const p = source.bagPanel?.actionCentre()
       return p ? screenToPage(game, p) : null

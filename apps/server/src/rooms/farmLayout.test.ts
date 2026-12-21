@@ -12,7 +12,14 @@ import {
   checkGardenPlacement,
   INVENTORY,
   BUILD_ID,
+  cellsOfPiece,
+  INTERIOR_MAP,
+  pieceOf,
+  HOUR_MS,
   buildCandidate,
+  hasWorkbench,
+  WORKBENCH_FRAME,
+  MACHINE_IDS,
   confirmBuild,
   settleBuilds,
   addItem,
@@ -85,6 +92,62 @@ function groundOf(farm: ReturnType<typeof farmOn>): CollisionGrid {
 const OPEN_SPOT: Vec2 = { x: 23, y: 32.5 }
 
 describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
+  it('builds one workbench for materials alone and enables it only after four working hours', () => {
+    const farm = farmOn(file)
+    const { doc } = farm
+    const at = { x: 14.5, y: 26.5 }
+    doc.wallet.reis = 0
+    doc.progress.level = 21
+    doc.buildPlan = BUILD_ID.workbench
+    addItem(doc.inventory, 'lenha', 60)
+    addItem(doc.inventory, 'pedra', 39)
+    expect(confirmBuild(farm, BUILD_ID.workbench, at)).toBe(FARM_REFUSAL.locked)
+    doc.progress.level = 22
+    expect(confirmBuild(farm, BUILD_ID.workbench, at)).toBe(FARM_REFUSAL.notEnoughItems)
+    addItem(doc.inventory, 'pedra', 1)
+    expect(confirmBuild(farm, BUILD_ID.workbench, at)).toBeNull()
+    expect(countOf(doc.inventory, 'lenha')).toBe(0)
+    expect(countOf(doc.inventory, 'pedra')).toBe(0)
+    expect(doc.wallet.reis).toBe(0)
+    expect(doc.layout.placed[0]?.frame).toBe(WORKBENCH_FRAME)
+    expect(hasWorkbench(doc)).toBe(false)
+    expect(doc.builds[0]!.readyAt - farm.now).toBe(4 * HOUR_MS)
+    settleBuilds(doc, doc.builds[0]!.readyAt)
+    expect(hasWorkbench(doc)).toBe(true)
+    const map = withLayout(farm.wilds.map!, doc.layout)
+    const craft = { type: FARM_COMMAND.construirMaquina, machine: 'moedor' } as const
+    expect(parsePlayerCommand(craft)).toEqual(craft)
+    expect(parsePlayerCommand({ ...craft, machine: 'constructor' })).toBeNull()
+    for (const cmd of [craft, { type: FARM_COMMAND.pegarMaquina } as const]) {
+      expect(checkPlace(map, at, cmd)).toBeNull()
+      expect(checkPlace(map, { x: 0, y: 0 }, cmd)).toBe(PLACE_REFUSAL.tooFar)
+    }
+    expect(storeDecoration(farm, doc.layout.placed[0]!.id)).toBe(FARM_REFUSAL.notMovable)
+    expect(buildCandidate(farm, BUILD_ID.workbench, OPEN_SPOT).refusal).toBe(FARM_REFUSAL.spotTaken)
+  })
+  it.each(MACHINE_IDS)('places a crafted %s, blocks overlap and returns one to the bag', (id) => {
+    const farm = farmOn(file)
+    const { doc } = farm
+    const first = doc.layout.nextPlacedId
+    const command = { type: 'colocar', decoration: id, position: OPEN_SPOT }
+    expect(parsePlayerCommand(command)).toEqual(command)
+    addItem(doc.inventory, id, 2)
+    expect(placeDecoration(farm, id, OPEN_SPOT)).toBeNull()
+    const map = farm.wilds.map!
+    const machine = pieceOf(map, doc.layout, { placed: first })!
+    expect(machine.footprint.length).toBeGreaterThan(0)
+    expect(cellsOfPiece(machine)).toHaveLength(1)
+    // A machine is local to one map even where an interior and the yard share tile coordinates.
+    const inside = { ...doc.layout, placed: [{ ...doc.layout.placed[0]!, map: INTERIOR_MAP.house }] }
+    expect(pieceOf(map, inside, { placed: first })).toBeUndefined()
+    expect(pieceOf(map, inside, { placed: first }, INTERIOR_MAP.house)).toEqual(machine)
+    expect(placeDecoration(farm, id, OPEN_SPOT)).toBe(FARM_REFUSAL.spotTaken)
+    expect(countOf(doc.inventory, id)).toBe(1)
+    expect(movePiece(farm, { placed: first }, { x: 14.5, y: 26.5 })).toBeNull()
+    expect(storeDecoration(farm, first)).toBeNull()
+    expect(storeDecoration(farm, first)).toBe(FARM_REFUSAL.notMovable)
+    expect(countOf(doc.inventory, id)).toBe(2)
+  })
   it('reserves the whole barn during work, then expands in place only where the larger footprint fits', () => {
     const farm = farmOn(file)
     const { doc } = farm

@@ -56,6 +56,16 @@ describe('createPlayerDoc', () => {
 })
 
 describe('upgradePlayerDoc', () => {
+  it('starts an existing farm with an empty bench and preserves learned recipes and crafts across reload', () => {
+    const doc = playedDoc()
+    const old: Record<string, unknown> = { ...doc, v: 31 }
+    delete old.bench
+    delete old.recipes
+    expect(upgradePlayerDoc(old)).toEqual(doc)
+    doc.recipes = ['moedor']
+    doc.bench = { machine: 'moedor', startedAt: 1, readyAt: 7200001 }
+    expect(upgradePlayerDoc(JSON.parse(JSON.stringify(doc)))).toEqual(doc)
+  })
   it('loads a v30 farm without a pending construction plan', () => {
     const doc = playedDoc()
     const old: Record<string, unknown> = { ...doc, v: 30 }

@@ -1,3 +1,5 @@
+import { BUILD_ID } from '../constants/builds'
+import { WORKBENCH_FRAME } from '../constants/machines'
 import { hasJobRunning, startBuild } from '../builds/builds'
 import { isBarnBuildId } from '../constants/barn'
 import { PLACED_BUILDS, type PlacedBuildId } from '../constants/construction'
@@ -15,7 +17,14 @@ export function checkPlacedBuild(doc: PlayerDoc, what: PlacedBuildId): FarmRefus
   if (doc.progress.level < row.nivel) return FARM_REFUSAL.locked
   if (hasJobRunning(doc)) return FARM_REFUSAL.workBusy
   const current = isBarnBuildId(what) ? doc.barn.size : doc.coop.size
-  if (row.from === null ? doc.coop.silo.built : current !== row.from) return FARM_REFUSAL.locked
+  if (
+    what === BUILD_ID.workbench
+      ? doc.layout.placed.some((p) => p.frame === WORKBENCH_FRAME)
+      : row.from === null
+        ? doc.coop.silo.built
+        : current !== row.from
+  )
+    return FARM_REFUSAL.locked
   if (doc.wallet.reis < row.reis) return FARM_REFUSAL.notEnoughMoney
   for (const [id, qty] of Object.entries(row.materials)) {
     if (countOf(doc.inventory, id) < qty) return FARM_REFUSAL.notEnoughItems

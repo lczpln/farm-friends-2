@@ -1,4 +1,13 @@
-import { isBarnBuildId, BUILD_ID, BUILD_HOURS, PLACED_BUILDS, countOf, type PlacedBuildId } from '@ff2/shared'
+import { levelLock } from '../ui/bag/shopModel'
+import {
+  hasWorkbench,
+  isBarnBuildId,
+  BUILD_ID,
+  BUILD_HOURS,
+  PLACED_BUILDS,
+  countOf,
+  type PlacedBuildId,
+} from '@ff2/shared'
 import type { PlayerDoc, RepairId } from '@ff2/shared'
 import {
   CARPENTRY_TAB_ICON,
@@ -94,12 +103,15 @@ export function repairView(
     if (next) jobs.set('desbloqueio-galinheiro', next)
     if (!doc.coop.silo.built) jobs.set('desbloqueio-silo', BUILD_ID.silo)
     if (barn) jobs.set('desbloqueio-celeiro', barn)
+    if (!hasWorkbench(doc)) jobs.set('desbloqueio-bancada', BUILD_ID.workbench)
     return Array.from(jobs, ([itemId, what]) => ({
       itemId,
       qty: 0,
       quality: 0,
       label: '',
-      locked: doc.progress.level < PLACED_BUILDS[what].nivel,
+      ...(what === BUILD_ID.workbench
+        ? levelLock(doc.progress.level < PLACED_BUILDS[what].nivel, 'Pra construir máquinas')
+        : { locked: doc.progress.level < PLACED_BUILDS[what].nivel }),
     }))
   }
   const byIcon = new Map<string, CarpentryRow>()
@@ -127,6 +139,7 @@ export function repairView(
     ],
     nameOf: (entry) => {
       const what = jobs.get(entry.itemId)
+      if (what === BUILD_ID.workbench) return 'Bancada'
       if (isBarnBuildId(what)) return 'Celeiro · ' + what.split('-')[1] + ' baias'
       if (what) return what === BUILD_ID.silo ? 'Silo' : 'Galinheiro · ' + what.split('-')[1] + ' galinhas'
       const row = rowOf(entry)
@@ -152,11 +165,13 @@ export function repairView(
           { icon },
           { text: formatReis(n), warn: countOf(doc.inventory, icon) < n },
         ]),
-        [
-          { text: formatReis(reis), warn: doc.wallet.reis < reis },
-          { icon: COIN_ICON },
-          '· ' + BUILD_HOURS[what] + ' h',
-        ],
+        reis === 0
+          ? [BUILD_HOURS[what] + ' h']
+          : [
+              { text: formatReis(reis), warn: doc.wallet.reis < reis },
+              { icon: COIN_ICON },
+              '· ' + BUILD_HOURS[what] + ' h',
+            ],
         ['CONFIRME NA FAZENDA'],
       ]
     },

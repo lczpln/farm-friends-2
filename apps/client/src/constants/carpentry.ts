@@ -32,6 +32,7 @@ export const SCAFFOLD: Record<PlacedBuildId, string> = {
   [BUILD_ID.barn4]: 'andaime_4x3',
   [BUILD_ID.barn8]: 'andaime_5x4',
   [BUILD_ID.barn12]: 'andaime_6x5',
+  [BUILD_ID.workbench]: 'andaime_2x1',
   [BUILD_ID.silo]: 'andaime_2x2',
 }
 

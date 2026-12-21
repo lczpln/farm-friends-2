@@ -10,7 +10,7 @@ import {
   checkPlacedBuild,
   decorationCandidate,
   placedMapPiece,
-  type DecorationId,
+  type PlaceableId,
   isMovablePiece,
   pieceOf,
   PLACED_PIECE_FIRST_ID,
@@ -70,7 +70,7 @@ interface Move {
   site?: ReturnType<typeof buildingSite>
   build?: PlacedBuildId
   fixed?: boolean
-  decoration?: DecorationId
+  decoration?: PlaceableId
   piece: MapPiece
   image: Phaser.GameObjects.Image | Phaser.GameObjects.Container
   landGarden?: () => void
@@ -169,7 +169,7 @@ export class MovePiece {
     audio.play(SOUND.pieceLift)
   }
 
-  place(decoration: DecorationId, point: Vec2) {
+  place(decoration: PlaceableId, point: Vec2) {
     const { session, shadows, walker, audio, map } = this.p
     if (this.active || !session.canWork || !this.p.lift()) return
     walker.stopFollowing()

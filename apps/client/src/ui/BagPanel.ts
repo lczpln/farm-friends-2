@@ -377,6 +377,9 @@ export class BagPanel {
   selectedEntry() {
     return this.isOpen ? this.entries[this.selected] : undefined
   }
+  actionLabel() {
+    return this.isOpen ? (this.currentAction()?.label ?? null) : null
+  }
   actionCentre() {
     return this.sheet.isSettled ? this.controls.centre('act') : null
   }

@@ -1,3 +1,4 @@
+import type { MachineId } from '../constants/machines'
 import type { FishingGearRefusal } from '../fishing/gear'
 import type { PlaceRefusal } from '../commands/placeRules'
 import type { DonationAmount } from '../constants/donation'
@@ -115,6 +116,8 @@ export const VILLAGE_MSG = {
   orders: 'orders',
   /** client -> server: take a tool up one tier at Dona Cida's forge by day (#170). */
   forgeUpgrade: 'forge-upgrade',
+  comprarReceita: 'comprarReceita',
+  recipeResult: 'recipe-result',
   /** client -> server: order a tool's next tier on the board at the forge door, any hour (#171); Danilo brings it. */
   forgeOrder: 'forge-order',
   /** server -> client: the doc after the upgrade or the order, or why not. */
@@ -242,6 +245,15 @@ export interface GoldenBookReply {
   own: { place: number; tier: number } | null
   /** Lines in the whole book. */
   total: number
+}
+
+export interface BuyRecipeRequest {
+  machine: MachineId
+}
+export interface RecipeResultReply extends BuyRecipeRequest {
+  doc: PlayerDoc
+  serverTime: number
+  refusal?: ForgeRefusal
 }
 
 /** Sent as both `forgeUpgrade` and `forgeOrder`. */

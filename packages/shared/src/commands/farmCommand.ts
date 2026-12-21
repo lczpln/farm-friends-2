@@ -1,4 +1,5 @@
-import { isDecorationId, type DecorationId } from '../decoration/catalogue'
+import { isMachineId, type MachineId } from '../constants/machines'
+import { isPlaceableId, type PlaceableId } from '../layout/decoration'
 import { isPlacedBuildId, type PlacedBuildId } from '../constants/construction'
 import { MAX_FIGHT_MS } from '../fishing/rhythm'
 import type { EpochMs, WildPlace } from '../player/PlayerDoc'
@@ -60,6 +61,8 @@ export const FARM_COMMAND = {
   guardarIguais: 'guardarIguais',
   /** Moves a piece of the owner's farm to another spot (#257, edit mode). */
   mover: 'mover',
+  construirMaquina: 'construirMaquina',
+  pegarMaquina: 'pegarMaquina',
   construir: 'construir',
   colocar: 'colocar',
   guardar: 'guardar',
@@ -260,8 +263,10 @@ export type PlayerCommand =
   | MilkCommand
   | MoveCommand
   | { type: typeof FARM_COMMAND.readBuild; startedAt: number }
+  | { type: typeof FARM_COMMAND.construirMaquina; machine: MachineId }
+  | { type: typeof FARM_COMMAND.pegarMaquina }
   | { type: typeof FARM_COMMAND.construir; what: PlacedBuildId; position: MoveCommand['position'] | null }
-  | { type: typeof FARM_COMMAND.colocar; decoration: DecorationId; position: MoveCommand['position'] }
+  | { type: typeof FARM_COMMAND.colocar; decoration: PlaceableId; position: MoveCommand['position'] }
   | { type: typeof FARM_COMMAND.guardar; placed: number }
   | StoreInSiloCommand
   | ReadLetterCommand
@@ -343,6 +348,9 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
       return isPieceId(raw.pieceId) ? { type: raw.type, pieceId: raw.pieceId } : null
     case FARM_COMMAND.plantTree:
       return isCell(raw.u) && isCell(raw.v) ? { type: raw.type, u: raw.u, v: raw.v } : null
+    case FARM_COMMAND.construirMaquina:
+      return isMachineId(raw.machine) ? { type: raw.type, machine: raw.machine } : null
+    case FARM_COMMAND.pegarMaquina:
     case FARM_COMMAND.deitar:
     case FARM_COMMAND.acordar:
     case FARM_COMMAND.readNote:
@@ -372,9 +380,7 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     }
     case FARM_COMMAND.colocar: {
       const position = parsePosition(raw.position)
-      return isDecorationId(raw.decoration) && position
-        ? { type: raw.type, decoration: raw.decoration, position }
-        : null
+      return isPlaceableId(raw.decoration) && position ? { type: raw.type, decoration: raw.decoration, position } : null
     }
     case FARM_COMMAND.guardar:
       return isWhole(raw.placed, PLACED_PIECE_FIRST_ID, MAX_PLACED_ID) ? { type: raw.type, placed: raw.placed } : null

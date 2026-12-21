@@ -1,4 +1,4 @@
-import type { Vec2 } from '@ff2/shared'
+import type { MachineId, Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { ActionId } from '../constants/interaction'
 
@@ -33,6 +33,7 @@ export interface BubbleOption {
   action: ActionId
   /** Atelier icon id shown on the bubble. */
   iconId: string
+  machine?: MachineId
   seedId?: string
   count?: number
   /** Shown greyed out: a tap shakes it and chooses nothing (Plantar with no seed in the bag, #312). */
@@ -61,6 +62,7 @@ export interface ChosenAction {
   action: ActionId
   tile: Vec2
   /** The seed picked in the planting arc. */
+  machine?: MachineId
   seedId?: string
   /** The floor picked in the cart's arc (#184). */
   stop?: number

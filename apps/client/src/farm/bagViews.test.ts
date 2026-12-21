@@ -34,25 +34,29 @@ describe('Decoração in the Bolsa (#280)', () => {
       doc.inventory.pop()
     }
   })
-  it('enables Colocar only when the owner has returned to the farm', () => {
-    const doc = createPlayerDoc({
-      id: 'owner',
-      look: defaultStarterLook('mulher'),
-      farm: { name: 'Sítio', biome: 'campo', world: { x: 0, y: 0 } },
-      spawn: { mapId: 'farm', x: 1, y: 1 },
-      now: Date.UTC(2026, 3, 20),
-    })
-    addItem(doc.inventory, 'canteiro-de-margaridas', 1)
-    const entry = stackEntries(doc.inventory).find((item) => item.itemId === 'canteiro-de-margaridas')!
-    const bag = createBagView(doc, undefined, undefined, () => ({ label: 'Colocar', run: () => {} }))
-    for (const area of ['trilha', 'vila', 'casa-quarto'] as const) {
-      doc.location.mapId = area
-      expect(bag.actionOf?.(entry)).toMatchObject({ locked: true, disabled: true })
-    }
-    doc.location.mapId = 'farm'
-    expect(bag.actionOf?.(entry)?.run).toBeTypeOf('function')
-    expect(createBagView(doc).actionOf?.(entry)).toMatchObject({ locked: true, disabled: true })
-  })
+  it.each(['canteiro-de-margaridas', 'moedor', 'prensa'])(
+    'enables Colocar for %s only when the owner has returned to the farm',
+    (id) => {
+      const doc = createPlayerDoc({
+        id: 'owner',
+        look: defaultStarterLook('mulher'),
+        farm: { name: 'Sítio', biome: 'campo', world: { x: 0, y: 0 } },
+        spawn: { mapId: 'farm', x: 1, y: 1 },
+        now: Date.UTC(2026, 3, 20),
+      })
+      addItem(doc.inventory, id, 1)
+      const entry = stackEntries(doc.inventory).find((item) => item.itemId === id)!
+      expect(isSellable(entry)).toBe(false)
+      const bag = createBagView(doc, undefined, undefined, () => ({ label: 'Colocar', run: () => {} }))
+      for (const area of ['trilha', 'vila', 'casa-quarto'] as const) {
+        doc.location.mapId = area
+        expect(bag.actionOf?.(entry)).toMatchObject({ locked: true, disabled: true })
+      }
+      doc.location.mapId = 'farm'
+      expect(bag.actionOf?.(entry)?.run).toBeTypeOf('function')
+      expect(createBagView(doc).actionOf?.(entry)).toMatchObject({ locked: true, disabled: true })
+    },
+  )
   it('describes all effects in the receipt font and retains complete names', () => {
     for (const piece of DECORATION) {
       if (piece.effects.length) expect(decorationWords(piece)).not.toBe(DECORATION_TEXT.plain)
