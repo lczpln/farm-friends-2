@@ -30,6 +30,7 @@ export const OCCLUDED_FOLIAGE_ALPHA = 0.45
 /** Pieces (atlas frames) that fade as foliage. */
 export const FOLIAGE_PIECES: ReadonlySet<string> = new Set([
   'arvore',
+  'arvore_cipos',
   'pinheiro',
   'arbusto',
   'laranjeira',

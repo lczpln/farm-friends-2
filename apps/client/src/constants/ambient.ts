@@ -9,6 +9,7 @@ import { atDensity } from '@ff2/shared'
 /** Trees that drop leaves (map piece names); pines keep their needles. */
 export const LEAF_TREES: ReadonlySet<string> = new Set([
   'arvore',
+  'arvore_cipos',
   'arvore_larga',
   'arvore_alta',
   'laranjeira',

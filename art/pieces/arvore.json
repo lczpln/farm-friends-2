@@ -103,6 +103,18 @@
     "dome": 2,
     "jitter": 0.5
    }
+  },
+  "cipo": {
+   "material": "plain",
+   "values": {
+    "color": "@folha-2"
+   }
+  },
+  "folha": {
+   "material": "plain",
+   "values": {
+    "color": "@folha+1"
+   }
   }
  },
  "polish": {
@@ -159,6 +171,11 @@
      "offsetX": 2,
      "offsetY": -2
     }
+   }
+  },
+  "Cipos": {
+   "glb": {
+    "file": "models/arvore-cipos.glb"
    }
   }
  }

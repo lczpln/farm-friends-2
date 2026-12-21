@@ -1,7 +1,7 @@
 """Trees and bushes: a bark trunk with limbs into a crown of leaf clumps. Art units (density 1), Blender axes.
 
 Pick one with an argument after the script: `mlab blender arvores.py arvore --out arvore.glb`
-(arvore, arvore-larga, arvore-alta, arvore-pequena, arvore-muda, pinheiro, arbusto, arvore-caida).
+(arvore, arvore-larga, arvore-cipos, arvore-alta, arvore-pequena, arvore-muda, pinheiro, arbusto, arvore-caida).
 arvore-caida is the big arvore blown down by a storm: lying on the grass toward the front, its root plate standing up.
 Bark is slot "casca"; every clump of leaves is its own slot ("copa-1", "copa-2"...), so the piece draws a line where
 two clumps meet and the wind can move each one on its own.
@@ -59,6 +59,16 @@ TREES = {
         "clumps": tufts(19, [(0, 4, 58, "L"), (-17, 2, 53, "L"), (17, 1, 54, "L"),
                              (-31, 0, 48, "M"), (31, -1, 49, "M"), (-2, 12, 66, "M"),
                              (-42, -3, 43, "S"), (42, -4, 44, "S"), (-22, -11, 45, "S"), (8, 6, 70, "S")]),
+        "limbs": [(19, 1), (21, 2), (18, 3), (20, 4), (16, 6), (17, 7), (15, 8)],
+        "roots": 3,
+    },
+    "arvore-cipos": {
+        "seed": 2,
+        "trunk": (6.4, 3.8, 26.0, (0.0, 0.0)),
+        "clumps": tufts(19, [(-7, 4, 64, "L"), (-23, 1, 57, "L"), (15, 1, 57, "L"),
+                             (-35, 0, 52, "M"), (33, 0, 49, "L"), (-17, 10, 72, "M"),
+                             (-45, -3, 45, "S"), (46, -3, 45, "S"), (-16, -12, 46, "S"),
+                             (25, -10, 48, "M"), (5, -10, 54, "M")]),
         "limbs": [(19, 1), (21, 2), (18, 3), (20, 4), (16, 6), (17, 7), (15, 8)],
         "roots": 3,
     },
@@ -297,4 +307,13 @@ if __name__ == "__main__":  # frutiferas.py and madeira.py import the helpers ab
         topple(TREES["arvore"]["trunk"][0])
     else:
         tree(name, bark)
+    if name == "arvore-cipos":
+        rng = random.Random(12)
+        for side, end in [(-1, 10), (1, 15)]:
+            stem = [(1.25, (side * (33 + 2 * math.sin(z / 4)), -9, z)) for z in range(end, 52, 3)]
+            tube(f"cipo{side}", stem, material("cipo", (0.2, 0.3, 0.1)), rng)
+            for k, (_, (x, y, z)) in enumerate(stem[:10:2]):
+                dx = 2.6 if k % 2 else -2.6
+                clump(f"folha{side}.{k}", (x + dx, y, z), (3.5, 1.9, 2.3), rng,
+                      material("folha", (0.4, 0.5, 0.2)))
     export(f"{name}.glb")

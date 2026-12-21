@@ -36,9 +36,9 @@ describe('Mover on an owner farm', () => {
     const interactions = new Interactions(map, [image], ACTION.travel, 0, owner)
     return interactions.at(position, [image]).actions
   }
-  it('offers an axe for a harvestable pine but never for the same frame in the biome scenery', () => {
-    expect(actions('pinheiro')).toContain(ACTION.chop)
-    expect(actions('pinheiro', true, 1, true)).toEqual([ACTION.walk])
+  it.each(['pinheiro', 'arvore', 'arvore_larga'])('offers an axe for %s only outside the biome scenery', (frame) => {
+    expect(actions(frame)).toContain(ACTION.chop)
+    expect(actions(frame, true, 1, true)).toEqual([ACTION.walk])
   })
   it('appends Mover only to the owner’s map and placed pieces', () => {
     for (const frame of MOVABLE_FRAMES) {

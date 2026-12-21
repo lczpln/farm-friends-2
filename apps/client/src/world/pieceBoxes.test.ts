@@ -1,8 +1,18 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { COVERING_BOXES, FARM_MAP_FILES, GROWING_BOXES, loadTiledMap, type PieceBox, type TiledMap } from '@ff2/shared'
+import {
+  COVERING_BOXES,
+  FARM_MAP_FILE,
+  FARM_MAP_FILES,
+  GROWING_BOXES,
+  loadTiledMap,
+  type PieceBox,
+  type TiledMap,
+} from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
+import { pieceArtFrame } from './pieceName'
+import { PIECE_LOOPS } from '../constants/motion'
 
 interface AtlasFrame {
   sourceSize: { w: number; h: number }
@@ -45,4 +55,19 @@ describe('piece pictures the growth rules use (#147)', () => {
       }
     }
   })
+})
+
+it.each(FARM_MAP_FILES)('reserves the hanging vines for fixed Mata trees (%s)', (file) => {
+  const tiled = JSON.parse(readFileSync(join(here, `../../../../maps/${file}.tmj`), 'utf8')) as TiledMap
+  const pieces = loadTiledMap(tiled).pieces
+  const changed = pieces.filter((p) => pieceArtFrame(p) !== p.piece)
+  const trees = pieces.filter((p) => p.scenery && p.piece.startsWith('arvore'))
+  expect(changed).toEqual(file === FARM_MAP_FILE.forest ? trees : [])
+  if (file === FARM_MAP_FILE.forest) expect(changed.length).toBeGreaterThan(0)
+  for (const piece of changed) {
+    const frame = pieceArtFrame(piece)
+    expect(frames[frame]).toBeDefined()
+    expect(frames[`${frame}_sombra`]).toBeDefined()
+    expect(frames[`${PIECE_LOOPS[frame]} 0`]).toBeDefined()
+  }
 })
