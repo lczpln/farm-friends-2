@@ -1,0 +1,60 @@
+{
+ "id": "cachorro-latido",
+ "label": "Cachorro caramelo",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "legend": {
+   "H": "@palha+1",
+   "L": "@palha",
+   "A": "@palha-1",
+   "M": "@palha-2",
+   "D": "@palha-3",
+   "E": "@palha-4",
+   "R": "@fruta+1",
+   "P": "@fruta+2",
+   "K": "@contorno",
+   "C": "@contorno",
+   "W": "@algodao+2",
+   "X": "@algodao",
+   "S": "@algodao-1"
+  },
+  "shade": false,
+  "rows": [
+   "................................",
+   "................................",
+   "........AAA.....................",
+   ".......ALLLAA...................",
+   "......ALLAAMM...................",
+   "......MAAMMMMD..................",
+   "......AHHHHLLLA.................",
+   ".....AHHHLLLLLLAA...............",
+   "....AHHLLLLLLLLLLAM.............",
+   "...AHAAAALLLLLAAAAM.............",
+   "..AHALLLAAALLAAAAMM.............",
+   "..AALLLAAAMAAAAAMMMXXX..........",
+   ".ALLAAAAMMMAAAKKKMMWWWWXXXX.....",
+   ".ALAAAAMMMMAAAKWKMMWWWWWWWWXKK..",
+   ".ALAAAAMMMMAAMKKKAXWWWWWWWWKKK..",
+   ".ALAAMMMMMDMMMKKKMXXWWWWWWXKKK..",
+   ".AAAAMMMMMDMMMMMMMXXXXXXXXXXKK..",
+   ".AAAAMMMMMDMMMMMMMSSSSSSSSSSS...",
+   "..MAAMMMMMDMMMMMMMXXKKKKKKKK....",
+   "..MAAAMMMDDAAMMMMMXXKKKKRRR.....",
+   "..MAAAMMMDDAAMMAMXXSXXRRRR......",
+   "..MAAAMMMDDAAMAM...XXSSSSS......",
+   "..MAAAAMMDDAMMAM......SSS.......",
+   "..MAAAAMMDDAMMMW................",
+   "...AAAMMDDAMMMWW................",
+   "...AAAMMMMMMMWWW................",
+   "....AAMMMMMMWWXX................",
+   "....AMMMMMMWWWXX................",
+   ".....MMMMMWWWXX.................",
+   "......MMWWWWXX..................",
+   "........WWWWX...................",
+   "................................"
+  ]
+ }
+}

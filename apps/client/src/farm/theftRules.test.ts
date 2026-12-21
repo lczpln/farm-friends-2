@@ -1,6 +1,6 @@
 import { cropById, type PlotView } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { canTakeFrom } from './theftRules'
+import { canTakeFrom, theftLosses } from './theftRules'
 
 const rabanete = cropById('rabanete')!
 const ripe = rabanete.stages[rabanete.stages.length - 1]!
@@ -26,4 +26,11 @@ describe("the visitor's Pegar bubble (#191)", () => {
     expect(canTakeFrom(capped, 2, 3)).toBe(true)
     expect(canTakeFrom(room({ cropId: '' }, false), 2, 3)).toBe(false)
   })
+})
+
+it('skips attempt-only saves and keeps grouped losses when Danilo visits', () => {
+  const attempt = { attempt: true as const, name: 'Lia', qty: 2 }
+  const loss = { name: 'Lia', itemId: 'rabanete', qty: 2 }
+  expect(theftLosses([attempt])).toEqual([])
+  expect(theftLosses([attempt, loss])).toEqual([loss])
 })
