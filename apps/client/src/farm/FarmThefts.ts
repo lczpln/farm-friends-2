@@ -7,7 +7,6 @@ import {
   tileToWorld,
   vec2,
   type Vec2,
-  type FarmRoomView,
   type PlotView,
   type TheftNotice,
 } from '@ff2/shared'
@@ -92,7 +91,7 @@ export class FarmThefts {
 
   /** Whether this visitor may offer 'Pegar' on (u, v) now. */
   canTake(u: number, v: number): boolean {
-    return !this.parts.owner && canTakeFrom(this.parts.room.state as Partial<FarmRoomView>, u, v)
+    return !this.parts.owner && canTakeFrom(this.parts.room.state, u, v)
   }
 
   /** Whether a bar is filling now (scripted checks). */

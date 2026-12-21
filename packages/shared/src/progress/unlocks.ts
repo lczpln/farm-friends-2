@@ -1,3 +1,4 @@
+import { THEFT } from '../constants/theft'
 import { DECORATION, isDecorationAtCarpentry, type DecorationId } from '../decoration'
 import type { EpochMs } from '../player/PlayerDoc'
 import { maxEnergyForLevel } from '../energy/energy'
@@ -10,6 +11,7 @@ import { CROPS } from '../items/crops'
  * gate's sign may now sell the fence's next step; `steps` counts the steps opened at once).
  */
 export type LevelUnlock =
+  | { kind: 'theft' }
   | { kind: 'seed'; seedId: string }
   | { kind: 'rod'; rodId: RodId }
   | { kind: 'bait'; baitId: string }
@@ -27,6 +29,7 @@ export function levelUnlocks(from: number, to: number, now?: EpochMs | ((level: 
     (crop) => ({ kind: 'seed', seedId: crop.seedId }),
   )
   const opens = (level: number) => level > 1 && level > from && level <= to
+  if (opens(THEFT.minLevel)) unlocks.push({ kind: 'theft' })
   for (const rod of RODS) {
     if (!rod.afterBeta && opens(rod.nivel)) unlocks.push({ kind: 'rod', rodId: rod.id })
   }

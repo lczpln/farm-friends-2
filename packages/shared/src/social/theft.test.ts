@@ -28,19 +28,20 @@ import {
   type StolenUnit,
 } from './theft'
 
-// Past the owner's first days (they are protected for NEWBIE_STEAL_PROTECTION_DAYS from T0).
 const T0 = Date.UTC(2026, 11, 6, 12)
 const LATER = T0 + 10 * DAY_MS
 const tileset = new GroundTileset(makeTestTilesetData(Object.values(GROUND_TERRAIN)))
 
 function player(id: string): PlayerDoc {
-  return createPlayerDoc({
+  const doc = createPlayerDoc({
     id,
     look: defaultStarterLook('mulher'),
     farm: { name: `Sítio ${id}`, biome: 'campo', world: { x: 0, y: 0 } },
     spawn: { mapId: 'farm', x: 1, y: 1 },
     now: T0,
   })
+  doc.progress.level = 8
+  return doc
 }
 
 /** The owner's farm with a ripe crop on (u, 1) for every crop given, watered all the way. */
@@ -107,10 +108,19 @@ describe('crop theft between friends (#191)', () => {
     expect(checkTheft({ ...ctx, now: LATER - DAY_MS }, player('ladra'), 0, 1)).toBe(THEFT_REFUSAL.notRipe)
   })
 
-  it('protects a player in their first days', () => {
-    const ctx = ripeFarm(['rabanete'], T0 + 2 * DAY_MS)
-    expect(checkTheft(ctx, player('ladra'), 0, 1)).toBe(THEFT_REFUSAL.newcomer)
-    expect(rob(ctx)).toBe(THEFT_REFUSAL.newcomer)
+  it('checks both levels with owner priority regardless of account age', () => {
+    const ctx = ripeFarm(['rabanete'])
+    const visitor = player('ladra')
+    ctx.doc.progress.level = 7
+    visitor.progress.level = 7
+    expect(checkTheft(ctx, visitor, 0, 1)).toBe(THEFT_REFUSAL.ownerLevel)
+    expect(rob(ctx)).toBe(THEFT_REFUSAL.ownerLevel)
+    ctx.doc.progress.level = 8
+    expect(checkTheft(ctx, visitor, 0, 1)).toBe(THEFT_REFUSAL.visitorLevel)
+    visitor.progress.level = 8
+    const today = ripeFarm(['rabanete'], T0 + DAY_MS)
+    Object.assign(today.doc.steal, { protectedUntil: LATER })
+    expect(checkTheft(today, visitor, 0, 1)).toBeNull()
   })
 
   it('holds the daily caps: suffered per owner, taken per thief, both new the next day', () => {

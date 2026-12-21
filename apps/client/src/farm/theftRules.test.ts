@@ -18,10 +18,12 @@ describe("the visitor's Pegar bubble (#191)", () => {
     expect(canTakeFrom(room({}), 2, 4)).toBe(false)
     expect(canTakeFrom(room({ stage: rabanete.stages[0]! }), 2, 3)).toBe(false)
     expect(canTakeFrom(room({ spare: false }), 2, 3)).toBe(false)
-    expect(canTakeFrom(room({}, false), 2, 3)).toBe(false)
   })
 
-  it('keeps the action available to explain the cooldown', () => {
-    expect(canTakeFrom({ ...room({}, false), theftLimit: true }, 2, 3)).toBe(true)
+  it('keeps the action available on protected and capped farms to explain the refusal', () => {
+    expect(canTakeFrom(room({}, false), 2, 3)).toBe(true)
+    const capped = { ...room({}, false), theftLimit: true }
+    expect(canTakeFrom(capped, 2, 3)).toBe(true)
+    expect(canTakeFrom(room({ cropId: '' }, false), 2, 3)).toBe(false)
   })
 })

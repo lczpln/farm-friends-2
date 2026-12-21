@@ -41,7 +41,7 @@ export function villageSection(): HTMLElement {
       bullets([
         VILLAGE.friends,
         VILLAGE.theft(facts.theft.takeSeconds, facts.theft.units),
-        VILLAGE.theftLimits(facts.theft.perThiefDay, facts.theft.perVictimDay, facts.theft.newbieDays),
+        VILLAGE.theftLimits(facts.theft.perThiefDay, facts.theft.perVictimDay, facts.theft.minLevel),
         VILLAGE.gifts(facts.giftsPerDay),
       ]),
     ),

@@ -250,7 +250,7 @@ export interface FarmRoomView {
   repairs: string
   /** Running Build as JSON, or "null" when no job is running (#447). */
   job: string
-  /** Friends may take from the owner's ripe plots now: past their first days and under the day's cap (#191). */
+  /** Friends may take from the owner's ripe plots now: at the required level and under the day's cap (#191). */
   robbable: boolean
   theftLimit?: boolean
   /** Session id to whether a marked visitor can still be caught. */

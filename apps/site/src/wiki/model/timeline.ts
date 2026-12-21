@@ -37,6 +37,8 @@ function levelUpUnlocks(level: number): Unlock[] {
     if (unlock.kind === 'seed') {
       const crop = CROPS.find((candidate) => candidate.seedId === unlock.seedId)
       if (crop) out.push({ icon: unlock.seedId, label: UNLOCK.seed(crop.name) })
+    } else if (unlock.kind === 'theft') {
+      out.push({ icon: 'mao-pegar', label: UNLOCK.theft })
     } else if (unlock.kind === 'energy') {
       out.push({ icon: 'energia', label: UNLOCK.energy(unlock.amount, maxEnergyForLevel(level)) })
     } else if (unlock.kind === 'plot') {

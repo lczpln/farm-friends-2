@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account'
-import { NEWBIE_STEAL_PROTECTION_DAYS, START_ENERGY_MAX, STARTING_REIS } from '../constants/player'
-import { DAY_MS } from '../constants/time'
+import { START_ENERGY_MAX, STARTING_REIS } from '../constants/player'
 import { createPlayerDoc } from './createPlayerDoc'
 import { PLAYER_DOC_VERSION } from './PlayerDoc'
 import { pescaConversionXp, upgradePlayerDoc } from './upgradePlayerDoc'
@@ -41,8 +40,8 @@ describe('createPlayerDoc', () => {
     expect(doc.reputation).toBe(0)
   })
 
-  it('protects a new player from stealing for their first days', () => {
-    expect(newDoc().steal.protectedUntil).toBe(NOW + NEWBIE_STEAL_PROTECTION_DAYS * DAY_MS)
+  it('leaves eligibility to the current level', () => {
+    expect(newDoc().steal).not.toHaveProperty('protectedUntil')
   })
 
   it("starts Tio Cedinho's tour at its first step", () => {

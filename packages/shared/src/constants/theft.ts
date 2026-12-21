@@ -3,6 +3,7 @@
  * can catch them in the act. Spice between friends that never speeds up the curve.
  */
 export const THEFT = {
+  minLevel: 8,
   /** How long the bar takes to fill over the plot (ms); moving or being caught breaks it. */
   takeMs: 3_000,
   catchTiles: 1.2,

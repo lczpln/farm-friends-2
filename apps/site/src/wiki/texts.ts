@@ -272,6 +272,7 @@ export const MINE = {
 } as const
 
 export const UNLOCK = {
+  theft: 'Roubo em visitas liberado',
   seed: (name: string): string => `Semente de ${name.toLowerCase()}`,
   energy: (amount: number, total: number): string => `+${amount} de energia (total ${total})`,
   garden: (cols: number, rows: number, plots: number): string => `Horta ${cols} × ${rows} (${plots} covas)`,
@@ -400,9 +401,9 @@ export const VILLAGE = {
   friends:
     'Amigo se pede pelo nome do personagem, e só vale quando o outro aceita. Visitar a fazenda de um amigo só deixa pescar e pegar.',
   theft: (take: number, units: number): string =>
-    `Pegar da plantação de amigo: segure ${take} segundos sem se mexer. Leva ${units} unidade da colheita pronta, e o dono pode te pegar no ato.`,
-  theftLimits: (thief: number, victim: number, days: number): string =>
-    `Cada um pega até ${thief} vezes por dia e sofre até ${victim}. Quem chegou agora fica protegido por ${days} dias.`,
+    `Toque na máscara e fique parado por ${take} segundos para pegar ${units} unidade da colheita pronta. O dono pode recuperar o último item até você sair da fazenda.`,
+  theftLimits: (thief: number, victim: number, level: number): string =>
+    `Cada um pega até ${thief} vezes por dia e sofre até ${victim}. O dono e a visita precisam estar no nível ${level} ou acima.`,
   gifts: (perDay: number): string =>
     `Presentes pra amigos: até ${perDay} por dia. O presente espera no correio até você abrir. Se a Bolsa estiver cheia, libere espaço e tente de novo.`,
   whoTitle: 'Quem é quem',

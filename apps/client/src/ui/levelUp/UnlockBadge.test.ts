@@ -34,6 +34,15 @@ it('reveals only shop items and preserves the grouped decoration in a multi-leve
   )
 })
 
+it('announces theft at level 8 using the mask', () => {
+  expect(levelUnlocks(7, 8).map(unlockLook)).toContainEqual({
+    iconId: 'mao-pegar',
+    name: 'Roubo em visitas liberado',
+    home: 'place',
+  })
+  expect(levelUnlocks(1, 7).some((u) => u.kind === 'theft')).toBe(false)
+})
+
 function badgeScene() {
   const sprite = () => ({
     visible: true,
