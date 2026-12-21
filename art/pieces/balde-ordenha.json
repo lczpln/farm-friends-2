@@ -1,0 +1,94 @@
+{
+ "id": "balde-ordenha",
+ "label": "Balde de leite",
+ "outline": {
+  "place": "outside"
+ },
+ "parts": [
+  {
+   "id": "balde",
+   "pixels": {
+    "shade": false,
+    "legend": {
+     "a": "@ferro+2",
+     "b": "@ferro+1",
+     "c": "@ferro",
+     "d": "@ferro-1",
+     "W": "@algodao+3",
+     "w": "@algodao+2",
+     "m": "@algodao+1",
+     "n": "@algodao",
+     "A": "@madeira+2",
+     "B": "@madeira+1",
+     "C": "@madeira",
+     "D": "@madeira-1",
+     "E": "@madeira-2",
+     "H": "@terra",
+     "X": "@tijolo",
+     "L": "@telhado"
+    },
+    "rows": [
+     "................................",
+     "................................",
+     "............aaabbbbcc...........",
+     "..........aa........cc..........",
+     "........aa............cc........",
+     ".......a................c.......",
+     "......a..................c......",
+     ".....a.....AAAAABBBBB.....c.....",
+     ".....a..AAAmwwwwwmmmnBBB..c.....",
+     "....a.AAwwwwwwwWWwwwwwmnCC.c....",
+     "....aABwWWWWwwwwwwwwwwwwnCCc....",
+     "....bABwwwwwwwwwwwwwwwwwmDCc....",
+     "....bBACmmwwwwwwwwwwwmmnCDCc....",
+     "....cbBBAAABBBBBBBBBBCCDDccd....",
+     "....caaabbbbbbbbccccccccdddd....",
+     ".....aaaaabbbbbbbbccccccddd.....",
+     ".....BABCBBCCXCCCCCXCDEEEED.....",
+     ".....BABCBBCXXCCCCXXCDEEEED.....",
+     ".....BABCBBCCXHHHHXCCDEEEED.....",
+     ".....BABCBBXXHHHHHHXXDEEEED.....",
+     ".....BABCBBCCCLHHLCBCDEEEED.....",
+     "......ABCBBCCHHHHHHCDEEEED......",
+     "......ABCBBCCHHHHHHCDEEEED......",
+     "......ABCBBCCCHLLHCCDEEEED......",
+     "......ABCBBCDCCHHCDCDEEEED......",
+     "......aaabbbbbbbcccccccddd......",
+     "......aaaabbbbbbbccccccddd......",
+     ".......BCBBBDCCCDCCCDDEED.......",
+     "........CBBBDCCCDCCCDDEE........",
+     "...........CCCCDDDDDD...........",
+     "................................",
+     "................................"
+    ]
+   }
+  }
+ ],
+ "presets": {
+  "vaca": {
+   "swap": {
+    "terra": "madeira",
+    "tijolo": "madeira",
+    "telhado": "madeira"
+   }
+  },
+  "cabra": {
+   "swap": {
+    "terra": "algodao",
+    "tijolo": "capacho",
+    "telhado": "contorno",
+    "ferro": "agua"
+   }
+  }
+ },
+ "accept": [
+  {
+   "axis": "tones",
+   "variants": [
+    "vaca",
+    "cabra"
+   ],
+   "why": "Esta peça serve apenas aos dois ícones de 32 px. Os poucos tons mantêm legíveis a borda do leite e a marca de cabra na Bolsa, como no balde de rega."
+  }
+ ]
+}

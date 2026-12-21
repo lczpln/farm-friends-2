@@ -1,0 +1,12 @@
+{
+ "id": "leite-vaca",
+ "label": "Leite de vaca",
+ "size": 32,
+ "outline": {
+  "place": "outside"
+ },
+ "from": {
+  "piece": "balde-ordenha",
+  "preset": "vaca"
+ }
+}

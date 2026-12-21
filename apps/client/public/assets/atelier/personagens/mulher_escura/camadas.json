@@ -592,6 +592,30 @@
     "up-left",
     "up-right"
    ]
+  },
+  {
+   "name": "ordenhar",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
   }
  ],
  "body": {

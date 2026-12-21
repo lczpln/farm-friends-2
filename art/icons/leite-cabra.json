@@ -1,0 +1,12 @@
+{
+ "id": "leite-cabra",
+ "label": "Leite de cabra",
+ "size": 32,
+ "outline": {
+  "place": "outside"
+ },
+ "from": {
+  "piece": "balde-ordenha",
+  "preset": "cabra"
+ }
+}

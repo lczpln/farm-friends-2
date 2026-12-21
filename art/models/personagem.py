@@ -1001,6 +1001,45 @@ def patricia(arm, bones):
     action(arm, "espirrar", 6, lambda t, frame: pose(arm, frame, poses[frame - 1]))
 
 
+
+# The low seat and the wooden milk pail are tools for this cycle only. Both stay
+# on the floor while the hands alternate. The hips have a fixed drop throughout.
+def milking(arm):
+    drop = 0.34
+
+    def prop(obj):
+        obj.data.transform(Matrix.Translation((0, 0, drop)))
+        bind(obj, arm, "hips")
+
+    wood = "banco-ordenha"
+    prop(disc("assento-ordenha", 0.41, 0.09, (0, 0.12, 0.30), wood))
+    for x in (-0.23, 0.23):
+        for y in (-0.10, 0.34):
+            prop(capsule("pe-ordenha", (x * 1.18, y * 1.18, 0.035), (x, y, 0.29), 0.046, 0.057, wood))
+    centre = -0.89
+    prop(capsule("balde", (0, centre, 0.01), (0, centre, 0.40), 0.20, 0.25, "balde", caps=False))
+    for z, radius in [(0.065, 0.218), (0.346, 0.255)]:
+        prop(disc("aro", radius, 0.047, (0, centre, z), "balde-aro"))
+    prop(disc("leite", 0.213, 0.025, (0, centre, 0.397), "balde-leite"))
+
+    def at(t, frame):
+        i = (frame - 1) % 6
+        pull = [0, 0.25, 1, 0, 0.25, 1][i]
+        v = {"free": 1, "lift": -drop, "spine": 19 + 4 * pull, "head": -5,
+             "twist": (1 if i < 3 else -1) * 5 * pull}
+        for side in ("l", "r"):
+            active = (side == "r") == (i < 3)
+            v[f"thigh.{side}"] = -88
+            v[f"shin.{side}"] = 83
+            v[f"arm.{side}"] = -67 + (23 * pull if active else 0)
+            v[f"fore.{side}"] = -32 + (12 * pull if active else 0)
+            v[f"army.{side}"] = 15 if side == "l" else -15
+        pose(arm, frame, v)
+        key_world(arm, "crease", (-180, 0, 0), frame)
+
+    action(arm, "ordenhar", 6, at)
+
+
 def build(name, b):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bones = bones_of(b)
@@ -1020,6 +1059,7 @@ def build(name, b):
         cycle(arm, cname, frames, keys)
     walk(arm)
     breathe(arm)
+    milking(arm)
     export_rigged(os.path.join(out_dir(), f"{name}.glb"))
 
 
