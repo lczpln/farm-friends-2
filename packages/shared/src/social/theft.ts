@@ -1,10 +1,11 @@
 import { THEFT } from '../constants/theft'
 import { addItem } from '../inventory/inventory'
-import { fitsInBagAtAnyQuality } from '../inventory/bag'
+import { fitsInBag, fitsInBagAtAnyQuality } from '../inventory/bag'
 import { cropById } from '../items/catalogue'
 import { checkRipe, FARM_REFUSAL, rollRipeQuality, unitsLeft, type FarmContext } from '../farming/plots'
 import { tileKey, type CropState, type DailyCount, type EpochMs, type PlayerDoc } from '../player/PlayerDoc'
-import { brazilDay } from '../time/brazilTime'
+import { DAY_MS } from '../constants/time'
+import { BRAZIL_UTC_OFFSET_MS, brazilDay } from '../time/brazilTime'
 
 /**
  * Crop theft between friends (#191). A visiting friend takes THEFT.units from a ripe plot: the owner always keeps at
@@ -22,6 +23,7 @@ export const THEFT_REFUSAL = {
   victimLimit: FARM_REFUSAL.theftVictimLimit,
   thiefLimit: FARM_REFUSAL.theftThiefLimit,
   busy: FARM_REFUSAL.theftBusy,
+  caught: FARM_REFUSAL.theftCaught,
   /** The thief's Bolsa has no room for the unit (#410): the owner's plot is not touched. */
   bagFull: FARM_REFUSAL.bagFull,
 } as const
@@ -69,6 +71,7 @@ export function canSpare(crop: CropState): boolean {
 
 /** Why `thief` may not take from the owner's plot (u, v) now, or null when they may. */
 export function checkTheft(owner: FarmContext, thief: PlayerDoc, u: number, v: number): TheftRefusal | null {
+  if (wasCaught(thief, owner.doc.id, owner.now)) return THEFT_REFUSAL.caught
   if (checkRipe(owner, u, v)) return THEFT_REFUSAL.notRipe
   if (!canSpare(owner.doc.tiles[tileKey(u, v)]!.crop!)) return THEFT_REFUSAL.nothingToSpare
   if (theftsLeft(thief, owner.now) === 0) return THEFT_REFUSAL.thiefLimit
@@ -107,10 +110,70 @@ export function robPlot(
   return { itemId: sheet.id, qty: THEFT.units, quality }
 }
 
-/** The thief's side: the unit lands in their bag and counts towards their day. */
-export function receiveStolen(thief: PlayerDoc, unit: StolenUnit, now: EpochMs): void {
-  addItem(thief.inventory, unit.itemId, unit.qty, unit.quality)
+function releaseLoot(thief: PlayerDoc): void {
+  const held = thief.steal.visit?.last
+  if (held) addItem(thief.inventory, held.itemId, held.qty, held.quality)
+}
+
+export function finishTheftVisit(thief: PlayerDoc): void {
+  releaseLoot(thief)
+  delete thief.steal.visit
+}
+
+/** Only the latest successful theft can be recovered. The quota applies at success, not at the gate. */
+export function receiveStolen(
+  thief: PlayerDoc,
+  unit: StolenUnit,
+  now: EpochMs,
+  u: number,
+  v: number,
+  reported: boolean,
+): void {
+  const visit = thief.steal.visit!
+  releaseLoot(thief)
+  visit.last = { ...unit, u, v, reported }
+  visit.caught = false
   countOne(thief.steal.takenToday, now)
+}
+
+/** Keep the harvest debited even when caught. Replanting or harvesting during a chase cannot duplicate the unit. */
+export function recoverStolen(owner: PlayerDoc, thief: PlayerDoc, name: string, now: EpochMs) {
+  const visit = thief.steal.visit
+  const held = visit?.last
+  if (!visit || visit.ownerId !== owner.id || visit.caught || !held) return
+  blockThefts(thief, owner.id, now)
+  if (!fitsInBag(owner, [held])) return { held, recovered: 'full' as const }
+  visit.caught = true
+  delete visit.last
+  const { itemId, quality, qty } = held
+  if (held.reported) {
+    const lines = owner.steal.robbed
+    const index = lines.findIndex((line) => !line.attempt && line.itemId === itemId && line.name === name)
+    if (index >= 0 && --lines[index]!.qty === 0) lines.splice(index, 1)
+  }
+  addItem(owner.inventory, itemId, qty, quality)
+  return { held, recovered: 'bag' as const }
+}
+
+export function wasCaught(thief: PlayerDoc, ownerId: string, now: EpochMs): boolean {
+  return thief.steal.caughtOn?.[ownerId] === brazilDay(now)
+}
+
+export function blockThefts(thief: PlayerDoc, ownerId: string, now: EpochMs): void {
+  const caught = (thief.steal.caughtOn ??= {})
+  const day = brazilDay(now)
+  for (const id of Object.keys(caught)) if (caught[id] !== day) delete caught[id]
+  caught[ownerId] = day
+}
+
+export function theftWait(now: EpochMs) {
+  return (brazilDay(now) + 1) * DAY_MS - BRAZIL_UTC_OFFSET_MS - now
+}
+
+export function noteDogAttempt(doc: PlayerDoc, name: string): void {
+  const line = doc.steal.robbed.find((entry) => entry.attempt && entry.name === name)
+  if (line) line.qty++
+  else doc.steal.robbed.push({ attempt: true, name, qty: 1 })
 }
 
 /** Danilo's note was read: its theft lines are gone. */
@@ -120,7 +183,7 @@ export function readTheftNote(doc: PlayerDoc): void {
 
 /** One line per thief and crop: a second theft of the same adds to its count. */
 function noteTheft(doc: PlayerDoc, name: string, itemId: string): void {
-  const line = doc.steal.robbed.find((note) => note.name === name && note.itemId === itemId)
+  const line = doc.steal.robbed.find((note) => !note.attempt && note.name === name && note.itemId === itemId)
   if (line) line.qty += THEFT.units
   else doc.steal.robbed.push({ name, itemId, qty: THEFT.units })
 }

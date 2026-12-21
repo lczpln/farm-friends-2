@@ -54,6 +54,8 @@ export const SOUND = {
   theftDone: 'roubo_ok',
   /** The owner caught the thief: the loot drops. */
   theftCaught: 'roubo_pego',
+  dogHappy: 'cachorro_feliz',
+  dogBark: 'cachorro_late',
   open: 'ui_abrir',
   close: 'ui_fechar',
   itemIn: 'item_pegar',

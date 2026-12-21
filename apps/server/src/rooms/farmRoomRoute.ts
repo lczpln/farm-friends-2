@@ -18,6 +18,7 @@ import {
   queueLetter,
   VILLAGE_NPC,
   gateSpawnOf,
+  finishTheftVisit,
   farmMapFileOf,
   FOOTPRINT_HALF_SIZE_TILES,
   FARM_ROOM_JOIN_PATH,
@@ -88,7 +89,17 @@ export function registerFarmRoomRoute(app: FastifyInstance, deps: FarmRoomRouteD
     const doc = deps.store.getPlayer(playerId)
     if (!doc) return reply.status(HTTP_STATUS.conflict).send({ error: FARM_ROOM_ERROR.noFarm })
 
-    const visit = typeof request.body?.visit === 'string' ? request.body.visit : ''
+    const pending = doc.steal.visit
+    // Closing the browser must not cash out a theft. Rejoin the same visit unless access was revoked.
+    if (
+      pending &&
+      (!deps.store.getPlayer(pending.ownerId) ||
+        (!deps.allowVisits && !(await deps.friends.areFriends(playerId, pending.ownerId))))
+    ) {
+      finishTheftVisit(doc)
+      deps.store.markPlayerDirty(playerId)
+    }
+    const visit = doc.steal.visit?.farm ?? (typeof request.body?.visit === 'string' ? request.body.visit : '')
     // Dev starts (Nível, purse, tools) apply before the mine start, so `?mina&nivel=22` mines as Nível 22 (#181).
     const startAs = request.body?.startAs
     if (!visit && startAs && deps.allowDevStart) {
@@ -156,7 +167,11 @@ export function registerFarmRoomRoute(app: FastifyInstance, deps: FarmRoomRouteD
 
     const profile = await deps.accounts.getProfile(playerId)
     const seat = await deps.rooms.seatIn(ownerId, { playerId, name: profile.characterName ?? '' })
-    return { seat, farmMap: farmMapFileOf(owner.farm.biome) } satisfies FarmSeatReply
+    return {
+      seat,
+      farmMap: farmMapFileOf(owner.farm.biome),
+      resumeVisit: doc.steal.visit?.farm,
+    } satisfies FarmSeatReply
   })
 }
 

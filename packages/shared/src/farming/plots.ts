@@ -80,6 +80,7 @@ export const FARM_REFUSAL = {
   theftThiefLimit: 'theft-thief-limit',
   /** The thief, or someone else on that plot, is already taking (#191). */
   theftBusy: 'theft-busy',
+  theftCaught: 'theft-caught',
   notSellable: 'not-sellable',
   notEnoughItems: 'not-enough-items',
   notEnoughMoney: 'not-enough-money',

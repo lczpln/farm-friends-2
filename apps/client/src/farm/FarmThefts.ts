@@ -1,13 +1,13 @@
 import Phaser from 'phaser'
 import {
   FARM_MSG,
+  itemInfo,
   THEFT_REFUSAL,
   THEFT_EVENT,
   tileToWorld,
   vec2,
-  worldToTile,
+  type Vec2,
   type FarmRoomView,
-  type PlayerDoc,
   type PlotView,
   type TheftNotice,
 } from '@ff2/shared'
@@ -17,7 +17,6 @@ import { SOUND } from '../constants/audio'
 import { DEPTH } from '../constants/depth'
 import { ICONS_KEY } from '../constants/entry'
 import {
-  CATCH_REACH_TILES,
   THEFT_BAR,
   THEFT_FEEL,
   THEFT_ICON,
@@ -31,12 +30,21 @@ import { iconFrame } from '../ui/icons'
 import type { ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { Toast } from '../ui/kit/Toast'
 import type { CropLayer } from './CropLayer'
+import { TheftChase, THEFT_FACE_HEIGHT } from './TheftChase'
+import { GuardDog } from './GuardDog'
 import { TheftBar } from './TheftBar'
 import { canTakeFrom } from './theftRules'
 
 type PlotMap = { get(key: string): PlotView | undefined }
 
 export interface FarmTheftsParts {
+  position: () => Vec2
+  walk: (x: number, y: number) => boolean
+  walking: () => boolean
+  clear: (a: Vec2, b: Vec2) => boolean
+  stop: () => void
+  blocked: () => boolean
+  doghouse: Phaser.GameObjects.Image | undefined
   scene: Phaser.Scene
   room: Room
   /** This screen is the owner's: they may catch thieves. */
@@ -61,15 +69,18 @@ interface ShownTheft {
 
 /**
  * Thefts between friends on the farm's screen (#191): every player there sees a friend's bar fill over a plot and hears
- * the tense loop; the thief sees the unit pop out and fly into their Bolsa with its stars; the owner taps the thief (or
- * the plot) to catch them, and the bar snaps while the crop drops back. The server decides; this only shows.
+ * the tense loop; the thief sees the unit pop out and fly into their Bolsa with its stars; the owner's tap starts a chase. Catching
+ * the thief interrupts the bar or recovers the latest completed unit. The server decides; this only shows.
  */
 export class FarmThefts {
   private readonly shown = new Map<string, ShownTheft>()
   private stopLoop: (() => void) | undefined
-  private readonly scratch = vec2()
+  readonly chase: TheftChase
 
+  private readonly dog?: GuardDog
   constructor(private readonly parts: FarmTheftsParts) {
+    this.chase = new TheftChase(parts)
+    if (parts.doghouse) this.dog = new GuardDog(parts.scene, parts.doghouse, parts.audio)
     onRoomMessage<TheftNotice>(parts.room, FARM_MSG.theft, (notice) => this.heard(notice))
     parts.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.destroy())
   }
@@ -80,8 +91,8 @@ export class FarmThefts {
   }
 
   /** Whether this visitor may offer 'Pegar' on (u, v) now. */
-  canTake(u: number, v: number, own: PlayerDoc, now: number): boolean {
-    return !this.parts.owner && canTakeFrom(this.parts.room.state as Partial<FarmRoomView>, u, v, own, now)
+  canTake(u: number, v: number): boolean {
+    return !this.parts.owner && canTakeFrom(this.parts.room.state as Partial<FarmRoomView>, u, v)
   }
 
   /** Whether a bar is filling now (scripted checks). */
@@ -89,25 +100,9 @@ export class FarmThefts {
     return this.shown.size
   }
 
-  /**
-   * The owner's tap (tiles): on a thief in the act, or on the plot they take from, it catches them. True when it did,
-   * so the tap opens nothing else.
-   */
-  catchAt(tile: { x: number; y: number }): boolean {
-    if (!this.parts.owner) return false
-    for (const [sessionId, theft] of this.shown) {
-      const foot = this.parts.footOf(sessionId)
-      const thief = foot ? worldToTile(foot.x, foot.y, this.scratch) : undefined
-      const nearThief = thief && Math.hypot(thief.x - tile.x, thief.y - tile.y) <= CATCH_REACH_TILES
-      const onPlot = Math.floor(tile.x) === theft.u && Math.floor(tile.y) === theft.v
-      if (!nearThief && !onPlot) continue
-      this.parts.room.send(FARM_MSG.catchThief, { sessionId })
-      return true
-    }
-    return false
-  }
-
   update(): void {
+    this.chase.update()
+    this.dog?.update((this.parts.room.state as { farmers?: Map<string, unknown> }).farmers?.size ?? 0)
     for (const theft of this.shown.values()) theft.bar.update()
   }
 
@@ -135,6 +130,10 @@ export class FarmThefts {
     this.take(notice.sessionId)?.bar.destroy()
     const itemId = this.cropOn(notice.u, notice.v)
     const bar = new TheftBar(this.parts.scene, this.barAt(notice), itemId || THEFT_ICON)
+    if (this.dog?.active) {
+      this.dog.warn(this.parts.footOf(notice.sessionId) ?? this.plotCentre(notice.u, notice.v))
+      if (this.parts.owner) this.parts.toast.show(THEFT_TEXT.dogAlert(notice.name), THEFT_ICON)
+    }
     this.shown.set(notice.sessionId, { bar, u: notice.u, v: notice.v, itemId })
     this.stopLoop ??= this.parts.audio.loop(SOUND.theftLoop)
   }
@@ -166,14 +165,35 @@ export class FarmThefts {
   /** Caught: the bar snaps, the crop that was coming out drops back onto the plant, and both sides are told. */
   private caught(notice: TheftNotice, mine: boolean): void {
     const theft = this.take(notice.sessionId)
+    this.chase.cancel(notice.sessionId)
     const { audio, toast } = this.parts
     audio.play(SOUND.theftCaught)
     if (theft) {
       theft.bar.break()
       if (theft.itemId) this.dropBack(theft.itemId, theft.bar.iconPoint, notice.u, notice.v)
     }
-    if (mine) toast.show(THEFT_TEXT.caughtThief, THEFT_ICON)
-    else if (this.parts.owner) toast.show(THEFT_TEXT.caughtOwner(notice.name), THEFT_ICON)
+    if (mine) toast.showCooldown(THEFT_TEXT.caughtThief, cooldown(notice.waitMs), THEFT_ICON)
+    else if (this.parts.owner) {
+      const foot = this.parts.footOf(notice.sessionId)
+      const at = this.parts.toScreen(foot ?? this.plotCentre(notice.u, notice.v))
+      if (notice.recovered === 'full') {
+        this.parts.feedback.emit('bagFull', { screenX: at.x, screenY: at.y - THEFT_FACE_HEIGHT - 16 })
+        return
+      }
+      if (notice.recovered === 'bag' && notice.itemId && notice.qty) {
+        // Fly once from the visitor's hands, only after the server actually credited our bag.
+        const hands = foot ? this.parts.toScreen({ x: foot.x, y: foot.y - THEFT_FEEL.thiefHeadAbove / 2 }) : at
+        this.parts.feedback.emit('collected', {
+          iconId: notice.itemId,
+          screenX: hands.x,
+          screenY: hands.y,
+          trail: true,
+        })
+        toast.show(THEFT_TEXT.recovered(notice.qty, itemInfo(notice.itemId)!.name), notice.itemId)
+        return
+      }
+      toast.show(THEFT_TEXT.caughtOwner(notice.name), THEFT_ICON)
+    }
   }
 
   private refused(notice: TheftNotice): void {
@@ -183,6 +203,21 @@ export class FarmThefts {
       return
     }
     this.parts.audio.play(SOUND.denied)
+    const reason = notice.refusal
+    if (
+      reason === THEFT_REFUSAL.caught ||
+      reason === THEFT_REFUSAL.thiefLimit ||
+      reason === THEFT_REFUSAL.victimLimit
+    ) {
+      const text =
+        reason === THEFT_REFUSAL.caught
+          ? 'Já te pegaram aqui!'
+          : reason === THEFT_REFUSAL.thiefLimit
+            ? THEFT_TEXT.missed
+            : THEFT_TEXT.farmLimit
+      this.parts.toast.showCooldown(text, cooldown(notice.waitMs), THEFT_ICON)
+      return
+    }
     this.parts.toast.show(THEFT_REFUSAL_TEXT[notice.refusal ?? ''] ?? THEFT_REFUSAL_FALLBACK, THEFT_ICON)
   }
 
@@ -202,11 +237,12 @@ export class FarmThefts {
     return plots?.get(`${u},${v}`)?.cropId ?? ''
   }
 
-  /** Over the thief's name chip (their own screen shows no chip, the same place reads as over their head). */
-  /** Just over the plant being taken (critic r2), so it is clear which one it is. */
+  /** Keep the plot's bar above the mask and name when the farmer stands on the crop. */
   private barAt(notice: TheftNotice): { x: number; y: number } {
     const plot = this.plotCentre(notice.u, notice.v)
-    return { x: plot.x, y: plot.y - THEFT_BAR.overPlant }
+    const foot = this.parts.footOf(notice.sessionId)
+    const y = plot.y - THEFT_BAR.overPlant
+    return { x: plot.x, y: foot ? Math.min(y, foot.y - THEFT_FACE_HEIGHT - 42) : y }
   }
 
   private plotCentre(u: number, v: number): { x: number; y: number } {
@@ -264,9 +300,16 @@ export class FarmThefts {
   }
 
   private destroy(): void {
+    this.chase.destroy()
     for (const theft of this.shown.values()) theft.bar.destroy()
     this.shown.clear()
     this.stopLoop?.()
     this.stopLoop = undefined
   }
+}
+
+function cooldown(waitMs = 0): string {
+  const minutes = Math.max(1, Math.ceil(waitMs / 60000))
+  const hours = Math.floor(minutes / 60)
+  return (hours ? hours + ' h ' : '') + (minutes % 60) + ' min.'
 }

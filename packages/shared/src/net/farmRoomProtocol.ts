@@ -87,6 +87,10 @@ export interface CatchThiefRequest {
 }
 
 export interface TheftNotice {
+  /** A completed theft was recovered, as opposed to an interrupted attempt. */
+  recovered?: 'bag' | 'full'
+  qty?: number
+  waitMs?: number
   event: TheftEvent
   /** The thief's seat and character name. */
   sessionId: string
@@ -160,6 +164,7 @@ export interface JoinFarmRequest {
  * farm is played on (its biome's: rio farms have a stream), so the client lays the same ground the server checks.
  */
 export interface FarmSeatReply<Seat = unknown> {
+  resumeVisit?: string
   seat: Seat
   farmMap: FarmMapFile
 }
@@ -247,6 +252,9 @@ export interface FarmRoomView {
   job: string
   /** Friends may take from the owner's ripe plots now: past their first days and under the day's cap (#191). */
   robbable: boolean
+  theftLimit?: boolean
+  /** Session id to whether a marked visitor can still be caught. */
+  thieves?: Map<string, boolean>
 }
 
 /** The room's render state as the client reads it (Colyseus schema on the server mirrors this shape). */

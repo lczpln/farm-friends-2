@@ -483,7 +483,20 @@ export interface Build {
 }
 
 /** Stealing limits (design 6, decided shape; numbers still open). Day = Brazil calendar day index. */
+export interface TheftVisit {
+  ownerId: PlayerId
+  farm: string
+  x: number
+  y: number
+  caught: boolean
+  /** Reserved until the gate or the next success. Never spendable while recoverable. */
+  last?: ItemStack & { u: number; v: number; reported: boolean }
+}
+
 export interface StealLedger {
+  visit?: TheftVisit
+  /** Last day caught on each farm, in Brasília. */
+  caughtOn?: Record<PlayerId, number>
   /** Nobody can steal from this player before this time (newbie protection). */
   protectedUntil: EpochMs
   /** Last visit that stole from each victim, for the ~6 h per-victim wait. */
@@ -496,13 +509,8 @@ export interface StealLedger {
   robbed: TheftNote[]
 }
 
-/** One line of Danilo's note about thefts: who took how many of what (#191). */
-export interface TheftNote {
-  /** The thief's character name. */
-  name: string
-  itemId: string
-  qty: number
-}
+/** Danilo reports attempts (#192) separately from the crops actually stolen (#191). */
+export type TheftNote = { name: string; qty: number } & ({ attempt: true } | { attempt?: false; itemId: string })
 
 export interface DailyCount {
   day: number

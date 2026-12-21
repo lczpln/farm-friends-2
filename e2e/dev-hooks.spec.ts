@@ -83,15 +83,8 @@ function offsetToBrazilHour(hour: number): number {
 }
 
 async function setClockOffset(page: Page, offsetMs: number): Promise<number> {
-  return page.evaluate(
-    ([path, offset]) =>
-      fetch(path as string, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ offsetMs: offset }),
-      }).then((response) => response.status),
-    [DEV_CLOCK_PATH, offsetMs] as const,
-  )
+  // Cleanup must also work while the game is unloaded, including after a failed setup request.
+  return (await page.request.post(DEV_CLOCK_PATH, { data: { offsetMs } })).status()
 }
 
 /** Waits until Tio Cedinho's box shows this step (null: none) and the doc is at `docStep`. */
@@ -510,6 +503,7 @@ test("dev: Tio Cedinho charges for the doghouse's repair and delivers it at home
     const visitorErrors = await openGame(visitor, `debug&visitar=Sitio%20Obra%20${tag}`)
     await visitor.waitForFunction(() => window.__ff2!.mapIn() && !window.__ff2!.isWalking())
     await visitor.waitForFunction(() => window.__ff2!.hasFrame('andaime_2x2'))
+    expect(await visitor.evaluate(() => window.__ff2!.hasGuardDog())).toBe(false)
     expect(await visitor.evaluate(() => window.__ff2!.hasFrame('casinha-cachorro_quebrada'))).toBe(true)
     await walkTo(visitor, 10.5, 16.5)
     await cameraSettled(visitor)
@@ -521,15 +515,19 @@ test("dev: Tio Cedinho charges for the doghouse's repair and delivers it at home
       (name) => window.__ff2!.noticeText()?.includes(name + ' ajudou na obra'),
       `Ajuda${tag}`,
     )
-    // Resume at home after the workday instead of exercising the whole village/trail trip here.
-    expect(await setClockOffset(owner, offsetToBrazilHour(MIDDAY_HOUR))).toBe(200)
+    // Return while the job is pending. The visitor keeps the farm ticking, so moving the clock first
+    // can finish the repair before the return hook validates the order.
     await owner.goto('about:blank')
     expect((await owner.request.post('/api/e2e/return-from-carpentry')).status()).toBe(204)
+    expect(await setClockOffset(owner, offsetToBrazilHour(MIDDAY_HOUR))).toBe(200)
     const homeErrors = await openGame(owner, startingAt(10.5, 16.5))
-    await owner.waitForFunction(() => window.__ff2entry!.texts().includes('Casinha consertada\nAbrigo pronto'))
+    await owner.waitForFunction(() => window.__ff2entry!.texts().includes('Casinha consertada\nchegou o cachorro'))
     for (const player of [owner, visitor]) {
       await player.waitForFunction(
-        () => window.__ff2?.hasFrame('casinha-cachorro') && !window.__ff2.hasFrame('andaime_2x2'),
+        () =>
+          window.__ff2?.hasFrame('casinha-cachorro') &&
+          !window.__ff2.hasFrame('andaime_2x2') &&
+          window.__ff2.hasGuardDog(),
       )
     }
     await owner.waitForFunction(() => window.__ff2!.pendingCommands() === 0)

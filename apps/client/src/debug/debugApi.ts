@@ -97,6 +97,7 @@ export interface DebugApi {
   bagFooter(): { name: string; receipt: string; amount: number | null } | null
   /** Whether the farm currently shows an image with this atlas frame. */
   hasFrame(frame: string): boolean
+  hasGuardDog(): boolean
   /** The notice shown under the top bar, or null. */
   noticeText(): string | null
   /** The floating labels on show ("-2", "+4 XP"). */
@@ -291,6 +292,11 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       return { name: footer.name, receipt, amount: footer.amount ?? null }
     },
     bagTab: () => scene.debugView.bagPanel.shownTab,
+    hasGuardDog: () =>
+      scene.children.list.some(
+        (child) =>
+          child instanceof Phaser.GameObjects.Sprite && child.visible && child.texture.key === 'personagem_cachorro',
+      ),
     hasFrame: (frame) =>
       scene.children.list.some(
         (child) => child instanceof Phaser.GameObjects.Image && child.visible && child.frame.name === frame,

@@ -4,6 +4,7 @@ import {
   enterMineFromVillage,
   farmOfGateDoor,
   gateSpawnOf,
+  finishTheftVisit,
   MAP_ID,
   type GameMap,
   type PlayerDoc,
@@ -77,6 +78,7 @@ export function travelOutOfVisit(
   if (!isRecord(request) || typeof request.door !== 'string') return undefined
   const gate = checkTravel(from, request.door, at, maps.spawnOf)
   if (typeof gate === 'string' || gate.door.interior) return { door: request.door, mapId: null }
+  finishTheftVisit(doc)
   doc.location = { mapId: MAP_ID.trail, x: 0, y: 0, spawn: gateSpawnOf(visitedFarm) }
   return { door: request.door, mapId: MAP_ID.trail }
 }

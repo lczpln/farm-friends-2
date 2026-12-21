@@ -4,7 +4,7 @@ import { DANILO_NOTE_DEPTH, DANILO_NOTE_LOOK } from '../constants/danilo'
 import { BUTTON_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import { DANILO_NOTE_SCENE } from '../constants/entryArt'
 import { BAG_SLOT, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
-import { THEFT_TEXT } from '../constants/theft'
+import { THEFT_ICON, THEFT_TEXT } from '../constants/theft'
 import { DaniloReceipt } from './DaniloReceipt'
 import { iconFrame } from '../ui/icons'
 
@@ -195,8 +195,8 @@ export class DaniloNote {
   private theftRow(note: TheftNote): RowPart[] {
     const look = DANILO_NOTE_LOOK
     const name = this.inkText(note.name, look.ink)
-    const verb = this.inkText(THEFT_TEXT.noteVerb, look.fadedInk)
-    const icon = this.scene.add.image(0, 0, ICONS_KEY, iconFrame(this.scene, note.itemId))
+    const verb = this.inkText(note.attempt ? THEFT_TEXT.attemptVerb : THEFT_TEXT.noteVerb, look.fadedInk)
+    const icon = this.scene.add.image(0, 0, ICONS_KEY, iconFrame(this.scene, note.attempt ? THEFT_ICON : note.itemId))
     icon.setScale(look.theftIcon / icon.width)
     const count = this.inkText(`x${note.qty}`, look.ink)
     return [name, verb, icon, count]

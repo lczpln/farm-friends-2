@@ -5,6 +5,7 @@
 export const THEFT = {
   /** How long the bar takes to fill over the plot (ms); moving or being caught breaks it. */
   takeMs: 3_000,
+  catchTiles: 1.2,
   /** Units one theft takes from the plot's harvest. */
   units: 1,
   /** Thefts one player may do per Brasília day, from everyone together. */

@@ -28,7 +28,7 @@ export class JoinRoomError extends Error {
 
 /** A seat taken, or the server saying the player is on another map (the game opens that map instead). */
 export type JoinedRoom =
-  | { room: Room; onMap?: undefined; farmMap?: FarmMapFile; gates?: TrailGate[] }
+  | { room: Room; resumeVisit?: string; onMap?: undefined; farmMap?: FarmMapFile; gates?: TrailGate[] }
   | { room?: undefined; onMap: MapId; farmMap?: undefined; gates?: undefined }
 
 /**
@@ -56,7 +56,7 @@ async function joinRoomAt(path: string, request: object): Promise<JoinedRoom> {
   // server missed, so nothing is queued meanwhile.
   bufferGifts(room)
   room.reconnection.maxEnqueuedMessages = QUEUED_WHILE_DROPPED
-  return { room, farmMap, gates }
+  return { room, farmMap, gates, resumeVisit: isFarmSeatReply(answer) ? answer.resumeVisit : undefined }
 }
 
 /** One's own farm room, or in dev builds a farm by name. */
