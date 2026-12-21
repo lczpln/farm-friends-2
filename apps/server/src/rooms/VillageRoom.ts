@@ -1,5 +1,8 @@
+import { VillageBell } from './villageBell'
 import { Room, type Client } from '@colyseus/core'
 import {
+  claimRestorations,
+  restoredCount,
   FACINGS,
   isNearOrderBoard,
   brazilMinuteOfDay,
@@ -108,6 +111,7 @@ export interface VillageRoomDeps {
 interface VillagerSession {
   auth: SeatAuth
   steps: StepBudget
+  landmarksReady?: boolean
   traveled: boolean
   /** Stops this seat hearing the player's notices (on leaving). */
   stopNotices: () => void
@@ -128,6 +132,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
   override state = new VillageRoomState()
   private npcs!: VillageNpcs
   private cat!: VillageCat
+  private bell!: VillageBell
   /** The sky at the village's point, told to everyone in it. */
   private sky!: SkyFeed
 
@@ -152,6 +157,13 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     this.sky = new SkyFeed(this.deps.weather, VILLAGE_POINT)
     this.clock.setInterval(() => this.sky.tick((type, message) => this.broadcast(type, message)), SKY_CHECK_MS)
     this.state.donated = villageDocOf(this.deps.store).donated
+    this.bell = new VillageBell(this.deps.now())
+    this.onMessage(VILLAGE_MSG.landmarksReady, (client) => {
+      const session = client.userData
+      if (!session || session.landmarksReady || session.traveled) return
+      session.landmarksReady = true
+      this.sendRestorations(client)
+    })
     this.setSimulationInterval(() => this.tickNpcs(), NPC_TICK_MS)
     this.onMessage(VILLAGE_MSG.talk, (client, message) => this.onTalk(client, message))
     this.onMessage(VILLAGE_MSG.orderFishingGear, (client, message) => this.onFishingGear(client, message, 'order'))
@@ -276,6 +288,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     this.state.donated = villageDocOf(this.deps.store).donated
     const players = [...this.state.farmers.values()].map((farmer) => ({ x: farmer.x, y: farmer.y }))
     const now = this.deps.now()
+    if (this.bell.rings(now, this.state.donated)) this.broadcast(VILLAGE_MSG.bell)
     this.npcs.update(NPC_TICK_MS, now, players)
     this.cat.update(NPC_TICK_MS, now, this.npcs)
   }
@@ -433,6 +446,22 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
       refusal: refusal ?? undefined,
       goldenTier: goldenTier ?? undefined,
     } satisfies DonatedReply)
+    if (
+      !refusal &&
+      session.landmarksReady &&
+      restoredCount(village.donated) > restoredCount(village.donated - amount)
+    ) {
+      this.sendRestorations(client)
+    }
+  }
+
+  private sendRestorations(client: VillageClient): void {
+    const doc = this.ownDoc(client)
+    if (!doc) return
+    const changes = claimRestorations(villageDocOf(this.deps.store), doc)
+    if (changes.unveil.length) this.deps.store.markWorldDirty(VILLAGE_DOC_KEY)
+    if (changes.announce.length) this.deps.store.markPlayerDirty(doc.id)
+    client.send(VILLAGE_MSG.restorations, changes)
   }
 
   /** The chapel's Golden Book (#175), anywhere in the village: the paper that opens it stands by the box. */

@@ -58,7 +58,8 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 | `fala_<npc>_1..9` (`tio`, `tia`, `ferreiro`, `feirante`) | NPC voice in an invented language built from Lucas's recorded syllables (`audio/voz/lucas2.wav`, 2026-12-06): while a line types out, play a random syllable every 2-3 letters; shift each word's pitch (±1 semitone, declining over the line, rising on "?"), overlap syllables slightly inside a word and leave ~60 ms between words. Listen in context with `audio/demo-falas.cx.js`. Played by `DialogBox` (client `audio/dialogVoice.ts`); Tio Cedinho speaks on the farm-creation talk, the village's people when talked to (client `VILLAGE_NPC_VOICE`: Dona Cida = `tia` 2 semitones lower, Ana = `tia` 3 semitones higher with faster delivery) | v1 |
 | `jingle_nivel` | Level up | v1 |
 | `jingle_missao` | Tio Cedinho's order done | v1 |
-| `jingle_conserto` | A repair finishes (instant or Tio Cedinho's timer) | v1 |
+| `jingle_conserto` | A repair finishes or the village unveils a landmark | v1 |
+| `sino` | Restored village bell tower at 05:00 Brasília, only in the village | v1 |
 | `jingle_capitulo` | Chapter / story unlock | v1 |
 
 ## Movement (`audio/acoes.cx.js`)

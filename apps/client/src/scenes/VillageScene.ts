@@ -34,6 +34,7 @@ import {
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
+import { VillageRestoration } from '../village/VillageRestoration'
 import { GameAudio } from '../audio/GameAudio'
 import { villageSoundIds } from '../audio/sceneSounds'
 import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, VILLAGE_MAP_KEY } from '../constants/assets'
@@ -196,6 +197,7 @@ export class VillageScene extends Phaser.Scene {
   private patricia!: PatriciaShop
   private stall!: LurdinhaStall
   private fishingShop!: AnaShop
+  private restoration!: VillageRestoration
   private donation!: DonationBox
   private forge!: CidaForge
   /** Tio Cedinho's carpentry (#273). */
@@ -293,6 +295,7 @@ export class VillageScene extends Phaser.Scene {
       () => {
         showNameCard(this, VILLAGE_NAME)
         this.hud.arrived()
+        this.restoration.ready()
       },
       () => this.audio.play(SOUND.mapReady),
     )
@@ -496,6 +499,17 @@ export class VillageScene extends Phaser.Scene {
     this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard)
     this.walker.snapCamera()
     const walker = this.walker
+    this.restoration = new VillageRestoration({
+      scene: this,
+      room,
+      map: this.map,
+      images: pieceImages,
+      shadows,
+      walker,
+      audio: this.audio,
+      toast: this.toast,
+      donation: this.donation,
+    })
     this.farmerPin = new FarmerPin(
       this,
       this.player.sprite,
@@ -507,13 +521,14 @@ export class VillageScene extends Phaser.Scene {
     )
     this.pan = new CameraPan(
       this,
-      (over) => !this.startsOnUi(over),
+      (over) => !this.restoration.showing && !this.startsOnUi(over),
       () => {
         this.walker?.stopFollowing()
         this.bubbles.close()
       },
       this.walker!,
       (over) =>
+        !this.restoration.showing &&
         !this.bag.isOpen &&
         !this.hud.isMenuOpen &&
         !this.startsOnUi(over) &&
@@ -571,7 +586,7 @@ export class VillageScene extends Phaser.Scene {
   }
 
   private step(deltaMs: number): void {
-    this.walker!.update(deltaMs)
+    this.walker!.update(deltaMs, this.restoration.showing)
     this.farmerPin.update(this.time.now)
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.remote.update()
@@ -616,7 +631,7 @@ export class VillageScene extends Phaser.Scene {
 
   /** A tap opens bubbles where it landed, "walk" first; a drag that panned is not a tap. */
   private onTap(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
-    if (this.pan.consumedGesture || this.startsOnUi(over) || this.talk.isOpen) return
+    if (this.restoration.showing || this.pan.consumedGesture || this.startsOnUi(over) || this.talk.isOpen) return
     if (this.bag.isOpen) {
       this.bag.close()
       return
@@ -729,6 +744,7 @@ export class VillageScene extends Phaser.Scene {
   }
 
   private openNearest(): void {
+    if (this.restoration.showing) return
     const target = this.interactions.nearest(this.player.position)
     if (!target) return
     this.bubbles.show(target)

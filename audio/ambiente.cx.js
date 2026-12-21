@@ -84,3 +84,9 @@ sfx("canto_galinha_2", CALL(-22), [0, 0.12, 0.22].map((t, i) => at(t, voz(560 + 
 sfx("estufa", { dur: AMB, loop: true, norm: -20, fx: [AR()] },
   noise({ color: "pink", dur: AMB + 0.5, env: [0.4, 0, 1, 0.4], filter: { type: "bp", cutoff: 280, q: 2.4 }, tremolo: { rate: 0.125, depth: 0.2 }, vol: 0.45, seed: 2796 }),
   espalhar(12, AMB, 2797, (r) => bolha(610 + r() * 460, { up: 1.45, vol: 0.06 + r() * 0.055, pan: r() - 0.5 })))
+
+// The restored belfry at dawn: a bronze strike, a low hum and a slowly beating fifth.
+sfx("sino", { dur: 4.4, norm: -6, fx: [reverb({ size: 0.82, damp: 0.42, mix: 0.33 })] },
+  sino(392, { ratio: 2.76, index: 1.35, fmDecay: 0.14, dur: 0.05, decay: 1.4, release: 1.6, vol: 0.5 }),
+  ...[[196, 0.42], [392, 0.55], [466, 0.19], [587, 0.12], [588, 0.12], [784, 0.11]].map(([freq, vol]) =>
+    tone({ wave: "sine", freq, dur: 0.08, env: [0.009, 2.1, 0, 2.9], vol })))

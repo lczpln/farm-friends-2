@@ -11,6 +11,7 @@ import {
 import { CHEST } from '../constants/chest'
 import { DANILO_VOICE } from '../constants/danilo'
 import { DECOR_SOUND } from '../constants/decorationMotion'
+import { RESTORATION } from '../constants/donation'
 import { TRAIL_UI_SOUNDS } from '../constants/trail'
 import { FarmSoundscape } from '../farm/FarmSoundscape'
 import { PlaceSoundscape } from './PlaceSoundscape'
@@ -61,6 +62,8 @@ export function villageSoundIds(): string[] {
   const voices = [...new Set(Object.values(VILLAGE_NPC_VOICE).map((voice) => voice.id))]
   return [
     ...VILLAGE_UI_SOUNDS,
+    RESTORATION.bell,
+    RESTORATION.jingle,
     ...voices,
     ...PlaceSoundscape.soundIds(VILLAGE_SOUNDS),
     ...WeatherSounds.soundIds(),

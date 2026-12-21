@@ -22,7 +22,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 32
+export const PLAYER_DOC_VERSION = 33
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -117,6 +117,8 @@ export interface PlayerDoc {
   layout: FarmLayout
   /** Réis this player gave at the chapel's donation box, all time (version 13, #174); the Livro de Ouro reads it. */
   donated: number
+  /** How many shared landmarks this farmer has already been told about. */
+  villageRestorationsSeen: number
   /** Gifts this player sent to friends (version 15, #195): today's count, for the daily cap. */
   gifts: GiftLedger
   /** Tools ordered on the board at Dona Cida's forge door (version 16, #171): paid, waiting for Danilo at midnight. */
