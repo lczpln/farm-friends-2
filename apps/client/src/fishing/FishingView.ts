@@ -7,7 +7,7 @@ import { StarReveal } from '../ui/StarReveal'
 import { FEEL, STAR_REVEAL, UI_DEPTH } from '../constants/ui'
 import type { ScreenPoint } from '../ui/kit/FlyingIcons'
 import { PaperLabel } from '../ui/kit/PaperLabel'
-import { iconFrame } from '../ui/icons'
+import { addIcon, iconFrame } from '../ui/icons'
 
 /** The words shown under the bar for each scored tap. */
 const TAP_WORDS: Readonly<Partial<Record<TapResult, string>>> = {
@@ -21,7 +21,7 @@ const TAP_WORDS: Readonly<Partial<Record<TapResult, string>>> = {
 export type ToScreen = (world: Vec2) => ScreenPoint
 
 /**
- * What fishing draws (PROVISIONAL, in code; see constants/fishing.ts). In the world: the line, the bobber and the
+ * What fishing draws (see constants/fishing.ts). In the world: the line, the bobber and the
  * bite's splash rings. On the screen, where the eye already is: the "!" over the farmer on a bite, the fight's ring on
  * the bobber with the hook bar and the tap's word under it, and the landed fish popping up over the farmer. The tap burst
  * has its own Graphics so the last hit can finish as the fish rises.
@@ -33,7 +33,7 @@ export class FishingView {
   private readonly burstProgress = { t: 0 }
   private tappedBeat?: Beat
   private readonly word: PaperLabel
-  private readonly mark: PaperLabel
+  private readonly mark: Phaser.GameObjects.Image
   private readonly stars: StarReveal
   private readonly escapeLabel: PaperLabel
   private readonly catchLabel: PaperLabel
@@ -55,7 +55,9 @@ export class FishingView {
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + 1)
     this.word = new PaperLabel(scene)
-    this.mark = new PaperLabel(scene)
+    this.mark = addIcon(scene, 0, 0, BITE_CUE.mark)
+      .setScrollFactor(0)
+      .setDepth(UI_DEPTH + 1)
     this.stars = new StarReveal(scene)
     this.escapeLabel = new PaperLabel(scene)
     this.catchLabel = new PaperLabel(scene)
@@ -111,7 +113,10 @@ export class FishingView {
     const twitch = bite > 0 && Math.floor(timeMs / BOBBER.twitchMs) % 2 === 0 ? 1 : 0
     const x = Math.round(this.bobber.x)
     const y = Math.round(this.bobber.y + bob + bite * BOBBER.dipPx + twitch)
-    if (biteAgeMs !== null) this.drawSplash(g, biteAgeMs)
+    if (biteAgeMs !== null) {
+      this.drawSplash(g, biteAgeMs)
+      this.placeBiteMark(biteAgeMs)
+    }
     const strain = strainAge === undefined ? 0 : Math.max(0, 1 - strainAge / BOBBER.strainMs)
     const shake = Math.round(Math.sin(((strainAge ?? 0) / BOBBER.strainMs) * Math.PI * 4) * BOBBER.strainPx * strain)
     this.drawSaggingLine(g, x, y - BOBBER.radius, BOBBER.lineSagPx * (1 - bite), shake, strain)
@@ -121,14 +126,16 @@ export class FishingView {
     if (bite < 1) g.fillStyle(BOBBER.colours.top).fillRect(x - r, y - r, r * 2, r)
   }
 
-  /** The "!" over the farmer while a fish bites. */
   showBiteMark(shown: boolean): void {
-    if (!shown) {
-      this.mark.hide()
-      return
-    }
-    const at = this.toScreen({ x: this.foot.x, y: this.foot.y - BITE_CUE.markLiftPx })
-    this.mark.showAt(BITE_CUE.mark, at.x, at.y)
+    this.mark.setVisible(shown)
+  }
+
+  /** Animate from the bite clock itself so a delayed frame never restarts the pop or outlives the cue. */
+  private placeBiteMark(ageMs: number): void {
+    const { markLiftPx, popMs, popScale, popLiftPx } = BITE_CUE
+    const at = this.toScreen({ x: this.foot.x, y: this.foot.y - markLiftPx })
+    const pop = Math.max(0, 1 - ageMs / popMs) ** 2
+    this.mark.setPosition(Math.round(at.x), Math.round(at.y - pop * popLiftPx)).setScale(1 + pop * (popScale - 1))
   }
 
   /** The fight at a time: the ring of the current beat on the bobber, its target circle and the hook bar under it. */
@@ -305,7 +312,7 @@ export class FishingView {
     this.world.setVisible(shown)
     if (!shown) {
       this.world.clear()
-      this.mark.hide()
+      this.showBiteMark(false)
     }
   }
 

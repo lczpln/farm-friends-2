@@ -1,9 +1,8 @@
 import { atDensity, ESCAPE, FARM_REFUSAL, type Escape } from '@ff2/shared'
 
 /**
- * Fishing on the farm (M6, minigame C "Ritmo"). Sizes designed at density 1 (atDensity), times in ms. Everything
- * drawn here is PROVISIONAL, in code, until atelier draws the bobber, the line, the ring, a "pescar" cycle with the
- * rod in hand and a splash: the fight's look follows docs/design/prototypes/pesca.html.
+ * Fishing on the farm (M6, minigame C "Ritmo"). Sizes designed at density 1 (atDensity), times in ms.
+ * The line and splash are drawn in code. The bite mark uses the HUD icon atlas.
  */
 
 /**
@@ -101,7 +100,11 @@ export const BITE_CUE = {
   ringSquash: 0.5,
   /** The "!" stands this far above the farmer's foot (screen px at zoom 1). */
   markLiftPx: atDensity(44),
-  mark: '!',
+  mark: 'fisgada',
+  /** Start fully opaque and oversized, then land above the hat without a delayed tween. */
+  popMs: 150,
+  popLiftPx: atDensity(4),
+  popScale: 1.5,
   /** A short buzz on phones that can. */
   buzzMs: 60,
 } as const
