@@ -200,6 +200,8 @@ test("Pular ends Tio Cedinho's tour for good (#137)", async ({ page }) => {
   await page.mouse.click(skip.x, skip.y)
   await page.waitForFunction(() => window.__ff2!.tour().step === null && !window.__ff2!.tour().hand)
   await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
+  // The tap that removed the button must not reach the ground underneath.
+  expect(await api(page, () => window.__ff2!.bubbleOptions())).toEqual([])
   // The server keeps it: the game opened again shows no tour.
   errors.push(...(await openGame(page, 'debug&tour')))
   expect(await api(page, () => window.__ff2!.player().tourStep)).toBe('fim')

@@ -15,7 +15,7 @@ import { SOUND } from '../constants/audio'
 import { DANILO_EMPTY_BOX, DANILO_VOICE } from '../constants/danilo'
 import { DEPTH } from '../constants/depth'
 import { FORGE_TEXT } from '../constants/forge'
-import { NPC_HAT_CROWN, NPC_HEAD_ABOVE_FOOT, NPC_TAG } from '../constants/village'
+import { headAboveFootOfLook, NPC_TAG } from '../constants/village'
 import { toolTierIcon } from '../constants/wilds'
 import { RECEIPT_PREVIEW } from '../debug/debugFlags'
 import { receiptPreview } from '../debug/receiptPreview'
@@ -33,6 +33,7 @@ import { DaniloNote } from './DaniloNote'
 type ScreenPoint = { x: number; y: number }
 
 interface DaniloParts {
+  boxBottom: () => number
   /** Plays a sound by id, shifted by semitones. */
   play: (id: string, semitones?: number) => void
   /** The player's coins arrive: they fly from `from` (the box when left out) into the réis pill, `afterMs` from now. */
@@ -67,8 +68,7 @@ interface Figure {
 }
 
 /** The top of his head over his foot: a man's head and his cap's crown (art px). */
-const HEAD_ABOVE_FOOT =
-  NPC_HEAD_ABOVE_FOOT.homem + Math.max(0, ...DANILO_LOOK.wearing.map((worn) => NPC_HAT_CROWN[worn.item] ?? 0))
+const HEAD_ABOVE_FOOT = headAboveFootOfLook(DANILO_LOOK)
 
 /**
  * Danilo on the farm (Lucas 2026-12-11): the room walks him in at the gate at midnight, to the shipping box and out
@@ -223,7 +223,8 @@ export class DaniloOnFarm {
     if (said.line === 'paid') this.emptyBox(said.reis)
     // A new line replaces the one still open: he moves on whether it was read or not.
     this.box?.container.destroy()
-    const box = openSpeechBox(this.scene, DANILO_NAME, DANILO_VOICE, this.parts.play)
+    const box = openSpeechBox(this.scene, DANILO_NAME, DANILO_VOICE, this.parts.play, this.parts.boxBottom(), true)
+    box.showSpeaker('danilo')
     this.box = box
     box.say([line], () => {
       box.container.destroy()

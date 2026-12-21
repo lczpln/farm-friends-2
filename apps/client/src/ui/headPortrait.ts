@@ -1,4 +1,8 @@
-import type Phaser from 'phaser'
+import type { CharacterLook } from '@ff2/shared'
+import Phaser from 'phaser'
+import { ENTRY_DOLL_CYCLES } from '../constants/character'
+import { FARMER_PIN } from '../constants/ui'
+import { Paperdoll } from '../entities/Paperdoll'
 
 /** A pixel counts as inside a shape by its centre. */
 const PIXEL_CENTRE = 0.5
@@ -83,4 +87,35 @@ export function ensureRingedDisc(
     }
   }
   canvas.refresh()
+}
+
+/** Cut the front-facing head from the same outfit the character wears in the world. */
+export async function bakedHead(
+  scene: Phaser.Scene,
+  look: CharacterLook,
+  { key, radius, focusBelowHead, headAboveFoot }: Omit<HeadCut, 'frame'>,
+): Promise<string | undefined> {
+  if (scene.textures.exists(key)) return key
+  const doll = new Paperdoll(scene, look, ENTRY_DOLL_CYCLES)
+  try {
+    await doll.ready
+    // Another request for the same speaker may have finished in the meantime.
+    if (scene.textures.exists(key)) return key
+    const { sprite } = doll
+    const frameName = FARMER_PIN.portraitFrame
+    if (!sprite.active || !scene.textures.get(sprite.texture.key).has(frameName)) return undefined
+    // A packed look's frames are trimmed: the foot sits in the untrimmed frame (`realWidth`), which the stamp keeps.
+    const frame = scene.textures.getFrame(sprite.texture.key, frameName)
+    paintHeadPortrait(
+      scene,
+      { key, frame: frameName, radius, focusBelowHead, headAboveFoot },
+      sprite.texture.key,
+      sprite.originX * frame.realWidth,
+      sprite.originY * frame.realHeight,
+    )
+    return key
+  } finally {
+    // The stamp is drawn at the next render: the look must still be there then.
+    scene.game.events.once(Phaser.Core.Events.POST_RENDER, () => doll.sprite.destroy())
+  }
 }

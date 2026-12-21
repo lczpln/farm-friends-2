@@ -31,6 +31,8 @@ export const PAPER_PANEL_CORNER = atDensity(4)
 /** Above the world and the bubbles. */
 export const UI_DEPTH = 950_000
 
+export const SPEECH_PORTRAIT_RADIUS = atDensity(15)
+
 /** The blinking mark that says a tap goes on (speech boxes) or folds a letter away (#289). */
 export const CONTINUE_MARK = '↓'
 

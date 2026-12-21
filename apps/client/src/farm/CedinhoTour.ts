@@ -180,6 +180,7 @@ export class CedinhoTour {
     this.boxBottom = this.parts.hudBottomRowTop() - TOUR_FEEL.boxOverHud
     const box = openSpeechBox(scene, VILLAGE_NPCS.cedinho.name, VILLAGE_NPC_VOICE.cedinho, play, this.boxBottom, true)
     // The line stays until the step is done: the last tap only finishes the typing.
+    box.showSpeaker('cedinho')
     box.holdLastPage()
     box.say([line], () => {})
     // A line longer than the box turns its pages by itself and rests on the last, which names the action.
@@ -200,16 +201,19 @@ export class CedinhoTour {
 
   private placeBox(bottom: number): void {
     this.boxBottom = bottom
-    this.box?.setBottom(bottom)
+    this.box?.setBottom(bottom - (this.skipButton?.height ?? 0) + TOUR_FEEL.skipOverlap)
     const { x, y } = this.skipPosition()
     this.skipButton?.setCentre(x, y)
   }
 
-  /** The button hangs over the box's top edge, near its right corner. */
+  /** Hang below the text, above the HUD row. */
   private skipPosition(): WorldPoint {
     const bounds = this.box!.bounds()
     const halfWidth = (this.skipButton?.width ?? 0) / 2
-    return { x: Math.round(bounds.right - TOUR_FEEL.skipInset - halfWidth), y: Math.round(bounds.top) }
+    return {
+      x: Math.round(bounds.right - TOUR_FEEL.skipInset - halfWidth),
+      y: Math.round(this.boxBottom - (this.skipButton?.height ?? 0) / 2),
+    }
   }
 
   /** Sets `spot`: a cell's middle on the ground, or over a piece's foot just under its picture's top. */

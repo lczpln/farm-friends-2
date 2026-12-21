@@ -32,3 +32,12 @@ export function splitIntoPages(line: string, fits: (text: string) => boolean): s
   closePage()
   return pages
 }
+
+/** Centre the continuation arrow in the right margin, leaving at least a pixel on either side.
+ * The text keeps its full measure and page breaks, even on a line that fills the last row. */
+export function continueMarkLayout(paperWidth: number, padding: number, markWidth: number) {
+  const scale = Math.min(1, (padding - 2) / markWidth)
+  const right = paperWidth / 2
+  const x = Math.round(right - (padding - markWidth * scale) / 2)
+  return { x, scale }
+}

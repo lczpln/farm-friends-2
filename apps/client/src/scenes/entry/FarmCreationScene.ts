@@ -163,6 +163,7 @@ export class FarmCreationScene extends Phaser.Scene {
       (semitones) => this.audio.play(NPC_VOICE.uncle, semitones),
     )
     box.container.setDepth(ENTRY_DEPTH.overlay)
+    box.showSpeaker('cedinho')
     this.gestures?.follow(box)
     return box
   }
