@@ -66,36 +66,7 @@ export class CropLayer {
     const image = this.images.get(`${u},${v}`)
     if (!image?.visible) return
     this.thirst.quiet(this.scene.time.now)
-    const pop = (this.popper ??= this.scene.add.image(0, 0, PIECES_ATLAS_KEY))
-    this.scene.tweens.killTweensOf(pop)
-    pop
-      .setFrame(image.frame.name)
-      .setOrigin(image.originX, image.originY)
-      .setPosition(image.x, image.y)
-      .setDepth(image.depth)
-      .setScale(1)
-      .setAlpha(1)
-      .setVisible(true)
-    this.scene.tweens.chain({
-      targets: pop,
-      tweens: [
-        {
-          scaleX: HARVEST_POP.squashX,
-          scaleY: HARVEST_POP.squashY,
-          duration: HARVEST_POP.squashMs,
-          ease: 'Quad.easeOut',
-        },
-        {
-          scaleX: 1,
-          scaleY: 1,
-          y: image.y - HARVEST_POP.rise,
-          alpha: 0,
-          duration: HARVEST_POP.riseMs,
-          ease: 'Quad.easeOut',
-          onComplete: () => pop.setVisible(false),
-        },
-      ],
-    })
+    this.popper = popCrop(image, this.popper)
   }
 
   private lifted = false
@@ -177,4 +148,39 @@ export class CropLayer {
     this.images.set(key, image)
     return image
   }
+}
+
+/** Copy the standing crop in its own scene projection before the cell is cleared. */
+export function popCrop(image: Phaser.GameObjects.Image, copy?: Phaser.GameObjects.Image) {
+  const pop = copy ?? image.scene.add.image(0, 0, PIECES_ATLAS_KEY)
+  image.scene.tweens.killTweensOf(pop)
+  pop
+    .setFrame(image.frame.name)
+    .setOrigin(image.originX, image.originY)
+    .setPosition(image.x, image.y)
+    .setDepth(image.depth)
+    .setScale(image.scaleX, image.scaleY)
+    .setAlpha(1)
+    .setVisible(true)
+  image.scene.tweens.chain({
+    targets: pop,
+    tweens: [
+      {
+        scaleX: image.scaleX * HARVEST_POP.squashX,
+        scaleY: image.scaleY * HARVEST_POP.squashY,
+        duration: HARVEST_POP.squashMs,
+        ease: 'Quad.easeOut',
+      },
+      {
+        scaleX: image.scaleX,
+        scaleY: image.scaleY,
+        y: image.y - image.scaleY * HARVEST_POP.rise,
+        alpha: 0,
+        duration: HARVEST_POP.riseMs,
+        ease: 'Quad.easeOut',
+        onComplete: () => pop.setVisible(false),
+      },
+    ],
+  })
+  return pop
 }

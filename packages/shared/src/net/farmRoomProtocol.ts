@@ -88,6 +88,8 @@ export interface CatchThiefRequest {
 }
 
 export interface TheftNotice {
+  /** Scene that owns these coordinates, even when the player switches rooms before delivery. */
+  area: string
   /** A completed theft was recovered, as opposed to an interrupted attempt. */
   recovered?: 'bag' | 'full'
   qty?: number

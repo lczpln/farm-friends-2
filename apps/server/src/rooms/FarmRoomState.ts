@@ -102,6 +102,7 @@ export const FarmRoomState = schema(
     barnAnimals: t.array(BarnAnimalViewState),
     /** By tileKey; only plots the owner worked. */
     plots: t.map(PlotState),
+    estufaPlots: t.map(PlotState),
     /** By map piece id (only wild pieces the owner worked), and every thing that grew by itself. */
     wilds: t.map(WildViewState),
     /** Danilo, out on the farm while he collects the shipping box at midnight (`outside` false otherwise). */

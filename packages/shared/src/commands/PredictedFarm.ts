@@ -4,7 +4,9 @@ import type { Biome } from '../account/biomes'
 import type { Ground, GroundCell } from '../ground/Ground'
 import { cloneDoc, type EpochMs, type PlayerDoc } from '../player/PlayerDoc'
 import type { AppliedCommand } from './applied'
-import type { PlayerCommand } from './farmCommand'
+import { INTERIOR_MAP } from '../maps/mapIds'
+import { runEstufaCommand } from './estufa'
+import { isCellCommand, type PlayerCommand } from './farmCommand'
 import { farmContext, replayFarmCommand, type FarmState } from './farmState'
 import { runFarmCommand, type CommandOutcome } from './runFarmCommand'
 import type { FieldOrigin } from '../farming/garden'
@@ -21,6 +23,7 @@ const PENDING_DICE = () => 1
 export interface PendingCommand {
   seq: number
   command: PlayerCommand
+  estufa?: boolean
   now: EpochMs
 }
 
@@ -87,10 +90,11 @@ export class PredictedFarm {
    * number to send it with (a refused command is not sent: nothing would change).
    */
   run(command: PlayerCommand, now: EpochMs): { outcome: CommandOutcome; seq: number | null } {
-    const outcome = this.predict(command, now)
+    const estufa = this.state.doc.location.mapId === INTERIOR_MAP.estufa && isCellCommand(command)
+    const outcome = this.predict(command, now, estufa)
     if (outcome.refusal) return { outcome, seq: null }
     const seq = this.nextSeq++
-    this.pending.push({ seq, command, now })
+    this.pending.push(estufa ? { seq, command, now, estufa } : { seq, command, now })
     return { outcome, seq }
   }
 
@@ -117,16 +121,18 @@ export class PredictedFarm {
   }
 
   // A visitor may walk into a building preview. Reserve neither money nor materials before the server accepts it.
-  private predict(command: PlayerCommand, now: EpochMs): CommandOutcome {
+  private predict(command: PlayerCommand, now: EpochMs, estufa = false): CommandOutcome {
     if (command.type === 'construir' && command.position) return { refusal: null }
-    return runFarmCommand(farmContext(this.state, now, PENDING_DICE), command)
+    const ctx = farmContext(this.state, now, PENDING_DICE)
+    if (estufa && isCellCommand(command)) return runEstufaCommand(ctx, ctx.doc.id, command)
+    return runFarmCommand(ctx, command)
   }
 
   private rebuild(): GroundCell[] {
     this.previousGround.copyFrom(this.state.ground)
     replaceContents(this.state.doc, cloneDoc(this.confirmed.doc))
     this.state.ground.copyFrom(this.confirmed.ground)
-    for (const p of this.pending) this.predict(p.command, p.now)
+    for (const p of this.pending) this.predict(p.command, p.now, p.estufa)
     return this.state.ground.cellsChangedFrom(this.previousGround)
   }
 }

@@ -1,4 +1,4 @@
-import { cropById, type PlotView, type TheftNote } from '@ff2/shared'
+import { MAP_ID, INTERIOR_MAP, cropById, type PlotView, type TheftNote } from '@ff2/shared'
 
 type PlotMap = { get(key: string): PlotView | undefined }
 
@@ -16,4 +16,9 @@ export function canTakeFrom(view: { plots?: PlotMap }, u: number, v: number): bo
 /** Skip legacy attempts before deciding whether to open a note or continue to the forge delivery. */
 export function theftLosses(lines: readonly TheftNote[]) {
   return lines.filter((line) => !line.attempt)
+}
+
+/** The yard and greenhouse share a socket but their tile coordinates are unrelated. */
+export function sameTheftArea(local: string | null, event: string | undefined) {
+  return (local === MAP_ID.farm || local === INTERIOR_MAP.estufa) && local === event
 }

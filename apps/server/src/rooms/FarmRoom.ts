@@ -7,6 +7,8 @@ import {
   KNOCK_COOLDOWN_MS,
   type Knocked,
   INTERIOR_MAP,
+  estufaSideOf,
+  estufaContext,
   isInteriorMap,
   livestockEntrance,
   takeBarnArrivalCalls,
@@ -216,7 +218,17 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private get coop() {
     return this.deps.maps.coops[this.farm.doc.coop.size || 4]
   }
+  private get estufa() {
+    return this.deps.maps.estufas[estufaSideOf(this.farm.doc) || 3]
+  }
+  private estufaDoor() {
+    const building = this.map.pieces.find((piece) => piece.piece === 'estufa_quebrada')
+    return building && estufaSideOf(this.farm.doc)
+      ? livestockEntrance(building.position, INTERIOR_MAP.estufa)
+      : undefined
+  }
   private roomMap(area: string) {
+    if (area === INTERIOR_MAP.estufa) return this.estufa
     return area === INTERIOR_MAP.barn ? this.barn : area === INTERIOR_MAP.coop ? this.coop : this.deps.maps.bedroom
   }
   /** The farm map as its owner laid it out (#257): every check of where a piece stands reads this one. */
@@ -490,13 +502,15 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       }
     }
     const grid =
-      farmer.area === INTERIOR_MAP.barn
-        ? this.barnCollision
-        : farmer.area === INTERIOR_MAP.coop
-          ? this.coopCollision
-          : farmer.area === INTERIOR_MAP.house
-            ? this.bedroomCollision
-            : this.collision
+      farmer.area === INTERIOR_MAP.estufa
+        ? this.estufa.collision
+        : farmer.area === INTERIOR_MAP.barn
+          ? this.barnCollision
+          : farmer.area === INTERIOR_MAP.coop
+            ? this.coopCollision
+            : farmer.area === INTERIOR_MAP.house
+              ? this.bedroomCollision
+              : this.collision
     if (farmer.owner && this.farm.doc.energy.sleep) {
       if (isRecord(message) && (message.x !== farmer.x || message.y !== farmer.y))
         client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
@@ -505,6 +519,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const result = applyMove(farmer, message, grid, client.userData!.steps, this.deps.now())
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
     if (result === 'moved' && isInteriorMap(farmer.area)) {
+      this.thefts.moved(client.sessionId, farmer)
       if (farmer.owner) {
         Object.assign(this.farm.doc.location, { x: farmer.x, y: farmer.y })
         this.deps.store.markPlayerDirty(this.ownerId)
@@ -553,9 +568,18 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const coop = building && livestockEntrance(building.position)
     const stable = this.map.pieces.find((p) => p.piece === 'celeiro-animais_' + this.farm.doc.barn.size)
     const barn = stable && livestockEntrance(stable.position, INTERIOR_MAP.barn)
+    const estufa = this.estufaDoor()
     const from = inside
       ? this.roomMap(farmer.area)
-      : { ...this.map, doors: [...this.map.doors, ...(coop ? [coop.door] : []), ...(barn ? [barn.door] : [])] }
+      : {
+          ...this.map,
+          doors: [
+            ...this.map.doors,
+            ...(coop ? [coop.door] : []),
+            ...(barn ? [barn.door] : []),
+            ...(estufa ? [estufa.door] : []),
+          ],
+        }
     const target = checkTravel(
       from,
       message.door,
@@ -563,6 +587,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       (id, spawn) => {
         if (isInteriorMap(id)) return this.roomMap(id).spawns.get(spawn)
         if (id !== MAP_ID.farm) return this.deps.maps.spawnOf(id, spawn)
+        if (spawn === MAP_SPAWN.farmFromEstufa) return estufa?.spawn
         if (spawn === MAP_SPAWN.farmFromBarn) return barn?.spawn
         if (spawn === MAP_SPAWN.farmFromCoop) return coop?.spawn
         return this.map.spawns.get(spawn)
@@ -599,6 +624,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       inside && this.collision.isSquareBlocked(target.position.x, target.position.y, FOOTPRINT_HALF_SIZE_TILES)
         ? standBeside(this.collision, target.position, MOVED_OFF_REACH_TILES)
         : target.position
+    this.thefts.left(client.sessionId)
     Object.assign(farmer, { area: target.mapId, x, y, moving: false })
     client.userData!.steps = new StepBudget(this.deps.now())
     if (farmer.owner) {
@@ -653,8 +679,11 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       farmer.area !== INTERIOR_MAP.house
     )
       return this.refuse(client, message.seq, PLACE_REFUSAL.tooFar)
+    const estufa = farmer.area === INTERIOR_MAP.estufa
+    if (estufa && isLayoutCommand(parsed)) return this.refuse(client, message.seq, PLACE_REFUSAL.tooFar)
     if (
       farmer.area !== MAP_ID.farm &&
+      !(estufa && isCellCommand(parsed)) &&
       !(
         farmer.area === INTERIOR_MAP.coop &&
         (parsed.type === FARM_COMMAND.pegarOvo || (parsed.type === FARM_COMMAND.alimentar && 'coop' in parsed.target))
@@ -717,10 +746,10 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       this.growGarden(client, message.seq)
       return
     }
-    const outcome = this.apply(command, message.seq, client)
+    const outcome = this.apply(command, message.seq, client, estufa && isCellCommand(command))
     if (outcome.refusal) this.refuse(client, message.seq, outcome.refusal)
-    else if (outcome.worked) for (const cell of outcome.worked) this.refreshPlot(cell.u, cell.v)
-    else if (isCellCommand(command)) this.refreshPlot(command.u, command.v)
+    else if (outcome.worked) for (const cell of outcome.worked) this.refreshPlot(cell.u, cell.v, estufa)
+    else if (isCellCommand(command)) this.refreshPlot(command.u, command.v, estufa)
     else if (command.type === FARM_COMMAND.cut) this.refreshWild(command.pieceId)
   }
 
@@ -880,11 +909,13 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const thief = this.deps.store.getPlayer(farmer.playerId)
     if (!thief) return
     if (notice.event === THEFT_EVENT.started) {
+      // A guest reconnects outside. Never interpret indoor tile coordinates as a position in the yard.
+      const arrival = farmer.area === INTERIOR_MAP.estufa ? (this.estufaDoor()?.spawn ?? this.visitorSpawn()) : farmer
       thief.steal.visit ??= {
         ownerId: this.ownerId,
         farm: this.state.farmName,
-        x: farmer.x,
-        y: farmer.y,
+        x: arrival.x,
+        y: arrival.y,
         caught: false,
       }
     }
@@ -906,7 +937,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (
       !farmer ||
       farmer.owner ||
-      farmer.area !== MAP_ID.farm ||
+      (farmer.area !== MAP_ID.farm && farmer.area !== INTERIOR_MAP.estufa) ||
       client.userData?.traveled ||
       client.userData?.replaced ||
       this.state.arrumando ||
@@ -919,17 +950,22 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   /** The owner reached a marked visitor. Interrupt the current bar or return the latest unit, never both. */
   private onCatchThief(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    if (!farmer?.owner || farmer.area !== MAP_ID.farm || client.userData?.replaced || !isCatchThiefRequest(message))
+    if (
+      !farmer?.owner ||
+      (farmer.area !== MAP_ID.farm && farmer.area !== INTERIOR_MAP.estufa) ||
+      client.userData?.replaced ||
+      !isCatchThiefRequest(message)
+    )
       return
     const target = this.state.farmers.get(message.sessionId)
     if (
       client.userData?.traveled ||
       !target ||
       target.owner ||
-      target.area !== MAP_ID.farm ||
+      target.area !== farmer.area ||
       !this.state.thieves.get(message.sessionId) ||
       Math.hypot(target.x - farmer.x, target.y - farmer.y) > THEFT.catchTiles ||
-      !isLineClear(this.collision, farmer, target)
+      !isLineClear(farmer.area === INTERIOR_MAP.estufa ? this.estufa.collision : this.collision, farmer, target)
     )
       return
     if (this.thefts.caught(message.sessionId)) return
@@ -946,6 +982,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const { u, v, itemId, quality } = result.held
     this.broadcast(FARM_MSG.theft, {
       event: THEFT_EVENT.caught,
+      area: target.area,
       sessionId: message.sessionId,
       name: target.name,
       u,
@@ -965,8 +1002,18 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (!farmer || !thief || (thief.steal.visit && thief.steal.visit.ownerId !== this.ownerId))
       return THEFT_REFUSAL.notRipe
     if (wasCaught(thief, this.ownerId, this.deps.now())) return THEFT_REFUSAL.caught
-    const reach = checkPlace(this.map, farmer, { type: FARM_COMMAND.harvest, u, v }, POSITION_SLACK_TILES)
-    return reach ?? checkTheft(farmContext(this.farm, this.deps.now()), thief, u, v)
+    const estufa = farmer.area === INTERIOR_MAP.estufa
+    if (!estufa && farmer.area !== MAP_ID.farm) return THEFT_REFUSAL.notRipe
+    const reach = checkPlace(
+      estufa ? this.estufa : this.map,
+      farmer,
+      { type: FARM_COMMAND.harvest, u, v },
+      POSITION_SLACK_TILES,
+    )
+    if (reach) return reach
+    const farm = farmContext(this.farm, this.deps.now())
+    const ctx = estufa ? estufaContext(farm) : farm
+    return ctx ? checkTheft(ctx, thief, u, v) : THEFT_REFUSAL.notRipe
   }
 
   /**
@@ -978,15 +1025,21 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const thief = this.thiefDoc(sessionId)
     const name = this.state.farmers.get(sessionId)?.name
     if (!thief || !name || thief.steal.visit?.ownerId !== this.ownerId) return THEFT_REFUSAL.notRipe
-    const refusal = checkTheft(farmContext(this.farm, now), thief, u, v)
+    const refusal = this.theftRefusal(sessionId, u, v)
     if (refusal) return refusal
-    const outcome = this.apply({ type: FARM_COMMAND.robbed, u, v, thief: name, away: !this.ownerClient() })
+    const estufa = this.state.farmers.get(sessionId)?.area === INTERIOR_MAP.estufa
+    const outcome = this.apply(
+      { type: FARM_COMMAND.robbed, u, v, thief: name, away: !this.ownerClient() },
+      undefined,
+      undefined,
+      estufa,
+    )
     if (outcome.refusal || !outcome.stolen) return outcome.refusal ?? THEFT_REFUSAL.notRipe
     receiveStolen(thief, outcome.stolen, now, u, v, !this.ownerClient())
     this.deps.store.markPlayerDirty(thief.id)
     const client = this.clientOf(sessionId)
     if (client) this.sendDoc(client, thief)
-    this.refreshPlot(u, v)
+    this.refreshPlot(u, v, estufa)
     this.state.robbable = victimRefusal(this.farm.doc, now) === null
     this.state.theftLimit = victimRefusal(this.farm.doc, now) === THEFT_REFUSAL.victimLimit
     return outcome.stolen
@@ -1009,10 +1062,10 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   }
 
   /** `run`, with all the rules said about it (what a theft took). */
-  private apply(command: FarmCommand, seq?: number, sender?: FarmClient): CommandOutcome {
+  private apply(command: FarmCommand, seq?: number, sender?: FarmClient, estufa = false): CommandOutcome {
     if (command.type !== FARM_COMMAND.tick) this.settleSoil()
     const now = this.deps.now()
-    if (command.type === FARM_COMMAND.till) {
+    if (!estufa && command.type === FARM_COMMAND.till) {
       const rainAt = this.soil.rainAt(now)
       if (rainAt !== undefined) command = { ...command, rainAt }
     }
@@ -1030,7 +1083,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
               .map(([, farmer]) => farmer),
           }
         : this.farm
-    const { outcome, applied } = executeFarmCommand(farm, command, now, seq, this.deps.random)
+    const { outcome, applied } = executeFarmCommand(farm, command, now, seq, this.deps.random, estufa)
     if (outcome.refusal) return outcome
     this.deps.store.markPlayerDirty(this.ownerId)
     if (outcome.bica && now - outcome.bica.at < BICA_LIVE_MS) {
@@ -1239,6 +1292,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const now = this.deps.now()
     applyTilesToGround(this.farm.ground, this.farm.doc, now)
     for (const key of Object.keys(this.farm.doc.tiles)) this.setPlot(key, now)
+    for (const key of Object.keys(this.farm.doc.estufa ?? {})) this.setPlot(key, now, true)
     this.state.robbable = victimRefusal(this.farm.doc, now) === null
     this.state.theftLimit = victimRefusal(this.farm.doc, now) === THEFT_REFUSAL.victimLimit
     // Twigs fall again and stumps grow back with time, the map's own stumps too (#149); planted seeds grow (#150).
@@ -1321,17 +1375,18 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     blockLaidOutGround(grid, { ...this.farm, wilds: this.world.wilds, now: this.deps.now() }, this.map, garden)
   }
 
-  private refreshPlot(u: number, v: number): void {
-    this.setPlot(tileKey(u, v), this.deps.now())
+  private refreshPlot(u: number, v: number, estufa = false): void {
+    this.setPlot(tileKey(u, v), this.deps.now(), estufa)
   }
 
-  private setPlot(key: string, now: number): void {
-    const tile = this.farm.doc.tiles[key]
+  private setPlot(key: string, now: number, estufa = false): void {
+    const plots = estufa ? this.state.estufaPlots : this.state.plots
+    const tile = estufa ? this.farm.doc.estufa?.[key] : this.farm.doc.tiles[key]
     if (!tile) return
-    const view = plotViewOf(tile, now, seasonGrowth(this.farm.doc.farm.biome))
-    const plot = this.state.plots.get(key)
+    const view = plotViewOf(tile, now, estufa ? undefined : seasonGrowth(this.farm.doc.farm.biome))
+    const plot = plots.get(key)
     if (!plot) {
-      this.state.plots.set(key, new PlotState(view))
+      plots.set(key, new PlotState(view))
       return
     }
     // Assigning equal values sends nothing: the schema only encodes real changes.

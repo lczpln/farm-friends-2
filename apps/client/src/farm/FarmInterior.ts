@@ -2,6 +2,10 @@ import { CheesePress } from './CheesePress'
 import { machineActions } from '../edit/machineActions'
 import type { Room } from '@colyseus/sdk'
 import {
+  ESTUFA_SIDES,
+  parseRepairsView,
+  repairWorkingOn,
+  GREENHOUSE_UPGRADE_LINE,
   parseFarmLayout,
   roomCollision,
   COOP_FILES,
@@ -62,6 +66,7 @@ import { SHADOW_ALPHA } from '../constants/shadow'
 import { LIGHT_MAP_DEPTH } from '../constants/lighting'
 import { depthOfPiece } from '../world/depth'
 import { pieceCoversPoint } from '../world/pieceOpacity'
+import { EstufaRoom } from './EstufaRoom'
 import { BarnRoom } from './BarnRoom'
 import { CoopRoom } from './CoopRoom'
 import { CoopActions } from './CoopActions'
@@ -82,13 +87,23 @@ export class FarmInterior {
   private readonly hiddenYard: Phaser.GameObjects.GameObject[] = []
   private readonly bed: FarmSleep
   private readonly house: GameMap
+  estufa?: EstufaRoom
+  private lastGlassSide?: number
+  private glassDoor?: { panel: Phaser.GameObjects.Image; entry: ReturnType<typeof livestockEntrance> }
+  private get estufaSide() {
+    const levels = this.session.canWork
+      ? this.session.store.doc.repairs
+      : parseRepairsView(this.room.state.repairs).levels
+    return ESTUFA_SIDES[(levels.estufa ?? 0) - 1]
+  }
   get bedroom() {
-    return this.coop.room?.map ?? this.house
+    return this.estufa?.map ?? this.coop.room?.map ?? this.house
   }
   private readonly yardPressIndices = new Map<number, number>()
   readonly press: CheesePress
   readonly coop: CoopActions
   get area() {
+    if (this.estufa) return INTERIOR_MAP.estufa
     return this.inside
       ? this.coop.room instanceof BarnRoom
         ? INTERIOR_MAP.barn
@@ -99,7 +114,9 @@ export class FarmInterior {
   }
   private exterior?: { panel: Phaser.GameObjects.Image; size: BuiltCoop; entry: ReturnType<typeof livestockEntrance> }
   private get roomWidth() {
-    return this.coop.room ? (this.bedroom.widthTiles + this.bedroom.heightTiles) * 32 + 30 : ROOM_WIDTH_PX
+    return this.estufa || this.coop.room
+      ? (this.bedroom.widthTiles + this.bedroom.heightTiles) * 32 + 30
+      : ROOM_WIDTH_PX
   }
   private readonly machines = new Map<number, { piece: MapPiece; image: Phaser.GameObjects.Image }>()
   private readonly door: Phaser.GameObjects.Image
@@ -134,10 +151,11 @@ export class FarmInterior {
     ui: FarmUi,
     space: ScreenSpace,
     private yardImages: readonly Phaser.GameObjects.Image[],
-    effects: WorkEffects,
+    private effects: WorkEffects,
   ) {
     const data = scene.cache.tilemap.get(farmMapKey(INTERIOR_MAP.house)).data as TiledMap
     this.house = loadTiledMap(data)
+    this.lastGlassSide = this.estufaSide
     this.coop = new CoopActions(scene, session, ui, effects, space, bubbles, player, walk)
     this.press = new CheesePress(
       scene,
@@ -201,7 +219,7 @@ export class FarmInterior {
   }
 
   get visitorView() {
-    return this.coop.room ? { scale: this.scale, depth: ROOM_DEPTH + 10 } : undefined
+    return this.estufa || this.coop.room ? { scale: this.scale, depth: ROOM_DEPTH + 10 } : undefined
   }
   get roomScale() {
     return this.scale
@@ -212,7 +230,7 @@ export class FarmInterior {
   syncMachines() {
     for (const { image } of this.machines.values()) image.destroy()
     this.machines.clear()
-    if (!this.inside) return
+    if (!this.inside || this.estufa) return
     const layout = this.session.canWork ? this.session.store.doc.layout : parseFarmLayout(this.room.state.layout)
     const map = this.bedroom
     map.collision = roomCollision(map, this.yard, layout)
@@ -269,6 +287,7 @@ export class FarmInterior {
   }
 
   private get passage() {
+    if (!this.inside && this.glassDoor) return this.glassDoor.entry.door
     return !this.inside && this.exterior
       ? this.exterior.entry.door
       : (this.inside ? this.bedroom : this.yard).doors.find((d) => d.interior)!
@@ -287,12 +306,18 @@ export class FarmInterior {
     const door = doorAt(this.inside ? this.bedroom : this.yard, tile)
     if (!this.inside) {
       this.exterior = undefined
+      this.glassDoor = undefined
       for (let i = 0; i < this.yard.pieces.length; i++) {
         const piece = this.yard.pieces[i]!,
           image = this.yardImages[i]
         if (!image?.visible) continue
         if (piece.piece === 'prensa' && this.session.canWork && pieceCoversPoint(image, worldX, worldY))
           return this.press.show(piece, image)
+        if (piece.piece === 'estufa_quebrada' && this.estufaSide && pieceCoversPoint(image, worldX, worldY)) {
+          this.glassDoor = { panel: image, entry: livestockEntrance(piece.position, INTERIOR_MAP.estufa) }
+          this.showDoor()
+          return true
+        }
         const barn = isBarnFrame(piece.piece)
         if (barn || piece.piece.startsWith('galinheiro_')) {
           const panel = buildingDoor(image)
@@ -330,6 +355,15 @@ export class FarmInterior {
         }
       }
     }
+    if (
+      this.estufa &&
+      !door?.interior &&
+      tile.x >= 1 &&
+      tile.y >= 1 &&
+      tile.x < this.estufa.side + 1 &&
+      tile.y < this.estufa.side + 1
+    )
+      return false
     const station = this.coop.room?.hit(worldX, worldY, this.scale)
     if (station) {
       this.coop.station(station)
@@ -345,7 +379,8 @@ export class FarmInterior {
     if (this.inside && this.bed.skip()) return true
     if (this.inside && !this.resting && this.selectMachine(worldX, worldY)) return true
     if (this.bubbles.isOpen) this.bubbles.close()
-    else if (this.inside && (this.resting || (!this.coop.room && this.bed.hit(worldX, worldY)))) this.bed.show()
+    else if (this.inside && (this.resting || (!this.estufa && !this.coop.room && this.bed.hit(worldX, worldY))))
+      this.bed.show()
     else if (door?.interior || !this.inside) this.showDoor()
     else if (tile.x >= 0 && tile.y >= 0 && tile.x < this.bedroom.widthTiles && tile.y < this.bedroom.heightTiles - 1)
       this.bubbles.show({
@@ -377,7 +412,9 @@ export class FarmInterior {
     const door = this.passage
     const tile = doorCentre(door)
     const anchor = tileToWorld(tile.x * this.scale, tile.y * this.scale, vec2())
-    const image = this.inside ? (this.coop.room?.sill ?? this.sill) : (this.exterior?.panel ?? this.door)
+    const image = this.inside
+      ? (this.coop.room?.sill ?? this.sill)
+      : (this.glassDoor?.panel ?? this.exterior?.panel ?? this.door)
     if (!this.inside) {
       const top = image.getTopCenter()
       // The frame also covers the right jamb. Centre the bubble on the wooden panel.
@@ -389,9 +426,9 @@ export class FarmInterior {
       anchor,
       tile,
       actions: [door.private && !this.session.canWork ? ACTION.knock : ACTION.enter],
-      outline: { images: [image] },
+      outline: this.estufa ? { cell: vec2(Math.floor(tile.x), Math.floor(tile.y)) } : { images: [image] },
       // The facade already includes the closed door. Overlay it only while its own rim is needed.
-      onSelection: image === this.door ? (selected) => image.setVisible(selected) : undefined,
+      onSelection: !this.estufa && image === this.door ? (selected) => image.setVisible(selected) : undefined,
     })
   }
 
@@ -478,7 +515,8 @@ export class FarmInterior {
         : this.exterior
           ? 'galinheiro-porta_'
           : 'casa-porta_'
-    panel.setFrame(prefix + 'open').setVisible(true)
+    const glass = this.estufa || reply.area === INTERIOR_MAP.estufa
+    if (!glass) panel.setFrame(prefix + 'open').setVisible(true)
     this.scene.tweens.add({
       targets: this.veil,
       alpha: 1,
@@ -492,8 +530,11 @@ export class FarmInterior {
           alpha: 0,
           duration: INTERIOR_FADE_IN_MS,
           onComplete: () => {
-            panel.setFrame(prefix + 'closed').setVisible(panel !== this.door)
-            if (!this.inside) this.exterior = undefined
+            if (!glass) panel.setFrame(prefix + 'closed').setVisible(panel !== this.door)
+            if (!this.inside) {
+              this.exterior = undefined
+              this.glassDoor = undefined
+            }
             this.busy = false
           },
         })
@@ -502,12 +543,14 @@ export class FarmInterior {
   }
 
   private place(area: InteriorId | undefined, at: Vec2, arrivals?: EnterReply['arrivals']) {
+    this.estufa?.destroy()
+    this.estufa = undefined
     const inside = !!area
     // Skip the opaque yard behind the coop. Preserve per-camera exclusions and restore them on exit.
     const { main } = this.scene.cameras
     for (const object of this.hiddenYard) object.cameraFilter &= ~main.id
     this.hiddenYard.length = 0
-    if (area === INTERIOR_MAP.barn || area === INTERIOR_MAP.coop) {
+    if (area === INTERIOR_MAP.estufa || area === INTERIOR_MAP.barn || area === INTERIOR_MAP.coop) {
       for (const image of this.yardImages) {
         if (image.cameraFilter & main.id) continue
         this.hiddenYard.push(image)
@@ -524,7 +567,7 @@ export class FarmInterior {
         this.hiddenYard.push(obj)
         obj.cameraFilter |= main.id
       }
-      if (!this.exterior) {
+      if (area !== INTERIOR_MAP.estufa && !this.exterior) {
         const barn = area === INTERIOR_MAP.barn,
           size = barn ? this.session.store.doc.barn.size : this.session.store.doc.coop.size
         const index = this.yard.pieces.findIndex((p) => p.piece === (barn ? 'celeiro-animais_' : 'galinheiro_') + size)
@@ -537,7 +580,22 @@ export class FarmInterior {
     this.coop.clear()
     this.coop.room?.destroy()
     this.coop.room = undefined
-    if (area === INTERIOR_MAP.barn) {
+    if (area === INTERIOR_MAP.estufa) {
+      this.estufa = new EstufaRoom(
+        this.scene,
+        this.estufaSide ?? 3,
+        ROOM_DEPTH,
+        this.session.ground.tileset,
+        () => (this.session.canWork ? this.session.store.doc.estufa : undefined),
+        this.session.canWork ? undefined : this.room.state.estufaPlots,
+        () => this.session.store.now(),
+        this.effects,
+        () =>
+          (this.session.canWork
+            ? repairWorkingOn(this.session.store.doc, this.session.store.now())
+            : parseRepairsView(this.room.state.repairs).working) === 'estufa',
+      )
+    } else if (area === INTERIOR_MAP.barn) {
       this.audio.load(BARN_SOUNDS)
       const size = this.exterior?.size || this.session.store.doc.barn.size || 4
       const map = loadTiledMap(this.scene.cache.tilemap.get(farmMapKey(BARN_FILES[size])).data as TiledMap)
@@ -576,10 +634,17 @@ export class FarmInterior {
       this.session.enterArea?.({ mapId: area ?? MAP_ID.farm, x: at.x, y: at.y }, inside ? this.bedroom : undefined)
     this.syncMachines()
     this.fit()
+    if (this.estufa) {
+      if (this.lastGlassSide && this.estufa.side > this.lastGlassSide) {
+        this.estufa.reveal()
+        if (this.session.canWork) this.say(GREENHOUSE_UPGRADE_LINE)
+      }
+      this.lastGlassSide = this.estufa.side
+    }
     this.overlay.draw(inside ? this.bedroom : this.yard, this.scale)
     this.dark.setVisible(inside)
     this.foot.setVisible(inside)
-    for (const image of this.originals.keys()) image.setVisible(inside && !this.coop.room)
+    for (const image of this.originals.keys()) image.setVisible(inside && !this.coop.room && !this.estufa)
     this.walker.changeArea((inside ? this.bedroom : this.yard).collision, inside ? ROOM_DEPTH + 8 : DEPTH.groundMarkers)
     this.player.placeAt(at.x, at.y)
     this.player.face(at.x, at.y + (inside ? -1 : 1))
@@ -594,11 +659,12 @@ export class FarmInterior {
       image.setScale(this.scale).setPosition(point.x * this.scale, point.y * this.scale)
     this.fitMachines()
     this.coop.room?.fit(this.scale)
+    this.estufa?.fit(this.scale)
     this.walker.setAreaScale(this.scale, this.inside)
     this.foot.setScale(this.scale)
     for (const light of this.lights) this.lighting.removeLight(light)
     this.lights = []
-    if (this.inside && !this.coop.room) {
+    if (this.inside && !this.coop.room && !this.estufa) {
       const pane = [...this.originals.keys()].find((p) => p.name === 'janela')!
       this.lights.push(
         this.lighting.addLight(pane.x, pane.y - 39 * this.scale, 'window'),
@@ -610,6 +676,8 @@ export class FarmInterior {
 
   update() {
     this.press.update()
+    if (this.estufa && !this.busy && (this.estufaSide ?? 0) > this.estufa.side)
+      this.place(INTERIOR_MAP.estufa, this.player.position)
     if (this.step) {
       const foot = this.door.getBottomCenter()
       this.player.stepOnto(foot.x - KNOCK_STEP_LEFT, foot.y - KNOCK_STEP_UP, this.step.progress)
@@ -631,14 +699,15 @@ export class FarmInterior {
     const dx = Math.min(32, Math.max(0, camera.width / 2 - (this.roomWidth / 2) * this.scale))
     camera.setScroll(
       Math.round(
-        (this.coop.room
+        (this.estufa || this.coop.room
           ? (this.bedroom.widthTiles - this.bedroom.heightTiles + 1) * 16 * this.scale
           : Math.max(-dx, Math.min(dx, camera.scrollX + camera.width / 2))) -
           camera.width / 2,
       ),
       Math.round(60 * this.scale - camera.height / 2),
     )
-    if (this.coop.room) this.coop.room.update(this.lighting.hour.minute, this.scale)
+    if (this.estufa) this.estufa.update()
+    else if (this.coop.room) this.coop.room.update(this.lighting.hour.minute, this.scale)
     else this.bed.update()
     this.foot.setPosition(x, y).setVisible(!this.bed.covered)
   }

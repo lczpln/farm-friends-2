@@ -1,3 +1,4 @@
+import { placePlotMark } from './plotSpace'
 import { TILE_HEIGHT, TILE_WIDTH, tileToWorld, vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
@@ -74,7 +75,8 @@ export class AreaPreview {
       image.setVisible(cell !== undefined)
       if (!cell) return
       tileToWorld(cell.u + CELL_CENTRE, cell.v + CELL_CENTRE, this.at)
-      image.setPosition(this.at.x, this.at.y).setTexture(cell.skipped ? AREA_PREVIEW.skippedKey : AREA_PREVIEW.key)
+      placePlotMark(this.scene, image, this.at, DEPTH.groundMarkers)
+      image.setTexture(cell.skipped ? AREA_PREVIEW.skippedKey : AREA_PREVIEW.key)
     })
   }
 

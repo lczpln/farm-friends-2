@@ -29,6 +29,15 @@ describe('Postgres persistence', () => {
     const store = new GameStore(createPostgresPersistence(db, villageUpgraders))
     await store.hydrate()
     store.addPlayer(doc)
+    doc.repairs.estufa = 2
+    doc.tiles['1,1'] = { tilled: true, wetUntil: 0, crop: null }
+    doc.estufa = {
+      '1,1': {
+        tilled: true,
+        wetUntil: FIXED_NOW + 10000,
+        crop: { cropId: 'alface', plantedAt: FIXED_NOW - 5000, grownMs: 5000, checkedAt: FIXED_NOW },
+      },
+    }
     doc.progress.level = 7
     doc.reputation = -20
     store.setWorldDoc(VILLAGE_KEY, { v: 1 })

@@ -3,6 +3,8 @@ import {
   isTrailSpawnName,
   loadTiledMap,
   MAP_ID,
+  ESTUFA_FILES,
+  type EstufaSide,
   COOP_FILES,
   BARN_FILES,
   type BuiltBarn,
@@ -20,6 +22,7 @@ import { SERVER_PATHS } from '../paths'
 
 /** Every map the server plays, read once at boot: doors between them are checked against both ends. */
 export interface WorldMaps {
+  estufas: Record<EstufaSide, GameMap>
   barns: Record<BuiltBarn, GameMap>
   coops: Record<BuiltCoop, GameMap>
   bedroom: GameMap
@@ -41,6 +44,8 @@ async function readMap(url: URL): Promise<GameMap> {
 }
 
 export async function loadWorldMaps(farm: GameMap): Promise<WorldMaps> {
+  const estufa = (size: EstufaSide) => readMap(SERVER_PATHS.farmMapFile(ESTUFA_FILES[size]))
+  const estufas = { 3: await estufa(3), 4: await estufa(4), 5: await estufa(5) }
   const bedroom = await readMap(SERVER_PATHS.farmMapFile(INTERIOR_MAP.house))
   const barn = (size: BuiltBarn) => readMap(SERVER_PATHS.farmMapFile(BARN_FILES[size]))
   const barns = { 4: await barn(4), 8: await barn(8), 12: await barn(12) }
@@ -53,6 +58,7 @@ export async function loadWorldMaps(farm: GameMap): Promise<WorldMaps> {
   const mine = mineFloor(1)
   const byId: Readonly<Record<Exclude<MapId, typeof MAP_ID.trail>, GameMap>> = {
     [MAP_ID.farm]: farm,
+    [INTERIOR_MAP.estufa]: estufas[3],
     [INTERIOR_MAP.house]: bedroom,
     [INTERIOR_MAP.barn]: barns[4],
     [INTERIOR_MAP.coop]: coops[4],
@@ -60,6 +66,7 @@ export async function loadWorldMaps(farm: GameMap): Promise<WorldMaps> {
     [MAP_ID.mine]: mine,
   }
   return {
+    estufas,
     coops,
     barns,
     bedroom,

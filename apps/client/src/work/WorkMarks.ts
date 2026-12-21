@@ -1,3 +1,4 @@
+import { placePlotMark } from '../farm/plotSpace'
 import { tileToWorld, vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
@@ -76,10 +77,10 @@ export class WorkMarks {
     this.nextDone = (this.nextDone + 1) % this.done.length
     this.scene.tweens.killTweensOf(mark)
     this.place(mark, job)
-    mark.setVisible(true).setAlpha(1).setScale(1)
+    mark.setVisible(true).setAlpha(1)
     this.scene.tweens.add({
       targets: mark,
-      scale: WORK_MARK_DONE.scale,
+      scale: mark.scaleX * WORK_MARK_DONE.scale,
       alpha: 0,
       duration: WORK_MARK_DONE.durationMs,
       ease: 'Quad.easeOut',
@@ -95,7 +96,7 @@ export class WorkMarks {
     this.refusedTweens[slot]?.stop()
     this.scene.tweens.killTweensOf(mark)
     this.place(mark, job)
-    mark.setVisible(true).setAlpha(1).setScale(1)
+    mark.setVisible(true).setAlpha(1)
     if (look.tint !== undefined) mark.setTint(look.tint)
     else mark.clearTint()
     if (look.fadeMs && look.fadeMs > 0) {
@@ -133,6 +134,6 @@ export class WorkMarks {
 
   private place(mark: Phaser.GameObjects.Image, job: Job): void {
     tileToWorld(job.u + CELL_CENTRE, job.v + CELL_CENTRE, this.scratch)
-    mark.setPosition(this.scratch.x, this.scratch.y)
+    placePlotMark(this.scene, mark, this.scratch, DEPTH.groundMarkers)
   }
 }

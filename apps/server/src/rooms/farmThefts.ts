@@ -19,6 +19,7 @@ export interface TheftHost {
 }
 
 interface PendingTheft {
+  area: string
   name: string
   u: number
   v: number
@@ -39,15 +40,15 @@ export class FarmThefts {
   constructor(private readonly host: TheftHost) {}
 
   /** A visitor asks to take from (u, v), standing at `at`. */
-  start(sessionId: string, name: string, at: { x: number; y: number }, u: number, v: number): void {
-    const refusal = this.busy(sessionId, u, v) ? THEFT_REFUSAL.busy : this.host.refusal(sessionId, u, v)
+  start(sessionId: string, name: string, at: { x: number; y: number; area: string }, u: number, v: number): void {
+    const refusal = this.busy(sessionId, u, v, at.area) ? THEFT_REFUSAL.busy : this.host.refusal(sessionId, u, v)
     if (refusal) {
-      this.host.tell(sessionId, { event: THEFT_EVENT.refused, sessionId, name, u, v, refusal })
+      this.host.tell(sessionId, { event: THEFT_EVENT.refused, area: at.area, sessionId, name, u, v, refusal })
       return
     }
     const timer = this.host.later(() => this.finish(sessionId), THEFT.takeMs)
-    this.pending.set(sessionId, { name, u, v, x: at.x, y: at.y, timer })
-    this.host.broadcast({ event: THEFT_EVENT.started, sessionId, name, u, v })
+    this.pending.set(sessionId, { area: at.area, name, u, v, x: at.x, y: at.y, timer })
+    this.host.broadcast({ event: THEFT_EVENT.started, area: at.area, sessionId, name, u, v })
   }
 
   /**
@@ -75,9 +76,9 @@ export class FarmThefts {
     return this.pending.has(sessionId)
   }
 
-  private busy(sessionId: string, u: number, v: number): boolean {
+  private busy(sessionId: string, u: number, v: number, area: string): boolean {
     if (this.pending.has(sessionId)) return true
-    for (const theft of this.pending.values()) if (theft.u === u && theft.v === v) return true
+    for (const theft of this.pending.values()) if (theft.area === area && theft.u === u && theft.v === v) return true
     return false
   }
 
@@ -85,16 +86,17 @@ export class FarmThefts {
     const theft = this.pending.get(sessionId)
     if (!theft) return
     this.pending.delete(sessionId)
-    const { name, u, v } = theft
+    const { name, area, u, v } = theft
     // Checked again: the owner may have harvested, or the day's caps filled, while the bar was filling.
     const taken = this.host.take(sessionId, u, v)
     if (typeof taken === 'string') {
-      this.host.broadcast({ event: THEFT_EVENT.stopped, sessionId, name, u, v })
-      this.host.tell(sessionId, { event: THEFT_EVENT.refused, sessionId, name, u, v, refusal: taken })
+      this.host.broadcast({ event: THEFT_EVENT.stopped, area, sessionId, name, u, v })
+      this.host.tell(sessionId, { event: THEFT_EVENT.refused, area, sessionId, name, u, v, refusal: taken })
       return
     }
     this.host.broadcast({
       event: THEFT_EVENT.done,
+      area,
       sessionId,
       name,
       u,
@@ -109,7 +111,7 @@ export class FarmThefts {
     if (!theft) return false
     theft.timer.clear()
     this.pending.delete(sessionId)
-    this.host.broadcast({ event, sessionId, name: theft.name, u: theft.u, v: theft.v })
+    this.host.broadcast({ event, area: theft.area, sessionId, name: theft.name, u: theft.u, v: theft.v })
     return true
   }
 }

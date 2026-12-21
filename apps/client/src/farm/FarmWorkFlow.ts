@@ -1,6 +1,8 @@
+import { estufaOf } from './plotSpace'
 import type Phaser from 'phaser'
 import {
   energyAt,
+  isEstufaPlot,
   FARM_COMMAND,
   FARM_REFUSAL,
   type CommandOutcome,
@@ -138,6 +140,8 @@ export class FarmWorkFlow {
    * on the map (#150: where it has no room it says so, rather than going back in the Bolsa).
    */
   worksCell(cell: Cell, action: ActionId): boolean {
+    const room = estufaOf(this.parts.scene)
+    if (room && action === ACTION.plantTree) return false
     if (action !== ACTION.plantTree) return this.isFieldCell(cell)
     const { map } = this.parts
     return cell.u >= 0 && cell.v >= 0 && cell.u < map.widthTiles && cell.v < map.heightTiles
@@ -145,6 +149,8 @@ export class FarmWorkFlow {
 
   /** A cell the plot tools can ever work: in the field, with nothing built on it. */
   isFieldCell(cell: Cell): boolean {
+    const room = estufaOf(this.parts.scene)
+    if (room) return isEstufaPlot(room.side, cell.u, cell.v)
     const { interactions, map } = this.parts
     return (
       interactions.cellInZone(cell.u, cell.v, ZONE_KIND.plot) &&
@@ -157,8 +163,10 @@ export class FarmWorkFlow {
     const { plots, crops, effects, player, painter, work, costTag } = this.parts
     if (!plots) return false
     // A ripe crop about to be pulled jumps from where it stood (its cell's image goes with the rule).
-    if (job.action === ACTION.harvest && !plots.check(job, [])) crops.popAt(job.u, job.v)
+    const room = estufaOf(this.parts.scene)
+    if (job.action === ACTION.harvest && !plots.check(job, [])) (room ?? crops).popAt(job.u, job.v)
     const outcome = plots.perform(job)
+    room?.sync()
     const look = WORK_LOOK[job.action]
     if (look && !outcome.refusal && outcome.worked) this.landArea(job, outcome.worked)
     else if (look && !outcome.refusal) {

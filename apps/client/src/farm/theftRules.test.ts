@@ -1,6 +1,6 @@
 import { cropById, type PlotView } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { canTakeFrom, theftLosses } from './theftRules'
+import { sameTheftArea, canTakeFrom, theftLosses } from './theftRules'
 
 const rabanete = cropById('rabanete')!
 const ripe = rabanete.stages[rabanete.stages.length - 1]!
@@ -33,4 +33,14 @@ it('skips attempt-only saves and keeps grouped losses when Danilo visits', () =>
   const loss = { name: 'Lia', itemId: 'rabanete', qty: 2 }
   expect(theftLosses([attempt])).toEqual([])
   expect(theftLosses([attempt, loss])).toEqual([loss])
+})
+
+it('only shows theft effects in the same playable plot area', () => {
+  expect(sameTheftArea('estufa', 'estufa')).toBe(true)
+  expect(sameTheftArea('farm', 'farm')).toBe(true)
+  expect(sameTheftArea('estufa', 'farm')).toBe(false)
+  expect(sameTheftArea('farm', 'estufa')).toBe(false)
+  expect(sameTheftArea('house', 'farm')).toBe(false)
+  expect(sameTheftArea('house', 'house')).toBe(false)
+  expect(sameTheftArea(null, 'farm')).toBe(false)
 })

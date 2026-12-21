@@ -3,14 +3,15 @@ import type { SiteOccupant } from '../layout/placement'
 import type { Biome } from '../account/biomes'
 import type { FieldOrigin } from '../farming/garden'
 import type { FarmContext } from '../farming/plots'
-import { applyTilesToGround } from '../farming/plots'
+import { applyTilesToGround, FARM_REFUSAL } from '../farming/plots'
 import type { Ground } from '../ground/Ground'
 import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
 import type { WildSpots } from '../wilds/wildSpots'
 import { seasonGrowth } from '../seasons/seasonGrowth'
 import type { AppliedCommand } from './applied'
 import { recordDice, replayDice } from './dice'
-import type { FarmCommand } from './farmCommand'
+import { estufaContext, runEstufaCommand } from './estufa'
+import { FARM_COMMAND, isCellCommand, type FarmCommand } from './farmCommand'
 import { runFarmCommand, type CommandOutcome } from './runFarmCommand'
 
 /** A farm as the rules see it: its owner's doc and its ground, kept in step with each other. */
@@ -53,11 +54,13 @@ export function executeFarmCommand(
   now: EpochMs,
   seq?: number,
   source: () => number = Math.random,
+  estufa = false,
 ): { outcome: CommandOutcome; applied: AppliedCommand } {
   const dice = recordDice(source)
   applyTilesToGround(state.ground, state.doc, now)
-  const outcome = runFarmCommand(farmContext(state, now, dice.random), command)
   const applied: AppliedCommand = { command, now, rolls: dice.rolls }
+  if (estufa) applied.estufa = true
+  const outcome = runApplied(farmContext(state, now, dice.random), applied)
   if (seq !== undefined) applied.seq = seq
   return { outcome, applied }
 }
@@ -65,5 +68,14 @@ export function executeFarmCommand(
 /** The client's side: applies what the server applied, with its time and its dice, to a copy of the truth. */
 export function replayFarmCommand(state: FarmState, applied: AppliedCommand): CommandOutcome {
   applyTilesToGround(state.ground, state.doc, applied.now)
-  return runFarmCommand(farmContext(state, applied.now, replayDice(applied.rolls)), applied.command)
+  return runApplied(farmContext(state, applied.now, replayDice(applied.rolls)), applied)
+}
+
+function runApplied(ctx: FarmContext, applied: AppliedCommand): CommandOutcome {
+  const { command } = applied
+  if (!applied.estufa) return runFarmCommand(ctx, command)
+  if (isCellCommand(command)) return runEstufaCommand(ctx, ctx.doc.id, command)
+  const room = estufaContext(ctx)
+  if (room && command.type === FARM_COMMAND.robbed) return runFarmCommand(room, command)
+  return { refusal: FARM_REFUSAL.locked }
 }

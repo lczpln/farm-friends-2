@@ -4,6 +4,7 @@ import type { Workbench } from './Workbench'
 import type { FarmInterior } from './FarmInterior'
 import {
   countOf,
+  tileToWorld,
   WORKBENCH_FRAME,
   rodOfDoc,
   isPointInPolygon,
@@ -27,6 +28,8 @@ import { FISHING_TEXT } from '../constants/fishing'
 import {
   ACTION,
   ACTION_ICONS,
+  ACTIONS_BY_TARGET,
+  GROUND_BUBBLE_LIFT_PX,
   BUBBLE_LOCKED,
   DOUBLE_TAP_MS,
   GARDEN_SIGN_TARGET,
@@ -216,7 +219,21 @@ export class FarmTouch {
       return
     }
     const tile = worldToTile(worldX, worldY, this.scratch)
+    const inside = p.interior?.estufa
+    if (
+      inside &&
+      p.painter.isHolding &&
+      !inside.map.zones.some((zone) => isPointInPolygon(tile.x / inside.scale, tile.y / inside.scale, zone.area))
+    ) {
+      this.putToolAway()
+      return
+    }
     if (p.interior?.tap(tile, worldX, worldY)) return
+    const estufa = p.interior?.estufa
+    if (estufa) {
+      tile.x /= estufa.scale
+      tile.y /= estufa.scale
+    }
     if (this.rodHeld) {
       if (p.map.zones.some((zone) => zone.kind === ZONE_KIND.water && isPointInPolygon(tile.x, tile.y, zone.area))) {
         p.sites.goFishing(vec2(tile.x, tile.y))
@@ -247,6 +264,23 @@ export class FarmTouch {
     // A tap beside open bubbles only closes them (Lucas, 2026-12-10): the next tap opens new ones.
     if (p.bubbles.isOpen) {
       p.bubbles.close()
+      return
+    }
+    if (estufa) {
+      const centre = vec2(cell.u + 0.5, cell.v + 0.5)
+      const anchor = tileToWorld(centre.x * estufa.scale, centre.y * estufa.scale, vec2())
+      anchor.y -= GROUND_BUBBLE_LIFT_PX
+      const target = 'zone:' + ZONE_KIND.plot
+      this.openBubbles(
+        {
+          target,
+          anchor,
+          tile: centre,
+          actions: [ACTION.walk, ...(ACTIONS_BY_TARGET[target] ?? [])],
+          outline: { cell: vec2(cell.u, cell.v) },
+        },
+        cell,
+      )
       return
     }
     this.openBubbles(p.interactions.at(tile, over), cell)
@@ -305,7 +339,8 @@ export class FarmTouch {
     p.bubbles.close()
     const world = pointer.positionToCamera(p.scene.cameras.main) as Phaser.Math.Vector2
     const tile = worldToTile(world.x, world.y, this.scratch)
-    p.painter.dragOver(cellOf(tile.x, tile.y))
+    const scale = p.interior?.estufa?.scale ?? 1
+    p.painter.dragOver(cellOf(tile.x / scale, tile.y / scale))
     p.costTag.show(p.workFlow.markedEnergy(), pointer.x, pointer.y)
   }
 
@@ -559,7 +594,7 @@ export class FarmTouch {
     if (target.target !== `zone:${ZONE_KIND.plot}`) return this.visitorPieceTarget(target)
     const walk = target.actions.filter((action) => action === ACTION.walk)
     if (p.thefts()?.canTake(cell.u, cell.v)) {
-      const crop = p.crops.imageOn(cell.u, cell.v)
+      const crop = p.interior?.estufa ? p.interior.estufa.imageOn(cell.u, cell.v) : p.crops.imageOn(cell.u, cell.v)
       return { ...target, actions: [...walk, ACTION.steal], outline: { ...target.outline, images: crop ? [crop] : [] } }
     }
     const shown = visitorPlotAction(this.roomPlots()?.get(`${cell.u},${cell.v}`))
@@ -577,6 +612,7 @@ export class FarmTouch {
 
   /** The room's plots, as a visitor sees the friend's farm. */
   private roomPlots(): { get: (key: string) => PlotView | undefined } | undefined {
+    if (this.parts.interior?.estufa) return this.parts.interior.estufa.visitor
     return (this.parts.room?.state as { plots?: { get: (key: string) => PlotView | undefined } } | undefined)?.plots
   }
 
@@ -596,7 +632,7 @@ export class FarmTouch {
 
   /** A plot's bubbles: the actions that fit its state, and the crop standing there outlined with the cell. */
   private plotTarget(target: Interactable, u: number, v: number): Interactable {
-    const crop = this.parts.crops.imageOn(u, v)
+    const crop = this.parts.interior?.estufa ? this.parts.interior.estufa.imageOn(u, v) : this.parts.crops.imageOn(u, v)
     return {
       ...target,
       actions: this.parts.plots!.actionsAt(u, v, target.actions),

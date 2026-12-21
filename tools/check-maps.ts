@@ -21,6 +21,9 @@ import {
   DEFAULT_SPAWN,
   MAP_ID,
   MAP_SPAWN,
+  ESTUFA_FILES,
+  ESTUFA_SIDES,
+  isWorkableCell,
   COOP_FILES,
   BARN_FILES,
   MINE_MAP_FILES,
@@ -94,7 +97,8 @@ for (const [id, map] of maps) {
       // The return point moves with the completed building. Every barn or coop still needs its own entry point.
       else if (
         door.targetMap === MAP_ID.farm &&
-        ((door.targetSpawn === MAP_SPAWN.farmFromBarn && Object.values(BARN_FILES).some((file) => file === id)) ||
+        ((door.targetSpawn === MAP_SPAWN.farmFromEstufa && Object.values(ESTUFA_FILES).some((file) => file === id)) ||
+          (door.targetSpawn === MAP_SPAWN.farmFromBarn && Object.values(BARN_FILES).some((file) => file === id)) ||
           (door.targetSpawn === MAP_SPAWN.farmFromCoop && Object.values(COOP_FILES).some((file) => file === id)))
       ) {
         if (!door.interior || door.private || !map.spawns.has(MAP_SPAWN.houseFromFarm))
@@ -228,6 +232,16 @@ const SIGN_STAND_TILES = 0.6
 for (const [id, map] of maps) {
   const origin = fieldZoneOrigin(map)
   const spawn = map.spawns.get(DEFAULT_SPAWN)
+  const side = ESTUFA_SIDES.find((n) => ESTUFA_FILES[n] === id)
+  if (side) {
+    if (!spawn || !map.doors.some((d) => d.targetSpawn === MAP_SPAWN.farmFromEstufa))
+      problems.push(id + ': missing greenhouse passage')
+    for (let u = 0; u < map.widthTiles; u++)
+      for (let v = 0; v < map.heightTiles; v++)
+        if (isWorkableCell(map, u, v) !== (u > 0 && u <= side && v > 0 && v <= side))
+          problems.push(id + ': wrong greenhouse plot at ' + u + ',' + v)
+    continue
+  }
   if (!origin || !spawn) continue
   for (const size of gardenSizes()) {
     const grid = new CollisionGrid(map.widthTiles, map.heightTiles)

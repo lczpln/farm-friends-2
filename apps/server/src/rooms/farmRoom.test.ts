@@ -190,6 +190,7 @@ interface RoomState {
   farmName: string
   farmers: Map<string, FarmerView>
   plots: Map<string, PlotView>
+  estufaPlots: Map<string, PlotView>
   wilds: Map<string, { stage: string; moved: boolean; u: number; v: number }>
   gardenCols: number
   gardenRows: number
@@ -483,6 +484,131 @@ describe('farm room', () => {
     await visit.leave()
     await room.leave()
   })
+  it('requires a repaired estufa, checks reach inside and keeps the same outdoor cell untouched', async () => {
+    const owner = await newFarmer('SolVidro', 'Casa de vidro')
+    const doc = store.getPlayer(owner.id)!
+    const building = world.map.pieces.find((p) => p.piece === 'estufa_quebrada')!
+    doc.location = { mapId: MAP_ID.farm, x: building.position.x, y: building.position.y + 2 }
+    addItem(doc.inventory, 'semente-rabanete', 1)
+    const room = await joinRoom(owner.cookie)
+    const entries = inbox<EnterReply>(room, TRAVEL_MSG.entered)
+    const denied = inbox<RefusedMessage>(room, FARM_MSG.refused)
+    const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+    const docs = inbox<DocMessage>(room, FARM_MSG.doc)
+    await docs.next()
+    const enter = () => room.send(TRAVEL_MSG.enter, { door: 'estufa' })
+    enter()
+    expect(await entries.next()).toMatchObject({ refused: true })
+    doc.repairs.estufa = 1
+    enter()
+    expect(await entries.next()).toMatchObject({ refused: false, area: INTERIOR_MAP.estufa, x: 2.5, y: 4.5 })
+    room.send(FARM_MSG.command, { seq: 1, command: { type: 'till', u: 1, v: 1 } })
+    expect(await denied.next()).toMatchObject({ seq: 1, refusal: PLACE_REFUSAL.tooFar })
+    room.send(FARM_MSG.command, { seq: 2, command: { type: 'till', u: 2, v: 4 } })
+    expect(await denied.next()).toMatchObject({ seq: 2, refusal: PLACE_REFUSAL.notInField })
+    let seq = 2
+    for (const command of [{ type: 'till' }, { type: 'plant', seedId: 'semente-rabanete' }, { type: 'water' }]) {
+      room.send(FARM_MSG.command, { seq: ++seq, command: { ...command, u: 2, v: 3 } })
+      let response = await applied.next()
+      while (response.seq === undefined) response = await applied.next()
+      expect(response).toMatchObject({ seq, estufa: true })
+    }
+    expect(doc.estufa?.['2,3']?.crop?.cropId).toBe('rabanete')
+    expect(doc.estufa?.['2,3']?.wetUntil).toBeGreaterThan(0)
+    expect(doc.tiles['2,3']).toBeUndefined()
+    await until(() => stateOf(room).estufaPlots?.get('2,3')?.cropId === 'rabanete')
+    await room.leave()
+    const back = await joinRoom(owner.cookie)
+    inbox<AppliedCommand>(back, FARM_MSG.applied)
+    const synced = await inbox<DocMessage>(back, FARM_MSG.doc).next()
+    expect(synced.doc.estufa?.['2,3']?.crop?.cropId).toBe('rabanete')
+    await until(() => stateOf(back).farmers?.get(back.sessionId)?.area === INTERIOR_MAP.estufa)
+    expect(stateOf(back).estufaPlots.get('2,3')?.cropId).toBe('rabanete')
+    const exits = inbox<EnterReply>(back, TRAVEL_MSG.entered)
+    back.send(TRAVEL_MSG.enter, { door: 'sair' })
+    expect(await exits.next()).toMatchObject({ refused: false, area: MAP_ID.farm })
+    await back.leave()
+  })
+
+  it('lets visitors enter the upgraded estufa without working the soil or moving the owner', async () => {
+    const owner = await newFarmer('RosaVerde', 'Estufa maior')
+    const guest = await newFarmer('BiaVerde', 'Do jardim')
+    const doc = store.getPlayer(owner.id)!
+    doc.repairs.estufa = 3
+    const room = await joinRoom(owner.cookie)
+    const visitor = await joinRoom(guest.cookie, 'Estufa maior')
+    const state = matchMaker.getLocalRoomById(room.roomId).state as unknown as RoomState
+    const seat = state.farmers.get(visitor.sessionId)!
+    const building = world.map.pieces.find((p) => p.piece === 'estufa_quebrada')!
+    const entries = inbox<EnterReply>(visitor, TRAVEL_MSG.entered)
+    visitor.send(TRAVEL_MSG.enter, { door: 'estufa' })
+    expect((await entries.next()).refused).toBe(true)
+    Object.assign(seat, { x: building.position.x, y: building.position.y + 2 })
+    visitor.send(TRAVEL_MSG.enter, { door: 'estufa' })
+    expect(await entries.next()).toMatchObject({ refused: false, area: INTERIOR_MAP.estufa, x: 3.5, y: 6.5 })
+    const denied = inbox<RefusedMessage>(visitor, FARM_MSG.refused)
+    visitor.send(FARM_MSG.command, { seq: 1, command: { type: 'till', u: 3, v: 5 } })
+    await denied.next()
+    expect(doc.estufa).toBeUndefined()
+    expect(doc.location.mapId).toBe(MAP_ID.farm)
+    visitor.send(TRAVEL_MSG.enter, { door: 'sair' })
+    expect(await entries.next()).toMatchObject({ refused: false, area: MAP_ID.farm })
+    await visitor.leave()
+    await room.leave()
+  })
+
+  it(
+    'keeps estufa theft inside its room and sends the correct plot group to the owner outside',
+    async () => {
+      const owner = await newFarmer('LilaVerde', 'Folhas de vidro')
+      const guest = await newFarmer('LiaVerde', 'Flores')
+      const doc = store.getPlayer(owner.id)!
+      const thief = store.getPlayer(guest.id)!
+      doc.progress.level = thief.progress.level = 8
+      doc.repairs.estufa = 2
+      const now = Date.now() + clockShiftMs
+      const sheet = cropById('rabanete')!
+      doc.estufa = {
+        '2,4': {
+          tilled: true,
+          wetUntil: now + DAY_MS,
+          crop: {
+            cropId: sheet.id,
+            plantedAt: now - sheet.growMs,
+            grownMs: sheet.growMs,
+            wetMs: sheet.growMs,
+            checkedAt: now,
+          },
+        },
+      }
+      const room = await joinRoom(owner.cookie)
+      const visitor = await joinRoom(guest.cookie, 'Folhas de vidro')
+      const state = matchMaker.getLocalRoomById(room.roomId).state as unknown as RoomState
+      const seat = state.farmers.get(visitor.sessionId)!
+      const building = world.map.pieces.find((p) => p.piece === 'estufa_quebrada')!
+      Object.assign(seat, { x: building.position.x, y: building.position.y + 2 })
+      const entries = inbox<EnterReply>(visitor, TRAVEL_MSG.entered)
+      visitor.send(TRAVEL_MSG.enter, { door: 'estufa' })
+      expect(await entries.next()).toMatchObject({ refused: false, x: 2.5, y: 5.5 })
+      const heard = inbox<TheftNotice>(visitor, FARM_MSG.theft)
+      const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+      visitor.send(FARM_MSG.steal, { u: 2, v: 4 })
+      expect((await heard.next()).event).toBe(THEFT_EVENT.started)
+      Object.assign(state.farmers.get(room.sessionId)!, { x: seat.x, y: seat.y })
+      room.send(FARM_MSG.catchThief, { sessionId: visitor.sessionId })
+      expect((await heard.next()).event).toBe(THEFT_EVENT.done)
+      let answer = await applied.next()
+      while (answer.command.type === 'tick') answer = await applied.next()
+      expect(answer).toMatchObject({ estufa: true, command: { type: 'robbed', u: 2, v: 4 } })
+      expect(doc.estufa['2,4']!.crop?.stolen).toBe(1)
+      expect(doc.tiles['2,4']).toBeUndefined()
+      expect(thief.steal.visit?.x).toBe(building.position.x)
+      await visitor.leave()
+      await room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
   it('lets a visitor cross the placed coop door, not take its eggs or move the owner', async () => {
     const owner = await newFarmer('BiaNinho', 'Ovinhos')
     const guest = await newFarmer('LiaNinho', 'Visitante Ovo')

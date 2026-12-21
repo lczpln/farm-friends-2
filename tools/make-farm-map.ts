@@ -12,6 +12,8 @@
  * usage: pnpm map:farm
  */
 import {
+  ESTUFA_FILES,
+  ESTUFA_SIDES,
   COOP_FLOOR,
   COOP_FILES,
   BARN_FILES,
@@ -556,6 +558,32 @@ function writeMap(file: FarmMapFile, water: readonly [number, number][]): void {
   map.addPieces(FINDS[file].map(([id, u, v]) => [forageFrame(id), u, v]))
   map.write(`${file}.tmj`)
 }
+
+const estufaOnly = process.argv.includes('--estufa-only')
+if (!process.argv.includes('--coop-only') && !process.argv.includes('--barn-only')) {
+  for (const side of ESTUFA_SIDES) {
+    const width = side + 2
+    const sill = Math.floor((width - 1) / 2)
+    const frame = 'estufa-sala_' + side
+    const tilesets = readMapTilesets()
+    tilesets.pieces.tiles = tilesets.pieces.tiles
+      ?.filter((t) => t.properties.some((p) => p.value === frame))
+      .map((t, id) => ({ ...t, id }))
+    tilesets.pieces.tilecount = tilesets.pieces.tiles?.length
+    const room = new TiledMapWriter(newGround(width, width + 1), 'Estufa with a one-cell walk and threshold', tilesets)
+    room.addPieces([[frame, width / 2, width / 2]])
+    room.addZone('field', ZONE_KIND.plot, { u0: 1, v0: 1, u1: side, v1: side })
+    room.addCollision({ u0: 0, v0: width, u1: sill - 1, v1: width })
+    room.addCollision({ u0: sill + 1, v0: width, u1: width - 1, v1: width })
+    room.addSpawn(DEFAULT_SPAWN, sill + 0.5, width - 0.5)
+    room.addSpawn(MAP_SPAWN.houseFromFarm, sill + 0.5, width - 0.5)
+    room.addDoor('sair', { u0: sill, v0: width, u1: sill, v1: width }, MAP_ID.farm, MAP_SPAWN.farmFromEstufa, {
+      interior: true,
+    })
+    room.write(ESTUFA_FILES[side] + '.tmj')
+  }
+}
+if (estufaOnly) process.exit(0)
 
 // Share the farm writer and tilesets. A barn or coop upgrade keeps a single logical map id.
 for (const barn of [false, true])
