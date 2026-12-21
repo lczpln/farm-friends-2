@@ -106,7 +106,7 @@ export function growthGroundOf(map: GameMap): GrowthGround {
   for (const piece of map.pieces) {
     // Wild pieces come and go: the draw reads them from the doc. Ground dressing (tufts, flowers, pebbles) has no
     // footprint and is grass to grow on.
-    if (isWildFrame(piece.piece) || piece.footprint.length === 0) continue
+    if ((!piece.scenery && isWildFrame(piece.piece)) || piece.footprint.length === 0) continue
     for (const cell of cellsOfPiece(piece)) ground.take(cell.u, cell.v)
     const cover = coverOf(piece.piece, piece.position.x, piece.position.y)
     if (cover) ground.covers.push(cover)

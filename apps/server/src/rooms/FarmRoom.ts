@@ -45,6 +45,7 @@ import {
   StepBudget,
   tileKey,
   applyTilesToGround,
+  protectFarmScenery,
   placeOfWild,
   wildIdsTimeChanges,
   wildNow,
@@ -259,6 +260,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.setRepairsView()
     removeStarterSoil(this.farm.ground, doc.layout)
     applyTilesToGround(this.farm.ground, doc, this.deps.now())
+    protectFarmScenery({ ...this.farm, wilds: this.world.wilds, now: this.deps.now() })
     this.collision = new CollisionGrid(this.world.map.widthTiles, this.world.map.heightTiles)
     this.map = withLayout(this.world.map, doc.layout, this.collision)
     this.state.layout = JSON.stringify(doc.layout)

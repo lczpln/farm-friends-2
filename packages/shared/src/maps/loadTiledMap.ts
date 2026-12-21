@@ -59,7 +59,8 @@ export function loadTiledMap(tiled: TiledMap): GameMap {
     }
     const position = toTile(object.x, object.y)
     const footprint = tile.footprint.map((point) => vec2(position.x + point.x, position.y + point.y))
-    pieces.push({ id: object.id, piece: tile.frame, position, footprint })
+    const scenery = object.properties?.some((p) => p.name === MAP_PROPERTY.scenery && p.value === true)
+    pieces.push({ id: object.id, piece: tile.frame, position, footprint, ...(scenery && { scenery }) })
     if (footprint.length > 0) collision.blockPolygon(footprint)
   }
 

@@ -38,6 +38,28 @@ export class GroundLayer {
   private readonly fade: GroundFade
   /** The water level each cell was last laid with, to tell drying (faded) from watering (cut). */
   private readonly shownWater: Uint8Array
+  private landTint?: number
+  private readonly details = new Map<number, Phaser.GameObjects.Image[]>()
+
+  tintLand(tint: number) {
+    this.landTint = tint
+    this.layer.forEachTile((tile) => this.paint(tile.x, tile.y, tile))
+  }
+
+  addDetail(u: number, v: number, image: Phaser.GameObjects.Image) {
+    const key = v * this.ground.width + u
+    const group = this.details.get(key)
+    if (group) group.push(image)
+    else this.details.set(key, [image])
+  }
+
+  private paint(u: number, v: number, tile: Phaser.Tilemaps.Tile) {
+    if (this.landTint === undefined) return
+    const terrain = this.ground.terrainOf(u, v)
+    tile.tint = terrain === GROUND_TERRAIN.tilled ? 0xffffff : this.landTint
+    const group = this.details.get(v * this.ground.width + u)
+    if (group) for (const detail of group) detail.setVisible(terrain === GROUND_TERRAIN.grass)
+  }
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -136,6 +158,6 @@ export class GroundLayer {
 
   private lay(u: number, v: number): void {
     const tile = this.ground.tileAt(u, v)
-    if (tile >= 0) this.layer.putTileAt(this.firstGid + tile, u, v)
+    if (tile >= 0) this.paint(u, v, this.layer.putTileAt(this.firstGid + tile, u, v))
   }
 }

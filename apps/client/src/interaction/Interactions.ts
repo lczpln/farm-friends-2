@@ -114,6 +114,7 @@ export class Interactions {
     target = `${PIECE_PREFIX}${piece.piece}`,
     movable = false,
   ): void {
+    if (piece.scenery) return // A tree framing the biome is not one of the farm's harvestable trees.
     const own = ACTIONS_BY_TARGET[target] ?? (isBuildingFrame(piece.piece) ? [] : undefined)
     const store = piece.id >= PLACED_PIECE_FIRST_ID && isPlaceableId(piece.piece)
     const actions = movable ? [...(own ?? []), ACTION.move, ...(store ? [ACTION.storeDecoration] : [])] : own

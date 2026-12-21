@@ -10,7 +10,7 @@ import { CollisionGrid } from '../collision/CollisionGrid'
 import { FARM_PIECE, PIECE_REACH_TILES, ZONE_KIND } from '../constants/reach'
 import { GARDEN_START, gardenBounds } from '../farming/garden'
 import { FARM_REFUSAL } from '../farming/plots'
-import { fenceLines, fenceCellsOf, gardenGate, gardenSign } from '../farming/gardenFence'
+import { gardenSizes, fenceLines, fenceCellsOf, gardenGate, gardenSign } from '../farming/gardenFence'
 import { GROUND_TERRAIN } from '../ground/constants'
 import type { Vec2 } from '../iso/vector'
 import type { GameMap, MapPiece } from '../maps/GameMap'
@@ -173,7 +173,7 @@ function takenCells(
   }
   for (const piece of withLayout(map, layout).pieces) {
     if (moving && (piece.id === moving.id || originalDoorstep(map, moving, piece))) continue
-    if (isWildFrame(piece.piece)) {
+    if (!piece.scenery && isWildFrame(piece.piece)) {
       const spot = farm.wilds.get(piece.id)
       const at = placeOfWild(farm.doc, piece.id)
       if (!spot || (starterGarden && !at)) continue
@@ -260,4 +260,36 @@ export function checkGardenPlacement(
   recordFence(layout, fieldOrigin, origin, size)
   if (!keepsEveryPath({ ...farm, doc: { ...doc, garden: size } }, map, layout)) return PLACEMENT_REFUSAL.path
   return null
+}
+
+/**
+ * On first opening a save from before the biome edges (#588), keep only the new scenery that fits.
+ * The saved layout travels to visitors too. Never displace a farmer, a growing tree, a plot, or a building
+ * and never let a suppressed rock reappear after its neighbouring object moves.
+ */
+export function protectFarmScenery(farm: PlacementFarm): void {
+  const map = farm.wilds.map
+  const { layout, location, tiles } = farm.doc
+  if (!map || layout.hiddenScenery !== undefined) return
+  const edge = map.pieces.filter((p) => p.scenery)
+  if (!edge.length) return
+  const before = { ...map, pieces: map.pieces.filter((p) => !p.scenery) }
+  const occupied = takenCells(farm, before, layout)
+  for (const [key, tile] of Object.entries(tiles)) if (tile.tilled || tile.crop) occupied.add(key)
+  for (const p of layout.placed)
+    if (p.map === MAP_ID.farm) occupied.add(cellKey(Math.floor(p.position.x), Math.floor(p.position.y)))
+  if (farm.fieldOrigin) {
+    const origin = gardenOrigin(layout, farm.fieldOrigin)
+    const { u0, v0, u1, v1 } = fenceLines(origin, gardenSizes().at(-1)!)
+    for (let v = v0 - 1; v <= v1; v++) for (let u = u0 - 1; u <= u1; u++) occupied.add(cellKey(u, v))
+  }
+  if (location.mapId === MAP_ID.farm) {
+    for (let v = Math.floor(location.y - FOOTPRINT_HALF_SIZE_TILES); v <= location.y + FOOTPRINT_HALF_SIZE_TILES; v++)
+      for (let u = Math.floor(location.x - FOOTPRINT_HALF_SIZE_TILES); u <= location.x + FOOTPRINT_HALF_SIZE_TILES; u++)
+        occupied.add(cellKey(u, v))
+  }
+  layout.hiddenScenery = edge
+    .filter((p) => cellsOfPiece(p).some((c) => occupied.has(cellKey(c.u, c.v))))
+    .map((p) => p.id)
+  if (!keepsEveryPath(farm, map, layout)) layout.hiddenScenery = edge.map((p) => p.id)
 }

@@ -6,6 +6,8 @@ import type { Vec2 } from '../iso/vector'
 export interface MapPiece {
   id: number
   piece: string
+  /** Fixed biome scenery. Blocks with its real footprint but never yields resources. */
+  scenery?: boolean
   position: Vec2
   /** Where it blocks the ground, in tiles on the map (empty when it blocks nothing). */
   footprint: GroundPolygon

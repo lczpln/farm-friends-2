@@ -89,7 +89,7 @@ export function wildSpotsOf(map: GameMap): WildSpots {
   const spots: WildSpot[] = []
   const templates = new Map<string, MapPiece>()
   for (const piece of map.pieces) {
-    if (!isWildFrame(piece.piece)) continue
+    if (piece.scenery || !isWildFrame(piece.piece)) continue
     const u = Math.floor(piece.position.x)
     const v = Math.floor(piece.position.y)
     spots.push({ id: piece.id, frame: piece.piece, position: piece.position, u, v })

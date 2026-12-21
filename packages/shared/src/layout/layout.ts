@@ -37,7 +37,7 @@ export function emptyLayout(): FarmLayout {
 
 /** Whether the owner changed anything (no change: the map's pieces stand as drawn). */
 export function isLayoutEmpty(layout: FarmLayout): boolean {
-  return layout.placed.length === 0 && Object.keys(layout.moved).length === 0
+  return !layout.hiddenScenery?.length && layout.placed.length === 0 && Object.keys(layout.moved).length === 0
 }
 
 /** Whether a piece standing on a farm may be moved. */
@@ -64,7 +64,11 @@ export function placedMapPiece(map: GameMap, placed: PlacedPiece): MapPiece {
 
 /** The map's pieces as the layout has them: moved ones at their new foot, and the placed ones of this map after them. */
 export function laidOutPieces(map: GameMap, layout: FarmLayout, mapId: MapId = MAP_ID.farm): MapPiece[] {
-  const pieces = map.pieces.map((piece) => {
+  const hidden = layout.hiddenScenery
+  const standing = hidden?.length
+    ? map.pieces.filter((piece) => !piece.scenery || !hidden.includes(piece.id))
+    : map.pieces
+  const pieces = standing.map((piece) => {
     const at = layout.moved[piece.id]
     return at ? pieceAt(piece, { u: at.x, v: at.y }) : piece
   })
@@ -147,7 +151,12 @@ export function parseFarmLayout(json: string | undefined): FarmLayout {
     const value = JSON.parse(json) as Partial<FarmLayout>
     if (typeof value !== 'object' || value === null || !value.moved || !Array.isArray(value.placed))
       return emptyLayout()
-    return { moved: value.moved, placed: value.placed, nextPlacedId: value.nextPlacedId ?? PLACED_PIECE_FIRST_ID }
+    return {
+      moved: value.moved,
+      placed: value.placed,
+      nextPlacedId: value.nextPlacedId ?? PLACED_PIECE_FIRST_ID,
+      ...(Array.isArray(value.hiddenScenery) && { hiddenScenery: value.hiddenScenery }),
+    }
   } catch {
     return emptyLayout()
   }
