@@ -15,6 +15,7 @@ export function repairsSection(): HTMLElement {
     reis(row.reis),
     number(row.wood),
     number(row.stone),
+    row.copperBars ? number(row.copperBars) : '—',
     durationLabel(duration(row.hours * HOUR_MS)),
   ])
   return wikiSection(

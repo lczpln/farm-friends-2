@@ -5,6 +5,7 @@ import { BUILD_ID } from '../constants/builds'
 import { REPAIR_ID, REPAIRS, REPAIRS_SOON } from '../constants/repairs'
 import { HOUR_MS } from '../constants/time'
 import { addItem, countOf } from '../inventory/inventory'
+import { BAR_ITEM_ID } from '../items/bars'
 import { MATERIAL_ID } from '../items/materials'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { BRAZIL_UTC_OFFSET_MS } from '../time/brazilTime'
@@ -34,6 +35,37 @@ function farm(overrides: { level?: number; reis?: number; wood?: number; stone?:
 }
 
 describe('ordering a repair', () => {
+  it('builds the station one level at a time at the three agreed prices, levels and working times', () => {
+    const doc = farm()
+    const rows = [
+      [7, 2400, 30, 10, 0, 2],
+      [15, 13000, 40, 30, 3, 4],
+      [29, 25500, 30, 40, 6, 6],
+    ] as const
+    rows.forEach(([nivel, reis, wood, stone, bars, hours], index) => {
+      const start = at(9, 10 + index)
+      expect(REPAIRS.estacao[index]).toMatchObject({ nivel, reis, wood, stone, hours })
+      expect(REPAIRS.estacao[index]?.copperBars ?? 0).toBe(bars)
+      doc.progress.level = nivel - 1
+      expect(orderRepair(doc, 'estacao', start, true)).toBe(REPAIR_REFUSAL.level)
+      doc.progress.level = 29
+      if (bars) {
+        expect(orderRepair(doc, 'estacao', start, true)).toBe(REPAIR_REFUSAL.bars)
+        addItem(doc.inventory, BAR_ITEM_ID.copper, bars)
+      }
+      const before = doc.wallet.reis
+      expect(orderRepair(doc, 'estacao', start, true)).toBeNull()
+      expect(doc.wallet.reis).toBe(before - reis)
+      expect(countOf(doc.inventory, BAR_ITEM_ID.copper)).toBe(0)
+      expect(doc.builds[0]?.what).toEqual({ repair: 'estacao', level: index + 1 })
+      expect(orderRepair(doc, 'estacao', start, true)).toBe(REPAIR_REFUSAL.busy)
+      expect(repairLevelOf(doc, 'estacao')).toBe(index)
+      settleBuilds(doc, start + hours * HOUR_MS)
+      expect(repairLevelOf(doc, 'estacao')).toBe(index + 1)
+    })
+    expect(checkOrderRepair(doc, 'estacao', true)).toBe(REPAIR_REFUSAL.done)
+  })
+
   it('takes exactly the table`s réis, wood and stone and starts one job of its hours', () => {
     const doc = farm({ reis: 10_000, wood: 40, stone: 5 })
     const row = REPAIRS[REPAIR_ID.casinha][0]!

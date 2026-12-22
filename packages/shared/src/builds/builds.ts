@@ -20,10 +20,13 @@ export function hasJobRunning(doc: PlayerDoc): boolean {
 // greenhouse's interior upgrades (#276) don't have a site on today's maps.
 export function hasFarmRepairSite(
   what: BuildWhat,
-): what is { repair: 'casinha' | 'bica'; level: number } | { repair: 'estufa'; level: 1 } {
+): what is { repair: 'casinha' | 'bica' | 'estacao'; level: number } | { repair: 'estufa'; level: 1 } {
   return (
     typeof what === 'object' &&
-    (what.repair === 'casinha' || what.repair === 'bica' || (what.repair === 'estufa' && what.level === 1))
+    (what.repair === 'estacao' ||
+      what.repair === 'casinha' ||
+      what.repair === 'bica' ||
+      (what.repair === 'estufa' && what.level === 1))
   )
 }
 

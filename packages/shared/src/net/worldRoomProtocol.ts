@@ -148,9 +148,11 @@ export interface NpcTalkRequest {
   npc: string
   /** Only Ana offers a fishing tip instead of conversation. */
   tip?: boolean
+  forecast?: boolean
 }
 
 export interface NpcSaidReply extends NpcTalkRequest {
+  prediction?: string
   primeiraLata?: boolean
   doc?: PlayerDoc
   /** Index into ANA_TIPS for a tip, otherwise NPC_LINES; `asleep` while they are in for the night; `far` when the player is out of reach. */

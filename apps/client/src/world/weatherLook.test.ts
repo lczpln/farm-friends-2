@@ -8,6 +8,7 @@ import {
   rimeShareOf,
   weatherKindOf,
   wetSweepOf,
+  vaneFrame,
   windOnScreen,
 } from './weatherLook'
 
@@ -92,4 +93,11 @@ describe('the sky on screen', () => {
     expect(frostShareAt(1, 8 * 60)).toBeCloseTo(0.5)
     expect(frostShareAt(1, 9 * 60)).toBe(0)
   })
+})
+
+it('points the vane to the four wind directions on the twelve-frame strip', () => {
+  expect(vaneFrame({ windU: 1, windV: 0 })).toBe(11)
+  expect(vaneFrame({ windU: 0, windV: 1 })).toBe(8)
+  expect(vaneFrame({ windU: -1, windV: 0 })).toBe(5)
+  expect(vaneFrame({ windU: 0, windV: -1 })).toBe(2)
 })

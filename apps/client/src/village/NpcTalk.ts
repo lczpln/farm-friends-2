@@ -95,6 +95,10 @@ export class NpcTalk {
       this.say('ana', ANA_SHOP.first)
       return
     }
+    if (reply.npc === 'cedinho' && reply.prediction) {
+      this.say(reply.npc, reply.prediction)
+      return
+    }
     const line = (reply.tip ? ANA_TIPS : NPC_LINES[reply.npc])[reply.line]
     if (line === undefined || this.box) return
     this.say(reply.npc, line)

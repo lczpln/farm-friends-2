@@ -27,6 +27,31 @@ beforeAll(async () => {
 const farmOn = (file: (typeof FARM_MAP_FILES)[number]) => newLayoutFarm(worlds, file)
 
 describe.each(FARM_MAP_FILES)('placement anchors on %s (#576)', (file) => {
+  it('keeps the empty station site walkable until the weather station is built', () => {
+    const farm = farmOn(file)
+    const piece = pieceNamed(farm, 'estacao')
+    const x = piece.footprint.reduce((sum, p) => sum + p.x, 0) / piece.footprint.length
+    const y = piece.footprint.reduce((sum, p) => sum + p.y, 0) / piece.footprint.length
+    expect(groundOf(farm).isSquareBlocked(x, y, 0.1)).toBe(false)
+    farm.doc.repairs.estacao = 1
+    expect(groundOf(farm).isSquareBlocked(x, y, 0.1)).toBe(true)
+  })
+
+  it('carries the wall thermometer with the house on reload and leaves the station at its site', () => {
+    const farm = farmOn(file)
+    const house = pieceNamed(farm, FARM_PIECE.house)
+    const thermometer = pieceNamed(farm, 'termometro')
+    const station = pieceNamed(farm, 'estacao')
+    expect(movePiece(farm, { map: house.id }, { x: 34, y: 27 })).toBeNull()
+    const to = farm.doc.layout.moved[house.id]!
+    const map = withLayout(farm.wilds.map!, farm.doc.layout)
+    const moved = map.pieces.find((p) => p.id === thermometer.id)!
+    expect(moved.footprint).toEqual([])
+    expect(moved.position.x - to.x).toBeCloseTo(thermometer.position.x - house.position.x)
+    expect(moved.position.y - to.y).toBeCloseTo(thermometer.position.y - house.position.y)
+    expect(map.pieces.find((p) => p.id === station.id)?.position).toEqual(station.position)
+  })
+
   it.each(['banco', 'canteiro-de-margaridas', 'fardo-de-feno'] as const)(
     'places %s by the porch and slides over one old cell without claiming a third',
     (frame) => {

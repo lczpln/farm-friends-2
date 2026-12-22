@@ -9,6 +9,8 @@ import { repairLevelOf } from './repairs'
  * interiors, so its upgrades keep the 3x3 frame). The "Em breve" repairs (`REPAIRS_SOON`) have only their broken look.
  */
 export const REPAIR_FRAMES: Readonly<Partial<Record<RepairId, readonly string[]>>> = {
+  // The first frame reserves the site's anchor. The client hides it until Tio finishes level one.
+  [REPAIR_ID.estacao]: ['estacao', 'estacao', 'estacao_nivel-2', 'estacao_nivel-3'],
   [REPAIR_ID.casinha]: ['casinha-cachorro_quebrada', 'casinha-cachorro'],
   [REPAIR_ID.ponte]: ['ponte_ruina', 'ponte_restaurada'],
   [REPAIR_ID.estufa]: ['estufa_quebrada', 'estufa_restaurada'],
@@ -71,6 +73,11 @@ export function repairsView(doc: PlayerDoc, now: EpochMs): RepairsView {
     if (level > 0) levels[repair] = level
   }
   return { levels, working: repairWorkingOn(doc, now) }
+}
+
+// Before the first scaffold, the reserved station site is walkable grass.
+export function hasWeatherStationSite(view: RepairsView): boolean {
+  return (view.levels.estacao ?? 0) > 0 || view.working === 'estacao'
 }
 
 /** Whether the farmer may walk across the bridge: only once it is repaired. */

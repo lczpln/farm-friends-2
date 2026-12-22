@@ -233,7 +233,7 @@ export const FORGE = {
 
 export const CARPENTRY = {
   title: 'Consertos e melhorias',
-  head: ['Obra', 'Nível', 'Preço', 'Lenha', 'Pedra', 'Trabalho'],
+  head: ['Obra', 'Nível', 'Preço', 'Lenha', 'Pedra', 'Barras de cobre', 'Trabalho'],
   names: {
     casinha: 'Casinha do cachorro',
     ponte: 'Ponte',
@@ -243,6 +243,7 @@ export const CARPENTRY = {
     engenho: 'Engenho',
     viveiro: 'Viveiro',
     bica: 'Bica',
+    estacao: 'Estação do tempo',
   } satisfies Record<RepairId, string>,
   order: (name: string, stage: number) => (stage === 1 ? name : `${name} · etapa ${stage}`),
   decoration: (name: string, seasonal: boolean) => `Decoração · ${name}${seasonal ? ' (sazonal)' : ''}`,

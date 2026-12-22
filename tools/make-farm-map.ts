@@ -556,8 +556,26 @@ function writeMap(file: FarmMapFile, water: readonly [number, number][]): void {
     )
   }
   map.addPieces(FINDS[file].map(([id, u, v]) => [forageFrame(id), u, v]))
+  // Append the instruments after all persisted piece ids. The station starts as an empty plot.
+  if (file === FARM_MAP_FILE.plain) for (let i = 0; i < BANKS.length + GROVES.length; i++) map.reserveObjectId()
+  map.addPieces([
+    ['termometro', 10.55, 11.25],
+    ['estacao', 18.15, 12.75],
+  ])
   map.write(`${file}.tmj`)
 }
+
+if (
+  !process.argv.includes('--coop-only') &&
+  !process.argv.includes('--barn-only') &&
+  !process.argv.includes('--estufa-only')
+) {
+  writeMap(FARM_MAP_FILE.plain, [])
+  writeMap(FARM_MAP_FILE.river, streamCells())
+  writeMap(FARM_MAP_FILE.mountain, [])
+  writeMap(FARM_MAP_FILE.forest, [])
+}
+if (process.argv.includes('--farms-only')) process.exit(0)
 
 const estufaOnly = process.argv.includes('--estufa-only')
 if (!process.argv.includes('--coop-only') && !process.argv.includes('--barn-only')) {
@@ -634,11 +652,6 @@ for (const barn of [false, true])
     room.write((barn ? BARN_FILES : COOP_FILES)[size] + '.tmj')
   }
 if (!process.argv.includes('--coop-only') && !process.argv.includes('--barn-only')) {
-  writeMap(FARM_MAP_FILE.plain, [])
-  writeMap(FARM_MAP_FILE.river, streamCells())
-  writeMap(FARM_MAP_FILE.mountain, [])
-  writeMap(FARM_MAP_FILE.forest, [])
-
   // The sixth row ends at the sill. Only the threshold in the extra row is walkable.
   const bedroom = new TiledMapWriter(newGround(6, 7), 'Bedroom with one walkable threshold')
   bedroom.addPieces([

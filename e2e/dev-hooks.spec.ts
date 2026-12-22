@@ -482,6 +482,9 @@ test("dev: Tio Cedinho charges for the doghouse's repair and delivers it at home
       `debug&nivel=${CASINHA.nivel}&reis=${CARPENTRY_REIS}&bolsa=lenha:${CASINHA.wood}`,
     )
     await openVillageShop(owner, 'Tio Cedinho', 'repairs')
+    // The level 7 weather station precedes the doghouse at level 8.
+    const doghouse = await settled(owner, (i) => window.__ff2world!.bagCellOnPage(i), 1)
+    await owner.mouse.click(doghouse.x, doghouse.y)
     await owner.waitForFunction(() => window.__ff2world!.repairButtonOnPage('casinha') !== null)
     const plank = await stillOnPage(owner, () =>
       owner.evaluate(() => window.__ff2world!.repairButtonOnPage('casinha')!),

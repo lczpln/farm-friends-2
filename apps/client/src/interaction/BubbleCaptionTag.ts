@@ -52,7 +52,7 @@ export class BubbleCaptionTag {
     const width = symbolWidth + this.label.width + stars * 10 + padX * 2
     const height = lineHeight + padY * 2
     const left = -Math.round(width / 2)
-    const top = BUBBLE_RADIUS + gap
+    const top = caption.above ? -BUBBLE_RADIUS - gap - height : BUBBLE_RADIUS + gap
     this.tag.place(left, top, width, height)
     const middle = top + padY + Math.round(lineHeight / 2)
     this.stars.forEach((star, index) =>

@@ -40,6 +40,7 @@ export const UNLOCK_LETTERS: readonly UnlockLetter[] = [
   { level: BARN_BUILDS[BUILD_ID.barn4].nivel, from: VILLAGE_NPC.cedinho, unlock: UNLOCK.celeiro },
   { level: BARN_BUILDS[BUILD_ID.barn8].nivel, from: VILLAGE_NPC.cedinho, unlock: UNLOCK.celeiro8 },
   { level: BARN_BUILDS[BUILD_ID.barn12].nivel, from: VILLAGE_NPC.cedinho, unlock: UNLOCK.celeiro12 },
+  ...repairs('estacao', UNLOCK.estacao, UNLOCK.pluviometro, UNLOCK.higrometro),
   ...repairs('casinha', UNLOCK.casinha),
   ...repairs('ponte', UNLOCK.ponte),
   ...repairs('estufa', UNLOCK.estufa, UNLOCK.estufa4, UNLOCK.estufa5),

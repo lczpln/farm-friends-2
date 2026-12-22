@@ -1,8 +1,13 @@
-import { atDensity, MATERIAL_ID, REPAIR_UNLOCK, type RepairUnlock } from '@ff2/shared'
+import { BAR_ITEM_ID, atDensity, MATERIAL_ID, REPAIR_UNLOCK, type RepairUnlock } from '@ff2/shared'
 import { COIN_ICON, PAPER_INK } from './ui'
 
 /** The icons of a repair's cost on its paper: réis, wood, stone. */
-export const REPAIR_COST_ICON = { reis: COIN_ICON, wood: MATERIAL_ID.lenha, stone: MATERIAL_ID.pedra } as const
+export const REPAIR_COST_ICON = {
+  reis: COIN_ICON,
+  wood: MATERIAL_ID.lenha,
+  stone: MATERIAL_ID.pedra,
+  bars: BAR_ITEM_ID.copper,
+} as const
 
 /** What the repair paper says (pt-BR; the Tio line is the issue's, #205). */
 export const REPAIR_TEXT = {
@@ -12,6 +17,8 @@ export const REPAIR_TEXT = {
   hours: (hours: number) => `${hours} h`,
   working: 'O Tio Cedinho está trabalhando nisso.',
   done: 'O Tio Cedinho já consertou.',
+  stationDone: 'Todos os instrumentos estão instalados.',
+  stationUpgrade: 'Pede a melhoria na carpintaria do Tio Cedinho.',
 } as const
 
 /**
@@ -26,6 +33,9 @@ export const REPAIR_UNLOCK_TEXT: Readonly<Partial<Record<RepairUnlock, string>>>
   [REPAIR_UNLOCK.estufa5]: 'A estufa cresce para 25 canteiros.',
   [REPAIR_UNLOCK.bica2Rows]: 'A bica rega 2 fileiras da horta às 5h.',
   [REPAIR_UNLOCK.bica4Rows]: 'A bica rega 4 fileiras da horta às 5h.',
+  [REPAIR_UNLOCK.barometer]: 'O barômetro mostra a chance de chuva.',
+  [REPAIR_UNLOCK.gauge]: 'O pluviômetro mede a chuva de hoje e dos últimos 7 dias.',
+  [REPAIR_UNLOCK.hygrometer]: 'O higrômetro mostra a umidade e quanto dura a rega.',
   [REPAIR_UNLOCK.bicaAll]: 'A bica rega a horta toda às 5h.',
 }
 

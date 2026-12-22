@@ -1,4 +1,12 @@
-import { HOUR_MS, WEATHER_INSTRUMENTS, WEATHER_INSTRUMENT, type SkyReading } from '@ff2/shared'
+import {
+  createPlayerDoc,
+  defaultStarterLook,
+  farmInstruments,
+  HOUR_MS,
+  WEATHER_INSTRUMENTS,
+  WEATHER_INSTRUMENT,
+  type SkyReading,
+} from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { weatherLines } from './weatherLines'
 
@@ -18,6 +26,34 @@ const SKY: SkyReading = {
 }
 
 describe('weatherLines', () => {
+  it('reads only the vane on the farm and the instruments in the completed station', () => {
+    const doc = createPlayerDoc({
+      id: 'owner',
+      look: defaultStarterLook('mulher'),
+      farm: { name: 'Sítio', biome: 'campo', world: { x: 0, y: 0 } },
+      spawn: { mapId: 'farm', x: 1, y: 1 },
+      now: NOW,
+    })
+    const visible = () =>
+      weatherLines({ have: farmInstruments(doc), sky: SKY, gauges: undefined, now: NOW })
+        .filter((line) => !line.locked)
+        .map((line) => line.instrument)
+    expect(visible()).toEqual(['termometro'])
+    doc.layout.placed.push({
+      id: doc.layout.nextPlacedId++,
+      frame: 'galo-cata-vento',
+      map: 'farm',
+      position: { x: 1, y: 2 },
+    })
+    expect(visible()).toEqual(['termometro', 'galo'])
+    for (const level of [1, 2, 3]) {
+      doc.repairs.estacao = level
+      expect(visible()).toEqual(WEATHER_INSTRUMENTS.slice(0, level + 2))
+    }
+    doc.layout.placed.pop()
+    expect(visible()).toEqual(['termometro', 'barometro', 'pluviometro', 'higrometro'])
+  })
+
   it('shows the thermometer and locks every other instrument with its Nível on a farm that has only the thermometer', () => {
     const lines = weatherLines({
       have: new Set([WEATHER_INSTRUMENT.thermometer]),

@@ -1,6 +1,6 @@
 /**
  * The repairs of the uncle's farm (#271, owner approved 2026-12-15/16/17, #205): eight broken pieces Tio Cedinho fixes
- * for réis, wood, stone and real working hours, each unlocking something. The estufa and the bica also have two
+ * for réis, wood, stone and real working hours, each unlocking something. The estufa, the weather station and the bica also have two
  * upgrade levels. Every other repair issue reads this table; nothing else types a price or an hour.
  */
 
@@ -13,6 +13,7 @@ export const REPAIR_ID = {
   engenho: 'engenho',
   viveiro: 'viveiro',
   bica: 'bica',
+  estacao: 'estacao',
 } as const
 export type RepairId = (typeof REPAIR_ID)[keyof typeof REPAIR_ID]
 export const REPAIR_IDS: readonly RepairId[] = Object.values(REPAIR_ID)
@@ -29,6 +30,9 @@ export const REPAIR_UNLOCK = {
   bica2Rows: 'bica-2-fileiras',
   bica4Rows: 'bica-4-fileiras',
   bicaAll: 'bica-tudo',
+  barometer: 'barometro',
+  gauge: 'pluviometro',
+  hygrometer: 'higrometro',
 } as const
 export type RepairUnlock = (typeof REPAIR_UNLOCK)[keyof typeof REPAIR_UNLOCK]
 
@@ -54,7 +58,7 @@ const level = (
   unlocks: RepairUnlock,
 ): RepairLevel => ({ nivel, reis, wood, stone, hours, unlocks })
 
-/** Level 1 is the repair; the estufa and the bica have levels 2 and 3 (upgrades). */
+/** Level 1 is the repair; the estufa, station and bica have levels 2 and 3 (upgrades). */
 export const REPAIRS: Readonly<Record<RepairId, readonly RepairLevel[]>> = {
   casinha: [level(8, 3_500, 30, 0, 2, REPAIR_UNLOCK.dog)],
   ponte: [level(18, 44_000, 50, 40, 8, REPAIR_UNLOCK.riverRoad)],
@@ -67,6 +71,11 @@ export const REPAIRS: Readonly<Record<RepairId, readonly RepairLevel[]>> = {
   ],
   engenho: [level(29, 180_000, 120, 80, 12, REPAIR_UNLOCK.soon)],
   viveiro: [level(33, 250_000, 80, 60, 6, REPAIR_UNLOCK.soon)],
+  estacao: [
+    level(7, 2_400, 30, 10, 2, REPAIR_UNLOCK.barometer),
+    { ...level(15, 13_000, 40, 30, 4, REPAIR_UNLOCK.gauge), copperBars: 3 },
+    { ...level(29, 25_500, 30, 40, 6, REPAIR_UNLOCK.hygrometer), copperBars: 6 },
+  ],
   bica: [
     level(36, 300_000, 60, 120, 8, REPAIR_UNLOCK.bica2Rows),
     level(40, 365_000, 80, 150, 10, REPAIR_UNLOCK.bica4Rows),

@@ -51,6 +51,7 @@ export interface BubbleOption {
 
 /** A line under a bubble, on a parchment tag: a price with a coin, or a plain text. */
 export interface BubbleCaption {
+  above?: boolean
   text: string
   stars?: number
   coin?: boolean

@@ -174,3 +174,9 @@ export function rimeShareOf(frostiness: number, frost: number): number {
 const PATCH_SALT = 9
 const smoothStep = (t: number): number => t * t * (3 - 2 * t)
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t
+
+/** The existing strip turns the +u arrow around the vertical axis by 30° per frame, starting at 30°. */
+export function vaneFrame(sky: Pick<SkyReading, 'windU' | 'windV'>) {
+  const turn = Math.round((Math.atan2(-sky.windV, sky.windU) * 6) / Math.PI)
+  return (turn + 11) % 12
+}

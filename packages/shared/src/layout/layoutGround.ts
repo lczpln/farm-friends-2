@@ -5,7 +5,7 @@ import { gardenFencePieces } from '../farming/gardenFence'
 import type { Ground } from '../ground/Ground'
 import type { GameMap } from '../maps/GameMap'
 import type { EpochMs, GardenSize, PlayerDoc } from '../player/PlayerDoc'
-import { isBridgeOpen } from '../repairs/repairPieces'
+import { isBridgeOpen, hasWeatherStationSite, repairsView } from '../repairs/repairPieces'
 import { blockFarmGround } from '../wilds/wildCollision'
 import { grownPieces, placeOfWild, standingPieceOf, wildNow, type WildSpots } from '../wilds/wildSpots'
 
@@ -37,6 +37,7 @@ export function blockLaidOutGround(
     grid,
     map,
     (piece) => {
+      if (piece.piece === 'estacao' && !hasWeatherStationSite(repairsView(doc, now))) return { cleared: true }
       const spot = wilds.get(piece.id)
       if (!spot) return { cleared: false, at: null }
       const stage = wildNow(doc, ground, spot, now).stage

@@ -66,6 +66,7 @@ describe('the carpentry rows (#273)', () => {
   it('lists every repair once, by its next level`s Nível', () => {
     const rows = carpentryRows(farm(1))
     expect(rows.map((row) => row.repair)).toEqual([
+      'estacao',
       'casinha',
       'monjolo',
       'forno',

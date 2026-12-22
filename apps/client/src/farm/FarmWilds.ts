@@ -1,5 +1,8 @@
 import {
   blockFarmGround,
+  parseRepairsView,
+  repairsView,
+  hasWeatherStationSite,
   cellsOfPiece,
   GROUND_TERRAIN,
   isFallenTree,
@@ -57,6 +60,7 @@ interface WildView {
  * and every thing that grew by itself (#147).
  */
 export interface WildStagesView {
+  repairs?: string
   wilds?: {
     get(key: string): WildView | undefined
     forEach(each: (view: WildView, key: string) => void): void
@@ -65,6 +69,7 @@ export interface WildStagesView {
 
 /** How FarmWilds learns what stands where; the owner's from the doc, a visitor's from the room. */
 export interface WildSource {
+  stationSite: () => boolean
   stageOf: StageOf
   hitsOf?: HitsOf
   placeOf: PlaceOf
@@ -142,6 +147,7 @@ export class FarmWilds {
   static fromDoc(session: FarmSession): WildSource {
     const { store, ground } = session
     return {
+      stationSite: () => hasWeatherStationSite(repairsView(store.doc, store.now())),
       stageOf: (spot) => wildNow(store.doc, ground, spot, store.now()).stage,
       hitsOf: (spot) => wildNow(store.doc, ground, spot, store.now()).hits,
       placeOf: (spot) => placeOfWild(store.doc, spot.id),
@@ -152,6 +158,7 @@ export class FarmWilds {
   /** As a visitor: what the room shows. */
   static fromRoom(view: WildStagesView): WildSource {
     return {
+      stationSite: () => hasWeatherStationSite(parseRepairsView(view.repairs)),
       stageOf: (spot) => {
         const stage = view.wilds?.get(String(spot.id))?.stage
         return stage === undefined ? spot.frame : stage === '' ? null : stage
@@ -415,6 +422,7 @@ export class FarmWilds {
       this.map.collision,
       this.map,
       (piece) => {
+        if (piece.piece === 'estacao' && !this.source.stationSite()) return { cleared: true }
         const stage = this.shown.get(piece.id)
         if (stage === null) return { cleared: true }
         const mapSpot = this.session.wilds.get(piece.id)
