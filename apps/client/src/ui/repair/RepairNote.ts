@@ -39,16 +39,20 @@ export class RepairNote {
         .setTint(REPAIR_NOTE.ink)
         .setDepth(depth + 1)
     this.title = ink(addScreenText(scene, LABEL_FONT_KEY))
-    this.costs = [REPAIR_COST_ICON.reis, REPAIR_COST_ICON.wood, REPAIR_COST_ICON.stone, DURATION_ICON].map(
-      (iconId) => ({
-        icon: scene.add
-          .image(0, 0, ICONS_KEY, iconFrame(scene, iconId))
-          .setOrigin(0, 0.5)
-          .setScrollFactor(0)
-          .setDepth(depth + 1),
-        text: ink(addScreenText(scene, LABEL_FONT_KEY)),
-      }),
-    )
+    this.costs = [
+      REPAIR_COST_ICON.reis,
+      REPAIR_COST_ICON.wood,
+      REPAIR_COST_ICON.stone,
+      REPAIR_COST_ICON.bars,
+      DURATION_ICON,
+    ].map((iconId) => ({
+      icon: scene.add
+        .image(0, 0, ICONS_KEY, iconFrame(scene, iconId))
+        .setOrigin(0, 0.5)
+        .setScrollFactor(0)
+        .setDepth(depth + 1),
+      text: ink(addScreenText(scene, LABEL_FONT_KEY)),
+    }))
     this.line = ink(addScreenText(scene, LABEL_FONT_KEY)).setMaxWidth(REPAIR_NOTE.width - REPAIR_NOTE.padding * 2)
     this.setVisible(false)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.timer?.remove())
@@ -95,7 +99,13 @@ export class RepairNote {
   /** Sets the cost numbers and fades them when out of reach; returns the row's height. */
   private fillCosts(card: RepairCard): number {
     const cost = card.cost!
-    const values = [formatReis(cost.reis), String(cost.wood), String(cost.stone), REPAIR_TEXT.hours(cost.hours)]
+    const values = [
+      formatReis(cost.reis),
+      String(cost.wood),
+      String(cost.stone),
+      String(cost.copperBars ?? 0),
+      REPAIR_TEXT.hours(cost.hours),
+    ]
     this.costs.forEach((part, i) => part.text.setText(values[i]!))
     const alpha = card.greyed ? REPAIR_NOTE.greyAlpha : 1
     for (const p of this.costs) {
@@ -147,7 +157,7 @@ export class RepairNote {
   /** The costs the card asks for: réis always, wood and stone only when the level needs some. */
   private shownCosts(card: RepairCard): CostPart[] {
     const cost = card.cost!
-    const amounts = [cost.reis, cost.wood, cost.stone, cost.hours]
+    const amounts = [cost.reis, cost.wood, cost.stone, cost.copperBars ?? 0, cost.hours]
     return this.costs.filter((_, i) => i === 0 || amounts[i]! > 0)
   }
 

@@ -6,6 +6,7 @@ import {
   type Biome,
   type SkyMessage,
   type SkyReading,
+  type WeatherForecast,
   type TrailSkiesMessage,
   type WorldPoint,
 } from '@ff2/shared'
@@ -18,6 +19,7 @@ export const SKY_CHECK_MS = 30_000
 export interface SkySource {
   /** The game hour the sky is at; it changes once an hour. */
   readonly hour: number
+  readonly forecast?: WeatherForecast
   skyAt: (point: WorldPoint) => SkyReading
   /** The kept forecast's chance of rain in the next hours at a point (0 to 1), undefined before the first forecast. */
   rainChanceAt: (point: WorldPoint) => number | undefined

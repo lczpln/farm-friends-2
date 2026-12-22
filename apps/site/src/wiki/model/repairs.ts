@@ -6,6 +6,7 @@ const icons: Partial<Record<RepairId, string>> = {
   ponte: 'desbloqueio-ponte',
   estufa: 'desbloqueio-estufa',
   bica: 'desbloqueio-bica',
+  estacao: 'barometro',
 }
 
 /** The carpentry only accepts released jobs. The timeline and price table share this list. */

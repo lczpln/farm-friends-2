@@ -1,6 +1,7 @@
 import { VillageBell } from './villageBell'
 import { Room, type Client } from '@colyseus/core'
 import {
+  forecastForFarm,
   claimRestorations,
   restoredCount,
   FACINGS,
@@ -298,6 +299,8 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     if (!farmer || !isRecord(message) || !isVillageNpcId(message.npc)) return
     const doc = this.deps.store.getPlayer(client.userData!.auth.playerId)
     if (!doc) return
+    const forecast = message.forecast ?? false
+    if (typeof forecast !== 'boolean' || (forecast && message.npc !== 'cedinho')) return
     const tip = message.tip ?? false
     if (typeof tip !== 'boolean' || (tip && message.npc !== 'ana')) return
     // The can replaces the normal line. Only advance the tale if it was actually heard.
@@ -313,6 +316,9 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
       npc: message.npc,
       line,
       tip,
+      ...(forecast && typeof line === 'number'
+        ? { prediction: forecastForFarm(this.deps.weather?.forecast, doc.farm.world, doc.farm.biome) }
+        : {}),
       ...(primeiraLata ? { primeiraLata, doc } : {}),
     } satisfies NpcSaidReply)
   }

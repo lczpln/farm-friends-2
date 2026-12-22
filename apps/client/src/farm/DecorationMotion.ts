@@ -1,4 +1,5 @@
-import { brazilMonth, type DecorationId, type MapPiece, type Vec2 } from '@ff2/shared'
+import { vaneFrame } from '../world/weatherLook'
+import { type SkyReading, brazilMonth, type DecorationId, type MapPiece, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { DECOR_TIMING as T, DECOR_AUDIO, audibleShare, seasonFrame } from '../constants/decorationMotion'
 import { PIECE_LIGHTS } from '../constants/lighting'
@@ -76,6 +77,7 @@ export class DecorationMotion {
     wind: number,
     riding: boolean,
     inside: boolean,
+    sky?: SkyReading,
   ) {
     const { id, image, piece } = this
     const { minute, lights } = this.lighting.hour
@@ -103,7 +105,9 @@ export class DecorationMotion {
         ((id !== 'arvore-de-natal' && id !== 'lanterna-de-papel') || night) &&
         (id !== 'mobile-de-garrafas' || !night) &&
         (id !== 'cadeira-de-balanco' || riding)
-      if (animate && this.strip.duration) {
+      if (id === 'galo-cata-vento') {
+        if (sky && wind > 0) frame = this.strip.frames[vaneFrame(sky)]?.name ?? id
+      } else if (animate && this.strip.duration) {
         this.elapsed = (this.elapsed + delta) % this.strip.duration
         const index = this.strip.frames.findIndex((f) => f.until > this.elapsed)
         frame = this.strip.frames[index]?.name ?? id

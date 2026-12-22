@@ -661,6 +661,7 @@ export class VillageScene extends Phaser.Scene {
         this.npcTarget(npc, tile),
         {},
         {
+          [ACTION.forecast]: { caption: { text: ACTION_LABELS.forecast, above: true } },
           [ACTION.tip]: { caption: { text: ACTION_LABELS.tip } },
           [ACTION.fishingShop]: { caption: { text: ACTION_LABELS[ACTION.fishingShop] } },
         },
@@ -776,6 +777,7 @@ export class VillageScene extends Phaser.Scene {
       // The room judges the reach from where the player stands: report the stop before asking.
       this.reporter.report(this.player.position, this.player.facing, false)
       if (action === ACTION.talk) this.talk.ask({ npc })
+      else if (action === ACTION.forecast) this.talk.ask({ npc, forecast: true })
       else if (action === ACTION.tip) this.talk.ask({ npc, tip: true })
       else if (action === ACTION.fishingShop) this.fishingShop.open()
       else if (action === ACTION.animalShop) this.patricia.open()

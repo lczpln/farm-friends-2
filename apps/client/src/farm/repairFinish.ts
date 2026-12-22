@@ -18,6 +18,9 @@ const TITLE: Record<RepairUnlock, string> = {
   [REPAIR_UNLOCK.estufa5]: 'Estufa maior',
   [REPAIR_UNLOCK.bica2Rows]: 'Bica consertada',
   [REPAIR_UNLOCK.bica4Rows]: 'Bica consertada',
+  [REPAIR_UNLOCK.barometer]: 'Estação pronta',
+  [REPAIR_UNLOCK.gauge]: 'Estação ampliada',
+  [REPAIR_UNLOCK.hygrometer]: 'Estação ampliada',
   [REPAIR_UNLOCK.bicaAll]: 'Bica consertada',
   [REPAIR_UNLOCK.soon]: '',
 }
@@ -35,6 +38,7 @@ export function repairFinishLine({ repair, level }: Repair, random = Math.random
 }
 
 export function repairScaffold({ repair, level }: Repair) {
+  if (repair === 'estacao') return 'andaime_1x1'
   if (repair === 'estufa') return 'andaime_3x3'
   if (repair === 'bica') return 'andaime_' + (level + 1) + 'x1'
   return 'andaime_2x2'

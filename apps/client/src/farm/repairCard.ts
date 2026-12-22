@@ -7,6 +7,7 @@ export interface RepairCost {
   reis: number
   wood: number
   stone: number
+  copperBars?: number
   hours: number
 }
 
@@ -31,10 +32,22 @@ export function repairCardOf(repair: RepairId, view: RepairsView, reader: Repair
   if (REPAIRS_SOON.has(repair)) return { name, cost: null, greyed: false, line: REPAIR_TEXT.soon }
   if (view.working === repair) return { name, cost: null, greyed: false, line: REPAIR_TEXT.working }
   const next = REPAIRS[repair][view.levels[repair] ?? 0]
-  if (!next) return { name, cost: null, greyed: false, line: REPAIR_TEXT.done }
-  const cost = { reis: next.reis, wood: next.wood, stone: next.stone, hours: next.hours }
+  if (!next)
+    return { name, cost: null, greyed: false, line: repair === 'estacao' ? REPAIR_TEXT.stationDone : REPAIR_TEXT.done }
+  const cost = {
+    reis: next.reis,
+    wood: next.wood,
+    stone: next.stone,
+    ...(next.copperBars ? { copperBars: next.copperBars } : {}),
+    hours: next.hours,
+  }
   const brings = REPAIR_UNLOCK_TEXT[next.unlocks]
   const withBrings = (line: string) => (brings ? `${brings} ${line}` : line)
   if (reader.nivel < next.nivel) return { name, cost, greyed: true, line: withBrings(REPAIR_TEXT.nivel(next.nivel)) }
-  return { name, cost, greyed: false, line: withBrings(REPAIR_TEXT.tio) }
+  return {
+    name,
+    cost,
+    greyed: false,
+    line: withBrings(repair === 'estacao' ? REPAIR_TEXT.stationUpgrade : REPAIR_TEXT.tio),
+  }
 }

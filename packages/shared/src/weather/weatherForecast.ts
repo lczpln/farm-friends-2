@@ -3,6 +3,9 @@ import { nextRng, rngUnit } from './weatherMath'
 import { cloneWeatherState, stepWeather } from './stepWeather'
 import { WEATHER_CONSTANTS, type WeatherConstants } from './weatherConstants'
 import { weatherCalendarOf } from './weatherClock'
+import { cellAt, WORLD_COLS } from '../world'
+import type { WorldPoint } from '../player/PlayerDoc'
+import type { Biome } from '../account/biomes'
 import type { WeatherState } from './weatherTypes'
 
 /** Copies of the sky stepped ahead (my default, #300), the look-ahead and the "chance of rain" window. */
@@ -25,6 +28,8 @@ export interface WeatherForecast {
   guessRainMm: number[][]
   /** The same copy's temperature (°C) per hour ahead. */
   guessTemperature: number[][]
+  /** Tomorrow in Brasília, in the same first copy, through the end of the forecast horizon. */
+  tomorrow: ForecastDay[]
 }
 
 /**
@@ -46,6 +51,8 @@ export function forecastWeather(
   }
   const cellCount = state.cells.length
   const rainyHours = new Array<number>(cellCount).fill(0)
+  const tomorrow = Array.from({ length: cellCount }, () => ({ storm: false, frost: false, cloudy: false, rain: false }))
+  const firstTomorrow = 24 - weatherCalendarOf(fromHour).hour
   const guessRainMm: number[][] = []
   const guessTemperature: number[][] = []
 
@@ -64,6 +71,14 @@ export function forecastWeather(
       if (copy === 0) {
         guessRainMm.push(sky.cells.map((cell) => cell.rainMm))
         guessTemperature.push(sky.cells.map((cell) => cell.T))
+        if (ahead >= firstTomorrow)
+          sky.cells.forEach((cell, index) => {
+            const day = tomorrow[index]!
+            day.storm ||= cell.storm && cell.rainMm >= FORECAST_RAIN_MM
+            day.frost ||= cell.frost
+            day.cloudy ||= cell.cc >= 0.6
+            day.rain ||= cell.rainMm >= FORECAST_RAIN_MM
+          })
       }
       if (ahead <= FORECAST_RAIN_WINDOW_HOURS) {
         sky.cells.forEach((cell, index) => {
@@ -75,5 +90,24 @@ export function forecastWeather(
       if (rained) rainyHours[index] = (rainyHours[index] ?? 0) + 1
     })
   }
-  return { fromHour, rainChance: rainyHours.map((count) => count / copies), guessRainMm, guessTemperature }
+  return { fromHour, rainChance: rainyHours.map((count) => count / copies), guessRainMm, guessTemperature, tomorrow }
+}
+
+interface ForecastDay {
+  storm: boolean
+  frost: boolean
+  rain: boolean
+  cloudy: boolean
+}
+
+/** Tio reads the retained copy over this farm, never the weather currently over the village. */
+export function forecastForFarm(forecast: WeatherForecast | undefined, point: WorldPoint, biome: Biome) {
+  const cell = cellAt(point)
+  const day = cell && forecast?.tomorrow[cell.y * WORLD_COLS + cell.x]
+  if (!day) return 'Ainda tô de olho no céu. Pergunta de novo mais tarde, sô.'
+  if (day.frost && biome === 'serra') return 'Vai gear lá na serra, protege a horta.'
+  if (day.storm) return 'Tempestade vindo, amarra o que tiver solto!'
+  if (day.rain) return 'Amanhã chove, tô sentindo no joelho.'
+  if (day.cloudy) return 'Vai nublar, mas chuva mesmo não sei.'
+  return 'Amanhã é sol de rachar.'
 }

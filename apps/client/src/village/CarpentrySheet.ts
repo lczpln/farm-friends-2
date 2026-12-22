@@ -75,7 +75,11 @@ function action(row: CarpentryRow, order: (repair: RepairId, centre: BagPoint) =
       return { label: SHOP_TEXT.done, disabled: true }
     case 'orderable':
       return {
-        label: row.upgrade ? CARPENTRY_TEXT.upgrade : CARPENTRY_TEXT.repair,
+        label: row.upgrade
+          ? CARPENTRY_TEXT.upgrade
+          : row.repair === 'estacao'
+            ? CARPENTRY_TEXT.construct
+            : CARPENTRY_TEXT.repair,
         run: (_, centre) => order(row.repair, centre),
       }
   }

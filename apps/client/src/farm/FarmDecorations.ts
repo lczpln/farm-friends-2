@@ -115,13 +115,14 @@ export class FarmDecorations {
   update(delta: number, now: number, inside: boolean, editing: boolean) {
     const cam = this.scene.cameras.main
     if (inside || editing || this.player.isMoving) this.stand()
-    const wind = this.sky.reading ? windKmh(this.sky.reading) : 0
+    const sky = this.sky.reading
+    const wind = sky ? windKmh(sky) : 0
     const radios = (this.room.state as FarmRoomView).radios
     for (const item of this.pieces.values()) {
       if (item.id === 'radio-de-pilha') item.tuneRadio(radios.has(String(item.piece.id)))
       let riding = false
       for (const ride of this.rides.values()) if (ride.motion === item) riding = true
-      item.update(delta, now, cam.worldView, this.player.position, wind, riding, inside)
+      item.update(delta, now, cam.worldView, this.player.position, wind, riding, inside, sky)
     }
     for (const [id, ride] of this.rides) this.draw(id, ride, delta)
   }

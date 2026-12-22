@@ -85,7 +85,17 @@ export function withLayout(map: GameMap, layout: FarmLayout, collision = map.col
   if (isLayoutEmpty(layout) && collision === map.collision) return map
   const laid = { ...map, collision, pieces: laidOutPieces(map, layout, mapId) }
   const house = map.pieces.find((piece) => piece.piece === 'casa-pedra')
-  if (house && layout.moved[house.id]) moveHouseDoor(laid, house.position, layout.moved[house.id]!)
+  if (house && layout.moved[house.id]) {
+    const to = layout.moved[house.id]!
+    moveHouseDoor(laid, house.position, to)
+    const index = laid.pieces.findIndex((piece) => piece.piece === 'termometro')
+    const thermometer = laid.pieces[index]
+    if (thermometer)
+      laid.pieces[index] = pieceAt(thermometer, {
+        u: thermometer.position.x + to.x - house.position.x,
+        v: thermometer.position.y + to.y - house.position.y,
+      })
+  }
   const field = fieldZoneOrigin(map)
   if (field) moveFieldZone(laid, gardenOrigin(layout, field))
   return laid

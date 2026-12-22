@@ -123,5 +123,5 @@ export const NPC_ACTIONS: Partial<Record<VillageNpcId, readonly ActionId[]>> = {
   patricia: [ACTION.talk, ACTION.animalShop],
   lurdinha: [ACTION.talk, ACTION.stallSell, ACTION.stallSeeds],
   cida: [ACTION.talk, ACTION.forge],
-  cedinho: [ACTION.talk, ACTION.repairs],
+  cedinho: [ACTION.forecast, ACTION.talk, ACTION.repairs],
 }

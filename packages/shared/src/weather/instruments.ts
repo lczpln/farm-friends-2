@@ -1,3 +1,5 @@
+import { MAP_ID } from '../maps/mapIds'
+import { REPAIRS } from '../constants/repairs'
 import type { PlayerDoc } from '../player/PlayerDoc'
 
 /**
@@ -23,15 +25,19 @@ export const WEATHER_INSTRUMENTS: readonly WeatherInstrument[] = Object.values(W
  */
 export const INSTRUMENT_NIVEL: Readonly<Record<Exclude<WeatherInstrument, 'termometro'>, number>> = {
   galo: 7,
-  barometro: 7,
-  pluviometro: 15,
-  higrometro: 29,
+  barometro: REPAIRS.estacao[0]!.nivel,
+  pluviometro: REPAIRS.estacao[1]!.nivel,
+  higrometro: REPAIRS.estacao[2]!.nivel,
 }
 
-/**
- * The instruments standing on a farm. The thermometer is on every house; the galo and the station's levels join when
- * #307 places them (a placed galo, `doc.repairs` of the station), so until then every farm has the thermometer only.
- */
-export function farmInstruments(_doc: PlayerDoc): ReadonlySet<WeatherInstrument> {
-  return new Set([WEATHER_INSTRUMENT.thermometer])
+/** Only the installed vane and completed station levels unlock live readings. */
+export function farmInstruments(doc: PlayerDoc): ReadonlySet<WeatherInstrument> {
+  const have = new Set<WeatherInstrument>([WEATHER_INSTRUMENT.thermometer])
+  const vane = doc.layout.placed.some((piece) => piece.map === MAP_ID.farm && piece.frame === 'galo-cata-vento')
+  const level = doc.repairs.estacao ?? 0
+  if (vane) have.add(WEATHER_INSTRUMENT.vane)
+  if (level >= 1) have.add(WEATHER_INSTRUMENT.barometer)
+  if (level >= 2) have.add(WEATHER_INSTRUMENT.rainGauge)
+  if (level >= 3) have.add(WEATHER_INSTRUMENT.hygrometer)
+  return have
 }

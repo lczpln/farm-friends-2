@@ -39,6 +39,7 @@ export const SCAFFOLD: Record<PlacedBuildId, string> = {
 /** The Consertos tab and what a carpentry row says (#273). In-game text in pt-BR. */
 export const CARPENTRY_TEXT = {
   tab: 'Obras',
+  construct: 'Construir',
   repair: 'Consertar',
   upgrade: 'Aumentar',
   soon: 'Em breve',
@@ -63,6 +64,7 @@ export const REPAIR_NAME: Readonly<Record<RepairId, string>> = {
   engenho: 'Engenho',
   viveiro: 'Viveiro',
   bica: 'Bica',
+  estacao: 'Estação do tempo',
 }
 
 /** What a level opens, in a few words (the same words as the unlock seal, #274). */
@@ -75,6 +77,9 @@ export const REPAIR_UNLOCK_WORDS: Readonly<Record<RepairUnlock, string>> = {
   [REPAIR_UNLOCK.estufa5]: '25 canteiros',
   [REPAIR_UNLOCK.bica2Rows]: 'rega 2 fileiras',
   [REPAIR_UNLOCK.bica4Rows]: 'rega 4 fileiras',
+  [REPAIR_UNLOCK.barometer]: 'barômetro',
+  [REPAIR_UNLOCK.gauge]: 'pluviômetro',
+  [REPAIR_UNLOCK.hygrometer]: 'higrômetro',
   [REPAIR_UNLOCK.bicaAll]: 'rega a horta toda',
 }
 
@@ -91,6 +96,7 @@ export const REPAIR_ICON: Readonly<Record<RepairId, string>> = {
   engenho: 'engenho',
   viveiro: 'viveiro',
   bica: 'desbloqueio-bica',
+  estacao: 'barometro',
 }
 
 /** The Consertos tab's icon. */

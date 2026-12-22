@@ -157,7 +157,8 @@ describe('the shared shop receipt', () => {
     const doc = player()
     const order = vi.fn()
     const view = repairView(doc, () => at(6), order)
-    const [dog, workshop] = view.entries()
+    const [station, dog, workshop] = view.entries()
+    expect(view.actionOf?.(station!)).toMatchObject({ locked: true, disabled: true })
     expect(dog?.mystery).toBeUndefined()
     expect(workshop?.mystery).toBeUndefined()
     expect(view.actionOf?.(dog!)).toMatchObject({ locked: true, disabled: true })
@@ -165,7 +166,7 @@ describe('the shared shop receipt', () => {
     doc.progress.level = 8
     doc.wallet.reis = 3500
     addItem(doc.inventory, 'lenha', 30)
-    const entry = view.entries()[0]!
+    const entry = view.entries()[1]!
     expect(view.nameOf?.(entry)).toBe('Casinha do cachorro')
     expect(view.detailsOf?.(entry, 1)?.[1]).toEqual([
       { text: '3.500', warn: false },

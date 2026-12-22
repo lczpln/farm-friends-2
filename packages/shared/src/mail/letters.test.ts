@@ -236,14 +236,16 @@ describe('village unlocks (#290)', () => {
     const sent = deliverLetters(d, AFTER_MIDNIGHT)
     expect(sent).toMatchObject([
       { from: 'cida', unlocks: ['regador-1', 'enxada-1'] },
-      { from: 'cedinho', unlocks: ['casinha'] },
+      { from: 'cedinho', unlocks: ['estacao', 'casinha'] },
     ])
   })
 
   it('covers every available repair step once and no Em breve orders', () => {
     const repairs = UNLOCK_LETTERS.filter(({ from }) => from === 'cedinho')
     expect(repairs.map(({ level, unlock }) => [level, unlock])).toEqual([
+      [7, 'estacao'],
       [8, 'casinha'],
+      [15, 'estacao-pluviometro'],
       [18, 'ponte'],
       [22, 'galinheiro'],
       [22, 'bancada'],
@@ -251,6 +253,7 @@ describe('village unlocks (#290)', () => {
       [26, 'galinheiro-8'],
       [26, 'silo'],
       [28, 'estufa-4'],
+      [29, 'estacao-higrometro'],
       [30, 'celeiro'],
       [31, 'galinheiro-12'],
       [34, 'celeiro-8'],

@@ -4,6 +4,9 @@ import { repairSealText, repairFinishLine } from './repairFinish'
 
 describe('Tio Cedinho’s repair finishes', () => {
   it.each([
+    ['estacao', 1, 'Estação pronta', 'barômetro'],
+    ['estacao', 2, 'Estação ampliada', 'pluviômetro'],
+    ['estacao', 3, 'Estação ampliada', 'higrômetro'],
     ['casinha', 1, 'Casinha consertada', 'chegou o cachorro'],
     ['ponte', 1, 'Ponte consertada', 'o Rio da estrada'],
     ['estufa', 1, 'Estufa consertada', '9 canteiros'],

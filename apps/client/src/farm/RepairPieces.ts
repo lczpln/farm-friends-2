@@ -3,6 +3,7 @@ import { repairScaffold } from './repairFinish'
 import type { WorkSite } from './WorkSite'
 import {
   ESTUFA_SIDES,
+  hasWeatherStationSite,
   repairFrame,
   repairOfFrame,
   type GameMap,
@@ -132,6 +133,13 @@ export class RepairPieces {
     const atlas = this.parts.pieceImages[0]?.scene.textures.get(PIECES_ATLAS_KEY)
     for (const { repair, piece, image } of this.pieces) {
       let level = levels[repair] ?? 0
+      // The empty station site has no broken image. Use the scaffold itself as the tap target.
+      if (repair === 'estacao' && active?.repair === repair && active.level === 1) {
+        const frame = repairScaffold(active)
+        image.setFrame(frame).setName(frame).setVisible(true)
+        if (atlas) this.parts.shadows.replace(piece.id, shadowStampOf(atlas, frame, piece, image.x, image.y))
+        continue
+      }
       if (active?.repair === repair) {
         level = active.level - 1
         this.scaffold = image.scene.add
@@ -146,12 +154,25 @@ export class RepairPieces {
           .setAlpha(0.55)
           .setCrop(0, 0, scaffold.width, Math.floor(scaffold.height / 3))
       }
+      if (repair === 'estacao') {
+        if (level === 0) {
+          image.setVisible(false)
+          this.parts.shadows.replace(piece.id, null)
+          continue
+        }
+        if (!image.visible) {
+          image.setVisible(true)
+          if (atlas)
+            this.parts.shadows.replace(piece.id, shadowStampOf(atlas, pieceNameOf(image), piece, image.x, image.y))
+        }
+      }
       const frame = repair === 'estufa' && level > 0 && glass ? glass : repairFrame(repair, level)
       if (!frame || frame === pieceNameOf(image)) continue
       image.setFrame(frame).setName(frame)
       if (atlas) this.parts.shadows.replace(piece.id, shadowStampOf(atlas, frame, piece, image.x, image.y))
     }
-    if (!first && this.previousLevels !== JSON.stringify(levels)) this.parts.reblock()
-    this.previousLevels = JSON.stringify(levels)
+    const blockers = JSON.stringify([levels, hasWeatherStationSite({ levels, working })])
+    if (!first && this.previousLevels !== blockers) this.parts.reblock()
+    this.previousLevels = blockers
   }
 }

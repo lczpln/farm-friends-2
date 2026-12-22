@@ -33,6 +33,25 @@ export function createPieceLayer(
     return addPieceImage(scene, piece, frame)
   })
 
+  // The thermometer hangs on the front wall and must sort with it, not with the ground behind the house.
+  const thermometer = images.find((image) => image.name === 'termometro')
+  if (thermometer) {
+    const house = images.find((image) => image.name === 'casa-pedra')
+    if (house) {
+      const offsetX = thermometer.x - house.x,
+        offsetY = thermometer.y - house.y
+      const align = () =>
+        thermometer
+          .setPosition(house.x + offsetX * house.scaleX, house.y + offsetY * house.scaleY)
+          .setDepth(house.depth + 0.001)
+          .setVisible(house.visible)
+          .setAlpha(house.alpha)
+          .setScale(house.scaleX, house.scaleY)
+      align()
+      scene.events.on('postupdate', align)
+      thermometer.once('destroy', () => scene.events.off('postupdate', align))
+    }
+  }
   addPieceEffects(scene, images)
   return { images, shadows }
 }
@@ -89,6 +108,7 @@ export function shadowStampOf(
   x: number,
   y: number,
 ): ShadowStamp | null {
+  if (frameName === 'termometro') return null
   if (isFallenTree(frameName) && atlas.has(frameName)) return lyingShadowOf(atlas.get(frameName), frameName, x, y)
   const shadowFrame = `${frameName}${SHADOW_FRAME_SUFFIX}`
   if (!atlas.has(shadowFrame)) return null

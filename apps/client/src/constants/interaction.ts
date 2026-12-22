@@ -47,6 +47,7 @@ export const ACTION = {
   gather: 'gather',
   talk: 'talk',
   tip: 'tip',
+  forecast: 'forecast',
   fishingShop: 'fishing-shop',
   /** Sell harvests on the spot at Tia Lurdinha's stall. */
   stallSell: 'stall-sell',
@@ -210,6 +211,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   gather: 'Catar',
   talk: 'Conversar',
   tip: 'Dica',
+  forecast: 'Como vai o tempo?',
   'fishing-shop': 'Loja',
   'stall-sell': 'Vender',
   'animal-shop': 'Comprar',
@@ -281,6 +283,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   gather: 'mao-catar',
   talk: 'conversar',
   tip: 'ferramenta-vara',
+  forecast: 'nublado-dia',
   'fishing-shop': 'moeda',
   'stall-sell': 'moeda',
   'animal-shop': 'moeda',
