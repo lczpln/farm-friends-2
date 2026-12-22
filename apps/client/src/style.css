@@ -28,7 +28,6 @@ body {
 #game canvas {
   display: block;
   flex: none;
-  image-rendering: pixelated;
 }
 
 /* Over everything when WebGL is lost (view/contextLostGuard.ts); Phaser cannot draw it. */

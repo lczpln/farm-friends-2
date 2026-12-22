@@ -15,6 +15,7 @@ import { TitleScene } from './scenes/entry/TitleScene'
 import { exposeEntryDebugApi } from './debug/entryDebugApi'
 import { errorReporter } from './debug/errorReporter'
 import { guardContextLoss } from './view/contextLostGuard'
+import { createNoMsaaCanvas, installHiDpiCanvas } from './view/hiDpiCanvas'
 import { keepLoopFocused } from './view/loopFocus'
 import { computeViewport } from './view/viewport'
 import { keepAudioRunning } from './audio/audioResume'
@@ -27,11 +28,17 @@ const desktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)')
 const fit = () => computeViewport(host.clientWidth, host.clientHeight, desktopPointer.matches)
 const viewport = fit()
 
+// Scripted E2E builds run in software WebGL (SwiftShader) on 2-core CI runners; keep functional
+// tests fast by falling back to 1x NEAREST rendering there while real builds use HiDPI + smoothPixelArt.
+const scriptedBuild = import.meta.env.MODE !== 'deploy' && import.meta.env.VITE_E2E === '1'
+
 const game = new Phaser.Game({
   type: Phaser.WEBGL,
+  canvas: scriptedBuild ? undefined : createNoMsaaCanvas(),
   parent: GAME_PARENT_ELEMENT_ID,
   backgroundColor: BACKGROUND_COLOUR,
-  pixelArt: true,
+  pixelArt: scriptedBuild,
+  smoothPixelArt: !scriptedBuild,
   roundPixels: true,
   scale: { mode: Phaser.Scale.NONE, width: viewport.width, height: viewport.height, zoom: viewport.cssZoom },
   input: { activePointers: 2 },
@@ -50,6 +57,7 @@ const game = new Phaser.Game({
   ],
 })
 
+const syncHiDpi = scriptedBuild ? () => {} : installHiDpiCanvas(game)
 guardContextLoss(game.canvas)
 keepLoopFocused(game)
 if (game.sound instanceof Phaser.Sound.WebAudioSoundManager) keepAudioRunning(game.sound.context)
@@ -67,6 +75,7 @@ const refit = () => {
   const next = fit()
   if (next.width !== game.scale.width || next.height !== game.scale.height) game.scale.resize(next.width, next.height)
   if (next.cssZoom !== game.scale.zoom) game.scale.setZoom(next.cssZoom)
+  syncHiDpi()
 }
 new ResizeObserver(refit).observe(host)
 desktopPointer.addEventListener('change', refit)

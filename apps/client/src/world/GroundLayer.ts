@@ -78,6 +78,11 @@ export class GroundLayer {
       sideDoor && ys
         ? { u: Math.min(...sideDoor.area.map((p) => p.x)), first: Math.min(...ys), last: Math.max(...ys) - 1 }
         : undefined
+    // Isometric diamond tiles have transparent margins around each cell; LINEAR sampling
+    // (enabled by smoothPixelArt) bleeds alpha along the diagonal seams between adjacent tiles.
+    const groundTexture = scene.textures.get(tilesetTextureKey)
+    groundTexture.setFilter(1 as Phaser.Textures.FilterMode)
+    groundTexture.smoothPixelArt = false
     const tilemap = scene.make.tilemap({ key: mapKey })
     const tileset = tilemap.addTilesetImage(ground.tileset.name, tilesetTextureKey)
     if (!tileset) throw new Error(`tileset "${ground.tileset.name}" is not in map "${mapKey}"`)

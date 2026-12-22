@@ -69,7 +69,7 @@ const ROUTE: readonly (readonly [number, number])[] = BARN
 
 const PROFILES: Record<string, BrowserContextOptions> = {
   desktop: { viewport: { width: 1280, height: 720 } },
-  phone: devices['Pixel 7']!,
+  phone: { ...devices['Pixel 7']!, deviceScaleFactor: 1 },
 }
 
 async function waitFor(url: string, what: string): Promise<void> {
