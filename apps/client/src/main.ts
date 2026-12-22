@@ -15,6 +15,7 @@ import { TitleScene } from './scenes/entry/TitleScene'
 import { exposeEntryDebugApi } from './debug/entryDebugApi'
 import { errorReporter } from './debug/errorReporter'
 import { guardContextLoss } from './view/contextLostGuard'
+import { createNoMsaaCanvas, installHiDpiCanvas } from './view/hiDpiCanvas'
 import { keepLoopFocused } from './view/loopFocus'
 import { computeViewport } from './view/viewport'
 import { keepAudioRunning } from './audio/audioResume'
@@ -29,9 +30,10 @@ const viewport = fit()
 
 const game = new Phaser.Game({
   type: Phaser.WEBGL,
+  canvas: createNoMsaaCanvas(),
   parent: GAME_PARENT_ELEMENT_ID,
   backgroundColor: BACKGROUND_COLOUR,
-  pixelArt: true,
+  smoothPixelArt: true,
   roundPixels: true,
   scale: { mode: Phaser.Scale.NONE, width: viewport.width, height: viewport.height, zoom: viewport.cssZoom },
   input: { activePointers: 2 },
@@ -50,6 +52,7 @@ const game = new Phaser.Game({
   ],
 })
 
+const syncHiDpi = installHiDpiCanvas(game)
 guardContextLoss(game.canvas)
 keepLoopFocused(game)
 if (game.sound instanceof Phaser.Sound.WebAudioSoundManager) keepAudioRunning(game.sound.context)
@@ -67,6 +70,7 @@ const refit = () => {
   const next = fit()
   if (next.width !== game.scale.width || next.height !== game.scale.height) game.scale.resize(next.width, next.height)
   if (next.cssZoom !== game.scale.zoom) game.scale.setZoom(next.cssZoom)
+  syncHiDpi()
 }
 new ResizeObserver(refit).observe(host)
 desktopPointer.addEventListener('change', refit)

@@ -32,7 +32,8 @@ export default defineConfig({
     },
     // page.mouse sends the same events on a phone, so most checks would only repeat themselves on a smaller screen:
     // the phone runs the tests tagged @phone (PHONE_TAG in e2e/game.ts), the ones about touch and the upright layout.
-    { name: 'phone', use: { ...devices['Pixel 7'] }, grep: /@phone/ },
+    // Keep DPR at 1 in headless SwiftShader so HiDPI supersampling does not quadruple software fill-rate in CI.
+    { name: 'phone', use: { ...devices['Pixel 7'], deviceScaleFactor: 1 }, grep: /@phone/ },
     // The dev hooks move the whole server's clock, so they run alone, once the others are done.
     {
       name: 'dev-hooks',

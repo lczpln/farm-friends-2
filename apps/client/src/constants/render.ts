@@ -18,6 +18,8 @@ export const isDesktopLayout = (width: number) => width >= DESKTOP_MIN_ART_WIDTH
 /** Beyond the map's edge the world is black. */
 export const BACKGROUND_COLOUR = '#000000'
 export const GAME_PARENT_ELEMENT_ID = 'game'
+/** Upper bound on canvas backing-buffer supersampling (canvas px per logical art px) to bound GPU fill-rate. */
+export const MAX_RENDER_SCALE = 2
 
 /**
  * See-through when the farmer walks behind (atelier's "occlusion fade"): a piece at least OCCLUDER_MIN_HEIGHT_PX tall
