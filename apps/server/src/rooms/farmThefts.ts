@@ -1,4 +1,12 @@
-import { THEFT, THEFT_EVENT, THEFT_REFUSAL, type StolenUnit, type TheftEvent, type TheftNotice } from '@ff2/shared'
+import {
+  THEFT,
+  THEFT_EVENT,
+  THEFT_REFUSAL,
+  type AnimalTheft,
+  type StolenUnit,
+  type TheftEvent,
+  type TheftNotice,
+} from '@ff2/shared'
 
 /** A timer the room's clock started; cleared when the theft ends early. */
 export interface TheftTimer {
@@ -9,9 +17,9 @@ export interface TheftTimer {
 export interface TheftHost {
   later(run: () => void, ms: number): TheftTimer
   /** Why this visitor may not start taking from the plot (u, v) now (reach, ripeness, caps), or null. */
-  refusal(sessionId: string, u: number, v: number, hen?: number): string | null
+  refusal(sessionId: string, u: number, v: number, target?: AnimalTheft): string | null
   /** The bar filled: the owner's side runs and the thief gets the harvest. Returns what was taken, or why not. */
-  take(sessionId: string, u: number, v: number, hen?: number): StolenUnit | string
+  take(sessionId: string, u: number, v: number, target?: AnimalTheft): StolenUnit | string
   /** Tells everyone on the farm. */
   broadcast(notice: TheftNotice): void
   /** Tells the thief alone. */
@@ -21,7 +29,7 @@ export interface TheftHost {
 interface PendingTheft {
   area: string
   name: string
-  hen?: number
+  target?: AnimalTheft
   u: number
   v: number
   /** Where the thief stood when the bar started: a step away breaks it. */
@@ -47,15 +55,17 @@ export class FarmThefts {
     at: { x: number; y: number; area: string },
     u: number,
     v: number,
-    hen?: number,
+    target?: AnimalTheft,
   ): void {
-    const refusal = this.busy(sessionId, u, v, at.area) ? THEFT_REFUSAL.busy : this.host.refusal(sessionId, u, v, hen)
+    const refusal = this.busy(sessionId, u, v, at.area)
+      ? THEFT_REFUSAL.busy
+      : this.host.refusal(sessionId, u, v, target)
     if (refusal) {
       this.host.tell(sessionId, { event: THEFT_EVENT.refused, area: at.area, sessionId, name, u, v, refusal })
       return
     }
     const timer = this.host.later(() => this.finish(sessionId), THEFT.takeMs)
-    this.pending.set(sessionId, { area: at.area, name, u, v, hen, x: at.x, y: at.y, timer })
+    this.pending.set(sessionId, { area: at.area, name, u, v, target, x: at.x, y: at.y, timer })
     this.host.broadcast({ event: THEFT_EVENT.started, area: at.area, sessionId, name, u, v })
   }
 
@@ -96,7 +106,7 @@ export class FarmThefts {
     this.pending.delete(sessionId)
     const { name, area, u, v } = theft
     // Checked again: the owner may have harvested, or the day's caps filled, while the bar was filling.
-    const taken = this.host.take(sessionId, u, v, theft.hen)
+    const taken = this.host.take(sessionId, u, v, theft.target)
     if (typeof taken === 'string') {
       this.host.broadcast({ event: THEFT_EVENT.stopped, area, sessionId, name, u, v })
       this.host.tell(sessionId, { event: THEFT_EVENT.refused, area, sessionId, name, u, v, refusal: taken })

@@ -39,6 +39,9 @@ it('skips attempt-only saves and keeps grouped losses when Danilo visits', () =>
 it('only shows theft effects in the same playable plot area', () => {
   expect(sameTheftArea('estufa', 'estufa')).toBe(true)
   expect(sameTheftArea('farm', 'farm')).toBe(true)
+  expect(sameTheftArea('celeiro', 'celeiro')).toBe(true)
+  expect(sameTheftArea('celeiro', 'galinheiro')).toBe(false)
+  expect(sameTheftArea('farm', 'celeiro')).toBe(false)
   expect(sameTheftArea('galinheiro', 'galinheiro')).toBe(true)
   expect(sameTheftArea('galinheiro', 'farm')).toBe(false)
   expect(sameTheftArea('estufa', 'galinheiro')).toBe(false)

@@ -7,6 +7,8 @@ import { iconFrame } from '../icons'
 import { addScreenText } from '../paperSlice'
 import { CutPaper } from './CutPaper'
 
+export const TOAST_PRESENTED = 'toast-presented'
+
 /**
  * A short notice on the parchment (critique 06: the same paper as the menu, cut to size) centred under the top bar ("Danilo passou: +120" with a coin), fading after a while, or held
  * until `hide` (a state such as "Reconectando..."). A new notice replaces the one shown.
@@ -118,6 +120,7 @@ export class Toast {
   }
 
   private present(message: string, iconId?: string, widest: string = message, duration?: string): void {
+    this.scene.events.emit(TOAST_PRESENTED)
     const { toastPadding: padding } = FEEL
     const border = TAKE_OVER.border
     const top = this.top + border

@@ -21,6 +21,7 @@ import {
   THEFT_BAR,
   THEFT_CYCLE,
   theftFrame,
+  milkTheftFrame,
   type TheftGesture,
   THEFT_FEEL,
   THEFT_ICON,
@@ -38,6 +39,10 @@ import { TheftChase } from './TheftChase'
 import { GuardDog } from './GuardDog'
 import { TheftBar } from './TheftBar'
 import { sameTheftArea, canTakeFrom } from './theftRules'
+
+function animalArea(area: string) {
+  return area === INTERIOR_MAP.barn || area === INTERIOR_MAP.coop
+}
 
 export interface FarmTheftsParts {
   area: () => string | null
@@ -105,6 +110,10 @@ export class FarmThefts {
   /** The visitor's 'Pegar', standing by the plot: the server starts the bar (or says why not). */
   request(u: number, v: number): void {
     this.parts.room.send(FARM_MSG.steal, { u, v })
+  }
+
+  requestMilk(stall: number) {
+    this.parts.room.send(FARM_MSG.steal, { stall } satisfies StealRequest)
   }
 
   requestNest(nest: number) {
@@ -178,12 +187,13 @@ export class FarmThefts {
   private started(notice: TheftNotice): void {
     this.take(notice.sessionId)?.bar.destroy()
     const bar = new TheftBar(this.parts.scene, () => this.barAnchor(notice))
-    const offset = notice.area === INTERIOR_MAP.coop ? 0 : 0.5
+    const offset = animalArea(notice.area) ? 0 : 0.5
+    const milking = notice.area === INTERIOR_MAP.barn
     const gesture = {
       get frame() {
-        return theftFrame(bar.share)
+        return milking ? milkTheftFrame(bar.share) : theftFrame(bar.share)
       },
-      cycle: THEFT_CYCLE.crop,
+      cycle: milking ? THEFT_CYCLE.milk : THEFT_CYCLE.crop,
       x: notice.u + offset,
       y: notice.v + offset,
     }
@@ -202,7 +212,7 @@ export class FarmThefts {
     const itemId = notice.itemId
     audio.play(SOUND.theftDone)
     const layer = estufaOf(this.parts.scene) ?? crops
-    if (notice.area !== INTERIOR_MAP.coop) layer.popAt(notice.u, notice.v)
+    if (!animalArea(notice.area)) layer.popAt(notice.u, notice.v)
     if (!itemId) return
     const plot = this.sourcePoint(notice)
     if (mine) {
@@ -295,7 +305,7 @@ export class FarmThefts {
   private barAnchor(notice: TheftNotice): { x: number; y: number } {
     const plot = this.sourcePoint(notice)
     const room = estufaOf(this.parts.scene)
-    const plant = notice.area === INTERIOR_MAP.coop ? undefined : (room ?? this.parts.crops).imageOn(notice.u, notice.v)
+    const plant = animalArea(notice.area) ? undefined : (room ?? this.parts.crops).imageOn(notice.u, notice.v)
     const plantTop = plant ? plant.y - plant.displayHeight * plant.originY : plot.y
     const foot = this.parts.footOf(notice.sessionId)
     return {
@@ -305,7 +315,7 @@ export class FarmThefts {
   }
 
   private sourcePoint({ area, u, v }: TheftNotice): { x: number; y: number } {
-    const offset = area === INTERIOR_MAP.coop ? 0 : 0.5
+    const offset = animalArea(area) ? 0 : 0.5
     const at = tileToWorld(u + offset, v + offset, vec2())
     const scale = this.parts.roomScale()
     return { x: at.x * scale, y: at.y * scale }

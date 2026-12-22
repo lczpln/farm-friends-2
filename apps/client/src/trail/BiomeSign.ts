@@ -7,6 +7,7 @@ import { BIOME_SIGN_SOUND } from '../constants/audio'
 import { BIOME_SIGN, PLACE_ORNAMENTS, type PlaceStyle } from '../constants/trail'
 import { BUBBLE_PAPER_COLOURS } from '../constants/interaction'
 import { UI_DEPTH } from '../constants/ui'
+import { TOAST_PRESENTED } from '../ui/kit/Toast'
 import { addIcon } from '../ui/icons'
 import { biomeSignPose } from './biomeSignMotion'
 import type { WeatherLine } from './weatherLine'
@@ -73,16 +74,23 @@ export class BiomeSign {
       onUpdate: place,
       onComplete: () => {
         container.destroy()
-        if (this.current?.container === container) this.current = undefined
+        if (this.current?.container === container) this.release()
       },
     })
     this.current = { container, tween, rising: false }
+    // An action notice owns the same space and takes priority over any hanging sign.
+    this.scene.events.once(TOAST_PRESENTED, this.destroy, this)
     if (biome) this.play?.(BIOME_SIGN_SOUND.drops)
   }
 
   destroy(): void {
     this.current?.tween.remove()
     this.current?.container.destroy()
+    this.release()
+  }
+
+  private release(): void {
+    this.scene.events.off(TOAST_PRESENTED, this.destroy, this)
     this.current = undefined
   }
 
@@ -90,7 +98,7 @@ export class BiomeSign {
   hurryAway(): void {
     const old = this.current
     if (!old) return
-    this.current = undefined
+    this.release()
     old.tween.remove()
     if (!old.rising && old.container.getData('biome')) this.play?.(BIOME_SIGN_SOUND.rises)
     this.scene.tweens.add({

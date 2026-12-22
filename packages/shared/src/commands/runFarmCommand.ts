@@ -41,7 +41,7 @@ import { growWilds } from '../wilds/wildGrowth'
 import { cutWild, type CutResult } from '../wilds/wilds'
 import { plantTree } from '../wilds/treePlanting'
 import { advanceTour, skipTour } from '../tour/firstDayTour'
-import { readTheftNote, robNest, robPlot, type StolenUnit } from '../social/theft'
+import { readTheftNote, robMilk, robNest, robPlot, type StolenUnit } from '../social/theft'
 import { settleBuilds } from '../builds/builds'
 import { deliverForgeOrders, readForgeNote } from '../village/forge'
 import { deliverSmelts, readSmelted } from '../village/smelt'
@@ -207,9 +207,11 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return ALLOWED
     case FARM_COMMAND.robbed: {
       const result =
-        command.hen === undefined
-          ? robPlot(ctx, command.u, command.v, command.thief, command.away)
-          : robNest(ctx, command.hen, command.thief, command.away)
+        command.animal !== undefined
+          ? robMilk(ctx, command.animal, command.thief, command.away)
+          : command.hen === undefined
+            ? robPlot(ctx, command.u, command.v, command.thief, command.away)
+            : robNest(ctx, command.hen, command.thief, command.away)
       return typeof result === 'string' ? { refusal: result } : { refusal: null, stolen: result }
     }
     case FARM_COMMAND.alimentar:
