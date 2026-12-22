@@ -224,6 +224,10 @@ played one at a time at a random wait from the place's call set.
 | `amb_serra` | Open wind, a far hawk | v2 |
 | `amb_campo` | Cicadas, dry breeze, a seriema-like far call | v2 |
 | `amb_noite` | Farm night: low breeze, soft crickets, a few frogs (Lucas: "fazenda viva") | v2 |
+| `amb_morro_aves` | Morro by day, birds and a woodpecker in the leaves (−16 dBFS) | v1 |
+| `amb_morro_cigarras` | Morro at dusk, cicadas and the first crickets (−18 dBFS) | v1 |
+| `amb_morro_grilos` | Morro by night, a cricket chorus (−19 dBFS) | v1 |
+| `amb_morro_sapos` | Frogs and water near the western stream at night, by distance (−19 dBFS) | v1 |
 | `amb_vila` | Village by day: distant chatter murmur, low street hum | v2 |
 | `amb_vila_noite` | Village by night: empty, a breeze, crickets far off (Lucas: "vila vazia") | v1 |
 

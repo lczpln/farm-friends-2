@@ -11,6 +11,7 @@ import {
   ROOMS_WS_PATH,
   VILLAGE_ROOM_JOIN_PATH,
   MINE_ROOM_JOIN_PATH,
+  FOREST_ROOM_JOIN_PATH,
   type FarmMapFile,
   type JoinFarmRequest,
   type JoinMineRequest,
@@ -77,4 +78,8 @@ export function joinTrailRoom(): Promise<JoinedRoom> {
 /** A copy of Vila do Sino with room. */
 export function joinVillageRoom(): Promise<JoinedRoom> {
   return joinRoomAt(VILLAGE_ROOM_JOIN_PATH, {})
+}
+
+export function joinForestRoom(): Promise<JoinedRoom> {
+  return joinRoomAt(FOREST_ROOM_JOIN_PATH, {})
 }

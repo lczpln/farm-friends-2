@@ -183,12 +183,13 @@ export const INTERIOR_NAMES = {
   [INTERIOR_MAP.estufa]: 'Estufa',
 } as const satisfies Record<InteriorId, string>
 
-export type PlaceStyle = Biome | InteriorId | 'trail' | 'mine' | 'village'
+export type PlaceStyle = Biome | InteriorId | 'trail' | 'morro' | 'mine' | 'village'
 const corner = (icon: string): SignOrnament => ({ icon, in: atDensity(5), up: atDensity(4) })
 
 export const PLACE_ORNAMENTS: Record<PlaceStyle, readonly SignOrnament[]> = {
   ...BIOME_SIGN_ORNAMENTS,
   trail: [corner('placa-com-nome')],
+  morro: [corner('placa-serra-pinheiro')],
   mine: [
     { icon: 'pedra', in: atDensity(6), up: 0, scale: [1, 0.875] },
     { icon: 'pedra', in: atDensity(15), up: atDensity(-3), scale: [0.5, 0.625] },

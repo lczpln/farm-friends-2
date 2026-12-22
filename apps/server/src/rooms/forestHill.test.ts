@@ -1,0 +1,168 @@
+import { createServer } from 'node:http'
+import { Client, type Room } from '@colyseus/sdk'
+import {
+  DAY_MS,
+  countOf,
+  FOREST_MSG,
+  FOREST_TAKEN,
+  FARM_REFUSAL,
+  seededRandom,
+  MAP_ID,
+  TREE_SEED,
+  WILD_FRAME,
+  wildSheetOf,
+  ROOMS_WS_PATH,
+  type ForestResult,
+} from '@ff2/shared'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { GameStore, type StoreSnapshot, type StorePersistence } from '../store/GameStore'
+import { FIXED_NOW as now, samplePlayerDoc } from '../testing/fixtures'
+import { PlayerNotices } from '../social/PlayerNotices'
+import { ForestHill } from './ForestHill'
+import { attachGameRooms } from './attachGameRooms'
+import { loadFarmWorlds, type FarmWorlds } from './farmWorld'
+import { loadTrailMapBuilder } from './trailMaps'
+import { loadWorldMaps, type WorldMaps } from './worldMaps'
+
+let maps: WorldMaps
+let worlds: FarmWorlds
+beforeAll(async () => {
+  worlds = await loadFarmWorlds()
+  maps = await loadWorldMaps(worlds.plain.map)
+})
+const build = (store: GameStore, roll = () => 0.99) => new ForestHill(store, maps.morro, maps.morroGround, now, roll)
+function memory() {
+  const snapshot: StoreSnapshot = { players: [], worldDocs: {} }
+  const persistence: StorePersistence = {
+    loadAll: async () => structuredClone(snapshot),
+    save: async (changes) => {
+      Object.assign(snapshot.worldDocs, structuredClone(changes.worldDocs))
+      snapshot.players = structuredClone(changes.players)
+    },
+  }
+  return persistence
+}
+describe('Morro de todos (#320)', () => {
+  it.each([1, 2, 3])('birds restore a bare hill offline within four weeks, seed %i', (seed) => {
+    const hill = build(new GameStore(memory()), seededRandom(seed))
+    const roots = Object.values(hill.doc.trees)
+    expect(roots).toHaveLength(200)
+    expect(roots.filter((t) => t.stage === WILD_FRAME.smallTree)).toHaveLength(140)
+    for (const tree of roots) tree.stage = null
+    const count = hill.treesStandingOnHill(now + 28 * DAY_MS)
+    expect(count).toBeGreaterThanOrEqual(80)
+    expect(count).toBeLessThanOrEqual(200)
+  })
+  it('only free spots receive a seed, including on days missed while offline', () => {
+    const hill = build(new GameStore(memory()), () => 0)
+    const [free, seed, stump] = Object.values(hill.doc.trees)
+    free!.stage = null
+    seed!.stage = WILD_FRAME.seedHole
+    seed!.regrowAt = now + 8 * DAY_MS
+    stump!.stage = WILD_FRAME.stump
+    stump!.regrowAt = now + 5 * DAY_MS
+    expect(hill.treesStandingOnHill(now)).toBe(198)
+    expect(hill.treesStandingOnHill(now + DAY_MS)).toBe(199)
+    expect(free!.stage).toBe(WILD_FRAME.seedHole)
+    expect(seed!.stage).toBe(WILD_FRAME.seedSapling)
+    expect(stump!.stage).toBe(WILD_FRAME.stump)
+    expect(hill.treesStandingOnHill(now + 5 * DAY_MS)).toBe(200)
+    expect(hill.treesStandingOnHill(now + 9 * DAY_MS)).toBe(200)
+    expect(free!.stage).toBe(WILD_FRAME.smallTree)
+  })
+  it('checks distance, axe tier and seed, spends only on the vacant root and never edits the farm trees', () => {
+    const doc = samplePlayerDoc('Lua')
+    const original = structuredClone(doc.wilds)
+    const hill = build(new GameStore(memory()), () => 0)
+    const spot = [...hill.spots.all()].find((s) => s.frame !== WILD_FRAME.smallTree)!
+    const tree = hill.doc.trees[spot.id]!
+    const chop = (at = spot.position) => hill.work(doc, at, { pieceId: spot.id, seq: 1, stage: tree.stage }, now)
+    expect(typeof chop({ x: 0, y: 0 })).toBe('string')
+    expect(chop()).toBe(FARM_REFUSAL.toolTooWeak)
+    doc.tools.tiers.machado = 1
+    const plant = (pieceId: number) => hill.work(doc, spot.position, { pieceId, seq: 2, stage: null }, now)
+    expect(typeof plant(999999)).toBe('string')
+    expect(plant(spot.id)).toBe(FOREST_TAKEN)
+    for (let i = 0; i < wildSheetOf(spot.frame)!.hits; i++) expect(typeof chop()).toBe('object')
+    expect(hill.treesStandingOnHill(now)).toBe(199)
+    for (let i = 0; i < wildSheetOf(WILD_FRAME.stump)!.hits; i++) expect(typeof chop()).toBe('object')
+    expect(tree.stage).toBeNull()
+    expect(countOf(doc.inventory, TREE_SEED.id)).toBe(1)
+    expect(plant(spot.id)).toBeNull()
+    expect(countOf(doc.inventory, TREE_SEED.id)).toBe(0)
+    expect(hill.treesStandingOnHill(now)).toBe(200)
+    expect(plant(spot.id)).toBe(FOREST_TAKEN)
+    hill.advance(now + DAY_MS)
+    expect(tree.stage).toBe(WILD_FRAME.seedSapling)
+    hill.advance(now + 8 * DAY_MS)
+    expect(tree.stage).toBe(WILD_FRAME.smallTree)
+    expect(doc.wilds).toEqual(original)
+  })
+  it('two real seats see the same stump, the losing swing costs nothing, and the tree returns after restart', async () => {
+    const persistence = memory()
+    const store = new GameStore(persistence)
+    await store.hydrate()
+    const hill = build(store)
+    const spot = [...hill.spots.all()].find((s) => s.frame === WILD_FRAME.smallTree)!
+    const docs = ['Lu', 'Ana'].map((id) => {
+      const doc = samplePlayerDoc(id)
+      doc.location = { mapId: MAP_ID.morro, x: spot.position.x - 0.9, y: spot.position.y }
+      store.addPlayer(doc)
+      return doc
+    })
+    const server = createServer()
+    const rooms = await attachGameRooms(server, {
+      maps,
+      worlds,
+      store,
+      now: () => now,
+      random: () => 0.7,
+      notices: new PlayerNotices(),
+      friends: { nameOf: async () => null, areFriends: async () => false },
+      buildTrailMap: await loadTrailMapBuilder(),
+    })
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    try {
+      const address = server.address()
+      if (!address || typeof address === 'string') throw new Error('No test port')
+      const connect = async (playerId: string) => {
+        const seat = await rooms.seatInForest({ playerId, name: playerId })
+        const client = new Client('http://127.0.0.1:' + address.port + ROOMS_WS_PATH)
+        const room = await client.consumeSeatReservation(seat)
+        room.onMessage('*', () => {})
+        return room
+      }
+      const [a, b] = await Promise.all([connect('Lu'), connect('Ana')])
+      expect(a.roomId).toBe(b.roomId)
+      const swing = (room: Room, seq: number) =>
+        new Promise<ForestResult>((resolve) => {
+          const off = room.onMessage(FOREST_MSG.result, (reply: ForestResult) => {
+            off()
+            resolve(reply)
+          })
+          room.send(FOREST_MSG.work, { pieceId: spot.id, stage: spot.frame, seq })
+        })
+      for (let i = 1; i <= wildSheetOf(spot.frame)!.hits; i++) expect((await swing(a, i)).refusal).toBeNull()
+      await vi.waitFor(() =>
+        expect((b.state as { trees: Map<string, { stage: string }> }).trees.get(String(spot.id))?.stage).toBe(
+          WILD_FRAME.stump,
+        ),
+      )
+      const energy = docs[1]!.energy.current
+      expect((await swing(b, 1)).refusal).toBe(FOREST_TAKEN)
+      expect(docs[1]!.energy.current).toBe(energy)
+      expect(countOf(docs[0]!.inventory, 'lenha')).toBeGreaterThan(0)
+      await Promise.all([a.leave(), b.leave()])
+    } finally {
+      await rooms.close()
+      server.close()
+    }
+    await store.flush()
+    const restarted = new GameStore(persistence)
+    await restarted.hydrate()
+    const next = build(restarted)
+    expect(next.treesStandingOnHill(now + 3 * DAY_MS)).toBe(199)
+    expect(next.doc.trees[spot.id]!.stage).toBe(WILD_FRAME.stumpSapling)
+    expect(next.treesStandingOnHill(now + 5 * DAY_MS)).toBe(200)
+  })
+})

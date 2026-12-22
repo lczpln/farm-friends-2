@@ -124,7 +124,7 @@ const STREETS: readonly CellRect[] = [
   // Exits: forest (right of the fair square), river (top left), serra (top right).
   ...street([
     [23, 19],
-    [31, 19],
+    [32, 19],
   ]),
   ...street([
     [4, 10],
@@ -302,6 +302,11 @@ const shiftRect = (r: CellRect): CellRect => ({
 })
 const shiftPlaced = ([frame, u, v]: Placed): Placed => [frame, u + BORDER_TILES, v + BORDER_TILES]
 
+// Continue the fair lane through the eastern forest. The stream and bridge are both beyond the approach in the Morro.
+const laneV = BORDER_TILES + 19
+const forestDoor = { u0: WORLD_SIZE_TILES - 1, u1: WORLD_SIZE_TILES - 1, v0: laneV - 1, v1: laneV + 1 }
+const eastRoad = { u0: BORDER_TILES + MAP_SIZE_TILES, u1: forestDoor.u0 - 1, v0: laneV, v1: laneV }
+
 function layGround(): Ground {
   const ground = newGround(WORLD_SIZE_TILES, WORLD_SIZE_TILES + 1)
   const cells = new Set<string>()
@@ -312,7 +317,7 @@ function layGround(): Ground {
     }
   }
   const list = [...cells].map((key) => key.split(',').map(Number) as [number, number])
-  layCells(ground, list, GROUND_TERRAIN.path)
+  layCells(ground, [...list, ...cellsOf(eastRoad), ...cellsOf(forestDoor)], GROUND_TERRAIN.path)
   return ground
 }
 
@@ -328,7 +333,8 @@ function borderTrees(ground: Ground): Placed[] {
     for (let u = 0.8; u < WORLD_SIZE_TILES; u += BORDER_TREE_SPACING) {
       const noise = cellNoise(Math.round(u * 10), Math.round(v * 10))
       const at: [number, number] = [u + ((noise % 9) - 4) / 10, v + ((noise % 7) - 3) / 10]
-      if (inside(at[0], at[1])) continue
+      if (at[0] >= forestDoor.u0 || inside(at[0], at[1])) continue
+      if (at[0] >= eastRoad.u0 && at[1] > laneV - 2.5 && at[1] < laneV + 5) continue
       // Leave the passage clear of trunks and foreground canopies on both sides.
       if (
         at[1] >= MAP_SIZE_TILES + BORDER_TILES &&
@@ -365,12 +371,8 @@ const BORDER_BANDS: readonly CellRect[] = [
   { u0: road.u1 + 1, v0: road.v0, u1: WORLD_SIZE_TILES - 1, v1: road.v1 },
   { u0: gate.u1 + 1, v0: gate.v0, u1: WORLD_SIZE_TILES - 1, v1: gate.v1 },
   { u0: 0, v0: BORDER_TILES, u1: BORDER_TILES - 1, v1: BORDER_TILES + MAP_SIZE_TILES - 1 },
-  {
-    u0: BORDER_TILES + MAP_SIZE_TILES,
-    v0: BORDER_TILES,
-    u1: WORLD_SIZE_TILES - 1,
-    v1: BORDER_TILES + MAP_SIZE_TILES - 1,
-  },
+  { u0: eastRoad.u0, u1: forestDoor.u1, v0: BORDER_TILES, v1: forestDoor.v0 - 1 },
+  { u0: eastRoad.u0, u1: forestDoor.u1, v0: forestDoor.v1 + 1, v1: road.v0 - 1 },
 ]
 
 /** A tree stands only on grass, clear of buildings. */
@@ -415,6 +417,20 @@ function writeMap(): void {
   for (const band of BORDER_BANDS) map.addCollision(band)
   map.addDoor('porteira', gate, MAP_ID.trail, TRAIL_MAP.fromVillageSpawn)
   map.addDoor(MINE_DOOR, shiftRect(MINE_DOOR_CELL), MAP_ID.mine, MAP_SPAWN.mineFromVillage)
+  map.addDoor('morro', forestDoor, MAP_ID.morro, MAP_SPAWN.morroFromVillage)
+  map.addSpawn(MAP_SPAWN.villageFromMorro, forestDoor.u0 - 0.5, laneV + 0.5)
+  map.addPieces([
+    ['pedrinhas_p', 44.6, 28.3],
+    ['arbusto', 45.3, 27.4],
+    ['tufo_g', 44.3, 30.7],
+    ['arbusto', 45.8, 31.9],
+    ['tufo_m', 48.65, 28],
+    ['pedrinhas_m', 48.4, 31.3],
+    ['arbusto', 50, 27.3],
+    ['tufo_capim', 50.1, 31.3],
+    ['arbusto', 49.1, 33.7],
+    ['pedrinhas_p', 50.25, 28.3],
+  ])
   map.write(MAP_FILE)
 }
 

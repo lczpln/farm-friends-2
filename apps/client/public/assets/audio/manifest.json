@@ -36,6 +36,42 @@
         "audio/sfx/amb_mata.m4a"
       ]
     },
+    "amb_morro_aves": {
+      "kind": "sfx",
+      "loop": true,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/amb_morro_aves.ogg",
+        "audio/sfx/amb_morro_aves.m4a"
+      ]
+    },
+    "amb_morro_cigarras": {
+      "kind": "sfx",
+      "loop": true,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/amb_morro_cigarras.ogg",
+        "audio/sfx/amb_morro_cigarras.m4a"
+      ]
+    },
+    "amb_morro_grilos": {
+      "kind": "sfx",
+      "loop": true,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/amb_morro_grilos.ogg",
+        "audio/sfx/amb_morro_grilos.m4a"
+      ]
+    },
+    "amb_morro_sapos": {
+      "kind": "sfx",
+      "loop": true,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/amb_morro_sapos.ogg",
+        "audio/sfx/amb_morro_sapos.m4a"
+      ]
+    },
     "amb_noite": {
       "kind": "sfx",
       "loop": true,

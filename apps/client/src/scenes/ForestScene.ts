@@ -1,0 +1,470 @@
+import {
+  FOREST_NAME,
+  MAP_ID,
+  type TiledMap,
+  doorAt,
+  doorCentre,
+  FARM_MSG,
+  GroundTileset,
+  loadTiledMap,
+  readGround,
+  tileToWorld,
+  vec2,
+  worldToTile,
+  type CharacterLook,
+  type CorrectMessage,
+  type DocMessage,
+  type GameMap,
+  type GroundTilesetData,
+  type MapDoor,
+} from '@ff2/shared'
+import type { Room } from '@colyseus/sdk'
+import { FarmFeel } from '../farm/FarmFeel'
+import { ScreenSpace } from '../farm/ScreenSpace'
+import { GameFeedback } from '../state/GameFeedback'
+import { BagFullNote } from '../ui/BagFullNote'
+import { PaperNote } from '../ui/kit/PaperNote'
+import { FloatingLabels } from '../ui/kit/FloatingLabels'
+import { FlyingIcons } from '../ui/kit/FlyingIcons'
+import { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
+import { StarReveal } from '../ui/StarReveal'
+import Phaser from 'phaser'
+import { GameAudio } from '../audio/GameAudio'
+import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY } from '../constants/assets'
+import { SOUND } from '../constants/audio'
+import { FARM_REFRESH_MS } from '../constants/farm'
+
+import { ACTION_KEYS } from '../constants/input'
+import { ACTION } from '../constants/interaction'
+import { watchMapRoom, type ConnectionWatch } from '../net/watchMapRoom'
+import { RECONNECT_AFTER_MS } from '../constants/net'
+import { SCENE_KEY } from '../constants/scenes'
+import { TRAIL_UI_SOUNDS } from '../constants/trail'
+import { PAPER_PANEL_KEY } from '../constants/ui'
+import { DebugOverlay } from '../debug/DebugOverlay'
+import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
+import { reportClientError } from '../debug/errorReporter'
+import { exposeWorldDebugApi } from '../debug/worldDebugApi'
+import { Player } from '../entities/Player'
+import { createBagView } from '../farm/bagViews'
+import { CameraPan } from '../input/CameraPan'
+import { KeyboardDirection } from '../input/KeyboardDirection'
+import { listenForTaps } from '../input/TapToWalk'
+import { ActionBubbles } from '../interaction/ActionBubbles'
+import type { ChosenAction } from '../interaction/Interactable'
+import { Interactions } from '../interaction/Interactions'
+import { ClockSync } from '../net/ClockSync'
+import { listenForFriends } from '../net/FriendNotices'
+import { joinForestRoom } from '../net/joinRoom'
+import { onRoomMessage } from '../net/onRoomMessage'
+import { reloadIfJoinRequiresEntry } from '../net/outdatedClient'
+import { ownFarmer } from '../net/ownFarmer'
+import { ownFarmerName } from '../net/ownFarmerName'
+import { parseLook } from '../net/parseLook'
+import { PositionReporter } from '../net/PositionReporter'
+import { requestTravel } from '../net/requestTravel'
+import { waitForDoc } from '../net/roomLoad'
+import { GameClock } from '../state/GameClock'
+import { PlayerStore } from '../state/PlayerStore'
+import { RemoteFarmers } from '../net/RemoteFarmers'
+import { showPlaceSign } from '../ui/PlaceSign'
+import { ForestWork, FOREST_SOUNDS } from '../forest/ForestWork'
+import { HomePin } from '../trail/HomePin'
+import { BagPanel } from '../ui/BagPanel'
+import { FarmHud } from '../ui/FarmHud'
+import { FarmerPin } from '../ui/FarmerPin'
+
+import { GiftFlow } from '../ui/friends/GiftFlow'
+import { Toast } from '../ui/kit/Toast'
+import { MapLoading, type MapSplash } from '../ui/MapLoading'
+import { createPaperPanelTexture } from '../ui/paperPanelTexture'
+import { FarmerGhost } from '../world/FarmerGhost'
+import { GroundLayer } from '../world/GroundLayer'
+import type { GroundShadows } from '../world/GroundShadows'
+import { OcclusionCutout } from '../world/OcclusionCutout'
+import { OcclusionFade } from '../world/OcclusionFade'
+import { createPieceLayer } from '../world/PieceLayer'
+import { pieceCoversPoint } from '../world/pieceOpacity'
+import { doorOfTarget, fadeToMap, sceneOfMap } from '../world/travel'
+import { litGroundOfMap, worldBoundsOf } from '../world/worldBounds'
+import { WorldLighting } from '../world/WorldLighting'
+import { WorldWalker } from '../world/WorldWalker'
+interface Arrival {
+  doc: DocMessage
+  x: number
+  y: number
+  look: CharacterLook
+}
+
+export class ForestScene extends Phaser.Scene {
+  private map!: GameMap
+  private connection?: ConnectionWatch
+  private room: Room | undefined
+  private store!: PlayerStore
+  private player!: Player
+  private walker: WorldWalker | undefined
+  private reporter!: PositionReporter
+  private interactions!: Interactions
+  private bubbles!: ActionBubbles
+  private pan!: CameraPan
+  private hud!: FarmHud
+  private farmerPin!: FarmerPin
+  private homePin: HomePin | undefined
+  private bag!: BagPanel
+  private gifts!: GiftFlow
+  private toast!: Toast
+  private occlusion!: OcclusionFade
+  private farmerGhost!: FarmerGhost
+  private lighting!: WorldLighting
+  private shadows!: GroundShadows
+  private audio!: GameAudio
+  private remote!: RemoteFarmers
+  private work!: ForestWork
+  /** Set once the room let the player through a door: its closing is then expected. */
+  private leaving = false
+  private loading!: MapLoading
+
+  constructor() {
+    super(SCENE_KEY.morro)
+  }
+
+  create(data?: { splash?: MapSplash }): void {
+    this.connection = undefined
+    this.leaving = false
+    this.walker = undefined
+    this.loading = new MapLoading(this, data?.splash)
+    void this.connect()
+  }
+
+  /** Joins the shared forest room, then lays the hill behind the loading hen. */
+  private async connect(): Promise<void> {
+    const loading = this.loading
+    let room: Room | undefined
+    let sync: ClockSync | undefined
+    let arrival: Arrival
+    let clock: GameClock
+    try {
+      const joined = await joinForestRoom()
+      // The server says the player is not on the forest (e.g. they went home in another tab).
+      if (joined.onMap) {
+        this.scene.start(sceneOfMap(joined.onMap), { splash: loading.splash })
+        return
+      }
+      loading.reached('joined')
+      room = joined.room
+      clock = new GameClock()
+      sync = new ClockSync(room, clock)
+      const [me, first] = await Promise.all([ownFarmer(room), waitForDoc(room)])
+      arrival = { doc: first, x: me.x, y: me.y, look: parseLook(me.look) }
+    } catch (error) {
+      sync?.stop()
+      void room?.leave()
+      if (reloadIfJoinRequiresEntry(error, this, loading)) return
+      console.error('[morro] could not join the forest room', error)
+      loading.offline()
+      this.time.delayedCall(RECONNECT_AFTER_MS, () => {
+        loading.retrying()
+        void this.connect()
+      })
+      return
+    }
+    if (loading !== this.loading || !this.scene.isActive()) {
+      sync.stop()
+      void room.leave()
+      return
+    }
+    loading.reached('doc')
+    this.room = room
+    sync.seed(arrival.doc.serverTime)
+    this.store = new PlayerStore(arrival.doc.doc, clock)
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      sync.stop()
+      void room.leave()
+      this.room = undefined
+    })
+    this.build(arrival)
+    this.connection = watchMapRoom(this, room, this.toast, () => this.leaving || room !== this.room)
+    loading.built(this.connection)
+    await this.player.waitForLook(loading)
+    if (loading !== this.loading || !this.scene.isActive()) return
+    loading.finish(
+      () => {
+        showPlaceSign(this, 'morro', FOREST_NAME)
+        this.hud.arrived()
+      },
+      () => this.audio.play(SOUND.mapReady),
+    )
+  }
+
+  private build(arrival: Arrival): void {
+    const room = this.room!
+    const tiled = this.cache.tilemap.get(MAP_ID.morro).data as TiledMap
+    this.map = loadTiledMap(tiled)
+    const tileset = new GroundTileset(this.cache.json.get(GROUND_TILESET_INFO_KEY) as GroundTilesetData)
+    const problems: string[] = []
+    const ground = readGround(tiled, tileset, problems)
+    if (problems.length > 0) throw new Error(problems.join('\n'))
+    const home = this.map.doors.find((door) => door.targetMap === MAP_ID.village)
+    new GroundLayer(this, MAP_ID.morro, ground, GROUND_TILESET_TEXTURE_KEY, undefined, home)
+    const { images: pieceImages, shadows } = createPieceLayer(this, this.map, worldBoundsOf(this.map))
+    this.shadows = shadows
+    this.lighting = new WorldLighting(this, litGroundOfMap(this.map), DEBUG_LIGHT_MINUTE)
+    this.lighting.addPieceLights(pieceImages)
+    this.player = new Player(
+      this,
+      vec2(arrival.x, arrival.y),
+      this.map.collision,
+      arrival.look,
+      this.store.doc.tools.tiers,
+    )
+    this.lighting.carry(this.player.sprite)
+    this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
+    this.farmerGhost = new FarmerGhost(this, this.player.sprite)
+    this.remote = new RemoteFarmers(this, room)
+    this.reporter = new PositionReporter(room)
+    onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (at) => {
+      this.reporter.corrected(at)
+      this.player.placeAt(at.x, at.y)
+    })
+    this.interactions = new Interactions(this.map, pieceImages)
+    this.bubbles = new ActionBubbles(this, {
+      onChoose: (choice) => this.onAction(choice),
+      topInset: () => this.hud.bottom,
+    })
+    this.audio = new GameAudio(this)
+    this.audio.load([...TRAIL_UI_SOUNDS, ...FOREST_SOUNDS])
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
+    if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
+    this.gifts = new GiftFlow({
+      scene: this,
+      bag: () => this.bag,
+      doc: () => this.store.doc,
+      now: () => this.store.now(),
+      toast: () => this.toast,
+      play: (id) => this.audio.play(id),
+    })
+    this.hud = new FarmHud(this, this.store, {
+      playerName: () => ownFarmerName(this.room),
+      play: (id, semitones) => this.audio.play(id, semitones),
+      onMenuOpen: () => {
+        this.bag.close()
+        this.bubbles.close()
+      },
+      gift: (name) => this.gifts.start(name),
+      canGift: () => this.gifts.canGift(),
+    })
+    this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
+    this.toast = new Toast(this)
+    listenForFriends(
+      this,
+      room,
+      (text, icon) => this.hud.notify(this.toast, text, icon),
+      (id) => this.audio.play(id),
+    )
+    // A gift (#195) or a reconnect: the room sends the doc again.
+    onRoomMessage<DocMessage>(room, FARM_MSG.doc, (message) => {
+      Object.assign(this.store.doc, message.doc)
+      this.store.changed()
+    })
+    this.time.addEvent({
+      delay: FARM_REFRESH_MS,
+      loop: true,
+      callback: () => this.hud.updateEnergy(this.store.now()),
+    })
+
+    const keyboard = this.input.keyboard ? new KeyboardDirection(this.input.keyboard) : undefined
+    this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard, () => this.work.cancel())
+    this.walker.snapCamera()
+    const walker = this.walker
+    this.farmerPin = new FarmerPin(
+      this,
+      this.player.sprite,
+      () => ({ top: this.hud.bottom, bottom: this.bag.buttonTop }),
+      () => {
+        this.audio.play(SOUND.tap)
+        walker.recentre()
+      },
+    )
+    const feedback = new GameFeedback()
+    const space = new ScreenSpace(this, this.map, () => this.player.sprite)
+    const labels = new FloatingLabels(this)
+    new FarmFeel(feedback, {
+      flying: new FlyingIcons(this),
+      labels,
+      stars: new StarReveal(this),
+      levelUp: new LevelUpCelebration(this, {
+        now: () => this.store.now(),
+        hud: this.hud,
+        bag: this.bag,
+        audio: this.audio,
+        farmerFeet: () => space.toScreen(this.player.sprite),
+        hopFarmer: (look) => this.player.hop(look),
+        raiseFarmer: (depth) => this.player.setRaised(depth),
+        garden: () => undefined,
+      }),
+      toast: this.toast,
+      hud: this.hud,
+      bag: this.bag,
+      bagFullNote: new BagFullNote(this),
+      toolNote: new PaperNote(this, true),
+      audio: this.audio,
+      screen: () => ({ width: this.scale.width, height: this.scale.height }),
+      farmer: () => space.farmerOnScreen(),
+      payoutFrom: () => space.payoutFrom(),
+    })
+    this.work = new ForestWork(
+      this,
+      room,
+      this.store,
+      this.player,
+      this.map,
+      pieceImages,
+      this.shadows,
+      this.interactions,
+      this.audio,
+      this.toast,
+      this.reporter,
+      feedback,
+      space,
+    )
+
+    if (home) {
+      const gate = doorCentre(home)
+      const foot = tileToWorld(gate.x, gate.y, vec2())
+      this.homePin = new HomePin(
+        this,
+        foot,
+        () => ({ top: this.hud.bottom, bottom: this.bag.buttonTop }),
+        () => {
+          this.audio.play(SOUND.tap)
+          walker.lookAt(foot.x, foot.y)
+        },
+      )
+    }
+    this.pan = new CameraPan(
+      this,
+      (over) => !this.startsOnUi(over),
+      () => {
+        this.walker?.stopFollowing()
+        this.bubbles.close()
+      },
+      this.walker!,
+      (over) => !this.bag.isOpen && !this.hud.isMenuOpen && !this.startsOnUi(over),
+    )
+    const onResize = (size: Phaser.Structs.Size) => this.cameras.main.setSize(size.width, size.height)
+    this.scale.on(Phaser.Scale.Events.RESIZE, onResize)
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off(Phaser.Scale.Events.RESIZE, onResize))
+    if (this.input.keyboard) {
+      for (const name of ACTION_KEYS) this.input.keyboard.addKey(name).on('down', () => this.openNearest())
+    }
+    listenForTaps(this, (worldX, worldY, over) => this.onTap(worldX, worldY, over))
+
+    new DebugOverlay(this, this.map)
+    exposeWorldDebugApi(this.game, this, {
+      bagPanel: this.bag,
+      player: this.player,
+      bubbles: this.bubbles,
+      walkTo: (u, v) => this.walker?.walkTo(u, v) ?? false,
+      otherPlayers: () => this.remote.names,
+      lighting: () => this.lighting.state(),
+      bagCell: (index) => this.bag.cellCentre(index),
+      bagTab: (index) => this.bag.tabCentre(index),
+      trailDoors: () =>
+        this.map.doors.map((door) => {
+          const centre = doorCentre(door)
+          return { name: door.name, u: centre.x, v: centre.y }
+        }),
+    })
+  }
+
+  override update(_time: number, deltaMs: number): void {
+    if (!this.room || !this.walker || this.connection?.blocksPlay) return
+    try {
+      this.step(deltaMs)
+    } catch (error) {
+      reportClientError(error)
+    }
+  }
+
+  private step(deltaMs: number): void {
+    this.walker!.update(deltaMs)
+    this.farmerPin.update(this.time.now)
+    this.homePin?.update(this.time.now)
+    this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
+    this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
+    this.farmerGhost.update(this.occlusion.hidingFarmer)
+    this.remote.update()
+    this.work.update(deltaMs)
+    this.lighting.update(this.store.now())
+    this.hud.updateClock(this.lighting.hour.minute)
+    this.shadows.update(this.lighting.hour.minute)
+    this.work.ambience(this.lighting.hour.minute)
+  }
+
+  private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {
+    return over.some(
+      (o) =>
+        this.bubbles.owns(o) ||
+        this.hud.owns(o) ||
+        this.bag.owns(o) ||
+        this.gifts.owns(o) ||
+        this.farmerPin.owns(o) ||
+        this.homePin?.owns(o) === true,
+    )
+  }
+
+  /** A tap opens bubbles where it landed, "walk" first; a drag that panned is not a tap. */
+  private onTap(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
+    if (this.pan.consumedGesture || this.startsOnUi(over)) return
+    if (this.bag.isOpen) {
+      this.bag.close()
+      return
+    }
+    if (this.hud.isMenuOpen) {
+      this.hud.closeMenu()
+      return
+    }
+    if (this.bubbles.isOpen) {
+      this.bubbles.close()
+      return
+    }
+    const tile = worldToTile(worldX, worldY, vec2())
+    if (tile.x < 1 && !doorAt(this.map, tile)) return
+    const target = this.interactions.at(tile, over)
+    this.bubbles.show(this.work.actions(target))
+    this.audio.play(SOUND.bubbles)
+  }
+
+  private openNearest(): void {
+    const target = this.interactions.nearest(this.player.position)
+    if (!target) return
+    this.bubbles.show(this.work.actions(target))
+    this.audio.play(SOUND.bubbles)
+  }
+
+  private onAction(choice: ChosenAction) {
+    this.audio.play(SOUND.tap)
+    this.work.cancel()
+    if (choice.action === ACTION.walk) this.walker?.walkTo(choice.tile.x, choice.tile.y)
+    else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(this.map, choice.target))
+    else if (choice.pieceId !== undefined) {
+      this.walker?.cancelArrival()
+      this.walker?.follow()
+      this.work.act(choice.pieceId, choice.action)
+    }
+  }
+  private goThrough(door: MapDoor | undefined) {
+    const room = this.room
+    if (!door || !room) return
+    const centre = doorCentre(door)
+    this.walker?.walkTo(centre.x, centre.y, () => {
+      this.reporter.report(this.player.position, this.player.facing, false)
+      void requestTravel(room, door.name).then((mapId) => {
+        if (room !== this.room || !this.scene.isActive()) return
+        if (!mapId) return this.audio.play(SOUND.denied)
+        this.leaving = true
+        fadeToMap(this, mapId)
+      })
+    })
+  }
+}

@@ -69,9 +69,15 @@ export class GroundLayer {
     private readonly ground: Ground,
     tilesetTextureKey: string,
     threshold?: MapDoor,
+    sideDoor?: MapDoor,
   ) {
     const edges = threshold?.area.map((point) => point.x)
     const ledge = edges ? { first: Math.min(...edges), last: Math.max(...edges) - 1 } : undefined
+    const ys = sideDoor?.area.map((p) => p.y)
+    const side =
+      sideDoor && ys
+        ? { u: Math.min(...sideDoor.area.map((p) => p.x)), first: Math.min(...ys), last: Math.max(...ys) - 1 }
+        : undefined
     const tilemap = scene.make.tilemap({ key: mapKey })
     const tileset = tilemap.addTilesetImage(ground.tileset.name, tilesetTextureKey)
     if (!tileset) throw new Error(`tileset "${ground.tileset.name}" is not in map "${mapKey}"`)
@@ -85,11 +91,15 @@ export class GroundLayer {
     for (let v = 0; v < ground.height; v++)
       for (let u = 0; u < ground.width; u++) {
         this.shownWater[v * ground.width + u] = ground.waterAt(u, v)
-        if (ledge && v === ground.height - 1 && (u < ledge.first || u > ledge.last)) this.layer.removeTileAt(u, v)
+        if (
+          (ledge && v === ground.height - 1 && (u < ledge.first || u > ledge.last)) ||
+          (side && u === side.u && (v < side.first || v > side.last))
+        )
+          this.layer.removeTileAt(u, v)
         else this.lay(u, v)
       }
     const banks = scene.cache.json.get(GROUND_BANKS_INFO_KEY) as GroundBanksData
-    this.banks = new GroundBanks(scene, ground, banks, GROUND_BANKS_TEXTURE_KEY, ledge)
+    this.banks = new GroundBanks(scene, ground, banks, GROUND_BANKS_TEXTURE_KEY, ledge, side)
   }
 
   /** Keep the current soil visible until the bamboo stream reaches each row, for owner and visitors alike. */

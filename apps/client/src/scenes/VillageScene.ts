@@ -304,7 +304,14 @@ export class VillageScene extends Phaser.Scene {
   private build(ground: Ground, arrival: Arrival): void {
     const room = this.room!
     const road = this.map.doors.find((door) => door.targetMap === MAP_ID.trail)
-    new GroundLayer(this, VILLAGE_MAP_KEY, ground, GROUND_TILESET_TEXTURE_KEY, road)
+    new GroundLayer(
+      this,
+      VILLAGE_MAP_KEY,
+      ground,
+      GROUND_TILESET_TEXTURE_KEY,
+      road,
+      this.map.doors.find((door) => door.targetMap === MAP_ID.morro),
+    )
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, worldBoundsOf(this.map))
     this.shadows = shadows
     this.mineMouth = new MineMouth(this, this.map, pieceImages, this.store.doc)
@@ -654,7 +661,7 @@ export class VillageScene extends Phaser.Scene {
       return
     }
     const tile = worldToTile(worldX, worldY, this.scratch)
-    if (tile.y >= this.map.heightTiles - 1 && !doorAt(this.map, tile)) return
+    if ((tile.y >= this.map.heightTiles - 1 || tile.x >= this.map.widthTiles - 1) && !doorAt(this.map, tile)) return
     const npc = this.npcs.npcAmong(over)
     if (npc) {
       this.bubbles.show(

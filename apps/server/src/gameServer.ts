@@ -1,5 +1,7 @@
 import {
   MAP_SPAWN,
+  FOREST_DOC_KEY,
+  upgradeForestDoc,
   MINE_DOC_KEY,
   upgradeMineDoc,
   upgradeVillageDoc,
@@ -37,6 +39,7 @@ import { FriendService } from './social/FriendService'
 import { TrailService } from './social/TrailService'
 import { GiftService } from './social/GiftService'
 import { PlayerNotices } from './social/PlayerNotices'
+import { forestOf } from './rooms/ForestHill'
 import { ForestFeed } from './weather/forestFeed'
 import { WeatherService } from './weather/WeatherService'
 import { createPostgresWeatherHistory } from './weather/weatherHistoryStore'
@@ -67,6 +70,7 @@ export async function startGameServer(
     createPostgresPersistence(db, {
       [VILLAGE_DOC_KEY]: upgradeVillageDoc,
       [WEATHER_DOC_KEY]: upgradeWeatherDoc,
+      [FOREST_DOC_KEY]: upgradeForestDoc,
       [MINE_DOC_KEY]: upgradeMineDoc,
     }),
   )
@@ -75,7 +79,14 @@ export async function startGameServer(
   const flushLoop = startFlushLoop(store, config.flushIntervalMs, onError)
   const clock = new ServerClock()
   const worlds = await loadFarmWorlds()
-  const forest = new ForestFeed({ store, worlds, now: clock.now })
+  const maps = await loadWorldMaps(worlds.plain.map)
+  const hill = forestOf({ store, maps, now: clock.now, random: Math.random })
+  const forest = new ForestFeed({
+    store,
+    worlds,
+    now: clock.now,
+    hillStanding: () => hill.treesStandingOnHill(clock.now()),
+  })
   const weather = new WeatherService({
     store,
     history: createPostgresWeatherHistory(db),
@@ -103,7 +114,6 @@ export async function startGameServer(
   })
   registerTrailRoute(http, auth, trails)
   // Colyseus rooms share the HTTP server (same port); seats are handed out by HTTP routes that know the session.
-  const maps = await loadWorldMaps(worlds.plain.map)
   const rooms = await attachGameRooms(http.server, {
     friends,
     store,

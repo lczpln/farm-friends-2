@@ -35,6 +35,7 @@ export const DEPTH = {
  * drew over the farmer standing on them).
  */
 export const FLAT_PIECES: ReadonlySet<string> = new Set([
+  'ponte_restaurada',
   'gravetos',
   ...FORAGE_FRAMES,
   'pedrinhas_p',
