@@ -185,13 +185,21 @@ test(
           x: canvas.x + ((box.x + box.width / 2) * canvas.width) / screen.width,
           y: canvas.y + ((box.y + box.height / 2) * canvas.height) / screen.height,
         })
-        expect(await api(page, () => window.__ff2!.fishing().state)).toBe('waiting')
       } else expect(dialogs).toEqual([])
+      expect(await api(page, () => window.__ff2!.fishing().state)).toBe('waiting')
       expect(await api(page, () => window.__ff2!.doneButtonOnPage())).toBeNull()
       // An early tap loses the fish. Holding past the old 300 ms guard must not cast on release.
       const point = await tileOnPage(page, water.u, water.v)
-      if (isMobile) await tap(point)
-      else await page.mouse.click(point.x, point.y, { delay: 400 })
+      // Input can be queued for a later frame. Capture the notice on the first idle frame,
+      // independently of when Playwright returns from the long press.
+      const [missed] = await Promise.all([
+        page.waitForFunction(() => {
+          const game = window.__ff2!
+          return game.fishing().state === 'idle' ? { notice: game.noticeText() } : null
+        }),
+        isMobile ? tap(point) : page.mouse.click(point.x, point.y, { delay: 400 }),
+      ])
+      expect(await missed.jsonValue()).toEqual({ notice: FISHING_TEXT.escaped.early })
     }
     const castAndMiss = async (cast: () => Promise<void>) => {
       // Let the previous escape notice finish fading before stopping the tween clock.
@@ -208,7 +216,6 @@ test(
       try {
         await cast()
         await miss()
-        expect(await api(page, () => window.__ff2!.noticeText())).toBe(FISHING_TEXT.escaped.early)
       } finally {
         await realNow.evaluate((now) => {
           Date.now = now
