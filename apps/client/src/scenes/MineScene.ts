@@ -41,6 +41,7 @@ import { DebugOverlay } from '../debug/DebugOverlay'
 import { reportClientError } from '../debug/errorReporter'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { Player } from '../entities/Player'
+import { SHOP_TEXT } from '../constants/shop'
 import { createBagView } from '../farm/bagViews'
 import { FarmFeel } from '../farm/FarmFeel'
 import { ScreenSpace } from '../farm/ScreenSpace'
@@ -331,7 +332,15 @@ export class MineScene extends Phaser.Scene {
       canGift: () => this.gifts.canGift(),
     })
     this.hud.hideClock()
-    this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
+    this.bag = new BagPanel(
+      this,
+      [
+        createBagView(this.store.doc, undefined, undefined, undefined, (level, seedId) =>
+          this.toast.show(SHOP_TEXT.plantLocked(level), seedId),
+        ),
+      ],
+      (id) => this.audio.play(id),
+    )
     this.toast = new Toast(this)
     listenForFriends(
       this,

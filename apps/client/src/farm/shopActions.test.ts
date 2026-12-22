@@ -40,6 +40,7 @@ function player() {
 describe('the shared shop receipt', () => {
   it('equips only seeds, only on the owner farm, without consuming them', () => {
     const doc = player()
+    doc.progress.level = CROPS.find((c) => c.id === 'milho')!.unlockLevel
     for (const id of [TREE_SEED.id, 'semente-milho', 'milho']) addItem(doc.inventory, id, 1)
     const hold = vi.fn()
     const farm = createBagView(doc, hold)

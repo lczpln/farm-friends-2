@@ -122,3 +122,61 @@ it('shows masked loot separately and excludes it from sale and gift choices', ()
   expect(outgoingEntries(doc)).toEqual([normal])
   expect(outgoingEntries(doc, true)).toEqual([normal])
 })
+
+it('shows padlock and required level for gifted seeds above player level, then unlocks on level-up (#636)', () => {
+  const doc = createPlayerDoc({
+    id: 'owner',
+    look: defaultStarterLook('mulher'),
+    farm: { name: 'Sítio', biome: 'campo', world: { x: 0, y: 0 } },
+    spawn: { mapId: 'farm', x: 1, y: 1 },
+    now: 0,
+  })
+  doc.inventory = []
+  doc.progress.level = 4
+  addItem(doc.inventory, 'semente-melancia', 2)
+  addItem(doc.inventory, 'semente-cenoura', 1)
+  const held: string[] = []
+  const lockedTaps: Array<[number, string]> = []
+  const bag = createBagView(
+    doc,
+    (id) => held.push(id),
+    undefined,
+    undefined,
+    (level, seedId) => lockedTaps.push([level, seedId]),
+  )
+
+  const melon = bag.entries().find((e) => e.itemId === 'semente-melancia')!
+  const carrot = bag.entries().find((e) => e.itemId === 'semente-cenoura')!
+  expect(melon).toMatchObject({ itemId: 'semente-melancia', qty: 2, label: '2' })
+  expect(melon.locked).toBeUndefined()
+  expect(melon.dimmed).toBeUndefined()
+  expect(bag.cropOfSeed?.('semente-melancia')?.unlockLevel).toBe(5)
+
+  const melonLocked = bag.actionOf?.(melon)
+  expect(melonLocked).toMatchObject({ label: 'Nível 5', locked: true, disabled: true })
+  melonLocked?.onDisabled?.()
+  expect(lockedTaps).toEqual([[5, 'semente-melancia']])
+  expect(held).toEqual([])
+  expect(doc.inventory.find((s) => s.itemId === 'semente-melancia')?.qty).toBe(2)
+
+  // Reads unlock level from the shared crop catalogue, not a hardcoded watermelon rule.
+  const carrotLevel = bag.cropOfSeed?.('semente-cenoura')?.unlockLevel
+  expect(carrotLevel).toBeGreaterThan(5)
+  const carrotLocked = bag.actionOf?.(carrot)
+  expect(carrotLocked).toMatchObject({ label: `Nível ${carrotLevel}`, locked: true, disabled: true })
+  carrotLocked?.onDisabled?.()
+  expect(lockedTaps).toEqual([
+    [5, 'semente-melancia'],
+    [carrotLevel, 'semente-cenoura'],
+  ])
+
+  // Reaching Level 5 unlocks watermelon on the same open view while keeping carrot locked.
+  doc.progress.level = 5
+  const melonUnlocked = bag.actionOf?.(melon)
+  expect(melonUnlocked).toMatchObject({ label: 'Plantar' })
+  expect(melonUnlocked?.disabled).toBeUndefined()
+  expect(melonUnlocked?.locked).toBeUndefined()
+  melonUnlocked?.run?.(1, { x: 0, y: 0 })
+  expect(held).toEqual(['semente-melancia'])
+  expect(bag.actionOf?.(carrot)).toMatchObject({ label: `Nível ${carrotLevel}`, locked: true, disabled: true })
+})

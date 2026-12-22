@@ -71,5 +71,7 @@ export const SHOP_TEXT = {
   soldOut: 'Esgotado',
   full: 'Bolsa cheia',
   level: (level: number) => `Libera no nível ${level}`,
+  plantLevel: (level: number) => `Nível ${level}`,
+  plantLocked: (level: number) => `Plantio libera no nível ${level}`,
   missing: (n: string) => (n === '1' ? 'Falta 1 real' : `Faltam ${n} réis`),
 } as const

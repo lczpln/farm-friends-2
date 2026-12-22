@@ -17,7 +17,7 @@ import {
   RISKY_ACTIONS,
   LOCK_BADGE,
 } from '../constants/interaction'
-import { shakeFeel } from '../ui/kit/feel'
+import { prefersReducedMotion, shakeFeel } from '../ui/kit/feel'
 import { iconFrame } from '../ui/icons'
 import { bubbleAnchors } from '../view/keepScreensFixed'
 import { layoutBubbles } from './bubbleLayout'
@@ -320,7 +320,7 @@ export class ActionBubbles {
       this.springIn([paper, icon], i)
       if (bubble.empty && !option.locked) icon.setAlpha(BUBBLE_EMPTY.iconAlpha)
       if (option.locked) {
-        this.applyLock(bubble)
+        this.applyLock(bubble, 0, option.count !== undefined)
         lock.setAlpha(0)
         // The padlock lands once its bubble has sprung up, like a count.
         this.scene.tweens.add({ targets: lock, alpha: 1, delay: this.inDelay(i) + BUBBLE_FEEL.inMs / 2, duration: 1 })
@@ -350,11 +350,21 @@ export class ActionBubbles {
   /** A visitor may arrive or leave with the arc already open. */
   setActionLocked(action: ActionId, locked: boolean, countdown?: string) {
     const i = this.options.findIndex((choice) => choice.action === action)
+    this.setBubbleLocked(i, locked, countdown, 2)
+  }
+
+  /** A player may level up while the plot's seed picker is open (#636). */
+  setSeedLocked(seedId: string, locked: boolean, caption?: string) {
+    const i = this.options.findIndex((choice) => choice.action === ACTION.plant && choice.seedId === seedId)
+    this.setBubbleLocked(i, locked, caption, 0)
+  }
+
+  private setBubbleLocked(i: number, locked: boolean, text: string | undefined, inset: number) {
     const option = this.options[i]
     const bubble = this.bubbles[i]
     if (!option || !bubble) return
-    if (option.caption?.text !== countdown) {
-      option.caption = countdown ? { text: countdown } : undefined
+    if (option.caption?.text !== text) {
+      option.caption = text ? { text } : undefined
       if (option.caption) bubble.caption.show(option.caption, bubble.homeX, bubble.paper.y)
       else bubble.caption.hide()
     }
@@ -364,20 +374,26 @@ export class ActionBubbles {
     option.empty = locked
     this.setEmpty(bubble, locked)
     bubble.lock.setVisible(locked)
-    if (locked) this.applyLock(bubble, 2)
-    else {
+    if (locked) {
+      this.applyLock(bubble, inset, option.count !== undefined)
+      if (option.count !== undefined) bubble.count.setAlpha(BUBBLE_EMPTY.countAlpha)
+    } else {
       bubble.iconX = bubble.homeX
       bubble.icon.setPosition(bubble.homeX, bubble.paper.y).setAlpha(1)
+      if (option.count !== undefined) bubble.count.setAlpha(1)
     }
   }
 
-  private applyLock(bubble: Bubble, inset = 0) {
+  private applyLock(bubble: Bubble, inset = 0, hasCount = false) {
     const { paper, icon, lock } = bubble
     const offset = BUBBLE_LOCKED.badgeOffsetPx
     paper.setTint(BUBBLE_LOCKED.paperTint)
     // The four-way arrow fills its frame. Make room for the badge inside the rim.
     icon.setPosition(paper.x - inset, paper.y - inset).setAlpha(BUBBLE_LOCKED.iconAlpha)
-    lock.setPosition(Math.round(paper.x + offset - inset / 2), Math.round(paper.y + offset - inset)).setAlpha(1)
+    // When a count sits at the lower right (seed bubbles), place the padlock at the upper left so neither overlaps.
+    const lockX = hasCount ? paper.x - offset : paper.x + offset - inset / 2
+    const lockY = hasCount ? paper.y - offset : paper.y + offset - inset
+    lock.setPosition(Math.round(lockX), Math.round(lockY)).setAlpha(1)
     bubble.iconX = icon.x
     bubble.lockX = lock.x
   }
@@ -405,6 +421,7 @@ export class ActionBubbles {
     const bubble = this.bubbles[i]!
     const { paper, icon, count, caption } = bubble
     this.stopRefusal(bubble)
+    if (prefersReducedMotion()) return
     const parts = [paper, icon]
     // A tap during the spring-in: the bubble stands at its size before it squashes.
     this.scene.tweens.killTweensOf(parts)

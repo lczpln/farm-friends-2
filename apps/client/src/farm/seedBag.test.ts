@@ -1,6 +1,6 @@
-import { CROPS, type ItemStack } from '@ff2/shared'
+import { CROPS, cropOfSeed, type ItemStack } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { bagSeeds } from './seedBag'
+import { bagSeeds, seedBubbleOptions } from './seedBag'
 
 const seed = (i: number, qty: number, quality: ItemStack['quality'] = 0): ItemStack => ({
   itemId: CROPS[i]!.seedId,
@@ -22,5 +22,56 @@ describe('bagSeeds', () => {
 
   it('counts every kind, past the arc of five', () => {
     expect(bagSeeds(Array.from({ length: 7 }, (_, i) => seed(i, 1)))).toHaveLength(7)
+  })
+})
+
+describe('seedBubbleOptions', () => {
+  it('marks seeds above the player level as locked with Nível caption while keeping count visible (#636)', () => {
+    const inventory: ItemStack[] = [
+      { itemId: 'semente-rabanete', quality: 0, qty: 3 },
+      { itemId: 'semente-melancia', quality: 0, qty: 2 },
+      { itemId: 'semente-cenoura', quality: 0, qty: 1 },
+    ]
+    const carrotLevel = cropOfSeed('semente-cenoura')!.unlockLevel
+    const atLevel4 = seedBubbleOptions(inventory, 4)
+    expect(atLevel4).toEqual([
+      {
+        action: 'plant',
+        iconId: 'semente-cenoura',
+        seedId: 'semente-cenoura',
+        count: 1,
+        locked: true,
+        empty: true,
+        caption: { text: `Nível ${carrotLevel}` },
+      },
+      {
+        action: 'plant',
+        iconId: 'semente-melancia',
+        seedId: 'semente-melancia',
+        count: 2,
+        locked: true,
+        empty: true,
+        caption: { text: 'Nível 5' },
+      },
+      {
+        action: 'plant',
+        iconId: 'semente-rabanete',
+        seedId: 'semente-rabanete',
+        count: 3,
+      },
+    ])
+
+    const atLevel5 = seedBubbleOptions(inventory, 5)
+    expect(atLevel5.find((o) => o.seedId === 'semente-melancia')).toEqual({
+      action: 'plant',
+      iconId: 'semente-melancia',
+      seedId: 'semente-melancia',
+      count: 2,
+    })
+    expect(atLevel5.find((o) => o.seedId === 'semente-cenoura')).toMatchObject({
+      locked: true,
+      empty: true,
+      caption: { text: `Nível ${carrotLevel}` },
+    })
   })
 })

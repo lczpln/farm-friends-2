@@ -1,6 +1,7 @@
 import { estufaOf } from './plotSpace'
 import type Phaser from 'phaser'
 import {
+  cropOfSeed,
   energyAt,
   isEstufaPlot,
   FARM_COMMAND,
@@ -19,6 +20,7 @@ import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { WORK_LOOK } from '../constants/effects'
 import { GARDEN_GATE } from '../constants/gardenGate'
+import { SHOP_TEXT } from '../constants/shop'
 import {
   ACTION,
   ACTION_ICONS,
@@ -95,6 +97,8 @@ export class FarmWorkFlow {
   private dragNoEnergyShown = false
   /** "Bolsa cheia" shows once per drag (#410). */
   private dragBagFullShown = false
+  /** Planting-level refusal shows once per drag (#636). */
+  private dragLockedShown = false
 
   constructor(private readonly parts: FarmWorkParts) {}
 
@@ -102,6 +106,7 @@ export class FarmWorkFlow {
   startGesture(): void {
     this.dragNoEnergyShown = false
     this.dragBagFullShown = false
+    this.dragLockedShown = false
   }
 
   /** Energy of the marked cells not yet worked. */
@@ -121,7 +126,7 @@ export class FarmWorkFlow {
     const job: WorkJob = { u: cell.u, v: cell.v, action, seedId, fromDrag, ...(area && { area }) }
     const refusal = plots.check(job, work.pending)
     if (refusal) {
-      this.refused(refusal, cell, fromDrag)
+      this.refused(refusal, cell, fromDrag, seedId)
       return false
     }
     return work.add(job)
@@ -197,7 +202,7 @@ export class FarmWorkFlow {
   }
 
   /** A refusal worth a sound says no; a single hoe tap on already tilled soil also shakes its mark. */
-  refused(refusal: FarmRefusal, cell?: Cell, fromDrag = false): void {
+  refused(refusal: FarmRefusal, cell?: Cell, fromDrag = false, seedId?: string): void {
     const { audio, work, feedback, toast } = this.parts
     if (refusal === FARM_REFUSAL.cannotTill) {
       if (fromDrag) return
@@ -233,6 +238,15 @@ export class FarmWorkFlow {
       if (fromDrag && this.dragNoEnergyShown) return
       if (fromDrag) this.dragNoEnergyShown = true
       feedback.emit('noEnergy', cell ? { cell } : {})
+      return
+    }
+    if (refusal === FARM_REFUSAL.locked) {
+      if (cell) work.refuse(cell)
+      if (fromDrag && this.dragLockedShown) return
+      if (fromDrag) this.dragLockedShown = true
+      audio.play(SOUND.denied)
+      const unlockLevel = seedId ? cropOfSeed(seedId)?.unlockLevel : undefined
+      if (unlockLevel !== undefined) toast.show(SHOP_TEXT.plantLocked(unlockLevel), seedId)
       return
     }
     if (REFUSALS_TO_SOUND.has(refusal)) audio.play(SOUND.denied)
@@ -282,7 +296,7 @@ export class FarmWorkFlow {
   private afterWork(outcome: PlotOutcome, job: WorkJob): void {
     const { plots, audio, feedback, store, space } = this.parts
     if (outcome.refusal) {
-      this.refused(outcome.refusal, job, job.fromDrag)
+      this.refused(outcome.refusal, job, job.fromDrag, job.seedId)
       return
     }
     const sound = WORK_SOUND[outcome.action]

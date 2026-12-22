@@ -116,11 +116,12 @@ export class PredictedPlay {
   }
 
   private onRefused(message: RefusedMessage): void {
+    const command = this.predicted.unanswered.find((entry) => entry.seq === message.seq)?.command
     this.sync.seed(message.serverTime)
     const cells = this.predicted.reset(message.doc, this.pristine, this.clock.now(), message.seq)
     this.store.changed()
     this.cellsChanged(cells)
-    this.events.emit('refused', message.refusal)
+    this.events.emit('refused', message.refusal, command)
   }
 
   private cellsChanged(cells: readonly GroundCell[], byWeather = false): void {

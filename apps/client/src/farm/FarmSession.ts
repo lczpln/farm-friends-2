@@ -27,7 +27,7 @@ export interface FarmSessionEvents {
   /** The server applied one of this player's commands: what it did there (a cast's bite, a catch). */
   answered: (command: FarmCommand, outcome: CommandOutcome) => void
   /** The server refused one of this player's commands. */
-  refused: (refusal: string) => void
+  refused: (refusal: string, command?: PlayerCommand) => void
 }
 
 /**

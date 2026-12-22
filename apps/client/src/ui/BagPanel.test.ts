@@ -58,6 +58,7 @@ vi.mock('./bag/BagSheet', () => ({
   },
 }))
 
+const shakeAction = vi.fn()
 vi.mock('./bag/ShopControls', () => ({
   ShopControls: class {
     layout = vi.fn()
@@ -65,6 +66,7 @@ vi.mock('./bag/ShopControls', () => ({
     setHeader = vi.fn()
     setReceipt = vi.fn()
     press = vi.fn()
+    shakeAction = shakeAction
     hit(x: number, y: number) {
       if (y < 400) return
       return x < 45 ? 'minus' : x < 90 ? 'value' : x < 135 ? 'plus' : 'act'
@@ -343,5 +345,28 @@ describe('BagPanel shop controls', () => {
     capturedContent!.onTap(BAG.cell / 2, BAG.cell / 2)
     expect(onTap).toHaveBeenCalledTimes(1)
     expect(footers.at(-1)?.amount).toBe(14)
+  })
+  it('shakes a locked action plank and calls onDisabled without closing the panel (#636)', () => {
+    shakeAction.mockClear()
+    const { scene } = makeScene()
+    const onDisabled = vi.fn()
+    const play = vi.fn()
+    const view: BagView = {
+      shop: true,
+      tabIcon: 'bolsa',
+      title: () => 'Bolsa',
+      emptyTitle: 'Vazio',
+      entries: () => [{ itemId: 'semente-melancia', qty: 2, quality: 0, label: '2' }],
+      dealOf: () => ({ kind: 'note', words: 'SEMENTE' }),
+      actionOf: () => ({ label: 'Nível 5', locked: true, disabled: true, onDisabled }),
+    }
+    const panel = new BagPanel(scene, [view], play)
+    panel.open([view])
+    capturedContent!.onPointerDown?.(200, 404)
+    capturedContent!.onTap(200, 404)
+    expect(shakeAction).toHaveBeenCalledTimes(1)
+    expect(onDisabled).toHaveBeenCalledTimes(1)
+    expect(panel.isOpen).toBe(true)
+    expect(panel.actionLabel()).toBe('Nível 5')
   })
 })

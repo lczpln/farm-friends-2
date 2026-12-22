@@ -43,6 +43,7 @@ import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
 import { reportClientError } from '../debug/errorReporter'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { Player } from '../entities/Player'
+import { SHOP_TEXT } from '../constants/shop'
 import { createBagView } from '../farm/bagViews'
 import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
@@ -300,7 +301,15 @@ export class TrailScene extends Phaser.Scene {
       gift: (name) => this.gifts.start(name),
       canGift: () => this.gifts.canGift(),
     })
-    this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
+    this.bag = new BagPanel(
+      this,
+      [
+        createBagView(this.store.doc, undefined, undefined, undefined, (level, seedId) =>
+          this.toast.show(SHOP_TEXT.plantLocked(level), seedId),
+        ),
+      ],
+      (id) => this.audio.play(id),
+    )
     this.toast = new Toast(this)
     this.openGate = undefined
     this.gateWatch = new TrailGateWatch(this.gates, (gate, closed, actionChanged) => {

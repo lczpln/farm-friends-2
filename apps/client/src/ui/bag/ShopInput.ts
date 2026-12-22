@@ -21,7 +21,8 @@ export class ShopInput {
   private repeat?: Phaser.Time.TimerEvent
   constructor(
     private readonly scene: Phaser.Scene,
-    private readonly controls: Pick<ShopControls, 'hit' | 'press' | 'toggleInfo'>,
+    private readonly controls: Pick<ShopControls, 'hit' | 'press' | 'toggleInfo'> &
+      Partial<Pick<ShopControls, 'shakeAction'>>,
     private readonly selection: Selection,
   ) {
     const stop = () => this.cancel()
@@ -110,7 +111,10 @@ export class ShopInput {
         if (centre && action && !action.disabled) action.run?.(quantityFor(action, this.selection.quantity()), centre)
         else {
           this.selection.play(SOUND.denied)
-          if (action?.disabled) action.onDisabled?.()
+          if (action?.disabled) {
+            if (action.locked) this.controls.shakeAction?.()
+            action.onDisabled?.()
+          }
         }
         break
       }

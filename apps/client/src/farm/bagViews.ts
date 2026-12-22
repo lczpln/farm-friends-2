@@ -104,6 +104,7 @@ export function createBagView(
   holdSeed?: (id: string) => void,
   equip?: (id: string) => void,
   place?: PlaceAction,
+  onLockedSeed?: (level: number, seedId: string) => void,
 ): BagView {
   return {
     shop: true,
@@ -123,7 +124,16 @@ export function createBagView(
         if (equip)
           return { label: doc.fishing.bait === itemId ? ANA_SHOP.takeOff : SHOP_TEXT.use, run: () => equip(itemId) }
       }
-      const seed = quality === 0 && (itemId === TREE_SEED.id || !!cropOfSeed(itemId))
+      const crop = quality === 0 ? cropOfSeed(itemId) : undefined
+      if (crop && doc.progress.level < crop.unlockLevel) {
+        return {
+          label: SHOP_TEXT.plantLevel(crop.unlockLevel),
+          locked: true,
+          disabled: true,
+          ...(onLockedSeed && { onDisabled: () => onLockedSeed(crop.unlockLevel, itemId) }),
+        }
+      }
+      const seed = quality === 0 && (itemId === TREE_SEED.id || !!crop)
       if (seed && holdSeed) return { label: SHOP_TEXT.plant, run: () => holdSeed(itemId) }
       return {
         label: isPlaceableId(itemId) ? SHOP_TEXT.place : seed ? SHOP_TEXT.plant : SHOP_TEXT.use,
@@ -159,6 +169,7 @@ export function createFarmBagViews(
   bagFull: () => void,
   equip?: (id: string) => void,
   place?: PlaceAction,
+  onLockedSeed?: (level: number, seedId: string) => void,
 ): FarmBagViews {
   // The session keeps this doc object (an online answer rebuilds it in place), so views may hold it.
   const doc = session.store.doc
@@ -172,6 +183,7 @@ export function createFarmBagViews(
     session.canWork ? holdSeed : undefined,
     session.canWork ? equip : undefined,
     session.canWork ? place : undefined,
+    onLockedSeed,
   )
   const toShip: BagView = {
     shop: true,
