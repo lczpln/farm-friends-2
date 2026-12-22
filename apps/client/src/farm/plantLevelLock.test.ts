@@ -139,6 +139,6 @@ describe('planting level lock refusals (#636)', () => {
     // Leveling up to 5 refreshes the already open seed picker without reopening the game.
     doc.progress.level = 5
     touch.refreshOpenSeedArc()
-    expect(bubbles.setSeedLocked).toHaveBeenCalledWith('semente-melancia', false, undefined)
+    expect(bubbles.setSeedLocked).toHaveBeenCalledWith('semente-melancia', false)
   })
 })

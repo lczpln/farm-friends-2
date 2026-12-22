@@ -1,6 +1,5 @@
 import { countOf, CROPS, cropOfSeed, type ItemStack } from '@ff2/shared'
 import { ACTION, MAX_SEED_BUBBLES } from '../constants/interaction'
-import { SHOP_TEXT } from '../constants/shop'
 import type { BubbleOption } from '../interaction/Interactable'
 
 /** A kind of seed the bag holds, and how many. */
@@ -23,7 +22,7 @@ export function bagSeeds(inventory: readonly ItemStack[]): BagSeed[] {
   return seeds
 }
 
-/** Seed bubbles for the plot's Plantar picker: seeds above the player's level stay visible with a padlock and level caption. */
+/** Seed bubbles for the plot's Plantar picker: seeds above the player's level stay visible with a padlock. */
 export function seedBubbleOptions(inventory: readonly ItemStack[], level: number): BubbleOption[] {
   return bagSeeds(inventory)
     .slice(0, MAX_SEED_BUBBLES)
@@ -38,7 +37,6 @@ export function seedBubbleOptions(inventory: readonly ItemStack[], level: number
         ...(locked && {
           locked: true,
           empty: true,
-          caption: { text: SHOP_TEXT.plantLevel(unlockLevel) },
         }),
       }
     })

@@ -510,8 +510,7 @@ export class FarmTouch {
     for (const option of bubbles.shownOptions()) {
       if (option.action !== ACTION.plant || !option.seedId) continue
       const unlockLevel = cropOfSeed(option.seedId)?.unlockLevel ?? 1
-      const locked = level < unlockLevel
-      bubbles.setSeedLocked(option.seedId, locked, locked ? SHOP_TEXT.plantLevel(unlockLevel) : undefined)
+      bubbles.setSeedLocked(option.seedId, level < unlockLevel)
     }
   }
 

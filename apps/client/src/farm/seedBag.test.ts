@@ -1,4 +1,4 @@
-import { CROPS, cropOfSeed, type ItemStack } from '@ff2/shared'
+import { CROPS, type ItemStack } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { bagSeeds, seedBubbleOptions } from './seedBag'
 
@@ -26,13 +26,12 @@ describe('bagSeeds', () => {
 })
 
 describe('seedBubbleOptions', () => {
-  it('marks seeds above the player level as locked with Nível caption while keeping count visible (#636)', () => {
+  it('marks seeds above the player level with a padlock while keeping count visible (#636)', () => {
     const inventory: ItemStack[] = [
       { itemId: 'semente-rabanete', quality: 0, qty: 3 },
       { itemId: 'semente-melancia', quality: 0, qty: 2 },
       { itemId: 'semente-cenoura', quality: 0, qty: 1 },
     ]
-    const carrotLevel = cropOfSeed('semente-cenoura')!.unlockLevel
     const atLevel4 = seedBubbleOptions(inventory, 4)
     expect(atLevel4).toEqual([
       {
@@ -42,7 +41,6 @@ describe('seedBubbleOptions', () => {
         count: 1,
         locked: true,
         empty: true,
-        caption: { text: `Nível ${carrotLevel}` },
       },
       {
         action: 'plant',
@@ -51,7 +49,6 @@ describe('seedBubbleOptions', () => {
         count: 2,
         locked: true,
         empty: true,
-        caption: { text: 'Nível 5' },
       },
       {
         action: 'plant',
@@ -68,10 +65,13 @@ describe('seedBubbleOptions', () => {
       seedId: 'semente-melancia',
       count: 2,
     })
-    expect(atLevel5.find((o) => o.seedId === 'semente-cenoura')).toMatchObject({
+    expect(atLevel5.find((o) => o.seedId === 'semente-cenoura')).toEqual({
+      action: 'plant',
+      iconId: 'semente-cenoura',
+      seedId: 'semente-cenoura',
+      count: 1,
       locked: true,
       empty: true,
-      caption: { text: `Nível ${carrotLevel}` },
     })
   })
 })
