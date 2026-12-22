@@ -4,6 +4,7 @@ import type { Workbench } from './Workbench'
 import type { FarmInterior } from './FarmInterior'
 import {
   countOf,
+  cropOfSeed,
   tileToWorld,
   WORKBENCH_FRAME,
   rodOfDoc,
@@ -25,6 +26,7 @@ import { SITE } from './WorkSite'
 import { SOUND } from '../constants/audio'
 import { TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
 import { FISHING_TEXT } from '../constants/fishing'
+import { SHOP_TEXT } from '../constants/shop'
 import {
   ACTION,
   ACTION_ICONS,
@@ -33,7 +35,6 @@ import {
   BUBBLE_LOCKED,
   DOUBLE_TAP_MS,
   GARDEN_SIGN_TARGET,
-  MAX_SEED_BUBBLES,
   PAINT_ACTIONS,
   WORK_STAND_TILES,
   ZONE_KIND,
@@ -46,7 +47,7 @@ import type { FishingSpot } from '../fishing/FishingSpot'
 import type { CameraPan } from '../input/CameraPan'
 import type { ActionBubbles, ActionCounts, ActionExtras } from '../interaction/ActionBubbles'
 import { DoubleTap } from '../interaction/DoubleTap'
-import type { BubbleOption, ChosenAction, Interactable } from '../interaction/Interactable'
+import type { ChosenAction, Interactable } from '../interaction/Interactable'
 import type { Interactions } from '../interaction/Interactions'
 import type { Cell, SoilPainter } from '../interaction/SoilPainter'
 import { requestTravel } from '../net/requestTravel'
@@ -75,7 +76,7 @@ import type { FarmThefts } from './FarmThefts'
 import type { FarmWorkFlow } from './FarmWorkFlow'
 import type { AreaControl } from './AreaControl'
 import { AREA_TOOL_OF } from '../constants/workArea'
-import { bagSeeds } from './seedBag'
+import { bagSeeds, seedBubbleOptions } from './seedBag'
 import type { CedinhoTour } from './CedinhoTour'
 import type { FarmMailbox } from './FarmMailbox'
 import { RepairPieces } from './RepairPieces'
@@ -373,6 +374,14 @@ export class FarmTouch {
       this.parts.bench()?.inspect(choice.machine)
       return
     }
+    if (choice.action === ACTION.plant && choice.seedId) {
+      const unlockLevel = cropOfSeed(choice.seedId)?.unlockLevel
+      if (unlockLevel !== undefined && this.parts.store.doc.progress.level < unlockLevel) {
+        this.parts.audio.play(SOUND.denied)
+        this.parts.toast.show(SHOP_TEXT.plantLocked(unlockLevel), choice.seedId)
+        return
+      }
+    }
     if (this.lockedOnVisit(choice.action)) this.refuseOnVisit(choice.action)
     else if (choice.action === ACTION.growGarden) this.parts.gardenGate()?.refused()
     else {
@@ -444,6 +453,12 @@ export class FarmTouch {
   holdSeed(seedId: string): void {
     const p = this.parts
     if (!p.plots || p.playBlocked()) return
+    const unlockLevel = cropOfSeed(seedId)?.unlockLevel
+    if (unlockLevel !== undefined && p.store.doc.progress.level < unlockLevel) {
+      p.audio.play(SOUND.denied)
+      p.toast.show(SHOP_TEXT.plantLocked(unlockLevel), seedId)
+      return
+    }
     p.bag.close()
     p.bubbles.close()
     p.workFlow.startGesture()
@@ -485,6 +500,18 @@ export class FarmTouch {
   refreshToolChip(): void {
     const p = this.parts
     if (p.chip.isShown && this.lastAction) p.chip.show(this.toolLook(this.lastAction))
+  }
+
+  /** Recompute locked states on an already open plot seed picker when the player levels up (#636). */
+  refreshOpenSeedArc(): void {
+    const { bubbles, store } = this.parts
+    if (!bubbles.isOpen) return
+    const level = store.doc.progress.level
+    for (const option of bubbles.shownOptions()) {
+      if (option.action !== ACTION.plant || !option.seedId) continue
+      const unlockLevel = cropOfSeed(option.seedId)?.unlockLevel ?? 1
+      bubbles.setSeedLocked(option.seedId, level < unlockLevel)
+    }
   }
 
   /** The player put the tool away (its check, or a tap where it can never work): the chip slides down with a sound. */
@@ -753,14 +780,12 @@ export class FarmTouch {
     return area ? { area } : {}
   }
 
-  /** The planting arc: the newest seeds the bag holds, with their counts. */
+  /** The planting arc: the newest seeds the bag holds, with their counts and any level lock (#636). */
   private openSeedArc(): void {
     const p = this.parts
     const target = this.lastTapped
     if (!target) return
-    const seeds: BubbleOption[] = bagSeeds(p.store.doc.inventory)
-      .slice(0, MAX_SEED_BUBBLES)
-      .map(({ seedId, count }) => ({ action: ACTION.plant, iconId: seedId, seedId, count }))
+    const seeds = seedBubbleOptions(p.store.doc.inventory, p.store.doc.progress.level)
     // The Plantar bubble is greyed out when the bag has none; this only catches the bag emptied while it was open.
     if (seeds.length === 0) {
       p.audio.play(SOUND.denied)

@@ -2,10 +2,11 @@ import Phaser from 'phaser'
 import { MYSTERY_COLOUR } from '../../constants/shop'
 import { HUD_FONT_KEY, NAME_FONT_KEY } from '../../constants/entry'
 import { FRIENDS_SCENE } from '../../constants/entryArt'
+import { BUBBLE_EMPTY } from '../../constants/interaction'
 import { BAG_LAYER, COIN_ICON, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import type { BagAction, BagEntry, BagLine, BagPoint, BagView } from '../BagPanel'
 import { addIcon } from '../icons'
-import { pressFeel } from '../kit/feel'
+import { prefersReducedMotion, pressFeel, shakeFeel } from '../kit/feel'
 import { centreInkOn } from '../textInk'
 import type { Deal } from './footerDeal'
 import { seedCard, SEED_HERO_X } from './seedCard'
@@ -39,6 +40,8 @@ export class ShopControls {
   private readonly detail: Phaser.GameObjects.Container
   private readonly targets = new Map<ShopTarget, Phaser.GameObjects.Container>()
   private actionText?: Phaser.GameObjects.BitmapText
+  private actionShake?: Phaser.Tweens.Tween
+  private actionHomeX = middle
   private blink?: Phaser.Time.TimerEvent
   private coin?: BagPoint
   private toggleCard?: () => void
@@ -65,6 +68,7 @@ export class ShopControls {
   }
 
   private clearDetail() {
+    this.stopActionShake()
     this.clearBlink()
     this.actionText = undefined
     this.detail.removeAll(true)
@@ -82,6 +86,23 @@ export class ShopControls {
     this.detailKey = ''
     this.clearDetail()
     this.body.setVisible(false)
+  }
+
+  /** Reuse the bubble refusal shake on a locked action plank, respecting reduced motion. */
+  shakeAction(): void {
+    const plank = this.targets.get('act')
+    if (!plank || prefersReducedMotion()) return
+    this.stopActionShake()
+    this.actionShake = shakeFeel(this.scene, [plank], BUBBLE_EMPTY.shake, () => {
+      this.actionShake = undefined
+    })
+  }
+
+  private stopActionShake(): void {
+    if (!this.actionShake) return
+    this.actionShake.stop()
+    this.actionShake = undefined
+    this.targets.get('act')?.setX(this.actionHomeX)
   }
 
   /** Blink the disabled plank’s shortfall, not the legacy receipt hidden behind the shop. */
@@ -158,7 +179,10 @@ export class ShopControls {
     const room = width - 14 - (icon ? 30 : 0)
     const title = this.label(label, icon ? 15 : 0, 0, room, HUD_FONT_KEY)
     if (icon) part.add(addIcon(this.scene, -Math.round(title.displayWidth / 2) - 1, 0, icon).setDisplaySize(26, 26))
-    if (key === 'act') this.actionText = title
+    if (key === 'act') {
+      this.actionText = title
+      this.actionHomeX = x
+    }
     part.add(title)
     return part
   }

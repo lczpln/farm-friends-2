@@ -69,6 +69,7 @@ import { reportClientError } from '../debug/errorReporter'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { Player } from '../entities/Player'
 import { heldToolsKey } from '../entities/heldTools'
+import { SHOP_TEXT } from '../constants/shop'
 import { createBagView } from '../farm/bagViews'
 import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
@@ -401,7 +402,15 @@ export class VillageScene extends Phaser.Scene {
     })
     this.bag = new BagPanel(
       this,
-      [createBagView(this.store.doc, undefined, (id) => this.fishingShop.equip(id))],
+      [
+        createBagView(
+          this.store.doc,
+          undefined,
+          (id) => this.fishingShop.equip(id),
+          undefined,
+          (level, seedId) => this.toast.show(SHOP_TEXT.plantLocked(level), seedId),
+        ),
+      ],
       (id) => this.audio.play(id),
     )
     this.toast = new Toast(this)

@@ -15,6 +15,7 @@ import { MovePiece } from '../edit/MovePiece'
 import {
   FARM_MSG,
   type BicaRun,
+  FARM_COMMAND,
   FARM_REFUSAL,
   isMachineId,
   type MachineId,
@@ -1153,7 +1154,12 @@ export class FarmScene extends Phaser.Scene {
       returning.delete(command.placed)
       if (flight && !outcome.refusal) this.returnMachine(flight.frame, flight.point)
     })
-    session.on('refused', () => returning.clear())
+    session.on('refused', (refusal, command) => {
+      returning.clear()
+      if (refusal === FARM_REFUSAL.locked && command?.type === FARM_COMMAND.plant) {
+        this.workFlow.refused(FARM_REFUSAL.locked, { u: command.u, v: command.v }, false, command.seedId)
+      }
+    })
     this.touch = new FarmTouch({
       bench: () => this.bench,
       decorate: (id) => {
@@ -1325,6 +1331,7 @@ export class FarmScene extends Phaser.Scene {
       this.ui.bag.refresh()
       // The can's water and the seeds left change as the farmer works.
       this.touch.refreshToolChip()
+      this.touch.refreshOpenSeedArc()
       this.tour?.refresh()
       this.repairPieces?.sync()
     })

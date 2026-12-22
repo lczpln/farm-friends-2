@@ -1,6 +1,7 @@
 import { FARM_COMMAND, isRodItem } from '@ff2/shared'
 import { SOUND } from '../constants/audio'
 import { ANA_SHOP } from '../constants/anaShop'
+import { SHOP_TEXT } from '../constants/shop'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import { GameAudio } from '../audio/GameAudio'
@@ -113,6 +114,7 @@ export class FarmUi {
         this.toast.showAbove(this.bag.isOpen ? this.bag.sheetTop : Infinity, equipMessage(store.doc, itemId), itemId)
       },
       parts.placeAction,
+      (level, seedId) => this.toast.show(SHOP_TEXT.plantLocked(level), seedId),
     )
     this.bag = new BagPanel(scene, this.bagViews.bag, (id) => this.audio.play(id))
     this.toast = new Toast(scene)

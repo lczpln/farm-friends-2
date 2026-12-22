@@ -3,6 +3,10 @@ import { FEEL } from '../../constants/ui'
 
 type Scalable = Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Transform
 
+/** Whether the user prefers reduced motion. */
+export const prefersReducedMotion = (): boolean =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
+
 /** A pressed button shrinks and springs back (call on pointer down). */
 export function pressFeel(scene: Phaser.Scene, targets: readonly Scalable[]): void {
   scene.tweens.killTweensOf(targets)
