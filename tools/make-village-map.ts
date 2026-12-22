@@ -302,10 +302,10 @@ const shiftRect = (r: CellRect): CellRect => ({
 })
 const shiftPlaced = ([frame, u, v]: Placed): Placed => [frame, u + BORDER_TILES, v + BORDER_TILES]
 
-// The fair's east lane follows the centre of the restored bridge. Small stones join the deck and path across the grass strip required by the tileset.
-const deckV = 29
-const forestDoor = { u0: 52, u1: 52, v0: 28, v1: 30 }
-const stream = (v: number) => (v < 16 ? 46 : v < 36 ? 45 : v < 42 ? 46 : 47)
+// Continue the fair lane through the eastern forest. The stream and bridge are both beyond the approach in the Morro.
+const laneV = BORDER_TILES + 19
+const forestDoor = { u0: WORLD_SIZE_TILES - 1, u1: WORLD_SIZE_TILES - 1, v0: laneV - 1, v1: laneV + 1 }
+const eastRoad = { u0: BORDER_TILES + MAP_SIZE_TILES, u1: forestDoor.u0 - 1, v0: laneV, v1: laneV }
 
 function layGround(): Ground {
   const ground = newGround(WORLD_SIZE_TILES, WORLD_SIZE_TILES + 1)
@@ -317,11 +317,7 @@ function layGround(): Ground {
     }
   }
   const list = [...cells].map((key) => key.split(',').map(Number) as [number, number])
-  list.push([50, deckV], [51, deckV], [52, deckV], [52, 28], [52, 30])
-  layCells(ground, list, GROUND_TERRAIN.path)
-  const water: [number, number][] = []
-  for (let v = 0; v < ground.height; v++) for (let u = stream(v); u < stream(v) + 3; u++) water.push([u, v])
-  layCells(ground, water, GROUND_TERRAIN.water)
+  layCells(ground, [...list, ...cellsOf(eastRoad), ...cellsOf(forestDoor)], GROUND_TERRAIN.path)
   return ground
 }
 
@@ -338,13 +334,7 @@ function borderTrees(ground: Ground): Placed[] {
       const noise = cellNoise(Math.round(u * 10), Math.round(v * 10))
       const at: [number, number] = [u + ((noise % 9) - 4) / 10, v + ((noise % 7) - 3) / 10]
       if (at[0] >= forestDoor.u0 || inside(at[0], at[1])) continue
-      if (
-        at[0] >= 42 &&
-        (Math.abs(at[1] - deckV) < 3.5 ||
-          (at[0] > 47 && at[1] > deckV && at[1] < deckV + 8) ||
-          (at[0] > stream(at[1]) - 0.5 && at[0] < stream(at[1]) + 3.5))
-      )
-        continue
+      if (at[0] >= eastRoad.u0 && at[1] > laneV - 2.5 && at[1] < laneV + 5) continue
       // Leave the passage clear of trunks and foreground canopies on both sides.
       if (
         at[1] >= MAP_SIZE_TILES + BORDER_TILES &&
@@ -381,10 +371,8 @@ const BORDER_BANDS: readonly CellRect[] = [
   { u0: road.u1 + 1, v0: road.v0, u1: WORLD_SIZE_TILES - 1, v1: road.v1 },
   { u0: gate.u1 + 1, v0: gate.v0, u1: WORLD_SIZE_TILES - 1, v1: gate.v1 },
   { u0: 0, v0: BORDER_TILES, u1: BORDER_TILES - 1, v1: BORDER_TILES + MAP_SIZE_TILES - 1 },
-  { u0: 43, u1: 52, v0: 10, v1: deckV - 2 },
-  { u0: 43, u1: 52, v0: deckV + 2, v1: 42 },
-  { u0: 44, u1: 48, v0: deckV - 1, v1: deckV - 1 },
-  { u0: 44, u1: 48, v0: deckV + 1, v1: deckV + 1 },
+  { u0: eastRoad.u0, u1: forestDoor.u1, v0: BORDER_TILES, v1: forestDoor.v0 - 1 },
+  { u0: eastRoad.u0, u1: forestDoor.u1, v0: forestDoor.v1 + 1, v1: road.v0 - 1 },
 ]
 
 /** A tree stands only on grass, clear of buildings. */
@@ -430,24 +418,18 @@ function writeMap(): void {
   map.addDoor('porteira', gate, MAP_ID.trail, TRAIL_MAP.fromVillageSpawn)
   map.addDoor(MINE_DOOR, shiftRect(MINE_DOOR_CELL), MAP_ID.mine, MAP_SPAWN.mineFromVillage)
   map.addDoor('morro', forestDoor, MAP_ID.morro, MAP_SPAWN.morroFromVillage)
-  map.addSpawn(MAP_SPAWN.villageFromMorro, 50.5, deckV + 0.5)
+  map.addSpawn(MAP_SPAWN.villageFromMorro, forestDoor.u0 - 0.5, laneV + 0.5)
   map.addPieces([
-    ['ponte_restaurada', 46.65, 30.06],
-    ['pedrinhas_m', 44.36, 29.45],
-    ['pedrinhas_p', 44, 29.8],
-    ['pedrinhas_m', 49.13, 29.54],
-    ['pedrinhas_p', 49.45, 29.25],
-    ['pedrinhas_p', 44.6, 27.8],
+    ['pedrinhas_p', 44.6, 28.3],
+    ['arbusto', 45.3, 27.4],
     ['tufo_g', 44.3, 30.7],
+    ['arbusto', 45.8, 31.9],
     ['tufo_m', 48.65, 28],
     ['pedrinhas_m', 48.4, 31.3],
-    ['arbusto', 50, 26.9],
-    ['tufo_capim', 51, 31.3],
+    ['arbusto', 50, 27.3],
+    ['tufo_capim', 50.1, 31.3],
     ['arbusto', 49.1, 33.7],
-    ['tufo_g', 49.9, 32.4],
-    ['pedrinhas_p', 50.2, 34.2],
-    ['arbusto', 51.5, 35.5],
-    ['tufo_g', 48.4, 35.9],
+    ['pedrinhas_p', 50.25, 28.3],
   ])
   map.write(MAP_FILE)
 }
