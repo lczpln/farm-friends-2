@@ -3,8 +3,6 @@ import {
   FARM_POOL_CAP,
   FOREST_FULL_POOL,
   FOREST_RANKING,
-  SUGGESTIONS_MAX,
-  SUGGESTION_FRIENDS_BELOW,
   spotOf,
 } from '@ff2/shared'
 import { SECTION } from '../constants'
@@ -23,7 +21,7 @@ export function placesSection(): HTMLElement {
       bullets([
         trail.where,
         trail.gates,
-        trail.neighbours(SUGGESTIONS_MAX, SUGGESTION_FRIENDS_BELOW),
+        trail.neighbours,
         trail.biomes,
         trail.home,
       ]),
