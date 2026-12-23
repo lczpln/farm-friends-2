@@ -32,12 +32,22 @@ jobs:
       - run: pnpm check:maps
 
   e2e:
+    name: e2e (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        project: [desktop, phone, dev-hooks]
+        # One runner took up to the whole time limit for the desktop checks, so two share them, split by spec file.
+        include:
+          - { name: desktop 1, project: desktop, shard: 1/2 }
+          - { name: desktop 2, project: desktop, shard: 2/2 }
+          - { name: phone, project: phone, shard: 1/1 }
+          - { name: dev-hooks, project: dev-hooks, shard: 1/1 }
+    env:
+      BROWSER_CACHE_PATHS: |
+        ~/.cache/ms-playwright
+        ~/.cache/playwright-debs
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -46,13 +56,39 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The Ubuntu mirror sometimes serves at 25 kB/s: the 22 MB of system packages (fonts, pango) then take 15 minutes
+      # and the job is cut. So the packages are cached with the browser. The missing ones depend on the runner image,
+      # which is why its version is in the key: an exact match installs with no network at all.
+      - id: browser-key
+        run: echo "key=playwright-$ImageOS-$ImageVersion-$(pnpm exec playwright --version | tr ' ' '-')" >> "$GITHUB_OUTPUT"
+      - id: browser-cache
+        uses: actions/cache/restore@v4
+        with:
+          key: ${{ steps.browser-key.outputs.key }}
+          path: ${{ env.BROWSER_CACHE_PATHS }}
+      - name: Install the cached system packages
+        if: steps.browser-cache.outputs.cache-hit == 'true'
+        run: find ~/.cache/playwright-debs -name '*.deb' -print0 | xargs -0 -r sudo dpkg -i
       # The runner image's packages.microsoft.com apt source is currently unsigned (403) and makes
       # `apt-get update` exit 100 inside playwright's --with-deps; nothing here needs it.
-      - run: (grep -rlE 'packages\.microsoft\.com' /etc/apt/sources.list.d || true) | xargs -r sudo rm -f
-      - run: pnpm exec playwright install --with-deps chromium
+      - name: Download the browser and its system packages
+        if: steps.browser-cache.outputs.cache-hit != 'true'
+        run: |
+          (grep -rlE 'packages\.microsoft\.com' /etc/apt/sources.list.d || true) | xargs -r sudo rm -f
+          sudo apt-get clean
+          pnpm exec playwright install --with-deps chromium
+          mkdir -p ~/.cache/playwright-debs
+          find /var/cache/apt/archives -maxdepth 1 -name '*.deb' -exec cp {} ~/.cache/playwright-debs/ \;
+          ls -lh ~/.cache/playwright-debs
+      # Saved before the tests, so a red or cut run still leaves it for the next one.
+      - if: steps.browser-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          key: ${{ steps.browser-key.outputs.key }}
+          path: ${{ env.BROWSER_CACHE_PATHS }}
       # Each runner has its own game server and clock. The dev hooks can run in parallel without
       # repeating desktop and phone, which are dependencies only when they share a local server.
-      - run: pnpm e2e --project=${{ matrix.project }} --no-deps
+      - run: pnpm e2e --project=${{ matrix.project }} --shard=${{ matrix.shard }} --no-deps
       # Informational (no budget fails it): software WebGL on CI runners, compare runs with each other, not with a
       # phone. Only on main, where the history of runs lives; it rebuilds the client and takes about 2 minutes.
       - if: github.event_name == 'push' && matrix.project == 'phone'
@@ -61,7 +97,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: perf-and-test-results-${{ matrix.project }}
+          name: perf-and-test-results-${{ matrix.name }}
           path: |
             perf/results/
             test-results/

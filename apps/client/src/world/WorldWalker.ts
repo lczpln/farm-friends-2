@@ -70,6 +70,12 @@ export class WorldWalker {
     return true
   }
 
+  /** The server put the farmer back: the walk ends there, and what waited for its end never runs from afar. */
+  putBack(at: Vec2): void {
+    this.cancelArrival()
+    this.player.placeAt(at.x, at.y)
+  }
+
   /** Drops the action waiting for the end of the walk. */
   cancelArrival(): void {
     this.onArrival = undefined

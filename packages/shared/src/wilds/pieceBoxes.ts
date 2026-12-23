@@ -26,7 +26,7 @@ export const COVERING_BOXES: Readonly<Record<string, PieceBox>> = {
   pinheiro: { left: 38, right: 52, up: 159, down: 21 },
   arvore_nova: { left: 33, right: 35, up: 76, down: 18 },
   // The broken repair pieces (#272).
-  ponte_ruina: { left: 106, right: 100, up: 77, down: 61 },
+  ponte_ruina: { left: 68, right: 53, up: 62, down: 40 },
   estufa_quebrada: { left: 96, right: 106, up: 100, down: 52 },
   monjolo_quebrada: { left: 62, right: 83, up: 72, down: 34 },
   viveiro_quebrada: { left: 69, right: 71, up: 76, down: 35 },

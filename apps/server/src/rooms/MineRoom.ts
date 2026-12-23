@@ -57,9 +57,11 @@ import { FarmerState } from './FarmRoomState'
 import { mineDocOf } from './mineDoc'
 import { MineRockState, MineRoomState } from './MineRoomState'
 import { answerTravel } from './travel'
-import { seatClosed, seatOpened } from './presence'
+import { holdSeat, seatClosed, seatOpened } from './presence'
 import { applyMove, isRecord } from './walking'
 import type { WorldMaps } from './worldMaps'
+import { openRoomVoice } from '../voice/roomVoice'
+import type { VoicePairs } from '../voice/VoicePairs'
 
 export interface MineRoomDeps {
   store: GameStore
@@ -116,6 +118,8 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
   private passage: PassageSpot | null = null
   /** When each player of this copy last struck the passage rock, by player id (the bar's "3 batendo"). */
   private readonly passageHitAt = new Map<string, number>()
+  /** Proximity voice between the players here (#660). */
+  private voice!: VoicePairs
 
   override onCreate(options: MineRoomOptions): void {
     this.floor = options.floor
@@ -127,6 +131,7 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
     this.clock.setInterval(() => this.drawRocks(), MINE_DRAW_CHECK_MS)
     // Other copies of the floor hit the same passage rock: its blows are read from the shared mine doc.
     this.clock.setInterval(() => this.showPassage(), PASSAGE_SYNC_MS)
+    this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(MINE_MSG.hit, (client, message) => this.onHit(client, message))
     this.onMessage(MINE_MSG.passageHit, (client, message) => this.onPassageHit(client, message))
@@ -173,13 +178,16 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
 
   /** A dropped connection keeps its seat for a while: the client reconnects on its own and gets its doc again. */
   override onDrop(client: MineClient, code?: number): void {
+    this.voice.left(client.sessionId)
     client.userData?.stopNotices()
     if (client.userData?.traveled) return
     // The browser closed or left the page: nobody comes back on this seat, so others stop seeing the miner now.
     if (code === CloseCode.GOING_AWAY) return
     const farmer = this.state.farmers.get(client.sessionId)
     if (farmer) farmer.moving = false
-    void this.allowReconnection(client, RECONNECT_WINDOW_SECONDS).catch(() => undefined)
+    // Saved now: they may come back on a new seat before this one runs out.
+    this.keepPlace(client)
+    if (client.userData) void holdSeat(this.deps, this, client, client.userData.auth.playerId, RECONNECT_WINDOW_SECONDS)
   }
 
   override onReconnect(client: MineClient): void {
@@ -197,19 +205,25 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
   }
 
   override onLeave(client: MineClient): void {
+    this.voice.left(client.sessionId)
     client.userData?.stopNotices()
+    this.keepPlace(client)
     if (client.userData) seatClosed(this.deps, client.userData.auth.playerId)
-    const farmer = this.state.farmers.get(client.sessionId)
-    const session = client.userData
-    if (farmer && session && !session.traveled) {
-      const doc = this.deps.store.getPlayer(session.auth.playerId)
-      // A connection left behind (a reload) may close after the player went up to the village: keep that.
-      if (doc?.location.mapId === MAP_ID.mine) {
-        doc.location = { mapId: MAP_ID.mine, x: farmer.x, y: farmer.y }
-        this.deps.store.markPlayerDirty(session.auth.playerId)
-      }
-    }
     this.state.farmers.delete(client.sessionId)
+  }
+
+  /**
+   * Saves where the farmer stands. A connection left behind (a reload, a dropped socket) may close after the player went
+   * on to another map or took a new seat: keep where they are now.
+   */
+  private keepPlace(client: MineClient): void {
+    const session = client.userData
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (!farmer || !session || session.traveled || this.deps.notices.isConnected(session.auth.playerId)) return
+    const doc = this.deps.store.getPlayer(session.auth.playerId)
+    if (doc?.location.mapId !== MAP_ID.mine) return
+    doc.location = { mapId: MAP_ID.mine, x: farmer.x, y: farmer.y }
+    this.deps.store.markPlayerDirty(session.auth.playerId)
   }
 
   private onMove(client: MineClient, message: unknown): void {

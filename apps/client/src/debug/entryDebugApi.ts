@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import { ENTRY_DEPTH } from '../constants/entry'
 import { currentTextField } from '../ui/TextField'
-import { visibleButtons } from '../ui/PictureButton'
+import { visibleButtons } from '../ui/liveButtons'
 import { visibleDialogBoxes } from '../ui/DialogBox'
 import { loadingHenState, loadingHensShown, type HenState } from '../ui/LoadingHen'
 import { DEBUG_ENABLED } from './debugFlags'

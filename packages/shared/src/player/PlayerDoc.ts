@@ -22,7 +22,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 33
+export const PLAYER_DOC_VERSION = 34
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -83,6 +83,8 @@ export interface PlayerDoc {
   trail: TrailSuggestions
   steal: StealLedger
   story: StoryProgress
+  /** Players whose voice this player muted for themselves (version 34, #662), oldest first. */
+  voiceMutes: PlayerId[]
   /** NPC letters, oldest first. Read letters stay here until all attachments are claimed. */
   mailbox: Letter[]
   /** What NPCs have to tell, waiting for Danilo's next midnight round (version 13, #289; queued by #290). */
@@ -488,7 +490,10 @@ export interface Build {
   helperNames?: string[]
 }
 
-/** Stealing limits (design 6, decided shape; numbers still open). Day = Brazil calendar day index. */
+/**
+ * A visit to a friend's farm, open from coming in until going out through its gate: a player who leaves the game
+ * meanwhile comes back where they stood, and what they stole there waits with it.
+ */
 export interface TheftVisit {
   ownerId: PlayerId
   farm: string
@@ -501,6 +506,7 @@ export interface TheftVisit {
   last?: ItemStack & { u: number; v: number; reported: boolean }
 }
 
+/** Stealing limits (design 6, decided shape; numbers still open). Day = Brazil calendar day index. */
 export interface StealLedger {
   visit?: TheftVisit
   /** Last day caught on each farm, in Brasília. */

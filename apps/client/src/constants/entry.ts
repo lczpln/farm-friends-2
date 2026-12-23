@@ -52,37 +52,14 @@ export const LAYOUT = {
   loginButtonsFromBottom: atDensity(40),
   /** Character creation. */
   bannerTop: atDensity(8),
-  /** Character creation on a short screen: the most the column moves up when it leaves the title out. */
-  titleRoom: atDensity(40),
-  /** The status line under "Pronto" (one line of the HUD font). */
-  statusLineHeight: atDensity(10),
-  previewFoot: atDensity(122),
-  /** The farmer is drawn at its size (the portrait sheets are three times the farm's), never blown up (Lucas 2026-12-10). */
-  previewScale: 1,
+  /**
+   * The farmer is the game's own drawing, blown up by a whole number, so the player sees what they will play (Lucas
+   * 2026-12-23; before, a finer portrait).
+   */
+  previewScale: 3,
   /** The turn arrows stand beside the farmer's knees, near the thumb (Lucas 2026-12-10), not by its head. */
   turnButtonOffsetX: atDensity(38),
   turnButtonAboveFoot: atDensity(20),
-  /** Rows of the options paper: four at most a step, so the round arrows keep a gap and the pips fit. */
-  optionRowHeight: atDensity(20),
-  /** The first row's top, down from the paper's top; "Sortear" sits at the paper's foot, its middle this far up. */
-  optionsTop: atDensity(6),
-  randomButtonFromBottom: atDensity(13),
-  /** In a button with an icon before its label: the gap between them. */
-  iconLabelGap: atDensity(2),
-  optionLabelX: atDensity(10),
-  optionValueX: atDensity(104),
-  optionArrowOffset: atDensity(40),
-  pairedStyleX: atDensity(39),
-  pairedColorX: atDensity(117),
-  pairedArrowOffset: atDensity(27),
-  textInset: atDensity(2),
-  swatchWidth: atDensity(24),
-  swatchHeight: atDensity(10),
-  swatchEdge: atDensity(1),
-  panelGap: atDensity(5),
-  /** Half a round wood button (ui-bolha, 20 wide): the back arrow beside a plank. */
-  roundButtonHalf: atDensity(10),
-  backButtonGap: atDensity(2),
   /**
    * Farm creation: where the two characters stand on the backdrop (art px from its top-left), on the grass in front
    * of the porch steps of sitio-abandonado. The backdrop slides up until both feet clear the speech box.
@@ -97,6 +74,7 @@ export const LAYOUT = {
   deedFieldTop: atDensity(56),
   /** The "Nome do sítio:" line's top, above the field's middle. */
   deedLabelAbove: atDensity(24),
+  deedLabelLeft: atDensity(10),
   deedMessageTop: atDensity(72),
   cardPictureInset: atDensity(6),
   cardTextGap: atDensity(6),
@@ -150,6 +128,16 @@ export const SPEECH_DOTS = {
   bobMs: 160,
   staggerMs: 120,
   restMs: 260,
+} as const
+
+/**
+ * On a screen wider than the backdrop's picture, its sky and ground go on to both sides, mirrored, with only these wild
+ * pieces on them (no second house or fence), none this close to the picture's edge (a mirrored pair would show) or
+ * to the screen's (it would be cut).
+ */
+export const BACKDROP_SIDES = {
+  pieces: /^(arvore|pinheiro|arbusto|capim|tufo|flor|mato)/,
+  clearOfEdge: atDensity(55),
 } as const
 
 /** The live backdrop (LiveBackdrop): the sky band drifts sideways this fast, whole art px at a time. */
@@ -230,39 +218,27 @@ export const DISABLED_ALPHA = 0.5
  * less saturated (ColorMatrix saturate), the label in the plank's mid tone, and no press spring (critic r1). When it
  * becomes ready it pops from `readyPopScale` back to its size.
  */
-/** Which choice a row shows, as pips under its value (critic 2026-12-10: dots read at a glance, "1/6" did not). */
-export const OPTION_PIPS = {
-  valueRise: atDensity(4),
-  pipsDrop: atDensity(6),
-  spacing: atDensity(5),
-  current: 'pip-cheio',
-  other: 'pip-vazio',
-} as const
-
 /**
- * Character creation in steps (Lucas 2026-12-10): each step's title on the banner and its rows on the paper. The name
- * is asked on the first step, which only moves on with a valid name; "Sortear" rolls the step's own rows.
+ * Character creation in steps (Lucas 2026-12-10): each step's title on the banner and the rows it picks. The name
+ * is asked on the first step, which only moves on with a valid name; "Sortear" (from the second) rolls the step's rows.
  */
 export const CHARACTER_STEPS = [
-  { title: 'Nome e corpo', rows: ['corpo'], askName: true, dice: false, hatOff: false },
+  { title: 'Quem é você?', panel: 'body', rows: ['corpo'], hatOff: false },
   // the hat comes off while the hair is picked: it would hide the cut
-  { title: 'Cabelo e pele', rows: ['corte', 'cabelo', 'pele', 'barba'], askName: false, dice: true, hatOff: true },
+  { title: 'Rosto e cabelo', panel: 'face', rows: ['corte', 'cabelo', 'pele', 'barba'], hatOff: true },
   {
     title: 'Roupas',
+    panel: 'clothes',
     rows: ['blusa', 'camisa', 'parte-baixo', 'calca', 'botas', 'chapeu'],
-    askName: false,
-    dice: true,
     hatOff: false,
   },
 ] as const satisfies readonly {
   title: string
+  /** What its paper offers (scenes/entry/character). */
+  panel: 'body' | 'face' | 'clothes'
   rows: readonly CharacterOption[]
-  askName: boolean
-  dice: boolean
   hatOff: boolean
 }[]
-/** The hat's wear item, taken off the farmer on a step with `hatOff`. */
-export const HAT_ITEM = 'chapeu'
 /** The progress dots under the banner: done and current steps, steps to come; their spacing and drop. */
 export const STEP_DOTS = {
   done: 'etapa-feita',
@@ -307,9 +283,11 @@ export const ENTRY_TEXT = {
   deedLabel: 'Nome do sítio:',
   deedPlaceholder: 'Sítio ...',
   characterNamePlaceholder: 'Seu nome',
+  /** "Próximo" pressed with no name at all. */
+  nameMissing: 'Escreva seu nome',
   /** The dice button's label (scripted checks press it by this). */
   randomLook: 'Sortear',
-  nameTaken: 'Esse nome já é de outro jogador.',
+  nameTaken: 'Esse nome já tem dono',
   biomeTitle: 'Seu chão é',
   uncleName: 'Tio Cedinho',
 } as const
@@ -338,7 +316,7 @@ export const NEPHEW_WORD: Record<CharacterBody, string> = { homem: 'sobrinho', m
 export type CharacterOption = 'corpo' | 'pele' | 'corte' | 'blusa' | 'parte-baixo' | WearSlot
 export const CHARACTER_OPTION_LABEL: Record<CharacterOption, string> = {
   corpo: 'Corpo',
-  pele: 'Tom de pele',
+  pele: 'Pele',
   blusa: 'Modelo',
   'parte-baixo': 'Peça',
   corte: 'Corte',
@@ -351,7 +329,6 @@ export const CHARACTER_OPTION_LABEL: Record<CharacterOption, string> = {
   chapeu: 'Chapéu',
 }
 export const BODY_LABEL: Record<CharacterBody, string> = { homem: 'Homem', mulher: 'Mulher' }
-export const SWATCH_EDGE = 0x30140f
 export const GARMENT_LABEL: Record<string, string> = {
   camisa: 'Camisa',
   'camisa-botoes': 'Botões',

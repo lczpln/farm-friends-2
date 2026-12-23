@@ -29,3 +29,14 @@ export function iconFrame(scene: Phaser.Scene, id: string): number {
 export function addIcon(scene: Phaser.Scene, x: number, y: number, iconId: string): Phaser.GameObjects.Image {
   return scene.add.image(x, y, ICONS_KEY, iconFrame(scene, iconId))
 }
+
+/** A picture to show as an icon: one of the icon sheet, or one drawn in code (no frame). */
+export interface IconPicture {
+  key: string
+  frame?: number
+}
+
+/** An atelier icon as a picture. */
+export function iconPicture(scene: Phaser.Scene, iconId: string): IconPicture {
+  return { key: ICONS_KEY, frame: iconFrame(scene, iconId) }
+}
