@@ -135,7 +135,7 @@ it was drawn by the same artist as that house.
   (day 3), sapling (day 6) and `arvore_nova` (day 8), so every reader of a grown thing passes `now` (`grownSpot(s)`,
   `grownPieces`, `wildSpotOf`). A grown thing's frame change keeps its image (`FarmWilds.changeGrownFrame`).
 - Indoor decoration (#282, Lucas 2026-12-23): in the house, coop and barn (never the greenhouse) the owner may stand
-  machines and the one-tile pieces of `INDOOR_DECORATIONS` (shared `decoration/catalogue.ts`; no tall trees).
+  machines and the one-tile pieces of `INDOOR_DECORATIONS` (shared `decoration/catalogue.ts`; no tall trees or scarecrow).
   `roomPlaced` (`layout/interior.ts`) is what stands in a room; `FarmInterior` draws and lights it, and
   `FarmDecorations` animates and plays it (no wind indoors). A tap (`USE_DECORATION`) works on the farmer's own map.
 - Seed crate (#135, Lucas 2026-12-12): Tia Lurdinha's `caixote_sementes` by the farm gate is the farm's only seed shop, any
