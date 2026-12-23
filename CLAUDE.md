@@ -113,6 +113,7 @@ it was drawn by the same artist as that house.
   terrain at cell corners (`Ground` in packages/shared/src/ground); the client lays each cell by its corners and its
   place in the 4x4 period block, never the tile Tiled saved. Three terrains never meet in a cell: keep two grass
   cells between a path and tilled soil. Tile ids are image places (row * columns + col), not atelier's `index`.
+  Ground tiles overlap by `GROUND_SEAM_OVERLAP_PX` (`world/groundSeams`): tiles that only touch leave black dashes when the scale is not whole (zoomed out).
   The map is a block (Lucas 2026-12-11, "Barranco"): atelier `chao` "sides" exports `tiles/chao_lados` (an earth bank
   per terrain x face x place, period 12, plus a front corner); `world/GroundBanks` hangs one under every cell of the two
   front edges (`groundBankCells`, depth `groundBanks`), its terrain from `Ground.sideTerrain`.
