@@ -18,7 +18,11 @@ export class RepairNote {
   private fade: Phaser.Tweens.Tween | undefined
   private shownCard: RepairCard | null = null
 
-  constructor(private readonly scene: Phaser.Scene) {
+  constructor(
+    private readonly scene: Phaser.Scene,
+    /** The HUD's lower edge (screen px): the tag never covers the HUD, it opens under the piece instead. */
+    private readonly hudBottom: () => number,
+  ) {
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.hide())
   }
 
@@ -32,8 +36,11 @@ export class RepairNote {
     return this.box?.getBounds() ?? null
   }
 
-  /** Shows the tag with its tail's tip over `pieceTop` (screen px), kept on the screen; the next tap takes it away. */
-  show(card: RepairCard, pieceTop: ScreenPoint): void {
+  /**
+   * Shows the tag with its tail's tip over `pieceTop` (screen px), or, when there is no room under the HUD, under
+   * `pieceBottom` with the tail pointing up; kept on the screen. The next tap takes it away.
+   */
+  show(card: RepairCard, pieceTop: ScreenPoint, pieceBottom: ScreenPoint): void {
     this.hide()
     this.shownCard = card
     const { padX, padY, lineGap, rimPx, tailHalf, tailHeight, abovePiece, screenMargin, maxWidth } = REPAIR_NOTE
@@ -57,8 +64,9 @@ export class RepairNote {
 
     // The paper's top left on the screen, clamped inside it; the tail slides along the foot to stay over the piece.
     const left = Math.round(Phaser.Math.Clamp(pieceTop.x - width / 2, screenMargin, screenW - width - screenMargin))
-    const tipY = Math.round(pieceTop.y - abovePiece)
-    const top = Math.max(screenMargin, tipY - tailHeight - height)
+    const above = Math.round(pieceTop.y - abovePiece) - tailHeight - height
+    const under = above < this.hudBottom() + screenMargin
+    const top = under ? Math.round(pieceBottom.y + abovePiece + tailHeight) : above
     const tailX = Math.round(Phaser.Math.Clamp(pieceTop.x - left, c + tailHalf, width - c - tailHalf))
 
     const rim = scene.add.graphics()
@@ -66,26 +74,21 @@ export class RepairNote {
       .fillStyle(BUBBLE_PAPER_COLOURS.outline)
       .fillRoundedRect(-rimPx, -rimPx, width + rimPx * 2, height + rimPx * 2, c + rimPx)
     const tail = scene.add.graphics()
-    const foot = height + rimPx
+    // The tail leaves the paper's foot pointing down, or its head pointing up when the tag opens under the piece.
+    const side = under ? -1 : 1
+    const base = under ? 0 : height
     tail
       .fillStyle(BUBBLE_PAPER_COLOURS.outline)
       .fillTriangle(
         tailX - tailHalf - rimPx,
-        foot - rimPx,
+        base,
         tailX + tailHalf + rimPx,
-        foot - rimPx,
+        base,
         tailX,
-        foot + tailHeight,
+        base + side * (tailHeight + rimPx),
       )
       .fillStyle(BUBBLE_PAPER_COLOURS.paper)
-      .fillTriangle(
-        tailX - tailHalf,
-        foot - rimPx,
-        tailX + tailHalf,
-        foot - rimPx,
-        tailX,
-        foot + tailHeight - rimPx * 2,
-      )
+      .fillTriangle(tailX - tailHalf, base, tailX + tailHalf, base, tailX, base + side * (tailHeight - rimPx))
     const paper = scene.add.nineslice(0, 0, PAPER_PANEL_KEY, undefined, width, height, c, c, c, c).setOrigin(0, 0)
     title.setPosition(Math.round((width - title.width) / 2), padY)
     const parts: Phaser.GameObjects.GameObject[] = [rim, tail, paper, title]

@@ -662,7 +662,7 @@ export class FarmScene extends Phaser.Scene {
       tappable: (piece, image, target) => this.interactions.addPiece(piece, image, target),
       reblock: () => this.clearing.reblockGround(),
       reader: () => (session.canWork ? { owner: true, nivel: this.store.doc.progress.level } : { owner: false }),
-      note: new RepairNote(this),
+      note: new RepairNote(this, () => this.ui.hud.bottom),
       toScreen: (world) => this.space.toScreen(world),
     })
     this.thefts = this.room

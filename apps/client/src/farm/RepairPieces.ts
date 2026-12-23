@@ -118,7 +118,8 @@ export class RepairPieces {
     const card = this.cardOf(repair)
     if (!image || !card) return
     const top = this.parts.toScreen({ x: image.x, y: image.y - image.displayHeight * image.originY })
-    this.parts.note.show(card, top)
+    const bottom = this.parts.toScreen({ x: image.x, y: image.y + image.displayHeight * (1 - image.originY) })
+    this.parts.note.show(card, top, bottom)
   }
 
   /** Draws each piece at the farm's level when a level changed; a change after the first look blocks the ground again. */
