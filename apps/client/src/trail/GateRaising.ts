@@ -107,10 +107,10 @@ export class GateRaising {
     this.takeOff(boards)
     this.layPath(next.ground, middle)
     const { gate: gateFeel, mailbox, doneAtMs, plaqueAtMs, sparkleScale } = GATE_RAISING
+    this.after(gateFeel.soundAtMs, () => this.play(SOUND.gate, middle))
     leaves.forEach((piece, i) =>
       this.springUp(piece, gateFeel.atMs + i * gateFeel.everyMs, gateFeel.ms, gateFeel.hopPx, () => {
         this.hooks.dust(piece.position, gateFeel.dustScale)
-        if (i === 0) this.play(SOUND.gate, middle)
       }),
     )
     for (const piece of rest) {

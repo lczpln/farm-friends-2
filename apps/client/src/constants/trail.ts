@@ -135,7 +135,15 @@ export const GATE_RAISING = {
   fenceOff: { atMs: 760, everyMs: 70, ms: 240, risePx: atDensity(9), ease: 'Quad.In' },
   /** The path, from the lane to the gate, a row at a time. */
   path: { atMs: 860, everyMs: 110 },
-  gate: { atMs: 1240, everyMs: 170, ms: 420, hopPx: atDensity(9), dustScale: 1 },
+  gate: {
+    atMs: 1240,
+    everyMs: 170,
+    ms: 420,
+    hopPx: atDensity(9),
+    dustScale: 1,
+    /** Before the gate: the sound creaks for 0.55 s, and its latch must fall as the second leaf lands (critic r2). */
+    soundAtMs: 1175,
+  },
   mailbox: { atMs: 1780, ms: 340, hopPx: atDensity(5) },
   /** The finished chord and a sparkle on the gate, and the plaque only once both were seen. */
   doneAtMs: 2120,
