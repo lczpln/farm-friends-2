@@ -341,6 +341,7 @@ export class MineScene extends Phaser.Scene {
       },
       gift: (name) => this.gifts.start(name),
     })
+    this.hud.updateTheftNews(this.store.now())
     this.hud.hideClock()
     this.bag = new BagPanel(
       this,
@@ -370,6 +371,7 @@ export class MineScene extends Phaser.Scene {
       loop: true,
       callback: () => {
         this.hud.updateEnergy(this.store.now())
+        this.hud.updateTheftNews(this.store.now())
         // The 05:00 draw (and a reconnect) changes the room's rocks: the floor shows the new ones.
         this.rocks.set(rocksOfState(room.state as MineStateView))
         this.rocks.sync(this.store.doc, this.store.now())

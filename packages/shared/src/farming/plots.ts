@@ -84,6 +84,7 @@ export const FARM_REFUSAL = {
   theftVictimLimit: 'theft-victim-limit',
   /** The thief has stolen as often as a day allows (#191). */
   theftThiefLimit: 'theft-thief-limit',
+  theftFarmLimit: 'theft-farm-limit',
   /** The thief, or someone else on that plot, is already taking (#191). */
   theftBusy: 'theft-busy',
   theftCaught: 'theft-caught',

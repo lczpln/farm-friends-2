@@ -257,6 +257,9 @@ export interface FarmRoomView {
   /** Friends may take from the owner's ripe plots now: at the required level and under the day's cap (#191). */
   robbable: boolean
   theftLimit?: boolean
+  /** Thefts the farm suffered today and its ceiling from what it can produce (#651). */
+  theftsSuffered?: number
+  theftCeiling?: number
   /** Session id to whether a marked visitor can still be caught. */
   thieves?: Map<string, boolean>
 }

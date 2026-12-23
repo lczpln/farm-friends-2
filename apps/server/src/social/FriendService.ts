@@ -2,6 +2,9 @@ import {
   FRIEND_REFUSAL,
   nameKey,
   SOCIAL_MSG,
+  theftOutlook,
+  type EpochMs,
+  type PlayerDoc,
   type CharacterLook,
   type Friend,
   type FriendEntry,
@@ -39,6 +42,8 @@ export class FriendService {
   constructor(
     private readonly db: Database,
     private readonly notices: PlayerNotices,
+    /** The players' docs and the game's clock, for what each friend's farm still allows (#651). */
+    private readonly game?: { docOf(id: string): PlayerDoc | undefined; now(): EpochMs },
   ) {}
 
   async list(playerId: string): Promise<FriendList> {
@@ -60,7 +65,7 @@ export class FriendService {
       const other = shown.get(id)
       if (!other) return
       const entry: FriendEntry = { name: other.name }
-      if (row.status === 'accepted') list.friends.push(this.friendOf(id, other))
+      if (row.status === 'accepted') list.friends.push(this.friendOf(id, other, playerId))
       else if (row.requesterId === playerId) list.sent.push(entry)
       else list.received.push(entry)
     })
@@ -193,9 +198,13 @@ export class FriendService {
   }
 
   /** A friend's line: online while they hold a seat in any room (farm, village, mine, a friend's farm). */
-  private friendOf(id: string, other: Shown): Friend {
+  private friendOf(id: string, other: Shown, askerId: string): Friend {
     const online = this.notices.isConnected(id)
-    return { name: other.name, level: other.level, farm: other.farm, online, look: other.look }
+    const friend: Friend = { name: other.name, level: other.level, farm: other.farm, online, look: other.look }
+    const owner = this.game?.docOf(id)
+    const asker = this.game?.docOf(askerId)
+    if (owner && asker) friend.steal = theftOutlook(owner, asker, this.game!.now())
+    return friend
   }
 
   private async shownOf(ids: readonly string[]): Promise<Map<string, Shown>> {

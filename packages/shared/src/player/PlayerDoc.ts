@@ -509,6 +509,8 @@ export interface StealLedger {
   lastStoleFrom: Record<PlayerId, EpochMs>
   /** What this player stole today, for the daily cap per thief. */
   takenToday: DailyCount
+  /** The same per farm robbed today, by its owner's id, for the per-farm cap (#651); absent until the first theft. */
+  takenFrom?: Record<PlayerId, DailyCount>
   /** What was stolen from this player today, for the per-victim cap shared by all thieves. */
   lostToday: DailyCount
   /** Thefts while the player was away, for Danilo's note on their next entry (version 14, #191); emptied once read. */

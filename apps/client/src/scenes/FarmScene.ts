@@ -81,6 +81,7 @@ import { FarmSites } from '../farm/FarmSites'
 import { SeedCrate } from '../farm/SeedCrate'
 import { GardenGate, type GardenSource } from '../farm/GardenGate'
 import { FarmThefts } from '../farm/FarmThefts'
+import { theftCounts } from '../ui/theft/theftCounts'
 import { FarmInput } from '../farm/FarmInput'
 import { FarmTouch } from '../farm/FarmTouch'
 import { DEPTH } from '../constants/depth'
@@ -1410,6 +1411,16 @@ export class FarmScene extends Phaser.Scene {
     return this.walker.walkTo(u, v, onArrival)
   }
 
+  /** The day's theft counts for this farm, on the HUD's tag (#651). */
+  private showThefts(): void {
+    const state = this.room?.state as FarmRoomView | undefined
+    const visited =
+      this.session && !this.session.canWork
+        ? { suffered: state?.theftsSuffered ?? 0, ceiling: state?.theftCeiling ?? 0 }
+        : null
+    this.ui.hud.setThefts(theftCounts(this.store.doc, this.store.now(), visited))
+  }
+
   override update(_time: number, deltaMs: number): void {
     if (!this.session || this.frozen) return
     try {
@@ -1447,6 +1458,7 @@ export class FarmScene extends Phaser.Scene {
     this.remoteFarmers?.update(performance.now(), this.mover?.building, this.interior?.visitorView)
     this.decorations?.update(deltaMs, this.store.now(), this.currentArea !== MAP_ID.farm, !!this.mover?.active)
     this.thefts?.update()
+    this.showThefts()
     this.danilo?.update()
     if (this.mapIn) this.smeltDelivery?.update()
     this.gardenGate?.update()

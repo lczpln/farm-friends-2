@@ -1,6 +1,7 @@
 /** Selling, orders, theft, gifts, donations, the village and the bag, read from the village and economy rules. */
 import {
   DONATION_AMOUNTS,
+  GARDEN_START,
   GIFT,
   GOLDEN_BOOK,
   INVENTORY,
@@ -29,7 +30,13 @@ export const villageFacts = {
   closeHour: VILLAGE_CLOSE_MINUTE / MINUTES_PER_HOUR,
   stallRatio: STALL_PRICE_RATIO,
   orders: ORDERS,
-  theft: { ...THEFT, takeSeconds: THEFT.takeMs / SECOND_MS },
+  theft: {
+    ...THEFT,
+    takeSeconds: THEFT.takeMs / SECOND_MS,
+    /** A worked example of a farm's ceiling: the starting garden. */
+    startPlots: GARDEN_START.cols * GARDEN_START.rows,
+    startLimit: Math.floor(GARDEN_START.cols * GARDEN_START.rows * THEFT.victimShare),
+  },
   giftsPerDay: GIFT.perSenderDay,
   donationAmounts: DONATION_AMOUNTS,
   goals: VILLAGE_GOALS,

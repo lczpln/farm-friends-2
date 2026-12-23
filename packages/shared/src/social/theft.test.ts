@@ -31,8 +31,12 @@ import {
   robNest,
   robMilk,
   THEFT_REFUSAL,
+  theftCapacity,
+  theftOutlook,
+  victimDayLimit,
   type StolenUnit,
 } from './theft'
+import { brazilDay } from '../time/brazilTime'
 
 const T0 = Date.UTC(2026, 11, 6, 12)
 const LATER = T0 + 10 * DAY_MS
@@ -158,18 +162,49 @@ describe('crop theft between friends (#191)', () => {
     expect(checkTheft(today, visitor, 0, 1)).toBeNull()
   })
 
-  it('holds the daily caps: suffered per owner, taken per thief, both new the next day', () => {
-    const ctx = ripeFarm(['rabanete', 'rabanete', 'rabanete', 'rabanete'])
-    for (let u = 0; u < THEFT.perVictimDay; u++) expect(rob(ctx, u)).toMatchObject({ itemId: 'rabanete' })
-    expect(checkTheft(ctx, player('ladra'), 3, 1)).toBe(THEFT_REFUSAL.victimLimit)
-    expect(checkTheft({ ...ctx, now: LATER + DAY_MS }, player('ladra'), 3, 1)).toBeNull()
+  it('lets a farm be robbed of a quarter of its sources a day, and a thief take nine, three per farm (#651)', () => {
+    const ctx = ripeFarm(['rabanete', 'rabanete', 'rabanete', 'rabanete', 'rabanete'])
+    expect(victimDayLimit(ctx.doc)).toBe(4)
+    for (let u = 0; u < 4; u++) expect(rob(ctx, u)).toMatchObject({ itemId: 'rabanete' })
+    expect(checkTheft(ctx, player('ladra'), 4, 1)).toBe(THEFT_REFUSAL.victimLimit)
+    // A bigger garden raises the ceiling at once, without forgetting what was already taken.
+    ctx.doc.garden = { cols: 5, rows: 4 }
+    expect(victimDayLimit(ctx.doc)).toBe(5)
+    expect(checkTheft(ctx, player('ladra'), 4, 1)).toBeNull()
+    ctx.doc.garden = undefined as never
+    expect(checkTheft(ctx, player('ladra'), 4, 1)).toBe(THEFT_REFUSAL.victimLimit)
+    expect(checkTheft({ ...ctx, now: LATER + DAY_MS }, player('ladra'), 4, 1)).toBeNull()
 
-    const thief = marked()
     const unit = { itemId: 'rabanete', qty: 1, quality: 0 }
-    for (let n = 0; n < THEFT.perThiefDay; n++) receiveStolen(thief, unit, LATER, n, 1, false)
-    const fresh = ripeFarm(['rabanete'])
-    expect(checkTheft(fresh, thief, 0, 1)).toBe(THEFT_REFUSAL.thiefLimit)
-    expect(checkTheft({ ...fresh, now: LATER + DAY_MS }, thief, 0, 1)).toBeNull()
+    const thief = marked()
+    const stealOn = (ownerId: string, times: number) => {
+      thief.steal.visit = { ownerId, farm: ownerId, caught: false, x: 1, y: 2 }
+      for (let n = 0; n < times; n++) receiveStolen(thief, unit, LATER, n, 1, false)
+    }
+    const farm = (id: string) => {
+      const other = ripeFarm(['rabanete'])
+      other.doc.id = id
+      return other
+    }
+    stealOn('a', THEFT.perThiefFarmDay)
+    expect(checkTheft(farm('a'), thief, 0, 1)).toBe(THEFT_REFUSAL.farmLimit)
+    expect(checkTheft(farm('b'), thief, 0, 1)).toBeNull()
+    stealOn('b', 3)
+    stealOn('c', 3)
+    expect(checkTheft(farm('d'), thief, 0, 1)).toBe(THEFT_REFUSAL.thiefLimit)
+    expect(theftOutlook(farm('d').doc, thief, LATER)).toEqual({ left: 0, block: THEFT_REFUSAL.thiefLimit })
+    expect(checkTheft({ ...farm('a'), now: LATER + DAY_MS }, thief, 0, 1)).toBeNull()
+    expect(theftOutlook(farm('a').doc, thief, LATER + DAY_MS)).toEqual({ left: 3, block: null })
+  })
+
+  it('counts every garden and estufa cell, hen and milk animal once, ripe or not (#651)', () => {
+    const doc = player('dona')
+    expect(theftCapacity(doc)).toBe(16)
+    doc.garden = { cols: 6, rows: 6 }
+    doc.coop = { ...doc.coop, size: 4, hens: [newHen(1), newHen(2)] }
+    doc.barn = { ...doc.barn, size: 4, animals: [newBarnAnimal(1, 'vaca', 0), newBarnAnimal(2, 'cabra', 1)] }
+    doc.repairs.estufa = 1
+    expect(theftCapacity(doc)).toBe(36 + 4 + 9)
   })
 
   it('notes thefts for Danilo only while the owner is away, one line per thief and crop', () => {
@@ -333,9 +368,12 @@ describe('egg theft (#233)', () => {
     expect(thief.progress.xp).toBe(xp)
   })
 
-  it('shares the third loss and fifth theft with crops, reports only unrecovered quantities', () => {
+  it('shares the caps with crops and eggs, reports only unrecovered quantities', () => {
     const ctx = withEggs(),
       thief = marked()
+    // Nine cells and three hens: the farm gives up three a day.
+    ctx.doc.garden = { cols: 3, rows: 3 }
+    thief.steal.takenToday = { day: brazilDay(LATER), count: THEFT.perThiefDay - 5 }
     const egg = (id: number) => robNest(ctx, id, 'Rosa', true) as StolenUnit
     const unit = rob(ctx, 0, true) as StolenUnit
     receiveStolen(thief, unit, LATER, 0, 1, true)
@@ -344,8 +382,8 @@ describe('egg theft (#233)', () => {
       { name: 'Rosa', itemId: 'rabanete', qty: 3 },
       { name: 'Rosa', itemId: 'ovo', qty: 2 },
     ])
-    expect(checkTheft(ctx, thief, 0, 0, { hen: 12 })).toBe(THEFT_REFUSAL.victimLimit)
-    expect(checkTheft(ctx, thief, 1, 1)).toBe(THEFT_REFUSAL.victimLimit)
+    expect(checkTheft(ctx, player('outra-ladra'), 0, 0, { hen: 12 })).toBe(THEFT_REFUSAL.victimLimit)
+    expect(checkTheft(ctx, player('outra-ladra'), 1, 1)).toBe(THEFT_REFUSAL.victimLimit)
     expect(egg(12)).toBe(THEFT_REFUSAL.victimLimit)
     const other = withEggs()
     other.doc.id = 'outra'
@@ -469,11 +507,13 @@ describe('milk theft (#248)', () => {
   it('shares both caps with eggs and crops, keeping only unrecovered quantities for Danilo', () => {
     const ctx = withMilk(),
       thief = marked()
+    ctx.doc.garden = { cols: 3, rows: 3 }
+    thief.steal.takenToday = { day: brazilDay(LATER), count: THEFT.perThiefDay - 5 }
     const take = (unit: StolenUnit | string) => receiveStolen(thief, unit as StolenUnit, LATER, 1, 2, true)
     take(rob(ctx, 0, true))
     take(robNest(ctx, 1, 'Rosa', true))
     take(robMilk(ctx, 45, 'Rosa', true))
-    expect(checkTheft(ctx, thief, 1, 2, { animal: 37 })).toBe(THEFT_REFUSAL.victimLimit)
+    expect(checkTheft(ctx, player('outra-ladra'), 1, 2, { animal: 37 })).toBe(THEFT_REFUSAL.victimLimit)
     expect(robMilk(ctx, 37, 'Rosa', true)).toBe(THEFT_REFUSAL.victimLimit)
     expect(ctx.doc.steal.robbed).toEqual([
       { name: 'Rosa', itemId: 'rabanete', qty: 3 },

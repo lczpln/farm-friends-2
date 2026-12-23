@@ -221,6 +221,7 @@ interface RoomState {
 
 let url = ''
 let store: GameStore
+let notices: PlayerNotices
 let worlds: FarmWorlds
 /** The farm without water: every variant has the same field, spawns and doors. */
 let world: FarmWorld
@@ -251,8 +252,8 @@ beforeAll(async () => {
   )
   const spawn = { mapId: 'farm', ...world.map.spawns.values().next().value! }
   const accounts = new AccountService({ db, store, spawn })
-  const notices = new PlayerNotices()
-  const friends = new FriendService(db, notices)
+  notices = new PlayerNotices()
+  const friends = new FriendService(db, notices, { docOf: (id) => store.getPlayer(id), now: () => Date.now() })
   const app = createHttpApp({ auth, accounts, friends, onError: (error) => console.error(error) })
   registerGiftRoute(app, auth, new GiftService({ friends, store, notices, now: () => Date.now() + clockShiftMs }))
   maps = await loadWorldMaps(world.map)
@@ -1289,8 +1290,24 @@ describe('farm room', () => {
       })
       expect(countOf(doc.inventory, 'rabanete', 3)).toBe(sheet.units)
       expect(store.getPlayer(thief.id)!.steal.visit?.last).toBeUndefined()
-      await visit.leave()
+
+      // Away from the farm, wherever the owner is hears of the loss as it happens (#651).
       await ownerRoom.leave()
+      await until(() => stateOf(visit).farmers.size === 1)
+      delete store.getPlayer(thief.id)!.steal.caughtOn
+      doc.tiles[key] = { tilled: true, wetUntil: now + DAY_MS, crop: { ...crop } }
+      let lostWhenTold = 0
+      const stopHearing = notices.connect(
+        owner.id,
+        () => {},
+        () => (lostWhenTold = doc.steal.lostToday.count),
+      )
+      steal()
+      let taken = await thiefHears.next()
+      while (taken.event !== THEFT_EVENT.done) taken = await thiefHears.next()
+      expect(lostWhenTold).toBe(2)
+      stopHearing()
+      await visit.leave()
     },
     TIMEOUT_MS,
   )
@@ -3324,6 +3341,8 @@ describe('friends', () => {
       farm: 'Sítio do Davi',
       online: false,
       look: store.getPlayer(davi.id)!.look,
+      // Too low a Nível to be robbed: the list says so before anyone travels (#651).
+      steal: { left: 0, block: THEFT_REFUSAL.ownerLevel },
     })
     // Online while Davi holds a seat (his farm here; the village or a friend's farm count the same).
     const daviFarm = await joinRoom(davi.cookie)
