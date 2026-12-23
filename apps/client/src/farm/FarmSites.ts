@@ -1,12 +1,11 @@
-import { FARM_COMMAND, FARM_PIECE, isNearPiece, isNearWater, type GameMap, type MapPiece, type Vec2 } from '@ff2/shared'
+import { FARM_COMMAND, FARM_PIECE, isNearPiece, type GameMap, type MapPiece, type Vec2 } from '@ff2/shared'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { EFFECT, PIECE_SQUASH } from '../constants/effects'
 import { WELL_SPLASH, WELL_USE } from '../constants/farm'
 import { TOUCH_FEEDBACK } from '../constants/ui'
 import type { Player } from '../entities/Player'
-import { FISHING_STAND_RINGS_TILES } from '../constants/fishing'
-import { fishingStand } from '../fishing/fishingStand'
+import { goFishing } from '../fishing/goFishing'
 import type { FishingSpot } from '../fishing/FishingSpot'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { BagPanel } from '../ui/BagPanel'
@@ -48,23 +47,7 @@ export class FarmSites {
   /** Walks to the bank by the tapped water (tiles) and casts into it. */
   goFishing(tapped: Vec2): void {
     const { map, player, fishing, audio, walkTo } = this.parts
-    if (!fishing) return
-    const cast = () => {
-      if (!isNearWater(map, player.position)) return
-      player.face(tapped.x, tapped.y)
-      if (!fishing.cast(player.position, tapped)) audio.play(SOUND.denied)
-    }
-    const distance = Math.hypot(tapped.x - player.position.x, tapped.y - player.position.y)
-    if (
-      !player.isWalkingPath &&
-      distance <= Math.max(...FISHING_STAND_RINGS_TILES) &&
-      isNearWater(map, player.position)
-    ) {
-      cast()
-      return
-    }
-    const stand = fishingStand(map, tapped, player.position)
-    if (stand) walkTo(stand.x, stand.y, cast)
+    if (fishing) goFishing({ map, player, fishing, walkTo, denied: () => audio.play(SOUND.denied) }, tapped)
   }
 
   /** "Tirar água": the farmer walks to the well's use point, in front of it, and draws there. */

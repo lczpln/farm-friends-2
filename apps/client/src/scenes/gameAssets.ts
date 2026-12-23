@@ -71,6 +71,7 @@ export function queueGameAssets(load: Phaser.Loader.LoaderPlugin, data: AssetPac
     load.tilemapTiledJSON(farmMapKey(file), farmMapUrl(file))
   load.tilemapTiledJSON(VILLAGE_MAP_KEY, VILLAGE_MAP_URL)
   load.tilemapTiledJSON(MAP_ID.morro, MAP_ID.morro + '.tmj')
+  load.tilemapTiledJSON(MAP_ID.river, MAP_ID.river + '.tmj')
   for (const file of MINE_MAP_FILES) load.tilemapTiledJSON(mineMapKey(file), mineMapUrl(file))
   for (const tileset of Object.values(TRAIL_TILESETS)) load.json(tileset.key, tileset.url)
   // Character sheets are loaded per look worn.

@@ -145,6 +145,7 @@ import { ROD } from '../constants/fishing'
 import { StepDust } from '../farm/StepDust'
 import { EFFECT } from '../constants/effects'
 import { ACTION, GARDEN_SIGN_TARGET } from '../constants/interaction'
+import { bridgeRise } from '../world/bridgeDeck'
 import { GroundLayer } from '../world/GroundLayer'
 import { SkyWatch } from '../world/SkyWatch'
 import { DEBUG_SKY } from '../debug/debugFlags'
@@ -514,6 +515,9 @@ export class FarmScene extends Phaser.Scene {
       (doc) => heldToolsKey(doc.tools.tiers),
       () => this.player.wearTools(this.store.doc.tools.tiers),
     )
+    const rise = bridgeRise(this.map)
+    this.player.groundRise = (u, v) => (this.currentArea === MAP_ID.farm ? rise(u, v) : 0)
+    if (this.remoteFarmers) this.remoteFarmers.groundRise = rise
     this.look.addFarmer(this, this.player.sprite)
 
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)

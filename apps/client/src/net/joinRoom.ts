@@ -12,6 +12,7 @@ import {
   VILLAGE_ROOM_JOIN_PATH,
   MINE_ROOM_JOIN_PATH,
   FOREST_ROOM_JOIN_PATH,
+  RIVER_ROOM_JOIN_PATH,
   type FarmMapFile,
   type JoinFarmRequest,
   type JoinMineRequest,
@@ -82,4 +83,9 @@ export function joinVillageRoom(): Promise<JoinedRoom> {
 
 export function joinForestRoom(): Promise<JoinedRoom> {
   return joinRoomAt(FOREST_ROOM_JOIN_PATH, {})
+}
+
+/** A seat in a copy of the Rio da estrada (#275). */
+export function joinRiverRoom(): Promise<JoinedRoom> {
+  return joinRoomAt(RIVER_ROOM_JOIN_PATH, {})
 }
