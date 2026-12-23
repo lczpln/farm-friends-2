@@ -201,8 +201,9 @@ export function writeRiverMap(): void {
   map.addPieces(dressing(isWater, [...trees, ['ponte_chegada', BRIDGE_FOOT[0], BRIDGE_FOOT[1]]]), {
     scenery: true,
   })
-  // The deck crosses the arm: its cells stay open and are no fishing spot.
-  for (const run of rowRuns(water.filter(([u, v]) => !inAny([BRIDGE_DECK], u, v)))) {
+  // The deck stays open over the arm, and no line is cast under the bridge, where its rails would hide the float.
+  const openWater = water.filter(([u, v]) => !inAny([BRIDGE_DECK, ...BRIDGE_SIDES], u, v))
+  for (const run of rowRuns(openWater)) {
     map.addCollision(run)
     map.addZone('rio', ZONE_KIND.water, run)
   }
