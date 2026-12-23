@@ -14,7 +14,7 @@ import {
   farmOfGateDoor,
   freeLotOf,
   gateSpawnOf,
-  VILLAGE_ROOM_MAX_PLAYERS,
+  PLAYER_GROUP_MAX,
   type Vec2,
   BLOCK_ORDER,
 } from '@ff2/shared'
@@ -52,7 +52,7 @@ export interface TrailRoomOptions {
  */
 export abstract class TrailRoom extends MapRoom<TrailRoomState> {
   protected abstract override readonly deps: TrailRoomDeps
-  override maxClients = VILLAGE_ROOM_MAX_PLAYERS
+  override maxClients = PLAYER_GROUP_MAX
   override state = new TrailRoomState()
   farms: readonly OwnedTrailFarm[] = []
   openedAt = 0
