@@ -86,6 +86,11 @@ export interface WorldDebugApi {
   /** The biome of the trail's hanging sign now, null when none hangs (trail, #337). */
   biomeSign(): string | null
   placeSigns(): { label: string; style: string; weather?: string }[]
+  /** The forest sign's sheet once open and still: its tab and names (Morro, #321); null when closed. */
+  forestRanking(): { tab: number; names: string[] } | null
+  forestRankingTabOnPage(index: number): ScreenPoint | null
+  /** Whether the farmer is still walking to or swinging at a tree (Morro). */
+  forestWorking(): boolean
 }
 
 declare global {
@@ -133,6 +138,10 @@ export interface WorldDebugSource {
   trailDoors?: () => { name: string; u: number; v: number }[]
   /** The biome sign hanging now (trail, #337). */
   biomeSign?: () => string | undefined
+  /** The forest sign's open, settled sheet: its tab and the names in it (Morro, #321). */
+  forestRanking?: () => { tab: number; names: string[] } | undefined
+  forestRankingTab?: (index: number) => ScreenPoint | null
+  forestWorking?: () => boolean
 }
 
 /** World px on the page (CSS px), for a scene's main camera. */
@@ -184,6 +193,12 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     texturePeakMb: () => peak.read(),
     resetTexturePeak: () => peak.reset(),
     dollsDressing: () => dollsDressing(game),
+    forestRanking: () => source.forestRanking?.() ?? null,
+    forestWorking: () => source.forestWorking?.() ?? false,
+    forestRankingTabOnPage: (index) => {
+      const at = source.forestRankingTab?.(index)
+      return at ? screenToPage(game, at) : null
+    },
     donationButtonOnPage: (amount) => {
       const at = source.donationButton?.(amount)
       return at ? screenToPage(game, at) : null

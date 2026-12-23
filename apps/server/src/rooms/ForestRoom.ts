@@ -5,6 +5,8 @@ import {
   FARM_MSG,
   MAP_ID,
   FOREST_MSG,
+  FOREST_TALLY,
+  isTreeFrame,
   StepBudget,
   TRAVEL_MSG,
   type CorrectMessage,
@@ -13,8 +15,10 @@ import {
   type TimeReply,
   type ForestEffect,
   type ForestResult,
+  type ForestRankingReply,
 } from '@ff2/shared'
 import { forestOf, type ForestHill } from './ForestHill'
+import { forestRankingFor, tallyTree } from './forestRanking'
 import { MAX_MESSAGES_PER_SECOND, RECONNECT_WINDOW_SECONDS, SEAT_RESERVATION_SECONDS } from './constants'
 import type { FarmRoomDeps, SeatAuth } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
@@ -22,7 +26,7 @@ import { answerTravel } from './travel'
 import { seatClosed, seatOpened } from './presence'
 import { applyMove, isRecord } from './walking'
 
-type ForestRoomDeps = Pick<FarmRoomDeps, 'store' | 'maps' | 'now' | 'random' | 'notices'>
+type ForestRoomDeps = Pick<FarmRoomDeps, 'store' | 'maps' | 'now' | 'random' | 'notices' | 'forestPool'>
 const ForestRoot = schema({ stage: t.string(), hits: t.uint8() }, 'ForestRoot')
 const ForestRoomState = schema({ farmers: t.map(FarmerState), trees: t.map(ForestRoot) }, 'ForestRoom')
 interface ForestSession {
@@ -53,6 +57,7 @@ export abstract class ForestRoom extends Room<{ state: InstanceType<typeof Fores
     this.onMessage(FOREST_MSG.work, (client, message) => this.work(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
+    this.onMessage(FOREST_MSG.readRanking, (client) => this.onReadRanking(client))
   }
   private sync() {
     this.hill.advance(this.deps.now())
@@ -170,12 +175,31 @@ export abstract class ForestRoom extends Room<{ state: InstanceType<typeof Fores
     const result = this.hill.work(doc, farmer, { seq, pieceId, stage }, this.deps.now())
     if (typeof result !== 'string') {
       this.deps.store.markPlayerDirty(playerId)
+      const tally =
+        result === null
+          ? FOREST_TALLY.planted
+          : result.felled && isTreeFrame(result.stage)
+            ? FOREST_TALLY.felled
+            : undefined
+      if (tally) tallyTree(this.deps.store, { playerId, name: session.auth.name }, tally, this.deps.now())
       this.sync()
       this.broadcast(FOREST_MSG.done, { playerId, pieceId, cut: result ?? undefined } satisfies ForestEffect)
       this.sendDoc(client, doc)
     }
     client.send(FOREST_MSG.result, { seq, refusal: typeof result === 'string' ? result : null } satisfies ForestResult)
   }
+  /** The forest sign (#321): read from anywhere on the hill, it never changes while the sheet is open. */
+  private onReadRanking(client: ForestClient): void {
+    const session = client.userData
+    if (!session) return
+    const now = this.deps.now()
+    const pool = this.deps.forestPool?.() ?? this.hill.treesStandingOnHill(now)
+    client.send(
+      FOREST_MSG.ranking,
+      forestRankingFor(this.deps.store, session.auth.playerId, pool) satisfies ForestRankingReply,
+    )
+  }
+
   private onTravel(client: ForestClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const reply = answerTravel(this.deps.store, this.deps.maps, this.hill.map, client.userData, farmer, message)

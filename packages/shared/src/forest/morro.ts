@@ -8,7 +8,14 @@ export const FOREST_ROOM_NAME = 'forest'
 export const FOREST_ROOM_JOIN_PATH = '/api/rooms/forest'
 export const FOREST_DOC_KEY = 'morro'
 export const FOREST_NAME = 'Morro de todos'
-export const FOREST_MSG = { work: 'forest-work', done: 'forest-done', result: 'forest-result' } as const
+export const FOREST_MSG = {
+  work: 'forest-work',
+  done: 'forest-done',
+  result: 'forest-result',
+  /** Asks for the forest sign's ranking (#321); the room answers `ranking` with a ForestRankingReply. */
+  readRanking: 'forest-read-ranking',
+  ranking: 'forest-ranking',
+} as const
 export const FOREST_TAKEN = 'forest-taken'
 export const FOREST_SEED = 'plantTree'
 export interface ForestWork {
