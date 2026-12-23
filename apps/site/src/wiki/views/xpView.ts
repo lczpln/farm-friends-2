@@ -1,19 +1,10 @@
 /** "Nível, XP e energia": the energy bar, the work areas, the XP curve and the table of every Nível. */
-import {
-  BED_SLEEP_MULTIPLIERS,
-  ENERGY_COST,
-  LEVEL_XP_SCALE,
-  RESTED_CAP_SPANS,
-  RESTED_SHARE_PER_HOUR,
-  SPAN_STEP_AFTER_TABLE,
-  TABLE_FROM_LEVEL,
-  maxEnergyForLevel,
-} from '@ff2/shared'
+import { ENERGY_COST, RESTED_CAP_SPANS, RESTED_SHARE_PER_HOUR, SIDE_XP_SHARE, maxEnergyForLevel } from '@ff2/shared'
 import { FIRST_LEVEL, GUIDE, LEVEL_SEARCH_LIMIT, SECTION, XP_LAST_LEVEL } from '../constants'
 import { el } from '../dom'
-import { number, percent } from '../format'
+import { number, percent, times } from '../format'
 import { areaRows } from '../model/tools'
-import { energyFacts, levelRows } from '../model/levels'
+import { energyFacts, firstBedSpeedup, levelRows } from '../model/levels'
 import { AREA_SHAPE, ENERGY, SECTION_TEXT, XP } from '../texts'
 import { bullets, heading3, note, paper, table, wikiSection } from './section'
 import { CAST_ENERGY } from '@ff2/shared'
@@ -63,11 +54,8 @@ export function xpSection(): HTMLElement {
       bullets([
         ENERGY.bar(energyFacts.base, energyFacts.step, energyFacts.everyLevels, energyFacts.softCap, softCapLevel()),
         ENERGY.afterCap(energyFacts.stepAfterCap, energyFacts.everyLevels),
-        ENERGY.regen(
-          number(energyFacts.awakePerMinute, 1),
-          number(energyFacts.asleepPerMinute, 1),
-          number(BED_SLEEP_MULTIPLIERS[0] ?? 1, 1),
-        ),
+        ENERGY.regen(ENERGY.perPoint(1 / energyFacts.awakePerMinute)),
+        ENERGY.sleep(times(firstBedSpeedup)),
         ENERGY.costs(ENERGY_COST.till, ENERGY_COST.plant, ENERGY_COST.water, ENERGY_COST.harvest),
         ENERGY.cast(CAST_ENERGY),
       ]),
@@ -77,11 +65,15 @@ export function xpSection(): HTMLElement {
     ),
     paper(
       heading3(XP.title, 'estrela'),
-      bullets([
-        XP.oldCurve(LEVEL_XP_SCALE, TABLE_FROM_LEVEL - 1),
-        XP.table(TABLE_FROM_LEVEL, number(SPAN_STEP_AFTER_TABLE)),
-        XP.rested(percent(RESTED_SHARE_PER_HOUR), XP.restedCap(RESTED_CAP_SPANS)),
-      ]),
+      bullets(
+        [
+          XP.curve,
+          XP.harvest,
+          XP.side(percent(SIDE_XP_SHARE)),
+          XP.rested(percent(RESTED_SHARE_PER_HOUR), XP.restedCap(RESTED_CAP_SPANS)),
+        ],
+        XP.search,
+      ),
       title,
       el('div', { class: 'wk-xp' }, list),
     ),

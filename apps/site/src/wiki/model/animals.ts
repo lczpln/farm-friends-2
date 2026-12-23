@@ -1,4 +1,4 @@
-/** The coop and the barn, read from the animal rules (the buildings' own prices wait for their systems). */
+/** The coop and the barn, read from the animal rules (what the buildings cost is in buildings.ts). */
 import {
   BARN_SIZES,
   CHEESE_VALUE_FACTOR,

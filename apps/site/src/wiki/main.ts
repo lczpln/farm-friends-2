@@ -7,7 +7,7 @@ import { ID, SEARCH_DELAY_MS, WIDE_FROM_PX } from './constants'
 import { paintFonts, paintSubheadings } from './fonts'
 import { bindInGame, tellReady } from './inGame'
 import { fillPageTexts, mountPage } from './page'
-import { applySearch } from './search'
+import { bindSearch, type PageAnswer } from './search'
 import { PAGE } from './texts'
 
 fillPageTexts()
@@ -20,10 +20,28 @@ const box = document.getElementById(ID.search)!
 const indexItems = document.querySelectorAll<HTMLElement>('[data-para]')
 
 const navigation = bindNavigation(sections, input)
+const pageSearch = bindSearch(sections)
+
+function countText({ shown, corrected, closest }: PageAnswer): string {
+  if (shown === undefined) return ''
+  if (shown === 0) return PAGE.nothing
+  return [corrected && PAGE.corrected(corrected), closest ? PAGE.closest : PAGE.results(shown)]
+    .filter(Boolean)
+    .join(' ')
+}
+
+/** The best answers come first on the page; the navigation reads the same list. */
+function arrange(order: readonly HTMLElement[]): void {
+  if (order.every((section, place) => section === sections[place])) return
+  sections.splice(0, sections.length, ...order)
+  content.append(...sections)
+}
+
 function search(): void {
-  const { shown } = applySearch(content, input.value)
+  const answer = pageSearch.apply(input.value)
+  arrange(answer.order)
   box.classList.toggle('tem', input.value.length > 0)
-  count.textContent = shown === undefined ? '' : shown === 0 ? PAGE.nothing : PAGE.results(shown)
+  count.textContent = countText(answer)
   for (const item of indexItems)
     item.hidden = sections.find((section) => section.id === item.dataset.para)?.hidden ?? false
   navigation.filtered()

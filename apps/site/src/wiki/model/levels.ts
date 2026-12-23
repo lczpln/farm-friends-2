@@ -32,6 +32,10 @@ export function levelRows(first = FIRST_LEVEL, last = LAST_LEVEL): LevelRow[] {
   return rows
 }
 
+/** How many times faster energy comes back in the first bed. */
+export const firstBedSpeedup =
+  (ENERGY_REGEN_ASLEEP_PER_MINUTE * (BED_SLEEP_MULTIPLIERS[0] ?? 1)) / ENERGY_REGEN_AWAKE_PER_MINUTE
+
 /** The first Níveis at which the energy bar grows past the soft cap's step, for the energy text. */
 export const energyFacts = {
   base: ENERGY_BASE_MAX,
@@ -40,7 +44,5 @@ export const energyFacts = {
   softCap: ENERGY_SOFT_CAP,
   stepAfterCap: ENERGY_MAX_STEP_AFTER_CAP,
   awakePerMinute: ENERGY_REGEN_AWAKE_PER_MINUTE,
-  asleepPerMinute: ENERGY_REGEN_ASLEEP_PER_MINUTE,
-  firstBed: BED_SLEEP_MULTIPLIERS[0] ?? 1,
   costs: ENERGY_COST,
 } as const
