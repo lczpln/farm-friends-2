@@ -73,7 +73,30 @@
   },
   "Araucaria": {
    "glb": {
-    "file": "models/araucaria.glb"
+    "file": "models/araucaria.glb",
+    "shadowOval": {
+     "rx": 0.72,
+     "ry": 0.62,
+     "offsetX": 22,
+     "offsetY": -4
+    }
+   }
+  },
+  "Araucaria B": {
+   "glb": {
+    "file": "models/araucaria.glb",
+    "rot": [
+     0,
+     180,
+     0
+    ],
+    "unit": 1.8,
+    "shadowOval": {
+     "rx": 0.72,
+     "ry": 0.62,
+     "offsetX": 20,
+     "offsetY": -4
+    }
    }
   }
  }

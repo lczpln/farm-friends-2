@@ -274,15 +274,19 @@ def araucaria(bark, rng):
     tube("tronco", [(6.2, seen(0, 0, 0)), (4.6, seen(0, 0, 3)), (3.8, seen(-1, 0, 24)), (3.2, seen(0, 0, 50)),
                     (2.4, seen(1, 0, 78))], bark, rng)
     roots(3, 4.6, bark, rng)
-    # (middle as seen, radius, limb's height on the trunk): the rim's tufts, the crown's middle, one low limb of its own
-    tufted = [((-29, 0, 74), 8, 58), ((28, -2, 76), 8, 62), ((-19, 9, 75), 7.5, 57), ((18, 10, 76), 7.5, 60),
-              ((-14, -8, 82), 8, 68), ((15, -8, 83), 8, 70), ((-5, 5, 79), 7.5, 66), ((7, 4, 81), 7.5, 68),
-              ((0, -2, 86), 8, 74), ((20, 3, 47), 6.5, 38)]
+    # (middle as seen, radius, limb's height on the trunk): the rim's tufts, the crown's middle, one short low limb.
+    # Three sizes of tuft and gaps between them, so the crown is a candelabra and not one cap.
+    tufted = [((-30, 0, 75), 9, 57), ((30, -2, 77), 7, 61), ((-17, 9, 74), 6, 56), ((18, 9, 75), 9, 59),
+              ((-16, -7, 79), 7.5, 66), ((14, -8, 80), 9, 68), ((0, 5, 79), 7.5, 66), ((-1, -5, 84), 6.5, 74),
+              ((-12, 3, 46), 6, 39)]
     for k, ((right, near, up), r, from_z) in enumerate(tufted):
-        clump(f"copa-{k + 1}", seen(right, near, up), (r, r, r * 0.62), rng, material(f"copa-{k + 1}", (0.25, 0.4, 0.2)))
-        tube(f"galho{k}", [(1.9, seen(0, 0, from_z)), (1.6, seen(right * 0.55, near * 0.55, from_z + 2)),
-                           (1.3, seen(right * 0.92, near * 0.92, from_z + 8)), (1.0, seen(right, near, up))], bark, rng)
-    lichen([(0, 4, 13, 2.4), (-2, 3.4, 28, 2.2), (0.5, 3.2, 44, 2.0)], rng)
+        clump(f"copa-{k + 1}", seen(right, near, up), (r, r, r * 0.55), rng, material(f"copa-{k + 1}", (0.25, 0.4, 0.2)))
+        rise = up - from_z
+        # an arm goes out rising a little, then turns up under its tuft
+        arm = [(0.0, 0.0), (0.35, 0.1), (0.65, 0.27), (0.87, 0.55), (1.0, 1.0)]
+        tube(f"galho{k}", [(1.6 - 0.8 * out, seen(right * out, near * out, from_z + rise * lift)) for out, lift in arm], bark, rng)
+    lichen([(0, 4, 13, 2.4), (-2, 3.4, 28, 2.2), (0.5, 3.2, 44, 2.0),
+            (0, -3.8, 19, 2.6), (-1, -3.3, 36, 2.2)], rng)  # the last two show on the turned preset
 
 
 def tree(name, bark):
