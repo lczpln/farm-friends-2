@@ -184,6 +184,11 @@ export class WorldLighting {
     this.last.colour = NaN
   }
 
+  /** Whether the light shown is a room's. */
+  get indoors(): boolean {
+    return this.interiorLights !== undefined
+  }
+
   private inArea(light: PlacedLight | CarriedLight): boolean {
     return !this.interiorLights || this.interiorLights.includes(light) || light.kind === 'carried'
   }

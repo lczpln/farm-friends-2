@@ -74,7 +74,7 @@ export class FarmWorldLook {
     this.occlusion.update(deltaMs, farmer.x, farmer.y)
     this.farmerGhost?.update(this.occlusion.hidingFarmer)
     this.grass.update(feet)
-    this.weather.update(deltaMs, now, this.lighting.hour.minute)
+    this.weather.update(deltaMs, now, this.lighting.hour.minute, feet)
     this.lighting.update(now)
     this.ambient.update(this.lighting.hour)
     this.shadows.update(this.lighting.hour.minute)

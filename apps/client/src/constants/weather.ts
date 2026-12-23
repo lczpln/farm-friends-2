@@ -125,8 +125,9 @@ export const WIND_SWAY = {
 export const LIGHTNING = {
   /** Added over the view: more blue than red, so the flash reads cold over any hour's warm light (critic r2). */
   colour: 0x98b0ff,
-  /** Peak opacity of the light overhead and far away. */
-  nearAlpha: 0.7,
+  /** Peak opacity of the light overhead (by day, and at night), and far away. */
+  nearAlpha: 0.45,
+  nearNightAlpha: 0.55,
   farAlpha: 0.22,
   /** The light over time: [ms, share of the peak], straight lines between. */
   curve: [
@@ -137,6 +138,8 @@ export const LIGHTNING = {
     [260, 0.4],
     [650, 0],
   ],
+  /** The bolt goes with the second pulse, long before the light has died away (critic r1). */
+  boltEndsMs: 260,
   /** Reduced motion: one soft swell, no flicker, no bolt, no shake. */
   calmCurve: [
     [0, 0],
@@ -160,12 +163,24 @@ export const BOLT = {
   /** It breaks every so many px, swinging up to `swingPx` each side. */
   stepPx: atDensity(9),
   swingPx: atDensity(7),
-  /** Chance of a branch at each break, and how many breaks it lasts. */
+  /** Chance of a branch at each break; it lasts 2 or 3 breaks, thin and wilder than the trunk. */
   branchChance: 0.16,
-  branchSteps: 5,
-  /** Where it lands: shares of the view, to the sides so it never covers the farmer in the middle. */
-  landFromCentre: { min: 0.16, max: 0.42 },
-  landDown: { min: 0.3, max: 0.55 },
+  branchSteps: { min: 2, max: 3 },
+  branchPx: 1,
+  /** The low flat glow where it meets the ground. */
+  footWidthPx: atDensity(7),
+  footHeightPx: atDensity(3),
+  /** Where it may land: shares of the view from its middle and its top, on `tries` throws; none good = only the light. */
+  landAside: 0.44,
+  landDown: { min: 0.2, max: 0.85 },
+  tries: 60,
+  /** Open ground only: this far (tiles) from any piece's foot and from anybody. */
+  pieceTiles: 1.5,
+  peopleTiles: 4,
+  /** Pieces lower than this (tufts, twigs) do not count. */
+  lowPiecePx: atDensity(12),
+  /** The room a person takes, world px: no part of a bolt crosses it. */
+  personPx: { halfWidth: atDensity(24), height: atDensity(34) },
 } as const
 
 /** Fog at dawn: bands of the neblina strip lying low over the ground, gone by mid-morning. */

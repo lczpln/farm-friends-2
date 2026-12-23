@@ -5,7 +5,8 @@ import { CLOUD_LIGHT, CLOUD_SHADOWS, FOG, FROST, PUDDLES, RAIN_DROPS, type Weath
 import type { AmbientLife } from './AmbientLife'
 import { FogBands } from './FogBands'
 import type { GrassBends } from './GrassBends'
-import { Lightning } from './Lightning'
+import { Lightning, type StormPlace } from './Lightning'
+import type { Foot } from './lightningLook'
 import { pieceNameOf } from './pieceName'
 import { RainDrops } from './RainDrops'
 import type { SkyWatch } from './SkyWatch'
@@ -77,6 +78,7 @@ export class Weather {
   private readonly fog: FogBands
   private readonly lightning: Lightning
   private readonly sway: WindSway
+  private readonly place: StormPlace = { night: 0, people: [], indoors: false }
   private cloudDim = 0
   private drops = 0
   private lastRainAt: number | undefined
@@ -90,12 +92,12 @@ export class Weather {
     this.rain = new RainDrops(scene, parts.ground)
     this.onGround = new WeatherGround(scene, parts.ground, shadeCellsOf(parts.pieces))
     this.fog = new FogBands(scene)
-    this.lightning = new Lightning(scene, (distance) => this.flashHeard(distance))
+    this.lightning = new Lightning(scene, parts.ground, parts.pieces, (distance) => this.flashHeard(distance))
     this.sway = new WindSway(parts.pieces)
   }
 
-  /** Once a frame, after the light: `now` the server's time, `minute` the Brasília minute the light shows. */
-  update(deltaMs: number, now: number, minute: number): void {
+  /** Once a frame, after the light: `now` the server's time, `minute` the Brasília minute the light shows, `people` everybody's feet. */
+  update(deltaMs: number, now: number, minute: number, people: readonly Foot[]): void {
     const { sky, lighting, grass, ambient, scene } = this.parts
     const reading = sky.reading ?? CLEAR_SKY
     const morning = sky.debugMinute ?? minute
@@ -152,7 +154,10 @@ export class Weather {
     this.fog.update(fog, wind.x * fogDrift, wind.y * fogDrift, deltaMs)
     // A frost morning's cold air dims the golden motes too (critic r2: no warm specks over the rime).
     ambient.setClearAir(clearAirOf(Math.max(fog, frost), this.cloudDim))
-    this.lightning.update(storm, scene.time.now, deltaMs)
+    this.place.night = lighting.hour.lights
+    this.place.people = people
+    this.place.indoors = lighting.indoors
+    this.lightning.update(storm, scene.time.now, deltaMs, this.place)
   }
 
   /** `heard` runs on every lightning flash with its distance, 0 overhead to 1 far (its thunder, #309). */

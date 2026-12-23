@@ -636,7 +636,7 @@ export class VillageScene extends Phaser.Scene {
     this.remote.appendFeet(feet)
     this.npcs.appendFeet(feet)
     this.grass.update(feet)
-    this.weather.update(deltaMs, this.store.now(), this.lighting.hour.minute)
+    this.weather.update(deltaMs, this.store.now(), this.lighting.hour.minute, feet)
     this.lighting.update(this.store.now())
     this.ambient.update(this.lighting.hour)
     this.soundscape.updateHour(this.lighting.hour.minute)
