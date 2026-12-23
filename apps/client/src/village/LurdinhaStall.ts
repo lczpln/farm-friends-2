@@ -65,6 +65,7 @@ export class LurdinhaStall {
           })),
         ],
         nameOf: (entry) => cropOfSeed(entry.itemId)?.name,
+        cropOfSeed,
         dealOf: (entry) => ({ kind: 'price', qty: 1, unit: priceOf(entry.itemId) }),
         actionOf: (entry) => {
           const crop = cropOfSeed(entry.itemId)

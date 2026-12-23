@@ -1,4 +1,4 @@
-import { CHARACTER_NAME_MAX_LENGTH, type FriendList } from '@ff2/shared'
+import { CHARACTER_NAME_MAX_LENGTH, GIFT, type FriendList } from '@ff2/shared'
 import Phaser from 'phaser'
 import { SOUND } from '../../constants/audio'
 import { BUTTON_FONT_KEY } from '../../constants/entry'
@@ -20,6 +20,7 @@ import { friendLines, friendStops, personKey } from './friendLines'
 import { friendRefusalText as refusalText } from './friendRefusal'
 import { FriendLineView } from './FriendLineView'
 import { FriendPortraits } from './FriendPortraits'
+import { GiftQuotaRow } from './GiftQuotaRow'
 
 /** Plays a sound by its id (GameAudio). */
 type PlaySound = (id: string) => void
@@ -66,6 +67,9 @@ export class FriendsSheet {
   /** Asks for the list again while the sheet is open, so who is online stays true. */
   private refresher: Phaser.Time.TimerEvent | undefined
   private readonly portraits: FriendPortraits
+  private readonly quota: GiftQuotaRow
+  /** The gift units left as last shown: a change (a gift sent, midnight) lays the sheet out again. */
+  private shownLeft: number = GIFT.perSenderDay
   /** Where the list's window is on the screen, from the last layout. */
   private window = { left: 0, top: 0, width: 0, height: 0 }
 
@@ -79,10 +83,11 @@ export class FriendsSheet {
     private readonly onClosed: () => void,
     /** Presentear on a friend's line (#195): the scene opens the Bolsa to pick the gift. */
     private readonly onGift: (name: string) => void,
-    /** Whether a gift is left today: Presentear is faint when not (a tap still says why). */
-    private readonly canGift: () => boolean,
+    /** Item units that may still go today: with none, Presentear is faint (a tap still says why). */
+    private readonly giftsLeft: () => number,
   ) {
     this.portraits = new FriendPortraits(scene)
+    this.quota = new GiftQuotaRow(scene)
     this.sheet = new WoodSheet(scene, {
       layers: MENU_LAYER,
       frameKey: FRIENDS_SCENE.frame,
@@ -173,6 +178,7 @@ export class FriendsSheet {
   open(anchor: FriendsSheetAnchor): void {
     this.anchor = anchor
     this.scroll = 0
+    this.showQuota()
     this.showList(this.book.list, false)
     this.popLinesIn()
     this.field = new TextField(
@@ -232,7 +238,7 @@ export class FriendsSheet {
   /** Presentear: the sheet closes and the scene opens the Bolsa for the friend's gift. */
   private gift(name: string): void {
     if (!this.sheet.isOpen) return
-    if (!this.canGift()) return this.refused(GIFT_TEXT.noneLeft)
+    if (this.giftsLeft() <= 0) return this.refused(GIFT_TEXT.noneLeft)
     this.play(SOUND.tap)
     this.sheet.hide()
     this.onClosed()
@@ -367,7 +373,7 @@ export class FriendsSheet {
             accept: (name) => void this.answer(name, true),
             refuse: (name) => void this.answer(name, false),
             gift: (name) => this.gift(name),
-            canGift: () => this.canGift(),
+            canGift: () => this.giftsLeft() > 0,
             moved: () => (this.dirty = true),
           },
           this.portraits,
@@ -416,9 +422,20 @@ export class FriendsSheet {
     this.title.setVisible(visible)
     this.askButton.setVisible(visible)
     this.askWord.setVisible(visible)
+    this.quota.setVisible(visible)
+  }
+
+  private showQuota(): void {
+    this.shownLeft = this.giftsLeft()
+    this.quota.set(Math.max(0, GIFT.perSenderDay - this.shownLeft))
   }
 
   private relayoutIfMoved(): void {
+    if (this.sheet.isOpen && this.giftsLeft() !== this.shownLeft) {
+      this.showQuota()
+      this.quota.setVisible(true)
+      this.dirty = true
+    }
     if (!this.dirty) return
     this.dirty = false
     if (this.sheet.isOpen) this.sheet.layout()
@@ -488,7 +505,9 @@ export class FriendsSheet {
     const askMiddle = top + Math.round(FRIENDS_SHEET.askHeight / 2)
     this.askButton.setPosition(Math.round(right - this.askButton.width / 2), askMiddle).setAlpha(alpha)
     this.askWord.setPosition(this.askButton.x, this.askButton.y).setAlpha(alpha)
-    top += FRIENDS_SHEET.askHeight + FRIENDS_SHEET.listGap
+    top += FRIENDS_SHEET.askHeight
+    this.quota.place(left, width, top, alpha)
+    top += FRIENDS_SHEET.quota
 
     this.window = { left, top, width, height: FRIENDS_SHEET.window }
     const shown = this.sheet.isOpen || alpha > 0

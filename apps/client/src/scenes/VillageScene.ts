@@ -398,7 +398,6 @@ export class VillageScene extends Phaser.Scene {
         this.bubbles.close()
       },
       gift: (name) => this.gifts.start(name),
-      canGift: () => this.gifts.canGift(),
     })
     this.bag = new BagPanel(
       this,

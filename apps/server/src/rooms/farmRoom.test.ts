@@ -3397,7 +3397,7 @@ describe('friends', () => {
     expect(to.gifts.waiting).toHaveLength(1)
   })
 
-  it('moves a gift from one Bolsa to a mailbox at once, both screens told, five a day, friends only (#195)', async () => {
+  it('moves a gift from one Bolsa to a mailbox at once, both screens told, five units a day, friends only (#195, #645)', async () => {
     const ana = await newFarmer('Graça', 'Sítio da Graça')
     const bia = await newFarmer('Jurema', 'Sítio da Jurema')
     const outsider = await newFarmer('Odete', 'Sítio da Odete')
@@ -3425,29 +3425,29 @@ describe('friends', () => {
     const graçaDocs = inbox<DocMessage>(graçaVillage, FARM_MSG.doc)
     await graçaDocs.next()
 
-    expect(await gift(ana.cookie, ' jurema ', 5)).toEqual([200, { name: 'Jurema', giftsLeft: 4 }])
+    expect(await gift(ana.cookie, ' jurema ', 3)).toEqual([200, { name: 'Jurema', giftsLeft: 2 }])
     expect(await notices.next()).toEqual({ name: 'Graça' })
     const delivery = (await juremaDocs.next()).doc
-    expect(delivery.inventory).not.toContainEqual({ itemId: 'tomate', quality: 2, qty: 5 })
+    expect(delivery.inventory).not.toContainEqual({ itemId: 'tomate', quality: 2, qty: 9 })
     expect(delivery.gifts.waiting[0]).toMatchObject({
       fromName: 'Graça',
       itemId: 'tomate',
       quality: 2,
-      qty: 5,
+      qty: 3,
       toldAt: expect.any(Number),
     })
-    expect((await graçaDocs.next()).doc.inventory).toContainEqual({ itemId: 'tomate', quality: 2, qty: 4 })
+    expect((await graçaDocs.next()).doc.inventory).toContainEqual({ itemId: 'tomate', quality: 2, qty: 6 })
 
     // More than the stack holds, another star or nothing at all takes nothing.
-    expect(await gift(ana.cookie, 'Jurema', 5)).toEqual([409, { error: 'nao-tem' }])
+    expect(await gift(ana.cookie, 'Jurema', 7)).toEqual([409, { error: 'nao-tem' }])
     expect(await gift(ana.cookie, 'Jurema', 1, 'tomate', 0)).toEqual([409, { error: 'nao-tem' }])
     expect(await gift(ana.cookie, 'Jurema', 0)).toEqual([400, { error: 'quantidade' }])
-    // Five a day: four more single tomatoes, then the cap.
-    for (let left = 3; left >= 0; left--)
-      expect(await gift(ana.cookie, 'Jurema', 1)).toEqual([200, { name: 'Jurema', giftsLeft: left }])
-    store.getPlayer(ana.id)!.inventory.push({ itemId: 'tomate', quality: 2, qty: 1 })
+    // Five units a day: more than the two left is refused whole, and two at once take the rest.
+    expect(await gift(ana.cookie, 'Jurema', 3)).toEqual([409, { error: 'limite-do-dia' }])
+    expect(await gift(ana.cookie, 'Jurema', 2)).toEqual([200, { name: 'Jurema', giftsLeft: 0 }])
     expect(await gift(ana.cookie, 'Jurema', 1)).toEqual([409, { error: 'limite-do-dia' }])
-    expect(store.getPlayer(bia.id)!.gifts.waiting.map((g) => g.qty)).toEqual([5, 1, 1, 1, 1])
+    expect(store.getPlayer(ana.id)!.inventory).toContainEqual({ itemId: 'tomate', quality: 2, qty: 4 })
+    expect(store.getPlayer(bia.id)!.gifts.waiting.map((g) => g.qty)).toEqual([3, 2])
 
     await juremaFarm.leave()
     await graçaVillage.leave()

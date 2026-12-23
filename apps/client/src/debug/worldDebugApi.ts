@@ -29,6 +29,8 @@ export interface WorldDebugApi {
   bubblesOnPage(): ScreenPoint[]
   /** What each open bubble does. */
   bubbleActions(): string[]
+  /** What each open bubble says it does where a number stands for it (a cart floor, #649). */
+  bubbleLabels(): (string | undefined)[]
   /** The names of the other players drawn on this map. */
   otherPlayers(): string[]
   /** The village's people drawn now (name and where they stand, tiles); none off the village. */
@@ -61,6 +63,8 @@ export interface WorldDebugApi {
   bagActionLabel(): string | null
   bagActionOnPage(): ScreenPoint | null
   bagQuickOnPage(): ScreenPoint | null
+  /** Where the selected seed's "i" is on the page (#648); null without a seed card. */
+  bagInfoOnPage(): ScreenPoint | null
   bagQuantityOnPage(part: 'minus' | 'value' | 'plus'): ScreenPoint | null
   bagPageOnPage(dir: -1 | 1): ScreenPoint | null
   bagQuantity(): number
@@ -171,6 +175,7 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     },
     bubblesOnPage: () => bubbles.bubbleCentres().map((centre) => worldToPage(game, scene, centre.x, centre.y)),
     bubbleActions: () => bubbles.shownOptions().map((option) => option.action),
+    bubbleLabels: () => bubbles.shownOptions().map((option) => option.label),
     otherPlayers: () => source.otherPlayers?.() ?? [],
     npcs: () => source.npcs?.() ?? [],
     lighting: () => source.lighting?.(),
@@ -194,6 +199,10 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     bagActionLabel: () => source.bagPanel?.actionLabel() ?? null,
     bagActionOnPage: () => {
       const p = source.bagPanel?.actionCentre()
+      return p ? screenToPage(game, p) : null
+    },
+    bagInfoOnPage: () => {
+      const p = source.bagPanel?.infoCentre()
       return p ? screenToPage(game, p) : null
     },
     bagQuickOnPage: () => {

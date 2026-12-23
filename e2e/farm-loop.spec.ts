@@ -101,7 +101,7 @@ test('by the gate: the shipping box opens its panel, the Bolsa has one tab, the 
   expect(carried.filter((e) => e.itemId === 'ferramenta-vara').map((e) => e.qty)).toEqual([1])
   expect(carried[0]?.itemId).toBe('semente-rabanete')
   await page.mouse.click(bagButton.x, bagButton.y)
-  await page.waitForFunction(() => window.__ff2!.bagTab() === -1)
+  await page.waitForFunction(() => window.__ff2!.bagGone())
 
   // Tia Lurdinha's crate (#135): selecting the same seed twice must not buy it.
   const start = await api(page, () => window.__ff2!.player())

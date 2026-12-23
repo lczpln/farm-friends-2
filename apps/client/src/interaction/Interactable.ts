@@ -47,7 +47,16 @@ export interface BubbleOption {
   risky?: boolean
   /** The floor a cart bubble rides to (#184). */
   stop?: number
+  /** Drawn as a wide row of a list, its icon beside this text, instead of a disc (#649). */
+  rowText?: string
+  /** What the bubble does, in words, where its picture alone does not say it (scripted checks). */
+  label?: string
+  /** A tap leaves the bubbles open, so this one can turn into a list (`morph`, #649). */
+  opensList?: boolean
 }
+
+/** How bubbles are laid out: the usual arc, or a list of rows (#649). */
+export type BubbleArrangement = 'arc' | 'list'
 
 /** A line under a bubble, on a parchment tag: a price with a coin, or a plain text. */
 export interface BubbleCaption {

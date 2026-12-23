@@ -406,7 +406,7 @@ export const VILLAGE = {
   theftLimits: (thief: number, victim: number, level: number): string =>
     `Cada um pega até ${thief} vezes por dia e sofre até ${victim}. O dono e a visita precisam estar no nível ${level} ou acima.`,
   gifts: (perDay: number): string =>
-    `Presentes pra amigos: até ${perDay} por dia. O presente espera no correio até você abrir. Se a Bolsa estiver cheia, libere espaço e tente de novo.`,
+    `Presentes pra amigos: até ${perDay} itens por dia, somando todos os amigos. O presente espera no correio até você abrir. Se a Bolsa estiver cheia, libere espaço e tente de novo.`,
   whoTitle: 'Quem é quem',
   whoHead: ['Quem', 'O que faz'],
   daniloName: 'Danilo',
