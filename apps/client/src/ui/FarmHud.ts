@@ -40,6 +40,7 @@ import { LevelMedal, type RingFill } from './hud/LevelMedal'
 import type { Toast } from './kit/Toast'
 import { GameMenu } from './menu/GameMenu'
 import { WeatherPanel } from './weather/WeatherPanel'
+import { WikiDrawer } from './wiki/WikiDrawer'
 import { weatherKindOf } from '../world/weatherLook'
 
 /** The sky the HUD shows (a scene's SkyWatch): the reading of now and, on the own farm, the instruments' gauges. */
@@ -96,6 +97,7 @@ export class FarmHud {
   }
   private readonly menu: GameMenu
   private readonly friends: FriendsSheet
+  private readonly wiki: WikiDrawer
   private readonly play: (id: string, semitones?: number) => void
   private catchUp?: Phaser.Time.TimerEvent
   /** The map is in: a new rested bonus grows in at once instead of waiting for `arrived`. */
@@ -134,7 +136,13 @@ export class FarmHud {
       (id, semitones) => options.play(id, semitones),
       (open) => this.medal.setRaised(open),
       () => this.openFriends(),
+      () => this.openWiki(),
       () => this.store.doc,
+    )
+    this.wiki = new WikiDrawer(
+      scene,
+      () => this.bottom,
+      (id) => options.play(id),
     )
     this.theftTag = new TheftTag(scene, () => this.toggleThefts(options))
     this.theftPanel = new TheftPanel(
@@ -232,14 +240,15 @@ export class FarmHud {
     this.guests.push(guest)
   }
 
-  /** The menu, the friends sheet in its place or the weather panel is open. */
+  /** The menu, the friends sheet or the wiki in its place, or the weather panel is open. */
   get isMenuOpen(): boolean {
-    return this.menu.isOpen || this.friends.isOpen || this.weather.isOpen || this.theftPanel.isOpen
+    return this.menu.isOpen || this.friends.isOpen || this.wiki.isOpen || this.weather.isOpen || this.theftPanel.isOpen
   }
 
   closeMenu(): void {
     this.menu.close()
     this.friends.close()
+    this.wiki.close()
     this.weather.close()
     this.theftPanel.close()
   }
@@ -250,11 +259,12 @@ export class FarmHud {
   }
 
   /**
-   * Scripted checks tap the medal and the menu's Amigos row to open the friends sheet.
+   * Scripted checks tap the medal and the menu's Amigos row to open the friends sheet, the Wiki row to open the wiki.
    * Null while the piece is not there to tap (a sheet still moving).
    */
-  menuPoint(which: 'medal' | 'friendsRow' | 'clock'): { x: number; y: number } | null {
+  menuPoint(which: 'medal' | 'friendsRow' | 'wikiRow' | 'clock'): { x: number; y: number } | null {
     if (which === 'clock') return this.clock.centre()
+    if (which === 'wikiRow') return this.menu.wikiRowCentre()
     return which === 'medal' ? this.medal.centre() : this.menu.friendsRowCentre()
   }
 
@@ -369,6 +379,13 @@ export class FarmHud {
   private openFriends(): void {
     this.menu.slideAway()
     this.friends.open(this.menu.placeNow())
+  }
+
+  /** The Wiki row: the menu slides out and the wiki's drawer rises over everything. Closing it is back in the game. */
+  private openWiki(): void {
+    this.menu.slideAway()
+    this.medal.setRaised(false)
+    this.wiki.open()
   }
 
   /** XP landed in the ring: the medal swells and the ring fills to the XP the farmer has now. */

@@ -77,7 +77,7 @@ it was drawn by the same artist as that house.
   (Node, Fastify, Better Auth Google-only, Drizzle/Postgres, in-memory GameStore flushed every 5 s) is M3 groundwork:
   docs/plan/database.md. One deploy: Fastify also serves the site at `/` and the game at `/jogar/`
   (`pnpm build:deploy`, `pnpm start`). Colyseus rooms come in M3.
-- Commands: `pnpm dev` (client + the game server on an in-memory PGlite with dev login; the game is online only),
+- Commands: `pnpm dev` (client + the game server on an in-memory PGlite with dev login + the site on 5174 for the wiki in the game; the game is online only),
   `pnpm test` (Vitest), `pnpm e2e` (Playwright smoke, desktop + phone), `pnpm perf` (scripted
   perf walk), `pnpm lint` / `pnpm lint:fix`, `pnpm typecheck`, `pnpm check:maps`. CI runs all of them.
 - Art reaches the game only through `pnpm art:export` (runs atelier's export, copies `export/phaser/` to
@@ -300,6 +300,13 @@ it was drawn by the same artist as that house.
 - Landing site: `apps/site` (static Vite page, `pnpm site`, `pnpm site:build`), pictures copied by `pnpm art:export`
   into `apps/site/public/arte/`; biome texts come from `@ff2/shared` like the game's.
 - Game wiki (`apps/site`, `/wiki`, `pnpm site`): shows the game's data straight from `@ff2/shared`. Any PR that changes game data or a game system keeps `/wiki` right: numbers come from the shared modules (never typed in `apps/site`; `wiki.test.ts` fails on a numeric literal outside `src/wiki/constants.ts`), and any wiki text that is not from the code (`apps/site/src/wiki/texts.ts`: intros, villager roles, what a piece does) is updated in the same PR. A new system with an unlock Nível also adds its chips to the level timeline (`model/timeline.ts`). Structure: `model/` pure data from shared (tested), `views/` DOM builders, `search.ts`, `page.ts` lists the sections. Home and wiki share `base.css`/`scene.css`, the hen and the bitmap text.
+- Wiki inside the game (Lucas 2026-12-23): the menu's Wiki row opens the same `/wiki/` page in `ui/wiki/WikiDrawer`, a wood drawer that
+  rises from the bottom. It is the one part of the game's screen that is web elements over the canvas, because the page is
+  one; its title and icons are still painted from the game's own fonts and atlas (`ui/kit/domPictures`). The iframe exists only while it is open. Framed by the
+  game, the page wears `no-jogo` (`apps/site/src/wiki/inGame.ts` + `inGame.css`): no header, footer or link that leaves the
+  wiki, so a new link out of it must be hidden there too. The two talk by `WIKI_MESSAGE` (shared `constants/wiki.ts`): ready, and
+  close when Esc or Android's Back has nothing left to clear. While it is open the game must not take the lost focus
+  for a hidden page (`view/awakeBehindPage`).
 - Farm loop (M2): rules live in `packages/shared` (`items/` crop ladder, `energy/`, `progress/` Nível, `quality/`,
   `inventory/`, `time/` fixed UTC-3, `farming/plots.ts` check*/action pairs on the `PlayerDoc`). Growth is derived from
   timestamps: a crop grows only while `wetUntil` is ahead (dry pauses), `settleGrowth` before changing water, and the
@@ -421,7 +428,7 @@ it was drawn by the same artist as that house.
   from the balance to the cell, then the item to the Bolsa. A sale reverses that route. The sound, pulses and signed
   amount follow the payment. Reduced motion keeps the amount and sound.
 - A tap on the Nível medal drops the menu (`ui/menu/GameMenu`, Lucas 2026-12-11) from it: the player's card (name,
-  farm, Nível, XP) and the sound (speaker on/off, Música/Ambiente/Efeitos volumes in 5 segments). Both sheets share
+  farm, Nível, XP), then a row each for Amigos, Ferramentas, Álbum de pesca, Wiki and Configurações: the sound (speaker on/off, Música/Ambiente/Efeitos/Voz volumes in 5 segments), the voice chat and "Sair da conta". Both sheets share
   `ui/kit/WoodSheet`. Sound settings (`state/SoundPrefs`, `audio/soundSettings`) are the one thing kept in the browser
   (localStorage, Lucas 2026-12-11); GameAudio.busVolume applies them, also to loops already playing.
 - Bubbles (Lucas, 2026-12-10): they spring up in place one after another, the chosen one bursts into paper specks,

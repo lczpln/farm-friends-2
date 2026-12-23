@@ -1,4 +1,5 @@
 import { GUIDE, SECTION } from './constants'
+import { IN_GAME } from './inGame'
 import { PAGE } from './texts'
 
 /** Keep the compact drawer attached to the sticky toolbar without forcing a page scroll. */
@@ -91,7 +92,8 @@ export function bindNavigation(sections: HTMLElement[], input: HTMLInputElement)
     link.onclick = (e) => {
       if (e.altKey || e.ctrlKey || e.shiftKey || e.metaKey) return
       e.preventDefault()
-      if (location.hash !== link.hash) history.pushState(null, '', link.hash)
+      // Inside the game Back leaves the wiki; it never walks through the subjects read.
+      if (location.hash !== link.hash) history[IN_GAME ? 'replaceState' : 'pushState'](null, '', link.hash)
       arrive(e.detail === 0)
     }
   addEventListener('hashchange', () => arrive())
