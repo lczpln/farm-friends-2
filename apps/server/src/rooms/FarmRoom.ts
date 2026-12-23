@@ -311,7 +311,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.refreshCollision()
     this.refreshPlots()
 
-    this.voice = openRoomVoice(this, this.state.farmers, () => this.deps.now())
+    this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.onMessage(FARM_MSG.beginEdit, (client) => {
       if (!this.isCurrentOwner(client) || this.state.arrumando) return
       if (this.hasVisitor()) client.send(FARM_MSG.editDenied, {})

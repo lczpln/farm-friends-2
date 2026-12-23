@@ -57,7 +57,7 @@ export abstract class ForestRoom extends Room<{ state: InstanceType<typeof Fores
     this.hill = forestOf(this.deps)
     this.sync()
     this.clock.setInterval(() => this.sync(), 1000)
-    this.voice = openRoomVoice(this, this.state.farmers, () => this.deps.now())
+    this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(FOREST_MSG.work, (client, message) => this.work(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))

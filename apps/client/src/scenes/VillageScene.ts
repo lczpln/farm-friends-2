@@ -137,6 +137,7 @@ import { ClosedHomes } from '../village/ClosedHomes'
 import { DEBUG_LIGHT_MINUTE, DEBUG_SKY } from '../debug/debugFlags'
 import { SkyWatch } from '../world/SkyWatch'
 import { Weather } from '../world/Weather'
+import { SceneVoice } from '../voice/SceneVoice'
 
 /** What the room said on joining: the player's own doc and where they stand. */
 interface Arrival {
@@ -161,6 +162,7 @@ export class VillageScene extends Phaser.Scene {
   private walker: WorldWalker | undefined
   private reporter!: PositionReporter
   private remote!: RemoteFarmers
+  private voice!: SceneVoice
   private interactions!: Interactions
   private bubbles!: ActionBubbles
   private pan!: CameraPan
@@ -414,6 +416,14 @@ export class VillageScene extends Phaser.Scene {
       (id) => this.audio.play(id),
     )
     this.toast = new Toast(this)
+    this.voice = new SceneVoice(this, {
+      room,
+      farmers: this.remote,
+      hud: this.hud,
+      bag: this.bag,
+      toast: this.toast,
+      audio: this.audio,
+    })
     listenForFriends(
       this,
       room,
@@ -530,7 +540,7 @@ export class VillageScene extends Phaser.Scene {
     this.farmerPin = new FarmerPin(
       this,
       this.player.sprite,
-      () => ({ top: this.hud.bottom, bottom: this.bag.buttonTop }),
+      () => ({ top: this.hud.bottom, bottom: this.voice.top }),
       () => {
         this.audio.play(SOUND.tap)
         walker.recentre()
@@ -607,6 +617,7 @@ export class VillageScene extends Phaser.Scene {
     this.farmerPin.update(this.time.now)
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.remote.update()
+    this.voice.update(performance.now(), deltaMs)
     this.tagContext.player = this.player.position
     this.tagContext.talking = this.talk.speaking
     this.tagContext.bubblesOpen = this.bubbles.isOpen

@@ -159,6 +159,7 @@ import { worldBoundsOf, type WorldBounds } from '../world/worldBounds'
 import type { FarmSceneData } from './entry/entryScreen'
 import type { WildStagesView } from '../farm/FarmWilds'
 import { releaseEntryArt } from './gameAssets'
+import { SceneVoice } from '../voice/SceneVoice'
 
 /**
  * The player's farm: ground, pieces, crops, the walking farmer and their work, the HUD and the bag. Plays through a
@@ -190,6 +191,7 @@ export class FarmScene extends Phaser.Scene {
   private readonly grassFeet: Vec2[] = []
   private decorations?: FarmDecorations
   private remoteFarmers: RemoteFarmers | undefined
+  private voice: SceneVoice | undefined
   /** Friends taking from ripe plots (#191), on the farm room only. */
   private thefts: FarmThefts | undefined
   /** Danilo's midnight round, his lines and his note (on the farm room only). */
@@ -272,6 +274,7 @@ export class FarmScene extends Phaser.Scene {
     this.room = undefined
     this.decorations = undefined
     this.remoteFarmers = undefined
+    this.voice = undefined
     this.thefts = undefined
     this.danilo = undefined
     this.smeltDelivery = undefined
@@ -555,6 +558,10 @@ export class FarmScene extends Phaser.Scene {
       restart: () => this.onConnectionLost(),
       garden: () => this.gardenGate,
     })
+    const { hud, bag, toast, audio } = this.ui
+    if (this.room && this.remoteFarmers) {
+      this.voice = new SceneVoice(this, { room: this.room, farmers: this.remoteFarmers, hud, bag, toast, audio })
+    }
     this.clearing = new FarmClearing({
       fence: () => this.gardenGate?.footprints() ?? [],
       bridgeOpen: () => isBridgeOpen(this.repairsNow().levels),
@@ -799,7 +806,10 @@ export class FarmScene extends Phaser.Scene {
     this.farmerPin = new FarmerPin(
       this,
       this.player.sprite,
-      () => ({ top: this.ui.hud.bottom, bottom: Math.min(this.ui.bag.buttonTop, this.ui.chip.top ?? Infinity) }),
+      () => ({
+        top: this.ui.hud.bottom,
+        bottom: Math.min(this.voice?.top ?? this.ui.bag.buttonTop, this.ui.chip.top ?? Infinity),
+      }),
       () => {
         this.ui.audio.play(SOUND.tap)
         this.walker.recentre()
@@ -1376,6 +1386,7 @@ export class FarmScene extends Phaser.Scene {
     session: this.session,
     connection: this.connection,
     remoteFarmers: this.remoteFarmers,
+    voice: this.voice,
     plots: this.plots,
     crops: this.crops,
     player: this.player,
@@ -1452,6 +1463,7 @@ export class FarmScene extends Phaser.Scene {
     if (!this.interior?.busy)
       this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update(performance.now(), this.mover?.building, this.interior?.visitorView)
+    this.voice?.update(performance.now(), deltaMs)
     this.decorations?.update(deltaMs, this.store.now(), this.currentArea !== MAP_ID.farm, !!this.mover?.active)
     this.thefts?.update()
     this.showThefts()

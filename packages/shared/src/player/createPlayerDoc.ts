@@ -69,6 +69,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
       robbed: [],
     },
     story: { chapter: START_STORY_CHAPTER, seen: [] },
+    voiceMutes: [],
     mailbox: [],
     pendingLetters: [],
     mine: { day: 0, hits: {}, floor: 1, deepest: 1 },

@@ -35,3 +35,6 @@ export const VOICE_SIGNAL_LIMITS = {
   /** Highest media line a candidate may name (one audio track uses line 0). */
   sdpMLineIndex: 8,
 } as const
+
+/** How many players one player may keep muted (their doc holds the list). */
+export const VOICE_MUTES_MAX = 200

@@ -22,6 +22,7 @@ import { keepLoopFocused } from './view/loopFocus'
 import { computeViewport } from './view/viewport'
 import { keepAudioRunning } from './audio/audioResume'
 import { keepMediaChannel } from './audio/mediaUnlock'
+import { VoiceChat } from './voice/VoiceChat'
 import { SILENT_CLIP_URL } from './constants/mediaUnlock'
 import { SoundPrefs } from './state/SoundPrefs'
 
@@ -67,7 +68,8 @@ guardContextLoss(game.canvas)
 keepLoopFocused(game)
 if (game.sound instanceof Phaser.Sound.WebAudioSoundManager) {
   keepAudioRunning(game.sound.context)
-  keepMediaChannel(SoundPrefs.of(game), versionedUrl(SILENT_CLIP_URL, versions))
+  const channel = keepMediaChannel(SoundPrefs.of(game), versionedUrl(SILENT_CLIP_URL, versions))
+  VoiceChat.install(game, game.sound.context, channel)
 }
 exposeEntryDebugApi(game)
 

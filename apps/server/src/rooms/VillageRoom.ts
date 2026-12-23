@@ -169,7 +169,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
       session.landmarksReady = true
       this.sendRestorations(client)
     })
-    this.voice = openRoomVoice(this, this.state.farmers, () => this.deps.now())
+    this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.setSimulationInterval(() => this.tickNpcs(), NPC_TICK_MS)
     this.onMessage(VILLAGE_MSG.talk, (client, message) => this.onTalk(client, message))
     this.onMessage(VILLAGE_MSG.orderFishingGear, (client, message) => this.onFishingGear(client, message, 'order'))

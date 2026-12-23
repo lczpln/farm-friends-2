@@ -1,0 +1,96 @@
+import { atDensity, SECOND_MS } from '@ff2/shared'
+import { SOUND } from './audio'
+
+/**
+ * Proximity voice on the player's device (#661, #663). Distances are shared with the server (`VOICE_DISTANCE`).
+ * Cloudflare's free STUN server (Lucas 2026-12-23) only tells a browser its own public address; no voice passes there.
+ */
+export const VOICE_ICE_SERVERS: RTCIceServer[] = [{ urls: 'stun:stun.cloudflare.com:3478' }]
+
+/** What the microphone asks of the browser: the game's own sound must not come back through it. */
+export const MIC_CONSTRAINTS: MediaStreamConstraints = {
+  audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+}
+
+/** Connection setup leaves one message at a time this often, under the server's VOICE_SIGNAL_LIMITS.perSecond. */
+export const VOICE_SIGNAL_EVERY_MS = 100
+
+/** How a voice sounds from afar (#663), to be tuned by ear. */
+export const VOICE_SOUND = {
+  /** Volume left at VOICE_DISTANCE.whisperTiles: "um cochicho bem baixinho". */
+  whisperVolume: 0.12,
+  /** The high notes a voice keeps, up close and at the edge of hearing (Hz): far voices sound muffled. */
+  clearHz: 16_000,
+  farHz: 1_800,
+  /** A voice this far to the side on the screen's axis is as far left or right as it goes. */
+  panTiles: 8,
+  /** Never all the way to one ear. */
+  maxPan: 0.7,
+  /** Volume, tone and side slide to a new value over about this long (seconds), so steps never click. */
+  slideSeconds: 0.12,
+} as const
+
+/** When a nearby player counts as speaking. */
+export const VOICE_SPEAKING = {
+  /** Loudness (RMS, 0-1) that lights the name chip. */
+  level: 0.015,
+  /** Kept lit over the short silences between words. */
+  holdMs: 400,
+  samples: 512,
+} as const
+
+/** The music while someone near speaks (Lucas 2026-12-23: it dips a little). */
+export const VOICE_MUSIC_DIP = {
+  share: 0.5,
+  /** Share of the music's volume it moves per second. */
+  perSecond: 1.5,
+  /** Whispers from this far or farther leave the music alone (volume of the voice). */
+  fromVolume: 0.25,
+} as const
+
+/** The microphone button over the Bolsa (Lucas 2026-12-23): paper with a crossed mic when muted, lime when open. */
+export const MIC_BUTTON = {
+  gapAboveBag: atDensity(4),
+  /** Its touch reaches past the disc. */
+  touch: atDensity(24),
+  muted: {
+    key: 'disco-voz-mudo',
+    size: atDensity(20),
+    rimWidth: 1,
+    colours: { fill: 0xfdd6b0, light: 0xffe2c7, rim: 0x30140f },
+    bounce: { scale: 2, ms: 260 },
+  },
+  open: {
+    key: 'disco-voz-aberto',
+    size: atDensity(20),
+    rimWidth: 1,
+    colours: { fill: 0xc2e04c, light: 0xe6f7a0, rim: 0x30140f },
+    bounce: { scale: 2, ms: 260 },
+  },
+  /** Waiting for the browser's permission. */
+  waitingAlpha: 0.6,
+} as const
+
+/** The mic's place on a name chip: kept free on every chip while voice is on, so a name never jumps. */
+export const CHIP_MIC = {
+  width: 9,
+  gap: atDensity(2),
+  /** A name is a small target: its touch reaches this far past the chip. */
+  touchPad: atDensity(4),
+  /** A press that moved this far is a drag of the map, not a tap on the name. */
+  dragPx: 10,
+} as const
+
+export const VOICE_SOUND_ID = { on: SOUND.confirm, off: SOUND.tap, denied: SOUND.denied } as const
+
+/** The voice's words (pt-BR). */
+export const VOICE_TEXT = {
+  denied: 'Libere o microfone no navegador e toque de novo',
+  unsupported: 'Este aparelho não consegue usar a voz',
+  noConnection: (name: string) => `A voz não conectou com ${name}. Ligue o microfone de novo para tentar`,
+  muted: (name: string) => `Você não ouve mais ${name}`,
+  unmuted: (name: string) => `Você voltou a ouvir ${name}`,
+} as const
+
+/** A direct connection that has not opened by then counts as failed. */
+export const VOICE_CONNECT_TIMEOUT_MS = 20 * SECOND_MS

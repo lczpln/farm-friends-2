@@ -1,4 +1,5 @@
 import { VOICE_SIGNAL_LIMITS } from '../constants/voice'
+import type { PlayerId } from '../player/PlayerDoc'
 
 /**
  * Proximity voice (#660), the same messages in every room where players meet. The server only introduces two players
@@ -14,10 +15,24 @@ export const VOICE_MSG = {
   parted: 'voice-parted',
   /** client -> server -> the pair's other client: connection setup (`VoiceSignal`). */
   signal: 'voice-signal',
+  /** client -> server: hear this player or not (`VoiceMuteRequest`), kept in the asker's doc. */
+  mute: 'voice-mute',
+  /** server -> client: everyone this player muted (`VoiceMutesMessage`), when voice turns on and after each change. */
+  mutes: 'voice-mutes',
 } as const
 
 export interface VoiceSetRequest {
   on: boolean
+}
+
+export interface VoiceMuteRequest {
+  /** The other player's seat (their key in the room's `farmers`). */
+  sessionId: string
+  muted: boolean
+}
+
+export interface VoiceMutesMessage {
+  players: PlayerId[]
 }
 
 export interface VoicePairedMessage {

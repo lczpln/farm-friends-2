@@ -1,16 +1,20 @@
 import { THEFT_CYCLE, type TheftGesture } from '../constants/theft'
 import { facingOfTileDelta, isFacing, tileToWorld, vec2, type FarmerView, type Facing, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
+import { Geom } from 'phaser'
 import type { Room } from '@colyseus/sdk'
 import { CHARACTER_CYCLE, type CharacterCycle } from '../constants/character'
 import { DEPTH } from '../constants/depth'
 import { REMOTE_DELAY_MS } from '../constants/net'
 import { HUD_FONT_KEY } from '../constants/entry'
+import { CHIP_MUTED, CHIP_SPEAKING } from '../constants/micPictures'
+import { CHIP_MIC } from '../constants/voice'
 import { NAME_CHIP } from '../constants/worldFeel'
 import { FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
 import { FigureShadow } from '../entities/FigureShadow'
 import { Paperdoll, type DollPoint } from '../entities/Paperdoll'
 import { placeWhole } from '../ui/entryText'
+import { ensurePixelTexture } from '../ui/kit/pixelTexture'
 import { depthOfFoot } from '../world/depth'
 import type { FigureComings } from './FigureComings'
 import { parseLook } from './parseLook'
@@ -29,6 +33,9 @@ interface Sample {
   x: number
   y: number
 }
+
+/** What a name chip says about a player's voice (#662); `off` keeps no room for the microphone. */
+export type VoiceMark = 'off' | 'quiet' | 'speaking' | 'muted'
 
 /** What a figure in a room's state carries to be drawn: a player (FarmerView) or a village NPC (NpcView). */
 export type FigureView = Pick<FarmerView, 'name' | 'look' | 'x' | 'y' | 'facing'>
@@ -52,9 +59,12 @@ export class RemoteFigure {
   /** The chip is on (an arriving player's shows once they stand there) and not quieted by the scene. */
   private named = true
   private quiet = false
+  /** The microphone on the chip, made when voice first turns on. */
+  private mic: Phaser.GameObjects.Image | undefined
+  private voiceMark: VoiceMark = 'off'
 
   constructor(
-    scene: Phaser.Scene,
+    private readonly scene: Phaser.Scene,
     view: FigureView,
     now: number,
     private pose?: CharacterCycle,
@@ -146,8 +156,7 @@ export class RemoteFigure {
       : (abovePreview ? DEPTH.farmerGhost : 0) + depthOfFoot(this.world.y)
     if (sprite.depth !== depth) sprite.setDepth(depth)
     this.shadow.follow()
-    placeWhole(this.name, this.world.x, this.world.y - FARMER_HEAD_ABOVE_FOOT)
-    placeWhole(this.chip, this.world.x, this.world.y - FARMER_HEAD_ABOVE_FOOT + NAME_CHIP.padY)
+    this.placeName(this.world.x, this.world.y)
   }
 
   decorate(pose: CharacterCycle | undefined, at?: { x: number; y: number; depth: number }) {
@@ -157,10 +166,72 @@ export class RemoteFigure {
     if (at) {
       this.doll.sprite.setPosition(at.x, at.y).setDepth(at.depth)
       this.shadow.follow()
-      placeWhole(this.name, at.x, at.y - FARMER_HEAD_ABOVE_FOOT)
-      placeWhole(this.chip, at.x, at.y - FARMER_HEAD_ABOVE_FOOT + NAME_CHIP.padY)
+      this.placeName(at.x, at.y)
     }
   }
+  /** The chip over the head, the name moved right of the microphone's place while voice is on. */
+  private placeName(footX: number, footY: number): void {
+    const bottom = footY - FARMER_HEAD_ABOVE_FOOT
+    placeWhole(this.name, footX + this.micRoom / 2, bottom)
+    placeWhole(this.chip, footX, bottom + NAME_CHIP.padY)
+    this.placeMic()
+  }
+
+  private placeMic(): void {
+    if (!this.mic) return
+    const left = this.chip.x - this.chip.width / 2 + NAME_CHIP.padX
+    this.mic.setPosition(Math.round(left), Math.round(this.chip.y - (this.chip.height + this.mic.height) / 2))
+  }
+
+  /** The width kept free on the chip for the microphone. */
+  private get micRoom(): number {
+    return this.voiceMark === 'off' ? 0 : CHIP_MIC.width + CHIP_MIC.gap
+  }
+
+  /**
+   * Shows on the name chip whether this player speaks or is muted. While voice is on the chip keeps the microphone's
+   * place, so nothing jumps as they speak, and takes taps.
+   */
+  setVoiceMark(mark: VoiceMark, onTap: () => void): void {
+    if (mark === this.voiceMark) return
+    const roomChanged = (mark === 'off') !== (this.voiceMark === 'off')
+    this.voiceMark = mark
+    if (roomChanged) this.fitChip(onTap)
+    if (!this.mic) {
+      ensurePixelTexture(this.scene, CHIP_SPEAKING)
+      ensurePixelTexture(this.scene, CHIP_MUTED)
+      this.mic = this.scene.add.image(0, 0, CHIP_SPEAKING.key).setOrigin(0).setDepth(DEPTH.names)
+    }
+    this.mic.setTexture(mark === 'muted' ? CHIP_MUTED.key : CHIP_SPEAKING.key)
+    this.placeMic()
+    this.applyName()
+  }
+
+  /** What the chip says about this player's voice. */
+  get voice(): VoiceMark {
+    return this.voiceMark
+  }
+
+  private fitChip(onTap: () => void): void {
+    this.chip.setSize(this.name.width + NAME_CHIP.padX * 2 + this.micRoom, this.chip.height)
+    this.chip.off('pointerup').disableInteractive()
+    if (this.voiceMark === 'off') return
+    const pad = CHIP_MIC.touchPad
+    this.chip
+      .setInteractive(
+        new Geom.Rectangle(-pad, -pad, this.chip.width + pad * 2, this.chip.height + pad * 2),
+        (area: Phaser.Geom.Rectangle, x: number, y: number) => Geom.Rectangle.Contains(area, x, y),
+      )
+      .on('pointerup', (pointer: Phaser.Input.Pointer) => {
+        if (pointer.getDistance() < CHIP_MIC.dragPx) onTap()
+      })
+  }
+
+  /** Whether a game object is this figure's name chip while it takes taps. */
+  ownsName(gameObject: Phaser.GameObjects.GameObject): boolean {
+    return this.voiceMark !== 'off' && gameObject === this.chip
+  }
+
   strike() {
     this.doll.playOnce(CHARACTER_CYCLE.hammer, this.facing)
   }
@@ -177,6 +248,7 @@ export class RemoteFigure {
     this.shadow.destroy()
     this.name.destroy()
     this.chip.destroy()
+    this.mic?.destroy()
   }
 
   /** Freed (a tween still running on it must leave it alone). */
@@ -228,6 +300,7 @@ export class RemoteFigure {
     const visible = this.named && !this.quiet
     this.name.setVisible(visible)
     this.chip.setVisible(visible)
+    this.mic?.setVisible(visible && (this.voiceMark === 'speaking' || this.voiceMark === 'muted'))
   }
 
   /** Settles once the look is baked onto the sprite (its frame size is then real). */
@@ -248,6 +321,7 @@ export class RemoteFigure {
     const lift = chip.bottom - bounds.top
     this.name.y -= lift
     this.chip.y -= lift
+    this.placeMic()
   }
 
   /** Where the name chip is (world px). */
@@ -306,6 +380,11 @@ export class RemoteFarmers {
   }
   figureOf(id: string) {
     return this.farmers.get(id)
+  }
+
+  /** Everyone drawn, by their seat. */
+  get figures(): ReadonlyMap<string, RemoteFigure> {
+    return this.farmers
   }
 
   get count(): number {

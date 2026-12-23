@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto'
-import type { Room } from '@colyseus/core'
-import { VOICE_MSG, VOICE_PAIRING, type FarmerView } from '@ff2/shared'
+import type { Client, Room } from '@colyseus/core'
+import { setVoiceMute, VOICE_MSG, VOICE_PAIRING, type FarmerView, type VoiceMutesMessage } from '@ff2/shared'
 import type { SeatAuth } from '../rooms/FarmRoom'
 import { isRecord } from '../rooms/walking'
+import type { GameStore } from '../store/GameStore'
 import { VoicePairs } from './VoicePairs'
 
 /** What voice reads of a room's seat. */
@@ -14,14 +15,22 @@ interface VoiceSeat {
   replaced?: boolean
 }
 
-type Farmers = Map<string, Pick<FarmerView, 'area' | 'x' | 'y'>>
+type Farmers = Map<string, Pick<FarmerView, 'playerId' | 'area' | 'x' | 'y'>>
 
 /**
  * Proximity voice for a room where players meet (#660): call it in `onCreate`, and `left` on the answer when a seat
  * drops or leaves. Who hears whom follows the room's own positions, never what a client says.
  */
-export function openRoomVoice(room: Room, farmers: Farmers, now: () => number): VoicePairs {
+export function openRoomVoice(room: Room, farmers: Farmers, deps: { store: GameStore; now: () => number }): VoicePairs {
   const clientOf = (sessionId: string) => room.clients.getById(sessionId)
+  const docOf = (client: Client) => {
+    const seat = client.userData as VoiceSeat | undefined
+    return seat && !seat.replaced ? deps.store.getPlayer(seat.auth.playerId) : undefined
+  }
+  const sendMutes = (client: Client) => {
+    const doc = docOf(client)
+    if (doc) client.send(VOICE_MSG.mutes, { players: doc.voiceMutes } satisfies VoiceMutesMessage)
+  }
   const voice = new VoicePairs({
     placeOf: (sessionId) => {
       const seat = clientOf(sessionId)?.userData as VoiceSeat | undefined
@@ -30,11 +39,20 @@ export function openRoomVoice(room: Room, farmers: Farmers, now: () => number): 
       return { playerId: seat.auth.playerId, area: farmer.area ?? '', x: farmer.x, y: farmer.y }
     },
     send: (sessionId, type, message) => clientOf(sessionId)?.send(type, message),
-    now,
+    now: () => deps.now(),
     newPairId: randomUUID,
   })
   room.onMessage(VOICE_MSG.set, (client, message: unknown) => {
     if (isRecord(message) && typeof message.on === 'boolean') voice.set(client.sessionId, message.on)
+    if (isRecord(message) && message.on === true) sendMutes(client)
+  })
+  room.onMessage(VOICE_MSG.mute, (client, message: unknown) => {
+    const doc = docOf(client)
+    if (!doc || !isRecord(message) || typeof message.sessionId !== 'string' || typeof message.muted !== 'boolean')
+      return
+    const other = farmers.get(message.sessionId)
+    if (other && setVoiceMute(doc, other.playerId, message.muted)) deps.store.markPlayerDirty(doc.id)
+    sendMutes(client)
   })
   room.onMessage(VOICE_MSG.signal, (client, message: unknown) => voice.signal(client.sessionId, message))
   room.clock.setInterval(() => voice.update(), VOICE_PAIRING.checkMs)

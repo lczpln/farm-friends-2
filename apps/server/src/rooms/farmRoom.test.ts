@@ -26,6 +26,7 @@ import {
   type VoicePairedMessage,
   type VoicePartedMessage,
   type VoiceSignal,
+  type VoiceMutesMessage,
   PROTOCOL_HEADER,
   PROTOCOL_VERSION,
   doorCentre,
@@ -2493,6 +2494,12 @@ describe('proximity voice (#660)', () => {
         const offer = { pair: forIvo!.pair, description: { type: 'offer', sdp: 'v'.repeat(6_000) } }
         ivoRoom.send(VOICE_MSG.signal, offer)
         expect(await heard.next()).toEqual(offer)
+        const mutes = inbox<VoiceMutesMessage>(ivoRoom, VOICE_MSG.mutes)
+        for (const muted of [true, false]) {
+          ivoRoom.send(VOICE_MSG.mute, { sessionId: liaRoom.sessionId, muted })
+          expect(await mutes.next()).toEqual({ players: muted ? [lia.id] : [] })
+          expect(store.getPlayer(ivo.id)!.voiceMutes).toEqual(muted ? [lia.id] : [])
+        }
         await liaRoom.leave()
         expect(await parted.next()).toEqual({ pair: forIvo!.pair })
         await ivoRoom.leave()

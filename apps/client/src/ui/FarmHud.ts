@@ -42,6 +42,11 @@ import { WeatherPanel } from './weather/WeatherPanel'
 import { weatherKindOf } from '../world/weatherLook'
 
 /** The sky the HUD shows (a scene's SkyWatch): the reading of now and, on the own farm, the instruments' gauges. */
+/** A part another feature puts over the game. */
+export interface HudGuest {
+  owns: (gameObject: Phaser.GameObjects.GameObject) => boolean
+}
+
 export interface HudSky {
   readonly reading: SkyReading | undefined
   readonly gauges: WeatherGauges | undefined
@@ -96,6 +101,9 @@ export class FarmHud {
   private hasArrived = false
   /** A new rested bonus waits to grow in until the map is in. */
   private growPending = false
+
+  /** Parts of other features on the HUD's layer (the voice chat's microphone, #662). */
+  private readonly guests: HudGuest[] = []
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -203,8 +211,14 @@ export class FarmHud {
       this.theftTag.owns(gameObject) ||
       this.theftPanel.owns(gameObject) ||
       this.menu.owns(gameObject) ||
-      this.friends.owns(gameObject)
+      this.friends.owns(gameObject) ||
+      this.guests.some((guest) => guest.owns(gameObject))
     )
+  }
+
+  /** Taps on this part count as taps on the HUD, never on the ground. */
+  host(guest: HudGuest): void {
+    this.guests.push(guest)
   }
 
   /** The menu, the friends sheet in its place or the weather panel is open. */
