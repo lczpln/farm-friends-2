@@ -488,6 +488,8 @@ export class FarmScene extends Phaser.Scene {
     session.on('paid', (reis) => this.danilo?.paid(reis))
     session.on('answered', (command, outcome) => this.workFlow.answered(command, outcome))
     session.on('corrected', (position) => {
+      // The garden's fence is about to carry the farmer there: the hop shows it.
+      if (this.gardenGate?.movesFarmer) return
       this.work.clear()
       this.clearing?.stop()
       this.walker.putBack(position)
@@ -1477,7 +1479,7 @@ export class FarmScene extends Phaser.Scene {
     this.walker.update(deltaMs, paused || !!this.interior?.resting)
     this.interior?.update()
     this.farmerPin.update(this.time.now, this.gardenGate?.guidesView)
-    if (!this.interior?.busy)
+    if (!this.interior?.busy && !this.gardenGate?.movesFarmer)
       this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update(performance.now(), this.mover?.building, this.interior?.visitorView)
     this.voice?.update(performance.now(), deltaMs)

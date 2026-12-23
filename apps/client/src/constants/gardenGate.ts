@@ -59,7 +59,7 @@ export const GARDEN_GATE = {
   titleAtHeight: 0.25,
   /** A new Nível opened the next step (#140): the sign nods with the bubbles' sound, a little higher. */
   opened: { semitones: 3 },
-  /** A tap during the show hurries it: everything reaches its end in this long. */
+  /** A tap once the fence closed ends the show in this long; before that it does nothing, so the jump is always seen. */
   hurryMs: 150,
   /** Too few réis: the action bubble shakes (as any greyed bubble), the réis pill blinks red. */
   pillBlinks: 2,

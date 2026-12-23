@@ -113,8 +113,12 @@ export class GardenGate {
   private readonly timers: Phaser.Time.TimerEvent[] = []
   /** The garden size the show plays to, while one plays. */
   private showing: GardenSize | null = null
-  /** The farmer's landing while they hop out with the fence. */
-  private landing: Vec2 | null = null
+  /** The farmer's way out of the fence's new place, from the payment until they land. */
+  private hop: { from: Vec2; to: Vec2 } | null = null
+  /** The fence started to move: what lands on the sign from here on must not stop its jump. */
+  private fenceMoves = false
+  /** Every board of the show landed: only then may a tap end it, so the jump is always seen (Lucas 2026-12-23). */
+  private fenceClosed = false
   private beckonTimer: Phaser.Time.TimerEvent | undefined
   /** The sign beckons until it is first tapped (or a step is paid) in this visit. */
   private beckoning = true
@@ -141,7 +145,7 @@ export class GardenGate {
       },
     })
     parts.tappable.add(this.fence.signPiece, this.fence.sign)
-    // While the show plays, a tap anywhere hurries it (like the level-up show).
+    // Once the fence closed, a tap anywhere ends the show (like the level-up show).
     this.catcher = scene.add
       .zone(0, 0, scene.scale.width, scene.scale.height)
       .setOrigin(0, 0)
@@ -190,6 +194,14 @@ export class GardenGate {
   /** The farmer may not walk while the fence moves over them. */
   get busy(): boolean {
     return this.showing !== null
+  }
+
+  /**
+   * The farmer waits for their hop or flies: the server already stands them where they land, so the place on this
+   * screen is not reported and its corrections change nothing until they are there.
+   */
+  get movesFarmer(): boolean {
+    return this.hop !== null
   }
 
   /** The show holds the view away from the farmer: nobody is lost, so the farmer's pin stays away. */
@@ -312,6 +324,7 @@ export class GardenGate {
     }
     // The server said otherwise (a refusal): the fence stands as the doc has it.
     if (this.showing && !grew) {
+      if (this.hop) this.hop.to = this.hop.from
       this.finish()
       this.parts.audio.play(SOUND.denied)
       this.parts.owner?.toast.show(GARDEN_GATE_TEXT.blocked)
@@ -393,11 +406,13 @@ export class GardenGate {
       owner.labels.rise(`-${formatReis(step.price)}`, owner.hud.coinCentre())
       owner.flying.fly(COIN_ICON, owner.bag.buttonCentre(), signOnScreen, GARDEN_GATE.coins, () => {
         landed++
-        squashFeel(scene, this.fence.sign, {
-          scaleX: 1,
-          scaleY: GARDEN_GATE.signSquash.scaleY,
-          ms: GARDEN_GATE.signSquash.ms,
-        })
+        if (!this.fenceMoves) {
+          squashFeel(scene, this.fence.sign, {
+            scaleX: 1,
+            scaleY: GARDEN_GATE.signSquash.scaleY,
+            ms: GARDEN_GATE.signSquash.ms,
+          })
+        }
         if (landed < GARDEN_GATE.coins) audio.playInRow(SOUND.coin)
         else audio.play(SOUND.buy)
       })
@@ -410,6 +425,7 @@ export class GardenGate {
     })
     // 1400 ms: the sign hops and the gate creaks.
     this.at(GARDEN_GATE.signHopAtMs, () => {
+      this.fenceMoves = true
       audio.play(SOUND.gate)
       // A row expansion moves the sign before the boards.
       if (to.rows === from.rows) this.hopSign()
@@ -422,17 +438,23 @@ export class GardenGate {
     if (!this.showing) this.startShow(to)
     const aim = fenceHop(this.parts.origin, from, to, this.parts.player.position)
     this.fence.grow(to, boardsAtMs, () => {
+      this.fenceClosed = true
       this.lightStrip(from, to)
       if (step) this.title(step)
       this.at(step ? GARDEN_GATE.titleHoldMs : GARDEN_GATE.flashMs, () => this.finish())
     })
     // The fence already blocks where it goes, as on the server: both land the farmer on the same free spot.
     const landing = aim && clearFenceLanding(this.parts.origin, to, aim, this.parts.collision())
-    if (landing) this.at(boardsAtMs, () => this.hopFarmer(landing, to))
+    if (!landing) return
+    const { x, y } = this.parts.player.position
+    this.hop = { from: { x, y }, to: landing }
+    this.at(boardsAtMs, () => this.hopFarmer(landing, to))
   }
 
   private startShow(to: GardenSize): void {
     this.beckoning = false
+    this.fenceMoves = false
+    this.fenceClosed = false
     this.showing = to
     this.catcher.setInteractive()
   }
@@ -443,9 +465,12 @@ export class GardenGate {
     this.timers.length = 0
     for (const object of this.showObjects) object.destroy()
     this.showObjects.length = 0
-    const landing = this.landing
-    this.landing = null
-    if (landing) this.parts.player.endLeap(landing.x, landing.y)
+    if (this.hop) {
+      const { x, y } = this.hop.to
+      this.hop = null
+      this.parts.player.endLeap(x, y)
+      this.parts.player.placeAt(x, y)
+    }
     const to = this.showing
     this.showing = null
     this.catcher.disableInteractive()
@@ -459,7 +484,7 @@ export class GardenGate {
   }
 
   private hurry(): void {
-    if (!this.showing) return
+    if (!this.showing || !this.fenceClosed) return
     const to = this.showing
     this.parts.scene.time.delayedCall(GARDEN_GATE.hurryMs, () => {
       if (this.showing === to) this.finish()
@@ -498,9 +523,8 @@ export class GardenGate {
   /** The farmer stands where the moving side lands: they hop out with the first board. */
   private hopFarmer(landing: Vec2, to: GardenSize): void {
     const { player, origin } = this.parts
-    this.landing = landing
     player.leapTo(landing.x, landing.y, FENCE_HOP, () => {
-      this.landing = null
+      this.hop = null
       player.face(origin.u + (to.cols + 2) / 2, origin.v + (to.rows + 2) / 2)
     })
   }

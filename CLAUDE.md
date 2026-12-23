@@ -436,6 +436,8 @@ it was drawn by the same artist as that house.
   then the view goes back to the farmer unless the player dragged it. Whoever stands where the fence lands hops out
   (`fenceHop`); with the map's edge or something solid there, server and client both use `clearFenceLanding` (nearest free
   spot outside with a way to the gate), so a garden against the front edge can still grow.
+  A tap or key ends the show only once the fence closed. The server stands a hopped farmer at the landing at once, so until
+  they land (`GardenGate.movesFarmer`) the client neither reports the position nor obeys corrections: else they teleport.
 - Bubbles (Lucas, 2026-12-10): they spring up in place one after another, the chosen one bursts into paper specks,
   the rest shrink away (`BUBBLE_FEEL`); what was tapped is outlined while they are open (`interaction/TapOutline`:
   a rim around a piece's or crop's sprite, a diamond on a cell). A tap beside open bubbles only closes them.
