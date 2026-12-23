@@ -174,7 +174,7 @@ it was drawn by the same artist as that house.
   `MINE_OPEN_LEVEL` (`queueMineLetter`; Lucas 2026-12-18, the rest of the unlock letters is #290), and the mailbox trim
   never drops it unread. The cart `mina-cacamba` (floors `MINE_CART_STOPS`) offers the stops up to `doc.mine.deepest`
   (`reachFloor` on every arrival); `MINE_MSG.cart {to}` beside it rides there (spawn `da-cacamba`). Its bubbles
-  are walk and one cart bubble ('Viajar'), which turns into a list of rows, one per stop (`ActionBubbles.morph`); a
+  are walk and one cart bubble (no text under it), which turns into a list of rows, one per stop (`ActionBubbles.morph`); a
   tap outside folds the list back into the bubble (`fold`, #649, Lucas 2026-12-23). Client
   `mine/MineCart`: rolls out 400 ms ease-in, the floor loads, rolls in 400 ms ease-out and the farmer hops out.
   A stair or cart ride restarts `MineScene` itself: only the room on screen may restart it when it drops.

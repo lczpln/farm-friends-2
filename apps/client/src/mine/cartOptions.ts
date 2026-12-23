@@ -10,11 +10,11 @@ const cart = { action: ACTION.cart, iconId: ACTION_ICONS.cart }
  */
 export function cartBubbles(reached: readonly number[], next: number | undefined): BubbleOption[] {
   if (reached.length > 0) {
-    return [{ ...cart, label: CART_LIST_LABEL, caption: { text: CART_LIST_LABEL, above: true }, opensList: true }]
+    return [{ ...cart, label: CART_LIST_LABEL, opensList: true }]
   }
   if (next === undefined) return []
   const text = cartStopLabel(next)
-  return [{ ...cart, stop: next, label: text, caption: { text, above: true }, empty: true }]
+  return [{ ...cart, stop: next, label: text, caption: { text }, empty: true }]
 }
 
 /** The list: every stop reached, a row each. */

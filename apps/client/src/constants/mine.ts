@@ -135,7 +135,7 @@ export const CART_STAND_TILES = 1.6
 
 /** A cart stop in words. */
 export const cartStopLabel = (floor: number): string => `Andar ${floor}`
-/** Over the cart's bubble, which opens the list of stops (#649). */
+/** What the cart's bubble does: it opens the list of stops (#649). Not written on screen (Lucas). */
 export const CART_LIST_LABEL = 'Viajar'
 
 /** The mine's mouth in the village (#184, art #189): boarded until the mine letter is read, then open with lit lanterns. */
