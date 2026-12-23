@@ -1,6 +1,5 @@
 import { CollisionGrid } from '../collision/CollisionGrid'
 import { FOOTPRINT_HALF_SIZE_TILES } from '../constants/movement'
-import { isMachineId } from '../constants/machines'
 import { FARM_REFUSAL } from '../farming/plots'
 import type { Vec2 } from '../iso/vector'
 import type { GameMap } from '../maps/GameMap'
@@ -10,14 +9,16 @@ import { INTERIOR_MAP, MAP_SPAWN } from '../maps/mapIds'
 import { reachableCells, reachesNear } from '../pathfinding/reachable'
 import type { FarmLayout } from '../player/PlayerDoc'
 import { cellsUnder, cellsOfPiece } from '../wilds/growthGround'
+import { isPlaceableId } from './decoration'
 import { layoutWith, placedMapPiece, type MoveRef } from './layout'
 import type { PlacementFarm } from './placement'
 
 /** Same approach point used by the sleep action. The mat may be reachable only on its far side. */
 export const BED_SIDE = { x: 1.5, y: 2.5 }
 
-export function roomMachines(yard: GameMap, layout: FarmLayout, area: string = INTERIOR_MAP.house) {
-  return layout.placed.filter((p) => p.map === area && isMachineId(p.frame)).map((p) => placedMapPiece(yard, p))
+/** The machines and decorations the owner put in this room. */
+export function roomPlaced(yard: GameMap, layout: FarmLayout, area: string = INTERIOR_MAP.house) {
+  return layout.placed.filter((p) => p.map === area && isPlaceableId(p.frame)).map((p) => placedMapPiece(yard, p))
 }
 
 /** Room maps omit the farm tileset. Reuse the farm's machine footprints, never the yard's moved props. */
@@ -26,7 +27,7 @@ export function roomCollision(room: GameMap, yard: GameMap, layout: FarmLayout) 
   for (const polygon of room.blockers) grid.blockPolygon(polygon)
   for (const piece of [
     ...room.pieces,
-    ...roomMachines(
+    ...roomPlaced(
       yard,
       layout,
       barnSize(room) ? INTERIOR_MAP.barn : roomSize(room) ? INTERIOR_MAP.coop : INTERIOR_MAP.house,
@@ -43,7 +44,7 @@ export function checkInteriorPlacement(farm: PlacementFarm, ref: MoveRef, positi
   if (!yard || !room || !door || !('placed' in ref)) return FARM_REFUSAL.spotTaken
   const layout = layoutWith(farm.doc.layout, ref, position)
   const area = farm.doc.location.mapId
-  const pieces = roomMachines(yard, layout, area)
+  const pieces = roomPlaced(yard, layout, area)
   const moving = pieces.find((p) => p.id === ref.placed)
   if (!moving?.footprint.length) return FARM_REFUSAL.spotTaken
   const cells = cellsOfPiece(moving)

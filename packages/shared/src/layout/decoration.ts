@@ -1,6 +1,6 @@
 import { facingOfTileDelta, type Facing } from '../iso/facing'
 import { isMachineId, type MachineId } from '../constants/machines'
-import { isDecorationId, type DecorationId } from '../decoration/catalogue'
+import { INDOOR_DECORATIONS, isDecorationId, type DecorationId } from '../decoration/catalogue'
 import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plots'
 import { fitsInBag } from '../inventory/bag'
 import { addItem, removeItem } from '../inventory/inventory'
@@ -16,7 +16,9 @@ export function isPlaceableId(value: unknown): value is PlaceableId {
 }
 
 export function canPlaceHere(area: string, frame: string) {
-  return area === MAP_ID.farm || (isInteriorMap(area) && area !== INTERIOR_MAP.estufa && isMachineId(frame))
+  if (area === MAP_ID.farm) return true
+  const indoors = isMachineId(frame) || INDOOR_DECORATIONS.has(frame as DecorationId)
+  return isInteriorMap(area) && area !== INTERIOR_MAP.estufa && indoors
 }
 
 /** A finished batch still needs collecting before its placement can disappear. */
@@ -40,7 +42,7 @@ export function decorationCandidate(farm: PlacementFarm, frame: PlaceableId, wan
 }
 
 /** Try the adjacent tile ahead first, then the nearest usable floor by distance to the farmer. */
-export function machineStart(farm: PlacementFarm, frame: MachineId, farmer: Vec2, facing: Facing) {
+export function placementStart(farm: PlacementFarm, frame: PlaceableId, farmer: Vec2, facing: Facing) {
   const room = isInteriorMap(farm.doc.location.mapId) ? farm.interior : farm.wilds.map
   if (!room) return farmer
   const u = Math.floor(farmer.x),

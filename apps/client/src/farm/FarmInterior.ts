@@ -16,7 +16,10 @@ import {
   isBarnFrame,
   type InteriorId,
   type BuiltCoop,
-  roomMachines,
+  roomPlaced,
+  isMachineId,
+  TOUCH_DECORATIONS,
+  type DecorationId,
   type MapPiece,
   type Knocked,
   KNOCK_COOLDOWN_MS,
@@ -64,7 +67,7 @@ import { sendIfOpen } from '../net/sendIfOpen'
 import type { DebugOverlay } from '../debug/DebugOverlay'
 import type { WorldLighting } from '../world/WorldLighting'
 import { SHADOW_ALPHA } from '../constants/shadow'
-import { LIGHT_MAP_DEPTH } from '../constants/lighting'
+import { LIGHT_MAP_DEPTH, PIECE_LIGHTS } from '../constants/lighting'
 import { depthOfPiece } from '../world/depth'
 import { pieceCoversPoint } from '../world/pieceOpacity'
 import { EstufaRoom } from './EstufaRoom'
@@ -119,13 +122,15 @@ export class FarmInterior {
       ? (this.bedroom.widthTiles + this.bedroom.heightTiles) * 32 + 30
       : ROOM_WIDTH_PX
   }
-  private readonly machines = new Map<number, { piece: MapPiece; image: Phaser.GameObjects.Image }>()
+  private readonly placed = new Map<number, { piece: MapPiece; image: Phaser.GameObjects.Image }>()
   private readonly door: Phaser.GameObjects.Image
   private readonly sill: Phaser.GameObjects.Image
   private readonly dark: Phaser.GameObjects.Rectangle
   private readonly veil: Phaser.GameObjects.Rectangle
   private readonly foot: Phaser.GameObjects.Image
   private lights: object[] = []
+  /** The room's images were drawn again: whoever animates them takes the new ones. */
+  onPlaced?: () => void
   private scale = 1
   private readonly originals = new Map<Phaser.GameObjects.Image, Vec2>()
   private houseAt: Vec2
@@ -166,7 +171,7 @@ export class FarmInterior {
       bubbles,
       (tile, run) => this.coop.approach(tile, run),
       (id) => {
-        if (this.inside) return this.machines.get(id)?.image
+        if (this.inside) return this.placed.get(id)?.image
         // A layout edit can reorder the layer. Only scan the yard when its cached index no longer points at this press.
         let index = this.yardPressIndices.get(id)
         if (index === undefined || this.yard.pieces[index]?.id !== id) {
@@ -226,31 +231,36 @@ export class FarmInterior {
     return this.scale
   }
   machine(id: number) {
-    return this.inside ? this.machines.get(id) : undefined
+    return this.inside ? this.placed.get(id) : undefined
   }
-  syncMachines() {
-    for (const { image } of this.machines.values()) image.destroy()
-    this.machines.clear()
-    if (!this.inside || this.estufa) return
+  placedViews() {
+    return this.placed.values()
+  }
+  syncPlaced() {
+    for (const { image } of this.placed.values()) image.destroy()
+    this.placed.clear()
+    if (!this.inside || this.estufa) return this.onPlaced?.()
     const layout = this.session.canWork ? this.session.store.doc.layout : parseFarmLayout(this.room.state.layout)
     const map = this.bedroom
     map.collision = roomCollision(map, this.yard, layout)
-    for (const piece of roomMachines(this.yard, layout, this.area)) {
+    for (const piece of roomPlaced(this.yard, layout, this.area)) {
       const image = addPieceImage(this.scene, piece)
       image.setDepth(ROOM_DEPTH + 10 + image.y)
-      this.machines.set(piece.id, { piece, image })
+      this.placed.set(piece.id, { piece, image })
     }
-    this.fitMachines()
+    this.fitPlaced()
+    this.light()
     this.walker.changeArea(map.collision, ROOM_DEPTH + 8)
+    this.onPlaced?.()
   }
-  private fitMachines() {
-    for (const { image, piece } of this.machines.values()) {
+  private fitPlaced() {
+    for (const { image, piece } of this.placed.values()) {
       const pt = tileToWorld(piece.position.x, piece.position.y, vec2())
       image.setPosition(pt.x * this.scale, pt.y * this.scale).setScale(this.scale)
     }
   }
-  private selectMachine(x: number, y: number) {
-    const hit = [...this.machines.values()]
+  private selectPlaced(x: number, y: number) {
+    const hit = [...this.placed.values()]
       .filter((m) =>
         pieceCoversPoint(m.image, m.image.x + (x - m.image.x) / this.scale, m.image.y + (y - m.image.y) / this.scale),
       )
@@ -258,6 +268,7 @@ export class FarmInterior {
     if (!hit) return false
     const { piece, image } = hit
     const { store } = this.session
+    if (!isMachineId(piece.piece)) return this.showDecoration(piece, image)
     if (!this.session.canWork) return true
     if (piece.piece === 'prensa') return this.press.show(piece, image)
     if (this.bubbles.isOpen) return false
@@ -284,6 +295,23 @@ export class FarmInterior {
       {},
       machineActions(store.doc, piece.id, store.now()),
     )
+    return true
+  }
+
+  private showDecoration(piece: MapPiece, image: Phaser.GameObjects.Image) {
+    if (this.bubbles.isOpen) return false
+    const touch = TOUCH_DECORATIONS.includes(piece.piece as DecorationId) ? [ACTION.decorate] : []
+    const own = this.session.canWork ? [ACTION.move, ACTION.storeDecoration] : []
+    // A visitor has nothing to do with a still piece: the tap ends here.
+    if (!touch.length && !own.length) return true
+    this.bubbles.show({
+      target: 'piece:' + piece.piece,
+      anchor: vec2(image.x, image.y),
+      tile: piece.position,
+      pieceId: piece.id,
+      actions: [ACTION.walk, ...touch, ...own],
+      outline: { images: [image] },
+    })
     return true
   }
 
@@ -370,7 +398,7 @@ export class FarmInterior {
       this.coop.station(station)
       return true
     }
-    if (this.inside && this.coop.holding && this.selectMachine(worldX, worldY)) return true
+    if (this.inside && this.coop.holding && this.selectPlaced(worldX, worldY)) return true
     if (this.coop.holding) {
       this.coop.clear()
       this.coop.putAway()
@@ -378,7 +406,7 @@ export class FarmInterior {
     }
     if (!this.inside && !pieceCoversPoint(this.door, worldX, worldY) && !door?.interior) return false
     if (this.inside && this.bed.skip()) return true
-    if (this.inside && !this.resting && this.selectMachine(worldX, worldY)) return true
+    if (this.inside && !this.resting && this.selectPlaced(worldX, worldY)) return true
     if (this.bubbles.isOpen) this.bubbles.close()
     else if (this.inside && (this.resting || (!this.estufa && !this.coop.room && this.bed.hit(worldX, worldY))))
       this.bed.show()
@@ -634,7 +662,7 @@ export class FarmInterior {
     this.inside = inside
     if (this.session.canWork)
       this.session.enterArea?.({ mapId: area ?? MAP_ID.farm, x: at.x, y: at.y }, inside ? this.bedroom : undefined)
-    this.syncMachines()
+    this.syncPlaced()
     this.fit()
     if (this.estufa) {
       if (this.lastGlassSide && this.estufa.side > this.lastGlassSide) {
@@ -659,11 +687,16 @@ export class FarmInterior {
     this.scale = this.inside ? Math.min(1, this.scene.cameras.main.width / this.roomWidth) : 1
     for (const [image, point] of this.originals)
       image.setScale(this.scale).setPosition(point.x * this.scale, point.y * this.scale)
-    this.fitMachines()
+    this.fitPlaced()
     this.coop.room?.fit(this.scale)
     this.estufa?.fit(this.scale)
     this.walker.setAreaScale(this.scale, this.inside)
     this.foot.setScale(this.scale)
+    this.light()
+  }
+
+  /** The room's own lights: the bedroom's window and every lamp the owner stood inside. */
+  private light() {
     for (const light of this.lights) this.lighting.removeLight(light)
     this.lights = []
     if (this.inside && !this.coop.room && !this.estufa) {
@@ -673,6 +706,11 @@ export class FarmInterior {
         this.lighting.addLight(pane.x + 24 * this.scale, pane.y + 12 * this.scale, 'windowGround'),
       )
     }
+    for (const { image, piece } of this.placed.values())
+      for (const spot of PIECE_LIGHTS[piece.piece] ?? [])
+        this.lights.push(
+          this.lighting.addLight(image.x + spot.x * this.scale, image.y + spot.y * this.scale, spot.kind),
+        )
     this.lighting.setInterior(this.inside ? this.lights : undefined)
   }
 

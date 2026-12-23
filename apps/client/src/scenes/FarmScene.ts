@@ -834,7 +834,9 @@ export class FarmScene extends Phaser.Scene {
       this.player,
       this.remoteFarmers,
       this.sky!,
+      () => this.interior!.placedViews(),
     )
+    this.interior.onPlaced = () => this.decorations?.refresh()
     this.setUpActions(session)
     this.setUpEditing(session, pieceImages, shadows)
     this.setUpTimers()
@@ -1046,7 +1048,7 @@ export class FarmScene extends Phaser.Scene {
         if (layout !== state.layout && !this.mover?.active && !session.pendingCommands) {
           layout = state.layout
           sync(parseFarmLayout(layout))
-          if (this.interior?.inside) this.interior.syncMachines()
+          if (this.interior?.inside) this.interior.syncPlaced()
         }
       } else if (layout !== state.layout && session.wilds.map) {
         // The waiting visitor built this map before the owner confirmed the move.

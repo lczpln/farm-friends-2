@@ -47,19 +47,20 @@ test(
 )
 
 test(
-  'inside the house a grinder can return to the bag on cancel or after reloading',
+  'inside the house a grinder and a radio are placed and go back to the bag',
   { tag: PHONE_TAG },
   async ({ page, isMobile }) => {
-    const errors = await openGame(page, startingAt(12, 16) + '&bolsa=moedor:2')
+    const errors = await openGame(page, startingAt(12, 16) + '&bolsa=moedor:2,radio-de-pilha:1')
     const tap = async (p: { x: number; y: number }) =>
       isMobile ? page.touchscreen.tap(p.x, p.y) : page.mouse.click(p.x, p.y)
     const bubble = async (id: string) => tap(await stillOnPage(page, () => bubbleOf(page, id)))
     const preview = () => page.evaluate(() => window.__ff2!.movePreview())
-    const quantity = () => page.evaluate(() => window.__ff2!.player().inventory.find((s) => s.itemId === 'moedor')?.qty)
-    const select = async () => {
+    const quantity = (id = 'moedor') =>
+      page.evaluate((id) => window.__ff2!.player().inventory.find((s) => s.itemId === id)?.qty ?? 0, id)
+    const select = async (id = 'moedor') => {
       await tap(await page.evaluate(() => window.__ff2!.bagButtonOnPage()))
       await page.waitForFunction(() => window.__ff2!.bagCellOnPage(0))
-      const index = await page.evaluate(() => window.__ff2!.bagStacks().findIndex((s) => s.itemId === 'moedor'))
+      const index = await page.evaluate((id) => window.__ff2!.bagStacks().findIndex((s) => s.itemId === id), id)
       await tap(await stillOnPage(page, () => page.evaluate((i) => window.__ff2!.bagCellOnPage(i)!, index)))
       await tap(await stillOnPage(page, () => page.evaluate(() => window.__ff2!.bagActionOnPage()!)))
       await expect.poll(preview).toMatchObject({ refusal: null })
@@ -88,7 +89,22 @@ test(
     await tap({ x: pt.x, y: pt.y - 12 })
     await bubble('store-decoration')
     await page.waitForFunction(() => !window.__ff2!.pendingCommands())
-    await expect.poll(quantity).toBe(2)
+    await expect.poll(() => quantity()).toBe(2)
+    // A small decoration goes indoors too, plays on a tap and comes back (#282).
+    await select('radio-de-pilha')
+    const spot = (await preview())!.position
+    await finish('ok')
+    await expect.poll(() => quantity('radio-de-pilha')).toBe(0)
+    const tapRadio = async () => {
+      const at = await tileOnPage(page, spot.x, spot.y)
+      await tap({ x: at.x, y: at.y - 6 })
+    }
+    await tapRadio()
+    await bubble('decorate')
+    await page.waitForFunction(() => window.__ff2!.bubbleOptions().length === 0)
+    await tapRadio()
+    await bubble('store-decoration')
+    await expect.poll(() => quantity('radio-de-pilha')).toBe(1)
     expect(errors).toEqual([])
   },
 )

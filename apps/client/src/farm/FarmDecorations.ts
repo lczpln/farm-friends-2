@@ -6,6 +6,7 @@ import {
   PLACED_PIECE_FIRST_ID,
   type DecorationNotice,
   type GameMap,
+  type MapPiece,
   type FarmRoomView,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
@@ -44,6 +45,8 @@ export class FarmDecorations {
     private readonly player: Player,
     private readonly others: RemoteFarmers | undefined,
     private readonly sky: SkyWatch,
+    /** What stands in the room on screen; empty in the yard. */
+    private readonly roomPieces: () => Iterable<{ piece: MapPiece; image: Phaser.GameObjects.Image }> = () => [],
   ) {
     this.refresh()
     const off = onRoomMessage<DecorationNotice>(room, USE_DECORATION, ({ pieceId, sessionId }) => {
@@ -71,6 +74,9 @@ export class FarmDecorations {
         this.pieces.set(piece.id, new DecorationMotion(piece, this.images[i]!, this.lighting, this.audio))
       }
     })
+    for (const { piece, image } of this.roomPieces())
+      if (isDecorationId(piece.piece) && !this.pieces.has(piece.id))
+        this.pieces.set(piece.id, new DecorationMotion(piece, image, this.lighting, this.audio, true))
   }
   use(id: number, walk: Walk) {
     const item = this.pieces.get(id)
@@ -114,7 +120,7 @@ export class FarmDecorations {
   }
   update(delta: number, now: number, inside: boolean, editing: boolean) {
     const cam = this.scene.cameras.main
-    if (inside || editing || this.player.isMoving) this.stand()
+    if (editing || this.player.isMoving) this.stand()
     const sky = this.sky.reading
     const wind = sky ? windKmh(sky) : 0
     const radios = (this.room.state as FarmRoomView).radios
@@ -122,7 +128,10 @@ export class FarmDecorations {
       if (item.id === 'radio-de-pilha') item.tuneRadio(radios.has(String(item.piece.id)))
       let riding = false
       for (const ride of this.rides.values()) if (ride.motion === item) riding = true
-      item.update(delta, now, cam.worldView, this.player.position, wind, riding, inside, sky)
+      const [breeze, reading] = item.indoors ? [0, undefined] : [wind, sky]
+      // A room's pieces only exist while the room is on screen.
+      const hidden = !item.indoors && inside
+      item.update(delta, now, cam.worldView, this.player.position, breeze, riding, hidden, reading)
     }
     for (const [id, ride] of this.rides) this.draw(id, ride, delta)
   }
