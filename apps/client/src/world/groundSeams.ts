@@ -31,3 +31,16 @@ export function closeTileSeams(layer: Phaser.Tilemaps.TilemapLayer): void {
   if (!nodes.hasNode(SEAMLESS_TILE_NODE)) nodes.addNodeConstructor(SEAMLESS_TILE_NODE, SeamlessTile)
   layer.setRenderNodeRole('Transformer', SEAMLESS_TILE_NODE)
 }
+
+/** Draws a sheet's nearest texel: smoothed, a frame's edge mixes in its transparent margin or the next frame. */
+export function drawSharp(texture: Phaser.Textures.Texture): void {
+  texture.setFilter(Phaser.Textures.FilterMode.NEAREST)
+  texture.smoothPixelArt = false
+}
+
+/** Banks that only touch leave gaps between them, as tiles do: each one reaches over its neighbours too. */
+export function overlapNeighbours(image: Phaser.GameObjects.Image): void {
+  const { x, y, width, height } = image
+  image.setPosition(x - GROUND_SEAM_OVERLAP_PX, y - GROUND_SEAM_OVERLAP_PX)
+  image.setDisplaySize(width + 2 * GROUND_SEAM_OVERLAP_PX, height + 2 * GROUND_SEAM_OVERLAP_PX)
+}

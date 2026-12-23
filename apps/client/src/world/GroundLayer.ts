@@ -18,7 +18,7 @@ import { DEPTH } from '../constants/depth'
 import { GroundBanks } from './GroundBanks'
 import { GroundFade } from './GroundFade'
 import type { GroundBanksData } from './groundBankCells'
-import { closeTileSeams } from './groundSeams'
+import { closeTileSeams, drawSharp } from './groundSeams'
 import { wetSweepOf } from './weatherLook'
 
 /** Cells around a changed cell whose borders change with it (its corners are theirs too). */
@@ -81,9 +81,7 @@ export class GroundLayer {
         : undefined
     // Isometric diamond tiles have transparent margins around each cell; LINEAR sampling
     // (enabled by smoothPixelArt) bleeds alpha along the diagonal seams between adjacent tiles.
-    const groundTexture = scene.textures.get(tilesetTextureKey)
-    groundTexture.setFilter(1 as Phaser.Textures.FilterMode)
-    groundTexture.smoothPixelArt = false
+    drawSharp(scene.textures.get(tilesetTextureKey))
     const tilemap = scene.make.tilemap({ key: mapKey })
     const tileset = tilemap.addTilesetImage(ground.tileset.name, tilesetTextureKey)
     if (!tileset) throw new Error(`tileset "${ground.tileset.name}" is not in map "${mapKey}"`)
