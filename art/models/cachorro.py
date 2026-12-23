@@ -20,50 +20,53 @@ from rig import action, armature, bind, capsule, ellipsoid, export_rigged, key_w
 HIP = (0, 0.2, 0.34)           # the body turns about the hips: sitting lifts the chest about them
 SHOULDER_Y = -0.17
 LEG_X = 0.115
+HIND_X = 0.135                 # wider behind: a gap between the hind legs from the back
 PAW_Z = 0.04
 BODY = ((0, -0.13, 0.385), (0, 0.18, 0.37))     # chest to rump
 CHEST_AT = (0, -0.225, 0.36)
 CHEST_R = (0.14, 0.12, 0.155)
-NECK_BASE = (0, -0.18, 0.44)
-NECK_TOP = (0, -0.265, 0.57)
-COLLAR_AT = (0, -0.25, 0.525)
-HEAD_AT = (0, -0.31, 0.69)
+NECK_BASE = (0, -0.18, 0.43)
+NECK_TOP = (0, -0.26, 0.52)
+COLLAR_AT = (0, -0.25, 0.475)
+HEAD_AT = (0, -0.3, 0.625)
 HEAD_R = (0.205, 0.185, 0.17)
-SNOUT = ((0, -0.43, 0.64), (0, -0.565, 0.625))   # the upper muzzle, base to tip
-JAW = ((0, -0.42, 0.59), (0, -0.54, 0.575))      # the lower jaw under it, opened to bark
-NOSE_AT = (0, -0.625, 0.675)
-EYE = (0.095, -0.45, 0.735)
-EAR = ((0.13, -0.24, 0.825), (0.235, -0.24, 0.79), (0.265, -0.27, 0.62))   # root, fold, tip
-TAIL = ((0, 0.33, 0.43), (0, 0.46, 0.56), (0, 0.44, 0.71), (0, 0.34, 0.75))   # root to tip, curled over the back
+SNOUT = ((0, -0.41, 0.56), (0, -0.53, 0.545))   # the upper muzzle, base to tip
+JAW = ((0, -0.4, 0.515), (0, -0.505, 0.5))      # the lower jaw under it, opened to bark
+NOSE_AT = (0, -0.6, 0.595)
+EYE = (0.095, -0.44, 0.67)
+EAR = ((0.14, -0.24, 0.725), (0.24, -0.25, 0.705), (0.285, -0.3, 0.55))   # root, fold, tip
+TAIL = ((0, 0.33, 0.43), (0, 0.45, 0.53), (0, 0.44, 0.66), (0, 0.34, 0.7))   # root to tip, curled over the back
 
 BONES = {
     # body: upright at the hips, so a turn about x tips the chest up (sit) or down, and its local y is the world's z
     # (bobs are keyed as its location)
     "body": (HIP, (HIP[0], HIP[1], HIP[2] + 0.2), None),
     "neck": (NECK_BASE, NECK_TOP, "body"),
-    "head": (NECK_TOP, (0, NECK_TOP[1], 0.82), "neck"),
+    "head": (NECK_TOP, (0, NECK_TOP[1], 0.76), "neck"),
     "jaw": (JAW[0], JAW[1], "head"),
     "tail": (TAIL[0], TAIL[2], "body"),
     "leg.fl": ((LEG_X, SHOULDER_Y, 0.34), (LEG_X, SHOULDER_Y, PAW_Z), "body"),
     "leg.fr": ((-LEG_X, SHOULDER_Y, 0.34), (-LEG_X, SHOULDER_Y, PAW_Z), "body"),
-    "leg.hl": ((LEG_X, HIP[1], 0.34), (LEG_X, HIP[1], PAW_Z), "body"),
-    "leg.hr": ((-LEG_X, HIP[1], 0.34), (-LEG_X, HIP[1], PAW_Z), "body"),
+    "leg.hl": ((HIND_X, HIP[1], 0.34), (HIND_X, HIP[1], PAW_Z), "body"),
+    "leg.hr": ((-HIND_X, HIP[1], 0.34), (-HIND_X, HIP[1], PAW_Z), "body"),
 }
 
 
 def model(arm):
-    bind(capsule("corpo", BODY[0], BODY[1], 0.18, 0.165, "pelo", 18), arm, "body")
+    bind(capsule("corpo", BODY[0], BODY[1], 0.185, 0.165, "pelo", 18), arm, "body")
+    # shoulders wider than the neck, so the back views step in under the head
+    bind(ellipsoid("ombros", (0.215, 0.14, 0.15), (0, -0.13, 0.38), "pelo", 16, 10), arm, "body")
     # a pale bib low on the chest, under the collar
     bind(ellipsoid("peito", CHEST_R, CHEST_AT, "peito", 14, 10), arm, "body")
-    bind(capsule("pescoco", NECK_BASE, NECK_TOP, 0.15, 0.145, "pelo"), arm, "neck")
-    bind(ellipsoid("coleira", (0.18, 0.18, 0.045), COLLAR_AT, "coleira", 16, 8), arm, "neck")
+    bind(capsule("pescoco", NECK_BASE, NECK_TOP, 0.14, 0.125, "pelo"), arm, "neck")
+    bind(ellipsoid("coleira", (0.16, 0.165, 0.045), COLLAR_AT, "coleira", 16, 8), arm, "neck")
     bind(ellipsoid("cabeca", HEAD_R, HEAD_AT, "pelo", 18, 12), arm, "head")
     bind(capsule("focinho", SNOUT[0], SNOUT[1], 0.1, 0.075, "focinho"), arm, "head")
-    bind(ellipsoid("nariz", (0.06, 0.05, 0.05), NOSE_AT, "nariz", 10, 8), arm, "head")
+    bind(ellipsoid("nariz", (0.062, 0.055, 0.055), NOSE_AT, "nariz", 10, 8), arm, "head")
     bind(capsule("queixo", JAW[0], JAW[1], 0.065, 0.05, "focinho"), arm, "jaw")
     # the mouth's dark inside and the tongue: hidden by the snout when shut, shown when the jaw drops to bark
-    bind(ellipsoid("boca", (0.06, 0.085, 0.04), (0, -0.49, 0.605), "boca", 8, 6), arm, "jaw")
-    bind(ellipsoid("lingua", (0.042, 0.07, 0.024), (0, -0.525, 0.605), "lingua", 8, 6), arm, "jaw")
+    bind(ellipsoid("boca", (0.06, 0.085, 0.04), (0, -0.46, 0.53), "boca", 8, 6), arm, "jaw")
+    bind(ellipsoid("lingua", (0.042, 0.07, 0.024), (0, -0.495, 0.53), "lingua", 8, 6), arm, "jaw")
     # ears folded: out from the top corners of the head, then hanging, a darker brown so they part from the head
     for side, sx in (("l", 1), ("r", -1)):
         root, fold, tip = ((sx * x, y, z) for x, y, z in EAR)
@@ -74,8 +77,8 @@ def model(arm):
     for i, (r0, r1, slot) in enumerate(((0.06, 0.068, "pelo"), (0.068, 0.062, "pelo"), (0.062, 0.04, "peito"))):
         bind(capsule(f"rabo.{i}", TAIL[i], TAIL[i + 1], r0, r1, slot), arm, "tail")
     # legs: a thicker haunch behind; pale paws (socks) so each foot reads as a dot under the line
-    for name, y, top_r in (("fl", SHOULDER_Y, 0.075), ("fr", SHOULDER_Y, 0.075), ("hl", HIP[1], 0.115), ("hr", HIP[1], 0.115)):
-        x = LEG_X if name.endswith("l") else -LEG_X
+    for name, y, top_r in (("fl", SHOULDER_Y, 0.075), ("fr", SHOULDER_Y, 0.075), ("hl", HIP[1], 0.095), ("hr", HIP[1], 0.095)):
+        x = (HIND_X if name[0] == "h" else LEG_X) * (1 if name[1] == "l" else -1)
         bind(capsule(f"perna.{name}", (x, y, 0.32), (x, y, PAW_Z + 0.04), top_r, 0.064, "pelo"), arm, f"leg.{name}")
         bind(ellipsoid(f"pata.{name}", (0.07, 0.088, 0.048), (x, y - 0.025, PAW_Z), "pata"), arm, f"leg.{name}")
 
@@ -101,9 +104,9 @@ def pose(arm, frame, v):
 
 # sitting: the chest up about the hips, the rump on the floor, the hind legs folded forward under it, the front legs
 # kept straight down (turned back against the body's turn)
-SIT_TURN = -42
+SIT_TURN = -36
 SIT = {"body": SIT_TURN, "lift": -0.17, "slide": 0.0, "leg.fl": -SIT_TURN, "leg.fr": -SIT_TURN,
-       "leg.hl": -40, "leg.hr": -40, "neck": 26, "head": 18, "tail": 35}
+       "leg.hl": -40, "leg.hr": -40, "neck": 24, "head": 14, "tail": 50}
 
 
 def sitting(**more):
@@ -124,14 +127,14 @@ def wag(arm):
     swaying with it so the wag still shows where the body hides the tail."""
     def at(t, frame):
         s = math.sin(2 * math.pi * t + math.pi / 8)
-        pose(arm, frame, sitting(tail=40, wag=s * 75, wiggle=s * 12, tilt=10, neck=26, head=18))
+        pose(arm, frame, sitting(tail=45, wag=s * 75, wiggle=s * 12, tilt=10, neck=24, head=14))
     action(arm, "abanar", 4, at)
 
 
 BRACED = {"tail": 15, "leg.fl": -8, "leg.fr": -8}
 WINDUP = {"tail": 8, "neck": 10, "head": 10, "body": 4, "leg.fl": -12, "leg.fr": -12}
-BARK = {"tail": 25, "neck": -14, "head": -16, "jaw": 48, "body": -9, "lift": 0.04, "leg.fl": 2, "leg.fr": 2}
-AFTER = {"tail": 20, "neck": -6, "head": -7, "jaw": 18, "body": -3, "lift": 0.01, "leg.fl": -5, "leg.fr": -5}
+BARK = {"tail": 25, "neck": -10, "head": -8, "jaw": 58, "body": -9, "lift": 0.04, "leg.fl": 2, "leg.fr": 2}
+AFTER = {"tail": 20, "neck": -3, "head": 0, "jaw": 16, "body": -3, "lift": 0.01, "leg.fl": -5, "leg.fr": -5}
 
 CYCLES = {
     # idle: standing, still, a glance aside and back, the tail low and calm

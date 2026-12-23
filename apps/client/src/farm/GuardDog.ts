@@ -10,7 +10,7 @@ const KEY = 'personagem_cachorro'
 const HOME = 'down-right'
 const WAG_INTERVAL = 10000
 /** Where he sits, from the doghouse's foot: before its corner, clear of the door and of the water bowl beside it. */
-const SPOT = { x: atDensity(-3), y: atDensity(15) }
+const SPOT = { x: atDensity(-6), y: atDensity(18) }
 /** His shadow lies under the sitting body, a little behind the foot point. */
 const SHADOW_LIFT = atDensity(1)
 
