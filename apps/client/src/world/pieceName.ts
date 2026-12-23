@@ -13,3 +13,15 @@ export function pieceNameOf(image: Phaser.GameObjects.Image | Phaser.GameObjects
 export function pieceArtFrame({ scenery, piece }: MapPiece): string {
   return scenery && (piece === 'arvore' || piece === 'arvore_larga') ? 'arvore_cipos' : piece
 }
+
+/** The araucarias standing in for the Serra farm's scenery pines (#641): two drawings, so a grove does not repeat. */
+const SCENERY_PINES = ['pinheiro_araucaria', 'pinheiro_araucaria-b'] as const
+
+/**
+ * A farm map piece's art. Scenery pines show an araucaria, so they never read as the choppable pine; each keeps its
+ * drawing by its map id. Only farms use this: the Morro's scenery pines stay pines.
+ */
+export function farmPieceArtFrame(piece: MapPiece): string {
+  if (piece.scenery && piece.piece === 'pinheiro') return SCENERY_PINES[piece.id % SCENERY_PINES.length]!
+  return pieceArtFrame(piece)
+}
