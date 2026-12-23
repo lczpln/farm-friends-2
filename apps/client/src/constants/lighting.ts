@@ -83,6 +83,8 @@ export const SCREEN_GLOW_SHARE = 0.15
 
 /** Above every y-sorted world sprite and the farmer's ghost, under names, bubbles and the HUD. */
 export const LIGHT_MAP_DEPTH = 750_000
+/** The light reaches this many screen px past the view, so a camera shake never uncovers an unlit edge. */
+export const LIGHT_SHAKE_PAD = atDensity(3)
 
 /** How a light looks: its pool's radii (art px; ry < rx lies on the ground), colour, strength and flicker. */
 export interface LightLook {

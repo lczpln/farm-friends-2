@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { LIGHT_MAP_DEPTH } from '../constants/lighting'
+import { LIGHT_MAP_DEPTH, LIGHT_SHAKE_PAD } from '../constants/lighting'
 import { BOLT, LIGHTNING } from '../constants/weather'
 import { thunderAfterFlash } from '../audio/weatherMix'
 import { prefersReducedMotion } from '../ui/kit/feel'
@@ -66,7 +66,7 @@ export class Lightning {
     const { x, y, width, height } = readView(this.view, this.scene.cameras.main)
     this.flash
       .setPosition(x, y)
-      .setSize(width, height)
+      .setSize(width + LIGHT_SHAKE_PAD * 2, height + LIGHT_SHAKE_PAD * 2)
       .setAlpha(this.peak * share)
       .setVisible(share > 0)
     this.bolt.setAlpha(share).setVisible(this.bolt.visible && share > 0)
