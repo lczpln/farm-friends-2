@@ -5,8 +5,9 @@ import { EFFECT } from '../constants/effects'
 import { CART_RIDE_FEEL } from '../constants/mine'
 import type { Player } from '../entities/Player'
 import { WorkEffects } from '../farm/WorkEffects'
+import type { BubbleOption } from '../interaction/Interactable'
 import { pieceNameOf } from '../world/pieceName'
-import { cartArc, cartList, type CartArc } from './cartOptions'
+import { cartBubbles, cartRows } from './cartOptions'
 
 /** The seated farmer sorts just under the cart (depth is world px of the foot), so the tub's front covers the legs. */
 const CART_SEAT_UNDER = 0.5
@@ -42,15 +43,15 @@ export class MineCart {
     }
   }
 
-  /** The cart's arc after "walk" (cartOptions.ts). */
-  arc(doc: PlayerDoc): CartArc {
+  /** The cart's bubbles after "walk" (cartOptions.ts). */
+  bubbles(doc: PlayerDoc): BubbleOption[] {
     const next = MINE_CART_STOPS.find((floor) => floor > this.floor)
-    return cartArc(cartStops(doc, this.floor), next)
+    return cartBubbles(cartStops(doc, this.floor), next)
   }
 
-  /** The list of stops, once the single cart bubble is tapped. */
-  list(doc: PlayerDoc): CartArc {
-    return cartList(cartStops(doc, this.floor))
+  /** The list its bubble turns into. */
+  rows(doc: PlayerDoc): BubbleOption[] {
+    return cartRows(cartStops(doc, this.floor))
   }
 
   /** The farmer climbs in and the cart rolls away up the rails, out of view (ease in); then `gone`. */

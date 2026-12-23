@@ -1,5 +1,5 @@
 import type { Vec2 } from '@ff2/shared'
-import { BUBBLE_ARC_RADIUS, BUBBLE_ARC_STEP, BUBBLE_LIST, BUBBLE_ROW_SPACING } from '../constants/interaction'
+import { BUBBLE_ARC_RADIUS, BUBBLE_ARC_STEP, BUBBLE_LIST } from '../constants/interaction'
 
 /**
  * Centres of `count` bubbles around an anchor: one straight above it, several on an arc centred above it.
@@ -12,15 +12,6 @@ export function layoutBubbles(anchor: Vec2, count: number, out: Vec2[]): Vec2[] 
     const angle = firstAngle + i * BUBBLE_ARC_STEP
     out[i]!.x = Math.round(anchor.x + Math.sin(angle) * BUBBLE_ARC_RADIUS)
     out[i]!.y = Math.round(anchor.y - Math.cos(angle) * BUBBLE_ARC_RADIUS)
-  }
-  return out
-}
-
-/** A level row centred above the anchor, its bubbles far enough apart that no badge reaches a neighbour (#649). */
-export function layoutRow(anchor: Vec2, count: number, out: Vec2[]): Vec2[] {
-  for (let i = 0; i < count; i++) {
-    out[i]!.x = Math.round(anchor.x + (i - (count - 1) / 2) * BUBBLE_ROW_SPACING)
-    out[i]!.y = Math.round(anchor.y - BUBBLE_ARC_RADIUS)
   }
   return out
 }

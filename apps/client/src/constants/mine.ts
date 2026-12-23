@@ -133,10 +133,9 @@ export const CART_RIDE_FEEL = {
 /** The farmer walks this close to the cart's foot to ride (tiles): clear of its footprint, inside the room's reach. */
 export const CART_STAND_TILES = 1.6
 
-/** A cart stop in words: a row of the list, and what a numbered bubble stands for. */
+/** A cart stop in words. */
 export const cartStopLabel = (floor: number): string => `Andar ${floor}`
-/** With more stops than this the cart shows one bubble that opens a list of them (#649, Lucas). */
-export const CART_DIRECT_STOPS_MAX = 3
+/** Over the cart's bubble, which opens the list of stops (#649). */
 export const CART_LIST_LABEL = 'Viajar'
 
 /** The mine's mouth in the village (#184, art #189): boarded until the mine letter is read, then open with lit lanterns. */

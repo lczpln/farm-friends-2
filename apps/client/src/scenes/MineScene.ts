@@ -46,7 +46,6 @@ import { createBagView } from '../farm/bagViews'
 import { FarmFeel } from '../farm/FarmFeel'
 import { ScreenSpace } from '../farm/ScreenSpace'
 import { WorkEffects } from '../farm/WorkEffects'
-import type { CartArc } from '../mine/cartOptions'
 import { MineCart } from '../mine/MineCart'
 import { MineMining } from '../mine/MineMining'
 import { MinePassage } from '../mine/MinePassage'
@@ -55,7 +54,7 @@ import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
 import { ActionBubbles } from '../interaction/ActionBubbles'
-import type { ChosenAction, Interactable } from '../interaction/Interactable'
+import type { BubbleOption, ChosenAction, Interactable } from '../interaction/Interactable'
 import { standBeside } from '../village/standBeside'
 import { Interactions } from '../interaction/Interactions'
 import { ClockSync } from '../net/ClockSync'
@@ -135,6 +134,8 @@ function rocksOfState(state: MineStateView): MineRock[] {
  * room decides where each player stands and every pickaxe blow (#181, `mine/MineMining`); the day's rocks come from
  * the room and change at 05:00 while the floor is on screen (`mine/MineRocks`).
  */
+const WALK_BUBBLE: BubbleOption = { action: ACTION.walk, iconId: ACTION_ICONS.walk }
+
 export class MineScene extends Phaser.Scene {
   private map!: GameMap
   private floor = 1
@@ -163,8 +164,6 @@ export class MineScene extends Phaser.Scene {
   private passage!: MinePassage
   /** The floor's cart (#184). */
   private cart!: MineCart
-  /** The tap the cart's bubbles opened on, so their list opens in the same place. */
-  private cartTarget: Interactable | undefined
   /** This floor opened from a cart ride: the cart rolls in once the map shows. */
   private byCart = false
   /** A cart ride is on screen: the farmer is in the cart, so nothing walks or reports where they stand. */
@@ -545,7 +544,7 @@ export class MineScene extends Phaser.Scene {
       return
     }
     if (this.bubbles.isOpen) {
-      this.bubbles.close()
+      this.dismissBubbles()
       return
     }
     const tile = worldToTile(worldX, worldY, this.scratch)
@@ -554,23 +553,32 @@ export class MineScene extends Phaser.Scene {
     if (target) this.showBubbles(target)
   }
 
-  /** A thing's bubbles; the cart's arc is its stops (#184). */
+  /** A thing's bubbles; the cart's arc ends in its own bubble (#184). */
   private showBubbles(target: Interactable): void {
     if (this.riding) return
-    if (target.target === MINE_CART_TARGET) this.showCartBubbles(target, this.cart.arc(this.store.doc))
+    if (target.target === MINE_CART_TARGET) this.bubbles.showArc(target, this.cartArc())
     else this.bubbles.show(target)
     this.audio.play(SOUND.bubbles)
   }
 
-  private showCartBubbles(target: Interactable, { options, arrangement }: CartArc): void {
-    this.cartTarget = target
-    const walk = { action: ACTION.walk, iconId: ACTION_ICONS.walk }
-    this.bubbles.showArc(target, [walk, ...options], arrangement)
+  private cartArc(): BubbleOption[] {
+    return [WALK_BUBBLE, ...this.cart.bubbles(this.store.doc)]
   }
 
-  /** The single cart bubble of many stops (#649) opens their list where the arc was. */
+  /** The cart's bubble turns into the list of stops (#649). */
   private openCartList(): void {
-    if (this.cartTarget) this.showCartBubbles(this.cartTarget, this.cart.list(this.store.doc))
+    this.bubbles.morph(1, [WALK_BUBBLE, ...this.cart.rows(this.store.doc)], 'list')
+    this.audio.play(SOUND.bubbles)
+  }
+
+  /** A tap beside the bubbles: the cart's list folds back into its bubble, anything else closes. */
+  private dismissBubbles(): void {
+    if (!this.bubbles.isMorphed) {
+      this.bubbles.close()
+      return
+    }
+    this.bubbles.fold(this.cartArc())
+    this.audio.play(SOUND.bubbles)
   }
 
   private openNearest(): void {
@@ -584,7 +592,7 @@ export class MineScene extends Phaser.Scene {
     if (choice.action === ACTION.mine) this.mineAt(choice)
     else if (choice.action === ACTION.descend) this.goDown()
     else if (choice.action === ACTION.cart && choice.stop === undefined) this.openCartList()
-    else if (choice.action === ACTION.cart) this.rideCart(choice.stop!)
+    else if (choice.action === ACTION.cart && choice.stop !== undefined) this.rideCart(choice.stop)
     else if (choice.action === ACTION.walk) this.walker?.walkTo(choice.tile.x, choice.tile.y)
     else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(this.map, choice.target))
   }
