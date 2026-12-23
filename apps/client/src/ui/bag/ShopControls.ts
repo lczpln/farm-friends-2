@@ -9,7 +9,7 @@ import { addIcon } from '../icons'
 import { prefersReducedMotion, pressFeel, shakeFeel } from '../kit/feel'
 import { centreInkOn } from '../textInk'
 import type { Deal } from './footerDeal'
-import { QUOTE_CARD, seedCard, SEED_HERO_X, type SeedCardControl, type SeedQuote } from './seedCard'
+import { QUOTE_CARD, seedCard, SEED_HERO_X, type SeedCardControl } from './seedCard'
 import { receiptOf } from './shopModel'
 
 /** Within the carpenter's 292 × 428 inner paper. The action stays on its baseline even without quantity. */
@@ -44,8 +44,8 @@ export class ShopControls {
   private actionHomeX = middle
   private blink?: Phaser.Time.TimerEvent
   private coin?: BagPoint
-  /** The quote's coin under an open seed card (#648): purchase coins fly from whichever coin shows. */
-  private cardCoin?: BagPoint
+  /** Over the grid's icons and badges: a shop's open seed card covers the grid, never the receipt (#648). */
+  private readonly overlay: Phaser.GameObjects.Container
   private card?: SeedCardControl
   /** The seed whose card is open, so a quantity change rebuilds it open; any other seed starts closed. */
   private openCardOf?: string
@@ -64,10 +64,16 @@ export class ShopControls {
     this.header = scene.add.container()
     this.detail = scene.add.container()
     this.body.add([this.header, this.detail])
+    this.overlay = scene.add
+      .container()
+      .setDepth(UI_DEPTH + BAG_LAYER.badge + 0.5)
+      .setScrollFactor(0)
+      .setVisible(false)
   }
 
   layout(x: number, y: number, alpha: number) {
     this.body.setVisible(true).setPosition(x, y).setAlpha(alpha)
+    this.overlay.setVisible(true).setPosition(x, y).setAlpha(alpha)
   }
   toggleInfo() {
     if (!this.card) return
@@ -81,8 +87,8 @@ export class ShopControls {
     this.clearBlink()
     this.actionText = undefined
     this.detail.removeAll(true)
+    this.overlay.removeAll(true)
     this.coin = undefined
-    this.cardCoin = undefined
     this.hasHero = false
     this.heroAtX = heroX
     this.card = undefined
@@ -98,6 +104,7 @@ export class ShopControls {
     this.openCardOf = undefined
     this.clearDetail()
     this.body.setVisible(false)
+    this.overlay.setVisible(false)
   }
 
   /** Reuse the bubble refusal shake on a locked action plank, respecting reduced motion. */
@@ -153,8 +160,7 @@ export class ShopControls {
     return this.body.visible && this.hasHero ? this.absolute({ x: this.heroAtX, y: infoY }) : null
   }
   coinCentre() {
-    const coin = this.card?.isOpen() && this.cardCoin ? this.cardCoin : this.coin
-    return this.body.visible && coin ? this.absolute(coin) : null
+    return this.body.visible && this.coin ? this.absolute(this.coin) : null
   }
   hit(x: number, y: number) {
     for (const [key, part] of this.targets) {
@@ -242,7 +248,7 @@ export class ShopControls {
     if (crop) {
       const info = this.target('info', 266, quoted ? QUOTE_CARD.infoY : 322, 46, 46)
       if (!quoted) this.heroAtX = SEED_HERO_X
-      const quote = quoted ? this.seedQuote(lines) : undefined
+      const quote = quoted ? { front: this.quoteRows(lines), holder: this.overlay } : undefined
       const startOpen = this.openCardOf === entry.itemId
       this.card = seedCard(this.scene, this.detail, hero, info, crop, this.label.bind(this), quote, startOpen)
     } else {
@@ -283,23 +289,20 @@ export class ShopControls {
     plank.setAlpha(action.disabled ? 0.62 : 1)
   }
 
-  /** The price rows as any shop shows them, and the same quote as one centred line under the open card. */
-  private seedQuote(lines: readonly BagLine[]): SeedQuote {
-    const front = lines.map((line, i) => {
+  /** The price rows as any shop shows them; they stay while a seed card is open over the grid. */
+  private quoteRows(lines: readonly BagLine[]) {
+    return lines.map((line, i) => {
       const placed = this.line(line, infoY + Math.round((i - (lines.length - 1) / 2) * lineGap), false)
       if (placed.coin) this.coin = placed.coin
       return placed.row
     })
-    const joined = lines.flatMap((line, i) => (i === 0 ? line : ['·', ...line]))
-    const strip = this.line(joined, QUOTE_CARD.quoteY, false, 0, 288)
-    strip.row.x = middle - Math.round(strip.width / 2)
-    if (strip.coin) this.cardCoin = { x: strip.coin.x + strip.row.x, y: strip.coin.y }
-    return { front, back: [strip.row] }
   }
 
-  /** One row of words and icons from its left edge; the coin's place is relative to the receipt (or to `x` = 0). */
-  private line(tokens: BagLine, y: number, compact: boolean, x = 100, max = 188) {
-    const gap = 4,
+  /** One row of words and icons from its left edge; the coin's place is relative to the receipt. */
+  private line(tokens: BagLine, y: number, compact: boolean) {
+    const x = 100,
+      max = 188,
+      gap = 4,
       iconSize = 24
     let coin: BagPoint | undefined
     const row = this.scene.add.container(x, y)
@@ -329,6 +332,6 @@ export class ShopControls {
         cursor += iconSize + gap
       }
     })
-    return { row, coin, width: cursor - gap }
+    return { row, coin }
   }
 }

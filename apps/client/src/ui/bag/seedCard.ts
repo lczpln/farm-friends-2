@@ -12,17 +12,16 @@ export const SEED_HERO_X = 37
 /** The full card's pivot, in the middle of the receipt so it turns in place. */
 const CARD_Y = 327
 /**
- * A shop keeps its quote under the card (#648): the card is shorter, its three facts side by side, and the quote's
- * single line sits between it and the quantity stepper. Its "i" rides the name's row, so the open card's X lands on
- * the card's corner instead of over a fact.
+ * A shop keeps its whole receipt in view (#648): the card opens over the grid instead, one fact per row, and the "i"
+ * rides the name's row.
  */
-export const QUOTE_CARD = { y: 315, height: 70, quoteY: 366, infoY: 271, nameMax: 196 } as const
+export const QUOTE_CARD = { y: 150, height: 176, rowGap: 34, infoY: 271, nameMax: 196 } as const
 type Label = (text: string, x: number, y: number, max: number, font?: string) => Phaser.GameObjects.BitmapText
 
-/** What the shop's receipt shows beside the seed (front) and under the open card (back). */
+/** A shop's receipt: its price rows beside the seed (front), and where the card opens, over the grid. */
 export interface SeedQuote {
   front: Phaser.GameObjects.GameObject[]
-  back: Phaser.GameObjects.GameObject[]
+  holder: Phaser.GameObjects.Container
 }
 
 export interface SeedCardControl {
@@ -31,9 +30,8 @@ export interface SeedCardControl {
 }
 
 /**
- * Both faces share the existing receipt area. Neither can intercept touches on the action, the stepper or the grid.
- * Without a quote (the Bolsa) the front shows the base time; with one (a shop) the front keeps the price and the back
- * keeps it too, on one line under a shorter card.
+ * Without a quote (the Bolsa) both faces share the receipt area and the front shows the base time. With one (a shop)
+ * the receipt keeps its price and the card opens over the grid, one fact per row. Neither intercepts touches.
  */
 export function seedCard(
   scene: Phaser.Scene,
@@ -70,9 +68,10 @@ export function seedCard(
   button.add([info, close])
 
   const card = add.container(0, quote ? QUOTE_CARD.y : CARD_Y).setVisible(false)
-  const strip = add.container().setVisible(false)
-  if (quote) strip.add(quote.back)
-  detail.addAt([base, card, strip], detail.list.indexOf(button))
+  if (quote) {
+    detail.addAt(base, detail.list.indexOf(button))
+    quote.holder.add(card)
+  } else detail.addAt([base, card], detail.list.indexOf(button))
   const height = quote ? QUOTE_CARD.height : 92
   const paper = () => add.nineslice(146, 0, NOTICE_SCENE.paper, undefined, 288, height, 10, 10, 10, 10)
   const ink = (word: Phaser.GameObjects.BitmapText, colour: number) =>
@@ -84,26 +83,26 @@ export function seedCard(
   const temperature = minC + ' a ' + maxC + ' °C'
   card.add([paper().setTint(INK.shade).setAlpha(0.42).setY(2), paper().setTint(INK.paper)])
   if (quote) {
-    // Three columns: temperature, water, base time. Captions over values, the note under a rule.
-    const columns = [
-      { x: 62, icon: 'termometro', iconSize: 19, caption: 'Temp.', value: temperature, max: 116 },
-      { x: 160, icon: 'gota-cheia', iconSize: 34, caption: 'Água', value: WATER[crop.water], max: 72 },
-      { x: 240, icon: DURATION_ICON, iconSize: 21, caption: 'Tempo', value: formatDuration(crop.growMs), max: 88 },
+    // One fact per row: icon, caption from the left, value to the right; the note under a rule.
+    const rows = [
+      { icon: 'termometro', size: 24, caption: 'Temp. ideal', value: temperature },
+      { icon: 'gota-cheia', size: 40, caption: 'Água', value: WATER[crop.water] },
+      { icon: DURATION_ICON, size: 28, caption: 'Tempo base', value: formatDuration(crop.growMs) },
     ]
-    for (const { x, icon, iconSize, caption, value: text, max } of columns) {
-      const word = small(caption, x + 12, -22, max - 24)
+    const at = (word: Phaser.GameObjects.BitmapText, edge: number, side: 1 | -1) =>
+      word.setX(word.x + edge + (side * word.displayWidth) / 2)
+    const first = -QUOTE_CARD.height / 2 + 30
+    rows.forEach((row, i) => {
+      const y = first + i * QUOTE_CARD.rowGap
       card.add([
-        addIcon(scene, x + 12 - Math.round(word.displayWidth / 2) - 13, -22, icon).setDisplaySize(iconSize, iconSize),
-        word,
-        value(text, x, -1, max),
+        addIcon(scene, 30, y, row.icon).setDisplaySize(row.size, row.size),
+        at(small(row.caption, 0, y, 130), 50, 1),
+        at(value(row.value, 0, y, 110), 270, -1),
       ])
-    }
-    card.add([
-      add.rectangle(111, -10, 1, 30, INK.rule),
-      add.rectangle(200, -10, 1, 30, INK.rule),
-      add.rectangle(146, 13, 256, 1, INK.rule),
-      small(NOTE, 146, 24),
-    ])
+      if (i < rows.length - 1) card.add(add.rectangle(146, y + QUOTE_CARD.rowGap / 2, 256, 1, INK.rule).setAlpha(0.5))
+    })
+    const noteY = first + rows.length * QUOTE_CARD.rowGap - 4
+    card.add([add.rectangle(146, noteY - 14, 256, 1, INK.rule), small(NOTE, 146, noteY + 4)])
   } else {
     card.add([
       add.rectangle(135, -15, 1, 41, INK.rule),
@@ -117,7 +116,7 @@ export function seedCard(
       small(NOTE, 146, 29),
     ])
   }
-  const stop = () => scene.tweens.killTweensOf([base, card, strip])
+  const stop = () => scene.tweens.killTweensOf([base, card])
   card.once(Phaser.GameObjects.Events.DESTROY, stop)
   let open = false
   const show = (opened: boolean) => {
@@ -128,9 +127,8 @@ export function seedCard(
   if (startOpen) {
     // A rebuild of the same seed (a new quantity) keeps the card as the player left it, without turning it again.
     show(true)
-    base.setAlpha(0)
+    if (!quote) base.setAlpha(0)
     card.setVisible(true)
-    strip.setVisible(true)
   }
   return {
     isOpen: () => open,
@@ -139,13 +137,10 @@ export function seedCard(
       show(!open)
       if (open) {
         card.setVisible(true).setScale(1, 0.23).setAlpha(0.35)
-        strip.setVisible(true).setAlpha(0)
-        scene.tweens.add({ targets: base, alpha: 0, duration: 65 })
+        if (!quote) scene.tweens.add({ targets: base, alpha: 0, duration: 65 })
         scene.tweens.add({ targets: card, scaleY: 1, alpha: 1, duration: 200, ease: 'Quad.easeOut' })
-        scene.tweens.add({ targets: strip, alpha: 1, duration: 140, delay: 60 })
       } else {
-        scene.tweens.add({ targets: base, alpha: 1, duration: 140, delay: 50 })
-        scene.tweens.add({ targets: strip, alpha: 0, duration: 90, onComplete: () => strip.setVisible(false) })
+        if (!quote) scene.tweens.add({ targets: base, alpha: 1, duration: 140, delay: 50 })
         scene.tweens.add({
           targets: card,
           scaleY: 0.18,
