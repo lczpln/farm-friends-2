@@ -1,8 +1,8 @@
 """Trees and bushes: a bark trunk with limbs into a crown of leaf clumps. Art units (density 1), Blender axes.
 
 Pick one with an argument after the script: `mlab blender arvores.py arvore --out arvore.glb`
-(arvore, arvore-larga, arvore-cipos, arvore-alta, arvore-pequena, arvore-muda, pinheiro, pinheiro-velho,
-araucaria, arbusto, arvore-caida).
+(arvore, arvore-larga, arvore-cipos, arvore-alta, arvore-pequena, arvore-muda, pinheiro, araucaria,
+arbusto, arvore-caida).
 arvore-caida is the big arvore blown down by a storm: lying on the grass toward the front, its root plate standing up.
 Bark is slot "casca"; every clump of leaves is its own slot ("copa-1", "copa-2"...), so the piece draws a line where
 two clumps meet and the wind can move each one on its own.
@@ -29,7 +29,6 @@ LEAF_NOTCH = 0.12        # small bites in a clump's rim, part of its radius: its
 LEAF_NOTCH_SCALE = 0.55  # their size (noise frequency per art unit: about 2 art units, 4 px at density 2)
 TUFT = {"L": 1.0, "M": 0.7, "m": 0.6, "S": 0.45}  # tuft sizes, part of a tree's big tuft: big in the core, small at the rim
 FALLEN = "arvore-caida"
-OLD_PINE = "pinheiro-velho"
 ARAUCARIA = "araucaria"
 LICHEN_BLOTS = 5          # small blots in one patch of lichen
 ROOT_PLATE = (14.0, 5.0)  # the torn-up earth around a fallen tree's foot: radius, thickness (art units)
@@ -118,8 +117,8 @@ TREES = {
 def model_name():
     rest = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     names = [a for i, a in enumerate(rest) if not a.startswith("--") and (i == 0 or rest[i - 1] != "--out")]
-    if not names or names[0] not in TREES and names[0] not in ("pinheiro", OLD_PINE, ARAUCARIA, FALLEN):
-        raise SystemExit(f"arvores.py needs a model name: {', '.join(TREES)}, pinheiro, {OLD_PINE}, {ARAUCARIA}, {FALLEN}")
+    if not names or names[0] not in TREES and names[0] not in ("pinheiro", ARAUCARIA, FALLEN):
+        raise SystemExit(f"arvores.py needs a model name: {', '.join(TREES)}, pinheiro, {ARAUCARIA}, {FALLEN}")
     return names[0]
 
 
@@ -251,24 +250,6 @@ def lichen(spots, rng):
             clump(f"liquen{k}.{j}", at, (r, r, r * 1.1), rng, material("liquen", (0.7, 0.75, 0.55)))
 
 
-def old_pine(bark, rng):
-    """A mountain pine grown old: a bent trunk seen between uneven shelves of needles, a dead limb and a dead top."""
-    tube("tronco", [(6.4, seen(0, 0, 0)), (4.9, seen(0, 0, 3)), (4.2, seen(-3, 0, 18)), (3.8, seen(-4, 0, 32)),
-                    (3.2, seen(1, 0, 48)), (2.5, seen(5, 0, 62)), (1.7, seen(3, 0, 78)), (0.7, seen(-1, 0, 94))], bark, rng)
-    roots(3, 4.9, bark, rng)
-    # (middle of the foot as seen, radius, height): shelves on alternate sides, never one above the other
-    shelves = [((16, 1, 31), 13.5, 11), ((-17, 0, 45), 12.5, 11), ((16, -2, 56), 11, 11), ((-8, 1, 66), 12, 11), ((6, 0, 77), 9, 11)]
-    for k, (at, r, h) in enumerate(shelves):
-        skirt(f"copa-{k + 1}", seen(*at), r, h, rng, ragged=0.22)
-    for k, (start, k_to) in enumerate([((-4, 0, 26), 0), ((-2, 0, 40), 1), ((3, 0, 53), 2)]):
-        right, near, up = shelves[k_to][0]
-        tube(f"galho{k}", [(2.4, seen(*start)), (1.8, seen((start[0] + right) / 2, near, (start[2] + up) / 2)),
-                           (1.2, seen(right, near, up + 4))], bark, rng)
-    tube("galho-seco", [(1.9, seen(-3, 1, 20)), (1.3, seen(-13, 2, 24)), (0.6, seen(-21, 2, 32))], bark, rng)
-    tube("galho-seco-ponta", [(1.1, seen(-13, 2, 24)), (0.5, seen(-20, 3, 22))], bark, rng)
-    lichen([(-0.5, 4.2, 11, 2.4), (-4.5, 3.8, 25, 2.2), (-1, 3.4, 38, 2.0)], rng)
-
-
 def araucaria(bark, rng):
     """The serra's own pine, grown old: a bare trunk and a flat crown of limbs that curve up into tufts, like a candelabra."""
     tube("tronco", [(6.2, seen(0, 0, 0)), (4.6, seen(0, 0, 3)), (3.8, seen(-1, 0, 24)), (3.2, seen(0, 0, 50)),
@@ -358,8 +339,6 @@ if __name__ == "__main__":  # frutiferas.py and madeira.py import the helpers ab
     bark = material("casca", (0.3, 0.17, 0.12))
     if name == "pinheiro":
         pine(bark, random.Random(9))
-    elif name == OLD_PINE:
-        old_pine(bark, random.Random(21))
     elif name == ARAUCARIA:
         araucaria(bark, random.Random(22))
     elif name == FALLEN:

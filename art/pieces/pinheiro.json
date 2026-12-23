@@ -66,11 +66,6 @@
  },
  "density": 2,
  "presets": {
-  "Velho": {
-   "glb": {
-    "file": "models/pinheiro-velho.glb"
-   }
-  },
   "Araucaria": {
    "glb": {
     "file": "models/araucaria.glb",
