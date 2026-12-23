@@ -28,6 +28,8 @@ describe('fixed shop grid and receipt', () => {
       ['5 × 36'],
       quote[1],
     ])
+    const one = shopDetails(view, entry, 1, { kind: 'price', qty: 1, unit: 36, perk }, true)
+    expect(one).toEqual([[{ struck: '40' }], ['Total 36', coin]])
   })
   it('keeps the item count out of pagination, paginating a family before the next one', () => {
     const entries = Array.from({ length: 17 }, (_, n) => ({

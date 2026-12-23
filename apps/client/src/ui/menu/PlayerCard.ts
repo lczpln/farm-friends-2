@@ -50,8 +50,10 @@ export class PlayerCard {
       .setDepth(depth)
     this.smallName = addScreenText(scene, LABEL_FONT_KEY).setDepth(depth)
     this.farm = addScreenText(scene, LABEL_FONT_KEY).setDepth(depth)
+    const { xpSlice, xpSliceY, xpGrow } = MENU.card
+    const slotHeight = scene.textures.getFrame(MENU_SCENE.xpTrack).height + xpGrow
     this.xpTrack = scene.add
-      .nineslice(0, 0, MENU_SCENE.xpTrack, undefined, width, undefined, MENU.card.xpSlice, MENU.card.xpSlice)
+      .nineslice(0, 0, MENU_SCENE.xpTrack, undefined, width, slotHeight, xpSlice, xpSlice, xpSliceY, xpSliceY)
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + MENU_LAYER.slot)

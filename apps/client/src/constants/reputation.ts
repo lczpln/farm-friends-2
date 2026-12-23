@@ -3,7 +3,7 @@ import { atDensity, type ReputationTitle } from '@ff2/shared'
 /** The Profile's reputation row (#646, Lucas's approved mockup): the title, a two-sided track and one moving number. */
 export const REPUTATION_BAR = {
   /** The whole section under the XP bar. */
-  height: atDensity(31),
+  height: atDensity(33),
   /** Room for the thief at the left end and the heart at the right. */
   iconRoom: atDensity(15),
   iconSize: atDensity(13),

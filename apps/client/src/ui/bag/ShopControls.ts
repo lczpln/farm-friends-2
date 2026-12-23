@@ -22,12 +22,22 @@ const heroX = 54
 const infoY = 323
 const lineGap = 27
 /**
- * Where a reputation tag hangs (#646): beside the old price, under a description when there is one (the quantity row
- * then ends before it), and below a seed's "i", which moves up.
+ * Where a reputation tag hangs (#646): beside the old price, lower under a description (the quantity row ends before it), and below a seed's "i", which moves up.
  */
-const PERK = { x: 243, y: 298, describedY: 324, seedY: 352, infoY: 306, besideMax: 95, packedGap: 22 } as const
-/** The line through an old price: lighter than the ink and behind it, so a struck 0 never reads as an 8. */
-const STRIKE = { colour: 0xe0705a, height: 2, over: 4 } as const
+const PERK = {
+  x: 243,
+  y: 298,
+  describedY: 324,
+  describedOneY: 321,
+  seedY: 352,
+  infoY: 306,
+  besideMax: 95,
+  packedGap: 22,
+} as const
+/** Description, old price and total, where only one can be bought: spread so the tag fits between them. */
+const ONE_ROWS_Y = [288, 314, 353] as const
+/** The line through an old price, corner to corner so it never reads as a minus, under the ink so every digit stays whole. */
+const STRIKE = { colour: 0xd63a22, thick: 2, rise: 16, step: 2 } as const
 /** A shop's price rows beside a seed: right of the moved hero and clear of the "i" (#648). */
 const QUOTE_ROWS = { x: 72, max: 160 } as const
 const stepW = 44
@@ -44,9 +54,9 @@ export interface ShopReceipt {
   deal?: Deal
 }
 
-/** Whether a price receipt opens with the shop's description line. */
-function described(lines: readonly BagLine[], perk: boolean): boolean {
-  return lines.length === (perk ? 4 : 3)
+/** Where the struck old price stands among the rows; -1 without one. */
+function struckRow(lines: readonly BagLine[]): number {
+  return lines.findIndex((line) => line.some((token) => typeof token !== 'string' && 'struck' in token))
 }
 
 /** Only the paper receives input. Every target below uses the same local coordinates to draw and to hit-test. */
@@ -234,7 +244,7 @@ export class ShopControls {
   }
 
   setReceipt({ view, entry, action, name, qty, deal }: ShopReceipt) {
-    const { crop, quoted, lines } = receiptOf(view, entry, qty, deal)
+    const { crop, quoted, lines } = receiptOf(view, entry, qty, deal, action?.max === undefined)
     const perk = deal?.kind === 'price' && !entry?.mystery ? deal.perk : undefined
     const key = JSON.stringify([entry?.itemId, action, name, qty, lines, crop?.id, perk])
     if (key === this.detailKey) return
@@ -262,22 +272,19 @@ export class ShopControls {
     } else {
       this.detail.add(hero)
       const gap = lines.length > 3 ? PERK.packedGap : lineGap
-      const words = described(lines, !!perk)
+      const struck = struckRow(lines)
+      const described = perk ? struck > 0 : lines.length === 3
+      const quantityAt = perk && lines.length - struck > 2 ? struck + 1 : -1
+      const spread = struck > 0 && quantityAt < 0
       lines.forEach((line, i) => {
-        const y = infoY + Math.round((i - (lines.length - 1) / 2) * gap)
-        const placed = this.line(
-          line,
-          y,
-          i === 0 && words,
-          100,
-          perk && i === lines.length - 2 ? PERK.besideMax : undefined,
-        )
+        const y = spread ? ONE_ROWS_Y[i]! : infoY + Math.round((i - (lines.length - 1) / 2) * gap)
+        const placed = this.line(line, y, i === 0 && described, 100, i === quantityAt ? PERK.besideMax : undefined)
         this.detail.add(placed.row)
         if (placed.coin) this.coin = placed.coin
       })
+      const tagY = struck > 0 ? (spread ? PERK.describedOneY : PERK.describedY) : PERK.y
+      if (perk) this.detail.add(perkTag(this.scene, PERK.x, tagY, perk))
     }
-    if (perk && !crop)
-      this.detail.add(perkTag(this.scene, PERK.x, described(lines, !!perk) ? PERK.describedY : PERK.y, perk))
     if (!action) return
     const stepper = !action.disabled && action.max !== undefined && action.max >= 1
     if (stepper) {
@@ -320,6 +327,19 @@ export class ShopControls {
     })
   }
 
+  /** A stepped pixel line from the bottom left to the top right corner of a word `width` wide, centred on its row. */
+  private strike(left: number, width: number) {
+    const { colour, thick, rise, step } = STRIKE
+    const line = this.scene.add.graphics().fillStyle(colour)
+    const steps = rise / step
+    for (let i = 0; i < steps; i++) {
+      const from = Math.round((width * i) / steps)
+      const to = Math.round((width * (i + 1)) / steps)
+      line.fillRect(left + from, rise / 2 - (i + 1) * step, to - from, thick)
+    }
+    return line
+  }
+
   /** One row of words and icons from its left edge; the coin's place is relative to the receipt. */
   private line(tokens: BagLine, y: number, compact: boolean, x = 100, max = 188) {
     const gap = 4,
@@ -352,10 +372,7 @@ export class ShopControls {
       if (word) {
         word.setScale(word.scaleX * scale, 1)
         word.x += cursor + Math.round(word.displayWidth / 2)
-        if (typeof token !== 'string' && 'struck' in token) {
-          const width = word.displayWidth + 2 * STRIKE.over
-          row.add(this.scene.add.rectangle(cursor + word.displayWidth / 2, 0, width, STRIKE.height, STRIKE.colour))
-        }
+        if (typeof token !== 'string' && 'struck' in token) row.add(this.strike(cursor, word.displayWidth))
         row.add(word)
         cursor += Math.round(word.displayWidth) + gap
       } else if (typeof token !== 'string' && 'icon' in token) {
