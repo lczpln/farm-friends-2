@@ -35,8 +35,15 @@
   "tigela": {
    "material": "plain",
    "values": {
-    "color": "@ardosia",
+    "color": "@ferro",
     "amplitude": 0.03
+   }
+  },
+  "borda": {
+   "material": "plain",
+   "values": {
+    "color": "@agua-brilho",
+    "amplitude": 0
    }
   },
   "agua": {
