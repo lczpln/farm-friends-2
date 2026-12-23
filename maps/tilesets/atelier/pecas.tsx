@@ -3920,7 +3920,7 @@
    <property name="variant" value="Chegada"/>
    <property name="frame" value="ponte_chegada"/>
   </properties>
-  <image source="pecas/ponte_chegada.png" width="188" height="110"/>
+  <image source="pecas/ponte_chegada.png" width="328" height="166"/>
  </tile>
  <tile id="379">
   <properties>

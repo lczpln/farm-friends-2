@@ -1,23 +1,31 @@
 /**
  * The Rio da estrada (#275), written by make-farm-map.ts: a small public map past the farm's bridge. Every farm's bridge
- * leaves by its top edge, so the player comes in from below: the bridge's other half, cut by the front-left edge, sets
- * them down on a short dirt path to a bench and a sign on the near bank. The river crosses the map in front of them,
- * from the back-left edge to the front-right one, and the far bank behind it is wooded scenery. Water meets grass only,
- * so the path keeps grass between it and the water.
+ * leaves by its top edge, so the player comes in from below: the bridge's other half, cut by the front-left edge,
+ * crosses an arm of the river that runs along that edge (Lucas, 2026-12-23) and sets them down on a short dirt path to
+ * a bench and a sign on the near bank. The river itself crosses the map in front of them, from the back-left edge to
+ * the front-right one, and the far bank behind it is wooded scenery. Water meets grass only, so the path keeps grass
+ * between it and the water.
  */
 import { DEFAULT_SPAWN, GROUND_TERRAIN, MAP_ID, RIVER_HOME_DOOR, RIVER_SPAWN, ZONE_KIND } from '@ff2/shared'
 import { cellNoise, cellsOf, layCells, newGround, TiledMapWriter, type CellRect, type Placed } from './tiledMapWriter'
 
-export const RIVER_MAP_SIZE_TILES = 20
-const SIZE = RIVER_MAP_SIZE_TILES
+const MAP_WIDTH = 20
+const MAP_HEIGHT = 22
 /** The river's centre line wanders around this v, by this much, this often along u; it is this wide either side. */
 const RIVER_CENTRE_V = 8
 const RIVER_SWAY_TILES = 1.2
 const RIVER_SWAY_PER_TILE = 0.38
 const RIVER_HALF_WIDTH = 1.9
-/** The river's half of the bridge: its deck comes in over the front-left edge; walking back over it leads home. */
-const BRIDGE_DECK: CellRect = { u0: 9, v0: SIZE - 2, u1: 9, v1: SIZE - 1 }
-const BRIDGE_FOOT = [9.5, SIZE - 1] as const
+/** The arm under the bridge: water from this v to the front-left edge, its bank straying this much, this often. */
+const ARM_BANK_V = MAP_HEIGHT - 2
+const ARM_SWAY_TILES = 0.9
+const ARM_SWAY_PER_TILE = 0.28
+/**
+ * The river's half of the bridge: from its landing on the grass, over the arm, out over the front-left edge. Walking
+ * back over it leads home. The piece's foot is a tile from its landing.
+ */
+const BRIDGE_DECK: CellRect = { u0: 9, v0: MAP_HEIGHT - 4, u1: 9, v1: MAP_HEIGHT - 1 }
+const BRIDGE_FOOT = [BRIDGE_DECK.u0 + 0.5, BRIDGE_DECK.v0 + 1] as const
 const ARRIVAL_TILE = [9.5, 16.8] as const
 /** The cells either side of the deck: the bridge's rails, never walked. */
 const BRIDGE_SIDES: readonly CellRect[] = [
@@ -25,16 +33,16 @@ const BRIDGE_SIDES: readonly CellRect[] = [
   { ...BRIDGE_DECK, u0: 10, u1: 10 },
 ]
 /** No tuft here: it would be drawn over the bridge's posts and stones. */
-const BRIDGE_CLEAR: CellRect = { u0: 7, v0: SIZE - 4, u1: 11, v1: SIZE - 1 }
+const BRIDGE_CLEAR: CellRect = { u0: 7, v0: BRIDGE_DECK.v0 - 2, u1: 11, v1: BRIDGE_DECK.v1 }
 const PATH: readonly CellRect[] = [
-  { u0: 9, v0: 13, u1: 10, v1: SIZE - 3 },
+  { u0: 9, v0: 13, u1: 10, v1: BRIDGE_DECK.v0 - 1 },
   { u0: 11, v0: 13, u1: 13, v1: 14 },
 ]
 const NEAR_BANK: readonly Placed[] = [
   ['banco', 11.4, 11.6],
   ['placa', 11.8, 16.2],
   ['arvore_larga', 2.6, 14.4],
-  ['arvore', 4.4, 18],
+  ['arvore', 4.4, 17],
   ['arbusto', 6.2, 15.4],
   ['pinheiro', 1.6, 17.6],
   ['arvore', 17.6, 15],
@@ -59,6 +67,8 @@ const BANK_STONES_ONE_IN = 4
 const BANK_TUFTS_ONE_IN = 3
 /** A stone sits this far toward the water so it lies on the drawn bank line. */
 const BANK_STONE_REACH_TILES = 0.25
+/** A tuft stands this far back from the water, on the drawn grass. */
+const BANK_TUFT_BACK_TILES = 0.3
 /** The lawn's tufts grow in clumps with bare grass between: one cell in this many starts one. */
 const LAWN_CLUMPS_ONE_IN = 23
 const CLUMP_GAP_TILES = 3
@@ -77,11 +87,18 @@ function riverCentre(u: number): number {
   return RIVER_CENTRE_V + RIVER_SWAY_TILES * Math.sin(u * RIVER_SWAY_PER_TILE)
 }
 
-function riverCells(): [number, number][] {
-  const cells: [number, number][] = []
-  for (let v = 0; v < SIZE; v++)
-    for (let u = 0; u < SIZE; u++) if (Math.abs(v + 0.5 - riverCentre(u + 0.5)) <= RIVER_HALF_WIDTH) cells.push([u, v])
-  return cells
+/** The arm's bank, which meets `ARM_BANK_V` under the bridge. */
+function armBank(u: number): number {
+  return ARM_BANK_V + ARM_SWAY_TILES * Math.sin((u - BRIDGE_FOOT[0]) * ARM_SWAY_PER_TILE)
+}
+
+/** Whether a cell's middle lies in the river or in its arm. */
+function inWater(u: number, v: number): boolean {
+  return Math.abs(v - riverCentre(u)) <= RIVER_HALF_WIDTH || v >= armBank(u)
+}
+
+function waterCells(): [number, number][] {
+  return cellsOf({ u0: 0, v0: 0, u1: MAP_WIDTH - 1, v1: MAP_HEIGHT - 1 }).filter(([u, v]) => inWater(u + 0.5, v + 0.5))
 }
 
 /** Runs of water cells in each row, as rectangles (the water's collision and fishing zone). */
@@ -104,10 +121,17 @@ function lawnClumps(water: ReadonlySet<string>, pieces: readonly Placed[]): Plac
   const tufts: Placed[] = []
   const isLawn = (x: number, y: number) => {
     const [u, v] = [Math.floor(x), Math.floor(y)]
-    return u >= 0 && v >= 0 && u < SIZE && v < SIZE && !water.has(`${u},${v}`) && !inAny([...PATH, BRIDGE_CLEAR], u, v)
+    return (
+      u >= 0 &&
+      v >= 0 &&
+      u < MAP_WIDTH &&
+      v < MAP_HEIGHT &&
+      !water.has(`${u},${v}`) &&
+      !inAny([...PATH, BRIDGE_CLEAR], u, v)
+    )
   }
-  for (let v = 0; v < SIZE; v++)
-    for (let u = 0; u < SIZE; u++) {
+  for (let v = 0; v < MAP_HEIGHT; v++)
+    for (let u = 0; u < MAP_WIDTH; u++) {
       const noise = cellNoise(u, v)
       const [x, y] = [u + 0.5, v + 0.5]
       if (noise % LAWN_CLUMPS_ONE_IN !== 0) continue
@@ -137,11 +161,12 @@ function dressing(water: ReadonlySet<string>, pieces: readonly Placed[]): Placed
     [0, 1],
     [0, -1],
   ] as const
-  for (let v = 0; v < SIZE; v++)
-    for (let u = 0; u < SIZE; u++) {
+  for (let v = 0; v < MAP_HEIGHT; v++)
+    for (let u = 0; u < MAP_WIDTH; u++) {
       if (water.has(`${u},${v}`) || inAny([...PATH, BRIDGE_CLEAR], u, v)) continue
       const noise = cellNoise(u, v)
-      const toWater = sides.find(([du, dv]) => water.has(`${u + du},${v + dv}`))
+      const waterSides = sides.filter(([du, dv]) => water.has(`${u + du},${v + dv}`))
+      const toWater = waterSides[0]
       let at: Placed | undefined
       if (toWater && noise % BANK_STONES_ONE_IN === 1)
         at = [
@@ -149,16 +174,21 @@ function dressing(water: ReadonlySet<string>, pieces: readonly Placed[]): Placed
           u + 0.5 + toWater[0] * BANK_STONE_REACH_TILES,
           v + 0.5 + toWater[1] * BANK_STONE_REACH_TILES,
         ]
-      else if (toWater && noise % BANK_TUFTS_ONE_IN === 0)
-        at = [TUFT_FRAMES[noise % TUFT_FRAMES.length]!, u + 0.5, v + 0.5]
+      // In a bend, water on two sides of the cell, most of it is drawn as water.
+      else if (toWater && waterSides.length === 1 && noise % BANK_TUFTS_ONE_IN === 0)
+        at = [
+          TUFT_FRAMES[noise % TUFT_FRAMES.length]!,
+          u + 0.5 - toWater[0] * BANK_TUFT_BACK_TILES,
+          v + 0.5 - toWater[1] * BANK_TUFT_BACK_TILES,
+        ]
       if (at && clear(at[1], at[2])) decor.push(at)
     }
   return [...decor, ...lawnClumps(water, [...pieces, ...decor])]
 }
 
 export function writeRiverMap(): void {
-  const water = riverCells()
-  const ground = newGround(SIZE, SIZE)
+  const water = waterCells()
+  const ground = newGround(MAP_WIDTH, MAP_HEIGHT)
   for (const rect of PATH) layCells(ground, cellsOf(rect), GROUND_TERRAIN.path)
   layCells(ground, water, GROUND_TERRAIN.water)
   const map = new TiledMapWriter(ground, 'Rio da estrada (#275) written by tools/make-farm-map.ts')
@@ -171,7 +201,8 @@ export function writeRiverMap(): void {
   map.addPieces(dressing(isWater, [...trees, ['ponte_chegada', BRIDGE_FOOT[0], BRIDGE_FOOT[1]]]), {
     scenery: true,
   })
-  for (const run of rowRuns(water)) {
+  // The deck crosses the arm: its cells stay open and are no fishing spot.
+  for (const run of rowRuns(water.filter(([u, v]) => !inAny([BRIDGE_DECK], u, v)))) {
     map.addCollision(run)
     map.addZone('rio', ZONE_KIND.water, run)
   }

@@ -16263,8 +16263,8 @@
   {
    "id": 378,
    "image": "pecas/ponte_chegada.png",
-   "imagewidth": 188,
-   "imageheight": 110,
+   "imagewidth": 328,
+   "imageheight": 166,
    "properties": [
     {
      "name": "piece",

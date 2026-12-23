@@ -11,7 +11,7 @@ export interface BridgeHalf {
 /** The bridge's halves by the piece name their map carries (#275). */
 export const BRIDGE_HALVES: Readonly<Record<string, BridgeHalf>> = {
   ponte_ruina: { toCut: -1, tiles: 2 },
-  ponte_chegada: { toCut: 1, tiles: 3 },
+  ponte_chegada: { toCut: 1, tiles: 5 },
 }
 
 /** The deck's drawn height over the ground (world px): half an arch from the landing up to the cut. */

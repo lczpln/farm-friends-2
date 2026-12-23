@@ -37,6 +37,20 @@
     "brightness": -0.2
    }
   },
+  "molhado": {
+   "material": "plain",
+   "outline": false,
+   "values": {
+    "color": "@agua-2"
+   }
+  },
+  "marola": {
+   "material": "plain",
+   "outline": false,
+   "values": {
+    "color": "@agua-brilho"
+   }
+  },
   "corrimao": {
    "material": "@madeira-escura",
    "values": {
