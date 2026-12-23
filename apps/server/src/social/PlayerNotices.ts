@@ -19,6 +19,8 @@ interface Connection {
  */
 export class PlayerNotices {
   private readonly senders = new Map<string, Set<Connection>>()
+  /** The seats waiting for a player who dropped: how to end each one. */
+  private readonly held = new Map<string, Set<() => void>>()
 
   /**
    * Adds a connection; the returned function removes it (on leaving or dropping). A room that shows the player their
@@ -48,6 +50,21 @@ export class PlayerNotices {
       store.markPlayerDirty(doc.id)
     }
     return stop
+  }
+
+  /** Keeps a dropped player's seat known until the returned function is called (they came back, or it ran out). */
+  holdSeat(playerId: string, end: () => void): () => void {
+    const seats = this.held.get(playerId) ?? new Set()
+    this.held.set(playerId, seats.add(end))
+    return () => {
+      seats.delete(end)
+      if (seats.size === 0 && this.held.get(playerId) === seats) this.held.delete(playerId)
+    }
+  }
+
+  /** The player took a new seat somewhere: the ones still waiting for them end now, so nobody stands in two places. */
+  endHeldSeats(playerId: string): void {
+    for (const end of [...(this.held.get(playerId) ?? [])]) end()
   }
 
   /** Whether the player holds a seat in any room right now (farm, village, mine, a friend's farm). */

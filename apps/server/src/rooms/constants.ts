@@ -18,6 +18,11 @@ export const SEAT_RESERVATION_SECONDS = 15
  * retries for about a minute) and goes on where it was, without loading the farm again.
  */
 export const RECONNECT_WINDOW_SECONDS = 60
+/**
+ * How long a farmer stays on the farm after their player closes the game, in seconds (Lucas 2026-12-23): closing is no
+ * way out of a chase, the owner may still catch them. Coming back within it takes the same farmer over.
+ */
+export const CLOSED_SEAT_SECONDS = 10
 /** How often a mine floor looks whether the mine day turned (05:00 Brasília) and draws its rocks again (#181), in ms. */
 export const MINE_DRAW_CHECK_MS = MINUTE_MS
 /** How often a mine floor copy reads the passage rock's blows from the shared mine doc (other copies hit it too). */

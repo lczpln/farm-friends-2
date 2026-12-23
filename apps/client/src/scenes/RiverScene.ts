@@ -250,7 +250,7 @@ export class RiverScene extends Phaser.Scene {
     this.player.groundRise = this.remote.groundRise = bridgeRise(this.map)
     onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (at) => {
       this.reporter.corrected(at)
-      this.player.placeAt(at.x, at.y)
+      this.walker?.putBack(at)
     })
     this.interactions = new Interactions(this.map, pieceImages)
     const bridge = pieceImages[this.map.pieces.findIndex((piece) => BRIDGE_PIECES.has(piece.piece))]

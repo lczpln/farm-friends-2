@@ -57,7 +57,7 @@ import { FarmerState } from './FarmRoomState'
 import { mineDocOf } from './mineDoc'
 import { MineRockState, MineRoomState } from './MineRoomState'
 import { answerTravel } from './travel'
-import { seatClosed, seatOpened } from './presence'
+import { holdSeat, seatClosed, seatOpened } from './presence'
 import { applyMove, isRecord } from './walking'
 import type { WorldMaps } from './worldMaps'
 import { openRoomVoice } from '../voice/roomVoice'
@@ -185,7 +185,9 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
     if (code === CloseCode.GOING_AWAY) return
     const farmer = this.state.farmers.get(client.sessionId)
     if (farmer) farmer.moving = false
-    void this.allowReconnection(client, RECONNECT_WINDOW_SECONDS).catch(() => undefined)
+    // Saved now: they may come back on a new seat before this one runs out.
+    this.keepPlace(client)
+    if (client.userData) void holdSeat(this.deps, this, client, client.userData.auth.playerId, RECONNECT_WINDOW_SECONDS)
   }
 
   override onReconnect(client: MineClient): void {
@@ -205,18 +207,23 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
   override onLeave(client: MineClient): void {
     this.voice.left(client.sessionId)
     client.userData?.stopNotices()
+    this.keepPlace(client)
     if (client.userData) seatClosed(this.deps, client.userData.auth.playerId)
-    const farmer = this.state.farmers.get(client.sessionId)
-    const session = client.userData
-    if (farmer && session && !session.traveled) {
-      const doc = this.deps.store.getPlayer(session.auth.playerId)
-      // A connection left behind (a reload) may close after the player went up to the village: keep that.
-      if (doc?.location.mapId === MAP_ID.mine) {
-        doc.location = { mapId: MAP_ID.mine, x: farmer.x, y: farmer.y }
-        this.deps.store.markPlayerDirty(session.auth.playerId)
-      }
-    }
     this.state.farmers.delete(client.sessionId)
+  }
+
+  /**
+   * Saves where the farmer stands. A connection left behind (a reload, a dropped socket) may close after the player went
+   * on to another map or took a new seat: keep where they are now.
+   */
+  private keepPlace(client: MineClient): void {
+    const session = client.userData
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (!farmer || !session || session.traveled || this.deps.notices.isConnected(session.auth.playerId)) return
+    const doc = this.deps.store.getPlayer(session.auth.playerId)
+    if (doc?.location.mapId !== MAP_ID.mine) return
+    doc.location = { mapId: MAP_ID.mine, x: farmer.x, y: farmer.y }
+    this.deps.store.markPlayerDirty(session.auth.playerId)
   }
 
   private onMove(client: MineClient, message: unknown): void {
