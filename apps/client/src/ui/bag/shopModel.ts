@@ -1,3 +1,4 @@
+import type { CropSheet } from '@ff2/shared'
 import { COIN_ICON } from '../../constants/ui'
 import { formatReis } from '../formatReis'
 import type { BagAction, BagEntry, BagLine, BagView } from '../BagPanel'
@@ -57,4 +58,21 @@ export function shopDetails(view: BagView, entry: BagEntry, qty: number, deal: D
       break
   }
   return rows
+}
+
+/**
+ * What the receipt shows for a selection: the seed card when the view offers one, and the quote rows. The Bolsa's
+ * seed card stands alone; a shop's (`price`) keeps its quote beside and under the card (#648). A level-gated mystery
+ * never shows a card.
+ */
+export function receiptOf(
+  view: BagView,
+  entry: BagEntry | undefined,
+  qty: number,
+  deal: Deal | undefined,
+): { crop?: CropSheet; quoted: boolean; lines: readonly BagLine[] } {
+  const crop = entry && !entry.mystery ? view.cropOfSeed?.(entry.itemId) : undefined
+  const quoted = !!crop && deal?.kind === 'price'
+  const lines = entry && deal && (!crop || quoted) ? shopDetails(view, entry, qty, deal) : []
+  return { crop, quoted, lines }
 }

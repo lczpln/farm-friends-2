@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { BagEntry, BagView } from '../BagPanel'
-import { levelLock, holdDelay, quantityFor, shopDetails, shopPages } from './shopModel'
+import { cropOfSeed } from '@ff2/shared'
+import { levelLock, holdDelay, quantityFor, receiptOf, shopDetails, shopPages } from './shopModel'
 
 const entry: BagEntry = { itemId: 'melancia', quality: 0, qty: 5, label: '5' }
 const view: BagView = {
@@ -58,5 +59,28 @@ describe('fixed shop grid and receipt', () => {
     ])
     const transfer = [['Bolsa 5 → 3'], ['Baú 8 → 10']]
     expect(shopDetails({ ...view, detailsOf: () => transfer }, entry, 2, price)).toEqual(transfer)
+  })
+})
+
+describe('seed card in a receipt (#648)', () => {
+  const seed: BagEntry = { itemId: 'semente-rabanete', quality: 0, qty: 0, label: '' }
+  const price = { kind: 'price', qty: 1, unit: 2 } as const
+  const stall: BagView = { ...view, cropOfSeed, dealOf: () => price }
+
+  it('keeps the stall quote beside the card, while the Bolsa card stands alone', () => {
+    const shop = receiptOf(stall, seed, 3, price)
+    expect(shop.crop?.id).toBe('rabanete')
+    expect(shop.quoted).toBe(true)
+    expect(shop.lines).toEqual(shopDetails(stall, seed, 3, price))
+    const bag = receiptOf(stall, seed, 1, { kind: 'note', words: 'SEMENTE' })
+    expect(bag).toMatchObject({ quoted: false, lines: [] })
+    expect(bag.crop?.id).toBe('rabanete')
+  })
+
+  it('offers no card for a hidden seed, a non-seed or a view without seed info', () => {
+    const mystery = { ...seed, ...levelLock(true, 'Nível 9') }
+    expect(receiptOf(stall, mystery, 1, price)).toMatchObject({ crop: undefined, lines: [['Nível 9']] })
+    expect(receiptOf(stall, { ...seed, itemId: 'racao' }, 1, price).crop).toBeUndefined()
+    expect(receiptOf(view, seed, 1, price)).toMatchObject({ crop: undefined, quoted: false })
   })
 })
