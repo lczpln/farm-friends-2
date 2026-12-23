@@ -9,7 +9,16 @@ const WATER: Record<WaterNeed, string> = { low: 'Baixa', medium: 'Média', high:
 export const SEED_HERO_X = 37
 type Label = (text: string, x: number, y: number, max: number, font?: string) => Phaser.GameObjects.BitmapText
 
-/** Both faces share the existing receipt area. Neither can intercept touches on Plantar or the grid. */
+export interface SeedCardControl {
+  toggle(): void
+  isOpen(): boolean
+}
+
+/**
+ * Both faces share the existing receipt area. Neither can intercept touches on the action, the stepper or the grid.
+ * The front shows the base time (the Bolsa) or, in a shop, its price rows (`front`, #648): the open card is the same
+ * in both and covers them until it is closed (Lucas 2026-12-23: the player only compares the seed's facts there).
+ */
 export function seedCard(
   scene: Phaser.Scene,
   detail: Phaser.GameObjects.Container,
@@ -17,14 +26,18 @@ export function seedCard(
   button: Phaser.GameObjects.Container,
   crop: CropSheet,
   label: Label,
-) {
+  front?: Phaser.GameObjects.GameObject[],
+  startOpen = false,
+): SeedCardControl {
   const add = scene.add
   const base = add.container()
   base.add([
     hero.setX(SEED_HERO_X),
-    addIcon(scene, 88, 308, DURATION_ICON).setDisplaySize(29, 29),
-    label('Tempo base', 166, 308, 119),
-    label(formatDuration(crop.growMs), 151, 338, 138),
+    ...(front ?? [
+      addIcon(scene, 88, 308, DURATION_ICON).setDisplaySize(29, 29),
+      label('Tempo base', 166, 308, 119),
+      label(formatDuration(crop.growMs), 151, 338, 138),
+    ]),
   ])
   const info = add.container()
   info.add([
@@ -63,11 +76,20 @@ export function seedCard(
   const stop = () => scene.tweens.killTweensOf([base, card])
   card.once(Phaser.GameObjects.Events.DESTROY, stop)
   let open = false
-  return () => {
-    stop()
-    open = !open
+  const show = (opened: boolean) => {
+    open = opened
     info.setVisible(!open)
     close.setVisible(open)
+  }
+  if (startOpen) {
+    // A rebuild of the same seed (a new quantity) keeps the card as the player left it, without turning it again.
+    show(true)
+    base.setAlpha(0)
+    card.setVisible(true)
+  }
+  const toggle = () => {
+    stop()
+    show(!open)
     if (open) {
       card.setVisible(true).setScale(1, 0.23).setAlpha(0.35)
       scene.tweens.add({ targets: base, alpha: 0, duration: 65 })
@@ -84,4 +106,5 @@ export function seedCard(
       })
     }
   }
+  return { toggle, isOpen: () => open }
 }
