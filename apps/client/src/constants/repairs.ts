@@ -4,8 +4,6 @@ import { atDensity } from '@ff2/shared'
 export const REPAIR_TEXT = {
   repairsAt: (nivel: number) => `Tio Cedinho conserta no nível ${nivel}.`,
   upgradesAt: (nivel: number) => `Tio Cedinho melhora no nível ${nivel}.`,
-  repairHere: 'Conserto na carpintaria.',
-  upgradeHere: 'Melhoria na carpintaria.',
   working: 'Em obras',
   soon: 'Em breve',
 } as const

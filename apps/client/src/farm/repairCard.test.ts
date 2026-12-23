@@ -16,11 +16,11 @@ describe('repairCardOf (#644 tags)', () => {
     })
   })
 
-  it('points to the carpentry once the Nível reaches the repair', () => {
+  it('keeps the same line without the padlock once the Nível reaches the repair', () => {
     const casinha = REPAIRS.casinha[0]!
     expect(repairCardOf(REPAIR_ID.casinha, NONE, owner(casinha.nivel))).toEqual({
       name: 'Casinha do cachorro',
-      line: REPAIR_TEXT.repairHere,
+      line: REPAIR_TEXT.repairsAt(casinha.nivel),
       locked: false,
     })
   })
@@ -36,7 +36,7 @@ describe('repairCardOf (#644 tags)', () => {
           locked: true,
         })
         expect(repairCardOf(repair, view, owner(next.nivel))).toMatchObject({
-          line: REPAIR_TEXT.upgradeHere,
+          line: REPAIR_TEXT.upgradesAt(next.nivel),
           locked: false,
         })
       }

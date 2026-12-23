@@ -8,7 +8,7 @@ import { REPAIR_TEXT } from '../constants/repairs'
  */
 export interface RepairCard {
   name: string
-  /** Under the name: who mends it and from which Nível, where to order it, "Em obras" or "Em breve"; null on a friend's farm. */
+  /** Under the name: who mends it and from which Nível, "Em obras" or "Em breve"; null on a friend's farm. */
   line: string | null
   /** The Nível does not reach the next level yet: the line opens with the padlock. */
   locked: boolean
@@ -30,10 +30,7 @@ export function repairCardOf(repair: RepairId, view: RepairsView, reader: Repair
   if (!reader.owner) return { name, line: null, locked: false }
   if (soon) return { name, line: REPAIR_TEXT.soon, locked: false }
   if (view.working === repair || !next) return { name, line: REPAIR_TEXT.working, locked: false }
-  const upgrade = level > 0
-  if (reader.nivel < next.nivel) {
-    const line = upgrade ? REPAIR_TEXT.upgradesAt(next.nivel) : REPAIR_TEXT.repairsAt(next.nivel)
-    return { name, line, locked: true }
-  }
-  return { name, line: upgrade ? REPAIR_TEXT.upgradeHere : REPAIR_TEXT.repairHere, locked: false }
+  // One line for every state (Lucas 2026-12-23): who mends it and from which Nível; the padlock only while short.
+  const line = level > 0 ? REPAIR_TEXT.upgradesAt(next.nivel) : REPAIR_TEXT.repairsAt(next.nivel)
+  return { name, line, locked: reader.nivel < next.nivel }
 }
