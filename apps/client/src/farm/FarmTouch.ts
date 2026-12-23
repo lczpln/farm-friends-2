@@ -251,7 +251,7 @@ export class FarmTouch {
       double &&
       bench?.ready &&
       this.lastTapped?.target === 'piece:' + WORKBENCH_FRAME &&
-      p.interactions.at(tile, over).target === this.lastTapped.target
+      p.interactions.at(tile, over)?.target === this.lastTapped.target
     ) {
       p.bubbles.close()
       bench.approach(p.walkTo, () => bench.collect())
@@ -284,7 +284,8 @@ export class FarmTouch {
       )
       return
     }
-    this.openBubbles(p.interactions.at(tile, over), cell)
+    const target = p.interactions.at(tile, over)
+    if (target) this.openBubbles(target, cell)
   }
 
   /** E or Space: a beat of the fight while fishing, else the bubbles of the nearest thing. */

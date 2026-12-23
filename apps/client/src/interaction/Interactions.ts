@@ -2,6 +2,7 @@ import { FLAT_PIECES } from '../constants/depth'
 import {
   atDensity,
   doorAt,
+  FOOTPRINT_HALF_SIZE_TILES,
   isBuildingFrame,
   isMovablePiece,
   isPlaceableId,
@@ -95,7 +96,7 @@ export class Interactions {
     map.pieces.forEach((piece, index) => {
       const door = doorAt(map, piece.position)
       const gate = pieceImages[index]
-      if (door && gate && piece.id < PLACED_PIECE_FIRST_ID) {
+      if (!piece.scenery && door && gate && piece.id < PLACED_PIECE_FIRST_ID) {
         this.addGate(door, gate)
         return
       }
@@ -114,7 +115,7 @@ export class Interactions {
     target = `${PIECE_PREFIX}${piece.piece}`,
     movable = false,
   ): void {
-    if (piece.scenery) return // A tree framing the biome is not one of the farm's harvestable trees.
+    if (piece.scenery) return // Decorative scenery (biome trees or reused functional props) never takes actions (#650).
     const own = ACTIONS_BY_TARGET[target] ?? (isBuildingFrame(piece.piece) ? [] : undefined)
     const store = piece.id >= PLACED_PIECE_FIRST_ID && isPlaceableId(piece.piece)
     const actions = movable ? [...(own ?? []), ACTION.move, ...(store ? [ACTION.storeDecoration] : [])] : own
@@ -145,8 +146,8 @@ export class Interactions {
     this.pieces.splice(index, 1)
   }
 
-  /** What a tap at a ground point (tiles), over these interactive objects, offers. Never undefined: walk at least. */
-  at(tile: Vec2, over: readonly Phaser.GameObjects.GameObject[]): Interactable {
+  /** What a tap at a ground point (tiles), over these interactive objects, offers; undefined on blocked ground. */
+  at(tile: Vec2, over: readonly Phaser.GameObjects.GameObject[]): Interactable | undefined {
     const tapped = vec2(tile.x, tile.y)
     for (const gameObject of over) {
       const gate = this.doorByImage.get(gameObject)
@@ -161,6 +162,11 @@ export class Interactions {
     const zone = this.zoneAt(tapped)
     if (zone) return zone
     const cell = cellCentreOf(tapped)
+    if (
+      this.map.collision.isBlockedAt(tapped.x, tapped.y) ||
+      this.map.collision.isSquareBlocked(cell.x, cell.y, FOOTPRINT_HALF_SIZE_TILES)
+    )
+      return undefined
     const anchor = tileToWorld(cell.x, cell.y, vec2())
     anchor.y -= GROUND_BUBBLE_LIFT_PX
     return { target: GROUND_TARGET, anchor, tile: cell, actions: withWalk(), outline: cellOutline(cell) }

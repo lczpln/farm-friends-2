@@ -174,8 +174,8 @@ function addGate(map: TiledMapBuilder, plan: TrailPlan, gate: TrailGate, u: numb
   map.addPieces([
     [TRAIL_PIECE.gate, u + 0.5, gateV + 0.5],
     [TRAIL_PIECE.gate, u + 1.5, gateV + 0.5],
-    [TRAIL_PIECE.mailbox, u + 2.6, gateV + 1.4],
   ])
+  map.addPieces([[TRAIL_PIECE.mailbox, u + 2.6, gateV + 1.4]], { scenery: true })
   if (gate.kind === TRAIL_GATE_KIND.own) map.addPieces([[TRAIL_PIECE.farmSign, u - 1.6, gateV + 1.6]])
   const door = { u0: u, v0: gateV, u1: u + 1, v1: gateV }
   const name = gate.kind === TRAIL_GATE_KIND.own ? TRAIL_MAP.homeDoor : gateDoorOf(gate.farm)

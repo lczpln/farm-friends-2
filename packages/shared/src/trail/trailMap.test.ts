@@ -120,6 +120,7 @@ describe('the trail map (#337, part 3)', () => {
     const mailboxes = map.pieces.filter((piece) => piece.piece === TRAIL_PIECE.mailbox)
     expect(signs).toHaveLength(1)
     expect(mailboxes).toHaveLength(gates.length)
+    expect(mailboxes.every((mailbox) => mailbox.scenery === true)).toBe(true)
     const home = doorCentre(map.doors.find((door) => door.name === TRAIL_MAP.homeDoor)!)
     expect(Math.abs(signs[0]!.position.x - home.x)).toBeLessThan(3)
   })
