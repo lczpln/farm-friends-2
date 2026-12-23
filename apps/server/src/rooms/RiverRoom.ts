@@ -31,6 +31,8 @@ import { FarmerState } from './FarmRoomState'
 import { answerTravel } from './travel'
 import { holdSeat, seatClosed, seatOpened } from './presence'
 import { applyMove, isRecord } from './walking'
+import { openRoomVoice } from '../voice/roomVoice'
+import type { VoicePairs } from '../voice/VoicePairs'
 
 type RiverRoomDeps = Pick<FarmRoomDeps, 'store' | 'maps' | 'now' | 'random' | 'notices'>
 const RiverRoomState = schema({ farmers: t.map(FarmerState) }, 'RiverRoom')
@@ -58,8 +60,11 @@ export abstract class RiverRoom extends Room<{ state: InstanceType<typeof RiverR
   override maxMessagesPerSecond = MAX_MESSAGES_PER_SECOND
   override seatReservationTimeout = SEAT_RESERVATION_SECONDS
   override state = new RiverRoomState()
+  /** Proximity voice between the players here (#660). */
+  private voice!: VoicePairs
 
   override onCreate(): void {
+    this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(FARM_MSG.command, (client, message) => this.onCommand(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
@@ -98,6 +103,7 @@ export abstract class RiverRoom extends Room<{ state: InstanceType<typeof RiverR
 
   /** A dropped connection keeps its seat for a while: the client reconnects on its own and gets its doc again. */
   override onDrop(client: RiverClient, code?: number): void {
+    this.voice.left(client.sessionId)
     client.userData?.stopNotices()
     if (client.userData?.traveled) return
     // The browser closed or left the page: nobody comes back on this seat, so others stop seeing the farmer now.
@@ -117,6 +123,7 @@ export abstract class RiverRoom extends Room<{ state: InstanceType<typeof RiverR
   }
 
   override onLeave(client: RiverClient): void {
+    this.voice.left(client.sessionId)
     client.userData?.stopNotices()
     this.keepPlace(client)
     if (client.userData) seatClosed(this.deps, client.userData.auth.playerId)

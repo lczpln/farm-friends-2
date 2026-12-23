@@ -149,6 +149,8 @@ import {
   CLOSED_SEAT_SECONDS,
   SEAT_RESERVATION_SECONDS,
 } from './constants'
+import { openRoomVoice } from '../voice/roomVoice'
+import type { VoicePairs } from '../voice/VoicePairs'
 
 /** How far from the shipping box or the mailbox Danilo looks for a free cell to stand on (tiles). */
 const DANILO_STAND_REACH = 2
@@ -272,6 +274,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private daniloBringsLetters = false
   /** The repair levels last shown (JSON), to know when a finished repair must open or change the ground. */
   private repairLevels: string | undefined
+  /** Proximity voice between the players here (#660). */
+  private voice!: VoicePairs
 
   override async onCreate(options: FarmRoomOptions): Promise<void> {
     const doc = this.deps.store.getPlayer(options.ownerId)
@@ -306,6 +310,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.refreshCollision()
     this.refreshPlots()
 
+    this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.onMessage(FARM_MSG.beginEdit, (client) => {
       if (!this.isCurrentOwner(client) || this.state.arrumando) return
       if (this.hasVisitor()) client.send(FARM_MSG.editDenied, {})
@@ -405,6 +410,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
    * door, ends at once.
    */
   override onDrop(client: FarmClient, code?: number): void {
+    this.voice.left(client.sessionId)
     this.endEdit(client)
     client.userData?.stopNotices()
     if (client.userData?.replaced || client.userData?.traveled) return
@@ -466,6 +472,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   }
 
   override async onLeave(client: FarmClient, code?: number): Promise<void> {
+    this.voice.left(client.sessionId)
     this.lastDecoration.delete(client.sessionId)
     this.endEdit(client)
     client.userData?.stopNotices()

@@ -1,11 +1,10 @@
 import Phaser from 'phaser'
 import { SOUND_LEVELS } from '../../constants/audio'
-import { ICONS_KEY } from '../../constants/entry'
 import { MENU_SCENE } from '../../constants/entryArt'
 import { MENU, MENU_LAYER } from '../../constants/hud'
 import { LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { segmentSpans } from '../hud/hudMath'
-import { iconFrame } from '../icons'
+import type { IconPicture } from '../icons'
 import { fillSegment } from '../kit/segments'
 import { addScreenText } from '../paperSlice'
 import { volumeLevelAt } from './volumeLevel'
@@ -24,12 +23,12 @@ export class VolumeRow {
 
   constructor(
     private readonly scene: Phaser.Scene,
-    iconId: string,
+    icon: IconPicture,
     label: string,
     private readonly onChange: (level: number) => void,
   ) {
     this.icon = scene.add
-      .image(0, 0, ICONS_KEY, iconFrame(scene, iconId))
+      .image(0, 0, icon.key, icon.frame)
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + MENU_LAYER.content)

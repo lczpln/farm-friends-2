@@ -22,7 +22,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 33
+export const PLAYER_DOC_VERSION = 34
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -83,6 +83,8 @@ export interface PlayerDoc {
   trail: TrailSuggestions
   steal: StealLedger
   story: StoryProgress
+  /** Players whose voice this player muted for themselves (version 34, #662), oldest first. */
+  voiceMutes: PlayerId[]
   /** NPC letters, oldest first. Read letters stay here until all attachments are claimed. */
   mailbox: Letter[]
   /** What NPCs have to tell, waiting for Danilo's next midnight round (version 13, #289; queued by #290). */

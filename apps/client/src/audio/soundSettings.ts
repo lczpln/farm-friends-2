@@ -2,7 +2,7 @@ import { SOUND_GROUP_OF_BUS, SOUND_LEVELS, type SoundGroup } from '../constants/
 
 /**
  * The player's sound choices from the menu under the Nível medal: sound on or off, and a level per group (music,
- * ambience, effects) in whole steps from 0 to `SOUND_LEVELS`.
+ * ambience, effects, other players' voices) in whole steps from 0 to `SOUND_LEVELS`.
  */
 export interface SoundSettings {
   on: boolean
@@ -11,7 +11,7 @@ export interface SoundSettings {
 
 export const DEFAULT_SOUND_SETTINGS: SoundSettings = {
   on: true,
-  levels: { music: SOUND_LEVELS, ambience: SOUND_LEVELS, effects: SOUND_LEVELS },
+  levels: { music: SOUND_LEVELS, ambience: SOUND_LEVELS, effects: SOUND_LEVELS, voice: SOUND_LEVELS },
 }
 
 /** The group a bus belongs to; a bus not listed is an effect (a new bus is never louder than the effects). */
@@ -23,6 +23,11 @@ export function groupOfBus(bus: string | undefined): SoundGroup {
 export function busGain(settings: SoundSettings, bus: string | undefined): number {
   if (!settings.on) return 0
   return settings.levels[groupOfBus(bus)] / SOUND_LEVELS
+}
+
+/** The player's gain for other players' voices (#662): their own level under the game's sound switch. */
+export function voiceGain({ on, levels }: SoundSettings): number {
+  return on ? levels.voice / SOUND_LEVELS : 0
 }
 
 /** A level clamped to whole steps from 0 to `SOUND_LEVELS`. */
