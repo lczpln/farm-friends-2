@@ -220,8 +220,10 @@ export class FarmInterior {
     audio.load([SOUND.doorOpen, SOUND.doorClose, SOUND.knock])
     onRoomMessage<Knocked>(room, TRAVEL_MSG.knocked, (event) => this.knocked(event))
     onRoomMessage<EnterReply>(room, TRAVEL_MSG.entered, (r) => this.entered(r))
-    const location = session.store.doc.location
+    const { location, steal } = session.store.doc
     if (session.canWork && isInteriorMap(location.mapId)) this.place(location.mapId, location)
+    // A visitor who left the game in a friend's building comes back inside it.
+    else if (!session.canWork && steal.visit?.area) this.place(steal.visit.area, steal.visit)
   }
 
   get visitorView() {
@@ -598,13 +600,14 @@ export class FarmInterior {
         obj.cameraFilter |= main.id
       }
       if (area !== INTERIOR_MAP.estufa && !this.exterior) {
-        const barn = area === INTERIOR_MAP.barn,
-          size = barn ? this.session.store.doc.barn.size : this.session.store.doc.coop.size
-        const index = this.yard.pieces.findIndex((p) => p.piece === (barn ? 'celeiro-animais_' : 'galinheiro_') + size)
+        // The size is the building's on this farm: a visitor's own doc speaks of their own.
+        const index = this.yard.pieces.findIndex(({ piece }) =>
+          area === INTERIOR_MAP.barn ? isBarnFrame(piece) : piece.startsWith('galinheiro_'),
+        )
         const building = this.yard.pieces[index],
-          panel = index >= 0 ? buildingDoor(this.yardImages[index]!) : undefined
-        if (building && panel && size)
-          this.exterior = { panel, size, entry: livestockEntrance(building.position, area) }
+          size = Number(building?.piece.split('_')[1]) as BuiltCoop,
+          panel = building && buildingDoor(this.yardImages[index]!)
+        if (building && panel) this.exterior = { panel, size, entry: livestockEntrance(building.position, area) }
       }
     }
     this.coop.clear()

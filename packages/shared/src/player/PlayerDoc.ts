@@ -17,7 +17,7 @@ import type { BuildId } from '../constants/builds'
 import type { RepairId } from '../constants/repairs'
 import type { ForgeTool } from '../constants/tools'
 import type { Vec2 } from '../iso/vector'
-import type { MapId } from '../maps/mapIds'
+import type { InteriorId, MapId } from '../maps/mapIds'
 import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
@@ -495,6 +495,8 @@ export interface Build {
 export interface TheftVisit {
   ownerId: PlayerId
   farm: string
+  /** The building the visitor is in, whose ground `x` and `y` are on; absent outside. */
+  area?: InteriorId
   x: number
   y: number
   caught: boolean

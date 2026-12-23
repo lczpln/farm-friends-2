@@ -1,9 +1,7 @@
-import { CloseCode, Room, type Client } from '@colyseus/core'
 import { schema, t } from '@colyseus/schema'
 import {
   checkPlace,
   executeFarmCommand,
-  FACINGS,
   FARM_COMMAND,
   FARM_MSG,
   isVisitorCommand,
@@ -12,51 +10,37 @@ import {
   parsePlayerCommand,
   POSITION_SLACK_TILES,
   RIVER_MSG,
+  RIVER_SPAWN,
   RIVER_SPOT,
-  StepBudget,
   TRAVEL_MSG,
   VILLAGE_ROOM_MAX_PLAYERS,
   type AppliedCommand,
+  type CollisionGrid,
   type CorrectMessage,
-  type DocMessage,
   type PlayerDoc,
   type RefusedMessage,
   type RiverCatch,
   type TimeReply,
+  type Vec2,
   type VisitorCommand,
 } from '@ff2/shared'
-import { MAX_MESSAGES_PER_SECOND, RECONNECT_WINDOW_SECONDS, SEAT_RESERVATION_SECONDS } from './constants'
-import type { FarmRoomDeps, SeatAuth } from './FarmRoom'
+import type { FarmRoomDeps } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
+import { MapRoom, type Place, type SeatClient } from './MapRoom'
 import { answerTravel } from './travel'
-import { holdSeat, seatClosed, seatOpened } from './presence'
 import { applyMove, isRecord } from './walking'
 
 type RiverRoomDeps = Pick<FarmRoomDeps, 'store' | 'maps' | 'now' | 'random' | 'notices'>
 const RiverRoomState = schema({ farmers: t.map(FarmerState) }, 'RiverRoom')
-
-interface RiverSession {
-  auth: SeatAuth
-  steps: StepBudget
-  traveled: boolean
-  /** The last command sequence number taken: one at or below it was already run and is ignored. */
-  lastSeq: number
-  /** Stops this seat hearing the player's notices (on leaving). */
-  stopNotices: () => void
-}
-
-type RiverClient = Client<{ userData: RiverSession; auth: SeatAuth }>
 
 /**
  * A copy of the Rio da estrada (#275): the public river past the farm's bridge, where players walk and fish side by
  * side. Fishing runs the farm's own rules (cast, reel) on each player's doc at the public spot; the server decides the
  * bite, replays the fight and tells everyone in the room when someone lands a fish. No NPCs, open at all hours.
  */
-export abstract class RiverRoom extends Room<{ state: InstanceType<typeof RiverRoomState>; client: RiverClient }> {
-  protected abstract readonly deps: RiverRoomDeps
+export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomState>> {
+  protected abstract override readonly deps: RiverRoomDeps
   override maxClients = VILLAGE_ROOM_MAX_PLAYERS
-  override maxMessagesPerSecond = MAX_MESSAGES_PER_SECOND
-  override seatReservationTimeout = SEAT_RESERVATION_SECONDS
   override state = new RiverRoomState()
 
   override onCreate(): void {
@@ -66,96 +50,28 @@ export abstract class RiverRoom extends Room<{ state: InstanceType<typeof RiverR
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
   }
 
-  override onJoin(client: RiverClient, _options: unknown, auth: SeatAuth): void {
-    const doc = this.deps.store.getPlayer(auth.playerId)
-    if (!doc) throw new Error(`no doc for player ${auth.playerId}`)
-    if (doc.location.mapId !== MAP_ID.river) throw new Error('Not on the river')
-    const spawn = doc.location
-    seatOpened(this.deps, auth.playerId)
-    client.userData = {
-      auth,
-      steps: new StepBudget(this.deps.now()),
-      traveled: false,
-      lastSeq: 0,
-      stopNotices: this.listenForNotices(client, doc),
-    }
-    this.state.farmers.set(
-      client.sessionId,
-      new FarmerState({
-        area: MAP_ID.river,
-        playerId: auth.playerId,
-        name: auth.name,
-        look: JSON.stringify(doc.look),
-        owner: false,
-        x: spawn.x,
-        y: spawn.y,
-        facing: FACINGS[0],
-        moving: false,
-      }),
-    )
-    this.sendDoc(client, doc)
+  protected override arrivalOf({ location: { mapId, x, y } }: PlayerDoc): Place {
+    if (mapId !== MAP_ID.river) throw new Error('Not on the river')
+    return { area: mapId, x, y }
   }
 
-  /** A dropped connection keeps its seat for a while: the client reconnects on its own and gets its doc again. */
-  override onDrop(client: RiverClient, code?: number): void {
-    client.userData?.stopNotices()
-    if (client.userData?.traveled) return
-    // The browser closed or left the page: nobody comes back on this seat, so others stop seeing the farmer now.
-    if (code === CloseCode.GOING_AWAY) return
-    const farmer = this.state.farmers.get(client.sessionId)
-    if (farmer) farmer.moving = false
-    // Saved now: they may come back on a new seat before this one runs out.
-    this.keepPlace(client)
-    if (client.userData) void holdSeat(this.deps, this, client, client.userData.auth.playerId, RECONNECT_WINDOW_SECONDS)
+  protected override collisionOf(): CollisionGrid {
+    return this.deps.maps.river.collision
   }
 
-  override onReconnect(client: RiverClient): void {
-    const doc = this.deps.store.getPlayer(client.userData!.auth.playerId)
-    if (!doc) return
-    client.userData!.stopNotices = this.listenForNotices(client, doc)
-    this.sendDoc(client, doc)
+  protected override entranceOf(): Vec2 {
+    return this.deps.maps.river.spawns.get(RIVER_SPAWN.fromFarm)!
   }
 
-  override onLeave(client: RiverClient): void {
-    client.userData?.stopNotices()
-    this.keepPlace(client)
-    if (client.userData) seatClosed(this.deps, client.userData.auth.playerId)
-    this.state.farmers.delete(client.sessionId)
-  }
-
-  /**
-   * Saves where the farmer stands. A connection left behind (a reload, a dropped socket) may close after the player went
-   * home or took a new seat: keep where they are now.
-   */
-  private keepPlace(client: RiverClient): void {
-    const session = client.userData
-    const farmer = this.state.farmers.get(client.sessionId)
-    if (!farmer || !session || session.traveled || this.deps.notices.isConnected(session.auth.playerId)) return
-    const doc = this.deps.store.getPlayer(session.auth.playerId)
-    if (doc?.location.mapId !== MAP_ID.river) return
-    doc.location = { mapId: MAP_ID.river, x: farmer.x, y: farmer.y }
-    this.deps.store.markPlayerDirty(session.auth.playerId)
-  }
-
-  private listenForNotices(client: RiverClient, doc: PlayerDoc): () => void {
-    return this.deps.notices.connectPlayer(
-      doc,
-      this.deps.store,
-      this.deps.now(),
-      (type, message) => client.send(type, message),
-      () => this.sendDoc(client, doc),
-    )
-  }
-
-  private onMove(client: RiverClient, message: unknown): void {
+  private onMove(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     if (!farmer) return
-    const result = applyMove(farmer, message, this.deps.maps.river.collision, client.userData!.steps, this.deps.now())
+    const result = applyMove(farmer, message, this.collisionOf(), client.userData!.steps, this.deps.now())
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
   }
 
   /** Commands come in order like on a farm (seq); only fishing is done here, on the player's own doc. */
-  private onCommand(client: RiverClient, message: unknown): void {
+  private onCommand(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const seat = client.userData
     if (!farmer || !seat || seat.traveled || !isRecord(message) || !isSeq(message.seq)) return
@@ -187,24 +103,19 @@ export abstract class RiverRoom extends Room<{ state: InstanceType<typeof RiverR
   }
 
   /** A refusal carries the player's whole doc, to start again from. */
-  private refuse(client: RiverClient, doc: PlayerDoc, seq: number, refusal: string): void {
+  private refuse(client: SeatClient, doc: PlayerDoc, seq: number, refusal: string): void {
     client.send(FARM_MSG.refused, { seq, refusal, doc, serverTime: this.deps.now() } satisfies RefusedMessage)
   }
 
-  private onTravel(client: RiverClient, message: unknown): void {
+  private onTravel(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const reply = answerTravel(this.deps.store, this.deps.maps, this.deps.maps.river, client.userData, farmer, message)
     if (reply) client.send(TRAVEL_MSG.traveled, reply)
   }
 
-  private onTime(client: RiverClient, message: unknown): void {
+  private onTime(client: SeatClient, message: unknown): void {
     if (!isRecord(message) || typeof message.clientTime !== 'number') return
     client.send(FARM_MSG.time, { clientTime: message.clientTime, serverTime: this.deps.now() } satisfies TimeReply)
-  }
-
-  private sendDoc(client: RiverClient, doc: PlayerDoc): void {
-    const message: DocMessage = { doc, serverTime: this.deps.now(), answeredSeq: client.userData!.lastSeq }
-    client.send(FARM_MSG.doc, message)
   }
 }
 

@@ -1,0 +1,282 @@
+import { CloseCode, Deferred, Room, type Client } from '@colyseus/core'
+import type { MapSchema } from '@colyseus/schema'
+import {
+  FACINGS,
+  FARM_CLOSE,
+  FARM_MSG,
+  StepBudget,
+  type CollisionGrid,
+  type DocMessage,
+  type PlayerDoc,
+  type PlayerId,
+  type Vec2,
+} from '@ff2/shared'
+import type { PlayerNotices } from '../social/PlayerNotices'
+import type { GameStore } from '../store/GameStore'
+import { MAX_MESSAGES_PER_SECOND, SEAT_HOLD_SECONDS, SEAT_RESERVATION_SECONDS, STEP_OFF_REACH_TILES } from './constants'
+import { FarmerState } from './FarmRoomState'
+import { seatClosed, seatOpened } from './presence'
+import { isFreeSpot, nearestFreeSpot } from './walking'
+
+/** Who holds a seat, decided by the HTTP route from the session (never by the client). */
+export interface SeatAuth {
+  playerId: PlayerId
+  name: string
+}
+
+/** What a room keeps per seat (kept across a reconnect). */
+export interface MapSeat {
+  auth: SeatAuth
+  /** The walking check. */
+  steps: StepBudget
+  /** They went through a door: the doc already says where they arrived. */
+  traveled: boolean
+  /** Another seat of the same player took this one's place: it gets nothing more and does not come back. */
+  replaced: boolean
+  /** The last command or blow sequence number taken: one at or below it was already run and is ignored. */
+  lastSeq: number
+  /** Stops this seat hearing the player's notices (on leaving). */
+  stopNotices: () => void
+  /** Forgets this seat among the player's seats (once it is over). */
+  forget: () => void
+  /** The player is gone and their farmer stands waiting for them, with the place already kept. */
+  waiting: boolean
+  /** Ends that wait at once. */
+  endWait?: () => void
+}
+
+export type SeatClient = Client<{ userData: MapSeat; auth: SeatAuth }>
+
+/** Where a farmer stands: the map or building, and the tile on its ground. */
+export interface Place extends Vec2 {
+  area: string
+}
+
+export interface MapRoomDeps {
+  store: GameStore
+  now: () => number
+  /** Where the server tells a player something wherever they play (a friend request). */
+  notices: PlayerNotices
+}
+
+/**
+ * Every map of the game is one of these rooms, so leaving and coming back follows one rule everywhere (Lucas
+ * 2026-12-23), a map made tomorrow included:
+ *
+ * - The game always opens where the farmer stood. When something stands there now, on the nearest free ground.
+ * - However the player leaves without going through a door (closing the game, losing the connection), their farmer
+ *   stands in the world for SEAT_HOLD_SECONDS. Coming back within it, or on another device, takes that farmer over.
+ * - One farmer per player: a new seat in any room ends every other seat they have.
+ *
+ * A room says where its farmers stand on arriving, what blocks its ground and where that place is kept in the doc.
+ */
+export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }> extends Room<{
+  state: State
+  client: SeatClient
+}> {
+  protected abstract readonly deps: MapRoomDeps
+  override maxMessagesPerSecond = MAX_MESSAGES_PER_SECOND
+  override seatReservationTimeout = SEAT_RESERVATION_SECONDS
+
+  // --- What each map says of itself -----------------------------------------------------------------------------------
+
+  /** Where the doc says this player stands on arriving (throws when they have no business here). */
+  protected abstract arrivalOf(doc: PlayerDoc): Place
+  /** What blocks a step on a ground of this room (the map, or a building inside it). */
+  protected abstract collisionOf(area: string): CollisionGrid
+  /** Free ground at the way in, for a place that no longer has any near it. */
+  protected abstract entranceOf(area: string): Vec2
+
+  /** Whether the map is this player's own (their farm, their trail). */
+  protected ownedBy(_playerId: PlayerId): boolean {
+    return false
+  }
+
+  /** Writes where the farmer stands in the player's doc. False when the doc says they are on another map by now. */
+  protected savePlace(doc: PlayerDoc, { area, x, y }: Place): boolean {
+    if (doc.location.mapId !== area) return false
+    doc.location = { mapId: area, x, y }
+    return true
+  }
+
+  /** The player's own doc, for the HUD and the bag. */
+  protected sendDoc(client: SeatClient, doc: PlayerDoc, _entering = false): void {
+    const { lastSeq } = client.userData!
+    client.send(FARM_MSG.doc, { doc, serverTime: this.deps.now(), answeredSeq: lastSeq } satisfies DocMessage)
+  }
+
+  /** The farmer stands on the map (`before`: the one they took over in this room, if any): the player gets their doc. */
+  protected seated(client: SeatClient, doc: PlayerDoc, _before: FarmerState | undefined): void {
+    this.sendDoc(client, doc)
+  }
+  /** The player came back on the same seat; their doc is sent next. */
+  protected resumed(_client: SeatClient, _farmer: FarmerState): void {}
+  /**
+   * The game itself says goodbye only to come in again at once, and that ends the seat. A client that says it to get
+   * out of a chase gets no better way out than one that closes the game.
+   */
+  protected isFleeing(_client: SeatClient): boolean {
+    return false
+  }
+  /** The player is gone and their farmer waits: whatever they were in the middle of stops. */
+  protected waits(_client: SeatClient): void {}
+  /** The farmer leaves the map for good (`takenOver`: by the player's new seat in this same room). */
+  protected left(_client: SeatClient, _farmer: FarmerState, _takenOver: boolean): void {}
+
+  // --- The one life of a seat -----------------------------------------------------------------------------------------
+
+  override onJoin(client: SeatClient, _options: unknown, auth: SeatAuth): void {
+    const { playerId, name } = auth
+    const doc = this.deps.store.getPlayer(playerId)
+    if (!doc) throw new Error(`no doc for player ${playerId}`)
+    const before = [...this.state.farmers.values()].find((farmer) => farmer.playerId === playerId)
+    // Their other seats end first: each keeps its place in the doc, which is where this farmer starts.
+    this.deps.notices.endSeats(playerId, this)
+    const { area, x, y } = this.freePlace(this.arrivalOf(doc))
+    // The client starts from the doc, so it must say the same place.
+    this.keepIn(doc, { area, x, y })
+    seatOpened(this.deps, playerId)
+    client.userData = {
+      auth,
+      steps: new StepBudget(this.deps.now()),
+      traveled: false,
+      replaced: false,
+      lastSeq: 0,
+      waiting: false,
+      stopNotices: this.hearNotices(client, doc),
+      forget: this.deps.notices.addSeat(playerId, (newcomer) => this.giveUpSeat(client, newcomer === this)),
+    }
+    this.state.farmers.set(
+      client.sessionId,
+      new FarmerState({
+        playerId,
+        name,
+        look: JSON.stringify(doc.look),
+        owner: this.ownedBy(playerId),
+        area,
+        x,
+        y,
+        facing: before?.facing ?? FACINGS[0],
+        moving: false,
+      }),
+    )
+    this.seated(client, doc, before)
+  }
+
+  /** The connection was lost or the game closed. When the wait runs out, Colyseus ends the seat (`onLeave`). */
+  override onDrop(client: SeatClient): void {
+    void this.waitForPlayer(client)
+  }
+
+  /** Back on the same seat: the player gets their doc again (answers sent while away were lost). */
+  override onReconnect(client: SeatClient): void {
+    const seat = client.userData!
+    const farmer = this.state.farmers.get(client.sessionId)
+    const doc = this.deps.store.getPlayer(seat.auth.playerId)
+    if (!farmer || !doc) {
+      client.leave(FARM_CLOSE.replaced)
+      return
+    }
+    seat.waiting = false
+    seat.stopNotices = this.hearNotices(client, doc)
+    this.resumed(client, farmer)
+    this.sendDoc(client, doc)
+  }
+
+  override async onLeave(client: SeatClient, code?: number): Promise<void> {
+    if (code === CloseCode.CONSENTED && this.isFleeing(client) && (await this.waitForPlayer(client))) return
+    this.removeFarmer(client, false)
+  }
+
+  /** The farmer stands where they were while their seat waits. Returns whether the player came back on it. */
+  private async waitForPlayer(client: SeatClient): Promise<boolean> {
+    const seat = client.userData
+    const farmer = this.state.farmers.get(client.sessionId)
+    seat?.stopNotices()
+    if (!seat || !farmer || seat.traveled) return false
+    farmer.moving = false
+    this.keepPlace(client)
+    seat.waiting = true
+    this.waits(client)
+    const reconnection = this.allowReconnection(client, SEAT_HOLD_SECONDS)
+    // Colyseus answers a plain rejected promise while the room closes.
+    if (reconnection instanceof Deferred)
+      seat.endWait = () => reconnection.reject(new Error('the player took another seat'))
+    try {
+      await reconnection
+      return true
+    } catch {
+      return false
+    } finally {
+      seat.endWait = undefined
+    }
+  }
+
+  /** The player sat down somewhere else (`takenOver`: in this same room): this seat ends now, live or waiting. */
+  private giveUpSeat(client: SeatClient, takenOver: boolean): void {
+    const seat = client.userData!
+    this.removeFarmer(client, takenOver)
+    // Gone through a door, its client is on the way out already.
+    if (seat.traveled) return
+    seat.replaced = true
+    if (seat.endWait) seat.endWait()
+    else this.clients.find(({ sessionId }) => sessionId === client.sessionId)?.leave(FARM_CLOSE.replaced)
+  }
+
+  /** Takes the farmer off the map, once, however the seat ended. */
+  private removeFarmer(client: SeatClient, takenOver: boolean): void {
+    const seat = client.userData
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (!seat || !farmer) return
+    seat.stopNotices()
+    seat.forget()
+    // A waiting farmer's place was kept when their player left; the doc may have been moved since.
+    if (!seat.waiting) this.keepPlace(client)
+    this.left(client, farmer, takenOver)
+    this.state.farmers.delete(client.sessionId)
+    seatClosed(this.deps, seat.auth.playerId)
+  }
+
+  // --- Where farmers stand --------------------------------------------------------------------------------------------
+
+  /** Saves where the farmer stands, so the player comes back there. Through a door, the doc already says where. */
+  protected keepPlace(client: SeatClient): void {
+    const seat = client.userData
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (!seat || !farmer || seat.traveled || seat.replaced) return
+    const doc = this.deps.store.getPlayer(seat.auth.playerId)
+    if (doc) this.keepIn(doc, farmer)
+  }
+
+  private keepIn(doc: PlayerDoc, { area, x, y }: Place): void {
+    if (this.savePlace(doc, { area, x, y })) this.deps.store.markPlayerDirty(doc.id)
+  }
+
+  /** The place itself when nothing stands there; else the nearest free ground, or the way in. */
+  protected freePlace({ area, x, y }: Place): Place {
+    const grid = this.collisionOf(area)
+    if (isFreeSpot(grid, { x, y })) return { area, x, y }
+    return { area, ...(nearestFreeSpot(grid, { x, y }, STEP_OFF_REACH_TILES) ?? this.entranceOf(area)) }
+  }
+
+  /** Things now stand where they did not: a farmer on one steps off to the nearest free ground. */
+  protected stepOff(): void {
+    for (const farmer of this.state.farmers.values()) {
+      const at = this.freePlace(farmer)
+      if (at.x === farmer.x && at.y === farmer.y) continue
+      Object.assign(farmer, at, { moving: false })
+      const doc = this.deps.store.getPlayer(farmer.playerId)
+      if (doc) this.keepIn(doc, at)
+    }
+  }
+
+  private hearNotices(client: SeatClient, doc: PlayerDoc): () => void {
+    return this.deps.notices.connectPlayer(
+      doc,
+      this.deps.store,
+      this.deps.now(),
+      (type, message) => client.send(type, message),
+      () => this.sendDoc(client, doc),
+    )
+  }
+}

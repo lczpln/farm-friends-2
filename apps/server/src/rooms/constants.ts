@@ -9,15 +9,13 @@ export const MAX_MESSAGES_PER_SECOND = 40
 /** How long a reserved seat waits for its WebSocket, in seconds. */
 export const SEAT_RESERVATION_SECONDS = 15
 /**
- * How long a dropped connection keeps its seat, in seconds: the client reconnects on its own within it (Colyseus
- * retries for about a minute) and goes on where it was, without loading the farm again.
+ * How long a farmer stays in the world after their player leaves without going through a door, in seconds: one time for
+ * closing the game and for losing the connection, on every map (Lucas 2026-12-23). Closing is no way out of a chase, and
+ * a client that reconnects within it goes on where it was without loading the map again.
  */
-export const RECONNECT_WINDOW_SECONDS = 60
-/**
- * How long a farmer stays on the farm after their player closes the game, in seconds (Lucas 2026-12-23): closing is no
- * way out of a chase, the owner may still catch them. Coming back within it takes the same farmer over.
- */
-export const CLOSED_SEAT_SECONDS = 10
+export const SEAT_HOLD_SECONDS = 30
+/** How far from a spot something now stands on a farmer looks for free ground, in tiles. */
+export const STEP_OFF_REACH_TILES = 3
 /** How often a mine floor looks whether the mine day turned (05:00 Brasília) and draws its rocks again (#181), in ms. */
 export const MINE_DRAW_CHECK_MS = MINUTE_MS
 /** How often a mine floor copy reads the passage rock's blows from the shared mine doc (other copies hit it too). */

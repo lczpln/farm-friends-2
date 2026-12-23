@@ -1,6 +1,4 @@
-import { CloseCode, Room, type Client } from '@colyseus/core'
 import {
-  FACINGS,
   FARM_MSG,
   MALFORMED_COMMAND_REFUSAL,
   MAP_ID,
@@ -14,7 +12,6 @@ import {
   MINE_STAIR_DOOR,
   MINE_ZONE,
   PASSAGE_HITTERS_MS,
-  StepBudget,
   TRAVEL_MSG,
   checkCartRide,
   checkDescend,
@@ -29,10 +26,9 @@ import {
   mineRockCells,
   mineZoneCells,
   passageHitsToday,
+  type CollisionGrid,
   type CorrectMessage,
-  type DocMessage,
   type GameMap,
-  type Location,
   type MineHitAppliedReply,
   type MinePassageHitAppliedReply,
   type MineRock,
@@ -41,51 +37,26 @@ import {
   type RefusedMessage,
   type RockCell,
   type TimeReply,
+  type Vec2,
   type TravelReply,
 } from '@ff2/shared'
-import type { GameStore } from '../store/GameStore'
-import type { PlayerNotices } from '../social/PlayerNotices'
-import {
-  MAX_MESSAGES_PER_SECOND,
-  MINE_DRAW_CHECK_MS,
-  PASSAGE_SYNC_MS,
-  RECONNECT_WINDOW_SECONDS,
-  SEAT_RESERVATION_SECONDS,
-} from './constants'
-import type { SeatAuth } from './FarmRoom'
-import { FarmerState } from './FarmRoomState'
+import { MINE_DRAW_CHECK_MS, PASSAGE_SYNC_MS } from './constants'
+import { MapRoom, type MapRoomDeps, type Place, type SeatClient } from './MapRoom'
 import { mineDocOf } from './mineDoc'
 import { MineRockState, MineRoomState } from './MineRoomState'
 import { answerTravel } from './travel'
-import { holdSeat, seatClosed, seatOpened } from './presence'
 import { applyMove, isRecord } from './walking'
 import type { WorldMaps } from './worldMaps'
 
-export interface MineRoomDeps {
-  store: GameStore
+export interface MineRoomDeps extends MapRoomDeps {
   maps: WorldMaps
-  now: () => number
   random: () => number
-  /** Where the server tells a player something wherever they play (a friend request). */
-  notices: PlayerNotices
 }
 
 /** What the room is created for: one floor of the mine (1 to 15). */
 export interface MineRoomOptions {
   floor: number
 }
-
-interface MinerSession {
-  auth: SeatAuth
-  steps: StepBudget
-  traveled: boolean
-  /** The last blow sequence number taken: a blow at or below it was already run and is ignored. */
-  lastSeq: number
-  /** Stops this seat hearing the player's notices (on leaving). */
-  stopNotices: () => void
-}
-
-type MineClient = Client<{ userData: MinerSession; auth: SeatAuth }>
 
 /**
  * One copy of one floor of A Lavra (#179, docs/design/mine.md). Everyone on the floor sees each other and the same
@@ -96,11 +67,9 @@ type MineClient = Client<{ userData: MinerSession; auth: SeatAuth }>
  * farm's `refused` with the whole doc. Each band of five floors has its own map (#180); every floor draws its rocks again each mine day
  * (05:00 Brasília) inside the map's rock zones, seeded by the day and the floor, so every copy shows the same (#181).
  */
-export abstract class MineRoom extends Room<{ state: MineRoomState; client: MineClient }> {
-  protected abstract readonly deps: MineRoomDeps
+export abstract class MineRoom extends MapRoom<MineRoomState> {
+  protected abstract override readonly deps: MineRoomDeps
   override maxClients = MINE_FLOOR_PLAYERS
-  override maxMessagesPerSecond = MAX_MESSAGES_PER_SECOND
-  override seatReservationTimeout = SEAT_RESERVATION_SECONDS
   override state = new MineRoomState()
   private floor = 0
   /** The map of this floor's band. */
@@ -136,97 +105,27 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
   }
 
-  override onJoin(client: MineClient, _options: unknown, auth: SeatAuth): void {
-    const doc = this.deps.store.getPlayer(auth.playerId)
-    if (!doc) throw new Error(`no doc for player ${auth.playerId}`)
-    const spawn = this.arrivalOf(doc.location)
-    seatOpened(this.deps, auth.playerId)
-    client.userData = {
-      auth,
-      steps: new StepBudget(this.deps.now()),
-      traveled: false,
-      lastSeq: 0,
-      stopNotices: this.deps.notices.connectPlayer(
-        doc,
-        this.deps.store,
-        this.deps.now(),
-        (type, message) => client.send(type, message),
-        () => this.sendDoc(client, doc),
-      ),
-    }
-    this.state.farmers.set(
-      client.sessionId,
-      new FarmerState({
-        area: MAP_ID.mine,
-        playerId: auth.playerId,
-        name: auth.name,
-        look: JSON.stringify(doc.look),
-        owner: false,
-        x: spawn.x,
-        y: spawn.y,
-        facing: FACINGS[0],
-        moving: false,
-      }),
-    )
-    this.sendDoc(client, doc)
+  /** Where the doc left them on this floor, else at the foot of the way in. */
+  protected override arrivalOf({ location: { mapId, x, y } }: PlayerDoc): Place {
+    return { area: MAP_ID.mine, ...(mapId === MAP_ID.mine ? { x, y } : this.entranceOf()) }
   }
 
-  /** A dropped connection keeps its seat for a while: the client reconnects on its own and gets its doc again. */
-  override onDrop(client: MineClient, code?: number): void {
-    client.userData?.stopNotices()
-    if (client.userData?.traveled) return
-    // The browser closed or left the page: nobody comes back on this seat, so others stop seeing the miner now.
-    if (code === CloseCode.GOING_AWAY) return
-    const farmer = this.state.farmers.get(client.sessionId)
-    if (farmer) farmer.moving = false
-    // Saved now: they may come back on a new seat before this one runs out.
-    this.keepPlace(client)
-    if (client.userData) void holdSeat(this.deps, this, client, client.userData.auth.playerId, RECONNECT_WINDOW_SECONDS)
+  protected override collisionOf(): CollisionGrid {
+    return this.map.collision
   }
 
-  override onReconnect(client: MineClient): void {
-    const doc = this.deps.store.getPlayer(client.userData!.auth.playerId)
-    if (doc) {
-      client.userData!.stopNotices = this.deps.notices.connectPlayer(
-        doc,
-        this.deps.store,
-        this.deps.now(),
-        (type, message) => client.send(type, message),
-        () => this.sendDoc(client, doc),
-      )
-      this.sendDoc(client, doc)
-    }
+  protected override entranceOf(): Vec2 {
+    return this.map.spawns.get(MAP_SPAWN.mineFromVillage)!
   }
 
-  override onLeave(client: MineClient): void {
-    client.userData?.stopNotices()
-    this.keepPlace(client)
-    if (client.userData) seatClosed(this.deps, client.userData.auth.playerId)
-    this.state.farmers.delete(client.sessionId)
-  }
-
-  /**
-   * Saves where the farmer stands. A connection left behind (a reload, a dropped socket) may close after the player went
-   * on to another map or took a new seat: keep where they are now.
-   */
-  private keepPlace(client: MineClient): void {
-    const session = client.userData
-    const farmer = this.state.farmers.get(client.sessionId)
-    if (!farmer || !session || session.traveled || this.deps.notices.isConnected(session.auth.playerId)) return
-    const doc = this.deps.store.getPlayer(session.auth.playerId)
-    if (doc?.location.mapId !== MAP_ID.mine) return
-    doc.location = { mapId: MAP_ID.mine, x: farmer.x, y: farmer.y }
-    this.deps.store.markPlayerDirty(session.auth.playerId)
-  }
-
-  private onMove(client: MineClient, message: unknown): void {
+  private onMove(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     if (!farmer) return
-    const result = applyMove(farmer, message, this.map.collision, client.userData!.steps, this.deps.now())
+    const result = applyMove(farmer, message, this.collisionOf(), client.userData!.steps, this.deps.now())
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
   }
 
-  private onHit(client: MineClient, message: unknown): void {
+  private onHit(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const session = client.userData
     if (!farmer || !session || !isRecord(message) || !isSeq(message.seq)) return
@@ -270,7 +169,7 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
    * One blow on the floor's passage rock (#183): on the same sequence as the rock blows. The blows go to the shared mine
    * doc, so every copy of the floor counts them; the blow that reaches the total opens the stair for everyone.
    */
-  private onPassageHit(client: MineClient, message: unknown): void {
+  private onPassageHit(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const session = client.userData
     if (!farmer || !session || !isRecord(message) || !isSeq(message.seq)) return
@@ -309,7 +208,7 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
    * Down the open stair (#183): the player stands by it, the doc moves them to the next floor at the foot of its way
    * in, and the client loads that floor (TRAVEL_MSG.traveled). A refused step answers with no map.
    */
-  private onDescend(client: MineClient): void {
+  private onDescend(client: SeatClient): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const session = client.userData
     if (!farmer || !session || session.traveled) return
@@ -330,7 +229,7 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
    * A cart ride (#184): the player stands by the floor's cart and asks for one of its stops they already reached; the
    * doc moves them there, beside that floor's cart. A refused ride answers with no map.
    */
-  private onCart(client: MineClient, message: unknown): void {
+  private onCart(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const session = client.userData
     if (!farmer || !session || session.traveled || !isRecord(message)) return
@@ -345,7 +244,7 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
   }
 
   /** Moves the player's doc to another floor at that floor's spawn and lets the client go there. */
-  private moveToFloor(client: MineClient, doc: PlayerDoc, floor: number, spawn: string, door: string): void {
+  private moveToFloor(client: SeatClient, doc: PlayerDoc, floor: number, spawn: string, door: string): void {
     const spawns = this.deps.maps.mineFloor(floor).spawns
     const arrival = spawns.get(spawn) ?? spawns.get(MAP_SPAWN.mineFromVillage)!
     reachFloor(doc, floor)
@@ -387,34 +286,19 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
     view.hitters = this.passageHitAt.size
   }
 
-  private onTravel(client: MineClient, message: unknown): void {
+  private onTravel(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const reply = answerTravel(this.deps.store, this.deps.maps, this.map, client.userData, farmer, message)
     if (reply) client.send(TRAVEL_MSG.traveled, reply)
   }
 
-  private onTime(client: MineClient, message: unknown): void {
+  private onTime(client: SeatClient, message: unknown): void {
     if (!isRecord(message) || typeof message.clientTime !== 'number') return
     client.send(FARM_MSG.time, { clientTime: message.clientTime, serverTime: this.deps.now() } satisfies TimeReply)
   }
 
-  private sendDoc(client: MineClient, doc: PlayerDoc): void {
-    const message: DocMessage = {
-      doc,
-      serverTime: this.deps.now(),
-      answeredSeq: client.userData!.lastSeq,
-    }
-    client.send(FARM_MSG.doc, message)
-  }
-
-  private refuse(client: MineClient, doc: PlayerDoc, seq: number, refusal: string): void {
+  private refuse(client: SeatClient, doc: PlayerDoc, seq: number, refusal: string): void {
     client.send(FARM_MSG.refused, { seq, refusal, doc, serverTime: this.deps.now() } satisfies RefusedMessage)
-  }
-
-  /** Where the doc left them in the mine, else at the foot of the way in. */
-  private arrivalOf(location: Location): { x: number; y: number } {
-    if (location.mapId === MAP_ID.mine) return location
-    return this.map.spawns.get(MAP_SPAWN.mineFromVillage)!
   }
 }
 

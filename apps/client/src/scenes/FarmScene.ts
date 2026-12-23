@@ -377,7 +377,7 @@ export class FarmScene extends Phaser.Scene {
       () => {
         // Only announce the destination after its room and map are ready.
         if (session.visitedFarm !== null || this.entry.arrived)
-          showFarmSign(this, session, session.canWork ? this.store.doc.location.mapId : undefined)
+          showFarmSign(this, session, visit ? this.store.doc.steal.visit?.area : this.store.doc.location.mapId)
         if (visit && !resumed && !this.waitingAtGate) this.comeInThroughGate()
         this.mapIn = true
         this.danilo?.allowNotes((reis) => this.ui.hud.previewPayment(reis))
