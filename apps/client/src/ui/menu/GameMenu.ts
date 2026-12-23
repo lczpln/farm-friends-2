@@ -20,7 +20,7 @@ import { ProfileRow } from './ProfileRow'
 import { PlayerCard, type PlayerCardInfo } from './PlayerCard'
 import { SoundButton } from './SoundButton'
 import { VolumeRow } from './VolumeRow'
-import { MIC_MUTED, MIC_OPEN } from '../../constants/micPictures'
+import { MIC_LIGHT, MIC_LIGHT_OFF, MIC_OPEN } from '../../constants/micPictures'
 import { VoiceChat } from '../../voice/VoiceChat'
 import { iconPicture } from '../icons'
 import { ensurePixelTexture } from '../kit/pixelTexture'
@@ -160,8 +160,9 @@ export class GameMenu {
     this.voice = VoiceChat.of(scene.game)
     if (this.voice) {
       ensurePixelTexture(scene, MIC_OPEN)
-      ensurePixelTexture(scene, MIC_MUTED)
-      this.voiceButton = new SoundButton(scene, { on: MIC_OPEN, off: MIC_MUTED }, () => this.toggleVoice())
+      ensurePixelTexture(scene, MIC_LIGHT)
+      ensurePixelTexture(scene, MIC_LIGHT_OFF)
+      this.voiceButton = new SoundButton(scene, { on: MIC_LIGHT, off: MIC_LIGHT_OFF }, () => this.toggleVoice())
       this.voiceWord = addScreenText(scene, LABEL_FONT_KEY, MENU_TEXT.groups.voice).setDepth(
         UI_DEPTH + MENU_LAYER.content,
       )
@@ -376,9 +377,9 @@ export class GameMenu {
       .setAlpha(alpha)
     top += MENU.sound.row + MENU.sectionGap
 
-    const rowAlpha = alpha * (this.prefs.settings.on ? 1 : MENU.volume.mutedAlpha)
-    for (const { row } of this.rows) {
-      row.setTopLeft(left, top, rowAlpha)
+    for (const { group, row } of this.rows) {
+      const heard = this.prefs.settings.on && (group !== VOICE_GROUP || this.voice?.isOn === true)
+      row.setTopLeft(left, top, alpha * (heard ? 1 : MENU.volume.mutedAlpha))
       top += MENU.volume.row + MENU.volume.rowGap
     }
   }

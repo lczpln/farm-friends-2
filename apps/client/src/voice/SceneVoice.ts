@@ -53,6 +53,7 @@ export class SceneVoice {
       owns: (gameObject) =>
         this.button!.owns(gameObject) || [...farmers.figures.values()].some((figure) => figure.ownsName(gameObject)),
     })
+    this.showMic(voice)
     const leaveRoom = voice.enter(room)
     const stopWatching = voice.watch(() => this.showMic(voice))
     voice.onFailed = (sessionId) => {
@@ -132,7 +133,7 @@ export class SceneVoice {
   }
 
   private showMic(voice: VoiceChat): void {
-    this.button?.show(voice.isMicOpen ? 'open' : this.waiting ? 'waiting' : 'muted')
+    this.button?.show(voice.isMicOpen ? 'open' : this.waiting ? 'waiting' : voice.isOn ? 'muted' : 'off')
   }
 
   private toggleMute(voice: VoiceChat, sessionId: string): void {

@@ -48,7 +48,7 @@ export const VOICE_MUSIC_DIP = {
   fromVolume: 0.25,
 } as const
 
-/** The microphone button over the Bolsa (Lucas 2026-12-23): paper with a crossed mic when muted, lime when open. */
+/** The microphone button over the Bolsa (Lucas 2026-12-23): dull while voice is off, paper when muted, lime when open. */
 export const MIC_BUTTON = {
   gapAboveBag: atDensity(4),
   /** Its touch reaches past the disc. */
@@ -58,6 +58,14 @@ export const MIC_BUTTON = {
     size: atDensity(20),
     rimWidth: 1,
     colours: { fill: 0xfdd6b0, light: 0xffe2c7, rim: 0x30140f },
+    bounce: { scale: 2, ms: 260 },
+  },
+  /** Voice is off (nobody is heard either): the paper is duller than a muted microphone's. */
+  off: {
+    key: 'disco-voz-desligada',
+    size: atDensity(20),
+    rimWidth: 1,
+    colours: { fill: 0xb59c80, light: 0xc9b195, rim: 0x30140f },
     bounce: { scale: 2, ms: 260 },
   },
   open: {
@@ -73,7 +81,7 @@ export const MIC_BUTTON = {
 
 /** The mic's place on a name chip: kept free on every chip while voice is on, so a name never jumps. */
 export const CHIP_MIC = {
-  width: 9,
+  width: 18,
   gap: atDensity(2),
   /** A name is a small target: its touch reaches this far past the chip. */
   touchPad: atDensity(4),
