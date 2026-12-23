@@ -11,7 +11,7 @@ import { CutPaper } from '../ui/kit/CutPaper'
 import { prefersReducedMotion } from '../ui/kit/feel'
 import { centreInkOn } from '../ui/textInk'
 import { gatePlaqueLayout, pointPlate, type GatePlaqueLayout } from './gatePlaqueLayout'
-import { shortName } from './gateTagName'
+import { shortFarmName, shortName } from './gateTagName'
 
 const upperCase = (text: string): string => text.toLocaleUpperCase('pt-BR')
 
@@ -34,10 +34,10 @@ export class GatePlaque {
     gate: TrailGate,
     private readonly closed: boolean,
   ) {
-    const farm = scene.add.bitmapText(0, 0, HUD_FONT_KEY, upperCase(shortName(gate.farm)))
+    const farm = scene.add.bitmapText(0, 0, HUD_FONT_KEY, upperCase(shortFarmName(gate.farm)))
     const ownerName = shortName(gate.owner)
     const owner = scene.add.bitmapText(0, 0, NAME_FONT_KEY, upperCase(closed ? GATE_CLOSED.tag(ownerName) : ownerName))
-    const sprig = this.wood(addIcon(scene, 0, 0, GATE_SPRIG_ICONS[gate.biome]))
+    const sprig = addIcon(scene, 0, 0, GATE_SPRIG_ICONS[gate.biome])
     this.layout = gatePlaqueLayout(farm.width, owner.width, sprig.width)
     const { plank, medallion } = this.layout
     sprig.setPosition(plank.left + plank.width - GATE_TAG.sprig.in, plank.top - GATE_TAG.sprig.up)
@@ -49,7 +49,14 @@ export class GatePlaque {
     const online = gate.online && !closed ? this.onlineDot() : []
     this.body = scene.add.container(0, 0, [
       sprig,
-      ...this.planks(GATE_PLAQUE_SCENE.farm, GATE_TAG.plankCorner, plank.left, plank.top, plank.width, plank.height),
+      ...this.planks(
+        GATE_PLAQUE_SCENE.farm,
+        GATE_TAG.plankCorner,
+        plank.left,
+        plank.top,
+        plank.width,
+        plank.height,
+      ).map((part) => this.wood(part)),
       farm,
       this.plate,
       this.wood(scene.add.image(medallion.x, medallion.y, GATE_PLAQUE_SCENE.medallion)),
@@ -89,7 +96,7 @@ export class GatePlaque {
     this.body.destroy()
   }
 
-  /** A closed gate's wood goes grey. */
+  /** A closed gate's plank and medallion go grey; the plate stays light, so "Rosa saiu" reads (critic r1). */
   private wood(image: Phaser.GameObjects.Image): Phaser.GameObjects.Image {
     return this.closed ? image.setTint(GATE_CLOSED.wood) : image
   }
@@ -97,7 +104,7 @@ export class GatePlaque {
   /** A plank cut to size from its picture, in the container's space. */
   private planks(key: string, corner: number, x: number, y: number, w: number, h: number): Phaser.GameObjects.Image[] {
     const cut = new CutPaper(this.scene, key, corner, 0).place(x, y, w, h)
-    return cut.parts.map((part) => this.wood(part.setScrollFactor(1)))
+    return cut.parts.map((part) => part.setScrollFactor(1))
   }
 
   /** The owner's light plate: its tail, its wood, the name, and the two clips that hold it to the plank. */
@@ -125,7 +132,7 @@ export class GatePlaque {
       .graphics()
       .fillStyle(BUBBLE_PAPER_COLOURS.outline)
       .fillTriangle(-half - rim, -h - rim, half + rim, -h - rim, 0, 0)
-      .fillStyle(this.closed ? GATE_CLOSED.tail : GATE_TAG.tailColour)
+      .fillStyle(GATE_TAG.tailColour)
       .fillTriangle(-half, -h - rim, half, -h - rim, 0, -rim)
   }
 

@@ -27,6 +27,8 @@ export class GateTag {
   private headAsked = false
   private restY: number
   private shown = false
+  /** The spring's scale and fade, on top of the size that undoes the camera's zoom. */
+  private readonly pose = { scale: 1, alpha: 0 }
   private readonly reducedMotion = prefersReducedMotion()
 
   constructor(
@@ -56,13 +58,13 @@ export class GateTag {
   }
 
   /**
-   * Once a frame: springs up within `showTiles` of the farmer and folds beyond `hideTiles` (or while bubbles are open,
-   * which open there); bobs, and stands higher when its gate is the nearest. `place` then puts it on screen.
+   * Once a frame: springs up within `showTiles` of the farmer and folds beyond `hideTiles` (or when it may not show: open
+   * bubbles take its place, or the view is too far out for more than the nearest); bobs, and stands higher when its gate is the nearest. `place` then puts it on screen.
    */
-  update(distanceTiles: number, nearest: boolean, bubblesOpen: boolean, timeMs: number): void {
+  update(distanceTiles: number, nearest: boolean, allowed: boolean, timeMs: number): void {
     if (distanceTiles <= GATE_TAG.portraitTiles) this.askHead()
     const reach = this.shown ? GATE_TAG.hideTiles : GATE_TAG.showTiles
-    const want = !bubblesOpen && distanceTiles <= reach
+    const want = allowed && distanceTiles <= reach
     if (want !== this.shown) {
       if (want) this.springUp()
       else this.fold()
@@ -72,34 +74,41 @@ export class GateTag {
   }
 
   /**
-   * Holds the tag whole inside the view (`margin` world px from its edge; the plate keeps pointing at the mailbox) and
-   * lifts it clear of the tags already placed. Answers its box while shown, so the next tags stack clear of it.
+   * Holds the tag whole inside the view (`margin` screen px from its edge; the plate keeps pointing at the mailbox) and
+   * lifts it clear of the tags already placed. It keeps its own size on the screen at any zoom, on whole screen pixels.
+   * Answers its box while shown, so the next tags stack clear of it.
    */
-  place(view: Phaser.Geom.Rectangle, margin: number, placed: readonly TagBox[]): TagBox | null {
+  place(camera: Phaser.Cameras.Scene2D.Camera, margin: number, placed: readonly TagBox[]): TagBox | null {
+    const { worldView: view, zoom } = camera
     const { left, right, up } = this.plaque.extent
-    const minX = view.x + margin + left
-    const maxX = view.right - margin - right
-    const x = minX > maxX ? this.anchorX : Math.round(Math.min(Math.max(this.anchorX, minX), maxX))
-    let y = Math.max(this.restY, Math.ceil(view.y + margin + up))
+    const minX = view.x + (margin + left) / zoom
+    const maxX = view.right - (margin + right) / zoom
+    const onScreenPixel = (at: number, from: number) => from + Math.round((at - from) * zoom) / zoom
+    const x = onScreenPixel(minX > maxX ? this.anchorX : Math.min(Math.max(this.anchorX, minX), maxX), view.x)
+    let y = Math.max(this.restY, view.y + (margin + up) / zoom)
     for (let tries = 0; tries <= placed.length; tries++) {
-      const over = placed.find((other) => this.overlaps(x, y, other))
+      const over = placed.find((other) => this.overlaps(x, y, zoom, other))
       if (!over) break
-      y = Math.round(over.top - GATE_TAG.stackGapPx)
+      y = over.top - GATE_TAG.stackGapPx / zoom
     }
-    this.box.setPosition(x, y)
-    this.plaque.pointAt(this.anchorX - x)
+    y = onScreenPixel(y, view.y)
+    this.box
+      .setPosition(x, y)
+      .setScale(this.pose.scale / zoom)
+      .setAlpha(this.pose.alpha)
+    this.plaque.pointAt((this.anchorX - x) * zoom)
     if (!this.shown) return null
-    return this.boxAt(x, y)
+    return this.boxAt(x, y, zoom)
   }
 
   destroy(): void {
-    this.scene.tweens.killTweensOf(this.box)
+    this.scene.tweens.killTweensOf(this.pose)
     this.plaque.destroy()
   }
 
-  private boxAt(x: number, y: number): TagBox {
+  private boxAt(x: number, y: number, zoom: number): TagBox {
     const { left, right, up } = this.plaque.extent
-    return { left: x - left, right: x + right, top: y - up, bottom: y }
+    return { left: x - left / zoom, right: x + right / zoom, top: y - up / zoom, bottom: y }
   }
 
   /** A friend's own head, painted once per look; the plaque keeps its stand-in when it cannot be. */
@@ -111,10 +120,11 @@ export class GateTag {
     })
   }
 
-  private overlaps(x: number, y: number, other: TagBox): boolean {
+  private overlaps(x: number, y: number, zoom: number, other: TagBox): boolean {
     // Kept `stackGapPx` apart on every side: two tags (or a tag and the home pin) never touch (critic r2).
-    const box = this.boxAt(x, y)
-    const gap = GATE_TAG.stackGapPx
+    const box = this.boxAt(x, y, zoom)
+    // A hair under the gap a stacked tag is lifted by, so rounding to a pixel never lifts it twice.
+    const gap = (GATE_TAG.stackGapPx - 1) / zoom
     return (
       box.left < other.right + gap &&
       box.right > other.left - gap &&
@@ -125,13 +135,13 @@ export class GateTag {
 
   private springUp(): void {
     this.shown = true
-    this.scene.tweens.killTweensOf(this.box)
+    this.scene.tweens.killTweensOf(this.pose)
     this.box
       .setVisible(true)
       .setScale(this.reducedMotion ? 1 : GATE_TAG.springFrom)
       .setAlpha(0)
     this.scene.tweens.add({
-      targets: this.box,
+      targets: this.pose,
       scale: 1,
       alpha: 1,
       duration: GATE_TAG.springMs,
@@ -141,9 +151,9 @@ export class GateTag {
 
   private fold(): void {
     this.shown = false
-    this.scene.tweens.killTweensOf(this.box)
+    this.scene.tweens.killTweensOf(this.pose)
     this.scene.tweens.add({
-      targets: this.box,
+      targets: this.pose,
       scale: this.reducedMotion ? 1 : GATE_TAG.foldScale,
       alpha: 0,
       duration: GATE_TAG.foldMs,

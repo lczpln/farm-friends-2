@@ -35,6 +35,7 @@ const MAILBOX_NEAR_TILES = 4
 export class GateTags {
   private readonly tags: PlacedTag[] = []
   private readonly boxes: TagBox[] = []
+  private nearest: PlacedTag | undefined
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -80,17 +81,9 @@ export class GateTags {
     approach: () => void,
     keepClear?: { x: number; y: number; radius: number },
   ): void {
-    let nearest: PlacedTag | undefined
-    let nearestDistance = Infinity
-    for (const placed of this.tags) {
-      const distance = this.distance(placed, farmer)
-      if (distance < nearestDistance) {
-        nearestDistance = distance
-        nearest = placed
-      }
-    }
+    const nearest = this.nearestTo(farmer)
     const camera = this.scene.cameras.main
-    const margin = GATE_TAG.screenMarginPx / camera.zoom
+    const onlyNearest = camera.zoom < GATE_TAG.oneAtATimeBelowZoom
     this.boxes.length = 0
     this.boxes.push(this.farmerBox(farmer))
     if (keepClear) {
@@ -99,12 +92,26 @@ export class GateTags {
       this.boxes.push({ left: at.x - r, right: at.x + r, top: at.y - r, bottom: at.y + r })
     }
     for (const placed of this.tags) {
+      const isNearest = placed === nearest
+      const allowed = !bubblesOpen && (isNearest || !onlyNearest)
       const wasShown = placed.tag.isShown
-      placed.tag.update(this.distance(placed, farmer), placed === nearest, bubblesOpen, timeMs)
+      placed.tag.update(this.distance(placed, farmer), isNearest, allowed, timeMs)
       if (!wasShown && placed.tag.isShown) approach()
-      const box = placed.tag.place(camera.worldView, margin, this.boxes)
+      const box = placed.tag.place(camera, GATE_TAG.screenMarginPx, this.boxes)
       if (box) this.boxes.push(box)
     }
+  }
+
+  /** The gate nearest the farmer; the one that was keeps it until another is clearly closer. */
+  private nearestTo(farmer: Vec2): PlacedTag | undefined {
+    let nearestDistance = this.nearest ? this.distance(this.nearest, farmer) - GATE_TAG.nearestStickTiles : Infinity
+    for (const placed of this.tags) {
+      const distance = this.distance(placed, farmer)
+      if (distance >= nearestDistance) continue
+      nearestDistance = distance
+      this.nearest = placed
+    }
+    return this.nearest
   }
 
   /** The tail's tip over the top of the gate's mailbox, else over the gate's middle. */

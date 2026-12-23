@@ -10,7 +10,6 @@ export const GATE_CHECK_GAP_MS = 10_000
 export const GATE_CLOSED = {
   /** Multiplied by the warm wood to give a neutral grey. */
   wood: 0x9fb4d0,
-  tail: 0x9a8a80,
   icon: 'cadeado',
   tag: (owner: string) => `${owner} saiu`,
   notice: (owner: string) => `A porteira de ${owner} está fechada.`,
@@ -66,6 +65,13 @@ export const GATE_TAG = {
   hideTiles: 8.5,
   /** A friend's head is painted from this far, so it is there when the plaque springs up. */
   portraitTiles: 12,
+  /**
+   * Zoomed out the plaques keep their size on the screen, as the home pin does (critic r1: shrunk letters lose their
+   * strokes); below this zoom the gates are too close together for two, so only the nearest one's shows.
+   */
+  oneAtATimeBelowZoom: 0.85,
+  /** Another gate must be this much closer (tiles) to take over as the nearest: no swapping back and forth between two. */
+  nearestStickTiles: 0.5,
   /** Springing up: from this scale with an overshoot; folding away: down to `foldScale` as it fades. */
   springMs: 280,
   springFrom: 0.5,
