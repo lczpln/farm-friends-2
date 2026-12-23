@@ -22,6 +22,10 @@ import {
   MINE_CART_PIECE,
   FARM_MSG,
   FARM_ROOM_JOIN_PATH,
+  VOICE_MSG,
+  type VoicePairedMessage,
+  type VoicePartedMessage,
+  type VoiceSignal,
   PROTOCOL_HEADER,
   PROTOCOL_VERSION,
   doorCentre,
@@ -2469,6 +2473,39 @@ describe('farm room', () => {
     const room = await new Client(`${url}${ROOMS_WS_PATH}`).consumeSeatReservation(reply.seat as SeatReservation)
     await room.leave()
   })
+})
+
+describe('proximity voice (#660)', () => {
+  it(
+    'introduces two near players in the village and on a farm visit, passes a full-size offer, and parts them when one leaves',
+    async () => {
+      const ivo = await newFarmer('IvoVoz', 'Sítio do IvoVoz')
+      const lia = await newFarmer('LiaVoz', 'Sítio da LiaVoz')
+      const talk = async (ivoRoom: Room, liaRoom: Room) => {
+        const paired = [ivoRoom, liaRoom].map((room) => inbox<VoicePairedMessage>(room, VOICE_MSG.paired))
+        const parted = inbox<VoicePartedMessage>(ivoRoom, VOICE_MSG.parted)
+        const heard = inbox<VoiceSignal>(liaRoom, VOICE_MSG.signal)
+        ivoRoom.send(VOICE_MSG.set, { on: true })
+        liaRoom.send(VOICE_MSG.set, { on: true })
+        const [forIvo, forLia] = await Promise.all(paired.map((box) => box.next()))
+        expect(forIvo).toEqual({ pair: forLia!.pair, sessionId: liaRoom.sessionId, offers: !forLia!.offers })
+        expect(forLia!.sessionId).toBe(ivoRoom.sessionId)
+        const offer = { pair: forIvo!.pair, description: { type: 'offer', sdp: 'v'.repeat(6_000) } }
+        ivoRoom.send(VOICE_MSG.signal, offer)
+        expect(await heard.next()).toEqual(offer)
+        await liaRoom.leave()
+        expect(await parted.next()).toEqual({ pair: forIvo!.pair })
+        await ivoRoom.leave()
+      }
+
+      await talk(await joinRoom(ivo.cookie), await joinRoom(lia.cookie, 'Sítio do IvoVoz'))
+      const arrival = maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!
+      for (const { id } of [ivo, lia]) store.getPlayer(id)!.location = { mapId: MAP_ID.village, ...arrival }
+      const inVillage = (cookie: string) => joinRoom(cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      await talk(await inVillage(ivo.cookie), await inVillage(lia.cookie))
+    },
+    TIMEOUT_MS,
+  )
 })
 
 describe('village rooms', () => {
