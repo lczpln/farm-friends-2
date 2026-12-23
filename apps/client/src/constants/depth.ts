@@ -41,6 +41,8 @@ export const BRIDGE_PIECES: ReadonlySet<string> = new Set(['ponte_ruina', 'ponte
  * drew over the farmer standing on them).
  */
 export const FLAT_PIECES: ReadonlySet<string> = new Set([
+  // The Morro's own bridge, both ends in view; the farm's and the river's halves are BRIDGE_PIECES.
+  'ponte_inteira',
   'gravetos',
   ...FORAGE_FRAMES,
   'pedrinhas_p',

@@ -213,7 +213,8 @@ it was drawn by the same artist as that house.
   (`cast`/`reel`) on the player's own doc at spot `estrada` (`FarmContext.spot`, read first by `fishingSpotOf`; no
   rain read yet), a landed fish broadcast as `RIVER_MSG.caught` and shown over the catcher's head for others
   (`fishing/OthersCatches`, `OTHERS_CATCH`). Client `scenes/RiverScene` + `net/RiverSession`. Dev:
-  `?consertos=ponte:1` (`startAs.repairs`).
+  `?consertos=ponte:1` (`startAs.repairs`). The Morro crosses its stream on another, whole bridge: `ponte_inteira`
+  (art/models/ponte-inteira.py, in `FLAT_PIECES`), never the farm's `ponte_restaurada`.
 - Visiting a friend's farm (#405): a visitor only fishes (and steals, #191). `FarmRoom` runs a visitor's `cast`/`reel`
   (shared `isVisitorCommand`) on their own doc with the farm's water (`FarmState.waterBiome` -> `fishingSpotOf`; spots
   open by the visitor's Nível); every other command from a visitor is refused. Client: `VisitorFarmSession` plays its
