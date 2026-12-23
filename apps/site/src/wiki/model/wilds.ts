@@ -65,6 +65,9 @@ export function wildRows(): WildRow[] {
   })
 }
 
+/** What each loose material sells for. */
+export const materialPrices = MATERIALS
+
 export const wildFacts = {
   bigTreeTier: BIG_TREE_AXE_TIER,
   bigRockTier: BIG_ROCK_PICKAXE_TIER,

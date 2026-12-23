@@ -1,0 +1,52 @@
+/** "Amigos": requests, visits, voice and the reputation bar. */
+import { JOB_HELP_MINUTES, VOICE_DISTANCE } from '@ff2/shared'
+import { SECTION } from '../constants'
+import { percent } from '../format'
+import { FRIENDS, GUIDE_SECTION } from '../guideTexts'
+import { theftFacts } from '../model/theft'
+import { villageFacts } from '../model/village'
+import { SECTION_TEXT } from '../texts'
+import { bullets, heading3, paper, seeAlso, wikiSection } from './section'
+
+export function friendsSection(): HTMLElement {
+  const text = GUIDE_SECTION.amigos
+  const { giftsPerDay, reputation } = villageFacts
+  const { points } = reputation
+  return wikiSection(
+    SECTION.friends,
+    text.title,
+    text.icon,
+    paper(
+      heading3(FRIENDS.addTitle, 'coracao'),
+      bullets([FRIENDS.add, FRIENDS.neighbour, FRIENDS.gifts(giftsPerDay)]),
+      heading3(FRIENDS.visitTitle, 'porta'),
+      bullets([
+        FRIENDS.visit,
+        FRIENDS.fish,
+        FRIENDS.help(JOB_HELP_MINUTES),
+        seeAlso(FRIENDS.theftLead, SECTION.theft, SECTION_TEXT.roubo.title),
+      ]),
+      heading3(FRIENDS.voiceTitle, 'conversar'),
+      bullets(
+        [
+          FRIENDS.voice.on,
+          FRIENDS.voice.distance(VOICE_DISTANCE.fullTiles, VOICE_DISTANCE.silentTiles),
+          FRIENDS.voice.mute,
+        ],
+        'chat falar silenciar',
+      ),
+    ),
+    paper(
+      heading3(FRIENDS.reputationTitle, 'estrela-selo'),
+      bullets([
+        FRIENDS.reputation(reputation.max),
+        FRIENDS.good(points.gift, points.forestPlanted, points.buildHelp, points.villageOrder),
+        FRIENDS.bad(-points.theft, -points.forestFelled),
+        FRIENDS.goodPerks(percent(reputation.shopDiscount), percent(reputation.orderBonus)),
+        FRIENDS.badPerks(theftFacts.takeSeconds, reputation.theftSeconds, percent(reputation.stallRatio)),
+        FRIENDS.titles(reputation.title.side, reputation.title.top),
+        FRIENDS.drift(reputation.drift.slowest, reputation.drift.fastest),
+      ]),
+    ),
+  )
+}

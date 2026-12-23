@@ -1,15 +1,15 @@
 /** "Mato, pedras e árvores": what grows loose on the farm, the tool each thing asks for and what it gives. */
 import { SECTION } from '../constants'
 import { el, icon } from '../dom'
-import { duration, number, percent } from '../format'
-import { wildFacts, wildRows } from '../model/wilds'
+import { duration, number, percent, reis } from '../format'
+import { materialPrices, wildFacts, wildRows } from '../model/wilds'
 import { SECTION_TEXT, TIER_NAME, WILDS } from '../texts'
 import { bullets, heading3, note, paper, table, wikiSection } from './section'
 
 export function wildsSection(): HTMLElement {
   const facts = wildFacts
   const rows = wildRows().map((row) => {
-    const tool = row.tool ? (WILDS.tool[row.tool] ?? row.tool) : ''
+    const tool = row.tool ? (WILDS.tool[row.tool] ?? row.tool) : WILDS.hand
     const tier = TIER_NAME[row.minTier]
     return [
       el('span', { class: 'wk-nome' }, icon(row.icon), WILDS.name[row.key] ?? row.key),
@@ -39,6 +39,15 @@ export function wildsSection(): HTMLElement {
         WILDS.regrow(duration(facts.twigsRegrowMs)),
         WILDS.storm(facts.stormTwigsMin, facts.stormTwigsMax, percent(facts.stormTreeOdds)),
       ]),
+      heading3(WILDS.pricesTitle, 'moeda'),
+      table(
+        WILDS.pricesHead,
+        materialPrices.map((material) => [
+          el('span', { class: 'wk-nome' }, icon(material.id), material.name),
+          reis(material.sellPrice),
+        ]),
+      ),
+      note(WILDS.pricesNote),
     ),
   )
 }

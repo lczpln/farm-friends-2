@@ -13,13 +13,14 @@ export interface BicaRun {
   rows: { u: number; v: number }[][]
 }
 
-const MORNING = 5
+/** The spout waters at this hour (Brasília), every day. */
+export const BICA_HOUR = 5
 const HOURS_PER_DAY = 24
 
 /** Last 05:00 Brasília, including yesterday's for a farm that wakes before dawn. */
 export function bicaMorning(now: number): number {
-  const day = Math.floor((weatherHourOf(now) - MORNING) / HOURS_PER_DAY)
-  return weatherHourStart(day * HOURS_PER_DAY + MORNING)
+  const day = Math.floor((weatherHourOf(now) - BICA_HOUR) / HOURS_PER_DAY)
+  return weatherHourStart(day * HOURS_PER_DAY + BICA_HOUR)
 }
 
 /** A repair can have finished during the owner's absence, before tick has delivered it. */

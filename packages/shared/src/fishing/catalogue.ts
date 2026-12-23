@@ -30,6 +30,8 @@ export interface Spot {
   name: string
   level: number // Nível that opens it (#404: no pesca craft)
   byLetter?: boolean
+  /** Not in the game yet: the wiki leaves it out. */
+  afterBeta?: boolean
   where: string
 }
 export const SPOTS: readonly Spot[] = [
@@ -47,6 +49,7 @@ export const SPOTS: readonly Spot[] = [
     id: 'barco',
     name: 'Barco da Ana',
     byLetter: true,
+    afterBeta: true,
     level: 30,
     where: "village dock, everyone; group boat 2-4 players; Ana's letter",
   },

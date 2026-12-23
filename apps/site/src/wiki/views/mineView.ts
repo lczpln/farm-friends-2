@@ -2,7 +2,7 @@
 import { PICKAXE_TIER_LEVEL } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { el, icon } from '../dom'
-import { number } from '../format'
+import { listed, number } from '../format'
 import { floorOdds, mineFacts, oreRows } from '../model/mine'
 import { MINE, SECTION_TEXT, TIER_NAME, toolIcon } from '../texts'
 import { bullets, heading3, note, paper, table, wikiSection } from './section'
@@ -36,7 +36,7 @@ export function mineSection(): HTMLElement {
       heading3(SECTION_TEXT.mina.title, 'desbloqueio-mina'),
       bullets([
         MINE.open(facts.openLevel),
-        MINE.floors(facts.floors, facts.floorsPerBand, facts.cartStops.join(', ')),
+        MINE.floors(facts.floors, listed(facts.cartStops.map((stop) => number(stop)))),
         MINE.rocks(facts.rocks, facts.hits.small, facts.hits.big),
         MINE.reset(facts.rerollHour),
         MINE.energy(facts.energyPerHit),

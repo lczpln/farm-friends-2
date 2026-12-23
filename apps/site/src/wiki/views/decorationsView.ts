@@ -1,10 +1,11 @@
 /** The carpenter's catalogue. A global search temporarily looks across all families. */
 import { SEARCH_ATTR, SECTION } from '../constants'
 import { el, icon } from '../dom'
-import { reis } from '../format'
-import { carpentryPieces } from '../model/decorations'
+import { listed, number, reis } from '../format'
+import { DECORATE } from '../guideTexts'
+import { carpentryPieces, fairPieces, fitsIndoors, touchPieces } from '../model/decorations'
 import { CROP_STAT, DECORATION_TEXT, SECTION_TEXT, levelLabel } from '../texts'
-import { paper, wikiSection } from './section'
+import { bullets, heading3, note, paper, table, wikiSection } from './section'
 import { medal } from './timelineView'
 
 export function decorationsSection(): HTMLElement {
@@ -24,7 +25,11 @@ export function decorationsSection(): HTMLElement {
       el(
         'div',
         { class: 'wk-ficha' },
-        el('span', {}, season ? `${piece.family} · ${season}` : piece.family),
+        el(
+          'span',
+          {},
+          [piece.family, season, fitsIndoors(piece.id) ? DECORATE.indoorsTag : undefined].filter(Boolean).join(' · '),
+        ),
         reis(piece.reis),
       ),
     )
@@ -50,8 +55,33 @@ export function decorationsSection(): HTMLElement {
     text.icon,
     paper(
       el('p', {}, text.intro),
+      heading3(DECORATE.title, 'mover'),
+      bullets([
+        DECORATE.place,
+        DECORATE.move,
+        DECORATE.path,
+        DECORATE.indoors,
+        DECORATE.touch(listed(touchPieces.map((piece) => piece.name))),
+      ]),
+      heading3(DECORATE.seasonTitle, 'arvore-de-natal'),
+      bullets([...Object.values(DECORATE.season), DECORATE.seasonKeep]),
+    ),
+    paper(
+      heading3(DECORATE.catalogue, text.icon),
       el('div', { class: 'wk-filtros', role: 'group', 'aria-label': DECORATION_TEXT.group }, ...buttons),
       el('ul', { class: 'wk-enfeites' }, ...cards),
+    ),
+    paper(
+      heading3(DECORATE.fairTitle, 'galo-de-barro'),
+      note(DECORATE.fair(fairPieces.length)),
+      table(
+        DECORATE.fairHead,
+        fairPieces.map((piece) => [
+          el('span', { class: 'wk-nome' }, icon(piece.id), piece.name),
+          number(piece.nivel),
+          reis(piece.reis),
+        ]),
+      ),
     ),
   )
 }
