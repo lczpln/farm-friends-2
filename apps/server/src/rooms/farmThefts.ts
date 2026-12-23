@@ -16,6 +16,8 @@ export interface TheftTimer {
 /** What the thefts need from their farm room: its clock, the rules on both docs, and who to tell. */
 export interface TheftHost {
   later(run: () => void, ms: number): TheftTimer
+  /** How long this visitor's bar takes to fill. */
+  takeMs(sessionId: string): number
   /** Why this visitor may not start taking from the plot (u, v) now (reach, ripeness, caps), or null. */
   refusal(sessionId: string, u: number, v: number, target?: AnimalTheft): string | null
   /** The bar filled: the owner's side runs and the thief gets the harvest. Returns what was taken, or why not. */
@@ -39,7 +41,7 @@ interface PendingTheft {
 }
 
 /**
- * The thefts going on in one farm room (#191): a visitor's bar fills over a ripe plot for THEFT.takeMs, and moving,
+ * The thefts going on in one farm room (#191): a visitor's bar fills over a ripe plot for the thief's `theftMsOf`, and moving,
  * leaving or being caught by the owner breaks it. One theft per thief and per plot at a time. The rules live in
  * shared `social/theft`; this only keeps the time.
  */
@@ -64,9 +66,10 @@ export class FarmThefts {
       this.host.tell(sessionId, { event: THEFT_EVENT.refused, area: at.area, sessionId, name, u, v, refusal })
       return
     }
-    const timer = this.host.later(() => this.finish(sessionId), THEFT.takeMs)
+    const takeMs = this.host.takeMs(sessionId)
+    const timer = this.host.later(() => this.finish(sessionId), takeMs)
     this.pending.set(sessionId, { area: at.area, name, u, v, target, x: at.x, y: at.y, timer })
-    this.host.broadcast({ event: THEFT_EVENT.started, area: at.area, sessionId, name, u, v })
+    this.host.broadcast({ event: THEFT_EVENT.started, area: at.area, sessionId, name, u, v, takeMs })
   }
 
   /**

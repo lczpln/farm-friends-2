@@ -12,6 +12,7 @@ import { FlyingIcons } from '../kit/FlyingIcons'
 import { Sparks } from '../kit/Sparks'
 import { Toast } from '../kit/Toast'
 import { GIFT_TEXT } from '../../constants/gifts'
+import { THEFT_ICON, THEFT_REFUSAL_TEXT, THEFT_TEXT } from '../../constants/theft'
 import { WoodButton } from '../kit/WoodButton'
 import { WoodSheet } from '../kit/WoodSheet'
 import { addScreenText } from '../paperSlice'
@@ -245,6 +246,15 @@ export class FriendsSheet {
     this.onGift(name)
   }
 
+  /** The hand on a friend's line (#651): what is left to take on their farm, or why nothing is. */
+  private explainTheft(name: string): void {
+    const line = this.lines.get(personKey(name))?.line
+    const steal = line?.kind === 'friend' ? line.steal : undefined
+    if (!steal) return
+    this.play(SOUND.tap)
+    this.say(steal.block ? THEFT_REFUSAL_TEXT[steal.block]! : THEFT_TEXT.stillLeft(steal.left), THEFT_ICON)
+  }
+
   /** The back arrow: this slides out to the right as the menu slides back in from the left. */
   private goBack(): void {
     this.play(SOUND.tap)
@@ -374,6 +384,7 @@ export class FriendsSheet {
             refuse: (name) => void this.answer(name, false),
             gift: (name) => this.gift(name),
             canGift: () => this.giftsLeft() > 0,
+            explainTheft: (name) => this.explainTheft(name),
             moved: () => (this.dirty = true),
           },
           this.portraits,

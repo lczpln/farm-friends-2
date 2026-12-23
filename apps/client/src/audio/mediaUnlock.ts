@@ -15,6 +15,14 @@ export interface MediaNavigator {
   audioSession?: { type: string }
 }
 
+/** Tells the phone what the page's sound is for. */
+export interface MediaChannel {
+  /** The microphone is about to open, or closed again. */
+  setCapturing: (capturing: boolean) => void
+}
+
+const NO_CHANNEL: MediaChannel = { setCapturing: () => undefined }
+
 export function isIos({ userAgent, maxTouchPoints }: MediaNavigator): boolean {
   return IOS_USER_AGENT.test(userAgent) || (DESKTOP_IPAD_USER_AGENT.test(userAgent) && maxTouchPoints > 1)
 }
@@ -30,8 +38,8 @@ export function keepMediaChannel(
   clipUrl: string,
   doc: Document = document,
   nav: MediaNavigator = navigator,
-): void {
-  if (!isIos(nav)) return
+): MediaChannel {
+  if (!isIos(nav)) return NO_CHANNEL
 
   const element = doc.createElement('audio')
   element.setAttribute('playsinline', '')
@@ -50,8 +58,14 @@ export function keepMediaChannel(
     element.removeAttribute('src')
     element.load()
   }
+  let capturing = false
+  const setSession = () => {
+    if (!nav.audioSession) return
+    const { on } = prefs.settings
+    nav.audioSession.type = AUDIO_SESSION_TYPE[capturing ? 'capturing' : on ? 'on' : 'off']
+  }
   const followSound = (on: boolean) => {
-    if (nav.audioSession) nav.audioSession.type = on ? AUDIO_SESSION_TYPE.on : AUDIO_SESSION_TYPE.off
+    setSession()
     if (!on) stop()
   }
 
@@ -61,4 +75,10 @@ export function keepMediaChannel(
   doc.addEventListener('visibilitychange', () => {
     if (doc.visibilityState === 'hidden') stop()
   })
+  return {
+    setCapturing: (next) => {
+      capturing = next
+      setSession()
+    },
+  }
 }

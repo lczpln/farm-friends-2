@@ -68,6 +68,7 @@ export const SECTION = {
   fishing: 'pesca',
   animals: 'bichos',
   village: 'vila',
+  theft: 'roubo',
   bag: 'bolsa',
 } as const
 export type SectionId = (typeof SECTION)[keyof typeof SECTION]
@@ -82,6 +83,9 @@ export const ID = {
   count: 'contagem',
   title: 'titulo-wiki',
 } as const
+
+/** On the page while the game shows it in its drawer (inGame.ts). */
+export const IN_GAME_CLASS = 'no-jogo'
 
 /** Marks used by the search: elements with `data-item` are filtered; `data-grupo` hides when it has none left. */
 export const SEARCH_ATTR = { item: 'data-item', group: 'data-grupo', extra: 'data-busca' } as const

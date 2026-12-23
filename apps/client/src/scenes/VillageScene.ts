@@ -137,6 +137,7 @@ import { ClosedHomes } from '../village/ClosedHomes'
 import { DEBUG_LIGHT_MINUTE, DEBUG_SKY } from '../debug/debugFlags'
 import { SkyWatch } from '../world/SkyWatch'
 import { Weather } from '../world/Weather'
+import { SceneVoice } from '../voice/SceneVoice'
 
 /** What the room said on joining: the player's own doc and where they stand. */
 interface Arrival {
@@ -161,6 +162,7 @@ export class VillageScene extends Phaser.Scene {
   private walker: WorldWalker | undefined
   private reporter!: PositionReporter
   private remote!: RemoteFarmers
+  private voice!: SceneVoice
   private interactions!: Interactions
   private bubbles!: ActionBubbles
   private pan!: CameraPan
@@ -288,7 +290,9 @@ export class VillageScene extends Phaser.Scene {
       this.sync = undefined
     })
     this.build(ground, arrival)
-    this.connection = watchMapRoom(this, room, this.toast, () => this.leaving || room !== this.room)
+    // The shops and the villagers wait for answers that a dropped connection may have taken with it: come in again, at
+    // the same spot.
+    this.connection = watchMapRoom(this, room, this.toast, () => this.leaving || room !== this.room, true)
     loading.built(this.connection)
     await this.player.waitForLook(loading)
     if (loading !== this.loading || !this.scene.isActive()) return
@@ -352,7 +356,7 @@ export class VillageScene extends Phaser.Scene {
     this.reporter = new PositionReporter(room)
     onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (at) => {
       this.reporter.corrected(at)
-      this.player.placeAt(at.x, at.y)
+      this.walker?.putBack(at)
     })
     this.interactions = new Interactions(this.map, pieceImages)
     // Village trees and rocks are scenery, just like those along the trail.
@@ -399,6 +403,7 @@ export class VillageScene extends Phaser.Scene {
       },
       gift: (name) => this.gifts.start(name),
     })
+    this.hud.updateTheftNews(this.store.now())
     this.bag = new BagPanel(
       this,
       [
@@ -413,6 +418,14 @@ export class VillageScene extends Phaser.Scene {
       (id) => this.audio.play(id),
     )
     this.toast = new Toast(this)
+    this.voice = new SceneVoice(this, {
+      room,
+      farmers: this.remote,
+      hud: this.hud,
+      bag: this.bag,
+      toast: this.toast,
+      audio: this.audio,
+    })
     listenForFriends(
       this,
       room,
@@ -430,7 +443,7 @@ export class VillageScene extends Phaser.Scene {
       this.toast,
       (id, semitones) => this.audio.play(id, semitones),
       () => this.store.doc.look.body,
-      () => this.bag.buttonTop - NPC_TALK_OVER_BAG,
+      () => this.voice.top - NPC_TALK_OVER_BAG,
       (doc) => this.fishingShop.firstCan(doc, this.npcHeadOnScreen('ana')),
     )
     const shop = {
@@ -506,6 +519,7 @@ export class VillageScene extends Phaser.Scene {
       callback: () => {
         const now = this.store.now()
         this.hud.updateEnergy(now)
+        this.hud.updateTheftNews(now)
         this.carpentry.refresh(now)
       },
     })
@@ -528,7 +542,7 @@ export class VillageScene extends Phaser.Scene {
     this.farmerPin = new FarmerPin(
       this,
       this.player.sprite,
-      () => ({ top: this.hud.bottom, bottom: this.bag.buttonTop }),
+      () => ({ top: this.hud.bottom, bottom: this.voice.top }),
       () => {
         this.audio.play(SOUND.tap)
         walker.recentre()
@@ -605,6 +619,7 @@ export class VillageScene extends Phaser.Scene {
     this.farmerPin.update(this.time.now)
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.remote.update()
+    this.voice.update(performance.now(), deltaMs)
     this.tagContext.player = this.player.position
     this.tagContext.talking = this.talk.speaking
     this.tagContext.bubblesOpen = this.bubbles.isOpen

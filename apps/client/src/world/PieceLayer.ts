@@ -15,11 +15,13 @@ import type { WorldBounds } from './worldBounds'
  * The map's static pieces (house, props, trees) as y-sorted images, and their ground shadows (GroundShadows: one
  * render texture, baked again as the sun moves). Pieces with a loop
  * (PIECE_LOOPS: wind sway, pond water) are sprites playing it, each from its own frame and at its own speed.
+ * `artFrameOf` picks the atlas frame a piece is drawn with, where a map shows some pieces with other art.
  */
 export function createPieceLayer(
   scene: Phaser.Scene,
   map: GameMap,
   bounds: WorldBounds,
+  artFrameOf: (piece: MapPiece) => string = pieceArtFrame,
 ): { images: Phaser.GameObjects.Image[]; shadows: GroundShadows } {
   const shadows = new GroundShadows(scene, bounds)
   const atlas = scene.textures.get(PIECES_ATLAS_KEY)
@@ -27,7 +29,7 @@ export function createPieceLayer(
 
   const images = map.pieces.map((piece) => {
     tileToWorld(piece.position.x, piece.position.y, foot)
-    const frame = pieceArtFrame(piece)
+    const frame = artFrameOf(piece)
     const stamp = shadowStampOf(atlas, frame, piece, foot.x, foot.y)
     if (stamp) shadows.add({ ...stamp, pieceId: piece.id })
     return addPieceImage(scene, piece, frame)

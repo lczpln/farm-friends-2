@@ -120,13 +120,15 @@ Watering is **required** for crops to grow; rain waters every plot, drought asks
 
 ### Reputation: one bar
 
-- One bar from **Malandro (-100)** to **Bom Vizinho (+100)**, everyone starts at **0**.
-- Stealing lowers it. Helping, mutirão, filling requests and donating to the village raise it. Being stolen from
-  does not move it (victims are never punished).
-- *Proposed:* it drifts slowly back to the middle when idle, so fame can change.
-- **Both sides have perks** (decided): Bom Vizinho gets NPC discounts, friends' dogs let them pass, mutirão
-  yields more; Malandro steals faster and other dogs notice later, but everyone sees the reputation on their sign.
-- The old titles (Lenda do Crime, Rei dos Ladrões, ...) become ranges on the bar.
+- One bar from **Malandro (-100)** to **Gente Boa (+100)**, everyone starts at **0**.
+- Points (decided 2026-12-22, #646): gift +1 per friend per day, tree planted on the Morro +1 and felled -1, theft -3
+  once the thief leaves with it, help on a friend's build +2, village order +2. Being stolen from, donations, trade and
+  the farm's own trees do not move it.
+- It drifts to zero at midnight (decided 2026-12-23): 2 points up to 30, 5 at 70, 10 at 100, a straight line between.
+- **Both sides have perks**, growing with the bar: Gente Boa up to 10% off shop goods and +10% on village orders;
+  Malandro a theft bar down to 1 s and the village stall paying 65% instead of 50%. The dog's perks wait for #192.
+- Titles (decided 2026-12-23): Neutro to ±9, Malandro / Gente Boa from 10, Rei dos Ladrões / Coração de Ouro from 90.
+- Only the player sees it, in the Profile; the gate's plaque comes later with its own design.
 
 ## 6a. Weather: a physical simulation
 

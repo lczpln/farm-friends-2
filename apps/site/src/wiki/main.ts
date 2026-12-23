@@ -5,6 +5,7 @@ import { sizePictures } from '../pixelScale'
 import { bindNavigation } from './navigation'
 import { ID, SEARCH_DELAY_MS, WIDE_FROM_PX } from './constants'
 import { paintFonts, paintSubheadings } from './fonts'
+import { bindInGame, tellReady } from './inGame'
 import { fillPageTexts, mountPage } from './page'
 import { applySearch } from './search'
 import { PAGE } from './texts'
@@ -33,10 +34,20 @@ input.addEventListener('input', () => {
   clearTimeout(timer)
   timer = window.setTimeout(search, SEARCH_DELAY_MS)
 })
-clear.addEventListener('click', () => {
+function clearSearch(): boolean {
+  if (!input.value) return false
   input.value = ''
   search()
+  return true
+}
+clear.addEventListener('click', () => {
+  clearSearch()
   input.focus()
+})
+bindInGame(clearSearch)
+// A link from one subject to another must arrive even when the search has hidden where it goes.
+content.addEventListener('click', (event) => {
+  if (event.target instanceof Element && event.target.closest('a[href^="#"]')) clearSearch()
 })
 
 for (const link of document.querySelectorAll<HTMLAnchorElement>(SELECTOR.playLink)) link.href = GAME_URL
@@ -52,5 +63,6 @@ addEventListener('resize', () => {
 sizePictures()
 void Promise.all([placeIcons(), paintFonts(), paintSubheadings()]).then(() => {
   document.body.classList.add('ready')
+  tellReady()
   requestAnimationFrame(() => navigation.arrive())
 })

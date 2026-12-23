@@ -1,6 +1,7 @@
 import { removeStarterSoil } from '../layout/gardenLayout'
 import type { GameMap } from '../maps/GameMap'
 import type { Biome } from '../account/biomes'
+import type { SpotId } from '../fishing/catalogue'
 import type { Ground, GroundCell } from '../ground/Ground'
 import { cloneDoc, type EpochMs, type PlayerDoc } from '../player/PlayerDoc'
 import type { AppliedCommand } from './applied'
@@ -50,7 +51,10 @@ export class PredictedFarm {
   private pending: PendingCommand[] = []
   private nextSeq = 1
 
-  /** `waterBiome`: a visitor's prediction (#405), their own doc fishing a friend's water of that biome. */
+  /**
+   * `waterBiome`: a visitor's prediction (#405), their own doc fishing a friend's water of that biome. `spot`: the
+   * player's own doc fishing a public spot (#275).
+   */
   constructor(
     serverDoc: PlayerDoc,
     mapGround: Ground,
@@ -58,12 +62,13 @@ export class PredictedFarm {
     wilds?: WildSpots,
     fieldOrigin?: FieldOrigin,
     waterBiome?: Biome,
+    spot?: SpotId,
   ) {
     const confirmedGround = mapGround.clone()
-    this.confirmed = { doc: cloneDoc(serverDoc), ground: confirmedGround, wilds, fieldOrigin, waterBiome }
+    this.confirmed = { doc: cloneDoc(serverDoc), ground: confirmedGround, wilds, fieldOrigin, waterBiome, spot }
     removeStarterSoil(confirmedGround, this.confirmed.doc.layout)
     applyTilesToGround(confirmedGround, this.confirmed.doc, now)
-    this.state = { doc: cloneDoc(this.confirmed.doc), ground: mapGround, wilds, fieldOrigin, waterBiome }
+    this.state = { doc: cloneDoc(this.confirmed.doc), ground: mapGround, wilds, fieldOrigin, waterBiome, spot }
     mapGround.copyFrom(confirmedGround)
     this.previousGround = mapGround.clone()
   }

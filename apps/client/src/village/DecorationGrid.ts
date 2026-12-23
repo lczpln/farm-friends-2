@@ -1,5 +1,13 @@
-import { DECORATION, decorationById, isDecorationAtCarpentry, type DecorationId, type PlayerDoc } from '@ff2/shared'
+import {
+  DECORATION,
+  decorationById,
+  isDecorationAtCarpentry,
+  shopPriceFor,
+  type DecorationId,
+  type PlayerDoc,
+} from '@ff2/shared'
 import { decorationHint } from '../constants/shop'
+import { buyDeal } from '../ui/bag/perkPrice'
 import { levelLock } from '../ui/bag/shopModel'
 import { DECORATION_TAB, decorationName, decorationWords } from '../constants/decoration'
 import { buyAction } from '../farm/shopActions'
@@ -39,10 +47,12 @@ export function decorationView(
       })),
     nameOf: (entry) => decorationName(pieceOf(entry)),
     descriptionOf: (entry) => decorationWords(pieceOf(entry)),
-    dealOf: (entry) => ({ kind: 'price', unit: pieceOf(entry).reis, qty: 1 }),
+    dealOf: (entry) => buyDeal(doc, pieceOf(entry).reis, now()),
     actionOf: (entry) => {
       const piece = pieceOf(entry)
-      return buyAction(doc, piece.id, piece.reis, piece.nivel, (qty, centre) => buy(piece.id, qty, centre))
+      return buyAction(doc, piece.id, shopPriceFor(doc, piece.reis, now()), piece.nivel, (qty, centre) =>
+        buy(piece.id, qty, centre),
+      )
     },
   }
 }

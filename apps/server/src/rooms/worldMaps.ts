@@ -34,6 +34,9 @@ export interface WorldMaps {
   village: GameMap
   morro: GameMap
   morroGround: Ground
+  /** The Rio da estrada (#275) and its ground (water and grass, never changed by anyone). */
+  river: GameMap
+  riverGround: Ground
   /** The mine's first floor, where the way down from the village arrives (its spawns are every band's). */
   mine: GameMap
   /** The map a mine floor (1 to 15) is played on: one per band (#180). */
@@ -49,6 +52,15 @@ async function readMap(url: URL): Promise<GameMap> {
   return loadTiledMap(JSON.parse(await readFile(url, 'utf8')) as TiledMap)
 }
 
+/** A map whose ground the server reads too (the shared outdoor maps). */
+async function readMapWithGround(file: string, tileset: GroundTileset): Promise<{ map: GameMap; ground: Ground }> {
+  const tiled = JSON.parse(await readFile(SERVER_PATHS.farmMapFile(file), 'utf8')) as TiledMap
+  const problems: string[] = []
+  const ground = readGround(tiled, tileset, problems)
+  if (problems.length) throw new Error(problems.join('\n'))
+  return { map: loadTiledMap(tiled), ground }
+}
+
 export async function loadWorldMaps(farm: GameMap): Promise<WorldMaps> {
   const estufa = (size: EstufaSide) => readMap(SERVER_PATHS.farmMapFile(ESTUFA_FILES[size]))
   const estufas = { 3: await estufa(3), 4: await estufa(4), 5: await estufa(5) }
@@ -58,15 +70,11 @@ export async function loadWorldMaps(farm: GameMap): Promise<WorldMaps> {
   const coop = (size: BuiltCoop) => readMap(SERVER_PATHS.farmMapFile(COOP_FILES[size]))
   const coops = { 4: await coop(4), 8: await coop(8), 12: await coop(12) }
   const village = await readMap(SERVER_PATHS.villageMap)
-  const tiled = JSON.parse(await readFile(SERVER_PATHS.farmMapFile(MAP_ID.morro), 'utf8')) as TiledMap
-  const morro = loadTiledMap(tiled)
-  const problems: string[] = []
-  const morroGround = readGround(
-    tiled,
-    new GroundTileset(JSON.parse(await readFile(SERVER_PATHS.groundTileset, 'utf8')) as GroundTilesetData),
-    problems,
+  const groundTileset = new GroundTileset(
+    JSON.parse(await readFile(SERVER_PATHS.groundTileset, 'utf8')) as GroundTilesetData,
   )
-  if (problems.length) throw new Error(problems.join('\n'))
+  const { map: morro, ground: morroGround } = await readMapWithGround(MAP_ID.morro, groundTileset)
+  const { map: river, ground: riverGround } = await readMapWithGround(MAP_ID.river, groundTileset)
   const floors = new Map<MineMapFile, GameMap>()
   for (const file of MINE_MAP_FILES) floors.set(file, await readMap(SERVER_PATHS.mineMapFile(file)))
   const mineFloor = (floor: number) => floors.get(mineMapFileOfFloor(floor))!
@@ -79,6 +87,7 @@ export async function loadWorldMaps(farm: GameMap): Promise<WorldMaps> {
     [INTERIOR_MAP.coop]: coops[4],
     [MAP_ID.village]: village,
     [MAP_ID.morro]: morro,
+    [MAP_ID.river]: river,
     [MAP_ID.mine]: mine,
   }
   return {
@@ -90,6 +99,8 @@ export async function loadWorldMaps(farm: GameMap): Promise<WorldMaps> {
     village,
     morro,
     morroGround,
+    river,
+    riverGround,
     mine,
     mineFloor,
     spawnOf: (mapId, spawn) => {

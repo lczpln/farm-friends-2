@@ -44,7 +44,7 @@ function setup(nav: MediaNavigator, on = true) {
       changed = listener
     },
   }
-  keepMediaChannel(prefs, 'clip.m4a', doc as unknown as Document, nav)
+  const channel = keepMediaChannel(prefs, 'clip.m4a', doc as unknown as Document, nav)
   const turn = (next: boolean) => {
     prefs.settings = { on: next }
     changed(prefs.settings)
@@ -54,7 +54,7 @@ function setup(nav: MediaNavigator, on = true) {
     doc.visibilityState = state
     listeners.get('visibilitychange')?.()
   }
-  return { element, doc, touch, turn, show }
+  return { element, doc, touch, turn, show, channel }
 }
 
 describe('keepMediaChannel', () => {
@@ -65,6 +65,19 @@ describe('keepMediaChannel', () => {
     touch()
     expect(element.play).toHaveBeenCalledTimes(1)
     expect(element).toMatchObject({ src: 'clip.m4a', loop: true, preload: 'auto' })
+  })
+
+  it('asks iOS for a recording session only while the microphone captures (#661)', () => {
+    const audioSession = { type: '' }
+    const { channel, turn } = setup({ ...IPHONE, audioSession })
+    const quiet = audioSession.type
+    channel.setCapturing(true)
+    expect(audioSession.type).toBe('play-and-record')
+    turn(false)
+    expect(audioSession.type).toBe('play-and-record')
+    turn(true)
+    channel.setCapturing(false)
+    expect(audioSession.type).toBe(quiet)
   })
 
   it.each([MAC, ANDROID])('creates nothing elsewhere', (nav) => {

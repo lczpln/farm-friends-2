@@ -22,6 +22,7 @@ import type { CropLayer } from './CropLayer'
 import type { FarmPlots } from './FarmPlots'
 import type { FarmSession } from './FarmSession'
 import type { FarmTouch } from './FarmTouch'
+import type { SceneVoice, VoiceShown } from '../voice/SceneVoice'
 import type { GardenGate } from './GardenGate'
 import type { FarmMailbox } from './FarmMailbox'
 import type { CedinhoTour } from './CedinhoTour'
@@ -37,6 +38,7 @@ export interface FarmDebugParts {
   session: FarmSession | undefined
   connection: ConnectionWatch | undefined
   remoteFarmers: RemoteFarmers | undefined
+  voice: SceneVoice | undefined
   plots: FarmPlots | undefined
   crops: CropLayer
   player: Player
@@ -71,6 +73,10 @@ export class FarmDebugView {
 
   get otherFarmerCount(): number {
     return this.parts().remoteFarmers?.count ?? 0
+  }
+
+  get voice(): VoiceShown | undefined {
+    return this.parts().voice?.shown
   }
 
   /** 'up', 'reconnecting' or 'replaced'. */
@@ -134,7 +140,7 @@ export class FarmDebugView {
   }
 
   /** The Nível medal or the menu's Amigos row (the way to a friend's farm), or the clock (the weather panel). */
-  menuPoint(which: 'medal' | 'friendsRow' | 'clock'): { x: number; y: number } | null {
+  menuPoint(which: 'medal' | 'friendsRow' | 'wikiRow' | 'clock'): { x: number; y: number } | null {
     return this.parts().hud.menuPoint(which)
   }
 

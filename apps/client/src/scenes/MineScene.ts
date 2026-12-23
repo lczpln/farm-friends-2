@@ -105,6 +105,7 @@ import { doorOfTarget, fadeToMap, fadeToScene, sceneOfMap, type TravelSceneData 
 import { litGroundOfMap, worldBoundsOf } from '../world/worldBounds'
 import { WorldLighting } from '../world/WorldLighting'
 import { WorldWalker } from '../world/WorldWalker'
+import { SceneVoice } from '../voice/SceneVoice'
 
 /** What the room said on joining: the player's own doc, where they stand, the floor and its rocks. */
 interface Arrival {
@@ -153,6 +154,7 @@ export class MineScene extends Phaser.Scene {
   private walker: WorldWalker | undefined
   private reporter!: PositionReporter
   private remote!: RemoteFarmers
+  private voice!: SceneVoice
   private interactions!: Interactions
   private bubbles!: ActionBubbles
   private pan!: CameraPan
@@ -309,7 +311,7 @@ export class MineScene extends Phaser.Scene {
     this.reporter = new PositionReporter(room)
     onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (at) => {
       this.reporter.corrected(at)
-      this.player.placeAt(at.x, at.y)
+      this.walker?.putBack(at)
     })
     this.interactions = new Interactions(this.map, pieceImages)
     // The map's own boulders and outcrops are the cave's walls: only the day's rocks break.
@@ -341,6 +343,7 @@ export class MineScene extends Phaser.Scene {
       },
       gift: (name) => this.gifts.start(name),
     })
+    this.hud.updateTheftNews(this.store.now())
     this.hud.hideClock()
     this.bag = new BagPanel(
       this,
@@ -352,6 +355,14 @@ export class MineScene extends Phaser.Scene {
       (id) => this.audio.play(id),
     )
     this.toast = new Toast(this)
+    this.voice = new SceneVoice(this, {
+      room,
+      farmers: this.remote,
+      hud: this.hud,
+      bag: this.bag,
+      toast: this.toast,
+      audio: this.audio,
+    })
     listenForFriends(
       this,
       room,
@@ -370,6 +381,7 @@ export class MineScene extends Phaser.Scene {
       loop: true,
       callback: () => {
         this.hud.updateEnergy(this.store.now())
+        this.hud.updateTheftNews(this.store.now())
         // The 05:00 draw (and a reconnect) changes the room's rocks: the floor shows the new ones.
         this.rocks.set(rocksOfState(room.state as MineStateView))
         this.rocks.sync(this.store.doc, this.store.now())
@@ -383,7 +395,7 @@ export class MineScene extends Phaser.Scene {
     this.farmerPin = new FarmerPin(
       this,
       this.player.sprite,
-      () => ({ top: this.hud.bottom, bottom: this.bag.buttonTop }),
+      () => ({ top: this.hud.bottom, bottom: this.voice.top }),
       () => {
         this.audio.play(SOUND.tap)
         walker.recentre()
@@ -526,6 +538,7 @@ export class MineScene extends Phaser.Scene {
     }
     this.farmerPin.update(this.time.now)
     this.remote.update()
+    this.voice.update(performance.now(), deltaMs)
     this.remote.quietNamesNear(this.passage.hitAt, PASSAGE_BAR.quietNamesTiles)
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)

@@ -213,6 +213,8 @@ describe('BagPanel shop controls', () => {
       coop: { size: 4, hens: [] },
       barn: { size: 4, animals: [] },
       wallet: { reis: 16000 },
+      reputation: 0,
+      reputationDay: 0,
     }
     const send = vi.fn()
     const shop = new PatriciaShop(
@@ -220,7 +222,7 @@ describe('BagPanel shop controls', () => {
         scene,
         bag,
         room: { onMessage: vi.fn(), send, connection: { isOpen: true } },
-        store: { doc },
+        store: { doc, now: () => 0 },
         toast: { show: vi.fn() },
       } as unknown as LurdinhaStallParts,
       {} as NpcTalk,

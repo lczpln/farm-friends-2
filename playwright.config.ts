@@ -11,6 +11,8 @@ const E2E_GAME_SERVER_PORT = 2610
 /** Far past the slowest check on CI's 2 cores (the village trip has its own, longer). */
 const TEST_HANG_GUARD_MS = 120_000
 const DEV_HOOKS_SPEC = /dev-hooks\.spec\.ts$/
+/** A made-up microphone that beeps and is always allowed, for the voice chat (#647). */
+const FAKE_MIC_ARGS = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']
 const GAME_ORIGIN = `http://localhost:${PREVIEW_PORT}`
 
 export default defineConfig({
@@ -27,7 +29,11 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } },
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 720 },
+        launchOptions: { args: FAKE_MIC_ARGS },
+      },
       testIgnore: DEV_HOOKS_SPEC,
     },
     // page.mouse sends the same events on a phone, so most checks would only repeat themselves on a smaller screen:
@@ -61,7 +67,12 @@ export default defineConfig({
         'pnpm --filter @ff2/client exec vite build --outDir dist-online && ' +
         `pnpm --filter @ff2/client exec vite preview --outDir dist-online --port ${PREVIEW_PORT} --strictPort`,
       port: PREVIEW_PORT,
-      env: { VITE_DEV_LOGIN: '1', VITE_E2E: '1', GAME_SERVER_PORT: String(E2E_GAME_SERVER_PORT) },
+      env: {
+        VITE_DEV_LOGIN: '1',
+        VITE_E2E: '1',
+        VITE_WIKI_URL: `http://localhost:${SITE_PREVIEW_PORT}/wiki/`,
+        GAME_SERVER_PORT: String(E2E_GAME_SERVER_PORT),
+      },
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },

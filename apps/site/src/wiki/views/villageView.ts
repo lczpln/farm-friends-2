@@ -1,6 +1,8 @@
 /** "Vila e comércio" and "Bolsa e baú": how money and goods move, the village's people and the bag's limits. */
 import { SECTION } from '../constants'
+import { el } from '../dom'
 import { multiplier, number, percent, reis } from '../format'
+import { theftFacts } from '../model/theft'
 import { npcRows, starterSeeds, villageFacts } from '../model/village'
 import { BAG, SECTION_TEXT, VILLAGE } from '../texts'
 import { bullets, heading3, paper, table, wikiSection } from './section'
@@ -9,9 +11,11 @@ const joined = (values: readonly string[]): string => values.join(', ')
 
 export function villageSection(): HTMLElement {
   const facts = villageFacts
+  const { reputation } = facts
+  const { points } = reputation
   const seeds = joined(starterSeeds().map((seed) => `${seed.name} (${number(seed.qty)})`))
   const goals = facts.goals.map((goal) => VILLAGE.goal(VILLAGE.goalName[goal.id] ?? goal.id, reis(goal.reis)))
-  const people = npcRows().map((npc) => [npc.name, VILLAGE.who[npc.id] ?? ''])
+  const people = npcRows().map((npc) => [npc.name, VILLAGE.who[npc.id]])
   return wikiSection(
     SECTION.village,
     SECTION_TEXT.vila.title,
@@ -40,9 +44,18 @@ export function villageSection(): HTMLElement {
       heading3(VILLAGE.friendsTitle, 'coracao'),
       bullets([
         VILLAGE.friends,
-        VILLAGE.theft(facts.theft.takeSeconds),
-        VILLAGE.theftLimits(facts.theft.perThiefDay, facts.theft.perVictimDay, facts.theft.minLevel),
         VILLAGE.gifts(facts.giftsPerDay),
+        el('span', {}, VILLAGE.theftLead, el('a', { href: `#${SECTION.theft}` }, SECTION_TEXT.roubo.title), '.'),
+      ]),
+      heading3(VILLAGE.reputationTitle, 'coracao'),
+      bullets([
+        VILLAGE.reputation(reputation.max),
+        VILLAGE.reputationGood(points.gift, points.forestPlanted, points.buildHelp, points.villageOrder),
+        VILLAGE.reputationBad(-points.theft, -points.forestFelled),
+        VILLAGE.reputationDrift(reputation.drift.slowest, reputation.drift.fastest),
+        VILLAGE.reputationTitles(reputation.title.side, reputation.title.top),
+        VILLAGE.goodPerks(percent(reputation.shopDiscount), percent(reputation.orderBonus)),
+        VILLAGE.badPerks(theftFacts.takeSeconds, reputation.theftSeconds, percent(reputation.stallRatio)),
       ]),
     ),
     paper(

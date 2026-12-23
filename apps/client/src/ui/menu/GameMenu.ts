@@ -2,6 +2,7 @@ import type Phaser from 'phaser'
 import type { PlayerDoc } from '@ff2/shared'
 import { accountGateway } from '../../account/gateway'
 import { FRIENDS_ICON } from '../../constants/friends'
+import { WIKI_ICON, WIKI_TEXT } from '../../constants/wiki'
 import { HUD_FONT_KEY } from '../../constants/entry'
 import { WoodButton } from '../kit/WoodButton'
 import { pressFeel } from '../kit/feel'
@@ -9,7 +10,7 @@ import { albumLines, toolLines } from './profileData'
 import { ProfileList } from './ProfileList'
 
 import { SOUND, type SoundGroup } from '../../constants/audio'
-import { MENU_SCENE } from '../../constants/entryArt'
+import { CARPENTRY_SCENE, MENU_SCENE } from '../../constants/entryArt'
 import { MENU, MENU_ICON, MENU_LAYER, MENU_TEXT } from '../../constants/hud'
 import { LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { withLevel } from '../../audio/soundSettings'
@@ -17,9 +18,13 @@ import { SoundPrefs } from '../../state/SoundPrefs'
 import { WoodSheet } from '../kit/WoodSheet'
 import { addScreenText } from '../paperSlice'
 import { ProfileRow } from './ProfileRow'
-import { PlayerCard, type PlayerCardInfo } from './PlayerCard'
+import { PLAYER_CARD_HEIGHT, PlayerCard, type PlayerCardInfo } from './PlayerCard'
 import { SoundButton } from './SoundButton'
 import { VolumeRow } from './VolumeRow'
+import { MIC_LIGHT, MIC_LIGHT_OFF, MIC_OPEN } from '../../constants/micPictures'
+import { VoiceChat } from '../../voice/VoiceChat'
+import { iconPicture } from '../icons'
+import { ensurePixelTexture } from '../kit/pixelTexture'
 
 /** Plays a sound by its id, at a pitch in semitones when given (GameAudio). */
 type PlaySound = (id: string, semitones?: number) => void
@@ -29,6 +34,8 @@ const GROUPS: readonly { group: SoundGroup; icon: string }[] = [
   { group: 'ambience', icon: MENU_ICON.ambience },
   { group: 'effects', icon: MENU_ICON.effects },
 ]
+/** The other players' voices have a row of their own, only where the device has voice (#662). */
+const VOICE_GROUP: SoundGroup = 'voice'
 
 /** Where the menu hangs: under the HUD medal's middle (its strap), its top left clear of the clock. */
 export interface MenuAnchor {
@@ -53,8 +60,13 @@ export class GameMenu {
   private anchor: MenuAnchor = { medalX: 0, left: 0, top: 0 }
   private readonly card: PlayerCard
   private readonly friends: ProfileRow
+  private readonly wiki: ProfileRow
   private readonly divider: Phaser.GameObjects.Rectangle
   private readonly soundButton: SoundButton
+  private readonly voice: VoiceChat | undefined
+  /** Turns the voice chat on (to listen, the microphone stays muted) or off altogether. */
+  private readonly voiceButton: SoundButton | undefined
+  private readonly voiceWord: Phaser.GameObjects.BitmapText | undefined
   private readonly soundWord: Phaser.GameObjects.BitmapText
   private readonly rows: { group: SoundGroup; row: VolumeRow }[]
   private readonly prefs: SoundPrefs
@@ -68,13 +80,15 @@ export class GameMenu {
     private readonly onOpenChange: (open: boolean) => void,
     /** The Amigos row: the HUD slides the friends sheet in, in the menu's place. */
     onFriends: () => void,
+    /** The Wiki row: the HUD opens the wiki's drawer, in the menu's place. */
+    onWiki: () => void,
     private readonly player: () => PlayerDoc,
   ) {
     this.prefs = SoundPrefs.of(scene.game)
     this.sheet = new WoodSheet(scene, {
       layers: MENU_LAYER,
-      frameKey: MENU_SCENE.frame,
-      paperKey: MENU_SCENE.paper,
+      frameKey: CARPENTRY_SCENE.frame,
+      paperKey: CARPENTRY_SCENE.paper,
       border: MENU.border,
       from: 'above',
       dimAlpha: MENU.dimAlpha,
@@ -90,19 +104,22 @@ export class GameMenu {
       .setOrigin(0.5, 1)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + MENU_LAYER.strap)
-    this.card = new PlayerCard(scene)
     this.friends = new ProfileRow(scene, () => {
       this.play(SOUND.tap)
       onFriends()
     })
+    this.wiki = new ProfileRow(scene, () => this.isSettled && onWiki(), WIKI_ICON, WIKI_TEXT.title)
     this.links = [
       this.friends,
       new ProfileRow(scene, () => this.visit('tools'), 'perfil-ferramentas', 'Ferramentas'),
       new ProfileRow(scene, () => this.visit('album'), 'perfil-album', 'Álbum de pesca'),
+      this.wiki,
       new ProfileRow(scene, () => this.visit('settings'), 'perfil-ajustes', 'Configurações'),
     ]
     const width = this.sheet.frame.width - 2 * (MENU.border + MENU.padding)
-    this.rules = this.links.map(() =>
+    this.card = new PlayerCard(scene, width)
+    // A line between each row and the next.
+    this.rules = this.links.slice(1).map(() =>
       scene.add
         .rectangle(0, 0, width, 1, MENU.divider.colour)
         .setOrigin(0)
@@ -111,7 +128,7 @@ export class GameMenu {
     )
     this.back = new WoodButton(scene, FRIENDS_ICON.back, UI_DEPTH + MENU_LAYER.close, () => this.visit('profile'))
     this.title = addScreenText(scene, LABEL_FONT_KEY).setDepth(UI_DEPTH + MENU_LAYER.content)
-    this.list = new ProfileList(scene)
+    this.list = new ProfileList(scene, width)
     this.logoutText = addScreenText(scene, HUD_FONT_KEY, 'Sair da conta').setOrigin(0.5)
     const half = width / 2
     const plate = scene.add.graphics()
@@ -135,12 +152,36 @@ export class GameMenu {
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + MENU_LAYER.slot)
-    this.soundButton = new SoundButton(scene, () => this.toggleSound())
+    this.soundButton = new SoundButton(
+      scene,
+      { on: iconPicture(scene, MENU_ICON.soundOn), off: iconPicture(scene, MENU_ICON.soundOff) },
+      () => this.toggleSound(),
+    )
     this.soundWord = addScreenText(scene, LABEL_FONT_KEY, MENU_TEXT.sound).setDepth(UI_DEPTH + MENU_LAYER.content)
     this.rows = GROUPS.map(({ group, icon }) => ({
       group,
-      row: new VolumeRow(scene, icon, MENU_TEXT.groups[group], (level) => this.setLevel(group, level)),
+      row: new VolumeRow(scene, iconPicture(scene, icon), MENU_TEXT.groups[group], (level) =>
+        this.setLevel(group, level),
+      ),
     }))
+    this.voice = VoiceChat.of(scene.game)
+    if (this.voice) {
+      ensurePixelTexture(scene, MIC_OPEN)
+      ensurePixelTexture(scene, MIC_LIGHT)
+      ensurePixelTexture(scene, MIC_LIGHT_OFF)
+      this.voiceButton = new SoundButton(scene, { on: MIC_LIGHT, off: MIC_LIGHT_OFF }, () => this.toggleVoice())
+      this.voiceWord = addScreenText(scene, LABEL_FONT_KEY, MENU_TEXT.groups.voice).setDepth(
+        UI_DEPTH + MENU_LAYER.content,
+      )
+      this.rows.push({
+        group: VOICE_GROUP,
+        row: new VolumeRow(scene, MIC_OPEN, MENU_TEXT.groups.voice, (level) => this.setLevel(VOICE_GROUP, level)),
+      })
+      scene.events.once(
+        'shutdown',
+        this.voice.watch(() => this.showSettings()),
+      )
+    }
     this.setContentVisible(false)
   }
 
@@ -160,6 +201,7 @@ export class GameMenu {
       this.back.owns(gameObject) ||
       gameObject === this.logout ||
       this.soundButton.owns(gameObject) ||
+      this.voiceButton?.owns(gameObject) ||
       this.rows.some(({ row }) => row.owns(gameObject))
     )
   }
@@ -174,12 +216,24 @@ export class GameMenu {
     return this.isSettled && this.page === 'profile' ? this.friends.centre() : null
   }
 
+  /** The Wiki row's middle on the screen, once the menu is still (scripted checks tap there). */
+  wikiRowCentre(): { x: number; y: number } | null {
+    return this.isSettled && this.page === 'profile' ? this.wiki.centre() : null
+  }
+
   /** Friend requests waiting for an answer: the Amigos row's red count. */
   setFriendRequests(waiting: number): void {
     this.friends.setCount(waiting)
   }
 
-  /** The friends sheet takes the menu's place: the menu slides out to the left, quietly. */
+  /** The score moved while the Profile is on screen. */
+  refresh(): void {
+    if (!this.isOpen || this.page !== 'profile') return
+    this.card.show(this.info())
+    this.sheet.layout()
+  }
+
+  /** The friends sheet or the wiki takes the menu's place: the menu slides out to the left, quietly. */
   slideAway(): void {
     this.sheet.slideOut(-1)
   }
@@ -250,6 +304,12 @@ export class GameMenu {
     this.play(SOUND.tap)
   }
 
+  private toggleVoice(): void {
+    if (!this.voice) return
+    this.voice.setOn(!this.voice.isOn)
+    this.play(SOUND.tap)
+  }
+
   private setLevel(group: SoundGroup, level: number): void {
     this.prefs.set(withLevel(this.prefs.settings, group, level))
     this.play(SOUND.tap, level)
@@ -258,6 +318,7 @@ export class GameMenu {
   private showSettings(): void {
     const { on, levels } = this.prefs.settings
     this.soundButton.show(on)
+    this.voiceButton?.show(this.voice?.isOn === true)
     for (const { group, row } of this.rows) row.setLevel(levels[group])
     if (this.isOpen) this.sheet.layout()
   }
@@ -268,7 +329,7 @@ export class GameMenu {
     this.card.setVisible(main)
     for (const row of this.links) row.setVisible(main)
     this.rules.forEach((rule) => rule.setVisible(main))
-    this.logout.setVisible(main)
+    this.logout.setVisible(sound)
     this.back.setVisible(visible && !main)
     this.title.setVisible(visible && !main)
     this.list.setVisible(visible && !main && !sound)
@@ -276,6 +337,8 @@ export class GameMenu {
     this.divider.setVisible(visible && !main)
     this.soundButton.setVisible(sound)
     this.soundWord.setVisible(sound)
+    this.voiceButton?.setVisible(sound)
+    this.voiceWord?.setVisible(sound)
     for (const { row } of this.rows) row.setVisible(sound)
   }
 
@@ -286,18 +349,16 @@ export class GameMenu {
     // The strap runs from under the medal into the frame's top, so the sheet hangs from it.
     this.strap.setPosition(this.anchor.medalX, y + MENU.border).setAlpha(alpha)
     let top = y + MENU.border + MENU.padding
+    const bottom = y + this.sheet.frame.height - MENU.border - MENU.padding
     if (this.page === 'profile') {
       this.card.layout(left, top, alpha)
-      top += MENU.card.height + MENU.sectionGap
-      const step = Math.floor(
-        (this.sheet.frame.height - 2 * (MENU.border + MENU.padding) - MENU.card.height - MENU.sectionGap - 42) / 4,
-      )
+      top += PLAYER_CARD_HEIGHT + MENU.sectionGap
+      const step = Math.floor((bottom - top) / this.links.length)
       for (const [i, row] of this.links.entries()) {
         row.setTopLeft(left, top, right, alpha)
         top += step
-        this.rules[i]!.setPosition(left, top - Math.round((step - row.size) / 2)).setAlpha(alpha)
+        this.rules[i]?.setPosition(left, top - Math.round((step - row.size) / 2)).setAlpha(alpha)
       }
-      this.logout.setPosition((left + right) / 2, top + 21).setAlpha(alpha)
       return
     }
     this.back.setCentre(left + this.back.size / 2, top + 18, alpha)
@@ -323,11 +384,21 @@ export class GameMenu {
         soundMiddle - Math.round(this.soundWord.height / 2),
       )
       .setAlpha(alpha)
+    const middle = Math.round((left + right) / 2)
+    this.voiceButton?.setTopLeft(middle, top, alpha)
+    this.voiceWord
+      ?.setPosition(
+        middle + this.soundButton.size + MENU.sound.iconGap,
+        soundMiddle - Math.round(this.voiceWord.height / 2),
+      )
+      .setAlpha(alpha)
     top += MENU.sound.row + MENU.sectionGap
 
-    const rowAlpha = alpha * (this.prefs.settings.on ? 1 : MENU.volume.mutedAlpha)
-    for (const { row } of this.rows) {
-      row.setTopLeft(left, top, rowAlpha)
+    this.logout.setPosition((left + right) / 2, bottom - this.logout.height / 2).setAlpha(alpha)
+
+    for (const { group, row } of this.rows) {
+      const heard = this.prefs.settings.on && (group !== VOICE_GROUP || this.voice?.isOn === true)
+      row.setTopLeft(left, top, alpha * (heard ? 1 : MENU.volume.mutedAlpha))
       top += MENU.volume.row + MENU.volume.rowGap
     }
   }

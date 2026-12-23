@@ -5,6 +5,8 @@ import {
   INTERIOR_MAP,
   type StealRequest,
   itemInfo,
+  THEFT,
+  MINUTE_MS,
   THEFT_REFUSAL,
   THEFT_EVENT,
   tileToWorld,
@@ -81,6 +83,14 @@ interface ShownTheft {
  * the tense loop; the thief sees the harvest pop out and fly into their Bolsa with its stars; the owner's tap starts a chase. Catching
  * the thief interrupts the bar or recovers the latest completed harvest. The server decides; this only shows.
  */
+/** Refusals that last until midnight: their notice shows the wait. */
+const COOLDOWN_TEXT: Readonly<Record<string, string>> = {
+  [THEFT_REFUSAL.caught]: THEFT_TEXT.caughtBefore,
+  [THEFT_REFUSAL.thiefLimit]: THEFT_TEXT.thiefLimit,
+  [THEFT_REFUSAL.farmLimit]: THEFT_TEXT.farmThiefLimit,
+  [THEFT_REFUSAL.victimLimit]: THEFT_TEXT.victimLimit,
+}
+
 export class FarmThefts {
   private readonly shown = new Map<string, ShownTheft>()
   /** Keep labels above a fading or breaking bar without prolonging the gesture or the sound. */
@@ -186,12 +196,13 @@ export class FarmThefts {
 
   private started(notice: TheftNotice): void {
     this.take(notice.sessionId)?.bar.destroy()
-    const bar = new TheftBar(this.parts.scene, () => this.barAnchor(notice))
+    const takeMs = notice.takeMs ?? THEFT.takeMs
+    const bar = new TheftBar(this.parts.scene, () => this.barAnchor(notice), takeMs)
     const offset = animalArea(notice.area) ? 0 : 0.5
     const milking = notice.area === INTERIOR_MAP.barn
     const gesture = {
       get frame() {
-        return milking ? milkTheftFrame(bar.share) : theftFrame(bar.share)
+        return milking ? milkTheftFrame(bar.share, takeMs) : theftFrame(bar.share, takeMs)
       },
       cycle: milking ? THEFT_CYCLE.milk : THEFT_CYCLE.crop,
       x: notice.u + offset,
@@ -237,7 +248,7 @@ export class FarmThefts {
     const { audio, toast } = this.parts
     audio.play(SOUND.theftCaught)
     theft?.bar.break()
-    if (mine) toast.showCooldown(THEFT_TEXT.caughtThief, cooldown(notice.waitMs), THEFT_ICON)
+    if (mine) toast.showCooldown(THEFT_TEXT.caughtThief, comeBack(notice.waitMs), THEFT_ICON)
     else if (this.parts.owner) {
       if (notice.recovered === 'full') {
         this.parts.feedback.emit('bagFull', { toast: true })
@@ -272,18 +283,10 @@ export class FarmThefts {
     }
     this.parts.audio.play(SOUND.denied)
     const reason = notice.refusal
-    if (
-      reason === THEFT_REFUSAL.caught ||
-      reason === THEFT_REFUSAL.thiefLimit ||
-      reason === THEFT_REFUSAL.victimLimit
-    ) {
-      const text =
-        reason === THEFT_REFUSAL.caught
-          ? 'Já te pegaram aqui!'
-          : reason === THEFT_REFUSAL.thiefLimit
-            ? THEFT_TEXT.missed
-            : THEFT_TEXT.farmLimit
-      this.parts.toast.showCooldown(text, cooldown(notice.waitMs), THEFT_ICON)
+    const cooldownText = reason && COOLDOWN_TEXT[reason]
+    if (cooldownText) {
+      this.parts.toast.showCooldown(cooldownText, comeBack(notice.waitMs), THEFT_ICON)
+      if (reason !== THEFT_REFUSAL.caught) this.parts.feedback.emit('theftRefused', {})
       return
     }
     this.parts.toast.show(THEFT_REFUSAL_TEXT[notice.refusal ?? ''] ?? THEFT_REFUSAL_FALLBACK, THEFT_ICON)
@@ -354,8 +357,8 @@ export class FarmThefts {
   }
 }
 
-function cooldown(waitMs = 0): string {
-  const minutes = Math.max(1, Math.ceil(waitMs / 60000))
-  const hours = Math.floor(minutes / 60)
-  return (hours ? hours + ' h ' : '') + (minutes % 60) + ' min.'
+function comeBack(waitMs = 0): string {
+  const minutes = Math.max(1, Math.ceil(waitMs / MINUTE_MS))
+  const [hours, rest] = [Math.floor(minutes / 60), minutes % 60]
+  return THEFT_TEXT.comeBack([hours && `${hours} h`, rest && `${rest} min`].filter(Boolean).join(' '))
 }

@@ -7,7 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "pnpm --parallel --filter @ff2/server --filter @ff2/client run dev:local",
+    "dev": "pnpm --parallel --filter @ff2/server --filter @ff2/client --filter @ff2/site run dev:local",
     "dev:client": "pnpm --filter @ff2/client dev",
     "server": "pnpm --filter @ff2/server dev",
     "build:deploy": "pnpm --filter @ff2/client build:deploy && pnpm site:build && pnpm --filter @ff2/server build",

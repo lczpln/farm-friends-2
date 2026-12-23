@@ -16,12 +16,8 @@ export const ENTRY_SCENE = {
   /** The note's width: the big "Começar" that ends farm creation. */
   wideButton: 'ui-botao-largo',
   paperButton: 'ui-botao-papel',
-  /** "Sortear" at the foot of the options paper. */
-  smallButton: 'ui-botao-pequeno',
   roundButton: 'ui-bolha',
   banner: 'ui-faixa',
-  optionsPanel: 'ui-painel',
-  shortPanel: 'ui-painel-curto',
   dialogBox: 'ui-dialogo',
   deed: 'ui-escritura',
   textField: 'ui-campo',
@@ -332,9 +328,23 @@ export const VILLAGE_SCENE = { closedPlank: 'vila-fechado' } as const
 /** The trail's hanging biome sign (#337): the plank; its ornaments are icons `placa-<biome>`. */
 export const TRAIL_SCENE = { biomeSign: 'hud-placa-bioma' } as const
 
+/** A neighbour's wooden plaque over their gate (#639): the farm's plank, the owner's plate and the head's medallion. */
+export const GATE_PLAQUE_SCENE = {
+  farm: 'hud-porteira',
+  owner: 'hud-porteira-dono',
+  medallion: 'hud-porteira-retrato',
+} as const
+/** Their sizes in density-1 art px. The plank and the plate are as wide as the longest names, cut to each name. */
+export const GATE_PLAQUE_ART = {
+  farm: { w: 128, h: 17 },
+  owner: { w: 96, h: 11 },
+  medallion: { w: 24, h: 24 },
+} as const
+
 export const SCREEN_SCENE_IDS: readonly string[] = [
   ...Object.values(VILLAGE_SCENE),
   ...Object.values(TRAIL_SCENE),
+  ...Object.values(GATE_PLAQUE_SCENE),
   ...Object.values(ENTRY_SCENE),
   ...Object.values(BIOME_SCENE),
   ...Object.values(HUD_SCENE),

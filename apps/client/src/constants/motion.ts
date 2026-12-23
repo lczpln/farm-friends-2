@@ -14,6 +14,8 @@ export const PIECE_LOOPS: Readonly<Record<string, string>> = {
   arvore_larga: 'pilha_vento-arvore-larga',
   arvore_alta: 'pilha_vento-arvore-alta',
   pinheiro: 'pilha_vento-pinheiro',
+  pinheiro_araucaria: 'pilha_vento-araucaria',
+  'pinheiro_araucaria-b': 'pilha_vento-araucaria-b',
   arbusto: 'pilha_vento-arbusto',
   mato: 'pilha_vento-mato',
   tufo_p: 'pilha_vento-tufo-p',

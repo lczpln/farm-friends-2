@@ -159,6 +159,10 @@ export class ForestWork {
     }
     if (changed) blockForest(this.map, (id) => this.roots.get(id)?.stage === null)
   }
+  /** Whether the farmer is walking to or swinging at a tree. */
+  get isBusy(): boolean {
+    return this.work.isBusy
+  }
   actions(target: Interactable): Interactable {
     const { x, y } = target.tile
     const free = this.spots.inCell(Math.floor(x), Math.floor(y)).find((s) => this.roots.get(s.id)?.stage === null)

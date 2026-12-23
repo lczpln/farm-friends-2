@@ -1,3 +1,4 @@
+import type { VoiceShown } from '../voice/SceneVoice'
 import { INTERIOR_MAP, energyPerMinute, energyAt, tileKey, tileToWorld, vec2 } from '@ff2/shared'
 import Phaser from 'phaser'
 import type { Player } from '../entities/Player'
@@ -129,14 +130,16 @@ export interface DebugApi {
   cameraScroll(): ScreenPoint
   /** Where the farmer's pin is on the page while the farmer is off the screen, or null. */
   farmerPinOnPage(): ScreenPoint | null
-  /** The Nível medal, the menu's Amigos row or the HUD clock on the page (null while the menu still moves). */
-  menuPointOnPage(which: 'medal' | 'friendsRow' | 'clock'): ScreenPoint | null
+  /** The Nível medal, the menu's Amigos or Wiki row, or the HUD clock on the page (null while the menu still moves). */
+  menuPointOnPage(which: 'medal' | 'friendsRow' | 'wikiRow' | 'clock'): ScreenPoint | null
   /** The weather panel's rows as shown (#306), null while it is closed or still moving. */
   weatherPanelText(): string[][] | null
   /** A person's button on the friends sheet (accept, refuse, a friend's gift), null until it stands still. */
   friendButtonOnPage(name: string, which: 'accept' | 'refuse' | 'gift'): ScreenPoint | null
   /** A plank of the gift paper over the Bolsa (#195), null while it is closed. */
   giftButtonOnPage(which: 'less' | 'more' | 'all' | 'send'): ScreenPoint | null
+  /** The voice chat (#647): the microphone button and each other player's name chip on the page. */
+  voice(): VoiceShown | null
   perfReset(): void
   perfStats(): PerfStats | null
   /**
@@ -341,6 +344,14 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     menuPointOnPage: (which) => {
       const point = scene.debugView.menuPoint(which)
       return point && screenToPage(point)
+    },
+    voice: () => {
+      const shown = scene.debugView.voice
+      if (!shown) return null
+      return {
+        mic: shown.mic && { ...shown.mic, ...screenToPage(shown.mic) },
+        names: shown.names.map((chip) => ({ ...chip, ...worldToPage(chip.x, chip.y) })),
+      }
     },
     weatherPanelText: () => scene.debugView.weatherPanelText(),
     friendButtonOnPage: (name, which) => {

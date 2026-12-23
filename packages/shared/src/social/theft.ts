@@ -1,12 +1,16 @@
 import { milkYield } from '../barn/barn'
 import { nestYield } from '../coop/coop'
+import { REPUTATION_POINTS } from '../constants/reputation'
 import { THEFT } from '../constants/theft'
 import { addItem } from '../inventory/inventory'
 import { fitsInBag, fitsInBagAtAnyQuality, pendingLoot } from '../inventory/bag'
 import { cropById } from '../items/catalogue'
 import { checkRipe, FARM_REFUSAL, takeRipeCrop, tileOf, unitsLeft, type FarmContext } from '../farming/plots'
-import type { CropState, DailyCount, EpochMs, PlayerDoc } from '../player/PlayerDoc'
+import { GARDEN_START } from '../farming/garden'
+import { estufaSideOf } from '../repairs/repairs'
+import type { CropState, DailyCount, EpochMs, PlayerDoc, PlayerId } from '../player/PlayerDoc'
 import { DAY_MS } from '../constants/time'
+import { addReputation } from './reputation'
 import { BRAZIL_UTC_OFFSET_MS, brazilDay } from '../time/brazilTime'
 
 /**
@@ -24,12 +28,18 @@ export const THEFT_REFUSAL = {
   visitorLevel: FARM_REFUSAL.theftVisitorLevel,
   victimLimit: FARM_REFUSAL.theftVictimLimit,
   thiefLimit: FARM_REFUSAL.theftThiefLimit,
+  farmLimit: FARM_REFUSAL.theftFarmLimit,
   busy: FARM_REFUSAL.theftBusy,
   caught: FARM_REFUSAL.theftCaught,
   /** The thief's Bolsa has no room for the harvest (#410): the owner's plot is not touched. */
   bagFull: FARM_REFUSAL.bagFull,
 } as const
 export type TheftRefusal = (typeof THEFT_REFUSAL)[keyof typeof THEFT_REFUSAL]
+
+export interface TheftOutlook {
+  left: number
+  block: TheftRefusal | null
+}
 
 /** What a theft took: the whole harvest at the stars its owner would have got. */
 export interface StolenUnit {
@@ -59,11 +69,49 @@ export function theftLevelRefusal(owner: PlayerDoc, visitor?: PlayerDoc): TheftR
   return null
 }
 
+/**
+ * The independently stealable sources of a farm (#651): every plantable cell of the garden and the repaired estufa,
+ * every hen and every milk animal, whatever they hold now. A new source of something stealable belongs here.
+ */
+export function theftCapacity(doc: PlayerDoc): number {
+  const { cols, rows } = doc.garden ?? GARDEN_START
+  const estufa = estufaSideOf(doc)
+  return cols * rows + estufa * estufa + doc.coop.hens.length + doc.barn.animals.length
+}
+
+/** Thefts this farm may suffer in a day, from everyone together. */
+export function victimDayLimit(owner: PlayerDoc): number {
+  return Math.floor(theftCapacity(owner) * THEFT.victimShare)
+}
+
+/** Thefts this player may still do today on that farm, leaving the day's total aside. */
+export function farmTheftsLeft(thief: PlayerDoc, ownerId: PlayerId, now: EpochMs): number {
+  const count = thief.steal.takenFrom?.[ownerId]
+  return Math.max(0, THEFT.perThiefFarmDay - (count ? countToday(count, now) : 0))
+}
+
+/**
+ * What `thief` could still take from the owner's farm today, for the pre-visit hint (#651): the tightest of the three
+ * limits, and why it is none. Says nothing about what is ripe there.
+ */
+export function theftOutlook(owner: PlayerDoc, thief: PlayerDoc, now: EpochMs): TheftOutlook {
+  const none = (block: TheftRefusal) => ({ left: 0, block })
+  const level = theftLevelRefusal(owner, thief)
+  if (level) return none(level)
+  if (wasCaught(thief, owner.id, now)) return none(THEFT_REFUSAL.caught)
+  if (theftsLeft(thief, now) === 0) return none(THEFT_REFUSAL.thiefLimit)
+  if (farmTheftsLeft(thief, owner.id, now) === 0) return none(THEFT_REFUSAL.farmLimit)
+  const victim = victimRefusal(owner, now)
+  if (victim) return none(victim)
+  const suffered = victimDayLimit(owner) - countToday(owner.steal.lostToday, now)
+  return { left: Math.min(theftsLeft(thief, now), farmTheftsLeft(thief, owner.id, now), suffered), block: null }
+}
+
 /** Why nobody may rob this player now (under level, or robbed enough today), or null when they may be. */
 export function victimRefusal(owner: PlayerDoc, now: EpochMs): TheftRefusal | null {
   const level = theftLevelRefusal(owner)
   if (level) return level
-  if (countToday(owner.steal.lostToday, now) >= THEFT.perVictimDay) return THEFT_REFUSAL.victimLimit
+  if (countToday(owner.steal.lostToday, now) >= victimDayLimit(owner)) return THEFT_REFUSAL.victimLimit
   return null
 }
 
@@ -107,6 +155,7 @@ export function checkTheft(
     if (!canSpare(tileOf(owner, u, v).crop!)) return THEFT_REFUSAL.nothingToSpare
   }
   if (theftsLeft(thief, owner.now) === 0) return THEFT_REFUSAL.thiefLimit
+  if (farmTheftsLeft(thief, owner.doc.id, owner.now) === 0) return THEFT_REFUSAL.farmLimit
   const fits = product ? fitsInBag(thief, [product]) : thiefHasRoom(owner, thief, u, v)
   if (!fits) return THEFT_REFUSAL.bagFull
   return victimRefusal(owner.doc, owner.now)
@@ -173,8 +222,11 @@ function recordLoss(owner: FarmContext, thiefName: string, ownerAway: boolean, u
   return unit
 }
 
-export function finishTheftVisit(thief: PlayerDoc): void {
+/** The thief leaves: the loot is theirs, and what nobody recovered costs them reputation (#646). */
+export function finishTheftVisit(thief: PlayerDoc, now: EpochMs): void {
   for (const held of pendingLoot(thief)) addItem(thief.inventory, held.itemId, held.qty, held.quality)
+  const thefts = thief.steal.visit?.thefts ?? 0
+  if (thefts > 0) addReputation(thief, thefts * REPUTATION_POINTS.theft, now)
   delete thief.steal.visit
 }
 
@@ -191,7 +243,11 @@ export function receiveStolen(
   if (visit.last) visit.earlier = pendingLoot(thief)
   visit.last = { ...unit, u, v, reported }
   visit.caught = false
+  visit.thefts++
   countToward(thief.steal.takenToday, now)
+  const takenFrom = (thief.steal.takenFrom ??= {})
+  for (const [id, count] of Object.entries(takenFrom)) if (countToday(count, now) === 0) delete takenFrom[id]
+  countToward((takenFrom[visit.ownerId] ??= { day: brazilDay(now), count: 0 }), now)
 }
 
 /** Keep the harvest debited even when caught. Replanting or harvesting during a chase cannot duplicate the harvest. */
@@ -202,6 +258,7 @@ export function recoverStolen(owner: PlayerDoc, thief: PlayerDoc, name: string, 
   blockThefts(thief, owner.id, now)
   if (!fitsInBag(owner, [held])) return { held, recovered: 'full' as const }
   visit.caught = true
+  visit.thefts--
   delete visit.last
   const { itemId, quality, qty } = held
   if (held.reported) {

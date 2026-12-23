@@ -36,6 +36,8 @@ import {
   type PlayerId,
   type ToolId,
   type Vec2,
+  REPAIRS,
+  type RepairId,
 } from '@ff2/shared'
 import { fromNodeHeaders } from 'better-auth/node'
 import { eq } from 'drizzle-orm'
@@ -63,6 +65,7 @@ export interface FarmRoomRouteDeps {
   /** Starting the owner where a scripted check asks (`startAt`): dev-login servers only, never in production. */
   allowDevStart: boolean
   worlds: FarmWorlds
+  now: () => number
   /** Where a player put in the mine by a dev start lands (the first floor's foot of the way down). */
   mineArrival: Vec2
 }
@@ -96,8 +99,14 @@ export function registerFarmRoomRoute(app: FastifyInstance, deps: FarmRoomRouteD
       (!deps.store.getPlayer(pending.ownerId) ||
         (!deps.allowVisits && !(await deps.friends.areFriends(playerId, pending.ownerId))))
     ) {
-      finishTheftVisit(doc)
+      finishTheftVisit(doc, deps.now())
       deps.store.markPlayerDirty(playerId)
+    }
+    // Dev builds may ask for another farm by name while a visit is open: that visit ends, as through its gate.
+    const asked = request.body?.visit
+    const open = doc.steal.visit
+    if (deps.allowVisits && open && typeof asked === 'string' && asked && nameKey(asked) !== nameKey(open.farm)) {
+      finishTheftVisit(doc, deps.now())
     }
     const visit = doc.steal.visit?.farm ?? (typeof request.body?.visit === 'string' ? request.body.visit : '')
     // Dev starts (Nível, purse, tools) apply before the mine start, so `?mina&nivel=22` mines as Nível 22 (#181).
@@ -185,12 +194,15 @@ function placeAt(doc: PlayerDoc, at: { x: number; y: number }, worlds: FarmWorld
 }
 
 /**
- * Sets the dev player's Nível (no XP into it), réis, Bolsa items (#273) and tool tiers (the forge's tools and the rod: #401, #420), and queues a letter about an
+ * Sets the dev player's Nível (no XP into it), réis, Bolsa items (#273), repairs done (#275) and tool tiers (the forge's tools and the rod: #401, #420), and queues a letter about an
  * unlock (#289); false when a number is not a whole, non-negative one, a tier the forge does not have or the unlock is
  * unknown.
  */
 function startAsPlayer(doc: PlayerDoc, as: NonNullable<JoinFarmRequest['startAs']>): boolean {
-  const { level, reis, letter, tiers, items } = as
+  const { level, reis, letter, tiers, items, repairs } = as
+  const isRepairLevel = (id: string, at: unknown) =>
+    id in REPAIRS && Number.isInteger(at) && (at as number) >= 0 && (at as number) <= REPAIRS[id as RepairId].length
+  if (!Object.entries(repairs ?? {}).every(([id, at]) => isRepairLevel(id, at))) return false
   if (level !== undefined && !(Number.isInteger(level) && level >= 1)) return false
   if (reis !== undefined && !(Number.isInteger(reis) && reis >= 0)) return false
   if (letter !== undefined && !isUnlockId(letter)) return false
@@ -228,6 +240,7 @@ function startAsPlayer(doc: PlayerDoc, as: NonNullable<JoinFarmRequest['startAs'
   }
   if (level !== undefined) doc.progress = { ...doc.progress, level, xp: 0 }
   if (reis !== undefined) doc.wallet.reis = reis
+  Object.assign(doc.repairs, repairs)
   return true
 }
 

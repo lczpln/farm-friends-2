@@ -1,3 +1,4 @@
+import { THEFT_DISC } from '../constants/theft'
 import { DESKTOP_HUD_MARGIN, isDesktopLayout } from '../constants/render'
 import {
   energyAt,
@@ -6,6 +7,7 @@ import {
   levelSpan,
   unreadPayoutReis,
   giftsLeft,
+  reputationOf,
   type PlayerDoc,
   type SkyReading,
   type WeatherGauges,
@@ -29,15 +31,24 @@ import type { PlayerStore } from '../state/PlayerStore'
 import { FriendsSheet } from './friends/FriendsSheet'
 import { CoinPill } from './hud/CoinPill'
 import { DayClock } from './hud/DayClock'
+import { TheftTag } from './hud/TheftTag'
+import { theftCounts, type TheftCounts } from './theft/theftCounts'
+import { TheftPanel } from './theft/TheftPanel'
 import { EnergyBar } from './hud/EnergyBar'
 import { restedReach } from './hud/hudMath'
 import { LevelMedal, type RingFill } from './hud/LevelMedal'
 import type { Toast } from './kit/Toast'
 import { GameMenu } from './menu/GameMenu'
 import { WeatherPanel } from './weather/WeatherPanel'
+import { WikiDrawer } from './wiki/WikiDrawer'
 import { weatherKindOf } from '../world/weatherLook'
 
 /** The sky the HUD shows (a scene's SkyWatch): the reading of now and, on the own farm, the instruments' gauges. */
+/** A part another feature puts over the game. */
+export interface HudGuest {
+  owns: (gameObject: Phaser.GameObjects.GameObject) => boolean
+}
+
 export interface HudSky {
   readonly reading: SkyReading | undefined
   readonly gauges: WeatherGauges | undefined
@@ -76,6 +87,8 @@ export class FarmHud {
   /** How the next rise of the réis rolls: while paid coins fly in (set just before the pay shows). */
   private coinTiming: CountTiming | undefined
   private readonly clock: DayClock
+  private readonly theftTag: TheftTag
+  private readonly theftPanel: TheftPanel
   private readonly weather: WeatherPanel
   /** The sky's reading and gauges last shown (a new one refreshes an open panel). */
   private skyShown: { reading: SkyReading | undefined; gauges: WeatherGauges | undefined } = {
@@ -84,12 +97,16 @@ export class FarmHud {
   }
   private readonly menu: GameMenu
   private readonly friends: FriendsSheet
+  private readonly wiki: WikiDrawer
   private readonly play: (id: string, semitones?: number) => void
   private catchUp?: Phaser.Time.TimerEvent
   /** The map is in: a new rested bonus grows in at once instead of waiting for `arrived`. */
   private hasArrived = false
   /** A new rested bonus waits to grow in until the map is in. */
   private growPending = false
+
+  /** Parts of other features on the HUD's layer (the voice chat's microphone, #662). */
+  private readonly guests: HudGuest[] = []
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -108,12 +125,35 @@ export class FarmHud {
       () => ({ medalX: this.medal.centre().x, left: this.margin, top: this.bottom + MENU.belowHud }),
       () => {
         const { level, xp } = this.store.doc.progress
-        return { name: options.playerName(), farm: this.store.doc.farm.name, xp, span: levelSpan(level) }
+        return {
+          name: options.playerName(),
+          farm: this.store.doc.farm.name,
+          xp,
+          span: levelSpan(level),
+          reputation: reputationOf(this.store.doc, this.store.now()),
+        }
       },
       (id, semitones) => options.play(id, semitones),
       (open) => this.medal.setRaised(open),
       () => this.openFriends(),
+      () => this.openWiki(),
       () => this.store.doc,
+    )
+    this.wiki = new WikiDrawer(
+      scene,
+      () => this.bottom,
+      (id) => options.play(id),
+    )
+    this.theftTag = new TheftTag(scene, () => this.toggleThefts(options))
+    this.theftPanel = new TheftPanel(
+      scene,
+      () => ({
+        iconX: this.theftTag.iconX,
+        left: this.margin,
+        top: this.bottom + WEATHER_PANEL.belowHud,
+      }),
+      (id) => options.play(id),
+      (open) => this.theftTag.setRaised(open),
     )
     const book = FriendBook.of(scene.game)
     this.friends = new FriendsSheet(
@@ -153,6 +193,10 @@ export class FarmHud {
       (id) => options.play(id),
       (open) => this.clock.setRaised(open),
     )
+    store.watch(
+      (doc) => reputationOf(doc, store.now()),
+      () => this.menu.refresh(),
+    )
     store.watch(shownReis, (reis, before) => {
       this.coins.show(reis, before, this.coinTiming)
       this.coinTiming = undefined
@@ -183,20 +227,30 @@ export class FarmHud {
       this.clock.owns(gameObject) ||
       this.weather.owns(gameObject) ||
       this.energy.owns(gameObject) ||
+      this.theftTag.owns(gameObject) ||
+      this.theftPanel.owns(gameObject) ||
       this.menu.owns(gameObject) ||
-      this.friends.owns(gameObject)
+      this.friends.owns(gameObject) ||
+      this.guests.some((guest) => guest.owns(gameObject))
     )
   }
 
-  /** The menu, the friends sheet in its place or the weather panel is open. */
+  /** Taps on this part count as taps on the HUD, never on the ground. */
+  host(guest: HudGuest): void {
+    this.guests.push(guest)
+  }
+
+  /** The menu, the friends sheet or the wiki in its place, or the weather panel is open. */
   get isMenuOpen(): boolean {
-    return this.menu.isOpen || this.friends.isOpen || this.weather.isOpen
+    return this.menu.isOpen || this.friends.isOpen || this.wiki.isOpen || this.weather.isOpen || this.theftPanel.isOpen
   }
 
   closeMenu(): void {
     this.menu.close()
     this.friends.close()
+    this.wiki.close()
     this.weather.close()
+    this.theftPanel.close()
   }
 
   /** The weather panel (scripted checks read it). */
@@ -205,11 +259,12 @@ export class FarmHud {
   }
 
   /**
-   * Scripted checks tap the medal and the menu's Amigos row to open the friends sheet.
+   * Scripted checks tap the medal and the menu's Amigos row to open the friends sheet, the Wiki row to open the wiki.
    * Null while the piece is not there to tap (a sheet still moving).
    */
-  menuPoint(which: 'medal' | 'friendsRow' | 'clock'): { x: number; y: number } | null {
+  menuPoint(which: 'medal' | 'friendsRow' | 'wikiRow' | 'clock'): { x: number; y: number } | null {
     if (which === 'clock') return this.clock.centre()
+    if (which === 'wikiRow') return this.menu.wikiRowCentre()
     return which === 'medal' ? this.medal.centre() : this.menu.friendsRowCentre()
   }
 
@@ -244,6 +299,27 @@ export class FarmHud {
     return Math.max(HUD_BOTTOM, this.clock.bottom)
   }
 
+  /** A try past a theft limit jolts the thief disc. */
+  refuseTheft(): void {
+    this.theftTag.refuse()
+  }
+
+  /** The day's theft counts for the farm on screen (#651); null hides the thief disc. */
+  setThefts(counts: TheftCounts | null): void {
+    if (counts) this.theftPanel.set(counts)
+    else this.theftPanel.close()
+    this.theftTag.set(counts)
+  }
+
+  /**
+   * Away from every farm the thief disc is news from home: it shows only once somebody took from the player's farm
+   * today, and pops in as it happens.
+   */
+  updateTheftNews(now: number): void {
+    const counts = theftCounts(this.store.doc, now, null)
+    this.setThefts(counts?.suffered ? counts : null)
+  }
+
   /** The next rise of the réis rolls over this (coins already on their way); a plain rise rolls at once. */
   rollNextRiseOver(timing: CountTiming): void {
     this.coinTiming = timing
@@ -275,7 +351,17 @@ export class FarmHud {
     if (this.friends.isOpen) return this.friends.close()
     if (!this.menu.isOpen) options.onMenuOpen()
     this.weather.close()
+    this.theftPanel.close()
     this.menu.toggle()
+  }
+
+  /** A tap on the thief tag opens its panel (#651), closing the others first. */
+  private toggleThefts(options: FarmHudOptions): void {
+    if (!this.theftPanel.isOpen) {
+      options.onMenuOpen()
+      this.closeMenu()
+    }
+    this.theftPanel.toggle()
   }
 
   /** A tap on the clock opens the weather panel (#306), closing the menu or the friends sheet first. */
@@ -284,6 +370,7 @@ export class FarmHud {
       options.onMenuOpen()
       this.menu.close()
       this.friends.close()
+      this.theftPanel.close()
     }
     this.weather.toggle()
   }
@@ -292,6 +379,13 @@ export class FarmHud {
   private openFriends(): void {
     this.menu.slideAway()
     this.friends.open(this.menu.placeNow())
+  }
+
+  /** The Wiki row: the menu slides out and the wiki's drawer rises over everything. Closing it is back in the game. */
+  private openWiki(): void {
+    this.menu.slideAway()
+    this.medal.setRaised(false)
+    this.wiki.open()
   }
 
   /** XP landed in the ring: the medal swells and the ring fills to the XP the farmer has now. */
@@ -421,5 +515,7 @@ export class FarmHud {
     const right = this.scene.scale.width - margin
     this.coins.setTopRight(right, margin)
     this.clock.setTopRight(right, margin + this.coins.height + CLOCK.gap)
+    const barBottom = middleY + this.energy.height / 2
+    this.theftTag.setTopLeft(margin + ringSize + THEFT_DISC.gapLeft, barBottom + THEFT_DISC.gapAbove)
   }
 }
