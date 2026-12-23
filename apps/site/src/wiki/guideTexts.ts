@@ -66,13 +66,13 @@ export const START = {
 
 export const FARMS = {
   intro:
-    'Ao criar a fazenda, o jogo sorteia um destes quatro tipos. A escolha vale para sempre, e cada tipo tem o seu jeito.',
+    'Ao criar a fazenda, o jogo sorteia um destes quatro tipos. O tipo vale para sempre, e cada um tem o seu jeito.',
   head: ['Fazenda', 'Pesca', 'Terra molhada', 'Para catar', 'Temperatura'],
   spot: (name: string, level: number): string => `${name}, nível ${level}`,
   noSpot: 'Só no Rio da estrada',
   soil: ['Dura mais', 'Dura bem', 'Normal', 'Seca mais rápido'],
   climate: (min: number, max: number): string => `${min} a ${max} °C`,
-  aboutTitle: 'Como é cada uma',
+  aboutTitle: 'Como é cada tipo',
   about: {
     rio: 'O melhor começo para quem gosta de pescar: o riacho passa no quintal e a terra segura bem a água.',
     mata: 'Cercada de árvores, com uma lagoa que só ela tem. Suas tardes são mais frescas que as do Campo.',
@@ -98,7 +98,7 @@ export const WEATHER = {
     `Algumas plantas não gostam de chuva e crescem mais devagar depois de ${days} dias bem molhados: ${crops}.`,
   frost: (hardy: string): string =>
     `Na geada, quase tudo cresce na metade da velocidade até esquentar. Só estas não sentem: ${hardy}.`,
-  shelter: 'Dentro da estufa o clima não atrapalha: tudo cresce na velocidade cheia.',
+  shelter: 'Dentro da estufa, a horta fica protegida da geada, do frio e do calor: tudo cresce na velocidade cheia.',
   moreTitle: 'O que mais muda',
   storm: 'Tempestade derruba gravetos e, às vezes, uma árvore grande. É lenha fácil no dia seguinte.',
   fish: 'Na chuva, os peixes mordem mais cedo.',
@@ -184,13 +184,13 @@ export const REPAIR_USE: Partial<Record<RepairId, string>> = {
   estacao: 'Mede a chance de chuva. Com as melhorias, mostra também quanto choveu e quanto a rega dura.',
   ponte: 'Abre o caminho para o Rio da estrada, onde todos pescam juntos.',
   estufa: 'Ganha canteiros protegidos do frio, do calor e da chuva. Cada melhoria aumenta o espaço.',
-  bica: 'Rega parte da horta sozinha toda manhã. Cada melhoria alcança mais fileiras, até a horta inteira.',
+  bica: 'Rega parte da horta sozinha. Cada melhoria alcança mais fileiras, até a horta inteira.',
 }
 export const REPAIR_USE_TEXT = {
   title: 'Para que serve cada obra',
-  greenhouse: (sizes: string): string => `A estufa tem ${sizes} canteiros, conforme a etapa.`,
-  size: (side: number): string => `${side} × ${side}`,
-  spout: (hour: number): string => `A bica rega todo dia às ${hour}h.`,
+  greenhouse: (sizes: string): string => `São ${sizes} canteiros, conforme a etapa.`,
+  size: (side: number): string => `${side}\u00a0×\u00a0${side}`,
+  spout: (hour: number): string => `Funciona todo dia às ${hour}h.`,
 } as const
 
 export const DECORATE = {
@@ -240,7 +240,7 @@ export const FRIENDS = {
   good: (gift: number, tree: number, help: number, order: number): string =>
     `Para subir: presenteie um amigo (+${gift}, uma vez por dia para cada um), plante no Morro (+${tree}), ajude na obra de um amigo (+${help}) ou entregue uma encomenda do mural (+${order}).`,
   bad: (theft: number, tree: number): string =>
-    `Para descer: roube um amigo (-${theft}) ou corte uma árvore do Morro (-${tree}). Se o dono recuperar o que você pegou, não conta. As árvores da sua fazenda também não.`,
+    `Para descer: roube de um amigo (-${theft}) ou corte uma árvore do Morro (-${tree}). Se o dono recuperar o que você pegou, não conta. As árvores da sua fazenda também não.`,
   drift: (slow: number, fast: number): string =>
     `Toda noite a barra volta um pouco para o zero. São ${slow} pontos perto do meio e até ${fast} perto das pontas.`,
   goodPerks: (discount: string, bonus: string): string =>

@@ -1,24 +1,16 @@
 /** Tio Cedinho's buildings and the workbench's machines: price, materials and time, read from their own tables. */
 import {
   BARN_BUILDS,
-  BAR_ITEM_ID,
-  BAR_ITEM_NAMES,
   BUILD_HOURS,
   BUILD_ID,
   COOP_BUILDS,
   HOUR_MS,
   MACHINES,
   MACHINE_IDS,
-  MATERIALS,
   WORKBENCH_BUILD,
   type BuildId,
 } from '@ff2/shared'
-
-export interface Material {
-  icon: string
-  name: string
-  qty: number
-}
+import { materialsOf } from './materials'
 
 const BUILDS = { ...COOP_BUILDS, ...BARN_BUILDS, [BUILD_ID.workbench]: WORKBENCH_BUILD }
 
@@ -32,19 +24,6 @@ const ICON: Readonly<Record<BuildId, string>> = {
   'barn-8': 'desbloqueio-celeiro',
   'barn-12': 'desbloqueio-celeiro',
 }
-
-/** Bars whose picture in the sheet is not named like the item. */
-const BAR_ICON: Readonly<Record<string, string>> = {
-  [BAR_ITEM_ID.silver]: 'barra-cobre-prata',
-  [BAR_ITEM_ID.gold]: 'barra-cobre-ouro',
-}
-
-const materialsOf = (materials: Readonly<Record<string, number>>): Material[] =>
-  Object.entries(materials).map(([id, qty]) => ({
-    icon: BAR_ICON[id] ?? id,
-    name: BAR_ITEM_NAMES[id] ?? MATERIALS.find((material) => material.id === id)?.name ?? id,
-    qty,
-  }))
 
 export const buildRows = () =>
   (Object.keys(BUILDS) as BuildId[])

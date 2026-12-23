@@ -1,5 +1,6 @@
-import { REPAIRS, REPAIRS_SOON, REPAIR_IDS, type RepairId } from '@ff2/shared'
+import { BAR_ITEM_ID, MATERIAL_ID, REPAIRS, REPAIRS_SOON, REPAIR_IDS, type RepairId } from '@ff2/shared'
 import { CARPENTRY } from '../texts'
+import { materialsOf } from './materials'
 
 const icons: Partial<Record<RepairId, string>> = {
   casinha: 'casa',
@@ -17,6 +18,11 @@ export function repairRows() {
         ...step,
         id,
         icon: icons[id] ?? 'tora',
+        materials: materialsOf({
+          [MATERIAL_ID.lenha]: step.wood,
+          [MATERIAL_ID.pedra]: step.stone,
+          [BAR_ITEM_ID.copper]: step.copperBars ?? 0,
+        }),
         name: CARPENTRY.order(CARPENTRY.names[id], index + 1),
       })),
     )

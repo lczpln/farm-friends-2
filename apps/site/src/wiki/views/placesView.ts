@@ -27,7 +27,7 @@ export function placesSection(): HTMLElement {
         trail.biomes,
         trail.home,
       ]),
-      heading3(PLACES.hillTitle, 'semente-arvore'),
+      heading3(PLACES.hillTitle, 'bioma-mata'),
       bullets([
         hill.where,
         hill.rain,

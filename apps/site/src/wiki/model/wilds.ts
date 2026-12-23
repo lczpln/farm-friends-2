@@ -22,20 +22,21 @@ import {
 
 /** One map frame of each kind the wiki lists, in the order shown. */
 export const WILD_KINDS = [
-  { key: 'weeds', frame: WILD_FRAME.weeds, icon: 'capim' },
-  { key: 'twigs', frame: WILD_FRAME.twigs, icon: 'lenha' },
-  { key: 'smallTree', frame: WILD_FRAME.smallTree, icon: 'tora' },
-  { key: 'bigTree', frame: 'arvore', icon: 'tora' },
-  { key: 'stump', frame: WILD_FRAME.stump, icon: 'tora' },
-  { key: 'fallenTree', frame: FALLEN_TREES[0]!.frame, icon: 'tora' },
-  { key: 'smallRock', frame: WILD_FRAME.smallRock, icon: 'pedra' },
-  { key: 'bigRock', frame: WILD_FRAME.bigRock, icon: 'pedra' },
+  { key: 'weeds', frame: WILD_FRAME.weeds },
+  { key: 'twigs', frame: WILD_FRAME.twigs },
+  { key: 'smallTree', frame: WILD_FRAME.smallTree },
+  { key: 'bigTree', frame: 'arvore' },
+  { key: 'stump', frame: WILD_FRAME.stump },
+  { key: 'fallenTree', frame: FALLEN_TREES[0]!.frame },
+  { key: 'smallRock', frame: WILD_FRAME.smallRock },
+  { key: 'bigRock', frame: WILD_FRAME.bigRock },
 ] as const
 export type WildKey = (typeof WILD_KINDS)[number]['key']
 
 export interface WildRow {
   key: WildKey
-  icon: string
+  /** The material it gives, also its picture. */
+  dropId: string
   tool: WildTool | null
   minTier: number
   hits: number
@@ -46,13 +47,13 @@ export interface WildRow {
 }
 
 export function wildRows(): WildRow[] {
-  return WILD_KINDS.flatMap(({ key, frame, icon }) => {
+  return WILD_KINDS.flatMap(({ key, frame }) => {
     const sheet = wildSheetOf(frame)
     if (!sheet) return []
     return [
       {
         key,
-        icon,
+        dropId: sheet.drops.itemId,
         tool: sheet.tool,
         minTier: sheet.minTier,
         hits: sheet.hits,

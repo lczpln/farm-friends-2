@@ -1,7 +1,7 @@
 /** The carpenter's catalogue. A global search temporarily looks across all families. */
 import { SEARCH_ATTR, SECTION } from '../constants'
 import { el, icon } from '../dom'
-import { listed, number, reis } from '../format'
+import { capitalized, listed, number, reis } from '../format'
 import { DECORATE } from '../guideTexts'
 import { carpentryPieces, fairPieces, fitsIndoors, touchPieces } from '../model/decorations'
 import { CROP_STAT, DECORATION_TEXT, SECTION_TEXT, levelLabel } from '../texts'
@@ -19,7 +19,7 @@ export function decorationsSection(): HTMLElement {
         'div',
         { class: 'wk-alto' },
         icon(piece.id, 'g'),
-        el('b', {}, piece.name),
+        el('b', {}, capitalized(piece.name)),
         medal(piece.nivel, CROP_STAT.level),
       ),
       el(
@@ -28,7 +28,9 @@ export function decorationsSection(): HTMLElement {
         el(
           'span',
           {},
-          [piece.family, season, fitsIndoors(piece.id) ? DECORATE.indoorsTag : undefined].filter(Boolean).join(' · '),
+          [DECORATION_TEXT.family[piece.family], season, fitsIndoors(piece.id) ? DECORATE.indoorsTag : undefined]
+            .filter(Boolean)
+            .join(' · '),
         ),
         reis(piece.reis),
       ),
@@ -77,7 +79,7 @@ export function decorationsSection(): HTMLElement {
       table(
         DECORATE.fairHead,
         fairPieces.map((piece) => [
-          el('span', { class: 'wk-nome' }, icon(piece.id), piece.name),
+          el('span', { class: 'wk-nome' }, icon(piece.id), capitalized(piece.name)),
           number(piece.nivel),
           reis(piece.reis),
         ]),

@@ -22,6 +22,8 @@ export const multiplier = (value: number): string => `${number(value, MULTIPLIER
 export const times = (value: number): string =>
   `${number(value, MULTIPLIER_DECIMALS)} ${value < PLURAL_FROM ? 'vez' : 'vezes'}`
 
+export const capitalized = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1)
+
 /** "alface, couve e cebola". */
 export const listed = (names: readonly string[]): string =>
   names.length > 1 ? `${names.slice(0, -1).join(', ')} e ${names.at(-1)}` : (names[0] ?? '')

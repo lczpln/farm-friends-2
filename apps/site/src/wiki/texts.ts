@@ -6,6 +6,9 @@
 import { workArea } from '@ff2/shared'
 import type { AreaTool, ForgeTool, RepairId, VillageNpcId, WaterNeed, WorkAreaShape } from '@ff2/shared'
 
+/** Keeps an amount and its unit on one line. */
+const unbroken = (text: string): string => text.replace(/ /g, '\u00a0')
+
 export const PAGE = {
   title: 'Wiki do sítio',
   intro:
@@ -40,7 +43,7 @@ export const SECTION_TEXT = {
   },
   estrelas: {
     title: 'Estrelas e qualidade',
-    icon: 'estrela-selo',
+    icon: 'estrela',
     intro: 'Uma colheita bem cuidada pode vir com estrelas, e cada estrela aumenta o preço de venda.',
   },
   xp: {
@@ -105,6 +108,8 @@ export const levelRangeLabel = (from: number, to: number): string => `${from} a 
 export const DECORATION_TEXT = {
   group: 'Filtrar enfeites por família',
   all: 'Todos',
+  /** One piece's family; the filter buttons keep the shop's plural. */
+  family: { Pequenos: 'Pequeno', Médios: 'Médio', Grandes: 'Grande', Sazonais: 'De festa', Feira: 'Da feira' },
   seasons: { natal: 'Natal', 'festa-junina': 'Festa junina', carnaval: 'Carnaval' },
 } as const
 
@@ -242,7 +247,7 @@ export const FORGE = {
     `Converse com a Dona Cida das ${open} às ${close} e a ferramenta fica pronta na hora. Com a forja fechada, faça o pedido no mural da porta: o Danilo entrega à meia-noite.`,
   head: ['Ferramenta', 'Bronze', 'Prata', 'Ouro'],
   cell: (level: number, reis: string, bars: number, barName: string): string =>
-    `Nível ${level} · ${reis} · ${bars} ${barName.toLowerCase().replace(/^barra /, 'barras ')}`,
+    `Nível ${level} · ${reis} · ${unbroken(`${bars} ${barName.toLowerCase().replace(/^barra /, 'barras ')}`)}`,
   barsTitle: 'Barras',
   smelt: (ores: number, bars: readonly string[], goldPrice: string): string =>
     `Junte ${ores} minérios do mesmo metal e peça à Dona Cida para fundir. Eles viram uma barra, pronta na manhã seguinte (${bars.join(', ').toLowerCase()}). As barras servem para ferramentas, obras e máquinas. O minério de ouro também pode ser vendido por ${goldPrice}.`,
@@ -250,7 +255,7 @@ export const FORGE = {
 
 export const CARPENTRY = {
   title: 'Consertos e melhorias',
-  head: ['Obra', 'Nível', 'Preço', 'Lenha', 'Pedra', 'Barras de cobre', 'Trabalho'],
+  head: ['Obra', 'Nível', 'Preço', 'Materiais', 'Trabalho'],
   names: {
     casinha: 'Casinha do cachorro',
     ponte: 'Ponte',

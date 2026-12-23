@@ -37,7 +37,7 @@ export function friendsSection(): HTMLElement {
       ),
     ),
     paper(
-      heading3(FRIENDS.reputationTitle, 'estrela-selo'),
+      heading3(FRIENDS.reputationTitle, 'estrela'),
       bullets([
         FRIENDS.reputation(reputation.max),
         FRIENDS.good(points.gift, points.forestPlanted, points.buildHelp, points.villageOrder),

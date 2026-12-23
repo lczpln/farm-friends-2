@@ -8,23 +8,13 @@ import {
   RACAO_PER_MILHO,
 } from '@ff2/shared'
 import { SECTION } from '../constants'
-import { durationLabel, el, icon } from '../dom'
+import { durationLabel } from '../dom'
 import { duration, hours, number, reis, times } from '../format'
 import { BUILDINGS, GUIDE_SECTION } from '../guideTexts'
-import { buildRows, machineRows, type Material } from '../model/buildings'
+import { buildRows, machineRows } from '../model/buildings'
 import { villageFacts } from '../model/village'
+import { materialList, named } from './materials'
 import { bullets, heading3, paper, table, wikiSection } from './section'
-
-const materialList = (materials: readonly Material[]): HTMLElement =>
-  el(
-    'span',
-    { class: 'wk-materiais' },
-    ...materials.map((material) =>
-      el('span', { class: 'wk-nome' }, icon(material.icon), BUILDINGS.material(number(material.qty), material.name)),
-    ),
-  )
-
-const named = (iconId: string, name: string): HTMLElement => el('span', { class: 'wk-nome' }, icon(iconId), name)
 
 export function buildingsSection(): HTMLElement {
   const text = GUIDE_SECTION.construcoes
