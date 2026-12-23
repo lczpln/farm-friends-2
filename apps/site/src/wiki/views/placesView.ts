@@ -1,10 +1,5 @@
 /** "Trilha, Morro e rio": the places players share outside the village. */
-import {
-  FARM_POOL_CAP,
-  FOREST_FULL_POOL,
-  FOREST_RANKING,
-  spotOf,
-} from '@ff2/shared'
+import { FARM_POOL_CAP, FOREST_FULL_POOL, FOREST_RANKING, spotOf } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { GUIDE_SECTION, PLACES } from '../guideTexts'
 import { bullets, heading3, paper, wikiSection } from './section'
@@ -18,13 +13,7 @@ export function placesSection(): HTMLElement {
     text.icon,
     paper(
       heading3(PLACES.trailTitle, 'andar'),
-      bullets([
-        trail.where,
-        trail.gates,
-        trail.neighbours,
-        trail.biomes,
-        trail.home,
-      ]),
+      bullets([trail.where, trail.gates, trail.neighbours, trail.biomes, trail.home]),
       heading3(PLACES.hillTitle, 'bioma-mata'),
       bullets([
         hill.where,
