@@ -488,6 +488,8 @@ export class FarmScene extends Phaser.Scene {
     session.on('paid', (reis) => this.danilo?.paid(reis))
     session.on('answered', (command, outcome) => this.workFlow.answered(command, outcome))
     session.on('corrected', (position) => {
+      // The garden's fence is about to carry the farmer there: the hop shows it.
+      if (this.gardenGate?.movesFarmer) return
       this.work.clear()
       this.clearing?.stop()
       this.walker.putBack(position)
@@ -793,6 +795,7 @@ export class FarmScene extends Phaser.Scene {
       touch: () => this.touch,
       fishing: () => this.fishing,
       blocked: () => this.playBlocked,
+      viewFree: () => this.gardenGate?.busy ?? false,
       canZoom: () =>
         (!this.playBlocked || !!this.mover?.active) &&
         !this.interior?.inside &&
@@ -1277,6 +1280,8 @@ export class FarmScene extends Phaser.Scene {
       space: this.space,
       source,
       reblock: () => this.clearing.reblockGround(),
+      collision: () => this.map.collision,
+      panned: () => this.pan.consumedGesture,
       tappable: {
         add: (piece, image) => this.interactions.addPiece(piece, image, GARDEN_SIGN_TARGET, session.canWork),
         moved: (pieceId, foot) => this.interactions.moveFoot(pieceId, foot),
@@ -1291,6 +1296,9 @@ export class FarmScene extends Phaser.Scene {
             labels: this.ui.labels,
             toast: this.ui.toast,
             walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
+            lookAt: (x, y, ms) => this.walker.lookAt(x, y, ms),
+            recentre: () => this.walker.recentre(),
+            viewFollows: () => this.walker.viewFollows,
           }
         : undefined,
     })
@@ -1470,8 +1478,8 @@ export class FarmScene extends Phaser.Scene {
     this.fishing?.update(deltaMs, paused)
     this.walker.update(deltaMs, paused || !!this.interior?.resting)
     this.interior?.update()
-    this.farmerPin.update(this.time.now)
-    if (!this.interior?.busy)
+    this.farmerPin.update(this.time.now, this.gardenGate?.guidesView)
+    if (!this.interior?.busy && !this.gardenGate?.movesFarmer)
       this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update(performance.now(), this.mover?.building, this.interior?.visitorView)
     this.voice?.update(performance.now(), deltaMs)

@@ -64,8 +64,8 @@ export abstract class EdgePin {
     return this.shown ? { x: this.paper.x, y: this.paper.y } : undefined
   }
 
-  /** Once a frame, after the camera moved: shows, moves or hides the pin. */
-  update(timeMs: number): void {
+  /** Once a frame, after the camera moved: shows, moves or hides the pin (`away`: a show holds the view, no pin). */
+  update(timeMs: number, away = false): void {
     const camera = this.scene.cameras.main
     this.setBox(this.view, 0, 0, this.scene.scale.width, this.scene.scale.height)
     this.readTarget(camera.worldView.x, camera.worldView.y)
@@ -73,7 +73,7 @@ export abstract class EdgePin {
     this.target.top *= camera.zoom
     this.target.right *= camera.zoom
     this.target.bottom *= camera.zoom
-    const outside = isOutside(this.view, this.target)
+    const outside = !away && isOutside(this.view, this.target)
     if (outside !== this.shown) {
       if (outside) this.springIn()
       else this.springOut()

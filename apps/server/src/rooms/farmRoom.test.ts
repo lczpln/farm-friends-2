@@ -124,6 +124,7 @@ import {
   GARDEN_SIGN_ID,
   GARDEN_STEPS,
   fenceHop,
+  recordFence,
   gardenFencePieces,
   wildSpotsOf,
   overlapsFence,
@@ -2442,6 +2443,38 @@ describe('farm room', () => {
       await new Promise((r) => setTimeout(r, 200))
       // A reload finds the farmer where they landed.
       expect(doc.location.y).toBeCloseTo(landing.y, 3)
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'grows a garden laid against the front edge and lands the paying owner beside the sign, on the map',
+    async () => {
+      const owner = await newFarmer('Beirada', 'Sítio da Beirada')
+      const doc = store.getPlayer(owner.id)!
+      doc.farm.biome = 'campo'
+      doc.progress.level = 12
+      doc.wallet.reis = 20_000
+      doc.garden = { cols: 5, rows: 4 }
+      for (const spot of world.wilds.all()) doc.wilds[spot.id] = { stage: null, hits: 0, regrowAt: null, at: null }
+      // One free row is left in front: the 5x5 fence fits, the usual hop would end off the map.
+      const origin = { u: 0, v: 28 }
+      recordFence(doc.layout, world.fieldOrigin!, origin, doc.garden)
+      const sign = gardenSign(origin, doc.garden)
+      doc.location = { mapId: 'farm', x: sign.u, y: sign.v + 0.7 }
+      const room = await joinRoom(owner.cookie)
+      try {
+        const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+        await inbox<DocMessage>(room, FARM_MSG.doc).next()
+        await applied.next()
+        room.send(FARM_MSG.command, { seq: 1, command: { type: 'growGarden' } })
+        await until(() => stateOf(room).gardenRows === 5)
+        const [farmer] = [...stateOf(room).farmers.values()]
+        expect(farmer!.y).toBeGreaterThan(gardenSign(origin, doc.garden).v - 0.5)
+        expect(farmer!.y).toBeLessThan(world.map.heightTiles)
+      } finally {
+        await room.leave()
+      }
     },
     TIMEOUT_MS,
   )
