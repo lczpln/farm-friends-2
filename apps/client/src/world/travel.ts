@@ -22,6 +22,7 @@ const SCENE_OF_MAP: Readonly<Record<MapId, string>> = {
   vila: SCENE_KEY.village,
   mina: SCENE_KEY.mine,
   morro: SCENE_KEY.morro,
+  'rio-estrada': SCENE_KEY.river,
   trilha: SCENE_KEY.trail,
 }
 

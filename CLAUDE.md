@@ -208,6 +208,20 @@ it was drawn by the same artist as that house.
   then. One farmer per player: a new seat takes the old one over (`FarmRoom.takeOver`; `holdSeat`/`seatOpened` in
   `rooms/presence.ts` end seats still held in any room). A correction from the server ends the walk and drops what
   waited for it (`WorldWalker.putBack`).
+- Rio da estrada (#275, shared `river/`): every farm map has the farm's half of the bridge at its top, back-right edge
+  (`addBridgeHead`, appended last; piece `ponte_ruina`, zone `ponte` over the deck, door `para-rio`), cut flush by the
+  edge; the river map has the other half, `ponte_chegada`, coming in from below over an arm of the river along that
+  edge (Lucas 2026-12-23: everyone meets up there, water under the bridge there, none on the farm). The deck is blocked until the `ponte` repair (`isRiverOpen`, travel refused
+  `bridge-broken` in `doorRefusal`), and mended all of the bridge offers the trip (`FarmTouch.bridgeTarget`). Both
+  halves draw under everyone (`BRIDGE_PIECES`); walkers rise with the deck's arch (`world/bridgeDeck`, sizes of
+  art/models/ponte.py) and the hour's glow follows the deck past the ground's edge (`world/edgeOverhang`). The door
+  leads to `maps/rio-estrada.tmj` (written by `pnpm map:farm` via `tools/lib/riverMap.ts`), one public `RiverRoom` per
+  copy (up to `VILLAGE_ROOM_MAX_PLAYERS`, seat `RIVER_ROOM_JOIN_PATH`, open all hours, no NPCs): only visitor commands
+  (`cast`/`reel`) on the player's own doc at spot `estrada` (`FarmContext.spot`, read first by `fishingSpotOf`; no
+  rain read yet), a landed fish broadcast as `RIVER_MSG.caught` and shown over the catcher's head for others
+  (`fishing/OthersCatches`, `OTHERS_CATCH`). Client `scenes/RiverScene` + `net/RiverSession`. Dev:
+  `?consertos=ponte:1` (`startAs.repairs`). The Morro crosses its stream on another, whole bridge: `ponte_inteira`
+  (art/models/ponte-inteira.py, in `FLAT_PIECES`), never the farm's `ponte_restaurada`.
 - Visiting a friend's farm (#405): a visitor only fishes (and steals, #191). `FarmRoom` runs a visitor's `cast`/`reel`
   (shared `isVisitorCommand`) on their own doc with the farm's water (`FarmState.waterBiome` -> `fishingSpotOf`; spots
   open by the visitor's Nível); every other command from a visitor is refused. Client: `VisitorFarmSession` plays its
