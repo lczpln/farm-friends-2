@@ -21,8 +21,6 @@ export const GIFT_TEXT = {
   /** The friends sheet's daily meter (#645): item units, to all friends together. */
   quota: 'Itens presenteados hoje',
   quotaCount: (sent: number, most: number) => `${sent}/${most}`,
-  /** Under the meter once it is full. */
-  quotaSpent: 'Volte amanhã',
   /** On the gift paper: how many units may still go today. */
   left: (units: number) => (units === 1 ? 'Resta 1 item hoje' : `Restam ${units} itens hoje`),
   sent: (name: string) => `Presente enviado a ${name}`,

@@ -17,7 +17,6 @@ export class GiftQuotaRow {
   private readonly icon: Phaser.GameObjects.Image
   private readonly label: Phaser.GameObjects.BitmapText
   private readonly count: Phaser.GameObjects.BitmapText
-  private readonly note: Phaser.GameObjects.BitmapText
   private readonly meter: Phaser.GameObjects.Graphics
   private readonly rule: Phaser.GameObjects.Rectangle
   private sent = 0
@@ -30,7 +29,6 @@ export class GiftQuotaRow {
     // The name face has capitals only, and is narrow enough for the whole label beside the icon.
     this.label = ink(NAME_FONT_KEY, GIFT_TEXT.quota.toLocaleUpperCase('pt-BR'))
     this.count = ink(LABEL_FONT_KEY, '')
-    this.note = ink(LABEL_FONT_KEY, GIFT_TEXT.quotaSpent)
     this.meter = scene.add.graphics().setScrollFactor(0).setDepth(depth)
     this.rule = scene.add
       .rectangle(0, 0, 1, FRIENDS_SHEET.rule.width, FRIENDS_SHEET.rule.colour)
@@ -47,13 +45,12 @@ export class GiftQuotaRow {
 
   setVisible(visible: boolean): void {
     for (const part of [this.icon, this.label, this.count, this.meter, this.rule]) part.setVisible(visible)
-    this.note.setVisible(visible && this.sent >= GIFT.perSenderDay)
   }
 
   /** Lays the row out from its top left, `width` wide, at the sheet's fade. */
   place(left: number, width: number, rowTop: number, alpha: number): void {
     const top = rowTop + FRIENDS_SHEET.quotaGap
-    const { iconGap, iconMiddle, labelTop, meterMiddle, noteTop, segment, slot, countGap } = FRIENDS_QUOTA_LOOK
+    const { iconGap, iconMiddle, labelTop, meterMiddle, segment, slot, countGap } = FRIENDS_QUOTA_LOOK
     const meterWidth = GIFT.perSenderDay * (segment.w + segment.gap) - segment.gap + slot.pad * 2
     const meterHeight = segment.h + slot.pad * 2
     const textWidth = Math.max(this.label.width, meterWidth + countGap + this.count.width)
@@ -63,7 +60,6 @@ export class GiftQuotaRow {
     this.icon.setPosition(start + this.icon.width / 2, top + iconMiddle)
     this.label.setPosition(textLeft, top + labelTop)
     this.count.setPosition(textLeft + meterWidth + countGap, Math.round(middle - this.count.height / 2))
-    this.note.setPosition(Math.round(left + (width - this.note.width) / 2), top + noteTop)
     const meterTop = Math.round(middle - meterHeight / 2)
     this.meter.clear()
     this.meter.fillStyle(slot.rim).fillRect(textLeft, meterTop, meterWidth, meterHeight)
@@ -73,7 +69,7 @@ export class GiftQuotaRow {
       if (i < this.sent) fillSegment(this.meter, x, y, segment.w, segment.h, ENERGY_COLOURS.normal)
       else this.meter.fillStyle(slot.wood).fillRect(x, y, segment.w, segment.h)
     }
-    for (const part of [this.icon, this.label, this.count, this.note, this.meter, this.rule]) part.setAlpha(alpha)
+    for (const part of [this.icon, this.label, this.count, this.meter, this.rule]) part.setAlpha(alpha)
     this.rule
       .setPosition(left, Math.round(rowTop + FRIENDS_SHEET.quota - FRIENDS_SHEET.rule.width))
       .setSize(width, FRIENDS_SHEET.rule.width)

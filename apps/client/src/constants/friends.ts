@@ -34,27 +34,23 @@ export const FRIEND_COUNT_PIP = {
   breathe: { scale: 1.12, ms: 650 },
 } as const
 
-/** The gift meter's height, in density-1 art px: the label and the meter beside the gift, and a note under them. */
-const FRIENDS_QUOTA = { height: 24, gapAbove: 6 } as const
-
 /**
- * The sheet's paper is painted art of a fixed size, so the gift meter's breathing room comes out of the gaps above it,
- * the friends' lines and the heading (Lucas, 2026-12-23: the label sat too close to Pedir).
+ * The gift meter's height and the room above it, in density-1 art px. The paper is painted art of a fixed size: the
+ * meter takes its room from the list and from a tighter gap over Pedir.
  */
-const FRIENDS_SPACING = { topGap: 3, askGap: 2, friendLine: 25, heading: 11 } as const
+const FRIENDS_QUOTA = { height: 16, gapAbove: 6, askGap: 2 } as const
 
 /**
  * The day's gift meter (#645): the wrapped box, the label over a segmented gold-on-wood meter (the energy bar's tones)
- * and the count, then "Volte amanhã" once it is full, and the hairline that closes it off from the list.
+ * and the count, and the hairline that closes it off from the list.
  */
 export const FRIENDS_QUOTA_LOOK = {
   iconGap: atDensity(3),
-  /** From the row's top: the gift's middle, the label's and the note's line tops (their ink sits lower) and the
-   * meter's middle. */
+  /** From the row's top: the gift's middle, the label's line top and the meter's middle (the label's ink
+   * sits below its line top). */
   iconMiddle: atDensity(8),
   labelTop: -atDensity(2),
   meterMiddle: atDensity(10),
-  noteTop: atDensity(12.5),
   segment: { w: atDensity(8), h: atDensity(4), gap: atDensity(1) },
   slot: { pad: atDensity(1), rim: 0x30140f, wood: 0x5a2e1c },
   countGap: atDensity(3),
@@ -64,29 +60,29 @@ export const FRIENDS_SHEET = {
   border: atDensity(FRIENDS_SHEET_ART.border),
   padding: atDensity(FRIENDS_SHEET_ART.padding),
   top: atDensity(FRIENDS_SHEET_ART.top),
-  topGap: atDensity(FRIENDS_SPACING.topGap),
+  topGap: atDensity(FRIENDS_SHEET_ART.topGap),
   fieldHeight: atDensity(FRIENDS_SHEET_ART.field.h),
-  askGap: atDensity(FRIENDS_SPACING.askGap),
+  askGap: atDensity(FRIENDS_QUOTA.askGap),
   askHeight: atDensity(FRIENDS_SHEET_ART.askButton.h),
   /** A person's line; a section's heading is shorter. */
   line: atDensity(FRIENDS_SHEET_ART.line),
   /** A friend's line is taller (#166): their head, the name over the farm's name, and the gift button; heads keep
    * room between them (critic r1). */
-  friendLine: atDensity(FRIENDS_SPACING.friendLine),
+  friendLine: atDensity(27),
   /** Between the name and the farm's name under it. */
   lineGap: atDensity(1),
   /** Between a friend's head (and its green dot) and the words. */
   headGap: atDensity(5),
   /** A friend's farm is lighter than the name, but still read at a glance on the phone (critic r1). */
   farmAlpha: 0.78,
-  heading: atDensity(FRIENDS_SPACING.heading),
+  heading: atDensity(12),
   /** An empty list: a faded heart over the hint, "no friends yet" (critic, #165). */
   empty: { height: atDensity(44), gap: atDensity(2), heartAlpha: 0.35 },
   /** The day's gift meter (#645), fixed between Pedir and the list. The list gives up its room: the paper keeps its size. */
   quota: atDensity(FRIENDS_QUOTA.gapAbove + FRIENDS_QUOTA.height),
   quotaGap: atDensity(FRIENDS_QUOTA.gapAbove),
-  /** The list window: what is left of the paper, a heading and three friends. */
-  window: atDensity(FRIENDS_SPACING.heading + 3 * FRIENDS_SPACING.friendLine),
+  /** The list window: a heading and three friends. */
+  window: atDensity(12 + 3 * 27),
   /** Between the title and the back button, an icon and its name, a name and its buttons. */
   gap: atDensity(3),
   /** Faded ink: a sent request waiting, the empty list's hint, a friend's Nível. */
