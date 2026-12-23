@@ -158,6 +158,8 @@ test('dev: a player starts at the Nível and with the réis the query asks, and 
   })
   // The next step waits for its Nível (12, #411): the bubble says so under it.
   await owner.waitForFunction(() => !window.__ff2!.gardenBusy())
+  // The view glides back to the farmer once the show is over.
+  await cameraSettled(owner)
   await tapGardenSign(owner)
   await owner.waitForFunction(
     (caption) => window.__ff2!.bubbleOptions().some((o) => o.action === 'grow-garden' && o.caption === caption),
