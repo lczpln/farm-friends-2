@@ -29,6 +29,8 @@ export interface WorldDebugApi {
   bubblesOnPage(): ScreenPoint[]
   /** What each open bubble does. */
   bubbleActions(): string[]
+  /** What each open bubble says it does where a number stands for it (a cart floor, #649). */
+  bubbleLabels(): (string | undefined)[]
   /** The names of the other players drawn on this map. */
   otherPlayers(): string[]
   /** The village's people drawn now (name and where they stand, tiles); none off the village. */
@@ -171,6 +173,7 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     },
     bubblesOnPage: () => bubbles.bubbleCentres().map((centre) => worldToPage(game, scene, centre.x, centre.y)),
     bubbleActions: () => bubbles.shownOptions().map((option) => option.action),
+    bubbleLabels: () => bubbles.shownOptions().map((option) => option.label),
     otherPlayers: () => source.otherPlayers?.() ?? [],
     npcs: () => source.npcs?.() ?? [],
     lighting: () => source.lighting?.(),

@@ -1,7 +1,7 @@
 import { vec2 } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { BUBBLE_ARC_RADIUS } from '../constants/interaction'
-import { layoutBubbles } from './bubbleLayout'
+import { BUBBLE_ARC_RADIUS, BUBBLE_BADGE, BUBBLE_RADIUS } from '../constants/interaction'
+import { layoutBubbles, layoutRow } from './bubbleLayout'
 
 describe('layoutBubbles', () => {
   it('puts a single bubble straight above the anchor', () => {
@@ -14,5 +14,14 @@ describe('layoutBubbles', () => {
     expect(left!.x).toBe(-right!.x)
     expect(left!.y).toBe(right!.y)
     expect(left!.y).toBeGreaterThan(middle!.y)
+  })
+})
+
+describe('layoutRow', () => {
+  it('keeps a badge clear of the next bubble (#649)', () => {
+    const [first, second] = layoutRow(vec2(0, 0), 2, [vec2(), vec2()])
+    const badgeReach = BUBBLE_BADGE.offset + BUBBLE_BADGE.height / 2
+    expect(second!.x - first!.x).toBeGreaterThan(badgeReach + BUBBLE_RADIUS)
+    expect(first!.y).toBe(second!.y)
   })
 })

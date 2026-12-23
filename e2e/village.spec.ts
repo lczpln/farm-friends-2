@@ -148,8 +148,39 @@ test('online: the mine letter opens the mouth; across the ledge to the village a
   // And back in through the open mouth.
   await goThroughGate(page, MINE_MOUTH.near, MINE_MOUTH.door)
   await sceneIs(page, 'mine')
+  // Reaching floor 11 opens its cart stop for good: ride to 1 and the cart offers 6 and 11 by number (#649).
+  await page.goto(`/?debug&mina=11&${E2E_HOUR}`)
+  await sceneIs(page, 'mine')
+  await rideCart(page, MINE_CART_BY_FLOOR[11], 'Andar 1')
+  await arrivedOnFloor(page, 1)
+  await page.goto(`/?debug&${E2E_HOUR}`)
+  await sceneIs(page, 'mine')
+  await rideCart(page, MINE_CART_BY_FLOOR[1], 'Andar 11')
+  await arrivedOnFloor(page, 11)
   expect(farmErrors).toEqual([])
 })
+
+/** The ride restarts the same scene, so the floor's own sign is what says it arrived (the last one may still show). */
+const arrivedOnFloor = (page: Page, floor: number) =>
+  page.waitForFunction(
+    (label) => window.__ff2world?.placeSigns()?.some((sign) => sign.label === label),
+    `A Lavra · Andar ${floor}`,
+  )
+
+/** Where each cart floor's map stands the rider (spawn "da-cacamba"), beside the cart. */
+const MINE_CART_BY_FLOOR = { 1: [11.6, 16], 11: [13.5, 22.3] } as const
+
+/** From beside the cart, opens its bubbles with the keyboard and taps the stop named `label`. */
+async function rideCart(page: Page, beside: readonly [number, number], label: string) {
+  await walkTo(page, ...beside)
+  await page.keyboard.press('e')
+  await page.waitForFunction((wanted) => window.__ff2world!.bubbleLabels().includes(wanted), label)
+  const point = await page.evaluate((wanted) => {
+    const world = window.__ff2world!
+    return world.bubblesOnPage()[world.bubbleLabels().indexOf(wanted)]!
+  }, label)
+  await page.mouse.click(point.x, point.y)
+}
 
 test('online: the eastern road reaches the hill before its bridge and returns to the village (#320)', async ({
   newFarmer,

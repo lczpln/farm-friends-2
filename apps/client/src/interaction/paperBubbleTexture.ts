@@ -21,6 +21,29 @@ export function createPaperBubbleTextures(scene: Phaser.Scene): void {
 }
 
 /**
+ * A paper with round ends in the bubbles' look (#649: the floor badge and the rows of a list), made once per size.
+ * At `width === height` it is a disc. Returns the texture's key.
+ */
+export function paperPillTexture(scene: Phaser.Scene, width: number, height: number): string {
+  const key = `${BUBBLE_PAPER_KEY}-${width}x${height}`
+  if (scene.textures.exists(key)) return key
+  const radius = Math.floor(height / 2)
+  const g = scene.make.graphics({}, false)
+  const pill = (colour: number, inset: number) => {
+    const r = radius - inset
+    g.fillStyle(colour)
+    g.fillCircle(radius, radius, r).fillCircle(width - radius, radius, r)
+    g.fillRect(radius, inset, width - radius * 2, height - inset * 2)
+  }
+  pill(BUBBLE_PAPER_COLOURS.outline, 0)
+  pill(BUBBLE_PAPER_COLOURS.shade, LINE_PX)
+  pill(BUBBLE_PAPER_COLOURS.paper, LINE_PX * 2)
+  g.generateTexture(key, width, height)
+  g.destroy()
+  return key
+}
+
+/**
  * A paper disc of the bubbles' look, as a texture: a tone outline `linePx` wide, a shaded rim, a lit crescent at the
  * upper left and a few fibres. The bubbles use a fine line; the farmer's pin a heavier one so it holds its edge.
  */
