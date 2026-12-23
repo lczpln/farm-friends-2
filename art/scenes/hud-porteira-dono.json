@@ -1,0 +1,21 @@
+{
+ "id": "hud-porteira-dono",
+ "label": "HUD: placa da porteira: nome do dono",
+ "mode": "screen",
+ "size": [
+  384,
+  44
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "HUD",
+  "values": {
+   "color": "@madeira+2",
+   "borderCorner": 12
+  }
+ },
+ "items": []
+}
