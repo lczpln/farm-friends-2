@@ -5,6 +5,7 @@ import {
   INTERIOR_MAP,
   type StealRequest,
   itemInfo,
+  MINUTE_MS,
   THEFT_REFUSAL,
   THEFT_EVENT,
   tileToWorld,
@@ -83,7 +84,7 @@ interface ShownTheft {
  */
 /** Refusals that last until midnight: their notice shows the wait. */
 const COOLDOWN_TEXT: Readonly<Record<string, string>> = {
-  [THEFT_REFUSAL.caught]: 'Já te pegaram aqui!',
+  [THEFT_REFUSAL.caught]: THEFT_TEXT.caughtBefore,
   [THEFT_REFUSAL.thiefLimit]: THEFT_TEXT.thiefLimit,
   [THEFT_REFUSAL.farmLimit]: THEFT_TEXT.farmThiefLimit,
   [THEFT_REFUSAL.victimLimit]: THEFT_TEXT.victimLimit,
@@ -245,7 +246,7 @@ export class FarmThefts {
     const { audio, toast } = this.parts
     audio.play(SOUND.theftCaught)
     theft?.bar.break()
-    if (mine) toast.showCooldown(THEFT_TEXT.caughtThief, cooldown(notice.waitMs), THEFT_ICON)
+    if (mine) toast.showCooldown(THEFT_TEXT.caughtThief, comeBack(notice.waitMs), THEFT_ICON)
     else if (this.parts.owner) {
       if (notice.recovered === 'full') {
         this.parts.feedback.emit('bagFull', { toast: true })
@@ -282,7 +283,7 @@ export class FarmThefts {
     const reason = notice.refusal
     const cooldownText = reason && COOLDOWN_TEXT[reason]
     if (cooldownText) {
-      this.parts.toast.showCooldown(cooldownText, cooldown(notice.waitMs), THEFT_ICON)
+      this.parts.toast.showCooldown(cooldownText, comeBack(notice.waitMs), THEFT_ICON)
       if (reason !== THEFT_REFUSAL.caught) this.parts.feedback.emit('theftRefused', {})
       return
     }
@@ -354,8 +355,8 @@ export class FarmThefts {
   }
 }
 
-function cooldown(waitMs = 0): string {
-  const minutes = Math.max(1, Math.ceil(waitMs / 60000))
-  const hours = Math.floor(minutes / 60)
-  return (hours ? hours + ' h ' : '') + (minutes % 60) + ' min.'
+function comeBack(waitMs = 0): string {
+  const minutes = Math.max(1, Math.ceil(waitMs / MINUTE_MS))
+  const [hours, rest] = [Math.floor(minutes / 60), minutes % 60]
+  return THEFT_TEXT.comeBack([hours && `${hours} h`, rest && `${rest} min`].filter(Boolean).join(' '))
 }
