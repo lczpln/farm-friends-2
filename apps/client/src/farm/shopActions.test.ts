@@ -68,7 +68,7 @@ describe('the shared shop receipt', () => {
     addItem(doc.shipping.items, 'milho', 7, 2)
     const commands: PlayerCommand[] = []
     const session = {
-      store: { doc },
+      store: { doc, now: () => 0 },
       canWork: true,
       run: (c: PlayerCommand) => {
         commands.push(c)
@@ -208,7 +208,7 @@ describe('the shop adapters', () => {
           reply = cb
         },
       },
-      store: { doc, changed: vi.fn() },
+      store: { doc, now: () => 0, changed: vi.fn() },
       frame: vi.fn(),
       cheer: vi.fn(),
       audio: { play: vi.fn() },
@@ -301,7 +301,7 @@ describe('the shop adapters', () => {
     doc.fishing.bait = bait
     expect(action(rod)).toMatchObject({ label: 'Vara na mão', disabled: true })
     expect(action(bait)).toMatchObject({ label: 'Tirar do anzol' })
-    const session = { store: { doc }, canWork: true } as unknown as FarmSession
+    const session = { store: { doc, now: () => 0 }, canWork: true } as unknown as FarmSession
     const ship = createFarmBagViews(session, vi.fn(), vi.fn(), vi.fn()).shipping[0]!
     expect(ship.entries().map((e) => e.itemId)).toEqual([bamboo, rod])
     for (const e of ship.entries()) {
@@ -337,7 +337,7 @@ describe('the shop adapters', () => {
     const run = vi.fn(() => ({ refusal: null }))
     const [put, take] = new FarmChest({
       scene: { events: { on: vi.fn(), once: vi.fn() } },
-      session: { store: { doc }, run },
+      session: { store: { doc, now: () => 0 }, run },
       bag: { refresh: vi.fn() },
       play: vi.fn(),
     } as unknown as FarmChestParts).views
@@ -358,7 +358,7 @@ describe('the shop adapters', () => {
     const run = vi.fn(() => ({ refusal: null }))
     const parts = {
       scene: { events: { on: vi.fn(), once: vi.fn() } },
-      session: { store: { doc }, run },
+      session: { store: { doc, now: () => 0 }, run },
       bag: { refresh: vi.fn() },
       play: vi.fn(),
     } as unknown as FarmChestParts
@@ -400,7 +400,7 @@ describe('the shop adapters', () => {
         isShowing: () => true,
         refresh: vi.fn(),
       },
-      store: { doc, changed: vi.fn() },
+      store: { doc, now: () => 0, changed: vi.fn() },
       audio: { play: vi.fn() },
     } as unknown as LurdinhaStallParts
     new LurdinhaStall(parts).openSell()
@@ -424,7 +424,7 @@ describe('the shop adapters', () => {
     let view!: BagView
     const run = vi.fn(() => ({ refusal: null }))
     const parts = {
-      session: { run, store: { doc, onChange: vi.fn() }, on: events.on.bind(events) },
+      session: { run, store: { doc, now: () => 0, onChange: vi.fn() }, on: events.on.bind(events) },
       bag: {
         open: (views: BagView[]) => {
           view = views[0]!

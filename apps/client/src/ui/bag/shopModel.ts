@@ -37,7 +37,13 @@ export function quantityFor(action: BagAction | undefined, previous?: number) {
 export const holdDelay = (steps: number) => (steps === 0 ? 370 : steps < 5 ? 135 : steps < 11 ? 78 : 42)
 
 /** The consumer supplies custom transfer/material rows. Standard transactions always show both monetary amounts. */
-export function shopDetails(view: BagView, entry: BagEntry, qty: number, deal: Deal): readonly BagLine[] {
+export function shopDetails(
+  view: BagView,
+  entry: BagEntry,
+  qty: number,
+  deal: Deal,
+  onlyOne = false,
+): readonly BagLine[] {
   if (entry.mystery) return [[entry.mystery]]
   if (view.detailsOf) return view.detailsOf(entry, qty)
   const desc = view.descriptionOf?.(entry)
@@ -45,7 +51,12 @@ export function shopDetails(view: BagView, entry: BagEntry, qty: number, deal: D
   const coin = { icon: COIN_ICON }
   switch (deal.kind) {
     case 'price':
-      rows.push([deal.qty + ' × ' + formatReis(deal.unit), coin], ['Total ' + formatReis(deal.qty * deal.unit), coin])
+      // The reputation tag hangs where the quantity row's coin would be; the total keeps its own.
+      if (deal.perk) rows.push([{ struck: formatReis(deal.perk.base) }])
+      // Where only one can be bought, it would just repeat the total beside the tag.
+      if (!deal.perk || !onlyOne || deal.qty > 1)
+        rows.push([deal.qty + ' × ' + formatReis(deal.unit), ...(deal.perk ? [] : [coin])])
+      rows.push(['Total ' + formatReis(deal.qty * deal.unit), coin])
       break
     case 'locked':
       rows.push([formatReis(deal.amount), coin])
@@ -70,9 +81,10 @@ export function receiptOf(
   entry: BagEntry | undefined,
   qty: number,
   deal: Deal | undefined,
+  onlyOne = false,
 ): { crop?: CropSheet; quoted: boolean; lines: readonly BagLine[] } {
   const crop = entry && !entry.mystery ? view.cropOfSeed?.(entry.itemId) : undefined
   const quoted = !!crop && deal?.kind === 'price'
-  const lines = entry && deal && (!crop || quoted) ? shopDetails(view, entry, qty, deal) : []
+  const lines = entry && deal && (!crop || quoted) ? shopDetails(view, entry, qty, deal, onlyOne) : []
   return { crop, quoted, lines }
 }

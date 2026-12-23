@@ -5,6 +5,7 @@ import {
   INTERIOR_MAP,
   type StealRequest,
   itemInfo,
+  THEFT,
   MINUTE_MS,
   THEFT_REFUSAL,
   THEFT_EVENT,
@@ -195,12 +196,13 @@ export class FarmThefts {
 
   private started(notice: TheftNotice): void {
     this.take(notice.sessionId)?.bar.destroy()
-    const bar = new TheftBar(this.parts.scene, () => this.barAnchor(notice))
+    const takeMs = notice.takeMs ?? THEFT.takeMs
+    const bar = new TheftBar(this.parts.scene, () => this.barAnchor(notice), takeMs)
     const offset = animalArea(notice.area) ? 0 : 0.5
     const milking = notice.area === INTERIOR_MAP.barn
     const gesture = {
       get frame() {
-        return milking ? milkTheftFrame(bar.share) : theftFrame(bar.share)
+        return milking ? milkTheftFrame(bar.share, takeMs) : theftFrame(bar.share, takeMs)
       },
       cycle: milking ? THEFT_CYCLE.milk : THEFT_CYCLE.crop,
       x: notice.u + offset,

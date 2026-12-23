@@ -1,6 +1,8 @@
 import { CloseCode, Room, type Client } from '@colyseus/core'
 import { schema, t } from '@colyseus/schema'
 import {
+  addReputation,
+  REPUTATION_POINTS,
   FACINGS,
   FARM_MSG,
   MAP_ID,
@@ -195,7 +197,11 @@ export abstract class ForestRoom extends Room<{ state: InstanceType<typeof Fores
           : result.felled && isTreeFrame(result.stage)
             ? FOREST_TALLY.felled
             : undefined
-      if (tally) tallyTree(this.deps.store, { playerId, name: session.auth.name }, tally, this.deps.now())
+      if (tally) {
+        const points = tally === FOREST_TALLY.planted ? 'forestPlanted' : 'forestFelled'
+        addReputation(doc, REPUTATION_POINTS[points], this.deps.now())
+        tallyTree(this.deps.store, { playerId, name: session.auth.name }, tally, this.deps.now())
+      }
       this.sync()
       this.broadcast(FOREST_MSG.done, { playerId, pieceId, cut: result ?? undefined } satisfies ForestEffect)
       this.sendDoc(client, doc)
