@@ -290,7 +290,9 @@ export class VillageScene extends Phaser.Scene {
       this.sync = undefined
     })
     this.build(ground, arrival)
-    this.connection = watchMapRoom(this, room, this.toast, () => this.leaving || room !== this.room)
+    // The shops and the villagers wait for answers that a dropped connection may have taken with it: come in again, at
+    // the same spot.
+    this.connection = watchMapRoom(this, room, this.toast, () => this.leaving || room !== this.room, true)
     loading.built(this.connection)
     await this.player.waitForLook(loading)
     if (loading !== this.loading || !this.scene.isActive()) return

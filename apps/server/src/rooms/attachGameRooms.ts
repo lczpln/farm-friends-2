@@ -13,8 +13,9 @@ import {
   type TrailGate,
 } from '@ff2/shared'
 import { MAX_MESSAGE_BYTES } from './constants'
-import { farmRoomWith, type FarmRoomDeps, type FarmRoomOptions, type SeatAuth } from './FarmRoom'
+import { farmRoomWith, type FarmRoomDeps, type FarmRoomOptions } from './FarmRoom'
 import { forestRoomWith } from './ForestRoom'
+import type { SeatAuth } from './MapRoom'
 import { mineRoomWith, type MineRoomOptions } from './MineRoom'
 import { riverRoomWith } from './RiverRoom'
 import type { TrailMapBuilder } from './trailMaps'

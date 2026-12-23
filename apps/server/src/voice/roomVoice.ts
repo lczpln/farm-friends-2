@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { Client, Room } from '@colyseus/core'
 import { setVoiceMute, VOICE_MSG, VOICE_PAIRING, type FarmerView, type VoiceMutesMessage } from '@ff2/shared'
-import type { SeatAuth } from '../rooms/FarmRoom'
+import type { SeatAuth } from '../rooms/MapRoom'
 import { isRecord } from '../rooms/walking'
 import type { GameStore } from '../store/GameStore'
 import { VoicePairs } from './VoicePairs'
@@ -18,8 +18,8 @@ interface VoiceSeat {
 type Farmers = Map<string, Pick<FarmerView, 'playerId' | 'area' | 'x' | 'y'>>
 
 /**
- * Proximity voice for a room where players meet (#660): call it in `onCreate`, and `left` on the answer when a seat
- * drops or leaves. Who hears whom follows the room's own positions, never what a client says.
+ * Proximity voice for a room where players meet (#660): set `voice` to it in `onCreate`, and `MapRoom` ends a seat's
+ * voice as it drops or leaves. Who hears whom follows the room's own positions, never what a client says.
  */
 export function openRoomVoice(room: Room, farmers: Farmers, deps: { store: GameStore; now: () => number }): VoicePairs {
   const clientOf = (sessionId: string) => room.clients.getById(sessionId)

@@ -2,6 +2,14 @@ import { CloseCode, matchMaker } from '@colyseus/core'
 import { Client, type SeatReservation, type Room } from '@colyseus/sdk'
 import {
   addItem,
+  BUILD_ID,
+  FOOTPRINT_HALF_SIZE_TILES,
+  FOREST_ROOM_JOIN_PATH,
+  isInteriorMap,
+  type CollisionGrid,
+  type MapId,
+  type PlayerDoc,
+  type Vec2,
   USE_DECORATION,
   STOP_DECORATION,
   type DecorationNotice,
@@ -102,7 +110,7 @@ import {
   FARM_PIECE,
   fishOf,
   HOUR_MS,
-  isFarmSeatReply,
+  type OnOtherMapReply,
   isNearWater,
   levelSpan,
   MINUTE_MS,
@@ -187,6 +195,7 @@ import { createPostgresPersistence } from '../store/postgresPersistence'
 import { newDevFarmer, sendJson } from '../testing/devFarmer'
 import { createTestDatabase } from '../testing/testDatabase'
 import { attachGameRooms, type GameRooms } from './attachGameRooms'
+import { SEAT_HOLD_SECONDS } from './constants'
 import { forestRankingOf } from './forestRanking'
 import { registerFarmRoomRoute } from './farmRoomRoute'
 import { SoilFeed } from './soilFeed'
@@ -321,10 +330,13 @@ const newFarmer = (name: string, farmName: string) => newDevFarmer(url, CLIENT_O
 async function joinRoom(cookie: string, visit?: string | object, path = FARM_ROOM_JOIN_PATH): Promise<Room> {
   const response = await post(path, cookie, typeof visit === 'string' ? { visit } : (visit ?? {}))
   expect(response.status).toBe(200)
+  return takeSeat((await response.json()) as object)
+}
+
+function takeSeat(reply: object): Promise<Room> {
   const client = new Client(`${url}${ROOMS_WS_PATH}`)
-  // A farm seat comes with its map; the village's is the seat alone.
-  const reply: unknown = await response.json()
-  return client.consumeSeatReservation((isFarmSeatReply(reply) ? reply.seat : reply) as SeatReservation)
+  // A farm's seat comes with its map and the trail's with its gates; the others are the seat alone.
+  return client.consumeSeatReservation(('seat' in reply ? reply.seat : reply) as SeatReservation)
 }
 
 /** A free place to stand on the bank of a map's water, within casting reach. */
@@ -634,7 +646,7 @@ describe('farm room', () => {
       expect(doc.estufa['2,4']!.crop).toBeNull()
       expect(thief.steal.visit?.last?.qty).toBe(sheet.units)
       expect(doc.tiles['2,4']).toBeUndefined()
-      expect(thief.steal.visit?.x).toBe(building.position.x)
+      expect(thief.steal.visit).toMatchObject({ area: INTERIOR_MAP.estufa, x: seat.x, y: seat.y })
       await visitor.leave()
       await room.leave()
     },
@@ -704,7 +716,19 @@ describe('farm room', () => {
       await until(() => stateOf(visitor).hens.at(0)?.egg === -1 && stateOf(room).hens.at(0)?.egg === -1)
       take()
       expect((await heard.next()).refusal).toBe(THEFT_REFUSAL.emptyNest)
-      await visitor.leave()
+
+      // The browser closes inside: the farmer stays there, and the game reopens at the same nest, whose door still works.
+      await closeBrowser(visitor)
+      const back = await joinRoom(guest.cookie)
+      const guests = [...state.farmers.entries()].filter(([, farmer]) => farmer.playerId === guest.id)
+      expect(guests).toEqual([[back.sessionId, expect.objectContaining({ area: INTERIOR_MAP.coop, x: 1.5, y: 1.5 })]])
+      const left = inbox<EnterReply>(back, TRAVEL_MSG.entered)
+      Object.assign(guests[0]![1], { x: 3.5, y: 6.5 })
+      back.send(TRAVEL_MSG.enter, { door: 'sair' })
+      expect(await left.next()).toMatchObject({ refused: false, x: 9, y: 22, area: MAP_ID.farm })
+      expect(thief.steal.visit).toMatchObject({ x: 9, y: 22 })
+      expect(thief.steal.visit).not.toHaveProperty('area')
+      await back.leave()
       await room.leave()
     },
     TIMEOUT_MS,
@@ -807,7 +831,7 @@ describe('farm room', () => {
     outside.send(FARM_MSG.command, { seq: 1, command: { type: 'deitar' } })
     expect(await denied.next()).toMatchObject({ seq: 1, refusal: PLACE_REFUSAL.tooFar })
     await outside.leave()
-    doc.location = { mapId: INTERIOR_MAP.house, x: 1.5, y: 2.5 }
+    doc.location = { mapId: INTERIOR_MAP.house, x: 1.5, y: 1 }
     const room = await joinRoom(lu.cookie)
     const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
     room.send(FARM_MSG.command, { seq: 1, command: { type: 'acordar' } })
@@ -831,7 +855,7 @@ describe('farm room', () => {
       await until(() => stateOf(back).farmers?.get(back.sessionId)?.area === INTERIOR_MAP.house)
       const correction = inbox<{ x: number; y: number }>(back, FARM_MSG.correct)
       back.send(FARM_MSG.move, { x: 1.5, y: 2.75, facing: 'down', moving: true })
-      expect(await correction.next()).toEqual({ x: 1.5, y: 2.5 })
+      expect(await correction.next()).toEqual({ x: 1.5, y: 1 })
       const applied = inbox<AppliedCommand>(back, FARM_MSG.applied)
       back.send(FARM_MSG.command, { seq: 1, command: { type: 'readNote' } })
       expect(await applied.next()).toMatchObject({ seq: 1 })
@@ -2394,7 +2418,7 @@ describe('farm room', () => {
 
       // In front of the sign: the front side moves out a row and the farmer hops out with it.
       const sign = gardenSign(origin, doc.garden)
-      const standing = { x: sign.u, y: sign.v + 0.4 }
+      const standing = { x: sign.u, y: sign.v + 0.55 }
       const landing = fenceHop(origin, doc.garden, { cols: 5, rows: 5 }, standing)!
       expect(landing.y).toBeGreaterThan(standing.y + 1)
       doc.location = { mapId: 'farm', ...standing }
@@ -3188,35 +3212,13 @@ describe('village rooms', () => {
       expect(thief.steal.visit).toMatchObject({ caught: true, ...spot })
 
       // The seat runs out: they leave the farm, and much later the game still opens where they stood.
-      notices.endHeldSeats(guest.id)
+      notices.endSeats(guest.id)
       expect((await visitors.next()).event).toBe('left')
       expect(guests()).toEqual([])
       visit = await joinRoom(guest.cookie)
       expect(guests()).toEqual([expect.objectContaining(spot)])
       await visit.leave()
       await room.leave()
-    },
-    TIMEOUT_MS,
-  )
-
-  it(
-    'never leaves a second miner standing when a dropped player comes back on a new seat',
-    async () => {
-      const miner = await newFarmer('TeoVolta', 'Sítio do Teo volta')
-      const doc = store.getPlayer(miner.id)!
-      const start = maps.mine.spawns.get(MAP_SPAWN.mineFromVillage)!
-      doc.location = { mapId: MAP_ID.mine, ...start }
-      const first = await joinRoom(miner.cookie, undefined, MINE_ROOM_JOIN_PATH)
-      const state = matchMaker.getLocalRoomById(first.roomId).state as unknown as RoomState
-      const spot = { x: start.x + 0.25, y: start.y }
-      Object.assign(state.farmers.get(first.sessionId)!, spot)
-      await dropConnection(first)
-      expect(state.farmers.size).toBe(1)
-      const second = await joinRoom(miner.cookie, undefined, MINE_ROOM_JOIN_PATH)
-      expect(second.roomId).toBe(first.roomId)
-      await until(() => state.farmers.size === 1)
-      expect([...state.farmers.entries()]).toEqual([[second.sessionId, expect.objectContaining(spot)]])
-      await second.leave()
     },
     TIMEOUT_MS,
   )
@@ -3929,8 +3931,9 @@ describe('mine rooms', () => {
       const zecaDoc = store.getPlayer(zeca.id)!
       for (const doc of [anaDoc, zecaDoc]) doc.progress.level = spotOf(RIVER_SPOT).level
       const door = world.map.doors.find((d) => d.name === RIVER_DOOR)!
-      anaDoc.location = { mapId: MAP_ID.farm, ...doorCentre(door) }
       const farm = await joinRoom(ana.cookie)
+      const { farmers } = matchMaker.getLocalRoomById(farm.roomId).state as unknown as RoomState
+      Object.assign(farmers.get(farm.sessionId)!, doorCentre(door))
       const trips = inbox<TravelReply>(farm, TRAVEL_MSG.traveled)
       await inbox<DocMessage>(farm, FARM_MSG.doc).next()
       // The bridge is still a ruin: standing at its end does not take her over.
@@ -4176,6 +4179,193 @@ describe('trail rooms (#337)', () => {
       const suggested = first.gates.find((gate) => gate.kind === TRAIL_GATE_KIND.suggested)!
       const strangerDoor = gateDoorOf(suggested.farm)
       expect(await travelFrom(strangerDoor)).toEqual({ door: strangerDoor, mapId: null, notFriend: true })
+    },
+    TIMEOUT_MS,
+  )
+})
+
+/** Where the client asks for a seat on each map. A new map or building must be added here to come back to it. */
+const SEAT_PATH: Readonly<Record<MapId, string>> = {
+  [MAP_ID.farm]: FARM_ROOM_JOIN_PATH,
+  [MAP_ID.village]: VILLAGE_ROOM_JOIN_PATH,
+  [MAP_ID.mine]: MINE_ROOM_JOIN_PATH,
+  [MAP_ID.morro]: FOREST_ROOM_JOIN_PATH,
+  [MAP_ID.trail]: TRAIL_ROOM_JOIN_PATH,
+  [MAP_ID.river]: RIVER_ROOM_JOIN_PATH,
+  [INTERIOR_MAP.house]: FARM_ROOM_JOIN_PATH,
+  [INTERIOR_MAP.coop]: FARM_ROOM_JOIN_PATH,
+  [INTERIOR_MAP.barn]: FARM_ROOM_JOIN_PATH,
+  [INTERIOR_MAP.estufa]: FARM_ROOM_JOIN_PATH,
+}
+const PLACES = Object.keys(SEAT_PATH) as MapId[]
+/** Farms and the buildings on them have friends coming in, but for the house, which is private. */
+const FRIENDS_PLACES = PLACES.filter(
+  (area) => area === MAP_ID.farm || (isInteriorMap(area) && area !== INTERIOR_MAP.house),
+)
+const COOP_FOOT = { x: 9, y: 20 }
+
+function buildEverything(doc: PlayerDoc): void {
+  const place = (frame: string, position: Vec2) =>
+    doc.layout.placed.push({ id: doc.layout.nextPlacedId++, map: MAP_ID.farm, frame, position })
+  place('galinheiro_8', COOP_FOOT)
+  doc.coop.size = 8
+  place('celeiro-animais_8', { x: 21, y: 33 })
+  doc.barn.size = 8
+  doc.repairs.estufa = 1
+}
+
+/** Opens the game as the client does: at the farm, or on the map the server says the player is on. */
+async function openGame(cookie: string, visit?: string): Promise<Room> {
+  const response = await post(FARM_ROOM_JOIN_PATH, cookie, visit ? { visit } : {})
+  const reply = (await response.json()) as FarmSeatReply | OnOtherMapReply
+  return 'onMap' in reply ? joinRoom(cookie, undefined, SEAT_PATH[reply.onMap]) : takeSeat(reply)
+}
+
+/** Every farmer of a player there is, in any room of the server. */
+async function farmersOf(playerId: string): Promise<{ seat: string; area?: string; x: number; y: number }[]> {
+  return (await matchMaker.query({})).flatMap(({ roomId }) => {
+    const { farmers } = matchMaker.getLocalRoomById(roomId).state as unknown as RoomState
+    return [...farmers.entries()]
+      .filter(([, farmer]) => farmer.playerId === playerId)
+      .map(([seat, { area, x, y }]) => ({ seat, area, x, y }))
+  })
+}
+
+const gridOf = (room: Room, area: string) =>
+  (matchMaker.getLocalRoomById(room.roomId) as unknown as { collisionOf: (area: string) => CollisionGrid }).collisionOf(
+    area,
+  )
+
+/** Free ground, off the middle of its cell, that no door or spawn leads to. */
+function oddSpot(grid: CollisionGrid): Vec2 {
+  for (let v = 1; v < grid.mapHeightTiles; v++)
+    for (let u = 1; u < grid.mapWidthTiles; u++) {
+      const at = { x: u + 0.375, y: v + 0.625 }
+      if (!grid.isSquareBlocked(at.x, at.y, FOOTPRINT_HALF_SIZE_TILES)) return at
+    }
+  throw new Error('nowhere to stand')
+}
+
+describe('leaving the game and coming back', () => {
+  it.each([
+    ...PLACES.map((area) => ({ area, friends: false })),
+    ...FRIENDS_PLACES.map((area) => ({ area, friends: true })),
+  ])(
+    "opens where the farmer stood, one farmer at a time: $area (a friend's: $friends)",
+    async ({ area, friends }) => {
+      // A character's name is short, and of letters and spaces only.
+      const name = `${area.slice(0, 6).replace('-', ' ')}${friends ? ' am' : ''}`
+      const player = await newFarmer(`Vai ${name}`, `Volta ${name}`)
+      const friend = friends ? await newFarmer(`Dona ${name}`, `Casa ${name}`) : undefined
+      buildEverything(store.getPlayer(friend?.id ?? player.id)!)
+      const { location } = store.getPlayer(player.id)!
+      const onFarm = SEAT_PATH[area] === FARM_ROOM_JOIN_PATH
+      if (!onFarm) store.getPlayer(player.id)!.location = { ...location, mapId: area }
+
+      let game = await openGame(player.cookie, friend && `Casa ${name}`)
+      const spot = { area, ...oddSpot(gridOf(game, area)) }
+      const farmers = () => (matchMaker.getLocalRoomById(game.roomId).state as unknown as RoomState).farmers
+      Object.assign(farmers().get(game.sessionId)!, spot)
+      const standsThere = async () => expect(await farmersOf(player.id)).toEqual([{ seat: game.sessionId, ...spot }])
+      await standsThere()
+
+      // Opened on another device: the first one ends, and the farmer goes on from where they are.
+      game.reconnection.minUptime = 0
+      const ended = new Promise<number>((resolve) => game.onLeave.once(resolve))
+      game = await openGame(player.cookie)
+      expect(await ended).toBe(FARM_CLOSE.replaced)
+      await standsThere()
+
+      // The game closed or the connection lost: the farmer waits there for the same time, and is taken over.
+      for (const leave of [closeBrowser, dropConnection]) {
+        const hold = vi.spyOn(matchMaker.getLocalRoomById(game.roomId), 'allowReconnection')
+        await leave(game)
+        expect(hold).toHaveBeenCalledExactlyOnceWith(expect.anything(), SEAT_HOLD_SECONDS)
+        hold.mockRestore()
+        await standsThere()
+        game = await openGame(player.cookie)
+        await standsThere()
+      }
+
+      // The connection comes back by itself: the same seat.
+      game.reconnection.minUptime = 0
+      const again = new Promise<void>((resolve) => game.onReconnect.once(resolve))
+      await dropConnection(game)
+      await again
+      await standsThere()
+
+      // Much later nobody stands there any more, and the game still opens at that spot.
+      await closeBrowser(game)
+      notices.endSeats(player.id)
+      expect(await farmersOf(player.id)).toEqual([])
+      game = await openGame(player.cookie)
+      await standsThere()
+      await game.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'opens on the nearest free ground when something was put on the spot meanwhile',
+    async () => {
+      const player = await newFarmer('Bia Pedra', 'Sítio Bia Pedra')
+      const doc = store.getPlayer(player.id)!
+      const first = await openGame(player.cookie)
+      const spot = { x: 21.5, y: 13.5 }
+      expect(gridOf(first, MAP_ID.farm).isSquareBlocked(spot.x, spot.y, FOOTPRINT_HALF_SIZE_TILES)).toBe(false)
+      const state = matchMaker.getLocalRoomById(first.roomId).state as unknown as RoomState
+      Object.assign(state.farmers.get(first.sessionId)!, spot)
+      await first.leave()
+      doc.layout.placed.push({
+        id: doc.layout.nextPlacedId++,
+        map: MAP_ID.farm,
+        frame: 'oratorio',
+        position: { ...spot },
+      })
+
+      const back = await openGame(player.cookie)
+      const [at] = await farmersOf(player.id)
+      expect(gridOf(back, MAP_ID.farm).isSquareBlocked(at!.x, at!.y, FOOTPRINT_HALF_SIZE_TILES)).toBe(false)
+      expect(Math.hypot(at!.x - spot.x, at!.y - spot.y)).toBeLessThan(2)
+      // The client starts from the doc: it says the same place.
+      expect(doc.location).toMatchObject({ x: at!.x, y: at!.y })
+      await back.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'opens outside the door of a coop being made bigger, whose new room is walkable once it is done',
+    async () => {
+      const owner = await newFarmer('Nena Obra', 'Sítio Nena Obra')
+      const guest = await newFarmer('Rui Obra', 'Sítio Rui Obra')
+      const doc = store.getPlayer(owner.id)!
+      buildEverything(doc)
+      let visit = await openGame(guest.cookie, 'Sítio Nena Obra')
+      const seat = () =>
+        (matchMaker.getLocalRoomById(visit.roomId).state as unknown as RoomState).farmers.get(visit.sessionId)!
+      Object.assign(seat(), { area: INTERIOR_MAP.coop, x: 1.5, y: 1.5 })
+      await closeBrowser(visit)
+      notices.endSeats(guest.id)
+      await until(() => !matchMaker.getLocalRoomById(visit.roomId))
+
+      doc.layout.placed.find(({ frame }) => frame === 'galinheiro_8')!.frame = 'galinheiro_12'
+      expect(startBuild(doc, BUILD_ID.coop12, COOP_FOOT, Date.now() + clockShiftMs)).toBeNull()
+      visit = await openGame(guest.cookie)
+      expect(seat()).toMatchObject({ area: MAP_ID.farm, x: COOP_FOOT.x, y: COOP_FOOT.y + 2 })
+      expect(store.getPlayer(guest.id)!.steal.visit).not.toHaveProperty('area')
+
+      // Done: the farm's next tick (its owner comes in) opens the bigger room, walls and all.
+      doc.builds[0]!.readyAt = 0
+      const home = await openGame(owner.cookie)
+      await until(() => doc.coop.size === 12)
+      const entries = inbox<EnterReply>(visit, TRAVEL_MSG.entered)
+      visit.send(TRAVEL_MSG.enter, { door: 'galinheiro' })
+      expect(await entries.next()).toMatchObject({ refused: false, area: INTERIOR_MAP.coop })
+      const past = maps.coops[8].widthTiles + 0.5
+      expect(gridOf(visit, INTERIOR_MAP.coop).isSquareBlocked(past, 3.5, FOOTPRINT_HALF_SIZE_TILES)).toBe(false)
+      await visit.leave()
+      await home.leave()
     },
     TIMEOUT_MS,
   )

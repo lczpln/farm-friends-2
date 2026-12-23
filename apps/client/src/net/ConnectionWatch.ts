@@ -32,6 +32,8 @@ export class ConnectionWatch {
     private readonly views: ConnectionViews,
     onLost: () => void,
     private readonly leaving: () => boolean = () => false,
+    /** The map comes in again after a drop instead of going on where it was. */
+    comesInAgain = false,
   ) {
     room.onDrop(() => {
       if (this.ended) return
@@ -45,15 +47,20 @@ export class ConnectionWatch {
       } else this.showReconnecting()
     })
     room.onReconnect(() => {
+      if (this.ended) return
+      if (comesInAgain) {
+        this.lost(onLost)
+        return
+      }
       // The SDK invokes this before sending its handshake acknowledgement.
-      if (!this.ended) queueMicrotask(() => this.checkSeat())
+      queueMicrotask(() => this.checkSeat())
     })
     room.onLeave((code) => {
       if (this.ended || code === CloseCode.CONSENTED) return
-      this.stopDots()
-      this.cancelProbe()
-      this.block()
       if (code === FARM_CLOSE.replaced) {
+        this.stopDots()
+        this.cancelProbe()
+        this.block()
         this.current = 'replaced'
         scene.input.enabled = true
         views.toast.hide()
@@ -61,8 +68,7 @@ export class ConnectionWatch {
         views.takenOver.show()
         return
       }
-      this.current = 'recovering'
-      onLost()
+      this.lost(onLost)
     })
     document.addEventListener('visibilitychange', this.visibility)
     scene.events.once('shutdown', () => {
@@ -87,6 +93,15 @@ export class ConnectionWatch {
     this.covered = covered
     if (!this.blocksPlay) this.unblock()
     if (this.current === 'replaced') this.scene.input.enabled = true
+  }
+
+  /** This room is over for the scene: the map comes in again on a new seat. */
+  private lost(onLost: () => void): void {
+    this.stopDots()
+    this.cancelProbe()
+    this.block()
+    this.current = 'recovering'
+    onLost()
   }
 
   private unblock(): void {
