@@ -94,6 +94,11 @@ export class WoodSheet {
     return this.open
   }
 
+  /** Closed and done dropping out: until then its dim still takes the taps. */
+  get isGone(): boolean {
+    return !this.open && !this.dim.visible
+  }
+
   /** Open and done moving (scripted checks aim only at a still sheet). */
   get isSettled(): boolean {
     return this.open && this.offset === 0 && this.offsetX === 0

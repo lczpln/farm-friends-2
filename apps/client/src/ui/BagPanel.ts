@@ -228,6 +228,11 @@ export class BagPanel {
     return this.sheet.isOpen
   }
 
+  /** Closed and off the screen, so a tap reaches the ground again (for scripted checks). */
+  get isGone(): boolean {
+    return this.sheet.isGone
+  }
+
   /** The Bolsa button's right edge and top: another sheet (the carpentry, #273) rises from there too. */
   get buttonCorner(): { right: number; top: number } {
     return this.button.corner
