@@ -1,58 +1,70 @@
 import { REPAIR_ID, REPAIRS, type RepairsView } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { REPAIR_TEXT, REPAIR_UNLOCK_TEXT } from '../constants/repairs'
+import { REPAIR_TEXT } from '../constants/repairs'
 import { repairCardOf } from './repairCard'
 
 const NONE: RepairsView = { levels: {}, working: null }
+const owner = (nivel: number) => ({ owner: true, nivel }) as const
 
-describe('repairCardOf', () => {
-  it('shows the next level of the table, what it brings and the Tio line when the Nível reaches it', () => {
+describe('repairCardOf (#644 tags)', () => {
+  it('names the Nível Tio waits for, with the padlock, and never a cost', () => {
+    const estufa = REPAIRS.estufa[0]!
+    expect(repairCardOf(REPAIR_ID.estufa, NONE, owner(estufa.nivel - 1))).toEqual({
+      name: 'Estufa',
+      line: `Tio Cedinho conserta no nível ${estufa.nivel}.`,
+      locked: true,
+    })
+  })
+
+  it('points to the carpentry once the Nível reaches the repair', () => {
     const casinha = REPAIRS.casinha[0]!
-    const card = repairCardOf(REPAIR_ID.casinha, NONE, { owner: true, nivel: casinha.nivel })
-    expect(card).toEqual({
+    expect(repairCardOf(REPAIR_ID.casinha, NONE, owner(casinha.nivel))).toEqual({
       name: 'Casinha do cachorro',
-      cost: { reis: casinha.reis, wood: casinha.wood, stone: casinha.stone, hours: casinha.hours },
-      greyed: false,
-      line: `${REPAIR_UNLOCK_TEXT[casinha.unlocks]} ${REPAIR_TEXT.tio}`,
+      line: REPAIR_TEXT.repairHere,
+      locked: false,
     })
   })
 
-  it('greys the cost and names the Nível it waits for', () => {
-    const ponte = REPAIRS.ponte[0]!
-    const card = repairCardOf(REPAIR_ID.ponte, NONE, { owner: true, nivel: ponte.nivel - 1 })
-    expect(card.greyed).toBe(true)
-    expect(card.cost?.reis).toBe(ponte.reis)
-    expect(card.line).toBe(`${REPAIR_UNLOCK_TEXT[ponte.unlocks]} ${REPAIR_TEXT.nivel(ponte.nivel)}`)
+  it('tells an upgrade from a repair, locked and ready, for every piece with upgrades', () => {
+    for (const repair of [REPAIR_ID.estufa, REPAIR_ID.bica, REPAIR_ID.estacao]) {
+      const levels = REPAIRS[repair]
+      for (let level = 1; level < levels.length; level++) {
+        const view = { levels: { [repair]: level }, working: null }
+        const next = levels[level]!
+        expect(repairCardOf(repair, view, owner(next.nivel - 1))).toMatchObject({
+          line: REPAIR_TEXT.upgradesAt(next.nivel),
+          locked: true,
+        })
+        expect(repairCardOf(repair, view, owner(next.nivel))).toMatchObject({
+          line: REPAIR_TEXT.upgradeHere,
+          locked: false,
+        })
+      }
+    }
   })
 
-  it('shows only the name and "Em breve" for a repair of the beta', () => {
-    expect(repairCardOf(REPAIR_ID.monjolo, NONE, { owner: true, nivel: 99 })).toEqual({
+  it('says "Em obras" while the job runs and "Em breve" for a repair of the beta', () => {
+    const working = { levels: {}, working: REPAIR_ID.casinha }
+    expect(repairCardOf(REPAIR_ID.casinha, working, owner(99))).toMatchObject({ line: REPAIR_TEXT.working })
+    expect(repairCardOf(REPAIR_ID.monjolo, NONE, owner(99))).toEqual({
       name: 'Monjolo',
-      cost: null,
-      greyed: false,
       line: REPAIR_TEXT.soon,
+      locked: false,
     })
   })
 
-  it('offers the next upgrade of a repaired estufa, and nothing past the top', () => {
-    const second = REPAIRS.estufa[1]!
-    const upgrade = repairCardOf(REPAIR_ID.estufa, { levels: { estufa: 1 }, working: null }, { owner: true, nivel: 99 })
-    expect(upgrade.cost?.reis).toBe(second.reis)
-    const top = repairCardOf(REPAIR_ID.estufa, { levels: { estufa: 3 }, working: null }, { owner: true, nivel: 99 })
-    expect(top).toMatchObject({ cost: null, line: REPAIR_TEXT.done })
-  })
-
-  it('says Tio is at it while its job runs', () => {
-    const card = repairCardOf(REPAIR_ID.casinha, { levels: {}, working: REPAIR_ID.casinha }, { owner: true, nivel: 99 })
-    expect(card).toMatchObject({ cost: null, line: REPAIR_TEXT.working })
+  it('has no tag once a piece is fully mended, for the owner and for a visitor', () => {
+    const done = { levels: { casinha: REPAIRS.casinha.length, estufa: REPAIRS.estufa.length }, working: null }
+    expect(repairCardOf(REPAIR_ID.casinha, done, owner(99))).toBeNull()
+    expect(repairCardOf(REPAIR_ID.estufa, done, owner(99))).toBeNull()
+    expect(repairCardOf(REPAIR_ID.casinha, done, { owner: false })).toBeNull()
   })
 
   it('shows a visitor the name only', () => {
     expect(repairCardOf(REPAIR_ID.casinha, NONE, { owner: false })).toEqual({
       name: 'Casinha do cachorro',
-      cost: null,
-      greyed: false,
       line: null,
+      locked: false,
     })
   })
 })

@@ -106,13 +106,19 @@ export class RepairPieces {
     return { caption: { text: this.parts.site?.caption(repair) ?? REPAIR_NAME[repair] }, iconId: REPAIR_ICON[repair] }
   }
 
-  /** Its bubble was chosen: the paper opens over the piece. */
+  /** The piece's tag now, or null once it is fully mended (then it offers no bubble, #644). */
+  cardOf(repair: RepairId) {
+    return repairCardOf(repair, this.parts.view(), this.parts.reader())
+  }
+
+  /** Its bubble was chosen: the tag opens over the piece. */
   open(repair: RepairId): void {
     if (this.parts.site?.choose(repair)) return
     const image = this.imageOf(repair)
-    if (!image) return
+    const card = this.cardOf(repair)
+    if (!image || !card) return
     const top = this.parts.toScreen({ x: image.x, y: image.y - image.displayHeight * image.originY })
-    this.parts.note.show(repairCardOf(repair, this.parts.view(), this.parts.reader()), top)
+    this.parts.note.show(card, top)
   }
 
   /** Draws each piece at the farm's level when a level changed; a change after the first look blocks the ground again. */
