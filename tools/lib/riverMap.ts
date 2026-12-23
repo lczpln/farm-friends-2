@@ -23,6 +23,8 @@ const BRIDGE_SIDES: readonly CellRect[] = [
   { u0: 0, v0: 8, u1: 1, v1: 8 },
   { u0: 0, v0: 10, u1: 1, v1: 10 },
 ]
+/** No tuft here: it would be drawn over the bridge's posts. */
+const BRIDGE_CLEAR: CellRect = { u0: 0, v0: 7, u1: 2, v1: 11 }
 const PATH: readonly CellRect[] = [
   { u0: 2, v0: 9, u1: 6, v1: 10 },
   { u0: 5, v0: 6, u1: 6, v1: 8 },
@@ -56,8 +58,18 @@ const BANK_STONES_ONE_IN = 4
 const BANK_TUFTS_ONE_IN = 3
 /** A stone sits this far toward the water so it lies on the drawn bank line. */
 const BANK_STONE_REACH_TILES = 0.25
-/** The lawn's tufts: one cell in this many away from water, path and pieces. */
-const LAWN_TUFTS_ONE_IN = 9
+/** The lawn's tufts grow in clumps with bare grass between: one cell in this many starts one. */
+const LAWN_CLUMPS_ONE_IN = 23
+const CLUMP_GAP_TILES = 3
+/** A clump's tufts around its cell's middle; it has the first 3 to 5 of them. */
+const CLUMP_OFFSETS = [
+  [0, 0],
+  [0.55, 0.2],
+  [-0.15, 0.6],
+  [-0.6, -0.1],
+  [0.3, -0.55],
+] as const
+const CLUMP_MIN_TUFTS = 3
 const PIECE_CLEARANCE_TILES = 1.1
 
 function riverCentre(v: number): number {
@@ -85,7 +97,35 @@ function rowRuns(cells: readonly [number, number][]): CellRect[] {
 const inAny = (rects: readonly CellRect[], u: number, v: number) =>
   rects.some((r) => u >= r.u0 && u <= r.u1 && v >= r.v0 && v <= r.v1)
 
-/** Stones and tufts on the grass cells along both banks, and a few tufts on the lawn, picked by a fixed hash. */
+/** Clumps of 3 to 5 tufts on the open lawn, clear of the water, the path and the pieces. */
+function lawnClumps(water: ReadonlySet<string>, pieces: readonly Placed[]): Placed[] {
+  const middles: [number, number][] = []
+  const tufts: Placed[] = []
+  const isLawn = (x: number, y: number) => {
+    const [u, v] = [Math.floor(x), Math.floor(y)]
+    return u >= 0 && v >= 0 && u < SIZE && v < SIZE && !water.has(`${u},${v}`) && !inAny([...PATH, BRIDGE_CLEAR], u, v)
+  }
+  for (let v = 0; v < SIZE; v++)
+    for (let u = 0; u < SIZE; u++) {
+      const noise = cellNoise(u, v)
+      const [x, y] = [u + 0.5, v + 0.5]
+      if (noise % LAWN_CLUMPS_ONE_IN !== 0) continue
+      if (middles.some(([mx, my]) => Math.hypot(mx - x, my - y) < CLUMP_GAP_TILES)) continue
+      const size = CLUMP_MIN_TUFTS + (noise % (CLUMP_OFFSETS.length - CLUMP_MIN_TUFTS + 1))
+      const clump = CLUMP_OFFSETS.slice(0, size)
+        .map(([dx, dy], i): Placed => [TUFT_FRAMES[(noise + i) % TUFT_FRAMES.length]!, x + dx, y + dy])
+        .filter(
+          ([, tx, ty]) =>
+            isLawn(tx, ty) && pieces.every(([, pu, pv]) => Math.hypot(pu - tx, pv - ty) >= PIECE_CLEARANCE_TILES),
+        )
+      if (clump.length < CLUMP_MIN_TUFTS) continue
+      middles.push([x, y])
+      tufts.push(...clump)
+    }
+  return tufts
+}
+
+/** Stones and tufts on the grass cells along both banks, then clumps on the lawn, all picked by a fixed hash. */
 function dressing(water: ReadonlySet<string>, pieces: readonly Placed[]): Placed[] {
   const decor: Placed[] = []
   const clear = (u: number, v: number) =>
@@ -98,7 +138,7 @@ function dressing(water: ReadonlySet<string>, pieces: readonly Placed[]): Placed
   ] as const
   for (let v = 0; v < SIZE; v++)
     for (let u = 0; u < SIZE; u++) {
-      if (water.has(`${u},${v}`) || inAny([...PATH, BRIDGE_DECK, ...BRIDGE_SIDES], u, v)) continue
+      if (water.has(`${u},${v}`) || inAny([...PATH, BRIDGE_CLEAR], u, v)) continue
       const noise = cellNoise(u, v)
       const toWater = sides.find(([du, dv]) => water.has(`${u + du},${v + dv}`))
       let at: Placed | undefined
@@ -108,11 +148,11 @@ function dressing(water: ReadonlySet<string>, pieces: readonly Placed[]): Placed
           u + 0.5 + toWater[0] * BANK_STONE_REACH_TILES,
           v + 0.5 + toWater[1] * BANK_STONE_REACH_TILES,
         ]
-      else if ((toWater && noise % BANK_TUFTS_ONE_IN === 0) || noise % LAWN_TUFTS_ONE_IN === 0)
+      else if (toWater && noise % BANK_TUFTS_ONE_IN === 0)
         at = [TUFT_FRAMES[noise % TUFT_FRAMES.length]!, u + 0.5, v + 0.5]
       if (at && clear(at[1], at[2])) decor.push(at)
     }
-  return decor
+  return [...decor, ...lawnClumps(water, [...pieces, ...decor])]
 }
 
 export function writeRiverMap(): void {

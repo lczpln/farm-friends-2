@@ -142,6 +142,8 @@ export const BIOME_SIGN = {
   weatherIconGap: atDensity(1),
   /** Text and ornaments keep this much space around the plank's ends. */
   nameInset: atDensity(11),
+  /** Two lines of a long name sit this much closer than the font's own, so they fit the plank unscaled. */
+  nameLineSpacing: -11,
   screenInset: atDensity(9),
   /** The shadow under the plank. */
   shadowDrop: atDensity(3),

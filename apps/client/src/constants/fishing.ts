@@ -172,7 +172,7 @@ export const ROD = {
 export const OTHERS_CATCH = {
   showMs: 2000,
   /** World px above the angler's foot where the label's bottom sits (over the name chip). */
-  liftPx: atDensity(78),
+  liftPx: atDensity(40),
   shrinkMs: 180,
   shrinkTo: 0.6,
 } as const
