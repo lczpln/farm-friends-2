@@ -1,7 +1,8 @@
 """Trees and bushes: a bark trunk with limbs into a crown of leaf clumps. Art units (density 1), Blender axes.
 
 Pick one with an argument after the script: `mlab blender arvores.py arvore --out arvore.glb`
-(arvore, arvore-larga, arvore-cipos, arvore-alta, arvore-pequena, arvore-muda, pinheiro, arbusto, arvore-caida).
+(arvore, arvore-larga, arvore-cipos, arvore-alta, arvore-pequena, arvore-muda, pinheiro, araucaria,
+arbusto, arvore-caida).
 arvore-caida is the big arvore blown down by a storm: lying on the grass toward the front, its root plate standing up.
 Bark is slot "casca"; every clump of leaves is its own slot ("copa-1", "copa-2"...), so the piece draws a line where
 two clumps meet and the wind can move each one on its own.
@@ -28,6 +29,8 @@ LEAF_NOTCH = 0.12        # small bites in a clump's rim, part of its radius: its
 LEAF_NOTCH_SCALE = 0.55  # their size (noise frequency per art unit: about 2 art units, 4 px at density 2)
 TUFT = {"L": 1.0, "M": 0.7, "m": 0.6, "S": 0.45}  # tuft sizes, part of a tree's big tuft: big in the core, small at the rim
 FALLEN = "arvore-caida"
+ARAUCARIA = "araucaria"
+LICHEN_BLOTS = 5          # small blots in one patch of lichen
 ROOT_PLATE = (14.0, 5.0)  # the torn-up earth around a fallen tree's foot: radius, thickness (art units)
 ROOT_PLATE_LUMPS = 0.45   # how ragged the plate is, part of its size
 ROOT_PLATE_TILT = -30     # degrees the plate leans back from the trunk end: a wall torn up, seen 3/4
@@ -114,8 +117,8 @@ TREES = {
 def model_name():
     rest = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     names = [a for i, a in enumerate(rest) if not a.startswith("--") and (i == 0 or rest[i - 1] != "--out")]
-    if not names or names[0] not in TREES and names[0] not in ("pinheiro", FALLEN):
-        raise SystemExit(f"arvores.py needs a model name: {', '.join(TREES)}, pinheiro, {FALLEN}")
+    if not names or names[0] not in TREES and names[0] not in ("pinheiro", ARAUCARIA, FALLEN):
+        raise SystemExit(f"arvores.py needs a model name: {', '.join(TREES)}, pinheiro, {ARAUCARIA}, {FALLEN}")
     return names[0]
 
 
@@ -201,30 +204,70 @@ def roots(count, foot, bark, rng):
                           (foot * 0.15, tuple(out * foot * 1.8 + Vector((0, 0, -0.3))))], bark, rng)
 
 
+def skirt(slot, at, radius, height, rng, segments=16, ragged=0.12):
+    """A skirt of needles around `at` (its foot's middle): an underside dish, the rim, then the cone up to its tip."""
+    bm = bmesh.new()
+    lump = [1 + ragged * (2 * rng.random() - 1) for _ in range(segments)]
+    x, y, z = at
+    prof = [(radius * 0.3, z + height * 0.4), (radius * 0.9, z + height * 0.04), (radius, z),
+            (radius * 0.45, z + height * 0.3), (0.5, z + height)]
+    rings = []
+    for rr, zz in prof:
+        rings.append([bm.verts.new((x + rr * lump[i] * math.cos(2 * math.pi * i / segments),
+                                    y + rr * lump[i] * math.sin(2 * math.pi * i / segments), zz)) for i in range(segments)])
+    for a, b in zip(rings, rings[1:]):
+        for i in range(segments):
+            j = (i + 1) % segments
+            bm.faces.new((a[i], a[j], b[j], b[i]))
+    bm.faces.new(list(reversed(rings[0])))
+    bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        f.smooth = True
+    mesh_object(slot, bm, material(slot, (0.25, 0.4, 0.2)))
+
+
 def pine(bark, leaves_rng):
     """A conifer: a straight trunk under stacked skirts of needles, each tier narrower, the top a point."""
     tube("tronco", [(4.4, (0, 0, 0)), (3.4, (0, 0, 2.5)), (2.8, (0, 0, 24)), (1.4, (0, 0, 78))], bark, leaves_rng)
     tiers = [(22, 18, 24), (37, 15, 22), (51, 12, 20), (64, 9, 17), (76, 5.5, 15)]  # (foot z, radius, height)
     for k, (z, r, h) in enumerate(tiers):
-        bm = bmesh.new()
-        seg = 16
-        lump = [1 + 0.12 * (2 * leaves_rng.random() - 1) for _ in range(seg)]
-        # a skirt: an underside dish, the rim, then the cone up to the tier's tip
-        prof = [(r * 0.3, z + h * 0.4), (r * 0.9, z + h * 0.04), (r, z), (r * 0.45, z + h * 0.3), (0.5, z + h)]
-        rings = []
-        for rr, zz in prof:
-            rings.append([bm.verts.new((rr * lump[i] * math.cos(2 * math.pi * i / seg),
-                                        rr * lump[i] * math.sin(2 * math.pi * i / seg), zz)) for i in range(seg)])
-        for a, b in zip(rings, rings[1:]):
-            for i in range(seg):
-                j = (i + 1) % seg
-                bm.faces.new((a[i], a[j], b[j], b[i]))
-        bm.faces.new(list(reversed(rings[0])))
-        bm.faces.new(rings[-1])
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        for f in bm.faces:
-            f.smooth = True
-        mesh_object(f"copa-{k + 1}", bm, material(f"copa-{k + 1}", (0.25, 0.4, 0.2)))
+        skirt(f"copa-{k + 1}", (0, 0, z), r, h, leaves_rng)
+
+
+def seen(right, near, up):
+    """A point given as the iso camera sees it: art units to the right on screen, toward the viewer, and up."""
+    half = math.sqrt(0.5)
+    return (half * (right + near), half * (right - near), up)
+
+
+def lichen(spots, rng):
+    """Pale crusts on the bark (slot "liquen") at (right, near, up, size): each a ragged patch of small blots."""
+    for k, (right, near, up, size) in enumerate(spots):
+        for j in range(LICHEN_BLOTS):
+            r = size * rng.uniform(0.35, 0.6)
+            at = seen(right + size * rng.uniform(-0.6, 0.6), near, up + size * 1.7 * (j / (LICHEN_BLOTS - 1) * 2 - 1))
+            clump(f"liquen{k}.{j}", at, (r, r, r * 1.1), rng, material("liquen", (0.7, 0.75, 0.55)))
+
+
+def araucaria(bark, rng):
+    """The serra's own pine, grown old: a bare trunk and a flat crown of limbs that curve up into tufts, like a candelabra."""
+    tube("tronco", [(6.2, seen(0, 0, 0)), (4.6, seen(0, 0, 3)), (3.8, seen(-1, 0, 24)), (3.2, seen(0, 0, 50)),
+                    (2.4, seen(1, 0, 78))], bark, rng)
+    roots(3, 4.6, bark, rng)
+    # (middle as seen, radius, limb's height on the trunk): the rim's tufts, the crown's middle, one short low limb.
+    # Three sizes of tuft and gaps between them, so the crown is a candelabra and not one cap.
+    tufted = [((-30, 0, 75), 9, 57), ((30, -2, 77), 7, 61), ((-17, 9, 74), 6, 56), ((18, 9, 75), 9, 59),
+              ((-16, -7, 79), 7.5, 66), ((14, -8, 80), 9, 68), ((0, 5, 79), 7.5, 66), ((-1, -5, 84), 6.5, 74),
+              ((-12, 3, 46), 6, 39)]
+    for k, ((right, near, up), r, from_z) in enumerate(tufted):
+        clump(f"copa-{k + 1}", seen(right, near, up), (r, r, r * 0.55), rng, material(f"copa-{k + 1}", (0.25, 0.4, 0.2)))
+        rise = up - from_z
+        # an arm goes out rising a little, then turns up under its tuft
+        arm = [(0.0, 0.0), (0.35, 0.1), (0.65, 0.27), (0.87, 0.55), (1.0, 1.0)]
+        tube(f"galho{k}", [(1.6 - 0.8 * out, seen(right * out, near * out, from_z + rise * lift)) for out, lift in arm], bark, rng)
+    lichen([(0, 4, 13, 2.4), (-2, 3.4, 28, 2.2), (0.5, 3.2, 44, 2.0),
+            (0, -3.8, 19, 2.6), (-1, -3.3, 36, 2.2)], rng)  # the last two show on the turned preset
 
 
 def tree(name, bark):
@@ -296,6 +339,8 @@ if __name__ == "__main__":  # frutiferas.py and madeira.py import the helpers ab
     bark = material("casca", (0.3, 0.17, 0.12))
     if name == "pinheiro":
         pine(bark, random.Random(9))
+    elif name == ARAUCARIA:
+        araucaria(bark, random.Random(22))
     elif name == FALLEN:
         tree("arvore", bark)
         before = set(bpy.data.objects)

@@ -34,6 +34,8 @@ export const FOLIAGE_PIECES: ReadonlySet<string> = new Set([
   'arvore',
   'arvore_cipos',
   'pinheiro',
+  'pinheiro_araucaria',
+  'pinheiro_araucaria-b',
   'arbusto',
   'laranjeira',
   'mangueira',
