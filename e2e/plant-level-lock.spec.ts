@@ -56,7 +56,7 @@ test(
 
     // Close Bolsa.
     await page.mouse.click(bagButton.x, bagButton.y)
-    await page.waitForFunction(() => window.__ff2!.bagTab() === -1)
+    await page.waitForFunction(() => window.__ff2!.bagGone())
 
     // 2. Plot Plantar picker at Level 4: locked seeds show only the padlock and count (no Nível caption on the bubble).
     await tapTile(page, 19.5, 18.5)
@@ -107,7 +107,7 @@ test(
 
     const plantBtn5 = await api(page, () => window.__ff2!.bagActionOnPage())
     await page.mouse.click(plantBtn5!.x, plantBtn5!.y)
-    await page.waitForFunction(() => window.__ff2!.bagTab() === -1)
+    await page.waitForFunction(() => window.__ff2!.bagGone())
     expect(await api(page, () => window.__ff2!.toolInHand())).toBe('plant')
 
     // Plant one watermelon on (19, 18) and verify it lands.

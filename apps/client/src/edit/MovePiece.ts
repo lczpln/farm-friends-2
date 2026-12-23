@@ -2,7 +2,7 @@ import Phaser from 'phaser'
 import {
   MAP_ID,
   isMachineId,
-  machineStart,
+  placementStart,
   machineJob,
   type Facing,
   type MachineId,
@@ -203,9 +203,11 @@ export class MovePiece {
     if (this.active || !session.canWork || !this.p.lift()) return
     walker.stopFollowing()
     const camera = this.scene.cameras.main
-    const wanted = isMachineId(decoration)
-      ? machineStart(this.farm(), decoration, walker.position, this.p.facing())
-      : worldToTile(point.x / camera.zoom + camera.worldView.x, point.y / camera.zoom + camera.worldView.y, vec2())
+    // Indoors the room is scaled and centred, so a new piece starts beside the farmer, not under the finger.
+    const wanted =
+      isMachineId(decoration) || this.p.interior()
+        ? placementStart(this.farm(), decoration, walker.position, this.p.facing())
+        : worldToTile(point.x / camera.zoom + camera.worldView.x, point.y / camera.zoom + camera.worldView.y, vec2())
     const { piece: placed } = decorationCandidate(this.farm(), decoration, wanted)
     const piece = placedMapPiece(map, placed)
     const image = addPieceImage(this.scene, piece)
@@ -464,7 +466,7 @@ export class MovePiece {
       () => {
         const interior = this.p.interior()
         if (interior) {
-          interior.syncMachines()
+          interior.syncPlaced()
         } else if (m.landGarden) m.landGarden()
         else if (m.decoration || m.build) {
           this.p.shadows.replace(m.piece.id, null)

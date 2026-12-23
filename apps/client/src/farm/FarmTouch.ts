@@ -576,6 +576,10 @@ export class FarmTouch {
    */
   private shownTarget(target: Interactable, cell: Cell): Interactable {
     if (this.parts.repairs()?.site?.buildCaption(target.pieceId)) return { ...target, actions: [ACTION.repairInfo] }
+    const repair = RepairPieces.repairOfTarget(target.target)
+    // A fully mended piece says nothing more: no tag, no bubble (#644, the doghouse with its dog).
+    if (repair && !this.parts.repairs()?.cardOf(repair))
+      return { ...target, actions: target.actions.filter((action) => action !== ACTION.repairInfo) }
     if (!this.parts.plots) return this.visitorTarget(target, cell)
     if (target.target === GARDEN_SIGN_TARGET && !this.parts.gardenGate()?.growBubble()) {
       // The garden is as big as it gets: the sign still offers moving the whole garden.
