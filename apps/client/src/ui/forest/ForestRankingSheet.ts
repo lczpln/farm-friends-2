@@ -1,7 +1,6 @@
 import type { ForestRankingReply, ForestRankingRow, ForestRankingTab } from '@ff2/shared'
 import Phaser from 'phaser'
 import { SOUND } from '../../constants/audio'
-import { COUNT_FONT_KEY, RECEIPT_FONT_KEY } from '../../constants/entry'
 import { FRIEND_PORTRAIT } from '../../constants/friends'
 import {
   FOREST_RANKING_FEEL,
@@ -13,6 +12,7 @@ import {
 } from '../../constants/forestRanking'
 import { BAG_SHEET, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { BagSheet } from '../bag/BagSheet'
+import { fitText } from '../friends/friendLines'
 import { FriendPortraits } from '../friends/FriendPortraits'
 import { ensureRingedDisc } from '../headPortrait'
 import { prefersReducedMotion, pulseFeel } from '../kit/feel'
@@ -56,6 +56,7 @@ export class ForestRankingSheet {
   private readonly title: Phaser.GameObjects.BitmapText
   private readonly emptyText: Phaser.GameObjects.BitmapText
   private readonly bar: Phaser.GameObjects.Graphics
+  private readonly scrollBar: Phaser.GameObjects.Graphics
   private readonly pinLine: Phaser.GameObjects.Rectangle
   private reply: ForestRankingReply | undefined
   private tab = 0
@@ -88,8 +89,9 @@ export class ForestRankingSheet {
     const ink = (text: Phaser.GameObjects.BitmapText) =>
       text.setTintMode(Phaser.TintModes.FILL).setTint(FOREST_RANKING_LOOK.ink).setDepth(this.depth('ink'))
     this.title = ink(addScreenText(scene, LABEL_FONT_KEY))
-    this.emptyText = ink(addScreenText(scene, LABEL_FONT_KEY, FOREST_RANKING_TEXT.empty))
+    this.emptyText = ink(addScreenText(scene, LABEL_FONT_KEY)).setCenterAlign()
     this.bar = scene.add.graphics().setScrollFactor(0).setDepth(this.depth('bar'))
+    this.scrollBar = scene.add.graphics().setScrollFactor(0).setDepth(this.depth('bar'))
     const { pinLine } = FOREST_RANKING_LOOK
     this.pinLine = scene.add
       .rectangle(0, 0, 1, pinLine.height, pinLine.colour)
@@ -97,6 +99,10 @@ export class ForestRankingSheet {
       .setScrollFactor(0)
       .setDepth(this.depth('bar'))
     this.setExtrasVisible(false)
+    scene.input.on(Phaser.Input.Events.POINTER_WHEEL, this.wheel, this)
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
+      scene.input.off(Phaser.Input.Events.POINTER_WHEEL, this.wheel, this),
+    )
   }
 
   get isOpen(): boolean {
@@ -164,6 +170,8 @@ export class ForestRankingSheet {
     const tab = this.openTab!
     const untouched = this.reply.planted.rows.length === 0 && this.reply.felled.rows.length === 0
     this.title.setText(FOREST_RANKING_TEXT.standing(this.reply.pool))
+    const { empty, emptyTab } = FOREST_RANKING_TEXT
+    this.emptyText.setText(untouched ? empty : emptyTab[FOREST_RANKING_TABS[index]!.tally])
     this.emptyText.setVisible(tab.rows.length === 0)
     this.rows = tab.rows.map((row) => this.makeRow(row))
     this.pinned = tab.pinned ? this.makeRow(tab.pinned) : undefined
@@ -220,7 +228,7 @@ export class ForestRankingSheet {
   }
 
   private makeRow(row: ForestRankingRow): RowView {
-    const { rowHeight, placeWidth, cellGap, ownBand, farmInk } = FOREST_RANKING_LOOK
+    const { rowHeight, lineGap, placeWidth, cellGap, ownBand, farmInk } = FOREST_RANKING_LOOK
     const width = this.listWidth
     const middle = rowHeight / 2
     const view: RowView = { parts: [], shown: 1, y: 0 }
@@ -229,6 +237,7 @@ export class ForestRankingSheet {
     if (row.own) {
       view.band = this.scene.add
         .rectangle(0, 0, width + ownBand.inset * 2, rowHeight, ownBand.colour, ownBand.alpha)
+        .setStrokeStyle(ownBand.edge.width, ownBand.edge.colour)
         .setScrollFactor(0)
         .setDepth(this.depth('band'))
       add(view.band, width / 2, middle)
@@ -251,29 +260,25 @@ export class ForestRankingSheet {
       painted = true
       this.layoutRows()
     })
-    const count = this.ink(addScreenText(this.scene, COUNT_FONT_KEY, String(row.count)))
-    add(count, width - count.width, Math.round(middle - count.height / 2))
+    const count = this.ink(addScreenText(this.scene, LABEL_FONT_KEY, String(row.count)))
     const textLeft = headX + disc + cellGap
     const room = width - count.width - cellGap - textLeft
     const name = this.ink(this.fitted(addScreenText(this.scene, LABEL_FONT_KEY, row.name), room))
-    const farm = this.fitted(addScreenText(this.scene, RECEIPT_FONT_KEY, row.farm), room)
+    const farm = this.fitted(addScreenText(this.scene, LABEL_FONT_KEY, row.farm), width - textLeft)
       .setTintMode(Phaser.TintModes.FILL)
       .setTint(farmInk)
       .setDepth(this.depth('ink'))
-    const block = name.height + farm.height
+    const block = name.height + lineGap + farm.height
+    // The count stands on the name's line, so the farm has the whole width under both (critic).
     add(name, textLeft, Math.round(middle - block / 2))
-    add(farm, textLeft, Math.round(middle - block / 2 + name.height))
+    add(count, width - count.width, Math.round(middle - block / 2))
+    add(farm, textLeft, Math.round(middle - block / 2 + name.height + lineGap))
     return view
   }
 
   /** A long text loses letters until it fits. */
   private fitted(text: Phaser.GameObjects.BitmapText, room: number): Phaser.GameObjects.BitmapText {
-    let shown = text.text
-    while (text.width > room && shown.length > 1) {
-      shown = shown.slice(0, -1)
-      text.setText(`${shown}.`)
-    }
-    return text
+    return text.setText(fitText(text.text, room, (words) => text.setText(words).width))
   }
 
   private ink(text: Phaser.GameObjects.BitmapText): Phaser.GameObjects.BitmapText {
@@ -301,8 +306,15 @@ export class ForestRankingSheet {
   private dragTo(y: number): void {
     if (!this.drag) return
     const step = FOREST_RANKING_LOOK.rowHeight + FOREST_RANKING_LOOK.rowGap
-    const most = Math.max(0, this.rows.length - this.visibleRows)
-    const first = Phaser.Math.Clamp(this.drag.first + Math.round((this.drag.y - y) / step), 0, most)
+    this.scrollTo(this.drag.first + Math.round((this.drag.y - y) / step))
+  }
+
+  private wheel(_pointer: Phaser.Input.Pointer, _over: unknown, _dx: number, dy: number): void {
+    if (this.isSettled) this.scrollTo(this.first + Math.sign(dy))
+  }
+
+  private scrollTo(row: number): void {
+    const first = Phaser.Math.Clamp(row, 0, Math.max(0, this.rows.length - this.visibleRows))
     if (first === this.first) return
     this.first = first
     this.layoutRows()
@@ -356,6 +368,7 @@ export class ForestRankingSheet {
       const inWindow = slot >= 0 && slot < shownRows
       this.placeRow(row, left, listTop + slot * (rowHeight + rowGap), inWindow, rowRise)
     })
+    this.drawScroll(left + this.listWidth, listTop, shownRows)
     if (!this.pinned) return
     const paperFoot = this.origin.y + this.sheet.paperHeight - BAG_SHEET.padding * 2
     const pinTop = paperFoot - rowHeight
@@ -364,6 +377,22 @@ export class ForestRankingSheet {
       .setSize(this.listWidth, pinLine.height)
       .setAlpha(this.alpha)
     this.placeRow(this.pinned, left, pinTop, true, rowRise)
+  }
+
+  /** Where the window stands in a list longer than it, in the paper's right margin. */
+  private drawScroll(listRight: number, top: number, shownRows: number): void {
+    const { rowHeight, rowGap, scroll } = FOREST_RANKING_LOOK
+    this.scrollBar.clear()
+    if (this.rows.length <= shownRows) return
+    const height = shownRows * (rowHeight + rowGap) - rowGap
+    const x = Math.round(listRight + scroll.gap)
+    const share = height / this.rows.length
+    this.scrollBar
+      .setAlpha(this.alpha)
+      .fillStyle(scroll.track, 1)
+      .fillRect(x, top, scroll.width, height)
+      .fillStyle(scroll.thumb, 1)
+      .fillRect(x, Math.round(top + this.first * share), scroll.width, Math.round(shownRows * share))
   }
 
   private placeRow(row: RowView, left: number, top: number, visible: boolean, rise: number): void {
@@ -386,6 +415,7 @@ export class ForestRankingSheet {
     this.clearRows()
     this.setExtrasVisible(false)
     this.bar.clear()
+    this.scrollBar.clear()
   }
 
   private setExtrasVisible(visible: boolean): void {

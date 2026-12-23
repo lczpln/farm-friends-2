@@ -16,8 +16,6 @@ export const FOREST_MSG = {
   readRanking: 'forest-read-ranking',
   ranking: 'forest-ranking',
 } as const
-/** The sign at the Morro's entrance that shows who planted and who felled (#321). */
-export const FOREST_SIGN_PIECE = 'placa'
 export const FOREST_TAKEN = 'forest-taken'
 export const FOREST_SEED = 'plantTree'
 export interface ForestWork {

@@ -151,9 +151,10 @@ test('online: the mine letter opens the mouth; across the ledge to the village a
   expect(farmErrors).toEqual([])
 })
 
-/** On maps/morro.tmj just past the bridge: a young tree north of the path and the forest sign south of it (#321). */
+/** On maps/morro.tmj: a young tree beside the path past the bridge, and the forest sign before it (#321). */
 const FOREST_TREE = [11.5, 17.5] as const
-const FOREST_SIGN = [10.5, 21.5] as const
+/** The board, not the foot: a tap between the sign's legs is a tap on the grass. */
+const FOREST_SIGN_BOARD = [2.4, 17.3] as const
 
 /** Taps a thing on the Morro and chooses one of its bubbles. */
 async function tapForestThing(page: Page, at: readonly number[], action: string): Promise<void> {
@@ -178,10 +179,11 @@ test('online: the eastern road reaches the hill before its bridge and returns to
   await expectArrival(page, 'Morro de todos', 'morro')
   expect((await page.evaluate(() => window.__ff2world!.position())).u).toBeCloseTo(1.5)
   expect((await walkTo(page, 11.5, 19.5)).u).toBeGreaterThan(10)
-  // The forest sign (#321): fell a young tree beside the path, then read the sign's Cortaram tab.
+  // The forest sign (#321): fell a young tree beside the path, then read the sign's Cortaram tab on the way out.
   await tapForestThing(page, FOREST_TREE, 'chop')
   await page.waitForFunction(() => !window.__ff2world!.forestWorking())
-  await tapForestThing(page, FOREST_SIGN, 'forest-ranking')
+  await walkTo(page, 4.5, 19.5)
+  await tapForestThing(page, FOREST_SIGN_BOARD, 'forest-ranking')
   const opened = await page.waitForFunction(() => window.__ff2world!.forestRanking())
   expect(await opened.jsonValue()).toMatchObject({ tab: 0 })
   const felled = await page.evaluate(() => window.__ff2world!.forestRankingTabOnPage(1)!)
@@ -191,6 +193,8 @@ test('online: the eastern road reaches the hill before its bridge and returns to
     return sheet?.tab === 1 ? sheet : null
   })
   expect((await cut.jsonValue())!.names).toContain('Ipe' + tag)
+  await page.mouse.click(OBSERVER_VIEWPORT.width / 2, 12)
+  await page.waitForFunction(() => !window.__ff2world!.forestRanking())
   await goThroughGate(page, [2.5, 19.5], [0.5, 19.5])
   await sceneIs(page, 'village')
   await expectArrival(page, 'Vila do Sino', 'village')
