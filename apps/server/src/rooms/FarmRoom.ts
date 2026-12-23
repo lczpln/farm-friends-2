@@ -15,7 +15,7 @@ import {
   barnStations,
   type AnimalTheft,
   takeBarnArrivalCalls,
-  roomMachines,
+  roomPlaced,
   type EnterReply,
   FARM_COMMAND,
   isLayoutCommand,
@@ -311,9 +311,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.onMessage(USE_DECORATION, (client, id: unknown) => {
       const seat = client.userData
       const farmer = this.state.farmers.get(client.sessionId)
-      if (!seat || seat.traveled || seat.replaced || !farmer || farmer.area !== MAP_ID.farm || this.state.arrumando)
-        return
-      if (!canTouchDecoration(this.farm.doc.layout, id, farmer, POSITION_SLACK_TILES)) return
+      if (!seat || seat.traveled || seat.replaced || !farmer || this.state.arrumando) return
+      if (!canTouchDecoration(this.farm.doc.layout, id, farmer, POSITION_SLACK_TILES, farmer.area)) return
       const now = this.deps.now()
       if (id !== STOP_DECORATION) {
         if (now - (this.lastDecoration.get(client.sessionId) ?? -Infinity) < TOUCH_DELAY_MS) return
@@ -326,7 +325,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       } else if (!this.lastDecoration.delete(client.sessionId)) return
       const notice: DecorationNotice = { sessionId: client.sessionId, pieceId: id }
       for (const peer of this.clients)
-        if (this.state.farmers.get(peer.sessionId)?.area === MAP_ID.farm) peer.send(USE_DECORATION, notice)
+        if (this.state.farmers.get(peer.sessionId)?.area === farmer.area) peer.send(USE_DECORATION, notice)
     })
     this.onMessage(TRAVEL_MSG.knock, (client, message) => this.knock(client, message))
     this.onMessage(TRAVEL_MSG.enter, (client, message) => this.enterArea(client, message))
@@ -732,7 +731,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
         ? parsed.type === FARM_COMMAND.moer ||
           parsed.type === FARM_COMMAND.prensar ||
           parsed.type === FARM_COMMAND.pegarQueijo
-          ? { ...this.roomMap(farmer.area), pieces: roomMachines(this.world.map, this.farm.doc.layout, farmer.area) }
+          ? { ...this.roomMap(farmer.area), pieces: roomPlaced(this.world.map, this.farm.doc.layout, farmer.area) }
           : this.roomMap(farmer.area)
         : this.map,
       farmer,
