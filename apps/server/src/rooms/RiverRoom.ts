@@ -13,7 +13,7 @@ import {
   RIVER_SPAWN,
   RIVER_SPOT,
   TRAVEL_MSG,
-  VILLAGE_ROOM_MAX_PLAYERS,
+  PLAYER_GROUP_MAX,
   type AppliedCommand,
   type CollisionGrid,
   type CorrectMessage,
@@ -41,7 +41,7 @@ const RiverRoomState = schema({ farmers: t.map(FarmerState) }, 'RiverRoom')
  */
 export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomState>> {
   protected abstract override readonly deps: RiverRoomDeps
-  override maxClients = VILLAGE_ROOM_MAX_PLAYERS
+  override maxClients = PLAYER_GROUP_MAX
   override state = new RiverRoomState()
 
   override onCreate(): void {

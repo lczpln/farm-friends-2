@@ -20,12 +20,10 @@ import type { SmeltPlace, SmeltRefusal } from '../village/smelt'
  * Only then does the client leave one room and join the other.
  */
 
-/** The village's room type; one village for everyone, split into copies of at most VILLAGE_ROOM_MAX_PLAYERS. */
+/** The village's room type; one village for everyone, split into copies of at most PLAYER_GROUP_MAX. */
 export const VILLAGE_ROOM_NAME = 'village'
 /** HTTP route that hands out a seat in a copy of the village with room (the session cookie says who). */
 export const VILLAGE_ROOM_JOIN_PATH = '/api/rooms/village'
-/** Players per village copy, all of them visible (Lucas, 2026-12-07: "se for 30, dá pra ver 30"). */
-export const VILLAGE_ROOM_MAX_PLAYERS = 30
 
 /** Local area changes stay in the farm room. A recovered seat has coordinates but no new spawn. */
 export interface EnterReply {
