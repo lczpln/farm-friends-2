@@ -8,6 +8,7 @@ import { BootScene } from './scenes/BootScene'
 import { FarmScene } from './scenes/FarmScene'
 import { VillageScene } from './scenes/VillageScene'
 import { ForestScene } from './scenes/ForestScene'
+import { RiverScene } from './scenes/RiverScene'
 import { MineScene } from './scenes/MineScene'
 import { TrailScene } from './scenes/TrailScene'
 import { CharacterScene } from './scenes/entry/CharacterScene'
@@ -59,6 +60,7 @@ const game = new Phaser.Game({
     VillageScene,
     MineScene,
     ForestScene,
+    RiverScene,
     TrailScene,
   ],
 })

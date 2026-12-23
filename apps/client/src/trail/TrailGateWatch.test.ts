@@ -27,6 +27,7 @@ describe('gate changes during a walk (#337)', () => {
     watch.friendsChanged({ friends: [friend('Bia')], received: [], sent: [] })
     await read
     expect(bia.kind).toBe(TRAIL_GATE_KIND.friend)
+    expect(bia.look).toEqual(friend('Bia').look)
     expect(changed).toHaveBeenCalledExactlyOnceWith(bia, false, true)
     expect(fetch).toHaveBeenCalledTimes(1)
   })

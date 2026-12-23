@@ -1,4 +1,11 @@
-import { FOREST_ROOM_JOIN_PATH, MAP_ID, VILLAGE_ROOM_JOIN_PATH, isMapId, type OnOtherMapReply } from '@ff2/shared'
+import {
+  FOREST_ROOM_JOIN_PATH,
+  MAP_ID,
+  RIVER_ROOM_JOIN_PATH,
+  VILLAGE_ROOM_JOIN_PATH,
+  isMapId,
+  type OnOtherMapReply,
+} from '@ff2/shared'
 import { fromNodeHeaders } from 'better-auth/node'
 import type { FastifyInstance } from 'fastify'
 import type { AccountService } from '../account/AccountService'
@@ -17,13 +24,14 @@ export interface VillageRoomRouteDeps {
 }
 
 /**
- * Hands out a seat in a copy of Vila do Sino. Only for a player whose doc says they are in the village (they came
+ * Hands out a seat in a copy of Vila do Sino, the Morro or the Rio da estrada (#275). Only for a player whose doc says they are in the village (they came
  * through the farm gate, or left the game there); anyone else is told which map they are on.
  */
 export function registerVillageRoomRoute(app: FastifyInstance, deps: VillageRoomRouteDeps): void {
   for (const [path, target] of [
     [VILLAGE_ROOM_JOIN_PATH, MAP_ID.village],
     [FOREST_ROOM_JOIN_PATH, MAP_ID.morro],
+    [RIVER_ROOM_JOIN_PATH, MAP_ID.river],
   ] as const)
     app.post(path, async (request, reply) => {
       if (refuseStaleClient(request, reply)) return reply
@@ -38,6 +46,7 @@ export function registerVillageRoomRoute(app: FastifyInstance, deps: VillageRoom
       }
       const profile = await deps.accounts.getProfile(playerId)
       const auth = { playerId, name: profile.characterName ?? '' }
+      if (target === MAP_ID.river) return deps.rooms.seatOnRiver(auth)
       return target === MAP_ID.village ? deps.rooms.seatInVillage(auth) : deps.rooms.seatInForest(auth)
     })
 }

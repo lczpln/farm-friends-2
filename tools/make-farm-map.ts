@@ -34,6 +34,9 @@ import {
   type FarmMapFile,
   type Ground,
   TRAIL_MAP,
+  BRIDGE_ZONE_KIND,
+  RIVER_DOOR,
+  RIVER_SPAWN,
 } from '@ff2/shared'
 import {
   cellNoise,
@@ -46,6 +49,7 @@ import {
   type CellRect,
   type Placed,
 } from './lib/tiledMapWriter'
+import { writeRiverMap } from './lib/riverMap'
 
 const MAP_SIZE_TILES = 36
 /**
@@ -85,7 +89,7 @@ const STREAM_LINE: readonly (readonly [number, number, number])[] = [
  * garden and the path; the farm swaps each to the doc's level. The fallen doghouse beside the farmhouse (the first
  * repair, Lucas 2026-12-18: mending it brings the dog), the bica along the garden's back edge (its channel grows along
  * u), the estufa south of the field road, the rest round the yard and east, clear of the rio farm's stream too. The
- * bridge is not on the map yet (Lucas 2026-12-18): #275 places it with the Rio da estrada it leads to.
+ * bridge stands apart (addBridgeHead, #275).
  */
 const BROKEN_PIECES: readonly Placed[] = [
   ['casinha-cachorro_quebrada', 8.6, 14.8],
@@ -511,6 +515,25 @@ const FINDS: Record<FarmMapFile, Placed[]> = {
 }
 
 /**
+ * The bridge to the Rio da estrada (#275; Lucas 2026-12-23: it leaves by the top, so every farm meets at the one river
+ * up there): only its first half stands on the farm, cut flush by the back-right edge, on lawn that is open in every
+ * variant. It stays a ruin, its deck blocked, until Tio Cedinho repairs it (#272); the door at the edge leads to the
+ * river. The cells beside the deck are its rails.
+ */
+const BRIDGE_DECK: CellRect = { u0: 16, v0: 0, u1: 16, v1: 1 }
+const BRIDGE_FOOT = [16.5, 1] as const
+const FROM_RIVER_TILE = [16.5, 2.6] as const
+
+function addBridgeHead(map: TiledMapWriter): void {
+  map.addPieces([['ponte_ruina', BRIDGE_FOOT[0], BRIDGE_FOOT[1]]])
+  map.addZone('ponte', BRIDGE_ZONE_KIND, BRIDGE_DECK)
+  for (const du of [-1, 1]) map.addCollision({ ...BRIDGE_DECK, u0: BRIDGE_DECK.u0 + du, u1: BRIDGE_DECK.u1 + du })
+  const end = { ...BRIDGE_DECK, v1: BRIDGE_DECK.v0 }
+  map.addDoor(RIVER_DOOR, end, MAP_ID.river, RIVER_SPAWN.fromFarm)
+  map.addSpawn(RIVER_SPAWN.farmFromRiver, FROM_RIVER_TILE[0], FROM_RIVER_TILE[1])
+}
+
+/**
  * Writes one farm map. Piece ids are kept: the doc keys wild things by them, so a piece standing today keeps its place
  * in the list and new pieces (the repairs') go last.
  */
@@ -562,6 +585,7 @@ function writeMap(file: FarmMapFile, water: readonly [number, number][]): void {
     ['termometro', 10.55, 11.25],
     ['estacao', 18.15, 12.75],
   ])
+  addBridgeHead(map)
   map.write(`${file}.tmj`)
 }
 
@@ -574,6 +598,7 @@ if (
   writeMap(FARM_MAP_FILE.river, streamCells())
   writeMap(FARM_MAP_FILE.mountain, [])
   writeMap(FARM_MAP_FILE.forest, [])
+  writeRiverMap()
 }
 if (process.argv.includes('--farms-only')) process.exit(0)
 

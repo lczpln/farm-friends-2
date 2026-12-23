@@ -15,6 +15,7 @@ import { FigureShadow } from '../entities/FigureShadow'
 import { Paperdoll, type DollPoint } from '../entities/Paperdoll'
 import { placeWhole } from '../ui/entryText'
 import { ensurePixelTexture } from '../ui/kit/pixelTexture'
+import type { GroundRise } from '../world/bridgeDeck'
 import { depthOfFoot } from '../world/depth'
 import type { FigureComings } from './FigureComings'
 import { parseLook } from './parseLook'
@@ -113,6 +114,7 @@ export class RemoteFigure {
     abovePreview = false,
     gesture?: CharacterCycle | TheftGesture,
     interior?: { scale: number; depth: number },
+    groundRise?: GroundRise,
   ): void {
     const at = now - REMOTE_DELAY_MS
     const samples = this.samples
@@ -150,13 +152,14 @@ export class RemoteFigure {
       this.world.y *= interior.scale
       sprite.setScale(interior.scale)
     }
-    sprite.setPosition(this.world.x, this.world.y)
+    const footY = this.world.y - (interior ? 0 : Math.round(groundRise?.(x, y) ?? 0))
+    sprite.setPosition(this.world.x, footY)
     const depth = interior
       ? interior.depth + floorY
       : (abovePreview ? DEPTH.farmerGhost : 0) + depthOfFoot(this.world.y)
     if (sprite.depth !== depth) sprite.setDepth(depth)
     this.shadow.follow()
-    this.placeName(this.world.x, this.world.y)
+    this.placeName(this.world.x, footY)
   }
 
   decorate(pose: CharacterCycle | undefined, at?: { x: number; y: number; depth: number }) {
@@ -339,6 +342,8 @@ export class RemoteFarmers {
   private readonly present = new Set<string>()
   /** Set once the room's first state is drawn: who stood there then just stands, later ones come and go with a feel. */
   private seeded = false
+  /** How high the ground they walk on is drawn (the bridge's deck, #275). */
+  groundRise: GroundRise | undefined
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -364,7 +369,7 @@ export class RemoteFarmers {
         if (this.seeded) this.comings?.arrive(farmer)
       } else farmer.take(view, now)
       const gesture = view.moving ? undefined : this.theftOf?.(sessionId)
-      farmer.draw(now, view.moving, abovePreview, gesture, interior)
+      farmer.draw(now, view.moving, abovePreview, gesture, interior, this.groundRise)
     })
     for (const [sessionId, farmer] of this.farmers) {
       if (this.present.has(sessionId)) continue

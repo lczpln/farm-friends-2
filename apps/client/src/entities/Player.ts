@@ -15,6 +15,7 @@ import { CHARACTER_CYCLE, WALK_CYCLE_FRAMES, type CharacterCycle, type Character
 import type { TheftGesture } from '../constants/theft'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { PathWalker } from '../movement/PathWalker'
+import type { GroundRise } from '../world/bridgeDeck'
 import { depthOfFoot } from '../world/depth'
 import { FigureShadow } from './FigureShadow'
 import { heldToolsKey, withHeldTools } from './heldTools'
@@ -50,6 +51,8 @@ export class Player {
   private readonly direction = vec2()
   /** How high a hop has lifted the farmer off the ground (world px); his shadows stay on the ground. */
   private lift = 0
+  /** How high the ground he walks on is drawn (the bridge's deck, #275); his shadows stand on it too. */
+  groundRise: GroundRise | undefined
   /** Leaping out with the garden fence (#314): no walking until they land. */
   private leaping = false
   private leap: Phaser.Tweens.TweenChain | undefined
@@ -331,10 +334,11 @@ export class Player {
   }
 
   private placeSprite(): void {
-    this.sprite.setPosition(this.world.x * this.areaScale, this.world.y * this.areaScale - Math.round(this.lift))
+    const rise = Math.round(this.groundRise?.(this.position.x, this.position.y) ?? 0)
+    this.sprite.setPosition(this.world.x * this.areaScale, this.world.y * this.areaScale - rise - Math.round(this.lift))
     const depth = this.raisedDepth ?? depthOfFoot(this.world.y)
     // Phaser queues a scene sort even when setDepth writes the same value.
     if (this.sprite.depth !== depth) this.sprite.setDepth(depth)
-    this.shadow.follow(this.world.y)
+    this.shadow.follow(this.world.y - rise)
   }
 }
