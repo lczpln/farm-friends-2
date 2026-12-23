@@ -1,8 +1,8 @@
 /** "Pesca": the fish, rods, spots and baits, from the fishing catalogue. */
 import { SECTION } from '../constants'
 import { el, icon } from '../dom'
-import { number, percent, reis } from '../format'
-import { baitRows, fishRows, fishingFacts, rodRows, spotRows } from '../model/fishing'
+import { listed, number, percent, reis } from '../format'
+import { baitRows, fishRows, fishingFacts, nightFish, rodRows, spotRows } from '../model/fishing'
 import { FISHING, SECTION_TEXT } from '../texts'
 import { bullets, heading3, note, paper, table, wikiSection } from './section'
 
@@ -18,7 +18,12 @@ export function fishingSection(): HTMLElement {
     FISHING.size(row.sizeMin, row.sizeMax),
     reis(row.price),
     row.spots.join(', '),
-    [row.rarity, row.piracema ? FISHING.piracemaTag : '', row.exotic ? FISHING.exoticTag : '']
+    [
+      row.rarity,
+      row.piracema ? FISHING.piracemaTag : '',
+      row.exotic ? FISHING.exoticTag : '',
+      row.nightOnly ? FISHING.nightTag : '',
+    ]
       .filter(Boolean)
       .join(', '),
   ])
@@ -30,7 +35,7 @@ export function fishingSection(): HTMLElement {
   const spots = spotRows().map((spot) => [spot.name, number(spot.level), FISHING.spotWhere[spot.id] ?? ''])
   const baits = baitRows().map((bait) => [
     named(bait.icon, bait.name),
-    bait.level === undefined ? FISHING.notSold : number(bait.level),
+    number(bait.level ?? 1),
     bait.attracts.length === 0 ? FISHING.worm(percent(1 - facts.wormWaitShare)) : bait.attracts.join(', '),
     bait.price ? reis(bait.price) : '—',
   ])
@@ -39,25 +44,33 @@ export function fishingSection(): HTMLElement {
     SECTION_TEXT.pesca.title,
     SECTION_TEXT.pesca.icon,
     paper(
-      heading3(SECTION_TEXT.pesca.title, SECTION_TEXT.pesca.icon),
-      note(SECTION_TEXT.pesca.intro),
+      heading3(FISHING.howTitle, 'fisgada'),
       bullets([
+        FISHING.how.cast,
+        FISHING.how.fight,
+        FISHING.how.feint,
         FISHING.facts.cast(facts.castEnergy),
         FISHING.facts.first(facts.firstCatchEnergy),
         FISHING.facts.rods,
         FISHING.facts.stars,
+        FISHING.how.night(listed(nightFish())),
+        FISHING.how.album,
         FISHING.facts.piracema(FISHING.month(startDay, startMonth), FISHING.month(endDay, endMonth)),
         FISHING.rain(percent(1 - facts.rainBiteShare)),
       ]),
+      heading3(FISHING.fishTitle, SECTION_TEXT.pesca.icon),
+      note(SECTION_TEXT.pesca.intro),
       table(FISHING.fishHead, fish, { compact: true }),
     ),
     paper(
       heading3(FISHING.spotsTitle, 'mapa'),
       table(FISHING.spotsHead, spots, { stack: true }),
-      heading3(FISHING.rodsTitle),
+      note(FISHING.spotFriend),
+      heading3(FISHING.rodsTitle, 'ferramenta-vara'),
       note(FISHING.shop(facts.can)),
       table(FISHING.rodsHead, rods),
-      heading3(FISHING.baitsTitle),
+      heading3(FISHING.baitsTitle, 'lata-minhoca'),
+      note(FISHING.bait),
       table(FISHING.baitsHead, baits, { stack: true }),
     ),
   )

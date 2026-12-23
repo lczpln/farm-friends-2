@@ -17,7 +17,7 @@ test(
 
     const drawer = page.getByRole('dialog', { name: 'Wiki' })
     const wiki = drawer.frameLocator('iframe')
-    await expect(wiki.locator('#niveis')).toBeVisible()
+    await expect(wiki.locator('#comeco')).toBeVisible()
     // Nothing in it leads to the site or to a second game.
     await expect(wiki.locator('a[href="/"]:visible, [data-jogar]:visible')).toHaveCount(0)
 
@@ -35,7 +35,7 @@ test(
     await expect(drawer).toHaveCount(0)
     await tapMenu('medal')
     await tapMenu('wikiRow')
-    await expect(wiki.locator('#niveis')).toBeVisible()
+    await expect(wiki.locator('#comeco')).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(drawer).toHaveCount(0)
     expect(errors).toEqual([])

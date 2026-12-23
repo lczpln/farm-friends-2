@@ -279,6 +279,17 @@ body:not(.buscando) .wk-secao:not(.active) {
 .wk-papel div:first-child > h3:first-child {
   margin-top: 0;
 }
+.wk-passos {
+  list-style: decimal;
+}
+.wk-pontos + .wk-rolar {
+  margin-top: 14px;
+}
+.wk-materiais {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
 .wk-pontos {
   padding-inline-start: 1.35em;
 }
@@ -603,4 +614,10 @@ tbody tr:hover {
   :is(#mina, #ferramentas) table[class=''] th {
     font-size: 12px;
   }
+}
+
+/* While searching only the answers show: no introduction or sorting before them. */
+body.buscando .wk-papel:not([data-grupo]):not([data-item]),
+body.buscando .wk-papel > p {
+  display: none;
 }

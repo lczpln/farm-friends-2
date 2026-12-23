@@ -6,7 +6,6 @@ import {
   REPAIRS_SOON,
   REPAIR_IDS,
   FISHING_SHOP,
-  SPOTS,
   FORGE_TOOLS,
   AREA_TOOLS,
   WORK_AREA_SHAPES,
@@ -16,7 +15,6 @@ import {
   THEFT,
   CROPS,
   DECORATION,
-  FISH,
   FORGE_UPGRADES,
   GOAT_NIVEL,
   GARDEN_STEPS,
@@ -29,11 +27,14 @@ import { carpentryPieces } from './model/decorations'
 import { repairRows } from './model/repairs'
 import { CARPENTRY, AREA_SHAPE, AREA_TOOL_LABEL, UNLOCK, toolWithTier } from './texts'
 import { FIRST_LEVEL, LAST_LEVEL, XP_LAST_LEVEL } from './constants'
-import { baitRows, fishRows, rodRows } from './model/fishing'
+import { OPEN_FISH, OPEN_SPOTS, baitRows, fishRows, rodRows } from './model/fishing'
 import { cropCards, sortCrops } from './model/crops'
 import { levelRows } from './model/levels'
 import { timeline, unlocksAt } from './model/timeline'
-import { matchesWords, normalize, words } from './search'
+import { buildIndex, searchIndex } from './searchIndex'
+import { SYNONYMS } from './searchWords'
+import { buildRows, machineRows } from './model/buildings'
+import { BUILDINGS } from './guideTexts'
 
 const WIKI_DIR = import.meta.dirname
 
@@ -69,8 +70,8 @@ describe('the wiki never types a game number', () => {
   })
 })
 
-it('keeps game figures out of the wiki copy, including quoted labels', () => {
-  const text = readFileSync(join(WIKI_DIR, 'texts.ts'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+it.each(['texts.ts', 'guideTexts.ts'])('keeps game figures out of the wiki copy in %s, quoted labels too', (file) => {
+  const text = readFileSync(join(WIKI_DIR, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
   const literals = [...text.matchAll(/'([^'\n]*)'|`([^`]*)`/g)].map((match) =>
     (match[1] ?? match[2] ?? '').replace(/\$\{[^}]+\}/g, ''),
   )
@@ -146,7 +147,9 @@ describe('timeline', () => {
       )
     }
     for (const offer of FISHING_SHOP) add(offer.nivel, offer.name)
-    for (const spot of SPOTS) add(spot.level, UNLOCK.spot(spot.name))
+    for (const build of buildRows()) add(build.nivel, UNLOCK.build(BUILDINGS.name[build.id]))
+    for (const machine of machineRows()) add(machine.nivel, UNLOCK.recipe(machine.name))
+    for (const spot of OPEN_SPOTS) add(spot.level, UNLOCK.spot(spot.name))
     add(MINE_OPEN_LEVEL, UNLOCK.mine)
     add(THEFT.minLevel, UNLOCK.theft)
     add(COW_NIVEL, UNLOCK.cow)
@@ -197,12 +200,12 @@ describe('fishing and animals', () => {
         )
     }
     expect(rods.some((rod) => rod.itemId === 'ferramenta-vara-ouro')).toBe(false)
-    expect(baits.find((bait) => bait.icon === 'isca-fruta')?.level).toBeUndefined()
   })
-  it('lists every fish of the catalogue with its price', () => {
+  it('lists every fish a player can reach with its price, and never the boat that is not in the game', () => {
+    expect(OPEN_SPOTS.some((spot) => spot.id === 'barco')).toBe(false)
     const rows = fishRows()
-    expect(rows.map((row) => row.id)).toEqual(FISH.map((fish) => fish.id))
-    for (const row of rows) expect(row.price).toBe(FISH.find((fish) => fish.id === row.id)?.price)
+    expect(rows.map((row) => row.id)).toEqual(OPEN_FISH.map((fish) => fish.id))
+    for (const row of rows) expect(row.price).toBe(OPEN_FISH.find((fish) => fish.id === row.id)?.price)
   })
   it('puts the cow and the goat on the timeline', () => {
     expect(unlocksAt(COW_NIVEL).some((unlock) => unlock.icon === 'leite')).toBe(true)
@@ -210,17 +213,58 @@ describe('fishing and animals', () => {
   })
 })
 
-describe('search', () => {
-  it('ignores accents and case', () => {
-    expect(matchesWords(normalize('Peixe Traíra'), words('traira'))).toBe(true)
-    expect(matchesWords(normalize('Nível 22'), words('nivel 22'))).toBe(true)
-    expect(matchesWords(normalize('Nível 22'), words('nivel 23'))).toBe(false)
-    expect(matchesWords(normalize('Nível 22'), words('nivel 2'))).toBe(false)
-    expect(matchesWords(normalize('Nível 38 · 22.000 réis'), words('nivel 22'))).toBe(false)
+describe('smart search', () => {
+  const entries = [
+    { title: 'Vila Vender', text: 'Ponha a colheita no caixote e venda tudo' },
+    { title: 'Culturas', text: 'nivel 4 Cenoura Semente 22 réis' },
+    { title: 'Níveis', text: 'Nível 22 Semente de melancia' },
+    { title: 'Galinheiro', text: 'Cada galinha come uma porção de ração' },
+    { title: 'Clima', text: 'Chuva rega os canteiros' },
+    { title: 'Roubo', text: 'Só dá para roubar de amigos' },
+  ]
+  const index = buildIndex(entries)
+  const best = (query: string): string | undefined => {
+    const ranked = [...searchIndex(index, query).scores].sort((a, b) => b[1] - a[1])
+    return ranked[0] && entries[ranked[0][0]]!.title
+  }
+
+  it.each([
+    ['CENOURAS', 'Culturas'],
+    ['como eu faço pra ganhar dinheiro?', 'Vila Vender'],
+    ['o que as galinhas comem', 'Galinheiro'],
+    ['ladrão', 'Roubo'],
+    ['level 22', 'Níveis'],
+  ])('answers "%s" with %s first', (query, title) => expect(best(query)).toBe(title))
+
+  it.each([
+    ['cenora', 'Culturas', 'cenoura'],
+    ['xuva', 'Clima', 'chuva'],
+    ['galinhiero', 'Galinheiro', 'galinheiro'],
+  ])('forgives the typing mistake in "%s" and says what it looked for', (query, title, corrected) => {
+    expect(best(query)).toBe(title)
+    expect(searchIndex(index, query).corrected).toBe(corrected)
   })
-  it('needs every word', () => {
-    expect(matchesWords('semente de milho', words('milho trigo'))).toBe(false)
-    expect(words('   ')).toEqual([])
+
+  it('keeps a level and its number together, apart from prices', () => {
+    expect([...searchIndex(index, 'nivel 22').scores.keys()]).toEqual([2])
+    expect(searchIndex(index, 'nivel 2').scores.size).toBe(0)
+  })
+
+  it('needs everything that was asked, or shows the closest and says so', () => {
+    expect(searchIndex(index, 'semente cenoura')).toMatchObject({ closest: false })
+    expect(searchIndex(index, 'semente cenoura').scores.size).toBe(1)
+    expect(searchIndex(index, 'cenoura helicoptero')).toMatchObject({ closest: true })
+  })
+
+  it('answers nothing to an empty search or to a word that is nowhere', () => {
+    expect(searchIndex(index, '   ').scores.size).toBe(0)
+    expect(searchIndex(index, 'helicoptero').scores.size).toBe(0)
+  })
+
+  it('writes the synonyms the way words are compared', () => {
+    for (const word of [...Object.keys(SYNONYMS), ...Object.values(SYNONYMS).flat()]) {
+      expect(word).toMatch(/^[a-z]+$/)
+    }
   })
 })
 

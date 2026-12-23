@@ -49,6 +49,21 @@ export const bullets = (items: readonly Child[], search?: string): HTMLUListElem
     ...items.map((item) => el('li', { [SEARCH_ATTR.item]: '', [SEARCH_ATTR.extra]: search }, item)),
   )
 
+/** Numbered lines, for what is done in order. */
+export const steps = (items: readonly Child[], search?: string): HTMLOListElement =>
+  el(
+    'ol',
+    { class: 'wk-pontos wk-passos' },
+    ...items.map((item) => el('li', { [SEARCH_ATTR.item]: '', [SEARCH_ATTR.extra]: search }, item)),
+  )
+
+/** A link to another subject of the wiki. */
+export const sectionLink = (id: SectionId, title: string): HTMLAnchorElement => el('a', { href: `#${id}` }, title)
+
+/** "Veja mais em Clima.": a sentence that ends in a link to another subject. */
+export const seeAlso = (lead: string, id: SectionId, title: string): HTMLSpanElement =>
+  el('span', {}, lead, sectionLink(id, title), '.')
+
 export const note = (text: string): HTMLParagraphElement => el('p', { class: 'wk-nota' }, text)
 
 export interface TableOptions {

@@ -1,12 +1,13 @@
-/** "Galinheiro e celeiro": the animals' rules that exist today (the buildings' own prices wait for their systems). */
+/** "Galinheiro e celeiro": the animals, what they eat and what they give. */
 import { SECTION } from '../constants'
 import { el, icon } from '../dom'
-import { multiplier, number, reis } from '../format'
+import { listed, number, reis, times } from '../format'
 import { barnAnimalRows, barnFacts, coopFacts } from '../model/animals'
+import { GUIDE_SECTION } from '../guideTexts'
 import { ANIMALS, SECTION_TEXT } from '../texts'
-import { bullets, heading3, note, paper, table, wikiSection } from './section'
+import { bullets, heading3, note, paper, seeAlso, table, wikiSection } from './section'
 
-const list = (values: readonly number[]): string => values.map((value) => number(value)).join(', ')
+const list = (values: readonly number[]): string => listed(values.map((value) => number(value)))
 
 export function animalsSection(): HTMLElement {
   const coop = coopFacts
@@ -32,7 +33,8 @@ export function animalsSection(): HTMLElement {
         ANIMALS.silo(coop.silo),
         ANIMALS.meal(coop.portionsPerMeal),
         ANIMALS.egg(reis(coop.eggPrice), coop.eggsPerNest),
-        ANIMALS.streak(list(coop.streakSteps)),
+        ANIMALS.streak(list(coop.streakSteps.slice(1))),
+        seeAlso(ANIMALS.buildLink, SECTION.buildings, GUIDE_SECTION.construcoes.title),
       ]),
     ),
     paper(
@@ -40,7 +42,7 @@ export function animalsSection(): HTMLElement {
       bullets([
         ANIMALS.barnSizes(list(barn.sizes)),
         ANIMALS.milking(barn.milkPerMilking),
-        ANIMALS.cheese(multiplier(barn.cheeseFactor)),
+        ANIMALS.cheese(times(barn.cheeseFactor)),
       ]),
       table(ANIMALS.barnHead, animals, { stack: true }),
     ),

@@ -1,5 +1,6 @@
 /** Selling, orders, gifts, donations, the village and the bag, read from the village and economy rules. */
 import {
+  dailyCrateCandidates,
   DONATION_AMOUNTS,
   GIFT,
   GOLDEN_BOOK,
@@ -10,21 +11,18 @@ import {
   REPUTATION_PERKS,
   REPUTATION_POINTS,
   REPUTATION_TITLE,
+  SECOND_MS,
   SEED_CRATE,
   STALL_PRICE_RATIO,
-  STARTER_SEEDS,
-  STARTING_REIS,
   VILLAGE_CLOSE_MINUTE,
   VILLAGE_GOALS,
   VILLAGE_NPCS,
   VILLAGE_OPEN_MINUTE,
-  WALK_SPEED_TILES_PER_SECOND,
-  CROPS,
   HOUR_MS,
   MINUTE_MS,
-  SECOND_MS,
   type VillageNpcId,
 } from '@ff2/shared'
+import { FIRST_LEVEL, LAST_LEVEL } from '../constants'
 
 const MINUTES_PER_HOUR = HOUR_MS / MINUTE_MS
 
@@ -48,17 +46,15 @@ export const villageFacts = {
   goals: VILLAGE_GOALS,
   goldenBook: GOLDEN_BOOK,
   crate: SEED_CRATE,
-  startReis: STARTING_REIS,
-  walkSpeed: WALK_SPEED_TILES_PER_SECOND,
   bag: INVENTORY,
 } as const
 
-/** The starting seeds as [crop name, quantity]. */
-export const starterSeeds = (): { name: string; qty: number }[] =>
-  Object.entries(STARTER_SEEDS).map(([seedId, qty]) => ({
-    name: CROPS.find((crop) => crop.seedId === seedId)?.name ?? seedId,
-    qty,
-  }))
+/** The first Nível at which an order for wood, stone or fish also gives a rare seed. */
+export function rareSeedLevel(): number {
+  let level = FIRST_LEVEL
+  while (dailyCrateCandidates(level).length === 0 && level < LAST_LEVEL) level++
+  return level
+}
 
 export const npcRows = (): { id: VillageNpcId; name: string }[] =>
   (Object.keys(VILLAGE_NPCS) as VillageNpcId[]).map((id) => ({ id, name: VILLAGE_NPCS[id].name }))

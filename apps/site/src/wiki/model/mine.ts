@@ -3,7 +3,6 @@ import {
   MINE_CART_STOPS,
   MINE_ENERGY_PER_HIT,
   MINE_FLOORS,
-  MINE_FLOORS_PER_BAND,
   MINE_FLOOR_PLAYERS,
   MINE_HITS,
   MINE_OPEN_LEVEL,
@@ -19,6 +18,7 @@ import {
   oreOdds,
   type MineOre,
 } from '@ff2/shared'
+import { MINE } from '../texts'
 
 export interface OreRow {
   ore: MineOre
@@ -33,7 +33,7 @@ export interface OreRow {
 export function oreRows(): OreRow[] {
   return MINE_ORES.map((ore) => ({
     ore,
-    itemName: ORE_ITEM_NAMES[itemOfOre(ore)] ?? ore,
+    itemName: ORE_ITEM_NAMES[itemOfOre(ore)] ?? MINE.plainRock,
     size: MINE_ROCK_SIZE[ore],
     hits: MINE_HITS[MINE_ROCK_SIZE[ore]],
     yield: MINE_YIELD[ore],
@@ -49,7 +49,6 @@ export function floorOdds(): { floor: number; odds: Readonly<Record<MineOre, num
 export const mineFacts = {
   openLevel: MINE_OPEN_LEVEL,
   floors: MINE_FLOORS,
-  floorsPerBand: MINE_FLOORS_PER_BAND,
   cartStops: MINE_CART_STOPS,
   rocks: MINE_ROCKS_PER_FLOOR,
   hits: MINE_HITS,
