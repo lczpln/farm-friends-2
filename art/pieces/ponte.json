@@ -1,7 +1,7 @@
 {
  "id": "ponte",
  "label": "Ponte de tábuas",
- "note": "The farm's footbridge, Tio Cedinho's fishing repair (Blender, art/models/ponte.py): an arched plank deck with rails, spanning along x; the water is the map's. Ruina (gaps, broken rail, fallen post) and Restaurada.",
+ "note": "The footbridge to the Rio da estrada, Tio Cedinho's fishing repair (Blender, art/models/ponte.py), cut in two by the maps' edges: Restaurada and Ruina are the farm's half, leaving by its back edge; Chegada is the river's half, coming in by its front edge. Spans along z. Inteira is another, whole bridge along x, over the stream of the Morro de todos (art/models/ponte-inteira.py).",
  "glb": {
   "file": "models/ponte.glb",
   "unit": 2,
@@ -15,6 +15,16 @@
   "Ruina": {
    "glb": {
     "file": "models/ponte-ruina.glb"
+   }
+  },
+  "Chegada": {
+   "glb": {
+    "file": "models/ponte-chegada.glb"
+   }
+  },
+  "Inteira": {
+   "glb": {
+    "file": "models/ponte-inteira.glb"
    }
   }
  },
@@ -30,6 +40,20 @@
    "material": "@madeira-escura",
    "values": {
     "brightness": -0.2
+   }
+  },
+  "molhado": {
+   "material": "plain",
+   "outline": false,
+   "values": {
+    "color": "@agua-2"
+   }
+  },
+  "marola": {
+   "material": "plain",
+   "outline": false,
+   "values": {
+    "color": "@agua-brilho"
    }
   },
   "corrimao": {
@@ -63,6 +87,12 @@
    "material": "@hera",
    "values": {
     "brightness": 0.1
+   }
+  },
+  "lajes": {
+   "material": "pedra-base",
+   "values": {
+    "brightness": 0.05
    }
   }
  }

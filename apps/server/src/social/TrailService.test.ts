@@ -67,6 +67,21 @@ describe('the trail route (#337, part 2)', () => {
     expect(reply?.gates.every((gate) => gate.biome === 'campo')).toBe(true)
   })
 
+  it("carries a friend's own look for their plaque, and nobody else's", async () => {
+    await farmer('me', 0)
+    const amiga = await farmer('amiga', -0.5)
+    amiga.look = { ...amiga.look, wearing: [{ item: 'cabelo-longo' }] }
+    await farmer('perto', 0.3)
+    await befriend('me', 'amiga')
+
+    const reply = await trail.trailOf('me')
+    expect(reply?.gates.map((gate) => [gate.owner, gate.look])).toEqual([
+      ['amiga', amiga.look],
+      ['me', undefined],
+      ['perto', undefined],
+    ])
+  })
+
   it('tells which friends are playing now, never a suggested neighbour', async () => {
     await farmer('me', 0)
     await farmer('amiga', -0.5)

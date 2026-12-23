@@ -8,44 +8,75 @@ export const TRAIL_NAME = 'Trilha'
 /** Re-entering a gate's reach cannot trigger repeated trail reads while a farmer paces beside it. */
 export const GATE_CHECK_GAP_MS = 10_000
 export const GATE_CLOSED = {
-  /** Multiplied by the warm paper texture to give a neutral grey. */
-  paper: 0xa5c5f2,
-  tail: 0xa2a2a2,
-  tag: (owner: string) => `${owner} saiu`,
+  /** Multiplied by the warm wood to give a neutral grey. */
+  wood: 0x9fb4d0,
+  icon: 'cadeado',
   notice: (owner: string) => `A porteira de ${owner} está fechada.`,
 } as const
 
 /**
- * The farm name over each neighbour's gate on the trail, a living paper tag (Lucas 2026-12-18, "papel vivo"): it springs
- * up as the farmer comes near and folds away as they leave; a friend's wears a heart (and a green dot while they play),
- * a suggested neighbour's is paler with a "+" (only a friend request there). Only the player's own gate has the
- * FAZENDA sign, so the tags never name it.
+ * The wooden plaque over each neighbour's gate on the trail (#639, Lucas 2026-12-22, option 2): the farm's name on dark
+ * planks, the owner's on a light plate clipped under them, a medallion on the left end (a friend's own head, with a green
+ * dot while they play; a "+" for a suggested neighbour, only a friend request there; a padlock once closed) and a sprig
+ * of the farm's biome behind the top right corner. It springs up as the farmer comes near and folds away as they leave.
+ * Only the player's own gate has the FAZENDA sign, so the plaques never name it.
  */
 export const GATE_TAG = {
-  /** Paper around the letters, as a villager's tag (`NPC_TAG`). */
-  padX: 4,
-  padY: 3,
-  /** The farm's name, a fibre rule, then the owner's name: the space around the rule and its height. */
-  lineGap: atDensity(1),
-  ruleHeight: atDensity(1),
-  /** The tag's tail tip stands this far over the top of its gate's mailbox (critic r1: close, tied to the gate). */
+  /** Wood left and right of the letters, from the medallion's rim and to the plank's end. */
+  padX: atDensity(4),
+  /** The frame each cut end of the plank and the plate keeps (`CutPaper`). */
+  plankCorner: atDensity(6),
+  plateCorner: atDensity(4),
+  platePadX: atDensity(8),
+  /** The plate laps over the plank's foot by this much, held by two metal clips this far in from its ends. */
+  plateLap: atDensity(2),
+  clip: { inset: atDensity(4), width: atDensity(2), height: atDensity(5), light: 0xc9ccd2, dark: 0x6d7078 },
+  /** The disc a head, "+" or padlock sits on, inside the medallion's wooden ring. */
+  medallionRing: atDensity(3),
+  medallionDisc: { key: 'porteira-medalhao-fundo', line: atDensity(1), colours: { ring: 0x30140f, fill: 0xe8d6ae } },
+  /** A friend's head fills the disc inside its line. */
+  headKeyPrefix: 'porteira-cabeca:',
+  headRadius: atDensity(8),
+  /** Until a head is painted, or when it cannot be: nobody's face, never the player's. */
+  fallbackIcon: 'amigos',
+  /** The sprig stands behind the plank: its middle this far in from the right end and over the plank's top. */
+  sprig: { in: atDensity(10), up: atDensity(4) },
+  /** The plaque's tail tip stands this far over the top of its gate's mailbox (critic r1: close, tied to the gate). */
   overMailboxPx: atDensity(7),
-  /** Without a mailbox (never on a built trail), the tag's foot this far over the gate's middle on the ground. */
+  /** Without a mailbox (never on a built trail), the plaque's foot this far over the gate's middle on the ground. */
   liftPx: atDensity(42),
-  /** The paper's tail pointing down at the mailbox: half its width and its height. */
+  /** The plate's tail pointing down at the mailbox: half its width and its height. */
   tailHalf: atDensity(3),
   tailHeight: atDensity(3),
-  /** A dark ring round the paper, as the rest of the paper family wears over dark crowns (critic r1). */
+  tailColour: 0xf79a60,
   rimPx: atDensity(1),
-  /** The tag always stays whole on screen: this far inside the screen's edge (screen px, critic r1: never cut). */
+  /** The plaque always stays whole on screen: this far inside the screen's edge (screen px, critic r1: never cut). */
   screenMarginPx: 8,
-  /** Two tags never overlap: the later one stacks this far above the one it would touch. */
+  /** Two plaques never overlap: the later one stacks this far above the one it would touch. */
   stackGapPx: atDensity(3),
-  /** Longer farm names are cut at a word to this many letters (names go up to 24), so a tag never spans the lane. */
+  /** Longer names are cut at a word to this many letters (names go up to 24), so a plaque never spans the lane. */
   maxChars: 16,
-  /** Springs up within this many tiles of the farmer, folds away beyond `hideTiles`. */
-  showTiles: 6,
-  hideTiles: 9,
+  /**
+   * Springs up within this many tiles of the farmer in view, folds away beyond `hideTiles` (#520: read before arriving; the gap
+   * between the two keeps it from flickering when the farmer turns at the edge). Gates stand 6 tiles apart.
+   */
+  showTiles: 7,
+  hideTiles: 8.5,
+  /**
+   * It also springs up wherever the farmer is once the camera looks at its gate (Lucas 2026-12-23): the mailbox at least
+   * `showInsetPx` screen px inside the view, until it is nearer the edge than `hideInsetPx`. Wide enough that a phone
+   * dragged along the lane shows two plaques, not three.
+   */
+  sight: { showInsetPx: atDensity(24), hideInsetPx: atDensity(8) },
+  /** A friend's head is painted from this far from what the camera looks at, so it is there when the plaque springs up. */
+  portraitTiles: 12,
+  /**
+   * Zoomed out the plaques keep their size on the screen, as the home pin does (critic r1: shrunk letters lose their
+   * strokes); below this zoom the gates are too close together for two, so only the nearest one's shows.
+   */
+  oneAtATimeBelowZoom: 0.85,
+  /** Another gate must be this much closer (tiles) to take over as the nearest: no swapping back and forth between two. */
+  nearestStickTiles: 0.5,
   /** Springing up: from this scale with an overshoot; folding away: down to `foldScale` as it fades. */
   springMs: 280,
   springFrom: 0.5,
@@ -55,34 +86,29 @@ export const GATE_TAG = {
   /** While shown it bobs this far up and back, once per `bobMs` (whole pixels). */
   bobPx: atDensity(1),
   bobMs: 2400,
-  /** The tag of the gate nearest the farmer stands this much higher than the others. */
+  /** The plaque of the gate nearest the middle of the view stands this much higher than the others. */
   nearestLift: atDensity(2),
   /**
-   * A suggested neighbour's paper is paler: a white wash this strong over it (see-through paper would show the dark
-   * rim); its letters keep the full ink (critic r1: contrast on grass).
-   */
-  suggestedWash: 0.4,
-  /**
-   * A friend's heart (atelier icon), or a suggested neighbour's "+", on the tag's left end: its middle this far out of
-   * it, so it never hides a letter.
-   */
-  heartIcon: 'coracao',
-  heartOut: atDensity(5),
-  /** ...and this far above the tag's middle, clear of the frame's corner and the fence posts behind (critic r2). */
-  heartLift: atDensity(1),
-  /**
-   * The green dot of a friend playing now, on the tag's top right corner: dark outline, a cream ring, the green core
+   * The green dot of a friend playing now, on the medallion's lower left rim: dark outline, a cream ring, the green core
    * (critic r1: reads over green crowns). Only a ring around it pulses, never the dot's colour.
    */
   onlineRadius: atDensity(4),
+  onlineOffset: atDensity(8),
   onlineColour: 0x6cc85a,
   onlinePulseTo: 1.9,
   onlinePulseMs: 1400,
-  /** The "+" of a suggested neighbour: a paper disc with a cross where a friend's heart is (the tag's left end). */
-  plusRadius: atDensity(6),
-  plusArm: atDensity(3),
-  plusStroke: atDensity(1),
+  /** The "+" of a suggested neighbour: half its length and half its stroke. */
+  plusArm: atDensity(5),
+  plusStroke: atDensity(1.5),
 } as const
+
+/** The sprig on a plaque's corner, by the biome of the farm behind the gate: the biome sign's own ornaments. */
+export const GATE_SPRIG_ICONS: Readonly<Record<Biome, string>> = {
+  serra: 'placa-serra-pinheiro',
+  campo: 'placa-campo-flores',
+  rio: 'placa-rio',
+  mata: 'placa-mata',
+}
 
 /** The way home on the trail: the edge pin with a house pointing at the player's own gate (Lucas 2026-12-18). */
 export const HOME_PIN = {
@@ -142,6 +168,8 @@ export const BIOME_SIGN = {
   weatherIconGap: atDensity(1),
   /** Text and ornaments keep this much space around the plank's ends. */
   nameInset: atDensity(11),
+  /** Two lines of a long name sit this much closer than the font's own, so they fit the plank unscaled. */
+  nameLineSpacing: -11,
   screenInset: atDensity(9),
   /** The shadow under the plank. */
   shadowDrop: atDensity(3),
@@ -183,13 +211,14 @@ export const INTERIOR_NAMES = {
   [INTERIOR_MAP.estufa]: 'Estufa',
 } as const satisfies Record<InteriorId, string>
 
-export type PlaceStyle = Biome | InteriorId | 'trail' | 'morro' | 'mine' | 'village'
+export type PlaceStyle = Biome | InteriorId | 'trail' | 'morro' | 'river' | 'mine' | 'village'
 const corner = (icon: string): SignOrnament => ({ icon, in: atDensity(5), up: atDensity(4) })
 
 export const PLACE_ORNAMENTS: Record<PlaceStyle, readonly SignOrnament[]> = {
   ...BIOME_SIGN_ORNAMENTS,
   trail: [corner('placa-com-nome')],
   morro: [corner('placa-serra-pinheiro')],
+  river: [corner('placa-rio')],
   mine: [
     { icon: 'pedra', in: atDensity(6), up: 0, scale: [1, 0.875] },
     { icon: 'pedra', in: atDensity(15), up: atDensity(-3), scale: [0.5, 0.625] },

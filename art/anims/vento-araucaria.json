@@ -1,0 +1,52 @@
+{
+ "id": "vento-araucaria",
+ "label": "Vento: araucária",
+ "of": "pinheiro@Araucaria",
+ "frames": 4,
+ "fps": 4,
+ "durations": [
+  700,
+  450,
+  700,
+  450
+ ],
+ "animate": [
+  {
+   "op": "move",
+   "parts": [
+    "copa-5",
+    "copa-6",
+    "copa-7",
+    "copa-8"
+   ],
+   "x": {
+    "steps": [
+     0,
+     1,
+     1,
+     0
+    ]
+   },
+   "hole": "@pinho"
+  },
+  {
+   "op": "move",
+   "parts": [
+    "copa-1",
+    "copa-2",
+    "copa-3",
+    "copa-4"
+   ],
+   "x": {
+    "steps": [
+     0,
+     0,
+     1,
+     0
+    ]
+   },
+   "hole": "@pinho"
+  }
+ ],
+ "note": "The flat crown sways: its middle tufts first, the rim's a frame behind; trunk, limbs and the low tuft stay still. \"hole\" paints the shade the moved tufts uncover."
+}

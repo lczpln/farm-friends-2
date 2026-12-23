@@ -86,6 +86,8 @@ export interface WorldDebugApi {
   /** The biome of the trail's hanging sign now, null when none hangs (trail, #337). */
   biomeSign(): string | null
   placeSigns(): { label: string; style: string; weather?: string }[]
+  /** Fishing on the river (#275); null elsewhere. */
+  riverFishing(): RiverFishingDebug | null
   /** The forest sign's sheet once open and still: its tab and names (Morro, #321); null when closed. */
   forestRanking(): { tab: number; names: string[] } | null
   forestRankingTabOnPage(index: number): ScreenPoint | null
@@ -138,10 +140,22 @@ export interface WorldDebugSource {
   trailDoors?: () => { name: string; u: number; v: number }[]
   /** The biome sign hanging now (trail, #337). */
   biomeSign?: () => string | undefined
+  /** Fishing on the river (#275): what the farm's `__ff2.fishing()` says, and the catch over another angler's head. */
+  riverFishing?: () => RiverFishingDebug
   /** The forest sign's open, settled sheet: its tab and the names in it (Morro, #321). */
   forestRanking?: () => { tab: number; names: string[] } | undefined
   forestRankingTab?: (index: number) => ScreenPoint | null
   forestWorking?: () => boolean
+}
+
+export interface RiverFishingDebug {
+  state: string
+  water: { u: number; v: number } | null
+  bank: { u: number; v: number } | null
+  msToTarget: number | null
+  catchText: string | null
+  /** The labels over other anglers now, by their text. */
+  othersCatches: string[]
 }
 
 /** World px on the page (CSS px), for a scene's main camera. */
@@ -263,6 +277,7 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
       return at ? screenToPage(game, at) : null
     },
     fishingGear: () => source.fishingGear?.() ?? null,
+    riverFishing: () => source.riverFishing?.() ?? null,
     bagItem: (index) => source.bagItem?.(index),
     bagButtonOnPage: () => {
       const at = source.bagButton?.()

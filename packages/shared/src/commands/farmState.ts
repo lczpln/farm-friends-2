@@ -1,6 +1,7 @@
 import type { GameMap } from '../maps/GameMap'
 import type { SiteOccupant } from '../layout/placement'
 import type { Biome } from '../account/biomes'
+import type { SpotId } from '../fishing/catalogue'
 import type { FieldOrigin } from '../farming/garden'
 import type { FarmContext } from '../farming/plots'
 import { applyTilesToGround, FARM_REFUSAL } from '../farming/plots'
@@ -26,6 +27,8 @@ export interface FarmState {
   fieldOrigin?: FieldOrigin
   /** A visitor's farm (#405): their own doc fishing a friend's water, of this biome. */
   waterBiome?: Biome
+  /** A public fishing spot, off any farm (#275): the player's own doc fishing there. */
+  spot?: SpotId
 }
 
 /** The rules' context for a farm at a time: the farm's seasons decide growth speed. */
@@ -41,6 +44,7 @@ export function farmContext(state: FarmState, now: EpochMs, random?: () => numbe
     wilds: state.wilds,
     fieldOrigin: state.fieldOrigin,
     waterBiome: state.waterBiome,
+    spot: state.spot,
   }
 }
 

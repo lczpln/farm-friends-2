@@ -96,10 +96,11 @@ export function homeSpotOf(doc: PlayerDoc): SpotId | null {
 }
 
 /**
- * The spot the farmer fishes at: the water of the farm they stand on, which is a friend's while visiting (#405), else
- * their own.
+ * The spot the farmer fishes at: a public spot they stand at (the Rio da estrada, #275), else the water of the farm
+ * they stand on, which is a friend's while visiting (#405), else their own.
  */
-export function fishingSpotOf(ctx: Pick<FarmContext, 'doc' | 'waterBiome'>): SpotId | null {
+export function fishingSpotOf(ctx: Pick<FarmContext, 'doc' | 'waterBiome' | 'spot'>): SpotId | null {
+  if (ctx.spot) return ctx.spot
   return ctx.waterBiome ? HOME_SPOT_BY_BIOME[ctx.waterBiome] : homeSpotOf(ctx.doc)
 }
 
