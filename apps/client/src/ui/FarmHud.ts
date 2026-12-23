@@ -1,3 +1,4 @@
+import { THEFT_DISC } from '../constants/theft'
 import { DESKTOP_HUD_MARGIN, isDesktopLayout } from '../constants/render'
 import {
   energyAt,
@@ -29,6 +30,9 @@ import type { PlayerStore } from '../state/PlayerStore'
 import { FriendsSheet } from './friends/FriendsSheet'
 import { CoinPill } from './hud/CoinPill'
 import { DayClock } from './hud/DayClock'
+import { TheftTag } from './hud/TheftTag'
+import { theftCounts, type TheftCounts } from './theft/theftCounts'
+import { TheftPanel } from './theft/TheftPanel'
 import { EnergyBar } from './hud/EnergyBar'
 import { restedReach } from './hud/hudMath'
 import { LevelMedal, type RingFill } from './hud/LevelMedal'
@@ -76,6 +80,8 @@ export class FarmHud {
   /** How the next rise of the réis rolls: while paid coins fly in (set just before the pay shows). */
   private coinTiming: CountTiming | undefined
   private readonly clock: DayClock
+  private readonly theftTag: TheftTag
+  private readonly theftPanel: TheftPanel
   private readonly weather: WeatherPanel
   /** The sky's reading and gauges last shown (a new one refreshes an open panel). */
   private skyShown: { reading: SkyReading | undefined; gauges: WeatherGauges | undefined } = {
@@ -114,6 +120,17 @@ export class FarmHud {
       (open) => this.medal.setRaised(open),
       () => this.openFriends(),
       () => this.store.doc,
+    )
+    this.theftTag = new TheftTag(scene, () => this.toggleThefts(options))
+    this.theftPanel = new TheftPanel(
+      scene,
+      () => ({
+        iconX: this.theftTag.iconX,
+        left: this.margin,
+        top: this.bottom + WEATHER_PANEL.belowHud,
+      }),
+      (id) => options.play(id),
+      (open) => this.theftTag.setRaised(open),
     )
     const book = FriendBook.of(scene.game)
     this.friends = new FriendsSheet(
@@ -183,6 +200,8 @@ export class FarmHud {
       this.clock.owns(gameObject) ||
       this.weather.owns(gameObject) ||
       this.energy.owns(gameObject) ||
+      this.theftTag.owns(gameObject) ||
+      this.theftPanel.owns(gameObject) ||
       this.menu.owns(gameObject) ||
       this.friends.owns(gameObject)
     )
@@ -190,13 +209,14 @@ export class FarmHud {
 
   /** The menu, the friends sheet in its place or the weather panel is open. */
   get isMenuOpen(): boolean {
-    return this.menu.isOpen || this.friends.isOpen || this.weather.isOpen
+    return this.menu.isOpen || this.friends.isOpen || this.weather.isOpen || this.theftPanel.isOpen
   }
 
   closeMenu(): void {
     this.menu.close()
     this.friends.close()
     this.weather.close()
+    this.theftPanel.close()
   }
 
   /** The weather panel (scripted checks read it). */
@@ -244,6 +264,27 @@ export class FarmHud {
     return Math.max(HUD_BOTTOM, this.clock.bottom)
   }
 
+  /** A try past a theft limit jolts the thief disc. */
+  refuseTheft(): void {
+    this.theftTag.refuse()
+  }
+
+  /** The day's theft counts for the farm on screen (#651); null hides the thief disc. */
+  setThefts(counts: TheftCounts | null): void {
+    if (counts) this.theftPanel.set(counts)
+    else this.theftPanel.close()
+    this.theftTag.set(counts)
+  }
+
+  /**
+   * Away from every farm the thief disc is news from home: it shows only once somebody took from the player's farm
+   * today, and pops in as it happens.
+   */
+  updateTheftNews(now: number): void {
+    const counts = theftCounts(this.store.doc, now, null)
+    this.setThefts(counts?.suffered ? counts : null)
+  }
+
   /** The next rise of the réis rolls over this (coins already on their way); a plain rise rolls at once. */
   rollNextRiseOver(timing: CountTiming): void {
     this.coinTiming = timing
@@ -275,7 +316,17 @@ export class FarmHud {
     if (this.friends.isOpen) return this.friends.close()
     if (!this.menu.isOpen) options.onMenuOpen()
     this.weather.close()
+    this.theftPanel.close()
     this.menu.toggle()
+  }
+
+  /** A tap on the thief tag opens its panel (#651), closing the others first. */
+  private toggleThefts(options: FarmHudOptions): void {
+    if (!this.theftPanel.isOpen) {
+      options.onMenuOpen()
+      this.closeMenu()
+    }
+    this.theftPanel.toggle()
   }
 
   /** A tap on the clock opens the weather panel (#306), closing the menu or the friends sheet first. */
@@ -284,6 +335,7 @@ export class FarmHud {
       options.onMenuOpen()
       this.menu.close()
       this.friends.close()
+      this.theftPanel.close()
     }
     this.weather.toggle()
   }
@@ -421,5 +473,7 @@ export class FarmHud {
     const right = this.scene.scale.width - margin
     this.coins.setTopRight(right, margin)
     this.clock.setTopRight(right, margin + this.coins.height + CLOCK.gap)
+    const barBottom = middleY + this.energy.height / 2
+    this.theftTag.setTopLeft(margin + ringSize + THEFT_DISC.gapLeft, barBottom + THEFT_DISC.gapAbove)
   }
 }

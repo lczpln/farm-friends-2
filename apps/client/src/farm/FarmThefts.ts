@@ -81,6 +81,14 @@ interface ShownTheft {
  * the tense loop; the thief sees the harvest pop out and fly into their Bolsa with its stars; the owner's tap starts a chase. Catching
  * the thief interrupts the bar or recovers the latest completed harvest. The server decides; this only shows.
  */
+/** Refusals that last until midnight: their notice shows the wait. */
+const COOLDOWN_TEXT: Readonly<Record<string, string>> = {
+  [THEFT_REFUSAL.caught]: 'Já te pegaram aqui!',
+  [THEFT_REFUSAL.thiefLimit]: THEFT_TEXT.thiefLimit,
+  [THEFT_REFUSAL.farmLimit]: THEFT_TEXT.farmThiefLimit,
+  [THEFT_REFUSAL.victimLimit]: THEFT_TEXT.victimLimit,
+}
+
 export class FarmThefts {
   private readonly shown = new Map<string, ShownTheft>()
   /** Keep labels above a fading or breaking bar without prolonging the gesture or the sound. */
@@ -272,18 +280,10 @@ export class FarmThefts {
     }
     this.parts.audio.play(SOUND.denied)
     const reason = notice.refusal
-    if (
-      reason === THEFT_REFUSAL.caught ||
-      reason === THEFT_REFUSAL.thiefLimit ||
-      reason === THEFT_REFUSAL.victimLimit
-    ) {
-      const text =
-        reason === THEFT_REFUSAL.caught
-          ? 'Já te pegaram aqui!'
-          : reason === THEFT_REFUSAL.thiefLimit
-            ? THEFT_TEXT.missed
-            : THEFT_TEXT.farmLimit
-      this.parts.toast.showCooldown(text, cooldown(notice.waitMs), THEFT_ICON)
+    const cooldownText = reason && COOLDOWN_TEXT[reason]
+    if (cooldownText) {
+      this.parts.toast.showCooldown(cooldownText, cooldown(notice.waitMs), THEFT_ICON)
+      if (reason !== THEFT_REFUSAL.caught) this.parts.feedback.emit('theftRefused', {})
       return
     }
     this.parts.toast.show(THEFT_REFUSAL_TEXT[notice.refusal ?? ''] ?? THEFT_REFUSAL_FALLBACK, THEFT_ICON)

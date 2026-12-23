@@ -403,8 +403,14 @@ export const VILLAGE = {
     'Amigo se pede pelo nome do personagem, e só vale quando o outro aceita. Visitar a fazenda de um amigo só deixa pescar e pegar.',
   theft: (take: number): string =>
     `Toque na máscara e fique parado por ${take} segundos para pegar a colheita inteira de um canteiro. Ela mantém as estrelas e fica bloqueada na Bolsa até você sair. O dono pode recuperar a última colheita se alcançar você antes da saída.`,
-  theftLimits: (thief: number, victim: number, level: number): string =>
-    `Cada um pega até ${thief} vezes por dia e sofre até ${victim}. O dono e a visita precisam estar no nível ${level} ou acima.`,
+  theftLimits: (t: {
+    perThiefDay: number
+    perThiefFarmDay: number
+    startPlots: number
+    startLimit: number
+    minLevel: number
+  }): string =>
+    `Cada um pega até ${t.perThiefDay} vezes por dia, no máximo ${t.perThiefFarmDay} na mesma fazenda. O quanto uma fazenda pode perder no dia cresce com ela (canteiros e bichos que produzem): a horta inicial, de ${t.startPlots} canteiros, perde no máximo ${t.startLimit}. O dono e a visita precisam estar no nível ${t.minLevel} ou acima.`,
   gifts: (perDay: number): string =>
     `Presentes pra amigos: até ${perDay} itens por dia, somando todos os amigos. O presente espera no correio até você abrir. Se a Bolsa estiver cheia, libere espaço e tente de novo.`,
   whoTitle: 'Quem é quem',

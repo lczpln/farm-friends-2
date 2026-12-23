@@ -12,6 +12,8 @@ export interface PipLook {
   /** The dark rim's width in screen px (1 when absent). */
   rimWidth?: number
   colours: { fill: number; light: number; rim: number }
+  /** A small picture in its middle in place of the light dot, 'x' for each screen px of `colour`. */
+  glyph?: { rows: readonly string[]; colour: number }
   /** It bounces once when it appears. */
   bounce: { scale: number; ms: number }
   /** While shown it breathes this much, this slowly (none when absent). */
@@ -82,7 +84,8 @@ export class Pip {
     this.count?.destroy()
   }
 
-  private parts(): Phaser.GameObjects.Components.Transform[] {
+  /** Everything it draws (its owner shakes them along). */
+  parts(): (Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText)[] {
     return this.count ? [this.disc, this.count] : [this.disc]
   }
 
@@ -121,7 +124,7 @@ export class Pip {
 }
 
 /** The pip's disc, drawn once pixel by pixel. */
-function ensurePipTexture(scene: Phaser.Scene, { key, size, colours, rimWidth = 1 }: PipLook): void {
+export function ensurePipTexture(scene: Phaser.Scene, { key, size, colours, glyph, rimWidth = 1 }: PipLook): void {
   if (scene.textures.exists(key)) return
   const g = scene.make.graphics({}, false)
   const r = size / 2
@@ -132,9 +135,16 @@ function ensurePipTexture(scene: Phaser.Scene, { key, size, colours, rimWidth = 
       g.fillStyle(d > r - rimWidth ? colours.rim : colours.fill).fillRect(x, y, 1, 1)
     }
   }
-  // The light at the upper left, two rim widths across.
-  const light = Math.round(r * 0.6)
-  g.fillStyle(colours.light).fillRect(light, light, 2 * rimWidth, rimWidth)
+  if (glyph) {
+    const left = Math.round((size - glyph.rows[0]!.length) / 2)
+    const top = Math.round((size - glyph.rows.length) / 2)
+    g.fillStyle(glyph.colour)
+    glyph.rows.forEach((row, y) => [...row].forEach((px, x) => px === 'x' && g.fillRect(left + x, top + y, 1, 1)))
+  } else {
+    // The light at the upper left, two rim widths across.
+    const light = Math.round(r * 0.6)
+    g.fillStyle(colours.light).fillRect(light, light, 2 * rimWidth, rimWidth)
+  }
   g.generateTexture(key, size, size)
   g.destroy()
 }

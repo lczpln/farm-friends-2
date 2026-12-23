@@ -92,6 +92,8 @@ export const FarmRoomState = schema(
     repairs: t.string(),
     /** Friends may take from the owner's ripe plots now (#191). */
     robbable: t.boolean(),
+    theftsSuffered: t.number(),
+    theftCeiling: t.number(),
     theftLimit: t.boolean(),
     thieves: t.map('boolean'),
     /** By session id. */
