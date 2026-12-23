@@ -1,0 +1,225 @@
+{
+ "id": "placa-mata",
+ "label": "Placa da mata (Morro de todos)",
+ "density": 2,
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "note": "A placa na entrada do Morro de todos (#321): uma árvore pintada na face de tábuas. Tocar em Ver abre o ranking de quem plantou e quem cortou.",
+ "parts": [
+  {
+   "id": "postes",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       6,
+       49,
+       6
+      ],
+      "at": [
+       -33,
+       24.5,
+       -3
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       6,
+       49,
+       6
+      ],
+      "at": [
+       33,
+       24.5,
+       -3
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "moldura",
+   "material": "@telhado",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       84,
+       30,
+       5
+      ],
+      "at": [
+       0,
+       34,
+       1
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "placa",
+   "material": "tabuas",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       82,
+       26,
+       4
+      ],
+      "at": [
+       0,
+       34,
+       4
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "cravos",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "ellipsoid",
+      "size": [
+       3,
+       3,
+       2
+      ],
+      "at": [
+       -38,
+       28,
+       6
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "size": [
+       3,
+       3,
+       2
+      ],
+      "at": [
+       -38,
+       40,
+       6
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "size": [
+       3,
+       3,
+       2
+      ],
+      "at": [
+       38,
+       28,
+       6
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "size": [
+       3,
+       3,
+       2
+      ],
+      "at": [
+       38,
+       40,
+       6
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "cobertura",
+   "material": "@madeira",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       87,
+       3,
+       8
+      ],
+      "at": [
+       0,
+       49,
+       2
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "arvore",
+   "pixels": {
+    "at": [
+     0,
+     "22.5 * $art",
+     0
+    ],
+    "on": {
+     "part": "placa",
+     "face": "front",
+     "line": false
+    },
+    "legend": {
+     "k": "@folha-3",
+     "a": "@folha",
+     "b": "@folha+1",
+     "c": "@folha+2",
+     "d": "@folha+3",
+     "t": "@madeira-escura-3",
+     "T": "@madeira-escura+1",
+     "g": "@grama+1",
+     "G": "@grama-1"
+    },
+    "rows": [
+     ".........................kkkkkk.............................",
+     "........................kddddddk............................",
+     ".....................kkkddccccdkkkk.........................",
+     "....................kddcccbbbcckdddkk.......................",
+     "...................kdcccbbbbbbbkcccddk......................",
+     "..................kkdccbbbbbbbbbkccccdkkk...................",
+     "........k........kddkcbbbbbbbbbbbkbbccdddk.........k........",
+     ".......kck......kdcccbbbbbbbbbbbbbbbbbccccdk......kck.......",
+     "......kcbck.....kcccbbbbbbbbbbbbbbbbbbbbbcck.....kcbck......",
+     ".....kcbbbk.....kcbbbbbbaabbbbbbbbbbbbbbbbck....kcbbbk......",
+     "......kbbak.....kbbbbbbaaaabbbbbbbaabbbbbbbk.....kbbak......",
+     ".....kcbbbak.....kbbbbaaaaaabbbbbaaaabbbbbk.....kcbbbak.....",
+     "....kcbbbbbak.....kkaaaaaaaaaaaaaaaaaaaakk.....kcbbbbbak....",
+     ".....kbbbbak........kkkaaaakkkTTkkkaaakk........kbbbbak.....",
+     "....kcbbbbbak..........kkkk..kTTtk.kkk.........kcbbbbbak....",
+     "...kcbbbbbbbak...............kTTtk............kcbbbbbbbak...",
+     "..kkkkkkTkkkkkk..............kTTtk...........kkkkkkTkkkkkk..",
+     "........Tt...................kTTtk.................Tt.......",
+     "........Tt..................kTTTttk................Tt.......",
+     "...G.......G......G......................G.......G......G...",
+     "ggggGgggggggGggggggGggggggggggggggggggggGgggggggGggggggggGgg",
+     "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+     "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+    ]
+   }
+  }
+ ]
+}

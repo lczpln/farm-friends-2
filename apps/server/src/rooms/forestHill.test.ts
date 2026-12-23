@@ -13,12 +13,14 @@ import {
   wildSheetOf,
   ROOMS_WS_PATH,
   type ForestResult,
+  type ForestRankingReply,
 } from '@ff2/shared'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { GameStore, type StoreSnapshot, type StorePersistence } from '../store/GameStore'
 import { FIXED_NOW as now, samplePlayerDoc } from '../testing/fixtures'
 import { PlayerNotices } from '../social/PlayerNotices'
 import { ForestHill } from './ForestHill'
+import { forestRankingOf } from './forestRanking'
 import { attachGameRooms } from './attachGameRooms'
 import { loadFarmWorlds, type FarmWorlds } from './farmWorld'
 import { loadTrailMapBuilder } from './trailMaps'
@@ -152,6 +154,16 @@ describe('Morro de todos (#320)', () => {
       expect((await swing(b, 1)).refusal).toBe(FOREST_TAKEN)
       expect(docs[1]!.energy.current).toBe(energy)
       expect(countOf(docs[0]!.inventory, 'lenha')).toBeGreaterThan(0)
+      // The forest sign (#321): the feller is listed with their farm, the player who did nothing is not.
+      const ranking = await new Promise<ForestRankingReply>((resolve) => {
+        b.onMessage(FOREST_MSG.ranking, resolve)
+        b.send(FOREST_MSG.readRanking, {})
+      })
+      expect(ranking.felled.rows.map((r) => [r.place, r.name, r.farm, r.count, r.own])).toEqual([
+        [1, 'Lu', docs[0]!.farm.name, 1, false],
+      ])
+      expect(ranking.planted.rows).toEqual([])
+      expect(ranking.pool).toBe(199)
       await Promise.all([a.leave(), b.leave()])
     } finally {
       await rooms.close()
@@ -163,6 +175,7 @@ describe('Morro de todos (#320)', () => {
     const next = build(restarted)
     expect(next.treesStandingOnHill(now + 3 * DAY_MS)).toBe(199)
     expect(next.doc.trees[spot.id]!.stage).toBe(WILD_FRAME.stumpSapling)
+    expect(forestRankingOf(restarted).players['Lu']?.felled).toBe(1)
     expect(next.treesStandingOnHill(now + 5 * DAY_MS)).toBe(200)
   })
 })

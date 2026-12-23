@@ -18,6 +18,8 @@ import {
   roomPlaced,
   type EnterReply,
   FARM_COMMAND,
+  FOREST_TALLY,
+  isTreeFrame,
   isLayoutCommand,
   FACINGS,
   FARM_CLOSE,
@@ -107,6 +109,9 @@ import {
   type TheftNotice,
   receiveStolen,
   victimRefusal,
+  victimDayLimit,
+  countToday,
+  type EpochMs,
   THEFT_EVENT,
   THEFT_REFUSAL,
   type CommandOutcome,
@@ -131,6 +136,7 @@ import { SoilFeed, type SoilSource } from './soilFeed'
 import { FarmThefts } from './farmThefts'
 import { DaniloVisit, standBeside, type DaniloStop } from './daniloVisit'
 import { answerTravel } from './travel'
+import { tallyTree } from './forestRanking'
 import { seatClosed, seatOpened } from './presence'
 import { applyMove, isRecord } from './walking'
 import type { WorldMaps } from './worldMaps'
@@ -163,6 +169,8 @@ export interface FarmRoomDeps {
   notices: PlayerNotices
   /** The world sky (#300); rooms tell their players the sky at their point. */
   weather?: SkySource & SoilSource
+  /** The forest pool of #319 (the forest sign shows it, #321); the Morro's own trees when left out. */
+  forestPool?: () => number
 }
 
 /** What the room is created for: one farm, by its owner's id. */
@@ -1107,12 +1115,13 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     )
     if (outcome.refusal || !outcome.stolen) return outcome.refusal ?? THEFT_REFUSAL.notRipe
     receiveStolen(thief, outcome.stolen, now, u, v, !this.ownerClient())
+    // Away in the village or elsewhere, the owner's HUD shows the loss as it happens.
+    if (!this.ownerClient()) this.deps.notices.docChanged(this.ownerId)
     this.deps.store.markPlayerDirty(thief.id)
     const client = this.clientOf(sessionId)
     if (client) this.sendDoc(client, thief)
     if (!target) this.refreshPlot(u, v, estufa)
-    this.state.robbable = victimRefusal(this.farm.doc, now) === null
-    this.state.theftLimit = victimRefusal(this.farm.doc, now) === THEFT_REFUSAL.victimLimit
+    this.setTheftView(now)
     return outcome.stolen
   }
 
@@ -1130,6 +1139,19 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
    */
   private run(command: FarmCommand, seq?: number, sender?: FarmClient): string | null {
     return this.apply(command, seq, sender).refusal
+  }
+
+  /** A tree the owner planted or felled counts on the forest sign (#321); a storm's or a stump's does not. */
+  private tallyTrees(command: FarmCommand, outcome: CommandOutcome, sender: FarmClient | undefined, now: number): void {
+    const name = sender?.userData?.auth.name
+    if (!name || sender.userData!.auth.playerId !== this.ownerId) return
+    const tally =
+      command.type === FARM_COMMAND.plantTree && outcome.planted !== undefined
+        ? FOREST_TALLY.planted
+        : outcome.cut?.felled && isTreeFrame(outcome.cut.stage)
+          ? FOREST_TALLY.felled
+          : undefined
+    if (tally) tallyTree(this.deps.store, { playerId: this.ownerId, name }, tally, now)
   }
 
   /** `run`, with all the rules said about it (what a theft took). */
@@ -1157,6 +1179,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const { outcome, applied } = executeFarmCommand(farm, command, now, seq, this.deps.random, estufa)
     if (outcome.refusal) return outcome
     this.deps.store.markPlayerDirty(this.ownerId)
+    this.tallyTrees(command, outcome, sender, now)
     if (outcome.bica && now - outcome.bica.at < BICA_LIVE_MS) {
       for (const row of outcome.bica.rows) for (const { u, v } of row) this.setPlot(tileKey(u, v), now)
       for (const peer of this.clients)
@@ -1172,6 +1195,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       for (const key of Object.keys(this.farm.doc.tiles)) this.setPlot(key, now)
     }
     this.setAnimalsView()
+    // A bigger garden or a new animal raises the farm's theft ceiling at once (#651).
+    this.setTheftView(now)
     // A repair Tio finished (the tick settles his jobs) swaps its piece for everyone; a mended bridge opens its deck.
     if (this.setRepairsView()) this.refreshCollision()
     const answered = sender ?? this.ownerClient()
@@ -1356,6 +1381,16 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
 
   // --- Views --------------------------------------------------------------------------------------------------------
 
+  /** Whether the farm may be robbed now, and its count against today's ceiling (#651). */
+  private setTheftView(now: EpochMs): void {
+    const { doc } = this.farm
+    const refusal = victimRefusal(doc, now)
+    this.state.robbable = refusal === null
+    this.state.theftLimit = refusal === THEFT_REFUSAL.victimLimit
+    this.state.theftsSuffered = countToday(doc.steal.lostToday, now)
+    this.state.theftCeiling = victimDayLimit(doc)
+  }
+
   private refreshPlots(): void {
     // Check the midnight crossing even if the weather service has not advanced its hour yet.
     if (this.ownerClient()) this.ensureRound()
@@ -1364,8 +1399,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     applyTilesToGround(this.farm.ground, this.farm.doc, now)
     for (const key of Object.keys(this.farm.doc.tiles)) this.setPlot(key, now)
     for (const key of Object.keys(this.farm.doc.estufa ?? {})) this.setPlot(key, now, true)
-    this.state.robbable = victimRefusal(this.farm.doc, now) === null
-    this.state.theftLimit = victimRefusal(this.farm.doc, now) === THEFT_REFUSAL.victimLimit
+    this.setTheftView(now)
     // Twigs fall again and stumps grow back with time, the map's own stumps too (#149); planted seeds grow (#150).
     let grownChanged = false
     for (const id of wildIdsTimeChanges(this.farm.doc, this.world.wilds)) {

@@ -120,6 +120,8 @@ import {
   FORAGE,
   forageFrame,
   WILD_FRAME,
+  isTreeFrame,
+  wildSheetOf,
   type AppliedCommand,
   type DocMessage,
   type FarmSeatReply,
@@ -171,6 +173,7 @@ import { createPostgresPersistence } from '../store/postgresPersistence'
 import { newDevFarmer, sendJson } from '../testing/devFarmer'
 import { createTestDatabase } from '../testing/testDatabase'
 import { attachGameRooms, type GameRooms } from './attachGameRooms'
+import { forestRankingOf } from './forestRanking'
 import { registerFarmRoomRoute } from './farmRoomRoute'
 import { SoilFeed } from './soilFeed'
 import { loadFarmWorlds, type FarmWorld, type FarmWorlds } from './farmWorld'
@@ -210,6 +213,7 @@ interface RoomState {
 
 let url = ''
 let store: GameStore
+let notices: PlayerNotices
 let worlds: FarmWorlds
 /** The farm without water: every variant has the same field, spawns and doors. */
 let world: FarmWorld
@@ -240,8 +244,8 @@ beforeAll(async () => {
   )
   const spawn = { mapId: 'farm', ...world.map.spawns.values().next().value! }
   const accounts = new AccountService({ db, store, spawn })
-  const notices = new PlayerNotices()
-  const friends = new FriendService(db, notices)
+  notices = new PlayerNotices()
+  const friends = new FriendService(db, notices, { docOf: (id) => store.getPlayer(id), now: () => Date.now() })
   const app = createHttpApp({ auth, accounts, friends, onError: (error) => console.error(error) })
   registerGiftRoute(app, auth, new GiftService({ friends, store, notices, now: () => Date.now() + clockShiftMs }))
   maps = await loadWorldMaps(world.map)
@@ -1278,8 +1282,24 @@ describe('farm room', () => {
       })
       expect(countOf(doc.inventory, 'rabanete', 3)).toBe(sheet.units)
       expect(store.getPlayer(thief.id)!.steal.visit?.last).toBeUndefined()
-      await visit.leave()
+
+      // Away from the farm, wherever the owner is hears of the loss as it happens (#651).
       await ownerRoom.leave()
+      await until(() => stateOf(visit).farmers.size === 1)
+      delete store.getPlayer(thief.id)!.steal.caughtOn
+      doc.tiles[key] = { tilled: true, wetUntil: now + DAY_MS, crop: { ...crop } }
+      let lostWhenTold = 0
+      const stopHearing = notices.connect(
+        owner.id,
+        () => {},
+        () => (lostWhenTold = doc.steal.lostToday.count),
+      )
+      steal()
+      let taken = await thiefHears.next()
+      while (taken.event !== THEFT_EVENT.done) taken = await thiefHears.next()
+      expect(lostWhenTold).toBe(2)
+      stopHearing()
+      await visit.leave()
     },
     TIMEOUT_MS,
   )
@@ -1928,6 +1948,30 @@ describe('farm room', () => {
   )
 
   it(
+    'counts a tree the owner fells on the forest sign (#321)',
+    async () => {
+      const owner = await newFarmer('Lenhador', 'Sítio do Lenhador')
+      const doc = store.getPlayer(owner.id)!
+      const farm = worlds.of(doc.farm.biome)
+      const tree = [...farm.wilds.all()].find((spot) => isTreeFrame(spot.frame))!
+      doc.location = { mapId: 'farm', ...standBeside(farm.map, tree.position) }
+      doc.tools.tiers.machado = 3
+
+      const room = await joinRoom(owner.cookie)
+      const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+      await applied.next() // the joining tick
+      const hits = wildSheetOf(tree.frame)!.hits
+      for (let seq = 1; seq <= hits; seq++) {
+        room.send(FARM_MSG.command, { seq, command: { type: 'cut', pieceId: tree.id } })
+        expect((await applied.next()).seq).toBe(seq)
+      }
+      expect(forestRankingOf(store).players[owner.id]).toMatchObject({ name: 'Lenhador', felled: 1, planted: 0 })
+      await room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
     'cuts weeds only from beside them: the server rolls what falls, and visitors see them gone',
     async () => {
       const owner = await newFarmer('Roça', 'Sítio da Roça')
@@ -1953,6 +1997,8 @@ describe('farm room', () => {
       expect(predicted.confirm(answer).outcome.cut).toMatchObject({ felled: true, standing: null })
       expect(predicted.state.doc).toEqual(store.getPlayer(owner.id))
       expect(totalOf(doc.inventory, 'capim')).toBe(1)
+      // Weeds are no tree: the forest sign (#321) does not count them.
+      expect(forestRankingOf(store).players[owner.id]).toBeUndefined()
       await until(() => stateOf(watcher).wilds?.get(String(weeds.id))?.stage === '')
 
       // Another wild piece far away: refused where the farmer stands.
@@ -3287,6 +3333,8 @@ describe('friends', () => {
       farm: 'Sítio do Davi',
       online: false,
       look: store.getPlayer(davi.id)!.look,
+      // Too low a Nível to be robbed: the list says so before anyone travels (#651).
+      steal: { left: 0, block: THEFT_REFUSAL.ownerLevel },
     })
     // Online while Davi holds a seat (his farm here; the village or a friend's farm count the same).
     const daviFarm = await joinRoom(davi.cookie)
