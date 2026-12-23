@@ -8,6 +8,7 @@ import {
   openVillage,
   readyAfterWalk,
   readWaitingLetter,
+  stillOnPage,
   expectArrival,
   sceneIs,
   startingAt,
@@ -148,6 +149,15 @@ test('online: the mine letter opens the mouth; across the ledge to the village a
   // And back in through the open mouth.
   await goThroughGate(page, MINE_MOUTH.near, MINE_MOUTH.door)
   await sceneIs(page, 'mine')
+  // Reaching floor 11 opens its cart stop for good: ride to 1 and the cart's list offers 6 and 11 (#649).
+  await page.goto(`/?debug&mina=11&${E2E_HOUR}`)
+  await sceneIs(page, 'mine')
+  await rideCart(page, MINE_CART_BY_FLOOR[11], 'Andar 1')
+  await arrivedOnFloor(page, 1)
+  await page.goto(`/?debug&${E2E_HOUR}`)
+  await sceneIs(page, 'mine')
+  await rideCart(page, MINE_CART_BY_FLOOR[1], 'Andar 11')
+  await arrivedOnFloor(page, 11)
   expect(farmErrors).toEqual([])
 })
 
@@ -201,3 +211,37 @@ test('online: the eastern road reaches the hill before its bridge and returns to
   expect((await page.evaluate(() => window.__ff2world!.position())).u).toBeCloseTo(51.5)
   expect(errors).toEqual([])
 })
+
+/** The ride restarts the same scene, so the floor's own sign is what says it arrived (the last one may still show). */
+const arrivedOnFloor = (page: Page, floor: number) =>
+  page.waitForFunction(
+    (label) => window.__ff2world?.placeSigns()?.some((sign) => sign.label === label),
+    `A Lavra · Andar ${floor}`,
+  )
+
+/** Where each cart floor's map stands the rider (spawn "da-cacamba"), beside the cart. */
+const MINE_CART_BY_FLOOR = { 1: [11.6, 16], 11: [13.5, 22.3] } as const
+
+/** From beside the cart, turns its bubble into the list, folds it back by tapping outside, and rides from the list. */
+async function rideCart(page: Page, beside: readonly [number, number], label: string) {
+  await walkTo(page, ...beside)
+  await page.keyboard.press('e')
+  await tapBubble(page, 'Viajar')
+  await page.waitForFunction((wanted) => window.__ff2world!.bubbleLabels().includes(wanted), label)
+  // A tap outside folds the list back into the cart's bubble.
+  await page.mouse.click(30, 200)
+  await tapBubble(page, 'Viajar')
+  await tapBubble(page, label)
+}
+
+async function tapBubble(page: Page, label: string) {
+  await page.waitForFunction((wanted) => window.__ff2world!.bubbleLabels().includes(wanted), label)
+  // The list's rows fly in: tap where the bubble has come to rest.
+  const point = await stillOnPage(page, async () =>
+    page.evaluate((wanted) => {
+      const world = window.__ff2world!
+      return world.bubblesOnPage()[world.bubbleLabels().indexOf(wanted)]!
+    }, label),
+  )
+  await page.mouse.click(point.x, point.y)
+}

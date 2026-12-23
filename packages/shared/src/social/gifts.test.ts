@@ -51,7 +51,7 @@ describe('gifts between friends (#195)', () => {
     expect(openGift(friend, '1', NOW + 2)).toBe('no-gift')
     expect(countOf(sender.inventory, 'tomate', 2)).toBe(2)
     expect(countOf(friend.inventory, 'tomate', 2)).toBe(5)
-    expect(giftsLeft(sender, NOW)).toBe(GIFT.perSenderDay - 1)
+    expect(giftsLeft(sender, NOW)).toBe(GIFT.perSenderDay - 5)
   })
 
   it('refuses more than the stack holds, another star, odd quantities and unknown items, taking nothing', () => {
@@ -80,12 +80,20 @@ describe('gifts between friends (#195)', () => {
     expect(friend.gifts.waiting).toHaveLength(29)
   })
 
-  it('allows five gifts a Brasília day, again the next day', () => {
+  it('allows five item units a Brasília day, whatever the gifts, items and stars, again the next day', () => {
     const sender = doc('a')
     addItem(sender.inventory, TOMATO.itemId, 20, TOMATO.quality)
-    for (let i = 0; i < GIFT.perSenderDay; i++) expect(sendGift(sender, { ...TOMATO, qty: 1 }, NOW)).toBeNull()
+    addItem(sender.inventory, 'rabanete', 20, 0)
+    expect(sendGift(sender, { ...TOMATO, qty: 3 }, NOW)).toBeNull()
+    expect(giftsLeft(sender, NOW)).toBe(2)
+    // More than what is left is refused whole: nothing leaves the Bolsa and the count stays.
+    expect(sendGift(sender, { ...TOMATO, qty: 3 }, NOW)).toBe(GIFT_REFUSAL.dailyLimit)
+    expect(countOf(sender.inventory, TOMATO.itemId, TOMATO.quality)).toBe(17)
+    expect(giftsLeft(sender, NOW)).toBe(2)
+    expect(sendGift(sender, { itemId: 'rabanete', quality: 0, qty: 2 }, NOW)).toBeNull()
     expect(sendGift(sender, { ...TOMATO, qty: 1 }, NOW)).toBe(GIFT_REFUSAL.dailyLimit)
     expect(giftsLeft(sender, NOW + DAY_MS)).toBe(GIFT.perSenderDay)
-    expect(sendGift(sender, { ...TOMATO, qty: 1 }, NOW + DAY_MS)).toBeNull()
+    expect(sendGift(sender, { ...TOMATO, qty: GIFT.perSenderDay }, NOW + DAY_MS)).toBeNull()
+    expect(giftsLeft(sender, NOW + DAY_MS)).toBe(0)
   })
 })

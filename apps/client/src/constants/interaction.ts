@@ -406,6 +406,22 @@ export const BUBBLE_PAPER_COLOURS = {
 export const BUBBLE_PAPER_FIBRE_SPACING = atDensity(7)
 /** Angle between neighbouring bubbles of an arc (radians); the arc is centred straight above the anchor. */
 export const BUBBLE_ARC_STEP = Math.PI / 5
+/** A list of rows (#649): each row's size, the step between rows, the walk disc's distance left of them, the icon's
+ *  inset and the gap to the text. */
+export const BUBBLE_LIST = {
+  width: atDensity(68),
+  height: atDensity(16),
+  rowStep: atDensity(18),
+  walkOffset: atDensity(48),
+  iconX: atDensity(10),
+  iconHalf: atDensity(4),
+  textGap: atDensity(3),
+} as const
+/**
+ * The cart bubble turning into its list and back (#649, Lucas 2026-12-23): the rows fly out of the bubble one after
+ * another and overshoot into place; a tap outside sucks them back and the bubble pops up again.
+ */
+export const BUBBLE_MORPH = { openMs: 240, staggerMs: 40, foldMs: 140, fromScale: 0.6, ease: 'Back.easeOut' } as const
 /** Bubbles keep this far inside the screen's edge (art px); the HUD bar takes the top. */
 export const BUBBLE_SCREEN_MARGIN_PX = atDensity(2)
 /** A seed bubble's count sits at its lower right, this far from the centre. */

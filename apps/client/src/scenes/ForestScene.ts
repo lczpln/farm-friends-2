@@ -255,7 +255,6 @@ export class ForestScene extends Phaser.Scene {
         this.bubbles.close()
       },
       gift: (name) => this.gifts.start(name),
-      canGift: () => this.gifts.canGift(),
     })
     this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
     this.toast = new Toast(this)

@@ -93,7 +93,6 @@ export class FarmUi {
         bubbles.close()
       },
       gift: (name) => this.gifts.start(name),
-      canGift: () => this.gifts.canGift(),
     })
     this.costTag = new EnergyCostTag(scene)
     this.audio = new GameAudio(scene)

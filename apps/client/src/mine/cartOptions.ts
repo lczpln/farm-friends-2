@@ -1,0 +1,27 @@
+import type { BubbleOption } from '../interaction/Interactable'
+import { ACTION, ACTION_ICONS } from '../constants/interaction'
+import { CART_LIST_LABEL, cartStopLabel } from '../constants/mine'
+
+const cart = { action: ACTION.cart, iconId: ACTION_ICONS.cart }
+
+/**
+ * The cart's bubble after "walk" (#649, Lucas 2026-12-23): one bubble that turns into the list of the stops the player
+ * reached; with none yet, the standard locked bubble (greyed, padlock).
+ */
+export function cartBubbles(reached: readonly number[], next: number | undefined): BubbleOption[] {
+  if (reached.length > 0) {
+    return [{ ...cart, label: CART_LIST_LABEL, opensList: true }]
+  }
+  if (next === undefined) return []
+  return [{ ...cart, stop: next, label: cartStopLabel(next), empty: true, locked: true }]
+}
+
+/** The list: every stop reached, a row each. */
+export function cartRows(reached: readonly number[]): BubbleOption[] {
+  return reached.map((floor) => ({
+    ...cart,
+    stop: floor,
+    label: cartStopLabel(floor),
+    rowText: cartStopLabel(floor),
+  }))
+}
