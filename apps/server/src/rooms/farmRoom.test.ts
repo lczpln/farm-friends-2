@@ -2448,6 +2448,7 @@ describe('farm room', () => {
     async () => {
       const owner = await newFarmer('Beirada', 'Sítio da Beirada')
       const doc = store.getPlayer(owner.id)!
+      doc.farm.biome = 'campo'
       doc.progress.level = 12
       doc.wallet.reis = 20_000
       doc.garden = { cols: 5, rows: 4 }
