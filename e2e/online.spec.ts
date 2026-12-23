@@ -54,6 +54,19 @@ async function tapFriendGift(page: Page, friend: string) {
   await tapPoint(page, await button.jsonValue())
 }
 
+/** Waits for what a player's name chip says about their voice (#662). */
+const voiceMarkIs = (page: Page, name: string, mark: string) =>
+  page.waitForFunction(([who, want]) => window.__ff2!.voice()?.names.find((chip) => chip.name === who)?.mark === want, [
+    name,
+    mark,
+  ] as const)
+
+/** Taps the microphone over the Bolsa and waits for it to open or close. */
+async function tapMic(page: Page, open: boolean) {
+  await tapPoint(page, (await api(page, () => window.__ff2!.voice()))!.mic)
+  await page.waitForFunction((want) => window.__ff2!.voice()?.mic?.open === want, open)
+}
+
 /** The farm's gate (its door's middle, tiles), and a point on the path just inside it. */
 const SHIPPING_BOX_TAP = { u: 9.7, v: 31.0 }
 const FARM_GATE = [12, 35.5] as const
@@ -151,6 +164,19 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
   const lockedWater = await bubbleOf(visitor, 'water')
   await visitor.mouse.click(lockedWater.x, lockedWater.y)
   expect(await api(visitor, () => window.__ff2!.isWalking())).toBe(false)
+
+  // Standing near, both open the microphone and hear each other (#647): the voice goes straight between the two pages.
+  await Promise.all([tapMic(owner, true), tapMic(visitor, true)])
+  await Promise.all([voiceMarkIs(owner, `Visita${tag}`, 'speaking'), voiceMarkIs(visitor, `Dona${tag}`, 'speaking')])
+  // A tap on the friend's name silences them for the visitor alone.
+  const ownerName = (await api(visitor, () => window.__ff2!.voice()))!.names[0]!
+  await tapPoint(visitor, ownerName)
+  await voiceMarkIs(visitor, `Dona${tag}`, 'muted')
+  await voiceMarkIs(owner, `Visita${tag}`, 'speaking')
+  await tapMic(visitor, false)
+  await voiceMarkIs(owner, `Visita${tag}`, 'quiet')
+  await tapMic(owner, false)
+
   // The visitor heads to the shipping box while the owner walks to the mailbox.
   // Both remain in the same room; the owner will only open the gift after the delivery notice.
   await Promise.all([walkTo(visitor, 11.5, 31.5), walkTo(owner, ...BY_THE_MAILBOX)])

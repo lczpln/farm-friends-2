@@ -77,7 +77,7 @@ it was drawn by the same artist as that house.
   (Node, Fastify, Better Auth Google-only, Drizzle/Postgres, in-memory GameStore flushed every 5 s) is M3 groundwork:
   docs/plan/database.md. One deploy: Fastify also serves the site at `/` and the game at `/jogar/`
   (`pnpm build:deploy`, `pnpm start`). Colyseus rooms come in M3.
-- Commands: `pnpm dev` (client + the game server on an in-memory PGlite with dev login; the game is online only),
+- Commands: `pnpm dev` (client + the game server on an in-memory PGlite with dev login + the site on 5174 for the wiki in the game; the game is online only),
   `pnpm test` (Vitest), `pnpm e2e` (Playwright smoke, desktop + phone), `pnpm perf` (scripted
   perf walk), `pnpm lint` / `pnpm lint:fix`, `pnpm typecheck`, `pnpm check:maps`. CI runs all of them.
 - Art reaches the game only through `pnpm art:export` (runs atelier's export, copies `export/phaser/` to
@@ -228,6 +228,8 @@ it was drawn by the same artist as that house.
   open by the visitor's Nível); every other command from a visitor is refused. Client: `VisitorFarmSession` plays its
   own doc through `net/PredictedPlay` (shared with the owner's session) on a ground of its own; clearing bubbles show
   locked (`BUBBLE_LOCKED`, lighter paper, padlock `LOCK_BADGE` drawn in code), a tap shakes and swings the padlock, a soft denied and "Só pescar visitando" with the rod once per visit.
+- Proximity voice (#647, browser to browser WebRTC; server part #660): `apps/server/src/voice/VoicePairs` introduces two seats of one room that sent `VOICE_MSG.set {on: true}` and stand in the same area within `VOICE_PAIRING.joinTiles` (parted past `leaveTiles`, checked every `checkMs`), by the room's own positions, and passes `voice-signal` (SDP, ICE) only inside a pair. `openRoomVoice` wires it into the farm, village, mine, Morro and river rooms (the trail holds one player); a new room where players meet calls it too. Setup data shows IP addresses: memory only, never logged or stored. Limits in shared `constants/voice.ts`; a client past the room's `MAX_MESSAGES_PER_SECOND` or `MAX_MESSAGE_BYTES` is disconnected by Colyseus, so the client paces its signals under `VOICE_SIGNAL_LIMITS.perSecond`. No limit on pairs until tests ask for one (Lucas 2026-12-23).
+  Client `voice/`: one `VoiceChat` for the whole game (off at every login, never saved; stays on from map to map, but the microphone closes on a map change, a drop or in the background and only a tap opens it), `VoicePeer` (one audio line both ways, muting swaps the track for null and really stops the capture: an iPhone lowers the game's sound while it records), STUN only (`VOICE_ICE_SERVERS`, no TURN). Every scene where players meet makes a `SceneVoice` after its HUD (button over the Bolsa, name chip marks, music dip); what sits over the bottom right corner stays above `SceneVoice.top`. A tap on a name chip mutes that player for this one alone: `PlayerDoc.voiceMutes` (v34, `voice-mute`), silenced on the listener's device. Volume, muffling and side by distance: `voice/voiceDistance.ts` with `VOICE_DISTANCE` (shared) and `VOICE_SOUND`.
 - Farm animals (#228 coop, #241 barn, #204, PlayerDoc v11): `PlayerDoc.coop` (`size` 0 = not built, `hens` each with one feeder `slot`, a `streak` and a `nest` egg tier, `silo`) and `PlayerDoc.barn` (`size` 0 = not built, `animals`: `vaca`/`cabra`, each with a `stall`, a trough `slot`, a `streak` and waiting `milk` tier). One night meal for every animal (`packages/shared/src/animals/`, `settleAnimals` in the farm `tick`, once per Brasília midnight passed, `PlayerDoc.mealDay`): fed = streak +1 and a product of the streak's tier (`PRODUCT_STREAK_STEPS`) unless the last one still waits; unfed = streak 0; then the silo fills empty slots, coop first, barn by stall. Commands `alimentar {target: {coop}|{barn}}`, `pegarOvo`, `ordenhar`, `guardarNoSilo`. Numbers in `constants/animals.ts`, `coop.ts`, `barn.ts`. Items `racao` (not sold), `ovo`, `leite-vaca`/`leite-cabra`, `queijo`/`queijo-cabra` (cheese = 1.6x its milk; quality tiers, shipped like crops). `grindFeed` is the grinder rule, not a command until the grinder exists (#244). The room state's `hens` and `barnAnimals` show feeders, eggs and milk to visitors.
 - Farm layout (#257, edit mode #209, PlayerDoc v12): `PlayerDoc.layout` (`moved`: foot of each map piece the owner moved, by Tiled id; `placed`: pieces the map lacks, ids from `PLACED_PIECE_FIRST_ID`, footprint from `GameMap.footprints`). Read where a piece stands only through `packages/shared/src/layout/` (`withLayout`, `piecePosition`): the room keeps a laid-out map with its own collision (`blockLaidOutGround`), the client lays the farm out at load (a visitor from the room's `layout` JSON), wild growth takes moved cells (`growthGroundFor`). Movable: `MOVABLE_FRAMES` and every placed piece. `mover {piece: {map}|{placed}, position}` snaps to whole tiles and runs `checkPlacement` (also for the client while dragging, #258): `ocupado` (pieces, standing wild things, blockers, water, tilled soil, the garden and its fence, off the map), `portao` (2 tiles Chebyshev of the village gate), `caminho` (from the `da-vila` spawn every `usePoints` spot, `PATH_TARGETS` pieces, the house door step `USE_POINT_OFFSET` and the garden gate and sign, must stay within `PIECE_REACH_TILES` of a reachable cell). A farmer on the new footprint steps off.
 - Mailbox letters (#289, PlayerDoc v13): an NPC's news waits in `pendingLetters` (`queueLetter`, shared `mail/letters.ts`; which
@@ -283,9 +285,22 @@ it was drawn by the same artist as that house.
   the bar and hen have left); room steps, then the loader's progress on the
   farmer's look; a paper sign (`ui/HangingSign`) hangs under the bar while it retries). `?debug`/`?perf` in a dev-login build skip the entry screens as a fresh dev player
   (`account/devEntry.ts`); `?debug&entrada` shows them.
+- Character screen (Lucas 2026-12-23): it shows the farmer exactly as in the game (the game's sheets, blown up 3x: `LAYOUT.previewScale`), in the preview and in every picture; everything to choose is one tap on a live picture or colour, never arrows. A step's
+  paper is a panel of `scenes/entry/character/` (body, face, clothes) made of the `ui/picker/` kit: `PickGrid` (up to
+  `PICK_CARDS.most` items are whole-character cards, more a grid of close-ups five across that scrolls when it outgrows its room), `PickCell`
+  and `WearPictures`, which stamps the one standing frame of each layer, a grid row at a time and only for
+  cells in view. New hair or clothes in `STARTER_WEAR` show up by themselves; a new wear place is a line in
+  `CLOTHES_TABS`. Numbers in `constants/characterPicker.ts`.
 - Landing site: `apps/site` (static Vite page, `pnpm site`, `pnpm site:build`), pictures copied by `pnpm art:export`
   into `apps/site/public/arte/`; biome texts come from `@ff2/shared` like the game's.
 - Game wiki (`apps/site`, `/wiki`, `pnpm site`): shows the game's data straight from `@ff2/shared`. Any PR that changes game data or a game system keeps `/wiki` right: numbers come from the shared modules (never typed in `apps/site`; `wiki.test.ts` fails on a numeric literal outside `src/wiki/constants.ts`), and any wiki text that is not from the code (`apps/site/src/wiki/texts.ts`: intros, villager roles, what a piece does) is updated in the same PR. A new system with an unlock Nível also adds its chips to the level timeline (`model/timeline.ts`). Structure: `model/` pure data from shared (tested), `views/` DOM builders, `search.ts`, `page.ts` lists the sections. Home and wiki share `base.css`/`scene.css`, the hen and the bitmap text.
+- Wiki inside the game (Lucas 2026-12-23): the menu's Wiki row opens the same `/wiki/` page in `ui/wiki/WikiDrawer`, a wood drawer that
+  rises from the bottom. It is the one part of the game's screen that is web elements over the canvas, because the page is
+  one; its title and icons are still painted from the game's own fonts and atlas (`ui/kit/domPictures`). The iframe exists only while it is open. Framed by the
+  game, the page wears `no-jogo` (`apps/site/src/wiki/inGame.ts` + `inGame.css`): no header, footer or link that leaves the
+  wiki, so a new link out of it must be hidden there too. The two talk by `WIKI_MESSAGE` (shared `constants/wiki.ts`): ready, and
+  close when Esc or Android's Back has nothing left to clear. While it is open the game must not take the lost focus
+  for a hidden page (`view/awakeBehindPage`).
 - Farm loop (M2): rules live in `packages/shared` (`items/` crop ladder, `energy/`, `progress/` Nível, `quality/`,
   `inventory/`, `time/` fixed UTC-3, `farming/plots.ts` check*/action pairs on the `PlayerDoc`). Growth is derived from
   timestamps: a crop grows only while `wetUntil` is ahead (dry pauses), `settleGrowth` before changing water, and the
@@ -407,7 +422,7 @@ it was drawn by the same artist as that house.
   from the balance to the cell, then the item to the Bolsa. A sale reverses that route. The sound, pulses and signed
   amount follow the payment. Reduced motion keeps the amount and sound.
 - A tap on the Nível medal drops the menu (`ui/menu/GameMenu`, Lucas 2026-12-11) from it: the player's card (name,
-  farm, Nível, XP) and the sound (speaker on/off, Música/Ambiente/Efeitos volumes in 5 segments). Both sheets share
+  farm, Nível, XP), then a row each for Amigos, Ferramentas, Álbum de pesca, Wiki and Configurações: the sound (speaker on/off, Música/Ambiente/Efeitos/Voz volumes in 5 segments), the voice chat and "Sair da conta". Both sheets share
   `ui/kit/WoodSheet`. Sound settings (`state/SoundPrefs`, `audio/soundSettings`) are the one thing kept in the browser
   (localStorage, Lucas 2026-12-11); GameAudio.busVolume applies them, also to loops already playing.
 - Bubbles (Lucas, 2026-12-10): they spring up in place one after another, the chosen one bursts into paper specks,

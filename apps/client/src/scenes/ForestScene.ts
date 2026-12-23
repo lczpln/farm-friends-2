@@ -92,6 +92,7 @@ import { WorldLighting } from '../world/WorldLighting'
 import { WorldWalker } from '../world/WorldWalker'
 import { PIECE_STAND_TILES } from '../constants/village'
 import { standBeside } from '../village/standBeside'
+import { SceneVoice } from '../voice/SceneVoice'
 interface Arrival {
   doc: DocMessage
   x: number
@@ -122,6 +123,7 @@ export class ForestScene extends Phaser.Scene {
   private shadows!: GroundShadows
   private audio!: GameAudio
   private remote!: RemoteFarmers
+  private voice!: SceneVoice
   private work!: ForestWork
   private sign!: ForestSign
   /** Set once the room let the player through a door: its closing is then expected. */
@@ -259,6 +261,14 @@ export class ForestScene extends Phaser.Scene {
     this.hud.updateTheftNews(this.store.now())
     this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
     this.toast = new Toast(this)
+    this.voice = new SceneVoice(this, {
+      room,
+      farmers: this.remote,
+      hud: this.hud,
+      bag: this.bag,
+      toast: this.toast,
+      audio: this.audio,
+    })
     listenForFriends(
       this,
       room,
@@ -286,7 +296,7 @@ export class ForestScene extends Phaser.Scene {
     this.farmerPin = new FarmerPin(
       this,
       this.player.sprite,
-      () => ({ top: this.hud.bottom, bottom: this.bag.buttonTop }),
+      () => ({ top: this.hud.bottom, bottom: this.voice.top }),
       () => {
         this.audio.play(SOUND.tap)
         walker.recentre()
@@ -351,7 +361,7 @@ export class ForestScene extends Phaser.Scene {
       this.homePin = new HomePin(
         this,
         foot,
-        () => ({ top: this.hud.bottom, bottom: this.bag.buttonTop }),
+        () => ({ top: this.hud.bottom, bottom: this.voice.top }),
         () => {
           this.audio.play(SOUND.tap)
           walker.lookAt(foot.x, foot.y)
@@ -417,6 +427,7 @@ export class ForestScene extends Phaser.Scene {
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.remote.update()
+    this.voice.update(performance.now(), deltaMs)
     this.work.update(deltaMs)
     this.lighting.update(this.store.now())
     this.hud.updateClock(this.lighting.hour.minute)

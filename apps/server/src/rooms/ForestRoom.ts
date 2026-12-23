@@ -25,6 +25,8 @@ import { FarmerState } from './FarmRoomState'
 import { answerTravel } from './travel'
 import { holdSeat, seatClosed, seatOpened } from './presence'
 import { applyMove, isRecord } from './walking'
+import { openRoomVoice } from '../voice/roomVoice'
+import type { VoicePairs } from '../voice/VoicePairs'
 
 type ForestRoomDeps = Pick<FarmRoomDeps, 'store' | 'maps' | 'now' | 'random' | 'notices' | 'forestPool'>
 const ForestRoot = schema({ stage: t.string(), hits: t.uint8() }, 'ForestRoot')
@@ -48,11 +50,14 @@ export abstract class ForestRoom extends Room<{ state: InstanceType<typeof Fores
   override seatReservationTimeout = SEAT_RESERVATION_SECONDS
   override state = new ForestRoomState()
   private hill!: ForestHill
+  /** Proximity voice between the players here (#660). */
+  private voice!: VoicePairs
 
   override onCreate(): void {
     this.hill = forestOf(this.deps)
     this.sync()
     this.clock.setInterval(() => this.sync(), 1000)
+    this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(FOREST_MSG.work, (client, message) => this.work(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
@@ -109,6 +114,7 @@ export abstract class ForestRoom extends Room<{ state: InstanceType<typeof Fores
 
   /** A dropped connection keeps its seat for a while: the client reconnects on its own and gets its doc again. */
   override onDrop(client: ForestClient, code?: number): void {
+    this.voice.left(client.sessionId)
     client.userData?.stopNotices()
     if (client.userData?.traveled) return
     // The browser closed or left the page: nobody comes back on this seat, so others stop seeing the farmer now.
@@ -135,6 +141,7 @@ export abstract class ForestRoom extends Room<{ state: InstanceType<typeof Fores
   }
 
   override onLeave(client: ForestClient): void {
+    this.voice.left(client.sessionId)
     client.userData?.stopNotices()
     this.keepPlace(client)
     if (client.userData) seatClosed(this.deps, client.userData.auth.playerId)

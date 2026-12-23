@@ -327,7 +327,7 @@ export const MENU_ICON = {
 export const MENU_TEXT = {
   sound: 'Som',
   xp: (xp: number, span: number) => `${Math.floor(xp)}/${span}`,
-  groups: { music: 'Música', ambience: 'Ambiente', effects: 'Efeitos' },
+  groups: { music: 'Música', ambience: 'Ambiente', effects: 'Efeitos', voice: 'Voz' },
 } as const
 
 /**

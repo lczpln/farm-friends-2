@@ -21,6 +21,10 @@ import { ProfileRow } from './ProfileRow'
 import { PlayerCard, type PlayerCardInfo } from './PlayerCard'
 import { SoundButton } from './SoundButton'
 import { VolumeRow } from './VolumeRow'
+import { MIC_LIGHT, MIC_LIGHT_OFF, MIC_OPEN } from '../../constants/micPictures'
+import { VoiceChat } from '../../voice/VoiceChat'
+import { iconPicture } from '../icons'
+import { ensurePixelTexture } from '../kit/pixelTexture'
 
 /** Plays a sound by its id, at a pitch in semitones when given (GameAudio). */
 type PlaySound = (id: string, semitones?: number) => void
@@ -30,6 +34,8 @@ const GROUPS: readonly { group: SoundGroup; icon: string }[] = [
   { group: 'ambience', icon: MENU_ICON.ambience },
   { group: 'effects', icon: MENU_ICON.effects },
 ]
+/** The other players' voices have a row of their own, only where the device has voice (#662). */
+const VOICE_GROUP: SoundGroup = 'voice'
 
 /** Where the menu hangs: under the HUD medal's middle (its strap), its top left clear of the clock. */
 export interface MenuAnchor {
@@ -57,6 +63,10 @@ export class GameMenu {
   private readonly wiki: ProfileRow
   private readonly divider: Phaser.GameObjects.Rectangle
   private readonly soundButton: SoundButton
+  private readonly voice: VoiceChat | undefined
+  /** Turns the voice chat on (to listen, the microphone stays muted) or off altogether. */
+  private readonly voiceButton: SoundButton | undefined
+  private readonly voiceWord: Phaser.GameObjects.BitmapText | undefined
   private readonly soundWord: Phaser.GameObjects.BitmapText
   private readonly rows: { group: SoundGroup; row: VolumeRow }[]
   private readonly prefs: SoundPrefs
@@ -142,12 +152,36 @@ export class GameMenu {
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + MENU_LAYER.slot)
-    this.soundButton = new SoundButton(scene, () => this.toggleSound())
+    this.soundButton = new SoundButton(
+      scene,
+      { on: iconPicture(scene, MENU_ICON.soundOn), off: iconPicture(scene, MENU_ICON.soundOff) },
+      () => this.toggleSound(),
+    )
     this.soundWord = addScreenText(scene, LABEL_FONT_KEY, MENU_TEXT.sound).setDepth(UI_DEPTH + MENU_LAYER.content)
     this.rows = GROUPS.map(({ group, icon }) => ({
       group,
-      row: new VolumeRow(scene, icon, MENU_TEXT.groups[group], (level) => this.setLevel(group, level)),
+      row: new VolumeRow(scene, iconPicture(scene, icon), MENU_TEXT.groups[group], (level) =>
+        this.setLevel(group, level),
+      ),
     }))
+    this.voice = VoiceChat.of(scene.game)
+    if (this.voice) {
+      ensurePixelTexture(scene, MIC_OPEN)
+      ensurePixelTexture(scene, MIC_LIGHT)
+      ensurePixelTexture(scene, MIC_LIGHT_OFF)
+      this.voiceButton = new SoundButton(scene, { on: MIC_LIGHT, off: MIC_LIGHT_OFF }, () => this.toggleVoice())
+      this.voiceWord = addScreenText(scene, LABEL_FONT_KEY, MENU_TEXT.groups.voice).setDepth(
+        UI_DEPTH + MENU_LAYER.content,
+      )
+      this.rows.push({
+        group: VOICE_GROUP,
+        row: new VolumeRow(scene, MIC_OPEN, MENU_TEXT.groups.voice, (level) => this.setLevel(VOICE_GROUP, level)),
+      })
+      scene.events.once(
+        'shutdown',
+        this.voice.watch(() => this.showSettings()),
+      )
+    }
     this.setContentVisible(false)
   }
 
@@ -167,6 +201,7 @@ export class GameMenu {
       this.back.owns(gameObject) ||
       gameObject === this.logout ||
       this.soundButton.owns(gameObject) ||
+      this.voiceButton?.owns(gameObject) ||
       this.rows.some(({ row }) => row.owns(gameObject))
     )
   }
@@ -262,6 +297,12 @@ export class GameMenu {
     this.play(SOUND.tap)
   }
 
+  private toggleVoice(): void {
+    if (!this.voice) return
+    this.voice.setOn(!this.voice.isOn)
+    this.play(SOUND.tap)
+  }
+
   private setLevel(group: SoundGroup, level: number): void {
     this.prefs.set(withLevel(this.prefs.settings, group, level))
     this.play(SOUND.tap, level)
@@ -270,6 +311,7 @@ export class GameMenu {
   private showSettings(): void {
     const { on, levels } = this.prefs.settings
     this.soundButton.show(on)
+    this.voiceButton?.show(this.voice?.isOn === true)
     for (const { group, row } of this.rows) row.setLevel(levels[group])
     if (this.isOpen) this.sheet.layout()
   }
@@ -288,6 +330,8 @@ export class GameMenu {
     this.divider.setVisible(visible && !main)
     this.soundButton.setVisible(sound)
     this.soundWord.setVisible(sound)
+    this.voiceButton?.setVisible(sound)
+    this.voiceWord?.setVisible(sound)
     for (const { row } of this.rows) row.setVisible(sound)
   }
 
@@ -333,13 +377,21 @@ export class GameMenu {
         soundMiddle - Math.round(this.soundWord.height / 2),
       )
       .setAlpha(alpha)
+    const middle = Math.round((left + right) / 2)
+    this.voiceButton?.setTopLeft(middle, top, alpha)
+    this.voiceWord
+      ?.setPosition(
+        middle + this.soundButton.size + MENU.sound.iconGap,
+        soundMiddle - Math.round(this.voiceWord.height / 2),
+      )
+      .setAlpha(alpha)
     top += MENU.sound.row + MENU.sectionGap
 
     this.logout.setPosition((left + right) / 2, bottom - this.logout.height / 2).setAlpha(alpha)
 
-    const rowAlpha = alpha * (this.prefs.settings.on ? 1 : MENU.volume.mutedAlpha)
-    for (const { row } of this.rows) {
-      row.setTopLeft(left, top, rowAlpha)
+    for (const { group, row } of this.rows) {
+      const heard = this.prefs.settings.on && (group !== VOICE_GROUP || this.voice?.isOn === true)
+      row.setTopLeft(left, top, alpha * (heard ? 1 : MENU.volume.mutedAlpha))
       top += MENU.volume.row + MENU.volume.rowGap
     }
   }

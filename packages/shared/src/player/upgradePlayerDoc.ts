@@ -129,6 +129,8 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   31: (doc) => ({ ...doc, recipes: [], bench: null }),
   /** 32 -> 33: no restoration announcements received yet (#176). */
   32: (doc) => ({ ...doc, villageRestorationsSeen: 0 }),
+  /** 33 -> 34: voice chat (#662): nobody muted. */
+  33: (doc) => ({ ...doc, voiceMutes: [] }),
 }
 
 /**

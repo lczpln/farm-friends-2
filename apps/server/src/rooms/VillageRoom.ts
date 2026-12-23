@@ -95,6 +95,8 @@ import { villageDocOf } from './villageDoc'
 import { applyMove, isRecord } from './walking'
 import type { FarmWorlds } from './farmWorld'
 import type { WorldMaps } from './worldMaps'
+import { openRoomVoice } from '../voice/roomVoice'
+import type { VoicePairs } from '../voice/VoicePairs'
 
 export interface VillageRoomDeps {
   store: GameStore
@@ -136,6 +138,8 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
   private bell!: VillageBell
   /** The sky at the village's point, told to everyone in it. */
   private sky!: SkyFeed
+  /** Proximity voice between the players here (#660). */
+  private voice!: VoicePairs
 
   override onCreate(): void {
     this.npcs = new VillageNpcs(this.deps.maps.village, this.deps.now(), (npc) => {
@@ -165,6 +169,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
       session.landmarksReady = true
       this.sendRestorations(client)
     })
+    this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.setSimulationInterval(() => this.tickNpcs(), NPC_TICK_MS)
     this.onMessage(VILLAGE_MSG.talk, (client, message) => this.onTalk(client, message))
     this.onMessage(VILLAGE_MSG.orderFishingGear, (client, message) => this.onFishingGear(client, message, 'order'))
@@ -259,6 +264,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
   }
 
   override onLeave(client: VillageClient): void {
+    this.voice.left(client.sessionId)
     client.userData?.stopNotices()
     if (client.userData) seatClosed(this.deps, client.userData.auth.playerId)
     const farmer = this.state.farmers.get(client.sessionId)

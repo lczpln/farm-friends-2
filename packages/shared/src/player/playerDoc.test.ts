@@ -55,6 +55,15 @@ describe('createPlayerDoc', () => {
 })
 
 describe('upgradePlayerDoc', () => {
+  it('starts a v33 save with nobody muted and keeps the mutes made since (#662)', () => {
+    const doc = playedDoc()
+    const old: Record<string, unknown> = { ...doc, v: 33 }
+    delete old.voiceMutes
+    expect(upgradePlayerDoc(old)).toEqual(doc)
+    doc.voiceMutes = ['user-2']
+    expect(upgradePlayerDoc(JSON.parse(JSON.stringify(doc)))).toEqual(doc)
+  })
+
   it('starts an existing farm with an empty bench and preserves learned recipes and crafts across reload', () => {
     const doc = playedDoc()
     const old: Record<string, unknown> = { ...doc, v: 31 }
