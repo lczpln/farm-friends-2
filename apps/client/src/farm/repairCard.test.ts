@@ -18,11 +18,11 @@ describe('repairCardOf', () => {
   })
 
   it('greys the cost and names the Nível it waits for', () => {
-    const ponte = REPAIRS.ponte[0]!
-    const card = repairCardOf(REPAIR_ID.ponte, NONE, { owner: true, nivel: ponte.nivel - 1 })
+    const estufa = REPAIRS.estufa[0]!
+    const card = repairCardOf(REPAIR_ID.estufa, NONE, { owner: true, nivel: estufa.nivel - 1 })
     expect(card.greyed).toBe(true)
-    expect(card.cost?.reis).toBe(ponte.reis)
-    expect(card.line).toBe(`${REPAIR_UNLOCK_TEXT[ponte.unlocks]} ${REPAIR_TEXT.nivel(ponte.nivel)}`)
+    expect(card.cost?.reis).toBe(estufa.reis)
+    expect(card.line).toBe(`${REPAIR_UNLOCK_TEXT[estufa.unlocks]} ${REPAIR_TEXT.nivel(estufa.nivel)}`)
   })
 
   it('shows only the name and "Em breve" for a repair of the beta', () => {

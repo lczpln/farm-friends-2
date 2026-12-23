@@ -81,7 +81,7 @@ describe('the carpentry rows (#273)', () => {
   it('offers a repair the Nível reaches, greys the others under their Nível and the beta`s "Em breve" ones', () => {
     const doc = farm(REPAIRS.casinha[0]!.nivel)
     expect(rowOf(doc, 'casinha')).toMatchObject({ state: CARPENTRY_ROW.orderable, level: 1, upgrade: false })
-    expect(rowOf(doc, 'ponte').state).toBe(CARPENTRY_ROW.level)
+    expect(rowOf(doc, 'estufa').state).toBe(CARPENTRY_ROW.level)
     expect(rowOf(farm(50), 'monjolo').state).toBe(CARPENTRY_ROW.soon)
   })
 
@@ -94,7 +94,7 @@ describe('the carpentry rows (#273)', () => {
     const doc = farm(50)
     expect(orderRepair(doc, REPAIR_ID.casinha, at(10), true)).toBeNull()
     expect(rowOf(doc, 'casinha')).toMatchObject({ state: CARPENTRY_ROW.running, job: { startedAt: at(10) } })
-    expect(rowOf(doc, 'ponte').state).toBe(CARPENTRY_ROW.busy)
+    expect(rowOf(doc, 'estufa').state).toBe(CARPENTRY_ROW.busy)
   })
 
   it('shows an upgrade only after the level under it, as Aumentar; a repair at its top sinks to the end, done', () => {

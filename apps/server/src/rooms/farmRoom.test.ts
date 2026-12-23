@@ -3009,8 +3009,8 @@ describe('village rooms', () => {
       expect(countOf(doc.inventory, 'lenha')).toBe(5)
       expect(doc.builds).toEqual([expect.objectContaining({ what: { repair: 'casinha', level: 1 } })])
       // One job at a time.
-      doc.progress.level = REPAIRS.ponte[0]!.nivel
-      near.send(VILLAGE_MSG.orderRepair, { repair: 'ponte' })
+      doc.progress.level = REPAIRS.estufa[0]!.nivel
+      near.send(VILLAGE_MSG.orderRepair, { repair: 'estufa' })
       expect((await answers.next()).refusal).toBe(REPAIR_REFUSAL.busy)
       await near.leave()
 
@@ -3018,7 +3018,7 @@ describe('village rooms', () => {
       clockShiftMs = untilBrazilHour(21)
       const night = await joinRoom(nephew.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
       const nightAnswers = inbox<RepairResultReply>(night, VILLAGE_MSG.repairResult)
-      night.send(VILLAGE_MSG.orderRepair, { repair: 'ponte' })
+      night.send(VILLAGE_MSG.orderRepair, { repair: 'estufa' })
       expect((await nightAnswers.next()).refusal).toBe(REPAIR_REFUSAL.away)
       await night.leave()
 

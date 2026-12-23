@@ -2,6 +2,7 @@ import {
   GREENHOUSE_UPGRADE_LINE,
   REPAIR_FINISH_LINES,
   REPAIRS,
+  REPAIRS_SOON,
   REPAIR_UNLOCK,
   type BuildWhat,
   type RepairUnlock,
@@ -27,7 +28,7 @@ const TITLE: Record<RepairUnlock, string> = {
 
 export function repairSealText({ repair, level }: Repair) {
   const unlock = REPAIRS[repair][level - 1]?.unlocks
-  if (!unlock || unlock === REPAIR_UNLOCK.soon) return
+  if (!unlock || unlock === REPAIR_UNLOCK.soon || REPAIRS_SOON.has(repair)) return
   const detail = unlock === REPAIR_UNLOCK.dog ? 'chegou o cachorro' : REPAIR_UNLOCK_WORDS[unlock]
   return TITLE[unlock] + '\n' + detail
 }

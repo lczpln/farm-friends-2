@@ -87,7 +87,7 @@ describe('ordering a repair', () => {
     expect(checkOrderRepair(farm({ level: 7 }), REPAIR_ID.casinha, true)).toBe(REPAIR_REFUSAL.level)
     expect(checkOrderRepair(farm({ reis: 3_499 }), REPAIR_ID.casinha, true)).toBe(REPAIR_REFUSAL.coins)
     expect(checkOrderRepair(farm({ wood: 29 }), REPAIR_ID.casinha, true)).toBe(REPAIR_REFUSAL.wood)
-    expect(checkOrderRepair(farm({ stone: 39 }), REPAIR_ID.ponte, true)).toBe(REPAIR_REFUSAL.stone)
+    expect(checkOrderRepair(farm({ stone: 9 }), REPAIR_ID.estacao, true)).toBe(REPAIR_REFUSAL.stone)
     const busy = farm()
     startBuild(busy, BUILD_ID.silo, null, at(10))
     expect(checkOrderRepair(busy, REPAIR_ID.casinha, true)).toBe(REPAIR_REFUSAL.busy)

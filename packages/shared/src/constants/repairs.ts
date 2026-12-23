@@ -85,6 +85,8 @@ export const REPAIRS: Readonly<Record<RepairId, readonly RepairLevel[]>> = {
 
 /** The repairs that show "Em breve" in the beta (their workshops come later, #269): turning one on is one line. */
 export const REPAIRS_SOON: ReadonlySet<RepairId> = new Set([
+  // The Rio da estrada it opens (#275) is not built yet: the bridge waits with the others.
+  REPAIR_ID.ponte,
   REPAIR_ID.monjolo,
   REPAIR_ID.forno,
   REPAIR_ID.engenho,
