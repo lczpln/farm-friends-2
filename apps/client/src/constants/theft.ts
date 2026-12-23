@@ -81,6 +81,10 @@ export const THEFT_ICON = 'mao-pegar'
 export const THEFT_TEXT = {
   /** To the thief, caught. */
   caughtThief: 'Pego no flagra!',
+  /** Trying again where they were caught today (Lucas 2026-12-23). */
+  caughtBefore: 'Te pegaram no flagra!',
+  /** The line under a refusal that lasts until midnight. */
+  comeBack: (wait: string) => `Volte em ${wait}`,
   recovered: (qty: number, name: string) => 'Você recuperou ' + qty + 'x ' + name.toLowerCase() + '!',
   thiefLimit: 'Seu limite de roubos de hoje acabou',
   farmThiefLimit: `Você já roubou ${THEFT.perThiefFarmDay} vezes nesta fazenda hoje`,
@@ -122,7 +126,7 @@ export const THEFT_REFUSAL_TEXT: Readonly<Record<string, string>> = {
   [THEFT_REFUSAL.thiefLimit]: THEFT_TEXT.thiefLimit,
   [THEFT_REFUSAL.farmLimit]: THEFT_TEXT.farmThiefLimit,
   [THEFT_REFUSAL.busy]: 'Alguém já está pegando aí',
-  [THEFT_REFUSAL.caught]: 'Já te pegaram aqui!',
+  [THEFT_REFUSAL.caught]: THEFT_TEXT.caughtBefore,
 }
 /** Any other refusal (out of reach). */
 export const THEFT_REFUSAL_FALLBACK = 'Chegue mais perto'
