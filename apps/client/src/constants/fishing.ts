@@ -167,3 +167,12 @@ export const ROD = {
   tipPoint: 'vara.ponta',
   lineAfterMs: 360,
 } as const
+
+/** Someone else's catch on the Rio da estrada (#275): its name and size float over their head this long. */
+export const OTHERS_CATCH = {
+  showMs: 2000,
+  /** World px above the angler's foot where the label's bottom sits (over the name chip). */
+  liftPx: atDensity(78),
+  shrinkMs: 180,
+  shrinkTo: 0.6,
+} as const

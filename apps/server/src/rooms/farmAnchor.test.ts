@@ -42,7 +42,7 @@ describe.each(FARM_MAP_FILES)('placement anchors on %s (#576)', (file) => {
     const house = pieceNamed(farm, FARM_PIECE.house)
     const thermometer = pieceNamed(farm, 'termometro')
     const station = pieceNamed(farm, 'estacao')
-    expect(movePiece(farm, { map: house.id }, { x: 34, y: 27 })).toBeNull()
+    expect(movePiece(farm, { map: house.id }, { x: 34, y: 31 })).toBeNull()
     const to = farm.doc.layout.moved[house.id]!
     const map = withLayout(farm.wilds.map!, farm.doc.layout)
     const moved = map.pieces.find((p) => p.id === thermometer.id)!
@@ -118,7 +118,7 @@ describe.each(FARM_MAP_FILES)('placement anchors on %s (#576)', (file) => {
     const farm = farmOn(file)
     const map = farm.wilds.map!
     const house = pieceNamed(farm, 'casa-pedra')
-    expect(movePiece(farm, { map: house.id }, { x: 34, y: 27 })).toBeNull()
+    expect(movePiece(farm, { map: house.id }, { x: 34, y: 31 })).toBeNull()
     const moved = withLayout(map, farm.doc.layout)
     const at = farm.doc.layout.moved[house.id]!
     const shift = (p: Vec2) => ({ x: p.x + at.x - house.position.x, y: p.y + at.y - house.position.y })

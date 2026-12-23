@@ -34,6 +34,9 @@ import {
   type FarmMapFile,
   type Ground,
   TRAIL_MAP,
+  BRIDGE_ZONE_KIND,
+  RIVER_DOOR,
+  RIVER_SPAWN,
 } from '@ff2/shared'
 import {
   cellNoise,
@@ -46,6 +49,7 @@ import {
   type CellRect,
   type Placed,
 } from './lib/tiledMapWriter'
+import { writeRiverMap } from './lib/riverMap'
 
 const MAP_SIZE_TILES = 36
 /**
@@ -511,6 +515,24 @@ const FINDS: Record<FarmMapFile, Placed[]> = {
 }
 
 /**
+ * The bridge to the Rio da estrada (#275, Lucas 2026-12-18: only its head, at the map's edge): its deck leaves the
+ * front-right edge over the earth bank. It stays a ruin, its deck blocked, until Tio Cedinho repairs it (#272); the door
+ * at the deck's end leads to the river. The cells beside the deck are its rails.
+ */
+const BRIDGE_DECK: CellRect = { u0: MAP_SIZE_TILES - 2, v0: 27, u1: MAP_SIZE_TILES - 1, v1: 27 }
+const BRIDGE_FOOT = [MAP_SIZE_TILES - 1, 27.5] as const
+const FROM_RIVER_TILE = [MAP_SIZE_TILES - 2.6, 27.5] as const
+
+function addBridgeHead(map: TiledMapWriter): void {
+  map.addPieces([['ponte_ruina', BRIDGE_FOOT[0], BRIDGE_FOOT[1]]])
+  map.addZone('ponte', BRIDGE_ZONE_KIND, BRIDGE_DECK)
+  for (const dv of [-1, 1]) map.addCollision({ ...BRIDGE_DECK, v0: BRIDGE_DECK.v0 + dv, v1: BRIDGE_DECK.v1 + dv })
+  const end = { ...BRIDGE_DECK, u0: BRIDGE_DECK.u1 }
+  map.addDoor(RIVER_DOOR, end, MAP_ID.river, RIVER_SPAWN.fromFarm)
+  map.addSpawn(RIVER_SPAWN.farmFromRiver, FROM_RIVER_TILE[0], FROM_RIVER_TILE[1])
+}
+
+/**
  * Writes one farm map. Piece ids are kept: the doc keys wild things by them, so a piece standing today keeps its place
  * in the list and new pieces (the repairs') go last.
  */
@@ -562,6 +584,7 @@ function writeMap(file: FarmMapFile, water: readonly [number, number][]): void {
     ['termometro', 10.55, 11.25],
     ['estacao', 18.15, 12.75],
   ])
+  addBridgeHead(map)
   map.write(`${file}.tmj`)
 }
 
@@ -574,6 +597,7 @@ if (
   writeMap(FARM_MAP_FILE.river, streamCells())
   writeMap(FARM_MAP_FILE.mountain, [])
   writeMap(FARM_MAP_FILE.forest, [])
+  writeRiverMap()
 }
 if (process.argv.includes('--farms-only')) process.exit(0)
 
