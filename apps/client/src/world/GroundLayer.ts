@@ -18,6 +18,7 @@ import { DEPTH } from '../constants/depth'
 import { GroundBanks } from './GroundBanks'
 import { GroundFade } from './GroundFade'
 import type { GroundBanksData } from './groundBankCells'
+import { closeTileSeams } from './groundSeams'
 import { wetSweepOf } from './weatherLook'
 
 /** Cells around a changed cell whose borders change with it (its corners are theirs too). */
@@ -89,6 +90,7 @@ export class GroundLayer {
     const layer = tilemap.createLayer(MAP_LAYER.ground, tileset, -TILE_HALF_WIDTH, 0)
     if (!layer || !('putTileAt' in layer)) throw new Error(`map "${mapKey}" has no "${MAP_LAYER.ground}" layer`)
     this.layer = layer.setDepth(DEPTH.ground) as Phaser.Tilemaps.TilemapLayer
+    closeTileSeams(this.layer)
     this.tileset = tileset
     this.firstGid = tileset.firstgid
     this.fade = new GroundFade(scene, tilemap, tileset, -TILE_HALF_WIDTH)
