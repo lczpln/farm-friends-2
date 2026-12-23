@@ -56,10 +56,10 @@ async function tapFriendGift(page: Page, friend: string) {
 
 /** Waits for what a player's name chip says about their voice (#662). */
 const voiceMarkIs = (page: Page, name: string, mark: string) =>
-  page.waitForFunction(
-    ([who, want]) => window.__ff2!.voice()?.names.find((chip) => chip.name === who)?.mark === want,
-    [name, mark] as const,
-  )
+  page.waitForFunction(([who, want]) => window.__ff2!.voice()?.names.find((chip) => chip.name === who)?.mark === want, [
+    name,
+    mark,
+  ] as const)
 
 /** Taps the microphone over the Bolsa and waits for it to open or close. */
 async function tapMic(page: Page, open: boolean) {

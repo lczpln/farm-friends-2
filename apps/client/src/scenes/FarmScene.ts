@@ -447,7 +447,7 @@ export class FarmScene extends Phaser.Scene {
       const comings = new FigureComings(this, (u, v, scale) => this.workEffects.playAtPoint(EFFECT.dust, u, v, scale))
       this.remoteFarmers = new RemoteFarmers(this, this.room, comings, true, (id) => this.thefts?.gestureOf(id))
       this.danilo = new DaniloOnFarm(this, this.room, {
-        boxBottom: () => Math.min(this.ui.bag.buttonTop, this.ui.chip.top ?? Infinity) - NPC_TALK_OVER_BAG,
+        boxBottom: () => Math.min(this.cornerTop, this.ui.chip.top ?? Infinity) - NPC_TALK_OVER_BAG,
         play: (id, semitones) => this.ui.audio.play(id, semitones),
         pay: (reis, from, afterMs) => this.feedback.emit('paid', { reis, from, afterMs }),
         payout: () => (session.canWork ? session.store.doc.shipping.lastPayout : null),
@@ -739,7 +739,7 @@ export class FarmScene extends Phaser.Scene {
         ? new FishingLesson(
             this,
             this.store.doc.look.body,
-            () => this.ui.bag.buttonTop,
+            () => this.cornerTop,
             (id, pitch) => this.ui.audio.play(id, pitch),
           )
         : undefined
@@ -808,7 +808,7 @@ export class FarmScene extends Phaser.Scene {
       this.player.sprite,
       () => ({
         top: this.ui.hud.bottom,
-        bottom: Math.min(this.voice?.top ?? this.ui.bag.buttonTop, this.ui.chip.top ?? Infinity),
+        bottom: Math.min(this.cornerTop, this.ui.chip.top ?? Infinity),
       }),
       () => {
         this.ui.audio.play(SOUND.tap)
@@ -1307,7 +1307,7 @@ export class FarmScene extends Phaser.Scene {
         return foot && image ? { foot, image } : undefined
       },
       farmerFoot: () => this.player.sprite,
-      hudBottomRowTop: () => Math.min(this.ui.bag.buttonTop, this.ui.chip.top ?? Infinity),
+      hudBottomRowTop: () => Math.min(this.cornerTop, this.ui.chip.top ?? Infinity),
       skip: () => session.run(SKIP_TOUR_COMMAND),
       play: (id, semitones) => {
         if (!fishing()) this.ui.audio.play(id, semitones)
@@ -1375,6 +1375,11 @@ export class FarmScene extends Phaser.Scene {
       (this.connection?.blocksPlay ?? false) ||
       (this.gardenGate?.busy ?? false)
     )
+  }
+
+  /** The top of the buttons at the screen's bottom right: boxes and pins stay above it. */
+  private get cornerTop(): number {
+    return this.voice?.top ?? this.ui.bag.buttonTop
   }
 
   /** What scripted checks read of the farm (`window.__ff2`). */

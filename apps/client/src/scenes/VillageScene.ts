@@ -441,7 +441,7 @@ export class VillageScene extends Phaser.Scene {
       this.toast,
       (id, semitones) => this.audio.play(id, semitones),
       () => this.store.doc.look.body,
-      () => this.bag.buttonTop - NPC_TALK_OVER_BAG,
+      () => this.voice.top - NPC_TALK_OVER_BAG,
       (doc) => this.fishingShop.firstCan(doc, this.npcHeadOnScreen('ana')),
     )
     const shop = {
