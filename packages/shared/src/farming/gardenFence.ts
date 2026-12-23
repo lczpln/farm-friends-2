@@ -1,7 +1,9 @@
+import type { CollisionGrid } from '../collision/CollisionGrid'
 import { doesPolygonOverlapRect, type GroundPolygon } from '../collision/polygon'
 import { FOOTPRINT_HALF_SIZE_TILES } from '../constants/movement'
 import { COLLISION_CELLS_PER_TILE } from '../constants/world'
 import type { Vec2 } from '../iso/vector'
+import { reachableCells } from '../pathfinding/reachable'
 import type { GardenSize } from '../player/PlayerDoc'
 import { gardenBounds, GARDEN_MARGIN_CELLS, GARDEN_START, GARDEN_STEPS, type FieldOrigin } from './garden'
 
@@ -209,7 +211,6 @@ export function fenceCellsOfEveryStep(origin: FieldOrigin): FenceCell[] {
   return [...cells.values()]
 }
 
-/** How far past the new fence line a hopping farmer lands at least (tiles): clear of the posts. */
 /** Room past whatever a hop clears (tiles): one collision cell, as the ground blocks whole cells under a footprint. */
 const HOP_EXTRA_TILES = 1 / COLLISION_CELLS_PER_TILE
 const HOP_CLEARANCE_TILES = FENCE_HALF_THICKNESS_TILES + FOOTPRINT_HALF_SIZE_TILES + HOP_EXTRA_TILES
@@ -244,4 +245,37 @@ export function fenceHop(origin: FieldOrigin, from: GardenSize, to: GardenSize, 
     }
   }
   return landing
+}
+
+/** How far from where the hop aims a farmer may land when something solid is there (tiles). */
+const HOP_SEARCH_TILES = 2
+
+/**
+ * Where a hop aimed at `aim` really lands: there, or, with the map's edge or something solid in the way (a garden
+ * laid against the front edge), the nearest free spot outside the new fence, along it and beside the sign. `grid` is
+ * the ground blocked with the garden at `to`. The spot always has a way to the garden's gate. Null when no spot is free: the garden can't grow then.
+ */
+export function clearFenceLanding(origin: FieldOrigin, to: GardenSize, aim: Vec2, grid: CollisionGrid): Vec2 | null {
+  const isFree = (x: number, y: number) => !grid.isSquareBlocked(x, y, FOOTPRINT_HALF_SIZE_TILES)
+  if (isFree(aim.x, aim.y)) return aim
+  const lines = fenceLines(origin, to)
+  const isInside = (x: number, y: number) => x > lines.u0 && x < lines.u1 && y > lines.v0 && y < lines.v1
+  const reached = reachableCells(grid, gardenGate(origin, to))
+  const step = 1 / COLLISION_CELLS_PER_TILE
+  let best: Vec2 | null = null
+  let bestDistance = HOP_SEARCH_TILES
+  for (let x = aim.x - HOP_SEARCH_TILES; x <= aim.x + HOP_SEARCH_TILES; x += step) {
+    for (let y = aim.y - HOP_SEARCH_TILES; y <= aim.y + HOP_SEARCH_TILES; y += step) {
+      // Cell centres, so every screen and the server land on the same spot.
+      const column = grid.cellOf(x)
+      const row = grid.cellOf(y)
+      if (column < 0 || row < 0 || column >= grid.columns || row >= grid.rows) continue
+      const spot = { x: grid.cellCentre(column), y: grid.cellCentre(row) }
+      const distance = Math.hypot(spot.x - aim.x, spot.y - aim.y)
+      if (distance >= bestDistance || isInside(spot.x, spot.y) || !reached[row * grid.columns + column]) continue
+      best = spot
+      bestDistance = distance
+    }
+  }
+  return best
 }

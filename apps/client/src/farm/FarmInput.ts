@@ -21,6 +21,8 @@ export interface FarmInputParts {
   touch: () => FarmTouch
   fishing: () => FishingSpot | undefined
   blocked: () => boolean
+  /** A show plays that the player may still drag the view during. */
+  viewFree: () => boolean
   canZoom: () => boolean
   /** The farmer set off on their own: drop pending work. */
   onWalkStart: () => void
@@ -40,7 +42,9 @@ export class FarmInput {
     // A one-finger drag from a bubble, or with a tool in hand, paints tiles instead of panning (way 3).
     this.pan = new CameraPan(
       scene,
-      (over) => !parts.blocked() && !parts.touch().startsOnUi(over) && !painter.paintsOnDrag && !parts.touch().feeding,
+      (over) =>
+        parts.viewFree() ||
+        (!parts.blocked() && !parts.touch().startsOnUi(over) && !painter.paintsOnDrag && !parts.touch().feeding),
       () => {
         this.walker.stopFollowing()
         bubbles.close()

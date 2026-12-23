@@ -21,48 +21,45 @@ export const GARDEN_GATE = {
   /** 1400 ms: the sign hops, the gate creaks. */
   signHopAtMs: 1400,
   signHop: { height: atDensity(4), ms: 200 },
-  /** Even the longest side (seven jumps) lands before the corners grow at 2190 ms. */
+  /** The boards start; the last one landing closes the corner, lights the new strip and brings the title. */
   boardsAtMs: 1420,
-  /** On a new row, let the sign settle before starting the boards and the rest of the show. */
-  afterSignMs: 120,
-  boardEveryMs: 65,
+  /** Once the coins are in, the view glides to the side that grows, so its boards are seen jumping. */
+  lookAtMs: 1000,
+  lookMs: 420,
+  /** On a new row the sign leads the wave by two boards, out of the first run's way. */
+  signLeadMs: 110,
+  boardEveryMs: 55,
   board: {
     crouchScaleY: 0.8,
     crouchMs: 60,
     stretchScaleY: 1.15,
-    flyMs: 200,
-    lift: atDensity(6),
+    flyMs: 300,
+    lift: atDensity(13),
     landScaleY: 0.9,
     landMs: 80,
     /** One art pixel of camera shake as each board lands. */
     shakeMs: 60,
     shakeIntensity: 0.002,
   },
-  /** 2190 ms: the new corner runs grow out of the ground, with a small tick a little lower. */
-  growAtMs: 2190,
+  /** The new corner runs grow while the last board falls and close as it lands, with a tick a little lower. */
   growMs: 180,
   growTickSemitones: -5,
-  /** 2200 to 2450 ms: the new strip of grass flashes light and sparkles pop over it. */
-  flashAtMs: 2200,
-  flashMs: 250,
+  /** The new strip of grass lights up at once and fades away, and sparkles pop over it. */
+  flashMs: 420,
   flashAlpha: 0.5,
   flashColour: 0xffffff,
   sparkles: 6,
   sparkleIcon: 'estrela-selo',
   sparkleRise: atDensity(10),
   sparkleMs: 500,
-  /** 2450 ms: "Horta maior!" and the plots count, in the level-up title face; the new cells blink. */
-  titleAtMs: 2450,
-  titleHoldMs: 1100,
+  /** With the flash, "Horta maior!" and the plots count, centred on the screen at this share of its height. */
+  titleHoldMs: 1300,
   titleScale: 2,
-  titleGap: atDensity(4),
-  outlineBlinks: 3,
-  outlineBlinkMs: 180,
-  /** 3550 ms: the show ends; the next step shows when the sign is tapped. */
-  endAtMs: 3550,
+  titleGap: atDensity(1),
+  titleAtHeight: 0.25,
   /** A new Nível opened the next step (#140): the sign nods with the bubbles' sound, a little higher. */
   opened: { semitones: 3 },
-  /** A tap during the show hurries it: everything reaches its end in this long. */
+  /** A tap once the fence closed ends the show in this long; before that it does nothing, so the jump is always seen. */
   hurryMs: 150,
   /** Too few réis: the action bubble shakes (as any greyed bubble), the réis pill blinks red. */
   pillBlinks: 2,
