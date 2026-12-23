@@ -10,7 +10,7 @@ export const START_LEVEL = 1
 /** Energy bar (design 6g, decided: 100 at start, grows every few levels). */
 export const START_ENERGY_MAX = 100
 
-/** Reputation bar from Malandro to Bom Vizinho, everyone starts in the middle (design 6, decided). */
+/** Reputation bar from Malandro to Gente Boa, everyone starts in the middle (design 6, decided). */
 export const REPUTATION_MIN = -100
 export const REPUTATION_MAX = 100
 export const START_REPUTATION = 0

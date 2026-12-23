@@ -158,7 +158,8 @@ describe('player commands from the network', () => {
     const doc = server.doc
     doc.progress.level = 18
     doc.forge.orders.push({ tool: 'enxada', tier: 1, day: 0 })
-    for (const id of ['isca-minhoca', 'isca-boa', 'isca-viva']) expect(buyFishingGear(doc, id, 1, true, T0)).toBeNull()
+    for (const id of ['isca-minhoca', 'isca-boa', 'isca-viva'])
+      expect(buyFishingGear(doc, id, 1, true, T0, T0)).toBeNull()
     const tick = T0 + 24 * HOUR_MS
     executeFarmCommand(server, { type: FARM_COMMAND.tick }, tick)
     expect(doc.forge.delivered).toHaveLength(1)

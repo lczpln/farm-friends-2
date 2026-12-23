@@ -1,5 +1,7 @@
 import { schema, t } from '@colyseus/schema'
 import {
+  addReputation,
+  REPUTATION_POINTS,
   FARM_MSG,
   MAP_ID,
   MAP_SPAWN,
@@ -104,7 +106,11 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
           : result.felled && isTreeFrame(result.stage)
             ? FOREST_TALLY.felled
             : undefined
-      if (tally) tallyTree(this.deps.store, { playerId, name: session.auth.name }, tally, this.deps.now())
+      if (tally) {
+        const points = tally === FOREST_TALLY.planted ? 'forestPlanted' : 'forestFelled'
+        addReputation(doc, REPUTATION_POINTS[points], this.deps.now())
+        tallyTree(this.deps.store, { playerId, name: session.auth.name }, tally, this.deps.now())
+      }
       this.sync()
       this.broadcast(FOREST_MSG.done, { playerId, pieceId, cut: result ?? undefined } satisfies ForestEffect)
       this.sendDoc(client, doc)

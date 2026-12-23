@@ -1,5 +1,6 @@
 import { milkYield } from '../barn/barn'
 import { nestYield } from '../coop/coop'
+import { REPUTATION_POINTS } from '../constants/reputation'
 import { THEFT } from '../constants/theft'
 import { addItem } from '../inventory/inventory'
 import { fitsInBag, fitsInBagAtAnyQuality, pendingLoot } from '../inventory/bag'
@@ -9,6 +10,7 @@ import { GARDEN_START } from '../farming/garden'
 import { estufaSideOf } from '../repairs/repairs'
 import type { CropState, DailyCount, EpochMs, PlayerDoc, PlayerId } from '../player/PlayerDoc'
 import { DAY_MS } from '../constants/time'
+import { addReputation } from './reputation'
 import { BRAZIL_UTC_OFFSET_MS, brazilDay } from '../time/brazilTime'
 
 /**
@@ -220,8 +222,11 @@ function recordLoss(owner: FarmContext, thiefName: string, ownerAway: boolean, u
   return unit
 }
 
-export function finishTheftVisit(thief: PlayerDoc): void {
+/** The thief leaves: the loot is theirs, and what nobody recovered costs them reputation (#646). */
+export function finishTheftVisit(thief: PlayerDoc, now: EpochMs): void {
   for (const held of pendingLoot(thief)) addItem(thief.inventory, held.itemId, held.qty, held.quality)
+  const thefts = thief.steal.visit?.thefts ?? 0
+  if (thefts > 0) addReputation(thief, thefts * REPUTATION_POINTS.theft, now)
   delete thief.steal.visit
 }
 
@@ -238,6 +243,7 @@ export function receiveStolen(
   if (visit.last) visit.earlier = pendingLoot(thief)
   visit.last = { ...unit, u, v, reported }
   visit.caught = false
+  visit.thefts++
   countToward(thief.steal.takenToday, now)
   const takenFrom = (thief.steal.takenFrom ??= {})
   for (const [id, count] of Object.entries(takenFrom)) if (countToday(count, now) === 0) delete takenFrom[id]
@@ -252,6 +258,7 @@ export function recoverStolen(owner: PlayerDoc, thief: PlayerDoc, name: string, 
   blockThefts(thief, owner.id, now)
   if (!fitsInBag(owner, [held])) return { held, recovered: 'full' as const }
   visit.caught = true
+  visit.thefts--
   delete visit.last
   const { itemId, quality, qty } = held
   if (held.reported) {

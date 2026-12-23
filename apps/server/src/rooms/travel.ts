@@ -74,11 +74,12 @@ export function travelOutOfVisit(
   at: Vec2,
   maps: WorldMaps,
   visitedFarm: string,
+  now: number,
 ): TravelReply | undefined {
   if (!isRecord(request) || typeof request.door !== 'string') return undefined
   const gate = checkTravel(from, request.door, at, maps.spawnOf)
   if (typeof gate === 'string' || gate.door.interior) return { door: request.door, mapId: null }
-  finishTheftVisit(doc)
+  finishTheftVisit(doc, now)
   doc.location = { mapId: MAP_ID.trail, x: 0, y: 0, spawn: gateSpawnOf(visitedFarm) }
   return { door: request.door, mapId: MAP_ID.trail }
 }
@@ -92,7 +93,7 @@ export interface TravelerSession {
 /** How a room's doors treat this traveller. */
 export interface TravelOptions {
   /** A visitor on this friend's farm: its gate takes them back to the trail in front of it. */
-  visiting?: string
+  visiting?: { farm: string; now: number }
   /** The trail: whether a neighbour's gate lets them in (friends only, Lucas 2026-12-18). */
   isFriendFarm?: (farm: string) => boolean
 }
@@ -116,7 +117,7 @@ export function answerTravel(
   const reply =
     options.visiting === undefined
       ? travelThroughDoor(doc, from, request, at, maps, options.isFriendFarm)
-      : travelOutOfVisit(doc, from, request, at, maps, options.visiting)
+      : travelOutOfVisit(doc, from, request, at, maps, options.visiting.farm, options.visiting.now)
   if (reply?.mapId) {
     session.traveled = true
     store.markPlayerDirty(session.auth.playerId)

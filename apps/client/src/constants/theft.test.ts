@@ -10,13 +10,15 @@ it.each(CHARACTER_BODIES)('repeats all six milking poses on %s through the entir
   const tags = sheet.meta.frameTags.filter((t) => t.name.startsWith(THEFT_CYCLE.milk + '-'))
   expect(tags).toHaveLength(8)
   expect(tags.every((t) => t.to - t.from === 5)).toBe(true)
-  const frames = Array.from({ length: THEFT.takeMs / 200 }, (_, i) => milkTheftFrame((i * 200) / THEFT.takeMs))
+  const frames = Array.from({ length: THEFT.takeMs / 200 }, (_, i) =>
+    milkTheftFrame((i * 200) / THEFT.takeMs, THEFT.takeMs),
+  )
   expect(frames).toEqual([0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 0, 1, 2])
 })
 
 describe('crop theft pose', () => {
   it('crouches once and stays down through a full bar while waiting for the room', () => {
-    const sequence = Array.from({ length: THEFT.takeMs + 1 }, (_, ms) => theftFrame(ms / THEFT.takeMs))
+    const sequence = Array.from({ length: THEFT.takeMs + 1 }, (_, ms) => theftFrame(ms / THEFT.takeMs, THEFT.takeMs))
     const changes = sequence.filter((frame, i) => frame !== sequence[i - 1])
     expect(changes.slice(0, 4)).toEqual([0, 1, 2, 3])
     expect(changes.length).toBeGreaterThan(10)

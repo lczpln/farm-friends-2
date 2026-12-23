@@ -1,4 +1,5 @@
 import {
+  creditGift,
   GIFT_REFUSAL,
   giftsLeft,
   ownsRod,
@@ -40,6 +41,7 @@ export class GiftService {
     if (ownsRod(receiver, gift.itemId)) return { ok: false, refusal: GIFT_REFUSAL.notInBag }
     const refusal = sendGift(sender, gift, at)
     if (refusal) return { ok: false, refusal }
+    creditGift(sender, friend.id, at)
     const live = notices.isConnected(friend.id)
     receiver.gifts.waiting.push({
       ...gift,

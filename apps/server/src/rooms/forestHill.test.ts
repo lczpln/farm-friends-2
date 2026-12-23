@@ -150,6 +150,7 @@ describe('Morro de todos (#320)', () => {
           WILD_FRAME.stump,
         ),
       )
+      expect(docs.map((doc) => doc.reputation)).toEqual([-1, 0])
       const energy = docs[1]!.energy.current
       expect((await swing(b, 1)).refusal).toBe(FOREST_TAKEN)
       expect(docs[1]!.energy.current).toBe(energy)

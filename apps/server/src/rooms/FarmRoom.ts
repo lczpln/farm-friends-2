@@ -102,6 +102,9 @@ import {
   visitorEntry,
   checkTheft,
   recoverStolen,
+  theftMsOf,
+  addReputation,
+  REPUTATION_POINTS,
   blockThefts,
   theftWait,
   wasCaught,
@@ -217,6 +220,10 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   /** Visiting friends taking from ripe plots (#191). */
   private readonly thefts = new FarmThefts({
     later: (run, ms) => this.clock.setTimeout(run, ms),
+    takeMs: (sessionId) => {
+      const thief = this.thiefDoc(sessionId)
+      return thief ? theftMsOf(thief, this.deps.now()) : THEFT.takeMs
+    },
     refusal: (sessionId, u, v, target) => this.theftRefusal(sessionId, u, v, target),
     take: (sessionId, u, v, target) => this.takeUnit(sessionId, u, v, target),
     broadcast: (notice) => {
@@ -336,7 +343,8 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     if (visit?.ownerId === this.ownerId && !this.state.arrumando)
       return this.openPlace({ area: visit.area ?? MAP_ID.farm, x: visit.x, y: visit.y })
     const gate = this.visitorSpawn()
-    if (!visit) doc.steal.visit = { ownerId: this.ownerId, farm: this.state.farmName, ...gate, caught: false }
+    if (!visit)
+      doc.steal.visit = { ownerId: this.ownerId, farm: this.state.farmName, ...gate, caught: false, thefts: 0 }
     return { area: MAP_ID.farm, ...gate }
   }
 
@@ -565,7 +573,8 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   private onTravel(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     if (isInteriorMap(farmer?.area) || client.userData?.replaced) return
-    const visiting = farmer !== undefined && !farmer.owner ? this.state.farmName : undefined
+    const visiting =
+      farmer !== undefined && !farmer.owner ? { farm: this.state.farmName, now: this.deps.now() } : undefined
     const reply = answerTravel(this.deps.store, this.deps.maps, this.map, client.userData, farmer, message, {
       visiting,
     })
@@ -809,6 +818,12 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     const refusal = helpBuild(this.farm.doc, seat.auth.playerId, now, farmer.name)
     if (refusal) return refuse(refusal)
     this.deps.store.markPlayerDirty(this.ownerId)
+    const helper = this.deps.store.getPlayer(seat.auth.playerId)
+    if (helper) {
+      addReputation(helper, REPUTATION_POINTS.buildHelp, now)
+      this.deps.store.markPlayerDirty(helper.id)
+      this.sendDoc(client, helper)
+    }
     this.setRepairsView()
     const owner = this.ownerClient()
     if (owner) this.sendDoc(owner, this.farm.doc)
