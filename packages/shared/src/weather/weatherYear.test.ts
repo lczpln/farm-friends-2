@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Biome } from '../account/biomes'
-import { BIOME_LIST, simulateYear, type BiomeYear } from './weatherYearRun'
+import { isFrontRain, spellHours, type RainSpell } from './rainSpells'
+import { BIOME_LIST, HOURS_PER_DAY, simulateYear, type BiomeYear } from './weatherYearRun'
 
 /**
  * The yearly check of #301 on the drawn map (#299): 5 seeds, one spin-up year, then the measured year. The bands
@@ -40,8 +41,34 @@ const SERRA_COOLER_BY: readonly [number, number] = [2, 4]
 const LOWLAND_WINTER_LOW: readonly [number, number] = [9, 14]
 const LOWLANDS: readonly Biome[] = ['campo', 'rio', 'mata']
 const LONGEST_DRY_SPELL_DAYS = 60
+/** How the rain comes (#301's table, checked by #403): it emerges from the model, nothing scripts a length or an hour. */
+const HEAT_STORM_MEDIAN_HOURS: readonly [number, number] = [2, 6]
+const AFTERNOON: readonly [number, number] = [12, 20]
+const AFTERNOON_STORM_SHARE = 0.55
+const FRONT_RAIN_MEDIAN_HOURS: readonly [number, number] = [10, 20]
+const SHORT_RAIN_HOURS = 1
+const LONG_RAIN_HOURS = 12
+const WINTER_LONG_RAIN_HOURS = 6
+const WINTER_FRONT_SHARE = 0.5
+/** Storm days a month, what the approved sky does (owner, 2026-12-23: "Deixar o céu como está", not the 2 to 4 of #301). */
+const SUMMER_STORM_DAYS: Record<Biome, readonly [number, number]> = {
+  serra: [18, 21],
+  campo: [10, 15],
+  rio: [10, 15],
+  mata: [10, 15],
+}
+const WINTER_STORM_DAYS_MAX: Record<Biome, number> = { serra: 2.5, campo: 1, rio: 1, mata: 1 }
+/** Fog lasts the whole night, not only dawn (owner, 2026-12-23: "Deixar a noite toda"). */
+const MIN_NIGHT_FOG_SHARE = 0.95
+const LOWLAND_SUMMER_RAIN_DAY_MM: readonly [number, number] = [8, 16]
 
 const mean = (values: number[]): number => values.reduce((sum, value) => sum + value, 0) / values.length
+const median = (values: number[]): number => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]!
+const shareOf = <T>(items: T[], holds: (item: T) => boolean): number => items.filter(holds).length / items.length
+const startsInAfternoon = (rain: RainSpell): boolean => {
+  const hour = rain.startHour % HOURS_PER_DAY
+  return hour >= AFTERNOON[0] && hour < AFTERNOON[1]
+}
 
 describe('a year of weather on the drawn map', () => {
   const years: Record<Biome, BiomeYear>[] = []
@@ -115,6 +142,60 @@ describe('a year of weather on the drawn map', () => {
   it('never goes longer than two months without rain', () => {
     for (const biome of BIOME_LIST) {
       for (const year of years) expect(year[biome].longestDrySpell).toBeLessThanOrEqual(LONGEST_DRY_SPELL_DAYS)
+    }
+  })
+
+  it('brings short summer heat storms, mostly in the afternoon, and long front rains, in every biome', () => {
+    for (const biome of BIOME_LIST) {
+      const rains = years.flatMap((year) => year[biome].summerRains)
+      const heatStorms = rains.filter((rain) => !isFrontRain(rain))
+      const heatMedian = median(heatStorms.map(spellHours))
+      expect(heatMedian, biome).toBeGreaterThanOrEqual(HEAT_STORM_MEDIAN_HOURS[0])
+      expect(heatMedian, biome).toBeLessThanOrEqual(HEAT_STORM_MEDIAN_HOURS[1])
+      expect(shareOf(heatStorms, startsInAfternoon), biome).toBeGreaterThanOrEqual(AFTERNOON_STORM_SHARE)
+      const frontMedian = median(rains.filter(isFrontRain).map(spellHours))
+      expect(frontMedian, biome).toBeGreaterThanOrEqual(FRONT_RAIN_MEDIAN_HOURS[0])
+      expect(frontMedian, biome).toBeLessThanOrEqual(FRONT_RAIN_MEDIAN_HOURS[1])
+      const lengths = rains.map(spellHours)
+      expect(Math.min(...lengths), biome).toBe(SHORT_RAIN_HOURS)
+      expect(Math.max(...lengths), biome).toBeGreaterThan(LONG_RAIN_HOURS)
+    }
+  })
+
+  it('brings most long winter rains with a front', () => {
+    for (const biome of BIOME_LIST) {
+      const long = years
+        .flatMap((year) => year[biome].winterRains)
+        .filter((rain) => spellHours(rain) >= WINTER_LONG_RAIN_HOURS)
+      expect(shareOf(long, isFrontRain), biome).toBeGreaterThan(WINTER_FRONT_SHARE)
+    }
+  })
+
+  it('rains 8 to 16 mm on a rainy summer day in the lowlands', () => {
+    for (const biome of LOWLANDS) {
+      const mm = meanOf(biome, (year) => year.summerRainDayMm)
+      expect(mm, biome).toBeGreaterThan(LOWLAND_SUMMER_RAIN_DAY_MM[0])
+      expect(mm, biome).toBeLessThan(LOWLAND_SUMMER_RAIN_DAY_MM[1])
+    }
+  })
+
+  it('storms on 10 to 15 summer days a month (serra 18 to 21) and hardly ever in winter', () => {
+    for (const biome of BIOME_LIST) {
+      const summer = meanOf(biome, (year) => year.summerStormDays)
+      expect(summer, biome).toBeGreaterThanOrEqual(SUMMER_STORM_DAYS[biome][0])
+      expect(summer, biome).toBeLessThanOrEqual(SUMMER_STORM_DAYS[biome][1])
+      expect(
+        meanOf(biome, (year) => year.winterStormDays),
+        biome,
+      ).toBeLessThanOrEqual(WINTER_STORM_DAYS_MAX[biome])
+    }
+  })
+
+  it('keeps the fog to the night, with more of it in the rio than in the campo, on every seed', () => {
+    for (const year of years) {
+      for (const biome of BIOME_LIST)
+        expect(year[biome].nightFogShare, biome).toBeGreaterThanOrEqual(MIN_NIGHT_FOG_SHARE)
+      expect(year.rio.fogHours).toBeGreaterThan(year.campo.fogHours)
     }
   })
 })
