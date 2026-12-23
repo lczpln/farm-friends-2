@@ -22,7 +22,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 34
+export const PLAYER_DOC_VERSION = 35
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -47,7 +47,7 @@ export interface PlayerDoc {
   satisfiedUntil: EpochMs
   /** REPUTATION_MIN (Malandro) to REPUTATION_MAX (Gente Boa) as of `reputationDay`; read it with `reputationOf`. */
   reputation: number
-  /** The Brasília day (`brazilDay`) `reputation` was last written (version 34, #646): the drift counts from it. */
+  /** The Brasília day (`brazilDay`) `reputation` was last written (version 35, #646): the drift counts from it. */
   reputationDay: number
   /** The Bolsa: at most `INVENTORY.bagSlots` slots of up to `INVENTORY.stackMax` units (#410, inventory/bag.ts). */
   inventory: ItemStack[]
@@ -85,6 +85,8 @@ export interface PlayerDoc {
   trail: TrailSuggestions
   steal: StealLedger
   story: StoryProgress
+  /** Players whose voice this player muted for themselves (version 34, #662), oldest first. */
+  voiceMutes: PlayerId[]
   /** NPC letters, oldest first. Read letters stay here until all attachments are claimed. */
   mailbox: Letter[]
   /** What NPCs have to tell, waiting for Danilo's next midnight round (version 13, #289; queued by #290). */
@@ -173,7 +175,7 @@ export interface WaitingGift {
 export interface GiftLedger {
   waiting: WaitingGift[]
   sentToday: DailyCount
-  /** Friends whose gift already gave reputation on that Brasília day (version 34, #646). */
+  /** Friends whose gift already gave reputation on that Brasília day (version 35, #646). */
   creditedToday: { day: number; ids: PlayerId[] }
 }
 
@@ -502,7 +504,7 @@ export interface TheftVisit {
   x: number
   y: number
   caught: boolean
-  /** Thefts of this visit nobody recovered (version 34, #646): each costs reputation once the thief leaves. */
+  /** Thefts of this visit nobody recovered (version 35, #646): each costs reputation once the thief leaves. */
   thefts: number
   /** Earlier units stay out of inventory until the server ends this visit. */
   earlier?: ItemStack[]

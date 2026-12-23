@@ -55,6 +55,15 @@ describe('createPlayerDoc', () => {
 })
 
 describe('upgradePlayerDoc', () => {
+  it('starts a v33 save with nobody muted and keeps the mutes made since (#662)', () => {
+    const doc = playedDoc()
+    const old: Record<string, unknown> = { ...doc, v: 33 }
+    delete old.voiceMutes
+    expect(upgradePlayerDoc(old)).toEqual(doc)
+    doc.voiceMutes = ['user-2']
+    expect(upgradePlayerDoc(JSON.parse(JSON.stringify(doc)))).toEqual(doc)
+  })
+
   it('starts an existing farm with an empty bench and preserves learned recipes and crafts across reload', () => {
     const doc = playedDoc()
     const old: Record<string, unknown> = { ...doc, v: 31 }
@@ -314,18 +323,18 @@ describe('upgradePlayerDoc', () => {
     expect(upgradePlayerDoc(v25).mine).toEqual({ day: 3, hits: { '1:2': 1 }, floor: 1, deepest: 1 })
   })
 
-  it('upgrades a version 33 doc: a theft visit under way owes nothing for what it already took (#646)', () => {
+  it('upgrades a version 34 doc: a theft visit under way owes nothing for what it already took (#646)', () => {
     const doc = playedDoc()
     const visit = { ownerId: 'bia', farm: 'Sítio da Bia', x: 1, y: 2, caught: false }
     const { sentToday, waiting } = doc.gifts
-    const v33: Record<string, unknown> = {
+    const v34: Record<string, unknown> = {
       ...doc,
-      v: 33,
+      v: 34,
       gifts: { sentToday, waiting },
       steal: { ...doc.steal, visit },
     }
-    delete v33.reputationDay
-    const upgraded = upgradePlayerDoc(v33)
+    delete v34.reputationDay
+    const upgraded = upgradePlayerDoc(v34)
     expect(upgraded.reputationDay).toBe(0)
     expect(upgraded.gifts.creditedToday).toEqual({ day: 0, ids: [] })
     expect(upgraded.steal.visit).toEqual({ ...visit, thefts: 0 })

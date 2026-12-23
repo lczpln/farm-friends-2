@@ -229,7 +229,7 @@ export const SOUND_STREAK = {
 export const STAR_TICK_STEPS: readonly number[] = [0, 4, 7]
 
 /** The groups the player sets apart in the menu under the Nível medal. */
-export type SoundGroup = 'music' | 'ambience' | 'effects'
+export type SoundGroup = 'music' | 'ambience' | 'effects' | 'voice'
 /** The group of each bus (a bus not listed is an effect: soundSettings.groupOfBus). */
 export const SOUND_GROUP_OF_BUS: Readonly<Record<string, SoundGroup>> = {
   music: 'music',
