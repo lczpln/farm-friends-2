@@ -89,8 +89,14 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
     const message: TrailGateMessage = { gate: { ...gate, lot } }
     this.raised.push(message)
     this.broadcast(TRAIL_MSG.gate, message)
-    // The new mailbox may stand where somebody was.
+    // The new mailbox may stand where somebody was: they step off, and their own screen must hear it.
+    const stoodAt = new Map([...this.state.farmers].map(([seat, { x, y }]) => [seat, { x, y }]))
     this.stepOff()
+    for (const client of this.clients as Iterable<SeatClient>) {
+      const [was, now] = [stoodAt.get(client.sessionId), this.state.farmers.get(client.sessionId)]
+      if (!was || !now || (was.x === now.x && was.y === now.y)) continue
+      client.send(FARM_MSG.correct, { x: now.x, y: now.y } satisfies CorrectMessage)
+    }
   }
 
   /** Whether this player's farm has its gate on this trail (one made once its lots were gone has none). */

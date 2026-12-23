@@ -106,7 +106,7 @@ export class GateRaising {
     this.knock(boards, middle)
     this.takeOff(boards)
     this.layPath(next.ground, middle)
-    const { gate: gateFeel, mailbox, doneAtMs, sparkleScale } = GATE_RAISING
+    const { gate: gateFeel, mailbox, doneAtMs, plaqueAtMs, sparkleScale } = GATE_RAISING
     leaves.forEach((piece, i) =>
       this.springUp(piece, gateFeel.atMs + i * gateFeel.everyMs, gateFeel.ms, gateFeel.hopPx, () => {
         this.hooks.dust(piece.position, gateFeel.dustScale)
@@ -119,6 +119,8 @@ export class GateRaising {
     this.after(doneAtMs, () => {
       this.play(SOUND.buildDone, middle)
       this.hooks.sparkle(middle, sparkleScale)
+    })
+    this.after(plaqueAtMs, () => {
       this.hooks.named(gate)
       this.raiseNext()
     })
@@ -132,13 +134,14 @@ export class GateRaising {
 
   /** The hammer behind the fence: each blow shakes the boards by a pixel and shakes dust off them. */
   private knock(boards: readonly MapPiece[], middle: Vec2): void {
-    const { count, everyMs, shakePx, dustScale } = GATE_RAISING.knocks
+    const { count, everyMs, shakePx, lastBlow, dustScale, dustInFrontTiles } = GATE_RAISING.knocks
     const images = boards.map((board) => this.images.get(placeOf(board))!)
     for (let blow = 0; blow < count; blow++) {
       this.after(blow * everyMs, () => {
         this.play(SOUND.fenceKnock, middle)
         const side = blow % 2 === 0 ? 1 : -1
-        this.hooks.dust(vec2(middle.x + side / 2, middle.y), dustScale)
+        const force = blow === count - 1 ? lastBlow : 1
+        this.hooks.dust(vec2(middle.x + side / 2, middle.y + dustInFrontTiles), dustScale)
         if (prefersReducedMotion()) return
         for (const image of images) {
           const { x } = image
@@ -148,7 +151,7 @@ export class GateRaising {
             duration: everyMs,
             onUpdate: (tween) => {
               const left = tween.getValue() ?? 0
-              image.x = x + Math.round(Math.sin(left * Math.PI * 4) * left * 1.5) * shakePx
+              image.x = x + Math.round(Math.sin(left * Math.PI * 4) * left * 1.5) * shakePx * force
             },
             onComplete: () => (image.x = x),
           })
@@ -197,6 +200,7 @@ export class GateRaising {
           ground.setCell(cell.u, cell.v, next.terrainOf(cell.u, cell.v)!)
           groundLayer.refresh(cell.u, cell.v)
         }
+        this.play(SOUND.stepEarth, middle)
         this.hooks.puff(vec2(middle.x - 0.5, v + 0.5))
         this.hooks.puff(vec2(middle.x + 0.5, v + 0.5))
       })
@@ -204,17 +208,22 @@ export class GateRaising {
   }
 
   /** A piece springs up from its foot, leaves the ground for a moment and settles with a squash. */
-  private springUp(piece: MapPiece, atMs: number, ms: number, hopPx: number, started: () => void): void {
+  private springUp(piece: MapPiece, atMs: number, ms: number, hopPx: number, landed: () => void): void {
     this.after(atMs, () => {
       const image = addPieceImage(this.scene, piece)
       this.images.set(placeOf(piece), image)
+      let down = false
       this.scene.tweens.addCounter({
         from: 0,
         to: 1,
         duration: ms,
-        onStart: started,
         onUpdate: (tween) => {
-          const pose = raisePose(tween.getValue() ?? 1)
+          const share = tween.getValue() ?? 1
+          const pose = raisePose(share)
+          if (!down && share >= GATE_RAISING.stretch.landAt) {
+            down = true
+            landed()
+          }
           image.setScale(pose.scaleX, pose.scaleY)
           image.y = this.footOf(piece).y - (prefersReducedMotion() ? 0 : pose.lift * hopPx)
         },

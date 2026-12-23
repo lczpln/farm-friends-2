@@ -124,19 +124,22 @@ export const HOME_PIN = {
 /**
  * A new farm's gate raised on the open trail (Lucas 2026-12-23: live, in the lot kept for it, so it never reads as a
  * bug): the closed fence shakes under three hammer blows, its boards pop off, the dirt path runs up from the lane, the
- * two gate leaves spring up out of the dust with a hop, then the mailbox, and last the name plaque. Times from the first
+ * two gate leaves spring up with a hop, each raising dust only as it lands (critic: the gate is the star, never behind a
+ * cloud), then the mailbox; the finished gate is left in sight for a moment before its name plaque. Times from the first
  * blow; scales grow from each piece's foot.
  */
 export const GATE_RAISING = {
-  knocks: { count: 3, everyMs: 230, shakePx: atDensity(1), dustScale: 1 },
+  /** The last blow is the strongest: it shakes this many times more. Small dust, low at the boards' feet. */
+  knocks: { count: 3, everyMs: 230, shakePx: atDensity(1), lastBlow: 2, dustScale: 0.6, dustInFrontTiles: 0.35 },
   /** The boards in the way: up and gone, one after another. */
   fenceOff: { atMs: 760, everyMs: 70, ms: 240, risePx: atDensity(9), ease: 'Quad.In' },
   /** The path, from the lane to the gate, a row at a time. */
   path: { atMs: 860, everyMs: 110 },
-  gate: { atMs: 1240, everyMs: 170, ms: 420, hopPx: atDensity(9), dustScale: 2 },
+  gate: { atMs: 1240, everyMs: 170, ms: 420, hopPx: atDensity(9), dustScale: 1 },
   mailbox: { atMs: 1780, ms: 340, hopPx: atDensity(5) },
-  /** The last touch: the finished chord, a sparkle and the plaque. */
+  /** The finished chord and a sparkle on the gate, and the plaque only once both were seen. */
   doneAtMs: 2120,
+  plaqueAtMs: 2560,
   sparkleScale: 1.4,
   /** The share of a piece's time it takes to stretch up and leave the ground; the rest it falls and settles. */
   stretch: { from: 0.2, over: 1.12, squash: 0.92, topAt: 0.45, landAt: 0.75 },
@@ -288,6 +291,7 @@ export const TRAIL_UI_SOUNDS = [
   BIOME_SIGN_SOUND.rises,
   SOUND.notification,
   SOUND.fenceKnock,
+  SOUND.stepEarth,
   SOUND.gate,
   SOUND.buildDone,
 ] as const

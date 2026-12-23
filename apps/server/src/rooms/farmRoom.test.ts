@@ -178,6 +178,7 @@ import {
   TRAIL_MSG,
   gateDoorOf,
   gateSpawnOf,
+  TRAIL_PIECE,
   type TrailGateMessage,
   type TrailSeatReply,
 } from '@ff2/shared'
@@ -204,6 +205,7 @@ import { SoilFeed } from './soilFeed'
 import { loadFarmWorlds, type FarmWorld, type FarmWorlds } from './farmWorld'
 import { registerMineRoomRoute } from './mineRoomRoute'
 import { loadTrailMapBuilder } from './trailMaps'
+import type { TrailRoom } from './TrailRoom'
 import { registerTrailRoomRoute } from './trailRoomRoute'
 import { registerVillageRoomRoute } from './villageRoomRoute'
 import { loadWorldMaps, type WorldMaps } from './worldMaps'
@@ -4270,6 +4272,22 @@ describe('trail rooms (#337)', () => {
       await until(() => stateOf(first.room).farmers?.size === 2)
       const own = [...stateOf(first.room).farmers!.values()].find(({ name }) => name === 'NovoObra')!
       expect({ x: own.x, y: own.y }).toEqual(after.spawns.get(gateSpawnOf(gate.farm)))
+
+      // Whoever stands where the next mailbox goes steps off it, and their own screen is told.
+      const ghost = { farm: 'Sítio do Vulto obra', biome: gate.biome, world: gate.world }
+      const later = buildTrail([...first.gates, gate, { ...ghost, lot: 1 }])
+      const door = doorCentre(later.doors.find(({ name }) => name === gateDoorOf(ghost.farm))!)
+      const mailbox = later.pieces.find(
+        ({ piece, position }) => piece === TRAIL_PIECE.mailbox && Math.abs(position.x - door.x) < 3,
+      )!
+      const live = matchMaker.getLocalRoomById(first.room.roomId) as unknown as TrailRoom
+      const lias = live.state.farmers.get(first.room.sessionId)!
+      Object.assign(lias, mailbox.position)
+      const corrected = inbox<{ x: number; y: number }>(first.room, FARM_MSG.correct)
+      live.raiseGate({ farm: { ...ghost, ownerId: 'vulto' }, gate: { ...gate, ...ghost, owner: 'Vulto' } })
+      expect(await corrected.next()).toEqual({ x: lias.x, y: lias.y })
+      expect(later.collision.isBlockedAt(mailbox.position.x, mailbox.position.y)).toBe(true)
+      expect(later.collision.isBlockedAt(lias.x, lias.y)).toBe(false)
       await Promise.all([first.room.leave(), second.room.leave()])
 
       // Once everybody left, the next trail has it in its place by latitude.

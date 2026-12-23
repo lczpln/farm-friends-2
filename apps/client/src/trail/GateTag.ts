@@ -138,10 +138,9 @@ export class GateTag {
   private springUp(): void {
     this.shown = true
     this.scene.tweens.killTweensOf(this.pose)
-    this.box
-      .setVisible(true)
-      .setScale(this.reducedMotion ? 1 : GATE_TAG.springFrom)
-      .setAlpha(0)
+    // Folded all the way (or never up): it grows from small. Caught folding, it turns round from where it is.
+    if (this.pose.alpha === 0) this.pose.scale = this.reducedMotion ? 1 : GATE_TAG.springFrom
+    this.box.setVisible(true)
     this.scene.tweens.add({
       targets: this.pose,
       scale: 1,
