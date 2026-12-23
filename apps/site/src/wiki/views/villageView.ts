@@ -12,7 +12,7 @@ export function villageSection(): HTMLElement {
   const facts = villageFacts
   const seeds = joined(starterSeeds().map((seed) => `${seed.name} (${number(seed.qty)})`))
   const goals = facts.goals.map((goal) => VILLAGE.goal(VILLAGE.goalName[goal.id] ?? goal.id, reis(goal.reis)))
-  const people = npcRows().map((npc) => [npc.name, VILLAGE.who[npc.id] ?? ''])
+  const people = npcRows().map((npc) => [npc.name, VILLAGE.who[npc.id]])
   return wikiSection(
     SECTION.village,
     SECTION_TEXT.vila.title,

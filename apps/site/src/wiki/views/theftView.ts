@@ -15,7 +15,10 @@ export function theftSection(): HTMLElement {
     SECTION_TEXT.roubo.icon,
     paper(
       heading3(how.title, 'mao-pegar'),
-      bullets([how.level(facts.minLevel), how.targets, how.take(facts.takeSeconds), how.loot, how.pending], search.all),
+      bullets(
+        [how.level(facts.minLevel), how.targets, how.take(facts.takeSeconds), how.stop, how.loot, how.pending],
+        search.all,
+      ),
       heading3(limits.title, 'cadeado'),
       bullets(
         [
