@@ -52,6 +52,17 @@ export class CharacterDraft {
     if (look) this.adopt(look)
   }
 
+  /** The same picks, apart from this draft (what the character would look like with one more pick). */
+  copy(): CharacterDraft {
+    const copy = new CharacterDraft()
+    copy.bodyIndex = this.bodyIndex
+    copy.toneIndex = this.toneIndex
+    copy.style = this.style
+    for (const [slot, style] of this.stylesBySlot) copy.stylesBySlot.set(slot, style)
+    for (const [slot, index] of this.variantIndex) copy.variantIndex.set(slot, index)
+    return copy
+  }
+
   /** The rows on offer to the current body, in the screen's order. */
   options(): DraftOption[] {
     const options: DraftOption[] = [

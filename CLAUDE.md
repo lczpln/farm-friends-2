@@ -283,6 +283,12 @@ it was drawn by the same artist as that house.
   the bar and hen have left); room steps, then the loader's progress on the
   farmer's look; a paper sign (`ui/HangingSign`) hangs under the bar while it retries). `?debug`/`?perf` in a dev-login build skip the entry screens as a fresh dev player
   (`account/devEntry.ts`); `?debug&entrada` shows them.
+- Character screen (Lucas 2026-12-23): it shows the farmer exactly as in the game (the game's sheets, blown up 3x: `LAYOUT.previewScale`), in the preview and in every picture; everything to choose is one tap on a live picture or colour, never arrows. A step's
+  paper is a panel of `scenes/entry/character/` (body, face, clothes) made of the `ui/picker/` kit: `PickGrid` (up to
+  `PICK_CARDS.most` items are whole-character cards, more a grid of close-ups five across that scrolls when it outgrows its room), `PickCell`
+  and `WearPictures`, which stamps the one standing frame of each layer, a grid row at a time and only for
+  cells in view. New hair or clothes in `STARTER_WEAR` show up by themselves; a new wear place is a line in
+  `CLOTHES_TABS`. Numbers in `constants/characterPicker.ts`.
 - Landing site: `apps/site` (static Vite page, `pnpm site`, `pnpm site:build`), pictures copied by `pnpm art:export`
   into `apps/site/public/arte/`; biome texts come from `@ff2/shared` like the game's.
 - Game wiki (`apps/site`, `/wiki`, `pnpm site`): shows the game's data straight from `@ff2/shared`. Any PR that changes game data or a game system keeps `/wiki` right: numbers come from the shared modules (never typed in `apps/site`; `wiki.test.ts` fails on a numeric literal outside `src/wiki/constants.ts`), and any wiki text that is not from the code (`apps/site/src/wiki/texts.ts`: intros, villager roles, what a piece does) is updated in the same PR. A new system with an unlock Nível also adds its chips to the level timeline (`model/timeline.ts`). Structure: `model/` pure data from shared (tested), `views/` DOM builders, `search.ts`, `page.ts` lists the sections. Home and wiki share `base.css`/`scene.css`, the hen and the bitmap text.
