@@ -265,12 +265,19 @@ export class ShopControls {
       const words = described(lines, !!perk)
       lines.forEach((line, i) => {
         const y = infoY + Math.round((i - (lines.length - 1) / 2) * gap)
-        const placed = this.line(line, y, i === 0 && words, 100, perk && i === lines.length - 2 ? PERK.besideMax : undefined)
+        const placed = this.line(
+          line,
+          y,
+          i === 0 && words,
+          100,
+          perk && i === lines.length - 2 ? PERK.besideMax : undefined,
+        )
         this.detail.add(placed.row)
         if (placed.coin) this.coin = placed.coin
       })
     }
-    if (perk && !crop) this.detail.add(perkTag(this.scene, PERK.x, described(lines, !!perk) ? PERK.describedY : PERK.y, perk))
+    if (perk && !crop)
+      this.detail.add(perkTag(this.scene, PERK.x, described(lines, !!perk) ? PERK.describedY : PERK.y, perk))
     if (!action) return
     const stepper = !action.disabled && action.max !== undefined && action.max >= 1
     if (stepper) {

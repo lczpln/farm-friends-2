@@ -111,7 +111,7 @@ export class GameMenu {
     )
     this.back = new WoodButton(scene, FRIENDS_ICON.back, UI_DEPTH + MENU_LAYER.close, () => this.visit('profile'))
     this.title = addScreenText(scene, LABEL_FONT_KEY).setDepth(UI_DEPTH + MENU_LAYER.content)
-    this.list = new ProfileList(scene)
+    this.list = new ProfileList(scene, width)
     this.logoutText = addScreenText(scene, HUD_FONT_KEY, 'Sair da conta').setOrigin(0.5)
     const half = width / 2
     const plate = scene.add.graphics()

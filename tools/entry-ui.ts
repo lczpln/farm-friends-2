@@ -43,6 +43,8 @@ import {
   LETTER_SEAL_COUNTS,
   letterSealScene,
   letterSealSize,
+  GATE_PLAQUE_ART,
+  GATE_PLAQUE_SCENE,
 } from '../apps/client/src/constants/entryArt'
 
 /** The paper corner that keeps the letter head frame's inner disc a true circle, concentric with its ring. */
@@ -152,6 +154,30 @@ export const WIDGETS: Readonly<Record<string, Widget>> = {
     w: 128,
     h: 36,
     inner: { inset: 3, values: { color: '@madeira+1', borderDepth: 2, edgeDark: 1 } },
+  },
+  // A neighbour's plaque over their gate on the trail (#639): dark planks in a lighter frame for the farm's name, and
+  // the light plate under it for the owner's. The game cuts both to the names' width, never stretched.
+  [GATE_PLAQUE_SCENE.farm]: {
+    label: 'placa da porteira: nome da fazenda',
+    material: WOOD,
+    preset: 'HUD',
+    values: { color: '@madeira+1', borderCorner: 16 },
+    ...GATE_PLAQUE_ART.farm,
+    inner: { inset: 2, values: { color: '@madeira-1', borderCorner: 12, borderDepth: 2, edgeDark: 1 } },
+  },
+  [GATE_PLAQUE_SCENE.owner]: {
+    label: 'placa da porteira: nome do dono',
+    material: WOOD,
+    preset: 'HUD',
+    values: { color: '@madeira+2', borderCorner: 12 },
+    ...GATE_PLAQUE_ART.owner,
+  },
+  [GATE_PLAQUE_SCENE.medallion]: {
+    label: 'medalhão do retrato na placa da porteira',
+    material: WOOD,
+    preset: 'Bolha',
+    values: { color: '@madeira+1' },
+    ...GATE_PLAQUE_ART.medallion,
   },
   ...bagSheetWidgets(),
   ...carpentrySheetWidgets(),
