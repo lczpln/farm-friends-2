@@ -28,6 +28,7 @@ export class ClothesPanel implements CharacterPanel {
       top: top + CLOTHES_STEP.gridTop,
       maxHeight: CLOTHES_STEP.gridHeight,
       cards: this.cards,
+      cellHeight: this.tab.closeUpHeight,
       focus: showsCards(items.length, this.cards) ? PICTURE_FOCUS.whole : this.tab.focus,
       onPick: (index) => {
         if (itemRow && draft.option(itemRow)) pick(itemRow, index)
@@ -47,7 +48,7 @@ export class ClothesPanel implements CharacterPanel {
   }
 
   private get cards(): boolean {
-    return !this.tab.closeUp
+    return this.tab.closeUpHeight === undefined
   }
 
   private tabItems(): PickItem[] {

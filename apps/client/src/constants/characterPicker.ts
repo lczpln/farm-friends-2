@@ -96,7 +96,7 @@ export const BODY_STEP = {
 } as const
 
 /** A paper with folder tabs is this much shorter, to stand them on it; the space beside a tab's name. */
-export const PICK_TABS = { room: atDensity(18), padding: atDensity(2.5) } as const
+export const PICK_TABS = { room: atDensity(18), padding: atDensity(3) } as const
 
 /**
  * Step 2: a tab for the cuts and one for the beards (a body without a beard has no tabs), then the hair's colour and
@@ -142,14 +142,14 @@ export interface ClothesTab {
   colours?: keyof typeof OPTION_VALUE
   /** The place's middle over the foot, for close-ups. */
   focus: number
-  /** Too small a thing for whole-character cards: always close-ups. */
-  closeUp?: true
+  /** Too small a thing for whole-character cards: always close-ups, cells this high. */
+  closeUpHeight?: number
 }
 /** The tabs of the clothes step, in order. A new place (glasses) is one more line here. */
 export const CLOTHES_TABS: readonly ClothesTab[] = [
   { title: 'Camisa', items: 'blusa', colours: 'camisa', focus: atDensity(31) },
   { title: 'Calça', items: 'parte-baixo', colours: 'calca', focus: atDensity(14) },
-  { title: 'Botas', colours: 'botas', focus: atDensity(8), closeUp: true },
+  { title: 'Botas', colours: 'botas', focus: atDensity(3.5), closeUpHeight: atDensity(15) },
   { title: 'Chapéu', items: 'chapeu', focus: atDensity(53) },
 ]
 /** What covers the clothes in a close-up: left out of those pictures. */

@@ -19,6 +19,8 @@ export interface PickGridOptions {
   maxHeight: number
   /** False keeps even a few items as close-ups. */
   cards?: boolean
+  /** The height of its cells, when not the usual. */
+  cellHeight?: number
   /** The middle of each picture, over the character's foot. */
   focus: number
   onPick: (index: number) => void
@@ -44,7 +46,7 @@ export class PickGrid {
     private items: readonly PickItem[],
     private readonly options: PickGridOptions,
   ) {
-    const layout = pickLayout(items.length, options.cards)
+    const layout = pickLayout(items.length, options.cards, options.cellHeight)
     this.layout = layout.height > options.maxHeight ? withInset(layout) : layout
     this.viewHeight = Math.min(this.layout.height, options.maxHeight)
     const barRoom = this.scrolls ? PICK_SCROLL.barGap + PICK_SCROLL.barWidth : 0

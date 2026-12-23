@@ -17,8 +17,9 @@ export interface PickLayout {
 /** Few items are cards with the whole character (`cards` false keeps them a grid: hair reads best up close). */
 export const showsCards = (count: number, cards = true): boolean => cards && count <= PICK_CARDS.most
 
-export function pickLayout(count: number, cards = true): PickLayout {
-  const { width, height, gap } = showsCards(count, cards) ? PICK_CARDS : PICK_GRID
+export function pickLayout(count: number, cards = true, cellHeight?: number): PickLayout {
+  const { width, gap, ...size } = showsCards(count, cards) ? PICK_CARDS : PICK_GRID
+  const height = cellHeight ?? size.height
   const columns = showsCards(count, cards) ? count : Math.min(count, PICK_GRID.columns)
   const cells = Array.from({ length: count }, (_, index) => ({
     x: (index % columns) * (width + gap),

@@ -94,7 +94,7 @@ export class PickCell implements LiveButton {
       image.setVisible(part !== null)
       if (part) image.setY(top + offset).setCrop(0, part.top, image.width, part.height)
     }
-    cut(this.rim, -rimWidth, this.isChosen)
+    cut(this.rim, -rimWidth, this.isChosen && this.inView)
     cut(this.face, 0, true)
     cut(this.picture, edge, this.pictured)
   }
