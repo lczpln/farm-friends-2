@@ -99,6 +99,12 @@ export function registerFarmRoomRoute(app: FastifyInstance, deps: FarmRoomRouteD
       finishTheftVisit(doc)
       deps.store.markPlayerDirty(playerId)
     }
+    // Dev builds may ask for another farm by name while a visit is open: that visit ends, as through its gate.
+    const asked = request.body?.visit
+    const open = doc.steal.visit
+    if (deps.allowVisits && open && typeof asked === 'string' && asked && nameKey(asked) !== nameKey(open.farm)) {
+      finishTheftVisit(doc)
+    }
     const visit = doc.steal.visit?.farm ?? (typeof request.body?.visit === 'string' ? request.body.visit : '')
     // Dev starts (Nível, purse, tools) apply before the mine start, so `?mina&nivel=22` mines as Nível 22 (#181).
     const startAs = request.body?.startAs

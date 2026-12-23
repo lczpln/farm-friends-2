@@ -262,6 +262,8 @@ export class RemoteFigure {
  */
 export class RemoteFarmers {
   private readonly farmers = new Map<string, RemoteFigure>()
+  /** Who each drawn seat is, to know a player who came back on a new one. */
+  private readonly players = new Map<string, string>()
   private readonly present = new Set<string>()
   /** Set once the room's first state is drawn: who stood there then just stands, later ones come and go with a feel. */
   private seeded = false
@@ -283,10 +285,11 @@ export class RemoteFarmers {
     farmers.forEach((view, sessionId) => {
       if (sessionId === this.room.sessionId || view.area !== localArea) return
       this.present.add(sessionId)
-      let farmer = this.farmers.get(sessionId)
+      let farmer = this.farmers.get(sessionId) ?? this.cameBack(sessionId, view.playerId, farmers)
       if (!farmer) {
         farmer = new RemoteFigure(this.scene, view, now, undefined, undefined, this.onFarm)
         this.farmers.set(sessionId, farmer)
+        this.players.set(sessionId, view.playerId)
         if (this.seeded) this.comings?.arrive(farmer)
       } else farmer.take(view, now)
       const gesture = view.moving ? undefined : this.theftOf?.(sessionId)
@@ -295,10 +298,24 @@ export class RemoteFarmers {
     for (const [sessionId, farmer] of this.farmers) {
       if (this.present.has(sessionId)) continue
       this.farmers.delete(sessionId)
+      this.players.delete(sessionId)
       if (this.comings) this.comings.leave(farmer, () => farmer.destroy())
       else farmer.destroy()
     }
     this.seeded = true
+  }
+
+  /** A player back on a new seat is still the same figure: it neither leaves nor arrives. */
+  private cameBack(sessionId: string, playerId: string, now: Map<string, FarmerView>): RemoteFigure | undefined {
+    for (const [oldId, farmer] of this.farmers) {
+      if (this.players.get(oldId) !== playerId || now.has(oldId)) continue
+      this.farmers.delete(oldId)
+      this.players.delete(oldId)
+      this.farmers.set(sessionId, farmer)
+      this.players.set(sessionId, playerId)
+      return farmer
+    }
+    return undefined
   }
 
   moving(id: string) {
