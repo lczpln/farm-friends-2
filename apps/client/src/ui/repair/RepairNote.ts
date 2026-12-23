@@ -1,61 +1,29 @@
-import { DURATION_ICON } from '../duration'
 import Phaser from 'phaser'
-import { ICONS_KEY } from '../../constants/entry'
-import { MENU_SCENE } from '../../constants/entryArt'
-import { REPAIR_COST_ICON, REPAIR_NOTE, REPAIR_TEXT } from '../../constants/repairs'
-import { FEEL, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
+import { BUBBLE_PAPER_COLOURS } from '../../constants/interaction'
+import { REPAIR_NOTE } from '../../constants/repairs'
+import { LABEL_FONT_KEY, PAPER_PANEL_CORNER, PAPER_PANEL_KEY, UI_DEPTH } from '../../constants/ui'
 import type { RepairCard } from '../../farm/repairCard'
-import { formatReis } from '../formatReis'
-import { iconFrame } from '../icons'
-import { CutPaper } from '../kit/CutPaper'
+import { addIcon } from '../icons'
 import type { ScreenPoint } from '../kit/FlyingIcons'
-import { addScreenText } from '../paperSlice'
-
-/** One cost on the paper: its icon and its number. */
-interface CostPart {
-  icon: Phaser.GameObjects.Image
-  text: Phaser.GameObjects.BitmapText
-}
 
 /**
- * The paper over a tapped broken piece (#272): the piece's name, then what mending it costs (réis, wood, stone and
- * Tio's hours; faint while the Nível does not reach it) and a line under it, Tio's, the Nível or "Em breve". It only
- * shows: the order is taken at the carpentry (#273). It fades in over the piece and goes on the next tap or after a while.
+ * The small tag over a tapped repair piece (#644, Lucas's option 2 "Carpintaria"): the game's paper with a dark rim and
+ * a tail pointing down at the piece, the piece's name, and under it one short line (the padlock first while the Nível
+ * is short). Sized to its words, up to two lines, and kept whole on the screen. It only informs: orders are taken at
+ * the carpentry (#273). It fades in and goes on the next tap or after a while.
  */
 export class RepairNote {
-  private readonly paper: CutPaper
-  private readonly title: Phaser.GameObjects.BitmapText
-  private readonly costs: readonly CostPart[]
-  private readonly line: Phaser.GameObjects.BitmapText
+  private box: Phaser.GameObjects.Container | undefined
   private timer: Phaser.Time.TimerEvent | undefined
+  private fade: Phaser.Tweens.Tween | undefined
   private shownCard: RepairCard | null = null
 
-  constructor(private readonly scene: Phaser.Scene) {
-    const depth = UI_DEPTH + 1
-    this.paper = new CutPaper(scene, MENU_SCENE.paper, FEEL.toastCorner, depth)
-    const ink = (text: Phaser.GameObjects.BitmapText) =>
-      text
-        .setTintMode(Phaser.TintModes.FILL)
-        .setTint(REPAIR_NOTE.ink)
-        .setDepth(depth + 1)
-    this.title = ink(addScreenText(scene, LABEL_FONT_KEY))
-    this.costs = [
-      REPAIR_COST_ICON.reis,
-      REPAIR_COST_ICON.wood,
-      REPAIR_COST_ICON.stone,
-      REPAIR_COST_ICON.bars,
-      DURATION_ICON,
-    ].map((iconId) => ({
-      icon: scene.add
-        .image(0, 0, ICONS_KEY, iconFrame(scene, iconId))
-        .setOrigin(0, 0.5)
-        .setScrollFactor(0)
-        .setDepth(depth + 1),
-      text: ink(addScreenText(scene, LABEL_FONT_KEY)),
-    }))
-    this.line = ink(addScreenText(scene, LABEL_FONT_KEY)).setMaxWidth(REPAIR_NOTE.width - REPAIR_NOTE.padding * 2)
-    this.setVisible(false)
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.timer?.remove())
+  constructor(
+    private readonly scene: Phaser.Scene,
+    /** The HUD's lower edge (screen px): the tag never covers the HUD, it opens under the piece instead. */
+    private readonly hudBottom: () => number,
+  ) {
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.hide())
   }
 
   /** The card shown now (scripted checks), or null. */
@@ -63,130 +31,92 @@ export class RepairNote {
     return this.shownCard
   }
 
-  /** Shows the card with its foot over `pieceTop` (screen px), kept on the screen; the next tap takes it away. */
-  show(card: RepairCard, pieceTop: ScreenPoint): void {
-    const { padding, lineGap, abovePiece, holdMs } = REPAIR_NOTE
+  /** The tag's box on the screen while shown (scripted checks), or null. */
+  get bounds(): Phaser.Geom.Rectangle | null {
+    return this.box?.getBounds() ?? null
+  }
+
+  /**
+   * Shows the tag with its tail's tip over `pieceTop` (screen px), or, when there is no room under the HUD, under
+   * `pieceBottom` with the tail pointing up; kept on the screen. The next tap takes it away.
+   */
+  show(card: RepairCard, pieceTop: ScreenPoint, pieceBottom: ScreenPoint): void {
+    this.hide()
     this.shownCard = card
-    this.title.setText(card.name)
-    this.line.setText(card.line ?? '')
-    const rowHeight = card.cost ? this.fillCosts(card) : 0
-    // As wide as its cost row needs, never narrower than the line's column.
-    const width = Math.max(REPAIR_NOTE.width, (card.cost ? this.rowWidth(card) : 0) + padding * 2)
-    const lines = [this.title.height, rowHeight, card.line ? this.line.height : 0].filter((h) => h > 0)
-    const height = padding * 2 + lines.reduce((sum, h) => sum + h, 0) + lineGap * (lines.length - 1)
-    const screenW = this.scene.scale.width
-    const x = Math.round(
-      Phaser.Math.Clamp(pieceTop.x - width / 2, padding, Math.max(padding, screenW - width - padding)),
-    )
-    const y = Math.round(Math.max(padding, pieceTop.y - abovePiece - height))
-    this.paper.place(x, y, width, height)
-    this.layout(x, y, width, rowHeight, card)
-    this.setVisible(true, card)
-    this.fadeIn()
-    this.timer?.remove()
-    this.timer = this.scene.time.delayedCall(holdMs, () => this.hide())
+    const { padX, padY, lineGap, rimPx, tailHalf, tailHeight, abovePiece, screenMargin, maxWidth } = REPAIR_NOTE
+    const scene = this.scene
+    const screenW = scene.scale.width
+    const room = Math.min(maxWidth, screenW - screenMargin * 2) - padX * 2
+    const ink = (text: Phaser.GameObjects.BitmapText) =>
+      text.setTintMode(Phaser.TintModes.FILL).setTint(BUBBLE_PAPER_COLOURS.outline)
+    const title = ink(scene.add.bitmapText(0, 0, LABEL_FONT_KEY, card.name))
+    const lock = card.locked ? addIcon(scene, 0, 0, REPAIR_NOTE.lockIcon) : undefined
+    lock?.setDisplaySize(REPAIR_NOTE.lockSize, REPAIR_NOTE.lockSize)
+    const lockW = lock ? REPAIR_NOTE.lockSize + REPAIR_NOTE.lockGap : 0
+    const line = card.line
+      ? ink(scene.add.bitmapText(0, 0, LABEL_FONT_KEY, card.line).setMaxWidth(room - lockW))
+      : undefined
+    const lineW = line ? lockW + line.width : 0
+    const c = PAPER_PANEL_CORNER
+    const width = Math.max(c * 2, Math.ceil(Math.max(title.width, lineW)) + padX * 2)
+    const lineH = line ? Math.max(line.height, lock ? REPAIR_NOTE.lockSize : 0) : 0
+    const height = Math.max(c * 2, title.height + (line ? lineGap + lineH : 0) + padY * 2)
+
+    // The paper's top left on the screen, clamped inside it; the tail slides along the foot to stay over the piece.
+    const left = Math.round(Phaser.Math.Clamp(pieceTop.x - width / 2, screenMargin, screenW - width - screenMargin))
+    const above = Math.round(pieceTop.y - abovePiece) - tailHeight - height
+    const under = above < this.hudBottom() + screenMargin
+    const top = under ? Math.round(pieceBottom.y + abovePiece + tailHeight) : above
+    const tailX = Math.round(Phaser.Math.Clamp(pieceTop.x - left, c + tailHalf, width - c - tailHalf))
+
+    const rim = scene.add.graphics()
+    rim
+      .fillStyle(BUBBLE_PAPER_COLOURS.outline)
+      .fillRoundedRect(-rimPx, -rimPx, width + rimPx * 2, height + rimPx * 2, c + rimPx)
+    const tail = scene.add.graphics()
+    // The tail leaves the paper's foot pointing down, or its head pointing up when the tag opens under the piece.
+    const side = under ? -1 : 1
+    const base = under ? 0 : height
+    tail
+      .fillStyle(BUBBLE_PAPER_COLOURS.outline)
+      .fillTriangle(
+        tailX - tailHalf - rimPx,
+        base,
+        tailX + tailHalf + rimPx,
+        base,
+        tailX,
+        base + side * (tailHeight + rimPx),
+      )
+      .fillStyle(BUBBLE_PAPER_COLOURS.paper)
+      .fillTriangle(tailX - tailHalf, base, tailX + tailHalf, base, tailX, base + side * (tailHeight - rimPx))
+    const paper = scene.add.nineslice(0, 0, PAPER_PANEL_KEY, undefined, width, height, c, c, c, c).setOrigin(0, 0)
+    title.setPosition(Math.round((width - title.width) / 2), padY)
+    const parts: Phaser.GameObjects.GameObject[] = [rim, tail, paper, title]
+    if (line) {
+      const rowTop = padY + title.height + lineGap
+      const rowLeft = Math.round((width - lineW) / 2)
+      line.setPosition(rowLeft + lockW, rowTop + Math.round((lineH - line.height) / 2))
+      parts.push(line)
+      if (lock) parts.push(lock.setPosition(rowLeft + REPAIR_NOTE.lockSize / 2, rowTop + Math.round(lineH / 2)))
+    }
+    this.box = scene.add
+      .container(left, top, parts)
+      .setScrollFactor(0)
+      .setDepth(UI_DEPTH + 1)
+      .setAlpha(0)
+    this.fade = scene.tweens.add({ targets: this.box, alpha: 1, duration: REPAIR_NOTE.fadeMs })
+    this.timer = scene.time.delayedCall(REPAIR_NOTE.holdMs, () => this.hide())
     // Taken away by the next tap anywhere (this one is still going up).
-    this.scene.time.delayedCall(0, () => this.scene.input.once(Phaser.Input.Events.POINTER_DOWN, () => this.hide()))
+    scene.time.delayedCall(0, () => scene.input.once(Phaser.Input.Events.POINTER_DOWN, () => this.hide()))
   }
 
   hide(): void {
     this.timer?.remove()
     this.timer = undefined
+    this.fade?.stop()
+    this.fade = undefined
+    this.box?.destroy()
+    this.box = undefined
     this.shownCard = null
-    this.setVisible(false)
-  }
-
-  /** Sets the cost numbers and fades them when out of reach; returns the row's height. */
-  private fillCosts(card: RepairCard): number {
-    const cost = card.cost!
-    const values = [
-      formatReis(cost.reis),
-      String(cost.wood),
-      String(cost.stone),
-      String(cost.copperBars ?? 0),
-      REPAIR_TEXT.hours(cost.hours),
-    ]
-    this.costs.forEach((part, i) => part.text.setText(values[i]!))
-    const alpha = card.greyed ? REPAIR_NOTE.greyAlpha : 1
-    for (const p of this.costs) {
-      p.icon.setScale(1)
-      p.text.setScale(1)
-    }
-    const { padding, iconGap, costGap } = REPAIR_NOTE
-    const gaps = this.shownCosts(card).length * (iconGap + costGap) - costGap
-    const scale = Math.min(1, (this.scene.scale.width - 4 * padding - gaps) / (this.rowWidth(card) - gaps))
-    for (const part of this.costs) {
-      part.icon.setScale(scale).setAlpha(alpha)
-      part.text.setScale(scale).setAlpha(alpha)
-    }
-    return Math.max(this.costs[0]!.icon.height, this.costs[0]!.text.height)
-  }
-
-  /** Name centred on top, the costs in one centred row (a cost of 0 is left out), the line centred under them. */
-  private layout(x: number, y: number, width: number, rowHeight: number, card: RepairCard): void {
-    const { padding, lineGap, iconGap, costGap } = REPAIR_NOTE
-    const centreX = x + width / 2
-    let top = y + padding
-    this.title.setPosition(Math.round(centreX - this.title.width / 2), top)
-    top += this.title.height + lineGap
-    if (card.cost) {
-      const shown = this.shownCosts(card)
-      const partWidth = (part: CostPart) => part.icon.displayWidth + iconGap + part.text.displayWidth
-      let left = Math.round(centreX - this.rowWidth(card) / 2)
-      const middle = Math.round(top + rowHeight / 2)
-      for (const part of shown) {
-        part.icon.setPosition(left, middle)
-        part.text.setPosition(left + part.icon.displayWidth + iconGap, Math.round(middle - part.text.displayHeight / 2))
-        left += partWidth(part) + costGap
-      }
-      top += rowHeight + lineGap
-    }
-    this.line.setPosition(Math.round(centreX - this.line.width / 2), top)
-  }
-
-  /** The cost row's width: each cost's icon and number, then the hours. */
-  private rowWidth(card: RepairCard): number {
-    const { iconGap, costGap } = REPAIR_NOTE
-    const parts = this.shownCosts(card)
-    return (
-      parts.reduce((sum, part) => sum + part.icon.displayWidth + iconGap + part.text.displayWidth + costGap, 0) -
-      costGap
-    )
-  }
-
-  /** The costs the card asks for: réis always, wood and stone only when the level needs some. */
-  private shownCosts(card: RepairCard): CostPart[] {
-    const cost = card.cost!
-    const amounts = [cost.reis, cost.wood, cost.stone, cost.copperBars ?? 0, cost.hours]
-    return this.costs.filter((_, i) => i === 0 || amounts[i]! > 0)
-  }
-
-  private parts(): readonly { setAlpha: (alpha: number) => unknown; alpha: number }[] {
-    return [...this.paper.parts, this.title, ...this.costs.flatMap((part) => [part.icon, part.text]), this.line]
-  }
-
-  /** Fades in (a cut paper does not scale cleanly: its parts are crops of one picture). */
-  private fadeIn(): void {
-    const parts = this.parts()
-    const targets = parts.map((part) => ({ part, to: part.alpha }))
-    const progress = { share: 0 }
-    const apply = () => {
-      for (const { part, to } of targets) part.setAlpha(to * progress.share)
-    }
-    apply()
-    this.scene.tweens.add({ targets: progress, share: 1, duration: REPAIR_NOTE.fadeMs, onUpdate: apply })
-  }
-
-  private setVisible(shown: boolean, card?: RepairCard): void {
-    this.paper.setVisible(shown)
-    this.title.setVisible(shown)
-    const costShown = shown && card?.cost != null
-    const visibleCosts = costShown ? this.shownCosts(card) : []
-    for (const part of this.costs) {
-      const on = visibleCosts.includes(part)
-      part.icon.setVisible(on)
-      part.text.setVisible(on)
-    }
-    this.line.setVisible(shown && card?.line != null)
   }
 }

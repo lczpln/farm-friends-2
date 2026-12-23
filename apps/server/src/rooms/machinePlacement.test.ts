@@ -1,11 +1,16 @@
 import {
   addItem,
+  canPlaceHere,
+  canTouchDecoration,
+  cellsOfPiece,
+  INDOOR_DECORATIONS,
+  placedMapPiece,
   COOP_SIZES,
   BARN_SIZES,
   barnStations,
   coopStations,
   checkPlace,
-  roomMachines,
+  roomPlaced,
   PLACE_REFUSAL,
   countOf,
   decorationCandidate,
@@ -16,7 +21,7 @@ import {
   placeDecoration,
   storeDecoration,
   roomCollision,
-  machineStart,
+  placementStart,
   type GameMap,
 } from '@ff2/shared'
 import { beforeAll, expect, it } from 'vitest'
@@ -41,7 +46,7 @@ function inside() {
 it('uses the nearest valid cell in front and keeps the machine in its own room after reload', () => {
   const farm = inside()
   const { doc } = farm
-  const at = machineStart(farm, 'moedor', spawn, 'up-left')
+  const at = placementStart(farm, 'moedor', spawn, 'up-left')
   expect(at).toMatchObject({ x: 1.5, y: 5.5 })
   expect(placeDecoration(farm, 'moedor', at)).toBeNull()
   const piece = doc.layout.placed[0]!
@@ -50,7 +55,7 @@ it('uses the nearest valid cell in front and keeps the machine in its own room a
   const ground = roomCollision(interior, farm.wilds.map!, layout)
   expect(ground.isBlockedAt(at.x, at.y)).toBe(true)
   expect(interior.collision.isBlockedAt(at.x, at.y)).toBe(false)
-  const fallback = machineStart(farm, 'moedor', spawn, 'up-left')
+  const fallback = placementStart(farm, 'moedor', spawn, 'up-left')
   expect(fallback).not.toMatchObject({ x: at.x, y: at.y })
   expect(decorationCandidate(farm, 'moedor', fallback).refusal).toBeNull()
   expect(movePiece(farm, { placed: piece.id }, fallback)).toBeNull()
@@ -115,12 +120,12 @@ it.each(COOP_SIZES)('reserves every feeder, nest and the threshold in a coop of 
     expect(checkPlace(room, { x: 1.5, y: 1.5 }, cmd, 0, undefined, undefined, hens)).toBeNull()
     expect(checkPlace(interior, { x: 1.5, y: 1.5 }, cmd, 0, undefined, undefined, hens)).toBe(PLACE_REFUSAL.tooFar)
   }
-  const at = machineStart(farm, 'moedor', doc.location, 'up-left')
+  const at = placementStart(farm, 'moedor', doc.location, 'up-left')
   expect(placeDecoration(farm, 'moedor', at)).toBeNull()
   const layout = JSON.parse(JSON.stringify(doc.layout))
   expect(roomCollision(room, farm.wilds.map!, layout).isBlockedAt(at.x, at.y)).toBe(true)
-  expect(roomMachines(farm.wilds.map!, layout)).toHaveLength(0)
-  const machines = roomMachines(farm.wilds.map!, layout, INTERIOR_MAP.coop)
+  expect(roomPlaced(farm.wilds.map!, layout)).toHaveLength(0)
+  const machines = roomPlaced(farm.wilds.map!, layout, INTERIOR_MAP.coop)
   const cmd = { type: 'moer', item: 'milho', placed: machines[0]!.id } as const
   expect(checkPlace({ ...room, pieces: machines }, at, cmd)).toBeNull()
   expect(checkPlace(room, at, cmd)).toBe(PLACE_REFUSAL.tooFar)
@@ -172,6 +177,36 @@ it.each(BARN_SIZES)('keeps both door tiles, troughs and milking spots clear in a
   expect(placeDecoration(farm, 'prensa', at)).toBeNull()
   const layout = JSON.parse(JSON.stringify(farm.doc.layout))
   expect(roomCollision(room, farm.wilds.map!, layout).isBlockedAt(at.x, at.y)).toBe(true)
-  expect(roomMachines(farm.wilds.map!, layout, INTERIOR_MAP.coop)).toHaveLength(0)
-  expect(roomMachines(farm.wilds.map!, layout, INTERIOR_MAP.barn)).toHaveLength(1)
+  expect(roomPlaced(farm.wilds.map!, layout, INTERIOR_MAP.coop)).toHaveLength(0)
+  expect(roomPlaced(farm.wilds.map!, layout, INTERIOR_MAP.barn)).toHaveLength(1)
+})
+
+it('keeps to one tile every decoration it lets indoors (#282)', () => {
+  const farm = inside()
+  for (const frame of INDOOR_DECORATIONS) {
+    const { piece } = decorationCandidate(farm, frame, { x: 3.5, y: 5.5 })
+    const placed = placedMapPiece(farm.wilds.map!, piece)
+    expect(placed.footprint.length, frame).toBeGreaterThan(0)
+    expect(cellsOfPiece(placed), frame).toHaveLength(1)
+  }
+})
+
+it('stands a small decoration in the house, blocks its tile and takes it back (#282)', () => {
+  const farm = inside()
+  const { doc } = farm
+  addItem(doc.inventory, 'radio-de-pilha', 1)
+  const at = { x: 3.5, y: 5.5 }
+  expect(placeDecoration(farm, 'radio-de-pilha', at)).toBeNull()
+  const { id } = doc.layout.placed[0]!
+  expect(roomCollision(interior, farm.wilds.map!, doc.layout).isBlockedAt(at.x, at.y)).toBe(true)
+  expect(canTouchDecoration(doc.layout, id, spawn, 0, INTERIOR_MAP.house)).toBe(true)
+  expect(canTouchDecoration(doc.layout, id, spawn, 0)).toBe(false)
+  expect(storeDecoration(farm, id)).toBeNull()
+  expect(countOf(doc.inventory, 'radio-de-pilha')).toBe(1)
+})
+
+it('refuses big or tall decorations indoors, and any in the greenhouse (#282)', () => {
+  for (const frame of ['banco', 'ipe-amarelo', 'casa-na-arvore'])
+    expect(canPlaceHere(INTERIOR_MAP.house, frame), frame).toBe(false)
+  expect(canPlaceHere(INTERIOR_MAP.estufa, 'radio-de-pilha')).toBe(false)
 })

@@ -78,6 +78,29 @@ export const DECORATION = [
 export type Decoration = (typeof DECORATION)[number]
 export type DecorationId = Decoration['id']
 
+/** What may also stand inside a building (#282): one-tile pieces, but not the ones that tower over a room. */
+export const INDOOR_DECORATIONS: ReadonlySet<DecorationId> = new Set<DecorationId>([
+  'vaso-de-flor',
+  'galo-cata-vento',
+  'lampiao',
+  'pilha-de-lenha',
+  'balaio-de-frutas',
+  'filtro-de-barro',
+  'sino-de-vento',
+  'casinha-de-joao-de-barro',
+  'bebedouro-de-passarinho',
+  'radio-de-pilha',
+  'arvore-de-natal',
+  'guirlanda',
+  'balao-de-enfeite',
+  'galo-de-barro',
+  'boneca-de-pano',
+  'carranca',
+  'mobile-de-garrafas',
+  'lanterna-de-papel',
+  'viola-caipira',
+])
+
 const byId = new Map<string, Decoration>(DECORATION.map((piece) => [piece.id, piece]))
 
 export function isDecorationId(value: unknown): value is DecorationId {

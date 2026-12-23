@@ -6,7 +6,7 @@ import { addItem, countOf, removeItem } from '../inventory/inventory'
 import { fitsInBag } from '../inventory/bag'
 import { itemInfo } from '../items/catalogue'
 import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
-import { countOne, countToday } from './theft'
+import { countToday, countToward } from './theft'
 
 /** Why a gift cannot be sent (the `error` of the gift route). */
 export const GIFT_REFUSAL = {
@@ -16,7 +16,7 @@ export const GIFT_REFUSAL = {
   badQty: 'quantidade',
   /** The Bolsa does not hold that many of that stack, or it is no item. */
   notInBag: 'nao-tem',
-  /** The player sent as many gifts as a day allows. */
+  /** The gift holds more units than the player may still send today. */
   dailyLimit: 'limite-do-dia',
 } as const
 export type GiftRefusal = (typeof GIFT_REFUSAL)[keyof typeof GIFT_REFUSAL]
@@ -28,7 +28,7 @@ export interface Gift {
   qty: number
 }
 
-/** Gifts this player may still send today. */
+/** Item units this player may still give today. */
 export function giftsLeft(doc: PlayerDoc, now: EpochMs): number {
   return Math.max(0, GIFT.perSenderDay - countToday(doc.gifts.sentToday, now))
 }
@@ -42,7 +42,7 @@ export function checkGift(sender: PlayerDoc, gift: Gift, now: EpochMs): GiftRefu
     countOf(sender.inventory, gift.itemId, gift.quality) < gift.qty
   )
     return GIFT_REFUSAL.notInBag
-  if (giftsLeft(sender, now) <= 0) return GIFT_REFUSAL.dailyLimit
+  if (gift.qty > giftsLeft(sender, now)) return GIFT_REFUSAL.dailyLimit
   return null
 }
 
@@ -51,7 +51,7 @@ export function sendGift(sender: PlayerDoc, gift: Gift, now: EpochMs): GiftRefus
   const refusal = checkGift(sender, gift, now)
   if (refusal) return refusal
   removeItem(sender.inventory, gift.itemId, gift.qty, gift.quality)
-  countOne(sender.gifts.sentToday, now)
+  countToward(sender.gifts.sentToday, now, gift.qty)
   return null
 }
 
