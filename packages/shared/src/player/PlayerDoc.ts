@@ -488,7 +488,10 @@ export interface Build {
   helperNames?: string[]
 }
 
-/** Stealing limits (design 6, decided shape; numbers still open). Day = Brazil calendar day index. */
+/**
+ * A visit to a friend's farm, open from coming in until going out through its gate: a player who leaves the game
+ * meanwhile comes back where they stood, and what they stole there waits with it.
+ */
 export interface TheftVisit {
   ownerId: PlayerId
   farm: string
@@ -501,6 +504,7 @@ export interface TheftVisit {
   last?: ItemStack & { u: number; v: number; reported: boolean }
 }
 
+/** Stealing limits (design 6, decided shape; numbers still open). Day = Brazil calendar day index. */
 export interface StealLedger {
   visit?: TheftVisit
   /** Last day caught on each farm, in Brasília. */

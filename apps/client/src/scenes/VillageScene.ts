@@ -352,7 +352,7 @@ export class VillageScene extends Phaser.Scene {
     this.reporter = new PositionReporter(room)
     onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (at) => {
       this.reporter.corrected(at)
-      this.player.placeAt(at.x, at.y)
+      this.walker?.putBack(at)
     })
     this.interactions = new Interactions(this.map, pieceImages)
     // Village trees and rocks are scenery, just like those along the trail.

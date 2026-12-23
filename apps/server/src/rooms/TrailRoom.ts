@@ -24,7 +24,7 @@ import type { PlayerNotices } from '../social/PlayerNotices'
 import { MAX_MESSAGES_PER_SECOND, RECONNECT_WINDOW_SECONDS, SEAT_RESERVATION_SECONDS } from './constants'
 import type { SeatAuth } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
-import { seatClosed, seatOpened } from './presence'
+import { holdSeat, seatClosed, seatOpened } from './presence'
 import { SKY_CHECK_MS, TrailSkyFeed, type SkySource } from './skyFeed'
 import { answerTravel } from './travel'
 import type { TrailMapBuilder } from './trailMaps'
@@ -136,7 +136,9 @@ export abstract class TrailRoom extends Room<{ state: TrailRoomState; client: Tr
     if (client.userData?.traveled || code === CloseCode.GOING_AWAY) return
     const farmer = this.state.farmers.get(client.sessionId)
     if (farmer) farmer.moving = false
-    void this.allowReconnection(client, RECONNECT_WINDOW_SECONDS).catch(() => undefined)
+    // Saved now: they may come back on a new seat before this one runs out.
+    this.keepPlace(client)
+    if (client.userData) void holdSeat(this.deps, this, client, client.userData.auth.playerId, RECONNECT_WINDOW_SECONDS)
   }
 
   override onReconnect(client: TrailClient): void {
@@ -154,19 +156,24 @@ export abstract class TrailRoom extends Room<{ state: TrailRoomState; client: Tr
   }
 
   override onLeave(client: TrailClient): void {
-    const session = client.userData
-    session?.stopNotices()
-    if (session) seatClosed(this.deps, session.auth.playerId)
-    const farmer = this.state.farmers.get(client.sessionId)
-    if (farmer && session && !session.traveled) {
-      const doc = this.deps.store.getPlayer(session.auth.playerId)
-      // A connection left behind (a reload) may close after the player went on: keep where they went.
-      if (doc?.location.mapId === MAP_ID.trail) {
-        doc.location = { mapId: MAP_ID.trail, x: farmer.x, y: farmer.y }
-        this.deps.store.markPlayerDirty(session.auth.playerId)
-      }
-    }
+    client.userData?.stopNotices()
+    this.keepPlace(client)
+    if (client.userData) seatClosed(this.deps, client.userData.auth.playerId)
     this.state.farmers.delete(client.sessionId)
+  }
+
+  /**
+   * Saves where the farmer stands. A connection left behind (a reload, a dropped socket) may close after the player went
+   * on to another map or took a new seat: keep where they are now.
+   */
+  private keepPlace(client: TrailClient): void {
+    const session = client.userData
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (!farmer || !session || session.traveled || this.deps.notices.isConnected(session.auth.playerId)) return
+    const doc = this.deps.store.getPlayer(session.auth.playerId)
+    if (doc?.location.mapId !== MAP_ID.trail) return
+    doc.location = { mapId: MAP_ID.trail, x: farmer.x, y: farmer.y }
+    this.deps.store.markPlayerDirty(session.auth.playerId)
   }
 
   private onMove(client: TrailClient, message: unknown): void {

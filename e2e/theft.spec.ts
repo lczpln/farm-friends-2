@@ -35,9 +35,14 @@ test('one theft clears the ripe crop for both players and reserves the whole har
   await Promise.all(both.map((p) => p.waitForFunction(() => !window.__ff2!.hasFrame('rabanete_maduro'))))
   expect(await owner.evaluate(() => window.__ff2!.tile(21, 18))).toMatchObject({ tilled: true, crop: null })
 
-  // Rejoining must restore the visitor's reserved stack, not grant it as spendable produce.
+  // Rejoining must restore the visitor's reserved stack, not grant it as spendable produce, and the same farmer in the
+  // same place: never on the trail, never twice.
+  const stood = await visitor.evaluate(() => window.__ff2!.position())
   await visitor.reload()
   await visitor.waitForFunction(() => window.__ff2?.ready && window.__ff2.mapIn() && window.__ff2.otherFarmers() === 1)
+  const back = await visitor.evaluate(() => window.__ff2!.position())
+  expect(Math.hypot(back.u - stood.u, back.v - stood.v)).toBeLessThan(0.1)
+  expect(await owner.evaluate(() => window.__ff2!.otherFarmers())).toBe(1)
   expect(await visitor.evaluate(() => window.__ff2!.hasFrame('rabanete_maduro'))).toBe(false)
   expect(await visitor.evaluate(() => window.__ff2!.player().inventory.some((s) => s.itemId === 'rabanete'))).toBe(
     false,
