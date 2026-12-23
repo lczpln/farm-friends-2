@@ -19,6 +19,9 @@ import { signUp } from './online'
 
 const CATCH_SHOWN_TIMEOUT_MS = 3_000
 
+/** How far the held clock goes back at each reading: ClockSync drops a reply that came before its question. */
+const HELD_CLOCK_STEP_MS = 0.001
+
 test('the campo farm has no fishing water', async ({ page }) => {
   await fishingFarm(page, 'campo')
   const errors = await openGame(page)
@@ -206,12 +209,14 @@ test(
       await page.waitForFunction((text) => window.__ff2!.noticeText() !== text, FISHING_TEXT.escaped.early)
       // Freezing the scene alone stops the bite animation, but tap() still reads Date.now() to score
       // the hook. Hold that clock at each cast too, keeping the 400 ms press and socket replies live.
-      const realNow = await page.evaluateHandle(() => {
+      // It creeps back a hair per reading: on a clock that stands still, a clock sync reply seems to take 0 ms, the
+      // best there is, and leaves the game's time ahead by the whole hold, so the next early tap hooks a fish instead.
+      const realNow = await page.evaluateHandle((step) => {
         const now = Date.now
-        const castTime = now()
-        Date.now = () => castTime
+        let held = now()
+        Date.now = () => (held -= step)
         return now
-      })
+      }, HELD_CLOCK_STEP_MS)
       await freezeGame(page)
       try {
         await cast()
