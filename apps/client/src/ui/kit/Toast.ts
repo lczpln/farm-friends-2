@@ -141,9 +141,9 @@ export class Toast {
       Math.round(top + (height - PAPER_LABEL.iconSize) / 2),
     )
     this.setVisible(true, iconId !== undefined, !!comeBack)
-    const waitTop = this.text.y + this.text.height
-    this.clock.setPosition(this.text.x, waitTop + wait.height / 2)
-    this.duration.setPosition(this.text.x + this.clock.displayWidth + PAPER_LABEL.iconGap, waitTop)
+    const waitTop = this.text.y + this.text.height + FEEL.toastWaitAbove
+    this.clock.setPosition(this.text.x, waitTop + this.duration.height / 2)
+    this.duration.setPosition(this.text.x + this.clock.displayWidth + FEEL.toastClockGap, waitTop)
     const parts = this.parts()
     this.scene.tweens.killTweensOf(parts)
     for (const part of parts) part.setAlpha(0)
@@ -152,12 +152,12 @@ export class Toast {
     this.hideTimer = undefined
   }
 
-  /** The clock and when to come back, as high as a line of text. */
+  /** The clock and when to come back, on a line under the reason. */
   private sizeWait(comeBack?: string): { width: number; height: number } {
     if (!comeBack) return { width: 0, height: 0 }
     const { width, height } = this.duration.setText(comeBack)
     this.clock.setFrame(iconFrame(this.scene, DURATION_ICON)).setDisplaySize(height, height)
-    return { width: height + PAPER_LABEL.iconGap + width, height }
+    return { width: height + FEEL.toastClockGap + width, height: FEEL.toastWaitAbove + height }
   }
 
   private parts(): (Phaser.GameObjects.BitmapText | Phaser.GameObjects.Image)[] {
