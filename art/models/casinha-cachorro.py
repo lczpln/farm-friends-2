@@ -86,10 +86,12 @@ def ruin(wood, corner, roof, dark, metal, rim):
     x, z = BOWL
     lean, at = 55, (x + 1, BOWL_R * 0.8, z + 1)
     up, out = math.cos(math.radians(lean)), math.sin(math.radians(lean))
-    # side, rim and dark hollow stacked along the tipped bowl's axis: its empty mouth faces the eye
-    for name, radius, h, along, slot in (("tigela", BOWL_R, 1.6, 0, metal), ("borda", BOWL_R + 0.2, 0.5, 1.0, rim),
-                                         ("fundo", BOWL_R - 0.9, 0.3, 1.2, dark)):
-        art_cylinder(name, radius, h, (at[0], at[1] + along * up, at[2] + along * out), slot, rot=(lean, 0, 0), segments=24)
+    # side, rim, inside and its shade stacked along the tipped bowl's axis: its empty mouth faces the eye, the shade a
+    # crescent under the upper rim (raised on the mouth's plane), so it reads as hollow
+    for name, radius, h, along, raised, slot in (("tigela", BOWL_R, 1.6, 0, 0, metal), ("borda", BOWL_R + 0.2, 0.5, 1.0, 0, rim),
+                                                 ("sombra", BOWL_R - 0.7, 0.3, 1.2, 0, dark),
+                                                 ("fundo", BOWL_R - 1.3, 0.3, 1.4, -0.6, metal)):
+        art_cylinder(name, radius, h, (at[0], at[1] + along * up + raised * out, at[2] + along * out - raised * up), slot, rot=(lean, 0, 0), segments=24)
     weeds("mato", ((-W / 2 - 3, -D / 2 + 2, 6), (W / 2 + 3, -D / 2 - 6, 5), (W / 2 + 2, D / 2 + 1, 5)))
 
 

@@ -34,7 +34,7 @@ SNOUT = ((0, -0.41, 0.56), (0, -0.53, 0.545))   # the upper muzzle, base to tip
 JAW = ((0, -0.4, 0.515), (0, -0.505, 0.5))      # the lower jaw under it, opened to bark
 NOSE_AT = (0, -0.6, 0.595)
 EYE = (0.095, -0.44, 0.67)
-EAR = ((0.14, -0.24, 0.725), (0.24, -0.25, 0.705), (0.285, -0.3, 0.55))   # root, fold, tip
+EAR = ((0.14, -0.24, 0.725), (0.235, -0.23, 0.7), (0.255, -0.215, 0.56))   # root, fold, tip
 TAIL = ((0, 0.33, 0.43), (0, 0.45, 0.53), (0, 0.44, 0.66), (0, 0.34, 0.7))   # root to tip, curled over the back
 
 BONES = {
@@ -66,7 +66,7 @@ def model(arm):
     bind(capsule("queixo", JAW[0], JAW[1], 0.065, 0.05, "focinho"), arm, "jaw")
     # the mouth's dark inside and the tongue: hidden by the snout when shut, shown when the jaw drops to bark
     bind(ellipsoid("boca", (0.06, 0.085, 0.04), (0, -0.46, 0.53), "boca", 8, 6), arm, "jaw")
-    bind(ellipsoid("lingua", (0.042, 0.07, 0.024), (0, -0.495, 0.53), "lingua", 8, 6), arm, "jaw")
+    bind(ellipsoid("lingua", (0.046, 0.08, 0.034), (0, -0.5, 0.54), "lingua", 8, 6), arm, "jaw")
     # ears folded: out from the top corners of the head, then hanging, a darker brown so they part from the head
     for side, sx in (("l", 1), ("r", -1)):
         root, fold, tip = ((sx * x, y, z) for x, y, z in EAR)
@@ -133,7 +133,7 @@ def wag(arm):
 
 BRACED = {"tail": 15, "leg.fl": -8, "leg.fr": -8}
 WINDUP = {"tail": 8, "neck": 10, "head": 10, "body": 4, "leg.fl": -12, "leg.fr": -12}
-BARK = {"tail": 25, "neck": -10, "head": -8, "jaw": 58, "body": -9, "lift": 0.04, "leg.fl": 2, "leg.fr": 2}
+BARK = {"tail": 25, "neck": -2, "head": 0, "jaw": 62, "body": -5, "lift": 0.05, "leg.fl": 2, "leg.fr": 2}
 AFTER = {"tail": 20, "neck": -3, "head": 0, "jaw": 16, "body": -3, "lift": 0.01, "leg.fl": -5, "leg.fr": -5}
 
 CYCLES = {
