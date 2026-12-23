@@ -102,6 +102,8 @@ export class OrderPaper {
     private readonly scene: Phaser.Scene,
     private readonly portraits: FriendPortraits,
     onDeliver: (index: number) => void,
+    /** What an order pays this player, their reputation's bonus included (#646). */
+    private readonly payOf: (order: VillageOrder) => number,
   ) {
     const depth = UI_DEPTH + ORDERS_LOOK.depth
     this.paper = new CutPaper(scene, MENU_SCENE.paper, FEEL.toastCorner, depth)
@@ -335,7 +337,7 @@ export class OrderPaper {
     const textY = rowB - capTop
     card.have.setPosition(column, textY)
     card.of.setPosition(column, textY)
-    card.pay.setText(formatReis(order.pay))
+    card.pay.setText(formatReis(this.payOf(order)))
     card.pay.setPosition(right - card.pay.width, textY)
     card.coin.setPosition(card.pay.x - card.coin.width, Math.round(rowB + capHeight / 2 - coinLift))
     card.plus.setVisible(order.extra !== null)

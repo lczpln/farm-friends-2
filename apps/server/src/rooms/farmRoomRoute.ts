@@ -63,6 +63,7 @@ export interface FarmRoomRouteDeps {
   /** Starting the owner where a scripted check asks (`startAt`): dev-login servers only, never in production. */
   allowDevStart: boolean
   worlds: FarmWorlds
+  now: () => number
   /** Where a player put in the mine by a dev start lands (the first floor's foot of the way down). */
   mineArrival: Vec2
 }
@@ -96,7 +97,7 @@ export function registerFarmRoomRoute(app: FastifyInstance, deps: FarmRoomRouteD
       (!deps.store.getPlayer(pending.ownerId) ||
         (!deps.allowVisits && !(await deps.friends.areFriends(playerId, pending.ownerId))))
     ) {
-      finishTheftVisit(doc)
+      finishTheftVisit(doc, deps.now())
       deps.store.markPlayerDirty(playerId)
     }
     const visit = doc.steal.visit?.farm ?? (typeof request.body?.visit === 'string' ? request.body.visit : '')

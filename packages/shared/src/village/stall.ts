@@ -1,6 +1,9 @@
 import { barnSizeValid, newBarnAnimal } from '../barn/barn'
 import { COW_NIVEL, COW_PRICE, GOAT_NIVEL, GOAT_PRICE, type BarnAnimalKind } from '../constants/barn'
 import { BUILD_ID } from '../constants/builds'
+import { REPUTATION_PERKS } from '../constants/reputation'
+import { seedPriceFor } from '../farming/seedCrate'
+import { malandroShare, shopPriceFor } from '../social/reputation'
 import { COOP_BUILDS, HEN_PRICE, RACAO_PRICE } from '../constants/coop'
 import { newHen } from '../coop/coop'
 import { fitsInBag } from '../inventory/bag'
@@ -21,22 +24,27 @@ export function isStallOpenAt(now: EpochMs): boolean {
   return isVillageOpen(brazilMinuteOfDay(now))
 }
 
+/** Tia Lurdinha's share of Danilo's price for this player: more the more Malandro they are (#646). */
+export function stallRatioOf(doc: PlayerDoc, now: EpochMs): number {
+  return STALL_PRICE_RATIO + REPUTATION_PERKS.stallRatio * malandroShare(doc, now)
+}
+
 /**
  * What Tia Lurdinha pays for one unit of a stack: 50% of Danilo's price at its quality, rounded half up per unit (#350),
  * so the footer's receipt (qty X unit) always adds up to what she pays.
  */
-export function stallUnitPrice(stack: Pick<ItemStack, 'itemId' | 'quality'>): number {
+export function stallUnitPrice(stack: Pick<ItemStack, 'itemId' | 'quality'>, ratio = STALL_PRICE_RATIO): number {
   // Ana's replacement tools already carry their half-price resale value.
   if (isRodItem(stack.itemId)) return itemInfo(stack.itemId)?.sellPrice ?? 0
-  return Math.floor(priceAtQuality(itemInfo(stack.itemId)?.sellPrice ?? 0, stack.quality) * STALL_PRICE_RATIO + 0.5)
+  return Math.floor(priceAtQuality(itemInfo(stack.itemId)?.sellPrice ?? 0, stack.quality) * ratio + 0.5)
 }
 
 /** What Tia Lurdinha pays for a list of stacks: each stack's unit price times its quantity, summed. */
-export function stallQuote(items: readonly ItemStack[]): number {
+export function stallQuote(items: readonly ItemStack[], ratio = STALL_PRICE_RATIO): number {
   let total = 0
   for (const stack of items) {
     if (stack.qty <= 0) continue
-    total += stallUnitPrice(stack) * stack.qty
+    total += stallUnitPrice(stack, ratio) * stack.qty
   }
   return total
 }
@@ -48,7 +56,7 @@ export interface StallSaleOutcome {
 
 /**
  * Sells `items` on the spot at Tia Lurdinha's stall. Refuses `stall-closed` outside 05:00-19:00 Brasília or when
- * she is not at her post. Pays `stallQuote`: half Danilo's price per unit, rounded half up per unit.
+ * she is not at her post. Pays `stallQuote` at the player's `stallRatioOf`, rounded half up per unit.
  */
 export function sellAtStall(
   doc: PlayerDoc,
@@ -72,7 +80,7 @@ export function sellAtStall(
     totals.set(key, { itemId: stack.itemId, quality: stack.quality, qty: nextQty })
   }
 
-  const reis = stallQuote(items)
+  const reis = stallQuote(items, stallRatioOf(doc, now))
   for (const stack of totals.values()) removeItem(doc.inventory, stack.itemId, stack.qty, stack.quality)
   doc.wallet.reis += reis
   return { reis, refusal: null }
@@ -87,11 +95,12 @@ export function buySeedAtStall(
   atPost = true,
 ): FarmRefusal | null {
   if (!atPost || !isStallOpenAt(now)) return FARM_REFUSAL.stallClosed
-  if (seedId !== COOP_ITEM_ID.racao) return buySeed(doc, seedId, qty)
+  if (seedId !== COOP_ITEM_ID.racao) return buySeed(doc, seedId, qty, seedPriceFor(doc, seedId, now))
   if (!Number.isSafeInteger(qty) || qty < 1) return FARM_REFUSAL.noFeed
-  if (doc.wallet.reis < RACAO_PRICE * qty) return FARM_REFUSAL.notEnoughMoney
+  const price = shopPriceFor(doc, RACAO_PRICE, now) * qty
+  if (doc.wallet.reis < price) return FARM_REFUSAL.notEnoughMoney
   if (!fitsInBag(doc, [{ itemId: seedId, qty }])) return FARM_REFUSAL.bagFull
-  doc.wallet.reis -= RACAO_PRICE * qty
+  doc.wallet.reis -= price
   addItem(doc.inventory, seedId, qty)
   return null
 }
@@ -107,22 +116,22 @@ export type HenRefusal =
   | typeof FARM_REFUSAL.stallClosed
 
 /** Both the shop's button and the server use the same requirements. */
-export function checkHenPurchase(doc: PlayerDoc): HenRefusal | null {
+export function checkHenPurchase(doc: PlayerDoc, now: EpochMs): HenRefusal | null {
   if (doc.progress.level < HEN_UNLOCK_LEVEL) return FARM_REFUSAL.locked
   const { size, hens } = doc.coop
   if (!size) return 'no-coop'
   if (hens.length >= size) return 'coop-full'
-  if (doc.wallet.reis < HEN_PRICE) return FARM_REFUSAL.notEnoughMoney
+  if (doc.wallet.reis < shopPriceFor(doc, HEN_PRICE, now)) return FARM_REFUSAL.notEnoughMoney
   return null
 }
 
 /** Hens arrive directly in the coop, even when the bag is full. */
 export function buyHen(doc: PlayerDoc, now: EpochMs, atPost: boolean): HenRefusal | null {
   if (!atPost || !isStallOpenAt(now)) return FARM_REFUSAL.stallClosed
-  const refusal = checkHenPurchase(doc)
+  const refusal = checkHenPurchase(doc, now)
   if (refusal) return refusal
   const { hens } = doc.coop
-  doc.wallet.reis -= HEN_PRICE
+  doc.wallet.reis -= shopPriceFor(doc, HEN_PRICE, now)
   hens.push(newHen(1 + Math.max(-1, ...hens.map((h) => h.id))))
   return null
 }
@@ -148,18 +157,18 @@ function freeStall({ barn }: PlayerDoc): number | undefined {
   return undefined
 }
 
-function availableStall(doc: PlayerDoc, kind: BarnAnimalKind): number | AnimalRefusal {
+function availableStall(doc: PlayerDoc, kind: BarnAnimalKind, now: EpochMs): number | AnimalRefusal {
   const { level, price } = ANIMAL_OFFERS[kind]
   if (doc.progress.level < level) return FARM_REFUSAL.locked
   const stall = freeStall(doc)
   if (stall === undefined) return 'no-stall'
-  if (doc.wallet.reis < price) return FARM_REFUSAL.notEnoughMoney
+  if (doc.wallet.reis < shopPriceFor(doc, price, now)) return FARM_REFUSAL.notEnoughMoney
   return stall
 }
 
-export function checkAnimalPurchase(doc: PlayerDoc, kind: AnimalKind): AnimalRefusal | null {
-  if (kind === 'galinha') return checkHenPurchase(doc)
-  const stall = availableStall(doc, kind)
+export function checkAnimalPurchase(doc: PlayerDoc, kind: AnimalKind, now: EpochMs): AnimalRefusal | null {
+  if (kind === 'galinha') return checkHenPurchase(doc, now)
+  const stall = availableStall(doc, kind, now)
   return typeof stall === 'number' ? null : stall
 }
 
@@ -167,13 +176,13 @@ export function checkAnimalPurchase(doc: PlayerDoc, kind: AnimalKind): AnimalRef
 export function buyAnimal(doc: PlayerDoc, kind: AnimalKind, now: EpochMs, atPost: boolean): AnimalRefusal | null {
   if (kind === 'galinha') return buyHen(doc, now, atPost)
   if (!atPost || !isStallOpenAt(now)) return FARM_REFUSAL.stallClosed
-  const stall = availableStall(doc, kind)
+  const stall = availableStall(doc, kind, now)
   if (typeof stall !== 'number') return stall
   const { animals } = doc.barn
   const id = 1 + Math.max(-1, ...animals.map((animal) => animal.id))
   const animal = newBarnAnimal(id, kind, stall)
   animal.arrivalCall = true
   animals.push(animal)
-  doc.wallet.reis -= ANIMAL_OFFERS[kind].price
+  doc.wallet.reis -= shopPriceFor(doc, ANIMAL_OFFERS[kind].price, now)
   return null
 }

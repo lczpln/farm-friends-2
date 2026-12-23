@@ -3,8 +3,13 @@ import { BUTTON_FONT_KEY } from '../../constants/entry'
 import { MENU_SCENE } from '../../constants/entryArt'
 import { MENU, MENU_LAYER, MENU_TEXT } from '../../constants/hud'
 import { LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
+import { REPUTATION_BAR } from '../../constants/reputation'
+import { ReputationBar } from './ReputationBar'
 import { fillSegment } from '../kit/segments'
 import { addScreenText } from '../paperSlice'
+
+/** The names and the XP bar, then the reputation bar. */
+export const PLAYER_CARD_HEIGHT = MENU.card.height + MENU.card.reputationGap + REPUTATION_BAR.height
 
 /** What the card shows, read each time the menu opens. */
 export interface PlayerCardInfo {
@@ -13,6 +18,8 @@ export interface PlayerCardInfo {
   /** XP inside the level, and what the level holds. */
   xp: number
   span: number
+  /** The score as it stands now (#646). */
+  reputation: number
 }
 
 /**
@@ -25,12 +32,16 @@ export class PlayerCard {
   /** The name in the paper's face, when the large face is too wide for the paper. */
   private readonly smallName: Phaser.GameObjects.BitmapText
   private readonly farm: Phaser.GameObjects.BitmapText
-  private readonly xpTrack: Phaser.GameObjects.Image
+  private readonly xpTrack: Phaser.GameObjects.NineSlice
+  private readonly reputation: ReputationBar
   private readonly xpFill: Phaser.GameObjects.Graphics
   private readonly xpNumber: Phaser.GameObjects.BitmapText
   private share = 0
 
-  constructor(scene: Phaser.Scene) {
+  constructor(
+    scene: Phaser.Scene,
+    private readonly width: number,
+  ) {
     const depth = UI_DEPTH + MENU_LAYER.content
     // The button face filled with ink: its outline and fill become one dark letter, the paper's title.
     this.name = addScreenText(scene, BUTTON_FONT_KEY)
@@ -40,10 +51,11 @@ export class PlayerCard {
     this.smallName = addScreenText(scene, LABEL_FONT_KEY).setDepth(depth)
     this.farm = addScreenText(scene, LABEL_FONT_KEY).setDepth(depth)
     this.xpTrack = scene.add
-      .image(0, 0, MENU_SCENE.xpTrack)
+      .nineslice(0, 0, MENU_SCENE.xpTrack, undefined, width, undefined, MENU.card.xpSlice, MENU.card.xpSlice)
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + MENU_LAYER.slot)
+    this.reputation = new ReputationBar(scene)
     this.xpFill = scene.add
       .graphics()
       .setScrollFactor(0)
@@ -57,11 +69,13 @@ export class PlayerCard {
     this.smallName.setText(info.name)
     this.farm.setText(info.farm)
     this.xpNumber.setText(MENU_TEXT.xp(info.xp, info.span))
+    this.reputation.show(info.reputation)
     this.share = info.span > 0 ? Math.min(1, info.xp / info.span) : 0
   }
 
   setVisible(visible: boolean): void {
     for (const o of this.parts()) o.setVisible(visible)
+    this.reputation.setVisible(visible)
     if (!visible) return
     // The name keeps the large face while it fits the paper.
     const fits = this.name.width <= this.xpTrack.width
@@ -69,7 +83,7 @@ export class PlayerCard {
     this.smallName.setVisible(!fits)
   }
 
-  /** Lays the card out from its top left (its height is MENU.card.height), at the sheet's fade. */
+  /** Lays the card out from its top left (its height is PLAYER_CARD_HEIGHT), at the sheet's fade. */
   layout(left: number, top: number, alpha: number): void {
     const { height, lineGap, farmAlpha } = MENU.card
     const name = this.name.visible ? this.name : this.smallName
@@ -88,6 +102,7 @@ export class PlayerCard {
     for (const o of this.parts()) o.setAlpha(alpha)
     this.farm.setAlpha(alpha * farmAlpha)
     this.drawXp()
+    this.reputation.layout(left, top + height + MENU.card.reputationGap, this.width, alpha)
   }
 
   private parts(): (Phaser.GameObjects.Components.AlphaSingle & Phaser.GameObjects.Components.Visible)[] {

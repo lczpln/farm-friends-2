@@ -259,6 +259,9 @@ export const MENU = {
     lineGap: atDensity(1),
     /** The gold inside the XP slot's rim. */
     xpInset: 2,
+    /** The XP slot's ends, kept whole as it stretches to the paper. */
+    xpSlice: 8,
+    reputationGap: atDensity(4),
   },
   divider: { gap: atDensity(MENU_SHEET_ART.dividerGap), colour: 0xc9b088, width: atDensity(0.5) },
   /** The Amigos row under the card (#165). */

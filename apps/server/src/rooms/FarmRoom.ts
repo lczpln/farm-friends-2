@@ -101,6 +101,9 @@ import {
   visitorEntry,
   checkTheft,
   recoverStolen,
+  theftMsOf,
+  addReputation,
+  REPUTATION_POINTS,
   blockThefts,
   theftWait,
   wasCaught,
@@ -255,6 +258,10 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   /** Visiting friends taking from ripe plots (#191). */
   private readonly thefts = new FarmThefts({
     later: (run, ms) => this.clock.setTimeout(run, ms),
+    takeMs: (sessionId) => {
+      const thief = this.thiefDoc(sessionId)
+      return thief ? theftMsOf(thief, this.deps.now()) : THEFT.takeMs
+    },
     refusal: (sessionId, u, v, target) => this.theftRefusal(sessionId, u, v, target),
     take: (sessionId, u, v, target) => this.takeUnit(sessionId, u, v, target),
     broadcast: (notice) => {
@@ -657,7 +664,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private onTravel(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     if (isInteriorMap(farmer?.area) || client.userData?.replaced) return
-    const visiting = farmer !== undefined && !farmer.owner ? this.state.farmName : undefined
+    const visiting =
+      farmer !== undefined && !farmer.owner ? { farm: this.state.farmName, now: this.deps.now() } : undefined
     const reply = answerTravel(this.deps.store, this.deps.maps, this.map, client.userData, farmer, message, {
       visiting,
     })
@@ -901,6 +909,12 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const refusal = helpBuild(this.farm.doc, seat.auth.playerId, now, farmer.name)
     if (refusal) return refuse(refusal)
     this.deps.store.markPlayerDirty(this.ownerId)
+    const helper = this.deps.store.getPlayer(seat.auth.playerId)
+    if (helper) {
+      addReputation(helper, REPUTATION_POINTS.buildHelp, now)
+      this.deps.store.markPlayerDirty(helper.id)
+      this.sendDoc(client, helper)
+    }
     this.setRepairsView()
     const owner = this.ownerClient()
     if (owner) this.sendDoc(owner, this.farm.doc)
@@ -942,6 +956,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
         x: arrival.x,
         y: arrival.y,
         caught: false,
+        thefts: 0,
       }
     }
     const visit = thief.steal.visit

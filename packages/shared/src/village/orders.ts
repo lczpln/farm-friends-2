@@ -1,4 +1,6 @@
 import { ORDERS } from '../constants/orders'
+import { REPUTATION_POINTS } from '../constants/reputation'
+import { addReputation, orderPayFor } from '../social/reputation'
 import { bitePool } from '../fishing/bitePool'
 import { fishItemId } from '../fishing/catalogue'
 import { homeSpotOf, rodOfDoc, spotLockedUntil } from '../fishing/fishing'
@@ -169,15 +171,17 @@ function orderUnits(doc: PlayerDoc, order: VillageOrder): ItemUnits[] {
 }
 
 /** Hands an order over: its units leave the Bolsa (fewest stars first), its pay lands in the purse, its seed in the Bolsa. */
-export function deliverOrder(doc: PlayerDoc, index: number): number | OrderRefusal {
+export function deliverOrder(doc: PlayerDoc, index: number, now: EpochMs): number | OrderRefusal {
   const refusal = checkDeliverOrder(doc, index)
   if (refusal) return refusal
   const order = doc.orders.list[index]!
   for (const unit of orderUnits(doc, order)) removeItem(doc.inventory, unit.itemId, unit.qty, unit.quality)
   order.done = true
-  doc.wallet.reis += order.pay
+  const pay = orderPayFor(doc, order.pay, now)
+  doc.wallet.reis += pay
+  addReputation(doc, REPUTATION_POINTS.villageOrder, now)
   if (order.extra) addItem(doc.inventory, order.extra, ORDERS.extraSeedQty)
-  return order.pay
+  return pay
 }
 
 function stacksFewestStarsFirst(inventory: readonly ItemStack[], itemId: string): ItemStack[] {

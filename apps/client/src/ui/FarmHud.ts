@@ -7,6 +7,7 @@ import {
   levelSpan,
   unreadPayoutReis,
   giftsLeft,
+  reputationOf,
   type PlayerDoc,
   type SkyReading,
   type WeatherGauges,
@@ -114,7 +115,13 @@ export class FarmHud {
       () => ({ medalX: this.medal.centre().x, left: this.margin, top: this.bottom + MENU.belowHud }),
       () => {
         const { level, xp } = this.store.doc.progress
-        return { name: options.playerName(), farm: this.store.doc.farm.name, xp, span: levelSpan(level) }
+        return {
+          name: options.playerName(),
+          farm: this.store.doc.farm.name,
+          xp,
+          span: levelSpan(level),
+          reputation: reputationOf(this.store.doc, this.store.now()),
+        }
       },
       (id, semitones) => options.play(id, semitones),
       (open) => this.medal.setRaised(open),
@@ -169,6 +176,10 @@ export class FarmHud {
       }),
       (id) => options.play(id),
       (open) => this.clock.setRaised(open),
+    )
+    store.watch(
+      (doc) => reputationOf(doc, store.now()),
+      () => this.menu.refresh(),
     )
     store.watch(shownReis, (reis, before) => {
       this.coins.show(reis, before, this.coinTiming)

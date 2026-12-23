@@ -1,3 +1,4 @@
+import { shopPriceFor } from '../social/reputation'
 import { brazilDay } from '../time/brazilTime'
 import { INVENTORY } from '../constants/inventory'
 import { addItem, countOf, roomFor } from '../inventory/inventory'
@@ -55,6 +56,7 @@ export function buyFishingGear(
   itemId: string,
   qty: number,
   inReach: boolean,
+  now: EpochMs,
   orderAt?: EpochMs,
 ): FishingGearRefusal | null {
   if (!inReach) return 'away'
@@ -64,7 +66,7 @@ export function buyFishingGear(
   if (doc.progress.level < offer.nivel) return 'level'
   if (orderAt !== undefined && openFishingOrder(doc, itemId)) return 'ordered'
   if (ownsRod(doc, itemId)) return 'owned'
-  const price = offer.price * qty
+  const price = shopPriceFor(doc, offer.price, now) * qty
   if (doc.wallet.reis < price) return 'funds'
   if (orderAt !== undefined) {
     doc.fishing.orders.push({ itemId, qty, day: brazilDay(orderAt) })

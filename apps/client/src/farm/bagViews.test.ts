@@ -109,6 +109,7 @@ it('shows masked loot separately and excludes it from sale and gift choices', ()
     ownerId: 'host',
     farm: 'Rio',
     caught: false,
+    thefts: 1,
     x: 0,
     y: 0,
     last: { ...crop, qty: 1, u: 1, v: 1, reported: false },

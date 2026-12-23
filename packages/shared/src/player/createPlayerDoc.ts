@@ -48,6 +48,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     energy: { current: START_ENERGY_MAX, max: START_ENERGY_MAX, updatedAt: now, sleep: null },
     satisfiedUntil: 0,
     reputation: START_REPUTATION,
+    reputationDay: 0,
     inventory: [{ itemId: rodItemId(rodOf('bambu')), qty: 1, quality: 0 }],
     chest: [],
     tools: startTools(),
@@ -84,7 +85,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     donated: 0,
     villageRestorationsSeen: 0,
     orders: { day: 0, list: [] },
-    gifts: { waiting: [], sentToday: { day: 0, count: 0 } },
+    gifts: { waiting: [], sentToday: { day: 0, count: 0 }, creditedToday: { day: 0, ids: [] } },
     forge: { orders: [], delivered: [], smelts: [], smelted: [] },
   }
 }

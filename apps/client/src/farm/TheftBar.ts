@@ -20,6 +20,8 @@ export class TheftBar {
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly anchor: () => { x: number; y: number },
+    /** How long the server takes to fill it. */
+    private readonly fillMs: number,
   ) {
     this.startedAt = scene.time.now
     this.bar = new FramedProgressBar(scene, 0, 0, HUD_SCENE.progress, HUD_SCENE.progressFill).tintFill(
@@ -40,7 +42,7 @@ export class TheftBar {
 
   /** The share filled now (0-1). */
   get share(): number {
-    return Math.min(1, (this.scene.time.now - this.startedAt) / THEFT_BAR.fillMs)
+    return Math.min(1, (this.scene.time.now - this.startedAt) / this.fillMs)
   }
 
   /** The remote sprite may still be interpolating its last step when the start notice arrives. */

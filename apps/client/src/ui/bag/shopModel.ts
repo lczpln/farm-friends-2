@@ -45,7 +45,10 @@ export function shopDetails(view: BagView, entry: BagEntry, qty: number, deal: D
   const coin = { icon: COIN_ICON }
   switch (deal.kind) {
     case 'price':
-      rows.push([deal.qty + ' × ' + formatReis(deal.unit), coin], ['Total ' + formatReis(deal.qty * deal.unit), coin])
+      // The reputation tag hangs where the quantity row's coin would be; the total keeps its own.
+      if (deal.perk) rows.push([{ struck: formatReis(deal.perk.base) }])
+      rows.push([deal.qty + ' × ' + formatReis(deal.unit), ...(deal.perk ? [] : [coin])])
+      rows.push(['Total ' + formatReis(deal.qty * deal.unit), coin])
       break
     case 'locked':
       rows.push([formatReis(deal.amount), coin])

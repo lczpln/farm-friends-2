@@ -314,12 +314,29 @@ describe('upgradePlayerDoc', () => {
     expect(upgradePlayerDoc(v25).mine).toEqual({ day: 3, hits: { '1:2': 1 }, floor: 1, deepest: 1 })
   })
 
+  it('upgrades a version 33 doc: a theft visit under way owes nothing for what it already took (#646)', () => {
+    const doc = playedDoc()
+    const visit = { ownerId: 'bia', farm: 'Sítio da Bia', x: 1, y: 2, caught: false }
+    const { sentToday, waiting } = doc.gifts
+    const v33: Record<string, unknown> = {
+      ...doc,
+      v: 33,
+      gifts: { sentToday, waiting },
+      steal: { ...doc.steal, visit },
+    }
+    delete v33.reputationDay
+    const upgraded = upgradePlayerDoc(v33)
+    expect(upgraded.reputationDay).toBe(0)
+    expect(upgraded.gifts.creditedToday).toEqual({ day: 0, ids: [] })
+    expect(upgraded.steal.visit).toEqual({ ...visit, thefts: 0 })
+  })
+
   it('upgrades version 27 without resetting gifts sent today', () => {
     const doc = playedDoc()
     const sentToday = { day: 23, count: 3 }
     expect(upgradePlayerDoc({ ...doc, v: 27, gifts: { sentToday } })).toEqual({
       ...doc,
-      gifts: { sentToday, waiting: [] },
+      gifts: { sentToday, waiting: [], creditedToday: { day: 0, ids: [] } },
     })
   })
 

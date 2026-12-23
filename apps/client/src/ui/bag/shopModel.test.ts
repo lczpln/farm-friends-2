@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BagEntry, BagView } from '../BagPanel'
+import { COIN_ICON } from '../../constants/ui'
 import { cropOfSeed } from '@ff2/shared'
 import { levelLock, holdDelay, quantityFor, receiptOf, shopDetails, shopPages } from './shopModel'
 
@@ -14,6 +15,20 @@ const view: BagView = {
 }
 
 describe('fixed shop grid and receipt', () => {
+  it('strikes the old unit price above the quote only when reputation changed it', () => {
+    const perk = { base: 40, percent: -10 }
+    const coin = { icon: COIN_ICON }
+    const quote = [
+      ['5 × 36', coin],
+      ['Total 180', coin],
+    ]
+    expect(shopDetails(view, entry, 5, { kind: 'price', qty: 5, unit: 36 })).toEqual(quote)
+    expect(shopDetails(view, entry, 5, { kind: 'price', qty: 5, unit: 36, perk })).toEqual([
+      [{ struck: '40' }],
+      ['5 × 36'],
+      quote[1],
+    ])
+  })
   it('keeps the item count out of pagination, paginating a family before the next one', () => {
     const entries = Array.from({ length: 17 }, (_, n) => ({
       ...entry,

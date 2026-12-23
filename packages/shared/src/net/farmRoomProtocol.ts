@@ -101,6 +101,8 @@ export interface TheftNotice {
   /** `done`: what was taken and its stars. */
   itemId?: string
   quality?: number
+  /** `started`: how long the bar takes to fill (shorter for a Malandro, #646). */
+  takeMs?: number
   /** `refused`: why not. */
   refusal?: string
 }

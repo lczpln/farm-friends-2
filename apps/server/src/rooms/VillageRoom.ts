@@ -343,8 +343,9 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
               qty,
               isNearFishingBoard(this.deps.maps.village, at, POSITION_SLACK_TILES),
               now,
+              now,
             )
-          : buyFishingGear(doc, message.itemId, qty, this.npcs.isAtPost('ana', at, now))
+          : buyFishingGear(doc, message.itemId, qty, this.npcs.isAtPost('ana', at, now), now)
     if (!refusal) this.deps.store.markPlayerDirty(doc.id)
     client.send(VILLAGE_MSG.fishingGearResult, {
       action,
@@ -496,7 +497,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     // A board left open over 05:00 delivers nothing of yesterday's: the new day's orders come back instead.
     if (settleOrders(doc, now, this.deps.random)) this.deps.store.markPlayerDirty(doc.id)
     const atBoard = isNearOrderBoard(this.deps.maps.village, { x: farmer.x, y: farmer.y }, POSITION_SLACK_TILES)
-    const result = atBoard ? deliverOrder(doc, index) : PLACE_REFUSAL.tooFar
+    const result = atBoard ? deliverOrder(doc, index, now) : PLACE_REFUSAL.tooFar
     if (typeof result === 'string') {
       client.send(VILLAGE_MSG.orders, { doc, serverTime: now, refusal: result } satisfies OrdersReply)
       return
