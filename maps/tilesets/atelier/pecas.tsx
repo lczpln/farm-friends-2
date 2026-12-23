@@ -1649,10 +1649,10 @@
    <property name="piece" value="casinha-cachorro"/>
    <property name="frame" value="casinha-cachorro"/>
   </properties>
-  <image source="pecas/casinha-cachorro.png" width="78" height="92"/>
+  <image source="pecas/casinha-cachorro.png" width="82" height="92"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="39" y="46">
-    <polygon points="3.94,-17.1 31.78,-3.18 -7.14,16.27 -34.97,2.36"/>
+   <object id="1" name="pegada" x="41" y="46">
+    <polygon points="3.73,-18.06 33.08,-3.39 -7.24,16.77 -36.58,2.09"/>
    </object>
   </objectgroup>
  </tile>
@@ -1662,10 +1662,10 @@
    <property name="variant" value="Inteira"/>
    <property name="frame" value="casinha-cachorro_inteira"/>
   </properties>
-  <image source="pecas/casinha-cachorro.png" width="78" height="92"/>
+  <image source="pecas/casinha-cachorro.png" width="82" height="92"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="39" y="46">
-    <polygon points="3.94,-17.1 31.78,-3.18 -7.14,16.27 -34.97,2.36"/>
+   <object id="1" name="pegada" x="41" y="46">
+    <polygon points="3.73,-18.06 33.08,-3.39 -7.24,16.77 -36.58,2.09"/>
    </object>
   </objectgroup>
  </tile>
@@ -1675,10 +1675,10 @@
    <property name="variant" value="Quebrada"/>
    <property name="frame" value="casinha-cachorro_quebrada"/>
   </properties>
-  <image source="pecas/casinha-cachorro_quebrada.png" width="86" height="76"/>
+  <image source="pecas/casinha-cachorro_quebrada.png" width="90" height="76"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="43" y="38">
-    <polygon points="4.31,-27.54 58.24,-0.57 -0.65,28.87 -54.58,1.9"/>
+   <object id="1" name="pegada" x="45" y="38">
+    <polygon points="4.97,-28.04 58.9,-1.07 -1.29,29.02 -55.22,2.06"/>
    </object>
   </objectgroup>
  </tile>

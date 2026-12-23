@@ -9,6 +9,10 @@ import { addSheetAnimations, type AsepriteSheet } from '../entities/asepriteShee
 const KEY = 'personagem_cachorro'
 const HOME = 'down-right'
 const WAG_INTERVAL = 10000
+/** Where he sits, from the doghouse's foot: before its corner, clear of the door and of the water bowl beside it. */
+const SPOT = { x: atDensity(-6), y: atDensity(18) }
+/** His shadow lies under the sitting body, a little behind the foot point. */
+const SHADOW_LIFT = atDensity(1)
 
 /** The repaired frame is the reveal cue on both the owner's and the visitor's screen. */
 export class GuardDog {
@@ -47,13 +51,15 @@ export class GuardDog {
       const first = Object.values(sheet.frames)[0]!
       const frame = first.sourceSize ?? first.frame
       const pivot = sheet.meta.pivot!
-      const x = this.house.x - atDensity(10),
-        y = this.house.y + atDensity(10)
+      const x = this.house.x + SPOT.x,
+        y = this.house.y + SPOT.y
       this.sprite = this.scene.add
         .sprite(x, y, KEY)
         .setOrigin(pivot.x / frame.w, pivot.y / frame.h)
         .setDepth(DEPTH.worldSprites + y)
-      this.shadow = this.scene.add.ellipse(x, y, atDensity(14), atDensity(5), 0x2d1a13, 0.35).setDepth(DEPTH.shadows)
+      this.shadow = this.scene.add
+        .ellipse(x, y - SHADOW_LIFT, atDensity(14), atDensity(5), 0x2d1a13, 0.35)
+        .setDepth(DEPTH.shadows)
       addSheetAnimations(this.sprite, KEY, sheet)
       this.wag()
       this.audio.load([SOUND.dogHappy, SOUND.dogBark], () => {

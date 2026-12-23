@@ -7090,7 +7090,7 @@
   {
    "id": 152,
    "image": "pecas/casinha-cachorro.png",
-   "imagewidth": 78,
+   "imagewidth": 82,
    "imageheight": 92,
    "properties": [
     {
@@ -7121,24 +7121,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 39,
+      "x": 41,
       "y": 46,
       "polygon": [
        {
-        "x": 3.94,
-        "y": -17.1
+        "x": 3.73,
+        "y": -18.06
        },
        {
-        "x": 31.78,
-        "y": -3.18
+        "x": 33.08,
+        "y": -3.39
        },
        {
-        "x": -7.14,
-        "y": 16.27
+        "x": -7.24,
+        "y": 16.77
        },
        {
-        "x": -34.97,
-        "y": 2.36
+        "x": -36.58,
+        "y": 2.09
        }
       ]
      }
@@ -7148,7 +7148,7 @@
   {
    "id": 153,
    "image": "pecas/casinha-cachorro.png",
-   "imagewidth": 78,
+   "imagewidth": 82,
    "imageheight": 92,
    "properties": [
     {
@@ -7184,24 +7184,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 39,
+      "x": 41,
       "y": 46,
       "polygon": [
        {
-        "x": 3.94,
-        "y": -17.1
+        "x": 3.73,
+        "y": -18.06
        },
        {
-        "x": 31.78,
-        "y": -3.18
+        "x": 33.08,
+        "y": -3.39
        },
        {
-        "x": -7.14,
-        "y": 16.27
+        "x": -7.24,
+        "y": 16.77
        },
        {
-        "x": -34.97,
-        "y": 2.36
+        "x": -36.58,
+        "y": 2.09
        }
       ]
      }
@@ -7211,7 +7211,7 @@
   {
    "id": 154,
    "image": "pecas/casinha-cachorro_quebrada.png",
-   "imagewidth": 86,
+   "imagewidth": 90,
    "imageheight": 76,
    "properties": [
     {
@@ -7247,24 +7247,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 43,
+      "x": 45,
       "y": 38,
       "polygon": [
        {
-        "x": 4.31,
-        "y": -27.54
+        "x": 4.97,
+        "y": -28.04
        },
        {
-        "x": 58.24,
-        "y": -0.57
+        "x": 58.9,
+        "y": -1.07
        },
        {
-        "x": -0.65,
-        "y": 28.87
+        "x": -1.29,
+        "y": 29.02
        },
        {
-        "x": -54.58,
-        "y": 1.9
+        "x": -55.22,
+        "y": 2.06
        }
       ]
      }
