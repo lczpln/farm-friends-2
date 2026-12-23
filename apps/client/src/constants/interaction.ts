@@ -99,6 +99,8 @@ export const ACTION = {
   cart: 'cart',
   /** A broken piece of the farm (#272): its paper says what it is, what mending it costs and who mends it. */
   repairInfo: 'repair-info',
+  /** Read the forest sign at the Morro's entrance: who planted and who felled (#321). */
+  forestRanking: 'forest-ranking',
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 
@@ -139,6 +141,8 @@ export const MINE_CART_TARGET = `piece:${MINE_CART_PIECE}`
 export const REPAIR_TARGET_PREFIX = 'repair:'
 /** The village's own mural, where the day's orders hang (shared `orderBoardOf`, #194). */
 export const ORDER_BOARD_TARGET = 'order-board'
+/** The forest sign at the Morro's entrance (#321): "Ver" opens the ranking. */
+export const FOREST_SIGN_TARGET = 'forest-sign'
 
 /**
  * Pieces whose bubbles open this much higher than the usual arc over their top: the garden sign is short, so the arc
@@ -174,6 +178,7 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   [FISHING_BOARD_TARGET]: [ACTION.fishingOrder],
   [FORGE_BOARD_TARGET]: [ACTION.forgeOrder],
   [ORDER_BOARD_TARGET]: [ACTION.orders],
+  [FOREST_SIGN_TARGET]: [ACTION.forestRanking],
   /** Tio Cedinho's repairs on the farm (#272): one bubble, the piece's paper. */
   ...Object.fromEntries(REPAIR_IDS.map((repair) => [`${REPAIR_TARGET_PREFIX}${repair}`, [ACTION.repairInfo]])),
   /** The farm's water (M6, a stream on rio farms): the biome's home fishing spot. */
@@ -242,6 +247,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   descend: 'Descer',
   cart: 'Caçamba',
   'repair-info': 'Ver',
+  'forest-ranking': 'Ver',
 }
 
 /**
@@ -320,6 +326,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   cart: 'cacamba',
   // Each piece shows its own icon on the bubble (carpentry's REPAIR_ICON); this one is never seen there.
   'repair-info': 'cerca',
+  'forest-ranking': 'olho',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */
 export const MAX_SEED_BUBBLES = 5
