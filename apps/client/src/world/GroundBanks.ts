@@ -9,6 +9,7 @@ import {
   type GroundLedge,
   type SideLedge,
 } from './groundBankCells'
+import { drawSharp, overlapNeighbours } from './groundSeams'
 
 /**
  * The bank of earth under the map's two front edges (Lucas 2026-12-11: the map reads as a block, not a thin sheet over
@@ -27,7 +28,9 @@ export class GroundBanks {
     ledge?: GroundLedge,
     side?: SideLedge,
   ) {
+    // The frames lie side by side in the sheet: smoothed, the next one's edge hangs in the void as a thin line.
     const texture = scene.textures.get(textureKey)
+    drawSharp(texture)
     for (const frame of data.frames) {
       const name = groundBankFrameName(frame.terrain, frame.face, frame.place, frame.corner)
       if (!texture.has(name)) texture.add(name, 0, frame.x, frame.y, frame.w, frame.h)
@@ -39,6 +42,7 @@ export class GroundBanks {
       const x = (cell.u - cell.v) * TILE_HALF_WIDTH - TILE_HALF_WIDTH + dx
       const y = (cell.u + cell.v) * TILE_HALF_HEIGHT + dy
       const image = scene.add.image(x, y, textureKey, this.frameOf(cell)).setOrigin(0, 0).setDepth(DEPTH.groundBanks)
+      overlapNeighbours(image)
       this.images.set(keyOf(cell), image)
     }
   }
