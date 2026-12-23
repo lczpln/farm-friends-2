@@ -20,6 +20,7 @@ import { biomeAt, VILLAGE_POINT } from '../world/worldMap'
 import { blockCentroid } from '../world/farmPlacement'
 import { TRAIL_BIOME_PIECES, TRAIL_GRASS_PIECE_PER_MILLE, TRAIL_LAYOUT, TRAIL_MAP, TRAIL_PIECE } from './trailConstants'
 import type { TrailFarm } from './trailGates'
+import { sortByTrailOrder } from './trailRules'
 
 /** A gate on the corridor: its farm and the first of its two cells along u. */
 export interface PlannedGate {
@@ -44,8 +45,8 @@ export interface PlannedStretch {
 
 /**
  * Where everything on the trail goes, in cells (#337, part 3). The corridor runs along u, north first; the
- * gates stand in a fence line on its -v side, the village road leaves on its +v side. Order follows the map; spacing
- * is even (`TRAIL_LAYOUT`), never to scale.
+ * gates stand in a fence line on its -v side, the village road leaves on its +v side. The biomes follow
+ * the map, the gates in each one the farms' age; spacing is even (`TRAIL_LAYOUT`), never to scale.
  */
 export interface TrailPlan {
   widthTiles: number
@@ -73,24 +74,28 @@ export function villageStretchBiome(): Biome {
   return biomeAt({ x: blockCentroid(BLOCK_ORDER[0]!).x, y: VILLAGE_POINT.y }) ?? BLOCK_ORDER[0]!
 }
 
-type Stop = { farm: TrailFarm } | { village: true }
-
-/** Lays the trail out from every farm on it (any order; they are sorted by latitude like `TrailReply`). */
+/** Lays the trail out from every farm on it, in any order: `sortByTrailOrder` places them, as in `TrailReply`. */
 export function planTrail(farms: readonly TrailFarm[]): TrailPlan {
   const villageBiome = villageStretchBiome()
+  const sorted = sortByTrailOrder(farms)
   const stretches: PlannedStretch[] = []
   const planned: PlannedGate[] = []
   const freeLots: PlannedLot[] = []
   let villageU = 0
   let u = borderTiles + endTiles
   for (const biome of BLOCK_ORDER) {
-    const stops = stopsIn(biome, farms, biome === villageBiome)
-    const taken = (stops.length + reservedLots) * gateSpacingTiles
+    const here = sorted.filter((farm) => farm.biome === biome && farm.lot === undefined)
+    const hasVillage = biome === villageBiome
+    const taken = (here.length + reservedLots + (hasVillage ? 1 : 0)) * gateSpacingTiles
     const length = Math.max(minStretchTiles, taken)
     let at = u + Math.floor((length - taken) / 2) + Math.floor((gateSpacingTiles - laneTiles) / 2)
-    for (const stop of stops) {
-      if ('farm' in stop) planned.push({ farm: stop.farm, u: at })
-      else villageU = at
+    // The village road opens its stretch, before every gate: new farms come after the last, so they never move past it.
+    if (hasVillage) {
+      villageU = at
+      at += gateSpacingTiles
+    }
+    for (const farm of here) {
+      planned.push({ farm, u: at })
       at += gateSpacingTiles
     }
     for (let lot = 0; lot < reservedLots; lot++) {
@@ -117,14 +122,6 @@ export function planTrail(farms: readonly TrailFarm[]): TrailPlan {
 /** The reserved lot a new farm of this biome takes on the open trail, or null when its stretch has none left. */
 export function freeLotOf(farms: readonly TrailFarm[], biome: Biome): number | null {
   return planTrail(farms).freeLots.find((free) => free.biome === biome)?.lot ?? null
-}
-
-/** A biome's stops north to south: its gates and, on the village's stretch, the road at the village's latitude. */
-function stopsIn(biome: Biome, farms: readonly TrailFarm[], hasVillage: boolean): Stop[] {
-  const here = farms.filter((farm) => farm.biome === biome && farm.lot === undefined)
-  const stops: (Stop & { y: number; x: number })[] = here.map((farm) => ({ farm, y: farm.world.y, x: farm.world.x }))
-  if (hasVillage) stops.push({ village: true, y: VILLAGE_POINT.y, x: VILLAGE_POINT.x })
-  return stops.sort((a, b) => a.y - b.y || a.x - b.x)
 }
 
 /** Whether every trail has this spawn (a door from another map may name it; `de:` ones exist per gate). */

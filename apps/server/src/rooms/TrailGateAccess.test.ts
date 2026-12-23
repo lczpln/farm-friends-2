@@ -5,7 +5,7 @@ import { TrailGateAccess } from './TrailGateAccess'
 it('checks friendship at the same gate after acceptance and refuses a missing owner (#337)', async () => {
   const doc = samplePlayerDoc('bia')
   const players = new Map([[doc.id, doc]])
-  const gate = { ownerId: doc.id, farm: doc.farm.name, biome: doc.farm.biome, world: doc.farm.world }
+  const gate = { ownerId: doc.id, farm: doc.farm.name, biome: doc.farm.biome, createdAt: doc.createdAt }
   const areFriends = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true)
   const access = new TrailGateAccess({ getPlayer: (id) => players.get(id) }, { areFriends }, [gate])
   expect(await access.canVisit('lu', 'unknown')).toBe(false)

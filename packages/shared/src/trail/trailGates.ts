@@ -1,7 +1,5 @@
-import type { Biome } from '../account/biomes'
 import type { CharacterLook } from '../account/characterLook'
-import type { WorldPoint } from '../player/PlayerDoc'
-import { sortByTrailOrder } from './trailRules'
+import { sortByTrailOrder, type TrailPlace } from './trailRules'
 
 /** Every gate on the trail (#671), and what each one is to the player asking. */
 export const TRAIL_ROUTE = '/api/trail'
@@ -15,16 +13,11 @@ export const TRAIL_GATE_KIND = {
 export type TrailGateKind = (typeof TRAIL_GATE_KIND)[keyof typeof TRAIL_GATE_KIND]
 
 /** A farm on the trail, the same for everyone: all the map is built from (#671). */
-export interface TrailFarm {
-  /** The farm's name, the one a visit asks for. */
-  farm: string
-  /** Read from the farm's point (`trailBiomeOf`): which biome stretch the gate stands in. */
-  biome: Biome
-  /** The farm's point on the world map: its latitude places the gate (and the village road, at the village's). */
-  world: WorldPoint
+export interface TrailFarm extends TrailPlace {
   /**
    * A farm made while the trail was open stands on this reserved lot at the end of its biome's stretch (0 first), so
-   * no other gate moves; absent for every farm sorted in by its latitude.
+   * no other gate moves; absent for every farm that was there when the trail opened. Its neighbours stay the same on
+   * the next trail, as the newest farm is the last of its biome.
    */
   lot?: number
 }
@@ -40,7 +33,7 @@ export interface TrailGate extends TrailFarm {
   look?: CharacterLook
 }
 
-/** The answer to `TRAIL_ROUTE`: every gate north to south, the west one first on a tie. */
+/** The answer to `TRAIL_ROUTE`: every gate in the order they stand (`sortByTrailOrder`). */
 export interface TrailReply {
   gates: TrailGate[]
 }

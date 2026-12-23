@@ -113,7 +113,7 @@ interface Arrival {
 /**
  * The trail (#337): the corridor out of every farm gate, built at run time from everyone's gates, the same map the
  * server walks them on. The player's own gate leads home, a friend's lets them in to visit, any other neighbour's only
- * asks to be friends (Lucas 2026-12-18), and the road at the village's latitude leads into Vila do Sino. Everyone on
+ * asks to be friends (Lucas 2026-12-18), and the village road leads into Vila do Sino. Everyone on
  * the trail sees and hears each other, friends or not (Lucas 2026-12-23, #671).
  */
 export class TrailScene extends Phaser.Scene {

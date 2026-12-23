@@ -178,6 +178,7 @@ import {
   TRAIL_MSG,
   gateDoorOf,
   gateSpawnOf,
+  planTrail,
   TRAIL_PIECE,
   type TrailGateMessage,
   type TrailSeatReply,
@@ -4212,7 +4213,7 @@ describe('trail rooms (#337)', () => {
         expect(names).toEqual(['AnaJunto', 'BetoJunto', 'CrisJunto'])
       }
       const farmsOf = (gates: TrailSeatReply['gates']) =>
-        gates.map(({ farm, biome, world }) => ({ farm, biome, world }))
+        gates.map(({ farm, biome, createdAt }) => ({ farm, biome, createdAt }))
       for (const { gates } of seated) expect(farmsOf(gates)).toEqual(farmsOf(seated[0]!.gates))
       const kinds = seated.map(({ gates }) =>
         ['Sítio da Ana junto', 'Sítio do Beto junto', 'Sítio da Cris junto'].map(
@@ -4274,7 +4275,7 @@ describe('trail rooms (#337)', () => {
       expect({ x: own.x, y: own.y }).toEqual(after.spawns.get(gateSpawnOf(gate.farm)))
 
       // Whoever stands where the next mailbox goes steps off it, and their own screen is told.
-      const ghost = { farm: 'Sítio do Vulto obra', biome: gate.biome, world: gate.world }
+      const ghost = { farm: 'Sítio do Vulto obra', biome: gate.biome, createdAt: gate.createdAt + 1 }
       const later = buildTrail([...first.gates, gate, { ...ghost, lot: 1 }])
       const door = doorCentre(later.doors.find(({ name }) => name === gateDoorOf(ghost.farm))!)
       const mailbox = later.pieces.find(
@@ -4290,10 +4291,16 @@ describe('trail rooms (#337)', () => {
       expect(later.collision.isBlockedAt(lias.x, lias.y)).toBe(false)
       await Promise.all([first.room.leave(), second.room.leave()])
 
-      // Once everybody left, the next trail has it in its place by latitude.
+      // Once everybody left, the next trail has it beside the same neighbour: nobody finds it moved (Lucas).
       await until(() => matchMaker.getLocalRoomById(first.room.roomId) === undefined)
       const next = await seat(lia)
       expect(next.gates.find(({ farm }) => farm === gate.farm)!.lot).toBeUndefined()
+      const neighbours = (gates: TrailSeatReply['gates']) => {
+        const rowOf = [...planTrail(gates).gates].sort((a, b) => a.u - b.u).map(({ farm }) => farm)
+        return rowOf.filter(({ biome }) => biome === gate.biome).map(({ farm }) => farm)
+      }
+      expect(neighbours(next.gates)).toEqual(neighbours([...first.gates, gate]))
+      expect(neighbours(next.gates).at(-1)).toBe(gate.farm)
       await next.room.leave()
     },
     TIMEOUT_MS,

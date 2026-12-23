@@ -8,7 +8,7 @@ import { trailBiomeAt } from './trailSky'
 import { MAP_ID } from '../maps/mapIds'
 import { MAP_PROPERTY } from '../maps/mapSchema'
 import type { MapTilesets } from '../maps/TiledMapBuilder'
-import { blockCentroid, BLOCK_ORDER, VILLAGE_POINT } from '../world'
+import { BLOCK_ORDER } from '../world'
 import { TRAIL_BIOME_PIECES, TRAIL_LAYOUT, TRAIL_MAP, TRAIL_PIECE } from './trailConstants'
 import type { TrailFarm } from './trailGates'
 import { buildTrailMap, freeLotOf, gateDoorOf, gateSpawnOf, planTrail, villageStretchBiome } from './trailMap'
@@ -31,25 +31,24 @@ const tilesets: MapTilesets = {
 }
 const groundTileset = new GroundTileset(makeTestTilesetData(Object.values(GROUND_TERRAIN)))
 
-const farmAt = (farm: string, biome: TrailFarm['biome'], south = 0): TrailFarm => {
-  const centre = blockCentroid(biome)
-  return { farm, biome, world: { x: centre.x, y: centre.y + south } }
-}
+const farmAt = (farm: string, biome: TrailFarm['biome'], createdAt = 0): TrailFarm => ({ farm, biome, createdAt })
+/** The farms along the corridor, north first. */
+const rowOf = (farms: readonly TrailFarm[]) =>
+  [...planTrail(farms).gates].sort((a, b) => a.u - b.u).map(({ farm }) => farm.farm)
 
 describe('the trail map (#337, part 3)', () => {
   const farms = [
     farmAt('Minha', 'campo'),
     farmAt('Bia', 'serra'),
-    farmAt('Caio', 'mata', 0.5),
-    farmAt('Rita', 'mata', -0.5),
-    farmAt('Duda', 'rio', 0.9),
+    farmAt('Caio', 'mata', 5),
+    farmAt('Rita', 'mata', 2),
+    farmAt('Duda', 'rio', 9),
   ]
 
-  it('runs the biomes north to south and every gate inside its stretch, by latitude', () => {
+  it('runs the biomes north to south and every gate inside its stretch, the oldest farm first', () => {
     const plan = planTrail(farms)
     expect(plan.stretches.map((stretch) => stretch.biome)).toEqual(BLOCK_ORDER)
-    const order = [...plan.gates].sort((a, b) => a.u - b.u).map(({ farm }) => farm.farm)
-    expect(order).toEqual(['Bia', 'Minha', 'Duda', 'Rita', 'Caio'])
+    expect(rowOf(farms)).toEqual(['Bia', 'Minha', 'Duda', 'Rita', 'Caio'])
     for (const { farm, u } of plan.gates) {
       const stretch = plan.stretches.find((candidate) => candidate.biome === farm.biome)!
       expect(u).toBeGreaterThanOrEqual(stretch.u0)
@@ -57,13 +56,12 @@ describe('the trail map (#337, part 3)', () => {
     }
   })
 
-  it('puts the village road in the stretch at the village latitude, before the gates south of it', () => {
-    const plan = planTrail(farms)
-    const stretch = plan.stretches.find((candidate) => candidate.biome === villageStretchBiome())!
+  it('puts the village road first in the stretch at the village latitude, so no new farm ever moves past it', () => {
+    const biome = villageStretchBiome()
+    const plan = planTrail([...farms, farmAt('Velha', biome, 1), farmAt('Nova', biome, 99)])
+    const stretch = plan.stretches.find((candidate) => candidate.biome === biome)!
     expect(plan.villageU).toBeGreaterThanOrEqual(stretch.u0)
-    const duda = plan.gates.find(({ farm }) => farm.farm === 'Duda')!
-    expect(duda.farm.world.y).toBeGreaterThan(VILLAGE_POINT.y)
-    expect(plan.villageU).toBeLessThan(duda.u)
+    for (const { farm, u } of plan.gates) if (farm.biome === biome) expect(plan.villageU).toBeLessThan(u)
   })
 
   it('keeps an empty biome stretch at its least length, so it still shows', () => {
@@ -104,7 +102,7 @@ describe('the trail map (#337, part 3)', () => {
     let open = farms
     for (let lot = 0; lot < TRAIL_LAYOUT.reservedLots; lot++) {
       expect(freeLotOf(open, 'rio')).toBe(lot)
-      const next = [...open, { ...farmAt(`Nova ${lot}`, 'rio', -9), lot }]
+      const next = [...open, { ...farmAt(`Nova ${lot}`, 'rio', 10 + lot), lot }]
       const [was, is] = [piecesOf(open), piecesOf(next)]
       const names = (one: string[], other: string[]) =>
         one.filter((piece) => !other.includes(piece)).map((piece) => piece.split(':')[0]!)
@@ -113,6 +111,8 @@ describe('the trail map (#337, part 3)', () => {
       open = next
     }
     expect(freeLotOf(open, 'rio')).toBeNull()
+    // The next trail, where they have no lot, keeps every gate between the same neighbours (Lucas 2026-12-23).
+    expect(rowOf(open.map(({ farm, biome, createdAt }) => ({ farm, biome, createdAt })))).toEqual(rowOf(open))
     expect(freeLotOf(open, 'mata')).toBe(0)
   })
 

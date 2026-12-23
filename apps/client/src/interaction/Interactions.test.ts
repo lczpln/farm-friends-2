@@ -175,7 +175,7 @@ describe('Scenery copies of functional props (#650, #640)', () => {
         farm: 'own-farm',
         owner: 'Ana',
         biome: 'campo',
-        world: { x: 0, y: 0 },
+        createdAt: 0,
         online: false,
       },
       {
@@ -183,7 +183,7 @@ describe('Scenery copies of functional props (#650, #640)', () => {
         farm: 'friend-farm',
         owner: 'Bia',
         biome: 'serra',
-        world: { x: 1, y: 1 },
+        createdAt: 1,
         online: false,
       },
       {
@@ -191,7 +191,7 @@ describe('Scenery copies of functional props (#650, #640)', () => {
         farm: 'other-farm',
         owner: 'Caio',
         biome: 'mata',
-        world: { x: 2, y: 2 },
+        createdAt: 2,
         online: false,
       },
     ]

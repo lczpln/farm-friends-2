@@ -3,7 +3,7 @@ export const BIOME_SIGN_REPEAT_AFTER_MS = 5000
 
 /**
  * The corridor's layout in tiles (#337, part 3): it runs along u (north first), the farms' gates on its -v side behind
- * a fence line, the village road off its +v side. Distances on the trail keep the map's order, not its scale.
+ * a fence line, the village road off its +v side. The biomes keep the map's order, not its scale.
  */
 export const TRAIL_LAYOUT = {
   /** Forest around the walkable trail, about a portrait screen, so the camera never shows the black beyond. */

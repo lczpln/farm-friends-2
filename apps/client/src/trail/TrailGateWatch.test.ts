@@ -5,7 +5,7 @@ import { TrailGateWatch } from './TrailGateWatch'
 const gate = (owner: string): TrailGate => ({
   owner,
   farm: owner,
-  world: { x: 1, y: 1 },
+  createdAt: 0,
   biome: 'campo',
   kind: TRAIL_GATE_KIND.neighbour,
   online: false,

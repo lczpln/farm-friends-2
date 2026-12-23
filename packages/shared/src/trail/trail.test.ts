@@ -1,17 +1,22 @@
 import { describe, expect, it } from 'vitest'
+import type { Biome } from '../account/biomes'
 import { BLOCK_ORDER, biomeAt, blockCentroid } from '../world'
 import { BiomeSignGate } from './biomeSignGate'
 import { BIOME_SIGN_REPEAT_AFTER_MS } from './trailConstants'
-import { TRAIL_GATE_KIND, trailReplyOf } from './trailGates'
 import { sortByTrailOrder, trailBiomeOf } from './trailRules'
 import { trailSkyPoint } from './trailSky'
 
-const farm = (id: string, x: number, y: number) => ({ id, world: { x, y } })
-
 describe('trail order', () => {
-  it('runs north to south, the west farm first on a tie', () => {
-    const sorted = sortByTrailOrder([farm('c', 5, 9), farm('a', 7, 3), farm('b', 6, 3)])
-    expect(sorted.map((f) => f.id)).toEqual(['b', 'a', 'c'])
+  it('runs the biomes north to south and the oldest farm first in each, by name on a tie', () => {
+    const [north, south] = [BLOCK_ORDER[0]!, BLOCK_ORDER[1]!]
+    const farm = (name: string, biome: Biome, createdAt: number) => ({ farm: name, biome, createdAt })
+    const sorted = sortByTrailOrder([
+      farm('d', south, 1),
+      farm('c', north, 9),
+      farm('b', north, 3),
+      farm('a', north, 3),
+    ])
+    expect(sorted.map((place) => place.farm)).toEqual(['a', 'b', 'c', 'd'])
   })
 
   it("reads a farm's biome from its point, one per block", () => {
@@ -38,21 +43,6 @@ describe('biome sign gate', () => {
     gate.enter('campo', 0)
     gate.enter('rio', 10_000)
     expect(gate.enter('campo', 10_000 + BIOME_SIGN_REPEAT_AFTER_MS)).toBe(true)
-  })
-})
-
-describe('trail reply', () => {
-  it('lists every gate north to south', () => {
-    const gate = (farmName: string, y: number) => ({
-      kind: TRAIL_GATE_KIND.friend,
-      owner: farmName,
-      farm: farmName,
-      biome: 'campo' as const,
-      world: { x: 1, y },
-      online: false,
-    })
-    const reply = trailReplyOf([gate('sul', 9), gate('norte', 5), gate('meio', 7)])
-    expect(reply.gates.map((g) => g.farm)).toEqual(['norte', 'meio', 'sul'])
   })
 })
 

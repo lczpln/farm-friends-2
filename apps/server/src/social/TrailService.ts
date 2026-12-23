@@ -33,7 +33,7 @@ export interface NewTrailGate {
 }
 
 /**
- * The gates on the trail (#671): every farm the server holds, north to south, and what each one is to the player
+ * The gates on the trail (#671): every farm the server holds, in trail order, and what each one is to the player
  * looking: their own, a friend's or another neighbour's. Nobody can block a player or close their farm to visits
  * yet, so every farm counts as open.
  */
@@ -79,6 +79,6 @@ export class TrailService {
 }
 
 /** A doc's farm on the trail: its biome always read from its point, the doc's own only for a point outside every block. */
-function farmOf({ id, farm: { name, world, biome } }: PlayerDoc): OwnedTrailFarm {
-  return { ownerId: id, farm: name, biome: trailBiomeOf({ world }) ?? biome, world: { ...world } }
+function farmOf({ id, createdAt, farm: { name, world, biome } }: PlayerDoc): OwnedTrailFarm {
+  return { ownerId: id, farm: name, biome: trailBiomeOf({ world }) ?? biome, createdAt }
 }

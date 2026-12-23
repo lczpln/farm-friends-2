@@ -326,7 +326,7 @@ test('dev: Ana takes an isca boa order at night, charges once and mails it for c
 }) => {
   test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
   const tag = unique()
-  // On the village's stretch, a short walk home from the village road however many farms the trail has.
+  // On the village's stretch, so the walk home from the village road crosses no other biome's gates.
   const owner = await newFarmer(`Pesca${tag}`, `Sitio Anzol ${tag}`, villageStretchBiome())
   try {
     const night = offsetToBrazilHour(NIGHT_HOUR)
