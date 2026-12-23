@@ -40,11 +40,36 @@ export const PERCENT = 100
 
 /** Decimals of multipliers. */
 export const MULTIPLIER_DECIMALS = 2
+/** From here on Portuguese says "vezes"; under it, "vez" (1,5 vez). */
+export const PLURAL_FROM = 2
 
 /** The search box: results are counted once the person has typed at least this much. */
 export const SEARCH_MIN_CHARS = 1
 /** Typing waits this long before filtering, so a phone keyboard never stalls the page. */
 export const SEARCH_DELAY_MS = 120
+
+/**
+ * How much each kind of match is worth in the search: the word itself first, then a word that starts with it, the same
+ * word in another form (plural, verb) and last a word that means the same.
+ */
+export const MATCH_WEIGHT = { exact: 10, form: 7, prefix: 6, synonym: 3 } as const
+/** A word found in the subject's or the paragraph's title counts this share of one found in the text itself. */
+export const TITLE_SHARE = 0.6
+/** A word at the very end of an entry counts this much less than one that opens it. */
+export const LATE_WORD_LOSS = 0.2
+/** An entry that answers this much worse than the best one is left out: the best answers would drown in it. */
+export const WORTH_SHOWING = 0.4
+/** A subject whose own name answers the search counts this many times more, so it comes before one that only mentions the word. */
+export const SECTION_NAME_BONUS = 2
+/** A word this short only matches itself or its start, never another form of it. */
+export const SHORTEST_ROOT = 3
+/** Typing mistakes forgiven, by word length. A shorter word must be right. */
+export const TYPOS = [
+  { from: 8, allowed: 2 },
+  { from: 4, allowed: 1 },
+] as const
+/** Two letters typed in the wrong order count as one mistake. */
+export const SWAPPED_LETTERS = 2
 
 /** The title plank text uses the game's `botao` bitmap font at this whole scale (phones / wider screens). */
 export const PLANK_FONT_SCALE = { narrow: 1, wide: 2 } as const
@@ -56,19 +81,25 @@ export const STICKY_INDEX_FROM_PX = 900
 
 /** Section ids, in page order (also the index chips' anchors). */
 export const SECTION = {
+  start: 'comeco',
   levels: 'niveis',
   crops: 'culturas',
   quality: 'estrelas',
   xp: 'xp',
   tools: 'ferramentas',
+  farms: 'fazendas',
+  weather: 'clima',
   repairs: 'carpintaria',
+  buildings: 'construcoes',
   decorations: 'decoracao',
   mine: 'mina',
   wilds: 'mato',
   fishing: 'pesca',
   animals: 'bichos',
   village: 'vila',
+  friends: 'amigos',
   theft: 'roubo',
+  places: 'lugares',
   bag: 'bolsa',
 } as const
 export type SectionId = (typeof SECTION)[keyof typeof SECTION]

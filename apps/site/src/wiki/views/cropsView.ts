@@ -1,12 +1,15 @@
 /** "Culturas": one card per crop, read from the crop ladder, with the sort buttons and the watering table. */
 import { PERCENT, MAX_WATER_DROPS, SEARCH_ATTR, SECTION, WATER_DROPS } from '../constants'
 import { el, icon, durationLabel } from '../dom'
-import { duration, number, percent, reis } from '../format'
+import { duration, hours, listed, number, percent, reis } from '../format'
+import { GUIDE_SECTION } from '../guideTexts'
 import { cropCards, sortCrops, wateringFacts, type CropCard, type CropOrder } from '../model/crops'
+import { starterSeeds } from '../model/routine'
+import { villageFacts } from '../model/village'
 import { CROP_STAT, SECTION_TEXT, SEEDS, SORT_GROUP, SORT_LABEL, WATERING, WATER_LABEL } from '../texts'
-import { bullets, heading3, note, pair, paper, wikiSection } from './section'
+import { bullets, heading3, note, pair, paper, seeAlso, wikiSection } from './section'
 import { medal } from './timelineView'
-import { CROPS, STARTER_SEEDS, STARTING_REIS } from '@ff2/shared'
+import { STARTING_REIS } from '@ff2/shared'
 
 const ORDERS: readonly CropOrder[] = ['level', 'hour', 'harvest']
 
@@ -76,12 +79,8 @@ export function cropsSection(): HTMLElement {
     return button
   })
   show(ORDERS[0]!)
-  const starterSeeds = Object.entries(STARTER_SEEDS)
-    .map(
-      ([seedId, qty]) =>
-        `${qty} sementes de ${CROPS.find((crop) => crop.seedId === seedId)?.name.toLowerCase() ?? seedId}`,
-    )
-    .join(' e ')
+  const { crate } = villageFacts
+  const starting = listed(starterSeeds().map((seed) => `${number(seed.qty)} sementes de ${seed.name.toLowerCase()}`))
   return wikiSection(
     SECTION.crops,
     SECTION_TEXT.culturas.title,
@@ -95,12 +94,16 @@ export function cropsSection(): HTMLElement {
     pair(
       paper(
         heading3(WATERING.title, 'gota-cheia'),
-        el('p', {}, WATERING.intro(duration(wateringFacts.floorMs), duration(wateringFacts.maxMs))),
+        el('p', {}, WATERING.intro(hours(wateringFacts.floorMs), hours(wateringFacts.maxMs))),
         note(WATERING.note(percent(wateringFacts.rewaterBelowShare))),
       ),
       paper(
         heading3(SEEDS.title, 'caixote-sementes'),
-        bullets([SEEDS.start(reis(STARTING_REIS), starterSeeds), SEEDS.crate, SEEDS.climate]),
+        bullets([
+          SEEDS.start(reis(STARTING_REIS), starting),
+          SEEDS.crate(crate.basicUpToLevel, crate.dailyKinds, crate.dailyStock),
+          seeAlso(SEEDS.climate, SECTION.weather, GUIDE_SECTION.clima.title),
+        ]),
       ),
     ),
   )

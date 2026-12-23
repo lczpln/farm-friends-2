@@ -1,36 +1,51 @@
 /** The wiki's sections in page order, and the index chips that jump to them. */
 import { ID, type SectionId } from './constants'
 import { coinify, el, icon } from './dom'
+import { GUIDE_SECTION } from './guideTexts'
 import { PAGE, SECTION_TEXT } from './texts'
 import { animalsSection } from './views/animalsView'
+import { buildingsSection } from './views/buildingsView'
 import { cropsSection } from './views/cropsView'
 import { decorationsSection } from './views/decorationsView'
+import { farmsSection } from './views/farmsView'
 import { fishingSection } from './views/fishingView'
+import { friendsSection } from './views/friendsView'
 import { mineSection } from './views/mineView'
+import { placesSection } from './views/placesView'
 import { repairsSection } from './views/repairsView'
 import { qualitySection } from './views/qualityView'
+import { startSection } from './views/startView'
 import { theftSection } from './views/theftView'
 import { timelineSection } from './views/timelineView'
 import { toolsSection } from './views/toolsView'
 import { bagSection, villageSection } from './views/villageView'
+import { weatherSection } from './views/weatherView'
 import { wildsSection } from './views/wildsView'
 import { xpSection } from './views/xpView'
 
+const TITLES = { ...SECTION_TEXT, ...GUIDE_SECTION }
+
 /** Every section builder, in the order the page shows them. */
 const SECTIONS: readonly (() => HTMLElement)[] = [
+  startSection,
   timelineSection,
   cropsSection,
   qualitySection,
   xpSection,
   toolsSection,
+  farmsSection,
+  weatherSection,
   repairsSection,
+  buildingsSection,
   decorationsSection,
   mineSection,
   wildsSection,
   fishingSection,
   animalsSection,
   villageSection,
+  friendsSection,
   theftSection,
+  placesSection,
   bagSection,
 ]
 
@@ -42,7 +57,7 @@ export function buildSections(): HTMLElement[] {
 export function indexChips(sections: readonly HTMLElement[]): HTMLElement[] {
   return sections.map((section) => {
     const id = section.id as SectionId
-    const text = SECTION_TEXT[id as keyof typeof SECTION_TEXT]
+    const text = TITLES[id]
     return el('li', { 'data-para': id }, el('a', { href: `#${id}` }, icon(text.icon), text.title))
   })
 }

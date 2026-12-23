@@ -16,6 +16,7 @@ import {
   SPOTS,
   fishItemId,
   rodOf,
+  type Fish,
   type SpotId,
 } from '@ff2/shared'
 
@@ -31,12 +32,23 @@ export interface FishRow {
   rarity: string
   piracema: boolean
   exotic: boolean
+  nightOnly: boolean
 }
+
+/** The spots a player can reach today, and the fish that bite in them. */
+export const OPEN_SPOTS = SPOTS.filter((spot) => !spot.afterBeta)
+const isOpen = (id: string): boolean => OPEN_SPOTS.some((spot) => spot.id === id)
+const openSpotsOf = (fish: Fish): SpotId[] => (Object.keys(fish.spots) as SpotId[]).filter(isOpen)
+export const OPEN_FISH = FISH.filter((fish) => openSpotsOf(fish).length > 0)
+
+/** Whether a fish never bites by day. */
+const isNightOnly = (fish: Fish): boolean => Object.values(fish.spots).every(([day]) => day === 0)
+export const nightFish = (): string[] => OPEN_FISH.filter(isNightOnly).map((fish) => fish.name.toLowerCase())
 
 const spotName = (id: SpotId): string => SPOTS.find((spot) => spot.id === id)?.name ?? id
 
 export function fishRows(): FishRow[] {
-  return FISH.map((fish) => ({
+  return OPEN_FISH.map((fish) => ({
     id: fish.id,
     icon: fishItemId(fish),
     name: fish.name,
@@ -44,27 +56,28 @@ export function fishRows(): FishRow[] {
     sizeMin: fish.size[0],
     sizeMax: fish.size[1],
     price: fish.price,
-    spots: (Object.keys(fish.spots) as SpotId[]).map(spotName),
+    spots: openSpotsOf(fish).map(spotName),
     rarity: fish.rarity,
     piracema: PIRACEMA_FISH.has(fish.id),
     exotic: EXOTIC_FISH.has(fish.id),
+    nightOnly: isNightOnly(fish),
   }))
 }
 
 export const rodRows = () => FISHING_SHOP.filter((offer) => offer.kind === 'rod')
 
 export function baitRows() {
-  return BAITS.map((bait) => ({
+  return BAITS.filter((bait) => FISHING_SHOP.some((offer) => offer.itemId === baitItemId(bait))).map((bait) => ({
     icon: baitItemId(bait),
     name: bait.name,
     level: bait.nivel,
     price: bait.price,
-    attracts: Object.keys(bait.attracts).map((id) => FISH.find((fish) => fish.id === id)?.name ?? id),
+    attracts: Object.keys(bait.attracts).map((id) => OPEN_FISH.find((fish) => fish.id === id)?.name ?? id),
   }))
 }
 
 export const spotRows = (): { id: SpotId; name: string; level: number }[] =>
-  SPOTS.map((spot) => ({ id: spot.id, name: spot.name, level: spot.level }))
+  OPEN_SPOTS.map((spot) => ({ id: spot.id, name: spot.name, level: spot.level }))
 
 export const fishingFacts = {
   castEnergy: CAST_ENERGY,

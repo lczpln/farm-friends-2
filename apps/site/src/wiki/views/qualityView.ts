@@ -15,7 +15,7 @@ import {
 import { SEARCH_ATTR, SECTION } from '../constants'
 import { el, icon } from '../dom'
 import { multiplier, percent } from '../format'
-import { QUALITY, SECTION_TEXT } from '../texts'
+import { NUMBERS_TITLE, QUALITY, SECTION_TEXT } from '../texts'
 import { bullets, heading3, paper, wikiSection } from './section'
 
 function qualityBox(quality: number): HTMLElement {
@@ -32,7 +32,6 @@ function qualityBox(quality: number): HTMLElement {
 
 export function qualitySection(): HTMLElement {
   const boxes = QUALITY_NAMES.map((_, quality) => qualityBox(quality))
-  const secondBest = MAX_QUALITY - 1
   return wikiSection(
     SECTION.quality,
     SECTION_TEXT.estrelas.title,
@@ -43,20 +42,19 @@ export function qualitySection(): HTMLElement {
       heading3(QUALITY.how),
       bullets([
         QUALITY.care(percent(MIN_CARE_FOR_STARS)),
-        QUALITY.chance(
+        QUALITY.chance(percent(STAR_CHANCE_BASE + STAR_CHANCE_LEVEL_CAP)),
+        QUALITY.shares(MAX_QUALITY, percent(MIN_CARE_FOR_THREE_STARS)),
+        QUALITY.season(SEASON_STAR_CAP),
+      ]),
+      heading3(NUMBERS_TITLE),
+      bullets([
+        QUALITY.numbers(
           percent(STAR_CHANCE_BASE),
           percent(STAR_CHANCE_PER_LEVEL),
           percent(STAR_CHANCE_LEVEL_CAP),
-          percent(STAR_CHANCE_BASE + STAR_CHANCE_LEVEL_CAP),
-        ),
-        QUALITY.shares(
-          MAX_QUALITY,
           percent(THREE_STAR_SHARE),
-          secondBest,
           percent(TWO_STAR_SHARE),
-          percent(MIN_CARE_FOR_THREE_STARS),
         ),
-        QUALITY.season(SEASON_STAR_CAP),
       ]),
     ),
   )
