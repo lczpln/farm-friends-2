@@ -1,5 +1,6 @@
 /** "Vila e comércio" and "Bolsa e baú": how money and goods move, the village's people and the bag's limits. */
 import { SECTION } from '../constants'
+import { el } from '../dom'
 import { multiplier, number, percent, reis } from '../format'
 import { npcRows, starterSeeds, villageFacts } from '../model/village'
 import { BAG, SECTION_TEXT, VILLAGE } from '../texts'
@@ -40,9 +41,8 @@ export function villageSection(): HTMLElement {
       heading3(VILLAGE.friendsTitle, 'coracao'),
       bullets([
         VILLAGE.friends,
-        VILLAGE.theft(facts.theft.takeSeconds),
-        VILLAGE.theftLimits(facts.theft),
         VILLAGE.gifts(facts.giftsPerDay),
+        el('span', {}, VILLAGE.theftLead, el('a', { href: `#${SECTION.theft}` }, SECTION_TEXT.roubo.title), '.'),
       ]),
     ),
     paper(

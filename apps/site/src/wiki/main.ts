@@ -33,10 +33,17 @@ input.addEventListener('input', () => {
   clearTimeout(timer)
   timer = window.setTimeout(search, SEARCH_DELAY_MS)
 })
-clear.addEventListener('click', () => {
+function clearSearch(): void {
   input.value = ''
   search()
+}
+clear.addEventListener('click', () => {
+  clearSearch()
   input.focus()
+})
+// A link from one subject to another must arrive even when the search has hidden where it goes.
+content.addEventListener('click', (event) => {
+  if (event.target instanceof Element && event.target.closest('a[href^="#"]')) clearSearch()
 })
 
 for (const link of document.querySelectorAll<HTMLAnchorElement>(SELECTOR.playLink)) link.href = GAME_URL

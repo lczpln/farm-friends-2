@@ -41,8 +41,13 @@ export const pair = (...papers: Child[]): HTMLDivElement => el('div', { class: '
 export const heading3 = (title: string, iconId?: string): HTMLHeadingElement =>
   el('h3', {}, iconId ? icon(iconId) : null, title)
 
-export const bullets = (items: readonly Child[]): HTMLUListElement =>
-  el('ul', { class: 'wk-pontos' }, ...items.map((item) => el('li', { [SEARCH_ATTR.item]: '' }, item)))
+/** `search`: words that also find every line of the list, for what people type but the text does not say. */
+export const bullets = (items: readonly Child[], search?: string): HTMLUListElement =>
+  el(
+    'ul',
+    { class: 'wk-pontos' },
+    ...items.map((item) => el('li', { [SEARCH_ATTR.item]: '', [SEARCH_ATTR.extra]: search }, item)),
+  )
 
 export const note = (text: string): HTMLParagraphElement => el('p', { class: 'wk-nota' }, text)
 
