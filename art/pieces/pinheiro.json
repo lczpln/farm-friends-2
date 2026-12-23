@@ -12,6 +12,13 @@
    "material": "casca",
    "uv": "cyl"
   },
+  "liquen": {
+   "material": "plain",
+   "values": {
+    "color": "@folha+3",
+    "amplitude": 0.2
+   }
+  },
   "*": {
    "material": "plain",
    "values": {
@@ -57,5 +64,17 @@
  "polish": {
   "holes": true
  },
- "density": 2
+ "density": 2,
+ "presets": {
+  "Velho": {
+   "glb": {
+    "file": "models/pinheiro-velho.glb"
+   }
+  },
+  "Araucaria": {
+   "glb": {
+    "file": "models/araucaria.glb"
+   }
+  }
+ }
 }
