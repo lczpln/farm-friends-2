@@ -9,6 +9,7 @@ import {
   type GroundCell,
   type PlayerCommand,
   type Vec2,
+  type SpotId,
   type WildSpots,
 } from '@ff2/shared'
 import type { PlayerStore } from '../state/PlayerStore'
@@ -44,6 +45,8 @@ export interface FarmSession {
   readonly wilds: WildSpots
   /** Back-left corner of the map's field zone, for fenced garden checks. */
   readonly fieldOrigin?: FieldOrigin
+  /** A public fishing spot the session fishes instead of a farm's water (the Rio da estrada, #275). */
+  readonly fishingSpot?: SpotId
   /** The farm's biome (its ambience). */
   readonly biome: string
   /** The visited farm's name, or null on one's own farm. */

@@ -156,6 +156,14 @@ describe('casting', () => {
     expect(castLine({ ...farm('rio'), waterBiome: 'campo' })).toBe(FARM_REFUSAL.noWater)
   })
 
+  it('fishes the Rio da estrada off any farm, gated by its Nível, whatever water the player has at home (#275)', () => {
+    const angler = { ...farm('campo'), spot: PUBLIC_SPOT }
+    angler.doc.progress.level = SPOTS.find((s) => s.id === PUBLIC_SPOT)!.level - 1
+    expect(castLine(angler)).toBe(FARM_REFUSAL.spotLocked)
+    angler.doc.progress.level += 1
+    expect(cast(angler).spot).toBe(PUBLIC_SPOT)
+  })
+
   it('opens every spot at its Nível: rio 1, corredeira 5, lagoa 12, estrada 18, barco 30', () => {
     const doc = farm().doc
     for (const [spot, opens] of Object.entries({ rio: 1, corredeira: 5, lagoa: 12, estrada: 18, barco: 30 })) {
