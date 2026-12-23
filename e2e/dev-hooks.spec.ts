@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import {
   ANA_TIPS,
   fairPieceOf,
@@ -7,7 +8,12 @@ import {
   DEV_CLOCK_PATH,
   GARDEN_STEPS,
   isNightHour,
+  loadTiledMap,
+  npcSpawn,
   REPAIRS,
+  VILLAGE_NPC_IDS,
+  VILLAGE_NPCS,
+  type TiledMap,
 } from '@ff2/shared'
 import { expect, type Page } from '@playwright/test'
 import {
@@ -56,6 +62,9 @@ const BY_THE_BOX = { u: 10.5, v: 32.5 }
 const RIPEN_OFFSET_MS = HOUR_MS
 /** A morning hour, when Ana and Tio Cedinho stand at their posts (the village opens 05-19 Brasília). */
 const VILLAGE_HOUR = 10
+const VILLAGE_MAP_FILE = 'maps/vila.tmj'
+/** How near its post an NPC counts as standing there, in tiles. */
+const AT_POST_TILES = 0.1
 /** The doghouse's first level (#271); the player starts with a little more réis than it costs. */
 const CASINHA = REPAIRS.casinha[0]!
 const CARPENTRY_REIS = CASINHA.reis + 500
@@ -85,6 +94,27 @@ function offsetToBrazilHour(hour: number): number {
 async function setClockOffset(page: Page, offsetMs: number): Promise<number> {
   // Cleanup must also work while the game is unloaded, including after a failed setup request.
   return (await page.request.post(DEV_CLOCK_PATH, { data: { offsetMs } })).status()
+}
+
+/**
+ * Opens the village by day with everybody at their posts. The copy left by the test before lives on for a while, and
+ * run after 19:00 its NPCs went home when that test put the clock back, so they may still be walking to their posts.
+ */
+async function openVillageByDay(page: Page, query?: string): Promise<string[]> {
+  expect(await setClockOffset(page, offsetToBrazilHour(VILLAGE_HOUR))).toBe(200)
+  const errors = await openVillage(page, query)
+  const { spawns } = loadTiledMap(JSON.parse(readFileSync(VILLAGE_MAP_FILE, 'utf8')) as TiledMap)
+  const posts = VILLAGE_NPC_IDS.map((id) => ({ name: VILLAGE_NPCS[id].name, ...spawns.get(npcSpawn(id, 'posto'))! }))
+  await page.waitForFunction(
+    ({ posts, within }) => {
+      const npcs = window.__ff2world!.npcs()
+      return posts.every((post) =>
+        npcs.some((npc) => npc.name === post.name && Math.hypot(npc.u - post.x, npc.v - post.y) <= within),
+      )
+    },
+    { posts, within: AT_POST_TILES },
+  )
+  return errors
 }
 
 /** Waits until Tio Cedinho's box shows this step (null: none) and the doc is at `docStep`. */
@@ -164,8 +194,7 @@ test('dev: Ana offers Dica alongside Conversar and says a fishing tip (#328)', a
   const tag = unique()
   const owner = await newFarmer(`Lia${tag}`, `Sitio Lia ${tag}`)
   try {
-    expect(await setClockOffset(owner, offsetToBrazilHour(VILLAGE_HOUR))).toBe(200)
-    const errors = await openVillage(owner)
+    const errors = await openVillageByDay(owner)
     const found = await owner.waitForFunction(() => window.__ff2world!.npcs().find((npc) => npc.name === 'Ana'))
     const ana = (await found.jsonValue())!
     await walkTo(owner, ana.u + 1.5, ana.v + 0.3)
@@ -268,8 +297,7 @@ test('dev: Ana sells one rod and a chosen bait quantity, both usable from the Bo
   const tag = unique()
   const owner = await newFarmer(`Isca${tag}`, `Sitio Peixe ${tag}`)
   try {
-    expect(await setClockOffset(owner, offsetToBrazilHour(VILLAGE_HOUR))).toBe(200)
-    const errors = await openVillage(owner, 'debug&nivel=18&reis=5000&bolsa=melancia:5')
+    const errors = await openVillageByDay(owner, 'debug&nivel=18&reis=5000&bolsa=melancia:5')
     await openVillageShop(owner, 'Ana', 'fishing-shop')
     const select = async (itemId: string) => {
       const index = await owner.evaluate(
@@ -385,8 +413,7 @@ test('dev: buy the Moedor recipe at Cida’s forge once and see Aprendida (#244)
   const tag = unique()
   const owner = await newFarmer('Oficina' + tag, 'Sitio Oficina ' + tag)
   try {
-    expect(await setClockOffset(owner, offsetToBrazilHour(VILLAGE_HOUR))).toBe(200)
-    const errors = await openVillage(owner, 'debug&nivel=22&reis=16000')
+    const errors = await openVillageByDay(owner, 'debug&nivel=22&reis=16000')
     await openVillageShop(owner, 'Dona Cida', 'forge')
     const recipes = await settled(owner, (i) => window.__ff2world!.bagTabOnPage(i), 2)
     await owner.mouse.click(recipes.x, recipes.y)
@@ -408,8 +435,7 @@ test('dev: Cida upgrades the can, smelts a chosen quantity and takes a hoe order
   const tag = unique()
   const owner = await newFarmer(`Metal${tag}`, `Sitio Ferro ${tag}`)
   try {
-    expect(await setClockOffset(owner, offsetToBrazilHour(VILLAGE_HOUR))).toBe(200)
-    const errors = await openVillage(owner, 'debug&nivel=9&reis=2500&bolsa=barra-cobre:6,minerio-cobre:7')
+    const errors = await openVillageByDay(owner, 'debug&nivel=9&reis=2500&bolsa=barra-cobre:6,minerio-cobre:7')
     await openVillageShop(owner, 'Dona Cida', 'forge')
     expect(await owner.evaluate(() => window.__ff2world!.bagItem(0))).toBe('ferramenta-regador-bronze')
     await pressShopAction(owner)
@@ -444,8 +470,7 @@ test('dev: Tio Cedinho sells a flower bed on the Decoração tab and it appears 
   const tag = unique()
   const owner = await newFarmer(`Flores${tag}`, `Sitio Flor ${tag}`)
   try {
-    expect(await setClockOffset(owner, offsetToBrazilHour(VILLAGE_HOUR))).toBe(200)
-    const errors = await openVillage(owner, 'debug&nivel=2&reis=50&bolsa=lenha:2')
+    const errors = await openVillageByDay(owner, 'debug&nivel=2&reis=50&bolsa=lenha:2')
     await openVillageShop(owner, 'Tio Cedinho', 'repairs')
     const tab = await (await owner.waitForFunction(() => window.__ff2world!.decorationOnPage('tab'))).jsonValue()
     await owner.mouse.click(tab!.x, tab!.y)
@@ -476,8 +501,7 @@ test("dev: Tio Cedinho charges for the doghouse's repair and delivers it at home
   const tag = unique()
   const owner = await newFarmer(`Obra${tag}`, `Sitio Obra ${tag}`)
   try {
-    expect(await setClockOffset(owner, offsetToBrazilHour(VILLAGE_HOUR))).toBe(200)
-    const errors = await openVillage(
+    const errors = await openVillageByDay(
       owner,
       `debug&nivel=${CASINHA.nivel}&reis=${CARPENTRY_REIS}&bolsa=lenha:${CASINHA.wood}`,
     )
@@ -547,10 +571,8 @@ test('dev: village fair sells this week’s decoration (#281)', async ({ newFarm
   const tag = unique()
   const owner = await newFarmer('Feira' + tag, 'Sitio Feira ' + tag)
   try {
-    const offset = offsetToBrazilHour(VILLAGE_HOUR)
-    const piece = fairPieceOf(Date.now() + offset)
-    expect(await setClockOffset(owner, offset)).toBe(200)
-    const errors = await openVillage(owner, 'debug&nivel=12&reis=4500')
+    const piece = fairPieceOf(Date.now() + offsetToBrazilHour(VILLAGE_HOUR))
+    const errors = await openVillageByDay(owner, 'debug&nivel=12&reis=4500')
     await walkTo(owner, 28.5, 29.5)
     await cameraSettled(owner)
     const at = await owner.evaluate(() => window.__ff2world!.tileToPage(28.5, 27.6))
