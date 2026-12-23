@@ -1,6 +1,6 @@
 /*
  * The wiki's drawer over the canvas (ui/wiki/WikiDrawer.ts). Sizes are in the game's art px: `--art` is the CSS px of
- * one, `--hud` the drawer's top under the HUD, `--widest` its width on a computer.
+ * one, `--hud` the drawer's top under the HUD, `--under` what hangs below its foot, `--widest` its width on a computer.
  */
 .wiki-drawer {
   position: fixed;
@@ -47,12 +47,6 @@
   padding: 0 var(--rail);
   outline: none;
   will-change: transform;
-}
-
-.wiki-drawer[data-height='full'] .wiki-sheet {
-  inset: 0;
-  max-width: none;
-  padding-top: var(--safe-top);
 }
 
 .wiki-wood {
@@ -145,6 +139,16 @@
   box-shadow: 0 calc(-2 * var(--art)) #30140f;
 }
 
+/* More paper below the screen, seen only while the drawer springs past its place. */
+.wiki-page::before {
+  content: '';
+  position: absolute;
+  /* 1 px under the page, so no wood shows through the seam. */
+  inset: calc(100% - 1px) 0 auto;
+  height: calc(var(--under) * var(--art));
+  background: inherit;
+}
+
 .wiki-page iframe {
   position: absolute;
   inset: 0;
@@ -166,7 +170,8 @@
 .wiki-wait,
 .wiki-failed {
   position: absolute;
-  inset: 0;
+  /* Centred on a third of the paper's height, where the eye lands. */
+  inset: 0 0 34%;
   z-index: 1;
   display: none;
   flex-direction: column;

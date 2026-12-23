@@ -23,7 +23,7 @@ export const WIKI_TEXT = {
 export const WIKI_DRAWER = {
   /** Between the HUD's lowest piece and the drawer's top. */
   belowHud: atDensity(4),
-  /** Wood under the drawer's foot, seen only while it springs past its place. */
+  /** Wood and paper under the drawer's foot, seen only while it springs past its place. */
   under: atDensity(16),
   /** How wide it gets on a computer: the wiki's page and the wood at its sides. */
   maxWidth: 1080,

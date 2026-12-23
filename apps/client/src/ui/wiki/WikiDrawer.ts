@@ -12,8 +12,6 @@ import { bindSheetDrag } from './sheetDrag'
 import { WikiPage } from './WikiPage'
 
 const CLOSE_ICON = 'fechar'
-/** While Lucas picks a height: under the HUD, or the whole screen with `?wiki=toda`. */
-const HEIGHT = new URLSearchParams(window.location.search).get('wiki') === 'toda' ? 'full' : 'almost'
 /**
  * Phaser listens for these on the window too, wherever they happen: left alone, a tap on the drawer's X would also press
  * what the farm has under it (the HUD's clock).
@@ -34,8 +32,9 @@ interface OpenDrawer {
 }
 
 /**
- * The wiki inside the game: a wood drawer rises from the bottom with the site's wiki page in it. The X, Esc, the dimmed
- * game beside it or pulling its wood down closes it. It is a modal `<dialog>` over the canvas, so it closes even while
+ * The wiki inside the game: a wood drawer rises from the bottom, up to the HUD, with the site's wiki page in it (Lucas
+ * 2026-12-23: the dimmed farm above it says the game is still there). The X, Esc, the dimmed game or pulling its wood
+ * down closes it. It is a modal `<dialog>` over the canvas, so it closes even while
  * the scene's input sleeps (a dropped connection), and its motion never waits for the game's frames.
  */
 export class WikiDrawer {
@@ -85,7 +84,6 @@ export class WikiDrawer {
   private build(): OpenDrawer {
     const dialog = document.createElement('dialog')
     dialog.className = 'wiki-drawer'
-    dialog.dataset.height = HEIGHT
     dialog.setAttribute('aria-label', WIKI_TEXT.title)
     // Esc asks first ("cancel"): the drawer goes down instead of vanishing. A browser may close it by itself anyway.
     dialog.addEventListener('cancel', (event) => {
@@ -160,6 +158,7 @@ export class WikiDrawer {
     dialog.style.setProperty('--dim', String(WIKI_MOTION.dimAlpha))
     dialog.style.setProperty('--widest', String(WIKI_DRAWER.maxWidth))
     dialog.style.setProperty('--hud', String(this.hudBottom() + WIKI_DRAWER.belowHud))
+    dialog.style.setProperty('--under', String(WIKI_DRAWER.under))
     const width = Math.ceil(sheet.offsetWidth / art)
     const height = Math.ceil(sheet.offsetHeight / art) + WIKI_DRAWER.under
     wood.replaceChildren(tiledCanvas(this.scene, CARPENTRY_SCENE.frame, width, height, WIKI_DRAWER.wood))
