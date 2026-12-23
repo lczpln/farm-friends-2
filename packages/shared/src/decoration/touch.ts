@@ -15,9 +15,15 @@ export interface DecorationNotice {
 export const STOP_DECORATION = 0
 export const TOUCH_DELAY_MS = 250
 /** Only the server's placed items can play a gesture. Zero releases the sender's previous pose. */
-export function canTouchDecoration(layout: FarmLayout, id: unknown, at: Vec2, slack: number): id is number {
+export function canTouchDecoration(
+  layout: FarmLayout,
+  id: unknown,
+  at: Vec2,
+  slack: number,
+  area: string = MAP_ID.farm,
+): id is number {
   if (id === STOP_DECORATION) return true
-  const piece = layout.placed.find((p) => p.id === id && p.map === MAP_ID.farm)
+  const piece = layout.placed.find((p) => p.id === id && p.map === area)
   return (
     !!piece &&
     TOUCH_DECORATIONS.includes(piece.frame as DecorationId) &&
