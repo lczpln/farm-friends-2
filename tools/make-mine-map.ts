@@ -281,16 +281,18 @@ function writeFloor(file: MineMapFile): void {
     newGround(MAP_SIZE_TILES, EXIT.v1 + 1, GROUND_TERRAIN.mineStone),
     `${layout.note}; written by tools/make-mine-map.ts (docs/design/mine.md)`,
   )
+  const decorativeGear = layout.gear.filter(([frame]) => frame !== MINE_CART_PIECE)
   map.addPieces([
     ['tocha', EXIT.u1 + 1.5, EXIT.v0 - 0.5],
     ...caveEdges(cart),
     ...track(cart),
     ...layout.spires,
-    ...layout.outcrops,
-    ...layout.gear,
+    cart,
     ...layout.torches,
     ...looseStones(cart),
   ])
+  // Cave outcrops (rocha_grande) and miners' leftover gear (including decorative caixote) are scenery, never farm props.
+  map.addPieces([...layout.outcrops, ...decorativeGear], { scenery: true })
   for (const rect of EDGE_BLOCKERS) map.addCollision(rect)
   map.addSpawn(DEFAULT_SPAWN, ...ARRIVAL)
   map.addSpawn(MAP_SPAWN.mineFromVillage, ...ARRIVAL)

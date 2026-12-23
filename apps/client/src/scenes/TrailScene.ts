@@ -469,7 +469,9 @@ export class TrailScene extends Phaser.Scene {
     const tile = worldToTile(worldX, worldY, vec2())
     // Outside the threshold, the last row is empty space beyond the bank.
     if (tile.y >= this.map.heightTiles - 1 && !doorAt(this.map, tile)) return
-    this.showActions(this.interactions.at(tile, over))
+    const target = this.interactions.at(tile, over)
+    if (!target) return
+    this.showActions(target)
     this.audio.play(SOUND.bubbles)
   }
 

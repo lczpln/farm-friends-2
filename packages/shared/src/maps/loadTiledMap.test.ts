@@ -97,6 +97,28 @@ describe('loadTiledMap', () => {
     expect([Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)]).toEqual([2, 4, 1.5, 2.5])
   })
 
+  it('reads the scenery flag per placement without dropping physical collision', () => {
+    const map = loadTiledMap(
+      tiledMap({
+        pieces: [
+          object({ id: 2, x: px(48), y: px(32), gid: 13 }),
+          object({
+            id: 3,
+            x: px(112),
+            y: px(32),
+            gid: 13,
+            properties: [{ name: 'scenery', type: 'bool', value: true }],
+          }),
+        ],
+        spawns: [object({ id: 4, name: 'start', x: px(16), y: px(16), point: true })],
+      }),
+    )
+    expect(map.pieces[0]!.scenery).toBeUndefined()
+    expect(map.pieces[1]!.scenery).toBe(true)
+    expect(map.collision.isBlockedAt(3, 2)).toBe(true)
+    expect(map.collision.isBlockedAt(7, 2)).toBe(true)
+  })
+
   it('lists every problem of a broken map at once', () => {
     const broken = { ...tiledMap({ pieces: [object({ id: 9 })] }), orientation: 'orthogonal' }
     try {

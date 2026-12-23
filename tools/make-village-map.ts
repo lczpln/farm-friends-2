@@ -404,7 +404,10 @@ function writeMap(): void {
     ...MINE_YARD_PIECES,
     ...TREES.filter((tree) => placeable(ground, tree)),
   ].map(shiftPlaced)
-  map.addPieces([...village, ...borderTrees(ground)])
+  // Crates in the village and mine yard reuse the farm shipping-box art as scenery, not a shipping box (#650).
+  const isDecorativeProp = ([frame]: Placed) => frame === 'caixote'
+  map.addPieces([...village.filter((piece) => !isDecorativeProp(piece)), ...borderTrees(ground)])
+  map.addPieces(village.filter(isDecorativeProp), { scenery: true })
   const [arrivalU, arrivalV] = [ARRIVAL_TILE[0] + BORDER_TILES, ARRIVAL_TILE[1] + BORDER_TILES]
   map.addSpawn(DEFAULT_SPAWN, arrivalU, arrivalV)
   map.addSpawn(MAP_SPAWN.villageFromFarm, arrivalU, arrivalV)

@@ -547,7 +547,8 @@ export class MineScene extends Phaser.Scene {
     }
     const tile = worldToTile(worldX, worldY, this.scratch)
     if (tile.y >= this.map.heightTiles - 1 && !doorAt(this.map, tile)) return
-    this.showBubbles(this.interactions.at(tile, over))
+    const target = this.interactions.at(tile, over)
+    if (target) this.showBubbles(target)
   }
 
   /** A thing's bubbles; the cart's arc is its stops (#184). */

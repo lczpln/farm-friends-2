@@ -431,6 +431,7 @@ export class ForestScene extends Phaser.Scene {
     const tile = worldToTile(worldX, worldY, vec2())
     if (tile.x < 1 && !doorAt(this.map, tile)) return
     const target = this.interactions.at(tile, over)
+    if (!target) return
     this.bubbles.show(this.work.actions(target))
     this.audio.play(SOUND.bubbles)
   }

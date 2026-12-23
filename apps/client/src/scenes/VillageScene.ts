@@ -691,11 +691,9 @@ export class VillageScene extends Phaser.Scene {
       return
     }
     this.answerIfAsleep(over)
-    this.bubbles.show(
-      this.interactions.at(tile, over),
-      {},
-      { [ACTION.fishingOrder]: { caption: { text: ACTION_LABELS[ACTION.fishingOrder] } } },
-    )
+    const target = this.interactions.at(tile, over)
+    if (!target) return
+    this.bubbles.show(target, {}, { [ACTION.fishingOrder]: { caption: { text: ACTION_LABELS[ACTION.fishingOrder] } } })
     this.audio.play(SOUND.bubbles)
   }
 
