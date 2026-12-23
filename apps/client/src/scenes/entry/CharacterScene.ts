@@ -1,96 +1,93 @@
-import {
-  atDensity,
-  CHARACTER_NAME_MAX_LENGTH,
-  FACINGS,
-  validateCharacterName,
-  type CharacterLook,
-  type Facing,
-} from '@ff2/shared'
+import { CHARACTER_NAME_MAX_LENGTH, FACINGS, atDensity, validateCharacterName } from '@ff2/shared'
+import type { CharacterLook, Facing } from '@ff2/shared'
 import Phaser from 'phaser'
 import { accountGateway } from '../../account/gateway'
 import { nameErrorText } from '../../account/nameErrorText'
-import { CharacterDraft, NO_ITEM_CHOICE, type DraftRow } from '../../character/CharacterDraft'
+import { AccountError } from '../../account/AccountGateway'
+import { GameAudio } from '../../audio/GameAudio'
+import { CharacterDraft, type DraftRow } from '../../character/CharacterDraft'
+import { lookWithout } from '../../character/pickItems'
 import { SOUND } from '../../constants/audio'
+import { BODY_STEP, PICKER_PANEL, PREVIEW_SHADOW, SIDE_BUTTON_X } from '../../constants/characterPicker'
 import {
-  BODY_LABEL,
-  CHARACTER_OPTION_LABEL,
   CHARACTER_STEPS,
-  HAIR_STYLE_LABEL,
-  HAT_ITEM,
-  STEP_DOTS,
-  STEP_FADE_MS,
   ENTRY_DEPTH,
   ENTRY_TEXT,
   HUD_FONT_KEY,
   LAYOUT,
   NAME_PROBLEM_TEXT,
-  NO_ITEM_LABEL,
-  GARMENT_LABEL,
-  OPTION_VALUE,
+  STEP_DOTS,
+  STEP_FADE_MS,
 } from '../../constants/entry'
-import { ENTRY_SCENE } from '../../constants/entryArt'
+import { ENTRY_SCENE, MENU_SCENE } from '../../constants/entryArt'
 import { SCENE_KEY } from '../../constants/scenes'
-import { GameAudio } from '../../audio/GameAudio'
-import { ArrowSelector } from '../../ui/ArrowSelector'
-import { playButtonSounds } from '../../ui/kit/buttonSounds'
+import { LABEL_FONT_KEY } from '../../constants/ui'
 import { MessageLine, addText } from '../../ui/entryText'
 import { addIcon } from '../../ui/icons'
+import { playButtonSounds } from '../../ui/kit/buttonSounds'
+import { Toast } from '../../ui/kit/Toast'
+import { WearPictures } from '../../ui/picker/WearPictures'
 import { PictureButton } from '../../ui/PictureButton'
 import { TextField } from '../../ui/TextField'
 import { CharacterPreview } from './CharacterPreview'
+import { BodyPanel } from './character/BodyPanel'
+import type { CharacterPanel, PanelContext } from './character/CharacterPanel'
+import { ClothesPanel } from './character/ClothesPanel'
+import { FacePanel } from './character/FacePanel'
 import { addLiveBackdrop } from './LiveBackdrop'
 import { addBackdrop, addLowerVeil, fadeIn, goToStep, relayoutOnResize } from './entryScreen'
 
-/** The farm behind the name field and the panel is dimmed so they stand out; the sky and the farmer keep the daylight. */
+/** The farm behind the paper is dimmed so it stands out; the sky and the farmer keep the daylight. */
 const BACKDROP_VEIL_ALPHA = 0.35
-/** The dimming fades in over this height above the name field (the farmer stands over it, undimmed). */
+/** The dimming fades in over this height above the paper (the farmer stands over it, undimmed). */
 const BACKDROP_VEIL_FADE = atDensity(24)
-/** Rows whose change is a change of clothes (the cloth sound); body and skin are not. */
+/** Rows whose change is not a change of clothes (no cloth sound). */
 const BODY_ROWS: ReadonlySet<DraftRow> = new Set(['corpo', 'pele'])
 const DICE_ICON = 'dado'
-/** Curved arrows turn the farmer; the straight ones step through the options. */
+/** Curved arrows turn the farmer; the straight one goes a step back. */
 const TURN_ICON = { left: 'girar-esquerda', right: 'girar-direita' } as const
 const PENCIL_ICON = 'lapis'
 const BACK_ICON = 'seta-esquerda'
+/** Refusals of the name itself, which send the player back to the name field; the rest are the connection's. */
+const isNameError = (error: unknown): boolean =>
+  error instanceof AccountError && nameErrorText(error) !== ENTRY_TEXT.saveFailed
 
 interface CharacterSceneData {
   look?: CharacterLook
   facing?: Facing
   name?: string
   step?: number
+  tab?: number
 }
 
 type CharacterStep = (typeof CHARACTER_STEPS)[number]
 
-/** A style label or a colour sample. */
-function choiceValue(option: DraftRow, choice: string): string | number {
-  if (choice === NO_ITEM_CHOICE) return NO_ITEM_LABEL
-  if (option === 'corpo') return BODY_LABEL[choice as keyof typeof BODY_LABEL]
-  if (option === 'blusa' || option === 'parte-baixo') return GARMENT_LABEL[choice] ?? choice
-  if (option === 'corte') return HAIR_STYLE_LABEL[choice] ?? choice
-  return OPTION_VALUE[option][choice] ?? choice
-}
-
 /**
- * Character creation in three steps (Lucas 2026-12-10): name and body, hair and skin, clothes. The farmer stands and
- * turns above them all the while (the paperdoll, twice its size); each step lays its rows on a paper with arrows,
- * three dots under the banner say where the player is, the round arrow goes back and the plank goes on. The first
- * step moves on only with a valid name (unique among players, checked on saving); "Pronto" on the last saves both.
+ * Character creation in three steps (Lucas 2026-12-10): name and body, face and hair, clothes. The farmer stands and
+ * turns above them all the while (the paperdoll, twice its size). Everything to choose is on one paper as live
+ * pictures and colours, one tap each (Lucas 2026-12-23; the panels in `character/`). Three dots under the banner say
+ * where the player is; under the paper the round arrow goes back, the plank goes on and the dice rolls the step. The
+ * first step moves on only with a valid name (unique among players, checked on saving); "Pronto" saves both.
  */
 export class CharacterScene extends Phaser.Scene {
   private draft!: CharacterDraft
   private preview!: CharacterPreview
+  private pictures!: WearPictures
   private audio!: GameAudio
+  private toast!: Toast
   private facing: Facing = FACINGS[0]
   private name = ''
   private stepIndex = 0
-  private readonly selectors = new Map<DraftRow, ArrowSelector>()
+  /** The clothes step's open tab. */
+  private tab = 0
+  private panel!: CharacterPanel
   /** What the current step drew (rebuilt on every step), its name field apart: it has a page element of its own. */
   private stepLayer?: Phaser.GameObjects.Container
   private nameField?: TextField
-  private status!: MessageLine
+  /** Why the name was refused, under its field. */
+  private nameMessage?: MessageLine
+  private refusedName?: string
   private next!: PictureButton
-  private lift = 0
   private centreX = 0
 
   constructor() {
@@ -102,6 +99,7 @@ export class CharacterScene extends Phaser.Scene {
     this.facing = data.facing ?? FACINGS[0]
     this.name = data.name ?? ''
     this.stepIndex = data.step ?? 0
+    this.tab = data.tab ?? 0
   }
 
   create(): void {
@@ -109,19 +107,17 @@ export class CharacterScene extends Phaser.Scene {
     this.audio = new GameAudio(this)
     this.audio.load([SOUND.tap, SOUND.confirm, SOUND.denied, SOUND.cloth, SOUND.dice])
     playButtonSounds(this, this.audio)
-    if (!addLiveBackdrop(this, ENTRY_SCENE.titleBackdrop)) addBackdrop(this, ENTRY_SCENE.titleBackdrop)
-    this.centreX = this.scale.width / 2
-    this.lift = this.shortScreenLift()
-    const previewFoot = this.previewFoot
-    addLowerVeil(this, previewFoot + LAYOUT.panelGap, BACKDROP_VEIL_FADE, BACKDROP_VEIL_ALPHA, ENTRY_DEPTH.backdrop + 1)
-    this.preview = new CharacterPreview(
-      this,
-      this.shownLook(),
-      this.facing,
-      Math.round(this.centreX),
-      previewFoot,
-      LAYOUT.previewScale,
-    )
+    this.pictures = new WearPictures(this)
+    this.toast = new Toast(this, this.panelTop, ENTRY_DEPTH.overlay)
+    this.centreX = Math.round(this.scale.width / 2)
+    const { previewFoot } = this
+    if (!addLiveBackdrop(this, ENTRY_SCENE.titleBackdrop, previewFoot - PICKER_PANEL.footOnBackdrop))
+      addBackdrop(this, ENTRY_SCENE.titleBackdrop)
+    addLowerVeil(this, this.panelTop, BACKDROP_VEIL_FADE, BACKDROP_VEIL_ALPHA, ENTRY_DEPTH.backdrop + 1)
+    const { width, height, raise, colour, alpha } = PREVIEW_SHADOW
+    this.add.ellipse(this.centreX, previewFoot - raise, width, height, colour, alpha).setDepth(ENTRY_DEPTH.backdrop + 2)
+    const shown = this.shownLook()
+    this.preview = new CharacterPreview(this, shown, this.facing, this.centreX, previewFoot, LAYOUT.previewScale)
     this.addTurnButtons(this.centreX, previewFoot)
     this.showStep(false)
     relayoutOnResize(
@@ -132,6 +128,7 @@ export class CharacterScene extends Phaser.Scene {
           facing: this.preview.facing,
           name: this.nameField?.value ?? this.name,
           step: this.stepIndex,
+          tab: this.tab,
         }) satisfies CharacterSceneData,
     )
   }
@@ -140,8 +137,14 @@ export class CharacterScene extends Phaser.Scene {
     return CHARACTER_STEPS[this.stepIndex] ?? CHARACTER_STEPS[0]
   }
 
+  /** The farmer's foot: as low as the paper and the plank under it leave room for. */
   private get previewFoot(): number {
-    return LAYOUT.previewFoot - this.lift
+    const { lowestFoot, height, buttonsRoom } = PICKER_PANEL
+    return Math.min(lowestFoot, this.scale.height - height - buttonsRoom)
+  }
+
+  private get panelTop(): number {
+    return this.previewFoot + PICKER_PANEL.belowFoot
   }
 
   /** Lays out the current step under the farmer; `fade` fades it in (a step change, not the screen's first frame). */
@@ -150,17 +153,10 @@ export class CharacterScene extends Phaser.Scene {
     const layer = this.add.container(0, 0).setDepth(ENTRY_DEPTH.widgets)
     this.stepLayer = layer
     const before = this.children.list.length
-    const centreX = this.centreX
-    if (this.lift === 0) this.addBanner()
-    let top = this.previewFoot + LAYOUT.panelGap
-    if (this.step.askName) top = this.addNameField(top) + LAYOUT.panelGap
-    const panel = this.add.image(centreX, 0, this.step.dice ? ENTRY_SCENE.optionsPanel : ENTRY_SCENE.shortPanel)
-    panel.y = top + Math.round(panel.height / 2)
-    this.addOptionRows(panel)
-    if (this.step.dice) this.addDice(panel)
-    const buttonsY = panel.y + Math.round(panel.height / 2) + LAYOUT.panelGap
-    this.addStepButtons(buttonsY)
-    this.status = new MessageLine(this, centreX, buttonsY + this.next.height + LAYOUT.textLineGap, HUD_FONT_KEY, 0)
+    this.addBanner()
+    this.addPaper()
+    this.panel = this.addPanel()
+    this.addStepButtons(this.panelTop + PICKER_PANEL.height + PICKER_PANEL.aboveButtons)
     // everything the step added to the scene goes in its layer (the name field's parts keep their own depth)
     const fieldParts = new Set<Phaser.GameObjects.GameObject>(this.nameField?.parts() ?? [])
     for (const child of this.children.list.slice(before))
@@ -177,12 +173,57 @@ export class CharacterScene extends Phaser.Scene {
       this.nameField.destroy()
       this.nameField = undefined
     }
-    this.selectors.clear()
+    this.nameMessage = undefined
     this.stepLayer?.destroy()
     this.stepLayer = undefined
   }
 
-  /** The banner with the step's title and the progress dots under it (left out on a short screen). */
+  /** The parchment on its wood frame, cut to size. */
+  private addPaper(): void {
+    const { width, height, border, woodCorner, paperCorner } = PICKER_PANEL
+    const slice = (key: string, grow: number, corner: number) =>
+      this.add
+        .nineslice(
+          this.centreX,
+          this.panelTop - grow,
+          key,
+          undefined,
+          width + 2 * grow,
+          height + 2 * grow,
+          corner,
+          corner,
+          corner,
+          corner,
+        )
+        .setOrigin(0.5, 0)
+    slice(MENU_SCENE.frame, border, woodCorner)
+    slice(MENU_SCENE.paper, 0, paperCorner)
+  }
+
+  private addPanel(): CharacterPanel {
+    const context: PanelContext = {
+      scene: this,
+      draft: this.draft,
+      pictures: this.pictures,
+      left: this.centreX - PICKER_PANEL.width / 2,
+      top: this.panelTop,
+      centreX: this.centreX,
+      pick: (row, index) => this.pick(row, index),
+    }
+    if (this.step.panel === 'face') return new FacePanel(context)
+    if (this.step.panel === 'clothes') return new ClothesPanel(context, this.tab, (tab) => this.openTab(tab))
+    this.addNameField()
+    return new BodyPanel(context)
+  }
+
+  private openTab(tab: number): void {
+    if (tab === this.tab) return
+    this.tab = tab
+    this.audio.play(SOUND.tap)
+    this.showStep(false)
+  }
+
+  /** The banner with the step's title and the progress dots under it. */
   private addBanner(): void {
     const centreX = this.centreX
     const banner = this.add.image(centreX, 0, ENTRY_SCENE.banner)
@@ -200,22 +241,26 @@ export class CharacterScene extends Phaser.Scene {
     )
   }
 
-  /** The name field from `top`; returns its bottom. */
-  private addNameField(top: number): number {
+  private addNameField(): void {
     const fieldHeight = this.textures.getFrame(ENTRY_SCENE.textField).height
     const field = new TextField(
       this,
       this.centreX,
-      top + Math.round(fieldHeight / 2),
+      this.panelTop + BODY_STEP.nameTop + Math.round(fieldHeight / 2),
       ENTRY_TEXT.characterNamePlaceholder,
       CHARACTER_NAME_MAX_LENGTH,
       () => this.goOn(),
     )
     field.value = this.name
     field.setDepth(ENTRY_DEPTH.widgets).addIcon(PENCIL_ICON)
-    field.onInput(() => this.showReady())
+    field.onInput((value) => {
+      // filling the field again with the refused name is not a change: the reason stays
+      if (value !== this.refusedName) this.nameMessage?.set('')
+      this.showReady()
+    })
     this.nameField = field
-    return top + fieldHeight
+    this.nameMessage = new MessageLine(this, this.centreX, this.panelTop + BODY_STEP.messageTop, LABEL_FONT_KEY, 0)
+    this.nameMessage.line.setTint(BODY_STEP.messageTint).setTintMode(Phaser.TintModes.FILL)
   }
 
   private addTurnButtons(centreX: number, previewFoot: number): void {
@@ -237,95 +282,34 @@ export class CharacterScene extends Phaser.Scene {
     turn(LAYOUT.turnButtonOffsetX, TURN_ICON.right, 1)
   }
 
-  private addOptionRows(panel: Phaser.GameObjects.Image): void {
-    const left = panel.x - Math.floor(panel.width / 2)
-    const firstRowY = panel.y - Math.floor(panel.height / 2) + LAYOUT.optionsTop + LAYOUT.optionRowHeight / 2
-    let row = 0
-    for (const id of this.step.rows) {
-      const option = this.draft.option(id)
-      if (!option) continue // a row this body has not (the beard)
-      const style = id === 'blusa' || id === 'parte-baixo'
-      const pairedColor =
-        (id === 'camisa' && this.draft.option('blusa')) || (id === 'calca' && this.draft.option('parte-baixo'))
-      const selector = new ArrowSelector(
-        this,
-        left,
-        Math.round(firstRowY + row * LAYOUT.optionRowHeight),
-        CHARACTER_OPTION_LABEL[id],
-        option.choices.map((choice) => choiceValue(id, choice)),
-        option.index,
-        (index) => this.pick(id, index),
-        style ? 'style' : pairedColor ? 'color' : 'regular',
-      )
-      this.selectors.set(id, selector)
-      if (!style) row += 1
-    }
-  }
-
-  /** "Sortear": a small wood button with the dice, centred at the paper's foot (one thumb's reach on a phone). */
-  private addDice(panel: Phaser.GameObjects.Image): void {
-    const y = panel.y + Math.floor(panel.height / 2) - LAYOUT.randomButtonFromBottom
-    const icon = addIcon(this, 0, 0, DICE_ICON)
-    const dice = new PictureButton(
-      this,
-      panel.x,
-      y,
-      ENTRY_SCENE.smallButton,
-      ENTRY_TEXT.randomLook,
-      HUD_FONT_KEY,
-      () => this.randomize(),
-      icon,
-    ).placeIconBeforeLabel(icon, LAYOUT.iconLabelGap)
-    dice.sound = SOUND.dice
-  }
-
-  /** The plank that goes on ("Próximo", "Pronto" on the last step) and, after the first, the round arrow back. */
+  /** The plank that goes on ("Próximo", "Pronto" on the last step) and, after the first, back and dice beside it. */
   private addStepButtons(top: number): void {
     const last = this.stepIndex === CHARACTER_STEPS.length - 1
-    const withBack = this.stepIndex > 0
-    // with the back arrow, the arrow and the plank are centred together
-    const backRoom = LAYOUT.roundButtonHalf * 2 + LAYOUT.backButtonGap
-    this.next = new PictureButton(
-      this,
-      this.centreX + (withBack ? Math.round(backRoom / 2) : 0),
-      top,
-      ENTRY_SCENE.button,
-      last ? ENTRY_TEXT.ready : ENTRY_TEXT.nextStep,
-      HUD_FONT_KEY,
-      () => this.goOn(),
-    )
+    const label = last ? ENTRY_TEXT.ready : ENTRY_TEXT.nextStep
+    this.next = new PictureButton(this, this.centreX, top, ENTRY_SCENE.button, label, HUD_FONT_KEY, () => this.goOn())
     this.next.container.y += Math.round(this.next.height / 2)
     // its sound says whether it was taken: confirm or tap, or refused for want of a name
     this.next.sound = null
-    if (!withBack) return
-    const back = new PictureButton(
-      this,
-      this.next.container.x - Math.round(this.next.width / 2) - LAYOUT.backButtonGap - LAYOUT.roundButtonHalf,
-      this.next.container.y,
-      ENTRY_SCENE.roundButton,
-      ENTRY_TEXT.previousStep,
-      null,
-      () => this.goTo(this.stepIndex - 1),
-      addIcon(this, 0, 0, BACK_ICON),
-    )
-    back.container.setDepth(ENTRY_DEPTH.widgets)
+    if (this.stepIndex === 0) return
+    const { y } = this.next.container
+    const round = (x: number, name: string, icon: string, onPress: () => void) =>
+      new PictureButton(this, x, y, ENTRY_SCENE.roundButton, name, null, onPress, addIcon(this, 0, 0, icon))
+    round(this.centreX - SIDE_BUTTON_X, ENTRY_TEXT.previousStep, BACK_ICON, () => this.goTo(this.stepIndex - 1))
+    round(this.centreX + SIDE_BUTTON_X, ENTRY_TEXT.randomLook, DICE_ICON, () => this.randomize()).sound = SOUND.dice
   }
 
   private randomize(): void {
     this.draft.randomize(this.step.rows)
-    for (const [id, selector] of this.selectors) {
-      const option = this.draft.option(id)
-      if (option) selector.show(option.index)
-    }
     this.preview.setLook(this.shownLook())
+    this.panel.refresh(true)
   }
 
   private pick(row: DraftRow, index: number): void {
+    if (this.draft.option(row)?.index === index) return
     this.draft.pick(row, index)
     this.preview.setLook(this.shownLook())
-    if (!BODY_ROWS.has(row)) this.audio.play(SOUND.cloth)
-    // the beard's row comes and goes with the body
-    if (row === 'corpo') this.showStep(false)
+    this.audio.play(BODY_ROWS.has(row) ? SOUND.tap : SOUND.cloth)
+    this.panel.refresh()
   }
 
   /** The first step goes on only with a name; the dimmed plank still answers (a press shakes the field). */
@@ -346,10 +330,7 @@ export class CharacterScene extends Phaser.Scene {
     if (this.nameField) {
       const check = validateCharacterName(this.nameField.value)
       if (!check.ok) {
-        this.status.set(NAME_PROBLEM_TEXT[check.problem])
-        this.audio.play(SOUND.denied)
-        this.nameField.shake()
-        this.nameField.focus()
+        this.refuseName(this.nameField.value.trim() ? NAME_PROBLEM_TEXT[check.problem] : ENTRY_TEXT.nameMissing)
         return
       }
     }
@@ -361,6 +342,14 @@ export class CharacterScene extends Phaser.Scene {
     this.goTo(this.stepIndex + 1)
   }
 
+  private refuseName(reason: string): void {
+    this.refusedName = this.nameField?.value
+    this.nameMessage?.set(reason)
+    this.audio.play(SOUND.denied)
+    this.nameField?.shake()
+    this.nameField?.focus()
+  }
+
   private goTo(step: number): void {
     const hatWasOff = this.step.hatOff
     this.stepIndex = Phaser.Math.Clamp(step, 0, CHARACTER_STEPS.length - 1)
@@ -370,28 +359,7 @@ export class CharacterScene extends Phaser.Scene {
 
   /** The look on the farmer now: the draft's, without the hat on a step that takes it off. */
   private shownLook(): CharacterLook {
-    const look = this.draft.look()
-    if (!this.step.hatOff) return look
-    return { ...look, wearing: look.wearing.filter((worn) => worn.item !== HAT_ITEM) }
-  }
-
-  /**
-   * How far the screen is too short for the whole column (preview, the tallest step, its plank and message line), up to
-   * the title's room: on such a screen the title is left out and the rest moves up by this much.
-   */
-  private shortScreenLift(): number {
-    const frame = (key: string) => this.textures.getFrame(key).height
-    const nameStep = frame(ENTRY_SCENE.textField) + LAYOUT.panelGap + frame(ENTRY_SCENE.shortPanel)
-    const stepHeight = Math.max(nameStep, frame(ENTRY_SCENE.optionsPanel))
-    const bottom =
-      LAYOUT.previewFoot +
-      LAYOUT.panelGap * 2 +
-      stepHeight +
-      frame(ENTRY_SCENE.button) +
-      LAYOUT.textLineGap +
-      LAYOUT.statusLineHeight
-    const tooTall = bottom + LAYOUT.margin - this.scale.height
-    return tooTall <= 0 ? 0 : Math.min(tooTall, LAYOUT.titleRoom)
+    return lookWithout(this.draft.look(), this.step.hatOff ? ['chapeu'] : [])
   }
 
   private async save(): Promise<void> {
@@ -402,14 +370,24 @@ export class CharacterScene extends Phaser.Scene {
       return
     }
     this.audio.play(SOUND.confirm)
-    this.next.setEnabled(false)
-    this.status.set(ENTRY_TEXT.saving)
+    this.next.setEnabled(false).setText(ENTRY_TEXT.saving)
     try {
       await accountGateway().saveCharacter(check.name, look)
       goToStep(this, 'farm-creation', { character: look, farm: null })
     } catch (error) {
-      this.status.set(nameErrorText(error))
-      this.next.setEnabled(true)
+      this.showSaveError(error)
     }
+  }
+
+  /** A refused name goes back to its field, said there; anything else is said where the player is, to try again. */
+  private showSaveError(error: unknown): void {
+    if (isNameError(error)) {
+      this.goTo(0)
+      this.refuseName(nameErrorText(error))
+      return
+    }
+    this.next.setEnabled(true).setText(ENTRY_TEXT.ready)
+    this.audio.play(SOUND.denied)
+    this.toast.show(nameErrorText(error))
   }
 }

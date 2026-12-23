@@ -188,7 +188,7 @@ export class FarmCreationScene extends Phaser.Scene {
     const banner = this.add.image(centreX, top, ENTRY_SCENE.banner)
     const title = addText(this, centreX, banner.y, HUD_FONT_KEY, ENTRY_TEXT.deedTitle, 0.5, 0.5)
     const labelY = top + LAYOUT.deedFieldTop - LAYOUT.deedLabelAbove
-    const label = addText(this, left + LAYOUT.optionLabelX, labelY, LABEL_FONT_KEY, ENTRY_TEXT.deedLabel, 0, 0)
+    const label = addText(this, left + LAYOUT.deedLabelLeft, labelY, LABEL_FONT_KEY, ENTRY_TEXT.deedLabel, 0, 0)
     const message = new MessageLine(this, centreX, top + LAYOUT.deedMessageTop, LABEL_FONT_KEY, 0)
     const submit = () => void this.sign(field, message, button)
     const field = new TextField(

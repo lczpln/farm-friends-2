@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../../constants/assets'
-import { BACKDROP_LIFE, ENTRY_DEPTH } from '../../constants/entry'
+import { BACKDROP_LIFE, BACKDROP_SIDES, ENTRY_DEPTH } from '../../constants/entry'
 import { PIECES_FILE_PREFIX, liveSceneInfoKey, type LiveSceneInfo } from '../../constants/entryArt'
 import { LOOP_SPEED_SPREAD, PIECE_LOOPS } from '../../constants/motion'
 import { addAtlasLoop } from '../../world/atlasLoop'
@@ -36,13 +36,15 @@ interface Offset {
  * A screen scene drawn by the game from atelier's placements instead of its flat picture, so it lives: the sky band
  * drifts sideways (its clouds wrap, atelier sky puffs `wrap`), birds cross it far away (DistantBirds), and grass, bushes and trees play their wind sway
  * (PIECE_LOOPS). Everything is drawn in atelier's order (background layers, then each placement's shadow and sprite),
- * so it looks like the picture when still. Laid like addBackdrop: centred across, from `top` (0: the screen's top).
+ * so it looks like the picture when still. Laid like addBackdrop: centred across, from `top` (0: the screen's top);
+ * a wider screen gets the sky and ground on both sides too (BACKDROP_SIDES).
  * Returns undefined when the scene's info is not loaded (the caller keeps the flat picture).
  */
 export function addLiveBackdrop(scene: Phaser.Scene, sceneId: string, top = 0): LiveBackdrop | undefined {
   const info = liveSceneInfo(scene, sceneId)
   if (!info || !scene.textures.exists(PIECES_ATLAS_KEY)) return undefined
   const at: Offset = { x: Math.round(scene.scale.width / 2) - Math.floor(info.art[0] / 2), y: top }
+  const sides = Math.max(0, Math.ceil((scene.scale.width / info.art[0] - 1) / 2))
   const parts: Drawn[] = []
   const pieces: Piece[] = []
   let sky: Phaser.GameObjects.TileSprite | undefined
@@ -51,13 +53,20 @@ export function addLiveBackdrop(scene: Phaser.Scene, sceneId: string, top = 0): 
     const x = layer.at[0] + at.x
     const y = layer.at[1] + at.y
     if (layer.kind === SKY_KIND) {
-      sky = scene.add.tileSprite(x, y, layer.art[0], layer.art[1], layer.file).setOrigin(0, 0)
+      sky = scene.add
+        .tileSprite(x - sides * layer.art[0], y, (2 * sides + 1) * layer.art[0], layer.art[1], layer.file)
+        .setOrigin(0, 0)
       birds = scene.add.container(0, 0)
       if (y > 0) parts.push(skyAbove(scene, layer.file, y))
       parts.push(sky, birds)
-    } else parts.push(scene.add.image(x, y, layer.file).setOrigin(0, 0))
+      continue
+    }
+    for (let side = -sides; side <= sides; side++) {
+      const ground = scene.add.image(x + side * layer.art[0], y, layer.file).setOrigin(0, 0)
+      parts.push(ground.setFlipX(isMirrored(side)))
+    }
   }
-  for (const item of info.placements) {
+  for (const item of [...info.placements, ...sidePlacements(info, sides)].sort((a, b) => a.y - b.y)) {
     const sprite = info.sprites[item.sprite]
     if (!sprite) continue
     const placement = { ...item, x: item.x + at.x, y: item.y + at.y }
@@ -73,6 +82,24 @@ export function addLiveBackdrop(scene: Phaser.Scene, sceneId: string, top = 0): 
   if (sky && birds) flyDistantBirds(scene, birds, skyBand(sky))
   const bounds = { x: at.x, y: at.y, width: info.art[0], height: info.art[1] }
   return { container, pieces, bounds, skyBottom: sky ? sky.y + sky.height : at.y }
+}
+
+/** Every other copy of the picture to the side is mirrored, so its ground meets the one beside it. */
+const isMirrored = (side: number): boolean => side % 2 !== 0
+
+/** The wild pieces of the copies to each side of the picture (BACKDROP_SIDES), in the picture's own px. */
+function sidePlacements(info: LiveSceneInfo, sides: number): Placement[] {
+  const width = info.art[0]
+  const wild = info.placements.filter((item) => BACKDROP_SIDES.pieces.test(item.piece))
+  const found: Placement[] = []
+  for (let side = -sides; side <= sides; side++) {
+    if (side === 0) continue
+    for (const item of wild) {
+      const x = side * width + (isMirrored(side) ? width - item.x : item.x)
+      if (x < -BACKDROP_SIDES.clearOfEdge || x > width + BACKDROP_SIDES.clearOfEdge) found.push({ ...item, x })
+    }
+  }
+  return found
 }
 
 /** A live backdrop's info (atelier's placements), if it is loaded: its size is known before anything is drawn. */

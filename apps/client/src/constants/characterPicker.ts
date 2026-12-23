@@ -1,0 +1,153 @@
+import { atDensity, type WearSlot } from '@ff2/shared'
+import type { DraftRow } from '../character/CharacterDraft'
+import type { OPTION_VALUE } from './entry'
+
+/**
+ * The character screen's paper: one picker for hair, beard, clothes and whatever wear comes later (Lucas 2026-12-23).
+ * A few items are big cards with the whole character; more are a grid of close-ups; past the room they scroll.
+ * Sizes in art px of the game canvas.
+ */
+export const PICKER_PANEL = {
+  width: atDensity(156),
+  height: atDensity(145),
+  /** The wood around the paper, and the corners the two pictures keep when cut to size. */
+  border: atDensity(3),
+  woodCorner: atDensity(8),
+  paperCorner: atDensity(6),
+  /** The farmer's foot to the paper's top, and the paper's foot to the plank. */
+  belowFoot: atDensity(7),
+  aboveButtons: atDensity(7),
+  /** The farmer stands no lower than this, and never so low that the paper and the plank leave the screen. */
+  lowestFoot: atDensity(165),
+  buttonsRoom: atDensity(43),
+  /** The backdrop's grass is this far under its top, so the farmer always stands on it. */
+  footOnBackdrop: atDensity(106),
+} as const
+
+/** Back and "Sortear" stand this far from the middle, at both sides of the plank. */
+export const SIDE_BUTTON_X = atDensity(71)
+
+/** The farmer's shadow on the backdrop's grass. */
+export const PREVIEW_SHADOW = {
+  width: atDensity(39),
+  height: atDensity(10),
+  raise: atDensity(2.5),
+  colour: 0x1c2a10,
+  alpha: 0.42,
+} as const
+
+/** A picture or colour cell: ink outline, lit top edge, shaded foot; the chosen one wears an orange wood rim. */
+export const PICK_CELL = {
+  ink: 0x30140f,
+  rim: 0xe07b2e,
+  face: 0xe9c39a,
+  tabFace: 0xd9ab7d,
+  tabChosenFace: 0xffe9c8,
+  edge: atDensity(1),
+  rimWidth: atDensity(2.5),
+  lightAlpha: 0.18,
+  shadeAlpha: 0.14,
+  keyPrefix: 'celula:',
+} as const
+
+/** Up to `most` items show as big cards; a bigger set is a grid of `columns` close-ups. */
+export const PICK_CARDS = { most: 4, width: atDensity(36), height: atDensity(78), gap: atDensity(4) } as const
+export const PICK_GRID = { columns: 5, width: atDensity(26.5), height: atDensity(28), gap: atDensity(2.5) } as const
+
+/** Scrolling: a finger that moved this far drags the grid instead of picking; the bar beside the grid; the wheel's share. */
+export const PICK_SCROLL = {
+  dragFrom: atDensity(4),
+  barWidth: atDensity(3),
+  barGap: atDensity(3),
+  barTrack: 0xd9ab7d,
+  barHandle: 0x8a4a28,
+  /** The line the rows slide under, at the window's edges. */
+  edgeLine: atDensity(1),
+  /** A flick (the finger still moving this shortly before it leaves) goes on for this many ms' worth of its speed. */
+  heldMs: 60,
+  glideShare: 120,
+  glideMs: 260,
+} as const
+
+/** Which part of the standing portrait a picture shows: the height of its middle over the foot. */
+export const PICTURE_FOCUS = {
+  body: atDensity(48),
+  whole: atDensity(35),
+  hair: atDensity(52.5),
+  beard: atDensity(48.5),
+} as const
+
+/**
+ * The portrait frame every picture is cut from (standing, facing the viewer); how many are drawn together (a grid row)
+ * and how many drawn ones are kept to show again at once.
+ */
+export const WEAR_PICTURE = { frame: 'retrato-down 0', keyPrefix: 'miniatura:', together: 5, kept: 120 } as const
+
+/** Step 1: the name, then the two bodies side by side with their names under them. */
+export const BODY_STEP = {
+  nameTop: atDensity(10),
+  messageTop: atDensity(31.5),
+  messageTint: 0xb03020,
+  cardsTop: atDensity(47),
+  cardWidth: atDensity(63),
+  cardHeight: atDensity(75),
+  cardGap: atDensity(6),
+  labelTop: atDensity(127),
+} as const
+
+/** Step 2: the cuts, then the hair colour, the skin and the beard, closer together when the cuts scroll. */
+export const FACE_STEP = {
+  labelLeft: atDensity(7.5),
+  valueLeft: atDensity(45),
+  gridTop: atDensity(7),
+  /** A body with no beard row has more air above its cuts. */
+  looseGridTop: atDensity(19),
+  belowGrid: atDensity(7.5),
+  rowHeight: atDensity(19),
+  hairSwatch: { width: atDensity(11.5), gap: atDensity(3) },
+  skinSwatch: { width: atDensity(24), gap: atDensity(5) },
+  beard: { width: atDensity(23), height: atDensity(25), gap: atDensity(2.5) },
+  scrolling: {
+    gridTop: atDensity(5.5),
+    gridHeight: atDensity(69),
+    /** With no beard row under them, the cuts take some of its room. */
+    tallGridHeight: atDensity(80),
+    belowGrid: atDensity(6),
+    rowHeight: atDensity(17),
+  },
+} as const
+
+/** Step 3: a tab per place, its items, and its colours at the paper's foot. */
+export const CLOTHES_STEP = {
+  tabsTop: atDensity(6),
+  tabHeight: atDensity(16),
+  tabPadding: atDensity(2.5),
+  tabGap: atDensity(1.5),
+  gridTop: atDensity(32),
+  gridHeight: atDensity(81),
+  coloursTop: atDensity(119),
+  /** Many colours are narrower than few. */
+  fewColours: 6,
+  wideSwatch: { width: atDensity(18), gap: atDensity(6) },
+  narrowSwatch: { width: atDensity(13.5), gap: atDensity(4) },
+} as const
+export const SWATCH_HEIGHT = atDensity(13)
+
+export interface ClothesTab {
+  title: string
+  /** The row that picks the item; absent while the place has one item only. */
+  items?: DraftRow
+  /** The row that picks its colour. */
+  colours?: keyof typeof OPTION_VALUE
+  /** The place's middle over the foot, for close-ups. */
+  focus: number
+}
+/** The tabs of the clothes step, in order. A new place (glasses) is one more line here. */
+export const CLOTHES_TABS: readonly ClothesTab[] = [
+  { title: 'Camisa', items: 'blusa', colours: 'camisa', focus: atDensity(31) },
+  { title: 'Calça', items: 'parte-baixo', colours: 'calca', focus: atDensity(14) },
+  { title: 'Botas', colours: 'botas', focus: atDensity(11) },
+  { title: 'Chapéu', items: 'chapeu', focus: atDensity(53) },
+]
+/** What covers the clothes in a close-up: left out of those pictures. */
+export const HEAD_SLOTS: readonly WearSlot[] = ['cabelo', 'barba', 'chapeu']
