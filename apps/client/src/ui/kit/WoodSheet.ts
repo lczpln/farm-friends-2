@@ -67,10 +67,16 @@ export class WoodSheet {
     this.dim = fixed(scene.add.rectangle(0, 0, 1, 1, WOOD_SHEET.dim.colour, options.dimAlpha ?? WOOD_SHEET.dim.alpha))
       .setOrigin(0, 0)
       .setDepth(UI_DEPTH + layers.dim)
-    // The dim always takes the taps, so the world under a sheet is never touched through it.
-    this.dim.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
-      if (this.closable) this.hide()
-    })
+    // The dim always takes the taps, so the world under a sheet is never touched through it. Only a tap that began on
+    // it closes the sheet: a list dragged past the paper's edge lets go over the dim (#321).
+    let pressed = false
+    this.dim
+      .setInteractive()
+      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => (pressed = true))
+      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+        if (this.closable && pressed) this.hide()
+        pressed = false
+      })
     this.frame = fixed(scene.add.image(0, 0, options.frameKey))
       .setOrigin(0, 0)
       .setDepth(UI_DEPTH + layers.frame)

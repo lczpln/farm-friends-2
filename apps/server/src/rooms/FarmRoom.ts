@@ -18,6 +18,8 @@ import {
   roomPlaced,
   type EnterReply,
   FARM_COMMAND,
+  FOREST_TALLY,
+  isTreeFrame,
   isLayoutCommand,
   FACINGS,
   FARM_CLOSE,
@@ -131,6 +133,7 @@ import { SoilFeed, type SoilSource } from './soilFeed'
 import { FarmThefts } from './farmThefts'
 import { DaniloVisit, standBeside, type DaniloStop } from './daniloVisit'
 import { answerTravel } from './travel'
+import { tallyTree } from './forestRanking'
 import { seatClosed, seatOpened } from './presence'
 import { applyMove, isRecord } from './walking'
 import type { WorldMaps } from './worldMaps'
@@ -163,6 +166,8 @@ export interface FarmRoomDeps {
   notices: PlayerNotices
   /** The world sky (#300); rooms tell their players the sky at their point. */
   weather?: SkySource & SoilSource
+  /** The forest pool of #319 (the forest sign shows it, #321); the Morro's own trees when left out. */
+  forestPool?: () => number
 }
 
 /** What the room is created for: one farm, by its owner's id. */
@@ -1132,6 +1137,19 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     return this.apply(command, seq, sender).refusal
   }
 
+  /** A tree the owner planted or felled counts on the forest sign (#321); a storm's or a stump's does not. */
+  private tallyTrees(command: FarmCommand, outcome: CommandOutcome, sender: FarmClient | undefined, now: number): void {
+    const name = sender?.userData?.auth.name
+    if (!name || sender.userData!.auth.playerId !== this.ownerId) return
+    const tally =
+      command.type === FARM_COMMAND.plantTree && outcome.planted !== undefined
+        ? FOREST_TALLY.planted
+        : outcome.cut?.felled && isTreeFrame(outcome.cut.stage)
+          ? FOREST_TALLY.felled
+          : undefined
+    if (tally) tallyTree(this.deps.store, { playerId: this.ownerId, name }, tally, now)
+  }
+
   /** `run`, with all the rules said about it (what a theft took). */
   private apply(command: FarmCommand, seq?: number, sender?: FarmClient, estufa = false): CommandOutcome {
     if (command.type !== FARM_COMMAND.tick) this.settleSoil()
@@ -1157,6 +1175,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const { outcome, applied } = executeFarmCommand(farm, command, now, seq, this.deps.random, estufa)
     if (outcome.refusal) return outcome
     this.deps.store.markPlayerDirty(this.ownerId)
+    this.tallyTrees(command, outcome, sender, now)
     if (outcome.bica && now - outcome.bica.at < BICA_LIVE_MS) {
       for (const row of outcome.bica.rows) for (const { u, v } of row) this.setPlot(tileKey(u, v), now)
       for (const peer of this.clients)
