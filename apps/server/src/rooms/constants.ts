@@ -4,8 +4,13 @@ import { MINUTE_MS, SECOND_MS } from '@ff2/shared'
 export const OWNER_TICK_MS = MINUTE_MS
 /** How often visitors' plot views catch up with time (water drying, crops growing), in ms. */
 export const PLOT_VIEW_REFRESH_MS = 5 * SECOND_MS
-/** Messages a client may send per second before Colyseus drops the excess (moves ~10/s plus work and clock). */
+/** Messages a client may send per second before Colyseus closes its connection (moves ~10/s plus work and clock). */
 export const MAX_MESSAGES_PER_SECOND = 40
+/**
+ * The biggest message a client may send; Colyseus closes the connection past it. Its default (4 KB) is too tight for a
+ * voice connection's setup (VOICE_SIGNAL_LIMITS, #660).
+ */
+export const MAX_MESSAGE_BYTES = 16 * 1024
 /** How long a reserved seat waits for its WebSocket, in seconds. */
 export const SEAT_RESERVATION_SECONDS = 15
 /**

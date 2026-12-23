@@ -13,6 +13,7 @@ import {
 } from '@ff2/shared'
 import type { PlayerNotices } from '../social/PlayerNotices'
 import type { GameStore } from '../store/GameStore'
+import type { VoicePairs } from '../voice/VoicePairs'
 import { MAX_MESSAGES_PER_SECOND, SEAT_HOLD_SECONDS, SEAT_RESERVATION_SECONDS, STEP_OFF_REACH_TILES } from './constants'
 import { FarmerState } from './FarmRoomState'
 import { seatClosed, seatOpened } from './presence'
@@ -75,6 +76,8 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
   client: SeatClient
 }> {
   protected abstract readonly deps: MapRoomDeps
+  /** Proximity voice (#660), opened in `onCreate` by the rooms where players meet; none on one's own trail. */
+  protected voice: VoicePairs | undefined
   override maxMessagesPerSecond = MAX_MESSAGES_PER_SECOND
   override seatReservationTimeout = SEAT_RESERVATION_SECONDS
 
@@ -192,6 +195,7 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
   private async waitForPlayer(client: SeatClient): Promise<boolean> {
     const seat = client.userData
     const farmer = this.state.farmers.get(client.sessionId)
+    this.voice?.left(client.sessionId)
     seat?.stopNotices()
     if (!seat || !farmer || seat.traveled) return false
     farmer.moving = false
@@ -225,6 +229,7 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
 
   /** Takes the farmer off the map, once, however the seat ended. */
   private removeFarmer(client: SeatClient, takenOver: boolean): void {
+    this.voice?.left(client.sessionId)
     const seat = client.userData
     const farmer = this.state.farmers.get(client.sessionId)
     if (!seat || !farmer) return

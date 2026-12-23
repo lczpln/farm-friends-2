@@ -47,6 +47,7 @@ import { MineRockState, MineRoomState } from './MineRoomState'
 import { answerTravel } from './travel'
 import { applyMove, isRecord } from './walking'
 import type { WorldMaps } from './worldMaps'
+import { openRoomVoice } from '../voice/roomVoice'
 
 export interface MineRoomDeps extends MapRoomDeps {
   maps: WorldMaps
@@ -96,6 +97,7 @@ export abstract class MineRoom extends MapRoom<MineRoomState> {
     this.clock.setInterval(() => this.drawRocks(), MINE_DRAW_CHECK_MS)
     // Other copies of the floor hit the same passage rock: its blows are read from the shared mine doc.
     this.clock.setInterval(() => this.showPassage(), PASSAGE_SYNC_MS)
+    this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(MINE_MSG.hit, (client, message) => this.onHit(client, message))
     this.onMessage(MINE_MSG.passageHit, (client, message) => this.onPassageHit(client, message))

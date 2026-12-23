@@ -88,6 +88,7 @@ import { villageDocOf } from './villageDoc'
 import { applyMove, isRecord } from './walking'
 import type { FarmWorlds } from './farmWorld'
 import type { WorldMaps } from './worldMaps'
+import { openRoomVoice } from '../voice/roomVoice'
 
 export interface VillageRoomDeps extends MapRoomDeps {
   worlds: FarmWorlds
@@ -143,6 +144,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       this.sawLandmarks.add(client.sessionId)
       this.sendRestorations(client)
     })
+    this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.setSimulationInterval(() => this.tickNpcs(), NPC_TICK_MS)
     this.onMessage(VILLAGE_MSG.talk, (client, message) => this.onTalk(client, message))
     this.onMessage(VILLAGE_MSG.orderFishingGear, (client, message) => this.onFishingGear(client, message, 'order'))

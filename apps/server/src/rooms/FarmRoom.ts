@@ -132,6 +132,7 @@ import { MapRoom, type MapRoomDeps, type Place, type SeatClient } from './MapRoo
 import { answerTravel } from './travel'
 import { tallyTree } from './forestRanking'
 import { applyMove, isRecord } from './walking'
+import { openRoomVoice } from '../voice/roomVoice'
 import type { WorldMaps } from './worldMaps'
 import { NPC_TICK_MS, OWNER_TICK_MS, PLOT_VIEW_REFRESH_MS } from './constants'
 
@@ -268,6 +269,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.refreshCollision()
     this.refreshPlots()
 
+    this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.onMessage(FARM_MSG.beginEdit, (client) => {
       if (!this.isCurrentOwner(client) || this.state.arrumando) return
       if (this.hasVisitor()) client.send(FARM_MSG.editDenied, {})

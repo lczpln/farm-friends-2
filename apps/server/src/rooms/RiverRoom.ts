@@ -29,6 +29,7 @@ import { FarmerState } from './FarmRoomState'
 import { MapRoom, type Place, type SeatClient } from './MapRoom'
 import { answerTravel } from './travel'
 import { applyMove, isRecord } from './walking'
+import { openRoomVoice } from '../voice/roomVoice'
 
 type RiverRoomDeps = Pick<FarmRoomDeps, 'store' | 'maps' | 'now' | 'random' | 'notices'>
 const RiverRoomState = schema({ farmers: t.map(FarmerState) }, 'RiverRoom')
@@ -44,6 +45,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
   override state = new RiverRoomState()
 
   override onCreate(): void {
+    this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(FARM_MSG.command, (client, message) => this.onCommand(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))

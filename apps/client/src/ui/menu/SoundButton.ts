@@ -1,18 +1,18 @@
 import Phaser from 'phaser'
-import { ICONS_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
-import { MENU_ICON, MENU_LAYER } from '../../constants/hud'
+import { MENU_LAYER } from '../../constants/hud'
 import { UI_DEPTH } from '../../constants/ui'
-import { iconFrame } from '../icons'
+import type { IconPicture } from '../icons'
 import { pressFeel } from '../kit/feel'
 
-/** The menu's sound switch: the speaker on a wood disc (the medal's), with its waves when on and an X when off. */
+/** A switch of the menu's sound page on a wood disc (the medal's): one picture when on, one when off. */
 export class SoundButton {
   private readonly disc: Phaser.GameObjects.Image
   private readonly icon: Phaser.GameObjects.Image
 
   constructor(
     private readonly scene: Phaser.Scene,
+    private readonly pictures: { on: IconPicture; off: IconPicture },
     onPress: () => void,
   ) {
     this.disc = scene.add
@@ -21,7 +21,7 @@ export class SoundButton {
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + MENU_LAYER.slot)
     this.icon = scene.add
-      .image(0, 0, ICONS_KEY)
+      .image(0, 0, pictures.off.key, pictures.off.frame)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + MENU_LAYER.content)
     this.disc
@@ -43,7 +43,8 @@ export class SoundButton {
   }
 
   show(on: boolean): void {
-    this.icon.setFrame(iconFrame(this.scene, on ? MENU_ICON.soundOn : MENU_ICON.soundOff))
+    const { key, frame } = on ? this.pictures.on : this.pictures.off
+    this.icon.setTexture(key, frame)
   }
 
   setVisible(visible: boolean): void {
