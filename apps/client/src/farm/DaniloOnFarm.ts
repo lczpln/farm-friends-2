@@ -74,11 +74,16 @@ const HEAD_ABOVE_FOOT = headAboveFootOfLook(DANILO_LOOK)
 /**
  * Danilo on the farm (Lucas 2026-12-11): the room walks him in at the gate at midnight, to the shipping box and out
  * again; the scene draws him, types what he says in the speech box in his voice, and lets the coins fly when the box
- * is paid while he stands there. A player who was away finds his note on entering; closing it pays the coins.
+ * is paid while he stands there. Each line stays until the player taps it closed (#657). A player who was away finds
+ * his note on entering; closing it pays the coins.
  */
 export class DaniloOnFarm {
   private figure: Figure | undefined
   private box: DialogBox | undefined
+  /** The last box shown, kept after it closes: the tap that closed it still reaches the farm after the box. */
+  private lastBox: DialogBox | undefined
+  /** What he said while an earlier line was still open, oldest first. */
+  private readonly unsaidLines: string[] = []
   private readonly note: DaniloNote
   /** The coins of a payment whose line has not come yet. */
   private unsaidPay: Phaser.Time.TimerEvent | undefined
@@ -119,7 +124,7 @@ export class DaniloOnFarm {
 
   /** Whether a tapped object belongs to his speech box or his note. */
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return (this.box?.owns(gameObject) ?? false) || this.note.owns(gameObject)
+    return (this.lastBox?.owns(gameObject) ?? false) || this.note.owns(gameObject)
   }
 
   /**
@@ -174,17 +179,14 @@ export class DaniloOnFarm {
     this.figure = undefined
   }
 
-  /** Receipts come first, once Danilo has left the farm. Only the owner has a payout. */
+  /** Receipts come first, once Danilo has left the farm and his lines are read. Only the owner has a payout. */
   private openWaitingNote(): void {
-    if (!this.notesAllowed || this.note.isOpen || this.isHere) return
+    if (!this.notesAllowed || this.speaking || this.isHere) return
     const payout = this.parts.payout()
     if (!payout || payout.seen) {
       this.openTheftsNote()
       return
     }
-    // His farewell may still be waiting for a tap when he leaves.
-    this.box?.container.destroy()
-    this.box = undefined
     this.showPayout(payout, () => this.parts.readNote())
   }
 
@@ -222,14 +224,21 @@ export class DaniloOnFarm {
     if (!this.scene.scene.isActive()) return
     const line = lineOf(said)
     if (said.line === 'paid') this.emptyBox(said.reis)
-    // A new line replaces the one still open: he moves on whether it was read or not.
-    this.box?.container.destroy()
+    this.unsaidLines.push(line)
+    if (!this.box) this.sayNextLine()
+  }
+
+  private sayNextLine(): void {
+    const line = this.unsaidLines.shift()
+    if (line === undefined) return
     const box = openSpeechBox(this.scene, DANILO_NAME, DANILO_VOICE, this.parts.play, this.parts.boxBottom(), true)
     box.showSpeaker('danilo')
     this.box = box
+    this.lastBox = box
     box.say([line], () => {
       box.container.destroy()
-      if (this.box === box) this.box = undefined
+      this.box = undefined
+      this.sayNextLine()
     })
   }
 

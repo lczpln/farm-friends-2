@@ -24,6 +24,9 @@ export const NPC_TALK_DEPTH_OVER_UI = 40
 /** The village speech box stands this far over the Bolsa's button, leaving it free (critic, #194). */
 export const NPC_TALK_OVER_BAG = atDensity(4)
 
+/** What an NPC answers when they walked off before the farmer reached them (#657). */
+export const NPC_TOO_FAR_LINE = 'Chega mais perto, sô!'
+
 /** The speech box's heading for a note an NPC left while asleep (the order board at night, #194). */
 export const NPC_NOTE_FROM = (name: string): string => `Bilhete de ${name}`
 

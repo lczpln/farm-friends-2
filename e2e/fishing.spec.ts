@@ -6,6 +6,7 @@ import {
   api,
   bubbleOf,
   cameraSettled,
+  dialogOnPage,
   freezeGame,
   openGame,
   PHONE_TAG,
@@ -173,18 +174,13 @@ test(
         return shown.length ? shown.length : null
       }, cost)
       expect(await labels.jsonValue()).toBe(1)
-      const { dialogs, screen } = await page.evaluate(() => window.__ff2entry!.layout())
+      const { dialogs } = await page.evaluate(() => window.__ff2entry!.layout())
       if (firstCast) {
         firstCast = false
         expect(dialogs).toHaveLength(1)
         expect(await page.evaluate(() => window.__ff2entry!.texts())).toContain('Ana:')
         // Hurry Ana on the paper. This must not hook early, even on touch screens.
-        const box = dialogs[0]!
-        const canvas = (await page.locator('canvas').boundingBox())!
-        await tap({
-          x: canvas.x + ((box.x + box.width / 2) * canvas.width) / screen.width,
-          y: canvas.y + ((box.y + box.height / 2) * canvas.height) / screen.height,
-        })
+        await tap(await dialogOnPage(page))
       } else expect(dialogs).toEqual([])
       expect(await api(page, () => window.__ff2!.fishing().state)).toBe('waiting')
       expect(await api(page, () => window.__ff2!.doneButtonOnPage())).toBeNull()
@@ -257,16 +253,7 @@ test(
 async function readIntroduction(page: Page, tap: (point: { x: number; y: number }) => Promise<void>) {
   await page.waitForFunction(() => window.__ff2!.fishing().state === 'intro')
   const energy = await api(page, () => window.__ff2!.player().energy)
-  const advance = async () => {
-    const { dialogs, screen } = await page.evaluate(() => window.__ff2entry!.layout())
-    expect(dialogs).toHaveLength(1)
-    const box = dialogs[0]!
-    const canvas = (await page.locator('canvas').boundingBox())!
-    await tap({
-      x: canvas.x + ((box.x + box.width / 2) * canvas.width) / screen.width,
-      y: canvas.y + ((box.y + box.height / 2) * canvas.height) / screen.height,
-    })
-  }
+  const advance = async () => tap(await dialogOnPage(page))
   for (const ending of ['sobrinha do tio Cedinho.', 'campeã de pesca da vila!', 'Ela tava lá!']) {
     await page.waitForFunction((end) => window.__ff2entry!.texts().some((text) => text.endsWith(end)), ending)
     expect(await api(page, () => window.__ff2!.fishing().state)).toBe('intro')
