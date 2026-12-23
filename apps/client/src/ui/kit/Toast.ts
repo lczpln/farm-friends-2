@@ -73,9 +73,9 @@ export class Toast {
     if (this.top + height + TAKE_OVER.border * 2 <= bottom) this.show(message, iconId)
   }
 
-  /** Keep the retry time together on its own line, with the action icon still at the right. */
-  showCooldown(message: string, duration: string, iconId: string): void {
-    this.present(message, iconId, message, duration)
+  /** Why not now, with who said it at the left and, on a line of its own, a clock and when to come back. */
+  showCooldown(message: string, comeBack: string, iconId: string): void {
+    this.present(message, iconId, message, comeBack)
     this.hideTimer = this.scene.time.delayedCall(FEEL.toastMs, () => this.hide())
   }
 
@@ -113,47 +113,37 @@ export class Toast {
     })
   }
 
-  private wrap(iconId?: string) {
-    const iconWidth = iconId ? PAPER_LABEL.iconSize + PAPER_LABEL.iconGap : 0
+  private wrap(iconId?: string, iconGap: number = PAPER_LABEL.iconGap) {
+    const iconWidth = iconId ? PAPER_LABEL.iconSize + iconGap : 0
     this.text.setMaxWidth(this.scene.scale.width - FEEL.toastPadding * 4 - TAKE_OVER.border * 2 - iconWidth)
     return iconWidth
   }
 
-  private present(message: string, iconId?: string, widest: string = message, duration?: string): void {
+  private present(message: string, iconId?: string, widest: string = message, comeBack?: string): void {
     this.scene.events.emit(TOAST_PRESENTED)
     const { toastPadding: padding } = FEEL
     const border = TAKE_OVER.border
     const top = this.top + border
-    const iconWidth = this.wrap(iconId)
-    let textWidth = this.text.setText(widest).width
-    let clockX = 0
-    if (duration) {
-      const prefix = 'Tente em'
-      clockX = this.text.setText(prefix).width + PAPER_LABEL.iconGap
-      this.clock.setFrame(iconFrame(this.scene, DURATION_ICON)).setDisplaySize(this.text.height, this.text.height)
-      this.duration.setText(duration)
-      textWidth = Math.max(textWidth, clockX + this.clock.displayWidth + PAPER_LABEL.iconGap + this.duration.width)
-      message += '\n' + prefix
-    }
-    this.text.setText(message)
+    const iconWidth = this.wrap(iconId, comeBack ? FEEL.toastFaceGap : undefined)
+    const wait = this.sizeWait(comeBack)
+    const textWidth = Math.max(this.text.setText(widest).width, wait.width)
+    const textHeight = this.text.setText(message).height + wait.height
     if (iconId) this.icon.setFrame(iconFrame(this.scene, iconId))
     const width = padding * 2 + textWidth + iconWidth
-    const height = Math.max(FEEL.toastHeight, this.text.height + padding * 2)
+    const height = Math.max(FEEL.toastHeight, textHeight + padding * 2)
     const left = Math.round((this.scene.scale.width - width) / 2)
     this.frame.place(left - border, this.top, width + 2 * border, height + 2 * border)
     this.panel.place(left, top, width, height)
-    const before = iconId === DURATION_ICON
-    this.text.setPosition(left + padding + (before ? iconWidth : 0), Math.round(top + (height - this.text.height) / 2))
+    const before = iconId === DURATION_ICON || !!comeBack
+    this.text.setPosition(left + padding + (before ? iconWidth : 0), Math.round(top + (height - textHeight) / 2))
     this.icon.setPosition(
       left + padding + (before ? 0 : textWidth + PAPER_LABEL.iconGap),
       Math.round(top + (height - PAPER_LABEL.iconSize) / 2),
     )
-    this.setVisible(true, iconId !== undefined)
-    if (duration) {
-      const y = this.text.y + this.text.height - this.duration.height
-      this.clock.setPosition(this.text.x + clockX, y + this.duration.height / 2).setVisible(true)
-      this.duration.setPosition(this.clock.x + this.clock.displayWidth + PAPER_LABEL.iconGap, y).setVisible(true)
-    }
+    this.setVisible(true, iconId !== undefined, !!comeBack)
+    const waitTop = this.text.y + this.text.height
+    this.clock.setPosition(this.text.x, waitTop + wait.height / 2)
+    this.duration.setPosition(this.text.x + this.clock.displayWidth + PAPER_LABEL.iconGap, waitTop)
     const parts = this.parts()
     this.scene.tweens.killTweensOf(parts)
     for (const part of parts) part.setAlpha(0)
@@ -162,16 +152,24 @@ export class Toast {
     this.hideTimer = undefined
   }
 
+  /** The clock and when to come back, as high as a line of text. */
+  private sizeWait(comeBack?: string): { width: number; height: number } {
+    if (!comeBack) return { width: 0, height: 0 }
+    const { width, height } = this.duration.setText(comeBack)
+    this.clock.setFrame(iconFrame(this.scene, DURATION_ICON)).setDisplaySize(height, height)
+    return { width: height + PAPER_LABEL.iconGap + width, height }
+  }
+
   private parts(): (Phaser.GameObjects.BitmapText | Phaser.GameObjects.Image)[] {
     return [...this.frame.parts, ...this.panel.parts, this.text, this.icon, this.clock, this.duration]
   }
 
-  private setVisible(visible: boolean, withIcon = visible): void {
+  private setVisible(visible: boolean, withIcon = visible, withWait = false): void {
     this.frame.setVisible(visible)
     this.panel.setVisible(visible)
     this.text.setVisible(visible)
     this.icon.setVisible(visible && withIcon)
-    this.clock.setVisible(false)
-    this.duration.setVisible(false)
+    this.clock.setVisible(withWait)
+    this.duration.setVisible(withWait)
   }
 }
