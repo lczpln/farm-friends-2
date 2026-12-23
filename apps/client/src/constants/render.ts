@@ -20,6 +20,11 @@ export const BACKGROUND_COLOUR = '#000000'
 export const GAME_PARENT_ELEMENT_ID = 'game'
 /** Upper bound on canvas backing-buffer supersampling (canvas px per logical art px) to bound GPU fill-rate. */
 export const MAX_RENDER_SCALE = 2
+/**
+ * How far each ground tile reaches over its neighbours (art px, on every side). More than the coarsest sub-pixel
+ * step WebGL allows (1/16 canvas px) at the farthest zoom, and too little to move any texel at a whole scale.
+ */
+export const GROUND_SEAM_OVERLAP_PX = 1 / 8
 
 /**
  * See-through when the farmer walks behind (atelier's "occlusion fade"): a piece at least OCCLUDER_MIN_HEIGHT_PX tall
@@ -34,6 +39,8 @@ export const FOLIAGE_PIECES: ReadonlySet<string> = new Set([
   'arvore',
   'arvore_cipos',
   'pinheiro',
+  'pinheiro_araucaria',
+  'pinheiro_araucaria-b',
   'arbusto',
   'laranjeira',
   'mangueira',

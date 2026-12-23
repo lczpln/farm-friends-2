@@ -7,6 +7,7 @@ import {
   levelSpan,
   unreadPayoutReis,
   giftsLeft,
+  reputationOf,
   type PlayerDoc,
   type SkyReading,
   type WeatherGauges,
@@ -42,6 +43,11 @@ import { WeatherPanel } from './weather/WeatherPanel'
 import { weatherKindOf } from '../world/weatherLook'
 
 /** The sky the HUD shows (a scene's SkyWatch): the reading of now and, on the own farm, the instruments' gauges. */
+/** A part another feature puts over the game. */
+export interface HudGuest {
+  owns: (gameObject: Phaser.GameObjects.GameObject) => boolean
+}
+
 export interface HudSky {
   readonly reading: SkyReading | undefined
   readonly gauges: WeatherGauges | undefined
@@ -97,6 +103,9 @@ export class FarmHud {
   /** A new rested bonus waits to grow in until the map is in. */
   private growPending = false
 
+  /** Parts of other features on the HUD's layer (the voice chat's microphone, #662). */
+  private readonly guests: HudGuest[] = []
+
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly store: PlayerStore,
@@ -114,7 +123,13 @@ export class FarmHud {
       () => ({ medalX: this.medal.centre().x, left: this.margin, top: this.bottom + MENU.belowHud }),
       () => {
         const { level, xp } = this.store.doc.progress
-        return { name: options.playerName(), farm: this.store.doc.farm.name, xp, span: levelSpan(level) }
+        return {
+          name: options.playerName(),
+          farm: this.store.doc.farm.name,
+          xp,
+          span: levelSpan(level),
+          reputation: reputationOf(this.store.doc, this.store.now()),
+        }
       },
       (id, semitones) => options.play(id, semitones),
       (open) => this.medal.setRaised(open),
@@ -170,6 +185,10 @@ export class FarmHud {
       (id) => options.play(id),
       (open) => this.clock.setRaised(open),
     )
+    store.watch(
+      (doc) => reputationOf(doc, store.now()),
+      () => this.menu.refresh(),
+    )
     store.watch(shownReis, (reis, before) => {
       this.coins.show(reis, before, this.coinTiming)
       this.coinTiming = undefined
@@ -203,8 +222,14 @@ export class FarmHud {
       this.theftTag.owns(gameObject) ||
       this.theftPanel.owns(gameObject) ||
       this.menu.owns(gameObject) ||
-      this.friends.owns(gameObject)
+      this.friends.owns(gameObject) ||
+      this.guests.some((guest) => guest.owns(gameObject))
     )
+  }
+
+  /** Taps on this part count as taps on the HUD, never on the ground. */
+  host(guest: HudGuest): void {
+    this.guests.push(guest)
   }
 
   /** The menu, the friends sheet in its place or the weather panel is open. */

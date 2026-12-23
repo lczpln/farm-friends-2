@@ -7,6 +7,9 @@ export type NoticeSender = (type: string, message: unknown) => void
 /** Sends the player's doc again on one connection, after the server changed it outside that room (a gift, #195). */
 export type DocResender = () => void
 
+/** Ends one seat of a player, told which room their new seat is in. */
+export type EndSeat = (newcomer?: object) => void
+
 interface Connection {
   send: NoticeSender
   resendDoc?: DocResender
@@ -19,6 +22,8 @@ interface Connection {
  */
 export class PlayerNotices {
   private readonly senders = new Map<string, Set<Connection>>()
+  /** Every seat a player has, live or waiting for them to come back: how to end each one. */
+  private readonly seats = new Map<string, Set<EndSeat>>()
 
   /**
    * Adds a connection; the returned function removes it (on leaving or dropping). A room that shows the player their
@@ -48,6 +53,21 @@ export class PlayerNotices {
       store.markPlayerDirty(doc.id)
     }
     return stop
+  }
+
+  /** Keeps a player's seat known, in whatever room, until the returned function is called (the seat is over). */
+  addSeat(playerId: string, end: EndSeat): () => void {
+    const seats = this.seats.get(playerId) ?? new Set()
+    this.seats.set(playerId, seats.add(end))
+    return () => {
+      seats.delete(end)
+      if (seats.size === 0 && this.seats.get(playerId) === seats) this.seats.delete(playerId)
+    }
+  }
+
+  /** The player takes a new seat in `newcomer`: the ones they have end now, so nobody stands in two places. */
+  endSeats(playerId: string, newcomer?: object): void {
+    for (const end of [...(this.seats.get(playerId) ?? [])]) end(newcomer)
   }
 
   /** Whether the player holds a seat in any room right now (farm, village, mine, a friend's farm). */

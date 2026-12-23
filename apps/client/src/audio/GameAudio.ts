@@ -35,6 +35,8 @@ export class GameAudio {
   private readonly levelLoops = new Set<Phaser.Sound.BaseSound>()
   /** The share of its volume the place's ambience keeps (it ducks under heavy rain). */
   private ambienceShare = 1
+  /** The share of its volume the music keeps (it dips while someone near speaks, #663). */
+  private musicShare = 1
   private wantedMusic: string | undefined
   private wantedAmbience: string | undefined
   private readonly streak = new SoundStreak()
@@ -124,6 +126,13 @@ export class GameAudio {
     if (share === this.ambienceShare) return
     this.ambienceShare = share
     if (this.ambience) this.setLoopVolume(this.ambience)
+  }
+
+  /** The music plays at this share of its volume (someone near speaks). */
+  duckMusic(share: number): void {
+    if (share === this.musicShare) return
+    this.musicShare = share
+    if (this.music) this.setLoopVolume(this.music)
   }
 
   /** Plays a sound of a row of actions: one step higher each time it comes back soon (SoundStreak). */
@@ -242,7 +251,7 @@ export class GameAudio {
   }
 
   private setLoopVolume(sound: Phaser.Sound.BaseSound): void {
-    const duck = sound === this.ambience ? this.ambienceShare : 1
+    const duck = sound === this.ambience ? this.ambienceShare : sound === this.music ? this.musicShare : 1
     ;(sound as Phaser.Sound.WebAudioSound).setVolume((fades.get(sound) ?? 1) * duck * this.busVolume(sound.key))
   }
 

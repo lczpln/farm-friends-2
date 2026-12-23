@@ -94,5 +94,6 @@ export class TrailService {
 /** A farm's gate: its biome always read from its point, the doc's own only for a point outside every block. */
 function gateOf(doc: PlayerDoc, kind: TrailGateKind, owner: string, online: boolean): TrailGate {
   const { name, world, biome } = doc.farm
-  return { kind, owner, farm: name, biome: trailBiomeOf({ world }) ?? biome, world: { ...world }, online }
+  const gate = { kind, owner, farm: name, biome: trailBiomeOf({ world }) ?? biome, world: { ...world }, online }
+  return kind === TRAIL_GATE_KIND.friend ? { ...gate, look: doc.look } : gate
 }

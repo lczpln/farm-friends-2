@@ -17,12 +17,12 @@ import type { BuildId } from '../constants/builds'
 import type { RepairId } from '../constants/repairs'
 import type { ForgeTool } from '../constants/tools'
 import type { Vec2 } from '../iso/vector'
-import type { MapId } from '../maps/mapIds'
+import type { InteriorId, MapId } from '../maps/mapIds'
 import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 33
+export const PLAYER_DOC_VERSION = 35
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -45,8 +45,10 @@ export interface PlayerDoc {
   energy: EnergyState
   /** Eating is capped: no food restores energy before this time (design 6g, decided). */
   satisfiedUntil: EpochMs
-  /** REPUTATION_MIN (Malandro) to REPUTATION_MAX (Bom Vizinho). */
+  /** REPUTATION_MIN (Malandro) to REPUTATION_MAX (Gente Boa) as of `reputationDay`; read it with `reputationOf`. */
   reputation: number
+  /** The Brasília day (`brazilDay`) `reputation` was last written (version 35, #646): the drift counts from it. */
+  reputationDay: number
   /** The Bolsa: at most `INVENTORY.bagSlots` slots of up to `INVENTORY.stackMax` units (#410, inventory/bag.ts). */
   inventory: ItemStack[]
   /** The Baú beside the farmhouse door (version 21, #410): the Bolsa's rules, `INVENTORY.chestSlots` slots. */
@@ -83,6 +85,8 @@ export interface PlayerDoc {
   trail: TrailSuggestions
   steal: StealLedger
   story: StoryProgress
+  /** Players whose voice this player muted for themselves (version 34, #662), oldest first. */
+  voiceMutes: PlayerId[]
   /** NPC letters, oldest first. Read letters stay here until all attachments are claimed. */
   mailbox: Letter[]
   /** What NPCs have to tell, waiting for Danilo's next midnight round (version 13, #289; queued by #290). */
@@ -171,6 +175,8 @@ export interface WaitingGift {
 export interface GiftLedger {
   waiting: WaitingGift[]
   sentToday: DailyCount
+  /** Friends whose gift already gave reputation on that Brasília day (version 35, #646). */
+  creditedToday: { day: number; ids: PlayerId[] }
 }
 
 /** The player's orders of one board day (#194, village/orders.ts). */
@@ -488,19 +494,27 @@ export interface Build {
   helperNames?: string[]
 }
 
-/** Stealing limits (design 6, decided shape; numbers still open). Day = Brazil calendar day index. */
+/**
+ * A visit to a friend's farm, open from coming in until going out through its gate: a player who leaves the game
+ * meanwhile comes back where they stood, and what they stole there waits with it.
+ */
 export interface TheftVisit {
   ownerId: PlayerId
   farm: string
+  /** The building the visitor is in, whose ground `x` and `y` are on; absent outside. */
+  area?: InteriorId
   x: number
   y: number
   caught: boolean
+  /** Thefts of this visit nobody recovered (version 35, #646): each costs reputation once the thief leaves. */
+  thefts: number
   /** Earlier units stay out of inventory until the server ends this visit. */
   earlier?: ItemStack[]
   /** Only this unit is still recoverable by the owner. */
   last?: ItemStack & { u: number; v: number; reported: boolean }
 }
 
+/** Stealing limits (design 6, decided shape; numbers still open). Day = Brazil calendar day index. */
 export interface StealLedger {
   visit?: TheftVisit
   /** Last day caught on each farm, in Brasília. */

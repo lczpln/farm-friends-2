@@ -8,6 +8,7 @@ import { BootScene } from './scenes/BootScene'
 import { FarmScene } from './scenes/FarmScene'
 import { VillageScene } from './scenes/VillageScene'
 import { ForestScene } from './scenes/ForestScene'
+import { RiverScene } from './scenes/RiverScene'
 import { MineScene } from './scenes/MineScene'
 import { TrailScene } from './scenes/TrailScene'
 import { CharacterScene } from './scenes/entry/CharacterScene'
@@ -22,6 +23,7 @@ import { keepLoopFocused } from './view/loopFocus'
 import { computeViewport } from './view/viewport'
 import { keepAudioRunning } from './audio/audioResume'
 import { keepMediaChannel } from './audio/mediaUnlock'
+import { VoiceChat } from './voice/VoiceChat'
 import { SILENT_CLIP_URL } from './constants/mediaUnlock'
 import { SoundPrefs } from './state/SoundPrefs'
 
@@ -58,6 +60,7 @@ const game = new Phaser.Game({
     VillageScene,
     MineScene,
     ForestScene,
+    RiverScene,
     TrailScene,
   ],
 })
@@ -67,7 +70,8 @@ guardContextLoss(game.canvas)
 keepLoopFocused(game)
 if (game.sound instanceof Phaser.Sound.WebAudioSoundManager) {
   keepAudioRunning(game.sound.context)
-  keepMediaChannel(SoundPrefs.of(game), versionedUrl(SILENT_CLIP_URL, versions))
+  const channel = keepMediaChannel(SoundPrefs.of(game), versionedUrl(SILENT_CLIP_URL, versions))
+  VoiceChat.install(game, game.sound.context, channel)
 }
 exposeEntryDebugApi(game)
 

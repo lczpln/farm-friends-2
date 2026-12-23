@@ -1,10 +1,8 @@
 import { VillageBell } from './villageBell'
-import { Room, type Client } from '@colyseus/core'
 import {
   forecastForFarm,
   claimRestorations,
   restoredCount,
-  FACINGS,
   isNearOrderBoard,
   brazilMinuteOfDay,
   isVillageOpen,
@@ -13,7 +11,6 @@ import {
   MAP_SPAWN,
   PLACE_REFUSAL,
   POSITION_SLACK_TILES,
-  StepBudget,
   TRAVEL_MSG,
   VILLAGE_DOC_KEY,
   VILLAGE_MSG,
@@ -70,70 +67,52 @@ import {
   type AnimalKind,
   type AnimalResultReply,
   type StallResultReply,
+  type CollisionGrid,
   type CorrectMessage,
   type DonatedReply,
   type GoldenBookReply,
   type OrdersReply,
-  type DocMessage,
   type PlayerDoc,
   type TimeReply,
-  type Location,
+  type Vec2,
   VILLAGE_POINT,
 } from '@ff2/shared'
-import type { PlayerNotices } from '../social/PlayerNotices'
-import type { GameStore } from '../store/GameStore'
-import { MAX_MESSAGES_PER_SECOND, NPC_TICK_MS, SEAT_RESERVATION_SECONDS } from './constants'
-import type { SeatAuth } from './FarmRoom'
-import { FarmerState } from './FarmRoomState'
+import { NPC_TICK_MS } from './constants'
+import { MapRoom, type MapRoomDeps, type Place, type SeatClient } from './MapRoom'
 import { SKY_CHECK_MS, SkyFeed, type SkySource } from './skyFeed'
 import { answerTravel } from './travel'
 import { VillageCat } from './villageCat'
 import { NpcState, VillageRoomState } from './VillageRoomState'
 import { VillageNpcs } from './villageNpcs'
-import { seatClosed, seatOpened } from './presence'
 import { villageDocOf } from './villageDoc'
 import { applyMove, isRecord } from './walking'
 import type { FarmWorlds } from './farmWorld'
 import type { WorldMaps } from './worldMaps'
+import { openRoomVoice } from '../voice/roomVoice'
 
-export interface VillageRoomDeps {
-  store: GameStore
+export interface VillageRoomDeps extends MapRoomDeps {
   worlds: FarmWorlds
   maps: WorldMaps
-  now: () => number
   /** Dice for the rules (the order board's draw; tests pass fixed ones). */
   random: () => number
-  /** Where the server tells a player something wherever they play (a friend request). */
-  notices: PlayerNotices
   /** The world sky (#300). */
   weather?: SkySource
 }
-
-interface VillagerSession {
-  auth: SeatAuth
-  steps: StepBudget
-  landmarksReady?: boolean
-  traveled: boolean
-  /** Stops this seat hearing the player's notices (on leaving). */
-  stopNotices: () => void
-}
-
-type VillageClient = Client<{ userData: VillagerSession; auth: SeatAuth }>
 
 /**
  * One copy of Vila do Sino (M4). Everyone shares one village; a copy holds at most VILLAGE_ROOM_MAX_PLAYERS and a
  * new one opens when they are all full (Colyseus locks a full room). The server decides: it checks every step
  * against the village map, keeps where each player stands in their doc, and lets them out through the gate.
  */
-export abstract class VillageRoom extends Room<{ state: VillageRoomState; client: VillageClient }> {
-  protected abstract readonly deps: VillageRoomDeps
+export abstract class VillageRoom extends MapRoom<VillageRoomState> {
+  protected abstract override readonly deps: VillageRoomDeps
   override maxClients = VILLAGE_ROOM_MAX_PLAYERS
-  override maxMessagesPerSecond = MAX_MESSAGES_PER_SECOND
-  override seatReservationTimeout = SEAT_RESERVATION_SECONDS
   override state = new VillageRoomState()
   private npcs!: VillageNpcs
   private cat!: VillageCat
   private bell!: VillageBell
+  /** The seats whose village is on screen: a building restored while they were away was shown to them once. */
+  private readonly sawLandmarks = new Set<string>()
   /** The sky at the village's point, told to everyone in it. */
   private sky!: SkyFeed
 
@@ -161,10 +140,11 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     this.bell = new VillageBell(this.deps.now())
     this.onMessage(VILLAGE_MSG.landmarksReady, (client) => {
       const session = client.userData
-      if (!session || session.landmarksReady || session.traveled) return
-      session.landmarksReady = true
+      if (!session || session.traveled || this.sawLandmarks.has(client.sessionId)) return
+      this.sawLandmarks.add(client.sessionId)
       this.sendRestorations(client)
     })
+    this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.setSimulationInterval(() => this.tickNpcs(), NPC_TICK_MS)
     this.onMessage(VILLAGE_MSG.talk, (client, message) => this.onTalk(client, message))
     this.onMessage(VILLAGE_MSG.orderFishingGear, (client, message) => this.onFishingGear(client, message, 'order'))
@@ -218,66 +198,33 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
   }
 
-  override onJoin(client: VillageClient, _options: unknown, auth: SeatAuth): void {
-    const doc = this.deps.store.getPlayer(auth.playerId)
-    if (!doc) throw new Error(`no doc for player ${auth.playerId}`)
-    const spawn = this.arrivalOf(doc.location)
-    seatOpened(this.deps, auth.playerId)
-    client.userData = {
-      auth,
-      steps: new StepBudget(this.deps.now()),
-      traveled: false,
-      stopNotices: this.deps.notices.connectPlayer(
-        doc,
-        this.deps.store,
-        this.deps.now(),
-        (type, message) => client.send(type, message),
-        () => this.sendDoc(client, doc),
-      ),
-    }
-    this.state.farmers.set(
-      client.sessionId,
-      new FarmerState({
-        area: MAP_ID.village,
-        playerId: auth.playerId,
-        name: auth.name,
-        look: JSON.stringify(doc.look),
-        owner: false,
-        x: spawn.x,
-        y: spawn.y,
-        facing: FACINGS[0],
-        moving: false,
-      }),
-    )
-    this.sendDoc(client, doc)
+  /** Where the doc left them in the village, else inside its gate. */
+  protected override arrivalOf({ location: { mapId, x, y } }: PlayerDoc): Place {
+    return { area: MAP_ID.village, ...(mapId === MAP_ID.village ? { x, y } : this.entranceOf()) }
   }
 
-  /** The player's own doc, for the HUD and the bag. The village takes no commands, so none was answered. */
-  private sendDoc(client: VillageClient, doc: PlayerDoc): void {
-    client.send(FARM_MSG.doc, { doc, serverTime: this.deps.now(), answeredSeq: 0 } satisfies DocMessage)
+  protected override collisionOf(): CollisionGrid {
+    return this.deps.maps.village.collision
+  }
+
+  protected override entranceOf(): Vec2 {
+    return this.deps.maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!
+  }
+
+  protected override left(client: SeatClient): void {
+    this.sawLandmarks.delete(client.sessionId)
+  }
+
+  /** The village takes no commands, so none was ever answered; the sky comes with the doc. */
+  protected override sendDoc(client: SeatClient, doc: PlayerDoc): void {
+    super.sendDoc(client, doc)
     this.sky.join(client)
   }
 
-  override onLeave(client: VillageClient): void {
-    client.userData?.stopNotices()
-    if (client.userData) seatClosed(this.deps, client.userData.auth.playerId)
-    const farmer = this.state.farmers.get(client.sessionId)
-    const session = client.userData
-    if (farmer && session && !session.traveled) {
-      const doc = this.deps.store.getPlayer(session.auth.playerId)
-      // A connection left behind (a reload, a dropped socket) may close after the player went home: keep that.
-      if (doc?.location.mapId === MAP_ID.village) {
-        doc.location = { mapId: MAP_ID.village, x: farmer.x, y: farmer.y }
-        this.deps.store.markPlayerDirty(session.auth.playerId)
-      }
-    }
-    this.state.farmers.delete(client.sessionId)
-  }
-
-  private onMove(client: VillageClient, message: unknown): void {
+  private onMove(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     if (!farmer) return
-    const result = applyMove(farmer, message, this.deps.maps.village.collision, client.userData!.steps, this.deps.now())
+    const result = applyMove(farmer, message, this.collisionOf(), client.userData!.steps, this.deps.now())
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
   }
 
@@ -294,7 +241,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     this.cat.update(NPC_TICK_MS, now, this.npcs)
   }
 
-  private onTalk(client: VillageClient, message: unknown): void {
+  private onTalk(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     if (!farmer || !isRecord(message) || !isVillageNpcId(message.npc)) return
     const doc = this.deps.store.getPlayer(client.userData!.auth.playerId)
@@ -323,7 +270,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     } satisfies NpcSaidReply)
   }
 
-  private onFishingGear(client: VillageClient, message: unknown, action: FishingGearReply['action']): void {
+  private onFishingGear(client: SeatClient, message: unknown, action: FishingGearReply['action']): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const session = client.userData
     if (!farmer || !session || !isRecord(message) || typeof message.itemId !== 'string') return
@@ -343,8 +290,9 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
               qty,
               isNearFishingBoard(this.deps.maps.village, at, POSITION_SLACK_TILES),
               now,
+              now,
             )
-          : buyFishingGear(doc, message.itemId, qty, this.npcs.isAtPost('ana', at, now))
+          : buyFishingGear(doc, message.itemId, qty, this.npcs.isAtPost('ana', at, now), now)
     if (!refusal) this.deps.store.markPlayerDirty(doc.id)
     client.send(VILLAGE_MSG.fishingGearResult, {
       action,
@@ -356,7 +304,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     } satisfies FishingGearReply)
   }
 
-  private onStallSell(client: VillageClient, message: unknown): void {
+  private onStallSell(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const session = client.userData
     if (!farmer || !session || !isRecord(message) || !Array.isArray(message.items)) return
@@ -379,7 +327,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     } satisfies StallResultReply)
   }
 
-  private onBuyAnimal(client: VillageClient, kind: AnimalKind, legacy = false): void {
+  private onBuyAnimal(client: SeatClient, kind: AnimalKind, legacy = false): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const session = client.userData
     if (!farmer || !session) return
@@ -396,7 +344,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     } satisfies AnimalResultReply)
   }
 
-  private onStallBuy(client: VillageClient, message: unknown): void {
+  private onStallBuy(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const session = client.userData
     if (!farmer || !session || !isRecord(message)) return
@@ -418,7 +366,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
   }
 
   /** The chapel's donation box (#174): any hour, only standing by it. */
-  private onDonate(client: VillageClient, message: unknown): void {
+  private onDonate(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const session = client.userData
     if (!farmer || !session || !isRecord(message) || !isDonationAmount(message.amount)) return
@@ -454,14 +402,14 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     } satisfies DonatedReply)
     if (
       !refusal &&
-      session.landmarksReady &&
+      this.sawLandmarks.has(client.sessionId) &&
       restoredCount(village.donated) > restoredCount(village.donated - amount)
     ) {
       this.sendRestorations(client)
     }
   }
 
-  private sendRestorations(client: VillageClient): void {
+  private sendRestorations(client: SeatClient): void {
     const doc = this.ownDoc(client)
     if (!doc) return
     const changes = claimRestorations(villageDocOf(this.deps.store), doc)
@@ -471,7 +419,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
   }
 
   /** The chapel's Golden Book (#175), anywhere in the village: the paper that opens it stands by the box. */
-  private onReadGoldenBook(client: VillageClient): void {
+  private onReadGoldenBook(client: SeatClient): void {
     const session = client.userData
     if (!session) return
     const book = villageDocOf(this.deps.store).goldenBook
@@ -479,7 +427,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
   }
 
   /** The order board on the mural (#194): today's orders, drawn with the server's dice on the first read of the day. */
-  private onReadOrders(client: VillageClient): void {
+  private onReadOrders(client: SeatClient): void {
     const doc = this.ownDoc(client)
     if (!doc) return
     if (settleOrders(doc, this.deps.now(), this.deps.random)) this.deps.store.markPlayerDirty(doc.id)
@@ -487,7 +435,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
   }
 
   /** Hands over one of today's orders: any hour, only standing by the mural. */
-  private onDeliverOrder(client: VillageClient, message: unknown): void {
+  private onDeliverOrder(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const doc = this.ownDoc(client)
     if (!farmer || !doc || !isRecord(message) || !Number.isInteger(message.index)) return
@@ -496,7 +444,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     // A board left open over 05:00 delivers nothing of yesterday's: the new day's orders come back instead.
     if (settleOrders(doc, now, this.deps.random)) this.deps.store.markPlayerDirty(doc.id)
     const atBoard = isNearOrderBoard(this.deps.maps.village, { x: farmer.x, y: farmer.y }, POSITION_SLACK_TILES)
-    const result = atBoard ? deliverOrder(doc, index) : PLACE_REFUSAL.tooFar
+    const result = atBoard ? deliverOrder(doc, index, now) : PLACE_REFUSAL.tooFar
     if (typeof result === 'string') {
       client.send(VILLAGE_MSG.orders, { doc, serverTime: now, refusal: result } satisfies OrdersReply)
       return
@@ -515,7 +463,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
   }
 
   /** The seat's own doc from the store. */
-  private ownDoc(client: VillageClient) {
+  private ownDoc(client: SeatClient) {
     const session = client.userData
     return session ? this.deps.store.getPlayer(session.auth.playerId) : undefined
   }
@@ -524,7 +472,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
    * Dona Cida's forge: by day beside her at her anvil a tool goes up a tier at once (#170); any hour, standing by the
    * board at her door, it is ordered and Danilo brings it at midnight (#171). Both pay now.
    */
-  private onForge(client: VillageClient, message: unknown, kind: ForgeRequestKind): void {
+  private onForge(client: SeatClient, message: unknown, kind: ForgeRequestKind): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const session = client.userData
     if (!farmer || !session || !isRecord(message) || !isForgeTool(message.tool)) return
@@ -552,7 +500,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
    * Smelting (#173): ore left by day beside Dona Cida at her anvil or any hour on the board at her door leaves the
    * Bolsa now; the bars come at the next 05:00 (the farm's tick).
    */
-  private onSmelt(client: VillageClient, message: unknown): void {
+  private onSmelt(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const session = client.userData
     if (!farmer || !session || !isRecord(message) || !isSmeltableOre(message.ore)) return
@@ -579,7 +527,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     } satisfies SmeltResultReply)
   }
 
-  private onBuyDecoration(client: VillageClient, message: unknown, fair: boolean): void {
+  private onBuyDecoration(client: SeatClient, message: unknown, fair: boolean): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const doc = this.ownDoc(client)
     if (!farmer || !doc || !isRecord(message) || !isDecorationId(message.id)) return
@@ -610,7 +558,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
    * Tio Cedinho's carpentry (#273, #446): a repair's next level is ordered only by day, beside him at his post (the
    * server decides the place, never the client). It pays now and starts his job; the farm's tick finishes it.
    */
-  private onOrderRepair(client: VillageClient, message: unknown): void {
+  private onOrderRepair(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const doc = this.ownDoc(client)
     if (!farmer || !doc || !isRecord(message) || !isRepairId(message.repair)) return
@@ -633,7 +581,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     client.send(VILLAGE_MSG.repairResult, reply)
   }
 
-  private onTravel(client: VillageClient, message: unknown): void {
+  private onTravel(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const reply = answerTravel(
       this.deps.store,
@@ -646,15 +594,9 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     if (reply) client.send(TRAVEL_MSG.traveled, reply)
   }
 
-  private onTime(client: VillageClient, message: unknown): void {
+  private onTime(client: SeatClient, message: unknown): void {
     if (!isRecord(message) || typeof message.clientTime !== 'number') return
     client.send(FARM_MSG.time, { clientTime: message.clientTime, serverTime: this.deps.now() } satisfies TimeReply)
-  }
-
-  /** Where the doc left them in the village, else inside the gate. */
-  private arrivalOf(location: Location): { x: number; y: number } {
-    if (location.mapId === MAP_ID.village) return location
-    return this.deps.maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!
   }
 }
 

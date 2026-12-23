@@ -1,0 +1,48 @@
+import {
+  goodShare,
+  REPUTATION_PERKS,
+  shopPriceFor,
+  STALL_PRICE_RATIO,
+  stallRatioOf,
+  stallUnitPrice,
+  type EpochMs,
+  type ItemStack,
+  type PlayerDoc,
+} from '@ff2/shared'
+import type { Deal } from './footerDeal'
+
+/** How reputation changed a price (#646): what everyone else pays or gets, and by how much, in percent. */
+export interface PerkPrice {
+  base: number
+  /** Below zero = a discount (Gente Boa), above = a better sale (Malandro). */
+  percent: number
+}
+
+type PriceDeal = Extract<Deal, { kind: 'price' }>
+
+/** One shop good at this player's price; no perk is shown when rounding leaves the price as it was. */
+export function buyDeal(doc: PlayerDoc, price: number, now: EpochMs): PriceDeal {
+  const unit = shopPriceFor(doc, price, now)
+  const perk =
+    unit === price ? undefined : { base: price, percent: -REPUTATION_PERKS.shopDiscount * goodShare(doc, now) * 100 }
+  return { kind: 'price', qty: 1, unit, perk }
+}
+
+/** A stack sold on the spot to Tia Lurdinha at this player's price. */
+export function saleDeal(
+  doc: PlayerDoc,
+  stack: Pick<ItemStack, 'itemId' | 'quality' | 'qty'>,
+  now: EpochMs,
+): PriceDeal {
+  const ratio = stallRatioOf(doc, now)
+  const base = stallUnitPrice(stack)
+  const unit = stallUnitPrice(stack, ratio)
+  const perk = unit === base ? undefined : { base, percent: (ratio / STALL_PRICE_RATIO - 1) * 100 }
+  return { kind: 'price', qty: stack.qty, unit, perk }
+}
+
+/** "-3%", "+10%", "-0,4%". */
+export function percentText(percent: number): string {
+  const value = Math.round(percent * 10) / 10
+  return `${value > 0 ? '+' : ''}${String(value).replace('.', ',')}%`
+}

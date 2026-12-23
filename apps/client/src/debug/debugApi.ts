@@ -1,3 +1,4 @@
+import type { VoiceShown } from '../voice/SceneVoice'
 import { INTERIOR_MAP, energyPerMinute, energyAt, tileKey, tileToWorld, vec2 } from '@ff2/shared'
 import Phaser from 'phaser'
 import type { Player } from '../entities/Player'
@@ -137,6 +138,8 @@ export interface DebugApi {
   friendButtonOnPage(name: string, which: 'accept' | 'refuse' | 'gift'): ScreenPoint | null
   /** A plank of the gift paper over the Bolsa (#195), null while it is closed. */
   giftButtonOnPage(which: 'less' | 'more' | 'all' | 'send'): ScreenPoint | null
+  /** The voice chat (#647): the microphone button and each other player's name chip on the page. */
+  voice(): VoiceShown | null
   perfReset(): void
   perfStats(): PerfStats | null
   /**
@@ -341,6 +344,14 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     menuPointOnPage: (which) => {
       const point = scene.debugView.menuPoint(which)
       return point && screenToPage(point)
+    },
+    voice: () => {
+      const shown = scene.debugView.voice
+      if (!shown) return null
+      return {
+        mic: shown.mic && { ...shown.mic, ...screenToPage(shown.mic) },
+        names: shown.names.map((chip) => ({ ...chip, ...worldToPage(chip.x, chip.y) })),
+      }
     },
     weatherPanelText: () => scene.debugView.weatherPanelText(),
     friendButtonOnPage: (name, which) => {

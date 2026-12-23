@@ -127,15 +127,15 @@ describe('the village order board', () => {
     }
     doc.orders.list[0]!.pay = orderPay('pedra', 5)
     addItem(doc.inventory, 'pedra', 3, 0)
-    expect(deliverOrder(doc, 0)).toBe(ORDER_REFUSAL.notEnough)
+    expect(deliverOrder(doc, 0, BEFORE_BELL)).toBe(ORDER_REFUSAL.notEnough)
     addItem(doc.inventory, 'pedra', 4, 2)
     const reis = doc.wallet.reis
-    expect(deliverOrder(doc, 0)).toBe(orderPay('pedra', 5))
+    expect(deliverOrder(doc, 0, BEFORE_BELL)).toBe(orderPay('pedra', 5))
     expect(doc.wallet.reis).toBe(reis + orderPay('pedra', 5))
     expect(totalOf(doc.inventory, 'pedra')).toBe(2)
     expect(doc.inventory.find((stack) => stack.itemId === 'pedra')?.quality).toBe(2)
-    expect(deliverOrder(doc, 0)).toBe(ORDER_REFUSAL.delivered)
-    expect(deliverOrder(doc, 1)).toBe(ORDER_REFUSAL.noOrder)
+    expect(deliverOrder(doc, 0, BEFORE_BELL)).toBe(ORDER_REFUSAL.delivered)
+    expect(deliverOrder(doc, 1, BEFORE_BELL)).toBe(ORDER_REFUSAL.noOrder)
   })
 
   it('keeps an order open when its seed would not fit once its items leave the Bolsa (#410)', () => {
@@ -147,12 +147,12 @@ describe('the village order board', () => {
     addItem(doc.inventory, 'pedra', 6)
     fillBag(doc)
     const reis = doc.wallet.reis
-    expect(deliverOrder(doc, 0)).toBe(ORDER_REFUSAL.bagFull)
+    expect(deliverOrder(doc, 0, BEFORE_BELL)).toBe(ORDER_REFUSAL.bagFull)
     expect(doc.wallet.reis).toBe(reis)
     expect(totalOf(doc.inventory, 'pedra')).toBe(6)
     // All of the stone leaving frees its slot for the seed.
     doc.orders.list[0]!.qty = 6
-    expect(deliverOrder(doc, 0)).toBe(100)
+    expect(deliverOrder(doc, 0, BEFORE_BELL)).toBe(100)
     expect(totalOf(doc.inventory, 'semente-cenoura')).toBe(ORDERS.extraSeedQty)
   })
 
@@ -179,7 +179,7 @@ describe('the village order board', () => {
     doc.orders = { day: orderDay(BEFORE_BELL), list: [order] }
     addItem(doc.inventory, 'lenha', 2)
     const reis = doc.wallet.reis
-    expect(deliverOrder(doc, 0)).toBe(order.pay)
+    expect(deliverOrder(doc, 0, BEFORE_BELL)).toBe(order.pay)
     expect(doc.wallet.reis).toBe(reis + order.pay)
     expect(totalOf(doc.inventory, 'semente-cenoura')).toBe(ORDERS.extraSeedQty)
   })

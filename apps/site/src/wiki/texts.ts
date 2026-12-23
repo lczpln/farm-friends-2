@@ -408,6 +408,21 @@ export const VILLAGE = {
   theftLead: 'Para pegar algo na visita ou proteger a sua fazenda, veja ',
   gifts: (perDay: number): string =>
     `Presentes pra amigos: até ${perDay} itens por dia, somando todos os amigos. O presente espera no correio até você abrir. Se a Bolsa estiver cheia, libere espaço e tente de novo.`,
+  reputationTitle: 'Reputação',
+  reputation: (max: number): string =>
+    `Uma barra no seu Perfil, de -${max} (Malandro) a +${max} (Gente Boa). Todo mundo começa no zero, e só você vê a sua.`,
+  reputationGood: (gift: number, tree: number, help: number, order: number): string =>
+    `Sobe com presente (+${gift} por amigo por dia), árvore plantada no Morro (+${tree}), ajuda na obra de um amigo (+${help}) e encomenda do mural entregue (+${order}).`,
+  reputationBad: (theft: number, tree: number): string =>
+    `Desce a cada roubo que você leva embora (-${theft}) e a cada árvore derrubada no Morro (-${tree}). Se o dono recuperar a colheita, aquele roubo não conta. As árvores da sua fazenda não contam.`,
+  reputationDrift: (slow: number, fast: number): string =>
+    `À meia-noite ela volta um pouco para o zero: ${slow} pontos perto do meio, até ${fast} nas pontas.`,
+  reputationTitles: (side: number, top: number): string =>
+    `Os títulos: Neutro até ${side} pontos, depois Malandro ou Gente Boa e, a partir de ${top}, Rei dos Ladrões ou Coração de Ouro.`,
+  goodPerks: (discount: string, bonus: string): string =>
+    `Gente Boa, com a barra cheia: ${discount} de desconto em sementes, ração, animais, varas, iscas e enfeites, e ${bonus} a mais nas encomendas do mural.`,
+  badPerks: (from: number, to: number, ratio: string): string =>
+    `Malandro, com a barra cheia: o roubo cai de ${from} segundos para ${to}, e a barraca da vila paga ${ratio} do preço.`,
   whoTitle: 'Quem é quem',
   whoHead: ['Quem', 'O que faz'],
   daniloName: 'Danilo',
@@ -428,7 +443,7 @@ export const THEFT_GUIDE = {
       `Só dá para roubar de amigos. Você e o dono precisam estar no nível ${level} ou acima.`,
     targets: 'Dá para levar colheitas maduras da horta e da estufa, ovos dos ninhos e leite do celeiro.',
     take: (seconds: number): string =>
-      `Na visita, toque na colheita, no ninho ou no bicho e depois na máscara. Fique parado por ${seconds} segundos, até a barra encher.`,
+      `Na visita, toque na colheita, no ninho ou no bicho e depois na máscara. Fique parado por ${seconds} segundos, até a barra encher. Para quem é Malandro, ela enche mais rápido.`,
     stop: 'Se você andar ou o dono te alcançar, a barra para e nada é levado.',
     loot: 'Não tem sorteio: barra cheia, roubo feito. Você leva tudo o que estava ali, com as estrelas que o dono teria, mas não ganha XP. Precisa ter espaço na Bolsa.',
     pending:

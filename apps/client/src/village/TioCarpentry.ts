@@ -1,5 +1,6 @@
 import type { Room } from '@colyseus/sdk'
 import {
+  shopPriceFor,
   BUILD_ID,
   isBarnBuildId,
   CARPENTRY_LINES,
@@ -179,7 +180,13 @@ export class TioCarpentry {
     Object.assign(store.doc, reply.doc)
     const refusal = reply.refusal
     if (!refusal && from && bag.isShowing(this.views[1]))
-      shopFeedback(this.parts, from, reply.id, decorationById(reply.id).reis * (reply.qty ?? 1), true)
+      shopFeedback(
+        this.parts,
+        from,
+        reply.id,
+        shopPriceFor(store.doc, decorationById(reply.id).reis, store.now()) * (reply.qty ?? 1),
+        true,
+      )
     store.changed()
     bag.refresh()
     if (!refusal) return

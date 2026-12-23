@@ -5,6 +5,7 @@ import { fishingGearLocked } from '../fishing/gear'
 import { ENERGY_COST, hasEnergy, spendEnergy } from '../energy/energy'
 import { GROUND_TERRAIN, SOIL_WATER } from '../ground/constants'
 import type { Biome } from '../account/biomes'
+import type { SpotId } from '../fishing/catalogue'
 import type { Ground } from '../ground/Ground'
 import { addItem, countOf, removeItem } from '../inventory/inventory'
 import { fitsInBag, fitsInBagAtAnyQuality } from '../inventory/bag'
@@ -56,6 +57,8 @@ export interface FarmContext {
   fieldOrigin?: FieldOrigin
   /** The biome of the farm whose water is fished: a visited friend's (#405); the doc's own farm when missing. */
   waterBiome?: Biome
+  /** A public fishing spot the farmer stands at, off any farm (the Rio da estrada, #275): it wins over the farm's water. */
+  spot?: SpotId
 }
 
 export const FARM_REFUSAL = {
@@ -414,19 +417,30 @@ export function sellItem(doc: PlayerDoc, itemId: string, qty: number, quality: n
   return earned
 }
 
-export function checkBuySeed(doc: PlayerDoc, seedId: string, qty: number): FarmRefusal | null {
+/** `unit` is what this player pays for one: the shops pass their reputation's price (#646). */
+export function checkBuySeed(
+  doc: PlayerDoc,
+  seedId: string,
+  qty: number,
+  unit = cropOfSeed(seedId)?.seedPrice ?? 0,
+): FarmRefusal | null {
   const sheet = cropOfSeed(seedId)
   if (!sheet || !Number.isSafeInteger(qty) || qty < 1) return FARM_REFUSAL.noSeed
   if (sheet.unlockLevel > doc.progress.level) return FARM_REFUSAL.locked
-  if (doc.wallet.reis < sheet.seedPrice * qty) return FARM_REFUSAL.notEnoughMoney
+  if (doc.wallet.reis < unit * qty) return FARM_REFUSAL.notEnoughMoney
   if (!fitsInBag(doc, [{ itemId: seedId, qty }])) return FARM_REFUSAL.bagFull
   return null
 }
 
-export function buySeed(doc: PlayerDoc, seedId: string, qty: number): FarmRefusal | null {
-  const refusal = checkBuySeed(doc, seedId, qty)
+export function buySeed(
+  doc: PlayerDoc,
+  seedId: string,
+  qty: number,
+  unit = cropOfSeed(seedId)?.seedPrice ?? 0,
+): FarmRefusal | null {
+  const refusal = checkBuySeed(doc, seedId, qty, unit)
   if (refusal) return refusal
-  doc.wallet.reis -= cropOfSeed(seedId)!.seedPrice * qty
+  doc.wallet.reis -= unit * qty
   addItem(doc.inventory, seedId, qty)
   return null
 }
