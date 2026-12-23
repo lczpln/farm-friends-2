@@ -9,7 +9,9 @@ import {
   BUBBLE_COUNT_OFFSET_PX,
   BUBBLE_EMPTY,
   BUBBLE_FEEL,
+  BUBBLE_LIST,
   BUBBLE_LOCKED,
+  BUBBLE_MORPH,
   BUBBLE_RADIUS,
   BUBBLE_SCREEN_MARGIN_PX,
   MAX_SEED_BUBBLES,
@@ -20,10 +22,12 @@ import {
 import { prefersReducedMotion, shakeFeel } from '../ui/kit/feel'
 import { iconFrame } from '../ui/icons'
 import { bubbleAnchors } from '../view/keepScreensFixed'
-import { layoutBubbles } from './bubbleLayout'
+import { BubbleRowText } from './BubbleRowText'
+import { layoutBubbles, layoutList } from './bubbleLayout'
+import { paperPillTexture } from './paperBubbleTexture'
 import type { ActionId } from '../constants/interaction'
 import { BubbleCaptionTag } from './BubbleCaptionTag'
-import type { BubbleCaption, BubbleOption, ChosenAction, Interactable } from './Interactable'
+import type { BubbleArrangement, BubbleCaption, BubbleOption, ChosenAction, Interactable } from './Interactable'
 import { TapOutline } from './TapOutline'
 
 // The clock plus “3h 59” needs its own space under both Move and Store.
@@ -31,6 +35,8 @@ const EDIT_TIMER_STEP = 100
 // Clear the top of the running press and its progress bar outdoors and indoors.
 const TIMER_LIFT = 140
 const MAX_BUBBLES = Math.max(8, MAX_SEED_BUBBLES)
+const ROW_ICON_SCALE = 0.5
+const ARRANGEMENTS = { arc: layoutBubbles, list: layoutList } as const
 
 interface Bubble {
   paper: Phaser.GameObjects.Image
@@ -38,6 +44,10 @@ interface Bubble {
   count: Phaser.GameObjects.BitmapText
   /** The line under it (a price, the Nível it waits for, #139). */
   caption: BubbleCaptionTag
+  /** A list row's text (#649). */
+  rowText: BubbleRowText
+  /** Drawn as a row of a list. */
+  row: boolean
   /** Shown greyed out (BubbleOption.empty). */
   empty: boolean
   /** The padlock of a bubble a visitor may not use (#405). */
@@ -90,6 +100,10 @@ export class ActionBubbles {
   private readonly bubbles: Bubble[] = []
   private readonly centres: Vec2[] = Array.from({ length: MAX_BUBBLES }, () => vec2())
   private open: Interactable | undefined
+  /** Where the open bubbles flew out of (`morph`), to fold back into. */
+  private foldPoint: Vec2 | undefined
+  private folding = false
+  private foldTimer: Phaser.Time.TimerEvent | undefined
   private options: BubbleOption[] = []
   private readonly outline: TapOutline
   private readonly burst: Burst
@@ -125,7 +139,7 @@ export class ActionBubbles {
         .setDepth(DEPTH.actionArc)
         .setInteractive(
           new Phaser.Geom.Circle(BUBBLE_RADIUS, BUBBLE_RADIUS, BUBBLE_RADIUS),
-          Phaser.Geom.Circle.Contains,
+          (circle: Phaser.Geom.Circle, x: number, y: number) => this.hits(i, circle, x, y),
         )
         .setVisible(false)
       const icon = scene.add.image(0, 0, ICONS_KEY).setDepth(DEPTH.actionArc).setVisible(false)
@@ -143,12 +157,20 @@ export class ActionBubbles {
           onRefuse?.(choice)
           return
         }
+        // The bubble that turns into a list stays where it is for `morph`.
+        if (choice && this.options[i]!.opensList) {
+          onChoose(choice)
+          return
+        }
         if (choice) this.burstFrom(bubble)
         this.close(i)
         if (choice) onChoose(choice)
       })
       const caption = new BubbleCaptionTag(scene)
+      const rowText = new BubbleRowText(scene)
       this.bubbles.push({
+        rowText,
+        row: false,
         paper,
         icon,
         count,
@@ -163,6 +185,12 @@ export class ActionBubbles {
         lockX: 0,
       })
     }
+  }
+
+  /** A tap in bubble `i`'s own pixels: its disc, or its whole row. */
+  private hits(i: number, circle: Phaser.Geom.Circle, x: number, y: number): boolean {
+    if (!this.bubbles[i]!.row) return Phaser.Geom.Circle.Contains(circle, x, y)
+    return x >= 0 && y >= 0 && x <= BUBBLE_LIST.width && y <= BUBBLE_LIST.height
   }
 
   get selectedPiece() {
@@ -225,20 +253,119 @@ export class ActionBubbles {
   }
 
   /** An arc of ready-made bubbles (the cart's stops, #184). */
-  showArc(interactable: Interactable, options: BubbleOption[]): void {
-    this.showOptions(interactable, options)
+  showArc(interactable: Interactable, options: BubbleOption[], arrangement?: BubbleArrangement): void {
+    this.showOptions(interactable, options, arrangement)
+  }
+
+  /** Whether the open bubbles came out of one of them (`morph`) and can fold back into it. */
+  get isMorphed(): boolean {
+    return this.foldPoint !== undefined
+  }
+
+  /**
+   * The open bubble `index` turns into new bubbles (#649): they fly out of it into place, while the first bubble
+   * (walk) slides over to its own.
+   */
+  morph(index: number, options: BubbleOption[], arrangement: BubbleArrangement): void {
+    const target = this.open
+    const source = this.bubbles[index]
+    if (!target || !source) return
+    const from = vec2(source.paper.x, source.paper.y)
+    const walk = vec2(this.bubbles[0]!.paper.x, this.bubbles[0]!.paper.y)
+    this.showOptions(target, options, arrangement, (i) => (i === 0 ? walk : from))
+    this.foldPoint = from
+    this.puff(from)
+  }
+
+  /** The reverse of `morph`: the bubbles are sucked back to where they came from, and `options` pop up again. */
+  fold(options: BubbleOption[], arrangement: BubbleArrangement = 'arc'): void {
+    const target = this.open
+    const into = this.foldPoint
+    if (!target || !into || this.folding) return
+    this.folding = true
+    const unfold = () => {
+      const walk = vec2(this.bubbles[0]!.paper.x, this.bubbles[0]!.paper.y)
+      this.showOptions(target, options, arrangement, (i) => (i === 0 ? walk : into))
+      this.puff(into)
+    }
+    if (prefersReducedMotion()) {
+      unfold()
+      return
+    }
+    const rows = this.bubbles.slice(1, this.options.length)
+    rows.forEach((bubble, i) => {
+      const { paper, icon, rowText } = bubble
+      this.stopRefusal(bubble)
+      paper.disableInteractive()
+      this.scene.tweens.killTweensOf([paper, icon, rowText.container])
+      for (const part of [paper, icon, rowText.container]) {
+        this.scene.tweens.add({
+          targets: part,
+          x: into.x,
+          y: into.y,
+          scale: part.scale * BUBBLE_MORPH.fromScale,
+          alpha: 0,
+          delay: i * (BUBBLE_MORPH.staggerMs / 2),
+          duration: BUBBLE_MORPH.foldMs,
+          ease: 'Quad.easeIn',
+        })
+      }
+    })
+    const last = (rows.length - 1) * (BUBBLE_MORPH.staggerMs / 2)
+    this.foldTimer = this.scene.time.delayedCall(last + BUBBLE_MORPH.foldMs, unfold)
+  }
+
+  /** A part travels from `from` to where it was just laid out, growing from `grow` of its size as it goes. */
+  private travel(
+    part: Phaser.GameObjects.Image | Phaser.GameObjects.Container,
+    from: Vec2,
+    delay: number,
+    grow: number,
+  ): void {
+    const { x, y, scale } = part
+    part
+      .setPosition(from.x, from.y)
+      .setScale(scale * grow)
+      .setAlpha(1)
+    this.scene.tweens.add({ targets: part, x, y, scale, delay, duration: BUBBLE_MORPH.openMs, ease: BUBBLE_MORPH.ease })
+  }
+
+  /** Paper specks fly out of a point. */
+  private puff(at: Vec2): void {
+    this.burst.specks.forEach((speck, i) => {
+      this.scene.tweens.killTweensOf(speck)
+      const angle = (i / this.burst.specks.length) * Math.PI * 2
+      speck.setPosition(at.x, at.y).setAlpha(1).setVisible(true)
+      this.scene.tweens.add({
+        targets: speck,
+        x: Math.round(at.x + Math.cos(angle) * (BUBBLE_RADIUS + BUBBLE_FEEL.speckReach)),
+        y: Math.round(at.y + Math.sin(angle) * (BUBBLE_RADIUS + BUBBLE_FEEL.speckReach)),
+        alpha: 0,
+        duration: BUBBLE_FEEL.speckMs,
+        ease: 'Quad.easeOut',
+        onComplete: () => speck.setVisible(false),
+      })
+    })
+  }
+
+  private forgetMorph(): void {
+    this.foldTimer?.remove()
+    this.foldTimer = undefined
+    this.foldPoint = undefined
+    this.folding = false
   }
 
   /** Closes the bubbles: they shrink away (one that burst, `burst`, is hidden at once) and the outline goes. */
   close(burst?: number): void {
+    this.forgetMorph()
     this.open?.onSelection?.(false)
     this.open = undefined
     this.options = []
     this.outline.hide()
     this.bubbles.forEach((bubble, i) => {
-      const { paper, icon, count, caption, lock } = bubble
+      const { paper, icon, count, caption, lock, rowText } = bubble
       this.stopRefusal(bubble)
-      this.scene.tweens.killTweensOf([paper, icon, count, lock, caption.container])
+      this.scene.tweens.killTweensOf([paper, icon, count, lock, caption.container, rowText.container])
       count.setVisible(false)
       lock.setVisible(false)
       // A shrinking bubble takes no more taps.
@@ -247,10 +374,11 @@ export class ActionBubbles {
         paper.setVisible(false)
         icon.setVisible(false)
         caption.hide()
+        rowText.hide()
         return
       }
       this.scene.tweens.add({
-        targets: [paper, icon, caption.container],
+        targets: [paper, icon, caption.container, rowText.container],
         scale: BUBBLE_FEEL.outScale,
         alpha: 0,
         duration: BUBBLE_FEEL.outMs,
@@ -259,18 +387,26 @@ export class ActionBubbles {
           paper.setVisible(false)
           icon.setVisible(false)
           caption.hide()
+          rowText.hide()
         },
       })
     })
   }
 
-  private showOptions(interactable: Interactable, options: BubbleOption[]): void {
+  private showOptions(
+    interactable: Interactable,
+    options: BubbleOption[],
+    arrangement: BubbleArrangement = 'arc',
+    /** Where bubble `i` flies in from, instead of springing up where it stands. */
+    from?: (i: number) => Vec2,
+  ): void {
+    this.forgetMorph()
     this.open?.onSelection?.(false)
     this.open = interactable
     interactable.onSelection?.(true)
     this.options = options.slice(0, MAX_BUBBLES)
     bubbleAnchors.set(this.scene, interactable.anchor)
-    layoutBubbles(interactable.anchor, this.options.length, this.centres)
+    ARRANGEMENTS[arrangement](interactable.anchor, this.options.length, this.centres)
     // Leave room for the workbench's two recipe names or the two edit countdowns above a machine.
     const countdown = this.options.some((o) => o.action === ACTION.move && o.caption)
     const grain = this.options[0]?.action === ACTION.grind
@@ -298,26 +434,47 @@ export class ActionBubbles {
     this.keepOnScreen(this.options.length, countdown)
     this.outline.show(interactable.outline)
     this.bubbles.forEach((bubble, i) => {
-      const { paper, icon, count, caption, lock } = bubble
+      const { paper, icon, count, caption, lock, rowText } = bubble
       const option = this.options[i]
       this.stopRefusal(bubble)
-      this.scene.tweens.killTweensOf([paper, icon, count, lock, caption.container])
+      this.scene.tweens.killTweensOf([paper, icon, count, lock, caption.container, rowText.container])
       // Hidden images get no input, so unused bubbles cannot be tapped.
       paper.setVisible(option !== undefined)
       icon.setVisible(option !== undefined)
       count.setVisible(option?.count !== undefined)
       lock.setVisible(option?.locked === true)
       caption.hide()
+      rowText.hide()
       if (!option) return
       const centre = this.centres[i]!
-      paper.setPosition(centre.x, centre.y).setInteractive()
-      icon.setPosition(centre.x, centre.y).setFrame(iconFrame(this.scene, option.iconId))
+      bubble.row = option.rowText !== undefined
+      paper.setTexture(
+        bubble.row ? paperPillTexture(this.scene, BUBBLE_LIST.width, BUBBLE_LIST.height) : BUBBLE_PAPER_KEY,
+      )
       bubble.homeX = centre.x
-      bubble.iconX = centre.x
+      bubble.iconX = bubble.row ? centre.x - BUBBLE_LIST.width / 2 + BUBBLE_LIST.iconX : centre.x
+      paper.setPosition(centre.x, centre.y).setInteractive()
+      icon.setPosition(bubble.iconX, centre.y).setFrame(iconFrame(this.scene, option.iconId))
       this.setEmpty(bubble, option.empty === true)
       if (option.risky && !option.empty) paper.setTint(BUBBLE_RISKY.paperTint)
 
-      this.springIn([paper, icon], i)
+      if (option.rowText !== undefined) rowText.show(option.rowText, centre.x, centre.y)
+      // A row is low: its icon stands at half size inside it.
+      const iconScale = bubble.row ? ROW_ICON_SCALE : 1
+      if (from && !prefersReducedMotion()) {
+        paper.setScale(1)
+        icon.setScale(iconScale)
+        // Walk (the first) only slides over; the rest grow out, the one nearest to where they come from first.
+        const grow = i === 0 ? 1 : BUBBLE_MORPH.fromScale
+        const delay = i === 0 ? 0 : (this.options.length - 1 - i) * BUBBLE_MORPH.staggerMs
+        this.travel(paper, from(i), delay, grow)
+        this.travel(icon, from(i), delay, grow)
+        if (bubble.row) this.travel(rowText.container, from(i), delay, grow)
+      } else {
+        this.springIn([paper], i)
+        this.springIn([icon], i, iconScale)
+        if (bubble.row) this.springIn([rowText.container], i)
+      }
       if (bubble.empty && !option.locked) icon.setAlpha(BUBBLE_EMPTY.iconAlpha)
       if (option.locked) {
         this.applyLock(bubble, 0, option.count !== undefined)
@@ -419,10 +576,11 @@ export class ActionBubbles {
    */
   private refuse(i: number): void {
     const bubble = this.bubbles[i]!
-    const { paper, icon, count, caption } = bubble
+    const { paper, icon, count, caption, rowText } = bubble
     this.stopRefusal(bubble)
     if (prefersReducedMotion()) return
-    const parts = [paper, icon]
+    // A row does not squash: its icon keeps its own size.
+    const parts = bubble.row ? [paper] : [paper, icon, rowText.container]
     // A tap during the spring-in: the bubble stands at its size before it squashes.
     this.scene.tweens.killTweensOf(parts)
     for (const part of parts) part.setScale(1)
@@ -460,7 +618,7 @@ export class ActionBubbles {
       )
     }
     const shakeStart = this.scene.time.delayedCall(BUBBLE_EMPTY.shakeDelayMs, () => {
-      const parts = [paper, icon, count, bubble.lock, caption.container]
+      const parts = [paper, icon, count, bubble.lock, caption.container, rowText.container]
       bubble.refusal.push(shakeFeel(this.scene, parts, BUBBLE_EMPTY.shake))
     })
     bubble.refusal.push(squashIn)
@@ -474,9 +632,10 @@ export class ActionBubbles {
     if (bubble.refusal.length === 0) return
     for (const tween of bubble.refusal) tween.stop()
     bubble.refusal.length = 0
-    const { paper, icon, count, caption } = bubble
+    const { paper, icon, count, caption, rowText } = bubble
     paper.setScale(1).setX(bubble.homeX)
-    icon.setScale(1).setX(bubble.iconX)
+    icon.setScale(bubble.row ? ROW_ICON_SCALE : 1).setX(bubble.iconX)
+    rowText.container.setScale(1).setX(bubble.homeX)
     count.setX(bubble.countX)
     bubble.lock.setX(bubble.lockX).setAngle(0)
     caption.container.setX(bubble.homeX)
@@ -490,11 +649,11 @@ export class ActionBubbles {
    * A bubble springs up where it stands: it grows past its size and settles. Only its scale moves, never its
    * centre, so a finger (or a script) on the centre hits it from the first frame.
    */
-  private springIn(parts: (Phaser.GameObjects.Image | Phaser.GameObjects.Container)[], i: number): void {
-    for (const part of parts) part.setScale(BUBBLE_FEEL.fromScale).setAlpha(1)
+  private springIn(parts: (Phaser.GameObjects.Image | Phaser.GameObjects.Container)[], i: number, scale = 1): void {
+    for (const part of parts) part.setScale(BUBBLE_FEEL.fromScale * scale).setAlpha(1)
     this.scene.tweens.add({
       targets: parts,
-      scale: 1,
+      scale,
       delay: this.inDelay(i),
       duration: BUBBLE_FEEL.inMs,
       ease: BUBBLE_FEEL.inEase,
@@ -503,9 +662,14 @@ export class ActionBubbles {
 
   /** The chosen bubble swells and vanishes while paper specks fly out of it. */
   private burstFrom(bubble: Bubble): void {
-    const { paper, icon, specks } = this.burst
-    this.scene.tweens.killTweensOf([paper, icon, ...specks])
-    paper.setPosition(bubble.paper.x, bubble.paper.y).setScale(bubble.paper.scale).setAlpha(1).setVisible(true)
+    const { paper, icon } = this.burst
+    this.scene.tweens.killTweensOf([paper, icon])
+    paper
+      .setTexture(bubble.paper.texture.key)
+      .setPosition(bubble.paper.x, bubble.paper.y)
+      .setScale(bubble.paper.scale)
+      .setAlpha(1)
+      .setVisible(true)
     icon
       .setFrame(bubble.icon.frame.name)
       .setPosition(bubble.icon.x, bubble.icon.y)
@@ -523,19 +687,7 @@ export class ActionBubbles {
         icon.setVisible(false)
       },
     })
-    specks.forEach((speck, i) => {
-      const angle = (i / specks.length) * Math.PI * 2
-      speck.setPosition(paper.x, paper.y).setAlpha(1).setVisible(true)
-      this.scene.tweens.add({
-        targets: speck,
-        x: Math.round(paper.x + Math.cos(angle) * (BUBBLE_RADIUS + BUBBLE_FEEL.speckReach)),
-        y: Math.round(paper.y + Math.sin(angle) * (BUBBLE_RADIUS + BUBBLE_FEEL.speckReach)),
-        alpha: 0,
-        duration: BUBBLE_FEEL.speckMs,
-        ease: 'Quad.easeOut',
-        onComplete: () => speck.setVisible(false),
-      })
-    })
+    this.puff(vec2(paper.x, paper.y))
   }
 
   /** Slides the whole arc so every bubble stays inside the camera's view (a tap near the screen's edge), below the top inset. */
@@ -545,6 +697,7 @@ export class ActionBubbles {
     const left = origin.x + (view.left - origin.x) * zoom
     const right = origin.x + (view.right - origin.x) * zoom
     const top = origin.y + (view.top - origin.y) * zoom
+    const rowMargin = BUBBLE_LIST.width / 2 + BUBBLE_SCREEN_MARGIN_PX
     const margin =
       (this.options[0]?.action === ACTION.press && count === 1
         ? 110
@@ -557,8 +710,9 @@ export class ActionBubbles {
     let dy = 0
     for (let i = 0; i < count; i++) {
       const { x, y } = this.centres[i]!
-      dx = Math.max(dx, left + margin - x)
-      dx = Math.min(dx, right - margin - x)
+      const side = this.options[i]!.rowText === undefined ? margin : rowMargin
+      dx = Math.max(dx, left + side - x)
+      dx = Math.min(dx, right - side - x)
       dy = Math.max(dy, top + this.topInset() + margin - y)
     }
     if (dx === 0 && dy === 0) return

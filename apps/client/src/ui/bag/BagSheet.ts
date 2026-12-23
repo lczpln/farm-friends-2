@@ -206,6 +206,15 @@ export class BagSheet {
     return Math.min(this.frame.y, ...tabTops)
   }
 
+  /** The paper's size on the screen (a sheet's own content lays out on it). */
+  get paperWidth(): number {
+    return this.paper.width
+  }
+
+  get paperHeight(): number {
+    return this.paper.height
+  }
+
   get centreX(): number {
     return this.frame.x + this.frame.width / 2
   }

@@ -1,7 +1,9 @@
 import {
   MAP_SPAWN,
   FOREST_DOC_KEY,
+  FOREST_RANKING_DOC_KEY,
   upgradeForestDoc,
+  upgradeForestRankingDoc,
   MINE_DOC_KEY,
   upgradeMineDoc,
   upgradeVillageDoc,
@@ -71,6 +73,7 @@ export async function startGameServer(
       [VILLAGE_DOC_KEY]: upgradeVillageDoc,
       [WEATHER_DOC_KEY]: upgradeWeatherDoc,
       [FOREST_DOC_KEY]: upgradeForestDoc,
+      [FOREST_RANKING_DOC_KEY]: upgradeForestRankingDoc,
       [MINE_DOC_KEY]: upgradeMineDoc,
     }),
   )
@@ -123,6 +126,7 @@ export async function startGameServer(
     random: Math.random,
     notices,
     weather,
+    forestPool: () => forest.pool(),
     buildTrailMap: await loadTrailMapBuilder(),
   })
   registerFarmRoomRoute(http, {

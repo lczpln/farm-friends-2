@@ -99,6 +99,8 @@ export const ACTION = {
   cart: 'cart',
   /** A broken piece of the farm (#272): its paper says what it is, what mending it costs and who mends it. */
   repairInfo: 'repair-info',
+  /** Read the forest sign at the Morro's entrance: who planted and who felled (#321). */
+  forestRanking: 'forest-ranking',
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 
@@ -139,6 +141,8 @@ export const MINE_CART_TARGET = `piece:${MINE_CART_PIECE}`
 export const REPAIR_TARGET_PREFIX = 'repair:'
 /** The village's own mural, where the day's orders hang (shared `orderBoardOf`, #194). */
 export const ORDER_BOARD_TARGET = 'order-board'
+/** The forest sign at the Morro's entrance (#321): "Ver" opens the ranking. */
+export const FOREST_SIGN_TARGET = 'forest-sign'
 
 /**
  * Pieces whose bubbles open this much higher than the usual arc over their top: the garden sign is short, so the arc
@@ -174,6 +178,7 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   [FISHING_BOARD_TARGET]: [ACTION.fishingOrder],
   [FORGE_BOARD_TARGET]: [ACTION.forgeOrder],
   [ORDER_BOARD_TARGET]: [ACTION.orders],
+  [FOREST_SIGN_TARGET]: [ACTION.forestRanking],
   /** Tio Cedinho's repairs on the farm (#272): one bubble, the piece's paper. */
   ...Object.fromEntries(REPAIR_IDS.map((repair) => [`${REPAIR_TARGET_PREFIX}${repair}`, [ACTION.repairInfo]])),
   /** The farm's water (M6, a stream on rio farms): the biome's home fishing spot. */
@@ -242,6 +247,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   descend: 'Descer',
   cart: 'Caçamba',
   'repair-info': 'Ver',
+  'forest-ranking': 'Ver',
 }
 
 /**
@@ -320,6 +326,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   cart: 'cacamba',
   // Each piece shows its own icon on the bubble (carpentry's REPAIR_ICON); this one is never seen there.
   'repair-info': 'cerca',
+  'forest-ranking': 'olho',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */
 export const MAX_SEED_BUBBLES = 5
@@ -399,6 +406,22 @@ export const BUBBLE_PAPER_COLOURS = {
 export const BUBBLE_PAPER_FIBRE_SPACING = atDensity(7)
 /** Angle between neighbouring bubbles of an arc (radians); the arc is centred straight above the anchor. */
 export const BUBBLE_ARC_STEP = Math.PI / 5
+/** A list of rows (#649): each row's size, the step between rows, the walk disc's distance left of them, the icon's
+ *  inset and the gap to the text. */
+export const BUBBLE_LIST = {
+  width: atDensity(68),
+  height: atDensity(16),
+  rowStep: atDensity(18),
+  walkOffset: atDensity(48),
+  iconX: atDensity(10),
+  iconHalf: atDensity(4),
+  textGap: atDensity(3),
+} as const
+/**
+ * The cart bubble turning into its list and back (#649, Lucas 2026-12-23): the rows fly out of the bubble one after
+ * another and overshoot into place; a tap outside sucks them back and the bubble pops up again.
+ */
+export const BUBBLE_MORPH = { openMs: 240, staggerMs: 40, foldMs: 140, fromScale: 0.6, ease: 'Back.easeOut' } as const
 /** Bubbles keep this far inside the screen's edge (art px); the HUD bar takes the top. */
 export const BUBBLE_SCREEN_MARGIN_PX = atDensity(2)
 /** A seed bubble's count sits at its lower right, this far from the centre. */

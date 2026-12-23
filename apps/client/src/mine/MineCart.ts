@@ -1,13 +1,13 @@
 import { cartStops, MINE_CART_PIECE, MINE_CART_STOPS, tileToWorld, vec2, type PlayerDoc, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { CART_SOUND } from '../constants/audio'
-import { ACTION, ACTION_ICONS } from '../constants/interaction'
 import { EFFECT } from '../constants/effects'
-import { CART_RIDE_FEEL, cartStopCaption } from '../constants/mine'
+import { CART_RIDE_FEEL } from '../constants/mine'
 import type { Player } from '../entities/Player'
 import { WorkEffects } from '../farm/WorkEffects'
 import type { BubbleOption } from '../interaction/Interactable'
 import { pieceNameOf } from '../world/pieceName'
+import { cartBubbles, cartRows } from './cartOptions'
 
 /** The seated farmer sorts just under the cart (depth is world px of the foot), so the tub's front covers the legs. */
 const CART_SEAT_UNDER = 0.5
@@ -43,22 +43,15 @@ export class MineCart {
     }
   }
 
-  /**
-   * The cart's arc after "walk": one bubble per stop the player reached; with none yet, the next stop greyed, so the
-   * tap answers and says how deep to go.
-   */
-  options(doc: PlayerDoc): BubbleOption[] {
-    const stop = (floor: number, empty: boolean): BubbleOption => ({
-      action: ACTION.cart,
-      iconId: ACTION_ICONS.cart,
-      stop: floor,
-      empty,
-      caption: { text: cartStopCaption(floor) },
-    })
-    const reached = cartStops(doc, this.floor)
-    if (reached.length > 0) return reached.map((floor) => stop(floor, false))
+  /** The cart's bubbles after "walk" (cartOptions.ts). */
+  bubbles(doc: PlayerDoc): BubbleOption[] {
     const next = MINE_CART_STOPS.find((floor) => floor > this.floor)
-    return next === undefined ? [] : [stop(next, true)]
+    return cartBubbles(cartStops(doc, this.floor), next)
+  }
+
+  /** The list its bubble turns into. */
+  rows(doc: PlayerDoc): BubbleOption[] {
+    return cartRows(cartStops(doc, this.floor))
   }
 
   /** The farmer climbs in and the cart rolls away up the rails, out of view (ease in); then `gone`. */

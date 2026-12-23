@@ -8,6 +8,7 @@ import {
   openVillage,
   readyAfterWalk,
   readWaitingLetter,
+  stillOnPage,
   expectArrival,
   sceneIs,
   startingAt,
@@ -148,8 +149,33 @@ test('online: the mine letter opens the mouth; across the ledge to the village a
   // And back in through the open mouth.
   await goThroughGate(page, MINE_MOUTH.near, MINE_MOUTH.door)
   await sceneIs(page, 'mine')
+  // Reaching floor 11 opens its cart stop for good: ride to 1 and the cart's list offers 6 and 11 (#649).
+  await page.goto(`/?debug&mina=11&${E2E_HOUR}`)
+  await sceneIs(page, 'mine')
+  await rideCart(page, MINE_CART_BY_FLOOR[11], 'Andar 1')
+  await arrivedOnFloor(page, 1)
+  await page.goto(`/?debug&${E2E_HOUR}`)
+  await sceneIs(page, 'mine')
+  await rideCart(page, MINE_CART_BY_FLOOR[1], 'Andar 11')
+  await arrivedOnFloor(page, 11)
   expect(farmErrors).toEqual([])
 })
+
+/** On maps/morro.tmj: a young tree beside the path past the bridge, and the forest sign before it (#321). */
+const FOREST_TREE = [11.5, 17.5] as const
+/** The board, not the foot: a tap between the sign's legs is a tap on the grass. */
+const FOREST_SIGN_BOARD = [2.4, 17.3] as const
+
+/** Taps a thing on the Morro and chooses one of its bubbles. */
+async function tapForestThing(page: Page, at: readonly number[], action: string): Promise<void> {
+  await readyAfterWalk(page)
+  const point = await page.evaluate(([u, v]) => window.__ff2world!.tileToPage(u!, v!), [at[0]!, at[1]!])
+  await page.mouse.click(point.x, point.y)
+  await page.waitForFunction((key) => window.__ff2world!.bubbleActions().includes(key), action)
+  const index = (await page.evaluate(() => window.__ff2world!.bubbleActions())).indexOf(action)
+  const bubble = await page.evaluate((i) => window.__ff2world!.bubblesOnPage()[i]!, index)
+  await page.mouse.click(bubble.x, bubble.y)
+}
 
 test('online: the eastern road reaches the hill before its bridge and returns to the village (#320)', async ({
   newFarmer,
@@ -163,9 +189,59 @@ test('online: the eastern road reaches the hill before its bridge and returns to
   await expectArrival(page, 'Morro de todos', 'morro')
   expect((await page.evaluate(() => window.__ff2world!.position())).u).toBeCloseTo(1.5)
   expect((await walkTo(page, 11.5, 19.5)).u).toBeGreaterThan(10)
+  // The forest sign (#321): fell a young tree beside the path, then read the sign's Cortaram tab on the way out.
+  await tapForestThing(page, FOREST_TREE, 'chop')
+  await page.waitForFunction(() => !window.__ff2world!.forestWorking())
+  await walkTo(page, 4.5, 19.5)
+  await tapForestThing(page, FOREST_SIGN_BOARD, 'forest-ranking')
+  const opened = await page.waitForFunction(() => window.__ff2world!.forestRanking())
+  expect(await opened.jsonValue()).toMatchObject({ tab: 0 })
+  const felled = await page.evaluate(() => window.__ff2world!.forestRankingTabOnPage(1)!)
+  await page.mouse.click(felled.x, felled.y)
+  const cut = await page.waitForFunction(() => {
+    const sheet = window.__ff2world!.forestRanking()
+    return sheet?.tab === 1 ? sheet : null
+  })
+  expect((await cut.jsonValue())!.names).toContain('Ipe' + tag)
+  await page.mouse.click(OBSERVER_VIEWPORT.width / 2, 12)
+  await page.waitForFunction(() => !window.__ff2world!.forestRanking())
   await goThroughGate(page, [2.5, 19.5], [0.5, 19.5])
   await sceneIs(page, 'village')
   await expectArrival(page, 'Vila do Sino', 'village')
   expect((await page.evaluate(() => window.__ff2world!.position())).u).toBeCloseTo(51.5)
   expect(errors).toEqual([])
 })
+
+/** The ride restarts the same scene, so the floor's own sign is what says it arrived (the last one may still show). */
+const arrivedOnFloor = (page: Page, floor: number) =>
+  page.waitForFunction(
+    (label) => window.__ff2world?.placeSigns()?.some((sign) => sign.label === label),
+    `A Lavra · Andar ${floor}`,
+  )
+
+/** Where each cart floor's map stands the rider (spawn "da-cacamba"), beside the cart. */
+const MINE_CART_BY_FLOOR = { 1: [11.6, 16], 11: [13.5, 22.3] } as const
+
+/** From beside the cart, turns its bubble into the list, folds it back by tapping outside, and rides from the list. */
+async function rideCart(page: Page, beside: readonly [number, number], label: string) {
+  await walkTo(page, ...beside)
+  await page.keyboard.press('e')
+  await tapBubble(page, 'Viajar')
+  await page.waitForFunction((wanted) => window.__ff2world!.bubbleLabels().includes(wanted), label)
+  // A tap outside folds the list back into the cart's bubble.
+  await page.mouse.click(30, 200)
+  await tapBubble(page, 'Viajar')
+  await tapBubble(page, label)
+}
+
+async function tapBubble(page: Page, label: string) {
+  await page.waitForFunction((wanted) => window.__ff2world!.bubbleLabels().includes(wanted), label)
+  // The list's rows fly in: tap where the bubble has come to rest.
+  const point = await stillOnPage(page, async () =>
+    page.evaluate((wanted) => {
+      const world = window.__ff2world!
+      return world.bubblesOnPage()[world.bubbleLabels().indexOf(wanted)]!
+    }, label),
+  )
+  await page.mouse.click(point.x, point.y)
+}
