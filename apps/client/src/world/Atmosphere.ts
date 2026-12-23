@@ -4,6 +4,7 @@ import { ATMOSPHERE_TEXTURE, CLOUD_SHADOW, VIGNETTE } from '../constants/atmosph
 import { LIGHT_MAP_DEPTH } from '../constants/lighting'
 import { cloudAt, cloudPuffs, driftAt, vignetteAt } from './atmosphereShapes'
 import { shapeTexture } from './glowTexture'
+import { viewOf, WHOLE_MAP_MAX } from './viewWindow'
 import type { WorldBounds } from './worldBounds'
 
 /** Just under the light map: multiplied over the world like it, under names, bubbles and the HUD. */
@@ -18,6 +19,9 @@ function cloudCount(bounds: WorldBounds): number {
   const span = (bounds.width + longest * 2) * (bounds.height + longest)
   return Math.max(1, Math.round(span / CLOUD_SHADOW.areaPerCloud))
 }
+
+/** The repeat of `at`, every `span` px, nearest to `target`. */
+const repeatNear = (at: number, span: number, target: number): number => at + Math.round((target - at) / span) * span
 
 interface Cloud {
   sprite: Phaser.GameObjects.Image
@@ -34,6 +38,9 @@ interface Cloud {
  */
 export class Atmosphere {
   private readonly vignette: Phaser.GameObjects.Image
+  /** What the clouds drift across: the whole map, or on a long one a stretch that repeats all along it. */
+  private readonly bounds: WorldBounds
+  private readonly repeats: { x: boolean; y: boolean }
   private readonly clouds: Cloud[] = []
   /** How far the clouds have drifted (world px), moved each frame by the wind (setSky). */
   private readonly travel = { x: 0, y: 0 }
@@ -49,9 +56,15 @@ export class Atmosphere {
   /** `shadowTop`: cloud shadows are cut above this y (a screen scene's sky band ends there). */
   constructor(
     private readonly scene: Phaser.Scene,
-    private readonly bounds: WorldBounds,
+    ground: WorldBounds,
     private readonly shadowTop = Number.NEGATIVE_INFINITY,
   ) {
+    this.bounds = {
+      ...ground,
+      width: Math.min(ground.width, WHOLE_MAP_MAX.width),
+      height: Math.min(ground.height, WHOLE_MAP_MAX.height),
+    }
+    this.repeats = { x: this.bounds.width < ground.width, y: this.bounds.height < ground.height }
     this.vignette = scene.add
       .image(0, 0, this.drawVignette())
       .setOrigin(0, 0)
@@ -59,7 +72,7 @@ export class Atmosphere {
       .setDepth(LIGHT_MAP_DEPTH - UNDER_LIGHT_MAP)
       .setBlendMode(Phaser.BlendModes.MULTIPLY)
       .setTint(VIGNETTE.colour)
-    const count = cloudCount(bounds)
+    const count = cloudCount(this.bounds)
     for (let n = 0; n < count; n++) this.clouds.push(this.addCloud(n))
     const onResize = () => this.vignette.setTexture(this.drawVignette())
     scene.scale.on(Phaser.Scale.Events.RESIZE, onResize)
@@ -88,14 +101,19 @@ export class Atmosphere {
     this.travel.y += this.sky.velocityY * seconds
     const shownCount = Math.round(this.clouds.length * this.sky.shown)
     const { x, y, width, height } = this.bounds
+    const view = viewOf(this.scene.cameras.main)
     for (const [n, cloud] of this.clouds.entries()) {
       const visible = !indoors && day > 0 && n < shownCount
       cloud.sprite.setVisible(visible).setAlpha(Math.min(1, CLOUD_SHADOW.alpha * day * this.sky.alphaScale))
       if (!visible) continue
       // Whole pixels, so the shadow's dither never shimmers as it slides.
+      const spanX = width + cloud.sprite.width * 2
+      const spanY = height + cloud.sprite.height * 2
+      const cloudX = driftAt(cloud.startX, 1, this.travel.x, x - cloud.sprite.width, spanX)
+      const cloudY = driftAt(cloud.startY, 1, this.travel.y, y - cloud.sprite.height, spanY)
       cloud.sprite.setPosition(
-        Math.round(driftAt(cloud.startX, 1, this.travel.x, x - cloud.sprite.width, width + cloud.sprite.width * 2)),
-        Math.round(driftAt(cloud.startY, 1, this.travel.y, y - cloud.sprite.height, height + cloud.sprite.height * 2)),
+        Math.round(this.repeats.x ? repeatNear(cloudX, spanX, view.x + view.width / 2) : cloudX),
+        Math.round(this.repeats.y ? repeatNear(cloudY, spanY, view.y + view.height / 2) : cloudY),
       )
       this.cutAboveGround(cloud)
     }

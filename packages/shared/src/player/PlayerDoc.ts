@@ -81,7 +81,7 @@ export interface PlayerDoc {
   /** Permanent recipes learned from Dona Cida. A finished craft stays on the bench until collected. */
   recipes: MachineId[]
   bench: { machine: MachineId; startedAt: EpochMs; readyAt: EpochMs } | null
-  /** The day's suggested neighbours on the trail (version 25, #337): the same all Brasília day. */
+  /** Unused since every farm is on the trail (#671); kept so older docs need no upgrade (version 25, #337). */
   trail: TrailSuggestions
   steal: StealLedger
   story: StoryProgress
@@ -319,11 +319,11 @@ export interface GardenSize {
   rows: number
 }
 
-/** Suggested neighbours shown on the trail on one Brasília day (#337 edge case 7, `settleDaySuggestions`). */
+/** Suggested neighbours the trail once showed for a day (#337). Unused since every farm is on it (#671). */
 export interface TrailSuggestions {
   /** The Brasília day (`brazilDay`) of the picks; 0 before the first. */
   day: number
-  /** The picked farms' owners, best first, at most `SUGGESTIONS_MAX`. */
+  /** The picked farms' owners, best first. */
   ids: PlayerId[]
 }
 
@@ -343,6 +343,11 @@ export interface Location {
    * into one names the spawn and the map's room turns it into x, y when the farmer arrives.
    */
   spawn?: string
+  /**
+   * On the trail, the gate nearest the farmer and how far along the corridor they stood from it (tiles): new farms
+   * move the gates along, and the farmer comes back to the same place among them (#671).
+   */
+  byGate?: { farm: string; du: number }
 }
 
 export interface LevelProgress {

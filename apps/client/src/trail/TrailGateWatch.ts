@@ -1,15 +1,8 @@
-import {
-  SUGGESTION_FRIENDS_BELOW,
-  TRAIL_GATE_KIND,
-  TRAIL_ROUTE,
-  type FriendList,
-  type TrailGate,
-  type TrailReply,
-} from '@ff2/shared'
+import { TRAIL_GATE_KIND, TRAIL_ROUTE, type FriendList, type TrailGate, type TrailReply } from '@ff2/shared'
 import { TRAVEL_ANSWER_TIMEOUT_MS } from '../constants/net'
 import { GATE_CHECK_GAP_MS } from '../constants/trail'
 
-/** Only revisit the gates in this seat. A newer list may add or reorder other gates for the next walk. */
+/** Only revisit the gates of this seat's map. A newer list may have farms this trail was opened before. */
 export class TrailGateWatch {
   private readonly closed = new Set<string>()
   private revision = 0
@@ -33,8 +26,6 @@ export class TrailGateWatch {
       const friend = byFarm.get(gate.farm)
       if (friend && friend.name === gate.owner) {
         this.apply(gate, { ...gate, kind: TRAIL_GATE_KIND.friend, online: friend.online, look: friend.look })
-      } else if (gate.kind === TRAIL_GATE_KIND.suggested && friends.length >= SUGGESTION_FRIENDS_BELOW) {
-        this.apply(gate, undefined)
       }
     }
   }

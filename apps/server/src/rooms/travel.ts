@@ -31,7 +31,8 @@ export function travelThroughDoor(
 ): TravelReply | undefined {
   if (!isRecord(request) || typeof request.door !== 'string') return undefined
   const gateFarm = farmOfGateDoor(request.door)
-  if (gateFarm !== null) {
+  // One's own gate is a plain door home; any other farm's is a visit.
+  if (gateFarm !== null && gateFarm !== doc.farm.name) {
     if (!isFriendFarm(gateFarm)) return { door: request.door, mapId: null, notFriend: true }
     return travelToFriend(doc, from, request.door, gateFarm, at, maps)
   }

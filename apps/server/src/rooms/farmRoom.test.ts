@@ -175,8 +175,10 @@ import {
   TRAIL_GATE_KIND,
   TRAIL_MAP,
   isTrailSeatReply,
+  TRAIL_MSG,
   gateDoorOf,
   gateSpawnOf,
+  type TrailGateMessage,
   type TrailSeatReply,
 } from '@ff2/shared'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -304,7 +306,6 @@ beforeAll(async () => {
     db,
     store,
     friends,
-    now: () => Date.now() + clockShiftMs,
     isOnline: (id) => notices.isConnected(id),
   })
   registerTrailRoomRoute(app, { auth, accounts, store, rooms, trails })
@@ -4084,12 +4085,13 @@ describe('trail rooms (#337)', () => {
     async () => {
       const lu = await newFarmer('LuTrilha', 'Sítio da Lu trilha')
       const bia = await newFarmer('BiaTrilha', 'Sítio da Bia trilha')
-      await newFarmer('CaioTrilha', 'Sítio do Caio trilha') // a stranger, so a suggested neighbour
+      await newFarmer('CaioTrilha', 'Sítio do Caio trilha') // a stranger
       await post(FRIEND_ROUTES.request, lu.cookie, { name: 'BiaTrilha' })
       await post(FRIEND_ROUTES.accept, bia.cookie, { name: 'LuTrilha' })
       // Off the trail the route hands out no seat.
       expect(await (await post(TRAIL_ROOM_JOIN_PATH, lu.cookie, {})).json()).toEqual({ onMap: MAP_ID.farm })
 
+      const homeDoor = gateDoorOf('Sítio da Lu trilha')
       const buildTrail = await loadTrailMapBuilder()
       /** Seats Lu on her trail standing at `at` (a blocked point puts her at her own gate). */
       const joinTrail = async (at?: { x: number; y: number }) => {
@@ -4107,7 +4109,7 @@ describe('trail rooms (#337)', () => {
           ['Sítio da Bia trilha', TRAIL_GATE_KIND.friend],
         ]),
       )
-      const home = first.map.spawns.get(TRAIL_MAP.fromFarmSpawn)!
+      const home = first.map.spawns.get(gateSpawnOf('Sítio da Lu trilha'))!
       await until(() => stateOf(first.room).farmers?.size === 1)
       const [walker] = [...stateOf(first.room).farmers!.values()]
       expect({ x: walker!.x, y: walker!.y }).toEqual(home)
@@ -4139,7 +4141,7 @@ describe('trail rooms (#337)', () => {
         mapId: MAP_ID.village,
         ...maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!,
       })
-      expect(await travelFrom(TRAIL_MAP.homeDoor)).toEqual({ door: TRAIL_MAP.homeDoor, mapId: MAP_ID.farm })
+      expect(await travelFrom(homeDoor)).toEqual({ door: homeDoor, mapId: MAP_ID.farm })
       // A friend's gate: the client asks for the visit next; until then Lu waits in front of the gate.
       const biaDoor = gateDoorOf('Sítio da Bia trilha')
       expect(await travelFrom(biaDoor)).toEqual({ door: biaDoor, mapId: MAP_ID.farm, visit: 'Sítio da Bia trilha' })
@@ -4175,10 +4177,106 @@ describe('trail rooms (#337)', () => {
       } finally {
         routeFlags.allowVisits = true
       }
-      // A suggested neighbour's gate has a door, but only for a friend request: going in is refused (Lucas).
-      const suggested = first.gates.find((gate) => gate.kind === TRAIL_GATE_KIND.suggested)!
-      const strangerDoor = gateDoorOf(suggested.farm)
+      // A stranger's gate has a door, but only for a friend request: going in is refused (Lucas).
+      const stranger = first.gates.find((gate) => gate.farm === 'Sítio do Caio trilha')!
+      expect(stranger.kind).toBe(TRAIL_GATE_KIND.neighbour)
+      const strangerDoor = gateDoorOf(stranger.farm)
       expect(await travelFrom(strangerDoor)).toEqual({ door: strangerDoor, mapId: null, notFriend: true })
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'puts friends and strangers on one trail, the same map for all, each gate as it is to the one looking (#671)',
+    async () => {
+      const ana = await newFarmer('AnaJunto', 'Sítio da Ana junto')
+      const beto = await newFarmer('BetoJunto', 'Sítio do Beto junto')
+      const cris = await newFarmer('CrisJunto', 'Sítio da Cris junto') // nobody's friend
+      await post(FRIEND_ROUTES.request, ana.cookie, { name: 'BetoJunto' })
+      await post(FRIEND_ROUTES.accept, beto.cookie, { name: 'AnaJunto' })
+      const seat = async ({ id, cookie }: { id: string; cookie: string }) => {
+        const { location } = store.getPlayer(id)!
+        if (location.mapId !== MAP_ID.trail) store.getPlayer(id)!.location = { mapId: MAP_ID.trail, x: 0, y: 0 }
+        const reply = (await (await post(TRAIL_ROOM_JOIN_PATH, cookie, {})).json()) as TrailSeatReply
+        const room = await new Client(`${url}${ROOMS_WS_PATH}`).consumeSeatReservation(reply.seat as SeatReservation)
+        return { room, gates: reply.gates }
+      }
+      // All at once, with no trail open yet: still one room.
+      const seated = await Promise.all([seat(ana), seat(beto), seat(cris)])
+      expect(new Set(seated.map(({ room }) => room.roomId)).size).toBe(1)
+      for (const { room } of seated) {
+        await until(() => stateOf(room).farmers?.size === 3)
+        const names = [...stateOf(room).farmers!.values()].map((farmer) => farmer.name).sort()
+        expect(names).toEqual(['AnaJunto', 'BetoJunto', 'CrisJunto'])
+      }
+      const farmsOf = (gates: TrailSeatReply['gates']) =>
+        gates.map(({ farm, biome, world }) => ({ farm, biome, world }))
+      for (const { gates } of seated) expect(farmsOf(gates)).toEqual(farmsOf(seated[0]!.gates))
+      const kinds = seated.map(({ gates }) =>
+        ['Sítio da Ana junto', 'Sítio do Beto junto', 'Sítio da Cris junto'].map(
+          (farm) => gates.find((gate) => gate.farm === farm)!.kind,
+        ),
+      )
+      const { own, friend, neighbour } = TRAIL_GATE_KIND
+      expect(kinds).toEqual([
+        [own, friend, neighbour],
+        [friend, own, neighbour],
+        [neighbour, neighbour, own],
+      ])
+      await Promise.all(seated.map(({ room }) => room.leave()))
+
+      // Gates raised since push the others along: a farmer comes back beside the same gate, not to the same number.
+      const { byGate } = store.getPlayer(cris.id)!.location
+      expect(byGate).toEqual({ farm: 'Sítio da Cris junto', du: 0 })
+      Object.assign(store.getPlayer(cris.id)!.location, { x: 1, byGate: { farm: 'Sítio da Ana junto', du: 1 } })
+      const back = await seat(cris)
+      const map = (await loadTrailMapBuilder())(back.gates)
+      await until(() => stateOf(back.room).farmers?.size === 1)
+      const [farmer] = [...stateOf(back.room).farmers!.values()]
+      expect(farmer!.x).toBeCloseTo(map.spawns.get(gateSpawnOf('Sítio da Ana junto'))!.x + 1)
+      await back.room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'raises the gate of a farm made while the trail is open, and moves no other (#671)',
+    async () => {
+      const lia = await newFarmer('LiaObra', 'Sítio da Lia obra')
+      const seat = async ({ id, cookie }: { id: string; cookie: string }) => {
+        store.getPlayer(id)!.location = { mapId: MAP_ID.trail, x: 0, y: 0 }
+        const reply = (await (await post(TRAIL_ROOM_JOIN_PATH, cookie, {})).json()) as TrailSeatReply
+        const room = await new Client(`${url}${ROOMS_WS_PATH}`).consumeSeatReservation(reply.seat as SeatReservation)
+        return { room, gates: reply.gates, raised: inbox<TrailGateMessage>(room, TRAIL_MSG.gate) }
+      }
+      const first = await seat(lia)
+      const buildTrail = await loadTrailMapBuilder()
+      const before = buildTrail(first.gates)
+      const novo = await newFarmer('NovoObra', 'Sítio do Novo obra')
+      const { gate } = await first.raised.next()
+      expect(gate).toMatchObject({
+        farm: 'Sítio do Novo obra',
+        owner: 'NovoObra',
+        kind: TRAIL_GATE_KIND.neighbour,
+        lot: 0,
+      })
+      const after = buildTrail([...first.gates, gate])
+      for (const [name, at] of before.spawns) expect(after.spawns.get(name)).toEqual(at)
+
+      // The newcomer walks in on the same trail, in front of the gate just raised, and hears of it as anyone would.
+      const second = await seat(novo)
+      expect(second.room.roomId).toBe(first.room.roomId)
+      expect(second.gates.find(({ kind }) => kind === TRAIL_GATE_KIND.own)).toMatchObject({ farm: gate.farm, lot: 0 })
+      await until(() => stateOf(first.room).farmers?.size === 2)
+      const own = [...stateOf(first.room).farmers!.values()].find(({ name }) => name === 'NovoObra')!
+      expect({ x: own.x, y: own.y }).toEqual(after.spawns.get(gateSpawnOf(gate.farm)))
+      await Promise.all([first.room.leave(), second.room.leave()])
+
+      // Once everybody left, the next trail has it in its place by latitude.
+      await until(() => matchMaker.getLocalRoomById(first.room.roomId) === undefined)
+      const next = await seat(lia)
+      expect(next.gates.find(({ farm }) => farm === gate.farm)!.lot).toBeUndefined()
+      await next.room.leave()
     },
     TIMEOUT_MS,
   )

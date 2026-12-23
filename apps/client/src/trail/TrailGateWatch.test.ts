@@ -7,7 +7,7 @@ const gate = (owner: string): TrailGate => ({
   farm: owner,
   world: { x: 1, y: 1 },
   biome: 'campo',
-  kind: TRAIL_GATE_KIND.suggested,
+  kind: TRAIL_GATE_KIND.neighbour,
   online: false,
 })
 const friend = (name: string) => ({ name, farm: name, level: 1, look: defaultStarterLook('mulher'), online: false })
@@ -32,7 +32,7 @@ describe('gate changes during a walk (#337)', () => {
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 
-  it('keeps an offline friend open, closes a missing suggestion and never adds a new gate to this seat', async () => {
+  it('keeps an offline friend open, closes the gate of a farm that is gone and never adds a new gate to this seat', async () => {
     const bia = { ...gate('Bia'), kind: TRAIL_GATE_KIND.friend, online: true }
     const lu = gate('Lu')
     const gates = [bia, lu]
@@ -53,10 +53,10 @@ describe('gate changes during a walk (#337)', () => {
     expect(gates.map((gate) => gate.farm)).toEqual(['Bia', 'Lu'])
   })
 
-  it('closes remaining suggestions on the third friendship without waiting for another approach', () => {
+  it('keeps every other gate open however many friends there are (#671)', () => {
     const lu = gate('Lu')
     const watch = new TrailGateWatch([lu], vi.fn())
     watch.friendsChanged({ friends: ['Bia', 'Rui', 'Dora'].map(friend), received: [], sent: [] })
-    expect(watch.isClosed(lu)).toBe(true)
+    expect(watch.isClosed(lu)).toBe(false)
   })
 })

@@ -1,4 +1,5 @@
 import {
+  TRAIL_GATE_KIND,
   TRAIL_PIECE,
   doorCentre,
   farmOfGateDoor,
@@ -47,14 +48,19 @@ export class GateTags {
     map: GameMap,
     gates: readonly TrailGate[],
   ) {
+    this.add(map, gates)
+  }
+
+  /** Hangs a plaque over the door of each of these gates (the player's own has its FAZENDA sign instead). */
+  add(map: GameMap, gates: readonly TrailGate[]): void {
     const mailboxes = map.pieces.filter((piece) => piece.piece === TRAIL_PIECE.mailbox)
     for (const door of map.doors) {
       const farm = farmOfGateDoor(door.name)
       const gate = farm === null ? undefined : gates.find((candidate) => candidate.farm === farm)
-      if (!gate) continue
+      if (!gate || gate.kind === TRAIL_GATE_KIND.own) continue
       const at = doorCentre(door)
       const anchor = this.anchorOf(at, mailboxes)
-      const tag = new GateTag(scene, gate, anchor.x, anchor.y, DEPTH.names)
+      const tag = new GateTag(this.scene, gate, anchor.x, anchor.y, DEPTH.names)
       this.tags.push({ tag, at, farm: gate.farm })
     }
     // Nearest the camera first (lowest on screen): those behind stack above them.

@@ -64,7 +64,7 @@ export interface TravelReply {
   mapId: MapId | null
   /** A friend's gate on the trail (#337): the farm to visit, whose seat the client asks for next. */
   visit?: string
-  /** A suggested neighbour's gate on the trail: not friends, so only a friend request (Lucas 2026-12-18). */
+  /** A gate on the trail whose owner is no friend, so only a friend request (Lucas 2026-12-18). */
   notFriend?: true
 }
 

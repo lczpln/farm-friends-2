@@ -28,6 +28,12 @@ export class CollisionGrid {
     this.cells.fill(0)
   }
 
+  /** Takes the blocked cells of a grid of the same size. */
+  copyFrom(other: CollisionGrid): void {
+    if (other.columns !== this.columns || other.rows !== this.rows) throw new Error('collision grids differ in size')
+    this.cells.set(other.cells)
+  }
+
   /**
    * Blocks every cell the polygon (tile units) covers any part of. Testing only cell centres let a footprint thinner
    * than a cell, such as a fence run, fall between two rows of centres and block nothing.

@@ -1,9 +1,3 @@
-/** Suggested neighbours are shown only to players with fewer friends than this (#337: with 3 friends they are gone). */
-export const SUGGESTION_FRIENDS_BELOW = 3
-/** The server sends at most this many suggested neighbours (#337 edge case 9). */
-export const SUGGESTIONS_MAX = 2
-/** A suggestion must have played within this long (#337 edge case 4). */
-export const SUGGESTION_ACTIVE_WITHIN_MS = 7 * 24 * 60 * 60 * 1000
 /** The biome sign shows again for a biome only after this long in another biome's stretch (#337, owner's default). */
 export const BIOME_SIGN_REPEAT_AFTER_MS = 5000
 
@@ -16,6 +10,11 @@ export const TRAIL_LAYOUT = {
   borderTiles: 10,
   /** Tiles along the corridor between two gates (or a gate and the village road). */
   gateSpacingTiles: 6,
+  /**
+   * Lots kept behind the closed fence at the south end of every biome's stretch, for farms made while the trail is open
+   * (Lucas 2026-12-23: the new gate is raised there before everyone's eyes, and nothing else moves).
+   */
+  reservedLots: 3,
   /** A biome's stretch is never shorter than this, so even an empty one shows its ground, pieces and name. */
   minStretchTiles: 10,
   /** Room at both ends of the corridor before the forest closes it. */
@@ -44,20 +43,19 @@ export const TRAIL_LAYOUT = {
 
 /** Names in the trail map: doors, spawns and zones the server and the client read (#337). */
 export const TRAIL_MAP = {
-  /** The door through the player's own gate, back to their farm. */
-  homeDoor: 'porteira',
   /** The door at the village road's end, into Vila do Sino. */
   villageDoor: 'vila',
   /**
-   * A neighbour's gate, friend or suggested: `gateDoorPrefix` + the farm's name. A friend goes in to visit; a
-   * suggested neighbour's gate only offers a friend request, the server refuses going in (Lucas 2026-12-18).
+   * A farm's gate: `gateDoorPrefix` + the farm's name. The map is everyone's, so what the door does depends on who
+   * stands at it (#671): its owner goes home, a friend goes in to visit, and anyone else is only offered a friend
+   * request, the server refuses going in (Lucas 2026-12-18).
    */
   gateDoorPrefix: 'portao:',
-  /** Where a farmer stands coming out of their own gate. */
+  /** Out of one's own gate: the farm's door names it, and the trail's room reads it as the front of that gate. */
   fromFarmSpawn: 'da-fazenda',
   /** Where a farmer stands coming back from the village. */
   fromVillageSpawn: 'da-vila',
-  /** In front of a neighbour's gate, back from a visit: `fromGateSpawnPrefix` + the farm's name. */
+  /** In front of a farm's gate: `fromGateSpawnPrefix` + the farm's name. */
   fromGateSpawnPrefix: 'de:',
   /** A biome's stretch: a zone of this kind named by the biome (the hanging sign reads it). */
   biomeZoneKind: 'bioma',

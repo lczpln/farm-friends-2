@@ -9,6 +9,7 @@ import {
   readGround,
   TRAIL_GATE_KIND,
   TRAIL_MAP,
+  TRAIL_MSG,
   tileToWorld,
   vec2,
   wildSheetOf,
@@ -21,8 +22,10 @@ import {
   type GroundTilesetData,
   type MapDoor,
   type MapTilesets,
+  type TiledMap,
   type TilesetFile,
   type TrailGate,
+  type TrailGateMessage,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
@@ -44,7 +47,9 @@ import { reportClientError } from '../debug/errorReporter'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { Player } from '../entities/Player'
 import { SHOP_TEXT } from '../constants/shop'
+import { EFFECT } from '../constants/effects'
 import { createBagView } from '../farm/bagViews'
+import { WorkEffects } from '../farm/WorkEffects'
 import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
@@ -56,6 +61,7 @@ import { listenForFriends } from '../net/FriendNotices'
 import { joinTrailRoom } from '../net/joinRoom'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { reloadIfJoinRequiresEntry } from '../net/outdatedClient'
+import { RemoteFarmers } from '../net/RemoteFarmers'
 import { ownFarmer } from '../net/ownFarmer'
 import { ownFarmerName } from '../net/ownFarmerName'
 import { parseLook } from '../net/parseLook'
@@ -67,6 +73,7 @@ import { GameClock } from '../state/GameClock'
 import { PlayerStore } from '../state/PlayerStore'
 import { isDaytime } from '../ui/hud/hudMath'
 import { BiomeSignWatch } from '../trail/BiomeSignWatch'
+import { GateRaising } from '../trail/GateRaising'
 import { GateTags } from '../trail/GateTags'
 import { HomePin } from '../trail/HomePin'
 import { TrailGateWatch } from '../trail/TrailGateWatch'
@@ -88,11 +95,13 @@ import { createPieceLayer } from '../world/PieceLayer'
 import { pieceCoversPoint } from '../world/pieceOpacity'
 import { doorOfTarget, fadeToMap, sceneOfMap } from '../world/travel'
 import { litGroundOfMap, worldBoundsOf } from '../world/worldBounds'
+import { ViewCulling } from '../world/ViewCulling'
 import { WorldLighting } from '../world/WorldLighting'
 import { WorldWalker } from '../world/WorldWalker'
+import { SceneVoice } from '../voice/SceneVoice'
 import { startFarmVisit } from './farmVisit'
 
-/** What the room said on joining: the player's own doc, where they stand, and the gates the trail is built from. */
+/** What the room said on joining: the player's own doc, where they stand, and the trail's gates as they are to them. */
 interface Arrival {
   doc: DocMessage
   x: number
@@ -102,10 +111,10 @@ interface Arrival {
 }
 
 /**
- * The trail (#337): the corridor out of every farm gate, built at run time from the player's own gates (theirs,
- * their friends', the day's suggested neighbours), the same map the server walks them on. Their own gate leads home,
- * a friend's lets them in to visit, a suggested neighbour's only asks to be friends (Lucas 2026-12-18), and the road
- * at the village's latitude leads into Vila do Sino. A room of their own: nobody else walks it.
+ * The trail (#337): the corridor out of every farm gate, built at run time from everyone's gates, the same map the
+ * server walks them on. The player's own gate leads home, a friend's lets them in to visit, any other neighbour's only
+ * asks to be friends (Lucas 2026-12-18), and the road at the village's latitude leads into Vila do Sino. Everyone on
+ * the trail sees and hears each other, friends or not (Lucas 2026-12-23, #671).
  */
 export class TrailScene extends Phaser.Scene {
   private map!: GameMap
@@ -129,8 +138,16 @@ export class TrailScene extends Phaser.Scene {
   private farmerGhost!: FarmerGhost
   private lighting!: WorldLighting
   private shadows!: GroundShadows
+  private culling!: ViewCulling
+  private remote!: RemoteFarmers
+  private voice!: SceneVoice
   private audio!: GameAudio
   private gateTags!: GateTags
+  private gateRaising!: GateRaising
+  /** Farms whose gate stands or is on its way up: the room may tell of one again. */
+  private knownFarms = new Set<string>()
+  /** Gates raised between the seat and the map being built, told right on joining. */
+  private early: TrailGateMessage[] | undefined
   private gateWatch!: TrailGateWatch
   private openGate?: TrailGate
   /** The sky over each biome stretch, listened to from the moment the room is joined (it tells it on joining). */
@@ -155,7 +172,7 @@ export class TrailScene extends Phaser.Scene {
     void this.connect()
   }
 
-  /** Joins the player's trail room, then lays the map built from its gates behind the loading hen. */
+  /** Joins the trail's room, then lays the map built from its gates behind the loading hen. */
   private async connect(): Promise<void> {
     const loading = this.loading
     let room: Room | undefined
@@ -172,6 +189,11 @@ export class TrailScene extends Phaser.Scene {
       loading.reached('joined')
       room = joined.room
       this.skies = new TrailSkies(room)
+      this.early = []
+      onRoomMessage<TrailGateMessage>(room, TRAIL_MSG.gate, (message) => {
+        if (this.early) this.early.push(message)
+        else this.raiseGate(message)
+      })
       clock = new GameClock()
       sync = new ClockSync(room, clock)
       const [me, first] = await Promise.all([ownFarmer(room), waitForDoc(room)])
@@ -210,6 +232,9 @@ export class TrailScene extends Phaser.Scene {
     loading.finish(
       () => {
         this.biomeSigns.arrived()
+        const early = this.early ?? []
+        this.early = undefined
+        early.forEach(this.raiseGate)
         this.hud.arrived()
       },
       () => this.audio.play(SOUND.mapReady),
@@ -218,28 +243,41 @@ export class TrailScene extends Phaser.Scene {
 
   /** The trail's map from the room's gates, with the same builder and tilesets as the server's (shared). */
   private layTrail(gates: readonly TrailGate[]): Ground {
+    const { tiled, map, ground } = this.trailOf(gates)
+    // The ground layer reads its map from the tilemap cache: the built map goes there, replacing the last trail's.
+    if (this.cache.tilemap.exists(TRAIL_MAP_KEY)) this.cache.tilemap.remove(TRAIL_MAP_KEY)
+    this.cache.tilemap.add(TRAIL_MAP_KEY, { format: Phaser.Tilemaps.Formats.TILED_JSON, data: tiled })
+    this.map = map
+    this.gates = [...gates]
+    return ground
+  }
+
+  private trailOf(gates: readonly TrailGate[]): { tiled: TiledMap; map: GameMap; ground: Ground } {
     const tilesets: MapTilesets = {
       ground: this.cache.json.get(TRAIL_TILESETS.ground.key) as TilesetFile,
       pieces: this.cache.json.get(TRAIL_TILESETS.pieces.key) as TilesetFile,
     }
     const tileset = new GroundTileset(this.cache.json.get(GROUND_TILESET_INFO_KEY) as GroundTilesetData)
-    const tiled = buildTrailMap(gates, tilesets, tileset)
-    // The ground layer reads its map from the tilemap cache: the built map goes there, replacing the last trail's.
-    if (this.cache.tilemap.exists(TRAIL_MAP_KEY)) this.cache.tilemap.remove(TRAIL_MAP_KEY)
-    this.cache.tilemap.add(TRAIL_MAP_KEY, { format: Phaser.Tilemaps.Formats.TILED_JSON, data: tiled })
+    const own = gates.find((gate) => gate.kind === TRAIL_GATE_KIND.own)
+    const tiled = buildTrailMap(gates, tilesets, tileset, own?.farm)
     const problems: string[] = []
     const ground = readGround(tiled, tileset, problems)
     if (problems.length > 0) throw new Error(`trail ground:\n- ${problems.join('\n- ')}`)
-    this.map = loadTiledMap(tiled)
-    this.gates = [...gates]
-    return ground
+    return { tiled, map: loadTiledMap(tiled), ground }
+  }
+
+  /** A farm made while the trail is open: its gate is raised on the lot kept for it, before everyone there (#671). */
+  private readonly raiseGate = ({ gate }: TrailGateMessage): void => {
+    if (this.knownFarms.has(gate.farm)) return
+    this.knownFarms.add(gate.farm)
+    this.gateRaising.raise(gate)
   }
 
   private build(arrival: Arrival): void {
     const room = this.room!
     const ground = this.layTrail(arrival.gates)
     const road = this.map.doors.find((door) => door.name === TRAIL_MAP.villageDoor)!
-    new GroundLayer(this, TRAIL_MAP_KEY, ground, GROUND_TILESET_TEXTURE_KEY, road)
+    const groundLayer = new GroundLayer(this, TRAIL_MAP_KEY, ground, GROUND_TILESET_TEXTURE_KEY, road)
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, worldBoundsOf(this.map))
     this.shadows = shadows
     this.lighting = new WorldLighting(this, litGroundOfMap(this.map), DEBUG_LIGHT_MINUTE)
@@ -254,7 +292,35 @@ export class TrailScene extends Phaser.Scene {
     this.lighting.carry(this.player.sprite)
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
+    this.culling = new ViewCulling(this, [...pieceImages, ...groundLayer.bankImages])
+    this.remote = new RemoteFarmers(this, room)
     this.gateTags = new GateTags(this, this.map, this.gates)
+    const effects = new WorkEffects(this)
+    this.gateRaising = new GateRaising(
+      this,
+      { map: this.map, ground, groundLayer, images: pieceImages, shadows },
+      {
+        dust: (at, scale) => effects.playAtPoint(EFFECT.constructionDust, at.x, at.y, scale),
+        puff: (at) => effects.playAtPoint(EFFECT.dust, at.x, at.y),
+        sparkle: (at, scale) => effects.playAtPoint(EFFECT.sparkle, at.x, at.y, scale),
+        play: (id) => this.audio.play(id),
+        added: (piece, image, door) => {
+          this.occlusion.add(image)
+          this.culling.add(image)
+          if (door) this.interactions.addGate(door, image)
+        },
+        removed: (image) => {
+          this.occlusion.remove(image)
+          this.culling.remove(image)
+        },
+        named: (raised) => this.gateTags.add(this.map, [raised]),
+      },
+      (gate) => {
+        this.gates.push(gate)
+        return this.trailOf(this.gates)
+      },
+    )
+    this.knownFarms = new Set(this.gates.map(({ farm }) => farm))
     this.biomeSigns = new BiomeSignWatch(
       this,
       this.map,
@@ -311,6 +377,14 @@ export class TrailScene extends Phaser.Scene {
       (id) => this.audio.play(id),
     )
     this.toast = new Toast(this)
+    this.voice = new SceneVoice(this, {
+      room,
+      farmers: this.remote,
+      hud: this.hud,
+      bag: this.bag,
+      toast: this.toast,
+      audio: this.audio,
+    })
     this.openGate = undefined
     this.gateWatch = new TrailGateWatch(this.gates, (gate, closed, actionChanged) => {
       this.gateTags.replace(gate, closed)
@@ -348,20 +422,20 @@ export class TrailScene extends Phaser.Scene {
     this.farmerPin = new FarmerPin(
       this,
       this.player.sprite,
-      () => ({ top: this.hud.bottom, bottom: this.bag.buttonTop }),
+      () => ({ top: this.hud.bottom, bottom: this.voice.top }),
       () => {
         this.audio.play(SOUND.tap)
         walker.recentre()
       },
     )
-    const home = this.map.doors.find((door) => door.name === TRAIL_MAP.homeDoor)
+    const home = this.map.doors.find((door) => this.gateOfDoor(door.name)?.kind === TRAIL_GATE_KIND.own)
     if (home) {
       const gate = doorCentre(home)
       const foot = tileToWorld(gate.x, gate.y, vec2())
       this.homePin = new HomePin(
         this,
         foot,
-        () => ({ top: this.hud.bottom, bottom: this.bag.buttonTop }),
+        () => ({ top: this.hud.bottom, bottom: this.voice.top }),
         () => {
           this.audio.play(SOUND.tap)
           walker.lookAt(foot.x, foot.y)
@@ -392,7 +466,7 @@ export class TrailScene extends Phaser.Scene {
       player: this.player,
       bubbles: this.bubbles,
       walkTo: (u, v) => this.walker?.walkTo(u, v) ?? false,
-      otherPlayers: () => [],
+      otherPlayers: () => this.remote.names,
       lighting: () => this.lighting.state(),
       bagCell: (index) => this.bag.cellCentre(index),
       bagTab: (index) => this.bag.tabCentre(index),
@@ -405,11 +479,11 @@ export class TrailScene extends Phaser.Scene {
     })
   }
 
-  /** What a gate offers: home, the village, a friend's farm to visit, or only a friend request (a suggestion). */
+  /** What a gate offers: home, the village, a friend's farm to visit, or only a friend request (anyone else's). */
   private doorActionOf(door: MapDoor): ActionId {
     const gate = this.gateOfDoor(door.name)
-    if (!gate) return ACTION.travel
-    return gate.kind === TRAIL_GATE_KIND.suggested ? ACTION.befriend : ACTION.visit
+    if (!gate || gate.kind === TRAIL_GATE_KIND.own) return ACTION.travel
+    return gate.kind === TRAIL_GATE_KIND.neighbour ? ACTION.befriend : ACTION.visit
   }
 
   private gateOfDoor(doorName: string): TrailGate | undefined {
@@ -428,6 +502,9 @@ export class TrailScene extends Phaser.Scene {
 
   private step(deltaMs: number): void {
     this.walker!.update(deltaMs)
+    this.culling.update()
+    this.remote.update()
+    this.voice.update(performance.now(), deltaMs)
     this.farmerPin.update(this.time.now)
     this.homePin?.update(this.time.now)
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
@@ -536,7 +613,7 @@ export class TrailScene extends Phaser.Scene {
   }
 
   /**
-   * A suggested neighbour's gate (Lucas 2026-12-18): walk up to it and ask its owner to be friends, the same request
+   * The gate of a neighbour who is no friend yet (Lucas 2026-12-18): walk up to it and ask its owner to be friends, the same request
    * as the friends sheet's Pedir; going in waits for their yes.
    */
   private befriendAt(door: MapDoor): void {

@@ -42,6 +42,7 @@ export class GameStore {
   private readonly worldDocs = new Map<string, VersionedDoc>()
   private readonly dirtyPlayers = new Set<PlayerId>()
   private readonly dirtyWorldDocs = new Set<string>()
+  private readonly newPlayerListeners: ((doc: PlayerDoc) => void)[] = []
   private hydrating: Promise<void> | null = null
   private flushing: Promise<number> | null = null
 
@@ -69,6 +70,12 @@ export class GameStore {
   addPlayer(doc: PlayerDoc): void {
     this.players.set(doc.id, doc)
     this.dirtyPlayers.add(doc.id)
+    for (const listener of this.newPlayerListeners) listener(doc)
+  }
+
+  /** Hears of every player whose farm was just made (never the ones loaded at boot). */
+  onPlayerAdded(listener: (doc: PlayerDoc) => void): void {
+    this.newPlayerListeners.push(listener)
   }
 
   markPlayerDirty(...ids: PlayerId[]): void {

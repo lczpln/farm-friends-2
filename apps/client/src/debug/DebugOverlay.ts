@@ -42,11 +42,14 @@ export class DebugOverlay {
     for (let row = 0; row < grid.rows; row++) {
       for (let column = 0; column < grid.columns; column++) {
         if (!grid.isCellBlocked(column, row)) continue
+        // Neighbours in a row are one shape: the trail's forest is tens of thousands of cells (#671).
         const u = column * cell
         const v = row * cell
+        while (column + 1 < grid.columns && grid.isCellBlocked(column + 1, row)) column++
+        const end = (column + 1) * cell
         tileToWorld(u, v, corners[0]!)
-        tileToWorld(u + cell, v, corners[1]!)
-        tileToWorld(u + cell, v + cell, corners[2]!)
+        tileToWorld(end, v, corners[1]!)
+        tileToWorld(end, v + cell, corners[2]!)
         tileToWorld(u, v + cell, corners[3]!)
         this.graphics.fillPoints(corners, true)
       }

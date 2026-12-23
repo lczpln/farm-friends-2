@@ -66,7 +66,7 @@ const property = (name: string, value: string): TiledProperty => ({ name, type: 
 /**
  * Builds a Tiled iso map in memory, the shape the game reads (`loadTiledMap`): the ground laid from terrain cells,
  * pieces as tile objects of atelier's pieces tileset (embedded, as Phaser needs), and the spawns, zones and doors.
- * The map tools write it to maps/; the trail (#337) builds one per player at run time.
+ * The map tools write it to maps/; the trail (#337) builds its own at run time.
  */
 export class TiledMapBuilder {
   private nextObjectId = 1
