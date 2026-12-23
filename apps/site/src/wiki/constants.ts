@@ -68,6 +68,7 @@ export const SECTION = {
   fishing: 'pesca',
   animals: 'bichos',
   village: 'vila',
+  theft: 'roubo',
   bag: 'bolsa',
 } as const
 export type SectionId = (typeof SECTION)[keyof typeof SECTION]
