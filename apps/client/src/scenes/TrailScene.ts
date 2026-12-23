@@ -76,7 +76,7 @@ import { BiomeSignWatch } from '../trail/BiomeSignWatch'
 import { GateRaising } from '../trail/GateRaising'
 import { GateTags } from '../trail/GateTags'
 import { HomePin } from '../trail/HomePin'
-import { TrailGateWatch } from '../trail/TrailGateWatch'
+import { GATE_BADGE, TrailGateWatch } from '../trail/TrailGateWatch'
 import { TrailSkies } from '../trail/TrailSkies'
 import { BagPanel } from '../ui/BagPanel'
 import { FarmHud } from '../ui/FarmHud'
@@ -294,7 +294,12 @@ export class TrailScene extends Phaser.Scene {
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.culling = new ViewCulling(this, [...pieceImages, ...groundLayer.bankImages])
     this.remote = new RemoteFarmers(this, room)
-    this.gateTags = new GateTags(this, this.map, this.gates)
+    this.openGate = undefined
+    this.gateWatch = new TrailGateWatch(this.gates, (gate, actionChanged) => {
+      this.gateTags.replace(gate)
+      if (actionChanged && this.openGate === gate && this.bubbles.isOpen) this.bubbles.close()
+    })
+    this.gateTags = new GateTags(this, this.map, this.gates, (gate) => this.gateWatch.badgeOf(gate))
     const effects = new WorkEffects(this)
     this.gateRaising = new GateRaising(
       this,
@@ -384,11 +389,6 @@ export class TrailScene extends Phaser.Scene {
       bag: this.bag,
       toast: this.toast,
       audio: this.audio,
-    })
-    this.openGate = undefined
-    this.gateWatch = new TrailGateWatch(this.gates, (gate, closed, actionChanged) => {
-      this.gateTags.replace(gate, closed)
-      if (actionChanged && this.openGate === gate && this.bubbles.isOpen) this.bubbles.close()
     })
     const stopWatching = FriendBook.of(this.game).watch(this.gateWatch.friendsChanged)
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -565,10 +565,10 @@ export class TrailScene extends Phaser.Scene {
   private showActions(target: Interactable): void {
     const door = doorOfTarget(this.map, target.target)
     this.openGate = door && this.gateOfDoor(door.name)
-    if (this.openGate && this.gateWatch.isClosed(this.openGate)) {
-      this.closedGate(this.openGate)
-      this.bubbles.show({ ...target, actions: [ACTION.walk] })
-    } else this.bubbles.show(target)
+    const badge = this.openGate && this.gateWatch.badgeOf(this.openGate)
+    if (this.openGate && badge === GATE_BADGE.closed) this.closedGate(this.openGate)
+    const nothingToDo = badge === GATE_BADGE.closed || badge === GATE_BADGE.neighbour
+    this.bubbles.show(nothingToDo ? { ...target, actions: [ACTION.walk] } : target)
   }
 
   private closedGate(gate: TrailGate): void {

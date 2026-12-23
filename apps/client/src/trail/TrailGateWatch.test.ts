@@ -1,6 +1,6 @@
-import { defaultStarterLook, TRAIL_GATE_KIND, type TrailGate } from '@ff2/shared'
+import { defaultStarterLook, PLAYER_GROUP_MAX, TRAIL_GATE_KIND, type TrailGate } from '@ff2/shared'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { TrailGateWatch } from './TrailGateWatch'
+import { GATE_BADGE, TrailGateWatch } from './TrailGateWatch'
 
 const gate = (owner: string): TrailGate => ({
   owner,
@@ -28,7 +28,7 @@ describe('gate changes during a walk (#337)', () => {
     await read
     expect(bia.kind).toBe(TRAIL_GATE_KIND.friend)
     expect(bia.look).toEqual(friend('Bia').look)
-    expect(changed).toHaveBeenCalledExactlyOnceWith(bia, false, true)
+    expect(changed).toHaveBeenCalledExactlyOnceWith(bia, true)
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 
@@ -53,10 +53,23 @@ describe('gate changes during a walk (#337)', () => {
     expect(gates.map((gate) => gate.farm)).toEqual(['Bia', 'Lu'])
   })
 
-  it('keeps every other gate open however many friends there are (#671)', () => {
+  it('stops suggesting neighbours while the list of friends is full, and closes no gate for it (#671)', () => {
     const lu = gate('Lu')
-    const watch = new TrailGateWatch([lu], vi.fn())
-    watch.friendsChanged({ friends: ['Bia', 'Rui', 'Dora'].map(friend), received: [], sent: [] })
+    const changed = vi.fn()
+    const full = Array.from({ length: PLAYER_GROUP_MAX }, (_, index) => friend(`Amiga ${index}`))
+    const watch = new TrailGateWatch([lu], changed)
+    const listOf = (friends: typeof full) => watch.friendsChanged({ friends, received: [], sent: [] })
+    listOf(full.slice(1))
+    expect(watch.badgeOf(lu)).toBe(GATE_BADGE.befriend)
+    expect(changed).not.toHaveBeenCalled()
+    listOf(full)
+    expect(watch.badgeOf(lu)).toBe(GATE_BADGE.neighbour)
     expect(watch.isClosed(lu)).toBe(false)
+    expect(changed).toHaveBeenCalledExactlyOnceWith(lu, true)
+    listOf(full.slice(1))
+    expect(watch.badgeOf(lu)).toBe(GATE_BADGE.befriend)
+    // Already full on coming in: the friends' gates tell, before the list is here.
+    const friendGates = full.map(({ name }) => ({ ...gate(name), kind: TRAIL_GATE_KIND.friend }))
+    expect(new TrailGateWatch([lu, ...friendGates], vi.fn()).badgeOf(lu)).toBe(GATE_BADGE.neighbour)
   })
 })

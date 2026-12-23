@@ -1,4 +1,4 @@
-import { TRAIL_GATE_KIND, type TrailGate } from '@ff2/shared'
+import type { TrailGate } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { HUD_FONT_KEY, NAME_FONT_KEY } from '../constants/entry'
 import { GATE_PLAQUE_SCENE } from '../constants/entryArt'
@@ -12,6 +12,7 @@ import { prefersReducedMotion } from '../ui/kit/feel'
 import { centreInkOn } from '../ui/textInk'
 import { gatePlaqueLayout, pointPlate, type GatePlaqueLayout } from './gatePlaqueLayout'
 import { shortFarmName, shortName } from './gateTagName'
+import { GATE_BADGE, type GateBadge } from './TrailGateWatch'
 
 const upperCase = (text: string): string => text.toLocaleUpperCase('pt-BR')
 
@@ -32,7 +33,7 @@ export class GatePlaque {
   constructor(
     private readonly scene: Phaser.Scene,
     gate: TrailGate,
-    private readonly closed: boolean,
+    private readonly sign: GateBadge,
   ) {
     const farm = scene.add.bitmapText(0, 0, HUD_FONT_KEY, upperCase(shortFarmName(gate.farm)))
     const owner = scene.add.bitmapText(0, 0, NAME_FONT_KEY, upperCase(shortName(gate.owner)))
@@ -44,8 +45,8 @@ export class GatePlaque {
 
     this.tail = this.drawTail()
     this.plate = this.buildPlate(owner)
-    this.badge = this.buildBadge(gate)
-    const online = gate.online && !closed ? this.onlineDot() : []
+    this.badge = this.buildBadge()
+    const online = gate.online && sign === GATE_BADGE.friend ? this.onlineDot() : []
     this.body = scene.add.container(0, 0, [
       sprig,
       ...this.planks(
@@ -97,7 +98,7 @@ export class GatePlaque {
 
   /** A closed gate's plank and medallion go grey; the plate stays light, so the owner's name reads (critic r1). */
   private wood(image: Phaser.GameObjects.Image): Phaser.GameObjects.Image {
-    return this.closed ? image.setTint(GATE_CLOSED.wood) : image
+    return this.sign === GATE_BADGE.closed ? image.setTint(GATE_CLOSED.wood) : image
   }
 
   /** A plank cut to size from its picture, in the container's space. */
@@ -142,11 +143,12 @@ export class GatePlaque {
     return this.wood(this.scene.add.image(x, y, key))
   }
 
-  /** Who the gate belongs to at a glance: a padlock once closed, a "+" to befriend, else the head's stand-in. */
-  private buildBadge(gate: TrailGate): Phaser.GameObjects.Image | Phaser.GameObjects.Graphics {
+  /** Who the gate belongs to at a glance: a padlock once closed, a "+" to befriend, a house, or the head's stand-in. */
+  private buildBadge(): Phaser.GameObjects.Image | Phaser.GameObjects.Graphics {
     const { x, y } = this.layout.medallion
-    if (this.closed) return addIcon(this.scene, x, y, GATE_CLOSED.icon)
-    if (gate.kind === TRAIL_GATE_KIND.friend) return addIcon(this.scene, x, y, GATE_TAG.fallbackIcon)
+    if (this.sign === GATE_BADGE.closed) return addIcon(this.scene, x, y, GATE_CLOSED.icon)
+    if (this.sign === GATE_BADGE.friend) return addIcon(this.scene, x, y, GATE_TAG.fallbackIcon)
+    if (this.sign === GATE_BADGE.neighbour) return addIcon(this.scene, x, y, GATE_TAG.neighbourIcon)
     const { plusArm: arm, plusStroke: stroke } = GATE_TAG
     return this.scene.add
       .graphics({ x, y })

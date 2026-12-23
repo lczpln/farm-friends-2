@@ -39,6 +39,8 @@ export const GATE_TAG = {
   headRadius: atDensity(8),
   /** Until a head is painted, or when it cannot be: nobody's face, never the player's. */
   fallbackIcon: 'amigos',
+  /** In place of the "+" while the player's list of friends is full: somebody's house, nobody to add. */
+  neighbourIcon: 'casa',
   /** The sprig stands behind the plank: its middle this far in from the right end and over the plank's top. */
   sprig: { in: atDensity(10), up: atDensity(4) },
   /** The plaque's tail tip stands this far over the top of its gate's mailbox (critic r1: close, tied to the gate). */

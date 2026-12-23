@@ -5,6 +5,7 @@ import { prefersReducedMotion } from '../ui/kit/feel'
 import { gateHead } from './gateHead'
 import { GatePlaque } from './GatePlaque'
 import { gateInSight, type GateSight } from './gateSight'
+import { GATE_BADGE, type GateBadge } from './TrailGateWatch'
 
 /** A shown tag's box in the world (px), so its neighbours stack clear of it. */
 export interface TagBox {
@@ -38,13 +39,13 @@ export class GateTag {
     anchorX: number,
     anchorY: number,
     depth: number,
-    closed = false,
+    badge: GateBadge,
   ) {
     this.anchorX = Math.round(anchorX)
     this.anchorY = Math.round(anchorY)
     this.restY = this.anchorY
-    this.look = closed ? undefined : gate.look
-    this.plaque = new GatePlaque(scene, gate, closed)
+    this.look = badge === GATE_BADGE.closed ? undefined : gate.look
+    this.plaque = new GatePlaque(scene, gate, badge)
     this.box = this.plaque.body.setPosition(this.anchorX, this.anchorY).setDepth(depth).setAlpha(0).setVisible(false)
   }
 
