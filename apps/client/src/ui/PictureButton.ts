@@ -3,18 +3,14 @@ import { SOUND } from '../constants/audio'
 import { BUTTON_FEEL, DIMMED_LOOK, DISABLED_ALPHA, PRESSED_TINT } from '../constants/entry'
 import { addText } from './entryText'
 import { askButtonSound } from './kit/buttonSounds'
-
-/** Every button on screen, so scripted checks can list and press them by their label. */
-const liveButtons = new Set<PictureButton>()
-export const visibleButtons = (): PictureButton[] =>
-  [...liveButtons].filter((button) => button.enabled && button.container.visible && button.container.active)
+import { listButton, type LiveButton } from './liveButtons'
 
 /**
  * A button drawn from an atelier picture (a wood or paper panel at its exact size) with a label or an icon on it.
  * It answers on release over it; while pressed it shrinks a little, its face darkens and its label sinks a pixel, and
  * a wood knock sounds (when the scene plays button sounds).
  */
-export class PictureButton {
+export class PictureButton implements LiveButton {
   readonly container: Phaser.GameObjects.Container
   private readonly face: Phaser.GameObjects.Image
   private readonly caption: Phaser.GameObjects.BitmapText | undefined
@@ -53,8 +49,11 @@ export class PictureButton {
       this.setPressed(false)
       if (this.enabled) this.onPress()
     })
-    liveButtons.add(this)
-    this.container.once(Phaser.GameObjects.Events.DESTROY, () => liveButtons.delete(this))
+    this.container.once(Phaser.GameObjects.Events.DESTROY, listButton(this))
+  }
+
+  get live(): boolean {
+    return this.enabled && this.container.visible && this.container.active
   }
 
   /** Shown as not ready yet (setDimmed). */
@@ -101,16 +100,6 @@ export class PictureButton {
     scene.tweens.killTweensOf(this.container)
     this.container.setScale(DIMMED_LOOK.readyPopScale)
     scene.tweens.add({ targets: this.container, scale: 1, duration: DIMMED_LOOK.readyPopMs, ease: 'Back.easeOut' })
-  }
-
-  /** Lays a picture before the label, the two centred together on the button ("Sortear" with its dice). */
-  placeIconBeforeLabel(icon: Phaser.GameObjects.Image, gap: number): this {
-    if (!this.caption) return this
-    const total = icon.width + gap + this.caption.width
-    const left = -Math.floor(total / 2)
-    icon.setPosition(left + Math.floor(icon.width / 2), 0)
-    this.caption.setOrigin(0, 0.5).setPosition(left + icon.width + gap, 0)
-    return this
   }
 
   setText(text: string): this {

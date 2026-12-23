@@ -168,6 +168,8 @@ export const BIOME_SIGN = {
   weatherIconGap: atDensity(1),
   /** Text and ornaments keep this much space around the plank's ends. */
   nameInset: atDensity(11),
+  /** Two lines of a long name sit this much closer than the font's own, so they fit the plank unscaled. */
+  nameLineSpacing: -11,
   screenInset: atDensity(9),
   /** The shadow under the plank. */
   shadowDrop: atDensity(3),
@@ -209,13 +211,14 @@ export const INTERIOR_NAMES = {
   [INTERIOR_MAP.estufa]: 'Estufa',
 } as const satisfies Record<InteriorId, string>
 
-export type PlaceStyle = Biome | InteriorId | 'trail' | 'morro' | 'mine' | 'village'
+export type PlaceStyle = Biome | InteriorId | 'trail' | 'morro' | 'river' | 'mine' | 'village'
 const corner = (icon: string): SignOrnament => ({ icon, in: atDensity(5), up: atDensity(4) })
 
 export const PLACE_ORNAMENTS: Record<PlaceStyle, readonly SignOrnament[]> = {
   ...BIOME_SIGN_ORNAMENTS,
   trail: [corner('placa-com-nome')],
   morro: [corner('placa-serra-pinheiro')],
+  river: [corner('placa-rio')],
   mine: [
     { icon: 'pedra', in: atDensity(6), up: 0, scale: [1, 0.875] },
     { icon: 'pedra', in: atDensity(15), up: atDensity(-3), scale: [0.5, 0.625] },

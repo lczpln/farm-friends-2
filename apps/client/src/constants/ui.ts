@@ -284,6 +284,11 @@ export const FEEL = {
   toastTop: NOTICE_TOP,
   toastPadding: atDensity(5),
   toastHeight: atDensity(18),
+  /** Between the face at a cooldown notice's left and its words (the face fills its whole icon). */
+  toastFaceGap: atDensity(4),
+  /** Between that notice's clock and its words, and between the reason and the clock, which stands taller than them. */
+  toastClockGap: atDensity(3),
+  toastWaitAbove: atDensity(1),
   /** The toast paper is cut from its strip keeping this much of the right and bottom edges (past its round corner). */
   toastCorner: atDensity(8),
 } as const

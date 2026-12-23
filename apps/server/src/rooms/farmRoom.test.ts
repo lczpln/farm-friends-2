@@ -1,4 +1,4 @@
-import { matchMaker } from '@colyseus/core'
+import { CloseCode, matchMaker } from '@colyseus/core'
 import { Client, type SeatReservation, type Room } from '@colyseus/sdk'
 import {
   addItem,
@@ -18,6 +18,14 @@ import {
   readLetter,
   UNLOCK,
   MINE_DOOR,
+  RIVER_DOOR,
+  RIVER_HOME_DOOR,
+  RIVER_MSG,
+  RIVER_ROOM_JOIN_PATH,
+  RIVER_SPAWN,
+  RIVER_SPOT,
+  spotOf,
+  type RiverCatch,
   MINE_CART_DOOR,
   MINE_CART_PIECE,
   FARM_MSG,
@@ -341,6 +349,16 @@ function inbox<T>(room: Room, type: string) {
     },
   }
 }
+
+/** Ends a room's socket with this close code, from the server's end (a client may not send 1001), and waits for it. */
+async function endSocket(room: Room, code: number): Promise<void> {
+  const { clients } = matchMaker.getLocalRoomById(room.roomId)
+  const seat = () => clients.find((client) => client.sessionId === room.sessionId)
+  seat()!.leave(code)
+  await until(() => !seat())
+}
+const closeBrowser = (room: Room) => endSocket(room, CloseCode.GOING_AWAY)
+const dropConnection = (room: Room) => endSocket(room, CloseCode.MAY_TRY_RECONNECT)
 
 const stateOf = (room: Room) => room.state as unknown as RoomState
 
@@ -3087,6 +3105,79 @@ describe('village rooms', () => {
   )
 
   it(
+    'keeps a visitor who closes the game on the farm for a while, still catchable, and gives them the same farmer back',
+    async () => {
+      const owner = await newFarmer('NoraSome', 'Sítio da Fuga')
+      const guest = await newFarmer('GuiSome', 'Sítio do Gui volta')
+      const doc = store.getPlayer(owner.id)!
+      const thief = store.getPlayer(guest.id)!
+      const room = await joinRoom(owner.cookie)
+      const visitors = inbox<VisitorNotice>(room, FARM_MSG.visitor)
+      const heard = inbox<TheftNotice>(room, FARM_MSG.theft)
+      const state = matchMaker.getLocalRoomById(room.roomId).state as unknown as RoomState
+      const guests = () => [...state.farmers.values()].filter((farmer) => farmer.playerId === guest.id)
+      let visit = await joinRoom(guest.cookie, 'Sítio da Fuga')
+      expect((await visitors.next()).event).toBe('arrived')
+
+      // A few steps in from the gate, with a harvest in hand, the browser closes.
+      const gate = guests()[0]!
+      const spot = { x: gate.x, y: gate.y - 0.5 }
+      visit.send(FARM_MSG.move, { ...spot, facing: 'up', moving: true })
+      await until(() => guests()[0]!.y === spot.y)
+      thief.steal.visit!.last = { itemId: 'rabanete', qty: 1, quality: 3, u: 1, v: 1, reported: false }
+      await closeBrowser(visit)
+      expect(guests()).toEqual([expect.objectContaining({ ...spot, moving: false })])
+
+      // Back at once, with no farm named (the game reopened): the same place, one farmer, and no news for the owner.
+      visit = await joinRoom(guest.cookie)
+      expect(guests()).toEqual([expect.objectContaining({ ...spot, facing: 'up' })])
+      expect(state.farmers.has(visit.sessionId)).toBe(true)
+      expect(visitors.count).toBe(0)
+
+      // Closing is no way out: the owner still reaches them and takes the harvest back.
+      await closeBrowser(visit)
+      const [sessionId] = [...state.farmers.entries()].find(([, farmer]) => farmer.playerId === guest.id)!
+      Object.assign(state.farmers.get(room.sessionId)!, spot)
+      room.send(FARM_MSG.catchThief, { sessionId })
+      expect(await heard.next()).toMatchObject({ event: THEFT_EVENT.caught, recovered: 'bag', qty: 1 })
+      expect(countOf(doc.inventory, 'rabanete', 3)).toBe(1)
+      expect(thief.steal.visit).toMatchObject({ caught: true, ...spot })
+
+      // The seat runs out: they leave the farm, and much later the game still opens where they stood.
+      notices.endHeldSeats(guest.id)
+      expect((await visitors.next()).event).toBe('left')
+      expect(guests()).toEqual([])
+      visit = await joinRoom(guest.cookie)
+      expect(guests()).toEqual([expect.objectContaining(spot)])
+      await visit.leave()
+      await room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'never leaves a second miner standing when a dropped player comes back on a new seat',
+    async () => {
+      const miner = await newFarmer('TeoVolta', 'Sítio do Teo volta')
+      const doc = store.getPlayer(miner.id)!
+      const start = maps.mine.spawns.get(MAP_SPAWN.mineFromVillage)!
+      doc.location = { mapId: MAP_ID.mine, ...start }
+      const first = await joinRoom(miner.cookie, undefined, MINE_ROOM_JOIN_PATH)
+      const state = matchMaker.getLocalRoomById(first.roomId).state as unknown as RoomState
+      const spot = { x: start.x + 0.25, y: start.y }
+      Object.assign(state.farmers.get(first.sessionId)!, spot)
+      await dropConnection(first)
+      expect(state.farmers.size).toBe(1)
+      const second = await joinRoom(miner.cookie, undefined, MINE_ROOM_JOIN_PATH)
+      expect(second.roomId).toBe(first.roomId)
+      await until(() => state.farmers.size === 1)
+      expect([...state.farmers.entries()]).toEqual([[second.sessionId, expect.objectContaining(spot)]])
+      await second.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
     'resumes all reserved loot after a disconnect without cashing it out',
     async () => {
       const owner = await newFarmer('Celia', 'Sitio Celia')
@@ -3786,6 +3877,73 @@ describe('mine rooms', () => {
   )
 
   it(
+    'keeps the Rio da estrada shut until the bridge is repaired, then two anglers fish there and both see a catch (#275)',
+    async () => {
+      const ana = await newFarmer('AnaRio', 'Sítio da Ana rio')
+      const zeca = await newFarmer('ZecaRio', 'Sítio do Zeca rio')
+      const anaDoc = store.getPlayer(ana.id)!
+      const zecaDoc = store.getPlayer(zeca.id)!
+      for (const doc of [anaDoc, zecaDoc]) doc.progress.level = spotOf(RIVER_SPOT).level
+      const door = world.map.doors.find((d) => d.name === RIVER_DOOR)!
+      anaDoc.location = { mapId: MAP_ID.farm, ...doorCentre(door) }
+      const farm = await joinRoom(ana.cookie)
+      const trips = inbox<TravelReply>(farm, TRAVEL_MSG.traveled)
+      await inbox<DocMessage>(farm, FARM_MSG.doc).next()
+      // The bridge is still a ruin: standing at its end does not take her over.
+      farm.send(TRAVEL_MSG.travel, { door: RIVER_DOOR })
+      expect(await trips.next()).toEqual({ door: RIVER_DOOR, mapId: null })
+      anaDoc.repairs.ponte = 1
+      farm.send(TRAVEL_MSG.travel, { door: RIVER_DOOR })
+      expect(await trips.next()).toEqual({ door: RIVER_DOOR, mapId: MAP_ID.river })
+      expect(anaDoc.location).toEqual({ mapId: MAP_ID.river, ...maps.river.spawns.get(RIVER_SPAWN.fromFarm)! })
+      await farm.leave()
+
+      const bank = bankOf(maps.river)
+      anaDoc.location = { mapId: MAP_ID.river, ...bank }
+      zecaDoc.location = { mapId: MAP_ID.river, ...bank }
+      const anaRiver = await joinRoom(ana.cookie, undefined, RIVER_ROOM_JOIN_PATH)
+      const zecaRiver = await joinRoom(zeca.cookie, undefined, RIVER_ROOM_JOIN_PATH)
+      // Everyone fishes the same river: both seats land in one copy.
+      expect(zecaRiver.roomId).toBe(anaRiver.roomId)
+      const applied = inbox<AppliedCommand>(anaRiver, FARM_MSG.applied)
+      const refused = inbox<RefusedMessage>(anaRiver, FARM_MSG.refused)
+      const seen = inbox<RiverCatch>(zecaRiver, RIVER_MSG.caught)
+      try {
+        // Only fishing is done here.
+        anaRiver.send(FARM_MSG.command, { seq: 1, command: { type: 'refill' } })
+        expect((await refused.next()).refusal).toBe(MALFORMED_COMMAND_REFUSAL)
+        anaRiver.send(FARM_MSG.command, { seq: 1, command: { type: 'cast' } })
+        await applied.next()
+        const line = anaDoc.fishing.cast!
+        expect(line.spot).toBe(RIVER_SPOT)
+        const fish = fishOf(line.fishId)!
+        expect(fish.spots[RIVER_SPOT]).toBeDefined()
+        const taps = perfectTaps(fish, line.seed, rodOfDoc(anaDoc))
+        clockShiftMs +=
+          line.biteAt - (Date.now() + clockShiftMs) + 200 + replayFight(fish, line.seed, taps, rodOfDoc(anaDoc)).endMs
+        anaRiver.send(FARM_MSG.command, { seq: 2, command: { type: 'reel', hookMs: 200, taps } })
+        await applied.next()
+        expect(anaDoc.fishing.album[fish.id]?.caught).toBe(1)
+        // Zeca, beside her, sees what she landed.
+        expect(await seen.next()).toMatchObject({ playerId: ana.id, fishId: fish.id })
+      } finally {
+        clockShiftMs = 0
+        await zecaRiver.leave()
+      }
+      // The river's door leads back over the bridge to her own farm.
+      const homeDoor = maps.river.doors.find((d) => d.name === RIVER_HOME_DOOR)!
+      const riverState = matchMaker.getLocalRoomById(anaRiver.roomId).state as unknown as RoomState
+      Object.assign(riverState.farmers.get(anaRiver.sessionId)!, doorCentre(homeDoor))
+      const homeTrips = inbox<TravelReply>(anaRiver, TRAVEL_MSG.traveled)
+      anaRiver.send(TRAVEL_MSG.travel, { door: RIVER_HOME_DOOR })
+      expect(await homeTrips.next()).toEqual({ door: RIVER_HOME_DOOR, mapId: MAP_ID.farm })
+      expect(anaDoc.location).toEqual({ mapId: MAP_ID.farm, ...world.map.spawns.get(RIVER_SPAWN.farmFromRiver)! })
+      await anaRiver.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
     'rides the cart only from beside it and only to the stops the player reached (#184)',
     async () => {
       const lu = await newFarmer('LuCarro', 'Sítio da Lu carro')
@@ -3964,6 +4122,9 @@ describe('trail rooms (#337)', () => {
         await until(() => stateOf(secondVisit).farmers?.has(secondVisit.sessionId))
         expect(stateOf(secondVisit).farmName).toBe('Sítio da Bia trilha')
         await secondVisit.leave()
+        // Left without going out the gate: the visit is still open, so the game opens there and not on the trail.
+        expect(await (await post(TRAIL_ROOM_JOIN_PATH, lu.cookie, {})).json()).toEqual({ onMap: MAP_ID.farm })
+        delete store.getPlayer(lu.id)!.steal.visit
       } finally {
         routeFlags.allowVisits = true
       }

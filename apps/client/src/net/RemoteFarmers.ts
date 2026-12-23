@@ -11,6 +11,7 @@ import { FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
 import { FigureShadow } from '../entities/FigureShadow'
 import { Paperdoll, type DollPoint } from '../entities/Paperdoll'
 import { placeWhole } from '../ui/entryText'
+import type { GroundRise } from '../world/bridgeDeck'
 import { depthOfFoot } from '../world/depth'
 import type { FigureComings } from './FigureComings'
 import { parseLook } from './parseLook'
@@ -103,6 +104,7 @@ export class RemoteFigure {
     abovePreview = false,
     gesture?: CharacterCycle | TheftGesture,
     interior?: { scale: number; depth: number },
+    groundRise?: GroundRise,
   ): void {
     const at = now - REMOTE_DELAY_MS
     const samples = this.samples
@@ -140,14 +142,15 @@ export class RemoteFigure {
       this.world.y *= interior.scale
       sprite.setScale(interior.scale)
     }
-    sprite.setPosition(this.world.x, this.world.y)
+    const footY = this.world.y - (interior ? 0 : Math.round(groundRise?.(x, y) ?? 0))
+    sprite.setPosition(this.world.x, footY)
     const depth = interior
       ? interior.depth + floorY
       : (abovePreview ? DEPTH.farmerGhost : 0) + depthOfFoot(this.world.y)
     if (sprite.depth !== depth) sprite.setDepth(depth)
     this.shadow.follow()
-    placeWhole(this.name, this.world.x, this.world.y - FARMER_HEAD_ABOVE_FOOT)
-    placeWhole(this.chip, this.world.x, this.world.y - FARMER_HEAD_ABOVE_FOOT + NAME_CHIP.padY)
+    placeWhole(this.name, this.world.x, footY - FARMER_HEAD_ABOVE_FOOT)
+    placeWhole(this.chip, this.world.x, footY - FARMER_HEAD_ABOVE_FOOT + NAME_CHIP.padY)
   }
 
   decorate(pose: CharacterCycle | undefined, at?: { x: number; y: number; depth: number }) {
@@ -262,9 +265,13 @@ export class RemoteFigure {
  */
 export class RemoteFarmers {
   private readonly farmers = new Map<string, RemoteFigure>()
+  /** Who each drawn seat is, to know a player who came back on a new one. */
+  private readonly players = new Map<string, string>()
   private readonly present = new Set<string>()
   /** Set once the room's first state is drawn: who stood there then just stands, later ones come and go with a feel. */
   private seeded = false
+  /** How high the ground they walk on is drawn (the bridge's deck, #275). */
+  groundRise: GroundRise | undefined
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -283,22 +290,37 @@ export class RemoteFarmers {
     farmers.forEach((view, sessionId) => {
       if (sessionId === this.room.sessionId || view.area !== localArea) return
       this.present.add(sessionId)
-      let farmer = this.farmers.get(sessionId)
+      let farmer = this.farmers.get(sessionId) ?? this.cameBack(sessionId, view.playerId, farmers)
       if (!farmer) {
         farmer = new RemoteFigure(this.scene, view, now, undefined, undefined, this.onFarm)
         this.farmers.set(sessionId, farmer)
+        this.players.set(sessionId, view.playerId)
         if (this.seeded) this.comings?.arrive(farmer)
       } else farmer.take(view, now)
       const gesture = view.moving ? undefined : this.theftOf?.(sessionId)
-      farmer.draw(now, view.moving, abovePreview, gesture, interior)
+      farmer.draw(now, view.moving, abovePreview, gesture, interior, this.groundRise)
     })
     for (const [sessionId, farmer] of this.farmers) {
       if (this.present.has(sessionId)) continue
       this.farmers.delete(sessionId)
+      this.players.delete(sessionId)
       if (this.comings) this.comings.leave(farmer, () => farmer.destroy())
       else farmer.destroy()
     }
     this.seeded = true
+  }
+
+  /** A player back on a new seat is still the same figure: it neither leaves nor arrives. */
+  private cameBack(sessionId: string, playerId: string, now: Map<string, FarmerView>): RemoteFigure | undefined {
+    for (const [oldId, farmer] of this.farmers) {
+      if (this.players.get(oldId) !== playerId || now.has(oldId)) continue
+      this.farmers.delete(oldId)
+      this.players.delete(oldId)
+      this.farmers.set(sessionId, farmer)
+      this.players.set(sessionId, playerId)
+      return farmer
+    }
+    return undefined
   }
 
   moving(id: string) {

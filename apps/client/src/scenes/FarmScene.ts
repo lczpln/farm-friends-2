@@ -145,10 +145,12 @@ import { ROD } from '../constants/fishing'
 import { StepDust } from '../farm/StepDust'
 import { EFFECT } from '../constants/effects'
 import { ACTION, GARDEN_SIGN_TARGET } from '../constants/interaction'
+import { bridgeRise } from '../world/bridgeDeck'
 import { GroundLayer } from '../world/GroundLayer'
 import { SkyWatch } from '../world/SkyWatch'
 import { DEBUG_SKY } from '../debug/debugFlags'
 import { createPieceLayer } from '../world/PieceLayer'
+import { farmPieceArtFrame } from '../world/pieceName'
 import type { GroundShadows } from '../world/GroundShadows'
 import { FarmClearing } from '../farm/FarmClearing'
 import { sceneOfMap } from '../world/travel'
@@ -316,6 +318,7 @@ export class FarmScene extends Phaser.Scene {
     // The gate on the trail names the farm; otherwise one's own (or a dev build's `?visitar=`).
     const request = this.entry.visit ? { visit: this.entry.visit } : devFarmRequest(window.location.search)
     let visit = request.visit ?? ''
+    let resumed = false
     let session: FarmSession
     let room: Room
     try {
@@ -327,6 +330,7 @@ export class FarmScene extends Phaser.Scene {
       }
       loading.reached('joined')
       visit = joined.resumeVisit ?? visit
+      resumed = joined.resumeVisit !== undefined
       room = joined.room
       this.sky = new SkyWatch(room, DEBUG_SKY)
       this.loadFarmMap(joined.farmMap ?? FARM_MAP_FILE.plain)
@@ -357,9 +361,8 @@ export class FarmScene extends Phaser.Scene {
     if (visit) removeStarterSoil(session.ground, layout)
     const laid = withLayout(this.map, layout)
     this.map = { ...laid, pieces: laid.pieces.map((piece) => ({ ...piece })) }
-    // A visitor comes in just inside the farm's gate, where the server seats them.
-    const resumed = visit && session.store.doc.steal.visit
-    const start = visit ? resumed || this.visitorStart() : session.store.doc.location
+    // The server says where a visitor stands: just inside the farm's gate, or where they left the game on this farm.
+    const start = visit ? (session.store.doc.steal.visit ?? this.visitorStart()) : session.store.doc.location
     this.build(session, worldBoundsOf(this.map), start)
     this.connection = new ConnectionWatch(
       this,
@@ -427,7 +430,7 @@ export class FarmScene extends Phaser.Scene {
     this.store = session.store
     this.ground = session.ground
     this.groundLayer = new GroundLayer(this, this.mapKey, this.ground, GROUND_TILESET_TEXTURE_KEY)
-    const { images: pieceImages, shadows } = createPieceLayer(this, this.map, bounds)
+    const { images: pieceImages, shadows } = createPieceLayer(this, this.map, bounds, farmPieceArtFrame)
     dressFarm(this, session.biome, this.ground, this.groundLayer, pieceImages)
     this.well = pieceImages.find((image) => image.name === FARM_PIECE.well)
     this.crops = new CropLayer(this)
@@ -484,7 +487,7 @@ export class FarmScene extends Phaser.Scene {
     session.on('corrected', (position) => {
       this.work.clear()
       this.clearing?.stop()
-      this.player.placeAt(position.x, position.y)
+      this.walker.putBack(position)
     })
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       session.close()
@@ -514,6 +517,9 @@ export class FarmScene extends Phaser.Scene {
       (doc) => heldToolsKey(doc.tools.tiers),
       () => this.player.wearTools(this.store.doc.tools.tiers),
     )
+    const rise = bridgeRise(this.map)
+    this.player.groundRise = (u, v) => (this.currentArea === MAP_ID.farm ? rise(u, v) : 0)
+    if (this.remoteFarmers) this.remoteFarmers.groundRise = rise
     this.look.addFarmer(this, this.player.sprite)
 
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)

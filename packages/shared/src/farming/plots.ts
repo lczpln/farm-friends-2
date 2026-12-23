@@ -5,6 +5,7 @@ import { fishingGearLocked } from '../fishing/gear'
 import { ENERGY_COST, hasEnergy, spendEnergy } from '../energy/energy'
 import { GROUND_TERRAIN, SOIL_WATER } from '../ground/constants'
 import type { Biome } from '../account/biomes'
+import type { SpotId } from '../fishing/catalogue'
 import type { Ground } from '../ground/Ground'
 import { addItem, countOf, removeItem } from '../inventory/inventory'
 import { fitsInBag, fitsInBagAtAnyQuality } from '../inventory/bag'
@@ -56,6 +57,8 @@ export interface FarmContext {
   fieldOrigin?: FieldOrigin
   /** The biome of the farm whose water is fished: a visited friend's (#405); the doc's own farm when missing. */
   waterBiome?: Biome
+  /** A public fishing spot the farmer stands at, off any farm (the Rio da estrada, #275): it wins over the farm's water. */
+  spot?: SpotId
 }
 
 export const FARM_REFUSAL = {

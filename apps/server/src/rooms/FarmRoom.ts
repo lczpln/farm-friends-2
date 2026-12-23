@@ -1,4 +1,4 @@
-import { CloseCode, Deferred, Room, type Client } from '@colyseus/core'
+import { CloseCode, Room, type Client } from '@colyseus/core'
 import {
   roomCollision,
   CollisionGrid,
@@ -140,7 +140,7 @@ import { FarmThefts } from './farmThefts'
 import { DaniloVisit, standBeside, type DaniloStop } from './daniloVisit'
 import { answerTravel } from './travel'
 import { tallyTree } from './forestRanking'
-import { seatClosed, seatOpened } from './presence'
+import { holdSeat, seatClosed, seatOpened } from './presence'
 import { applyMove, isRecord } from './walking'
 import type { WorldMaps } from './worldMaps'
 import {
@@ -149,6 +149,7 @@ import {
   OWNER_TICK_MS,
   PLOT_VIEW_REFRESH_MS,
   RECONNECT_WINDOW_SECONDS,
+  CLOSED_SEAT_SECONDS,
   SEAT_RESERVATION_SECONDS,
 } from './constants'
 
@@ -194,7 +195,7 @@ interface FarmerSession {
   traveled: boolean
   /** The last command sequence number taken: a command at or below it was already run and is ignored. */
   lastSeq: number
-  /** Another seat took the owner's place: this one ends without waiting for a reconnect. */
+  /** Another seat of the same player took this one's place: it ends without waiting for a reconnect. */
   replaced: boolean
   /** Stops this seat hearing the player's notices (on leaving). */
   stopNotices: () => void
@@ -247,8 +248,6 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   }
   /** The farm map as its owner laid it out (#257): every check of where a piece stands reads this one. */
   private map!: GameMap
-  /** The owner's dropped seat, held while they may come back (a new owner seat cancels it). */
-  private ownerReconnection: Deferred | undefined
   /** Danilo's midnight round; none on a map without a gate. */
   private danilo: DaniloVisit | undefined
   /** The sky at this farm's point, told to everyone on it. */
@@ -367,29 +366,10 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const owner = auth.playerId === this.ownerId
     const doc = owner ? this.farm.doc : this.deps.store.getPlayer(auth.playerId)
     if (!doc) throw new Error(`no doc for player ${auth.playerId}`)
-    if (owner) {
-      this.state.arrumando = false
-      this.dropOtherOwnerSeats(client)
-    }
-
-    const visit = !owner && doc.steal.visit?.ownerId === this.ownerId ? doc.steal.visit : undefined
-    if (!owner) {
-      for (const other of this.clients) {
-        if (client === other || other.userData?.auth.playerId !== auth.playerId) continue
-        other.userData.replaced = true
-        this.thefts.left(other.sessionId)
-        other.leave(FARM_CLOSE.replaced)
-      }
-    }
-    const spawn = owner
-      ? doc.location
-      : visit && !this.collision.isSquareBlocked(visit.x, visit.y, FOOTPRINT_HALF_SIZE_TILES)
-        ? visit
-        : this.visitorSpawn()
-    if (visit) {
-      visit.x = spawn.x
-      visit.y = spawn.y
-    }
+    if (owner) this.state.arrumando = false
+    // The doc says where the player last stood, so the farmer taken over goes on from there.
+    const before = this.takeOver(client, auth.playerId)
+    const spawn = owner ? doc.location : this.resumeVisit(doc)
     seatOpened(this.deps, auth.playerId)
     client.userData = {
       auth,
@@ -415,39 +395,62 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
         area: owner ? doc.location.mapId : MAP_ID.farm,
         x: spawn.x,
         y: spawn.y,
-        facing: FACINGS[0],
+        facing: before?.facing ?? FACINGS[0],
         moving: false,
       }),
     )
-    if (visit) this.state.thieves.set(client.sessionId, !!visit.last && !visit.caught)
+    const visit = owner ? undefined : doc.steal.visit
+    if (visit?.last || visit?.caught) this.state.thieves.set(client.sessionId, !visit.caught)
     this.sendDoc(client, doc, true)
-    if (!owner) this.tellOwner(this.state.arrumando ? VISITOR_EVENT.waiting : VISITOR_EVENT.arrived, auth.name)
+    if (!owner && !before)
+      this.tellOwner(this.state.arrumando ? VISITOR_EVENT.waiting : VISITOR_EVENT.arrived, auth.name)
   }
 
   /**
    * A connection dropped (a phone changing networks, a blip): the seat waits for the client to reconnect on its own,
-   * and the farmer stands still meanwhile. A replaced owner seat, or one that went through a door, ends at once.
+   * and the farmer stands still meanwhile, where they can still be caught. A replaced seat, or one that went through a
+   * door, ends at once.
    */
   override onDrop(client: FarmClient, code?: number): void {
     this.endEdit(client)
     client.userData?.stopNotices()
     if (client.userData?.replaced || client.userData?.traveled) return
-    // The browser closed or left the page: nobody comes back on this seat, so others stop seeing the farmer now.
-    if (code === CloseCode.GOING_AWAY) return
+    // The browser closed or left the page: nobody comes back on this seat, but the farmer does not vanish at once.
+    void this.holdFarmer(client, code === CloseCode.GOING_AWAY ? CLOSED_SEAT_SECONDS : RECONNECT_WINDOW_SECONDS)
+  }
+
+  /** The farmer stands where they were while their seat waits; when it runs out Colyseus ends it (onLeave). */
+  private async holdFarmer(client: FarmClient, seconds: number): Promise<boolean> {
     const farmer = this.state.farmers.get(client.sessionId)
-    if (farmer) farmer.moving = false
+    if (!farmer || !client.userData) return false
+    farmer.moving = false
     this.thefts.left(client.sessionId)
-    const reconnection = this.allowReconnection(client, RECONNECT_WINDOW_SECONDS)
-    // Refused while the room closes, or later when the window runs out: Colyseus then ends the seat (onLeave).
-    void reconnection.catch(() => undefined)
-    if (farmer?.owner && reconnection instanceof Deferred) this.ownerReconnection = reconnection
+    this.keepPlace(client)
+    return holdSeat(this.deps, this, client, client.userData.auth.playerId, seconds)
+  }
+
+  /**
+   * Saves where the farmer stands, so the player comes back there: the owner in their own doc, a visitor in their visit
+   * (a guest inside a building comes back outside its door). Through the gate, the doc already says where they arrived.
+   */
+  private keepPlace(client: FarmClient): void {
+    const seat = client.userData
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (!seat || !farmer || seat.traveled || seat.replaced) return
+    const { x, y, area } = farmer
+    const doc = farmer.owner ? this.farm.doc : this.deps.store.getPlayer(farmer.playerId)
+    // A connection left behind may close after the owner went on to the village: keep that.
+    if (farmer.owner && area === this.farm.doc.location.mapId) Object.assign(this.farm.doc.location, { x, y })
+    else if (!farmer.owner && area === MAP_ID.farm && doc?.steal.visit?.ownerId === this.ownerId)
+      Object.assign(doc.steal.visit, { x, y })
+    else return
+    this.deps.store.markPlayerDirty(farmer.playerId)
   }
 
   /** Back on the same seat: the player gets their doc again (answers sent while away were lost). */
   override onReconnect(client: FarmClient): void {
     const farmer = this.state.farmers.get(client.sessionId)
     if (farmer?.owner) {
-      this.ownerReconnection = undefined
       // A door acknowledgement can be lost with the socket. The client only consumes this if still waiting.
       client.send(TRAVEL_MSG.entered, {
         area: farmer.area,
@@ -469,17 +472,16 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     }
   }
 
-  override onLeave(client: FarmClient): void {
+  override async onLeave(client: FarmClient, code?: number): Promise<void> {
     this.lastDecoration.delete(client.sessionId)
     this.endEdit(client)
     client.userData?.stopNotices()
+    // A client that says goodbye with a harvest in hand gets no better way out than one that closes the game.
+    const seat = client.userData
+    const fleeing = this.state.thieves.get(client.sessionId) && !seat?.traveled && !seat?.replaced
+    if (code === CloseCode.CONSENTED && fleeing && (await this.holdFarmer(client, CLOSED_SEAT_SECONDS))) return
     const farmer = this.state.farmers.get(client.sessionId)
-    // Gone through the gate: the doc already says where they arrived. A connection left behind (a reload, a dropped
-    // socket) may close after the owner went to the village: keep that too.
-    if (farmer?.owner && !client.userData?.traveled && farmer.area === this.farm.doc.location.mapId) {
-      this.farm.doc.location = { ...this.farm.doc.location, x: farmer.x, y: farmer.y }
-      this.deps.store.markPlayerDirty(this.ownerId)
-    }
+    this.keepPlace(client)
     this.thefts.left(client.sessionId)
     this.state.thieves.delete(client.sessionId)
     this.state.farmers.delete(client.sessionId)
@@ -535,24 +537,9 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     }
     const result = applyMove(farmer, message, grid, client.userData!.steps, this.deps.now())
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
-    if (result === 'moved' && isInteriorMap(farmer.area)) {
-      this.thefts.moved(client.sessionId, farmer)
-      if (farmer.owner) {
-        Object.assign(this.farm.doc.location, { x: farmer.x, y: farmer.y })
-        this.deps.store.markPlayerDirty(this.ownerId)
-      }
-      return
-    }
     if (result === 'moved') {
       this.thefts.moved(client.sessionId, farmer)
-      const doc =
-        this.state.thieves.has(client.sessionId) && !farmer.owner ? this.thiefDoc(client.sessionId) : undefined
-      const visit = doc?.steal.visit
-      if (doc && visit && visit.ownerId === this.ownerId) {
-        visit.x = farmer.x
-        visit.y = farmer.y
-        this.deps.store.markPlayerDirty(doc.id)
-      }
+      this.keepPlace(client)
     }
   }
 
@@ -650,6 +637,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
         ? standBeside(this.collision, target.position, MOVED_OFF_REACH_TILES)
         : target.position
     this.thefts.left(client.sessionId)
+    // A guest who leaves the game inside comes back outside this door.
+    if (!inside) this.keepPlace(client)
     Object.assign(farmer, { area: target.mapId, x, y, moving: false })
     client.userData!.steps = new StepBudget(this.deps.now())
     if (farmer.owner) {
@@ -934,31 +923,12 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
 
   // --- Thefts between friends (#191) --------------------------------------------------------------------------------
 
-  /** The public mark survives the progress bar. Only an accepted attempt creates a visit ledger. */
+  /** The public mark survives the progress bar. The visit itself began when the friend came in (`resumeVisit`). */
   private markTheft(notice: TheftNotice): void {
     const farmer = this.state.farmers.get(notice.sessionId)
     if (!farmer || farmer.owner) return
     const thief = this.deps.store.getPlayer(farmer.playerId)
     if (!thief) return
-    if (notice.event === THEFT_EVENT.started) {
-      // A guest reconnects outside. Never interpret indoor tile coordinates as a position in the yard.
-      const arrival =
-        farmer.area === INTERIOR_MAP.barn
-          ? (this.barnDoor()?.spawn ?? this.visitorSpawn())
-          : farmer.area === INTERIOR_MAP.coop
-            ? (this.coopDoor()?.spawn ?? this.visitorSpawn())
-            : farmer.area === INTERIOR_MAP.estufa
-              ? (this.estufaDoor()?.spawn ?? this.visitorSpawn())
-              : farmer
-      thief.steal.visit ??= {
-        ownerId: this.ownerId,
-        farm: this.state.farmName,
-        x: arrival.x,
-        y: arrival.y,
-        caught: false,
-        thefts: 0,
-      }
-    }
     const visit = thief.steal.visit
     if (!visit || visit.ownerId !== this.ownerId) return
     if (notice.event === THEFT_EVENT.caught) {
@@ -1141,7 +1111,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   }
 
   private thiefDoc(sessionId: string): PlayerDoc | undefined {
-    const playerId = this.clientOf(sessionId)?.userData?.auth.playerId
+    // Read from the farmer, not the connection: one whose player closed the game can still be caught.
+    const playerId = this.state.farmers.get(sessionId)?.playerId
     return playerId && playerId !== this.ownerId ? this.deps.store.getPlayer(playerId) : undefined
   }
 
@@ -1535,15 +1506,42 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.ownerClient()?.send(FARM_MSG.visitor, { event, name } satisfies VisitorNotice)
   }
 
-  /** One owner connection at a time: a new tab takes over; the old one is told so and does not come back. */
-  private dropOtherOwnerSeats(newcomer: FarmClient): void {
-    this.ownerReconnection?.reject(new Error('the owner joined again'))
-    this.ownerReconnection = undefined
+  /**
+   * One farmer per player: a new seat takes over the one they left standing here (closed, dropped or in another tab,
+   * which is told so and does not come back). Returns that farmer, if there was one.
+   */
+  private takeOver(newcomer: FarmClient, playerId: string): FarmerState | undefined {
+    let before: FarmerState | undefined
+    for (const [sessionId, farmer] of [...this.state.farmers.entries()]) {
+      if (farmer.playerId !== playerId) continue
+      before = farmer
+      this.thefts.left(sessionId)
+      this.state.thieves.delete(sessionId)
+      this.state.farmers.delete(sessionId)
+    }
     for (const client of this.clients) {
-      if (client === newcomer || client.userData?.auth.playerId !== this.ownerId) continue
+      if (client === newcomer || client.userData?.auth.playerId !== playerId) continue
       client.userData.replaced = true
       client.leave(FARM_CLOSE.replaced)
     }
+    return before
+  }
+
+  /**
+   * Where a visitor stands on joining: where they left this farm without going out its gate, else at the entrance. The
+   * visit is kept in their doc from here until the gate, so closing the game never ends it (Lucas 2026-12-23).
+   */
+  private resumeVisit(doc: PlayerDoc): { x: number; y: number } {
+    const known = doc.steal.visit?.ownerId === this.ownerId ? doc.steal.visit : undefined
+    // While the owner rearranges the farm, visitors wait by the gate.
+    const stands =
+      known && !this.state.arrumando && !this.collision.isSquareBlocked(known.x, known.y, FOOTPRINT_HALF_SIZE_TILES)
+    const at = stands ? { x: known.x, y: known.y } : this.visitorSpawn()
+    if (known) Object.assign(known, at)
+    else if (!doc.steal.visit)
+      doc.steal.visit = { ownerId: this.ownerId, farm: this.state.farmName, ...at, caught: false, thefts: 0 }
+    this.deps.store.markPlayerDirty(doc.id)
+    return at
   }
 
   /**

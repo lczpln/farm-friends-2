@@ -33,6 +33,8 @@ export const DEV_REIS_PARAM = 'reis'
 export const DEV_TIERS_PARAM = 'ferramentas'
 /** A dev build starts with these in the Bolsa: `?bolsa=lenha:30,pedra:10` (the carpentry's e2e, #273). */
 export const DEV_ITEMS_PARAM = 'bolsa'
+/** `?consertos=ponte:1`: repairs already done (#275). */
+export const DEV_REPAIRS_PARAM = 'consertos'
 /** A dev build has Tio Cedinho's letter about an unlock waiting in the mailbox: `?carta=galinheiro` (#289). */
 export const DEV_LETTER_PARAM = 'carta'
 /** Scripted checks (`?debug`) start past Tio Cedinho's tour (#137); `?debug&tour` keeps it, to check the tour itself. */

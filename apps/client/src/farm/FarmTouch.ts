@@ -3,14 +3,18 @@ import { machineActions } from '../edit/machineActions'
 import type { Workbench } from './Workbench'
 import type { FarmInterior } from './FarmInterior'
 import {
+  atDensity,
   countOf,
   cropOfSeed,
   tileToWorld,
   WORKBENCH_FRAME,
   rodOfDoc,
   isPointInPolygon,
+  isRiverOpen,
   doorCentre,
   FARM_PIECE,
+  REPAIR_ID,
+  RIVER_DOOR,
   TREE_SEED,
   WATERING_CAN_CHARGES,
   worldToTile,
@@ -18,6 +22,7 @@ import {
   type GameMap,
   type MapDoor,
   type PlotView,
+  type RepairId,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
@@ -33,9 +38,11 @@ import {
   ACTIONS_BY_TARGET,
   GROUND_BUBBLE_LIFT_PX,
   BUBBLE_LOCKED,
+  DOOR_TARGET_PREFIX,
   DOUBLE_TAP_MS,
   GARDEN_SIGN_TARGET,
   PAINT_ACTIONS,
+  REPAIR_TARGET_PREFIX,
   WORK_STAND_TILES,
   ZONE_KIND,
   type ActionId,
@@ -85,6 +92,12 @@ import { RepairPieces } from './RepairPieces'
 /** Locked bubbles whose usual icon turns into a blank disc when greyed (a coin): the thing itself instead (#439). */
 const LOCKED_ICON_ON_VISIT: Partial<Record<ActionId, string>> = { [ACTION.ship]: 'caixote' }
 const MAILBOX_TARGET = `piece:${FARM_PIECE.mailbox}`
+
+/** The bridge's deck, which is the door to the river, and the bridge's own drawing (#275). */
+const BRIDGE_DOOR_TARGET = `${DOOR_TARGET_PREFIX}${RIVER_DOOR}`
+const BRIDGE_REPAIR_TARGET = `${REPAIR_TARGET_PREFIX}${REPAIR_ID.ponte}`
+/** The broken bridge's name hangs under its bubble: this much higher, it stays clear of the drawing. */
+const BRIDGE_NAME_LIFT_PX = atDensity(22)
 
 /** What a tool taken from the Bolsa was chosen on (no bubble opened). */
 const BAG_TARGET = 'bag'
@@ -550,10 +563,9 @@ export class FarmTouch {
     const visible = this.shownTarget(target, cell)
     // Lift only this presentation. The original anchor remains available for a second tap.
     const repair = RepairPieces.repairOfTarget(visible.target)
-    const shown =
-      repair && (repair === 'bica' || this.parts.repairs()?.workingOn(repair))
-        ? { ...visible, anchor: vec2(visible.anchor.x, visible.anchor.y - SITE.bubbleLift) }
-        : visible
+    const shown = repair
+      ? { ...visible, anchor: vec2(visible.anchor.x, visible.anchor.y - this.repairLift(repair)) }
+      : visible
     const selection =
       repair === 'bica'
         ? {
@@ -574,7 +586,8 @@ export class FarmTouch {
    * Filters a target's bubbles to what fits its cell (visitors walk, and take from a friend's ripe plot; plots only
    * offer actions that fit).
    */
-  private shownTarget(target: Interactable, cell: Cell): Interactable {
+  private shownTarget(tapped: Interactable, cell: Cell): Interactable {
+    const target = this.bridgeTarget(tapped)
     if (this.parts.repairs()?.site?.buildCaption(target.pieceId)) return { ...target, actions: [ACTION.repairInfo] }
     const repair = RepairPieces.repairOfTarget(target.target)
     // A fully mended piece says nothing more: no tag, no bubble (#644, the doghouse with its dog).
@@ -598,6 +611,23 @@ export class FarmTouch {
       }
     if (target.target === MAILBOX_TARGET) return this.mailboxTarget(target)
     return target.target === `zone:${ZONE_KIND.plot}` ? this.plotTarget(target, cell.u, cell.v) : target
+  }
+
+  /** How much higher a repair piece's bubbles open: clear of its scaffold, or of the bica's channel and the bridge. */
+  private repairLift(repair: RepairId): number {
+    if (repair === REPAIR_ID.bica || this.parts.repairs()?.workingOn(repair)) return SITE.bubbleLift
+    return repair === REPAIR_ID.ponte ? BRIDGE_NAME_LIFT_PX : 0
+  }
+
+  /**
+   * The bridge to the Rio da estrada (#275), by its drawing or its deck's cells: mended, all of it is the owner's way
+   * over; broken, or on a friend's farm, all of it is a repair piece like the others.
+   */
+  private bridgeTarget(target: Interactable): Interactable {
+    if (target.target !== BRIDGE_DOOR_TARGET && target.target !== BRIDGE_REPAIR_TARGET) return target
+    return this.parts.plots && isRiverOpen(this.parts.store.doc)
+      ? { ...target, target: BRIDGE_DOOR_TARGET, actions: [ACTION.walk, ACTION.travel] }
+      : { ...target, target: BRIDGE_REPAIR_TARGET, actions: [ACTION.walk, ACTION.repairInfo] }
   }
 
   /** Only the owner sees what is waiting. One envelope, plus a separate gift when present. */

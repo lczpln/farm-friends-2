@@ -1,4 +1,5 @@
 import type { ToolId } from '../player/PlayerDoc'
+import type { RepairId } from '../constants/repairs'
 import { isFarmMapFile, type FarmMapFile } from '../maps/mapIds'
 import type { AppliedCommand } from '../commands/applied'
 import type { PlayerCommand } from '../commands/farmCommand'
@@ -144,7 +145,7 @@ export interface JoinFarmRequest {
    * réis, to test what a Nível or a purse unlocks without playing for days; `letter` (#289) has Tio Cedinho write
    * about that unlock as if before the last midnight, so the joining round puts it in the mailbox; `tiers` gives the
    * forge's tools and the rod that tier (#401 work areas, #420 the metal in hand), as the forge or Ana's shop would;
-   * `items` puts these in the Bolsa (the carpentry's wood and stone, #273).
+   * `items` puts these in the Bolsa (the carpentry's wood and stone, #273); `repairs` sets those repairs as done (#275).
    */
   startAs?: {
     level?: number
@@ -152,6 +153,8 @@ export interface JoinFarmRequest {
     letter?: string
     tiers?: Partial<Record<ToolId, number>>
     items?: Record<string, number>
+    /** Repairs already done, by level (the bridge to the Rio da estrada, #275). */
+    repairs?: Partial<Record<RepairId, number>>
   }
   /** Dev-login builds only (#137): start the owner past Tio Cedinho's first-day tour (scripted checks). */
   skipTour?: boolean
