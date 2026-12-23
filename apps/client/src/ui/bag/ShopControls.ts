@@ -9,8 +9,8 @@ import { addIcon } from '../icons'
 import { prefersReducedMotion, pressFeel, shakeFeel } from '../kit/feel'
 import { centreInkOn } from '../textInk'
 import type { Deal } from './footerDeal'
-import { seedCard, SEED_HERO_X } from './seedCard'
-import { shopDetails } from './shopModel'
+import { seedCard, SEED_HERO_X, type SeedCardControl } from './seedCard'
+import { receiptOf } from './shopModel'
 
 /** Within the carpenter's 292 × 428 inner paper. The action stays on its baseline even without quantity. */
 const middle = 146
@@ -19,6 +19,8 @@ const buttonH = 46
 const heroX = 54
 const infoY = 323
 const lineGap = 27
+/** A shop's price rows beside a seed: right of the moved hero and clear of the "i" (#648). */
+const QUOTE_ROWS = { x: 72, max: 160 } as const
 const stepW = 44
 const stepX = { minus: 24, value: 68, plus: 112 }
 export type QuantityPart = keyof typeof stepX
@@ -44,8 +46,12 @@ export class ShopControls {
   private actionHomeX = middle
   private blink?: Phaser.Time.TimerEvent
   private coin?: BagPoint
-  private toggleCard?: () => void
+  private card?: SeedCardControl
+  /** The seed whose card is open, so a quantity change rebuilds it open; any other seed starts closed. */
+  private openCardOf?: string
   private hasHero = false
+  /** The hero's x: the Bolsa's seed card moves it left of the base time. */
+  private heroAtX = heroX
   private headerKey = ''
   private detailKey = ''
 
@@ -64,8 +70,11 @@ export class ShopControls {
     this.body.setVisible(true).setPosition(x, y).setAlpha(alpha)
   }
   toggleInfo() {
-    this.toggleCard?.()
+    if (!this.card) return
+    this.card.toggle()
+    this.openCardOf = this.card.isOpen() ? this.detailItem : undefined
   }
+  private detailItem?: string
 
   private clearDetail() {
     this.stopActionShake()
@@ -74,7 +83,8 @@ export class ShopControls {
     this.detail.removeAll(true)
     this.coin = undefined
     this.hasHero = false
-    this.toggleCard = undefined
+    this.heroAtX = heroX
+    this.card = undefined
     this.targets.delete('info')
     this.targets.delete('act')
     this.targets.delete('minus')
@@ -84,6 +94,7 @@ export class ShopControls {
 
   hide() {
     this.detailKey = ''
+    this.openCardOf = undefined
     this.clearDetail()
     this.body.setVisible(false)
   }
@@ -138,9 +149,7 @@ export class ShopControls {
     return this.body.visible && part ? this.absolute(part) : null
   }
   heroCentre() {
-    return this.body.visible && this.hasHero
-      ? this.absolute({ x: this.toggleCard ? SEED_HERO_X : heroX, y: infoY })
-      : null
+    return this.body.visible && this.hasHero ? this.absolute({ x: this.heroAtX, y: infoY }) : null
   }
   coinCentre() {
     return this.body.visible && this.coin ? this.absolute(this.coin) : null
@@ -211,12 +220,13 @@ export class ShopControls {
   }
 
   setReceipt({ view, entry, action, name, qty, deal }: ShopReceipt) {
-    const crop = entry && !entry.mystery ? view.cropOfSeed?.(entry.itemId) : undefined
-    const lines = entry && deal && !crop ? shopDetails(view, entry, qty, deal) : []
+    const { crop, quoted, lines } = receiptOf(view, entry, qty, deal)
     const key = JSON.stringify([entry?.itemId, action, name, qty, lines, crop?.id])
     if (key === this.detailKey) return
     this.detailKey = key
     this.clearDetail()
+    if (entry?.itemId !== this.openCardOf) this.openCardOf = undefined
+    this.detailItem = entry?.itemId
     this.hasHero = !!entry
     this.detail.add(this.scene.add.rectangle(middle, 244, 288, 1, 0xbc8d69))
     this.detail.add(this.label(name, middle, 268, 284))
@@ -229,12 +239,21 @@ export class ShopControls {
     if (entry.mystery) hero.setTintMode(Phaser.TintModes.FILL).setTint(MYSTERY_COLOUR)
     if (crop) {
       const info = this.target('info', 266, 322, 46, 46)
-      this.toggleCard = seedCard(this.scene, this.detail, hero, info, crop, this.label.bind(this))
+      this.heroAtX = SEED_HERO_X
+      const front = quoted ? this.quoteRows(lines) : undefined
+      const startOpen = this.openCardOf === entry.itemId
+      this.card = seedCard(this.scene, this.detail, hero, info, crop, this.label.bind(this), front, startOpen)
     } else {
       this.detail.add(hero)
-      lines.forEach((line, i) =>
-        this.line(line, infoY + Math.round((i - (lines.length - 1) / 2) * lineGap), i === 0 && lines.length === 3),
-      )
+      lines.forEach((line, i) => {
+        const placed = this.line(
+          line,
+          infoY + Math.round((i - (lines.length - 1) / 2) * lineGap),
+          i === 0 && lines.length === 3,
+        )
+        this.detail.add(placed.row)
+        if (placed.coin) this.coin = placed.coin
+      })
     }
     if (!action) return
     const stepper = !action.disabled && action.max !== undefined && action.max >= 1
@@ -262,11 +281,21 @@ export class ShopControls {
     plank.setAlpha(action.disabled ? 0.62 : 1)
   }
 
-  private line(tokens: BagLine, y: number, compact: boolean) {
-    const x = 100,
-      max = 188,
-      gap = 4,
+  /** The price rows beside a shop's seed, narrowed for its "i"; the open card covers them until it closes. */
+  private quoteRows(lines: readonly BagLine[]) {
+    return lines.map((line, i) => {
+      const y = infoY + Math.round((i - (lines.length - 1) / 2) * lineGap)
+      const placed = this.line(line, y, false, QUOTE_ROWS.x, QUOTE_ROWS.max)
+      if (placed.coin) this.coin = placed.coin
+      return placed.row
+    })
+  }
+
+  /** One row of words and icons from its left edge; the coin's place is relative to the receipt. */
+  private line(tokens: BagLine, y: number, compact: boolean, x = 100, max = 188) {
+    const gap = 4,
       iconSize = 24
+    let coin: BagPoint | undefined
     const row = this.scene.add.container(x, y)
     const iconCount = tokens.filter((t) => typeof t !== 'string' && 'icon' in t).length
     const room = max - iconCount * iconSize - (tokens.length - 1) * gap
@@ -290,10 +319,10 @@ export class ShopControls {
       } else if (typeof token !== 'string' && 'icon' in token) {
         const pos = cursor + iconSize / 2
         row.add(addIcon(this.scene, pos, 0, token.icon).setDisplaySize(iconSize, iconSize))
-        if (token.icon === COIN_ICON) this.coin = { x: x + pos, y }
+        if (token.icon === COIN_ICON) coin = { x: x + pos, y }
         cursor += iconSize + gap
       }
     })
-    this.detail.add(row)
+    return { row, coin }
   }
 }

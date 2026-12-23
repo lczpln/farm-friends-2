@@ -108,6 +108,8 @@ export interface DebugApi {
   screenSize(): { width: number; height: number }
   /** The open panel's tab index, -1 when closed. */
   bagTab(): number
+  /** The Bolsa is closed and off the screen: a tap reaches the ground. */
+  bagGone(): boolean
   bagCellOnPage(index: number): ScreenPoint | null
   bagTabOnPage(index: number): ScreenPoint | null
   /** The energy cost shown over the finger, or null when hidden. */
@@ -293,6 +295,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       return { name: footer.name, receipt, amount: footer.amount ?? null }
     },
     bagTab: () => scene.debugView.bagPanel.shownTab,
+    bagGone: () => scene.debugView.bagPanel.isGone,
     hasGuardDog: () =>
       scene.children.list.some(
         (child) =>

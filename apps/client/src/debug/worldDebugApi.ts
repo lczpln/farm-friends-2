@@ -61,6 +61,8 @@ export interface WorldDebugApi {
   bagActionLabel(): string | null
   bagActionOnPage(): ScreenPoint | null
   bagQuickOnPage(): ScreenPoint | null
+  /** Where the selected seed's "i" is on the page (#648); null without a seed card. */
+  bagInfoOnPage(): ScreenPoint | null
   bagQuantityOnPage(part: 'minus' | 'value' | 'plus'): ScreenPoint | null
   bagPageOnPage(dir: -1 | 1): ScreenPoint | null
   bagQuantity(): number
@@ -208,6 +210,10 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     bagActionLabel: () => source.bagPanel?.actionLabel() ?? null,
     bagActionOnPage: () => {
       const p = source.bagPanel?.actionCentre()
+      return p ? screenToPage(game, p) : null
+    },
+    bagInfoOnPage: () => {
+      const p = source.bagPanel?.infoCentre()
       return p ? screenToPage(game, p) : null
     },
     bagQuickOnPage: () => {

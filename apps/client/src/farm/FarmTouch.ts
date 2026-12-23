@@ -22,6 +22,7 @@ import {
   type GameMap,
   type MapDoor,
   type PlotView,
+  type RepairId,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
@@ -562,10 +563,9 @@ export class FarmTouch {
     const visible = this.shownTarget(target, cell)
     // Lift only this presentation. The original anchor remains available for a second tap.
     const repair = RepairPieces.repairOfTarget(visible.target)
-    const shown =
-      repair && (repair === 'bica' || this.parts.repairs()?.workingOn(repair))
-        ? { ...visible, anchor: vec2(visible.anchor.x, visible.anchor.y - SITE.bubbleLift) }
-        : visible
+    const shown = repair
+      ? { ...visible, anchor: vec2(visible.anchor.x, visible.anchor.y - this.repairLift(repair)) }
+      : visible
     const selection =
       repair === 'bica'
         ? {
@@ -586,10 +586,13 @@ export class FarmTouch {
    * Filters a target's bubbles to what fits its cell (visitors walk, and take from a friend's ripe plot; plots only
    * offer actions that fit).
    */
-  private shownTarget(target: Interactable, cell: Cell): Interactable {
+  private shownTarget(tapped: Interactable, cell: Cell): Interactable {
+    const target = this.bridgeTarget(tapped)
     if (this.parts.repairs()?.site?.buildCaption(target.pieceId)) return { ...target, actions: [ACTION.repairInfo] }
-    const bridge = this.bridgeTarget(target)
-    if (bridge) return bridge
+    const repair = RepairPieces.repairOfTarget(target.target)
+    // A fully mended piece says nothing more: no tag, no bubble (#644, the doghouse with its dog).
+    if (repair && !this.parts.repairs()?.cardOf(repair))
+      return { ...target, actions: target.actions.filter((action) => action !== ACTION.repairInfo) }
     if (!this.parts.plots) return this.visitorTarget(target, cell)
     if (target.target === GARDEN_SIGN_TARGET && !this.parts.gardenGate()?.growBubble()) {
       // The garden is as big as it gets: the sign still offers moving the whole garden.
@@ -610,22 +613,21 @@ export class FarmTouch {
     return target.target === `zone:${ZONE_KIND.plot}` ? this.plotTarget(target, cell.u, cell.v) : target
   }
 
+  /** How much higher a repair piece's bubbles open: clear of its scaffold, or of the bica's channel and the bridge. */
+  private repairLift(repair: RepairId): number {
+    if (repair === REPAIR_ID.bica || this.parts.repairs()?.workingOn(repair)) return SITE.bubbleLift
+    return repair === REPAIR_ID.ponte ? BRIDGE_NAME_LIFT_PX : 0
+  }
+
   /**
-   * The bridge to the Rio da estrada (#275), by its drawing or its deck's cells: mended, all of it is the way over;
-   * broken, all of it says what it needs. A visiting friend only walks there: it leads its owner to the river.
+   * The bridge to the Rio da estrada (#275), by its drawing or its deck's cells: mended, all of it is the owner's way
+   * over; broken, or on a friend's farm, all of it is a repair piece like the others.
    */
-  private bridgeTarget(target: Interactable): Interactable | undefined {
-    const onDeck = target.target === BRIDGE_DOOR_TARGET
-    if (!onDeck && target.target !== BRIDGE_REPAIR_TARGET) return undefined
-    if (!this.parts.plots) return { ...target, actions: [ACTION.walk] }
-    return isRiverOpen(this.parts.store.doc)
+  private bridgeTarget(target: Interactable): Interactable {
+    if (target.target !== BRIDGE_DOOR_TARGET && target.target !== BRIDGE_REPAIR_TARGET) return target
+    return this.parts.plots && isRiverOpen(this.parts.store.doc)
       ? { ...target, target: BRIDGE_DOOR_TARGET, actions: [ACTION.walk, ACTION.travel] }
-      : {
-          ...target,
-          target: BRIDGE_REPAIR_TARGET,
-          anchor: vec2(target.anchor.x, target.anchor.y - BRIDGE_NAME_LIFT_PX),
-          actions: [ACTION.walk, ACTION.repairInfo],
-        }
+      : { ...target, target: BRIDGE_REPAIR_TARGET, actions: [ACTION.walk, ACTION.repairInfo] }
   }
 
   /** Only the owner sees what is waiting. One envelope, plus a separate gift when present. */

@@ -178,6 +178,11 @@ export class BagSheet {
     return this.sheet.isOpen
   }
 
+  /** Closed and off the screen (scripted checks tap the ground only then). */
+  get isGone(): boolean {
+    return this.sheet.isGone
+  }
+
   /** Open and done rising (scripted checks aim only at a still sheet). */
   get isSettled(): boolean {
     return this.sheet.isSettled

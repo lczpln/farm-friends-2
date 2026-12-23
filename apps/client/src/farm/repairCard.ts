@@ -1,53 +1,36 @@
 import { REPAIRS, REPAIRS_SOON, type RepairId, type RepairsView } from '@ff2/shared'
 import { REPAIR_NAME } from '../constants/carpentry'
-import { REPAIR_TEXT, REPAIR_UNLOCK_TEXT } from '../constants/repairs'
+import { REPAIR_TEXT } from '../constants/repairs'
 
-/** A repair's next level as its paper shows it: réis, wood, stone and Tio's working hours. */
-export interface RepairCost {
-  reis: number
-  wood: number
-  stone: number
-  copperBars?: number
-  hours: number
-}
-
-/** What the paper over a tapped repair piece shows (#272): its name, then a cost and a line, or only a line. */
+/**
+ * The tag over a tapped repair piece (#644, Lucas's option 2 "Carpintaria"): the piece's name and one short line.
+ * Costs, times and what a level brings stay in Tio Cedinho's carpentry (#273).
+ */
 export interface RepairCard {
   name: string
-  /** The next level's cost; none for "Em breve", a job running, a repair at its top level and a visitor. */
-  cost: RepairCost | null
-  /** The cost is out of the player's Nível: shown faint. */
-  greyed: boolean
-  /** The line under the cost (what the level brings, then Tio's or "Nível 13"; or "Em breve"); null on a friend's farm, where only the name shows. */
+  /** Under the name: who mends it and from which Nível, "Em obras" or "Em breve"; null on a friend's farm. */
   line: string | null
+  /** The Nível does not reach the next level yet: the line opens with the padlock. */
+  locked: boolean
 }
 
 /** Who looks: the owner (their Nível), or a visitor, who reads the piece's name only. */
 export type RepairReader = { owner: true; nivel: number } | { owner: false }
 
-/** The paper of a repair piece from the farm's repairs and `REPAIRS` (never a typed price). */
-export function repairCardOf(repair: RepairId, view: RepairsView, reader: RepairReader): RepairCard {
+/**
+ * The tag of a repair piece from the farm's repairs and `REPAIRS`, or null once the piece is fully mended with no
+ * upgrade left: then nothing more is said and the piece offers no tag (the doghouse with its dog).
+ */
+export function repairCardOf(repair: RepairId, view: RepairsView, reader: RepairReader): RepairCard | null {
   const name = REPAIR_NAME[repair]
-  if (!reader.owner) return { name, cost: null, greyed: false, line: null }
-  if (REPAIRS_SOON.has(repair)) return { name, cost: null, greyed: false, line: REPAIR_TEXT.soon }
-  if (view.working === repair) return { name, cost: null, greyed: false, line: REPAIR_TEXT.working }
-  const next = REPAIRS[repair][view.levels[repair] ?? 0]
-  if (!next)
-    return { name, cost: null, greyed: false, line: repair === 'estacao' ? REPAIR_TEXT.stationDone : REPAIR_TEXT.done }
-  const cost = {
-    reis: next.reis,
-    wood: next.wood,
-    stone: next.stone,
-    ...(next.copperBars ? { copperBars: next.copperBars } : {}),
-    hours: next.hours,
-  }
-  const brings = REPAIR_UNLOCK_TEXT[next.unlocks]
-  const withBrings = (line: string) => (brings ? `${brings} ${line}` : line)
-  if (reader.nivel < next.nivel) return { name, cost, greyed: true, line: withBrings(REPAIR_TEXT.nivel(next.nivel)) }
-  return {
-    name,
-    cost,
-    greyed: false,
-    line: withBrings(repair === 'estacao' ? REPAIR_TEXT.stationUpgrade : REPAIR_TEXT.tio),
-  }
+  const level = view.levels[repair] ?? 0
+  const next = REPAIRS[repair][level]
+  const soon = REPAIRS_SOON.has(repair)
+  if (!next && !soon && view.working !== repair) return null
+  if (!reader.owner) return { name, line: null, locked: false }
+  if (soon) return { name, line: REPAIR_TEXT.soon, locked: false }
+  if (view.working === repair || !next) return { name, line: REPAIR_TEXT.working, locked: false }
+  // One line for every state (Lucas 2026-12-23): who mends it and from which Nível; the padlock only while short.
+  const line = level > 0 ? REPAIR_TEXT.upgradesAt(next.nivel) : REPAIR_TEXT.repairsAt(next.nivel)
+  return { name, line, locked: reader.nivel < next.nivel }
 }
