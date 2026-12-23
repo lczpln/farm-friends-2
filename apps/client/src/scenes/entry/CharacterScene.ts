@@ -74,7 +74,7 @@ type CharacterStep = (typeof CHARACTER_STEPS)[number]
 
 /**
  * Character creation in three steps (Lucas 2026-12-10): name and body, face and hair, clothes. The farmer stands and
- * turns above them all the while (the paperdoll, twice its size). Everything to choose is on one paper as live
+ * turns above them all the while (the paperdoll, as in the game). Everything to choose is on one paper as live
  * pictures and colours, one tap each (Lucas 2026-12-23; the panels in `character/`). Three dots under the banner say
  * where the player is; under the paper the round arrow goes back, the plank goes on and the dice rolls the step. The
  * first step moves on only with a valid name (unique among players, checked on saving); "Pronto" saves both.

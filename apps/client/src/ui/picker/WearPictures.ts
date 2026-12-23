@@ -1,6 +1,5 @@
 import type { CharacterLook } from '@ff2/shared'
 import Phaser from 'phaser'
-import { PORTRAIT_SHEET_SUFFIX } from '../../constants/character'
 import { WEAR_PICTURE } from '../../constants/characterPicker'
 import { layerKeys, layersInfoKey, type CharacterLayersInfo } from '../../entities/characterLook'
 import { CharacterSheets } from '../../entities/characterSheets'
@@ -100,21 +99,21 @@ export class WearPictures {
   }
 
   private layersOf(look: CharacterLook): { layers: string[]; info: CharacterLayersInfo } {
-    const sheetLook = { ...look, body: `${look.body}${PORTRAIT_SHEET_SUFFIX}` }
-    const info = this.scene.cache.json.get(layersInfoKey(sheetLook)) as CharacterLayersInfo | undefined
-    if (!info) throw new Error(`no layer info "${layersInfoKey(sheetLook)}": run pnpm art:export`)
-    return { layers: layerKeys(sheetLook, info), info }
+    const info = this.scene.cache.json.get(layersInfoKey(look)) as CharacterLayersInfo | undefined
+    if (!info) throw new Error(`no layer info "${layersInfoKey(look)}": run pnpm art:export`)
+    return { layers: layerKeys(look, info), info }
   }
 
   private stamp(key: string, cut: PictureCut, layers: readonly string[], info: CharacterLayersInfo): void {
     const texture = this.scene.textures.addDynamicTexture(key, cut.width, cut.height)
     if (!texture) throw new Error(`cannot make texture "${key}"`)
-    const x = Math.round(cut.width / 2) - info.pivot[0]
-    const y = Math.round(cut.height / 2) + cut.focus - info.pivot[1]
+    const { scale } = WEAR_PICTURE
+    const x = Math.round(cut.width / 2) - info.pivot[0] * scale
+    const y = Math.round(cut.height / 2) + cut.focus - info.pivot[1] * scale
     for (const layer of layers) {
       // an item with nothing on this side has an empty frame
       if (this.scene.textures.get(layer).has(WEAR_PICTURE.frame))
-        texture.stamp(layer, WEAR_PICTURE.frame, x, y, { originX: 0, originY: 0 })
+        texture.stamp(layer, WEAR_PICTURE.frame, x, y, { originX: 0, originY: 0, scale })
     }
     texture.render()
     this.drawn.add(key)

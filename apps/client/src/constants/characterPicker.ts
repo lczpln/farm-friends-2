@@ -1,6 +1,6 @@
-import { atDensity, type WearSlot } from '@ff2/shared'
+import { atDensity, type CharacterBody, type WearSlot } from '@ff2/shared'
 import type { DraftRow } from '../character/CharacterDraft'
-import type { OPTION_VALUE } from './entry'
+import { LAYOUT, type OPTION_VALUE } from './entry'
 
 /**
  * The character screen's paper: one picker for hair, beard, clothes and whatever wear comes later (Lucas 2026-12-23).
@@ -69,7 +69,7 @@ export const PICK_SCROLL = {
   glideMs: 260,
 } as const
 
-/** Which part of the standing portrait a picture shows: the height of its middle over the foot. */
+/** Which part of the standing farmer a picture shows: the height of its middle over the foot, in screen px. */
 export const PICTURE_FOCUS = {
   body: atDensity(48),
   whole: atDensity(35),
@@ -77,11 +77,20 @@ export const PICTURE_FOCUS = {
   beard: atDensity(48.5),
 } as const
 
+/** How much lower than the man's a body's head stands, for the close-ups of heads. */
+export const HEAD_DROP: Readonly<Record<CharacterBody, number>> = { homem: 0, mulher: atDensity(3) }
+
 /**
- * The portrait frame every picture is cut from (standing, facing the viewer); how many are drawn together (a grid row)
+ * The game's frame every picture is cut from (standing, facing the viewer), as big as the farmer above; how many are drawn together (a grid row)
  * and how many drawn ones are kept to show again at once.
  */
-export const WEAR_PICTURE = { frame: 'retrato-down 0', keyPrefix: 'miniatura:', together: 5, kept: 120 } as const
+export const WEAR_PICTURE = {
+  frame: 'idle-down 0',
+  scale: LAYOUT.previewScale,
+  keyPrefix: 'miniatura:',
+  together: 5,
+  kept: 120,
+} as const
 
 /** Step 1: the name, then the two bodies side by side with their names under them. */
 export const BODY_STEP = {

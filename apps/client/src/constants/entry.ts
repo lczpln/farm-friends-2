@@ -52,8 +52,11 @@ export const LAYOUT = {
   loginButtonsFromBottom: atDensity(40),
   /** Character creation. */
   bannerTop: atDensity(8),
-  /** The farmer is drawn at its size (the portrait sheets are three times the farm's), never blown up (Lucas 2026-12-10). */
-  previewScale: 1,
+  /**
+   * The farmer is the game's own drawing, blown up by a whole number, so the player sees what they will play (Lucas
+   * 2026-12-23; before, a finer portrait).
+   */
+  previewScale: 3,
   /** The turn arrows stand beside the farmer's knees, near the thumb (Lucas 2026-12-10), not by its head. */
   turnButtonOffsetX: atDensity(38),
   turnButtonAboveFoot: atDensity(20),

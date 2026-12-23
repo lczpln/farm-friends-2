@@ -1,7 +1,7 @@
 import { pickItems } from '../../../character/pickItems'
 import { NO_ITEM_CHOICE, type CharacterDraft } from '../../../character/CharacterDraft'
 import { CHARACTER_OPTION_LABEL, HAIR_STYLE_LABEL, NO_ITEM_LABEL, OPTION_VALUE } from '../../../constants/entry'
-import { FACE_STEP, FACE_TABS, SWATCH_HEIGHT } from '../../../constants/characterPicker'
+import { FACE_STEP, FACE_TABS, HEAD_DROP, SWATCH_HEIGHT } from '../../../constants/characterPicker'
 import { LABEL_FONT_KEY } from '../../../constants/ui'
 import { addText } from '../../../ui/entryText'
 import { PickGrid, type PickItem } from '../../../ui/picker/PickGrid'
@@ -29,7 +29,7 @@ export class FacePanel implements CharacterPanel {
       top: top + gridTop,
       maxHeight: height - gridTop - FACE_STEP.belowGrid - FACE_STEP.hairFromFoot,
       cards: false,
-      focus: this.tab.focus,
+      focus: this.tab.focus - HEAD_DROP[draft.look().body],
       onPick: (index) => pick(this.tab.row, index),
     })
     const { hairSwatch, hairFromFoot, skinSwatch, skinFromFoot } = FACE_STEP
