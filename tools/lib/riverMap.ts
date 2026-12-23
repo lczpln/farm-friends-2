@@ -1,55 +1,56 @@
 /**
- * The Rio da estrada (#275), written by make-farm-map.ts: a small public map past the farm's bridge. The player comes
- * off the bridge's far end at the back-left edge, follows a short dirt path to a bench and a sign on the near bank, and
- * fishes the river that crosses the map from its back-right edge to its front-left edge. The far bank is wooded
- * scenery. Water meets grass only, so the path keeps grass between it and the water.
+ * The Rio da estrada (#275), written by make-farm-map.ts: a small public map past the farm's bridge. Every farm's bridge
+ * leaves by its top edge, so the player comes in from below: the bridge's other half, cut by the front-left edge, sets
+ * them down on a short dirt path to a bench and a sign on the near bank. The river crosses the map in front of them,
+ * from the back-left edge to the front-right one, and the far bank behind it is wooded scenery. Water meets grass only,
+ * so the path keeps grass between it and the water.
  */
 import { DEFAULT_SPAWN, GROUND_TERRAIN, MAP_ID, RIVER_HOME_DOOR, RIVER_SPAWN, ZONE_KIND } from '@ff2/shared'
 import { cellNoise, cellsOf, layCells, newGround, TiledMapWriter, type CellRect, type Placed } from './tiledMapWriter'
 
 export const RIVER_MAP_SIZE_TILES = 20
 const SIZE = RIVER_MAP_SIZE_TILES
-/** The river's centre line wanders around this u, by this much, this often along v; it is this wide either side. */
-const RIVER_CENTRE_U = 12
-const RIVER_SWAY_TILES = 1.4
+/** The river's centre line wanders around this v, by this much, this often along u; it is this wide either side. */
+const RIVER_CENTRE_V = 8
+const RIVER_SWAY_TILES = 1.2
 const RIVER_SWAY_PER_TILE = 0.38
-const RIVER_HALF_WIDTH = 1.7
-/** The bridge's far end: its deck comes in over the back-left edge; walking back over it leads home. */
-const BRIDGE_DECK: CellRect = { u0: 0, v0: 9, u1: 1, v1: 9 }
-const BRIDGE_FOOT = [1, 9.5] as const
-const ARRIVAL_TILE = [2.6, 9.5] as const
+const RIVER_HALF_WIDTH = 1.9
+/** The river's half of the bridge: its deck comes in over the front-left edge; walking back over it leads home. */
+const BRIDGE_DECK: CellRect = { u0: 9, v0: SIZE - 2, u1: 9, v1: SIZE - 1 }
+const BRIDGE_FOOT = [9.5, SIZE - 1] as const
+const ARRIVAL_TILE = [9.5, 16.8] as const
 /** The cells either side of the deck: the bridge's rails, never walked. */
 const BRIDGE_SIDES: readonly CellRect[] = [
-  { u0: 0, v0: 8, u1: 1, v1: 8 },
-  { u0: 0, v0: 10, u1: 1, v1: 10 },
+  { ...BRIDGE_DECK, u0: 8, u1: 8 },
+  { ...BRIDGE_DECK, u0: 10, u1: 10 },
 ]
-/** No tuft here: it would be drawn over the bridge's posts. */
-const BRIDGE_CLEAR: CellRect = { u0: 0, v0: 7, u1: 2, v1: 11 }
+/** No tuft here: it would be drawn over the bridge's posts and stones. */
+const BRIDGE_CLEAR: CellRect = { u0: 7, v0: SIZE - 4, u1: 11, v1: SIZE - 1 }
 const PATH: readonly CellRect[] = [
-  { u0: 2, v0: 9, u1: 6, v1: 10 },
-  { u0: 5, v0: 6, u1: 6, v1: 8 },
+  { u0: 9, v0: 13, u1: 10, v1: SIZE - 3 },
+  { u0: 11, v0: 13, u1: 13, v1: 14 },
 ]
 const NEAR_BANK: readonly Placed[] = [
-  ['banco', 8, 7.2],
-  ['placa', 4.2, 8.3],
-  ['arvore_larga', 3, 3.2],
-  ['arvore', 5.6, 1.8],
-  ['arvore', 2.4, 15.6],
-  ['arvore_larga', 4.8, 17.6],
-  ['arbusto', 7.4, 3.6],
-  ['arbusto', 3.6, 13.2],
-  ['pinheiro', 1.4, 5.8],
+  ['banco', 11.4, 11.6],
+  ['placa', 11.8, 16.2],
+  ['arvore_larga', 2.6, 14.4],
+  ['arvore', 4.4, 18],
+  ['arbusto', 6.2, 15.4],
+  ['pinheiro', 1.6, 17.6],
+  ['arvore', 17.6, 15],
+  ['arbusto', 15.4, 17.4],
+  ['pinheiro', 18.4, 18.4],
 ]
 const FAR_BANK: readonly Placed[] = [
-  ['arvore_larga', 17, 2.5],
-  ['arvore', 18.6, 5.4],
-  ['pinheiro', 16.4, 7.8],
-  ['arvore_larga', 18, 10.6],
-  ['arvore', 16.6, 13.8],
-  ['arvore_larga', 18.4, 16.4],
-  ['pinheiro', 17.6, 18.6],
-  ['arbusto', 15.8, 11.2],
-  ['arbusto', 16, 4.6],
+  ['arvore_larga', 2.4, 2.6],
+  ['arvore', 5.6, 1.6],
+  ['pinheiro', 8, 2.8],
+  ['arvore_larga', 11, 1.6],
+  ['arvore', 14, 3],
+  ['arvore_larga', 17.2, 1.8],
+  ['pinheiro', 18.4, 4.6],
+  ['arbusto', 4.2, 4.2],
+  ['arbusto', 11.4, 4],
 ]
 const TUFT_FRAMES = ['tufo_g', 'tufo_m', 'tufo_p', 'tufo_capim', 'tufo_flor', 'florzinhas_m'] as const
 const STONE_FRAMES = ['pedrinhas_dupla', 'pedrinhas_cinco', 'pedrinhas_trio', 'pedrinhas_m'] as const
@@ -72,14 +73,14 @@ const CLUMP_OFFSETS = [
 const CLUMP_MIN_TUFTS = 3
 const PIECE_CLEARANCE_TILES = 1.1
 
-function riverCentre(v: number): number {
-  return RIVER_CENTRE_U + RIVER_SWAY_TILES * Math.sin(v * RIVER_SWAY_PER_TILE)
+function riverCentre(u: number): number {
+  return RIVER_CENTRE_V + RIVER_SWAY_TILES * Math.sin(u * RIVER_SWAY_PER_TILE)
 }
 
 function riverCells(): [number, number][] {
   const cells: [number, number][] = []
   for (let v = 0; v < SIZE; v++)
-    for (let u = 0; u < SIZE; u++) if (Math.abs(u + 0.5 - riverCentre(v + 0.5)) <= RIVER_HALF_WIDTH) cells.push([u, v])
+    for (let u = 0; u < SIZE; u++) if (Math.abs(v + 0.5 - riverCentre(u + 0.5)) <= RIVER_HALF_WIDTH) cells.push([u, v])
   return cells
 }
 
@@ -162,12 +163,12 @@ export function writeRiverMap(): void {
   layCells(ground, water, GROUND_TERRAIN.water)
   const map = new TiledMapWriter(ground, 'Rio da estrada (#275) written by tools/make-farm-map.ts')
   const isWater = new Set(water.map(([u, v]) => `${u},${v}`))
-  if (PATH.some((rect) => cellsOf(rect).some(([u, v]) => [-1, 0, 1].some((d) => isWater.has(`${u + d},${v}`)))))
+  if (PATH.some((rect) => cellsOf(rect).some(([u, v]) => [-1, 0, 1].some((d) => isWater.has(`${u},${v + d}`)))))
     throw new Error('the river comes too near the path')
   const trees = [...NEAR_BANK, ...FAR_BANK]
-  map.addPieces([['ponte_restaurada', BRIDGE_FOOT[0], BRIDGE_FOOT[1]]])
+  map.addPieces([['ponte_chegada', BRIDGE_FOOT[0], BRIDGE_FOOT[1]]])
   map.addPieces(trees, { scenery: true })
-  map.addPieces(dressing(isWater, [...trees, ['ponte_restaurada', BRIDGE_FOOT[0], BRIDGE_FOOT[1]]]), {
+  map.addPieces(dressing(isWater, [...trees, ['ponte_chegada', BRIDGE_FOOT[0], BRIDGE_FOOT[1]]]), {
     scenery: true,
   })
   for (const run of rowRuns(water)) {
@@ -177,11 +178,6 @@ export function writeRiverMap(): void {
   for (const side of BRIDGE_SIDES) map.addCollision(side)
   map.addSpawn(DEFAULT_SPAWN, ARRIVAL_TILE[0], ARRIVAL_TILE[1])
   map.addSpawn(RIVER_SPAWN.fromFarm, ARRIVAL_TILE[0], ARRIVAL_TILE[1])
-  map.addDoor(
-    RIVER_HOME_DOOR,
-    { u0: 0, v0: BRIDGE_DECK.v0, u1: 0, v1: BRIDGE_DECK.v1 },
-    MAP_ID.farm,
-    RIVER_SPAWN.farmFromRiver,
-  )
+  map.addDoor(RIVER_HOME_DOOR, { ...BRIDGE_DECK, v0: BRIDGE_DECK.v1 }, MAP_ID.farm, RIVER_SPAWN.farmFromRiver)
   map.write(`${MAP_ID.river}.tmj`)
 }

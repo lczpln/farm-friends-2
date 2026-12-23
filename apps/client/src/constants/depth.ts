@@ -31,11 +31,16 @@ export const DEPTH = {
 } as const
 
 /**
+ * The halves of the footbridge to the river (#275), by the piece name their map carries, broken or mended: one walks on
+ * their deck, so they too draw under everyone. Unlike FLAT_PIECES a tap must hit their drawing.
+ */
+export const BRIDGE_PIECES: ReadonlySet<string> = new Set(['ponte_ruina', 'ponte_chegada'])
+
+/**
  * Map pieces that lie flat on the ground, drawn at DEPTH.flatPieces instead of y-sorted (Lucas 2026-12-10: the twigs
  * drew over the farmer standing on them).
  */
 export const FLAT_PIECES: ReadonlySet<string> = new Set([
-  'ponte_restaurada',
   'gravetos',
   ...FORAGE_FRAMES,
   'pedrinhas_p',

@@ -3,14 +3,18 @@ import { machineActions } from '../edit/machineActions'
 import type { Workbench } from './Workbench'
 import type { FarmInterior } from './FarmInterior'
 import {
+  atDensity,
   countOf,
   cropOfSeed,
   tileToWorld,
   WORKBENCH_FRAME,
   rodOfDoc,
   isPointInPolygon,
+  isRiverOpen,
   doorCentre,
   FARM_PIECE,
+  REPAIR_ID,
+  RIVER_DOOR,
   TREE_SEED,
   WATERING_CAN_CHARGES,
   worldToTile,
@@ -33,9 +37,11 @@ import {
   ACTIONS_BY_TARGET,
   GROUND_BUBBLE_LIFT_PX,
   BUBBLE_LOCKED,
+  DOOR_TARGET_PREFIX,
   DOUBLE_TAP_MS,
   GARDEN_SIGN_TARGET,
   PAINT_ACTIONS,
+  REPAIR_TARGET_PREFIX,
   WORK_STAND_TILES,
   ZONE_KIND,
   type ActionId,
@@ -85,6 +91,12 @@ import { RepairPieces } from './RepairPieces'
 /** Locked bubbles whose usual icon turns into a blank disc when greyed (a coin): the thing itself instead (#439). */
 const LOCKED_ICON_ON_VISIT: Partial<Record<ActionId, string>> = { [ACTION.ship]: 'caixote' }
 const MAILBOX_TARGET = `piece:${FARM_PIECE.mailbox}`
+
+/** The bridge's deck, which is the door to the river, and the bridge's own drawing (#275). */
+const BRIDGE_DOOR_TARGET = `${DOOR_TARGET_PREFIX}${RIVER_DOOR}`
+const BRIDGE_REPAIR_TARGET = `${REPAIR_TARGET_PREFIX}${REPAIR_ID.ponte}`
+/** The broken bridge's name hangs under its bubble: this much higher, it stays clear of the drawing. */
+const BRIDGE_NAME_LIFT_PX = atDensity(22)
 
 /** What a tool taken from the Bolsa was chosen on (no bubble opened). */
 const BAG_TARGET = 'bag'
@@ -576,6 +588,8 @@ export class FarmTouch {
    */
   private shownTarget(target: Interactable, cell: Cell): Interactable {
     if (this.parts.repairs()?.site?.buildCaption(target.pieceId)) return { ...target, actions: [ACTION.repairInfo] }
+    const bridge = this.bridgeTarget(target)
+    if (bridge) return bridge
     if (!this.parts.plots) return this.visitorTarget(target, cell)
     if (target.target === GARDEN_SIGN_TARGET && !this.parts.gardenGate()?.growBubble()) {
       // The garden is as big as it gets: the sign still offers moving the whole garden.
@@ -594,6 +608,24 @@ export class FarmTouch {
       }
     if (target.target === MAILBOX_TARGET) return this.mailboxTarget(target)
     return target.target === `zone:${ZONE_KIND.plot}` ? this.plotTarget(target, cell.u, cell.v) : target
+  }
+
+  /**
+   * The bridge to the Rio da estrada (#275), by its drawing or its deck's cells: mended, all of it is the way over;
+   * broken, all of it says what it needs. A visiting friend only walks there: it leads its owner to the river.
+   */
+  private bridgeTarget(target: Interactable): Interactable | undefined {
+    const onDeck = target.target === BRIDGE_DOOR_TARGET
+    if (!onDeck && target.target !== BRIDGE_REPAIR_TARGET) return undefined
+    if (!this.parts.plots) return { ...target, actions: [ACTION.walk] }
+    return isRiverOpen(this.parts.store.doc)
+      ? { ...target, target: BRIDGE_DOOR_TARGET, actions: [ACTION.walk, ACTION.travel] }
+      : {
+          ...target,
+          target: BRIDGE_REPAIR_TARGET,
+          anchor: vec2(target.anchor.x, target.anchor.y - BRIDGE_NAME_LIFT_PX),
+          actions: [ACTION.walk, ACTION.repairInfo],
+        }
   }
 
   /** Only the owner sees what is waiting. One envelope, plus a separate gift when present. */

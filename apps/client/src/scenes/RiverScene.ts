@@ -34,6 +34,7 @@ import Phaser from 'phaser'
 import { GameAudio } from '../audio/GameAudio'
 import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY } from '../constants/assets'
 import { SOUND } from '../constants/audio'
+import { BRIDGE_PIECES } from '../constants/depth'
 import { FARM_REFRESH_MS } from '../constants/farm'
 
 import { ACTION_KEYS } from '../constants/input'
@@ -88,6 +89,7 @@ import { GiftFlow } from '../ui/friends/GiftFlow'
 import { Toast } from '../ui/kit/Toast'
 import { MapLoading, type MapSplash } from '../ui/MapLoading'
 import { createPaperPanelTexture } from '../ui/paperPanelTexture'
+import { bridgeRise } from '../world/bridgeDeck'
 import { FarmerGhost } from '../world/FarmerGhost'
 import { GroundLayer } from '../world/GroundLayer'
 import type { GroundShadows } from '../world/GroundShadows'
@@ -243,11 +245,14 @@ export class RiverScene extends Phaser.Scene {
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.remote = new RemoteFarmers(this, room)
+    this.player.groundRise = this.remote.groundRise = bridgeRise(this.map)
     onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (at) => {
       this.reporter.corrected(at)
       this.player.placeAt(at.x, at.y)
     })
     this.interactions = new Interactions(this.map, pieceImages)
+    const bridge = pieceImages[this.map.pieces.findIndex((piece) => BRIDGE_PIECES.has(piece.piece))]
+    if (home && bridge) this.interactions.addGate(home, bridge)
     this.bubbles = new ActionBubbles(this, {
       onChoose: (choice) => this.onAction(choice),
       topInset: () => this.hud.bottom,

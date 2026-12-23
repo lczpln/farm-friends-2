@@ -368,7 +368,7 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
     for (const piece of pieces) {
       const ref = { map: piece.id }
       // This clearing fits even the farmhouse on both maps.
-      expect(movePiece(farm, ref, { x: 34, y: 31 }), piece.piece).toBeNull()
+      expect(movePiece(farm, ref, { x: 34, y: 27 }), piece.piece).toBeNull()
       expect(farm.doc.layout.moved[piece.id]).toBeDefined()
       expect(movePiece(farm, ref, piece.position), piece.piece).toBeNull()
       expect(isLayoutEmpty(farm.doc.layout), piece.piece).toBe(true)

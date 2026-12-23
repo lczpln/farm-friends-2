@@ -3,8 +3,8 @@ import { FISH, RIVER_NAME, RIVER_SPOT, spotOf } from '@ff2/shared'
 import { cameraSettled, goThroughGate, openGame, readyAfterWalk, sceneIs, startingAt, walkTo } from './game'
 import { signUp, test } from './online'
 
-/** The bridge head at the farm's front-right edge (tools/make-farm-map.ts): a step before it and its door's end. */
-const BRIDGE = { near: [33.4, 27.5], door: [35.5, 27.5] } as const
+/** The bridge at the farm's top edge (tools/make-farm-map.ts): a step before it and its door's end. */
+const BRIDGE = { near: [16.5, 2.6], door: [16.5, 0.5] } as const
 /** Both anglers start with the bridge repaired, at the Nível the river opens. */
 const RIVER_START = `${startingAt(BRIDGE.near[0], BRIDGE.near[1])}&consertos=ponte:1&nivel=${spotOf(RIVER_SPOT).level}`
 const RIVER_TEST_TIMEOUT_MS = 240_000
