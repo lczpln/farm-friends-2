@@ -44,8 +44,8 @@ export const GARDEN_GATE = {
   /** The new corner runs grow while the last board falls and close as it lands, with a tick a little lower. */
   growMs: 180,
   growTickSemitones: -5,
-  /** The new strip of grass flashes light once and sparkles pop over it. */
-  flashMs: 360,
+  /** The new strip of grass lights up at once and fades away, and sparkles pop over it. */
+  flashMs: 420,
   flashAlpha: 0.5,
   flashColour: 0xffffff,
   sparkles: 6,
@@ -55,8 +55,8 @@ export const GARDEN_GATE = {
   /** With the flash, "Horta maior!" and the plots count, centred on the screen at this share of its height. */
   titleHoldMs: 1300,
   titleScale: 2,
-  titleGap: atDensity(4),
-  titleAtHeight: 0.27,
+  titleGap: atDensity(1),
+  titleAtHeight: 0.25,
   /** A new Nível opened the next step (#140): the sign nods with the bubbles' sound, a little higher. */
   opened: { semitones: 3 },
   /** A tap during the show hurries it: everything reaches its end in this long. */

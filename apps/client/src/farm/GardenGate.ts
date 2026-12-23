@@ -516,9 +516,9 @@ export class GardenGate {
         .setTintMode(Phaser.TintModes.FILL)
         .setTint(GARDEN_GATE.flashColour)
         .setDepth(DEPTH.groundMarkers)
-        .setAlpha(0)
+        .setAlpha(GARDEN_GATE.flashAlpha)
       this.showObjects.push(flash)
-      scene.tweens.add({ targets: flash, alpha: GARDEN_GATE.flashAlpha, duration: GARDEN_GATE.flashMs / 2, yoyo: true })
+      scene.tweens.add({ targets: flash, alpha: 0, duration: GARDEN_GATE.flashMs, ease: 'Quad.easeIn' })
     }
     for (let i = 0; i < GARDEN_GATE.sparkles; i++) {
       const cell = cells[(i * 7) % cells.length]!

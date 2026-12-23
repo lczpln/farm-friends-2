@@ -431,6 +431,11 @@ it was drawn by the same artist as that house.
   farm, Nível, XP), then a row each for Amigos, Ferramentas, Álbum de pesca, Wiki and Configurações: the sound (speaker on/off, Música/Ambiente/Efeitos/Voz volumes in 5 segments), the voice chat and "Sair da conta". Both sheets share
   `ui/kit/WoodSheet`. Sound settings (`state/SoundPrefs`, `audio/soundSettings`) are the one thing kept in the browser
   (localStorage, Lucas 2026-12-11); GameAudio.busVolume applies them, also to loops already playing.
+- Garden growing (`farm/GardenGate` + `farm/GardenFence`, `GARDEN_GATE`): once paid, the view glides to the side that grows, the
+  sign leads and the boards follow in one wave, the corner closes with the last landing (flash + title centred on the screen),
+  then the view goes back to the farmer unless the player dragged it. Whoever stands where the fence lands hops out
+  (`fenceHop`); with the map's edge or something solid there, server and client both use `clearFenceLanding` (nearest free
+  spot outside with a way to the gate), so a garden against the front edge can still grow.
 - Bubbles (Lucas, 2026-12-10): they spring up in place one after another, the chosen one bursts into paper specks,
   the rest shrink away (`BUBBLE_FEEL`); what was tapped is outlined while they are open (`interaction/TapOutline`:
   a rim around a piece's or crop's sprite, a diamond on a cell). A tap beside open bubbles only closes them.
