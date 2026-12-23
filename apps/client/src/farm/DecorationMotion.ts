@@ -39,6 +39,8 @@ export class DecorationMotion {
     readonly image: Phaser.GameObjects.Image,
     private readonly lighting: WorldLighting,
     private readonly audio: GameAudio,
+    /** Stands in a room (#282): no wind, and the room lights it instead of the yard's lamps. */
+    readonly indoors = false,
   ) {
     this.id = piece.piece as DecorationId
     this.strip = strip(image.texture, this.id)
@@ -76,14 +78,15 @@ export class DecorationMotion {
     listener: Vec2,
     wind: number,
     riding: boolean,
-    inside: boolean,
+    /** Its map is not the one on screen. */
+    hidden: boolean,
     sky?: SkyReading,
   ) {
     const { id, image, piece } = this
     const { minute, lights } = this.lighting.hour
     const night = lights >= T.night
     const distance = Math.hypot(listener.x - piece.position.x, listener.y - piece.position.y)
-    this.gain = inside ? 0 : audibleShare(distance)
+    this.gain = hidden ? 0 : audibleShare(distance)
     if (id === 'galo-de-barro' && this.lastMinute >= 0 && this.lastMinute < T.dawnMinute && minute >= T.dawnMinute)
       this.sound()
     this.lastMinute = minute
@@ -92,7 +95,7 @@ export class DecorationMotion {
       this.resetWind()
     }
     const visible =
-      !inside &&
+      !hidden &&
       image.visible &&
       image.x + image.width >= view.left &&
       image.x - image.width <= view.right &&
@@ -116,10 +119,10 @@ export class DecorationMotion {
       if (image.frame.name !== frame) image.setFrame(frame)
     }
     const lamps = PIECE_LIGHTS[id]
-    if (!lamps) return
+    if (!lamps || this.indoors) return
     // WorldLighting clips each pool by its own radius, which can extend beyond the sprite.
     const shine =
-      !inside && image.visible && lights > 0 && (id !== 'arvore-de-natal' || image.frame.name.endsWith(' 1'))
+      !hidden && image.visible && lights > 0 && (id !== 'arvore-de-natal' || image.frame.name.endsWith(' 1'))
     if (shine)
       this.darken ??= id === 'fogueira' ? this.lighting.carryBonfire(image) : this.lighting.carryLights(image, lamps)
     else if (this.darken) {
