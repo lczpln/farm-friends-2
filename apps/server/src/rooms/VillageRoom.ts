@@ -16,7 +16,7 @@ import {
   VILLAGE_MSG,
   VILLAGE_NPCS,
   VILLAGE_PIECE,
-  VILLAGE_ROOM_MAX_PLAYERS,
+  PLAYER_GROUP_MAX,
   buyAnimal,
   isAnimalKind,
   buySeedAtStall,
@@ -100,13 +100,13 @@ export interface VillageRoomDeps extends MapRoomDeps {
 }
 
 /**
- * One copy of Vila do Sino (M4). Everyone shares one village; a copy holds at most VILLAGE_ROOM_MAX_PLAYERS and a
+ * One copy of Vila do Sino (M4). Everyone shares one village; a copy holds at most PLAYER_GROUP_MAX and a
  * new one opens when they are all full (Colyseus locks a full room). The server decides: it checks every step
  * against the village map, keeps where each player stands in their doc, and lets them out through the gate.
  */
 export abstract class VillageRoom extends MapRoom<VillageRoomState> {
   protected abstract override readonly deps: VillageRoomDeps
-  override maxClients = VILLAGE_ROOM_MAX_PLAYERS
+  override maxClients = PLAYER_GROUP_MAX
   override state = new VillageRoomState()
   private npcs!: VillageNpcs
   private cat!: VillageCat

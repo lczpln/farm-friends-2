@@ -223,7 +223,7 @@ it was drawn by the same artist as that house.
   halves draw under everyone (`BRIDGE_PIECES`); walkers rise with the deck's arch (`world/bridgeDeck`, sizes of
   art/models/ponte.py) and the hour's glow follows the deck past the ground's edge (`world/edgeOverhang`). The door
   leads to `maps/rio-estrada.tmj` (written by `pnpm map:farm` via `tools/lib/riverMap.ts`), one public `RiverRoom` per
-  copy (up to `VILLAGE_ROOM_MAX_PLAYERS`, seat `RIVER_ROOM_JOIN_PATH`, open all hours, no NPCs): only visitor commands
+  copy (up to `PLAYER_GROUP_MAX`, seat `RIVER_ROOM_JOIN_PATH`, open all hours, no NPCs): only visitor commands
   (`cast`/`reel`) on the player's own doc at spot `estrada` (`FarmContext.spot`, read first by `fishingSpotOf`; no
   rain read yet), a landed fish broadcast as `RIVER_MSG.caught` and shown over the catcher's head for others
   (`fishing/OthersCatches`, `OTHERS_CATCH`). Client `scenes/RiverScene` + `net/RiverSession`. Dev:

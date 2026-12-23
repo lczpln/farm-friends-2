@@ -1,5 +1,6 @@
 import type { TheftOutlook } from './theft'
 import type { CharacterLook } from '../account/characterLook'
+import { PLAYER_GROUP_MAX } from '../constants/social'
 
 /**
  * Friends (F3, Lucas 2026-12-09): a player asks another by the character's exact name (case and accents do not
@@ -46,6 +47,11 @@ export interface FriendList {
   received: FriendEntry[]
   /** Requests this player sent that the other has not answered yet. */
   sent: FriendEntry[]
+}
+
+/** Whether a player with this many accepted friends has room for no more. */
+export function friendsAreFull(friendCount: number): boolean {
+  return friendCount >= PLAYER_GROUP_MAX
 }
 
 /**
