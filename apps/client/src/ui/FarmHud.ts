@@ -5,6 +5,7 @@ import {
   levelShare,
   levelSpan,
   unreadPayoutReis,
+  giftsLeft,
   type PlayerDoc,
   type SkyReading,
   type WeatherGauges,
@@ -52,8 +53,6 @@ export interface FarmHudOptions {
   onMenuOpen(): void
   /** Presentear on the friends list (#195): the scene opens the Bolsa to pick a gift for that friend. */
   gift(name: string): void
-  /** Whether a gift is left today (the Presentear buttons are faint when not). */
-  canGift(): boolean
 }
 
 /**
@@ -124,7 +123,7 @@ export class FarmHud {
       () => this.menu.slideBack(),
       () => this.medal.setRaised(false),
       (name) => options.gift(name),
-      () => options.canGift(),
+      () => giftsLeft(store.doc, store.now()),
     )
     const showRequests = () => {
       this.medal.setRequests(book.waiting)

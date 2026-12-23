@@ -43,14 +43,14 @@ export function countToday(count: DailyCount, now: EpochMs): number {
   return count.day === brazilDay(now) ? count.count : 0
 }
 
-/** Counts one more for today (starting again on a new Brasília day). */
-export function countOne(count: DailyCount, now: EpochMs): void {
+/** Adds to today's count (starting again on a new Brasília day). */
+export function countToward(count: DailyCount, now: EpochMs, amount = 1): void {
   const day = brazilDay(now)
   if (count.day !== day) {
     count.day = day
     count.count = 0
   }
-  count.count += 1
+  count.count += amount
 }
 
 export function theftLevelRefusal(owner: PlayerDoc, visitor?: PlayerDoc): TheftRefusal | null {
@@ -168,7 +168,7 @@ export function robMilk(
 }
 
 function recordLoss(owner: FarmContext, thiefName: string, ownerAway: boolean, unit: StolenUnit): StolenUnit {
-  countOne(owner.doc.steal.lostToday, owner.now)
+  countToward(owner.doc.steal.lostToday, owner.now)
   if (ownerAway) noteTheft(owner.doc, thiefName, unit.itemId, unit.qty)
   return unit
 }
@@ -191,7 +191,7 @@ export function receiveStolen(
   if (visit.last) visit.earlier = pendingLoot(thief)
   visit.last = { ...unit, u, v, reported }
   visit.caught = false
-  countOne(thief.steal.takenToday, now)
+  countToward(thief.steal.takenToday, now)
 }
 
 /** Keep the harvest debited even when caught. Replanting or harvesting during a chase cannot duplicate the harvest. */

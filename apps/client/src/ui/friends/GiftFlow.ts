@@ -62,7 +62,7 @@ export class GiftFlow {
         }
         play(SOUND.tap)
         const stack = { itemId: entry.itemId, quality: entry.quality, qty: entry.qty }
-        this.paper.show(this.friend, stack, parts.bag().sheetCentreX, parts.bag().sheetTop)
+        this.paper.show(this.friend, stack, this.left(), parts.bag().sheetCentreX, parts.bag().sheetTop)
       },
     }
     // The paper belongs to the gift tab: closing the Bolsa or leaving the tab puts it away.
@@ -73,15 +73,15 @@ export class GiftFlow {
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, watch))
   }
 
-  /** Whether the player may still send a gift today (the friends list's button is faint when not). */
-  canGift(): boolean {
-    return giftsLeft(this.parts.doc(), this.parts.now()) > 0
+  /** Item units the player may still give today. */
+  private left(): number {
+    return giftsLeft(this.parts.doc(), this.parts.now())
   }
 
   /** Presentear on a friend's line: the Bolsa opens on their tab, unless no gift is left today. */
   start(name: string): void {
     const { bag, toast, play } = this.parts
-    if (!this.canGift()) {
+    if (this.left() <= 0) {
       play(SOUND.denied)
       toast().show(GIFT_TEXT.noneLeft, GIFT_ICON.gift)
       return
