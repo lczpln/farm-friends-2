@@ -30,7 +30,7 @@ export class GiftQuotaRow {
     // The name face has capitals only, and is narrow enough for the whole label beside the icon.
     this.label = ink(NAME_FONT_KEY, GIFT_TEXT.quota.toLocaleUpperCase('pt-BR'))
     this.count = ink(LABEL_FONT_KEY, '')
-    this.note = ink(NAME_FONT_KEY, GIFT_TEXT.quotaSpent.toLocaleUpperCase('pt-BR'))
+    this.note = ink(LABEL_FONT_KEY, GIFT_TEXT.quotaSpent)
     this.meter = scene.add.graphics().setScrollFactor(0).setDepth(depth)
     this.rule = scene.add
       .rectangle(0, 0, 1, FRIENDS_SHEET.rule.width, FRIENDS_SHEET.rule.colour)

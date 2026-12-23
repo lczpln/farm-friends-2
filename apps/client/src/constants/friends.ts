@@ -35,7 +35,7 @@ export const FRIEND_COUNT_PIP = {
 } as const
 
 /** The gift meter's height, in density-1 art px: the label and the meter beside the gift, and a note under them. */
-const FRIENDS_QUOTA = { height: 21 } as const
+const FRIENDS_QUOTA = { height: 24 } as const
 
 /**
  * The day's gift meter (#645): the wrapped box, the label over a segmented gold-on-wood meter (the energy bar's tones)
@@ -48,8 +48,8 @@ export const FRIENDS_QUOTA_LOOK = {
   iconMiddle: atDensity(8),
   labelTop: -atDensity(2),
   meterMiddle: atDensity(10),
-  noteTop: atDensity(12),
-  segment: { w: atDensity(8), h: atDensity(5), gap: atDensity(1) },
+  noteTop: atDensity(12.5),
+  segment: { w: atDensity(8), h: atDensity(4), gap: atDensity(1) },
   slot: { pad: atDensity(1), rim: 0x30140f, wood: 0x5a2e1c },
   countGap: atDensity(3),
 } as const
@@ -66,7 +66,7 @@ export const FRIENDS_SHEET = {
   line: atDensity(FRIENDS_SHEET_ART.line),
   /** A friend's line is taller (#166): their head, the name over the farm's name, and the gift button; heads keep
    * room between them (critic r1). */
-  friendLine: atDensity(27),
+  friendLine: atDensity(26),
   /** Between the name and the farm's name under it. */
   lineGap: atDensity(1),
   /** Between a friend's head (and its green dot) and the words. */
