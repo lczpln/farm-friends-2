@@ -45,6 +45,10 @@ clear.addEventListener('click', () => {
   input.focus()
 })
 bindInGame(clearSearch)
+// A link from one subject to another must arrive even when the search has hidden where it goes.
+content.addEventListener('click', (event) => {
+  if (event.target instanceof Element && event.target.closest('a[href^="#"]')) clearSearch()
+})
 
 for (const link of document.querySelectorAll<HTMLAnchorElement>(SELECTOR.playLink)) link.href = GAME_URL
 

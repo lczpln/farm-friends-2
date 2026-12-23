@@ -4,7 +4,7 @@
  * it from @ff2/shared. Update these in the same PR that changes the game system they describe.
  */
 import { workArea } from '@ff2/shared'
-import type { AreaTool, ForgeTool, RepairId, WaterNeed, WorkAreaShape } from '@ff2/shared'
+import type { AreaTool, ForgeTool, RepairId, VillageNpcId, WaterNeed, WorkAreaShape } from '@ff2/shared'
 
 export const PAGE = {
   title: 'Wiki do sítio',
@@ -83,6 +83,10 @@ export const SECTION_TEXT = {
     title: 'Vila e comércio',
     icon: 'moeda',
     intro: 'Como o dinheiro anda: venda, encomendas, doações, amigos e as pessoas da vila.',
+  },
+  roubo: {
+    title: 'Roubo',
+    icon: 'mao-pegar',
   },
   bolsa: {
     title: 'Bolsa e baú',
@@ -401,16 +405,7 @@ export const VILLAGE = {
   friendsTitle: 'Amigos',
   friends:
     'Amigo se pede pelo nome do personagem, e só vale quando o outro aceita. Visitar a fazenda de um amigo só deixa pescar e pegar.',
-  theft: (take: number): string =>
-    `Toque na máscara e fique parado por ${take} segundos para pegar a colheita inteira de um canteiro. Ela mantém as estrelas e fica bloqueada na Bolsa até você sair. O dono pode recuperar a última colheita se alcançar você antes da saída.`,
-  theftLimits: (t: {
-    perThiefDay: number
-    perThiefFarmDay: number
-    startPlots: number
-    startLimit: number
-    minLevel: number
-  }): string =>
-    `Cada um pega até ${t.perThiefDay} vezes por dia, no máximo ${t.perThiefFarmDay} na mesma fazenda. O quanto uma fazenda pode perder no dia cresce com ela (canteiros e bichos que produzem): a horta inicial, de ${t.startPlots} canteiros, perde no máximo ${t.startLimit}. O dono e a visita precisam estar no nível ${t.minLevel} ou acima.`,
+  theftLead: 'Para pegar algo na visita ou proteger a sua fazenda, veja ',
   gifts: (perDay: number): string =>
     `Presentes pra amigos: até ${perDay} itens por dia, somando todos os amigos. O presente espera no correio até você abrir. Se a Bolsa estiver cheia, libere espaço e tente de novo.`,
   reputationTitle: 'Reputação',
@@ -432,12 +427,63 @@ export const VILLAGE = {
   whoHead: ['Quem', 'O que faz'],
   daniloName: 'Danilo',
   who: {
+    patricia: 'Filha da Tia Lurdinha. Vende galinhas, vacas e cabras na banca dela.',
     lurdinha: 'Vende sementes no caixote e na barraca da vila e pede colheitas no mural.',
     cida: 'A ferreira da vila: forja as ferramentas, funde os minérios e abre a mina.',
     ana: 'Sua prima, dona do Pancho, da Pantufa e da Pandora. Vende varas e iscas e conta como ganhou seus prêmios de pesca. A cada história, o peixe cresce.',
     cedinho: 'Apresenta a fazenda no primeiro dia. Na carpintaria, aceita consertos e vende enfeites para o sítio.',
-  } as Record<string, string>,
+  } satisfies Record<VillageNpcId, string>,
   danilo: 'O entregador: leva a caixa de envio e traz as cartas à meia-noite.',
+} as const
+
+export const THEFT_GUIDE = {
+  how: {
+    title: 'Como roubar',
+    level: (level: number): string =>
+      `Só dá para roubar de amigos. Você e o dono precisam estar no nível ${level} ou acima.`,
+    targets: 'Dá para levar colheitas maduras da horta e da estufa, ovos dos ninhos e leite do celeiro.',
+    take: (seconds: number): string =>
+      `Na visita, toque na colheita, no ninho ou no bicho e depois na máscara. Fique parado por ${seconds} segundos, até a barra encher.`,
+    stop: 'Se você andar ou o dono te alcançar, a barra para e nada é levado.',
+    loot: 'Não tem sorteio: barra cheia, roubo feito. Você leva tudo o que estava ali, com as estrelas que o dono teria, mas não ganha XP. Precisa ter espaço na Bolsa.',
+    pending:
+      'O que você pegou aparece na Bolsa com uma máscara. Só dá para usar, vender ou guardar depois de sair da fazenda.',
+  },
+  limits: {
+    title: 'Limites e proteção',
+    thief: (perDay: number, perFarm: number): string =>
+      `Cada pessoa rouba até ${perDay} vezes por dia, no máximo ${perFarm} na mesma fazenda.`,
+    farm: (share: string, plots: number, limit: number): string =>
+      `Cada fazenda também tem um limite por dia, somando todos os amigos: ${share} do total de canteiros, galinhas, vacas e cabras. A horta inicial, com ${plots} canteiros, é roubada no máximo ${limit} vezes.`,
+    reset:
+      'As contas recomeçam à meia-noite de Brasília. Só conta quando a barra enche. Se o dono recuperar os itens, continua contando.',
+    disc: 'O disco do ladrão, embaixo da energia, mostra os roubos do dia. Toque nele para ver os limites.',
+  },
+  recover: {
+    title: 'Como recuperar seus itens',
+    chase:
+      'Quando alguém rouba, uma máscara aparece em cima do ladrão. Toque nela e você corre atrás. Vocês precisam estar no mesmo lugar: no terreiro ou dentro da mesma construção.',
+    interrupt:
+      'Se você alcançar o ladrão antes de a barra encher, o roubo é interrompido. O que ele já tinha pegado antes fica com ele.',
+    last: 'Se a barra já encheu, você recupera só o último roubo, e só enquanto o ladrão não sair da fazenda.',
+    bagFull: 'Sua Bolsa precisa ter espaço. Se estiver cheia, libere espaço e toque na máscara de novo.',
+    caught: 'Quem é pego não rouba mais na sua fazenda até a meia-noite.',
+    note: 'Se roubarem enquanto você está fora, o bilhete do Danilo conta quem levou, o quê e quanto. Tentativas interrompidas e itens recuperados não entram.',
+  },
+  dog: {
+    title: 'O cachorro de guarda',
+    repair: (level: number, price: string, wood: string, work: string): string =>
+      `O cachorro chega quando a casinha dele é consertada. Peça ao Tio Cedinho, na carpintaria, a partir do nível ${level}: ${price}, ${wood} lenhas e ${work} de trabalho.`,
+    bark: 'Ele late assim que alguém começa a roubar. Se você estiver na fazenda, mesmo dentro de casa, o retrato dele aparece com “Au! Au! Au!”.',
+    only: 'Ele só avisa: quem corre atrás do ladrão é você. Sem o cachorro, os roubos acontecem do mesmo jeito, só que ninguém late para avisar.',
+  },
+  /** What people may type to find each block. */
+  search: {
+    all: 'roubo roubar ladrão máscara',
+    limits: 'roubo roubar ladrão proteção proteger',
+    recover: 'roubo roubar ladrão recuperar pegar de volta',
+    dog: 'roubo roubar ladrão cachorro cão latido latir proteção casinha',
+  },
 } as const
 
 export const BAG = {
