@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { RESUME_PING_TIMEOUT_MS } from '../constants/net'
 import { ConnectionWatch, type ConnectionViews } from './ConnectionWatch'
 
-function setup() {
+function setup(comesInAgain = false) {
   vi.useFakeTimers()
   const doc = Object.assign(new EventTarget(), { visibilityState: 'hidden' })
   vi.stubGlobal('document', doc)
@@ -53,6 +53,8 @@ function setup() {
     room as unknown as Room,
     views as unknown as ConnectionViews,
     lost,
+    undefined,
+    comesInAgain,
   )
   const resume = () => {
     doc.visibilityState = 'visible'
@@ -155,4 +157,13 @@ it('a second drop invalidates even a slow probe that has shown the notice', asyn
   expect(s.input.enabled).toBe(true)
   vi.advanceTimersByTime(RESUME_PING_TIMEOUT_MS)
   expect(s.close).not.toHaveBeenCalled()
+})
+
+it('a map that comes in again after a drop never plays on where it was', () => {
+  const s = setup(true)
+  s.drop()
+  s.reconnect()
+  expect(s.lost).toHaveBeenCalledOnce()
+  expect(s.watch.state).toBe('recovering')
+  expect(s.input.enabled).toBe(false)
 })

@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test'
 import { cropById } from '@ff2/shared'
 import { befriend, signUp, test } from './online'
-import { bubbleOf, openGame, readyAfterWalk, tapTile, walkTo } from './game'
+import { bubbleOf, cameraSettled, openGame, readyAfterWalk, tapTile, walkTo } from './game'
 
-test('one theft clears the ripe crop for both players and reserves the whole harvest through reload', async ({
+test('one theft clears the ripe crop for both players, and a reload keeps the harvest and the place, indoors too', async ({
   page: owner,
   newFarmer,
 }) => {
@@ -19,6 +19,7 @@ test('one theft clears the ripe crop for both players and reserves the whole har
     await player.setViewportSize({ width: 390, height: 844 })
     expect((await player.request.post('/api/e2e/ripe-plot')).status()).toBe(204)
   }
+  expect((await owner.request.post('/api/e2e/estufa', { data: { level: 1 } })).status()).toBe(204)
   await openGame(visitor, `debug&visitar=${encodeURIComponent(farm)}`)
   await visitor.waitForFunction(() => window.__ff2!.mapIn() && !window.__ff2!.isWalking())
   await walkTo(visitor, 20.5, 18.5)
@@ -52,4 +53,25 @@ test('one theft clears the ripe crop for both players and reserves the whole har
   await visitor.waitForFunction(() => window.__ff2!.bagStacks().length > 0)
   const harvest = await visitor.evaluate(() => window.__ff2!.bagStacks().filter((s) => s.itemId === 'rabanete'))
   expect(harvest).toEqual([expect.objectContaining({ qty: cropById('rabanete')!.units, pendingLoot: true })])
+  await visitor.keyboard.press('Escape')
+
+  // Inside the friend's greenhouse too: the game reopens there, and its door still leads out.
+  await walkTo(visitor, 18.8, 30.5)
+  await readyAfterWalk(visitor)
+  const door = async (u: number, v: number) => {
+    await tapTile(visitor, u, v)
+    const enter = await bubbleOf(visitor, 'enter')
+    await visitor.mouse.click(enter.x, enter.y)
+  }
+  await door(18.8, 29.4)
+  await visitor.waitForFunction(() => window.__ff2!.area === 'estufa')
+  await cameraSettled(visitor)
+  const inside = await visitor.evaluate(() => window.__ff2!.position())
+  await visitor.reload()
+  await visitor.waitForFunction(() => window.__ff2?.ready && window.__ff2.mapIn())
+  expect(await visitor.evaluate(() => window.__ff2!.area)).toBe('estufa')
+  expect(await visitor.evaluate(() => window.__ff2!.position())).toEqual(inside)
+  await cameraSettled(visitor)
+  await door(2.5, 5.5)
+  await visitor.waitForFunction(() => window.__ff2!.area === 'farm')
 })

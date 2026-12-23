@@ -1,4 +1,11 @@
-import { isFacing, type CollisionGrid, type MoveMessage, type StepBudget } from '@ff2/shared'
+import {
+  FOOTPRINT_HALF_SIZE_TILES,
+  isFacing,
+  type CollisionGrid,
+  type MoveMessage,
+  type StepBudget,
+  type Vec2,
+} from '@ff2/shared'
 
 /** A walking player in a room's state (farm or village). */
 export interface WalkerState {
@@ -26,6 +33,27 @@ export function applyMove(
   walker.moving = message.moving
   if (isFacing(message.facing)) walker.facing = message.facing
   return 'moved'
+}
+
+/** Whether a farmer fits on this point of the ground. */
+export function isFreeSpot(grid: CollisionGrid, at: Vec2): boolean {
+  return !grid.isSquareBlocked(at.x, at.y, FOOTPRINT_HALF_SIZE_TILES)
+}
+
+/** The free cell nearest to a point, up to `reach` cells away; undefined when there is none. */
+export function nearestFreeSpot(grid: CollisionGrid, at: Vec2, reach: number): Vec2 | undefined {
+  let best: Vec2 | undefined
+  let bestDistance = Infinity
+  for (let du = -reach; du <= reach; du++) {
+    for (let dv = -reach; dv <= reach; dv++) {
+      const spot = { x: Math.floor(at.x) + du + 0.5, y: Math.floor(at.y) + dv + 0.5 }
+      const distance = Math.hypot(spot.x - at.x, spot.y - at.y)
+      if (distance >= bestDistance || !isFreeSpot(grid, spot)) continue
+      best = spot
+      bestDistance = distance
+    }
+  }
+  return best
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
