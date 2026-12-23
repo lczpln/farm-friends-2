@@ -164,8 +164,9 @@ export class BiomeSign {
         const middle = Math.ceil(label.length / 2)
         best = label.slice(0, middle) + '\n' + label.slice(middle)
       }
-      name.setText(best).setCenterAlign()
-      name.setScale(Math.min(1, available / name.width, (plank.height - atDensity(6)) / name.height))
+      // Scaling by a fraction slices the letters' pixels: the tight lines fit the plank's height as they are drawn.
+      name.setText(best).setCenterAlign().setLineSpacing(BIOME_SIGN.nameLineSpacing)
+      name.setScale(Math.min(1, available / name.width))
     }
     const parts: Phaser.GameObjects.GameObject[] = [...cords, shadow, plank, ...ornaments, name]
     if (weather) parts.push(...this.weatherParts(weather, plankTop + BIOME_SIGN.weatherY))

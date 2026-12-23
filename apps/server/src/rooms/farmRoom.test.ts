@@ -18,6 +18,14 @@ import {
   readLetter,
   UNLOCK,
   MINE_DOOR,
+  RIVER_DOOR,
+  RIVER_HOME_DOOR,
+  RIVER_MSG,
+  RIVER_ROOM_JOIN_PATH,
+  RIVER_SPAWN,
+  RIVER_SPOT,
+  spotOf,
+  type RiverCatch,
   MINE_CART_DOOR,
   MINE_CART_PIECE,
   FARM_MSG,
@@ -3769,6 +3777,73 @@ describe('mine rooms', () => {
       const mouth = doorCentre(door)
       expect(Math.hypot(out.x - mouth.x, out.y - mouth.y)).toBeLessThan(2)
       expect(maps.village.collision.isBlockedAt(out.x, out.y)).toBe(false)
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'keeps the Rio da estrada shut until the bridge is repaired, then two anglers fish there and both see a catch (#275)',
+    async () => {
+      const ana = await newFarmer('AnaRio', 'Sítio da Ana rio')
+      const zeca = await newFarmer('ZecaRio', 'Sítio do Zeca rio')
+      const anaDoc = store.getPlayer(ana.id)!
+      const zecaDoc = store.getPlayer(zeca.id)!
+      for (const doc of [anaDoc, zecaDoc]) doc.progress.level = spotOf(RIVER_SPOT).level
+      const door = world.map.doors.find((d) => d.name === RIVER_DOOR)!
+      anaDoc.location = { mapId: MAP_ID.farm, ...doorCentre(door) }
+      const farm = await joinRoom(ana.cookie)
+      const trips = inbox<TravelReply>(farm, TRAVEL_MSG.traveled)
+      await inbox<DocMessage>(farm, FARM_MSG.doc).next()
+      // The bridge is still a ruin: standing at its end does not take her over.
+      farm.send(TRAVEL_MSG.travel, { door: RIVER_DOOR })
+      expect(await trips.next()).toEqual({ door: RIVER_DOOR, mapId: null })
+      anaDoc.repairs.ponte = 1
+      farm.send(TRAVEL_MSG.travel, { door: RIVER_DOOR })
+      expect(await trips.next()).toEqual({ door: RIVER_DOOR, mapId: MAP_ID.river })
+      expect(anaDoc.location).toEqual({ mapId: MAP_ID.river, ...maps.river.spawns.get(RIVER_SPAWN.fromFarm)! })
+      await farm.leave()
+
+      const bank = bankOf(maps.river)
+      anaDoc.location = { mapId: MAP_ID.river, ...bank }
+      zecaDoc.location = { mapId: MAP_ID.river, ...bank }
+      const anaRiver = await joinRoom(ana.cookie, undefined, RIVER_ROOM_JOIN_PATH)
+      const zecaRiver = await joinRoom(zeca.cookie, undefined, RIVER_ROOM_JOIN_PATH)
+      // Everyone fishes the same river: both seats land in one copy.
+      expect(zecaRiver.roomId).toBe(anaRiver.roomId)
+      const applied = inbox<AppliedCommand>(anaRiver, FARM_MSG.applied)
+      const refused = inbox<RefusedMessage>(anaRiver, FARM_MSG.refused)
+      const seen = inbox<RiverCatch>(zecaRiver, RIVER_MSG.caught)
+      try {
+        // Only fishing is done here.
+        anaRiver.send(FARM_MSG.command, { seq: 1, command: { type: 'refill' } })
+        expect((await refused.next()).refusal).toBe(MALFORMED_COMMAND_REFUSAL)
+        anaRiver.send(FARM_MSG.command, { seq: 1, command: { type: 'cast' } })
+        await applied.next()
+        const line = anaDoc.fishing.cast!
+        expect(line.spot).toBe(RIVER_SPOT)
+        const fish = fishOf(line.fishId)!
+        expect(fish.spots[RIVER_SPOT]).toBeDefined()
+        const taps = perfectTaps(fish, line.seed, rodOfDoc(anaDoc))
+        clockShiftMs +=
+          line.biteAt - (Date.now() + clockShiftMs) + 200 + replayFight(fish, line.seed, taps, rodOfDoc(anaDoc)).endMs
+        anaRiver.send(FARM_MSG.command, { seq: 2, command: { type: 'reel', hookMs: 200, taps } })
+        await applied.next()
+        expect(anaDoc.fishing.album[fish.id]?.caught).toBe(1)
+        // Zeca, beside her, sees what she landed.
+        expect(await seen.next()).toMatchObject({ playerId: ana.id, fishId: fish.id })
+      } finally {
+        clockShiftMs = 0
+        await zecaRiver.leave()
+      }
+      // The river's door leads back over the bridge to her own farm.
+      const homeDoor = maps.river.doors.find((d) => d.name === RIVER_HOME_DOOR)!
+      const riverState = matchMaker.getLocalRoomById(anaRiver.roomId).state as unknown as RoomState
+      Object.assign(riverState.farmers.get(anaRiver.sessionId)!, doorCentre(homeDoor))
+      const homeTrips = inbox<TravelReply>(anaRiver, TRAVEL_MSG.traveled)
+      anaRiver.send(TRAVEL_MSG.travel, { door: RIVER_HOME_DOOR })
+      expect(await homeTrips.next()).toEqual({ door: RIVER_HOME_DOOR, mapId: MAP_ID.farm })
+      expect(anaDoc.location).toEqual({ mapId: MAP_ID.farm, ...world.map.spawns.get(RIVER_SPAWN.farmFromRiver)! })
+      await anaRiver.leave()
     },
     TIMEOUT_MS,
   )

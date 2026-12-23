@@ -11,6 +11,7 @@ import {
   type GroundCell,
   type PlayerCommand,
   type RefusedMessage,
+  type SpotId,
   type WildSpots,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
@@ -32,6 +33,8 @@ export interface PredictedPlayWorld {
   fieldOrigin?: FieldOrigin
   /** A visitor's prediction (#405): their own doc fishing the visited farm's water, of this biome. */
   waterBiome?: Biome
+  /** A public fishing spot off any farm (the Rio da estrada, #275): their own doc fishing there. */
+  spot?: SpotId
 }
 
 /**
@@ -58,10 +61,10 @@ export class PredictedPlay {
     first: DocMessage,
     private readonly world: PredictedPlayWorld,
   ) {
-    const { ground, wilds, fieldOrigin, waterBiome } = world
+    const { ground, wilds, fieldOrigin, waterBiome, spot } = world
     this.pristine = ground.clone()
     sync.seed(first.serverTime)
-    this.predicted = new PredictedFarm(first.doc, ground, clock.now(), wilds, fieldOrigin, waterBiome)
+    this.predicted = new PredictedFarm(first.doc, ground, clock.now(), wilds, fieldOrigin, waterBiome, spot)
     this.store = new PlayerStore(this.predicted.state.doc, clock)
     room.onDrop(() => {
       this.awaitingDoc = true

@@ -1,6 +1,10 @@
-import { tileToWorld, vec2, type MapPiece } from '@ff2/shared'
+import { readdirSync, readFileSync } from 'node:fs'
+import { loadTiledMap, tileToWorld, vec2, type MapPiece, type TiledMap } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { depthOfFoot, pieceSortY, sortYOfDepth } from './depth'
+import { DEPTH } from '../constants/depth'
+import { depthOfFoot, depthOfPiece, pieceSortY, sortYOfDepth } from './depth'
+
+const MAPS_DIR = new URL('../../../../maps/', import.meta.url)
 
 const piece = (footprint: MapPiece['footprint']): MapPiece => ({
   id: 1,
@@ -21,6 +25,18 @@ describe('piece depth', () => {
     const farmerY = tileToWorld(10.5, 10.2, vec2()).y
     expect(farmerY).toBeGreaterThan(tileToWorld(10, 10, vec2()).y)
     expect(farmerY).toBeLessThan(pieceSortY(piece(footprint)))
+  })
+
+  it('lays every footbridge of the maps under whoever walks over it', () => {
+    const bridges = readdirSync(MAPS_DIR)
+      .filter((file) => file.endsWith('.tmj'))
+      .flatMap((file) => {
+        const map = loadTiledMap(JSON.parse(readFileSync(new URL(file, MAPS_DIR), 'utf8')) as TiledMap)
+        return map.pieces.filter(({ piece }) => piece.startsWith('ponte')).map((piece) => ({ file, piece }))
+      })
+    // The Morro crosses its stream on a whole bridge of its own, not on the half that leaves the farm (#275).
+    expect(bridges.find(({ file }) => file === 'morro.tmj')?.piece.piece).toBe('ponte_inteira')
+    for (const { piece } of bridges) expect(depthOfPiece(piece)).toBe(DEPTH.flatPieces)
   })
 
   it('reads back the sort y from a depth', () => {

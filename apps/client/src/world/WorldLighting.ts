@@ -21,6 +21,7 @@ import {
   type LightKind,
 } from '../constants/lighting'
 import { ATMOSPHERE_TEXTURE, BLOOM_LOOK, type BloomKind } from '../constants/atmosphere'
+import { BRIDGE_PIECES } from '../constants/depth'
 import { CLOUD_LIGHT } from '../constants/weather'
 import type { AmbientHour } from './AmbientLife'
 import { Atmosphere } from './Atmosphere'
@@ -33,6 +34,7 @@ import {
   type Daylight,
   type SkyLight,
 } from './daylight'
+import { overhangOf, type PixelRun } from './edgeOverhang'
 import { glowAtlas } from './glowTexture'
 import { loopOnPiece } from './pieceEffects'
 import { PieceLighting } from './PieceLighting'
@@ -97,6 +99,8 @@ export class WorldLighting {
   private readonly sunGlow: Phaser.GameObjects.Graphics
   private readonly groundDiamond: Phaser.Math.Vector2[]
   private glowDrawn = 0
+  /** The bridge goes on past the ground's edge (#275): the glow reaches it there too, or its deck would show a seam. */
+  private bridge: { image: Phaser.GameObjects.Image; frame?: string; overhang: readonly PixelRun[] } | undefined
   private readonly lights: PlacedLight[] = []
   private interiorLights?: readonly object[]
 
@@ -186,6 +190,7 @@ export class WorldLighting {
   addPieceLights(pieces: readonly Phaser.GameObjects.Image[]): void {
     this.pieceLighting.addPieceLamps(pieces)
     for (const piece of pieces) {
+      if (BRIDGE_PIECES.has(pieceNameOf(piece))) this.bridge = { image: piece, overhang: [] }
       const night = PIECE_NIGHT_EFFECTS[pieceNameOf(piece)]
       const sprite = night ? loopOnPiece(this.scene, piece, night) : undefined
       // Over the light map: a lamp's own glint is light, not something the night darkens.
@@ -304,6 +309,15 @@ export class WorldLighting {
     this.map.setPosition(-padX, -padY)
     this.last.colour = NaN
   }
+  /** Whether the bridge's drawing changed since the glow last covered it (Tio Cedinho mended it). */
+  private bridgeChanged(): boolean {
+    const { bridge } = this
+    if (!bridge || bridge.frame === bridge.image.frame.name) return false
+    bridge.frame = bridge.image.frame.name
+    bridge.overhang = overhangOf(bridge.image, this.groundDiamond)
+    return true
+  }
+
   /** Once a frame, after the camera moved: the hour's light at `now` (server time), redrawn only if it changed. */
   update(now: number): void {
     this.fitZoom()
@@ -322,9 +336,10 @@ export class WorldLighting {
     this.hour.lights = lights
     this.pieceLighting.update(minute, lights, colour)
     this.sunGlow.setVisible(!this.interiorLights && glow !== 0)
-    if (glow !== 0 && glow !== this.glowDrawn) {
+    if (glow !== 0 && (this.bridgeChanged() || glow !== this.glowDrawn)) {
       this.glowDrawn = glow
       this.sunGlow.clear().fillStyle(glow).fillPoints(this.groundDiamond, true)
+      for (const { x, y, width } of this.bridge?.overhang ?? []) this.sunGlow.fillRect(x, y, width, 1)
     }
     for (const sprite of this.nightEffects) sprite.setVisible(!this.interiorLights && lights >= NIGHT_EFFECT_LIGHTS)
     this.atmosphere.update(lights, !!this.interiorLights)

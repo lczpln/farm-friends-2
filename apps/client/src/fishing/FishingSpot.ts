@@ -156,7 +156,13 @@ export class FishingSpot {
     const { store, ground, biome } = this.session
     if (this.lesson && needsFishingLesson(store.doc)) {
       // Check availability without sending a command. Only an accepted cast records the lesson server-side.
-      const refusal = checkCast({ doc: store.doc, ground, waterBiome: biome as Biome, now: this.serverNow() })
+      const refusal = checkCast({
+        doc: store.doc,
+        ground,
+        waterBiome: biome as Biome,
+        spot: this.session.fishingSpot,
+        now: this.serverNow(),
+      })
       if (refusal) {
         this.tellRefusal(refusal)
         return false
@@ -432,7 +438,7 @@ export class FishingSpot {
    */
   lockedUntil(): number | null {
     const doc = this.session.store.doc
-    const spot = fishingSpotOf({ doc, waterBiome: this.session.biome as Biome })
+    const spot = fishingSpotOf({ doc, waterBiome: this.session.biome as Biome, spot: this.session.fishingSpot })
     return spot ? spotLockedUntil(doc, spot) : null
   }
 
