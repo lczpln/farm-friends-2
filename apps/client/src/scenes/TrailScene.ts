@@ -300,6 +300,7 @@ export class TrailScene extends Phaser.Scene {
       },
       gift: (name) => this.gifts.start(name),
     })
+    this.hud.updateTheftNews(this.store.now())
     this.bag = new BagPanel(
       this,
       [
@@ -334,7 +335,10 @@ export class TrailScene extends Phaser.Scene {
     this.time.addEvent({
       delay: FARM_REFRESH_MS,
       loop: true,
-      callback: () => this.hud.updateEnergy(this.store.now()),
+      callback: () => {
+        this.hud.updateEnergy(this.store.now())
+        this.hud.updateTheftNews(this.store.now())
+      },
     })
 
     const keyboard = this.input.keyboard ? new KeyboardDirection(this.input.keyboard) : undefined

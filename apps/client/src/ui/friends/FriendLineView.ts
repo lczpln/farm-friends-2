@@ -1,4 +1,4 @@
-import type { CharacterLook } from '@ff2/shared'
+import { THEFT_REFUSAL, type CharacterLook } from '@ff2/shared'
 import Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
 import {
@@ -16,6 +16,7 @@ import { ensureRingedDisc } from '../headPortrait'
 import { iconFrame } from '../icons'
 import { Pip } from '../kit/Pip'
 import { GIFT_LOOK } from '../../constants/gifts'
+import { THEFT_ICON } from '../../constants/theft'
 import { WoodButton } from '../kit/WoodButton'
 import { addScreenText } from '../paperSlice'
 import { fitText, type FriendLine } from './friendLines'
@@ -29,6 +30,8 @@ export interface FriendLineActions {
   gift(name: string): void
   /** Whether a gift is left today (the button is faint when not). */
   canGift(): boolean
+  /** A tap on the hand: why, or how much is left. */
+  explainTheft(name: string): void
   /** The line moved, sprang or folded a step: the sheet lays it out again. */
   moved(): void
 }
@@ -58,6 +61,9 @@ export class FriendLineView {
   private readonly online: Pip
   /** The friend's Nível, a small medal on the head. */
   private readonly level: Pip
+  /** How many times today the player may still take from this farm (#651): a hand and the number. */
+  private readonly hand: Phaser.GameObjects.Image
+  private readonly left: Phaser.GameObjects.BitmapText
   private readonly rule: Phaser.GameObjects.Rectangle
   private readonly accept: WoodButton
   private readonly refuse: WoodButton
@@ -95,6 +101,19 @@ export class FriendLineView {
     this.portrait = scene.add.image(0, 0, backdropKey).setScrollFactor(0).setDepth(depth).setAlpha(0)
     this.online = new Pip(scene, FRIEND_ONLINE_PIP, depth + 1)
     this.level = new Pip(scene, FRIEND_LEVEL_PIP, depth + 1, true)
+    this.hand = scene.add
+      .image(0, 0, ICONS_KEY, iconFrame(scene, THEFT_ICON))
+      .setScrollFactor(0)
+      .setDepth(depth)
+      .setInteractive()
+      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+        const shown = this.line
+        if (shown.kind === 'friend' && this.inWindow && this.sheetVisible) actions.explainTheft(shown.name)
+      })
+    this.left = addScreenText(scene, LABEL_FONT_KEY)
+      .setTintMode(Phaser.TintModes.FILL)
+      .setTint(MENU.card.ink)
+      .setDepth(depth)
     this.rule = scene.add
       .rectangle(0, 0, 1, FRIENDS_SHEET.rule.width, FRIENDS_SHEET.rule.colour)
       .setOrigin(0, 0)
@@ -120,7 +139,12 @@ export class FriendLineView {
   }
 
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.accept.owns(gameObject) || this.refuse.owns(gameObject) || this.gift.owns(gameObject)
+    return (
+      gameObject === this.hand ||
+      this.accept.owns(gameObject) ||
+      this.refuse.owns(gameObject) ||
+      this.gift.owns(gameObject)
+    )
   }
 
   /** The middle of the line's icon (a friend's head) on the screen: an accepted friend's hearts rise from it. */
@@ -266,6 +290,8 @@ export class FriendLineView {
       this.online.setPosition(0, 0, 0, false)
       this.level.setPosition(0, 0, 0, false)
       this.gift.setVisible(false)
+      this.hand.setVisible(false)
+      this.left.setVisible(false)
     }
     this.rule
       .setVisible(shown && line.kind === 'heading')
@@ -299,6 +325,8 @@ export class FriendLineView {
       this.online.setPosition(0, 0, 0, false)
       this.level.setPosition(0, 0, 0, false)
       this.gift.setVisible(false)
+      this.hand.setVisible(false)
+      this.left.setVisible(false)
       return
     }
     const disc = this.backdrop.width
@@ -318,7 +346,8 @@ export class FriendLineView {
     const giftX = left + width - size / 2
     this.gift.setCentre(giftX, middle, canGift ? alpha : alpha * GIFT_LOOK.noneLeftAlpha)
     const textLeft = left + disc + FRIENDS_SHEET.headGap
-    const textRight = left + width - size - FRIENDS_SHEET.gap
+    const handRoom = this.placeHand(line, left + width - size - FRIENDS_SHEET.gap, middle, alpha, shown)
+    const textRight = left + width - size - FRIENDS_SHEET.gap - handRoom
     this.side.setVisible(false)
     this.fitTexts(line, textRight - textLeft)
     const textTop = Math.round(middle - (this.text.height + FRIENDS_SHEET.lineGap + this.farm.height) / 2)
@@ -328,6 +357,30 @@ export class FriendLineView {
       .setVisible(shown)
       .setPosition(textLeft, secondTop)
       .setAlpha(alpha * FRIENDS_SHEET.farmAlpha)
+  }
+
+  /**
+   * The hand and the number to the left of the gift, ending at `right`; faint at none. Returns the width it takes.
+   * Hidden when the player is under the theft level: there is nothing to tell them yet.
+   */
+  private placeHand(
+    line: Extract<FriendLine, { kind: 'friend' }>,
+    right: number,
+    middle: number,
+    alpha: number,
+    shown: boolean,
+  ): number {
+    const steal = line.steal
+    const show = shown && !!steal && steal.block !== THEFT_REFUSAL.visitorLevel
+    this.hand.setVisible(show)
+    this.left.setVisible(show)
+    if (!show) return 0
+    const a = steal.left > 0 ? alpha : alpha * GIFT_LOOK.noneLeftAlpha
+    this.left.setText(String(steal.left))
+    const textX = Math.round(right - this.left.width)
+    this.left.setPosition(textX, Math.round(middle - this.left.height / 2)).setAlpha(a)
+    this.hand.setPosition(textX - this.hand.width / 2, middle).setAlpha(a)
+    return this.left.width + this.hand.width + FRIENDS_SHEET.gap
   }
 
   /** The friend's head: painted once per look, faded in over the backdrop when it is ready. */
@@ -374,6 +427,8 @@ export class FriendLineView {
     this.accept.destroy()
     this.refuse.destroy()
     this.gift.destroy()
+    this.hand.destroy()
+    this.left.destroy()
   }
 
   private whenPerson(act: (name: string) => void): void {

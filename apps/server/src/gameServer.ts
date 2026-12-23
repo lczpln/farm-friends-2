@@ -101,7 +101,7 @@ export async function startGameServer(
   const auth = createAuth(db, config, await loadAuthPlugins(config))
   const accounts = new AccountService({ db, store, spawn: await loadFarmSpawn() })
   const notices = new PlayerNotices()
-  const friends = new FriendService(db, notices)
+  const friends = new FriendService(db, notices, { docOf: (id) => store.getPlayer(id), now: clock.now })
   const http = createHttpApp({ auth, accounts, friends, onError })
   registerMailRoutes(http, auth, store)
   registerGiftRoute(http, auth, new GiftService({ friends, store, notices, now: clock.now }))

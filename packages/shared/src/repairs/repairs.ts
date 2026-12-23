@@ -1,4 +1,5 @@
-import { REPAIR_IDS, REPAIRS, REPAIRS_SOON, type RepairId, type RepairLevel } from '../constants/repairs'
+import { ESTUFA_SIDES, type EstufaSide } from '../maps/mapIds'
+import { REPAIR_ID, REPAIR_IDS, REPAIRS, REPAIRS_SOON, type RepairId, type RepairLevel } from '../constants/repairs'
 import { HOUR_MS } from '../constants/time'
 import { addWorkingTime } from '../builds/workClock'
 import { hasJobRunning } from '../builds/builds'
@@ -105,4 +106,9 @@ export function repairRefusalNumber(doc: PlayerDoc, repair: RepairId, refusal: R
     default:
       return undefined
   }
+}
+
+/** The estufa's side as repaired so far; 0 while it is a ruin. Only completed repairs count. */
+export function estufaSideOf(doc: PlayerDoc): EstufaSide | 0 {
+  return ESTUFA_SIDES[repairLevelOf(doc, REPAIR_ID.estufa) - 1] ?? 0
 }
