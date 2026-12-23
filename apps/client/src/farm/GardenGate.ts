@@ -31,6 +31,7 @@ import { EFFECT } from '../constants/effects'
 import { HUD_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import { FENCE_HOP, GARDEN_GATE, GARDEN_GATE_TEXT } from '../constants/gardenGate'
 import { TAP_OUTLINE } from '../constants/interaction'
+import { LIGHT_MAP_DEPTH, NIGHT_EFFECT_OVER_MAP } from '../constants/lighting'
 import { COIN_ICON, FEEL, UI_DEPTH } from '../constants/ui'
 import type { Player } from '../entities/Player'
 import type { BubbleCaption } from '../interaction/Interactable'
@@ -504,7 +505,7 @@ export class GardenGate {
     })
   }
 
-  /** The new strip of grass flashes light and sparkles pop over it. */
+  /** The new strip of grass flashes light, over the light map so the night never greys it, and sparkles pop over it. */
   private lightStrip(from: GardenSize, to: GardenSize): void {
     const { scene, origin } = this.parts
     const cells = newCells(origin, from, to)
@@ -515,7 +516,7 @@ export class GardenGate {
         .image(at.x, at.y, TAP_OUTLINE.cellKey)
         .setTintMode(Phaser.TintModes.FILL)
         .setTint(GARDEN_GATE.flashColour)
-        .setDepth(DEPTH.groundMarkers)
+        .setDepth(LIGHT_MAP_DEPTH + NIGHT_EFFECT_OVER_MAP)
         .setAlpha(GARDEN_GATE.flashAlpha)
       this.showObjects.push(flash)
       scene.tweens.add({ targets: flash, alpha: 0, duration: GARDEN_GATE.flashMs, ease: 'Quad.easeIn' })
