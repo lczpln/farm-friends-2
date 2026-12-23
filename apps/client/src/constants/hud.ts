@@ -1,5 +1,6 @@
 import { atDensity, type WeatherInstrument } from '@ff2/shared'
 import { MENU_SHEET_ART, WEATHER_SHEET_ART, weatherRowHeight } from './entryArt'
+import { formatReis } from '../ui/formatReis'
 import type { WeatherKind } from './weather'
 
 /**
@@ -248,7 +249,7 @@ export const MENU = {
   /** The HUD medal's ring while the menu is open: lit (added to its gold). */
   litRing: 0x3a2a08,
   card: {
-    height: atDensity(MENU_SHEET_ART.card),
+    height: atDensity(MENU_SHEET_ART.card + 2),
     /** The name in the button face's size, filled with the paper's ink (critique r2: dark on paper is content). */
     ink: 0x30140f,
     /** The XP bar always shows a little gold, so it reads as a bar at 0 XP (critique r2). */
@@ -259,6 +260,12 @@ export const MENU = {
     lineGap: atDensity(1),
     /** The gold inside the XP slot's rim. */
     xpInset: 2,
+    /** The XP slot's ends, kept whole as it stretches to the paper. */
+    xpSlice: 8,
+    /** The slot's top and bottom, and what it gains in height so the numbers stand clear of its rim. */
+    xpSliceY: 6,
+    xpGrow: atDensity(2),
+    reputationGap: atDensity(4),
   },
   divider: { gap: atDensity(MENU_SHEET_ART.dividerGap), colour: 0xc9b088, width: atDensity(0.5) },
   /** The Amigos row under the card (#165). */
@@ -326,8 +333,8 @@ export const MENU_ICON = {
 /** The menu's words (pt-BR). */
 export const MENU_TEXT = {
   sound: 'Som',
-  xp: (xp: number, span: number) => `${Math.floor(xp)}/${span}`,
-  groups: { music: 'Música', ambience: 'Ambiente', effects: 'Efeitos' },
+  xp: (xp: number, span: number) => `${formatReis(Math.floor(xp))}/${formatReis(span)}`,
+  groups: { music: 'Música', ambience: 'Ambiente', effects: 'Efeitos', voice: 'Voz' },
 } as const
 
 /**

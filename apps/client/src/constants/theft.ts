@@ -8,13 +8,13 @@ import { CHARACTER_CYCLE, type CharacterCycle } from './character'
 export const THEFT_CYCLE = { crop: CHARACTER_CYCLE.plant, milk: CHARACTER_CYCLE.milk } as const
 
 /** The six equally timed milking poses repeat until the server resolves the attempt. */
-export function milkTheftFrame(share: number) {
-  return Math.floor((share * THEFT.takeMs) / (MILK_MS / 6)) % 6
+export function milkTheftFrame(share: number, takeMs: number) {
+  return Math.floor((share * takeMs) / (MILK_MS / 6)) % 6
 }
 
 /** Crouch once. Animate just the reach and pull until the room ends the theft. */
-export function theftFrame(share: number): number {
-  const elapsed = share * THEFT.takeMs
+export function theftFrame(share: number, takeMs: number): number {
+  const elapsed = share * takeMs
   if (elapsed < 65) return 0
   if (elapsed < 145) return 1
   if (elapsed < 245) return 2
@@ -39,7 +39,6 @@ export const THEFT_BAR = {
   splitGap: atDensity(2),
   gap: atDensity(2),
   crouchHeight: atDensity(21),
-  fillMs: THEFT.takeMs,
   colours: {
     frame: 0xbb98a6,
     fillTop: 0xffed99,
@@ -81,6 +80,10 @@ export const THEFT_ICON = 'mao-pegar'
 export const THEFT_TEXT = {
   /** To the thief, caught. */
   caughtThief: 'Pego no flagra!',
+  /** Trying again where they were caught today (Lucas 2026-12-23). */
+  caughtBefore: 'Te pegaram no flagra!',
+  /** The line under a refusal that lasts until midnight. */
+  comeBack: (wait: string) => `Volte em ${wait}`,
   recovered: (qty: number, name: string) => 'Você recuperou ' + qty + 'x ' + name.toLowerCase() + '!',
   thiefLimit: 'Seu limite de roubos de hoje acabou',
   farmThiefLimit: `Você já roubou ${THEFT.perThiefFarmDay} vezes nesta fazenda hoje`,
@@ -122,7 +125,7 @@ export const THEFT_REFUSAL_TEXT: Readonly<Record<string, string>> = {
   [THEFT_REFUSAL.thiefLimit]: THEFT_TEXT.thiefLimit,
   [THEFT_REFUSAL.farmLimit]: THEFT_TEXT.farmThiefLimit,
   [THEFT_REFUSAL.busy]: 'Alguém já está pegando aí',
-  [THEFT_REFUSAL.caught]: 'Já te pegaram aqui!',
+  [THEFT_REFUSAL.caught]: THEFT_TEXT.caughtBefore,
 }
 /** Any other refusal (out of reach). */
 export const THEFT_REFUSAL_FALLBACK = 'Chegue mais perto'

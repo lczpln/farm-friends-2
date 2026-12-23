@@ -86,6 +86,7 @@ import { FarmHud } from '../ui/FarmHud'
 import { FarmerPin } from '../ui/FarmerPin'
 
 import { GiftFlow } from '../ui/friends/GiftFlow'
+import { SceneVoice } from '../voice/SceneVoice'
 import { Toast } from '../ui/kit/Toast'
 import { MapLoading, type MapSplash } from '../ui/MapLoading'
 import { createPaperPanelTexture } from '../ui/paperPanelTexture'
@@ -139,6 +140,7 @@ export class RiverScene extends Phaser.Scene {
   private shadows!: GroundShadows
   private audio!: GameAudio
   private remote!: RemoteFarmers
+  private voice!: SceneVoice
   private session!: RiverSession
   private fishing!: FishingSpot
   private othersCatches!: OthersCatches
@@ -248,7 +250,7 @@ export class RiverScene extends Phaser.Scene {
     this.player.groundRise = this.remote.groundRise = bridgeRise(this.map)
     onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (at) => {
       this.reporter.corrected(at)
-      this.player.placeAt(at.x, at.y)
+      this.walker?.putBack(at)
     })
     this.interactions = new Interactions(this.map, pieceImages)
     const bridge = pieceImages[this.map.pieces.findIndex((piece) => BRIDGE_PIECES.has(piece.piece))]
@@ -281,6 +283,14 @@ export class RiverScene extends Phaser.Scene {
     this.hud.updateTheftNews(this.store.now())
     this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
     this.toast = new Toast(this)
+    this.voice = new SceneVoice(this, {
+      room,
+      farmers: this.remote,
+      hud: this.hud,
+      bag: this.bag,
+      toast: this.toast,
+      audio: this.audio,
+    })
     listenForFriends(
       this,
       room,
@@ -303,7 +313,7 @@ export class RiverScene extends Phaser.Scene {
     this.farmerPin = new FarmerPin(
       this,
       this.player.sprite,
-      () => ({ top: this.hud.bottom, bottom: this.bag.buttonTop }),
+      () => ({ top: this.hud.bottom, bottom: this.voice.top }),
       () => {
         this.audio.play(SOUND.tap)
         walker.recentre()
@@ -341,7 +351,7 @@ export class RiverScene extends Phaser.Scene {
         ? new FishingLesson(
             this,
             this.store.doc.look.body,
-            () => this.bag.buttonTop,
+            () => this.voice.top,
             (id, pitch) => this.audio.play(id, pitch),
           )
         : undefined
@@ -379,7 +389,7 @@ export class RiverScene extends Phaser.Scene {
       this.homePin = new HomePin(
         this,
         foot,
-        () => ({ top: this.hud.bottom, bottom: this.bag.buttonTop }),
+        () => ({ top: this.hud.bottom, bottom: this.voice.top }),
         () => {
           this.audio.play(SOUND.tap)
           walker.lookAt(foot.x, foot.y)
@@ -469,6 +479,7 @@ export class RiverScene extends Phaser.Scene {
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.remote.update()
+    this.voice.update(performance.now(), deltaMs)
     this.lighting.update(this.store.now())
     this.hud.updateClock(this.lighting.hour.minute)
     this.shadows.update(this.lighting.hour.minute)

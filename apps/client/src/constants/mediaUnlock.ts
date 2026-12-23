@@ -7,5 +7,8 @@ export const SILENT_CLIP_URL = 'assets/silencio.m4a'
 export const IOS_USER_AGENT = /iP(hone|ad|od)/
 /** iPadOS says it is a Mac in its user agent; only its touch screen tells it apart. */
 export const DESKTOP_IPAD_USER_AGENT = /Macintosh/
-/** `navigator.audioSession.type` while the game's sound is on, and the browser's own choice while it is off. */
-export const AUDIO_SESSION_TYPE = { on: 'playback', off: 'auto' } as const
+/**
+ * `navigator.audioSession.type` while the game's sound is on, the browser's own choice while it is off, and the only one
+ * that lets the microphone record (voice chat, #661).
+ */
+export const AUDIO_SESSION_TYPE = { on: 'playback', off: 'auto', capturing: 'play-and-record' } as const

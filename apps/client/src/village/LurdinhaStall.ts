@@ -6,7 +6,7 @@ import {
   FARM_REFUSAL,
   VILLAGE_MSG,
   cropOfSeed,
-  stallUnitPrice,
+  shopPriceFor,
   type StallBuyRequest,
   type StallResultReply,
   type StallSellRequest,
@@ -16,6 +16,7 @@ import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { BAG_TAB_ICON } from '../constants/ui'
 import { STALL_TEXT } from '../constants/village'
+import { buyDeal, saleDeal } from '../ui/bag/perkPrice'
 import { levelLock } from '../ui/bag/shopModel'
 import { seedHint, SHOP_TEXT } from '../constants/shop'
 import { outgoingEntries, gearLock, lockedAction } from '../farm/bagViews'
@@ -66,14 +67,20 @@ export class LurdinhaStall {
         ],
         nameOf: (entry) => cropOfSeed(entry.itemId)?.name,
         cropOfSeed,
-        dealOf: (entry) => ({ kind: 'price', qty: 1, unit: priceOf(entry.itemId) }),
+        dealOf: (entry) => buyDeal(store.doc, priceOf(entry.itemId), store.now()),
         actionOf: (entry) => {
           const crop = cropOfSeed(entry.itemId)
-          return buyAction(store.doc, entry.itemId, priceOf(entry.itemId), crop?.unlockLevel ?? 0, (qty, centre) => {
-            if (this.pending) return
-            if (sendIfOpen(room, VILLAGE_MSG.stallBuy, { seedId: entry.itemId, qty } satisfies StallBuyRequest))
-              this.pending = centre
-          })
+          return buyAction(
+            store.doc,
+            entry.itemId,
+            shopPriceFor(store.doc, priceOf(entry.itemId), store.now()),
+            crop?.unlockLevel ?? 0,
+            (qty, centre) => {
+              if (this.pending) return
+              if (sendIfOpen(room, VILLAGE_MSG.stallBuy, { seedId: entry.itemId, qty } satisfies StallBuyRequest))
+                this.pending = centre
+            },
+          )
         },
       },
       {
@@ -84,7 +91,7 @@ export class LurdinhaStall {
         emptyTitle: STALL_TEXT.emptySell,
         entries: () => outgoingEntries(store.doc, true),
         descriptionOf: ({ itemId }) => gearLock(store.doc, itemId)?.toUpperCase(),
-        dealOf: (entry) => ({ kind: 'price', qty: entry.qty, unit: stallUnitPrice(entry) }),
+        dealOf: (entry) => saleDeal(store.doc, entry, store.now()),
         actionOf: ({ itemId, quality, qty: max }) =>
           lockedAction(store.doc, itemId) ?? {
             label: SHOP_TEXT.sell,
@@ -117,7 +124,7 @@ export class LurdinhaStall {
     const cell = this.pending
     this.pending = undefined
     const buy = reply.action === 'buy'
-    const cost = priceOf(reply.itemId ?? '') * (reply.qty ?? 1)
+    const cost = shopPriceFor(store.doc, priceOf(reply.itemId ?? ''), store.now()) * (reply.qty ?? 1)
     Object.assign(store.doc, reply.doc)
     if (!reply.refusal && cell && reply.itemId && bag.isShowing(this.views[buy ? 0 : 1])) {
       shopFeedback(this.parts, cell, reply.itemId, buy ? cost : (reply.reis ?? 0), buy)

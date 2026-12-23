@@ -18,7 +18,10 @@ export class ProfileList {
   private data: ProfileLine[] = []
   private start = 0
   private drag?: { pointer: Phaser.Input.Pointer; first: number }
-  constructor(private readonly scene: Phaser.Scene) {
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly width: number,
+  ) {
     const image = (id: string) => scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, id))
     const text = () => addScreenText(scene, LABEL_FONT_KEY)
     this.body = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH).setVisible(false)
@@ -32,9 +35,9 @@ export class ProfileList {
       const stars = Array.from({ length: 3 }, (_, j) =>
         image('estrela')
           .setDisplaySize(16, 16)
-          .setPosition(198 + j * 15, 39),
+          .setPosition(width - 54 + j * 15, 39),
       )
-      const rule = scene.add.rectangle(0, ROW - 1, 244, 1, MENU.divider.colour).setOrigin(0)
+      const rule = scene.add.rectangle(0, ROW - 1, width - 8, 1, MENU.divider.colour).setOrigin(0)
       const line = scene.add.container(0, i * ROW, [icon, name, detail, ...stars, rule])
       this.body.add(line)
       return { line, icon, name, detail, stars }
@@ -42,7 +45,7 @@ export class ProfileList {
     const inside = (p: Phaser.Input.Pointer) =>
       this.body.visible &&
       p.x >= this.body.x &&
-      p.x <= this.body.x + 252 &&
+      p.x <= this.body.x + width &&
       p.y >= this.body.y &&
       p.y < this.body.y + ROW * VISIBLE
     const down = (p: Phaser.Input.Pointer) => {
@@ -77,20 +80,17 @@ export class ProfileList {
     this.thumb.setVisible(n > VISIBLE)
     if (n > VISIBLE) {
       const part = (ROW * VISIBLE) / n
-      this.thumb.setPosition(248, this.start * part).setDisplaySize(4, VISIBLE * part)
+      this.thumb.setPosition(this.width - 4, this.start * part).setDisplaySize(4, VISIBLE * part)
     }
     for (const [i, slot] of this.slots.entries()) {
       const entry = this.data[this.start + i]
       slot.line.setVisible(!!entry)
       if (!entry) continue
       slot.icon.setFrame(iconFrame(this.scene, entry.icon))
-      slot.name
-        .setText(entry.name)
-        .setPosition(40, entry.detail ? 14 : ROW / 2)
-        .setScale(1)
-      if (slot.name.width > 203) slot.name.setScale(203 / slot.name.width)
+      slot.name.setText(entry.name).setPosition(40, entry.detail ? 14 : ROW / 2)
+      slot.name.setScale(Math.min(1, (this.width - 49) / Math.max(1, slot.name.width)))
       slot.detail.setText(entry.detail ?? '').setScale(1)
-      slot.detail.setScale(Math.min(0.85, 141 / Math.max(1, slot.detail.width)))
+      slot.detail.setScale(Math.min(0.85, (this.width - 111) / Math.max(1, slot.detail.width)))
       slot.stars.forEach((star, j) => star.setVisible(j < (entry.stars ?? 0)))
     }
   }

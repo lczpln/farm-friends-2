@@ -11,6 +11,7 @@ function farm() {
     broadcast,
     later,
     tell: vi.fn(),
+    takeMs: () => 3000,
     refusal: () => null,
   })
   const start = () => thefts.start('visitor', 'Lia', { x: 2, y: 2, area: 'farm' }, 2, 2)

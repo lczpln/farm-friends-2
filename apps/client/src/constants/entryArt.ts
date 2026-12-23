@@ -16,12 +16,8 @@ export const ENTRY_SCENE = {
   /** The note's width: the big "Começar" that ends farm creation. */
   wideButton: 'ui-botao-largo',
   paperButton: 'ui-botao-papel',
-  /** "Sortear" at the foot of the options paper. */
-  smallButton: 'ui-botao-pequeno',
   roundButton: 'ui-bolha',
   banner: 'ui-faixa',
-  optionsPanel: 'ui-painel',
-  shortPanel: 'ui-painel-curto',
   dialogBox: 'ui-dialogo',
   deed: 'ui-escritura',
   textField: 'ui-campo',

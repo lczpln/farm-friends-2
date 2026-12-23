@@ -12,8 +12,10 @@ import {
   type PlayerId,
   type TrailGate,
 } from '@ff2/shared'
-import { farmRoomWith, type FarmRoomDeps, type FarmRoomOptions, type SeatAuth } from './FarmRoom'
+import { MAX_MESSAGE_BYTES } from './constants'
+import { farmRoomWith, type FarmRoomDeps, type FarmRoomOptions } from './FarmRoom'
 import { forestRoomWith } from './ForestRoom'
+import type { SeatAuth } from './MapRoom'
 import { mineRoomWith, type MineRoomOptions } from './MineRoom'
 import { riverRoomWith } from './RiverRoom'
 import type { TrailMapBuilder } from './trailMaps'
@@ -57,7 +59,7 @@ export async function attachGameRooms(
   matchMaker.defineRoomType(MINE_ROOM_NAME, mineRoomWith(deps)).filterBy(['floor'])
   matchMaker.defineRoomType(TRAIL_ROOM_NAME, trailRoomWith(deps))
   await matchMaker.accept()
-  const transport = new WebSocketTransport().attachToServer(server, {
+  const transport = new WebSocketTransport({ maxPayload: MAX_MESSAGE_BYTES }).attachToServer(server, {
     filter: (request) => request.url?.startsWith(`${ROOMS_WS_PATH}/`) ?? false,
   })
 

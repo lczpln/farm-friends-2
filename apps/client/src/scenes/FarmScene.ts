@@ -161,6 +161,7 @@ import { worldBoundsOf, type WorldBounds } from '../world/worldBounds'
 import type { FarmSceneData } from './entry/entryScreen'
 import type { WildStagesView } from '../farm/FarmWilds'
 import { releaseEntryArt } from './gameAssets'
+import { SceneVoice } from '../voice/SceneVoice'
 
 /**
  * The player's farm: ground, pieces, crops, the walking farmer and their work, the HUD and the bag. Plays through a
@@ -192,6 +193,7 @@ export class FarmScene extends Phaser.Scene {
   private readonly grassFeet: Vec2[] = []
   private decorations?: FarmDecorations
   private remoteFarmers: RemoteFarmers | undefined
+  private voice: SceneVoice | undefined
   /** Friends taking from ripe plots (#191), on the farm room only. */
   private thefts: FarmThefts | undefined
   /** Danilo's midnight round, his lines and his note (on the farm room only). */
@@ -274,6 +276,7 @@ export class FarmScene extends Phaser.Scene {
     this.room = undefined
     this.decorations = undefined
     this.remoteFarmers = undefined
+    this.voice = undefined
     this.thefts = undefined
     this.danilo = undefined
     this.smeltDelivery = undefined
@@ -318,6 +321,7 @@ export class FarmScene extends Phaser.Scene {
     // The gate on the trail names the farm; otherwise one's own (or a dev build's `?visitar=`).
     const request = this.entry.visit ? { visit: this.entry.visit } : devFarmRequest(window.location.search)
     let visit = request.visit ?? ''
+    let resumed = false
     let session: FarmSession
     let room: Room
     try {
@@ -329,6 +333,7 @@ export class FarmScene extends Phaser.Scene {
       }
       loading.reached('joined')
       visit = joined.resumeVisit ?? visit
+      resumed = joined.resumeVisit !== undefined
       room = joined.room
       this.sky = new SkyWatch(room, DEBUG_SKY)
       this.loadFarmMap(joined.farmMap ?? FARM_MAP_FILE.plain)
@@ -359,9 +364,8 @@ export class FarmScene extends Phaser.Scene {
     if (visit) removeStarterSoil(session.ground, layout)
     const laid = withLayout(this.map, layout)
     this.map = { ...laid, pieces: laid.pieces.map((piece) => ({ ...piece })) }
-    // A visitor comes in just inside the farm's gate, where the server seats them.
-    const resumed = visit && session.store.doc.steal.visit
-    const start = visit ? resumed || this.visitorStart() : session.store.doc.location
+    // The server says where a visitor stands: just inside the farm's gate, or where they left the game on this farm.
+    const start = visit ? (session.store.doc.steal.visit ?? this.visitorStart()) : session.store.doc.location
     this.build(session, worldBoundsOf(this.map), start)
     this.connection = new ConnectionWatch(
       this,
@@ -376,7 +380,7 @@ export class FarmScene extends Phaser.Scene {
       () => {
         // Only announce the destination after its room and map are ready.
         if (session.visitedFarm !== null || this.entry.arrived)
-          showFarmSign(this, session, session.canWork ? this.store.doc.location.mapId : undefined)
+          showFarmSign(this, session, visit ? this.store.doc.steal.visit?.area : this.store.doc.location.mapId)
         if (visit && !resumed && !this.waitingAtGate) this.comeInThroughGate()
         this.mapIn = true
         this.danilo?.allowNotes((reis) => this.ui.hud.previewPayment(reis))
@@ -446,7 +450,7 @@ export class FarmScene extends Phaser.Scene {
       const comings = new FigureComings(this, (u, v, scale) => this.workEffects.playAtPoint(EFFECT.dust, u, v, scale))
       this.remoteFarmers = new RemoteFarmers(this, this.room, comings, true, (id) => this.thefts?.gestureOf(id))
       this.danilo = new DaniloOnFarm(this, this.room, {
-        boxBottom: () => Math.min(this.ui.bag.buttonTop, this.ui.chip.top ?? Infinity) - NPC_TALK_OVER_BAG,
+        boxBottom: () => Math.min(this.cornerTop, this.ui.chip.top ?? Infinity) - NPC_TALK_OVER_BAG,
         play: (id, semitones) => this.ui.audio.play(id, semitones),
         pay: (reis, from, afterMs) => this.feedback.emit('paid', { reis, from, afterMs }),
         payout: () => (session.canWork ? session.store.doc.shipping.lastPayout : null),
@@ -486,7 +490,7 @@ export class FarmScene extends Phaser.Scene {
     session.on('corrected', (position) => {
       this.work.clear()
       this.clearing?.stop()
-      this.player.placeAt(position.x, position.y)
+      this.walker.putBack(position)
     })
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       session.close()
@@ -560,6 +564,10 @@ export class FarmScene extends Phaser.Scene {
       restart: () => this.onConnectionLost(),
       garden: () => this.gardenGate,
     })
+    const { hud, bag, toast, audio } = this.ui
+    if (this.room && this.remoteFarmers) {
+      this.voice = new SceneVoice(this, { room: this.room, farmers: this.remoteFarmers, hud, bag, toast, audio })
+    }
     this.clearing = new FarmClearing({
       fence: () => this.gardenGate?.footprints() ?? [],
       bridgeOpen: () => isBridgeOpen(this.repairsNow().levels),
@@ -737,7 +745,7 @@ export class FarmScene extends Phaser.Scene {
         ? new FishingLesson(
             this,
             this.store.doc.look.body,
-            () => this.ui.bag.buttonTop,
+            () => this.cornerTop,
             (id, pitch) => this.ui.audio.play(id, pitch),
           )
         : undefined
@@ -804,7 +812,10 @@ export class FarmScene extends Phaser.Scene {
     this.farmerPin = new FarmerPin(
       this,
       this.player.sprite,
-      () => ({ top: this.ui.hud.bottom, bottom: Math.min(this.ui.bag.buttonTop, this.ui.chip.top ?? Infinity) }),
+      () => ({
+        top: this.ui.hud.bottom,
+        bottom: Math.min(this.cornerTop, this.ui.chip.top ?? Infinity),
+      }),
       () => {
         this.ui.audio.play(SOUND.tap)
         this.walker.recentre()
@@ -1302,7 +1313,7 @@ export class FarmScene extends Phaser.Scene {
         return foot && image ? { foot, image } : undefined
       },
       farmerFoot: () => this.player.sprite,
-      hudBottomRowTop: () => Math.min(this.ui.bag.buttonTop, this.ui.chip.top ?? Infinity),
+      hudBottomRowTop: () => Math.min(this.cornerTop, this.ui.chip.top ?? Infinity),
       skip: () => session.run(SKIP_TOUR_COMMAND),
       play: (id, semitones) => {
         if (!fishing()) this.ui.audio.play(id, semitones)
@@ -1372,6 +1383,11 @@ export class FarmScene extends Phaser.Scene {
     )
   }
 
+  /** The top of the buttons at the screen's bottom right: boxes and pins stay above it. */
+  private get cornerTop(): number {
+    return this.voice?.top ?? this.ui.bag.buttonTop
+  }
+
   /** What scripted checks read of the farm (`window.__ff2`). */
   readonly debugView = new FarmDebugView(() => ({
     mover: this.mover,
@@ -1381,6 +1397,7 @@ export class FarmScene extends Phaser.Scene {
     session: this.session,
     connection: this.connection,
     remoteFarmers: this.remoteFarmers,
+    voice: this.voice,
     plots: this.plots,
     crops: this.crops,
     player: this.player,
@@ -1457,6 +1474,7 @@ export class FarmScene extends Phaser.Scene {
     if (!this.interior?.busy)
       this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update(performance.now(), this.mover?.building, this.interior?.visitorView)
+    this.voice?.update(performance.now(), deltaMs)
     this.decorations?.update(deltaMs, this.store.now(), this.currentArea !== MAP_ID.farm, !!this.mover?.active)
     this.thefts?.update()
     this.showThefts()

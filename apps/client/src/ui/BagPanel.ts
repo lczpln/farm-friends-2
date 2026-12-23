@@ -48,7 +48,7 @@ export interface BagEntry {
   dimmed?: boolean
 }
 
-export type BagLine = readonly (string | { icon: string } | { text: string; warn?: boolean })[]
+export type BagLine = readonly (string | { icon: string } | { text: string; warn?: boolean } | { struck: string })[]
 export type BagPoint = { x: number; y: number }
 export interface BagAction {
   label: string

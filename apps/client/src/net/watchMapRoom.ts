@@ -8,7 +8,13 @@ import { ConnectionWatch } from './ConnectionWatch'
 export type { ConnectionWatch }
 
 /** Travel and floor changes intentionally leave a room, even when reusing the same scene. */
-export function watchMapRoom(scene: Phaser.Scene, room: Room, toast: Toast, leaving: () => boolean): ConnectionWatch {
+export function watchMapRoom(
+  scene: Phaser.Scene,
+  room: Room,
+  toast: Toast,
+  leaving: () => boolean,
+  comesInAgain = false,
+): ConnectionWatch {
   const restart = () => {
     if (!leaving() && scene.scene.isActive()) scene.scene.restart({ splash: true })
   }
@@ -18,5 +24,6 @@ export function watchMapRoom(scene: Phaser.Scene, room: Room, toast: Toast, leav
     { toast, veil: new Veil(scene), takenOver: new TakenOverPanel(scene, restart) },
     restart,
     leaving,
+    comesInAgain,
   )
 }

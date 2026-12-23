@@ -65,6 +65,7 @@ export interface FarmRoomRouteDeps {
   /** Starting the owner where a scripted check asks (`startAt`): dev-login servers only, never in production. */
   allowDevStart: boolean
   worlds: FarmWorlds
+  now: () => number
   /** Where a player put in the mine by a dev start lands (the first floor's foot of the way down). */
   mineArrival: Vec2
 }
@@ -98,8 +99,14 @@ export function registerFarmRoomRoute(app: FastifyInstance, deps: FarmRoomRouteD
       (!deps.store.getPlayer(pending.ownerId) ||
         (!deps.allowVisits && !(await deps.friends.areFriends(playerId, pending.ownerId))))
     ) {
-      finishTheftVisit(doc)
+      finishTheftVisit(doc, deps.now())
       deps.store.markPlayerDirty(playerId)
+    }
+    // Dev builds may ask for another farm by name while a visit is open: that visit ends, as through its gate.
+    const asked = request.body?.visit
+    const open = doc.steal.visit
+    if (deps.allowVisits && open && typeof asked === 'string' && asked && nameKey(asked) !== nameKey(open.farm)) {
+      finishTheftVisit(doc, deps.now())
     }
     const visit = doc.steal.visit?.farm ?? (typeof request.body?.visit === 'string' ? request.body.visit : '')
     // Dev starts (Nível, purse, tools) apply before the mine start, so `?mina&nivel=22` mines as Nível 22 (#181).
