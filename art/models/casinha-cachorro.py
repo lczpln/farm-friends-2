@@ -23,7 +23,7 @@ RISE = 7.0
 BASE_H = 1.6               # a plank floor raised off the ground
 DOOR_W, DOOR_H = 7.0, 6.0  # the door's straight sides; its round top adds DOOR_W / 2
 BOWL = (-8.5, 14.5)        # the bowl's place (x, z): before the door, to one side
-BOWL_R = 2.6
+BOWL_R = 3.4
 
 
 def walls(wood, corner):
@@ -46,13 +46,15 @@ def door(dark, trim):
         art_box(f"porta-ombro-{sx}", (1.0, DOOR_H, 0.4), (sx * (DOOR_W / 2 + 0.5), y0 + DOOR_H / 2, z - 0.2), trim)
 
 
-def bowl(metal, water):
+def bowl(metal, rim, water):
+    """A round metal bowl: a pale rim standing over the darker side, the water inside it, so it reads as a bowl."""
     x, z = BOWL
-    art_cylinder("tigela", BOWL_R, 1.6, (x, 0.8, z), metal, segments=14)
-    art_cylinder("agua", BOWL_R - 0.6, 0.3, (x, 1.5, z), water, segments=14)
+    art_cylinder("tigela", BOWL_R, 1.6, (x, 0.8, z), metal, segments=24)
+    art_cylinder("borda", BOWL_R + 0.2, 0.5, (x, 1.85, z), rim, segments=24)
+    art_cylinder("agua", BOWL_R - 0.9, 0.3, (x, 2.0, z), water, segments=24)
 
 
-def ruin(wood, corner, roof, dark, metal):
+def ruin(wood, corner, roof, dark, metal, rim):
     """The doghouse fallen in, still read by its arched door, its front gable and one slope of its roof: the right wall
     down on the grass, the right slope sagging onto that wall's stub, the left slope slid off behind."""
     walls_low = WALL_H * 0.85
@@ -82,7 +84,14 @@ def ruin(wood, corner, roof, dark, metal):
     art_box("tabua-solta", (WALL_H - 2, 1.2, 2.2), (W / 2 + 8, 1.4, D / 2 + 4), wood, rot=(0, -28, 0))
     # the bowl tipped on its side, out in the clear before the door
     x, z = BOWL
-    art_cylinder("tigela", BOWL_R, 1.6, (x + 1, BOWL_R * 0.7, z + 1), metal, rot=(55, 0, 15), segments=14)
+    lean, at = 55, (x + 1, BOWL_R * 0.8, z + 1)
+    up, out = math.cos(math.radians(lean)), math.sin(math.radians(lean))
+    # side, rim, inside and its shade stacked along the tipped bowl's axis: its empty mouth faces the eye, the shade a
+    # crescent under the upper rim (raised on the mouth's plane), so it reads as hollow
+    for name, radius, h, along, raised, slot in (("tigela", BOWL_R, 1.6, 0, 0, metal), ("borda", BOWL_R + 0.2, 0.5, 1.0, 0, rim),
+                                                 ("sombra", BOWL_R - 0.7, 0.3, 1.2, 0, dark),
+                                                 ("fundo", BOWL_R - 1.3, 0.3, 1.4, -0.6, metal)):
+        art_cylinder(name, radius, h, (at[0], at[1] + along * up + raised * out, at[2] + along * out - raised * up), slot, rot=(lean, 0, 0), segments=24)
     weeds("mato", ((-W / 2 - 3, -D / 2 + 2, 6), (W / 2 + 3, -D / 2 - 6, 5), (W / 2 + 2, D / 2 + 1, 5)))
 
 
@@ -90,7 +99,7 @@ if __name__ == "__main__" and BROKEN:
     reset()
     ruin(material("tabuas", (0.6, 0.35, 0.2)), material("cantos", (0.45, 0.25, 0.17)),
          material("telhado", (0.45, 0.2, 0.15)), material("porta", (0.12, 0.06, 0.05)),
-         material("tigela", (0.35, 0.38, 0.45)))
+         material("tigela", (0.35, 0.38, 0.45)), material("borda", (0.7, 0.72, 0.72)))
     export("casinha-cachorro-quebrada.glb")
 elif __name__ == "__main__":
     reset()
@@ -100,5 +109,5 @@ elif __name__ == "__main__":
     gable_roof("", W, D, BASE_H + WALL_H, RISE, {"walls": wood, "roof": material("telhado", (0.45, 0.2, 0.15)),
                                                  "fascia": corner}, eave=2.0, gable_over=1.6, thick=1.6, ridge="z")
     door(material("porta", (0.12, 0.06, 0.05)), corner)
-    bowl(material("tigela", (0.35, 0.38, 0.45)), material("agua", (0.25, 0.4, 0.55)))
+    bowl(material("tigela", (0.35, 0.38, 0.45)), material("borda", (0.7, 0.72, 0.72)), material("agua", (0.25, 0.4, 0.55)))
     export("casinha-cachorro.glb")

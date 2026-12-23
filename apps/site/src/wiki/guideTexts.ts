@@ -244,7 +244,7 @@ export const FRIENDS = {
   drift: (slow: number, fast: number): string =>
     `Toda noite a barra volta um pouco para o zero. São ${slow} pontos perto do meio e até ${fast} perto das pontas.`,
   goodPerks: (discount: string, bonus: string): string =>
-    `Gente Boa ganha desconto nas lojas e recebe mais pelas encomendas. Com a barra cheia, são ${discount} de desconto e ${bonus} a mais.`,
+    `Gente Boa paga menos por sementes, ração, bichos, varas, iscas e enfeites, e recebe mais pelas encomendas. Com a barra cheia, são ${discount} de desconto e ${bonus} a mais.`,
   badPerks: (from: number, to: number, ratio: string): string =>
     `Malandro rouba mais rápido e vende melhor na barraca da vila. Com a barra cheia, o roubo leva ${to} segundo em vez de ${from}, e a barraca paga ${ratio} do preço.`,
   titles: (side: number, top: number): string =>

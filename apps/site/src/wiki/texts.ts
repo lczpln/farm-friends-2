@@ -470,7 +470,7 @@ export const THEFT_GUIDE = {
       `Só dá para roubar de amigos. Você e o dono precisam estar no nível ${level} ou acima.`,
     targets: 'Dá para levar colheitas maduras da horta e da estufa, ovos dos ninhos e leite do celeiro.',
     take: (seconds: number): string =>
-      `Na visita, toque na colheita, no ninho ou no bicho e depois na máscara. Fique parado por ${seconds} segundos, até a barra encher.`,
+      `Na visita, toque na colheita, no ninho ou no bicho e depois na máscara. Fique parado por ${seconds} segundos, até a barra encher. Para quem é Malandro, ela enche mais rápido.`,
     stop: 'Se você andar ou o dono te alcançar, a barra para e nada é levado.',
     loot: 'Não tem sorteio: barra cheia, roubo feito. Você leva tudo o que estava ali, com as estrelas que o dono teria, mas não ganha XP. Precisa ter espaço na Bolsa.',
     pending:
