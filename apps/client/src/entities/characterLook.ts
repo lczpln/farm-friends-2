@@ -44,14 +44,5 @@ export function layerKeys(look: SheetLook, info: CharacterLayersInfo): string[] 
   return [bodyKey(look), ...worn.map((entry) => entry.key)]
 }
 
-/**
- * The look without the worn items another drawing of its body lacks (a village NPC's apron is not in the character
- * screen's bigger wardrobe): for a portrait, where only the head matters.
- */
-export function wornWithin<Look extends SheetLook>(look: Look, info: CharacterLayersInfo): Look {
-  const known = new Set(info.layers.map((entry) => entry.item))
-  return { ...look, wearing: look.wearing.filter((worn) => known.has(worn.item)) }
-}
-
 /** The animation tag for a cycle and a facing, as atelier names them. */
 export const cycleTag = (cycle: string, facing: string) => `${cycle}-${facing}`

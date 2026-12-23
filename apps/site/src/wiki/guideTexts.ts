@@ -218,6 +218,8 @@ export const DECORATE = {
 export const FRIENDS = {
   addTitle: 'Fazer amigos',
   add: 'Toque na medalha do seu nível, no alto da tela, abra Amigos e escreva o nome do personagem. Quando a pessoa aceitar, vocês já são amigos.',
+  most: (most: number): string =>
+    `Cabem até ${most} amigos na lista. Para abrir uma vaga, toque no X na linha de um amigo e confirme.`,
   neighbour: 'Você também pode conhecer gente nova na Trilha e pedir amizade na porteira dos vizinhos.',
   gifts: (perDay: number): string =>
     `Mande presentes pela lista de amigos: até ${perDay} itens por dia, somando todos eles. O presente espera no correio até a pessoa abrir.`,

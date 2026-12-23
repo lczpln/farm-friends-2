@@ -20,7 +20,7 @@ describe('friendLines', () => {
     expect(lines.map((line) => [line.kind, 'name' in line ? line.name : line.text])).toEqual([
       ['heading', 'Pedidos'],
       ['received', 'Rosa'],
-      ['heading', 'Amigos'],
+      ['heading', 'Amigos 1/30'],
       ['friend', 'Tião'],
       ['heading', 'Enviados'],
       ['sent', 'Dora'],

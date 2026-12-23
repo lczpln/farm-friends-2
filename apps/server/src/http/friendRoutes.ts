@@ -1,4 +1,11 @@
-import { FRIEND_REFUSAL, FRIEND_ROUTES, GIFT_REFUSAL, type FriendRefusal, type GiftRefusal } from '@ff2/shared'
+import {
+  FRIEND_REFUSAL,
+  FRIEND_ROUTES,
+  GIFT_REFUSAL,
+  type FriendRefusal,
+  type FriendRefusalReply,
+  type GiftRefusal,
+} from '@ff2/shared'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { Auth } from '../auth/createAuth'
 import type { FriendResult, FriendService } from '../social/FriendService'
@@ -11,6 +18,9 @@ const REFUSAL_STATUS: Record<FriendRefusal, number> = {
   [FRIEND_REFUSAL.self]: HTTP_STATUS.badRequest,
   [FRIEND_REFUSAL.noRequest]: HTTP_STATUS.notFound,
   [FRIEND_REFUSAL.noCharacter]: HTTP_STATUS.conflict,
+  [FRIEND_REFUSAL.listFull]: HTTP_STATUS.conflict,
+  [FRIEND_REFUSAL.theirListFull]: HTTP_STATUS.conflict,
+  [FRIEND_REFUSAL.notFriends]: HTTP_STATUS.notFound,
 }
 
 interface NameBody {
@@ -30,7 +40,7 @@ interface GiftBody extends NameBody {
   qty?: unknown
 }
 
-/** Friendship by character name (issue #165): list, ask, accept, refuse. All need a session. */
+/** Friendship by character name (issue #165): list, ask, accept, refuse, unfriend. All need a session. */
 export function registerFriendRoutes(app: FastifyInstance, auth: Auth, friends: FriendService): void {
   registerWithSession(app, auth, (scope) => {
     scope.get(FRIEND_ROUTES.list, async (request) => friends.list(request.userId))
@@ -44,13 +54,16 @@ export function registerFriendRoutes(app: FastifyInstance, auth: Auth, friends: 
     scope.post<{ Body: NameBody | undefined }>(FRIEND_ROUTES.refuse, async (request, reply) =>
       send(reply, await friends.refuse(request.userId, request.body?.name)),
     )
+    scope.post<{ Body: NameBody | undefined }>(FRIEND_ROUTES.unfriend, async (request, reply) =>
+      send(reply, await friends.unfriend(request.userId, request.body?.name)),
+    )
   })
 }
 
 function send<T>(reply: FastifyReply, result: FriendResult<T>): FastifyReply {
-  return result.ok
-    ? reply.status(HTTP_STATUS.ok).send(result.value)
-    : reply.status(REFUSAL_STATUS[result.refusal]).send({ error: result.refusal })
+  if (result.ok) return reply.status(HTTP_STATUS.ok).send(result.value)
+  const body: FriendRefusalReply = { error: result.refusal, name: result.name }
+  return reply.status(REFUSAL_STATUS[result.refusal]).send(body)
 }
 
 /** Gifts to a friend (#195): one Bolsa stack, up to all of it. Needs a session. */

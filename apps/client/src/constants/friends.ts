@@ -1,7 +1,6 @@
 import { atDensity, type FriendRefusal } from '@ff2/shared'
-import { FARMER_HEAD_ABOVE_FOOT } from './character'
 import { FRIENDS_SHEET_ART } from './entryArt'
-import { LEVEL_PIP } from './ui'
+import { LEVEL_PIP, PAPER_INK } from './ui'
 
 /**
  * Friends (#165, Lucas 2026-12-16): the menu's Amigos row with a red count of waiting requests, a red dot breathing on
@@ -85,6 +84,13 @@ export const FRIENDS_SHEET = {
   window: atDensity(12 + 3 * 27),
   /** Between the title and the back button, an icon and its name, a name and its buttons. */
   gap: atDensity(3),
+  /**
+   * Unfriend's X on a friend's line: quieter than the wood buttons, well clear of the gift (critic). Its touch is
+   * line-high, from the middle of that gap to the paper's edge.
+   */
+  unfriend: { width: atDensity(11), gap: atDensity(6), alpha: 0.7 },
+  /** Pedir while the list is full (a tap still says why). */
+  fullAlpha: 0.45,
   /** Faded ink: a sent request waiting, the empty list's hint, a friend's Nível. */
   quietAlpha: 0.6,
   /** The hairline under a heading. */
@@ -93,18 +99,49 @@ export const FRIENDS_SHEET = {
   noticeBelow: atDensity(4),
 } as const
 
+/** The X that ends a friendship, in ink on the paper: one char per screen px (the 'fechar' icon is white, for wood). */
+export const UNFRIEND_MARK = {
+  key: 'desfazer-amizade',
+  rows: [
+    'xx........xx',
+    'xxx......xxx',
+    '.xxx....xxx.',
+    '..xxx..xxx..',
+    '...xxxxxx...',
+    '....xxxx....',
+    '....xxxx....',
+    '...xxxxxx...',
+    '..xxx..xxx..',
+    '.xxx....xxx.',
+    'xxx......xxx',
+    'xx........xx',
+  ],
+  colours: { x: PAPER_INK },
+} as const
+
+/** The question before a friendship ends, a paper over the sheet. */
+export const UNFRIEND_PAPER = {
+  width: atDensity(124),
+  padding: atDensity(8),
+  lineGap: atDensity(1),
+  rowGap: atDensity(6),
+  ink: PAPER_INK,
+  noButton: { w: atDensity(36), h: atDensity(20) },
+  yesButton: { w: atDensity(64), h: atDensity(20) },
+  buttonGap: atDensity(4),
+  dim: { colour: 0x000000, alpha: 0.45 },
+  /** Over everything on the sheet, its X included (added to UI_DEPTH). */
+  depth: 53,
+} as const
+
 /**
- * A friend's head on their line (#166): cut round from their look on the character screen's bigger sheets (the farm's
- * farmer is too small for a face to read there), on a pale disc ringed in the paper's ink so a dark head reads on paper.
+ * A friend's head on their line (#166): cut round from the look they walk in, the same head as on their gate's plaque
+ * (Lucas 2026-12-23), on a pale disc ringed in the paper's ink so a dark head reads on paper.
  */
 export const FRIEND_PORTRAIT = {
   keyPrefix: 'amigo-retrato:',
   backdropKey: 'amigo-retrato-fundo',
-  frame: 'retrato-down 0',
-  /** The character screen's farmer is twice the farm's. */
-  headAboveFoot: FARMER_HEAD_ABOVE_FOOT * 2,
   radius: atDensity(9),
-  focusBelowHead: atDensity(3),
   ring: atDensity(1),
   colours: { ring: 0x30140f, backdrop: 0xe8d6ae },
 } as const
@@ -183,7 +220,7 @@ export const FRIENDS_TEXT = {
   placeholder: 'Nome do personagem',
   ask: 'Pedir',
   received: 'Pedidos',
-  friends: 'Amigos',
+  friends: (count: number, most: number) => `Amigos ${count}/${most}`,
   sent: 'Enviados',
   waiting: 'esperando',
   empty: 'Peça pelo nome',
@@ -200,12 +237,18 @@ export const FRIENDS_TEXT = {
   hasVisitor: 'Tem visita na fazenda',
   visitorArrived: (name: string) => `${name} está na sua fazenda`,
   visitorLeft: (name: string) => `${name} foi embora`,
+  unfriend: { question: 'Desfazer amizade com', who: (name: string) => `${name}?`, no: 'Não', yes: 'Desfazer' },
+  unfriended: (name: string) => `Você desfez a amizade com ${name}`,
+  theirListFull: (name: string) => `A lista de ${name} está cheia`,
   typeName: 'Escreva o nome do personagem',
   refusal: {
     'ninguem-com-esse-nome': 'Ninguém com esse nome',
     'voce-mesmo': 'Esse nome é o seu',
     'sem-pedido': 'Esse pedido não está mais aqui',
     'sem-personagem': 'Crie seu personagem antes',
+    'lista-de-amigos-cheia': 'Sua lista está cheia',
+    'lista-do-outro-cheia': 'A lista dessa pessoa está cheia',
+    'nao-sao-amigos': 'Vocês já não são amigos',
   } satisfies Record<FriendRefusal, string>,
   offline: 'Sem conexão',
 } as const

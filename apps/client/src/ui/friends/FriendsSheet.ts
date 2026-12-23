@@ -1,4 +1,4 @@
-import { CHARACTER_NAME_MAX_LENGTH, GIFT, type FriendList } from '@ff2/shared'
+import { CHARACTER_NAME_MAX_LENGTH, friendsAreFull, GIFT, type FriendList } from '@ff2/shared'
 import Phaser from 'phaser'
 import { SOUND } from '../../constants/audio'
 import { BUTTON_FONT_KEY } from '../../constants/entry'
@@ -22,9 +22,13 @@ import { friendRefusalText as refusalText } from './friendRefusal'
 import { FriendLineView } from './FriendLineView'
 import { FriendPortraits } from './FriendPortraits'
 import { GiftQuotaRow } from './GiftQuotaRow'
+import { UnfriendPaper } from './UnfriendPaper'
 
 /** Plays a sound by its id (GameAudio). */
 type PlaySound = (id: string) => void
+
+/** A button on a person's line. */
+export type FriendButton = 'accept' | 'refuse' | 'gift' | 'unfriend'
 
 /** Where the sheet hangs: the same place as the menu (under the medal, its strap from the medal's middle). */
 export interface FriendsSheetAnchor {
@@ -41,7 +45,7 @@ export interface FriendsSheetAnchor {
  * one folds away. Its notices hang just under it.
  *
  * A friend's line (#166) shows their head, their farm, a green dot while they play (the list asks again every
- * FRIENDS_REFRESH_MS while open) and a gift button.
+ * FRIENDS_REFRESH_MS while open), a gift button and a small X that ends the friendship once a paper asked.
  */
 export class FriendsSheet {
   private readonly sheet: WoodSheet
@@ -69,6 +73,7 @@ export class FriendsSheet {
   private refresher: Phaser.Time.TimerEvent | undefined
   private readonly portraits: FriendPortraits
   private readonly quota: GiftQuotaRow
+  private readonly unfriendPaper: UnfriendPaper
   /** The gift units left as last shown: a change (a gift sent, midnight) lays the sheet out again. */
   private shownLeft: number = GIFT.perSenderDay
   /** Where the list's window is on the screen, from the last layout. */
@@ -154,6 +159,11 @@ export class FriendsSheet {
       scene.input.off(Phaser.Input.Events.POINTER_MOVE, this.onDrag, this)
       scene.input.off(Phaser.Input.Events.POINTER_UP, this.endDrag, this)
     })
+    this.unfriendPaper = new UnfriendPaper(
+      scene,
+      (name) => void this.unfriend(name),
+      () => this.play(SOUND.close),
+    )
     this.setContentVisible(false)
   }
 
@@ -168,6 +178,7 @@ export class FriendsSheet {
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
     return (
       gameObject === this.shield ||
+      this.unfriendPaper.owns(gameObject) ||
       this.sheet.owns(gameObject) ||
       this.back.owns(gameObject) ||
       gameObject === this.askButton ||
@@ -224,15 +235,21 @@ export class FriendsSheet {
     this.say(text, iconId)
   }
 
-  /** Scripted checks: the field, and the middle of a person's accept, refuse or gift button. */
+  /** Scripted checks: a plank of the question before a friendship ends. */
+  unfriendPlank(which: 'no' | 'yes'): { x: number; y: number } | null {
+    return this.unfriendPaper.buttonCentre(which)
+  }
+
+  /** Scripted checks: the field, and the middle of one of a person's buttons. */
   get nameField(): TextField | undefined {
     return this.field
   }
 
-  buttonOf(name: string, which: 'accept' | 'refuse' | 'gift'): { x: number; y: number } | null {
+  buttonOf(name: string, which: FriendButton): { x: number; y: number } | null {
     const line = this.lines.get(personKey(name))
     if (!line || !this.isSettled) return null
     if (which === 'gift') return line.giftCentre()
+    if (which === 'unfriend') return line.unfriendCentre()
     return which === 'accept' ? line.acceptCentre() : line.refuseCentre()
   }
 
@@ -246,7 +263,30 @@ export class FriendsSheet {
     this.onGift(name)
   }
 
-  /** The hand on a friend's line (#651): what is left to take on their farm, or why nothing is. */
+  /** The X on a friend's line: a paper over the sheet asks first. */
+  private askUnfriend(name: string): void {
+    if (this.busy || !this.isSettled) return
+    this.play(SOUND.tap)
+    const { x, y, width, height } = this.sheet.frame
+    this.unfriendPaper.ask(name, { x: x + width / 2, y: y + height / 2 })
+  }
+
+  private async unfriend(name: string): Promise<void> {
+    if (this.busy) return
+    this.busy = true
+    try {
+      await this.book.unfriend(name)
+      this.play(SOUND.close)
+      this.say(FRIENDS_TEXT.unfriended(name))
+    } catch (error) {
+      this.refused(refusalText(error))
+      void this.book.refresh()
+    } finally {
+      this.busy = false
+    }
+  }
+
+  /** The thief on a friend's line (#651): what is left to take on their farm, or why nothing is. */
   private explainTheft(name: string): void {
     const line = this.lines.get(personKey(name))?.line
     const steal = line?.kind === 'friend' ? line.steal : undefined
@@ -383,6 +423,7 @@ export class FriendsSheet {
             accept: (name) => void this.answer(name, true),
             refuse: (name) => void this.answer(name, false),
             gift: (name) => this.gift(name),
+            unfriend: (name) => this.askUnfriend(name),
             canGift: () => this.giftsLeft() > 0,
             explainTheft: (name) => this.explainTheft(name),
             moved: () => (this.dirty = true),
@@ -415,6 +456,7 @@ export class FriendsSheet {
 
   private cleared(): void {
     this.endDrag()
+    this.unfriendPaper.hide()
     this.thumb.setVisible(false)
     this.stopWatching?.()
     this.stopWatching = undefined
@@ -514,8 +556,9 @@ export class FriendsSheet {
     this.field?.moveTo(left + width / 2, top + Math.round(FRIENDS_SHEET.fieldHeight / 2), alpha)
     top += FRIENDS_SHEET.fieldHeight + FRIENDS_SHEET.askGap
     const askMiddle = top + Math.round(FRIENDS_SHEET.askHeight / 2)
-    this.askButton.setPosition(Math.round(right - this.askButton.width / 2), askMiddle).setAlpha(alpha)
-    this.askWord.setPosition(this.askButton.x, this.askButton.y).setAlpha(alpha)
+    const askAlpha = friendsAreFull(this.book.list.friends.length) ? alpha * FRIENDS_SHEET.fullAlpha : alpha
+    this.askButton.setPosition(Math.round(right - this.askButton.width / 2), askMiddle).setAlpha(askAlpha)
+    this.askWord.setPosition(this.askButton.x, this.askButton.y).setAlpha(askAlpha)
     top += FRIENDS_SHEET.askHeight
     this.quota.place(left, width, top, alpha)
     top += FRIENDS_SHEET.quota
