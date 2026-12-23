@@ -11,8 +11,10 @@ import {
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
+import { FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
 import { DEPTH } from '../constants/depth'
 import { GATE_TAG } from '../constants/trail'
+import { FARMER_PIN } from '../constants/ui'
 import { GateTag, type TagBox } from './GateTag'
 
 interface PlacedTag {
@@ -53,7 +55,7 @@ export class GateTags {
     this.tags.sort((a, b) => b.tag.anchor.y - a.tag.anchor.y)
   }
 
-  /** Reuse the original anchor. The new paper springs up on the next frame if still in reach. */
+  /** Reuse the original anchor. The new plaque springs up on the next frame if still in reach. */
   replace(gate: TrailGate, closed: boolean): void {
     const placed = this.tags.find((entry) => entry.farm === gate.farm)
     if (!placed) return
@@ -90,6 +92,7 @@ export class GateTags {
     const camera = this.scene.cameras.main
     const margin = GATE_TAG.screenMarginPx / camera.zoom
     this.boxes.length = 0
+    this.boxes.push(this.farmerBox(farmer))
     if (keepClear) {
       const at = camera.getWorldPoint(keepClear.x, keepClear.y)
       const r = keepClear.radius / camera.zoom
@@ -117,6 +120,13 @@ export class GateTags {
     const frame = this.scene.textures.getFrame(PIECES_ATLAS_KEY, mailbox.piece)
     const above = frame ? frame.pivotY * frame.realHeight : 0
     return vec2(foot.x, foot.y - above - GATE_TAG.overMailboxPx)
+  }
+
+  /** The farmer's body: a plaque held at the screen's edge for a gate still out of view must not hide them. */
+  private farmerBox(farmer: Vec2): TagBox {
+    const foot = tileToWorld(farmer.x, farmer.y, vec2())
+    const half = FARMER_PIN.bodyHalfWidth
+    return { left: foot.x - half, right: foot.x + half, top: foot.y - FARMER_HEAD_ABOVE_FOOT, bottom: foot.y }
   }
 
   private distance(placed: PlacedTag, farmer: Vec2): number {

@@ -1,4 +1,5 @@
 import type { Biome } from '../account/biomes'
+import type { CharacterLook } from '../account/characterLook'
 import type { WorldPoint } from '../player/PlayerDoc'
 import { sortByTrailOrder } from './trailRules'
 
@@ -26,6 +27,8 @@ export interface TrailGate {
   world: WorldPoint
   /** A friend playing right now (as of the trail's seat); always false for the player's own and suggested gates. */
   online: boolean
+  /** A friend's look, for their head on the gate's plaque (#639); absent on the player's own and suggested gates. */
+  look?: CharacterLook
 }
 
 /** The answer to `TRAIL_ROUTE`: every gate north to south, the west one first on a tie. */
