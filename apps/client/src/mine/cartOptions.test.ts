@@ -9,8 +9,8 @@ describe('cart bubbles', () => {
     }
   })
 
-  it('greys the next stop while none is reached', () => {
-    expect(cartBubbles([], 6)).toMatchObject([{ stop: 6, empty: true, caption: { text: 'Andar 6' } }])
+  it('is locked while no other stop is reached', () => {
+    expect(cartBubbles([], 6)).toMatchObject([{ stop: 6, empty: true, locked: true }])
     expect(cartBubbles([], undefined)).toEqual([])
   })
 })

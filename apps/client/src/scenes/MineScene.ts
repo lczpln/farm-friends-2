@@ -31,7 +31,14 @@ import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, mineMapKey } from 
 import { SOUND } from '../constants/audio'
 import { FARM_REFRESH_MS } from '../constants/farm'
 import { ACTION_KEYS } from '../constants/input'
-import { ACTION, ACTION_ICONS, MINE_CART_TARGET, MINE_PASSAGE_TARGET, MINE_ROCK_TARGET } from '../constants/interaction'
+import {
+  ACTION,
+  ACTION_ICONS,
+  MINE_CART_TARGET,
+  MINE_PASSAGE_TARGET,
+  MINE_ROCK_TARGET,
+  BUBBLE_LOCKED,
+} from '../constants/interaction'
 import { CART_STAND_TILES, MINE_LIGHT_MINUTE, PASSAGE_BAR, mineFloorName, mineLightOfFloor } from '../constants/mine'
 import { watchMapRoom, type ConnectionWatch } from '../net/watchMapRoom'
 import { RECONNECT_AFTER_MS } from '../constants/net'
@@ -309,6 +316,8 @@ export class MineScene extends Phaser.Scene {
     for (const piece of this.map.pieces) if (wildSheetOf(piece.piece)) this.interactions.removePiece(piece.id)
     this.bubbles = new ActionBubbles(this, {
       onChoose: (choice) => this.onAction(choice),
+      // A locked bubble (the cart with no floor to ride to) answers with the soft no.
+      onRefuse: () => this.audio.play(SOUND.denied, undefined, BUBBLE_LOCKED.deniedVolume),
       topInset: () => this.hud.bottom,
     })
     this.audio = new GameAudio(this)
