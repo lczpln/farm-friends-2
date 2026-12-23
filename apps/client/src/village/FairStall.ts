@@ -5,6 +5,7 @@ import {
   DECORATION_REFUSAL,
   fairPieceOf,
   isStallOpenAt,
+  shopPriceFor,
   VILLAGE_MSG,
   type DecorationResultReply,
   type BuyDecorationRequest,
@@ -22,6 +23,7 @@ import { shopFeedback } from '../farm/shopFeedback'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { BagPoint, BagView } from '../ui/BagPanel'
+import { buyDeal } from '../ui/bag/perkPrice'
 import { levelLock } from '../ui/bag/shopModel'
 import { iconFrame } from '../ui/icons'
 import { PaperTag } from '../ui/PaperTag'
@@ -80,16 +82,22 @@ export class FairStall {
         ]
       },
       descriptionOf: () => DECORATION_TEXT.fair.toUpperCase(),
-      dealOf: () => ({ kind: 'price', unit: offer().reis, qty: 1 }),
+      dealOf: () => buyDeal(store.doc, offer().reis, store.now()),
       actionOf: (entry) => {
         const piece = decorationById(entry.itemId as DecorationId)
-        return buyAction(store.doc, piece.id, piece.reis, piece.nivel, (qty, centre) => {
-          if (
-            !this.pending &&
-            sendIfOpen(room, VILLAGE_MSG.buyFairPiece, { id: piece.id, qty } satisfies BuyDecorationRequest)
-          )
-            this.pending = centre
-        })
+        return buyAction(
+          store.doc,
+          piece.id,
+          shopPriceFor(store.doc, piece.reis, store.now()),
+          piece.nivel,
+          (qty, centre) => {
+            if (
+              !this.pending &&
+              sendIfOpen(room, VILLAGE_MSG.buyFairPiece, { id: piece.id, qty } satisfies BuyDecorationRequest)
+            )
+              this.pending = centre
+          },
+        )
       },
     }
     onRoomMessage<DecorationResultReply>(room, VILLAGE_MSG.fairResult, (reply) => {
@@ -98,7 +106,13 @@ export class FairStall {
       this.pending = undefined
       Object.assign(store.doc, reply.doc)
       if (!reply.refusal && cell && bag.isShowing(this.view))
-        shopFeedback(this.parts, cell, reply.id, decorationById(reply.id).reis * (reply.qty ?? 1), true)
+        shopFeedback(
+          this.parts,
+          cell,
+          reply.id,
+          shopPriceFor(store.doc, decorationById(reply.id).reis, store.now()) * (reply.qty ?? 1),
+          true,
+        )
       store.changed()
       bag.refresh()
       if (!reply.refusal) return

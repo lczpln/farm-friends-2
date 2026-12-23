@@ -1,4 +1,5 @@
 import { FOOTER_TEXT } from '../../constants/ui'
+import type { PerkPrice } from './perkPrice'
 import { formatReis } from '../formatReis'
 
 /**
@@ -10,7 +11,7 @@ import { formatReis } from '../formatReis'
  * - `makes`: `give` units turn into `get` of something else, no réis ("6 DÃO 3 BARRAS", smelting #173).
  */
 export type Deal =
-  | { kind: 'price'; qty: number; unit: number }
+  | { kind: 'price'; qty: number; unit: number; perk?: PerkPrice }
   | { kind: 'locked'; level: number; amount: number }
   | { kind: 'note'; words: string }
   | { kind: 'makes'; give: number; get: number; words: string }

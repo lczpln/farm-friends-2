@@ -1,3 +1,4 @@
+import { buyDeal } from '../ui/bag/perkPrice'
 import { levelLock } from '../ui/bag/shopModel'
 import { seedHint, SHOP_TEXT } from '../constants/shop'
 import {
@@ -6,6 +7,7 @@ import {
   CROPS,
   FARM_COMMAND,
   FARM_REFUSAL,
+  seedPriceFor,
   type CommandOutcome,
   type FarmCommand,
 } from '@ff2/shared'
@@ -64,7 +66,7 @@ export class SeedCrate {
         return buyAction(
           this.store.doc,
           crop.seedId,
-          crop.seedPrice,
+          seedPriceFor(this.store.doc, crop.seedId, this.store.now()),
           crop.unlockLevel,
           (qty, centre) => this.buy(entry, qty, centre),
           this.left(entry),
@@ -111,7 +113,7 @@ export class SeedCrate {
   /** One seed at its price, or "sold out" for a seed of the day at 0. */
   private dealOf(entry: BagEntry): Deal {
     if (this.left(entry) <= 0) return { kind: 'note', words: FOOTER_TEXT.soldOut }
-    return { kind: 'price', qty: 1, unit: cropOfSeed(entry.itemId)?.seedPrice ?? 0 }
+    return buyDeal(this.store.doc, cropOfSeed(entry.itemId)?.seedPrice ?? 0, this.store.now())
   }
 
   /** Units left of a seed of the day; the basic seeds have no limit. */
@@ -128,7 +130,7 @@ export class SeedCrate {
       toast.show(SEED_CRATE_TEXT.soldOut, BAG_TAB_ICON.seedCrate)
       return
     }
-    const cost = crop.seedPrice * qty
+    const cost = seedPriceFor(this.store.doc, crop.seedId, this.store.now()) * qty
     const have = this.store.doc.wallet.reis
     if (have < cost) {
       this.notEnoughMoney(cost - have)
@@ -157,7 +159,13 @@ export class SeedCrate {
     this.pending.delete(command.seedId)
     const crop = cropOfSeed(command.seedId)
     if (cell && crop && this.parts.bag.isShowing(this.view))
-      shopFeedback(this.parts, cell, command.seedId, command.qty * crop.seedPrice, true)
+      shopFeedback(
+        this.parts,
+        cell,
+        command.seedId,
+        command.qty * seedPriceFor(this.store.doc, crop.seedId, this.store.now()),
+        true,
+      )
   }
 
   /** The server said no (the stock ran out meanwhile, a new day's draw): the sheet shows the truth again. */

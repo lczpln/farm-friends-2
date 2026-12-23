@@ -151,6 +151,7 @@ import {
   JOB_HELP_MINUTES,
   FARM_REFUSAL,
   PLACE_REFUSAL,
+  REPUTATION_POINTS,
   type BuildHelp,
   SOCIAL_MSG,
   type FriendList,
@@ -285,6 +286,7 @@ beforeAll(async () => {
       return routeFlags.allowVisits
     },
     allowDevStart: true,
+    now: () => Date.now() + clockShiftMs,
     mineArrival: maps.mine.spawns.get(MAP_SPAWN.mineFromVillage)!,
   })
   registerVillageRoomRoute(app, { auth, accounts, store, rooms })
@@ -1165,6 +1167,9 @@ describe('farm room', () => {
           readyAt: readyAt - JOB_HELP_MINUTES * MINUTE_MS,
         })
         expect(await help()).toEqual({ refusal: FARM_REFUSAL.alreadyHelped })
+        // Only the help that counted moves the helper's reputation (#646); the owner's stays.
+        expect(store.getPlayer(helper.id)!.reputation).toBe(REPUTATION_POINTS.buildHelp)
+        expect(doc.reputation).toBe(0)
         clockShiftMs += 2 * HOUR_MS
         expect(await help()).toEqual({ refusal: FARM_REFUSAL.workClosed })
         await visit.leave()
@@ -3229,6 +3234,7 @@ describe('village rooms', () => {
         x: entrance.x,
         y: entrance.y,
         caught: false,
+        thefts: 1,
         earlier: [{ itemId: 'rabanete', qty: 1, quality: 2 }],
         last: { itemId: 'cenoura', qty: 1, quality: 3, u: 1, v: 1, reported: false },
       }
@@ -3276,6 +3282,7 @@ describe('village rooms', () => {
         x: entrance.x,
         y: entrance.y,
         caught: false,
+        thefts: 1,
         earlier: [{ itemId: 'rabanete', qty: 1, quality: 3 }],
         last: { itemId: 'rabanete', qty: 1, quality: 3, u: 1, v: 1, reported: false },
       }
@@ -3283,6 +3290,7 @@ describe('village rooms', () => {
       expect(await trips.next()).toEqual({ door: 'porteira', mapId: null })
       expect(countOf(visitor.inventory, 'rabanete', 3)).toBe(0)
       expect(visitor.steal.visit?.last?.qty).toBe(1)
+      expect(visitor.reputation).toBe(0)
       // Walked back to the gate (steps at walking pace), the door takes them back to the trail, in front of this
       // farm's gate (#337), not to the village.
       const gate = gateOf(world.map)
@@ -3296,6 +3304,8 @@ describe('village rooms', () => {
       await visit.leave()
       expect(countOf(visitor.inventory, 'rabanete', 3)).toBe(2)
       expect(visitor.steal.visit).toBeUndefined()
+      // The theft is charged at the gate (#646).
+      expect(visitor.reputation).toBe(REPUTATION_POINTS.theft)
       expect(store.getPlayer(guest.id)!.location).toEqual({
         mapId: MAP_ID.trail,
         x: 0,
@@ -3513,6 +3523,8 @@ describe('friends', () => {
         (await post(FRIEND_ROUTES.gift, sender.cookie, { name: 'Irene', itemId: 'tomate', quality: 1, qty: 2 })).status,
       ).toBe(200)
     }
+    // Two gifts to the same friend on one day count once (#646).
+    expect(store.getPlayer(sender.id)!.reputation).toBe(REPUTATION_POINTS.gift)
     expect(doc.gifts.waiting.map((g) => g.toldAt)).toEqual([null, null])
     const mailbox = world.map.pieces.find((piece) => piece.piece === FARM_PIECE.mailbox)!
     doc.location = { mapId: 'farm', x: mailbox.position.x + 1, y: mailbox.position.y + 1 }

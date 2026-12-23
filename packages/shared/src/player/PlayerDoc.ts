@@ -22,7 +22,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 34
+export const PLAYER_DOC_VERSION = 35
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -45,8 +45,10 @@ export interface PlayerDoc {
   energy: EnergyState
   /** Eating is capped: no food restores energy before this time (design 6g, decided). */
   satisfiedUntil: EpochMs
-  /** REPUTATION_MIN (Malandro) to REPUTATION_MAX (Bom Vizinho). */
+  /** REPUTATION_MIN (Malandro) to REPUTATION_MAX (Gente Boa) as of `reputationDay`; read it with `reputationOf`. */
   reputation: number
+  /** The Brasília day (`brazilDay`) `reputation` was last written (version 35, #646): the drift counts from it. */
+  reputationDay: number
   /** The Bolsa: at most `INVENTORY.bagSlots` slots of up to `INVENTORY.stackMax` units (#410, inventory/bag.ts). */
   inventory: ItemStack[]
   /** The Baú beside the farmhouse door (version 21, #410): the Bolsa's rules, `INVENTORY.chestSlots` slots. */
@@ -173,6 +175,8 @@ export interface WaitingGift {
 export interface GiftLedger {
   waiting: WaitingGift[]
   sentToday: DailyCount
+  /** Friends whose gift already gave reputation on that Brasília day (version 35, #646). */
+  creditedToday: { day: number; ids: PlayerId[] }
 }
 
 /** The player's orders of one board day (#194, village/orders.ts). */
@@ -500,6 +504,8 @@ export interface TheftVisit {
   x: number
   y: number
   caught: boolean
+  /** Thefts of this visit nobody recovered (version 35, #646): each costs reputation once the thief leaves. */
+  thefts: number
   /** Earlier units stay out of inventory until the server ends this visit. */
   earlier?: ItemStack[]
   /** Only this unit is still recoverable by the owner. */

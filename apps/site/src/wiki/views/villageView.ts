@@ -9,6 +9,8 @@ const joined = (values: readonly string[]): string => values.join(', ')
 
 export function villageSection(): HTMLElement {
   const facts = villageFacts
+  const { reputation } = facts
+  const { points } = reputation
   const seeds = joined(starterSeeds().map((seed) => `${seed.name} (${number(seed.qty)})`))
   const goals = facts.goals.map((goal) => VILLAGE.goal(VILLAGE.goalName[goal.id] ?? goal.id, reis(goal.reis)))
   const people = npcRows().map((npc) => [npc.name, VILLAGE.who[npc.id] ?? ''])
@@ -43,6 +45,16 @@ export function villageSection(): HTMLElement {
         VILLAGE.theft(facts.theft.takeSeconds),
         VILLAGE.theftLimits(facts.theft),
         VILLAGE.gifts(facts.giftsPerDay),
+      ]),
+      heading3(VILLAGE.reputationTitle, 'coracao'),
+      bullets([
+        VILLAGE.reputation(reputation.max),
+        VILLAGE.reputationGood(points.gift, points.forestPlanted, points.buildHelp, points.villageOrder),
+        VILLAGE.reputationBad(-points.theft, -points.forestFelled),
+        VILLAGE.reputationDrift(reputation.drift.slowest, reputation.drift.fastest),
+        VILLAGE.reputationTitles(reputation.title.side, reputation.title.top),
+        VILLAGE.goodPerks(percent(reputation.shopDiscount), percent(reputation.orderBonus)),
+        VILLAGE.badPerks(facts.theft.takeSeconds, reputation.theftSeconds, percent(reputation.stallRatio)),
       ]),
     ),
     paper(

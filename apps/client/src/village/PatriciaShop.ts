@@ -8,6 +8,7 @@ import {
   FARM_REFUSAL,
   ANIMAL_SOLD_LINE,
   VILLAGE_MSG,
+  shopPriceFor,
 } from '@ff2/shared'
 import { CharacterSheets } from '../entities/characterSheets'
 import { SOUND } from '../constants/audio'
@@ -16,6 +17,7 @@ import { SHOP_TEXT } from '../constants/shop'
 import { STALL_TEXT } from '../constants/village'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
+import { buyDeal } from '../ui/bag/perkPrice'
 import { levelLock } from '../ui/bag/shopModel'
 import { formatReis } from '../ui/formatReis'
 import type { BagView } from '../ui/BagPanel'
@@ -74,10 +76,10 @@ export class PatriciaShop {
           }),
         ),
       nameOf: ({ itemId }) => DISPLAY[itemId as AnimalKind].name,
-      dealOf: ({ itemId }) => ({ kind: 'price', qty: 1, unit: ANIMAL_OFFERS[itemId as AnimalKind].price }),
+      dealOf: ({ itemId }) => buyDeal(store.doc, ANIMAL_OFFERS[itemId as AnimalKind].price, store.now()),
       actionOf: ({ itemId }) => {
         const kind = itemId as AnimalKind
-        const refusal = checkAnimalPurchase(store.doc, kind)
+        const refusal = checkAnimalPurchase(store.doc, kind, store.now())
         if (refusal) {
           return {
             label: this.refusalText(refusal, kind),
@@ -129,6 +131,11 @@ export class PatriciaShop {
     this.parts.bag.open([this.view])
   }
 
+  private priceOf(kind: AnimalKind): number {
+    const { store } = this.parts
+    return shopPriceFor(store.doc, ANIMAL_OFFERS[kind].price, store.now())
+  }
+
   private refusalText(refusal: AnimalRefusal, kind: AnimalKind): string {
     switch (refusal) {
       case FARM_REFUSAL.locked:
@@ -142,7 +149,7 @@ export class PatriciaShop {
       case FARM_REFUSAL.stallClosed:
         return STALL_TEXT.closed
       case FARM_REFUSAL.notEnoughMoney:
-        return SHOP_TEXT.missing(formatReis(ANIMAL_OFFERS[kind].price - this.parts.store.doc.wallet.reis))
+        return SHOP_TEXT.missing(formatReis(this.priceOf(kind) - this.parts.store.doc.wallet.reis))
     }
   }
 
@@ -169,7 +176,7 @@ export class PatriciaShop {
       return
     }
     bag.close()
-    showShopPayment(scene, ANIMAL_OFFERS[kind].price, hud.coinCentre().x)
+    showShopPayment(scene, this.priceOf(kind), hud.coinCentre().x)
     hud.pulseCoin()
     audio.play(SOUND.buy)
     this.talk.say('patricia', ANIMAL_SOLD_LINE[kind])

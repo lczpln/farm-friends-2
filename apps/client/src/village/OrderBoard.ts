@@ -3,6 +3,7 @@ import {
   checkDeliverOrder,
   ORDER_LINES,
   ORDER_REFUSAL,
+  orderPayFor,
   ORDER_NOTES,
   VILLAGE_MSG,
   isOrderNpc,
@@ -66,7 +67,12 @@ export class OrderBoard {
 
   constructor(private readonly parts: OrderBoardParts) {
     this.flying = new FlyingIcons(parts.scene, UI_DEPTH + ORDERS_LOOK.depth + 3)
-    this.paper = new OrderPaper(parts.scene, new FriendPortraits(parts.scene), (index) => this.choose(index))
+    this.paper = new OrderPaper(
+      parts.scene,
+      new FriendPortraits(parts.scene),
+      (index) => this.choose(index),
+      (order) => orderPayFor(parts.store.doc, order.pay, parts.store.now()),
+    )
     onRoomMessage<OrdersReply>(parts.room, VILLAGE_MSG.orders, (reply) => this.onOrders(reply))
   }
 

@@ -10,7 +10,7 @@ import { albumLines, toolLines } from './profileData'
 import { ProfileList } from './ProfileList'
 
 import { SOUND, type SoundGroup } from '../../constants/audio'
-import { MENU_SCENE } from '../../constants/entryArt'
+import { CARPENTRY_SCENE, MENU_SCENE } from '../../constants/entryArt'
 import { MENU, MENU_ICON, MENU_LAYER, MENU_TEXT } from '../../constants/hud'
 import { LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { withLevel } from '../../audio/soundSettings'
@@ -18,7 +18,7 @@ import { SoundPrefs } from '../../state/SoundPrefs'
 import { WoodSheet } from '../kit/WoodSheet'
 import { addScreenText } from '../paperSlice'
 import { ProfileRow } from './ProfileRow'
-import { PlayerCard, type PlayerCardInfo } from './PlayerCard'
+import { PLAYER_CARD_HEIGHT, PlayerCard, type PlayerCardInfo } from './PlayerCard'
 import { SoundButton } from './SoundButton'
 import { VolumeRow } from './VolumeRow'
 import { MIC_LIGHT, MIC_LIGHT_OFF, MIC_OPEN } from '../../constants/micPictures'
@@ -87,8 +87,8 @@ export class GameMenu {
     this.prefs = SoundPrefs.of(scene.game)
     this.sheet = new WoodSheet(scene, {
       layers: MENU_LAYER,
-      frameKey: MENU_SCENE.frame,
-      paperKey: MENU_SCENE.paper,
+      frameKey: CARPENTRY_SCENE.frame,
+      paperKey: CARPENTRY_SCENE.paper,
       border: MENU.border,
       from: 'above',
       dimAlpha: MENU.dimAlpha,
@@ -104,7 +104,6 @@ export class GameMenu {
       .setOrigin(0.5, 1)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + MENU_LAYER.strap)
-    this.card = new PlayerCard(scene)
     this.friends = new ProfileRow(scene, () => {
       this.play(SOUND.tap)
       onFriends()
@@ -118,6 +117,7 @@ export class GameMenu {
       new ProfileRow(scene, () => this.visit('settings'), 'perfil-ajustes', 'Configurações'),
     ]
     const width = this.sheet.frame.width - 2 * (MENU.border + MENU.padding)
+    this.card = new PlayerCard(scene, width)
     // A line between each row and the next.
     this.rules = this.links.slice(1).map(() =>
       scene.add
@@ -128,7 +128,7 @@ export class GameMenu {
     )
     this.back = new WoodButton(scene, FRIENDS_ICON.back, UI_DEPTH + MENU_LAYER.close, () => this.visit('profile'))
     this.title = addScreenText(scene, LABEL_FONT_KEY).setDepth(UI_DEPTH + MENU_LAYER.content)
-    this.list = new ProfileList(scene)
+    this.list = new ProfileList(scene, width)
     this.logoutText = addScreenText(scene, HUD_FONT_KEY, 'Sair da conta').setOrigin(0.5)
     const half = width / 2
     const plate = scene.add.graphics()
@@ -224,6 +224,13 @@ export class GameMenu {
   /** Friend requests waiting for an answer: the Amigos row's red count. */
   setFriendRequests(waiting: number): void {
     this.friends.setCount(waiting)
+  }
+
+  /** The score moved while the Profile is on screen. */
+  refresh(): void {
+    if (!this.isOpen || this.page !== 'profile') return
+    this.card.show(this.info())
+    this.sheet.layout()
   }
 
   /** The friends sheet or the wiki takes the menu's place: the menu slides out to the left, quietly. */
@@ -345,7 +352,7 @@ export class GameMenu {
     const bottom = y + this.sheet.frame.height - MENU.border - MENU.padding
     if (this.page === 'profile') {
       this.card.layout(left, top, alpha)
-      top += MENU.card.height + MENU.sectionGap
+      top += PLAYER_CARD_HEIGHT + MENU.sectionGap
       const step = Math.floor((bottom - top) / this.links.length)
       for (const [i, row] of this.links.entries()) {
         row.setTopLeft(left, top, right, alpha)
