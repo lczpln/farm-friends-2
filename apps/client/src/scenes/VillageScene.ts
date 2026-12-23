@@ -399,6 +399,7 @@ export class VillageScene extends Phaser.Scene {
       },
       gift: (name) => this.gifts.start(name),
     })
+    this.hud.updateTheftNews(this.store.now())
     this.bag = new BagPanel(
       this,
       [
@@ -506,6 +507,7 @@ export class VillageScene extends Phaser.Scene {
       callback: () => {
         const now = this.store.now()
         this.hud.updateEnergy(now)
+        this.hud.updateTheftNews(now)
         this.carpentry.refresh(now)
       },
     })

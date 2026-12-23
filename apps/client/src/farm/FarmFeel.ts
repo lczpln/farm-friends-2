@@ -62,6 +62,7 @@ export class FarmFeel {
       this.parts.audio.play(SOUND.denied)
       this.parts.hud.refuseEnergy()
     })
+    feedback.on('theftRefused', () => this.parts.hud.refuseTheft())
     feedback.on('paid', (event) => this.paid(event))
     feedback.on('bagFull', (event) => this.bagFull(event))
     feedback.on('toolMissing', (event) => this.toolMissing(event))

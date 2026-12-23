@@ -1,3 +1,4 @@
+import type { TheftOutlook } from './theft'
 import type { CharacterLook } from '../account/characterLook'
 
 /**
@@ -34,6 +35,8 @@ export interface Friend extends FriendEntry {
   farm: string
   online: boolean
   look: CharacterLook
+  /** What the asker could still take from this farm today (#651), when the server knows both. */
+  steal?: TheftOutlook
 }
 
 export interface FriendList {
