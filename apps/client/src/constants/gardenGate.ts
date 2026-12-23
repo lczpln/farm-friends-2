@@ -21,7 +21,7 @@ export const GARDEN_GATE = {
   /** 1400 ms: the sign hops, the gate creaks. */
   signHopAtMs: 1400,
   signHop: { height: atDensity(4), ms: 200 },
-  /** The boards start; the longest side (seven jumps) lands by 2110 ms, before the strip lights up. */
+  /** The boards start; the last one landing closes the corner, lights the new strip and brings the title. */
   boardsAtMs: 1420,
   /** Once the coins are in, the view glides to the side that grows, so its boards are seen jumping. */
   lookAtMs: 1000,
@@ -41,27 +41,22 @@ export const GARDEN_GATE = {
     shakeMs: 60,
     shakeIntensity: 0.002,
   },
-  /** The new corner runs grow out of the ground as the last board lands, with a small tick a little lower. */
+  /** The new corner runs grow while the last board falls and close as it lands, with a tick a little lower. */
   growMs: 180,
   growTickSemitones: -5,
-  /** 2200 to 2450 ms: the new strip of grass flashes light and sparkles pop over it. */
-  flashAtMs: 2200,
-  flashMs: 250,
+  /** The new strip of grass flashes light once and sparkles pop over it. */
+  flashMs: 360,
   flashAlpha: 0.5,
   flashColour: 0xffffff,
   sparkles: 6,
   sparkleIcon: 'estrela-selo',
   sparkleRise: atDensity(10),
   sparkleMs: 500,
-  /** 2450 ms: "Horta maior!" and the plots count, in the level-up title face; the new cells blink. */
-  titleAtMs: 2450,
-  titleHoldMs: 1100,
+  /** With the flash, "Horta maior!" and the plots count, centred on the screen at this share of its height. */
+  titleHoldMs: 1300,
   titleScale: 2,
   titleGap: atDensity(4),
-  outlineBlinks: 3,
-  outlineBlinkMs: 180,
-  /** 3550 ms: the show ends; the next step shows when the sign is tapped. */
-  endAtMs: 3550,
+  titleAtHeight: 0.27,
   /** A new Nível opened the next step (#140): the sign nods with the bubbles' sound, a little higher. */
   opened: { semitones: 3 },
   /** A tap during the show hurries it: everything reaches its end in this long. */

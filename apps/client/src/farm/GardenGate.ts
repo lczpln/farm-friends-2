@@ -25,12 +25,13 @@ import {
 import Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
+import { CAMERA_RECENTRE_MS } from '../constants/camera'
 import { DEPTH } from '../constants/depth'
 import { EFFECT } from '../constants/effects'
 import { HUD_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import { FENCE_HOP, GARDEN_GATE, GARDEN_GATE_TEXT } from '../constants/gardenGate'
 import { TAP_OUTLINE } from '../constants/interaction'
-import { COIN_ICON, FEEL, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
+import { COIN_ICON, FEEL, UI_DEPTH } from '../constants/ui'
 import type { Player } from '../entities/Player'
 import type { BubbleCaption } from '../interaction/Interactable'
 import type { PlayerStore } from '../state/PlayerStore'
@@ -86,7 +87,11 @@ export interface GardenGateParts {
     /** The view glides to a world point, and back to the farmer. */
     lookAt: (x: number, y: number, ms: number) => void
     recentre: () => void
+    /** Whether the view goes where it was sent; false once the player dragged it away. */
+    viewFollows: () => boolean
   }
+  /** Whether the finger just lifted dragged the view: it is no tap. */
+  panned: () => boolean
 }
 
 /** How far in front of the sign the farmer stands to pay (tiles). */
@@ -117,6 +122,8 @@ export class GardenGate {
    * reaches the sign (levelOpened), so the price never shows before the show says the garden can grow.
    */
   private faceLevel: number
+  /** The show took the view to the growing side, until it is back on the farmer. */
+  private viewSent = false
   /** A level-up opened the next step; the sign answers once it is in view (#140). */
   private popPending = false
 
@@ -140,8 +147,11 @@ export class GardenGate {
       .setScrollFactor(0)
       .setDepth(UI_DEPTH)
       .setInteractive()
-      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.hurry())
+      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+        if (!parts.panned()) this.hurry()
+      })
     this.catcher.disableInteractive()
+    scene.input.keyboard?.on(Phaser.Input.Keyboard.Events.ANY_KEY_DOWN, this.hurry, this)
     if (parts.owner) {
       parts.owner.store.onChange(() => this.follow())
       this.beckonTimer = scene.time.addEvent({
@@ -179,6 +189,11 @@ export class GardenGate {
   /** The farmer may not walk while the fence moves over them. */
   get busy(): boolean {
     return this.showing !== null
+  }
+
+  /** The show holds the view away from the farmer: nobody is lost, so the farmer's pin stays away. */
+  get guidesView(): boolean {
+    return this.viewSent && (this.parts.owner?.viewFollows() ?? false)
   }
 
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
@@ -368,6 +383,8 @@ export class GardenGate {
   private playPaid(from: GardenSize, to: GardenSize, step: GardenStep): void {
     const owner = this.parts.owner!
     const { scene, audio } = this.parts
+    // The coins land on a sign in view; from here only a drag by the player stops the view.
+    owner.recentre()
     // 520 ms: coins arc from the Bolsa to the sign, the réis count down.
     this.at(GARDEN_GATE.coinsAtMs, () => {
       const signOnScreen = () => this.parts.space.toScreen(this.fence.sign)
@@ -386,6 +403,8 @@ export class GardenGate {
     })
     this.at(GARDEN_GATE.lookAtMs, () => {
       const side = movingSideMiddle(this.parts.origin, from, to)
+      if (!owner.viewFollows()) return
+      this.viewSent = true
       owner.lookAt(side.x, side.y, GARDEN_GATE.lookMs)
     })
     // 1400 ms: the sign hops and the gate creaks.
@@ -402,14 +421,9 @@ export class GardenGate {
     if (!this.showing) this.startShow(to)
     const aim = fenceHop(this.parts.origin, from, to, this.parts.player.position)
     this.fence.grow(to, boardsAtMs, () => {
-      const flashAt = GARDEN_GATE.flashAtMs - GARDEN_GATE.boardsAtMs
-      this.at(flashAt, () => this.lightStrip(from, to))
-      if (step) {
-        this.at(GARDEN_GATE.titleAtMs - GARDEN_GATE.boardsAtMs, () => this.title(step, from, to))
-        this.at(GARDEN_GATE.endAtMs - GARDEN_GATE.boardsAtMs, () => this.finish())
-      } else {
-        this.at(flashAt + GARDEN_GATE.flashMs, () => this.finish())
-      }
+      this.lightStrip(from, to)
+      if (step) this.title(step)
+      this.at(step ? GARDEN_GATE.titleHoldMs : GARDEN_GATE.flashMs, () => this.finish())
     })
     // The fence already blocks where it goes, as on the server: both land the farmer on the same free spot.
     const landing = aim && clearFenceLanding(this.parts.origin, to, aim, this.parts.collision())
@@ -435,7 +449,12 @@ export class GardenGate {
     this.showing = null
     this.catcher.disableInteractive()
     if (to) this.fence.showAt(to)
-    this.parts.owner?.recentre()
+    // A player who dragged the view keeps it where they put it.
+    if (this.guidesView) this.parts.owner!.recentre()
+    this.parts.scene.time.delayedCall(
+      CAMERA_RECENTRE_MS,
+      () => (this.viewSent = this.showing !== null && this.viewSent),
+    )
   }
 
   private hurry(): void {
@@ -521,49 +540,28 @@ export class GardenGate {
     }
   }
 
-  /** "Horta maior!" and the plots count over the garden; the new cells' outlines blink. */
-  private title(step: GardenStep, from: GardenSize, to: GardenSize): void {
-    const { scene, origin, audio } = this.parts
+  /** "Horta maior!" and the plots count, whole on the screen wherever the garden lies. */
+  private title(step: GardenStep): void {
+    const { scene, audio } = this.parts
     audio.play(SOUND.xpIn)
-    const middle = tileToWorld(origin.u + (to.cols + 2) / 2, origin.v + (to.rows + 2) / 2, vec2())
-    const title = scene.add
-      .bitmapText(Math.round(middle.x), Math.round(middle.y), HUD_FONT_KEY, GARDEN_GATE_TEXT.bigger)
-      .setOrigin(0.5, 1)
-      .setScale(0)
-      .setDepth(DEPTH.bubbles)
-    const plots = scene.add
-      .bitmapText(
-        Math.round(middle.x),
-        Math.round(middle.y) + GARDEN_GATE.titleGap,
-        LABEL_FONT_KEY,
-        GARDEN_GATE_TEXT.plots(step.plots),
-      )
-      .setOrigin(0.5, 0)
-      .setScale(0)
-      .setDepth(DEPTH.bubbles)
-    this.showObjects.push(title, plots)
-    scene.tweens.add({
-      targets: [title],
-      scale: GARDEN_GATE.titleScale,
-      duration: FEEL.popMs * 2,
-      ease: 'Back.easeOut',
-    })
-    scene.tweens.add({ targets: [plots], scale: 1, duration: FEEL.popMs * 2, ease: 'Back.easeOut' })
-    for (const cell of newCells(origin, from, to)) {
-      const at = tileToWorld(cell.u + 0.5, cell.v + 0.5, vec2())
-      const outline = scene.add.image(at.x, at.y, TAP_OUTLINE.cellKey).setDepth(DEPTH.groundMarkers).setAlpha(0)
-      this.showObjects.push(outline)
-      scene.tweens.add({
-        targets: outline,
-        alpha: 1,
-        duration: GARDEN_GATE.outlineBlinkMs / 2,
-        yoyo: true,
-        repeat: GARDEN_GATE.outlineBlinks - 1,
-      })
+    const x = Math.round(scene.scale.width / 2)
+    const y = Math.round(scene.scale.height * GARDEN_GATE.titleAtHeight)
+    const line = (text: string, lineY: number, originY: number, scale: number) => {
+      const label = scene.add
+        .bitmapText(x, lineY, HUD_FONT_KEY, text)
+        .setOrigin(0.5, originY)
+        .setScrollFactor(0)
+        .setScale(0)
+        .setDepth(UI_DEPTH)
+      this.showObjects.push(label)
+      scene.tweens.add({ targets: label, scale, duration: FEEL.popMs * 2, ease: 'Back.easeOut' })
     }
+    line(GARDEN_GATE_TEXT.bigger, y, 1, GARDEN_GATE.titleScale)
+    line(GARDEN_GATE_TEXT.plots(step.plots), y + GARDEN_GATE.titleGap, 0, 1)
   }
 
   private destroy(): void {
+    this.parts.scene.input.keyboard?.off(Phaser.Input.Keyboard.Events.ANY_KEY_DOWN, this.hurry, this)
     this.beckonTimer?.remove(false)
     for (const timer of this.timers) timer.remove(false)
     this.timers.length = 0

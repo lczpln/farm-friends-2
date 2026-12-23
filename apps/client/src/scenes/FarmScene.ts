@@ -793,6 +793,7 @@ export class FarmScene extends Phaser.Scene {
       touch: () => this.touch,
       fishing: () => this.fishing,
       blocked: () => this.playBlocked,
+      viewFree: () => this.gardenGate?.busy ?? false,
       canZoom: () =>
         (!this.playBlocked || !!this.mover?.active) &&
         !this.interior?.inside &&
@@ -1278,6 +1279,7 @@ export class FarmScene extends Phaser.Scene {
       source,
       reblock: () => this.clearing.reblockGround(),
       collision: () => this.map.collision,
+      panned: () => this.pan.consumedGesture,
       tappable: {
         add: (piece, image) => this.interactions.addPiece(piece, image, GARDEN_SIGN_TARGET, session.canWork),
         moved: (pieceId, foot) => this.interactions.moveFoot(pieceId, foot),
@@ -1294,6 +1296,7 @@ export class FarmScene extends Phaser.Scene {
             walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
             lookAt: (x, y, ms) => this.walker.lookAt(x, y, ms),
             recentre: () => this.walker.recentre(),
+            viewFollows: () => this.walker.viewFollows,
           }
         : undefined,
     })
@@ -1473,7 +1476,7 @@ export class FarmScene extends Phaser.Scene {
     this.fishing?.update(deltaMs, paused)
     this.walker.update(deltaMs, paused || !!this.interior?.resting)
     this.interior?.update()
-    this.farmerPin.update(this.time.now)
+    this.farmerPin.update(this.time.now, this.gardenGate?.guidesView)
     if (!this.interior?.busy)
       this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update(performance.now(), this.mover?.building, this.interior?.visitorView)

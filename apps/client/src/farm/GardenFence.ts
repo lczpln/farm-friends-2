@@ -99,9 +99,10 @@ export class GardenFence {
 
   /**
    * The garden grew from the size shown to `to`: `startMs` from now the moving side's runs jump out one after
-   * another, then the new corner runs grow. The footprints change at once (the rules already moved them).
+   * another, and the new corner runs close with the last landing, when `closed` runs. The footprints change at once
+   * (the rules already moved them).
    */
-  grow(to: GardenSize, startMs: number, boardsStarted: () => void): void {
+  grow(to: GardenSize, startMs: number, closed: () => void): void {
     this.finishMotion()
     this.size = to
     const next = gardenFencePieces(this.origin, to)
@@ -114,13 +115,14 @@ export class GardenFence {
     this.shown.get('sign')!.piece = sign
     const boards = moving.filter((piece) => piece !== sign).sort((a, b) => a.u + a.v - (b.u + b.v))
     const startBoards = () => {
-      boardsStarted()
       boards.forEach((piece, i) => this.later(i * GARDEN_GATE.boardEveryMs, () => this.jump(piece, i)))
-      // The corner closes as the last board comes down.
       const { crouchMs, flyMs } = GARDEN_GATE.board
-      const growAt = (boards.length - 1) * GARDEN_GATE.boardEveryMs + crouchMs + flyMs
-      for (const piece of fresh) this.later(growAt, () => this.sprout(piece))
-      if (fresh.length > 0) this.later(growAt, () => this.hooks.grew())
+      const landAt = (boards.length - 1) * GARDEN_GATE.boardEveryMs + crouchMs + flyMs
+      for (const piece of fresh) this.later(landAt - GARDEN_GATE.growMs, () => this.sprout(piece))
+      this.later(landAt, () => {
+        if (fresh.length > 0) this.hooks.grew()
+        closed()
+      })
     }
     // The new front line crosses the sign: it leads the wave, so it is in the air before the first run follows.
     if (moving.includes(sign)) {
