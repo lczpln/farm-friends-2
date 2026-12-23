@@ -185,6 +185,15 @@ Prototype (one simulated year, deforestation slider, instrument readings per day
   (the serra is a low hill) and dew most nights. Trees (`weatherTrees.test.ts`, from the physics only): the Morro cut
   to 0.03 cover costs every biome 3 to 20 % of its yearly rain and rain hours, no trees anywhere costs 15 to 45 % of
   the rain hours, and campo farm cover 0.6 gives the campo more rain than 0.15.
+- **How the rain comes over the year** (#403, same 5 seeds; no weather constant changed). A rain is every hour of
+  0.1 mm or more with gaps of up to 1 h; it is a front's when a front stood over at least half of its wet hours. Summer
+  heat storms last 3 to 5 h (median per biome) and 63 to 70 % start between 12 h and 20 h; front rains last 14 to 15 h
+  (median); a summer rain takes from 1 h to over 12 h. Winter rains of 6 h or more come with a front in 81 % (serra)
+  to 99 % (campo) of cases. A rainy summer day brings 9.4 mm in the campo, 10.3 in the rio and 13 in the mata. Over
+  the year no plot dries before 24 h or stays wet past 36 h after its last fill, and every rain waters every plot.
+  **Owner, 2026-12-23: keep the sky as it is**, so the checks hold what it does: storm days a month in summer serra 19.5,
+  campo 12.9, rio 13.9, mata 12.3 (all weak, never over 4 mm/h), in winter serra 1.8 and under 1 elsewhere; fog lasts
+  the night (at least 95 % of it between 18 h and 7 h): serra 7 h a night, mata 4.3, rio 3.4, campo 2.
 - Trees regrow by themselves after cutting (decided; details with soil).
 - A dry plot **pauses** growth instead of killing the crop (decided). *Proposed:* a late repair (well channel /
   bica) waters a group of plots by itself.
