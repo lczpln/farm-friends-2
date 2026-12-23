@@ -32,7 +32,7 @@ export class TrailGateWatch {
       if (gate.kind === TRAIL_GATE_KIND.own) continue
       const friend = byFarm.get(gate.farm)
       if (friend && friend.name === gate.owner) {
-        this.apply(gate, { ...gate, kind: TRAIL_GATE_KIND.friend, online: friend.online })
+        this.apply(gate, { ...gate, kind: TRAIL_GATE_KIND.friend, online: friend.online, look: friend.look })
       } else if (gate.kind === TRAIL_GATE_KIND.suggested && friends.length >= SUGGESTION_FRIENDS_BELOW) {
         this.apply(gate, undefined)
       }
@@ -78,6 +78,7 @@ export class TrailGateWatch {
     if (latest) {
       gate.kind = latest.kind
       gate.online = latest.online
+      gate.look = latest.look
       this.closed.delete(gate.farm)
     } else {
       this.closed.add(gate.farm)

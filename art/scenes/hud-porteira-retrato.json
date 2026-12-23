@@ -1,0 +1,20 @@
+{
+ "id": "hud-porteira-retrato",
+ "label": "HUD: medalhão do retrato na placa da porteira",
+ "mode": "screen",
+ "size": [
+  96,
+  96
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "Bolha",
+  "values": {
+   "color": "@madeira+1"
+  }
+ },
+ "items": []
+}
