@@ -129,7 +129,8 @@ export const SPEECH_DOTS = {
 
 /**
  * On a screen wider than the backdrop's picture, its sky and ground go on to both sides, mirrored, with only these wild
- * pieces on them (no second house or fence), none this close to the picture's edge, where a mirrored pair would show.
+ * pieces on them (no second house or fence), none this close to the picture's edge (a mirrored pair would show) or
+ * to the screen's (it would be cut).
  */
 export const BACKDROP_SIDES = {
   pieces: /^(arvore|pinheiro|arbusto|capim|tufo|flor|mato)/,

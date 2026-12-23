@@ -1,7 +1,7 @@
 import type Phaser from 'phaser'
 import type { CharacterDraft, DraftRow } from '../../../character/CharacterDraft'
 import { OPTION_VALUE, CHARACTER_OPTION_LABEL } from '../../../constants/entry'
-import { SWATCH_HEIGHT } from '../../../constants/characterPicker'
+import { SWATCH_HEIGHT, SWATCH_REACH } from '../../../constants/characterPicker'
 import { PickCell } from '../../../ui/picker/PickCell'
 import type { WearPictures } from '../../../ui/picker/WearPictures'
 
@@ -10,10 +10,13 @@ export interface PanelContext {
   scene: Phaser.Scene
   draft: CharacterDraft
   pictures: WearPictures
-  /** The paper's left edge, top and middle on the screen. */
+  /** The paper's left edge, top and middle on the screen, and its height. */
   left: number
   top: number
   centreX: number
+  height: number
+  /** The paper's open tab. */
+  tab: number
   /** Picks a choice of a row: the farmer changes, sounds, and the panel is refreshed. */
   pick: (row: DraftRow, index: number) => void
 }
@@ -24,7 +27,7 @@ export interface CharacterPanel {
   refresh(reveal?: boolean): void
 }
 
-/** A row of colours to pick from: one swatch per variant, the chosen one rimmed. */
+/** A row of colours to pick from: one swatch per variant, the chosen one rimmed, each answering a finger's size around it. */
 export class ColourRow {
   private readonly cells: PickCell[]
 
@@ -36,12 +39,13 @@ export class ColourRow {
     swatch: { width: number; gap: number },
   ) {
     const choices = context.draft.option(row)?.choices ?? []
+    const reach = { x: swatch.gap / 2, y: SWATCH_REACH }
     this.cells = choices.map((choice, index) => {
       const box = { x: left + index * (swatch.width + swatch.gap), y: top, width: swatch.width, height: SWATCH_HEIGHT }
       const colour = OPTION_VALUE[row][choice]
       if (typeof colour !== 'number') throw new Error(`no colour sample for "${row}" "${choice}"`)
       const label = `${CHARACTER_OPTION_LABEL[row]}: ${choice}`
-      return new PickCell(context.scene, box, label, colour, () => context.pick(row, index)).pressable()
+      return new PickCell(context.scene, box, label, colour, () => context.pick(row, index)).pressable(reach)
     })
     this.refresh()
   }

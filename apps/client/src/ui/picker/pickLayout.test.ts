@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { PICK_CARDS, PICK_GRID } from '../../constants/characterPicker'
-import { clampScroll, pickLayout, scrollTo, showsCards, visiblePart } from './pickLayout'
+import { clampScroll, pickLayout, scrollTo, showsCards, visiblePart, withInset } from './pickLayout'
 
 const ROW = PICK_GRID.height + PICK_GRID.gap
 
@@ -21,10 +21,10 @@ describe('pickLayout', () => {
 
 describe('scrolling', () => {
   it('cuts the cells at the window and drops the ones out of it', () => {
-    const cell = { y: ROW, height: PICK_GRID.height }
-    expect(visiblePart(cell, 0, ROW)).toBeNull()
-    expect(visiblePart(cell, 0, ROW + 10)).toEqual({ top: 0, height: 10 })
-    expect(visiblePart(cell, ROW + 6, ROW)).toEqual({ top: 6, height: PICK_GRID.height - 6 })
+    const view = { top: 100, height: 80 }
+    expect(visiblePart({ y: 180, height: 56 }, view)).toBeNull()
+    expect(visiblePart({ y: 170, height: 56 }, view)).toEqual({ top: 0, height: 10 })
+    expect(visiblePart({ y: 94, height: 56 }, view)).toEqual({ top: 6, height: 50 })
   })
 
   it('stays within the content and does not move what already fits', () => {
@@ -33,9 +33,11 @@ describe('scrolling', () => {
     expect(clampScroll(50, 80, 100)).toBe(0)
   })
 
-  it('brings a cell into the window by the shortest way', () => {
-    expect(scrollTo({ y: 0, height: 50 }, 60, 100)).toBe(0)
-    expect(scrollTo({ y: 180, height: 50 }, 0, 100)).toBe(130)
-    expect(scrollTo({ y: 70, height: 20 }, 40, 100)).toBe(40)
+  it('brings a cell into the window with its rim, by the shortest way', () => {
+    const { cells, height } = withInset(pickLayout(PICK_GRID.columns * 4, false))
+    const viewHeight = ROW * 2
+    expect(scrollTo(cells[0]!, 60, viewHeight)).toBe(0)
+    expect(scrollTo(cells.at(-1)!, 0, viewHeight)).toBe(height - viewHeight)
+    expect(scrollTo(cells[0]!, 0, viewHeight)).toBe(0)
   })
 })

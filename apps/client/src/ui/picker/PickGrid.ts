@@ -2,7 +2,7 @@ import Phaser from 'phaser'
 import type { CharacterLook } from '@ff2/shared'
 import { PICK_CELL, PICK_SCROLL } from '../../constants/characterPicker'
 import { PickCell } from './PickCell'
-import { clampScroll, pickLayout, scrollTo, visiblePart, type PickLayout } from './pickLayout'
+import { clampScroll, pickLayout, scrollTo, withInset, type PickLayout } from './pickLayout'
 import type { WearPictures } from './WearPictures'
 
 export interface PickItem {
@@ -44,7 +44,8 @@ export class PickGrid {
     private items: readonly PickItem[],
     private readonly options: PickGridOptions,
   ) {
-    this.layout = pickLayout(items.length, options.cards)
+    const layout = pickLayout(items.length, options.cards)
+    this.layout = layout.height > options.maxHeight ? withInset(layout) : layout
     this.viewHeight = Math.min(this.layout.height, options.maxHeight)
     const barRoom = this.scrolls ? PICK_SCROLL.barGap + PICK_SCROLL.barWidth : 0
     this.left = Math.round(options.centreX - (this.layout.width + barRoom) / 2)
@@ -86,8 +87,8 @@ export class PickGrid {
     this.scroll = clampScroll(scroll, this.layout.height, this.viewHeight)
     this.cells.forEach((cell, index) => {
       const box = this.layout.cells[index]!
-      if (this.scrolls)
-        cell.showPart(this.options.top + box.y - this.scroll, visiblePart(box, this.scroll, this.viewHeight))
+      const view = { top: this.options.top, height: this.viewHeight }
+      if (this.scrolls) cell.showIn(view.top + box.y - this.scroll, view)
       if (cell.live) cell.showLook(this.pictures, this.items[index]!.look, this.options.focus)
     })
     if (this.handle) this.handle.y = this.options.top + Math.round((this.scroll / this.layout.height) * this.viewHeight)

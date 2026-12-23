@@ -1,94 +1,74 @@
 import { pickItems } from '../../../character/pickItems'
-import { NO_ITEM_CHOICE } from '../../../character/CharacterDraft'
+import { NO_ITEM_CHOICE, type CharacterDraft } from '../../../character/CharacterDraft'
 import { CHARACTER_OPTION_LABEL, HAIR_STYLE_LABEL, NO_ITEM_LABEL, OPTION_VALUE } from '../../../constants/entry'
-import { FACE_STEP, PICK_CELL, PICK_GRID, PICTURE_FOCUS, SWATCH_HEIGHT } from '../../../constants/characterPicker'
+import { FACE_STEP, FACE_TABS, SWATCH_HEIGHT } from '../../../constants/characterPicker'
 import { LABEL_FONT_KEY } from '../../../constants/ui'
 import { addText } from '../../../ui/entryText'
-import { PickCell } from '../../../ui/picker/PickCell'
 import { PickGrid, type PickItem } from '../../../ui/picker/PickGrid'
-import { pickLayout } from '../../../ui/picker/pickLayout'
 import { ColourRow, type CharacterPanel, type PanelContext } from './CharacterPanel'
 
 /** The hat comes off every picture of this step: it would hide the cut. */
 const HIDDEN = ['chapeu'] as const
-/** Cuts that fit with no scroll: two rows of the grid. */
-const ROWS_WITHOUT_SCROLL = 2
 
-/** Step 2: every cut as a head in the grid, then the hair's colour, the skin and, for a body that has it, the beard. */
+/** The tabs of the places this body has. */
+export const faceTabs = (draft: CharacterDraft) => FACE_TABS.filter(({ row }) => draft.option(row))
+
+/** Step 2: every cut (or, on its tab, every beard) as a head in the grid, then the hair's colour and the skin. */
 export class FacePanel implements CharacterPanel {
-  private readonly cuts: PickGrid
-  private readonly hair: ColourRow
-  private readonly skin: ColourRow
-  private readonly beards: PickCell[] = []
+  private readonly tab: (typeof FACE_TABS)[number]
+  private readonly heads: PickGrid
+  private readonly colours: readonly ColourRow[]
 
   constructor(private readonly context: PanelContext) {
-    const { scene, pictures, centreX, left, top, draft, pick } = context
-    const hasBeard = draft.option('barba') !== undefined
-    const items = this.cutItems()
-    const wholeHeight = pickLayout(items.length, false).height
-    const scrolls = items.length > PICK_GRID.columns * ROWS_WITHOUT_SCROLL
-    const room = scrolls
-      ? { ...FACE_STEP.scrolling, ...(!hasBeard && { gridHeight: FACE_STEP.scrolling.tallGridHeight }) }
-      : { ...FACE_STEP, gridTop: hasBeard ? FACE_STEP.gridTop : FACE_STEP.looseGridTop, gridHeight: wholeHeight }
-    this.cuts = new PickGrid(scene, pictures, items, {
+    const { scene, pictures, centreX, top, height, draft, tab, pick } = context
+    const tabs = faceTabs(draft)
+    this.tab = tabs[tab] ?? FACE_TABS[0]
+    const gridTop = tabs.length > 1 ? FACE_STEP.gridTop : FACE_STEP.noTabsGridTop
+    this.heads = new PickGrid(scene, pictures, this.headItems(), {
       centreX,
-      top: top + room.gridTop,
-      maxHeight: room.gridHeight,
+      top: top + gridTop,
+      maxHeight: height - gridTop - FACE_STEP.belowGrid - FACE_STEP.hairFromFoot,
       cards: false,
-      focus: PICTURE_FOCUS.hair,
-      onPick: (index) => pick('corte', index),
+      focus: this.tab.focus,
+      onPick: (index) => pick(this.tab.row, index),
     })
-    let rowTop = this.cuts.bottom + room.belowGrid
-    const nextRow = (label: string, height: number) => {
-      addText(scene, left + FACE_STEP.labelLeft, rowTop + height / 2, LABEL_FONT_KEY, label, 0, 0.5)
-      const at = rowTop
-      rowTop += room.rowHeight
-      return at
-    }
-    const valueLeft = left + FACE_STEP.valueLeft
-    const { hairSwatch, skinSwatch, beard } = FACE_STEP
-    const hairTop = nextRow(CHARACTER_OPTION_LABEL.cabelo, SWATCH_HEIGHT)
-    this.hair = new ColourRow(context, 'cabelo', valueLeft, hairTop, hairSwatch)
-    this.skin = new ColourRow(
-      context,
-      'pele',
-      valueLeft,
-      nextRow(CHARACTER_OPTION_LABEL.pele, SWATCH_HEIGHT),
-      skinSwatch,
-    )
-    if (hasBeard) {
-      const y = nextRow(CHARACTER_OPTION_LABEL.barba, beard.height)
-      this.beards = this.beardItems().map((item, index) => {
-        const box = { x: valueLeft + index * (beard.width + beard.gap), y, width: beard.width, height: beard.height }
-        return new PickCell(scene, box, item.label, PICK_CELL.face, () => pick('barba', index)).pressable()
-      })
-    }
-    this.refresh()
+    const { hairSwatch, hairFromFoot, skinSwatch, skinFromFoot } = FACE_STEP
+    this.colours = [
+      this.addColours('cabelo', hairFromFoot, hairSwatch),
+      this.addColours('pele', skinFromFoot, skinSwatch),
+    ]
   }
 
   refresh(reveal = false): void {
-    this.cuts.update(this.cutItems())
-    if (reveal) this.cuts.showChosen()
-    this.hair.refresh()
-    this.skin.refresh()
-    if (this.beards.length === 0) return
-    this.beardItems().forEach((item, index) =>
-      this.beards[index]!.setChosen(item.chosen).showLook(this.context.pictures, item.look, PICTURE_FOCUS.beard),
-    )
+    this.heads.update(this.headItems())
+    if (reveal) this.heads.showChosen()
+    for (const row of this.colours) row.refresh()
   }
 
-  private cutItems(): PickItem[] {
-    const named = (choice: string) => `${CHARACTER_OPTION_LABEL.corte}: ${HAIR_STYLE_LABEL[choice] ?? choice}`
-    return pickItems(this.context.draft, 'corte', named, HIDDEN)
+  private addColours(row: 'cabelo' | 'pele', fromFoot: number, swatch: { width: number; gap: number }): ColourRow {
+    const { scene, left, top, height } = this.context
+    const y = top + height - fromFoot
+    addText(
+      scene,
+      left + FACE_STEP.labelLeft,
+      y + SWATCH_HEIGHT / 2,
+      LABEL_FONT_KEY,
+      CHARACTER_OPTION_LABEL[row],
+      0,
+      0.5,
+    )
+    return new ColourRow(this.context, row, left + FACE_STEP.valueLeft, y, swatch)
   }
 
-  private beardItems(): PickItem[] {
-    const name = (choice: string) => (choice === NO_ITEM_CHOICE ? NO_ITEM_LABEL : OPTION_VALUE.barba[choice])
-    return pickItems(
-      this.context.draft,
-      'barba',
-      (choice) => `${CHARACTER_OPTION_LABEL.barba}: ${name(choice)}`,
-      HIDDEN,
-    )
+  private headItems(): PickItem[] {
+    const { row } = this.tab
+    const label = (choice: string) => `${CHARACTER_OPTION_LABEL[row]}: ${headName(row, choice)}`
+    return pickItems(this.context.draft, row, label, HIDDEN)
   }
+}
+
+function headName(row: 'corte' | 'barba', choice: string): string {
+  if (choice === NO_ITEM_CHOICE) return NO_ITEM_LABEL
+  if (row === 'corte') return HAIR_STYLE_LABEL[choice] ?? choice
+  return String(OPTION_VALUE.barba[choice] ?? choice)
 }

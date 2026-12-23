@@ -25,7 +25,7 @@ export const PICKER_PANEL = {
 } as const
 
 /** Back and "Sortear" stand this far from the middle, at both sides of the plank. */
-export const SIDE_BUTTON_X = atDensity(71)
+export const SIDE_BUTTON_X = atDensity(74)
 
 /** The farmer's shadow on the backdrop's grass. */
 export const PREVIEW_SHADOW = {
@@ -41,8 +41,6 @@ export const PICK_CELL = {
   ink: 0x30140f,
   rim: 0xe07b2e,
   face: 0xe9c39a,
-  tabFace: 0xd9ab7d,
-  tabChosenFace: 0xffe9c8,
   edge: atDensity(1),
   rimWidth: atDensity(2.5),
   lightAlpha: 0.18,
@@ -56,6 +54,8 @@ export const PICK_GRID = { columns: 5, width: atDensity(26.5), height: atDensity
 
 /** Scrolling: a finger that moved this far drags the grid instead of picking; the bar beside the grid; the wheel's share. */
 export const PICK_SCROLL = {
+  /** Inside the window, over the first row and under the last, so their outline and rim show whole. */
+  inset: atDensity(3),
   dragFrom: atDensity(4),
   barWidth: atDensity(3),
   barGap: atDensity(3),
@@ -95,43 +95,44 @@ export const BODY_STEP = {
   labelTop: atDensity(127),
 } as const
 
-/** Step 2: the cuts, then the hair colour, the skin and the beard, closer together when the cuts scroll. */
+/** A paper with folder tabs is this much shorter, to stand them on it; the space beside a tab's name. */
+export const PICK_TABS = { room: atDensity(18), padding: atDensity(2.5) } as const
+
+/**
+ * Step 2: a tab for the cuts and one for the beards (a body without a beard has no tabs), then the hair's colour and
+ * the skin, measured from the paper's foot.
+ */
 export const FACE_STEP = {
   labelLeft: atDensity(7.5),
   valueLeft: atDensity(45),
-  gridTop: atDensity(7),
-  /** A body with no beard row has more air above its cuts. */
-  looseGridTop: atDensity(19),
-  belowGrid: atDensity(7.5),
-  rowHeight: atDensity(19),
+  gridTop: atDensity(5),
+  /** Without tabs the paper is taller, and the grid has air above it. */
+  noTabsGridTop: atDensity(15),
+  belowGrid: atDensity(6),
+  hairFromFoot: atDensity(42),
+  skinFromFoot: atDensity(22),
   hairSwatch: { width: atDensity(11.5), gap: atDensity(3) },
   skinSwatch: { width: atDensity(24), gap: atDensity(5) },
-  beard: { width: atDensity(23), height: atDensity(25), gap: atDensity(2.5) },
-  scrolling: {
-    gridTop: atDensity(5.5),
-    gridHeight: atDensity(69),
-    /** With no beard row under them, the cuts take some of its room. */
-    tallGridHeight: atDensity(80),
-    belowGrid: atDensity(6),
-    rowHeight: atDensity(17),
-  },
 } as const
+/** The face step's tabs, in order: the row each picks and the middle of its pictures. */
+export const FACE_TABS = [
+  { title: 'Cabelo', row: 'corte', focus: PICTURE_FOCUS.hair },
+  { title: 'Barba', row: 'barba', focus: PICTURE_FOCUS.beard },
+] as const satisfies readonly { title: string; row: DraftRow; focus: number }[]
 
 /** Step 3: a tab per place, its items, and its colours at the paper's foot. */
 export const CLOTHES_STEP = {
-  tabsTop: atDensity(6),
-  tabHeight: atDensity(16),
-  tabPadding: atDensity(2.5),
-  tabGap: atDensity(1.5),
-  gridTop: atDensity(32),
+  gridTop: atDensity(10),
   gridHeight: atDensity(81),
-  coloursTop: atDensity(119),
+  coloursFromFoot: atDensity(22),
   /** Many colours are narrower than few. */
   fewColours: 6,
   wideSwatch: { width: atDensity(18), gap: atDensity(6) },
   narrowSwatch: { width: atDensity(13.5), gap: atDensity(4) },
 } as const
 export const SWATCH_HEIGHT = atDensity(13)
+/** A swatch answers this far over and under itself, and half the gap to each side: a finger's size. */
+export const SWATCH_REACH = atDensity(3.5)
 
 export interface ClothesTab {
   title: string
@@ -141,12 +142,14 @@ export interface ClothesTab {
   colours?: keyof typeof OPTION_VALUE
   /** The place's middle over the foot, for close-ups. */
   focus: number
+  /** Too small a thing for whole-character cards: always close-ups. */
+  closeUp?: true
 }
 /** The tabs of the clothes step, in order. A new place (glasses) is one more line here. */
 export const CLOTHES_TABS: readonly ClothesTab[] = [
   { title: 'Camisa', items: 'blusa', colours: 'camisa', focus: atDensity(31) },
   { title: 'Calça', items: 'parte-baixo', colours: 'calca', focus: atDensity(14) },
-  { title: 'Botas', colours: 'botas', focus: atDensity(11) },
+  { title: 'Botas', colours: 'botas', focus: atDensity(8), closeUp: true },
   { title: 'Chapéu', items: 'chapeu', focus: atDensity(53) },
 ]
 /** What covers the clothes in a close-up: left out of those pictures. */

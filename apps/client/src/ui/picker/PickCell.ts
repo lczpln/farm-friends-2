@@ -3,12 +3,18 @@ import Phaser from 'phaser'
 import { PICK_CELL } from '../../constants/characterPicker'
 import { listButton, type LiveButton } from '../liveButtons'
 import { cellTexture, rimTexture } from './cellTexture'
-import type { PickCellBox } from './pickLayout'
+import { visiblePart, type PickCellBox } from './pickLayout'
 import type { WearPictures } from './WearPictures'
+
+/** The part of the screen a scrolling grid shows through. */
+export interface ScrollView {
+  top: number
+  height: number
+}
 
 /**
  * One choice on the paper: its face (a colour, or paper with a picture on it) and the orange rim when chosen. Plain
- * images, so a scrolling grid can cut it at its window (`showPart`). It takes no input itself: see `pressable`.
+ * images, so a scrolling grid can cut it at its window (`showIn`). It takes no input itself: see `pressable`.
  */
 export class PickCell implements LiveButton {
   private readonly rim: Phaser.GameObjects.Image
@@ -19,8 +25,8 @@ export class PickCell implements LiveButton {
   /** The look last asked for, and whether any picture has come. */
   private asked: string | undefined
   private pictured = false
-  /** Where a scrolling grid last put the cell, and the part of it in the window. */
-  private shown: { top: number; part: { top: number; height: number } | null } | undefined
+  /** Where a scrolling grid last put the cell, and its window. */
+  private shown: { top: number; view: ScrollView } | undefined
 
   constructor(
     scene: Phaser.Scene,
@@ -74,34 +80,32 @@ export class PickCell implements LiveButton {
     if (!this.picture.active) return
     this.pictured = true
     this.picture.setTexture(key)
-    if (this.shown) this.showPart(this.shown.top, this.shown.part)
+    if (this.shown) this.showIn(this.shown.top, this.shown.view)
     else this.picture.setVisible(true)
   }
 
-  /** In a scrolling grid: the cell's top now stands at `top` and only `part` of its height shows. */
-  showPart(top: number, part: { top: number; height: number } | null): void {
-    this.shown = { top, part }
-    this.inView = part !== null
+  /** In a scrolling grid: the cell's top now stands at `top`, and only what is inside the window shows. */
+  showIn(top: number, view: ScrollView): void {
+    this.shown = { top, view }
     const { rimWidth, edge } = PICK_CELL
-    const cut = (image: Phaser.GameObjects.Image, offset: number, shown: boolean) => {
-      if (!part || !shown) return void image.setVisible(false)
-      image.y = top + offset
-      // a whole cell keeps its rim's overhang; a cut one ends with the window
-      const from = part.top === 0 ? 0 : Math.max(0, part.top - offset)
-      const whole = part.top + part.height >= this.box.height
-      const to = whole ? image.height : Math.min(image.height, part.top + part.height - offset)
-      image.setVisible(to > from).setCrop(0, from, image.width, Math.max(0, to - from))
+    this.inView = visiblePart({ y: top, height: this.box.height }, view) !== null
+    const cut = (image: Phaser.GameObjects.Image, offset: number, shows: boolean) => {
+      const part = shows ? visiblePart({ y: top + offset, height: image.height }, view) : null
+      image.setVisible(part !== null)
+      if (part) image.setY(top + offset).setCrop(0, part.top, image.width, part.height)
     }
     cut(this.rim, -rimWidth, this.isChosen)
     cut(this.face, 0, true)
     cut(this.picture, edge, this.pictured)
   }
 
-  /** Answers a tap on its own (a tab, a colour, a still picture): press and release over it. */
-  pressable(): this {
+  /** Answers a tap on its own (a tab, a colour, a still picture): press and release over it, or `reach` px around it. */
+  pressable(reach = { x: 0, y: 0 }): this {
+    const { width, height } = this.box
+    const area = new Phaser.Geom.Rectangle(-reach.x, -reach.y, width + 2 * reach.x, height + 2 * reach.y)
     let pressed = false
     this.face
-      .setInteractive({ useHandCursor: true })
+      .setInteractive({ hitArea: area, hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true })
       .on(Phaser.Input.Events.POINTER_DOWN, () => (pressed = true))
       .on(Phaser.Input.Events.POINTER_OUT, () => (pressed = false))
       .on(Phaser.Input.Events.POINTER_UP, () => {

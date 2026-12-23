@@ -66,7 +66,9 @@ export function addLiveBackdrop(scene: Phaser.Scene, sceneId: string, top = 0): 
       parts.push(ground.setFlipX(isMirrored(side)))
     }
   }
-  for (const item of [...info.placements, ...sidePlacements(info, sides)].sort((a, b) => a.y - b.y)) {
+  for (const item of [...info.placements, ...sidePlacements(info, sides, scene.scale.width)].sort(
+    (a, b) => a.y - b.y,
+  )) {
     const sprite = info.sprites[item.sprite]
     if (!sprite) continue
     const placement = { ...item, x: item.x + at.x, y: item.y + at.y }
@@ -88,15 +90,18 @@ export function addLiveBackdrop(scene: Phaser.Scene, sceneId: string, top = 0): 
 const isMirrored = (side: number): boolean => side % 2 !== 0
 
 /** The wild pieces of the copies to each side of the picture (BACKDROP_SIDES), in the picture's own px. */
-function sidePlacements(info: LiveSceneInfo, sides: number): Placement[] {
+function sidePlacements(info: LiveSceneInfo, sides: number, screenWidth: number): Placement[] {
   const width = info.art[0]
+  const outside = Math.floor((screenWidth - width) / 2)
   const wild = info.placements.filter((item) => BACKDROP_SIDES.pieces.test(item.piece))
   const found: Placement[] = []
+  const { clearOfEdge } = BACKDROP_SIDES
   for (let side = -sides; side <= sides; side++) {
     if (side === 0) continue
     for (const item of wild) {
       const x = side * width + (isMirrored(side) ? width - item.x : item.x)
-      if (x < -BACKDROP_SIDES.clearOfEdge || x > width + BACKDROP_SIDES.clearOfEdge) found.push({ ...item, x })
+      const beyond = x < 0 ? -x : x - width
+      if (beyond > clearOfEdge && beyond < outside - clearOfEdge) found.push({ ...item, x })
     }
   }
   return found

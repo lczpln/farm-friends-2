@@ -8,7 +8,14 @@ import { GameAudio } from '../../audio/GameAudio'
 import { CharacterDraft, type DraftRow } from '../../character/CharacterDraft'
 import { lookWithout } from '../../character/pickItems'
 import { SOUND } from '../../constants/audio'
-import { BODY_STEP, PICKER_PANEL, PREVIEW_SHADOW, SIDE_BUTTON_X } from '../../constants/characterPicker'
+import {
+  BODY_STEP,
+  CLOTHES_TABS,
+  PICKER_PANEL,
+  PICK_TABS,
+  PREVIEW_SHADOW,
+  SIDE_BUTTON_X,
+} from '../../constants/characterPicker'
 import {
   CHARACTER_STEPS,
   ENTRY_DEPTH,
@@ -19,13 +26,14 @@ import {
   STEP_DOTS,
   STEP_FADE_MS,
 } from '../../constants/entry'
-import { ENTRY_SCENE, MENU_SCENE } from '../../constants/entryArt'
+import { ENTRY_SCENE } from '../../constants/entryArt'
 import { SCENE_KEY } from '../../constants/scenes'
 import { LABEL_FONT_KEY } from '../../constants/ui'
 import { MessageLine, addText } from '../../ui/entryText'
 import { addIcon } from '../../ui/icons'
 import { playButtonSounds } from '../../ui/kit/buttonSounds'
 import { Toast } from '../../ui/kit/Toast'
+import { addPickPaper } from '../../ui/picker/pickPaper'
 import { WearPictures } from '../../ui/picker/WearPictures'
 import { PictureButton } from '../../ui/PictureButton'
 import { TextField } from '../../ui/TextField'
@@ -33,7 +41,7 @@ import { CharacterPreview } from './CharacterPreview'
 import { BodyPanel } from './character/BodyPanel'
 import type { CharacterPanel, PanelContext } from './character/CharacterPanel'
 import { ClothesPanel } from './character/ClothesPanel'
-import { FacePanel } from './character/FacePanel'
+import { FacePanel, faceTabs } from './character/FacePanel'
 import { addLiveBackdrop } from './LiveBackdrop'
 import { addBackdrop, addLowerVeil, fadeIn, goToStep, relayoutOnResize } from './entryScreen'
 
@@ -46,6 +54,8 @@ const BODY_ROWS: ReadonlySet<DraftRow> = new Set(['corpo', 'pele'])
 const DICE_ICON = 'dado'
 /** Curved arrows turn the farmer; the straight one goes a step back. */
 const TURN_ICON = { left: 'girar-esquerda', right: 'girar-direita' } as const
+/** The title backdrop's house, by its piece. */
+const BACKDROP_HOUSE = 'casa-pedra'
 const PENCIL_ICON = 'lapis'
 const BACK_ICON = 'seta-esquerda'
 /** Refusals of the name itself, which send the player back to the name field; the rest are the connection's. */
@@ -78,7 +88,7 @@ export class CharacterScene extends Phaser.Scene {
   private facing: Facing = FACINGS[0]
   private name = ''
   private stepIndex = 0
-  /** The clothes step's open tab. */
+  /** The open tab of the step on screen; a new step opens its first. */
   private tab = 0
   private panel!: CharacterPanel
   /** What the current step drew (rebuilt on every step), its name field apart: it has a page element of its own. */
@@ -111,8 +121,10 @@ export class CharacterScene extends Phaser.Scene {
     this.toast = new Toast(this, this.panelTop, ENTRY_DEPTH.overlay)
     this.centreX = Math.round(this.scale.width / 2)
     const { previewFoot } = this
-    if (!addLiveBackdrop(this, ENTRY_SCENE.titleBackdrop, previewFoot - PICKER_PANEL.footOnBackdrop))
-      addBackdrop(this, ENTRY_SCENE.titleBackdrop)
+    const backdrop = addLiveBackdrop(this, ENTRY_SCENE.titleBackdrop, previewFoot - PICKER_PANEL.footOnBackdrop)
+    if (!backdrop) addBackdrop(this, ENTRY_SCENE.titleBackdrop)
+    // the paper covers the house but for a corner of its roof, which would peek out beside the tabs
+    backdrop?.pieces.find((piece) => piece.name === BACKDROP_HOUSE)?.setVisible(false)
     addLowerVeil(this, this.panelTop, BACKDROP_VEIL_FADE, BACKDROP_VEIL_ALPHA, ENTRY_DEPTH.backdrop + 1)
     const { width, height, raise, colour, alpha } = PREVIEW_SHADOW
     this.add.ellipse(this.centreX, previewFoot - raise, width, height, colour, alpha).setDepth(ENTRY_DEPTH.backdrop + 2)
@@ -154,7 +166,6 @@ export class CharacterScene extends Phaser.Scene {
     this.stepLayer = layer
     const before = this.children.list.length
     this.addBanner()
-    this.addPaper()
     this.panel = this.addPanel()
     this.addStepButtons(this.panelTop + PICKER_PANEL.height + PICKER_PANEL.aboveButtons)
     // everything the step added to the scene goes in its layer (the name field's parts keep their own depth)
@@ -178,42 +189,32 @@ export class CharacterScene extends Phaser.Scene {
     this.stepLayer = undefined
   }
 
-  /** The parchment on its wood frame, cut to size. */
-  private addPaper(): void {
-    const { width, height, border, woodCorner, paperCorner } = PICKER_PANEL
-    const slice = (key: string, grow: number, corner: number) =>
-      this.add
-        .nineslice(
-          this.centreX,
-          this.panelTop - grow,
-          key,
-          undefined,
-          width + 2 * grow,
-          height + 2 * grow,
-          corner,
-          corner,
-          corner,
-          corner,
-        )
-        .setOrigin(0.5, 0)
-    slice(MENU_SCENE.frame, border, woodCorner)
-    slice(MENU_SCENE.paper, 0, paperCorner)
-  }
-
   private addPanel(): CharacterPanel {
+    const titles = this.tabTitles()
+    const tabsRoom = titles.length > 0 ? PICK_TABS.room : 0
+    const { centreX, tab } = this
+    const paper = { centreX, top: this.panelTop + tabsRoom, height: PICKER_PANEL.height - tabsRoom }
+    addPickPaper(this, paper, { titles, open: tab, onTab: (index) => this.openTab(index) })
     const context: PanelContext = {
+      ...paper,
       scene: this,
       draft: this.draft,
       pictures: this.pictures,
-      left: this.centreX - PICKER_PANEL.width / 2,
-      top: this.panelTop,
-      centreX: this.centreX,
+      left: centreX - PICKER_PANEL.width / 2,
+      tab,
       pick: (row, index) => this.pick(row, index),
     }
     if (this.step.panel === 'face') return new FacePanel(context)
-    if (this.step.panel === 'clothes') return new ClothesPanel(context, this.tab, (tab) => this.openTab(tab))
+    if (this.step.panel === 'clothes') return new ClothesPanel(context)
     this.addNameField()
     return new BodyPanel(context)
+  }
+
+  /** The step's folder tabs; none when there is only one thing to pick. */
+  private tabTitles(): string[] {
+    if (this.step.panel === 'clothes') return CLOTHES_TABS.map(({ title }) => title)
+    const tabs = this.step.panel === 'face' ? faceTabs(this.draft) : []
+    return tabs.length > 1 ? tabs.map(({ title }) => title) : []
   }
 
   private openTab(tab: number): void {
@@ -352,6 +353,7 @@ export class CharacterScene extends Phaser.Scene {
 
   private goTo(step: number): void {
     const hatWasOff = this.step.hatOff
+    this.tab = 0
     this.stepIndex = Phaser.Math.Clamp(step, 0, CHARACTER_STEPS.length - 1)
     this.showStep(true)
     if (this.step.hatOff !== hatWasOff) this.preview.setLook(this.shownLook())

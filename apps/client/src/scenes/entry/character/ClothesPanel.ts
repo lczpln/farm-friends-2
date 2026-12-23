@@ -5,13 +5,9 @@ import {
   CLOTHES_STEP,
   CLOTHES_TABS,
   HEAD_SLOTS,
-  PICK_CELL,
   PICTURE_FOCUS,
   type ClothesTab,
 } from '../../../constants/characterPicker'
-import { LABEL_FONT_KEY } from '../../../constants/ui'
-import { addText } from '../../../ui/entryText'
-import { PickCell } from '../../../ui/picker/PickCell'
 import { PickGrid, type PickItem } from '../../../ui/picker/PickGrid'
 import { showsCards } from '../../../ui/picker/pickLayout'
 import { ColourRow, colourRowWidth, type CharacterPanel, type PanelContext } from './CharacterPanel'
@@ -22,21 +18,17 @@ export class ClothesPanel implements CharacterPanel {
   private readonly items: PickGrid
   private readonly colours?: ColourRow
 
-  constructor(
-    private readonly context: PanelContext,
-    openTab: number,
-    onTab: (index: number) => void,
-  ) {
-    const { scene, pictures, draft, centreX, top, pick } = context
-    this.tab = CLOTHES_TABS[openTab] ?? CLOTHES_TABS[0]!
-    this.addTabs(openTab, onTab)
+  constructor(private readonly context: PanelContext) {
+    const { scene, pictures, draft, centreX, top, height, tab, pick } = context
+    this.tab = CLOTHES_TABS[tab] ?? CLOTHES_TABS[0]!
     const { items: itemRow, colours } = this.tab
     const items = this.tabItems()
     this.items = new PickGrid(scene, pictures, items, {
       centreX,
       top: top + CLOTHES_STEP.gridTop,
       maxHeight: CLOTHES_STEP.gridHeight,
-      focus: showsCards(items.length) ? PICTURE_FOCUS.whole : this.tab.focus,
+      cards: this.cards,
+      focus: showsCards(items.length, this.cards) ? PICTURE_FOCUS.whole : this.tab.focus,
       onPick: (index) => {
         if (itemRow && draft.option(itemRow)) pick(itemRow, index)
       },
@@ -45,7 +37,7 @@ export class ClothesPanel implements CharacterPanel {
     const count = draft.option(colours)?.choices.length ?? 0
     const swatch = count > CLOTHES_STEP.fewColours ? CLOTHES_STEP.narrowSwatch : CLOTHES_STEP.wideSwatch
     const left = Math.round(centreX - colourRowWidth(count, swatch) / 2)
-    this.colours = new ColourRow(context, colours, left, top + CLOTHES_STEP.coloursTop, swatch)
+    this.colours = new ColourRow(context, colours, left, top + height - CLOTHES_STEP.coloursFromFoot, swatch)
   }
 
   refresh(reveal = false): void {
@@ -54,30 +46,16 @@ export class ClothesPanel implements CharacterPanel {
     this.colours?.refresh()
   }
 
+  private get cards(): boolean {
+    return !this.tab.closeUp
+  }
+
   private tabItems(): PickItem[] {
     const { title, items } = this.tab
     const labelOf = (choice: string) => `${title}: ${itemName(choice) ?? title}`
     const whole = pickItems(this.context.draft, items, labelOf)
-    if (showsCards(whole.length) || items === 'chapeu') return whole
+    if (showsCards(whole.length, this.cards) || items === 'chapeu') return whole
     return pickItems(this.context.draft, items, labelOf, HEAD_SLOTS)
-  }
-
-  private addTabs(openTab: number, onTab: (index: number) => void): void {
-    const { scene, centreX, top } = this.context
-    const { tabsTop, tabHeight: height, tabPadding, tabGap } = CLOTHES_STEP
-    const y = top + tabsTop
-    const names = CLOTHES_TABS.map(({ title }) => addText(scene, 0, 0, LABEL_FONT_KEY, title, 0, 0.5))
-    const widths = names.map((name) => Math.ceil(name.width) + 2 * tabPadding)
-    let x = Math.round(centreX - (widths.reduce((sum, width) => sum + width + tabGap, 0) - tabGap) / 2)
-    names.forEach((name, index) => {
-      const width = widths[index]!
-      const open = index === openTab
-      const face = open ? PICK_CELL.tabChosenFace : PICK_CELL.tabFace
-      new PickCell(scene, { x, y, width, height }, name.text, face, () => onTab(index)).setChosen(open).pressable()
-      name.setPosition(x + tabPadding, y + height / 2)
-      x += width + tabGap
-    })
-    for (const name of names) scene.children.bringToTop(name)
   }
 }
 
