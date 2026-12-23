@@ -32,6 +32,7 @@ export const RAIN_RATE = { medium: 2, heavy: 6 } as const
  * Raindrops over the screen: a pool of sprites falling in screen space, their count by the rain rate up to `max` at
  * `fullAtMm`, each one frame of the chuva-gota strip (1 short, 2 medium, 3 long). They fall `fallPx` screen px a
  * second; in wind they lean (the slanted strip, flipped for wind to the west) and drift `leanShare` of their fall sideways.
+ * They fill the view and `marginPx` around it, so no drop is ever seen coming in or wrapping to the other side.
  */
 export const RAIN_DROPS = {
   max: 480,
@@ -40,22 +41,32 @@ export const RAIN_DROPS = {
   min: 80,
   fallPx: atDensity(260),
   fallVary: 0.25,
-  /** Drops start this far past the view's sides (world px), and the wind's drift is reckoned over this much more fall. */
-  sidePadPx: atDensity(16),
-  startAbovePx: atDensity(16),
+  /** World px of rain kept past each side of the view: more than the longest drop. */
+  marginPx: atDensity(24),
+  /** A landing drop falls about this far (world px, half as much more or less), and comes in over `fadeInMs`. */
+  landAfterPx: atDensity(150),
+  fadeInMs: 90,
   /** Wind (km/h) from which drops lean. */
   leanFromKmh: 12,
   leanShare: 0.5,
-  /** Drops are rain, not light: a little see-through over the world. */
-  alpha: 0.8,
   /** Frames of the strip by band: light, medium, heavy. */
   frameByBand: [1, 2, 3],
   /** Each drop is one frame shorter, the band's or one longer (critic r1: 2-3 lengths at once). */
   lengthSteps: [-1, 0, 0, 1],
 } as const
 
-/** Splashes on the ground in view: one in `perDrops` drops that leave the screen ends in a splash (pool `pool`). */
-export const RAIN_SPLASHES = { perDrops: 3, pool: 24, alpha: 0.8 } as const
+/**
+ * Depth in the rain: the drops share these layers in turn. Far ones are shorter, fainter and slower and land with a
+ * splash; near ones are longer, quicker and fall past the view.
+ */
+export const RAIN_LAYERS = [
+  { speed: 0.95, alpha: 0.5, lengthStep: -1, lands: true },
+  { speed: 1.25, alpha: 0.7, lengthStep: 0, lands: true },
+  { speed: 1.7, alpha: 0.9, lengthStep: 1, lands: false },
+] as const
+
+/** Splashes where drops land: one landing in `perDrops` leaves one (pool `pool`). */
+export const RAIN_SPLASHES = { perDrops: 4, pool: 40, alpha: 0.8 } as const
 
 /**
  * Puddles on paths after rain: up to `max` in the map, fading over `dryMs` (#304 default 2 h). Never on plots: rain
@@ -107,14 +118,54 @@ export const WIND_SWAY = {
   fullLeaves: 4,
 } as const
 
-/** A storm's lightning: a white flash over the whole screen in two quick pulses, every so often. */
+/**
+ * A storm's lightning. Each strike has a distance (0 overhead, 1 far): light, bolt, thunder and shake all follow it.
+ * The light jumps up, dips, jumps again and dies away; only strikes nearer than `boltWithin` show their bolt.
+ */
 export const LIGHTNING = {
   /** Added over the view: more blue than red, so the flash reads cold over any hour's warm light (critic r2). */
   colour: 0x98b0ff,
-  pulseMs: 80,
-  gapMs: 70,
-  alpha: 0.55,
+  /** Peak opacity of the light overhead and far away. */
+  nearAlpha: 0.7,
+  farAlpha: 0.22,
+  /** The light over time: [ms, share of the peak], straight lines between. */
+  curve: [
+    [0, 1],
+    [70, 0.75],
+    [120, 0.12],
+    [170, 0.9],
+    [260, 0.4],
+    [650, 0],
+  ],
+  /** Reduced motion: one soft swell, no flicker, no bolt, no shake. */
+  calmCurve: [
+    [0, 0],
+    [250, 0.4],
+    [900, 0],
+  ],
   everyMs: { min: 7000, max: 22_000 },
+  boltWithin: 0.35,
+  /** Near thunder shakes the view as it arrives. */
+  shakeMs: 260,
+  shakePx: atDensity(1),
+} as const
+
+/** The bolt of a near strike: a jagged line of square art pixels from over the view to the ground, with branches. */
+export const BOLT = {
+  core: 0xffffff,
+  glow: 0x9db8ff,
+  glowAlpha: 0.35,
+  corePx: atDensity(1),
+  glowPx: atDensity(3),
+  /** It breaks every so many px, swinging up to `swingPx` each side. */
+  stepPx: atDensity(9),
+  swingPx: atDensity(7),
+  /** Chance of a branch at each break, and how many breaks it lasts. */
+  branchChance: 0.16,
+  branchSteps: 5,
+  /** Where it lands: shares of the view, to the sides so it never covers the farmer in the middle. */
+  landFromCentre: { min: 0.16, max: 0.42 },
+  landDown: { min: 0.3, max: 0.55 },
 } as const
 
 /** Fog at dawn: bands of the neblina strip lying low over the ground, gone by mid-morning. */
@@ -224,6 +275,20 @@ export const WEATHER_AUDIO = {
   /** Thunder comes this long after a flash; sooner than `nearUnderMs` it is near (crack and all), later it is far and softer. */
   thunderDelayMs: { min: 300, max: 5000 },
   nearUnderMs: 1500,
-  /** Far thunder's volume share at the longest delay. */
-  farthestThunderGain: 0.5,
+  /**
+   * Thunder's volume over its bus, overhead and at the longest delay (over 1: heard over the rain). Far thunder is the near one lowered
+   * `farSemitones`, without its crack (`farSkipS`) and swelling in: `trovao_longe` alone sits under 300 Hz, which a
+   * phone's speaker cannot play, so it only adds its weight beneath.
+   */
+  nearThunderGain: 1.5,
+  farthestThunderGain: 1.4,
+  farSemitones: -4,
+  farSkipS: 0.12,
+  farSwellMs: 350,
+  /** No two thunders alike: each is up to this many semitones higher or lower. */
+  thunderVarySemitones: 2,
+  /** Rain and wind drop to this share as thunder comes and rise again over `thunderCoverMs`, so it is heard over them. */
+  underThunder: 0.45,
+  thunderDropMs: 120,
+  thunderCoverMs: 3500,
 } as const

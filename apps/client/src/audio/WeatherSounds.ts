@@ -2,11 +2,13 @@ import { isNightHour, type SkyReading } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { WEATHER_AUDIO, WEATHER_KIND, WEATHER_LOOP, WEATHER_SOUND, type WeatherLoopId } from '../constants/weather'
 import type { SkyWatch } from '../world/SkyWatch'
+import { between } from '../world/ambientRandom'
 import { windKmh } from '../world/weatherLook'
 import type { GameAudio, LevelLoop } from './GameAudio'
-import { mixWeatherInto, quietWeather, thunderAfterFlash, type WeatherHearing } from './weatherMix'
+import { mixWeatherInto, quietWeather, shareUnderThunder, thunderAfterFlash, type WeatherHearing } from './weatherMix'
 
 const MINUTES_PER_HOUR = 60
+const THUNDER_VARY = { min: -WEATHER_AUDIO.thunderVarySemitones, max: WEATHER_AUDIO.thunderVarySemitones }
 const LOOP_IDS = Object.values(WEATHER_LOOP)
 
 /**
@@ -20,6 +22,7 @@ export class WeatherSounds {
   private readonly target = quietWeather()
   private readonly hearing: WeatherHearing = { rainMm: 0, windKmh: 0, night: false, sinceRainMs: undefined, roofTiles: undefined }
   private lastRainAt: number | undefined
+  private sinceThunderMs = Infinity
 
   /** `roofTiles`: how far the farmer stands from the farmhouse (tiles), where there is one. */
   constructor(
@@ -46,22 +49,37 @@ export class WeatherSounds {
     hearing.roofTiles = this.roofTiles?.()
     mixWeatherInto(this.target, hearing)
 
+    this.sinceThunderMs += deltaMs
+    const underThunder = shareUnderThunder(this.sinceThunderMs)
     const step = deltaMs / WEATHER_AUDIO.fadeMs
     for (const id of LOOP_IDS) {
       const level = this.levels.loops[id]
       const eased = level + Math.max(-step, Math.min(step, this.target.loops[id] - level))
       this.levels.loops[id] = eased
-      this.setLoop(id, eased)
+      this.setLoop(id, eased * underThunder)
     }
     const ambience = this.levels.ambience
     this.levels.ambience = ambience + Math.max(-step, Math.min(step, this.target.ambience - ambience))
     this.audio.duckAmbience(this.levels.ambience)
   }
 
-  /** A flash lit the sky: its thunder comes a while later, near when soon (the scene's clock drops it on shutdown). */
-  thunder(): void {
-    const { id, delayMs, gain } = thunderAfterFlash(Math.random())
-    this.scene.time.delayedCall(delayMs, () => this.audio.play(id, undefined, gain))
+  /**
+   * A flash `distance` away (0 overhead, 1 far) lit the sky: its thunder comes a while later, a crack and its roll when
+   * near, a swelling roll when far (the scene's clock drops it on shutdown).
+   */
+  thunder(distance: number): void {
+    const { near, delayMs, gain } = thunderAfterFlash(distance)
+    this.scene.time.delayedCall(delayMs, () => {
+      this.sinceThunderMs = 0
+      const vary = between(THUNDER_VARY)
+      if (near) {
+        this.audio.play(WEATHER_SOUND.thunderNear, vary, gain)
+      } else {
+        const { farSemitones, farSkipS, farSwellMs } = WEATHER_AUDIO
+        this.audio.playSwelling(WEATHER_SOUND.thunderNear, farSemitones + vary, gain, farSkipS, farSwellMs)
+      }
+      this.audio.play(WEATHER_SOUND.thunderFar, vary, gain)
+    })
   }
 
   /** A loop plays while it is heard and stops when it fades out; its file may still be on its way. */

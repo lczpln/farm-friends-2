@@ -1,4 +1,4 @@
-import { WEATHER_AUDIO, WEATHER_KIND, WEATHER_SOUND, type WeatherLoopId } from '../constants/weather'
+import { WEATHER_AUDIO, WEATHER_KIND, type WeatherLoopId } from '../constants/weather'
 
 /** What the weather's sound is mixed from this frame. */
 export interface WeatherHearing {
@@ -58,11 +58,27 @@ export function mixWeatherInto(out: WeatherLevels, hearing: WeatherHearing): Wea
   return out
 }
 
-/** The thunder after a flash: `dice` 0..1 picks the delay; near when it comes soon, far and softer the later it comes. */
-export function thunderAfterFlash(dice: number): { id: string; delayMs: number; gain: number } {
-  const { min, max } = WEATHER_AUDIO.thunderDelayMs
-  const delayMs = min + dice * (max - min)
-  if (delayMs < WEATHER_AUDIO.nearUnderMs) return { id: WEATHER_SOUND.thunderNear, delayMs, gain: 1 }
-  const far = ramp(delayMs, WEATHER_AUDIO.nearUnderMs, max)
-  return { id: WEATHER_SOUND.thunderFar, delayMs, gain: 1 - far * (1 - WEATHER_AUDIO.farthestThunderGain) }
+/** How a thunder plays after its flash. */
+export interface Thunder {
+  near: boolean
+  delayMs: number
+  gain: number
+}
+
+/** The thunder of a flash `distance` away (0 overhead, 1 far): the farther, the later and the softer. */
+export function thunderAfterFlash(distance: number): Thunder {
+  const { thunderDelayMs, nearUnderMs, nearThunderGain, farthestThunderGain } = WEATHER_AUDIO
+  const delayMs = thunderDelayMs.min + distance * (thunderDelayMs.max - thunderDelayMs.min)
+  return {
+    near: delayMs < nearUnderMs,
+    delayMs,
+    gain: nearThunderGain + (farthestThunderGain - nearThunderGain) * distance,
+  }
+}
+
+/** The share rain and wind keep `sinceMs` after a thunder starts: down fast, then slowly back to all of it. */
+export function shareUnderThunder(sinceMs: number): number {
+  const { underThunder, thunderDropMs, thunderCoverMs } = WEATHER_AUDIO
+  if (sinceMs < thunderDropMs) return 1 - (1 - underThunder) * ramp(sinceMs, 0, thunderDropMs)
+  return underThunder + (1 - underThunder) * ramp(sinceMs, thunderDropMs, thunderCoverMs)
 }

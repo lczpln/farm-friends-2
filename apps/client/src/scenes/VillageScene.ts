@@ -382,7 +382,7 @@ export class VillageScene extends Phaser.Scene {
     this.audio = new GameAudio(this)
     this.soundscape = new PlaceSoundscape(this, this.audio, VILLAGE_SOUNDS)
     this.weatherSounds = new WeatherSounds(this, this.audio, this.sky!)
-    this.weather.onLightning(() => this.weatherSounds.thunder())
+    this.weather.onLightning((distance) => this.weatherSounds.thunder(distance))
     this.audio.load(villageSoundIds())
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
