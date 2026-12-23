@@ -1,6 +1,7 @@
 import { letterOpens, queueLetter, UNLOCK } from '../mail/letters'
 import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
 import { VILLAGE_NPC } from '../village/villageNpcs'
+import { isRiverOpen, RIVER_DOOR, RIVER_REFUSAL, type RiverRefusal } from '../river/riverRoad'
 import { MINE_CART_STOPS, MINE_FLOORS, MINE_OPEN_LEVEL } from './constants'
 
 /**
@@ -48,9 +49,13 @@ function wasMineLetterSent(doc: PlayerDoc): boolean {
   )
 }
 
-/** Why the door may not be gone through by this player, or null. Only the mine's door has a rule of its own. */
-export function doorRefusal(doc: PlayerDoc, door: string): MineEntranceRefusal | null {
+/**
+ * Why the door may not be gone through by this player, or null. The mine's mouth waits for its letter; the farm's way
+ * to the Rio da estrada waits for the bridge's repair (#275).
+ */
+export function doorRefusal(doc: PlayerDoc, door: string): MineEntranceRefusal | RiverRefusal | null {
   if (door === MINE_DOOR && !isMineOpen(doc)) return MINE_ENTRANCE_REFUSAL.boarded
+  if (door === RIVER_DOOR && !isRiverOpen(doc)) return RIVER_REFUSAL.bridgeBroken
   return null
 }
 
