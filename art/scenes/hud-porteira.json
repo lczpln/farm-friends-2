@@ -1,0 +1,49 @@
+{
+ "id": "hud-porteira",
+ "label": "HUD: placa da porteira: nome da fazenda",
+ "mode": "screen",
+ "size": [
+  512,
+  68
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": [
+  {
+   "material": "painel-tabua",
+   "preset": "HUD",
+   "values": {
+    "color": "@madeira+1",
+    "borderCorner": 16
+   },
+   "at": [
+    0,
+    0
+   ],
+   "size": [
+    512,
+    68
+   ]
+  },
+  {
+   "material": "painel-tabua",
+   "preset": "HUD",
+   "values": {
+    "color": "@madeira-1",
+    "borderCorner": 12,
+    "borderDepth": 2,
+    "edgeDark": 1
+   },
+   "at": [
+    8,
+    8
+   ],
+   "size": [
+    496,
+    52
+   ]
+  }
+ ],
+ "items": []
+}
