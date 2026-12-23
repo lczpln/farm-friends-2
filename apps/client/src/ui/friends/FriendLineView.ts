@@ -276,7 +276,7 @@ export class FriendLineView {
       const textLeft = person ? left + this.icon.width + FRIENDS_SHEET.gap : left
       this.text
         .setVisible(shown)
-        .setPosition(textLeft, Math.round(middle - this.text.height / 2))
+        .setPosition(textLeft, Math.round(middle - this.text.height / 2) - (person ? 0 : FRIENDS_SHEET.headingLift))
         .setAlpha(a * quiet)
     }
     if (line.kind !== 'friend') {
@@ -352,10 +352,10 @@ export class FriendLineView {
     this.gift.setCentre(giftX, middle, canGift ? alpha : alpha * GIFT_LOOK.noneLeftAlpha)
     const textLeft = left + disc + FRIENDS_SHEET.headGap
     this.side.setVisible(false)
-    // The thief stands on the farm's row, so the name has the whole width up to the gift.
-    const textRight = giftLeft - FRIENDS_SHEET.gap
+    // The thief, the gift and the X stand in one row, all on the line's middle (Lucas 2026-12-23).
+    const theftRight = giftLeft - FRIENDS_SHEET.gap
     const theftWidth = this.showTheft(line)
-    this.fitTexts(line, textRight - textLeft, textRight - textLeft - theftWidth)
+    this.fitTexts(line, theftRight - textLeft - theftWidth)
     const textTop = Math.round(middle - (this.text.height + FRIENDS_SHEET.lineGap + this.farm.height) / 2)
     this.text.setVisible(shown).setPosition(textLeft, textTop).setAlpha(alpha)
     const secondTop = textTop + this.text.height + FRIENDS_SHEET.lineGap
@@ -363,12 +363,11 @@ export class FriendLineView {
       .setVisible(shown)
       .setPosition(textLeft, secondTop)
       .setAlpha(alpha * FRIENDS_SHEET.farmAlpha)
-    const farmMiddle = Math.round(secondTop + this.farm.height / 2)
-    this.theft.place(textRight - this.theft.width, farmMiddle, alpha, theftWidth > 0)
+    this.theft.place(theftRight - this.theft.width, middle, alpha, theftWidth > 0)
   }
 
   /**
-   * What the thief says, and the width it takes from the farm's name: none when the player is under the theft level
+   * What the thief says, and the width it takes from the words: none when the player is under the theft level
    * (there is nothing to tell them yet).
    */
   private showTheft({ steal }: Extract<FriendLine, { kind: 'friend' }>): number {
@@ -409,16 +408,16 @@ export class FriendLineView {
   }
 
   /**
-   * Cuts the name and the farm to the room each has. Measured only when the words or the room change, not on every
+   * Cuts the name and the farm to the room they have. Measured only when the words or the room change, not on every
    * frame of a motion.
    */
-  private fitTexts(line: Extract<FriendLine, { kind: 'friend' }>, nameRoom: number, farmRoom: number): void {
-    const fitting = `${line.name}|${line.farm}|${nameRoom}|${farmRoom}`
+  private fitTexts(line: Extract<FriendLine, { kind: 'friend' }>, room: number): void {
+    const fitting = `${line.name}|${line.farm}|${room}`
     if (fitting === this.fitted) return
     this.fitted = fitting
     const measure = (font: Phaser.GameObjects.BitmapText) => (text: string) => font.setText(text).width
-    this.text.setText(fitText(line.name, nameRoom, measure(this.text)))
-    this.farm.setText(fitText(line.farm, farmRoom, measure(this.farm)))
+    this.text.setText(fitText(line.name, room, measure(this.text)))
+    this.farm.setText(fitText(line.farm, room, measure(this.farm)))
   }
 
   /** The sheet is gone: nothing shows until it is laid out again. */

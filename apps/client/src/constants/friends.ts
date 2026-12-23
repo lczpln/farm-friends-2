@@ -44,7 +44,6 @@ const FRIENDS_QUOTA = { height: 16, gapAbove: 6, askGap: 2 } as const
  * and the count, and the hairline that closes it off from the list.
  */
 export const FRIENDS_QUOTA_LOOK = {
-  iconGap: atDensity(3),
   /** From the row's top: the gift's middle, the label's line top and the meter's middle (the label's ink
    * sits below its line top). */
   iconMiddle: atDensity(8),
@@ -53,6 +52,8 @@ export const FRIENDS_QUOTA_LOOK = {
   segment: { w: atDensity(8), h: atDensity(4), gap: atDensity(1) },
   slot: { pad: atDensity(1), rim: 0x30140f, wood: 0x5a2e1c },
   countGap: atDensity(3),
+  /** The count's digits stand low in their line: lifted to the meter's middle. */
+  countLift: atDensity(0.5),
 } as const
 
 export const FRIENDS_SHEET = {
@@ -75,6 +76,8 @@ export const FRIENDS_SHEET = {
   /** A friend's farm is lighter than the name, but still read at a glance on the phone (critic r1). */
   farmAlpha: 0.78,
   heading: atDensity(12),
+  /** A heading's words stand this much over its middle: the legs of a "g" would touch the hairline under it. */
+  headingLift: atDensity(1),
   /** An empty list: a faded heart over the hint, "no friends yet" (critic, #165). */
   empty: { height: atDensity(44), gap: atDensity(2), heartAlpha: 0.35 },
   /** The day's gift meter (#645), fixed between Pedir and the list. The list gives up its room: the paper keeps its size. */
@@ -86,9 +89,9 @@ export const FRIENDS_SHEET = {
   gap: atDensity(3),
   /**
    * Unfriend's X on a friend's line: quieter than the wood buttons, well clear of the gift (critic). Its touch is
-   * line-high, from the middle of that gap to the paper's edge.
+   * line-high, from the middle of that gap to the paper's edge, and its ink ends on the paper's right margin.
    */
-  unfriend: { width: atDensity(11), gap: atDensity(6), alpha: 0.7 },
+  unfriend: { width: atDensity(6), gap: atDensity(8), alpha: 0.7 },
   /** Pedir while the list is full (a tap still says why). */
   fullAlpha: 0.45,
   /** Faded ink: a sent request waiting, the empty list's hint, a friend's Nível. */

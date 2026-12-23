@@ -53,12 +53,14 @@ export class TheftBadge {
   /** Lays the badge out from its left edge, centred on `middle`. */
   place(left: number, middle: number, alpha: number, shown: boolean): void {
     const x = Math.round(left + this.face.width / 2)
+    const { offsetX, offsetY, size } = THEFT_BADGE.pip
+    // The pip hangs below the face: what is centred is the two together.
+    const y = Math.round(middle - (offsetY + size / 2 - this.face.height / 2) / 2)
     this.face
-      .setPosition(x, middle)
+      .setPosition(x, y)
       .setVisible(shown)
       .setAlpha(this.left > 0 ? alpha : alpha * THEFT_LIMIT_FEEL.iconAlpha)
-    const { offsetX, offsetY } = THEFT_BADGE.pip
-    for (const pip of [this.count, this.lock]) pip.setPosition(x + offsetX, middle + offsetY, alpha, shown)
+    for (const pip of [this.count, this.lock]) pip.setPosition(x + offsetX, y + offsetY, alpha, shown)
   }
 
   destroy(): void {
