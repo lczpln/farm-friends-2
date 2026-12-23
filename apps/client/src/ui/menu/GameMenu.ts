@@ -2,6 +2,7 @@ import type Phaser from 'phaser'
 import type { PlayerDoc } from '@ff2/shared'
 import { accountGateway } from '../../account/gateway'
 import { FRIENDS_ICON } from '../../constants/friends'
+import { WIKI_ICON, WIKI_TEXT } from '../../constants/wiki'
 import { HUD_FONT_KEY } from '../../constants/entry'
 import { WoodButton } from '../kit/WoodButton'
 import { pressFeel } from '../kit/feel'
@@ -53,6 +54,7 @@ export class GameMenu {
   private anchor: MenuAnchor = { medalX: 0, left: 0, top: 0 }
   private readonly card: PlayerCard
   private readonly friends: ProfileRow
+  private readonly wiki: ProfileRow
   private readonly divider: Phaser.GameObjects.Rectangle
   private readonly soundButton: SoundButton
   private readonly soundWord: Phaser.GameObjects.BitmapText
@@ -68,6 +70,8 @@ export class GameMenu {
     private readonly onOpenChange: (open: boolean) => void,
     /** The Amigos row: the HUD slides the friends sheet in, in the menu's place. */
     onFriends: () => void,
+    /** The Wiki row: the HUD opens the wiki's drawer, in the menu's place. */
+    onWiki: () => void,
     private readonly player: () => PlayerDoc,
   ) {
     this.prefs = SoundPrefs.of(scene.game)
@@ -95,14 +99,17 @@ export class GameMenu {
       this.play(SOUND.tap)
       onFriends()
     })
+    this.wiki = new ProfileRow(scene, () => this.isSettled && onWiki(), WIKI_ICON, WIKI_TEXT.title)
     this.links = [
       this.friends,
       new ProfileRow(scene, () => this.visit('tools'), 'perfil-ferramentas', 'Ferramentas'),
       new ProfileRow(scene, () => this.visit('album'), 'perfil-album', 'Álbum de pesca'),
+      this.wiki,
       new ProfileRow(scene, () => this.visit('settings'), 'perfil-ajustes', 'Configurações'),
     ]
     const width = this.sheet.frame.width - 2 * (MENU.border + MENU.padding)
-    this.rules = this.links.map(() =>
+    // A line between each row and the next.
+    this.rules = this.links.slice(1).map(() =>
       scene.add
         .rectangle(0, 0, width, 1, MENU.divider.colour)
         .setOrigin(0)
@@ -174,12 +181,17 @@ export class GameMenu {
     return this.isSettled && this.page === 'profile' ? this.friends.centre() : null
   }
 
+  /** The Wiki row's middle on the screen, once the menu is still (scripted checks tap there). */
+  wikiRowCentre(): { x: number; y: number } | null {
+    return this.isSettled && this.page === 'profile' ? this.wiki.centre() : null
+  }
+
   /** Friend requests waiting for an answer: the Amigos row's red count. */
   setFriendRequests(waiting: number): void {
     this.friends.setCount(waiting)
   }
 
-  /** The friends sheet takes the menu's place: the menu slides out to the left, quietly. */
+  /** The friends sheet or the wiki takes the menu's place: the menu slides out to the left, quietly. */
   slideAway(): void {
     this.sheet.slideOut(-1)
   }
@@ -268,7 +280,7 @@ export class GameMenu {
     this.card.setVisible(main)
     for (const row of this.links) row.setVisible(main)
     this.rules.forEach((rule) => rule.setVisible(main))
-    this.logout.setVisible(main)
+    this.logout.setVisible(sound)
     this.back.setVisible(visible && !main)
     this.title.setVisible(visible && !main)
     this.list.setVisible(visible && !main && !sound)
@@ -286,18 +298,16 @@ export class GameMenu {
     // The strap runs from under the medal into the frame's top, so the sheet hangs from it.
     this.strap.setPosition(this.anchor.medalX, y + MENU.border).setAlpha(alpha)
     let top = y + MENU.border + MENU.padding
+    const bottom = y + this.sheet.frame.height - MENU.border - MENU.padding
     if (this.page === 'profile') {
       this.card.layout(left, top, alpha)
       top += MENU.card.height + MENU.sectionGap
-      const step = Math.floor(
-        (this.sheet.frame.height - 2 * (MENU.border + MENU.padding) - MENU.card.height - MENU.sectionGap - 42) / 4,
-      )
+      const step = Math.floor((bottom - top) / this.links.length)
       for (const [i, row] of this.links.entries()) {
         row.setTopLeft(left, top, right, alpha)
         top += step
-        this.rules[i]!.setPosition(left, top - Math.round((step - row.size) / 2)).setAlpha(alpha)
+        this.rules[i]?.setPosition(left, top - Math.round((step - row.size) / 2)).setAlpha(alpha)
       }
-      this.logout.setPosition((left + right) / 2, top + 21).setAlpha(alpha)
       return
     }
     this.back.setCentre(left + this.back.size / 2, top + 18, alpha)
@@ -324,6 +334,8 @@ export class GameMenu {
       )
       .setAlpha(alpha)
     top += MENU.sound.row + MENU.sectionGap
+
+    this.logout.setPosition((left + right) / 2, bottom - this.logout.height / 2).setAlpha(alpha)
 
     const rowAlpha = alpha * (this.prefs.settings.on ? 1 : MENU.volume.mutedAlpha)
     for (const { row } of this.rows) {

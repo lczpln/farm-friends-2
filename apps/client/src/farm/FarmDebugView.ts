@@ -134,7 +134,7 @@ export class FarmDebugView {
   }
 
   /** The Nível medal or the menu's Amigos row (the way to a friend's farm), or the clock (the weather panel). */
-  menuPoint(which: 'medal' | 'friendsRow' | 'clock'): { x: number; y: number } | null {
+  menuPoint(which: 'medal' | 'friendsRow' | 'wikiRow' | 'clock'): { x: number; y: number } | null {
     return this.parts().hud.menuPoint(which)
   }
 

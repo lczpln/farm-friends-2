@@ -129,8 +129,8 @@ export interface DebugApi {
   cameraScroll(): ScreenPoint
   /** Where the farmer's pin is on the page while the farmer is off the screen, or null. */
   farmerPinOnPage(): ScreenPoint | null
-  /** The Nível medal, the menu's Amigos row or the HUD clock on the page (null while the menu still moves). */
-  menuPointOnPage(which: 'medal' | 'friendsRow' | 'clock'): ScreenPoint | null
+  /** The Nível medal, the menu's Amigos or Wiki row, or the HUD clock on the page (null while the menu still moves). */
+  menuPointOnPage(which: 'medal' | 'friendsRow' | 'wikiRow' | 'clock'): ScreenPoint | null
   /** The weather panel's rows as shown (#306), null while it is closed or still moving. */
   weatherPanelText(): string[][] | null
   /** A person's button on the friends sheet (accept, refuse, a friend's gift), null until it stands still. */
