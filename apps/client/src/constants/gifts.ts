@@ -18,14 +18,19 @@ export const GIFT_TEXT = {
   more: '+',
   all: 'Tudo',
   send: 'Enviar',
-  /** Beside the faint Presentear once today's gifts are spent (critic r1). */
-  spent: (most: number) => `${most}/${most}`,
+  /** The friends sheet's daily meter (#645): item units, to all friends together. */
+  quota: 'Itens presenteados hoje',
+  quotaCount: (sent: number, most: number) => `${sent}/${most}`,
+  /** Under the meter once it is full. */
+  quotaSpent: 'Volte amanhã',
+  /** On the gift paper: how many units may still go today. */
+  left: (units: number) => (units === 1 ? 'Resta 1 item hoje' : `Restam ${units} itens hoje`),
   sent: (name: string) => `Presente enviado a ${name}`,
   received: (name: string) => name + ' te mandou um presente',
   waiting: (count: number) =>
     count === 1 ? 'Chegou presente no correio' : 'Chegaram ' + count + ' presentes no correio',
   /** No gifts left today (the friends list's button is faint then). */
-  noneLeft: 'Volta amanhã',
+  noneLeft: 'Volte amanhã',
   emptyBag: 'Nada para dar',
 } as const
 
@@ -61,8 +66,6 @@ export const GIFT_LOOK = {
   spentAlpha: 0.45,
   /** The friends list's Presentear when no gift is left today. */
   noneLeftAlpha: 0.45,
-  /** The "5/5" beside it sits this far up from the button's foot. */
-  spentInset: atDensity(2),
   /** Over the Bolsa (added to UI_DEPTH), under the toast. */
   depth: 40,
 } as const

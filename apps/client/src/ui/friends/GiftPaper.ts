@@ -18,13 +18,15 @@ export interface GiftStack {
 }
 
 /**
- * The paper above the Bolsa that picks how much of a stack goes to a friend (#195): "Para Iara" in ink; a row with the
+ * The paper above the Bolsa that picks how much of a stack goes to a friend (#195): "Para Iara" in ink over how many
+ * units may still go today (#645); a row with the
  * − plank, the item's icon, the count big and "de 7" small, the + plank; a foot row with Tudo and the wider Enviar
  * (the wrapped box). It only draws and counts; GiftFlow sends.
  */
 export class GiftPaper {
   private readonly paper: CutPaper
   private readonly title: Phaser.GameObjects.BitmapText
+  private readonly quota: Phaser.GameObjects.BitmapText
   private readonly icon: Phaser.GameObjects.Image
   private readonly count: Phaser.GameObjects.BitmapText
   private readonly of: Phaser.GameObjects.BitmapText
@@ -34,6 +36,8 @@ export class GiftPaper {
   private readonly send: PlankButton
   private stack: GiftStack | null = null
   private qty = 1
+  /** The most that can go: the stack, or less when today's allowance is smaller. */
+  private most = 1
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -46,6 +50,10 @@ export class GiftPaper {
     // The paper takes taps, so one on it never reaches the Bolsa under it.
     this.paper.takeTaps()
     this.title = addScreenText(scene, LABEL_FONT_KEY)
+      .setTintMode(Phaser.TintModes.FILL)
+      .setTint(GIFT_LOOK.ink)
+      .setDepth(depth + 1)
+    this.quota = addScreenText(scene, LABEL_FONT_KEY)
       .setTintMode(Phaser.TintModes.FILL)
       .setTint(GIFT_LOOK.ink)
       .setDepth(depth + 1)
@@ -68,7 +76,7 @@ export class GiftPaper {
       new PlankButton(scene, face, size, depth + 2, press)
     this.less = plank({ text: GIFT_TEXT.less }, button, () => this.change(this.qty - 1))
     this.more = plank({ text: GIFT_TEXT.more }, button, () => this.change(this.qty + 1))
-    this.all = plank({ text: GIFT_TEXT.all }, allButton, () => this.change(this.stack?.qty ?? 1))
+    this.all = plank({ text: GIFT_TEXT.all }, allButton, () => this.change(this.most))
     this.send = plank({ text: GIFT_TEXT.send }, sendButton, () => {
       if (this.stack) onSend(this.stack, this.qty, this.iconCentre())
     })
@@ -86,16 +94,18 @@ export class GiftPaper {
   }
 
   /**
-   * Opens for a stack, one unit chosen, centred over `centreX` with its foot `above` the Bolsa's top (screen px), so the
+   * Opens for a stack, one unit chosen of at most `left` today, centred over `centreX` with its foot `above` the Bolsa's top (screen px), so the
    * slots, tabs and the chosen item stay in sight; kept on the screen.
    */
-  show(friend: string, stack: GiftStack, centreX: number, bagTop: number): void {
+  show(friend: string, stack: GiftStack, left: number, centreX: number, bagTop: number): void {
     const { width, padding, lineGap, rowGap, sendButton, aboveBag } = GIFT_LOOK
     this.stack = stack
     this.title.setText(GIFT_TEXT.tab(friend))
+    this.most = Math.min(stack.qty, left)
+    this.quota.setText(GIFT_TEXT.left(left))
     this.icon.setFrame(iconFrame(this.scene, stack.itemId))
     this.change(1, false)
-    const height = Math.ceil(padding * 2 + this.title.height + lineGap + this.countRowHeight() + rowGap + sendButton.h)
+    const height = Math.ceil(padding * 2 + this.headHeight() + lineGap + this.countRowHeight() + rowGap + sendButton.h)
     const screenW = this.scene.scale.width
     const x = Math.round(Phaser.Math.Clamp(centreX - width / 2, padding, Math.max(padding, screenW - width - padding)))
     const y = Math.round(Math.max(padding, bagTop - aboveBag - height))
@@ -129,12 +139,12 @@ export class GiftPaper {
 
   /** Picks `qty` (kept between 1 and the stack), with a tap sound when it moved. */
   private change(qty: number, sound = true): void {
-    const most = this.stack?.qty ?? 1
+    const { most } = this
     const next = Phaser.Math.Clamp(qty, 1, most)
     if (sound && next !== this.qty) this.play(this.tapSound)
     this.qty = next
     this.count.setText(GIFT_TEXT.count(next))
-    this.of.setText(GIFT_TEXT.of(most))
+    this.of.setText(GIFT_TEXT.of(this.stack?.qty ?? most))
     this.less.setAlpha(next > 1 ? 1 : GIFT_LOOK.spentAlpha)
     for (const button of [this.more, this.all]) button.setAlpha(next < most ? 1 : GIFT_LOOK.spentAlpha)
     if (this.isOpen) this.placeCountRow()
@@ -145,6 +155,7 @@ export class GiftPaper {
     const { width, padding, rowGap, allButton, sendButton, buttonGap } = GIFT_LOOK
     const centreX = x + width / 2
     this.title.setPosition(Math.round(centreX - this.title.width / 2), y + padding)
+    this.quota.setPosition(Math.round(centreX - this.quota.width / 2), y + padding + this.title.height)
     this.placeCountRow()
     const countMiddle = this.countMiddle()
     const footY = countMiddle + this.countRowHeight() / 2 + rowGap + sendButton.h / 2
@@ -153,12 +164,17 @@ export class GiftPaper {
     this.send.setCentre(left + allButton.w + buttonGap + sendButton.w / 2, footY)
   }
 
+  /** The title and today's allowance under it. */
+  private headHeight(): number {
+    return this.title.height + this.quota.height
+  }
+
   private countRowHeight(): number {
     return Math.max(this.icon.displayHeight, GIFT_LOOK.button.h, this.count.height)
   }
 
   private countMiddle(): number {
-    return Math.round(this.title.y + this.title.height + GIFT_LOOK.lineGap + this.countRowHeight() / 2)
+    return Math.round(this.title.y + this.headHeight() + GIFT_LOOK.lineGap + this.countRowHeight() / 2)
   }
 
   /** − at the left edge, + at the right, the icon, the big count and "de N" centred between them. */
@@ -181,7 +197,7 @@ export class GiftPaper {
 
   /** The paper rises a little as it fades in, like the other panels (FEEL.popOffset over FEEL.popMs). */
   private pop(): void {
-    for (const part of [...this.paper.parts, this.title, this.icon, this.count, this.of]) {
+    for (const part of [...this.paper.parts, this.title, this.quota, this.icon, this.count, this.of]) {
       const home = part.y
       this.scene.tweens.killTweensOf(part)
       part.setAlpha(0).setY(home + FEEL.popOffset)
@@ -191,7 +207,7 @@ export class GiftPaper {
 
   private setVisible(visible: boolean): void {
     this.paper.setVisible(visible)
-    for (const part of [this.title, this.icon, this.count, this.of]) part.setVisible(visible)
+    for (const part of [this.title, this.quota, this.icon, this.count, this.of]) part.setVisible(visible)
     for (const plank of this.planks()) plank.setVisible(visible)
   }
 }

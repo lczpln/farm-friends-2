@@ -96,7 +96,7 @@ export interface GiftRequest {
   qty: number
 }
 
-/** The gift route's answer: the friend's name as written, and the gifts left today. */
+/** The gift route's answer: the friend's name as written, and the item units the sender may still give today. */
 export interface GiftReply {
   name: string
   giftsLeft: number

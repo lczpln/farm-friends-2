@@ -329,7 +329,6 @@ export class MineScene extends Phaser.Scene {
         this.bubbles.close()
       },
       gift: (name) => this.gifts.start(name),
-      canGift: () => this.gifts.canGift(),
     })
     this.hud.hideClock()
     this.bag = new BagPanel(

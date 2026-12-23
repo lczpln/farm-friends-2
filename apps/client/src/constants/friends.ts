@@ -34,6 +34,26 @@ export const FRIEND_COUNT_PIP = {
   breathe: { scale: 1.12, ms: 650 },
 } as const
 
+/** The gift meter's height, in density-1 art px: the label and the meter beside the gift, and a note under them. */
+const FRIENDS_QUOTA = { height: 21 } as const
+
+/**
+ * The day's gift meter (#645): the wrapped box, the label over a segmented gold-on-wood meter (the energy bar's tones)
+ * and the count, then "Volte amanhã" once it is full, and the hairline that closes it off from the list.
+ */
+export const FRIENDS_QUOTA_LOOK = {
+  iconGap: atDensity(3),
+  /** From the row's top: the gift's middle, the label's and the note's line tops (their ink sits lower) and the
+   * meter's middle. */
+  iconMiddle: atDensity(8),
+  labelTop: -atDensity(2),
+  meterMiddle: atDensity(10),
+  noteTop: atDensity(12),
+  segment: { w: atDensity(8), h: atDensity(5), gap: atDensity(1) },
+  slot: { pad: atDensity(1), rim: 0x30140f, wood: 0x5a2e1c },
+  countGap: atDensity(3),
+} as const
+
 export const FRIENDS_SHEET = {
   border: atDensity(FRIENDS_SHEET_ART.border),
   padding: atDensity(FRIENDS_SHEET_ART.padding),
@@ -42,7 +62,6 @@ export const FRIENDS_SHEET = {
   fieldHeight: atDensity(FRIENDS_SHEET_ART.field.h),
   askGap: atDensity(FRIENDS_SHEET_ART.askGap),
   askHeight: atDensity(FRIENDS_SHEET_ART.askButton.h),
-  listGap: atDensity(FRIENDS_SHEET_ART.listGap),
   /** A person's line; a section's heading is shorter. */
   line: atDensity(FRIENDS_SHEET_ART.line),
   /** A friend's line is taller (#166): their head, the name over the farm's name, and the gift button; heads keep
@@ -57,7 +76,12 @@ export const FRIENDS_SHEET = {
   heading: atDensity(12),
   /** An empty list: a faded heart over the hint, "no friends yet" (critic, #165). */
   empty: { height: atDensity(44), gap: atDensity(2), heartAlpha: 0.35 },
-  window: atDensity(FRIENDS_SHEET_ART.line * FRIENDS_SHEET_ART.lines),
+  /** The day's gift meter (#645), fixed between Pedir and the list. The list gives up its room: the paper keeps its size. */
+  quota: atDensity(FRIENDS_QUOTA.height),
+  /** The list window: what is left of the paper, a heading and three friends. */
+  window: atDensity(
+    FRIENDS_SHEET_ART.listGap + FRIENDS_SHEET_ART.line * FRIENDS_SHEET_ART.lines - FRIENDS_QUOTA.height,
+  ),
   /** Between the title and the back button, an icon and its name, a name and its buttons. */
   gap: atDensity(3),
   /** Faded ink: a sent request waiting, the empty list's hint, a friend's Nível. */
