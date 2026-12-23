@@ -10,8 +10,9 @@ import { CutPaper } from './CutPaper'
 export const TOAST_PRESENTED = 'toast-presented'
 
 /**
- * A short notice on the parchment (critique 06: the same paper as the menu, cut to size) centred under the top bar ("Danilo passou: +120" with a coin), fading after a while, or held
- * until `hide` (a state such as "Reconectando..."). A new notice replaces the one shown.
+ * A short notice on the parchment (critique 06: the same paper as the menu, cut to size) centred under the top bar
+ * ("Faltam 300 réis" with a coin), fading after a while, or held until `hide` (a state such as "Reconectando..."). A new
+ * notice replaces the one shown.
  */
 export class Toast {
   private readonly frame: CutPaper
