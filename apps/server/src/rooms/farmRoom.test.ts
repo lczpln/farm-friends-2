@@ -128,6 +128,8 @@ import {
   FORAGE,
   forageFrame,
   WILD_FRAME,
+  isTreeFrame,
+  wildSheetOf,
   type AppliedCommand,
   type DocMessage,
   type FarmSeatReply,
@@ -179,6 +181,7 @@ import { createPostgresPersistence } from '../store/postgresPersistence'
 import { newDevFarmer, sendJson } from '../testing/devFarmer'
 import { createTestDatabase } from '../testing/testDatabase'
 import { attachGameRooms, type GameRooms } from './attachGameRooms'
+import { forestRankingOf } from './forestRanking'
 import { registerFarmRoomRoute } from './farmRoomRoute'
 import { SoilFeed } from './soilFeed'
 import { loadFarmWorlds, type FarmWorld, type FarmWorlds } from './farmWorld'
@@ -1936,6 +1939,30 @@ describe('farm room', () => {
   )
 
   it(
+    'counts a tree the owner fells on the forest sign (#321)',
+    async () => {
+      const owner = await newFarmer('Lenhador', 'Sítio do Lenhador')
+      const doc = store.getPlayer(owner.id)!
+      const farm = worlds.of(doc.farm.biome)
+      const tree = [...farm.wilds.all()].find((spot) => isTreeFrame(spot.frame))!
+      doc.location = { mapId: 'farm', ...standBeside(farm.map, tree.position) }
+      doc.tools.tiers.machado = 3
+
+      const room = await joinRoom(owner.cookie)
+      const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+      await applied.next() // the joining tick
+      const hits = wildSheetOf(tree.frame)!.hits
+      for (let seq = 1; seq <= hits; seq++) {
+        room.send(FARM_MSG.command, { seq, command: { type: 'cut', pieceId: tree.id } })
+        expect((await applied.next()).seq).toBe(seq)
+      }
+      expect(forestRankingOf(store).players[owner.id]).toMatchObject({ name: 'Lenhador', felled: 1, planted: 0 })
+      await room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
     'cuts weeds only from beside them: the server rolls what falls, and visitors see them gone',
     async () => {
       const owner = await newFarmer('Roça', 'Sítio da Roça')
@@ -1961,6 +1988,8 @@ describe('farm room', () => {
       expect(predicted.confirm(answer).outcome.cut).toMatchObject({ felled: true, standing: null })
       expect(predicted.state.doc).toEqual(store.getPlayer(owner.id))
       expect(totalOf(doc.inventory, 'capim')).toBe(1)
+      // Weeds are no tree: the forest sign (#321) does not count them.
+      expect(forestRankingOf(store).players[owner.id]).toBeUndefined()
       await until(() => stateOf(watcher).wilds?.get(String(weeds.id))?.stage === '')
 
       // Another wild piece far away: refused where the farmer stands.

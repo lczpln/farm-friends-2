@@ -1,7 +1,9 @@
 import Phaser from 'phaser'
+import versions from 'virtual:asset-versions'
 import { BACKGROUND_COLOUR, GAME_PARENT_ELEMENT_ID } from './constants/render'
 import { ASSET_VERSION_PLUGIN_KEY } from './constants/assetVersions'
 import { AssetVersionPlugin } from './scenes/AssetVersionPlugin'
+import { versionedUrl } from './scenes/versionedUrl'
 import { BootScene } from './scenes/BootScene'
 import { FarmScene } from './scenes/FarmScene'
 import { VillageScene } from './scenes/VillageScene'
@@ -20,6 +22,9 @@ import { createNoMsaaCanvas, installHiDpiCanvas } from './view/hiDpiCanvas'
 import { keepLoopFocused } from './view/loopFocus'
 import { computeViewport } from './view/viewport'
 import { keepAudioRunning } from './audio/audioResume'
+import { keepMediaChannel } from './audio/mediaUnlock'
+import { SILENT_CLIP_URL } from './constants/mediaUnlock'
+import { SoundPrefs } from './state/SoundPrefs'
 
 // First, so an error while the game starts is reported too.
 errorReporter.install()
@@ -62,7 +67,10 @@ const game = new Phaser.Game({
 const syncHiDpi = scriptedBuild ? () => {} : installHiDpiCanvas(game)
 guardContextLoss(game.canvas)
 keepLoopFocused(game)
-if (game.sound instanceof Phaser.Sound.WebAudioSoundManager) keepAudioRunning(game.sound.context)
+if (game.sound instanceof Phaser.Sound.WebAudioSoundManager) {
+  keepAudioRunning(game.sound.context)
+  keepMediaChannel(SoundPrefs.of(game), versionedUrl(SILENT_CLIP_URL, versions))
+}
 exposeEntryDebugApi(game)
 
 /**

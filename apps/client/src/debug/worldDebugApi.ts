@@ -88,6 +88,11 @@ export interface WorldDebugApi {
   placeSigns(): { label: string; style: string; weather?: string }[]
   /** Fishing on the river (#275); null elsewhere. */
   riverFishing(): RiverFishingDebug | null
+  /** The forest sign's sheet once open and still: its tab and names (Morro, #321); null when closed. */
+  forestRanking(): { tab: number; names: string[] } | null
+  forestRankingTabOnPage(index: number): ScreenPoint | null
+  /** Whether the farmer is still walking to or swinging at a tree (Morro). */
+  forestWorking(): boolean
 }
 
 declare global {
@@ -137,6 +142,10 @@ export interface WorldDebugSource {
   biomeSign?: () => string | undefined
   /** Fishing on the river (#275): what the farm's `__ff2.fishing()` says, and the catch over another angler's head. */
   riverFishing?: () => RiverFishingDebug
+  /** The forest sign's open, settled sheet: its tab and the names in it (Morro, #321). */
+  forestRanking?: () => { tab: number; names: string[] } | undefined
+  forestRankingTab?: (index: number) => ScreenPoint | null
+  forestWorking?: () => boolean
 }
 
 export interface RiverFishingDebug {
@@ -198,6 +207,12 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     texturePeakMb: () => peak.read(),
     resetTexturePeak: () => peak.reset(),
     dollsDressing: () => dollsDressing(game),
+    forestRanking: () => source.forestRanking?.() ?? null,
+    forestWorking: () => source.forestWorking?.() ?? false,
+    forestRankingTabOnPage: (index) => {
+      const at = source.forestRankingTab?.(index)
+      return at ? screenToPage(game, at) : null
+    },
     donationButtonOnPage: (amount) => {
       const at = source.donationButton?.(amount)
       return at ? screenToPage(game, at) : null
