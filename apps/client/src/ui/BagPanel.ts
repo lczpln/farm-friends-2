@@ -73,7 +73,10 @@ export interface BagView {
   quick?: { label: string; run: () => void }
   actionOf?(entry: BagEntry): BagAction | undefined
   descriptionOf?(entry: BagEntry): string | undefined
-  /** Only the standalone bag offers the seed card. Transfers and shops keep their receipts. */
+  /**
+   * The seed card behind the receipt's "i": the Bolsa, and a seed shop, whose `price` quote stays beside the card and
+   * under it (#648). Transfers and sales never offer it.
+   */
   cropOfSeed?(itemId: string): CropSheet | undefined
   detailsOf?(entry: BagEntry, qty: number): readonly BagLine[]
   /** The tab's icon, shown open or closed. */
@@ -392,6 +395,10 @@ export class BagPanel {
   }
   quantityCentre(part: QuantityPart) {
     return this.sheet.isSettled ? this.controls.centre(part) : null
+  }
+  /** The seed card's "i" (#599, #648); null when the selection has no card. */
+  infoCentre() {
+    return this.sheet.isSettled ? this.controls.centre('info') : null
   }
   quickCentre() {
     return this.sheet.isSettled ? this.controls.centre('quick') : null
