@@ -51,7 +51,8 @@ export class GiftQuotaRow {
   }
 
   /** Lays the row out from its top left, `width` wide, at the sheet's fade. */
-  place(left: number, width: number, top: number, alpha: number): void {
+  place(left: number, width: number, rowTop: number, alpha: number): void {
+    const top = rowTop + FRIENDS_SHEET.quotaGap
     const { iconGap, iconMiddle, labelTop, meterMiddle, noteTop, segment, slot, countGap } = FRIENDS_QUOTA_LOOK
     const meterWidth = GIFT.perSenderDay * (segment.w + segment.gap) - segment.gap + slot.pad * 2
     const meterHeight = segment.h + slot.pad * 2
@@ -74,7 +75,7 @@ export class GiftQuotaRow {
     }
     for (const part of [this.icon, this.label, this.count, this.note, this.meter, this.rule]) part.setAlpha(alpha)
     this.rule
-      .setPosition(left, Math.round(top + FRIENDS_SHEET.quota - FRIENDS_SHEET.rule.width))
+      .setPosition(left, Math.round(rowTop + FRIENDS_SHEET.quota - FRIENDS_SHEET.rule.width))
       .setSize(width, FRIENDS_SHEET.rule.width)
   }
 }
