@@ -1277,6 +1277,7 @@ export class FarmScene extends Phaser.Scene {
       space: this.space,
       source,
       reblock: () => this.clearing.reblockGround(),
+      collision: () => this.map.collision,
       tappable: {
         add: (piece, image) => this.interactions.addPiece(piece, image, GARDEN_SIGN_TARGET, session.canWork),
         moved: (pieceId, foot) => this.interactions.moveFoot(pieceId, foot),
@@ -1291,6 +1292,8 @@ export class FarmScene extends Phaser.Scene {
             labels: this.ui.labels,
             toast: this.ui.toast,
             walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
+            lookAt: (x, y, ms) => this.walker.lookAt(x, y, ms),
+            recentre: () => this.walker.recentre(),
           }
         : undefined,
     })

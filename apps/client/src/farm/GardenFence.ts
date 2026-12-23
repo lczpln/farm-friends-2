@@ -116,13 +116,18 @@ export class GardenFence {
     const startBoards = () => {
       boardsStarted()
       boards.forEach((piece, i) => this.later(i * GARDEN_GATE.boardEveryMs, () => this.jump(piece, i)))
-      const growAt = GARDEN_GATE.growAtMs - GARDEN_GATE.boardsAtMs
+      // The corner closes as the last board comes down.
+      const { crouchMs, flyMs } = GARDEN_GATE.board
+      const growAt = (boards.length - 1) * GARDEN_GATE.boardEveryMs + crouchMs + flyMs
       for (const piece of fresh) this.later(growAt, () => this.sprout(piece))
       if (fresh.length > 0) this.later(growAt, () => this.hooks.grew())
     }
-    // The new front line crosses the sign. Wait for its entire jump, even on slow frames.
+    // The new front line crosses the sign: it leads the wave, so it is in the air before the first run follows.
     if (moving.includes(sign)) {
-      this.later(startMs, () => this.jump(sign, 0, () => this.later(GARDEN_GATE.afterSignMs, startBoards)))
+      this.later(startMs, () => {
+        this.jump(sign, 0)
+        this.later(GARDEN_GATE.signLeadMs, startBoards)
+      })
     } else {
       this.later(startMs, startBoards)
     }
@@ -185,7 +190,7 @@ export class GardenFence {
   }
 
   /** One run (or the sign) jumps to its new place: crouch, an arc stretched tall, a bounce on landing. */
-  private jump(piece: GardenFencePiece, index: number, done?: () => void): void {
+  private jump(piece: GardenFencePiece, index: number): void {
     const shown = this.shown.get(piece.key)
     if (!shown) return
     const { board } = GARDEN_GATE
@@ -194,7 +199,9 @@ export class GardenFence {
     const to = tileToWorld(piece.u, piece.v, vec2())
     const mapPiece = this.mapPiece(piece)
     shown.piece = piece
-    this.shadows.replace(shown.shadowId, null)
+    // Its shadow waits where it lands: the ground shows the jump before the board comes down.
+    const atlas = this.scene.textures.get(PIECES_ATLAS_KEY)
+    this.shadows.replace(shown.shadowId, shadowStampOf(atlas, piece.frame, mapPiece, to.x, to.y))
     // In flight it draws over whatever it passes, as at its new place in front.
     image.setDepth(Math.max(image.depth, depthOfPiece(mapPiece)))
     const flight = { t: 0 }
@@ -225,7 +232,7 @@ export class GardenFence {
             this.hooks.landed(piece.u, piece.v, index)
           },
         },
-        { scaleY: 1, duration: board.landMs / 2, ease: 'Quad.easeIn', onComplete: done },
+        { scaleY: 1, duration: board.landMs / 2, ease: 'Quad.easeIn' },
       ],
     })
     this.tweens.push(chain as unknown as Phaser.Tweens.Tween)

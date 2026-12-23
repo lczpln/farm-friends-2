@@ -21,25 +21,27 @@ export const GARDEN_GATE = {
   /** 1400 ms: the sign hops, the gate creaks. */
   signHopAtMs: 1400,
   signHop: { height: atDensity(4), ms: 200 },
-  /** Even the longest side (seven jumps) lands before the corners grow at 2190 ms. */
+  /** The boards start; the longest side (seven jumps) lands by 2110 ms, before the strip lights up. */
   boardsAtMs: 1420,
-  /** On a new row, let the sign settle before starting the boards and the rest of the show. */
-  afterSignMs: 120,
-  boardEveryMs: 65,
+  /** Once the coins are in, the view glides to the side that grows, so its boards are seen jumping. */
+  lookAtMs: 1000,
+  lookMs: 420,
+  /** On a new row the sign leads the wave by two boards, out of the first run's way. */
+  signLeadMs: 110,
+  boardEveryMs: 55,
   board: {
     crouchScaleY: 0.8,
     crouchMs: 60,
     stretchScaleY: 1.15,
-    flyMs: 200,
-    lift: atDensity(6),
+    flyMs: 300,
+    lift: atDensity(13),
     landScaleY: 0.9,
     landMs: 80,
     /** One art pixel of camera shake as each board lands. */
     shakeMs: 60,
     shakeIntensity: 0.002,
   },
-  /** 2190 ms: the new corner runs grow out of the ground, with a small tick a little lower. */
-  growAtMs: 2190,
+  /** The new corner runs grow out of the ground as the last board lands, with a small tick a little lower. */
   growMs: 180,
   growTickSemitones: -5,
   /** 2200 to 2450 ms: the new strip of grass flashes light and sparkles pop over it. */

@@ -1,5 +1,8 @@
 import {
   bicaBounds,
+  clearFenceLanding,
+  fenceLines,
+  type CollisionGrid,
   checkBuyGardenStep,
   farmContext,
   FARM_COMMAND,
@@ -63,6 +66,8 @@ export interface GardenGateParts {
   source: GardenSource
   /** The ground blocks again (the fence moved). */
   reblock: () => void
+  /** The ground as it blocks now. */
+  collision: () => CollisionGrid
   /** The sign joins the things one taps (its image, as a map piece), and follows it when it moves. */
   tappable: {
     add: (piece: MapPiece, image: Phaser.GameObjects.Image) => void
@@ -78,6 +83,9 @@ export interface GardenGateParts {
     labels: FloatingLabels
     toast: Toast
     walkTo: (u: number, v: number, onArrival?: () => void) => void
+    /** The view glides to a world point, and back to the farmer. */
+    lookAt: (x: number, y: number, ms: number) => void
+    recentre: () => void
   }
 }
 
@@ -287,7 +295,11 @@ export class GardenGate {
       return
     }
     // The server said otherwise (a refusal): the fence stands as the doc has it.
-    if (this.showing && !grew) this.finish()
+    if (this.showing && !grew) {
+      this.finish()
+      this.parts.audio.play(SOUND.denied)
+      this.parts.owner?.toast.show(GARDEN_GATE_TEXT.blocked)
+    }
     this.fence.showAt(size)
   }
 
@@ -372,6 +384,10 @@ export class GardenGate {
         else audio.play(SOUND.buy)
       })
     })
+    this.at(GARDEN_GATE.lookAtMs, () => {
+      const side = movingSideMiddle(this.parts.origin, from, to)
+      owner.lookAt(side.x, side.y, GARDEN_GATE.lookMs)
+    })
     // 1400 ms: the sign hops and the gate creaks.
     this.at(GARDEN_GATE.signHopAtMs, () => {
       audio.play(SOUND.gate)
@@ -384,8 +400,7 @@ export class GardenGate {
   /** From the boards to the end: the fence moves, the farmers hop, the strip lights up, the title shows. */
   private playFence(from: GardenSize, to: GardenSize, boardsAtMs: number, step?: GardenStep): void {
     if (!this.showing) this.startShow(to)
-    const landing = fenceHop(this.parts.origin, from, to, this.parts.player.position)
-    if (landing) this.at(boardsAtMs, () => this.hopFarmer(landing, to))
+    const aim = fenceHop(this.parts.origin, from, to, this.parts.player.position)
     this.fence.grow(to, boardsAtMs, () => {
       const flashAt = GARDEN_GATE.flashAtMs - GARDEN_GATE.boardsAtMs
       this.at(flashAt, () => this.lightStrip(from, to))
@@ -396,6 +411,9 @@ export class GardenGate {
         this.at(flashAt + GARDEN_GATE.flashMs, () => this.finish())
       }
     })
+    // The fence already blocks where it goes, as on the server: both land the farmer on the same free spot.
+    const landing = aim && clearFenceLanding(this.parts.origin, to, aim, this.parts.collision())
+    if (landing) this.at(boardsAtMs, () => this.hopFarmer(landing, to))
   }
 
   private startShow(to: GardenSize): void {
@@ -417,6 +435,7 @@ export class GardenGate {
     this.showing = null
     this.catcher.disableInteractive()
     if (to) this.fence.showAt(to)
+    this.parts.owner?.recentre()
   }
 
   private hurry(): void {
@@ -549,6 +568,15 @@ export class GardenGate {
     for (const timer of this.timers) timer.remove(false)
     this.timers.length = 0
   }
+}
+
+/** The middle of the side that moves out, halfway between its old and new line (world px). */
+function movingSideMiddle(origin: FieldOrigin, from: GardenSize, to: GardenSize): Vec2 {
+  const before = fenceLines(origin, from)
+  const after = fenceLines(origin, to)
+  return after.u1 > before.u1
+    ? tileToWorld((before.u1 + after.u1) / 2, (after.v0 + after.v1) / 2, vec2())
+    : tileToWorld((after.u0 + after.u1) / 2, (before.v1 + after.v1) / 2, vec2())
 }
 
 /** The cells the garden gained (plots, not the margin). */
