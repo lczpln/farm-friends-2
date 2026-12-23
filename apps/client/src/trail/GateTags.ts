@@ -4,6 +4,7 @@ import {
   farmOfGateDoor,
   tileToWorld,
   vec2,
+  worldToTile,
   type GameMap,
   type MapPiece,
   type TrailGate,
@@ -15,6 +16,7 @@ import { FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
 import { DEPTH } from '../constants/depth'
 import { GATE_TAG } from '../constants/trail'
 import { FARMER_PIN } from '../constants/ui'
+import { insetInView } from './gateSight'
 import { GateTag, type TagBox } from './GateTag'
 
 interface PlacedTag {
@@ -29,13 +31,16 @@ const MAILBOX_NEAR_TILES = 4
 
 /**
  * The living name tags over every neighbour's gate on the trail (#337): each springs up as the farmer walks up to its
- * gate and folds as they walk on, so a long trail never reads as a wall of labels; the nearest stands a little higher.
+ * gate or the camera is dragged to it (Lucas 2026-12-23), and folds as they move on, so a long trail never reads as a wall
+ * of labels; the one nearest the middle of the view stands a little higher.
  * A tag points down at its gate's mailbox (critic r1), stays whole on screen and stacks clear of its neighbours.
  */
 export class GateTags {
   private readonly tags: PlacedTag[] = []
   private readonly boxes: TagBox[] = []
   private nearest: PlacedTag | undefined
+  /** The ground in the middle of the view (tiles). */
+  private readonly look = vec2()
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -81,8 +86,12 @@ export class GateTags {
     approach: () => void,
     keepClear?: { x: number; y: number; radius: number },
   ): void {
-    const nearest = this.nearestTo(farmer)
     const camera = this.scene.cameras.main
+    const view = camera.worldView
+    worldToTile(view.centerX, view.centerY, this.look)
+    const nearest = this.nearestTo(this.look)
+    const farmerFoot = tileToWorld(farmer.x, farmer.y, vec2())
+    const farmerInView = view.contains(farmerFoot.x, farmerFoot.y)
     const onlyNearest = camera.zoom < GATE_TAG.oneAtATimeBelowZoom
     this.boxes.length = 0
     this.boxes.push(this.farmerBox(farmer))
@@ -95,18 +104,24 @@ export class GateTags {
       const isNearest = placed === nearest
       const allowed = !bubblesOpen && (isNearest || !onlyNearest)
       const wasShown = placed.tag.isShown
-      placed.tag.update(this.distance(placed, farmer), isNearest, allowed, timeMs)
+      const sight = {
+        // A farmer left out of view raises nothing: their gates' plaques would only ride the screen's edge.
+        farmerTiles: farmerInView ? this.distance(placed, farmer) : Infinity,
+        lookTiles: this.distance(placed, this.look),
+        insetPx: insetInView(placed.tag.anchor, view, camera.zoom),
+      }
+      placed.tag.update(sight, isNearest, allowed, timeMs)
       if (!wasShown && placed.tag.isShown) approach()
       const box = placed.tag.place(camera, GATE_TAG.screenMarginPx, this.boxes)
       if (box) this.boxes.push(box)
     }
   }
 
-  /** The gate nearest the farmer; the one that was keeps it until another is clearly closer. */
-  private nearestTo(farmer: Vec2): PlacedTag | undefined {
-    let nearestDistance = this.nearest ? this.distance(this.nearest, farmer) - GATE_TAG.nearestStickTiles : Infinity
+  /** The gate nearest a point on the ground; the one that was keeps it until another is clearly closer. */
+  private nearestTo(point: Vec2): PlacedTag | undefined {
+    let nearestDistance = this.nearest ? this.distance(this.nearest, point) - GATE_TAG.nearestStickTiles : Infinity
     for (const placed of this.tags) {
-      const distance = this.distance(placed, farmer)
+      const distance = this.distance(placed, point)
       if (distance >= nearestDistance) continue
       nearestDistance = distance
       this.nearest = placed
@@ -136,7 +151,7 @@ export class GateTags {
     return { left: foot.x - half, right: foot.x + half, top: foot.y - FARMER_HEAD_ABOVE_FOOT, bottom: foot.y }
   }
 
-  private distance(placed: PlacedTag, farmer: Vec2): number {
-    return Math.hypot(placed.at.x - farmer.x, placed.at.y - farmer.y)
+  private distance(placed: PlacedTag, point: Vec2): number {
+    return Math.hypot(placed.at.x - point.x, placed.at.y - point.y)
   }
 }

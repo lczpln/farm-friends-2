@@ -4,6 +4,7 @@ import { GATE_TAG } from '../constants/trail'
 import { prefersReducedMotion } from '../ui/kit/feel'
 import { gateHead } from './gateHead'
 import { GatePlaque } from './GatePlaque'
+import { gateInSight, type GateSight } from './gateSight'
 
 /** A shown tag's box in the world (px), so its neighbours stack clear of it. */
 export interface TagBox {
@@ -58,13 +59,14 @@ export class GateTag {
   }
 
   /**
-   * Once a frame: springs up within `showTiles` of the farmer and folds beyond `hideTiles` (or when it may not show: open
-   * bubbles take its place, or the view is too far out for more than the nearest); bobs, and stands higher when its gate is the nearest. `place` then puts it on screen.
+   * Once a frame: springs up when the farmer comes near or the camera looks at its gate (`gateInSight`) and folds when
+   * neither holds (or when it may not show: open bubbles take its place, or the view is too far out for more than the
+   * nearest); bobs, and stands higher when its gate is the nearest. `place` then puts it on screen.
    */
-  update(distanceTiles: number, nearest: boolean, allowed: boolean, timeMs: number): void {
-    if (distanceTiles <= GATE_TAG.portraitTiles) this.askHead()
-    const reach = this.shown ? GATE_TAG.hideTiles : GATE_TAG.showTiles
-    const want = allowed && distanceTiles <= reach
+  update(sight: GateSight, nearest: boolean, allowed: boolean, timeMs: number): void {
+    const inSight = gateInSight(sight, this.shown)
+    if (inSight || sight.lookTiles <= GATE_TAG.portraitTiles) this.askHead()
+    const want = allowed && inSight
     if (want !== this.shown) {
       if (want) this.springUp()
       else this.fold()

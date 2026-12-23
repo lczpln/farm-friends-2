@@ -35,8 +35,7 @@ export class GatePlaque {
     private readonly closed: boolean,
   ) {
     const farm = scene.add.bitmapText(0, 0, HUD_FONT_KEY, upperCase(shortFarmName(gate.farm)))
-    const ownerName = shortName(gate.owner)
-    const owner = scene.add.bitmapText(0, 0, NAME_FONT_KEY, upperCase(closed ? GATE_CLOSED.tag(ownerName) : ownerName))
+    const owner = scene.add.bitmapText(0, 0, NAME_FONT_KEY, upperCase(shortName(gate.owner)))
     const sprig = addIcon(scene, 0, 0, GATE_SPRIG_ICONS[gate.biome])
     this.layout = gatePlaqueLayout(farm.width, owner.width, sprig.width)
     const { plank, medallion } = this.layout
@@ -96,7 +95,7 @@ export class GatePlaque {
     this.body.destroy()
   }
 
-  /** A closed gate's plank and medallion go grey; the plate stays light, so "Rosa saiu" reads (critic r1). */
+  /** A closed gate's plank and medallion go grey; the plate stays light, so the owner's name reads (critic r1). */
   private wood(image: Phaser.GameObjects.Image): Phaser.GameObjects.Image {
     return this.closed ? image.setTint(GATE_CLOSED.wood) : image
   }

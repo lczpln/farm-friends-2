@@ -11,7 +11,6 @@ export const GATE_CLOSED = {
   /** Multiplied by the warm wood to give a neutral grey. */
   wood: 0x9fb4d0,
   icon: 'cadeado',
-  tag: (owner: string) => `${owner} saiu`,
   notice: (owner: string) => `A porteira de ${owner} está fechada.`,
 } as const
 
@@ -58,12 +57,18 @@ export const GATE_TAG = {
   /** Longer names are cut at a word to this many letters (names go up to 24), so a plaque never spans the lane. */
   maxChars: 16,
   /**
-   * Springs up within this many tiles of the farmer, folds away beyond `hideTiles` (#520: read before arriving; the gap
+   * Springs up within this many tiles of the farmer in view, folds away beyond `hideTiles` (#520: read before arriving; the gap
    * between the two keeps it from flickering when the farmer turns at the edge). Gates stand 6 tiles apart.
    */
   showTiles: 7,
   hideTiles: 8.5,
-  /** A friend's head is painted from this far, so it is there when the plaque springs up. */
+  /**
+   * It also springs up wherever the farmer is once the camera looks at its gate (Lucas 2026-12-23): the mailbox at least
+   * `showInsetPx` screen px inside the view, until it is nearer the edge than `hideInsetPx`. Wide enough that a phone
+   * dragged along the lane shows two plaques, not three.
+   */
+  sight: { showInsetPx: atDensity(24), hideInsetPx: atDensity(8) },
+  /** A friend's head is painted from this far from what the camera looks at, so it is there when the plaque springs up. */
   portraitTiles: 12,
   /**
    * Zoomed out the plaques keep their size on the screen, as the home pin does (critic r1: shrunk letters lose their
@@ -81,7 +86,7 @@ export const GATE_TAG = {
   /** While shown it bobs this far up and back, once per `bobMs` (whole pixels). */
   bobPx: atDensity(1),
   bobMs: 2400,
-  /** The plaque of the gate nearest the farmer stands this much higher than the others. */
+  /** The plaque of the gate nearest the middle of the view stands this much higher than the others. */
   nearestLift: atDensity(2),
   /**
    * The green dot of a friend playing now, on the medallion's lower left rim: dark outline, a cream ring, the green core
