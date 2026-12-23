@@ -45,10 +45,10 @@ export class GatePlaque {
 
     this.tail = this.drawTail()
     this.plate = this.buildPlate(owner)
-    this.badge = this.buildBadge()
+    this.badge = this.buildBadge(sprig)
     const online = gate.online && sign === GATE_BADGE.friend ? this.onlineDot() : []
     this.body = scene.add.container(0, 0, [
-      sprig,
+      ...(this.badge === sprig ? [] : [sprig]),
       ...this.planks(
         GATE_PLAQUE_SCENE.farm,
         GATE_TAG.plankCorner,
@@ -143,12 +143,16 @@ export class GatePlaque {
     return this.wood(this.scene.add.image(x, y, key))
   }
 
-  /** Who the gate belongs to at a glance: a padlock once closed, a "+" to befriend, a house, or the head's stand-in. */
-  private buildBadge(): Phaser.GameObjects.Image | Phaser.GameObjects.Graphics {
+  /**
+   * Who the gate belongs to at a glance: a padlock once closed, the head's stand-in for a friend, a "+" to befriend. A
+   * neighbour nobody may add now wears the farm's own sprig, moved in from the plank's corner: a farm of these parts,
+   * never a house, which is the home pin's (critic).
+   */
+  private buildBadge(sprig: Phaser.GameObjects.Image): Phaser.GameObjects.Image | Phaser.GameObjects.Graphics {
     const { x, y } = this.layout.medallion
     if (this.sign === GATE_BADGE.closed) return addIcon(this.scene, x, y, GATE_CLOSED.icon)
     if (this.sign === GATE_BADGE.friend) return addIcon(this.scene, x, y, GATE_TAG.fallbackIcon)
-    if (this.sign === GATE_BADGE.neighbour) return addIcon(this.scene, x, y, GATE_TAG.neighbourIcon)
+    if (this.sign === GATE_BADGE.neighbour) return sprig.setPosition(x, y)
     const { plusArm: arm, plusStroke: stroke } = GATE_TAG
     return this.scene.add
       .graphics({ x, y })
