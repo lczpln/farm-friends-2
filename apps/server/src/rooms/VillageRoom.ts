@@ -73,8 +73,8 @@ import {
   type GoldenBookReply,
   type OrdersReply,
   FROST_SHARE,
-  lurdinhaMoments,
-  type LurdinhaMoment,
+  villagerMoments,
+  type VillagerMoment,
   type PlayerDoc,
   type TimeReply,
   type Vec2,
@@ -253,14 +253,14 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     if (typeof forecast !== 'boolean' || (forecast && message.npc !== 'cedinho')) return
     const tip = message.tip ?? false
     if (typeof tip !== 'boolean' || (tip && message.npc !== 'ana')) return
-    // The can replaces the normal line. Only advance the tale if it was actually heard.
+    // The can and the forecast replace the normal line. Only advance the tale if it was actually heard.
     const seen = [...doc.story.seen]
     const now = this.deps.now()
-    const moments = message.npc === 'lurdinha' ? this.momentsOf(doc, now) : []
-    const line = this.npcs.talk(message.npc, { x: farmer.x, y: farmer.y }, now, seen, tip, Math.random, moments)
+    const at = { x: farmer.x, y: farmer.y }
+    const line = this.npcs.talk(message.npc, at, now, seen, tip, Math.random, this.momentsOf(doc, now))
     const heard = typeof line === 'number'
     const primeiraLata = heard && message.npc === 'ana' && !tip && giveFirstCan(doc)
-    if (heard && (message.npc === 'ana' || message.npc === 'lurdinha')) {
+    if (heard && !forecast) {
       if (!primeiraLata) doc.story.seen = seen
       this.deps.store.markPlayerDirty(doc.id)
     }
@@ -275,9 +275,9 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     } satisfies NpcSaidReply)
   }
 
-  private momentsOf(doc: PlayerDoc, now: number): LurdinhaMoment[] {
+  private momentsOf(doc: PlayerDoc, now: number): VillagerMoment[] {
     const farmFrost = this.deps.weather?.skyAt(doc.farm.world).frost ?? 0
-    return lurdinhaMoments(doc, now, { raining: this.sky.isRaining(), frost: farmFrost >= FROST_SHARE })
+    return villagerMoments(doc, now, { raining: this.sky.isRaining(), frost: farmFrost >= FROST_SHARE })
   }
 
   private onFishingGear(client: SeatClient, message: unknown, action: FishingGearReply['action']): void {

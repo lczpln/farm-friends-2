@@ -5,9 +5,9 @@ import { atDensity, type TourStep } from '@ff2/shared'
  * moves. Steps without a line (`crescer`, `fim`) show nothing.
  */
 export const TOUR_LINES: Readonly<Partial<Record<TourStep, string>>> = {
-  plantar: 'Primeiro, planta um rabanete: toca na terra arada e escolhe Plantar.',
-  regar: 'Planta com sede não cresce. Pega o regador e molha.',
-  vender: 'O Danilo passa à meia-noite e paga o que estiver na caixa. Coloca a colheita no caixote.',
+  plantar: 'Bora trabalhar! Toca na terra arada, escolhe Plantar e põe um rabanete.',
+  regar: 'Planta com sede não cresce, nem gente. Pega o regador e molha!',
+  vender: 'Bota a colheita no caixote. O Danilo passa à meia-noite e paga tudo.',
 }
 
 /** The button on every step that ends the tour for good. */

@@ -11,7 +11,7 @@ import {
   gateDoorOf,
   isNightHour,
   loadTiledMap,
-  LURDINHA_LINES,
+  NPC_LINES,
   npcSpawn,
   REPAIRS,
   stallUnitPrice,
@@ -507,7 +507,7 @@ test('dev: Tia Lurdinha tells her tale when asked and trades in silence', async 
     const spoken = await owner.waitForFunction(() => window.__ff2world!.npcLine())
     expect(await spoken.jsonValue()).toEqual({
       npc: 'lurdinha',
-      line: LURDINHA_LINES[0]!.replace('{sobrinho}', 'sobrinha'),
+      line: NPC_LINES.lurdinha[0]!.replace('{sobrinho}', 'sobrinha'),
     })
     expect(errors).toEqual([])
   } finally {

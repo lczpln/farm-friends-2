@@ -134,7 +134,7 @@ describe('village NPCs', () => {
     const npcs = village(now)
     const cedinho = npcs.stateOf('cedinho')
     const beside = { x: cedinho.x - 1, y: cedinho.y }
-    expect(npcs.talk('cedinho', beside, now, [], false, () => 0.99)).toBe(NPC_LINES.cedinho.length - 1)
+    expect(npcs.talk('cedinho', beside, now, [])).toBe(0)
     expect(cedinho.facing).not.toBe(VILLAGE_NPCS.cedinho.postFacing)
     expect(npcs.talk('cedinho', { x: cedinho.x + 5, y: cedinho.y }, now, [])).toBe('far')
     expect(village(brasilia(22)).talk('cedinho', beside, brasilia(22), [])).toBe('asleep')

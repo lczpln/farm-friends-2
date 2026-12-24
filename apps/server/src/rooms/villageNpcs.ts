@@ -11,20 +11,25 @@ import {
   isFacing,
   isVillageOpen,
   nextAnaLine,
-  nextLurdinhaLine,
   npcPlanAt,
   npcSpawn,
   strollSpawn,
   type CollisionGrid,
   type Facing,
   type GameMap,
-  type LurdinhaMoment,
   type NpcSaidReply,
   type Vec2,
   type VillageNpcId,
   NPC_LINES,
+  CEDINHO,
+  LURDINHA,
+  type Storyteller,
+  type VillagerMoment,
 } from '@ff2/shared'
 import { NpcWalker } from './npcWalker'
+
+/** The villagers whose lines go on from where each player left them. */
+const STORYTELLERS: Partial<Record<VillageNpcId, Storyteller>> = { cedinho: CEDINHO, lurdinha: LURDINHA }
 
 /** The fields of an NPC the room shares with its players (NpcView); the schema object or a plain one in tests. */
 export interface NpcFields {
@@ -143,7 +148,7 @@ class NpcActor {
     seen: string[],
     tip: boolean,
     random: () => number,
-    moments: readonly LurdinhaMoment[],
+    moments: readonly VillagerMoment[],
   ): NpcSaidReply['line'] {
     if (!this.state.outside) return 'asleep'
     if (Math.hypot(player.x - this.state.x, player.y - this.state.y) > NPC_TALK_REACH_TILES) return 'far'
@@ -151,7 +156,8 @@ class NpcActor {
     this.state.moving = false
     this.state.facing = this.facingTo(player)
     if (this.id === 'ana') return nextAnaLine(seen, tip)
-    if (this.id === 'lurdinha') return nextLurdinhaLine(seen, now, moments)
+    const storyteller = STORYTELLERS[this.id]
+    if (storyteller) return storyteller.next(seen, now, moments)
     return Math.floor(random() * NPC_LINES[this.id].length)
   }
 
@@ -257,7 +263,7 @@ export class VillageNpcs {
     seen: string[],
     tip = false,
     random: () => number = Math.random,
-    moments: readonly LurdinhaMoment[] = [],
+    moments: readonly VillagerMoment[] = [],
   ): NpcSaidReply['line'] {
     return this.actors.get(npc)!.talk(player, now, seen, tip, random, moments)
   }
