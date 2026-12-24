@@ -176,3 +176,16 @@ The walk stays outdoors. The bedroom map adds about 24 KiB gzipped at boot and u
 
 No sustained frame cost was visible in these runs. Background tests were running during parts of the
 measurements, so the faster desktop run with four visitors should not be treated as a speedup.
+
+## The shared trail with many farms (#671)
+
+Cloud container, software WebGL (no GPU), phone-sized canvas, one player on the trail. Compare the rows with each other,
+never with the Mac tables above.
+
+| farms on the trail | frame ms standing | frame ms walking | longest task while a gate is raised (ms) |
+|---|---|---|---|
+| 2 | 31.7 | 36.6 | 63 |
+| 102 | 30.0 | 38.0 | 93 |
+
+The cost of a frame does not follow the number of farms: only what is near the view is listed, and the ground shadows
+and clouds cover only the ground round it.

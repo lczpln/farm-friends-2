@@ -44,6 +44,11 @@ export class GroundLayer {
   private landTint?: number
   private readonly details = new Map<number, Phaser.GameObjects.Image[]>()
 
+  /** The images of the earth under the map's front edges. */
+  get bankImages(): Phaser.GameObjects.Image[] {
+    return this.banks.all
+  }
+
   tintLand(tint: number) {
     this.landTint = tint
     this.layer.forEachTile((tile) => this.paint(tile.x, tile.y, tile))

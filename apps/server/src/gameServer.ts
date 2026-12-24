@@ -112,7 +112,6 @@ export async function startGameServer(
     db,
     store,
     friends,
-    now: clock.now,
     isOnline: (id) => notices.isConnected(id),
   })
   registerTrailRoute(http, auth, trails)
@@ -149,7 +148,7 @@ export async function startGameServer(
   }
   registerVillageRoomRoute(http, { auth, accounts, store, rooms })
   registerMineRoomRoute(http, { auth, accounts, store, rooms, allowDevFloor: config.devLogin })
-  registerTrailRoomRoute(http, { auth, accounts, store, rooms, trails })
+  registerTrailRoomRoute(http, { auth, accounts, store, rooms, trails, onError })
   // Test servers log the errors players' devices hit (a phone's console is out of reach).
   if (!config.production) registerClientErrorRoute(http)
   await http.listen({ port: config.port, host: LISTEN_HOST })

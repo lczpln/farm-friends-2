@@ -1,37 +1,39 @@
-import type { Biome } from '../account/biomes'
 import type { CharacterLook } from '../account/characterLook'
-import type { WorldPoint } from '../player/PlayerDoc'
-import { sortByTrailOrder } from './trailRules'
+import { sortByTrailOrder, type TrailPlace } from './trailRules'
 
-/** The trail's gates of the player (#337, part 2): their own, their friends' and the day's suggested neighbours. */
+/** Every gate on the trail (#671), and what each one is to the player asking. */
 export const TRAIL_ROUTE = '/api/trail'
 
 export const TRAIL_GATE_KIND = {
   own: 'own',
   friend: 'friend',
-  /** A suggested neighbour: blue sign with a + (players with fewer than three friends). */
-  suggested: 'suggested',
+  /** Anyone else's farm: its plaque has a "+", and the gate only offers a friend request. */
+  neighbour: 'neighbour',
 } as const
 export type TrailGateKind = (typeof TRAIL_GATE_KIND)[keyof typeof TRAIL_GATE_KIND]
 
-/** One gate on the trail: a farm sign and a mailbox. */
-export interface TrailGate {
+/** A farm on the trail, the same for everyone: all the map is built from (#671). */
+export interface TrailFarm extends TrailPlace {
+  /**
+   * A farm made while the trail was open stands on this reserved lot at the end of its biome's stretch (0 first), so
+   * no other gate moves; absent for every farm that was there when the trail opened. Its neighbours stay the same on
+   * the next trail, as the newest farm is the last of its biome.
+   */
+  lot?: number
+}
+
+/** One farm's gate as one player sees it: a farm sign and a mailbox. */
+export interface TrailGate extends TrailFarm {
   kind: TrailGateKind
   /** The owner's character name. */
   owner: string
-  /** The farm's name, the one a visit asks for. */
-  farm: string
-  /** Read from the farm's point (`trailBiomeOf`): which biome stretch the gate stands in. */
-  biome: Biome
-  /** The farm's point on the world map: its latitude places the gate (and the village road, at the village's). */
-  world: WorldPoint
-  /** A friend playing right now (as of the trail's seat); always false for the player's own and suggested gates. */
+  /** A friend playing right now (as of the trail's seat); always false for anyone else's gate. */
   online: boolean
-  /** A friend's look, for their head on the gate's plaque (#639); absent on the player's own and suggested gates. */
+  /** A friend's look, for their head on the gate's plaque (#639); absent on every other gate. */
   look?: CharacterLook
 }
 
-/** The answer to `TRAIL_ROUTE`: every gate north to south, the west one first on a tie. */
+/** The answer to `TRAIL_ROUTE`: every gate in the order they stand (`sortByTrailOrder`). */
 export interface TrailReply {
   gates: TrailGate[]
 }

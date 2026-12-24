@@ -1,4 +1,5 @@
 import {
+  TRAIL_GATE_KIND,
   TRAIL_PIECE,
   doorCentre,
   farmOfGateDoor,
@@ -18,6 +19,7 @@ import { GATE_TAG } from '../constants/trail'
 import { FARMER_PIN } from '../constants/ui'
 import { insetInView } from './gateSight'
 import { GateTag, type TagBox } from './GateTag'
+import type { GateBadge } from './TrailGateWatch'
 
 interface PlacedTag {
   tag: GateTag
@@ -46,15 +48,21 @@ export class GateTags {
     private readonly scene: Phaser.Scene,
     map: GameMap,
     gates: readonly TrailGate[],
+    private readonly badgeOf: (gate: TrailGate) => GateBadge,
   ) {
+    this.add(map, gates)
+  }
+
+  /** Hangs a plaque over the door of each of these gates (the player's own has its FAZENDA sign instead). */
+  add(map: GameMap, gates: readonly TrailGate[]): void {
     const mailboxes = map.pieces.filter((piece) => piece.piece === TRAIL_PIECE.mailbox)
     for (const door of map.doors) {
       const farm = farmOfGateDoor(door.name)
       const gate = farm === null ? undefined : gates.find((candidate) => candidate.farm === farm)
-      if (!gate) continue
+      if (!gate || gate.kind === TRAIL_GATE_KIND.own) continue
       const at = doorCentre(door)
       const anchor = this.anchorOf(at, mailboxes)
-      const tag = new GateTag(scene, gate, anchor.x, anchor.y, DEPTH.names)
+      const tag = new GateTag(this.scene, gate, anchor.x, anchor.y, DEPTH.names, this.badgeOf(gate))
       this.tags.push({ tag, at, farm: gate.farm })
     }
     // Nearest the camera first (lowest on screen): those behind stack above them.
@@ -62,12 +70,12 @@ export class GateTags {
   }
 
   /** Reuse the original anchor. The new plaque springs up on the next frame if still in reach. */
-  replace(gate: TrailGate, closed: boolean): void {
+  replace(gate: TrailGate): void {
     const placed = this.tags.find((entry) => entry.farm === gate.farm)
     if (!placed) return
     const { x, y } = placed.tag.anchor
     placed.tag.destroy()
-    placed.tag = new GateTag(this.scene, gate, x, y, DEPTH.names, closed)
+    placed.tag = new GateTag(this.scene, gate, x, y, DEPTH.names, this.badgeOf(gate))
   }
 
   /** The farms whose tags are up (scripted checks). */
