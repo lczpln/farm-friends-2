@@ -2,7 +2,15 @@
  * Player progress in the simulations, with the game's own rules (@ff2/shared progress/): the Nível curve
  * (old game's L^3 + 4L, x8, no cap) and rested XP (time away doubles harvest XP while the pool lasts).
  */
-import { type LevelProgress, MINUTE_MS, addFarmXp, addHarvestXp, emptyJar, seePlayer, totalXpToReach } from '@ff2/shared'
+import {
+  type LevelProgress,
+  MINUTE_MS,
+  addFarmXp,
+  addHarvestXp,
+  emptyJar,
+  seePlayer,
+  totalXpToReach,
+} from '@ff2/shared'
 
 const START_PLOTS = 4
 const LEVELS_PER_PLOT = 2

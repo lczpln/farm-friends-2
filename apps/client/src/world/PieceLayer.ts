@@ -1,4 +1,4 @@
-import { isBarnFrame, isFallenTree, tileToWorld, vec2, type GameMap, type MapPiece } from '@ff2/shared'
+import { FARM_PIECE, isBarnFrame, isFallenTree, tileToWorld, vec2, type GameMap, type MapPiece } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY, SHADOW_FRAME_SUFFIX } from '../constants/assets'
 import { LOOP_SPEED_SPREAD, PIECE_LOOPS } from '../constants/motion'
@@ -6,10 +6,14 @@ import { LYING_SHADOW, SHADOW_COLOUR } from '../constants/shadow'
 import { addAtlasLoop } from './atlasLoop'
 import { depthOfPiece } from './depth'
 import { GroundShadows, type ShadowStamp } from './GroundShadows'
+import { hangOnPiece } from './hangOnPiece'
 import { loopSpreadAt } from './loopSpread'
 import { addPieceEffects } from './pieceEffects'
 import { pieceArtFrame } from './pieceName'
 import type { WorldBounds } from './worldBounds'
+
+/** What hangs on a piece draws this far over it: right in front, behind whatever stands before the piece. */
+const HUNG_OVER_PIECE = 0.001
 
 /**
  * The map's static pieces (house, props, trees) as y-sorted images, and their ground shadows (GroundShadows: one
@@ -37,22 +41,9 @@ export function createPieceLayer(
 
   // The thermometer hangs on the front wall and must sort with it, not with the ground behind the house.
   const thermometer = images.find((image) => image.name === 'termometro')
-  if (thermometer) {
-    const house = images.find((image) => image.name === 'casa-pedra')
-    if (house) {
-      const offsetX = thermometer.x - house.x,
-        offsetY = thermometer.y - house.y
-      const align = () =>
-        thermometer
-          .setPosition(house.x + offsetX * house.scaleX, house.y + offsetY * house.scaleY)
-          .setDepth(house.depth + 0.001)
-          .setVisible(house.visible)
-          .setAlpha(house.alpha)
-          .setScale(house.scaleX, house.scaleY)
-      align()
-      scene.events.on('postupdate', align)
-      thermometer.once('destroy', () => scene.events.off('postupdate', align))
-    }
+  const house = images.find((image) => image.name === FARM_PIECE.house)
+  if (thermometer && house) {
+    hangOnPiece(house, thermometer, { x: thermometer.x - house.x, y: thermometer.y - house.y, over: HUNG_OVER_PIECE })
   }
   addPieceEffects(scene, images)
   return { images, shadows }
@@ -84,20 +75,7 @@ export function addPieceImage(
       barn ? 'celeiro-porta_closed' : 'galinheiro-porta_closed',
     )
     doors.set(image, door)
-    const align = () => {
-      door
-        .setPosition(image.x, image.y)
-        .setDepth(image.depth + 0.001)
-        .setScale(image.scaleX, image.scaleY)
-        .setAlpha(image.alpha)
-        .setVisible(image.visible && image.frame.name === piece.piece)
-    }
-    align()
-    scene.events.on('postupdate', align)
-    image.once('destroy', () => {
-      scene.events.off('postupdate', align)
-      door.destroy()
-    })
+    hangOnPiece(image, door, { x: 0, y: 0, over: HUNG_OVER_PIECE }, () => image.frame.name === piece.piece)
   }
   return image
 }

@@ -112,6 +112,9 @@ export const GLOW_ATLAS_KEY = 'luz-pocas'
 /** Flame flicker: how fast it wavers (cycles per second, two mixed so it never loops visibly). */
 export const FLICKER_HZ = [1.7, 4.3] as const
 
+/** Fireflies' cold lime light: the porch jar's (#206), a slow breath rather than a flame. */
+const FIREFLY_POOL = { colour: 0xc6e858, flicker: 0.05, flickerSpeed: 0.3 }
+
 const LAMP_POOL = {
   radiusX: atDensity(36),
   radiusY: atDensity(18),
@@ -245,6 +248,12 @@ export const LIGHT_LOOK = {
     flicker: 0.04,
     flickerSpeed: 0.35,
   },
+  /** The porch jar's fireflies on the boards and the wall, by how many wait in it (#206)... */
+  jarFew: { ...FIREFLY_POOL, radiusX: atDensity(21), radiusY: atDensity(12), strength: 0.5 },
+  jarSome: { ...FIREFLY_POOL, radiusX: atDensity(31), radiusY: atDensity(18), strength: 0.7 },
+  jarFull: { ...FIREFLY_POOL, radiusX: atDensity(45), radiusY: atDensity(25), strength: 0.95 },
+  /** ...and under them all as they fly round the farmer: steady, for it moves every frame. */
+  jarFlock: { ...FIREFLY_POOL, radiusX: atDensity(36), radiusY: atDensity(23), strength: 0.75, flicker: 0 },
   /** A forge's mouth: a strong, red, restless light. */
   forge: {
     radiusX: atDensity(36),

@@ -1,6 +1,7 @@
 import { THEFT_DISC } from '../constants/theft'
 import { DESKTOP_HUD_MARGIN, isDesktopLayout } from '../constants/render'
 import {
+  brazilMinuteOfDay,
   energyAt,
   farmInstruments,
   levelShare,
@@ -14,7 +15,6 @@ import {
 } from '@ff2/shared'
 import type { CountTiming } from './kit/feel'
 import Phaser from 'phaser'
-import { SOUND } from '../constants/audio'
 import {
   CLOCK,
   ENERGY_BAR,
@@ -22,10 +22,10 @@ import {
   HUD_BOTTOM,
   HUD_MARGIN,
   MENU,
-  RESTED_RING,
   WEATHER_PANEL,
   XP_RING,
 } from '../constants/hud'
+import { playJarSounds } from '../jar/playJarSounds'
 import { FriendBook } from '../state/FriendBook'
 import type { PlayerStore } from '../state/PlayerStore'
 import { FriendsSheet } from './friends/FriendsSheet'
@@ -36,8 +36,8 @@ import { TheftTag } from './hud/TheftTag'
 import { theftCounts, type TheftCounts } from './theft/theftCounts'
 import { TheftPanel } from './theft/TheftPanel'
 import { EnergyBar } from './hud/EnergyBar'
-import { restedReach } from './hud/hudMath'
-import { LevelMedal, type RingFill } from './hud/LevelMedal'
+import { isDaytime, restedReach, type RingFill } from './hud/hudMath'
+import { LevelMedal } from './hud/LevelMedal'
 import type { Toast } from './kit/Toast'
 import { GameMenu } from './menu/GameMenu'
 import { WeatherPanel } from './weather/WeatherPanel'
@@ -59,8 +59,8 @@ export interface HudSky {
 export interface FarmHudOptions {
   /** The player's character name (the menu's card). */
   playerName(): string
-  /** Plays a sound by its id, at a pitch in semitones when given (GameAudio). */
-  play(id: string, semitones?: number): void
+  /** Plays a sound by its id, at a pitch in semitones and as loud as given (GameAudio). */
+  play(id: string, semitones?: number, gain?: number): void
   /** The menu is about to open: the scene closes what would sit under it (the bag, bubbles). */
   onMenuOpen(): void
   /** Presentear on the friends list (#195): the scene opens the Bolsa to pick a gift for that friend. */
@@ -75,9 +75,8 @@ export interface FarmHudOptions {
  * The ring follows the XP the farmer has once it lands: the predicted harvest adds XP at once, but the ring waits for
  * the server's "+XP" to fly into it (`pulseLevel`), or catches up on its own after `XP_RING.catchUpMs`.
  *
- * Rested XP (#143) is a lime stretch after the gold. A pool that grew by RESTED_RING.growFromShare of the level or more
- * since the ring last showed it (the game remembers that across scenes) grows in once the map is in (`arrived`), with
- * the XP sound pitched up; a smaller one is just there.
+ * Rested XP (#143) is a lime stretch after the gold. What the porch jar gives (#206) is in the doc as it opens, and in
+ * the ring once each of its creatures landed there (`holdRest`).
  *
  * A tap on the medal opens the menu (ui/menu/GameMenu: the player's card and the sound).
  */
@@ -102,12 +101,10 @@ export class FarmHud {
   private readonly menu: GameMenu
   private readonly friends: FriendsSheet
   private readonly wiki: WikiDrawer
-  private readonly play: (id: string, semitones?: number) => void
   private catchUp?: Phaser.Time.TimerEvent
-  /** The map is in: a new rested bonus grows in at once instead of waiting for `arrived`. */
-  private hasArrived = false
-  /** A new rested bonus waits to grow in until the map is in. */
-  private growPending = false
+  /** Rested XP the doc has and the ring does not show yet: still flying there. */
+  private restOnItsWay = 0
+  private night: boolean
 
   /** Parts of other features on the HUD's layer (the voice chat's microphone, #662). */
   private readonly guests: HudGuest[] = []
@@ -117,13 +114,11 @@ export class FarmHud {
     private readonly store: PlayerStore,
     options: FarmHudOptions,
   ) {
-    const progress = store.doc.progress
-    this.play = (id, semitones) => options.play(id, semitones)
-    this.growPending = this.isNewRest(progress.restedXp - this.restShown)
-    const fill = this.ringFill()
-    const startFill = this.growPending ? { share: fill.share, rested: fill.share } : fill
-    this.medal = new LevelMedal(scene, progress.level, startFill, () => this.toggleMenu(options))
-    if (!this.growPending) this.restShown = progress.restedXp
+    this.night = !isDaytime(brazilMinuteOfDay(store.now()))
+    this.medal = new LevelMedal(scene, store.doc.progress.level, this.ringFill(), this.night, {
+      press: () => this.toggleMenu(options),
+      play: (sounds) => playJarSounds(scene, sounds, (id, semitones, gain) => options.play(id, semitones, gain)),
+    })
     this.menu = new GameMenu(
       scene,
       () => ({ medalX: this.medal.centre().x, left: this.margin, top: this.bottom + MENU.belowHud }),
@@ -220,7 +215,7 @@ export class FarmHud {
     )
     store.watch(
       (doc) => doc.progress.restedXp,
-      (rested) => (this.isNewRest(rested - this.restShown) ? this.growRest() : this.ringLater()),
+      () => this.ringLater(),
     )
     this.layout()
     const relayout = () => this.layout()
@@ -467,12 +462,19 @@ export class FarmHud {
   /** The minute of the Brasília day the world's light shows (the clock's sun or moon), and the sky over it (#306). */
   updateClock(minuteOfDay: number, sky?: HudSky): void {
     this.clock.update(minuteOfDay)
+    this.night = !isDaytime(minuteOfDay)
+    this.medal.setNight(this.night)
     const reading = sky?.reading
     const gauges = sky?.gauges
     if (reading === this.skyShown.reading && gauges === this.skyShown.gauges) return
     this.skyShown = { reading, gauges }
     this.clock.showSky(reading ? weatherKindOf(reading) : 'limpo')
     if (this.weather.isOpen) this.weather.refresh()
+  }
+
+  /** The moon is up. */
+  get isNight(): boolean {
+    return this.night
   }
 
   /** The clock's icon id: 'sol', 'lua' or a weather icon (scripted checks). */
@@ -490,45 +492,27 @@ export class FarmHud {
     this.catchUp?.remove()
     this.catchUp = undefined
     this.medal.show(this.store.doc.progress.level, this.ringFill())
-    this.restShown = this.store.doc.progress.restedXp
   }
 
-  /** The map is in (its loader has left): a new rested bonus waiting for it grows in now. */
+  /** The map is in (its loader has left). */
   arrived(): void {
-    this.hasArrived = true
     this.scene.events.emit(HUD_ARRIVED)
-    if (this.growPending) this.growRest()
   }
 
-  /** A new rested bonus: the lime grows from the gold's end with the XP sound pitched up (once the map is in). */
-  private growRest(): void {
-    if (!this.hasArrived) {
-      this.growPending = true
-      return
-    }
-    this.growPending = false
-    this.medal.growRested(this.ringFill().rested)
-    this.play(SOUND.xpIn, RESTED_RING.growSemitones)
-    this.restShown = this.store.doc.progress.restedXp
-  }
-
-  /** A rise of the rested pool big enough to grow in (RESTED_RING.growFromShare of the level). */
-  private isNewRest(rise: number): boolean {
-    return rise >= RESTED_RING.growFromShare * levelSpan(this.store.doc.progress.level)
+  /**
+   * `xp` of the doc's rested bonus is still on its way to the ring, as the jar's creatures fly there (#206). Less than
+   * before means some of it landed: the lime grows by that much over `ms`.
+   */
+  holdRest(xp: number, ms?: number): void {
+    const landed = xp < this.restOnItsWay
+    this.restOnItsWay = xp
+    if (landed) this.medal.growRested(this.ringFill().rested, ms)
   }
 
   private ringFill(): RingFill {
-    const progress = this.store.doc.progress
-    return { share: levelShare(progress), rested: restedReach(progress) }
-  }
-
-  /** The rested pool the ring last showed, kept by the game so a trip to the village and back does not grow it again. */
-  private get restShown(): number {
-    return (this.scene.game.registry.get(RESTED_RING.shownKey) as number | undefined) ?? 0
-  }
-
-  private set restShown(rested: number) {
-    this.scene.game.registry.set(RESTED_RING.shownKey, rested)
+    const { level, xp, restedXp } = this.store.doc.progress
+    const landed = Math.max(0, restedXp - this.restOnItsWay)
+    return { share: levelShare({ level, xp }), rested: restedReach({ level, xp, restedXp: landed }) }
   }
 
   private get margin(): number {

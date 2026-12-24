@@ -56,6 +56,12 @@ export function isDaytime(minuteOfDay: number): boolean {
   return minuteOfDay >= CLOCK.dayFromMinute && minuteOfDay < CLOCK.nightFromMinute
 }
 
+/** What the XP ring shows: the gold's end and the rested lime's end (#143), each 0..1 of the level. */
+export interface RingFill {
+  share: number
+  rested: number
+}
+
 /** What one pixel of the XP ring is. */
 export type RingPixel =
   | 'none'

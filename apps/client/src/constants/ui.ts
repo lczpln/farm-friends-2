@@ -360,20 +360,43 @@ export const FLOAT_LABEL = {
   tagGap: atDensity(3),
 } as const
 
+/** A label on its way into the HUD (ui/kit/LabelFlight). */
+export const LABEL_FLIGHT = {
+  /** Its tag pops in from this big and knocks the text aside for a moment, as a harvest's stars pop. */
+  popScale: 1.3,
+  popMs: 120,
+  recoil: atDensity(1),
+  /** A newer label on the same spot pushes it up to a row of its own... */
+  row: atDensity(11),
+  pushMs: 120,
+  /** ...and it leaves once it could be read for this long. */
+  leastHoldMs: 190,
+} as const
+
 /**
- * The XP a harvest gave: "+12 XP" rises over the stars, then flies into the Nível of the top bar. With a rested bonus
- * (#143) it reads "+24 XP" in the ring's lime with a bigger "x2" after it (critic r1: "double" at a glance).
+ * The XP a harvest gave: "+12 XP" rises over the stars, then flies into the Nível of the top bar. While the bonus lasts
+ * (#206) it says the plant's own XP first, then a butterfly or firefly touches it and a bigger lime "x2" pops in: the
+ * cause is seen, and one label still says it all. The last of the bonus may not cover a whole harvest: "+37" then.
  */
 export const XP_LABEL = {
   text: (xp: number) => `+${xp} XP`,
-  /** Multiplies the HUD face's cream (@janela) into the ring's lime (XP_RING_COLOURS.rested); green is kept whole. */
-  restedTint: 0xc8ff72,
-  /** The rested tag, in the button face, one step more saturated than the text. */
-  restedTag: { text: 'x2', tint: 0xb4ff40 },
   /** Above the stars' row. */
   above: atDensity(12),
   holdMs: 420,
   flyMs: 480,
+  bonus: {
+    double: 'x2',
+    part: (xp: number) => `+${xp}`,
+    /** The HUD face's cream (@janela) multiplied into the ring's lime, a step more saturated (XP_RING_COLOURS.rested). */
+    tint: 0xb4ff40,
+    /** It pops in as the last star lands, never sooner than this; in a row of harvests it comes this soon. */
+    leastMs: 240,
+    inRowMs: 200,
+    /** Then it rests this long before it flies. */
+    holdMs: 600,
+    /** Its sound: the confirming knock, this many semitones up. */
+    semitones: 9,
+  },
 } as const
 
 /**
@@ -535,4 +558,32 @@ export const RED_BUTTON = {
   face: { colour: 0xa7442b, inset: 2, radius: 4 },
   light: { colour: 0xcf7250, inset: 5, height: 2 },
   nail: { colour: 0x673326, radius: 2, fromSide: 7, fromTop: 7, fromFoot: 8 },
+} as const
+
+/**
+ * The small paper tag over a tapped thing (ui/kit/TagNote, #644): the trail's gate tag's paper, rim and tail, with room
+ * for two lines.
+ */
+export const TAG_NOTE = {
+  layer: 1,
+  padX: atDensity(5),
+  padY: atDensity(3),
+  /** Between the name and the line under it. */
+  lineGap: atDensity(2),
+  rimPx: atDensity(1),
+  tailHalf: atDensity(3),
+  tailHeight: atDensity(4),
+  /** Never wider than this (a longer line wraps to a second one), and this far inside the screen's edge. */
+  maxWidth: atDensity(170),
+  screenMargin: atDensity(4),
+  /** The padlock before the line of something out of reach, and its gap to the words. */
+  lockIcon: 'cadeado',
+  lockSize: atDensity(10),
+  lockGap: atDensity(2),
+  /** The tail's tip stands this far off the thing (screen px). */
+  offThing: atDensity(4),
+  /** It goes away after this long, or on the next tap. */
+  holdMs: 6000,
+  /** It fades in over this long. */
+  fadeMs: 150,
 } as const
