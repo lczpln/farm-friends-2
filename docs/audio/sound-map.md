@@ -197,7 +197,7 @@ rain. Farm and village alike (the roof only on the farm). Weather loops use the 
 |---|---|---|
 | `chuva_fraca_loop` (garoa), `chuva_forte_loop` | Light rain from 0.2 mm/h (full at 1); heavy rain takes over from 2 to 6 mm/h | v1 |
 | `chuva_telhado_loop` | Rain on the farmhouse roof: full within 3 tiles of its foot, gone at 6 | v1 |
-| `trovao_perto`, `trovao_longe` | After each lightning flash (`Weather.onLightning`), 0.3 to 5 s later: near under 1.5 s, else far and softer the later it comes | v1 |
+| `trovao_perto`, `trovao_longe` | After each lightning flash (`Weather.onLightning`), 0.3 to 5 s later by the strike's distance, rain and wind dipping under it. Near (under 1.5 s): both, crack and all. Far: `trovao_longe` under a lowered `trovao_perto` that swells in past its crack (a phone cannot play `trovao_longe` alone, all under 300 Hz) | v1 |
 | `vento_fraco_loop`, `vento_forte_loop` | Light wind from 6 km/h (full at 15); strong wind takes over from 20 to 40 km/h | v1 |
 | `sapos_loop` | Frogs at night while it rains and up to 2 h after (ambience bus) | v1 |
 | `poca_pisar_1..2` | A step on a puddle after rain (farm footsteps) | v1 |

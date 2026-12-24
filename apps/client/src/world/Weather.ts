@@ -5,7 +5,8 @@ import { CLOUD_LIGHT, CLOUD_SHADOWS, FOG, FROST, PUDDLES, RAIN_DROPS, type Weath
 import type { AmbientLife } from './AmbientLife'
 import { FogBands } from './FogBands'
 import type { GrassBends } from './GrassBends'
-import { Lightning } from './Lightning'
+import { Lightning, type StormPlace } from './Lightning'
+import type { Foot } from './lightningLook'
 import { pieceNameOf } from './pieceName'
 import { RainDrops } from './RainDrops'
 import type { SkyWatch } from './SkyWatch'
@@ -77,23 +78,26 @@ export class Weather {
   private readonly fog: FogBands
   private readonly lightning: Lightning
   private readonly sway: WindSway
+  private readonly place: StormPlace = { night: 0, people: [], indoors: false }
   private cloudDim = 0
   private drops = 0
   private lastRainAt: number | undefined
   private kind: WeatherKind = 'limpo'
-  private flashHeard: () => void = () => undefined
+  private flashHeard: (distance: number) => void = () => undefined
+  /** Whether a sky was drawn yet: the first one is already going when the farmer comes in, it does not build up. */
+  private begun = false
 
   constructor(private readonly parts: WeatherParts) {
     const { scene } = parts
-    this.rain = new RainDrops(scene)
+    this.rain = new RainDrops(scene, parts.ground)
     this.onGround = new WeatherGround(scene, parts.ground, shadeCellsOf(parts.pieces))
     this.fog = new FogBands(scene)
-    this.lightning = new Lightning(scene, () => this.flashHeard())
+    this.lightning = new Lightning(scene, parts.ground, parts.pieces, (distance) => this.flashHeard(distance))
     this.sway = new WindSway(parts.pieces)
   }
 
-  /** Once a frame, after the light: `now` the server's time, `minute` the Brasília minute the light shows. */
-  update(deltaMs: number, now: number, minute: number): void {
+  /** Once a frame, after the light: `now` the server's time, `minute` the Brasília minute the light shows, `people` everybody's feet. */
+  update(deltaMs: number, now: number, minute: number, people: readonly Foot[]): void {
     const { sky, lighting, grass, ambient, scene } = this.parts
     const reading = sky.reading ?? CLEAR_SKY
     const morning = sky.debugMinute ?? minute
@@ -102,6 +106,12 @@ export class Weather {
     // The server's sky moves once a game hour: ease the light into it instead of cutting.
     const easeStep = deltaMs / CLOUD_LIGHT.easeMs
     const dim = cloudDimOf(reading)
+    const target = dropCountOf(reading.rainMm)
+    if (!this.begun && sky.reading) {
+      this.begun = true
+      this.cloudDim = dim
+      this.drops = target
+    }
     this.cloudDim += Math.max(-easeStep, Math.min(easeStep, dim - this.cloudDim))
     lighting.setCloud(this.cloudDim)
 
@@ -124,7 +134,6 @@ export class Weather {
     grass.wind = swaySpeed
     ambient.setWind(leafRateOf(kmh))
 
-    const target = dropCountOf(reading.rainMm)
     const dropStep = (DROPS_PER_SECOND * deltaMs) / 1000
     this.drops += Math.max(-dropStep, Math.min(dropStep, target - this.drops))
     const lean = kmh >= RAIN_DROPS.leanFromKmh && wind.x !== 0 ? Math.sign(wind.x) : 0
@@ -145,11 +154,14 @@ export class Weather {
     this.fog.update(fog, wind.x * fogDrift, wind.y * fogDrift, deltaMs)
     // A frost morning's cold air dims the golden motes too (critic r2: no warm specks over the rime).
     ambient.setClearAir(clearAirOf(Math.max(fog, frost), this.cloudDim))
-    this.lightning.update(storm, scene.time.now)
+    this.place.night = lighting.hour.lights
+    this.place.people = people
+    this.place.indoors = lighting.indoors
+    this.lightning.update(storm, scene.time.now, deltaMs, this.place)
   }
 
-  /** `heard` runs on every lightning flash (its thunder, #309). */
-  onLightning(heard: () => void): void {
+  /** `heard` runs on every lightning flash with its distance, 0 overhead to 1 far (its thunder, #309). */
+  onLightning(heard: (distance: number) => void): void {
     this.flashHeard = heard
   }
 

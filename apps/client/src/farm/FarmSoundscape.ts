@@ -34,7 +34,7 @@ export class FarmSoundscape {
   ) {
     this.place = new PlaceSoundscape(scene, audio, farmSounds(biome))
     this.weatherSounds = new WeatherSounds(scene, audio, hearing.sky, hearing.roofTiles)
-    hearing.weather.onLightning(() => this.weatherSounds.thunder())
+    hearing.weather.onLightning((distance) => this.weatherSounds.thunder(distance))
   }
 
   /** Picks music, ambience and calls for the Brasília minute of the day and mixes the weather. Cheap; call every frame. */
