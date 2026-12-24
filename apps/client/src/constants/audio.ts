@@ -17,6 +17,8 @@ export const AUDIO_BUS_VOLUME: Readonly<Record<string, number>> = {
 export const AUDIO_DETUNE_CENTS = 100
 /** Music and ambience fade in over this long. */
 export const AUDIO_FADE_MS = 2000
+/** Under a jingle the music keeps this share of its volume (sound map: ~6 dB down) and comes back as it ends. */
+export const JINGLE_DUCK = { share: 0.5, downMs: 60, upMs: 500 } as const
 
 /** Sound ids the farm plays (a variant family names all its `_n` sounds). */
 export const SOUND = {
@@ -39,6 +41,9 @@ export const SOUND = {
   cloth: 'ui_tecido',
   /** The character screen's dice: a wooden die rolling on the paper. */
   dice: 'ui_dado',
+  /** The biome draw at farm creation (#710): a knock per picture that goes by, and the viola as the drawn one lands. */
+  biomeTick: 'ui_sorteio',
+  biomeLands: 'jingle_sitio',
   denied: 'ui_negado',
   pieceLift: 'peca_levanta',
   pieceDrag: 'peca_arrasta',

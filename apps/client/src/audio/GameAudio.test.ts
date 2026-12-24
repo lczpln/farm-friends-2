@@ -1,9 +1,11 @@
 import type Phaser from 'phaser'
 import { expect, it, vi } from 'vitest'
 import { GameAudio } from './GameAudio'
-import { SOUND } from '../constants/audio'
+import { AUDIO_BUS_VOLUME, ENTRY_MUSIC, JINGLE_DUCK, SOUND } from '../constants/audio'
 
-vi.mock('phaser', () => ({ default: { Scenes: { Events: { SHUTDOWN: 'shutdown' } } } }))
+vi.mock('phaser', () => ({
+  default: { Scenes: { Events: { SHUTDOWN: 'shutdown' } }, Sound: { Events: { COMPLETE: 'complete' } } },
+}))
 
 it('reverses a fading greenhouse ambience on a quick return and disposes both loops on shutdown', () => {
   const outside = 'amb_campo'
@@ -34,4 +36,47 @@ it('reverses a fading greenhouse ambience on a quick return and disposes both lo
   audio.stopAll()
   expect(inside.destroy).toHaveBeenCalledOnce()
   expect(yard.destroy).toHaveBeenCalledOnce()
+})
+
+/** A scene whose theme is playing and whose tweens land at once, with every sound it adds. */
+function sceneWithTheme() {
+  const theme = { key: ENTRY_MUSIC, loop: true, setVolume: vi.fn() }
+  const jingle = { play: vi.fn(), destroy: vi.fn(), once: vi.fn() }
+  const manifest = { sounds: { [ENTRY_MUSIC]: { bus: 'music' }, [SOUND.biomeLands]: { bus: 'jingle' } }, variants: {} }
+  const scene = {
+    cache: { json: { get: () => manifest }, audio: { exists: () => true } },
+    game: { registry: new Map(), sound: {} },
+    events: { once: vi.fn() },
+    sound: { add: vi.fn(() => jingle), getAllPlaying: () => [theme] },
+    tweens: {
+      add: ({ targets, share, onUpdate }: { targets: { share: number }; share: number; onUpdate: () => void }) => {
+        targets.share = share
+        onUpdate()
+        return { stop: vi.fn() }
+      },
+    },
+  }
+  return { theme, jingle, scene: scene as unknown as Phaser.Scene }
+}
+
+it('dips the music under a jingle and brings it back as the jingle ends', () => {
+  const { theme, jingle, scene } = sceneWithTheme()
+  const audio = new GameAudio(scene)
+  const full = audio.busVolume(ENTRY_MUSIC)
+  expect(full).toBeGreaterThan(0)
+  audio.playJingle(SOUND.biomeLands)
+  expect(jingle.play).toHaveBeenCalledOnce()
+  expect(theme.setVolume).toHaveBeenLastCalledWith(full * JINGLE_DUCK.share)
+  const [, ended] = jingle.once.mock.calls[0]!
+  ended()
+  expect(theme.setVolume).toHaveBeenLastCalledWith(full)
+})
+
+it('leaves the music alone when the effects are off, as the jingle would not be heard', () => {
+  const { theme, jingle, scene } = sceneWithTheme()
+  const audio = new GameAudio(scene)
+  vi.spyOn(audio, 'busVolume').mockImplementation((key) => (key === ENTRY_MUSIC ? AUDIO_BUS_VOLUME.music! : 0))
+  audio.playJingle(SOUND.biomeLands)
+  expect(jingle.play).not.toHaveBeenCalled()
+  expect(theme.setVolume).not.toHaveBeenCalled()
 })

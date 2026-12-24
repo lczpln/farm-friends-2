@@ -311,7 +311,8 @@ it was drawn by the same artist as that house.
   M2 (spec in the interface doc): plant with its arc of seeds, energy cost over the finger, double tap to harvest.
 - Opening picture (`ui/entrySplash`): `pwa-amanhecer` on a phone, `pwa-amanhecer-largo` from `SPLASH_WIDE_FROM_ASPECT` on; index.html, sw.js and style.css repeat the same choice (docs/design/pwa-502/README.md).
 - Entry flow (before the farm): Boot -> Title (loads the game) -> Login (Google; a dev button only in dev builds) ->
-  Character -> Farm creation (Tio Cedinho, the deed, the biome draw) -> Farm. Scenes call `AccountGateway`
+  Character -> Farm creation (Tio Cedinho, the deed, the biome draw: `entry/biomeDraw` plans it, `BiomeLanding` is its
+  burst, #710) -> Farm. Scenes call `AccountGateway`
   (`apps/client/src/account/`, http only: apps/server's routes). Without the server the title shows "Sem conexão" on paper
   (`ui/ConnectionNotice`) and retries every 5 s or on a tap. Every load looks the same (Lucas, 2026-12-10): the straw bar with the
   loading hen (`ui/LoadingScreen`: follows real progress, never goes back, bar and hen leave together once she reaches
@@ -408,7 +409,7 @@ it was drawn by the same artist as that house.
   value (`store.watch`), feedback events for motion (`state/GameFeedback` -> `farm/FarmFeel`), and the small kit in
   `ui/kit/` (WoodSheet, CutPaper, Toast, FlyingIcons, feel). New screens are views fed to existing components.
 - Audio: `audio/GameAudio` loads the farm's sounds in the background from the export's manifest (variants picked at
-  random, ±1 semitone; plot work in a row climbs a pentatonic scale, `playInRow` + `SOUND_STREAK`); `farm/FarmSoundscape` picks day/night music and the biome ambience by Brasília hour, and steps.
+  random, ±1 semitone; plot work in a row climbs a pentatonic scale, `playInRow` + `SOUND_STREAK`); `farm/FarmSoundscape` picks day/night music and the biome ambience by Brasília hour, and steps. `playJingle` dips the music under a jingle.
 - Light (Lucas, 2026-12-09, beauty pass step 1): atelier paints the sun into the art; at runtime `world/WorldLighting`
   multiplies the world by a screen light map (depth `LIGHT_MAP_DEPTH`, under names, bubbles and HUD): the Brasília
   hour's colour from `DAYLIGHT_KEYS` (`constants/lighting.ts`, golden morning, neutral midday, orange late afternoon,

@@ -30,6 +30,10 @@ sfx("ui_dado", { norm: -12, fx: [ROOM()] },
     .map(([t, f, v]) => at(t, toc(f, { vol: v }))),
   papel(1800, 2600, 0.25, 43))
 
+// The biome draw at farm creation (#710): one soft knock per biome that goes by, lower and quieter than a tap. The
+// client lowers it a little at each step, so the last ones feel heavier.
+sfx("ui_sorteio", { norm: -16 }, toc(760, { seed: 710 }))
+
 sfx("notificacao", { norm: -11, fx: [reverb({ size: 0.4, mix: 0.2 })] },
   sino("E6", { decay: 0.35, vol: 0.6 }), at(0.11, sino("B6", { decay: 0.5, vol: 0.5 })))
 
@@ -125,6 +129,22 @@ song("jingle_capitulo", { bpm: 84, loop: false, vol: 0.75, fx: [reverb({ size: 0
   track("pifano", "A4 - C5 - E5 - - - D5 - C5 - D5 - - - E5 - - - - - - -"),
   track("violao", "A2+E3+A3+C4 - - - - - - - F2+C3+F3+A3 - - - - - - - E2+B2+E3+G#3 - - - - - - -"),
   track("pad", "A3+C4+E4 - - - - - - - F3+A3+C4 - - - - - - - E3+G#3+B3 - - - - - - -"))
+
+// The drawn biome lands (#710): "tcha-ram" on the viola, a short brush of the high strings and then the whole chord let
+// ring over the violão's low strings, with one touch of triangle. G major, the entry theme's key, as it sounds over it.
+// Not a song: a strum needs its strings a few ms apart.
+const hz = (midi) => 440 * 2 ** ((midi - 69) / 12)
+const dupla = (midi, dur, o) => [
+  corda(hz(midi), dur, { bright: o.bright, damp: 0.42, ring: o.ring, release: o.release, vol: 0.32 * o.vol, pan: -0.1 }),
+  corda(hz(midi) * 1.004, dur, { bright: o.bright - 0.1, damp: 0.46, ring: o.ring, release: o.release, vol: 0.22 * o.vol, pan: 0.15 }),
+]
+const rasgueado = (midis, gap, make) => midis.map((midi, i) => at(i * gap, make(midi)))
+sfx("jingle_sitio", { vol: 1.5, fx: [reverb({ size: 0.45, mix: 0.16 }), limiter({ ceiling: 0.6 })] },
+  rasgueado([74, 71, 67], 0.012, (m) => dupla(m, 0.05, { bright: 0.5, ring: 0.6, release: 0.05, vol: 0.7 })),
+  at(0.13,
+    rasgueado([43, 50, 55], 0.017, (m) => corda(hz(m), 0.75, { bright: 0.42, damp: 0.6, ring: 2.6, release: 0.4, vol: 0.5 })),
+    at(0.05, rasgueado([59, 62, 67, 71], 0.017, (m) => dupla(m, 0.7, { bright: 0.58, ring: 2.6, release: 0.4, vol: 1.1 }))),
+    at(0.12, tone({ wave: "fm", freq: 2650, fm: { ratio: 1.41, index: 1.2, decay: 0.05 }, dur: 0.03, env: [0.0005, 0.4, 0, 0.3], vol: 0.05 }))))
 
 // The last knock of the hammer and a rising chime for a finished building or machine (#240).
 sfx("obra_pronta", { norm: -10 },
