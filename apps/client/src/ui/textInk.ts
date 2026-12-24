@@ -1,4 +1,5 @@
 import type Phaser from 'phaser'
+import { fontMetrics } from './atelierFont'
 
 /** The box a bitmap text's glyphs actually cover, in its local px (from its top left before the origin). */
 export interface InkBox {
@@ -38,4 +39,14 @@ export function centreInkOn(text: Phaser.GameObjects.BitmapText, x: number, y: n
   text.setOrigin(middleX / text.width, middleY / text.height)
   // The top left must land on a whole pixel, or the glyphs lose a column or row.
   text.setPosition(Math.round(x - middleX) + middleX, Math.round(y - middleY) + middleY)
+}
+
+/**
+ * Centres a line on (x, y) by its ink across and by its capitals up and down, on whole pixels: an accent or a cedilla
+ * reaches out of the line instead of pushing the letters off the middle. `infoKey` is the text's font info.
+ */
+export function centreCapitalsOn(text: Phaser.GameObjects.BitmapText, infoKey: string, x: number, y: number): void {
+  centreInkOn(text, x, y)
+  const { base, capHeight } = fontMetrics(text.scene, infoKey)
+  text.setOrigin(text.originX, 0).setY(Math.round(y - base + capHeight / 2))
 }

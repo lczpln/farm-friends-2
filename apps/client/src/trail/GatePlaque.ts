@@ -1,6 +1,6 @@
 import type { TrailGate } from '@ff2/shared'
 import type Phaser from 'phaser'
-import { HUD_FONT_KEY, NAME_FONT_KEY } from '../constants/entry'
+import { HUD_FONT_INFO_KEY, HUD_FONT_KEY, NAME_FONT_KEY } from '../constants/entry'
 import { GATE_PLAQUE_SCENE } from '../constants/entryArt'
 import { BUBBLE_PAPER_COLOURS } from '../constants/interaction'
 import { GATE_CLOSED, GATE_SPRIG_ICONS, GATE_TAG } from '../constants/trail'
@@ -9,7 +9,7 @@ import { ensureRingedDisc } from '../ui/headPortrait'
 import { addIcon } from '../ui/icons'
 import { CutPaper } from '../ui/kit/CutPaper'
 import { prefersReducedMotion } from '../ui/kit/feel'
-import { centreInkOn } from '../ui/textInk'
+import { centreCapitalsOn, centreInkOn } from '../ui/textInk'
 import { gatePlaqueLayout, pointPlate, type GatePlaqueLayout } from './gatePlaqueLayout'
 import { shortFarmName, shortName } from './gateTagName'
 import { GATE_BADGE, type GateBadge } from './TrailGateWatch'
@@ -41,7 +41,7 @@ export class GatePlaque {
     this.layout = gatePlaqueLayout(farm.width, owner.width, sprig.width)
     const { plank, medallion } = this.layout
     sprig.setPosition(plank.left + plank.width - GATE_TAG.sprig.in, plank.top - GATE_TAG.sprig.up)
-    centreInkOn(farm, 0, plank.top + plank.height / 2)
+    centreCapitalsOn(farm, HUD_FONT_INFO_KEY, 0, plank.top + plank.height / 2 + GATE_TAG.farmNameDropPx)
 
     this.tail = this.drawTail()
     this.plate = this.buildPlate(owner)
