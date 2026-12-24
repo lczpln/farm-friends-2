@@ -21,10 +21,12 @@ sfx("ui_fechar", { norm: -12 }, papel(4000, 1300, 0.12, 5), at(0.1, toc(900, { v
 sfx("ui_negado", { norm: -12 }, toc(420, { vol: 1 }), at(0.09, toc(330, { vol: 0.9 })),
   tone({ wave: "triangle", freq: 220, to: 180, dur: 0.12, env: [0.003, 0.08, 0.3, 0.06], vol: 0.25 }))
 
-// Character screen (Lucas 2026-12-10): clothes changed = a soft swish of cloth (low, muffled, two strokes);
+// Character screen: clothes or a colour changed = a muffled wooden tap, low and round, about 8 dB under the cloth
+// swish it replaced (Lucas 2026-12-24: that one was loud and tiring when tapped many times in a row);
 // the dice = a small wooden die tumbling on paper, its knocks closing up and fading.
-const tecido = (from, to, dur, seed) => noise({ color: "pink", dur, env: [0.02, dur * 0.5, 0.4, 0.06], filter: { type: "bp", from, to, q: 0.6 }, seed })
-sfx("ui_tecido", { norm: -14 }, tecido(500, 1400, 0.12, 41), at(0.07, tecido(1200, 700, 0.1, 42)))
+sfx("ui_tecido", { norm: -19.5 },
+  tone({ wave: "sine", freq: 660, to: 550, slide: 0.05, dur: 0.01, env: [0.002, 0.05, 0, 0.03] }),
+  noise({ color: "pink", dur: 0.008, env: [0.001, 0.015, 0, 0.01], filter: { type: "bp", cutoff: 1500, q: 1 }, vol: 0.18, seed: 3 }))
 sfx("ui_dado", { norm: -12, fx: [ROOM()] },
   [[0, 1500, 0.9], [0.09, 1250, 0.75], [0.16, 1420, 0.6], [0.21, 1300, 0.45], [0.245, 1380, 0.3], [0.27, 1330, 0.2]]
     .map(([t, f, v]) => at(t, toc(f, { vol: v }))),
