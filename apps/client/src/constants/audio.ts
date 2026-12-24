@@ -46,7 +46,7 @@ export const SOUND = {
   /** The biome draw at farm creation (#710): a knock per picture that goes by, and the viola as the drawn one lands. */
   biomeTick: 'ui_sorteio',
   biomeLands: 'jingle_sitio',
-  /** The quill writing the farm's name on the deed (#710): one of three scratches. */
+  /** The quill writing the farm's name on the deed (#710): one of three scratches. Also the wings of #206, for now. */
   quill: 'pena_risca',
   /** The hand stamp slams on the deed's wax (#710). */
   waxStamp: 'lacre_carimba',

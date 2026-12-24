@@ -222,24 +222,26 @@ export interface JarSound {
   gain: number
   afterMs: number
 }
+
 /**
  * Stand-ins until its own sounds are made (wings, a shimmer, a finger on the glass): the wind chime for the fireflies
- * and the glass, swishes of cloth for the wings, the paper's seal.
+ * and the glass, the quill's strokes slowed down for the wings, the paper's seal.
  */
 const chime = (variant: 1 | 2 | 3, pitch: number, gain: number): JarSound[] => [
   { id: `${SOUND.windChime}_${variant}`, pitch, gain, afterMs: 0 },
 ]
+/** Wingbeats: the quill's stroke up and its stroke down, in turns. */
 const wings = (pitches: readonly number[], gain: number, everyMs = 0): JarSound[] =>
-  pitches.map((pitch, i) => ({ id: SOUND.cloth, pitch, gain, afterMs: i * everyMs }))
+  pitches.map((pitch, i) => ({ id: `${SOUND.quill}_${(i % 2) + 1}`, pitch, gain, afterMs: i * everyMs }))
 
 export const JAR_SOUND = {
   opens: chime(1, 12, 0.3),
-  stirs: { night: chime(2, 5, 0.5), day: wings([7, 9, 11, 13], 0.55, 95) },
+  stirs: { night: chime(2, 5, 0.5), day: wings([-9, -7, -5, -3], 0.7, 95) },
   /** As they reach the farmer, so the flight never goes quiet. */
-  round: { night: chime(3, 9, 0.32), day: wings([9, 11, 13, 9, 11, 13], 0.3, 120) },
+  round: { night: chime(3, 9, 0.32), day: wings([-7, -5, -3, -7, -5, -3], 0.4, 120) },
   /** Under the last landing: it rings on a little. */
   lastLands: chime(1, 0, 0.35),
   tapped: chime(1, 7, 0.4),
-  farewell: { night: chime(1, 9, 0.35), day: wings([10], 0.35) },
+  farewell: { night: chime(1, 9, 0.35), day: wings([-6], 0.45) },
   told: [{ id: SOUND.repairSeal, pitch: 2, gain: 0.6, afterMs: 0 }],
 } as const satisfies Record<string, readonly JarSound[] | Record<'day' | 'night', readonly JarSound[]>>
