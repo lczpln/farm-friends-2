@@ -13,7 +13,7 @@ export const GARDEN_GATE = {
    */
   beckon: { scaleX: 1.06, scaleY: 0.9, ms: 90, everyMs: 8000 },
   glint: { colour: 0xfff2b0, size: atDensity(2), smallSize: atDensity(1), frameMs: 80, below: atDensity(3) },
-  /** 520 to 1400 ms: coins arc from the Bolsa to the sign, one every 90 ms; the sign squashes on each. */
+  /** 520 to 1400 ms: coins arc from the balance to the sign, one every 90 ms; the sign squashes on each. */
   coinsAtMs: 520,
   coins: 5,
   coinEveryMs: 90,

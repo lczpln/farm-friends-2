@@ -35,7 +35,6 @@ import type { PlayerStore } from '../state/PlayerStore'
 import type { FarmHud } from '../ui/FarmHud'
 import { shopFeedback } from '../farm/shopFeedback'
 import type { BagPanel, BagView } from '../ui/BagPanel'
-import { showShopPayment } from '../ui/kit/ShopExchange'
 import type { FlyingIcons, ScreenPoint } from '../ui/kit/FlyingIcons'
 import { decorationView } from './DecorationGrid'
 import { repairView, COST_ICON, type CostKind } from './CarpentrySheet'
@@ -179,10 +178,10 @@ export class TioCarpentry {
     this.purchaseFrom = undefined
     Object.assign(store.doc, reply.doc)
     const refusal = reply.refusal
-    if (!refusal && from && bag.isShowing(this.views[1]))
+    if (!refusal)
       shopFeedback(
         this.parts,
-        from,
+        bag.isShowing(this.views[1]) ? from : undefined,
         reply.id,
         shopPriceFor(store.doc, decorationById(reply.id).reis, store.now()) * (reply.qty ?? 1),
         true,
@@ -243,7 +242,7 @@ export class TioCarpentry {
     }
     Object.assign(store.doc, reply.doc)
     store.changed()
-    showShopPayment(this.parts.scene, paid?.reis ?? 0, this.parts.coinsOnScreen().x)
+    this.parts.hud.showChange(-(paid?.reis ?? 0))
     this.payInto(
       {
         reis: paid?.reis ?? 0,

@@ -15,7 +15,6 @@ import {
   type PlayerDoc,
 } from '@ff2/shared'
 import { COIN_ICON, FEEL } from '../constants/ui'
-import { showShopPayment } from '../ui/kit/ShopExchange'
 import { ANA_SHOP } from '../constants/anaShop'
 import { SOUND } from '../constants/audio'
 import { buyDeal } from '../ui/bag/perkPrice'
@@ -192,9 +191,9 @@ export class AnaShop {
         else toast.show(SHOP_TEXT.missing(formatReis(this.priceOf(itemId) * qty - store.doc.wallet.reis)))
       } else toast.show(ANA_SHOP.unavailable)
     } else if (action === 'order') {
-      const { hud, scene } = this.parts
+      const { hud } = this.parts
       const coin = hud.coinCentre()
-      showShopPayment(scene, this.priceOf(itemId) * qty, coin.x)
+      hud.showChange(-this.priceOf(itemId) * qty)
       hud.pulseCoin()
       audio.play(SOUND.buy)
       toast.showAbove(bag.isOpen ? bag.sheetTop : Infinity, ANA_SHOP.orderedToast, itemId)
@@ -223,11 +222,13 @@ export class AnaShop {
     } else if (action === 'equip') {
       audio.play(SOUND.toolTaken)
       toast.showAbove(bag.isOpen ? bag.sheetTop : Infinity, equipMessage(store.doc, itemId), itemId)
-    } else if (pending && pending !== 'equip' && bag.isShowing(this.views[offer(itemId).kind === 'rod' ? 0 : 1])) {
-      this.parts.cheer()
-      shopFeedback(this.parts, pending, itemId, this.priceOf(itemId) * qty, true)
+    } else {
+      const showing = bag.isShowing(this.views[offer(itemId).kind === 'rod' ? 0 : 1])
+      const cell = showing && pending !== 'equip' ? pending : undefined
+      shopFeedback(this.parts, cell, itemId, this.priceOf(itemId) * qty, true)
+      if (cell) this.parts.cheer()
       const line = ANA_SHOP.lines[itemId]
-      if (line) toast.showAbove(bag.sheetTop, npcLine(line, store.doc.look.body), itemId)
+      if (cell && line) toast.showAbove(bag.sheetTop, npcLine(line, store.doc.look.body), itemId)
     }
     store.changed()
     bag.refresh()

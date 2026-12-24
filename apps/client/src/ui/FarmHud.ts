@@ -30,6 +30,7 @@ import { FriendBook } from '../state/FriendBook'
 import type { PlayerStore } from '../state/PlayerStore'
 import { FriendsSheet } from './friends/FriendsSheet'
 import { CoinPill } from './hud/CoinPill'
+import { showBalanceChange } from './kit/ShopExchange'
 import { DayClock } from './hud/DayClock'
 import { TheftTag } from './hud/TheftTag'
 import { theftCounts, type TheftCounts } from './theft/theftCounts'
@@ -84,6 +85,9 @@ export class FarmHud {
   private readonly medal: LevelMedal
   private readonly energy: EnergyBar
   private readonly coins: CoinPill
+  private clearChange?: () => void
+  /** While the balance is held: what it was and what it became meanwhile. */
+  private held?: { change?: { reis: number; before: number } }
   /** How the next rise of the réis rolls: while paid coins fly in (set just before the pay shows). */
   private coinTiming: CountTiming | undefined
   private readonly clock: DayClock
@@ -198,6 +202,10 @@ export class FarmHud {
       () => this.menu.refresh(),
     )
     store.watch(shownReis, (reis, before) => {
+      if (this.held) {
+        this.held.change = { reis, before: this.held.change?.before ?? before }
+        return
+      }
       this.coins.show(reis, before, this.coinTiming)
       this.coinTiming = undefined
     })
@@ -335,6 +343,26 @@ export class FarmHud {
       const current = this.store.doc.wallet.reis - unreadPayoutReis(this.store.doc)
       if (current === before) this.coins.show(before, before + reis)
     })
+  }
+
+  /**
+   * Every réis that comes in or goes out says so here (Lucas 2026-12-24): the signed amount under the balance, as in
+   * the shops. Income calls it as its first coin lands. A newer change takes the place of one still showing.
+   */
+  showChange(delta: number): void {
+    this.clearChange?.()
+    this.clearChange = showBalanceChange(this.scene, delta, this.coinCentre().x)
+  }
+
+  /** The réis on show wait for `releaseBalance`: a payment whose coins leave a moment after the doc paid. */
+  holdBalance(): void {
+    this.held = {}
+  }
+
+  releaseBalance(): void {
+    const change = this.held?.change
+    this.held = undefined
+    if (change && change.reis !== change.before) this.coins.show(change.reis, change.before)
   }
 
   /** The coin's centre on the screen (where flying coins land). */
