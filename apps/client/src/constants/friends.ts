@@ -77,7 +77,7 @@ export const FRIENDS_SHEET = {
   /** The day's gift meter (#645), fixed between Pedir and the list. */
   quota: atDensity(FRIENDS_SHEET_ART.quota.gapAbove + FRIENDS_SHEET_ART.quota.height),
   quotaGap: atDensity(FRIENDS_SHEET_ART.quota.gapAbove),
-  /** The list window: a heading and three friends. */
+  /** The list window: the rest of the menu's paper. */
   window: atDensity(friendsListHeight()),
   /** Between the title and the back button, an icon and its name, a name and its buttons. */
   gap: atDensity(3),

@@ -272,19 +272,10 @@ function weatherSheetWidgets(): Record<string, Widget> {
   return widgets
 }
 
-/** The friends sheet (#165): its wood frame and paper, the name slot and the Pedir button. */
+/** The friends sheet (#165): the name slot and the Pedir button. */
 function friendsSheetWidgets(): Record<string, Widget> {
-  const { paper, field, askButton } = friendsSheetSizes()
-  const border = FRIENDS_SHEET_ART.border * 2
+  const { field, askButton } = friendsSheetSizes()
   return {
-    [FRIENDS_SCENE.frame]: {
-      label: 'moldura de tábua da folha de amigos',
-      material: WOOD,
-      preset: 'HUD',
-      w: paper.w + border,
-      h: paper.h + border,
-    },
-    [FRIENDS_SCENE.paper]: { label: 'papel da folha de amigos', material: PAPER, preset: 'Etiqueta', ...paper },
     [FRIENDS_SCENE.field]: { label: 'campo do nome do amigo', material: SLOT, preset: null, ...field },
     [FRIENDS_SCENE.askButton]: { label: 'botão de tábua Pedir', material: WOOD, preset: 'HUD', ...askButton },
   }

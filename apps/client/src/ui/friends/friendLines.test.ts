@@ -71,13 +71,15 @@ describe('friendStops', () => {
 })
 
 describe('the list window', () => {
-  it('holds three friends whole and scrolls from the fourth on', () => {
+  it('holds at least three friends whole on the menu paper, and scrolls only when one more does not fit', () => {
     const { heading, friendLine } = FRIENDS_SHEET_ART
     const listOf = (count: number) => [
       { heading: true, height: heading },
       ...Array.from({ length: count }, () => ({ heading: false, height: friendLine })),
     ]
-    expect(friendStops(listOf(3), friendsListHeight())).toEqual([0])
-    expect(friendStops(listOf(4), friendsListHeight())).toEqual([0, friendLine])
+    const fit = Math.floor((friendsListHeight() - heading) / friendLine)
+    expect(fit).toBeGreaterThanOrEqual(3)
+    expect(friendStops(listOf(fit), friendsListHeight())).toEqual([0])
+    expect(friendStops(listOf(fit + 1), friendsListHeight())).toEqual([0, friendLine])
   })
 })

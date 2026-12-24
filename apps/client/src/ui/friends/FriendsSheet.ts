@@ -2,7 +2,7 @@ import { CHARACTER_NAME_MAX_LENGTH, friendsAreFull, GIFT, type FriendList } from
 import Phaser from 'phaser'
 import { SOUND } from '../../constants/audio'
 import { BUTTON_FONT_KEY } from '../../constants/entry'
-import { FRIENDS_SCENE, MENU_SCENE } from '../../constants/entryArt'
+import { CARPENTRY_SCENE, FRIENDS_SCENE, MENU_SCENE } from '../../constants/entryArt'
 import { FRIENDS_ICON, FRIENDS_MOTION, FRIENDS_REFRESH_MS, FRIENDS_SHEET, FRIENDS_TEXT } from '../../constants/friends'
 import { LIST_THUMB, MENU, MENU_LAYER } from '../../constants/hud'
 import { FEEL, UI_DEPTH } from '../../constants/ui'
@@ -96,8 +96,8 @@ export class FriendsSheet {
     this.quota = new GiftQuotaRow(scene)
     this.sheet = new WoodSheet(scene, {
       layers: MENU_LAYER,
-      frameKey: FRIENDS_SCENE.frame,
-      paperKey: FRIENDS_SCENE.paper,
+      frameKey: CARPENTRY_SCENE.frame,
+      paperKey: CARPENTRY_SCENE.paper,
       border: FRIENDS_SHEET.border,
       from: 'above',
       dimAlpha: MENU.dimAlpha,
