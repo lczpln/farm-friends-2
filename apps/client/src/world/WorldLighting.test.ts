@@ -1,6 +1,14 @@
 import type Phaser from 'phaser'
 import { expect, it, vi } from 'vitest'
-import { CARRIED_LIGHT_LIFT, FLICKER_STEP_MS, GLOW_ATLAS_KEY, LIGHT_SHAKE_PAD } from '../constants/lighting'
+import {
+  CARRIED_LIGHT_LIFT,
+  FLICKER_STEP_MS,
+  GLOW_ATLAS_KEY,
+  LIGHT_SHAKE_PAD,
+  NIGHT_AMBIENT,
+  NIGHT_GLOW,
+} from '../constants/lighting'
+import { lightMapColour } from './daylight'
 import { WorldLighting } from './WorldLighting'
 
 vi.mock('phaser', () => ({
@@ -21,6 +29,7 @@ vi.mock('./PieceLighting', () => ({
   },
 }))
 vi.mock('./glowTexture', () => ({ glowAtlas: vi.fn() }))
+vi.mock('./lightBlend', () => ({ lightBlendMode: () => 0 }))
 
 function night() {
   const camera = { scrollX: 0, scrollY: 0 }
@@ -35,9 +44,6 @@ function night() {
     setDepth: () => map,
     setBlendMode: () => map,
     setVisible: () => map,
-    clear: () => map,
-    fillStyle: () => map,
-    fillPoints: () => map,
     fill: vi.fn(),
     stamp: vi.fn(),
     render: vi.fn(),
@@ -47,9 +53,9 @@ function night() {
     cameras: { main: camera },
     scale: { ...bounds, on: vi.fn() },
     events: { once: vi.fn() },
-    add: { renderTexture: () => map, graphics: () => map },
+    add: { renderTexture: () => map },
   } as unknown as Phaser.Scene
-  const light = new WorldLighting(scene, { bounds, outline: [] }, 22 * 60)
+  const light = new WorldLighting(scene, { bounds }, 22 * 60)
   function pan(x: number) {
     camera.scrollX = x
     map.stamp.mockClear()
@@ -59,6 +65,15 @@ function night() {
   }
   return { map, light, pan }
 }
+
+it('lights the whole view with the hour and its glow, so no edge of the map shows on what stands past it', () => {
+  const { light, map, pan } = night()
+  pan(0)
+  expect(map.fill).toHaveBeenLastCalledWith(lightMapColour(NIGHT_AMBIENT, NIGHT_GLOW), 1)
+  light.setInterior([])
+  pan(1)
+  expect(map.fill).toHaveBeenLastCalledWith(lightMapColour(NIGHT_AMBIENT), 1)
+})
 
 it('moves the steady player pool with the view, clears it offscreen and restores it on reentry', () => {
   const { light, map, pan } = night()

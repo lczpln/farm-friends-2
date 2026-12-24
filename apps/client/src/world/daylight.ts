@@ -1,5 +1,12 @@
 import { brazilClock, type BrazilClock } from '@ff2/shared'
-import { DAYLIGHT_KEYS, FLICKER_HZ, SKY_LIGHT_KEYS, type DaylightKey, type SkyLightKey } from '../constants/lighting'
+import {
+  DAYLIGHT_KEYS,
+  FLICKER_HZ,
+  LIGHT_MAP_SHARE,
+  SKY_LIGHT_KEYS,
+  type DaylightKey,
+  type SkyLightKey,
+} from '../constants/lighting'
 
 const MINUTES_PER_DAY = 24 * 60
 const CHANNEL_MAX = 0xff
@@ -8,7 +15,7 @@ const CHANNEL_MAX = 0xff
 export interface Daylight {
   colour: number
   lights: number
-  /** Warm light added over the world, 0xRRGGBB (0 = none). */
+  /** How much brighter it makes each channel, 0xRRGGBB (0 = none, 0xff = twice as bright). */
   glow: number
 }
 
@@ -28,6 +35,16 @@ export function mixColour(from: number, to: number, t: number): number {
     mixed |= Math.round(a + (b - a) * t) << shift
   }
   return mixed
+}
+
+/** What the light map holds for a light of this `colour` made brighter by `glow`: LIGHT_MAP_SHARE of it. */
+export function lightMapColour(colour: number, glow = 0): number {
+  let written = 0
+  for (const shift of [16, 8, 0]) {
+    const light = ((colour >> shift) & CHANNEL_MAX) * (1 + ((glow >> shift) & CHANNEL_MAX) / CHANNEL_MAX)
+    written |= Math.min(CHANNEL_MAX, Math.round(light * LIGHT_MAP_SHARE)) << shift
+  }
+  return written
 }
 
 /** Multiplies two 0xRRGGBB colours channel by channel (a light on a surface). */

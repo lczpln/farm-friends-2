@@ -4,12 +4,20 @@ import {
   DAYLIGHT_NEUTRAL,
   LIGHT_LOOK,
   NIGHT_AMBIENT,
-  NIGHT_LIFT,
+  NIGHT_GLOW,
   PIECE_LIGHTS,
 } from '../constants/lighting'
 import { SKY_LIGHT_KEYS } from '../constants/lighting'
 import { LAMP_LIGHTS } from '../constants/pieceLighting'
-import { brazilMinuteOfDay, daylightAt, flickerAt, mixColour, parseLightHour, skyLightAt } from './daylight'
+import {
+  brazilMinuteOfDay,
+  daylightAt,
+  flickerAt,
+  lightMapColour,
+  mixColour,
+  parseLightHour,
+  skyLightAt,
+} from './daylight'
 
 const hour = (h: number, m = 0) => h * 60 + m
 const brightness = (colour: number) => ((colour >> 16) & 0xff) + ((colour >> 8) & 0xff) + (colour & 0xff)
@@ -30,7 +38,7 @@ describe('daylight ramp', () => {
   it('is dark blue at night, with the lights full on', () => {
     for (const minute of [hour(22), hour(0), hour(3)]) {
       const light = daylightAt(minute)
-      expect(light).toEqual({ colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_LIFT })
+      expect(light).toEqual({ colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_GLOW })
       expect(blue(light.colour)).toBeGreaterThan(red(light.colour))
       expect(blue(light.glow)).toBeGreaterThan(red(light.glow))
     }
@@ -66,6 +74,14 @@ describe('daylight ramp', () => {
   it('reads the Brasília minute of the day from an instant (UTC-3)', () => {
     expect(brazilMinuteOfDay(Date.UTC(2026, 11, 9, 23, 30))).toBe(hour(20, 30))
     expect(brazilMinuteOfDay(Date.UTC(2026, 11, 10, 2, 0, 30))).toBeCloseTo(hour(23) + 0.5)
+  })
+})
+
+describe('light map', () => {
+  it('writes a light at half strength, leaving room for one up to twice as bright', () => {
+    expect(lightMapColour(0xff8000)).toBe(0x804000)
+    expect(lightMapColour(0x804020, 0xff0000)).toBe(0x802010)
+    expect(lightMapColour(0xffffff, 0xffffff)).toBe(0xffffff)
   })
 })
 
@@ -116,7 +132,7 @@ describe('light helpers', () => {
       for (const light of lights) expect(LIGHT_LOOK[light.kind]).toBeDefined()
   })
 
-  it('lights nearby pieces with one flickering bonfire flame and casts a softer pool below', () => {
+  it('lights nearby pieces with one flickering bonfire flame and casts a wider, steadier pool below', () => {
     const lights = PIECE_LIGHTS.fogueira ?? []
     const flames = lights.filter(({ kind }) => LAMP_LIGHTS[kind])
     expect(flames).toHaveLength(1)
@@ -125,6 +141,7 @@ describe('light helpers', () => {
     expect(flame.y).toBeLessThan(0)
     const pool = lights.find(({ y }) => y >= 0)
     expect(pool).toBeDefined()
-    expect(LIGHT_LOOK[pool!.kind].strength).toBeLessThan(LIGHT_LOOK[flame.kind].strength)
+    expect(LIGHT_LOOK[pool!.kind].radiusX).toBeGreaterThan(LIGHT_LOOK[flame.kind].radiusX)
+    expect(LIGHT_LOOK[pool!.kind].flicker).toBeLessThan(LIGHT_LOOK[flame.kind].flicker)
   })
 })

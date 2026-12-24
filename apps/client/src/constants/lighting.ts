@@ -3,7 +3,7 @@ import { EFFECT, type EffectArt } from './effects'
 
 /**
  * Runtime light (critic + Lucas, 2026-12-09, step 1 of the beauty pass). Atelier paints the sun into every asset;
- * on top of that the world is multiplied by a light map: the sky's colour for the Brasília hour, plus warm light
+ * on top of that the world is multiplied by a light map (up to twice its brightness): the sky's colour for the hour, plus warm light
  * pools that open at dusk on windows, lanterns and forges. The HUD and bubbles sit above it and are never tinted.
  */
 
@@ -14,8 +14,8 @@ export interface DaylightKey {
   /** How strongly the night lights shine at this time, 0 (off) to 1 (full). */
   lights: number
   /**
-   * Warm light added over the world (0xRRGGBB, 0 = none): a low sun glows rather than only tinting, or the green
-   * grass turns to mud under an orange multiply.
+   * How much brighter the light makes each channel (0xRRGGBB, 0 = none, 0xff = twice as bright): a low sun glows
+   * rather than only tinting, or the green grass turns to mud under an orange multiply.
    */
   glow: number
 }
@@ -26,26 +26,26 @@ const at = (hour: number, minute = 0): number => hour * 60 + minute
 export const DAYLIGHT_NEUTRAL = 0xffffff
 /** Night ambient: a dark, saturated blue (critic: a paler blue over yellow-green grass reads as olive mud). */
 export const NIGHT_AMBIENT = 0x3e4f8e
-/** A small blue lift added at night (about 5%), so shadows read blue-green and slate instead of black mud. */
-export const NIGHT_LIFT = 0x0a0e1a
+/** The night's own glow: a little more light, most of it blue, so the dark reads blue-green and slate, never mud. */
+export const NIGHT_GLOW = 0x343c4c
 
 /**
  * The day's colour ramp, in order, interpolated linearly between keys and wrapping at midnight: golden morning,
  * neutral midday, orange late afternoon, a short golden dusk (warm grass and paths, critic 2026-12-11) fading through rose-lilac, dark blue night. Fixed hours (no seasons yet).
  */
 export const DAYLIGHT_KEYS: readonly DaylightKey[] = [
-  { minute: at(0), colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_LIFT },
-  { minute: at(4, 30), colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_LIFT },
-  { minute: at(5, 30), colour: 0xb894c4, lights: 0.6, glow: 0x180a18 },
-  { minute: at(6, 30), colour: 0xffeee8, lights: 0, glow: 0x040006 },
+  { minute: at(0), colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_GLOW },
+  { minute: at(4, 30), colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_GLOW },
+  { minute: at(5, 30), colour: 0xb894c4, lights: 0.6, glow: 0x351635 },
+  { minute: at(6, 30), colour: 0xffeee8, lights: 0, glow: 0x09000d },
   { minute: at(9), colour: 0xfff8f4, lights: 0, glow: 0 },
   { minute: at(11), colour: DAYLIGHT_NEUTRAL, lights: 0, glow: 0 },
   { minute: at(15), colour: DAYLIGHT_NEUTRAL, lights: 0, glow: 0 },
-  { minute: at(16, 30), colour: 0xfff6ec, lights: 0, glow: 0x0a0502 },
-  { minute: at(17, 30), colour: 0xffe4d0, lights: 0.2, glow: 0x1c0c06 },
-  { minute: at(18, 30), colour: 0xf0b47e, lights: 0.6, glow: 0x22100a },
-  { minute: at(19), colour: 0xa890b0, lights: 0.85, glow: 0x180e18 },
-  { minute: at(19, 45), colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_LIFT },
+  { minute: at(16, 30), colour: 0xfff6ec, lights: 0, glow: 0x160b04 },
+  { minute: at(17, 30), colour: 0xffe4d0, lights: 0.2, glow: 0x3e1a0d },
+  { minute: at(18, 30), colour: 0xf0b47e, lights: 0.6, glow: 0x4b2316 },
+  { minute: at(19), colour: 0xa890b0, lights: 0.85, glow: 0x351f35 },
+  { minute: at(19, 45), colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_GLOW },
 ]
 
 /** One point of a screen scene's sky ramp: at `minute` its sky band is multiplied from `top` down to `horizon`. */
@@ -83,6 +83,8 @@ export const SCREEN_GLOW_SHARE = 0.15
 
 /** Above every y-sorted world sprite and the farmer's ghost, under names, bubbles and the HUD. */
 export const LIGHT_MAP_DEPTH = 750_000
+/** The share a light is written at in the light map, whose blend doubles it: room for lamps brighter than the art. */
+export const LIGHT_MAP_SHARE = 0.5
 /** The light reaches this many screen px past the view, so a camera shake never uncovers an unlit edge. */
 export const LIGHT_SHAKE_PAD = atDensity(3)
 
@@ -91,7 +93,7 @@ export interface LightLook {
   radiusX: number
   radiusY: number
   colour: number
-  /** 0..1: the light added at the pool's heart, before the hour's `lights` scales it. */
+  /** The light added at the pool's heart (1 = the art's own brightness), before the hour's `lights` scales it. */
   strength: number
   /** 0 = steady (a window); a flame wavers its strength by up to this share. */
   flicker: number
@@ -124,8 +126,8 @@ export const LIGHT_LOOK = {
   groundPool: {
     radiusX: atDensity(40),
     radiusY: atDensity(20),
-    colour: 0xe8a050,
-    strength: 0.6,
+    colour: 0xf09a48,
+    strength: 0.85,
     flicker: 0,
     flickerSpeed: 1,
   },
@@ -142,8 +144,8 @@ export const LIGHT_LOOK = {
   lanternGround: {
     radiusX: atDensity(26),
     radiusY: atDensity(13),
-    colour: 0xffb068,
-    strength: 0.4,
+    colour: 0xffa050,
+    strength: 0.8,
     flicker: 0.08,
     flickerSpeed: 1,
   },
@@ -151,8 +153,8 @@ export const LIGHT_LOOK = {
   lampGround: {
     radiusX: atDensity(36),
     radiusY: atDensity(18),
-    colour: 0xffb068,
-    strength: 0.45,
+    colour: 0xffa050,
+    strength: 1.3,
     flicker: 0.05,
     flickerSpeed: 1.4,
   },
@@ -169,8 +171,8 @@ export const LIGHT_LOOK = {
   windowGround: {
     radiusX: atDensity(20),
     radiusY: atDensity(10),
-    colour: 0xffb068,
-    strength: 0.3,
+    colour: 0xffa050,
+    strength: 0.5,
     flicker: 0,
     flickerSpeed: 1,
   },
@@ -196,8 +198,8 @@ export const LIGHT_LOOK = {
   torchGround: {
     radiusX: atDensity(72),
     radiusY: atDensity(36),
-    colour: 0xff9c50,
-    strength: 0.75,
+    colour: 0xff9040,
+    strength: 1.3,
     flicker: 0.1,
     flickerSpeed: 1.6,
   },
@@ -395,5 +397,5 @@ export const PIECE_NIGHT_EFFECTS: Readonly<Record<string, EffectArt>> = {
   chafariz: EFFECT.fountainNight,
 }
 export const NIGHT_EFFECT_LIGHTS = 0.5
-/** Night effects draw this far over the light map (LIGHT_MAP_DEPTH), with the sun glow, so the night never dims them. */
+/** Night effects draw this far over the light map (LIGHT_MAP_DEPTH), so the night never dims them. */
 export const NIGHT_EFFECT_OVER_MAP = 1

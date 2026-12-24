@@ -227,7 +227,7 @@ it was drawn by the same artist as that house.
   edge (Lucas 2026-12-23: everyone meets up there, water under the bridge there, none on the farm). The deck is blocked until the `ponte` repair (`isRiverOpen`, travel refused
   `bridge-broken` in `doorRefusal`), and mended all of the bridge offers the trip (`FarmTouch.bridgeTarget`). Both
   halves draw under everyone (`BRIDGE_PIECES`); walkers rise with the deck's arch (`world/bridgeDeck`, sizes of
-  art/models/ponte.py) and the hour's glow follows the deck past the ground's edge (`world/edgeOverhang`). The door
+  art/models/ponte.py). The door
   leads to `maps/rio-estrada.tmj` (written by `pnpm map:farm` via `tools/lib/riverMap.ts`), one public `RiverRoom` per
   copy (up to `PLAYER_GROUP_MAX`, seat `RIVER_ROOM_JOIN_PATH`, open all hours, no NPCs): only visitor commands
   (`cast`/`reel`) on the player's own doc at spot `estrada` (`FarmContext.spot`, read first by `fishingSpotOf`; no
@@ -399,8 +399,10 @@ it was drawn by the same artist as that house.
   multiplies the world by a screen light map (depth `LIGHT_MAP_DEPTH`, under names, bubbles and HUD): the Brasília
   hour's colour from `DAYLIGHT_KEYS` (`constants/lighting.ts`, golden morning, neutral midday, orange late afternoon,
   blue night) plus banded, dithered warm pools for the lights in `PIECE_LIGHTS` (art px from a piece's pivot; add a
-  piece's windows, lamps or forge there when its art lands), and a warm additive sun glow over the ground diamond at
-  dawn and dusk. Hidden at plain midday; redrawn only when the light or the view changes (flames step every 90 ms).
+  piece's windows, lamps or forge there when its art lands), and the hour's `glow` (how much brighter it makes each
+  channel). The map is written at half strength and doubled by its blend (`world/lightBlend`), so a lamp or a low sun
+  can pass the art's own brightness. Never add light over the world: added light greys the shadows and stops at the
+  map's edge, which cut the crowns past it in two colours. Hidden at plain midday; redrawn only when the light or the view changes (flames step every 90 ms).
   Debug builds: `?hora=21:30` shows that hour's light; `__ff2world.lighting()` reads it.
 - Pieces lit by normal maps (Lucas, 2026-12-10, "cor com normal map" all day): atelier `export.delit` exports the
   pieces atlas as de-lit colour + normal map (`pecas_luz`, loaded under `pecas` by `world/litPiecesPack`). Every
