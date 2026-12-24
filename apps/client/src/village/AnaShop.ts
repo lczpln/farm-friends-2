@@ -213,7 +213,7 @@ export class AnaShop {
           () => {
             audio.playInRow(SOUND.coin)
             if (--left === 0) {
-              bag.pulseCell(pending)
+              bag.pulseCell(pending, itemId)
               done()
             }
           },

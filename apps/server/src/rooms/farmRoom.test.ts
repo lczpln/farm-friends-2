@@ -203,6 +203,7 @@ import { attachGameRooms, type GameRooms } from './attachGameRooms'
 import { SEAT_HOLD_SECONDS } from './constants'
 import { forestRankingOf } from './forestRanking'
 import { registerFarmRoomRoute } from './farmRoomRoute'
+import { SkyFeed } from './skyFeed'
 import { SoilFeed } from './soilFeed'
 import { loadFarmWorlds, type FarmWorld, type FarmWorlds } from './farmWorld'
 import { registerMineRoomRoute } from './mineRoomRoute'
@@ -4004,8 +4005,10 @@ describe('mine rooms', () => {
         // Only fishing is done here.
         anaRiver.send(FARM_MSG.command, { seq: 1, command: { type: 'refill' } })
         expect((await refused.next()).refusal).toBe(MALFORMED_COMMAND_REFUSAL)
-        anaRiver.send(FARM_MSG.command, { seq: 1, command: { type: 'cast' } })
-        await applied.next()
+        // Rain over the river brings the bite sooner, as on a farm (#305); the player's word for it is dropped.
+        vi.spyOn(SkyFeed.prototype, 'isRaining').mockReturnValueOnce(true)
+        anaRiver.send(FARM_MSG.command, { seq: 1, command: { type: 'cast', rain: false } })
+        expect((await applied.next()).command).toEqual({ type: 'cast', rain: true })
         const line = anaDoc.fishing.cast!
         expect(line.spot).toBe(RIVER_SPOT)
         const fish = fishOf(line.fishId)!

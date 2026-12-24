@@ -37,7 +37,7 @@ export function shopFeedback(
     coin: hud.coinCentre(),
     cell,
     bag: bag.buttonMouth(),
-    pulseCell: () => bag.pulseCell(cell),
+    pulseCell: () => bag.pulseCell(cell, itemId),
     pulseBag: () => bag.pulseButton(),
     pulseBalance: () => hud.pulseCoin(),
   })
