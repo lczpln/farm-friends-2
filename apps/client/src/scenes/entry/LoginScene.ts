@@ -5,16 +5,20 @@ import { GameAudio } from '../../audio/GameAudio'
 import { playButtonSounds } from '../../ui/kit/buttonSounds'
 import { nextEntryStep } from '../../account/entryRoute'
 import { DEV_LOGIN_ENABLED } from '../../constants/account'
-import { ENTRY_DEPTH, ENTRY_TEXT, HUD_FONT_KEY, LAYOUT } from '../../constants/entry'
+import { ENTRY_DEPTH, ENTRY_TEXT, HUD_FONT_KEY, LAYOUT, TIMING } from '../../constants/entry'
 import { ENTRY_SCENE } from '../../constants/entryArt'
 import { SCENE_KEY } from '../../constants/scenes'
 import { LABEL_FONT_KEY } from '../../constants/ui'
 import { AccountError, type Session } from '../../account/AccountGateway'
 import { MessageLine } from '../../ui/entryText'
+import { entrySplash } from '../../ui/entrySplash'
 import { PictureButton } from '../../ui/PictureButton'
-import { addBackdrop, addLogo, fadeIn, goToStep, relayoutOnResize } from './entryScreen'
+import { goToStep, relayoutOnResize } from './entryScreen'
 
-/** Sign in: one wood button for Google (the only way in), and a paper one for the development bypass. */
+/**
+ * Sign in: one wood button for Google (the only way in), and a paper one for the development bypass. The title's
+ * opening picture stays behind them, so signing in reads as the same screen.
+ */
 export class LoginScene extends Phaser.Scene {
   private status!: MessageLine
   private buttons: PictureButton[] = []
@@ -24,13 +28,11 @@ export class LoginScene extends Phaser.Scene {
   }
 
   create(): void {
-    fadeIn(this)
     const audio = new GameAudio(this)
     audio.load([SOUND.tap])
     playButtonSounds(this, audio)
     audio.playAcrossScenes(ENTRY_MUSIC)
-    addBackdrop(this, ENTRY_SCENE.titleBackdrop)
-    addLogo(this)
+    entrySplash(this, ENTRY_DEPTH.backdrop)
     const centreX = this.scale.width / 2
     let y = this.scale.height - LAYOUT.loginButtonsFromBottom
     const google = new PictureButton(this, centreX, y, ENTRY_SCENE.button, ENTRY_TEXT.googleSignIn, HUD_FONT_KEY, () =>
@@ -51,7 +53,8 @@ export class LoginScene extends Phaser.Scene {
       dev.container.y += Math.round(dev.height / 2)
       this.buttons.push(dev)
     }
-    for (const button of this.buttons) button.container.setDepth(ENTRY_DEPTH.widgets)
+    for (const button of this.buttons) button.container.setDepth(ENTRY_DEPTH.widgets).setAlpha(0)
+    this.tweens.add({ targets: this.buttons.map((button) => button.container), alpha: 1, duration: TIMING.fadeMs })
     const statusY = google.container.y - google.height / 2 - LAYOUT.buttonGap
     this.status = new MessageLine(this, centreX, statusY, HUD_FONT_KEY, 1)
     this.status.line.setDepth(ENTRY_DEPTH.widgets)

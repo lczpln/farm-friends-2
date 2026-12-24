@@ -44,7 +44,6 @@ export const ENTRY_DEPTH = {
 export const LAYOUT = {
   /** Space kept free at every screen edge. */
   margin: atDensity(6),
-  logoTop: atDensity(14),
   /** Title screen: the loading bar / the "tap" line, measured from the bottom. */
   titlePromptFromBottom: atDensity(46),
   buttonGap: atDensity(6),
