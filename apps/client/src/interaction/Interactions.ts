@@ -122,6 +122,8 @@ export class Interactions {
     if (!actions) return
     // Small flat pieces (twigs) take a tap anywhere on their frame: pixel-perfect, a finger misses the thin sticks.
     image.setInteractive(FLAT_PIECES.has(piece.piece) ? undefined : { pixelPerfect: true })
+    // A repair piece joins again under its own target: one entry a piece, so its foot follows a move.
+    this.removePiece(piece.id)
     const pieceTarget = {
       piece,
       target,

@@ -22,6 +22,7 @@ import type { FarmLayout, GardenSize } from '../player/PlayerDoc'
 import { cellsOfPiece, cellsUnder, GATE_CLEAR_TILES, type Cell } from '../wilds/growthGround'
 import { isWildFrame } from '../wilds/wildSheets'
 import { grownPieces, wildNow, placeOfWild, standingPieceOf } from '../wilds/wildSpots'
+import { guardDogBy } from './doghouse'
 import { layoutWith, pieceOf, withLayout, type MoveRef } from './layout'
 import { blockLaidOutGround, type FarmGroundSource } from './layoutGround'
 
@@ -118,7 +119,8 @@ export function checkPlacement(farm: PlacementFarm, ref: MoveRef, position: Vec2
     return post && !occupied ? null : PLACEMENT_REFUSAL.occupied
   }
   if (farm.occupants && buildingSite(map, piece, position)?.(farm.occupants)) return PLACEMENT_REFUSAL.occupied
-  const cells = cellsOfPiece(piece)
+  const dog = guardDogBy(farm.doc, piece)
+  const cells = dog ? [...cellsOfPiece(piece), ...cellsOfPiece(dog)] : cellsOfPiece(piece)
   const taken = takenCells(farm, map, layout, piece)
   if (cells.some((cell) => isOffMap(map, cell) || taken.has(cellKey(cell.u, cell.v)))) return PLACEMENT_REFUSAL.occupied
   if (cells.some((cell) => isNearGate(map, cell))) return PLACEMENT_REFUSAL.gate
@@ -146,7 +148,7 @@ function originalDoorstep(map: GameMap, a: MapPiece, b: MapPiece): boolean {
 
 /**
  * Cells a piece may not stand on: other pieces (wild ones while they stand), what grew, the map's blockers and its
- * water, tilled soil, and the fenced garden with its fence.
+ * water, the guard dog's place, tilled soil, and the fenced garden with its fence.
  */
 function takenCells(
   farm: PlacementFarm,
@@ -190,6 +192,8 @@ function takenCells(
     }
     // Ground details (tufts, pebbles, flowers) have no footprint and never block: they hide while covered.
     if (piece.footprint.length > 0) take(cellsOfPiece(bicaAtLevel(map, piece, farm.doc.repairs.bica)))
+    const dog = guardDogBy(farm.doc, piece)
+    if (dog) take(cellsOfPiece(dog))
   }
   for (const piece of grownPieces(farm.doc, farm.wilds, farm.now)) take(cellsOfPiece(piece))
   for (const blocker of map.blockers) take(cellsUnder(blocker))

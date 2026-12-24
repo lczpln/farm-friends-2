@@ -12,7 +12,7 @@ export const PLACED_PIECE_FIRST_ID = 500_000
 
 /**
  * The farm map's pieces the owner may move (#257, owner 2026-12-15): the house, the well, the shipping box, the
- * mailbox, chest (#527) and the small props. Every placed piece moves too. Never: the gate, the village sign, wild things, ground
+ * mailbox, chest (#527), the mended doghouse with its dog (`canMovePiece`) and the small props. Every placed piece moves too. Never: the gate, the village sign, wild things, ground
  * details, water and the bank.
  */
 export const MOVABLE_FRAMES: ReadonlySet<string> = new Set([
@@ -24,6 +24,8 @@ export const MOVABLE_FRAMES: ReadonlySet<string> = new Set([
   'barril',
   'lenha',
   'balde',
+  // The map always carries the broken look (repairs/repairPieces).
+  'casinha-cachorro_quebrada',
 ])
 
 /** Which piece a move names: a map piece by its Tiled id, or a placed one by its id. */

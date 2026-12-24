@@ -242,10 +242,10 @@ test("a one-finger drag pans the camera; the farmer's pin and a walk order each 
 })
 
 test(
-  'Mover leaves the well lifted until the check, persists on reload and honours X',
+  'Mover leaves the well lifted until the check, persists on reload, honours X and takes the dog with his house',
   { tag: PHONE_TAG },
   async ({ page, isMobile }) => {
-    const start = startingAt(18.5, 11.5)
+    const start = `${startingAt(18.5, 11.5)}&consertos=casinha:1`
     await openGame(page, start)
     const preview = () => page.evaluate(() => window.__ff2!.movePreview())
     const tap = async (p: { x: number; y: number }) =>
@@ -305,5 +305,18 @@ test(
     await finish('cancel')
     await tap(await tileOnPage(page, 20.6, 13.6))
     expect(await bubbleActions(page)).toEqual(['walk', 'draw-water', 'move'])
+    // The mended doghouse goes with its dog.
+    await tap(offPiece)
+    await walkTo(page, 10.5, 17.5)
+    const dog = () => page.evaluate(() => window.__ff2!.guardDogTile())
+    await page.waitForFunction(() => window.__ff2!.guardDogTile() !== null)
+    const before = (await dog())!
+    await move(8.4, 14.4)
+    await drag(2, 7)
+    await expect.poll(preview).toMatchObject({ position: { x: 11, y: 22 }, refusal: null })
+    await finish('ok')
+    const after = (await dog())!
+    expect(after.x - before.x).toBeCloseTo(11 - 8.6)
+    expect(after.y - before.y).toBeCloseTo(22 - 14.8)
   },
 )

@@ -117,7 +117,8 @@ export class MoveView {
       .setInteractive()
     this.ok = button(scene, HUD_SCENE.doneButton, HUD_ICON.done)
     this.cancel = button(scene, HUD_SCENE.closeButton, 'fechar')
-    const stamp = !roomScale && 'texture' in image && shadowStampOf(image.texture, piece.piece, piece, image.x, image.y)
+    const stamp =
+      !roomScale && 'texture' in image && shadowStampOf(image.texture, image.frame.name, piece, image.x, image.y)
     if (stamp) {
       shadows.replace(piece.id, null)
       this.shadow = scene.add
@@ -135,6 +136,12 @@ export class MoveView {
     const scale = this.roomScale ?? 1
     return vec2(p.x * scale, p.y * scale)
   }
+
+  /** The ground point under the lifted piece (world px). */
+  get ground(): Vec2 {
+    return this.foot
+  }
+
   get buttons() {
     return { ok: vec2(this.ok.x, this.ok.y), cancel: vec2(this.cancel.x, this.cancel.y) }
   }

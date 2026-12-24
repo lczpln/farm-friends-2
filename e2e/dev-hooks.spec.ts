@@ -582,7 +582,7 @@ test("dev: Tio Cedinho charges for the doghouse's repair and delivers it at home
     const visitorErrors = await openGame(visitor, `debug&visitar=Sitio%20Obra%20${tag}`)
     await visitor.waitForFunction(() => window.__ff2!.mapIn() && !window.__ff2!.isWalking())
     await visitor.waitForFunction(() => window.__ff2!.hasFrame('andaime_2x2'))
-    expect(await visitor.evaluate(() => window.__ff2!.hasGuardDog())).toBe(false)
+    expect(await visitor.evaluate(() => window.__ff2!.guardDogTile())).toBeNull()
     expect(await visitor.evaluate(() => window.__ff2!.hasFrame('casinha-cachorro_quebrada'))).toBe(true)
     await walkTo(visitor, 10.5, 16.5)
     await cameraSettled(visitor)
@@ -606,7 +606,7 @@ test("dev: Tio Cedinho charges for the doghouse's repair and delivers it at home
         () =>
           window.__ff2?.hasFrame('casinha-cachorro') &&
           !window.__ff2.hasFrame('andaime_2x2') &&
-          window.__ff2.hasGuardDog(),
+          window.__ff2.guardDogTile() !== null,
       )
     }
     await owner.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
