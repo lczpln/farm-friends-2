@@ -27,7 +27,16 @@ export function createAuth(db: Database, config: ServerConfig, plugins: BetterAu
       },
     }),
     emailAndPassword: { enabled: false },
-    socialProviders: google ? { google: { clientId: google.clientId, clientSecret: google.clientSecret } } : {},
+    socialProviders: google
+      ? {
+          google: {
+            clientId: google.clientId,
+            clientSecret: google.clientSecret,
+            // Signing out ends only our session, not Google's: without this it signs the last account back in unasked.
+            prompt: 'select_account',
+          },
+        }
+      : {},
     plugins,
   })
 }
