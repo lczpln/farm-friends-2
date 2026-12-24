@@ -109,20 +109,18 @@ export const LOOK_TURN = {
 } as const
 
 /**
- * The part of the standing farmer a colour changes, as rows of its drawing over the foot (top, bottom; art px of the
- * game's own sheets, at every facing): long hair falls to the back, a shirt ends over the trousers.
+ * Another colour of the same thing runs down the part of the standing farmer it changes, like paint, at an even pace:
+ * `rows` of its drawing over the foot (top, bottom; art px of the game's own sheets, at every facing: long hair falls
+ * to the back, a shirt ends over the trousers) in `ms`, slow enough to be seen running (critic 2026-12-24).
  */
-export const LOOK_ROWS = {
-  whole: [52, -4],
-  head: [52, 16],
-  chest: [28, 7],
-  legs: [18, -2],
-  feet: [8, -4],
-} as const satisfies Record<string, readonly [number, number]>
-export type LookPart = keyof typeof LOOK_ROWS
-
-/** Another colour of the same thing runs down the part it changes, like paint. */
-export const LOOK_SWEEP = { msPerRow: 5, ease: 'Sine.easeInOut' } as const
+export const LOOK_SWEEP = {
+  whole: { rows: [52, -4], ms: 300 },
+  head: { rows: [52, 16], ms: 240 },
+  chest: { rows: [28, 7], ms: 170 },
+  legs: { rows: [18, -2], ms: 170 },
+  feet: { rows: [8, -4], ms: 130 },
+} as const satisfies Record<string, { rows: readonly [number, number]; ms: number }>
+export type LookPart = keyof typeof LOOK_SWEEP
 
 /**
  * The farm-creation talk (TalkGestures): the listener nods this long after a line is all shown; the speaker hops

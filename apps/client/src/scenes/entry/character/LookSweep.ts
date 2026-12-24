@@ -1,5 +1,5 @@
 import type Phaser from 'phaser'
-import { LOOK_ROWS, LOOK_SWEEP, type LookPart } from '../../../constants/entry'
+import { LOOK_SWEEP, type LookPart } from '../../../constants/entry'
 import type { Paperdoll } from '../../../entities/Paperdoll'
 import { showOnly } from './LookTurn'
 
@@ -15,15 +15,18 @@ export class LookSweep {
     this.finish()
     this.dolls = { before, after }
     after.sprite.setAlpha(1)
-    const [top, bottom] = LOOK_ROWS[part]
+    const {
+      rows: [top, bottom],
+      ms,
+    } = LOOK_SWEEP[part]
     const line = { row: top }
     const draw = () => cutAt(before.sprite, after.sprite, Math.round(line.row))
     draw()
     this.tween = this.scene.tweens.add({
       targets: line,
       row: bottom,
-      duration: (top - bottom) * LOOK_SWEEP.msPerRow,
-      ease: LOOK_SWEEP.ease,
+      duration: ms,
+      ease: 'Linear',
       onUpdate: draw,
       onComplete: () => this.finish(),
     })
