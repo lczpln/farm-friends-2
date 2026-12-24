@@ -2,7 +2,13 @@ import Phaser from 'phaser'
 import { REPUTATION_MAX, REPUTATION_MIN, reputationTitle } from '@ff2/shared'
 import { ICONS_KEY, NAME_FONT_KEY } from '../../constants/entry'
 import { MENU, MENU_LAYER } from '../../constants/hud'
-import { GOOD_ICON, REPUTATION_BAR, REPUTATION_INFO, REPUTATION_PAGE, REPUTATION_TEXT } from '../../constants/reputation'
+import {
+  GOOD_ICON,
+  REPUTATION_BAR,
+  REPUTATION_INFO,
+  REPUTATION_PAGE,
+  REPUTATION_TEXT,
+} from '../../constants/reputation'
 import { THEFT_ICON } from '../../constants/theft'
 import { LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { iconFrame } from '../icons'

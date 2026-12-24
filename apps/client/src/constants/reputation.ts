@@ -96,16 +96,24 @@ export const REPUTATION_ICONS = {
   },
 } as const
 
-/** The details page's words, one short line each: where a bonus counts, and what moves the score. */
+/**
+ * The details page's words, said as the wiki says them (Lucas 2026-12-24), in one or two rows each. A bonus reads on
+ * from its number ("até 10% de desconto nas lojas").
+ */
 export const REPUTATION_WORDS = {
-  bonuses: { theft: 'Roubo rápido', sale: 'Banca', shop: 'Lojas', orders: 'Encomendas' },
+  bonuses: {
+    theft: 'mais rápido\nao roubar',
+    sale: 'a mais na\nbarraca',
+    shop: 'de desconto\nnas lojas',
+    orders: 'a mais nas\nencomendas',
+  },
   actions: {
-    theft: 'Roubar amigo',
-    forestFelled: 'Cortar no Morro',
-    gift: 'Presentear amigo',
-    forestPlanted: 'Plantar no Morro',
-    buildHelp: 'Ajudar numa obra',
-    villageOrder: 'Levar encomenda',
+    theft: 'Roube um amigo',
+    forestFelled: 'Corte uma árvore\ndo Morro',
+    gift: 'Dê um presente',
+    forestPlanted: 'Plante no Morro',
+    buildHelp: 'Ajude numa obra',
+    villageOrder: 'Entregue uma\nencomenda',
   },
   /** Before a bonus the player does not have yet. */
   upTo: 'até',
@@ -134,11 +142,27 @@ export const REPUTATION_PAGE = {
     closedTint: '#d3b48c',
     shade: { x: 2, y: 3, alpha: 0.28 },
   },
-  /** What the side gives: two tiles, each an icon, the number and where it counts, middles from the body's top. */
-  bonus: { icon: atDensity(14), number: atDensity(32), word: atDensity(46), upToGap: atDensity(3), height: atDensity(58) },
-  /** What moves the score: one line each, a thin rule above each. Both sides' cards have room for the longer list. */
+  /** What the side gives: two tiles, each an icon, the number and the rest of the phrase, middles from the body's top. */
+  bonus: {
+    icon: atDensity(13),
+    number: atDensity(30),
+    word: atDensity(43),
+    upToGap: atDensity(3),
+    height: atDensity(62),
+  },
+  /** What moves the score: one row each, a thin rule above each. Both sides' cards have room for the longer list. */
   action: { row: atDensity(22), rows: 4, wordsGap: atDensity(4), foot: atDensity(1.5) },
+  /** Two rows of words stand closer than their line; and from one row's middle to the next one's. */
+  words: { spacing: -4, step: 20 },
   rule: 0xc9a97c,
   ink: { bad: 0x7a2410, good: 0x2f5a1c },
-  feel: { barMs: 240, cardRise: atDensity(8), cardMs: 200, cardDelayMs: 60, turnPx: atDensity(8), turnMs: 150, turnAlpha: 0.4 },
+  feel: {
+    barMs: 240,
+    cardRise: atDensity(8),
+    cardMs: 200,
+    cardDelayMs: 60,
+    turnPx: atDensity(8),
+    turnMs: 150,
+    turnAlpha: 0.4,
+  },
 } as const

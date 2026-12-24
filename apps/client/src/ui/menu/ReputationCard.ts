@@ -9,7 +9,7 @@ import { drawScoreTab, SCORE_TAB_RIM } from './scoreTab'
 import { ensureReputationCard } from './reputationCardArt'
 import type { BonusLine, PointsLine, ReputationSide, SideDetails } from './reputationDetails'
 
-const { card: CARD, bonus: BONUS, action: ACTION, ink: INK } = REPUTATION_PAGE
+const { card: CARD, bonus: BONUS, action: ACTION, words: WORDS, ink: INK } = REPUTATION_PAGE
 const SIDES = ['bad', 'good'] as const
 
 /** The details page's card: a tab per side and, on the open one, what the side gives and what moves the score there. */
@@ -73,7 +73,7 @@ export class ReputationCard {
     number.setTintMode(Phaser.TintModes.FILL).setTint(INK[side])
     const middle = CARD.tab + BONUS.number
     centreCapitalsOn(number, BUTTON_FONT_INFO_KEY, x, middle)
-    const word = scene.add.bitmapText(0, 0, LABEL_FONT_KEY, words)
+    const word = this.words(words).setCenterAlign()
     centreCapitalsOn(word, LABEL_FONT_INFO_KEY, x, CARD.tab + BONUS.word)
     this.content.add([addIcon(scene, x, CARD.tab + BONUS.icon, icon), number, word])
     if (mine) return
@@ -85,14 +85,19 @@ export class ReputationCard {
     this.content.add(upTo)
   }
 
+  private words(text: string): Phaser.GameObjects.BitmapText {
+    return this.scene.add.bitmapText(0, 0, LABEL_FONT_KEY, text).setLineSpacing(WORDS.spacing)
+  }
+
   private addAction({ icon, words, points }: PointsLine, top: number, side: ReputationSide): void {
     const { scene, width } = this
     const middle = top + ACTION.row / 2
     const rule = scene.add.rectangle(CARD.pad, top, width - 2 * CARD.pad, 1, REPUTATION_PAGE.rule).setOrigin(0, 0)
     const picture = addIcon(scene, 0, middle, icon)
     picture.setX(CARD.pad + picture.width / 2)
-    const word = scene.add.bitmapText(0, 0, LABEL_FONT_KEY, words)
-    centreCapitalsOn(word, LABEL_FONT_INFO_KEY, 0, middle)
+    const word = this.words(words)
+    const rows = words.split('\n').length
+    centreCapitalsOn(word, LABEL_FONT_INFO_KEY, 0, middle - ((rows - 1) * WORDS.step) / 2)
     word.setX(CARD.pad + picture.width + ACTION.wordsGap + word.width * word.originX)
     const number = scene.add.bitmapText(0, 0, LABEL_FONT_KEY, points)
     number.setTintMode(Phaser.TintModes.FILL).setTint(INK[side])

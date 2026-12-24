@@ -17,7 +17,7 @@ import { signed } from './reputationTrack'
 /** The two sides of the reputation bar. */
 export type ReputationSide = 'bad' | 'good'
 
-/** What a side gives: how much, and where it counts. */
+/** What a side gives: how much, and the words the number runs into ("6%" "de desconto nas lojas"). */
 export interface BonusLine {
   icon: string
   words: string
@@ -44,11 +44,15 @@ const SECOND_MS = 1000
 /** The side the page opens on: the player's own, and Gente Boa from zero. */
 export const sideOf = (score: number): ReputationSide => (score < 0 ? 'bad' : 'good')
 
-/** "-1,2 s": how much sooner than everyone's a theft is done. */
-const soonerText = (ms: number) => `-${String(Math.round((THEFT.takeMs - ms) / (SECOND_MS / 10)) / 10).replace('.', ',')} s`
+/** A share without a sign: the words after it say discount or more. */
+const shareText = (share: number) => percentText(share * PERCENT).replace('+', '')
+
+/** "1,2 s": how much sooner than everyone's a theft is done. */
+const soonerText = (ms: number) =>
+  `${String(Math.round((THEFT.takeMs - ms) / (SECOND_MS / 10)) / 10).replace('.', ',')} s`
 
 /** Tia Lurdinha's better price against what she pays everyone, as the shop's tag counts it. */
-const saleGain = (ratio: number) => percentText((ratio / STALL_PRICE_RATIO - 1) * PERCENT)
+const saleGain = (ratio: number) => shareText(ratio / STALL_PRICE_RATIO - 1)
 
 const bonus = (id: keyof typeof REPUTATION_WORDS.bonuses, amount: string): BonusLine => ({
   icon: REPUTATION_ICONS.bonuses[id],
@@ -80,10 +84,7 @@ export function reputationDetails(doc: PlayerDoc, now: EpochMs): Record<Reputati
     },
     good: {
       mine: good,
-      bonuses: [
-        bonus('shop', percentText(-shopDiscount * share * PERCENT)),
-        bonus('orders', percentText(orderBonus * share * PERCENT)),
-      ],
+      bonuses: [bonus('shop', shareText(shopDiscount * share)), bonus('orders', shareText(orderBonus * share))],
       actions: [action('villageOrder'), action('buildHelp'), action('gift'), action('forestPlanted')],
     },
   }

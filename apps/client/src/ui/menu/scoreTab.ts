@@ -10,6 +10,12 @@ export function drawScoreTab(graphics: Phaser.GameObjects.Graphics, x: number, m
   const y = middle - marker.height / 2
   graphics
     .fillStyle(colours.rim)
-    .fillRoundedRect(x - SCORE_TAB_RIM, y - SCORE_TAB_RIM, width + 2 * SCORE_TAB_RIM, marker.height + 2 * SCORE_TAB_RIM, marker.radius)
+    .fillRoundedRect(
+      x - SCORE_TAB_RIM,
+      y - SCORE_TAB_RIM,
+      width + 2 * SCORE_TAB_RIM,
+      marker.height + 2 * SCORE_TAB_RIM,
+      marker.radius,
+    )
   graphics.fillStyle(colours.marker).fillRoundedRect(x, y, width, marker.height, marker.radius - SCORE_TAB_RIM)
 }
