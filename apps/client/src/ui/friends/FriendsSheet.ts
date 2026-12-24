@@ -2,9 +2,9 @@ import { CHARACTER_NAME_MAX_LENGTH, friendsAreFull, GIFT, type FriendList } from
 import Phaser from 'phaser'
 import { SOUND } from '../../constants/audio'
 import { BUTTON_FONT_KEY } from '../../constants/entry'
-import { FRIENDS_SCENE, MENU_SCENE } from '../../constants/entryArt'
+import { CARPENTRY_SCENE, FRIENDS_SCENE, MENU_SCENE } from '../../constants/entryArt'
 import { FRIENDS_ICON, FRIENDS_MOTION, FRIENDS_REFRESH_MS, FRIENDS_SHEET, FRIENDS_TEXT } from '../../constants/friends'
-import { MENU, MENU_LAYER } from '../../constants/hud'
+import { LIST_THUMB, MENU, MENU_LAYER } from '../../constants/hud'
 import { FEEL, UI_DEPTH } from '../../constants/ui'
 import type { FriendBook } from '../../state/FriendBook'
 import { pressFeel } from '../kit/feel'
@@ -22,7 +22,6 @@ import { friendRefusalText as refusalText } from './friendRefusal'
 import { FriendLineView } from './FriendLineView'
 import { FriendPortraits } from './FriendPortraits'
 import { GiftQuotaRow } from './GiftQuotaRow'
-import { SheetFoot } from './SheetFoot'
 import { UnfriendPaper } from './UnfriendPaper'
 
 /** Plays a sound by its id (GameAudio). */
@@ -51,8 +50,6 @@ export interface FriendsSheetAnchor {
 export class FriendsSheet {
   private readonly sheet: WoodSheet
   private readonly strap: Phaser.GameObjects.Image
-  /** Hides what the last line shown lacks of its room. */
-  private readonly foot: SheetFoot
   private readonly back: WoodButton
   private readonly title: Phaser.GameObjects.BitmapText
   private readonly askButton: Phaser.GameObjects.Image
@@ -99,8 +96,8 @@ export class FriendsSheet {
     this.quota = new GiftQuotaRow(scene)
     this.sheet = new WoodSheet(scene, {
       layers: MENU_LAYER,
-      frameKey: FRIENDS_SCENE.frame,
-      paperKey: FRIENDS_SCENE.paper,
+      frameKey: CARPENTRY_SCENE.frame,
+      paperKey: CARPENTRY_SCENE.paper,
       border: FRIENDS_SHEET.border,
       from: 'above',
       dimAlpha: MENU.dimAlpha,
@@ -111,7 +108,6 @@ export class FriendsSheet {
       },
       onHidden: () => this.cleared(),
     })
-    this.foot = new SheetFoot(scene, this.sheet, UI_DEPTH + MENU_LAYER.closeIcon)
     this.strap = scene.add
       .image(0, 0, MENU_SCENE.strap)
       .setOrigin(0.5, 1)
@@ -142,7 +138,7 @@ export class FriendsSheet {
     // A swipe can start on a gift and end on another control, even on the dim outside the list.
     this.shield = scene.add.zone(0, 0, 1, 1).setScrollFactor(0).setDepth(over).setVisible(false).setInteractive()
     this.thumb = scene.add
-      .rectangle(0, 0, FRIENDS_SHEET.rule.width * 2, 1, MENU.card.ink)
+      .rectangle(0, 0, LIST_THUMB.width, 1, LIST_THUMB.colour)
       .setScrollFactor(0)
       .setDepth(over)
       .setOrigin(0.5, 0)
@@ -184,7 +180,6 @@ export class FriendsSheet {
       gameObject === this.shield ||
       this.unfriendPaper.owns(gameObject) ||
       this.sheet.owns(gameObject) ||
-      this.foot.owns(gameObject) ||
       this.back.owns(gameObject) ||
       gameObject === this.askButton ||
       [...this.lines.values()].some((line) => line.owns(gameObject))
@@ -453,8 +448,7 @@ export class FriendsSheet {
     const index = this.stops.indexOf(this.scroll)
     this.stops = friendStops(
       [...this.lines.values()].map((view) => ({ heading: view.line.kind === 'heading', height: view.height })),
-      // The last person stops clear of the wood.
-      FRIENDS_SHEET.window - FRIENDS_SHEET.padding,
+      FRIENDS_SHEET.window,
     )
     this.scroll = this.stops[Math.min(index, this.stops.length - 1)]!
     if (this.sheet.isOpen) this.sheet.layout()
@@ -476,7 +470,6 @@ export class FriendsSheet {
   }
 
   private setContentVisible(visible: boolean): void {
-    this.foot.setVisible(visible)
     this.strap.setVisible(visible)
     this.back.setVisible(visible)
     this.title.setVisible(visible)
@@ -572,7 +565,6 @@ export class FriendsSheet {
 
     this.window = { left, top, width, height: FRIENDS_SHEET.window }
     const windowFoot = top + FRIENDS_SHEET.window
-    this.foot.place(windowFoot, alpha)
     const shown = this.sheet.isOpen || alpha > 0
     let pinned: FriendLineView | undefined
     for (const line of this.lines.values()) {
@@ -585,14 +577,13 @@ export class FriendsSheet {
     const thumbHeight = Math.max(FRIENDS_SHEET.heading, Math.round((height * height) / (height + last)))
     this.thumb
       .setVisible(shown && last > 0)
-      .setAlpha(alpha * 0.5)
-      .setDisplaySize(FRIENDS_SHEET.rule.width * 2, thumbHeight)
+      .setAlpha(alpha)
+      .setDisplaySize(LIST_THUMB.width, thumbHeight)
       .setPosition(right + padding / 2, start + Math.round(((height - thumbHeight) * this.scroll) / (last || 1)))
     for (const line of this.lines.values()) {
       const lineTop = line === pinned ? top : top + line.shownY - this.scroll
-      // A person may run on under the wood, never past it; a heading shows whole.
-      const lowest = line.line.kind === 'heading' ? windowFoot : windowFoot + FRIENDS_SHEET.underWindow
-      const inWindow = line === pinned || (lineTop >= (pinned ? start : top) - 1 && lineTop + line.height <= lowest + 1)
+      const inWindow =
+        line === pinned || (lineTop >= (pinned ? start : top) - 1 && lineTop + line.height <= windowFoot + 1)
       line.place(left, width, lineTop, alpha, inWindow, shown)
     }
   }
