@@ -41,7 +41,7 @@
     ],
     "edge": 2,
     "puffs": {
-     "count": 7,
+     "count": 1,
      "size": [
       52,
       11
@@ -50,10 +50,10 @@
      "highlight": "#ffe8b7",
      "shadow": "#da9b7f",
      "yRange": [
-      0.04,
-      0.88
+      0.72,
+      0.74
      ],
-     "wrap": false
+     "wrap": true
     },
     "body": {
      "at": [
@@ -64,7 +64,7 @@
      "color": "#fff3b9"
     }
    },
-   "seed": 2
+   "seed": 22
   },
   {
    "name": "morros-longe",
