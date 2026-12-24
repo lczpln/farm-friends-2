@@ -32,6 +32,7 @@ export function friendsSection(): HTMLElement {
           FRIENDS.voice.on,
           FRIENDS.voice.distance(VOICE_DISTANCE.fullTiles, VOICE_DISTANCE.silentTiles),
           FRIENDS.voice.mute,
+          FRIENDS.voice.off,
         ],
         'chat falar silenciar',
       ),

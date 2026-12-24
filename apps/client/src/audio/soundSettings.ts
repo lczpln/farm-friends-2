@@ -6,11 +6,14 @@ import { SOUND_GROUP_OF_BUS, SOUND_LEVELS, type SoundGroup } from '../constants/
  */
 export interface SoundSettings {
   on: boolean
+  /** The voice chat: hearing who is near needs no microphone, so it is on until the player turns it off (#696). */
+  voiceOn: boolean
   levels: Readonly<Record<SoundGroup, number>>
 }
 
 export const DEFAULT_SOUND_SETTINGS: SoundSettings = {
   on: true,
+  voiceOn: true,
   levels: { music: SOUND_LEVELS, ambience: SOUND_LEVELS, effects: SOUND_LEVELS, voice: SOUND_LEVELS },
 }
 
@@ -50,7 +53,8 @@ export function readSoundSettings(saved: string | null): SoundSettings {
       const level = data.levels?.[group]
       if (typeof level === 'number') levels[group] = clampLevel(level)
     }
-    return { on: typeof data.on === 'boolean' ? data.on : DEFAULT_SOUND_SETTINGS.on, levels }
+    const { on = DEFAULT_SOUND_SETTINGS.on, voiceOn = DEFAULT_SOUND_SETTINGS.voiceOn } = data
+    return { on: on !== false, voiceOn: voiceOn !== false, levels }
   } catch {
     return DEFAULT_SOUND_SETTINGS
   }

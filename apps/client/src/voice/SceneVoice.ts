@@ -57,6 +57,8 @@ export class SceneVoice {
     const leaveRoom = voice.enter(room)
     const stopWatching = voice.watch(() => this.showMic(voice))
     voice.onFailed = (sessionId) => {
+      // Someone who only listens never asked to talk: a notice for every stranger passing by would be noise.
+      if (!voice.isMicOpen) return
       const name = this.nameOf(sessionId)
       if (name) toast.show(VOICE_TEXT.noConnection(name))
     }
