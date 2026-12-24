@@ -306,7 +306,7 @@ it was drawn by the same artist as that house.
   the bar and hen have left); room steps, then the loader's progress on the
   farmer's look; a paper sign (`ui/HangingSign`) hangs under the bar while it retries). `?debug`/`?perf` in a dev-login build skip the entry screens as a fresh dev player
   (`account/devEntry.ts`); `?debug&entrada` shows them.
-- Character screen (Lucas 2026-12-23): it shows the farmer exactly as in the game (the game's sheets, blown up 3x: `LAYOUT.previewScale`), in the preview and in every picture; everything to choose is one tap on a live picture or colour, never arrows. A step's
+- Character screen (Lucas 2026-12-23): it shows the farmer exactly as in the game (the game's sheets, blown up 3x: `LAYOUT.previewScale`), in the preview and in every picture; everything to choose is one tap on a live picture or colour, never arrows. A new body, hair or garment turns the farmer once on the spot (`LookTurn`), another colour runs down the part it changes (`LookSweep`); never a hop (Lucas 2026-12-24). A step's
   paper is a panel of `scenes/entry/character/` (body, face, clothes) made of the `ui/picker/` kit: `PickGrid` (up to
   `PICK_CARDS.most` items are whole-character cards, more a grid of close-ups five across that scrolls when it outgrows its room), `PickCell`
   and `WearPictures`, which stamps the one standing frame of each layer, a grid row at a time and only for
