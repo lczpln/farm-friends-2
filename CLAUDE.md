@@ -124,8 +124,12 @@ it was drawn by the same artist as that house.
   `GROWN_WILD_FIRST_ID`+ (`doc.wildGrowth.nextId`, PlayerDoc v6), stage = frame, footprint from a map piece of that frame
   (`grownPiece`); read any wild thing through `wildSpotOf`. The tick carries the farmers' feet; the client pops new ones
   (`WILD_APPEAR_FEEL`).
-- Stumps and the tree seed (#149, owner 2026-12-16): a felled tree's stump is the same tree again 5 days later, its sapling
-  (`toco_muda`) showing from day 3 (`TREE_STUMP_*` in wilds/wildSheets.ts; the doc stores `toco`, `wildNow` derives the
+- Biome pace (#361, shared `constants/biomePace.ts` `BIOME_PACE`, read by `doc.farm.biome`): how fast wild things come back is the
+  only thing that differs by biome: Serra gets more rocks, Campo more weeds, a stump left on a Mata farm is a tree again sooner;
+  Rio keeps `COMMON_PACE` (its edge is fishing at home from day one). Caps, yields, planted seeds and the Morro (always
+  `TREE_STUMP_REGROW_MS`) are the same for everyone. A stump keeps the `regrowAt` it was stored with, so nothing migrates.
+- Stumps and the tree seed (#149, owner 2026-12-16): a felled tree's stump is the same tree again 5 days later (Mata sooner, #361), its sapling
+  (`toco_muda`) showing for the last 2 (`TREE_STUMP_*` in wilds/wildSheets.ts; the doc stores `toco`, `wildNow` derives the
   sapling). The map's own stumps (the garden corner's too, owner) count from `doc.createdAt` and grow `arvore_nova`. Felling gives no seed; pulling a stump gives `semente-arvore` (kind `treeSeed`) half
   the time. A frame change by growth pops on screen (`FarmWilds` hook `grew`).
 - Planting a tree seed (#150, `wilds/treePlanting.ts`): on the owner's farm select `semente-arvore` in the Bolsa and press Plantar.

@@ -80,6 +80,13 @@ export const FARMS = {
     campo:
       'A mais quente, boa para culturas de calor. A terra seca mais depressa e não há água para pescar no quintal.',
   } satisfies Record<Biome, string>,
+  paceTitle: 'O que nasce em cada uma',
+  paceIntro: 'Pedras e mato nascem sozinhos na grama livre, e o toco que fica no chão vira árvore de novo.',
+  paceHead: ['Fazenda', 'Pedras novas', 'Mato novo', 'Toco vira árvore'],
+  perWeek: (count: string): string => `Umas ${count} por semana`,
+  perDay: (count: string): string => `Uns ${count} por dia`,
+  stumpTime: (time: string): string => `Em ${time}`,
+  paceNote: 'O número é uma média: tem dia que nasce mais e dia que nasce menos.',
   forage: (price: string): string =>
     `Só dá para catar na fazenda daquele tipo. Use a mão, sem gastar ferramenta. Cada unidade é vendida por ${price}.`,
 } as const

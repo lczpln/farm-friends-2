@@ -170,7 +170,8 @@ export class ForestHill {
     tree.hits = after.hits
     if (hit.felled) {
       tree.stage = after.stage
-      tree.regrowAt = after.regrowAt
+      // The hill is everyone's: its stumps take the same time whoever felled the tree (a farm's own pace is #361).
+      tree.regrowAt = after.regrowAt === null ? null : now + TREE_STUMP_REGROW_MS
     }
     return hit
   }

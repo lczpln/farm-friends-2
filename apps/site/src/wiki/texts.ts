@@ -384,7 +384,7 @@ export const WILDS = {
   pricesNote: 'Vale mais guardar a lenha e a pedra: as obras do Tio Cedinho pedem bastante das duas.',
   factsTitle: 'Árvores, tocos e mato',
   stump: (regrow: string, sapling: string): string =>
-    `Se você deixar o toco no chão, ele vira árvore de novo em ${regrow}. A muda aparece depois de ${sapling}.`,
+    `Se você deixar o toco no chão, ele vira árvore de novo em ${regrow}. A muda aparece ${sapling} antes.`,
   stumpSeed: (odds: string): string =>
     `Se você arrancar o toco, a árvore não volta, mas em ${odds} das vezes você ganha uma semente de árvore.`,
   weedsSeed: (odds: string): string => `Ao cortar mato, às vezes você acha uma semente. A chance é de ${odds}.`,
@@ -396,6 +396,7 @@ export const WILDS = {
     `Depois de uma tempestade, procure gravetos no chão: caem de ${min} a ${max}, ou mais se você plantou árvores. Em ${odds} das tempestades, o vento também derruba uma árvore grande, que rende bastante lenha.`,
   regrow: (twigs: string): string =>
     `Pedras e mato nascem de novo com o tempo, em outros lugares da grama. Os gravetos voltam em ${twigs}.`,
+  pace: 'O ritmo muda com o tipo de fazenda. Veja quanto nasce na sua em ',
 } as const
 
 export const ANIMALS = {

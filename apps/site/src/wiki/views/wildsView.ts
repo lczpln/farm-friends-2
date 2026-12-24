@@ -1,10 +1,11 @@
 /** "Mato, pedras e árvores": what grows loose on the farm, the tool each thing asks for and what it gives. */
 import { SECTION } from '../constants'
 import { duration, number, percent, reis } from '../format'
+import { GUIDE_SECTION } from '../guideTexts'
 import { materialPrices, wildFacts, wildRows } from '../model/wilds'
 import { SECTION_TEXT, TIER_NAME, WILDS } from '../texts'
 import { named } from './materials'
-import { bullets, heading3, note, paper, table, wikiSection } from './section'
+import { bullets, heading3, note, paper, seeAlso, table, wikiSection } from './section'
 
 export function wildsSection(): HTMLElement {
   const facts = wildFacts
@@ -31,12 +32,13 @@ export function wildsSection(): HTMLElement {
     paper(
       heading3(WILDS.factsTitle, 'tora'),
       bullets([
-        WILDS.stump(duration(facts.stumpRegrowMs), duration(facts.stumpSaplingAtMs)),
+        WILDS.stump(duration(facts.stumpRegrowMs), duration(facts.stumpSaplingMs)),
+        WILDS.regrow(duration(facts.twigsRegrowMs)),
+        seeAlso(WILDS.pace, SECTION.farms, GUIDE_SECTION.fazendas.title),
         WILDS.stumpSeed(percent(facts.stumpSeedOdds)),
         WILDS.weedsSeed(percent(facts.weedsSeedOdds)),
         WILDS.plant(facts.plantEnergy, facts.plantGap),
         WILDS.plantGrow(duration(facts.seedSproutAtMs), duration(facts.seedSaplingAtMs), duration(facts.seedGrowMs)),
-        WILDS.regrow(duration(facts.twigsRegrowMs)),
         WILDS.storm(facts.stormTwigsMin, facts.stormTwigsMax, percent(facts.stormTreeOdds)),
       ]),
       heading3(WILDS.pricesTitle, 'moeda'),
