@@ -37,7 +37,7 @@ export const SOUND = {
   bubbles: 'ui_bolha',
   anaGreeting: 'ui_ana',
   tap: 'ui_toque',
-  /** Clothes changed on the character screen: a soft swish of cloth. */
+  /** Clothes or their colour changed on the character screen: a muffled wooden tap. */
   cloth: 'ui_tecido',
   /** The character screen's dice: a wooden die rolling on the paper. */
   dice: 'ui_dado',
