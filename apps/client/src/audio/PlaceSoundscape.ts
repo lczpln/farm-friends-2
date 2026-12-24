@@ -6,9 +6,13 @@ import { nextCallGapMs, pickCall } from './ambientCalls'
 
 const MINUTES_PER_HOUR = 60
 
+export function isNightMinute(minuteOfDay: number): boolean {
+  return isNightHour(Math.floor(minuteOfDay / MINUTES_PER_HOUR))
+}
+
 /** A place's sound for a Brasília minute of the day (0..1439): its night look from dusk to dawn. */
 export function soundLookAt(sounds: PlaceSounds, minuteOfDay: number): PlaceSoundLook {
-  return isNightHour(Math.floor(minuteOfDay / MINUTES_PER_HOUR)) ? sounds.night : sounds.day
+  return isNightMinute(minuteOfDay) ? sounds.night : sounds.day
 }
 
 /**

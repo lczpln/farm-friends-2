@@ -1,7 +1,7 @@
 import type Phaser from 'phaser'
 import { expect, it, vi } from 'vitest'
 import { GameAudio } from './GameAudio'
-import { AUDIO_BUS_VOLUME, ENTRY_MUSIC, JINGLE_DUCK, SOUND } from '../constants/audio'
+import { AUDIO_BUS_VOLUME, ENTRY_MUSIC, FARM_MUSIC, JINGLE_DUCK, SOUND } from '../constants/audio'
 
 vi.mock('phaser', () => ({
   default: { Scenes: { Events: { SHUTDOWN: 'shutdown' } }, Sound: { Events: { COMPLETE: 'complete' } } },
@@ -79,4 +79,19 @@ it('leaves the music alone when the effects are off, as the jingle would not be 
   audio.playJingle(SOUND.biomeLands)
   expect(jingle.play).not.toHaveBeenCalled()
   expect(theme.setVolume).not.toHaveBeenCalled()
+})
+
+it("raises the creation screens' soft music into the farm without starting it over, then gives way to the night's", () => {
+  const { scene } = sceneWithTheme()
+  const day = { key: FARM_MUSIC.day, loop: true, isPlaying: true, setVolume: vi.fn(), destroy: vi.fn() }
+  const add = vi.fn(() => ({ play: vi.fn(), setVolume: vi.fn() }))
+  Object.assign(scene.sound, { add, get: (key: string) => (key === day.key ? day : null) })
+  const audio = new GameAudio(scene)
+  audio.takeOverMusic(Object.values(FARM_MUSIC))
+  audio.playMusic(FARM_MUSIC.day)
+  expect(day.setVolume).toHaveBeenLastCalledWith(audio.busVolume(FARM_MUSIC.day))
+  expect(add).not.toHaveBeenCalled()
+  audio.playMusic(FARM_MUSIC.night)
+  expect(day.setVolume).toHaveBeenLastCalledWith(0)
+  expect(add).toHaveBeenCalledOnce()
 })
