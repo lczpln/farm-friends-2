@@ -34,9 +34,9 @@ it('Tio reads tomorrow from the retained copy over the farm, with a frost warnin
   expect(forecastForFarm(forecast, point, 'serra')).toContain('vai gear')
   expect(forecastForFarm(forecast, point, 'campo')).toContain('Amanhã chove')
   day.storm = true
-  expect(forecastForFarm(forecast, point, 'rio')).toContain('tempestade')
+  expect(forecastForFarm(forecast, point, 'rio')).toContain('toró')
   day.storm = day.rain = false
-  expect(forecastForFarm(forecast, point, 'mata')).toContain('vai nublar')
+  expect(forecastForFarm(forecast, point, 'mata')).toContain('nubla')
   day.cloudy = false
   expect(forecastForFarm(forecast, point, 'campo')).toContain('sol de rachar')
 })

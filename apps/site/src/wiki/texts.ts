@@ -464,7 +464,7 @@ export const VILLAGE = {
     cida: 'É a ferreira. Melhora suas ferramentas, funde minérios e vende as receitas das máquinas.',
     ana: 'Sua prima, dona do Pancho, da Pantufa e da Pandora. Vende varas e iscas e conta como ganhou seus prêmios de pesca. A cada história, o peixe cresce.',
     cedinho:
-      'Mostra a fazenda no primeiro dia. Na carpintaria, faz obras, vende enfeites e adivinha o tempo de amanhã.',
+      'Marido da Tia Lurdinha. Aposentou, mas não para quieto: vive de café e faz a própria cerveja. Na carpintaria, faz obras, vende enfeites e adivinha o tempo de amanhã na sua fazenda.',
   } satisfies Record<VillageNpcId, string>,
   danilo: 'É o entregador. À meia-noite, paga o que está no caixote e deixa as cartas.',
 } as const
