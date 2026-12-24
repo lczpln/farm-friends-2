@@ -50,6 +50,9 @@ export const PICK_CELL = {
 
 /** The grid of close-ups; a short row starts at the same left edge as a full one (Lucas 2026-12-24). */
 export const PICK_GRID = { columns: 5, width: atDensity(26.5), height: atDensity(28), gap: atDensity(2.5) } as const
+/** The grid of garments by themselves: wider cells, so a shirt keeps clear paper on both sides. */
+export const GARMENT_GRID = { columns: 4, width: atDensity(33.5), height: atDensity(33.5), gap: atDensity(2.5) } as const
+export type PickGridShape = typeof PICK_GRID | typeof GARMENT_GRID
 
 /** Scrolling: a finger that moved this far drags the grid instead of picking; the bar beside the grid; the wheel's share. */
 export const PICK_SCROLL = {
@@ -153,7 +156,7 @@ export interface ClothesTab {
 }
 /** The tabs of the clothes step, in order. A new place is one more line here. */
 export const CLOTHES_TABS: readonly ClothesTab[] = [
-  { title: 'Camisa', items: 'blusa', colours: 'camisa', focus: atDensity(28), alone: 'camisa' },
+  { title: 'Camisa', items: 'blusa', colours: 'camisa', focus: atDensity(26.5), alone: 'camisa' },
   { title: 'Calça', items: 'parte-baixo', colours: 'calca', focus: atDensity(13), alone: 'calca' },
   { title: 'Botas', colours: 'botas', focus: atDensity(3.5), alone: 'botas' },
   { title: 'Chapéu', items: 'chapeu', colours: 'cor-chapeu', focus: atDensity(53) },
