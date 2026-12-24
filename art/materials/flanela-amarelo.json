@@ -17,27 +17,16 @@
  "ops": [],
  "drawn": {
   "legend": {
-   "r": "@milho+1",
-   "w": "@milho",
-   "d": "@milho-3"
+   "r": "@milho",
+   "w": "@milho-2",
+   "d": "@milho-4"
   },
   "rows": [
-   "dddwwwwwdddwwwww",
-   "dddwwwwwdddwwwww",
-   "dddwwwwwdddwwwww",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "dddwwwwwdddwwwww",
-   "dddwwwwwdddwwwww",
-   "dddwwwwwdddwwwww",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr"
+   "rwrrr",
+   "wdwww",
+   "rwrrr",
+   "rwrrr",
+   "rwrrr"
   ],
   "mix": 0
  }

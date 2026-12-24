@@ -17,27 +17,16 @@
  "ops": [],
  "drawn": {
   "legend": {
-   "r": "@hera+1",
-   "w": "@hera",
-   "d": "@hera-3"
+   "r": "@hera",
+   "w": "@hera-2",
+   "d": "@hera-4"
   },
   "rows": [
-   "dddwwwwwdddwwwww",
-   "dddwwwwwdddwwwww",
-   "dddwwwwwdddwwwww",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "dddwwwwwdddwwwww",
-   "dddwwwwwdddwwwww",
-   "dddwwwwwdddwwwww",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr"
+   "rwrrr",
+   "wdwww",
+   "rwrrr",
+   "rwrrr",
+   "rwrrr"
   ],
   "mix": 0
  }

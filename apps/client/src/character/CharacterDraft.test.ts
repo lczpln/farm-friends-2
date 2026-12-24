@@ -83,12 +83,13 @@ describe('starter wardrobe', () => {
     }
   })
 
-  it('starts each item in the colour it is drawn in and keeps a picked one from item to item', () => {
+  it('shows every hat in the marked colour from the start and keeps it from hat to hat', () => {
     const draft = new CharacterDraft()
     const colour = () => CLOTHES_COLOURS[draft.option('cor-chapeu')!.index]
     draft.pick('chapeu', draft.option('chapeu')!.choices.indexOf('bone'))
-    expect(colour()).toBe('azul')
-    expect(draft.look().wearing).toContainEqual({ item: 'bone' })
+    expect(colour()).toBe('marrom')
+    expect(draft.look().wearing).toContainEqual({ item: 'bone', variant: 'marrom' })
+    expect(new CharacterDraft(draft.look()).option('cor-chapeu')).toEqual(draft.option('cor-chapeu'))
     draft.pick('cor-chapeu', CLOTHES_COLOURS.indexOf('rosa'))
     draft.pick('chapeu', draft.option('chapeu')!.choices.indexOf('boina'))
     expect(draft.look().wearing).toContainEqual({ item: 'boina', variant: 'rosa' })
@@ -101,7 +102,7 @@ describe('starter wardrobe', () => {
       for (const [index, item] of draft.option(row)!.choices.entries()) {
         draft.pick(row, index)
         const look = draft.look()
-        if (index > 0) expect(look.wearing).toContainEqual({ item })
+        expect(look.wearing.some((worn) => worn.item === item)).toBe(index > 0)
         expect(draft.copy().look()).toEqual(look)
         expect(isStarterLook(look)).toBe(true)
         expect(new CharacterDraft(look).look()).toEqual(look)

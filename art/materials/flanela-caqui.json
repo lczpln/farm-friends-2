@@ -17,27 +17,16 @@
  "ops": [],
  "drawn": {
   "legend": {
-   "r": "@capacho+1",
-   "w": "@capacho",
-   "d": "@capacho-3"
+   "r": "@capacho",
+   "w": "@capacho-2",
+   "d": "@capacho-4"
   },
   "rows": [
-   "dddwwwwwdddwwwww",
-   "dddwwwwwdddwwwww",
-   "dddwwwwwdddwwwww",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "dddwwwwwdddwwwww",
-   "dddwwwwwdddwwwww",
-   "dddwwwwwdddwwwww",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr"
+   "rwrrr",
+   "wdwww",
+   "rwrrr",
+   "rwrrr",
+   "rwrrr"
   ],
   "mix": 0
  }

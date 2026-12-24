@@ -17,27 +17,16 @@
  "ops": [],
  "drawn": {
   "legend": {
-   "r": "@madeira-escura+1",
-   "w": "@madeira-escura",
-   "d": "@madeira-escura-3"
+   "r": "@madeira-escura",
+   "w": "@madeira-escura-2",
+   "d": "@madeira-escura-4"
   },
   "rows": [
-   "dddwwwwwdddwwwww",
-   "dddwwwwwdddwwwww",
-   "dddwwwwwdddwwwww",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "dddwwwwwdddwwwww",
-   "dddwwwwwdddwwwww",
-   "dddwwwwwdddwwwww",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr"
+   "rwrrr",
+   "wdwww",
+   "rwrrr",
+   "rwrrr",
+   "rwrrr"
   ],
   "mix": 0
  }
