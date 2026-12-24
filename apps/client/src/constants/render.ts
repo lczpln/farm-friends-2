@@ -7,6 +7,8 @@ import { BUBBLE_PAPER_COLOURS } from './interaction'
 export const ART_PORTRAIT_WIDTH_PX = atDensity(180)
 export const ART_PORTRAIT_HEIGHT_PX = atDensity(320)
 export const MAX_PORTRAIT_ASPECT = ART_PORTRAIT_WIDTH_PX / ART_PORTRAIT_HEIGHT_PX
+/** From this width / height on, the opening picture is the wide one (index.html and sw.js: `min-aspect-ratio: 10/17`). */
+export const SPLASH_WIDE_FROM_ASPECT = 10 / 17
 export const DESKTOP_MIN_WIDTH = 1200
 // Logical widths never overlap: a portrait tablet reaches 480px and a desktop
 // starts at 800px, leaving room for the bag beside the centre of the map.

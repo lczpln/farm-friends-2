@@ -63,7 +63,10 @@ export function entryNotice(publicDir: string, versions: Record<string, string> 
   const marker = "'__ENTRY_NOTICE__'"
   if (!template.includes(marker)) throw new Error('Offline worker notice placeholder is missing')
   const sunrise = versionedUrl('assets/atelier/cenas/pwa-amanhecer.png', versions)
-  const worker = template.replace(marker, () => JSON.stringify({ css, offline, sunrise, sign: scene('pwa-placa') }))
+  const wideSunrise = versionedUrl('assets/atelier/cenas/pwa-amanhecer-largo.png', versions)
+  const worker = template.replace(marker, () =>
+    JSON.stringify({ css, offline, sunrise, wideSunrise, sign: scene('pwa-placa') }),
+  )
   return { download, worker }
 }
 

@@ -48,16 +48,19 @@ async function serve(request) {
 // Vite embeds the notice and sign directly in the installed worker. The scene is optional.
 const notice = '__ENTRY_NOTICE__'
 async function offlinePage() {
-  const path = notice.sunrise
   const cacheName = 'ff2-assets:' + scope
   let background
   try {
-    background = await caches.match(new URL(path, scope), { cacheName })
+    const found = await Promise.all(
+      [notice.sunrise, notice.wideSunrise].map((path) => caches.match(new URL(path, scope), { cacheName })),
+    )
+    background = found.every((response) => response?.url)
   } catch {
     // Storage may be disabled or evicted. The installed worker already contains the controls.
   }
-  const sunrise = background?.url
-    ? '<img class="sunrise" src="' + path + '" alt="">'
+  const sunrise = background
+    ? `<picture><source media="(min-aspect-ratio: 10/17)" srcset="${notice.wideSunrise}">
+      <img class="sunrise" src="${notice.sunrise}" alt=""></picture>`
     : ''
   return new Response(
     `<!doctype html><html lang="pt-BR">
@@ -65,10 +68,10 @@ async function offlinePage() {
     <title>Farm Friends</title>
     <style>
     body{margin:0;background:#000}
-    main{position:relative;width:min(100%,56.25vh);height:100vh;margin:auto;background:linear-gradient(#588bcc,#ffc989)}
+    main{position:relative;height:100vh;background:linear-gradient(#588bcc,#ffc989)}
     .sunrise,.sign,.notice{position:absolute;left:50%;transform:translateX(-50%);image-rendering:pixelated}
     .sunrise{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
-    .sign{width:90%;top:max(7%,env(safe-area-inset-top))}
+    .sign{width:min(90%,50.625vh);top:max(7%,env(safe-area-inset-top))}
     .notice{top:49%;transform:translate(-50%,-50%)}
     ${notice.css}
     </style>

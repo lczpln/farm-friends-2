@@ -8,7 +8,10 @@ import { atDensity, type Biome } from '@ff2/shared'
  */
 export const ENTRY_SCENE = {
   logo: 'logo',
+  /** The opening picture of an upright phone. */
   sunrise: 'pwa-amanhecer',
+  /** The same farm opened to both sides: tablets and desktops (SPLASH_WIDE_FROM_ASPECT). */
+  wideSunrise: 'pwa-amanhecer-largo',
   titleSign: 'pwa-placa',
   titleBackdrop: 'titulo-sitio',
   abandonedFarm: 'sitio-abandonado',
