@@ -20,7 +20,7 @@ export class BodyPanel implements CharacterPanel {
       const box = { x: left + index * (width + cardGap), y: top + cardsTop, width, height }
       const cell = new PickCell(scene, box, item.label, PICK_CELL.face, () => pick('corpo', index)).pressable()
       addText(scene, box.x + width / 2, top + labelTop, LABEL_FONT_KEY, item.label)
-      cell.showLook(context.pictures, item.look, { focus: PICTURE_FOCUS.body })
+      cell.showLook(context.pictures, item.look, PICTURE_FOCUS.body)
       return cell
     })
     this.refresh()

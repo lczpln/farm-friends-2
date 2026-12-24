@@ -9,6 +9,8 @@ export interface PickItem {
   label: string
   /** The character its picture shows. */
   look: CharacterLook
+  /** An atelier icon shown in place of the character. */
+  icon?: string
   chosen: boolean
 }
 
@@ -17,10 +19,8 @@ export interface PickGridOptions {
   centreX: number
   top: number
   maxHeight: number
-  /** The middle of each picture, over the character's foot. */
+  /** The middle of each picture of the character, over the foot. */
   focus: number
-  /** The pictures leave the body out: only what the look wears. */
-  withoutBody?: boolean
   onPick: (index: number) => void
 }
 
@@ -89,7 +89,10 @@ export class PickGrid {
       const box = this.layout.cells[index]!
       const view = { top: this.options.top, height: this.viewHeight }
       if (this.scrolls) cell.showIn(view.top + box.y - this.scroll, view)
-      if (cell.live) cell.showLook(this.pictures, this.items[index]!.look, this.options)
+      if (!cell.live) return
+      const { icon, look } = this.items[index]!
+      if (icon) cell.showIcon(icon)
+      else cell.showLook(this.pictures, look, this.options.focus)
     })
     if (this.handle) this.handle.y = this.options.top + Math.round((this.scroll / this.layout.height) * this.viewHeight)
   }

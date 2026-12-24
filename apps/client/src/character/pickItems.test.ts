@@ -1,6 +1,8 @@
+import { CHARACTER_BODIES, STARTER_WEAR, variantOf } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { CharacterDraft } from './CharacterDraft'
-import { lookOnly, lookWithout, pickItems } from './pickItems'
+import { garmentIcon, lookWithout, pickItems } from './pickItems'
+import iconSheet from '../../public/assets/atelier/icones/icones.json'
 
 describe('pickItems', () => {
   it('shows the character of now in every cut, the hat off, and marks the one worn', () => {
@@ -35,6 +37,16 @@ describe('pickItems', () => {
     expect(lookWithout(look, ['cabelo']).wearing.map((worn) => worn.item)).toEqual(
       look.wearing.map((worn) => worn.item).filter((item) => !item.startsWith('cabelo')),
     )
-    expect(lookOnly(look, 'calca').wearing.map((worn) => worn.item)).toEqual(['calca'])
+  })
+
+  it('names an exported icon for every garment in every colour', () => {
+    const iconIds = new Set(iconSheet.icons.map(({ id }) => id))
+    for (const slot of STARTER_WEAR.filter(({ slot }) => ['camisa', 'calca', 'botas'].includes(slot)))
+      for (const body of CHARACTER_BODIES)
+        for (const item of slot.itemsByBody[body])
+          for (const colour of slot.colours) {
+            const look = { body, wearing: [{ item, variant: variantOf(item, colour) }] }
+            expect(iconIds).toContain(garmentIcon(look, slot.slot))
+          }
   })
 })

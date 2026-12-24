@@ -1,6 +1,8 @@
-import { STARTER_WEAR, type CharacterLook, type WearSlot } from '@ff2/shared'
+import { STARTER_WEAR, colourOfWorn, ownColourOf, type CharacterLook, type WearSlot } from '@ff2/shared'
 import type { PickItem } from '../ui/picker/PickGrid'
 import type { CharacterDraft, DraftRow } from './CharacterDraft'
+
+const GARMENT_ICON_PREFIX = 'roupa-'
 
 /** The look without what is worn in those places (the hat over the hair being picked). */
 export function lookWithout(look: CharacterLook, slots: readonly WearSlot[]): CharacterLook {
@@ -11,12 +13,14 @@ export function lookWithout(look: CharacterLook, slots: readonly WearSlot[]): Ch
   return { ...look, wearing: look.wearing.filter((worn) => !hidden.has(worn.item)) }
 }
 
-/** The look with only what is worn in that place: the garment by itself. */
-export function lookOnly(look: CharacterLook, slot: WearSlot): CharacterLook {
-  return lookWithout(
-    look,
-    STARTER_WEAR.map((entry) => entry.slot).filter((other) => other !== slot),
-  )
+/** The icon of what the look wears in that place, in its colour (art/icons/roupa-*, one per garment and colour). */
+export function garmentIcon(look: CharacterLook, slot: WearSlot): string | undefined {
+  const offer = STARTER_WEAR.find((entry) => entry.slot === slot)
+  const worn = offer && look.wearing.find(({ item }) => offer.itemsByBody[look.body].includes(item))
+  const colour = worn && colourOfWorn(offer, worn)
+  if (!worn || !colour) return undefined
+  const icon = `${GARMENT_ICON_PREFIX}${worn.item}`
+  return colour === ownColourOf(worn.item) ? icon : `${icon}-${colour}`
 }
 
 /**
