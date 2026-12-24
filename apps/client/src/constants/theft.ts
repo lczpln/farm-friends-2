@@ -148,6 +148,12 @@ export const THEFT_DISC = {
 /** The day's thefts on the thief disc (#651): the Nível pip's look, at the disc's lower right, clear of the eyes. */
 export const THEFT_PIP = { ...LEVEL_PIP, offsetX: atDensity(8), offsetY: atDensity(6) } as const
 
+/** The thief on a friend's line: the HUD's face with no disc, its pip close (the line has no room under it), and a finger's room around both. */
+export const THEFT_BADGE = {
+  pip: { ...LEVEL_PIP, offsetX: atDensity(6), offsetY: atDensity(3) },
+  touch: { width: atDensity(17), height: atDensity(20) },
+} as const
+
 /** A full count: the visitor may take nothing more here, or the player's own farm can lose nothing more today. */
 export const THEFT_LIMIT = { blocked: 'blocked', safe: 'safe' } as const
 export type TheftLimit = (typeof THEFT_LIMIT)[keyof typeof THEFT_LIMIT]
@@ -177,6 +183,17 @@ export const THEFT_LIMIT_PIP = {
     glyph: PADLOCK,
     bounce: { scale: 3, ms: 320 },
   },
+} as const
+
+/**
+ * The padlock on a friend's line: the count's own wood without its gold ring. A list may show thirty, and that many
+ * red ones read as alerts (critic).
+ */
+export const THEFT_BADGE_LOCK = {
+  ...LEVEL_PIP,
+  key: 'roubo-sem-vaga',
+  colours: { ...LEVEL_PIP.colours, rim: 0x30140f },
+  glyph: PADLOCK,
 } as const
 
 /** At a limit the thief fades behind the padlock; a try past it jolts the disc. */

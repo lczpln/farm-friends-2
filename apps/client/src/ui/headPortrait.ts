@@ -2,6 +2,7 @@ import type { CharacterLook } from '@ff2/shared'
 import Phaser from 'phaser'
 import { ENTRY_DOLL_CYCLES } from '../constants/character'
 import { FARMER_PIN } from '../constants/ui'
+import { headAboveFootOfLook } from '../constants/village'
 import { Paperdoll } from '../entities/Paperdoll'
 
 /** A pixel counts as inside a shape by its centre. */
@@ -87,6 +88,24 @@ export function ensureRingedDisc(
     }
   }
   canvas.refresh()
+}
+
+/**
+ * A character's head and shoulders cut from the look they walk in at the world's own size, hat and all, like the
+ * farmer's pin: a friend's line and the medallion on their gate. Rejects when the look could not be dressed.
+ */
+export function walkingHead(
+  scene: Phaser.Scene,
+  look: CharacterLook,
+  key: string,
+  radius: number,
+): Promise<string | undefined> {
+  return bakedHead(scene, look, {
+    key,
+    radius,
+    focusBelowHead: FARMER_PIN.portraitFocusBelowHead,
+    headAboveFoot: headAboveFootOfLook(look),
+  })
 }
 
 /** Cut the front-facing head from the same outfit the character wears in the world. */

@@ -7,14 +7,7 @@ const { advance, paper, say } = vi.hoisted(() => ({
   advance: vi.fn(),
   paper: {} as Phaser.GameObjects.GameObject,
 }))
-vi.mock('../ui/friends/FriendPortraits', () => ({
-  FriendPortraits: class {
-    async portraitOf() {
-      return undefined
-    }
-  },
-}))
-vi.mock('../ui/headPortrait', () => ({}))
+vi.mock('../ui/speechPortrait', () => ({ speechHead: async () => undefined }))
 vi.mock('../ui/speechBox', () => ({
   openSpeechBox: () => ({
     holdLastPage: vi.fn(),

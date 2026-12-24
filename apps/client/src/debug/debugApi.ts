@@ -4,6 +4,7 @@ import Phaser from 'phaser'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import type { FarmScene } from '../scenes/FarmScene'
+import type { FriendButton } from '../ui/friends/FriendsSheet'
 import { DEBUG_ENABLED, PERF_ENABLED } from './debugFlags'
 import { PerfProbe, type PerfStats } from './PerfProbe'
 import { textureMemory } from './textureMemory'
@@ -135,7 +136,9 @@ export interface DebugApi {
   /** The weather panel's rows as shown (#306), null while it is closed or still moving. */
   weatherPanelText(): string[][] | null
   /** A person's button on the friends sheet (accept, refuse, a friend's gift), null until it stands still. */
-  friendButtonOnPage(name: string, which: 'accept' | 'refuse' | 'gift'): ScreenPoint | null
+  friendButtonOnPage(name: string, which: FriendButton): ScreenPoint | null
+  /** A plank of the question before a friendship ends, while it asks. */
+  unfriendPlankOnPage(which: 'no' | 'yes'): ScreenPoint | null
   /** A plank of the gift paper over the Bolsa (#195), null while it is closed. */
   giftButtonOnPage(which: 'less' | 'more' | 'all' | 'send'): ScreenPoint | null
   /** The voice chat (#647): the microphone button and each other player's name chip on the page. */
@@ -356,6 +359,10 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     weatherPanelText: () => scene.debugView.weatherPanelText(),
     friendButtonOnPage: (name, which) => {
       const point = scene.debugView.friendButton(name, which)
+      return point && screenToPage(point)
+    },
+    unfriendPlankOnPage: (which) => {
+      const point = scene.debugView.unfriendPlank(which)
       return point && screenToPage(point)
     },
     giftButtonOnPage: (which) => {

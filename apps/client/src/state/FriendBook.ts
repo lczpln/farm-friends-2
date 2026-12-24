@@ -86,4 +86,10 @@ export class FriendBook {
     await this.refresh()
     return refused
   }
+
+  async unfriend(name: string): Promise<FriendEntry> {
+    const gone = await this.gateway.unfriend(name)
+    await this.refresh()
+    return gone
+  }
 }

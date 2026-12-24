@@ -71,6 +71,7 @@ export interface AccountGateway {
   requestFriend(name: string): Promise<FriendRequestReply>
   acceptFriend(name: string): Promise<FriendEntry>
   refuseFriend(name: string): Promise<FriendEntry>
+  unfriend(name: string): Promise<FriendEntry>
   /** Sends a friend units of one Bolsa stack (#195); the server moves them and both rooms send the docs again. */
   giftFriend(request: GiftRequest): Promise<GiftReply>
 }

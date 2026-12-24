@@ -26,8 +26,6 @@ export const LESSON = {
   fight: 'Toca quando os aros se juntarem!',
 } as const
 
-export const LESSON_PORTRAIT_RADIUS = atDensity(15)
-
 /** The bobber in the water: where it lands past the water's edge, its size and its moves. */
 export const BOBBER = {
   /** It lands this far past the water's nearest edge, along the cast (tiles). */
