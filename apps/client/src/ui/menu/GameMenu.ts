@@ -133,7 +133,12 @@ export class GameMenu {
     ]
     const width = this.sheet.frame.width - 2 * (MENU.border + MENU.padding)
     this.card = new PlayerCard(scene, width, () => this.visit('reputation'))
-    this.reputation = new ReputationPage(scene, width, () => this.sheet.layout())
+    this.reputation = new ReputationPage(
+      scene,
+      width,
+      () => this.sheet.layout(),
+      () => this.play(SOUND.tap),
+    )
     // A line between each row and the next.
     this.rules = this.links.slice(1).map(() =>
       scene.add
@@ -207,6 +212,7 @@ export class GameMenu {
       this.sheet.owns(gameObject) ||
       this.links.some((row) => row.owns(gameObject)) ||
       this.card.owns(gameObject) ||
+      this.reputation.owns(gameObject) ||
       this.back.owns(gameObject) ||
       this.logout.owns(gameObject) ||
       this.soundButton.owns(gameObject) ||
@@ -302,8 +308,7 @@ export class GameMenu {
     this.page = page
     this.title.setText(PAGE_TITLE[page])
     if (page === 'reputation') {
-      this.reputation.show(this.player(), this.now())
-      this.reputation.open(CARD_REPUTATION_TOP - PAGE_TOP_HEIGHT - REPUTATION_PAGE.top)
+      this.reputation.open(this.player(), this.now(), CARD_REPUTATION_TOP - PAGE_TOP_HEIGHT - REPUTATION_PAGE.top)
     }
     if (page === 'tools') this.list.show(toolLines(this.player().tools))
     if (page === 'album') this.list.show(albumLines(this.player().fishing))

@@ -32,8 +32,8 @@ export class ReputationBar {
 
   constructor(
     private readonly scene: Phaser.Scene,
-    /** On the details page the title rides over the number, and the word and the scale of the Profile stay away. */
-    private readonly riding = false,
+    /** On the details page the bar stands bare: its tabs name the sides. */
+    private readonly bare = false,
   ) {
     const depth = UI_DEPTH + MENU_LAYER.content
     this.label = addScreenText(scene, LABEL_FONT_KEY, REPUTATION_TEXT.label).setDepth(depth)
@@ -77,13 +77,13 @@ export class ReputationBar {
     for (const part of this.parts()) part.setVisible(visible)
     this.touch?.setVisible(visible)
     this.info?.setVisible(visible)
-    if (!this.riding) return
-    for (const part of [this.label, ...this.scale]) part.setVisible(false)
+    if (!this.bare) return
+    for (const part of [this.label, this.title, ...this.scale]) part.setVisible(false)
   }
 
   /** The middle of the track, from the bar's top. */
   get trackY(): number {
-    return this.riding ? REPUTATION_PAGE.bar.trackY : REPUTATION_BAR.trackY
+    return this.bare ? REPUTATION_PAGE.bar.trackY : REPUTATION_BAR.trackY
   }
 
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
@@ -153,8 +153,7 @@ export class ReputationBar {
     const zero = left + Math.round(width / 2)
     this.track.fillStyle(colours.rim).fillRect(zero - zeroWidth / 2, top - 4, zeroWidth, trackHeight + 8)
 
-    if (this.riding) this.rideTitle(span.marker)
-    else this.drawPlus()
+    if (!this.bare) this.drawPlus()
 
     const x = span.marker - Math.round(tab / 2)
     const y = middle - marker.height / 2
@@ -162,13 +161,6 @@ export class ReputationBar {
     this.marker.fillStyle(colours.rim).fillRoundedRect(x - 2, y - 2, tab + 4, marker.height + 4, marker.radius)
     this.marker.fillStyle(colours.marker).fillRoundedRect(x, y, tab, marker.height, marker.radius - 2)
     this.number.setPosition(x + marker.padding, Math.round(middle - this.number.height / 2))
-  }
-
-  /** The title stands over the number, held inside the bar's ends. */
-  private rideTitle(marker: number): void {
-    const { left, top, width } = this.box
-    const most = left + width - this.title.width
-    this.title.setPosition(Math.round(Math.max(left, Math.min(most, marker - this.title.width / 2))), top + REPUTATION_PAGE.bar.titleY)
   }
 
   /** The small face has no "+". */

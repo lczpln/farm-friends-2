@@ -1,50 +1,49 @@
 import type Phaser from 'phaser'
 import { CARPENTRY_SCENE } from '../../constants/entryArt'
-import { REPUTATION_BAR, REPUTATION_PAGE } from '../../constants/reputation'
+import { REPUTATION_PAGE } from '../../constants/reputation'
 import type { ReputationSide } from './reputationDetails'
 
-const css = (colour: number) => `#${colour.toString(16).padStart(6, '0')}`
+const LINE = 2
 
 /**
- * One side's card of the details page, painted once: a piece of the parchment with round corners and a coloured head.
- * The player's own side (`on`) wears its colour; the other is plain paper under a wooden head.
+ * The details page's card, painted once per side: a piece of the parchment in the side's colour, with the open tab one
+ * piece with it and the closed one behind, lower and darker.
  */
-export function ensureReputationCard(scene: Phaser.Scene, side: ReputationSide, on: boolean): string {
-  const key = `reputacao-${side}${on ? '-ativo' : ''}`
+export function ensureReputationCard(scene: Phaser.Scene, side: ReputationSide, width: number, height: number): string {
+  const key = `reputacao-${side}-${height}`
   if (scene.textures.exists(key)) return key
-  const { width, height, corner, head, cut, outline, tint, offHead } = REPUTATION_PAGE.card
+  const { tab, closedDrop, corner, cut, outline, tint, closedTint } = REPUTATION_PAGE.card
   const canvas = scene.textures.createCanvas(key, width, height)
   if (!canvas) throw new Error(`cannot make texture "${key}"`)
   const context = canvas.getContext()
   const parchment = scene.textures.get(CARPENTRY_SCENE.paper).getSourceImage() as HTMLImageElement
-  const from = cut[side]
-  context.fillStyle = outline
-  context.fillRect(0, 0, width, height)
-  context.drawImage(parchment, from.x, from.y, width - 4, height - 4, 2, 2, width - 4, height - 4)
-  if (on) {
+  const half = width / 2
+  /** A piece of outlined paper: a tab is round at its top and open at its foot, the body is round at its foot. */
+  const paper = (x: number, y: number, w: number, h: number, colour: string, isTab: boolean) => {
+    context.fillStyle = outline
+    context.fillRect(x, y, w, h)
+    const [ix, iy, iw, ih] = [x + LINE, y + LINE, w - 2 * LINE, h - (isTab ? LINE : 2 * LINE)]
+    context.drawImage(parchment, cut.x + ix, cut.y + iy, iw, ih, ix, iy, iw, ih)
     context.globalCompositeOperation = 'multiply'
-    context.fillStyle = tint[side]
-    context.fillRect(2, 2, width - 4, height - 4)
+    context.fillStyle = colour
+    context.fillRect(ix, iy, iw, ih)
     context.globalCompositeOperation = 'source-over'
+    context.fillStyle = outline
+    corner.forEach((clear, row) => {
+      const line = Math.max(LINE, (corner[row - 1] ?? clear * 2) - clear + 1)
+      const at = isTab ? y + row : y + h - 1 - row
+      context.clearRect(x, at, clear, 1)
+      context.clearRect(x + w - clear, at, clear, 1)
+      context.fillRect(x + clear, at, line, 1)
+      context.fillRect(x + w - clear - line, at, line, 1)
+    })
   }
-  const tones = on ? REPUTATION_BAR.colours[side] : offHead
-  const strip = (colour: number, y: number, h: number) => {
-    context.fillStyle = css(colour)
-    context.fillRect(2, y, width - 4, h)
-  }
-  strip(tones.body, 2, head - 2)
-  strip(tones.light, 2, 2)
-  strip(tones.shade, head - 2, 2)
-  context.fillStyle = outline
-  context.fillRect(0, head, width, 2)
-  // The outer corners are round: clear, then the outline steps in.
-  corner.forEach((clear, row) => {
-    const line = Math.max(2, (corner[row - 1] ?? clear * 2) - clear + 1)
-    for (const y of [row, height - 1 - row]) {
-      context.clearRect(side === 'bad' ? 0 : width - clear, y, clear, 1)
-      context.fillRect(side === 'bad' ? clear : width - clear - line, y, line, 1)
-    }
-  })
+  const openX = side === 'bad' ? 0 : half
+  // The two tabs share the line between them.
+  paper(side === 'bad' ? half - LINE : 0, closedDrop, half + LINE, tab, closedTint, true)
+  paper(0, tab, width, height - tab, tint[side], false)
+  // The open tab runs into the body, over its top line.
+  paper(openX, 0, half, tab + LINE, tint[side], true)
   canvas.refresh()
   return key
 }

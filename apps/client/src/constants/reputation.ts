@@ -94,81 +94,52 @@ export const REPUTATION_ICONS = {
     buildHelp: 'tabua',
     villageOrder: 'carta',
   },
-  night: 'lua',
 } as const
 
-/** The details page's words, in the capitals of the `nome` font: two short rows each. */
+/** The details page's words, one short line each: where a bonus counts, and what moves the score. */
 export const REPUTATION_WORDS = {
-  bonuses: {
-    theft: 'TEMPO DE\nROUBO',
-    sale: 'BANCA DA TIA\nPAGA MAIS',
-    shop: 'DESCONTO\nNAS LOJAS',
-    orders: 'ENCOMENDAS\nPAGAM MAIS',
-  },
+  bonuses: { theft: 'Roubo', sale: 'Banca da Tia', shop: 'Lojas', orders: 'Encomendas' },
   actions: {
-    theft: 'ROUBAR DE\nUM AMIGO',
-    forestFelled: 'CORTAR\nNO MORRO',
-    gift: 'PRESENTEAR\nCADA AMIGO',
-    forestPlanted: 'PLANTAR\nNO MORRO',
-    buildHelp: 'AJUDAR EM\nUMA OBRA',
-    villageOrder: 'ENTREGAR\nENCOMENDA',
+    theft: 'Roubar amigo',
+    forestFelled: 'Cortar no Morro',
+    gift: 'Presentear amigo',
+    forestPlanted: 'Plantar no Morro',
+    buildHelp: 'Ajudar numa obra',
+    villageOrder: 'Levar encomenda',
   },
-  /** Before the most a side can give: a bigger share, or a shorter time. */
-  most: 'MÁX',
-  least: 'MÍN',
-  theftNote: 'NÃO CONTA SE\nO DONO\nRECUPERAR',
-  night: 'TODA NOITE VOLTA\nUM POUCO AO ZERO',
-  /** The score now and after midnight. */
-  tonight: (from: string, to: string) => `${from} → ${to}`,
+  /** Before a bonus the player does not have yet. */
+  upTo: 'até',
 } as const
 
 /**
- * The reputation's details (#685): the Profile's bar goes up to the page's top and each end gets a card under it, so
- * left is Malandro and right is Gente Boa all the way down. A card says what its side gives now and at most, then what
- * moves the score its way. Screen px designed at density 1.
+ * The reputation's details (#685): the Profile's bar goes up to the page's top and one card hangs under it, with a tab
+ * under each half of the bar (left Malandro, right Gente Boa). It opens on the player's side; only one side shows at a
+ * time (Lucas 2026-12-24: less on screen at once). The night's drift and the thefts that do not count are in the wiki.
  */
 export const REPUTATION_PAGE = {
-  /** The title rides over the bar's number, clear of the thief's hat; the track's middle and the block's height. */
-  bar: { titleY: -3, trackY: atDensity(17), height: atDensity(26) },
+  bar: { trackY: atDensity(9), height: atDensity(21) },
   /** Between the back arrow's row and the bar. */
-  top: atDensity(2),
+  top: atDensity(4),
   card: {
-    /** The two cards share the line between them, right under the bar's zero. */
-    width: atDensity(73.5),
-    height: atDensity(150),
-    shared: 2,
+    tab: atDensity(15),
+    /** The closed tab stands this much lower. */
+    closedDrop: atDensity(2),
     /** Clear px at the outer end of the first rows: round corners. */
     corner: [4, 2, 1, 1],
-    head: atDensity(12),
-    pad: atDensity(2.5),
-    /** Where each card is cut from the parchment, so they do not show the same grain. */
-    cut: { bad: { x: 12, y: 120 }, good: { x: 150, y: 24 } },
+    pad: atDensity(6),
+    cut: { x: 6, y: 24 },
     outline: '#30140f',
-    /** Multiplies the parchment: the side the player is on wears its colour, the other stays plain paper. */
-    tint: { bad: '#ffe0a0', good: '#dff0b4' },
-    offHead: { light: 0xcdb08c, body: 0xb3946f, shade: 0x8f7352 },
+    /** Multiplies the parchment: each side's own paper, and the closed tab's. */
+    tint: { bad: '#ffe8c0', good: '#e9f7cc' },
+    closedTint: '#d3b48c',
+    closedAlpha: 0.75,
     shade: { x: 2, y: 3, alpha: 0.28 },
   },
-  bonus: {
-    top: atDensity(15.5),
-    step: atDensity(31.5),
-    icon: atDensity(16),
-    wordsX: atDensity(18),
-    /** The bar under the icon with what the player has on it; past its end, on the paper, the most there is. */
-    barTop: atDensity(17),
-    barWidth: atDensity(33),
-    barHeight: atDensity(11),
-    mostGap: atDensity(2.5),
-  },
-  /** A thin rule between what a side gives and what leads to it. */
-  rule: { y: atDensity(78.5), colour: 0xa8845c },
-  action: { top: atDensity(81), step: atDensity(17), icon: atDensity(13), wordsX: atDensity(14.5) },
-  /** Rows of the small capitals stand closer than their line. */
-  wordsSpacing: -6,
-  /** Under "Roubar de um amigo", in line with its words. */
-  noteTop: atDensity(115),
-  noteAlpha: 0.8,
-  night: { height: atDensity(16), gap: atDensity(2) },
+  /** What the side gives: two tiles, each an icon, the number and where it counts, middles from the body's top. */
+  bonus: { icon: atDensity(14), number: atDensity(32), word: atDensity(46), upToGap: atDensity(3), height: atDensity(58) },
+  /** What moves the score: one line each, a thin rule above each. */
+  action: { row: atDensity(22), wordsGap: atDensity(6), foot: atDensity(1.5) },
+  rule: 0xc9a97c,
   ink: { bad: 0x7a2410, good: 0x2f5a1c },
-  feel: { barMs: 240, cardRise: atDensity(8), cardMs: 200, cardDelayMs: 60, fillDelayMs: 180, fillMs: 420 },
+  feel: { barMs: 240, cardRise: atDensity(8), cardMs: 200, cardDelayMs: 60, turnPx: atDensity(8), turnMs: 150 },
 } as const
