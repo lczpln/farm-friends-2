@@ -12,10 +12,12 @@ import { centreInkOn } from '../textInk'
 import { Sparks } from '../kit/Sparks'
 import { addScreenText } from '../paperSlice'
 import { DropShadow } from './DropShadow'
-import { paintRing, type RingFill } from './hudMath'
+import { paintRing, ringPoint, type RingFill } from './hudMath'
 
 const FULL_RING: RingFill = { share: 1, rested: 1 }
 const EMPTY_RING: RingFill = { share: 0, rested: 0 }
+/** The middle of the ring's band, from its centre. */
+const BAND_RADIUS = (XP_RING.bandFrom + XP_RING.bandTo) / 2
 
 /**
  * The Nível medal: a wood disc with the number, and a gold ring around it that fills with the XP of the level. The XP a
@@ -121,6 +123,11 @@ export class LevelMedal {
 
   centre(): { x: number; y: number } {
     return { x: this.ring.x, y: this.ring.y }
+  }
+
+  /** On the ring, where its lime ends now (its gold, without any): more of the bonus lands there and pushes it on. */
+  limeEnd(): { x: number; y: number } {
+    return ringPoint(this.centre(), this.shown.rested, BAND_RADIUS)
   }
 
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {

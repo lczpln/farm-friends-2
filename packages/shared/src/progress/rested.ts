@@ -9,6 +9,8 @@ import { addFarmXp, levelSpan } from './level'
  */
 export const RESTED_SHARE_PER_HOUR = 0.04
 export const RESTED_CAP_SPANS = 1
+/** So many hours away fill the bonus, and the jar. */
+export const JAR_MAX_HOURS = RESTED_CAP_SPANS / RESTED_SHARE_PER_HOUR
 /** Gaps shorter than this between two sightings are play, not time away. */
 export const AWAY_AFTER_MS = 10 * MINUTE_MS
 /** The jar holds at least this share of the level; less than that joins the pool at once. */

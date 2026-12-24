@@ -113,6 +113,7 @@ import {
   type OnOtherMapReply,
   isNearWater,
   levelSpan,
+  JAR_MAX_HOURS,
   jarCreatures,
   MINUTE_MS,
   perfectTaps,
@@ -2537,6 +2538,8 @@ describe('farm room', () => {
       { items: { lenha: 20 * 99 } },
       { items: { 'nao-existe': 1 } },
       { items: { lenha: 0 } },
+      { jarHours: 1.5 },
+      { jarHours: JAR_MAX_HOURS + 1 },
     ]) {
       expect((await post(FARM_ROOM_JOIN_PATH, owner.cookie, { startAs })).status).toBe(400)
     }
@@ -2545,11 +2548,12 @@ describe('farm room', () => {
       reis: 500,
       tiers: { enxada: 1, regador: 3, machado: 2, vara: 3 },
       items: { lenha: 30, 'ferramenta-vara': 1 },
+      jarHours: 9,
     }
     const response = await post(FARM_ROOM_JOIN_PATH, owner.cookie, { startAs })
     expect(response.status).toBe(200)
     const doc = store.getPlayer(owner.id)!
-    expect([doc.progress.level, doc.progress.xp, doc.wallet.reis]).toEqual([5, 0, 500])
+    expect([doc.progress.level, doc.progress.xp, doc.wallet.reis, doc.progress.jar.hours]).toEqual([5, 0, 500, 9])
     expect([doc.tools.tiers.enxada, doc.tools.tiers.regador, doc.tools.tiers.machado, doc.tools.tiers.vara]).toEqual([
       1, 3, 2, 3,
     ])

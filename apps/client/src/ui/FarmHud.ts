@@ -371,6 +371,11 @@ export class FarmHud {
     return this.medal.centre()
   }
 
+  /** On the Nível ring, where the double XP goes up to now. */
+  limeEnd(): { x: number; y: number } {
+    return this.medal.limeEnd()
+  }
+
   private toggleMenu(options: FarmHudOptions): void {
     if (this.friends.isOpen) return this.friends.close()
     if (!this.menu.isOpen) options.onMenuOpen()

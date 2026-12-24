@@ -165,8 +165,8 @@ export const RING_SITTER = {
   margin: 8,
   /** Below this share of the level the lime is too short to see. */
   leastLime: 0.01,
-  /** The energy bar starts here (degrees clockwise from the top): it sits just under it instead. */
-  besideBar: { from: 58, to: 122 },
+  /** The energy bar starts here (shares of the turn, clockwise from the top): it sits just under it instead. */
+  besideBar: { from: 0.16, to: 0.34 },
   /** A firefly's steady light. */
   light: 0.75,
   /** It beats its wings for this long as another one lands. */

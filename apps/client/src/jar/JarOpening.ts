@@ -57,8 +57,8 @@ const JOINED_HALF = 0.5
 const BESIDE_FARMER = 0.5
 
 /**
- * The jar opens (#206): it rocks, they leave one after another, fly once round the farmer and land on the Nível ring,
- * which grows by each one's share as the notes climb. Nothing waits for it: the farmer walks and works meanwhile, and
+ * The jar opens (#206): it rocks, they leave one after another, fly once round the farmer and land on the Nível ring at
+ * the end of its lime, which each of them pushes on as the notes climb. Nothing waits for it: the farmer walks and works meanwhile, and
  * the flock keeps up.
  */
 export class JarOpening {
@@ -169,7 +169,7 @@ export class JarOpening {
     const share = homeShare(since, this.flock)
     creature.setVisible(true).fly(now)
     if (share > 0) {
-      const home = homePoint(share, toScreen(point), hud.levelCentre(), manner, scene.cameras.main.zoom)
+      const home = homePoint(share, toScreen(point), hud.limeEnd(), manner, scene.cameras.main.zoom)
       creature.onScreen(JAR_LAYER.flock).moveTo(home.x, home.y + bob, home.scale)
     } else creature.overGround(this.depthOf(point)).moveTo(point.x, point.y + bob)
     if (now >= flyer.dustAtMs) {

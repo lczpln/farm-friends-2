@@ -21,6 +21,8 @@ import {
   type TiledMap,
 } from '@ff2/shared'
 import { expect, type Page } from '@playwright/test'
+import { JAR_TEXT } from '../apps/client/src/constants/porchJar'
+import { XP_LABEL } from '../apps/client/src/constants/ui'
 import {
   api,
   BY_THE_MAILBOX,
@@ -64,6 +66,8 @@ const SHIPPING_BOX_TAP = { u: 9.7, v: 31.0 }
 const BY_THE_BOX = { u: 10.5, v: 32.5 }
 /** Far past a radish's growth, well within one watering (the soil stays wet). */
 const RIPEN_OFFSET_MS = HOUR_MS
+/** Hours away waiting in the jar on the porch (#206): enough bonus to double a radish's XP. */
+const JAR_HOURS = 9
 /** A morning hour, when Ana and Tio Cedinho stand at their posts (the village opens 05-19 Brasília). */
 const VILLAGE_HOUR = 10
 const VILLAGE_MAP_FILE = 'maps/vila.tmj'
@@ -223,7 +227,9 @@ test('dev: Ana offers Dica alongside Conversar and says a fishing tip (#328)', a
   }
 })
 
-test("dev: Tio Cedinho's tour walks a new farmer from sowing to the first sale, once (#137)", async ({ newFarmer }) => {
+test("dev: Tio Cedinho's tour walks a new farmer from sowing to the first sale, once (#137), and the jar of the hours away doubles the harvest (#206)", async ({
+  newFarmer,
+}) => {
   const tag = unique()
   const owner = await newFarmer(`Tour${tag}`, `Sitio Tour ${tag}`)
   const query = `${startingAt(21.5, 21.5)}&tour`
@@ -245,11 +251,15 @@ test("dev: Tio Cedinho's tour walks a new farmer from sowing to the first sale, 
 
     // The radish ripens on the server's clock; the game opened again resumes at the same step (nothing to show).
     expect(await setClockOffset(owner, RIPEN_OFFSET_MS)).toBe(200)
-    errors.push(...(await openGame(owner, query)))
+    errors.push(...(await openGame(owner, `${query}&pote=${JAR_HOURS}`)))
     await tourAt(owner, null, 'crescer')
+    // The jar on the porch opens by itself and, this first time, says what it gives.
+    await owner.waitForFunction((told) => window.__ff2!.porchJar()?.told === told, JAR_TEXT.told.name)
+    expect(await api(owner, () => window.__ff2!.porchJar())).toMatchObject({ waiting: 0, opening: false })
     await owner.waitForFunction(([u, v]) => window.__ff2!.tile(u!, v!)?.ripe === true, [PLOT.u, PLOT.v])
     const plot = await tileOnPage(owner, PLOT_TAP.u, PLOT_TAP.v)
     await owner.mouse.dblclick(plot.x, plot.y)
+    await owner.waitForFunction((text) => window.__ff2!.floatingTexts().includes(text), XP_LABEL.bonus.double)
     // Step 3: put the harvest in the shipping box; the first item in ends the tour.
     await tourAt(owner, 'vender')
     errors.push(...(await openGame(owner, startingAt(BY_THE_BOX.u, BY_THE_BOX.v) + '&tour')))

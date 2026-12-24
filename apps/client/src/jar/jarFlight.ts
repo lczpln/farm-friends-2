@@ -1,4 +1,5 @@
 import { JAR_CREATURE, JAR_FLIGHT, JAR_PERCHES, PORCH_JAR, RING_SITTER } from '../constants/porchJar'
+import { ringPoint } from '../ui/hud/hudMath'
 
 /**
  * Where the porch jar's butterflies and fireflies rest and how they fly (#206): from the jar, round the farmer, home to
@@ -171,13 +172,9 @@ export function homePoint(share: number, from: Spot, ring: Spot, manner: Manner,
 /** Where one sits beside the ring round `centre` whose lime ends at `rested` of the turn (0..1). */
 export function ringSeat(rested: number, centre: Spot): Spot {
   const { reach, margin, besideBar } = RING_SITTER
-  const degrees = rested * 360
-  const clear = degrees > besideBar.from && degrees < besideBar.to ? besideBar.to : degrees
-  const angle = (clear / 360) * FULL_TURN
-  return {
-    x: Math.max(margin, centre.x + Math.sin(angle) * reach),
-    y: Math.max(margin, centre.y - Math.cos(angle) * reach),
-  }
+  const beside = rested > besideBar.from && rested < besideBar.to
+  const { x, y } = ringPoint(centre, beside ? besideBar.to : rested, reach)
+  return { x: Math.max(margin, x), y: Math.max(margin, y) }
 }
 
 /** `share` (0..1) of its way off the screen from its `seat`, once the bonus is over. */
