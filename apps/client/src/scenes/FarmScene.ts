@@ -104,7 +104,7 @@ import { DaniloOnFarm } from '../farm/DaniloOnFarm'
 import { CedinhoTour, SKIP_TOUR_COMMAND } from '../farm/CedinhoTour'
 import { MapLoading } from '../ui/MapLoading'
 import { playButtonSounds } from '../ui/kit/buttonSounds'
-import { ENTRY_MUSIC, SOUND } from '../constants/audio'
+import { ENTRY_MUSIC, FARM_MUSIC, SOUND } from '../constants/audio'
 import { farmMapKey, GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY } from '../constants/assets'
 import { FARM_REFRESH_MS } from '../constants/farm'
 import { WET_SWEEP_MS } from '../constants/weather'
@@ -802,6 +802,7 @@ export class FarmScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.ui.audio.stopAll())
     playButtonSounds(this, this.ui.audio)
     this.ui.audio.stopAcrossScenes(ENTRY_MUSIC)
+    this.ui.audio.takeOverMusic(Object.values(FARM_MUSIC))
 
     this.farmInput = new FarmInput({
       scene: this,

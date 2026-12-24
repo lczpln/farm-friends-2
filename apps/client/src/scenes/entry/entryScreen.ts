@@ -3,8 +3,7 @@ import type { CharacterLook } from '@ff2/shared'
 import type { FarmSummary, PlayerProfile } from '../../account/AccountGateway'
 import type { StartupProgress } from '../../ui/LoadingScreen'
 import type { EntryStep } from '../../account/entryRoute'
-import { COLOUR, ENTRY_DEPTH, ENTRY_QUERY_FLAG, LAYOUT, TIMING } from '../../constants/entry'
-import { ENTRY_SCENE } from '../../constants/entryArt'
+import { COLOUR, ENTRY_DEPTH, ENTRY_QUERY_FLAG, TIMING } from '../../constants/entry'
 import { DEBUG_QUERY_FLAG, PERF_QUERY_FLAG } from '../../constants/debug'
 import { SCENE_KEY } from '../../constants/scenes'
 
@@ -47,7 +46,10 @@ export function goToStep(
       scene.scene.start(SCENE_KEY.farm, data)
     }
   }
-  if (scene.scene.key === SCENE_KEY.title && step === 'farm') enter()
+  const fromTitle = scene.scene.key === SCENE_KEY.title
+  if (fromTitle && step === 'farm') enter()
+  // The login keeps the title's picture: only the bar and the hen leave, never through black.
+  else if (fromTitle && step === 'login') scene.time.delayedCall(TIMING.loaderLeaveMs, enter)
   else fadeOutThen(scene, enter)
 }
 
@@ -66,11 +68,6 @@ export function addBackdrop(scene: Phaser.Scene, sceneId: string): Phaser.GameOb
     .image(Math.round(scene.scale.width / 2), 0, sceneId)
     .setOrigin(0.5, 0)
     .setDepth(ENTRY_DEPTH.backdrop)
-}
-
-export function addLogo(scene: Phaser.Scene): Phaser.GameObjects.Image {
-  const logo = scene.add.image(0, 0, ENTRY_SCENE.logo).setOrigin(0.5, 0).setDepth(ENTRY_DEPTH.widgets)
-  return logo.setPosition(Math.round(scene.scale.width / 2), LAYOUT.logoTop)
 }
 
 /** A black veil over the backdrop, so a panel in front of it stands out. */
@@ -110,12 +107,13 @@ export function addLowerVeil(
 /**
  * Restarts the scene with its state when the game changes size, so the layout is computed again. Phaser also sends
  * RESIZE when the canvas only moves on the page (a click on a text field can scroll it a pixel): that keeps the layout,
- * and restarting would flash the screen and drop the field's focus.
+ * and restarting would flash the screen and drop the field's focus. Nor does it while `busy` (a short show that ends in
+ * a new layout by itself).
  */
-export function relayoutOnResize(scene: Phaser.Scene, state: () => object): void {
+export function relayoutOnResize(scene: Phaser.Scene, state: () => object, busy: () => boolean = () => false): void {
   const laidOutFor = { width: scene.scale.width, height: scene.scale.height }
   const restart = () => {
-    if (scene.scale.width === laidOutFor.width && scene.scale.height === laidOutFor.height) return
+    if (busy() || (scene.scale.width === laidOutFor.width && scene.scale.height === laidOutFor.height)) return
     scene.scene.restart(state())
   }
   scene.scale.on(Phaser.Scale.Events.RESIZE, restart)

@@ -21,10 +21,12 @@ sfx("ui_fechar", { norm: -12 }, papel(4000, 1300, 0.12, 5), at(0.1, toc(900, { v
 sfx("ui_negado", { norm: -12 }, toc(420, { vol: 1 }), at(0.09, toc(330, { vol: 0.9 })),
   tone({ wave: "triangle", freq: 220, to: 180, dur: 0.12, env: [0.003, 0.08, 0.3, 0.06], vol: 0.25 }))
 
-// Character screen (Lucas 2026-12-10): clothes changed = a soft swish of cloth (low, muffled, two strokes);
+// Character screen: clothes or a colour changed = a muffled wooden tap, low and round, about 8 dB under the cloth
+// swish it replaced (Lucas 2026-12-24: that one was loud and tiring when tapped many times in a row);
 // the dice = a small wooden die tumbling on paper, its knocks closing up and fading.
-const tecido = (from, to, dur, seed) => noise({ color: "pink", dur, env: [0.02, dur * 0.5, 0.4, 0.06], filter: { type: "bp", from, to, q: 0.6 }, seed })
-sfx("ui_tecido", { norm: -14 }, tecido(500, 1400, 0.12, 41), at(0.07, tecido(1200, 700, 0.1, 42)))
+sfx("ui_tecido", { norm: -19.5 },
+  tone({ wave: "sine", freq: 660, to: 550, slide: 0.05, dur: 0.01, env: [0.002, 0.05, 0, 0.03] }),
+  noise({ color: "pink", dur: 0.008, env: [0.001, 0.015, 0, 0.01], filter: { type: "bp", cutoff: 1500, q: 1 }, vol: 0.18, seed: 3 }))
 sfx("ui_dado", { norm: -12, fx: [ROOM()] },
   [[0, 1500, 0.9], [0.09, 1250, 0.75], [0.16, 1420, 0.6], [0.21, 1300, 0.45], [0.245, 1380, 0.3], [0.27, 1330, 0.2]]
     .map(([t, f, v]) => at(t, toc(f, { vol: v }))),
@@ -33,6 +35,20 @@ sfx("ui_dado", { norm: -12, fx: [ROOM()] },
 // The biome draw at farm creation (#710): one soft knock per biome that goes by, lower and quieter than a tap. The
 // client lowers it a little at each step, so the last ones feel heavier.
 sfx("ui_sorteio", { norm: -16 }, toc(760, { seed: 710 }))
+
+// The quill writing the farm's name on the deed (#710): one dry scratch per letter, up strokes lighter than down ones.
+const risco = (from, to, dur, seed) => noise({ color: "pink", dur, env: [0.012, dur * 0.45, 0.35, 0.03], filter: { type: "bp", from, to, q: 1.4 }, seed })
+sfx("pena_risca_1", { norm: -20 }, risco(2600, 3900, 0.07, 71))
+sfx("pena_risca_2", { norm: -20 }, risco(3700, 2500, 0.09, 72))
+sfx("pena_risca_3", { norm: -21 }, risco(2900, 3400, 0.055, 73))
+
+// The hand stamp slams on the deed's wax (#710): the table's low thump, the wooden handle's knock, the slap on the paper
+// and, as the stamp comes off, the soft tack of the wax letting go.
+sfx("lacre_carimba", { norm: -7 },
+  baque(92, { drop: 0.5, slide: 0.07, body: 0.06, decay: 0.16, crack: 0.025, cutoff: 1500, noise: 0.9, seed: 81 }),
+  toc(310, { vol: 0.5, seed: 82 }),
+  papel(900, 2600, 0.06, 83),
+  at(0.24, noise({ color: "pink", dur: 0.05, env: [0.01, 0.03, 0.2, 0.03], filter: { type: "bp", from: 700, to: 1900, q: 3 }, vol: 0.16, seed: 84 })))
 
 sfx("notificacao", { norm: -11, fx: [reverb({ size: 0.4, mix: 0.2 })] },
   sino("E6", { decay: 0.35, vol: 0.6 }), at(0.11, sino("B6", { decay: 0.5, vol: 0.5 })))

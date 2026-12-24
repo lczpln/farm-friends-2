@@ -37,13 +37,17 @@ export const SOUND = {
   bubbles: 'ui_bolha',
   anaGreeting: 'ui_ana',
   tap: 'ui_toque',
-  /** Clothes changed on the character screen: a soft swish of cloth. */
+  /** Clothes or their colour changed on the character screen: a muffled wooden tap. */
   cloth: 'ui_tecido',
   /** The character screen's dice: a wooden die rolling on the paper. */
   dice: 'ui_dado',
   /** The biome draw at farm creation (#710): a knock per picture that goes by, and the viola as the drawn one lands. */
   biomeTick: 'ui_sorteio',
   biomeLands: 'jingle_sitio',
+  /** The quill writing the farm's name on the deed (#710): one of three scratches. */
+  quill: 'pena_risca',
+  /** The hand stamp slams on the deed's wax (#710). */
+  waxStamp: 'lacre_carimba',
   denied: 'ui_negado',
   pieceLift: 'peca_levanta',
   pieceDrag: 'peca_arrasta',
@@ -130,8 +134,12 @@ export const BOARDED_MOUTH_SOUND = 'tabuas_rangem'
 /** The trail's biome sign (#337): it drops on its cords and knocks to a stop; later it rises away. */
 export const BIOME_SIGN_SOUND = { drops: 'placa_desce', rises: 'placa_sobe' } as const
 
-/** The title theme: from the title through the entry screens, faded out when the farm comes in (GameAudio.playAcrossScenes). */
+/** The login's theme; the screens that make the farmer and the farm fade it into the farm's own music. */
 export const ENTRY_MUSIC = 'tema'
+/** The farm's music by the hour. */
+export const FARM_MUSIC = { day: 'fazenda_dia', night: 'fazenda_noite' } as const
+/** The share of its volume the farm's music plays at while the player makes the farmer and the farm (very soft, Lucas 2026-12-24). */
+export const SETUP_MUSIC_SHARE = 0.35
 
 /** Each speaker's dialogue voice: a family of syllables (`fala_<npc>_1..9`, audio/ui.cx.js). */
 export const NPC_VOICE = {
@@ -205,12 +213,12 @@ export interface PlaceSounds {
 const FARM_DAY_CALLS: AmbientCallSet = { ids: ['canto_passaro'], minGapMs: 15_000, maxGapMs: 45_000 }
 /** Farm night (Lucas 2026-12-10, "fazenda viva"): frogs and the owl now and then over soft crickets. */
 const FARM_NIGHT_CALLS: AmbientCallSet = { ids: ['canto_sapo', 'canto_coruja'], minGapMs: 12_000, maxGapMs: 35_000 }
-const FARM_NIGHT: PlaceSoundLook = { music: 'fazenda_noite', ambience: 'amb_noite', calls: FARM_NIGHT_CALLS }
+const FARM_NIGHT: PlaceSoundLook = { music: FARM_MUSIC.night, ambience: 'amb_noite', calls: FARM_NIGHT_CALLS }
 
 /** The farm's sound by biome: the biome's day bed (amb_<biome>), the same night everywhere. */
 export function farmSounds(biome: string): PlaceSounds {
   return {
-    day: { music: 'fazenda_dia', ambience: `${AMBIENCE_PREFIX}${biome}`, calls: FARM_DAY_CALLS },
+    day: { music: FARM_MUSIC.day, ambience: `${AMBIENCE_PREFIX}${biome}`, calls: FARM_DAY_CALLS },
     night: FARM_NIGHT,
   }
 }

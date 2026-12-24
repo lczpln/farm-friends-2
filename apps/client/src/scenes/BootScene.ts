@@ -5,6 +5,10 @@ import {
   BUTTON_FONT_INFO_KEY,
   BUTTON_FONT_KEY,
   COUNT_FONT_INFO_KEY,
+  DEED_NAME_FONT_INFO_KEY,
+  DEED_NAME_FONT_KEY,
+  SIGNATURE_FONT_INFO_KEY,
+  SIGNATURE_FONT_KEY,
   NAME_FONT_INFO_KEY,
   NAME_FONT_KEY,
   PLAQUE_FONT_INFO_KEY,
@@ -57,6 +61,10 @@ export class BootScene extends Phaser.Scene {
     this.load.json(PLAQUE_FONT_INFO_KEY, fontInfoFile(ATELIER_FONT.plaque))
     this.load.image(RECEIPT_FONT_KEY, fontImageFile(ATELIER_FONT.receipt))
     this.load.json(RECEIPT_FONT_INFO_KEY, fontInfoFile(ATELIER_FONT.receipt))
+    this.load.image(DEED_NAME_FONT_KEY, fontImageFile(ATELIER_FONT.deedName))
+    this.load.json(DEED_NAME_FONT_INFO_KEY, fontInfoFile(ATELIER_FONT.deedName))
+    this.load.image(SIGNATURE_FONT_KEY, fontImageFile(ATELIER_FONT.signature))
+    this.load.json(SIGNATURE_FONT_INFO_KEY, fontInfoFile(ATELIER_FONT.signature))
     this.load.image(LABEL_FONT_KEY, fontImageFile(ATELIER_FONT.label))
     this.load.json(LABEL_FONT_INFO_KEY, fontInfoFile(ATELIER_FONT.label))
     this.load.spritesheet(ICONS_KEY, ICONS_IMAGE_FILE, { frameWidth: ICON_CELL_PX, frameHeight: ICON_CELL_PX })
@@ -74,6 +82,8 @@ export class BootScene extends Phaser.Scene {
       [NAME_FONT_KEY, NAME_FONT_INFO_KEY],
       [PLAQUE_FONT_KEY, PLAQUE_FONT_INFO_KEY],
       [RECEIPT_FONT_KEY, RECEIPT_FONT_INFO_KEY],
+      [DEED_NAME_FONT_KEY, DEED_NAME_FONT_INFO_KEY],
+      [SIGNATURE_FONT_KEY, SIGNATURE_FONT_INFO_KEY],
     ] as const
     // Phaser counts transport failures separately from corrupt or undecodable responses.
     const missing =

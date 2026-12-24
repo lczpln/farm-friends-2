@@ -62,11 +62,13 @@ const MANIFEST_FILE = 'manifest.json'
 const SITE_ART_DIR = join(ROOT, 'apps/site/public/arte')
 const SITE_SCENE_IDS = [
   'site-panorama',
+  'pwa-amanhecer-site',
   'site-botao-jogar',
   'site-faixa-historia',
   'site-faixa-biomas',
   'site-faixa-como',
   ENTRY_SCENE.logo,
+  'ui-cartao',
   ...Object.values(BIOME_SCENE),
 ]
 /** The icon sheet keeps its export name, and its json tells the site where each icon sits. */
@@ -84,7 +86,6 @@ const SITE_CLIENT_FILES = [
   'cenas/hud-aviso-papel.png',
   'cenas/hud-chip-largo.png',
   'cenas/hud-medalha.png',
-  'cenas/ui-cartao.png',
   'personagens/galinha.png',
   'personagens/galinha.json',
   ...[ATELIER_FONT.hud, ATELIER_FONT.label, ATELIER_FONT.button].flatMap((font) => [

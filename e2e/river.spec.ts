@@ -7,6 +7,8 @@ import { signUp, test } from './online'
 const BRIDGE = { near: [16.5, 2.6], door: [16.5, 0.5] } as const
 /** Both anglers start with the bridge repaired, at the Nível the river opens. */
 const RIVER_START = `${startingAt(BRIDGE.near[0], BRIDGE.near[1])}&consertos=ponte:1&nivel=${spotOf(RIVER_SPOT).level}`
+/** Two rivers drawn at once are slow on the CI runner's software WebGL, and a slow frame makes a late tap: small views. */
+const ANGLER_VIEWPORT = { width: 360, height: 640 }
 const RIVER_TEST_TIMEOUT_MS = 240_000
 /** A fight can still be lost: cast again until a fish lands, a few times at most. */
 const CASTS_FOR_A_CATCH = 4
@@ -20,9 +22,11 @@ test('online: over the repaired bridge to the Rio da estrada, where a catch show
   test.setTimeout(RIVER_TEST_TIMEOUT_MS)
   const tag = Math.random().toString(36).slice(2, 6)
   const lu = await signUp(page, `Rio${tag}`, `Sitio Rio ${tag}`, 'campo')
+  await lu.setViewportSize(ANGLER_VIEWPORT)
   const luErrors = await openGame(lu, RIVER_START)
   await crossToTheRiver(lu)
   const bia = await newFarmer(`Bia${tag}`, `Sitio Bia ${tag}`, 'campo')
+  await bia.setViewportSize(ANGLER_VIEWPORT)
   const biaErrors = await openGame(bia, RIVER_START)
   await crossToTheRiver(bia)
   await lu.waitForFunction(() => window.__ff2world!.otherPlayers().length === 1)
@@ -30,6 +34,8 @@ test('online: over the repaired bridge to the Rio da estrada, where a catch show
   const bank = (await lu.evaluate(() => window.__ff2world!.riverFishing()))!.bank!
   await walkTo(lu, bank.u, bank.v)
   await cameraSettled(lu)
+  // Bia sees Lu's fish over Lu's head: watched from before the cast, as the label fades within seconds.
+  const seenByBia = bia.waitForFunction(() => window.__ff2world!.riverFishing()!.othersCatches[0])
   let landed: string | null = null
   for (let cast = 0; cast < CASTS_FOR_A_CATCH && !landed; cast++) {
     landed = await castAndPlay(lu, cast === 0)
@@ -37,8 +43,7 @@ test('online: over the repaired bridge to the Rio da estrada, where a catch show
   }
   expect(landed).toMatch(/, \d+ cm$/)
   expect(FISH.some((fish) => fish.spots[RIVER_SPOT] && landed!.startsWith(`${fish.name},`))).toBe(true)
-  // Bia sees Lu's fish over Lu's head.
-  await bia.waitForFunction((text) => window.__ff2world!.riverFishing()!.othersCatches.includes(text), landed!)
+  expect(await (await seenByBia).jsonValue()).toBe(landed)
   expect(luErrors).toEqual([])
   expect(biaErrors).toEqual([])
 })
@@ -76,10 +81,14 @@ async function castAndPlay(page: Page, first: boolean): Promise<string | null> {
     }
     pressSpace()
     await nextFrame()
+    // A tap counts at the time of the frame it lands on: take the frame nearest the target, not the first one past it.
     let tapped = false
+    let frameAt = performance.now()
     while (fishing().state === 'fighting') {
+      const halfFrameMs = (performance.now() - frameAt) / 2
+      frameAt = performance.now()
       const wait = fishing().msToTarget!
-      if (wait > 0) tapped = false
+      if (wait > halfFrameMs) tapped = false
       else if (!tapped) {
         pressSpace()
         tapped = true

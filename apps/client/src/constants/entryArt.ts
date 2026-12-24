@@ -7,6 +7,7 @@ import { atDensity, type Biome } from '@ff2/shared'
  * Plain data, no Phaser: tools/export-art.ts reads it to copy these files into the client.
  */
 export const ENTRY_SCENE = {
+  /** The old one-line name board: no screen shows it now, they wear `titleSign`. */
   logo: 'logo',
   /** The opening picture of an upright phone. */
   sunrise: 'pwa-amanhecer',
@@ -16,19 +17,20 @@ export const ENTRY_SCENE = {
   titleBackdrop: 'titulo-sitio',
   abandonedFarm: 'sitio-abandonado',
   button: 'ui-botao',
-  /** The note's width: the big "Começar" that ends farm creation. */
-  wideButton: 'ui-botao-largo',
   paperButton: 'ui-botao-papel',
   roundButton: 'ui-bolha',
   banner: 'ui-faixa',
   dialogBox: 'ui-dialogo',
-  deed: 'ui-escritura',
+  /** The clean paper of farm creation's sheets, no stain under what is read (EntrySheet). */
+  sheetPaper: 'ui-folha',
+  /** The deed's wax (#710): melted, pressed, and the hand stamp that presses it. */
+  meltedWax: 'ui-cera',
+  waxSeal: 'ui-lacre',
+  waxStamp: 'ui-carimbo',
   textField: 'ui-campo',
   loadingBarFrame: 'ui-barra',
   /** The straw that fills the bar, cut to the progress. */
   loadingBarStraw: 'ui-barra-palha',
-  biomeCardFrame: 'ui-cartao',
-  biomeNote: 'ui-nota',
 } as const
 
 /**
@@ -387,6 +389,9 @@ export const ATELIER_FONT = {
   name: 'nome',
   plaque: 'placa',
   receipt: 'recibo',
+  /** The school hand on the deed: a farm's name, and a signature or a name too long for the big hand. */
+  deedName: 'escritura',
+  signature: 'assinatura',
 } as const
 export const FONTS_DIR = 'fontes/'
 export const fontImageFile = (fontId: string) => `${FONTS_DIR}${fontId}.png`

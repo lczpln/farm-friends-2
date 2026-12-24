@@ -1231,6 +1231,15 @@
         "audio/sfx/jingle_sitio.m4a"
       ]
     },
+    "lacre_carimba": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/lacre_carimba.ogg",
+        "audio/sfx/lacre_carimba.m4a"
+      ]
+    },
     "linha_tensao_loop": {
       "kind": "sfx",
       "loop": true,
@@ -1652,6 +1661,33 @@
       "urls": [
         "audio/sfx/peixe_pula.ogg",
         "audio/sfx/peixe_pula.m4a"
+      ]
+    },
+    "pena_risca_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/pena_risca_1.ogg",
+        "audio/sfx/pena_risca_1.m4a"
+      ]
+    },
+    "pena_risca_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/pena_risca_2.ogg",
+        "audio/sfx/pena_risca_2.m4a"
+      ]
+    },
+    "pena_risca_3": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/pena_risca_3.ogg",
+        "audio/sfx/pena_risca_3.m4a"
       ]
     },
     "pesca": {
@@ -2352,6 +2388,11 @@
     "peca_levanta": [
       "peca_levanta_1",
       "peca_levanta_2"
+    ],
+    "pena_risca": [
+      "pena_risca_1",
+      "pena_risca_2",
+      "pena_risca_3"
     ],
     "picareta": [
       "picareta_1",

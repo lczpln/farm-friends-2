@@ -5,6 +5,7 @@ import { accountGateway } from '../../account/gateway'
 import { nameErrorText } from '../../account/nameErrorText'
 import { AccountError } from '../../account/AccountGateway'
 import { GameAudio } from '../../audio/GameAudio'
+import { playSetupMusic } from '../../audio/setupMusic'
 import { CharacterDraft, type DraftRow } from '../../character/CharacterDraft'
 import { lookWithout } from '../../character/pickItems'
 import { SOUND } from '../../constants/audio'
@@ -50,7 +51,7 @@ import { addBackdrop, addLowerVeil, fadeIn, goToStep, relayoutOnResize } from '.
 const BACKDROP_VEIL_ALPHA = 0.35
 /** The dimming fades in over this height above the paper (the farmer stands over it, undimmed). */
 const BACKDROP_VEIL_FADE = atDensity(24)
-/** Rows whose change is not a change of clothes (no cloth sound). */
+/** Rows whose change is not a change of clothes (they sound the plain tap). */
 const BODY_ROWS: ReadonlySet<DraftRow> = new Set(['corpo', 'pele'])
 /** Rows that give what the farmer has another colour, and where it shows; any other row changes its shape. */
 const RECOLOURED_BY_ROW: Partial<Record<DraftRow, LookPart>> = {
@@ -127,6 +128,7 @@ export class CharacterScene extends Phaser.Scene {
     this.audio = new GameAudio(this)
     this.audio.load([SOUND.tap, SOUND.confirm, SOUND.denied, SOUND.cloth, SOUND.dice])
     playButtonSounds(this, this.audio)
+    playSetupMusic(this.audio)
     this.pictures = new WearPictures(this)
     this.toast = new Toast(this, this.panelTop, ENTRY_DEPTH.overlay)
     this.centreX = Math.round(this.scale.width / 2)
