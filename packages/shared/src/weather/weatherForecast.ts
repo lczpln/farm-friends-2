@@ -1,4 +1,5 @@
 import type { WorldCell } from '../world'
+import { DAY_MS, HOUR_MS } from '../constants/time'
 import { nextRng, rngUnit } from './weatherMath'
 import { cloneWeatherState, stepWeather } from './stepWeather'
 import { WEATHER_CONSTANTS, type WeatherConstants } from './weatherConstants'
@@ -8,7 +9,9 @@ import type { WorldPoint } from '../player/PlayerDoc'
 import type { Biome } from '../account/biomes'
 import type { WeatherState } from './weatherTypes'
 
-/** Copies of the sky stepped ahead (my default, #300), the look-ahead and the "chance of rain" window. */
+const HOURS_PER_DAY = DAY_MS / HOUR_MS
+
+/** Copies of the sky stepped ahead (my default, #300), the look-ahead of the hourly guesses and the "chance of rain" window. */
 export const FORECAST_COPIES = 8
 export const FORECAST_HOURS = 24
 export const FORECAST_RAIN_WINDOW_HOURS = 6
@@ -28,14 +31,14 @@ export interface WeatherForecast {
   guessRainMm: number[][]
   /** The same copy's temperature (°C) per hour ahead. */
   guessTemperature: number[][]
-  /** Tomorrow in Brasília, in the same first copy, through the end of the forecast horizon. */
+  /** The whole of tomorrow in Brasília, midnight to midnight, in the same first copy. */
   tomorrow: ForecastDay[]
 }
 
 /**
- * Steps `copies` nudged copies of the state `FORECAST_HOURS` ahead. A real forecast: a copy that started a little
- * wetter or with a stronger front can rain where the true sky does not, so it can be wrong. Pure: the nudges come from
- * the state's own random generator, which is left untouched.
+ * Steps `copies` nudged copies of the state `FORECAST_HOURS` ahead, the first one on to the end of tomorrow. A real
+ * forecast: a copy that started a little wetter or with a stronger front can rain where the true sky does not, so it
+ * can be wrong. Pure: the nudges come from the state's own random generator, which is left untouched.
  */
 export function forecastWeather(
   state: WeatherState,
@@ -52,7 +55,8 @@ export function forecastWeather(
   const cellCount = state.cells.length
   const rainyHours = new Array<number>(cellCount).fill(0)
   const tomorrow = Array.from({ length: cellCount }, () => ({ storm: false, frost: false, cloudy: false, rain: false }))
-  const firstTomorrow = 24 - weatherCalendarOf(fromHour).hour
+  const firstTomorrow = HOURS_PER_DAY - weatherCalendarOf(fromHour).hour
+  const lastTomorrow = firstTomorrow + HOURS_PER_DAY - 1
   const guessRainMm: number[][] = []
   const guessTemperature: number[][] = []
 
@@ -66,12 +70,16 @@ export function forecastWeather(
     }
     for (const front of sky.fronts) front.s0 *= 1 + FORECAST_FRONT_NUDGE * draw()
     const rainedInWindow = new Array<boolean>(cellCount).fill(false)
-    for (let ahead = 1; ahead <= FORECAST_HOURS; ahead++) {
+    // Only the first copy tells tomorrow; stopping it at 24 h would hide tomorrow's afternoon from a morning question.
+    const horizon = copy === 0 ? Math.max(FORECAST_HOURS, lastTomorrow) : FORECAST_HOURS
+    for (let ahead = 1; ahead <= horizon; ahead++) {
       sky = stepWeather(sky, 1, world, weatherCalendarOf(fromHour + ahead), constants)
       if (copy === 0) {
-        guessRainMm.push(sky.cells.map((cell) => cell.rainMm))
-        guessTemperature.push(sky.cells.map((cell) => cell.T))
-        if (ahead >= firstTomorrow)
+        if (ahead <= FORECAST_HOURS) {
+          guessRainMm.push(sky.cells.map((cell) => cell.rainMm))
+          guessTemperature.push(sky.cells.map((cell) => cell.T))
+        }
+        if (ahead >= firstTomorrow && ahead <= lastTomorrow)
           sky.cells.forEach((cell, index) => {
             const day = tomorrow[index]!
             day.storm ||= cell.storm && cell.rainMm >= FORECAST_RAIN_MM
@@ -100,14 +108,17 @@ interface ForecastDay {
   cloudy: boolean
 }
 
-/** Tio reads the retained copy over this farm, never the weather currently over the village. */
+/**
+ * Tio reads tomorrow over this farm, never the weather now over the village. Every line says so ("amanhã", "na sua
+ * fazenda"): heard in a rainy village, a line without them reads as wrong.
+ */
 export function forecastForFarm(forecast: WeatherForecast | undefined, point: WorldPoint, biome: Biome) {
   const cell = cellAt(point)
   const day = cell && forecast?.tomorrow[cell.y * WORLD_COLS + cell.x]
   if (!day) return 'Ainda tô de olho no céu. Pergunta de novo mais tarde, sô.'
-  if (day.frost && biome === 'serra') return 'Vai gear lá na serra, protege a horta.'
-  if (day.storm) return 'Tempestade vindo, amarra o que tiver solto!'
-  if (day.rain) return 'Amanhã chove, tô sentindo no joelho.'
-  if (day.cloudy) return 'Vai nublar, mas chuva mesmo não sei.'
-  return 'Amanhã é sol de rachar.'
+  if (day.frost && biome === 'serra') return 'Amanhã vai gear na sua fazenda, protege a horta.'
+  if (day.storm) return 'Amanhã tem tempestade na sua fazenda, amarra o que tiver solto!'
+  if (day.rain) return 'Amanhã chove na sua fazenda, tô sentindo no joelho.'
+  if (day.cloudy) return 'Amanhã vai nublar na sua fazenda, mas acho que não chove.'
+  return 'Amanhã é sol de rachar na sua fazenda.'
 }
