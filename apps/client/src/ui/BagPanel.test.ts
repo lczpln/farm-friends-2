@@ -1,6 +1,7 @@
 import type Phaser from 'phaser'
 import { describe, expect, it, vi } from 'vitest'
 import { MYSTERY_COLOUR } from '../constants/shop'
+import { SHOP_REPEAT_GUARD_MS } from '../constants/shop'
 import { levelLock } from './bag/shopModel'
 import { PatriciaShop } from '../village/PatriciaShop'
 import type { LurdinhaStallParts } from '../village/LurdinhaStall'
@@ -142,6 +143,17 @@ function stubDisplayObject() {
 function makeScene() {
   const images: ReturnType<typeof stubDisplayObject>[] = []
   let pendingTimer: (() => void) | undefined
+  const time = {
+    now: 10_000,
+    delayedCall: (_delay: number, callback: () => void) => {
+      pendingTimer = callback
+      return {
+        remove: () => {
+          pendingTimer = undefined
+        },
+      }
+    },
+  }
   const scene = {
     game: { canvas: new EventTarget(), events: { on: vi.fn() } },
     input: { on: vi.fn() },
@@ -158,19 +170,11 @@ function makeScene() {
     events: { once: vi.fn() },
     textures: { getFrame: () => ({ height: 100 }), exists: () => true },
     tweens: { killTweensOf: vi.fn(), add: vi.fn() },
-    time: {
-      delayedCall: (_delay: number, callback: () => void) => {
-        pendingTimer = callback
-        return {
-          remove: () => {
-            pendingTimer = undefined
-          },
-        }
-      },
-    },
+    time,
   }
   return {
     images,
+    time,
     scene: scene as unknown as Phaser.Scene,
     fireLongPress: () => {
       const cb = pendingTimer
@@ -203,6 +207,106 @@ function openShop(max = 10) {
   }
   return { panel, content, fireLongPress, tap, run, play }
 }
+
+/** A stall that sells whole stacks: each sale is answered at once, its coins still flying until `land`. */
+function openSale(...stacks: [string, number][]) {
+  const { scene, time } = makeScene()
+  const held = new Map(stacks)
+  const sold: string[] = []
+  let land = () => {}
+  const view = (itemIds: () => string[]): BagView => ({
+    shop: true,
+    tabIcon: 'moeda',
+    title: () => 'Vender',
+    emptyTitle: 'Vazio',
+    entries: () => itemIds().map((itemId) => ({ itemId, quality: 0, qty: held.get(itemId) ?? 1, label: '' })),
+    dealOf: () => ({ kind: 'price', qty: 1, unit: 5 }),
+    actionOf: ({ itemId, qty: max }) => ({
+      label: 'Vender',
+      max,
+      startMax: true,
+      run: (qty, centre) => {
+        sold.push(itemId + ' ' + qty)
+        const left = max - qty
+        if (left > 0) held.set(itemId, left)
+        else held.delete(itemId)
+        land = panel.beginExchange(centre)
+        panel.refresh()
+      },
+    }),
+  })
+  const tabs = [view(() => [...held.keys()]), view(() => ['semente-milho'])]
+  const panel: BagPanel = new BagPanel(scene, tabs, vi.fn())
+  panel.open(tabs)
+  const content = capturedContent!
+  const cell = (index: number) => ({ x: 1 + 58 * index + 29, y: 85 })
+  const tap = ({ x, y }: { x: number; y: number }) => {
+    content.onPointerDown?.(x, y)
+    content.onTap(x, y)
+  }
+  const shown = () => panel.shownEntries().map((entry) => entry.itemId)
+  return { panel, content, time, sold, cell, tap, shown, land: () => land(), act: { x: 212, y: 404 } }
+}
+
+describe('the sheet while the coins fly', () => {
+  it('holds the sold stack on show until the coins land when nobody touches it', () => {
+    const { tap, act, shown, land } = openSale(['alface', 2], ['milho', 3])
+    tap(act)
+    expect(shown()).toEqual(['alface', 'milho'])
+    land()
+    expect(shown()).toEqual(['milho'])
+  })
+  it('selects the item the finger was on, though the grid closed up under it', () => {
+    const { panel, tap, act, cell, shown } = openSale(['alface', 2], ['milho', 3], ['couve', 4])
+    tap(act)
+    tap(cell(1))
+    expect(shown()).toEqual(['milho', 'couve'])
+    expect(panel.selectedEntry()?.itemId).toBe('milho')
+  })
+  it('never sells twice on a double tap, and keeps the show going', () => {
+    const { time, tap, act, sold, shown } = openSale(['alface', 2], ['milho', 3])
+    tap(act)
+    time.now += SHOP_REPEAT_GUARD_MS - 1
+    tap(act)
+    expect(sold).toEqual(['alface 2'])
+    expect(shown()).toEqual(['alface', 'milho'])
+  })
+  it('sells more of the same stack once the double tap is ruled out', () => {
+    const { time, tap, act, sold } = openSale(['alface', 5])
+    tap({ x: 24, y: 404 })
+    tap(act)
+    time.now += SHOP_REPEAT_GUARD_MS
+    tap(act)
+    expect(sold).toEqual(['alface 4', 'alface 1'])
+  })
+  it('only shows the next stack when the sold one was still on show, then sells it', () => {
+    const { time, tap, act, sold, shown } = openSale(['alface', 2], ['milho', 3])
+    tap(act)
+    time.now += SHOP_REPEAT_GUARD_MS
+    tap(act)
+    expect(shown()).toEqual(['milho'])
+    expect(sold).toEqual(['alface 2'])
+    tap(act)
+    expect(sold).toEqual(['alface 2', 'milho 3'])
+  })
+  it('sells another stack at once when the player picked it', () => {
+    const { tap, act, cell, sold } = openSale(['alface', 2], ['milho', 3])
+    tap(act)
+    tap(cell(1))
+    tap(act)
+    expect(sold).toEqual(['alface 2', 'milho 3'])
+  })
+  it('keeps a tap that began before the answer came', () => {
+    const { panel, content, cell, shown } = openSale(['alface', 2], ['milho', 3])
+    const { x, y } = cell(1)
+    content.onPointerDown?.(x, y)
+    panel.beginExchange(cell(0))
+    panel.refresh()
+    content.onTap(x, y)
+    expect(shown()).toEqual(['alface', 'milho'])
+    expect(panel.selectedEntry()?.itemId).toBe('milho')
+  })
+})
 
 describe('BagPanel shop controls', () => {
   it('shows the whole grid with Patricia’s hen and two level-gated animals and restores the icon atlas in the next shop', () => {
