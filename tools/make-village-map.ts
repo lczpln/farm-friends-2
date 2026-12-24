@@ -264,7 +264,7 @@ const DRESSING: readonly Placed[] = [
  */
 const LAMPS: readonly Placed[] = [
   ['poste', 30.4, 28.6], // Arrival, by the FAZENDA sign.
-  ['poste', 21.1, 22.5], // The fair square, at the bench's end: beside the fountain it closed the way to the stalls (Lucas 2026-12-24).
+  ['poste', 21.21, 22.39], // The fair square, at the bench's end: beside the fountain it closed the way to the stalls (Lucas 2026-12-24).
   ['poste', 21.6, 16.2], // Before the venda's door, clear of the fair stall.
 ]
 
