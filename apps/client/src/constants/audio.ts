@@ -37,7 +37,7 @@ export const SOUND = {
   bubbles: 'ui_bolha',
   anaGreeting: 'ui_ana',
   tap: 'ui_toque',
-  /** Clothes changed on the character screen: a soft swish of cloth. */
+  /** Clothes or their colour changed on the character screen: a muffled wooden tap. */
   cloth: 'ui_tecido',
   /** The wind chime (variants sino_vento_1..3): fireflies and the glass of the porch jar (#206), until it has its own. */
   windChime: 'sino_vento',
