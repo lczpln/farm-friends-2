@@ -261,3 +261,30 @@ ever holds. Median frame in ms over 60 to 120 frames; compare a row with itself 
 
 At night each firefly is a glow over the ground, and the jar and its flock light the porch. The whole opening takes about
 4 s whatever the hours. Not yet measured on a real phone: `?perf&nivel=5&pote=25` in a dev-login build.
+
+## The game paints the farmer (Lucas 2026-12-24)
+
+One drawing per body, hair and garment, every colour and skin painted as its sheet loads, against main 6af4984c, whose deploy
+already kept the sheets as numbers and painted them at load. Deploy builds served locally, cloud container, software WebGL
+(no GPU), Pixel 7 at 1x. Compare a row with itself only; about 10 % is noise here.
+
+| what | CPU | main | this change |
+|---|---|---|---|
+| dressing a farmer on the farm, four looks | 1x | 164 to 298 ms | 151 to 309 ms |
+| dressing a farmer on the farm, four looks | 4x slower | 609 to 1304 ms | 675 to 1191 ms |
+| longest freeze while dressing, the heaviest look | 4x slower | 203 ms | 204 ms |
+| most texture memory while dressing, the heaviest look | | 25.3 MB | 25.3 MB |
+| opening the game for the first time, farmer on the farm | 1x | 10.9 s | 9.4 s |
+| opening the game for the first time, farmer on the farm | 4x slower | 33.5 s | 31.0 s |
+| opening it again from its cache, median of three | 1x | 6.6 s | 6.1 s |
+| opening it again from its cache, two runs | 4x slower | 15.4 and 17.6 s | 14.8 and 16.0 s |
+| walking the farm at 22:00, three runs | 1x | 21.4 to 24.1 fps | 22.7 to 24.5 fps |
+| eight quick colour taps: last colour after the last tap | 1x | 0.30 to 0.38 s | 0.18 to 0.34 s |
+| eight quick colour taps: last colour after the last tap | 4x slower | 1.18 s | 0.22 s |
+
+The first open downloads about 43 MB (42 MB on main), two skins and all the new colours included. What shrank is the
+repository: the farmers' files went from 1,189 MB in 3,498 files to 78 MB in 264, and a new colour or skin adds a palette, never
+a picture. Not yet measured on a real phone.
+
+The creation screen's dolls keep their layer sheets between picks (`Paperdoll` `keepsSheets`), and a look nobody wants by its
+turn is not baked (`BakeQueue`): without both, eight quick taps reloaded the whole farmer each time and took 1.5 s.
