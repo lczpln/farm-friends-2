@@ -1,0 +1,63 @@
+{
+ "id": "reparo-ponte",
+ "label": "Ponte",
+ "note": "Carpentry row (#278): the mended plank bridge, boards arching between two rails and two stone landings over the water.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@agua",
+   "B": "@agua+2",
+   "C": "@agua-2",
+   "D": "@madeira+1",
+   "E": "@madeira+2",
+   "F": "@madeira-1",
+   "G": "@madeira-2",
+   "H": "@madeira-escura",
+   "I": "@madeira-escura+1",
+   "J": "@madeira-escura+2",
+   "K": "@madeira-escura-1",
+   "L": "@madeira-escura-2",
+   "M": "@pedra+1",
+   "N": "@pedra+2",
+   "O": "@pedra-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "...........JI......JI...........",
+   "...........IK......IK...........",
+   "...........IK......IK...........",
+   "...........IKJJJJJJIK...........",
+   ".........JJIKHHHHHHIKJJ.....JI..",
+   "..JI...JJHHIK......IKHHJJ...IK..",
+   "..IK.JJHH..IKEEEFEEIK..HHJJ.IK..",
+   "..IKJHH..EEIKDDDFDDIKEE..HHJIK..",
+   "..IKH..EFDDIKDDDFDDIKDDEF..HIK..",
+   "..IK.EEDFDDIKDDDFDDIKDDDFEE.IK..",
+   "..IKFDDDFDDIKDDDFDDIKDDDFDDEIK..",
+   ".EIKFDDDFDDIKDDDFDDIKDDDFDDDIKE.",
+   ".DIKFDDDFDDIKGGGGGGIKDDDFDDDIKD.",
+   ".DIKFDDDFGGIKKKKKKKIKGGDFDDDIKD.",
+   ".DIKFDDGGKKLLLLLLLLLLKKGGDDDIKD.",
+   ".DIKFGGKKLL..........LLKKGGDIKD.",
+   ".DIKGKKLL..............LLKKGIKD.",
+   ".GIKKLLOO..............OOLLKIKG.",
+   ".KIKLNONN..............NONNLLKK.",
+   ".LLMMMOMMCCCCCCCCCCCCCCMOMMMOLL.",
+   ".OOOOOOOOBBBAAAAABBBAAAOOOOOOOO.",
+   ".NNNONNNOAAAAAAAAAAAAAANNNONNNO.",
+   ".MMMOMMMOAAAABBBAAAAABBMMMOMMMO.",
+   ".OOOOOOOOAAAAAAAAAAAAAAOOOOOOOO.",
+   "................................",
+   "................................"
+  ]
+ }
+}

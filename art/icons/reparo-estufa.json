@@ -1,0 +1,62 @@
+{
+ "id": "reparo-estufa",
+ "label": "Estufa",
+ "note": "Carpentry row (#278): the mended greenhouse from its long side: sloped glass roof with a shine on each pane, crops with fruit behind the wall, a stone foot.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@agua-brilho",
+   "B": "@agua-brilho+2",
+   "C": "@ardosia",
+   "D": "@ardosia+2",
+   "E": "@fruta+1",
+   "F": "@hera",
+   "G": "@hera+2",
+   "H": "@hera-1",
+   "I": "@madeira-escura",
+   "J": "@madeira-escura+1",
+   "K": "@madeira-escura-1",
+   "L": "@pedra",
+   "M": "@pedra+2",
+   "N": "@pedra-1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "......JJJJJJJJJJJJJJJJJJJJ......",
+   "......IIIIIIIIIIIIIIIIIIII......",
+   ".......IDDDDIDDDIDDDKDDDK.......",
+   "......IDDDDIDDDDIDDDDKDDDK......",
+   "......IDDDDIDDDDIDDDDKDDDK......",
+   ".....IDBDDDIDDBDIDBDDKDDBDK.....",
+   ".....IDBDDIDDBDDIDDBDDKDBDK.....",
+   "....IDBDDDIDDBDDIDDBDDKDDBDK....",
+   "...IDDBDDDIDDBDDIDDBDDKDDBDDK...",
+   "...IDBDDDIDDDBDDIDDBDDKDDDBDK...",
+   "..IDDDDDDIDDDDDDIDDDDDDKDDDDDK..",
+   "..IDDDDDDIDDDDDDIDDDDDDKDDDDDK..",
+   ".JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ.",
+   ".KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.",
+   "..ICCCCCIKCCCCCKICCCCCIKCCCCCK..",
+   "..ICCCCAIKCCCCAKICCCCAIKCCCCAK..",
+   "..ICCCCAIKCCCCAKICCCCAIKCCCCAK..",
+   "..ICCCACIKCCCACKICCCACIKCCCACK..",
+   "..ICCCACIKCCGGCKICCCACIKCCGGCK..",
+   "..ICGGGGIKCGHFFKICGGGGIKCGFHFK..",
+   "..ICGHFFIKCGEFHKICGFHFIKCGEFFK..",
+   "..IGHFFHIKGFFHFKIGFEFFIKGHFFHK..",
+   "..IGFEHFIKGFHEFKIGHFFHIKGFFEFK..",
+   "..IGFHFFIKGHFFHKIGFFHFIKGFHFFK..",
+   ".MMMMMNMMMMMNMMMMMNMMMMMNMMMMMN.",
+   ".LLLLLNLLLLLNLLLLLNLLLLLNLLLLLN.",
+   ".MMNMMMMMNMMMMMNMMMMMNMMMMMNMMM.",
+   ".LLNLLLLLNLLLLLNLLLLLNLLLLLNLLL.",
+   "................................",
+   "................................"
+  ]
+ }
+}

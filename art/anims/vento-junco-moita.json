@@ -1,0 +1,49 @@
+{
+ "id": "vento-junco-moita",
+ "label": "Vento: junco Moita",
+ "of": "junco@Moita",
+ "frames": 4,
+ "fps": 4,
+ "durations": [
+  700,
+  450,
+  700,
+  450
+ ],
+ "animate": [
+  {
+   "op": "move",
+   "region": [
+    0,
+    0,
+    48,
+    14
+   ],
+   "x": {
+    "steps": [
+     0,
+     1,
+     2,
+     1
+    ]
+   }
+  },
+  {
+   "op": "move",
+   "region": [
+    0,
+    14,
+    48,
+    29
+   ],
+   "x": {
+    "steps": [
+     0,
+     1,
+     1,
+     0
+    ]
+   }
+  }
+ ]
+}

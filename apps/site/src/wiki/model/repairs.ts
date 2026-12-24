@@ -3,10 +3,10 @@ import { CARPENTRY } from '../texts'
 import { materialsOf } from './materials'
 
 const icons: Partial<Record<RepairId, string>> = {
-  casinha: 'casa',
-  ponte: 'desbloqueio-ponte',
-  estufa: 'desbloqueio-estufa',
-  bica: 'desbloqueio-bica',
+  casinha: 'reparo-casinha',
+  ponte: 'reparo-ponte',
+  estufa: 'reparo-estufa',
+  bica: 'reparo-bica',
   estacao: 'barometro',
 }
 
