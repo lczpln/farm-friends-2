@@ -17,18 +17,16 @@ export interface PickGridOptions {
   centreX: number
   top: number
   maxHeight: number
-  /** False keeps even a few items as close-ups. */
-  cards?: boolean
-  /** The height of its cells, when not the usual. */
-  cellHeight?: number
   /** The middle of each picture, over the character's foot. */
   focus: number
+  /** The pictures leave the body out: only what the look wears. */
+  withoutBody?: boolean
   onPick: (index: number) => void
 }
 
 /**
- * The one way the character screen offers pictures to pick from (hair, clothes, accessories): a row of cards or a
- * grid, which scrolls when it is taller than its room (drag, flick or wheel; Lucas 2026-12-23). Only the pictures in
+ * The one way the character screen offers pictures to pick from (hair, clothes, accessories): a grid,
+ * which scrolls when it is taller than its room (drag, flick or wheel; Lucas 2026-12-23). Only the pictures in
  * view are drawn, so the wardrobe can grow without the screen getting slower.
  */
 export class PickGrid {
@@ -46,7 +44,7 @@ export class PickGrid {
     private items: readonly PickItem[],
     private readonly options: PickGridOptions,
   ) {
-    const layout = pickLayout(items.length, options.cards, options.cellHeight)
+    const layout = pickLayout(items.length)
     this.layout = layout.height > options.maxHeight ? withInset(layout) : layout
     this.viewHeight = Math.min(this.layout.height, options.maxHeight)
     const barRoom = this.scrolls ? PICK_SCROLL.barGap + PICK_SCROLL.barWidth : 0
@@ -91,7 +89,7 @@ export class PickGrid {
       const box = this.layout.cells[index]!
       const view = { top: this.options.top, height: this.viewHeight }
       if (this.scrolls) cell.showIn(view.top + box.y - this.scroll, view)
-      if (cell.live) cell.showLook(this.pictures, this.items[index]!.look, this.options.focus)
+      if (cell.live) cell.showLook(this.pictures, this.items[index]!.look, this.options)
     })
     if (this.handle) this.handle.y = this.options.top + Math.round((this.scroll / this.layout.height) * this.viewHeight)
   }

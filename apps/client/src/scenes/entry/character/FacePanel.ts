@@ -28,7 +28,6 @@ export class FacePanel implements CharacterPanel {
       centreX,
       top: top + gridTop,
       maxHeight: height - gridTop - FACE_STEP.belowGrid - FACE_STEP.hairFromFoot,
-      cards: false,
       focus: this.tab.focus - HEAD_DROP[draft.look().body],
       onPick: (index) => pick(this.tab.row, index),
     })

@@ -4,7 +4,7 @@ import { PICK_CELL } from '../../constants/characterPicker'
 import { listButton, type LiveButton } from '../liveButtons'
 import { cellTexture, rimTexture } from './cellTexture'
 import { visiblePart, type PickCellBox } from './pickLayout'
-import type { WearPictures } from './WearPictures'
+import type { PictureShot, WearPictures } from './WearPictures'
 
 /** The part of the screen a scrolling grid shows through. */
 export interface ScrollView {
@@ -66,15 +66,15 @@ export class PickCell implements LiveButton {
   }
 
   /**
-   * Shows the character in `look` on the cell, its middle `focus` over the foot. The picture before stays until the new
+   * Shows the character in `look` on the cell, framed by `shot`. The picture before stays until the new
    * one is drawn; a cell out of view asks again when it comes back.
    */
-  showLook(pictures: WearPictures, look: CharacterLook, focus: number): void {
+  showLook(pictures: WearPictures, look: CharacterLook, shot: PictureShot): void {
     const asked = JSON.stringify(look)
     if (this.asked === asked) return
     this.asked = asked
     const { edge } = PICK_CELL
-    const cut = { width: this.box.width - 2 * edge, height: this.box.height - 2 * edge, focus }
+    const cut = { width: this.box.width - 2 * edge, height: this.box.height - 2 * edge, ...shot }
     void pictures
       .pictureOf(look, cut, () => this.live && this.asked === asked)
       .then((key) => {
