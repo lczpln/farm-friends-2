@@ -21,6 +21,7 @@ import { guardContextLoss } from './view/contextLostGuard'
 import { createNoMsaaCanvas, installHiDpiCanvas } from './view/hiDpiCanvas'
 import { keepLoopFocused } from './view/loopFocus'
 import { computeViewport } from './view/viewport'
+import { installWholeTextureNumber } from './view/wholeTextureNumber'
 import { keepAudioRunning } from './audio/audioResume'
 import { keepMediaChannel } from './audio/mediaUnlock'
 import { VoiceChat } from './voice/VoiceChat'
@@ -65,6 +66,8 @@ const game = new Phaser.Game({
   ],
 })
 
+// Phaser makes the batches it draws with when the renderer boots, just before the game is ready.
+game.events.once(Phaser.Core.Events.READY, () => installWholeTextureNumber(game))
 const syncHiDpi = scriptedBuild ? () => {} : installHiDpiCanvas(game)
 guardContextLoss(game.canvas)
 keepLoopFocused(game)
