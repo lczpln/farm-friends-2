@@ -14,7 +14,6 @@ import {
 import { availableParallelism } from 'node:os'
 import { dirname, join, relative, sep } from 'node:path'
 import { promisify } from 'node:util'
-import { characterPalettes } from './characterPalettes'
 
 const encode = promisify(execFile)
 const flags = ['-quiet', '-lossless', '-exact']
@@ -48,17 +47,9 @@ export function isGameTexture(path: string): boolean {
 export async function deployImages(source: string, cache: string): Promise<string> {
   const version = execFileSync('cwebp', ['-version'], { encoding: 'utf8' })
   mkdirSync(cache, { recursive: true })
-  const paths = new Set(
-    readdirSync(source, { recursive: true, withFileTypes: true })
-      .filter((entry) => entry.isFile())
-      .map((entry) => relative(source, join(entry.parentPath, entry.name)).split(sep).join('/')),
-  )
-  const changes = characterPalettes(source, paths)
-  for (const [path, replacement] of changes) {
-    if (replacement === null) paths.delete(path)
-    else paths.add(path)
-  }
-  const files = [...paths]
+  const files = readdirSync(source, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(source, join(entry.parentPath, entry.name)).split(sep).join('/'))
   const stage = mkdtempSync(join(cache, 'public-'))
   let converted = 0
   let saved = 0
@@ -67,13 +58,12 @@ export async function deployImages(source: string, cache: string): Promise<strin
     while (files.length) {
       const path = files.pop()!
       const file = join(source, path)
-      const replacement = changes.get(path)
       const output = join(stage, path)
       mkdirSync(dirname(output), { recursive: true })
       if (isGameTexture(path)) {
         const webp = path.replace(/\.png$/, '.webp')
         if (existsSync(join(source, webp))) throw new Error('Conflicting WebP source: ' + webp)
-        const bytes = replacement ?? readFileSync(file)
+        const bytes = readFileSync(file)
         const key = createHash('sha256')
           .update(JSON.stringify([version, flags]))
           .update(bytes)
@@ -81,9 +71,7 @@ export async function deployImages(source: string, cache: string): Promise<strin
         const cached = join(cache, key + '.bin')
         let image = cachedImage(cached)
         if (!image) {
-          if (replacement) writeFileSync(output + '.tmp', replacement)
-          await encode('cwebp', [...flags, replacement ? output + '.tmp' : file, '-o', output])
-          if (replacement) rmSync(output + '.tmp')
+          await encode('cwebp', [...flags, file, '-o', output])
           image = readFileSync(output)
           if (image.toString('ascii', 8, 16) !== 'WEBPVP8L' || image.readUInt32LE(4) + 8 !== image.length)
             throw new Error('Invalid lossless WebP: ' + path)
@@ -97,8 +85,7 @@ export async function deployImages(source: string, cache: string): Promise<strin
         saved += bytes.length - image.length
         continue
       }
-      if (replacement) writeFileSync(output, replacement)
-      else copyFileSync(file, output)
+      copyFileSync(file, output)
     }
   }
   const workers = Array.from({ length: Math.min(maxWorkers, availableParallelism()) }, worker)

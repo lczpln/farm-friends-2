@@ -18,8 +18,8 @@
  "drawn": {
   "legend": {
    "r": "@pinho+1",
-   "w": "@pinho-1",
-   "d": "@pinho-2"
+   "w": "@pinho",
+   "d": "@pinho-3"
   },
   "rows": [
    "dddwwwwwdddwwwww",
@@ -39,7 +39,6 @@
    "wwwrrrrrwwwrrrrr",
    "wwwrrrrrwwwrrrrr"
   ],
-  "shade": "rdw",
   "mix": 0
  }
 }

@@ -18,7 +18,7 @@
  "drawn": {
   "legend": {
    "r": "@rocha-funda+1",
-   "w": "@rocha-funda-1",
+   "w": "@rocha-funda",
    "d": "@rocha-funda-3"
   },
   "rows": [
@@ -39,7 +39,6 @@
    "wwwrrrrrwwwrrrrr",
    "wwwrrrrrwwwrrrrr"
   ],
-  "shade": "rdw",
   "mix": 0
  }
 }

@@ -17,7 +17,7 @@
  "ops": [],
  "drawn": {
   "legend": {
-   "r": "@algodao+2",
+   "r": "@algodao+3",
    "w": "@rocha",
    "d": "@rocha"
   },
@@ -39,7 +39,6 @@
    "dddddddddddddddd",
    "dddddddddddddddd"
   ],
-  "shade": "rdw",
   "mix": 0
  }
 }

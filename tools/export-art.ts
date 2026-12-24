@@ -13,6 +13,7 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ART_CACHE_BRANCH, StaleArtCacheError, publishArtCache, restoreArtCache } from './lib/artCache'
 import { RgbaImage } from './lib/image'
+import { packCharacterPalettes } from './pack-character-palettes'
 import { packCharacterSheets } from './pack-character-sheets'
 import { packGroundTileset } from './pack-ground-tileset'
 import { packLitPieces } from './pack-lit-pieces'
@@ -243,6 +244,8 @@ const packedChars = packCharacterSheets(CLIENT_ASSETS_DIR)
 console.log(
   `packed ${packedChars.pngs} character PNGs across ${packedChars.atlases} atlases (${packedChars.totalBeforeMb.toFixed(1)} MB -> ${packedChars.totalAfterMb.toFixed(1)} MB decoded, largest ${packedChars.largestSheet} at ${packedChars.maxAfterMb.toFixed(2)} MB)`,
 )
+const indexedChars = packCharacterPalettes(CLIENT_ASSETS_DIR)
+console.log(`indexed ${indexedChars.sheets} character sheets into ${indexedChars.pictures} pictures`)
 
 copyInto(SITE_ART_DIR, [
   ...scenePictureJobs(manifest, SITE_SCENE_IDS, SITE_ART_DIR, (id) => `${id}.png`),

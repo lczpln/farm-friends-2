@@ -18,8 +18,8 @@
  "drawn": {
   "legend": {
    "r": "@laranja+1",
-   "w": "@laranja-1",
-   "d": "@laranja-2"
+   "w": "@laranja",
+   "d": "@laranja-3"
   },
   "rows": [
    "dddwwwwwdddwwwww",
@@ -39,7 +39,6 @@
    "wwwrrrrrwwwrrrrr",
    "wwwrrrrrwwwrrrrr"
   ],
-  "shade": "rdw",
   "mix": 0
  }
 }

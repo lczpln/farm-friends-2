@@ -2,13 +2,14 @@ import type { AsepriteSheet } from './asepriteSheet'
 
 const RGBA = 4
 const OPAQUE = 255
+const PNG_FIRST_BYTE = 0x89
 const LITTLE_ENDIAN = new Uint8Array(Uint32Array.of(1).buffer)[0] === 1
 
 export interface IndexedSheet extends AsepriteSheet {
   palettes: string[]
 }
 
-/** Reverse vite/characterPalettes' opaque RGB indices in place, keeping one RGBA buffer for the GPU upload. */
+/** Reverse tools/pack-character-palettes' opaque RGB indices in place, keeping one RGBA buffer for the GPU upload. */
 export function restoreColours(pixels: Uint8Array, palette: string): void {
   const bytes = Uint8Array.from(atob(palette), (value) => value.charCodeAt(0))
   if (bytes.length % RGBA !== 0) throw new Error('Incomplete character palette')
@@ -23,6 +24,9 @@ export function restoreColours(pixels: Uint8Array, palette: string): void {
     output[i] = colours[index]!
   }
 }
+
+/** The repository keeps the index pictures as PNG, the deploy serves them as WebP. */
+const imageType = (picture: ArrayBuffer) => (new Uint8Array(picture)[0] === PNG_FIRST_BYTE ? 'image/png' : 'image/webp')
 
 async function loadIndexImage(blob: Blob): Promise<ImageBitmap | HTMLImageElement> {
   if (typeof createImageBitmap === 'function') {
@@ -44,12 +48,12 @@ async function loadIndexImage(blob: Blob): Promise<ImageBitmap | HTMLImageElemen
 }
 
 /** Only the final colours may become Phaser textures. Zero the temporary canvas promptly on memory-limited phones. */
-export async function decodeLayer(webp: ArrayBuffer, sheet: IndexedSheet, palette: number): Promise<Uint8Array> {
+export async function decodeLayer(picture: ArrayBuffer, sheet: IndexedSheet, palette: number): Promise<Uint8Array> {
   const colours = sheet.palettes?.[palette]
   if (!colours) throw new Error('Missing character palette')
   const { w, h } = sheet.meta.size
   const canvas = document.createElement('canvas')
-  const image = await loadIndexImage(new Blob([webp], { type: 'image/webp' }))
+  const image = await loadIndexImage(new Blob([picture], { type: imageType(picture) }))
   try {
     if (image.width !== w || image.height !== h) throw new Error('Character atlas size mismatch')
     canvas.width = w

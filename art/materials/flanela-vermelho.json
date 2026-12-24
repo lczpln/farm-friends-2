@@ -18,7 +18,7 @@
  "drawn": {
   "legend": {
    "r": "@fruta+1",
-   "w": "@fruta-1",
+   "w": "@fruta",
    "d": "@fruta-3"
   },
   "rows": [
@@ -39,7 +39,6 @@
    "wwwrrrrrwwwrrrrr",
    "wwwrrrrrwwwrrrrr"
   ],
-  "shade": "rdw",
   "mix": 0
  }
 }

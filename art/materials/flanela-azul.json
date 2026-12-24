@@ -18,7 +18,7 @@
  "drawn": {
   "legend": {
    "r": "@ardosia+1",
-   "w": "@ardosia-1",
+   "w": "@ardosia",
    "d": "@ardosia-3"
   },
   "rows": [
@@ -39,7 +39,6 @@
    "wwwrrrrrwwwrrrrr",
    "wwwrrrrrwwwrrrrr"
   ],
-  "shade": "rdw",
   "mix": 0
  }
 }

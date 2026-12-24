@@ -70,7 +70,8 @@
     "camisa": {
      "material": "malha-rosa",
      "values": {
-      "color": "@rabanete"
+      "color": "@rabanete",
+      "brightness": 0.2
      }
     }
    }

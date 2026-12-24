@@ -18,8 +18,8 @@
  "drawn": {
   "legend": {
    "r": "@flor+1",
-   "w": "@flor-1",
-   "d": "@flor-2"
+   "w": "@flor",
+   "d": "@flor-3"
   },
   "rows": [
    "dddwwwwwdddwwwww",
@@ -39,7 +39,6 @@
    "wwwrrrrrwwwrrrrr",
    "wwwrrrrrwwwrrrrr"
   ],
-  "shade": "rdw",
   "mix": 0
  }
 }

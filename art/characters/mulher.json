@@ -1079,7 +1079,9 @@
    "colors": {
     "pele": "@pele-retinta",
     "pele-braco": "@pele-retinta",
-    "cabeca": "@pele-retinta"
+    "cabeca": "@pele-retinta",
+    "bochecha-e": "@madeira-escura",
+    "bochecha-d": "@madeira-escura"
    }
   }
  },

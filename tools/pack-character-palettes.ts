@@ -1,11 +1,15 @@
+/**
+ * Stores the character sheets as one index picture per layout plus a palette per colour and skin tone, with exactly the
+ * same pixels (Lucas 2026-12-24): one shirt in 16 colours on 5 skins is one picture, not 80. Part of `pnpm art:export`,
+ * after `packCharacterSheets`; the game puts the colours back in `entities/characterPalette.ts`.
+ */
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import { PNG } from 'pngjs'
-import type { AssetPack, PackFile, SheetUrls } from '../src/entities/characterPack'
+import type { AssetPack, PackFile, SheetUrls } from '../apps/client/src/entities/characterPack'
 
-const ART = 'assets/atelier/'
-const PACK = ART + 'phaser/pack.json'
+const PACK = 'phaser/pack.json'
 const RGBA = 4
 // Keep photo-like or future high-colour sheets on the regular Aseprite path.
 const MAX_COLOURS = 4096
@@ -68,43 +72,40 @@ function indexPixels(images: PNG[], { w, h }: Atlas['meta']['size']) {
 }
 
 /**
- * Apply only to the deploy staging tree. A null replacement omits a file the rewritten pack no longer needs.
- * Leave every key in place, including bare-body aliases with the same pixels but different pivots and points.
+ * Indexes the sheets listed in `clientAssetsDir/phaser/pack.json` in place and removes the pictures and atlases no file
+ * needs any more. Sheets already indexed are left alone. Every key stays, including bare-body aliases with the same
+ * pixels but different pivots and points.
  */
-export function characterPalettes(source: string, paths: ReadonlySet<string>): Map<string, Buffer | null> {
-  const changes = new Map<string, Buffer | null>()
-  if (!paths.has(PACK)) return changes
-  const read = (path: string) => {
-    if (!paths.has(path)) throw new Error('Missing character asset: ' + path)
-    return readFileSync(join(source, path))
-  }
-  const pack = JSON.parse(read(PACK).toString()) as AssetPack
+export function packCharacterPalettes(clientAssetsDir: string): { sheets: number; pictures: number } {
+  const at = (path: string) => join(clientAssetsDir, path)
+  const pack = JSON.parse(readFileSync(at(PACK), 'utf8')) as AssetPack
   const files = Object.values(pack).flatMap((section) => section.files ?? [])
   const groups = new Map<string, Sheet[]>()
   const layouts = new Map<string, string>()
   for (const file of files.filter(isSheet)) {
+    if (file.palette !== undefined) continue
     let layout = layouts.get(file.atlasURL)
     if (!layout) {
-      const atlas = JSON.parse(read(ART + file.atlasURL).toString()) as Atlas
+      const atlas = JSON.parse(readFileSync(at(file.atlasURL), 'utf8')) as Atlas
       delete atlas.meta.image
       layout = digest(JSON.stringify(atlas))
       layouts.set(file.atlasURL, layout)
     }
-    const group = groups.get(layout) ?? []
-    group.push(file)
-    groups.set(layout, group)
+    groups.set(layout, [...(groups.get(layout) ?? []), file])
   }
 
-  const textures = new Map<string, string>()
+  const pictures = new Map<string, string>()
+  const replaced = new Set<string>()
+  let sheets = 0
   const pending = [...groups.values()]
   while (pending.length) {
     const group = pending.shift()!
     const atlasURL = group[0]!.atlasURL
     const originals = [...new Set(group.map((file) => file.textureURL))]
     if (originals.length < 2) continue
-    const atlas = JSON.parse(read(ART + atlasURL).toString()) as Atlas
+    const atlas = JSON.parse(readFileSync(at(atlasURL), 'utf8')) as Atlas
     const indexed = indexPixels(
-      originals.map((url) => PNG.sync.read(read(ART + url))),
+      originals.map((url) => PNG.sync.read(readFileSync(at(url)))),
       atlas.meta.size,
     )
     if (!indexed) {
@@ -114,31 +115,27 @@ export function characterPalettes(source: string, paths: ReadonlySet<string>): M
       continue
     }
     const hash = digest(indexed.png)
-    let path = textures.get(hash)
-    if (!path) {
-      path = atlasURL.replace(/\.json$/, '.indexed.png')
-      if (paths.has(ART + path) || changes.has(ART + path)) throw new Error('Conflicting character asset: ' + path)
-      changes.set(ART + path, indexed.png)
-      textures.set(hash, path)
+    let textureURL = pictures.get(hash)
+    if (!textureURL) {
+      textureURL = atlasURL.replace(/\.json$/, '.indexed.png')
+      if (existsSync(at(textureURL))) throw new Error('Conflicting character asset: ' + textureURL)
+      writeFileSync(at(textureURL), indexed.png)
+      pictures.set(hash, textureURL)
     }
-    const textureURL = path.replace(/\.png$/, '.webp')
     atlas.meta.image = posix.relative(posix.dirname(atlasURL), textureURL)
     atlas.palettes = indexed.palettes
     for (const file of group) {
-      changes.set(ART + file.textureURL, null)
-      changes.set(ART + file.atlasURL, null)
+      replaced.add(file.textureURL).add(file.atlasURL)
       file.palette = originals.indexOf(file.textureURL)
       file.textureURL = textureURL
       file.atlasURL = atlasURL
     }
-    changes.set(ART + atlasURL, Buffer.from(JSON.stringify(atlas)))
+    sheets += group.length
+    writeFileSync(at(atlasURL), `${JSON.stringify(atlas)}\n`)
   }
-  // Atelier can share a file with another sheet, including one that kept its regular image.
-  for (const file of files) {
-    for (const url of [file.textureURL, file.atlasURL, file.url, file.normalMap]) {
-      if (url && changes.get(ART + url) === null) changes.delete(ART + url)
-    }
-  }
-  if (changes.size) changes.set(PACK, Buffer.from(JSON.stringify(pack)))
-  return changes
+  // Atelier can share a file with another sheet, including one that kept its regular picture.
+  const used = new Set(files.flatMap((file) => [file.textureURL, file.atlasURL, file.url, file.normalMap].flat()))
+  for (const path of replaced) if (!used.has(path)) rmSync(at(path))
+  writeFileSync(at(PACK), JSON.stringify(pack, null, 1))
+  return { sheets, pictures: pictures.size }
 }

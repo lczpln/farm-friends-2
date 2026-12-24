@@ -18,8 +18,8 @@
  "drawn": {
   "legend": {
    "r": "@agua+1",
-   "w": "@agua-1",
-   "d": "@agua-2"
+   "w": "@agua",
+   "d": "@agua-3"
   },
   "rows": [
    "dddwwwwwdddwwwww",
@@ -39,7 +39,6 @@
    "wwwrrrrrwwwrrrrr",
    "wwwrrrrrwwwrrrrr"
   ],
-  "shade": "rdw",
   "mix": 0
  }
 }

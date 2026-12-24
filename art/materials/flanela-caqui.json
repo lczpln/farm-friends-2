@@ -18,8 +18,8 @@
  "drawn": {
   "legend": {
    "r": "@capacho+1",
-   "w": "@capacho-1",
-   "d": "@capacho-2"
+   "w": "@capacho",
+   "d": "@capacho-3"
   },
   "rows": [
    "dddwwwwwdddwwwww",
@@ -39,7 +39,6 @@
    "wwwrrrrrwwwrrrrr",
    "wwwrrrrrwwwrrrrr"
   ],
-  "shade": "rdw",
   "mix": 0
  }
 }

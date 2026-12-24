@@ -18,8 +18,8 @@
  "drawn": {
   "legend": {
    "r": "@uva+1",
-   "w": "@uva-1",
-   "d": "@uva-2"
+   "w": "@uva",
+   "d": "@uva-3"
   },
   "rows": [
    "dddwwwwwdddwwwww",
@@ -39,7 +39,6 @@
    "wwwrrrrrwwwrrrrr",
    "wwwrrrrrwwwrrrrr"
   ],
-  "shade": "rdw",
   "mix": 0
  }
 }

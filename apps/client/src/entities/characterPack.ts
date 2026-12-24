@@ -15,7 +15,7 @@ export type AssetPack = Record<string, { files?: PackFile[] } & Record<string, u
 export interface SheetUrls {
   textureURL: string
   atlasURL: string
-  /** Deploy-only index into the atlas's RGBA palettes. Absent for ordinary Aseprite sheets. */
+  /** Index into the atlas's RGBA palettes. Absent for ordinary Aseprite sheets. */
   palette?: number
 }
 

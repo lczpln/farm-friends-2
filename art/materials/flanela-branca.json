@@ -17,9 +17,9 @@
  "ops": [],
  "drawn": {
   "legend": {
-   "r": "@algodao+3",
-   "w": "@algodao+2",
-   "d": "@algodao+1"
+   "r": "@algodao+1",
+   "w": "@algodao",
+   "d": "@algodao-3"
   },
   "rows": [
    "dddwwwwwdddwwwww",
@@ -39,7 +39,6 @@
    "wwwrrrrrwwwrrrrr",
    "wwwrrrrrwwwrrrrr"
   ],
-  "shade": "rdw",
   "mix": 0
  }
 }

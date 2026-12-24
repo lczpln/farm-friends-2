@@ -18,8 +18,8 @@
  "drawn": {
   "legend": {
    "r": "@rabanete+1",
-   "w": "@rabanete-1",
-   "d": "@rabanete-2"
+   "w": "@rabanete",
+   "d": "@rabanete-3"
   },
   "rows": [
    "dddwwwwwdddwwwww",
@@ -39,7 +39,6 @@
    "wwwrrrrrwwwrrrrr",
    "wwwrrrrrwwwrrrrr"
   ],
-  "shade": "rdw",
   "mix": 0
  }
 }

@@ -18,7 +18,7 @@
  "drawn": {
   "legend": {
    "r": "@hera+1",
-   "w": "@hera-1",
+   "w": "@hera",
    "d": "@hera-3"
   },
   "rows": [
@@ -39,7 +39,6 @@
    "wwwrrrrrwwwrrrrr",
    "wwwrrrrrwwwrrrrr"
   ],
-  "shade": "rdw",
   "mix": 0
  }
 }

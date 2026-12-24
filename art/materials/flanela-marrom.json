@@ -18,8 +18,8 @@
  "drawn": {
   "legend": {
    "r": "@madeira-escura+1",
-   "w": "@madeira-escura-1",
-   "d": "@madeira-escura-2"
+   "w": "@madeira-escura",
+   "d": "@madeira-escura-3"
   },
   "rows": [
    "dddwwwwwdddwwwww",
@@ -39,7 +39,6 @@
    "wwwrrrrrwwwrrrrr",
    "wwwrrrrrwwwrrrrr"
   ],
-  "shade": "rdw",
   "mix": 0
  }
 }
