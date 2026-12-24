@@ -5,7 +5,6 @@ import {
   REPUTATION_POINTS,
   STALL_PRICE_RATIO,
   stallRatioOf,
-  THEFT,
   theftMsOf,
   dailyDrift,
   reputationOf,
@@ -24,6 +23,8 @@ export interface BonusLine {
   icon: string
   words: string
   now: string
+  /** What the most is called: the biggest share or the shortest time. */
+  limit: string
   most: string
 }
 
@@ -44,11 +45,14 @@ export interface SideDetails {
 const PERCENT = 100
 const SECOND_MS = 1000
 
-/** "1,5 s". */
-const secondsText = (ms: number) => `${(ms / SECOND_MS).toFixed(1).replace('.', ',')} s`
+/** "1,8 s", "3 s". */
+const secondsText = (ms: number) => `${String(ms / SECOND_MS).replace('.', ',')} s`
+
+/** A share without a sign: the words beside it already say discount or more. */
+const shareText = (share: number) => percentText(share * PERCENT).replace('+', '')
 
 /** Tia Lurdinha's better price against what she pays everyone, as the shop's tag counts it. */
-const saleGain = (ratio: number) => percentText((ratio / STALL_PRICE_RATIO - 1) * PERCENT)
+const saleGain = (ratio: number) => shareText(ratio / STALL_PRICE_RATIO - 1)
 
 const action = (id: keyof typeof REPUTATION_WORDS.actions): PointsLine => ({
   icon: REPUTATION_ICONS.actions[id],
@@ -64,13 +68,14 @@ export function reputationDetails(doc: PlayerDoc, now: EpochMs): Record<Reputati
     icon: REPUTATION_ICONS.bonuses[id],
     words: REPUTATION_WORDS.bonuses[id],
     now: value,
+    limit: id === 'theft' ? REPUTATION_WORDS.least : REPUTATION_WORDS.most,
     most,
   })
   return {
     bad: {
       share: malandroShare(doc, now),
       bonuses: [
-        bonus('theft', secondsText(theftMsOf(doc, now)), secondsText(Math.min(theftFastestMs, THEFT.takeMs))),
+        bonus('theft', secondsText(theftMsOf(doc, now)), secondsText(theftFastestMs)),
         bonus('sale', saleGain(stallRatioOf(doc, now)), saleGain(STALL_PRICE_RATIO + stallRatio)),
       ],
       actions: [action('forestFelled'), action('theft')],
@@ -78,16 +83,18 @@ export function reputationDetails(doc: PlayerDoc, now: EpochMs): Record<Reputati
     good: {
       share: good,
       bonuses: [
-        bonus('shop', percentText(-shopDiscount * good * PERCENT), percentText(-shopDiscount * PERCENT)),
-        bonus('orders', percentText(orderBonus * good * PERCENT), percentText(orderBonus * PERCENT)),
+        bonus('shop', shareText(shopDiscount * good), shareText(shopDiscount)),
+        bonus('orders', shareText(orderBonus * good), shareText(orderBonus)),
       ],
       actions: [action('gift'), action('forestPlanted'), action('buildHelp'), action('villageOrder')],
     },
   }
 }
 
-/** What the next midnight does to the score: always towards zero. */
-export function nightlyDrift(doc: PlayerDoc, now: EpochMs): string {
+/** The score before and after the next midnight ("+60 → +56"); empty at zero, where it stays. */
+export function tonight(doc: PlayerDoc, now: EpochMs): string {
   const score = reputationOf(doc, now)
-  return signed(-Math.sign(score) * dailyDrift(Math.abs(score)) || 0)
+  if (score === 0) return ''
+  const after = score - Math.sign(score) * dailyDrift(Math.abs(score))
+  return REPUTATION_WORDS.tonight(signed(score), signed(after))
 }

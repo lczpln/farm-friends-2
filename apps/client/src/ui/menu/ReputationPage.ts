@@ -9,7 +9,7 @@ import { prefersReducedMotion } from '../kit/feel'
 import { addScreenText } from '../paperSlice'
 import { ReputationBar } from './ReputationBar'
 import { ReputationCard } from './ReputationCard'
-import { nightlyDrift, reputationDetails } from './reputationDetails'
+import { reputationDetails, tonight } from './reputationDetails'
 
 const { bar: BAR, card: CARD, night: NIGHT, feel: FEEL } = REPUTATION_PAGE
 
@@ -23,7 +23,7 @@ export class ReputationPage {
   private readonly good: ReputationCard
   private readonly moon: Phaser.GameObjects.Image
   private readonly nightWords: Phaser.GameObjects.BitmapText
-  private readonly nightPoints: Phaser.GameObjects.BitmapText
+  private readonly nightScore: Phaser.GameObjects.BitmapText
   /** The opening: how far under its place the bar still is, and how far in each card came (0 to 1). */
   private readonly motion = { barDrop: 0, bad: 1, good: 1 }
 
@@ -41,7 +41,7 @@ export class ReputationPage {
     this.nightWords = addScreenText(scene, NAME_FONT_KEY, REPUTATION_WORDS.night)
       .setLineSpacing(REPUTATION_PAGE.wordsSpacing)
       .setDepth(depth)
-    this.nightPoints = addScreenText(scene, LABEL_FONT_KEY).setDepth(depth)
+    this.nightScore = addScreenText(scene, LABEL_FONT_KEY).setDepth(depth)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.tweens.killTweensOf(this.motion))
   }
 
@@ -50,9 +50,9 @@ export class ReputationPage {
     const score = reputationOf(doc, now)
     const { bad, good } = reputationDetails(doc, now)
     this.bar.show(score)
-    this.bad.show(bad, score <= 0)
-    this.good.show(good, score >= 0)
-    this.nightPoints.setText(score === 0 ? '' : nightlyDrift(doc, now))
+    this.bad.show(bad, score < 0)
+    this.good.show(good, score > 0)
+    this.nightScore.setText(tonight(doc, now))
   }
 
   /** The bar comes up from `barDrop` px lower, where the Profile has it; the cards follow and their bars fill. */
@@ -82,7 +82,7 @@ export class ReputationPage {
     this.bar.setVisible(visible)
     this.bad.setVisible(visible)
     this.good.setVisible(visible)
-    for (const part of [this.moon, this.nightWords, this.nightPoints]) part.setVisible(visible)
+    for (const part of this.nightParts) part.setVisible(visible && this.nightScore.text !== '')
   }
 
   layout(left: number, top: number, alpha: number): void {
@@ -95,12 +95,16 @@ export class ReputationPage {
     side(this.good, left + this.width - CARD.width, motion.good)
     const middle = cardTop + CARD.height + NIGHT.gap + NIGHT.height / 2
     const foot = alpha * Math.min(1, motion.good)
-    this.moon.setPosition(left + this.moon.width / 2, middle).setAlpha(foot)
-    this.nightWords
-      .setPosition(left + this.moon.width + NIGHT.gap, Math.round(middle - this.nightWords.height / 2))
-      .setAlpha(foot)
-    this.nightPoints
-      .setPosition(left + this.width - CARD.pad - this.nightPoints.width, middle - this.nightPoints.height / 2)
-      .setAlpha(foot)
+    this.moon.setPosition(left + this.moon.width / 2, middle)
+    this.nightWords.setPosition(
+      left + this.moon.width + NIGHT.gap,
+      Math.round(middle - this.nightWords.height / 2),
+    )
+    this.nightScore.setPosition(left + this.width - this.nightScore.width, middle - this.nightScore.height / 2)
+    for (const part of this.nightParts) part.setAlpha(foot)
+  }
+
+  private get nightParts() {
+    return [this.moon, this.nightWords, this.nightScore]
   }
 }

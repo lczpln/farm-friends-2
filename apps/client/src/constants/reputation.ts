@@ -85,7 +85,7 @@ export const PERK_TAG = {
 
 /** Icons of the details page, all of them already in the game. */
 export const REPUTATION_ICONS = {
-  bonuses: { theft: 'mao-pegar', sale: 'moeda', shop: 'saco', orders: 'carta' },
+  bonuses: { theft: 'relogio', sale: 'moeda', shop: 'saco', orders: 'carta' },
   actions: {
     theft: 'mao-pegar',
     forestFelled: 'machado',
@@ -108,13 +108,18 @@ export const REPUTATION_WORDS = {
   actions: {
     theft: 'ROUBAR DE\nUM AMIGO',
     forestFelled: 'CORTAR\nNO MORRO',
-    gift: 'PRESENTE\nPOR AMIGO',
+    gift: 'PRESENTEAR\nCADA AMIGO',
     forestPlanted: 'PLANTAR\nNO MORRO',
     buildHelp: 'AJUDAR EM\nUMA OBRA',
     villageOrder: 'ENTREGAR\nENCOMENDA',
   },
-  theftNote: 'NÃO CONTA SE O\nDONO RECUPERAR',
-  night: 'TODA NOITE VOLTA UM\nPOUCO PARA O ZERO',
+  /** Before the most a side can give: a bigger share, or a shorter time. */
+  most: 'MÁX',
+  least: 'MÍN',
+  theftNote: 'NÃO CONTA SE\nO DONO\nRECUPERAR',
+  night: 'TODA NOITE VOLTA\nUM POUCO AO ZERO',
+  /** The score now and after midnight. */
+  tonight: (from: string, to: string) => `${from} → ${to}`,
 } as const
 
 /**
@@ -149,20 +154,21 @@ export const REPUTATION_PAGE = {
     step: atDensity(31.5),
     icon: atDensity(16),
     wordsX: atDensity(18),
-    /** The bar under the icon: what the player has at its left, the most at its right end. */
+    /** The bar under the icon with what the player has on it; past its end, on the paper, the most there is. */
     barTop: atDensity(17),
+    barWidth: atDensity(33),
     barHeight: atDensity(11),
-    textPad: atDensity(2.5),
-    mostAlpha: 0.7,
+    mostGap: atDensity(2.5),
   },
   /** A thin rule between what a side gives and what leads to it. */
   rule: { y: atDensity(78.5), colour: 0xa8845c },
   action: { top: atDensity(81), step: atDensity(17), icon: atDensity(13), wordsX: atDensity(14.5) },
   /** Rows of the small capitals stand closer than their line. */
   wordsSpacing: -6,
-  noteTop: atDensity(119),
-  noteAlpha: 0.75,
+  /** Under "Roubar de um amigo", in line with its words. */
+  noteTop: atDensity(115),
+  noteAlpha: 0.8,
   night: { height: atDensity(16), gap: atDensity(2) },
-  ink: { bad: 0x8a3f0c, good: 0x2f5a1c },
+  ink: { bad: 0x7a2410, good: 0x2f5a1c },
   feel: { barMs: 240, cardRise: atDensity(8), cardMs: 200, cardDelayMs: 60, fillDelayMs: 180, fillMs: 420 },
 } as const
