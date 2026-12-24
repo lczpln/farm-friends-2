@@ -168,9 +168,12 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
   await visitor.mouse.click(lockedWater.x, lockedWater.y)
   expect(await api(visitor, () => window.__ff2!.isWalking())).toBe(false)
 
-  // Standing near, both open the microphone and hear each other (#647): the voice goes straight between the two pages.
-  await Promise.all([tapMic(owner, true), tapMic(visitor, true)])
-  await Promise.all([voiceMarkIs(owner, `Visita${tag}`, 'speaking'), voiceMarkIs(visitor, `Dona${tag}`, 'speaking')])
+  // The owner hears the visitor speak without touching a microphone (#696); then both speak and hear each other (#647):
+  // the voice goes straight between the two pages.
+  await tapMic(visitor, true)
+  await voiceMarkIs(owner, `Visita${tag}`, 'speaking')
+  await tapMic(owner, true)
+  await voiceMarkIs(visitor, `Dona${tag}`, 'speaking')
   // A tap on the friend's name silences them for the visitor alone.
   const ownerName = (await api(visitor, () => window.__ff2!.voice()))!.names[0]!
   await tapPoint(visitor, ownerName)

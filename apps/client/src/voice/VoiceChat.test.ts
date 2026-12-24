@@ -75,7 +75,7 @@ function fakeRoom() {
 /** Lets the setup steps waiting on promises run. */
 const settle = () => vi.advanceTimersByTimeAsync(0)
 
-function setup() {
+function setup(kept = { on: true }) {
   const connections: FakeConnection[] = []
   const track = { stop: vi.fn(), onended: null as (() => void) | null }
   const stream = { getAudioTracks: () => [track], getTracks: () => [track] } as unknown as MediaStream
@@ -90,6 +90,7 @@ function setup() {
       return connection as unknown as RTCPeerConnection
     },
     speaker: () => speaker as unknown as VoiceSpeaker,
+    kept,
   })
   return { voice, connections, track, stream, getUserMedia, speaker, setCapturing }
 }
@@ -100,15 +101,17 @@ describe('VoiceChat', () => {
   beforeEach(() => void vi.useFakeTimers())
   afterEach(() => void vi.useRealTimers())
 
-  it('starts off; the first tap opens the microphone, turns voice on and the paired player hears it', async () => {
-    const { voice, connections, track } = setup()
+  it('listens from the start without asking for the microphone; a tap opens it and the paired player hears it', async () => {
+    const { voice, connections, track, getUserMedia } = setup()
     const { room, send, tell } = fakeRoom()
     voice.enter(room)
-    expect(send).not.toHaveBeenCalled()
-
-    expect(await voice.openMic()).toBe('open')
     expect(send).toHaveBeenLastCalledWith(VOICE_MSG.set, { on: true })
     tell(VOICE_MSG.paired, PAIRED)
+    await settle()
+    expect(connections[0]!.saying).toBeNull()
+    expect(getUserMedia).not.toHaveBeenCalled()
+
+    expect(await voice.openMic()).toBe('open')
     await vi.advanceTimersByTimeAsync(VOICE_SIGNAL_EVERY_MS)
     expect(connections[0]!.saying).toBe(track)
     expect(send).toHaveBeenLastCalledWith(VOICE_MSG.signal, { pair: 'x', description: { type: 'offer', sdp: 'offer' } })
@@ -118,7 +121,6 @@ describe('VoiceChat', () => {
     const { voice, connections, track } = setup()
     const { room, send, tell } = fakeRoom()
     voice.enter(room)
-    voice.setOn(true)
     tell(VOICE_MSG.paired, { ...PAIRED, offers: false })
     tell(VOICE_MSG.signal, { pair: 'x', description: { type: 'offer', sdp: 'theirs' } })
     await vi.advanceTimersByTimeAsync(VOICE_SIGNAL_EVERY_MS)
@@ -177,15 +179,34 @@ describe('VoiceChat', () => {
     allow(stream)
     expect(await outcome).toBe('cancelled')
     expect(track.stop).toHaveBeenCalled()
-    expect(voice.isMicOpen || voice.isOn).toBe(false)
+    expect(voice.isMicOpen).toBe(false)
   })
 
-  it('a refused microphone leaves voice off', async () => {
+  it('turned off, it stays off the next time the game opens, until a tap on the microphone', async () => {
+    const kept = { on: true }
+    const first = setup(kept)
+    const { room, send, tell } = fakeRoom()
+    first.voice.enter(room)
+    tell(VOICE_MSG.paired, PAIRED)
+    first.voice.setOn(false)
+    expect(first.connections[0]!.close).toHaveBeenCalled()
+    expect(send).toHaveBeenLastCalledWith(VOICE_MSG.set, { on: false })
+
+    const { voice } = setup(kept)
+    const next = fakeRoom()
+    voice.enter(next.room)
+    expect(next.send).not.toHaveBeenCalled()
+    await voice.openMic()
+    expect(next.send).toHaveBeenLastCalledWith(VOICE_MSG.set, { on: true })
+    expect(kept.on).toBe(true)
+  })
+
+  it('a refused microphone leaves the player listening', async () => {
     const { voice, getUserMedia, setCapturing } = setup()
     getUserMedia.mockImplementationOnce(() => Promise.reject(new Error('NotAllowedError')))
     voice.enter(fakeRoom().room)
     expect(await voice.openMic()).toBe('denied')
-    expect(voice.isOn).toBe(false)
+    expect(voice.isOn).toBe(true)
     expect(setCapturing).toHaveBeenLastCalledWith(false)
   })
 
@@ -194,7 +215,6 @@ describe('VoiceChat', () => {
     const { room, tell } = fakeRoom()
     voice.onFailed = vi.fn()
     voice.enter(room)
-    voice.setOn(true)
     tell(VOICE_MSG.paired, PAIRED)
     connections[0]!.become('failed')
     await settle()
@@ -208,7 +228,6 @@ describe('VoiceChat', () => {
     const { voice, connections, speaker } = setup()
     const { room, tell } = fakeRoom()
     voice.enter(room)
-    voice.setOn(true)
     tell(VOICE_MSG.paired, PAIRED)
     connections[0]!.ontrack!({ track: {} })
     const speaking = vi.fn()

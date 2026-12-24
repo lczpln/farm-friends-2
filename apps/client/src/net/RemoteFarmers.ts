@@ -63,6 +63,8 @@ export class RemoteFigure {
   /** The microphone on the chip, made when voice first turns on. */
   private mic: Phaser.GameObjects.Image | undefined
   private voiceMark: VoiceMark = 'off'
+  /** The chip mutes on a tap: only of who has spoken here or is muted, so a silent name never hides what is behind it. */
+  private takesTaps = false
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -193,13 +195,15 @@ export class RemoteFigure {
 
   /**
    * Shows on the name chip whether this player speaks or is muted. While voice is on the chip keeps the microphone's
-   * place, so nothing jumps as they speak, and takes taps.
+   * place, so nothing jumps as they speak; it takes taps from the first time they speak.
    */
   setVoiceMark(mark: VoiceMark, onTap: () => void): void {
     if (mark === this.voiceMark) return
     const roomChanged = (mark === 'off') !== (this.voiceMark === 'off')
     this.voiceMark = mark
-    if (roomChanged) this.fitChip(onTap)
+    if (roomChanged) this.chip.setSize(this.name.width + NAME_CHIP.padX * 2 + this.micRoom, this.chip.height)
+    if (mark === 'off') this.ignoreTaps()
+    else if (mark !== 'quiet' && !this.takesTaps) this.takeTaps(onTap)
     if (!this.mic) {
       ensurePixelTexture(this.scene, CHIP_SPEAKING)
       ensurePixelTexture(this.scene, CHIP_MUTED)
@@ -215,10 +219,13 @@ export class RemoteFigure {
     return this.voiceMark
   }
 
-  private fitChip(onTap: () => void): void {
-    this.chip.setSize(this.name.width + NAME_CHIP.padX * 2 + this.micRoom, this.chip.height)
+  private ignoreTaps(): void {
+    this.takesTaps = false
     this.chip.off('pointerup').disableInteractive()
-    if (this.voiceMark === 'off') return
+  }
+
+  private takeTaps(onTap: () => void): void {
+    this.takesTaps = true
     const pad = CHIP_MIC.touchPad
     this.chip
       .setInteractive(
@@ -232,7 +239,7 @@ export class RemoteFigure {
 
   /** Whether a game object is this figure's name chip while it takes taps. */
   ownsName(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.voiceMark !== 'off' && gameObject === this.chip
+    return this.takesTaps && gameObject === this.chip
   }
 
   strike() {

@@ -22,6 +22,11 @@ describe('sound settings', () => {
     expect(withLevel(DEFAULT_SOUND_SETTINGS, 'effects', 1.6).levels.effects).toBe(2)
   })
 
+  it('keeps voice on for settings saved before it had a switch, and off once turned off', () => {
+    expect(readSoundSettings('{"on":true,"levels":{"voice":2}}')).toMatchObject({ voiceOn: true, levels: { voice: 2 } })
+    expect(readSoundSettings(JSON.stringify({ ...DEFAULT_SOUND_SETTINGS, voiceOn: false })).voiceOn).toBe(false)
+  })
+
   it('reads saved settings back and falls back to the defaults on anything broken', () => {
     const saved = withLevel({ ...DEFAULT_SOUND_SETTINGS, on: false }, 'ambience', 1)
     expect(readSoundSettings(JSON.stringify(saved))).toEqual(saved)
