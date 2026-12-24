@@ -140,6 +140,17 @@ export class Paperdoll {
     if (this.sprite.frame.name !== frame.textureFrame) this.sprite.setFrame(frame.textureFrame)
   }
 
+  /** Goes on from the very moment `other`'s cycle is at (two dolls that show one character while its look changes). */
+  keepStepWith(other: Paperdoll): void {
+    const from = other.sprite.anims
+    const to = this.sprite.anims
+    const frame = to.currentAnim?.frames[(from.currentFrame?.index ?? 0) - FIRST_ANIMATION_FRAME_INDEX]
+    if (!frame) return
+    to.setCurrentFrame(frame)
+    to.accumulator = from.accumulator
+    to.nextTick = from.nextTick
+  }
+
   /** Plays a cycle once from its first frame (a work action), even if it is the one playing. */
   playOnce(cycle: CharacterCycle, facing: Facing): void {
     const tag = cycleTag(cycle, facing)
