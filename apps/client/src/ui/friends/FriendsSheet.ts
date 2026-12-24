@@ -45,7 +45,7 @@ export interface FriendsSheetAnchor {
  * one folds away. Its notices hang just under it.
  *
  * A friend's line (#166) shows their head, their farm, a green dot while they play (the list asks again every
- * FRIENDS_REFRESH_MS while open), a gift button and a small X that ends the friendship once a paper asked.
+ * FRIENDS_REFRESH_MS while open), a gift button and a trash can that ends the friendship once a paper asked.
  */
 export class FriendsSheet {
   private readonly sheet: WoodSheet
@@ -263,7 +263,7 @@ export class FriendsSheet {
     this.onGift(name)
   }
 
-  /** The X on a friend's line: a paper over the sheet asks first. */
+  /** The trash can on a friend's line: a paper over the sheet asks first. */
   private askUnfriend(name: string): void {
     if (this.busy || !this.isSettled) return
     this.play(SOUND.tap)

@@ -87,11 +87,8 @@ export const FRIENDS_SHEET = {
   window: atDensity(12 + 3 * 27),
   /** Between the title and the back button, an icon and its name, a name and its buttons. */
   gap: atDensity(3),
-  /**
-   * Unfriend's X on a friend's line: quieter than the wood buttons, well clear of the gift (critic). Its touch is
-   * line-high, from the middle of that gap to the paper's edge, and its ink ends on the paper's right margin.
-   */
-  unfriend: { width: atDensity(6), gap: atDensity(8), alpha: 0.7 },
+  /** Between the gift and unfriend. */
+  unfriendGap: atDensity(4),
   /** Pedir while the list is full (a tap still says why). */
   fullAlpha: 0.45,
   /** Faded ink: a sent request waiting, the empty list's hint, a friend's Nível. */
@@ -102,24 +99,33 @@ export const FRIENDS_SHEET = {
   noticeBelow: atDensity(4),
 } as const
 
-/** The X that ends a friendship, in ink on the paper: one char per screen px (the 'fechar' icon is white, for wood). */
-export const UNFRIEND_MARK = {
-  key: 'desfazer-amizade',
-  rows: [
-    'xx........xx',
-    'xxx......xxx',
-    '.xxx....xxx.',
-    '..xxx..xxx..',
-    '...xxxxxx...',
-    '....xxxx....',
-    '....xxxx....',
-    '...xxxxxx...',
-    '..xxx..xxx..',
-    '.xxx....xxx.',
-    'xxx......xxx',
-    'xx........xx',
-  ],
-  colours: { x: PAPER_INK },
+/** Unfriend on a friend's line: a white trash can on a red disc at the friends icon's lower right (Lucas 2026-12-23). */
+export const UNFRIEND_BADGE = {
+  pip: {
+    key: 'desfazer-amizade',
+    size: atDensity(9),
+    rimWidth: atDensity(0.5),
+    colours: REQUEST_RED,
+    glyph: {
+      rows: [
+        '...xx...',
+        'xxxxxxxx',
+        '........',
+        '.xxxxxx.',
+        '.x.xx.x.',
+        '.x.xx.x.',
+        '.x.xx.x.',
+        '.x.xx.x.',
+        '.xxxxxx.',
+      ],
+      colour: 0xffffff,
+    },
+    bounce: { scale: 1.2, ms: 160 },
+    offsetX: atDensity(5.5),
+    offsetY: atDensity(4),
+  },
+  /** The touch reaches this far past the icon, to the middle of the gap and to the paper's edge; it is line-high. */
+  touch: { left: atDensity(2), right: atDensity(8) },
 } as const
 
 /** The question before a friendship ends, a paper over the sheet. */
