@@ -154,20 +154,24 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
 
   // The visitor cannot tend the owner's crops: the friend's own plot (the radish the owner planted, still dry) shows its
   // one bubble locked, from the room's view of it and not the visitor's own doc (#439); the same scene restarted from
-  // the visitor's own farm, so nothing of that farm's plots may survive in it.
+  // the visitor's own farm, so nothing of that farm's plots may survive in it. The sky is real: when an hour of rain
+  // wets the radish on the way here, its plot takes no water and offers the walk alone.
   await walkTo(visitor, 16.5, 19.5)
   await readyAfterWalk(visitor)
   await tapTile(visitor, 19.5, 18.5)
   await bubbleOf(visitor, 'walk')
   const options = await api(visitor, () => window.__ff2!.bubbleOptions())
+  const rainedOn = (await api(owner, () => window.__ff2!.tile(19, 18)))!.wet
   expect(options.map((option) => [option.action, option.locked ?? false])).toEqual([
     ['walk', false],
-    ['water', true],
+    ...(rainedOn ? [] : [['water', true]]),
   ])
-  // A locked bubble answers softly: nothing opens, and the farmer stays.
-  const lockedWater = await bubbleOf(visitor, 'water')
-  await visitor.mouse.click(lockedWater.x, lockedWater.y)
-  expect(await api(visitor, () => window.__ff2!.isWalking())).toBe(false)
+  if (!rainedOn) {
+    // A locked bubble answers softly: nothing opens, and the farmer stays.
+    const lockedWater = await bubbleOf(visitor, 'water')
+    await visitor.mouse.click(lockedWater.x, lockedWater.y)
+    expect(await api(visitor, () => window.__ff2!.isWalking())).toBe(false)
+  }
 
   // The owner hears the visitor speak without touching a microphone (#696); then both speak and hear each other (#647):
   // the voice goes straight between the two pages.
