@@ -38,6 +38,8 @@ const VOICE_GROUP: SoundGroup = 'voice'
 
 /** "Sair da conta", as wide as the paper (screen px). */
 const LOGOUT_HEIGHT = 36
+/** A child page's top row: the back arrow and the title. */
+const PAGE_TOP_HEIGHT = 36
 
 /** Where the menu hangs: under the HUD medal's middle (its strap), its top left clear of the clock. */
 export interface MenuAnchor {
@@ -129,7 +131,8 @@ export class GameMenu {
     )
     this.back = new WoodButton(scene, FRIENDS_ICON.back, UI_DEPTH + MENU_LAYER.close, () => this.visit('profile'))
     this.title = addScreenText(scene, LABEL_FONT_KEY).setDepth(UI_DEPTH + MENU_LAYER.content)
-    this.list = new ProfileList(scene, width)
+    const paperRoom = this.sheet.frame.height - 2 * (MENU.border + MENU.padding)
+    this.list = new ProfileList(scene, width, paperRoom - PAGE_TOP_HEIGHT - MENU.divider.gap)
     this.logout = new RedButton(
       scene,
       'Sair da conta',
@@ -353,9 +356,10 @@ export class GameMenu {
       }
       return
     }
-    this.back.setCentre(left + this.back.size / 2, top + 18, alpha)
-    this.title.setPosition(left + this.back.size + 14, top + 18 - this.title.height / 2).setAlpha(alpha)
-    top += 36
+    const topMiddle = top + PAGE_TOP_HEIGHT / 2
+    this.back.setCentre(left + this.back.size / 2, topMiddle, alpha)
+    this.title.setPosition(left + this.back.size + 14, topMiddle - this.title.height / 2).setAlpha(alpha)
+    top += PAGE_TOP_HEIGHT
 
     const dividerY = top + Math.round(MENU.divider.gap / 2)
     this.divider

@@ -215,9 +215,10 @@ export const weatherFrameScene = (twoLines: number) => `hud-tempo-${twoLines}`
 export const weatherPaperScene = (twoLines: number) => `hud-tempo-papel-${twoLines}`
 
 /**
- * The friends sheet (#165, Lucas 2026-12-16): the Nível menu slides to it from its Amigos row. As wide as the menu; a
- * top row with the back arrow and the title, the name field and its Pedir plank, then a list window of lines
- * (section headings and people) that scrolls by drag. Sizes in density-1 art px.
+ * The friends sheet (#165, Lucas 2026-12-16): the Nível menu slides to it from its Amigos row, and it is the same size:
+ * every page of the menu is the menu's own wood and paper (CARPENTRY_SCENE, Lucas 2026-12-24). A top row with the back
+ * arrow and the title, the name field and its Pedir plank, then a list window of lines (section headings and people)
+ * that takes the rest of the paper and scrolls by drag. Sizes in density-1 art px.
  */
 export const FRIENDS_SHEET_ART = {
   border: 3,
@@ -235,54 +236,22 @@ export const FRIENDS_SHEET_ART = {
   heading: 20,
   line: 18,
   friendLine: 27,
-  /**
-   * The list window: this many whole friends under a heading, then most of one more, so the list reads as one that
-   * scrolls (Lucas 2026-12-23). The list goes under the wood: only the paper's edge (`listFoot`) is left below it, and
-   * with the wood that covers all the next friend draws past the window (its last `lineFoot` is empty).
-   */
-  friends: 3,
-  peek: 22,
-  listFoot: 1,
-  lineFoot: 1,
 } as const
 
-/** The friends sheet's list window, in density-1 art px. */
+/** The friends sheet's list window: what the paper has left under the day's gift meter, in density-1 art px. */
 export function friendsListHeight(): number {
-  const { heading, friends, friendLine, peek } = FRIENDS_SHEET_ART
-  return heading + friends * friendLine + peek
+  const a = FRIENDS_SHEET_ART
+  const above = a.top + a.topGap + a.field.h + a.askGap + a.askButton.h + a.quota.gapAbove + a.quota.height
+  return carpentryPaperSize().h - a.padding * 2 - above
 }
 
-/** The friends sheet's paper, its name slot and its Pedir button, in density-1 art px. */
-export function friendsSheetSizes(): {
-  paper: { w: number; h: number }
-  field: { w: number; h: number }
-  askButton: { w: number; h: number }
-} {
+/** The friends sheet's name slot and its Pedir button, in density-1 art px. */
+export function friendsSheetSizes(): { field: { w: number; h: number }; askButton: { w: number; h: number } } {
   const a = FRIENDS_SHEET_ART
-  const w = menuPaperSize().w
-  return {
-    paper: {
-      w,
-      h:
-        a.padding +
-        a.top +
-        a.topGap +
-        a.field.h +
-        a.askGap +
-        a.askButton.h +
-        a.quota.gapAbove +
-        a.quota.height +
-        friendsListHeight() +
-        a.listFoot,
-    },
-    field: { w: w - a.padding * 2, h: a.field.h },
-    askButton: a.askButton,
-  }
+  return { field: { w: carpentryPaperSize().w - a.padding * 2, h: a.field.h }, askButton: a.askButton }
 }
 
 export const FRIENDS_SCENE = {
-  frame: 'hud-amigos',
-  paper: 'hud-amigos-papel',
   field: 'hud-amigos-campo',
   askButton: 'hud-amigos-pedir',
 } as const
