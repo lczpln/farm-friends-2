@@ -10,6 +10,7 @@ import {
   parsePlayerCommand,
   POSITION_SLACK_TILES,
   RIVER_MSG,
+  RIVER_POINT,
   RIVER_SPAWN,
   RIVER_SPOT,
   TRAVEL_MSG,
@@ -27,11 +28,12 @@ import {
 import type { FarmRoomDeps } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
 import { MapRoom, type Place, type SeatClient } from './MapRoom'
+import { SKY_CHECK_MS, SkyFeed } from './skyFeed'
 import { answerTravel } from './travel'
 import { applyMove, isRecord } from './walking'
 import { openRoomVoice } from '../voice/roomVoice'
 
-type RiverRoomDeps = Pick<FarmRoomDeps, 'store' | 'maps' | 'now' | 'random' | 'notices'>
+type RiverRoomDeps = Pick<FarmRoomDeps, 'store' | 'maps' | 'now' | 'random' | 'notices' | 'weather'>
 const RiverRoomState = schema({ farmers: t.map(FarmerState) }, 'RiverRoom')
 
 /**
@@ -43,8 +45,12 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
   protected abstract override readonly deps: RiverRoomDeps
   override maxClients = PLAYER_GROUP_MAX
   override state = new RiverRoomState()
+  /** The sky over the river, told to everyone on it. */
+  private sky!: SkyFeed
 
   override onCreate(): void {
+    this.sky = new SkyFeed(this.deps.weather, RIVER_POINT)
+    this.clock.setInterval(() => this.sky.tick((type, message) => this.broadcast(type, message)), SKY_CHECK_MS)
     this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(FARM_MSG.command, (client, message) => this.onCommand(client, message))
@@ -63,6 +69,12 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
 
   protected override entranceOf(): Vec2 {
     return this.deps.maps.river.spawns.get(RIVER_SPAWN.fromFarm)!
+  }
+
+  /** The sky comes with the doc. */
+  protected override sendDoc(client: SeatClient, doc: PlayerDoc): void {
+    super.sendDoc(client, doc)
+    this.sky.join(client)
   }
 
   private onMove(client: SeatClient, message: unknown): void {
@@ -87,8 +99,9 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     seat.lastSeq = message.seq
     const placeRefusal = checkPlace(this.deps.maps.river, farmer, parsed, POSITION_SLACK_TILES)
     if (placeRefusal) return this.refuse(client, doc, message.seq, placeRefusal)
-    // No sky is read over the river yet: a cast here never gets the rain's sooner bite.
-    const command: VisitorCommand = parsed.type === FARM_COMMAND.cast ? { ...parsed, rain: false } : parsed
+    // The sky over the water is the server's to read (#305): a cast in the rain gets a bite sooner.
+    const command: VisitorCommand =
+      parsed.type === FARM_COMMAND.cast ? { ...parsed, rain: this.sky.isRaining() } : parsed
     const state = { doc, ground: this.deps.maps.riverGround.clone(), spot: RIVER_SPOT }
     const { outcome, applied } = executeFarmCommand(state, command, this.deps.now(), message.seq, this.deps.random)
     if (outcome.refusal) return this.refuse(client, doc, message.seq, outcome.refusal)

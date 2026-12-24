@@ -9,6 +9,7 @@ import {
   MORRO_NATURE,
   MORRO_RECT,
   OTHER_NATURE,
+  RIVER_CELL,
   STREAM_BEND_DX,
   STREAM_BEND_MID_DY,
   STREAM_BEND_RATE,
@@ -116,3 +117,6 @@ export function cellCentre(cell: { x: number; y: number }): WorldPoint {
 
 /** The village's point: the centre of the middle village cell. */
 export const VILLAGE_POINT: WorldPoint = Object.freeze(cellCentre(VILLAGE_CELL))
+
+/** The Rio da estrada's point: the sky over the public river is read here, the same for everyone on it. */
+export const RIVER_POINT: WorldPoint = Object.freeze(cellCentre(RIVER_CELL))

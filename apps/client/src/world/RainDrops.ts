@@ -1,4 +1,4 @@
-import { vec2, worldToTile, type Ground } from '@ff2/shared'
+import { GROUND_TERRAIN, vec2, worldToTile, type Ground } from '@ff2/shared'
 import Phaser from 'phaser'
 import { EFFECT } from '../constants/effects'
 import { RAIN_DROPS, RAIN_LAYERS, RAIN_SPLASHES } from '../constants/weather'
@@ -152,12 +152,17 @@ export class RainDrops {
     sprite.setAlpha(layer.alpha * Math.min(1, drop.ageMs / RAIN_DROPS.fadeInMs))
   }
 
-  /** One landing in `perDrops` splashes on the ground, taking the pool in turn; past the map there is none to hit. */
+  /**
+   * One landing in `perDrops` splashes on the ground, taking the pool in turn; past the map there is none to hit. Not
+   * on water: it draws its own rings (PaintedWater) and keeps clear round a float, so a splash never looks like a bite.
+   */
   private splashAt(x: number, y: number): void {
     this.landed += 1
     if (this.landed % RAIN_SPLASHES.perDrops !== 0) return
     const { x: u, y: v } = worldToTile(x, y, this.landing)
-    if (!this.ground.contains(Math.floor(u), Math.floor(v))) return
+    const cellU = Math.floor(u)
+    const cellV = Math.floor(v)
+    if (!this.ground.contains(cellU, cellV) || this.ground.touches(cellU, cellV, GROUND_TERRAIN.water)) return
     const splash = this.splashes[this.nextSplash]
     if (!splash || splash.visible) return
     this.nextSplash = (this.nextSplash + 1) % this.splashes.length

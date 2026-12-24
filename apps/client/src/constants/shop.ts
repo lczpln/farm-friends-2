@@ -75,3 +75,6 @@ export const SHOP_TEXT = {
   plantLocked: (level: number) => `Plantio libera no nível ${level}`,
   missing: (n: string) => (n === '1' ? 'Falta 1 real' : `Faltam ${n} réis`),
 } as const
+
+/** A second press on the action plank this soon after the first is a double tap, not another trade (ms). */
+export const SHOP_REPEAT_GUARD_MS = 500
