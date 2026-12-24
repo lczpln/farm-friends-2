@@ -12,6 +12,7 @@ import { AUDIO_MANIFEST_KEY } from '../../constants/audio'
 import type { SoundManifest } from '../../audio/soundManifest'
 import type { AssetPack } from '../../entities/characterPack'
 import { entrySplash } from '../../ui/entrySplash'
+import { sendPageSplashBehind } from '../../ui/pageSplash'
 import { SCENE_KEY } from '../../constants/scenes'
 import { addText, retext } from '../../ui/entryText'
 import { LoadingScreen, STARTUP_ASSETS } from '../../ui/LoadingScreen'
@@ -55,7 +56,7 @@ export class TitleScene extends Phaser.Scene {
   preload(): void {
     entrySplash(this, ENTRY_DEPTH.backdrop)
     // Keep HTML over the canvas until Phaser has actually painted the same composition.
-    this.game.events.once(Phaser.Core.Events.POST_RENDER, () => document.getElementById('splash')?.remove())
+    this.game.events.once(Phaser.Core.Events.POST_RENDER, () => sendPageSplashBehind())
     this.loading = new LoadingScreen(this, {
       centreX: this.scale.width / 2,
       centreY: this.scale.height - LAYOUT.titlePromptFromBottom,

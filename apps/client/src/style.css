@@ -12,7 +12,7 @@ body {
   -webkit-touch-callout: none;
 }
 
-/* A landscape window shows the portrait game as a centred column. */
+/* A tablet lying down shows the portrait game as a centred column. */
 #game,
 #splash {
   position: fixed;
@@ -63,20 +63,33 @@ body {
   image-rendering: pixelated;
 }
 
-/* Keep this composition in step with TitleScene, including the game's portrait column. */
+/* Under the canvas once the game draws the same picture: a tablet lying down plays in a column, and this one fills its
+   sides (ui/pageSplash.ts). It fades with the picture on the canvas, and waits a moment in case the next scene shows it too. */
+#splash.behind {
+  z-index: 0;
+}
+#splash.gone {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 300ms 100ms,
+    visibility 0s 400ms;
+}
+
+/* Keep this composition in step with entrySplash.ts. */
 #splash img {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
 }
-#splash img:first-child {
-  width: min(100%, 56.25cqh);
+#splash .sunrise {
+  width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 50% 25%;
   background: #588bcc;
 }
-#splash img:last-child {
+#splash .sign {
   width: min(90%, 50.625cqh);
   top: 7%;
 }

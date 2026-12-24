@@ -156,12 +156,14 @@ it.skipIf(!hasCodec)('ships WebP even when the PNG is smaller', async () => {
 
 it.skipIf(!hasCodec)('embeds lossless offline controls and resolves the versioned WebP sunrise', () => {
   const sunrise = 'assets/atelier/cenas/pwa-amanhecer.webp'
+  const wideSunrise = 'assets/atelier/cenas/pwa-amanhecer-largo.webp'
   const { worker, download } = entryNotice(
     fileURLToPath(new URL('../public/', import.meta.url)),
-    { [sunrise]: 'abc' },
+    { [sunrise]: 'abc', [wideSunrise]: 'def' },
     true,
   )
   expect(worker).toContain(sunrise + '?v=abc')
+  expect(worker).toContain(wideSunrise + '?v=def')
   for (const output of [worker, download]) {
     expect(output).toContain('data:image/webp;base64,')
     expect(output).not.toContain('data:image/png')
