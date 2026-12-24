@@ -77,6 +77,196 @@
      }
     }
    }
+  },
+  "vermelho": {
+   "colors": {
+    "calca": "@fruta",
+    "calca-perna-l": "@fruta",
+    "calca-perna-r": "@fruta",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@fruta",
+      "brightness": -0.35
+     }
+    }
+   }
+  },
+  "laranja": {
+   "colors": {
+    "calca": "@laranja",
+    "calca-perna-l": "@laranja",
+    "calca-perna-r": "@laranja",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@laranja",
+      "brightness": -0.35
+     }
+    }
+   }
+  },
+  "amarelo": {
+   "colors": {
+    "calca": "@milho",
+    "calca-perna-l": "@milho",
+    "calca-perna-r": "@milho",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@milho",
+      "brightness": -0.35
+     }
+    }
+   }
+  },
+  "creme": {
+   "colors": {
+    "calca": "@algodao",
+    "calca-perna-l": "@algodao",
+    "calca-perna-r": "@algodao",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": -0.35
+     }
+    }
+   }
+  },
+  "branca": {
+   "colors": {
+    "calca": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.3
+     }
+    },
+    "calca-perna-l": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.3
+     }
+    },
+    "calca-perna-r": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.3
+     }
+    },
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": -0.05
+     }
+    }
+   }
+  },
+  "rosa": {
+   "colors": {
+    "calca": {
+     "material": "plain",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.32
+     }
+    },
+    "calca-perna-l": {
+     "material": "plain",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.32
+     }
+    },
+    "calca-perna-r": {
+     "material": "plain",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.32
+     }
+    },
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@rabanete",
+      "brightness": -0.03
+     }
+    }
+   }
+  },
+  "lilas": {
+   "colors": {
+    "calca": "@flor",
+    "calca-perna-l": "@flor",
+    "calca-perna-r": "@flor",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@flor",
+      "brightness": -0.35
+     }
+    }
+   }
+  },
+  "roxo": {
+   "colors": {
+    "calca": "@uva",
+    "calca-perna-l": "@uva",
+    "calca-perna-r": "@uva",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@uva",
+      "brightness": -0.35
+     }
+    }
+   }
+  },
+  "azul": {
+   "colors": {
+    "calca": "@ardosia",
+    "calca-perna-l": "@ardosia",
+    "calca-perna-r": "@ardosia",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@ardosia",
+      "brightness": -0.35
+     }
+    }
+   }
+  },
+  "verde": {
+   "colors": {
+    "calca": "@hera",
+    "calca-perna-l": "@hera",
+    "calca-perna-r": "@hera",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@hera",
+      "brightness": -0.35
+     }
+    }
+   }
+  },
+  "couro": {
+   "colors": {
+    "calca": "@madeira",
+    "calca-perna-l": "@madeira",
+    "calca-perna-r": "@madeira",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@madeira",
+      "brightness": -0.35
+     }
+    }
+   }
   }
  },
  "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer."

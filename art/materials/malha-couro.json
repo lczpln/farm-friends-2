@@ -1,0 +1,45 @@
+{
+ "id": "malha-couro",
+ "label": "Malha listrada couro",
+ "size": [
+  32,
+  32
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette"
+ ],
+ "defaults": {
+  "color": "@madeira",
+  "amplitude": 0.05
+ },
+ "ops": [],
+ "drawn": {
+  "legend": {
+   "r": "@algodao",
+   "w": "@madeira",
+   "d": "@madeira"
+  },
+  "rows": [
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "dddddddddddddddd",
+   "dddddddddddddddd",
+   "dddddddddddddddd",
+   "dddddddddddddddd",
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "dddddddddddddddd",
+   "dddddddddddddddd",
+   "dddddddddddddddd",
+   "dddddddddddddddd"
+  ],
+  "shade": "rdw",
+  "mix": 0
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "id": "malha-jeans",
+ "label": "Malha listrada azul-jeans",
+ "size": [
+  32,
+  32
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette"
+ ],
+ "defaults": {
+  "color": "@agua",
+  "amplitude": 0.05
+ },
+ "ops": [],
+ "drawn": {
+  "legend": {
+   "r": "@algodao",
+   "w": "@agua",
+   "d": "@agua"
+  },
+  "rows": [
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "dddddddddddddddd",
+   "dddddddddddddddd",
+   "dddddddddddddddd",
+   "dddddddddddddddd",
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "dddddddddddddddd",
+   "dddddddddddddddd",
+   "dddddddddddddddd",
+   "dddddddddddddddd"
+  ],
+  "shade": "rdw",
+  "mix": 0
+ }
+}

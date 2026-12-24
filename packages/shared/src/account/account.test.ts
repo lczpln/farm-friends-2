@@ -66,6 +66,13 @@ describe('character looks', () => {
     expect(isStarterLook(look)).toBe(true)
   })
 
+  it('accepts the lightest and darkest skin and a whole outfit of one colour', () => {
+    const wearing = ['cabelo-curto', 'camisa', 'calca', 'botas', 'bone'].map((item) =>
+      item === 'cabelo-curto' ? { item } : { item, variant: 'laranja' },
+    )
+    for (const tone of ['clara', 'retinta'] as const) expect(isStarterLook({ body: 'homem', tone, wearing })).toBe(true)
+  })
+
   it('refuses a missing slot, an unknown variant or an extra item', () => {
     const base = defaultStarterLook('homem')
     expect(isStarterLook({ ...base, wearing: base.wearing.filter((w) => w.item !== 'camisa') })).toBe(false)

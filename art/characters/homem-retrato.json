@@ -654,6 +654,20 @@
     "pele-braco": "@pele-escura",
     "cabeca": "@pele-escura"
    }
+  },
+  "clara": {
+   "colors": {
+    "pele": "@pele-clara",
+    "pele-braco": "@pele-clara",
+    "cabeca": "@pele-clara"
+   }
+  },
+  "retinta": {
+   "colors": {
+    "pele": "@pele-retinta",
+    "pele-braco": "@pele-retinta",
+    "cabeca": "@pele-retinta"
+   }
   }
  },
  "finish": {

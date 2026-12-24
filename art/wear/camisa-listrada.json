@@ -84,6 +84,86 @@
      }
     }
    }
+  },
+  "laranja": {
+   "colors": {
+    "camisa": {
+     "material": "malha-laranja",
+     "values": {
+      "color": "@laranja"
+     }
+    }
+   }
+  },
+  "branca": {
+   "colors": {
+    "camisa": {
+     "material": "malha-branca",
+     "values": {
+      "color": "@algodao"
+     }
+    }
+   }
+  },
+  "roxo": {
+   "colors": {
+    "camisa": {
+     "material": "malha-roxo",
+     "values": {
+      "color": "@uva"
+     }
+    }
+   }
+  },
+  "jeans": {
+   "colors": {
+    "camisa": {
+     "material": "malha-jeans",
+     "values": {
+      "color": "@agua"
+     }
+    }
+   }
+  },
+  "verde-escuro": {
+   "colors": {
+    "camisa": {
+     "material": "malha-verde-escuro",
+     "values": {
+      "color": "@pinho"
+     }
+    }
+   }
+  },
+  "caqui": {
+   "colors": {
+    "camisa": {
+     "material": "malha-caqui",
+     "values": {
+      "color": "@capacho"
+     }
+    }
+   }
+  },
+  "couro": {
+   "colors": {
+    "camisa": {
+     "material": "malha-couro",
+     "values": {
+      "color": "@madeira"
+     }
+    }
+   }
+  },
+  "marrom": {
+   "colors": {
+    "camisa": {
+     "material": "malha-marrom",
+     "values": {
+      "color": "@madeira-escura"
+     }
+    }
+   }
   }
  }
 }

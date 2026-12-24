@@ -210,7 +210,7 @@ test.describe('on a wide, short window (iPhone SE with the browser bars)', () =>
     await press(page, 'Calça')
     await press(page, 'Calça: Saia')
     await press(page, 'Botas')
-    await press(page, 'Botas: claras')
+    await press(page, 'Botas: couro')
     await press(page, 'Chapéu')
     await press(page, 'Chapéu: Sem')
     expect(await offscreen()).toEqual([])

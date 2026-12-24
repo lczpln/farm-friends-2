@@ -1,0 +1,45 @@
+{
+ "id": "malha-roxo",
+ "label": "Malha listrada roxa",
+ "size": [
+  32,
+  32
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette"
+ ],
+ "defaults": {
+  "color": "@uva",
+  "amplitude": 0.05
+ },
+ "ops": [],
+ "drawn": {
+  "legend": {
+   "r": "@algodao",
+   "w": "@uva",
+   "d": "@uva"
+  },
+  "rows": [
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "dddddddddddddddd",
+   "dddddddddddddddd",
+   "dddddddddddddddd",
+   "dddddddddddddddd",
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "dddddddddddddddd",
+   "dddddddddddddddd",
+   "dddddddddddddddd",
+   "dddddddddddddddd"
+  ],
+  "shade": "rdw",
+  "mix": 0
+ }
+}

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { CHARACTER_BODIES, CHARACTER_TONES, STARTER_WEAR } from '@ff2/shared'
+import { CHARACTER_BODIES, CHARACTER_TONES, STARTER_WEAR, variantOf } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { PORTRAIT_SHEET_SUFFIX } from '../constants/character'
 import { layerKeys, layersInfoKey, type CharacterLayersInfo } from './characterLook'
@@ -74,7 +74,7 @@ it('exports every starter option for both the creation portrait and the in-game 
   for (const body of CHARACTER_BODIES) {
     const wearing = STARTER_WEAR.flatMap((slot) =>
       slot.itemsByBody[body].flatMap((item) =>
-        slot.variants.map((variant) => (variant ? { item, variant } : { item })),
+        slot.colours.map((colour) => ({ item, variant: variantOf(item, colour) })),
       ),
     )
     for (const tone of [undefined, ...CHARACTER_TONES]) {

@@ -48,8 +48,11 @@ export const PICK_CELL = {
   keyPrefix: 'celula:',
 } as const
 
-/** Up to `most` items show as big cards; a bigger set is a grid of `columns` close-ups. */
-export const PICK_CARDS = { most: 4, width: atDensity(36), height: atDensity(78), gap: atDensity(4) } as const
+/**
+ * Up to `most` items show as big cards; a bigger set is a grid of `columns` close-ups. A full row of either is as wide,
+ * and a short one starts at the same left edge (Lucas 2026-12-24).
+ */
+export const PICK_CARDS = { most: 4, width: atDensity(33), height: atDensity(78), gap: atDensity(3.5) } as const
 export const PICK_GRID = { columns: 5, width: atDensity(26.5), height: atDensity(28), gap: atDensity(2.5) } as const
 
 /** Scrolling: a finger that moved this far drags the grid instead of picking; the bar beside the grid; the wheel's share. */
@@ -120,27 +123,26 @@ export const FACE_STEP = {
   hairFromFoot: atDensity(42),
   skinFromFoot: atDensity(22),
   hairSwatch: { width: atDensity(11.5), gap: atDensity(3) },
-  skinSwatch: { width: atDensity(24), gap: atDensity(5) },
+  skinSwatch: { width: atDensity(16.5), gap: atDensity(4) },
 } as const
-/** The face step's tabs, in order: the row each picks and the middle of its pictures. */
+/** The face step's tabs, in order: the row each picks, the middle of its pictures and whether they take the hair's colour. */
 export const FACE_TABS = [
-  { title: 'Cabelo', row: 'corte', focus: PICTURE_FOCUS.hair },
-  { title: 'Barba', row: 'barba', focus: PICTURE_FOCUS.beard },
-  { title: 'Óculos', row: 'oculos', focus: PICTURE_FOCUS.glasses },
-] as const satisfies readonly { title: string; row: DraftRow; focus: number }[]
+  { title: 'Cabelo', row: 'corte', focus: PICTURE_FOCUS.hair, hairColours: true },
+  { title: 'Barba', row: 'barba', focus: PICTURE_FOCUS.beard, hairColours: true },
+  { title: 'Óculos', row: 'oculos', focus: PICTURE_FOCUS.glasses, hairColours: false },
+] as const satisfies readonly { title: string; row: DraftRow; focus: number; hairColours: boolean }[]
 
-/** Step 3: a tab per place, its items, and its colours at the paper's foot. */
+/** Step 3: a tab per place, its items, and its colours in rows at the paper's foot, as wide as the items over them. */
 export const CLOTHES_STEP = {
-  gridTop: atDensity(10),
+  gridTop: atDensity(8),
   gridHeight: atDensity(81),
-  coloursFromFoot: atDensity(22),
-  /** Many colours are narrower than few. */
-  fewColours: 6,
-  wideSwatch: { width: atDensity(18), gap: atDensity(6) },
-  narrowSwatch: { width: atDensity(13.5), gap: atDensity(4) },
+  coloursFromFoot: atDensity(35),
+  swatch: { width: atDensity(15), gap: atDensity(3) },
+  coloursPerRow: 8,
+  rowGap: atDensity(4),
 } as const
 export const SWATCH_HEIGHT = atDensity(13)
-/** A swatch answers this far over and under itself, and half the gap to each side: a finger's size. */
+/** A swatch answers this far over and under itself (half the gap to another row), and half the gap to each side. */
 export const SWATCH_REACH = atDensity(3.5)
 
 export interface ClothesTab {
@@ -159,7 +161,7 @@ export const CLOTHES_TABS: readonly ClothesTab[] = [
   { title: 'Camisa', items: 'blusa', colours: 'camisa', focus: atDensity(31) },
   { title: 'Calça', items: 'parte-baixo', colours: 'calca', focus: atDensity(14) },
   { title: 'Botas', colours: 'botas', focus: atDensity(3.5), closeUpHeight: atDensity(15) },
-  { title: 'Chapéu', items: 'chapeu', focus: atDensity(53) },
+  { title: 'Chapéu', items: 'chapeu', colours: 'cor-chapeu', focus: atDensity(53) },
 ]
 /** What covers the clothes in a close-up: left out of those pictures. */
 export const HEAD_SLOTS: readonly WearSlot[] = ['cabelo', 'barba', 'oculos', 'chapeu']

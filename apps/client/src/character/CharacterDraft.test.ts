@@ -1,4 +1,4 @@
-import { BALD_STYLE, isStarterLook } from '@ff2/shared'
+import { BALD_STYLE, CLOTHES_COLOURS, isStarterLook, variantOf } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { CharacterDraft } from './CharacterDraft'
 
@@ -14,7 +14,7 @@ describe('CharacterDraft.randomize', () => {
     const draft = new CharacterDraft()
     draft.randomize(undefined, () => 0.999)
     draft.randomize(undefined, () => 0)
-    for (const option of draft.options()) expect(option.index).toBe(0)
+    for (const option of draft.options()) expect(option.index, option.id).toBe(0)
   })
 })
 
@@ -62,6 +62,38 @@ describe('CharacterDraft rows', () => {
 })
 
 describe('starter wardrobe', () => {
+  it('dresses every garment, boot and hat in any one colour, on both bodies', () => {
+    const draft = new CharacterDraft()
+    for (const body of [0, 1]) {
+      draft.pick('corpo', body)
+      for (const top of draft.option('blusa')!.choices.keys()) {
+        draft.pick('blusa', top)
+        for (const hat of draft.option('chapeu')!.choices.keys()) {
+          draft.pick('chapeu', hat)
+          for (const [index, colour] of CLOTHES_COLOURS.entries()) {
+            for (const row of ['camisa', 'calca', 'botas', 'cor-chapeu'] as const) draft.pick(row, index)
+            const look = draft.look()
+            const clothes = look.wearing.filter((worn) => !worn.item.startsWith('cabelo'))
+            expect(clothes).toHaveLength(hat === 0 ? 3 : 4)
+            for (const worn of clothes) expect(worn.variant).toBe(variantOf(worn.item, colour))
+            expect(isStarterLook(look)).toBe(true)
+          }
+        }
+      }
+    }
+  })
+
+  it('starts each item in the colour it is drawn in and keeps a picked one from item to item', () => {
+    const draft = new CharacterDraft()
+    const colour = () => CLOTHES_COLOURS[draft.option('cor-chapeu')!.index]
+    draft.pick('chapeu', draft.option('chapeu')!.choices.indexOf('bone'))
+    expect(colour()).toBe('azul')
+    expect(draft.look().wearing).toContainEqual({ item: 'bone' })
+    draft.pick('cor-chapeu', CLOTHES_COLOURS.indexOf('rosa'))
+    draft.pick('chapeu', draft.option('chapeu')!.choices.indexOf('boina'))
+    expect(draft.look().wearing).toContainEqual({ item: 'boina', variant: 'rosa' })
+  })
+
   it('wears any hat and glasses or none, and the dice leave them off half the time', () => {
     const draft = new CharacterDraft()
     expect(draft.look().wearing).toContainEqual({ item: 'chapeu' })

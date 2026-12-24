@@ -13,7 +13,7 @@ const HIDDEN = ['chapeu'] as const
 /** The tabs of the places this body has. */
 export const faceTabs = (draft: CharacterDraft) => FACE_TABS.filter(({ row }) => draft.option(row))
 
-/** Step 2: every cut (or, on their tabs, every beard and pair of glasses) as a head in the grid, then the hair's colour and the skin. */
+/** Step 2: every cut (or, on their tabs, every beard and pair of glasses) as a head in the grid, then the hair's colour (not under the glasses, which don't take it; Lucas 2026-12-24) and the skin. */
 export class FacePanel implements CharacterPanel {
   private readonly tab: (typeof FACE_TABS)[number]
   private readonly heads: PickGrid
@@ -34,7 +34,7 @@ export class FacePanel implements CharacterPanel {
     })
     const { hairSwatch, hairFromFoot, skinSwatch, skinFromFoot } = FACE_STEP
     this.colours = [
-      this.addColours('cabelo', hairFromFoot, hairSwatch),
+      ...(this.tab.hairColours ? [this.addColours('cabelo', hairFromFoot, hairSwatch)] : []),
       this.addColours('pele', skinFromFoot, skinSwatch),
     ]
   }

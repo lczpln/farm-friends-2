@@ -12,6 +12,15 @@ describe('pickLayout', () => {
     expect(showsCards(2, false)).toBe(false)
   })
 
+  it('starts a short row where a full one starts, cards and grid alike', () => {
+    for (const cards of [true, false]) {
+      const [few, full] = [pickLayout(2, cards), pickLayout(cards ? PICK_CARDS.most : PICK_GRID.columns, cards)]
+      expect(few.width).toBe(full.width)
+      expect(few.cells[0]!.x).toBe(0)
+    }
+    expect(pickLayout(1).width).toBe(pickLayout(1, false).width)
+  })
+
   it('starts a new row after the last column and keeps the last short row', () => {
     const { cells, height } = pickLayout(PICK_GRID.columns * 2 + 1)
     expect(cells[PICK_GRID.columns]).toMatchObject({ x: 0, y: ROW })

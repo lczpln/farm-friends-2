@@ -1,0 +1,45 @@
+{
+ "id": "flanela-verde-escuro",
+ "label": "Flanela xadrez verde-escura",
+ "size": [
+  32,
+  32
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette"
+ ],
+ "defaults": {
+  "color": "@pinho",
+  "amplitude": 0.05
+ },
+ "ops": [],
+ "drawn": {
+  "legend": {
+   "r": "@pinho+1",
+   "w": "@pinho-1",
+   "d": "@pinho-2"
+  },
+  "rows": [
+   "dddwwwwwdddwwwww",
+   "dddwwwwwdddwwwww",
+   "dddwwwwwdddwwwww",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "dddwwwwwdddwwwww",
+   "dddwwwwwdddwwwww",
+   "dddwwwwwdddwwwww",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr"
+  ],
+  "shade": "rdw",
+  "mix": 0
+ }
+}

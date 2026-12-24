@@ -7,7 +7,7 @@ export interface PickCellBox {
   height: number
 }
 
-/** Where `count` items go in a paper `width` wide: one centred row of cards, or a grid; and how tall they are together. */
+/** Where `count` items go in a paper `width` wide: one row of cards, or a grid; how wide a full row is and how tall they are together. */
 export interface PickLayout {
   cells: readonly PickCellBox[]
   width: number
@@ -20,7 +20,7 @@ export const showsCards = (count: number, cards = true): boolean => cards && cou
 export function pickLayout(count: number, cards = true, cellHeight?: number): PickLayout {
   const { width, gap, ...size } = showsCards(count, cards) ? PICK_CARDS : PICK_GRID
   const height = cellHeight ?? size.height
-  const columns = showsCards(count, cards) ? count : Math.min(count, PICK_GRID.columns)
+  const columns = showsCards(count, cards) ? PICK_CARDS.most : PICK_GRID.columns
   const cells = Array.from({ length: count }, (_, index) => ({
     x: (index % columns) * (width + gap),
     y: Math.floor(index / columns) * (height + gap),

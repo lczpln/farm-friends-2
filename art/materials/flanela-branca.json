@@ -1,0 +1,45 @@
+{
+ "id": "flanela-branca",
+ "label": "Flanela xadrez branca",
+ "size": [
+  32,
+  32
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette"
+ ],
+ "defaults": {
+  "color": "@algodao",
+  "amplitude": 0.05
+ },
+ "ops": [],
+ "drawn": {
+  "legend": {
+   "r": "@algodao+3",
+   "w": "@algodao+2",
+   "d": "@algodao+1"
+  },
+  "rows": [
+   "dddwwwwwdddwwwww",
+   "dddwwwwwdddwwwww",
+   "dddwwwwwdddwwwww",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "dddwwwwwdddwwwww",
+   "dddwwwwwdddwwwww",
+   "dddwwwwwdddwwwww",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr"
+  ],
+  "shade": "rdw",
+  "mix": 0
+ }
+}

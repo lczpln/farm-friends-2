@@ -2,7 +2,15 @@
  * The entry screens (title, login, character creation, farm creation): layout in art px of the game canvas, timings,
  * colours and every text the player reads (pt-BR). Pictures are in constants/entryArt.ts.
  */
-import { atDensity, BALD_STYLE, type Biome, type CharacterBody, type FarmNameProblem, type WearSlot } from '@ff2/shared'
+import {
+  atDensity,
+  BALD_STYLE,
+  type Biome,
+  type CharacterBody,
+  type ClothesColour,
+  type FarmNameProblem,
+  type WearSlot,
+} from '@ff2/shared'
 import { LIGHT_MAP_DEPTH } from './lighting'
 
 /** Query flag that shows the entry screens even with ?debug or ?perf (which skip them straight to the farm). */
@@ -324,7 +332,7 @@ export const CHARACTER_STEPS = [
   {
     title: 'Roupas',
     panel: 'clothes',
-    rows: ['blusa', 'camisa', 'parte-baixo', 'calca', 'botas', 'chapeu'],
+    rows: ['blusa', 'camisa', 'parte-baixo', 'calca', 'botas', 'chapeu', 'cor-chapeu'],
     hatOff: false,
   },
 ] as const satisfies readonly {
@@ -408,7 +416,7 @@ export const UNCLE_BEFORE_DRAW = 'Agora vamos ver que chão te coube...'
 export const NEPHEW_WORD: Record<CharacterBody, string> = { homem: 'sobrinho', mulher: 'sobrinha' }
 
 /** Character creation: the rows of the options panel, in order. */
-export type CharacterOption = 'corpo' | 'pele' | 'corte' | 'blusa' | 'parte-baixo' | WearSlot
+export type CharacterOption = 'corpo' | 'pele' | 'corte' | 'blusa' | 'parte-baixo' | 'cor-chapeu' | WearSlot
 export const CHARACTER_OPTION_LABEL: Record<CharacterOption, string> = {
   corpo: 'Corpo',
   pele: 'Pele',
@@ -423,6 +431,7 @@ export const CHARACTER_OPTION_LABEL: Record<CharacterOption, string> = {
   calca: 'Calça',
   botas: 'Botas',
   chapeu: 'Chapéu',
+  'cor-chapeu': 'Cor do chapéu',
 }
 export const BODY_LABEL: Record<CharacterBody, string> = { homem: 'Homem', mulher: 'Mulher' }
 export const GARMENT_LABEL: Record<string, string> = {
@@ -434,12 +443,31 @@ export const GARMENT_LABEL: Record<string, string> = {
   calca: 'Calça',
   saia: 'Saia',
 }
+/** The swatch of each colour of clothes, boots and hats: the palette colour its variants are drawn in. */
+const CLOTHES_COLOUR_VALUE: Record<ClothesColour, number> = {
+  vermelho: 0xc0473a,
+  laranja: 0xd97a2e,
+  amarelo: 0xe2b53c,
+  creme: 0xddd3bf,
+  branca: 0xfaf4ea,
+  rosa: 0xed687e,
+  lilas: 0xb88cc0,
+  roxo: 0x5c3a62,
+  azul: 0x566070,
+  jeans: 0x3a6a8a,
+  verde: 0x587040,
+  'verde-escuro': 0x34482a,
+  caqui: 0x9a8762,
+  couro: 0xae6331,
+  marrom: 0x7f4430,
+  preto: 0x2a2b30,
+}
 /**
- * Colour options use a swatch from the portrait's palette. Style and equipment choices keep their names.
- * The shirt and trousers palettes also cover the alternate tops and skirt. "base" is the original variant.
+ * Colour options use a swatch from the art's palette. Style and equipment choices keep their names. "base" is the
+ * original variant.
  */
-export const OPTION_VALUE: Record<WearSlot | 'pele', Record<string, string | number>> = {
-  pele: { base: 0xd9a07a, morena: 0xb07a52, escura: 0x704c3c },
+export const OPTION_VALUE: Record<WearSlot | 'pele' | 'cor-chapeu', Record<string, string | number>> = {
+  pele: { clara: 0xecc0a0, base: 0xd9a07a, morena: 0xb07a52, escura: 0x704c3c, retinta: 0x53342c },
   cabelo: {
     base: 0x533629,
     loiro: 0xecbb75,
@@ -451,18 +479,10 @@ export const OPTION_VALUE: Record<WearSlot | 'pele', Record<string, string | num
   },
   barba: { barba: 'Cheia', 'barba-longa': 'Longa', bigode: 'Bigode', cavanhaque: 'Cavanhaque' },
   oculos: { 'oculos-grau': 'De grau' },
-  camisa: {
-    base: 0xc0473a,
-    azul: 0x566070,
-    verde: 0x587040,
-    creme: 0xddd3bf,
-    preto: 0x2a2b30,
-    amarelo: 0xe2b53c,
-    rosa: 0xed687e,
-    lilas: 0xb88cc0,
-  },
-  calca: { base: 0x3a6a8a, marrom: 0x7f4430, caqui: 0x9a8762, preto: 0x2a2b30, 'verde-escuro': 0x34482a },
-  botas: { base: 0x5e2314, claras: 0xae6331 },
+  camisa: CLOTHES_COLOUR_VALUE,
+  calca: CLOTHES_COLOUR_VALUE,
+  botas: CLOTHES_COLOUR_VALUE,
+  'cor-chapeu': CLOTHES_COLOUR_VALUE,
   chapeu: { chapeu: 'Palha', 'chapeu-pescador': 'Pescador', bone: 'Boné', boina: 'Boina', lenco: 'Lenço' },
 }
 export const NO_ITEM_LABEL = 'Sem'

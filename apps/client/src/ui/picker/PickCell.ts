@@ -57,6 +57,14 @@ export class PickCell implements LiveButton {
     return this
   }
 
+  /** Shows or hides a cell that stands on its own (outside a scrolling grid); a hidden one takes no taps. */
+  setShown(shown: boolean): this {
+    this.inView = shown
+    this.face.setVisible(shown)
+    this.picture.setVisible(shown && this.pictured)
+    return this.setChosen(this.isChosen)
+  }
+
   /**
    * Shows the character in `look` on the cell, its middle `focus` over the foot. The picture before stays until the new
    * one is drawn; a cell out of view asks again when it comes back.
