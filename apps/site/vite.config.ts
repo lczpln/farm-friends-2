@@ -28,6 +28,7 @@ export default defineConfig({
           return {
             html: html
               .replace('%GAME_LOGO%', gameArt('assets/atelier/cenas/pwa-placa.png'))
+              .replace('%SUNRISE%', gameArt('assets/atelier/cenas/pwa-amanhecer-largo.png'))
               .replace('%OLD_FARM%', gameArt('assets/atelier/cenas/sitio-abandonado.png')),
             tags: [{ tag: 'link', attrs: { rel: 'icon', type: 'image/png', sizes: '192x192', href } }],
           }
