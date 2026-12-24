@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { flowAt, layoutWaterLife, type WaterGround } from './waterLifeLayout'
+import { layoutWaterLife, type WaterGround } from './waterLifeLayout'
 
 /** A ground drawn as text: `~` water, `.` grass. */
 function groundOf(rows: string[]): WaterGround {
@@ -17,29 +17,22 @@ describe('water life layout', () => {
     expect(layoutWaterLife(pool, 'agua').deep).toEqual([{ u: 2, v: 2 }])
   })
 
-  it('glints only on the bank facing the sun, leaving the middle calm, and never off the water', () => {
-    const { glints } = layoutWaterLife(pool, 'agua')
-    expect(glints.length).toBeGreaterThan(0)
-    for (const glint of glints) {
-      const u = Math.floor(glint.u)
-      const v = Math.floor(glint.v)
+  it('finds the bank facing the sun, never the middle and never off the water', () => {
+    const { bank } = layoutWaterLife(pool, 'agua')
+    expect(bank.length).toBeGreaterThan(0)
+    for (const point of bank) {
+      const u = Math.floor(point.u)
+      const v = Math.floor(point.v)
       expect(pool.terrainOf(u, v)).toBe('agua')
       expect(pool.terrainOf(u - 1, v) !== 'agua' || pool.terrainOf(u, v - 1) !== 'agua').toBe(true)
     }
   })
 
-  it('runs the current along the dry side, flat where the bank turns', () => {
-    const isWater = (u: number, v: number) => pool.terrainOf(u, v) === 'agua'
-    expect(flowAt(isWater, 1, 2)).toBe('v')
-    expect(flowAt(isWater, 2, 1)).toBe('u')
-    expect(flowAt(isWater, 1, 1)).toBe('flat')
-  })
-
-  it('lays the same glints every time', () => {
+  it('lays the same points every time', () => {
     expect(layoutWaterLife(pool, 'agua')).toEqual(layoutWaterLife(pool, 'agua'))
   })
 
   it('has nothing to play on a farm without water', () => {
-    expect(layoutWaterLife(groundOf(['...', '...']), 'agua')).toEqual({ glints: [], deep: [] })
+    expect(layoutWaterLife(groundOf(['...', '...']), 'agua')).toEqual({ bank: [], deep: [] })
   })
 })

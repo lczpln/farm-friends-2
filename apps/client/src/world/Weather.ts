@@ -180,6 +180,11 @@ export class Weather {
     return this.onGround.puddleAt(u, v)
   }
 
+  /** How hard it rains and how overcast it is as drawn now, 0..1: what the painted water needs of the sky. */
+  get overWater(): { rain: number; cloud: number } {
+    return { rain: this.drops / RAIN_DROPS.max, cloud: this.cloudDim / CLOUD_LIGHT.storm }
+  }
+
   state(): WeatherState {
     return {
       kind: this.kind,

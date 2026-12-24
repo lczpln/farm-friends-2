@@ -190,6 +190,38 @@ never with the Mac tables above.
 The cost of a frame does not follow the number of farms: only what is near the view is listed, and the ground shadows
 and clouds cover only the ground round it.
 
+## The painted water (Lucas 2026-12-24)
+
+Cloud container, software WebGL (no GPU), so only shares matter: never compare with the Mac tables above.
+
+A phone's view, one game on two cores. Each view is measured in one page, with the painted water on and
+off in turns (96 frames each). "Off" shows only the water tiles, without the drawn glints the shader replaced. "Whole
+view" is the first version, which painted and showed all of the view instead of the strips with water (same method,
+measured before the light and storm of #706).
+
+| view | off ms | on ms | more | whole view |
+|---|---|---|---|---|
+| Rio da estrada | 18.4 | 19.8 | 8 % | 24 % |
+| Rio da estrada, zoomed out | 14.9 | 16.6 | 12 % | 27 % |
+| river bank, farmer mirrored | 16.7 | 17.9 | 7 % | 33 % |
+| farm stream in a storm | 28.5 | 30.6 | 7 % | 17 % |
+| farm stream at night, a lamp mirrored | 22.8 | 24.0 | 5 % | |
+| Morro | 30.7 | 33.0 | 7 % | 22 % |
+| village fountain | 28.6 | 28.8 | 1 % | 0 % |
+
+Two players on the Rio da estrada in a desktop window (1280x720) on two cores, as CI plays `e2e/river.spec.ts`, in
+frames a second: 31 with main's tiles, 12 painting the whole view, 26 painting the strips. At 12 the scripted fishing taps
+came up to 161 ms late, and CI lost the fight four casts in a row; at 26, up to 95 ms.
+
+What made the difference, by a painting of that window (51 ms to 12 ms): only about a quarter of the view is water, so
+the land is left out (`WaterStrips`); the shader ends its loops early (a slow GPU works out both sides of an `if`); and
+people are mirrored in a picture just large enough for them. A slow device also paints one frame in three at most
+(`WATER_PICTURE.framesApart`), and the tiles hidden under the paint are no longer drawn.
+
+The game's own code spends about 0.1 ms a frame on it. Textures: 2 to 6 MB a map. Opening the farm takes about 0.1 s more
+here to read the tiles and mirror the banks. An earlier test that worked the water out for every screen px in every frame
+cost 77 to 125 % more instead, so the picture stays at art size. Not yet measured on a phone.
+
 ## Light, storm, smoke, crops in the wind and butterflies (2026-12-24)
 
 Cloud container, software WebGL (no GPU), phone-sized canvas at 2x, median of 3 x 60 frames, both builds in the same
