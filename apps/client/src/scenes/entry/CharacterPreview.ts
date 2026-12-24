@@ -7,6 +7,9 @@ import { prefersReducedMotion } from '../../ui/kit/feel'
 import { LookSweep } from './character/LookSweep'
 import { LookTurn, showOnly } from './character/LookTurn'
 
+/** Between two picks the dolls keep their layer sheets, so a new colour loads one sheet and not the whole farmer. */
+const KEEPS_SHEETS = true
+
 /** How a new look comes on: a turn on the spot, or a new colour running down one part. */
 type LookChange = 'turn' | LookPart
 
@@ -87,7 +90,7 @@ export class CharacterPreview {
   }
 
   private addDoll(look: CharacterLook): Paperdoll {
-    const doll = new Paperdoll(this.scene, look, [CHARACTER_CYCLE.idle])
+    const doll = new Paperdoll(this.scene, look, [CHARACTER_CYCLE.idle], KEEPS_SHEETS)
     doll.sprite.setPosition(this.footX, this.footY).setScale(this.scale).setDepth(ENTRY_DEPTH.characters)
     doll.play(CHARACTER_CYCLE.idle, this.facingNow)
     return doll

@@ -278,7 +278,9 @@ it was drawn by the same artist as that house.
   Character sheets load on demand (`entities/characterPack.ts` takes them out of the pack, `characterSheets.ts`
   loads the sheets a look wears, `Paperdoll` bakes them and drops the layers): never load every sheet at boot. Looks
   bake one at a time (a layer sheet is ~37 MB decoded; the village dressing its NPCs together killed an iPhone tab,
-  Lucas 2026-12-12); baked textures are ref-counted and freed when no doll wears them, and figures drawn from a room
+  Lucas 2026-12-12), and one nobody wants by its turn is skipped (`entities/BakeQueue`): of many colours tapped in a row
+  only the last is waited for; the creation screen's dolls also keep their sheets between picks (`keepsSheets`);
+  baked textures are ref-counted and freed when no doll wears them, and figures drawn from a room
   (`RemoteFigure`: NPCs, Danilo, other players) bake only idle + walk. The village e2e caps the trip's texture peak
   (`__ff2world.texturePeakMb`). The walk
   plants each foot for half its cycle and slides it back at an even pace; the client plays it at a calm 3 steps a second
