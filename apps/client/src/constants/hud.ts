@@ -353,9 +353,6 @@ export const WEATHER_ICON: Readonly<Record<WeatherKind, { day: string; night: st
   geada: { day: 'geada-dia', night: 'geada-noite' },
 }
 
-/** The clock's icon cross-fades to a new sky (and to day or night) over this long. */
-export const CLOCK_FADE_MS = 400
-
 /** The weather panel's sizes (WEATHER_SHEET_ART at density 1) and looks. */
 export const WEATHER_PANEL = {
   border: atDensity(WEATHER_SHEET_ART.border),

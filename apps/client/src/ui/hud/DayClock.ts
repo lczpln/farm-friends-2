@@ -1,24 +1,24 @@
 import Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
-import { CLOCK_FADE_MS, HUD_LAYER, WEATHER_ICON, WEATHER_LAYER } from '../../constants/hud'
+import { HUD_LAYER, WEATHER_ICON, WEATHER_LAYER } from '../../constants/hud'
 import { UI_DEPTH } from '../../constants/ui'
 import type { WeatherKind } from '../../constants/weather'
 import { iconFrame } from '../icons'
+import { prefersReducedMotion, pulseFeel } from '../kit/feel'
 import { DropShadow } from './DropShadow'
 import { isDaytime } from './hudMath'
 
 /**
  * The sky of now on a small paper disc under the coins (Lucas 2026-12-10, #306): the sun or the moon by the Brasília
  * hour the world's light follows, with the weather over it (clouds, rain, storm, fog, frost; atelier icons of #308).
- * A new sky cross-fades in. A tap opens the weather panel.
+ * A new sky's icon takes the old one's place at once and swells: two icons fading over each other read as a smudge
+ * (critic 2026-12-24). A tap opens the weather panel.
  */
 export class DayClock {
   private readonly disc: Phaser.GameObjects.Image
   private readonly shadow: DropShadow
-  /** The icon shown, and the one fading in over it while the sky changes. */
-  private icon: Phaser.GameObjects.Image
-  private incoming: Phaser.GameObjects.Image
+  private readonly icon: Phaser.GameObjects.Image
   private day: boolean | undefined
   private kind: WeatherKind = 'limpo'
   private iconId = ''
@@ -34,13 +34,10 @@ export class DayClock {
       .setDepth(UI_DEPTH + HUD_LAYER.base)
     this.disc.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onTap)
     this.shadow = new DropShadow(scene, this.disc, HUD_LAYER.shadow)
-    const makeIcon = () =>
-      scene.add
-        .image(0, 0, ICONS_KEY)
-        .setScrollFactor(0)
-        .setDepth(UI_DEPTH + HUD_LAYER.icon)
-    this.icon = makeIcon()
-    this.incoming = makeIcon().setAlpha(0)
+    this.icon = scene.add
+      .image(0, 0, ICONS_KEY)
+      .setScrollFactor(0)
+      .setDepth(UI_DEPTH + HUD_LAYER.icon)
   }
 
   get width(): number {
@@ -67,7 +64,6 @@ export class DayClock {
     this.shadow.follow()
     const { x, y } = this.centre()
     this.icon.setPosition(x, y)
-    this.incoming.setPosition(x, y)
   }
 
   /** The minute of the Brasília day the world shows: day or night picks the sun or the moon. */
@@ -90,8 +86,7 @@ export class DayClock {
   setRaised(raised: boolean): void {
     this.disc.setDepth(UI_DEPTH + (raised ? WEATHER_LAYER.clock : HUD_LAYER.base))
     this.shadow.setLayer(raised ? WEATHER_LAYER.clockShadow : HUD_LAYER.shadow)
-    for (const icon of [this.icon, this.incoming])
-      icon.setDepth(UI_DEPTH + (raised ? WEATHER_LAYER.clockIcon : HUD_LAYER.icon))
+    this.icon.setDepth(UI_DEPTH + (raised ? WEATHER_LAYER.clockIcon : HUD_LAYER.icon))
   }
 
   /** Hides or shows the disc with its shadow and icon (the mine has no day and night, #180). */
@@ -99,7 +94,6 @@ export class DayClock {
     this.disc.setVisible(shown)
     this.shadow.setVisible(shown)
     this.icon.setVisible(shown)
-    this.incoming.setVisible(shown)
   }
 
   /** The icon id shown: 'sol', 'lua' or a weather icon (scripted checks). */
@@ -107,29 +101,12 @@ export class DayClock {
     return this.iconId
   }
 
-  private showIcon(fade: boolean): void {
+  private showIcon(changed: boolean): void {
     const icons = WEATHER_ICON[this.kind]
     const id = this.day ? icons.day : icons.night
     if (id === this.iconId) return
     this.iconId = id
-    const frame = iconFrame(this.scene, id)
-    if (!fade) {
-      this.icon.setFrame(frame)
-      return
-    }
-    this.scene.tweens.killTweensOf([this.icon, this.incoming])
-    this.incoming.setFrame(frame).setAlpha(0)
-    this.scene.tweens.add({ targets: this.incoming, alpha: 1, duration: CLOCK_FADE_MS })
-    this.scene.tweens.add({
-      targets: this.icon,
-      alpha: 0,
-      duration: CLOCK_FADE_MS,
-      onComplete: () => {
-        // The new icon is the one shown now; the old one waits for the next change.
-        const old = this.icon
-        this.icon = this.incoming
-        this.incoming = old
-      },
-    })
+    this.icon.setFrame(iconFrame(this.scene, id))
+    if (changed && !prefersReducedMotion()) pulseFeel(this.scene, [this.icon])
   }
 }

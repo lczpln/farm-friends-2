@@ -26,10 +26,12 @@ import {
   type TilesetFile,
   type TrailGate,
   type TrailGateMessage,
+  type Vec2,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
 import { GameAudio } from '../audio/GameAudio'
+import { WeatherSounds } from '../audio/WeatherSounds'
 import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, TRAIL_MAP_KEY, TRAIL_TILESETS } from '../constants/assets'
 import { SOUND } from '../constants/audio'
 import { FARM_REFRESH_MS } from '../constants/farm'
@@ -42,7 +44,7 @@ import { SCENE_KEY } from '../constants/scenes'
 import { GATE_CLOSED, TRAIL_GATE_BUBBLE_LIFT_PX, TRAIL_UI_SOUNDS } from '../constants/trail'
 import { FARMER_PIN, PAPER_PANEL_KEY } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
-import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
+import { DEBUG_LIGHT_MINUTE, DEBUG_SKY } from '../debug/debugFlags'
 import { reportClientError } from '../debug/errorReporter'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { Player } from '../entities/Player'
@@ -78,6 +80,7 @@ import { GateTags } from '../trail/GateTags'
 import { HomePin } from '../trail/HomePin'
 import { GATE_BADGE, TrailGateWatch } from '../trail/TrailGateWatch'
 import { TrailSkies } from '../trail/TrailSkies'
+import { TrailWeather } from '../trail/TrailWeather'
 import { BagPanel } from '../ui/BagPanel'
 import { FarmHud } from '../ui/FarmHud'
 import { FarmerPin } from '../ui/FarmerPin'
@@ -150,8 +153,11 @@ export class TrailScene extends Phaser.Scene {
   private early: TrailGateMessage[] | undefined
   private gateWatch!: TrailGateWatch
   private openGate?: TrailGate
-  /** The sky over each biome stretch, listened to from the moment the room is joined (it tells it on joining). */
+  /** The sky over each biome stretch, listened to from the moment the room is joined (it tells them on joining). */
   private skies: TrailSkies | undefined
+  private weather!: TrailWeather
+  /** Everybody's feet: no lightning falls on them. */
+  private readonly feet: Vec2[] = []
   private biomeSigns!: BiomeSignWatch
   /** Set once the room let the player through a door: its closing is then expected. */
   private leaving = false
@@ -188,7 +194,7 @@ export class TrailScene extends Phaser.Scene {
       }
       loading.reached('joined')
       room = joined.room
-      this.skies = new TrailSkies(room)
+      this.skies = new TrailSkies(room, DEBUG_SKY)
       this.early = []
       onRoomMessage<TrailGateMessage>(room, TRAIL_MSG.gate, (message) => {
         if (this.early) this.early.push(message)
@@ -351,8 +357,17 @@ export class TrailScene extends Phaser.Scene {
       topInset: () => this.hud.bottom,
     })
     this.audio = new GameAudio(this)
-    this.audio.load([...TRAIL_UI_SOUNDS])
+    this.audio.load([...TRAIL_UI_SOUNDS, ...WeatherSounds.soundIds()])
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
+    this.weather = new TrailWeather({
+      scene: this,
+      map: this.map,
+      ground,
+      pieces: pieceImages,
+      lighting: this.lighting,
+      audio: this.audio,
+      skies: this.skies!,
+    })
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
     this.gifts = new GiftFlow({
       scene: this,
@@ -476,6 +491,7 @@ export class TrailScene extends Phaser.Scene {
           return { name: door.name, u: centre.x, v: centre.y }
         }),
       biomeSign: () => this.biomeSigns.shown,
+      weather: () => this.weather.state(),
     })
   }
 
@@ -514,9 +530,13 @@ export class TrailScene extends Phaser.Scene {
     const keepClear = pin && { ...pin, radius: FARMER_PIN.hitRadius }
     this.gateTags.update(this.player.position, this.bubbles.isOpen, this.time.now, this.gateWatch.approach, keepClear)
     this.biomeSigns.update(this.player.position, this.time.now)
+    this.feet.length = 1
+    this.feet[0] = this.player.sprite
+    this.remote.appendFeet(this.feet)
+    this.weather.update(deltaMs, this.player.position.x, this.store.now(), this.feet)
     this.lighting.update(this.store.now())
-    this.hud.updateClock(this.lighting.hour.minute)
-    this.shadows.update(this.lighting.hour.minute)
+    this.hud.updateClock(this.lighting.hour.minute, this.weather.sky)
+    this.shadows.update(this.lighting.hour.minute, this.lighting.hour.storm)
   }
 
   private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {

@@ -1,7 +1,7 @@
 import { atDensity, FROST_SHARE, type SkyReading } from '@ff2/shared'
 
 /**
- * The weather on screen (#304): what the server's sky (#300, `FARM_MSG.sky`) looks like over the farm and the village.
+ * The weather on screen (#304): what the server's sky (#300, `FARM_MSG.sky`) looks like over a place.
  * Looks only: nothing here wets a plot or reaches the server. Art from atelier (#308): art/effects chuva-gota,
  * chuva-respingo, poca-*, geada, orvalho, neblina.
  */
@@ -159,6 +159,8 @@ export const LIGHTNING = {
     [900, 0],
   ],
   everyMs: { min: 7000, max: 22_000 },
+  /** A storm one walks towards (the trail) is heard this soon after coming near. */
+  approachMs: { min: 1200, max: 4000 },
   boltWithin: 0.35,
   /** Near thunder shakes the view as it arrives. */
   shakeMs: 260,

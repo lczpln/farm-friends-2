@@ -27,6 +27,8 @@ interface Cloud {
   sprite: Phaser.GameObjects.Image
   startX: number
   startY: number
+  /** How far it has come into the sky (0..1). */
+  shown: number
   /** Rows cut off its top (above the ground), as last set. */
   cut: number
 }
@@ -96,6 +98,7 @@ export class Atmosphere {
     const day = 1 - night
     const ms = this.scene.time.now
     const seconds = this.lastMs === undefined ? 0 : (ms - this.lastMs) / MS_PER_SECOND
+    const fade = this.lastMs === undefined ? 1 : seconds / CLOUD_SHADOW.fadeS
     this.lastMs = ms
     this.travel.x += this.sky.velocityX * seconds
     this.travel.y += this.sky.velocityY * seconds
@@ -103,8 +106,11 @@ export class Atmosphere {
     const { x, y, width, height } = this.bounds
     const view = viewOf(this.scene.cameras.main)
     for (const [n, cloud] of this.clouds.entries()) {
-      const visible = !indoors && day > 0 && n < shownCount
-      cloud.sprite.setVisible(visible).setAlpha(Math.min(1, CLOUD_SHADOW.alpha * day * this.sky.alphaScale))
+      cloud.shown = Phaser.Math.Clamp(cloud.shown + (n < shownCount ? fade : -fade), 0, 1)
+      const visible = !indoors && day > 0 && cloud.shown > 0
+      cloud.sprite
+        .setVisible(visible)
+        .setAlpha(Math.min(1, CLOUD_SHADOW.alpha * day * this.sky.alphaScale) * cloud.shown)
       if (!visible) continue
       // Whole pixels, so the shadow's dither never shimmers as it slides.
       const spanX = width + cloud.sprite.width * 2
@@ -156,6 +162,7 @@ export class Atmosphere {
       // Two low-discrepancy sequences, so the clouds spread over the span instead of bunching.
       startX: x + spanX * ((n * GOLDEN_STEP) % 1),
       startY: y + spanY * ((n * PLASTIC_STEP + 0.3) % 1),
+      shown: 0,
       cut: 0,
     }
   }

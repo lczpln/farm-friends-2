@@ -1,25 +1,24 @@
-import { vec2, worldToTile, type Ground, type SkyReading } from '@ff2/shared'
+import type { Ground, SkyReading } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { CLOUD_SHADOW } from '../constants/atmosphere'
-import { CLOUD_LIGHT, CLOUD_SHADOWS, FOG, FROST, PUDDLES, RAIN_DROPS, type WeatherKind } from '../constants/weather'
+import { CLOUD_LIGHT, CLOUD_SHADOWS, FOG, RAIN_DROPS, type WeatherKind } from '../constants/weather'
 import type { AmbientLife } from './AmbientLife'
 import { FogBands } from './FogBands'
 import type { GrassBends } from './GrassBends'
 import { Lightning, type StormPlace } from './Lightning'
 import type { Foot } from './lightningLook'
-import { pieceNameOf } from './pieceName'
 import { RainDrops } from './RainDrops'
-import type { SkyWatch } from './SkyWatch'
-import { WeatherGround } from './WeatherGround'
+import type { DrawnSky, RainByPlace } from './SkyWatch'
+import { WeatherGround, type GroundWeather } from './WeatherGround'
 import {
   clearAirOf,
   cloudDimOf,
-  dewShareAt,
   dropCountOf,
   fogShareAt,
   frostShareAt,
   leafRateOf,
   rainBandOf,
+  stormShadeOf,
   swaySpeedOf,
   weatherKindOf,
   windKmh,
@@ -47,13 +46,19 @@ const DROPS_PER_SECOND = 60
 /** What the place's world gives the weather to move. */
 export interface WeatherParts {
   scene: Phaser.Scene
-  sky: SkyWatch
+  sky: DrawnSky
   pieces: readonly Phaser.GameObjects.Image[]
   lighting: WorldLighting
-  grass: GrassBends
-  ambient: AmbientLife
-  /** The ground the rime, puddles and dew lie on. */
+  /** The grass that bends under feet and the air's small life, where the place has them. */
+  grass?: GrassBends
+  ambient?: AmbientLife
+  /** The ground the rain falls on. */
   ground: Ground
+  /** Where the view holds places under several skies (the trail): the rain of each, and what the weather leaves on their ground. */
+  rainByPlace?: RainByPlace
+  onGround?: GroundWeather
+  /** How long a new sky takes to light the place (ms): shorter where one walks from sky to sky. */
+  lightEaseMs?: number
 }
 
 /** What the weather shows now (debug API, scripted checks). */
@@ -67,23 +72,22 @@ export interface WeatherState {
 }
 
 /**
- * The server's sky drawn over a place (#304, farm and village alike): clouds dim the light and drift their shadows on
+ * The server's sky drawn over a place (#304, the same on every map): clouds dim the light and drift their shadows on
  * the wind, grass and crowns sway with it, rain falls and splashes and leaves puddles, a storm flashes, fog lies low at
  * dawn, frost whitens the ground and dew glints on the plots. Looks only: the soil gets wet from the server's tick
  * (GroundLayer.sweep), never from here.
  */
 export class Weather {
   private readonly rain: RainDrops
-  private readonly onGround: WeatherGround
+  private readonly onGround: GroundWeather
   private readonly fog: FogBands
   private readonly lightning: Lightning
   private readonly sway: WindSway
-  private readonly place: StormPlace = { night: 0, people: [], indoors: false }
+  private readonly place: StormPlace = { night: 0, people: [], indoors: false, stormAway: undefined }
   private cloudDim = 0
   private stormShare = 0
   private blowing = 0
   private drops = 0
-  private lastRainAt: number | undefined
   private kind: WeatherKind = 'limpo'
   private flashHeard: (distance: number) => void = () => undefined
   /** Whether a sky was drawn yet: the first one is already going when the farmer comes in, it does not build up. */
@@ -92,7 +96,7 @@ export class Weather {
   constructor(private readonly parts: WeatherParts) {
     const { scene } = parts
     this.rain = new RainDrops(scene, parts.ground)
-    this.onGround = new WeatherGround(scene, parts.ground, shadeCellsOf(parts.pieces))
+    this.onGround = parts.onGround ?? new WeatherGround(scene, parts.ground, parts.pieces)
     this.fog = new FogBands(scene)
     this.lightning = new Lightning(scene, parts.ground, parts.pieces, (distance) => this.flashHeard(distance))
     this.sway = new WindSway(parts.pieces)
@@ -100,23 +104,23 @@ export class Weather {
 
   /** Once a frame, after the light: `now` the server's time, `minute` the Brasília minute the light shows, `people` everybody's feet. */
   update(deltaMs: number, now: number, minute: number, people: readonly Foot[]): void {
-    const { sky, lighting, grass, ambient, scene } = this.parts
+    const { sky, lighting, grass, ambient, scene, rainByPlace, lightEaseMs = CLOUD_LIGHT.easeMs } = this.parts
     const reading = sky.reading ?? CLEAR_SKY
     const morning = sky.debugMinute ?? minute
     this.kind = weatherKindOf(reading)
-    const storm = this.kind === 'tempestade'
     // The server's sky moves once a game hour: ease the light into it instead of cutting.
-    const easeStep = deltaMs / CLOUD_LIGHT.easeMs
-    const dim = cloudDimOf(reading)
-    const target = dropCountOf(reading.rainMm)
+    const easeStep = deltaMs / lightEaseMs
+    const dim = sky.shade?.cloud ?? cloudDimOf(reading)
+    const storm = sky.shade?.storm ?? stormShadeOf(reading)
+    const target = dropCountOf(rainByPlace?.heaviestMm ?? reading.rainMm)
     if (!this.begun && sky.reading) {
       this.begun = true
       this.cloudDim = dim
-      this.stormShare = Number(storm)
+      this.stormShare = storm
       this.drops = target
     }
     this.cloudDim = stepToward(this.cloudDim, dim, easeStep)
-    this.stormShare = stepToward(this.stormShare, Number(storm), easeStep)
+    this.stormShare = stepToward(this.stormShare, storm, easeStep)
     lighting.setCloud(this.cloudDim, this.stormShare)
 
     const kmh = windKmh(reading)
@@ -133,36 +137,35 @@ export class Weather {
       CLOUD_SHADOWS.clearShare + (1 - CLOUD_SHADOWS.clearShare) * cloud,
       CLOUD_SHADOWS.clearAlpha + (CLOUD_SHADOWS.fullAlpha - CLOUD_SHADOWS.clearAlpha) * cloud,
     )
-    const swaySpeed = swaySpeedOf(kmh, storm)
+    const swaySpeed = swaySpeedOf(kmh, this.kind === 'tempestade')
     this.sway.setSpeed(swaySpeed)
-    grass.wind = swaySpeed
+    if (grass) grass.wind = swaySpeed
     this.blowing = wind.x < 0 ? -kmh : kmh
-    ambient.setWind(leafRateOf(kmh), this.blowing)
+    ambient?.setWind(leafRateOf(kmh), this.blowing)
 
     const dropStep = (DROPS_PER_SECOND * deltaMs) / 1000
     this.drops = stepToward(this.drops, target, dropStep)
     const lean = kmh >= RAIN_DROPS.leanFromKmh && wind.x !== 0 ? Math.sign(wind.x) : 0
-    this.rain.update(deltaMs, { count: Math.round(this.drops), band: rainBandOf(reading.rainMm), lean })
+    const shareAt = rainByPlace && this.rainShareAt
+    this.rain.update(deltaMs, { count: Math.round(this.drops), band: rainBandOf(reading.rainMm), lean, shareAt })
 
-    if (reading.rainMm >= PUDDLES.formFromMm) this.lastRainAt = now
-    const frost = frostShareAt(reading.frost, morning)
-    this.onGround.update(
-      {
-        frost,
-        dew: dewShareAt(reading.dew, morning),
-        sinceRainMs: this.lastRainAt === undefined ? undefined : now - this.lastRainAt,
-      },
-      scene.time.now,
-    )
+    this.onGround.update(reading, now, morning)
     const fogDrift = kmh * FOG.pxPerKmh
     const fog = fogShareAt(reading.fog, morning)
     this.fog.update(fog, wind.x * fogDrift, wind.y * fogDrift, deltaMs)
     // A frost morning's cold air dims the golden motes too (critic r2: no warm specks over the rime).
-    ambient.setClearAir(clearAirOf(Math.max(fog, frost), this.cloudDim))
+    ambient?.setClearAir(clearAirOf(Math.max(fog, frostShareAt(reading.frost, morning)), this.cloudDim))
     this.place.night = lighting.hour.lights
     this.place.people = people
     this.place.indoors = lighting.indoors
-    this.lightning.update(storm, scene.time.now, deltaMs, this.place)
+    this.place.stormAway = sky.stormAway
+    this.lightning.update(scene.time.now, deltaMs, this.place)
+  }
+
+  /** The share of the drops of the heaviest rain about that fall on a point of the ground (world px). */
+  private readonly rainShareAt = (x: number, y: number): number => {
+    const { rainByPlace } = this.parts
+    return rainByPlace ? dropCountOf(rainByPlace.mmAt(x, y)) / dropCountOf(rainByPlace.heaviestMm) : 1
   }
 
   /** The wind across the screen in km/h: negative blows to the left. */
@@ -205,21 +208,4 @@ function calmDrift(): { x: number; y: number } {
   const { x, y } = CLOUD_SHADOW.velocity
   const length = Math.hypot(x, y)
   return { x: x / length, y: y / length }
-}
-
-/** The cells within FROST.shadeCells of the foot of a piece that casts shade (FROST.shadeOf) (key `u,v`): its shade keeps the rime longest. */
-function shadeCellsOf(pieces: readonly Phaser.GameObjects.Image[]): Set<string> {
-  const cells = new Set<string>()
-  const at = vec2()
-  for (const piece of pieces) {
-    const name = pieceNameOf(piece)
-    if (!FROST.shadeOf.some((prefix) => name.startsWith(prefix))) continue
-    worldToTile(piece.x, piece.y, at)
-    const u = Math.floor(at.x)
-    const v = Math.floor(at.y)
-    for (let dv = -FROST.shadeCells; dv <= FROST.shadeCells; dv++) {
-      for (let du = -FROST.shadeCells; du <= FROST.shadeCells; du++) cells.add(`${u + du},${v + dv}`)
-    }
-  }
-  return cells
 }

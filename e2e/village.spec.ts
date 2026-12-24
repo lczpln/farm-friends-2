@@ -73,7 +73,7 @@ test('online: the farm gate leads out to the trail, its road to one shared villa
 
   // Only run a second live game while checking multiplayer presence.
   await bia.setViewportSize(OBSERVER_VIEWPORT)
-  const biaErrors = await openVillage(bia)
+  const biaErrors = await openVillage(bia, 'debug&tempo=chuva')
 
   // Both in the same copy of the village, each seeing the other (other checks may be walking there too).
   const sees = (page: Page, name: string, present = true) =>
@@ -102,6 +102,8 @@ test('online: the farm gate leads out to the trail, its road to one shared villa
   await sceneIs(bia, 'trail')
   await bia.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
   await together()
+  // The trail draws its weather as the other maps do (Lucas 2026-12-24): Bia's debug rain falls there too.
+  await bia.waitForFunction(() => (window.__ff2world!.weather()?.drops ?? 0) > 0)
   // A farm made meanwhile gets its gate raised before them, on a lot kept for it.
   const newGate = gateDoorOf(`Sitio Novo ${tag}`)
   await newFarmer(`Novo${tag}`, `Sitio Novo ${tag}`)

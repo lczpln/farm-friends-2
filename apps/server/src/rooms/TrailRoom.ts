@@ -35,7 +35,7 @@ export interface TrailRoomDeps extends MapRoomDeps {
   friends: { areFriends(one: string, other: string): Promise<boolean> }
   maps: WorldMaps
   buildTrailMap: TrailMapBuilder
-  /** The world sky (#300): each biome stretch tells its own (the biome sign's second line). */
+  /** The world sky (#300): each biome stretch has its own. */
   weather?: SkySource
 }
 
@@ -153,15 +153,16 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
 
   protected override seated(client: SeatClient, doc: PlayerDoc, before: FarmerState | undefined): void {
     super.seated(client, doc, before)
-    this.skies.join(client)
-    this.tellRaised(client)
+    this.tellTrail(client)
   }
 
+  /** Back after a drop: the sky may have moved on, and gates gone up, since. */
   protected override resumed(client: SeatClient): void {
-    this.tellRaised(client)
+    this.tellTrail(client)
   }
 
-  private tellRaised(client: SeatClient): void {
+  private tellTrail(client: SeatClient): void {
+    this.skies.join(client)
     for (const message of this.raised) client.send(TRAIL_MSG.gate, message)
   }
 

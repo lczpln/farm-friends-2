@@ -35,6 +35,8 @@ export const CLOUD_SHADOW = {
   widthTiles: { min: 5, max: 8 },
   /** Drift in world px per second: with the wind, slowly. */
   velocity: { x: atDensity(5), y: atDensity(1.5) },
+  /** A sky that clouds over or clears brings or takes each shadow over this long (seconds), never at once. */
+  fadeS: 2.5,
   /** Hard steps from the rim to the heart: one clear band and a dithered edge band. */
   bands: 2,
 } as const

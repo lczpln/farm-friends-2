@@ -22,9 +22,15 @@ interface Drop {
   speed: number
   /** Its own length: frames longer (+) or shorter (-) than the band's, so the rain mixes 2-3 lengths. */
   lengthStep: number
+  /** The rain's band and lean as it began to fall: a turning wind slants the drops one by one, never all at once. */
+  band: RainBand
+  lean: number
   /** World px left to fall before it lands; Infinity for the near drops, which fall past the view. */
   toGround: number
   ageMs: number
+  falling: boolean
+  /** Its own die: it is seen where the rain's share is over it (RainNow.shareAt). */
+  die: number
 }
 
 /** What the rain is doing this frame. */
@@ -34,6 +40,8 @@ export interface RainNow {
   band: RainBand
   /** Lean of the drops: -1 to 1 of RAIN_DROPS.leanShare (0 straight down, negative toward the west). */
   lean: number
+  /** The share (0..1) of the drops that fall on a point of the ground (world px), where it does not rain the same all over the view. */
+  shareAt?: ((x: number, y: number) => number) | undefined
 }
 
 /**
@@ -82,28 +90,40 @@ export class RainDrops {
     const pannedX = (view.x - lastX) / width
     const pannedY = (view.y - lastY) / height
     const count = Math.min(rain.count, this.drops.length)
-    const drift = rain.lean * RAIN_DROPS.leanShare
+    this.shown = 0
     for (let n = 0; n < this.drops.length; n++) {
       const drop = this.drops[n]!
       const { sprite } = drop
       if (n >= count) {
         if (sprite.visible) sprite.setVisible(false)
+        drop.falling = false
         continue
       }
-      if (!sprite.visible) this.startFalling(drop)
+      if (!drop.falling) this.startFalling(drop, rain)
       const fall = (drop.speed * deltaMs) / 1000
       drop.ageMs += deltaMs
       drop.toGround -= fall
       if (drop.toGround <= 0) {
-        this.splashAt(worldAt(drop.x, view.x, width), worldAt(drop.y, view.y, height))
-        this.startFalling(drop)
+        if (sprite.visible) this.splashAt(worldAt(drop.x, view.x, width), worldAt(drop.y, view.y, height))
+        this.startFalling(drop, rain)
       }
-      drop.x = wrapShare(drop.x + (fall * drift) / width - pannedX)
-      drop.y = wrapShare(drop.y + fall / height - pannedY)
-      this.dress(drop, rain)
-      sprite.setPosition(Math.round(worldAt(drop.x, view.x, width)), Math.round(worldAt(drop.y, view.y, height)))
+      drop.x = wrapShare(drop.x + (fall * drop.lean * RAIN_DROPS.leanShare) / width - pannedX)
+      drop.y += fall / height
+      // Past the foot of the view: a near drop comes in again over its top.
+      if (drop.y >= 1) followRain(drop, rain)
+      drop.y = wrapShare(drop.y - pannedY)
+      const x = worldAt(drop.x, view.x, width)
+      const y = worldAt(drop.y, view.y, height)
+      const seen = !rain.shareAt || drop.die < rain.shareAt(x, y + Math.min(drop.toGround, RAIN_DROPS.landAfterPx))
+      if (seen !== sprite.visible) {
+        sprite.setVisible(seen)
+        drop.ageMs = 0
+      }
+      if (!seen) continue
+      this.dress(drop)
+      sprite.setPosition(Math.round(x), Math.round(y))
+      this.shown += 1
     }
-    this.shown = count
   }
 
   private makeDrop(layer: RainLayer): Drop {
@@ -113,7 +133,20 @@ export class RainDrops {
       .setOrigin(...rainDrop.origin)
       .setDepth(RAIN_DEPTH)
       .setVisible(false)
-    return { sprite, layer, x: 0, y: 0, speed: 0, lengthStep: 0, toGround: 0, ageMs: 0 }
+    return {
+      sprite,
+      layer,
+      x: 0,
+      y: 0,
+      speed: 0,
+      lengthStep: 0,
+      band: 0,
+      lean: 0,
+      toGround: 0,
+      ageMs: 0,
+      falling: false,
+      die: Math.random(),
+    }
   }
 
   private makeSplash(): Phaser.GameObjects.Sprite {
@@ -128,27 +161,28 @@ export class RainDrops {
   }
 
   /** A drop comes in anywhere over the view, fading in, already on its way down. */
-  private startFalling(drop: Drop): void {
+  private startFalling(drop: Drop, rain: RainNow): void {
     const { layer } = drop
+    followRain(drop, rain)
     drop.x = Math.random()
     drop.y = Math.random()
     drop.speed = RAIN_DROPS.fallPx * layer.speed * (1 + (Math.random() * 2 - 1) * RAIN_DROPS.fallVary)
     drop.lengthStep = RAIN_DROPS.lengthSteps[Math.floor(Math.random() * RAIN_DROPS.lengthSteps.length)] ?? 0
     drop.toGround = layer.lands ? RAIN_DROPS.landAfterPx * (0.5 + Math.random()) : Infinity
     drop.ageMs = 0
-    drop.sprite.setVisible(true)
+    drop.falling = true
   }
 
   /** The drop's frame, slant and opacity now. */
-  private dress(drop: Drop, rain: RainNow): void {
-    const { sprite, layer } = drop
-    const leaning = rain.lean !== 0
+  private dress(drop: Drop): void {
+    const { sprite, layer, band, lean } = drop
+    const leaning = lean !== 0
     const frames = leaning ? this.windFrames : this.straightFrames
-    const frame = dropFrame(frames, RAIN_DROPS.frameByBand[rain.band] + layer.lengthStep + drop.lengthStep)
+    const frame = dropFrame(frames, RAIN_DROPS.frameByBand[band] + layer.lengthStep + drop.lengthStep)
     const key = leaning ? EFFECT.rainDropWind.key : EFFECT.rainDrop.key
     // Only when the look changes: setting a texture every frame for hundreds of drops shows in a storm's frame time.
     if (sprite.frame.name !== frame || sprite.texture.key !== key) sprite.setTexture(key, frame)
-    if (sprite.flipX !== rain.lean < 0) sprite.setFlipX(rain.lean < 0)
+    if (sprite.flipX !== lean < 0) sprite.setFlipX(lean < 0)
     sprite.setAlpha(layer.alpha * Math.min(1, drop.ageMs / RAIN_DROPS.fadeInMs))
   }
 
@@ -168,6 +202,11 @@ export class RainDrops {
     this.nextSplash = (this.nextSplash + 1) % this.splashes.length
     splash.setPosition(Math.round(x), Math.round(y)).setVisible(true).play(EFFECT.rainSplash.key)
   }
+}
+
+function followRain(drop: Drop, { band, lean }: RainNow): void {
+  drop.band = band
+  drop.lean = lean
 }
 
 /** A drop's frame: its length clamped to the drawn lengths (frame 0 is the bare head, the strip's last is empty). */

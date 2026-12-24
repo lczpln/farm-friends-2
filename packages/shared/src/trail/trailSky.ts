@@ -39,3 +39,21 @@ export function trailBiomeAt(map: GameMap, point: { x: number; y: number }): Bio
   )
   return zone?.name as Biome | undefined
 }
+
+/** A biome's stretch of the built trail: from `from` up to `to` along it (u, in tiles), over its whole width. */
+export interface TrailStretch {
+  biome: Biome
+  from: number
+  to: number
+}
+
+/** The biome stretches of a trail map (its `bioma` zones), north first. */
+export function trailStretchesOf(map: Pick<GameMap, 'zones'>): TrailStretch[] {
+  return map.zones
+    .filter(({ kind }) => kind === TRAIL_MAP.biomeZoneKind)
+    .map(({ name, area }) => {
+      const along = area.map(({ x }) => x)
+      return { biome: name as Biome, from: Math.min(...along), to: Math.max(...along) }
+    })
+    .sort((one, other) => one.from - other.from)
+}
