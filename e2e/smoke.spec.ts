@@ -312,7 +312,10 @@ test(
     await page.waitForFunction(() => window.__ff2!.guardDogTile() !== null)
     const before = (await dog())!
     await move(8.4, 14.4)
-    await drag(2, 7)
+    // In two drags: in one, the finger would end in the screen's edge band (MOVE.edgePx), where the camera pans on its
+    // own for as long as the finger rests there, so a slow runner dropped the house tiles away.
+    await drag(1, 3)
+    await drag(1, 4)
     await expect.poll(preview).toMatchObject({ position: { x: 11, y: 22 }, refusal: null })
     await finish('ok')
     const after = (await dog())!
