@@ -23,7 +23,6 @@ import {
   CARPENTRY_SCENE,
   carpentryPaperSize,
   FRIENDS_SCENE,
-  FRIENDS_SHEET_ART,
   friendsSheetSizes,
   MENU_SCENE,
   MENU_SHEET_ART,
