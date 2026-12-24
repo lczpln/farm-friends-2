@@ -20,13 +20,14 @@ export class CoinPill {
   private readonly shadow: Phaser.GameObjects.NineSlice
   private readonly coin: Phaser.GameObjects.Image
   private readonly number: Phaser.GameObjects.BitmapText
-  private count?: Phaser.Tweens.Tween
+  /** Rises still rolling, each with the réis it has yet to show: one never cuts short another's roll. */
+  private readonly rises = new Set<{ left: number; count?: Phaser.Tweens.Tween }>()
   private right = 0
   private top = 0
 
   constructor(
     private readonly scene: Phaser.Scene,
-    reis: number,
+    private reis: number,
     depth = UI_DEPTH,
   ) {
     const art = scene.textures.getFrame(HUD_SCENE.coinPill)
@@ -86,7 +87,7 @@ export class CoinPill {
   }
 
   destroy(): void {
-    this.count?.stop()
+    for (const rise of this.rises) rise.count?.stop()
     this.pill.destroy()
     this.shadow.destroy()
     this.coin.destroy()
@@ -138,18 +139,30 @@ export class CoinPill {
 
   /** Shows a new sum; a rise rolls up (over `timing`, e.g. while paid coins fly in). */
   show(reis: number, before: number, timing?: CountTiming): void {
-    this.count?.stop()
     // sized once for the larger sum, so the coin does not slide while paid coins fly into it
     this.fitTo(formatReis(Math.max(reis, before)))
-    const show = (value: number) => {
-      this.number.setText(formatReis(value))
-      this.placeNumber()
-    }
-    if (reis > before) this.count = countUp(this.scene, before, reis, show, timing)
-    else {
-      show(reis)
+    this.reis = reis
+    if (reis > before) {
+      const rise: { left: number; count?: Phaser.Tweens.Tween } = { left: reis - before }
+      this.rises.add(rise)
+      const roll = (risen: number) => {
+        rise.left = reis - before - risen
+        if (rise.left === 0) this.rises.delete(rise)
+        this.showNumber()
+      }
+      rise.count = countUp(this.scene, 0, reis - before, roll, timing)
+    } else {
+      this.showNumber()
       this.pulse()
     }
+  }
+
+  /** The réis less what is still to roll in. */
+  private showNumber(): void {
+    let shown = this.reis
+    for (const { left } of this.rises) shown -= left
+    this.number.setText(formatReis(Math.max(0, shown)))
+    this.placeNumber()
   }
 
   /** Widens the pill (never below its drawn width) to hold `text`, then places it all from the right end. */
