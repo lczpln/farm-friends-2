@@ -6,7 +6,6 @@ import {
   type StealRequest,
   itemInfo,
   THEFT,
-  MINUTE_MS,
   THEFT_REFUSAL,
   THEFT_EVENT,
   tileToWorld,
@@ -33,6 +32,7 @@ import {
 } from '../constants/theft'
 import { onRoomMessage } from '../net/onRoomMessage'
 import type { GameFeedback } from '../state/GameFeedback'
+import { waitWords } from '../ui/duration'
 import { iconFrame } from '../ui/icons'
 import type { ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { Toast } from '../ui/kit/Toast'
@@ -357,8 +357,4 @@ export class FarmThefts {
   }
 }
 
-function comeBack(waitMs = 0): string {
-  const minutes = Math.max(1, Math.ceil(waitMs / MINUTE_MS))
-  const [hours, rest] = [Math.floor(minutes / 60), minutes % 60]
-  return THEFT_TEXT.comeBack([hours && `${hours} h`, rest && `${rest} min`].filter(Boolean).join(' '))
-}
+const comeBack = (waitMs = 0): string => THEFT_TEXT.comeBack(waitWords(waitMs))

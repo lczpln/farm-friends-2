@@ -54,7 +54,10 @@ const VILLAGE_UI_SOUNDS = [
   // The donation box (#174): a goal reached; the Golden Book (#175): a name written.
   SOUND.levelUp,
   SOUND.chapter,
-  // The order board (#194): an order delivered.
+  // The order board (#194): its tickets pinned, the stamp, the stub torn off, an order delivered.
+  SOUND.pieceLand,
+  SOUND.repairSeal,
+  SOUND.letter,
   SOUND.mission,
 ]
 
