@@ -112,10 +112,37 @@ describe('packCharacterSheet', () => {
       meta: { size: { w: 20, h: 20 }, frameTags: [{ name: 'idle-down', from: 0, to: 0 }] },
     }
 
-    const packed = packCharacterSheetGroup([a, b], sheet)
-    const f = packed.sheet.frames['idle-down 0']!
+    const packed = packCharacterSheetGroup([a, b], [sheet])
+    const f = packed.sheets[0]!.frames['idle-down 0']!
     expect(f.spriteSourceSize).toEqual({ x: 4, y: 5, w: 5, h: 5 })
     expect(getPixel(packed.pngs[0]!, f.frame.x, f.frame.y)).toEqual([100, 10, 10, 255])
     expect(getPixel(packed.pngs[1]!, f.frame.x + 4, f.frame.y + 4)).toEqual([10, 100, 10, 255])
+  })
+
+  it('keeps where each of two characters wears a garment that is the same picture on both', () => {
+    const hat = makePng(6, 6)
+    setPixel(hat, 2, 3, 7, 0, 0)
+    const wornAt = (x: number, y: number, sourceSize: { w: number; h: number }): AsepriteHashSheet => ({
+      frames: {
+        'idle-down 0': {
+          frame: { x: 0, y: 0, w: 6, h: 6 },
+          trimmed: true,
+          spriteSourceSize: { x, y, w: 6, h: 6 },
+          sourceSize,
+          duration: 150,
+        },
+      },
+      meta: { size: { w: 6, h: 6 }, frameTags: [{ name: 'idle-down', from: 0, to: 0 }] },
+    })
+
+    const { sheets } = packCharacterSheetGroup(
+      [hat],
+      [wornAt(20, 4, { w: 90, h: 80 }), wornAt(24, 9, { w: 96, h: 84 })],
+    )
+
+    expect(sheets.map(({ frames }) => frames['idle-down 0'])).toMatchObject([
+      { spriteSourceSize: { x: 22, y: 7, w: 1, h: 1 }, sourceSize: { w: 90, h: 80 } },
+      { spriteSourceSize: { x: 26, y: 12, w: 1, h: 1 }, sourceSize: { w: 96, h: 84 } },
+    ])
   })
 })

@@ -3,10 +3,10 @@
  * the trimmed frames tightly into compact atlases.
  *
  * Atelier exports character sheets on a fixed cell grid (e.g. 3630x2304 = 33.45 MB decoded), where >90% of pixels are
- * transparent. Skin-tone recolours in `phaser/pack.json` share one `atlasURL` across multiple `textureURL` PNGs, so
- * each group sharing an atlas JSON is trimmed to the union of its non-transparent pixels per frame and packed with
- * one shared layout. Body sheets drop to ~3-4 MB decoded and layer sheets even smaller while keeping every frame
- * name (`<tag> <n>`), tag, point and event intact in standard Aseprite JSON hash format (`trimmed: true`,
+ * transparent. Pictures that share an atlas JSON in `phaser/pack.json`, and atlases that share a picture (atelier writes
+ * two that are alike once), are trimmed to the union of their non-transparent pixels per frame and packed with one
+ * shared layout. Body sheets drop to ~3-4 MB decoded and layer sheets even smaller while keeping every frame name
+ * (`<tag> <n>`), tag, point and event intact in standard Aseprite JSON hash format (`trimmed: true`,
  * `spriteSourceSize`, `sourceSize`).
  *
  * usage: tsx tools/pack-character-sheets.ts
@@ -150,7 +150,7 @@ export function packRects(
 
 export interface PackedSheetGroupResult {
   pngs: PNG[]
-  sheet: AsepriteHashSheet
+  sheets: AsepriteHashSheet[]
   before: { width: number; height: number }
   after: { width: number; height: number }
 }
@@ -162,138 +162,86 @@ export interface PackedSheetResult {
   after: { width: number; height: number }
 }
 
-/**
- * Trims and packs a group of PNGs that share one Aseprite JSON atlas (e.g. skin-tone recolours of the same clothing
- * layer), keeping frame names, order, durations, tags, points and events intact.
- */
-export function packCharacterSheetGroup(sources: readonly PNG[], sheet: AsepriteHashSheet): PackedSheetGroupResult {
-  if (sources.length === 0) throw new Error('packCharacterSheetGroup requires at least one PNG')
-  const first = sources[0]!
-  const before = { width: first.width, height: first.height }
-  const entries = Object.entries(sheet.frames)
-  const trimmedMeta = new Map<
-    string,
-    {
-      entry: AsepriteFrameEntry
-      srcX: number
-      srcY: number
-      trimX: number
-      trimY: number
-      w: number
-      h: number
-      sourceW: number
-      sourceH: number
-      empty: boolean
-    }
-  >()
-  const packItems: PackItem[] = []
-  let hasEmpty = false
+/** The part of a frame that has pixels (inside the frame), and its place in the packed picture; null when it has none. */
+interface KeptPart {
+  part: Rect
+  at: { x: number; y: number }
+}
 
-  for (const [name, entry] of entries) {
-    const baseOffsetX = entry.trimmed && entry.spriteSourceSize ? entry.spriteSourceSize.x : 0
-    const baseOffsetY = entry.trimmed && entry.spriteSourceSize ? entry.spriteSourceSize.y : 0
-    const sourceW = entry.sourceSize?.w ?? entry.frame.w
-    const sourceH = entry.sourceSize?.h ?? entry.frame.h
-
-    let tight: Rect | null = null
-    if (entry.frame.w > 0 && entry.frame.h > 0) {
-      for (const source of sources) tight = unionRect(tight, trimFrame(source, entry.frame))
-    }
-
-    if (!tight) {
-      hasEmpty = true
-      trimmedMeta.set(name, {
-        entry,
-        srcX: 0,
-        srcY: 0,
-        trimX: 0,
-        trimY: 0,
-        w: 0,
-        h: 0,
-        sourceW,
-        sourceH,
-        empty: true,
-      })
-      continue
-    }
-
-    trimmedMeta.set(name, {
-      entry,
-      srcX: entry.frame.x + tight.x,
-      srcY: entry.frame.y + tight.y,
-      trimX: baseOffsetX + tight.x,
-      trimY: baseOffsetY + tight.y,
-      w: tight.w,
-      h: tight.h,
-      sourceW,
-      sourceH,
-      empty: false,
-    })
-    packItems.push({ id: name, w: tight.w, h: tight.h })
+/** A frame's entry once packed. An empty frame shows the transparent pixel at the packed picture's corner. */
+function packedFrame(entry: AsepriteFrameEntry, kept: KeptPart | null): AsepriteFrameEntry {
+  const { w, h } = entry.sourceSize ?? entry.frame
+  const packed = { ...entry, rotated: false, trimmed: true, sourceSize: { w, h } }
+  if (!kept) return { ...packed, frame: { x: 0, y: 0, w: 1, h: 1 }, spriteSourceSize: { x: 0, y: 0, w: 0, h: 0 } }
+  const { part, at } = kept
+  // Where the frame itself already lies in its source.
+  const { x, y } = entry.trimmed && entry.spriteSourceSize ? entry.spriteSourceSize : { x: 0, y: 0 }
+  return {
+    ...packed,
+    frame: { ...at, w: part.w, h: part.h },
+    spriteSourceSize: { x: x + part.x, y: y + part.y, w: part.w, h: part.h },
   }
+}
 
-  const layout = packRects(packItems, MAX_ATLAS_WIDTH, hasEmpty)
-  const pngs = sources.map(() => {
+/** Where a sheet cuts its picture, frame by frame. */
+const cutsOf = ({ frames }: AsepriteHashSheet) =>
+  JSON.stringify(Object.entries(frames).map(([name, { frame }]) => [name, frame.x, frame.y, frame.w, frame.h]))
+
+/**
+ * Trims and packs PNGs that share their atlases (recolours of one drawing, or one garment that is the same picture on
+ * two characters), keeping each atlas's frame names, order, durations, tags, points, events and places in the source.
+ */
+export function packCharacterSheetGroup(
+  sources: readonly PNG[],
+  sheets: readonly AsepriteHashSheet[],
+): PackedSheetGroupResult {
+  const [first] = sources
+  const [shared] = sheets
+  if (!first || !shared) throw new Error('packCharacterSheetGroup requires at least one PNG and one atlas')
+  if (sheets.some((sheet) => cutsOf(sheet) !== cutsOf(shared)))
+    throw new Error('atlases that share a picture cut it differently')
+  const cells = Object.entries(shared.frames).map(([name, { frame }]) => ({
+    name,
+    frame,
+    part: sources.reduce<Rect | null>((box, source) => unionRect(box, trimFrame(source, frame)), null),
+  }))
+
+  const items = cells.flatMap(({ name, part }) => (part ? [{ id: name, w: part.w, h: part.h }] : []))
+  const layout = packRects(items, MAX_ATLAS_WIDTH, items.length < cells.length)
+  const pngs = sources.map((source) => {
     const out = new PNG({ width: layout.width, height: layout.height })
     out.data.fill(0)
+    for (const { name, frame, part } of cells) {
+      if (!part) continue
+      const at = layout.placed.get(name)!
+      for (let row = 0; row < part.h; row++) {
+        const from = ((frame.y + part.y + row) * source.width + frame.x + part.x) * RGBA_BYTES
+        const to = ((at.y + row) * out.width + at.x) * RGBA_BYTES
+        source.data.copy(out.data, to, from, from + part.w * RGBA_BYTES)
+      }
+    }
     return out
   })
 
-  const frames: Record<string, AsepriteFrameEntry> = {}
-  for (const [name] of entries) {
-    const info = trimmedMeta.get(name)!
-    if (info.empty) {
-      frames[name] = {
-        ...info.entry,
-        frame: { x: 0, y: 0, w: 1, h: 1 },
-        rotated: false,
-        trimmed: true,
-        spriteSourceSize: { x: 0, y: 0, w: 0, h: 0 },
-        sourceSize: { w: info.sourceW, h: info.sourceH },
-      }
-      continue
-    }
-
-    const dst = layout.placed.get(name)!
-    for (let s = 0; s < sources.length; s++) {
-      const source = sources[s]!
-      const out = pngs[s]!
-      for (let dy = 0; dy < info.h; dy++) {
-        const srcStart = ((info.srcY + dy) * source.width + info.srcX) * RGBA_BYTES
-        const dstStart = ((dst.y + dy) * out.width + dst.x) * RGBA_BYTES
-        source.data.copy(out.data, dstStart, srcStart, srcStart + info.w * RGBA_BYTES)
-      }
-    }
-
-    frames[name] = {
-      ...info.entry,
-      frame: { x: dst.x, y: dst.y, w: info.w, h: info.h },
-      rotated: false,
-      trimmed: true,
-      spriteSourceSize: { x: info.trimX, y: info.trimY, w: info.w, h: info.h },
-      sourceSize: { w: info.sourceW, h: info.sourceH },
-    }
-  }
-
+  const keptOf = new Map(cells.map(({ name, part }) => [name, part && { part, at: layout.placed.get(name)! }]))
   return {
     pngs,
-    sheet: {
+    sheets: sheets.map((sheet) => ({
       ...sheet,
-      frames,
-      meta: {
-        ...sheet.meta,
-        size: { w: layout.width, h: layout.height },
-      },
-    },
-    before,
+      frames: Object.fromEntries(
+        Object.entries(sheet.frames).map(([name, entry]) => [name, packedFrame(entry, keptOf.get(name) ?? null)]),
+      ),
+      meta: { ...sheet.meta, size: { w: layout.width, h: layout.height } },
+    })),
+    before: { width: first.width, height: first.height },
     after: { width: layout.width, height: layout.height },
   }
 }
 
 /** Convenience wrapper for packing a single PNG + JSON sheet. */
 export function packCharacterSheet(source: PNG, sheet: AsepriteHashSheet): PackedSheetResult {
-  const result = packCharacterSheetGroup([source], sheet)
-  return { png: result.pngs[0]!, sheet: result.sheet, before: result.before, after: result.after }
+  const { pngs, sheets, before, after } = packCharacterSheetGroup([source], [sheet])
+  return { png: pngs[0]!, sheet: sheets[0]!, before, after }
 }
 
 interface PackFileEntry {
@@ -372,24 +320,11 @@ export function packCharacterSheets(clientAssetsDir: string): PackSheetsSummary 
     const texturePaths = comp.textures.map((url) => join(clientAssetsDir, url)).filter((p) => existsSync(p))
     if (atlasPaths.length === 0 || texturePaths.length === 0) continue
 
-    const parsedAtlases = atlasPaths.map((p) => JSON.parse(readFileSync(p, 'utf8')) as Partial<AsepriteHashSheet>)
-    const baseSheet = parsedAtlases[0]
-    if (!baseSheet?.frames || !baseSheet.meta?.size) continue
-
-    const sources = texturePaths.map((p) => PNG.sync.read(readFileSync(p)))
-    const packed = packCharacterSheetGroup(sources, baseSheet as AsepriteHashSheet)
-    for (let i = 0; i < texturePaths.length; i++) {
-      writeFileSync(texturePaths[i]!, PNG.sync.write(packed.pngs[i]!))
-    }
-    for (let i = 0; i < atlasPaths.length; i++) {
-      const orig = parsedAtlases[i]!
-      const updated: AsepriteHashSheet = {
-        ...orig,
-        frames: packed.sheet.frames,
-        meta: { ...orig.meta, size: packed.sheet.meta.size },
-      }
-      writeFileSync(atlasPaths[i]!, `${JSON.stringify(updated)}\n`)
-    }
+    const atlasSheets = atlasPaths.map((path) => JSON.parse(readFileSync(path, 'utf8')) as AsepriteHashSheet)
+    const sources = texturePaths.map((path) => PNG.sync.read(readFileSync(path)))
+    const packed = packCharacterSheetGroup(sources, atlasSheets)
+    texturePaths.forEach((path, i) => writeFileSync(path, PNG.sync.write(packed.pngs[i]!)))
+    atlasPaths.forEach((path, i) => writeFileSync(path, `${JSON.stringify(packed.sheets[i]!)}\n`))
 
     const beforeBytes = packed.before.width * packed.before.height * RGBA_BYTES
     const afterBytes = packed.after.width * packed.after.height * RGBA_BYTES

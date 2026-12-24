@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_LOOK, type CharacterLook } from '../constants/character'
-import { characterKey, cycleTag, layerKeys, type CharacterLayersInfo } from './characterLook'
+import { characterKey, cycleTag, layerKeys, layersInfoKey, type CharacterLayersInfo } from './characterLook'
 
 const INFO: CharacterLayersInfo = {
   frameArt: [29, 34],
@@ -15,10 +15,11 @@ const INFO: CharacterLayersInfo = {
 }
 
 describe('character look', () => {
-  it("names sheets as atelier's paperdoll export does", () => {
+  it("names a sheet by its body, skin, item and colour, and a body's layer order whatever the skin", () => {
     const look: CharacterLook = { body: 'mulher', tone: 'escura', wearing: [] }
     expect(characterKey(look, 'camisa', 'azul')).toBe('personagem_mulher_escura__camisa_azul')
     expect(characterKey({ ...look, tone: undefined }, 'corpo')).toBe('personagem_mulher__corpo')
+    expect(layersInfoKey(look)).toBe('personagem_mulher__camadas')
   })
 
   it('draws the body first, then the clothes by their atelier layer, whatever order they are listed in', () => {

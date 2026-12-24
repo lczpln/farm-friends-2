@@ -2,7 +2,7 @@ import type { Facing } from '@ff2/shared'
 import Phaser from 'phaser'
 import type { CharacterCycle, CharacterLook } from '../constants/character'
 import { BAKED_CHARACTER_PREFIX, CHARACTER_CYCLE, WALK_CYCLE_TIME_SCALE } from '../constants/character'
-import { bodyKey, cycleTag, layerKeys, layersInfoKey, type CharacterLayersInfo, type SheetLook } from './characterLook'
+import { bodyKey, cycleTag, layerKeys, layersInfoKey, type CharacterLayersInfo } from './characterLook'
 import { addSheetAnimations, type AsepriteSheet, type SheetPoint } from './asepriteSheet'
 import { sheetForCycles, type SheetArea } from './sheetCycles'
 import { frameHasPixels, isTrimmedSheet, planPackedBake } from './packedBake'
@@ -75,7 +75,7 @@ export class Paperdoll {
   /** The cycle last asked for (its tag may wait for the look to load). */
   private cycle: CharacterCycle | undefined
   private held: BakedLookEntry | undefined
-  private wanted: SheetLook | undefined
+  private wanted: CharacterLook | undefined
   /** Ready when the look last asked for is on the sprite. */
   ready: Promise<void> = Promise.resolve()
 
@@ -87,8 +87,6 @@ export class Paperdoll {
     private readonly scene: Phaser.Scene,
     look: CharacterLook,
     private readonly cycles?: readonly CharacterCycle[],
-    /** Draws the body from other sheets of it (`-retrato`: the character screen's bigger farmer). */
-    private readonly bodySheetSuffix = '',
   ) {
     this.sprite = scene.add.sprite(0, 0, EMPTY_TEXTURE).setVisible(false)
     this.sprite.once(Phaser.GameObjects.Events.DESTROY, () => this.releaseHeld())
@@ -96,8 +94,7 @@ export class Paperdoll {
   }
 
   /** Dresses the doll (character creation too): the new look is loaded and baked once, and the cycle keeps playing. */
-  setLook(worn: CharacterLook): void {
-    const look: SheetLook = { ...worn, body: `${worn.body}${this.bodySheetSuffix}` }
+  setLook(look: CharacterLook): void {
     this.wanted = look
     const { textureKey } = lookInfo(this.scene, look, this.cycles)
     if (this.held?.textureKey === textureKey) {
@@ -267,7 +264,7 @@ export class Paperdoll {
 /** The look's layer table (eager: atelier's camadas.json) and its baked texture key. */
 function lookInfo(
   scene: Phaser.Scene,
-  look: SheetLook,
+  look: CharacterLook,
   cycles: readonly CharacterCycle[] | undefined,
 ): { info: CharacterLayersInfo; keys: string[]; textureKey: string } {
   const info = scene.cache.json.get(layersInfoKey(look)) as CharacterLayersInfo | undefined
@@ -306,7 +303,7 @@ function releaseBaked(scene: Phaser.Scene, entry: BakedLookEntry): void {
  */
 async function acquireBakedLook(
   scene: Phaser.Scene,
-  look: SheetLook,
+  look: CharacterLook,
   cycles: readonly CharacterCycle[] | undefined,
 ): Promise<BakedLookEntry | undefined> {
   const { info, keys, textureKey } = lookInfo(scene, look, cycles)
@@ -338,7 +335,7 @@ async function acquireBakedLook(
 
 async function bakeLookOnce(
   scene: Phaser.Scene,
-  look: SheetLook,
+  look: CharacterLook,
   cycles: readonly CharacterCycle[] | undefined,
   info: CharacterLayersInfo,
   keys: readonly string[],
