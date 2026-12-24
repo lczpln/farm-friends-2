@@ -22,7 +22,6 @@ import { friendRefusalText as refusalText } from './friendRefusal'
 import { FriendLineView } from './FriendLineView'
 import { FriendPortraits } from './FriendPortraits'
 import { GiftQuotaRow } from './GiftQuotaRow'
-import { SheetFoot } from './SheetFoot'
 import { UnfriendPaper } from './UnfriendPaper'
 
 /** Plays a sound by its id (GameAudio). */
@@ -51,8 +50,6 @@ export interface FriendsSheetAnchor {
 export class FriendsSheet {
   private readonly sheet: WoodSheet
   private readonly strap: Phaser.GameObjects.Image
-  /** Hides what the last line shown lacks of its room. */
-  private readonly foot: SheetFoot
   private readonly back: WoodButton
   private readonly title: Phaser.GameObjects.BitmapText
   private readonly askButton: Phaser.GameObjects.Image
@@ -111,7 +108,6 @@ export class FriendsSheet {
       },
       onHidden: () => this.cleared(),
     })
-    this.foot = new SheetFoot(scene, this.sheet, UI_DEPTH + MENU_LAYER.closeIcon)
     this.strap = scene.add
       .image(0, 0, MENU_SCENE.strap)
       .setOrigin(0.5, 1)
@@ -184,7 +180,6 @@ export class FriendsSheet {
       gameObject === this.shield ||
       this.unfriendPaper.owns(gameObject) ||
       this.sheet.owns(gameObject) ||
-      this.foot.owns(gameObject) ||
       this.back.owns(gameObject) ||
       gameObject === this.askButton ||
       [...this.lines.values()].some((line) => line.owns(gameObject))
@@ -453,8 +448,7 @@ export class FriendsSheet {
     const index = this.stops.indexOf(this.scroll)
     this.stops = friendStops(
       [...this.lines.values()].map((view) => ({ heading: view.line.kind === 'heading', height: view.height })),
-      // The last person stops clear of the wood.
-      FRIENDS_SHEET.window - FRIENDS_SHEET.padding,
+      FRIENDS_SHEET.window,
     )
     this.scroll = this.stops[Math.min(index, this.stops.length - 1)]!
     if (this.sheet.isOpen) this.sheet.layout()
@@ -476,7 +470,6 @@ export class FriendsSheet {
   }
 
   private setContentVisible(visible: boolean): void {
-    this.foot.setVisible(visible)
     this.strap.setVisible(visible)
     this.back.setVisible(visible)
     this.title.setVisible(visible)
@@ -572,7 +565,6 @@ export class FriendsSheet {
 
     this.window = { left, top, width, height: FRIENDS_SHEET.window }
     const windowFoot = top + FRIENDS_SHEET.window
-    this.foot.place(windowFoot, alpha)
     const shown = this.sheet.isOpen || alpha > 0
     let pinned: FriendLineView | undefined
     for (const line of this.lines.values()) {
@@ -590,9 +582,8 @@ export class FriendsSheet {
       .setPosition(right + padding / 2, start + Math.round(((height - thumbHeight) * this.scroll) / (last || 1)))
     for (const line of this.lines.values()) {
       const lineTop = line === pinned ? top : top + line.shownY - this.scroll
-      // A person may run on under the wood, never past it; a heading shows whole.
-      const lowest = line.line.kind === 'heading' ? windowFoot : windowFoot + FRIENDS_SHEET.underWindow
-      const inWindow = line === pinned || (lineTop >= (pinned ? start : top) - 1 && lineTop + line.height <= lowest + 1)
+      const inWindow =
+        line === pinned || (lineTop >= (pinned ? start : top) - 1 && lineTop + line.height <= windowFoot + 1)
       line.place(left, width, lineTop, alpha, inWindow, shown)
     }
   }

@@ -1,6 +1,6 @@
 import type { Friend } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { FRIENDS_SHEET_ART } from '../../constants/entryArt'
+import { FRIENDS_SHEET_ART, friendsListHeight } from '../../constants/entryArt'
 import { fitText, friendLines, friendStops, personKey } from './friendLines'
 
 const friend = (name: string, level = 1): Friend => ({
@@ -71,9 +71,13 @@ describe('friendStops', () => {
 })
 
 describe('the list window', () => {
-  it('shows at least half of the next friend, and the sheet has the wood and paper to cover the rest', () => {
-    const { peek, friendLine, listFoot, border, lineFoot } = FRIENDS_SHEET_ART
-    expect(peek).toBeGreaterThanOrEqual(friendLine / 2)
-    expect(friendLine - peek).toBeLessThanOrEqual(listFoot + border + lineFoot)
+  it('holds three friends whole and scrolls from the fourth on', () => {
+    const { heading, friendLine } = FRIENDS_SHEET_ART
+    const listOf = (count: number) => [
+      { heading: true, height: heading },
+      ...Array.from({ length: count }, () => ({ heading: false, height: friendLine })),
+    ]
+    expect(friendStops(listOf(3), friendsListHeight())).toEqual([0])
+    expect(friendStops(listOf(4), friendsListHeight())).toEqual([0, friendLine])
   })
 })
