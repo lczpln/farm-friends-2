@@ -1,21 +1,24 @@
 import { readFileSync } from 'node:fs'
-import { CHARACTER_BODIES, CHARACTER_TONES, STARTER_WEAR } from '@ff2/shared'
+import { CHARACTER_BODIES, CHARACTER_TONES, STARTER_WEAR, variantOf } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { PORTRAIT_SHEET_SUFFIX } from '../constants/character'
 import { layerKeys, layersInfoKey, type CharacterLayersInfo } from './characterLook'
 import { splitCharacterSheets, type AssetPack } from './characterPack'
 
 describe('splitCharacterSheets', () => {
-  it('keeps palette zero and the shared URLs for the on-demand loader', () => {
-    const layer = {
-      key: 'personagem_mulher__camisa',
-      type: 'aseprite',
-      textureURL: 'personagens/mulher/camisa.indexed.webp',
-      atlasURL: 'personagens/mulher/camisa.json',
-      palette: 0,
-    }
-    const { sheets, pack } = splitCharacterSheets({ atelier: { files: [layer] } })
-    expect(sheets.get(layer.key)).toEqual({ textureURL: layer.textureURL, atlasURL: layer.atlasURL, palette: 0 })
+  it('gives every colour and skin of a painted sheet its own key and palette, from the same two files', () => {
+    const urls = { textureURL: 'personagens/mulher/camisa.webp', atlasURL: 'personagens/mulher/camisa.json' }
+    const painted = { character: 'mulher', item: 'camisa', skins: [null, 'morena'], variants: [null, 'azul', 'verde'] }
+    const { sheets, pack } = splitCharacterSheets({
+      atelier: { files: [{ key: 'personagem_mulher__camisa', type: 'aseprite', ...urls, painted }] },
+    })
+    expect(Object.fromEntries(sheets)).toEqual({
+      personagem_mulher__camisa: { ...urls, palette: 0 },
+      personagem_mulher__camisa_azul: { ...urls, palette: 1 },
+      personagem_mulher__camisa_verde: { ...urls, palette: 2 },
+      personagem_mulher_morena__camisa: { ...urls, palette: 3 },
+      personagem_mulher_morena__camisa_azul: { ...urls, palette: 4 },
+      personagem_mulher_morena__camisa_verde: { ...urls, palette: 5 },
+    })
     expect(pack.atelier?.files).toEqual([])
   })
 
@@ -66,7 +69,7 @@ describe('splitCharacterSheets', () => {
   })
 })
 
-it('exports every starter option for both the creation portrait and the in-game character, in every skin tone', () => {
+it('exports every starter option in every skin tone', () => {
   const root = new URL('../../public/assets/atelier/', import.meta.url)
   const source = JSON.parse(readFileSync(new URL('phaser/pack.json', root), 'utf8')) as AssetPack
   const { pack, sheets } = splitCharacterSheets(source)
@@ -74,17 +77,15 @@ it('exports every starter option for both the creation portrait and the in-game 
   for (const body of CHARACTER_BODIES) {
     const wearing = STARTER_WEAR.flatMap((slot) =>
       slot.itemsByBody[body].flatMap((item) =>
-        slot.variants.map((variant) => (variant ? { item, variant } : { item })),
+        slot.colours.map((colour) => ({ item, variant: variantOf(item, colour) })),
       ),
     )
     for (const tone of [undefined, ...CHARACTER_TONES]) {
-      for (const suffix of ['', PORTRAIT_SHEET_SUFFIX]) {
-        const look = { body: body + suffix, tone, wearing }
-        const url = files.find((file) => file.key === layersInfoKey(look))?.url
-        if (!url) throw new Error('Missing wardrobe: ' + layersInfoKey(look))
-        const info = JSON.parse(readFileSync(new URL(url, root), 'utf8')) as CharacterLayersInfo
-        for (const key of layerKeys(look, info)) expect(sheets.has(key), key).toBe(true)
-      }
+      const look = { body, tone, wearing }
+      const url = files.find((file) => file.key === layersInfoKey(look))?.url
+      if (!url) throw new Error('Missing wardrobe: ' + layersInfoKey(look))
+      const info = JSON.parse(readFileSync(new URL(url, root), 'utf8')) as CharacterLayersInfo
+      for (const key of layerKeys(look, info)) expect(sheets.has(key), key).toBe(true)
     }
   }
 })

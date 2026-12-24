@@ -7,7 +7,7 @@ export const CHARACTER_BODIES = ['homem', 'mulher'] as const
 export type CharacterBody = (typeof CHARACTER_BODIES)[number]
 
 /** Skin tones beyond the base one (the base tone is `tone` left out), as atelier names the body variants. */
-export const CHARACTER_TONES = ['morena', 'escura'] as const
+export const CHARACTER_TONES = ['clara', 'morena', 'escura', 'retinta'] as const
 export type CharacterTone = (typeof CHARACTER_TONES)[number]
 
 export interface WearChoice {
@@ -31,8 +31,8 @@ export interface StarterWearSlot {
   slot: WearSlot
   /** The items on offer for each body (hair styles and garments), its default first; an empty list: not offered to that body. */
   itemsByBody: Record<CharacterBody, readonly string[]>
-  /** The colour variants on offer; `undefined` is the item's own colours. */
-  variants: readonly (string | undefined)[]
+  /** The colours on offer, the same for every item of the slot. Which variant an item wears for one: `variantOf`. */
+  colours: readonly string[]
   /** An optional slot may be left empty (no hat). */
   optional: boolean
   /**
@@ -41,8 +41,7 @@ export interface StarterWearSlot {
    */
   mayBeBare?: boolean
   /**
-   * The slot wears the colour picked for another slot (the beard the hair's): its variant is the one at the same place
-   * in its `variants` as the other slot's in theirs, never picked on its own.
+   * The slot wears the colour picked for another slot (the beard the hair's), never picked on its own.
    */
   colourOf?: WearSlot
 }
@@ -78,51 +77,112 @@ const GLASSES = ['oculos-grau'] as const
 const HATS = ['chapeu', 'chapeu-pescador', 'bone', 'boina', 'lenco'] as const
 const SHIRTS = ['camisa', 'camisa-botoes', 'camisa-xadrez', 'camisa-listrada'] as const
 
+/** The colour of what is offered in its own colours only, and of the hair as it is drawn. */
+export const BASE_COLOUR = 'base'
+const HAIR_COLOURS = [BASE_COLOUR, 'loiro', 'ruivo', 'grisalho', 'preto', 'castanho-claro', 'branco'] as const
+
+/** The colours of every garment, boot and hat, so a whole outfit can be of one colour (Lucas 2026-12-24). */
+export const CLOTHES_COLOURS = [
+  'vermelho',
+  'laranja',
+  'amarelo',
+  'creme',
+  'branca',
+  'rosa',
+  'lilas',
+  'roxo',
+  'azul',
+  'jeans',
+  'verde',
+  'verde-escuro',
+  'caqui',
+  'couro',
+  'marrom',
+  'preto',
+] as const
+export type ClothesColour = (typeof CLOTHES_COLOURS)[number]
+
+/** The colour each item is drawn in: it wears no variant for it, and starts in it. A straw hat's colour is its ribbon's. */
+const OWN_COLOUR: Readonly<Record<string, ClothesColour>> = {
+  camisa: 'vermelho',
+  'camisa-botoes': 'vermelho',
+  'camisa-xadrez': 'vermelho',
+  'camisa-listrada': 'vermelho',
+  'blusa-alca': 'vermelho',
+  calca: 'jeans',
+  saia: 'jeans',
+  botas: 'marrom',
+  chapeu: 'marrom',
+  'chapeu-pescador': 'caqui',
+  bone: 'azul',
+  boina: 'marrom',
+  lenco: 'vermelho',
+}
+
+/** Items whose variant for a colour has another name (the beard's own "grisalho" is Tio Cedinho's white). */
+const VARIANT_NAME: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  botas: { couro: 'claras' },
+  barba: { grisalho: 'cinza' },
+  'barba-longa': { grisalho: 'cinza' },
+  bigode: { grisalho: 'cinza' },
+  cavanhaque: { grisalho: 'cinza' },
+}
+
+/** The colour an item is drawn in. */
+export const ownColourOf = (item: string): string => OWN_COLOUR[item] ?? BASE_COLOUR
+
+/** The variant `item` wears to be of `colour`; undefined for its own. */
+export const variantOf = (item: string, colour: string): string | undefined =>
+  colour === ownColourOf(item) ? undefined : (VARIANT_NAME[item]?.[colour] ?? colour)
+
+/** The colour of a worn item among those its slot offers; undefined when it is not one of them. */
+export const colourOfWorn = (slot: StarterWearSlot, worn: WearChoice): string | undefined =>
+  slot.colours.find((colour) => variantOf(worn.item, colour) === worn.variant)
+
 /** What a new player can pick when making the character. Later wear is earned or bought in the game. */
 export const STARTER_WEAR: readonly StarterWearSlot[] = [
   {
     slot: 'cabelo',
     itemsByBody: { homem: hairFirst('cabelo-curto'), mulher: hairFirst('cabelo-longo') },
-    variants: [undefined, 'loiro', 'ruivo', 'grisalho', 'preto', 'castanho-claro', 'branco'],
+    colours: HAIR_COLOURS,
     optional: false,
     mayBeBare: true,
   },
   {
     slot: 'barba',
     itemsByBody: { homem: ['barba', 'barba-longa', 'bigode', 'cavanhaque'], mulher: [] },
-    // the hair's colours, in the hair's order (the beard's own grisalho is Tio Cedinho's white)
-    variants: [undefined, 'loiro', 'ruivo', 'cinza', 'preto', 'castanho-claro', 'branco'],
+    colours: HAIR_COLOURS,
     optional: true,
     colourOf: 'cabelo',
   },
   {
     slot: 'oculos',
     itemsByBody: { homem: GLASSES, mulher: GLASSES },
-    variants: [undefined],
+    colours: [BASE_COLOUR],
     optional: true,
   },
   {
     slot: 'camisa',
     itemsByBody: { homem: SHIRTS, mulher: [...SHIRTS, 'blusa-alca'] },
-    variants: [undefined, 'azul', 'verde', 'creme', 'preto', 'amarelo', 'rosa', 'lilas'],
+    colours: CLOTHES_COLOURS,
     optional: false,
   },
   {
     slot: 'calca',
     itemsByBody: { homem: ['calca'], mulher: ['calca', 'saia'] },
-    variants: [undefined, 'marrom', 'caqui', 'preto', 'verde-escuro'],
+    colours: CLOTHES_COLOURS,
     optional: false,
   },
   {
     slot: 'botas',
     itemsByBody: { homem: ['botas'], mulher: ['botas'] },
-    variants: [undefined, 'claras'],
+    colours: CLOTHES_COLOURS,
     optional: false,
   },
   {
     slot: 'chapeu',
     itemsByBody: { homem: HATS, mulher: HATS },
-    variants: [undefined],
+    colours: CLOTHES_COLOURS,
     optional: true,
   },
 ]
@@ -163,13 +223,13 @@ export function isCharacterLook(value: unknown): value is CharacterLook {
 }
 
 /**
- * A look a new player may create: every non-optional starter slot worn once with an offered variant, and nothing
+ * A look a new player may create: every non-optional starter slot worn once in an offered colour, and nothing
  * else. The server checks it on character creation.
  */
 export function isStarterLook(value: unknown): value is CharacterLook {
   if (!isCharacterLook(value)) return false
   const remaining = [...value.wearing]
-  const variantPlace = new Map<WearSlot, number>()
+  const colours = new Map<WearSlot, string>()
   for (const slot of STARTER_WEAR) {
     const items = slot.itemsByBody[value.body]
     const index = remaining.findIndex((choice) => items.includes(choice.item))
@@ -178,24 +238,23 @@ export function isStarterLook(value: unknown): value is CharacterLook {
       return false
     }
     const [choice] = remaining.splice(index, 1)
-    const place = slot.variants.indexOf(choice?.variant)
-    if (place < 0) return false
+    const colour = choice && colourOfWorn(slot, choice)
+    if (colour === undefined) return false
     // it takes the colour of the other slot when that one is worn (a beard on a bald head picks its own)
-    const ownerPlace = slot.colourOf === undefined ? undefined : variantPlace.get(slot.colourOf)
-    if (ownerPlace !== undefined && place !== ownerPlace) return false
-    variantPlace.set(slot.slot, place)
+    const ownerColour = slot.colourOf && colours.get(slot.colourOf)
+    if (ownerColour !== undefined && colour !== ownerColour) return false
+    colours.set(slot.slot, colour)
   }
   return remaining.length === 0
 }
 
-/** The look a new character starts with before the player changes anything: every slot in its first variant. */
+/** The look a new character starts with before the player changes anything: every slot's first item in its own colours. */
 export function defaultStarterLook(body: CharacterBody): CharacterLook {
   const wearing: WearChoice[] = []
   for (const slot of STARTER_WEAR) {
     const item = slot.itemsByBody[body][0]
     if (slot.optional || item === undefined) continue
-    const variant = slot.variants[0]
-    wearing.push(variant === undefined ? { item } : { item, variant })
+    wearing.push({ item })
   }
   return { body, wearing }
 }

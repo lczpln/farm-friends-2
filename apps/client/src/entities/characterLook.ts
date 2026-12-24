@@ -6,34 +6,28 @@ import {
   type CharacterLook,
 } from '../constants/character'
 
-/** The part of atelier's `camadas.json` the game reads: the sprite's foot and the layer of each item. */
+/** The part of atelier's `camadas.json` the game reads: the sprite's foot and the layer of each item, in every skin. */
 export interface CharacterLayersInfo {
   frameArt: readonly [number, number]
   pivot: readonly [number, number]
   layers: readonly { item: string; layer: number }[]
 }
 
-/**
- * A look as the sheets name it: `body` may be another drawing of the same body (`homem-retrato`, the character
- * screen's bigger farmer), with the same wardrobe.
- */
-export type SheetLook = Omit<CharacterLook, 'body'> & { body: string }
-
-const sheetOf = (look: SheetLook) => `${CHARACTER_KEY_PREFIX}${look.body}${look.tone ? `_${look.tone}` : ''}`
-
-/** The key of a sheet of this look: the bare body, the layer order, or a worn item in its variant. */
-export function characterKey(look: SheetLook, item: string, variant?: string): string {
-  return `${sheetOf(look)}${CHARACTER_ITEM_SEPARATOR}${item}${variant ? `_${variant}` : ''}`
+/** The key of a character's sheet in a skin tone (none: its own): the bare body, or an item in its variant. */
+export function characterKey(character: { body: string; tone?: string }, item: string, variant?: string): string {
+  const { body, tone } = character
+  return `${CHARACTER_KEY_PREFIX}${body}${tone ? `_${tone}` : ''}${CHARACTER_ITEM_SEPARATOR}${item}${variant ? `_${variant}` : ''}`
 }
 
-export const bodyKey = (look: SheetLook) => characterKey(look, CHARACTER_BODY_ITEM)
-export const layersInfoKey = (look: SheetLook) => characterKey(look, CHARACTER_LAYERS_ITEM)
+export const bodyKey = (look: CharacterLook) => characterKey(look, CHARACTER_BODY_ITEM)
+/** The order of a body's layers, whatever its skin. */
+export const layersInfoKey = ({ body }: CharacterLook) => characterKey({ body }, CHARACTER_LAYERS_ITEM)
 
 /**
  * The sheets to draw, bottom first: the body, then each worn item by its atelier layer. Throws for an item the
  * body's wardrobe does not have, so a typo fails at once and not as an invisible layer.
  */
-export function layerKeys(look: SheetLook, info: CharacterLayersInfo): string[] {
+export function layerKeys(look: CharacterLook, info: CharacterLayersInfo): string[] {
   const layerOf = new Map(info.layers.map((entry) => [entry.item, entry.layer]))
   const worn = look.wearing.map((worn) => {
     const layer = layerOf.get(worn.item)

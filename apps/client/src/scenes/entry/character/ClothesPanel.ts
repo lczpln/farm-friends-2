@@ -1,16 +1,9 @@
 import { NO_ITEM_CHOICE } from '../../../character/CharacterDraft'
-import { pickItems } from '../../../character/pickItems'
+import { lookOnly, pickItems } from '../../../character/pickItems'
 import { GARMENT_LABEL, NO_ITEM_LABEL, OPTION_VALUE } from '../../../constants/entry'
-import {
-  CLOTHES_STEP,
-  CLOTHES_TABS,
-  HEAD_SLOTS,
-  PICTURE_FOCUS,
-  type ClothesTab,
-} from '../../../constants/characterPicker'
+import { CLOTHES_STEP, CLOTHES_TABS, GARMENT_TOP, type ClothesTab } from '../../../constants/characterPicker'
 import { PickGrid, type PickItem } from '../../../ui/picker/PickGrid'
-import { showsCards } from '../../../ui/picker/pickLayout'
-import { ColourRow, colourRowWidth, type CharacterPanel, type PanelContext } from './CharacterPanel'
+import { ColourRow, type CharacterPanel, type PanelContext } from './CharacterPanel'
 
 /** Step 3: a tab per place (CLOTHES_TABS), the open one's items in the grid and its colours at the paper's foot. */
 export class ClothesPanel implements CharacterPanel {
@@ -22,41 +15,46 @@ export class ClothesPanel implements CharacterPanel {
     const { scene, pictures, draft, centreX, top, height, tab, pick } = context
     this.tab = CLOTHES_TABS[tab] ?? CLOTHES_TABS[0]!
     const { items: itemRow, colours } = this.tab
-    const items = this.tabItems()
-    this.items = new PickGrid(scene, pictures, items, {
+    this.items = new PickGrid(scene, pictures, this.tabItems(), {
       centreX,
       top: top + CLOTHES_STEP.gridTop,
       maxHeight: CLOTHES_STEP.gridHeight,
-      cards: this.cards,
-      cellHeight: this.tab.closeUpHeight,
-      focus: showsCards(items.length, this.cards) ? PICTURE_FOCUS.whole : this.tab.focus,
+      focus: this.tab.focus,
+      withoutBody: this.tab.alone !== undefined,
       onPick: (index) => {
         if (itemRow && draft.option(itemRow)) pick(itemRow, index)
       },
     })
     if (!colours) return
-    const count = draft.option(colours)?.choices.length ?? 0
-    const swatch = count > CLOTHES_STEP.fewColours ? CLOTHES_STEP.narrowSwatch : CLOTHES_STEP.wideSwatch
-    const left = Math.round(centreX - colourRowWidth(count, swatch) / 2)
-    this.colours = new ColourRow(context, colours, left, top + height - CLOTHES_STEP.coloursFromFoot, swatch)
+    const { swatch, coloursPerRow: perRow, rowGap, coloursFromFoot } = CLOTHES_STEP
+    const left = Math.round(centreX - (perRow * (swatch.width + swatch.gap) - swatch.gap) / 2)
+    this.colours = new ColourRow(context, colours, left, top + height - coloursFromFoot, { ...swatch, perRow, rowGap })
+    this.showColours()
   }
 
   refresh(reveal = false): void {
     this.items.update(this.tabItems())
     if (reveal) this.items.showChosen()
     this.colours?.refresh()
+    this.showColours()
   }
 
-  private get cards(): boolean {
-    return this.tab.closeUpHeight === undefined
+  /** With nothing worn there (no hat) there is nothing to colour. */
+  private showColours(): void {
+    const items = this.tab.items && this.context.draft.option(this.tab.items)
+    this.colours?.setShown(items?.choices[items.index] !== NO_ITEM_CHOICE)
   }
 
   private tabItems(): PickItem[] {
-    const { title, items } = this.tab
+    const { title, items, alone } = this.tab
     const labelOf = (choice: string) => `${title}: ${itemName(choice) ?? title}`
-    const whole = pickItems(this.context.draft, items, labelOf)
-    if (showsCards(whole.length, this.cards) || items === 'chapeu') return whole
-    return pickItems(this.context.draft, items, labelOf, HEAD_SLOTS)
+    const shown = pickItems(this.context.draft, items, labelOf)
+    if (!alone) return shown
+    return shown.map((item) => {
+      const look = lookOnly(item.look, alone)
+      const tops = GARMENT_TOP[look.body]
+      return { ...item, look, top: tops[look.wearing[0]?.item ?? alone] ?? tops[alone] }
+    })
   }
 }
 

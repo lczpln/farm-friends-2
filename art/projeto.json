@@ -37,6 +37,8 @@
     "algodao": "#ddd3bf",
     "pele-morena": "#b07a52",
     "pele-escura": "#704c3c",
+    "pele-clara": "#ecc0a0",
+    "pele-retinta": "#53342c",
     "terra": "#94704a",
     "terra-arada": "#5e3f2b",
     "terra-molhada": "#44291b",
@@ -146,6 +148,7 @@
     "turns": 1,
     "lean": true,
     "loopsInAtlas": true,
+    "painted": true,
     "delit": {
      "emissive": [
       "@janela"

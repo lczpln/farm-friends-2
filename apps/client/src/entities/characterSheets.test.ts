@@ -7,6 +7,7 @@ function makeFakeScene() {
   const jsonCache = new Set<string>()
   const binaries = new Set<string>()
   const queuedBinaries: string[] = []
+  const binarySpy = vi.fn((key: string) => queuedBinaries.push(key))
   const upload = vi.fn(() => ({}))
   let completeListeners: (() => void)[] = []
   let shutdownListeners: (() => void)[] = []
@@ -31,9 +32,10 @@ function makeFakeScene() {
     cache: {
       json: {
         exists: (key: string) => jsonCache.has(key),
+        add: (key: string) => jsonCache.add(key),
         remove: (key: string) => jsonCache.delete(key),
         get: (key: string) =>
-          jsonCache.has(key) ? { meta: { size: { w: 1, h: 1 } }, palettes: ['AQID/w=='] } : undefined,
+          jsonCache.has(key) ? { meta: { size: { w: 1, h: 1 } }, palettes: ['AQID/w==', 'BAUG/w=='] } : undefined,
       },
       binary: {
         exists: (key: string) => binaries.has(key),
@@ -49,7 +51,7 @@ function makeFakeScene() {
       aseprite: vi.fn((key: string) => {
         queued.push(key)
       }),
-      binary: (key: string) => queuedBinaries.push(key),
+      binary: binarySpy,
       json: (key: string) => jsonCache.add(key),
       once(_event: string, fn: () => void) {
         completeListeners.push(fn)
@@ -92,6 +94,7 @@ function makeFakeScene() {
     finishLoad,
     shutDown,
     asepriteSpy: scene.load.aseprite,
+    binarySpy,
   }
 }
 
@@ -103,7 +106,11 @@ describe('CharacterSheets', () => {
     ['personagem_homem__camisa_verde', { textureURL: 'verde.png', atlasURL: 'verde.json' }],
   ])
 
-  const indexed = new Map([['shirt', { textureURL: 'shirt.indexed.webp', atlasURL: 'shirt.json', palette: 0 }]])
+  const shirt = { textureURL: 'shirt.webp', atlasURL: 'shirt.json' }
+  const painted = new Map([
+    ['shirt', { ...shirt, palette: 0 }],
+    ['shirt_blue', { ...shirt, palette: 1 }],
+  ])
   const decode = vi.fn<() => Promise<void>>()
   function fakeImage() {
     vi.stubGlobal(
@@ -135,7 +142,7 @@ describe('CharacterSheets', () => {
       .mockResolvedValueOnce({ width: 1, height: 1, close })
       .mockRejectedValueOnce(new Error('format'))
     vi.stubGlobal('createImageBitmap', bitmap)
-    const sheets = new CharacterSheets(indexed, 'assets/atelier/')
+    const sheets = new CharacterSheets(painted, 'assets/atelier/')
     const { scene, finishLoad, upload } = makeFakeScene()
     for (let i = 0; i < 2; i++) {
       const pending = sheets.acquire(scene, ['shirt'])
@@ -147,10 +154,10 @@ describe('CharacterSheets', () => {
     expect(upload).toHaveBeenCalledTimes(2)
   })
 
-  it('only registers the restored pixels, even for overlapping requests while decoding', async () => {
+  it('only registers the painted pixels, even for overlapping requests while decoding', async () => {
     fakeImage()
     decode.mockResolvedValueOnce(undefined)
-    const sheets = new CharacterSheets(indexed, 'assets/atelier/')
+    const sheets = new CharacterSheets(painted, 'assets/atelier/')
     const { scene, textures, binaries, jsonCache, finishLoad, asepriteSpy, upload } = makeFakeScene()
     const first = sheets.acquire(scene, ['shirt'])
     finishLoad()
@@ -166,9 +173,27 @@ describe('CharacterSheets', () => {
     expect(textures.size + jsonCache.size).toBe(0)
   })
 
+  it('loads the picture two colours share once and paints each with its own palette', async () => {
+    fakeImage()
+    decode.mockResolvedValueOnce(undefined)
+    const sheets = new CharacterSheets(painted, 'assets/atelier/')
+    const { scene, textures, jsonCache, finishLoad, binarySpy, upload } = makeFakeScene()
+    const pending = sheets.acquire(scene, ['shirt', 'shirt_blue'])
+    finishLoad()
+    const release = await pending
+    expect(binarySpy).toHaveBeenCalledExactlyOnceWith('shirt', shirt.textureURL)
+    expect(upload.mock.calls).toEqual([
+      ['shirt', new Uint8Array([1, 2, 3, 255]), 1, 1],
+      ['shirt_blue', new Uint8Array([4, 5, 6, 255]), 1, 1],
+    ])
+    expect([...jsonCache]).toEqual(['shirt', 'shirt_blue'])
+    release()
+    expect(textures.size + jsonCache.size).toBe(0)
+  })
+
   it('drops partial loads after a decode error or shutdown and permits a clean retry', async () => {
     fakeImage()
-    const sheets = new CharacterSheets(indexed, 'assets/atelier/')
+    const sheets = new CharacterSheets(painted, 'assets/atelier/')
     const { scene, textures, binaries, jsonCache, finishLoad, shutDown, upload } = makeFakeScene()
     decode.mockRejectedValueOnce(new Error('bad image'))
     const failed = sheets.acquire(scene, ['shirt'])

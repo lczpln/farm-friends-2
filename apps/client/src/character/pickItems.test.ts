@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CharacterDraft } from './CharacterDraft'
-import { lookWithout, pickItems } from './pickItems'
+import { lookOnly, lookWithout, pickItems } from './pickItems'
 
 describe('pickItems', () => {
   it('shows the character of now in every cut, the hat off, and marks the one worn', () => {
@@ -35,5 +35,6 @@ describe('pickItems', () => {
     expect(lookWithout(look, ['cabelo']).wearing.map((worn) => worn.item)).toEqual(
       look.wearing.map((worn) => worn.item).filter((item) => !item.startsWith('cabelo')),
     )
+    expect(lookOnly(look, 'calca').wearing.map((worn) => worn.item)).toEqual(['calca'])
   })
 })

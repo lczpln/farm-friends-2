@@ -17,29 +17,17 @@
  "ops": [],
  "drawn": {
   "legend": {
-   "r": "@flor+1",
-   "w": "@flor-1",
-   "d": "@flor-2"
+   "r": "@flor",
+   "w": "@flor-2",
+   "d": "@flor-4"
   },
   "rows": [
-   "dddwwwwwdddwwwww",
-   "dddwwwwwdddwwwww",
-   "dddwwwwwdddwwwww",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "dddwwwwwdddwwwww",
-   "dddwwwwwdddwwwww",
-   "dddwwwwwdddwwwww",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr",
-   "wwwrrrrrwwwrrrrr"
+   "rwrrr",
+   "wdwww",
+   "rwrrr",
+   "rwrrr",
+   "rwrrr"
   ],
-  "shade": "rdw",
   "mix": 0
  }
 }

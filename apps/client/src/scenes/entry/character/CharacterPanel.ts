@@ -27,7 +27,15 @@ export interface CharacterPanel {
   refresh(reveal?: boolean): void
 }
 
-/** A row of colours to pick from: one swatch per variant, the chosen one rimmed, each answering a finger's size around it. */
+/** How a row of colours is laid: a swatch's width and the gap beside it; `perRow` breaks it into rows `rowGap` apart. */
+export interface SwatchLayout {
+  width: number
+  gap: number
+  perRow?: number
+  rowGap?: number
+}
+
+/** The colours to pick from: one swatch each, the chosen one rimmed, each answering a finger's size around it. */
 export class ColourRow {
   private readonly cells: PickCell[]
 
@@ -36,12 +44,15 @@ export class ColourRow {
     private readonly row: keyof typeof OPTION_VALUE,
     left: number,
     top: number,
-    swatch: { width: number; gap: number },
+    swatch: SwatchLayout,
   ) {
     const choices = context.draft.option(row)?.choices ?? []
-    const reach = { x: swatch.gap / 2, y: SWATCH_REACH }
+    const { width, gap, perRow = choices.length, rowGap } = swatch
+    const reach = { x: gap / 2, y: rowGap === undefined ? SWATCH_REACH : rowGap / 2 }
     this.cells = choices.map((choice, index) => {
-      const box = { x: left + index * (swatch.width + swatch.gap), y: top, width: swatch.width, height: SWATCH_HEIGHT }
+      const x = left + (index % perRow) * (width + gap)
+      const y = top + Math.floor(index / perRow) * (SWATCH_HEIGHT + (rowGap ?? 0))
+      const box = { x, y, width, height: SWATCH_HEIGHT }
       const colour = OPTION_VALUE[row][choice]
       if (typeof colour !== 'number') throw new Error(`no colour sample for "${row}" "${choice}"`)
       const label = `${CHARACTER_OPTION_LABEL[row]}: ${choice}`
@@ -50,11 +61,12 @@ export class ColourRow {
     this.refresh()
   }
 
+  setShown(shown: boolean): void {
+    for (const cell of this.cells) cell.setShown(shown)
+  }
+
   refresh(): void {
     const chosen = this.context.draft.option(this.row)?.index
     this.cells.forEach((cell, index) => cell.setChosen(index === chosen))
   }
 }
-
-export const colourRowWidth = (count: number, swatch: { width: number; gap: number }): number =>
-  count * (swatch.width + swatch.gap) - swatch.gap

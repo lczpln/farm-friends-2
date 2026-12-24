@@ -29,6 +29,73 @@
    "colors": {
     "saia": "@pinho"
    }
+  },
+  "vermelho": {
+   "colors": {
+    "saia": "@fruta"
+   }
+  },
+  "laranja": {
+   "colors": {
+    "saia": "@laranja"
+   }
+  },
+  "amarelo": {
+   "colors": {
+    "saia": "@milho"
+   }
+  },
+  "creme": {
+   "colors": {
+    "saia": "@algodao"
+   }
+  },
+  "branca": {
+   "colors": {
+    "saia": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.3
+     }
+    }
+   }
+  },
+  "rosa": {
+   "colors": {
+    "saia": {
+     "material": "plain",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.32
+     }
+    }
+   }
+  },
+  "lilas": {
+   "colors": {
+    "saia": "@flor"
+   }
+  },
+  "roxo": {
+   "colors": {
+    "saia": "@uva"
+   }
+  },
+  "azul": {
+   "colors": {
+    "saia": "@ardosia"
+   }
+  },
+  "verde": {
+   "colors": {
+    "saia": "@hera"
+   }
+  },
+  "couro": {
+   "colors": {
+    "saia": "@madeira"
+   }
   }
  },
  "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer."

@@ -1,14 +1,22 @@
 import type { CharacterLook } from '@ff2/shared'
 import Phaser from 'phaser'
 import { WEAR_PICTURE } from '../../constants/characterPicker'
-import { layerKeys, layersInfoKey, type CharacterLayersInfo } from '../../entities/characterLook'
+import { bodyKey, layerKeys, layersInfoKey, type CharacterLayersInfo } from '../../entities/characterLook'
 import { CharacterSheets } from '../../entities/characterSheets'
 
-export interface PictureCut {
-  width: number
-  height: number
+/** What a picture frames. */
+export interface PictureShot {
   /** The picture's middle, this far over the character's foot. */
   focus: number
+  /** Leaves the body out: only what the look wears. */
+  withoutBody?: boolean
+  /** The highest row shown, in art px over the foot; the rows over it are left out. */
+  top?: number
+}
+
+export interface PictureCut extends PictureShot {
+  width: number
+  height: number
 }
 
 interface PictureRequest {
@@ -40,7 +48,7 @@ export class WearPictures {
 
   /** The picture's texture key; undefined when it is no longer `wanted` by its turn or could not be drawn. */
   pictureOf(look: CharacterLook, cut: PictureCut, wanted: () => boolean): Promise<string | undefined> {
-    const key = `${WEAR_PICTURE.keyPrefix}${cut.width}x${cut.height}@${cut.focus}:${JSON.stringify(look)}`
+    const key = `${WEAR_PICTURE.keyPrefix}${cut.width}x${cut.height}@${cut.focus}${cut.withoutBody ? '-' : ''}:${JSON.stringify(look)}`
     if (this.drawn.has(key)) {
       this.markUsed(key)
       return Promise.resolve(key)
@@ -85,7 +93,7 @@ export class WearPictures {
   private async drawRow(row: readonly PictureRequest[]): Promise<void> {
     const toDraw = row.filter(({ key }) => !this.drawn.has(key))
     if (toDraw.length === 0) return
-    const plans = toDraw.map((request) => ({ ...request, ...this.layersOf(request.look) }))
+    const plans = toDraw.map((request) => ({ ...request, ...this.layersOf(request) }))
     const release = await CharacterSheets.of(this.scene).acquire(
       this.scene,
       plans.flatMap(({ layers }) => layers),
@@ -98,10 +106,11 @@ export class WearPictures {
     await new Promise<void>((resolve) => this.scene.game.events.once(Phaser.Core.Events.POST_RENDER, () => resolve()))
   }
 
-  private layersOf(look: CharacterLook): { layers: string[]; info: CharacterLayersInfo } {
+  private layersOf({ look, cut }: PictureRequest): { layers: string[]; info: CharacterLayersInfo } {
     const info = this.scene.cache.json.get(layersInfoKey(look)) as CharacterLayersInfo | undefined
     if (!info) throw new Error(`no layer info "${layersInfoKey(look)}": run pnpm art:export`)
-    return { layers: layerKeys(look, info), info }
+    const layers = layerKeys(look, info)
+    return { layers: cut.withoutBody ? layers.filter((key) => key !== bodyKey(look)) : layers, info }
   }
 
   private stamp(key: string, cut: PictureCut, layers: readonly string[], info: CharacterLayersInfo): void {
@@ -114,6 +123,10 @@ export class WearPictures {
       // an item with nothing on this side has an empty frame
       if (this.scene.textures.get(layer).has(WEAR_PICTURE.frame))
         texture.stamp(layer, WEAR_PICTURE.frame, x, y, { originX: 0, originY: 0, scale })
+    }
+    if (cut.top !== undefined) {
+      const footY = y + info.pivot[1] * scale
+      texture.clear(0, 0, cut.width, Math.max(0, footY - cut.top * scale))
     }
     texture.render()
     this.drawn.add(key)

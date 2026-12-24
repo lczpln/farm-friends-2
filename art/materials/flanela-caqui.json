@@ -1,0 +1,33 @@
+{
+ "id": "flanela-caqui",
+ "label": "Flanela xadrez cáqui",
+ "size": [
+  32,
+  32
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette"
+ ],
+ "defaults": {
+  "color": "@capacho",
+  "amplitude": 0.05
+ },
+ "ops": [],
+ "drawn": {
+  "legend": {
+   "r": "@capacho",
+   "w": "@capacho-2",
+   "d": "@capacho-4"
+  },
+  "rows": [
+   "rwrrr",
+   "wdwww",
+   "rwrrr",
+   "rwrrr",
+   "rwrrr"
+  ],
+  "mix": 0
+ }
+}

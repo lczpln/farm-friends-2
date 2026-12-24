@@ -4,7 +4,7 @@ import { LAYOUT, type OPTION_VALUE } from './entry'
 
 /**
  * The character screen's paper: one picker for hair, beard, clothes and whatever wear comes later (Lucas 2026-12-23).
- * A few items are big cards with the whole character; more are a grid of close-ups; past the room they scroll.
+ * Every item is a close-up in a grid (a head for hair, the garment by itself for clothes); past the room they scroll.
  * Sizes in art px of the game canvas.
  */
 export const PICKER_PANEL = {
@@ -48,9 +48,16 @@ export const PICK_CELL = {
   keyPrefix: 'celula:',
 } as const
 
-/** Up to `most` items show as big cards; a bigger set is a grid of `columns` close-ups. */
-export const PICK_CARDS = { most: 4, width: atDensity(36), height: atDensity(78), gap: atDensity(4) } as const
+/** The grid of close-ups; a short row starts at the same left edge as a full one (Lucas 2026-12-24). */
 export const PICK_GRID = { columns: 5, width: atDensity(26.5), height: atDensity(28), gap: atDensity(2.5) } as const
+/** The grid of garments by themselves: wider cells, so a shirt keeps clear paper on both sides. */
+export const GARMENT_GRID = {
+  columns: 4,
+  width: atDensity(33.5),
+  height: atDensity(33.5),
+  gap: atDensity(2.5),
+} as const
+export type PickGridShape = typeof PICK_GRID | typeof GARMENT_GRID
 
 /** Scrolling: a finger that moved this far drags the grid instead of picking; the bar beside the grid; the wheel's share. */
 export const PICK_SCROLL = {
@@ -72,7 +79,6 @@ export const PICK_SCROLL = {
 /** Which part of the standing farmer a picture shows: the height of its middle over the foot, in screen px. */
 export const PICTURE_FOCUS = {
   body: atDensity(48),
-  whole: atDensity(35),
   hair: atDensity(52.5),
   beard: atDensity(48.5),
   glasses: atDensity(50),
@@ -120,27 +126,26 @@ export const FACE_STEP = {
   hairFromFoot: atDensity(42),
   skinFromFoot: atDensity(22),
   hairSwatch: { width: atDensity(11.5), gap: atDensity(3) },
-  skinSwatch: { width: atDensity(24), gap: atDensity(5) },
+  skinSwatch: { width: atDensity(16.5), gap: atDensity(4) },
 } as const
-/** The face step's tabs, in order: the row each picks and the middle of its pictures. */
+/** The face step's tabs, in order: the row each picks, the middle of its pictures and whether they take the hair's colour. */
 export const FACE_TABS = [
-  { title: 'Cabelo', row: 'corte', focus: PICTURE_FOCUS.hair },
-  { title: 'Barba', row: 'barba', focus: PICTURE_FOCUS.beard },
-  { title: 'Óculos', row: 'oculos', focus: PICTURE_FOCUS.glasses },
-] as const satisfies readonly { title: string; row: DraftRow; focus: number }[]
+  { title: 'Cabelo', row: 'corte', focus: PICTURE_FOCUS.hair, hairColours: true },
+  { title: 'Barba', row: 'barba', focus: PICTURE_FOCUS.beard, hairColours: true },
+  { title: 'Óculos', row: 'oculos', focus: PICTURE_FOCUS.glasses, hairColours: false },
+] as const satisfies readonly { title: string; row: DraftRow; focus: number; hairColours: boolean }[]
 
-/** Step 3: a tab per place, its items, and its colours at the paper's foot. */
+/** Step 3: a tab per place, its items, and its colours in rows at the paper's foot, as wide as the items over them. */
 export const CLOTHES_STEP = {
-  gridTop: atDensity(10),
+  gridTop: atDensity(8),
   gridHeight: atDensity(81),
-  coloursFromFoot: atDensity(22),
-  /** Many colours are narrower than few. */
-  fewColours: 6,
-  wideSwatch: { width: atDensity(18), gap: atDensity(6) },
-  narrowSwatch: { width: atDensity(13.5), gap: atDensity(4) },
+  coloursFromFoot: atDensity(35),
+  swatch: { width: atDensity(15), gap: atDensity(3) },
+  coloursPerRow: 8,
+  rowGap: atDensity(4),
 } as const
 export const SWATCH_HEIGHT = atDensity(13)
-/** A swatch answers this far over and under itself, and half the gap to each side: a finger's size. */
+/** A swatch answers this far over and under itself (half the gap to another row), and half the gap to each side. */
 export const SWATCH_REACH = atDensity(3.5)
 
 export interface ClothesTab {
@@ -149,17 +154,23 @@ export interface ClothesTab {
   items?: DraftRow
   /** The row that picks its colour. */
   colours?: keyof typeof OPTION_VALUE
-  /** The place's middle over the foot, for close-ups. */
+  /** The middle of its pictures over the foot. */
   focus: number
-  /** Too small a thing for whole-character cards: always close-ups, cells this high. */
-  closeUpHeight?: number
+  /** Its pictures show only what is worn there, without the farmer (Lucas 2026-12-24); a hat needs the head. */
+  alone?: WearSlot
+}
+/**
+ * Rows of a garment's picture that stay, in art px over the foot, by item or else by place. A sheet holds only what
+ * shows on the dressed farmer, so over a waist the shirt leaves two loose corners and the neck a loose dash.
+ */
+export const GARMENT_TOP: Readonly<Record<CharacterBody, Readonly<Record<string, number>>>> = {
+  homem: { camisa: 25, calca: 12 },
+  mulher: { calca: 13, saia: 14 },
 }
 /** The tabs of the clothes step, in order. A new place is one more line here. */
 export const CLOTHES_TABS: readonly ClothesTab[] = [
-  { title: 'Camisa', items: 'blusa', colours: 'camisa', focus: atDensity(31) },
-  { title: 'Calça', items: 'parte-baixo', colours: 'calca', focus: atDensity(14) },
-  { title: 'Botas', colours: 'botas', focus: atDensity(3.5), closeUpHeight: atDensity(15) },
-  { title: 'Chapéu', items: 'chapeu', focus: atDensity(53) },
+  { title: 'Camisa', items: 'blusa', colours: 'camisa', focus: atDensity(26.5), alone: 'camisa' },
+  { title: 'Calça', items: 'parte-baixo', colours: 'calca', focus: atDensity(12), alone: 'calca' },
+  { title: 'Botas', colours: 'botas', focus: atDensity(3.5), alone: 'botas' },
+  { title: 'Chapéu', items: 'chapeu', colours: 'cor-chapeu', focus: atDensity(53) },
 ]
-/** What covers the clothes in a close-up: left out of those pictures. */
-export const HEAD_SLOTS: readonly WearSlot[] = ['cabelo', 'barba', 'oculos', 'chapeu']

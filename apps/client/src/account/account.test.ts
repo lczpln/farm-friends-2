@@ -75,6 +75,6 @@ describe('CharacterDraft', () => {
     const again = new CharacterDraft(draft.look())
     expect(again.look()).toEqual(draft.look())
     expect(again.options().map((o) => o.index)).toEqual(draft.options().map((o) => o.index))
-    expect(again.options()).toHaveLength(STARTER_WEAR.length + 4)
+    expect(again.options()).toHaveLength(STARTER_WEAR.length + 5)
   })
 })

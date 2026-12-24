@@ -278,7 +278,9 @@ it was drawn by the same artist as that house.
   Character sheets load on demand (`entities/characterPack.ts` takes them out of the pack, `characterSheets.ts`
   loads the sheets a look wears, `Paperdoll` bakes them and drops the layers): never load every sheet at boot. Looks
   bake one at a time (a layer sheet is ~37 MB decoded; the village dressing its NPCs together killed an iPhone tab,
-  Lucas 2026-12-12); baked textures are ref-counted and freed when no doll wears them, and figures drawn from a room
+  Lucas 2026-12-12), and one nobody wants by its turn is skipped (`entities/BakeQueue`): of many colours tapped in a row
+  only the last is waited for; the creation screen's dolls also keep their sheets between picks (`keepsSheets`);
+  baked textures are ref-counted and freed when no doll wears them, and figures drawn from a room
   (`RemoteFigure`: NPCs, Danilo, other players) bake only idle + walk. The village e2e caps the trip's texture peak
   (`__ff2world.texturePeakMb`). The walk
   plants each foot for half its cycle and slides it back at an even pace; the client plays it at a calm 3 steps a second
@@ -330,11 +332,20 @@ it was drawn by the same artist as that house.
   farmer's look; a paper sign (`ui/HangingSign`) hangs under the bar while it retries). `?debug`/`?perf` in a dev-login build skip the entry screens as a fresh dev player
   (`account/devEntry.ts`); `?debug&entrada` shows them.
 - Character screen (Lucas 2026-12-23): it shows the farmer exactly as in the game (the game's sheets, blown up 3x: `LAYOUT.previewScale`), in the preview and in every picture; everything to choose is one tap on a live picture or colour, never arrows. A new body, hair or garment turns the farmer once on the spot (`LookTurn`), another colour runs down the part it changes (`LookSweep`); never a hop (Lucas 2026-12-24). A step's
-  paper is a panel of `scenes/entry/character/` (body, face, clothes) made of the `ui/picker/` kit: `PickGrid` (up to
-  `PICK_CARDS.most` items are whole-character cards, more a grid of close-ups five across that scrolls when it outgrows its room), `PickCell`
+  paper is a panel of `scenes/entry/character/` (body, face, clothes) made of the `ui/picker/` kit: `PickGrid` (close-ups
+  five across, scrolling when they outgrow their room: a head for hair, beard, glasses and hats, the garment by itself for clothes), `PickCell`
   and `WearPictures`, which stamps the one standing frame of each layer, a grid row at a time and only for
   cells in view. New hair or clothes in `STARTER_WEAR` show up by themselves; a new wear place is a line in
   `CLOTHES_TABS`. Numbers in `constants/characterPicker.ts`.
+  Every garment, boot and hat comes in the same `CLOTHES_COLOURS` (Lucas 2026-12-24: a whole outfit may be one colour), in one
+  order on every tab: a new item gets all of them in `art/wear`, and its drawn colour goes in `OWN_COLOUR` (shared
+  `characterLook.ts`; `variantOf` names the sheet). A short row of pictures starts at the left like a full one.
+- The game paints the farmer (Lucas 2026-12-24): atelier draws the bare body and each hair, garment and tool once (style
+  `export.painted`, atelier docs/export.md), as a picture of numbers plus a palette per colour and skin tone in its json, and
+  `entities/characterPalette.ts` paints the look asked for as its sheet loads (`entities/characterPack.ts` names each look's
+  sheet). A new colour or skin adds a palette, never a picture; only a cloth with another drawing (plaid, stripes, the grained
+  white and pink) has a picture of its own. A sheet opened as a file is near black: to look at a look, render it with
+  `MLAB paperdoll art homem --wear camisa@azul`.
 - Landing site: `apps/site` (static Vite page, `pnpm site`, `pnpm site:build`), pictures copied by `pnpm art:export`
   into `apps/site/public/arte/`; biome texts come from `@ff2/shared` like the game's.
 - Game wiki (`apps/site`, `/wiki`, `pnpm site`): shows the game's data straight from `@ff2/shared`. Any PR that changes game data or a game system keeps `/wiki` right: numbers come from the shared modules (never typed in `apps/site`; `wiki.test.ts` fails on a numeric literal outside `src/wiki/constants.ts`), and any wiki text that is not from the code (`apps/site/src/wiki/texts.ts`: intros, villager roles, what a piece does; `guideTexts.ts`: first day, kinds of farm, weather, buildings, friends, places) is updated in the same PR. A new system with an unlock Nível also adds its chips to the level timeline (`model/timeline.ts`). Structure: `model/` pure data from shared (tested), `views/` DOM builders, `page.ts` lists the sections. Tone (Lucas 2026-12-23): talks to "você", short sentences that say what to do, one name per thing (canteiro, caixote, Bolsa), odds and formulas apart under "Para quem gosta de números", nothing a player can't reach yet (`afterBeta`). The search answers questions: `searchIndex.ts` (pure, tested: stopwords, word roots, typing mistakes, ranking), `searchWords.ts` (ignored words and synonyms: add what players call a new thing), `search.ts` (hides items, best subject first). Home and wiki share `base.css`/`scene.css`, the hen and the bitmap text.

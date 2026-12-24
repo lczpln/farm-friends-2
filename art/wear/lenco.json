@@ -34,6 +34,212 @@
      }
     }
    }
+  },
+  "laranja": {
+   "colors": {
+    "lenco": "@laranja",
+    "lenco-no": "@laranja",
+    "lenco-borda": {
+     "material": "plain",
+     "values": {
+      "color": "@laranja",
+      "brightness": 0.45
+     }
+    }
+   }
+  },
+  "amarelo": {
+   "colors": {
+    "lenco": "@milho",
+    "lenco-no": "@milho",
+    "lenco-borda": {
+     "material": "plain",
+     "values": {
+      "color": "@milho",
+      "brightness": 0.45
+     }
+    }
+   }
+  },
+  "creme": {
+   "colors": {
+    "lenco": "@algodao",
+    "lenco-no": "@algodao",
+    "lenco-borda": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.45
+     }
+    }
+   }
+  },
+  "branca": {
+   "colors": {
+    "lenco": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.3
+     }
+    },
+    "lenco-no": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.3
+     }
+    },
+    "lenco-borda": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.75
+     }
+    }
+   }
+  },
+  "rosa": {
+   "colors": {
+    "lenco": {
+     "material": "plain",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.32
+     }
+    },
+    "lenco-no": {
+     "material": "plain",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.32
+     }
+    },
+    "lenco-borda": {
+     "material": "plain",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.77
+     }
+    }
+   }
+  },
+  "lilas": {
+   "colors": {
+    "lenco": "@flor",
+    "lenco-no": "@flor",
+    "lenco-borda": {
+     "material": "plain",
+     "values": {
+      "color": "@flor",
+      "brightness": 0.45
+     }
+    }
+   }
+  },
+  "roxo": {
+   "colors": {
+    "lenco": "@uva",
+    "lenco-no": "@uva",
+    "lenco-borda": {
+     "material": "plain",
+     "values": {
+      "color": "@uva",
+      "brightness": 0.45
+     }
+    }
+   }
+  },
+  "jeans": {
+   "colors": {
+    "lenco": "@agua",
+    "lenco-no": "@agua",
+    "lenco-borda": {
+     "material": "plain",
+     "values": {
+      "color": "@agua",
+      "brightness": 0.45
+     }
+    }
+   }
+  },
+  "verde": {
+   "colors": {
+    "lenco": "@hera",
+    "lenco-no": "@hera",
+    "lenco-borda": {
+     "material": "plain",
+     "values": {
+      "color": "@hera",
+      "brightness": 0.45
+     }
+    }
+   }
+  },
+  "verde-escuro": {
+   "colors": {
+    "lenco": "@pinho",
+    "lenco-no": "@pinho",
+    "lenco-borda": {
+     "material": "plain",
+     "values": {
+      "color": "@pinho",
+      "brightness": 0.45
+     }
+    }
+   }
+  },
+  "caqui": {
+   "colors": {
+    "lenco": "@capacho",
+    "lenco-no": "@capacho",
+    "lenco-borda": {
+     "material": "plain",
+     "values": {
+      "color": "@capacho",
+      "brightness": 0.45
+     }
+    }
+   }
+  },
+  "couro": {
+   "colors": {
+    "lenco": "@madeira",
+    "lenco-no": "@madeira",
+    "lenco-borda": {
+     "material": "plain",
+     "values": {
+      "color": "@madeira",
+      "brightness": 0.45
+     }
+    }
+   }
+  },
+  "marrom": {
+   "colors": {
+    "lenco": "@madeira-escura",
+    "lenco-no": "@madeira-escura",
+    "lenco-borda": {
+     "material": "plain",
+     "values": {
+      "color": "@madeira-escura",
+      "brightness": 0.45
+     }
+    }
+   }
+  },
+  "preto": {
+   "colors": {
+    "lenco": "@rocha-funda",
+    "lenco-no": "@rocha-funda",
+    "lenco-borda": {
+     "material": "plain",
+     "values": {
+      "color": "@rocha-funda",
+      "brightness": 0.45
+     }
+    }
+   }
   }
  },
  "note": "Meshes of art/models/personagem.py (villager_wear) bound to the body skeleton; drawn over the bare body as a paperdoll layer. A villager piece (Lucas 2026-12-11), reusable by players once the wardrobe unlocks.",

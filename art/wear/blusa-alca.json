@@ -50,6 +50,52 @@
    "colors": {
     "blusa": "@flor"
    }
+  },
+  "laranja": {
+   "colors": {
+    "blusa": "@laranja"
+   }
+  },
+  "branca": {
+   "colors": {
+    "blusa": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.3
+     }
+    }
+   }
+  },
+  "roxo": {
+   "colors": {
+    "blusa": "@uva"
+   }
+  },
+  "jeans": {
+   "colors": {
+    "blusa": "@agua"
+   }
+  },
+  "verde-escuro": {
+   "colors": {
+    "blusa": "@pinho"
+   }
+  },
+  "caqui": {
+   "colors": {
+    "blusa": "@capacho"
+   }
+  },
+  "couro": {
+   "colors": {
+    "blusa": "@madeira"
+   }
+  },
+  "marrom": {
+   "colors": {
+    "blusa": "@madeira-escura"
+   }
   }
  },
  "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer. A piece of Patricia (Lucas 2026-12-15, drawn from the real Patricia), reusable by players once the wardrobe unlocks. Pair xadrez-vermelho with manga-xadrez for the rolled long sleeves."

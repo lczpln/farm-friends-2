@@ -60,6 +60,7 @@ const RECOLOURED_BY_ROW: Partial<Record<DraftRow, LookPart>> = {
   camisa: 'chest',
   calca: 'legs',
   botas: 'feet',
+  'cor-chapeu': 'head',
 }
 const DICE_ICON = 'dado'
 /** Curved arrows turn the farmer; the straight one goes a step back. */

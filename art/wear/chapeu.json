@@ -11,5 +11,94 @@
  "colors": {
   "chapeu-fita": "@telhado"
  },
- "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer. The straw of brim and crown is set in each character's glb.materials (a tone below the face, the crown darker)."
+ "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer. The straw of brim and crown is set in each character's glb.materials (a tone below the face, the crown darker).",
+ "variants": {
+  "vermelho": {
+   "colors": {
+    "chapeu-fita": "@fruta"
+   }
+  },
+  "laranja": {
+   "colors": {
+    "chapeu-fita": "@laranja"
+   }
+  },
+  "amarelo": {
+   "colors": {
+    "chapeu-fita": "@milho"
+   }
+  },
+  "creme": {
+   "colors": {
+    "chapeu-fita": "@algodao"
+   }
+  },
+  "branca": {
+   "colors": {
+    "chapeu-fita": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.3
+     }
+    }
+   }
+  },
+  "rosa": {
+   "colors": {
+    "chapeu-fita": {
+     "material": "plain",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.32
+     }
+    }
+   }
+  },
+  "lilas": {
+   "colors": {
+    "chapeu-fita": "@flor"
+   }
+  },
+  "roxo": {
+   "colors": {
+    "chapeu-fita": "@uva"
+   }
+  },
+  "azul": {
+   "colors": {
+    "chapeu-fita": "@ardosia"
+   }
+  },
+  "jeans": {
+   "colors": {
+    "chapeu-fita": "@agua"
+   }
+  },
+  "verde": {
+   "colors": {
+    "chapeu-fita": "@hera"
+   }
+  },
+  "verde-escuro": {
+   "colors": {
+    "chapeu-fita": "@pinho"
+   }
+  },
+  "caqui": {
+   "colors": {
+    "chapeu-fita": "@capacho"
+   }
+  },
+  "couro": {
+   "colors": {
+    "chapeu-fita": "@madeira"
+   }
+  },
+  "preto": {
+   "colors": {
+    "chapeu-fita": "@rocha-funda"
+   }
+  }
+ }
 }

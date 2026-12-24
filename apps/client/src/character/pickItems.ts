@@ -11,6 +11,14 @@ export function lookWithout(look: CharacterLook, slots: readonly WearSlot[]): Ch
   return { ...look, wearing: look.wearing.filter((worn) => !hidden.has(worn.item)) }
 }
 
+/** The look with only what is worn in that place: the garment by itself. */
+export function lookOnly(look: CharacterLook, slot: WearSlot): CharacterLook {
+  return lookWithout(
+    look,
+    STARTER_WEAR.map((entry) => entry.slot).filter((other) => other !== slot),
+  )
+}
+
 /**
  * A row's choices as pictures: the character as it is now, wearing each of them, without what is worn in `hidden`.
  * With no row (a place with one item so far), that one item, chosen.

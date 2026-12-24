@@ -5,7 +5,7 @@ import type { AsepriteSheet } from '../entities/asepriteSheet'
 import { THEFT_CYCLE, theftFrame, milkTheftFrame } from './theft'
 
 it.each(CHARACTER_BODIES)('repeats all six milking poses on %s through the entire theft', (body) => {
-  const path = new URL(`../../public/assets/atelier/personagens/${body}.json`, import.meta.url)
+  const path = new URL(`../../public/assets/atelier/personagens/${body}/corpo.json`, import.meta.url)
   const sheet = JSON.parse(readFileSync(path, 'utf8')) as AsepriteSheet
   const tags = sheet.meta.frameTags.filter((t) => t.name.startsWith(THEFT_CYCLE.milk + '-'))
   expect(tags).toHaveLength(8)
@@ -26,7 +26,7 @@ describe('crop theft pose', () => {
   })
 
   it.each(CHARACTER_BODIES)('uses a lower pose in every direction of %s', (body) => {
-    const path = new URL(`../../public/assets/atelier/personagens/${body}.json`, import.meta.url)
+    const path = new URL(`../../public/assets/atelier/personagens/${body}/corpo.json`, import.meta.url)
     const sheet = JSON.parse(readFileSync(path, 'utf8')) as AsepriteSheet
     const frames = Object.values(sheet.frames)
     const tags = sheet.meta.frameTags.filter((tag) => tag.name.startsWith(THEFT_CYCLE.crop + '-'))

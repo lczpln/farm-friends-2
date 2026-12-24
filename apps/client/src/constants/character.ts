@@ -9,8 +9,8 @@ import {
 
 /**
  * The player's character: atelier's paperdoll (a bare base body plus clothes as layers, all on the same frames).
- * Texture keys follow atelier's export: personagem_<body>[_<tone>]__<item>[_<variant>], with `corpo` the body
- * itself and `camadas` the json that orders the layers.
+ * A layer's texture key is personagem_<body>[_<tone>]__<item>[_<variant>], with `corpo` the body itself;
+ * personagem_<body>__camadas is the json that orders the layers.
  */
 export const CHARACTER_KEY_PREFIX = 'personagem_'
 export const CHARACTER_ITEM_SEPARATOR = '__'
@@ -18,8 +18,6 @@ export const CHARACTER_BODY_ITEM = 'corpo'
 export const CHARACTER_LAYERS_ITEM = 'camadas'
 /** A look baked into one texture (body and clothes stamped together) is kept under this prefix + its layers. */
 export const BAKED_CHARACTER_PREFIX = 'paperdoll:'
-/** The bigger drawing of a body for the character screen (art/characters/<body>-retrato.json, twice as tall). */
-export const PORTRAIT_SHEET_SUFFIX = '-retrato'
 
 /** Base bodies and skin tones atelier exports (art/characters/*.json); no tone is the default skin. */
 export const CHARACTER_BODY = { man: 'homem', woman: 'mulher' } as const satisfies Record<string, CharacterBody>
@@ -51,8 +49,6 @@ export const CHARACTER_CYCLE = {
   talk: 'falar',
   /** The one listening nods once when a line ends. */
   nod: 'concordar',
-  /** The character screen's bigger farmer (its own sheets, PORTRAIT_SHEET_SUFFIX): it breathes and blinks. */
-  portrait: 'retrato',
   /** The machado: a two-handed overhead chop into a trunk (the hit on its event frame). */
   chop: 'cortar',
   /** The foice: a low sweep through tall weeds. */

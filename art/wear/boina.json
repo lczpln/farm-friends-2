@@ -3,7 +3,129 @@
  "label": "Boina",
  "slot": "hat",
  "layer": 6,
- "slots": ["boina", "boina-pala"],
- "colors": {"boina": "@pedra", "boina-pala": "@pedra"},
- "note": "Meshes of art/models/personagem.py (villager_wear) bound to the body skeleton; drawn over the bare body as a paperdoll layer. A villager piece (Lucas 2026-12-11), reusable by players once the wardrobe unlocks."
+ "slots": [
+  "boina",
+  "boina-pala"
+ ],
+ "colors": {
+  "boina": "@pedra",
+  "boina-pala": "@pedra"
+ },
+ "note": "Meshes of art/models/personagem.py (villager_wear) bound to the body skeleton; drawn over the bare body as a paperdoll layer. A villager piece (Lucas 2026-12-11), reusable by players once the wardrobe unlocks.",
+ "variants": {
+  "vermelho": {
+   "colors": {
+    "boina": "@fruta",
+    "boina-pala": "@fruta"
+   }
+  },
+  "laranja": {
+   "colors": {
+    "boina": "@laranja",
+    "boina-pala": "@laranja"
+   }
+  },
+  "amarelo": {
+   "colors": {
+    "boina": "@milho",
+    "boina-pala": "@milho"
+   }
+  },
+  "creme": {
+   "colors": {
+    "boina": "@algodao",
+    "boina-pala": "@algodao"
+   }
+  },
+  "branca": {
+   "colors": {
+    "boina": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.3
+     }
+    },
+    "boina-pala": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.3
+     }
+    }
+   }
+  },
+  "rosa": {
+   "colors": {
+    "boina": {
+     "material": "plain",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.32
+     }
+    },
+    "boina-pala": {
+     "material": "plain",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.32
+     }
+    }
+   }
+  },
+  "lilas": {
+   "colors": {
+    "boina": "@flor",
+    "boina-pala": "@flor"
+   }
+  },
+  "roxo": {
+   "colors": {
+    "boina": "@uva",
+    "boina-pala": "@uva"
+   }
+  },
+  "azul": {
+   "colors": {
+    "boina": "@ardosia",
+    "boina-pala": "@ardosia"
+   }
+  },
+  "jeans": {
+   "colors": {
+    "boina": "@agua",
+    "boina-pala": "@agua"
+   }
+  },
+  "verde": {
+   "colors": {
+    "boina": "@hera",
+    "boina-pala": "@hera"
+   }
+  },
+  "verde-escuro": {
+   "colors": {
+    "boina": "@pinho",
+    "boina-pala": "@pinho"
+   }
+  },
+  "caqui": {
+   "colors": {
+    "boina": "@capacho",
+    "boina-pala": "@capacho"
+   }
+  },
+  "couro": {
+   "colors": {
+    "boina": "@madeira",
+    "boina-pala": "@madeira"
+   }
+  },
+  "preto": {
+   "colors": {
+    "boina": "@rocha-funda",
+    "boina-pala": "@rocha-funda"
+   }
+  }
+ }
 }

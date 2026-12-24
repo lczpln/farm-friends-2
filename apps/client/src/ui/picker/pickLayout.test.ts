@@ -1,15 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { PICK_CARDS, PICK_GRID } from '../../constants/characterPicker'
-import { clampScroll, pickLayout, scrollTo, showsCards, visiblePart, withInset } from './pickLayout'
+import { PICK_GRID } from '../../constants/characterPicker'
+import { clampScroll, pickLayout, scrollTo, visiblePart, withInset } from './pickLayout'
 
 const ROW = PICK_GRID.height + PICK_GRID.gap
 
 describe('pickLayout', () => {
-  it('shows a few items as cards in one row and more as a grid', () => {
-    expect(pickLayout(PICK_CARDS.most).height).toBe(PICK_CARDS.height)
-    const grid = pickLayout(PICK_CARDS.most + 1)
-    expect(grid.cells[0]!.width).toBe(PICK_GRID.width)
-    expect(showsCards(2, false)).toBe(false)
+  it('starts a short row where a full one starts', () => {
+    const [few, full] = [pickLayout(2), pickLayout(PICK_GRID.columns)]
+    expect(few.width).toBe(full.width)
+    expect(few.cells[0]!.x).toBe(0)
   })
 
   it('starts a new row after the last column and keeps the last short row', () => {
@@ -34,7 +33,7 @@ describe('scrolling', () => {
   })
 
   it('brings a cell into the window with its rim, by the shortest way', () => {
-    const { cells, height } = withInset(pickLayout(PICK_GRID.columns * 4, false))
+    const { cells, height } = withInset(pickLayout(PICK_GRID.columns * 4))
     const viewHeight = ROW * 2
     expect(scrollTo(cells[0]!, 60, viewHeight)).toBe(0)
     expect(scrollTo(cells.at(-1)!, 0, viewHeight)).toBe(height - viewHeight)

@@ -3,7 +3,129 @@
  "label": "Chapéu de pescador",
  "slot": "hat",
  "layer": 6,
- "slots": ["pescador", "pescador-aba"],
- "colors": {"pescador": "@capacho", "pescador-aba": "@capacho"},
- "note": "Meshes of art/models/personagem.py (villager_wear) bound to the body skeleton; drawn over the bare body as a paperdoll layer. A villager piece (Lucas 2026-12-11), reusable by players once the wardrobe unlocks."
+ "slots": [
+  "pescador",
+  "pescador-aba"
+ ],
+ "colors": {
+  "pescador": "@capacho",
+  "pescador-aba": "@capacho"
+ },
+ "note": "Meshes of art/models/personagem.py (villager_wear) bound to the body skeleton; drawn over the bare body as a paperdoll layer. A villager piece (Lucas 2026-12-11), reusable by players once the wardrobe unlocks.",
+ "variants": {
+  "vermelho": {
+   "colors": {
+    "pescador": "@fruta",
+    "pescador-aba": "@fruta"
+   }
+  },
+  "laranja": {
+   "colors": {
+    "pescador": "@laranja",
+    "pescador-aba": "@laranja"
+   }
+  },
+  "amarelo": {
+   "colors": {
+    "pescador": "@milho",
+    "pescador-aba": "@milho"
+   }
+  },
+  "creme": {
+   "colors": {
+    "pescador": "@algodao",
+    "pescador-aba": "@algodao"
+   }
+  },
+  "branca": {
+   "colors": {
+    "pescador": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.3
+     }
+    },
+    "pescador-aba": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.3
+     }
+    }
+   }
+  },
+  "rosa": {
+   "colors": {
+    "pescador": {
+     "material": "plain",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.32
+     }
+    },
+    "pescador-aba": {
+     "material": "plain",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.32
+     }
+    }
+   }
+  },
+  "lilas": {
+   "colors": {
+    "pescador": "@flor",
+    "pescador-aba": "@flor"
+   }
+  },
+  "roxo": {
+   "colors": {
+    "pescador": "@uva",
+    "pescador-aba": "@uva"
+   }
+  },
+  "azul": {
+   "colors": {
+    "pescador": "@ardosia",
+    "pescador-aba": "@ardosia"
+   }
+  },
+  "jeans": {
+   "colors": {
+    "pescador": "@agua",
+    "pescador-aba": "@agua"
+   }
+  },
+  "verde": {
+   "colors": {
+    "pescador": "@hera",
+    "pescador-aba": "@hera"
+   }
+  },
+  "verde-escuro": {
+   "colors": {
+    "pescador": "@pinho",
+    "pescador-aba": "@pinho"
+   }
+  },
+  "couro": {
+   "colors": {
+    "pescador": "@madeira",
+    "pescador-aba": "@madeira"
+   }
+  },
+  "marrom": {
+   "colors": {
+    "pescador": "@madeira-escura",
+    "pescador-aba": "@madeira-escura"
+   }
+  },
+  "preto": {
+   "colors": {
+    "pescador": "@rocha-funda",
+    "pescador-aba": "@rocha-funda"
+   }
+  }
+ }
 }

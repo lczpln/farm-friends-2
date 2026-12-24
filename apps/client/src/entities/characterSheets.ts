@@ -1,11 +1,14 @@
 import type Phaser from 'phaser'
 import type { SheetUrls } from './characterPack'
-import { decodeLayer, type IndexedSheet } from './characterPalette'
+import { paint, readNumbers, type PaintedAtlas } from './characterPalette'
 
 /** Phaser.Loader.Events.COMPLETE string value (kept local so unit tests run without a browser DOM). */
 const LOADER_COMPLETE = 'complete'
 /** Phaser.Scenes.Events.SHUTDOWN string value (same reason). */
 const SCENE_SHUTDOWN = 'shutdown'
+
+/** The keys of the looks (colours and skins) painted from one picture. */
+type PictureLooks = [string, ...string[]]
 
 /**
  * Registry of character layer sheets (by key) loaded on demand.
@@ -87,32 +90,26 @@ export class CharacterSheets {
     return new Promise((resolve, reject) => {
       const loader = scene.load
       const previousPath = loader.path
+      const painted = this.byPicture(keys)
       loader.setPath(this.basePath)
       for (const key of keys) {
-        const urls = this.sheets.get(key)!
-        if (urls.palette === undefined) loader.aseprite(key, urls.textureURL, urls.atlasURL)
-        else {
-          loader.binary(key, urls.textureURL)
-          loader.json(key, urls.atlasURL)
-        }
+        const { textureURL, atlasURL, palette } = this.sheets.get(key)!
+        if (palette === undefined) loader.aseprite(key, textureURL, atlasURL)
+      }
+      for (const [first] of painted) {
+        const { textureURL, atlasURL } = this.sheets.get(first)!
+        loader.binary(first, textureURL)
+        loader.json(first, atlasURL)
       }
       loader.setPath(previousPath)
       let cancelled = false
       const onComplete = async () => {
         try {
           // One scratch canvas at a time, even when a look wears many items.
-          for (const key of keys) {
-            const { palette } = this.sheets.get(key)!
-            if (palette === undefined) continue
-            const sheet = scene.cache.json.get(key) as IndexedSheet | undefined
-            const data = scene.cache.binary.get(key) as ArrayBuffer | undefined
-            if (!sheet || !data) throw new Error(`could not load ${key}`)
-            scene.cache.binary.remove(key)
-            const pixels = await decodeLayer(data, sheet, palette)
+          for (const looks of painted) {
+            const { sheet, numbers } = await this.takePicture(scene, looks[0])
             if (cancelled) return
-            const { w, h } = sheet.meta.size
-            const texture = scene.textures.create(key, pixels, w, h)
-            if (!texture || !scene.textures.addAtlas(key, texture, sheet)) throw new Error(`could not add ${key}`)
+            this.addPainted(scene, looks, sheet, numbers)
           }
           const missing = keys.filter((key) => !scene.textures.exists(key))
           if (missing.length) throw new Error(`could not load ${missing.join(', ')}`)
@@ -134,6 +131,42 @@ export class CharacterSheets {
       scene.events.once(SCENE_SHUTDOWN, onShutdown)
       if (!loader.isLoading()) loader.start()
     })
+  }
+
+  /** The painted sheets among `keys`, those of one picture together: it is loaded once, under the first one's key. */
+  private byPicture(keys: readonly string[]): PictureLooks[] {
+    const pictures = new Map<string, PictureLooks>()
+    for (const key of keys) {
+      const { textureURL, palette } = this.sheets.get(key)!
+      if (palette === undefined) continue
+      const looks = pictures.get(textureURL)
+      if (looks) looks.push(key)
+      else pictures.set(textureURL, [key])
+    }
+    return [...pictures.values()]
+  }
+
+  private async takePicture(scene: Phaser.Scene, key: string): Promise<{ sheet: PaintedAtlas; numbers: Uint8Array }> {
+    const sheet = scene.cache.json.get(key) as PaintedAtlas | undefined
+    const picture = scene.cache.binary.get(key) as ArrayBuffer | undefined
+    if (!sheet || !picture) throw new Error(`could not load ${key}`)
+    scene.cache.binary.remove(key)
+    return { sheet, numbers: await readNumbers(picture, sheet.meta.size) }
+  }
+
+  /** Paints each look of one picture: only the final colours become Phaser textures. */
+  private addPainted(scene: Phaser.Scene, looks: PictureLooks, sheet: PaintedAtlas, numbers: Uint8Array): void {
+    const { w, h } = sheet.meta.size
+    for (const [n, key] of looks.entries()) {
+      // The last look takes the numbers themselves: a picture with one look is never copied.
+      const pixels = n < looks.length - 1 ? numbers.slice() : numbers
+      const palette = sheet.palettes?.[this.sheets.get(key)!.palette!]
+      if (!palette) throw new Error(`no palette for ${key}`)
+      paint(pixels, palette)
+      const texture = scene.textures.create(key, pixels, w, h)
+      if (!texture || !scene.textures.addAtlas(key, texture, sheet)) throw new Error(`could not add ${key}`)
+      if (!scene.cache.json.exists(key)) scene.cache.json.add(key, sheet)
+    }
   }
 
   private releaseKeys(scene: Phaser.Scene, keys: readonly string[]): void {

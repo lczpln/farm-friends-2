@@ -1,0 +1,33 @@
+{
+ "id": "flanela-laranja",
+ "label": "Flanela xadrez laranja",
+ "size": [
+  32,
+  32
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette"
+ ],
+ "defaults": {
+  "color": "@laranja",
+  "amplitude": 0.05
+ },
+ "ops": [],
+ "drawn": {
+  "legend": {
+   "r": "@laranja",
+   "w": "@laranja-2",
+   "d": "@laranja-4"
+  },
+  "rows": [
+   "rwrrr",
+   "wdwww",
+   "rwrrr",
+   "rwrrr",
+   "rwrrr"
+  ],
+  "mix": 0
+ }
+}

@@ -22,6 +22,140 @@
     "botas-l": "@madeira",
     "botas-r": "@madeira"
    }
+  },
+  "vermelho": {
+   "colors": {
+    "botas": "@fruta",
+    "botas-l": "@fruta",
+    "botas-r": "@fruta"
+   }
+  },
+  "laranja": {
+   "colors": {
+    "botas": "@laranja",
+    "botas-l": "@laranja",
+    "botas-r": "@laranja"
+   }
+  },
+  "amarelo": {
+   "colors": {
+    "botas": "@milho",
+    "botas-l": "@milho",
+    "botas-r": "@milho"
+   }
+  },
+  "creme": {
+   "colors": {
+    "botas": "@algodao",
+    "botas-l": "@algodao",
+    "botas-r": "@algodao"
+   }
+  },
+  "branca": {
+   "colors": {
+    "botas": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.3
+     }
+    },
+    "botas-l": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.3
+     }
+    },
+    "botas-r": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.3
+     }
+    }
+   }
+  },
+  "rosa": {
+   "colors": {
+    "botas": {
+     "material": "plain",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.32
+     }
+    },
+    "botas-l": {
+     "material": "plain",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.32
+     }
+    },
+    "botas-r": {
+     "material": "plain",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.32
+     }
+    }
+   }
+  },
+  "lilas": {
+   "colors": {
+    "botas": "@flor",
+    "botas-l": "@flor",
+    "botas-r": "@flor"
+   }
+  },
+  "roxo": {
+   "colors": {
+    "botas": "@uva",
+    "botas-l": "@uva",
+    "botas-r": "@uva"
+   }
+  },
+  "azul": {
+   "colors": {
+    "botas": "@ardosia",
+    "botas-l": "@ardosia",
+    "botas-r": "@ardosia"
+   }
+  },
+  "jeans": {
+   "colors": {
+    "botas": "@agua",
+    "botas-l": "@agua",
+    "botas-r": "@agua"
+   }
+  },
+  "verde": {
+   "colors": {
+    "botas": "@hera",
+    "botas-l": "@hera",
+    "botas-r": "@hera"
+   }
+  },
+  "verde-escuro": {
+   "colors": {
+    "botas": "@pinho",
+    "botas-l": "@pinho",
+    "botas-r": "@pinho"
+   }
+  },
+  "caqui": {
+   "colors": {
+    "botas": "@capacho",
+    "botas-l": "@capacho",
+    "botas-r": "@capacho"
+   }
+  },
+  "preto": {
+   "colors": {
+    "botas": "@rocha-funda",
+    "botas-l": "@rocha-funda",
+    "botas-r": "@rocha-funda"
+   }
   }
  },
  "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer."
