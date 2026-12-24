@@ -1,10 +1,9 @@
 import { ART_DENSITY, type Biome } from '@ff2/shared'
 import type Phaser from 'phaser'
-import { EFFECT } from '../../constants/effects'
-import { BIOME_BURST, BIOME_TINT, CARD_GLOW, ENTRY_DEPTH } from '../../constants/entry'
-import { LOOP_FOREVER, stripFrameNames } from '../../entities/asepriteSheet'
+import { BIOME_BURST, BIOME_TINT, BURST_LEAF, CARD_GLOW, ENTRY_DEPTH } from '../../constants/entry'
+import { LOOP_FOREVER } from '../../entities/asepriteSheet'
 import { ditherLevel } from '../../ui/levelUp/rayMath'
-import { burstFrom, greyLeaf } from './biomeLandingArt'
+import { burstFrom, drawLeaf, leafCell } from './biomeLandingArt'
 
 /** Between the veil and the card: what comes out from behind it. */
 const BEHIND_CARD = ENTRY_DEPTH.overlay - 0.5
@@ -40,21 +39,27 @@ export function glowRound(scene: Phaser.Scene, card: Phaser.GameObjects.Image, b
   return glow
 }
 
-/** Leaves in the drawn biome's colour thrown out from behind the card (#710): they drift up, tumbling, and fade. */
+/** Leaves in the drawn biome's colour thrown out from behind the card (#710): they fan out, tumbling, sink and fade. */
 export function burstLeaves(scene: Phaser.Scene, card: Phaser.GameObjects.Image, biome: Biome): void {
-  const leaf = leafStrip(scene)
-  if (!leaf) return
-  const { flyMs, fadeMs, scale } = BIOME_BURST
-  for (const { from, to, delayMs } of burstFrom(card, Math.random)) {
+  const strips = BURST_LEAF.lengths.map((length) => leafStrip(scene, length))
+  const { riseShare, fadeMs } = BIOME_BURST
+  burstFrom(card, Math.random).forEach(({ from, to, fall, delayMs, flyMs }, i) => {
+    const strip = strips[i % strips.length]!
     const sprite = scene.add
-      .sprite(from.x, from.y, leaf)
+      .sprite(from.x, from.y, strip)
       .setDepth(BEHIND_CARD)
-      .setScale(scale)
       .setTint(BIOME_TINT[biome])
-      .setFlipX(Math.random() < 0.5)
-      .play({ key: leaf, startFrame: Math.floor(Math.random() * BIOME_BURST.startFrames) })
+      .setFlipX(to.x < from.x)
+      .play({ key: strip, startFrame: Math.floor(Math.random() * BURST_LEAF.frames) })
     scene.tweens.add({ targets: sprite, x: to.x, delay: delayMs, duration: flyMs, ease: 'Quad.easeOut' })
-    scene.tweens.add({ targets: sprite, y: to.y, delay: delayMs, duration: flyMs, ease: 'Cubic.easeOut' })
+    scene.tweens.chain({
+      targets: sprite,
+      delay: delayMs,
+      tweens: [
+        { y: to.y, duration: flyMs * riseShare, ease: 'Cubic.easeOut' },
+        { y: to.y + fall, duration: flyMs * (1 - riseShare), ease: 'Quad.easeIn' },
+      ],
+    })
     scene.tweens.add({
       targets: sprite,
       alpha: 0,
@@ -62,30 +67,27 @@ export function burstLeaves(scene: Phaser.Scene, card: Phaser.GameObjects.Image,
       duration: fadeMs,
       onComplete: () => sprite.destroy(),
     })
-  }
+  })
 }
 
-/**
- * The green leaf's strip (atelier folha-verde) without its colour, made once, so one tint gives it any biome's: its
- * face takes the tint and its outline a dark shade of it. The animation has the texture's key.
- */
-function leafStrip(scene: Phaser.Scene): string | undefined {
-  const { key, frameRate } = BIOME_BURST
+/** The burst's leaf at one size as a strip of its tumble, painted once. Its animation has the texture's key. */
+function leafStrip(scene: Phaser.Scene, length: number): string {
+  const { frames, frameRate } = BURST_LEAF
+  const key = `${BURST_LEAF.key}-${length}`
   if (scene.textures.exists(key)) return key
-  const source = EFFECT.leafGreen.key
-  const names = stripFrameNames(scene, source)
-  if (names.length === 0) return undefined
-  const image = scene.textures.get(source).getSourceImage() as HTMLImageElement
-  const canvas = scene.textures.createCanvas(key, image.width, image.height)!
-  canvas.context.drawImage(image, 0, 0)
-  const pixels = canvas.context.getImageData(0, 0, image.width, image.height)
-  greyLeaf(pixels.data)
-  canvas.context.putImageData(pixels, 0, 0)
-  canvas.refresh()
-  for (const name of names) {
-    const { cutX, cutY, cutWidth, cutHeight } = scene.textures.getFrame(source, name)
-    canvas.add(name, 0, cutX, cutY, cutWidth, cutHeight)
+  const cell = leafCell(length)
+  const canvas = scene.textures.createCanvas(key, cell * frames, cell)!
+  for (let frame = 0; frame < frames; frame++) {
+    const pixels = canvas.context.createImageData(cell, cell)
+    drawLeaf(length, frame).forEach((tone, i) => {
+      pixels.data.fill(Math.round(tone * BYTE), i * CHANNELS, i * CHANNELS + 3)
+      pixels.data[i * CHANNELS + 3] = tone > 0 ? BYTE : 0
+    })
+    canvas.context.putImageData(pixels, frame * cell, 0)
+    canvas.add(frame, 0, frame * cell, 0, cell, cell)
   }
-  scene.anims.create({ key, frames: names.map((frame) => ({ key, frame })), frameRate, repeat: LOOP_FOREVER })
+  canvas.refresh()
+  const strip = Array.from({ length: frames }, (_, frame) => ({ key, frame }))
+  scene.anims.create({ key, frames: strip, frameRate, repeat: LOOP_FOREVER })
   return key
 }

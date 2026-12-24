@@ -227,17 +227,25 @@ export const BIOME_DRAW = {
   stepGrowth: 1.18,
   tickFall: 1,
   bounce: { from: 1.08, low: 0.97, sinkMs: 120, settleMs: 180 },
+  /** One thing at a time after the card: its name, then its good and bad sides, then Tio Cedinho. */
+  nameAfterMs: 120,
+  noteAfterMs: 350,
   uncleAfterMs: 1000,
+  /** The name and the note come up by this much as they show. */
+  arrive: { rise: atDensity(4), ms: 160 },
 } as const
 
-/** One colour per biome for what bursts out as it lands (#710), each taken from its own picture on the card. */
+/**
+ * One colour per biome for what bursts out as it lands (#710), each the hue of something in its own picture on the
+ * card, light enough to show over the dimmed farm.
+ */
 export const BIOME_TINT: Record<Biome, number> = {
-  /** The river's far water and sky. */
-  rio: 0x819ca7,
+  /** The river's sky and water. */
+  rio: 0x8fd0e6,
   /** The crowns' lit leaves. */
   mata: 0xbabd8c,
-  /** The rocks' lit faces. */
-  serra: 0xc4a392,
+  /** The far mountains. */
+  serra: 0xb3a7e0,
   /** The corn's tassels. */
   campo: 0xe8b86c,
 }
@@ -246,27 +254,50 @@ export const BIOME_TINT: Record<Biome, number> = {
 export const CARD_GLOW = { key: 'bioma-brilho', reach: 10, levels: 5, maxAlpha: 0.9, fadeMs: 600 } as const
 
 /**
- * The leaves that fly out from behind the card (burstFrom): `inset` hides them behind the frame at first, `out` is how
- * far past it they go at the sides and the top, `rise` how much they drift up on the way, `spread` how far the top
- * ones part. `sideShare` of each side, from the top, throws leaves too.
+ * The leaves that fly out from behind the card (burstFrom), all gone within 1.1 s: `inset` hides them behind the frame
+ * at first. Those of the top fan out up to `fan` (radians) from straight up and go `reach` past the frame; `sideShare`
+ * of each side, from the top, throws some `sideOut` outwards and `sideRise` up. Each sinks by `fall` at the end.
  */
 export const BIOME_BURST = {
-  key: 'bioma-folha',
-  count: 12,
-  scale: 2,
-  frameRate: 14,
-  /** Each starts at one of the strip's first frames, so they never tumble in step. */
-  startFrames: 12,
-  /** How light the leaf's outline is, as a share of its face. */
-  outline: 0.42,
-  sideShare: 0.6,
-  inset: atDensity(6),
-  out: { side: [atDensity(11), atDensity(16)], top: [atDensity(4), atDensity(26)] },
-  rise: [atDensity(6), atDensity(22)],
-  spread: atDensity(14),
-  staggerMs: 60,
-  flyMs: 740,
+  count: 19,
+  heightStride: 7,
+  sideShare: 0.5,
+  inset: atDensity(9),
+  sideOut: [atDensity(12), atDensity(20)],
+  sideRise: [atDensity(4), atDensity(24)],
+  reach: [atDensity(6), atDensity(38)],
+  fan: 0.8,
+  fall: [atDensity(3), atDensity(8)],
+  staggerMs: 80,
+  flyMs: [760, 1020],
+  /** The share of its flight a leaf rises for; it sinks for the rest. */
+  riseShare: 0.62,
   fadeMs: 260,
+} as const
+
+/**
+ * The burst's leaf (drawLeaf), the one of the farm's tree crowns, painted in code at the art's own px so that one tint
+ * gives it any biome's colour. `lengths` are its two sizes in art px; `shape` are shares of its length and width.
+ */
+export const BURST_LEAF = {
+  key: 'bioma-folha',
+  lengths: [13, 9],
+  widthShare: 0.92,
+  frames: 12,
+  frameRate: 14,
+  /** Room round the leaf in its cell for the outline and the stem. */
+  margin: 2,
+  shape: { shoulder: 0.34, notch: 0.14, notchHalf: 0.45, round: 0.26, taper: 1.35 },
+  stemFrom: -0.16,
+  ribHalfWidth: 0.6,
+  /** Narrower than this (half its width in px) it shows no rib. */
+  ribFrom: 2.5,
+  /** The least it shows of its width, edge on: any thinner and the small one breaks into dots. */
+  edgeOn: 0.2,
+  tilt: 0.35,
+  rock: 0.6,
+  /** Shares of the tint. The outline stops well short of black, which read as soot over the dimmed farm. */
+  tones: { lit: 1, shade: 0.82, rib: 0.62, outline: 0.4 },
 } as const
 
 /** Palette colours (art/projeto.json) used in code: the loading bar fill and the error text tint. */
