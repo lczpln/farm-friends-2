@@ -7,6 +7,7 @@ import {
   MAILBOX_TAP,
   tapMailBubble,
   cameraSettled,
+  frames,
   freezeGame,
   goThroughGate,
   openGame,
@@ -175,6 +176,8 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
   await tapMic(owner, true)
   await voiceMarkIs(visitor, `Dona${tag}`, 'speaking')
   // A tap on the friend's name silences them for the visitor alone.
+  // Their chip takes taps from the frame after they first speak, and a tap in between is lost.
+  await frames(visitor, 2)
   const ownerName = (await api(visitor, () => window.__ff2!.voice()))!.names[0]!
   await tapPoint(visitor, ownerName)
   await voiceMarkIs(visitor, `Dona${tag}`, 'muted')
