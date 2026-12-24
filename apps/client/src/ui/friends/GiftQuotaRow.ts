@@ -18,7 +18,6 @@ export class GiftQuotaRow {
   private readonly label: Phaser.GameObjects.BitmapText
   private readonly count: Phaser.GameObjects.BitmapText
   private readonly meter: Phaser.GameObjects.Graphics
-  private readonly rule: Phaser.GameObjects.Rectangle
   private sent = 0
 
   constructor(scene: Phaser.Scene) {
@@ -30,11 +29,6 @@ export class GiftQuotaRow {
     this.label = ink(NAME_FONT_KEY, GIFT_TEXT.quota.toLocaleUpperCase('pt-BR'))
     this.count = ink(LABEL_FONT_KEY, '')
     this.meter = scene.add.graphics().setScrollFactor(0).setDepth(depth)
-    this.rule = scene.add
-      .rectangle(0, 0, 1, FRIENDS_SHEET.rule.width, FRIENDS_SHEET.rule.colour)
-      .setOrigin(0, 0)
-      .setScrollFactor(0)
-      .setDepth(UI_DEPTH + MENU_LAYER.slot)
   }
 
   /** The units sent today; redraws the meter on a change. */
@@ -44,11 +38,11 @@ export class GiftQuotaRow {
   }
 
   setVisible(visible: boolean): void {
-    for (const part of [this.icon, this.label, this.count, this.meter, this.rule]) part.setVisible(visible)
+    for (const part of [this.icon, this.label, this.count, this.meter]) part.setVisible(visible)
   }
 
-  /** Lays the row out from its top left, `width` wide, at the sheet's fade. */
-  place(left: number, width: number, rowTop: number, alpha: number): void {
+  /** Lays the row out from its top left, at the sheet's fade. */
+  place(left: number, rowTop: number, alpha: number): void {
     const top = rowTop + FRIENDS_SHEET.quotaGap
     const { iconMiddle, labelTop, meterMiddle, segment, slot, countGap, countLift } = FRIENDS_QUOTA_LOOK
     const meterWidth = GIFT.perSenderDay * (segment.w + segment.gap) - segment.gap + slot.pad * 2
@@ -69,9 +63,6 @@ export class GiftQuotaRow {
       if (i < this.sent) fillSegment(this.meter, x, y, segment.w, segment.h, ENERGY_COLOURS.normal)
       else this.meter.fillStyle(slot.wood).fillRect(x, y, segment.w, segment.h)
     }
-    for (const part of [this.icon, this.label, this.count, this.meter, this.rule]) part.setAlpha(alpha)
-    this.rule
-      .setPosition(left, Math.round(rowTop + FRIENDS_SHEET.quota - FRIENDS_SHEET.rule.width))
-      .setSize(width, FRIENDS_SHEET.rule.width)
+    for (const part of [this.icon, this.label, this.count, this.meter]) part.setAlpha(alpha)
   }
 }

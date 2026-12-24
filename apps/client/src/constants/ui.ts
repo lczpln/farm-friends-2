@@ -528,3 +528,11 @@ export const LEVEL_PIP = {
   colours: { fill: 0x8a5a30, light: 0xb07a44, rim: 0xd9a63c },
   bounce: { scale: 1.2, ms: 160 },
 } as const
+
+/** The red nailed plate of what ends something: "Sair da conta", "Desfazer" (screen px). */
+export const RED_BUTTON = {
+  rim: { colour: 0x5f2318, radius: 5 },
+  face: { colour: 0xa7442b, inset: 2, radius: 4 },
+  light: { colour: 0xcf7250, inset: 5, height: 2 },
+  nail: { colour: 0x673326, radius: 2, fromSide: 7, fromTop: 7, fromFoot: 8 },
+} as const

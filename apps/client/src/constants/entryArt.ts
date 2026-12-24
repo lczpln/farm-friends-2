@@ -225,12 +225,26 @@ export const FRIENDS_SHEET_ART = {
   /** The name field: a dark slot as wide as the paper (a 16-letter name in the HUD face), the Pedir plank under it. */
   field: { h: 18 },
   askButton: { w: 52, h: 20 },
-  askGap: 3,
-  listGap: 6,
-  /** The list window: this many people's lines tall. */
+  askGap: 2,
+  /** The day's gift meter over the list (#645). */
+  quota: { gapAbove: 6, height: 16 },
+  /** A line of the list: a section's heading, a request, a friend. */
+  heading: 20,
   line: 18,
-  lines: 6,
+  friendLine: 27,
+  /**
+   * The list window: this many whole friends under a heading, then most of one more, so the list reads as one that
+   * scrolls (Lucas 2026-12-23). What the next friend lacks is no more than the padding and the wood under the window.
+   */
+  friends: 3,
+  peek: 19,
 } as const
+
+/** The friends sheet's list window, in density-1 art px. */
+export function friendsListHeight(): number {
+  const { heading, friends, friendLine, peek } = FRIENDS_SHEET_ART
+  return heading + friends * friendLine + peek
+}
 
 /** The friends sheet's paper, its name slot and its Pedir button, in density-1 art px. */
 export function friendsSheetSizes(): {
@@ -243,7 +257,16 @@ export function friendsSheetSizes(): {
   return {
     paper: {
       w,
-      h: a.padding * 2 + a.top + a.topGap + a.field.h + a.askGap + a.askButton.h + a.listGap + a.line * a.lines,
+      h:
+        a.padding * 2 +
+        a.top +
+        a.topGap +
+        a.field.h +
+        a.askGap +
+        a.askButton.h +
+        a.quota.gapAbove +
+        a.quota.height +
+        friendsListHeight(),
     },
     field: { w: w - a.padding * 2, h: a.field.h },
     askButton: a.askButton,

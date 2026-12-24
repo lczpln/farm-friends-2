@@ -4,6 +4,7 @@ import { FRIENDS_TEXT, UNFRIEND_PAPER } from '../../constants/friends'
 import { FEEL, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { CutPaper } from '../kit/CutPaper'
 import { PlankButton } from '../kit/PlankButton'
+import { RedButton } from '../kit/RedButton'
 import { addScreenText } from '../paperSlice'
 
 /** Where the paper lies: the middle of the sheet it asks over. */
@@ -14,7 +15,7 @@ interface Middle {
 
 /**
  * The question before a friendship ends: a small paper over the friends sheet, "Desfazer amizade com" over the name,
- * and two planks. The sheet dims under it and takes no taps; a tap beside the paper is a no.
+ * a plank for no and the red plate for yes. The sheet dims under it and takes no taps; a tap beside the paper is a no.
  */
 export class UnfriendPaper {
   private readonly shield: Phaser.GameObjects.Rectangle
@@ -22,7 +23,7 @@ export class UnfriendPaper {
   private readonly question: Phaser.GameObjects.BitmapText
   private readonly name: Phaser.GameObjects.BitmapText
   private readonly no: PlankButton
-  private readonly yes: PlankButton
+  private readonly yes: RedButton
   private friend: string | undefined
 
   constructor(
@@ -51,10 +52,8 @@ export class UnfriendPaper {
         .setDepth(depth + 2)
     this.question = ink(FRIENDS_TEXT.unfriend.question)
     this.name = ink()
-    const plank = (text: string, size: { w: number; h: number }, press: () => void) =>
-      new PlankButton(scene, { text }, size, depth + 2, press)
-    this.no = plank(FRIENDS_TEXT.unfriend.no, UNFRIEND_PAPER.noButton, refuse)
-    this.yes = plank(FRIENDS_TEXT.unfriend.yes, UNFRIEND_PAPER.yesButton, () => {
+    this.no = new PlankButton(scene, { text: FRIENDS_TEXT.unfriend.no }, UNFRIEND_PAPER.noButton, depth + 2, refuse)
+    this.yes = new RedButton(scene, FRIENDS_TEXT.unfriend.yes, UNFRIEND_PAPER.yesButton, depth + 2, () => {
       const { friend } = this
       if (!friend) return
       this.hide()

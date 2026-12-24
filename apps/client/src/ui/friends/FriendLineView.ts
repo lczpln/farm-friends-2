@@ -236,10 +236,19 @@ export class FriendLineView {
   }
 
   /**
-   * Lays the line out in the list's window: `left`, `width` and `top` of the line on the screen. A line not wholly in
-   * the window is hidden (the list scrolls by whole drags, never half a name).
+   * Lays the line out in the list's window: `left`, `width` and `top` of the line on the screen. A line out
+   * of the window is hidden; the sheet's foot covers what the last one lacks (SheetFoot), and such a `cut` line keeps
+   * the farm's name to itself: the edge would run through its letters.
    */
-  place(left: number, width: number, top: number, alpha: number, inWindow: boolean, sheetVisible: boolean): void {
+  place(
+    left: number,
+    width: number,
+    top: number,
+    alpha: number,
+    inWindow: boolean,
+    sheetVisible: boolean,
+    cut = false,
+  ): void {
     this.inWindow = inWindow
     this.sheetVisible = sheetVisible
     const shown = inWindow && sheetVisible
@@ -268,14 +277,14 @@ export class FriendLineView {
         .setPosition(Math.round(centre - this.text.width / 2), Math.round(heartY + this.icon.height / 2 + gap))
         .setAlpha(a * quiet)
     } else if (line.kind === 'friend') {
-      this.placeFriend(line, left, width, middle, a, shown)
+      this.placeFriend(line, left, width, middle, a, shown, cut)
     } else {
       this.icon.setVisible(shown && person).setScale(this.squash, 1)
       this.icon.setPosition(left + this.icon.width / 2, middle).setAlpha(a * quiet)
       const textLeft = person ? left + this.icon.width + FRIENDS_SHEET.gap : left
       this.text
         .setVisible(shown)
-        .setPosition(textLeft, Math.round(middle - this.text.height / 2) - (person ? 0 : FRIENDS_SHEET.headingLift))
+        .setPosition(textLeft, Math.round(middle - this.text.height / 2) + (person ? 0 : FRIENDS_SHEET.headingDrop))
         .setAlpha(a * quiet)
     }
     if (line.kind !== 'friend') {
@@ -315,6 +324,7 @@ export class FriendLineView {
     middle: number,
     alpha: number,
     shown: boolean,
+    cut: boolean,
   ): void {
     this.icon.setVisible(false)
     if (!shown) {
@@ -355,7 +365,7 @@ export class FriendLineView {
     this.text.setVisible(shown).setPosition(textLeft, textTop).setAlpha(alpha)
     const secondTop = textTop + this.text.height + FRIENDS_SHEET.lineGap
     this.farm
-      .setVisible(shown)
+      .setVisible(!cut)
       .setPosition(textLeft, secondTop)
       .setAlpha(alpha * FRIENDS_SHEET.farmAlpha)
     this.theft.place(theftRight - this.theft.width, middle, alpha, theftWidth > 0)

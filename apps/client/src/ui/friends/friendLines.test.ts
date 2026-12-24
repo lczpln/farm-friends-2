@@ -1,5 +1,6 @@
 import type { Friend } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
+import { FRIENDS_SHEET_ART } from '../../constants/entryArt'
 import { fitText, friendLines, friendStops, personKey } from './friendLines'
 
 const friend = (name: string, level = 1): Friend => ({
@@ -66,5 +67,13 @@ describe('friendStops', () => {
 
   it('keeps space for the current heading and skips the next heading as a separate stop', () => {
     expect(friendStops([title, request, request, title, row, row, row, title, request], 108)).toEqual([0, 18, 48, 75])
+  })
+})
+
+describe('the list window', () => {
+  it('shows at least half of the next friend, and the sheet has the wood and paper to cover the rest', () => {
+    const { peek, friendLine, padding, border } = FRIENDS_SHEET_ART
+    expect(peek).toBeGreaterThanOrEqual(friendLine / 2)
+    expect(friendLine - peek).toBeLessThanOrEqual(padding + border)
   })
 })
