@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   OCCLUDED_ALPHA,
+  OCCLUDER_MIN_HEIGHT_PX,
   OCCLUDED_FOLIAGE_ALPHA,
   OCCLUSION_FADE_MS,
   OCCLUSION_HIDE_AFTER_MS,
@@ -81,5 +82,32 @@ describe('occlusion fade', () => {
     fade.moved(piece)
     fade.update(OCCLUSION_HIDE_AFTER_MS, 52, 172)
     expect(fade.hidingFarmer).toBe(true)
+  })
+  it('hides by the picture a piece shows now: a planted sapling grown into a tree, then felled', () => {
+    const image = {
+      depth: depthOfFoot(TREE_FOOT_Y),
+      alpha: 1,
+      displayHeight: OCCLUDER_MIN_HEIGHT_PX - 1,
+      frame: { name: 'arvore_nova' },
+      getBounds: () => TREE,
+      setAlpha(value: number) {
+        this.alpha = value
+        return this
+      },
+    }
+    const piece = image as unknown as Phaser.GameObjects.Image
+    const fade = new OcclusionFade([], () => true)
+    fade.redrawn(piece)
+    fade.update(OCCLUSION_HIDE_AFTER_MS, 50, 172)
+    expect(fade.hidingFarmer).toBe(false)
+    image.displayHeight = TREE.height
+    fade.redrawn(piece)
+    fade.update(OCCLUSION_HIDE_AFTER_MS, 50, 172)
+    expect(fade.hidingFarmer).toBe(true)
+    expect(image.alpha).toBeLessThan(1)
+    image.displayHeight = OCCLUDER_MIN_HEIGHT_PX - 1
+    fade.redrawn(piece)
+    expect(fade.hidingFarmer).toBe(false)
+    expect(image.alpha).toBe(1)
   })
 })

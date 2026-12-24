@@ -202,6 +202,7 @@ function dropTwig(
     stage: WILD_FRAME.twigs,
     foot: spot.foot,
     cells: spot.cells,
+    solid: false,
     cover: null,
   })
   return id

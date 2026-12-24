@@ -83,6 +83,8 @@ export interface WildHooks {
   placed?: (pieceId: number, foot: Vec2) => void
   /** A thing grew by itself: its image is new (tap targets). `fresh` when it grew while the farm is on screen. */
   added?: (piece: MapPiece, image: Phaser.GameObjects.Image, fresh: boolean) => void
+  /** A piece's image is new or shows another frame: whatever reads its picture follows (what hides the farmer). */
+  redrawn?: (image: Phaser.GameObjects.Image) => void
   /** A thing that grew is gone (broken, cut): its image is about to go. */
   removed?: (pieceId: number, image: Phaser.GameObjects.Image) => void
   /**
@@ -306,6 +308,7 @@ export class FarmWilds {
     this.grownShown.set(spot.id, spot)
     const atlas = this.scene.textures.get(PIECES_ATLAS_KEY)
     this.shadows.replace(spot.id, shadowStampOf(atlas, spot.frame, piece, image.x, image.y))
+    this.hooks.redrawn?.(image)
     this.hooks.added?.(piece, image, this.synced)
     this.showGrownHits(spot)
   }
@@ -326,6 +329,7 @@ export class FarmWilds {
     this.grownShown.set(spot.id, spot)
     const atlas = this.scene.textures.get(PIECES_ATLAS_KEY)
     this.shadows.replace(spot.id, shadowStampOf(atlas, spot.frame, piece, image.x, image.y))
+    this.hooks.redrawn?.(image)
     this.hooks.added?.(piece, image, false)
     if (this.synced && grewFrom(shown.frame, spot.frame)) this.hooks.grew?.(spot, image, spot.frame)
     return true
@@ -386,6 +390,7 @@ export class FarmWilds {
       else image.stop()
     }
     if (!loop) image.setFrame(stage)
+    this.hooks.redrawn?.(image)
     const found = this.map.pieces.find((p) => p.id === spot.id)
     const piece = found && pieceAt(found, this.source.placeOf(spot))
     const atlas = image.scene.textures.get(PIECES_ATLAS_KEY)

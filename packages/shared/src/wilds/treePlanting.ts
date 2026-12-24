@@ -3,24 +3,25 @@ import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plo
 import { countOf, removeItem } from '../inventory/inventory'
 import { TREE_SEED } from '../items/treeSeed'
 import { cellsOfPiece, type Cell } from './growthGround'
-import { freeGrassNow } from './wildGrowth'
+import { freeGrassNow, type Standing } from './wildGrowth'
 import { pieceAt } from './wildCollision'
 import { isTreeFrame, TREE_SEED_GROW_MS, TREE_SEED_TREE, WILD_FRAME } from './wildSheets'
 
 /**
  * Planting a tree seed on the farm's grass (#150): the only way a new tree starts on a farm besides a stump left in
- * the ground (#149). The seed goes in a free grass cell (FreeGrass: grass all round, nothing on it or beside it, not
- * near the gate nor in the garden's field) with room for the grown tree's footprint and away from other trees. It is
+ * the ground (#149). The seed goes in a free grass cell (FreeGrass: grass all round, nothing on it, nothing solid beside
+ * it, not near the gate nor in the garden's field) with room for the grown tree's footprint and away from other trees.
+ * Weeds and other loose things may stand beside it (Lucas 2026-12-24: reforesting a farm was too hard). It is
  * stored as a wild thing of its own (a `wilds` key from `doc.wildGrowth.nextId`, its foot in `at`): the hole with the
  * seed and when it is a tree (`regrowAt`); its sprout and sapling come from the time (`plantedTreeNow`), with no
  * watering, so a restart changes nothing.
  */
 
 /**
- * Cells (Chebyshev, foot to foot) a planted seed keeps from any other tree, stump or planted seed: two grass cells
- * between them, so the crowns stand apart. Nothing at all may stand on the 8 cells around it (FreeGrass).
+ * Cells (Chebyshev, foot to foot) a planted seed keeps from any other tree, stump or planted seed: one grass cell
+ * between them (Lucas 2026-12-24, it was two), so each tree still reads and the farmer walks and chops between them.
  */
-export const TREE_PLANT_SPACING = 3
+export const TREE_PLANT_SPACING = 2
 /** Energy planting a tree seed costs: the same as sowing a plot. */
 export const TREE_PLANT_ENERGY = ENERGY_COST.plant
 
@@ -65,6 +66,11 @@ export function plantTree(ctx: FarmContext, u: number, v: number): number | Farm
   return id
 }
 
+/** Weeds, twigs and forage: they block nobody, so a tree may be planted right beside them (never on them). */
+function isLoose(thing: Standing): boolean {
+  return !thing.solid && !isTreeStage(thing.stage)
+}
+
 /**
  * Free grass in the cell and under the grown tree's footprint, and no tree, stump or planted seed within
  * TREE_PLANT_SPACING. A farm with no ground to grow on (no map wild pieces) has room for none.
@@ -72,7 +78,7 @@ export function plantTree(ctx: FarmContext, u: number, v: number): number | Farm
 function hasRoomForTree(ctx: FarmContext, cell: Cell): boolean {
   const wilds = ctx.wilds
   if (!wilds?.growth) return false
-  const { grass, standing } = freeGrassNow(ctx, wilds, wilds.growth, [])
+  const { grass, standing } = freeGrassNow(ctx, wilds, wilds.growth, [], undefined, isLoose)
   if (!grass.isFree(cell.u, cell.v)) return false
   const template = wilds.templateOf(TREE_SEED_TREE)
   if (template) {

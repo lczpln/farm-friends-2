@@ -92,6 +92,8 @@ export interface Standing {
   stage: string
   foot: Cell
   cells: Cell[]
+  /** Whether it has a footprint, so it blocks the farmer (weeds and twigs have none). */
+  solid: boolean
   /** Its picture, when it is tall enough to hide what grows behind it (a tree's crown). */
   cover: Cover | null
 }
@@ -125,6 +127,8 @@ export function growWilds(ctx: FarmContext, farmers: readonly WildPlace[]): numb
 /**
  * The free grass of a farm now and what stands on it (growing, #147, planting a tree seed, #150, and what a storm
  * leaves, #305). `except`: a wild thing whose ground counts as free (the tree a storm is about to blow down).
+ * `tightBeside`: the things whose own cells are taken while the grass beside them stays free (weeds beside a planted
+ * tree); by default nothing goes beside anything.
  */
 export function freeGrassNow(
   ctx: FarmContext,
@@ -132,10 +136,15 @@ export function freeGrassNow(
   growth: GrowthGround,
   farmers: readonly WildPlace[],
   except?: number,
+  tightBeside: (thing: Standing) => boolean = () => false,
 ): { grass: FreeGrass; standing: Standing[] } {
   const grass = new FreeGrass(growthGroundFor(ctx.doc, wilds) ?? growth, ctx.ground, farmers)
   const standing = standingWilds(ctx, wilds)
-  for (const thing of standing) if (thing.id !== except) grass.takeAll(thing.cells)
+  for (const thing of standing) {
+    if (thing.id === except) continue
+    if (tightBeside(thing)) grass.takeOnly(thing.cells)
+    else grass.takeAll(thing.cells)
+  }
   return { grass, standing }
 }
 
@@ -188,7 +197,8 @@ function growOne(
   const at = { u: best.foot.u + CELL_MIDDLE, v: best.foot.v + CELL_MIDDLE }
   doc.wilds[id] = { stage: frame, hits: 0, regrowAt: null, at }
   grass.takeAll(best.cells)
-  standing.push({ id, frame, stage: frame, foot: best.foot, cells: best.cells, cover: null })
+  const solid = template.footprint.length > 0
+  standing.push({ id, frame, stage: frame, foot: best.foot, cells: best.cells, solid, cover: null })
   return id
 }
 
@@ -224,7 +234,15 @@ function standingWilds(ctx: FarmContext, wilds: WildSpots): Standing[] {
 function standingOf(spot: WildSpot, piece: MapPiece | undefined, stage: string): Standing {
   const foot = cellOf(spot.position.x, spot.position.y)
   const cover = coverOf(stage, spot.position.x, spot.position.y)
-  return { id: spot.id, frame: spot.frame, stage, foot, cells: piece ? cellsOfPiece(piece) : [foot], cover }
+  return {
+    id: spot.id,
+    frame: spot.frame,
+    stage,
+    foot,
+    cells: piece ? cellsOfPiece(piece) : [foot],
+    solid: piece !== undefined && piece.footprint.length > 0,
+    cover,
+  }
 }
 
 /** A spot where a thing may grow: its foot's cell and every cell it would take. */
@@ -274,6 +292,11 @@ export class FreeGrass {
           if (this.map.contains(u + du, v + dv)) this.free[(v + dv) * this.map.width + u + du] = 0
       }
     }
+  }
+
+  /** Takes only these cells: the grass beside them stays free. */
+  takeOnly(cells: readonly Cell[]): void {
+    for (const { u, v } of cells) if (this.map.contains(u, v)) this.free[v * this.map.width + u] = 0
   }
 
   /** Whether a cell is free grass. */

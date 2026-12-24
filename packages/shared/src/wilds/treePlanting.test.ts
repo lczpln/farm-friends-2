@@ -38,6 +38,12 @@ const MAP_TREE: MapPiece = {
   position: { x: 4.5, y: 4.5 },
   footprint: square(4.3, 4.3, 4.7, 4.7),
 }
+const MAP_ROCK: MapPiece = {
+  id: 2,
+  piece: WILD_FRAME.smallRock,
+  position: { x: 21.5, y: 3.5 },
+  footprint: square(21.3, 3.3, 21.7, 3.7),
+}
 const FIELD = square(14, 14, 20, 20)
 const PATH_ROW = 10
 /** Free grass, far from everything. */
@@ -48,7 +54,7 @@ const map: GameMap = {
   heightTiles: SIZE,
   collision: new CollisionGrid(SIZE, SIZE),
   blockers: [],
-  pieces: [MAP_TREE],
+  pieces: [MAP_TREE, MAP_ROCK],
   spawns: new Map(),
   zones: [{ name: 'field', kind: 'plot', area: FIELD }],
   doors: [],
@@ -152,7 +158,7 @@ describe('planting a tree seed (#150)', () => {
     expect(plant(state, 8, PATH_ROW + 3).refusal).toBeNull()
   })
 
-  it('keeps two grass cells from any other tree, grown or planted', () => {
+  it('keeps one grass cell from any other tree, grown or planted', () => {
     const state = farm()
     const nearMapTree = { u: 4 + TREE_PLANT_SPACING - 1, v: 4 }
     expect(plant(state, nearMapTree.u, nearMapTree.v).refusal).toBe(FARM_REFUSAL.noRoomForTree)
@@ -160,6 +166,18 @@ describe('planting a tree seed (#150)', () => {
     expect(plant(state, FREE.u, FREE.v).refusal).toBeNull()
     expect(plant(state, FREE.u, FREE.v + TREE_PLANT_SPACING - 1).refusal).toBe(FARM_REFUSAL.noRoomForTree)
     expect(plant(state, FREE.u, FREE.v + TREE_PLANT_SPACING).refusal).toBeNull()
+  })
+
+  it('goes beside weeds, but not on them nor beside a rock (Lucas 2026-12-24)', () => {
+    const state = farm()
+    const at = { u: FREE.u + 0.5, v: FREE.v + 0.5 }
+    const standing = (stage: string) => ({ stage, hits: 0, regrowAt: null, at })
+    state.doc.wilds[GROWN_WILD_FIRST_ID] = standing(WILD_FRAME.smallRock)
+    state.doc.wildGrowth.nextId = GROWN_WILD_FIRST_ID + 1
+    expect(plant(state, FREE.u + 1, FREE.v).refusal).toBe(FARM_REFUSAL.noRoomForTree)
+    state.doc.wilds[GROWN_WILD_FIRST_ID] = standing(WILD_FRAME.weeds)
+    expect(plant(state, FREE.u, FREE.v).refusal).toBe(FARM_REFUSAL.noRoomForTree)
+    expect(plant(state, FREE.u + 1, FREE.v).refusal).toBeNull()
   })
 
   it('is a command the server reads and only takes within reach of the cell', () => {

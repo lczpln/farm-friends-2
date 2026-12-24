@@ -34,7 +34,7 @@ export function wildsSection(): HTMLElement {
         WILDS.stump(duration(facts.stumpRegrowMs), duration(facts.stumpSaplingAtMs)),
         WILDS.stumpSeed(percent(facts.stumpSeedOdds)),
         WILDS.weedsSeed(percent(facts.weedsSeedOdds)),
-        WILDS.plant(facts.plantEnergy, facts.plantSpacing),
+        WILDS.plant(facts.plantEnergy, facts.plantGap),
         WILDS.plantGrow(duration(facts.seedSproutAtMs), duration(facts.seedSaplingAtMs), duration(facts.seedGrowMs)),
         WILDS.regrow(duration(facts.twigsRegrowMs)),
         WILDS.storm(facts.stormTwigsMin, facts.stormTwigsMax, percent(facts.stormTreeOdds)),

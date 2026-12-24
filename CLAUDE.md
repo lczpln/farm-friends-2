@@ -131,8 +131,9 @@ it was drawn by the same artist as that house.
 - Planting a tree seed (#150, `wilds/treePlanting.ts`): on the owner's farm select `semente-arvore` in the Bolsa and press Plantar.
   This closes the sheet and puts it in the hand (`FarmTouch.holdSeed`, `SoilPainter.hold`), and taps or drags mark grass cells like Plantar
   (`ACTION.plantTree`, the plantar cycle and seed throw, sound `muda_plantar`). `FARM_COMMAND.plantTree {u, v}` needs a
-  `FreeGrass` cell (as growth reads it) with room for the grown tree's footprint and no tree, stump or planted seed within
-  `TREE_PLANT_SPACING`; else `no-room-for-tree` (reddish mark 300 ms, `ui_negado`, toast). The seed is a grown-style wild
+  `FreeGrass` cell (as growth reads it, but weeds, twigs and forage take only their own cell: a tree goes right beside
+  them, never beside a rock) with room for the grown tree's footprint and no tree, stump or planted seed closer than
+  `TREE_PLANT_SPACING` 2, one free cell between (Lucas 2026-12-24); else `no-room-for-tree` (reddish mark 300 ms, `ui_negado`, toast). The seed is a grown-style wild
   thing (`nextId`, `at`) stored as `arvore-cova` with `regrowAt` = planted + 8 days; `plantedTreeNow` derives the sprout
   (day 3), sapling (day 6) and `arvore_nova` (day 8), so every reader of a grown thing passes `now` (`grownSpot(s)`,
   `grownPieces`, `wildSpotOf`). A grown thing's frame change keeps its image (`FarmWilds.changeGrownFrame`).
