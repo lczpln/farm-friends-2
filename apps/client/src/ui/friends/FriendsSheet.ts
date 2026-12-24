@@ -4,7 +4,7 @@ import { SOUND } from '../../constants/audio'
 import { BUTTON_FONT_KEY } from '../../constants/entry'
 import { FRIENDS_SCENE, MENU_SCENE } from '../../constants/entryArt'
 import { FRIENDS_ICON, FRIENDS_MOTION, FRIENDS_REFRESH_MS, FRIENDS_SHEET, FRIENDS_TEXT } from '../../constants/friends'
-import { MENU, MENU_LAYER } from '../../constants/hud'
+import { LIST_THUMB, MENU, MENU_LAYER } from '../../constants/hud'
 import { FEEL, UI_DEPTH } from '../../constants/ui'
 import type { FriendBook } from '../../state/FriendBook'
 import { pressFeel } from '../kit/feel'
@@ -138,7 +138,7 @@ export class FriendsSheet {
     // A swipe can start on a gift and end on another control, even on the dim outside the list.
     this.shield = scene.add.zone(0, 0, 1, 1).setScrollFactor(0).setDepth(over).setVisible(false).setInteractive()
     this.thumb = scene.add
-      .rectangle(0, 0, FRIENDS_SHEET.rule.width * 2, 1, MENU.card.ink)
+      .rectangle(0, 0, LIST_THUMB.width, 1, LIST_THUMB.colour)
       .setScrollFactor(0)
       .setDepth(over)
       .setOrigin(0.5, 0)
@@ -577,8 +577,8 @@ export class FriendsSheet {
     const thumbHeight = Math.max(FRIENDS_SHEET.heading, Math.round((height * height) / (height + last)))
     this.thumb
       .setVisible(shown && last > 0)
-      .setAlpha(alpha * 0.5)
-      .setDisplaySize(FRIENDS_SHEET.rule.width * 2, thumbHeight)
+      .setAlpha(alpha)
+      .setDisplaySize(LIST_THUMB.width, thumbHeight)
       .setPosition(right + padding / 2, start + Math.round(((height - thumbHeight) * this.scroll) / (last || 1)))
     for (const line of this.lines.values()) {
       const lineTop = line === pinned ? top : top + line.shownY - this.scroll

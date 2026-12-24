@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
-import { MENU, MENU_LAYER } from '../../constants/hud'
+import { LIST_THUMB, MENU, MENU_LAYER } from '../../constants/hud'
 import { LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { iconFrame } from '../icons'
 import { addScreenText } from '../paperSlice'
@@ -33,7 +33,7 @@ export class ProfileList {
     const text = () => addScreenText(scene, LABEL_FONT_KEY)
     this.body = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH).setVisible(false)
     this.hint = text().setText('Pesque para preencher\nseu álbum!').setPosition(0, 18)
-    this.thumb = scene.add.rectangle(0, 0, 4, 1, 0x935532).setOrigin(0)
+    this.thumb = scene.add.rectangle(0, 0, LIST_THUMB.width, 1, LIST_THUMB.colour).setOrigin(0)
     this.body.add([this.thumb, this.hint])
     this.slots = Array.from({ length: visible }, (_, i) => {
       const icon = image('foice').setPosition(17, row / 2)
@@ -88,7 +88,9 @@ export class ProfileList {
     this.thumb.setVisible(n > visible)
     if (n > visible) {
       const part = (row * visible) / n
-      this.thumb.setPosition(this.width - 4, this.start * part).setDisplaySize(4, visible * part)
+      this.thumb
+        .setPosition(this.width - LIST_THUMB.width, this.start * part)
+        .setDisplaySize(LIST_THUMB.width, visible * part)
     }
     for (const [i, slot] of this.slots.entries()) {
       const entry = this.data[this.start + i]
