@@ -1,0 +1,23 @@
+{
+ "id": "ui-lacre",
+ "label": "Entrada: lacre de cera da escritura",
+ "mode": "screen",
+ "size": [
+  88,
+  88
+ ],
+ "layers": [
+  "peca"
+ ],
+ "items": [
+  {
+   "piece": "lacre",
+   "at": [
+    44,
+    44
+   ],
+   "anchor": "center",
+   "layer": "peca"
+  }
+ ]
+}

@@ -16,16 +16,20 @@ export interface BurstFlight {
 
 const between = ([least, most]: readonly [number, number], share: number) => least + share * (most - least)
 
+/** A card on the screen, centred on its x, y. */
+export interface CardBox {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
 /**
  * Where the leaves leave the card and where they drift: spread evenly along its rim from low on the left side, over
  * the top, to low on the right (nothing goes down, where the name, the note and the speech box are), each starting
  * hidden behind the frame and fanning outwards. Neighbours fly to very different heights, so they never rise as a row.
- * `card` is centred on its x, y.
  */
-export function burstFrom(
-  card: { x: number; y: number; width: number; height: number },
-  random: () => number,
-): BurstFlight[] {
+export function burstFrom(card: CardBox, random: () => number): BurstFlight[] {
   const { count, sideShare, inset, sideOut, sideRise, reach, fan, fall, staggerMs, flyMs, heightStride } = BIOME_BURST
   const halfWidth = card.width / 2 - inset
   const halfHeight = card.height / 2 - inset

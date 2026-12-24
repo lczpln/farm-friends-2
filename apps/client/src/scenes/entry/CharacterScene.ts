@@ -5,6 +5,7 @@ import { accountGateway } from '../../account/gateway'
 import { nameErrorText } from '../../account/nameErrorText'
 import { AccountError } from '../../account/AccountGateway'
 import { GameAudio } from '../../audio/GameAudio'
+import { playSetupMusic } from '../../audio/setupMusic'
 import { CharacterDraft, type DraftRow } from '../../character/CharacterDraft'
 import { lookWithout } from '../../character/pickItems'
 import { SOUND } from '../../constants/audio'
@@ -126,6 +127,7 @@ export class CharacterScene extends Phaser.Scene {
     this.audio = new GameAudio(this)
     this.audio.load([SOUND.tap, SOUND.confirm, SOUND.denied, SOUND.cloth, SOUND.dice])
     playButtonSounds(this, this.audio)
+    playSetupMusic(this.audio)
     this.pictures = new WearPictures(this)
     this.toast = new Toast(this, this.panelTop, ENTRY_DEPTH.overlay)
     this.centreX = Math.round(this.scale.width / 2)

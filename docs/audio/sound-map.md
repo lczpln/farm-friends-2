@@ -44,6 +44,8 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 | `ui_sorteio` | Farm creation (#710): one soft knock per biome that goes by in the draw, −16 dBFS; the client lowers it 1 semitone over the 12 steps | v1 |
 | `obra_pronta` | Scaffold becomes a finished building or workbench finishes a machine (#240), −10 dBFS | v1 |
 | `selo` | Unlock seal appears (#274), paper pop and a short bell, UI −12 dBFS | v1 |
+| `pena_risca` | The quill writes the farm's name on the deed (#710), 3 scratches, UI −20 dBFS | v1 |
+| `lacre_carimba` | The hand stamp slams on the deed's wax (#710): table thump, handle knock, paper slap, then the wax letting go, −7 dBFS | v1 |
 | `notificacao` | Toast: letter arrived, dog barked at home, friend visit | v1 |
 | `moeda` / `venda` / `compra` | One coin / sale at Tia Lurdinha / purchase | v1 |
 | `item_pegar` | Item to inventory | v1 |
@@ -246,9 +248,9 @@ Looping, light enough to play for an hour. Brazilian country colours, own melodi
 
 | Id | Where | Feel | Status |
 |---|---|---|---|
-| `tema` | Title, login, character and farm creation (one play carried across the screens, `GameAudio.playAcrossScenes`); fades out when the farm loads | Viola caipira + flute, warm | v1 |
-| `fazenda_dia` | Own farm, day | Calm toada, viola + violão, light zabumba | v1 |
-| `fazenda_noite` | Farm at night | Slow, music-box/viola harmonics, sparse | v1 |
+| `tema` | Login (`GameAudio.playAcrossScenes`); fades into the farm's music on the next screen | Viola caipira + flute, warm | v1 |
+| `fazenda_dia` | Own farm, day; very soft (`SETUP_MUSIC_SHARE`) on the character and farm creation screens, one play carried into the farm, where it rises | Calm toada, viola + violão, light zabumba | v1 |
+| `fazenda_noite` | Farm at night; the creation screens too, as `fazenda_dia` | Slow, music-box/viola harmonics, sparse | v1 |
 | `vila` | Village, shop, fair | Lively baião-ish: sanfona, zabumba, triângulo | v1 |
 | `pesca` | Fishing at the river | Gentle cavaquinho, flowing | v1 |
 | `chuva` | Rainy days (under ambience) | Soft, minor | v1 |

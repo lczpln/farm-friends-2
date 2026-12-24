@@ -213,10 +213,11 @@ export class GameAudio {
   }
 
   /**
-   * A music that outlives the scene (the title theme over the entry screens): it lives on the game's sound manager,
-   * starts once, and plays on into the next scene that asks for it, which also finishes a fade a scene change cut short.
+   * A music that outlives the scene (the theme and the farm's music over the entry screens): it lives on the game's
+   * sound manager, starts once, and plays on into the next scene that asks for it, which also finishes a fade a scene
+   * change cut short. `share` is how much of its volume it plays at.
    */
-  playAcrossScenes(id: string): void {
+  playAcrossScenes(id: string, share = 1): void {
     this.load([id], () => {
       if (!this.scene.sys.isActive() || !this.scene.cache.audio.exists(id)) return
       let music = this.scene.sound.get(id)
@@ -225,8 +226,19 @@ export class GameAudio {
         fades.set(music, 0)
       }
       if (!music.isPlaying) music.play()
-      this.fadeTo(music, 1)
+      this.fadeTo(music, share)
     })
+  }
+
+  /**
+   * This scene's own music starts from the one of `ids` that `playAcrossScenes` left playing, if any: it rises to its
+   * whole volume without starting over, and gives way like any other when `playMusic` asks for another.
+   */
+  takeOverMusic(ids: readonly string[]): void {
+    const carried = ids.map((id) => this.scene.sound.get(id)).find((music) => music?.isPlaying)
+    if (!carried) return
+    this.music = carried
+    this.fadeTo(carried, 1)
   }
 
   /** The music of `playAcrossScenes` fades out and goes (at once if this scene ends first, never left half loud). */
