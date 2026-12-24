@@ -239,7 +239,7 @@ export const FRIENDS = {
   },
   reputationTitle: 'Reputação',
   reputation: (max: number): string =>
-    `Seu jeito de jogar conta. A barra no seu perfil vai de -${max}, Malandro, a +${max}, Gente Boa. Todo mundo começa no zero, e só você vê a sua.`,
+    `Seu jeito de jogar conta. A barra no seu perfil vai de -${max}, Malandro, a +${max}, Gente Boa. Todo mundo começa no zero, e só você vê a sua. Toque nela para ver o que cada lado dá e o que soma pontos.`,
   good: (gift: number, tree: number, help: number, order: number): string =>
     `Para subir: presenteie um amigo (+${gift}, uma vez por dia para cada um), plante no Morro (+${tree}), ajude na obra de um amigo (+${help}) ou entregue uma encomenda do mural (+${order}).`,
   bad: (theft: number, tree: number): string =>

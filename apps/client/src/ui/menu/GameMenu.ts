@@ -1,5 +1,5 @@
 import type Phaser from 'phaser'
-import type { PlayerDoc } from '@ff2/shared'
+import type { EpochMs, PlayerDoc } from '@ff2/shared'
 import { accountGateway } from '../../account/gateway'
 import { FRIENDS_ICON } from '../../constants/friends'
 import { WIKI_ICON, WIKI_TEXT } from '../../constants/wiki'
@@ -11,13 +11,15 @@ import { ProfileList } from './ProfileList'
 import { SOUND, type SoundGroup } from '../../constants/audio'
 import { CARPENTRY_SCENE, MENU_SCENE } from '../../constants/entryArt'
 import { MENU, MENU_ICON, MENU_LAYER, MENU_TEXT } from '../../constants/hud'
+import { REPUTATION_PAGE, REPUTATION_TEXT } from '../../constants/reputation'
 import { LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { withLevel } from '../../audio/soundSettings'
 import { SoundPrefs } from '../../state/SoundPrefs'
 import { WoodSheet } from '../kit/WoodSheet'
 import { addScreenText } from '../paperSlice'
 import { ProfileRow } from './ProfileRow'
-import { PLAYER_CARD_HEIGHT, PlayerCard, type PlayerCardInfo } from './PlayerCard'
+import { ReputationPage } from './ReputationPage'
+import { CARD_REPUTATION_TOP, PLAYER_CARD_HEIGHT, PlayerCard, type PlayerCardInfo } from './PlayerCard'
 import { SoundButton } from './SoundButton'
 import { VolumeRow } from './VolumeRow'
 import { MIC_LIGHT, MIC_LIGHT_OFF, MIC_OPEN } from '../../constants/micPictures'
@@ -41,6 +43,14 @@ const LOGOUT_HEIGHT = 36
 /** A child page's top row: the back arrow and the title. */
 const PAGE_TOP_HEIGHT = 36
 
+const PAGE_TITLE = {
+  tools: 'Ferramentas',
+  album: 'Álbum de pesca',
+  settings: 'Configurações',
+  reputation: REPUTATION_TEXT.label,
+  profile: '',
+} as const
+
 /** Where the menu hangs: under the HUD medal's middle (its strap), its top left clear of the clock. */
 export interface MenuAnchor {
   medalX: number
@@ -50,11 +60,12 @@ export interface MenuAnchor {
 
 /** Profile and child pages share one sheet. Amigos brings its own sheet for search and gifting. */
 export class GameMenu {
-  private page: 'profile' | 'tools' | 'album' | 'settings' = 'profile'
+  private page: 'profile' | 'tools' | 'album' | 'settings' | 'reputation' = 'profile'
   private readonly links: ProfileRow[]
   private readonly back: WoodButton
   private readonly title: Phaser.GameObjects.BitmapText
   private readonly list: ProfileList
+  private readonly reputation: ReputationPage
   private readonly rules: Phaser.GameObjects.Rectangle[]
   private readonly logout: RedButton
   private signingOut = false
@@ -86,6 +97,7 @@ export class GameMenu {
     /** The Wiki row: the HUD opens the wiki's drawer, in the menu's place. */
     onWiki: () => void,
     private readonly player: () => PlayerDoc,
+    private readonly now: () => EpochMs,
   ) {
     this.prefs = SoundPrefs.of(scene.game)
     this.sheet = new WoodSheet(scene, {
@@ -120,7 +132,13 @@ export class GameMenu {
       new ProfileRow(scene, () => this.visit('settings'), 'perfil-ajustes', 'Configurações'),
     ]
     const width = this.sheet.frame.width - 2 * (MENU.border + MENU.padding)
-    this.card = new PlayerCard(scene, width)
+    this.card = new PlayerCard(scene, width, () => this.visit('reputation'))
+    this.reputation = new ReputationPage(
+      scene,
+      width,
+      () => this.sheet.layout(),
+      () => this.play(SOUND.tap),
+    )
     // A line between each row and the next.
     this.rules = this.links.slice(1).map(() =>
       scene.add
@@ -193,6 +211,8 @@ export class GameMenu {
     return (
       this.sheet.owns(gameObject) ||
       this.links.some((row) => row.owns(gameObject)) ||
+      this.card.owns(gameObject) ||
+      this.reputation.owns(gameObject) ||
       this.back.owns(gameObject) ||
       this.logout.owns(gameObject) ||
       this.soundButton.owns(gameObject) ||
@@ -223,6 +243,7 @@ export class GameMenu {
 
   /** The score moved while the Profile is on screen. */
   refresh(): void {
+    if (this.isOpen && this.page === 'reputation') this.reputation.show(this.player(), this.now())
     if (!this.isOpen || this.page !== 'profile') return
     this.card.show(this.info())
     this.sheet.layout()
@@ -285,7 +306,10 @@ export class GameMenu {
     if (!this.isSettled) return
     this.play(SOUND.tap)
     this.page = page
-    this.title.setText({ tools: 'Ferramentas', album: 'Álbum de pesca', settings: 'Configurações', profile: '' }[page])
+    this.title.setText(PAGE_TITLE[page])
+    if (page === 'reputation') {
+      this.reputation.open(this.player(), this.now(), CARD_REPUTATION_TOP - PAGE_TOP_HEIGHT - REPUTATION_PAGE.top)
+    }
     if (page === 'tools') this.list.show(toolLines(this.player().tools))
     if (page === 'album') this.list.show(albumLines(this.player().fishing))
     this.setContentVisible(true)
@@ -327,9 +351,10 @@ export class GameMenu {
     this.logout.setVisible(sound)
     this.back.setVisible(visible && !main)
     this.title.setVisible(visible && !main)
-    this.list.setVisible(visible && !main && !sound)
+    this.list.setVisible(visible && (this.page === 'tools' || this.page === 'album'))
+    this.reputation.setVisible(visible && this.page === 'reputation')
     this.strap.setVisible(visible)
-    this.divider.setVisible(visible && !main)
+    this.divider.setVisible(visible && !main && this.page !== 'reputation')
     this.soundButton.setVisible(sound)
     this.soundWord.setVisible(sound)
     this.voiceButton?.setVisible(sound)
@@ -360,6 +385,10 @@ export class GameMenu {
     this.back.setCentre(left + this.back.size / 2, topMiddle, alpha)
     this.title.setPosition(left + this.back.size + 14, topMiddle - this.title.height / 2).setAlpha(alpha)
     top += PAGE_TOP_HEIGHT
+    if (this.page === 'reputation') {
+      this.reputation.layout(left, top + REPUTATION_PAGE.top, alpha)
+      return
+    }
 
     const dividerY = top + Math.round(MENU.divider.gap / 2)
     this.divider
