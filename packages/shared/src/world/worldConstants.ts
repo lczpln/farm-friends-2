@@ -62,6 +62,9 @@ export const BLOCK_NATURE: Readonly<Record<Biome, CellNature>> = {
 /** The village's point: the centre of this cell, the middle of the village block. */
 export const VILLAGE_CELL = { x: 14, y: 9 } as const
 
+/** The Rio da estrada's point (#275): the centre of this stream cell, level with the village. */
+export const RIVER_CELL = { x: 16, y: 9 } as const
+
 /** Farms stand at least this far apart, in km (default set in #299). */
 export const FARM_MIN_GAP_KM = 1
 /**
