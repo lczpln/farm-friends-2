@@ -5,6 +5,7 @@ import {
   FARM_MSG,
   MAP_ID,
   MAP_SPAWN,
+  MORRO_POINT,
   FOREST_MSG,
   FOREST_TALLY,
   isTreeFrame,
@@ -23,11 +24,12 @@ import { forestRankingFor, tallyTree } from './forestRanking'
 import type { FarmRoomDeps } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
 import { MapRoom, type Place, type SeatClient } from './MapRoom'
+import { SKY_CHECK_MS, SkyFeed } from './skyFeed'
 import { answerTravel } from './travel'
 import { applyMove, isRecord } from './walking'
 import { openRoomVoice } from '../voice/roomVoice'
 
-type ForestRoomDeps = Pick<FarmRoomDeps, 'store' | 'maps' | 'now' | 'random' | 'notices' | 'forestPool'>
+type ForestRoomDeps = Pick<FarmRoomDeps, 'store' | 'maps' | 'now' | 'random' | 'notices' | 'forestPool' | 'weather'>
 const ForestRoot = schema({ stage: t.string(), hits: t.uint8() }, 'ForestRoot')
 const ForestRoomState = schema({ farmers: t.map(FarmerState), trees: t.map(ForestRoot) }, 'ForestRoom')
 
@@ -36,11 +38,15 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
   protected abstract override readonly deps: ForestRoomDeps
   override state = new ForestRoomState()
   private hill!: ForestHill
+  /** The sky over the hill, told to everyone on it. */
+  private sky!: SkyFeed
 
   override onCreate(): void {
     this.hill = forestOf(this.deps)
     this.sync()
     this.clock.setInterval(() => this.sync(), 1000)
+    this.sky = new SkyFeed(this.deps.weather, MORRO_POINT)
+    this.clock.setInterval(() => this.sky.tick((type, message) => this.broadcast(type, message)), SKY_CHECK_MS)
     this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(FOREST_MSG.work, (client, message) => this.work(client, message))
@@ -71,6 +77,12 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
 
   protected override entranceOf(): Vec2 {
     return this.hill.map.spawns.get(MAP_SPAWN.morroFromVillage)!
+  }
+
+  /** The sky comes with the doc. */
+  protected override sendDoc(client: SeatClient, doc: PlayerDoc): void {
+    super.sendDoc(client, doc)
+    this.sky.join(client)
   }
 
   private onMove(client: SeatClient, message: unknown): void {
