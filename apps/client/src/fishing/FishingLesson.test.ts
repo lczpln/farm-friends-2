@@ -10,7 +10,6 @@ const { advance, paper, say } = vi.hoisted(() => ({
 vi.mock('../ui/speechPortrait', () => ({ speechHead: async () => undefined }))
 vi.mock('../ui/speechBox', () => ({
   openSpeechBox: () => ({
-    holdLastPage: vi.fn(),
     say,
     owns: (object: unknown) => object === paper,
     bounds: () => ({ contains: (x: number, y: number) => x === 120 && y === 480 }),
@@ -31,6 +30,18 @@ it('reserves the lesson paper before Phaser registers it and leaves other taps t
   lesson.close()
   expect(lesson.takesTap(tap, [])).toBe(false)
   expect(advance).toHaveBeenCalledOnce()
+})
+
+it('keeps a cue the player tapped closed away until the next cue', () => {
+  const lesson = new FishingLesson({} as Phaser.Scene, 'mulher', () => 560, vi.fn())
+  lesson.show('strike')
+  say.mock.lastCall![1]()
+  expect(lesson.visible).toBe(false)
+  // Fishing asks for the cue again on every frame.
+  lesson.show('strike')
+  expect(lesson.visible).toBe(false)
+  lesson.show('fight')
+  expect(lesson.visible).toBe(true)
 })
 
 it.each([
