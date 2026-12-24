@@ -331,13 +331,13 @@ it was drawn by the same artist as that house.
   (`account/devEntry.ts`); `?debug&entrada` shows them.
 - Character screen (Lucas 2026-12-23): it shows the farmer exactly as in the game (the game's sheets, blown up 3x: `LAYOUT.previewScale`), in the preview and in every picture; everything to choose is one tap on a live picture or colour, never arrows. A new body, hair or garment turns the farmer once on the spot (`LookTurn`), another colour runs down the part it changes (`LookSweep`); never a hop (Lucas 2026-12-24). A step's
   paper is a panel of `scenes/entry/character/` (body, face, clothes) made of the `ui/picker/` kit: `PickGrid` (close-ups
-  five across, scrolling when they outgrow their room: a head for hair, beard, glasses and hats, the garment's icon for shirts, trousers and boots), `PickCell`
+  five across, scrolling when they outgrow their room: a head for hair, beard, glasses and hats, the garment by itself for clothes), `PickCell`
   and `WearPictures`, which stamps the one standing frame of each layer, a grid row at a time and only for
   cells in view. New hair or clothes in `STARTER_WEAR` show up by themselves; a new wear place is a line in
   `CLOTHES_TABS`. Numbers in `constants/characterPicker.ts`.
   Every garment, boot and hat comes in the same `CLOTHES_COLOURS` (Lucas 2026-12-24: a whole outfit may be one colour), in one
-  order on every tab: a new item gets all of them in `art/wear`, a garment also in its icon `art/icons/roupa-<item>*`
-  (`garmentIcon`), and its drawn colour goes in `OWN_COLOUR` (shared `characterLook.ts`; `variantOf` names the sheet). A short row of pictures starts at the left like a full one.
+  order on every tab: a new item gets all of them in `art/wear`, and its drawn colour goes in `OWN_COLOUR` (shared
+  `characterLook.ts`; `variantOf` names the sheet). A short row of pictures starts at the left like a full one.
 - The game paints the farmer (Lucas 2026-12-24): atelier draws the bare body and each hair, garment and tool once (style
   `export.painted`, atelier docs/export.md), as a picture of numbers plus a palette per colour and skin tone in its json, and
   `entities/characterPalette.ts` paints the look asked for as its sheet loads (`entities/characterPack.ts` names each look's

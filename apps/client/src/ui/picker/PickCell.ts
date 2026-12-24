@@ -1,11 +1,10 @@
 import type { CharacterLook } from '@ff2/shared'
 import Phaser from 'phaser'
 import { PICK_CELL } from '../../constants/characterPicker'
-import { iconPicture, type IconPicture } from '../icons'
 import { listButton, type LiveButton } from '../liveButtons'
 import { cellTexture, rimTexture } from './cellTexture'
 import { visiblePart, type PickCellBox } from './pickLayout'
-import type { WearPictures } from './WearPictures'
+import type { PictureShot, WearPictures } from './WearPictures'
 
 /** The part of the screen a scrolling grid shows through. */
 export interface ScrollView {
@@ -67,49 +66,36 @@ export class PickCell implements LiveButton {
   }
 
   /**
-   * Shows the character in `look` on the cell, `focus` over the foot in the middle. The picture before stays until the
-   * new one is drawn; a cell out of view asks again when it comes back.
+   * Shows the character in `look` on the cell, framed by `shot`. The picture before stays until the new
+   * one is drawn; a cell out of view asks again when it comes back.
    */
-  showLook(pictures: WearPictures, look: CharacterLook, focus: number): void {
+  showLook(pictures: WearPictures, look: CharacterLook, shot: PictureShot): void {
     const asked = JSON.stringify(look)
     if (this.asked === asked) return
     this.asked = asked
     const { edge } = PICK_CELL
-    const cut = { width: this.box.width - 2 * edge, height: this.box.height - 2 * edge, focus }
+    const cut = { width: this.box.width - 2 * edge, height: this.box.height - 2 * edge, ...shot }
     void pictures
       .pictureOf(look, cut, () => this.live && this.asked === asked)
       .then((key) => {
         if (this.asked !== asked) return
-        if (key) this.setPicture({ key })
+        if (key) this.setPicture(key)
         else this.asked = undefined
       })
   }
 
-  /** Shows an atelier icon in the middle of the cell. */
-  showIcon(iconId: string): void {
-    if (this.asked === iconId) return
-    this.asked = iconId
-    this.setPicture(iconPicture(this.face.scene, iconId))
-  }
-
-  private setPicture({ key, frame }: IconPicture): void {
+  private setPicture(key: string): void {
     if (!this.picture.active) return
     this.pictured = true
-    this.picture.setTexture(key, frame)
-    this.picture.setPosition(this.box.x + this.inset('width'), this.box.y + this.inset('height'))
+    this.picture.setTexture(key)
     if (this.shown) this.showIn(this.shown.top, this.shown.view)
     else this.picture.setVisible(true)
-  }
-
-  /** How far inside the cell the picture starts, to stand in its middle. */
-  private inset(side: 'width' | 'height'): number {
-    return Math.round((this.box[side] - this.picture[side]) / 2)
   }
 
   /** In a scrolling grid: the cell's top now stands at `top`, and only what is inside the window shows. */
   showIn(top: number, view: ScrollView): void {
     this.shown = { top, view }
-    const { rimWidth } = PICK_CELL
+    const { rimWidth, edge } = PICK_CELL
     this.inView = visiblePart({ y: top, height: this.box.height }, view) !== null
     const cut = (image: Phaser.GameObjects.Image, offset: number, shows: boolean) => {
       const part = shows ? visiblePart({ y: top + offset, height: image.height }, view) : null
@@ -118,7 +104,7 @@ export class PickCell implements LiveButton {
     }
     cut(this.rim, -rimWidth, this.isChosen && this.inView)
     cut(this.face, 0, true)
-    cut(this.picture, this.inset('height'), this.pictured)
+    cut(this.picture, edge, this.pictured)
   }
 
   /** Answers a tap on its own (a tab, a colour, a still picture): press and release over it, or `reach` px around it. */

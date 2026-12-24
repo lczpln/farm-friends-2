@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import type { CharacterLook } from '@ff2/shared'
-import { ICON_GRID, PICK_CELL, PICK_GRID, PICK_SCROLL } from '../../constants/characterPicker'
+import { PICK_CELL, PICK_SCROLL } from '../../constants/characterPicker'
 import { PickCell } from './PickCell'
 import { clampScroll, pickLayout, scrollTo, withInset, type PickLayout } from './pickLayout'
 import type { WearPictures } from './WearPictures'
@@ -9,8 +9,6 @@ export interface PickItem {
   label: string
   /** The character its picture shows. */
   look: CharacterLook
-  /** An atelier icon shown in place of the character. */
-  icon?: string
   chosen: boolean
 }
 
@@ -19,8 +17,10 @@ export interface PickGridOptions {
   centreX: number
   top: number
   maxHeight: number
-  /** The middle of each picture of the character, over the foot. */
+  /** The middle of each picture, over the character's foot. */
   focus: number
+  /** The pictures leave the body out: only what the look wears. */
+  withoutBody?: boolean
   onPick: (index: number) => void
 }
 
@@ -44,7 +44,7 @@ export class PickGrid {
     private items: readonly PickItem[],
     private readonly options: PickGridOptions,
   ) {
-    const layout = pickLayout(items.length, items.some((item) => item.icon) ? ICON_GRID : PICK_GRID)
+    const layout = pickLayout(items.length)
     this.layout = layout.height > options.maxHeight ? withInset(layout) : layout
     this.viewHeight = Math.min(this.layout.height, options.maxHeight)
     const barRoom = this.scrolls ? PICK_SCROLL.barGap + PICK_SCROLL.barWidth : 0
@@ -89,10 +89,7 @@ export class PickGrid {
       const box = this.layout.cells[index]!
       const view = { top: this.options.top, height: this.viewHeight }
       if (this.scrolls) cell.showIn(view.top + box.y - this.scroll, view)
-      if (!cell.live) return
-      const { icon, look } = this.items[index]!
-      if (icon) cell.showIcon(icon)
-      else cell.showLook(this.pictures, look, this.options.focus)
+      if (cell.live) cell.showLook(this.pictures, this.items[index]!.look, this.options)
     })
     if (this.handle) this.handle.y = this.options.top + Math.round((this.scroll / this.layout.height) * this.viewHeight)
   }

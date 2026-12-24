@@ -50,9 +50,6 @@ export const PICK_CELL = {
 
 /** The grid of close-ups; a short row starts at the same left edge as a full one (Lucas 2026-12-24). */
 export const PICK_GRID = { columns: 5, width: atDensity(26.5), height: atDensity(28), gap: atDensity(2.5) } as const
-/** The grid of icons: the Bolsa's smaller cells, a full row as wide as one of close-ups. */
-export const ICON_GRID = { columns: 6, width: atDensity(22), height: atDensity(22), gap: atDensity(2) } as const
-export type PickGridShape = typeof PICK_GRID | typeof ICON_GRID
 
 /** Scrolling: a finger that moved this far drags the grid instead of picking; the bar beside the grid; the wheel's share. */
 export const PICK_SCROLL = {
@@ -149,15 +146,15 @@ export interface ClothesTab {
   items?: DraftRow
   /** The row that picks its colour. */
   colours?: keyof typeof OPTION_VALUE
-  /** The middle of its pictures of the farmer over the foot. */
+  /** The middle of its pictures over the foot. */
   focus: number
-  /** Its pictures are the garment's own icons, without the farmer (Lucas 2026-12-24); a hat needs the head. */
-  garment?: WearSlot
+  /** Its pictures show only what is worn there, without the farmer (Lucas 2026-12-24); a hat needs the head. */
+  alone?: WearSlot
 }
 /** The tabs of the clothes step, in order. A new place is one more line here. */
 export const CLOTHES_TABS: readonly ClothesTab[] = [
-  { title: 'Camisa', items: 'blusa', colours: 'camisa', focus: atDensity(31), garment: 'camisa' },
-  { title: 'Calça', items: 'parte-baixo', colours: 'calca', focus: atDensity(14), garment: 'calca' },
-  { title: 'Botas', colours: 'botas', focus: atDensity(3.5), garment: 'botas' },
+  { title: 'Camisa', items: 'blusa', colours: 'camisa', focus: atDensity(28), alone: 'camisa' },
+  { title: 'Calça', items: 'parte-baixo', colours: 'calca', focus: atDensity(13), alone: 'calca' },
+  { title: 'Botas', colours: 'botas', focus: atDensity(3.5), alone: 'botas' },
   { title: 'Chapéu', items: 'chapeu', colours: 'cor-chapeu', focus: atDensity(53) },
 ]

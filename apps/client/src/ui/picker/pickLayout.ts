@@ -1,4 +1,4 @@
-import { PICK_SCROLL, type PickGridShape } from '../../constants/characterPicker'
+import { PICK_GRID, PICK_SCROLL } from '../../constants/characterPicker'
 
 export interface PickCellBox {
   x: number
@@ -14,8 +14,8 @@ export interface PickLayout {
   height: number
 }
 
-export function pickLayout(count: number, shape: PickGridShape): PickLayout {
-  const { width, height, gap, columns } = shape
+export function pickLayout(count: number): PickLayout {
+  const { width, height, gap, columns } = PICK_GRID
   const cells = Array.from({ length: count }, (_, index) => ({
     x: (index % columns) * (width + gap),
     y: Math.floor(index / columns) * (height + gap),

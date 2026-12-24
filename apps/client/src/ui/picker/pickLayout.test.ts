@@ -6,13 +6,13 @@ const ROW = PICK_GRID.height + PICK_GRID.gap
 
 describe('pickLayout', () => {
   it('starts a short row where a full one starts', () => {
-    const [few, full] = [pickLayout(2, PICK_GRID), pickLayout(PICK_GRID.columns, PICK_GRID)]
+    const [few, full] = [pickLayout(2), pickLayout(PICK_GRID.columns)]
     expect(few.width).toBe(full.width)
     expect(few.cells[0]!.x).toBe(0)
   })
 
   it('starts a new row after the last column and keeps the last short row', () => {
-    const { cells, height } = pickLayout(PICK_GRID.columns * 2 + 1, PICK_GRID)
+    const { cells, height } = pickLayout(PICK_GRID.columns * 2 + 1)
     expect(cells[PICK_GRID.columns]).toMatchObject({ x: 0, y: ROW })
     expect(height).toBe(ROW * 3 - PICK_GRID.gap)
   })
@@ -33,7 +33,7 @@ describe('scrolling', () => {
   })
 
   it('brings a cell into the window with its rim, by the shortest way', () => {
-    const { cells, height } = withInset(pickLayout(PICK_GRID.columns * 4, PICK_GRID))
+    const { cells, height } = withInset(pickLayout(PICK_GRID.columns * 4))
     const viewHeight = ROW * 2
     expect(scrollTo(cells[0]!, 60, viewHeight)).toBe(0)
     expect(scrollTo(cells.at(-1)!, 0, viewHeight)).toBe(height - viewHeight)

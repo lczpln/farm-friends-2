@@ -1,5 +1,5 @@
 import { NO_ITEM_CHOICE } from '../../../character/CharacterDraft'
-import { garmentIcon, pickItems } from '../../../character/pickItems'
+import { lookOnly, pickItems } from '../../../character/pickItems'
 import { GARMENT_LABEL, NO_ITEM_LABEL, OPTION_VALUE } from '../../../constants/entry'
 import { CLOTHES_STEP, CLOTHES_TABS, type ClothesTab } from '../../../constants/characterPicker'
 import { PickGrid, type PickItem } from '../../../ui/picker/PickGrid'
@@ -20,6 +20,7 @@ export class ClothesPanel implements CharacterPanel {
       top: top + CLOTHES_STEP.gridTop,
       maxHeight: CLOTHES_STEP.gridHeight,
       focus: this.tab.focus,
+      withoutBody: this.tab.alone !== undefined,
       onPick: (index) => {
         if (itemRow && draft.option(itemRow)) pick(itemRow, index)
       },
@@ -45,10 +46,10 @@ export class ClothesPanel implements CharacterPanel {
   }
 
   private tabItems(): PickItem[] {
-    const { title, items, garment } = this.tab
+    const { title, items, alone } = this.tab
     const labelOf = (choice: string) => `${title}: ${itemName(choice) ?? title}`
     const shown = pickItems(this.context.draft, items, labelOf)
-    return garment ? shown.map((item) => ({ ...item, icon: garmentIcon(item.look, garment) })) : shown
+    return alone ? shown.map((item) => ({ ...item, look: lookOnly(item.look, alone) })) : shown
   }
 }
 
