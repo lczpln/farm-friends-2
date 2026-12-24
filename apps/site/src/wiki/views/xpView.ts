@@ -1,5 +1,12 @@
 /** "Nível, XP e energia": the energy bar, the work areas, the XP curve and the table of every Nível. */
-import { ENERGY_COST, RESTED_CAP_SPANS, RESTED_SHARE_PER_HOUR, SIDE_XP_SHARE, maxEnergyForLevel } from '@ff2/shared'
+import {
+  ENERGY_COST,
+  JAR_MAX_HOURS,
+  maxEnergyForLevel,
+  RESTED_CAP_SPANS,
+  RESTED_SHARE_PER_HOUR,
+  SIDE_XP_SHARE,
+} from '@ff2/shared'
 import { FIRST_LEVEL, GUIDE, LEVEL_SEARCH_LIMIT, SECTION, XP_LAST_LEVEL } from '../constants'
 import { el } from '../dom'
 import { number, percent, times } from '../format'
@@ -70,7 +77,9 @@ export function xpSection(): HTMLElement {
           XP.curve,
           XP.harvest,
           XP.side(percent(SIDE_XP_SHARE)),
-          XP.rested(percent(RESTED_SHARE_PER_HOUR), XP.restedCap(RESTED_CAP_SPANS)),
+          XP.jar,
+          XP.double,
+          XP.rested(percent(RESTED_SHARE_PER_HOUR), XP.restedCap(RESTED_CAP_SPANS), `${JAR_MAX_HOURS} horas`),
         ],
         XP.search,
       ),

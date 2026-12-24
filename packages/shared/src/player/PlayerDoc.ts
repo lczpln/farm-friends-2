@@ -22,7 +22,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 35
+export const PLAYER_DOC_VERSION = 36
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -359,6 +359,15 @@ export interface LevelProgress {
   restedXp: number
   /** When the game last saw the player playing (rested XP counts the time away from it). */
   seenAt?: EpochMs
+  /** The jar on the porch (version 36, #206): time away that has not joined the pool yet. */
+  jar: RestedJar
+}
+
+export interface RestedJar {
+  /** Hours away waiting in it, 0 when empty: one firefly or butterfly each. */
+  hours: number
+  /** The farm has already told what the jar does: only its first opening says it (Lucas 2026-12-24). */
+  told: boolean
 }
 
 export interface Wallet {

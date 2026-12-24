@@ -35,6 +35,8 @@ export const DEV_TIERS_PARAM = 'ferramentas'
 export const DEV_ITEMS_PARAM = 'bolsa'
 /** `?consertos=ponte:1`: repairs already done (#275). */
 export const DEV_REPAIRS_PARAM = 'consertos'
+/** `?pote=25`: so many hours away wait in the jar on the porch (#206), each time the page opens. */
+export const DEV_JAR_PARAM = 'pote'
 /** A dev build has Tio Cedinho's letter about an unlock waiting in the mailbox: `?carta=galinheiro` (#289). */
 export const DEV_LETTER_PARAM = 'carta'
 /** Scripted checks (`?debug`) start past Tio Cedinho's tour (#137); `?debug&tour` keeps it, to check the tour itself. */

@@ -40,6 +40,17 @@ export interface DebugApi {
   claimOnPage(): ScreenPoint | null
   /** The mailbox (#289): its flag and balloon say a letter waits, the Bolsa wears the envelope, a letter is open. */
   mailbox(): { letterWaits: boolean; sheetOpen: boolean; giftReady: boolean; giftWaits: boolean }
+  /**
+   * The jar on the porch (#206): where to tap it, how many wait in it, whether they are flying to the ring, and what a
+   * tap on it (`note`) or its first opening (`told`) says while on show. Null on a visit.
+   */
+  porchJar(): {
+    onPage: ScreenPoint
+    waiting: number
+    opening: boolean
+    note: string | null
+    told: string | null
+  } | null
   lastAction(): { target: string; action: string } | null
   /** The ground at a cell: its terrain (undefined on a border) and whether it is watered. */
   /** water: SoilWater (0 dry, 1 drying, 2 wet). */
@@ -212,6 +223,12 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       return { step: tour.step ?? null, hand: tour.hand, skipOnPage: tour.skip ? screenToPage(tour.skip) : null }
     },
     mailbox: () => scene.debugView.mailbox,
+    porchJar: () => {
+      const jar = scene.debugView.porchJar
+      if (!jar) return null
+      const { centre, ...state } = jar
+      return { onPage: screenToPage(centre), ...state }
+    },
     claimOnPage: () => {
       const p = scene.debugView.claimCentre()
       return p ? screenToPage(p) : null

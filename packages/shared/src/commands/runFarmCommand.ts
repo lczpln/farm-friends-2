@@ -35,7 +35,8 @@ import { movePiece } from '../layout/moveRules'
 import { grindFeed, storeInSilo, takeEgg } from '../coop/coop'
 import { castLine, reelIn, type CatchResult } from '../fishing/fishing'
 import type { BuildWhat, CastLine, LevelProgress } from '../player/PlayerDoc'
-import { totalXpToReach, touchPlayer } from '../progress/level'
+import { totalXpToReach } from '../progress/level'
+import { openJar, touchPlayer } from '../progress/rested'
 import { settleStorms, stormsPassed } from '../wilds/storm'
 import { growWilds } from '../wilds/wildGrowth'
 import { cutWild, type CutResult } from '../wilds/wilds'
@@ -131,6 +132,7 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       FARM_COMMAND.readThefts,
       FARM_COMMAND.readForge,
       FARM_COMMAND.readSmelt,
+      FARM_COMMAND.openJar,
     ].some((t) => t === type)
   )
     return outcome(FARM_REFUSAL.locked)
@@ -201,6 +203,9 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return ALLOWED
     case FARM_COMMAND.readSmelt:
       readSmelted(ctx.doc)
+      return ALLOWED
+    case FARM_COMMAND.openJar:
+      openJar(ctx.doc.progress)
       return ALLOWED
     case FARM_COMMAND.skipTour:
       skipTour(ctx.doc)

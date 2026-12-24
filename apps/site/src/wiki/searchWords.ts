@@ -30,6 +30,7 @@ export const SAME_WORD: Readonly<Record<string, string>> = {
   pet: 'cachorro',
   farm: 'fazenda',
   chat: 'voz',
+  x2: 'dobro',
 }
 
 /** What a player types (left) also finds these words (right), after what matches the word itself. */
@@ -65,7 +66,11 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   cansado: list('energia dormir'),
   cansaco: list('energia dormir'),
   cama: list('dormir esteira'),
-  descansar: list('dormir energia descansado'),
+  descansar: list('dormir energia'),
+  descansado: list('bonus pote'),
+  vagalume: list('lumes borboleta pote'),
+  jarro: list('pote'),
+  vidro: list('pote'),
   estamina: list('energia'),
   stamina: list('energia'),
   ladrao: list('roubo roubar'),

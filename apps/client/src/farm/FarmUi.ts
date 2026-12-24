@@ -7,6 +7,7 @@ import type Phaser from 'phaser'
 import { GameAudio } from '../audio/GameAudio'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
+import { BonusBringer } from '../jar/BonusBringer'
 import { listenForFriends } from '../net/FriendNotices'
 import { ownFarmerName } from '../net/ownFarmerName'
 import { listenForVisits } from '../net/VisitNotices'
@@ -87,7 +88,7 @@ export class FarmUi {
     })
     this.hud = new FarmHud(scene, store, {
       playerName: () => ownFarmerName(room),
-      play: (id, semitones) => this.audio.play(id, semitones),
+      play: (id, semitones, gain) => this.audio.play(id, semitones, gain),
       onMenuOpen: () => {
         this.bag.close()
         bubbles.close()
@@ -147,6 +148,7 @@ export class FarmUi {
       flying: this.flying,
       labels: this.labels,
       stars: new StarReveal(scene),
+      bonusBringer: new BonusBringer(scene, () => this.hud.isNight),
       levelUp: this.levelUp,
       toast: this.toast,
       hud: this.hud,

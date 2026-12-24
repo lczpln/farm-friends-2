@@ -197,8 +197,11 @@ export const XP = {
   harvest: 'Colher é o que mais dá XP. O XP de cada cultura está no cartão dela.',
   side: (share: string): string =>
     `Cortar, quebrar pedra, minerar e pescar também dão XP: cerca de ${share} do que a mesma energia renderia na horta.`,
-  rested: (share: string, cap: string): string =>
-    `Fora do jogo você junta XP descansado: ${share} do nível por hora, até ${cap}. Quando você volta, cada colheita dá XP em dobro até ele acabar.`,
+  jar: 'Cada hora fora do jogo traz uma borboleta para o pote da varanda. À noite são vaga-lumes. Quando você entra na fazenda, elas pintam de verde o anel do nível.',
+  double:
+    'Enquanto o anel tiver verde, colher dá XP em dobro. Só a colheita dobra: cortar árvore e mato, quebrar pedra, minerar e pescar dão o XP normal.',
+  rested: (share: string, cap: string, hours: string): string =>
+    `Cada hora vale ${share} do nível em XP de bônus. O máximo é ${cap}, com ${hours} fora.`,
   restedCap: (spans: number): string => (spans === 1 ? 'um nível inteiro' : `${spans} níveis inteiros`),
   tableTitle: 'XP e energia por nível',
   search: 'subir de nível experiência',

@@ -2,6 +2,7 @@ import { BAG_FULL_NOTE, CAN_FEEL, COIN_ICON, FEEL, STAR_REVEAL, XP_LABEL } from 
 import { SOUND, STAR_TICK_STEPS } from '../constants/audio'
 import { TOOL_CHIP } from '../constants/hud'
 import type { GameAudio } from '../audio/GameAudio'
+import type { BonusBringer } from '../jar/BonusBringer'
 import type { FeedbackEvents, GameFeedback } from '../state/GameFeedback'
 import type { BagPanel } from '../ui/BagPanel'
 import type { BagFullNote } from '../ui/BagFullNote'
@@ -10,7 +11,8 @@ import type { FarmHud } from '../ui/FarmHud'
 import type { StarReveal } from '../ui/StarReveal'
 import type { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
 import { DEFAULT_FLIGHT, FlyingIcons, type ScreenPoint } from '../ui/kit/FlyingIcons'
-import type { FloatingLabels } from '../ui/kit/FloatingLabels'
+import type { FloatingLabels, LabelLook } from '../ui/kit/FloatingLabels'
+import type { LabelFlight } from '../ui/kit/LabelFlight'
 import type { Toast } from '../ui/kit/Toast'
 import { aboveTouch, clearOfFarmer, type ScreenSize } from '../ui/kit/touchPoint'
 
@@ -33,6 +35,8 @@ export class FarmFeel {
       flying: FlyingIcons
       labels: FloatingLabels
       stars: StarReveal
+      /** One of the jar's creatures, bringing what the rested bonus adds to a harvest's XP: only a farm has harvests. */
+      bonusBringer?: BonusBringer
       levelUp: LevelUpCelebration
       toast: Toast
       hud: FarmHud
@@ -137,8 +141,8 @@ export class FarmFeel {
   }
 
   /**
-   * The server's roll: the stars pop over the plant, the XP rises over them and flies into the Nível ("x2" in lime while
-   * the rested bonus doubles it).
+   * The server's roll: the stars pop over the plant, the XP rises over them and flies into the Nível. While the rested
+   * bonus lasts, one of the jar's creatures touches it as the last star lands and what it adds pops in (#206).
    */
   private harvestJudged(event: FeedbackEvents['harvestJudged']): void {
     const { stars, audio } = this.parts
@@ -148,8 +152,25 @@ export class FarmFeel {
     }
     if (event.xp <= 0) return
     const xpAt = { x: at.x, y: at.y - (event.stars > 0 ? XP_LABEL.above : 0) }
-    const holdMs = XP_LABEL.holdMs + Math.max(0, event.stars - 1) * STAR_REVEAL.everyMs
-    this.flyXp(event.xp, xpAt, holdMs, event.restedXp > 0)
+    if (event.restedXp > 0) {
+      this.flyBonusXp(event, xpAt)
+      return
+    }
+    this.flyXp(event.xp, xpAt, { holdMs: XP_LABEL.holdMs + Math.max(0, event.stars - 1) * STAR_REVEAL.everyMs })
+  }
+
+  /** The plant's own XP, and what the bonus adds brought to it: "x2", or "+37" when the last of it covers only a part. */
+  private flyBonusXp({ xp, restedXp, stars }: FeedbackEvents['harvestJudged'], at: ScreenPoint): void {
+    const { labels, bonusBringer } = this.parts
+    const { bonus } = XP_LABEL
+    const plantXp = xp - restedXp
+    const tagPopsMs = labels.busy ? bonus.inRowMs : Math.max(bonus.leastMs, stars * STAR_REVEAL.everyMs)
+    const flight = this.flyXp(plantXp, at, {
+      holdMs: bonus.holdMs,
+      tag: { text: restedXp === plantXp ? bonus.double : bonus.part(restedXp), tint: bonus.tint },
+      tagPopsMs,
+    })
+    bonusBringer?.bring(at, tagPopsMs, () => flight.corner)
   }
 
   /**
@@ -160,26 +181,24 @@ export class FarmFeel {
     const xp = Math.floor(event.xp)
     if (xp <= 0) return
     const at = this.above(event)
-    this.flyXp(xp, { x: at.x, y: at.y - XP_LABEL.above }, XP_LABEL.holdMs, false)
+    this.flyXp(xp, { x: at.x, y: at.y - XP_LABEL.above }, { holdMs: XP_LABEL.holdMs })
   }
 
-  /** "+N XP" rises at `at`, holds, then flies into the Nível medal ("x2" in lime while the rested bonus doubles it). */
-  private flyXp(xp: number, at: ScreenPoint, holdMs: number, rested: boolean): void {
+  /** "+N XP" rises at `at`, holds, then flies into the Nível medal. */
+  private flyXp(xp: number, at: ScreenPoint, look: Omit<LabelLook, 'flyMs'>): LabelFlight {
     const { labels, hud, audio } = this.parts
-    labels.riseThenFly(
+    return labels.riseThenFly(
       XP_LABEL.text(xp),
       at,
       () => hud.levelCentre(),
+      { ...look, flyMs: XP_LABEL.flyMs },
       {
-        holdMs,
-        flyMs: XP_LABEL.flyMs,
-        tint: rested ? XP_LABEL.restedTint : undefined,
-        tag: rested ? XP_LABEL.restedTag : undefined,
-      },
-      () => {
-        hud.pulseLevel()
-        audio.play(SOUND.xpIn)
-        this.parts.levelUp.xpLanded()
+        tag: () => audio.play(SOUND.confirm, XP_LABEL.bonus.semitones),
+        land: () => {
+          hud.pulseLevel()
+          audio.play(SOUND.xpIn)
+          this.parts.levelUp.xpLanded()
+        },
       },
     )
   }

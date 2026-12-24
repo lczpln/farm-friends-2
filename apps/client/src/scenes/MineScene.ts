@@ -338,7 +338,7 @@ export class MineScene extends Phaser.Scene {
     })
     this.hud = new FarmHud(this, this.store, {
       playerName: () => ownFarmerName(this.room),
-      play: (id, semitones) => this.audio.play(id, semitones),
+      play: (id, semitones, gain) => this.audio.play(id, semitones, gain),
       onMenuOpen: () => {
         this.bag.close()
         this.bubbles.close()

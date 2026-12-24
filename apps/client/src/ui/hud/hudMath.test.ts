@@ -1,7 +1,7 @@
 import { levelSpan } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { XP_RING } from '../../constants/hud'
-import { energySegments, isDaytime, restedReach, ringPixel, segmentSpans } from './hudMath'
+import { energySegments, isDaytime, restedReach, ringPixel, ringPoint, segmentSpans } from './hudMath'
 
 describe('energy bar', () => {
   it('cuts the energy into segments of ten, the last one part full', () => {
@@ -45,6 +45,18 @@ describe('XP ring', () => {
     expect(ringPixel(bottom.x, bottom.y, 0.1, 0.4)).toMatch(/^groove/)
     expect(ringPixel(bottom.x, bottom.y, 0.6, 0.9)).toMatch(/^gold/)
     expect(ringPixel(bottom.x, bottom.y, 0.1)).toMatch(/^groove/)
+  })
+
+  it('ends the lime where the jar’s creatures land to push it on (#206)', () => {
+    const band = (XP_RING.bandFrom + XP_RING.bandTo) / 2
+    for (const rested of [0.3, 0.5, 0.75, 0.95]) {
+      const pixelAt = (turn: number) => {
+        const { x, y } = ringPoint({ x: middle, y: middle }, turn, band)
+        return ringPixel(Math.floor(x), Math.floor(y), 0.1, rested)
+      }
+      expect(pixelAt(rested - 0.02)).toMatch(/^rested/)
+      expect(pixelAt(rested + 0.02)).toMatch(/^groove/)
+    }
   })
 
   it('parts the gold from the lime with a dark line', () => {
