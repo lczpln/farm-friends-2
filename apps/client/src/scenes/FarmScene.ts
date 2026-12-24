@@ -50,6 +50,8 @@ import {
   moveFieldZone,
   removeStarterSoil,
   withLayout,
+  isMovablePiece,
+  REPAIR_ID,
   parseFarmLayout,
   type FarmLayout,
   worldToTile,
@@ -687,19 +689,22 @@ export class FarmScene extends Phaser.Scene {
       pieceImages,
       shadows,
       view: () => this.repairsNow(),
-      tappable: (piece, image, target) => this.interactions.addPiece(piece, image, target),
+      tappable: (piece, image, target) =>
+        this.interactions.addPiece(piece, image, target, session.canWork && isMovablePiece(piece)),
       reblock: () => this.clearing.reblockGround(),
       reader: () => (session.canWork ? { owner: true, nivel: this.store.doc.progress.level } : { owner: false }),
       note: new RepairNote(this, () => this.ui.hud.bottom),
       toScreen: (world) => this.space.toScreen(world),
     })
+    const doghouse = this.repairPieces.imageOf(REPAIR_ID.casinha)
     this.thefts = this.room
       ? new FarmThefts({
           area: () => this.currentArea,
           roomScale: () => this.interior?.visitorView?.scale ?? 1,
           liftNames: (bounds, id) => this.remoteFarmers?.liftNames(bounds, id),
           localGesture: (gesture) => this.player.setTheft(gesture),
-          doghouse: this.repairPieces.imageOf('casinha'),
+          doghouse,
+          doghouseGround: () => doghouse && this.mover?.groundUnder(doghouse),
           position: () => this.player.position,
           walk: (x, y) => this.walkTo(x, y),
           walking: () => this.player.isWalkingPath,

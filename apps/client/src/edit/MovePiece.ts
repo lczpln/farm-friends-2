@@ -17,7 +17,8 @@ import {
   decorationCandidate,
   placedMapPiece,
   type PlaceableId,
-  isMovablePiece,
+  canMovePiece,
+  guardDogBy,
   pieceOf,
   PLACED_PIECE_FIRST_ID,
   snappedPosition,
@@ -121,6 +122,11 @@ export class MovePiece {
     return m && { position: m.position, refusal: m.refusal, ...m.view.buttons }
   }
 
+  /** The ground point under this image while it is lifted, for what rides along with it (the guard dog). */
+  groundUnder(image: Phaser.GameObjects.Image): Vec2 | undefined {
+    return this.move?.image === image ? this.move.view.ground : undefined
+  }
+
   private garden() {
     const { fieldOrigin, store } = this.p.session
     return fieldOrigin && gardenPiece(gardenOrigin(store.doc.layout, fieldOrigin), store.doc.garden ?? GARDEN_START)
@@ -187,11 +193,12 @@ export class MovePiece {
       this.p.toast.show('Obra em andamento')
       return
     }
-    if (this.active || !session.canWork || !piece || !image || !isMovablePiece(piece)) return
+    if (this.active || !session.canWork || !piece || !image || !canMovePiece(session.store.doc, piece)) return
     if (!this.p.lift()) return
     walker.stopFollowing()
     const ref = piece.id >= PLACED_PIECE_FIRST_ID ? { placed: id } : { map: id }
-    const view = new MoveView(this.scene, piece, image, shadows)
+    const attachment = guardDogBy(session.store.doc, piece)
+    const view = new MoveView(this.scene, piece, image, shadows, { attachment })
     const move: Move = { piece, image, ref, view, position: piece.position, refusal: null, phase: 'drag' }
     this.move = move
     this.check(move)

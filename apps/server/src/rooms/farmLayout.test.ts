@@ -40,6 +40,7 @@ import {
   FARM_PIECE,
   FARM_REFUSAL,
   growthGroundFor,
+  guardDogBy,
   isLayoutEmpty,
   isMovablePiece,
   MAP_ID,
@@ -318,6 +319,32 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
     expect(isLayoutEmpty(farm.doc.layout)).toBe(true)
   })
 
+  it('moves the doghouse only once it is mended, and keeps a free cell for its dog', () => {
+    const farm = farmOn(file)
+    const { doc } = farm
+    const doghouse = pieceNamed(farm, 'casinha-cachorro_quebrada')
+    const ref = { map: doghouse.id }
+    const well = { map: pieceNamed(farm, FARM_PIECE.well).id }
+    expect(movePiece(farm, ref, OPEN_SPOT)).toBe(FARM_REFUSAL.notMovable)
+    const { u, v } = farm.fieldOrigin!
+    const gardens = () => GARDEN_STEPS.map((size) => checkGardenPlacement(farm, { x: u, y: v }, size))
+    const before = gardens()
+    doc.repairs.casinha = 1
+    // The dog where every farm has him today never stops a garden from growing.
+    expect(gardens()).toEqual(before)
+    expect(movePiece(farm, ref, OPEN_SPOT)).toBeNull()
+    const at = doc.layout.moved[doghouse.id]!
+    expect(groundOf(farm).isBlockedAt(at.x, at.y)).toBe(true)
+    expect(groundOf(farm).isBlockedAt(doghouse.position.x, doghouse.position.y)).toBe(false)
+    const dog = guardDogBy(doc, { ...doghouse, position: at })!.position
+    expect(checkPlacement(farm, well, dog)).toBe(FARM_REFUSAL.spotTaken)
+    // Nor may the house stand where something already takes the dog's cell.
+    doc.layout.moved = {}
+    addItem(doc.inventory, 'canteiro-de-margaridas', 1)
+    expect(placeDecoration(farm, 'canteiro-de-margaridas', dog)).toBeNull()
+    expect(movePiece(farm, ref, OPEN_SPOT)).toBe(FARM_REFUSAL.spotTaken)
+  })
+
   it('keeps one stocked Baú and moves its collision and reach with the saved layout (#527)', () => {
     const farm = farmOn(file)
     const chest = pieceNamed(farm, FARM_PIECE.chest)
@@ -363,8 +390,9 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
 
   it('lets every movable map piece return exactly to its original position (#527)', () => {
     const farm = farmOn(file)
+    farm.doc.repairs.casinha = 1
     const pieces = farm.wilds.map!.pieces.filter(isMovablePiece)
-    expect(pieces).toHaveLength(8)
+    expect(pieces).toHaveLength(9)
     for (const piece of pieces) {
       const ref = { map: piece.id }
       // This clearing fits even the farmhouse on both maps.
