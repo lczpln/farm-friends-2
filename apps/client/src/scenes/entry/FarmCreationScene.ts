@@ -1,5 +1,4 @@
 import {
-  BIOMES,
   BIOME_TEXT,
   FARM_NAME_MAX_LENGTH,
   validateFarmName,
@@ -15,6 +14,7 @@ import { ENTRY_MUSIC, NPC_VOICE, SOUND } from '../../constants/audio'
 import { playButtonSounds } from '../../ui/kit/buttonSounds'
 import { CHARACTER_CYCLE, DEFAULT_LOOK, TALK_DOLL_CYCLES } from '../../constants/character'
 import {
+  BIOME_DRAW,
   BUTTON_FONT_KEY,
   NOTE_MARKER_ICON,
   START_FEEL,
@@ -40,6 +40,9 @@ import { stackTops } from '../../ui/columnLayout'
 import { addIcon } from '../../ui/icons'
 import { PictureButton } from '../../ui/PictureButton'
 import { TextField } from '../../ui/TextField'
+import { prefersReducedMotion } from '../../ui/kit/feel'
+import { burstLeaves, glowRound } from './BiomeLanding'
+import { planBiomeDraw } from './biomeDraw'
 import { addVeil, fadeIn, goToStep, relayoutOnResize } from './entryScreen'
 import { LivingStage, type StageBounds } from './LivingStage'
 import { TalkGestures, type Talker } from './TalkGestures'
@@ -104,7 +107,7 @@ export class FarmCreationScene extends Phaser.Scene {
   create(): void {
     fadeIn(this)
     this.audio = new GameAudio(this)
-    this.audio.load([SOUND.tap, NPC_VOICE.uncle])
+    this.audio.load([SOUND.tap, NPC_VOICE.uncle, SOUND.biomeTick, SOUND.biomeLands])
     playButtonSounds(this, this.audio)
     this.audio.playAcrossScenes(ENTRY_MUSIC)
     const stage = new LivingStage(this, ENTRY_SCENE.abandonedFarm, (height) => this.backdropTop(height))
@@ -239,9 +242,9 @@ export class FarmCreationScene extends Phaser.Scene {
 
   /**
    * The reveal: the card (picture + biome name), the note with its good and bad sides and "Começar", laid as one
-   * column centred above Tio Cedinho's speech box. The four pictures flash by and slow down, then the drawn one lands,
-   * the note shows and the uncle says his line. "Começar" only shows once his line is tapped away (and his box goes),
-   * so it never sits on the box and is read last, right under the card it confirms.
+   * column centred above Tio Cedinho's speech box. The four pictures flash by and slow down (planBiomeDraw), then the
+   * drawn one lands, the note shows and the uncle says his line. "Começar" only shows once his line is tapped away
+   * (and his box goes), so it never sits on the box and is read last, right under the card it confirms.
    */
   private reveal(farm: FarmSummary, animate: boolean): void {
     addVeil(this, REVEAL_VEIL_ALPHA)
@@ -272,27 +275,47 @@ export class FarmCreationScene extends Phaser.Scene {
     start.container.setVisible(false)
     start.setEnabled(false)
 
-    const land = () => {
+    const uncleSays = () => box.say([BIOME_TEXT[farm.biome].uncle], () => this.offerStart(start, box))
+    const show = () => {
       picture.setTexture(BIOME_SCENE[farm.biome])
-      this.tweens.add({ targets: [frame, picture], scale: { from: 1.08, to: 1 }, duration: TIMING.revealPopMs })
       this.showBiomeText(farm, banner, note)
-      box.say([BIOME_TEXT[farm.biome].uncle], () => this.offerStart(start, box))
     }
     if (!animate || this.talked) {
-      land()
+      show()
       if (this.talked) this.offerStart(start, box)
+      else uncleSays()
       return
     }
     box.say([UNCLE_BEFORE_DRAW], () => {})
-    let delay = TIMING.drawFirstStepMs
-    let at = 0
-    for (let step = 0; step < TIMING.drawSpinSteps; step++) {
-      const biome = BIOMES[step % BIOMES.length] ?? farm.biome
-      at += delay
-      this.time.delayedCall(at, () => picture.setTexture(BIOME_SCENE[biome]))
-      delay *= TIMING.drawStepGrowth
+    const draw = planBiomeDraw(farm.biome)
+    picture.setTexture(BIOME_SCENE[draw.first])
+    for (const step of draw.steps) {
+      this.time.delayedCall(step.atMs, () => {
+        picture.setTexture(BIOME_SCENE[step.biome])
+        this.audio.play(SOUND.biomeTick, step.semitones)
+      })
     }
-    this.time.delayedCall(at + delay, land)
+    this.time.delayedCall(draw.landsAtMs, () => {
+      show()
+      this.celebrateLanding(farm.biome, frame, picture)
+      this.time.delayedCall(BIOME_DRAW.uncleAfterMs, uncleSays)
+    })
+  }
+
+  /** The drawn card lands (#710): the chord, a light round the frame, a short bounce and leaves in the biome's colour. */
+  private celebrateLanding(biome: Biome, frame: Phaser.GameObjects.Image, picture: Phaser.GameObjects.Image): void {
+    this.audio.playJingle(SOUND.biomeLands)
+    glowRound(this, frame, biome)
+    if (prefersReducedMotion()) return
+    burstLeaves(this, frame, biome)
+    const { from, low, sinkMs, settleMs } = BIOME_DRAW.bounce
+    this.tweens.chain({
+      targets: [frame, picture],
+      tweens: [
+        { scale: { from, to: low }, duration: sinkMs, ease: 'Quad.easeOut' },
+        { scale: 1, duration: settleMs, ease: 'Back.easeOut' },
+      ],
+    })
   }
 
   /** The biome's name on the banner (its icon on the left) and its good and bad sides on the note. */

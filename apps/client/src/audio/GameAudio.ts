@@ -1,5 +1,12 @@
 import Phaser from 'phaser'
-import { AUDIO_BUS_VOLUME, AUDIO_DETUNE_CENTS, AUDIO_FADE_MS, AUDIO_MANIFEST_KEY, AUDIO_PATH } from '../constants/audio'
+import {
+  AUDIO_BUS_VOLUME,
+  AUDIO_DETUNE_CENTS,
+  AUDIO_FADE_MS,
+  AUDIO_MANIFEST_KEY,
+  AUDIO_PATH,
+  JINGLE_DUCK,
+} from '../constants/audio'
 import { SoundPrefs } from '../state/SoundPrefs'
 import { busGain } from './soundSettings'
 import { SoundStreak } from './soundStreak'
@@ -37,6 +44,9 @@ export class GameAudio {
   private ambienceShare = 1
   /** The share of its volume the music keeps (it dips while someone near speaks, #663). */
   private musicShare = 1
+  /** The share of its volume every music keeps while a jingle plays over it (playJingle). */
+  private jingleShare = 1
+  private jingleDip: Phaser.Tweens.Tween | undefined
   private wantedMusic: string | undefined
   private wantedAmbience: string | undefined
   private readonly streak = new SoundStreak()
@@ -84,6 +94,36 @@ export class GameAudio {
     const detune =
       semitones === undefined ? (Math.random() * 2 - 1) * AUDIO_DETUNE_CENTS : semitones * CENTS_PER_SEMITONE
     this.scene.sound.play(key, { volume: this.busVolume(key) * gain, detune })
+  }
+
+  /** Plays a jingle over the music, which dips under it and comes back as it ends. Muted effects leave the music alone. */
+  playJingle(id: string): void {
+    const key = this.manifest && pickSound(this.manifest, id)
+    if (!key || !this.scene.cache.audio.exists(key)) return
+    const volume = this.busVolume(key)
+    if (volume === 0) return
+    const jingle = this.scene.sound.add(key, { volume })
+    const rise = () => this.dipMusic(1, JINGLE_DUCK.upMs)
+    jingle.once(Phaser.Sound.Events.COMPLETE, rise)
+    jingle.once(Phaser.Sound.Events.COMPLETE, () => jingle.destroy())
+    // A scene that ends first leaves the music to the next one, which brings it back itself (playAcrossScenes).
+    this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => jingle.off(Phaser.Sound.Events.COMPLETE, rise))
+    jingle.play()
+    this.dipMusic(JINGLE_DUCK.share, JINGLE_DUCK.downMs)
+  }
+
+  private dipMusic(share: number, ms: number): void {
+    this.jingleDip?.stop()
+    const dip = { share: this.jingleShare }
+    this.jingleDip = this.scene.tweens.add({
+      targets: dip,
+      share,
+      duration: ms,
+      onUpdate: () => {
+        this.jingleShare = dip.share
+        this.applyVolumes()
+      },
+    })
   }
 
   /** Plays a sound once from `fromS` seconds in, swelling up to its volume over `swellMs` (far thunder). */
@@ -253,7 +293,7 @@ export class GameAudio {
     this.transitions.set(sound, tween)
   }
 
-  /** The player changed the sound settings: every loop playing takes its new volume at once. */
+  /** The player changed the sound settings, or a jingle dips the music: every loop playing takes its new volume. */
   private applyVolumes(): void {
     for (const sound of this.scene.sound.getAllPlaying()) {
       if ((sound as Phaser.Sound.WebAudioSound).loop) this.setLoopVolume(sound)
@@ -262,7 +302,10 @@ export class GameAudio {
 
   private setLoopVolume(sound: Phaser.Sound.BaseSound): void {
     const duck = sound === this.ambience ? this.ambienceShare : sound === this.music ? this.musicShare : 1
-    ;(sound as Phaser.Sound.WebAudioSound).setVolume((fades.get(sound) ?? 1) * duck * this.busVolume(sound.key))
+    const underJingle = this.manifest?.sounds[sound.key]?.bus === 'music' ? this.jingleShare : 1
+    ;(sound as Phaser.Sound.WebAudioSound).setVolume(
+      (fades.get(sound) ?? 1) * duck * underJingle * this.busVolume(sound.key),
+    )
   }
 
   /** The volume a sound plays at: its bus's level in the mix (AUDIO_BUS_VOLUME) times the player's setting for it. */

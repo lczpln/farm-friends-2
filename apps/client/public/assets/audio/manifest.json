@@ -1222,6 +1222,15 @@
         "audio/music/jingle_peixe_grande.m4a"
       ]
     },
+    "jingle_sitio": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "jingle",
+      "urls": [
+        "audio/sfx/jingle_sitio.ogg",
+        "audio/sfx/jingle_sitio.m4a"
+      ]
+    },
     "linha_tensao_loop": {
       "kind": "sfx",
       "loop": true,
@@ -2072,6 +2081,15 @@
       "urls": [
         "audio/sfx/ui_negado.ogg",
         "audio/sfx/ui_negado.m4a"
+      ]
+    },
+    "ui_sorteio": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/ui_sorteio.ogg",
+        "audio/sfx/ui_sorteio.m4a"
       ]
     },
     "ui_tecido": {

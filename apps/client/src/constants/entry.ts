@@ -2,7 +2,7 @@
  * The entry screens (title, login, character creation, farm creation): layout in art px of the game canvas, timings,
  * colours and every text the player reads (pt-BR). Pictures are in constants/entryArt.ts.
  */
-import { atDensity, BALD_STYLE, type CharacterBody, type FarmNameProblem, type WearSlot } from '@ff2/shared'
+import { atDensity, BALD_STYLE, type Biome, type CharacterBody, type FarmNameProblem, type WearSlot } from '@ff2/shared'
 import { LIGHT_MAP_DEPTH } from './lighting'
 
 /** Query flag that shows the entry screens even with ?debug or ?perf (which skip them straight to the farm). */
@@ -205,11 +205,6 @@ export const TIMING = {
   fadeMs: 250,
   /** Once the game has loaded, the loading bar and its hen fade away together. */
   loaderLeaveMs: 250,
-  /** The biome draw: pictures flash by, slowing down, then the drawn one lands. */
-  drawSpinSteps: 12,
-  drawFirstStepMs: 60,
-  drawStepGrowth: 1.18,
-  revealPopMs: 220,
   /** "Começar" pops in under the note once Tio is done, and only answers after the guard (the closing tap is not a press). */
   startShowMs: 160,
   startPopMs: 250,
@@ -219,6 +214,59 @@ export const TIMING = {
   startPulseMs: 500,
   startPulseGapMs: 1100,
   turnPreviewMs: 900,
+} as const
+
+/**
+ * The biome draw (#710): `spins` pictures go by, each wait `stepGrowth` longer than the last, with a tick that falls
+ * `tickFall` semitones in all. Then the drawn card lands with a chord and bounces, and Tio Cedinho waits for the chord
+ * to ring before he speaks.
+ */
+export const BIOME_DRAW = {
+  spins: 12,
+  firstStepMs: 60,
+  stepGrowth: 1.18,
+  tickFall: 1,
+  bounce: { from: 1.08, low: 0.97, sinkMs: 120, settleMs: 180 },
+  uncleAfterMs: 1000,
+} as const
+
+/** One colour per biome for what bursts out as it lands (#710), each taken from its own picture on the card. */
+export const BIOME_TINT: Record<Biome, number> = {
+  /** The river's far water and sky. */
+  rio: 0x819ca7,
+  /** The crowns' lit leaves. */
+  mata: 0xbabd8c,
+  /** The rocks' lit faces. */
+  serra: 0xc4a392,
+  /** The corn's tassels. */
+  campo: 0xe8b86c,
+}
+
+/** The light round the card as it lands: `reach` in density-1 art px, dithered in `levels` steps. */
+export const CARD_GLOW = { key: 'bioma-brilho', reach: 10, levels: 5, maxAlpha: 0.9, fadeMs: 600 } as const
+
+/**
+ * The leaves that fly out from behind the card (burstFrom): `inset` hides them behind the frame at first, `out` is how
+ * far past it they go at the sides and the top, `rise` how much they drift up on the way, `spread` how far the top
+ * ones part. `sideShare` of each side, from the top, throws leaves too.
+ */
+export const BIOME_BURST = {
+  key: 'bioma-folha',
+  count: 12,
+  scale: 2,
+  frameRate: 14,
+  /** Each starts at one of the strip's first frames, so they never tumble in step. */
+  startFrames: 12,
+  /** How light the leaf's outline is, as a share of its face. */
+  outline: 0.42,
+  sideShare: 0.6,
+  inset: atDensity(6),
+  out: { side: [atDensity(11), atDensity(16)], top: [atDensity(4), atDensity(26)] },
+  rise: [atDensity(6), atDensity(22)],
+  spread: atDensity(14),
+  staggerMs: 60,
+  flyMs: 740,
+  fadeMs: 260,
 } as const
 
 /** Palette colours (art/projeto.json) used in code: the loading bar fill and the error text tint. */

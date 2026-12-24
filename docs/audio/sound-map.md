@@ -41,6 +41,7 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 | `ui_negado` | Not allowed (no energy, full, locked) | v1 |
 | `ui_tecido` | Character screen: a clothing or hair option changes (cloth swish) | v1 |
 | `ui_dado` | Character screen: the dice draws a random look (dice roll) | v1 |
+| `ui_sorteio` | Farm creation (#710): one soft knock per biome that goes by in the draw, −16 dBFS; the client lowers it 1 semitone over the 12 steps | v1 |
 | `obra_pronta` | Scaffold becomes a finished building or workbench finishes a machine (#240), −10 dBFS | v1 |
 | `selo` | Unlock seal appears (#274), paper pop and a short bell, UI −12 dBFS | v1 |
 | `notificacao` | Toast: letter arrived, dog barked at home, friend visit | v1 |
@@ -57,6 +58,7 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 | `ui_ana` | Short rising chirp at the start of a conversation with Ana | v1 |
 | `fala_<npc>_1..9` (`tio`, `tia`, `ferreiro`, `feirante`) | NPC voice in an invented language built from Lucas's recorded syllables (`audio/voz/lucas2.wav`, 2026-12-06): while a line types out, play a random syllable every 2-3 letters; shift each word's pitch (±1 semitone, declining over the line, rising on "?"), overlap syllables slightly inside a word and leave ~60 ms between words. Listen in context with `audio/demo-falas.cx.js`. Played by `DialogBox` (client `audio/dialogVoice.ts`); Tio Cedinho speaks on the farm-creation talk, the village's people when talked to (client `VILLAGE_NPC_VOICE`: Dona Cida = `tia` 2 semitones lower, Ana = `tia` 3 semitones higher with faster delivery) | v1 |
 | `jingle_nivel` | Level up | v1 |
+| `jingle_sitio` | Farm creation (#710): the drawn biome lands, a "tcha-ram" on the viola in G (the entry theme's key), 1.5 s; the theme dips under it and Tio Cedinho speaks after it | v1 |
 | `jingle_missao` | Tio Cedinho's order done | v1 |
 | `jingle_conserto` | A repair finishes or the village unveils a landmark | v1 |
 | `sino` | Restored village bell tower at 05:00 Brasília, only in the village | v1 |
