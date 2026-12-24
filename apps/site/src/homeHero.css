@@ -1,4 +1,4 @@
-/* The hen and the panorama scale as one. The wide layout keeps the house on the left. */
+/* The hen and the picture scale as one. The wide layout keeps the house on the left. */
 header {
   position: relative;
   isolation: isolate;
@@ -19,8 +19,8 @@ header {
 .sitio {
   position: absolute;
   top: 50%;
-  right: 0;
-  width: 114vw;
+  left: -53vw;
+  width: 153.6vw;
   transform: translateY(-50%);
 }
 #hen {
@@ -46,8 +46,9 @@ header:before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse 34% 55% at 77% 64%, #18210def 0%, #233513c4 44%, #23351380 69%, transparent 100%);
-  mask-image: linear-gradient(transparent, black 33%);
+  /* Dark grass behind the words, from the horizon down: the sunset round the sign stays clear. */
+  background: radial-gradient(ellipse 42% 62% at 80% 70%, #1d2a10f5 0%, #233513eb 50%, #233513b0 72%, transparent 100%);
+  mask-image: linear-gradient(transparent 34%, black 50%);
 }
 .hero {
   pointer-events: none;
@@ -205,8 +206,8 @@ nav a:hover,
   }
 }
 
-/* In portrait, reserve the length of the cords and a gap before the roof at y=149.
-   The garden ends 353 art pixels further down the 960px-wide panorama. */
+/* In portrait, reserve the length of the cords and a gap before the roof at y=210.
+   The text starts 353 art pixels further down the 1536px-wide picture; --pano is 960 of them. */
 @media (max-width: 900px) {
   header {
     --pad: clamp(9px, 1.75svh, 20px);
@@ -222,19 +223,20 @@ nav a:hover,
     padding: var(--pad) 0 30px;
   }
   .vista {
-    background: #819ca7;
+    background: #839bbe;
     inset: 0 0 auto;
     height: calc(var(--title) + 28px);
   }
   .sitio {
-    top: calc(var(--ridge) - var(--pano) * 149 / 960);
-    left: 53%;
-    width: var(--pano);
-    transform: translateX(-37.75%);
+    top: calc(var(--ridge) - var(--pano) * 210 / 960);
+    left: 50%;
+    width: calc(var(--pano) * 1536 / 960);
+    transform: translateX(-51.5%);
     bottom: auto;
   }
   header:before {
     height: calc(var(--title) + 29px);
+    mask-image: none;
     background: linear-gradient(transparent calc(100% - 108px), #344927f8 calc(100% - 35px), #344927 calc(100% - 1px));
   }
   .hero {

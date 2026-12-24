@@ -104,17 +104,20 @@ export const LOGO = { width: 324, height: 136, maxScale: 2, widthShare: 0.9, hei
 /** Picture scale caps. */
 export const DEFAULT_PICTURE_MAX_SCALE = 4
 
-/** The hen. */
+/** The home page's picture: the game's wide opening one (`pwa-amanhecer-largo`), in image px. */
+export const HOME_PICTURE = { width: 1536, height: 640 } as const
+
+/** The hen, in the home picture's px. */
 export const HEN = {
-  x: 185,
-  y: 390,
-  // All endpoints are clear of the tree, barrel and stone in site-panorama.
-  area: { x0: 168, x1: 198, y0: 379, y1: 418 },
+  x: 786,
+  y: 514,
+  // The open grass between the crate, the tufts and the path.
+  area: { x0: 768, x1: 804, y0: 502, y1: 526 },
   walkSpeed: 14,
   runSpeed: 74,
   startMs: 1700,
   pauseMs: { min: 1900, spread: 2200 },
-  runY: { min: 386, spread: 24 },
+  runY: { min: 504, spread: 20 },
   peckMs: 800,
   stepMaxMs: 75,
   frightMs: 860,

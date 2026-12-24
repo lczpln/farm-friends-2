@@ -330,7 +330,7 @@ footer {
   color: var(--creme);
   background:
     linear-gradient(#1621138f, #182411c9),
-    url('/arte/site-panorama.png') center 70% / cover;
+    url('../../client/public/assets/atelier/cenas/pwa-amanhecer-largo.png') center 70% / cover;
   image-rendering: pixelated;
   border-top: 8px solid var(--cacau);
 }
