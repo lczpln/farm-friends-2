@@ -86,7 +86,7 @@ export class Interactions {
     pieceImages: readonly Phaser.GameObjects.Image[],
     /**
      * What a door offers: going through it, for a visitor on a friend's farm going back out (#168), or per door (the
-     * trail's gates: visit a friend, befriend a suggested neighbour, #337).
+     * trail's gates: visit a friend, befriend any other neighbour, #337).
      */
     private readonly doorAction: ActionId | ((door: MapDoor) => ActionId) = ACTION.travel,
     /** How much higher a gate's bubbles open than its top (world px): the trail's open clear of the fence. */

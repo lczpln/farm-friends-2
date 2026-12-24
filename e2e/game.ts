@@ -218,14 +218,13 @@ export async function readWaitingLetter(page: Page): Promise<void> {
   await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
 }
 
-/** The trail's doors (shared TRAIL_MAP): the road into the village and the player's own gate home. */
+/** The trail's road into the village (shared TRAIL_MAP); every farm's gate is `gateDoorOf(farm)`, the way home too. */
 export const TRAIL_VILLAGE_DOOR = 'vila'
-export const TRAIL_HOME_DOOR = 'porteira'
 
 export const sceneIs = (page: Page, key: string) =>
   page.waitForFunction((wanted) => window.__ff2world?.scene() === wanted, key)
 
-/** A door of the trail (#337, built at run time from the player's gates): its middle and a step inside the trail. */
+/** A door of the trail (#337, built at run time from everyone's gates): its middle and a step inside the trail. */
 export async function trailDoor(page: Page, name: string): Promise<{ near: number[]; door: number[] }> {
   const doors = await page.evaluate(() => window.__ff2world!.trailDoors())
   const door = doors.find((candidate) => candidate.name === name)!

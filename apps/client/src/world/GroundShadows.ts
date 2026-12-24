@@ -3,7 +3,11 @@ import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
 import { SHADOW_ALPHA, SUN_SHADOW_REGISTRY_KEY, SUN_SHADOW_STEP_MINUTES } from '../constants/shadow'
 import { shadowSweep, sunShadowAt } from './sunShadow'
+import { holds, isLongMap, overlaps, VIEW_MARGIN_PX, viewOf } from './viewWindow'
 import type { WorldBounds } from './worldBounds'
+
+/** Room round a foot for the longest shadow swept from it (world px): a stamp this near a long map's window is baked. */
+const SHADOW_REACH_PX = 512
 
 /** One piece's ground shadow: its `_sombra` frame, where the piece's foot is (world px) and how tall it stands. */
 export interface ShadowStamp {
@@ -26,19 +30,24 @@ export interface ShadowStamp {
  * baked again when the sun moved (Lucas, 2026-12-10): longer in the low sun, as drawn at noon, faint at night,
  * turning a little with the hour (SUN_SHADOW_KEYS). Each shadow keeps touching its piece (shadowSweep: the drawn mask
  * stays put and a longer shadow is swept out of it, never scaled about the foot, which opened a gap at the base).
- * A bake every SUN_SHADOW_STEP_MINUTES, never per frame.
+ * A bake every SUN_SHADOW_STEP_MINUTES, never per frame. A long map's texture covers only the ground round the view
+ * and is baked again when the view leaves it.
  */
 export class GroundShadows {
   private readonly texture: Phaser.GameObjects.RenderTexture
   private readonly stamps: ShadowStamp[] = []
   private bakedStep = Number.NaN
+  private readonly long: boolean
 
   constructor(
     private readonly scene: Phaser.Scene,
-    private readonly bounds: WorldBounds,
+    /** The ground the texture covers. */
+    private bounds: WorldBounds,
   ) {
+    this.long = isLongMap(bounds)
+    if (this.long) this.bounds = viewOf(scene.cameras.main, VIEW_MARGIN_PX)
     this.texture = scene.add
-      .renderTexture(bounds.x, bounds.y, bounds.width, bounds.height)
+      .renderTexture(this.bounds.x, this.bounds.y, this.bounds.width, this.bounds.height)
       .setOrigin(0, 0)
       .setAlpha(SHADOW_ALPHA)
       .setDepth(DEPTH.shadows)
@@ -59,12 +68,35 @@ export class GroundShadows {
     this.bakedStep = Number.NaN
   }
 
-  /** Once a frame with the Brasília minute the world shows; bakes only when the sun moved a step. */
+  /** Once a frame, after the camera moved, with the Brasília minute the world shows; bakes only when the sun moved a step. */
   update(minute: number): void {
+    if (this.long) this.followView()
     const step = Math.floor(minute / SUN_SHADOW_STEP_MINUTES)
     if (step === this.bakedStep) return
     this.bakedStep = step
     this.bake(step * SUN_SHADOW_STEP_MINUTES)
+  }
+
+  /** Moves a long map's texture over the view once the view leaves it. */
+  private followView(): void {
+    const camera = this.scene.cameras.main
+    if (holds(this.bounds, viewOf(camera))) return
+    const { width, height } = this.bounds
+    this.bounds = viewOf(camera, VIEW_MARGIN_PX)
+    if (width !== this.bounds.width || height !== this.bounds.height)
+      this.texture.resize(this.bounds.width, this.bounds.height)
+    this.texture.setPosition(this.bounds.x, this.bounds.y)
+    this.bakedStep = Number.NaN
+  }
+
+  private isNear(stamp: ShadowStamp): boolean {
+    const side = SHADOW_REACH_PX * 2
+    return overlaps(this.bounds, {
+      x: stamp.x - SHADOW_REACH_PX,
+      y: stamp.y - SHADOW_REACH_PX,
+      width: side,
+      height: side,
+    })
   }
 
   private bake(minute: number): void {
@@ -73,6 +105,7 @@ export class GroundShadows {
     // Moving figures (FigureShadow) lay their own shadows under the same sun.
     this.scene.registry.set(SUN_SHADOW_REGISTRY_KEY, sun)
     for (const stamp of this.stamps) {
+      if (this.long && !this.isNear(stamp)) continue
       const x = stamp.x - this.bounds.x + (stamp.drop?.x ?? 0)
       const y = stamp.y - this.bounds.y + (stamp.drop?.y ?? 0)
       const origin = {

@@ -7,12 +7,12 @@ import {
   type GroundTilesetData,
   type MapTilesets,
   type TilesetFile,
-  type TrailGate,
+  type TrailFarm,
 } from '@ff2/shared'
 import { SERVER_PATHS } from '../paths'
 
-/** Builds a player's trail map from their gates (#337): the same map their client builds from the seat reply. */
-export type TrailMapBuilder = (gates: readonly TrailGate[]) => GameMap
+/** Builds the trail's map from its farms (#337): the same map each client builds from the seat reply. */
+export type TrailMapBuilder = (farms: readonly TrailFarm[]) => GameMap
 
 /** Reads atelier's tilesets once at boot; every trail map is built from them. */
 export async function loadTrailMapBuilder(): Promise<TrailMapBuilder> {
@@ -22,5 +22,5 @@ export async function loadTrailMapBuilder(): Promise<TrailMapBuilder> {
     pieces: await readJson<TilesetFile>(SERVER_PATHS.mapTileset('pecas')),
   }
   const groundTileset = new GroundTileset(await readJson<GroundTilesetData>(SERVER_PATHS.groundTileset))
-  return (gates) => loadTiledMap(buildTrailMap(gates, tilesets, groundTileset))
+  return (farms) => loadTiledMap(buildTrailMap(farms, tilesets, groundTileset))
 }

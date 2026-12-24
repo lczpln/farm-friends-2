@@ -61,6 +61,7 @@ import {
   isGrownWildId,
   wildSpotOf,
   wildWorkFootOf,
+  clearFenceLanding,
   fenceHop,
   checkBuyGardenStep,
   farmContext,
@@ -735,7 +736,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.refreshCollision()
   }
 
-  /** Where each farmer the fence moves over lands, or null when one of them would land on something solid. */
+  /** Where each farmer the fence moves over lands, or null when one of them has nowhere free to land. */
   private fenceHops(
     origin: NonNullable<FarmWorld['fieldOrigin']>,
     from: GardenSize,
@@ -745,9 +746,10 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.blockGround(grown, to)
     const hops: { farmer: FarmerState; x: number; y: number }[] = []
     for (const farmer of this.state.farmers.values()) {
-      const landing = fenceHop(origin, from, to, farmer)
-      if (!landing) continue
-      if (grown.isSquareBlocked(landing.x, landing.y, FOOTPRINT_HALF_SIZE_TILES)) return null
+      const aim = fenceHop(origin, from, to, farmer)
+      if (!aim) continue
+      const landing = clearFenceLanding(origin, to, aim, grown)
+      if (!landing) return null
       hops.push({ farmer, x: landing.x, y: landing.y })
     }
     return hops

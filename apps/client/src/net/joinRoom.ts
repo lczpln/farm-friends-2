@@ -71,7 +71,7 @@ export function joinMineRoom(request: JoinMineRequest = {}): Promise<JoinedRoom>
   return joinRoomAt(MINE_ROOM_JOIN_PATH, request)
 }
 
-/** The player's own trail (#337): a room of their own, with the gates its map is built from. */
+/** The trail everyone walks (#337, #671), with the gates its map is built from as they are to this player. */
 export function joinTrailRoom(): Promise<JoinedRoom> {
   return joinRoomAt(TRAIL_ROOM_JOIN_PATH, {})
 }

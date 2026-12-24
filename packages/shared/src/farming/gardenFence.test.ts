@@ -17,6 +17,7 @@ import {
   FENCE_SIDE,
   fenceCellsOf,
   fenceCellsOfEveryStep,
+  clearFenceLanding,
   fenceHop,
   fenceLines,
   gardenFencePieces,
@@ -152,6 +153,38 @@ describe('a farmer beside the fence when it grows (#314)', () => {
     expect(fenceHop(ORIGIN, from, to, { x: 20.5, y: 24.6 })).toBeNull()
     // Beside the left side, which never moves: nothing.
     expect(fenceHop(ORIGIN, from, to, { x: 15.5, y: 22.5 })).toBeNull()
+  })
+})
+
+describe('a hop with the map edge in the way', () => {
+  const from = { cols: 5, rows: 4 }
+  const to = { cols: 5, rows: 5 }
+  const atSign = { x: 18.5, y: 23.2 }
+  const groundUpTo = (height: number) => {
+    const grid = new CollisionGrid(36, height)
+    for (const piece of gardenFencePieces(ORIGIN, to)) grid.blockPolygon(piece.footprint)
+    return grid
+  }
+
+  it('keeps the aim on open ground, and lands beside the sign on the one row left at the front edge', () => {
+    const aim = fenceHop(ORIGIN, from, to, atSign)!
+    expect(clearFenceLanding(ORIGIN, to, aim, groundUpTo(36))).toEqual(aim)
+    const grid = groundUpTo(24)
+    const landing = clearFenceLanding(ORIGIN, to, aim, grid)!
+    expect(grid.isSquareBlocked(landing.x, landing.y, FOOTPRINT_HALF_SIZE_TILES)).toBe(false)
+    // Out of the garden (its new front line is v = 23), so the boards never close over the farmer.
+    expect(landing.y > 23 || landing.x < 17).toBe(true)
+  })
+
+  it('finds no landing when nothing round the fence is free', () => {
+    const grid = groundUpTo(24)
+    grid.blockPolygon([
+      { x: 0, y: 23 },
+      { x: 36, y: 23 },
+      { x: 36, y: 24 },
+      { x: 0, y: 24 },
+    ])
+    expect(clearFenceLanding(ORIGIN, to, fenceHop(ORIGIN, from, to, atSign)!, grid)).toBeNull()
   })
 })
 

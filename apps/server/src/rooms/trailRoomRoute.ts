@@ -16,28 +16,38 @@ export interface TrailRoomRouteDeps {
   store: GameStore
   rooms: GameRooms
   trails: TrailService
+  onError?: (error: unknown) => void
 }
 
 /**
- * Hands out a seat on the player's trail (#337) with the gates its map is built from. Only for a player whose doc says
- * they are on the trail; anyone else is told which map they are on.
+ * Hands out a seat on the trail (#337) with the gates of the room's map, each as this player sees it (#671). Only for a
+ * player whose doc says they are on the trail; anyone else is told which map they are on. From here too every new farm's
+ * gate goes up on the trails already open.
  */
 export function registerTrailRoomRoute(app: FastifyInstance, deps: TrailRoomRouteDeps): void {
+  deps.store.onPlayerAdded((doc) => {
+    // The farm is made either way: without its gate raised here, its owner opens the next trail.
+    void deps.trails
+      .newGateOf(doc)
+      .then((gate) => deps.rooms.raiseGate(gate))
+      .catch((error) => deps.onError?.(error))
+  })
   app.post(TRAIL_ROOM_JOIN_PATH, async (request, reply) => {
     if (refuseStaleClient(request, reply)) return reply
     const session = await deps.auth.api.getSession({ headers: fromNodeHeaders(request.headers) })
     if (!session) return reply.status(HTTP_STATUS.unauthorized).send({ error: HTTP_ERROR_CODE.unauthenticated })
     const playerId = session.user.id
     const doc = deps.store.getPlayer(playerId)
-    const trail = await deps.trails.trailOf(playerId)
-    if (!doc || !trail) return reply.status(HTTP_STATUS.conflict).send({ error: FARM_ROOM_ERROR.noFarm })
+    if (!doc) return reply.status(HTTP_STATUS.conflict).send({ error: FARM_ROOM_ERROR.noFarm })
     if (doc.steal.visit) return { onMap: MAP_ID.farm } satisfies OnOtherMapReply
     if (doc.location.mapId !== MAP_ID.trail) {
       const onMap = isMapId(doc.location.mapId) ? doc.location.mapId : MAP_ID.farm
       return { onMap } satisfies OnOtherMapReply
     }
     const profile = await deps.accounts.getProfile(playerId)
-    const seat = await deps.rooms.seatOnTrail({ playerId, name: profile.characterName ?? '' }, trail.gates)
-    return { seat, gates: trail.gates } satisfies TrailSeatReply<SeatReservation>
+    const auth = { playerId, name: profile.characterName ?? '' }
+    const { seat, farms } = await deps.rooms.seatOnTrail(auth, () => deps.trails.farms())
+    const trail = await deps.trails.trailOf(playerId, farms)
+    return { seat, gates: trail?.gates ?? [] } satisfies TrailSeatReply<SeatReservation>
   })
 }

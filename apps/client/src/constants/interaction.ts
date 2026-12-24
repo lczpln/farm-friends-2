@@ -74,7 +74,7 @@ export const ACTION = {
   goHome: 'go-home',
   /** A friend's gate on the trail: go in to visit their farm (#337). */
   visit: 'visit',
-  /** A suggested neighbour's gate on the trail: only ask to be friends (Lucas 2026-12-18, #337). */
+  /** The gate on the trail of a neighbour who is no friend: only ask to be friends (Lucas 2026-12-18, #337). */
   befriend: 'befriend',
   /** Pay the garden sign by the gate: the fence grows a step (#139). */
   growGarden: 'grow-garden',
@@ -308,7 +308,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   sleep: 'lua',
   wake: 'olho',
   'go-home': 'casa',
-  // A friend's gate offers a visit, a suggested neighbour's a friend request.
+  // A friend's gate offers a visit, any other neighbour's a friend request.
   visit: 'seta-direita',
   befriend: 'amigos',
   'grow-garden': 'cerca',

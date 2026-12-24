@@ -1,7 +1,6 @@
 export * from './trailConstants'
 export * from './trailRules'
 export * from './biomeSignGate'
-export * from './daySuggestions'
 export * from './trailGates'
 export * from './trailMap'
 export * from './trailProtocol'

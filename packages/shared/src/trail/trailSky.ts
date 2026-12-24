@@ -11,6 +11,11 @@ import { TRAIL_MAP } from './trailConstants'
 export const TRAIL_MSG = {
   /** The sky over each biome stretch, on joining and every new game hour (`TrailSkiesMessage`). */
   skies: 'trail-skies',
+  /**
+   * A farm made while the trail is open: its gate is raised on a reserved lot (`TrailGateMessage`). Told again on every
+   * seat and return, for whoever joined between the seat reply and the raising.
+   */
+  gate: 'trail-gate',
 } as const
 
 /** The sky over each biome stretch the trail has, read at the corridor's point for it (`trailSkyPoint`). */
