@@ -8,6 +8,29 @@ import { EFFECT, type EffectArt } from './effects'
 /** Every wind sway loop (atelier stacks `vento-*`) starts so: the weather speeds them up in wind (#304). */
 export const WIND_LOOP_PREFIX = 'pilha_vento-'
 
+/**
+ * Crops lean in the wind (Lucas 2026-12-24) in slow waves that cross the field, each plant shivering a little on its
+ * own. Their pictures are leaned as they are drawn (world/leaningImage), so no crop needs a loop of its own.
+ */
+export const CROP_SWAY = {
+  /** Wind at which they lean the most (km/h). */
+  fullKmh: 30,
+  /** Waves a second in calm air, and how many more in full wind. */
+  waveHz: 0.24,
+  windWaveHz: 0.4,
+  /** World px from one crest to the next, across and down the screen. */
+  waveLength: { x: 500, y: 188 },
+  /** How far the top goes, as a share of the plant's height: in calm air, more in wind, and pushed one way by it. */
+  lean: 0.03,
+  windLean: 0.05,
+  windPush: 0.03,
+  /** Share of the movement that is the plant's own shiver, and how much faster than the wave it goes. */
+  shiver: 0.25,
+  shiverRate: 2.7,
+  /** A new wind settles in over about this long. */
+  easeMs: 1500,
+} as const
+
 export const PIECE_LOOPS: Readonly<Record<string, string>> = {
   arvore: 'pilha_vento-arvore',
   arvore_cipos: 'pilha_vento-arvore-cipos',

@@ -47,6 +47,16 @@ export function lightMapColour(colour: number, glow = 0): number {
   return written
 }
 
+/** The hour's light on its way into a storm's (`share` 0..1): the darker of the two wins, channel by channel. */
+export function stormyColour(hour: number, storm: number, share: number): number {
+  if (share === 0) return hour
+  let darker = 0
+  for (const shift of [16, 8, 0]) {
+    darker |= Math.min((hour >> shift) & CHANNEL_MAX, (storm >> shift) & CHANNEL_MAX) << shift
+  }
+  return mixColour(hour, darker, share)
+}
+
 /** Multiplies two 0xRRGGBB colours channel by channel (a light on a surface). */
 export function multiplyColour(a: number, b: number): number {
   let product = 0

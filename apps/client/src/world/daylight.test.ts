@@ -17,6 +17,7 @@ import {
   mixColour,
   parseLightHour,
   skyLightAt,
+  stormyColour,
 } from './daylight'
 
 const hour = (h: number, m = 0) => h * 60 + m
@@ -82,6 +83,12 @@ describe('light map', () => {
     expect(lightMapColour(0xff8000)).toBe(0x804000)
     expect(lightMapColour(0x804020, 0xff0000)).toBe(0x802010)
     expect(lightMapColour(0xffffff, 0xffffff)).toBe(0xffffff)
+  })
+
+  it('takes a storm over the golden hour, and the night over a storm', () => {
+    expect(stormyColour(0xffb060, 0x7482a6, 0)).toBe(0xffb060)
+    expect(stormyColour(0xffb060, 0x7482a6, 1)).toBe(0x748260)
+    expect(stormyColour(0x2c306c, 0x7482a6, 1)).toBe(0x2c306c)
   })
 })
 

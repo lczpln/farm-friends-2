@@ -23,7 +23,7 @@ import {
   type LightKind,
 } from '../constants/lighting'
 import { ATMOSPHERE_TEXTURE, BLOOM_LOOK, type BloomKind } from '../constants/atmosphere'
-import { CLOUD_LIGHT } from '../constants/weather'
+import { CLOUD_LIGHT, STORM_LIGHT } from '../constants/weather'
 import type { AmbientHour } from './AmbientLife'
 import { Atmosphere } from './Atmosphere'
 import {
@@ -33,6 +33,7 @@ import {
   lightMapColour,
   mixColour,
   skyLightAt,
+  stormyColour,
   type Daylight,
   type SkyLight,
 } from './daylight'
@@ -83,9 +84,10 @@ export interface LightingState {
   shown: boolean
 }
 
-/** Golden ratio step: spreads flicker phases so neighbouring flames never pulse together. */
-/** Steps of the cloud dim (#304), so a sky easing in redraws the light map only now and then. */
+/** Steps of the cloud and storm dims (#304), so a sky easing in redraws the light map only now and then. */
 const CLOUD_DIM_STEPS = 32
+const inSteps = (share: number): number => Math.round(share * CLOUD_DIM_STEPS) / CLOUD_DIM_STEPS
+/** Golden ratio step: spreads flicker phases so neighbouring flames never pulse together. */
 const PHASE_STEP = 0.618
 
 /**
@@ -131,8 +133,10 @@ export class WorldLighting {
   private readonly pieceLighting: PieceLighting
   /** How far the hour's colour goes to the cloud grey (#304, the weather's say), 0 under a clear sky. */
   private cloudDim = 0
+  /** How far a storm is over the place (STORM_LIGHT), 0 none. */
+  private storm = 0
   /** The hour as the last update saw it, for the air's small life (AmbientLife). */
-  readonly hour: AmbientHour = { minute: 0, lights: 0 }
+  readonly hour: AmbientHour = { minute: 0, lights: 0, storm: 0 }
 
   /**
    * `fixedMinute`: a minute of the Brasília day to show instead of the clock's (debug `?hora=`, or a place with no
@@ -271,9 +275,10 @@ export class WorldLighting {
     }
   }
 
-  /** The clouds over the place (#304): 0 a clear sky, up to 1 all the way to CLOUD_LIGHT.colour. */
-  setCloud(dim: number): void {
+  /** The clouds over the place (#304): 0 a clear sky, up to 1 all the way to CLOUD_LIGHT.colour; `storm` 0..1 (STORM_LIGHT). */
+  setCloud(dim: number, storm = 0): void {
     this.cloudDim = dim
+    this.storm = storm
   }
 
   /** The air over the map: the weather drifts and thins its cloud shadows (#304). */
@@ -311,20 +316,25 @@ export class WorldLighting {
     this.fitZoom()
     const minute = this.fixedMinute ?? brazilMinuteOfDay(now)
     const daylight = daylightAt(minute, this.keys, this.daylight)
-    const { lights } = daylight
+    const night = daylight.lights
     // Clouds dim the hour's colour toward a cool grey and hide the low sun's glow (#304); in steps of 1/32, so an
     // easing sky redraws the map a few times, not every frame. At night they fade out with the lamps coming up: the
     // night is already dark, and the grey would only wash out the lanterns' pools (critic r1).
-    const dim = Math.round(this.cloudDim * (1 - lights) * CLOUD_DIM_STEPS) / CLOUD_DIM_STEPS
-    const colour = dim === 0 ? daylight.colour : mixColour(daylight.colour, CLOUD_LIGHT.colour, dim)
+    const dim = inSteps(this.cloudDim * (1 - night))
+    const storm = inSteps(this.storm)
+    const clouded = dim === 0 ? daylight.colour : mixColour(daylight.colour, CLOUD_LIGHT.colour, dim)
+    const colour = stormyColour(clouded, STORM_LIGHT.colour, storm)
+    // Windows and lamps are lit in a storm too, long before the night.
+    const lights = Math.max(night, STORM_LIGHT.lamps * storm)
     // The hour glows outdoors only; a room is lit by its lamps.
     const glow = this.interiorLights ? 0 : mixColour(0, daylight.glow, (1 - dim) * this.glowShare)
     if (this.sky) skyLightAt(minute, undefined, this.skyLight)
     this.hour.minute = minute
-    this.hour.lights = lights
+    this.hour.lights = night
+    this.hour.storm = storm
     this.pieceLighting.update(minute, lights, colour)
-    for (const sprite of this.nightEffects) sprite.setVisible(!this.interiorLights && lights >= NIGHT_EFFECT_LIGHTS)
-    this.atmosphere.update(lights, !!this.interiorLights)
+    for (const sprite of this.nightEffects) sprite.setVisible(!this.interiorLights && night >= NIGHT_EFFECT_LIGHTS)
+    this.atmosphere.update(night, !!this.interiorLights)
     this.updateBloom(lights)
     const plainSky = this.skyLight.top === DAYLIGHT_NEUTRAL && this.skyLight.horizon === DAYLIGHT_NEUTRAL
     const plainDay = colour === DAYLIGHT_NEUTRAL && glow === 0 && lights === 0 && plainSky
@@ -339,7 +349,7 @@ export class WorldLighting {
     // light or the view changed.
     const flickerStep = Math.floor(this.scene.time.now / FLICKER_STEP_MS)
     const flickers = lights > 0 && this.flameDrawn && flickerStep !== this.lastFlickerStep
-    const fill = lightMapColour(colour, glow)
+    const fill = stormyColour(lightMapColour(clouded, glow), lightMapColour(STORM_LIGHT.colour), storm)
     if (!this.changed(fill, lights, camera) && !flickers) return
     this.lastFlickerStep = flickerStep
     this.redraw(fill, lights, camera, flickerStep * FLICKER_STEP_MS)

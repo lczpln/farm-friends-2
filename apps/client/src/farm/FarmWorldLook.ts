@@ -65,6 +65,11 @@ export class FarmWorldLook {
     this.farmerGhost = new FarmerGhost(scene, sprite)
   }
 
+  /** Crops butterflies visit (AmbientLife.setBlooms). */
+  setBlooms(blooms: () => readonly Phaser.GameObjects.Image[]): void {
+    this.ambient.setBlooms(blooms)
+  }
+
   shakeLoose(tree: Phaser.GameObjects.Image): void {
     this.ambient.shakeLoose(tree)
   }
@@ -76,7 +81,7 @@ export class FarmWorldLook {
     this.grass.update(feet)
     this.weather.update(deltaMs, now, this.lighting.hour.minute, feet)
     this.lighting.update(now)
-    this.ambient.update(this.lighting.hour)
-    this.shadows.update(this.lighting.hour.minute)
+    this.ambient.update(this.lighting.hour, deltaMs)
+    this.shadows.update(this.lighting.hour.minute, this.lighting.hour.storm)
   }
 }

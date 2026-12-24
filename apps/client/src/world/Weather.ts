@@ -80,6 +80,8 @@ export class Weather {
   private readonly sway: WindSway
   private readonly place: StormPlace = { night: 0, people: [], indoors: false }
   private cloudDim = 0
+  private stormShare = 0
+  private blowing = 0
   private drops = 0
   private lastRainAt: number | undefined
   private kind: WeatherKind = 'limpo'
@@ -110,10 +112,12 @@ export class Weather {
     if (!this.begun && sky.reading) {
       this.begun = true
       this.cloudDim = dim
+      this.stormShare = Number(storm)
       this.drops = target
     }
-    this.cloudDim += Math.max(-easeStep, Math.min(easeStep, dim - this.cloudDim))
-    lighting.setCloud(this.cloudDim)
+    this.cloudDim = stepToward(this.cloudDim, dim, easeStep)
+    this.stormShare = stepToward(this.stormShare, Number(storm), easeStep)
+    lighting.setCloud(this.cloudDim, this.stormShare)
 
     const kmh = windKmh(reading)
     const wind = windOnScreen(reading)
@@ -132,10 +136,11 @@ export class Weather {
     const swaySpeed = swaySpeedOf(kmh, storm)
     this.sway.setSpeed(swaySpeed)
     grass.wind = swaySpeed
-    ambient.setWind(leafRateOf(kmh))
+    this.blowing = wind.x < 0 ? -kmh : kmh
+    ambient.setWind(leafRateOf(kmh), this.blowing)
 
     const dropStep = (DROPS_PER_SECOND * deltaMs) / 1000
-    this.drops += Math.max(-dropStep, Math.min(dropStep, target - this.drops))
+    this.drops = stepToward(this.drops, target, dropStep)
     const lean = kmh >= RAIN_DROPS.leanFromKmh && wind.x !== 0 ? Math.sign(wind.x) : 0
     this.rain.update(deltaMs, { count: Math.round(this.drops), band: rainBandOf(reading.rainMm), lean })
 
@@ -160,6 +165,11 @@ export class Weather {
     this.lightning.update(storm, scene.time.now, deltaMs, this.place)
   }
 
+  /** The wind across the screen in km/h: negative blows to the left. */
+  get wind(): number {
+    return this.blowing
+  }
+
   /** `heard` runs on every lightning flash with its distance, 0 overhead to 1 far (its thunder, #309). */
   onLightning(heard: (distance: number) => void): void {
     this.flashHeard = heard
@@ -181,6 +191,9 @@ export class Weather {
     }
   }
 }
+
+/** `from` moved towards `to`, by at most `step`. */
+const stepToward = (from: number, to: number, step: number): number => from + Math.max(-step, Math.min(step, to - from))
 
 /** In calm air the clouds keep the slow drift they always had (beauty pass step 3). */
 function calmDrift(): { x: number; y: number } {

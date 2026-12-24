@@ -56,10 +56,10 @@ export class LivingStage {
     this.lighting?.carry(foot)
   }
 
-  private update(): void {
+  private update(_time: number, deltaMs: number): void {
     if (!this.lighting || !this.ambient) return
     // The entry screens come before the farm's server clock: the device's clock is close enough for light.
     this.lighting.update(Date.now())
-    this.ambient.update(this.lighting.hour)
+    this.ambient.update(this.lighting.hour, deltaMs)
   }
 }

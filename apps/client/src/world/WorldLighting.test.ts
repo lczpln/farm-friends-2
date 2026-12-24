@@ -8,6 +8,7 @@ import {
   NIGHT_AMBIENT,
   NIGHT_GLOW,
 } from '../constants/lighting'
+import { CLOUD_LIGHT, STORM_LIGHT } from '../constants/weather'
 import { lightMapColour } from './daylight'
 import { WorldLighting } from './WorldLighting'
 
@@ -31,7 +32,7 @@ vi.mock('./PieceLighting', () => ({
 vi.mock('./glowTexture', () => ({ glowAtlas: vi.fn() }))
 vi.mock('./lightBlend', () => ({ lightBlendMode: () => 0 }))
 
-function night() {
+function night(minute = 22 * 60) {
   const camera = { scrollX: 0, scrollY: 0 }
   const time = { now: 0 }
   const bounds = { x: 0, y: 0, width: 360, height: 640 }
@@ -55,7 +56,7 @@ function night() {
     events: { once: vi.fn() },
     add: { renderTexture: () => map },
   } as unknown as Phaser.Scene
-  const light = new WorldLighting(scene, { bounds }, 22 * 60)
+  const light = new WorldLighting(scene, { bounds }, minute)
   function pan(x: number) {
     camera.scrollX = x
     map.stamp.mockClear()
@@ -73,6 +74,17 @@ it('lights the whole view with the hour and its glow, so no edge of the map show
   light.setInterior([])
   pan(1)
   expect(map.fill).toHaveBeenLastCalledWith(lightMapColour(NIGHT_AMBIENT), 1)
+})
+
+it('darkens the day in a storm and lights the lamps', () => {
+  const day = night(12 * 60)
+  day.light.addLight(180, 300, 'lampGround')
+  day.pan(0)
+  expect(day.map.stamp).not.toHaveBeenCalled()
+  day.light.setCloud(CLOUD_LIGHT.storm, 1)
+  day.pan(0)
+  expect(day.map.fill).toHaveBeenLastCalledWith(lightMapColour(STORM_LIGHT.colour), 1)
+  expect(day.map.stamp).toHaveBeenCalled()
 })
 
 it('moves the steady player pool with the view, clears it offscreen and restores it on reentry', () => {
