@@ -17,6 +17,7 @@ const SLEEP_LETTER = 'Z'
 /**
  * The village at night, at its doors (critic 2026-12-11: a toast far from the venda did not read as "it sleeps"): a
  * "Fechado" plank hangs on each villager's door while they are in, and a tap there sends "z z z" floating up from it.
+ * Tia Lurdinha's hangs on the venda, though she sleeps at home.
  */
 export class ClosedHomes {
   private readonly plaques = new Map<VillageNpcId, HangingPlaque>()
@@ -26,9 +27,9 @@ export class ClosedHomes {
     private readonly scene: Phaser.Scene,
     map: GameMap,
   ) {
-    // Patricia and Tia Lurdinha sleep behind the same door. Hang one plaque per home.
     for (const npc of new Set(Object.values(NPC_HOME_PIECE))) {
-      const door = map.spawns.get(npcSpawn(npc, 'casa'))
+      const shop = map.spawns.get(npcSpawn(npc, 'loja'))
+      const door = shop ?? map.spawns.get(npcSpawn(npc, 'casa'))
       if (!door) continue
       const at = tileToWorld(door.x, door.y, vec2())
       const doorX = at.x + (CLOSED_PLAQUE_DOOR_X[npc] ?? 0)
@@ -41,7 +42,8 @@ export class ClosedHomes {
         depthOfFoot(at.y),
       )
       this.plaques.set(npc, plaque)
-      this.doors.set(npc, { x: doorX, y: plaque.top })
+      // Nobody sleeps in a shop: it only closes.
+      if (!shop) this.doors.set(npc, { x: doorX, y: plaque.top })
     }
   }
 
