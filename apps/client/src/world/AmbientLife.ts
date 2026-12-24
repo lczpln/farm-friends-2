@@ -27,16 +27,19 @@ export class AmbientLife {
   private readonly butterflies: Butterflies
   private wind = 0
 
-  /** `bank`: world points over the stream's sunlit bank (WaterLife.bank), where fireflies gather. */
+  /**
+   * `bank`: world points over the stream's sunlit bank (WaterLife.bank), where fireflies gather. `livedIn`: whether
+   * someone keeps the hearths going (nobody does on the abandoned farm of the farm-creation talk).
+   */
   constructor(
     scene: Phaser.Scene,
     pieces: readonly Phaser.GameObjects.Image[],
-    bank: readonly { x: number; y: number }[] = [],
+    { bank = [], livedIn = true }: { bank?: readonly { x: number; y: number }[]; livedIn?: boolean } = {},
   ) {
     this.leaves = new FallingLeaves(scene, pieces)
     this.fireflies = new Fireflies(scene, pieces, bank)
     this.dust = new SunDust(scene, pieces)
-    this.smoke = new ChimneySmoke(scene, pieces)
+    this.smoke = new ChimneySmoke(scene, livedIn ? pieces : [])
     this.butterflies = new Butterflies(scene, pieces.filter(isFlower))
   }
 

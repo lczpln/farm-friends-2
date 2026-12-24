@@ -234,7 +234,7 @@ export class RiverScene extends Phaser.Scene {
     new GroundLayer(this, MAP_ID.river, ground, GROUND_TILESET_TEXTURE_KEY)
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, worldBoundsOf(this.map))
     this.shadows = shadows
-    this.lighting = new WorldLighting(this, litGroundOfMap(this.map), DEBUG_LIGHT_MINUTE)
+    this.lighting = new WorldLighting(this, litGroundOfMap(this.map, ground), DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(pieceImages)
     this.player = new Player(
       this,

@@ -280,7 +280,7 @@ export class TrailScene extends Phaser.Scene {
     const groundLayer = new GroundLayer(this, TRAIL_MAP_KEY, ground, GROUND_TILESET_TEXTURE_KEY, road)
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, worldBoundsOf(this.map))
     this.shadows = shadows
-    this.lighting = new WorldLighting(this, litGroundOfMap(this.map), DEBUG_LIGHT_MINUTE)
+    this.lighting = new WorldLighting(this, litGroundOfMap(this.map, ground), DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(pieceImages)
     this.player = new Player(
       this,

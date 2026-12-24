@@ -1,4 +1,12 @@
-import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH, type GameMap } from '@ff2/shared'
+import {
+  GROUND_TERRAIN,
+  TILE_HALF_HEIGHT,
+  TILE_HALF_WIDTH,
+  vec2,
+  worldToTile,
+  type GameMap,
+  type Ground,
+} from '@ff2/shared'
 
 export interface WorldBounds {
   x: number
@@ -26,11 +34,20 @@ export interface LitGround {
   sky?: { top: number; bottom: number }
   /** How much of the low sun's glow the ground takes (1 on a map). */
   glowShare?: number
+  /** Whether a world point lies on grass, where a lamp's circle is weaker (`lampGrass`). */
+  grassAt?: (x: number, y: number) => boolean
 }
 
-/** A map's ground: the rectangle round its diamond. */
-export function litGroundOfMap(map: GameMap): LitGround {
-  return { bounds: worldBoundsOf(map) }
+/** A map's ground: the rectangle round its diamond, and its terrain for the lamps. */
+export function litGroundOfMap(map: GameMap, ground: Ground): LitGround {
+  const tile = vec2()
+  return {
+    bounds: worldBoundsOf(map),
+    grassAt: (x, y) => {
+      worldToTile(x, y, tile)
+      return ground.touches(Math.floor(tile.x), Math.floor(tile.y), GROUND_TERRAIN.grass)
+    },
+  }
 }
 
 /**

@@ -144,7 +144,7 @@ export class WorldLighting {
    */
   constructor(
     private readonly scene: Phaser.Scene,
-    ground: LitGround,
+    private readonly ground: LitGround,
     private readonly fixedMinute?: number,
     private readonly keys: readonly DaylightKey[] = DAYLIGHT_KEYS,
   ) {
@@ -209,12 +209,18 @@ export class WorldLighting {
   }
 
   /** Adds a light; the returned handle takes it away again (`removeLight`). */
-  addLight(x: number, y: number, kind: LightKind): object {
+  addLight(x: number, y: number, asked: LightKind): object {
+    const kind = this.kindOnGround(asked, x, y)
     const bloom = this.addBloom(x, y, kind)
     const light = { x, y, kind, phase: (this.lights.length * PHASE_STEP) % 1, bloom }
     this.lights.push(light)
     this.last.colour = NaN
     return light
+  }
+
+  /** A lamp's circle on grass is a weaker one (critic: it turned lime). */
+  private kindOnGround(kind: LightKind, x: number, y: number): LightKind {
+    return kind === 'lampGround' && this.ground.grassAt?.(x, y) ? 'lampGrass' : kind
   }
 
   /** Puts out a light `addLight` made (a lit piece that changed, such as the passage rock breaking, #183). */
@@ -251,6 +257,7 @@ export class WorldLighting {
     const added: CarriedLight[] = lights.map((light, i) => ({
       target,
       ...light,
+      kind: this.kindOnGround(light.kind, target.x + light.x, target.y + light.y),
       phase: ((this.lights.length + i) * PHASE_STEP) % 1,
       bloom: this.addBloom(target.x + light.x, target.y + light.y, light.kind),
     }))

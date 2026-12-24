@@ -32,7 +32,7 @@ vi.mock('./PieceLighting', () => ({
 vi.mock('./glowTexture', () => ({ glowAtlas: vi.fn() }))
 vi.mock('./lightBlend', () => ({ lightBlendMode: () => 0 }))
 
-function night(minute = 22 * 60) {
+function night(minute = 22 * 60, grassAt?: (x: number) => boolean) {
   const camera = { scrollX: 0, scrollY: 0 }
   const time = { now: 0 }
   const bounds = { x: 0, y: 0, width: 360, height: 640 }
@@ -56,7 +56,7 @@ function night(minute = 22 * 60) {
     events: { once: vi.fn() },
     add: { renderTexture: () => map },
   } as unknown as Phaser.Scene
-  const light = new WorldLighting(scene, { bounds }, minute)
+  const light = new WorldLighting(scene, { bounds, grassAt }, minute)
   function pan(x: number) {
     camera.scrollX = x
     map.stamp.mockClear()
@@ -85,6 +85,14 @@ it('darkens the day in a storm and lights the lamps', () => {
   day.pan(0)
   expect(day.map.fill).toHaveBeenLastCalledWith(lightMapColour(STORM_LIGHT.colour), 1)
   expect(day.map.stamp).toHaveBeenCalled()
+})
+
+it("weakens a lamp's circle where it falls on grass", () => {
+  const { light, map, pan } = night(undefined, (x) => x > 100)
+  light.addLight(50, 300, 'lampGround')
+  light.carryLights({ x: 180, y: 300 }, [{ kind: 'lampGround', x: 0, y: 0 }])
+  pan(0)
+  expect(map.stamp.mock.calls.map(([, kind]) => kind as string)).toEqual(['lampGround', 'lampGrass'])
 })
 
 it('moves the steady player pool with the view, clears it offscreen and restores it on reentry', () => {

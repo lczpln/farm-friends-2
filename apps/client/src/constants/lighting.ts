@@ -112,6 +112,14 @@ export const GLOW_ATLAS_KEY = 'luz-pocas'
 /** Flame flicker: how fast it wavers (cycles per second, two mixed so it never loops visibly). */
 export const FLICKER_HZ = [1.7, 4.3] as const
 
+const LAMP_POOL = {
+  radiusX: atDensity(36),
+  radiusY: atDensity(18),
+  colour: 0xffa050,
+  flicker: 0.05,
+  flickerSpeed: 1.4,
+}
+
 export const LIGHT_LOOK = {
   /** The glass of a lit window: a small warm glow around the pane. */
   window: {
@@ -150,14 +158,9 @@ export const LIGHT_LOOK = {
     flickerSpeed: 1,
   },
   /** A street lamp's circle of light on the ground: wide and strong enough to read as a lit circle. */
-  lampGround: {
-    radiusX: atDensity(36),
-    radiusY: atDensity(18),
-    colour: 0xffa050,
-    strength: 1.3,
-    flicker: 0.05,
-    flickerSpeed: 1.4,
-  },
+  lampGround: { ...LAMP_POOL, strength: 1.3 },
+  /** The same circle on grass, a quarter weaker: green takes the lamp to lime, brighter than its own glass (critic). */
+  lampGrass: { ...LAMP_POOL, strength: 0.975 },
   /** The farmer's own small warm light at night (about two tiles across), so night work stays readable. */
   carried: {
     radiusX: atDensity(64),
