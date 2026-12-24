@@ -189,3 +189,23 @@ never with the Mac tables above.
 
 The cost of a frame does not follow the number of farms: only what is near the view is listed, and the ground shadows
 and clouds cover only the ground round it.
+
+## The painted water (Lucas 2026-12-24)
+
+Cloud container, software WebGL (no GPU), phone-sized canvas (720x1600), noon, one game at a time. Each view is measured
+in one page, with the painted water on and off in turns (160 to 360 frames a view). "Off" shows only the water tiles, without the drawn
+glints the shader replaced. Compare the columns with each other, never with the Mac tables above.
+
+| view | off ms | on ms | more |
+|---|---|---|---|
+| Rio da estrada | 75.8 | 94.3 | 24 % |
+| Rio da estrada, zoomed out | 60.9 | 77.3 | 27 % |
+| river bank, farmer mirrored | 66.1 | 87.6 | 33 % |
+| farm stream in a storm | 107.3 | 125.6 | 17 % |
+| Morro | 103.5 | 125.9 | 22 % |
+| village fountain | 88.9 | 89.1 | 0 % |
+
+The game's own code spends under 0.1 ms a frame on it and it is about one draw call; the rest is fill, which a GPU does
+far faster than this machine. Textures: 2 to 4.5 MB a map. Opening the farm takes about 0.1 s more here to read the tiles
+and mirror the banks. An earlier test that worked the water out for every screen px in every frame cost 77 to 125 % more
+instead, so the picture stays at art size. Not yet measured on a phone.

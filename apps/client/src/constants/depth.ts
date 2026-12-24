@@ -10,8 +10,10 @@ export const DEPTH = {
   ground: 0,
   /** A cell's old ground tile fading out over its new one (world/GroundFade). */
   groundFade: 0.5,
+  /** The painted water (world/water) over its tiles, under the rime and the shadows. */
+  water: 0.6,
   shadows: 1,
-  /** The stream's glints and fish rings: on the water, under everything standing. */
+  /** The stream's fish rings: on the water, under everything standing. */
   waterLife: 1.6,
   /** Pieces lying flat on the ground (FLAT_PIECES): under everyone standing, never y-sorted over the farmer. */
   flatPieces: 1.8,

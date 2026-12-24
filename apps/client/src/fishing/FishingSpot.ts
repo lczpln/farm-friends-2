@@ -35,6 +35,7 @@ import type { ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { Toast } from '../ui/kit/Toast'
 import type { FishingLesson } from './FishingLesson'
 import { FishingView, type ToScreen } from './FishingView'
+import type { WaterFloat } from '../world/water/waterRings'
 
 /** Where fishing is at: nothing, waiting for the server's bite, the bobber floating, biting, fighting, reeling in. */
 export const FISHING_STATE = {
@@ -132,6 +133,11 @@ export class FishingSpot {
   /** Inputs during the catch animation still belong to fishing, even after the rhythm game stops. */
   get ownsTap(): boolean {
     return this.active || this.showingCatch || (!!this.lastReel && this.session.pendingCommands > 0)
+  }
+
+  /** The float on the water, for the water to rest and ring round it. */
+  get float(): WaterFloat | undefined {
+    return this.view.float
   }
 
   /** The name and size under a landed fish while it shows (scripted checks). */

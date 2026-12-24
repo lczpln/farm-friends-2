@@ -112,6 +112,7 @@ import { doorOfTarget, fadeToMap, sceneOfMap } from '../world/travel'
 import { litGroundOfMap, worldBoundsOf } from '../world/worldBounds'
 import { WorldWalker } from '../world/WorldWalker'
 import { AmbientLife } from '../world/AmbientLife'
+import { FountainWater } from '../world/water/FountainWater'
 import { WorldLighting } from '../world/WorldLighting'
 import { Toast } from '../ui/kit/Toast'
 import { FlyingIcons } from '../ui/kit/FlyingIcons'
@@ -175,6 +176,7 @@ export class VillageScene extends Phaser.Scene {
   private readonly grassFeet: Vec2[] = []
   private farmerGhost!: FarmerGhost
   private lighting!: WorldLighting
+  private fountain: FountainWater | undefined
   /** The sky over the village's own cell (#304), heard from the moment the seat is taken. */
   private sky: SkyWatch | undefined
   private weather!: Weather
@@ -322,6 +324,7 @@ export class VillageScene extends Phaser.Scene {
     this.mineMouth = new MineMouth(this, this.map, pieceImages, this.store.doc)
     this.lighting = new WorldLighting(this, litGroundOfMap(this.map), DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(pieceImages)
+    this.fountain = FountainWater.in(this, pieceImages)
     this.ambient = new AmbientLife(this, pieceImages)
     this.player = new Player(
       this,
@@ -638,6 +641,7 @@ export class VillageScene extends Phaser.Scene {
     this.grass.update(feet)
     this.weather.update(deltaMs, this.store.now(), this.lighting.hour.minute, feet)
     this.lighting.update(this.store.now())
+    this.fountain?.update(deltaMs, { ...this.lighting.hour, ...this.weather.overWater })
     this.ambient.update(this.lighting.hour)
     this.soundscape.updateHour(this.lighting.hour.minute)
     this.weatherSounds.update(deltaMs, this.store.now(), this.lighting.hour.minute)

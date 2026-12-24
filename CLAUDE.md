@@ -403,6 +403,15 @@ it was drawn by the same artist as that house.
   match the export), bands it in eighths and caps it. At the painted light a piece is its painted picture; black
   normals (glass, `@janela`) stay unlit. Foliage (a colour leading with green, `FOLIAGE`) takes only the sun's value,
   not its warm tint, and caps at 1.05, so leaves never turn pink or cream (critic). Copies of a piece that must stay flat (the tap rim) call `setLighting(false)`.
+- Painted water (Lucas 2026-12-24, "Pintura em tudo", client `world/water/`): a shader paints every stream (`PaintedWater`: farm,
+  Rio da estrada, Morro) and the village fountain (`FountainWater`) over atelier's water tiles, looks only (the terrain still
+  decides fishing and walking). `waterMap` reads the tiles once into one picture: distance to the shore, height of the bank above
+  and what is mirrored there. `WaterPicture` paints at ART size, 12 times a second or when the view leaves the picture, and shows
+  that picture in between: never work it out per screen px every frame (docs/perf/baseline.md). The mirror follows the banks:
+  every 400 ms `StandingMirror` looks over the named pieces-atlas images that stand (a flat piece is not mirrored; a bridge is
+  listed in `MIRRORED_FLAT_PIECES` with its `MIRROR_FOOT_LINE`) and redoes only what changed; `MirroredPeople` stamps whoever
+  walks by; flames of `PIECE_LIGHTS` near water get a column of light (`WATER_LAMP_LIGHT_OF` for coloured paper). A new map with
+  water calls `PaintedWater.over` and its `update` after the light. Tones, bands and rings in `constants/water.ts`.
 - Loop feedback (audit 01 P1): every answer to a touch starts at `aboveTouch` (`ui/kit/touchPoint.ts`); plot work
   shows its energy as a rising "-2" (`FloatingLabels`); a harvest's stars, XP (flies into the Nível) and a new Nível
   show on the server's answer, never from the prediction. A new Nível is a show (`ui/levelUp/LevelUpCelebration`, Lucas

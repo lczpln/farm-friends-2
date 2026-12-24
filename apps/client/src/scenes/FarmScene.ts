@@ -444,7 +444,15 @@ export class FarmScene extends Phaser.Scene {
     } else if (this.room) this.visitorPlots = new VisitorPlots(this.room, this.ground, this.groundLayer, crops)
     this.workEffects = new WorkEffects(this)
     this.stepDust = new StepDust(this.ground, this.workEffects)
-    this.look = new FarmWorldLook(this, this.map, this.ground, pieceImages, shadows, this.sky!)
+    this.look = new FarmWorldLook(
+      this,
+      this.map,
+      this.ground,
+      pieceImages,
+      shadows,
+      this.sky!,
+      () => this.fishing?.float,
+    )
     if (this.room) {
       const comings = new FigureComings(this, (u, v, scale) => this.workEffects.playAtPoint(EFFECT.dust, u, v, scale))
       this.remoteFarmers = new RemoteFarmers(this, this.room, comings, true, (id) => this.thefts?.gestureOf(id))

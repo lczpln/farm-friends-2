@@ -100,6 +100,8 @@ import { createPieceLayer } from '../world/PieceLayer'
 import { pieceCoversPoint } from '../world/pieceOpacity'
 import { doorOfTarget, fadeToMap, sceneOfMap } from '../world/travel'
 import { litGroundOfMap, worldBoundsOf } from '../world/worldBounds'
+import { PaintedWater } from '../world/water/PaintedWater'
+import { CLEAR_WATER_SKY } from '../world/water/waterLook'
 import { WorldLighting } from '../world/WorldLighting'
 import { WorldWalker } from '../world/WorldWalker'
 interface Arrival {
@@ -137,6 +139,7 @@ export class RiverScene extends Phaser.Scene {
   private occlusion!: OcclusionFade
   private farmerGhost!: FarmerGhost
   private lighting!: WorldLighting
+  private water: PaintedWater | undefined
   private shadows!: GroundShadows
   private audio!: GameAudio
   private remote!: RemoteFarmers
@@ -236,6 +239,7 @@ export class RiverScene extends Phaser.Scene {
     this.shadows = shadows
     this.lighting = new WorldLighting(this, litGroundOfMap(this.map), DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(pieceImages)
+    this.water = PaintedWater.over(this, ground, this.lighting, () => this.fishing?.float)
     this.player = new Player(
       this,
       vec2(arrival.x, arrival.y),
@@ -481,6 +485,7 @@ export class RiverScene extends Phaser.Scene {
     this.remote.update()
     this.voice.update(performance.now(), deltaMs)
     this.lighting.update(this.store.now())
+    this.water?.update(deltaMs, { ...CLEAR_WATER_SKY, ...this.lighting.hour })
     this.hud.updateClock(this.lighting.hour.minute)
     this.shadows.update(this.lighting.hour.minute)
   }

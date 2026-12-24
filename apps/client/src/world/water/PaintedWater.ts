@@ -1,0 +1,69 @@
+import type { Ground } from '@ff2/shared'
+import type Phaser from 'phaser'
+import { GROUND_TILESET_TEXTURE_KEY } from '../../constants/assets'
+import { DEPTH } from '../../constants/depth'
+import { WATER_KINDS, WATER_MIRROR } from '../../constants/water'
+import type { WorldLighting } from '../WorldLighting'
+import { isFigure } from './MirroredPeople'
+import { isStandingPiece, StandingMirror } from './StandingMirror'
+import { tileMasksOf } from './tilePixels'
+import { mirroredLamps, WaterLamps } from './WaterLamps'
+import type { WaterSky } from './waterLook'
+import { mapWater, type WaterMap } from './waterMap'
+import { WaterPicture } from './WaterPicture'
+import { floatRings, type WaterFloat } from './waterRings'
+
+/**
+ * A map's streams, painted (Lucas 2026-12-24): bands of a few tones that slide past each other, with the banks, the
+ * people on them and their lamps mirrored. Looks only: where one may fish or walk is the map's.
+ */
+export class PaintedWater {
+  /** Water of the map, painted over its tiles; undefined on a map that has none. */
+  static over(
+    scene: Phaser.Scene,
+    ground: Ground,
+    lighting: WorldLighting,
+    floatNow: () => WaterFloat | undefined = () => undefined,
+  ): PaintedWater | undefined {
+    const sheet = scene.textures.get(GROUND_TILESET_TEXTURE_KEY).getSourceImage() as HTMLImageElement
+    const water = mapWater(ground, tileMasksOf(sheet))
+    return water && new PaintedWater(scene, water, lighting, floatNow)
+  }
+
+  private readonly picture: WaterPicture
+  private readonly standing: StandingMirror
+  private readonly lamps: WaterLamps
+  private sinceScanMs: number = WATER_MIRROR.scanMs
+
+  private constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly water: WaterMap,
+    lighting: WorldLighting,
+    /** The player's own float while it lies on the water. */
+    private readonly floatNow: () => WaterFloat | undefined,
+  ) {
+    this.standing = new StandingMirror(water)
+    this.lamps = new WaterLamps(lighting)
+    this.picture = new WaterPicture(scene, water, DEPTH.water, WATER_KINDS.stream)
+  }
+
+  /** Once a frame, after the light. */
+  update(deltaMs: number, sky: WaterSky): void {
+    this.sinceScanMs += deltaMs
+    if (this.sinceScanMs >= WATER_MIRROR.scanMs) this.scanBanks()
+    this.picture.update(deltaMs, () => {
+      const float = this.floatNow()
+      return { sky, lamps: this.lamps.lamps, rings: float ? floatRings(float, this.picture.clock) : [], float }
+    })
+  }
+
+  /** Looks over what stands and who walks on the map now. */
+  private scanBanks(): void {
+    this.sinceScanMs = 0
+    const { list } = this.scene.children
+    const pieces = list.filter(isStandingPiece)
+    if (this.standing.update(pieces)) this.picture.mapChanged()
+    this.lamps.update(mirroredLamps(pieces, this.water))
+    this.picture.people.watch(list.filter(isFigure))
+  }
+}
