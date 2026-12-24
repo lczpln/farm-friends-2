@@ -39,14 +39,14 @@ const ENTRY_ONLY_SCENE_IDS: readonly string[] = [
   ENTRY_SCENE.logo,
   ENTRY_SCENE.titleBackdrop,
   ENTRY_SCENE.abandonedFarm,
-  ENTRY_SCENE.wideButton,
   ENTRY_SCENE.paperButton,
   ENTRY_SCENE.roundButton,
   ENTRY_SCENE.banner,
-  ENTRY_SCENE.deed,
+  ENTRY_SCENE.sheetPaper,
+  ENTRY_SCENE.meltedWax,
+  ENTRY_SCENE.waxSeal,
+  ENTRY_SCENE.waxStamp,
   ENTRY_SCENE.textField,
-  ENTRY_SCENE.biomeCardFrame,
-  ENTRY_SCENE.biomeNote,
   ...Object.values(BIOME_SCENE),
 ]
 
