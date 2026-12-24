@@ -63,13 +63,30 @@ const isPiece = (object: Phaser.GameObjects.GameObject): object is Piece =>
   object instanceof Phaser.GameObjects.BitmapText ||
   object instanceof Phaser.GameObjects.Container
 
+/**
+ * What of a piece is painted. Phaser measures a cropped image by its whole picture, so a sheet cut from a bigger one
+ * (CutPaper) would seem to run past the screen: its cut is measured instead, inside containers too.
+ */
+function paintedBounds(piece: Piece): Phaser.Geom.Rectangle {
+  if (piece instanceof Phaser.GameObjects.Container) {
+    const parts = piece.list.filter((part): part is Piece => isPiece(part) && part.visible).map(paintedBounds)
+    if (parts.length === 0) return piece.getBounds()
+    return parts.reduce((all, part) => Phaser.Geom.Rectangle.Union(all, part))
+  }
+  const bounds = piece.getBounds()
+  if (!(piece instanceof Phaser.GameObjects.Image) || !piece.isCropped) return bounds
+  const { x, y, width, height } = (piece as unknown as { _crop: ScreenRect })._crop
+  const [scaleX, scaleY] = [bounds.width / piece.width, bounds.height / piece.height]
+  return new Phaser.Geom.Rectangle(bounds.x + x * scaleX, bounds.y + y * scaleY, width * scaleX, height * scaleY)
+}
+
 function offscreenPieces(game: Phaser.Game): string[] {
   const { width, height } = game.scale
   const found: string[] = []
   for (const scene of game.scene.getScenes(true)) {
     for (const object of scene.children.list) {
       if (!isPiece(object) || !object.visible || object.depth < ENTRY_DEPTH.widgets) continue
-      const bounds = object.getBounds()
+      const bounds = paintedBounds(object)
       if (bounds.x < 0 || bounds.y < 0 || bounds.right > width || bounds.bottom > height) {
         const name = object instanceof Phaser.GameObjects.Image ? object.texture.key : object.type
         found.push(`${scene.scene.key}:${name}@${bounds.x},${bounds.y} ${bounds.width}x${bounds.height}`)

@@ -1,0 +1,20 @@
+{
+ "id": "ui-folha",
+ "label": "Entrada: Papel limpo das folhas (escritura e bioma)",
+ "mode": "screen",
+ "size": [
+  624,
+  896
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "papel",
+  "preset": "Etiqueta",
+  "values": {
+   "stainCount": 0
+  }
+ },
+ "items": []
+}

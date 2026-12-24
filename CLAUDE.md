@@ -315,8 +315,12 @@ it was drawn by the same artist as that house.
   M2 (spec in the interface doc): plant with its arc of seeds, energy cost over the finger, double tap to harvest.
 - Opening picture (`ui/entrySplash`): `pwa-amanhecer` on a phone, `pwa-amanhecer-largo` from `SPLASH_WIDE_FROM_ASPECT` on; the login keeps it behind its buttons, with no fade between the two; index.html, sw.js and style.css repeat the same choice (docs/design/pwa-502/README.md).
 - Entry flow (before the farm): Boot -> Title (loads the game) -> Login (Google; a dev button only in dev builds) ->
-  Character -> Farm creation (Tio Cedinho, the deed, the biome draw: `entry/biomeDraw` plans it, `BiomeLanding` is its
-  burst, #710) -> Farm. Scenes call `AccountGateway`
+  Character -> Farm creation (Tio Cedinho, the deed, the biome draw) -> Farm. The deed and the draw stand on the menu's
+  sheet with a stainless paper (`entry/EntrySheet`, #710, Lucas 2026-12-24). `DeedSheet`: the server takes the name first, then
+  `QuillWriting` writes it in the school hand (`penPath`) and `WaxSeal` slams the hand stamp on the melted wax; a tap hurries the
+  writing, never the stamp. `RevealSheet`: `biomeDraw` plans the wheel, `BiomeLanding` is its burst. "Assinar" and
+  "Começar" stand where Tio Cedinho's speech box was. Loose interface drawings (seal, wax, stamp) are pieces shown by a
+  screen scene each (`ENTRY_SCENE.waxSeal`...), so the game loads them as plain pictures. Scenes call `AccountGateway`
   (`apps/client/src/account/`, http only: apps/server's routes). Without the server the title shows "Sem conexão" on paper
   (`ui/ConnectionNotice`) and retries every 5 s or on a tap. Every load looks the same (Lucas, 2026-12-10): the straw bar with the
   loading hen (`ui/LoadingScreen`: follows real progress, never goes back, bar and hen leave together once she reaches

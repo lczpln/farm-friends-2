@@ -107,12 +107,13 @@ export function addLowerVeil(
 /**
  * Restarts the scene with its state when the game changes size, so the layout is computed again. Phaser also sends
  * RESIZE when the canvas only moves on the page (a click on a text field can scroll it a pixel): that keeps the layout,
- * and restarting would flash the screen and drop the field's focus.
+ * and restarting would flash the screen and drop the field's focus. Nor does it while `busy` (a short show that ends in
+ * a new layout by itself).
  */
-export function relayoutOnResize(scene: Phaser.Scene, state: () => object): void {
+export function relayoutOnResize(scene: Phaser.Scene, state: () => object, busy: () => boolean = () => false): void {
   const laidOutFor = { width: scene.scale.width, height: scene.scale.height }
   const restart = () => {
-    if (scene.scale.width === laidOutFor.width && scene.scale.height === laidOutFor.height) return
+    if (busy() || (scene.scale.width === laidOutFor.width && scene.scale.height === laidOutFor.height)) return
     scene.scene.restart(state())
   }
   scene.scale.on(Phaser.Scale.Events.RESIZE, restart)

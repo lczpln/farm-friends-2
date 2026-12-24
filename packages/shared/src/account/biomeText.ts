@@ -24,7 +24,7 @@ export const BIOME_TEXT: Record<Biome, BiomeText> = {
   mata: {
     name: 'Mata',
     advantage: 'Madeira de sobra, café na sombra.',
-    drawback: 'Muito mato pra roçar.',
+    drawback: 'Muita árvore, pouco espaço aberto.',
     uncle: 'Mata fechada! Machado vai trabalhar.',
   },
   serra: {
@@ -36,7 +36,7 @@ export const BIOME_TEXT: Record<Biome, BiomeText> = {
   campo: {
     name: 'Campo',
     advantage: 'Muita terra plana pro milho.',
-    drawback: 'Seco, sem madeira e sem peixe.',
+    drawback: 'Seco, muito mato e sem peixe.',
     uncle: 'Campo aberto! Dá milho que é uma beleza.',
   },
 }

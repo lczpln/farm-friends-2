@@ -34,6 +34,20 @@ sfx("ui_dado", { norm: -12, fx: [ROOM()] },
 // client lowers it a little at each step, so the last ones feel heavier.
 sfx("ui_sorteio", { norm: -16 }, toc(760, { seed: 710 }))
 
+// The quill writing the farm's name on the deed (#710): one dry scratch per letter, up strokes lighter than down ones.
+const risco = (from, to, dur, seed) => noise({ color: "pink", dur, env: [0.012, dur * 0.45, 0.35, 0.03], filter: { type: "bp", from, to, q: 1.4 }, seed })
+sfx("pena_risca_1", { norm: -20 }, risco(2600, 3900, 0.07, 71))
+sfx("pena_risca_2", { norm: -20 }, risco(3700, 2500, 0.09, 72))
+sfx("pena_risca_3", { norm: -21 }, risco(2900, 3400, 0.055, 73))
+
+// The hand stamp slams on the deed's wax (#710): the table's low thump, the wooden handle's knock, the slap on the paper
+// and, as the stamp comes off, the soft tack of the wax letting go.
+sfx("lacre_carimba", { norm: -7 },
+  baque(92, { drop: 0.5, slide: 0.07, body: 0.06, decay: 0.16, crack: 0.025, cutoff: 1500, noise: 0.9, seed: 81 }),
+  toc(310, { vol: 0.5, seed: 82 }),
+  papel(900, 2600, 0.06, 83),
+  at(0.24, noise({ color: "pink", dur: 0.05, env: [0.01, 0.03, 0.2, 0.03], filter: { type: "bp", from: 700, to: 1900, q: 3 }, vol: 0.16, seed: 84 })))
+
 sfx("notificacao", { norm: -11, fx: [reverb({ size: 0.4, mix: 0.2 })] },
   sino("E6", { decay: 0.35, vol: 0.6 }), at(0.11, sino("B6", { decay: 0.5, vol: 0.5 })))
 
