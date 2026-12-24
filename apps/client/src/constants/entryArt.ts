@@ -7,6 +7,7 @@ import { atDensity, type Biome } from '@ff2/shared'
  * Plain data, no Phaser: tools/export-art.ts reads it to copy these files into the client.
  */
 export const ENTRY_SCENE = {
+  /** The old one-line name board: no screen shows it now, they wear `titleSign`. */
   logo: 'logo',
   /** The opening picture of an upright phone. */
   sunrise: 'pwa-amanhecer',
