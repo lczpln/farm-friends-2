@@ -22,6 +22,7 @@ import {
   bagPaperSize,
   CARPENTRY_SCENE,
   carpentryPaperSize,
+  ENTRY_SCENE,
   FRIENDS_SCENE,
   friendsSheetSizes,
   MENU_SCENE,
@@ -74,7 +75,6 @@ interface Widget {
 
 export const WIDGETS: Readonly<Record<string, Widget>> = {
   'ui-botao': { label: 'Botão de tábua', material: WOOD, preset: 'HUD', w: 120, h: 22 },
-  'ui-botao-largo': { label: 'Botão de tábua largo (Começar)', material: WOOD, preset: 'HUD', w: 156, h: 26 },
   'ui-botao-papel': { label: 'Botão de papel', material: PAPER, preset: 'Etiqueta', w: 120, h: 18 },
   'ui-botao-pequeno': { label: 'Botão de tábua pequeno (Sortear)', material: WOOD, preset: 'HUD', w: 72, h: 16 },
   'ui-bolha': { label: 'Botão redondo (setas)', material: WOOD, preset: 'Bolha', w: 20, h: 20 },
@@ -82,11 +82,18 @@ export const WIDGETS: Readonly<Record<string, Widget>> = {
   'ui-painel': { label: 'Painel de papel (4 opções + Sortear)', material: PAPER, preset: 'Etiqueta', w: 156, h: 112 },
   'ui-painel-curto': { label: 'Painel de papel (1 opção)', material: PAPER, preset: 'Etiqueta', w: 156, h: 32 },
   'ui-dialogo': { label: 'Caixa de fala', material: PAPER, preset: 'Etiqueta', w: 156, h: 64 },
-  'ui-escritura': { label: 'Escritura do sítio', material: PAPER, preset: 'Etiqueta', w: 156, h: 124 },
+  // Farm creation's sheets (#710): the menu's paper without a stain, so nothing dirty lies under the farm's name.
+  [ENTRY_SCENE.sheetPaper]: {
+    label: 'Papel limpo das folhas (escritura e bioma)',
+    material: PAPER,
+    preset: 'Etiqueta',
+    values: { stainCount: 0 },
+    ...carpentryPaperSize(),
+  },
   'ui-campo': { label: 'Campo de texto', material: SLOT, preset: null, w: 140, h: 18 },
   'ui-barra': { label: 'Moldura da barra de carregar', material: SLOT, preset: null, w: 124, h: 10 },
-  'ui-cartao': { label: 'Moldura do cartão de bioma', material: WOOD, preset: 'HUD', w: 156, h: 108 },
-  'ui-nota': { label: 'Nota do bioma (lado bom e desafio)', material: PAPER, preset: 'Etiqueta', w: 156, h: 62 },
+  // The site's frame for its cards (the game's biome card until #710).
+  'ui-cartao': { label: 'Moldura de cartão do site', material: WOOD, preset: 'HUD', w: 156, h: 108 },
   // The farm's HUD (critique 04, Lucas 2026-12-10): wood for what is touched or framed, paper for numbers.
   'hud-medalha': { label: 'medalha do Nível', material: WOOD, preset: 'Bolha', w: 22, h: 22 },
   'hud-progresso': { label: 'trilho do progresso', material: SLOT, preset: null, w: 42, h: 8 },

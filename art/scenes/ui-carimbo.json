@@ -1,0 +1,23 @@
+{
+ "id": "ui-carimbo",
+ "label": "Entrada: carimbo de mão",
+ "mode": "screen",
+ "size": [
+  92,
+  164
+ ],
+ "layers": [
+  "peca"
+ ],
+ "items": [
+  {
+   "piece": "carimbo-lacre",
+   "at": [
+    46,
+    82
+   ],
+   "anchor": "center",
+   "layer": "peca"
+  }
+ ]
+}
