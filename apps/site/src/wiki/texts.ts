@@ -388,8 +388,8 @@ export const WILDS = {
   stumpSeed: (odds: string): string =>
     `Se você arrancar o toco, a árvore não volta, mas em ${odds} das vezes você ganha uma semente de árvore.`,
   weedsSeed: (odds: string): string => `Ao cortar mato, às vezes você acha uma semente. A chance é de ${odds}.`,
-  plant: (energy: number, spacing: number): string =>
-    `Para plantar uma árvore, escolha a semente na Bolsa, toque em Plantar e depois na grama livre. Gasta ${energy} de energia. Deixe ${spacing} espaços entre uma árvore e outra.`,
+  plant: (energy: number, gap: number): string =>
+    `Para plantar uma árvore, escolha a semente na Bolsa, toque em Plantar e depois na grama livre. Gasta ${energy} de energia. Deixe pelo menos ${gap} ${gap === 1 ? 'quadrado' : 'quadrados'} de grama entre uma árvore e outra. Pode plantar ao lado do mato, mas não ao lado de pedra.`,
   plantGrow: (sprout: string, sapling: string, full: string): string =>
     `Ela brota em ${sprout}, vira muda em ${sapling} e fica adulta em ${full}. Não precisa regar.`,
   storm: (min: number, max: number, odds: string): string =>
