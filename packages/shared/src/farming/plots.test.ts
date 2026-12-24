@@ -168,9 +168,14 @@ describe('farm actions', () => {
     tillPlot(ctx, 2, 2)
     plantSeed(ctx, 2, 2, sheet.seedId)
     waterPlot(ctx, 2, 2)
+    const closedJar = structuredClone(ctx)
     ctx.doc.progress.restedXp = 1
     expect(harvestPlot(at(ctx, sheet.growMs), 2, 2)).toMatchObject({ xp: sheet.xp + 1, restedXp: 1 })
     expect(ctx.doc.progress.restedXp).toBe(0)
+
+    // The hours of a jar that has not opened yet count too (#206).
+    closedJar.doc.progress.jar.hours = 5
+    expect(harvestPlot(at(closedJar, sheet.growMs), 2, 2)).toMatchObject({ xp: 2 * sheet.xp, restedXp: sheet.xp })
   })
 
   it('harvests a ripe crop into the bag with XP, then sells it at its quality price', () => {

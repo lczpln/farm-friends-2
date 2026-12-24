@@ -13,6 +13,7 @@ import { cropById, cropOfSeed, isSellableItem, itemInfo } from '../items/catalog
 import type { CropSheet } from '../items/types'
 import { WATERING_CAN_CHARGES } from '../constants/tools'
 import { awardXp } from '../progress/awardXp'
+import { restedLeft } from '../progress/rested'
 import { priceAtQuality } from '../quality/quality'
 import { careOf, rollQuality, seasonStarCap } from '../quality/harvestQuality'
 import { tileKey, type CropState, type EpochMs, type FarmTile, type PlayerDoc } from '../player/PlayerDoc'
@@ -358,11 +359,12 @@ export function harvestPlot(ctx: FarmContext, u: number, v: number): HarvestYiel
   if (refusal) return refusal
   const { sheet, quality, qty } = takeRipeCrop(ctx, u, v)
   addItem(ctx.doc.inventory, sheet.id, qty, quality)
-  const restedBefore = ctx.doc.progress.restedXp
+  const { progress } = ctx.doc
+  const restedBefore = restedLeft(progress)
   const levelsGained = awardXp(ctx.doc, sheet.xp, ctx.now, 'harvest')
-  const restedXp = restedBefore - ctx.doc.progress.restedXp
+  const restedXp = restedBefore - restedLeft(progress)
   const xp = sheet.xp + restedXp
-  return { itemId: sheet.id, qty, quality, xp, restedXp, levelsGained, level: ctx.doc.progress.level }
+  return { itemId: sheet.id, qty, quality, xp, restedXp, levelsGained, level: progress.level }
 }
 
 /** Called after verifying ripeness and bag space. Both harvest and theft draw once, keeping the soil and water. */

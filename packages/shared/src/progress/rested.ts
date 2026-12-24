@@ -49,6 +49,11 @@ export function jarXp({ level, jar }: LevelProgress): number {
   return Math.round(jar.hours * RESTED_SHARE_PER_HOUR * levelSpan(level))
 }
 
+/** All the rested XP there is: the pool, and what still waits in the jar. */
+export function restedLeft(progress: LevelProgress): number {
+  return progress.restedXp + jarXp(progress)
+}
+
 /** The farmer is home: the jar empties into the pool, and the farm has told what it does. */
 export function openJar(progress: LevelProgress): void {
   if (progress.jar.hours === 0) return
