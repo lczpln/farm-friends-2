@@ -68,7 +68,7 @@ Layout rules (critic, apply to every village map and building):
 | Patricia | The animals' stall; her parents' house at night | Their daughter. Sells hens, cows and goats |
 | Dona Cida | Forge (bottom right) | The blacksmith: daughter who took over her father's forge; crafts tools to order |
 | Ana | Her house (climbing) | Tio Cedinho’s niece and the player’s cousin. She talks about fishing and her cats Pancho, Pantufa and Pandora. Her prize fish grows with each retelling. |
-| Tio Cedinho | Carpentry (bottom left) by day; his house (top) at night | Story, daily coffee, orders, and big repairs with a real-time timer |
+| Tio Cedinho | Carpentry (bottom left) by day; his house (top) at night | Tia Lurdinha's husband. Story, daily coffee, orders, and big repairs with a real-time timer. Chucro and hardworking, retired but never still; coffee by day, his own craft beer once the work is done |
 | Danilo | Not in the village | Collects the shipping box at midnight and delivers letters on the same round |
 
 ## 5. Buying and selling

@@ -115,10 +115,10 @@ interface ForecastDay {
 export function forecastForFarm(forecast: WeatherForecast | undefined, point: WorldPoint, biome: Biome) {
   const cell = cellAt(point)
   const day = cell && forecast?.tomorrow[cell.y * WORLD_COLS + cell.x]
-  if (!day) return 'Ainda tô de olho no céu. Pergunta de novo mais tarde, sô.'
-  if (day.frost && biome === 'serra') return 'Amanhã vai gear na sua fazenda, protege a horta.'
-  if (day.storm) return 'Amanhã tem tempestade na sua fazenda, amarra o que tiver solto!'
-  if (day.rain) return 'Amanhã chove na sua fazenda, tô sentindo no joelho.'
-  if (day.cloudy) return 'Amanhã vai nublar na sua fazenda, mas acho que não chove.'
-  return 'Amanhã é sol de rachar na sua fazenda.'
+  if (!day) return 'Ainda tô assuntando o céu. Toma um café e pergunta de novo, sô.'
+  if (day.frost && biome === 'serra') return 'Amanhã vai gear na sua fazenda. Protege a horta, que o frio vem bravo!'
+  if (day.storm) return 'Amanhã cai um toró na sua fazenda! Amarra até o chapéu, {sobrinho}!'
+  if (day.rain) return 'Amanhã chove na sua fazenda. O joelho avisou, e ele quase não erra.'
+  if (day.cloudy) return 'Amanhã nubla na sua fazenda, mas acho que não chove. Bom de carpir!'
+  return 'Amanhã é sol de rachar na sua fazenda. Rega cedo e bota chapéu, uai!'
 }

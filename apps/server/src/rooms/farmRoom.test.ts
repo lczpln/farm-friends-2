@@ -3072,6 +3072,14 @@ describe('village rooms', () => {
       const post = maps.village.spawns.get(npcSpawn('cedinho', 'posto'))!
       doc.location = { mapId: MAP_ID.village, x: post.x, y: post.y + 1 }
       const near = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      // His tale goes on from line to line; asking about the weather leaves it where it was.
+      const speech = inbox<NpcSaidReply>(near, VILLAGE_MSG.said)
+      near.send(VILLAGE_MSG.talk, { npc: 'cedinho' })
+      expect((await speech.next()).line).toBe(0)
+      near.send(VILLAGE_MSG.talk, { npc: 'cedinho', forecast: true })
+      expect((await speech.next()).prediction).toBeDefined()
+      near.send(VILLAGE_MSG.talk, { npc: 'cedinho' })
+      expect((await speech.next()).line).toBe(1)
       const answers = inbox<DecorationResultReply>(near, VILLAGE_MSG.decorationResult)
       near.send(VILLAGE_MSG.buyDecoration, { id: 'milho' })
       for (const qty of [0, -2, 1.5, '2', null]) near.send(VILLAGE_MSG.buyDecoration, { id, qty })

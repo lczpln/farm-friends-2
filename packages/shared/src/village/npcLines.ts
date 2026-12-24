@@ -1,11 +1,12 @@
 import { REPAIR_REFUSAL, type RepairRefusal } from '../repairs/repairs'
-import { LURDINHA_LINES } from './lurdinhaLines'
+import { CEDINHO } from './cedinhoLines'
+import { LURDINHA } from './lurdinhaLines'
 import { nextInTurn } from './nextInTurn'
 import type { VillageNpcId } from './villageNpcs'
 
 export const REPAIR_FINISH_LINES = [
-  'Pronto. Agora deixa eu voltar pra minha rede.',
-  'Ficou bom, né? Pode chamar o tio de novo, sô.',
+  'Prontinho! Balancei e não caiu. Pode usar sem medo, uai!',
+  'Serviço pronto! Agora sim: rede, botina no chão e uma gelada.',
 ] as const
 export const GREENHOUSE_UPGRADE_LINE = 'Por fora é igual, por dentro cabe mais. Segredo de carpinteiro.'
 
@@ -62,7 +63,7 @@ export const NPC_LINES: Readonly<Record<VillageNpcId, readonly string[]>> = {
     'A mãe me deu três chás pro espirro. Agora eu espirro hortelã!',
     'O pai me ofereceu um sítio também. Mas quem ia cuidar da bicharada?',
   ],
-  lurdinha: LURDINHA_LINES,
+  lurdinha: LURDINHA.lines,
   cida: [
     'Opa! A forja era do meu pai. Agora quem bate o ferro sou eu.',
     'Ferramenta boa é ferramenta bem temperada.',
@@ -70,17 +71,7 @@ export const NPC_LINES: Readonly<Record<VillageNpcId, readonly string[]>> = {
     'Bronze, prata, ouro... um dia eu forjo tudo isso pra você.',
   ],
   ana: ANA_LINES.map(([, text]) => text),
-  cedinho: [
-    'Ô, {sobrinho}! Chegou bem? Tá cuidando direitinho da terra?',
-    'Essa vila já foi animada demais da conta. Um dia volta a ser.',
-    'Passa aqui pra um cafezinho qualquer hora, uai.',
-    'O sino da capela tá quietinho faz tempo...',
-    'Telhado, cerca, galinheiro... ainda dou conta de tudo, sô.',
-    'Madeira boa tem cheiro, uai. Cheira só.',
-    'Precisando de obra na roça, é só me chamar.',
-    'A Lurdinha bota couve no meu feijão e acha que eu não vejo, uai.',
-    'Se a Lurdinha perguntar, {sobrinho}, eu comi a salada. Toda, viu?',
-  ],
+  cedinho: CEDINHO.lines,
 }
 
 /**
@@ -90,7 +81,7 @@ export const NPC_LINES: Readonly<Record<VillageNpcId, readonly string[]>> = {
 export const ORDER_NOTES: Readonly<Record<'lurdinha' | 'cida' | 'cedinho', readonly string[]>> = {
   lurdinha: ['Passo cedinho. Já jantou?'],
   cida: ['Passo cedo pra buscar.'],
-  cedinho: ['Passo cedo pra buscar.'],
+  cedinho: ['Passo cedo. Tem café?'],
 }
 
 /**
@@ -106,23 +97,23 @@ export const ORDER_LINES: Readonly<Record<'lurdinha' | 'cida' | 'cedinho', reado
 /**
  * Tio Cedinho at the carpentry (#273): a line when he takes a repair job (the room draws one), and one per refusal of
  * `orderRepair` (#271). `{sobrinho}` as above; `{n}` is the number the refusal is about (what is missing, the Nível).
- * Written for the owner's review: "Uma obra de cada vez!" is his (#242), the rest are defaults.
+ * "Uma obra de cada vez!" is Lucas's own (#242).
  */
 export const CARPENTRY_LINES: {
   readonly taken: readonly string[]
   readonly refusals: Readonly<Record<RepairRefusal, string>>
 } = {
   taken: [
-    'Sabia que você ia precisar de ajuda, {sobrinho}.',
-    'Dei o sítio pra descansar e olha eu aqui de novo, uai.',
+    'Deixa comigo, {sobrinho}. É só o tempo de acabar esse café.',
+    'Bora! Ficar parado me dá coceira, sô.',
     'Aposentado que nada. Cadê o martelo?',
   ],
   refusals: {
     [REPAIR_REFUSAL.blocked]: 'Abre espaço na ponta da bica pro tio esticar o cano!',
     [REPAIR_REFUSAL.busy]: 'Uma obra de cada vez!',
-    [REPAIR_REFUSAL.coins]: 'Falta dinheiro, {sobrinho}.',
-    [REPAIR_REFUSAL.wood]: 'Falta material: {n} de madeira.',
-    [REPAIR_REFUSAL.stone]: 'Falta material: {n} de pedra.',
+    [REPAIR_REFUSAL.coins]: 'Falta dinheiro, {sobrinho}. O tio é bom, mas prego custa!',
+    [REPAIR_REFUSAL.wood]: 'Falta material: {n} de madeira. Sem tábua eu só faço sombra, uai.',
+    [REPAIR_REFUSAL.stone]: 'Falta material: {n} de pedra. Sem pedra a parede cai, sô.',
     [REPAIR_REFUSAL.bars]: 'Falta material: {n} barras de cobre.',
     [REPAIR_REFUSAL.level]: 'Ainda não, {sobrinho}. Volta no Nível {n}.',
     [REPAIR_REFUSAL.soon]: 'Isso aí fica pra mais tarde, {sobrinho}.',

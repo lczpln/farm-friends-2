@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { REPAIRS_SOON } from '@ff2/shared'
+import { REPAIR_FINISH_LINES, REPAIRS_SOON } from '@ff2/shared'
 import { repairSealText, repairFinishLine } from './repairFinish'
 
 describe('Tio Cedinho’s repair finishes', () => {
@@ -24,8 +24,8 @@ describe('Tio Cedinho’s repair finishes', () => {
   })
   it('varies his joke except when the greenhouse gets bigger', () => {
     const job = { repair: 'estufa', level: 1 } as const
-    expect(repairFinishLine(job, () => 0)).toContain('rede.')
-    expect(repairFinishLine(job, () => 0.99)).toContain('de novo, sô.')
+    expect(repairFinishLine(job, () => 0)).toBe(REPAIR_FINISH_LINES[0])
+    expect(repairFinishLine(job, () => 0.99)).toBe(REPAIR_FINISH_LINES[1])
     for (const level of [2, 3]) expect(repairFinishLine({ ...job, level })).toContain('Segredo de carpinteiro.')
   })
 })
