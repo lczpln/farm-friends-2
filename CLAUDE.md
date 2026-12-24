@@ -427,6 +427,10 @@ it was drawn by the same artist as that house.
   selected cell and `BagPanel.beginExchange` holds it until `ui/kit/ShopExchange` finishes. A purchase sends coins
   from the balance to the cell, then the item to the Bolsa. A sale reverses that route. The sound, pulses and signed
   amount follow the payment. Reduced motion keeps the amount and sound.
+- Money (Lucas 2026-12-24): every réis that comes in or goes out shows the same signed amount under the balance. A trade
+  in a sheet uses `shopFeedback` (`playShopExchange`); anything else (garden, repairs, forge, donation, orders, Danilo)
+  calls `hud.showChange(±réis, afterMs)`, with coins flying from or to `hud.coinCentre()`, income timed to the first
+  coin's landing. It shows on the server's yes, even if the sheet closed meanwhile. Never a floating text of its own.
 - A tap on the Nível medal drops the menu (`ui/menu/GameMenu`, Lucas 2026-12-11) from it: the player's card (name,
   farm, Nível, XP), then a row each for Amigos, Ferramentas, Álbum de pesca, Wiki and Configurações: the sound (speaker on/off, Música/Ambiente/Efeitos/Voz volumes in 5 segments), the voice chat and "Sair da conta". Both sheets share
   `ui/kit/WoodSheet`. Sound settings (`state/SoundPrefs`, `audio/soundSettings`) are the one thing kept in the browser

@@ -30,6 +30,7 @@ import { FriendBook } from '../state/FriendBook'
 import type { PlayerStore } from '../state/PlayerStore'
 import { FriendsSheet } from './friends/FriendsSheet'
 import { CoinPill } from './hud/CoinPill'
+import { showBalanceChange } from './kit/ShopExchange'
 import { DayClock } from './hud/DayClock'
 import { TheftTag } from './hud/TheftTag'
 import { theftCounts, type TheftCounts } from './theft/theftCounts'
@@ -84,6 +85,7 @@ export class FarmHud {
   private readonly medal: LevelMedal
   private readonly energy: EnergyBar
   private readonly coins: CoinPill
+  private clearChange?: () => void
   /** How the next rise of the réis rolls: while paid coins fly in (set just before the pay shows). */
   private coinTiming: CountTiming | undefined
   private readonly clock: DayClock
@@ -334,6 +336,17 @@ export class FarmHud {
     this.scene.time.delayedCall(3500, () => {
       const current = this.store.doc.wallet.reis - unreadPayoutReis(this.store.doc)
       if (current === before) this.coins.show(before, before + reis)
+    })
+  }
+
+  /**
+   * Every réis that comes in or goes out says so here (Lucas 2026-12-24): the signed amount under the balance, as in
+   * the shops. `afterMs` waits for coins still flying in. A newer change takes the place of one still showing.
+   */
+  showChange(delta: number, afterMs = 0): void {
+    this.scene.time.delayedCall(afterMs, () => {
+      this.clearChange?.()
+      this.clearChange = showBalanceChange(this.scene, delta, this.coinCentre().x)
     })
   }
 

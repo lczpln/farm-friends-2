@@ -414,6 +414,14 @@ describe('the shop adapters', () => {
     reply(sale)
     expect(shopFeedback).toHaveBeenCalledExactlyOnceWith(parts, cell, sale.itemId, sale.reis, false)
   })
+  it('still says the amount when the sheet closed before the answer', async () => {
+    const real = await vi.importActual<{ shopFeedback: typeof shopFeedback }>('./shopFeedback')
+    const showChange = vi.fn()
+    const parts = { hud: { showChange } } as unknown as Parameters<typeof shopFeedback>[0]
+    real.shopFeedback(parts, undefined, 'melancia', 80, false)
+    real.shopFeedback(parts, undefined, 'melancia', 80, true)
+    expect(showChange.mock.calls).toEqual([[80], [-80]])
+  })
   it('waits for confirmation before flying a crate seed and caps the purchase at daily stock', () => {
     vi.mocked(shopFeedback).mockClear()
     const events = new SessionEvents(),

@@ -12,14 +12,18 @@ interface ExchangeParts {
   hud: FarmHud
 }
 
-/** Only after a successful reply. The cell is captured at submission, before a sold stack disappears. */
+/**
+ * Only after a successful reply. The cell is captured at submission, before a sold stack disappears; without one (the
+ * sheet closed meanwhile) only the amount shows.
+ */
 export function shopFeedback(
   { scene, audio, bag, hud }: ExchangeParts,
-  cell: BagPoint,
+  cell: BagPoint | undefined,
   itemId: string,
   total: number,
   buy: boolean,
 ) {
+  if (!cell) return hud.showChange(buy ? -total : total)
   const done = bag.beginExchange(cell)
   if (!buy && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     hud.rollNextRiseOver({ delayMs: SHOP_EXCHANGE.paidMs, durationMs: FEEL.countUpMs })

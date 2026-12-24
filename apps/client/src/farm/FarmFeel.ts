@@ -218,6 +218,7 @@ export class FarmFeel {
     const look = { ...DEFAULT_FLIGHT, delayMs: event.afterMs ?? 0 }
     const { firstMs, spreadMs } = FlyingIcons.landings(coins, look)
     hud.rollNextRiseOver({ delayMs: firstMs, durationMs: Math.max(spreadMs, FEEL.countUpMs) })
+    hud.showChange(reis, firstMs)
     flying.fly(
       COIN_ICON,
       event.from ?? this.parts.payoutFrom(),

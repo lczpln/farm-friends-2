@@ -21,7 +21,6 @@ import { buyDeal } from '../ui/bag/perkPrice'
 import { levelLock } from '../ui/bag/shopModel'
 import { formatReis } from '../ui/formatReis'
 import type { BagView } from '../ui/BagPanel'
-import { showShopPayment } from '../ui/kit/ShopExchange'
 import type { LurdinhaStallParts } from './LurdinhaStall'
 import type { NpcTalk } from './NpcTalk'
 
@@ -163,10 +162,11 @@ export class PatriciaShop {
   }
 
   private result({ doc, refusal, kind }: AnimalResultReply) {
-    const { bag, store, hud, scene, audio } = this.parts
+    const { bag, store, hud, audio } = this.parts
     this.pending = false
     Object.assign(store.doc, doc)
     store.changed()
+    if (!refusal) hud.showChange(-this.priceOf(kind))
     if (!bag.isShowing(this.view)) return
     if (refusal) {
       audio.play(SOUND.denied)
@@ -176,7 +176,6 @@ export class PatriciaShop {
       return
     }
     bag.close()
-    showShopPayment(scene, this.priceOf(kind), hud.coinCentre().x)
     hud.pulseCoin()
     audio.play(SOUND.buy)
     this.talk.say('patricia', ANIMAL_SOLD_LINE[kind])

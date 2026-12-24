@@ -31,7 +31,6 @@ import type { PlayerStore } from '../state/PlayerStore'
 import type { BagAction, BagLine, BagEntry, BagPanel, BagView } from '../ui/BagPanel'
 import type { Deal } from '../ui/bag/footerDeal'
 import { formatReis } from '../ui/formatReis'
-import { showShopPayment } from '../ui/kit/ShopExchange'
 import type { FlyingIcons, ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { Toast } from '../ui/kit/Toast'
 import { CidaSmelt } from './CidaSmelt'
@@ -164,7 +163,7 @@ export class CidaForge {
   }
 
   private onRecipe(reply: RecipeResultReply) {
-    const { store, bag, toast, audio, hud, scene, flying } = this.parts
+    const { store, bag, toast, audio, hud, flying } = this.parts
     Object.assign(store.doc, reply.doc)
     store.changed()
     this.busy = false
@@ -177,7 +176,7 @@ export class CidaForge {
     }
     const { reis, name } = MACHINES[reply.machine]
     const from = hud.coinCentre()
-    showShopPayment(scene, reis, from.x)
+    hud.showChange(-reis)
     hud.pulseCoin()
     const cell = this.lastCentre ?? bag.buttonCentre()
     const finish = () => {
@@ -325,7 +324,7 @@ export class CidaForge {
       if (reply.refusal === FORGE_REFUSAL.closed) bag.close()
       return
     }
-    showShopPayment(this.parts.scene, before?.reis ?? 0, this.parts.hud.coinCentre().x)
+    this.parts.hud.showChange(-(before?.reis ?? 0))
     this.parts.hud.pulseCoin()
     if (reply.kind === 'order') {
       this.payTheBoard(reply.tool, before, from)

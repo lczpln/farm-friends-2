@@ -17,23 +17,33 @@ function changeAlpha(elapsed: number, duration: number, buy: boolean): number {
   return Math.max(0, Math.min(1, elapsed / (buy ? 75 : 35), (duration - elapsed) / (buy ? 140 : 65)))
 }
 
-/** Repairs and tools have their own flights and sounds. Only show the confirmed cost here. */
-export function showShopPayment(scene: Phaser.Scene, cost: number, coinX: number): void {
-  if (cost <= 0) return
-  const change = CoinPill.change(scene, -cost, FLIGHT_DEPTH + 1, coinX)
+/**
+ * The signed amount under the balance, for money that moves outside a `playShopExchange` trade: whatever paid or
+ * earned it has its own flights and sounds. Returns how to take it away early. Call it through `FarmHud.showChange`.
+ */
+export function showBalanceChange(scene: Phaser.Scene, delta: number, coinX: number): () => void {
+  if (delta === 0) return () => {}
+  const change = CoinPill.change(scene, delta, FLIGHT_DEPTH + 1, coinX)
   if (reducedMotion()) {
-    scene.time.delayedCall(REDUCED_MS, () => change.destroy())
-    return
+    const timer = scene.time.delayedCall(REDUCED_MS, () => change.destroy())
+    return () => {
+      timer.remove()
+      change.destroy()
+    }
   }
   change.setAlpha(0)
   const clock = { ms: 0 }
-  scene.tweens.add({
+  const tween = scene.tweens.add({
     targets: clock,
     ms: PAYMENT_MS,
     duration: PAYMENT_MS,
-    onUpdate: () => change.setAlpha(changeAlpha(clock.ms, PAYMENT_MS, true)),
+    onUpdate: () => change.setAlpha(changeAlpha(clock.ms, PAYMENT_MS, delta < 0)),
     onComplete: () => change.destroy(),
   })
+  return () => {
+    tween.stop()
+    change.destroy()
+  }
 }
 
 export interface ShopExchangeOptions {

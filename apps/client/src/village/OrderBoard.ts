@@ -177,6 +177,7 @@ export class OrderBoard {
   ): void {
     const { hud, bag, audio, talk } = this.parts
     const { index, line, note } = delivered
+    hud.showChange(delivered.reis, timing.coinRoll.delayMs)
     this.paper.refresh(this.orders, this.have)
     let itemsIn = 0
     this.flying.fly(
