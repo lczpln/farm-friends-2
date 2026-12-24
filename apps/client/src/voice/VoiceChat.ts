@@ -38,16 +38,18 @@ export interface VoiceChatParts {
   mic: (onChange: (track: MediaStreamTrack | null) => void) => Microphone
   connection: () => RTCPeerConnection
   speaker: (track: MediaStreamTrack) => VoiceSpeaker
+  /** Whether the player left voice on, kept on this device. */
+  kept: { on: boolean }
 }
 
 /**
- * Proximity voice for the whole game (#661): off at every login, turned on by the player's own tap and kept on from map
- * to map until turned off or the page closes; nothing about it is saved here. It connects to whoever the server pairs
- * in the room on screen. The microphone starts muted and closes on every map change, dropped connection or when the
- * game goes to the background; it never opens by itself.
+ * Proximity voice for the whole game (#661): on from the start, so a player hears who is near without a microphone
+ * (#696), until turned off in the menu, which this device remembers. It connects to whoever the server pairs in the
+ * room on screen. The microphone starts muted and closes on every map change, dropped connection or when the game goes
+ * to the background; it never opens by itself and is never saved.
  */
 export class VoiceChat {
-  private on = false
+  private on: boolean
   private room: VoiceRoom | undefined
   private stopRoom: (() => void)[] = []
   private readonly companions = new Map<string, Companion>()
@@ -61,6 +63,7 @@ export class VoiceChat {
   onFailed: ((sessionId: string) => void) | undefined
 
   constructor(private readonly parts: VoiceChatParts) {
+    this.on = parts.kept.on
     this.mic = parts.mic((track) => {
       this.track = track
       for (const { peer } of this.companions.values()) peer.say(track)
@@ -80,6 +83,14 @@ export class VoiceChat {
       mic: (onChange) => new Microphone(channel, onChange),
       connection: () => new RTCPeerConnection({ iceServers: VOICE_ICE_SERVERS }),
       speaker: (track) => new VoiceSpeaker(context, track, out),
+      kept: {
+        get on() {
+          return prefs.settings.voiceOn
+        },
+        set on(voiceOn) {
+          prefs.set({ ...prefs.settings, voiceOn })
+        },
+      },
     })
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') voice.closeMic()
@@ -114,6 +125,7 @@ export class VoiceChat {
   setOn(on: boolean): void {
     if (on === this.on) return
     this.on = on
+    this.parts.kept.on = on
     if (!on) {
       this.mic.close()
       this.partAll()
@@ -122,7 +134,7 @@ export class VoiceChat {
     this.changed()
   }
 
-  /** The player's tap on the microphone: also turns voice on once the browser lets it record. */
+  /** The player's tap on the microphone: also turns voice back on, once the browser lets it record. */
   async openMic(): Promise<MicOutcome> {
     const outcome = await this.mic.open()
     if (outcome !== 'open') return outcome
