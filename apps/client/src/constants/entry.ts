@@ -26,6 +26,11 @@ export const RECEIPT_FONT_INFO_KEY = 'fonte_recibo_info'
 /** The same capitals in cream, painted on wood: the "Fechado" plank on a villager's door. */
 export const PLAQUE_FONT_KEY = 'fonte_placa'
 export const PLAQUE_FONT_INFO_KEY = 'fonte_placa_info'
+/** The school hand on the deed (#710): the farm's name in the big one, a signature or a long name in the small one. */
+export const DEED_NAME_FONT_KEY = 'fonte_escritura'
+export const DEED_NAME_FONT_INFO_KEY = 'fonte_escritura_info'
+export const SIGNATURE_FONT_KEY = 'fonte_assinatura'
+export const SIGNATURE_FONT_INFO_KEY = 'fonte_assinatura_info'
 export const ICONS_KEY = 'icones'
 export const ICONS_INFO_KEY = 'icones_info'
 
@@ -70,12 +75,6 @@ export const LAYOUT = {
   stageAboveDialog: atDensity(6),
   dialogFromBottom: atDensity(6),
   dialogPadding: atDensity(7),
-  deedTitleTop: atDensity(10),
-  deedFieldTop: atDensity(56),
-  /** The "Nome do sítio:" line's top, above the field's middle. */
-  deedLabelAbove: atDensity(24),
-  deedLabelLeft: atDensity(10),
-  deedMessageTop: atDensity(72),
   cardPictureInset: atDensity(6),
   cardTextGap: atDensity(6),
   /** Inside the biome note: the text's distance from the paper's edges. */
@@ -231,8 +230,137 @@ export const BIOME_DRAW = {
   nameAfterMs: 120,
   noteAfterMs: 350,
   uncleAfterMs: 1000,
-  /** The name and the note come up by this much as they show. */
-  arrive: { rise: atDensity(4), ms: 160 },
+} as const
+
+/**
+ * The menu's wood and paper as the farm creation's sheets use it (EntrySheet): the deed and the biome's reveal are the
+ * same sheet, with the trail's sign for a title.
+ */
+export const ENTRY_SHEET = {
+  width: atDensity(162),
+  border: atDensity(3),
+  padding: atDensity(6),
+  corner: atDensity(8),
+  sign: {
+    minWidth: atDensity(104),
+    height: atDensity(24),
+    corner: atDensity(6),
+    nameInset: atDensity(12),
+    /** Keeps a "p" off the sign's lower line. */
+    nameLift: atDensity(2),
+  },
+  unrollMs: 260,
+  unrollOvershoot: 1.1,
+} as const
+
+/**
+ * The sheet the biome is revealed on (RevealSheet). The sign hangs `signGap` under the picture, so its ornaments stand
+ * on plain paper and never mix with what the picture shows.
+ */
+export const REVEAL_SHEET = {
+  /** The dark line round the picture. */
+  rim: atDensity(1),
+  signGap: atDensity(16),
+  signPopFrom: 0.7,
+  signPopMs: 220,
+  textGap: atDensity(4),
+  textInset: atDensity(2),
+  lineGap: atDensity(4),
+  textMs: 160,
+  /** Of the free room over the speech box, how much stays above the sheet: low enough to cover who stands behind it. */
+  topShare: 0.65,
+} as const
+
+/**
+ * The deed (DeedSheet): a document on the same sheet, inside a double ink line. The name is typed in the slot and, once
+ * the server took it, a quill writes it on the line and the wax seal closes the deed.
+ */
+export const DEED_SHEET = {
+  ink: 0x6d3027,
+  /** The ink frame, from the paper's edge: a thick line, then a thin one `gap` further in. */
+  frame: { inset: atDensity(3), gap: atDensity(2), thick: atDensity(1), thin: atDensity(1) / 2, alpha: 0.5 },
+  /** From the sheet's top edge to the sign's. */
+  signTop: atDensity(11),
+  textGap: atDensity(6),
+  textInset: atDensity(10),
+  /** The slot's middle under the text's last line. */
+  nameBelowText: atDensity(17),
+  /** The line the name is written on: this far inside the sheet's edges and under the slot's middle. */
+  line: { inset: atDensity(13), below: atDensity(9), alpha: 0.7 },
+  messageBelow: atDensity(12),
+  /** Under the name: Tio Cedinho's signature on the left, the seal's place on the right. */
+  footBelowName: atDensity(42),
+  signature: { x: -atDensity(32), lineWidth: atDensity(68), /** The letters' tails under the line. */ drop: 9 },
+  /** The seal's middle; until it falls its place is a faint mark on the paper. */
+  sealAt: { x: atDensity(44), y: -atDensity(5), markAlpha: 0.16 },
+  /** From the foot's line to the sheet's bottom edge. */
+  bottom: atDensity(25),
+  /** It comes in rising this far. */
+  rise: atDensity(8),
+  inMs: 200,
+} as const
+
+/** The wax of the deed's seal, light to dark (art/pieces/lacre). */
+export const WAX_COLOURS = [0xe06e57, 0xcb5443, 0x9f1b0f] as const
+
+/** The quill writing the name on the deed, then the seal: about three seconds; a tap hurries the writing. */
+export const DEED_SIGNING = {
+  /** The quill's icon, and the texture its ink is painted into. */
+  quillIcon: 'pena',
+  inkKey: 'escritura-nome',
+  slotFadeMs: 140,
+  quillInMs: 260,
+  quillFrom: { x: atDensity(40), y: atDensity(36) },
+  /** The quill's point in its picture (shares of it). */
+  quillPoint: { x: 0.08, y: 0.93 },
+  /** Writing: so long per letter, a whole name never shorter or longer than this. */
+  letterMs: 62,
+  shortestMs: 700,
+  longestMs: 1500,
+  /** The scratch is heard once every so long. */
+  scratchEveryMs: 95,
+  quillOutMs: 200,
+  /** The wax drops, the hand stamp winds up, slams, stays pressed a moment and comes off (Lucas 2026-12-24). */
+  seal: {
+    afterMs: 80,
+    /** Reduced motion: the seal only fades in. */
+    fadeMs: 160,
+    wax: { fromScale: 0.2, ms: 170, restMs: 60 },
+    /** `footY`: the middle of the stamp's face in its picture (share of the height), what lands on the wax. */
+    stamp: {
+      footY: 0.92,
+      /** It lands this far under the wax's middle: its face is seen from the side, the seal from above. */
+      landBelow: atDensity(3),
+      from: { x: atDensity(8), y: -atDensity(22) },
+      /** Held up, nearer to the eye. */
+      scale: 1.4,
+      angle: 16,
+      windUp: { y: atDensity(9), ms: 240, fadeMs: 70 },
+      slamMs: 85,
+    },
+    blow: {
+      squash: { x: 1.14, y: 0.84, ms: 55 },
+      jolt: { px: atDensity(5), halfSwings: 3, ms: 260 },
+      shake: { ms: 140, intensity: 0.004 },
+      buzzMs: 30,
+    },
+    /** Drops from the seal's edge out to `reach` further, `flat` as high as wide. */
+    spatter: {
+      drops: 18,
+      from: atDensity(9),
+      reach: atDensity(16),
+      flat: 0.8,
+      size: [6, 3, 4, 3, 2],
+      flyMs: 210,
+      fadeAfterMs: 520,
+      fadeMs: 260,
+    },
+    lift: { pressedMs: 260, to: { x: atDensity(8), y: -atDensity(34) }, angle: 10, ms: 230 },
+  },
+  /** The sealed deed stays to be looked at. */
+  holdMs: 1200,
+  /** How much faster the writing (or the last look) goes after a tap; the seal always falls at its own pace. */
+  hurry: 4,
 } as const
 
 /**
@@ -374,8 +502,10 @@ export const ENTRY_TEXT = {
   start: 'Começar',
   saving: 'Salvando...',
   saveFailed: 'Não deu para salvar. Tente de novo.',
-  deedTitle: 'Escritura do Sítio',
-  deedLabel: 'Nome do sítio:',
+  deedTitle: 'Escritura',
+  /** What the deed says, over the name's line: "que" right after "terra", so the name is never taken for the niece's. */
+  deedText: 'Eu, Tio Cedinho, passo {pro sobrinho} esta terra, que vai se chamar:',
+  deedSigner: 'Tio Cedinho',
   deedPlaceholder: 'Sítio ...',
   characterNamePlaceholder: 'Seu nome',
   /** "Próximo" pressed with no name at all. */
@@ -406,6 +536,8 @@ export const UNCLE_LINES: readonly string[] = [
 ]
 export const UNCLE_BEFORE_DRAW = 'Agora vamos ver que chão te coube...'
 export const NEPHEW_WORD: Record<CharacterBody, string> = { homem: 'sobrinho', mulher: 'sobrinha' }
+/** The same on the deed. */
+export const TO_NEPHEW: Record<CharacterBody, string> = { homem: 'pro meu sobrinho', mulher: 'pra minha sobrinha' }
 
 /** Character creation: the rows of the options panel, in order. */
 export type CharacterOption = 'corpo' | 'pele' | 'corte' | 'blusa' | 'parte-baixo' | WearSlot

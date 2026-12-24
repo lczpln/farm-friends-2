@@ -3,7 +3,7 @@ import type Phaser from 'phaser'
 import { BIOME_BURST, BIOME_TINT, BURST_LEAF, CARD_GLOW, ENTRY_DEPTH } from '../../constants/entry'
 import { LOOP_FOREVER } from '../../entities/asepriteSheet'
 import { ditherLevel } from '../../ui/levelUp/rayMath'
-import { burstFrom, drawLeaf, leafCell } from './biomeLandingArt'
+import { burstFrom, drawLeaf, leafCell, type CardBox } from './biomeLandingArt'
 
 /** Between the veil and the card: what comes out from behind it. */
 const BEHIND_CARD = ENTRY_DEPTH.overlay - 0.5
@@ -11,7 +11,7 @@ const BYTE = 255
 const CHANNELS = 4
 
 /** The light round the card's frame as the drawn biome lands (#710): dithered steps in art px, brightest at the wood. */
-export function glowRound(scene: Phaser.Scene, card: Phaser.GameObjects.Image, biome: Biome): Phaser.GameObjects.Image {
+export function glowRound(scene: Phaser.Scene, card: CardBox, biome: Biome): Phaser.GameObjects.Image {
   const { key, reach, levels, maxAlpha, fadeMs } = CARD_GLOW
   const width = Math.ceil(card.width / ART_DENSITY) + reach * 2
   const height = Math.ceil(card.height / ART_DENSITY) + reach * 2
@@ -40,7 +40,7 @@ export function glowRound(scene: Phaser.Scene, card: Phaser.GameObjects.Image, b
 }
 
 /** Leaves in the drawn biome's colour thrown out from behind the card (#710): they fan out, tumbling, sink and fade. */
-export function burstLeaves(scene: Phaser.Scene, card: Phaser.GameObjects.Image, biome: Biome): void {
+export function burstLeaves(scene: Phaser.Scene, card: CardBox, biome: Biome): void {
   const strips = BURST_LEAF.lengths.map((length) => leafStrip(scene, length))
   const { riseShare, fadeMs } = BIOME_BURST
   burstFrom(card, Math.random).forEach(({ from, to, fall, delayMs, flyMs }, i) => {

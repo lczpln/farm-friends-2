@@ -1,0 +1,23 @@
+{
+ "id": "ui-cera",
+ "label": "Entrada: cera derretida",
+ "mode": "screen",
+ "size": [
+  64,
+  64
+ ],
+ "layers": [
+  "peca"
+ ],
+ "items": [
+  {
+   "piece": "cera-derretida",
+   "at": [
+    32,
+    32
+   ],
+   "anchor": "center",
+   "layer": "peca"
+  }
+ ]
+}

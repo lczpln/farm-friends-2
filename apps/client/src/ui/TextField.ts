@@ -43,6 +43,8 @@ export class TextField {
   private readonly listeners: ((value: string) => void)[] = []
   /** The text the listeners last heard of; checked every frame, so every way the text changes is caught. */
   private heard = ''
+  /** How many letters at the start are left out so what is being typed stays inside the slot. */
+  private hidden = 0
   /** Destroyed during a frame: the frame's last update call must not touch the destroyed parts. */
   private destroyed = false
 
@@ -194,13 +196,30 @@ export class TextField {
   private update(): void {
     if (this.destroyed) return
     if (this.input.value !== this.heard) {
+      this.hidden = this.overflow(this.input.value)
       this.heard = this.input.value
       for (const listener of this.listeners) listener(this.heard)
     }
     const focused = document.activeElement === this.input
     const blinkOn = Math.floor(this.scene.time.now / TIMING.promptBlinkMs) % 2 === 0
-    const text = this.input.value + (focused && blinkOn ? CARET : '')
+    const text = this.shownValue() + (focused && blinkOn ? CARET : '')
     if (this.shown.text !== text) this.shown.setText(text)
     this.placeholder.setVisible(this.input.value.length === 0 && !focused)
+  }
+
+  private shownValue(): string {
+    return [...this.input.value].slice(this.hidden).join('')
+  }
+
+  /** How many of the text's first letters do not fit the slot along with the rest and the caret. */
+  private overflow(value: string): number {
+    const letters = [...value]
+    const iconRoom = this.icon ? ICON_INSET * 2 - TEXT_INSET : 0
+    const room = this.slot.width - TEXT_INSET * 2 - iconRoom
+    const before = this.shown.text
+    let hidden = 0
+    while (hidden < letters.length && this.shown.setText(letters.slice(hidden).join('') + CARET).width > room) hidden++
+    this.shown.setText(before)
+    return hidden
   }
 }

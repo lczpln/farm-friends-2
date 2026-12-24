@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import type { CharacterLook } from '@ff2/shared'
+import { atDensity, type CharacterLook } from '@ff2/shared'
 import type { FarmSummary, PlayerProfile } from '../../account/AccountGateway'
 import type { StartupProgress } from '../../ui/LoadingScreen'
 import type { EntryStep } from '../../account/entryRoute'
@@ -73,6 +73,9 @@ export function addLogo(scene: Phaser.Scene): Phaser.GameObjects.Image {
   return logo.setPosition(Math.round(scene.scale.width / 2), LAYOUT.logoTop)
 }
 
+/** The veil goes past the screen, so a shaking camera never uncovers its edge. */
+const VEIL_SPILL = atDensity(8)
+
 /** A black veil over the backdrop, so a panel in front of it stands out. */
 export function addVeil(
   scene: Phaser.Scene,
@@ -80,7 +83,14 @@ export function addVeil(
   depth: number = ENTRY_DEPTH.overlay - 1,
 ): Phaser.GameObjects.Rectangle {
   return scene.add
-    .rectangle(0, 0, scene.scale.width, scene.scale.height, COLOUR.fadeBlack, alpha)
+    .rectangle(
+      -VEIL_SPILL,
+      -VEIL_SPILL,
+      scene.scale.width + VEIL_SPILL * 2,
+      scene.scale.height + VEIL_SPILL * 2,
+      COLOUR.fadeBlack,
+      alpha,
+    )
     .setOrigin(0, 0)
     .setDepth(depth)
 }
@@ -110,12 +120,13 @@ export function addLowerVeil(
 /**
  * Restarts the scene with its state when the game changes size, so the layout is computed again. Phaser also sends
  * RESIZE when the canvas only moves on the page (a click on a text field can scroll it a pixel): that keeps the layout,
- * and restarting would flash the screen and drop the field's focus.
+ * and restarting would flash the screen and drop the field's focus. Nor does it while `busy` (a short show that ends in
+ * a new layout by itself).
  */
-export function relayoutOnResize(scene: Phaser.Scene, state: () => object): void {
+export function relayoutOnResize(scene: Phaser.Scene, state: () => object, busy: () => boolean = () => false): void {
   const laidOutFor = { width: scene.scale.width, height: scene.scale.height }
   const restart = () => {
-    if (scene.scale.width === laidOutFor.width && scene.scale.height === laidOutFor.height) return
+    if (busy() || (scene.scale.width === laidOutFor.width && scene.scale.height === laidOutFor.height)) return
     scene.scene.restart(state())
   }
   scene.scale.on(Phaser.Scale.Events.RESIZE, restart)
