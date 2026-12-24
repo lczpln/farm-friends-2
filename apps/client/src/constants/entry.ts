@@ -49,6 +49,12 @@ export const LAYOUT = {
   buttonGap: atDensity(6),
   /** Login: the buttons sit this far up from the bottom. */
   loginButtonsFromBottom: atDensity(40),
+  /** The Google button alone (every real player's login) goes lower. */
+  loginButtonAloneFromBottom: atDensity(24),
+  /** The top row, in the upright opening picture, of the flower box and hay the button must stand clear of. */
+  loginPropsTop: atDensity(363),
+  /** Between the notice's paper and the button under it. */
+  loginNoticeGap: atDensity(3),
   /** Character creation. */
   bannerTop: atDensity(8),
   /**
