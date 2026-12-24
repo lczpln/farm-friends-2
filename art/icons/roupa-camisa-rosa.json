@@ -1,0 +1,52 @@
+{
+ "id": "roupa-camisa-rosa",
+ "label": "Camisa rosa",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@rabanete+3",
+   "B": "@rabanete-2",
+   "C": "@rabanete+2",
+   "D": "@rabanete+1",
+   "E": "@rabanete"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   ".........AAAABBBBBBAAA..........",
+   ".......AACCAABBBBBBAACAAA.......",
+   "......ACCCCCABBBBBBACCCCDA......",
+   ".....ACCCCCCCAABBAACCCCCCDA.....",
+   "....ACCCCCCCCCAAAACCCCCCCCDA....",
+   "....ACCCECCCCCCCCCCCCCCECCDE....",
+   "...ACCCCEACCCCCCCCCCCCCECCCDA...",
+   "...ACCCCEACCCCCCCCCCCCCECCCDE...",
+   "...ACCCCEACCCCCCCCCCCCCECCCDE...",
+   "..ACCCCCEACCCCCCCCCCCCCECCCCDA..",
+   "..ACCCCCEACCCCCCCCCCCCCECCCCDE..",
+   "..EDDDDCEACCCCCCCCCCCCCECEEEEE..",
+   "...EECCEECCCCCCCCCCCCCCEECCEE...",
+   ".....EE.ADCCCCCCCCCCCCDE.EE.....",
+   "........ACDCCCCCCCCCCDDE........",
+   "........ACCDCCCCCCCCDCDE........",
+   "........ACCCCCCCCCCCCCDE........",
+   "........ACCCCCCCCCCCCCDE........",
+   "........ACCCCCCCCCCCCCDE........",
+   "........ACCCCCCCCCCCCCDE........",
+   "........ACCCCCCCCCCCDCDE........",
+   "........ACCDCCCCCCCCDCDE........",
+   "........ACCDCCCCCCCDCCDE........",
+   "........DDDDDDDDDDDDDDDD........",
+   "........EEEEEEEEEEEEEEEE........",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

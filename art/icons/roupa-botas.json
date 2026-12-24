@@ -1,0 +1,134 @@
+{
+ "id": "roupa-botas",
+ "label": "Botas",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@madeira-escura+1",
+   "B": "@madeira-escura-2",
+   "C": "@madeira-escura",
+   "D": "@madeira-escura-1",
+   "E": "@madeira-escura+2",
+   "F": "@telhado-1",
+   "G": "@telhado-3"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..............AAAAAAAA..........",
+   "..............AAAAAAAA..........",
+   "..............BBBBBBBB..........",
+   "....AAAAAAAA..ACCCCCDB..........",
+   "....AAAAAAAA..ACCCCCDB..........",
+   "....BBBBBBBB..ACCCCCDB..........",
+   "....ACCCCCDB..ACCCCCDB..........",
+   "....ACCCCCDB..ACCCCCDB..........",
+   "....ACCCCCDB..ACCCCCDB..........",
+   "....ACCCCCDB..ACCCCCDB..........",
+   "....ACCCCCDB..ACDDDCDB..........",
+   "....ACCCCCDB..ACCCCCDB..........",
+   "....ACCCCCDB..ACCCCCCDA.........",
+   "....ACDDDCDB..ACCCBBBBCAA.......",
+   "....ACCCCCDB..ACCCCCCCCEEA......",
+   "....ACCCCCCDA.ACCCCCCCCECDA.....",
+   "....ACCCBBBBCAACCCCCCCCCCDB.....",
+   "....ACCCCCCCCEEACCCCCCCCCDB.....",
+   "....ACCCCCCCCECDABBBBBBBBBB.....",
+   "....ACCCCCCCCCCDBFFFFFFFFFFF....",
+   "....ACCCCCCCCCCDBG..GGGGGGGG....",
+   "....BBBBBBBBBBBBB...............",
+   "....FFFFFFFFFFFFFF..............",
+   "....GGGG..GGGGGGGG..............",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ },
+ "variants": {
+  "laranja": {
+   "label": "Botas laranja",
+   "swap": {
+    "madeira-escura": "laranja"
+   }
+  },
+  "amarelo": {
+   "label": "Botas amarelo",
+   "swap": {
+    "madeira-escura": "milho"
+   }
+  },
+  "creme": {
+   "label": "Botas creme",
+   "swap": {
+    "madeira-escura": "algodao"
+   }
+  },
+  "lilas": {
+   "label": "Botas lilas",
+   "swap": {
+    "madeira-escura": "flor"
+   }
+  },
+  "roxo": {
+   "label": "Botas roxo",
+   "swap": {
+    "madeira-escura": "uva"
+   }
+  },
+  "azul": {
+   "label": "Botas azul",
+   "swap": {
+    "madeira-escura": "ardosia"
+   }
+  },
+  "jeans": {
+   "label": "Botas jeans",
+   "swap": {
+    "madeira-escura": "agua"
+   }
+  },
+  "verde": {
+   "label": "Botas verde",
+   "swap": {
+    "madeira-escura": "hera"
+   }
+  },
+  "verde-escuro": {
+   "label": "Botas verde-escuro",
+   "swap": {
+    "madeira-escura": "pinho"
+   }
+  },
+  "caqui": {
+   "label": "Botas caqui",
+   "swap": {
+    "madeira-escura": "capacho"
+   }
+  },
+  "couro": {
+   "label": "Botas couro",
+   "swap": {
+    "madeira-escura": "madeira"
+   }
+  },
+  "preto": {
+   "label": "Botas preto",
+   "swap": {
+    "madeira-escura": "rocha-funda"
+   }
+  },
+  "vermelho": {
+   "label": "Botas vermelho",
+   "swap": {
+    "madeira-escura": "fruta"
+   }
+  }
+ }
+}

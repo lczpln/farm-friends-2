@@ -1,0 +1,54 @@
+{
+ "id": "roupa-botas-rosa",
+ "label": "Botas rosa",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@rabanete+3",
+   "B": "@rabanete",
+   "C": "@rabanete+2",
+   "D": "@rabanete+1",
+   "E": "@rabanete+4",
+   "F": "@telhado-1",
+   "G": "@telhado-3"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..............AAAAAAAA..........",
+   "..............AAAAAAAA..........",
+   "..............BBBBBBBB..........",
+   "....AAAAAAAA..ACCCCCDB..........",
+   "....AAAAAAAA..ACCCCCDB..........",
+   "....BBBBBBBB..ACCCCCDB..........",
+   "....ACCCCCDB..ACCCCCDB..........",
+   "....ACCCCCDB..ACCCCCDB..........",
+   "....ACCCCCDB..ACCCCCDB..........",
+   "....ACCCCCDB..ACCCCCDB..........",
+   "....ACCCCCDB..ACDDDCDB..........",
+   "....ACCCCCDB..ACCCCCDB..........",
+   "....ACCCCCDB..ACCCCCCDA.........",
+   "....ACDDDCDB..ACCCBBBBCAA.......",
+   "....ACCCCCDB..ACCCCCCCCEEA......",
+   "....ACCCCCCDA.ACCCCCCCCECDA.....",
+   "....ACCCBBBBCAACCCCCCCCCCDB.....",
+   "....ACCCCCCCCEEACCCCCCCCCDB.....",
+   "....ACCCCCCCCECDABBBBBBBBBB.....",
+   "....ACCCCCCCCCCDBFFFFFFFFFFF....",
+   "....ACCCCCCCCCCDBG..GGGGGGGG....",
+   "....BBBBBBBBBBBBB...............",
+   "....FFFFFFFFFFFFFF..............",
+   "....GGGG..GGGGGGGG..............",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "id": "roupa-camisa-listrada-rosa",
+ "label": "Camisa listrada rosa",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@rabanete+3",
+   "B": "@rabanete-2",
+   "C": "@rabanete+2",
+   "D": "@algodao+2",
+   "E": "@algodao",
+   "F": "@algodao-1",
+   "G": "@rabanete",
+   "H": "@rabanete+1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   ".........AAAABBBBBBAAA..........",
+   ".......AACCAABBBBBBAACAAA.......",
+   "......DDDDDDABBBBBBADDDDED......",
+   ".....DDDDDDDDAABBAADDDDDDED.....",
+   "....DDDDDDDDDDAAAADDDDDDDDED....",
+   "....DDDDFDDDDDDDDDDDDDDFDDEF....",
+   "...ACCCCGACCCCCCCCCCCCCGCCCHA...",
+   "...ACCCCGACCCCCCCCCCCCCGCCCHG...",
+   "...ACCCCGACCCCCCCCCCCCCGCCCHG...",
+   "..ACCCCCGACCCCCCCCCCCCCGCCCCHA..",
+   "..DDDDDDFDDDDDDDDDDDDDDFDDDDEF..",
+   "..FEEEEDFDDDDDDDDDDDDDDFDFFFFF..",
+   "...FFDDFFDDDDDDDDDDDDDDFFDDFF...",
+   ".....FF.DEDDDDDDDDDDDDEF.FF.....",
+   "........ACHCCCCCCCCCCHHG........",
+   "........ACCHCCCCCCCCHCHG........",
+   "........ACCCCCCCCCCCCCHG........",
+   "........ACCCCCCCCCCCCCHG........",
+   "........DDDDDDDDDDDDDDEF........",
+   "........DDDDDDDDDDDDDDEF........",
+   "........DDDDDDDDDDDDEDEF........",
+   "........DDDEDDDDDDDDEDEF........",
+   "........ACCHCCCCCCCHCCHG........",
+   "........HHHHHHHHHHHHHHHH........",
+   "........GGGGGGGGGGGGGGGG........",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

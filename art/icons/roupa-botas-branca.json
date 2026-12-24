@@ -1,0 +1,54 @@
+{
+ "id": "roupa-botas-branca",
+ "label": "Botas branca",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@algodao+3",
+   "B": "@algodao-1",
+   "C": "@algodao+2",
+   "D": "@algodao",
+   "E": "@algodao+4",
+   "F": "@telhado-1",
+   "G": "@telhado-3"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..............AAAAAAAA..........",
+   "..............AAAAAAAA..........",
+   "..............BBBBBBBB..........",
+   "....AAAAAAAA..ACCCCCDB..........",
+   "....AAAAAAAA..ACCCCCDB..........",
+   "....BBBBBBBB..ACCCCCDB..........",
+   "....ACCCCCDB..ACCCCCDB..........",
+   "....ACCCCCDB..ACCCCCDB..........",
+   "....ACCCCCDB..ACCCCCDB..........",
+   "....ACCCCCDB..ACCCCCDB..........",
+   "....ACCCCCDB..ACDDDCDB..........",
+   "....ACCCCCDB..ACCCCCDB..........",
+   "....ACCCCCDB..ACCCCCCDA.........",
+   "....ACDDDCDB..ACCCBBBBCAA.......",
+   "....ACCCCCDB..ACCCCCCCCEEA......",
+   "....ACCCCCCDA.ACCCCCCCCECDA.....",
+   "....ACCCBBBBCAACCCCCCCCCCDB.....",
+   "....ACCCCCCCCEEACCCCCCCCCDB.....",
+   "....ACCCCCCCCECDABBBBBBBBBB.....",
+   "....ACCCCCCCCCCDBFFFFFFFFFFF....",
+   "....ACCCCCCCCCCDBG..GGGGGGGG....",
+   "....BBBBBBBBBBBBB...............",
+   "....FFFFFFFFFFFFFF..............",
+   "....GGGG..GGGGGGGG..............",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

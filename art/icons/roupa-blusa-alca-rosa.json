@@ -1,0 +1,51 @@
+{
+ "id": "roupa-blusa-alca-rosa",
+ "label": "Blusa de alça rosa",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@rabanete+3",
+   "B": "@rabanete",
+   "C": "@rabanete+1",
+   "D": "@rabanete+2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "..........AA........AA..........",
+   "..........AB........AB..........",
+   "..........AB........AB..........",
+   "..........ACA......ACB..........",
+   "..........ACA......ACB..........",
+   "..........ACA......ACB..........",
+   ".........ADDAA....AADCA.........",
+   "........ADDDDAA..AADDDCA........",
+   ".......ADDDDDDAAAADDDDDCA.......",
+   ".......ADDDDDDDAADDDDDDCB.......",
+   ".......BDDDDDDDDDDDDDDDCB.......",
+   "........ADDDDDDDDDDDDDCB........",
+   "........ADDDDDDDDDDDDDCB........",
+   "........ADDDDDDDDDDDDDCB........",
+   "........BCDDDDDDDDDDDCC.........",
+   ".........ACCDDDDDDDDCCB.........",
+   ".........ADDDDDDDDDDDCB.........",
+   ".........ADDDDDDDDDDDCB.........",
+   "........ADDDDDDDDDDDDDCA........",
+   "........ADDDDDDDDDDDCDCB........",
+   "........ADDCDDDDDDDDDCCB........",
+   "........ADCDDDDCDDDDDCCB........",
+   ".......ADDCDDDDCDDDDDCCB........",
+   ".......CCCCCCCCCCCCCCCCCC.......",
+   ".......BBBBBBBBBBBBBBBBBB.......",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

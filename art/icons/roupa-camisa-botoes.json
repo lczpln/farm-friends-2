@@ -1,0 +1,135 @@
+{
+ "id": "roupa-camisa-botoes",
+ "label": "Camisa de botões",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@fruta+1",
+   "B": "@fruta-4",
+   "C": "@fruta",
+   "D": "@fruta-1",
+   "E": "@fruta-3",
+   "F": "@fruta-2",
+   "G": "@algodao+2",
+   "H": "@algodao-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   ".........AAAABBBBBBAAA..........",
+   ".......AACAAABBBBBBAAAAAA.......",
+   "......ACCCAAAABBBBAAAACCDA......",
+   ".....ACCCCEAAAABBAAAAECCCDA.....",
+   "....ACCCCCCEAAAAAAAAECCCCCDA....",
+   "....ACCCFCCCEEECCEEECCCFCCDF....",
+   "...ACCCCFACCCCDCCFCCCCCFCCCDA...",
+   "...ACCCCFACCCCDCCFCCCCCFCCCDF...",
+   "...ACCCCFACCCCDGGFCCCCCFCCCDF...",
+   "..ACCCCCFACCCCDHHFCCCCCFCCCCDA..",
+   "..ACCCCCFACCCCDCCFCCCCCFCCCCDF..",
+   "..FDDDDCFACCCCDCCFCCCCCFCFFFFF..",
+   "...FFCCFFCCCCCDCCFCCCCCFFCCFF...",
+   ".....FF.ADCCCCDGGFCCCCDF.FF.....",
+   "........ACDCCCDHHFCCCDDF........",
+   "........ACCDCCDCCFCCDCDF........",
+   "........ACCCCCDCCFCCCCDF........",
+   "........ACCCCCDCCFCCCCDF........",
+   "........ACCCCCDGGFCCCCDF........",
+   "........ACCCCCDHHFCCCCDF........",
+   "........ACCCCCDCCFCCDCDF........",
+   "........ACCDCCDCCFCCDCDF........",
+   "........ACCDCCDGGFCDCCDF........",
+   "........DDDDDDDHHFDDDDDD........",
+   "........FFFFFFFFFFFFFFFF........",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ },
+ "variants": {
+  "laranja": {
+   "label": "Camisa de botões laranja",
+   "swap": {
+    "fruta": "laranja"
+   }
+  },
+  "amarelo": {
+   "label": "Camisa de botões amarelo",
+   "swap": {
+    "fruta": "milho"
+   }
+  },
+  "creme": {
+   "label": "Camisa de botões creme",
+   "swap": {
+    "fruta": "algodao"
+   }
+  },
+  "lilas": {
+   "label": "Camisa de botões lilas",
+   "swap": {
+    "fruta": "flor"
+   }
+  },
+  "roxo": {
+   "label": "Camisa de botões roxo",
+   "swap": {
+    "fruta": "uva"
+   }
+  },
+  "azul": {
+   "label": "Camisa de botões azul",
+   "swap": {
+    "fruta": "ardosia"
+   }
+  },
+  "jeans": {
+   "label": "Camisa de botões jeans",
+   "swap": {
+    "fruta": "agua"
+   }
+  },
+  "verde": {
+   "label": "Camisa de botões verde",
+   "swap": {
+    "fruta": "hera"
+   }
+  },
+  "verde-escuro": {
+   "label": "Camisa de botões verde-escuro",
+   "swap": {
+    "fruta": "pinho"
+   }
+  },
+  "caqui": {
+   "label": "Camisa de botões caqui",
+   "swap": {
+    "fruta": "capacho"
+   }
+  },
+  "couro": {
+   "label": "Camisa de botões couro",
+   "swap": {
+    "fruta": "madeira"
+   }
+  },
+  "marrom": {
+   "label": "Camisa de botões marrom",
+   "swap": {
+    "fruta": "madeira-escura"
+   }
+  },
+  "preto": {
+   "label": "Camisa de botões preto",
+   "swap": {
+    "fruta": "rocha-funda"
+   }
+  }
+ }
+}

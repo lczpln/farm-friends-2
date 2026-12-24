@@ -1,0 +1,54 @@
+{
+ "id": "roupa-camisa-xadrez-rosa",
+ "label": "Camisa xadrez rosa",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@rabanete+2",
+   "B": "@rabanete+3",
+   "C": "@rabanete-2",
+   "D": "@rabanete",
+   "E": "@rabanete+1",
+   "F": "@rabanete-1",
+   "G": "@rabanete-3"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   ".........AABBCCCCCCBBD..........",
+   ".......AAAABBCCCCCCBBDAAA.......",
+   "......DAAAADBCCCCCCBADAAEA......",
+   ".....DCDDDDCDBBCCBBDDCDDDFC.....",
+   "....AADAAAADAABBBBAAADAAAAFA....",
+   "....AADADAADAAAADAAAADADAAFE....",
+   "...AAADADAADAAAADAAAADADAADEA...",
+   "...AAADADAADAAAADAAAADADAADEE...",
+   "...DDDCDDDDCDDDDCDDDDCDDDDCFF...",
+   "..AAAADADAADAAAADAAAADADAADAEA..",
+   "..AAAADADAADAAAADAAAADADAADAEE..",
+   "..EEEEFADAADAAAADAAAADADAEFEEE..",
+   "...EEADEDAADAAAADAAAADADEADEE...",
+   ".....FG.DFDCDDDDCDDDDCFF.FG.....",
+   "........AAEDAAAADAAAAFEE........",
+   "........AAAFAAAADAAAEDEE........",
+   "........AAADAAAADAAAADEE........",
+   "........AAADAAAADAAAADEE........",
+   "........DDDCDDDDCDDDDCFF........",
+   "........AAADAAAADAAAADEE........",
+   "........AAADAAAADAAAEDEE........",
+   "........AAAFAAAADAAAEDEE........",
+   "........AAAFAAAADAAEADEE........",
+   "........FFFGFFFFGFFFFGFF........",
+   "........EEEFEEEEFEEEEFEE........",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

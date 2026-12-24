@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import type { CharacterLook } from '@ff2/shared'
-import { PICK_CELL, PICK_SCROLL } from '../../constants/characterPicker'
+import { ICON_GRID, PICK_CELL, PICK_GRID, PICK_SCROLL } from '../../constants/characterPicker'
 import { PickCell } from './PickCell'
 import { clampScroll, pickLayout, scrollTo, withInset, type PickLayout } from './pickLayout'
 import type { WearPictures } from './WearPictures'
@@ -44,7 +44,7 @@ export class PickGrid {
     private items: readonly PickItem[],
     private readonly options: PickGridOptions,
   ) {
-    const layout = pickLayout(items.length)
+    const layout = pickLayout(items.length, items.some((item) => item.icon) ? ICON_GRID : PICK_GRID)
     this.layout = layout.height > options.maxHeight ? withInset(layout) : layout
     this.viewHeight = Math.min(this.layout.height, options.maxHeight)
     const barRoom = this.scrolls ? PICK_SCROLL.barGap + PICK_SCROLL.barWidth : 0

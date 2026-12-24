@@ -50,6 +50,9 @@ export const PICK_CELL = {
 
 /** The grid of close-ups; a short row starts at the same left edge as a full one (Lucas 2026-12-24). */
 export const PICK_GRID = { columns: 5, width: atDensity(26.5), height: atDensity(28), gap: atDensity(2.5) } as const
+/** The grid of icons: the Bolsa's smaller cells, a full row as wide as one of close-ups. */
+export const ICON_GRID = { columns: 6, width: atDensity(22), height: atDensity(22), gap: atDensity(2) } as const
+export type PickGridShape = typeof PICK_GRID | typeof ICON_GRID
 
 /** Scrolling: a finger that moved this far drags the grid instead of picking; the bar beside the grid; the wheel's share. */
 export const PICK_SCROLL = {

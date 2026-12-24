@@ -1,0 +1,52 @@
+{
+ "id": "roupa-calca-rosa",
+ "label": "Calça rosa",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@rabanete+3",
+   "B": "@rabanete+1",
+   "C": "@rabanete+2",
+   "D": "@milho+1",
+   "E": "@rabanete"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   ".........AABAAAAAAAABAA.........",
+   ".........CCBCCCDDCCCBCC.........",
+   ".........EEBEEEEEEEEBEE.........",
+   ".........ACCECCBCCCECBE.........",
+   "........ACCECCCBCCCCEBE.........",
+   "........ACECCCCBCCCCCEBA........",
+   "........AECCCCCBCCCCCCEE........",
+   "........ACCCCCCBCCCCCCBE........",
+   "........ACCCCCCBCCCCCCBE........",
+   "........ACCCCCCBECCCCCBE........",
+   "........ACCABCCEECCCABBE........",
+   "........ACCABCCEECCCABBE........",
+   "........ACCABBE..ACCABBE........",
+   "........ACCABBE..ACCABBE........",
+   "........ACCABBE..ACCABBE........",
+   "........ACCABBE..ACCABBE........",
+   "........ACCABBE..ACCABBE........",
+   ".......ACCCABBE..ACCABBE........",
+   ".......ACCCABBE..ACCABCBA.......",
+   ".......ACCCABBE..ACCABCBE.......",
+   ".......ACCCABBE..ACCABCBE.......",
+   ".......ACCCABBE..ACCABCBE.......",
+   ".......ACCCABBE..ACCABCBE.......",
+   ".......EEEEEEEE..EEEEEEEE.......",
+   ".......CCCCCCCC..CCCCCCCC.......",
+   ".......EEEEEEEE..EEEEEEEE.......",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "id": "roupa-blusa-alca-branca",
+ "label": "Blusa de alça branca",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@algodao+3",
+   "B": "@algodao-1",
+   "C": "@algodao",
+   "D": "@algodao+2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "..........AA........AA..........",
+   "..........AB........AB..........",
+   "..........AB........AB..........",
+   "..........ACA......ACB..........",
+   "..........ACA......ACB..........",
+   "..........ACA......ACB..........",
+   ".........ADDAA....AADCA.........",
+   "........ADDDDAA..AADDDCA........",
+   ".......ADDDDDDAAAADDDDDCA.......",
+   ".......ADDDDDDDAADDDDDDCB.......",
+   ".......BDDDDDDDDDDDDDDDCB.......",
+   "........ADDDDDDDDDDDDDCB........",
+   "........ADDDDDDDDDDDDDCB........",
+   "........ADDDDDDDDDDDDDCB........",
+   "........BCDDDDDDDDDDDCC.........",
+   ".........ACCDDDDDDDDCCB.........",
+   ".........ADDDDDDDDDDDCB.........",
+   ".........ADDDDDDDDDDDCB.........",
+   "........ADDDDDDDDDDDDDCA........",
+   "........ADDDDDDDDDDDCDCB........",
+   "........ADDCDDDDDDDDDCCB........",
+   "........ADCDDDDCDDDDDCCB........",
+   ".......ADDCDDDDCDDDDDCCB........",
+   ".......CCCCCCCCCCCCCCCCCC.......",
+   ".......BBBBBBBBBBBBBBBBBB.......",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

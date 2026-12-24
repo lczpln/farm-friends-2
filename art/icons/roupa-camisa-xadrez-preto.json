@@ -1,0 +1,55 @@
+{
+ "id": "roupa-camisa-xadrez-preto",
+ "label": "Camisa xadrez preto",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@rocha-funda",
+   "B": "@rocha-funda+1",
+   "C": "@rocha-funda-4",
+   "D": "@rocha-funda+2",
+   "E": "@rocha-funda-1",
+   "F": "@rocha-funda+4",
+   "G": "@rocha-funda-2",
+   "H": "@rocha-funda+3"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   ".........AABBCCCCCCBBD..........",
+   ".......AAAABBCCCCCCBBDAAA.......",
+   "......DAAAADBCCCCCCBADAAEA......",
+   ".....DFDDDDFDBBCCBBDDFDDDBF.....",
+   "....AADAAAADAABBBBAAADAAAABA....",
+   "....AADAGAADAAAADAAAADAGAABE....",
+   "...AAADAGAADAAAADAAAADAGAADEA...",
+   "...AAADAGAADAAAADAAAADAGAADEE...",
+   "...DDDFDDDDFDDDDFDDDDFDDDDFBB...",
+   "..AAAADAGAADAAAADAAAADAGAADAEA..",
+   "..AAAADAGAADAAAADAAAADAGAADAEE..",
+   "..EEEEBAGAADAAAADAAAADAGAEBEEE..",
+   "...EEADEGAADAAAADAAAADAGEADEE...",
+   ".....BH.DBDFDDDDFDDDDFBB.BH.....",
+   "........AAEDAAAADAAAABEE........",
+   "........AAABAAAADAAAEDEE........",
+   "........AAADAAAADAAAADEE........",
+   "........AAADAAAADAAAADEE........",
+   "........DDDFDDDDFDDDDFBB........",
+   "........AAADAAAADAAAADEE........",
+   "........AAADAAAADAAAEDEE........",
+   "........AAABAAAADAAAEDEE........",
+   "........AAABAAAADAAEADEE........",
+   "........BBBHBBBBHBBBBHBB........",
+   "........EEEBEEEEBEEEEBEE........",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

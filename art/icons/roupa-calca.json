@@ -1,0 +1,132 @@
+{
+ "id": "roupa-calca",
+ "label": "Calça",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@agua+1",
+   "B": "@agua-1",
+   "C": "@agua",
+   "D": "@milho+1",
+   "E": "@agua-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   ".........AABAAAAAAAABAA.........",
+   ".........CCBCCCDDCCCBCC.........",
+   ".........EEBEEEEEEEEBEE.........",
+   ".........ACCECCBCCCECBE.........",
+   "........ACCECCCBCCCCEBE.........",
+   "........ACECCCCBCCCCCEBA........",
+   "........AECCCCCBCCCCCCEE........",
+   "........ACCCCCCBCCCCCCBE........",
+   "........ACCCCCCBCCCCCCBE........",
+   "........ACCCCCCBECCCCCBE........",
+   "........ACCABCCEECCCABBE........",
+   "........ACCABCCEECCCABBE........",
+   "........ACCABBE..ACCABBE........",
+   "........ACCABBE..ACCABBE........",
+   "........ACCABBE..ACCABBE........",
+   "........ACCABBE..ACCABBE........",
+   "........ACCABBE..ACCABBE........",
+   ".......ACCCABBE..ACCABBE........",
+   ".......ACCCABBE..ACCABCBA.......",
+   ".......ACCCABBE..ACCABCBE.......",
+   ".......ACCCABBE..ACCABCBE.......",
+   ".......ACCCABBE..ACCABCBE.......",
+   ".......ACCCABBE..ACCABCBE.......",
+   ".......EEEEEEEE..EEEEEEEE.......",
+   ".......CCCCCCCC..CCCCCCCC.......",
+   ".......EEEEEEEE..EEEEEEEE.......",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ },
+ "variants": {
+  "laranja": {
+   "label": "Calça laranja",
+   "swap": {
+    "agua": "laranja"
+   }
+  },
+  "amarelo": {
+   "label": "Calça amarelo",
+   "swap": {
+    "agua": "milho"
+   }
+  },
+  "creme": {
+   "label": "Calça creme",
+   "swap": {
+    "agua": "algodao"
+   }
+  },
+  "lilas": {
+   "label": "Calça lilas",
+   "swap": {
+    "agua": "flor"
+   }
+  },
+  "roxo": {
+   "label": "Calça roxo",
+   "swap": {
+    "agua": "uva"
+   }
+  },
+  "azul": {
+   "label": "Calça azul",
+   "swap": {
+    "agua": "ardosia"
+   }
+  },
+  "verde": {
+   "label": "Calça verde",
+   "swap": {
+    "agua": "hera"
+   }
+  },
+  "verde-escuro": {
+   "label": "Calça verde-escuro",
+   "swap": {
+    "agua": "pinho"
+   }
+  },
+  "caqui": {
+   "label": "Calça caqui",
+   "swap": {
+    "agua": "capacho"
+   }
+  },
+  "couro": {
+   "label": "Calça couro",
+   "swap": {
+    "agua": "madeira"
+   }
+  },
+  "marrom": {
+   "label": "Calça marrom",
+   "swap": {
+    "agua": "madeira-escura"
+   }
+  },
+  "preto": {
+   "label": "Calça preto",
+   "swap": {
+    "agua": "rocha-funda"
+   }
+  },
+  "vermelho": {
+   "label": "Calça vermelho",
+   "swap": {
+    "agua": "fruta"
+   }
+  }
+ }
+}
