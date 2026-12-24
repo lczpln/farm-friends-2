@@ -461,7 +461,8 @@ it was drawn by the same artist as that house.
 - `farm/SeedCrate` and `village/LurdinhaStall` share `farm/shopActions.buyAction` with the carpenter. The selector
   respects stock, stack limit, balance and free room. Tia's Sementes and Vender tabs send `stallBuy` and `stallSell`.
   `stallUnitPrice` rounds per unit at the selected quality. On confirmed trades `farm/shopFeedback` captures the
-  selected cell and `BagPanel.beginExchange` holds it until `ui/kit/ShopExchange` finishes. A purchase sends coins
+  selected cell and `BagPanel.beginExchange` holds it until `ui/kit/ShopExchange` finishes or the player touches the
+  sheet: every tap counts while the coins fly. Only the action plank waits `SHOP_REPEAT_GUARD_MS`, so a double tap trades once. A purchase sends coins
   from the balance to the cell, then the item to the Bolsa. A sale reverses that route. The sound, pulses and signed
   amount follow the payment. Reduced motion keeps the amount and sound.
 - Money (Lucas 2026-12-24): every réis that comes in or goes out shows the same signed amount under the balance. A trade

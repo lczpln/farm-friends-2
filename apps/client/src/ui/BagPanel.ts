@@ -18,6 +18,7 @@ import {
   UI_DEPTH,
 } from '../constants/ui'
 import { STALL_FEEL } from '../constants/village'
+import { SHOP_REPEAT_GUARD_MS } from '../constants/shop'
 import { ShopControls, type QuantityPart } from './bag/ShopControls'
 import { ShopInput } from './bag/ShopInput'
 import { shopPages, quantityFor } from './bag/shopModel'
@@ -115,6 +116,10 @@ const BAG_COUNT_LOOK: CountBadgeLook = { fontKey: COUNT_FONT_KEY }
 /** Plays a sound by its id (GameAudio). */
 type PlaySound = (id: string) => void
 
+/** The same stack of items, whatever its count. */
+const sameStack = (a: BagEntry, b: BagEntry) =>
+  a.itemId === b.itemId && a.quality === b.quality && a.pendingLoot === b.pendingLoot
+
 interface Cell {
   icon: Phaser.GameObjects.Image
   slot: Phaser.GameObjects.Image
@@ -144,7 +149,13 @@ export class BagPanel {
   /** The selected cell (named in the footer), or -1. */
   private selected = -1
   private readonly controls: ShopControls
+  /** The trade whose flight holds the sheet as it was submitted, until it lands or the player touches the sheet. */
   private exchange?: BagPoint
+  /** When the action plank was last pressed, and until when a trade keeps it from repeating (scene time). */
+  private actionPressedAt = 0
+  private repeatGuardUntil = 0
+  /** The cell's entry under the finger as it went down: the grid may close up before it lifts. */
+  private aimed?: BagEntry
   private page = 0
   private pages = 1
   private qty?: number
@@ -297,11 +308,12 @@ export class BagPanel {
     return this.button.mouth
   }
 
-  /** Something landed in the bag: the button hops and shows it has something new. */
-  pulseCell(centre: BagPoint): void {
-    const cell = this.cells.find((c) => c.icon.visible && c.icon.x === centre.x && c.icon.y === centre.y)
-    if (cell) pulseFeel(this.scene, [cell.icon])
+  /** What was traded lands in its cell, unless the sheet moved on and something else stands there. */
+  pulseCell(centre: BagPoint, itemId: string): void {
+    const index = this.cells.findIndex((c) => c.icon.visible && c.icon.x === centre.x && c.icon.y === centre.y)
+    if (index >= 0 && this.entries[index]?.itemId === itemId) pulseFeel(this.scene, [this.cells[index]!.icon])
   }
+  /** Something landed in the bag: the button hops and shows it has something new. */
   pulseButton(reducedMotion = false): void {
     if (this.isOpen && !this.shop) return
     this.button.hop(true, reducedMotion)
@@ -324,8 +336,14 @@ export class BagPanel {
     else this.open(this.bagViews)
   }
 
-  /** Freeze the submitted cell through the flight, never an unrelated sheet opened in the meantime. */
+  /**
+   * Holds the submitted cell on show through the flight, never an unrelated sheet opened in the meantime. The sheet
+   * still takes every tap: the first one lets go of the hold. Only the action plank waits out a double tap.
+   */
   beginExchange(cell: BagPoint): () => void {
+    this.repeatGuardUntil = this.actionPressedAt + SHOP_REPEAT_GUARD_MS
+    // A finger already on something else: the sheet moves on at once and that tap counts.
+    if (this.input.pressing && this.input.pressing !== 'act') return () => {}
     this.input.cancel()
     const ticket = { ...cell }
     this.exchange = ticket
@@ -412,14 +430,40 @@ export class BagPanel {
     return this.sheet.isSettled ? this.controls.centre(dir === 1 ? 'next' : 'prev') : null
   }
 
+  /** The sheet shows what is true now, while the coins finish their flight over it. */
+  private letGo(): void {
+    if (!this.exchange) return
+    this.exchange = undefined
+    this.draw()
+  }
+
+  /** A press on the shop's paper, resolved on what the player sees before the held sheet moves on. */
+  private pressShop(x: number, y: number): void {
+    const onAction = this.controls.hit(x, y) === 'act'
+    const now = this.scene.time.now
+    if (onAction && now < this.repeatGuardUntil) return
+    const selected = this.selectedEntry()
+    this.aimed = this.hitCell(x, y)?.entry
+    this.letGo()
+    if (onAction) {
+      // The stack on show was sold whole: the next one is only shown, never sold by a tap meant for the last.
+      const next = this.selectedEntry()
+      if (selected && (!next || !sameStack(next, selected))) return
+      this.actionPressedAt = now
+    }
+    this.input.down(x, y)
+  }
+
   private resetShop() {
     this.exchange = undefined
+    this.repeatGuardUntil = 0
     this.input.cancel()
     this.qty = undefined
     this.page = 0
   }
   private changePage(dir: -1 | 1) {
     if (this.pages <= 1) return
+    this.repeatGuardUntil = 0
     this.page = (this.page + dir + this.pages) % this.pages
     this.entries = []
     this.selected = 0
@@ -433,7 +477,6 @@ export class BagPanel {
     return entry && this.views[this.viewIndex]?.actionOf?.(entry)
   }
   private showTab(index: number): void {
-    if (this.exchange) return
     this.play(SOUND.tap)
     this.resetShop()
     this.viewIndex = index
@@ -527,7 +570,7 @@ export class BagPanel {
         },
         onTap: (x, y) => this.onGridTap(x, y),
         onPointerDown: (x, y) => {
-          if (view.shop && this.sheet.isSettled && !this.exchange) this.input.down(x, y)
+          if (view.shop && this.sheet.isSettled) this.pressShop(x, y)
         },
         onPointerMove: (x, y) => this.input.move(x, y),
         onPointerCancel: () => this.input.cancel(),
@@ -538,12 +581,15 @@ export class BagPanel {
   /** Follow the same stack through reordering. A replacement stack uses its own default quantity. */
   private keepSelection(view: BagView, before: BagEntry | undefined): void {
     if (!before || this.selected < 0) return
-    const same = (e: BagEntry) =>
-      e.itemId === before.itemId && e.quality === before.quality && e.pendingLoot === before.pendingLoot
-    if (this.entries[this.selected] && same(this.entries[this.selected]!)) return
-    const now = this.entries.findIndex(same)
+    const now = this.indexOfStack(before, this.selected)
     if (now >= 0) this.selected = now
     else if (view.shop) this.qty = undefined
+  }
+
+  /** Where a stack stands now: still at `index` (two stacks can be alike), else the first like it, or -1. */
+  private indexOfStack(stack: BagEntry, index: number): number {
+    const there = this.entries[index]
+    return there && sameStack(there, stack) ? index : this.entries.findIndex((entry) => sameStack(entry, stack))
   }
 
   /** The most rows that fit between the HUD's top row and the Bolsa button. */
@@ -630,15 +676,26 @@ export class BagPanel {
     return entry && cell ? { index, entry, cell } : undefined
   }
 
+  /** The cell that now holds what the finger went down on. */
+  private aimedCell(x: number, y: number): ReturnType<BagPanel['hitCell']> {
+    if (!this.aimed) return undefined
+    const index = this.indexOfStack(this.aimed, this.hitCell(x, y)?.index ?? -1)
+    const entry = index < this.shown ? this.entries[index] : undefined
+    const cell = this.cells[index]
+    return entry && cell ? { index, entry, cell } : undefined
+  }
+
   private onGridTap(x: number, y: number): void {
     if (this.shop && !this.input.up(x, y)) return
-    const hit = this.hitCell(x, y)
+    const hit = this.shop ? this.aimedCell(x, y) : this.hitCell(x, y)
     if (!hit) return
     const { index, entry, cell } = hit
     pressFeel(this.scene, [cell.icon])
     const view = this.views[this.viewIndex]
     const before = this.selected
     if (before !== index) this.qty = undefined
+    // Picking a cell is a new choice, so the action plank answers at once.
+    this.repeatGuardUntil = 0
     this.selected = index
     this.nameSelected()
     if (before >= 0) this.placeCell(before)

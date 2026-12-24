@@ -40,6 +40,10 @@ export class ShopInput {
       scene.input.off(Phaser.Input.Events.POINTER_UP_OUTSIDE, stop)
     })
   }
+  /** What the finger is on now: a control, or the grid. */
+  get pressing(): ShopTarget | 'grid' | undefined {
+    return this.pressed && (this.pressed.target ?? 'grid')
+  }
   cancel() {
     this.pressed = undefined
     this.repeat?.remove()
