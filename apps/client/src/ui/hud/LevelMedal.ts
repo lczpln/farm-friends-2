@@ -241,14 +241,19 @@ export class LevelMedal {
     to: RingFill,
     duration: number = XP_RING.fillMs,
   ): Phaser.Types.Tweens.TweenBuilderConfig {
-    const value = { ...from }
+    // Gold and lime move on one clock: a tween of both would paint between the two, with the lime shrunk for a moment.
+    const way = { gone: 0 }
+    const { Linear } = Phaser.Math
     return {
-      targets: value,
-      share: to.share,
-      rested: to.rested,
+      targets: way,
+      gone: 1,
       duration,
       ease: 'Quad.easeOut',
-      onUpdate: () => this.paint(value),
+      onUpdate: () =>
+        this.paint({
+          share: Linear(from.share, to.share, way.gone),
+          rested: Linear(from.rested, to.rested, way.gone),
+        }),
       onComplete: () => this.paint(to),
     }
   }
