@@ -201,6 +201,7 @@ export class OrderBoard {
       timing.coins,
       () => {
         coinsIn++
+        if (coinsIn === 1) hud.showChange(delivered.reis)
         audio.playInRow(SOUND.coin)
         if (coinsIn < timing.coins) return
         audio.play(SOUND.mission)

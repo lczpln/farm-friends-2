@@ -126,8 +126,9 @@ export class LurdinhaStall {
     const buy = reply.action === 'buy'
     const cost = shopPriceFor(store.doc, priceOf(reply.itemId ?? ''), store.now()) * (reply.qty ?? 1)
     Object.assign(store.doc, reply.doc)
-    if (!reply.refusal && cell && reply.itemId && bag.isShowing(this.views[buy ? 0 : 1])) {
-      shopFeedback(this.parts, cell, reply.itemId, buy ? cost : (reply.reis ?? 0), buy)
+    if (!reply.refusal && reply.itemId) {
+      const shown = bag.isShowing(this.views[buy ? 0 : 1]) ? cell : undefined
+      shopFeedback(this.parts, shown, reply.itemId, buy ? cost : (reply.reis ?? 0), buy)
     }
     store.changed()
     bag.refresh()

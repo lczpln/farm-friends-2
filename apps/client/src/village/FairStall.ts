@@ -105,10 +105,10 @@ export class FairStall {
       const cell = this.pending
       this.pending = undefined
       Object.assign(store.doc, reply.doc)
-      if (!reply.refusal && cell && bag.isShowing(this.view))
+      if (!reply.refusal)
         shopFeedback(
           this.parts,
-          cell,
+          bag.isShowing(this.view) ? cell : undefined,
           reply.id,
           shopPriceFor(store.doc, decorationById(reply.id).reis, store.now()) * (reply.qty ?? 1),
           true,
