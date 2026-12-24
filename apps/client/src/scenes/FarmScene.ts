@@ -390,7 +390,6 @@ export class FarmScene extends Phaser.Scene {
         this.mapIn = true
         this.danilo?.allowNotes((reis) => this.ui.hud.previewPayment(reis))
         this.ui.hud.arrived()
-        this.tour?.start()
       },
       () => this.ui.audio.play(SOUND.mapReady),
     )
@@ -1541,6 +1540,8 @@ export class FarmScene extends Phaser.Scene {
     this.jar?.update()
     if (this.mapIn) this.smeltDelivery?.update()
     this.gardenGate?.update()
+    // Coming home, what the porch jar has to show comes first (#206).
+    if (this.mapIn && !this.jar?.takesStage) this.tour?.start()
     this.tour?.update()
     if (this.player.stepLanded) {
       const { x, y } = this.player.position

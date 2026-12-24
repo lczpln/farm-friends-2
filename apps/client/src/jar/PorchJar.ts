@@ -79,10 +79,10 @@ export class PorchJar {
     this.told = new TagNote(scene, hudBottom, { layer: JAR_LAYER.told, holdMs: JAR_TOLD.holdMs, staysOnTap: true })
   }
 
-  /** It is about to open or opening now, in the yard: others with something to say wait for it. */
+  /** It is about to open, opening, or telling what it gives, in the yard: others with something to say wait for it. */
   get takesStage(): boolean {
     const isDue = !this.opened && this.guests.count > 0 && this.parts.owner?.outdoors()
-    return isDue || this.opening !== undefined
+    return isDue || this.opening !== undefined || !!this.told?.shown
   }
 
   /** Undefined on a friend's farm. */
@@ -157,16 +157,16 @@ export class PorchJar {
       hud.holdRest(xp)
       session.run({ type: FARM_COMMAND.openJar })
     }
-    const landed = () => {
-      if (tells) scene.time.delayedCall(JAR_TOLD.afterMs, () => this.tell(owner))
-    }
     const play: PlaySound = (id, semitones, gain) => audio.play(id, semitones, gain)
     if (prefersReducedMotion()) {
       this.guests.settle(0, this.night)
       hud.holdRest(0)
       play(SOUND.xpIn, JAR_LANDING.notes.at(-1), JAR_LANDING.gain.few)
-      landed()
+      if (tells) this.tell(owner)
       return
+    }
+    const landed = () => {
+      if (tells) scene.time.delayedCall(JAR_TOLD.afterMs, () => this.tell(owner))
     }
     this.opening = new JarOpening(
       this.guests.takeOff(),
