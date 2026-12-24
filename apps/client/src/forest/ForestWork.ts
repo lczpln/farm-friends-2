@@ -244,6 +244,8 @@ export class ForestWork {
       this.audio.playAmbience(bed)
     }
     if (night && !this.frogs) this.frogs = this.audio.levelLoop(WOODS.water)
-    this.frogs?.setLevel(night ? Math.max(0, 1 - Math.abs(this.player.position.x - 5) / 12) : 0)
+    // Heavy rain covers the frogs as it does the crickets.
+    const near = Math.max(0, 1 - Math.abs(this.player.position.x - 5) / 12)
+    this.frogs?.setLevel(night ? near * this.audio.ambienceKept : 0)
   }
 }

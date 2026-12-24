@@ -6,6 +6,7 @@ import {
   BLOCK_ORDER,
   BLOCKS_RECT,
   LAYOUT_ORIGIN_DX,
+  MORRO_CELL,
   MORRO_NATURE,
   MORRO_RECT,
   OTHER_NATURE,
@@ -120,3 +121,6 @@ export const VILLAGE_POINT: WorldPoint = Object.freeze(cellCentre(VILLAGE_CELL))
 
 /** The Rio da estrada's point: the sky over the public river is read here, the same for everyone on it. */
 export const RIVER_POINT: WorldPoint = Object.freeze(cellCentre(RIVER_CELL))
+
+/** The Morro de todos' point: the sky over the shared forest is read here, the same for everyone on it. */
+export const MORRO_POINT: WorldPoint = Object.freeze(cellCentre(MORRO_CELL))

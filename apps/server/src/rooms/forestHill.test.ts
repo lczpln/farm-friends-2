@@ -5,7 +5,9 @@ import {
   countOf,
   FOREST_MSG,
   FOREST_TAKEN,
+  FARM_MSG,
   FARM_REFUSAL,
+  MORRO_POINT,
   seededRandom,
   MAP_ID,
   TREE_SEED,
@@ -15,6 +17,8 @@ import {
   ROOMS_WS_PATH,
   type ForestResult,
   type ForestRankingReply,
+  type SkyMessage,
+  type WorldPoint,
 } from '@ff2/shared'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { GameStore, type StoreSnapshot, type StorePersistence } from '../store/GameStore'
@@ -27,6 +31,7 @@ import { loadFarmWorlds, type FarmWorlds } from './farmWorld'
 import { loadTrailMapBuilder } from './trailMaps'
 import { loadWorldMaps, type WorldMaps } from './worldMaps'
 
+const CALM_SKY = { cloud: 0, temperature: 20, humidity: 0.5, windV: 0, fog: 0, storm: 0, dew: 0, frost: 0 }
 let maps: WorldMaps
 let worlds: FarmWorlds
 beforeAll(async () => {
@@ -129,7 +134,11 @@ describe('Morro de todos (#320)', () => {
       return doc
     })
     const server = createServer()
+    // The sky as the world has it at each point: told apart here by the point's own coordinates.
+    const skyAt = ({ x, y }: WorldPoint) => ({ ...CALM_SKY, rainMm: x, windU: y })
+    const skies: SkyMessage[] = []
     const rooms = await attachGameRooms(server, {
+      weather: { hour: 7, skyAt, rainChanceAt: () => undefined, hours: async () => [], recentHours: () => [] },
       maps,
       worlds,
       store,
@@ -148,10 +157,14 @@ describe('Morro de todos (#320)', () => {
         const client = new Client('http://127.0.0.1:' + address.port + ROOMS_WS_PATH)
         const room = await client.consumeSeatReservation(seat)
         room.onMessage('*', () => {})
+        room.onMessage(FARM_MSG.sky, (message: SkyMessage) => skies.push(message))
         return room
       }
       const [a, b] = await Promise.all([connect('Lu'), connect('Ana')])
       expect(a.roomId).toBe(b.roomId)
+      // Everyone on the hill is told the world's sky at the hill's own point.
+      await vi.waitFor(() => expect(skies.length).toBeGreaterThanOrEqual(2))
+      for (const told of skies) expect(told).toEqual({ hour: 7, sky: skyAt(MORRO_POINT) })
       const swing = (room: Room, seq: number) =>
         new Promise<ForestResult>((resolve) => {
           const off = room.onMessage(FOREST_MSG.result, (reply: ForestResult) => {
