@@ -18,7 +18,7 @@ import { REPAIR_TARGET_PREFIX } from '../constants/interaction'
 import { REPAIR_ICON, REPAIR_NAME } from '../constants/carpentry'
 import type { BubbleCaption } from '../interaction/Interactable'
 import type { ScreenPoint } from '../ui/kit/FlyingIcons'
-import type { RepairNote } from '../ui/repair/RepairNote'
+import type { TagNote } from '../ui/kit/TagNote'
 import type { GroundShadows } from '../world/GroundShadows'
 import { shadowStampOf } from '../world/PieceLayer'
 import { pieceNameOf } from '../world/pieceName'
@@ -39,7 +39,7 @@ export interface RepairPiecesParts {
   reblock: () => void
   /** Who looks: the owner with their Nível, or a visitor. */
   reader: () => RepairReader
-  note: RepairNote
+  note: TagNote
   toScreen: (world: { x: number; y: number }) => ScreenPoint
 }
 

@@ -132,8 +132,9 @@ export class CedinhoTour {
     return (this.lastBox?.owns(gameObject) ?? false) || (this.skipButton?.owns(gameObject) ?? false)
   }
 
-  /** Once the farm is on screen (the loading is over): the step the player is at opens. */
+  /** The farm is on screen (the loading is over) with no show going on: the step the player is at opens, once. */
   start(): void {
+    if (this.started) return
     this.started = true
     this.open(this.parts.store.doc.tour.step)
   }

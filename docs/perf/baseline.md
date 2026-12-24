@@ -248,3 +248,16 @@ two differ by nothing but the measuring, so about 6 % is noise here.
 | desktop, 1280x720 | 146 | 138 | 143 | 147 |
 
 The game's own code spends 0.2 to 0.6 ms more a frame on it. Not yet measured on a real phone.
+
+## The porch jar at its fullest (#206, 2026-12-24)
+
+Cloud container, software WebGL (no GPU), the farm in front of the house at 360x740, 1x, a jar of 25 hours: the most it
+ever holds. Median frame in ms over 60 to 120 frames; compare a row with itself only. About 5 % is noise here.
+
+| hour | jar full, waiting | opening, the dearest second | jar empty |
+|---|---|---|---|
+| 10:30, butterflies | 30.0 | 32.1 | 30.2 |
+| 21:30, fireflies | 34.1 | 34.8 | 30.9 |
+
+At night each firefly is a glow over the ground, and the jar and its flock light the porch. The whole opening takes about
+4 s whatever the hours. Not yet measured on a real phone: `?perf&nivel=5&pote=25` in a dev-login build.

@@ -1,8 +1,16 @@
 /**
- * Player progress in the simulations, with the game's own rules (@ff2/shared progress/level.ts): the Nível curve
+ * Player progress in the simulations, with the game's own rules (@ff2/shared progress/): the Nível curve
  * (old game's L^3 + 4L, x8, no cap) and rested XP (time away doubles harvest XP while the pool lasts).
  */
-import { type LevelProgress, MINUTE_MS, addFarmXp, addHarvestXp, seePlayer, totalXpToReach } from '@ff2/shared'
+import {
+  type LevelProgress,
+  MINUTE_MS,
+  addFarmXp,
+  addHarvestXp,
+  emptyJar,
+  seePlayer,
+  totalXpToReach,
+} from '@ff2/shared'
 
 const START_PLOTS = 4
 const LEVELS_PER_PLOT = 2
@@ -15,7 +23,7 @@ export function plotsFor(level: number): number {
 
 /** One simulated player's Nível, played by the game's rules; time is in minutes from the start of the run. */
 export class Progress {
-  private readonly state: LevelProgress = { level: 1, xp: 0, restedXp: 0 }
+  private readonly state: LevelProgress = { level: 1, xp: 0, restedXp: 0, jar: emptyJar() }
 
   constructor(readonly rested = true) {}
 

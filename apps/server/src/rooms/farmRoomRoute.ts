@@ -15,6 +15,7 @@ import {
   ROD_TOOL,
   RODS,
   isUnlockId,
+  JAR_MAX_HOURS,
   queueLetter,
   VILLAGE_NPC,
   gateSpawnOf,
@@ -194,17 +195,20 @@ function placeAt(doc: PlayerDoc, at: { x: number; y: number }, worlds: FarmWorld
 }
 
 /**
- * Sets the dev player's Nível (no XP into it), réis, Bolsa items (#273), repairs done (#275) and tool tiers (the forge's tools and the rod: #401, #420), and queues a letter about an
- * unlock (#289); false when a number is not a whole, non-negative one, a tier the forge does not have or the unlock is
- * unknown.
+ * Sets the dev player's Nível (no XP into it), réis, Bolsa items (#273), repairs done (#275), tool tiers (the forge's
+ * tools and the rod: #401, #420) and hours in the porch jar (#206), and queues a letter about an unlock (#289); false
+ * when a number is not a whole, non-negative one, a tier the forge does not have, more hours than the jar holds or the
+ * unlock is unknown.
  */
 function startAsPlayer(doc: PlayerDoc, as: NonNullable<JoinFarmRequest['startAs']>): boolean {
-  const { level, reis, letter, tiers, items, repairs } = as
+  const { level, reis, letter, tiers, items, repairs, jarHours } = as
   const isRepairLevel = (id: string, at: unknown) =>
     id in REPAIRS && Number.isInteger(at) && (at as number) >= 0 && (at as number) <= REPAIRS[id as RepairId].length
   if (!Object.entries(repairs ?? {}).every(([id, at]) => isRepairLevel(id, at))) return false
   if (level !== undefined && !(Number.isInteger(level) && level >= 1)) return false
   if (reis !== undefined && !(Number.isInteger(reis) && reis >= 0)) return false
+  if (jarHours !== undefined && !(Number.isInteger(jarHours) && jarHours >= 0 && jarHours <= JAR_MAX_HOURS))
+    return false
   if (letter !== undefined && !isUnlockId(letter)) return false
   const asked = Object.entries(tiers ?? {})
   const isTier = (tool: string, tier: unknown) => {
@@ -239,6 +243,9 @@ function startAsPlayer(doc: PlayerDoc, as: NonNullable<JoinFarmRequest['startAs'
     queueLetter(doc, sender, letter, 0)
   }
   if (level !== undefined) doc.progress = { ...doc.progress, level, xp: 0 }
+  if (jarHours !== undefined) {
+    doc.progress = { ...doc.progress, restedXp: 0, jar: { ...doc.progress.jar, hours: jarHours } }
+  }
   if (reis !== undefined) doc.wallet.reis = reis
   Object.assign(doc.repairs, repairs)
   return true

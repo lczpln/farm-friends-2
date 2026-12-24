@@ -26,6 +26,8 @@ export const HUD_LAYER = {
   medalShadow: 4,
   medal: 5,
   medalNumber: 6,
+  /** The jar's butterfly or firefly beside the ring (#206). */
+  sitter: 7,
 } as const
 
 /** A 1 px dark shadow down and right of the HUD's frames, so they keep their edge over the house's browns. */
@@ -61,18 +63,13 @@ export const XP_RING = {
 } as const
 
 /**
- * Rested XP on the ring (#143): a lime stretch from the gold's end to where the rested pool reaches. A pool that grew by
- * at least `growFromShare` of the level since the ring last showed it grows in once the map is in, with the XP sound
- * pitched up; a smaller one just appears.
+ * Rested XP on the ring (#143): a lime stretch from the gold's end to where the rested pool reaches. It grows as the
+ * porch jar's butterflies or fireflies land on it (#206), or all at once over `growMs` with reduced motion.
  */
 export const RESTED_RING = {
-  growFromShare: 0.05,
   growMs: 600,
-  growSemitones: 5,
   /** The dark line between the gold's end and the lime, art px along the ring. */
   dividerPx: 1,
-  /** The game registry's key for the pool the ring last showed (kept across scenes). */
-  shownKey: 'hud-descanso-mostrado',
 } as const
 
 /**

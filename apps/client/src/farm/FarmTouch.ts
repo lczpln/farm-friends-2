@@ -58,6 +58,7 @@ import type { ChosenAction, Interactable } from '../interaction/Interactable'
 import type { Interactions } from '../interaction/Interactions'
 import type { Cell, SoilPainter } from '../interaction/SoilPainter'
 import { requestTravel } from '../net/requestTravel'
+import type { PorchJar } from '../jar/PorchJar'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { GiftFlow } from '../ui/friends/GiftFlow'
@@ -145,6 +146,8 @@ export interface FarmTouchParts {
   gardenGate: () => GardenGate | undefined
   /** The owner's mailbox and its letters (#289). */
   mailbox: () => FarmMailbox | undefined
+  /** The jar on the porch and what it says (#206). */
+  jar: () => PorchJar | undefined
   /** Tio Cedinho's broken pieces on the farm (#272). */
   repairs: () => RepairPieces | undefined
   /** Thefts between friends (#191): a visitor's Pegar, the owner's catch. */
@@ -297,6 +300,7 @@ export class FarmTouch {
       )
       return
     }
+    if (p.jar()?.tap(over)) return
     const target = p.interactions.at(tile, over)
     if (target) this.openBubbles(target, cell)
   }

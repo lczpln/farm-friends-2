@@ -56,6 +56,12 @@ export function isDaytime(minuteOfDay: number): boolean {
   return minuteOfDay >= CLOCK.dayFromMinute && minuteOfDay < CLOCK.nightFromMinute
 }
 
+/** What the XP ring shows: the gold's end and the rested lime's end (#143), each 0..1 of the level. */
+export interface RingFill {
+  share: number
+  rested: number
+}
+
 /** What one pixel of the XP ring is. */
 export type RingPixel =
   | 'none'
@@ -89,6 +95,12 @@ function litTone(light: number): 0 | 1 | 2 | 3 {
 }
 
 const FULL_TURN = Math.PI * 2
+
+/** The point `radius` px from a ring's `centre`, `turn` (0..1) of the way round it, clockwise from the top. */
+export function ringPoint(centre: { x: number; y: number }, turn: number, radius: number): { x: number; y: number } {
+  const angle = turn * FULL_TURN
+  return { x: centre.x + Math.sin(angle) * radius, y: centre.y - Math.cos(angle) * radius }
+}
 
 /**
  * The XP ring, pixel by pixel: a dark line inside and out, and between them a band that is gold from the top

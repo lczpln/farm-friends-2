@@ -12,7 +12,7 @@ import { CROPS } from '../items/crops'
 import { WATER_NEED } from '../items/types'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { levelSpan } from '../progress/level'
-import { tileKey } from '../player/PlayerDoc'
+import { cloneDoc, tileKey } from '../player/PlayerDoc'
 import { seasonGrowth } from '../seasons/seasonGrowth'
 import { isThirsty, soilWaterOf, stageIndex } from './growth'
 import { WET_FLOOR_MS } from './soilConstants'
@@ -168,9 +168,14 @@ describe('farm actions', () => {
     tillPlot(ctx, 2, 2)
     plantSeed(ctx, 2, 2, sheet.seedId)
     waterPlot(ctx, 2, 2)
+    const closedJar = { ...ctx, doc: cloneDoc(ctx.doc) }
     ctx.doc.progress.restedXp = 1
     expect(harvestPlot(at(ctx, sheet.growMs), 2, 2)).toMatchObject({ xp: sheet.xp + 1, restedXp: 1 })
     expect(ctx.doc.progress.restedXp).toBe(0)
+
+    // The hours of a jar that has not opened yet count too (#206).
+    closedJar.doc.progress.jar.hours = 5
+    expect(harvestPlot(at(closedJar, sheet.growMs), 2, 2)).toMatchObject({ xp: 2 * sheet.xp, restedXp: sheet.xp })
   })
 
   it('harvests a ripe crop into the bag with XP, then sells it at its quality price', () => {

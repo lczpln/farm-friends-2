@@ -26,6 +26,7 @@ import type { SceneVoice, VoiceShown } from '../voice/SceneVoice'
 import type { FriendButton } from '../ui/friends/FriendsSheet'
 import type { GardenGate } from './GardenGate'
 import type { FarmMailbox } from './FarmMailbox'
+import type { PorchJar, PorchJarState } from '../jar/PorchJar'
 import type { CedinhoTour } from './CedinhoTour'
 import type { WorkEffects } from './WorkEffects'
 import type { AreaControl } from './AreaControl'
@@ -62,6 +63,7 @@ export interface FarmDebugParts {
   /** The hoe's and the can's work area (#401). */
   area: AreaControl | undefined
   mailbox: FarmMailbox | undefined
+  jar: PorchJar | undefined
 }
 
 /** The farm as the scripted checks (Playwright smoke, perf walk) see it: `window.__ff2` reads these. */
@@ -190,6 +192,11 @@ export class FarmDebugView {
       giftReady: mailbox?.giftReady ?? false,
       giftWaits: mailbox?.hasGift ?? false,
     }
+  }
+
+  /** The jar on the porch (#206): who waits in it, whether they are flying to the ring, what it says; none on a visit. */
+  get porchJar(): PorchJarState | undefined {
+    return this.parts().jar?.state
   }
 
   /** Tio Cedinho's tour (#137): the step whose box shows, whether the hand shows, and the Pular button's middle. */

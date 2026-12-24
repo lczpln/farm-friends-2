@@ -340,6 +340,15 @@ describe('upgradePlayerDoc', () => {
     expect(upgraded.steal.visit).toEqual({ ...visit, thefts: 0 })
   })
 
+  it('upgrades a version 35 doc: an empty jar nobody was told about, the rested XP kept (#206)', () => {
+    const doc = playedDoc()
+    const progress = { level: 5, xp: 100, restedXp: 40, seenAt: NOW }
+    expect(upgradePlayerDoc({ ...doc, v: 35, progress }).progress).toEqual({
+      ...progress,
+      jar: { hours: 0, told: false },
+    })
+  })
+
   it('upgrades version 27 without resetting gifts sent today', () => {
     const doc = playedDoc()
     const sentToday = { day: 23, count: 3 }

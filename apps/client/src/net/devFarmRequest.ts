@@ -9,6 +9,7 @@ import {
   DEV_TIERS_PARAM,
   DEV_ITEMS_PARAM,
   DEV_REPAIRS_PARAM,
+  DEV_JAR_PARAM,
   DEV_START_PARAM,
   DEV_TOUR_PARAM,
   VISIT_PARAM,
@@ -19,7 +20,8 @@ import {
  * `?inicio=<u>,<v>` starts the owner on that ground point (tiles) so a scripted check skips the walk there,
  * `?nivel=<n>` and `?reis=<n>` start the owner at that Nível and with that purse (Lucas, 2026-12-15), `?carta=<unlock>`
  * has a letter about it waiting in the mailbox (#289), `?ferramentas=enxada:1,regador:3` gives the hoe and the can
- * those tiers (#401), `?bolsa=lenha:30` puts those in the Bolsa (#273), `?consertos=ponte:1` has those repairs done (#275), `?mina=<floor>` puts the player in the mine (#180), and `?debug`
+ * those tiers (#401), `?bolsa=lenha:30` puts those in the Bolsa (#273), `?consertos=ponte:1` has those repairs done (#275),
+ * `?pote=25` has so many hours away waiting in the porch jar (#206), `?mina=<floor>` puts the player in the mine (#180), and `?debug`
  * with `?decoracoes=rede,mirante` places the listed pieces on a fresh farm (`30` loads thirty moving pieces). Debug
  * starts past Tio Cedinho's tour unless `?tour` asks for it (#137): scripted checks skip it as they skip the entry.
  * Other builds always ask for their own farm, from where the farmer was.
@@ -40,11 +42,14 @@ export function devFarmRequest(search: string): JoinFarmRequest {
   const tiers = countsParam(query.get(DEV_TIERS_PARAM))
   const items = countsParam(query.get(DEV_ITEMS_PARAM))
   const repairs = countsParam(query.get(DEV_REPAIRS_PARAM))
-  if (level !== undefined || reis !== undefined || letter !== undefined || tiers || items || repairs) {
+  const jarHours = numberParam(query, DEV_JAR_PARAM)
+  const numbers = [level, reis, jarHours]
+  if (numbers.some((asked) => asked !== undefined) || letter !== undefined || tiers || items || repairs) {
     request.startAs = {
       level,
       reis,
       letter,
+      jarHours,
       ...(tiers && { tiers }),
       ...(items && { items }),
       ...(repairs && { repairs }),

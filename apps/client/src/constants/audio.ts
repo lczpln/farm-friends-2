@@ -39,12 +39,14 @@ export const SOUND = {
   tap: 'ui_toque',
   /** Clothes or their colour changed on the character screen: a muffled wooden tap. */
   cloth: 'ui_tecido',
+  /** The wind chime (variants sino_vento_1..3): fireflies and the glass of the porch jar (#206), until it has its own. */
+  windChime: 'sino_vento',
   /** The character screen's dice: a wooden die rolling on the paper. */
   dice: 'ui_dado',
   /** The biome draw at farm creation (#710): a knock per picture that goes by, and the viola as the drawn one lands. */
   biomeTick: 'ui_sorteio',
   biomeLands: 'jingle_sitio',
-  /** The quill writing the farm's name on the deed (#710): one of three scratches. */
+  /** The quill writing the farm's name on the deed (#710): one of three scratches. Also the wings of #206, for now. */
   quill: 'pena_risca',
   /** The hand stamp slams on the deed's wax (#710). */
   waxStamp: 'lacre_carimba',

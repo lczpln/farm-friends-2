@@ -175,6 +175,20 @@ Peaks below are targets in dBFS before encoding.
 | `galo_barro` | SFX | -11 | The clay rooster crows at 05:00, softer than the farm rooster. |
 | `balanco` | SFX | -11 | A creak while using the hammock, rocking chair or tyre swing. |
 
+## Porch jar (#206)
+
+Stand-ins from other sounds until its own are made (many small wings, a shimmer of fireflies, a finger on the glass).
+Pitches and gains are in the client's `JAR_SOUND` and `JAR_LANDING`.
+
+| When | By day | By night |
+|---|---|---|
+| The jar opens, or is tapped | `sino_vento_1`, high and soft | the same |
+| They stir, and close round the farmer | `pena_risca_1` and `_2` in turns, slowed down: a quick flutter | `sino_vento_2`, `sino_vento_3` |
+| Each lands on the Nível ring | `xp_ganho`, a climb that always ends on the same note | the same |
+| The last one lands | `sino_vento_1` rings on under it | the same |
+| The first jar's paper | `selo` | the same |
+| The bonus ends and the one by the ring leaves | `pena_risca_1`, slowed down | `sino_vento_1` |
+
 ## Fishing minigame, Aim variant (`audio/pesca.cx.js`)
 
 | Id | Step | Status |

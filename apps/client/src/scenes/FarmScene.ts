@@ -75,8 +75,9 @@ import { FarmMailbox } from '../farm/FarmMailbox'
 import { FarmChest } from '../farm/FarmChest'
 import { RepairPieces } from '../farm/RepairPieces'
 import { SITE, WorkSite } from '../farm/WorkSite'
-import { RepairNote } from '../ui/repair/RepairNote'
+import { TagNote } from '../ui/kit/TagNote'
 import { ownFarmerName } from '../net/ownFarmerName'
+import { PorchJar } from '../jar/PorchJar'
 import { FarmUi } from '../farm/FarmUi'
 import { FarmSites } from '../farm/FarmSites'
 import { SeedCrate } from '../farm/SeedCrate'
@@ -205,6 +206,8 @@ export class FarmScene extends Phaser.Scene {
   private tour: CedinhoTour | undefined
   /** The mailbox and its letters (#289), on the owner's farm only: visitors see it with its flag down. */
   private mailbox: FarmMailbox | undefined
+  /** The jar on the porch with the hours away (#206); a visitor sees it empty. */
+  private jar: PorchJar | undefined
   /** The owner's Baú beside the house (#410). */
   private chest: FarmChest | undefined
   private repairPieces: RepairPieces | undefined
@@ -283,6 +286,7 @@ export class FarmScene extends Phaser.Scene {
     this.smeltDelivery = undefined
     this.tour = undefined
     this.mailbox = undefined
+    this.jar = undefined
     this.chest = undefined
     this.visitorPlots = undefined
     this.connection = undefined
@@ -386,7 +390,6 @@ export class FarmScene extends Phaser.Scene {
         this.mapIn = true
         this.danilo?.allowNotes((reis) => this.ui.hud.previewPayment(reis))
         this.ui.hud.arrived()
-        this.tour?.start()
       },
       () => this.ui.audio.play(SOUND.mapReady),
     )
@@ -693,7 +696,7 @@ export class FarmScene extends Phaser.Scene {
         this.interactions.addPiece(piece, image, target, session.canWork && isMovablePiece(piece)),
       reblock: () => this.clearing.reblockGround(),
       reader: () => (session.canWork ? { owner: true, nivel: this.store.doc.progress.level } : { owner: false }),
-      note: new RepairNote(this, () => this.ui.hud.bottom),
+      note: new TagNote(this, () => this.ui.hud.bottom),
       toScreen: (world) => this.space.toScreen(world),
     })
     const doghouse = this.repairPieces.imageOf(REPAIR_ID.casinha)
@@ -731,6 +734,7 @@ export class FarmScene extends Phaser.Scene {
         })
       : undefined
     this.tour = session.canWork ? this.makeTour(session, pieceImages) : undefined
+    this.jar = this.makePorchJar(session, pieceImages)
     if (session.canWork) {
       const mailbox = new FarmMailbox({
         scene: this,
@@ -1243,6 +1247,7 @@ export class FarmScene extends Phaser.Scene {
       tour: () => this.tour,
       area: () => this.areaControl,
       mailbox: () => this.mailbox,
+      jar: () => this.jar,
       repairs: () => this.repairPieces,
       storeDecoration: (placed) => {
         if (!this.session?.canWork || !this.currentArea) return
@@ -1342,16 +1347,44 @@ export class FarmScene extends Phaser.Scene {
       play: (id, semitones) => {
         if (!fishing()) this.ui.audio.play(id, semitones)
       },
-      quiet: () =>
-        this.mover?.active ||
-        fishing() ||
-        this.bubbles.isOpen ||
-        this.ui.bag.isOpen ||
-        this.ui.hud.isMenuOpen ||
-        this.ui.levelUp.shownLevel !== null ||
-        (this.gardenGate?.busy ?? false) ||
-        (this.danilo?.speaking ?? false),
+      quiet: () => this.screenHeld || fishing() || (this.jar?.takesStage ?? false),
     })
+  }
+
+  /** The jar on the porch (#206): it opens once its owner is out in the yard with nothing else going on. */
+  private makePorchJar(session: FarmSession, pieceImages: readonly Phaser.GameObjects.Image[]): PorchJar | undefined {
+    const house = pieceImages.find((image) => image.name === FARM_PIECE.house)
+    if (!house) return undefined
+    const { lighting } = this.look
+    if (!session.canWork) return new PorchJar({ scene: this, house, lighting })
+    return new PorchJar({
+      scene: this,
+      house,
+      lighting,
+      owner: {
+        session,
+        hud: this.ui.hud,
+        audio: this.ui.audio,
+        player: this.player,
+        space: this.space,
+        outdoors: () => this.currentArea === MAP_ID.farm,
+        quiet: () =>
+          this.mapIn && !this.screenHeld && !this.playBlocked && !this.mailbox?.isOpen && !this.fishing?.ownsTap,
+      },
+    })
+  }
+
+  /** An edit, a sheet, the menu, bubbles, a show or Danilo's lines hold the screen. */
+  private get screenHeld(): boolean {
+    return (
+      !!this.mover?.active ||
+      this.bubbles.isOpen ||
+      this.ui.bag.isOpen ||
+      this.ui.hud.isMenuOpen ||
+      this.ui.levelUp.shownLevel !== null ||
+      (this.gardenGate?.busy ?? false) ||
+      (this.danilo?.speaking ?? false)
+    )
   }
 
   /** The seed crate's sheet and its feel (#135). */
@@ -1443,6 +1476,7 @@ export class FarmScene extends Phaser.Scene {
     tour: this.tour,
     area: this.areaControl,
     mailbox: this.mailbox,
+    jar: this.jar,
   }))
 
   /** Walks the player to a ground point (tiles) along a path around obstacles. A walk order drops pending work. */
@@ -1503,8 +1537,11 @@ export class FarmScene extends Phaser.Scene {
     this.thefts?.update()
     this.showThefts()
     this.danilo?.update()
+    this.jar?.update()
     if (this.mapIn) this.smeltDelivery?.update()
     this.gardenGate?.update()
+    // Coming home, what the porch jar has to show comes first (#206).
+    if (this.mapIn && !this.jar?.takesStage) this.tour?.start()
     this.tour?.update()
     if (this.player.stepLanded) {
       const { x, y } = this.player.position

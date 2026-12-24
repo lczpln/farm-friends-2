@@ -1,15 +1,11 @@
 import Phaser from 'phaser'
 import { AMBIENT_TEXTURE, FIREFLIES } from '../constants/ambient'
 import { FOLIAGE_PIECES, OCCLUDER_MIN_HEIGHT_PX } from '../constants/render'
-import { LIGHT_DITHER_SHARE, LIGHT_MAP_DEPTH, NIGHT_EFFECT_OVER_MAP } from '../constants/lighting'
+import { LIGHT_MAP_DEPTH, NIGHT_EFFECT_OVER_MAP } from '../constants/lighting'
 import { between } from './ambientRandom'
-import { fireflyGlow, fireflyOffset, fireflyShape, haloShare } from './ambientShapes'
-import { bandedShare } from './banding'
-import { shapeTexture } from './glowTexture'
+import { fireflyGlow, fireflyOffset } from './ambientShapes'
+import { paintFireflyTextures } from './fireflyTextures'
 import { pieceNameOf } from './pieceName'
-
-/** The heart's picture (world px, even so its heart is 2x2): heart and a small cross. */
-const HEART_SIZE = 6
 
 interface Firefly {
   heart: Phaser.GameObjects.Image
@@ -37,12 +33,7 @@ export class Fireflies {
     pieces: readonly Phaser.GameObjects.Image[],
     bank: readonly Spot[],
   ) {
-    shapeTexture(scene, AMBIENT_TEXTURE.firefly, HEART_SIZE, HEART_SIZE, (x, y) => fireflyShape(x, y, HEART_SIZE))
-    const size = FIREFLIES.haloRadius * 2
-    shapeTexture(scene, AMBIENT_TEXTURE.fireflyHalo, size, size, (x, y) => {
-      const share = haloShare(Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2), FIREFLIES.haloRadius)
-      return bandedShare(share, x, y, FIREFLIES.haloBands, LIGHT_DITHER_SHARE) * FIREFLIES.haloStrength
-    })
+    paintFireflyTextures(scene)
     // They light above everything (over the light map), so none may sit where a building stands in front of them.
     const buildings = pieces
       .filter((piece) => piece.displayHeight >= OCCLUDER_MIN_HEIGHT_PX && !FOLIAGE_PIECES.has(pieceNameOf(piece)))
