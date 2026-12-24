@@ -270,6 +270,14 @@ it was drawn by the same artist as that house.
   effect (`constants/effects.ts` `WORK_LOOK`, art/effects) plays on the cell. Water and seeds are
   thrown in an arc from a point of the sheet (`meta.points`: `regador.bico`, the `semente-mao` hand) onto the cell
   (`WorkEffects.throwOnto`); the farmer works from the cell's edge (`WORK_REACH_TILES`).
+- Heads (Lucas 2026-12-23): face, hair, beards, glasses and hats are modelled in Blender with the body and turned by
+  atelier, never drawn per direction. `art/models/cabeca.py` is the head and the marks on it, `cabelos.py` the cuts,
+  beards and glasses, `personagem.py` the bodies and clothes (build it, then `martelar.py`; `ana-polir.py` apart). What is
+  thinner than about 3 px on the face (a moustache, a goatee, a lens) is modelled in cells, a row of letters per row of
+  pixels, and laid on the grid by the character's `glb.snap` (atelier docs/glb-3d.md); check it walking and hoeing in
+  three quarters, not only idle. Eyes are 2x3 px, both whole in three quarters; pink blush only on the woman. The creation
+  screen offers one pair of glasses (`oculos-grau`); the others in `art/wear` wait for the wardrobe: an item is exported
+  only once a character's `wardrobe` lists it.
 - Still provisional: the action bubbles' paper texture and icons and the foot shadow
   (drawn in code until atelier's paper material and the character shadow are exported for the game).
 - Screen (Lucas, 2026-12-05): played upright on phones. About 360 art px (180 at density 1) across at a whole device zoom; a wider

@@ -1,0 +1,59 @@
+{
+ "id": "barba-longa",
+ "label": "Barba longa",
+ "slot": "beard",
+ "layer": 6,
+ "slots": [
+  "barba-longa",
+  "barba-longa-b"
+ ],
+ "colors": {
+  "barba-longa": "@cabelo",
+  "barba-longa-b": "@cabelo"
+ },
+ "variants": {
+  "grisalho": {
+   "colors": {
+    "barba-longa": "@algodao",
+    "barba-longa-b": "@algodao"
+   }
+  },
+  "loiro": {
+   "colors": {
+    "barba-longa": "@palha",
+    "barba-longa-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "barba-longa": "@tijolo",
+    "barba-longa-b": "@tijolo"
+   }
+  },
+  "cinza": {
+   "colors": {
+    "barba-longa": "@ferro",
+    "barba-longa-b": "@ferro"
+   }
+  },
+  "preto": {
+   "colors": {
+    "barba-longa": "@rocha-funda",
+    "barba-longa-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "barba-longa": "@terra",
+    "barba-longa-b": "@terra"
+   }
+  },
+  "branco": {
+   "colors": {
+    "barba-longa": "@algodao",
+    "barba-longa-b": "@algodao"
+   }
+  }
+ },
+ "note": "Meshes of art/models/cabelos.py bound to the head: the engine turns them with the face. How it is shaded: glb.recipes of the characters."
+}

@@ -1,0 +1,61 @@
+{
+ "id": "cabelo-surfista",
+ "label": "Cabelo surfista",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-surfista-lados",
+  "cabelo-surfista",
+  "cabelo-surfista-b"
+ ],
+ "colors": {
+  "cabelo-surfista-lados": "@cabelo",
+  "cabelo-surfista": "@cabelo",
+  "cabelo-surfista-b": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-surfista-lados": "@palha",
+    "cabelo-surfista": "@palha",
+    "cabelo-surfista-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-surfista-lados": "@tijolo",
+    "cabelo-surfista": "@tijolo",
+    "cabelo-surfista-b": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-surfista-lados": "@ferro",
+    "cabelo-surfista": "@ferro",
+    "cabelo-surfista-b": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-surfista-lados": "@algodao",
+    "cabelo-surfista": "@algodao",
+    "cabelo-surfista-b": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-surfista-lados": "@rocha-funda",
+    "cabelo-surfista": "@rocha-funda",
+    "cabelo-surfista-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-surfista-lados": "@terra",
+    "cabelo-surfista": "@terra",
+    "cabelo-surfista-b": "@terra"
+   }
+  }
+ },
+ "note": "Meshes of art/models/cabelos.py bound to the head: the engine turns them with the face. How it is shaded: glb.recipes of the characters."
+}

@@ -7,6 +7,7 @@ one skeleton, with every item they may wear and every tool they hold as meshes b
 Atelier draws each .glb as a character (characters/<id>.json "glb"): the bare body is the slots no item owns, each item
 of wear/<id>.json owns its "slots" and is drawn as a paperdoll layer, each tool shows only in its cycle. Material slots
 are named after what they are; the character file maps them to palette colours.
+The head, its eyes and what is worn on it but the hats come from cabeca.py and cabelos.py.
 Blender axes: +Z up, -Y front (the face), +X the body's left. The origin is the floor between the feet.
 """
 import math
@@ -18,56 +19,59 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from rig import (action, armature, bind, box, capsule, disc, ellipsoid, export_rigged, key_world, lerp_keys,  # noqa: E402
+from cabeca import at, HEAD_R, HEAD_Z, head, on_head  # noqa: E402
+from cabelos import BUN_AT, BUN_R, head_wear, turned  # noqa: E402
+from rig import (LOFT_POWER, action, armature, bind, box, capsule, disc, ellipsoid, export_rigged, key_world, lerp_keys,  # noqa: E402
                  loft, marker, out_dir, point)
 
 # ---- the two builds, in head heights (a head is 1 unit tall: the body is about 2.9 heads, as the approved drawn one)
 
 BUILDS = {
-    # homem: broad shoulders over narrow hips (a wedge); mulher: narrow shoulders, wide hips and a slight bust (an hourglass)
-    "homem": dict(shoulder_x=0.47, chest=(0.46, 0.31, 0.43), hips=(0.33, 0.27, 0.25), arm_r=0.13, leg_r=0.16,
-                  hand=0.15, foot=(0.14, 0.22, 0.09), bust=None, height_art=48,
-                  # the torso as rings (z, half width, half depth) from the waist to the neck: a wedge with square
-                  # shoulders sloping into the neck (critic 2026-12-10: an egg torso read as a puffy shirt)
-                  torso=[(0.92, 0.32, 0.25), (1.06, 0.35, 0.26), (1.28, 0.43, 0.3), (1.48, 0.47, 0.3), (1.6, 0.46, 0.27),
-                         (1.7, 0.38, 0.22), (1.77, 0.22, 0.16), (1.81, 0.13, 0.12)],
+    # homem: broad shoulders over narrow hips (a wedge); mulher: narrow shoulders, wide hips and a slight bust (an hourglass).
+    # Both redrawn for the silhouette (Lucas 2026-12-23): the arms hang clear of the waist, the legs part
+    # under the crotch without standing astride, on boots and hands big enough to read at farm size
+    "homem": dict(shoulder_x=0.4, chest=(0.42, 0.32, 0.43), hips=(0.27, 0.27, 0.24), arm_r=0.135, leg_r=0.15,
+                  hand=0.175, foot=(0.175, 0.28, 0.135), bust=None, height_art=48, ears=True, blush=False, moustache=True,
+                  # the torso as rings (z, half width, half depth) from the waist to the neck: a wedge with shoulders
+                  # sloping into the neck (critic 2026-12-10: an egg torso read as a puffy shirt)
+                  torso=[(0.92, 0.3, 0.25), (1.06, 0.32, 0.265), (1.28, 0.386, 0.3), (1.45, 0.44, 0.32), (1.56, 0.423, 0.3),
+                         (1.65, 0.36, 0.26), (1.72, 0.267, 0.205), (1.8, 0.17, 0.145)],
                   # the shirt's hem rings, under the torso's (a little flare over the waist)
-                  hem=[(0.84, 0.34, 0.27)]),
-    "mulher": dict(shoulder_x=0.35, chest=(0.35, 0.27, 0.41), hips=(0.43, 0.27, 0.29), arm_r=0.11, leg_r=0.155,
-                   hand=0.14, foot=(0.13, 0.2, 0.085), bust=(0.25, 0.11, 0.1), height_art=46,
+                  hem=[(0.84, 0.365, 0.28)],
+                  arm_out=(0.1, 0.13)),
+    "mulher": dict(shoulder_x=0.31, chest=(0.32, 0.28, 0.41), hips=(0.37, 0.28, 0.25), arm_r=0.105, leg_r=0.145,
+                   hand=0.145, foot=(0.155, 0.24, 0.12), bust=(0.25, 0.11, 0.1), height_art=46, ears=False, blush=True, moustache=False,
                    # a marked hourglass (Lucas 2026-12-11: her silhouette must read apart from his at farm size)
-                   torso=[(0.96, 0.34, 0.25), (1.1, 0.245, 0.2), (1.28, 0.3, 0.24), (1.48, 0.35, 0.25), (1.6, 0.34, 0.23),
-                          (1.7, 0.29, 0.2), (1.77, 0.18, 0.15), (1.81, 0.12, 0.11)],
-                   # over the wide hips: a short shirt stopping at the waist made the trousers a balloon
-                   # a fitted shirt: a straight hem over the hips, under the narrow waist
-                   hem=[(0.86, 0.465, 0.305), (1.0, 0.4, 0.27)],
-                   # the arms held out from the wide hips at rest, so they show against the background (critic
-                   # 2026-12-11: red over red, they vanished into the hips)
-                   arm_out=(0.11, 0.15)),
+                   torso=[(0.96, 0.31, 0.25), (1.1, 0.225, 0.2), (1.28, 0.28, 0.24), (1.46, 0.32, 0.25), (1.57, 0.315, 0.24),
+                          (1.67, 0.27, 0.2), (1.75, 0.2, 0.16), (1.83, 0.14, 0.12)],
+                   # a fitted shirt: a straight hem over the hips, wider than they are so no trousers show through it
+                   hem=[(0.84, 0.44, 0.315), (0.98, 0.36, 0.27)],
+                   # the hands held out from the wide hips at rest (critic 2026-12-11: red over red, they vanished)
+                   arm_out=(0.11, 0.2)),
 }
 
-HEAD_R = 0.5
-HEAD_Z = 2.3
 NECK_Z = 1.78
 SHOULDER_Z = 1.66
 CHEST_Z = 1.28
 HIP_Z = 0.78
-# wide enough that the trouser legs part below the crotch (critic 2026-12-11: a single blue block from the front)
-HIP_X = 0.2
+# wide enough that the trouser legs part from the front (critic 2026-12-11: a single blue block), and no wider: at 0.25
+# they stood astride (Lucas 2026-12-23)
+HIP_X = 0.212
 KNEE_Z = 0.4
 ANKLE_Z = 0.08
 ELBOW_DROP = 0.36
 HAND_DROP = 0.72
 # The forearm's angle (forward, degrees) while holding the can upright; the pour drops it by about 35 (critic: 32-38).
 REGADOR_HOLD = 60
-# The face turns up toward the iso camera (30 deg down), as the drawn body's pitch 20: otherwise the brow hides the eyes.
-FACE_PITCH = 22
 # A worn item lies this far over what it covers (units), so it wins the depth test everywhere it should show.
 CLOTH = 0.035
+# The bag's strap: how many straight lengths follow the chest, and where it meets the hip
+STRAP_LENGTHS = 6
+STRAP_HIP_Z = 0.95
 # The upper arm's mesh starts this far in from and below the shoulder joint, so its round top sits inside the torso's
 # shoulder slope (critic 2026-12-10: a sleeve round at the joint read as a ball on the shoulder)
 ARM_TOP_IN = 0.04
-ARM_TOP_DROP = 0.12
+ARM_TOP_DROP = 0.17
 
 
 def grown(rings, by):
@@ -115,18 +119,11 @@ def flat_top(obj, z):
     return obj
 
 
-def keep_above_fringe(obj, z, fringe):
-    """keep_above, with the front edge lowered by fringe(x) (x in head radii, a drop in head radii): the cap's own
-    edge cut into a fringe, so the hairline is not one straight line (Lucas 2026-12-10) and no lock is a separate blob
-    with its own outline."""
-    bm = bmesh.new()
-    bm.from_mesh(obj.data)
-    def floor_at(v):
-        front = min(1.0, max(0.0, -v.co.y / HEAD_R - 0.2) / 0.5)
-        return z - HEAD_R * fringe(v.co.x / HEAD_R) * front
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < floor_at(v)], context="VERTS")
-    bm.to_mesh(obj.data)
-    bm.free()
+def flat_boot(obj, toe):
+    """Press a boot flat on the floor and across its toe (depth y): a round one ended in a loose pixel under the foot."""
+    for v in obj.data.vertices:
+        v.co.z = max(v.co.z, 0.0)
+        v.co.y = max(v.co.y, toe)
     return obj
 
 
@@ -135,21 +132,6 @@ def keep_below(obj, z):
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > z], context="VERTS")
-    bm.to_mesh(obj.data)
-    bm.free()
-    return obj
-
-
-def teeth(x, width, depth):
-    """A row of locks: a drop of depth at each lock's middle, none between them."""
-    return depth * abs(math.cos(math.pi * x / width))
-
-
-def keep_below_front(obj, z, y):
-    """Keep only what is under height z and in front of depth y: a beard along the jaw."""
-    bm = bmesh.new()
-    bm.from_mesh(obj.data)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > z or v.co.y > y], context="VERTS")
     bm.to_mesh(obj.data)
     bm.free()
     return obj
@@ -171,22 +153,11 @@ def bones_of(b):
         bones[f"forearm.{side}"] = (elbow, (sx * (sx_ + out_hand), 0, SHOULDER_Z - HAND_DROP), f"upperarm.{side}")
         bones[f"thigh.{side}"] = ((sx * HIP_X, 0, HIP_Z), (sx * HIP_X, 0, KNEE_Z), "hips")
         bones[f"shin.{side}"] = ((sx * HIP_X, 0, KNEE_Z), (sx * HIP_X, 0, ANKLE_Z), f"thigh.{side}")
-    bones["crease"] = ((0, 0, 0.60), (0, 0, 0.82), "hips")
     return bones
 
 
-HEAD_TILT = Matrix.Translation((0, 0, HEAD_Z)) @ Matrix.Rotation(math.radians(-FACE_PITCH), 4, "X") @ Matrix.Translation((0, 0, -HEAD_Z))
-
-
 HAT_TIP = 20
-# the fringe of the longer cuts (over HEAD_Z): high enough to leave the eyes open
-LONG_FRINGE_Z = 0.07
-QUIFF_LEAN = 18  # degrees: its top leans forward, the front jutting over the forehead
-QUIFF_TURN = 16  # degrees it turns, its tip to one side
-EYE_X = 0.1
-EYE_Z = 0.0
-EYE_R = (0.085, 0.012, 0.12)  # flush: a bulge shades the face around it
-HAT_BRIM_Z = 0.36
+HAT_BRIM_Z = 0.46
 HAT_CROWN_H = 0.62
 # the crown is pressed flat this high over the brim, so its top is a few px wide at 1x
 HAT_CROWN_TOP = 0.52
@@ -200,42 +171,19 @@ def tip_back(obj):
     return obj
 
 
-def on_head(obj, arm):
-    obj.data.transform(HEAD_TILT)
-    return bind(obj, arm, "head")
-
-
 # ---- the bare body (neutral cotton underwear: a family game)
 
 def base_body(arm, b, bones):
-    # the head is its own slot: the character's drawn face (approved option A) is laid on its pixels per direction,
-    # placed by the empties face.mid and face.front
-    on_head(ellipsoid("cabeca", (HEAD_R, HEAD_R * 0.95, HEAD_R * 0.96), (0, 0, HEAD_Z), "cabeca", 20, 14), arm)
-    for sx in (1, -1):
-        # behind the head's middle, under the hairline: in profile an ear at the middle read as a scar (critic 2026-12-10)
-        on_head(ellipsoid(f"orelha.{sx}", (0.06, 0.08, 0.11), (sx * HEAD_R * 0.95, 0.1, HEAD_Z - 0.08), "cabeca", 8, 6), arm)
-    marker("face.mid", HEAD_TILT @ Vector((0, 0, HEAD_Z)), arm, "head")
-    marker("face.front", HEAD_TILT @ Vector((0, -HEAD_R * 0.95, HEAD_Z)), arm, "head")
-    # the eyes in 3D (Lucas 2026-12-09), one slot each: the model places and hides them, atelier's glb.stamps draws each
-    # as a crisp pixel eye over the pixels it covers (the character's glb.stamps)
-    for side, sx in (("e", 1), ("d", -1)):
-        on_head(ellipsoid(f"olho.{side}", EYE_R, (sx * EYE_X, -0.46, HEAD_Z + EYE_Z), f"olho-{side}", 10, 8), arm)
-    # a small flat nose: a round one shaded a brown smudge over the face (critic 2026-12-10)
-    on_head(ellipsoid("nariz", (0.045, 0.012, 0.04), (0, -0.462, HEAD_Z - 0.09), "cabeca", 8, 6), arm)
-    # the portrait's face marks: tiny flush marker slots (hidden where a character does not map them: the farm sheets)
-    # that place its stamps, eyes and 2 px of blush; a marker as big as the eye shades a seam around it on the bigger
-    # portrait (critic 2026-12-10: a brown smudge)
-    for side, sx in (("e", 1), ("d", -1)):
-        on_head(ellipsoid(f"retrato-olho.{side}", (0.02, 0.008, 0.02), (sx * EYE_X, -0.466, HEAD_Z + EYE_Z), f"retrato-olho-{side}", 8, 6), arm)
-        on_head(ellipsoid(f"bochecha.{side}", (0.02, 0.008, 0.02), (sx * 0.24, -0.403, HEAD_Z - 0.09), f"bochecha-{side}", 8, 6), arm)
-    on_head(ellipsoid("retrato-boca", (0.02, 0.008, 0.015), (0, -0.444, HEAD_Z - 0.17), "retrato-boca", 8, 6), arm)
+    """The bare body. Returns the places on the face its wear is laid on."""
+    places = head(arm, b["ears"], b["blush"], b["moustache"])
     bind(capsule("pescoco", (0, 0, NECK_Z - 0.1), (0, 0, HEAD_Z - 0.3), 0.14, 0.13, "pele"), arm, "spine")
     bind(loft("tronco", b["torso"], "pele"), arm, "spine")
     bind(ellipsoid("quadril", b["hips"], (0, 0, HIP_Z + 0.08), "pele", 16, 8), arm, "hips")
     if b["bust"]:
         bind(ellipsoid("busto", b["bust"], (0, -b["chest"][1] * 0.72, CHEST_Z + 0.12), "pele", 12, 8), arm, "spine")
-    # underwear in two small pieces of a plain neutral: a short vest over the chest, shorts over the hips
-    bind(loft("roupa.cima", grown([r for r in b["torso"][:-1] if r[0] >= CHEST_Z - 0.12], CLOTH * 0.5), "roupa-cima"), arm, "spine")
+    # underwear in two small pieces of a plain neutral: a short vest over the chest (cut lower than any collar, or it
+    # shows round the neck), shorts over the hips
+    bind(loft("roupa.cima", grown([r for r in b["torso"][:-2] if r[0] >= CHEST_Z - 0.12], CLOTH * 0.5), "roupa-cima"), arm, "spine")
     if b["bust"]:
         bind(ellipsoid("roupa.busto", [q + CLOTH * 0.5 for q in b["bust"]], (0, -b["chest"][1] * 0.72, CHEST_Z + 0.12), "roupa-cima", 12, 8), arm, "spine")
     bind(ellipsoid("roupa.baixo", [q + CLOTH * 0.5 for q in b["hips"]], (0, 0, HIP_Z + 0.08), "roupa-baixo", 16, 8), arm, "hips")
@@ -250,18 +198,43 @@ def base_body(arm, b, bones):
         bind(capsule(f"canela.{side}", sh[0], sh[1], b["leg_r"], b["leg_r"] * 0.85, "pele"), arm, f"shin.{side}")
         f = b["foot"]
         bind(ellipsoid(f"pe.{side}", f, (sx * HIP_X, -0.07, f[2] * 0.85), "pele", 10, 6), arm, f"shin.{side}")
+    return places
 
 
 # ---- what it may wear: each item its own slot, a shell a little over what it covers
 
+def shirt_ring(b, z):
+    """The shirt's half width and half depth at height z, between the rings it is built on."""
+    rings = b["hem"] + [r for r in b["torso"] if r[0] > b["hem"][-1][0]]
+    low, high = next(((q, r) for q, r in zip(rings, rings[1:]) if q[0] <= z <= r[0]), (rings[0], rings[0]))
+    share = (z - low[0]) / (high[0] - low[0] or 1)
+    return [low[i] + (high[i] - low[i]) * share for i in (1, 2)]
+
+
+def front_depth(b, z):
+    """How far forward the shirt's front lies at height z, the bust included (the furthest within a button's height)."""
+    def at(h):
+        torso = shirt_ring(b, h)[1]
+        if not b["bust"]:
+            return torso
+        up = min(1.0, abs(h - CHEST_Z - 0.12) / b["bust"][2])
+        return max(torso, b["chest"][1] * 0.72 + b["bust"][1] * math.sqrt(1 - up * up))
+    return max(at(z - 0.05), at(z), at(z + 0.05))
+
+
+def on_chest(b, x, z):
+    """The point of the shirt's front at x and height z."""
+    rx, ry = shirt_ring(b, z)
+    return Vector((x, -ry * (1 - min(1.0, abs(x) / rx) ** LOFT_POWER) ** (1 / LOFT_POWER) - CLOTH * 1.5, z))
+
+
 def starter_clothes(arm, b):
     """Buttons sit outside the shirt front. Borrow the shirt itself through the same material slot."""
-    seam = ([(0.91, 0.29), (1.13, 0.24), (1.30, 0.27), (1.40, 0.309), (1.53, 0.27), (1.67, 0.23)]
-            if b["bust"] else [(0.91, 0.27), (1.13, 0.275), (1.3, 0.3), (1.49, 0.31), (1.67, 0.245)])
+    seam = [(z, front_depth(b, z)) for z in ((0.91, 1.13, 1.3, 1.4, 1.53, 1.67) if b["bust"] else (0.91, 1.13, 1.3, 1.49, 1.67))]
     for i, ((z, depth), (top, end)) in enumerate(zip(seam, seam[1:])):
         a, btm = (0, -depth - CLOTH, z), (0, -end - CLOTH, top)
         bind(capsule(f"vista.{i}", a, btm, 0.02, 0.02, "vista", 8, caps=False), arm, "spine")
-    for i, (height, depth) in enumerate([seam[1], (1.37, 0.31), (1.595, 0.26 if b["bust"] else 0.27)]):
+    for i, (height, depth) in enumerate((z, front_depth(b, z)) for z in (1.13, 1.37, 1.595)):
         bind(ellipsoid(f"botao.{i}", (0.048, 0.04, 0.048), (0, -depth - CLOTH - 0.016, height), "botao", 10, 6), arm, "spine")
     if not b["bust"]:
         return
@@ -284,7 +257,8 @@ def starter_clothes(arm, b):
         right.add([vertex.index], weight * (1 - share), "REPLACE")
 
 
-def wardrobe(arm, b, bones):
+def wardrobe(arm, b, bones, places):
+    head_wear(arm, places)
     # camisa: the chest and short sleeves
     # the torso's shape a cloth out, its hem flaring a little over the waist, and a collar band round the neck (the
     # same slot: its depth edge draws the collar's line)
@@ -296,21 +270,18 @@ def wardrobe(arm, b, bones):
         bind(ellipsoid("camisa.busto", [q + CLOTH for q in b["bust"]], (0, -b["chest"][1] * 0.72, CHEST_Z + 0.12), "camisa", 12, 8), arm, "spine")
     # calca: the hips and both legs to the ankle
     bind(ellipsoid("calca.quadril", [r + CLOTH for r in b["hips"]], (0, 0, HIP_Z + 0.08), "calca", 16, 8), arm, "hips")
-    # the crease between the legs in the trousers' shadow tone, from the ankles up through the seat to the shirt's hem:
-    # a thin slab through the hips, seen only in the gap between the legs and as the seam over the seat (critic 2026-12-11)
+    # the seam over the seat in the trousers' shadow tone, up to the shirt's hem: a thin slab through the hips. Below it
+    # the legs stand apart, so nothing fills the gap between them
     seat = max(r[0] for r in b["hem"])
     hz, hr = HIP_Z + 0.08, b["hips"]
     seam = keep_below(ellipsoid("calca.vinco", (0.018, hr[1] + CLOTH + 0.004, hr[2] + CLOTH - 0.005), (0, 0, hz), "calca-vinco", 8, 12), seat)
-    # below the seat, within the legs' depth: hidden from the side, a dark gap between them from the front and back
-    gap_top = hz - hr[2]
     bind(seam, arm, "hips")
-    bind(box("calca.vinco.pernas", (0.035, 0.3, gap_top - 0.12 + 0.05), (0, 0, (gap_top + 0.05 + 0.12) / 2), "calca-vinco"), arm, "crease")
     for side, sx in (("l", 1), ("r", -1)):
         ua = bones[f"upperarm.{side}"]
         top = arm_top(b, sx)
         sleeve_end = Vector(top).lerp(Vector(ua[1]), 0.62)
-        # widening to an open hem, as a short sleeve hangs
-        bind(capsule(f"camisa.manga.{side}", top, sleeve_end, b["arm_r"] * 1.1 + CLOTH * 1.6, b["arm_r"] * 1.15 + CLOTH * 1.8, "camisa", caps=False), arm, f"upperarm.{side}")
+        # a straight open hem: one that widens stuck out as a spike on the shoulder's outline
+        bind(capsule(f"camisa.manga.{side}", top, sleeve_end, b["arm_r"] * 1.1 + CLOTH * 1.4, b["arm_r"] * 1.1 + CLOTH * 1.4, "camisa", caps=False), arm, f"upperarm.{side}")
         bind(ellipsoid(f"camisa.ombro.{side}", [b["arm_r"] * 1.1 + CLOTH * 1.6] * 3, top, "camisa", 12, 8), arm, f"upperarm.{side}")
         th, sh = bones[f"thigh.{side}"], bones[f"shin.{side}"]
         bind(capsule(f"calca.coxa.{side}", th[0], th[1], b["leg_r"] * 1.15 + CLOTH, b["leg_r"] + CLOTH, f"calca-perna-{side}"), arm, f"thigh.{side}")
@@ -319,62 +290,12 @@ def wardrobe(arm, b, bones):
         # which one slot drew as a single block from the front (critic 2026-12-11)
         # botas: a bigger foot and a cuff over the trousers' hem
         f = b["foot"]
-        bind(ellipsoid(f"botas.pe.{side}", (f[0] + CLOTH, f[1] + CLOTH, f[2] + CLOTH), (sx * HIP_X, -0.08, f[2] * 0.85), f"botas-{side}", 10, 6), arm, f"shin.{side}")
+        toe = -0.08 - (f[1] + CLOTH) * 0.9
+        boot = ellipsoid(f"botas.pe.{side}", (f[0] + CLOTH, f[1] + CLOTH, f[2] + CLOTH), (sx * HIP_X, -0.08, f[2] * 0.85), f"botas-{side}", 12, 8)
+        bind(flat_boot(boot, toe), arm, f"shin.{side}")
         # a darker sole a little wider than the boot, so the foot reads as a boot and not a bare blob
-        bind(ellipsoid(f"botas.sola.{side}", (f[0] + CLOTH, f[1] + CLOTH * 1.6, 0.035), (sx * HIP_X, -0.08, 0.035), "botas-sola", 12, 6), arm, f"shin.{side}")
-        bind(capsule(f"botas.cano.{side}", (sx * HIP_X, 0, ANKLE_Z), (sx * HIP_X, 0, ANKLE_Z + 0.16), b["leg_r"] * 0.9 + CLOTH * 2.2, b["leg_r"] * 0.95 + CLOTH * 2.2, f"botas-{side}"), arm, f"shin.{side}")
-    # cabelo-curto: a cap over the skull, its fringe cut above the eyes
-    short = ellipsoid("cabelo-curto", (HEAD_R + 0.05, HEAD_R * 0.95 + 0.06, HEAD_R * 0.96 + 0.05), (0, 0.03, HEAD_Z + 0.04), "cabelo-curto", 32, 28)
-    # swept to one side: longest over the left eyebrow, in pointed locks
-    on_head(keep_above_fringe(short, HEAD_Z + 0.06, lambda x: min(0.22, max(0.0, 0.5 - x) * 0.3) * (0.4 + teeth(x, 0.3, 0.6))), arm)
-    # cabelo-longo: the cap and the hair down the back to the shoulders
-    # bangs in a row of soft locks
-    long_cap = keep_above_fringe(ellipsoid("cabelo-longo", (HEAD_R + 0.06, HEAD_R * 0.95 + 0.07, HEAD_R * 0.96 + 0.06), (0, 0.03, HEAD_Z + 0.03), "cabelo-longo", 32, 28), HEAD_Z + LONG_FRINGE_Z, lambda x: 0.1 + teeth(x, 0.28, 0.1))
-    on_head(long_cap, arm)
-    # locks down both sides of the face to the shoulders, so long hair reads from the front too
-    for sx in (1, -1):
-        on_head(ellipsoid(f"cabelo-longo.lado.{sx}", (HEAD_R * 0.22, HEAD_R * 0.38, HEAD_R * 0.75), (sx * HEAD_R * 0.92, HEAD_R * 0.12, HEAD_Z - HEAD_R * 0.45), "cabelo-longo", 10, 10), arm)
-    on_head(ellipsoid("cabelo-longo.costas", (HEAD_R * 0.95, HEAD_R * 0.45, HEAD_R * 0.9), (0, HEAD_R * 0.62, HEAD_Z - 0.3), "cabelo-longo", 16, 10), arm)
-    # the hair styles offered on the character screen (Lucas 2026-12-10: 2-3 per body), each its own slot and item
-    # cabelo-raspado: a close crop down to the ears, no fringe; its wear colour is a grainy material (stubble)
-    shaved = ellipsoid("cabelo-raspado", (HEAD_R + 0.02, HEAD_R * 0.95 + 0.025, HEAD_R * 0.96 + 0.02), (0, 0.03, HEAD_Z + 0.01), "cabelo-raspado", 20, 14)
-    on_head(keep_above(shaved, HEAD_Z + HEAD_R * 0.2), arm)
-    # cabelo-topete: short darker sides tight to the head and a tall quiff (its own lighter slot) that rises above the
-    # skull's outline at the front, a little to one side, its tip hooking down toward the forehead (critic 2026-12-10:
-    # a quiff must change the silhouette; anything inside the head's outline read as a cap)
-    quiff_cap = ellipsoid("cabelo-topete", (HEAD_R + 0.03, HEAD_R * 0.95 + 0.035, HEAD_R * 0.96 + 0.03), (0, 0.03, HEAD_Z + 0.02), "cabelo-topete", 20, 14)
-    on_head(keep_above(quiff_cap, HEAD_Z + 0.06), arm)
-    quiff_at = (HEAD_R * 0.14, -HEAD_R * 0.68, HEAD_Z + HEAD_R * 0.8)
-    quiff = ellipsoid("cabelo-topete.onda", (HEAD_R * 0.62, HEAD_R * 0.3, HEAD_R * 0.55), quiff_at, "cabelo-topete-onda", 18, 10)
-    # leaning forward and turned a little, so its tip curls over the forehead to one side
-    quiff.data.transform(Matrix.Translation(quiff_at) @ Matrix.Rotation(math.radians(QUIFF_TURN), 4, "Z") @ Matrix.Rotation(math.radians(QUIFF_LEAN), 4, "X") @ Matrix.Translation(tuple(-v for v in quiff_at)))
-    on_head(quiff, arm)
-    # cabelo-moicano: a crest from the forehead to the nape, standing above the head's outline, the sides bare
-    # (critic 2026-12-10: shaved sides drawn as hair read as a short cut with an antenna; the scalp shows instead)
-    on_head(ellipsoid("cabelo-moicano", (HEAD_R * 0.3, HEAD_R * 1.04, HEAD_R * 0.6), (0, HEAD_R * 0.0, HEAD_Z + HEAD_R * 0.6), "cabelo-moicano", 12, 14), arm)
-    # cabelo-coque: the long cap, the hair gathered in a bun high at the back
-    # a curtain fringe parted in the middle, longer toward the temples
-    bun_cap = keep_above_fringe(ellipsoid("cabelo-coque", (HEAD_R + 0.05, HEAD_R * 0.95 + 0.06, HEAD_R * 0.96 + 0.05), (0, 0.03, HEAD_Z + 0.03), "cabelo-coque", 32, 28), HEAD_Z + LONG_FRINGE_Z, lambda x: min(0.24, abs(x) * 0.4))
-    on_head(bun_cap, arm)
-    # the bun on top, a little back: it shows over the head's outline from the front
-    on_head(ellipsoid("cabelo-coque.coque", (HEAD_R * 0.42, HEAD_R * 0.42, HEAD_R * 0.38), (0, HEAD_R * 0.3, HEAD_Z + HEAD_R * 1.12), "cabelo-coque", 14, 10), arm)
-    # cabelo-chanel: a bob as one mass, the long cut's cap and full side and back masses wider than the head, all cut
-    # flat at the jaw (critic 2026-12-10: a thin tube read as headphone straps, round puffs as earmuffs)
-    jaw = HEAD_Z - HEAD_R * 0.85
-    bob_cap = ellipsoid("cabelo-chanel", (HEAD_R + 0.06, HEAD_R * 0.95 + 0.07, HEAD_R * 0.96 + 0.06), (0, 0.03, HEAD_Z + 0.03), "cabelo-chanel", 32, 28)
-    # blunt bangs: one even line lower on the forehead
-    on_head(keep_above_fringe(bob_cap, HEAD_Z + LONG_FRINGE_Z, lambda x: 0.16), arm)
-    for sx in (1, -1):
-        side = ellipsoid(f"cabelo-chanel.lado.{sx}", (HEAD_R * 0.32, HEAD_R * 0.8, HEAD_R * 0.72), (sx * HEAD_R * 0.92, HEAD_R * 0.08, HEAD_Z - HEAD_R * 0.26), "cabelo-chanel", 14, 12)
-        on_head(keep_above(side, jaw), arm)
-    back = ellipsoid("cabelo-chanel.costas", (HEAD_R * 1.08, HEAD_R * 0.62, HEAD_R * 0.8), (0, HEAD_R * 0.42, HEAD_Z - HEAD_R * 0.2), "cabelo-chanel", 18, 12)
-    on_head(keep_above(back, jaw), arm)
-    # barba: around the jaw, under the eyes
-    # low on the jaw: the drawn eyes keep off any pixel an item covers, so a beard up the cheeks pushes them away
-    # a shell over the jaw: the chin and both sides up toward the ears, under the cheeks (critic 2026-12-10: a bar
-    # across the mouth read as a gag)
-    beard = ellipsoid("barba", (HEAD_R + 0.03, HEAD_R * 0.95 + 0.03, HEAD_R * 0.96 + 0.03), (0, 0, HEAD_Z), "barba", 20, 14)
-    on_head(keep_below_front(beard, HEAD_Z - HEAD_R * 0.3, HEAD_R * 0.15), arm)
+        bind(flat_boot(ellipsoid(f"botas.sola.{side}", (f[0] + CLOTH, f[1] + CLOTH * 1.6, 0.035), (sx * HIP_X, -0.08, 0.035), "botas-sola", 12, 6), toe - CLOTH * 0.6), arm, f"shin.{side}")
+        bind(capsule(f"botas.cano.{side}", (sx * HIP_X, 0, ANKLE_Z), (sx * HIP_X, 0, ANKLE_Z + 0.16), b["leg_r"] * 0.95 + CLOTH * 1.5, b["leg_r"] * 0.95 + CLOTH * 1.5, f"botas-{side}"), arm, f"shin.{side}")
     # chapeu: a straw hat, tipped back so the eyes show under its brim from the iso camera: a flat brim, a domed
     # crown rising above it (its own slot, a tone darker) and a thin band between them
     brim_z = HEAD_Z + HAT_BRIM_Z
@@ -393,11 +314,14 @@ def wardrobe(arm, b, bones):
 LENCO_FRONT_Z = 0.22  # over HEAD_Z: the scarf's edge across the forehead, above the eyes
 LENCO_NAPE_DROP = 0.5  # head radii lower at the back: it covers the head down to the nape
 LENCO_FOLD = 0.07  # height of the folded edge band over the forehead
-LENCO_DOT_R = 0.035
+LENCO_DOT_R = 0.05
+LENCO_DOT_SEAT = 0.045  # its middle over the skull: sunk in the cloth, so none stands out of the scarf's outline
 # the polka dots, as (x, z) on the unit sphere of the scarf, each placed on its front and back side
 LENCO_DOTS = [(0.0, 0.95), (0.45, 0.8), (-0.45, 0.8), (0.75, 0.5), (-0.75, 0.5), (0.25, 0.55), (-0.25, 0.55),
               (0.9, 0.15), (-0.9, 0.15), (0.55, 0.25), (-0.55, 0.25)]
-PESCADOR_BRIM_Z = 0.42  # over HEAD_Z
+LENCO_BUN_OUT = 0.07  # head radii over the bun it wraps
+LENCO_BUN_DOTS = [(0, 72), (75, 55), (-75, 55), (130, 80), (-130, 80), (180, 50)]  # degrees around from the face, down from the top
+PESCADOR_BRIM_Z = 0.52  # over HEAD_Z
 APRON_TOP = 1.5  # the bib's top (just under the collar)
 APRON_HEM = 0.42  # the skirt's hem, about the knee
 APRON_WAIST = 1.02
@@ -457,14 +381,21 @@ def villager_wear(arm, b):
     on_head(keep_front(keep_below_sloped(fold, HEAD_Z + LENCO_FRONT_Z + LENCO_FOLD, HEAD_R * LENCO_NAPE_DROP), -HEAD_R * 0.2), arm)
     # white polka dots, the classic headscarf (critic r1): small flush marks spread over the crown and the sides
     for i, (dx, dz) in enumerate(LENCO_DOTS):
-        at = Vector((dx, 0, dz)).normalized()
-        surface = (at.x * (HEAD_R + 0.075), 0.03 + at.y * (HEAD_R * 0.95 + 0.075), HEAD_Z + 0.03 + at.z * (HEAD_R * 0.96 + 0.065))
+        dot = Vector((dx, 0, dz))
+        surface = (dot.x * (HEAD_R + LENCO_DOT_SEAT), 0.03 + dot.y * (HEAD_R * 0.95 + LENCO_DOT_SEAT), HEAD_Z + 0.03 + dot.z * (HEAD_R * 0.96 + LENCO_DOT_SEAT))
         for sy in (-1, 1):
-            p = (surface[0], 0.03 + sy * math.sqrt(max(0.0, (HEAD_R * 0.95 + 0.075) ** 2 * (1 - (dx * dx + dz * dz)))), surface[2])
+            p = (surface[0], 0.03 + sy * math.sqrt(max(0.0, (HEAD_R * 0.95 + LENCO_DOT_SEAT) ** 2 * (1 - (dx * dx + dz * dz)))), surface[2])
             back = min(1.0, max(0.0, (p[1] / HEAD_R + 0.3) / 1.1))
-            if p[2] < HEAD_Z + LENCO_FRONT_Z + LENCO_FOLD - HEAD_R * LENCO_NAPE_DROP * back:
-                continue  # under the scarf's edge: it would float on the hair or the face
+            if p[2] < HEAD_Z + LENCO_FRONT_Z + LENCO_FOLD + 2 * LENCO_DOT_R - HEAD_R * LENCO_NAPE_DROP * back:
+                continue  # on or under the scarf's edge: it would float on the hair or the face
             on_head(ellipsoid(f"lenco.bolinha.{i}.{sy}", (LENCO_DOT_R,) * 3, p, "lenco-bolinha", 6, 4), arm)
+    # lenco-coque: the same scarf wrapped round a bun (over cabelo-coque's own), an item of its own: Tia Lurdinha's
+    middle, radii = at(*BUN_AT), [HEAD_R * (r + LENCO_BUN_OUT) for r in BUN_R]
+    on_head(ellipsoid("lenco.coque.pano", radii, middle, "lenco-coque", 20, 14), arm)
+    for i, (around, down) in enumerate(LENCO_BUN_DOTS):
+        d = turned(around, down)
+        p = middle + Vector([d[k] * (radii[k] - LENCO_DOT_R / 2) for k in range(3)])
+        on_head(ellipsoid(f"lenco.coque.bolinha.{i}", (LENCO_DOT_R,) * 3, p, "lenco-coque-bolinha", 6, 4), arm)
     # avental: a bib over the chest and a skirt to the knee, the front half of shells a cloth over the shirt and the
     # trousers, tied with a band round the waist (one item: pano for the venda, couro for the forge, as variants)
     out = CLOTH * 2.4
@@ -489,7 +420,7 @@ def villager_wear(arm, b):
     on_head(tip_back(keep_above(crown, pz - 0.02)), arm)
     on_head(tip_back(capsule("pescador.aba", (0, 0.06, pz), (0, 0.06, pz - 0.13), HEAD_R * 0.8, HEAD_R * 1.18, "pescador-aba", 20, caps=False)), arm)
     # boina: a flat cap, a full soft top leaning forward over a short stiff peak above the brow
-    cap_z = HEAD_Z + HEAD_R * 0.45
+    cap_z = HEAD_Z + HEAD_R * 0.62
     top = ellipsoid("boina", (HEAD_R * 1.08, HEAD_R * 1.12, HEAD_R * 0.5), (0, -HEAD_R * 0.06, cap_z), "boina", 20, 12)
     on_head(keep_above(top, cap_z - HEAD_R * 0.22), arm)
     peak = keep_front(disc("boina.pala", HEAD_R * 0.9, 0.035, (0, -HEAD_R * 0.38, cap_z - HEAD_R * 0.2), "boina-pala", 20), -HEAD_R * 0.62)
@@ -509,7 +440,7 @@ def carter_wear(arm, b, bones):
     """Danilo's own pieces (Lucas 2026-12-11: drawn from the real Danilo; the critic asked for a lantern and a sack so
     he reads at night as someone coming for the box). Like the villagers' wear, reusable by players later."""
     # bone: a baseball cap, a snug round crown over the head and a long stiff bill straight out over the brow
-    crown_z = HEAD_Z + HEAD_R * 0.32
+    crown_z = HEAD_Z + HEAD_R * 0.47
     crown = ellipsoid("bone", (HEAD_R * 1.05, HEAD_R * 1.02, HEAD_R * 0.78), (0, HEAD_R * 0.02, crown_z), "bone", 22, 14)
     on_head(keep_above(crown, crown_z - HEAD_R * 0.1), arm)
     # above the brow: the drawn eyes (and the glasses) must stay clear under it
@@ -539,11 +470,14 @@ def carter_wear(arm, b, bones):
         bind(part, arm, "forearm.l")
     point("lampiao.chama", (hand.x, hand.y, glass_z), arm, "forearm.l")
     # saco: a burlap sack slung on the back, its strap across the chest from the right shoulder to the left hip
-    back = b["chest"][1] + 0.12
+    back = b["chest"][1] + 0.14
     bind(ellipsoid("saco", (0.3, 0.17, 0.36), (0.04, back, CHEST_Z + 0.06), "saco", 16, 10), arm, "spine")
     bind(ellipsoid("saco.boca", (0.17, 0.1, 0.07), (0.04, back, CHEST_Z + 0.42), "saco-boca", 10, 6), arm, "spine")
-    front = -b["chest"][1] - CLOTH * 2
-    bind(capsule("saco.alca", (-b["shoulder_x"] * 0.7, front * 0.6, SHOULDER_Z + 0.05), (b["hips"][0] * 0.9, front * 0.85, HIP_Z + 0.2), 0.04, 0.04, "saco-alca", 8), arm, "spine")
+    # laid over the chest in short lengths: one straight bar sank into the shirt between its ends
+    shoulder, hip = (-b["shoulder_x"] * 0.7, SHOULDER_Z), (shirt_ring(b, STRAP_HIP_Z)[0] * 0.92, STRAP_HIP_Z)
+    path = [on_chest(b, *(p + (q - p) * i / STRAP_LENGTHS for p, q in zip(shoulder, hip))) for i in range(STRAP_LENGTHS + 1)]
+    for i, (start, end) in enumerate(zip(path, path[1:])):
+        bind(capsule(f"saco.alca.{i}", start, end, 0.04, 0.04, "saco-alca", 8), arm, "spine")
 
 # ---- tools: the approved tool models (art/models/enxada|regador|semente-mao.glb, built in art units by their own
 # scripts) mounted in the right hand; shown only in their cycle (character "tools"). Their anchors become points.
@@ -927,8 +861,6 @@ def sit(arm):
             v[f"arm.{side}"] = -23
             v[f"fore.{side}"] = -20
         pose(arm, frame, v)
-        # The standing trouser crease would hang down through the seat between bent legs.
-        key_world(arm, "crease", (-180, 0, 0), frame)
 
     action(arm, "sentar", len(angles), at)
 
@@ -946,7 +878,6 @@ def relax(arm):
             v[f"arm.{side}"] = -9
             v[f"fore.{side}"] = -38
         pose(arm, frame, v)
-        key_world(arm, "crease", (-180, 0, 0), frame)
     action(arm, "deitar-rede", len(angles), at)
 
 
@@ -964,7 +895,6 @@ def swing(arm):
             v[f"fore.{side}"] = -38
             v[f"armz.{side}"] = -37 if side == "l" else 37
         pose(arm, frame, v)
-        key_world(arm, "crease", (-180, 0, 0), frame)
     action(arm, "balançar", len(angles), at)
 
 
@@ -1067,7 +997,6 @@ def milking(arm):
             v[f"fore.{side}"] = -32 + (12 * pull if active else 0)
             v[f"army.{side}"] = 15 if side == "l" else -15
         pose(arm, frame, v)
-        key_world(arm, "crease", (-180, 0, 0), frame)
 
     action(arm, "ordenhar", 6, at)
 
@@ -1076,8 +1005,7 @@ def build(name, b):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bones = bones_of(b)
     arm = armature(bones)
-    base_body(arm, b, bones)
-    wardrobe(arm, b, bones)
+    wardrobe(arm, b, bones, base_body(arm, b, bones))
     if name == "mulher":
         patricia(arm, bones)
     tools(arm, bones, b["height_art"] / BODY_TOP)

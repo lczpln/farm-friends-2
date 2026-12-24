@@ -1,0 +1,61 @@
+{
+ "id": "cabelo-espetado",
+ "label": "Cabelo espetado",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-espetado-lados",
+  "cabelo-espetado",
+  "cabelo-espetado-b"
+ ],
+ "colors": {
+  "cabelo-espetado-lados": "@cabelo",
+  "cabelo-espetado": "@cabelo",
+  "cabelo-espetado-b": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-espetado-lados": "@palha",
+    "cabelo-espetado": "@palha",
+    "cabelo-espetado-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-espetado-lados": "@tijolo",
+    "cabelo-espetado": "@tijolo",
+    "cabelo-espetado-b": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-espetado-lados": "@ferro",
+    "cabelo-espetado": "@ferro",
+    "cabelo-espetado-b": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-espetado-lados": "@algodao",
+    "cabelo-espetado": "@algodao",
+    "cabelo-espetado-b": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-espetado-lados": "@rocha-funda",
+    "cabelo-espetado": "@rocha-funda",
+    "cabelo-espetado-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-espetado-lados": "@terra",
+    "cabelo-espetado": "@terra",
+    "cabelo-espetado-b": "@terra"
+   }
+  }
+ },
+ "note": "Meshes of art/models/cabelos.py bound to the head: the engine turns them with the face. How it is shaded: glb.recipes of the characters."
+}

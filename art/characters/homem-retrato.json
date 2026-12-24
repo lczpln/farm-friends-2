@@ -3,21 +3,9 @@
  "label": "Retrato (homem): a tela de personagem",
  "note": "The same Blender body as homem.json drawn three times as tall for the character screen (Lucas 2026-12-10: the farmer on the same pixel grid as the panel, no 2x blow-up). One cycle: it breathes (clip respirar: torso and head up one art px) and blinks on frame 1 (cycle stamps).",
  "glb": {
-  "bands": {
-   "camisa": 3,
-   "calca": 3,
-   "calca-perna-l": 3,
-   "calca-perna-r": 3,
-   "botas": 3,
-   "botas-l": 3,
-   "botas-r": 3,
-   "roupa-cima": 3,
-   "roupa-baixo": 3,
-   "calca-vinco": 3,
-   "pele-braco": 3
-  },
   "file": "models/homem.glb",
   "height": 144,
+  "unit": 50.94,
   "materials": {
    "pele": "@pele",
    "pele-braco": "@pele",
@@ -85,26 +73,507 @@
      "brightness": -0.2
     }
    },
-   "bochecha-e": {
-    "material": "@pele",
+   "palpebra-e": {
+    "material": "plain",
+    "values": {
+     "color": "@contorno",
+     "brightness": -0.6
+    }
+   },
+   "palpebra-d": {
+    "material": "plain",
+    "values": {
+     "color": "@contorno",
+     "brightness": -0.6
+    }
+   },
+   "olho-e": {
+    "material": "plain",
+    "values": {
+     "color": "@contorno",
+     "brightness": -0.6
+    }
+   },
+   "olho-d": {
+    "material": "plain",
+    "values": {
+     "color": "@contorno",
+     "brightness": -0.6
+    }
+   },
+   "olho-brilho-e": "@algodao",
+   "olho-brilho-d": "@algodao"
+  },
+  "bands": {
+   "camisa": 3,
+   "calca": 3,
+   "calca-perna-l": 3,
+   "calca-perna-r": 3,
+   "botas": 3,
+   "botas-l": 3,
+   "botas-r": 3,
+   "roupa-cima": 3,
+   "roupa-baixo": 3,
+   "calca-vinco": 3,
+   "pele-braco": 3
+  },
+  "recipes": {
+   "cabeca": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0.1,
+     "brightness": -0.05
+    },
+    "light": {
+     "contrast": 0.3,
+     "self": 0.2
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 2
+   },
+   "olho-*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 1,
     "outline": false
    },
-   "bochecha-d": {
-    "material": "@pele",
+   "palpebra-*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 1,
     "outline": false
    },
-   "retrato-olho-e": {
-    "material": "@pele",
+   "bochecha-*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 1,
     "outline": false
    },
-   "retrato-olho-d": {
-    "material": "@pele",
+   "oculos*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 1,
     "outline": false
    },
-   "retrato-boca": {
-    "material": "@pele",
+   "lenco*bolinha": {
+    "material": "plain",
+    "light": {
+     "contrast": 0.2,
+     "self": 0
+    },
     "outline": false
+   },
+   "barba*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0.1,
+     "brightness": 0.01
+    },
+    "light": {
+     "contrast": 0.95,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 4
+   },
+   "bigode*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0,
+     "brightness": -0.1
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 1,
+    "outline": false
+   },
+   "bigode-b-*": {
+    "values": {
+     "brightness": -0.28
+    }
+   },
+   "bigode-p-*": {
+    "values": {
+     "brightness": -0.28
+    }
+   },
+   "bigode-lado-*": {
+    "outline": true
+   },
+   "bigode-lado-b-*": {
+    "values": {
+     "brightness": -0.28
+    }
+   },
+   "cavanhaque": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0.1,
+     "brightness": -0.03
+    },
+    "light": {
+     "contrast": 0.95,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 4
+   },
+   "cavanhaque-*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0,
+     "brightness": -0.1
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 1,
+    "outline": false
+   },
+   "cavanhaque-b-*": {
+    "values": {
+     "brightness": -0.28
+    }
+   },
+   "cabelo-*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0.1,
+     "brightness": 0.05
+    },
+    "light": {
+     "contrast": 0.95,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 4
+   },
+   "cabelo-*-lados": {
+    "values": {
+     "brightness": 0.02
+    }
+   },
+   "cabelo-raspado": {
+    "values": {
+     "brightness": -0.03
+    },
+    "bands": 3
+   },
+   "cabelo-dreads-b": {
+    "values": {
+     "brightness": -0.21
+    }
+   },
+   "cabelo-rabo-de-cavalo-rabo*": {
+    "values": {
+     "brightness": 0.14
+    }
+   },
+   "cabelo-maria-chiquinha-rabo*": {
+    "values": {
+     "brightness": 0.1
+    }
+   },
+   "cabelo-trancas-tranca-b": {
+    "values": {
+     "brightness": -0.07
+    }
+   },
+   "cabelo-coque-coque": {
+    "values": {
+     "brightness": 0.08
+    }
+   },
+   "cabelo-coque-coque-b": {
+    "values": {
+     "brightness": -0.01
+    }
+   },
+   "cabelo-coque-sombra": {
+    "values": {
+     "brightness": -0.13
+    }
+   },
+   "cabelo-*-laco": {
+    "values": {
+     "brightness": 0.1
+    },
+    "bands": 3
    }
+  },
+  "snap": {
+   "about": "face.olhos",
+   "mid": "face.mid",
+   "px": 3,
+   "edge": 0.3,
+   "marks": [
+    {
+     "at": "face.olho-e",
+     "slots": [
+      "olho-e",
+      "olho-brilho-e"
+     ],
+     "size": [
+      2,
+      3
+     ]
+    },
+    {
+     "at": "face.palpebra-e",
+     "slots": [
+      "palpebra-e"
+     ],
+     "size": [
+      2,
+      1
+     ]
+    },
+    {
+     "at": "face.olho-e",
+     "cell": [
+      "face.olho-e-x",
+      "face.olho-e-y"
+     ],
+     "slots": [
+      "oculos*-f-e",
+      "oculos*-e-e",
+      "oculos*-l-e",
+      "oculos*-m-e"
+     ],
+     "size": [
+      2,
+      3
+     ]
+    },
+    {
+     "at": "face.olho-e",
+     "cell": [
+      "face.olho-e-x",
+      "face.olho-e-y"
+     ],
+     "slots": [
+      "oculos*-h-e"
+     ],
+     "size": [
+      2,
+      3
+     ],
+     "aside": 0.62
+    },
+    {
+     "at": "face.bigode-e",
+     "cell": [
+      "face.bigode-e-x",
+      "face.bigode-e-y"
+     ],
+     "slots": [
+      "bigode-a-e",
+      "cavanhaque-a-e",
+      "bigode-b-e",
+      "cavanhaque-b-e"
+     ],
+     "size": [
+      2,
+      3
+     ],
+     "from": "face.bigode"
+    },
+    {
+     "at": "face.bigode-e",
+     "cell": [
+      "face.bigode-e-x",
+      "face.bigode-e-y"
+     ],
+     "slots": [
+      "bigode-p-e"
+     ],
+     "size": [
+      2,
+      3
+     ],
+     "from": "face.bigode",
+     "aside": 0.5
+    },
+    {
+     "at": "face.bigode-lado-e",
+     "cell": [
+      "face.bigode-lado-e-x",
+      "face.bigode-lado-e-y"
+     ],
+     "slots": [
+      "bigode-lado-a-e",
+      "bigode-lado-b-e"
+     ],
+     "size": [
+      2,
+      3
+     ],
+     "from": "face.bigode",
+     "aside": 0.25
+    },
+    {
+     "at": "face.olho-d",
+     "slots": [
+      "olho-d",
+      "olho-brilho-d"
+     ],
+     "size": [
+      2,
+      3
+     ]
+    },
+    {
+     "at": "face.palpebra-d",
+     "slots": [
+      "palpebra-d"
+     ],
+     "size": [
+      2,
+      1
+     ]
+    },
+    {
+     "at": "face.olho-d",
+     "cell": [
+      "face.olho-d-x",
+      "face.olho-d-y"
+     ],
+     "slots": [
+      "oculos*-f-d",
+      "oculos*-e-d",
+      "oculos*-l-d",
+      "oculos*-m-d"
+     ],
+     "size": [
+      2,
+      3
+     ]
+    },
+    {
+     "at": "face.olho-d",
+     "cell": [
+      "face.olho-d-x",
+      "face.olho-d-y"
+     ],
+     "slots": [
+      "oculos*-h-d"
+     ],
+     "size": [
+      2,
+      3
+     ],
+     "aside": 0.62
+    },
+    {
+     "at": "face.bigode-d",
+     "cell": [
+      "face.bigode-d-x",
+      "face.bigode-d-y"
+     ],
+     "slots": [
+      "bigode-a-d",
+      "cavanhaque-a-d",
+      "bigode-b-d",
+      "cavanhaque-b-d"
+     ],
+     "size": [
+      2,
+      3
+     ],
+     "from": "face.bigode"
+    },
+    {
+     "at": "face.bigode-d",
+     "cell": [
+      "face.bigode-d-x",
+      "face.bigode-d-y"
+     ],
+     "slots": [
+      "bigode-p-d"
+     ],
+     "size": [
+      2,
+      3
+     ],
+     "from": "face.bigode",
+     "aside": 0.5
+    },
+    {
+     "at": "face.bigode-lado-d",
+     "cell": [
+      "face.bigode-lado-d-x",
+      "face.bigode-lado-d-y"
+     ],
+     "slots": [
+      "bigode-lado-a-d",
+      "bigode-lado-b-d"
+     ],
+     "size": [
+      2,
+      3
+     ],
+     "from": "face.bigode",
+     "aside": 0.25
+    },
+    {
+     "slots": [
+      "lenco*bolinha"
+     ]
+    }
+   ]
   }
  },
  "directions": 8,
@@ -121,7 +590,18 @@
     350,
     350,
     350
-   ]
+   ],
+   "swap": {
+    "frames": [
+     1
+    ],
+    "hide": [
+     "olho-*"
+    ],
+    "show": [
+     "palpebra-*"
+    ]
+   }
   }
  },
  "wardrobe": [
@@ -141,7 +621,24 @@
   "cabelo-maria-chiquinha",
   "camisa-botoes",
   "cavanhaque",
-  "bigode"
+  "bigode",
+  "cabelo-black-power",
+  "cabelo-cachos",
+  "cabelo-rabo-de-cavalo",
+  "cabelo-trancas",
+  "cabelo-dreads",
+  "cabelo-espetado",
+  "cabelo-surfista",
+  "cabelo-repartido",
+  "cabelo-mullet",
+  "barba-longa",
+  "chapeu-pescador",
+  "boina",
+  "bone",
+  "lenco",
+  "camisa-xadrez",
+  "camisa-listrada",
+  "oculos-grau"
  ],
  "variants": {
   "morena": {
@@ -168,910 +665,121 @@
   "corpo": [],
   "alca": [],
   "crivo": [],
-  "grao": []
+  "grao": [],
+  "palpebra-e": [],
+  "palpebra-d": [],
+  "cavanhaque-a-d": [],
+  "cavanhaque-b-d": [],
+  "cavanhaque-a-e": [],
+  "cavanhaque-b-e": []
  },
- "drawn": [
+ "spin": [
   {
-   "height": 144,
-   "legend": {
-    "Y": "pele",
-    "O": "pele-3",
-    "z": "pele+1",
-    "y": "pele",
-    "x": "pele-1",
-    "w": "pele-2",
-    "p": "@contorno",
-    "g": "@algodao",
-    "b": "pele-2",
-    "r": "@fruta",
-    "n": "pele-1",
-    "m": "@tijolo",
-    "k": "pele-3"
-   },
-   "on": [
+   "about": "face.mid",
+   "slots": [
     "cabeca",
-    "retrato-olho-e",
-    "retrato-olho-d",
-    "bochecha-e",
-    "bochecha-d",
-    "retrato-boca",
-    "olho-e",
-    "olho-d",
-    "pele",
-    "pele"
+    "olho-*",
+    "palpebra-*",
+    "bochecha-*",
+    "cabelo-*",
+    "barba*",
+    "bigode*",
+    "cavanhaque*",
+    "oculos*",
+    "chapeu*",
+    "pescador*",
+    "bone*",
+    "boina*",
+    "lenco*"
    ],
-   "views": {
-    "down": {
-     "rows": [
-      "....................yzzyyyyyyyy....................",
-      ".................zzzzzzzzzyyyyyyyy.................",
-      "...............zzzzzzzzzzzzyyyyyyyyy...............",
-      ".............zzzzzzzzzzzzzzzyyyyyyyyyy.............",
-      "...........zzzzzzzzzzzzzzzzzyyyyyyyyyyyy...........",
-      "..........zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyy..........",
-      ".........zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyy.........",
-      "........zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyy........",
-      ".......zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyy.......",
-      "......zzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy......",
-      "......zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyy......",
-      ".....zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyy.....",
-      "....yzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyx....",
-      "....zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyx....",
-      "....zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyx....",
-      "...yzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyxx...",
-      "...yzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyxx...",
-      "...yzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyxx...",
-      "..yyzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxx..",
-      "..yyyzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx..",
-      "..yyyyyzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx..",
-      ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxy.",
-      ".yyyyyyyyyyyyybbbyyyyyyyyyyyyyyyyybbbyyyyyyyxxxxxy.",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxyx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxwyx",
-      "yyyyyyyyyyyyyyyppyyyyyyyyyyyyyyyyppyyyyyyyxxxxxxwyx",
-      "yyyyyyyyyyyyyygpppyyyyyyyyyyyyyygpppyyyyyxxxxxxxwxx",
-      "yyyyyyyyyyyyyyppppyyyyyyyyyyyyyyppppyyyyxxxxxxxwyxw",
-      ".yyyyyyyyyyyyyppppyyyyyyyyyyyyyyppppyyyxxxxxxxxwxx.",
-      ".yyyyyyyyyyyyyyppyyyyyyyyyyyyyyyyppyyyxxxxxxxxxwxw.",
-      "..xwyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxwxw..",
-      "....yyyyyyyyyyyyyyyyyyyyyynyyyyyyyyyxxxxxxxxxww....",
-      "....yyyyyyyyyyyyyyyyyyyyyynyyyyyyyyxxxxxxxxxxww....",
-      ".....yyyyyyrryyyyyyyyyyyyyyyyyyyyxxxxrrxxxxxww.....",
-      "......yyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxww......",
-      "......yyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxwww......",
-      ".......yyyyyyyyyyyyyyyykyyykxxxxxxxxxxxxxwww.......",
-      "........yyyyyyyyyyyyyyyykkkxxxxxxxxxxxxxwww........",
-      ".........yyyyyyyyyyyyyyyxxxxxxxxxxxxxxwwww.........",
-      "..........xxyyyyyyyyxxxxxxxxxxxxxxxxwwwww..........",
-      "...........xxxxxxxxxxxxxxxxxxxxxxxwwwwww...........",
-      ".............xxxxxxxxxxxxxxxxxxwwwwwww.............",
-      "...............xxxxxxxxxxxwwwwwwwwww...............",
-      ".................xxxxxxxxxwwwwwwww.................",
-      "...................wwxxwwwwwwwww...................",
-      "....................wwwwwwwwwww....................",
-      "......................wwwwwww......................"
-     ],
-     "anchor": [
-      25,
-      22
-     ]
-    },
-    "up": {
-     "rows": [
-      "....................yzzyyyyyyyy....................",
-      ".................zzzzzzzzzyyyyyyyy.................",
-      "...............zzzzzzzzzzzzyyyyyyyyy...............",
-      ".............zzzzzzzzzzzzzzzyyyyyyyyyy.............",
-      "...........zzzzzzzzzzzzzzzzzyyyyyyyyyyyy...........",
-      "..........zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyy..........",
-      ".........zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyy.........",
-      "........zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyy........",
-      ".......zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyy.......",
-      "......zzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy......",
-      "......zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyy......",
-      ".....zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyy.....",
-      "....yzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyx....",
-      "....zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyx....",
-      "....zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyx....",
-      "...yzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyxx...",
-      "...yzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyxx...",
-      "...yzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyxx...",
-      "..yyzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxx..",
-      "..yyyzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx..",
-      "..yyyyyzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx..",
-      "..yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxx..",
-      "..yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxy..",
-      ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxyy.",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxyyx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxyyyx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxyyyx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxyyyx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxyyxx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxyyxw",
-      ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxwyxx.",
-      ".yyxwyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxwyxxw.",
-      "....yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxww....",
-      ".....yyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxww.....",
-      "......yyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxww......",
-      "......yyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxwww......",
-      ".......yyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxxwww.......",
-      "........yyyyyyyyyyyyyyyyyyxxxxxxxxxxxxxxwww........",
-      ".........yyyyyyyyyyyyyyyxxxxxxxxxxxxxxwwww.........",
-      "..........xxyyyyyyyyxxxxxxxxxxxxxxxxxwwww..........",
-      "...........xxxxxxxxxxxxxxxxxxxxxxxxwwwww...........",
-      ".............xxxxxxxxxxxxxxxxxxxxwwwww.............",
-      "...............xxxxxxxxxxxxxxxxwwwww...............",
-      ".................xxxxxxxxxxxxwwwww.................",
-      "....................wxxwwwwwwww...................."
-     ],
-     "anchor": [
-      25,
-      22
-     ]
-    },
-    "left": {
-     "rows": [
-      "..................yzzzyyyyyyy.................",
-      "...............zzzzzzzzzyyyyyyyy..............",
-      ".............zzzzzzzzzzzzyyyyyyyyy............",
-      "...........zzzzzzzzzzzzzzyyyyyyyyyyy..........",
-      "..........zzzzzzzzzzzzzzzzyyyyyyyyyyy.........",
-      ".........zzzzzzzzzzzzzzzzzyyyyyyyyyyyy........",
-      "........zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyy.......",
-      ".......zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyy......",
-      "......zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyy.....",
-      ".....zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyy....",
-      ".....zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy....",
-      "....zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyy...",
-      "...yzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyx..",
-      "...zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyx..",
-      "...zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyx..",
-      "..yzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyxx.",
-      "..yzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyxx.",
-      "..yzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyxx.",
-      "..yyzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyxxx.",
-      ".yyyzbbzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx",
-      ".yyyyyzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxx",
-      ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxx",
-      ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxx",
-      ".yyyyypyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxx",
-      ".yyyygpyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxx",
-      ".yyyyppyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxw",
-      ".Oyyyppyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxx.",
-      "OYyyyypyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxx.",
-      ".Oyyyyyyyyyyyyyyyyyyyyyyyyyxxyyyyyyyxxxxxxxxw.",
-      "..yyyyyyyyyyyyyyyyyyyyyyyyywwxyyyyyxxxxxxxxww.",
-      "...yyyyyyyyyyyyyyyyyyyyyyyyywxyxyyxxxxxxxxxw..",
-      "...yyyyyyyyyyyyyyyyyyyyyyyyxxyyxyxxxxxxxxxww..",
-      "...yyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxwww..",
-      "....yyrryyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxww...",
-      ".....yyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxww....",
-      ".....yyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxwww....",
-      "......yyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxwww.....",
-      ".......yyyyyyyyyyyyyyyyyxxxxxxxxxxxxwwww......",
-      "........yyyyyyyyyyyyyxxxxxxxxxxxxxxwwww.......",
-      ".........xyyyyyyyyxxxxxxxxxxxxxxxxwwww........",
-      "..........xxxxxxxxxxxxxxxxxxxxxxwwwww.........",
-      "...........xxxxxxxxxxxxxxxxxxxxwwwww..........",
-      ".............xxxxxxxxxxxxxxxxwwwww............",
-      "...............xxxxxxxxxxxwwwwww..............",
-      "..................wxxxwwwwwww................."
-     ],
-     "anchor": [
-      23,
-      22
-     ]
-    },
-    "right": {
-     "rows": [
-      ".................yzzzyyyyyyy..................",
-      "..............zzzzzzzzzyyyyyyyy...............",
-      "............zzzzzzzzzzzzyyyyyyyyy.............",
-      "..........zzzzzzzzzzzzzzyyyyyyyyyyy...........",
-      ".........zzzzzzzzzzzzzzzzyyyyyyyyyyy..........",
-      "........zzzzzzzzzzzzzzzzzyyyyyyyyyyyy.........",
-      ".......zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyy........",
-      "......zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyy.......",
-      ".....zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyy......",
-      "....zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyy.....",
-      "....zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy.....",
-      "...zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyy....",
-      "..yzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyx...",
-      "..zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyx...",
-      "..zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyx...",
-      ".yzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyxx..",
-      ".yzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyxx..",
-      ".yzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyxx..",
-      ".yyzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyxxx..",
-      "yyyzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyybbyxxxx.",
-      "yyyyyzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxx.",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxx.",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxx.",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyypxxxxx.",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyygpxxxxx.",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxppxxxxw.",
-      ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxppxxxxO.",
-      ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxpxxxxYO",
-      ".yyyyyyyyyyyyyyyyxxyyyyyyyyyyyyyyyyxxxxxxxxwO.",
-      ".yyyyyyyyyyyyyyyxwwyyyyyyyyyyyyyyyxxxxxxxxww..",
-      "..yyyyyyyyyyyyyyxwyyyxyyyyyyyyyyyxxxxxxxxxw...",
-      "..yyyyyyyyyyyyyyyxxyxxyyyyyyyyyyxxxxxxxxxww...",
-      "..yyyyyyyyyyyyyyyyyyxyyyyyyyyyyxxxxxxxxxwww...",
-      "...yyyyyyyyyyyyyyyyxwyyyyyyyyxxxxxxxxrrxww....",
-      "....yyyyyyyyyyyyyxxxyyyyyyyyxxxxxxxxxxxww.....",
-      "....yyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxwww.....",
-      ".....yyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxwww......",
-      "......yyyyyyyyyyyyyyyyyxxxxxxxxxxxxwwww.......",
-      ".......yyyyyyyyyyyyyxxxxxxxxxxxxxxwwww........",
-      "........xyyyyyyyyxxxxxxxxxxxxxxxxwwww.........",
-      ".........xxxxxxxxxxxxxxxxxxxxxxwwwww..........",
-      "..........xxxxxxxxxxxxxxxxxxxxwwwww...........",
-      "............xxxxxxxxxxxxxxxxwwwww.............",
-      "..............xxxxxxxxxxxwwwwww...............",
-      ".................wxxxwwwwwww.................."
-     ],
-     "anchor": [
-      22,
-      22
-     ]
-    },
-    "down-left": {
-     "rows": [
-      ".................yzzzyyyyyy..................",
-      "..............zzzzzzzzzyyyyyyyy..............",
-      "............zzzzzzzzzzzzyyyyyyyyy............",
-      "..........zzzzzzzzzzzzzzzyyyyyyyyyy..........",
-      ".........zzzzzzzzzzzzzzzzyyyyyyyyyyy.........",
-      ".......zzzzzzzzzzzzzzzzzzyyyyyyyyyyyy........",
-      "......zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyy......",
-      ".....zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyy......",
-      "....zzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyy.....",
-      "....zzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyy....",
-      "...zzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy...",
-      "..zzzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy...",
-      "..zzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyy..",
-      ".yzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyy..",
-      ".zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyx.",
-      ".zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyx.",
-      "yzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyxx",
-      "yyzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyxx",
-      "yyzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyxxx",
-      "yyyzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxx",
-      "yyyyyyzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxwxx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxwwx",
-      "yyyyybbbyyyyyybbbyyyyyyyyyyyyyyyyyyyyyyyyxwww",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxyww",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxyyyw",
-      "yyyyppyyyyyyyyyppyyyyyyyyyyyyyyyyyyyyyyxyyyyx",
-      "yyygpppyyyyyyygpppyyyyyyyyyyyyyyyyyyyyxxyyyyx",
-      "yyyppppyyyyyyyppppyyyyyyyyyyyyyyyyyyyxxxyyyyx",
-      "yyyppppyyyyyyyppppyyyyyyyyyyyyyyyyyyxxxxyyyyx",
-      ".yyyppyyyyyyyyyppyyyyyyyyyyyyyyyyyyxxxxxyyyxx",
-      ".yyyyyyynyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxyyyyxx",
-      "..yyyyyynyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxyyyxx.",
-      "..yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxyywxw.",
-      "...yyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxww..",
-      "...yyyyyyyyyyyyyyyyrryyyyyyyyxxxxxxxxxxwww...",
-      "....yyyykyyyyyyyyyyyyyyyyyyyxxxxxxxxxxwww....",
-      ".....yyyykyyyyyyyyyyyyyyyyxxxxxxxxxxxwwww....",
-      "......yyyyyyyyyyyyyyyyyyxxxxxxxxxxxxwwww.....",
-      "......xyyyyyyyyyyyyyyxxxxxxxxxxxxxxwwww......",
-      "........xyyyyyyyyyxxxxxxxxxxxxxxxwwwww.......",
-      ".........xxxxxxxxxxxxxxxxxxxxxxwwwww.........",
-      "..........xxxxxxxxxxxxxxxxxxwwwwwww..........",
-      "...........wxxxxxxxxxxxwwwwwwwwww............",
-      "............wwxxxxxxxxxwwwwwwww..............",
-      "..............wwwwxxxwwwwwww.................",
-      "..............wwwwwwwwww.....................",
-      "..................www........................"
-     ],
-     "anchor": [
-      22,
-      22
-     ]
-    },
-    "down-right": {
-     "rows": [
-      "..................zzyyyyyyyy.................",
-      "..............zzzzzzzzzyyyyyyyy..............",
-      "............zzzzzzzzzzzzyyyyyyyyy............",
-      "..........zzzzzzzzzzzzzzyyyyyyyyyyy..........",
-      ".........zzzzzzzzzzzzzzzyyyyyyyyyyyy.........",
-      "........zzzzzzzzzzzzzzzzyyyyyyyyyyyyyy.......",
-      "......zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyy......",
-      "......zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyy.....",
-      ".....zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy....",
-      "....zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy....",
-      "...zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyy...",
-      "...zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyx..",
-      "..zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyy..",
-      "..zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyx.",
-      ".zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyx.",
-      ".zzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyx.",
-      "yzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyxxx",
-      "yzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyxxx",
-      "yyzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxx",
-      "yyzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx",
-      "yyyyzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyybbbyyyyyybbbxxxxx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyppyyyyyyyyyppxxxxx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyygpppyyyyyyygpppxxxw",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyppppyyyyyyxppppxxxw",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyppppyyyyyxxppppxxww",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyppyyyyyxxxxppxxxw.",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxnxxxww.",
-      ".yyyyxyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxnxxxw..",
-      ".yyyxwyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxww..",
-      "..xxwyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxww...",
-      "...yyyyyyyyyyyyyyyyyyyyrryyxxxxxxxxxxxxwww...",
-      "....yyyyyyyyyyyyyyyyyyyyyyxxxxxxxxkxxxwww....",
-      "....yyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxkxwww.....",
-      ".....yyyyyyyyyyyyyyyyyxxxxxxxxxxxxxxwww......",
-      "......yyyyyyyyyyyyyxxxxxxxxxxxxxxxxwwww......",
-      ".......xxyyyyyyxxxxxxxxxxxxxxxxxxwwww........",
-      ".........xxxxxxxxxxxxxxxxxxxxxxwwwww.........",
-      "..........xxxxxxxxxxxxxxxxxwwwwwwww..........",
-      "............xxxxxxxxxxxwwwwwwwwwww...........",
-      "..............xxxxxxxxxwwwwwwwwww............",
-      ".................wxxwwwwwwwwwww..............",
-      ".....................wwwwwwwwww..............",
-      "........................www.................."
-     ],
-     "anchor": [
-      22,
-      22
-     ]
-    },
-    "up-left": {
-     "rows": [
-      "..................zzyyyyyyyy.................",
-      "..............zzzzzzzzzyyyyyyyy..............",
-      "............zzzzzzzzzzzzyyyyyyyyy............",
-      "..........zzzzzzzzzzzzzzyyyyyyyyyyy..........",
-      ".........zzzzzzzzzzzzzzzyyyyyyyyyyyy.........",
-      "........zzzzzzzzzzzzzzzzyyyyyyyyyyyyyy.......",
-      "......zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyy......",
-      "......zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyy.....",
-      ".....zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy....",
-      "....zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy....",
-      "...zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyy...",
-      "...zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyx..",
-      "..zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyy..",
-      "..zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyx.",
-      ".zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyx.",
-      ".zzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyx.",
-      "yzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyxxx",
-      "yzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyxxx",
-      "yyzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxx",
-      "yyzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx",
-      "yyyyzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxw",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxw",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxw",
-      ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxw.",
-      ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxww.",
-      ".yyyyyyyyyyyxyyyyyyyyyyyyyyyyyyyxxxxxxxxxxw..",
-      "..yyyyyyyyyyxyyyyyyyyyyyyyyyyyxxxxxxxxxxxww..",
-      "..yyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxww...",
-      "...yyyyyyxxyyyyyyyyyyyyyyyyxxxxxxxxxxxxwww...",
-      "....yyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxwww....",
-      "....yyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxxwww.....",
-      ".....yyyyyyyyyyyyyyyyyxxxxxxxxxxxxxxwww......",
-      "......yyyyyyyyyyyyyxxxxxxxxxxxxxxxxwwww......",
-      ".......xxyyyyyyxxxxxxxxxxxxxxxxxxwwww........",
-      ".........xxxxxxxxxxxxxxxxxxxxxxwwwww.........",
-      "..........xxxxxxxxxxxxxxxxxxxxwwwww..........",
-      "............xxxxxxxxxxxxxxxwwwwww............",
-      "..............xxxxxxxxxxxwwwwww..............",
-      ".................wxxwwwwwww.................."
-     ],
-     "anchor": [
-      22,
-      22
-     ]
-    },
-    "up-right": {
-     "rows": [
-      ".................yzzzyyyyyy..................",
-      "..............zzzzzzzzzyyyyyyyy..............",
-      "............zzzzzzzzzzzzyyyyyyyyy............",
-      "..........zzzzzzzzzzzzzzzyyyyyyyyyy..........",
-      ".........zzzzzzzzzzzzzzzzyyyyyyyyyyy.........",
-      ".......zzzzzzzzzzzzzzzzzzyyyyyyyyyyyy........",
-      "......zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyy......",
-      ".....zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyy......",
-      "....zzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyy.....",
-      "....zzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyy....",
-      "...zzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy...",
-      "..zzzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy...",
-      "..zzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyy..",
-      ".yzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyy..",
-      ".zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyx.",
-      ".zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyx.",
-      "yzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyxx",
-      "yyzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyxx",
-      "yyzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyxxx",
-      "yyyzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxx",
-      "yyyyyyzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxx",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxw",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxw",
-      ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxw.",
-      ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxw.",
-      "..yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxww.",
-      "..yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxww..",
-      "...yyyyyyyyyyyyyyyyyyyyyyyyyyyyxxyxxxxxxwww..",
-      "...yyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxwww...",
-      "....yyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxwww....",
-      ".....yyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxwwww....",
-      "......yyyyyyyyyyyyyyyyyyxxxxxxxxxxxxwwww.....",
-      "......xyyyyyyyyyyyyyyxxxxxxxxxxxxxxwwww......",
-      "........xyyyyyyyyyxxxxxxxxxxxxxxxxwwww.......",
-      ".........xxxxxxxxxxxxxxxxxxxxxxxwwww.........",
-      "..........xxxxxxxxxxxxxxxxxxxxwwwww..........",
-      "............xxxxxxxxxxxxxxxxwwwww............",
-      "..............xxxxxxxxxxxxwwwww..............",
-      "..................xxxwwwwwww................."
-     ],
-     "anchor": [
-      22,
-      22
-     ]
-    }
-   },
-   "swap": {
-    "retrato": {
-     "frames": [
-      1
-     ],
-     "views": {
-      "down": {
-       "rows": [
-        "....................yzzyyyyyyyy....................",
-        ".................zzzzzzzzzyyyyyyyy.................",
-        "...............zzzzzzzzzzzzyyyyyyyyy...............",
-        ".............zzzzzzzzzzzzzzzyyyyyyyyyy.............",
-        "...........zzzzzzzzzzzzzzzzzyyyyyyyyyyyy...........",
-        "..........zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyy..........",
-        ".........zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyy.........",
-        "........zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyy........",
-        ".......zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyy.......",
-        "......zzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy......",
-        "......zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyy......",
-        ".....zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyy.....",
-        "....yzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyx....",
-        "....zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyx....",
-        "....zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyx....",
-        "...yzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyxx...",
-        "...yzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyxx...",
-        "...yzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyxx...",
-        "..yyzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxx..",
-        "..yyyzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx..",
-        "..yyyyyzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx..",
-        ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxy.",
-        ".yyyyyyyyyyyyybbbyyyyyyyyyyyyyyyyybbbyyyyyyyxxxxxy.",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxyx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxwyx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxwyx",
-        "yyyyyyyyyyyyyypyypyyyyyyyyyyyyyypyypyyyyyxxxxxxxwxx",
-        "yyyyyyyyyyyyyyyppyyyyyyyyyyyyyyyyppyyyyyxxxxxxxwyxw",
-        ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxwxx.",
-        ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxwxw.",
-        "..xwyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxwxw..",
-        "....yyyyyyyyyyyyyyyyyyyyyynyyyyyyyyyxxxxxxxxxww....",
-        "....yyyyyyyyyyyyyyyyyyyyyynyyyyyyyyxxxxxxxxxxww....",
-        ".....yyyyyyrryyyyyyyyyyyyyyyyyyyyxxxxrrxxxxxww.....",
-        "......yyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxww......",
-        "......yyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxwww......",
-        ".......yyyyyyyyyyyyyyyykyyykxxxxxxxxxxxxxwww.......",
-        "........yyyyyyyyyyyyyyyykkkxxxxxxxxxxxxxwww........",
-        ".........yyyyyyyyyyyyyyyxxxxxxxxxxxxxxwwww.........",
-        "..........xxyyyyyyyyxxxxxxxxxxxxxxxxwwwww..........",
-        "...........xxxxxxxxxxxxxxxxxxxxxxxwwwwww...........",
-        ".............xxxxxxxxxxxxxxxxxxwwwwwww.............",
-        "...............xxxxxxxxxxxwwwwwwwwww...............",
-        ".................xxxxxxxxxwwwwwwww.................",
-        "...................wwxxwwwwwwwww...................",
-        "....................wwwwwwwwwww....................",
-        "......................wwwwwww......................"
-       ],
-       "anchor": [
-        25,
-        22
-       ]
-      },
-      "up": {
-       "rows": [
-        "....................yzzyyyyyyyy....................",
-        ".................zzzzzzzzzyyyyyyyy.................",
-        "...............zzzzzzzzzzzzyyyyyyyyy...............",
-        ".............zzzzzzzzzzzzzzzyyyyyyyyyy.............",
-        "...........zzzzzzzzzzzzzzzzzyyyyyyyyyyyy...........",
-        "..........zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyy..........",
-        ".........zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyy.........",
-        "........zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyy........",
-        ".......zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyy.......",
-        "......zzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy......",
-        "......zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyy......",
-        ".....zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyy.....",
-        "....yzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyx....",
-        "....zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyx....",
-        "....zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyx....",
-        "...yzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyxx...",
-        "...yzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyxx...",
-        "...yzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyxx...",
-        "..yyzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxx..",
-        "..yyyzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx..",
-        "..yyyyyzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx..",
-        "..yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxx..",
-        "..yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxy..",
-        ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxyy.",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxyyx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxyyyx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxyyyx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxyyyx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxyyxx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxyyxw",
-        ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxwyxx.",
-        ".yyxwyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxwyxxw.",
-        "....yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxww....",
-        ".....yyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxww.....",
-        "......yyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxww......",
-        "......yyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxwww......",
-        ".......yyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxxwww.......",
-        "........yyyyyyyyyyyyyyyyyyxxxxxxxxxxxxxxwww........",
-        ".........yyyyyyyyyyyyyyyxxxxxxxxxxxxxxwwww.........",
-        "..........xxyyyyyyyyxxxxxxxxxxxxxxxxxwwww..........",
-        "...........xxxxxxxxxxxxxxxxxxxxxxxxwwwww...........",
-        ".............xxxxxxxxxxxxxxxxxxxxwwwww.............",
-        "...............xxxxxxxxxxxxxxxxwwwww...............",
-        ".................xxxxxxxxxxxxwwwww.................",
-        "....................wxxwwwwwwww...................."
-       ],
-       "anchor": [
-        25,
-        22
-       ]
-      },
-      "left": {
-       "rows": [
-        "..................yzzzyyyyyyy.................",
-        "...............zzzzzzzzzyyyyyyyy..............",
-        ".............zzzzzzzzzzzzyyyyyyyyy............",
-        "...........zzzzzzzzzzzzzzyyyyyyyyyyy..........",
-        "..........zzzzzzzzzzzzzzzzyyyyyyyyyyy.........",
-        ".........zzzzzzzzzzzzzzzzzyyyyyyyyyyyy........",
-        "........zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyy.......",
-        ".......zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyy......",
-        "......zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyy.....",
-        ".....zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyy....",
-        ".....zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy....",
-        "....zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyy...",
-        "...yzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyx..",
-        "...zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyx..",
-        "...zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyx..",
-        "..yzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyxx.",
-        "..yzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyxx.",
-        "..yzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyxx.",
-        "..yyzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyxxx.",
-        ".yyyzbbzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx",
-        ".yyyyyzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxx",
-        ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxx",
-        ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxx",
-        ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxx",
-        ".yyyypyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxx",
-        ".yyyyypyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxw",
-        ".Oyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxx.",
-        "OYyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxx.",
-        ".Oyyyyyyyyyyyyyyyyyyyyyyyyyxxyyyyyyyxxxxxxxxw.",
-        "..yyyyyyyyyyyyyyyyyyyyyyyyywwxyyyyyxxxxxxxxww.",
-        "...yyyyyyyyyyyyyyyyyyyyyyyyywxyxyyxxxxxxxxxw..",
-        "...yyyyyyyyyyyyyyyyyyyyyyyyxxyyxyxxxxxxxxxww..",
-        "...yyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxwww..",
-        "....yyrryyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxww...",
-        ".....yyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxww....",
-        ".....yyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxwww....",
-        "......yyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxwww.....",
-        ".......yyyyyyyyyyyyyyyyyxxxxxxxxxxxxwwww......",
-        "........yyyyyyyyyyyyyxxxxxxxxxxxxxxwwww.......",
-        ".........xyyyyyyyyxxxxxxxxxxxxxxxxwwww........",
-        "..........xxxxxxxxxxxxxxxxxxxxxxwwwww.........",
-        "...........xxxxxxxxxxxxxxxxxxxxwwwww..........",
-        ".............xxxxxxxxxxxxxxxxwwwww............",
-        "...............xxxxxxxxxxxwwwwww..............",
-        "..................wxxxwwwwwww................."
-       ],
-       "anchor": [
-        23,
-        22
-       ]
-      },
-      "right": {
-       "rows": [
-        ".................yzzzyyyyyyy..................",
-        "..............zzzzzzzzzyyyyyyyy...............",
-        "............zzzzzzzzzzzzyyyyyyyyy.............",
-        "..........zzzzzzzzzzzzzzyyyyyyyyyyy...........",
-        ".........zzzzzzzzzzzzzzzzyyyyyyyyyyy..........",
-        "........zzzzzzzzzzzzzzzzzyyyyyyyyyyyy.........",
-        ".......zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyy........",
-        "......zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyy.......",
-        ".....zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyy......",
-        "....zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyy.....",
-        "....zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy.....",
-        "...zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyy....",
-        "..yzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyx...",
-        "..zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyx...",
-        "..zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyx...",
-        ".yzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyxx..",
-        ".yzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyxx..",
-        ".yzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyxx..",
-        ".yyzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyxxx..",
-        "yyyzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyybbyxxxx.",
-        "yyyyyzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxx.",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxx.",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxx.",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxx.",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyypxxxxxx.",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxpxxxxw.",
-        ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxO.",
-        ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxYO",
-        ".yyyyyyyyyyyyyyyyxxyyyyyyyyyyyyyyyyxxxxxxxxwO.",
-        ".yyyyyyyyyyyyyyyxwwyyyyyyyyyyyyyyyxxxxxxxxww..",
-        "..yyyyyyyyyyyyyyxwyyyxyyyyyyyyyyyxxxxxxxxxw...",
-        "..yyyyyyyyyyyyyyyxxyxxyyyyyyyyyyxxxxxxxxxww...",
-        "..yyyyyyyyyyyyyyyyyyxyyyyyyyyyyxxxxxxxxxwww...",
-        "...yyyyyyyyyyyyyyyyxwyyyyyyyyxxxxxxxxrrxww....",
-        "....yyyyyyyyyyyyyxxxyyyyyyyyxxxxxxxxxxxww.....",
-        "....yyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxwww.....",
-        ".....yyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxwww......",
-        "......yyyyyyyyyyyyyyyyyxxxxxxxxxxxxwwww.......",
-        ".......yyyyyyyyyyyyyxxxxxxxxxxxxxxwwww........",
-        "........xyyyyyyyyxxxxxxxxxxxxxxxxwwww.........",
-        ".........xxxxxxxxxxxxxxxxxxxxxxwwwww..........",
-        "..........xxxxxxxxxxxxxxxxxxxxwwwww...........",
-        "............xxxxxxxxxxxxxxxxwwwww.............",
-        "..............xxxxxxxxxxxwwwwww...............",
-        ".................wxxxwwwwwww.................."
-       ],
-       "anchor": [
-        22,
-        22
-       ]
-      },
-      "down-left": {
-       "rows": [
-        ".................yzzzyyyyyy..................",
-        "..............zzzzzzzzzyyyyyyyy..............",
-        "............zzzzzzzzzzzzyyyyyyyyy............",
-        "..........zzzzzzzzzzzzzzzyyyyyyyyyy..........",
-        ".........zzzzzzzzzzzzzzzzyyyyyyyyyyy.........",
-        ".......zzzzzzzzzzzzzzzzzzyyyyyyyyyyyy........",
-        "......zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyy......",
-        ".....zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyy......",
-        "....zzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyy.....",
-        "....zzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyy....",
-        "...zzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy...",
-        "..zzzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy...",
-        "..zzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyy..",
-        ".yzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyy..",
-        ".zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyx.",
-        ".zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyx.",
-        "yzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyxx",
-        "yyzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyxx",
-        "yyzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyxxx",
-        "yyyzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxx",
-        "yyyyyyzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxwxx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxwwx",
-        "yyyyybbbyyyyyybbbyyyyyyyyyyyyyyyyyyyyyyyyxwww",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxyww",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxyyyw",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxyyyyx",
-        "yyypyypyyyyyyypyypyyyyyyyyyyyyyyyyyyyyxxyyyyx",
-        "yyyyppyyyyyyyyyppyyyyyyyyyyyyyyyyyyyyxxxyyyyx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxyyyyx",
-        ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxyyyxx",
-        ".yyyyyyynyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxyyyyxx",
-        "..yyyyyynyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxyyyxx.",
-        "..yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxyywxw.",
-        "...yyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxww..",
-        "...yyyyyyyyyyyyyyyyrryyyyyyyyxxxxxxxxxxwww...",
-        "....yyyykyyyyyyyyyyyyyyyyyyyxxxxxxxxxxwww....",
-        ".....yyyykyyyyyyyyyyyyyyyyxxxxxxxxxxxwwww....",
-        "......yyyyyyyyyyyyyyyyyyxxxxxxxxxxxxwwww.....",
-        "......xyyyyyyyyyyyyyyxxxxxxxxxxxxxxwwww......",
-        "........xyyyyyyyyyxxxxxxxxxxxxxxxwwwww.......",
-        ".........xxxxxxxxxxxxxxxxxxxxxxwwwww.........",
-        "..........xxxxxxxxxxxxxxxxxxwwwwwww..........",
-        "...........wxxxxxxxxxxxwwwwwwwwww............",
-        "............wwxxxxxxxxxwwwwwwww..............",
-        "..............wwwwxxxwwwwwww.................",
-        "..............wwwwwwwwww.....................",
-        "..................www........................"
-       ],
-       "anchor": [
-        22,
-        22
-       ]
-      },
-      "down-right": {
-       "rows": [
-        "..................zzyyyyyyyy.................",
-        "..............zzzzzzzzzyyyyyyyy..............",
-        "............zzzzzzzzzzzzyyyyyyyyy............",
-        "..........zzzzzzzzzzzzzzyyyyyyyyyyy..........",
-        ".........zzzzzzzzzzzzzzzyyyyyyyyyyyy.........",
-        "........zzzzzzzzzzzzzzzzyyyyyyyyyyyyyy.......",
-        "......zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyy......",
-        "......zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyy.....",
-        ".....zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy....",
-        "....zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy....",
-        "...zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyy...",
-        "...zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyx..",
-        "..zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyy..",
-        "..zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyx.",
-        ".zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyx.",
-        ".zzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyx.",
-        "yzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyxxx",
-        "yzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyxxx",
-        "yyzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxx",
-        "yyzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx",
-        "yyyyzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyybbbyyyyyybbbxxxxx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyypyypyyyyyyypxxpxxxw",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyppyyyyyyyxxppxxxxw",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxww",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxw.",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxnxxxww.",
-        ".yyyyxyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxnxxxw..",
-        ".yyyxwyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxww..",
-        "..xxwyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxww...",
-        "...yyyyyyyyyyyyyyyyyyyyrryyxxxxxxxxxxxxwww...",
-        "....yyyyyyyyyyyyyyyyyyyyyyxxxxxxxxkxxxwww....",
-        "....yyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxkxwww.....",
-        ".....yyyyyyyyyyyyyyyyyxxxxxxxxxxxxxxwww......",
-        "......yyyyyyyyyyyyyxxxxxxxxxxxxxxxxwwww......",
-        ".......xxyyyyyyxxxxxxxxxxxxxxxxxxwwww........",
-        ".........xxxxxxxxxxxxxxxxxxxxxxwwwww.........",
-        "..........xxxxxxxxxxxxxxxxxwwwwwwww..........",
-        "............xxxxxxxxxxxwwwwwwwwwww...........",
-        "..............xxxxxxxxxwwwwwwwwww............",
-        ".................wxxwwwwwwwwwww..............",
-        ".....................wwwwwwwwww..............",
-        "........................www.................."
-       ],
-       "anchor": [
-        22,
-        22
-       ]
-      },
-      "up-left": {
-       "rows": [
-        "..................zzyyyyyyyy.................",
-        "..............zzzzzzzzzyyyyyyyy..............",
-        "............zzzzzzzzzzzzyyyyyyyyy............",
-        "..........zzzzzzzzzzzzzzyyyyyyyyyyy..........",
-        ".........zzzzzzzzzzzzzzzyyyyyyyyyyyy.........",
-        "........zzzzzzzzzzzzzzzzyyyyyyyyyyyyyy.......",
-        "......zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyy......",
-        "......zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyy.....",
-        ".....zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy....",
-        "....zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy....",
-        "...zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyy...",
-        "...zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyx..",
-        "..zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyy..",
-        "..zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyx.",
-        ".zzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyx.",
-        ".zzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyx.",
-        "yzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyxxx",
-        "yzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyxxx",
-        "yyzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxx",
-        "yyzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx",
-        "yyyyzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxw",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxw",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxw",
-        ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxw.",
-        ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxww.",
-        ".yyyyyyyyyyyxyyyyyyyyyyyyyyyyyyyxxxxxxxxxxw..",
-        "..yyyyyyyyyyxyyyyyyyyyyyyyyyyyxxxxxxxxxxxww..",
-        "..yyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxww...",
-        "...yyyyyyxxyyyyyyyyyyyyyyyyxxxxxxxxxxxxwww...",
-        "....yyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxwww....",
-        "....yyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxxwww.....",
-        ".....yyyyyyyyyyyyyyyyyxxxxxxxxxxxxxxwww......",
-        "......yyyyyyyyyyyyyxxxxxxxxxxxxxxxxwwww......",
-        ".......xxyyyyyyxxxxxxxxxxxxxxxxxxwwww........",
-        ".........xxxxxxxxxxxxxxxxxxxxxxwwwww.........",
-        "..........xxxxxxxxxxxxxxxxxxxxwwwww..........",
-        "............xxxxxxxxxxxxxxxwwwwww............",
-        "..............xxxxxxxxxxxwwwwww..............",
-        ".................wxxwwwwwww.................."
-       ],
-       "anchor": [
-        22,
-        22
-       ]
-      },
-      "up-right": {
-       "rows": [
-        ".................yzzzyyyyyy..................",
-        "..............zzzzzzzzzyyyyyyyy..............",
-        "............zzzzzzzzzzzzyyyyyyyyy............",
-        "..........zzzzzzzzzzzzzzzyyyyyyyyyy..........",
-        ".........zzzzzzzzzzzzzzzzyyyyyyyyyyy.........",
-        ".......zzzzzzzzzzzzzzzzzzyyyyyyyyyyyy........",
-        "......zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyy......",
-        ".....zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyy......",
-        "....zzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyy.....",
-        "....zzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyy....",
-        "...zzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy...",
-        "..zzzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyy...",
-        "..zzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyy..",
-        ".yzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyy..",
-        ".zzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyx.",
-        ".zzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyx.",
-        "yzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyxx",
-        "yyzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyxx",
-        "yyzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyxxx",
-        "yyyzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxx",
-        "yyyyyyzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxx",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxw",
-        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxw",
-        ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxw.",
-        ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxw.",
-        "..yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxww.",
-        "..yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxww..",
-        "...yyyyyyyyyyyyyyyyyyyyyyyyyyyyxxyxxxxxxwww..",
-        "...yyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxwww...",
-        "....yyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxwww....",
-        ".....yyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxwwww....",
-        "......yyyyyyyyyyyyyyyyyyxxxxxxxxxxxxwwww.....",
-        "......xyyyyyyyyyyyyyyxxxxxxxxxxxxxxwwww......",
-        "........xyyyyyyyyyxxxxxxxxxxxxxxxxwwww.......",
-        ".........xxxxxxxxxxxxxxxxxxxxxxxwwww.........",
-        "..........xxxxxxxxxxxxxxxxxxxxwwwww..........",
-        "............xxxxxxxxxxxxxxxxwwwww............",
-        "..............xxxxxxxxxxxxwwwww..............",
-        "..................xxxwwwwwww................."
-       ],
-       "anchor": [
-        22,
-        22
-       ]
-      }
-     }
-    }
-   },
-   "over": "YO"
+   "points": [
+    "face.olho*",
+    "face.palpebra*",
+    "face.bochecha*",
+    "face.bigode*"
+   ],
+   "dirs": {
+    "down-right": -14,
+    "down-left": 14,
+    "right": -34,
+    "left": 34
+   }
+  },
+  {
+   "about": "face.mid",
+   "slots": [
+    "olho-brilho-*"
+   ],
+   "dirs": {
+    "down": -3.7,
+    "down-right": -10.3,
+    "down-left": 10.3,
+    "right": -30.3,
+    "left": 30.3
+   }
+  },
+  {
+   "about": "face.mid",
+   "slots": [
+    "cabelo-longo",
+    "cabelo-longo-b",
+    "cabelo-chanel",
+    "cabelo-chanel-b",
+    "cabelo-dreads",
+    "cabelo-dreads-b",
+    "cabelo-mullet",
+    "cabelo-mullet-b",
+    "cabelo-longo-pontas*"
+   ],
+   "dirs": {
+    "down-right": -12,
+    "down-left": 12,
+    "right": -16,
+    "left": 16
+   }
+  },
+  {
+   "about": "face.mid",
+   "slots": [
+    "cabelo-maria-chiquinha-rabo*",
+    "cabelo-maria-chiquinha-laco",
+    "cabelo-trancas-tranca*",
+    "cabelo-trancas-laco"
+   ],
+   "dirs": {
+    "down-right": -8,
+    "down-left": 8,
+    "right": 0,
+    "left": 0,
+    "up-right": 22,
+    "up-left": -22
+   }
+  },
+  {
+   "about": "face.mid",
+   "slots": [
+    "cabelo-rabo-de-cavalo-rabo*",
+    "cabelo-rabo-de-cavalo-laco"
+   ],
+   "dirs": {
+    "down-right": 12,
+    "down-left": -12,
+    "right": 0,
+    "left": 0
+   }
+  },
+  {
+   "about": "face.mid",
+   "slots": [
+    "cabelo-ondas-rabo*",
+    "cabelo-ondas-laco"
+   ],
+   "dirs": {
+    "down-right": 14,
+    "down-left": -14,
+    "right": 0,
+    "left": 0
+   }
   }
  ]
 }

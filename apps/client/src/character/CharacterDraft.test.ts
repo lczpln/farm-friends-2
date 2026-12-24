@@ -62,6 +62,26 @@ describe('CharacterDraft rows', () => {
 })
 
 describe('starter wardrobe', () => {
+  it('wears any hat and glasses or none, and the dice leave them off half the time', () => {
+    const draft = new CharacterDraft()
+    expect(draft.look().wearing).toContainEqual({ item: 'chapeu' })
+    for (const row of ['oculos', 'chapeu'] as const) {
+      for (const [index, item] of draft.option(row)!.choices.entries()) {
+        draft.pick(row, index)
+        const look = draft.look()
+        if (index > 0) expect(look.wearing).toContainEqual({ item })
+        expect(draft.copy().look()).toEqual(look)
+        expect(isStarterLook(look)).toBe(true)
+        expect(new CharacterDraft(look).look()).toEqual(look)
+      }
+      draft.randomize([row], () => 0.49)
+      expect(draft.option(row)!.index).toBe(0)
+      expect(draft.copy().option(row)!.index).toBe(0)
+      draft.randomize([row], () => 0.5)
+      expect(draft.option(row)!.index).toBe(1)
+    }
+  })
+
   it('keeps the skirt and colour independent of the top, across reopening and changing bodies', () => {
     const draft = new CharacterDraft()
     draft.pick('corpo', 1)
@@ -69,7 +89,13 @@ describe('starter wardrobe', () => {
     draft.pick('parte-baixo', 1)
     draft.pick('calca', draft.option('calca')!.choices.indexOf('verde-escuro'))
     draft.pick('camisa', draft.option('camisa')!.choices.indexOf('lilas'))
-    for (const [index, item] of ['camisa', 'camisa-botoes', 'blusa-alca'].entries()) {
+    for (const [index, item] of [
+      'camisa',
+      'camisa-botoes',
+      'camisa-xadrez',
+      'camisa-listrada',
+      'blusa-alca',
+    ].entries()) {
       draft.pick('blusa', index)
       const look = draft.look()
       expect(look.wearing).toContainEqual({ item, variant: 'lilas' })
@@ -89,7 +115,7 @@ describe('starter wardrobe', () => {
 
   it('restores the facial hair style and colour even on a bald head', () => {
     const draft = new CharacterDraft()
-    for (const [style, item] of ['barba', 'bigode', 'cavanhaque'].entries()) {
+    for (const [style, item] of ['barba', 'barba-longa', 'bigode', 'cavanhaque'].entries()) {
       draft.pick('barba', style + 1)
       for (const [index, colour] of draft.option('cabelo')!.choices.entries()) {
         draft.pick('cabelo', index)

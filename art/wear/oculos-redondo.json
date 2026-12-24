@@ -1,0 +1,59 @@
+{
+ "id": "oculos-redondo",
+ "label": "Óculos redondos",
+ "slot": "eyes",
+ "layer": 5,
+ "slots": [
+  "oculos-redondo-e-d",
+  "oculos-redondo-f-d",
+  "oculos-redondo-h-d",
+  "oculos-redondo-e-e",
+  "oculos-redondo-f-e",
+  "oculos-redondo-h-e"
+ ],
+ "colors": {
+  "oculos-redondo-e-d": {
+   "material": "plain",
+   "values": {
+    "color": "@palha",
+    "brightness": -0.3
+   }
+  },
+  "oculos-redondo-f-d": {
+   "material": "plain",
+   "values": {
+    "color": "@palha",
+    "brightness": -0.12
+   }
+  },
+  "oculos-redondo-h-d": {
+   "material": "plain",
+   "values": {
+    "color": "@palha",
+    "brightness": -0.12
+   }
+  },
+  "oculos-redondo-e-e": {
+   "material": "plain",
+   "values": {
+    "color": "@palha",
+    "brightness": -0.3
+   }
+  },
+  "oculos-redondo-f-e": {
+   "material": "plain",
+   "values": {
+    "color": "@palha",
+    "brightness": -0.12
+   }
+  },
+  "oculos-redondo-h-e": {
+   "material": "plain",
+   "values": {
+    "color": "@palha",
+    "brightness": -0.12
+   }
+  }
+ },
+ "note": "Meshes of art/models/cabelos.py bound to the head: the engine turns them with the face. How it is shaded: glb.recipes of the characters."
+}

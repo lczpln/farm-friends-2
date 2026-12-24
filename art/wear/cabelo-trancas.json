@@ -1,0 +1,79 @@
+{
+ "id": "cabelo-trancas",
+ "label": "Tranças",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-trancas-lados",
+  "cabelo-trancas-tranca",
+  "cabelo-trancas-tranca-b",
+  "cabelo-trancas-laco",
+  "cabelo-trancas",
+  "cabelo-trancas-b"
+ ],
+ "colors": {
+  "cabelo-trancas-lados": "@cabelo",
+  "cabelo-trancas-tranca": "@cabelo",
+  "cabelo-trancas-tranca-b": "@cabelo",
+  "cabelo-trancas-laco": "@fruta",
+  "cabelo-trancas": "@cabelo",
+  "cabelo-trancas-b": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-trancas-lados": "@palha",
+    "cabelo-trancas-tranca": "@palha",
+    "cabelo-trancas-tranca-b": "@palha",
+    "cabelo-trancas": "@palha",
+    "cabelo-trancas-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-trancas-lados": "@tijolo",
+    "cabelo-trancas-tranca": "@tijolo",
+    "cabelo-trancas-tranca-b": "@tijolo",
+    "cabelo-trancas": "@tijolo",
+    "cabelo-trancas-b": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-trancas-lados": "@ferro",
+    "cabelo-trancas-tranca": "@ferro",
+    "cabelo-trancas-tranca-b": "@ferro",
+    "cabelo-trancas": "@ferro",
+    "cabelo-trancas-b": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-trancas-lados": "@algodao",
+    "cabelo-trancas-tranca": "@algodao",
+    "cabelo-trancas-tranca-b": "@algodao",
+    "cabelo-trancas": "@algodao",
+    "cabelo-trancas-b": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-trancas-lados": "@rocha-funda",
+    "cabelo-trancas-tranca": "@rocha-funda",
+    "cabelo-trancas-tranca-b": "@rocha-funda",
+    "cabelo-trancas": "@rocha-funda",
+    "cabelo-trancas-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-trancas-lados": "@terra",
+    "cabelo-trancas-tranca": "@terra",
+    "cabelo-trancas-tranca-b": "@terra",
+    "cabelo-trancas": "@terra",
+    "cabelo-trancas-b": "@terra"
+   }
+  }
+ },
+ "note": "Meshes of art/models/cabelos.py bound to the head: the engine turns them with the face. How it is shaded: glb.recipes of the characters."
+}

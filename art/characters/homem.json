@@ -3,21 +3,9 @@
  "label": "Corpo base (homem)",
  "note": "Bare body made in Blender (art/models/personagem.py): clothes and hair are wear/*.json slots of the same model, drawn as paperdoll layers. Neutral cotton underwear on the body.",
  "glb": {
-  "bands": {
-   "camisa": 3,
-   "calca": 3,
-   "calca-perna-l": 3,
-   "calca-perna-r": 3,
-   "botas": 3,
-   "botas-l": 3,
-   "botas-r": 3,
-   "roupa-cima": 3,
-   "roupa-baixo": 3,
-   "calca-vinco": 3,
-   "pele-braco": 3
-  },
   "file": "models/homem.glb",
   "height": 48,
+  "unit": 16.98,
   "materials": {
    "pele": "@pele",
    "pele-braco": "@pele",
@@ -47,14 +35,6 @@
      "brightness": -0.2
     }
    },
-   "olho-e": {
-    "material": "@pele",
-    "outline": false
-   },
-   "olho-d": {
-    "material": "@pele",
-    "outline": false
-   },
    "foice-cabo": {
     "material": "plain",
     "values": {
@@ -81,7 +61,517 @@
    "banco-ordenha": "@madeira",
    "balde": "@madeira",
    "balde-aro": "@ferro",
-   "balde-leite": "@algodao"
+   "balde-leite": "@algodao",
+   "palpebra-e": {
+    "material": "plain",
+    "values": {
+     "color": "@contorno",
+     "brightness": -0.6
+    }
+   },
+   "palpebra-d": {
+    "material": "plain",
+    "values": {
+     "color": "@contorno",
+     "brightness": -0.6
+    }
+   },
+   "olho-e": {
+    "material": "plain",
+    "values": {
+     "color": "@contorno",
+     "brightness": -0.6
+    }
+   },
+   "olho-d": {
+    "material": "plain",
+    "values": {
+     "color": "@contorno",
+     "brightness": -0.6
+    }
+   },
+   "olho-brilho-e": "@algodao",
+   "olho-brilho-d": "@algodao"
+  },
+  "bands": {
+   "camisa": 3,
+   "calca": 3,
+   "calca-perna-l": 3,
+   "calca-perna-r": 3,
+   "botas": 3,
+   "botas-l": 3,
+   "botas-r": 3,
+   "roupa-cima": 3,
+   "roupa-baixo": 3,
+   "calca-vinco": 3,
+   "pele-braco": 3
+  },
+  "recipes": {
+   "cabeca": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0.1,
+     "brightness": -0.05
+    },
+    "light": {
+     "contrast": 0.3,
+     "self": 0.2
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 2
+   },
+   "olho-*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 1,
+    "outline": false
+   },
+   "palpebra-*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 1,
+    "outline": false
+   },
+   "bochecha-*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 1,
+    "outline": false
+   },
+   "oculos*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 1,
+    "outline": false
+   },
+   "lenco*bolinha": {
+    "material": "plain",
+    "light": {
+     "contrast": 0.2,
+     "self": 0
+    },
+    "outline": false
+   },
+   "barba*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0.1,
+     "brightness": 0.01
+    },
+    "light": {
+     "contrast": 0.95,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 4
+   },
+   "bigode*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0,
+     "brightness": -0.1
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 1,
+    "outline": false
+   },
+   "bigode-b-*": {
+    "values": {
+     "brightness": -0.28
+    }
+   },
+   "bigode-p-*": {
+    "values": {
+     "brightness": -0.28
+    }
+   },
+   "bigode-lado-*": {
+    "outline": true
+   },
+   "bigode-lado-b-*": {
+    "values": {
+     "brightness": -0.28
+    }
+   },
+   "cavanhaque": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0.1,
+     "brightness": -0.03
+    },
+    "light": {
+     "contrast": 0.95,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 4
+   },
+   "cavanhaque-*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0,
+     "brightness": -0.1
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 1,
+    "outline": false
+   },
+   "cavanhaque-b-*": {
+    "values": {
+     "brightness": -0.28
+    }
+   },
+   "cabelo-*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0.1,
+     "brightness": 0.05
+    },
+    "light": {
+     "contrast": 0.95,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 4
+   },
+   "cabelo-*-lados": {
+    "values": {
+     "brightness": 0.02
+    }
+   },
+   "cabelo-raspado": {
+    "values": {
+     "brightness": -0.03
+    },
+    "bands": 3
+   },
+   "cabelo-dreads-b": {
+    "values": {
+     "brightness": -0.21
+    }
+   },
+   "cabelo-rabo-de-cavalo-rabo*": {
+    "values": {
+     "brightness": 0.14
+    }
+   },
+   "cabelo-maria-chiquinha-rabo*": {
+    "values": {
+     "brightness": 0.1
+    }
+   },
+   "cabelo-trancas-tranca-b": {
+    "values": {
+     "brightness": -0.07
+    }
+   },
+   "cabelo-coque-coque": {
+    "values": {
+     "brightness": 0.08
+    }
+   },
+   "cabelo-coque-coque-b": {
+    "values": {
+     "brightness": -0.01
+    }
+   },
+   "cabelo-coque-sombra": {
+    "values": {
+     "brightness": -0.13
+    }
+   },
+   "cabelo-*-laco": {
+    "values": {
+     "brightness": 0.1
+    },
+    "bands": 3
+   }
+  },
+  "snap": {
+   "about": "face.olhos",
+   "mid": "face.mid",
+   "edge": 0.3,
+   "marks": [
+    {
+     "at": "face.olho-e",
+     "slots": [
+      "olho-e",
+      "olho-brilho-e"
+     ],
+     "size": [
+      2,
+      3
+     ]
+    },
+    {
+     "at": "face.palpebra-e",
+     "slots": [
+      "palpebra-e"
+     ],
+     "size": [
+      2,
+      1
+     ]
+    },
+    {
+     "at": "face.olho-e",
+     "cell": [
+      "face.olho-e-x",
+      "face.olho-e-y"
+     ],
+     "slots": [
+      "oculos*-f-e",
+      "oculos*-e-e",
+      "oculos*-l-e",
+      "oculos*-m-e"
+     ],
+     "size": [
+      2,
+      3
+     ]
+    },
+    {
+     "at": "face.olho-e",
+     "cell": [
+      "face.olho-e-x",
+      "face.olho-e-y"
+     ],
+     "slots": [
+      "oculos*-h-e"
+     ],
+     "size": [
+      2,
+      3
+     ],
+     "aside": 0.62
+    },
+    {
+     "at": "face.bigode-e",
+     "cell": [
+      "face.bigode-e-x",
+      "face.bigode-e-y"
+     ],
+     "slots": [
+      "bigode-a-e",
+      "cavanhaque-a-e",
+      "bigode-b-e",
+      "cavanhaque-b-e"
+     ],
+     "size": [
+      2,
+      3
+     ],
+     "from": "face.bigode"
+    },
+    {
+     "at": "face.bigode-e",
+     "cell": [
+      "face.bigode-e-x",
+      "face.bigode-e-y"
+     ],
+     "slots": [
+      "bigode-p-e"
+     ],
+     "size": [
+      2,
+      3
+     ],
+     "from": "face.bigode",
+     "aside": 0.5
+    },
+    {
+     "at": "face.bigode-lado-e",
+     "cell": [
+      "face.bigode-lado-e-x",
+      "face.bigode-lado-e-y"
+     ],
+     "slots": [
+      "bigode-lado-a-e",
+      "bigode-lado-b-e"
+     ],
+     "size": [
+      2,
+      3
+     ],
+     "from": "face.bigode",
+     "aside": 0.25
+    },
+    {
+     "at": "face.olho-d",
+     "slots": [
+      "olho-d",
+      "olho-brilho-d"
+     ],
+     "size": [
+      2,
+      3
+     ]
+    },
+    {
+     "at": "face.palpebra-d",
+     "slots": [
+      "palpebra-d"
+     ],
+     "size": [
+      2,
+      1
+     ]
+    },
+    {
+     "at": "face.olho-d",
+     "cell": [
+      "face.olho-d-x",
+      "face.olho-d-y"
+     ],
+     "slots": [
+      "oculos*-f-d",
+      "oculos*-e-d",
+      "oculos*-l-d",
+      "oculos*-m-d"
+     ],
+     "size": [
+      2,
+      3
+     ]
+    },
+    {
+     "at": "face.olho-d",
+     "cell": [
+      "face.olho-d-x",
+      "face.olho-d-y"
+     ],
+     "slots": [
+      "oculos*-h-d"
+     ],
+     "size": [
+      2,
+      3
+     ],
+     "aside": 0.62
+    },
+    {
+     "at": "face.bigode-d",
+     "cell": [
+      "face.bigode-d-x",
+      "face.bigode-d-y"
+     ],
+     "slots": [
+      "bigode-a-d",
+      "cavanhaque-a-d",
+      "bigode-b-d",
+      "cavanhaque-b-d"
+     ],
+     "size": [
+      2,
+      3
+     ],
+     "from": "face.bigode"
+    },
+    {
+     "at": "face.bigode-d",
+     "cell": [
+      "face.bigode-d-x",
+      "face.bigode-d-y"
+     ],
+     "slots": [
+      "bigode-p-d"
+     ],
+     "size": [
+      2,
+      3
+     ],
+     "from": "face.bigode",
+     "aside": 0.5
+    },
+    {
+     "at": "face.bigode-lado-d",
+     "cell": [
+      "face.bigode-lado-d-x",
+      "face.bigode-lado-d-y"
+     ],
+     "slots": [
+      "bigode-lado-a-d",
+      "bigode-lado-b-d"
+     ],
+     "size": [
+      2,
+      3
+     ],
+     "from": "face.bigode",
+     "aside": 0.25
+    },
+    {
+     "at": "face.bigode",
+     "slots": [
+      "cavanhaque"
+     ],
+     "aside": [
+      0.65,
+      1
+     ]
+    },
+    {
+     "slots": [
+      "lenco*bolinha"
+     ]
+    }
+   ]
   }
  },
  "directions": 8,
@@ -589,7 +1079,9 @@
   ],
   "balde-leite": [
    "ordenhar"
-  ]
+  ],
+  "palpebra-e": [],
+  "palpebra-d": []
  },
  "wardrobe": [
   "botas",
@@ -622,7 +1114,20 @@
   "cabelo-militar",
   "cabelo-maria-chiquinha",
   "camisa-botoes",
-  "bigode"
+  "bigode",
+  "cabelo-black-power",
+  "cabelo-cachos",
+  "cabelo-rabo-de-cavalo",
+  "cabelo-trancas",
+  "cabelo-dreads",
+  "cabelo-espetado",
+  "cabelo-surfista",
+  "cabelo-repartido",
+  "cabelo-mullet",
+  "barba-longa",
+  "camisa-xadrez",
+  "camisa-listrada",
+  "oculos-grau"
  ],
  "variants": {
   "morena": {
@@ -712,6 +1217,113 @@
     "up-left": 25,
     "up-right": -25
    }
+  },
+  {
+   "about": "face.mid",
+   "slots": [
+    "cabeca",
+    "olho-*",
+    "palpebra-*",
+    "bochecha-*",
+    "cabelo-*",
+    "barba*",
+    "bigode*",
+    "cavanhaque*",
+    "oculos*",
+    "chapeu*",
+    "pescador*",
+    "bone*",
+    "boina*",
+    "lenco*"
+   ],
+   "points": [
+    "face.olho*",
+    "face.palpebra*",
+    "face.bochecha*",
+    "face.bigode*"
+   ],
+   "dirs": {
+    "down-right": -14,
+    "down-left": 14,
+    "right": -34,
+    "left": 34
+   }
+  },
+  {
+   "about": "face.mid",
+   "slots": [
+    "olho-brilho-*"
+   ],
+   "dirs": {
+    "down": -3.7,
+    "down-right": -10.3,
+    "down-left": 10.3,
+    "right": -30.3,
+    "left": 30.3
+   }
+  },
+  {
+   "about": "face.mid",
+   "slots": [
+    "cabelo-longo",
+    "cabelo-longo-b",
+    "cabelo-chanel",
+    "cabelo-chanel-b",
+    "cabelo-dreads",
+    "cabelo-dreads-b",
+    "cabelo-mullet",
+    "cabelo-mullet-b",
+    "cabelo-longo-pontas*"
+   ],
+   "dirs": {
+    "down-right": -12,
+    "down-left": 12,
+    "right": -16,
+    "left": 16
+   }
+  },
+  {
+   "about": "face.mid",
+   "slots": [
+    "cabelo-maria-chiquinha-rabo*",
+    "cabelo-maria-chiquinha-laco",
+    "cabelo-trancas-tranca*",
+    "cabelo-trancas-laco"
+   ],
+   "dirs": {
+    "down-right": -8,
+    "down-left": 8,
+    "right": 0,
+    "left": 0,
+    "up-right": 22,
+    "up-left": -22
+   }
+  },
+  {
+   "about": "face.mid",
+   "slots": [
+    "cabelo-rabo-de-cavalo-rabo*",
+    "cabelo-rabo-de-cavalo-laco"
+   ],
+   "dirs": {
+    "down-right": 12,
+    "down-left": -12,
+    "right": 0,
+    "left": 0
+   }
+  },
+  {
+   "about": "face.mid",
+   "slots": [
+    "cabelo-ondas-rabo*",
+    "cabelo-ondas-laco"
+   ],
+   "dirs": {
+    "down-right": 14,
+    "down-left": -14,
+    "right": 0,
+    "left": 0
+   }
   }
  ],
  "mirror": {
@@ -754,226 +1366,7 @@
    "up-right"
   ]
  },
- "drawn": [
-  {
-   "height": 48,
-   "legend": {
-    "Y": "pele",
-    "O": "pele-3",
-    "z": "pele+1",
-    "y": "pele",
-    "x": "pele-1",
-    "w": "pele-2",
-    "p": "@contorno",
-    "g": "@algodao",
-    "b": "pele-2",
-    "r": "@fruta",
-    "n": "pele-1",
-    "m": "@tijolo",
-    "k": "pele-3"
-   },
-   "on": [
-    "cabeca",
-    "retrato-olho-e",
-    "retrato-olho-d",
-    "bochecha-e",
-    "bochecha-d",
-    "retrato-boca",
-    "olho-e",
-    "olho-d",
-    "pele",
-    "pele"
-   ],
-   "views": {
-    "down": {
-     "rows": [
-      ".....zzzzyyy.....",
-      "....zzzzzyyyy....",
-      "...zzzzzzyyyyy...",
-      "..zzzzzzzyyyyyy..",
-      ".zzzzzzzyyyyyyyy.",
-      ".zzzzzzyyyyyyyyx.",
-      ".yzzzyyyyyyyyyyx.",
-      "yyyyyyyyyyyyyyyxy",
-      "yyyygpyyyygpyyxxy",
-      "yyyyppyyyyppyxxxx",
-      ".yyyyyyyyyyyxxxw.",
-      "..yyryyyyyyxrxw..",
-      "...yyyyyyxxxxw...",
-      "....xxxxxxxxw....",
-      ".....xxxxwww.....",
-      "......wwwww......"
-     ],
-     "anchor": [
-      8,
-      7
-     ]
-    },
-    "up": {
-     "rows": [
-      ".....zzzzyyy.....",
-      "....zzzzzyyyy....",
-      "...zzzzzzyyyyy...",
-      "..zzzzzzzyyyyyy..",
-      ".zzzzzzzyyyyyyyy.",
-      ".zzzzzzyyyyyyyyx.",
-      ".yzzzyyyyyyyyyyx.",
-      "yyyyyyyyyyyyyyyxy",
-      "yyyyyyyyyyyyyyxxy",
-      "yyyyyyyyyyyyyxxxx",
-      "yyyyyyyyyyyyxxxww",
-      "..yyyyyyyyyxxxw..",
-      "...yyyyyyxxxxw...",
-      "....xxxxxxxxw....",
-      ".....xxxxxww....."
-     ],
-     "anchor": [
-      8,
-      7
-     ]
-    },
-    "left": {
-     "rows": [
-      ".....zzzyy.....",
-      "...zzzzzyyyy...",
-      "..zzzzzzyyyyy..",
-      ".zzzzzzzyyyyyy.",
-      ".zzzzzzyyyyyyy.",
-      "yzzzzzyyyyyyyyx",
-      "yzzzzyyyyyyyyyx",
-      "ypyyyyyyyyyyyxx",
-      "ypyyyyyyyyyyyxx",
-      "yyyyyyyyyyyyxxw",
-      ".yyyyyyyyyyxxx.",
-      ".ryyyyyyyxxxxw.",
-      "..yyyyyyxxxxw..",
-      "...xxxxxxxxw...",
-      ".....xxxxw....."
-     ],
-     "anchor": [
-      7,
-      7
-     ]
-    },
-    "right": {
-     "rows": [
-      ".....zzzyy.....",
-      "...zzzzzyyyy...",
-      "..zzzzzzyyyyy..",
-      ".zzzzzzzyyyyyy.",
-      ".zzzzzzyyyyyyy.",
-      "yzzzzzyyyyyyyyx",
-      "yzzzzyyyyyyyyyx",
-      "yyyyyyyyyyyyypx",
-      "yyyyyyyyyyyyypx",
-      "yyyyyyyyyyyyxxw",
-      ".yyyyyyyyyyxxx.",
-      ".yyyyyyyyxxxxr.",
-      "..yyyyyyxxxxw..",
-      "...xxxxxxxxw...",
-      ".....xxxxw....."
-     ],
-     "anchor": [
-      7,
-      7
-     ]
-    },
-    "down-left": {
-     "rows": [
-      "....zzzzyy.....",
-      "...zzzzzyyyy...",
-      "..zzzzzzyyyyy..",
-      ".zzzzzzzyyyyyy.",
-      "zzzzzzzyyyyyyyx",
-      "zzzzzzyyyyyyyyx",
-      "yzzzyyyyyyyyyyx",
-      "yyyyyyyyyyyyyyw",
-      "gpyygpyyyyyyyyy",
-      "ppyyppyyyyyyxyy",
-      "yyyyyyyyyyyxxyx",
-      ".yyyyyryyyxxxw.",
-      "..yyyyyyxxxxw..",
-      "...xxxxxxxxw...",
-      "...wwxxxwww....",
-      ".....www......."
-     ],
-     "anchor": [
-      7,
-      7
-     ]
-    },
-    "down-right": {
-     "rows": [
-      ".....zzzyyy....",
-      "...zzzzzyyyy...",
-      "..zzzzzzyyyyy..",
-      ".zzzzzzyyyyyyy.",
-      "yzzzzzzyyyyyyyx",
-      "zzzzzzyyyyyyyyx",
-      "yzzzyyyyyyyyyyx",
-      "yyyyyyyyyyyyyxx",
-      "yyyyyyyygpyygpx",
-      "yyyyyyyyppyyppx",
-      "yyyyyyyyyyyxxxw",
-      ".yyyyyyyrxxxxw.",
-      "..yyyyyxxxxxw..",
-      "...xxxxxxxww...",
-      "....xxxxwwww...",
-      ".......www....."
-     ],
-     "anchor": [
-      7,
-      7
-     ]
-    },
-    "up-left": {
-     "rows": [
-      ".....zzzyyy....",
-      "...zzzzzyyyy...",
-      "..zzzzzzyyyyy..",
-      ".zzzzzzyyyyyyy.",
-      "yzzzzzzyyyyyyyx",
-      "zzzzzzyyyyyyyyx",
-      "yzzzyyyyyyyyyyx",
-      "yyyyyyyyyyyyyxx",
-      "yyyyyyyyyyyyyxx",
-      "yyyyyyyyyyyyxxx",
-      "yyyyyyyyyyyxxxw",
-      ".yyyyyyyyxxxxw.",
-      "..yyyyyxxxxxw..",
-      "...xxxxxxxxw...",
-      "....xxxxww....."
-     ],
-     "anchor": [
-      7,
-      7
-     ]
-    },
-    "up-right": {
-     "rows": [
-      "....zzzzyy.....",
-      "...zzzzzyyyy...",
-      "..zzzzzzyyyyy..",
-      ".zzzzzzzyyyyyy.",
-      "zzzzzzzyyyyyyyx",
-      "zzzzzzyyyyyyyyx",
-      "yzzzyyyyyyyyyyx",
-      "yyyyyyyyyyyyyyx",
-      "yyyyyyyyyyyyyxx",
-      "yyyyyyyyyyyyyxx",
-      "yyyyyyyyyyyyxxw",
-      ".yyyyyyyyyxxxw.",
-      "..yyyyyyxxxxw..",
-      "...xxxxxxxxw...",
-      ".....xxxxww...."
-     ],
-     "anchor": [
-      7,
-      7
-     ]
-    }
-   },
-   "over": "YO"
-  }
+ "mirrorKeep": [
+  "cabelo-*"
  ]
 }

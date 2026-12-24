@@ -24,7 +24,7 @@ export interface CharacterLook {
 }
 
 /** The places a new character's wear goes, in the order the creation screen lists them. */
-export const WEAR_SLOTS = ['cabelo', 'barba', 'camisa', 'calca', 'botas', 'chapeu'] as const
+export const WEAR_SLOTS = ['cabelo', 'barba', 'oculos', 'camisa', 'calca', 'botas', 'chapeu'] as const
 export type WearSlot = (typeof WEAR_SLOTS)[number]
 
 export interface StarterWearSlot {
@@ -58,11 +58,25 @@ const HAIR_STYLES = [
   'cabelo-chanel',
   'cabelo-militar',
   'cabelo-maria-chiquinha',
+  'cabelo-repartido',
+  'cabelo-espetado',
+  'cabelo-surfista',
+  'cabelo-mullet',
+  'cabelo-cachos',
+  'cabelo-black-power',
+  'cabelo-dreads',
+  'cabelo-trancas',
+  'cabelo-rabo-de-cavalo',
 ] as const
 /** The hair "style" of a bald head: no hair item worn (Lucas 2026-12-10). */
 export const BALD_STYLE = 'careca'
 /** The same styles with a body's usual one first. */
 const hairFirst = (style: (typeof HAIR_STYLES)[number]) => [style, ...HAIR_STYLES.filter((other) => other !== style)]
+
+/** One simple pair to start with: the others are to be unlocked in the wardrobe (Lucas 2026-12-23). */
+const GLASSES = ['oculos-grau'] as const
+const HATS = ['chapeu', 'chapeu-pescador', 'bone', 'boina', 'lenco'] as const
+const SHIRTS = ['camisa', 'camisa-botoes', 'camisa-xadrez', 'camisa-listrada'] as const
 
 /** What a new player can pick when making the character. Later wear is earned or bought in the game. */
 export const STARTER_WEAR: readonly StarterWearSlot[] = [
@@ -75,15 +89,21 @@ export const STARTER_WEAR: readonly StarterWearSlot[] = [
   },
   {
     slot: 'barba',
-    itemsByBody: { homem: ['barba', 'bigode', 'cavanhaque'], mulher: [] },
+    itemsByBody: { homem: ['barba', 'barba-longa', 'bigode', 'cavanhaque'], mulher: [] },
     // the hair's colours, in the hair's order (the beard's own grisalho is Tio Cedinho's white)
     variants: [undefined, 'loiro', 'ruivo', 'cinza', 'preto', 'castanho-claro', 'branco'],
     optional: true,
     colourOf: 'cabelo',
   },
   {
+    slot: 'oculos',
+    itemsByBody: { homem: GLASSES, mulher: GLASSES },
+    variants: [undefined],
+    optional: true,
+  },
+  {
     slot: 'camisa',
-    itemsByBody: { homem: ['camisa', 'camisa-botoes'], mulher: ['camisa', 'camisa-botoes', 'blusa-alca'] },
+    itemsByBody: { homem: SHIRTS, mulher: [...SHIRTS, 'blusa-alca'] },
     variants: [undefined, 'azul', 'verde', 'creme', 'preto', 'amarelo', 'rosa', 'lilas'],
     optional: false,
   },
@@ -101,7 +121,7 @@ export const STARTER_WEAR: readonly StarterWearSlot[] = [
   },
   {
     slot: 'chapeu',
-    itemsByBody: { homem: ['chapeu'], mulher: ['chapeu'] },
+    itemsByBody: { homem: HATS, mulher: HATS },
     variants: [undefined],
     optional: true,
   },

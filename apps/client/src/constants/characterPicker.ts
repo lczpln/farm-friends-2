@@ -75,6 +75,7 @@ export const PICTURE_FOCUS = {
   whole: atDensity(35),
   hair: atDensity(52.5),
   beard: atDensity(48.5),
+  glasses: atDensity(50),
 } as const
 
 /** How much lower than the man's a body's head stands, for the close-ups of heads. */
@@ -108,15 +109,13 @@ export const BODY_STEP = {
 export const PICK_TABS = { room: atDensity(18), padding: atDensity(3) } as const
 
 /**
- * Step 2: a tab for the cuts and one for the beards (a body without a beard has no tabs), then the hair's colour and
- * the skin, measured from the paper's foot.
+ * Step 2: a tab for the cuts, one for the beards (only for a body that has them) and one for the glasses, then the
+ * hair's colour and the skin, measured from the paper's foot.
  */
 export const FACE_STEP = {
   labelLeft: atDensity(7.5),
   valueLeft: atDensity(45),
   gridTop: atDensity(5),
-  /** Without tabs the paper is taller, and the grid has air above it. */
-  noTabsGridTop: atDensity(15),
   belowGrid: atDensity(6),
   hairFromFoot: atDensity(42),
   skinFromFoot: atDensity(22),
@@ -127,6 +126,7 @@ export const FACE_STEP = {
 export const FACE_TABS = [
   { title: 'Cabelo', row: 'corte', focus: PICTURE_FOCUS.hair },
   { title: 'Barba', row: 'barba', focus: PICTURE_FOCUS.beard },
+  { title: 'Óculos', row: 'oculos', focus: PICTURE_FOCUS.glasses },
 ] as const satisfies readonly { title: string; row: DraftRow; focus: number }[]
 
 /** Step 3: a tab per place, its items, and its colours at the paper's foot. */
@@ -154,7 +154,7 @@ export interface ClothesTab {
   /** Too small a thing for whole-character cards: always close-ups, cells this high. */
   closeUpHeight?: number
 }
-/** The tabs of the clothes step, in order. A new place (glasses) is one more line here. */
+/** The tabs of the clothes step, in order. A new place is one more line here. */
 export const CLOTHES_TABS: readonly ClothesTab[] = [
   { title: 'Camisa', items: 'blusa', colours: 'camisa', focus: atDensity(31) },
   { title: 'Calça', items: 'parte-baixo', colours: 'calca', focus: atDensity(14) },
@@ -162,4 +162,4 @@ export const CLOTHES_TABS: readonly ClothesTab[] = [
   { title: 'Chapéu', items: 'chapeu', focus: atDensity(53) },
 ]
 /** What covers the clothes in a close-up: left out of those pictures. */
-export const HEAD_SLOTS: readonly WearSlot[] = ['cabelo', 'barba', 'chapeu']
+export const HEAD_SLOTS: readonly WearSlot[] = ['cabelo', 'barba', 'oculos', 'chapeu']

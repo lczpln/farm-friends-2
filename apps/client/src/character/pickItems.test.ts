@@ -6,7 +6,7 @@ describe('pickItems', () => {
   it('shows the character of now in every cut, the hat off, and marks the one worn', () => {
     const draft = new CharacterDraft()
     draft.pick('cabelo', 2)
-    draft.pick('chapeu', 0)
+    draft.pick('chapeu', 1)
     draft.pick('corte', 3)
     const items = pickItems(draft, 'corte', (choice) => choice, ['chapeu'])
     expect(items.map((item) => item.chosen).indexOf(true)).toBe(3)

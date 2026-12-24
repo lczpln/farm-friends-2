@@ -1,0 +1,61 @@
+{
+ "id": "cabelo-dreads",
+ "label": "Dreads",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-dreads-casco",
+  "cabelo-dreads",
+  "cabelo-dreads-b"
+ ],
+ "colors": {
+  "cabelo-dreads-casco": "@cabelo",
+  "cabelo-dreads": "@cabelo",
+  "cabelo-dreads-b": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-dreads-casco": "@palha",
+    "cabelo-dreads": "@palha",
+    "cabelo-dreads-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-dreads-casco": "@tijolo",
+    "cabelo-dreads": "@tijolo",
+    "cabelo-dreads-b": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-dreads-casco": "@ferro",
+    "cabelo-dreads": "@ferro",
+    "cabelo-dreads-b": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-dreads-casco": "@algodao",
+    "cabelo-dreads": "@algodao",
+    "cabelo-dreads-b": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-dreads-casco": "@rocha-funda",
+    "cabelo-dreads": "@rocha-funda",
+    "cabelo-dreads-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-dreads-casco": "@terra",
+    "cabelo-dreads": "@terra",
+    "cabelo-dreads-b": "@terra"
+   }
+  }
+ },
+ "note": "Meshes of art/models/cabelos.py bound to the head: the engine turns them with the face. How it is shaded: glb.recipes of the characters."
+}

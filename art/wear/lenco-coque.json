@@ -1,0 +1,15 @@
+{
+ "id": "lenco-coque",
+ "label": "Lenço no coque",
+ "slot": "hat",
+ "layer": 6,
+ "slots": [
+  "lenco-coque",
+  "lenco-coque-bolinha"
+ ],
+ "colors": {
+  "lenco-coque": "@fruta",
+  "lenco-coque-bolinha": "@algodao"
+ },
+ "note": "Meshes of art/models/personagem.py bound to the head: the headscarf wrapped round a bun (over cabelo-coque), worn with lenco."
+}
