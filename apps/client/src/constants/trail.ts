@@ -24,6 +24,8 @@ export const GATE_CLOSED = {
 export const GATE_TAG = {
   /** Wood left and right of the letters, from the medallion's rim and to the plank's end. */
   padX: atDensity(4),
+  /** The farm's capitals stand this far under the plank's middle: a tilde clears its top line, the feet the clips. */
+  farmNameDropPx: 1,
   /** The frame each cut end of the plank and the plate keeps (`CutPaper`). */
   plankCorner: atDensity(6),
   plateCorner: atDensity(4),
