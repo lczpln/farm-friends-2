@@ -24,20 +24,22 @@
    "sky": {
     "colors": [
      "#6f93bd",
-     "#9aa6bd",
+     "#8c9fbf",
+     "#b7a4b4",
      "#e7a588",
      "#f3bd98",
      "#f8d2aa"
     ],
-    "bands": 5,
+    "bands": 6,
     "bandSizes": [
-     0.3,
-     0.16,
-     0.2,
+     0.29,
+     0.12,
+     0.12,
      0.17,
-     0.17
+     0.15,
+     0.15
     ],
-    "edge": 0,
+    "edge": 2,
     "puffs": {
      "count": 7,
      "size": [
@@ -56,12 +58,13 @@
     "body": {
      "at": [
       0.435,
-      0.83
+      0.79
      ],
      "radius": 54,
      "color": "#fff3b9"
     }
-   }
+   },
+   "seed": 5
   },
   {
    "name": "morros-longe",
@@ -77,14 +80,14 @@
    "horizon": {
     "kind": "hills",
     "y": 0.9,
-    "height": 0.13,
+    "height": 0.2,
     "color": "#a4887f",
     "lit": {
      "color": "#ce9a79",
      "rows": 2
     },
     "roughness": 0.9,
-    "density": 1.6
+    "density": 2.6
    }
   },
   {
@@ -101,12 +104,13 @@
    "horizon": {
     "kind": "hills",
     "y": 0.99,
-    "height": 0.1,
+    "height": 0.14,
     "color": "#728766",
     "lit": {
      "color": "#9fa866",
      "rows": 2
-    }
+    },
+    "density": 2.4
    }
   },
   {
@@ -175,7 +179,7 @@
    "anchor": "top-left",
    "layer": "painel",
    "at": [
-    592,
+    576,
     850
    ]
   },
@@ -1092,6 +1096,15 @@
    "layer": "painel"
   },
   {
+   "piece": "moinho-de-vento",
+   "at": [
+    2440,
+    668
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
    "piece": "pinheiro",
    "at": [
     1866,
@@ -1110,27 +1123,19 @@
    "layer": "painel"
   },
   {
-   "piece": "moinho-de-vento",
-   "at": [
-    2432,
-    700
-   ],
-   "anchor": "foot",
-   "layer": "painel"
-  },
-  {
-   "piece": "jabuticabeira",
-   "at": [
-    1968,
-    712
-   ],
-   "anchor": "foot",
-   "layer": "painel"
-  },
-  {
    "piece": "pinheiro",
    "at": [
     2690,
+    724
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "arvore",
+   "flip": "x",
+   "at": [
+    2000,
     724
    ],
    "anchor": "foot",
@@ -1258,15 +1263,6 @@
   {
    "piece": "fardo-de-feno",
    "at": [
-    2344,
-    888
-   ],
-   "anchor": "foot",
-   "layer": "painel"
-  },
-  {
-   "piece": "fardo-de-feno",
-   "at": [
     524,
     904
    ],
@@ -1277,39 +1273,8 @@
    "piece": "milho",
    "preset": "Maduro",
    "at": [
-    964,
+    948,
     916
-   ],
-   "anchor": "foot",
-   "layer": "painel"
-  },
-  {
-   "character": "galinha",
-   "at": [
-    1900,
-    932
-   ],
-   "cycle": "idle",
-   "facing": "right",
-   "layer": "painel",
-   "anchor": "foot"
-  },
-  {
-   "character": "pwa-amanhecer-largo",
-   "cycle": "pintinho",
-   "facing": "down",
-   "anchor": "top-left",
-   "layer": "painel",
-   "at": [
-    1936,
-    900
-   ]
-  },
-  {
-   "piece": "lenha",
-   "at": [
-    1742,
-    936
    ],
    "anchor": "foot",
    "layer": "painel"
@@ -1333,10 +1298,31 @@
    "layer": "painel"
   },
   {
-   "piece": "milho",
-   "preset": "Maduro",
+   "character": "galinha",
    "at": [
-    900,
+    1970,
+    944
+   ],
+   "cycle": "idle",
+   "facing": "right",
+   "layer": "painel",
+   "anchor": "foot"
+  },
+  {
+   "character": "pwa-amanhecer-largo",
+   "cycle": "pintinho",
+   "facing": "down",
+   "anchor": "top-left",
+   "layer": "painel",
+   "at": [
+    2006,
+    912
+   ]
+  },
+  {
+   "piece": "fardo-de-feno",
+   "at": [
+    2432,
     948
    ],
    "anchor": "foot",
@@ -1346,7 +1332,17 @@
    "piece": "milho",
    "preset": "Maduro",
    "at": [
-    1028,
+    884,
+    948
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
+   "piece": "milho",
+   "preset": "Maduro",
+   "at": [
+    1012,
     948
    ],
    "anchor": "foot",
@@ -1365,7 +1361,7 @@
    "piece": "milho",
    "preset": "Maduro",
    "at": [
-    836,
+    820,
     980
    ],
    "anchor": "foot",
@@ -1375,7 +1371,7 @@
    "piece": "milho",
    "preset": "Maduro",
    "at": [
-    964,
+    948,
     980
    ],
    "anchor": "foot",
@@ -1385,7 +1381,7 @@
    "piece": "milho",
    "preset": "Maduro",
    "at": [
-    1092,
+    1076,
     980
    ],
    "anchor": "foot",
@@ -1404,7 +1400,7 @@
    "piece": "milho",
    "preset": "Maduro",
    "at": [
-    772,
+    756,
     1012
    ],
    "anchor": "foot",
@@ -1414,7 +1410,7 @@
    "piece": "milho",
    "preset": "Maduro",
    "at": [
-    900,
+    884,
     1012
    ],
    "anchor": "foot",
@@ -1424,7 +1420,7 @@
    "piece": "milho",
    "preset": "Maduro",
    "at": [
-    1028,
+    1012,
     1012
    ],
    "anchor": "foot",
@@ -1434,7 +1430,7 @@
    "piece": "milho",
    "preset": "Maduro",
    "at": [
-    708,
+    692,
     1044
    ],
    "anchor": "foot",
@@ -1444,7 +1440,7 @@
    "piece": "milho",
    "preset": "Maduro",
    "at": [
-    836,
+    820,
     1044
    ],
    "anchor": "foot",
@@ -1454,7 +1450,7 @@
    "piece": "milho",
    "preset": "Maduro",
    "at": [
-    964,
+    948,
     1044
    ],
    "anchor": "foot",
@@ -1472,7 +1468,7 @@
   {
    "piece": "poco",
    "at": [
-    1770,
+    1820,
     1062
    ],
    "anchor": "foot",
@@ -1482,7 +1478,7 @@
    "piece": "milho",
    "preset": "Maduro",
    "at": [
-    772,
+    756,
     1076
    ],
    "anchor": "foot",
@@ -1492,7 +1488,7 @@
    "piece": "milho",
    "preset": "Maduro",
    "at": [
-    900,
+    884,
     1076
    ],
    "anchor": "foot",
@@ -1508,10 +1504,19 @@
    "layer": "painel"
   },
   {
+   "piece": "cerca",
+   "at": [
+    660,
+    1104
+   ],
+   "anchor": "foot",
+   "layer": "painel"
+  },
+  {
    "piece": "milho",
    "preset": "Maduro",
    "at": [
-    836,
+    820,
     1108
    ],
    "anchor": "foot",
@@ -1531,7 +1536,7 @@
    "piece": "laranjeira",
    "preset": "Com fruta",
    "at": [
-    2536,
+    2580,
     1112
    ],
    "anchor": "foot",
@@ -1576,8 +1581,8 @@
   {
    "piece": "cerca",
    "at": [
-    1110,
-    1172
+    770,
+    1160
    ],
    "anchor": "foot",
    "layer": "painel"
@@ -1592,19 +1597,10 @@
    "layer": "painel"
   },
   {
-   "piece": "cerca",
-   "at": [
-    1220,
-    1226
-   ],
-   "anchor": "foot",
-   "layer": "painel"
-  },
-  {
    "character": "galinha",
    "at": [
-    2044,
-    964
+    2100,
+    972
    ],
    "cycle": "ciscar",
    "facing": "left",
@@ -1614,8 +1610,8 @@
   {
    "character": "galinha",
    "at": [
-    2284,
-    984
+    2300,
+    1000
    ],
    "cycle": "idle",
    "facing": "right",
