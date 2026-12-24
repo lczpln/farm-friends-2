@@ -3,23 +3,9 @@
  "label": "Corpo base (mulher)",
  "note": "Bare body made in Blender (art/models/personagem.py): clothes and hair are wear/*.json slots of the same model, drawn as paperdoll layers. Neutral cotton underwear on the body.",
  "glb": {
-  "bands": {
-   "camisa": 3,
-   "calca": 3,
-   "calca-perna-l": 3,
-   "calca-perna-r": 3,
-   "botas": 3,
-   "botas-l": 3,
-   "botas-r": 3,
-   "roupa-cima": 3,
-   "roupa-baixo": 3,
-   "calca-vinco": 3,
-   "pele-braco": 3,
-   "saia": 3,
-   "blusa": 3
-  },
   "file": "models/mulher.glb",
   "height": 46,
+  "unit": 16.3,
   "materials": {
    "pele": "@pele",
    "pele-braco": "@pele",
@@ -49,14 +35,6 @@
      "brightness": -0.2
     }
    },
-   "olho-e": {
-    "material": "@pele",
-    "outline": false
-   },
-   "olho-d": {
-    "material": "@pele",
-    "outline": false
-   },
    "foice-cabo": {
     "material": "plain",
     "values": {
@@ -83,7 +61,433 @@
    "banco-ordenha": "@madeira",
    "balde": "@madeira",
    "balde-aro": "@ferro",
-   "balde-leite": "@algodao"
+   "balde-leite": "@algodao",
+   "palpebra-e": {
+    "material": "plain",
+    "values": {
+     "color": "@contorno",
+     "brightness": -0.6
+    }
+   },
+   "palpebra-d": {
+    "material": "plain",
+    "values": {
+     "color": "@contorno",
+     "brightness": -0.6
+    }
+   },
+   "olho-e": {
+    "material": "plain",
+    "values": {
+     "color": "@contorno",
+     "brightness": -0.6
+    }
+   },
+   "olho-d": {
+    "material": "plain",
+    "values": {
+     "color": "@contorno",
+     "brightness": -0.6
+    }
+   },
+   "olho-brilho-e": "@algodao",
+   "olho-brilho-d": "@algodao",
+   "bochecha-e": {
+    "material": "plain",
+    "values": {
+     "color": "@fruta",
+     "brightness": 0.2
+    }
+   },
+   "bochecha-d": {
+    "material": "plain",
+    "values": {
+     "color": "@fruta",
+     "brightness": 0.2
+    }
+   }
+  },
+  "bands": {
+   "camisa": 3,
+   "calca": 3,
+   "calca-perna-l": 3,
+   "calca-perna-r": 3,
+   "botas": 3,
+   "botas-l": 3,
+   "botas-r": 3,
+   "roupa-cima": 3,
+   "roupa-baixo": 3,
+   "calca-vinco": 3,
+   "pele-braco": 3,
+   "saia": 3,
+   "blusa": 3
+  },
+  "recipes": {
+   "cabeca": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0.1,
+     "brightness": -0.05
+    },
+    "light": {
+     "contrast": 0.3,
+     "self": 0.2
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 2
+   },
+   "olho-*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 1,
+    "outline": false
+   },
+   "palpebra-*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 1,
+    "outline": false
+   },
+   "bochecha-*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 1,
+    "outline": false
+   },
+   "oculos*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 1,
+    "outline": false
+   },
+   "lenco*bolinha": {
+    "material": "plain",
+    "light": {
+     "contrast": 0.2,
+     "self": 0
+    },
+    "outline": false
+   },
+   "barba*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0.1,
+     "brightness": 0.01
+    },
+    "light": {
+     "contrast": 0.95,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 4
+   },
+   "bigode*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0,
+     "brightness": -0.1
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 1,
+    "outline": false
+   },
+   "bigode-b-*": {
+    "values": {
+     "brightness": -0.28
+    }
+   },
+   "bigode-p-*": {
+    "values": {
+     "brightness": -0.28
+    }
+   },
+   "cavanhaque": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0.1,
+     "brightness": -0.03
+    },
+    "light": {
+     "contrast": 0.95,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 4
+   },
+   "cavanhaque-*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0,
+     "brightness": -0.1
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 1,
+    "outline": false
+   },
+   "cavanhaque-b-*": {
+    "values": {
+     "brightness": -0.28
+    }
+   },
+   "cabelo-*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0.1,
+     "brightness": 0.05
+    },
+    "light": {
+     "contrast": 0.95,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 4
+   },
+   "cabelo-*-lados": {
+    "values": {
+     "brightness": 0.02
+    }
+   },
+   "cabelo-raspado": {
+    "values": {
+     "brightness": -0.03
+    },
+    "bands": 3
+   },
+   "cabelo-dreads-b": {
+    "values": {
+     "brightness": -0.21
+    }
+   },
+   "cabelo-rabo-de-cavalo-rabo*": {
+    "values": {
+     "brightness": 0.14
+    }
+   },
+   "cabelo-maria-chiquinha-rabo*": {
+    "values": {
+     "brightness": 0.1
+    }
+   },
+   "cabelo-trancas-tranca-b": {
+    "values": {
+     "brightness": -0.07
+    }
+   },
+   "cabelo-coque-coque": {
+    "values": {
+     "brightness": 0.08
+    }
+   },
+   "cabelo-coque-coque-b": {
+    "values": {
+     "brightness": -0.01
+    }
+   },
+   "cabelo-coque-sombra": {
+    "values": {
+     "brightness": -0.13
+    }
+   },
+   "cabelo-*-laco": {
+    "values": {
+     "brightness": 0.1
+    },
+    "bands": 3
+   }
+  },
+  "snap": {
+   "about": "face.olhos",
+   "mid": "face.mid",
+   "edge": 0.3,
+   "marks": [
+    {
+     "at": "face.olho-e",
+     "slots": [
+      "olho-e",
+      "olho-brilho-e"
+     ],
+     "size": [
+      2,
+      3
+     ]
+    },
+    {
+     "at": "face.palpebra-e",
+     "slots": [
+      "palpebra-e"
+     ],
+     "size": [
+      2,
+      1
+     ]
+    },
+    {
+     "at": "face.bochecha-e",
+     "slots": [
+      "bochecha-e"
+     ],
+     "size": [
+      2,
+      1
+     ]
+    },
+    {
+     "at": "face.olho-e",
+     "cell": [
+      "face.olho-e-x",
+      "face.olho-e-y"
+     ],
+     "slots": [
+      "oculos*-f-e",
+      "oculos*-e-e",
+      "oculos*-l-e",
+      "oculos*-m-e"
+     ],
+     "size": [
+      2,
+      3
+     ]
+    },
+    {
+     "at": "face.olho-e",
+     "cell": [
+      "face.olho-e-x",
+      "face.olho-e-y"
+     ],
+     "slots": [
+      "oculos*-h-e"
+     ],
+     "size": [
+      2,
+      3
+     ],
+     "aside": 0.62
+    },
+    {
+     "at": "face.olho-d",
+     "slots": [
+      "olho-d",
+      "olho-brilho-d"
+     ],
+     "size": [
+      2,
+      3
+     ]
+    },
+    {
+     "at": "face.palpebra-d",
+     "slots": [
+      "palpebra-d"
+     ],
+     "size": [
+      2,
+      1
+     ]
+    },
+    {
+     "at": "face.bochecha-d",
+     "slots": [
+      "bochecha-d"
+     ],
+     "size": [
+      2,
+      1
+     ]
+    },
+    {
+     "at": "face.olho-d",
+     "cell": [
+      "face.olho-d-x",
+      "face.olho-d-y"
+     ],
+     "slots": [
+      "oculos*-f-d",
+      "oculos*-e-d",
+      "oculos*-l-d",
+      "oculos*-m-d"
+     ],
+     "size": [
+      2,
+      3
+     ]
+    },
+    {
+     "at": "face.olho-d",
+     "cell": [
+      "face.olho-d-x",
+      "face.olho-d-y"
+     ],
+     "slots": [
+      "oculos*-h-d"
+     ],
+     "size": [
+      2,
+      3
+     ],
+     "aside": 0.62
+    },
+    {
+     "slots": [
+      "lenco*bolinha"
+     ]
+    }
+   ]
   }
  },
  "directions": 8,
@@ -483,7 +887,18 @@
      "name": "atchim"
     }
    ],
-   "loop": false
+   "loop": false,
+   "swap": {
+    "frames": [
+     3
+    ],
+    "hide": [
+     "olho-*"
+    ],
+    "show": [
+     "palpebra-*"
+    ]
+   }
   },
   "ordenhar": {
    "clip": "ordenhar",
@@ -583,7 +998,9 @@
   ],
   "balde-leite": [
    "ordenhar"
-  ]
+  ],
+  "palpebra-e": [],
+  "palpebra-d": []
  },
  "wardrobe": [
   "botas",
@@ -622,7 +1039,19 @@
   "cabelo-maria-chiquinha",
   "camisa-botoes",
   "saia",
-  "blusa-alca"
+  "blusa-alca",
+  "cabelo-black-power",
+  "cabelo-cachos",
+  "cabelo-rabo-de-cavalo",
+  "cabelo-trancas",
+  "cabelo-dreads",
+  "cabelo-espetado",
+  "cabelo-surfista",
+  "cabelo-repartido",
+  "cabelo-mullet",
+  "camisa-xadrez",
+  "camisa-listrada",
+  "lenco-coque"
  ],
  "variants": {
   "morena": {
@@ -712,6 +1141,113 @@
     "up-left": 25,
     "up-right": -25
    }
+  },
+  {
+   "about": "face.mid",
+   "slots": [
+    "cabeca",
+    "olho-*",
+    "palpebra-*",
+    "bochecha-*",
+    "cabelo-*",
+    "barba*",
+    "bigode*",
+    "cavanhaque*",
+    "oculos*",
+    "chapeu*",
+    "pescador*",
+    "bone*",
+    "boina*",
+    "lenco*"
+   ],
+   "points": [
+    "face.olho*",
+    "face.palpebra*",
+    "face.bochecha*",
+    "face.bigode*"
+   ],
+   "dirs": {
+    "down-right": -18,
+    "down-left": 18,
+    "right": -34,
+    "left": 34
+   }
+  },
+  {
+   "about": "face.mid",
+   "slots": [
+    "olho-brilho-*"
+   ],
+   "dirs": {
+    "down": -3.7,
+    "down-right": -14.3,
+    "down-left": 14.3,
+    "right": -30.3,
+    "left": 30.3
+   }
+  },
+  {
+   "about": "face.mid",
+   "slots": [
+    "cabelo-longo",
+    "cabelo-longo-b",
+    "cabelo-chanel",
+    "cabelo-chanel-b",
+    "cabelo-dreads",
+    "cabelo-dreads-b",
+    "cabelo-mullet",
+    "cabelo-mullet-b",
+    "cabelo-longo-pontas*"
+   ],
+   "dirs": {
+    "down-right": -12,
+    "down-left": 12,
+    "right": -16,
+    "left": 16
+   }
+  },
+  {
+   "about": "face.mid",
+   "slots": [
+    "cabelo-maria-chiquinha-rabo*",
+    "cabelo-maria-chiquinha-laco",
+    "cabelo-trancas-tranca*",
+    "cabelo-trancas-laco"
+   ],
+   "dirs": {
+    "down-right": -8,
+    "down-left": 8,
+    "right": 0,
+    "left": 0,
+    "up-right": 22,
+    "up-left": -22
+   }
+  },
+  {
+   "about": "face.mid",
+   "slots": [
+    "cabelo-rabo-de-cavalo-rabo*",
+    "cabelo-rabo-de-cavalo-laco"
+   ],
+   "dirs": {
+    "down-right": 12,
+    "down-left": -12,
+    "right": 0,
+    "left": 0
+   }
+  },
+  {
+   "about": "face.mid",
+   "slots": [
+    "cabelo-ondas-rabo*",
+    "cabelo-ondas-laco"
+   ],
+   "dirs": {
+    "down-right": 14,
+    "down-left": -14,
+    "right": 0,
+    "left": 0
+   }
   }
  ],
  "mirror": {
@@ -750,421 +1286,7 @@
    "up-left"
   ]
  },
- "drawn": [
-  {
-   "height": 46,
-   "legend": {
-    "Y": "pele",
-    "O": "pele-3",
-    "z": "pele+1",
-    "y": "pele",
-    "x": "pele-1",
-    "w": "pele-2",
-    "p": "@contorno",
-    "g": "@algodao",
-    "b": "pele-2",
-    "r": "@fruta",
-    "n": "pele-1",
-    "m": "@tijolo",
-    "k": "pele-3"
-   },
-   "on": [
-    "cabeca",
-    "retrato-olho-e",
-    "retrato-olho-d",
-    "bochecha-e",
-    "bochecha-d",
-    "retrato-boca",
-    "olho-e",
-    "olho-d",
-    "pele"
-   ],
-   "over": "YO",
-   "views": {
-    "down": {
-     "rows": [
-      "......yzyyy......",
-      "....zzzzzyyyy....",
-      "...zzzzzzyyyyy...",
-      "..zzzzzzzyyyyyy..",
-      "..zzzzzzyyyyyyy..",
-      ".zzzzzzyyyyyyyyx.",
-      ".yzzzyyyyyyyyyyx.",
-      "yyyyyyyyyyyyyyxxx",
-      "yyypgpyyyygppyxxx",
-      ".yyyppyyyyppyxxw.",
-      "..yyyyyyyyyyxxx..",
-      "..yyryyyyyxxrxw..",
-      "...yyyyyxxxxxw...",
-      "....xxxxxxxww....",
-      "......xxxww......",
-      "......wwwww......"
-     ],
-     "anchor": [
-      8,
-      7
-     ]
-    },
-    "up": {
-     "rows": [
-      "......yzyyy......",
-      "....zzzzzyyyy....",
-      "...zzzzzzyyyyy...",
-      "..zzzzzzzyyyyyy..",
-      "..zzzzzzyyyyyyy..",
-      ".zzzzzzyyyyyyyyx.",
-      ".yzzzyyyyyyyyyyx.",
-      ".yyyyyyyyyyyyyxx.",
-      "yyyyyyyyyyyyyyxxx",
-      "yyyyyyyyyyyyyxxxx",
-      ".xyyyyyyyyyyxxxx.",
-      "..yyyyyyyyxxxxw..",
-      "...yyyyyxxxxxw...",
-      "....xxxxxxxww....",
-      "......xxxww......"
-     ],
-     "anchor": [
-      8,
-      7
-     ]
-    },
-    "left": {
-     "rows": [
-      "......zyy......",
-      "...zzzzzyyyy...",
-      "..zzzzzzyyyyy..",
-      ".zzzzzzzyyyyyy.",
-      ".zzzzzzyyyyyyy.",
-      ".zzzzzyyyyyyyy.",
-      "yzzzzyyyyyyyyxx",
-      "yypyyyyyyyyyyxx",
-      "yypyyyyyyyyyxxx",
-      ".yyyyyyyyyyxxx.",
-      ".yryyyyyyyxxxw.",
-      ".yyyyyyyxwxxxw.",
-      "..yyyyyxxxxww..",
-      "...xxxxxxxww...",
-      "......xxw......"
-     ],
-     "anchor": [
-      7,
-      7
-     ]
-    },
-    "right": {
-     "rows": [
-      "......zyy......",
-      "...zzzzzyyyy...",
-      "..zzzzzzyyyyy..",
-      ".zzzzzzzyyyyyy.",
-      ".zzzzzzyyyyyyy.",
-      ".zzzzzyyyyyyyy.",
-      "yzzzzyyyyyyyyxx",
-      "yyyyyyyyyyyypxx",
-      "yyyyyyyyyyyypxx",
-      ".yyyyyyyyyyxxx.",
-      ".yyyyyyyyyxxrw.",
-      ".yyyyxwyyxxxxw.",
-      "..yyyyyxxxxww..",
-      "...xxxxxxxww...",
-      "......xxw......"
-     ],
-     "anchor": [
-      7,
-      7
-     ]
-    },
-    "down-left": {
-     "rows": [
-      ".....zzyy......",
-      "...zzzzzyyyy...",
-      "..zzzzzzyyyyy..",
-      ".zzzzzzzyyyyyy.",
-      ".zzzzzzyyyyyyy.",
-      "yzzzzzyyyyyyyyx",
-      "yzzzzyyyyyyyyyx",
-      "yyyyyyyyyyyyyxw",
-      "ygppgppyyyyyyyy",
-      "yppyppyyyyyyxyx",
-      ".yyyyyyyyyyxxyw",
-      ".yyyyyryyxxxxw.",
-      "..yyyyyyxxxxw..",
-      "...xxxxxxxww...",
-      "...wwwxxww.....",
-      "......ww......."
-     ],
-     "anchor": [
-      7,
-      7
-     ]
-    },
-    "down-right": {
-     "rows": [
-      "......zyyy.....",
-      "...zzzzzyyyy...",
-      "..zzzzzzyyyyy..",
-      ".zzzzzzzyyyyyy.",
-      ".zzzzzzyyyyyyy.",
-      "yzzzzzyyyyyyyyx",
-      "yzzzyyyyyyyyyyx",
-      "yyyyyyyyyyyyyxx",
-      "yyyyyyypgpygppx",
-      "yyyyyyyyppyppxw",
-      "yyyyyyyyyyxxxx.",
-      ".yyyyyyyrxxxxw.",
-      "..yyyyyxxxxxw..",
-      "...xxxxxxwww...",
-      ".....xxwwwww...",
-      ".......ww......"
-     ],
-     "anchor": [
-      7,
-      7
-     ]
-    },
-    "up-left": {
-     "rows": [
-      "......zyyy.....",
-      "...zzzzzyyyy...",
-      "..zzzzzzyyyyy..",
-      ".zzzzzzzyyyyyy.",
-      ".zzzzzzyyyyyyy.",
-      "yzzzzzyyyyyyyyx",
-      "yzzzyyyyyyyyyyx",
-      "yyyyyyyyyyyyyxx",
-      "yyyyyyyyyyyyxxx",
-      "yyyyyyyyyyyxxxw",
-      ".yyyyyyyyyxxxx.",
-      ".yyyyyyyyxxxxw.",
-      "..yyyyyxxxxxw..",
-      "...xxxxxxxww...",
-      ".....xxww......"
-     ],
-     "anchor": [
-      7,
-      7
-     ]
-    },
-    "up-right": {
-     "rows": [
-      ".....zzyy......",
-      "...zzzzzyyyy...",
-      "..zzzzzzyyyyy..",
-      ".zzzzzzzyyyyyy.",
-      ".zzzzzzyyyyyyy.",
-      "yzzzzzyyyyyyyyx",
-      "yzzzzyyyyyyyyyx",
-      "yyyyyyyyyyyyyxx",
-      "yyyyyyyyyyyyyxx",
-      "yyyyyyyyyyyyxxw",
-      ".yyyyyyyyyyywx.",
-      ".yyyyyyyyxxxxw.",
-      "..yyyyyyxxxxw..",
-      "...xxxxxxxww...",
-      "......xxww....."
-     ],
-     "anchor": [
-      7,
-      7
-     ]
-    }
-   },
-   "swap": {
-    "espirrar": {
-     "frames": [
-      3
-     ],
-     "views": {
-      "down": {
-       "rows": [
-        "......yzyyy......",
-        "....zzzzzyyyy....",
-        "...zzzzzzyyyyy...",
-        "..zzzzzzzyyyyyy..",
-        "..zzzzzzyyyyyyy..",
-        ".zzzzzzyyyyyyyyx.",
-        ".yzzzyyyyyyyyyyx.",
-        "yyyyyyyyyyyyyyxxx",
-        "yyyyyyyyyyyyyyxxx",
-        ".yyypppyyypppxxw.",
-        "..yyyyyyyyyyxxx..",
-        "..yyryyyyyxxrxw..",
-        "...yyyyyxxxxxw...",
-        "....xxxxxxxww....",
-        "......xxxww......",
-        "......wwwww......"
-       ],
-       "anchor": [
-        8,
-        7
-       ]
-      },
-      "up": {
-       "rows": [
-        "......yzyyy......",
-        "....zzzzzyyyy....",
-        "...zzzzzzyyyyy...",
-        "..zzzzzzzyyyyyy..",
-        "..zzzzzzyyyyyyy..",
-        ".zzzzzzyyyyyyyyx.",
-        ".yzzzyyyyyyyyyyx.",
-        ".yyyyyyyyyyyyyxx.",
-        "yyyyyyyyyyyyyyxxx",
-        "yyyyyyyyyyyyyxxxx",
-        ".xyyyyyyyyyyxxxx.",
-        "..yyyyyyyyxxxxw..",
-        "...yyyyyxxxxxw...",
-        "....xxxxxxxww....",
-        "......xxxww......"
-       ],
-       "anchor": [
-        8,
-        7
-       ]
-      },
-      "left": {
-       "rows": [
-        "......zyy......",
-        "...zzzzzyyyy...",
-        "..zzzzzzyyyyy..",
-        ".zzzzzzzyyyyyy.",
-        ".zzzzzzyyyyyyy.",
-        ".zzzzzyyyyyyyy.",
-        "yzzzzyyyyyyyyxx",
-        "yyyyyyyyyyyyyxx",
-        "yypyyyyyyyyyxxx",
-        ".yyyyyyyyyyxxx.",
-        ".yryyyyyyyxxxw.",
-        ".yyyyyyyxwxxxw.",
-        "..yyyyyxxxxww..",
-        "...xxxxxxxww...",
-        "......xxw......"
-       ],
-       "anchor": [
-        7,
-        7
-       ]
-      },
-      "right": {
-       "rows": [
-        "......zyy......",
-        "...zzzzzyyyy...",
-        "..zzzzzzyyyyy..",
-        ".zzzzzzzyyyyyy.",
-        ".zzzzzzyyyyyyy.",
-        ".zzzzzyyyyyyyy.",
-        "yzzzzyyyyyyyyxx",
-        "yyyyyyyyyyyyyxx",
-        "yyyyyyyyyyyyppx",
-        ".yyyyyyyyyyxxx.",
-        ".yyyyyyyyyxxrw.",
-        ".yyyyxwyyxxxxw.",
-        "..yyyyyxxxxww..",
-        "...xxxxxxxww...",
-        "......xxw......"
-       ],
-       "anchor": [
-        7,
-        7
-       ]
-      },
-      "down-left": {
-       "rows": [
-        ".....zzyy......",
-        "...zzzzzyyyy...",
-        "..zzzzzzyyyyy..",
-        ".zzzzzzzyyyyyy.",
-        ".zzzzzzyyyyyyy.",
-        "yzzzzzyyyyyyyyx",
-        "yzzzzyyyyyyyyyx",
-        "yyyyyyyyyyyyyxw",
-        "yyyyyyyyyyyyyyy",
-        "yppppppyyyyyxyx",
-        ".yyyyyyyyyyxxyw",
-        ".yyyyyryyxxxxw.",
-        "..yyyyyyxxxxw..",
-        "...xxxxxxxww...",
-        "...wwwxxww.....",
-        "......ww......."
-       ],
-       "anchor": [
-        7,
-        7
-       ]
-      },
-      "down-right": {
-       "rows": [
-        "......zyyy.....",
-        "...zzzzzyyyy...",
-        "..zzzzzzyyyyy..",
-        ".zzzzzzzyyyyyy.",
-        ".zzzzzzyyyyyyy.",
-        "yzzzzzyyyyyyyyx",
-        "yzzzyyyyyyyyyyx",
-        "yyyyyyyyyyyyyxx",
-        "yyyyyyyyyyyyyyx",
-        "yyyyyyyypppppxw",
-        "yyyyyyyyyyxxxx.",
-        ".yyyyyyyrxxxxw.",
-        "..yyyyyxxxxxw..",
-        "...xxxxxxwww...",
-        ".....xxwwwww...",
-        ".......ww......"
-       ],
-       "anchor": [
-        7,
-        7
-       ]
-      },
-      "up-left": {
-       "rows": [
-        "......zyyy.....",
-        "...zzzzzyyyy...",
-        "..zzzzzzyyyyy..",
-        ".zzzzzzzyyyyyy.",
-        ".zzzzzzyyyyyyy.",
-        "yzzzzzyyyyyyyyx",
-        "yzzzyyyyyyyyyyx",
-        "yyyyyyyyyyyyyxx",
-        "yyyyyyyyyyyyxxx",
-        "yyyyyyyyyyyxxxw",
-        ".yyyyyyyyyxxxx.",
-        ".yyyyyyyyxxxxw.",
-        "..yyyyyxxxxxw..",
-        "...xxxxxxxww...",
-        ".....xxww......"
-       ],
-       "anchor": [
-        7,
-        7
-       ]
-      },
-      "up-right": {
-       "rows": [
-        ".....zzyy......",
-        "...zzzzzyyyy...",
-        "..zzzzzzyyyyy..",
-        ".zzzzzzzyyyyyy.",
-        ".zzzzzzyyyyyyy.",
-        "yzzzzzyyyyyyyyx",
-        "yzzzzyyyyyyyyyx",
-        "yyyyyyyyyyyyyxx",
-        "yyyyyyyyyyyyyxx",
-        "yyyyyyyyyyyyxxw",
-        ".yyyyyyyyyyywx.",
-        ".yyyyyyyyxxxxw.",
-        "..yyyyyyxxxxw..",
-        "...xxxxxxxww...",
-        "......xxww....."
-       ],
-       "anchor": [
-        7,
-        7
-       ]
-      }
-     }
-    }
-   }
-  }
+ "mirrorKeep": [
+  "cabelo-*"
  ]
 }

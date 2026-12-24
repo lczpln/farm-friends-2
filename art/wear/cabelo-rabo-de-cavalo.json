@@ -1,0 +1,79 @@
+{
+ "id": "cabelo-rabo-de-cavalo",
+ "label": "Rabo de cavalo",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-rabo-de-cavalo-lados",
+  "cabelo-rabo-de-cavalo-b",
+  "cabelo-rabo-de-cavalo",
+  "cabelo-rabo-de-cavalo-laco",
+  "cabelo-rabo-de-cavalo-rabo",
+  "cabelo-rabo-de-cavalo-rabo-b"
+ ],
+ "colors": {
+  "cabelo-rabo-de-cavalo-lados": "@cabelo",
+  "cabelo-rabo-de-cavalo-b": "@cabelo",
+  "cabelo-rabo-de-cavalo": "@cabelo",
+  "cabelo-rabo-de-cavalo-laco": "@fruta",
+  "cabelo-rabo-de-cavalo-rabo": "@cabelo",
+  "cabelo-rabo-de-cavalo-rabo-b": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-rabo-de-cavalo-lados": "@palha",
+    "cabelo-rabo-de-cavalo-b": "@palha",
+    "cabelo-rabo-de-cavalo": "@palha",
+    "cabelo-rabo-de-cavalo-rabo": "@palha",
+    "cabelo-rabo-de-cavalo-rabo-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-rabo-de-cavalo-lados": "@tijolo",
+    "cabelo-rabo-de-cavalo-b": "@tijolo",
+    "cabelo-rabo-de-cavalo": "@tijolo",
+    "cabelo-rabo-de-cavalo-rabo": "@tijolo",
+    "cabelo-rabo-de-cavalo-rabo-b": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-rabo-de-cavalo-lados": "@ferro",
+    "cabelo-rabo-de-cavalo-b": "@ferro",
+    "cabelo-rabo-de-cavalo": "@ferro",
+    "cabelo-rabo-de-cavalo-rabo": "@ferro",
+    "cabelo-rabo-de-cavalo-rabo-b": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-rabo-de-cavalo-lados": "@algodao",
+    "cabelo-rabo-de-cavalo-b": "@algodao",
+    "cabelo-rabo-de-cavalo": "@algodao",
+    "cabelo-rabo-de-cavalo-rabo": "@algodao",
+    "cabelo-rabo-de-cavalo-rabo-b": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-rabo-de-cavalo-lados": "@rocha-funda",
+    "cabelo-rabo-de-cavalo-b": "@rocha-funda",
+    "cabelo-rabo-de-cavalo": "@rocha-funda",
+    "cabelo-rabo-de-cavalo-rabo": "@rocha-funda",
+    "cabelo-rabo-de-cavalo-rabo-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-rabo-de-cavalo-lados": "@terra",
+    "cabelo-rabo-de-cavalo-b": "@terra",
+    "cabelo-rabo-de-cavalo": "@terra",
+    "cabelo-rabo-de-cavalo-rabo": "@terra",
+    "cabelo-rabo-de-cavalo-rabo-b": "@terra"
+   }
+  }
+ },
+ "note": "Meshes of art/models/cabelos.py bound to the head: the engine turns them with the face. How it is shaded: glb.recipes of the characters."
+}

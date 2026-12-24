@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AsepriteSheet } from './asepriteSheet'
-import { frameHasPixels, isTrimmedSheet, planPackedBake } from './packedBake'
+import { BAKED_FRAME_GAP_PX, frameHasPixels, isTrimmedSheet, planPackedBake } from './packedBake'
 
 describe('packedBake', () => {
   it('computes the union trim rect across layers and packs frames into a compact texture', () => {
@@ -54,5 +54,34 @@ describe('packedBake', () => {
     // Frame 1 hat is empty, so union is just body: x=51, y=40, w=18, h=40.
     expect(plan.slots[1]).toMatchObject({ name: 'idle-down 1', trimX: 51, trimY: 40, w: 18, h: 40 })
     expect(plan.width * plan.height).toBeLessThan(121 * 96)
+  })
+
+  it('keeps empty pixels round every frame, so none shows the edge of its neighbour', () => {
+    const sizes = Array.from({ length: 24 }, (_, i) => ({ w: 18 + (i % 5), h: 40 + (i % 7) }))
+    const body: AsepriteSheet = {
+      frames: Object.fromEntries(
+        sizes.map(({ w, h }, i) => [
+          `walk ${i}`,
+          {
+            frame: { x: 0, y: 0, w, h },
+            trimmed: true,
+            spriteSourceSize: { x: 50, y: 40, w, h },
+            sourceSize: { w: 121, h: 96 },
+            duration: 100,
+          },
+        ]),
+      ),
+      meta: { size: { w: 121, h: 96 }, frameTags: [{ name: 'walk', from: 0, to: sizes.length - 1 }] },
+    }
+    const { width, height, slots } = planPackedBake(body, [body], [121, 96])
+    const gap = BAKED_FRAME_GAP_PX
+    for (const a of slots) {
+      expect(Math.min(a.x, a.y, width - a.x - a.w, height - a.y - a.h)).toBeGreaterThanOrEqual(gap)
+      for (const b of slots) {
+        const apart =
+          a.x + a.w + gap <= b.x || b.x + b.w + gap <= a.x || a.y + a.h + gap <= b.y || b.y + b.h + gap <= a.y
+        expect(a === b || apart, `${a.name} and ${b.name}`).toBe(true)
+      }
+    }
   })
 })

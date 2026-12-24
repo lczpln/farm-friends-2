@@ -1,0 +1,59 @@
+{
+ "id": "oculos-quadrado",
+ "label": "Óculos quadrados",
+ "slot": "eyes",
+ "layer": 5,
+ "slots": [
+  "oculos-quadrado-e-d",
+  "oculos-quadrado-f-d",
+  "oculos-quadrado-h-d",
+  "oculos-quadrado-e-e",
+  "oculos-quadrado-f-e",
+  "oculos-quadrado-h-e"
+ ],
+ "colors": {
+  "oculos-quadrado-e-d": {
+   "material": "plain",
+   "values": {
+    "color": "@rocha-funda",
+    "brightness": -0.2
+   }
+  },
+  "oculos-quadrado-f-d": {
+   "material": "plain",
+   "values": {
+    "color": "@rocha-funda",
+    "brightness": 0
+   }
+  },
+  "oculos-quadrado-h-d": {
+   "material": "plain",
+   "values": {
+    "color": "@rocha-funda",
+    "brightness": 0
+   }
+  },
+  "oculos-quadrado-e-e": {
+   "material": "plain",
+   "values": {
+    "color": "@rocha-funda",
+    "brightness": -0.2
+   }
+  },
+  "oculos-quadrado-f-e": {
+   "material": "plain",
+   "values": {
+    "color": "@rocha-funda",
+    "brightness": 0
+   }
+  },
+  "oculos-quadrado-h-e": {
+   "material": "plain",
+   "values": {
+    "color": "@rocha-funda",
+    "brightness": 0
+   }
+  }
+ },
+ "note": "Meshes of art/models/cabelos.py bound to the head: the engine turns them with the face. How it is shaded: glb.recipes of the characters."
+}

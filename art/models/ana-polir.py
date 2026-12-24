@@ -19,6 +19,10 @@ STROKES = [
 ]
 
 
+# what she shows in the gesture, by slot: her body and face, and what characters/ana-polir.json wears
+KEPT = ("pele", "cabeca", "olho-", "palpebra-", "bochecha-", "roupa-", "botas", "calca", "camisa", "cabelo-ondas", "oculos-gatinho-")
+
+
 def polish(arm, t, frame):
     pitch, yaw, bend, turn = STROKES[round(t * (len(STROKES) - 1))]
     pose(arm, frame, {"arm.l": pitch, "armz.l": yaw})
@@ -29,8 +33,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 body = BUILDS["mulher"]
 bones = bones_of(body)
 rig = armature(bones)
-base_body(rig, body, bones)
-wardrobe(rig, body, bones)
+wardrobe(rig, body, bones, base_body(rig, body, bones))
 # Give the wiping arm its own layer. A drawn vest on the shared shirt would otherwise mask the forearm.
 for obj in list(bpy.context.scene.objects):
     if obj.type != "MESH":
@@ -39,7 +42,7 @@ for obj in list(bpy.context.scene.objects):
         obj.data.materials[0] = material("braco-ana")
     elif obj.name in ("camisa.manga.l", "camisa.ombro.l"):
         obj.data.materials[0] = material("manga-ana")
-    elif not obj.active_material.name.startswith(("pele", "cabeca", "olho-", "roupa-", "botas", "calca", "camisa")):
+    elif not obj.active_material.name.startswith(KEPT):
         bpy.data.objects.remove(obj, do_unlink=True)
 
 # Rolled cuff on the wiping elbow, in the same cotton as her shirt.

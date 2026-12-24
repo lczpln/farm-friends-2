@@ -2,279 +2,74 @@
  "id": "oculos-gatinho",
  "label": "Óculos gatinho de tartaruga",
  "slot": "eyes",
- "layer": 8,
- "drawn": [
-  {
-   "height": 46,
-   "legend": {
-    "a": "@cabelo-1",
-    "b": "@madeira-escura",
-    "c": "@pedra",
-    "l": "@capacho",
-    "w": "@janela",
-    "r": "@rabanete+1",
-    "p": "@fruta+1",
-    "d": "@fruta"
-   },
-   "views": {
-    "down": {
-     "anchor": [
-      7,
-      1
-     ],
-     "rows": [
-      "blabb.....blabb",
-      "a....b...b....a",
-      "b....baaab....b",
-      ".c...b...b...c.",
-      "..bba.....abb..",
-      ".pr.........rp."
-     ]
-    },
-    "up": {
-     "anchor": [
-      0,
-      0
-     ],
-     "rows": [
-      "."
-     ]
-    },
-    "left": {
-     "anchor": [
-      7,
-      1
-     ],
-     "rows": [
-      "abba.....",
-      "b..baa...",
-      "b..b..baa",
-      ".bb......",
-      "..pr....."
-     ]
-    },
-    "right": {
-     "anchor": [
-      1,
-      1
-     ],
-     "rows": [
-      ".....abba",
-      "...aab..b",
-      "aab..b..b",
-      "......bb.",
-      ".....rp.."
-     ]
-    },
-    "down-left": {
-     "anchor": [
-      8,
-      1
-     ],
-     "rows": [
-      ".aba.blaba....",
-      "b..ba....bba..",
-      "b..ab....b..aa",
-      ".ba..bbab.....",
-      ".....pr......."
-     ]
-    },
-    "down-right": {
-     "anchor": [
-      5,
-      1
-     ],
-     "rows": [
-      "....abalb.aba.",
-      "..abb....ab..b",
-      "aa..b....ba..b",
-      ".....babb..ab.",
-      ".......rp....."
-     ]
-    },
-    "up-left": {
-     "anchor": [
-      0,
-      0
-     ],
-     "rows": [
-      "."
-     ]
-    },
-    "up-right": {
-     "anchor": [
-      0,
-      0
-     ],
-     "rows": [
-      "."
-     ]
-    }
+ "layer": 5,
+ "slots": [
+  "oculos-gatinho-e-d",
+  "oculos-gatinho-f-d",
+  "oculos-gatinho-h-d",
+  "oculos-gatinho-l-d",
+  "oculos-gatinho-e-e",
+  "oculos-gatinho-f-e",
+  "oculos-gatinho-h-e",
+  "oculos-gatinho-l-e"
+ ],
+ "colors": {
+  "oculos-gatinho-e-d": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": -0.05
    }
   },
-  {
-   "height": 138,
-   "legend": {
-    "a": "@cabelo-1",
-    "b": "@madeira-escura",
-    "c": "@pedra",
-    "l": "@capacho",
-    "w": "@janela",
-    "r": "@rabanete+1",
-    "p": "@fruta+1",
-    "d": "@fruta"
-   },
-   "views": {
-    "down": {
-     "anchor": [
-      21,
-      3
-     ],
-     "rows": [
-      "..bb...................................bb..",
-      "..aab.................................baa..",
-      "..a.wllllbb...aa...........aa...bbllllw.a..",
-      "bba..aaaaaabbaaaaaa.....aaaaaaabaaaaaa..abb",
-      "bbaabbb....aaa.waaaa...aaaaw.aaa....bbbaabb",
-      "...abbb.........ww.allla.ww.........bbba...",
-      "...a..............babbbab..............a...",
-      "...c..............ba...ab..............c...",
-      "...ac..............c...c..............ca...",
-      "....c..............c...c..............c....",
-      "....c.............ca...ac.............c....",
-      "....ac...........ca.....ac...........ca....",
-      ".....cc.........cc.......cc.........cc.....",
-      ".....aac.......caa.......aac.......caa.....",
-      ".......allllllla...........allllllla.......",
-      "........aaaaaaa.............aaaaaaa........",
-      "......prrrp.....................prrrp......",
-      "......ppppp.....................ppppp......"
-     ]
-    },
-    "up": {
-     "anchor": [
-      0,
-      0
-     ],
-     "rows": [
-      "."
-     ]
-    },
-    "left": {
-     "anchor": [
-      20,
-      3
-     ],
-     "rows": [
-      ".......b.............",
-      "......la.............",
-      "..abblwa.............",
-      "aaaaaa.a.............",
-      "aw.....a.............",
-      "aw.....a.......aaaaaa",
-      "a.....caaaaaaaaaaaaaa",
-      "c.....c.aaaaaaa......",
-      "c.....c..............",
-      "c.....c..............",
-      "c.....c..............",
-      "aclllca..............",
-      ".aaaaa...............",
-      "...prrrp.............",
-      "...ppppp............."
-     ]
-    },
-    "right": {
-     "anchor": [
-      0,
-      3
-     ],
-     "rows": [
-      ".............b.......",
-      ".............al......",
-      ".............awlbba..",
-      ".............a.aaaaaa",
-      ".............a.....wa",
-      "aaaaaa.......a.....wa",
-      "aaaaaaaaaaaaaac.....a",
-      "......aaaaaaa.c.....c",
-      "..............c.....c",
-      "..............c.....c",
-      "..............c.....c",
-      "..............aclllca",
-      "...............aaaaa.",
-      ".............prrrp...",
-      ".............ppppp..."
-     ]
-    },
-    "down-left": {
-     "anchor": [
-      21,
-      3
-     ],
-     "rows": [
-      ".........................b........",
-      "bb.....................bba........",
-      "awll...............blllwa.........",
-      ".aalbbaa....aaaaabbbaaa.a.......aa",
-      ".a.aaaaaa..aaawaaaaa....a...aaaaaa",
-      ".a.....wwa.a.w..........aaaaaaaa..",
-      ".a.......aba.........aaaaaaa......",
-      ".c......baba.........aaca.........",
-      ".c......bc.c...........c..........",
-      ".ac.....ca.cc..........c..........",
-      "..c.....c..ac..........c..........",
-      "..c.....c...c.........ca..........",
-      "..ac...ca...ac.......cc...........",
-      "...lllla.....acllllllaa...........",
-      "...aaaa.......aaaaaaa.............",
-      "..................prrrp...........",
-      "..................ppppp..........."
-     ]
-    },
-    "down-right": {
-     "anchor": [
-      12,
-      3
-     ],
-     "rows": [
-      "........b.........................",
-      "........abb.....................bb",
-      ".........awlllb...............llwa",
-      "aa.......a.aaabbbaaaaa....aabblaa.",
-      "aaaaaa...a....aaaaawaaa..aaaaaa.a.",
-      "..aaaaaaaa..........w.a.aww.....a.",
-      "......aaaaaaa.........aba.......a.",
-      ".........acaa.........abab......c.",
-      "..........c...........c.cb......c.",
-      "..........c..........cc.ac.....ca.",
-      "..........c..........ca..c.....c..",
-      "..........ac.........c...c.....c..",
-      "...........cc.......ca...ac...ca..",
-      "...........aallllllca.....allll...",
-      ".............aaaaaaa.......aaaa...",
-      "...........prrrp..................",
-      "...........ppppp.................."
-     ]
-    },
-    "up-left": {
-     "anchor": [
-      0,
-      0
-     ],
-     "rows": [
-      "."
-     ]
-    },
-    "up-right": {
-     "anchor": [
-      0,
-      0
-     ],
-     "rows": [
-      "."
-     ]
-    }
+  "oculos-gatinho-f-d": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": -0.2
+   }
+  },
+  "oculos-gatinho-h-d": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": -0.2
+   }
+  },
+  "oculos-gatinho-l-d": {
+   "material": "plain",
+   "values": {
+    "color": "@capacho",
+    "brightness": 0.1
+   }
+  },
+  "oculos-gatinho-e-e": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": -0.05
+   }
+  },
+  "oculos-gatinho-f-e": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": -0.2
+   }
+  },
+  "oculos-gatinho-h-e": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": -0.2
+   }
+  },
+  "oculos-gatinho-l-e": {
+   "material": "plain",
+   "values": {
+    "color": "@capacho",
+    "brightness": 0.1
    }
   }
- ]
+ },
+ "note": "Meshes of art/models/cabelos.py bound to the head: the engine turns them with the face. How it is shaded: glb.recipes of the characters."
 }

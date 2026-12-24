@@ -135,7 +135,11 @@ def export_rigged(path):
                               export_animations=True, export_animation_mode="NLA_TRACKS", export_skins=True)
 
 
-def loft(name, rings, slot, segments=20, power=2.4):
+# How square a lofted tube is from above: 2 = an ellipse, higher = squarer
+LOFT_POWER = 2.4
+
+
+def loft(name, rings, slot, segments=20, power=LOFT_POWER):
     """A closed tube through horizontal rings (z, half width, half depth), each a superellipse (power 2 = an ellipse,
     higher = squarer): a torso that narrows at the waist and slopes into the shoulders, which no ellipsoid can."""
     bm = bmesh.new()

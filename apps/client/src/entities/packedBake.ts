@@ -2,6 +2,11 @@ import type { AsepriteFrame, AsepriteSheet } from './asepriteSheet'
 
 const MAX_BAKED_WIDTH = 2048
 const PACK_ASPECT_SLACK = 1.15
+/**
+ * Empty art px round every frame. A sprite drawn at a broken scale (a room shrunk to fit a phone) samples just past its
+ * frame's edge: with the frames side by side it showed its neighbour's outline as a loose line beside the character.
+ */
+export const BAKED_FRAME_GAP_PX = 1
 
 /** One frame's placement inside a trimmed, shelf-packed baked look texture. */
 export interface BakedFrameSlot {
@@ -99,14 +104,18 @@ export function planPackedBake(
   let totalArea = 0
   let widest = 1
   for (const u of unions) {
-    totalArea += u.w * u.h
+    totalArea += (u.w + BAKED_FRAME_GAP_PX) * (u.h + BAKED_FRAME_GAP_PX)
     if (u.w > widest) widest = u.w
   }
-  const targetWidth = Math.min(MAX_BAKED_WIDTH, Math.max(widest, Math.ceil(Math.sqrt(totalArea * PACK_ASPECT_SLACK))))
+  const narrowest = widest + 2 * BAKED_FRAME_GAP_PX
+  const targetWidth = Math.min(
+    MAX_BAKED_WIDTH,
+    Math.max(narrowest, Math.ceil(Math.sqrt(totalArea * PACK_ASPECT_SLACK))),
+  )
   const order = [...unions].sort((a, b) => b.h - a.h || b.w - a.w)
 
   const shelves: { y: number; height: number; x: number }[] = []
-  let nextY = 0
+  let nextY = BAKED_FRAME_GAP_PX
   let width = 1
   let height = 1
   const placed = new Map<string, { x: number; y: number }>()
@@ -114,20 +123,20 @@ export function planPackedBake(
   for (const u of order) {
     let chosen: { y: number; height: number; x: number } | undefined
     for (const shelf of shelves) {
-      if (u.h <= shelf.height && shelf.x + u.w <= targetWidth) {
+      if (u.h <= shelf.height && shelf.x + u.w + BAKED_FRAME_GAP_PX <= targetWidth) {
         chosen = shelf
         break
       }
     }
     if (!chosen) {
-      chosen = { y: nextY, height: u.h, x: 0 }
+      chosen = { y: nextY, height: u.h, x: BAKED_FRAME_GAP_PX }
       shelves.push(chosen)
-      nextY += u.h
+      nextY += u.h + BAKED_FRAME_GAP_PX
     }
     placed.set(u.name, { x: chosen.x, y: chosen.y })
-    chosen.x += u.w
-    if (chosen.x > width) width = chosen.x
-    if (chosen.y + u.h > height) height = chosen.y + u.h
+    chosen.x += u.w + BAKED_FRAME_GAP_PX
+    width = Math.max(width, chosen.x)
+    height = Math.max(height, chosen.y + u.h + BAKED_FRAME_GAP_PX)
   }
 
   const slots: BakedFrameSlot[] = unions.map((u) => {

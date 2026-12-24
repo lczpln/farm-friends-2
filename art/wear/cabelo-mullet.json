@@ -1,0 +1,61 @@
+{
+ "id": "cabelo-mullet",
+ "label": "Mullet",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-mullet-lados",
+  "cabelo-mullet-b",
+  "cabelo-mullet"
+ ],
+ "colors": {
+  "cabelo-mullet-lados": "@cabelo",
+  "cabelo-mullet-b": "@cabelo",
+  "cabelo-mullet": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-mullet-lados": "@palha",
+    "cabelo-mullet-b": "@palha",
+    "cabelo-mullet": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-mullet-lados": "@tijolo",
+    "cabelo-mullet-b": "@tijolo",
+    "cabelo-mullet": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-mullet-lados": "@ferro",
+    "cabelo-mullet-b": "@ferro",
+    "cabelo-mullet": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-mullet-lados": "@algodao",
+    "cabelo-mullet-b": "@algodao",
+    "cabelo-mullet": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-mullet-lados": "@rocha-funda",
+    "cabelo-mullet-b": "@rocha-funda",
+    "cabelo-mullet": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-mullet-lados": "@terra",
+    "cabelo-mullet-b": "@terra",
+    "cabelo-mullet": "@terra"
+   }
+  }
+ },
+ "note": "Meshes of art/models/cabelos.py bound to the head: the engine turns them with the face. How it is shaded: glb.recipes of the characters."
+}

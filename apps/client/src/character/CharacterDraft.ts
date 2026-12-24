@@ -29,7 +29,11 @@ export interface DraftOption {
 
 export const BASE_CHOICE = 'base'
 export const NO_ITEM_CHOICE = 'sem'
+/** The dice leave an optional place (beard, glasses, hat) empty this share of the time, however many items it has. */
+const EMPTY_SHARE = 0.5
 const STYLE_ROWS = { camisa: 'blusa', calca: 'parte-baixo' } as const
+/** The hat every new farmer starts the screen with. */
+const STARTING_HAT = 'chapeu'
 /** The slot whose items are offered as styles in the `corte` row. */
 const STYLE_SLOT: WearSlot = 'cabelo'
 
@@ -45,11 +49,12 @@ export class CharacterDraft {
   /** The hair style picked, kept across a change of body (every body may wear every style); unset: the body's own. */
   private style: string | undefined
   private readonly stylesBySlot = new Map<WearSlot, string>()
-  /** Per slot, the variant's place in its `variants`; one past the end is "sem" (an optional slot left empty). */
+  /** Per slot, the variant's place in its `variants`. */
   private readonly variantIndex = new Map<WearSlot, number>()
 
   constructor(look?: CharacterLook) {
     if (look) this.adopt(look)
+    else this.stylesBySlot.set('chapeu', STARTING_HAT)
   }
 
   /** The same picks, apart from this draft (what the character would look like with one more pick). */
@@ -58,6 +63,7 @@ export class CharacterDraft {
     copy.bodyIndex = this.bodyIndex
     copy.toneIndex = this.toneIndex
     copy.style = this.style
+    copy.stylesBySlot.clear()
     for (const [slot, style] of this.stylesBySlot) copy.stylesBySlot.set(slot, style)
     for (const [slot, index] of this.variantIndex) copy.variantIndex.set(slot, index)
     return copy
@@ -74,7 +80,7 @@ export class CharacterDraft {
     for (const slot of STARTER_WEAR) {
       if (this.itemsOf(slot).length === 0) continue
       const item = this.styleFor(slot)
-      if (slot.colourOf) {
+      if (slot.optional) {
         const choices = [NO_ITEM_CHOICE, ...this.itemsOf(slot)]
         options.push({ id: slot.slot, choices, index: choices.indexOf(item ?? NO_ITEM_CHOICE) })
         continue
@@ -86,7 +92,7 @@ export class CharacterDraft {
       const index = this.variantIndex.get(slot.slot) ?? 0
       options.push({
         id: slot.slot,
-        choices: [...slot.variants.map(choiceOf), ...(slot.optional ? [NO_ITEM_CHOICE] : [])],
+        choices: slot.variants.map(choiceOf),
         index,
       })
     }
@@ -102,8 +108,8 @@ export class CharacterDraft {
     if (row === 'corpo') this.bodyIndex = index
     else if (row === 'pele') this.toneIndex = index
     else if (row === 'corte') this.style = this.styles()[index]
-    else if (row === 'blusa' || row === 'parte-baixo' || row === 'barba') {
-      const slot = row === 'blusa' ? 'camisa' : row === 'parte-baixo' ? 'calca' : 'barba'
+    else if (row === 'blusa' || row === 'parte-baixo' || isOptional(row)) {
+      const slot = row === 'blusa' ? 'camisa' : row === 'parte-baixo' ? 'calca' : row
       const style = this.option(row)?.choices[index]
       if (style && style !== NO_ITEM_CHOICE) this.stylesBySlot.set(slot, style)
       else this.stylesBySlot.delete(slot)
@@ -117,7 +123,7 @@ export class CharacterDraft {
     const body = this.options()[0]
     if (body && rolls(body)) this.pick(body.id, Math.floor(random() * body.choices.length))
     for (const option of this.options().slice(1)) {
-      if (rolls(option)) this.pick(option.id, Math.floor(random() * option.choices.length))
+      if (rolls(option)) this.pick(option.id, rollChoice(option.choices, random()))
     }
   }
 
@@ -132,10 +138,8 @@ export class CharacterDraft {
     for (const slot of STARTER_WEAR) {
       const item = this.styleFor(slot)
       // a bald head wears no hair item; the hair colour stays picked for the beard
-      const worn = this.variantIndex.get(slot.slot) ?? 0
-      if (item === undefined || worn >= slot.variants.length) continue // not offered, or the "sem" choice
-      const place = slot.colourOf ? (this.variantIndex.get(slot.colourOf) ?? 0) : worn
-      const variant = slot.variants[place]
+      if (item === undefined) continue // not offered, or the "sem" choice
+      const variant = slot.variants[this.variantIndex.get(slot.colourOf ?? slot.slot) ?? 0]
       wearing.push(variant === undefined ? { item } : { item, variant })
     }
     return tone === undefined ? { body, wearing } : { body, tone, wearing }
@@ -146,7 +150,7 @@ export class CharacterDraft {
     const choice = this.stylesBySlot.get(slot.slot)
     const items = this.itemsOf(slot)
     if (choice && items.includes(choice)) return choice
-    return slot.colourOf ? undefined : items[0]
+    return slot.optional ? undefined : items[0]
   }
 
   private itemsOf(slot: StarterWearSlot): readonly string[] {
@@ -178,7 +182,7 @@ export class CharacterDraft {
       const items = slot.itemsByBody[look.body]
       const worn = look.wearing.find((choice) => items.includes(choice.item))
       if (slot.slot === STYLE_SLOT) this.style = worn ? worn.item : BALD_STYLE
-      const index = worn ? slot.variants.indexOf(worn.variant) : slot.optional ? slot.variants.length : 0
+      const index = worn ? slot.variants.indexOf(worn.variant) : 0
       if (worn) this.stylesBySlot.set(slot.slot, worn.item)
       if (!slot.colourOf) this.variantIndex.set(slot.slot, Math.max(0, index))
       // a bald head's hair colour is its beard's
@@ -190,6 +194,16 @@ export class CharacterDraft {
         this.variantIndex.set(slot.colourOf, Math.max(0, index))
     }
   }
+}
+
+/** A place that may stay empty: its row picks the item worn there, "sem" first. */
+const isOptional = (row: DraftRow): row is WearSlot => STARTER_WEAR.some((slot) => slot.slot === row && slot.optional)
+
+/** The choice a roll in [0, 1) lands on. */
+function rollChoice(choices: readonly string[], roll: number): number {
+  if (choices[0] !== NO_ITEM_CHOICE) return Math.floor(roll * choices.length)
+  if (roll < EMPTY_SHARE) return 0
+  return 1 + Math.floor(((roll - EMPTY_SHARE) / (1 - EMPTY_SHARE)) * (choices.length - 1))
 }
 
 function slotOf(id: WearSlot): StarterWearSlot {

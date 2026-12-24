@@ -1,0 +1,45 @@
+{
+ "id": "flanela-verde",
+ "label": "Flanela xadrez verde",
+ "size": [
+  32,
+  32
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette"
+ ],
+ "defaults": {
+  "color": "@hera",
+  "amplitude": 0.05
+ },
+ "ops": [],
+ "drawn": {
+  "legend": {
+   "r": "@hera+1",
+   "w": "@hera-1",
+   "d": "@hera-3"
+  },
+  "rows": [
+   "dddwwwwwdddwwwww",
+   "dddwwwwwdddwwwww",
+   "dddwwwwwdddwwwww",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "dddwwwwwdddwwwww",
+   "dddwwwwwdddwwwww",
+   "dddwwwwwdddwwwww",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr"
+  ],
+  "shade": "rdw",
+  "mix": 0
+ }
+}

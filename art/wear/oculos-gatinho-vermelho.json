@@ -1,0 +1,75 @@
+{
+ "id": "oculos-gatinho-vermelho",
+ "label": "Óculos gatinho",
+ "slot": "eyes",
+ "layer": 5,
+ "slots": [
+  "oculos-gatinho-vermelho-e-d",
+  "oculos-gatinho-vermelho-f-d",
+  "oculos-gatinho-vermelho-h-d",
+  "oculos-gatinho-vermelho-l-d",
+  "oculos-gatinho-vermelho-e-e",
+  "oculos-gatinho-vermelho-f-e",
+  "oculos-gatinho-vermelho-h-e",
+  "oculos-gatinho-vermelho-l-e"
+ ],
+ "colors": {
+  "oculos-gatinho-vermelho-e-d": {
+   "material": "plain",
+   "values": {
+    "color": "@fruta",
+    "brightness": -0.2
+   }
+  },
+  "oculos-gatinho-vermelho-f-d": {
+   "material": "plain",
+   "values": {
+    "color": "@fruta",
+    "brightness": 0
+   }
+  },
+  "oculos-gatinho-vermelho-h-d": {
+   "material": "plain",
+   "values": {
+    "color": "@fruta",
+    "brightness": 0
+   }
+  },
+  "oculos-gatinho-vermelho-l-d": {
+   "material": "plain",
+   "values": {
+    "color": "@fruta",
+    "brightness": 0
+   }
+  },
+  "oculos-gatinho-vermelho-e-e": {
+   "material": "plain",
+   "values": {
+    "color": "@fruta",
+    "brightness": -0.2
+   }
+  },
+  "oculos-gatinho-vermelho-f-e": {
+   "material": "plain",
+   "values": {
+    "color": "@fruta",
+    "brightness": 0
+   }
+  },
+  "oculos-gatinho-vermelho-h-e": {
+   "material": "plain",
+   "values": {
+    "color": "@fruta",
+    "brightness": 0
+   }
+  },
+  "oculos-gatinho-vermelho-l-e": {
+   "material": "plain",
+   "values": {
+    "color": "@fruta",
+    "brightness": 0
+   }
+  }
+ },
+ "note": "Meshes of art/models/cabelos.py bound to the head: the engine turns them with the face. How it is shaded: glb.recipes of the characters."
+}

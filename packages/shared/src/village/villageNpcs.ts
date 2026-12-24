@@ -65,6 +65,7 @@ export const VILLAGE_NPCS: Readonly<Record<VillageNpcId, VillageNpcInfo>> = {
         { item: 'cabelo-coque' },
         { item: 'oculos-grau' },
         { item: 'lenco' },
+        { item: 'lenco-coque' },
         { item: 'avental' },
       ],
     },

@@ -27,6 +27,15 @@ function isSheet(file: PackFile): file is Sheet {
   )
 }
 
+/** `personagens/homem_morena/camisa-xadrez_azul.png` -> `camisa-xadrez`: the item, whatever its colour and skin tone. */
+const itemOf = (sheet: Sheet) => posix.basename(sheet.textureURL, '.png').split('_')[0]!
+
+function groupByItem(sheets: Sheet[]): Sheet[][] {
+  const items = new Map<string, Sheet[]>()
+  for (const sheet of sheets) items.set(itemOf(sheet), [...(items.get(itemOf(sheet)) ?? []), sheet])
+  return [...items.values()]
+}
+
 const digest = (data: string | Buffer) => createHash('sha256').update(data).digest('hex')
 
 /**
@@ -87,7 +96,9 @@ export function characterPalettes(source: string, paths: ReadonlySet<string>): M
   }
 
   const textures = new Map<string, string>()
-  for (const group of groups.values()) {
+  const pending = [...groups.values()]
+  while (pending.length) {
+    const group = pending.shift()!
     const atlasURL = group[0]!.atlasURL
     const originals = [...new Set(group.map((file) => file.textureURL))]
     if (originals.length < 2) continue
@@ -96,7 +107,12 @@ export function characterPalettes(source: string, paths: ReadonlySet<string>): M
       originals.map((url) => PNG.sync.read(read(ART + url))),
       atlas.meta.size,
     )
-    if (!indexed) continue
+    if (!indexed) {
+      // Several items of one cut (plain, plaid and striped shirts) have too many colours together: index each by itself.
+      const items = groupByItem(group)
+      if (items.length > 1) pending.push(...items)
+      continue
+    }
     const hash = digest(indexed.png)
     let path = textures.get(hash)
     if (!path) {

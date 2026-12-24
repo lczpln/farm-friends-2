@@ -1,0 +1,45 @@
+{
+ "id": "flanela-rosa",
+ "label": "Flanela xadrez rosa",
+ "size": [
+  32,
+  32
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette"
+ ],
+ "defaults": {
+  "color": "@rabanete",
+  "amplitude": 0.05
+ },
+ "ops": [],
+ "drawn": {
+  "legend": {
+   "r": "@rabanete+1",
+   "w": "@rabanete-1",
+   "d": "@rabanete-2"
+  },
+  "rows": [
+   "dddwwwwwdddwwwww",
+   "dddwwwwwdddwwwww",
+   "dddwwwwwdddwwwww",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "dddwwwwwdddwwwww",
+   "dddwwwwwdddwwwww",
+   "dddwwwwwdddwwwww",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr"
+  ],
+  "shade": "rdw",
+  "mix": 0
+ }
+}

@@ -3,467 +3,129 @@
  "label": "Bigode",
  "slot": "beard",
  "layer": 6,
+ "slots": [
+  "bigode-a-d",
+  "bigode-b-d",
+  "bigode-p-d",
+  "bigode-a-e",
+  "bigode-b-e",
+  "bigode-p-e",
+  "bigode-lado-a-d",
+  "bigode-lado-b-d",
+  "bigode-lado-a-e",
+  "bigode-lado-b-e"
+ ],
  "colors": {
-  "barba": "@cabelo"
+  "bigode-a-d": "@cabelo",
+  "bigode-b-d": "@cabelo",
+  "bigode-p-d": "@cabelo",
+  "bigode-a-e": "@cabelo",
+  "bigode-b-e": "@cabelo",
+  "bigode-p-e": "@cabelo",
+  "bigode-lado-a-d": "@cabelo",
+  "bigode-lado-b-d": "@cabelo",
+  "bigode-lado-a-e": "@cabelo",
+  "bigode-lado-b-e": "@cabelo"
  },
  "variants": {
   "grisalho": {
    "colors": {
-    "barba": "@algodao"
+    "bigode-a-d": "@algodao",
+    "bigode-b-d": "@algodao",
+    "bigode-p-d": "@algodao",
+    "bigode-a-e": "@algodao",
+    "bigode-b-e": "@algodao",
+    "bigode-p-e": "@algodao",
+    "bigode-lado-a-d": "@algodao",
+    "bigode-lado-b-d": "@algodao",
+    "bigode-lado-a-e": "@algodao",
+    "bigode-lado-b-e": "@algodao"
    }
   },
   "loiro": {
    "colors": {
-    "barba": "@palha"
+    "bigode-a-d": "@palha",
+    "bigode-b-d": "@palha",
+    "bigode-p-d": "@palha",
+    "bigode-a-e": "@palha",
+    "bigode-b-e": "@palha",
+    "bigode-p-e": "@palha",
+    "bigode-lado-a-d": "@palha",
+    "bigode-lado-b-d": "@palha",
+    "bigode-lado-a-e": "@palha",
+    "bigode-lado-b-e": "@palha"
    }
   },
   "ruivo": {
    "colors": {
-    "barba": "@tijolo"
+    "bigode-a-d": "@tijolo",
+    "bigode-b-d": "@tijolo",
+    "bigode-p-d": "@tijolo",
+    "bigode-a-e": "@tijolo",
+    "bigode-b-e": "@tijolo",
+    "bigode-p-e": "@tijolo",
+    "bigode-lado-a-d": "@tijolo",
+    "bigode-lado-b-d": "@tijolo",
+    "bigode-lado-a-e": "@tijolo",
+    "bigode-lado-b-e": "@tijolo"
    }
   },
   "preto": {
    "colors": {
-    "barba": "@rocha-funda"
+    "bigode-a-d": "@rocha-funda",
+    "bigode-b-d": "@rocha-funda",
+    "bigode-p-d": "@rocha-funda",
+    "bigode-a-e": "@rocha-funda",
+    "bigode-b-e": "@rocha-funda",
+    "bigode-p-e": "@rocha-funda",
+    "bigode-lado-a-d": "@rocha-funda",
+    "bigode-lado-b-d": "@rocha-funda",
+    "bigode-lado-a-e": "@rocha-funda",
+    "bigode-lado-b-e": "@rocha-funda"
    }
   },
   "castanho-claro": {
    "colors": {
-    "barba": "@terra"
+    "bigode-a-d": "@terra",
+    "bigode-b-d": "@terra",
+    "bigode-p-d": "@terra",
+    "bigode-a-e": "@terra",
+    "bigode-b-e": "@terra",
+    "bigode-p-e": "@terra",
+    "bigode-lado-a-d": "@terra",
+    "bigode-lado-b-d": "@terra",
+    "bigode-lado-a-e": "@terra",
+    "bigode-lado-b-e": "@terra"
    }
   },
   "branco": {
    "colors": {
-    "barba": "@algodao"
+    "bigode-a-d": "@algodao",
+    "bigode-b-d": "@algodao",
+    "bigode-p-d": "@algodao",
+    "bigode-a-e": "@algodao",
+    "bigode-b-e": "@algodao",
+    "bigode-p-e": "@algodao",
+    "bigode-lado-a-d": "@algodao",
+    "bigode-lado-b-d": "@algodao",
+    "bigode-lado-a-e": "@algodao",
+    "bigode-lado-b-e": "@algodao"
    }
   },
   "cinza": {
    "colors": {
-    "barba": "@ferro"
+    "bigode-a-d": "@ferro",
+    "bigode-b-d": "@ferro",
+    "bigode-p-d": "@ferro",
+    "bigode-a-e": "@ferro",
+    "bigode-b-e": "@ferro",
+    "bigode-p-e": "@ferro",
+    "bigode-lado-a-d": "@ferro",
+    "bigode-lado-b-d": "@ferro",
+    "bigode-lado-a-e": "@ferro",
+    "bigode-lado-b-e": "@ferro"
    }
   }
  },
- "note": "Per-direction paperdoll drawings at the farmer and portrait scales.",
- "drawn": [
-  {
-   "height": 144,
-   "legend": {
-    "s": "^pele-1",
-    "o": "@contorno",
-    "a": "barba-2",
-    "b": "barba-1",
-    "c": "barba",
-    "d": "barba+1",
-    "e": "barba+2"
-   },
-   "views": {
-    "down": {
-     "rows": [
-      "c.......................c",
-      "cc.....cccc...cccc.....cc",
-      "bcc..ccddddd.cdddddcc..cb",
-      ".bccccddddddcddddddccccb.",
-      "..bcccccccccacccccccccb..",
-      "...abbccccbaaabccccbba...",
-      ".....aabbaa...aabbaa....."
-     ],
-     "anchor": [
-      12,
-      -11
-     ]
-    },
-    "up": {
-     "rows": [
-      "."
-     ],
-     "anchor": [
-      -43,
-      -43
-     ]
-    },
-    "left": {
-     "rows": [
-      "c.......",
-      "cdcc....",
-      ".cdddc..",
-      ".bccccc.",
-      ".abbcccb",
-      "....aaba"
-     ],
-     "anchor": [
-      24,
-      -8
-     ]
-    },
-    "right": {
-     "rows": [
-      ".......c",
-      "....ccdc",
-      "..cdddc.",
-      ".cccccb.",
-      "bcccbba.",
-      "abaa...."
-     ],
-     "anchor": [
-      -17,
-      -8
-     ]
-    },
-    "down-left": {
-     "rows": [
-      "d..................d",
-      "cdddcc............dc",
-      "bbcdddddddcc.....ccb",
-      "..bbacccdddddddccccb",
-      ".....aabbabcccccccb.",
-      "..........aabbbbba.."
-     ],
-     "anchor": [
-      22,
-      -10
-     ]
-    },
-    "down-right": {
-     "rows": [
-      "d..................d",
-      "cd............ccdddc",
-      "bcc.....ccdddddddcbb",
-      "bccccdddddddcccabb..",
-      ".bcccccccbabbaa.....",
-      "..abbbbbaa.........."
-     ],
-     "anchor": [
-      -3,
-      -10
-     ]
-    },
-    "up-left": {
-     "rows": [
-      "ob.",
-      ".ob",
-      "..o"
-     ],
-     "anchor": [
-      21,
-      -13
-     ]
-    },
-    "up-right": {
-     "rows": [
-      ".bo",
-      "bo.",
-      "o.."
-     ],
-     "anchor": [
-      -19,
-      -13
-     ]
-    }
-   }
-  },
-  {
-   "height": 48,
-   "legend": {
-    "s": "^pele-1",
-    "o": "@contorno",
-    "a": "barba-2",
-    "b": "barba-1",
-    "c": "barba",
-    "d": "barba+1",
-    "e": "barba+2"
-   },
-   "views": {
-    "down": {
-     "rows": [
-      "d.......d",
-      "bcddcddcb",
-      ".abb.bba."
-     ],
-     "anchor": [
-      4,
-      -4
-     ]
-    },
-    "up": {
-     "rows": [
-      "."
-     ],
-     "anchor": [
-      -15,
-      -15
-     ]
-    },
-    "left": {
-     "rows": [
-      "d..",
-      "ccb",
-      ".b."
-     ],
-     "anchor": [
-      8,
-      -3
-     ]
-    },
-    "right": {
-     "rows": [
-      "..d",
-      "bcc",
-      ".b."
-     ],
-     "anchor": [
-      -6,
-      -3
-     ]
-    },
-    "down-left": {
-     "rows": [
-      "c.....c",
-      ".cdcccb",
-      "..bbba."
-     ],
-     "anchor": [
-      7,
-      -3
-     ]
-    },
-    "down-right": {
-     "rows": [
-      "c.....c",
-      "bcccdc.",
-      ".abbb.."
-     ],
-     "anchor": [
-      -1,
-      -3
-     ]
-    },
-    "up-left": {
-     "rows": [
-      "."
-     ],
-     "anchor": [
-      -15,
-      -15
-     ]
-    },
-    "up-right": {
-     "rows": [
-      "."
-     ],
-     "anchor": [
-      -15,
-      -15
-     ]
-    }
-   }
-  },
-  {
-   "height": 138,
-   "legend": {
-    "s": "^pele-1",
-    "o": "@contorno",
-    "a": "barba-2",
-    "b": "barba-1",
-    "c": "barba",
-    "d": "barba+1",
-    "e": "barba+2"
-   },
-   "views": {
-    "down": {
-     "rows": [
-      "c.......................c",
-      "cc.....cccc...cccc.....cc",
-      "bcc..ccddddd.cdddddcc..cb",
-      ".bccccddddddcddddddccccb.",
-      "..bcccccccccacccccccccb..",
-      "...abbccccbaaabccccbba...",
-      ".....aabbaa...aabbaa....."
-     ],
-     "anchor": [
-      12,
-      -11
-     ]
-    },
-    "up": {
-     "rows": [
-      "."
-     ],
-     "anchor": [
-      -41,
-      -41
-     ]
-    },
-    "left": {
-     "rows": [
-      "c.......",
-      "cdcc....",
-      ".cdddc..",
-      ".bccccc.",
-      ".abbcccb",
-      "....aaba"
-     ],
-     "anchor": [
-      24,
-      -8
-     ]
-    },
-    "right": {
-     "rows": [
-      ".......c",
-      "....ccdc",
-      "..cdddc.",
-      ".cccccb.",
-      "bcccbba.",
-      "abaa...."
-     ],
-     "anchor": [
-      -17,
-      -8
-     ]
-    },
-    "down-left": {
-     "rows": [
-      "d..................d",
-      "cdddcc............dc",
-      "bbcdddddddcc.....ccb",
-      "..bbacccdddddddccccb",
-      ".....aabbabcccccccb.",
-      "..........aabbbbba.."
-     ],
-     "anchor": [
-      22,
-      -10
-     ]
-    },
-    "down-right": {
-     "rows": [
-      "d..................d",
-      "cd............ccdddc",
-      "bcc.....ccdddddddcbb",
-      "bccccdddddddcccabb..",
-      ".bcccccccbabbaa.....",
-      "..abbbbbaa.........."
-     ],
-     "anchor": [
-      -3,
-      -10
-     ]
-    },
-    "up-left": {
-     "rows": [
-      "."
-     ],
-     "anchor": [
-      -41,
-      -41
-     ]
-    },
-    "up-right": {
-     "rows": [
-      "."
-     ],
-     "anchor": [
-      -41,
-      -41
-     ]
-    }
-   }
-  },
-  {
-   "height": 46,
-   "legend": {
-    "s": "^pele-1",
-    "o": "@contorno",
-    "a": "barba-2",
-    "b": "barba-1",
-    "c": "barba",
-    "d": "barba+1",
-    "e": "barba+2"
-   },
-   "views": {
-    "down": {
-     "rows": [
-      "d.......d",
-      "bcddcddcb",
-      ".abb.bba."
-     ],
-     "anchor": [
-      4,
-      -4
-     ]
-    },
-    "up": {
-     "rows": [
-      "."
-     ],
-     "anchor": [
-      -14,
-      -14
-     ]
-    },
-    "left": {
-     "rows": [
-      "d..",
-      "ccb",
-      ".b."
-     ],
-     "anchor": [
-      8,
-      -3
-     ]
-    },
-    "right": {
-     "rows": [
-      "..d",
-      "bcc",
-      ".b."
-     ],
-     "anchor": [
-      -6,
-      -3
-     ]
-    },
-    "down-left": {
-     "rows": [
-      "c.....c",
-      ".cdcccb",
-      "..bbba."
-     ],
-     "anchor": [
-      7,
-      -3
-     ]
-    },
-    "down-right": {
-     "rows": [
-      "c.....c",
-      "bcccdc.",
-      ".abbb.."
-     ],
-     "anchor": [
-      -1,
-      -3
-     ]
-    },
-    "up-left": {
-     "rows": [
-      "."
-     ],
-     "anchor": [
-      -14,
-      -14
-     ]
-    },
-    "up-right": {
-     "rows": [
-      "."
-     ],
-     "anchor": [
-      -14,
-      -14
-     ]
-    }
-   }
-  }
- ]
+ "note": "Meshes of art/models/cabelos.py bound to the head: the engine turns them with the face. How it is shaded: glb.recipes of the characters."
 }

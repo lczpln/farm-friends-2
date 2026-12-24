@@ -271,6 +271,14 @@ it was drawn by the same artist as that house.
   effect (`constants/effects.ts` `WORK_LOOK`, art/effects) plays on the cell. Water and seeds are
   thrown in an arc from a point of the sheet (`meta.points`: `regador.bico`, the `semente-mao` hand) onto the cell
   (`WorkEffects.throwOnto`); the farmer works from the cell's edge (`WORK_REACH_TILES`).
+- Heads (Lucas 2026-12-23): face, hair, beards, glasses and hats are modelled in Blender with the body and turned by
+  atelier, never drawn per direction. `art/models/cabeca.py` is the head and the marks on it, `cabelos.py` the cuts,
+  beards and glasses, `personagem.py` the bodies and clothes (build it, then `martelar.py`; `ana-polir.py` apart). What is
+  thinner than about 3 px on the face (a moustache, a goatee, a lens) is modelled in cells, a row of letters per row of
+  pixels, and laid on the grid by the character's `glb.snap` (atelier docs/glb-3d.md); check it walking and hoeing in
+  three quarters, not only idle. Eyes are 2x3 px, both whole in three quarters; pink blush only on the woman. The creation
+  screen offers one pair of glasses (`oculos-grau`); the others in `art/wear` wait for the wardrobe: an item is exported
+  only once a character's `wardrobe` lists it.
 - Still provisional: the action bubbles' paper texture and icons and the foot shadow
   (drawn in code until atelier's paper material and the character shadow are exported for the game).
 - Screen (Lucas, 2026-12-05): played upright on phones. About 360 art px (180 at density 1) across at a whole device zoom; a wider
@@ -298,7 +306,7 @@ it was drawn by the same artist as that house.
   the bar and hen have left); room steps, then the loader's progress on the
   farmer's look; a paper sign (`ui/HangingSign`) hangs under the bar while it retries). `?debug`/`?perf` in a dev-login build skip the entry screens as a fresh dev player
   (`account/devEntry.ts`); `?debug&entrada` shows them.
-- Character screen (Lucas 2026-12-23): it shows the farmer exactly as in the game (the game's sheets, blown up 3x: `LAYOUT.previewScale`), in the preview and in every picture; everything to choose is one tap on a live picture or colour, never arrows. A step's
+- Character screen (Lucas 2026-12-23): it shows the farmer exactly as in the game (the game's sheets, blown up 3x: `LAYOUT.previewScale`), in the preview and in every picture; everything to choose is one tap on a live picture or colour, never arrows. A new body, hair or garment turns the farmer once on the spot (`LookTurn`), another colour runs down the part it changes (`LookSweep`); never a hop (Lucas 2026-12-24). A step's
   paper is a panel of `scenes/entry/character/` (body, face, clothes) made of the `ui/picker/` kit: `PickGrid` (up to
   `PICK_CARDS.most` items are whole-character cards, more a grid of close-ups five across that scrolls when it outgrows its room), `PickCell`
   and `WearPictures`, which stamps the one standing frame of each layer, a grid row at a time and only for

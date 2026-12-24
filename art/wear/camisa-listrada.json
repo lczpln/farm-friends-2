@@ -1,0 +1,89 @@
+{
+ "id": "camisa-listrada",
+ "label": "Camisa listrada",
+ "slot": "top",
+ "layer": 3,
+ "slots": [
+  "camisa"
+ ],
+ "colors": {
+  "camisa": {
+   "material": "malha-vermelho",
+   "values": {
+    "color": "@fruta"
+   }
+  }
+ },
+ "variants": {
+  "azul": {
+   "colors": {
+    "camisa": {
+     "material": "malha-azul",
+     "values": {
+      "color": "@ardosia"
+     }
+    }
+   }
+  },
+  "verde": {
+   "colors": {
+    "camisa": {
+     "material": "malha-verde",
+     "values": {
+      "color": "@hera"
+     }
+    }
+   }
+  },
+  "creme": {
+   "colors": {
+    "camisa": {
+     "material": "malha-creme",
+     "values": {
+      "color": "@algodao"
+     }
+    }
+   }
+  },
+  "preto": {
+   "colors": {
+    "camisa": {
+     "material": "malha-preto",
+     "values": {
+      "color": "@rocha-funda"
+     }
+    }
+   }
+  },
+  "amarelo": {
+   "colors": {
+    "camisa": {
+     "material": "malha-amarelo",
+     "values": {
+      "color": "@milho"
+     }
+    }
+   }
+  },
+  "rosa": {
+   "colors": {
+    "camisa": {
+     "material": "malha-rosa",
+     "values": {
+      "color": "@rabanete"
+     }
+    }
+   }
+  },
+  "lilas": {
+   "colors": {
+    "camisa": {
+     "material": "malha-lilas",
+     "values": {
+      "color": "@flor"
+     }
+    }
+   }
+  }
+ }
+}

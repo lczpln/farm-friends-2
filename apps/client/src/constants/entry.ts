@@ -89,22 +89,38 @@ export const LAYOUT = {
   noteMarkerGap: atDensity(3),
 } as const
 
-/**
- * The farmer on the character screen answers a change with a hop (squash, rise stretched, land squashed, settle) and a
- * puff of dust at the feet (Lucas 2026-12-10). Scales are factors of the preview's own scale; a drag across the
- * farmer of `dragStepPx` turns it one facing.
- */
-export const PREVIEW_FEEL = {
-  hopPx: atDensity(4),
-  crouch: { scaleX: 1.1, scaleY: 0.9, ms: 60 },
-  rise: { scaleX: 0.94, scaleY: 1.08, ms: 120 },
-  fallMs: 110,
-  land: { scaleX: 1.08, scaleY: 0.92, ms: 70 },
-  settleMs: 120,
-  dragStepPx: atDensity(14),
+/** Turning the farmer on the character screen: a finger dragged `stepPx` across it is one facing. */
+export const PREVIEW_DRAG = {
+  stepPx: atDensity(14),
   /** Where a drag turns the farmer: this box stands on its feet, centred. */
-  dragArea: { width: atDensity(40), height: atDensity(52) },
+  area: { width: atDensity(40), height: atDensity(52) },
 } as const
+
+/**
+ * A new body, hair or garment on the character screen (Lucas 2026-12-24, instead of a hop): the farmer turns once on
+ * the spot, dressing while the back shows. Each facing stands for `stepMs`, the last ones longer as the turn settles.
+ */
+export const LOOK_TURN = {
+  stepMs: 36,
+  /** The facings before the last, the one nearest the end first. */
+  settleMs: [66, 54, 44],
+  /** A pick made during a turn takes what is left of it, and a whole turn more when less than this is left. */
+  leastSteps: 3,
+} as const
+
+/**
+ * Another colour of the same thing runs down the part of the standing farmer it changes, like paint, at an even pace:
+ * `rows` of its drawing over the foot (top, bottom; art px of the game's own sheets, at every facing: long hair falls
+ * to the back, a shirt ends over the trousers) in `ms`, slow enough to be seen running (critic 2026-12-24).
+ */
+export const LOOK_SWEEP = {
+  whole: { rows: [52, -4], ms: 300 },
+  head: { rows: [52, 16], ms: 240 },
+  chest: { rows: [28, 7], ms: 170 },
+  legs: { rows: [18, -2], ms: 170 },
+  feet: { rows: [8, -4], ms: 130 },
+} as const satisfies Record<string, { rows: readonly [number, number]; ms: number }>
+export type LookPart = keyof typeof LOOK_SWEEP
 
 /**
  * The farm-creation talk (TalkGestures): the listener nods this long after a line is all shown; the speaker hops
@@ -225,7 +241,7 @@ export const DISABLED_ALPHA = 0.5
 export const CHARACTER_STEPS = [
   { title: 'Quem é você?', panel: 'body', rows: ['corpo'], hatOff: false },
   // the hat comes off while the hair is picked: it would hide the cut
-  { title: 'Rosto e cabelo', panel: 'face', rows: ['corte', 'cabelo', 'pele', 'barba'], hatOff: true },
+  { title: 'Rosto e cabelo', panel: 'face', rows: ['corte', 'cabelo', 'pele', 'barba', 'oculos'], hatOff: true },
   {
     title: 'Roupas',
     panel: 'clothes',
@@ -323,6 +339,7 @@ export const CHARACTER_OPTION_LABEL: Record<CharacterOption, string> = {
   /** The hair's colour (beside "Corte" on the hair step, so one word reads). */
   cabelo: 'Cor',
   barba: 'Barba',
+  oculos: 'Óculos',
   camisa: 'Camisa',
   calca: 'Calça',
   botas: 'Botas',
@@ -332,6 +349,8 @@ export const BODY_LABEL: Record<CharacterBody, string> = { homem: 'Homem', mulhe
 export const GARMENT_LABEL: Record<string, string> = {
   camisa: 'Camisa',
   'camisa-botoes': 'Botões',
+  'camisa-xadrez': 'Xadrez',
+  'camisa-listrada': 'Listras',
   'blusa-alca': 'Alças',
   calca: 'Calça',
   saia: 'Saia',
@@ -351,7 +370,8 @@ export const OPTION_VALUE: Record<WearSlot | 'pele', Record<string, string | num
     'castanho-claro': 0xb5906e,
     branco: 0xfef6e9,
   },
-  barba: { barba: 'Cheia', bigode: 'Bigode', cavanhaque: 'Cavanhaque' },
+  barba: { barba: 'Cheia', 'barba-longa': 'Longa', bigode: 'Bigode', cavanhaque: 'Cavanhaque' },
+  oculos: { 'oculos-grau': 'De grau' },
   camisa: {
     base: 0xc0473a,
     azul: 0x566070,
@@ -364,7 +384,7 @@ export const OPTION_VALUE: Record<WearSlot | 'pele', Record<string, string | num
   },
   calca: { base: 0x3a6a8a, marrom: 0x7f4430, caqui: 0x9a8762, preto: 0x2a2b30, 'verde-escuro': 0x34482a },
   botas: { base: 0x5e2314, claras: 0xae6331 },
-  chapeu: { base: 'Palha' },
+  chapeu: { chapeu: 'Palha', 'chapeu-pescador': 'Pescador', bone: 'Boné', boina: 'Boina', lenco: 'Lenço' },
 }
 export const NO_ITEM_LABEL = 'Sem'
 /** The hair styles (atelier wear items) by name. */
@@ -378,6 +398,15 @@ export const HAIR_STYLE_LABEL: Record<string, string> = {
   'cabelo-chanel': 'Chanel',
   'cabelo-militar': 'Militar',
   'cabelo-maria-chiquinha': 'Chiquinha',
+  'cabelo-repartido': 'Repartido',
+  'cabelo-espetado': 'Espetado',
+  'cabelo-surfista': 'Surfista',
+  'cabelo-mullet': 'Mullet',
+  'cabelo-cachos': 'Cachos',
+  'cabelo-black-power': 'Black power',
+  'cabelo-dreads': 'Dreads',
+  'cabelo-trancas': 'Tranças',
+  'cabelo-rabo-de-cavalo': 'Rabo de cavalo',
   [BALD_STYLE]: 'Careca',
 }
 

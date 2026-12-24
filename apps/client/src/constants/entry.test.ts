@@ -13,6 +13,6 @@ it('gives every selectable colour a distinct swatch and keeps hats and facial ha
       expect(new Set(samples).size).toBe(samples.length)
     }
   }
-  expect(OPTION_VALUE.chapeu.base).toBe('Palha')
+  expect(OPTION_VALUE.chapeu.chapeu).toBe('Palha')
   expect(OPTION_VALUE.barba.bigode).toBe('Bigode')
 })

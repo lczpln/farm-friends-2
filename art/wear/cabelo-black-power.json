@@ -1,0 +1,53 @@
+{
+ "id": "cabelo-black-power",
+ "label": "Black power",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-black-power",
+  "cabelo-black-power-b"
+ ],
+ "colors": {
+  "cabelo-black-power": "@cabelo",
+  "cabelo-black-power-b": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-black-power": "@palha",
+    "cabelo-black-power-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-black-power": "@tijolo",
+    "cabelo-black-power-b": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-black-power": "@ferro",
+    "cabelo-black-power-b": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-black-power": "@algodao",
+    "cabelo-black-power-b": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-black-power": "@rocha-funda",
+    "cabelo-black-power-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-black-power": "@terra",
+    "cabelo-black-power-b": "@terra"
+   }
+  }
+ },
+ "note": "Meshes of art/models/cabelos.py bound to the head: the engine turns them with the face. How it is shaded: glb.recipes of the characters."
+}

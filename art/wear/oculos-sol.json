@@ -1,0 +1,91 @@
+{
+ "id": "oculos-sol",
+ "label": "Óculos de sol",
+ "slot": "eyes",
+ "layer": 5,
+ "slots": [
+  "oculos-sol-e-d",
+  "oculos-sol-f-d",
+  "oculos-sol-h-d",
+  "oculos-sol-l-d",
+  "oculos-sol-m-d",
+  "oculos-sol-e-e",
+  "oculos-sol-f-e",
+  "oculos-sol-h-e",
+  "oculos-sol-l-e",
+  "oculos-sol-m-e"
+ ],
+ "colors": {
+  "oculos-sol-e-d": {
+   "material": "plain",
+   "values": {
+    "color": "@rocha-funda",
+    "brightness": -0.25
+   }
+  },
+  "oculos-sol-f-d": {
+   "material": "plain",
+   "values": {
+    "color": "@rocha-funda",
+    "brightness": 0
+   }
+  },
+  "oculos-sol-h-d": {
+   "material": "plain",
+   "values": {
+    "color": "@rocha-funda",
+    "brightness": 0
+   }
+  },
+  "oculos-sol-l-d": {
+   "material": "plain",
+   "values": {
+    "color": "@rocha-funda",
+    "brightness": 0.35
+   }
+  },
+  "oculos-sol-m-d": {
+   "material": "plain",
+   "values": {
+    "color": "@rocha-funda",
+    "brightness": -0.1
+   }
+  },
+  "oculos-sol-e-e": {
+   "material": "plain",
+   "values": {
+    "color": "@rocha-funda",
+    "brightness": -0.25
+   }
+  },
+  "oculos-sol-f-e": {
+   "material": "plain",
+   "values": {
+    "color": "@rocha-funda",
+    "brightness": 0
+   }
+  },
+  "oculos-sol-h-e": {
+   "material": "plain",
+   "values": {
+    "color": "@rocha-funda",
+    "brightness": 0
+   }
+  },
+  "oculos-sol-l-e": {
+   "material": "plain",
+   "values": {
+    "color": "@rocha-funda",
+    "brightness": 0.35
+   }
+  },
+  "oculos-sol-m-e": {
+   "material": "plain",
+   "values": {
+    "color": "@rocha-funda",
+    "brightness": -0.1
+   }
+  }
+ },
+ "note": "Meshes of art/models/cabelos.py bound to the head: the engine turns them with the face. How it is shaded: glb.recipes of the characters."
+}
