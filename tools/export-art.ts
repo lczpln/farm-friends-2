@@ -61,6 +61,7 @@ const MANIFEST_FILE = 'manifest.json'
 const SITE_ART_DIR = join(ROOT, 'apps/site/public/arte')
 const SITE_SCENE_IDS = [
   'site-panorama',
+  'pwa-amanhecer-site',
   'site-botao-jogar',
   'site-faixa-historia',
   'site-faixa-biomas',

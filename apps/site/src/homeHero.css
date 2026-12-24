@@ -46,8 +46,10 @@ header:before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  /* Dark grass behind the words, from the horizon down: the sunset round the sign stays clear. */
-  background: radial-gradient(ellipse 44% 66% at 80% 70%, #1d2a10f5 0%, #233513eb 60%, #233513c0 74%, transparent 100%);
+  /* Dark grass behind the words, from the horizon down and right of the big tree; darkest behind the small print. */
+  background:
+    radial-gradient(ellipse 21% 15% at 77% 78%, #1d2a10b0 0%, #1d2a1090 55%, transparent 100%),
+    radial-gradient(ellipse 31% 62% at 79% 70%, #233513c4 0%, #233513bc 58%, #23351370 82%, transparent 100%);
   mask-image: linear-gradient(transparent 34%, black 50%);
 }
 .hero {
