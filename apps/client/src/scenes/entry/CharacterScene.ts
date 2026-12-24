@@ -25,6 +25,7 @@ import {
   NAME_PROBLEM_TEXT,
   STEP_DOTS,
   STEP_FADE_MS,
+  type LookPart,
 } from '../../constants/entry'
 import { ENTRY_SCENE } from '../../constants/entryArt'
 import { SCENE_KEY } from '../../constants/scenes'
@@ -51,6 +52,14 @@ const BACKDROP_VEIL_ALPHA = 0.35
 const BACKDROP_VEIL_FADE = atDensity(24)
 /** Rows whose change is not a change of clothes (no cloth sound). */
 const BODY_ROWS: ReadonlySet<DraftRow> = new Set(['corpo', 'pele'])
+/** Rows that give what the farmer has another colour, and where it shows; any other row changes its shape. */
+const RECOLOURED_BY_ROW: Partial<Record<DraftRow, LookPart>> = {
+  pele: 'whole',
+  cabelo: 'head',
+  camisa: 'chest',
+  calca: 'legs',
+  botas: 'feet',
+}
 const DICE_ICON = 'dado'
 /** Curved arrows turn the farmer; the straight one goes a step back. */
 const TURN_ICON = { left: 'girar-esquerda', right: 'girar-direita' } as const
@@ -308,7 +317,7 @@ export class CharacterScene extends Phaser.Scene {
   private pick(row: DraftRow, index: number): void {
     if (this.draft.option(row)?.index === index) return
     this.draft.pick(row, index)
-    this.preview.setLook(this.shownLook())
+    this.preview.setLook(this.shownLook(), RECOLOURED_BY_ROW[row])
     this.audio.play(BODY_ROWS.has(row) ? SOUND.tap : SOUND.cloth)
     this.panel.refresh()
   }

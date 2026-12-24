@@ -89,22 +89,40 @@ export const LAYOUT = {
   noteMarkerGap: atDensity(3),
 } as const
 
-/**
- * The farmer on the character screen answers a change with a hop (squash, rise stretched, land squashed, settle) and a
- * puff of dust at the feet (Lucas 2026-12-10). Scales are factors of the preview's own scale; a drag across the
- * farmer of `dragStepPx` turns it one facing.
- */
-export const PREVIEW_FEEL = {
-  hopPx: atDensity(4),
-  crouch: { scaleX: 1.1, scaleY: 0.9, ms: 60 },
-  rise: { scaleX: 0.94, scaleY: 1.08, ms: 120 },
-  fallMs: 110,
-  land: { scaleX: 1.08, scaleY: 0.92, ms: 70 },
-  settleMs: 120,
-  dragStepPx: atDensity(14),
+/** Turning the farmer on the character screen: a finger dragged `stepPx` across it is one facing. */
+export const PREVIEW_DRAG = {
+  stepPx: atDensity(14),
   /** Where a drag turns the farmer: this box stands on its feet, centred. */
-  dragArea: { width: atDensity(40), height: atDensity(52) },
+  area: { width: atDensity(40), height: atDensity(52) },
 } as const
+
+/**
+ * A new body, hair or garment on the character screen (Lucas 2026-12-24, instead of a hop): the farmer turns once on
+ * the spot, dressing while the back shows. Each facing stands for `stepMs`, the last ones longer as the turn settles.
+ */
+export const LOOK_TURN = {
+  stepMs: 36,
+  /** The facings before the last, the one nearest the end first. */
+  settleMs: [66, 54, 44],
+  /** A pick made during a turn takes what is left of it, and a whole turn more when less than this is left. */
+  leastSteps: 3,
+} as const
+
+/**
+ * The part of the standing farmer a colour changes, as rows of its drawing over the foot (top, bottom; art px of the
+ * game's own sheets, at every facing): long hair falls to the back, a shirt ends over the trousers.
+ */
+export const LOOK_ROWS = {
+  whole: [52, -4],
+  head: [52, 16],
+  chest: [28, 7],
+  legs: [18, -2],
+  feet: [8, -4],
+} as const satisfies Record<string, readonly [number, number]>
+export type LookPart = keyof typeof LOOK_ROWS
+
+/** Another colour of the same thing runs down the part it changes, like paint. */
+export const LOOK_SWEEP = { msPerRow: 5, ease: 'Sine.easeInOut' } as const
 
 /**
  * The farm-creation talk (TalkGestures): the listener nods this long after a line is all shown; the speaker hops

@@ -17,6 +17,12 @@ export function facingOfTileDelta(du: number, dv: number, fallback: Facing): Fac
   return FACINGS[index] ?? fallback
 }
 
+/** The facing after turning by that many eighths of a turn, clockwise (negative: the other way). */
+export function turnedFacing(facing: Facing, eighths: number): Facing {
+  const index = (FACINGS.indexOf(facing) + eighths) % FACINGS.length
+  return FACINGS.at(index) ?? facing
+}
+
 const FACING_SET: ReadonlySet<string> = new Set(FACINGS)
 
 export function isFacing(value: unknown): value is Facing {
