@@ -445,6 +445,7 @@ export class FarmScene extends Phaser.Scene {
     this.workEffects = new WorkEffects(this)
     this.stepDust = new StepDust(this.ground, this.workEffects)
     this.look = new FarmWorldLook(this, this.map, this.ground, pieceImages, shadows, this.sky!)
+    this.look.setBlooms(() => crops.standing())
     if (this.room) {
       const comings = new FigureComings(this, (u, v, scale) => this.workEffects.playAtPoint(EFFECT.dust, u, v, scale))
       this.remoteFarmers = new RemoteFarmers(this, this.room, comings, true, (id) => this.thefts?.gestureOf(id))
@@ -1493,6 +1494,7 @@ export class FarmScene extends Phaser.Scene {
       this.stepDust.puff(x, y)
     }
     this.crops.update(this.time.now, this.player.sprite.x, this.player.sprite.y)
+    this.crops.sway(deltaMs, this.look.weather.wind)
     this.plots?.holdCan(this.painter.isHolding && this.painter.action === ACTION.water)
     const feet = this.grassFeet
     feet.length = 1

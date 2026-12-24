@@ -189,3 +189,17 @@ never with the Mac tables above.
 
 The cost of a frame does not follow the number of farms: only what is near the view is listed, and the ground shadows
 and clouds cover only the ground round it.
+
+## Light, storm, smoke, crops in the wind and butterflies (2026-12-24)
+
+Cloud container, software WebGL (no GPU), phone-sized canvas at 2x, median of 3 x 60 frames, both builds in the same
+browser. Compare the rows with each other, never with the Mac tables above.
+
+| place | hour | main ms | this change ms |
+|---|---|---|---|
+| farm by a planted garden | 10:00 | 74.0 | 74.0 |
+| farm by a planted garden | 21:00 | 77.8 | 75.3 |
+| village square | 10:00 | 72.9 | 72.8 |
+| village square | 21:00 | 81.7 | 79.8 |
+
+Nights got a little cheaper because the glow over the ground is now part of the light map, not a draw of its own.

@@ -96,6 +96,18 @@ export const CLOUD_LIGHT = {
   easeMs: 8000,
 } as const
 
+/**
+ * A storm by day has a light of its own over the clouds' (Lucas 2026-12-24): dark blue, no sun to cast crisp shadows,
+ * and the houses lit. Of the storm and the hour the darker light wins, so a stormy night is no darker than any night.
+ */
+export const STORM_LIGHT = {
+  colour: 0x7482a6,
+  /** How far windows and lamps are lit in the middle of the day (1 = as at night). */
+  lamps: 0.35,
+  /** Share of their strength the sun's shadows keep. */
+  sunShadow: 0.3,
+} as const
+
 /** Cloud shadows over the ground: how many of the drifting clouds show and how dark, by the cloud share. */
 export const CLOUD_SHADOWS = {
   /** Share of the clouds shown under a clear sky (a few always drift by day, beauty pass step 3). */

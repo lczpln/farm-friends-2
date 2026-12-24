@@ -1,7 +1,8 @@
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
-import { SHADOW_ALPHA, SUN_SHADOW_REGISTRY_KEY, SUN_SHADOW_STEP_MINUTES } from '../constants/shadow'
+import { SHADOW_ALPHA, SUN_SHADOW_REGISTRY_KEY, SUN_SHADOW_STEP_MINUTES, type SunShadowKey } from '../constants/shadow'
+import { STORM_LIGHT } from '../constants/weather'
 import { shadowSweep, sunShadowAt } from './sunShadow'
 import { holds, isLongMap, overlaps, VIEW_MARGIN_PX, viewOf } from './viewWindow'
 import type { WorldBounds } from './worldBounds'
@@ -37,6 +38,8 @@ export class GroundShadows {
   private readonly texture: Phaser.GameObjects.RenderTexture
   private readonly stamps: ShadowStamp[] = []
   private bakedStep = Number.NaN
+  /** The storm the shadows were last laid under (0..1). */
+  private storm = 0
   private readonly long: boolean
 
   constructor(
@@ -68,13 +71,28 @@ export class GroundShadows {
     this.bakedStep = Number.NaN
   }
 
-  /** Once a frame, after the camera moved, with the Brasília minute the world shows; bakes only when the sun moved a step. */
-  update(minute: number): void {
+  /**
+   * Once a frame, after the camera moved, with the Brasília minute the world shows and how far a storm hides its sun
+   * (0..1); bakes only when the sun moved a step.
+   */
+  update(minute: number, storm = 0): void {
     if (this.long) this.followView()
     const step = Math.floor(minute / SUN_SHADOW_STEP_MINUTES)
-    if (step === this.bakedStep) return
+    const baked = step === this.bakedStep
+    if (baked && storm === this.storm) return
+    this.storm = storm
+    const sun = this.sunAt(step * SUN_SHADOW_STEP_MINUTES)
+    this.texture.setAlpha(SHADOW_ALPHA * sun.strength)
+    // Moving figures (FigureShadow) lay their own shadows under the same sun.
+    this.scene.registry.set(SUN_SHADOW_REGISTRY_KEY, sun)
+    if (baked) return
     this.bakedStep = step
-    this.bake(step * SUN_SHADOW_STEP_MINUTES)
+    this.bake(sun)
+  }
+
+  private sunAt(minute: number): SunShadowKey {
+    const sun = sunShadowAt(minute)
+    return { ...sun, strength: sun.strength * (1 - (1 - STORM_LIGHT.sunShadow) * this.storm) }
   }
 
   /** Moves a long map's texture over the view once the view leaves it. */
@@ -99,11 +117,8 @@ export class GroundShadows {
     })
   }
 
-  private bake(minute: number): void {
-    const sun = sunShadowAt(minute)
-    this.texture.clear().setAlpha(SHADOW_ALPHA * sun.strength)
-    // Moving figures (FigureShadow) lay their own shadows under the same sun.
-    this.scene.registry.set(SUN_SHADOW_REGISTRY_KEY, sun)
+  private bake(sun: SunShadowKey): void {
+    this.texture.clear()
     for (const stamp of this.stamps) {
       if (this.long && !this.isNear(stamp)) continue
       const x = stamp.x - this.bounds.x + (stamp.drop?.x ?? 0)

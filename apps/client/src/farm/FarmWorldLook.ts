@@ -40,14 +40,14 @@ export class FarmWorldLook {
     const waterLife = new WaterLife(scene, ground, GROUND_TERRAIN.water)
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(scene))
     this.grass = new GrassBends(scene, pieceImages)
-    this.lighting = new WorldLighting(scene, litGroundOfMap(map), DEBUG_LIGHT_MINUTE)
+    this.lighting = new WorldLighting(scene, litGroundOfMap(map, ground), DEBUG_LIGHT_MINUTE)
     // Placed lights move and disappear with their decoration.
     this.lighting.addPieceLights(
       pieceImages.filter(
         (image, index) => !isDecorationId(image.name) || map.pieces[index]!.id < PLACED_PIECE_FIRST_ID,
       ),
     )
-    this.ambient = new AmbientLife(scene, pieceImages, waterLife.bank)
+    this.ambient = new AmbientLife(scene, pieceImages, { bank: waterLife.bank })
     this.weather = new Weather({
       scene,
       sky,
@@ -65,6 +65,11 @@ export class FarmWorldLook {
     this.farmerGhost = new FarmerGhost(scene, sprite)
   }
 
+  /** Crops butterflies visit (AmbientLife.setBlooms). */
+  setBlooms(blooms: () => readonly Phaser.GameObjects.Image[]): void {
+    this.ambient.setBlooms(blooms)
+  }
+
   shakeLoose(tree: Phaser.GameObjects.Image): void {
     this.ambient.shakeLoose(tree)
   }
@@ -76,7 +81,7 @@ export class FarmWorldLook {
     this.grass.update(feet)
     this.weather.update(deltaMs, now, this.lighting.hour.minute, feet)
     this.lighting.update(now)
-    this.ambient.update(this.lighting.hour)
-    this.shadows.update(this.lighting.hour.minute)
+    this.ambient.update(this.lighting.hour, deltaMs)
+    this.shadows.update(this.lighting.hour.minute, this.lighting.hour.storm)
   }
 }
