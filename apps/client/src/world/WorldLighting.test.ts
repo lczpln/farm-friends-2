@@ -1,6 +1,6 @@
 import type Phaser from 'phaser'
 import { expect, it, vi } from 'vitest'
-import { CARRIED_LIGHT_LIFT, FLICKER_STEP_MS, GLOW_ATLAS_KEY } from '../constants/lighting'
+import { CARRIED_LIGHT_LIFT, FLICKER_STEP_MS, GLOW_ATLAS_KEY, LIGHT_SHAKE_PAD } from '../constants/lighting'
 import { WorldLighting } from './WorldLighting'
 
 vi.mock('phaser', () => ({
@@ -29,6 +29,8 @@ function night() {
   const map = {
     ...bounds,
     setOrigin: () => map,
+    resize: (width: number, height: number) => Object.assign(map, { width, height }),
+    setPosition: (x: number, y: number) => Object.assign(map, { x, y }),
     setScrollFactor: () => map,
     setDepth: () => map,
     setBlendMode: () => map,
@@ -64,17 +66,35 @@ it('moves the steady player pool with the view, clears it offscreen and restores
   light.carry(player)
   pan(0)
   pan(100)
-  expect(map.stamp).toHaveBeenCalledWith(GLOW_ATLAS_KEY, 'carried', 80, 300 - CARRIED_LIGHT_LIFT, expect.anything())
+  expect(map.stamp).toHaveBeenCalledWith(
+    GLOW_ATLAS_KEY,
+    'carried',
+    80 + LIGHT_SHAKE_PAD,
+    300 + LIGHT_SHAKE_PAD - CARRIED_LIGHT_LIFT,
+    expect.anything(),
+  )
   pan(500)
   expect(map.render).toHaveBeenCalledOnce()
   expect(map.stamp).not.toHaveBeenCalled()
   pan(510)
   expect(map.render).not.toHaveBeenCalled()
   pan(-40)
-  expect(map.stamp).toHaveBeenCalledWith(GLOW_ATLAS_KEY, 'carried', 220, 300 - CARRIED_LIGHT_LIFT, expect.anything())
+  expect(map.stamp).toHaveBeenCalledWith(
+    GLOW_ATLAS_KEY,
+    'carried',
+    220 + LIGHT_SHAKE_PAD,
+    300 + LIGHT_SHAKE_PAD - CARRIED_LIGHT_LIFT,
+    expect.anything(),
+  )
   player.x += 10
   pan(-40)
-  expect(map.stamp).toHaveBeenCalledWith(GLOW_ATLAS_KEY, 'carried', 230, 300 - CARRIED_LIGHT_LIFT, expect.anything())
+  expect(map.stamp).toHaveBeenCalledWith(
+    GLOW_ATLAS_KEY,
+    'carried',
+    230 + LIGHT_SHAKE_PAD,
+    300 + LIGHT_SHAKE_PAD - CARRIED_LIGHT_LIFT,
+    expect.anything(),
+  )
 })
 
 it('restores a house pool without the farmer and ignores offscreen flicker while idle', () => {
@@ -83,7 +103,13 @@ it('restores a house pool without the farmer and ignores offscreen flicker while
   light.addLight(2000, 2000, 'lampGround')
   pan(500)
   pan(0)
-  expect(map.stamp).toHaveBeenCalledWith(GLOW_ATLAS_KEY, 'groundPool', 102, 322, expect.anything())
+  expect(map.stamp).toHaveBeenCalledWith(
+    GLOW_ATLAS_KEY,
+    'groundPool',
+    102 + LIGHT_SHAKE_PAD,
+    322 + LIGHT_SHAKE_PAD,
+    expect.anything(),
+  )
   pan(0)
   expect(map.render).not.toHaveBeenCalled()
 })
@@ -95,7 +121,13 @@ it('keeps a mine torch pool anchored and flickering only while visible', () => {
   pan(0)
   expect(map.render).toHaveBeenCalledOnce()
   pan(40)
-  expect(map.stamp).toHaveBeenCalledWith(GLOW_ATLAS_KEY, 'torchGround', 110, 200, expect.anything())
+  expect(map.stamp).toHaveBeenCalledWith(
+    GLOW_ATLAS_KEY,
+    'torchGround',
+    110 + LIGHT_SHAKE_PAD,
+    200 + LIGHT_SHAKE_PAD,
+    expect.anything(),
+  )
   const alpha = map.stamp.mock.calls[0]![4].alpha
   pan(40)
   expect(map.render).toHaveBeenCalledOnce()
@@ -105,5 +137,11 @@ it('keeps a mine torch pool anchored and flickering only while visible', () => {
   pan(600)
   expect(map.render).not.toHaveBeenCalled()
   pan(0)
-  expect(map.stamp).toHaveBeenCalledWith(GLOW_ATLAS_KEY, 'torchGround', 150, 200, expect.anything())
+  expect(map.stamp).toHaveBeenCalledWith(
+    GLOW_ATLAS_KEY,
+    'torchGround',
+    150 + LIGHT_SHAKE_PAD,
+    200 + LIGHT_SHAKE_PAD,
+    expect.anything(),
+  )
 })

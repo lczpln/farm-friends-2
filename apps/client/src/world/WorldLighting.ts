@@ -9,6 +9,7 @@ import {
   GLOW_ATLAS_KEY,
   LIGHT_LOOK,
   LIGHT_MAP_DEPTH,
+  LIGHT_SHAKE_PAD,
   SKY_DITHER_KEY,
   SKY_DITHER_ROWS,
   SKY_DITHER_WIDTH,
@@ -163,6 +164,7 @@ export class WorldLighting {
     this.groundDiamond = ground.outline.map((at) => new Phaser.Math.Vector2(at.x, at.y))
     this.sky = ground.sky
     this.glowShare = ground.glowShare ?? 1
+    this.sizeLightMap(width, height)
     this.pieceLighting = new PieceLighting(scene)
     this.sunGlow = scene.add
       .graphics()
@@ -180,6 +182,11 @@ export class WorldLighting {
   setInterior(lamps?: readonly object[]): void {
     this.interiorLights = lamps
     this.last.colour = NaN
+  }
+
+  /** Whether the light shown is a room's. */
+  get indoors(): boolean {
+    return this.interiorLights !== undefined
   }
 
   private inArea(light: PlacedLight | CarriedLight): boolean {
@@ -303,8 +310,10 @@ export class WorldLighting {
     this.sizeLightMap(width, height)
   }
   private sizeLightMap(width: number, height: number) {
-    const padX = Math.ceil((width * (1 / this.overscan - 1)) / 2)
-    const padY = Math.ceil((height * (1 / this.overscan - 1)) / 2)
+    // A screen scene's sky bands are laid from the map's top, and its camera never shakes.
+    const shake = this.sky ? 0 : LIGHT_SHAKE_PAD
+    const padX = Math.ceil((width * (1 / this.overscan - 1)) / 2) + shake
+    const padY = Math.ceil((height * (1 / this.overscan - 1)) / 2) + shake
     this.map.resize(width + padX * 2, height + padY * 2)
     this.map.setPosition(-padX, -padY)
     this.last.colour = NaN

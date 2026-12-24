@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { WEATHER_AUDIO, WEATHER_SOUND } from '../constants/weather'
-import { mixWeatherInto, quietWeather, thunderAfterFlash, type WeatherHearing } from './weatherMix'
+import { WEATHER_AUDIO } from '../constants/weather'
+import { mixWeatherInto, quietWeather, shareUnderThunder, thunderAfterFlash, type WeatherHearing } from './weatherMix'
 
 const dry: WeatherHearing = { rainMm: 0, windKmh: 0, night: false, sinceRainMs: undefined, roofTiles: undefined }
 const mix = (hearing: Partial<WeatherHearing>) => mixWeatherInto(quietWeather(), { ...dry, ...hearing })
@@ -47,12 +47,23 @@ describe('weather sound mix (#309)', () => {
 })
 
 describe('thunder after a flash (#309)', () => {
-  it('is near when it comes soon and far, later and softer otherwise', () => {
-    const soon = thunderAfterFlash(0)
-    expect(soon).toMatchObject({ id: WEATHER_SOUND.thunderNear, delayMs: WEATHER_AUDIO.thunderDelayMs.min, gain: 1 })
-    const late = thunderAfterFlash(1)
-    expect(late.id).toBe(WEATHER_SOUND.thunderFar)
-    expect(late.delayMs).toBe(WEATHER_AUDIO.thunderDelayMs.max)
-    expect(late.gain).toBeCloseTo(WEATHER_AUDIO.farthestThunderGain)
+  it('comes later and softer the farther the flash', () => {
+    const near = thunderAfterFlash(0)
+    expect(near).toEqual({
+      near: true,
+      delayMs: WEATHER_AUDIO.thunderDelayMs.min,
+      gain: WEATHER_AUDIO.nearThunderGain,
+    })
+    const far = thunderAfterFlash(1)
+    expect(far.near).toBe(false)
+    expect(far.delayMs).toBe(WEATHER_AUDIO.thunderDelayMs.max)
+    expect(far.gain).toBeCloseTo(WEATHER_AUDIO.farthestThunderGain)
+  })
+
+  it('makes the rain and wind give way, then lets them back', () => {
+    expect(shareUnderThunder(0)).toBe(1)
+    expect(shareUnderThunder(WEATHER_AUDIO.thunderDropMs)).toBeCloseTo(WEATHER_AUDIO.underThunder)
+    expect(shareUnderThunder(WEATHER_AUDIO.thunderCoverMs)).toBe(1)
+    expect(shareUnderThunder(Infinity)).toBe(1)
   })
 })
