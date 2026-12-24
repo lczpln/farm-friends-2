@@ -11,12 +11,14 @@ import {
   isFacing,
   isVillageOpen,
   nextAnaLine,
+  nextLurdinhaLine,
   npcPlanAt,
   npcSpawn,
   strollSpawn,
   type CollisionGrid,
   type Facing,
   type GameMap,
+  type LurdinhaMoment,
   type NpcSaidReply,
   type Vec2,
   type VillageNpcId,
@@ -135,13 +137,21 @@ class NpcActor {
   }
 
   /** A player asks to talk: in reach and out of doors, they turn to the player and answer with a line. */
-  talk(player: Vec2, now: number, seen: string[], tip: boolean, random: () => number): NpcSaidReply['line'] {
+  talk(
+    player: Vec2,
+    now: number,
+    seen: string[],
+    tip: boolean,
+    random: () => number,
+    moments: readonly LurdinhaMoment[],
+  ): NpcSaidReply['line'] {
     if (!this.state.outside) return 'asleep'
     if (Math.hypot(player.x - this.state.x, player.y - this.state.y) > NPC_TALK_REACH_TILES) return 'far'
     this.heldUntil = now + NPC_TALK_HOLD_MS
     this.state.moving = false
     this.state.facing = this.facingTo(player)
     if (this.id === 'ana') return nextAnaLine(seen, tip)
+    if (this.id === 'lurdinha') return nextLurdinhaLine(seen, now, moments)
     return Math.floor(random() * NPC_LINES[this.id].length)
   }
 
@@ -247,8 +257,9 @@ export class VillageNpcs {
     seen: string[],
     tip = false,
     random: () => number = Math.random,
+    moments: readonly LurdinhaMoment[] = [],
   ): NpcSaidReply['line'] {
-    return this.actors.get(npc)!.talk(player, now, seen, tip, random)
+    return this.actors.get(npc)!.talk(player, now, seen, tip, random, moments)
   }
 
   isAtPost(npc: VillageNpcId, player: Vec2, now: number): boolean {

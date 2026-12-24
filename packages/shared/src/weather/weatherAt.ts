@@ -20,10 +20,13 @@ export interface SkyReading {
   fog: number
   /** A storm (condensation rain) over the point, 0 to 1. */
   storm: number
-  /** Dew and frost this hour, 0 to 1. */
+  /** Dew and frost this hour, 0 to 1 (`FROST_SHARE`). */
   dew: number
   frost: number
 }
+
+/** From this frost share a place counts as frosted: the HUD's icon shows it and Tia Lurdinha speaks of it. */
+export const FROST_SHARE = 0.5
 
 function cellAtGrid(state: WeatherState, x: number, y: number): WeatherCell {
   const cx = Math.max(0, Math.min(WORLD_COLS - 1, x))

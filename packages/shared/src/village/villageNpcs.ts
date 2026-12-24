@@ -106,7 +106,7 @@ export const VILLAGE_NPCS: Readonly<Record<VillageNpcId, VillageNpcInfo>> = {
 }
 
 /** The village map's spawns for an NPC: where they stand by day (`posto`) and the door they go in by (`casa`). */
-export type NpcSpot = 'posto' | 'casa'
+export type NpcSpot = 'posto' | 'casa' | 'loja'
 export const npcSpawn = (npc: VillageNpcId, spot: NpcSpot): string => `npc-${npc}-${spot}`
 /** The walk around the fair square: spawns `passeio-1`.. in order, a loop. */
 export const STROLL_SPAWN_PREFIX = 'passeio-'

@@ -1,4 +1,4 @@
-import { atDensity, type SkyReading } from '@ff2/shared'
+import { atDensity, FROST_SHARE, type SkyReading } from '@ff2/shared'
 
 /**
  * The weather on screen (#304): what the server's sky (#300, `FARM_MSG.sky`) looks like over the farm and the village.
@@ -18,7 +18,7 @@ export const WEATHER_KIND = {
   stormShare: 0.5,
   /** mm/h from which it rains on screen (the soil takes rain from 0.5 mm, RAIN_WETS_FROM_MM). */
   rainFromMm: 0.2,
-  frostShare: 0.5,
+  frostShare: FROST_SHARE,
   fogShare: 0.5,
   /** Loaded cloud share from which the sky is cloudy, and from which a few clouds show. */
   cloudyFrom: 0.6,
