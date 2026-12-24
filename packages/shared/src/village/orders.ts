@@ -1,4 +1,5 @@
 import { ORDERS } from '../constants/orders'
+import { DAY_MS, HOUR_MS } from '../constants/time'
 import { REPUTATION_POINTS } from '../constants/reputation'
 import { addReputation, orderPayFor } from '../social/reputation'
 import { bitePool } from '../fishing/bitePool'
@@ -12,7 +13,7 @@ import { ITEM_KIND } from '../items/types'
 import { MATERIAL_ID } from '../items/materials'
 import type { EpochMs, ItemStack, PlayerDoc, VillageOrder } from '../player/PlayerDoc'
 import { dayIncomeAt } from '../progress/dayIncome'
-import { brazilDayFrom } from '../time/brazilTime'
+import { BRAZIL_UTC_OFFSET_MS, brazilDayFrom } from '../time/brazilTime'
 import { VILLAGE_NPC, type VillageNpcId } from './villageNpcs'
 
 /**
@@ -49,6 +50,11 @@ export type OrderRefusal = (typeof ORDER_REFUSAL)[keyof typeof ORDER_REFUSAL]
 /** The board's day: a Brasília day that turns at 05:00 with the village bell. */
 export function orderDay(now: EpochMs): number {
   return brazilDayFrom(ORDERS.dayStartHour, now)
+}
+
+/** When the board turns next: today's orders go and new ones come. */
+export function nextOrdersAt(now: EpochMs): EpochMs {
+  return (orderDay(now) + 1) * DAY_MS + ORDERS.dayStartHour * HOUR_MS - BRAZIL_UTC_OFFSET_MS
 }
 
 /** What one candidate item can be asked for: its id and the most units an order may ask. */

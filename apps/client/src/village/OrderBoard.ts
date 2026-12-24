@@ -1,43 +1,41 @@
 import type { Room } from '@colyseus/sdk'
 import {
   checkDeliverOrder,
-  ORDER_LINES,
-  ORDER_REFUSAL,
-  orderPayFor,
-  ORDER_NOTES,
-  VILLAGE_MSG,
   isOrderNpc,
   isVillageNpcId,
-  itemInfo,
+  nextOrdersAt,
+  ORDER_LINES,
+  ORDER_NOTES,
+  ORDER_REFUSAL,
+  orderDay,
+  orderPayFor,
   totalOf,
+  VILLAGE_MSG,
   type DeliverOrderRequest,
   type OrdersReply,
   type VillageOrder,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
-import { SOUND } from '../constants/audio'
-import { ORDERS_FEEL, ORDERS_LOOK, ORDERS_TEXT } from '../constants/orders'
-import { COIN_ICON, FEEL, UI_DEPTH } from '../constants/ui'
+import { SOUND, VILLAGE_NPC_VOICE } from '../constants/audio'
+import { ORDERS_CLOCK_MS, ORDERS_FEEL, ORDERS_LOOK, ORDERS_SOUND } from '../constants/orders'
+import { COIN_ICON, UI_DEPTH } from '../constants/ui'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { BagPanel } from '../ui/BagPanel'
+import { waitWords } from '../ui/duration'
 import type { FarmHud } from '../ui/FarmHud'
 import { FriendPortraits } from '../ui/friends/FriendPortraits'
-import type { CountTiming } from '../ui/kit/feel'
 import { DEFAULT_FLIGHT, FlyingIcons, type FlightLook, type ScreenPoint } from '../ui/kit/FlyingIcons'
-import type { Toast } from '../ui/kit/Toast'
-import type { NpcTalk } from './NpcTalk'
+import { deliveryBeats, type DeliveryBeats } from './deliveryBeats'
 import { OrderPaper } from './OrderPaper'
+import type { OrderTicket } from './OrderTicket'
 
-/** A delivery's show: how many items and coins fly, the coins' flight, and the réis roll under it. */
-interface DeliveryTiming {
-  items: number
-  coins: number
-  coinFlight: FlightLook
-  coinRoll: CountTiming
-}
+type Delivery = NonNullable<OrdersReply['delivered']>
+
+/** The rare seed leaves big and with a trail: it is the prize of the order. */
+const SEED_FLIGHT: FlightLook = { ...DEFAULT_FLIGHT, startScale: ORDERS_FEEL.seed.scale, trail: true }
 
 export interface OrderBoardParts {
   scene: Phaser.Scene
@@ -45,35 +43,37 @@ export interface OrderBoardParts {
   store: PlayerStore
   hud: FarmHud
   bag: BagPanel
-  toast: Toast
   audio: GameAudio
-  talk: NpcTalk
-  /** The mural's picture in the world: the paper stands over it. */
-  image: Phaser.GameObjects.Image | undefined
 }
 
 /**
  * The village order board (#194), any hour: tapping the mural asks the room for today's orders (drawn on the first
- * read after 05:00) and opens their paper. A delivery shows on the server's answer: the items fly from the Bolsa to the
- * card, the card stamps "Feito", the coins fly to the réis, the mission jingle plays and the NPC says their line. A
- * press without enough in the Bolsa is answered at once with what is missing.
+ * read after 05:00) and opens the board. A delivery shows on the server's answer: the items land on the ticket, the
+ * stamp falls, the stub tears off and pays into the réis, its seed flies into the Bolsa, and the NPC thanks on the
+ * ticket itself. A press without enough in the Bolsa is answered at once.
  */
 export class OrderBoard {
   private readonly paper: OrderPaper
-  /** Items and coins fly over the paper (they land on its cards and leave from them). */
+  /** Items, coins and seeds fly over the tickets. */
   private readonly flying: FlyingIcons
-  private asking = false
+  /** What a read under way is for: opening the board, or the new day's orders on an open one. */
+  private asking: 'open' | 'renew' | undefined
   private sending = false
+  private clock: Phaser.Time.TimerEvent | undefined
 
   constructor(private readonly parts: OrderBoardParts) {
-    this.flying = new FlyingIcons(parts.scene, UI_DEPTH + ORDERS_LOOK.depth + 3)
-    this.paper = new OrderPaper(
-      parts.scene,
-      new FriendPortraits(parts.scene),
-      (index) => this.choose(index),
-      (order) => orderPayFor(parts.store.doc, order.pay, parts.store.now()),
-    )
-    onRoomMessage<OrdersReply>(parts.room, VILLAGE_MSG.orders, (reply) => this.onOrders(reply))
+    const { scene, store, audio, room } = parts
+    this.flying = new FlyingIcons(scene, UI_DEPTH + ORDERS_LOOK.layer.flying)
+    this.paper = new OrderPaper(scene, new FriendPortraits(scene), {
+      onDeliver: (index) => this.choose(index),
+      onClose: () => this.close(),
+      onPinned: () => audio.play(SOUND.pieceLand),
+      onGathered: () => audio.play(SOUND.pieceLand),
+      held: (order) => this.held(order),
+      pay: (order) => orderPayFor(store.doc, order.pay, store.now()),
+      resetsIn: () => waitWords(nextOrdersAt(store.now()) - store.now()),
+    })
+    onRoomMessage<OrdersReply>(room, VILLAGE_MSG.orders, (reply) => this.onOrders(reply))
   }
 
   get isOpen(): boolean {
@@ -84,148 +84,157 @@ export class OrderBoard {
     return this.paper.owns(gameObject)
   }
 
-  /** Asks for today's orders; the paper opens on the answer (the farmer stands by the mural). */
+  /** Asks for today's orders; the board opens on the answer (the farmer stands by the mural). */
   open(): void {
-    if (this.asking || this.paper.isOpen) return
-    this.asking = true
-    sendIfOpen(this.parts.room, VILLAGE_MSG.readOrders, {})
+    if (!this.paper.isOpen) this.ask('open')
   }
 
   close(): void {
     if (!this.paper.isOpen) return
+    this.clock?.remove()
     this.paper.hide()
     this.parts.audio.play(SOUND.close)
   }
 
-  /** A card's Entregar plank on the screen (scripted checks). */
+  /** A ticket's Entregar plank on the screen (scripted checks). */
   deliverCentre(index: number): ScreenPoint | undefined {
-    return this.paper.deliverCentre(index)
+    return this.paper.ticket(index)?.deliverCentre
   }
 
   private get orders(): readonly VillageOrder[] {
     return this.parts.store.doc.orders.list
   }
 
-  private have = (order: VillageOrder): number => totalOf(this.parts.store.doc.inventory, order.itemId)
+  private held(order: VillageOrder): number {
+    return totalOf(this.parts.store.doc.inventory, order.itemId)
+  }
+
+  private ask(why: 'open' | 'renew'): void {
+    if (this.asking) return
+    if (sendIfOpen(this.parts.room, VILLAGE_MSG.readOrders, {})) this.asking = why
+  }
+
+  /** The time left goes on; at 05:00 the open board asks for the new day's orders. */
+  private tick(): void {
+    const { store } = this.parts
+    this.paper.updateFoot()
+    if (orderDay(store.now()) !== store.doc.orders.day) this.ask('renew')
+  }
 
   private choose(index: number): void {
-    const { audio } = this.parts
+    const { audio, bag, room, store } = this.parts
     const order = this.orders[index]
     if (!order || order.done || this.sending) return
-    if (this.have(order) < order.qty) {
+    if (this.held(order) < order.qty) {
       audio.play(SOUND.denied)
-      this.paper.flashShort(index)
+      this.paper.ticket(index)?.flashShort()
       return
     }
-    if (checkDeliverOrder(this.parts.store.doc, index) === ORDER_REFUSAL.bagFull) {
+    if (checkDeliverOrder(store.doc, index) === ORDER_REFUSAL.bagFull) {
       // The order's seed would not fit (#410): the Entregar plank shakes and the Bolsa hops with its red pip.
       audio.play(SOUND.denied)
-      this.paper.shakeDeliver(index)
-      this.parts.bag.refuseFull()
+      this.paper.ticket(index)?.shakeDeliver()
+      bag.refuseFull()
       return
     }
     audio.play(SOUND.tap)
-    this.sending = true
-    sendIfOpen(this.parts.room, VILLAGE_MSG.deliverOrder, { index } satisfies DeliverOrderRequest)
+    this.sending = sendIfOpen(room, VILLAGE_MSG.deliverOrder, { index } satisfies DeliverOrderRequest)
   }
 
   private onOrders(reply: OrdersReply): void {
-    const { store, audio } = this.parts
-    const reading = this.asking
-    this.asking = false
-    this.sending = false
-    const delivered = reading ? undefined : reply.delivered
-    const order = delivered ? store.doc.orders.list[delivered.index] : undefined
+    const { store, audio, hud } = this.parts
+    const read = reply.delivered || reply.refusal ? undefined : this.asking
+    if (read) this.asking = undefined
+    else this.sending = false
+    const { delivered } = reply
+    const order = delivered && reply.doc.orders.list[delivered.index]
+    const beats =
+      delivered && order && deliveryBeats({ qty: order.qty, reis: delivered.reis, withSeed: order.extra !== null })
     // The réis roll as the coins land, not when the doc arrives: set the roll before the store says it changed.
-    const timing = order && delivered ? this.timing(order, delivered.reis) : undefined
-    if (timing) this.parts.hud.rollNextRiseOver(timing.coinRoll)
+    if (beats) hud.rollNextRiseOver(beats.coinRoll)
     Object.assign(store.doc, reply.doc)
     store.changed()
-    if (reading) {
-      this.paper.show(this.paperAnchor(), this.parts.hud.bottom, this.orders, this.have)
-      audio.play(SOUND.open)
+    if (read === 'open') {
+      this.show()
       return
     }
-    if (reply.refusal || !delivered || !order || !timing) {
-      audio.play(SOUND.denied)
-      this.paper.refresh(this.orders, this.have)
-      return
-    }
-    this.celebrate(order, delivered, timing)
+    this.paper.refresh(this.orders)
+    if (delivered && order && beats) this.celebrate(order, delivered, beats)
+    else if (!read) audio.play(SOUND.denied)
   }
 
-  /** How many items and coins fly, and when the coins (which leave once the items landed) roll the réis. */
-  private timing(order: VillageOrder, reis: number): DeliveryTiming {
-    const items = Math.min(order.qty, ORDERS_FEEL.maxItemsFlying)
-    const itemLandings = FlyingIcons.landings(items, DEFAULT_FLIGHT)
-    const coins = Math.min(Math.max(1, reis), FEEL.maxCoinsFlying)
-    const coinFlight = { ...DEFAULT_FLIGHT, delayMs: itemLandings.firstMs + itemLandings.spreadMs }
-    const coinLandings = FlyingIcons.landings(coins, coinFlight)
-    return {
-      items,
-      coins,
-      coinFlight,
-      coinRoll: { delayMs: coinLandings.firstMs, durationMs: Math.max(FEEL.countUpMs, coinLandings.spreadMs) },
-    }
+  private show(): void {
+    const { audio, hud, scene } = this.parts
+    this.paper.show(hud.bottom, this.orders)
+    audio.play(SOUND.open)
+    this.clock = scene.time.addEvent({ delay: ORDERS_CLOCK_MS, loop: true, callback: () => this.tick() })
   }
 
-  /** The items fly from the Bolsa to the card, which stamps; the coins fly to the réis; the jingle; the NPC's line. */
-  private celebrate(
-    order: VillageOrder,
-    delivered: NonNullable<OrdersReply['delivered']>,
-    timing: DeliveryTiming,
-  ): void {
-    const { hud, bag, audio, talk } = this.parts
-    const { index, line, note } = delivered
-    this.paper.refresh(this.orders, this.have)
-    let itemsIn = 0
+  /** Plays the delivery on its ticket; with the board closed meanwhile, what flies still lands. */
+  private celebrate(order: VillageOrder, delivered: Delivery, beats: DeliveryBeats): void {
+    const { audio, bag, scene } = this.parts
+    const ticket = this.paper.ticket(delivered.index)
+    const at = (ms: number, beat: () => void) => scene.time.delayedCall(ms, beat)
+    bag.pulseButton()
     this.flying.fly(
       order.itemId,
       bag.buttonCentre(),
-      () => this.paper.itemCentre(index) ?? bag.buttonCentre(),
-      timing.items,
+      () => ticket?.itemCentre ?? bag.buttonCentre(),
+      beats.items,
       () => {
-        itemsIn++
         audio.playInRow(SOUND.itemIn)
-        if (itemsIn < timing.items) return
-        this.paper.stamp(index)
-        audio.play(SOUND.confirm)
+        ticket?.thud()
       },
     )
-    let coinsIn = 0
-    const from = this.paper.coinCentre(index) ?? hud.coinCentre()
+    at(beats.stamp, () => ticket?.stamp(() => this.stampHits(delivered.index)))
+    at(beats.tear, () => {
+      audio.play(SOUND.letter, ORDERS_SOUND.tear.semitones, ORDERS_SOUND.tear.gain)
+      ticket?.tear()
+    })
+    at(beats.coinsLeave, () => this.payOut(ticket, delivered.reis, beats.coins))
+    at(beats.coinsGone, () => ticket?.hideCoin())
+    if (order.extra) {
+      const seedId = order.extra
+      at(beats.seedPops, () => ticket?.popSeed())
+      at(beats.seedLeaves, () => this.giveSeed(ticket, seedId))
+    }
+    at(beats.dropStub, () => ticket?.dropStub())
+    at(beats.reply, () => this.thank(ticket, order, delivered))
+  }
+
+  /** The stamp is the peak of the delivery: the seal over a low knock on the wood, and the whole board takes it. */
+  private stampHits(index: number): void {
+    const { audio } = this.parts
+    const { stamp, knock } = ORDERS_SOUND
+    audio.play(SOUND.repairSeal, stamp.semitones, stamp.gain)
+    audio.play(SOUND.pieceLand, knock.semitones, knock.gain)
+    this.paper.takeBlow(index)
+  }
+
+  private payOut(ticket: OrderTicket | undefined, reis: number, coins: number): void {
+    const { audio, hud } = this.parts
+    let landed = 0
     this.flying.fly(
       COIN_ICON,
-      from,
+      ticket?.coinCentre ?? hud.coinCentre(),
       () => hud.coinCentre(),
-      timing.coins,
+      coins,
       () => {
-        coinsIn++
-        if (coinsIn === 1) hud.showChange(delivered.reis)
+        landed++
+        if (landed === 1) hud.showChange(reis)
         audio.playInRow(SOUND.coin)
-        if (coinsIn < timing.coins) return
-        audio.play(SOUND.mission)
-        this.giveExtra(order, index)
-        const npc = order.npc
-        if (!isVillageNpcId(npc) || !isOrderNpc(npc)) return
-        // By night the NPC sleeps and the mural holds their note; by day they say their line. Either names the seed.
-        const said = (note ? ORDER_NOTES : ORDER_LINES)[npc][line]
-        if (!said) return
-        const seed = order.extra ? ` ${ORDERS_TEXT.extraLine(itemInfo(order.extra)?.name ?? order.extra)}` : ''
-        if (note) talk.note(npc, said + seed)
-        else talk.say(npc, said.replace('{item}', itemName(order.itemId)) + seed)
+        if (landed === coins) audio.play(SOUND.mission)
       },
-      timing.coinFlight,
     )
   }
 
-  /** The rare seed an order gives besides its pay (#196) flies from its card into the Bolsa, which hops. */
-  private giveExtra(order: VillageOrder, index: number): void {
-    const { bag, audio } = this.parts
-    if (!order.extra) return
-    const from = this.paper.extraCentre(index) ?? bag.buttonCentre()
+  /** The rare seed an order gives besides its pay (#196) flies from the stub into the Bolsa, which hops. */
+  private giveSeed(ticket: OrderTicket | undefined, seedId: string): void {
+    const { audio, bag } = this.parts
+    const from = ticket?.seedCentre ?? bag.buttonCentre()
+    ticket?.hideSeed()
     this.flying.fly(
-      order.extra,
+      seedId,
       from,
       () => bag.buttonCentre(),
       1,
@@ -233,23 +242,18 @@ export class OrderBoard {
         audio.play(SOUND.itemIn)
         bag.pulseButton()
       },
+      SEED_FLIGHT,
     )
   }
 
-  /** Where the paper stands: its bottom middle just above the mural's top. */
-  private paperAnchor(): ScreenPoint {
-    const { image, scene } = this.parts
-    if (!image) return { x: scene.scale.width / 2, y: scene.scale.height / 2 }
-    const camera = scene.cameras.main
-    const view = camera.worldView
-    const top = image.getTopCenter()
-    return {
-      x: (top.x! - view.x) * camera.zoom,
-      y: (top.y! - view.y) * camera.zoom - ORDERS_LOOK.aboveBoard,
+  /** By day the NPC says their line in their voice; by night they sleep, and it is a note they left, in silence. */
+  private thank(ticket: OrderTicket | undefined, { npc }: VillageOrder, { line, note }: Delivery): void {
+    if (!isVillageNpcId(npc) || !isOrderNpc(npc)) return
+    const voice = VILLAGE_NPC_VOICE[npc]
+    const speak = (semitones: number) => {
+      if (!note) this.parts.audio.play(voice.id, voice.semitones + semitones, ORDERS_SOUND.voiceGain)
     }
+    const words = (note ? ORDER_NOTES : ORDER_LINES)[npc][line] ?? ''
+    ticket?.reply(words, voice.speed ?? 1, speak, () => this.paper.gatherIfDone())
   }
-}
-
-function itemName(itemId: string): string {
-  return (itemInfo(itemId)?.name ?? itemId).toLowerCase()
 }

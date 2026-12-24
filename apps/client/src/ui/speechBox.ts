@@ -22,14 +22,13 @@ type Play = (id: string, semitones?: number) => void
 export function openSpeechBox(
   scene: Phaser.Scene,
   speaker: string,
-  /** Who speaks; null for written words (a note), which type out in silence. */
-  voice: SpeechVoice | null,
+  voice: SpeechVoice,
   play: Play,
   bottom = scene.scale.height - LAYOUT.dialogFromBottom,
   fitsText = false,
 ): DialogBox {
-  const speak = voice ? (semitones: number) => play(voice.id, semitones + voice.semitones) : undefined
-  const box = new DialogBox(scene, scene.scale.width / 2, bottom, speaker, speak, fitsText, voice?.speed)
+  const speak = (semitones: number) => play(voice.id, semitones + voice.semitones)
+  const box = new DialogBox(scene, scene.scale.width / 2, bottom, speaker, speak, fitsText, voice.speed)
   // Fixed on the screen; each child too, since the input tests a child's own scroll factor.
   box.container.setScrollFactor(0).setDepth(UI_DEPTH + NPC_TALK_DEPTH_OVER_UI)
   for (const child of box.container.list) (child as Phaser.GameObjects.Image).setScrollFactor(0)
