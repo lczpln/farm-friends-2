@@ -154,10 +154,18 @@ export interface ClothesTab {
   /** Its pictures show only what is worn there, without the farmer (Lucas 2026-12-24); a hat needs the head. */
   alone?: WearSlot
 }
+/**
+ * Rows of a garment's picture that stay, in art px over the foot, by item or else by place. A sheet holds only what
+ * shows on the dressed farmer, so over a waist the shirt leaves two loose corners and the neck a loose dash.
+ */
+export const GARMENT_TOP: Readonly<Record<CharacterBody, Readonly<Record<string, number>>>> = {
+  homem: { camisa: 25, calca: 12 },
+  mulher: { calca: 13, saia: 14 },
+}
 /** The tabs of the clothes step, in order. A new place is one more line here. */
 export const CLOTHES_TABS: readonly ClothesTab[] = [
   { title: 'Camisa', items: 'blusa', colours: 'camisa', focus: atDensity(26.5), alone: 'camisa' },
-  { title: 'Calça', items: 'parte-baixo', colours: 'calca', focus: atDensity(13), alone: 'calca' },
+  { title: 'Calça', items: 'parte-baixo', colours: 'calca', focus: atDensity(12), alone: 'calca' },
   { title: 'Botas', colours: 'botas', focus: atDensity(3.5), alone: 'botas' },
   { title: 'Chapéu', items: 'chapeu', colours: 'cor-chapeu', focus: atDensity(53) },
 ]

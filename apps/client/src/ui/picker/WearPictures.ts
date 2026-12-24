@@ -10,6 +10,8 @@ export interface PictureShot {
   focus: number
   /** Leaves the body out: only what the look wears. */
   withoutBody?: boolean
+  /** The highest row shown, in art px over the foot; the rows over it are left out. */
+  top?: number
 }
 
 export interface PictureCut extends PictureShot {
@@ -121,6 +123,10 @@ export class WearPictures {
       // an item with nothing on this side has an empty frame
       if (this.scene.textures.get(layer).has(WEAR_PICTURE.frame))
         texture.stamp(layer, WEAR_PICTURE.frame, x, y, { originX: 0, originY: 0, scale })
+    }
+    if (cut.top !== undefined) {
+      const footY = y + info.pivot[1] * scale
+      texture.clear(0, 0, cut.width, Math.max(0, footY - cut.top * scale))
     }
     texture.render()
     this.drawn.add(key)

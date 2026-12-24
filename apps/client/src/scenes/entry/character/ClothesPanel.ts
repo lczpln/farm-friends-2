@@ -1,7 +1,7 @@
 import { NO_ITEM_CHOICE } from '../../../character/CharacterDraft'
 import { lookOnly, pickItems } from '../../../character/pickItems'
 import { GARMENT_LABEL, NO_ITEM_LABEL, OPTION_VALUE } from '../../../constants/entry'
-import { CLOTHES_STEP, CLOTHES_TABS, type ClothesTab } from '../../../constants/characterPicker'
+import { CLOTHES_STEP, CLOTHES_TABS, GARMENT_TOP, type ClothesTab } from '../../../constants/characterPicker'
 import { PickGrid, type PickItem } from '../../../ui/picker/PickGrid'
 import { ColourRow, type CharacterPanel, type PanelContext } from './CharacterPanel'
 
@@ -49,7 +49,12 @@ export class ClothesPanel implements CharacterPanel {
     const { title, items, alone } = this.tab
     const labelOf = (choice: string) => `${title}: ${itemName(choice) ?? title}`
     const shown = pickItems(this.context.draft, items, labelOf)
-    return alone ? shown.map((item) => ({ ...item, look: lookOnly(item.look, alone) })) : shown
+    if (!alone) return shown
+    return shown.map((item) => {
+      const look = lookOnly(item.look, alone)
+      const tops = GARMENT_TOP[look.body]
+      return { ...item, look, top: tops[look.wearing[0]?.item ?? alone] ?? tops[alone] }
+    })
   }
 }
 

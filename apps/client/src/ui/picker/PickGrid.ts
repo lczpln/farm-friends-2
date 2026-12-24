@@ -9,6 +9,8 @@ export interface PickItem {
   label: string
   /** The character its picture shows. */
   look: CharacterLook
+  /** The highest row of its picture (PictureShot.top). */
+  top?: number
   chosen: boolean
 }
 
@@ -89,7 +91,9 @@ export class PickGrid {
       const box = this.layout.cells[index]!
       const view = { top: this.options.top, height: this.viewHeight }
       if (this.scrolls) cell.showIn(view.top + box.y - this.scroll, view)
-      if (cell.live) cell.showLook(this.pictures, this.items[index]!.look, this.options)
+      if (!cell.live) return
+      const { look, top } = this.items[index]!
+      cell.showLook(this.pictures, look, { focus: this.options.focus, withoutBody: this.options.withoutBody, top })
     })
     if (this.handle) this.handle.y = this.options.top + Math.round((this.scroll / this.layout.height) * this.viewHeight)
   }
