@@ -253,7 +253,9 @@ export class OrderTicket {
     this.scene.tweens.add({ targets: [...this.ask], alpha: 0, duration: clearMs })
     this.hopHead(ORDERS_FEEL.hop.reply)
 
-    const words = addScreenText(this.scene, LABEL_FONT_KEY).setPosition(reply.x, reply.y)
+    const words = addScreenText(this.scene, LABEL_FONT_KEY)
+      .setPosition(reply.x, reply.y)
+      .setLineSpacing(reply.lineSpacing)
     this.root.addAt(words, this.root.getIndex(this.stampMark))
     const text = wrapWords(line, (row) => words.setText(row).width <= reply.width).join('\n')
     words.setText('')

@@ -96,18 +96,21 @@ export const ORDERS_LOOK = {
   asks: { x: atDensity(25), y: atDensity(5.5) },
   pin: { ...PIN, x: atDensity(95.5), y: atDensity(4) },
   slot: { key: 'encomenda-quadro', size: atDensity(22), x: atDensity(16), y: atDensity(30) },
-  /** The item's name over its bar; the count right after the bar. */
+  /** The item's name over its bar; the count right after the bar, "20/20" ending where Entregar does. */
   ask: {
-    x: atDensity(28.5),
+    x: atDensity(28),
     nameY: atDensity(17),
     barY: atDensity(36.5),
-    countGap: atDensity(2.5),
+    countGap: atDensity(2),
     countY: atDensity(30),
   },
   /** Entregar, or what is missing: across the foot of the ask. */
   action: { width: atDensity(97), height: atDensity(16), y: atDensity(50.5) },
-  /** The NPC's thanks, where the ask was. */
-  reply: { x: atDensity(7), y: atDensity(15.5), width: atDensity(93) },
+  /**
+   * The NPC's thanks, where the ask was: low enough for a first capital's accent to clear their head, its two rows
+   * close enough for the second to clear the stamp.
+   */
+  reply: { x: atDensity(7), y: atDensity(17.5), lineSpacing: atDensity(-2), width: atDensity(93) },
   /** The stub: its word, coin, amount and, under them, the rare seed. Without a seed the pay stands lower. */
   pay: {
     x: atDensity(24),
