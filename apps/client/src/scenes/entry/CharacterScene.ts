@@ -50,7 +50,7 @@ import { addBackdrop, addLowerVeil, fadeIn, goToStep, relayoutOnResize } from '.
 const BACKDROP_VEIL_ALPHA = 0.35
 /** The dimming fades in over this height above the paper (the farmer stands over it, undimmed). */
 const BACKDROP_VEIL_FADE = atDensity(24)
-/** Rows whose change is not a change of clothes (no cloth sound). */
+/** Rows whose change is not a change of clothes (they sound the plain tap). */
 const BODY_ROWS: ReadonlySet<DraftRow> = new Set(['corpo', 'pele'])
 /** Rows that give what the farmer has another colour, and where it shows; any other row changes its shape. */
 const RECOLOURED_BY_ROW: Partial<Record<DraftRow, LookPart>> = {

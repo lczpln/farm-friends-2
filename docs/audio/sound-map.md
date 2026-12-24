@@ -39,7 +39,7 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 | `ui_abrir` / `ui_fechar` | Panel (inventory, shop, notebook) open/close: paper | v1 |
 | `ui_aba` | Tab switch | v1 |
 | `ui_negado` | Not allowed (no energy, full, locked) | v1 |
-| `ui_tecido` | Character screen: a clothing or hair option changes (cloth swish) | v1 |
+| `ui_tecido` | Character screen: a clothing or hair option changes (muffled wooden tap, −19.5 dBFS: it is tapped many times in a row) | v2 |
 | `ui_dado` | Character screen: the dice draws a random look (dice roll) | v1 |
 | `ui_sorteio` | Farm creation (#710): one soft knock per biome that goes by in the draw, −16 dBFS; the client lowers it 1 semitone over the 12 steps | v1 |
 | `obra_pronta` | Scaffold becomes a finished building or workbench finishes a machine (#240), −10 dBFS | v1 |
