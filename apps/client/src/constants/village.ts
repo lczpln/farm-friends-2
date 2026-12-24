@@ -10,7 +10,7 @@ export const NPC_TALK_STAND_TILES = 1
  * within PIECE_REACH_TILES.
  */
 export const PIECE_STAND_TILES = 1.2
-/** The building each NPC goes into at night (atlas frame): a tap on it then answers (ClosedHomes). */
+/** The building each NPC closes or goes into at night (atlas frame): a tap on it then answers (ClosedHomes). */
 export const NPC_HOME_PIECE: Readonly<Record<string, VillageNpcId>> = {
   venda: 'lurdinha',
   forja: 'cida',

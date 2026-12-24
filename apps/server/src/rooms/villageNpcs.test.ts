@@ -117,12 +117,24 @@ describe('village NPCs', () => {
     expect(cida.facing).toBe('down')
   })
 
+  it('take Tia Lurdinha and Patricia home to Tio Cedinho at 19h, and Tia Lurdinha back to her stall at 5h', () => {
+    const npcs = village(brasilia(18, 59))
+    const home = spot('cedinho', 'casa')
+    run(npcs, brasilia(18, 59), 2 * MINUTE_MS)
+    for (const npc of ['lurdinha', 'patricia', 'cedinho'] as const) {
+      expect(npcs.stateOf(npc).outside).toBe(false)
+      expect(distance(npcs.stateOf(npc), home)).toBeLessThan(0.1)
+    }
+    const dawn = run(npcs, brasilia(28, 59), 2 * MINUTE_MS)
+    expect(npcs.isAtPost('lurdinha', spot('lurdinha', 'posto'), dawn)).toBe(true)
+  })
+
   it('answer a talk in reach, hold still after it, and sleep at night', () => {
     const now = brasilia(10)
     const npcs = village(now)
     const cedinho = npcs.stateOf('cedinho')
     const beside = { x: cedinho.x - 1, y: cedinho.y }
-    expect(npcs.talk('cedinho', beside, now, [], false, () => 0.99)).toBe(6)
+    expect(npcs.talk('cedinho', beside, now, [], false, () => 0.99)).toBe(NPC_LINES.cedinho.length - 1)
     expect(cedinho.facing).not.toBe(VILLAGE_NPCS.cedinho.postFacing)
     expect(npcs.talk('cedinho', { x: cedinho.x + 5, y: cedinho.y }, now, [])).toBe('far')
     expect(village(brasilia(22)).talk('cedinho', beside, brasilia(22), [])).toBe('asleep')

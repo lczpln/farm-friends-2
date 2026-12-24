@@ -459,7 +459,8 @@ export const VILLAGE = {
   daniloName: 'Danilo',
   who: {
     patricia: 'Filha da Tia Lurdinha. Vende galinhas, vacas e cabras na banca dela.',
-    lurdinha: 'Vende sementes e ração, compra sua colheita na hora e cuida da peça da semana na feira.',
+    lurdinha:
+      'Mulher do Tio Cedinho e mãe da Patricia. Cura quase tudo com verdura, chá e vitamina. Vende sementes e ração, compra sua colheita na hora e cuida da peça da semana na feira.',
     cida: 'É a ferreira. Melhora suas ferramentas, funde minérios e vende as receitas das máquinas.',
     ana: 'Sua prima, dona do Pancho, da Pantufa e da Pandora. Vende varas e iscas e conta como ganhou seus prêmios de pesca. A cada história, o peixe cresce.',
     cedinho:

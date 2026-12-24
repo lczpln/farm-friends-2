@@ -5,13 +5,16 @@ import {
   INVENTORY,
   brazilClock,
   CARPENTRY_LINES,
+  CROPS,
   DEV_CLOCK_PATH,
   GARDEN_STEPS,
   gateDoorOf,
   isNightHour,
   loadTiledMap,
+  LURDINHA_LINES,
   npcSpawn,
   REPAIRS,
+  stallUnitPrice,
   villageStretchBiome,
   VILLAGE_NPC_IDS,
   VILLAGE_NPCS,
@@ -271,6 +274,12 @@ test("dev: Tio Cedinho's tour walks a new farmer from sowing to the first sale, 
 })
 
 async function openVillageShop(owner: Page, target: string | { u: number; v: number }, action: string) {
+  await tapNpc(owner, target, action)
+  await owner.waitForFunction(() => window.__ff2world!.bagActionOnPage())
+}
+
+/** Walks up to someone (or a spot) and picks an action from their bubbles. */
+async function tapNpc(owner: Page, target: string | { u: number; v: number }, action: string) {
   const spot =
     typeof target === 'string'
       ? await (
@@ -287,7 +296,6 @@ async function openVillageShop(owner: Page, target: string | { u: number; v: num
   const index = (await owner.evaluate(() => window.__ff2world!.bubbleActions())).indexOf(action)
   const bubble = await stillOnPage(owner, () => owner.evaluate((i) => window.__ff2world!.bubblesOnPage()[i]!, index))
   await owner.mouse.click(bubble.x, bubble.y)
-  await owner.waitForFunction(() => window.__ff2world!.bagActionOnPage())
 }
 
 async function pressShopAction(owner: Page) {
@@ -461,6 +469,46 @@ test('dev: Cida upgrades the can, smelts a chosen quantity and takes a hoe order
     await owner.mouse.click(hoe.x, hoe.y)
     await pressShopAction(owner)
     await owner.waitForFunction(() => window.__ff2world!.reis() === 0)
+    expect(errors).toEqual([])
+  } finally {
+    await setClockOffset(owner, NO_OFFSET)
+  }
+})
+
+test('dev: Tia Lurdinha tells her tale when asked and trades in silence', async ({ newFarmer }) => {
+  test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
+  const tag = unique()
+  const owner = await newFarmer(`Couve${tag}`, `Sitio Couve ${tag}`)
+  try {
+    const errors = await openVillageByDay(owner, 'debug&nivel=1&reis=100&bolsa=rabanete:9')
+    const { seedPrice } = CROPS.find((crop) => crop.id === 'rabanete')!
+    const reis = (amount: number) => owner.waitForFunction((expected) => window.__ff2world!.reis() === expected, amount)
+    const speaking = () => owner.evaluate(() => window.__ff2world!.npcLine())
+    await openVillageShop(owner, VILLAGE_NPCS.lurdinha.name, 'stall-sell')
+    expect(await owner.evaluate(() => window.__ff2world!.bagItem(0))).toBe('rabanete')
+    // A sale starts at the whole stack, and its cell empties once the coins have flown: until then the sheet waits.
+    await pressShopAction(owner)
+    const purse = 100 + 9 * stallUnitPrice({ itemId: 'rabanete', quality: 0 })
+    await reis(purse)
+    expect(await speaking()).toBeNull()
+    await owner.waitForFunction(() => window.__ff2world!.bagItem(0) !== 'rabanete')
+    const buying = await settled(owner, (i) => window.__ff2world!.bagTabOnPage(i), 0)
+    await owner.mouse.click(buying.x, buying.y)
+    // The feed comes first on the sheet.
+    await owner.waitForFunction(() => window.__ff2world!.bagItem(1) === 'semente-rabanete')
+    const seed = await settled(owner, (i) => window.__ff2world!.bagCellOnPage(i), 1)
+    await owner.mouse.click(seed.x, seed.y)
+    await pressShopAction(owner)
+    await reis(purse - seedPrice)
+    expect(await speaking()).toBeNull()
+    await owner.keyboard.press('Escape')
+    await owner.waitForFunction(() => window.__ff2world!.bagActionOnPage() === null)
+    await tapNpc(owner, VILLAGE_NPCS.lurdinha.name, 'talk')
+    const spoken = await owner.waitForFunction(() => window.__ff2world!.npcLine())
+    expect(await spoken.jsonValue()).toEqual({
+      npc: 'lurdinha',
+      line: LURDINHA_LINES[0]!.replace('{sobrinho}', 'sobrinha'),
+    })
     expect(errors).toEqual([])
   } finally {
     await setClockOffset(owner, NO_OFFSET)
