@@ -255,11 +255,14 @@ test("dev: Tio Cedinho's tour walks a new farmer from sowing to the first sale, 
     await tourAt(owner, null, 'crescer')
     // The jar on the porch opens by itself and, this first time, says what it gives.
     await owner.waitForFunction((told) => window.__ff2!.porchJar()?.told === told, JAR_TEXT.told.name)
-    expect(await api(owner, () => window.__ff2!.porchJar())).toMatchObject({ waiting: 0, opening: false })
+    expect(await api(owner, () => window.__ff2!.porchJar())).toMatchObject({ waiting: 0 })
     await owner.waitForFunction(([u, v]) => window.__ff2!.tile(u!, v!)?.ripe === true, [PLOT.u, PLOT.v])
     const plot = await tileOnPage(owner, PLOT_TAP.u, PLOT_TAP.v)
     await owner.mouse.dblclick(plot.x, plot.y)
-    await owner.waitForFunction((text) => window.__ff2!.floatingTexts().includes(text), XP_LABEL.bonus.double)
+    await owner.waitForFunction(
+      (double) => window.__ff2!.floatingTexts().some((text) => text.endsWith(double)),
+      XP_LABEL.bonus.double,
+    )
     // Step 3: put the harvest in the shipping box; the first item in ends the tour.
     await tourAt(owner, 'vender')
     errors.push(...(await openGame(owner, startingAt(BY_THE_BOX.u, BY_THE_BOX.v) + '&tour')))

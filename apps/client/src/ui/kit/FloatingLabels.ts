@@ -42,9 +42,9 @@ export class FloatingLabels {
 
   constructor(private readonly scene: Phaser.Scene) {}
 
-  /** The texts on show now (scripted checks). */
+  /** The texts on show now, each with its tag once that is there ("+73 XP x2"; scripted checks). */
   shownTexts(): string[] {
-    return [...this.live].map((label) => label.text.text)
+    return [...this.live].map(({ text, tag }) => (tag.visible ? `${text.text} ${tag.text}` : text.text))
   }
 
   /** A label rises from `at` (its middle) and is cut at the end; a notice may stay up longer. */
@@ -121,11 +121,6 @@ export class FloatingLabels {
   /** A label is still on its way into the HUD (the next one comes in a row with it). */
   get busy(): boolean {
     return this.flights.size > 0
-  }
-
-  /** Labels on show now (scripted checks). */
-  shown(): string[] {
-    return [...this.live].map((label) => (label.hasTag ? `${label.text.text} ${label.tag.text}` : label.text.text))
   }
 
   private show(message: string, at: ScreenPoint, iconId?: string, tag?: { text: string; tint: number }): Label {

@@ -41,7 +41,10 @@ export class JarDust {
 
   /** How long one of `flying` waits before it leaves the next speck: so many share the pool. */
   everyMs(flying: number): number {
-    return Math.max(this.night ? JAR_DUST.everyMs.night : JAR_DUST.everyMs.day, (JAR_DUST.lifeMs * flying) / JAR_DUST.specks)
+    return Math.max(
+      this.night ? JAR_DUST.everyMs.night : JAR_DUST.everyMs.day,
+      (JAR_DUST.lifeMs * flying) / JAR_DUST.specks,
+    )
   }
 
   /** A speck falls from (x, y), over the ground or fixed to the screen. */

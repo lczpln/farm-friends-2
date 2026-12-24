@@ -1369,11 +1369,7 @@ export class FarmScene extends Phaser.Scene {
         space: this.space,
         outdoors: () => this.currentArea === MAP_ID.farm,
         quiet: () =>
-          this.mapIn &&
-          !this.screenHeld &&
-          !this.playBlocked &&
-          !this.mailbox?.isOpen &&
-          !this.fishing?.ownsTap,
+          this.mapIn && !this.screenHeld && !this.playBlocked && !this.mailbox?.isOpen && !this.fishing?.ownsTap,
       },
     })
   }

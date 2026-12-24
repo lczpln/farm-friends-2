@@ -53,7 +53,13 @@ export class LabelFlight {
       this.motion.pop = -1
       scene.time.delayedCall(timing.tagPopsMs, () => this.popTag())
     }
-    scene.tweens.add({ targets: this.motion, rise: 1, duration: riseMs, ease: 'Quad.easeOut', onUpdate: () => this.draw() })
+    scene.tweens.add({
+      targets: this.motion,
+      rise: 1,
+      duration: riseMs,
+      ease: 'Quad.easeOut',
+      onUpdate: () => this.draw(),
+    })
     this.leaving = scene.time.delayedCall(this.readyMs + timing.holdMs, () => this.leave())
     this.draw()
   }
@@ -100,7 +106,13 @@ export class LabelFlight {
   private popTag(): void {
     this.on.tag?.()
     this.motion.pop = 0
-    this.scene.tweens.add({ targets: this.motion, pop: 1, duration: LABEL_FLIGHT.popMs, ease: 'Quad.easeOut', onUpdate: () => this.draw() })
+    this.scene.tweens.add({
+      targets: this.motion,
+      pop: 1,
+      duration: LABEL_FLIGHT.popMs,
+      ease: 'Quad.easeOut',
+      onUpdate: () => this.draw(),
+    })
     this.draw()
   }
 

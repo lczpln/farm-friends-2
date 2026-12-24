@@ -15,16 +15,7 @@ import {
 } from '@ff2/shared'
 import type { CountTiming } from './kit/feel'
 import Phaser from 'phaser'
-import {
-  CLOCK,
-  ENERGY_BAR,
-  HUD_ARRIVED,
-  HUD_BOTTOM,
-  HUD_MARGIN,
-  MENU,
-  WEATHER_PANEL,
-  XP_RING,
-} from '../constants/hud'
+import { CLOCK, ENERGY_BAR, HUD_ARRIVED, HUD_BOTTOM, HUD_MARGIN, MENU, WEATHER_PANEL, XP_RING } from '../constants/hud'
 import { playJarSounds } from '../jar/playJarSounds'
 import { FriendBook } from '../state/FriendBook'
 import type { PlayerStore } from '../state/PlayerStore'

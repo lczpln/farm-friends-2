@@ -207,7 +207,8 @@ function startAsPlayer(doc: PlayerDoc, as: NonNullable<JoinFarmRequest['startAs'
   if (!Object.entries(repairs ?? {}).every(([id, at]) => isRepairLevel(id, at))) return false
   if (level !== undefined && !(Number.isInteger(level) && level >= 1)) return false
   if (reis !== undefined && !(Number.isInteger(reis) && reis >= 0)) return false
-  if (jarHours !== undefined && !(Number.isInteger(jarHours) && jarHours >= 0 && jarHours <= JAR_MAX_HOURS)) return false
+  if (jarHours !== undefined && !(Number.isInteger(jarHours) && jarHours >= 0 && jarHours <= JAR_MAX_HOURS))
+    return false
   if (letter !== undefined && !isUnlockId(letter)) return false
   const asked = Object.entries(tiers ?? {})
   const isTier = (tool: string, tier: unknown) => {
