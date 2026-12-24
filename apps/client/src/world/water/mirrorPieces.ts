@@ -17,6 +17,8 @@ export interface StandingPiece {
   flipX: boolean
   /** The drawing's row where each of its columns meets the ground. */
   footAt: (column: number) => number
+  /** How far under that line its mirror starts: twice the bank's height, nothing for what stands in the water. */
+  dropPx: number
   /** World y of its foot: the nearest to the viewer covers the mirrors behind. */
   footY: number
 }
@@ -57,12 +59,12 @@ export function mirrorPieces(map: WaterMap, pieces: readonly StandingPiece[], ar
   for (let y = from.y; y < to.y; y++) for (let x = from.x; x < to.x; x++) map.data[byteAt(x, y)] = 0
 
   for (const piece of [...pieces].sort((a, b) => a.footY - b.footY)) {
-    const { drawing, left, top, flipX, footAt } = piece
+    const { drawing, left, top, flipX, footAt, dropPx } = piece
     const { width, height, kinds } = drawing
     for (let column = Math.max(0, from.x - left); column < Math.min(width, to.x - left); column++) {
       const foot = Math.round(footAt(column))
       const drawn = flipX ? width - 1 - column : column
-      const waterline = top + foot + WATER_MIRROR.bankDropPx * 2
+      const waterline = top + foot + dropPx
       for (let row = Math.min(height, foot) - 1; row >= 0; row--) {
         const kind = kinds[row * width + drawn]!
         const y = waterline + foot - 1 - row

@@ -2,7 +2,7 @@ import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../../constants/assets'
 import { DEPTH } from '../../constants/depth'
 import { PIECE_LOOPS } from '../../constants/motion'
-import { MIRROR_FOOT_LINE, MIRRORED_FLAT_PIECES } from '../../constants/water'
+import { MIRROR_FOOT_LINE, MIRRORED_FLAT_PIECES, WATER_MIRROR } from '../../constants/water'
 import { pieceNameOf } from '../pieceName'
 import { overlaps } from '../viewWindow'
 import {
@@ -15,7 +15,7 @@ import {
   type StandingPiece,
 } from './mirrorPieces'
 import { createPixelReader, DRAWN_ALPHA } from './tilePixels'
-import type { WaterMap } from './waterMap'
+import { isWaterAt, type WaterMap } from './waterMap'
 
 type Point = readonly [x: number, y: number]
 /** Where a piece touches the ground: the corners round its foot, from the back clockwise (px). */
@@ -76,9 +76,15 @@ export class StandingMirror {
       drawing: this.drawingOf(frame),
       flipX: image.flipX,
       footAt: footLineOf(footprintOf(image), pieceNameOf(image), pivotX, pivotY),
+      dropPx: this.standsInWater(image) ? 0 : WATER_MIRROR.bankDropPx * 2,
       footY: image.y,
     }
     return { look, piece, area: mirrorAreaOf(piece) }
+  }
+
+  /** Reeds grow in the water itself; a bridge's foot line already says where it meets it. */
+  private standsInWater(image: Phaser.GameObjects.Image): boolean {
+    return !MIRROR_FOOT_LINE[pieceNameOf(image)] && isWaterAt(this.water, image.x, image.y)
   }
 
   private drawingOf(frame: Phaser.Textures.Frame): MirrorDrawing {

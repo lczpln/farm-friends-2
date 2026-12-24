@@ -4,6 +4,7 @@ import { mirrorAreaOf, mirrorPieces, type StandingPiece } from './mirrorPieces'
 import { MIRRORED, MIRRORED_STEP, TILE_PX, WATER_MAP, waterMapOf, type WaterMap } from './waterMap'
 
 const SIDE = 40
+const BANK_DROP = WATER_MIRROR.bankDropPx * 2
 const newWater = (): WaterMap => waterMapOf(0, 0, SIDE, SIDE, new Uint8Array(SIDE * SIDE).fill(TILE_PX.water))
 const everywhere = { x: 0, y: 0, width: SIDE, height: SIDE }
 const kindAt = (map: WaterMap, x: number, y: number) =>
@@ -18,11 +19,12 @@ const piece = (over: Partial<StandingPiece> = {}): StandingPiece => ({
   top: 8,
   flipX: false,
   footAt: () => 2,
+  dropPx: BANK_DROP,
   footY: 10,
   ...over,
 })
 /** The first row of a mirror under a foot at y 10. */
-const FIRST = 10 + WATER_MIRROR.bankDropPx * 2
+const FIRST = 10 + BANK_DROP
 
 describe('mirrorPieces', () => {
   it('turns a piece over at its foot: what touches the ground comes first', () => {
@@ -44,6 +46,12 @@ describe('mirrorPieces', () => {
     expect(kindAt(map, 10, FIRST)).toBe(wood)
     // Its foot is a row higher, so its own bottom row lies under the ground and the empty one above it is mirrored.
     expect(kindAt(map, 11, FIRST - 1)).toBe(nothing)
+  })
+
+  it('starts right at the foot of what stands in the water, as a reed does', () => {
+    const map = newWater()
+    mirrorPieces(map, [piece({ dropPx: 0 })], everywhere)
+    expect([kindAt(map, 10, 10), kindAt(map, 10, 11)]).toEqual([wood, leaves])
   })
 
   it('lets the nearest piece cover the ones behind', () => {
