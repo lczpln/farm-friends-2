@@ -11,6 +11,9 @@ import { addScreenText } from '../paperSlice'
 /** The names and the XP bar, then the reputation bar. */
 export const PLAYER_CARD_HEIGHT = MENU.card.height + MENU.card.reputationGap + REPUTATION_BAR.height
 
+/** Where the reputation bar starts, from the card's top. */
+export const CARD_REPUTATION_TOP = MENU.card.height + MENU.card.reputationGap
+
 /** What the card shows, read each time the menu opens. */
 export interface PlayerCardInfo {
   name: string
@@ -41,6 +44,7 @@ export class PlayerCard {
   constructor(
     scene: Phaser.Scene,
     private readonly width: number,
+    onReputation: () => void,
   ) {
     const depth = UI_DEPTH + MENU_LAYER.content
     // The button face filled with ink: its outline and fill become one dark letter, the paper's title.
@@ -57,13 +61,17 @@ export class PlayerCard {
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + MENU_LAYER.slot)
-    this.reputation = new ReputationBar(scene)
+    this.reputation = new ReputationBar(scene).onTap(onReputation)
     this.xpFill = scene.add
       .graphics()
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + MENU_LAYER.fill)
     // Ink without an outline, calm over the bar (critique final note).
     this.xpNumber = addScreenText(scene, LABEL_FONT_KEY).setDepth(depth)
+  }
+
+  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
+    return this.reputation.owns(gameObject)
   }
 
   show(info: PlayerCardInfo): void {
