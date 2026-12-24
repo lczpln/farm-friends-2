@@ -4,7 +4,16 @@ import type { FarmInfo, WorldPoint } from '../player/PlayerDoc'
 import { placeFarm } from './farmPlacement'
 import { relocateOldFarms } from './farmRelocation'
 import { FARM_MIN_GAP_KM, VILLAGE_CELL, WORLD_COLS, WORLD_ROWS, WORLD_VERSION } from './worldConstants'
-import { VILLAGE_POINT, WORLD_CELLS, blockCells, cellAt, cellAtIndex, hillCells, isInBlock } from './worldMap'
+import {
+  RIVER_POINT,
+  VILLAGE_POINT,
+  WORLD_CELLS,
+  blockCells,
+  cellAt,
+  cellAtIndex,
+  hillCells,
+  isInBlock,
+} from './worldMap'
 
 /** The owner's drawn world, cell for cell, as #299 pins it. */
 const SNAPSHOT = [
@@ -75,6 +84,10 @@ describe('world map', () => {
   it('puts the village point in the centre of cell (14, 9), inside the village', () => {
     expect(cellAt(VILLAGE_POINT)).toMatchObject({ ...VILLAGE_CELL, place: 'village' })
     expect(VILLAGE_POINT).toEqual({ x: 72.5, y: 47.5 })
+  })
+
+  it('puts the Rio da estrada on the stream, where its sky is read', () => {
+    expect(cellAt(RIVER_POINT)?.place).toBe('stream')
   })
 
   it('reads a point in km and nothing off the grid', () => {
