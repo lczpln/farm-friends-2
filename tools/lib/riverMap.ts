@@ -61,12 +61,33 @@ const FAR_BANK: readonly Placed[] = [
   ['arbusto', 11.4, 4],
 ]
 const TUFT_FRAMES = ['tufo_g', 'tufo_m', 'tufo_p', 'tufo_capim', 'tufo_flor', 'florzinhas_m'] as const
-const STONE_FRAMES = ['pedrinhas_dupla', 'pedrinhas_cinco', 'pedrinhas_trio', 'pedrinhas_m'] as const
+const STONE_FRAMES = [
+  'pedra-chata_laje',
+  'pedrinhas_cinco',
+  'pedra-chata_dupla',
+  'pedrinhas_trio',
+  'pedra-chata_trio',
+] as const
+const REED_FRAMES = ['junco_moita', 'junco_alto', 'junco_baixo', 'junco_alto'] as const
+/** Reeds grow in beds: in blocks of this many cells a side, one block in this many has them. */
+const REED_BED_CELLS = 4
+const REED_BEDS_ONE_IN = 2
+/** In a bed, one bank cell in this many stays bare, so its line is broken. */
+const REED_GAPS_ONE_IN = 4
+/** Reeds stand this far toward the water: their foot is in it, past the drawn bank line. */
+const REED_REACH_TILES = 0.6
+/** Reeds stand closer to each other than other dressing. */
+const REED_CLEARANCE_TILES = 0.75
+/** No reeds here: the near bank before the path and the bench is where people cast. */
+const CASTING_BANK: CellRect = { u0: 8, v0: RIVER_CENTRE_V, u1: 14, v1: 13 }
 /** One bank cell in this many gets a stone half in the water, one in this many a tuft. */
 const BANK_STONES_ONE_IN = 4
 const BANK_TUFTS_ONE_IN = 3
 /** A stone sits this far toward the water so it lies on the drawn bank line. */
 const BANK_STONE_REACH_TILES = 0.25
+/** The flat stones are wide: this near the water they lie on the grass at its edge, never on top of the water. */
+const FLAT_STONE_REACH_TILES = 0
+const isFlatStone = (frame: string) => frame.startsWith('pedra-chata')
 /** A tuft stands this far back from the water, on the drawn grass. */
 const BANK_TUFT_BACK_TILES = 0.3
 /** The lawn's tufts grow in clumps with bare grass between: one cell in this many starts one. */
@@ -150,11 +171,11 @@ function lawnClumps(water: ReadonlySet<string>, pieces: readonly Placed[]): Plac
   return tufts
 }
 
-/** Stones and tufts on the grass cells along both banks, then clumps on the lawn, all picked by a fixed hash. */
+/** Reed beds, stones and tufts along both banks, then clumps on the lawn, all picked by a fixed hash. */
 function dressing(water: ReadonlySet<string>, pieces: readonly Placed[]): Placed[] {
   const decor: Placed[] = []
-  const clear = (u: number, v: number) =>
-    [...pieces, ...decor].every(([, pu, pv]) => Math.hypot(pu - u, pv - v) >= PIECE_CLEARANCE_TILES)
+  const clear = (u: number, v: number, clearance: number = PIECE_CLEARANCE_TILES) =>
+    [...pieces, ...decor].every(([, pu, pv]) => Math.hypot(pu - u, pv - v) >= clearance)
   const sides = [
     [1, 0],
     [-1, 0],
@@ -167,13 +188,23 @@ function dressing(water: ReadonlySet<string>, pieces: readonly Placed[]): Placed
       const noise = cellNoise(u, v)
       const waterSides = sides.filter(([du, dv]) => water.has(`${u + du},${v + dv}`))
       const toWater = waterSides[0]
-      let at: Placed | undefined
-      if (toWater && noise % BANK_STONES_ONE_IN === 1)
-        at = [
-          STONE_FRAMES[noise % STONE_FRAMES.length]!,
-          u + 0.5 + toWater[0] * BANK_STONE_REACH_TILES,
-          v + 0.5 + toWater[1] * BANK_STONE_REACH_TILES,
+      const inReedBed =
+        cellNoise(Math.floor(u / REED_BED_CELLS), Math.floor(v / REED_BED_CELLS)) % REED_BEDS_ONE_IN === 0
+      if (toWater && inReedBed && noise % REED_GAPS_ONE_IN !== 0 && !inAny([CASTING_BANK], u, v)) {
+        const reed: Placed = [
+          REED_FRAMES[Math.floor(noise / REED_GAPS_ONE_IN) % REED_FRAMES.length]!,
+          u + 0.5 + toWater[0] * REED_REACH_TILES,
+          v + 0.5 + toWater[1] * REED_REACH_TILES,
         ]
+        if (clear(reed[1], reed[2], REED_CLEARANCE_TILES)) decor.push(reed)
+        continue
+      }
+      let at: Placed | undefined
+      if (toWater && noise % BANK_STONES_ONE_IN === 1) {
+        const stone = STONE_FRAMES[Math.floor(noise / BANK_STONES_ONE_IN) % STONE_FRAMES.length]!
+        const reach = isFlatStone(stone) ? FLAT_STONE_REACH_TILES : BANK_STONE_REACH_TILES
+        at = [stone, u + 0.5 + toWater[0] * reach, v + 0.5 + toWater[1] * reach]
+      }
       // In a bend, water on two sides of the cell, most of it is drawn as water.
       else if (toWater && waterSides.length === 1 && noise % BANK_TUFTS_ONE_IN === 0)
         at = [
