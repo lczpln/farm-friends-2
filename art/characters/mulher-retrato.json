@@ -580,7 +580,9 @@
    "colors": {
     "pele": "@pele-escura",
     "pele-braco": "@pele-escura",
-    "cabeca": "@pele-escura"
+    "cabeca": "@pele-escura",
+    "bochecha-e": "@madeira-escura",
+    "bochecha-d": "@madeira-escura"
    }
   },
   "clara": {
@@ -594,7 +596,9 @@
    "colors": {
     "pele": "@pele-retinta",
     "pele-braco": "@pele-retinta",
-    "cabeca": "@pele-retinta"
+    "cabeca": "@pele-retinta",
+    "bochecha-e": "@madeira-escura",
+    "bochecha-d": "@madeira-escura"
    }
   }
  },
