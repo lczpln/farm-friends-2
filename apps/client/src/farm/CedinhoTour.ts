@@ -60,21 +60,26 @@ export interface CedinhoTourParts {
 /**
  * Tio Cedinho's first-day tour on the owner's farm (#137): his speech box with the step's line and a Pular button,
  * a hand pointing at where to do it and, on a cell, a breathing ring around that cell. The doc's tour step (moved on
- * by the server's rules) says what to show; the box stays until the player does the step, then the next opens a
- * moment after the action lands.
+ * by the server's rules) says what to show. A tap closes the line once read (#657); the button and the hand stay until
+ * the player does the step, then the next opens a moment after the action lands.
  */
 export class CedinhoTour {
+  /** The step's line, until the player taps it closed. */
   private box: DialogBox | undefined
+  /** The last box shown, kept after it closes: the tap that closed it still reaches the farm after the box. */
+  private lastBox: DialogBox | undefined
+  /** On show for the whole step, also after its line is closed. */
   private skipButton: PaperButton | undefined
   private readonly hand: PointingHand
   private readonly ring: Phaser.GameObjects.Image
-  /** The step whose box is on show (or about to open); undefined while nothing is shown. */
+  /** The step on show (or about to open); undefined while nothing is shown. */
   private shownStep: TourStep | undefined
   private opening: Phaser.Time.TimerEvent | undefined
   private started = false
   private hidden = false
-  /** The box's bottom edge as last placed. */
+  /** The bottom edge of the box and its button, and the box's right edge, as last placed. */
   private boxBottom = 0
+  private boxRight = 0
   /** Where the hand points now (world px), and whether that is a cell (the farmer may stand on it). */
   private readonly spot = vec2()
   private spotIsCell = false
@@ -110,7 +115,7 @@ export class CedinhoTour {
 
   /** The step on show, for scripted checks; undefined while nothing is. */
   get step(): TourStep | undefined {
-    return this.box ? this.shownStep : undefined
+    return this.skipButton ? this.shownStep : undefined
   }
 
   get handVisible(): boolean {
@@ -119,12 +124,12 @@ export class CedinhoTour {
 
   /** The Pular button's middle on the screen while it shows. */
   skipCentre(): WorldPoint | undefined {
-    return this.box && !this.hidden ? this.skipPosition() : undefined
+    return this.skipButton && !this.hidden ? this.skipPosition() : undefined
   }
 
   /** Whether a tapped object belongs to the tour (its box or its button): the farm leaves that tap alone. */
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return (this.box?.owns(gameObject) ?? false) || (this.skipButton?.owns(gameObject) ?? false)
+    return (this.lastBox?.owns(gameObject) ?? false) || (this.skipButton?.owns(gameObject) ?? false)
   }
 
   /** Once the farm is on screen (the loading is over): the step the player is at opens. */
@@ -135,12 +140,12 @@ export class CedinhoTour {
 
   /** Every frame: steps aside while something else holds the screen, keeps clear of the HUD row and the farmer. */
   update(): void {
-    if (!this.box) return
+    if (!this.skipButton) return
     const hidden = this.parts.quiet()
     if (hidden !== this.hidden) {
       this.hidden = hidden
-      this.box.container.setVisible(!hidden)
-      this.skipButton?.setVisible(!hidden)
+      this.box?.container.setVisible(!hidden)
+      this.skipButton.setVisible(!hidden)
       if (hidden) this.hidePointer()
       else this.refresh()
     }
@@ -151,7 +156,7 @@ export class CedinhoTour {
 
   /** The doc changed or time passed: the hand follows its target (a new cell, the well once the can is empty). */
   refresh(now: EpochMs = this.parts.store.now()): void {
-    if (!this.box || this.hidden || this.shownStep === undefined) return
+    if (!this.skipButton || this.hidden || this.shownStep === undefined) return
     const { store, fieldOrigin, isTilled } = this.parts
     const target = tourTarget(this.shownStep, store.doc, gardenOrigin(store.doc.layout, fieldOrigin), now, isTilled)
     if (!target || !this.aimAt(target)) {
@@ -179,15 +184,10 @@ export class CedinhoTour {
     this.shownStep = step
     this.boxBottom = this.parts.hudBottomRowTop() - TOUR_FEEL.boxOverHud
     const box = openSpeechBox(scene, VILLAGE_NPCS.cedinho.name, VILLAGE_NPC_VOICE.cedinho, play, this.boxBottom, true)
-    // The line stays until the step is done: the last tap only finishes the typing.
     box.showSpeaker('cedinho')
-    box.holdLastPage()
-    box.say([line], () => {})
-    // A line longer than the box turns its pages by itself and rests on the last, which names the action.
-    box.whileSpeaking((speaking) => {
-      if (!speaking && box.hasNextPage) scene.time.delayedCall(TOUR_FEEL.pageHoldMs, () => this.turnPage(box))
-    })
+    box.say([line], () => this.closeLine())
     this.box = box
+    this.lastBox = box
     this.skipButton = new PaperButton(scene, TOUR_SKIP_LABEL, SKIP_DEPTH, () => this.parts.skip())
     this.placeBox(this.boxBottom)
     this.hidden = false
@@ -195,23 +195,26 @@ export class CedinhoTour {
     this.refresh()
   }
 
-  private turnPage(box: DialogBox): void {
-    if (this.box === box && box.hasNextPage) box.advance()
+  private closeLine(): void {
+    this.box?.container.destroy()
+    this.box = undefined
   }
 
   private placeBox(bottom: number): void {
     this.boxBottom = bottom
-    this.box?.setBottom(bottom - (this.skipButton?.height ?? 0) + TOUR_FEEL.skipOverlap)
+    if (this.box) {
+      this.box.setBottom(bottom - (this.skipButton?.height ?? 0) + TOUR_FEEL.skipOverlap)
+      this.boxRight = this.box.bounds().right
+    }
     const { x, y } = this.skipPosition()
     this.skipButton?.setCentre(x, y)
   }
 
-  /** Hang below the text, above the HUD row. */
+  /** Hang below the text, above the HUD row; it keeps that place once the text is closed. */
   private skipPosition(): WorldPoint {
-    const bounds = this.box!.bounds()
     const halfWidth = (this.skipButton?.width ?? 0) / 2
     return {
-      x: Math.round(bounds.right - TOUR_FEEL.skipInset - halfWidth),
+      x: Math.round(this.boxRight - TOUR_FEEL.skipInset - halfWidth),
       y: Math.round(this.boxBottom - (this.skipButton?.height ?? 0) / 2),
     }
   }
@@ -249,8 +252,7 @@ export class CedinhoTour {
   private close(): void {
     this.opening?.remove()
     this.opening = undefined
-    this.box?.container.destroy()
-    this.box = undefined
+    this.closeLine()
     this.skipButton?.destroy()
     this.skipButton = undefined
     this.shownStep = undefined

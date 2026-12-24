@@ -24,6 +24,9 @@ export const NPC_TALK_DEPTH_OVER_UI = 40
 /** The village speech box stands this far over the Bolsa's button, leaving it free (critic, #194). */
 export const NPC_TALK_OVER_BAG = atDensity(4)
 
+/** What an NPC answers when they walked off before the farmer reached them (#657). */
+export const NPC_TOO_FAR_LINE = 'Chega mais perto, sô!'
+
 /**
  * The paper tag over a villager's head (critic 2026-12-11: a chip of big text read as a debug label): small capitals
  * on paper, shown only near the farmer or while they talk, fading in and out, and never under the HUD.

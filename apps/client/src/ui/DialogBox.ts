@@ -39,7 +39,6 @@ export class DialogBox {
   private speaking = false
   private onSpeaking: (speaking: boolean) => void = () => {}
   private readonly voice: DialogVoice | undefined
-  private holdsLastPage = false
   private portrait?: ReturnType<typeof addSpeechPortrait>
   private speakerId?: SpeakerId
 
@@ -160,16 +159,6 @@ export class DialogBox {
     this.onSpeaking = listener
   }
 
-  /** The last page stays until the caller closes the box: it shows no mark to tap on. */
-  holdLastPage(): void {
-    this.holdsLastPage = true
-  }
-
-  /** Whether a page follows the one on show (a long line runs over several). */
-  get hasNextPage(): boolean {
-    return this.lineIndex + 1 < this.lines.length
-  }
-
   /** Finishes the typing, or goes to the next line. */
   advance(): void {
     if (!this.lineFinished()) {
@@ -216,7 +205,6 @@ export class DialogBox {
       this.onSpeaking(speaking)
     }
     const blinkOn = Math.floor(this.scene.time.now / TIMING.promptBlinkMs) % 2 === 0
-    const tappable = this.hasNextPage || !this.holdsLastPage
-    this.mark.setVisible(shown === line.length && blinkOn && tappable)
+    this.mark.setVisible(shown === line.length && blinkOn)
   }
 }

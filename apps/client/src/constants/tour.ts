@@ -1,5 +1,4 @@
 import { atDensity, type TourStep } from '@ff2/shared'
-import { FEEL } from './ui'
 
 /**
  * Tio Cedinho's first-day tour (#137): what he says at each step (pt-BR, his Minas speech) and how the pointing hand
@@ -39,8 +38,6 @@ export const TOUR_FEEL = {
   /** The Pular button sits this far in from the speech box's right edge, hanging below its bottom edge. */
   skipInset: atDensity(8),
   skipOverlap: atDensity(3),
-  /** A page of a long line stays as long as a notice once typed, then the next page types out (the last one stays). */
-  pageHoldMs: FEEL.toastMs,
   /** The box's bottom stands this far above the HUD's bottom row (the Bolsa, the tool chip). */
   boxOverHud: atDensity(4),
 } as const

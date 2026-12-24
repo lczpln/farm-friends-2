@@ -8,10 +8,14 @@ import { openSpeechBox } from '../ui/speechBox'
 import { addSpeechPortrait, speechHead } from '../ui/speechPortrait'
 import { npcLine } from '../village/npcLine'
 
-/** The player advances the introduction. The game advances the cues once the line is cast. */
+/**
+ * Ana's lesson: the player taps each line closed (#657). Once the line is cast the game brings the next cue, whether
+ * the last one was closed or not.
+ */
 export class FishingLesson {
   private box?: DialogBox
   private disc?: Phaser.GameObjects.Image
+  /** The cue last shown: closed by a tap, it does not come back. */
   private step?: keyof typeof LESSON
   private readonly portrait: Promise<string | undefined>
 
@@ -68,13 +72,12 @@ export class FishingLesson {
       true,
     )
     this.box = box
-    if (!onDone) box.holdLastPage()
     box.say(
       lines.map((line) => npcLine(line, this.body)),
       () => {
-        if (!onDone || this.box !== box) return
-        this.close()
-        onDone()
+        if (this.box !== box) return
+        this.closeLine()
+        onDone?.()
       },
     )
     void this.portrait.then((key) => {
@@ -87,9 +90,13 @@ export class FishingLesson {
   }
 
   close(): void {
+    this.closeLine()
+    this.step = undefined
+  }
+
+  private closeLine(): void {
     this.box?.container.destroy()
     this.box = undefined
     this.disc = undefined
-    this.step = undefined
   }
 }
