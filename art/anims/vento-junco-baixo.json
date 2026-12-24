@@ -1,0 +1,49 @@
+{
+ "id": "vento-junco-baixo",
+ "label": "Vento: junco Baixo",
+ "of": "junco@Baixo",
+ "frames": 4,
+ "fps": 4,
+ "durations": [
+  700,
+  450,
+  700,
+  450
+ ],
+ "animate": [
+  {
+   "op": "move",
+   "region": [
+    0,
+    0,
+    26,
+    7
+   ],
+   "x": {
+    "steps": [
+     0,
+     1,
+     2,
+     1
+    ]
+   }
+  },
+  {
+   "op": "move",
+   "region": [
+    0,
+    7,
+    26,
+    14
+   ],
+   "x": {
+    "steps": [
+     0,
+     0,
+     1,
+     0
+    ]
+   }
+  }
+ ]
+}

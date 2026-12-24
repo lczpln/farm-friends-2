@@ -83,19 +83,16 @@ export const REPAIR_UNLOCK_WORDS: Readonly<Record<RepairUnlock, string>> = {
   [REPAIR_UNLOCK.bicaAll]: 'rega a horta toda',
 }
 
-/**
- * Each repair's icon on its row and on its piece's bubble (Lucas 2026-12-18: the four "Em breve" ones drawn for #273;
- * the others are the letters' unlock icons until #278's art; the doghouse wears the house until its own).
- */
+/** Each repair's icon on its row and on its piece's bubble. Its upgrades keep it; the unlock letters have their own. */
 export const REPAIR_ICON: Readonly<Record<RepairId, string>> = {
-  casinha: 'casa',
-  ponte: 'desbloqueio-ponte',
+  casinha: 'reparo-casinha',
+  ponte: 'reparo-ponte',
   monjolo: 'monjolo',
   forno: 'forno',
-  estufa: 'desbloqueio-estufa',
+  estufa: 'reparo-estufa',
   engenho: 'engenho',
   viveiro: 'viveiro',
-  bica: 'desbloqueio-bica',
+  bica: 'reparo-bica',
   estacao: 'barometro',
 }
 
