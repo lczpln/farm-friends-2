@@ -58,6 +58,8 @@ export interface FarmTheftsParts {
   stop: () => void
   blocked: () => boolean
   doghouse: Phaser.GameObjects.Image | undefined
+  /** The ground under the doghouse while the owner carries it. */
+  doghouseGround: () => Vec2 | undefined
   scene: Phaser.Scene
   room: Room
   /** This screen is the owner's: they may catch thieves. */
@@ -101,7 +103,7 @@ export class FarmThefts {
   private readonly dog?: GuardDog
   constructor(private readonly parts: FarmTheftsParts) {
     this.chase = new TheftChase(parts)
-    if (parts.doghouse) this.dog = new GuardDog(parts.scene, parts.doghouse, parts.audio)
+    if (parts.doghouse) this.dog = new GuardDog(parts.scene, parts.doghouse, parts.audio, parts.doghouseGround)
     const unsubscribe = onRoomMessage<TheftNotice>(parts.room, FARM_MSG.theft, (notice) => this.heard(notice))
     // During a disconnect this seat can miss the final stopped/done notice.
     const clear = () => {

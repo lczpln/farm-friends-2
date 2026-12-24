@@ -6,6 +6,7 @@ import {
   hasWeatherStationSite,
   repairFrame,
   repairOfFrame,
+  REPAIRS,
   type GameMap,
   type MapPiece,
   type RepairId,
@@ -99,6 +100,12 @@ export class RepairPieces {
 
   workingOn(repair: RepairId): boolean {
     return this.parts.view().working === repair
+  }
+
+  /** Whether the piece on screen is the mended one: only then may it be moved, never during the work's last show. */
+  looksMended(repair: RepairId): boolean {
+    const image = this.imageOf(repair)
+    return !!image && pieceNameOf(image) === repairFrame(repair, REPAIRS[repair].length)
   }
 
   /** The piece's bubble: its own icon and its name under it. */

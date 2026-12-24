@@ -1,5 +1,5 @@
 import type { VoiceShown } from '../voice/SceneVoice'
-import { INTERIOR_MAP, energyPerMinute, energyAt, tileKey, tileToWorld, vec2 } from '@ff2/shared'
+import { INTERIOR_MAP, energyPerMinute, energyAt, tileKey, tileToWorld, vec2, worldToTile } from '@ff2/shared'
 import Phaser from 'phaser'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
@@ -99,7 +99,8 @@ export interface DebugApi {
   bagFooter(): { name: string; receipt: string; amount: number | null } | null
   /** Whether the farm currently shows an image with this atlas frame. */
   hasFrame(frame: string): boolean
-  hasGuardDog(): boolean
+  /** The ground point (tiles) the guard dog sits at, null while there is none. */
+  guardDogTile(): { x: number; y: number } | null
   /** The notice shown under the top bar, or null. */
   noticeText(): string | null
   /** The floating labels on show ("-2", "+4 XP"). */
@@ -302,11 +303,13 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     },
     bagTab: () => scene.debugView.bagPanel.shownTab,
     bagGone: () => scene.debugView.bagPanel.isGone,
-    hasGuardDog: () =>
-      scene.children.list.some(
-        (child) =>
+    guardDogTile: () => {
+      const dog = scene.children.list.find(
+        (child): child is Phaser.GameObjects.Sprite =>
           child instanceof Phaser.GameObjects.Sprite && child.visible && child.texture.key === 'personagem_cachorro',
-      ),
+      )
+      return dog ? worldToTile(dog.x, dog.y, vec2()) : null
+    },
     hasFrame: (frame) =>
       scene.children.list.some(
         (child) => child instanceof Phaser.GameObjects.Image && child.visible && child.frame.name === frame,

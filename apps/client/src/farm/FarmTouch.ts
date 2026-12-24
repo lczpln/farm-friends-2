@@ -587,7 +587,7 @@ export class FarmTouch {
    * offer actions that fit).
    */
   private shownTarget(tapped: Interactable, cell: Cell): Interactable {
-    const target = this.bridgeTarget(tapped)
+    const target = this.settledTarget(this.bridgeTarget(tapped))
     if (this.parts.repairs()?.site?.buildCaption(target.pieceId)) return { ...target, actions: [ACTION.repairInfo] }
     const repair = RepairPieces.repairOfTarget(target.target)
     // A fully mended piece says nothing more: no tag, no bubble (#644, the doghouse with its dog).
@@ -611,6 +611,13 @@ export class FarmTouch {
       }
     if (target.target === MAILBOX_TARGET) return this.mailboxTarget(target)
     return target.target === `zone:${ZONE_KIND.plot}` ? this.plotTarget(target, cell.u, cell.v) : target
+  }
+
+  /** A repair piece stays put until it is mended (the doghouse then moves with its dog). */
+  private settledTarget(target: Interactable): Interactable {
+    const repair = RepairPieces.repairOfTarget(target.target)
+    if (!repair || this.parts.repairs()?.looksMended(repair)) return target
+    return { ...target, actions: target.actions.filter((action) => action !== ACTION.move) }
   }
 
   /** How much higher a repair piece's bubbles open: clear of its scaffold, or of the bica's channel and the bridge. */
