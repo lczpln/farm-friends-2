@@ -417,6 +417,8 @@ it was drawn by the same artist as that house.
   match the export), bands it in eighths and caps it. At the painted light a piece is its painted picture; black
   normals (glass, `@janela`) stay unlit. Foliage (a colour leading with green, `FOLIAGE`) takes only the sun's value,
   not its warm tint, and caps at 1.05, so leaves never turn pink or cream (critic). Copies of a piece that must stay flat (the tap rim) call `setLighting(false)`.
+  A shader that reads `gl_FragCoord` gets the sharp canvas's own px (`view/hiDpiCanvas`), Phaser's lights and `uResolution` are art px:
+  scale it by `artPxPerPixel` (the lamps slid over the walls with the camera from #642 until 2026-12-24).
 - Loop feedback (audit 01 P1): every answer to a touch starts at `aboveTouch` (`ui/kit/touchPoint.ts`); plot work
   shows its energy as a rising "-2" (`FloatingLabels`); a harvest's stars, XP (flies into the Nível) and a new Nível
   show on the server's answer, never from the prediction. A new Nível is a show (`ui/levelUp/LevelUpCelebration`, Lucas

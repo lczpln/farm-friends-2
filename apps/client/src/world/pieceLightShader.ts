@@ -18,6 +18,7 @@ const LIGHTING_TAG = 'LIGHTING'
 const UNIFORM = {
   sunDirection: 'uPieceSunDirection',
   sunLight: 'uPieceSunLight',
+  artPxPerPixel: 'uArtPxPerPixel',
 } as const
 
 const glslFloat = (value: number): string => (Number.isInteger(value) ? value.toFixed(1) : String(value))
@@ -35,6 +36,7 @@ const glslVec3 = ({ x, y, z }: { x: number; y: number; z: number }): string =>
 const PIECE_LIGHTING_GLSL = `
 uniform vec3 ${UNIFORM.sunDirection};
 uniform vec3 ${UNIFORM.sunLight};
+uniform float ${UNIFORM.artPxPerPixel};
 
 // Phaser's getLighting without its cone and self-shadow, stopping at the last lamp in view: by day there is none,
 // and a fixed loop over every light slot per pixel is what costs on software GL (CI, low phones).
@@ -42,11 +44,13 @@ vec3 lampLighting (vec3 normal)
 {
     vec3 sum = uAmbientLightColor;
     vec2 res = vec2(min(uResolution.x, uResolution.y)) * uCamera.w;
+    // Lamps come in art px, but on a sharp screen (view/hiDpiCanvas) a pixel is smaller than that.
+    vec2 here = gl_FragCoord.xy * ${UNIFORM.artPxPerPixel};
     for (int index = 0; index < kMaxLights; ++index)
     {
         if (index >= uLightCount) break;
         Light light = uLights[index];
-        vec3 lightDir = vec3((light.position.xy - gl_FragCoord.xy) / res, light.position.z / res.x);
+        vec3 lightDir = vec3((light.position.xy - here) / res, light.position.z / res.x);
         float distance = length(lightDir) * uCamera.w;
         float radius = light.radius / res.x * uCamera.w * uCamera.w;
         float attenuation = clamp(1.0 - distance * distance / (radius * radius), 0.0, 1.0);
@@ -77,6 +81,14 @@ export function setPieceSun({ direction, light }: PieceSun): void {
   sun.light = [...light]
 }
 
+/** How many art px one pixel of what is being drawn on covers: less than 1 on a sharp canvas, 1 on a texture. */
+export function artPxPerPixel(
+  { canvas }: Pick<Phaser.Game, 'canvas'>,
+  { useCanvas, width }: Pick<Phaser.Renderer.WebGL.DrawingContext, 'useCanvas' | 'width'>,
+): number {
+  return useCanvas ? width / canvas.width : 1
+}
+
 /**
  * Puts the piece lighting into the game's quad batch, once per game (later calls do nothing). Must run before the
  * first lit quad is drawn: Phaser keeps its compiled programs by the names of their steps.
@@ -102,5 +114,6 @@ export function installPieceLighting(game: Phaser.Game): void {
     // Programs without lighting have no such uniforms: Phaser skips them.
     programs.setUniform(UNIFORM.sunDirection, sun.direction)
     programs.setUniform(UNIFORM.sunLight, sun.light)
+    programs.setUniform(UNIFORM.artPxPerPixel, artPxPerPixel(game, drawingContext))
   }
 }
