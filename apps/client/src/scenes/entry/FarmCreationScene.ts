@@ -1,5 +1,4 @@
 import {
-  BIOMES,
   BIOME_TEXT,
   FARM_NAME_MAX_LENGTH,
   validateFarmName,
@@ -15,6 +14,7 @@ import { ENTRY_MUSIC, NPC_VOICE, SOUND } from '../../constants/audio'
 import { playButtonSounds } from '../../ui/kit/buttonSounds'
 import { CHARACTER_CYCLE, DEFAULT_LOOK, TALK_DOLL_CYCLES } from '../../constants/character'
 import {
+  BIOME_DRAW,
   BUTTON_FONT_KEY,
   NOTE_MARKER_ICON,
   START_FEEL,
@@ -40,6 +40,9 @@ import { stackTops } from '../../ui/columnLayout'
 import { addIcon } from '../../ui/icons'
 import { PictureButton } from '../../ui/PictureButton'
 import { TextField } from '../../ui/TextField'
+import { prefersReducedMotion } from '../../ui/kit/feel'
+import { burstLeaves, glowRound } from './BiomeLanding'
+import { planBiomeDraw } from './biomeDraw'
 import { addVeil, fadeIn, goToStep, relayoutOnResize } from './entryScreen'
 import { LivingStage, type StageBounds } from './LivingStage'
 import { TalkGestures, type Talker } from './TalkGestures'
@@ -69,6 +72,9 @@ interface FarmCreationData {
   draw?: boolean
   talked?: boolean
 }
+
+/** A picture, text or icon of the reveal's column, which comes in on its own. */
+type RevealPart = Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText
 
 /**
  * Farm creation: Tio Cedinho hands over his run-down land (a short talk on the farm itself), the player names the
@@ -104,7 +110,7 @@ export class FarmCreationScene extends Phaser.Scene {
   create(): void {
     fadeIn(this)
     this.audio = new GameAudio(this)
-    this.audio.load([SOUND.tap, NPC_VOICE.uncle])
+    this.audio.load([SOUND.tap, NPC_VOICE.uncle, SOUND.biomeTick, SOUND.biomeLands])
     playButtonSounds(this, this.audio)
     this.audio.playAcrossScenes(ENTRY_MUSIC)
     const stage = new LivingStage(this, ENTRY_SCENE.abandonedFarm, (height) => this.backdropTop(height))
@@ -239,9 +245,10 @@ export class FarmCreationScene extends Phaser.Scene {
 
   /**
    * The reveal: the card (picture + biome name), the note with its good and bad sides and "Começar", laid as one
-   * column centred above Tio Cedinho's speech box. The four pictures flash by and slow down, then the drawn one lands,
-   * the note shows and the uncle says his line. "Começar" only shows once his line is tapped away (and his box goes),
-   * so it never sits on the box and is read last, right under the card it confirms.
+   * column centred above Tio Cedinho's speech box. The four pictures flash by and slow down (planBiomeDraw), then the
+   * drawn one lands, and its name, the note and the uncle's line come one after another. "Começar" only shows once his
+   * line is tapped away (and his box goes), so it never sits on the box and is read last, right under the card it
+   * confirms.
    */
   private reveal(farm: FarmSummary, animate: boolean): void {
     addVeil(this, REVEAL_VEIL_ALPHA)
@@ -272,41 +279,81 @@ export class FarmCreationScene extends Phaser.Scene {
     start.container.setVisible(false)
     start.setEnabled(false)
 
-    const land = () => {
-      picture.setTexture(BIOME_SCENE[farm.biome])
-      this.tweens.add({ targets: [frame, picture], scale: { from: 1.08, to: 1 }, duration: TIMING.revealPopMs })
-      this.showBiomeText(farm, banner, note)
-      box.say([BIOME_TEXT[farm.biome].uncle], () => this.offerStart(start, box))
-    }
+    const uncleSays = () => box.say([BIOME_TEXT[farm.biome].uncle], () => this.offerStart(start, box))
     if (!animate || this.talked) {
-      land()
+      this.showBiomeName(farm, banner)
+      this.showBiomeNote(farm, note)
       if (this.talked) this.offerStart(start, box)
+      else uncleSays()
       return
     }
     box.say([UNCLE_BEFORE_DRAW], () => {})
-    let delay = TIMING.drawFirstStepMs
-    let at = 0
-    for (let step = 0; step < TIMING.drawSpinSteps; step++) {
-      const biome = BIOMES[step % BIOMES.length] ?? farm.biome
-      at += delay
-      this.time.delayedCall(at, () => picture.setTexture(BIOME_SCENE[biome]))
-      delay *= TIMING.drawStepGrowth
+    const draw = planBiomeDraw(farm.biome)
+    picture.setTexture(BIOME_SCENE[draw.first])
+    // The wheel waits for the screen to fade in, or its first pictures go by in the dark.
+    const after = (ms: number, then: () => void) => this.time.delayedCall(TIMING.fadeMs + ms, then)
+    for (const step of draw.steps) {
+      after(step.atMs, () => {
+        picture.setTexture(BIOME_SCENE[step.biome])
+        this.audio.play(SOUND.biomeTick, step.semitones)
+      })
     }
-    this.time.delayedCall(at + delay, land)
+    after(draw.landsAtMs, () => {
+      picture.setTexture(BIOME_SCENE[farm.biome])
+      this.celebrateLanding(farm.biome, frame, picture)
+    })
+    after(draw.landsAtMs + BIOME_DRAW.nameAfterMs, () => this.arrive(this.showBiomeName(farm, banner)))
+    after(draw.landsAtMs + BIOME_DRAW.noteAfterMs, () => this.arrive(this.showBiomeNote(farm, note)))
+    after(draw.landsAtMs + BIOME_DRAW.uncleAfterMs, uncleSays)
   }
 
-  /** The biome's name on the banner (its icon on the left) and its good and bad sides on the note. */
-  private showBiomeText(farm: FarmSummary, banner: Phaser.GameObjects.Image, note: Phaser.GameObjects.Image): void {
+  /** A part of the drawn biome's text comes in: it rises a little into its place as it shows. */
+  private arrive(parts: readonly RevealPart[]): void {
+    const { rise, ms } = BIOME_DRAW.arrive
+    for (const part of parts) {
+      const from = prefersReducedMotion() ? part.y : part.y + rise
+      this.tweens.add({
+        targets: part,
+        y: { from, to: part.y },
+        alpha: { from: 0, to: 1 },
+        duration: ms,
+        ease: 'Quad.easeOut',
+      })
+    }
+  }
+
+  /** The drawn card lands (#710): the chord, a light round the frame, a short bounce and leaves in the biome's colour. */
+  private celebrateLanding(biome: Biome, frame: Phaser.GameObjects.Image, picture: Phaser.GameObjects.Image): void {
+    this.audio.playJingle(SOUND.biomeLands)
+    glowRound(this, frame, biome)
+    if (prefersReducedMotion()) return
+    burstLeaves(this, frame, biome)
+    const { from, low, sinkMs, settleMs } = BIOME_DRAW.bounce
+    this.tweens.chain({
+      targets: [frame, picture],
+      tweens: [
+        { scale: { from, to: low }, duration: sinkMs, ease: 'Quad.easeOut' },
+        { scale: 1, duration: settleMs, ease: 'Back.easeOut' },
+      ],
+    })
+  }
+
+  /** The biome's name on the banner, its icon on the left. */
+  private showBiomeName(farm: FarmSummary, banner: Phaser.GameObjects.Image): RevealPart[] {
+    const { name } = BIOME_TEXT[farm.biome]
+    const nameX = this.scale.width / 2 + LAYOUT.biomeNameShift
+    const nameLine = addText(this, nameX, banner.y, HUD_FONT_KEY, name, 0.5, 0.5)
+    const iconX = nameLine.x - nameLine.width / 2 - LAYOUT.biomeIconGap
+    const icon = addIcon(this, iconX, banner.y, BIOME_ICON[farm.biome])
+    for (const part of [nameLine, icon]) part.setDepth(ENTRY_DEPTH.overlay)
+    return [banner.setVisible(true), nameLine, icon]
+  }
+
+  /** The biome's good and bad sides on the note. */
+  private showBiomeNote(farm: FarmSummary, note: Phaser.GameObjects.Image): RevealPart[] {
     const text = BIOME_TEXT[farm.biome]
-    const centreX = this.scale.width / 2
-    banner.setVisible(true)
-    note.setVisible(true)
-    const nameLine = addText(this, centreX + LAYOUT.biomeNameShift, banner.y, HUD_FONT_KEY, text.name, 0.5, 0.5)
-    nameLine.setDepth(ENTRY_DEPTH.overlay)
-    addIcon(this, nameLine.x - nameLine.width / 2 - LAYOUT.biomeIconGap, banner.y, BIOME_ICON[farm.biome]).setDepth(
-      ENTRY_DEPTH.overlay,
-    )
-    const noteLeft = Math.round(centreX - note.width / 2) + LAYOUT.notePadding
+    const parts: RevealPart[] = [note.setVisible(true)]
+    const noteLeft = Math.round(this.scale.width / 2 - note.width / 2) + LAYOUT.notePadding
     const textLeft = noteLeft + LAYOUT.noteMarkerWidth + LAYOUT.noteMarkerGap
     const textWidth = note.width - LAYOUT.notePadding * 2 - LAYOUT.noteMarkerWidth - LAYOUT.noteMarkerGap
     let lineTop = note.y - Math.round(note.height / 2) + LAYOUT.notePadding
@@ -317,9 +364,11 @@ export class FarmCreationScene extends Phaser.Scene {
       const shown = addText(this, textLeft, lineTop, LABEL_FONT_KEY, 'A', 0, 0).setDepth(ENTRY_DEPTH.overlay)
       const firstLineMiddle = lineTop + Math.round(shown.height / 2)
       shown.setMaxWidth(textWidth).setText(line)
-      addIcon(this, noteLeft + LAYOUT.noteMarkerWidth / 2, firstLineMiddle, marker).setDepth(ENTRY_DEPTH.overlay)
+      const icon = addIcon(this, noteLeft + LAYOUT.noteMarkerWidth / 2, firstLineMiddle, marker)
+      parts.push(shown, icon.setDepth(ENTRY_DEPTH.overlay))
       lineTop += shown.height + LAYOUT.textLineGap
     }
+    return parts
   }
 
   /**
