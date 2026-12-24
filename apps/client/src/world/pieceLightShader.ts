@@ -1,4 +1,4 @@
-import Phaser from 'phaser'
+import type Phaser from 'phaser'
 import {
   EMISSIVE_NORMAL_Z,
   FOLIAGE,
@@ -7,10 +7,10 @@ import {
   LUMA_WEIGHTS,
   PAINTED_LIGHT,
 } from '../constants/pieceLighting'
+import { quadBatchOf } from '../view/quadBatch'
 import type { PieceSun } from './pieceSun'
 
-/** Phaser's quad batch (images and sprites) and the lighting step its fragment shader runs. */
-const QUAD_BATCH_NODE = 'BatchHandlerQuad'
+/** The lighting step the fragment shader of Phaser's quad batch (images and sprites) runs. */
 const PHASER_LIGHTING = 'ApplyLighting'
 const PIECE_LIGHTING = 'PieceLighting'
 const LIGHTING_TAG = 'LIGHTING'
@@ -82,11 +82,7 @@ export function setPieceSun({ direction, light }: PieceSun): void {
  * first lit quad is drawn: Phaser keeps its compiled programs by the names of their steps.
  */
 export function installPieceLighting(game: Phaser.Game): void {
-  const renderer = game.renderer
-  if (!(renderer instanceof Phaser.Renderer.WebGL.WebGLRenderer)) return
-  const node = renderer.renderNodes.getNode(
-    QUAD_BATCH_NODE,
-  ) as Phaser.Renderer.WebGL.RenderNodes.BatchHandlerQuad | null
+  const node = quadBatchOf(game)
   if (!node) return
   const programs = node.programManager
   const phaserLighting = programs.getAddition(PHASER_LIGHTING)
