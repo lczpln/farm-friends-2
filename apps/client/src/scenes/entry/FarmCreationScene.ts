@@ -10,7 +10,8 @@ import Phaser from 'phaser'
 import { AccountError, type FarmSummary } from '../../account/AccountGateway'
 import { accountGateway } from '../../account/gateway'
 import { GameAudio } from '../../audio/GameAudio'
-import { ENTRY_MUSIC, NPC_VOICE, SOUND } from '../../constants/audio'
+import { playSetupMusic } from '../../audio/setupMusic'
+import { NPC_VOICE, SOUND } from '../../constants/audio'
 import { playButtonSounds } from '../../ui/kit/buttonSounds'
 import { CHARACTER_CYCLE, DEFAULT_LOOK, TALK_DOLL_CYCLES } from '../../constants/character'
 import {
@@ -112,7 +113,7 @@ export class FarmCreationScene extends Phaser.Scene {
     this.audio = new GameAudio(this)
     this.audio.load([SOUND.tap, NPC_VOICE.uncle, SOUND.biomeTick, SOUND.biomeLands])
     playButtonSounds(this, this.audio)
-    this.audio.playAcrossScenes(ENTRY_MUSIC)
+    playSetupMusic(this.audio)
     const stage = new LivingStage(this, ENTRY_SCENE.abandonedFarm, (height) => this.backdropTop(height))
     this.addCharacters(stage.bounds)
     // One pool between the two feet lights them both.
