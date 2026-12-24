@@ -77,6 +77,8 @@ export const FARM_COMMAND = {
   readBuild: 'readBuild',
   /** The owner was told of the bars Dona Cida left at 05:00 (#173). */
   readSmelt: 'readSmelt',
+  /** The owner came home and the rested XP jar on the porch opens (#206). */
+  openJar: 'openJar',
   /** Server only: the game sees the player (rested XP) and the shipping box is settled. */
   tick: 'tick',
   /** Server only: Danilo announced the payment at the box, before leaving the receipt. */
@@ -168,6 +170,11 @@ export interface ReadNoteCommand {
     | typeof FARM_COMMAND.readThefts
     | typeof FARM_COMMAND.readForge
     | typeof FARM_COMMAND.readSmelt
+}
+
+/** Opens the porch jar: the time away joins the rested XP pool (#206). */
+export interface OpenJarCommand {
+  type: typeof FARM_COMMAND.openJar
 }
 
 /** Feeds a hen of the coop or a cow or goat of the barn (#228, #241). */
@@ -264,6 +271,7 @@ export type PlayerCommand =
   | { type: typeof FARM_COMMAND.acordar }
   | ReadNoteCommand
   | { type: typeof FARM_COMMAND.claimOrder; id: string; itemId?: string }
+  | OpenJarCommand
   | SkipTourCommand
   | FeedCommand
   | { type: typeof FARM_COMMAND.prensar; press: number; milk: string; tier: number }
@@ -367,6 +375,7 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     case FARM_COMMAND.readThefts:
     case FARM_COMMAND.readForge:
     case FARM_COMMAND.readSmelt:
+    case FARM_COMMAND.openJar:
     case FARM_COMMAND.skipTour:
     case FARM_COMMAND.growGarden:
       return { type: raw.type }

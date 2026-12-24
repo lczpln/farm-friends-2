@@ -1,7 +1,8 @@
 import { fitEnergyBar } from '../energy/energy'
 import { queueUnlockLetters } from '../mail/unlockLetters'
 import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
-import { addFarmXp, addHarvestXp } from './level'
+import { addFarmXp } from './level'
+import { addHarvestXp } from './rested'
 
 /** XP earned in play, wherever the player is. Save migrations use the raw XP function without back mail. */
 export function awardXp(doc: PlayerDoc, xp: number, now: EpochMs, source: 'harvest' | 'work' = 'work'): number {

@@ -113,6 +113,7 @@ import {
   type OnOtherMapReply,
   isNearWater,
   levelSpan,
+  jarCreatures,
   MINUTE_MS,
   perfectTaps,
   rodOfDoc,
@@ -3369,7 +3370,7 @@ describe('village rooms', () => {
   )
 
   it(
-    'fills rested XP from when the owner leaves the farm room until they rejoin',
+    'fills the jar from when the owner leaves the farm room until they rejoin, and pays when it opens (#206)',
     async () => {
       const lu = await newFarmer('LuRest', 'Sítio Descanso')
       const first = await joinRoom(lu.cookie)
@@ -3379,18 +3380,25 @@ describe('village rooms', () => {
       await first.leave()
       await until(() => store.getPlayer(lu.id)!.progress.seenAt !== undefined)
 
-      // Rejoin after only 5 minutes away (under 10 min): no rested XP.
+      // Rejoin after only 5 minutes away (under 10 min): nothing in the jar.
       clockShiftMs += 5 * MINUTE_MS
       const second = await joinRoom(lu.cookie)
       const docShort = await inbox<DocMessage>(second, FARM_MSG.doc).next()
-      expect(docShort.doc.progress.restedXp).toBe(0)
+      expect(docShort.doc.progress).toMatchObject({ restedXp: 0, jar: { hours: 0 } })
       await second.leave()
 
-      // Rejoin after 5 hours away: 20 % of the level span as rested XP.
+      // Rejoin after 5 hours away: 5 in the jar, 20 % of the level span as rested XP once it opens.
       clockShiftMs += 5 * HOUR_MS
       const third = await joinRoom(lu.cookie)
-      const docLong = await inbox<DocMessage>(third, FARM_MSG.doc).next()
-      expect(docLong.doc.progress.restedXp).toBe(Math.floor(0.2 * levelSpan(docLong.doc.progress.level)))
+      const { progress } = (await inbox<DocMessage>(third, FARM_MSG.doc).next()).doc
+      expect(progress.restedXp).toBe(0)
+      expect(jarCreatures(progress.jar)).toBe(5)
+      const answers = inbox<AppliedCommand>(third, FARM_MSG.applied)
+      third.send(FARM_MSG.command, { seq: 1, command: { type: 'openJar' } })
+      await answers.next()
+      const opened = store.getPlayer(lu.id)!.progress
+      expect(opened.restedXp).toBe(Math.round(0.2 * levelSpan(opened.level)))
+      expect(opened.jar).toEqual({ hours: 0, told: true })
       await third.leave()
     },
     TIMEOUT_MS,
@@ -3411,7 +3419,7 @@ describe('village rooms', () => {
       await home.leave()
       clockShiftMs += 5 * HOUR_MS
       await village.leave()
-      expect(store.getPlayer(lu.id)!.progress.restedXp).toBe(0)
+      expect(store.getPlayer(lu.id)!.progress.jar.hours).toBe(0)
 
       // A friend farm: 5 h as a visitor add nothing either, and coming home settles to 0.
       store.getPlayer(lu.id)!.location = { mapId: MAP_ID.farm, ...gateOf(world.map) }
@@ -3420,14 +3428,15 @@ describe('village rooms', () => {
       clockShiftMs += 5 * HOUR_MS
       await visit.leave()
       const back = await joinRoom(lu.cookie)
-      expect((await inbox<DocMessage>(back, FARM_MSG.doc).next()).doc.progress.restedXp).toBe(0)
+      const { progress } = (await inbox<DocMessage>(back, FARM_MSG.doc).next()).doc
+      expect(progress).toMatchObject({ restedXp: 0, jar: { hours: 0 } })
 
-      // Truly offline (no seat anywhere) still fills as before: 20 % per 5 h.
+      // Truly offline (no seat anywhere) still fills as before: 5 h in the jar.
       await back.leave()
       clockShiftMs += 5 * HOUR_MS
       const returned = await joinRoom(lu.cookie)
       const doc = await inbox<DocMessage>(returned, FARM_MSG.doc).next()
-      expect(doc.doc.progress.restedXp).toBe(Math.floor(0.2 * levelSpan(doc.doc.progress.level)))
+      expect(jarCreatures(doc.doc.progress.jar)).toBe(5)
       await returned.leave()
     },
     TIMEOUT_MS,

@@ -141,6 +141,8 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
       steal: steal.visit ? { ...steal, visit: { ...steal.visit, thefts: 0 } } : steal,
     }
   },
+  /** 35 -> 36: the rested XP jar on the porch (#206), empty and not explained yet. */
+  35: (doc) => ({ ...doc, progress: { ...(doc.progress as object), jar: { hours: 0, told: false } } }),
 }
 
 /**
