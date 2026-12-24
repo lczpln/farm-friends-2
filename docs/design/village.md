@@ -64,7 +64,8 @@ Layout rules (critic, apply to every village map and building):
 
 | NPC | Post | In M4 |
 |---|---|---|
-| Tia Lurdinha | Venda + fair stall at its door | Sells fixed basics and the daily fair; "Procura-se" requests |
+| Tia Lurdinha | Venda + fair stall at its door; Tio Cedinho's house at night | Tio Cedinho's wife and Patricia's mother. Sells fixed basics and the daily fair; "Procura-se" requests. Good food, vitamins and herbs are her answer to everything, never spells |
+| Patricia | The animals' stall; her parents' house at night | Their daughter. Sells hens, cows and goats |
 | Dona Cida | Forge (bottom right) | The blacksmith: daughter who took over her father's forge; crafts tools to order |
 | Ana | Her house (climbing) | Tio Cedinho’s niece and the player’s cousin. She talks about fishing and her cats Pancho, Pantufa and Pandora. Her prize fish grows with each retelling. |
 | Tio Cedinho | Carpentry (bottom left) by day; his house (top) at night | Story, daily coffee, orders, and big repairs with a real-time timer |

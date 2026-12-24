@@ -72,6 +72,9 @@ import {
   type DonatedReply,
   type GoldenBookReply,
   type OrdersReply,
+  FROST_SHARE,
+  lurdinhaMoments,
+  type LurdinhaMoment,
   type PlayerDoc,
   type TimeReply,
   type Vec2,
@@ -252,10 +255,12 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     if (typeof tip !== 'boolean' || (tip && message.npc !== 'ana')) return
     // The can replaces the normal line. Only advance the tale if it was actually heard.
     const seen = [...doc.story.seen]
-    const line = this.npcs.talk(message.npc, { x: farmer.x, y: farmer.y }, this.deps.now(), seen, tip)
-    const spokeToAna = message.npc === 'ana' && typeof line === 'number'
-    const primeiraLata = spokeToAna && !tip && giveFirstCan(doc)
-    if (spokeToAna) {
+    const now = this.deps.now()
+    const moments = message.npc === 'lurdinha' ? this.momentsOf(doc, now) : []
+    const line = this.npcs.talk(message.npc, { x: farmer.x, y: farmer.y }, now, seen, tip, Math.random, moments)
+    const heard = typeof line === 'number'
+    const primeiraLata = heard && message.npc === 'ana' && !tip && giveFirstCan(doc)
+    if (heard && (message.npc === 'ana' || message.npc === 'lurdinha')) {
       if (!primeiraLata) doc.story.seen = seen
       this.deps.store.markPlayerDirty(doc.id)
     }
@@ -268,6 +273,11 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
         : {}),
       ...(primeiraLata ? { primeiraLata, doc } : {}),
     } satisfies NpcSaidReply)
+  }
+
+  private momentsOf(doc: PlayerDoc, now: number): LurdinhaMoment[] {
+    const farmFrost = this.deps.weather?.skyAt(doc.farm.world).frost ?? 0
+    return lurdinhaMoments(doc, now, { raining: this.sky.isRaining(), frost: farmFrost >= FROST_SHARE })
   }
 
   private onFishingGear(client: SeatClient, message: unknown, action: FishingGearReply['action']): void {

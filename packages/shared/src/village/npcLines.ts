@@ -1,4 +1,6 @@
 import { REPAIR_REFUSAL, type RepairRefusal } from '../repairs/repairs'
+import { LURDINHA_LINES } from './lurdinhaLines'
+import { nextInTurn } from './nextInTurn'
 import type { VillageNpcId } from './villageNpcs'
 
 export const REPAIR_FINISH_LINES = [
@@ -46,14 +48,7 @@ export const ANA_TIPS = TIPS.map(([, text]) => text)
 
 /** Tips and chat have separate per-player markers. Only the tale is told once. */
 export function nextAnaLine(seen: string[], tip = false): number {
-  const prefix = tip ? 'ana:dica:' : 'ana:pintado:'
-  const lines = tip ? TIPS : ANA_LINES
-  const marker = seen.findIndex((id) => id.startsWith(prefix))
-  const last = seen[marker]?.slice(prefix.length)
-  const next = lines.findIndex(([id]) => id === last) + 1
-  const index = next < lines.length ? next : tip ? 0 : ANA_TALE.length
-  seen[marker < 0 ? seen.length : marker] = prefix + lines[index]![0]
-  return index
+  return tip ? nextInTurn(seen, 'ana:dica:', TIPS, 0) : nextInTurn(seen, 'ana:pintado:', ANA_LINES, ANA_TALE.length)
 }
 
 /**
@@ -64,13 +59,10 @@ export const NPC_LINES: Readonly<Record<VillageNpcId, readonly string[]>> = {
     'Oi, oi! Veio ver as galinhas? Tão gordinhas hoje!',
     'A mãe disse que você passou na banca dela. Leva uma galinha também!',
     'O Danilo jura que as minhas galinhas reconhecem ele. Bobo.',
+    'A mãe me deu três chás pro espirro. Agora eu espirro hortelã!',
+    'O pai me ofereceu um sítio também. Mas quem ia cuidar da bicharada?',
   ],
-  lurdinha: [
-    'Bom dia, meu bem! A venda tá sempre aberta pra você.',
-    'Passa na banca, que todo dia chega coisa nova da feira.',
-    'Ô, que bom te ver por aqui! Como vai a roça?',
-    'Se precisar de semente, é só falar com a Tia.',
-  ],
+  lurdinha: LURDINHA_LINES,
   cida: [
     'Opa! A forja era do meu pai. Agora quem bate o ferro sou eu.',
     'Ferramenta boa é ferramenta bem temperada.',
@@ -86,6 +78,8 @@ export const NPC_LINES: Readonly<Record<VillageNpcId, readonly string[]>> = {
     'Telhado, cerca, galinheiro... ainda dou conta de tudo, sô.',
     'Madeira boa tem cheiro, uai. Cheira só.',
     'Precisando de obra na roça, é só me chamar.',
+    'A Lurdinha bota couve no meu feijão e acha que eu não vejo, uai.',
+    'Se a Lurdinha perguntar, {sobrinho}, eu comi a salada. Toda, viu?',
   ],
 }
 
@@ -94,7 +88,7 @@ export const NPC_LINES: Readonly<Record<VillageNpcId, readonly string[]>> = {
  * already there, they fetch the goods early. As short as ORDER_LINES.
  */
 export const ORDER_NOTES: Readonly<Record<'lurdinha' | 'cida' | 'cedinho', readonly string[]>> = {
-  lurdinha: ['Passo cedinho pra buscar.'],
+  lurdinha: ['Passo cedinho. Já jantou?'],
   cida: ['Passo cedo pra buscar.'],
   cedinho: ['Passo cedo pra buscar.'],
 }
@@ -104,7 +98,7 @@ export const ORDER_NOTES: Readonly<Record<'lurdinha' | 'cida' | 'cedinho', reado
  * written on the delivered ticket itself (Lucas 2026-12-24), so a line thanks in two short rows at most.
  */
 export const ORDER_LINES: Readonly<Record<'lurdinha' | 'cida' | 'cedinho', readonly string[]>> = {
-  lurdinha: ['Ai, que beleza, meu bem!', 'Você é um anjo, meu bem.', 'Olha só, de primeira!'],
+  lurdinha: ['Que capricho, meu bem!', 'Coisa boa da terra!', 'Fresquinho, de primeira!'],
   cida: ['Isso mesmo!', 'Trabalho bem feito.', 'Valeu! Tá aqui o combinado.'],
   cedinho: ['Trabalha que nem o tio, sô!', 'Que capricho, uai!', 'Ô, chegou na hora!'],
 }

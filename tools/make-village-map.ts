@@ -168,17 +168,22 @@ const BUILDINGS: readonly (readonly [piece: Placed, lot: CellRect])[] = [
   [['chafariz', 19.6, 19.9], { u0: 19, v0: 19, u1: 20, v1: 20 }],
 ]
 
+/** Tio Cedinho, Tia Lurdinha and their daughter Patricia live in his house (Lucas 2026-12-24). */
+const CEDINHO_DOOR = [3.3, 10.3] as const
+/** The venda's door: nobody sleeps there, it only closes for the night. */
+const SHOP_DOOR = [20.6, 16.7] as const
+
 /**
  * The village's people (docs/design/village.md section 4): the door each goes in by (`casa`, on the face turned to
  * the camera) and their post a step out from it, where they stand by day. Tia Lurdinha stands at the end of the fair stall, in sight (behind it she was hidden).
  */
 const NPC_SPOTS: Readonly<Record<VillageNpcId, { casa: readonly [number, number]; posto: readonly [number, number] }>> =
   {
-    patricia: { casa: [20.6, 16.7], posto: [22.5, 19.4] },
-    lurdinha: { casa: [20.6, 16.7], posto: [20.3, 17.7] },
+    patricia: { casa: CEDINHO_DOOR, posto: [22.5, 19.4] },
+    lurdinha: { casa: CEDINHO_DOOR, posto: [20.3, 17.7] },
     cida: { casa: [29.8, 24.3], posto: [29.0, 25.4] },
     ana: { casa: [13.6, 20.4], posto: [13.2, 21.4] },
-    cedinho: { casa: [3.3, 10.3], posto: [21.4, 31.8] },
+    cedinho: { casa: CEDINHO_DOOR, posto: [21.4, 31.8] },
   }
 /** The NPCs' daily walk: a loop around the fountain, through the fair square (spawns passeio-1..). */
 const STROLL_LOOP: readonly (readonly [number, number])[] = [
@@ -423,6 +428,7 @@ function writeMap(): void {
   map.addDoor(MINE_DOOR, shiftRect(MINE_DOOR_CELL), MAP_ID.mine, MAP_SPAWN.mineFromVillage)
   map.addDoor('morro', forestDoor, MAP_ID.morro, MAP_SPAWN.morroFromVillage)
   map.addSpawn(MAP_SPAWN.villageFromMorro, forestDoor.u0 - 0.5, laneV + 0.5)
+  map.addSpawn(npcSpawn('lurdinha', 'loja'), SHOP_DOOR[0] + BORDER_TILES, SHOP_DOOR[1] + BORDER_TILES)
   map.addPieces([
     ['pedrinhas_p', 44.6, 28.3],
     ['arbusto', 45.3, 27.4],

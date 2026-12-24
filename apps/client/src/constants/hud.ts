@@ -124,8 +124,6 @@ export const ENERGY_BAR = {
 
 /** Energy one segment holds (100 energy = 10 segments). */
 export const ENERGY_PER_SEGMENT = 10
-/** Under this share of the max the bar blinks and shows its number (critique 04). */
-export const LOW_ENERGY_SHARE = 0.2
 
 /** The fill's tones: the energy icon's gold, and amber while low. Each segment: a lit top row, a shaded bottom row. */
 export const ENERGY_COLOURS = {

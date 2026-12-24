@@ -31,6 +31,9 @@ export type EnergyWork = keyof typeof ENERGY_COST
 /** Nível at which the bar reaches `ENERGY_SOFT_CAP`. */
 const SOFT_CAP_LEVEL = ((ENERGY_SOFT_CAP - ENERGY_BASE_MAX) / ENERGY_MAX_STEP) * ENERGY_MAX_STEP_LEVELS
 
+/** Under this share of the bar energy is low: the HUD's bar blinks and Tia Lurdinha notices. */
+export const LOW_ENERGY_SHARE = 0.2
+
 export function maxEnergyForLevel(level: number): number {
   if (level < SOFT_CAP_LEVEL) return ENERGY_BASE_MAX + ENERGY_MAX_STEP * Math.floor(level / ENERGY_MAX_STEP_LEVELS)
   return ENERGY_SOFT_CAP + ENERGY_MAX_STEP_AFTER_CAP * Math.floor((level - SOFT_CAP_LEVEL) / ENERGY_MAX_STEP_LEVELS)
