@@ -1,5 +1,5 @@
 /** "Amigos": requests, visits, voice and the reputation bar. */
-import { JOB_HELP_MINUTES, VOICE_DISTANCE } from '@ff2/shared'
+import { JOB_HELP_MINUTES, PLAYER_GROUP_MAX, VOICE_DISTANCE } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { percent } from '../format'
 import { FRIENDS, GUIDE_SECTION } from '../guideTexts'
@@ -18,7 +18,7 @@ export function friendsSection(): HTMLElement {
     text.icon,
     paper(
       heading3(FRIENDS.addTitle, 'coracao'),
-      bullets([FRIENDS.add, FRIENDS.neighbour, FRIENDS.gifts(giftsPerDay)]),
+      bullets([FRIENDS.add, FRIENDS.most(PLAYER_GROUP_MAX), FRIENDS.neighbour, FRIENDS.gifts(giftsPerDay)]),
       heading3(FRIENDS.visitTitle, 'porta'),
       bullets([
         FRIENDS.visit,

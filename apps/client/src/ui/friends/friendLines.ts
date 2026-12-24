@@ -1,4 +1,4 @@
-import type { Friend, FriendList } from '@ff2/shared'
+import { PLAYER_GROUP_MAX, type Friend, type FriendList } from '@ff2/shared'
 import { FRIENDS_TEXT } from '../../constants/friends'
 
 /** A heading over a section, or one person in it (or the hint of an empty list). */
@@ -15,14 +15,15 @@ export type FriendLine =
  */
 export function friendLines(list: FriendList): FriendLine[] {
   const lines: FriendLine[] = []
-  const heading = (text: string, count: number) => {
-    if (count > 0) lines.push({ key: `titulo:${text}`, kind: 'heading', text })
+  // Keyed by section: the friends' heading keeps its line as its count changes.
+  const heading = (section: keyof FriendList, text: string) => {
+    if (list[section].length > 0) lines.push({ key: `titulo:${section}`, kind: 'heading', text })
   }
-  heading(FRIENDS_TEXT.received, list.received.length)
+  heading('received', FRIENDS_TEXT.received)
   for (const { name } of list.received) lines.push({ key: personKey(name), kind: 'received', name })
-  heading(FRIENDS_TEXT.friends, list.friends.length)
+  heading('friends', FRIENDS_TEXT.friends(list.friends.length, PLAYER_GROUP_MAX))
   for (const friend of list.friends) lines.push({ key: personKey(friend.name), kind: 'friend', ...friend })
-  heading(FRIENDS_TEXT.sent, list.sent.length)
+  heading('sent', FRIENDS_TEXT.sent)
   for (const { name } of list.sent) lines.push({ key: personKey(name), kind: 'sent', name })
   if (lines.length === 0) lines.push({ key: 'vazio', kind: 'empty', text: FRIENDS_TEXT.empty })
   return lines

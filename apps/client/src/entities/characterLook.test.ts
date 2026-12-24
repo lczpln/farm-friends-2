@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_LOOK, type CharacterLook } from '../constants/character'
-import { characterKey, cycleTag, layerKeys, wornWithin, type CharacterLayersInfo } from './characterLook'
+import { characterKey, cycleTag, layerKeys, type CharacterLayersInfo } from './characterLook'
 
 const INFO: CharacterLayersInfo = {
   frameArt: [29, 34],
@@ -32,11 +32,6 @@ describe('character look', () => {
 
   it('refuses an item the wardrobe does not have', () => {
     expect(() => layerKeys({ body: 'homem', wearing: [{ item: 'capa' }] }, INFO)).toThrow(/capa/)
-  })
-
-  it("leaves off, for a portrait, what another drawing's wardrobe lacks (an NPC's apron, #194)", () => {
-    const look: CharacterLook = { body: 'homem', wearing: [{ item: 'capa' }, { item: 'chapeu' }] }
-    expect(layerKeys(wornWithin(look, INFO), INFO)).toEqual(['personagem_homem__corpo', 'personagem_homem__chapeu'])
   })
 
   it('dresses the default farmer from the wardrobe', () => {

@@ -85,6 +85,10 @@ export class HttpAccountGateway implements AccountGateway {
     return this.call<FriendEntry>('POST', FRIEND_ROUTES.refuse, { name })
   }
 
+  unfriend(name: string): Promise<FriendEntry> {
+    return this.call<FriendEntry>('POST', FRIEND_ROUTES.unfriend, { name })
+  }
+
   giftFriend(request: GiftRequest): Promise<GiftReply> {
     return this.call<GiftReply>('POST', FRIEND_ROUTES.gift, request)
   }

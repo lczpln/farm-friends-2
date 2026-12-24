@@ -3,9 +3,8 @@ import type { PlayerDoc } from '@ff2/shared'
 import { accountGateway } from '../../account/gateway'
 import { FRIENDS_ICON } from '../../constants/friends'
 import { WIKI_ICON, WIKI_TEXT } from '../../constants/wiki'
-import { HUD_FONT_KEY } from '../../constants/entry'
 import { WoodButton } from '../kit/WoodButton'
-import { pressFeel } from '../kit/feel'
+import { RedButton } from '../kit/RedButton'
 import { albumLines, toolLines } from './profileData'
 import { ProfileList } from './ProfileList'
 
@@ -37,6 +36,9 @@ const GROUPS: readonly { group: SoundGroup; icon: string }[] = [
 /** The other players' voices have a row of their own, only where the device has voice (#662). */
 const VOICE_GROUP: SoundGroup = 'voice'
 
+/** "Sair da conta", as wide as the paper (screen px). */
+const LOGOUT_HEIGHT = 36
+
 /** Where the menu hangs: under the HUD medal's middle (its strap), its top left clear of the clock. */
 export interface MenuAnchor {
   medalX: number
@@ -52,8 +54,7 @@ export class GameMenu {
   private readonly title: Phaser.GameObjects.BitmapText
   private readonly list: ProfileList
   private readonly rules: Phaser.GameObjects.Rectangle[]
-  private readonly logout: Phaser.GameObjects.Container
-  private readonly logoutText: Phaser.GameObjects.BitmapText
+  private readonly logout: RedButton
   private signingOut = false
   private readonly sheet: WoodSheet
   private readonly strap: Phaser.GameObjects.Image
@@ -129,24 +130,15 @@ export class GameMenu {
     this.back = new WoodButton(scene, FRIENDS_ICON.back, UI_DEPTH + MENU_LAYER.close, () => this.visit('profile'))
     this.title = addScreenText(scene, LABEL_FONT_KEY).setDepth(UI_DEPTH + MENU_LAYER.content)
     this.list = new ProfileList(scene, width)
-    this.logoutText = addScreenText(scene, HUD_FONT_KEY, 'Sair da conta').setOrigin(0.5)
-    const half = width / 2
-    const plate = scene.add.graphics()
-    plate.fillStyle(0x5f2318).fillRoundedRect(-half, -17, width, 34, 5)
-    plate.fillStyle(0xa7442b).fillRoundedRect(2 - half, -16, width - 4, 30, 4)
-    plate.fillStyle(0xcf7250).fillRect(5 - half, -16, width - 10, 2)
-    for (const x of [7 - half, half - 7]) for (const y of [-10, 9]) plate.fillStyle(0x673326).fillCircle(x, y, 2)
-    this.logout = scene.add
-      .container(0, 0, [plate, this.logoutText])
-      .setSize(width, 36)
-      .setScrollFactor(0)
-      .setDepth(UI_DEPTH + MENU_LAYER.content)
-      .setInteractive()
-    this.logout
-      .on('pointerdown', () => pressFeel(scene, [this.logout]))
-      .on('pointerup', (p: Phaser.Input.Pointer) => {
-        if (this.isSettled && p.getDistance() < 10) void this.signOut()
-      })
+    this.logout = new RedButton(
+      scene,
+      'Sair da conta',
+      { w: width, h: LOGOUT_HEIGHT },
+      UI_DEPTH + MENU_LAYER.content,
+      (pointer) => {
+        if (this.isSettled && pointer.getDistance() < 10) void this.signOut()
+      },
+    )
     this.divider = scene.add
       .rectangle(0, 0, 1, MENU.divider.width, MENU.divider.colour)
       .setOrigin(0, 0)
@@ -199,7 +191,7 @@ export class GameMenu {
       this.sheet.owns(gameObject) ||
       this.links.some((row) => row.owns(gameObject)) ||
       this.back.owns(gameObject) ||
-      gameObject === this.logout ||
+      this.logout.owns(gameObject) ||
       this.soundButton.owns(gameObject) ||
       this.voiceButton?.owns(gameObject) ||
       this.rows.some(({ row }) => row.owns(gameObject))
@@ -277,13 +269,13 @@ export class GameMenu {
   private async signOut() {
     if (this.signingOut) return
     this.signingOut = true
-    this.logoutText.setText('Saindo...')
+    this.logout.setLabel('Saindo...')
     try {
       await accountGateway().signOut()
       window.location.replace(window.location.pathname)
     } catch {
       this.signingOut = false
-      this.logoutText.setText('Tente de novo')
+      this.logout.setLabel('Tente de novo')
     }
   }
   private visit(page: GameMenu['page']) {
@@ -394,7 +386,7 @@ export class GameMenu {
       .setAlpha(alpha)
     top += MENU.sound.row + MENU.sectionGap
 
-    this.logout.setPosition((left + right) / 2, bottom - this.logout.height / 2).setAlpha(alpha)
+    this.logout.setCentre((left + right) / 2, bottom - this.logout.height / 2).setAlpha(alpha)
 
     for (const { group, row } of this.rows) {
       const heard = this.prefs.settings.on && (group !== VOICE_GROUP || this.voice?.isOn === true)

@@ -17,6 +17,8 @@ export const FRIEND_ROUTES = {
   accept: '/api/friends/accept',
   /** POST `{ name }`: refuse the request that player sent (they may ask again later). */
   refuse: '/api/friends/refuse',
+  /** POST `{ name }`: end the friendship with that player (either may ask again later). */
+  unfriend: '/api/friends/unfriend',
   /** POST `GiftRequest`: send a friend units of one Bolsa stack (#195; `GiftReply`, or `error` a `GiftRefusal`). */
   gift: '/api/friends/gift',
 } as const
@@ -76,8 +78,21 @@ export const FRIEND_REFUSAL = {
   noRequest: 'sem-pedido',
   /** The player has no character yet (cannot have friends before having a name). */
   noCharacter: 'sem-personagem',
+  /** Asking or accepting with `PLAYER_GROUP_MAX` friends already. */
+  listFull: 'lista-de-amigos-cheia',
+  /** The other player has that many: nothing is sent or accepted (`FriendRefusalReply.name` says who). */
+  theirListFull: 'lista-do-outro-cheia',
+  /** Unfriend: that player is not a friend. */
+  notFriends: 'nao-sao-amigos',
 } as const
 export type FriendRefusal = (typeof FRIEND_REFUSAL)[keyof typeof FRIEND_REFUSAL]
+
+/** The body of a refused friendship route. */
+export interface FriendRefusalReply {
+  error: FriendRefusal
+  /** The other player's name as they wrote it, when the refusal is about them. */
+  name?: string
+}
 
 /**
  * Notices the server pushes to a player wherever they are playing (farm or village room), so a request or an answer

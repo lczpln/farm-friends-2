@@ -1,4 +1,4 @@
-import { FARM_ROOM_JOIN_PATH, gateDoorOf } from '@ff2/shared'
+import { FARM_ROOM_JOIN_PATH, FRIEND_ROUTES, gateDoorOf } from '@ff2/shared'
 import { expect, type Page, type WebSocketRoute } from '@playwright/test'
 import {
   api,
@@ -44,13 +44,16 @@ async function tapPoint(page: Page, point: { x: number; y: number } | null) {
 }
 
 /** Taps the Nível medal, the menu's Amigos row and a button on the friend's line, each once it stands still. */
-async function tapFriendGift(page: Page, friend: string) {
+async function tapFriendButton(page: Page, friend: string, which: 'gift' | 'unfriend') {
   await tapPoint(page, await api(page, () => window.__ff2!.menuPointOnPage('medal')))
   await tapPoint(
     page,
     await (await page.waitForFunction(() => window.__ff2!.menuPointOnPage('friendsRow'))).jsonValue(),
   )
-  const button = await page.waitForFunction((name) => window.__ff2!.friendButtonOnPage(name, 'gift'), friend)
+  const button = await page.waitForFunction(([name, wanted]) => window.__ff2!.friendButtonOnPage(name, wanted), [
+    friend,
+    which,
+  ] as const)
   await tapPoint(page, await button.jsonValue())
 }
 
@@ -202,7 +205,7 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
     api(page, () => window.__ff2!.player().inventory.reduce((sum, stack) => sum + stack.qty, 0))
   const ownerHad = await units(owner)
   const visitorHad = await units(visitor)
-  await tapFriendGift(visitor, `Dona${tag}`)
+  await tapFriendButton(visitor, `Dona${tag}`, 'gift')
   const firstGift = await (await visitor.waitForFunction(() => window.__ff2!.bagCellOnPage(0))).jsonValue()
   const giftStacks = await api(visitor, () => window.__ff2!.bagStacks())
   expect(giftStacks[0]?.itemId).toBe('semente-rabanete')
@@ -241,6 +244,14 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
   const outside = await visitor.evaluate(() => window.__ff2world!.position())
   // On the lane right in front of the friend's gate (its spawn `de:<farm>`), not at the far own gate.
   expect(Math.abs(outside.u - friendGate.door[0]!)).toBeLessThan(1.5)
+
+  // The owner ends the friendship from the list: the X asks first, and once confirmed the friend's line is gone.
+  await tapFriendButton(owner, `Visita${tag}`, 'unfriend')
+  const confirm = await owner.waitForFunction(() => window.__ff2!.unfriendPlankOnPage('yes'))
+  await tapPoint(owner, await confirm.jsonValue())
+  await owner.waitForFunction((name) => !window.__ff2!.friendButtonOnPage(name, 'unfriend'), `Visita${tag}`)
+  const friendsLeft = await visitor.evaluate(async (path) => (await fetch(path)).json(), FRIEND_ROUTES.list)
+  expect(friendsLeft).toEqual({ friends: [], received: [], sent: [] })
 
   expect(ownerErrors).toEqual([])
   expect(visitorErrors).toEqual([])

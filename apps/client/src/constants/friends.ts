@@ -1,7 +1,6 @@
 import { atDensity, type FriendRefusal } from '@ff2/shared'
-import { FARMER_HEAD_ABOVE_FOOT } from './character'
-import { FRIENDS_SHEET_ART } from './entryArt'
-import { LEVEL_PIP } from './ui'
+import { FRIENDS_SHEET_ART, friendsListHeight } from './entryArt'
+import { LEVEL_PIP, PAPER_INK } from './ui'
 
 /**
  * Friends (#165, Lucas 2026-12-16): the menu's Amigos row with a red count of waiting requests, a red dot breathing on
@@ -35,17 +34,10 @@ export const FRIEND_COUNT_PIP = {
 } as const
 
 /**
- * The gift meter's height and the room above it, in density-1 art px. The paper is painted art of a fixed size: the
- * meter takes its room from the list and from a tighter gap over Pedir.
- */
-const FRIENDS_QUOTA = { height: 16, gapAbove: 6, askGap: 2 } as const
-
-/**
  * The day's gift meter (#645): the wrapped box, the label over a segmented gold-on-wood meter (the energy bar's tones)
- * and the count, and the hairline that closes it off from the list.
+ * and the count.
  */
 export const FRIENDS_QUOTA_LOOK = {
-  iconGap: atDensity(3),
   /** From the row's top: the gift's middle, the label's line top and the meter's middle (the label's ink
    * sits below its line top). */
   iconMiddle: atDensity(8),
@@ -54,6 +46,8 @@ export const FRIENDS_QUOTA_LOOK = {
   segment: { w: atDensity(8), h: atDensity(4), gap: atDensity(1) },
   slot: { pad: atDensity(1), rim: 0x30140f, wood: 0x5a2e1c },
   countGap: atDensity(3),
+  /** The count's digits stand low in their line: lifted to the meter's middle. */
+  countLift: atDensity(0.5),
 } as const
 
 export const FRIENDS_SHEET = {
@@ -62,29 +56,37 @@ export const FRIENDS_SHEET = {
   top: atDensity(FRIENDS_SHEET_ART.top),
   topGap: atDensity(FRIENDS_SHEET_ART.topGap),
   fieldHeight: atDensity(FRIENDS_SHEET_ART.field.h),
-  askGap: atDensity(FRIENDS_QUOTA.askGap),
+  askGap: atDensity(FRIENDS_SHEET_ART.askGap),
   askHeight: atDensity(FRIENDS_SHEET_ART.askButton.h),
   /** A person's line; a section's heading is shorter. */
   line: atDensity(FRIENDS_SHEET_ART.line),
   /** A friend's line is taller (#166): their head, the name over the farm's name, and the gift button; heads keep
    * room between them (critic r1). */
-  friendLine: atDensity(27),
+  friendLine: atDensity(FRIENDS_SHEET_ART.friendLine),
   /** Between the name and the farm's name under it. */
   lineGap: atDensity(1),
   /** Between a friend's head (and its green dot) and the words. */
   headGap: atDensity(5),
   /** A friend's farm is lighter than the name, but still read at a glance on the phone (critic r1). */
   farmAlpha: 0.78,
-  heading: atDensity(12),
+  heading: atDensity(FRIENDS_SHEET_ART.heading),
+  /** A heading's words stand this much under its middle: nearer the list they name than what is above them. */
+  headingDrop: atDensity(1),
   /** An empty list: a faded heart over the hint, "no friends yet" (critic, #165). */
   empty: { height: atDensity(44), gap: atDensity(2), heartAlpha: 0.35 },
-  /** The day's gift meter (#645), fixed between Pedir and the list. The list gives up its room: the paper keeps its size. */
-  quota: atDensity(FRIENDS_QUOTA.gapAbove + FRIENDS_QUOTA.height),
-  quotaGap: atDensity(FRIENDS_QUOTA.gapAbove),
-  /** The list window: a heading and three friends. */
-  window: atDensity(12 + 3 * 27),
+  /** The day's gift meter (#645), fixed between Pedir and the list. */
+  quota: atDensity(FRIENDS_SHEET_ART.quota.gapAbove + FRIENDS_SHEET_ART.quota.height),
+  quotaGap: atDensity(FRIENDS_SHEET_ART.quota.gapAbove),
+  /** The list window: a heading, three friends and most of the next. */
+  window: atDensity(friendsListHeight()),
+  /** Under the window: the paper's edge and the wood, which hide the rest of a person's line but for its empty foot. */
+  underWindow: atDensity(FRIENDS_SHEET_ART.listFoot + FRIENDS_SHEET_ART.border + FRIENDS_SHEET_ART.lineFoot),
   /** Between the title and the back button, an icon and its name, a name and its buttons. */
   gap: atDensity(3),
+  /** Between the gift and unfriend. */
+  unfriendGap: atDensity(4),
+  /** Pedir while the list is full (a tap still says why). */
+  fullAlpha: 0.45,
   /** Faded ink: a sent request waiting, the empty list's hint, a friend's Nível. */
   quietAlpha: 0.6,
   /** The hairline under a heading. */
@@ -93,18 +95,58 @@ export const FRIENDS_SHEET = {
   noticeBelow: atDensity(4),
 } as const
 
+/** Unfriend on a friend's line: a white trash can on a red disc at the friends icon's lower right (Lucas 2026-12-23). */
+export const UNFRIEND_BADGE = {
+  pip: {
+    key: 'desfazer-amizade',
+    size: atDensity(9),
+    rimWidth: atDensity(0.5),
+    colours: REQUEST_RED,
+    glyph: {
+      rows: [
+        '...xx...',
+        'xxxxxxxx',
+        '........',
+        '.xxxxxx.',
+        '.x.xx.x.',
+        '.x.xx.x.',
+        '.x.xx.x.',
+        '.x.xx.x.',
+        '.xxxxxx.',
+      ],
+      colour: 0xffffff,
+    },
+    bounce: { scale: 1.2, ms: 160 },
+    offsetX: atDensity(5.5),
+    offsetY: atDensity(4),
+  },
+  /** The touch reaches this far past the icon, to the middle of the gap and to the paper's edge; it is line-high. */
+  touch: { left: atDensity(2), right: atDensity(8) },
+} as const
+
+/** The question before a friendship ends, a paper over the sheet. */
+export const UNFRIEND_PAPER = {
+  width: atDensity(124),
+  padding: atDensity(8),
+  lineGap: atDensity(1),
+  rowGap: atDensity(6),
+  ink: PAPER_INK,
+  noButton: { w: atDensity(36), h: atDensity(20) },
+  yesButton: { w: atDensity(64), h: atDensity(20) },
+  buttonGap: atDensity(4),
+  dim: { colour: 0x000000, alpha: 0.45 },
+  /** Over everything on the sheet, its X included (added to UI_DEPTH). */
+  depth: 53,
+} as const
+
 /**
- * A friend's head on their line (#166): cut round from their look on the character screen's bigger sheets (the farm's
- * farmer is too small for a face to read there), on a pale disc ringed in the paper's ink so a dark head reads on paper.
+ * A friend's head on their line (#166): cut round from the look they walk in, the same head as on their gate's plaque
+ * (Lucas 2026-12-23), on a pale disc ringed in the paper's ink so a dark head reads on paper.
  */
 export const FRIEND_PORTRAIT = {
   keyPrefix: 'amigo-retrato:',
   backdropKey: 'amigo-retrato-fundo',
-  frame: 'retrato-down 0',
-  /** The character screen's farmer is twice the farm's. */
-  headAboveFoot: FARMER_HEAD_ABOVE_FOOT * 2,
   radius: atDensity(9),
-  focusBelowHead: atDensity(3),
   ring: atDensity(1),
   colours: { ring: 0x30140f, backdrop: 0xe8d6ae },
 } as const
@@ -183,7 +225,7 @@ export const FRIENDS_TEXT = {
   placeholder: 'Nome do personagem',
   ask: 'Pedir',
   received: 'Pedidos',
-  friends: 'Amigos',
+  friends: (count: number, most: number) => `Amigos ${count}/${most}`,
   sent: 'Enviados',
   waiting: 'esperando',
   empty: 'Peça pelo nome',
@@ -200,12 +242,18 @@ export const FRIENDS_TEXT = {
   hasVisitor: 'Tem visita na fazenda',
   visitorArrived: (name: string) => `${name} está na sua fazenda`,
   visitorLeft: (name: string) => `${name} foi embora`,
+  unfriend: { question: 'Desfazer amizade com', who: (name: string) => `${name}?`, no: 'Não', yes: 'Desfazer' },
+  unfriended: (name: string) => `Você desfez a amizade com ${name}`,
+  theirListFull: (name: string) => `A lista de ${name} está cheia`,
   typeName: 'Escreva o nome do personagem',
   refusal: {
     'ninguem-com-esse-nome': 'Ninguém com esse nome',
     'voce-mesmo': 'Esse nome é o seu',
     'sem-pedido': 'Esse pedido não está mais aqui',
     'sem-personagem': 'Crie seu personagem antes',
+    'lista-de-amigos-cheia': 'Sua lista está cheia',
+    'lista-do-outro-cheia': 'A lista dessa pessoa está cheia',
+    'nao-sao-amigos': 'Vocês já não são amigos',
   } satisfies Record<FriendRefusal, string>,
   offline: 'Sem conexão',
 } as const

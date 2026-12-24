@@ -23,6 +23,7 @@ import type { FarmPlots } from './FarmPlots'
 import type { FarmSession } from './FarmSession'
 import type { FarmTouch } from './FarmTouch'
 import type { SceneVoice, VoiceShown } from '../voice/SceneVoice'
+import type { FriendButton } from '../ui/friends/FriendsSheet'
 import type { GardenGate } from './GardenGate'
 import type { FarmMailbox } from './FarmMailbox'
 import type { CedinhoTour } from './CedinhoTour'
@@ -150,9 +151,14 @@ export class FarmDebugView {
     return panel.isSettled ? panel.text : null
   }
 
-  /** A person's button on the friends sheet (accept, refuse, or a friend's gift), once the sheet stands still. */
-  friendButton(name: string, which: 'accept' | 'refuse' | 'gift'): { x: number; y: number } | null {
+  /** A person's button on the friends sheet (accept, refuse, or a friend's gift or X), once the sheet stands still. */
+  friendButton(name: string, which: FriendButton): { x: number; y: number } | null {
     return this.parts().hud.friendsSheet.buttonOf(name, which)
+  }
+
+  /** A plank of the question before a friendship ends, while it asks. */
+  unfriendPlank(which: 'no' | 'yes'): { x: number; y: number } | null {
+    return this.parts().hud.friendsSheet.unfriendPlank(which)
   }
 
   /** A plank of the gift paper over the Bolsa (#195), while it is open. */

@@ -1,13 +1,11 @@
 import { VILLAGE_NPCS, type CharacterBody } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { VILLAGE_NPC_VOICE } from '../constants/audio'
-import { FISHING_INTRO, LESSON, LESSON_PORTRAIT_RADIUS } from '../constants/fishing'
-import { FRIEND_PORTRAIT } from '../constants/friends'
+import { FISHING_INTRO, LESSON } from '../constants/fishing'
 import { TOUR_FEEL } from '../constants/tour'
 import type { DialogBox } from '../ui/DialogBox'
-import { FriendPortraits } from '../ui/friends/FriendPortraits'
-import { ensureRingedDisc } from '../ui/headPortrait'
 import { openSpeechBox } from '../ui/speechBox'
+import { addSpeechPortrait, speechHead } from '../ui/speechPortrait'
 import { npcLine } from '../village/npcLine'
 
 /** The player advances the introduction. The game advances the cues once the line is cast. */
@@ -23,7 +21,7 @@ export class FishingLesson {
     private readonly bottom: () => number,
     private readonly play: (id: string, semitones?: number) => void,
   ) {
-    this.portrait = new FriendPortraits(scene, LESSON_PORTRAIT_RADIUS).portraitOf(VILLAGE_NPCS.ana.look)
+    this.portrait = speechHead(scene, 'ana')
   }
 
   owns(object: Phaser.GameObjects.GameObject): boolean {
@@ -81,16 +79,10 @@ export class FishingLesson {
     )
     void this.portrait.then((key) => {
       if (!key || !box.container.active || this.box !== box) return
-      const { ring, colours } = FRIEND_PORTRAIT
-      const radius = LESSON_PORTRAIT_RADIUS
-      const backdropKey = 'ana-aula-retrato-fundo'
-      ensureRingedDisc(scene, backdropKey, radius + ring, ring, { ring: colours.ring, fill: colours.backdrop })
-      const x = Math.round(box.bounds().width / 2 - radius - ring)
-      const y = -Math.round(box.height / 2)
-      this.disc = scene.add.image(x, y, backdropKey).setScrollFactor(0)
-      this.disc.setInteractive({ useHandCursor: true }).on('pointerup', () => box.advance())
-      const head = scene.add.image(x, y, key).setScrollFactor(0)
-      box.container.add([this.disc, head])
+      const portrait = addSpeechPortrait(scene, key, () => box.advance())
+      portrait.place(box.bounds().width, box.height)
+      this.disc = portrait.disc
+      box.container.add([portrait.disc, portrait.head])
     })
   }
 
