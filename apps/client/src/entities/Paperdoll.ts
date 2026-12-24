@@ -4,6 +4,7 @@ import type { CharacterCycle, CharacterLook } from '../constants/character'
 import { BAKED_CHARACTER_PREFIX, CHARACTER_CYCLE, WALK_CYCLE_TIME_SCALE } from '../constants/character'
 import { bodyKey, cycleTag, layerKeys, layersInfoKey, type CharacterLayersInfo } from './characterLook'
 import { addSheetAnimations, type AsepriteSheet, type SheetPoint } from './asepriteSheet'
+import { BakeQueue } from './BakeQueue'
 import { sheetForCycles, type SheetArea } from './sheetCycles'
 import { frameHasPixels, isTrimmedSheet, planPackedBake } from './packedBake'
 import { CharacterSheets } from './characterSheets'
@@ -40,13 +41,18 @@ interface BakedLookEntry {
 
 interface BakedLookCache {
   entries: Map<string, BakedLookEntry>
-  inFlight: Map<string, Promise<BakedLookEntry | undefined>>
-  /**
-   * Looks bake one after another: a look's layer sheets are tens of MB of video memory each, and a scene that dresses
-   * many figures at once (the village's NPCs) held them all together and crashed an iPhone's tab (Lucas 2026-12-12).
-   */
-  bakeQueue: Promise<unknown>
-  looksWaiting: number
+  queue: BakeQueue<BakedLookEntry>
+}
+
+/** A look a doll asks for. */
+interface LookRequest {
+  scene: Phaser.Scene
+  look: CharacterLook
+  cycles: readonly CharacterCycle[] | undefined
+  /** False once the doll wants another look or is gone. */
+  wanted: () => boolean
+  /** Takes the look's layer sheets once it is baked: calling `release` frees them. */
+  takeSheets: (release: () => void) => void
 }
 
 const caches = new WeakMap<Phaser.Game, BakedLookCache>()
@@ -54,14 +60,14 @@ const caches = new WeakMap<Phaser.Game, BakedLookCache>()
 function cacheOf(game: Phaser.Game): BakedLookCache {
   let cache = caches.get(game)
   if (!cache) {
-    cache = { entries: new Map(), inFlight: new Map(), bakeQueue: Promise.resolve(), looksWaiting: 0 }
+    cache = { entries: new Map(), queue: new BakeQueue() }
     caches.set(game, cache)
   }
   return cache
 }
 
 /** Looks asked for and not baked yet (scripted checks wait for a map's figures to be dressed). */
-export const dollsDressing = (game: Phaser.Game): number => caches.get(game)?.looksWaiting ?? 0
+export const dollsDressing = (game: Phaser.Game): number => caches.get(game)?.queue.size ?? 0
 
 /**
  * A character drawn as atelier's paperdoll: the bare body and the clothes worn, by their layer. Every layer sheet
@@ -76,20 +82,28 @@ export class Paperdoll {
   private cycle: CharacterCycle | undefined
   private held: BakedLookEntry | undefined
   private wanted: CharacterLook | undefined
+  /** Frees the layer sheets a doll that keeps them holds. */
+  private releaseSheets: () => void = () => undefined
   /** Ready when the look last asked for is on the sprite. */
   ready: Promise<void> = Promise.resolve()
 
   /**
    * `cycles` limits the doll to those cycles (the entry screens only stand idle): only their part of each sheet is
-   * baked, so a look changes fast there; the farm's dolls take every cycle.
+   * baked, so a look changes fast there; the farm's dolls take every cycle. `keepsSheets` holds a look's layer sheets
+   * until the next look has taken its own: a farmer being dressed piece by piece loads only what changed.
    */
   constructor(
     private readonly scene: Phaser.Scene,
     look: CharacterLook,
     private readonly cycles?: readonly CharacterCycle[],
+    private readonly keepsSheets = false,
   ) {
     this.sprite = scene.add.sprite(0, 0, EMPTY_TEXTURE).setVisible(false)
-    this.sprite.once(Phaser.GameObjects.Events.DESTROY, () => this.releaseHeld())
+    this.sprite.once(Phaser.GameObjects.Events.DESTROY, () => {
+      this.wanted = undefined
+      this.releaseHeld()
+      this.releaseSheets()
+    })
     this.setLook(look)
   }
 
@@ -107,7 +121,10 @@ export class Paperdoll {
       this.ready = Promise.resolve()
       return
     }
-    this.ready = acquireBakedLook(this.scene, look, this.cycles).then((loaded) => {
+    const { scene, cycles } = this
+    const wanted = () => this.wanted === look
+    const takeSheets = (release: () => void) => this.takeSheets(release)
+    this.ready = acquireBakedLook({ scene, look, cycles, wanted, takeSheets }).then((loaded) => {
       if (!loaded) return
       if (this.wanted === look && this.sprite.active) {
         this.apply(loaded)
@@ -247,6 +264,12 @@ export class Paperdoll {
     if (previous && previous !== entry) releaseBaked(this.scene, previous)
   }
 
+  private takeSheets(release: () => void): void {
+    if (!this.keepsSheets || !this.sprite.active) return release()
+    this.releaseSheets()
+    this.releaseSheets = release
+  }
+
   private releaseHeld(): void {
     if (!this.held) return
     const previous = this.held
@@ -261,12 +284,15 @@ export class Paperdoll {
   }
 }
 
+interface LookInfo {
+  info: CharacterLayersInfo
+  /** The look's layer sheets, bottom first. */
+  keys: string[]
+  textureKey: string
+}
+
 /** The look's layer table (eager: atelier's camadas.json) and its baked texture key. */
-function lookInfo(
-  scene: Phaser.Scene,
-  look: CharacterLook,
-  cycles: readonly CharacterCycle[] | undefined,
-): { info: CharacterLayersInfo; keys: string[]; textureKey: string } {
+function lookInfo(scene: Phaser.Scene, look: CharacterLook, cycles: readonly CharacterCycle[] | undefined): LookInfo {
   const info = scene.cache.json.get(layersInfoKey(look)) as CharacterLayersInfo | undefined
   if (!info) throw new Error(`no layer info "${layersInfoKey(look)}": run pnpm art:export`)
   const keys = layerKeys(look, info)
@@ -297,49 +323,29 @@ function releaseBaked(scene: Phaser.Scene, entry: BakedLookEntry): void {
 }
 
 /**
- * Loads a look's layer sheets, bakes the part its cycles take into one DynamicTexture (one look at a time via
- * `bakeQueue`, deduplicating concurrent requests for the same look), drops the layer sheets after the frame that
- * renders the bake before the next look loads, and returns a retained entry.
+ * Loads a look's layer sheets, bakes the part its cycles take into one DynamicTexture (one look at a time via the
+ * game's BakeQueue), gives the sheets up after the frame that renders the bake, before the next look loads, and
+ * returns a retained entry; undefined once the look is no longer wanted or its scene has left.
  */
-async function acquireBakedLook(
-  scene: Phaser.Scene,
-  look: CharacterLook,
-  cycles: readonly CharacterCycle[] | undefined,
-): Promise<BakedLookEntry | undefined> {
-  const { info, keys, textureKey } = lookInfo(scene, look, cycles)
+async function acquireBakedLook(request: LookRequest): Promise<BakedLookEntry | undefined> {
+  const { scene, look, cycles, wanted } = request
+  const info = lookInfo(scene, look, cycles)
+  const { textureKey } = info
   const cache = cacheOf(scene.game)
 
   const existing = retainBaked(scene, textureKey)
   if (existing) return existing
 
-  let pending = cache.inFlight.get(textureKey)
-  if (!pending) {
-    cache.looksWaiting++
-    const turn = cache.bakeQueue
-      .then(() => bakeLookOnce(scene, look, cycles, info, keys, textureKey, cache))
-      .finally(() => {
-        cache.looksWaiting--
-        if (cache.inFlight.get(textureKey) === turn) cache.inFlight.delete(textureKey)
-      })
-    cache.bakeQueue = turn.catch(() => undefined)
-    cache.inFlight.set(textureKey, turn)
-    pending = turn
-  }
-
-  const entry = await pending
+  const entry = await cache.queue.add(textureKey, () => bakeLookOnce(request, info, cache), wanted)
   if (!scene.sys.isActive()) return undefined
-  if (!entry || !scene.textures.exists(textureKey)) return acquireBakedLook(scene, look, cycles)
+  if (!entry || !scene.textures.exists(textureKey)) return wanted() ? acquireBakedLook(request) : undefined
   entry.refs++
   return entry
 }
 
 async function bakeLookOnce(
-  scene: Phaser.Scene,
-  look: CharacterLook,
-  cycles: readonly CharacterCycle[] | undefined,
-  info: CharacterLayersInfo,
-  keys: readonly string[],
-  textureKey: string,
+  { scene, look, cycles, takeSheets }: LookRequest,
+  { info, keys, textureKey }: LookInfo,
   cache: BakedLookCache,
 ): Promise<BakedLookEntry | undefined> {
   if (!scene.sys.isActive()) return undefined
@@ -374,7 +380,7 @@ async function bakeLookOnce(
     deferredRelease = true
     await new Promise<void>((resolve) =>
       scene.game.events.once(Phaser.Core.Events.POST_RENDER, () => {
-        releaseSheets()
+        takeSheets(releaseSheets)
         resolve()
       }),
     )
