@@ -148,6 +148,7 @@
     "turns": 1,
     "lean": true,
     "loopsInAtlas": true,
+    "painted": true,
     "delit": {
      "emissive": [
       "@janela"
