@@ -236,8 +236,8 @@ export class FriendLineView {
   }
 
   /**
-   * Lays the line out in the list's window: `left`, `width` and `top` of the line on the screen. A line out
-   * of the window is hidden; the sheet's foot covers what the last one lacks (SheetFoot).
+   * Lays the line out in the list's window: `left`, `width` and `top` of the line on the screen. A line that
+   * does not fit the window whole is hidden.
    */
   place(left: number, width: number, top: number, alpha: number, inWindow: boolean, sheetVisible: boolean): void {
     this.inWindow = inWindow
