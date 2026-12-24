@@ -1,6 +1,12 @@
 {
  "character": "mulher",
- "variant": null,
+ "skins": [
+  null,
+  "morena",
+  "escura",
+  "clara",
+  "retinta"
+ ],
  "frameArt": [
   123,
   108
@@ -619,8 +625,10 @@
   }
  ],
  "body": {
+  "variants": [
+   null
+  ],
   "atlas": "personagens/mulher/corpo.png",
-  "atlasScreen": "personagens/mulher/corpo@2x.png",
   "sheet": "personagens/mulher/corpo.json",
   "shadow": "personagens/mulher/corpo_sombra.png"
  },
@@ -629,18 +637,34 @@
    "item": "botas",
    "slot": "feet",
    "layer": 1,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "claras",
+      "vermelho",
+      "laranja",
+      "amarelo",
+      "creme",
+      "lilas",
+      "roxo",
+      "azul",
+      "jeans",
+      "verde",
+      "verde-escuro",
+      "caqui",
+      "preto"
+     ],
      "atlas": "personagens/mulher/botas.png",
-     "atlasScreen": "personagens/mulher/botas@2x.png",
      "sheet": "personagens/mulher/botas.json"
     },
     {
-     "variant": "claras",
-     "atlas": "personagens/mulher/botas_claras.png",
-     "atlasScreen": "personagens/mulher/botas_claras@2x.png",
-     "sheet": "personagens/mulher/botas_claras.json"
+     "variants": [
+      "branca",
+      "rosa"
+     ],
+     "atlas": "personagens/mulher/botas_branca.png",
+     "sheet": "personagens/mulher/botas_branca.json"
     }
    ]
   },
@@ -648,36 +672,34 @@
    "item": "calca",
    "slot": "bottom",
    "layer": 2,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "marrom",
+      "caqui",
+      "preto",
+      "verde-escuro",
+      "vermelho",
+      "laranja",
+      "amarelo",
+      "creme",
+      "lilas",
+      "roxo",
+      "azul",
+      "verde",
+      "couro"
+     ],
      "atlas": "personagens/mulher/calca.png",
-     "atlasScreen": "personagens/mulher/calca@2x.png",
      "sheet": "personagens/mulher/calca.json"
     },
     {
-     "variant": "marrom",
-     "atlas": "personagens/mulher/calca_marrom.png",
-     "atlasScreen": "personagens/mulher/calca_marrom@2x.png",
-     "sheet": "personagens/mulher/calca_marrom.json"
-    },
-    {
-     "variant": "caqui",
-     "atlas": "personagens/mulher/calca_caqui.png",
-     "atlasScreen": "personagens/mulher/calca_caqui@2x.png",
-     "sheet": "personagens/mulher/calca_caqui.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/calca_preto.png",
-     "atlasScreen": "personagens/mulher/calca_preto@2x.png",
-     "sheet": "personagens/mulher/calca_preto.json"
-    },
-    {
-     "variant": "verde-escuro",
-     "atlas": "personagens/mulher/calca_verde-escuro.png",
-     "atlasScreen": "personagens/mulher/calca_verde-escuro@2x.png",
-     "sheet": "personagens/mulher/calca_verde-escuro.json"
+     "variants": [
+      "branca",
+      "rosa"
+     ],
+     "atlas": "personagens/mulher/calca_branca.png",
+     "sheet": "personagens/mulher/calca_branca.json"
     }
    ]
   },
@@ -685,36 +707,34 @@
    "item": "saia",
    "slot": "bottom",
    "layer": 2,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "marrom",
+      "caqui",
+      "preto",
+      "verde-escuro",
+      "vermelho",
+      "laranja",
+      "amarelo",
+      "creme",
+      "lilas",
+      "roxo",
+      "azul",
+      "verde",
+      "couro"
+     ],
      "atlas": "personagens/mulher/saia.png",
-     "atlasScreen": "personagens/mulher/saia@2x.png",
      "sheet": "personagens/mulher/saia.json"
     },
     {
-     "variant": "marrom",
-     "atlas": "personagens/mulher/saia_marrom.png",
-     "atlasScreen": "personagens/mulher/saia_marrom@2x.png",
-     "sheet": "personagens/mulher/saia_marrom.json"
-    },
-    {
-     "variant": "caqui",
-     "atlas": "personagens/mulher/saia_caqui.png",
-     "atlasScreen": "personagens/mulher/saia_caqui@2x.png",
-     "sheet": "personagens/mulher/saia_caqui.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/saia_preto.png",
-     "atlasScreen": "personagens/mulher/saia_preto@2x.png",
-     "sheet": "personagens/mulher/saia_preto.json"
-    },
-    {
-     "variant": "verde-escuro",
-     "atlas": "personagens/mulher/saia_verde-escuro.png",
-     "atlasScreen": "personagens/mulher/saia_verde-escuro@2x.png",
-     "sheet": "personagens/mulher/saia_verde-escuro.json"
+     "variants": [
+      "branca",
+      "rosa"
+     ],
+     "atlas": "personagens/mulher/saia_branca.png",
+     "sheet": "personagens/mulher/saia_branca.json"
     }
    ]
   },
@@ -722,54 +742,34 @@
    "item": "blusa-alca",
    "slot": "top",
    "layer": 3,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "azul",
+      "verde",
+      "creme",
+      "preto",
+      "amarelo",
+      "lilas",
+      "laranja",
+      "roxo",
+      "jeans",
+      "verde-escuro",
+      "caqui",
+      "couro",
+      "marrom"
+     ],
      "atlas": "personagens/mulher/blusa-alca.png",
-     "atlasScreen": "personagens/mulher/blusa-alca@2x.png",
      "sheet": "personagens/mulher/blusa-alca.json"
     },
     {
-     "variant": "azul",
-     "atlas": "personagens/mulher/blusa-alca_azul.png",
-     "atlasScreen": "personagens/mulher/blusa-alca_azul@2x.png",
-     "sheet": "personagens/mulher/blusa-alca_azul.json"
-    },
-    {
-     "variant": "verde",
-     "atlas": "personagens/mulher/blusa-alca_verde.png",
-     "atlasScreen": "personagens/mulher/blusa-alca_verde@2x.png",
-     "sheet": "personagens/mulher/blusa-alca_verde.json"
-    },
-    {
-     "variant": "creme",
-     "atlas": "personagens/mulher/blusa-alca_creme.png",
-     "atlasScreen": "personagens/mulher/blusa-alca_creme@2x.png",
-     "sheet": "personagens/mulher/blusa-alca_creme.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/blusa-alca_preto.png",
-     "atlasScreen": "personagens/mulher/blusa-alca_preto@2x.png",
-     "sheet": "personagens/mulher/blusa-alca_preto.json"
-    },
-    {
-     "variant": "amarelo",
-     "atlas": "personagens/mulher/blusa-alca_amarelo.png",
-     "atlasScreen": "personagens/mulher/blusa-alca_amarelo@2x.png",
-     "sheet": "personagens/mulher/blusa-alca_amarelo.json"
-    },
-    {
-     "variant": "rosa",
+     "variants": [
+      "rosa",
+      "branca"
+     ],
      "atlas": "personagens/mulher/blusa-alca_rosa.png",
-     "atlasScreen": "personagens/mulher/blusa-alca_rosa@2x.png",
      "sheet": "personagens/mulher/blusa-alca_rosa.json"
-    },
-    {
-     "variant": "lilas",
-     "atlas": "personagens/mulher/blusa-alca_lilas.png",
-     "atlasScreen": "personagens/mulher/blusa-alca_lilas@2x.png",
-     "sheet": "personagens/mulher/blusa-alca_lilas.json"
     }
    ]
   },
@@ -777,66 +777,41 @@
    "item": "camisa",
    "slot": "top",
    "layer": 3,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "azul",
+      "verde",
+      "creme",
+      "preto",
+      "amarelo",
+      "lilas",
+      "laranja",
+      "roxo",
+      "jeans",
+      "verde-escuro",
+      "caqui",
+      "couro",
+      "marrom"
+     ],
      "atlas": "personagens/mulher/camisa.png",
-     "atlasScreen": "personagens/mulher/camisa@2x.png",
      "sheet": "personagens/mulher/camisa.json"
     },
     {
-     "variant": "azul",
-     "atlas": "personagens/mulher/camisa_azul.png",
-     "atlasScreen": "personagens/mulher/camisa_azul@2x.png",
-     "sheet": "personagens/mulher/camisa_azul.json"
-    },
-    {
-     "variant": "verde",
-     "atlas": "personagens/mulher/camisa_verde.png",
-     "atlasScreen": "personagens/mulher/camisa_verde@2x.png",
-     "sheet": "personagens/mulher/camisa_verde.json"
-    },
-    {
-     "variant": "creme",
-     "atlas": "personagens/mulher/camisa_creme.png",
-     "atlasScreen": "personagens/mulher/camisa_creme@2x.png",
-     "sheet": "personagens/mulher/camisa_creme.json"
-    },
-    {
-     "variant": "branca",
+     "variants": [
+      "branca",
+      "rosa"
+     ],
      "atlas": "personagens/mulher/camisa_branca.png",
-     "atlasScreen": "personagens/mulher/camisa_branca@2x.png",
      "sheet": "personagens/mulher/camisa_branca.json"
     },
     {
-     "variant": "xadrez-vermelho",
+     "variants": [
+      "xadrez-vermelho"
+     ],
      "atlas": "personagens/mulher/camisa_xadrez-vermelho.png",
-     "atlasScreen": "personagens/mulher/camisa_xadrez-vermelho@2x.png",
      "sheet": "personagens/mulher/camisa_xadrez-vermelho.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/camisa_preto.png",
-     "atlasScreen": "personagens/mulher/camisa_preto@2x.png",
-     "sheet": "personagens/mulher/camisa_preto.json"
-    },
-    {
-     "variant": "amarelo",
-     "atlas": "personagens/mulher/camisa_amarelo.png",
-     "atlasScreen": "personagens/mulher/camisa_amarelo@2x.png",
-     "sheet": "personagens/mulher/camisa_amarelo.json"
-    },
-    {
-     "variant": "rosa",
-     "atlas": "personagens/mulher/camisa_rosa.png",
-     "atlasScreen": "personagens/mulher/camisa_rosa@2x.png",
-     "sheet": "personagens/mulher/camisa_rosa.json"
-    },
-    {
-     "variant": "lilas",
-     "atlas": "personagens/mulher/camisa_lilas.png",
-     "atlasScreen": "personagens/mulher/camisa_lilas@2x.png",
-     "sheet": "personagens/mulher/camisa_lilas.json"
     }
    ]
   },
@@ -844,54 +819,34 @@
    "item": "camisa-botoes",
    "slot": "top",
    "layer": 3,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "azul",
+      "verde",
+      "creme",
+      "preto",
+      "amarelo",
+      "lilas",
+      "laranja",
+      "roxo",
+      "jeans",
+      "verde-escuro",
+      "caqui",
+      "couro",
+      "marrom"
+     ],
      "atlas": "personagens/mulher/camisa-botoes.png",
-     "atlasScreen": "personagens/mulher/camisa-botoes@2x.png",
      "sheet": "personagens/mulher/camisa-botoes.json"
     },
     {
-     "variant": "azul",
-     "atlas": "personagens/mulher/camisa-botoes_azul.png",
-     "atlasScreen": "personagens/mulher/camisa-botoes_azul@2x.png",
-     "sheet": "personagens/mulher/camisa-botoes_azul.json"
-    },
-    {
-     "variant": "verde",
-     "atlas": "personagens/mulher/camisa-botoes_verde.png",
-     "atlasScreen": "personagens/mulher/camisa-botoes_verde@2x.png",
-     "sheet": "personagens/mulher/camisa-botoes_verde.json"
-    },
-    {
-     "variant": "creme",
-     "atlas": "personagens/mulher/camisa-botoes_creme.png",
-     "atlasScreen": "personagens/mulher/camisa-botoes_creme@2x.png",
-     "sheet": "personagens/mulher/camisa-botoes_creme.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/camisa-botoes_preto.png",
-     "atlasScreen": "personagens/mulher/camisa-botoes_preto@2x.png",
-     "sheet": "personagens/mulher/camisa-botoes_preto.json"
-    },
-    {
-     "variant": "amarelo",
-     "atlas": "personagens/mulher/camisa-botoes_amarelo.png",
-     "atlasScreen": "personagens/mulher/camisa-botoes_amarelo@2x.png",
-     "sheet": "personagens/mulher/camisa-botoes_amarelo.json"
-    },
-    {
-     "variant": "rosa",
+     "variants": [
+      "rosa",
+      "branca"
+     ],
      "atlas": "personagens/mulher/camisa-botoes_rosa.png",
-     "atlasScreen": "personagens/mulher/camisa-botoes_rosa@2x.png",
      "sheet": "personagens/mulher/camisa-botoes_rosa.json"
-    },
-    {
-     "variant": "lilas",
-     "atlas": "personagens/mulher/camisa-botoes_lilas.png",
-     "atlasScreen": "personagens/mulher/camisa-botoes_lilas@2x.png",
-     "sheet": "personagens/mulher/camisa-botoes_lilas.json"
     }
    ]
   },
@@ -899,54 +854,34 @@
    "item": "camisa-listrada",
    "slot": "top",
    "layer": 3,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "azul",
+      "verde",
+      "preto",
+      "amarelo",
+      "rosa",
+      "lilas",
+      "laranja",
+      "roxo",
+      "jeans",
+      "verde-escuro",
+      "caqui",
+      "couro",
+      "marrom"
+     ],
      "atlas": "personagens/mulher/camisa-listrada.png",
-     "atlasScreen": "personagens/mulher/camisa-listrada@2x.png",
      "sheet": "personagens/mulher/camisa-listrada.json"
     },
     {
-     "variant": "azul",
-     "atlas": "personagens/mulher/camisa-listrada_azul.png",
-     "atlasScreen": "personagens/mulher/camisa-listrada_azul@2x.png",
-     "sheet": "personagens/mulher/camisa-listrada_azul.json"
-    },
-    {
-     "variant": "verde",
-     "atlas": "personagens/mulher/camisa-listrada_verde.png",
-     "atlasScreen": "personagens/mulher/camisa-listrada_verde@2x.png",
-     "sheet": "personagens/mulher/camisa-listrada_verde.json"
-    },
-    {
-     "variant": "creme",
+     "variants": [
+      "creme",
+      "branca"
+     ],
      "atlas": "personagens/mulher/camisa-listrada_creme.png",
-     "atlasScreen": "personagens/mulher/camisa-listrada_creme@2x.png",
      "sheet": "personagens/mulher/camisa-listrada_creme.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/camisa-listrada_preto.png",
-     "atlasScreen": "personagens/mulher/camisa-listrada_preto@2x.png",
-     "sheet": "personagens/mulher/camisa-listrada_preto.json"
-    },
-    {
-     "variant": "amarelo",
-     "atlas": "personagens/mulher/camisa-listrada_amarelo.png",
-     "atlasScreen": "personagens/mulher/camisa-listrada_amarelo@2x.png",
-     "sheet": "personagens/mulher/camisa-listrada_amarelo.json"
-    },
-    {
-     "variant": "rosa",
-     "atlas": "personagens/mulher/camisa-listrada_rosa.png",
-     "atlasScreen": "personagens/mulher/camisa-listrada_rosa@2x.png",
-     "sheet": "personagens/mulher/camisa-listrada_rosa.json"
-    },
-    {
-     "variant": "lilas",
-     "atlas": "personagens/mulher/camisa-listrada_lilas.png",
-     "atlasScreen": "personagens/mulher/camisa-listrada_lilas@2x.png",
-     "sheet": "personagens/mulher/camisa-listrada_lilas.json"
     }
    ]
   },
@@ -954,54 +889,40 @@
    "item": "camisa-xadrez",
    "slot": "top",
    "layer": 3,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "azul",
+      "verde",
+      "creme",
+      "amarelo",
+      "rosa",
+      "lilas",
+      "laranja",
+      "jeans",
+      "caqui",
+      "couro",
+      "marrom"
+     ],
      "atlas": "personagens/mulher/camisa-xadrez.png",
-     "atlasScreen": "personagens/mulher/camisa-xadrez@2x.png",
      "sheet": "personagens/mulher/camisa-xadrez.json"
     },
     {
-     "variant": "azul",
-     "atlas": "personagens/mulher/camisa-xadrez_azul.png",
-     "atlasScreen": "personagens/mulher/camisa-xadrez_azul@2x.png",
-     "sheet": "personagens/mulher/camisa-xadrez_azul.json"
-    },
-    {
-     "variant": "verde",
-     "atlas": "personagens/mulher/camisa-xadrez_verde.png",
-     "atlasScreen": "personagens/mulher/camisa-xadrez_verde@2x.png",
-     "sheet": "personagens/mulher/camisa-xadrez_verde.json"
-    },
-    {
-     "variant": "creme",
-     "atlas": "personagens/mulher/camisa-xadrez_creme.png",
-     "atlasScreen": "personagens/mulher/camisa-xadrez_creme@2x.png",
-     "sheet": "personagens/mulher/camisa-xadrez_creme.json"
-    },
-    {
-     "variant": "preto",
+     "variants": [
+      "preto",
+      "roxo",
+      "verde-escuro"
+     ],
      "atlas": "personagens/mulher/camisa-xadrez_preto.png",
-     "atlasScreen": "personagens/mulher/camisa-xadrez_preto@2x.png",
      "sheet": "personagens/mulher/camisa-xadrez_preto.json"
     },
     {
-     "variant": "amarelo",
-     "atlas": "personagens/mulher/camisa-xadrez_amarelo.png",
-     "atlasScreen": "personagens/mulher/camisa-xadrez_amarelo@2x.png",
-     "sheet": "personagens/mulher/camisa-xadrez_amarelo.json"
-    },
-    {
-     "variant": "rosa",
-     "atlas": "personagens/mulher/camisa-xadrez_rosa.png",
-     "atlasScreen": "personagens/mulher/camisa-xadrez_rosa@2x.png",
-     "sheet": "personagens/mulher/camisa-xadrez_rosa.json"
-    },
-    {
-     "variant": "lilas",
-     "atlas": "personagens/mulher/camisa-xadrez_lilas.png",
-     "atlasScreen": "personagens/mulher/camisa-xadrez_lilas@2x.png",
-     "sheet": "personagens/mulher/camisa-xadrez_lilas.json"
+     "variants": [
+      "branca"
+     ],
+     "atlas": "personagens/mulher/camisa-xadrez_branca.png",
+     "sheet": "personagens/mulher/camisa-xadrez_branca.json"
     }
    ]
   },
@@ -1009,11 +930,12 @@
    "item": "colete-pesca",
    "slot": "apron",
    "layer": 3,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null
+     ],
      "atlas": "personagens/mulher/colete-pesca.png",
-     "atlasScreen": "personagens/mulher/colete-pesca@2x.png",
      "sheet": "personagens/mulher/colete-pesca.json"
     }
    ]
@@ -1022,48 +944,19 @@
    "item": "cabelo-black-power",
    "slot": "hair",
    "layer": 4,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
      "atlas": "personagens/mulher/cabelo-black-power.png",
-     "atlasScreen": "personagens/mulher/cabelo-black-power@2x.png",
      "sheet": "personagens/mulher/cabelo-black-power.json"
-    },
-    {
-     "variant": "loiro",
-     "atlas": "personagens/mulher/cabelo-black-power_loiro.png",
-     "atlasScreen": "personagens/mulher/cabelo-black-power_loiro@2x.png",
-     "sheet": "personagens/mulher/cabelo-black-power_loiro.json"
-    },
-    {
-     "variant": "ruivo",
-     "atlas": "personagens/mulher/cabelo-black-power_ruivo.png",
-     "atlasScreen": "personagens/mulher/cabelo-black-power_ruivo@2x.png",
-     "sheet": "personagens/mulher/cabelo-black-power_ruivo.json"
-    },
-    {
-     "variant": "grisalho",
-     "atlas": "personagens/mulher/cabelo-black-power_grisalho.png",
-     "atlasScreen": "personagens/mulher/cabelo-black-power_grisalho@2x.png",
-     "sheet": "personagens/mulher/cabelo-black-power_grisalho.json"
-    },
-    {
-     "variant": "branco",
-     "atlas": "personagens/mulher/cabelo-black-power_branco.png",
-     "atlasScreen": "personagens/mulher/cabelo-black-power_branco@2x.png",
-     "sheet": "personagens/mulher/cabelo-black-power_branco.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/cabelo-black-power_preto.png",
-     "atlasScreen": "personagens/mulher/cabelo-black-power_preto@2x.png",
-     "sheet": "personagens/mulher/cabelo-black-power_preto.json"
-    },
-    {
-     "variant": "castanho-claro",
-     "atlas": "personagens/mulher/cabelo-black-power_castanho-claro.png",
-     "atlasScreen": "personagens/mulher/cabelo-black-power_castanho-claro@2x.png",
-     "sheet": "personagens/mulher/cabelo-black-power_castanho-claro.json"
     }
    ]
   },
@@ -1071,48 +964,19 @@
    "item": "cabelo-cachos",
    "slot": "hair",
    "layer": 4,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
      "atlas": "personagens/mulher/cabelo-cachos.png",
-     "atlasScreen": "personagens/mulher/cabelo-cachos@2x.png",
      "sheet": "personagens/mulher/cabelo-cachos.json"
-    },
-    {
-     "variant": "loiro",
-     "atlas": "personagens/mulher/cabelo-cachos_loiro.png",
-     "atlasScreen": "personagens/mulher/cabelo-cachos_loiro@2x.png",
-     "sheet": "personagens/mulher/cabelo-cachos_loiro.json"
-    },
-    {
-     "variant": "ruivo",
-     "atlas": "personagens/mulher/cabelo-cachos_ruivo.png",
-     "atlasScreen": "personagens/mulher/cabelo-cachos_ruivo@2x.png",
-     "sheet": "personagens/mulher/cabelo-cachos_ruivo.json"
-    },
-    {
-     "variant": "grisalho",
-     "atlas": "personagens/mulher/cabelo-cachos_grisalho.png",
-     "atlasScreen": "personagens/mulher/cabelo-cachos_grisalho@2x.png",
-     "sheet": "personagens/mulher/cabelo-cachos_grisalho.json"
-    },
-    {
-     "variant": "branco",
-     "atlas": "personagens/mulher/cabelo-cachos_branco.png",
-     "atlasScreen": "personagens/mulher/cabelo-cachos_branco@2x.png",
-     "sheet": "personagens/mulher/cabelo-cachos_branco.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/cabelo-cachos_preto.png",
-     "atlasScreen": "personagens/mulher/cabelo-cachos_preto@2x.png",
-     "sheet": "personagens/mulher/cabelo-cachos_preto.json"
-    },
-    {
-     "variant": "castanho-claro",
-     "atlas": "personagens/mulher/cabelo-cachos_castanho-claro.png",
-     "atlasScreen": "personagens/mulher/cabelo-cachos_castanho-claro@2x.png",
-     "sheet": "personagens/mulher/cabelo-cachos_castanho-claro.json"
     }
    ]
   },
@@ -1120,48 +984,19 @@
    "item": "cabelo-chanel",
    "slot": "hair",
    "layer": 4,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
      "atlas": "personagens/mulher/cabelo-chanel.png",
-     "atlasScreen": "personagens/mulher/cabelo-chanel@2x.png",
      "sheet": "personagens/mulher/cabelo-chanel.json"
-    },
-    {
-     "variant": "loiro",
-     "atlas": "personagens/mulher/cabelo-chanel_loiro.png",
-     "atlasScreen": "personagens/mulher/cabelo-chanel_loiro@2x.png",
-     "sheet": "personagens/mulher/cabelo-chanel_loiro.json"
-    },
-    {
-     "variant": "ruivo",
-     "atlas": "personagens/mulher/cabelo-chanel_ruivo.png",
-     "atlasScreen": "personagens/mulher/cabelo-chanel_ruivo@2x.png",
-     "sheet": "personagens/mulher/cabelo-chanel_ruivo.json"
-    },
-    {
-     "variant": "grisalho",
-     "atlas": "personagens/mulher/cabelo-chanel_grisalho.png",
-     "atlasScreen": "personagens/mulher/cabelo-chanel_grisalho@2x.png",
-     "sheet": "personagens/mulher/cabelo-chanel_grisalho.json"
-    },
-    {
-     "variant": "branco",
-     "atlas": "personagens/mulher/cabelo-chanel_branco.png",
-     "atlasScreen": "personagens/mulher/cabelo-chanel_branco@2x.png",
-     "sheet": "personagens/mulher/cabelo-chanel_branco.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/cabelo-chanel_preto.png",
-     "atlasScreen": "personagens/mulher/cabelo-chanel_preto@2x.png",
-     "sheet": "personagens/mulher/cabelo-chanel_preto.json"
-    },
-    {
-     "variant": "castanho-claro",
-     "atlas": "personagens/mulher/cabelo-chanel_castanho-claro.png",
-     "atlasScreen": "personagens/mulher/cabelo-chanel_castanho-claro@2x.png",
-     "sheet": "personagens/mulher/cabelo-chanel_castanho-claro.json"
     }
    ]
   },
@@ -1169,48 +1004,19 @@
    "item": "cabelo-coque",
    "slot": "hair",
    "layer": 4,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
      "atlas": "personagens/mulher/cabelo-coque.png",
-     "atlasScreen": "personagens/mulher/cabelo-coque@2x.png",
      "sheet": "personagens/mulher/cabelo-coque.json"
-    },
-    {
-     "variant": "loiro",
-     "atlas": "personagens/mulher/cabelo-coque_loiro.png",
-     "atlasScreen": "personagens/mulher/cabelo-coque_loiro@2x.png",
-     "sheet": "personagens/mulher/cabelo-coque_loiro.json"
-    },
-    {
-     "variant": "ruivo",
-     "atlas": "personagens/mulher/cabelo-coque_ruivo.png",
-     "atlasScreen": "personagens/mulher/cabelo-coque_ruivo@2x.png",
-     "sheet": "personagens/mulher/cabelo-coque_ruivo.json"
-    },
-    {
-     "variant": "grisalho",
-     "atlas": "personagens/mulher/cabelo-coque_grisalho.png",
-     "atlasScreen": "personagens/mulher/cabelo-coque_grisalho@2x.png",
-     "sheet": "personagens/mulher/cabelo-coque_grisalho.json"
-    },
-    {
-     "variant": "branco",
-     "atlas": "personagens/mulher/cabelo-coque_branco.png",
-     "atlasScreen": "personagens/mulher/cabelo-coque_branco@2x.png",
-     "sheet": "personagens/mulher/cabelo-coque_branco.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/cabelo-coque_preto.png",
-     "atlasScreen": "personagens/mulher/cabelo-coque_preto@2x.png",
-     "sheet": "personagens/mulher/cabelo-coque_preto.json"
-    },
-    {
-     "variant": "castanho-claro",
-     "atlas": "personagens/mulher/cabelo-coque_castanho-claro.png",
-     "atlasScreen": "personagens/mulher/cabelo-coque_castanho-claro@2x.png",
-     "sheet": "personagens/mulher/cabelo-coque_castanho-claro.json"
     }
    ]
   },
@@ -1218,48 +1024,19 @@
    "item": "cabelo-curto",
    "slot": "hair",
    "layer": 4,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
      "atlas": "personagens/mulher/cabelo-curto.png",
-     "atlasScreen": "personagens/mulher/cabelo-curto@2x.png",
      "sheet": "personagens/mulher/cabelo-curto.json"
-    },
-    {
-     "variant": "loiro",
-     "atlas": "personagens/mulher/cabelo-curto_loiro.png",
-     "atlasScreen": "personagens/mulher/cabelo-curto_loiro@2x.png",
-     "sheet": "personagens/mulher/cabelo-curto_loiro.json"
-    },
-    {
-     "variant": "ruivo",
-     "atlas": "personagens/mulher/cabelo-curto_ruivo.png",
-     "atlasScreen": "personagens/mulher/cabelo-curto_ruivo@2x.png",
-     "sheet": "personagens/mulher/cabelo-curto_ruivo.json"
-    },
-    {
-     "variant": "grisalho",
-     "atlas": "personagens/mulher/cabelo-curto_grisalho.png",
-     "atlasScreen": "personagens/mulher/cabelo-curto_grisalho@2x.png",
-     "sheet": "personagens/mulher/cabelo-curto_grisalho.json"
-    },
-    {
-     "variant": "branco",
-     "atlas": "personagens/mulher/cabelo-curto_branco.png",
-     "atlasScreen": "personagens/mulher/cabelo-curto_branco@2x.png",
-     "sheet": "personagens/mulher/cabelo-curto_branco.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/cabelo-curto_preto.png",
-     "atlasScreen": "personagens/mulher/cabelo-curto_preto@2x.png",
-     "sheet": "personagens/mulher/cabelo-curto_preto.json"
-    },
-    {
-     "variant": "castanho-claro",
-     "atlas": "personagens/mulher/cabelo-curto_castanho-claro.png",
-     "atlasScreen": "personagens/mulher/cabelo-curto_castanho-claro@2x.png",
-     "sheet": "personagens/mulher/cabelo-curto_castanho-claro.json"
     }
    ]
   },
@@ -1267,48 +1044,19 @@
    "item": "cabelo-dreads",
    "slot": "hair",
    "layer": 4,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
      "atlas": "personagens/mulher/cabelo-dreads.png",
-     "atlasScreen": "personagens/mulher/cabelo-dreads@2x.png",
      "sheet": "personagens/mulher/cabelo-dreads.json"
-    },
-    {
-     "variant": "loiro",
-     "atlas": "personagens/mulher/cabelo-dreads_loiro.png",
-     "atlasScreen": "personagens/mulher/cabelo-dreads_loiro@2x.png",
-     "sheet": "personagens/mulher/cabelo-dreads_loiro.json"
-    },
-    {
-     "variant": "ruivo",
-     "atlas": "personagens/mulher/cabelo-dreads_ruivo.png",
-     "atlasScreen": "personagens/mulher/cabelo-dreads_ruivo@2x.png",
-     "sheet": "personagens/mulher/cabelo-dreads_ruivo.json"
-    },
-    {
-     "variant": "grisalho",
-     "atlas": "personagens/mulher/cabelo-dreads_grisalho.png",
-     "atlasScreen": "personagens/mulher/cabelo-dreads_grisalho@2x.png",
-     "sheet": "personagens/mulher/cabelo-dreads_grisalho.json"
-    },
-    {
-     "variant": "branco",
-     "atlas": "personagens/mulher/cabelo-dreads_branco.png",
-     "atlasScreen": "personagens/mulher/cabelo-dreads_branco@2x.png",
-     "sheet": "personagens/mulher/cabelo-dreads_branco.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/cabelo-dreads_preto.png",
-     "atlasScreen": "personagens/mulher/cabelo-dreads_preto@2x.png",
-     "sheet": "personagens/mulher/cabelo-dreads_preto.json"
-    },
-    {
-     "variant": "castanho-claro",
-     "atlas": "personagens/mulher/cabelo-dreads_castanho-claro.png",
-     "atlasScreen": "personagens/mulher/cabelo-dreads_castanho-claro@2x.png",
-     "sheet": "personagens/mulher/cabelo-dreads_castanho-claro.json"
     }
    ]
   },
@@ -1316,48 +1064,19 @@
    "item": "cabelo-espetado",
    "slot": "hair",
    "layer": 4,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
      "atlas": "personagens/mulher/cabelo-espetado.png",
-     "atlasScreen": "personagens/mulher/cabelo-espetado@2x.png",
      "sheet": "personagens/mulher/cabelo-espetado.json"
-    },
-    {
-     "variant": "loiro",
-     "atlas": "personagens/mulher/cabelo-espetado_loiro.png",
-     "atlasScreen": "personagens/mulher/cabelo-espetado_loiro@2x.png",
-     "sheet": "personagens/mulher/cabelo-espetado_loiro.json"
-    },
-    {
-     "variant": "ruivo",
-     "atlas": "personagens/mulher/cabelo-espetado_ruivo.png",
-     "atlasScreen": "personagens/mulher/cabelo-espetado_ruivo@2x.png",
-     "sheet": "personagens/mulher/cabelo-espetado_ruivo.json"
-    },
-    {
-     "variant": "grisalho",
-     "atlas": "personagens/mulher/cabelo-espetado_grisalho.png",
-     "atlasScreen": "personagens/mulher/cabelo-espetado_grisalho@2x.png",
-     "sheet": "personagens/mulher/cabelo-espetado_grisalho.json"
-    },
-    {
-     "variant": "branco",
-     "atlas": "personagens/mulher/cabelo-espetado_branco.png",
-     "atlasScreen": "personagens/mulher/cabelo-espetado_branco@2x.png",
-     "sheet": "personagens/mulher/cabelo-espetado_branco.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/cabelo-espetado_preto.png",
-     "atlasScreen": "personagens/mulher/cabelo-espetado_preto@2x.png",
-     "sheet": "personagens/mulher/cabelo-espetado_preto.json"
-    },
-    {
-     "variant": "castanho-claro",
-     "atlas": "personagens/mulher/cabelo-espetado_castanho-claro.png",
-     "atlasScreen": "personagens/mulher/cabelo-espetado_castanho-claro@2x.png",
-     "sheet": "personagens/mulher/cabelo-espetado_castanho-claro.json"
     }
    ]
   },
@@ -1365,54 +1084,20 @@
    "item": "cabelo-longo",
    "slot": "hair",
    "layer": 4,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "castanho-mechas",
+      "preto",
+      "castanho-claro",
+      "branco"
+     ],
      "atlas": "personagens/mulher/cabelo-longo.png",
-     "atlasScreen": "personagens/mulher/cabelo-longo@2x.png",
      "sheet": "personagens/mulher/cabelo-longo.json"
-    },
-    {
-     "variant": "loiro",
-     "atlas": "personagens/mulher/cabelo-longo_loiro.png",
-     "atlasScreen": "personagens/mulher/cabelo-longo_loiro@2x.png",
-     "sheet": "personagens/mulher/cabelo-longo_loiro.json"
-    },
-    {
-     "variant": "ruivo",
-     "atlas": "personagens/mulher/cabelo-longo_ruivo.png",
-     "atlasScreen": "personagens/mulher/cabelo-longo_ruivo@2x.png",
-     "sheet": "personagens/mulher/cabelo-longo_ruivo.json"
-    },
-    {
-     "variant": "grisalho",
-     "atlas": "personagens/mulher/cabelo-longo_grisalho.png",
-     "atlasScreen": "personagens/mulher/cabelo-longo_grisalho@2x.png",
-     "sheet": "personagens/mulher/cabelo-longo_grisalho.json"
-    },
-    {
-     "variant": "castanho-mechas",
-     "atlas": "personagens/mulher/cabelo-longo_castanho-mechas.png",
-     "atlasScreen": "personagens/mulher/cabelo-longo_castanho-mechas@2x.png",
-     "sheet": "personagens/mulher/cabelo-longo_castanho-mechas.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/cabelo-longo_preto.png",
-     "atlasScreen": "personagens/mulher/cabelo-longo_preto@2x.png",
-     "sheet": "personagens/mulher/cabelo-longo_preto.json"
-    },
-    {
-     "variant": "castanho-claro",
-     "atlas": "personagens/mulher/cabelo-longo_castanho-claro.png",
-     "atlasScreen": "personagens/mulher/cabelo-longo_castanho-claro@2x.png",
-     "sheet": "personagens/mulher/cabelo-longo_castanho-claro.json"
-    },
-    {
-     "variant": "branco",
-     "atlas": "personagens/mulher/cabelo-longo_branco.png",
-     "atlasScreen": "personagens/mulher/cabelo-longo_branco@2x.png",
-     "sheet": "personagens/mulher/cabelo-longo_branco.json"
     }
    ]
   },
@@ -1420,48 +1105,19 @@
    "item": "cabelo-maria-chiquinha",
    "slot": "hair",
    "layer": 4,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
      "atlas": "personagens/mulher/cabelo-maria-chiquinha.png",
-     "atlasScreen": "personagens/mulher/cabelo-maria-chiquinha@2x.png",
      "sheet": "personagens/mulher/cabelo-maria-chiquinha.json"
-    },
-    {
-     "variant": "loiro",
-     "atlas": "personagens/mulher/cabelo-maria-chiquinha_loiro.png",
-     "atlasScreen": "personagens/mulher/cabelo-maria-chiquinha_loiro@2x.png",
-     "sheet": "personagens/mulher/cabelo-maria-chiquinha_loiro.json"
-    },
-    {
-     "variant": "ruivo",
-     "atlas": "personagens/mulher/cabelo-maria-chiquinha_ruivo.png",
-     "atlasScreen": "personagens/mulher/cabelo-maria-chiquinha_ruivo@2x.png",
-     "sheet": "personagens/mulher/cabelo-maria-chiquinha_ruivo.json"
-    },
-    {
-     "variant": "grisalho",
-     "atlas": "personagens/mulher/cabelo-maria-chiquinha_grisalho.png",
-     "atlasScreen": "personagens/mulher/cabelo-maria-chiquinha_grisalho@2x.png",
-     "sheet": "personagens/mulher/cabelo-maria-chiquinha_grisalho.json"
-    },
-    {
-     "variant": "branco",
-     "atlas": "personagens/mulher/cabelo-maria-chiquinha_branco.png",
-     "atlasScreen": "personagens/mulher/cabelo-maria-chiquinha_branco@2x.png",
-     "sheet": "personagens/mulher/cabelo-maria-chiquinha_branco.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/cabelo-maria-chiquinha_preto.png",
-     "atlasScreen": "personagens/mulher/cabelo-maria-chiquinha_preto@2x.png",
-     "sheet": "personagens/mulher/cabelo-maria-chiquinha_preto.json"
-    },
-    {
-     "variant": "castanho-claro",
-     "atlas": "personagens/mulher/cabelo-maria-chiquinha_castanho-claro.png",
-     "atlasScreen": "personagens/mulher/cabelo-maria-chiquinha_castanho-claro@2x.png",
-     "sheet": "personagens/mulher/cabelo-maria-chiquinha_castanho-claro.json"
     }
    ]
   },
@@ -1469,48 +1125,19 @@
    "item": "cabelo-militar",
    "slot": "hair",
    "layer": 4,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
      "atlas": "personagens/mulher/cabelo-militar.png",
-     "atlasScreen": "personagens/mulher/cabelo-militar@2x.png",
      "sheet": "personagens/mulher/cabelo-militar.json"
-    },
-    {
-     "variant": "loiro",
-     "atlas": "personagens/mulher/cabelo-militar_loiro.png",
-     "atlasScreen": "personagens/mulher/cabelo-militar_loiro@2x.png",
-     "sheet": "personagens/mulher/cabelo-militar_loiro.json"
-    },
-    {
-     "variant": "ruivo",
-     "atlas": "personagens/mulher/cabelo-militar_ruivo.png",
-     "atlasScreen": "personagens/mulher/cabelo-militar_ruivo@2x.png",
-     "sheet": "personagens/mulher/cabelo-militar_ruivo.json"
-    },
-    {
-     "variant": "grisalho",
-     "atlas": "personagens/mulher/cabelo-militar_grisalho.png",
-     "atlasScreen": "personagens/mulher/cabelo-militar_grisalho@2x.png",
-     "sheet": "personagens/mulher/cabelo-militar_grisalho.json"
-    },
-    {
-     "variant": "branco",
-     "atlas": "personagens/mulher/cabelo-militar_branco.png",
-     "atlasScreen": "personagens/mulher/cabelo-militar_branco@2x.png",
-     "sheet": "personagens/mulher/cabelo-militar_branco.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/cabelo-militar_preto.png",
-     "atlasScreen": "personagens/mulher/cabelo-militar_preto@2x.png",
-     "sheet": "personagens/mulher/cabelo-militar_preto.json"
-    },
-    {
-     "variant": "castanho-claro",
-     "atlas": "personagens/mulher/cabelo-militar_castanho-claro.png",
-     "atlasScreen": "personagens/mulher/cabelo-militar_castanho-claro@2x.png",
-     "sheet": "personagens/mulher/cabelo-militar_castanho-claro.json"
     }
    ]
   },
@@ -1518,48 +1145,19 @@
    "item": "cabelo-moicano",
    "slot": "hair",
    "layer": 4,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
      "atlas": "personagens/mulher/cabelo-moicano.png",
-     "atlasScreen": "personagens/mulher/cabelo-moicano@2x.png",
      "sheet": "personagens/mulher/cabelo-moicano.json"
-    },
-    {
-     "variant": "loiro",
-     "atlas": "personagens/mulher/cabelo-moicano_loiro.png",
-     "atlasScreen": "personagens/mulher/cabelo-moicano_loiro@2x.png",
-     "sheet": "personagens/mulher/cabelo-moicano_loiro.json"
-    },
-    {
-     "variant": "ruivo",
-     "atlas": "personagens/mulher/cabelo-moicano_ruivo.png",
-     "atlasScreen": "personagens/mulher/cabelo-moicano_ruivo@2x.png",
-     "sheet": "personagens/mulher/cabelo-moicano_ruivo.json"
-    },
-    {
-     "variant": "grisalho",
-     "atlas": "personagens/mulher/cabelo-moicano_grisalho.png",
-     "atlasScreen": "personagens/mulher/cabelo-moicano_grisalho@2x.png",
-     "sheet": "personagens/mulher/cabelo-moicano_grisalho.json"
-    },
-    {
-     "variant": "branco",
-     "atlas": "personagens/mulher/cabelo-moicano_branco.png",
-     "atlasScreen": "personagens/mulher/cabelo-moicano_branco@2x.png",
-     "sheet": "personagens/mulher/cabelo-moicano_branco.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/cabelo-moicano_preto.png",
-     "atlasScreen": "personagens/mulher/cabelo-moicano_preto@2x.png",
-     "sheet": "personagens/mulher/cabelo-moicano_preto.json"
-    },
-    {
-     "variant": "castanho-claro",
-     "atlas": "personagens/mulher/cabelo-moicano_castanho-claro.png",
-     "atlasScreen": "personagens/mulher/cabelo-moicano_castanho-claro@2x.png",
-     "sheet": "personagens/mulher/cabelo-moicano_castanho-claro.json"
     }
    ]
   },
@@ -1567,48 +1165,19 @@
    "item": "cabelo-mullet",
    "slot": "hair",
    "layer": 4,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
      "atlas": "personagens/mulher/cabelo-mullet.png",
-     "atlasScreen": "personagens/mulher/cabelo-mullet@2x.png",
      "sheet": "personagens/mulher/cabelo-mullet.json"
-    },
-    {
-     "variant": "loiro",
-     "atlas": "personagens/mulher/cabelo-mullet_loiro.png",
-     "atlasScreen": "personagens/mulher/cabelo-mullet_loiro@2x.png",
-     "sheet": "personagens/mulher/cabelo-mullet_loiro.json"
-    },
-    {
-     "variant": "ruivo",
-     "atlas": "personagens/mulher/cabelo-mullet_ruivo.png",
-     "atlasScreen": "personagens/mulher/cabelo-mullet_ruivo@2x.png",
-     "sheet": "personagens/mulher/cabelo-mullet_ruivo.json"
-    },
-    {
-     "variant": "grisalho",
-     "atlas": "personagens/mulher/cabelo-mullet_grisalho.png",
-     "atlasScreen": "personagens/mulher/cabelo-mullet_grisalho@2x.png",
-     "sheet": "personagens/mulher/cabelo-mullet_grisalho.json"
-    },
-    {
-     "variant": "branco",
-     "atlas": "personagens/mulher/cabelo-mullet_branco.png",
-     "atlasScreen": "personagens/mulher/cabelo-mullet_branco@2x.png",
-     "sheet": "personagens/mulher/cabelo-mullet_branco.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/cabelo-mullet_preto.png",
-     "atlasScreen": "personagens/mulher/cabelo-mullet_preto@2x.png",
-     "sheet": "personagens/mulher/cabelo-mullet_preto.json"
-    },
-    {
-     "variant": "castanho-claro",
-     "atlas": "personagens/mulher/cabelo-mullet_castanho-claro.png",
-     "atlasScreen": "personagens/mulher/cabelo-mullet_castanho-claro@2x.png",
-     "sheet": "personagens/mulher/cabelo-mullet_castanho-claro.json"
     }
    ]
   },
@@ -1616,11 +1185,12 @@
    "item": "cabelo-ondas",
    "slot": "hair",
    "layer": 4,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null
+     ],
      "atlas": "personagens/mulher/cabelo-ondas.png",
-     "atlasScreen": "personagens/mulher/cabelo-ondas@2x.png",
      "sheet": "personagens/mulher/cabelo-ondas.json"
     }
    ]
@@ -1629,48 +1199,19 @@
    "item": "cabelo-rabo-de-cavalo",
    "slot": "hair",
    "layer": 4,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
      "atlas": "personagens/mulher/cabelo-rabo-de-cavalo.png",
-     "atlasScreen": "personagens/mulher/cabelo-rabo-de-cavalo@2x.png",
      "sheet": "personagens/mulher/cabelo-rabo-de-cavalo.json"
-    },
-    {
-     "variant": "loiro",
-     "atlas": "personagens/mulher/cabelo-rabo-de-cavalo_loiro.png",
-     "atlasScreen": "personagens/mulher/cabelo-rabo-de-cavalo_loiro@2x.png",
-     "sheet": "personagens/mulher/cabelo-rabo-de-cavalo_loiro.json"
-    },
-    {
-     "variant": "ruivo",
-     "atlas": "personagens/mulher/cabelo-rabo-de-cavalo_ruivo.png",
-     "atlasScreen": "personagens/mulher/cabelo-rabo-de-cavalo_ruivo@2x.png",
-     "sheet": "personagens/mulher/cabelo-rabo-de-cavalo_ruivo.json"
-    },
-    {
-     "variant": "grisalho",
-     "atlas": "personagens/mulher/cabelo-rabo-de-cavalo_grisalho.png",
-     "atlasScreen": "personagens/mulher/cabelo-rabo-de-cavalo_grisalho@2x.png",
-     "sheet": "personagens/mulher/cabelo-rabo-de-cavalo_grisalho.json"
-    },
-    {
-     "variant": "branco",
-     "atlas": "personagens/mulher/cabelo-rabo-de-cavalo_branco.png",
-     "atlasScreen": "personagens/mulher/cabelo-rabo-de-cavalo_branco@2x.png",
-     "sheet": "personagens/mulher/cabelo-rabo-de-cavalo_branco.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/cabelo-rabo-de-cavalo_preto.png",
-     "atlasScreen": "personagens/mulher/cabelo-rabo-de-cavalo_preto@2x.png",
-     "sheet": "personagens/mulher/cabelo-rabo-de-cavalo_preto.json"
-    },
-    {
-     "variant": "castanho-claro",
-     "atlas": "personagens/mulher/cabelo-rabo-de-cavalo_castanho-claro.png",
-     "atlasScreen": "personagens/mulher/cabelo-rabo-de-cavalo_castanho-claro@2x.png",
-     "sheet": "personagens/mulher/cabelo-rabo-de-cavalo_castanho-claro.json"
     }
    ]
   },
@@ -1678,48 +1219,19 @@
    "item": "cabelo-raspado",
    "slot": "hair",
    "layer": 4,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
      "atlas": "personagens/mulher/cabelo-raspado.png",
-     "atlasScreen": "personagens/mulher/cabelo-raspado@2x.png",
      "sheet": "personagens/mulher/cabelo-raspado.json"
-    },
-    {
-     "variant": "loiro",
-     "atlas": "personagens/mulher/cabelo-raspado_loiro.png",
-     "atlasScreen": "personagens/mulher/cabelo-raspado_loiro@2x.png",
-     "sheet": "personagens/mulher/cabelo-raspado_loiro.json"
-    },
-    {
-     "variant": "ruivo",
-     "atlas": "personagens/mulher/cabelo-raspado_ruivo.png",
-     "atlasScreen": "personagens/mulher/cabelo-raspado_ruivo@2x.png",
-     "sheet": "personagens/mulher/cabelo-raspado_ruivo.json"
-    },
-    {
-     "variant": "grisalho",
-     "atlas": "personagens/mulher/cabelo-raspado_grisalho.png",
-     "atlasScreen": "personagens/mulher/cabelo-raspado_grisalho@2x.png",
-     "sheet": "personagens/mulher/cabelo-raspado_grisalho.json"
-    },
-    {
-     "variant": "branco",
-     "atlas": "personagens/mulher/cabelo-raspado_branco.png",
-     "atlasScreen": "personagens/mulher/cabelo-raspado_branco@2x.png",
-     "sheet": "personagens/mulher/cabelo-raspado_branco.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/cabelo-raspado_preto.png",
-     "atlasScreen": "personagens/mulher/cabelo-raspado_preto@2x.png",
-     "sheet": "personagens/mulher/cabelo-raspado_preto.json"
-    },
-    {
-     "variant": "castanho-claro",
-     "atlas": "personagens/mulher/cabelo-raspado_castanho-claro.png",
-     "atlasScreen": "personagens/mulher/cabelo-raspado_castanho-claro@2x.png",
-     "sheet": "personagens/mulher/cabelo-raspado_castanho-claro.json"
     }
    ]
   },
@@ -1727,48 +1239,19 @@
    "item": "cabelo-repartido",
    "slot": "hair",
    "layer": 4,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
      "atlas": "personagens/mulher/cabelo-repartido.png",
-     "atlasScreen": "personagens/mulher/cabelo-repartido@2x.png",
      "sheet": "personagens/mulher/cabelo-repartido.json"
-    },
-    {
-     "variant": "loiro",
-     "atlas": "personagens/mulher/cabelo-repartido_loiro.png",
-     "atlasScreen": "personagens/mulher/cabelo-repartido_loiro@2x.png",
-     "sheet": "personagens/mulher/cabelo-repartido_loiro.json"
-    },
-    {
-     "variant": "ruivo",
-     "atlas": "personagens/mulher/cabelo-repartido_ruivo.png",
-     "atlasScreen": "personagens/mulher/cabelo-repartido_ruivo@2x.png",
-     "sheet": "personagens/mulher/cabelo-repartido_ruivo.json"
-    },
-    {
-     "variant": "grisalho",
-     "atlas": "personagens/mulher/cabelo-repartido_grisalho.png",
-     "atlasScreen": "personagens/mulher/cabelo-repartido_grisalho@2x.png",
-     "sheet": "personagens/mulher/cabelo-repartido_grisalho.json"
-    },
-    {
-     "variant": "branco",
-     "atlas": "personagens/mulher/cabelo-repartido_branco.png",
-     "atlasScreen": "personagens/mulher/cabelo-repartido_branco@2x.png",
-     "sheet": "personagens/mulher/cabelo-repartido_branco.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/cabelo-repartido_preto.png",
-     "atlasScreen": "personagens/mulher/cabelo-repartido_preto@2x.png",
-     "sheet": "personagens/mulher/cabelo-repartido_preto.json"
-    },
-    {
-     "variant": "castanho-claro",
-     "atlas": "personagens/mulher/cabelo-repartido_castanho-claro.png",
-     "atlasScreen": "personagens/mulher/cabelo-repartido_castanho-claro@2x.png",
-     "sheet": "personagens/mulher/cabelo-repartido_castanho-claro.json"
     }
    ]
   },
@@ -1776,48 +1259,19 @@
    "item": "cabelo-surfista",
    "slot": "hair",
    "layer": 4,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
      "atlas": "personagens/mulher/cabelo-surfista.png",
-     "atlasScreen": "personagens/mulher/cabelo-surfista@2x.png",
      "sheet": "personagens/mulher/cabelo-surfista.json"
-    },
-    {
-     "variant": "loiro",
-     "atlas": "personagens/mulher/cabelo-surfista_loiro.png",
-     "atlasScreen": "personagens/mulher/cabelo-surfista_loiro@2x.png",
-     "sheet": "personagens/mulher/cabelo-surfista_loiro.json"
-    },
-    {
-     "variant": "ruivo",
-     "atlas": "personagens/mulher/cabelo-surfista_ruivo.png",
-     "atlasScreen": "personagens/mulher/cabelo-surfista_ruivo@2x.png",
-     "sheet": "personagens/mulher/cabelo-surfista_ruivo.json"
-    },
-    {
-     "variant": "grisalho",
-     "atlas": "personagens/mulher/cabelo-surfista_grisalho.png",
-     "atlasScreen": "personagens/mulher/cabelo-surfista_grisalho@2x.png",
-     "sheet": "personagens/mulher/cabelo-surfista_grisalho.json"
-    },
-    {
-     "variant": "branco",
-     "atlas": "personagens/mulher/cabelo-surfista_branco.png",
-     "atlasScreen": "personagens/mulher/cabelo-surfista_branco@2x.png",
-     "sheet": "personagens/mulher/cabelo-surfista_branco.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/cabelo-surfista_preto.png",
-     "atlasScreen": "personagens/mulher/cabelo-surfista_preto@2x.png",
-     "sheet": "personagens/mulher/cabelo-surfista_preto.json"
-    },
-    {
-     "variant": "castanho-claro",
-     "atlas": "personagens/mulher/cabelo-surfista_castanho-claro.png",
-     "atlasScreen": "personagens/mulher/cabelo-surfista_castanho-claro@2x.png",
-     "sheet": "personagens/mulher/cabelo-surfista_castanho-claro.json"
     }
    ]
   },
@@ -1825,48 +1279,19 @@
    "item": "cabelo-topete",
    "slot": "hair",
    "layer": 4,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
      "atlas": "personagens/mulher/cabelo-topete.png",
-     "atlasScreen": "personagens/mulher/cabelo-topete@2x.png",
      "sheet": "personagens/mulher/cabelo-topete.json"
-    },
-    {
-     "variant": "loiro",
-     "atlas": "personagens/mulher/cabelo-topete_loiro.png",
-     "atlasScreen": "personagens/mulher/cabelo-topete_loiro@2x.png",
-     "sheet": "personagens/mulher/cabelo-topete_loiro.json"
-    },
-    {
-     "variant": "ruivo",
-     "atlas": "personagens/mulher/cabelo-topete_ruivo.png",
-     "atlasScreen": "personagens/mulher/cabelo-topete_ruivo@2x.png",
-     "sheet": "personagens/mulher/cabelo-topete_ruivo.json"
-    },
-    {
-     "variant": "grisalho",
-     "atlas": "personagens/mulher/cabelo-topete_grisalho.png",
-     "atlasScreen": "personagens/mulher/cabelo-topete_grisalho@2x.png",
-     "sheet": "personagens/mulher/cabelo-topete_grisalho.json"
-    },
-    {
-     "variant": "branco",
-     "atlas": "personagens/mulher/cabelo-topete_branco.png",
-     "atlasScreen": "personagens/mulher/cabelo-topete_branco@2x.png",
-     "sheet": "personagens/mulher/cabelo-topete_branco.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/cabelo-topete_preto.png",
-     "atlasScreen": "personagens/mulher/cabelo-topete_preto@2x.png",
-     "sheet": "personagens/mulher/cabelo-topete_preto.json"
-    },
-    {
-     "variant": "castanho-claro",
-     "atlas": "personagens/mulher/cabelo-topete_castanho-claro.png",
-     "atlasScreen": "personagens/mulher/cabelo-topete_castanho-claro@2x.png",
-     "sheet": "personagens/mulher/cabelo-topete_castanho-claro.json"
     }
    ]
   },
@@ -1874,48 +1299,19 @@
    "item": "cabelo-trancas",
    "slot": "hair",
    "layer": 4,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
      "atlas": "personagens/mulher/cabelo-trancas.png",
-     "atlasScreen": "personagens/mulher/cabelo-trancas@2x.png",
      "sheet": "personagens/mulher/cabelo-trancas.json"
-    },
-    {
-     "variant": "loiro",
-     "atlas": "personagens/mulher/cabelo-trancas_loiro.png",
-     "atlasScreen": "personagens/mulher/cabelo-trancas_loiro@2x.png",
-     "sheet": "personagens/mulher/cabelo-trancas_loiro.json"
-    },
-    {
-     "variant": "ruivo",
-     "atlas": "personagens/mulher/cabelo-trancas_ruivo.png",
-     "atlasScreen": "personagens/mulher/cabelo-trancas_ruivo@2x.png",
-     "sheet": "personagens/mulher/cabelo-trancas_ruivo.json"
-    },
-    {
-     "variant": "grisalho",
-     "atlas": "personagens/mulher/cabelo-trancas_grisalho.png",
-     "atlasScreen": "personagens/mulher/cabelo-trancas_grisalho@2x.png",
-     "sheet": "personagens/mulher/cabelo-trancas_grisalho.json"
-    },
-    {
-     "variant": "branco",
-     "atlas": "personagens/mulher/cabelo-trancas_branco.png",
-     "atlasScreen": "personagens/mulher/cabelo-trancas_branco@2x.png",
-     "sheet": "personagens/mulher/cabelo-trancas_branco.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/cabelo-trancas_preto.png",
-     "atlasScreen": "personagens/mulher/cabelo-trancas_preto@2x.png",
-     "sheet": "personagens/mulher/cabelo-trancas_preto.json"
-    },
-    {
-     "variant": "castanho-claro",
-     "atlas": "personagens/mulher/cabelo-trancas_castanho-claro.png",
-     "atlasScreen": "personagens/mulher/cabelo-trancas_castanho-claro@2x.png",
-     "sheet": "personagens/mulher/cabelo-trancas_castanho-claro.json"
     }
    ]
   },
@@ -1923,11 +1319,12 @@
    "item": "jardineira",
    "slot": "apron",
    "layer": 4,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null
+     ],
      "atlas": "personagens/mulher/jardineira.png",
-     "atlasScreen": "personagens/mulher/jardineira@2x.png",
      "sheet": "personagens/mulher/jardineira.json"
     }
    ]
@@ -1936,11 +1333,12 @@
    "item": "manga-xadrez",
    "slot": "sleeves",
    "layer": 4,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null
+     ],
      "atlas": "personagens/mulher/manga-xadrez.png",
-     "atlasScreen": "personagens/mulher/manga-xadrez@2x.png",
      "sheet": "personagens/mulher/manga-xadrez.json"
     }
    ]
@@ -1949,11 +1347,12 @@
    "item": "saco",
    "slot": "back",
    "layer": 4,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null
+     ],
      "atlas": "personagens/mulher/saco.png",
-     "atlasScreen": "personagens/mulher/saco@2x.png",
      "sheet": "personagens/mulher/saco.json"
     }
    ]
@@ -1962,11 +1361,12 @@
    "item": "oculos",
    "slot": "eyes",
    "layer": 5,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null
+     ],
      "atlas": "personagens/mulher/oculos.png",
-     "atlasScreen": "personagens/mulher/oculos@2x.png",
      "sheet": "personagens/mulher/oculos.json"
     }
    ]
@@ -1975,11 +1375,12 @@
    "item": "oculos-gatinho",
    "slot": "eyes",
    "layer": 5,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null
+     ],
      "atlas": "personagens/mulher/oculos-gatinho.png",
-     "atlasScreen": "personagens/mulher/oculos-gatinho@2x.png",
      "sheet": "personagens/mulher/oculos-gatinho.json"
     }
    ]
@@ -1988,11 +1389,12 @@
    "item": "oculos-grau",
    "slot": "eyes",
    "layer": 5,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null
+     ],
      "atlas": "personagens/mulher/oculos-grau.png",
-     "atlasScreen": "personagens/mulher/oculos-grau@2x.png",
      "sheet": "personagens/mulher/oculos-grau.json"
     }
    ]
@@ -2001,54 +1403,20 @@
    "item": "barba",
    "slot": "beard",
    "layer": 6,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "grisalho",
+      "loiro",
+      "ruivo",
+      "cinza",
+      "preto",
+      "castanho-claro",
+      "branco"
+     ],
      "atlas": "personagens/mulher/barba.png",
-     "atlasScreen": "personagens/mulher/barba@2x.png",
      "sheet": "personagens/mulher/barba.json"
-    },
-    {
-     "variant": "grisalho",
-     "atlas": "personagens/mulher/barba_branco.png",
-     "atlasScreen": "personagens/mulher/barba_branco@2x.png",
-     "sheet": "personagens/mulher/barba_branco.json"
-    },
-    {
-     "variant": "loiro",
-     "atlas": "personagens/mulher/barba_loiro.png",
-     "atlasScreen": "personagens/mulher/barba_loiro@2x.png",
-     "sheet": "personagens/mulher/barba_loiro.json"
-    },
-    {
-     "variant": "ruivo",
-     "atlas": "personagens/mulher/barba_ruivo.png",
-     "atlasScreen": "personagens/mulher/barba_ruivo@2x.png",
-     "sheet": "personagens/mulher/barba_ruivo.json"
-    },
-    {
-     "variant": "cinza",
-     "atlas": "personagens/mulher/barba_cinza.png",
-     "atlasScreen": "personagens/mulher/barba_cinza@2x.png",
-     "sheet": "personagens/mulher/barba_cinza.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/barba_preto.png",
-     "atlasScreen": "personagens/mulher/barba_preto@2x.png",
-     "sheet": "personagens/mulher/barba_preto.json"
-    },
-    {
-     "variant": "castanho-claro",
-     "atlas": "personagens/mulher/barba_castanho-claro.png",
-     "atlasScreen": "personagens/mulher/barba_castanho-claro@2x.png",
-     "sheet": "personagens/mulher/barba_castanho-claro.json"
-    },
-    {
-     "variant": "branco",
-     "atlas": "personagens/mulher/barba_branco.png",
-     "atlasScreen": "personagens/mulher/barba_branco@2x.png",
-     "sheet": "personagens/mulher/barba_branco.json"
     }
    ]
   },
@@ -2056,12 +1424,34 @@
    "item": "boina",
    "slot": "hat",
    "layer": 6,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "vermelho",
+      "laranja",
+      "amarelo",
+      "creme",
+      "lilas",
+      "roxo",
+      "azul",
+      "jeans",
+      "verde",
+      "verde-escuro",
+      "caqui",
+      "couro",
+      "preto"
+     ],
      "atlas": "personagens/mulher/boina.png",
-     "atlasScreen": "personagens/mulher/boina@2x.png",
      "sheet": "personagens/mulher/boina.json"
+    },
+    {
+     "variants": [
+      "branca",
+      "rosa"
+     ],
+     "atlas": "personagens/mulher/boina_branca.png",
+     "sheet": "personagens/mulher/boina_branca.json"
     }
    ]
   },
@@ -2069,12 +1459,34 @@
    "item": "bone",
    "slot": "hat",
    "layer": 6,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "branca",
+      "rosa"
+     ],
      "atlas": "personagens/mulher/bone.png",
-     "atlasScreen": "personagens/mulher/bone@2x.png",
      "sheet": "personagens/mulher/bone.json"
+    },
+    {
+     "variants": [
+      "vermelho",
+      "laranja",
+      "amarelo",
+      "creme",
+      "lilas",
+      "roxo",
+      "jeans",
+      "verde",
+      "verde-escuro",
+      "caqui",
+      "couro",
+      "marrom",
+      "preto"
+     ],
+     "atlas": "personagens/mulher/bone_vermelho.png",
+     "sheet": "personagens/mulher/bone_vermelho.json"
     }
    ]
   },
@@ -2082,54 +1494,20 @@
    "item": "cavanhaque",
    "slot": "beard",
    "layer": 6,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "grisalho",
+      "loiro",
+      "ruivo",
+      "preto",
+      "castanho-claro",
+      "branco",
+      "cinza"
+     ],
      "atlas": "personagens/mulher/cavanhaque.png",
-     "atlasScreen": "personagens/mulher/cavanhaque@2x.png",
      "sheet": "personagens/mulher/cavanhaque.json"
-    },
-    {
-     "variant": "grisalho",
-     "atlas": "personagens/mulher/cavanhaque_branco.png",
-     "atlasScreen": "personagens/mulher/cavanhaque_branco@2x.png",
-     "sheet": "personagens/mulher/cavanhaque_branco.json"
-    },
-    {
-     "variant": "loiro",
-     "atlas": "personagens/mulher/cavanhaque_loiro.png",
-     "atlasScreen": "personagens/mulher/cavanhaque_loiro@2x.png",
-     "sheet": "personagens/mulher/cavanhaque_loiro.json"
-    },
-    {
-     "variant": "ruivo",
-     "atlas": "personagens/mulher/cavanhaque_ruivo.png",
-     "atlasScreen": "personagens/mulher/cavanhaque_ruivo@2x.png",
-     "sheet": "personagens/mulher/cavanhaque_ruivo.json"
-    },
-    {
-     "variant": "preto",
-     "atlas": "personagens/mulher/cavanhaque_preto.png",
-     "atlasScreen": "personagens/mulher/cavanhaque_preto@2x.png",
-     "sheet": "personagens/mulher/cavanhaque_preto.json"
-    },
-    {
-     "variant": "castanho-claro",
-     "atlas": "personagens/mulher/cavanhaque_castanho-claro.png",
-     "atlasScreen": "personagens/mulher/cavanhaque_castanho-claro@2x.png",
-     "sheet": "personagens/mulher/cavanhaque_castanho-claro.json"
-    },
-    {
-     "variant": "branco",
-     "atlas": "personagens/mulher/cavanhaque_branco.png",
-     "atlasScreen": "personagens/mulher/cavanhaque_branco@2x.png",
-     "sheet": "personagens/mulher/cavanhaque_branco.json"
-    },
-    {
-     "variant": "cinza",
-     "atlas": "personagens/mulher/cavanhaque_cinza.png",
-     "atlasScreen": "personagens/mulher/cavanhaque_cinza@2x.png",
-     "sheet": "personagens/mulher/cavanhaque_cinza.json"
     }
    ]
   },
@@ -2137,12 +1515,34 @@
    "item": "chapeu",
    "slot": "hat",
    "layer": 6,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "vermelho",
+      "laranja",
+      "amarelo",
+      "creme",
+      "lilas",
+      "roxo",
+      "azul",
+      "jeans",
+      "verde",
+      "verde-escuro",
+      "caqui",
+      "couro",
+      "preto"
+     ],
      "atlas": "personagens/mulher/chapeu.png",
-     "atlasScreen": "personagens/mulher/chapeu@2x.png",
      "sheet": "personagens/mulher/chapeu.json"
+    },
+    {
+     "variants": [
+      "branca",
+      "rosa"
+     ],
+     "atlas": "personagens/mulher/chapeu_branca.png",
+     "sheet": "personagens/mulher/chapeu_branca.json"
     }
    ]
   },
@@ -2150,12 +1550,34 @@
    "item": "chapeu-pescador",
    "slot": "hat",
    "layer": 6,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "vermelho",
+      "laranja",
+      "amarelo",
+      "creme",
+      "lilas",
+      "roxo",
+      "azul",
+      "jeans",
+      "verde",
+      "verde-escuro",
+      "couro",
+      "marrom",
+      "preto"
+     ],
      "atlas": "personagens/mulher/chapeu-pescador.png",
-     "atlasScreen": "personagens/mulher/chapeu-pescador@2x.png",
      "sheet": "personagens/mulher/chapeu-pescador.json"
+    },
+    {
+     "variants": [
+      "branca",
+      "rosa"
+     ],
+     "atlas": "personagens/mulher/chapeu-pescador_branca.png",
+     "sheet": "personagens/mulher/chapeu-pescador_branca.json"
     }
    ]
   },
@@ -2163,18 +1585,34 @@
    "item": "lenco",
    "slot": "hat",
    "layer": 6,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "azul",
+      "laranja",
+      "amarelo",
+      "creme",
+      "lilas",
+      "roxo",
+      "jeans",
+      "verde",
+      "verde-escuro",
+      "caqui",
+      "couro",
+      "marrom",
+      "preto"
+     ],
      "atlas": "personagens/mulher/lenco.png",
-     "atlasScreen": "personagens/mulher/lenco@2x.png",
      "sheet": "personagens/mulher/lenco.json"
     },
     {
-     "variant": "azul",
-     "atlas": "personagens/mulher/lenco_azul.png",
-     "atlasScreen": "personagens/mulher/lenco_azul@2x.png",
-     "sheet": "personagens/mulher/lenco_azul.json"
+     "variants": [
+      "branca",
+      "rosa"
+     ],
+     "atlas": "personagens/mulher/lenco_branca.png",
+     "sheet": "personagens/mulher/lenco_branca.json"
     }
    ]
   },
@@ -2182,11 +1620,12 @@
    "item": "lenco-coque",
    "slot": "hat",
    "layer": 6,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null
+     ],
      "atlas": "personagens/mulher/lenco-coque.png",
-     "atlasScreen": "personagens/mulher/lenco-coque@2x.png",
      "sheet": "personagens/mulher/lenco-coque.json"
     }
    ]
@@ -2195,17 +1634,19 @@
    "item": "avental",
    "slot": "apron",
    "layer": 7,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null
+     ],
      "atlas": "personagens/mulher/avental.png",
-     "atlasScreen": "personagens/mulher/avental@2x.png",
      "sheet": "personagens/mulher/avental.json"
     },
     {
-     "variant": "couro",
+     "variants": [
+      "couro"
+     ],
      "atlas": "personagens/mulher/avental_couro.png",
-     "atlasScreen": "personagens/mulher/avental_couro@2x.png",
      "sheet": "personagens/mulher/avental_couro.json"
     }
    ]
@@ -2214,11 +1655,12 @@
    "item": "lampiao",
    "slot": "hand-left",
    "layer": 9,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null
+     ],
      "atlas": "personagens/mulher/lampiao.png",
-     "atlasScreen": "personagens/mulher/lampiao@2x.png",
      "sheet": "personagens/mulher/lampiao.json"
     }
    ]
@@ -2227,30 +1669,16 @@
    "item": "mao-enxada",
    "slot": "tool",
    "layer": 15,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "bronze",
+      "prata",
+      "ouro"
+     ],
      "atlas": "personagens/mulher/mao-enxada.png",
-     "atlasScreen": "personagens/mulher/mao-enxada@2x.png",
      "sheet": "personagens/mulher/mao-enxada.json"
-    },
-    {
-     "variant": "bronze",
-     "atlas": "personagens/mulher/mao-enxada_bronze.png",
-     "atlasScreen": "personagens/mulher/mao-enxada_bronze@2x.png",
-     "sheet": "personagens/mulher/mao-enxada_bronze.json"
-    },
-    {
-     "variant": "prata",
-     "atlas": "personagens/mulher/mao-enxada_prata.png",
-     "atlasScreen": "personagens/mulher/mao-enxada_prata@2x.png",
-     "sheet": "personagens/mulher/mao-enxada_prata.json"
-    },
-    {
-     "variant": "ouro",
-     "atlas": "personagens/mulher/mao-enxada_ouro.png",
-     "atlasScreen": "personagens/mulher/mao-enxada_ouro@2x.png",
-     "sheet": "personagens/mulher/mao-enxada_ouro.json"
     }
    ]
   },
@@ -2258,30 +1686,16 @@
    "item": "mao-machado",
    "slot": "tool",
    "layer": 15,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "bronze",
+      "prata",
+      "ouro"
+     ],
      "atlas": "personagens/mulher/mao-machado.png",
-     "atlasScreen": "personagens/mulher/mao-machado@2x.png",
      "sheet": "personagens/mulher/mao-machado.json"
-    },
-    {
-     "variant": "bronze",
-     "atlas": "personagens/mulher/mao-machado_bronze.png",
-     "atlasScreen": "personagens/mulher/mao-machado_bronze@2x.png",
-     "sheet": "personagens/mulher/mao-machado_bronze.json"
-    },
-    {
-     "variant": "prata",
-     "atlas": "personagens/mulher/mao-machado_prata.png",
-     "atlasScreen": "personagens/mulher/mao-machado_prata@2x.png",
-     "sheet": "personagens/mulher/mao-machado_prata.json"
-    },
-    {
-     "variant": "ouro",
-     "atlas": "personagens/mulher/mao-machado_ouro.png",
-     "atlasScreen": "personagens/mulher/mao-machado_ouro@2x.png",
-     "sheet": "personagens/mulher/mao-machado_ouro.json"
     }
    ]
   },
@@ -2289,30 +1703,16 @@
    "item": "mao-picareta",
    "slot": "tool",
    "layer": 15,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "bronze",
+      "prata",
+      "ouro"
+     ],
      "atlas": "personagens/mulher/mao-picareta.png",
-     "atlasScreen": "personagens/mulher/mao-picareta@2x.png",
      "sheet": "personagens/mulher/mao-picareta.json"
-    },
-    {
-     "variant": "bronze",
-     "atlas": "personagens/mulher/mao-picareta_bronze.png",
-     "atlasScreen": "personagens/mulher/mao-picareta_bronze@2x.png",
-     "sheet": "personagens/mulher/mao-picareta_bronze.json"
-    },
-    {
-     "variant": "prata",
-     "atlas": "personagens/mulher/mao-picareta_prata.png",
-     "atlasScreen": "personagens/mulher/mao-picareta_prata@2x.png",
-     "sheet": "personagens/mulher/mao-picareta_prata.json"
-    },
-    {
-     "variant": "ouro",
-     "atlas": "personagens/mulher/mao-picareta_ouro.png",
-     "atlasScreen": "personagens/mulher/mao-picareta_ouro@2x.png",
-     "sheet": "personagens/mulher/mao-picareta_ouro.json"
     }
    ]
   },
@@ -2320,30 +1720,16 @@
    "item": "mao-regador",
    "slot": "tool",
    "layer": 15,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "bronze",
+      "prata",
+      "ouro"
+     ],
      "atlas": "personagens/mulher/mao-regador.png",
-     "atlasScreen": "personagens/mulher/mao-regador@2x.png",
      "sheet": "personagens/mulher/mao-regador.json"
-    },
-    {
-     "variant": "bronze",
-     "atlas": "personagens/mulher/mao-regador_bronze.png",
-     "atlasScreen": "personagens/mulher/mao-regador_bronze@2x.png",
-     "sheet": "personagens/mulher/mao-regador_bronze.json"
-    },
-    {
-     "variant": "prata",
-     "atlas": "personagens/mulher/mao-regador_prata.png",
-     "atlasScreen": "personagens/mulher/mao-regador_prata@2x.png",
-     "sheet": "personagens/mulher/mao-regador_prata.json"
-    },
-    {
-     "variant": "ouro",
-     "atlas": "personagens/mulher/mao-regador_ouro.png",
-     "atlasScreen": "personagens/mulher/mao-regador_ouro@2x.png",
-     "sheet": "personagens/mulher/mao-regador_ouro.json"
     }
    ]
   },
@@ -2351,33 +1737,19 @@
    "item": "mao-vara",
    "slot": "tool",
    "layer": 15,
-   "variants": [
+   "sheets": [
     {
-     "variant": null,
+     "variants": [
+      null,
+      "bronze",
+      "prata",
+      "ouro"
+     ],
      "atlas": "personagens/mulher/mao-vara.png",
-     "atlasScreen": "personagens/mulher/mao-vara@2x.png",
      "sheet": "personagens/mulher/mao-vara.json"
-    },
-    {
-     "variant": "bronze",
-     "atlas": "personagens/mulher/mao-vara_bronze.png",
-     "atlasScreen": "personagens/mulher/mao-vara_bronze@2x.png",
-     "sheet": "personagens/mulher/mao-vara_bronze.json"
-    },
-    {
-     "variant": "prata",
-     "atlas": "personagens/mulher/mao-vara_prata.png",
-     "atlasScreen": "personagens/mulher/mao-vara_prata@2x.png",
-     "sheet": "personagens/mulher/mao-vara_prata.json"
-    },
-    {
-     "variant": "ouro",
-     "atlas": "personagens/mulher/mao-vara_ouro.png",
-     "atlasScreen": "personagens/mulher/mao-vara_ouro@2x.png",
-     "sheet": "personagens/mulher/mao-vara_ouro.json"
     }
    ]
   }
  ],
- "draw": "the body's shadow, then the body, then one variant of each item the character wears, in the order of layers (lowest layer first: each is laid over the ones before), all with the same frame, at the same pivot. Every sheet has the same tags, frames and pivot, so one animation plays them together (Phaser: one Sprite per layer in a Container, the same animation key suffix on each). Two items of one slot are not worn together; an item left off shows the body under it"
+ "draw": "the body's shadow, then the body, then one sheet of each item the character wears, in the order of layers (lowest first: each is laid over the ones before), all in frames of frameArt with the same pivot, tags and frame names. A sheet's picture is numbers (red + 256 * green): for the skin s and the variant v of its lists, the colour of number n is the RGBA at 4 * n of the base64 palettes[s * variants.length + v] of its .json; number 0 is nothing"
 }
