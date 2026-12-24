@@ -109,7 +109,7 @@ describe('HTTP server', () => {
     expect(await (await request(server, 'GET', HEALTH_PATH)).json()).toEqual({ ok: true })
   })
 
-  it('sends Google sign-in to Google with the client page as callback', async () => {
+  it('sends Google sign-in to Google with the client page as callback, asking which account to use', async () => {
     const server = await startServer({ [ENV.googleClientId]: 'id', [ENV.googleClientSecret]: 'secret' })
     const response = await request(server, 'POST', `${AUTH_BASE_PATH}/sign-in/social`, {
       body: { provider: 'google', callbackURL: CLIENT_ORIGIN },
@@ -117,6 +117,7 @@ describe('HTTP server', () => {
     expect(response.status).toBe(200)
     const { url } = (await response.json()) as { url: string }
     expect(new URL(url).hostname).toBe('accounts.google.com')
+    expect(new URL(url).searchParams.get('prompt')).toBe('select_account')
   })
 
   it('refuses invalid JSON and oversized bodies with their codes', async () => {
