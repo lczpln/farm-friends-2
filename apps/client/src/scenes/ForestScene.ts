@@ -17,6 +17,7 @@ import {
   type GameMap,
   type GroundTilesetData,
   type MapDoor,
+  type Vec2,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import { FarmFeel } from '../farm/FarmFeel'
@@ -30,6 +31,7 @@ import { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
 import { StarReveal } from '../ui/StarReveal'
 import Phaser from 'phaser'
 import { GameAudio } from '../audio/GameAudio'
+import { WeatherSounds } from '../audio/WeatherSounds'
 import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY } from '../constants/assets'
 import { SOUND } from '../constants/audio'
 import { FARM_REFRESH_MS } from '../constants/farm'
@@ -42,7 +44,7 @@ import { SCENE_KEY } from '../constants/scenes'
 import { TRAIL_UI_SOUNDS } from '../constants/trail'
 import { PAPER_PANEL_KEY } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
-import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
+import { DEBUG_LIGHT_MINUTE, DEBUG_SKY } from '../debug/debugFlags'
 import { reportClientError } from '../debug/errorReporter'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { Player } from '../entities/Player'
@@ -86,10 +88,11 @@ import { OcclusionCutout } from '../world/OcclusionCutout'
 import { OcclusionFade } from '../world/OcclusionFade'
 import { createPieceLayer } from '../world/PieceLayer'
 import { pieceCoversPoint } from '../world/pieceOpacity'
+import { SkyWatch } from '../world/SkyWatch'
 import { doorOfTarget, fadeToMap, sceneOfMap } from '../world/travel'
 import { litGroundOfMap, worldBoundsOf } from '../world/worldBounds'
 import { PaintedWater } from '../world/water/PaintedWater'
-import { CLEAR_WATER_SKY } from '../world/water/waterLook'
+import { Weather } from '../world/Weather'
 import { WorldLighting } from '../world/WorldLighting'
 import { WorldWalker } from '../world/WorldWalker'
 import { PIECE_STAND_TILES } from '../constants/village'
@@ -123,6 +126,12 @@ export class ForestScene extends Phaser.Scene {
   private farmerGhost!: FarmerGhost
   private lighting!: WorldLighting
   private water: PaintedWater | undefined
+  /** The sky over the hill (#304), heard from the moment the seat is taken. */
+  private sky: SkyWatch | undefined
+  private weather!: Weather
+  private weatherSounds!: WeatherSounds
+  /** Everybody's feet: no lightning falls on them. */
+  private readonly feet: Vec2[] = []
   private shadows!: GroundShadows
   private audio!: GameAudio
   private remote!: RemoteFarmers
@@ -161,6 +170,7 @@ export class ForestScene extends Phaser.Scene {
       }
       loading.reached('joined')
       room = joined.room
+      this.sky = new SkyWatch(room, DEBUG_SKY)
       clock = new GameClock()
       sync = new ClockSync(room, clock)
       const [me, first] = await Promise.all([ownFarmer(room), waitForDoc(room)])
@@ -219,6 +229,13 @@ export class ForestScene extends Phaser.Scene {
     this.shadows = shadows
     this.lighting = new WorldLighting(this, litGroundOfMap(this.map, ground), DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(pieceImages)
+    this.weather = new Weather({
+      scene: this,
+      sky: this.sky!,
+      pieces: pieceImages,
+      lighting: this.lighting,
+      ground: groundLayer,
+    })
     this.water = PaintedWater.over(this, groundLayer, this.lighting)
     this.player = new Player(
       this,
@@ -242,7 +259,9 @@ export class ForestScene extends Phaser.Scene {
       topInset: () => this.hud.bottom,
     })
     this.audio = new GameAudio(this)
-    this.audio.load([...TRAIL_UI_SOUNDS, ...FOREST_SOUNDS])
+    this.weatherSounds = new WeatherSounds(this, this.audio, this.sky!)
+    this.weather.onLightning((distance) => this.weatherSounds.thunder(distance))
+    this.audio.load([...TRAIL_UI_SOUNDS, ...FOREST_SOUNDS, ...WeatherSounds.soundIds()])
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
     this.gifts = new GiftFlow({
@@ -398,6 +417,7 @@ export class ForestScene extends Phaser.Scene {
       walkTo: (u, v) => this.walker?.walkTo(u, v) ?? false,
       otherPlayers: () => this.remote.names,
       lighting: () => this.lighting.state(),
+      weather: () => this.weather.state(),
       bagCell: (index) => this.bag.cellCentre(index),
       bagTab: (index) => this.bag.tabCentre(index),
       forestRanking: () =>
@@ -433,10 +453,15 @@ export class ForestScene extends Phaser.Scene {
     this.remote.update()
     this.voice.update(performance.now(), deltaMs)
     this.work.update(deltaMs)
+    this.feet.length = 1
+    this.feet[0] = this.player.sprite
+    this.remote.appendFeet(this.feet)
+    this.weather.update(deltaMs, this.store.now(), this.lighting.hour.minute, this.feet)
     this.lighting.update(this.store.now())
-    this.water?.update(deltaMs, { ...CLEAR_WATER_SKY, ...this.lighting.hour })
-    this.hud.updateClock(this.lighting.hour.minute)
-    this.shadows.update(this.lighting.hour.minute)
+    this.water?.update(deltaMs, { ...this.lighting.hour, ...this.weather.overWater })
+    this.weatherSounds.update(deltaMs, this.store.now(), this.lighting.hour.minute)
+    this.hud.updateClock(this.lighting.hour.minute, this.sky)
+    this.shadows.update(this.lighting.hour.minute, this.lighting.hour.storm)
     this.work.ambience(this.lighting.hour.minute)
   }
 

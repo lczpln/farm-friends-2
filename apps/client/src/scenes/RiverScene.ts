@@ -261,7 +261,7 @@ export class RiverScene extends Phaser.Scene {
       lighting: this.lighting,
       grass: this.grass,
       ambient: this.ambient,
-      ground,
+      ground: groundLayer,
     })
     this.water = PaintedWater.over(this, groundLayer, this.lighting, () => this.fishing?.float)
     this.player = new Player(

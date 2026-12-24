@@ -194,10 +194,12 @@ test('online: the eastern road reaches the hill before its bridge and returns to
   const tag = Math.random().toString(36).slice(2, 6)
   const page = await newFarmer('Ipe' + tag, 'Recanto ' + tag)
   await page.setViewportSize(OBSERVER_VIEWPORT)
-  const errors = await openVillage(page)
+  const errors = await openVillage(page, 'debug&tempo=chuva')
   await goThroughGate(page, [49.5, 29.5], [52.5, 29.5])
   await sceneIs(page, 'morro')
   await expectArrival(page, 'Morro de todos', 'morro')
+  // The hill draws its weather as the other maps do (Lucas 2026-12-24).
+  await page.waitForFunction(() => (window.__ff2world!.weather()?.drops ?? 0) > 0)
   expect((await page.evaluate(() => window.__ff2world!.position())).u).toBeCloseTo(1.5)
   expect((await walkTo(page, 11.5, 19.5)).u).toBeGreaterThan(10)
   // The forest sign (#321): fell a young tree beside the path, then read the sign's Cortaram tab on the way out.

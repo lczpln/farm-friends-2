@@ -362,7 +362,7 @@ export class TrailScene extends Phaser.Scene {
     this.weather = new TrailWeather({
       scene: this,
       map: this.map,
-      ground,
+      ground: groundLayer,
       pieces: pieceImages,
       lighting: this.lighting,
       audio: this.audio,

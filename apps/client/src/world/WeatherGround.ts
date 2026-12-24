@@ -1,8 +1,9 @@
-import { GROUND_TERRAIN, tileToWorld, vec2, worldToTile, type Ground, type SkyReading } from '@ff2/shared'
+import { GROUND_TERRAIN, tileToWorld, vec2, worldToTile, type SkyReading } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { EFFECT, type EffectArt } from '../constants/effects'
 import { DEW, FROST, PUDDLES, RIME_CHANGE } from '../constants/weather'
 import { addStripAnimation, LOOP_FOREVER, stripFrameNames } from '../entities/asepriteSheet'
+import type { LaidGround } from './GroundLayer'
 import { pieceNameOf } from './pieceName'
 import { cellDice, dewShareAt, frostPatchAt, frostShareAt, rimeShareOf } from './weatherLook'
 
@@ -68,9 +69,9 @@ export class WeatherGround implements GroundWeather {
   /** `pieces`: what stands on the map, for the shade where rime lies thickest. `part`: its cells, all of them by default. */
   constructor(
     private readonly scene: Phaser.Scene,
-    private readonly ground: Ground,
+    private readonly laid: LaidGround,
     private readonly pieces: readonly Phaser.GameObjects.Image[],
-    private readonly part: GroundPart = { u0: 0, u1: ground.width, puddles: PUDDLES.max },
+    private readonly part: GroundPart = { u0: 0, u1: laid.ground.width, puddles: PUDDLES.max },
   ) {
     const puddleCells: { x: number; y: number; u: number; v: number }[] = []
     this.eachCell((u, v, x, y, terrain) => {
@@ -103,13 +104,15 @@ export class WeatherGround implements GroundWeather {
     this.updatePuddles(undefined)
   }
 
-  /** Runs over the part's cells, with each one's middle (world px) and terrain. */
+  /** Runs over the part's cells that show, with each one's middle (world px) and terrain. */
   private eachCell(visit: (u: number, v: number, x: number, y: number, terrain: string | undefined) => void): void {
     const at = vec2()
-    for (let v = 0; v < this.ground.height; v++) {
+    const { ground } = this.laid
+    for (let v = 0; v < ground.height; v++) {
       for (let u = this.part.u0; u < this.part.u1; u++) {
+        if (!this.laid.isLaid(u, v)) continue
         tileToWorld(u + CELL_CENTRE, v + CELL_CENTRE, at)
-        visit(u, v, at.x, at.y, this.ground.terrainOf(u, v))
+        visit(u, v, at.x, at.y, ground.terrainOf(u, v))
       }
     }
   }

@@ -1,9 +1,10 @@
-import type { Ground, SkyReading } from '@ff2/shared'
+import type { SkyReading } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { CLOUD_SHADOW } from '../constants/atmosphere'
 import { CLOUD_LIGHT, CLOUD_SHADOWS, FOG, RAIN_DROPS, type WeatherKind } from '../constants/weather'
 import type { AmbientLife } from './AmbientLife'
 import { FogBands } from './FogBands'
+import type { LaidGround } from './GroundLayer'
 import type { GrassBends } from './GrassBends'
 import { Lightning, type StormPlace } from './Lightning'
 import type { Foot } from './lightningLook'
@@ -53,7 +54,7 @@ export interface WeatherParts {
   grass?: GrassBends
   ambient?: AmbientLife
   /** The ground the rain falls on. */
-  ground: Ground
+  ground: LaidGround
   /** Where the view holds places under several skies (the trail): the rain of each, and what the weather leaves on their ground. */
   rainByPlace?: RainByPlace
   onGround?: GroundWeather

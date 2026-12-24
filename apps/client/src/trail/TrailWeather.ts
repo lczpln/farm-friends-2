@@ -1,4 +1,4 @@
-import { trailStretchesOf, vec2, worldToTile, type GameMap, type Ground } from '@ff2/shared'
+import { trailStretchesOf, vec2, worldToTile, type GameMap } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { WeatherSounds } from '../audio/WeatherSounds'
@@ -7,6 +7,7 @@ import type { Foot } from '../world/lightningLook'
 import { viewOf } from '../world/viewWindow'
 import { Weather, type WeatherState } from '../world/Weather'
 import type { WorldLighting } from '../world/WorldLighting'
+import type { LaidGround } from '../world/GroundLayer'
 import { TrailGround } from './TrailGround'
 import { TrailRain } from './TrailRain'
 import type { TrailSkies } from './TrailSkies'
@@ -16,7 +17,7 @@ import { TrailSky } from './TrailSky'
 export interface TrailWeatherParts {
   scene: Phaser.Scene
   map: GameMap
-  ground: Ground
+  ground: LaidGround
   pieces: readonly Phaser.GameObjects.Image[]
   lighting: WorldLighting
   audio: GameAudio

@@ -1,9 +1,10 @@
-import { GROUND_TERRAIN, vec2, worldToTile, type Ground } from '@ff2/shared'
+import { GROUND_TERRAIN, vec2, worldToTile } from '@ff2/shared'
 import Phaser from 'phaser'
 import { EFFECT } from '../constants/effects'
 import { RAIN_DROPS, RAIN_LAYERS, RAIN_SPLASHES } from '../constants/weather'
 import { addStripAnimation, stripFrameNames } from '../entities/asepriteSheet'
-import { readView, worldAt, wrapShare, type RainView } from './rainField'
+import type { LaidGround } from './GroundLayer'
+import { readView, ringOnGround, worldAt, wrapShare, type RainView } from './rainField'
 import type { RainBand } from './weatherLook'
 
 /** Raindrops fall over everything in the world, under the light map (the night darkens them too). */
@@ -63,7 +64,7 @@ export class RainDrops {
 
   constructor(
     private readonly scene: Phaser.Scene,
-    private readonly ground: Ground,
+    private readonly laid: LaidGround,
   ) {
     this.straightFrames = stripFrameNames(scene, EFFECT.rainDrop.key)
     this.windFrames = stripFrameNames(scene, EFFECT.rainDropWind.key)
@@ -186,8 +187,10 @@ export class RainDrops {
     sprite.setAlpha(layer.alpha * Math.min(1, drop.ageMs / RAIN_DROPS.fadeInMs))
   }
 
+  private readonly isLaid = (u: number, v: number): boolean => this.laid.isLaid(u, v)
+
   /**
-   * One landing in `perDrops` splashes on the ground, taking the pool in turn; past the map there is none to hit. Not
+   * One landing in `perDrops` splashes on the ground, taking the pool in turn; never over the map's edge. Not
    * on water: it draws its own rings (PaintedWater) and keeps clear round a float, so a splash never looks like a bite.
    */
   private splashAt(x: number, y: number): void {
@@ -196,9 +199,12 @@ export class RainDrops {
     const { x: u, y: v } = worldToTile(x, y, this.landing)
     const cellU = Math.floor(u)
     const cellV = Math.floor(v)
-    if (!this.ground.contains(cellU, cellV) || this.ground.touches(cellU, cellV, GROUND_TERRAIN.water)) return
+    if (this.laid.ground.touches(cellU, cellV, GROUND_TERRAIN.water)) return
     const splash = this.splashes[this.nextSplash]
     if (!splash || splash.visible) return
+    // The ring's middle is the frame's origin: as far to its sides as the frame goes, as far up as down.
+    const halfHeight = splash.height - splash.displayOriginY
+    if (!ringOnGround(x, y, splash.displayOriginX, halfHeight, this.isLaid)) return
     this.nextSplash = (this.nextSplash + 1) % this.splashes.length
     splash.setPosition(Math.round(x), Math.round(y)).setVisible(true).play(EFFECT.rainSplash.key)
   }

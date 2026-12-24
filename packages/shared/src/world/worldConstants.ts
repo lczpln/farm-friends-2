@@ -65,6 +65,9 @@ export const VILLAGE_CELL = { x: 14, y: 9 } as const
 /** The Rio da estrada's point (#275): the centre of this stream cell, level with the village. */
 export const RIVER_CELL = { x: 16, y: 9 } as const
 
+/** The Morro de todos' point: the centre of this hill cell, in the middle of the hill and level with the village. */
+export const MORRO_CELL = { x: 19, y: 9 } as const
+
 /** Farms stand at least this far apart, in km (default set in #299). */
 export const FARM_MIN_GAP_KM = 1
 /**

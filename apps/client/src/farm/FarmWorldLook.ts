@@ -62,7 +62,7 @@ export class FarmWorldLook {
       lighting: this.lighting,
       grass: this.grass,
       ambient: this.ambient,
-      ground,
+      ground: groundLayer,
     })
   }
 

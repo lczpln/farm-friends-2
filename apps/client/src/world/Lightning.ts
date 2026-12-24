@@ -1,10 +1,11 @@
-import { GROUND_TERRAIN, vec2, worldToTile, type Ground } from '@ff2/shared'
+import { GROUND_TERRAIN, vec2, worldToTile } from '@ff2/shared'
 import Phaser from 'phaser'
 import { LIGHT_MAP_DEPTH, LIGHT_SHAKE_PAD } from '../constants/lighting'
 import { BOLT, LIGHTNING } from '../constants/weather'
 import { thunderAfterFlash } from '../audio/weatherMix'
 import { prefersReducedMotion } from '../ui/kit/feel'
 import { between } from './ambientRandom'
+import type { LaidGround } from './GroundLayer'
 import {
   boltLines,
   crossesPeople,
@@ -52,7 +53,7 @@ export class Lightning {
 
   constructor(
     private readonly scene: Phaser.Scene,
-    private readonly ground: Ground,
+    private readonly laid: LaidGround,
     private readonly pieces: readonly Phaser.GameObjects.Image[],
     private readonly onFlash: (distance: number) => void = () => undefined,
   ) {
@@ -157,10 +158,10 @@ export class Lightning {
     const at = worldToTile(spot.x, spot.y, vec2())
     const u = Math.floor(at.x)
     const v = Math.floor(at.y)
-    const { ground } = this
+    const { laid } = this
     // One cell in from the edge, so the glow at its foot never hangs over the bank.
-    const inland = ground.contains(u - 1, v - 1) && ground.contains(u + 1, v + 1)
-    return inland && !CLOSED_TERRAINS.some((terrain) => ground.touches(u, v, terrain))
+    const inland = laid.isLaid(u - 1, v - 1) && laid.isLaid(u + 1, v + 1)
+    return inland && !CLOSED_TERRAINS.some((terrain) => laid.ground.touches(u, v, terrain))
   }
 
   /** The flat glow on the ground: rows of an ellipse, on the art grid. */

@@ -182,6 +182,11 @@ export class GameAudio {
     if (this.ambience) this.setLoopVolume(this.ambience)
   }
 
+  /** The share of its volume the place's ambience keeps now, for loops of the place that play beside it. */
+  get ambienceKept(): number {
+    return this.ambienceShare
+  }
+
   /** The music plays at this share of its volume (someone near speaks). */
   duckMusic(share: number): void {
     if (share === this.musicShare) return

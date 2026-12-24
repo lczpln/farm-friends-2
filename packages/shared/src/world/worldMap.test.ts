@@ -5,6 +5,7 @@ import { placeFarm } from './farmPlacement'
 import { relocateOldFarms } from './farmRelocation'
 import { FARM_MIN_GAP_KM, VILLAGE_CELL, WORLD_COLS, WORLD_ROWS, WORLD_VERSION } from './worldConstants'
 import {
+  MORRO_POINT,
   RIVER_POINT,
   VILLAGE_POINT,
   WORLD_CELLS,
@@ -88,6 +89,10 @@ describe('world map', () => {
 
   it('puts the Rio da estrada on the stream, where its sky is read', () => {
     expect(cellAt(RIVER_POINT)?.place).toBe('stream')
+  })
+
+  it('puts the Morro de todos on the hill, where its sky is read', () => {
+    expect(cellAt(MORRO_POINT)?.place).toBe('hill')
   })
 
   it('reads a point in km and nothing off the grid', () => {
