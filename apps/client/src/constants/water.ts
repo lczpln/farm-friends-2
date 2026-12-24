@@ -9,8 +9,12 @@ import { BRIDGE_PIECES } from './depth'
 export const WATER_PICTURE = {
   /** The water moves in steps, like the drawn effects, and is painted only then or when the view leaves the picture. */
   stepMs: 1000 / 12,
+  /** At least this many frames from one painting to the next: a slow device gives them to the game, not to the water. */
+  framesApart: 3,
   /** How far past the view the picture reaches, so a walk repaints it only now and then. */
   marginPx: atDensity(12),
+  /** It is painted in upright strips of blocks this size, leaving out those without water. */
+  block: { width: atDensity(32), height: atDensity(8) },
   /** The picture grows and shrinks by this much: a pinch must not make a new one every frame. */
   sizeStepPx: atDensity(64),
   /** The shader's clock starts over after this long (s): a phone's floats lose their small steps in large numbers. */

@@ -11,12 +11,19 @@ export function pictureWindow(view: Area, water: Area): Area {
   return { x: across.from, y: down.from, width: across.size, height: down.size }
 }
 
-/** The part of the view with water in it; undefined when it shows none. */
-export function waterInView(view: Area, water: Area): Area | undefined {
-  const x = Math.max(view.x, water.x)
-  const y = Math.max(view.y, water.y)
-  const width = Math.min(view.x + view.width, water.x + water.width) - x
-  const height = Math.min(view.y + view.height, water.y + water.height) - y
+/** The part of the view with water in it, `margin` px wider all round; undefined when the view shows none. */
+export function waterInView(view: Area, water: Area, margin = 0): Area | undefined {
+  if (!sharedArea(view, water)) return undefined
+  const { x, y, width, height } = view
+  return sharedArea({ x: x - margin, y: y - margin, width: width + margin * 2, height: height + margin * 2 }, water)
+}
+
+/** What two areas share; undefined when they are apart. */
+export function sharedArea(one: Area, other: Area): Area | undefined {
+  const x = Math.max(one.x, other.x)
+  const y = Math.max(one.y, other.y)
+  const width = Math.min(one.x + one.width, other.x + other.width) - x
+  const height = Math.min(one.y + one.height, other.y + other.height) - y
   return width > 0 && height > 0 ? { x, y, width, height } : undefined
 }
 

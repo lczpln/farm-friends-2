@@ -234,12 +234,12 @@ export class RiverScene extends Phaser.Scene {
     this.session = new RiverSession(room, clock, sync, this.reporter, arrival.doc, ground)
     this.store = this.session.store
     const home = this.map.doors.find((door) => door.targetMap === MAP_ID.farm)
-    new GroundLayer(this, MAP_ID.river, ground, GROUND_TILESET_TEXTURE_KEY)
+    const groundLayer = new GroundLayer(this, MAP_ID.river, ground, GROUND_TILESET_TEXTURE_KEY)
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, worldBoundsOf(this.map))
     this.shadows = shadows
     this.lighting = new WorldLighting(this, litGroundOfMap(this.map), DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(pieceImages)
-    this.water = PaintedWater.over(this, ground, this.lighting, () => this.fishing?.float)
+    this.water = PaintedWater.over(this, groundLayer, this.lighting, () => this.fishing?.float)
     this.player = new Player(
       this,
       vec2(arrival.x, arrival.y),

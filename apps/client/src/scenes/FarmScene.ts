@@ -447,7 +447,7 @@ export class FarmScene extends Phaser.Scene {
     this.look = new FarmWorldLook(
       this,
       this.map,
-      this.ground,
+      this.groundLayer,
       pieceImages,
       shadows,
       this.sky!,

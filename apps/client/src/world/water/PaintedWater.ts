@@ -1,15 +1,15 @@
-import type { Ground } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { GROUND_TILESET_TEXTURE_KEY } from '../../constants/assets'
 import { DEPTH } from '../../constants/depth'
 import { WATER_KINDS, WATER_MIRROR } from '../../constants/water'
+import type { GroundLayer } from '../GroundLayer'
 import type { WorldLighting } from '../WorldLighting'
 import { isFigure } from './MirroredPeople'
 import { isStandingPiece, StandingMirror } from './StandingMirror'
 import { tileMasksOf } from './tilePixels'
 import { mirroredLamps, WaterLamps } from './WaterLamps'
 import type { WaterSky } from './waterLook'
-import { mapWater, type WaterMap } from './waterMap'
+import { hiddenCells, mapWater, type WaterMap } from './waterMap'
 import { WaterPicture } from './WaterPicture'
 import { floatRings, type WaterFloat } from './waterRings'
 
@@ -18,16 +18,19 @@ import { floatRings, type WaterFloat } from './waterRings'
  * people on them and their lamps mirrored. Looks only: where one may fish or walk is the map's.
  */
 export class PaintedWater {
-  /** Water of the map, painted over its tiles; undefined on a map that has none. */
+  /** Water of the map, painted over its tiles (the ones it hides are no longer drawn); undefined on a map with none. */
   static over(
     scene: Phaser.Scene,
-    ground: Ground,
+    groundLayer: GroundLayer,
     lighting: WorldLighting,
     floatNow: () => WaterFloat | undefined = () => undefined,
   ): PaintedWater | undefined {
     const sheet = scene.textures.get(GROUND_TILESET_TEXTURE_KEY).getSourceImage() as HTMLImageElement
-    const water = mapWater(ground, tileMasksOf(sheet))
-    return water && new PaintedWater(scene, water, lighting, floatNow)
+    const masks = tileMasksOf(sheet)
+    const water = mapWater(groundLayer.ground, masks)
+    if (!water) return undefined
+    groundLayer.leaveOut(hiddenCells(groundLayer.ground, masks))
+    return new PaintedWater(scene, water, lighting, floatNow)
   }
 
   private readonly picture: WaterPicture

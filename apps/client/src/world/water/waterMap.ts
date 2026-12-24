@@ -55,6 +55,20 @@ export function mapWater(ground: TiledGround, maskOf: (tile: number) => TileMask
   return waterMapOf(bounds.x, bounds.y, bounds.width, bounds.height, tilePx(ground, maskOf, bounds))
 }
 
+/**
+ * The cells that are water from edge to edge, so that the painted water hides their tile whole. Not those along the
+ * map's edge: there the tile closes the seam to the bank under it.
+ */
+export function hiddenCells(ground: TiledGround, maskOf: (tile: number) => TileMask): { u: number; v: number }[] {
+  const cells: { u: number; v: number }[] = []
+  forEachCell(ground, (u, v) => {
+    if (u === 0 || v === 0 || u === ground.width - 1 || v === ground.height - 1) return
+    const mask = maskOf(ground.tileAt(u, v))
+    if (mask && !mask.includes(TILE_PX.land)) cells.push({ u, v })
+  })
+  return cells
+}
+
 /** The map of a picture whose px are already told apart (TILE_PX, row by row). */
 export function waterMapOf(x: number, y: number, width: number, height: number, px: Uint8Array): WaterMap {
   const map: WaterMap = { x, y, width, height, data: new Uint8Array(width * height * WATER_MAP.bytes) }

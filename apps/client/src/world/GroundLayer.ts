@@ -72,7 +72,7 @@ export class GroundLayer {
   constructor(
     private readonly scene: Phaser.Scene,
     mapKey: string,
-    private readonly ground: Ground,
+    readonly ground: Ground,
     tilesetTextureKey: string,
     threshold?: MapDoor,
     sideDoor?: MapDoor,
@@ -127,6 +127,11 @@ export class GroundLayer {
         }
       })
     })
+  }
+
+  /** Stops drawing cells that something opaque always lies over, as the painted water does over its own. */
+  leaveOut(cells: readonly { u: number; v: number }[]): void {
+    for (const { u, v } of cells) this.layer.getTileAt(u, v)?.setVisible(false)
   }
 
   /** Re-lays a changed cell and the cells around it; where the cell dried, the old look fades out. */

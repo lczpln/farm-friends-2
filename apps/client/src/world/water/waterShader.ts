@@ -39,9 +39,8 @@ vec4 noise(vec2 p) { return texture2D(uNoise, (floor(p) + 0.5) / ${float(NOISE_S
 vec4 mapAt(vec2 world) { return texture2D(uMap, (world - uWater.xy + 0.5) / uWater.zw) * 255.0; }
 
 vec3 toneOf(float i) {
-  vec3 colour = uTone[0];
-  for (int n = 1; n < ${TONES}; n++) colour = mix(colour, uTone[n], step(float(n) - 0.5, i));
-  return colour;
+  if (i < 3.5) return i < 1.5 ? (i < 0.5 ? uTone[0] : uTone[1]) : (i < 2.5 ? uTone[2] : uTone[3]);
+  return i < 5.5 ? (i < 4.5 ? uTone[4] : uTone[5]) : (i < 6.5 ? uTone[6] : uTone[7]);
 }
 
 /** A 4x4 checker, 0..1, for a step between two tones. */
@@ -80,6 +79,7 @@ float rainRings(vec2 world) {
   float sum = 0.0;
   vec2 cellSize = vec2(30.0, 16.0);
   for (int layer = 0; layer < 2; layer++) {
+    if (uRain <= 0.0) break;
     float other = float(layer);
     vec2 at = world + other * vec2(15.0, 9.0);
     vec2 cell = floor(at / cellSize);
@@ -133,8 +133,11 @@ void main() {
   float calm = step(length((world - uCalm.xy) * vec2(1.0, 2.0)), uCalm.z);
   float t = floor(uTime * 8.0) / 8.0;
 
-  float rings = uRain > 0.0 ? rainRings(world) : 0.0;
-  for (int i = 0; i < ${WATER_RINGS.most}; i++) if (uRing[i].w > 0.0) rings += ringAt(world, uRing[i]);
+  float rings = rainRings(world);
+  for (int i = 0; i < ${WATER_RINGS.most}; i++) {
+    if (uRing[i].w <= 0.0) break;
+    rings += ringAt(world, uRing[i]);
+  }
 
   // Wide flat bands that slide past each other; under a low sun the light ones narrow, for they burn there.
   float band = noise(vec2(world.x * 0.18 + t * 1.6, world.y * 1.25 + sin(world.x * 0.045 + t * 0.6) * 3.0)).r * 0.6
@@ -156,7 +159,7 @@ void main() {
   // Far from the bank the wide light bands cross it too, so a wall of trees never darkens a whole stream.
   crossed = max(crossed, step(${float(WATER_MIRROR.farPx)}, reach) * step(0.58, band) * (1.0 - calm));
   if (lip < 0.5 && rings < 0.5) {
-    if (person.a > 0.5) colour = mix(toneOf(1.0), person.rgb, 0.62);
+    if (person.a > 0.5) colour = mix(uTone[1], person.rgb, 0.62);
     else if (bank > 0.5 && crossed < 0.5) {
       // One tone a material, near the water's own, and a lighter one along the side the sun comes from.
       float lit = 1.0 - step(0.5, bankAt(world + vec2(0.0, 4.0), slide + 5.0));
@@ -168,8 +171,10 @@ void main() {
   float foam = uFoam * step(shore, 3.4 + 1.6 * sin(t * 1.2 + world.x * 0.08)) * step(1.5, shore);
   if (foam > 0.5 && lip < 0.5 && calm < 0.5) colour = mix(uTone[6], colour, 0.25);
   if (lip < 0.5 && shore > 5.0 && calm < 0.5) colour = mix(colour, uSpark, glitterAt(world) * (mirrored > 0.5 ? 0.45 : 0.85));
-  for (int i = 0; i < ${WATER_LAMP.most}; i++)
-    if (uLamp[i].z > 0.5) colour = mix(colour, uLampLight[i], lampAt(world, uLamp[i].xy) * uNight);
+  for (int i = 0; i < ${WATER_LAMP.most}; i++) {
+    if (uLamp[i].z < 0.5) break;
+    colour = mix(colour, uLampLight[i], lampAt(world, uLamp[i].xy) * uNight);
+  }
   gl_FragColor = vec4(colour, 1.0);
 }
 `

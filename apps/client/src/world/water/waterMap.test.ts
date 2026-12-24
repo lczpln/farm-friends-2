@@ -1,6 +1,7 @@
 import { TILE_HALF_HEIGHT, TILE_HEIGHT, TILE_WIDTH, tileToWorld, vec2 } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import {
+  hiddenCells,
   isWaterAt,
   mapWater,
   NO_BANK,
@@ -78,5 +79,17 @@ describe('waterMapOf', () => {
     const bowl = waterMapOf(0, 0, 3, 3, Uint8Array.from([land, land, land, land, water, land, land, land, land]))
     expect(isWaterAt(bowl, 1, 1)).toBe(true)
     expect(isWaterAt(bowl, 0, 1)).toBe(false)
+  })
+})
+
+describe('hiddenCells', () => {
+  it('leaves out neither a cell with a bank in it nor one at the edge of the map, whose tile closes a seam', () => {
+    expect(hiddenCells(groundOf('.WWW.', '.bWW.', '.WWWW', '.bbb.'), maskOf)).toEqual([
+      { u: 2, v: 1 },
+      { u: 3, v: 1 },
+      { u: 1, v: 2 },
+      { u: 2, v: 2 },
+      { u: 3, v: 2 },
+    ])
   })
 })

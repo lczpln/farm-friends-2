@@ -2,15 +2,15 @@ import Phaser from 'phaser'
 import { BAKED_CHARACTER_PREFIX } from '../../constants/character'
 import { DEPTH } from '../../constants/depth'
 import { WATER_MIRROR } from '../../constants/water'
-import type { Area } from './mirrorPieces'
+import { joinAreas, type Area } from './mirrorPieces'
 import { isWaterAt, type WaterMap } from './waterMap'
 
-/** The picture starts this small: it takes the water picture's size the first time someone comes by. */
-const START_PX = 64
+/** The picture starts this small and grows by as much, to hold everyone near the water in view. */
+const SIZE_STEP_PX = 64
 /** Nobody mirrored: a place no px of the world is in. */
 const NOWHERE: Area = { x: 1e6, y: 1e6, width: 1, height: 1 }
 
-/** Whoever stands or walks by the water, turned over at their feet into a picture the size of the water's. */
+/** Whoever stands or walks by the water, turned over at their feet into a picture just large enough for them. */
 export class MirroredPeople {
   readonly texture: Phaser.Textures.DynamicTexture
   /** The world px the picture covers; nowhere while it is empty. */
@@ -22,7 +22,7 @@ export class MirroredPeople {
     key: string,
     private readonly water: WaterMap,
   ) {
-    this.texture = scene.textures.addDynamicTexture(key, START_PX, START_PX)!
+    this.texture = scene.textures.addDynamicTexture(key, SIZE_STEP_PX, SIZE_STEP_PX)!
     this.texture.setFilter(Phaser.Textures.FilterMode.NEAREST)
   }
 
@@ -39,11 +39,15 @@ export class MirroredPeople {
       return
     }
     const { texture } = this
-    if (texture.width !== area.width || texture.height !== area.height) texture.setSize(area.width, area.height)
-    this.area = { ...area }
+    const { x: left, y: top, width: wide, height: tall } = near.map(mirrorOf).reduce(joinAreas)
+    // It never shrinks back: a new size is a new picture.
+    const width = Math.max(texture.width, Math.ceil(wide / SIZE_STEP_PX) * SIZE_STEP_PX)
+    const height = Math.max(texture.height, Math.ceil(tall / SIZE_STEP_PX) * SIZE_STEP_PX)
+    if (texture.width !== width || texture.height !== height) texture.setSize(width, height)
+    this.area = { x: left, y: top, width, height }
     texture.clear()
     for (const { texture: sheet, frame, x, y, originX, originY, flipX } of near)
-      texture.stamp(sheet.key, frame.name, Math.round(x) - area.x, Math.round(y) - area.y + WATER_MIRROR.feetDropPx, {
+      texture.stamp(sheet.key, frame.name, Math.round(x) - left, Math.round(y) - top + WATER_MIRROR.feetDropPx, {
         originX,
         originY,
         scaleX: flipX ? -1 : 1,
@@ -67,6 +71,14 @@ export class MirroredPeople {
       for (let dy = 0; dy < reachPx; dy += probeStepPx) if (isWaterAt(this.water, x + dx, y + dy)) return true
     return false
   }
+}
+
+/** Where a figure's mirror falls (world px). */
+function mirrorOf({ x, y, originX, originY, flipX, frame }: Phaser.GameObjects.Sprite): Area {
+  const { realWidth: width, realHeight: height } = frame
+  const left = Math.round(x) - Math.ceil((flipX ? 1 - originX : originX) * width)
+  const top = Math.round(y) + WATER_MIRROR.feetDropPx - Math.ceil((1 - originY) * height)
+  return { x: left, y: top, width, height }
 }
 
 /** Whether something in the scene is a character on the map (farmer, visitor or villager). */

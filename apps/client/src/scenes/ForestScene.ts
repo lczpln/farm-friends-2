@@ -214,12 +214,12 @@ export class ForestScene extends Phaser.Scene {
     const ground = readGround(tiled, tileset, problems)
     if (problems.length > 0) throw new Error(problems.join('\n'))
     const home = this.map.doors.find((door) => door.targetMap === MAP_ID.village)
-    new GroundLayer(this, MAP_ID.morro, ground, GROUND_TILESET_TEXTURE_KEY, undefined, home)
+    const groundLayer = new GroundLayer(this, MAP_ID.morro, ground, GROUND_TILESET_TEXTURE_KEY, undefined, home)
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, worldBoundsOf(this.map))
     this.shadows = shadows
     this.lighting = new WorldLighting(this, litGroundOfMap(this.map), DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(pieceImages)
-    this.water = PaintedWater.over(this, ground, this.lighting)
+    this.water = PaintedWater.over(this, groundLayer, this.lighting)
     this.player = new Player(
       this,
       vec2(arrival.x, arrival.y),
