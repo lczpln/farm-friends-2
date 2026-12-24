@@ -8,7 +8,8 @@ import type { ScreenPoint } from './FlyingIcons'
 
 export const SHOP_EXCHANGE = { buyMs: 1050, sellMs: 1290, paidMs: 758 } as const
 
-const PAYMENT_MS = 850
+/** How long the signed amount stays: the eye is on the thing paid for first (critic). */
+const CHANGE_MS = 1250
 const REDUCED_MS = 500
 const FLIGHT_DEPTH = UI_DEPTH + BAG_LAYER.flyingIcon
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -17,29 +18,35 @@ function changeAlpha(elapsed: number, duration: number, buy: boolean): number {
   return Math.max(0, Math.min(1, elapsed / (buy ? 75 : 35), (duration - elapsed) / (buy ? 140 : 65)))
 }
 
-/** Repairs and tools have their own flights and sounds. Only show the confirmed cost here. */
-export function showShopPayment(scene: Phaser.Scene, cost: number, coinX: number): void {
-  if (cost <= 0) return
-  const change = CoinPill.change(scene, -cost, FLIGHT_DEPTH + 1, coinX)
+/** The signed amount under the balance. Returns how to take it away early. Call it through `FarmHud.showChange`. */
+export function showBalanceChange(scene: Phaser.Scene, delta: number, coinX: number): () => void {
+  if (delta === 0) return () => {}
+  const change = CoinPill.change(scene, delta, FLIGHT_DEPTH + 1, coinX)
   if (reducedMotion()) {
-    scene.time.delayedCall(REDUCED_MS, () => change.destroy())
-    return
+    const timer = scene.time.delayedCall(CHANGE_MS, () => change.destroy())
+    return () => {
+      timer.remove()
+      change.destroy()
+    }
   }
   change.setAlpha(0)
   const clock = { ms: 0 }
-  scene.tweens.add({
+  const tween = scene.tweens.add({
     targets: clock,
-    ms: PAYMENT_MS,
-    duration: PAYMENT_MS,
-    onUpdate: () => change.setAlpha(changeAlpha(clock.ms, PAYMENT_MS, true)),
+    ms: CHANGE_MS,
+    duration: CHANGE_MS,
+    onUpdate: () => change.setAlpha(changeAlpha(clock.ms, CHANGE_MS, delta < 0)),
     onComplete: () => change.destroy(),
   })
+  return () => {
+    tween.stop()
+    change.destroy()
+  }
 }
 
 export interface ShopExchangeOptions {
   buy: boolean
   itemId: string
-  total: number
   audio: GameAudio
   coin: ScreenPoint
   cell: ScreenPoint
@@ -47,7 +54,8 @@ export interface ShopExchangeOptions {
   pulseCell: () => void
   pulseBalance: () => void
   pulseBag: () => void
-  onChange?: () => void
+  /** The réis move: a purchase as it starts, a sale as the coins land. */
+  onChange: () => void
   onDone?: () => void
 }
 
@@ -56,16 +64,14 @@ function fit(value: number, size: number, half: number): number {
   return Math.round(Math.max(edge, Math.min(size - edge, value)))
 }
 
-/** A confirmed trade, always over the open sheet. One clock keeps the pulses and receipt in sync with the arcs. */
+/** A confirmed trade, always over the open sheet. One clock keeps the pulses in sync with the arcs. */
 export function playShopExchange(scene: Phaser.Scene, opts: ShopExchangeOptions): () => void {
   const { buy, cell, coin, bag } = opts
   const reduce = reducedMotion()
   const duration = reduce ? REDUCED_MS : buy ? SHOP_EXCHANGE.buyMs : SHOP_EXCHANGE.sellMs
   const trade = buy ? 435 : 385
   const paid = buy || reduce ? 0 : SHOP_EXCHANGE.paidMs
-  const changeMs = buy ? PAYMENT_MS : duration - paid
   const depth = FLIGHT_DEPTH
-  const change = CoinPill.change(scene, buy ? -opts.total : opts.total, depth + 1, coin.x)
   const parts: Phaser.GameObjects.GameObject[] = []
   const draw: ((ms: number) => void)[] = []
 
@@ -145,7 +151,6 @@ export function playShopExchange(scene: Phaser.Scene, opts: ShopExchangeOptions)
   function update() {
     const { ms } = clock
     for (const paint of draw) paint(ms)
-    change.setAlpha(reduce ? 1 : changeAlpha(ms - paid, changeMs, buy))
     if (!reduce && !arrived && ms >= trade) {
       arrived = true
       opts.pulseCell()
@@ -154,7 +159,7 @@ export function playShopExchange(scene: Phaser.Scene, opts: ShopExchangeOptions)
       changed = true
       opts.audio.play(buy ? SOUND.buy : SOUND.coin)
       if (!reduce) opts.pulseBalance()
-      opts.onChange?.()
+      opts.onChange()
     }
     if (!reduce && !stowed && ms >= (buy ? 848 : 0)) {
       stowed = true
@@ -163,7 +168,6 @@ export function playShopExchange(scene: Phaser.Scene, opts: ShopExchangeOptions)
   }
 
   function clear() {
-    change.destroy()
     for (const part of parts) part.destroy()
     parts.length = 0
   }

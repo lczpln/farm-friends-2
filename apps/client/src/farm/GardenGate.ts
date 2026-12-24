@@ -36,11 +36,9 @@ import { COIN_ICON, FEEL, UI_DEPTH } from '../constants/ui'
 import type { Player } from '../entities/Player'
 import type { BubbleCaption } from '../interaction/Interactable'
 import type { PlayerStore } from '../state/PlayerStore'
-import type { BagPanel } from '../ui/BagPanel'
 import type { FarmHud } from '../ui/FarmHud'
 import { iconFrame } from '../ui/icons'
 import { formatReis } from '../ui/formatReis'
-import type { FloatingLabels } from '../ui/kit/FloatingLabels'
 import type { FlyingIcons } from '../ui/kit/FlyingIcons'
 import { squashFeel } from '../ui/kit/feel'
 import type { Toast } from '../ui/kit/Toast'
@@ -80,9 +78,7 @@ export interface GardenGateParts {
     session: FarmSession
     store: PlayerStore
     hud: FarmHud
-    bag: BagPanel
     flying: FlyingIcons
-    labels: FloatingLabels
     toast: Toast
     walkTo: (u: number, v: number, onArrival?: () => void) => void
     /** The view glides to a world point, and back to the farmer. */
@@ -381,8 +377,11 @@ export class GardenGate {
     const to = { cols: step.cols, rows: step.rows }
     // The show owns the fence before the prediction grows the doc, so the store's change does not lay it at once.
     this.startShow(to)
+    // The réis fall as the first coin leaves them.
+    owner.hud.holdBalance()
     const outcome = owner.session.run({ type: FARM_COMMAND.growGarden })
     if (outcome.refusal) {
+      owner.hud.releaseBalance()
       this.showing = null
       this.catcher.disableInteractive()
       audio.play(SOUND.denied)
@@ -399,12 +398,13 @@ export class GardenGate {
     const { scene, audio } = this.parts
     // The coins land on a sign in view; from here only a drag by the player stops the view.
     owner.recentre()
-    // 520 ms: coins arc from the Bolsa to the sign, the réis count down.
+    // 520 ms: coins arc from the balance to the sign, the réis count down.
     this.at(GARDEN_GATE.coinsAtMs, () => {
       const signOnScreen = () => this.parts.space.toScreen(this.fence.sign)
       let landed = 0
-      owner.labels.rise(`-${formatReis(step.price)}`, owner.hud.coinCentre())
-      owner.flying.fly(COIN_ICON, owner.bag.buttonCentre(), signOnScreen, GARDEN_GATE.coins, () => {
+      owner.hud.releaseBalance()
+      owner.hud.showChange(-step.price)
+      owner.flying.fly(COIN_ICON, owner.hud.coinCentre(), signOnScreen, GARDEN_GATE.coins, () => {
         landed++
         if (!this.fenceMoves) {
           squashFeel(scene, this.fence.sign, {

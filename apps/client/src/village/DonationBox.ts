@@ -217,6 +217,7 @@ export class DonationBox {
       givenBefore,
       { delayMs: firstMs, durationMs: Math.max(FEEL.countUpMs, spreadMs) },
     )
+    hud.showChange(-reply.amount)
     let landed = 0
     this.flying.fly(
       COIN_ICON,

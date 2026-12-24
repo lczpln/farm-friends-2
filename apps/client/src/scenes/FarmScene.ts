@@ -9,7 +9,6 @@ import { onRoomMessage } from '../net/onRoomMessage'
 import { FRIENDS_TEXT } from '../constants/friends'
 import { syncDecorations, syncBuildSite } from '../edit/DecorationLayer'
 import { SHOP_TEXT } from '../constants/shop'
-import { showShopPayment } from '../ui/kit/ShopExchange'
 import { BAG_FULL_NOTE, COIN_ICON, FEEL } from '../constants/ui'
 import { MovePiece } from '../edit/MovePiece'
 import {
@@ -944,7 +943,7 @@ export class FarmScene extends Phaser.Scene {
         if (!cost) return
         const from = this.ui.hud.coinCentre()
         const at = tileToWorld(command.position.x, command.position.y, vec2())
-        showShopPayment(this, cost, from.x)
+        this.ui.hud.showChange(-cost)
         this.ui.flying.fly(
           COIN_ICON,
           from,
@@ -1291,9 +1290,7 @@ export class FarmScene extends Phaser.Scene {
             session,
             store: this.store,
             hud: this.ui.hud,
-            bag: this.ui.bag,
             flying: this.ui.flying,
-            labels: this.ui.labels,
             toast: this.ui.toast,
             walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
             lookAt: (x, y, ms) => this.walker.lookAt(x, y, ms),

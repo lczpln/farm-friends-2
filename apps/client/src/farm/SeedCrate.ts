@@ -158,10 +158,10 @@ export class SeedCrate {
     const cell = this.pending.get(command.seedId)
     this.pending.delete(command.seedId)
     const crop = cropOfSeed(command.seedId)
-    if (cell && crop && this.parts.bag.isShowing(this.view))
+    if (crop)
       shopFeedback(
         this.parts,
-        cell,
+        this.parts.bag.isShowing(this.view) ? cell : undefined,
         command.seedId,
         command.qty * seedPriceFor(this.store.doc, crop.seedId, this.store.now()),
         true,
