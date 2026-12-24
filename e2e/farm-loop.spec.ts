@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { ENERGY_COST } from '@ff2/shared'
+import { TOUR_LINES } from '../apps/client/src/constants/tour'
+import { CONTINUE_MARK } from '../apps/client/src/constants/ui'
 import {
   api,
   BY_THE_MAILBOX,
@@ -7,6 +9,7 @@ import {
   tapMailBubble,
   bubbleOf,
   cameraSettled,
+  dialogOnPage,
   openGame,
   startingAt,
   plantByDrag,
@@ -192,10 +195,24 @@ test('the Baú beside the house keeps a stack from the Bolsa and gives it back (
   expect(await api(page, () => window.__ff2!.player().chest)).toEqual([])
 })
 
-test("Pular ends Tio Cedinho's tour for good (#137)", async ({ page }) => {
+test("a tap closes Tio Cedinho's line and Pular ends his tour for good (#137, #657)", async ({ page }) => {
   const errors = await openGame(page, 'debug&tour')
   await page.waitForFunction(() => window.__ff2!.tour().step === 'plantar' && window.__ff2!.tour().hand)
-  // The box (and Pular on it) rides above the HUD's bottom row, which may still be sliding in on a slow runner.
+  // Once typed the line waits with its arrow; a tap closes it, and the hand and Pular stay for the step.
+  await page.waitForFunction(
+    ([text, arrow]) => {
+      const texts = window.__ff2entry!.texts()
+      return texts.includes(text) && texts.includes(arrow)
+    },
+    [TOUR_LINES.plantar!, CONTINUE_MARK] as const,
+  )
+  const line = await stillOnPage(page, () => dialogOnPage(page))
+  await page.mouse.click(line.x, line.y)
+  await page.waitForFunction(() => window.__ff2entry!.layout().dialogs.length === 0)
+  expect(await api(page, () => window.__ff2!.tour())).toMatchObject({ step: 'plantar', hand: true })
+  // The tap that closed the line must not reach the ground underneath.
+  expect(await api(page, () => window.__ff2!.bubbleOptions())).toEqual([])
+  // Pular rides above the HUD's bottom row, which may still be sliding in on a slow runner.
   const skip = await stillOnPage(page, async () => (await api(page, () => window.__ff2!.tour().skipOnPage))!)
   await page.mouse.click(skip.x, skip.y)
   await page.waitForFunction(() => window.__ff2!.tour().step === null && !window.__ff2!.tour().hand)

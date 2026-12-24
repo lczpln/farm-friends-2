@@ -9,6 +9,8 @@ type Fixed = Phaser.GameObjects.GameObject &
   Phaser.GameObjects.Components.Depth
 /** A bitmap text: its `maxWidth` is measured on its scaled words, so it must grow with the scale. */
 type Wrapped = { maxWidth?: number }
+/** A container has no input of its own, but the parts it holds may take taps: they sit wherever it stands. */
+type Holder = { list?: readonly unknown[] }
 /** Art px a scaled line may pass its width by, so rounding never breaks a line that just fits. */
 const WRAP_SLACK = 0.5
 
@@ -22,8 +24,8 @@ export function keepScreensFixed(scene: Phaser.Scene) {
     const { zoom, width, height } = scene.cameras.main
     if (zoom === 1) return
     for (const object of scene.children.list) {
-      const item = object as Fixed & Wrapped
-      if (!item.visible || (inputOnly && !item.input)) continue
+      const item = object as Fixed & Wrapped & Holder
+      if (!item.visible || (inputOnly && !item.input && !item.list)) continue
       const anchor = item.depth === DEPTH.actionArc && item.scrollFactorX !== 0 ? bubbleAnchors.get(scene) : undefined
       if (!anchor && (item.scrollFactorX !== 0 || item.scrollFactorY !== 0 || item.depth === LIGHT_MAP_DEPTH)) continue
       const cx = anchor?.x ?? width / 2

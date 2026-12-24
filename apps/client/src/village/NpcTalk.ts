@@ -12,7 +12,7 @@ import {
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import { SOUND, VILLAGE_NPC_VOICE } from '../constants/audio'
-import { NPC_CLOSED_NOTE } from '../constants/village'
+import { NPC_CLOSED_NOTE, NPC_TOO_FAR_LINE } from '../constants/village'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { DialogBox } from '../ui/DialogBox'
@@ -88,6 +88,7 @@ export class NpcTalk {
     }
     if (reply.line === 'far') {
       this.play(SOUND.denied)
+      this.say(reply.npc, NPC_TOO_FAR_LINE)
       return
     }
     if (reply.primeiraLata && reply.doc) {

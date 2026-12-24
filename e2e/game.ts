@@ -98,6 +98,18 @@ export async function stillOnPage(page: Page, read: () => Promise<{ x: number; y
   }
 }
 
+/** The middle of the one speech box on screen, on the page. */
+export async function dialogOnPage(page: Page): Promise<{ x: number; y: number }> {
+  const { dialogs, screen } = await page.evaluate(() => window.__ff2entry!.layout())
+  expect(dialogs).toHaveLength(1)
+  const box = dialogs[0]!
+  const canvas = (await page.locator('canvas').boundingBox())!
+  return {
+    x: canvas.x + ((box.x + box.width / 2) * canvas.width) / screen.width,
+    y: canvas.y + ((box.y + box.height / 2) * canvas.height) / screen.height,
+  }
+}
+
 /**
  * Waits until the camera stops moving: it glides after the farmer a share of the way each frame, so how long that
  * takes in ms depends on the frame rate. Counted in frames it is the same on any machine.
