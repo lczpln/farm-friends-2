@@ -142,6 +142,7 @@ export class FarmHud {
       () => this.openFriends(),
       () => this.openWiki(),
       () => this.store.doc,
+      () => this.store.now(),
     )
     this.wiki = new WikiDrawer(
       scene,
