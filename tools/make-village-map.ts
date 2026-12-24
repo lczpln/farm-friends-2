@@ -160,7 +160,8 @@ const BUILDINGS: readonly (readonly [piece: Placed, lot: CellRect])[] = [
   [['banco', 11.4, 11.6], { u0: 10, v0: 11, u1: 12, v1: 11 }],
   // The board at the forge door, where night tool orders go (#171).
   [['mural', 26, 24.8], { u0: 25, v0: 24, u1: 26, v1: 24 }],
-  [['banca-animais', 22.5, 17.6], { u0: 21, v0: 17, u1: 23, v1: 18 }],
+  // Far enough right of the fountain's corner for a farmer to walk between them to Tia Lurdinha (Lucas 2026-12-24).
+  [['banca-animais', 22.75, 17.6], { u0: 21, v0: 17, u1: 23, v1: 18 }],
   [['banca-feira', 18.5, 17.6], { u0: 17, v0: 17, u1: 19, v1: 18 }],
   [['mural', 17.8, 22.4], { u0: 17, v0: 22, u1: 18, v1: 22 }],
   [['banco', 20.2, 22.5], { u0: 19, v0: 22, u1: 21, v1: 22 }],
@@ -218,8 +219,8 @@ const DRESSING: readonly Placed[] = [
   ['florzinhas_g', 10.3, 4.8],
   ['cerca-curta', 10.6, 20.4],
   // The fair square's edges.
-  ['caixote', 22.6, 17.3],
-  ['barril', 22.7, 18.2],
+  ['caixote', 22.85, 17.3],
+  ['barril', 22.95, 18.2],
   ['tufo_m', 16.6, 22.8],
   ['florzinhas_p', 22.8, 22.6],
   // Verges along the streets.
@@ -263,7 +264,7 @@ const DRESSING: readonly Placed[] = [
  */
 const LAMPS: readonly Placed[] = [
   ['poste', 30.4, 28.6], // Arrival, by the FAZENDA sign.
-  ['poste', 21.7, 20.6], // The fair square, by the fountain.
+  ['poste', 21.21, 22.39], // The fair square, at the bench's end: beside the fountain it closed the way to the stalls (Lucas 2026-12-24).
   ['poste', 21.6, 16.2], // Before the venda's door, clear of the fair stall.
 ]
 
