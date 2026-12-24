@@ -1,10 +1,11 @@
 import Phaser from 'phaser'
-import { BUTTON_FONT_KEY } from '../../constants/entry'
+import { BUTTON_FONT_INFO_KEY, BUTTON_FONT_KEY } from '../../constants/entry'
 import { MENU, MENU_LAYER } from '../../constants/hud'
-import { REPUTATION_PAGE, REPUTATION_TEXT, REPUTATION_WORDS } from '../../constants/reputation'
+import { REPUTATION_BAR, REPUTATION_PAGE, REPUTATION_TEXT, REPUTATION_WORDS } from '../../constants/reputation'
 import { LABEL_FONT_INFO_KEY, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { addIcon } from '../icons'
-import { centreCapitalsOn, centreInkOn, inkBox } from '../textInk'
+import { centreCapitalsOn } from '../textInk'
+import { drawScoreTab, SCORE_TAB_RIM } from './scoreTab'
 import { ensureReputationCard } from './reputationCardArt'
 import type { BonusLine, PointsLine, ReputationSide, SideDetails } from './reputationDetails'
 
@@ -34,7 +35,7 @@ export class ReputationCard {
     body.remove(content)
     body.removeAll(true)
     const actionsTop = CARD.tab + BONUS.height
-    const height = actionsTop + details.actions.length * ACTION.row + ACTION.foot
+    const height = actionsTop + ACTION.rows * ACTION.row + ACTION.foot
     const key = ensureReputationCard(scene, side, width, height)
     const shade = scene.add.image(CARD.shade.x, CARD.shade.y, key).setOrigin(0, 0)
     shade.setTintMode(Phaser.TintModes.FILL).setTint(MENU.card.ink).setAlpha(CARD.shade.alpha)
@@ -62,7 +63,7 @@ export class ReputationCard {
     const name = this.scene.add.bitmapText(0, 0, LABEL_FONT_KEY, REPUTATION_TEXT.title[side])
     const middle = CARD.tab / 2 + (open ? 1 : CARD.closedDrop)
     centreCapitalsOn(name, LABEL_FONT_INFO_KEY, (this.width / 4) * (1 + 2 * index), middle)
-    this.body.add(name.setAlpha(open ? 1 : CARD.closedAlpha))
+    this.body.add(name)
   }
 
   private addBonus({ icon, words, amount }: BonusLine, index: number, side: ReputationSide, mine: boolean): void {
@@ -71,7 +72,7 @@ export class ReputationCard {
     const number = scene.add.bitmapText(0, 0, BUTTON_FONT_KEY, amount)
     number.setTintMode(Phaser.TintModes.FILL).setTint(INK[side])
     const middle = CARD.tab + BONUS.number
-    centreInkOn(number, x, middle)
+    centreCapitalsOn(number, BUTTON_FONT_INFO_KEY, x, middle)
     const word = scene.add.bitmapText(0, 0, LABEL_FONT_KEY, words)
     centreCapitalsOn(word, LABEL_FONT_INFO_KEY, x, CARD.tab + BONUS.word)
     this.content.add([addIcon(scene, x, CARD.tab + BONUS.icon, icon), number, word])
@@ -79,7 +80,7 @@ export class ReputationCard {
     // "até" goes before the number, the two centred together.
     const upTo = scene.add.bitmapText(0, 0, LABEL_FONT_KEY, REPUTATION_WORDS.upTo)
     const both = upTo.width + BONUS.upToGap + number.width
-    centreInkOn(number, x + (both - number.width) / 2, middle)
+    centreCapitalsOn(number, BUTTON_FONT_INFO_KEY, x + (both - number.width) / 2, middle)
     centreCapitalsOn(upTo, LABEL_FONT_INFO_KEY, x - (both - upTo.width) / 2, middle)
     this.content.add(upTo)
   }
@@ -96,8 +97,12 @@ export class ReputationCard {
     const number = scene.add.bitmapText(0, 0, LABEL_FONT_KEY, points)
     number.setTintMode(Phaser.TintModes.FILL).setTint(INK[side])
     centreCapitalsOn(number, LABEL_FONT_INFO_KEY, 0, middle)
-    const ink = inkBox(number)
-    if (ink) number.setX(width - CARD.pad - ink.right + number.width * number.originX)
-    this.content.add([rule, picture, word, number])
+    // On the paper tab the score rides the bar with: these points move that number.
+    const tab = scene.add.graphics()
+    const tabWidth = number.width + 2 * REPUTATION_BAR.marker.padding
+    const tabX = width - CARD.pad - SCORE_TAB_RIM - tabWidth
+    drawScoreTab(tab, tabX, middle, tabWidth)
+    number.setX(tabX + REPUTATION_BAR.marker.padding + number.width * number.originX)
+    this.content.add([rule, picture, word, tab, number])
   }
 }

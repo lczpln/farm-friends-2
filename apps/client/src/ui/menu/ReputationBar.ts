@@ -10,6 +10,7 @@ import { prefersReducedMotion, pressFeel } from '../kit/feel'
 import { ensurePixelTexture } from '../kit/pixelTexture'
 import { fillSegment } from '../kit/segments'
 import { addScreenText } from '../paperSlice'
+import { drawScoreTab } from './scoreTab'
 import { signed, trackSpan } from './reputationTrack'
 
 /** The Profile's read-only reputation bar (#646): thief at one end, heart at the other, the score riding the track. */
@@ -156,10 +157,7 @@ export class ReputationBar {
     if (!this.bare) this.drawPlus()
 
     const x = span.marker - Math.round(tab / 2)
-    const y = middle - marker.height / 2
-    this.marker.clear()
-    this.marker.fillStyle(colours.rim).fillRoundedRect(x - 2, y - 2, tab + 4, marker.height + 4, marker.radius)
-    this.marker.fillStyle(colours.marker).fillRoundedRect(x, y, tab, marker.height, marker.radius - 2)
+    drawScoreTab(this.marker.clear(), x, middle, tab)
     this.number.setPosition(x + marker.padding, Math.round(middle - this.number.height / 2))
   }
 

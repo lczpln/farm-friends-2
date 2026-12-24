@@ -98,7 +98,7 @@ export const REPUTATION_ICONS = {
 
 /** The details page's words, one short line each: where a bonus counts, and what moves the score. */
 export const REPUTATION_WORDS = {
-  bonuses: { theft: 'Roubo', sale: 'Banca da Tia', shop: 'Lojas', orders: 'Encomendas' },
+  bonuses: { theft: 'Roubo rápido', sale: 'Banca', shop: 'Lojas', orders: 'Encomendas' },
   actions: {
     theft: 'Roubar amigo',
     forestFelled: 'Cortar no Morro',
@@ -126,20 +126,19 @@ export const REPUTATION_PAGE = {
     closedDrop: atDensity(2),
     /** Clear px at the outer end of the first rows: round corners. */
     corner: [4, 2, 1, 1],
-    pad: atDensity(6),
+    pad: atDensity(5),
     cut: { x: 6, y: 24 },
     outline: '#30140f',
     /** Multiplies the parchment: each side's own paper, and the closed tab's. */
     tint: { bad: '#ffe8c0', good: '#e9f7cc' },
     closedTint: '#d3b48c',
-    closedAlpha: 0.75,
     shade: { x: 2, y: 3, alpha: 0.28 },
   },
   /** What the side gives: two tiles, each an icon, the number and where it counts, middles from the body's top. */
   bonus: { icon: atDensity(14), number: atDensity(32), word: atDensity(46), upToGap: atDensity(3), height: atDensity(58) },
-  /** What moves the score: one line each, a thin rule above each. */
-  action: { row: atDensity(22), wordsGap: atDensity(6), foot: atDensity(1.5) },
+  /** What moves the score: one line each, a thin rule above each. Both sides' cards have room for the longer list. */
+  action: { row: atDensity(22), rows: 4, wordsGap: atDensity(4), foot: atDensity(1.5) },
   rule: 0xc9a97c,
   ink: { bad: 0x7a2410, good: 0x2f5a1c },
-  feel: { barMs: 240, cardRise: atDensity(8), cardMs: 200, cardDelayMs: 60, turnPx: atDensity(8), turnMs: 150 },
+  feel: { barMs: 240, cardRise: atDensity(8), cardMs: 200, cardDelayMs: 60, turnPx: atDensity(8), turnMs: 150, turnAlpha: 0.4 },
 } as const

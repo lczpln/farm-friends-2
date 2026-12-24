@@ -100,7 +100,7 @@ export class ReputationPage {
     scene.tweens.killTweensOf(turn)
     if (prefersReducedMotion()) return
     const from = side === 'bad' ? -FEEL.turnPx : FEEL.turnPx
-    const place = () => this.card.slide(from * turn.left, 1 - turn.left)
+    const place = () => this.card.slide(from * turn.left, 1 - turn.left * (1 - FEEL.turnAlpha))
     turn.left = 1
     place()
     scene.tweens.add({ targets: turn, left: 0, duration: FEEL.turnMs, ease: 'Quad.easeOut', onUpdate: place })
