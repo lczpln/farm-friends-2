@@ -65,13 +65,12 @@ export class WaxSeal {
 
   /** The hit: the seal is under the stamp, the wax spatters, the stamp squashes and the whole sheet gives. */
   private blow(stamp: Phaser.GameObjects.Image, sound: () => void): void {
-    const { squash, jolt, shake, buzzMs } = DEED_SIGNING.seal.blow
+    const { squash, jolt, buzzMs } = DEED_SIGNING.seal.blow
     sound()
     buzz(buzzMs)
     this.spatter()
     this.add(ENTRY_SCENE.waxSeal)
     this.sheet.bringToTop(stamp)
-    this.scene.cameras.main.shake(shake.ms, shake.intensity)
     this.scene.tweens.add({
       targets: stamp,
       scaleX: squash.x,
@@ -80,17 +79,20 @@ export class WaxSeal {
       yoyo: true,
       ease: 'Quad.easeOut',
     })
-    const home = this.sheet.y
+    const home = { x: this.sheet.x, y: this.sheet.y }
     const swing = { t: 0 }
     this.scene.tweens.add({
       targets: swing,
       t: 1,
       duration: jolt.ms,
-      // Down first, then a fading bounce, in whole px so the pixel art stays on its grid.
+      // Down first and rattling sideways, fading out, in whole px so the pixel art stays on its grid. Only the sheet
+      // moves: a screen scene's backdrop ends at the screen's edge, and shaking the camera would uncover it.
       onUpdate: () => {
-        this.sheet.y = home + Math.round(Math.sin(swing.t * Math.PI * jolt.halfSwings) * jolt.px * (1 - swing.t))
+        const sway = (halfSwings: number, px: number) =>
+          Math.round(Math.sin(swing.t * Math.PI * halfSwings) * px * (1 - swing.t))
+        this.sheet.setPosition(home.x + sway(jolt.sideSwings, jolt.sidePx), home.y + sway(jolt.halfSwings, jolt.px))
       },
-      onComplete: () => (this.sheet.y = home),
+      onComplete: () => this.sheet.setPosition(home.x, home.y),
     })
   }
 

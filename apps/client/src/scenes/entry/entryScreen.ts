@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { atDensity, type CharacterLook } from '@ff2/shared'
+import type { CharacterLook } from '@ff2/shared'
 import type { FarmSummary, PlayerProfile } from '../../account/AccountGateway'
 import type { StartupProgress } from '../../ui/LoadingScreen'
 import type { EntryStep } from '../../account/entryRoute'
@@ -73,9 +73,6 @@ export function addLogo(scene: Phaser.Scene): Phaser.GameObjects.Image {
   return logo.setPosition(Math.round(scene.scale.width / 2), LAYOUT.logoTop)
 }
 
-/** The veil goes past the screen, so a shaking camera never uncovers its edge. */
-const VEIL_SPILL = atDensity(8)
-
 /** A black veil over the backdrop, so a panel in front of it stands out. */
 export function addVeil(
   scene: Phaser.Scene,
@@ -83,14 +80,7 @@ export function addVeil(
   depth: number = ENTRY_DEPTH.overlay - 1,
 ): Phaser.GameObjects.Rectangle {
   return scene.add
-    .rectangle(
-      -VEIL_SPILL,
-      -VEIL_SPILL,
-      scene.scale.width + VEIL_SPILL * 2,
-      scene.scale.height + VEIL_SPILL * 2,
-      COLOUR.fadeBlack,
-      alpha,
-    )
+    .rectangle(0, 0, scene.scale.width, scene.scale.height, COLOUR.fadeBlack, alpha)
     .setOrigin(0, 0)
     .setDepth(depth)
 }

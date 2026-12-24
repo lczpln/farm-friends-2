@@ -340,8 +340,8 @@ export const DEED_SIGNING = {
     },
     blow: {
       squash: { x: 1.14, y: 0.84, ms: 55 },
-      jolt: { px: atDensity(5), halfSwings: 3, ms: 260 },
-      shake: { ms: 140, intensity: 0.004 },
+      /** The sheet dips `px` and rattles `sidePx` sideways, each fading out over its half swings. */
+      jolt: { px: atDensity(5), halfSwings: 3, sidePx: atDensity(2), sideSwings: 7, ms: 260 },
       buzzMs: 30,
     },
     /** Drops from the seal's edge out to `reach` further, `flat` as high as wide. */
