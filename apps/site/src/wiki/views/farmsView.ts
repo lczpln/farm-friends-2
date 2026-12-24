@@ -1,7 +1,7 @@
 /** "Tipos de fazenda": what sets the four kinds of farm apart. */
 import { SECTION } from '../constants'
 import { el, icon } from '../dom'
-import { reis } from '../format'
+import { duration, number, reis } from '../format'
 import { FARMS, GUIDE_SECTION } from '../guideTexts'
 import { farmRows } from '../model/farms'
 import { bullets, heading3, note, paper, table, wikiSection } from './section'
@@ -29,6 +29,21 @@ export function farmsSection(): HTMLElement {
         { stack: true },
       ),
       note(FARMS.forage(reis(rows[0]!.forage.sellPrice))),
+    ),
+    paper(
+      heading3(FARMS.paceTitle, 'pedra'),
+      note(FARMS.paceIntro),
+      table(
+        FARMS.paceHead,
+        rows.map(({ biome, name, pace }) => [
+          el('span', { class: 'wk-nome' }, icon(`bioma-${biome}`), name),
+          FARMS.perWeek(number(pace.rocksPerWeek)),
+          FARMS.perDay(number(pace.weedsPerDay)),
+          FARMS.stumpTime(duration(pace.stumpRegrowMs)),
+        ]),
+        { stack: true },
+      ),
+      note(FARMS.paceNote),
     ),
   )
 }

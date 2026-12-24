@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account'
 import { CollisionGrid } from '../collision/CollisionGrid'
+import { BIOME_PACE } from '../constants/biomePace'
 import { DAY_MS } from '../constants/time'
 import { FARM_REFUSAL, plantSeed, tillPlot, type FarmContext } from '../farming/plots'
 import { GROUND_TERRAIN } from '../ground/constants'
@@ -221,6 +222,28 @@ describe('stumps growing back and the tree seed (#149)', () => {
     fell(later, STUMP)
     expect(stageAt(later, STUMP, TREE_STUMP_REGROW_MS)).toBe(WILD_FRAME.stump)
     expect(stageAt(later, STUMP, 2 * TREE_STUMP_REGROW_MS)).toBe(WILD_FRAME.smallTree)
+  })
+
+  it("brings a Mata farm's stumps back sooner, the felled ones and the map's own, the sapling 2 days before (#361)", () => {
+    const ctx = farm()
+    ctx.doc.farm.biome = 'mata'
+    const { stumpRegrowMs } = BIOME_PACE.mata
+    expect(stumpRegrowMs).toBeLessThan(TREE_STUMP_REGROW_MS)
+    fell(ctx, TREE)
+    for (const id of [TREE, STUMP]) {
+      expect(stageAt(ctx, id, stumpRegrowMs - 2 * DAY_MS - 1)).toBe(WILD_FRAME.stump)
+      expect(stageAt(ctx, id, stumpRegrowMs - 2 * DAY_MS)).toBe(WILD_FRAME.stumpSapling)
+      expect(stageAt(ctx, id, stumpRegrowMs)).toBe(WILD_FRAME.smallTree)
+    }
+  })
+
+  it('keeps the time of a stump felled before its farm had a pace of its own (#361)', () => {
+    const ctx = farm()
+    ctx.doc.farm.biome = 'mata'
+    ctx.doc.wilds[TREE] = { stage: WILD_FRAME.stump, hits: 0, regrowAt: T0 + TREE_STUMP_REGROW_MS, at: null }
+    expect(stageAt(ctx, TREE, TREE_STUMP_SAPLING_AT_MS - 1)).toBe(WILD_FRAME.stump)
+    expect(stageAt(ctx, TREE, TREE_STUMP_SAPLING_AT_MS)).toBe(WILD_FRAME.stumpSapling)
+    expect(stageAt(ctx, TREE, TREE_STUMP_REGROW_MS)).toBe(WILD_FRAME.smallTree)
   })
 
   it("lets the room follow the map's untouched stumps as they grow", () => {

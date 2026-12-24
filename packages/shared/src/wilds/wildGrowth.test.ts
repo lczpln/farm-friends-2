@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { defaultStarterLook } from '../account'
+import { BIOMES, defaultStarterLook, type Biome } from '../account'
 import { CollisionGrid } from '../collision/CollisionGrid'
 import { executeFarmCommand, replayFarmCommand, type FarmState } from '../commands/farmState'
+import { BIOME_PACE } from '../constants/biomePace'
 import { HOUR_MS } from '../constants/time'
 import type { FarmContext } from '../farming/plots'
 import { GROUND_TERRAIN } from '../ground/constants'
@@ -72,11 +73,11 @@ function farmGround(): Ground {
   return ground
 }
 
-function farm(random: () => number = seeded(1)): FarmContext {
+function farm(random: () => number = seeded(1), biome: Biome = 'campo'): FarmContext {
   const doc = createPlayerDoc({
     id: 'p',
     look: defaultStarterLook('mulher'),
-    farm: { name: 'Sítio', biome: 'campo', world: { x: 0, y: 0 } },
+    farm: { name: 'Sítio', biome, world: { x: 0, y: 0 } },
     spawn: { mapId: 'farm', x: 1, y: 1 },
     now: T0,
   })
@@ -132,16 +133,15 @@ describe('rocks growing on free grass (#147)', () => {
     expect(growWilds(ctx, [])).toEqual([])
   })
 
-  it('draws about 5 rocks for a week away, all at once', () => {
+  it.each(BIOMES)("draws a week's rocks at once, at the pace of a farm in %s (#361)", (biome) => {
     let total = 0
     const farms = 300
     for (let seed = 1; seed <= farms; seed++) {
-      const ctx = farm(seeded(seed))
+      const ctx = farm(seeded(seed), biome)
       away(ctx, WEEK_HOURS)
       total += rocksOf(ctx).length
     }
-    expect(total / farms).toBeGreaterThan(4.5)
-    expect(total / farms).toBeLessThan(5.5)
+    expect(Math.abs(total / farms - BIOME_PACE[biome].rocksPerWeek)).toBeLessThan(0.5)
   })
 
   it('grows rocks and weeds on free grass only: never on the path, by the gate, in the field or touching a piece', () => {
@@ -268,16 +268,15 @@ describe('isHiddenBehind', () => {
 })
 
 describe('weeds growing on free grass (#148)', () => {
-  it('draws about 3 weeds for a day away', () => {
+  it.each(BIOMES)("draws a day's weeds at the pace of a farm in %s (#361)", (biome) => {
     let total = 0
     const farms = 400
     for (let seed = 1; seed <= farms; seed++) {
-      const ctx = farm(seeded(seed))
+      const ctx = farm(seeded(seed), biome)
       away(ctx, 24)
       total += weedsOf(ctx).length
     }
-    expect(total / farms).toBeGreaterThan(2.7)
-    expect(total / farms).toBeLessThan(3.3)
+    expect(Math.abs(total / farms - BIOME_PACE[biome].weedsPerDay)).toBeLessThan(0.4)
   })
 
   it('keeps 2 cells between weeds and never stands more than 30, the map weeds included', () => {

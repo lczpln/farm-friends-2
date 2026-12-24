@@ -1,4 +1,6 @@
-import { HOUR_MS } from '../constants/time'
+import type { Biome } from '../account/biomes'
+import { BIOME_PACE } from '../constants/biomePace'
+import { DAY_MS, HOUR_MS } from '../constants/time'
 import type { FarmContext } from '../farming/plots'
 import { GROUND_TERRAIN } from '../ground/constants'
 import type { Ground } from '../ground/Ground'
@@ -24,38 +26,43 @@ export interface WildGrowthRule {
   bigFrame: string | null
   bigOdds: number
   bigCap: number
-  /** How many grow in an hour on average. */
-  perHour: number
   /** No more grow while this many stand (the map's own included). */
   cap: number
   /** Cells (Chebyshev) kept between two of them. */
   spacing: number
 }
 
-/** Rocks: about 5 a week, at most 25 standing, of them 5 big (one in five grows big), 3 cells apart (#147). */
+/** Rocks: at most 25 standing, of them 5 big (one in five grows big), 3 cells apart (#147). How often: BIOME_PACE. */
 export const ROCK_GROWTH: WildGrowthRule = {
   frame: WILD_FRAME.smallRock,
   bigFrame: WILD_FRAME.bigRock,
   bigOdds: 1 / 5,
   bigCap: 5,
-  perHour: 5 / 168,
   cap: 25,
   spacing: 3,
 }
 
-/** Weeds: about 3 a day, at most 30 standing, 2 cells apart (#148). */
+/** Weeds: at most 30 standing, 2 cells apart (#148). How often: BIOME_PACE. */
 export const WEEDS_GROWTH: WildGrowthRule = {
   frame: WILD_FRAME.weeds,
   bigFrame: null,
   bigOdds: 0,
   bigCap: 0,
-  perHour: 3 / 24,
   cap: 30,
   spacing: 2,
 }
 
-/** What grows by itself, drawn in this order every hour. */
-export const WILD_GROWTH_RULES: readonly WildGrowthRule[] = [ROCK_GROWTH, WEEDS_GROWTH]
+const HOURS_PER_DAY = DAY_MS / HOUR_MS
+const HOURS_PER_WEEK = 7 * HOURS_PER_DAY
+
+/** What grows by itself on a farm of this biome (#361), drawn in this order every hour, and how many an hour on average. */
+export function wildGrowthOf(biome: Biome): { rule: WildGrowthRule; perHour: number }[] {
+  const pace = BIOME_PACE[biome]
+  return [
+    { rule: ROCK_GROWTH, perHour: pace.rocksPerWeek / HOURS_PER_WEEK },
+    { rule: WEEDS_GROWTH, perHour: pace.weedsPerDay / HOURS_PER_DAY },
+  ]
+}
 
 /** Free cells drawn for each new thing; it takes the one farthest from its kin (#147, from the sim). */
 export const GROWTH_CANDIDATES = 8
@@ -113,8 +120,8 @@ export function growWilds(ctx: FarmContext, farmers: readonly WildPlace[]): numb
   const random = ctx.random ?? Math.random
   const { grass, standing } = freeGrassNow(ctx, wilds, wilds.growth, farmers)
   const grown: number[] = []
-  for (const rule of WILD_GROWTH_RULES) {
-    const count = poissonCount(rule.perHour * hours, random())
+  for (const { rule, perHour } of wildGrowthOf(doc.farm.biome)) {
+    const count = poissonCount(perHour * hours, random())
     for (let i = 0; i < count; i++) {
       const thing = growOne(doc, wilds, grass, standing, rule, random)
       if (thing === null) continue

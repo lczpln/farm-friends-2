@@ -73,7 +73,8 @@ export const wildFacts = {
   bigTreeTier: BIG_TREE_AXE_TIER,
   bigRockTier: BIG_ROCK_PICKAXE_TIER,
   stumpRegrowMs: TREE_STUMP_REGROW_MS,
-  stumpSaplingAtMs: TREE_STUMP_SAPLING_AT_MS,
+  /** How long before the tree is back its sapling shows. */
+  stumpSaplingMs: TREE_STUMP_REGROW_MS - TREE_STUMP_SAPLING_AT_MS,
   seedGrowMs: TREE_SEED_GROW_MS,
   seedSproutAtMs: TREE_SEED_SPROUT_AT_MS,
   seedSaplingAtMs: TREE_SEED_SAPLING_AT_MS,

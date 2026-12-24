@@ -11,6 +11,7 @@ import {
   seededRandom,
   MAP_ID,
   TREE_SEED,
+  TREE_STUMP_REGROW_MS,
   WILD_FRAME,
   wildSheetOf,
   ROOMS_WS_PATH,
@@ -104,6 +105,21 @@ describe('Morro de todos (#320)', () => {
     hill.advance(now + 8 * DAY_MS)
     expect(tree.stage).toBe(WILD_FRAME.smallTree)
     expect(doc.wilds).toEqual(original)
+  })
+  it("gives its stumps everyone's time, whatever the pace of the farm of who felled the tree (#361)", () => {
+    const hill = build(new GameStore(memory()))
+    const doc = samplePlayerDoc('Lua')
+    doc.farm.biome = 'mata'
+    const spot = [...hill.spots.all()].find((s) => s.frame === WILD_FRAME.smallTree)!
+    const tree = hill.doc.trees[spot.id]!
+    for (let seq = 1; seq <= wildSheetOf(spot.frame)!.hits; seq++) {
+      hill.work(doc, spot.position, { pieceId: spot.id, seq, stage: spot.frame }, now)
+    }
+    expect(tree.stage).toBe(WILD_FRAME.stump)
+    hill.advance(now + TREE_STUMP_REGROW_MS - 1)
+    expect(tree.stage).toBe(WILD_FRAME.stumpSapling)
+    hill.advance(now + TREE_STUMP_REGROW_MS)
+    expect(tree.stage).toBe(WILD_FRAME.smallTree)
   })
   it('two real seats see the same stump, the losing swing costs nothing, and the tree returns after restart', async () => {
     const persistence = memory()

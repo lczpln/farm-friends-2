@@ -1,3 +1,4 @@
+import { COMMON_PACE } from '../constants/biomePace'
 import { DAY_MS } from '../constants/time'
 import { forageFrame, FORAGE, MATERIAL_ID, type MaterialId } from '../items/materials'
 import { TREE_SEED } from '../items/treeSeed'
@@ -78,10 +79,10 @@ export interface WildSheet {
 
 /**
  * A stump left in the ground is the same tree again 5 days after the felling, small and big trees alike (#149, owner
- * 2026-12-16 "Fecha com 5 e 8"); a sapling shows from it for the last 2 of them, the same cue as a planted seed's
- * sapling (#150).
+ * 2026-12-16 "Fecha com 5 e 8"), sooner on a farm whose biome says so (`BIOME_PACE`, #361); a sapling shows from it for
+ * the last 2 of them, the same cue as a planted seed's sapling (#150).
  */
-export const TREE_STUMP_REGROW_MS = 5 * DAY_MS
+export const TREE_STUMP_REGROW_MS = COMMON_PACE.stumpRegrowMs
 export const TREE_STUMP_SAPLING_AT_MS = 3 * DAY_MS
 /**
  * A tree seed planted on grass is a tree 8 days later (#150, owner 2026-12-16 "Fecha com 5 e 8"): the hole with the

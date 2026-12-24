@@ -5,8 +5,9 @@ import { fitsInBag, UNPICKED_ITEM } from '../inventory/bag'
 import { seedsUnlockedAt } from '../items/catalogue'
 import { sideWorkXp } from '../progress/sideWork'
 import { awardXp } from '../progress/awardXp'
-import { wildSheetOf, type WildDrops, type WildSheet } from './wildSheets'
-import type { WildPlace } from '../player/PlayerDoc'
+import { WILD_FRAME, wildSheetOf, type WildAfter, type WildDrops, type WildSheet } from './wildSheets'
+import { BIOME_PACE } from '../constants/biomePace'
+import type { EpochMs, WildPlace } from '../player/PlayerDoc'
 import { fallenRootOf, fallenTreeLookOf } from './fallenTrees'
 import { isGrownWildId } from './wildIds'
 import { placeOfWild, storedStage, wildNow, wildSpotOf, type WildSpot } from './wildSpots'
@@ -106,10 +107,16 @@ export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefu
   ctx.doc.wilds[spot.id] = {
     stage: after.stage,
     hits: 0,
-    regrowAt: after.regrowMs === null ? null : ctx.now + after.regrowMs,
+    regrowAt: regrowAtAfter(ctx, after),
     at: placeAfter(ctx, spot.id, stage),
   }
   return { pieceId, stage, felled: true, hitsLeft: 0, standing: after.stage, drops, xp, levelsGained }
+}
+
+/** When what a blow left is back: a stump at its farm's own pace (#361), the rest after its sheet's time. */
+function regrowAtAfter(ctx: FarmContext, after: WildAfter): EpochMs | null {
+  if (after.stage === WILD_FRAME.stump) return ctx.now + BIOME_PACE[ctx.doc.farm.biome].stumpRegrowMs
+  return after.regrowMs === null ? null : ctx.now + after.regrowMs
 }
 
 /**
