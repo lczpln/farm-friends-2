@@ -234,7 +234,7 @@ export const FRIENDS = {
     on: 'Você já ouve quem está por perto. Para falar também, toque no microfone, em cima da Bolsa. Ele começa desligado toda vez que você entra no jogo.',
     distance: (clear: number, silent: number): string =>
       `A voz é clara a até ${clear} passos, vai ficando baixa e some a ${silent} passos. Só quem fala precisa ligar o microfone.`,
-    mute: 'Não quer ouvir alguém? Toque no nome da pessoa. Ela não fica sabendo.',
+    mute: 'Não quer ouvir alguém que está falando? Toque no nome da pessoa. Ela não fica sabendo.',
     off: 'Não quer ouvir ninguém? Toque na medalha do seu nível, abra Configurações e desligue a Voz. A escolha fica guardada no aparelho.',
     direct:
       'A voz vai direto de um aparelho para o outro e não é gravada. Por isso, com a Voz ligada, quem está por perto pode descobrir o endereço de internet (IP) do seu aparelho.',
