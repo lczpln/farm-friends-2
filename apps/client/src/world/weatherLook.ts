@@ -19,6 +19,12 @@ export interface ViewRect {
   height: number
 }
 
+/** How far a sky takes the light, 0..1 each: `cloud` to the clouds' grey (CLOUD_LIGHT), `storm` to a storm's own (STORM_LIGHT). */
+export interface SkyShade {
+  cloud: number
+  storm: number
+}
+
 /** Rain bands: 0 light, 1 medium, 2 heavy. */
 export type RainBand = 0 | 1 | 2
 
@@ -66,6 +72,11 @@ export function cloudDimOf(sky: SkyReading): number {
   const kind = weatherKindOf(sky)
   const ceiling = kind === 'tempestade' ? CLOUD_LIGHT.storm : kind === 'chuva' ? CLOUD_LIGHT.rain : CLOUD_LIGHT.cloud
   return Math.min(1, sky.cloud) * ceiling
+}
+
+/** How far a sky takes the light into a storm's own: all the way in a storm, else not at all. */
+export function stormShadeOf(sky: SkyReading): number {
+  return Number(weatherKindOf(sky) === 'tempestade')
 }
 
 /** Sway speed of grass and crowns for the wind: 1 in calm air, up to WIND_SWAY.fullSpeed, more in a storm. */

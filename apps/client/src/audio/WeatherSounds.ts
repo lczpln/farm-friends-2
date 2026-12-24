@@ -1,7 +1,7 @@
 import { isNightHour, type SkyReading } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { WEATHER_AUDIO, WEATHER_KIND, WEATHER_LOOP, WEATHER_SOUND, type WeatherLoopId } from '../constants/weather'
-import type { SkyWatch } from '../world/SkyWatch'
+import type { DrawnSky } from '../world/SkyWatch'
 import { between } from '../world/ambientRandom'
 import { windKmh } from '../world/weatherLook'
 import type { GameAudio, LevelLoop } from './GameAudio'
@@ -14,7 +14,7 @@ const LOOP_IDS = Object.values(WEATHER_LOOP)
 /**
  * The weather heard over a place (#309): rain, the roof's drumming near the farmhouse, wind and frogs as loops that
  * ease to the sky's levels over WEATHER_AUDIO.fadeMs, the place's ambience ducking under heavy rain, and thunder a
- * while after each flash. Sounds only; the sky comes from the server (SkyWatch).
+ * while after each flash. Sounds only; the sky comes from the server (DrawnSky).
  */
 export class WeatherSounds {
   private readonly loops = new Map<WeatherLoopId, LevelLoop>()
@@ -28,7 +28,7 @@ export class WeatherSounds {
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly audio: GameAudio,
-    private readonly sky: SkyWatch,
+    private readonly sky: Pick<DrawnSky, 'reading'>,
     private readonly roofTiles?: () => number,
   ) {}
 

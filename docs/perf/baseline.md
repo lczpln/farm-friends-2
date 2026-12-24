@@ -235,3 +235,16 @@ browser. Compare the rows with each other, never with the Mac tables above.
 | village square | 21:00 | 81.7 | 79.8 |
 
 Nights got a little cheaper because the glow over the ground is now part of the light map, not a draw of its own.
+
+## The weather on the trail (Lucas 2026-12-24)
+
+Cloud container, software WebGL (no GPU), 101 farms, the farmer standing in the Beira do rio stretch (the trail's densest
+trees) at 14:00, all four in one page taking turns. Mean frame in ms; compare the columns with each other only. The first
+two differ by nothing but the measuring, so about 6 % is noise here.
+
+| view | weather off | clear sky | rain | storm |
+|---|---|---|---|---|
+| phone, 360x800 at 2x | 192 | 180 | 193 | 207 |
+| desktop, 1280x720 | 146 | 138 | 143 | 147 |
+
+The game's own code spends 0.2 to 0.6 ms more a frame on it. Not yet measured on a real phone.

@@ -91,9 +91,13 @@ export class GameAudio {
     const key = this.manifest && pickSound(this.manifest, id)
     if (!key || !this.scene.cache.audio.exists(key)) return
     const sound = this.scene.sound.add(key, { volume: 0, detune: semitones * CENTS_PER_SEMITONE })
-    sound.once(Phaser.Sound.Events.COMPLETE, () => sound.destroy())
+    const swell = this.scene.tweens.add({ targets: sound, volume: this.busVolume(key) * gain, duration: swellMs })
+    sound.once(Phaser.Sound.Events.COMPLETE, () => {
+      // A game whose clock stood still hears the end first, and a gone sound has no volume left to swell.
+      swell.stop()
+      sound.destroy()
+    })
     sound.play({ seek: fromS })
-    this.scene.tweens.add({ targets: sound, volume: this.busVolume(key) * gain, duration: swellMs })
   }
 
   /**

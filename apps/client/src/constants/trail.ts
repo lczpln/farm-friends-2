@@ -287,7 +287,33 @@ export const WEATHER_WORDS: Readonly<Record<WeatherKind, string>> = {
   geada: 'Geada',
 }
 
-/** The interface sounds the trail uses (no soundscape of its own yet). */
+/**
+ * The weather along the trail (Lucas 2026-12-24): each biome's stretch has its own sky, and between two of them it
+ * changes little by little with the way walked, over `crossingTiles` (half on each side of the border, never past the
+ * middle of a short stretch). The clouds come first: rain and storms wait for `rainAfter` of the way to the wetter side.
+ */
+export const TRAIL_SKY = {
+  crossingTiles: 20,
+  rainAfter: 0.3,
+  /**
+   * A darker sky's shade comes ahead of its rain, so no drop falls on ground in full sun: it begins `ahead` tiles
+   * before the border and is whole `within` tiles past it, falling evenly with the way (critic 2026-12-24).
+   */
+  shade: { ahead: 16, within: 8 },
+  /** A storm goes this far into its own light (STORM_LIGHT): the trail's forest is dark already (critic: 10 % lighter). */
+  stormLight: 0.7,
+  /** The light, the wind and the clock's sky move in this many steps over a crossing. */
+  steps: 32,
+  /** The light goes with the walk, no slower than this from clear to storm (ms): a short stretch is crossed in 6 s. */
+  lightEaseMs: 3000,
+  /** A storm is heard this many tiles from where it is overhead: the nearer, the sooner and louder its thunder. */
+  thunderTiles: 36,
+  /** Puddles and rime lie in patches this long, each under its own sky. */
+  patchTiles: 8,
+  puddlesPerPatch: 2,
+} as const
+
+/** The interface sounds the trail uses (no soundscape of its own but the weather's). */
 export const TRAIL_UI_SOUNDS = [
   SOUND.bubbles,
   SOUND.tap,

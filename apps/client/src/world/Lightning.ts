@@ -29,6 +29,8 @@ export interface StormPlace {
   people: readonly Foot[]
   /** Inside a building the light comes in, never the bolt. */
   indoors: boolean
+  /** How far off the storm is, 0 overhead to 1 far (another stretch of the trail): no strike falls nearer. Undefined: no storm. */
+  stormAway: number | undefined
 }
 
 /**
@@ -68,17 +70,18 @@ export class Lightning {
     return this.flashes
   }
 
-  /** Once a frame: `storm` whether a storm is over the place. */
-  update(storm: boolean, timeMs: number, deltaMs: number, place: StormPlace): void {
+  /** Once a frame. */
+  update(timeMs: number, deltaMs: number, place: StormPlace): void {
     this.light(deltaMs)
-    if (!storm) {
+    const { stormAway } = place
+    if (stormAway === undefined) {
       this.nextAt = undefined
       return
     }
-    this.nextAt ??= timeMs + between(LIGHTNING.everyMs)
+    this.nextAt ??= timeMs + between(stormAway > 0 ? LIGHTNING.approachMs : LIGHTNING.everyMs)
     if (timeMs < this.nextAt) return
     this.nextAt = timeMs + between(LIGHTNING.everyMs)
-    this.strike(Math.random(), place)
+    this.strike(stormAway + (1 - stormAway) * Math.random(), place, 1 - stormAway)
   }
 
   /** The last strike's light now, over the view as it is this frame (it may be dragged under the flash). */
@@ -95,12 +98,12 @@ export class Lightning {
     this.bolt.setAlpha(share).setVisible(this.bolt.visible && this.litMs < LIGHTNING.boltEndsMs)
   }
 
-  /** `distance`: 0 overhead, 1 far. */
-  private strike(distance: number, place: StormPlace): void {
+  /** `distance`: 0 overhead, 1 far; `lit`: the share of its light that reaches a place the storm is not over. */
+  private strike(distance: number, place: StormPlace, lit: number): void {
     this.flashes += 1
     this.litMs = 0
     const overhead = LIGHTNING.nearAlpha + (LIGHTNING.nearNightAlpha - LIGHTNING.nearAlpha) * place.night
-    this.peak = overhead + (LIGHTNING.farAlpha - overhead) * distance
+    this.peak = (overhead + (LIGHTNING.farAlpha - overhead) * distance) * lit
     const { near, delayMs } = thunderAfterFlash(distance)
     if (!this.calm) {
       if (distance < LIGHTNING.boltWithin && !place.indoors) this.drawBolt(place.people)

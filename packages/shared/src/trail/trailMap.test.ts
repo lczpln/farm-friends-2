@@ -4,7 +4,7 @@ import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
 import { loadTiledMap } from '../maps/loadTiledMap'
 import { doorAt, doorCentre } from '../maps/doors'
-import { trailBiomeAt } from './trailSky'
+import { trailBiomeAt, trailStretchesOf } from './trailSky'
 import { MAP_ID } from '../maps/mapIds'
 import { MAP_PROPERTY } from '../maps/mapSchema'
 import type { MapTilesets } from '../maps/TiledMapBuilder'
@@ -197,7 +197,7 @@ describe('the trail map (#337, part 3)', () => {
     expect([minha!.doors, minha!.spawns]).toEqual([shared!.doors, shared!.spawns])
   })
 
-  it('tells which biome stretch a point of the lane stands in (the biome sign, part 4)', () => {
+  it('tells which biome stretch a point of the lane stands in, and where each begins and ends', () => {
     const map = loadTiledMap(buildTrailMap(farms, tilesets, groundTileset))
     const plan = planTrail(farms)
     const laneMiddle = plan.laneV + TRAIL_LAYOUT.laneTiles / 2
@@ -205,5 +205,6 @@ describe('the trail map (#337, part 3)', () => {
       expect(trailBiomeAt(map, { x: (stretch.u0 + stretch.u1 + 1) / 2, y: laneMiddle })).toBe(stretch.biome)
     }
     expect(trailBiomeAt(map, { x: -5, y: laneMiddle })).toBeUndefined()
+    expect(trailStretchesOf(map)).toEqual(plan.stretches.map(({ biome, u0, u1 }) => ({ biome, from: u0, to: u1 + 1 })))
   })
 })
