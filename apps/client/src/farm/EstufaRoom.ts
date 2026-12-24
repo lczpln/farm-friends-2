@@ -24,6 +24,7 @@ import type Phaser from 'phaser'
 import { farmMapKey, GROUND_TILESET_TEXTURE_KEY, PIECES_ATLAS_KEY } from '../constants/assets'
 import { CROP_FRAME_SEPARATOR } from '../constants/farm'
 import { addStripAnimation } from '../entities/asepriteSheet'
+import { closeTileSeams } from '../world/groundSeams'
 import { addPieceImage } from '../world/PieceLayer'
 
 export interface IndoorPlots {
@@ -68,6 +69,7 @@ export class EstufaRoom {
     this.layer = this.tilemap
       .createLayer(MAP_LAYER.ground, texture, -TILE_HALF_WIDTH, 0)!
       .setDepth(depth + 1) as Phaser.Tilemaps.TilemapLayer
+    closeTileSeams(this.layer)
     for (let u = 0; u < this.map.widthTiles; u++)
       for (let v = 0; v < this.map.heightTiles; v++) if (!isEstufaPlot(side, u, v)) this.layer.removeTileAt(u, v)
     this.glass = addPieceImage(scene, this.map.pieces[0]!).setDepth(depth + 2)
