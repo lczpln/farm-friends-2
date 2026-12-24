@@ -8,6 +8,7 @@ import { FEEL, STAR_REVEAL, UI_DEPTH } from '../constants/ui'
 import type { ScreenPoint } from '../ui/kit/FlyingIcons'
 import { PaperLabel } from '../ui/kit/PaperLabel'
 import { addIcon, iconFrame } from '../ui/icons'
+import type { WaterFloat } from '../world/water/waterRings'
 
 /** The words shown under the bar for each scored tap. */
 const TAP_WORDS: Readonly<Partial<Record<TapResult, string>>> = {
@@ -42,6 +43,7 @@ export class FishingView {
   private readonly foot = { x: 0, y: 0 }
   private readonly hand = { x: 0, y: 0 }
   private readonly bobber = { x: 0, y: 0 }
+  private floating: WaterFloat | undefined
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -98,8 +100,14 @@ export class FishingView {
     this.hand.y = y
   }
 
+  /** The float while it lies on the water (world px): the water rests and rings round it. */
+  get float(): WaterFloat | undefined {
+    return this.floating
+  }
+
   /** No line yet: the rod is still throwing it. */
   clearLine(): void {
+    this.floating = undefined
     this.world.clear()
   }
 
@@ -120,6 +128,7 @@ export class FishingView {
     const strain = strainAge === undefined ? 0 : Math.max(0, 1 - strainAge / BOBBER.strainMs)
     const shake = Math.round(Math.sin(((strainAge ?? 0) / BOBBER.strainMs) * Math.PI * 4) * BOBBER.strainPx * strain)
     this.drawSaggingLine(g, x, y - BOBBER.radius, BOBBER.lineSagPx * (1 - bite), shake, strain)
+    this.floating = { x, y, biting: bite > 0 }
     const r = BOBBER.radius
     g.fillStyle(BOBBER.colours.outline).fillCircle(x, y, r + 1)
     g.fillStyle(BOBBER.colours.bottom).fillCircle(x, y, r)
@@ -309,6 +318,7 @@ export class FishingView {
   }
 
   showLine(shown: boolean): void {
+    if (!shown) this.floating = undefined
     this.world.setVisible(shown)
     if (!shown) {
       this.world.clear()

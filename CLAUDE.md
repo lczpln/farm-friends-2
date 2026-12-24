@@ -420,6 +420,18 @@ it was drawn by the same artist as that house.
   not its warm tint, and caps at 1.05, so leaves never turn pink or cream (critic). Copies of a piece that must stay flat (the tap rim) call `setLighting(false)`.
   A shader that reads `gl_FragCoord` gets the sharp canvas's own px (`view/hiDpiCanvas`), Phaser's lights and `uResolution` are art px:
   scale it by `artPxPerPixel` (the lamps slid over the walls with the camera from #642 until 2026-12-24).
+- Painted water (Lucas 2026-12-24, "Pintura em tudo", client `world/water/`): a shader paints every stream (`PaintedWater`: farm,
+  Rio da estrada, Morro) and the village fountain (`FountainWater`) over atelier's water tiles, looks only (the terrain still
+  decides fishing and walking). `waterMap` reads the tiles once into one picture: distance to the shore, height of the bank above
+  and what is mirrored there. `WaterPicture` paints at ART size, at most 12 times a second and one frame in three
+  (`WATER_PICTURE.framesApart`: a slow device keeps its frames for the game) or when the view leaves the picture, and shows that
+  picture in between: never work it out per screen px every frame (docs/perf/baseline.md). Only the strips with water are painted
+  and shown (`WaterStrips`: water is about a quarter of the view), and `GroundLayer.leaveOut` stops drawing the tiles hidden
+  under them. In the shader, an `if` costs a slow GPU both sides: end a loop with `break` when there is nothing left. The mirror follows the banks:
+  every 400 ms `StandingMirror` looks over the named pieces-atlas images that stand (a flat piece is not mirrored; a bridge is
+  listed in `MIRRORED_FLAT_PIECES` with its `MIRROR_FOOT_LINE`) and redoes only what changed; `MirroredPeople` stamps whoever
+  walks by; flames of `PIECE_LIGHTS` near water get a column of light (`WATER_LAMP_LIGHT_OF` for coloured paper). A new map with
+  water calls `PaintedWater.over` and its `update` after the light. Tones, bands and rings in `constants/water.ts`.
 - Loop feedback (audit 01 P1): every answer to a touch starts at `aboveTouch` (`ui/kit/touchPoint.ts`); plot work
   shows its energy as a rising "-2" (`FloatingLabels`); a harvest's stars, XP (flies into the Nível) and a new Nível
   show on the server's answer, never from the prediction. A new Nível is a show (`ui/levelUp/LevelUpCelebration`, Lucas
