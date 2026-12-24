@@ -1,5 +1,5 @@
 /** The hen of the title screen: walks, idles and pecks on the grass in front of the house; a tap makes her run. */
-import { HEN, HEN_ACTION, HEN_IMAGE, HEN_INFO, TITLE_SCENE, REDUCED_MOTION } from './constants'
+import { HEN, HEN_ACTION, HEN_IMAGE, HEN_INFO, HOME_PICTURE, REDUCED_MOTION } from './constants'
 import { loadImage } from './bitmapText'
 
 interface SheetFrame {
@@ -24,9 +24,9 @@ export async function startHen(button: HTMLButtonElement): Promise<void> {
   context.imageSmoothingEnabled = false
   const motion = matchMedia(REDUCED_MOTION)
   const names = Object.keys(sheet.frames)
-  const { width, height } = TITLE_SCENE.wide
+  const { width, height } = HOME_PICTURE
   const { pivot } = sheet.meta
-  // Move the foot pivot in panorama coordinates. Translating the canvas keeps its pixel grid intact when it scales.
+  // Move the foot pivot in the picture's coordinates. Translating the canvas keeps its pixel grid intact when it scales.
   button.style.width = `${(canvas.width / width) * 100}%`
   button.style.transform = `translate(${((-100 * pivot.x) / canvas.width).toFixed(2)}%,${((-100 * pivot.y) / canvas.height).toFixed(2)}%)`
   const position: Point = { x: HEN.x, y: HEN.y }
