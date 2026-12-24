@@ -377,8 +377,11 @@ export class GardenGate {
     const to = { cols: step.cols, rows: step.rows }
     // The show owns the fence before the prediction grows the doc, so the store's change does not lay it at once.
     this.startShow(to)
+    // The réis fall as the first coin leaves them.
+    owner.hud.holdBalance()
     const outcome = owner.session.run({ type: FARM_COMMAND.growGarden })
     if (outcome.refusal) {
+      owner.hud.releaseBalance()
       this.showing = null
       this.catcher.disableInteractive()
       audio.play(SOUND.denied)
@@ -399,6 +402,7 @@ export class GardenGate {
     this.at(GARDEN_GATE.coinsAtMs, () => {
       const signOnScreen = () => this.parts.space.toScreen(this.fence.sign)
       let landed = 0
+      owner.hud.releaseBalance()
       owner.hud.showChange(-step.price)
       owner.flying.fly(COIN_ICON, owner.hud.coinCentre(), signOnScreen, GARDEN_GATE.coins, () => {
         landed++
