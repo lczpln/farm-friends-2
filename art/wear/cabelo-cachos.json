@@ -1,0 +1,53 @@
+{
+ "id": "cabelo-cachos",
+ "label": "Cachos",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-cachos",
+  "cabelo-cachos-b"
+ ],
+ "colors": {
+  "cabelo-cachos": "@cabelo",
+  "cabelo-cachos-b": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-cachos": "@palha",
+    "cabelo-cachos-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-cachos": "@tijolo",
+    "cabelo-cachos-b": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-cachos": "@ferro",
+    "cabelo-cachos-b": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-cachos": "@algodao",
+    "cabelo-cachos-b": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-cachos": "@rocha-funda",
+    "cabelo-cachos-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-cachos": "@terra",
+    "cabelo-cachos-b": "@terra"
+   }
+  }
+ },
+ "note": "Meshes of art/models/cabelos.py bound to the head: the engine turns them with the face. How it is shaded: glb.recipes of the characters."
+}

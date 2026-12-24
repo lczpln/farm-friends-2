@@ -1,0 +1,89 @@
+{
+ "id": "camisa-xadrez",
+ "label": "Camisa xadrez",
+ "slot": "top",
+ "layer": 3,
+ "slots": [
+  "camisa"
+ ],
+ "colors": {
+  "camisa": {
+   "material": "flanela-vermelho",
+   "values": {
+    "color": "@fruta"
+   }
+  }
+ },
+ "variants": {
+  "azul": {
+   "colors": {
+    "camisa": {
+     "material": "flanela-azul",
+     "values": {
+      "color": "@ardosia"
+     }
+    }
+   }
+  },
+  "verde": {
+   "colors": {
+    "camisa": {
+     "material": "flanela-verde",
+     "values": {
+      "color": "@hera"
+     }
+    }
+   }
+  },
+  "creme": {
+   "colors": {
+    "camisa": {
+     "material": "flanela-creme",
+     "values": {
+      "color": "@algodao"
+     }
+    }
+   }
+  },
+  "preto": {
+   "colors": {
+    "camisa": {
+     "material": "flanela-preto",
+     "values": {
+      "color": "@rocha-funda"
+     }
+    }
+   }
+  },
+  "amarelo": {
+   "colors": {
+    "camisa": {
+     "material": "flanela-amarelo",
+     "values": {
+      "color": "@milho"
+     }
+    }
+   }
+  },
+  "rosa": {
+   "colors": {
+    "camisa": {
+     "material": "flanela-rosa",
+     "values": {
+      "color": "@rabanete"
+     }
+    }
+   }
+  },
+  "lilas": {
+   "colors": {
+    "camisa": {
+     "material": "flanela-lilas",
+     "values": {
+      "color": "@flor"
+     }
+    }
+   }
+  }
+ }
+}

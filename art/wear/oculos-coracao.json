@@ -1,0 +1,91 @@
+{
+ "id": "oculos-coracao",
+ "label": "Óculos de coração",
+ "slot": "eyes",
+ "layer": 5,
+ "slots": [
+  "oculos-coracao-e-d",
+  "oculos-coracao-f-d",
+  "oculos-coracao-h-d",
+  "oculos-coracao-l-d",
+  "oculos-coracao-m-d",
+  "oculos-coracao-e-e",
+  "oculos-coracao-f-e",
+  "oculos-coracao-h-e",
+  "oculos-coracao-l-e",
+  "oculos-coracao-m-e"
+ ],
+ "colors": {
+  "oculos-coracao-e-d": {
+   "material": "plain",
+   "values": {
+    "color": "@fruta",
+    "brightness": -0.2
+   }
+  },
+  "oculos-coracao-f-d": {
+   "material": "plain",
+   "values": {
+    "color": "@fruta",
+    "brightness": 0
+   }
+  },
+  "oculos-coracao-h-d": {
+   "material": "plain",
+   "values": {
+    "color": "@fruta",
+    "brightness": 0
+   }
+  },
+  "oculos-coracao-l-d": {
+   "material": "plain",
+   "values": {
+    "color": "@rabanete",
+    "brightness": 0.4
+   }
+  },
+  "oculos-coracao-m-d": {
+   "material": "plain",
+   "values": {
+    "color": "@rabanete",
+    "brightness": -0.1
+   }
+  },
+  "oculos-coracao-e-e": {
+   "material": "plain",
+   "values": {
+    "color": "@fruta",
+    "brightness": -0.2
+   }
+  },
+  "oculos-coracao-f-e": {
+   "material": "plain",
+   "values": {
+    "color": "@fruta",
+    "brightness": 0
+   }
+  },
+  "oculos-coracao-h-e": {
+   "material": "plain",
+   "values": {
+    "color": "@fruta",
+    "brightness": 0
+   }
+  },
+  "oculos-coracao-l-e": {
+   "material": "plain",
+   "values": {
+    "color": "@rabanete",
+    "brightness": 0.4
+   }
+  },
+  "oculos-coracao-m-e": {
+   "material": "plain",
+   "values": {
+    "color": "@rabanete",
+    "brightness": -0.1
+   }
+  }
+ },
+ "note": "Meshes of art/models/cabelos.py bound to the head: the engine turns them with the face. How it is shaded: glb.recipes of the characters."
+}

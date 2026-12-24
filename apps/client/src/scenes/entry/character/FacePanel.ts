@@ -13,7 +13,7 @@ const HIDDEN = ['chapeu'] as const
 /** The tabs of the places this body has. */
 export const faceTabs = (draft: CharacterDraft) => FACE_TABS.filter(({ row }) => draft.option(row))
 
-/** Step 2: every cut (or, on its tab, every beard) as a head in the grid, then the hair's colour and the skin. */
+/** Step 2: every cut (or, on their tabs, every beard and pair of glasses) as a head in the grid, then the hair's colour and the skin. */
 export class FacePanel implements CharacterPanel {
   private readonly tab: (typeof FACE_TABS)[number]
   private readonly heads: PickGrid
@@ -23,7 +23,7 @@ export class FacePanel implements CharacterPanel {
     const { scene, pictures, centreX, top, height, draft, tab, pick } = context
     const tabs = faceTabs(draft)
     this.tab = tabs[tab] ?? FACE_TABS[0]
-    const gridTop = tabs.length > 1 ? FACE_STEP.gridTop : FACE_STEP.noTabsGridTop
+    const { gridTop } = FACE_STEP
     this.heads = new PickGrid(scene, pictures, this.headItems(), {
       centreX,
       top: top + gridTop,
@@ -67,8 +67,8 @@ export class FacePanel implements CharacterPanel {
   }
 }
 
-function headName(row: 'corte' | 'barba', choice: string): string {
+function headName(row: (typeof FACE_TABS)[number]['row'], choice: string): string {
   if (choice === NO_ITEM_CHOICE) return NO_ITEM_LABEL
   if (row === 'corte') return HAIR_STYLE_LABEL[choice] ?? choice
-  return String(OPTION_VALUE.barba[choice] ?? choice)
+  return String(OPTION_VALUE[row][choice] ?? choice)
 }

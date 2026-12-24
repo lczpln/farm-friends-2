@@ -1,0 +1,45 @@
+{
+ "id": "malha-azul",
+ "label": "Malha listrada azul",
+ "size": [
+  32,
+  32
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette"
+ ],
+ "defaults": {
+  "color": "@ardosia",
+  "amplitude": 0.05
+ },
+ "ops": [],
+ "drawn": {
+  "legend": {
+   "r": "@algodao",
+   "w": "@ardosia",
+   "d": "@ardosia"
+  },
+  "rows": [
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "dddddddddddddddd",
+   "dddddddddddddddd",
+   "dddddddddddddddd",
+   "dddddddddddddddd",
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "rrrrrrrrrrrrrrrr",
+   "dddddddddddddddd",
+   "dddddddddddddddd",
+   "dddddddddddddddd",
+   "dddddddddddddddd"
+  ],
+  "shade": "rdw",
+  "mix": 0
+ }
+}

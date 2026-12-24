@@ -2,7 +2,7 @@
  "id": "lenco",
  "label": "Lenço de cabeça",
  "slot": "hat",
- "layer": 5,
+ "layer": 6,
  "slots": [
   "lenco",
   "lenco-no",

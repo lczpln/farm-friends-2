@@ -1,0 +1,61 @@
+{
+ "id": "cabelo-repartido",
+ "label": "Cabelo repartido",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-repartido-lados",
+  "cabelo-repartido",
+  "cabelo-repartido-b"
+ ],
+ "colors": {
+  "cabelo-repartido-lados": "@cabelo",
+  "cabelo-repartido": "@cabelo",
+  "cabelo-repartido-b": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-repartido-lados": "@palha",
+    "cabelo-repartido": "@palha",
+    "cabelo-repartido-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-repartido-lados": "@tijolo",
+    "cabelo-repartido": "@tijolo",
+    "cabelo-repartido-b": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-repartido-lados": "@ferro",
+    "cabelo-repartido": "@ferro",
+    "cabelo-repartido-b": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-repartido-lados": "@algodao",
+    "cabelo-repartido": "@algodao",
+    "cabelo-repartido-b": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-repartido-lados": "@rocha-funda",
+    "cabelo-repartido": "@rocha-funda",
+    "cabelo-repartido-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-repartido-lados": "@terra",
+    "cabelo-repartido": "@terra",
+    "cabelo-repartido-b": "@terra"
+   }
+  }
+ },
+ "note": "Meshes of art/models/cabelos.py bound to the head: the engine turns them with the face. How it is shaded: glb.recipes of the characters."
+}

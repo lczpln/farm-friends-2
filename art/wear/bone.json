@@ -2,7 +2,7 @@
  "id": "bone",
  "label": "Boné",
  "slot": "hat",
- "layer": 5,
+ "layer": 6,
  "slots": [
   "bone",
   "bone-aba"

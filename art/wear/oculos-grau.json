@@ -2,106 +2,58 @@
  "id": "oculos-grau",
  "label": "Óculos de grau",
  "slot": "eyes",
- "layer": 8,
- "drawn": [
-  {
-   "height": 46,
-   "legend": {
-    "a": "@contorno",
-    "b": "@madeira-escura",
-    "l": "@algodao"
-   },
-   "views": {
-    "up": {
-     "rows": [
-      "."
-     ],
-     "anchor": [
-      0,
-      0
-     ]
-    },
-    "up-left": {
-     "rows": [
-      "."
-     ],
-     "anchor": [
-      0,
-      0
-     ]
-    },
-    "up-right": {
-     "rows": [
-      "."
-     ],
-     "anchor": [
-      0,
-      0
-     ]
-    },
-    "down": {
-     "anchor": [
-      7,
-      1
-     ],
-     "rows": [
-      ".aaaa.....aaaa.",
-      "al...a...al...a",
-      "a....baaab....a",
-      ".b...b...b...b.",
-      "..bbb.....bbb.."
-     ]
-    },
-    "left": {
-     "anchor": [
-      7,
-      1
-     ],
-     "rows": [
-      ".aa......",
-      "al.baa...",
-      "a..b..baa",
-      ".bb......"
-     ]
-    },
-    "right": {
-     "anchor": [
-      1,
-      1
-     ],
-     "rows": [
-      "......aa.",
-      "...aab.la",
-      "aab..b..a",
-      "......bb."
-     ]
-    },
-    "down-left": {
-     "anchor": [
-      8,
-      1
-     ],
-     "rows": [
-      ".aa..alaaa....",
-      "b..ba....bba..",
-      "b..ab....b..aa",
-      ".ba..bbab....."
-     ]
-    },
-    "down-right": {
-     "anchor": [
-      5,
-      1
-     ],
-     "rows": [
-      "....aaala..aa.",
-      "..abb....ab..b",
-      "aa..b....ba..b",
-      ".....babb..ab."
-     ]
-    }
+ "layer": 5,
+ "slots": [
+  "oculos-grau-e-d",
+  "oculos-grau-f-d",
+  "oculos-grau-h-d",
+  "oculos-grau-e-e",
+  "oculos-grau-f-e",
+  "oculos-grau-h-e"
+ ],
+ "colors": {
+  "oculos-grau-e-d": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": 0
+   }
+  },
+  "oculos-grau-f-d": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": -0.2
+   }
+  },
+  "oculos-grau-h-d": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": -0.2
+   }
+  },
+  "oculos-grau-e-e": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": 0
+   }
+  },
+  "oculos-grau-f-e": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": -0.2
+   }
+  },
+  "oculos-grau-h-e": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": -0.2
    }
   }
- ],
- "note": "A piece of Patricia (Lucas 2026-12-15, drawn from the real Patricia), reusable by players once the wardrobe unlocks."
+ },
+ "note": "Meshes of art/models/cabelos.py bound to the head: the engine turns them with the face. How it is shaded: glb.recipes of the characters."
 }

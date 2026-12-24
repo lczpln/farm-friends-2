@@ -1,0 +1,45 @@
+{
+ "id": "flanela-azul",
+ "label": "Flanela xadrez azul",
+ "size": [
+  32,
+  32
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette"
+ ],
+ "defaults": {
+  "color": "@ardosia",
+  "amplitude": 0.05
+ },
+ "ops": [],
+ "drawn": {
+  "legend": {
+   "r": "@ardosia+1",
+   "w": "@ardosia-1",
+   "d": "@ardosia-3"
+  },
+  "rows": [
+   "dddwwwwwdddwwwww",
+   "dddwwwwwdddwwwww",
+   "dddwwwwwdddwwwww",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "dddwwwwwdddwwwww",
+   "dddwwwwwdddwwwww",
+   "dddwwwwwdddwwwww",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr",
+   "wwwrrrrrwwwrrrrr"
+  ],
+  "shade": "rdw",
+  "mix": 0
+ }
+}
