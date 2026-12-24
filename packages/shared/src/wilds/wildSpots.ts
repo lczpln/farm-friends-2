@@ -1,3 +1,4 @@
+import { BIOME_PACE } from '../constants/biomePace'
 import { FORAGE_FRAMES } from '../items/materials'
 import { fieldZoneOrigin, GARDEN_START } from '../farming/garden'
 import { fenceLines } from '../farming/gardenFence'
@@ -267,7 +268,7 @@ export function wildNow(doc: PlayerDoc, ground: Ground, spot: WildSpot, now: Epo
  */
 function regrowAtOfMapStump(doc: PlayerDoc, spot: WildSpot): EpochMs | null {
   if (spot.frame !== WILD_FRAME.stump) return null
-  return doc.createdAt + TREE_STUMP_REGROW_MS
+  return doc.createdAt + BIOME_PACE[doc.farm.biome].stumpRegrowMs
 }
 
 /**

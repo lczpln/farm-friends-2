@@ -2,6 +2,7 @@
 import {
   BIOMES,
   BIOME_CLIMATE,
+  BIOME_PACE,
   BIOME_TEXT,
   FORAGE,
   HOME_SPOT_BY_BIOME,
@@ -26,5 +27,6 @@ export const farmRows = () =>
       forage: MATERIALS.find((material) => material.id === FORAGE[biome])!,
       coldest: Math.min(...meanC),
       hottest: Math.max(...meanC),
+      pace: BIOME_PACE[biome],
     }
   })
