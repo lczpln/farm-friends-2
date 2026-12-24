@@ -453,7 +453,8 @@ export class FriendsSheet {
     const index = this.stops.indexOf(this.scroll)
     this.stops = friendStops(
       [...this.lines.values()].map((view) => ({ heading: view.line.kind === 'heading', height: view.height })),
-      FRIENDS_SHEET.window,
+      // The last person stops clear of the wood.
+      FRIENDS_SHEET.window - FRIENDS_SHEET.padding,
     )
     this.scroll = this.stops[Math.min(index, this.stops.length - 1)]!
     if (this.sheet.isOpen) this.sheet.layout()
@@ -572,8 +573,6 @@ export class FriendsSheet {
     this.window = { left, top, width, height: FRIENDS_SHEET.window }
     const windowFoot = top + FRIENDS_SHEET.window
     this.foot.place(windowFoot, alpha)
-    // The last line may run on behind the foot, never past the sheet.
-    const sheetFoot = windowFoot + padding + border
     const shown = this.sheet.isOpen || alpha > 0
     let pinned: FriendLineView | undefined
     for (const line of this.lines.values()) {
@@ -591,9 +590,10 @@ export class FriendsSheet {
       .setPosition(right + padding / 2, start + Math.round(((height - thumbHeight) * this.scroll) / (last || 1)))
     for (const line of this.lines.values()) {
       const lineTop = line === pinned ? top : top + line.shownY - this.scroll
-      const inWindow =
-        line === pinned || (lineTop >= (pinned ? start : top) - 1 && lineTop + line.height <= sheetFoot + 1)
-      line.place(left, width, lineTop, alpha, inWindow, shown, lineTop + line.height > windowFoot + 1)
+      // A person may run on under the wood, never past it; a heading shows whole.
+      const lowest = line.line.kind === 'heading' ? windowFoot : windowFoot + FRIENDS_SHEET.underWindow
+      const inWindow = line === pinned || (lineTop >= (pinned ? start : top) - 1 && lineTop + line.height <= lowest + 1)
+      line.place(left, width, lineTop, alpha, inWindow, shown)
     }
   }
 }

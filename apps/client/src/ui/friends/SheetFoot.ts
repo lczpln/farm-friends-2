@@ -1,10 +1,11 @@
 import Phaser from 'phaser'
+import { FRIENDS_SHEET } from '../../constants/friends'
 import type { WoodSheet } from '../kit/WoodSheet'
 
 /**
- * The foot of a sheet drawn again over its list: the paper under the list's window and the wood below it. A line that
- * runs past the window goes behind it, so half a person shows and the list reads as one that scrolls. It takes the
- * taps there, so what it hides is never touched.
+ * The foot of a sheet drawn again over its list: the paper's edge under the list's window and the wood below it. A line
+ * that runs past the window goes under the wood, so part of a person shows and the list reads as one that scrolls. It
+ * takes the taps there and just past the sheet, so what is hidden is never touched.
  */
 export class SheetFoot {
   private readonly parts: readonly Phaser.GameObjects.Image[]
@@ -42,7 +43,7 @@ export class SheetFoot {
         .setCrop(0, cut, width, height - cut)
         .setPosition(x, y)
         .setAlpha(alpha)
-      ;(part.input!.hitArea as Phaser.Geom.Rectangle).setTo(0, cut, width, height - cut)
+      ;(part.input!.hitArea as Phaser.Geom.Rectangle).setTo(0, cut, width, height - cut + FRIENDS_SHEET.underWindow)
     })
   }
 }

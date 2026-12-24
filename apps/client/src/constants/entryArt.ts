@@ -234,10 +234,13 @@ export const FRIENDS_SHEET_ART = {
   friendLine: 27,
   /**
    * The list window: this many whole friends under a heading, then most of one more, so the list reads as one that
-   * scrolls (Lucas 2026-12-23). What the next friend lacks is no more than the padding and the wood under the window.
+   * scrolls (Lucas 2026-12-23). The list goes under the wood: only the paper's edge (`listFoot`) is left below it, and
+   * with the wood that covers all the next friend draws past the window (its last `lineFoot` is empty).
    */
   friends: 3,
-  peek: 19,
+  peek: 22,
+  listFoot: 1,
+  lineFoot: 1,
 } as const
 
 /** The friends sheet's list window, in density-1 art px. */
@@ -258,7 +261,7 @@ export function friendsSheetSizes(): {
     paper: {
       w,
       h:
-        a.padding * 2 +
+        a.padding +
         a.top +
         a.topGap +
         a.field.h +
@@ -266,7 +269,8 @@ export function friendsSheetSizes(): {
         a.askButton.h +
         a.quota.gapAbove +
         a.quota.height +
-        friendsListHeight(),
+        friendsListHeight() +
+        a.listFoot,
     },
     field: { w: w - a.padding * 2, h: a.field.h },
     askButton: a.askButton,

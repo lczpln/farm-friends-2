@@ -72,8 +72,8 @@ describe('friendStops', () => {
 
 describe('the list window', () => {
   it('shows at least half of the next friend, and the sheet has the wood and paper to cover the rest', () => {
-    const { peek, friendLine, padding, border } = FRIENDS_SHEET_ART
+    const { peek, friendLine, listFoot, border, lineFoot } = FRIENDS_SHEET_ART
     expect(peek).toBeGreaterThanOrEqual(friendLine / 2)
-    expect(friendLine - peek).toBeLessThanOrEqual(padding + border)
+    expect(friendLine - peek).toBeLessThanOrEqual(listFoot + border + lineFoot)
   })
 })
