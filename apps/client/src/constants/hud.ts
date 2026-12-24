@@ -231,6 +231,9 @@ export const HUD_ICON = {
   done: 'confirmar',
 } as const
 
+/** The bar beside a list that scrolls, in the menu and in the friends sheet: brown on the paper, seen at a glance. */
+export const LIST_THUMB = { width: atDensity(2), colour: 0x935532 } as const
+
 /**
  * The menu under the Nível medal (Lucas 2026-12-11): a wood sheet hung from the medal by a wood strap, below the
  * clock. On top the player's card (the name, the farm, an XP bar), a hairline, then the sound: the
