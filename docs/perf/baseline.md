@@ -209,3 +209,17 @@ The game's own code spends under 0.1 ms a frame on it and it is about one draw c
 far faster than this machine. Textures: 2 to 4.5 MB a map. Opening the farm takes about 0.1 s more here to read the tiles
 and mirror the banks. An earlier test that worked the water out for every screen px in every frame cost 77 to 125 % more
 instead, so the picture stays at art size. Not yet measured on a phone.
+
+## Light, storm, smoke, crops in the wind and butterflies (2026-12-24)
+
+Cloud container, software WebGL (no GPU), phone-sized canvas at 2x, median of 3 x 60 frames, both builds in the same
+browser. Compare the rows with each other, never with the Mac tables above.
+
+| place | hour | main ms | this change ms |
+|---|---|---|---|
+| farm by a planted garden | 10:00 | 74.0 | 74.0 |
+| farm by a planted garden | 21:00 | 77.8 | 75.3 |
+| village square | 10:00 | 72.9 | 72.8 |
+| village square | 21:00 | 81.7 | 79.8 |
+
+Nights got a little cheaper because the glow over the ground is now part of the light map, not a draw of its own.

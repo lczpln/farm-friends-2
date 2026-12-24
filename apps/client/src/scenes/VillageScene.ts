@@ -322,7 +322,7 @@ export class VillageScene extends Phaser.Scene {
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, worldBoundsOf(this.map))
     this.shadows = shadows
     this.mineMouth = new MineMouth(this, this.map, pieceImages, this.store.doc)
-    this.lighting = new WorldLighting(this, litGroundOfMap(this.map), DEBUG_LIGHT_MINUTE)
+    this.lighting = new WorldLighting(this, litGroundOfMap(this.map, ground), DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(pieceImages)
     this.fountain = FountainWater.in(this, pieceImages)
     this.ambient = new AmbientLife(this, pieceImages)
@@ -642,11 +642,11 @@ export class VillageScene extends Phaser.Scene {
     this.weather.update(deltaMs, this.store.now(), this.lighting.hour.minute, feet)
     this.lighting.update(this.store.now())
     this.fountain?.update(deltaMs, { ...this.lighting.hour, ...this.weather.overWater })
-    this.ambient.update(this.lighting.hour)
+    this.ambient.update(this.lighting.hour, deltaMs)
     this.soundscape.updateHour(this.lighting.hour.minute)
     this.weatherSounds.update(deltaMs, this.store.now(), this.lighting.hour.minute)
     this.hud.updateClock(this.lighting.hour.minute, this.sky)
-    this.shadows.update(this.lighting.hour.minute)
+    this.shadows.update(this.lighting.hour.minute, this.lighting.hour.storm)
   }
 
   private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {

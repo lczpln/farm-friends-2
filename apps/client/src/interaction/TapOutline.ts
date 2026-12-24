@@ -4,6 +4,7 @@ import Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
 import { TAP_OUTLINE } from '../constants/interaction'
 import { paintDiamondTexture } from '../work/workMarkTextures'
+import { leanWith } from '../world/leaningImage'
 import type { OutlineTarget } from './Interactable'
 
 const CELL_CENTRE = 0.5
@@ -83,5 +84,6 @@ export class TapOutline {
       .setPosition(image.x + dx * TAP_OUTLINE.rim, image.y + dy * TAP_OUTLINE.rim)
       .setDepth(baseDepth - RIM_DEPTH_BELOW)
       .setVisible(true)
+    leanWith(copy, image)
   }
 }

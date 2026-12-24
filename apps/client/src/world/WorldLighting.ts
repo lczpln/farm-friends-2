@@ -9,6 +9,7 @@ import {
   GLOW_ATLAS_KEY,
   LIGHT_LOOK,
   LIGHT_MAP_DEPTH,
+  LIGHT_MAP_SHARE,
   LIGHT_SHAKE_PAD,
   SKY_DITHER_KEY,
   SKY_DITHER_ROWS,
@@ -22,21 +23,22 @@ import {
   type LightKind,
 } from '../constants/lighting'
 import { ATMOSPHERE_TEXTURE, BLOOM_LOOK, type BloomKind } from '../constants/atmosphere'
-import { BRIDGE_PIECES } from '../constants/depth'
-import { CLOUD_LIGHT } from '../constants/weather'
+import { CLOUD_LIGHT, STORM_LIGHT } from '../constants/weather'
 import type { AmbientHour } from './AmbientLife'
 import { Atmosphere } from './Atmosphere'
 import {
   brazilMinuteOfDay,
   daylightAt,
   flickerAt,
+  lightMapColour,
   mixColour,
   skyLightAt,
+  stormyColour,
   type Daylight,
   type SkyLight,
 } from './daylight'
-import { overhangOf, type PixelRun } from './edgeOverhang'
 import { glowAtlas } from './glowTexture'
+import { lightBlendMode } from './lightBlend'
 import { loopOnPiece } from './pieceEffects'
 import { PieceLighting } from './PieceLighting'
 import { pieceNameOf } from './pieceName'
@@ -54,8 +56,6 @@ interface PlacedLight {
 
 /** Bloom halos sit just over the light map, so the night never darkens them. */
 const BLOOM_OVER_MAP = 1
-/** The low sun's glow is added over the light map. */
-const SUN_GLOW_OVER_MAP = 1
 
 const hasBloom = (kind: LightKind): kind is BloomKind => kind in BLOOM_LOOK
 
@@ -74,7 +74,7 @@ interface CarriedLight {
 export interface LightingState {
   /** The colour the world is multiplied by, as #rrggbb. */
   ambient: string
-  /** The low sun's warm light added over the world, as #rrggbb (#000000 = none). */
+  /** How much brighter the hour makes each channel, as #rrggbb (#000000 = none). */
   glow: string
   /** How strongly night lights shine, 0..1. */
   lights: number
@@ -84,24 +84,20 @@ export interface LightingState {
   shown: boolean
 }
 
-/** Golden ratio step: spreads flicker phases so neighbouring flames never pulse together. */
-/** Steps of the cloud dim (#304), so a sky easing in redraws the light map only now and then. */
+/** Steps of the cloud and storm dims (#304), so a sky easing in redraws the light map only now and then. */
 const CLOUD_DIM_STEPS = 32
+const inSteps = (share: number): number => Math.round(share * CLOUD_DIM_STEPS) / CLOUD_DIM_STEPS
+/** Golden ratio step: spreads flicker phases so neighbouring flames never pulse together. */
 const PHASE_STEP = 0.618
 
 /**
- * The world's runtime light: a screen-sized light map, filled with the hour's sky colour and lit by warm pools at
- * night, multiplied over every world sprite (the HUD, names and bubbles sit above it). One extra draw; the map is
- * redrawn only when the light or the view changes, and hidden at plain midday.
+ * The world's runtime light: a screen-sized light map, filled with the hour's sky colour and glow and lit by warm
+ * pools at night, multiplied over every world sprite (the HUD, names and bubbles sit above it). It is written at half
+ * strength and doubled by its blend (lightBlend), so a lamp can make the ground brighter than it was drawn. One extra
+ * draw; the map is redrawn only when the light or the view changes, and hidden at plain midday.
  */
 export class WorldLighting {
   private readonly map: Phaser.GameObjects.RenderTexture
-  /** The low sun's warm glow, added over the map's ground diamond (the void beyond stays black). */
-  private readonly sunGlow: Phaser.GameObjects.Graphics
-  private readonly groundDiamond: Phaser.Math.Vector2[]
-  private glowDrawn = 0
-  /** The bridge goes on past the ground's edge (#275): the glow reaches it there too, or its deck would show a seam. */
-  private bridge: { image: Phaser.GameObjects.Image; frame?: string; overhang: readonly PixelRun[] } | undefined
   private readonly lights: PlacedLight[] = []
   private interiorLights?: readonly object[]
 
@@ -137,8 +133,10 @@ export class WorldLighting {
   private readonly pieceLighting: PieceLighting
   /** How far the hour's colour goes to the cloud grey (#304, the weather's say), 0 under a clear sky. */
   private cloudDim = 0
+  /** How far a storm is over the place (STORM_LIGHT), 0 none. */
+  private storm = 0
   /** The hour as the last update saw it, for the air's small life (AmbientLife). */
-  readonly hour: AmbientHour = { minute: 0, lights: 0 }
+  readonly hour: AmbientHour = { minute: 0, lights: 0, storm: 0 }
 
   /**
    * `fixedMinute`: a minute of the Brasília day to show instead of the clock's (debug `?hora=`, or a place with no
@@ -146,7 +144,7 @@ export class WorldLighting {
    */
   constructor(
     private readonly scene: Phaser.Scene,
-    ground: LitGround,
+    private readonly ground: LitGround,
     private readonly fixedMinute?: number,
     private readonly keys: readonly DaylightKey[] = DAYLIGHT_KEYS,
   ) {
@@ -156,21 +154,15 @@ export class WorldLighting {
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(LIGHT_MAP_DEPTH)
-      .setBlendMode(Phaser.BlendModes.MULTIPLY)
+      .setBlendMode(lightBlendMode(scene))
       .setVisible(false)
     glowAtlas(scene, GLOW_ATLAS_KEY, LIGHT_LOOK)
     glowAtlas(scene, ATMOSPHERE_TEXTURE.bloom, BLOOM_LOOK)
     this.atmosphere = new Atmosphere(scene, ground.bounds, ground.shadowTop)
-    this.groundDiamond = ground.outline.map((at) => new Phaser.Math.Vector2(at.x, at.y))
     this.sky = ground.sky
     this.glowShare = ground.glowShare ?? 1
     this.sizeLightMap(width, height)
     this.pieceLighting = new PieceLighting(scene)
-    this.sunGlow = scene.add
-      .graphics()
-      .setDepth(LIGHT_MAP_DEPTH + SUN_GLOW_OVER_MAP)
-      .setBlendMode(Phaser.BlendModes.ADD)
-      .setVisible(false)
     const onResize = (size: Phaser.Structs.Size) => {
       this.sizeLightMap(size.width, size.height)
     }
@@ -197,7 +189,6 @@ export class WorldLighting {
   addPieceLights(pieces: readonly Phaser.GameObjects.Image[]): void {
     this.pieceLighting.addPieceLamps(pieces)
     for (const piece of pieces) {
-      if (BRIDGE_PIECES.has(pieceNameOf(piece))) this.bridge = { image: piece, overhang: [] }
       const night = PIECE_NIGHT_EFFECTS[pieceNameOf(piece)]
       const sprite = night ? loopOnPiece(this.scene, piece, night) : undefined
       // Over the light map: a lamp's own glint is light, not something the night darkens.
@@ -218,12 +209,18 @@ export class WorldLighting {
   }
 
   /** Adds a light; the returned handle takes it away again (`removeLight`). */
-  addLight(x: number, y: number, kind: LightKind): object {
+  addLight(x: number, y: number, asked: LightKind): object {
+    const kind = this.kindOnGround(asked, x, y)
     const bloom = this.addBloom(x, y, kind)
     const light = { x, y, kind, phase: (this.lights.length * PHASE_STEP) % 1, bloom }
     this.lights.push(light)
     this.last.colour = NaN
     return light
+  }
+
+  /** A lamp's circle on grass is a weaker one (critic: it turned lime). */
+  private kindOnGround(kind: LightKind, x: number, y: number): LightKind {
+    return kind === 'lampGround' && this.ground.grassAt?.(x, y) ? 'lampGrass' : kind
   }
 
   /** Puts out a light `addLight` made (a lit piece that changed, such as the passage rock breaking, #183). */
@@ -260,6 +257,7 @@ export class WorldLighting {
     const added: CarriedLight[] = lights.map((light, i) => ({
       target,
       ...light,
+      kind: this.kindOnGround(light.kind, target.x + light.x, target.y + light.y),
       phase: ((this.lights.length + i) * PHASE_STEP) % 1,
       bloom: this.addBloom(target.x + light.x, target.y + light.y, light.kind),
     }))
@@ -284,9 +282,10 @@ export class WorldLighting {
     }
   }
 
-  /** The clouds over the place (#304): 0 a clear sky, up to 1 all the way to CLOUD_LIGHT.colour. */
-  setCloud(dim: number): void {
+  /** The clouds over the place (#304): 0 a clear sky, up to 1 all the way to CLOUD_LIGHT.colour; `storm` 0..1 (STORM_LIGHT). */
+  setCloud(dim: number, storm = 0): void {
     this.cloudDim = dim
+    this.storm = storm
   }
 
   /** The air over the map: the weather drifts and thins its cloud shadows (#304). */
@@ -318,43 +317,34 @@ export class WorldLighting {
     this.map.setPosition(-padX, -padY)
     this.last.colour = NaN
   }
-  /** Whether the bridge's drawing changed since the glow last covered it (Tio Cedinho mended it). */
-  private bridgeChanged(): boolean {
-    const { bridge } = this
-    if (!bridge || bridge.frame === bridge.image.frame.name) return false
-    bridge.frame = bridge.image.frame.name
-    bridge.overhang = overhangOf(bridge.image, this.groundDiamond)
-    return true
-  }
 
   /** Once a frame, after the camera moved: the hour's light at `now` (server time), redrawn only if it changed. */
   update(now: number): void {
     this.fitZoom()
     const minute = this.fixedMinute ?? brazilMinuteOfDay(now)
     const daylight = daylightAt(minute, this.keys, this.daylight)
-    const { lights } = daylight
+    const night = daylight.lights
     // Clouds dim the hour's colour toward a cool grey and hide the low sun's glow (#304); in steps of 1/32, so an
     // easing sky redraws the map a few times, not every frame. At night they fade out with the lamps coming up: the
     // night is already dark, and the grey would only wash out the lanterns' pools (critic r1).
-    const dim = Math.round(this.cloudDim * (1 - lights) * CLOUD_DIM_STEPS) / CLOUD_DIM_STEPS
-    const colour = dim === 0 ? daylight.colour : mixColour(daylight.colour, CLOUD_LIGHT.colour, dim)
-    const sunGlow = dim === 0 ? this.daylight.glow : mixColour(this.daylight.glow, 0, dim)
-    const glow = this.glowShare === 1 ? sunGlow : mixColour(0, sunGlow, this.glowShare)
+    const dim = inSteps(this.cloudDim * (1 - night))
+    const storm = inSteps(this.storm)
+    const clouded = dim === 0 ? daylight.colour : mixColour(daylight.colour, CLOUD_LIGHT.colour, dim)
+    const colour = stormyColour(clouded, STORM_LIGHT.colour, storm)
+    // Windows and lamps are lit in a storm too, long before the night.
+    const lights = Math.max(night, STORM_LIGHT.lamps * storm)
+    // The hour glows outdoors only; a room is lit by its lamps.
+    const glow = this.interiorLights ? 0 : mixColour(0, daylight.glow, (1 - dim) * this.glowShare)
     if (this.sky) skyLightAt(minute, undefined, this.skyLight)
     this.hour.minute = minute
-    this.hour.lights = lights
+    this.hour.lights = night
+    this.hour.storm = storm
     this.pieceLighting.update(minute, lights, colour)
-    this.sunGlow.setVisible(!this.interiorLights && glow !== 0)
-    if (glow !== 0 && (this.bridgeChanged() || glow !== this.glowDrawn)) {
-      this.glowDrawn = glow
-      this.sunGlow.clear().fillStyle(glow).fillPoints(this.groundDiamond, true)
-      for (const { x, y, width } of this.bridge?.overhang ?? []) this.sunGlow.fillRect(x, y, width, 1)
-    }
-    for (const sprite of this.nightEffects) sprite.setVisible(!this.interiorLights && lights >= NIGHT_EFFECT_LIGHTS)
-    this.atmosphere.update(lights, !!this.interiorLights)
+    for (const sprite of this.nightEffects) sprite.setVisible(!this.interiorLights && night >= NIGHT_EFFECT_LIGHTS)
+    this.atmosphere.update(night, !!this.interiorLights)
     this.updateBloom(lights)
     const plainSky = this.skyLight.top === DAYLIGHT_NEUTRAL && this.skyLight.horizon === DAYLIGHT_NEUTRAL
-    const plainDay = colour === DAYLIGHT_NEUTRAL && lights === 0 && plainSky
+    const plainDay = colour === DAYLIGHT_NEUTRAL && glow === 0 && lights === 0 && plainSky
     this.map.setVisible(!plainDay)
     if (plainDay) {
       this.drawn = 0
@@ -366,9 +356,10 @@ export class WorldLighting {
     // light or the view changed.
     const flickerStep = Math.floor(this.scene.time.now / FLICKER_STEP_MS)
     const flickers = lights > 0 && this.flameDrawn && flickerStep !== this.lastFlickerStep
-    if (!this.changed(colour, lights, camera) && !flickers) return
+    const fill = stormyColour(lightMapColour(clouded, glow), lightMapColour(STORM_LIGHT.colour), storm)
+    if (!this.changed(fill, lights, camera) && !flickers) return
     this.lastFlickerStep = flickerStep
-    this.redraw(colour, lights, camera, flickerStep * FLICKER_STEP_MS)
+    this.redraw(fill, lights, camera, flickerStep * FLICKER_STEP_MS)
   }
 
   /** Halos on lit glass and flames, as strong as the night's lights (and a flame's flicker) at each frame. */
@@ -446,7 +437,8 @@ export class WorldLighting {
       if (!this.project(light, left, top)) continue
       const look = LIGHT_LOOK[light.kind]
       stamp.tint = look.colour
-      stamp.alpha = look.strength * strength * flickerAt(timeMs, look.flicker, light.phase, look.flickerSpeed)
+      const shine = strength * flickerAt(timeMs, look.flicker, light.phase, look.flickerSpeed)
+      stamp.alpha = look.strength * shine * LIGHT_MAP_SHARE
       map.stamp(GLOW_ATLAS_KEY, light.kind, this.pool.x, this.pool.y, stamp)
       this.drawn++
       if (look.flicker > 0) this.flameDrawn = true
@@ -461,7 +453,7 @@ export class WorldLighting {
     for (let band = 0; band < SKY_LIGHT_BANDS; band++) {
       const y = Math.round(top + band * step)
       const share = band / Math.max(1, SKY_LIGHT_BANDS - 1)
-      const colour = mixColour(this.skyLight.top, this.skyLight.horizon, share)
+      const colour = lightMapColour(mixColour(this.skyLight.top, this.skyLight.horizon, share))
       this.map.fill(colour, 1, 0, y, this.map.width, Math.round(top + (band + 1) * step) - y)
       // The band's top edge in a checker of its own colour over the band above (critic r2: hard edges read as
       // stripes from afar).

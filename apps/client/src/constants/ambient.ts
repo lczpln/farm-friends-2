@@ -117,8 +117,72 @@ export const SUN_DUST = {
   lifeMs: { min: 3500, max: 6500 },
 } as const
 
+/** Where the smoke leaves each building with a hearth: art px from the piece's foot to the chimney's mouth. */
+export const CHIMNEYS: Readonly<Record<string, { x: number; y: number }>> = {
+  'casa-pedra': { x: 60, y: -168 },
+  'casa-ana': { x: 50, y: -147 },
+  'casa-cedinho': { x: -14, y: -164 },
+  forja: { x: 61, y: -137 },
+}
+
+/**
+ * Chimney smoke (Lucas 2026-12-24): a loop of round puffs drawn once in code. Each is born small and solid at the
+ * mouth, and grows, drifts aside and thins as it rises. A pixel shows only its youngest puff, so they never pile up.
+ */
+export const CHIMNEY_SMOKE = {
+  frame: { width: 64, height: 112 },
+  frames: 12,
+  frameMs: 143,
+  puffs: 8,
+  /** The mouth in the frame, and how far above it the last puff fades (px). */
+  mouth: { x: 20, y: 107 },
+  rise: 88,
+  /** A puff's radius at the mouth, and how much it gains by the top. */
+  radius: 3.5,
+  growth: 8.5,
+  /** How far the plume drifts aside by the top, and how it winds on the way. */
+  drift: 18,
+  winding: 3.2,
+  /** Opacity by age, in hard steps (youngest first). */
+  alphas: [0.92, 0.86, 0.76, 0.64, 0.5, 0.36, 0.22, 0.1],
+  /** Lit from the upper left, body, and shaded: warm greys of the art's palette. */
+  tones: { light: 0xf3ebdc, body: 0xdcd1c2, shade: 0xbcb0a2 },
+  alpha: 0.9,
+  /** The plume leans with the wind: its share of its height at `fullKmh`, plus a slow waver. */
+  lean: 0.7,
+  fullKmh: 30,
+  waver: 0.05,
+  waverMs: 10_500,
+} as const
+
+/** Butterflies by day over the flowers and ripe sunflowers in view (Lucas 2026-12-24). Three at most: one to follow, not a swarm. */
+export const BUTTERFLIES = {
+  count: 3,
+  tints: [0xffffff, 0xffc860, 0x9fd0ff],
+  /** Pieces and ripe crops they visit (starts of their names), and how high over the foot each one's flowers are (world px). */
+  flowers: { florzinhas: 14, tufo_flor: 14, girassol_maduro: 46 },
+  /** Out between these Brasília minutes, and only while the air is this open (clearAirOf): never in rain or fog. */
+  from: 7 * 60 + 30,
+  to: 17 * 60 + 20,
+  fromClearAir: 0.45,
+  /** They dance round a flower this wide (world px), one loop in `wanderMs`, then fly on to another within `reach`. */
+  wander: { x: 40, y: 15 },
+  wanderMs: 11_000,
+  stayMs: { min: 6000, max: 13_000 },
+  reach: 260,
+  speed: 46,
+  fadeMs: 500,
+  /** One with no flower in view looks for one again this often. */
+  lookMs: 400,
+  /** Wings: open, half, closed, half. */
+  wingFrames: [0, 1, 2, 1],
+  wingMs: 110,
+} as const
+
 /** Texture keys drawn in code. */
 export const AMBIENT_TEXTURE = {
+  smoke: 'ar-fumaca',
+  butterfly: 'ar-borboleta',
   firefly: 'ar-vagalume',
   fireflyHalo: 'ar-vagalume-halo',
   dust: 'ar-poeira',

@@ -41,7 +41,7 @@ export class LivingStage {
     const ground = litGroundOfScreen(live.bounds, live.skyBottom, SCREEN_GLOW_SHARE)
     this.lighting = new WorldLighting(scene, ground, DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(live.pieces)
-    this.ambient = new AmbientLife(scene, live.pieces)
+    this.ambient = new AmbientLife(scene, live.pieces, { livedIn: false })
     scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
       scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this),
@@ -56,10 +56,10 @@ export class LivingStage {
     this.lighting?.carry(foot)
   }
 
-  private update(): void {
+  private update(_time: number, deltaMs: number): void {
     if (!this.lighting || !this.ambient) return
     // The entry screens come before the farm's server clock: the device's clock is close enough for light.
     this.lighting.update(Date.now())
-    this.ambient.update(this.lighting.hour)
+    this.ambient.update(this.lighting.hour, deltaMs)
   }
 }
