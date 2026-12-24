@@ -66,12 +66,13 @@ export class Toast {
 
   /** Optional shop feedback must leave the tabs and close button reachable on short screens. */
   showAbove(bottom: number, message: string, iconId?: string): void {
-    if (this.top + FEEL.toastHeight + TAKE_OVER.border * 2 > bottom) return
-    const previous = this.text.text
-    this.wrap(iconId)
-    const height = this.text.setText(message).height + FEEL.toastPadding * 2
-    this.text.setText(previous)
-    if (this.top + height + TAKE_OVER.border * 2 <= bottom) this.show(message, iconId)
+    if (this.top + this.heightOf(message, iconId) <= bottom) this.show(message, iconId)
+  }
+
+  /** Holds a notice whose paper ends at `bottom`, however many lines it takes. */
+  holdAbove(bottom: number, message: string): void {
+    this.setTop(bottom - this.heightOf(message))
+    this.hold(message)
   }
 
   /** Why not now, with who said it at the left and, on a line of its own, a clock and when to come back. */
@@ -112,6 +113,15 @@ export class Toast {
       duration: FEEL.toastFadeMs,
       onComplete: () => this.setVisible(false),
     })
+  }
+
+  /** How tall this notice's paper would be, frame and all; the shown one stays as it is. */
+  private heightOf(message: string, iconId?: string): number {
+    const previous = this.text.text
+    this.wrap(iconId)
+    const height = this.text.setText(message).height + FEEL.toastPadding * 2
+    this.text.setText(previous)
+    return Math.max(FEEL.toastHeight, height) + TAKE_OVER.border * 2
   }
 
   private wrap(iconId?: string, iconGap: number = PAPER_LABEL.iconGap) {
