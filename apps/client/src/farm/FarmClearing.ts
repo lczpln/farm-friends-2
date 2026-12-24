@@ -86,8 +86,10 @@ export interface ClearingParts {
   placed: (pieceId: number, foot: Vec2) => void
   /** A wild thing grew by itself (#147): its new image takes taps. */
   added: (piece: MapPiece, image: Phaser.GameObjects.Image) => void
-  /** A thing that grew is gone: its image takes no more taps. */
-  removed: (pieceId: number) => void
+  /** A wild thing's image is new or shows another frame: it hides the farmer by its picture now. */
+  redrawn: (image: Phaser.GameObjects.Image) => void
+  /** A thing that grew is gone: its image takes no more taps and hides nobody. */
+  removed: (pieceId: number, image: Phaser.GameObjects.Image) => void
   /** A refusal the plot work also answers (no energy). */
   refused: (refusal: FarmRefusal) => void
 }
@@ -125,7 +127,8 @@ export class FarmClearing {
         parts.added(piece, image)
         if (fresh) this.look.appear(image, piece.position, piece.piece)
       },
-      removed: (pieceId) => parts.removed(pieceId),
+      redrawn: parts.redrawn,
+      removed: parts.removed,
       grew: (spot, image, frame) => {
         if (isTreeFrame(frame)) this.look.treeGrew(image, spot.position)
         else this.look.appear(image, spot.position, frame)

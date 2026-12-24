@@ -597,7 +597,11 @@ export class FarmScene extends Phaser.Scene {
       toScreen: (world) => this.space.toScreen(world),
       placed: (pieceId, foot) => this.interactions.moveFoot(pieceId, foot),
       added: (piece, image) => this.interactions.addPiece(piece, image),
-      removed: (pieceId) => this.interactions.removePiece(pieceId),
+      redrawn: (image) => this.look.occlusion.redrawn(image),
+      removed: (pieceId, image) => {
+        this.interactions.removePiece(pieceId)
+        this.look.occlusion.remove(image)
+      },
       refused: (refusal) => this.workFlow.refused(refusal),
     })
     this.gardenGate = this.makeGardenGate(session, shadows)

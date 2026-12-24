@@ -103,7 +103,14 @@ export class OcclusionFade {
     const i = this.occluders.findIndex((each) => each.image === image)
     if (i < 0) return
     if (this.cutout?.fits(image)) this.cutout.set(image, false)
+    else if (image.alpha !== 1) image.setAlpha(1)
     this.occluders.splice(i, 1)
+  }
+
+  /** A piece new on the map, or showing another picture (a sapling grown into a tree): it hides by what it is now. */
+  redrawn(image: Phaser.GameObjects.Image): void {
+    this.remove(image)
+    this.add(image)
   }
 
   /** Refresh only the moved piece and test even a stationary farmer against its new picture. */
