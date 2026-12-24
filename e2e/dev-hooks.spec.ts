@@ -486,12 +486,12 @@ test('dev: Tia Lurdinha tells her tale when asked and trades in silence', async 
     const speaking = () => owner.evaluate(() => window.__ff2world!.npcLine())
     await openVillageShop(owner, VILLAGE_NPCS.lurdinha.name, 'stall-sell')
     expect(await owner.evaluate(() => window.__ff2world!.bagItem(0))).toBe('rabanete')
-    // A sale starts at the whole stack, and its cell empties once the coins have flown: until then the sheet waits.
+    // A sale starts at the whole stack.
     await pressShopAction(owner)
     const purse = 100 + 9 * stallUnitPrice({ itemId: 'rabanete', quality: 0 })
     await reis(purse)
     expect(await speaking()).toBeNull()
-    await owner.waitForFunction(() => window.__ff2world!.bagItem(0) !== 'rabanete')
+    // The tab opens at once, the coins of the sale still flying.
     const buying = await settled(owner, (i) => window.__ff2world!.bagTabOnPage(i), 0)
     await owner.mouse.click(buying.x, buying.y)
     // The feed comes first on the sheet.
