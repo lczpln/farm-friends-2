@@ -834,7 +834,7 @@ export class VillageScene extends Phaser.Scene {
     })
   }
 
-  /** The order board on the mural (#194): its paper over the mural, fed by the room; the NPC answers a delivery. */
+  /** The order board on the mural (#194), fed by the room. */
   private createOrderBoard(pieceImages: readonly Phaser.GameObjects.Image[]): OrderBoard {
     // The village's own mural takes the orders bubble; the one at the forge door is the forge's (#171).
     const board = orderBoardOf(this.map)
@@ -848,10 +848,7 @@ export class VillageScene extends Phaser.Scene {
       store: this.store,
       hud: this.hud,
       bag: this.bag,
-      toast: this.toast,
       audio: this.audio,
-      talk: this.talk,
-      image: pieceImages[index],
     })
   }
 

@@ -13,6 +13,7 @@ import {
   deliverOrder,
   drawOrders,
   earnsExtra,
+  nextOrdersAt,
   ORDER_REFUSAL,
   orderBudget,
   orderDay,
@@ -117,6 +118,9 @@ describe('the village order board', () => {
     expect(orderDay(afterBell)).toBe(orderDay(BEFORE_BELL) + 1)
     expect(settleOrders(doc, afterBell, dice(9))).toBe(true)
     expect(doc.orders.day).toBe(orderDay(afterBell))
+    // The board says when: the last moment of a day is right before `nextOrdersAt`.
+    const turn = nextOrdersAt(BEFORE_BELL)
+    expect([orderDay(turn - 1), orderDay(turn)]).toEqual([orderDay(BEFORE_BELL), orderDay(afterBell)])
   })
 
   it('delivers at any hour once: the fewest stars leave the Bolsa first and the pay lands in the purse', () => {
