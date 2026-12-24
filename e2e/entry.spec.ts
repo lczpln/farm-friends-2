@@ -112,6 +112,8 @@ async function signDeed(page: Page): Promise<void> {
 test('a new player goes from the title through login, character and farm creation into the farm', async ({ page }) => {
   const errors = await openTitle(page)
   await waitForScene(page, 'login')
+  // The page's own opening picture (it fills a lying tablet's sides) leaves with the title's.
+  await expect(page.locator('#splash')).toBeHidden()
   expect(await buttons(page)).toEqual(['Entrar com Google', 'Entrar sem conta (dev)'])
   await signInAsNewPlayer(page)
 

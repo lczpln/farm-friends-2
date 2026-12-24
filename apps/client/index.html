@@ -18,8 +18,11 @@
   </head>
   <body>
     <div id="splash">
-      <img src="/assets/atelier/cenas/pwa-amanhecer.png" alt="" />
-      <img src="/assets/atelier/cenas/pwa-placa.png" alt="Farm Friends" />
+      <picture>
+        <source media="(min-aspect-ratio: 10/17)" srcset="/assets/atelier/cenas/pwa-amanhecer-largo.png" />
+        <img class="sunrise" src="/assets/atelier/cenas/pwa-amanhecer.png" alt="" />
+      </picture>
+      <img class="sign" src="/assets/atelier/cenas/pwa-placa.png" alt="Farm Friends" />
     </div>
     <div id="game"></div>
     <!-- download notice -->
