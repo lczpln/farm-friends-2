@@ -1,7 +1,8 @@
-import { vec2, worldToTile, type Ground, type SkyReading, type TrailStretch } from '@ff2/shared'
+import { vec2, worldToTile, type SkyReading, type TrailStretch } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { TRAIL_SKY } from '../constants/trail'
 import { viewOf } from '../world/viewWindow'
+import type { LaidGround } from '../world/GroundLayer'
 import { WeatherGround, type GroundWeather } from '../world/WeatherGround'
 import { skyAlong } from './skyCrossing'
 import type { TrailSkies } from './TrailSkies'
@@ -25,7 +26,7 @@ export class TrailGround implements GroundWeather {
 
   constructor(
     private readonly scene: Phaser.Scene,
-    private readonly ground: Ground,
+    private readonly laid: LaidGround,
     private readonly pieces: readonly Phaser.GameObjects.Image[],
     private readonly skies: TrailSkies,
     private readonly stretches: readonly TrailStretch[],
@@ -54,7 +55,7 @@ export class TrailGround implements GroundWeather {
   /** The patches in view: u grows to the lower right, so from the view's top left corner's to its bottom right one's. */
   private lookAtView(): void {
     const { x, y, width, height } = viewOf(this.scene.cameras.main)
-    const lastPatch = Math.ceil(this.ground.width / TRAIL_SKY.patchTiles) - 1
+    const lastPatch = Math.ceil(this.laid.ground.width / TRAIL_SKY.patchTiles) - 1
     const patchOf = (worldX: number, worldY: number) => {
       const u = worldToTile(worldX, worldY, this.corner).x
       return Math.max(0, Math.min(lastPatch, Math.floor(u / TRAIL_SKY.patchTiles)))
@@ -68,10 +69,10 @@ export class TrailGround implements GroundWeather {
     const patch = this.patches.get(n)
     if (patch?.told === told) return patch
     const u0 = n * TRAIL_SKY.patchTiles
-    const u1 = Math.min(this.ground.width, u0 + TRAIL_SKY.patchTiles)
+    const u1 = Math.min(this.laid.ground.width, u0 + TRAIL_SKY.patchTiles)
     const part = { u0, u1, puddles: TRAIL_SKY.puddlesPerPatch }
     const next = {
-      ground: patch?.ground ?? new WeatherGround(this.scene, this.ground, this.pieces, part),
+      ground: patch?.ground ?? new WeatherGround(this.scene, this.laid, this.pieces, part),
       sky: skyAlong(this.stretches, this.skies.of, (u0 + u1) / 2),
       told,
     }

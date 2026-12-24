@@ -311,7 +311,7 @@ export class VillageScene extends Phaser.Scene {
   private build(ground: Ground, arrival: Arrival): void {
     const room = this.room!
     const road = this.map.doors.find((door) => door.targetMap === MAP_ID.trail)
-    new GroundLayer(
+    const groundLayer = new GroundLayer(
       this,
       VILLAGE_MAP_KEY,
       ground,
@@ -347,7 +347,7 @@ export class VillageScene extends Phaser.Scene {
       lighting: this.lighting,
       grass: this.grass,
       ambient: this.ambient,
-      ground,
+      ground: groundLayer,
     })
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.remote = new RemoteFarmers(this, room)

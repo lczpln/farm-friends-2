@@ -234,7 +234,7 @@ export class ForestScene extends Phaser.Scene {
       sky: this.sky!,
       pieces: pieceImages,
       lighting: this.lighting,
-      ground,
+      ground: groundLayer,
     })
     this.water = PaintedWater.over(this, groundLayer, this.lighting)
     this.player = new Player(

@@ -21,6 +21,9 @@ import type { GroundBanksData } from './groundBankCells'
 import { closeTileSeams, drawSharp } from './groundSeams'
 import { wetSweepOf } from './weatherLook'
 
+/** A map's ground as it is drawn: the model, and which of its cells show (GroundLayer). */
+export type LaidGround = Pick<GroundLayer, 'ground' | 'isLaid'>
+
 /** Cells around a changed cell whose borders change with it (its corners are theirs too). */
 const NEIGHBOURHOOD = 1
 
@@ -127,6 +130,11 @@ export class GroundLayer {
         }
       })
     })
+  }
+
+  /** Whether the ground shows at a cell: not past the map, nor beside a road's mouth, where the edge row was taken away. */
+  isLaid(u: number, v: number): boolean {
+    return this.ground.contains(u, v) && this.layer.getTileAt(u, v) !== null
   }
 
   /** Stops drawing cells that something opaque always lies over, as the painted water does over its own. */

@@ -1,5 +1,6 @@
+import { tileToWorld, vec2 } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { readView, worldAt, wrapShare } from './rainField'
+import { readView, ringOnGround, worldAt, wrapShare } from './rainField'
 
 const SIZE = 400
 /** A drop standing still in the world, after the view's middle went from 0 to `middle`. */
@@ -29,5 +30,16 @@ describe('rain field', () => {
       { scrollX: 100, scrollY: 50, width: 360, height: 640, zoom: 0.5 },
     )
     expect(view).toEqual({ x: 280, y: 370, width: 720, height: 1280 })
+  })
+
+  it('keeps a splash whole on the ground, off a row taken away beside a road (critic 2026-12-24)', () => {
+    const isLaid = (u: number, v: number) => u >= 1 && u < 5 && v >= 0 && v < 5
+    const fitsAt = (u: number, v: number) => {
+      const { x, y } = tileToWorld(u, v, vec2())
+      return ringOnGround(x, y, 14, 6, isLaid)
+    }
+    expect(fitsAt(2.5, 2.5)).toBe(true)
+    expect(fitsAt(1.1, 2.5)).toBe(false)
+    expect(fitsAt(0.5, 2.5)).toBe(false)
   })
 })

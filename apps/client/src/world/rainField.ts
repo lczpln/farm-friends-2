@@ -1,3 +1,5 @@
+import { vec2, worldToTile } from '@ff2/shared'
+
 /**
  * Where the rain is (#304): every drop keeps its place as a share (0..1) of a box a little larger than the view, and
  * wraps round it. So the rain is as full after any drag, jump or zoom as before it: a drop the view leaves behind on one
@@ -29,3 +31,20 @@ export const wrapShare = (share: number): number => share - Math.floor(share)
 
 /** A box share as a world coordinate: the box is `size` wide around `middle`. */
 export const worldAt = (share: number, middle: number, size: number): number => middle + (share - 0.5) * size
+
+const ringPoint = vec2()
+
+/** Whether a flat ring on the ground round (x, y), in world px, lies on laid cells to its very rim. */
+export function ringOnGround(
+  x: number,
+  y: number,
+  halfWidth: number,
+  halfHeight: number,
+  isLaid: (u: number, v: number) => boolean,
+): boolean {
+  const laidAt = (px: number, py: number) => {
+    const { x: u, y: v } = worldToTile(px, py, ringPoint)
+    return isLaid(Math.floor(u), Math.floor(v))
+  }
+  return laidAt(x - halfWidth, y) && laidAt(x + halfWidth, y) && laidAt(x, y - halfHeight) && laidAt(x, y + halfHeight)
+}
