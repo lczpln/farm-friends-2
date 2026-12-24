@@ -1,25 +1,32 @@
 import {
   FARM_MSG,
   MAP_ID,
-  TRAIL_MAP,
+  DEFAULT_SPAWN,
+  TRAIL_MSG,
   TRAVEL_MSG,
   type CollisionGrid,
   type CorrectMessage,
   type GameMap,
   type PlayerDoc,
   type TimeReply,
+  type TrailGateMessage,
   checkTravel,
   farmOfGateDoor,
-  type TrailGate,
+  freeLotOf,
+  gateSpawnOf,
+  PLAYER_GROUP_MAX,
   type Vec2,
   BLOCK_ORDER,
 } from '@ff2/shared'
 import type { FarmerState } from './FarmRoomState'
+import type { NewTrailGate, OwnedTrailFarm } from '../social/TrailService'
+import { openRoomVoice } from '../voice/roomVoice'
+import { STEP_OFF_REACH_TILES } from './constants'
 import { MapRoom, type MapRoomDeps, type Place, type SeatClient } from './MapRoom'
 import { SKY_CHECK_MS, TrailSkyFeed, type SkySource } from './skyFeed'
 import { answerTravel } from './travel'
 import type { TrailMapBuilder } from './trailMaps'
-import { applyMove, isRecord } from './walking'
+import { applyMove, isRecord, nearestFreeSpot } from './walking'
 import type { WorldMaps } from './worldMaps'
 import { TrailGateAccess } from './TrailGateAccess'
 import { TrailRoomState } from './TrailRoomState'
@@ -32,32 +39,38 @@ export interface TrailRoomDeps extends MapRoomDeps {
   weather?: SkySource
 }
 
-/** What the room is created for: the gates of the one player who walks it (the seat route read them). */
+/** What the room is created for: every farm there was when it opened. */
 export interface TrailRoomOptions {
-  gates: TrailGate[]
+  farms: OwnedTrailFarm[]
 }
 
-/** Only the player the trail was built for walks it. */
-const TRAIL_PLAYERS = 1
-
 /**
- * One player's trail (#337, part 3): the corridor built from their gates when the seat was handed out. The server
- * decides, as on every map: it checks every step against the trail's map and every gate against where the farmer
- * stands. Their own gate leads home, the village road into Vila do Sino, a friend's gate to a visit of that farm.
+ * The trail everyone walks (#337, #671): the corridor with the gate of every farm there was when it opened. A farm made
+ * since has its gate raised on a lot reserved in its biome (Lucas 2026-12-23), so no gate moves while anyone is on it. The server decides, as on every map: it checks every step against the trail's map and every
+ * gate against where the farmer stands. One's own gate leads home, a friend's to a visit of that farm, anyone else's
+ * stays shut, and the village road leads into Vila do Sino.
  */
 export abstract class TrailRoom extends MapRoom<TrailRoomState> {
   protected abstract override readonly deps: TrailRoomDeps
-  override maxClients = TRAIL_PLAYERS
+  override maxClients = PLAYER_GROUP_MAX
   override state = new TrailRoomState()
+  farms: readonly OwnedTrailFarm[] = []
+  openedAt = 0
+  /** Gates raised since the trail opened. */
+  private readonly raised: TrailGateMessage[] = []
   private map!: GameMap
   private access!: TrailGateAccess
-  private checkingGate = false
+  /** Seats whose friendship is being looked up at a gate: a second tap waits for it. */
+  private readonly checkingGate = new Set<string>()
   /** The sky over every biome stretch (the trail always has one per biome). */
   private skies!: TrailSkyFeed
 
   override onCreate(options: TrailRoomOptions): void {
-    this.map = this.deps.buildTrailMap(options.gates)
-    this.access = new TrailGateAccess(this.deps.store, this.deps.friends, options.gates)
+    this.farms = options.farms
+    this.openedAt = this.clock.currentTime
+    this.map = this.deps.buildTrailMap(this.farms)
+    this.access = new TrailGateAccess(this.deps.store, this.deps.friends, this.farms)
+    this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
@@ -65,33 +78,91 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
     this.clock.setInterval(() => this.skies.tick((type, message) => this.broadcast(type, message)), SKY_CHECK_MS)
   }
 
-  /** Every walker is on their own trail. */
-  protected override ownedBy(): boolean {
-    return true
+  /** Raises a new farm's gate before everyone here; nothing when its biome has no lot left (the next trail has it). */
+  raiseGate({ farm, gate }: NewTrailGate): void {
+    if (this.hasGateOf(farm.ownerId)) return
+    const lot = freeLotOf(this.farms, farm.biome)
+    if (lot === null) return
+    this.farms = [...this.farms, { ...farm, lot }]
+    this.map = this.deps.buildTrailMap(this.farms)
+    this.access.add(farm)
+    const message: TrailGateMessage = { gate: { ...gate, lot } }
+    this.raised.push(message)
+    this.broadcast(TRAIL_MSG.gate, message)
+    // The new mailbox may stand where somebody was: they step off, and their own screen must hear it.
+    const stoodAt = new Map([...this.state.farmers].map(([seat, { x, y }]) => [seat, { x, y }]))
+    this.stepOff()
+    for (const client of this.clients as Iterable<SeatClient>) {
+      const [was, now] = [stoodAt.get(client.sessionId), this.state.farmers.get(client.sessionId)]
+      if (!was || !now || (was.x === now.x && was.y === now.y)) continue
+      client.send(FARM_MSG.correct, { x: now.x, y: now.y } satisfies CorrectMessage)
+    }
+  }
+
+  /** Whether this player's farm has its gate on this trail (one made once its lots were gone has none). */
+  hasGateOf(playerId: string): boolean {
+    return this.farms.some(({ ownerId }) => ownerId === playerId)
+  }
+
+  hasFarmerOf(playerId: string): boolean {
+    return [...this.state.farmers.values()].some((farmer) => farmer.playerId === playerId)
   }
 
   /**
-   * Where a door put them (the spawn it named, #337), else where the doc left them on the trail (gates come and go as
-   * friends do, so that ground may be taken now). Seating them keeps the spot without the spawn: once back on the
-   * trail a previous gate must not grant another visit from farther down the road.
+   * Where a door put them (the spawn it named, #337), else where they stood among the gates, else in front of their own
+   * gate. Seating them keeps the spot without the spawn: once back on the trail a previous gate must not grant another
+   * visit from farther down the road.
    */
-  protected override arrivalOf({ location: { mapId, x, y, spawn } }: PlayerDoc): Place {
-    const at = mapId !== MAP_ID.trail ? undefined : spawn === undefined ? { x, y } : this.map.spawns.get(spawn)
-    return { area: MAP_ID.trail, ...(at ?? this.entranceOf()) }
+  protected override arrivalOf({ location, farm }: PlayerDoc): Place {
+    const at =
+      location.mapId !== MAP_ID.trail
+        ? undefined
+        : location.spawn === undefined
+          ? this.standingPlace(location)
+          : this.map.spawns.get(location.spawn)
+    return { area: MAP_ID.trail, ...(at ?? this.map.spawns.get(gateSpawnOf(farm.name)) ?? this.entranceOf()) }
+  }
+
+  /** The kept place on this trail, whose gates may stand farther along by now; none when it is nowhere near a path. */
+  private standingPlace({ x, y, byGate }: PlayerDoc['location']): Vec2 | undefined {
+    const gate = byGate && this.map.spawns.get(gateSpawnOf(byGate.farm))
+    const at = { x: gate ? gate.x + byGate.du : x, y }
+    return nearestFreeSpot(this.map.collision, at, STEP_OFF_REACH_TILES) && at
+  }
+
+  protected override savePlace(doc: PlayerDoc, place: Place): boolean {
+    if (!super.savePlace(doc, place)) return false
+    let nearest = Infinity
+    for (const { farm } of this.farms) {
+      const du = place.x - this.map.spawns.get(gateSpawnOf(farm))!.x
+      if (Math.abs(du) >= Math.abs(nearest)) continue
+      nearest = du
+      doc.location.byGate = { farm, du }
+    }
+    return true
   }
 
   protected override collisionOf(): CollisionGrid {
     return this.map.collision
   }
 
-  /** In front of the player's own gate. */
+  /** Where the village road meets the corridor. */
   protected override entranceOf(): Vec2 {
-    return this.map.spawns.get(TRAIL_MAP.fromFarmSpawn)!
+    return this.map.spawns.get(DEFAULT_SPAWN)!
   }
 
   protected override seated(client: SeatClient, doc: PlayerDoc, before: FarmerState | undefined): void {
     super.seated(client, doc, before)
     this.skies.join(client)
+    this.tellRaised(client)
+  }
+
+  protected override resumed(client: SeatClient): void {
+    this.tellRaised(client)
+  }
+
+  private tellRaised(client: SeatClient): void {
+    for (const message of this.raised) client.send(TRAIL_MSG.gate, message)
   }
 
   private onMove(client: SeatClient, message: unknown): void {
@@ -108,17 +179,17 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
     const farm = farmOfGateDoor(message.door)
     let allowed = false
     // No database work on a distant tap. answerTravel checks position again after the lookup.
-    if (farm !== null) {
+    if (farm !== null && farm !== this.deps.store.getPlayer(session.auth.playerId)?.farm.name) {
       if (typeof checkTravel(this.map, message.door, farmer, this.deps.maps.spawnOf) === 'string') {
         client.send(TRAVEL_MSG.traveled, { door: message.door, mapId: null })
         return
       }
-      if (this.checkingGate) return
-      this.checkingGate = true
+      if (this.checkingGate.has(client.sessionId)) return
+      this.checkingGate.add(client.sessionId)
       try {
         allowed = await this.access.canVisit(session.auth.playerId, farm)
       } finally {
-        this.checkingGate = false
+        this.checkingGate.delete(client.sessionId)
       }
       if (!this.clients.includes(client) || session.traveled || session.replaced) return
     }

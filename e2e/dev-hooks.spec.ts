@@ -7,10 +7,12 @@ import {
   CARPENTRY_LINES,
   DEV_CLOCK_PATH,
   GARDEN_STEPS,
+  gateDoorOf,
   isNightHour,
   loadTiledMap,
   npcSpawn,
   REPAIRS,
+  villageStretchBiome,
   VILLAGE_NPC_IDS,
   VILLAGE_NPCS,
   type TiledMap,
@@ -26,7 +28,6 @@ import {
   goThroughGate,
   sceneIs,
   trailDoor,
-  TRAIL_HOME_DOOR,
   openGame,
   openVillage,
   plantByDrag,
@@ -355,7 +356,8 @@ test('dev: Ana takes an isca boa order at night, charges once and mails it for c
 }) => {
   test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
   const tag = unique()
-  const owner = await newFarmer(`Pesca${tag}`, `Sitio Anzol ${tag}`)
+  // On the village's stretch, so the walk home from the village road crosses no other biome's gates.
+  const owner = await newFarmer(`Pesca${tag}`, `Sitio Anzol ${tag}`, villageStretchBiome())
   try {
     const night = offsetToBrazilHour(NIGHT_HOUR)
     expect(await setClockOffset(owner, night)).toBe(200)
@@ -378,7 +380,7 @@ test('dev: Ana takes an isca boa order at night, charges once and mails it for c
     await sceneIs(owner, 'trail')
     await owner.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
     expect(await setClockOffset(owner, night + 3 * HOUR_MS)).toBe(200)
-    const home = await trailDoor(owner, TRAIL_HOME_DOOR)
+    const home = await trailDoor(owner, gateDoorOf(`Sitio Anzol ${tag}`))
     await goThroughGate(owner, home.near, home.door)
     await sceneIs(owner, 'farm')
     await owner.waitForFunction(() => window.__ff2?.ready === true)

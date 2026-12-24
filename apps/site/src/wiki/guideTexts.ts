@@ -259,8 +259,8 @@ export const PLACES = {
     where: 'A porteira da sua fazenda dá na Trilha, o caminho que liga as fazendas à Vila do Sino.',
     gates:
       'As porteiras têm uma placa com o nome da fazenda e do dono. A do amigo que está jogando mostra uma luz verde.',
-    neighbours: (max: number, below: number): string =>
-      `Enquanto você tiver menos de ${below} amigos, aparecem até ${max} vizinhos para conhecer. Toque na porteira deles e escolha Adicionar.`,
+    neighbours:
+      'Todas as fazendas do jogo têm porteira ali, e você encontra quem estiver passando. Para fazer amizade com um vizinho, toque na porteira dele e escolha Adicionar.',
     biomes: 'O caminho passa por regiões diferentes. Uma placa mostra o nome de cada uma e o tempo que faz ali.',
     home: 'Perdeu a sua porteira? Toque na casinha na beirada da tela e a câmera mostra onde ela está.',
   },

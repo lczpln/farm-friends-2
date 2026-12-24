@@ -1,14 +1,11 @@
 import {
-  settleDaySuggestions,
   TRAIL_GATE_KIND,
   trailBiomeOf,
   trailReplyOf,
-  type EpochMs,
   type PlayerDoc,
   type PlayerId,
   type TrailFarm,
   type TrailGate,
-  type TrailGateKind,
   type TrailReply,
 } from '@ff2/shared'
 import { inArray } from 'drizzle-orm'
@@ -21,65 +18,55 @@ export interface TrailServiceDeps {
   db: Database
   store: GameStore
   friends: FriendService
-  now: () => EpochMs
   /** Whether a player is playing now (`PlayerNotices.isConnected`): a friend's gate shows it. */
   isOnline: (playerId: PlayerId) => boolean
 }
 
+/** A farm on the trail and whose it is; the owner's id never leaves the server. */
+export interface OwnedTrailFarm extends TrailFarm {
+  ownerId: PlayerId
+}
+
+export interface NewTrailGate {
+  farm: OwnedTrailFarm
+  gate: TrailGate
+}
+
 /**
- * The gates on a player's trail (#337, part 2): their own farm, their friends' and the day's suggested neighbours, north
- * to south. The server alone picks the suggestions (from every farm it holds) and keeps them in the player's doc for
- * the day. Nobody can block a player or close their farm to visits yet, so every farm counts as open.
+ * The gates on the trail (#671): every farm the server holds, in trail order, and what each one is to the player
+ * looking: their own, a friend's or another neighbour's. Nobody can block a player or close their farm to visits
+ * yet, so every farm counts as open.
  */
 export class TrailService {
   constructor(private readonly deps: TrailServiceDeps) {}
 
-  /** The player's trail; null when they have no farm yet. */
-  async trailOf(playerId: PlayerId): Promise<TrailReply | null> {
-    const { store, friends, now } = this.deps
-    const own = store.getPlayer(playerId)
-    if (!own) return null
-    const friendIds = await friends.friendIdsOf(playerId)
-    const before = own.trail.ids.join()
-    const beforeDay = own.trail.day
-    const suggested = settleDaySuggestions(
-      own.trail,
-      { id: own.id, world: own.farm.world },
-      friendIds,
-      this.candidates(),
-      now(),
-    )
-    if (own.trail.ids.join() !== before || own.trail.day !== beforeDay) store.markPlayerDirty(playerId)
+  /** Every farm there is now, in no order: what a trail opened now is built from. */
+  farms(): OwnedTrailFarm[] {
+    return Array.from(this.deps.store.allPlayers(), farmOf)
+  }
 
-    const shown: { doc: PlayerDoc; kind: TrailGateKind }[] = [{ doc: own, kind: TRAIL_GATE_KIND.own }]
-    for (const id of friendIds) this.add(shown, id, TRAIL_GATE_KIND.friend)
-    for (const id of suggested) this.add(shown, id, TRAIL_GATE_KIND.suggested)
-    const names = await this.characterNames(shown.map(({ doc }) => doc.id))
+  /** A farm just made, with the gate every walker sees raised: a neighbour's, its owner has no friends yet. */
+  async newGateOf(doc: PlayerDoc): Promise<NewTrailGate> {
+    const farm = farmOf(doc)
+    const { ownerId, ...place } = farm
+    const owner = (await this.characterNames([ownerId])).get(ownerId) ?? ''
+    return { farm, gate: { ...place, kind: TRAIL_GATE_KIND.neighbour, owner, online: false } }
+  }
+
+  /** The gates of these farms (a trail opened earlier keeps its own) as this player sees them; null without a farm. */
+  async trailOf(playerId: PlayerId, farms: readonly OwnedTrailFarm[] = this.farms()): Promise<TrailReply | null> {
+    if (!this.deps.store.getPlayer(playerId)) return null
+    const friendIds = await this.deps.friends.friendIdsOf(playerId)
+    const names = await this.characterNames(farms.map(({ ownerId }) => ownerId))
     return trailReplyOf(
-      shown.map(({ doc, kind }) =>
-        gateOf(doc, kind, names.get(doc.id) ?? '', kind === TRAIL_GATE_KIND.friend && this.deps.isOnline(doc.id)),
-      ),
+      farms.map(({ ownerId, ...farm }): TrailGate => {
+        const gate = { ...farm, owner: names.get(ownerId) ?? '', online: false }
+        if (ownerId === playerId) return { ...gate, kind: TRAIL_GATE_KIND.own }
+        if (!friendIds.has(ownerId)) return { ...gate, kind: TRAIL_GATE_KIND.neighbour }
+        const look = this.deps.store.getPlayer(ownerId)?.look
+        return { ...gate, kind: TRAIL_GATE_KIND.friend, online: this.deps.isOnline(ownerId), look }
+      }),
     )
-  }
-
-  private add(shown: { doc: PlayerDoc; kind: TrailGateKind }[], id: PlayerId, kind: TrailGateKind): void {
-    const doc = this.deps.store.getPlayer(id)
-    if (doc) shown.push({ doc, kind })
-  }
-
-  /** Every farm the server holds, as the suggestion rules read it. */
-  private candidates(): TrailFarm[] {
-    const farms: TrailFarm[] = []
-    for (const doc of this.deps.store.allPlayers()) {
-      farms.push({
-        id: doc.id,
-        world: doc.farm.world,
-        lastPlayedAt: doc.progress.seenAt ?? doc.createdAt,
-        acceptsVisits: true,
-        blocked: false,
-      })
-    }
-    return farms
   }
 
   private async characterNames(ids: readonly PlayerId[]): Promise<Map<PlayerId, string>> {
@@ -91,9 +78,7 @@ export class TrailService {
   }
 }
 
-/** A farm's gate: its biome always read from its point, the doc's own only for a point outside every block. */
-function gateOf(doc: PlayerDoc, kind: TrailGateKind, owner: string, online: boolean): TrailGate {
-  const { name, world, biome } = doc.farm
-  const gate = { kind, owner, farm: name, biome: trailBiomeOf({ world }) ?? biome, world: { ...world }, online }
-  return kind === TRAIL_GATE_KIND.friend ? { ...gate, look: doc.look } : gate
+/** A doc's farm on the trail: its biome always read from its point, the doc's own only for a point outside every block. */
+function farmOf({ id, createdAt, farm: { name, world, biome } }: PlayerDoc): OwnedTrailFarm {
+  return { ownerId: id, farm: name, biome: trailBiomeOf({ world }) ?? biome, createdAt }
 }

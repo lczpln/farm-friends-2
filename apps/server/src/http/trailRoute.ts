@@ -8,7 +8,7 @@ import { registerWithSession } from './sessionScope'
 /** No farm yet: no trail. */
 export const TRAIL_ERROR = { noFarm: 'sem-fazenda' } as const
 
-/** The gates on the player's trail (#337): own farm, friends and the day's suggested neighbours. Needs a session. */
+/** Every gate on the trail as the player sees it now (#337, #671). Needs a session. */
 export function registerTrailRoute(app: FastifyInstance, auth: Auth, trail: TrailService): void {
   registerWithSession(app, auth, (scope) => {
     scope.get(TRAIL_ROUTE, async (request, reply) => {

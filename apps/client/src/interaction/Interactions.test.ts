@@ -4,6 +4,7 @@ import type Phaser from 'phaser'
 import {
   ATELIER_TILESET_DIR,
   buildTrailMap,
+  gateDoorOf,
   doorCentre,
   GroundTileset,
   MOVABLE_FRAMES,
@@ -11,7 +12,6 @@ import {
   CollisionGrid,
   loadTiledMap,
   TRAIL_GATE_KIND,
-  TRAIL_MAP,
   TRAIL_PIECE,
   vec2,
   type GameMap,
@@ -175,7 +175,7 @@ describe('Scenery copies of functional props (#650, #640)', () => {
         farm: 'own-farm',
         owner: 'Ana',
         biome: 'campo',
-        world: { x: 0, y: 0 },
+        createdAt: 0,
         online: false,
       },
       {
@@ -183,15 +183,15 @@ describe('Scenery copies of functional props (#650, #640)', () => {
         farm: 'friend-farm',
         owner: 'Bia',
         biome: 'serra',
-        world: { x: 1, y: 1 },
+        createdAt: 1,
         online: false,
       },
       {
-        kind: TRAIL_GATE_KIND.suggested,
+        kind: TRAIL_GATE_KIND.neighbour,
         farm: 'other-farm',
         owner: 'Caio',
         biome: 'mata',
-        world: { x: 2, y: 2 },
+        createdAt: 2,
         online: false,
       },
     ]
@@ -216,7 +216,7 @@ describe('Scenery copies of functional props (#650, #640)', () => {
       expect(near?.target).not.toBe('piece:caixa-correio')
     }
 
-    const homeDoor = map.doors.find((door) => door.name === TRAIL_MAP.homeDoor)!
+    const homeDoor = map.doors.find((door) => door.name === gateDoorOf('own-farm'))!
     const homeCentre = doorCentre(homeDoor)
     expect(interactions.at(homeCentre, [])?.actions).toContain(ACTION.travel)
     expect(interactions.at(vec2(homeCentre.x, homeCentre.y + 2), [])?.target).toBe(GROUND_TARGET)

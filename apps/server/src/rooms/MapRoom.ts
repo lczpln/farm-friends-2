@@ -76,7 +76,7 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
   client: SeatClient
 }> {
   protected abstract readonly deps: MapRoomDeps
-  /** Proximity voice (#660), opened in `onCreate` by the rooms where players meet; none on one's own trail. */
+  /** Proximity voice (#660), opened in `onCreate` by the rooms where players meet. */
   protected voice: VoicePairs | undefined
   override maxMessagesPerSecond = MAX_MESSAGES_PER_SECOND
   override seatReservationTimeout = SEAT_RESERVATION_SECONDS
@@ -90,7 +90,7 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
   /** Free ground at the way in, for a place that no longer has any near it. */
   protected abstract entranceOf(area: string): Vec2
 
-  /** Whether the map is this player's own (their farm, their trail). */
+  /** Whether the map is this player's own (their farm). */
   protected ownedBy(_playerId: PlayerId): boolean {
     return false
   }

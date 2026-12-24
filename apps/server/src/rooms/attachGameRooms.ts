@@ -10,7 +10,6 @@ import {
   TRAIL_ROOM_NAME,
   VILLAGE_ROOM_NAME,
   type PlayerId,
-  type TrailGate,
 } from '@ff2/shared'
 import { MAX_MESSAGE_BYTES } from './constants'
 import { farmRoomWith, type FarmRoomDeps, type FarmRoomOptions } from './FarmRoom'
@@ -18,13 +17,19 @@ import { forestRoomWith } from './ForestRoom'
 import type { SeatAuth } from './MapRoom'
 import { mineRoomWith, type MineRoomOptions } from './MineRoom'
 import { riverRoomWith } from './RiverRoom'
+import type { NewTrailGate, OwnedTrailFarm } from '../social/TrailService'
 import type { TrailMapBuilder } from './trailMaps'
-import { trailRoomWith, type TrailRoomOptions } from './TrailRoom'
+import { trailRoomWith, type TrailRoom, type TrailRoomOptions } from './TrailRoom'
 import { villageRoomWith } from './VillageRoom'
 
 /** A seat in a room, handed to the client to connect with (Colyseus' seat reservation). */
 export type SeatReservation = Awaited<ReturnType<typeof matchMaker.reserveSeatFor>>
 type RoomListing = Awaited<ReturnType<typeof matchMaker.createRoom>>
+
+interface OpenTrail {
+  listing: RoomListing
+  room: TrailRoom
+}
 
 export interface GameRooms {
   /** Reserves a seat for a player in a farm's room, creating the room when nobody is there yet. */
@@ -36,8 +41,16 @@ export interface GameRooms {
   seatOnRiver: (auth: SeatAuth) => Promise<SeatReservation>
   /** Reserves a seat on a floor of the mine (a copy with room, a new one when all are full). */
   seatInMine: (auth: SeatAuth, floor: number) => Promise<SeatReservation>
-  /** Opens the player's trail built from these gates and reserves its one seat (a new room every time, #337). */
-  seatOnTrail: (auth: SeatAuth, gates: TrailGate[]) => Promise<SeatReservation>
+  /**
+   * Reserves a seat on the trail everyone walks (#671), with the farms its map has. A player whose farm found no
+   * free lot on any open trail opens the next one, built from every farm there is by then.
+   */
+  seatOnTrail: (
+    auth: SeatAuth,
+    allFarms: () => OwnedTrailFarm[],
+  ) => Promise<{ seat: SeatReservation; farms: readonly OwnedTrailFarm[] }>
+  /** Raises a new farm's gate on every open trail with a lot for it. */
+  raiseGate: (gate: NewTrailGate) => Promise<void>
   /** Closes every room and connection (the store is flushed by the caller afterwards). */
   close: () => Promise<void>
 }
@@ -65,15 +78,28 @@ export async function attachGameRooms(
 
   // Players arriving together where no room is open must land in one room: creation is shared per key.
   const creating = new Map<string, Promise<RoomListing>>()
-  const openOrCreate = async (name: string, key: string, options: object): Promise<RoomListing> => {
-    const open = await matchMaker.findOneRoomAvailable(name, options)
-    if (open) return open
+  const createOnce = (name: string, key: string, options: () => object): Promise<RoomListing> => {
     let pending = creating.get(key)
     if (!pending) {
-      pending = matchMaker.createRoom(name, options).finally(() => creating.delete(key))
+      pending = matchMaker.createRoom(name, options()).finally(() => creating.delete(key))
       creating.set(key, pending)
     }
     return pending
+  }
+  const openOrCreate = async (name: string, key: string, options: object): Promise<RoomListing> =>
+    (await matchMaker.findOneRoomAvailable(name, options)) ?? createOnce(name, key, () => options)
+
+  const openTrails = async (which: { locked?: boolean } = {}): Promise<OpenTrail[]> =>
+    (await matchMaker.query({ name: TRAIL_ROOM_NAME, ...which }))
+      .map((listing) => ({ listing, room: matchMaker.getLocalRoomById(listing.roomId) as TrailRoom | undefined }))
+      .filter((trail): trail is OpenTrail => trail.room !== undefined)
+
+  /** The open trail for a player: where their farmer still stands, else the newest one that has their gate. */
+  const openTrailOf = async (playerId: PlayerId): Promise<OpenTrail | undefined> => {
+    const trails = (await openTrails({ locked: false }))
+      .filter(({ room }) => room.hasGateOf(playerId))
+      .sort((one, other) => other.room.openedAt - one.room.openedAt)
+    return trails.find(({ room }) => room.hasFarmerOf(playerId)) ?? trails[0]
   }
 
   return {
@@ -91,9 +117,18 @@ export async function attachGameRooms(
       const options: MineRoomOptions = { floor }
       return matchMaker.reserveSeatFor(await openOrCreate(MINE_ROOM_NAME, `mine:${floor}`, options), {}, auth)
     },
-    seatOnTrail: async (auth, gates) => {
-      const options: TrailRoomOptions = { gates }
-      return matchMaker.reserveSeatFor(await matchMaker.createRoom(TRAIL_ROOM_NAME, options), {}, auth)
+    seatOnTrail: async (auth, allFarms) => {
+      let trail = await openTrailOf(auth.playerId)
+      while (!trail) {
+        const options = (): TrailRoomOptions => ({ farms: allFarms() })
+        await createOnce(TRAIL_ROOM_NAME, TRAIL_ROOM_NAME, options)
+        // The one being opened may have been started by someone else, before this player's farm existed.
+        trail = await openTrailOf(auth.playerId)
+      }
+      return { seat: await matchMaker.reserveSeatFor(trail.listing, {}, auth), farms: trail.room.farms }
+    },
+    raiseGate: async (gate) => {
+      for (const { room } of await openTrails()) room.raiseGate(gate)
     },
     close: async () => {
       await matchMaker.gracefullyShutdown()

@@ -1,4 +1,4 @@
-import { villageStretchBiome } from '@ff2/shared'
+import { gateDoorOf, villageStretchBiome } from '@ff2/shared'
 import { expect, type Page } from '@playwright/test'
 import {
   BY_THE_MAILBOX,
@@ -13,7 +13,6 @@ import {
   sceneIs,
   startingAt,
   trailDoor,
-  TRAIL_HOME_DOOR,
   TRAIL_VILLAGE_DOOR,
   walkTo,
 } from './game'
@@ -44,6 +43,8 @@ test('online: the farm gate leads out to the trail, its road to one shared villa
   // Stay on the village's stretch so both trips use real gates without crossing random extra biomes.
   const lu = await signUp(page, `Lu${tag}`, `Sitio Lu ${tag}`, villageStretchBiome())
   await lu.setViewportSize(TRAVELLER_VIEWPORT)
+  // Bia's farm is there before the trail opens, so her gate stands on the same one; her game starts later.
+  const bia = await newFarmer(`Bia${tag}`, `Sitio Bia ${tag}`)
   const luErrors = await openGame(lu, startingAt(FARM_GATE.near[0], FARM_GATE.near[1]))
 
   const hensBefore = await lu.evaluate(() => window.__ff2entry!.hensShown())
@@ -71,7 +72,6 @@ test('online: the farm gate leads out to the trail, its road to one shared villa
   expect(await lu.evaluate(() => window.__ff2world!.bubbleActions())).toEqual(['walk'])
 
   // Only run a second live game while checking multiplayer presence.
-  const bia = await newFarmer(`Bia${tag}`, `Sitio Bia ${tag}`)
   await bia.setViewportSize(OBSERVER_VIEWPORT)
   const biaErrors = await openVillage(bia)
 
@@ -97,9 +97,18 @@ test('online: the farm gate leads out to the trail, its road to one shared villa
   await sceneIs(lu, 'trail')
   await expectArrival(lu, 'Trilha', 'trail')
   await sees(bia, `Lu${tag}`, false)
+  // Bia, who is no friend of Lu's, comes out after them: everyone walks the same trail and sees each other (#671).
+  await goThroughGate(bia, VILLAGE_GATE.near, VILLAGE_GATE.door)
+  await sceneIs(bia, 'trail')
+  await bia.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
+  await together()
+  // A farm made meanwhile gets its gate raised before them, on a lot kept for it.
+  const newGate = gateDoorOf(`Sitio Novo ${tag}`)
+  await newFarmer(`Novo${tag}`, `Sitio Novo ${tag}`)
+  await lu.waitForFunction((door) => window.__ff2world!.trailDoors().some(({ name }) => name === door), newGate)
   await bia.close()
   await lu.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
-  const homeGate = await trailDoor(lu, TRAIL_HOME_DOOR)
+  const homeGate = await trailDoor(lu, gateDoorOf(`Sitio Lu ${tag}`))
   await goThroughGate(lu, homeGate.near, homeGate.door)
   await sceneIs(lu, 'farm')
   await expectArrival(lu, `Sitio Lu ${tag}`, villageStretchBiome())

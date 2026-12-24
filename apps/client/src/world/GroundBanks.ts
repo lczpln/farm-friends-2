@@ -47,6 +47,11 @@ export class GroundBanks {
     }
   }
 
+  /** Every bank's image (a long map keeps only those near the view). */
+  get all(): Phaser.GameObjects.Image[] {
+    return [...this.images.values()]
+  }
+
   /** Shows a changed cell's banks with its terrain now (cells off the front edges have none). */
   refresh(u: number, v: number): void {
     for (const cell of this.cells) {
