@@ -15,8 +15,11 @@ import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { HARVEST_POP } from '../constants/effects'
 import { CROP_FRAME_SEPARATOR } from '../constants/farm'
 import { RIME_CHANGE } from '../constants/weather'
-import { cropRime } from './cropRime'
+import { prefersReducedMotion } from '../ui/kit/feel'
 import { depthOfFoot } from '../world/depth'
+import { leaningOf, leanWith, type Leaning } from '../world/leaningImage'
+import { cropRime } from './cropRime'
+import { blowOnCrops, cropLean, type CropWind } from './cropWind'
 import { ThirstSigns } from './ThirstSigns'
 
 const CELL_CENTRE = 0.5
@@ -28,6 +31,9 @@ const CELL_CENTRE = 0.5
 export class CropLayer {
   private readonly images = new Map<string, Phaser.GameObjects.Image>()
   private readonly ice = new Map<string, Phaser.GameObjects.Image>()
+  private readonly wind: CropWind = { strength: 0, waves: 0 }
+  private readonly leaning = new Map<Phaser.GameObjects.Image, Leaning>()
+  private readonly still = prefersReducedMotion()
   private frost = 0
   private readonly seen = new Set<string>()
   private readonly foot = vec2()
@@ -48,6 +54,19 @@ export class CropLayer {
   /** Each frame: thirst drops step away from the farmer's foot (world px). */
   update(now: number, farmerX: number, farmerY: number): void {
     this.thirst.update(now, farmerX, farmerY)
+  }
+
+  /** Each frame: the crops lean in a wind of `kmh` (negative: blowing to the left of the screen). */
+  sway(deltaMs: number, kmh: number): void {
+    blowOnCrops(this.wind, deltaMs, kmh)
+    for (const [image, leaning] of this.leaning) {
+      if (image.visible) leaning.lean = cropLean(this.wind, image.x, image.y)
+    }
+  }
+
+  /** Every crop standing now. */
+  standing(): Phaser.GameObjects.Image[] {
+    return [...this.images.values()].filter((image) => image.visible)
   }
 
   /** Cells whose crop shows it is thirsty (scripted checks). */
@@ -73,7 +92,7 @@ export class CropLayer {
 
   lift() {
     this.lifted = true
-    const shown = [...this.images.values()].filter((image) => image.visible)
+    const shown = this.standing()
     this.seen.clear()
     this.hideUnseen()
     return shown
@@ -127,7 +146,9 @@ export class CropLayer {
     }
     const ice = cropRime(this.scene, plant, previous)
     ice.setAlpha(this.frost)
-    if (!previous) this.ice.set(key, ice)
+    if (previous) return
+    leanWith(ice, plant)
+    this.ice.set(key, ice)
   }
 
   private hideUnseen(): void {
@@ -146,6 +167,8 @@ export class CropLayer {
     tileToWorld(u + CELL_CENTRE, v + CELL_CENTRE, this.foot)
     image = this.scene.add.image(this.foot.x, this.foot.y, PIECES_ATLAS_KEY).setDepth(depthOfFoot(this.foot.y))
     this.images.set(key, image)
+    const leaning = this.still ? undefined : leaningOf(image)
+    if (leaning) this.leaning.set(image, leaning)
     return image
   }
 }

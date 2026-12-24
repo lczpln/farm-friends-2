@@ -283,7 +283,9 @@ export class MineScene extends Phaser.Scene {
     new GroundLayer(this, key, ground, GROUND_TILESET_TEXTURE_KEY, exit)
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, worldBoundsOf(this.map))
     this.shadows = shadows
-    this.lighting = new WorldLighting(this, litGroundOfMap(this.map), MINE_LIGHT_MINUTE, [mineLightOfFloor(this.floor)])
+    this.lighting = new WorldLighting(this, litGroundOfMap(this.map, ground), MINE_LIGHT_MINUTE, [
+      mineLightOfFloor(this.floor),
+    ])
     this.lighting.addPieceLights(pieceImages)
     this.addDaylightDownTheWayIn()
     this.player = new Player(

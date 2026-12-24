@@ -13,16 +13,16 @@ import { LIGHT_MAP_DEPTH, type DaylightKey } from './lighting'
  */
 export const MINE_LIGHT_MINUTE = 0
 
-/** One fixed light key per depth: the world's multiply colour, the torches at full, a small lift so dark stays stone. */
+/** One fixed light key per depth: the world's multiply colour, the torches at full, a small glow so dark stays stone. */
 const mineLight = (colour: number, glow: number): DaylightKey => ({ minute: 0, colour, lights: 1, glow })
 
 /** The first floor: a little grey daylight comes down the way in. */
-const FIRST_FLOOR_LIGHT = mineLight(0x8a8494, 0x0a0908)
+const FIRST_FLOOR_LIGHT = mineLight(0x8a8494, 0x161412)
 /** Deeper floors by band (floors 2-5, 6-10, 11-15): darker and colder, the torches doing the work. */
 const BAND_LIGHT: readonly DaylightKey[] = [
-  mineLight(0x6a6880, 0x08080c),
-  mineLight(0x626078, 0x07070c),
-  mineLight(0x5a5a74, 0x06060c),
+  mineLight(0x6a6880, 0x12121a),
+  mineLight(0x626078, 0x0f0f1a),
+  mineLight(0x5a5a74, 0x0d0d1a),
 ]
 
 /** The light of a floor (1 to 15). */
