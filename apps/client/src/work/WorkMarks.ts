@@ -1,5 +1,5 @@
 import { placePlotMark } from '../farm/plotSpace'
-import { tileToWorld, vec2 } from '@ff2/shared'
+import { tileToWorld, vec2, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
 import {
@@ -12,6 +12,7 @@ import {
   WORK_MARK_REFUSED,
 } from '../constants/interaction'
 import { shakeFeel } from '../ui/kit/feel'
+import { depthOfRaisedMark, keepOffFarmer } from '../world/depth'
 import type { Job } from './nearestJob'
 import { createWorkMarkTextures } from './workMarkTextures'
 
@@ -50,6 +51,8 @@ export class WorkMarks {
 
   constructor(
     private readonly scene: Phaser.Scene,
+    /** Where the farmer stands now (his sprite). */
+    private readonly farmer: Vec2,
     private readonly depth: number = DEPTH.groundMarkers,
   ) {
     createWorkMarkTextures(scene)
@@ -119,7 +122,7 @@ export class WorkMarks {
     })
   }
 
-  /** Pulses the waiting marks (the one being worked stays steady). */
+  /** Pulses the waiting marks (the one being worked stays steady); those over the crowns keep off the farmer. */
   update(deltaMs: number): void {
     this.clockMs = (this.clockMs + deltaMs) % WORK_MARK_PULSE.periodMs
     const turn = (this.clockMs / WORK_MARK_PULSE.periodMs) * FULL_TURN
@@ -127,10 +130,15 @@ export class WorkMarks {
     for (let i = 0; i < this.marks.length; i++) {
       const mark = this.marks[i]!
       if (!mark.visible) break
+      if (this.isRaised) keepOffFarmer(mark, this.farmer, this.depth)
       if (mark.texture.key === WORK_MARK_CURRENT_KEY) continue
       const wave = (Math.sin(turn - this.phases[i]!) + 1) / 2
       mark.setAlpha(low + (high - low) * wave)
     }
+  }
+
+  private get isRaised(): boolean {
+    return this.depth !== DEPTH.groundMarkers
   }
 
   private addMark(key: string): Phaser.GameObjects.Image {
@@ -139,6 +147,7 @@ export class WorkMarks {
 
   private place(mark: Phaser.GameObjects.Image, job: Job): void {
     tileToWorld(job.u + CELL_CENTRE, job.v + CELL_CENTRE, this.scratch)
-    placePlotMark(this.scene, mark, this.scratch, this.depth)
+    const depth = this.isRaised ? depthOfRaisedMark(this.scratch, this.farmer, this.depth) : this.depth
+    placePlotMark(this.scene, mark, this.scratch, depth)
   }
 }

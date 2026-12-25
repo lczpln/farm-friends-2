@@ -134,7 +134,7 @@ export class FarmWorkFlow {
       this.refused(refusal, cell, fromDrag, seedId)
       return false
     }
-    if (!chores.takesPlots) {
+    if (!chores.takesPlot(action)) {
       work.refuse(cell)
       if (!this.dragFullShown) chores.sayFull()
       this.dragFullShown = fromDrag

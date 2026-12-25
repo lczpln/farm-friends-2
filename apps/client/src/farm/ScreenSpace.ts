@@ -26,11 +26,13 @@ export class ScreenSpace {
     return { x: (world.x - view.x) * camera.zoom, y: (world.y - view.y) * camera.zoom }
   }
 
-  /** A box of the world on the screen. */
-  boxToScreen({ left, top, right, bottom }: Box): Box {
-    const from = this.toScreen({ x: left, y: top })
-    const to = this.toScreen({ x: right, y: bottom })
-    return { left: from.x, top: from.y, right: to.x, bottom: to.y }
+  /** Boxes of the world on the screen. */
+  boxesToScreen(boxes: readonly Box[]): Box[] {
+    return boxes.map(({ left, top, right, bottom }) => {
+      const from = this.toScreen({ x: left, y: top })
+      const to = this.toScreen({ x: right, y: bottom })
+      return { left: from.x, top: from.y, right: to.x, bottom: to.y }
+    })
   }
 
   /** The farmer's middle and the top of their head on the screen. */

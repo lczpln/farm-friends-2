@@ -2,17 +2,20 @@ import { MAX_WAITING_CHORES, type UsePlace } from '@ff2/shared'
 import type { WildAction } from '../constants/wilds'
 import type { Cell } from '../interaction/SoilPainter'
 
-/** A wild thing to clear. */
+/** A wild thing to clear, as it stood when he was told. */
 export interface WildChore {
   kind: 'wild'
   pieceId: number
   action: WildAction
+  stage: string
 }
 
 /** Plots painted one after another: he works them nearest first. `cell` is the first one marked. */
 export interface PlotsChore {
   kind: 'plots'
   cell: Cell
+  /** One place by itself, a tree's: no other plot joins it. */
+  isLone: boolean
 }
 
 /** A piece to go to and use once (the well). */

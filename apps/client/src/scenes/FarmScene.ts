@@ -1,7 +1,5 @@
 import { machineCountdown } from '../edit/machineActions'
-import { ChorePins } from '../chores/ChorePins'
-import { FarmerChores } from '../chores/FarmerChores'
-import { ChoreTaps } from '../farm/ChoreTaps'
+import { SceneChores } from '../chores/SceneChores'
 import { Workbench } from '../farm/Workbench'
 import { FarmDecorations } from '../farm/FarmDecorations'
 import { FarmInterior } from '../farm/FarmInterior'
@@ -22,7 +20,6 @@ import {
   isMachineId,
   type MachineId,
   canPlaceHere,
-  energyAt,
   MAP_ID,
   FARM_PIECE,
   needsFishingLesson,
@@ -237,9 +234,7 @@ export class FarmScene extends Phaser.Scene {
   private areaControl: AreaControl | undefined
   private work!: WorkQueue
   /** Everything the farmer was told to do, one thing after another, its numbers over the farm and its taps. */
-  private chores: FarmerChores | undefined
-  private chorePins: ChorePins | undefined
-  private choreTaps: ChoreTaps | undefined
+  private queue: SceneChores | undefined
   private farmerPin!: FarmerPin
   private loading!: MapLoading
   /** New on every load: Phaser restarts a scene on the same object, and a bus kept from the load before would still
@@ -303,9 +298,7 @@ export class FarmScene extends Phaser.Scene {
     this.connection = undefined
     this.plots = undefined
     this.areaControl = undefined
-    this.chores = undefined
-    this.chorePins = undefined
-    this.choreTaps = undefined
+    this.queue = undefined
     this.fishing = undefined
     this.well = undefined
   }
@@ -517,7 +510,7 @@ export class FarmScene extends Phaser.Scene {
     session.on('corrected', (position) => {
       // The garden's fence is about to carry the farmer there: the hop shows it.
       if (this.gardenGate?.movesFarmer) return
-      this.chores?.clear()
+      this.queue?.chores.clear()
       this.walker.putBack(position)
     })
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -571,7 +564,7 @@ export class FarmScene extends Phaser.Scene {
       space: this.space,
       player: this.player,
       bubbles: this.bubbles,
-      targets: () => [...(this.chorePins?.covers ?? []), ...this.bubbles.covers],
+      targets: () => this.queue?.targets ?? [],
       putToolAway: () => this.touch.putToolAway(),
       areaTap: () => this.areaControl?.cycle(),
       areaHold: (x, top) => this.areaControl?.openFan(x, top),
@@ -858,7 +851,7 @@ export class FarmScene extends Phaser.Scene {
         !this.ui.hud.isMenuOpen,
       onWalkStart: () => {
         this.thefts?.chase.cancel()
-        this.chores?.clear()
+        this.queue?.chores.clear()
         this.fishing?.cancel()
       },
     })
@@ -921,6 +914,7 @@ export class FarmScene extends Phaser.Scene {
       player: this.player,
       bubbles: this.bubbles,
       walkTo: (u, v) => this.walkTo(u, v),
+      queue: () => this.queue,
       otherPlayers: () => this.remoteFarmers?.names ?? [],
       lighting: () => this.look.lighting.state(),
       weather: () => this.look.weather.state(),
@@ -941,7 +935,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   private stopForEditing() {
-    this.chores?.clear()
+    this.queue?.chores.clear()
     this.walker.halt()
     this.bubbles.close()
   }
@@ -1165,46 +1159,30 @@ export class FarmScene extends Phaser.Scene {
     this.syncEdit()
   }
 
-  /** The one owner of what the farmer does on the ground, and the numbers over what waits (Lucas 2026-12-25). */
-  private makeChores(): { chores: FarmerChores; pins: ChorePins } {
-    const pins = new ChorePins({
-      scene: this,
-      audio: this.ui.audio,
-      imageOf: (pieceId) => this.interactions.imageOf(pieceId),
-      tappable: () => this.interactions.images,
-      isPainting: () => this.painter.paintsOnDrag && this.input.activePointer.isDown,
-    })
-    this.remoteFarmers?.keepNamesOff(pins)
-    const chores = new FarmerChores({
+  private makeQueue(): SceneChores {
+    return new SceneChores(this, {
       clearing: this.clearing,
-      plots: this.work,
-      numbers: pins,
-      feedback: this.feedback,
-      walkBeside: (place, use, viewFollows) => this.walker.walkBeside(place, use, viewFollows),
-      isOnErrand: () => this.walker.isOnErrand,
-      walkLeft: () => this.player.walkLeft,
-      halt: () => {
-        this.decorations?.stand()
-        this.walker.halt()
+      ground: {
+        plots: this.work,
+        markedEnergy: () => this.workFlow.markedEnergy(),
+        isPainting: () => this.painter.paintsOnDrag && this.input.activePointer.isDown,
       },
-      energy: () => energyAt(this.store.doc.energy, this.store.now()),
-      markedEnergy: () => this.workFlow.markedEnergy(),
+      interactions: this.interactions,
+      bubbles: this.bubbles,
+      walker: this.walker,
+      player: this.player,
+      store: this.store,
+      audio: this.ui.audio,
+      feedback: this.feedback,
+      others: this.remoteFarmers,
+      getUp: () => this.decorations?.stand(),
     })
-    return { chores, pins }
   }
 
   /** The farmer's work, places and touch handling, once everything they use is built. */
   private setUpActions(session: FarmSession): void {
-    const { chores, pins } = this.makeChores()
-    this.chores = chores
-    this.chorePins = pins
-    this.choreTaps = new ChoreTaps({
-      chores,
-      pins,
-      interactions: this.interactions,
-      bubbles: this.bubbles,
-      audio: this.ui.audio,
-    })
+    this.queue = this.makeQueue()
+    const { chores, taps } = this.queue
     this.sites = new FarmSites({
       scene: this,
       map: this.map,
@@ -1300,7 +1278,7 @@ export class FarmScene extends Phaser.Scene {
       chestGrowth: () => this.chestGrowth,
       thefts: () => this.thefts,
       chores,
-      choreTaps: this.choreTaps,
+      choreTaps: taps,
       fishing: this.fishing,
       sites: this.sites,
       workFlow: this.workFlow,
@@ -1427,7 +1405,7 @@ export class FarmScene extends Phaser.Scene {
           this.playBlocked ||
           this.currentArea !== MAP_ID.farm ||
           this.player.isMoving ||
-          (this.chores?.isBusy ?? false),
+          (this.queue?.chores.isBusy ?? false),
       },
     })
   }
@@ -1542,8 +1520,6 @@ export class FarmScene extends Phaser.Scene {
     fishing: this.fishing,
     effects: this.workEffects,
     work: this.work,
-    chores: this.chores,
-    chorePins: this.chorePins,
     touch: this.touch,
     painter: this.painter,
     farmerPin: this.farmerPin,
@@ -1576,7 +1552,7 @@ export class FarmScene extends Phaser.Scene {
 
   private dropWork(): void {
     this.decorations?.stand()
-    this.chores?.clear()
+    this.queue?.chores.clear()
   }
 
   /** The day's theft counts for this farm, on the HUD's tag (#651). */
@@ -1618,9 +1594,7 @@ export class FarmScene extends Phaser.Scene {
     this.work.update(deltaMs, paused)
     if (!paused) this.touch.putSpentAway()
     this.clearing.update(deltaMs, paused)
-    // Before the walk moves on, so he sets off to the next thing in the very frame he is done with the last.
-    if (!paused) this.chores?.update()
-    this.choreTaps?.update()
+    this.queue?.update(paused)
     this.fishing?.update(deltaMs, paused)
     this.walker.update(deltaMs, paused || !!this.interior?.resting)
     this.interior?.update()
@@ -1633,7 +1607,7 @@ export class FarmScene extends Phaser.Scene {
     this.thefts?.update()
     this.showThefts()
     this.danilo?.update()
-    this.chorePins?.update()
+    this.queue?.pins.update()
     this.remoteFarmers?.updateNames()
     this.jar?.update()
     if (this.mapIn) this.smeltDelivery?.update()

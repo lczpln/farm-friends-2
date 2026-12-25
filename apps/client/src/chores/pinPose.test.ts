@@ -9,7 +9,9 @@ const pinOn = (x: number, y: number, pose: PinPose = 'up'): StandingPin => ({
   pose,
   thing: rock(x, y),
 })
-const near = (pins: StandingPin[], others: Box[] = []) => choosePoses(pins, others, false, 1)
+const VIEW: Box = { left: -180, right: 180, top: -320, bottom: 320 }
+const near = (pins: StandingPin[], things: Box[] = [], flames: Box[] = []) =>
+  choosePoses(pins, { view: VIEW, things, flames }, false, 1)
 
 describe('choosePoses', () => {
   it('stands every pin straight up where none is in the way of another', () => {
@@ -20,7 +22,7 @@ describe('choosePoses', () => {
     // The front rock's pin covers the one behind it, a little to its right (the critic's 6 on the rock of the 4).
     const pins = [pinOn(10, -40), pinOn(0, 0)]
     expect(near(pins)).toEqual(['up', 'left'])
-    expect(choosePoses(pins, [], true, 1 / 0.67)).toEqual(['up', 'left'])
+    expect(choosePoses(pins, { view: VIEW, things: [], flames: [] }, true, 1 / 0.67)).toEqual(['up', 'left'])
     expect(near([pinOn(-10, -40), pinOn(0, 0)])).toEqual(['up', 'right'])
   })
 
@@ -28,6 +30,24 @@ describe('choosePoses', () => {
     const behind = rock(0, -32)
     expect(near([pinOn(0, 0)], [behind])).toEqual(['left'])
     expect(near([pinOn(-30, -5), pinOn(0, 0)], [behind])).toEqual(['up', 'right'])
+  })
+
+  it('leans over a rock right behind a torch, its beak away from the flame it would seem to mean', () => {
+    const flameAt = (x: number, y: number): Box => ({ left: x - 7, right: x + 7, top: y - 11, bottom: y + 11 })
+    const copper = pinOn(0, 0)
+    expect(near([copper], [], [flameAt(0, 7)])).toEqual(['left'])
+    expect(near([copper], [], [flameAt(6, 7)])).toEqual(['right'])
+    expect(near([copper], [], [flameAt(-6, 7)])).toEqual(['left'])
+    // Beside the rock, or well before it, a torch is no matter.
+    expect(near([copper], [], [flameAt(40, 7), flameAt(0, 50)])).toEqual(['up'])
+  })
+
+  it('leans into the screen where its edge would cut the number, and to that side when it must lean', () => {
+    expect(near([pinOn(VIEW.left + 5, 0), pinOn(VIEW.right - 5, 0)])).toEqual(['right', 'left'])
+    // Clear of the edge standing up, but not leaning that way.
+    const [x, y] = [VIEW.left + 20, 0]
+    expect(near([pinOn(x, y)])).toEqual(['up'])
+    expect(near([pinOn(x, y)], [rock(x, y - 32)])).toEqual(['right'])
   })
 
   it('leaves a crown alone: a disc hides next to nothing of it', () => {

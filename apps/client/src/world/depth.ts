@@ -1,5 +1,7 @@
-import { tileToWorld, vec2, type MapPiece } from '@ff2/shared'
+import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH, tileToWorld, vec2, type MapPiece, type Vec2 } from '@ff2/shared'
+import type Phaser from 'phaser'
 import { BRIDGE_PIECES, DEPTH, FLAT_PIECES } from '../constants/depth'
+import { FARMER_BODY_HEIGHT_PX, FARMER_BODY_WIDTH_PX } from '../constants/render'
 
 /** Depth of a world sprite standing with its foot at world y: lower on screen draws in front (y-sort). */
 export function depthOfFoot(footWorldY: number): number {
@@ -32,4 +34,22 @@ export function pieceSortY(piece: MapPiece): number {
 export function depthOfPiece(piece: MapPiece): number {
   if (FLAT_PIECES.has(piece.piece) || BRIDGE_PIECES.has(piece.piece)) return DEPTH.flatPieces
   return depthOfFoot(pieceSortY(piece))
+}
+
+/**
+ * The depth of a mark on a cell that draws over the crowns (`raised`): on the ground while it would cross the farmer,
+ * whose foot is at `foot` (critic: it washed out his face as he came to plant). In world px.
+ */
+export function depthOfRaisedMark(cellMiddle: Vec2, foot: Vec2, raised: number): number {
+  const isBeside = Math.abs(cellMiddle.x - foot.x) >= TILE_HALF_WIDTH + FARMER_BODY_WIDTH_PX / 2
+  const isUnderFeet = cellMiddle.y - TILE_HALF_HEIGHT >= foot.y
+  const isOverHead = cellMiddle.y + TILE_HALF_HEIGHT <= foot.y - FARMER_BODY_HEIGHT_PX
+  return isBeside || isUnderFeet || isOverHead ? raised : DEPTH.groundMarkers
+}
+
+/** Once a frame: a raised mark goes under the farmer as he comes to it, and back up as he leaves. */
+export function keepOffFarmer(mark: Phaser.GameObjects.Image, foot: Vec2, raised: number): void {
+  const depth = depthOfRaisedMark(mark, foot, raised)
+  // Every depth set, even the same one, has the engine sort the whole scene again.
+  if (mark.depth !== depth) mark.setDepth(depth)
 }

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { ACTION } from '../constants/interaction'
 import { ChoreList, type ChoreWork } from './ChoreList'
 
-const rock = (pieceId: number): ChoreWork => ({ kind: 'wild', pieceId, action: ACTION.mine })
+const rock = (pieceId: number): ChoreWork => ({ kind: 'wild', pieceId, action: ACTION.mine, stage: 'rock' })
 
 /** The numbers on show, by the piece that wears each. */
 function worn(list: ChoreList): Record<number, number> {

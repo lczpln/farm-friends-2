@@ -40,10 +40,10 @@ export function discBox({ radius, middle }: PinShape, tip: Point, scale: number)
   return { left: x - reach, right: x + reach, top: y - reach, bottom: y + reach }
 }
 
-/** How much of `box` a disc hides, 0 to 1. */
-function hiddenShare(disc: Box, box: Box): number {
-  const width = Math.min(disc.right, box.right) - Math.max(disc.left, box.left)
-  const height = Math.min(disc.bottom, box.bottom) - Math.max(disc.top, box.top)
+/** How much of `box` lies within another, 0 to 1. */
+function shareWithin(other: Box, box: Box): number {
+  const width = Math.min(other.right, box.right) - Math.max(other.left, box.left)
+  const height = Math.min(other.bottom, box.bottom) - Math.max(other.top, box.top)
   if (width <= 0 || height <= 0) return 0
   return (width * height) / ((box.right - box.left) * (box.bottom - box.top))
 }
@@ -57,29 +57,49 @@ export interface StandingPin {
   readonly thing: Box
 }
 
+/** What stands round the pins (world px). */
+export interface PinSurroundings {
+  /** What the camera shows: past its edge a number is cut. */
+  readonly view: Box
+  /** Whatever else one may tap. */
+  readonly things: readonly Box[]
+  /** They draw the eye: over a rock right behind one, a beak straight down seems to mean the torch (critic). */
+  readonly flames: readonly Box[]
+}
+
 /**
  * How each pin should stand so that none hides another number, a thing that waits or anything else one may tap (critic:
- * the 6 hid the rock of the 4, whose beak then seemed to mean the 6). A pin moves only when that shows clearly more.
+ * the 6 hid the rock of the 4, whose beak then seemed to mean the 6), means a flame, or is cut by the screen's edge. A
+ * pin moves only when that shows clearly more.
  */
 export function choosePoses(
   pins: readonly StandingPin[],
-  others: readonly Box[],
+  { view, things, flames }: PinSurroundings,
   isAway: boolean,
   scale: number,
 ): PinPose[] {
   const weight = CHORE_PIN_SIGHT
   const poses = pins.map(({ pose }) => pose)
   const discOf = (pin: StandingPin, pose: PinPose) => discBox(pinShape(pose, isAway), pin.tip, scale)
+  /** As much ground past the tip as the disc covers before it: where the beak leads the eye. */
+  const leadsTo = (pin: StandingPin, pose: PinPose) => {
+    const { radius, middle } = pinShape(pose, isAway)
+    return discBox({ radius, middle: { x: -middle.x, y: -middle.y } }, pin.tip, scale)
+  }
   pins.forEach((pin, own) => {
     const costOf = (pose: PinPose): number => {
       const disc = discOf(pin, pose)
       let cost = (pose === 'up' ? 0 : weight.leaning) + (pose === pin.pose ? 0 : weight.moving)
+      cost += weight.cut * (1 - shareWithin(view, disc))
       pins.forEach((other, i) => {
         if (i === own) return
         cost +=
-          weight.thing * hiddenShare(disc, other.thing) + weight.number * hiddenShare(disc, discOf(other, poses[i]!))
+          weight.thing * shareWithin(disc, other.thing) + weight.number * shareWithin(disc, discOf(other, poses[i]!))
       })
-      for (const box of others) cost += weight.thing * hiddenShare(disc, box)
+      for (const box of things) cost += weight.thing * shareWithin(disc, box)
+      for (const flame of flames) {
+        cost += weight.thing * (shareWithin(disc, flame) + shareWithin(leadsTo(pin, pose), flame))
+      }
       return cost
     }
     const costs = POSES.map(costOf)

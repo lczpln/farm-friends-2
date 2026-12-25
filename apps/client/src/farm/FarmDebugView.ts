@@ -1,5 +1,3 @@
-import type { ChorePins, ChorePinView } from '../chores/ChorePins'
-import type { FarmerChores } from '../chores/FarmerChores'
 import type { MovePiece } from '../edit/MovePiece'
 import type { GiftFlow } from '../ui/friends/GiftFlow'
 import type { Ground, GameMap, SoilWater } from '@ff2/shared'
@@ -49,8 +47,6 @@ export interface FarmDebugParts {
   fishing: FishingSpot | undefined
   effects: WorkEffects
   work: WorkQueue
-  chores: FarmerChores | undefined
-  chorePins: ChorePins | undefined
   touch: FarmTouch
   painter: SoilPainter
   farmerPin: FarmerPin
@@ -124,16 +120,6 @@ export class FarmDebugView {
 
   get pendingWork(): number {
     return this.parts().work.pending.length
-  }
-
-  /** What the farmer was told to do, in order: a map piece's id, or `plots`. */
-  get chores(): (number | 'plots')[] {
-    return (this.parts().chores?.all ?? []).map(({ work }) => (work.kind === 'plots' ? work.kind : work.pieceId))
-  }
-
-  /** The numbers over what waits, where they stand (world px). */
-  get chorePins(): ChorePinView[] {
-    return this.parts().chorePins?.views ?? []
   }
 
   /** The last action chosen in the bubbles. */

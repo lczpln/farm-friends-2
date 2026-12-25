@@ -32,8 +32,7 @@ import {
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
 import { WEATHER_SOUND } from '../constants/weather'
-import { ACTION, BAG_FULL_SHAKE } from '../constants/interaction'
-import { shakeFeel } from '../ui/kit/feel'
+import { ACTION } from '../constants/interaction'
 import {
   LOGS_TUMBLE_FEEL,
   needTierText,
@@ -49,7 +48,8 @@ import {
   WILD_TEXT,
   type WildAction,
 } from '../constants/wilds'
-import type { ChoreClearing, ClearingQuote } from '../chores/FarmerChores'
+import type { ChoreClearing, ClearingQuote, ClearingRefusal } from '../chores/FarmerChores'
+import { refuseThing } from '../chores/refuseThing'
 import type { Player } from '../entities/Player'
 import type { GameAudio } from '../audio/GameAudio'
 import type { GameFeedback } from '../state/GameFeedback'
@@ -163,6 +163,10 @@ export class FarmClearing implements ChoreClearing {
     return this.work.isSwinging
   }
 
+  stageOf(pieceId: number): string | null {
+    return this.wilds.stageNow(pieceId)
+  }
+
   /** "Roçar" or "Cortar" on a piece: the farmer goes and clears it. False when he does not set off. */
   order(pieceId: number, action: WildAction): boolean {
     const placed = this.placedSpot(pieceId)
@@ -171,11 +175,6 @@ export class FarmClearing implements ChoreClearing {
     const { session } = this.parts
     const foot = wildWorkFootOf(session.store.doc, session.ground, session.wilds, pieceId, session.store.now())
     const spot = foot ? { ...placed, position: foot } : placed
-    // A full Bolsa refuses before the farmer walks or swings (#410).
-    if (this.quote(pieceId).refusal === FARM_REFUSAL.bagFull) {
-      this.refuse(pieceId, FARM_REFUSAL.bagFull)
-      return false
-    }
     const setsOff = this.work.start({ spot, action, solid: this.wilds.isSolid(pieceId) })
     if (!setsOff) this.parts.audio.play(SOUND.denied)
     return setsOff
@@ -193,30 +192,11 @@ export class FarmClearing implements ChoreClearing {
     return { refusal: checkCut(context, pieceId), energy: (sheet.hits - standing.hits) * sheet.energyPerHit }
   }
 
-  /** Shows on a piece why it cannot be cleared: it shakes, and what is missing is said over its top. */
-  refuse(pieceId: number, refusal: FarmRefusal): void {
-    const { scene, feedback, audio } = this.parts
-    const image = this.wilds.imageOf(pieceId)
+  refuse(pieceId: number, refusal: ClearingRefusal): void {
     const spot = this.placedSpot(pieceId)
-    // Its foot when it has no image.
-    const top = image
-      ? this.parts.toScreen({ x: image.x, y: image.y - image.displayHeight * image.originY })
-      : spot && this.onScreen(spot.position)
-    if (image) shakeFeel(scene, [image], BAG_FULL_SHAKE)
-    if (!top) return
-    const at = { screenX: top.x, screenY: top.y }
-    const sheet = wildSheetOf(this.wilds.stageNow(pieceId) ?? '')
-    if (refusal === FARM_REFUSAL.bagFull) feedback.emit('bagFull', at)
-    else if (refusal === FARM_REFUSAL.noEnergy) feedback.emit('noEnergy', {})
-    else if (refusal === FARM_REFUSAL.toolTooWeak && sheet?.tool) {
-      const { tool, minTier } = sheet
-      const note = {
-        text: needTierText(minTier),
-        iconId: toolTierIcon(tool, minTier),
-        holdMs: TOO_WEAK_FEEL.noteHoldMs,
-      }
-      feedback.emit('toolMissing', { ...note, ...at })
-    } else audio.play(SOUND.denied)
+    if (!spot) return
+    const needs = wildSheetOf(this.stageOf(pieceId) ?? '')
+    refuseThing(this.parts, { image: this.wilds.imageOf(pieceId), foot: spot.position, needs }, refusal)
   }
 
   /** The wild spot where the doc has it standing now. */

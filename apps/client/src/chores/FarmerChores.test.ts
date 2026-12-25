@@ -1,11 +1,11 @@
-import { FARM_REFUSAL, MAX_WAITING_CHORES, vec2, type FarmRefusal } from '@ff2/shared'
+import { FARM_REFUSAL, MAX_WAITING_CHORES, vec2 } from '@ff2/shared'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { CHORE_PIN_FEEL } from '../constants/chores'
 import { ACTION, WORK_STAND_TILES, type ActionId } from '../constants/interaction'
 import type { FeedbackName } from '../state/GameFeedback'
 import type { WorkJob } from '../work/WorkQueue'
 import type { ChoreNumber } from './ChoreList'
-import { FarmerChores, type ChoreClearing, type ChorePlots } from './FarmerChores'
+import { FarmerChores, type ChoreClearing, type ChorePlots, type ClearingRefusal } from './FarmerChores'
 
 const WELL = 90
 const NO_WAY = 99
@@ -14,14 +14,22 @@ const NO_WAY = 99
 class FakeFarm implements ChoreClearing, ChorePlots {
   readonly log: string[] = []
   energyLeft = 100
-  readonly refusals = new Map<number, FarmRefusal>()
+  readonly refusals = new Map<number, ClearingRefusal>()
   readonly energyOf = new Map<number, number>()
+  /** What is not a rock (any more), by piece: null once it is gone. */
+  readonly stages = new Map<number, string | null>()
+  /** Rocks everybody's blows add up on. */
+  readonly shared = new Set<number>()
 
   // Clearing.
   private clearingPiece: number | undefined
   isSwinging = false
   get isBusy() {
     return this.clearingPiece !== undefined
+  }
+  stageOf(pieceId: number) {
+    const stage = this.stages.get(pieceId)
+    return stage === undefined ? 'rock' : stage
   }
   order(pieceId: number) {
     this.log.push(`clear ${pieceId}`)
@@ -34,9 +42,13 @@ class FakeFarm implements ChoreClearing, ChorePlots {
     this.felled()
   }
   quote(pieceId: number) {
-    return { refusal: this.refusals.get(pieceId) ?? null, energy: this.energyOf.get(pieceId) ?? 1 }
+    return {
+      refusal: this.refusals.get(pieceId) ?? null,
+      energy: this.energyOf.get(pieceId) ?? 1,
+      isShared: this.shared.has(pieceId),
+    }
   }
-  refuse(pieceId: number, refusal: FarmRefusal) {
+  refuse(pieceId: number, refusal: ClearingRefusal) {
     this.log.push(`no ${pieceId}: ${refusal}`)
     if (refusal === FARM_REFUSAL.bagFull) this.say('bagFull')
     if (refusal === FARM_REFUSAL.noEnergy) this.say('noEnergy')
@@ -116,6 +128,7 @@ class FakeFarm implements ChoreClearing, ChorePlots {
 }
 
 const till = (u: number): WorkJob => ({ u, v: 0, action: ACTION.till })
+const plantTree = (u: number): WorkJob => ({ u, v: 0, action: ACTION.plantTree })
 const drawWater = (farm: FakeFarm) => () => farm.log.push('draw water')
 
 describe('FarmerChores', () => {
@@ -207,6 +220,23 @@ describe('FarmerChores', () => {
     expect(farm.turn).toBe(last!.id)
   })
 
+  it('gives each tree seed its own number and turn, in the order they were told, however near the next one is', () => {
+    chores.addPlot(till(0))
+    chores.addPlot(plantTree(9))
+    chores.addPlot(plantTree(2))
+    chores.addPlot(till(1))
+    chores.addPlot(till(2))
+    expect(chores.all.map(({ work }) => work.kind === 'plots' && work.cell.u)).toEqual([0, 9, 2, 1])
+    expect(farm.numbers).toHaveLength(4)
+    const [, far, near] = chores.all
+    farm.worked()
+    farm.frame()
+    expect(farm.turn).toBe(far!.id)
+    farm.worked()
+    farm.frame()
+    expect(farm.turn).toBe(near!.id)
+  })
+
   it('leaves the queue alone when a plot is already marked', () => {
     wild(5)
     chores.addPlot(till(0))
@@ -261,10 +291,24 @@ describe('FarmerChores', () => {
     expect(wild(2)).toBe(false)
   })
 
-  it('sends him to the first thing whatever comes of it, as an order always did', () => {
-    farm.refusals.set(1, FARM_REFUSAL.toolTooWeak)
-    expect(wild(1)).toBe(true)
+  it('takes a rock everybody strikes even when his energy does not bring it down, and counts all of it for the rest', () => {
+    farm.energyLeft = 10
+    farm.energyOf.set(1, 4).set(2, 10).set(3, 1)
+    farm.shared.add(2)
+    wild(1)
+    expect(wild(2)).toBe(true)
+    expect(wild(3)).toBe(false)
+    expect(farm.numbers).toEqual(['1:1', '2:2'])
+  })
+
+  it('sends him to the first thing whatever comes of it, but not for a full Bolsa', () => {
+    farm.refusals.set(1, FARM_REFUSAL.toolTooWeak).set(2, FARM_REFUSAL.bagFull)
+    wild(1)
     expect(farm.log).toEqual(['clear 1'])
+    chores.clear()
+    wild(2)
+    expect(farm.log.at(-1)).toBe('no 2: bag-full')
+    expect(chores.isBusy).toBe(false)
   })
 
   it('says once that the Bolsa is full for all he passes over at once, and again when it stops him later', () => {
@@ -297,15 +341,26 @@ describe('FarmerChores', () => {
     expect(farm.log).toEqual(['clear 1', 'clear 3', 'no 4: no-energy'])
   })
 
-  it('passes over in silence what is gone, and what he cannot get to', () => {
+  it('passes over in silence what he cannot get to', () => {
     wild(1)
-    wild(2)
     wild(NO_WAY)
     wild(4)
-    farm.refusals.set(2, FARM_REFUSAL.nothingToCut)
     farm.felled()
     farm.frame()
     expect(farm.log).toEqual(['clear 1', `clear ${NO_WAY}`, 'clear 4'])
+  })
+
+  it('forgets at once what somebody else cleared: a rock that is gone, a tree that is a stump', () => {
+    const TREE = 3
+    farm.stages.set(TREE, 'tree')
+    for (const piece of [1, 2, TREE, 4]) wild(piece)
+    farm.stages.set(2, null).set(TREE, 'stump')
+    farm.frame()
+    expect(farm.numbers).toEqual(['1:1', '2:4'])
+    // He stays at what he is on, and the stump can be told again.
+    expect(farm.log).toEqual(['clear 1'])
+    expect(wild(TREE, ACTION.chop)).toBe(true)
+    expect(wild(2)).toBe(false)
   })
 
   it('takes one out: a waiting one is forgotten, the one he is on is left for the next', () => {
@@ -346,7 +401,7 @@ describe('FarmerChores', () => {
 
   it('says no with the numbers, and with what was tapped, when one more does not fit', () => {
     for (let i = 0; i < MAX_WAITING_CHORES; i++) wild(i)
-    expect(chores.takesPlots).toBe(false)
+    expect(chores.takesPlot(ACTION.till)).toBe(false)
     expect(wild(50)).toBe(false)
     expect(chores.addUse(WELL, { position: vec2(3, 3) }, drawWater(farm))).toBe(false)
     expect(chores.addPlot(till(0))).toBe(false)
@@ -358,8 +413,10 @@ describe('FarmerChores', () => {
   it('still takes plots with the ones he was told last when nothing else fits', () => {
     for (let i = 1; i < MAX_WAITING_CHORES; i++) wild(i)
     expect(chores.addPlot(till(0))).toBe(true)
-    expect(chores.takesPlots).toBe(true)
+    expect(chores.takesPlot(ACTION.till)).toBe(true)
     expect(chores.addPlot(till(1))).toBe(true)
+    // A tree's place joins no other: it is one more thing.
+    expect(chores.addPlot(plantTree(5))).toBe(false)
     expect(chores.all).toHaveLength(MAX_WAITING_CHORES)
   })
 

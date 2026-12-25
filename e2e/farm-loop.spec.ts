@@ -273,8 +273,8 @@ test('told while he fells a tree, a rock and twigs wait by number and are done i
   page,
 }) => {
   const errors = await openGame(page, startingAt(...AMONG_THEM))
-  const chores = () => api(page, () => window.__ff2!.chores())
-  const numbers = () => api(page, () => window.__ff2!.choreNumbersOnPage())
+  const chores = () => api(page, () => window.__ff2world!.chores())
+  const numbers = () => api(page, () => window.__ff2world!.choreNumbersOnPage())
   const bubbles = () => api(page, () => window.__ff2!.bubbleOptions().map(({ action }) => action))
   const choose = async (action: string) => {
     const bubble = await bubbleOf(page, action)
@@ -311,7 +311,7 @@ test('told while he fells a tree, a rock and twigs wait by number and are done i
   expect(await chores()).not.toContain(weeds)
 
   await unfreezeGame(page)
-  await page.waitForFunction(() => window.__ff2!.chores().length === 0 && window.__ff2!.pendingCommands() === 0)
+  await page.waitForFunction(() => window.__ff2world!.chores().length === 0 && window.__ff2!.pendingCommands() === 0)
   const bag = (await api(page, () => window.__ff2!.player())).inventory.map(({ itemId }) => itemId)
   expect(bag).toEqual(expect.arrayContaining(['lenha', 'pedra']))
   expect(bag).not.toContain('capim')

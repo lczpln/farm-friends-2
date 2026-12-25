@@ -7,7 +7,7 @@ import { sideWorkXp } from '../progress/sideWork'
 import { awardXp } from '../progress/awardXp'
 import { WILD_FRAME, WILD_TOOL, wildSheetOf, type WildAfter, type WildDrops, type WildSheet } from './wildSheets'
 import { BIOME_PACE } from '../constants/biomePace'
-import type { EpochMs, WildPlace } from '../player/PlayerDoc'
+import type { EpochMs, PlayerDoc, WildPlace } from '../player/PlayerDoc'
 import { fallenRootOf, fallenTreeLookOf } from './fallenTrees'
 import { addRockMark } from './rockMarks'
 import { isGrownWildId } from './wildIds'
@@ -41,9 +41,9 @@ function spotOf(ctx: FarmContext, pieceId: number): WildSpot | undefined {
 }
 
 /** The tier the player's tool has for this wild thing's tool. */
-function toolTier(ctx: FarmContext, sheet: WildSheet): number {
+function toolTier(doc: PlayerDoc, sheet: WildSheet): number {
   if (sheet.tool === null) return 0
-  return ctx.doc.tools.tiers[sheet.tool] ?? 0
+  return doc.tools.tiers[sheet.tool] ?? 0
 }
 
 export function checkCut(ctx: FarmContext, pieceId: number): FarmRefusal | null {
@@ -51,10 +51,14 @@ export function checkCut(ctx: FarmContext, pieceId: number): FarmRefusal | null 
   if (!spot) return FARM_REFUSAL.notWild
   const now = wildNow(ctx.doc, ctx.ground, spot, ctx.now)
   const sheet = now.stage === null ? undefined : wildSheetOf(now.stage)
-  if (!sheet) return FARM_REFUSAL.nothingToCut
-  if (toolTier(ctx, sheet) < sheet.minTier) return FARM_REFUSAL.toolTooWeak
-  if (!fitsInBag(ctx.doc, mostDrops(sheet.drops))) return FARM_REFUSAL.bagFull
-  if (!hasEnergy(ctx.doc.energy, sheet.energyPerHit, ctx.now)) return FARM_REFUSAL.noEnergy
+  return sheet ? checkBlow(ctx.doc, sheet, ctx.now) : FARM_REFUSAL.nothingToCut
+}
+
+/** Why the player cannot strike a thing of this kind now, wherever it stands: their tool, their Bolsa, their energy. */
+export function checkBlow(doc: PlayerDoc, sheet: WildSheet, now: EpochMs): FarmRefusal | null {
+  if (toolTier(doc, sheet) < sheet.minTier) return FARM_REFUSAL.toolTooWeak
+  if (!fitsInBag(doc, mostDrops(sheet.drops))) return FARM_REFUSAL.bagFull
+  if (!hasEnergy(doc.energy, sheet.energyPerHit, now)) return FARM_REFUSAL.noEnergy
   return null
 }
 

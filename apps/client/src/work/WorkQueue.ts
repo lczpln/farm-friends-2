@@ -56,7 +56,7 @@ export class WorkQueue {
     private readonly perform: (job: WorkJob) => boolean,
     marksDepth?: number,
   ) {
-    this.marks = new WorkMarks(scene, marksDepth)
+    this.marks = new WorkMarks(scene, player.sprite, marksDepth)
   }
 
   get pending(): readonly WorkJob[] {
