@@ -6,6 +6,7 @@ import {
   GROWN_WILD_FIRST_ID,
   upgradeForestDoc,
   countOf,
+  findPath,
   FOREST_MSG,
   FOREST_TAKEN,
   FARM_MSG,
@@ -13,6 +14,8 @@ import {
   MORRO_POINT,
   seededRandom,
   MAP_ID,
+  MAP_SPAWN,
+  TREE_PLANT_ENERGY,
   TREE_SEED,
   TREE_STUMP_REGROW_MS,
   WILD_FRAME,
@@ -115,7 +118,7 @@ describe('Morro de todos (#320)', () => {
     const hill = build(store)
     const doc = samplePlayerDoc('Lua')
     addItem(doc.inventory, TREE_SEED.id, 2)
-    const [cell] = hill.plantableCells()
+    const [cell] = hill.roomForTrees().cells
     const at = { x: cell!.u + 0.5, y: cell!.v + 0.5 }
     const collision = maps.morro.collision
     expect(collision.isBlockedAt(at.x, at.y)).toBe(false)
@@ -140,7 +143,7 @@ describe('Morro de todos (#320)', () => {
     for (let i = 0; i < wildSheetOf(WILD_FRAME.stump)!.hits; i++) expect(typeof chop()).toBe('object')
     expect(hill.doc.planted).toEqual({})
     expect(collision.isBlockedAt(at.x, at.y)).toBe(false)
-    expect(hill.plantableCells()).toContainEqual(cell)
+    expect(hill.roomForTrees().cells).toContainEqual(cell)
     expect(chop()).toBe(FOREST_TAKEN)
   })
   it('a tree planted beside an empty place keeps birds from seeding it', () => {
@@ -151,13 +154,31 @@ describe('Morro de todos (#320)', () => {
     for (const root of roots) hill.doc.trees[root.id]!.stage = null
     const isRoot = (u: number, v: number) => hill.spots.inCell(u, v).length > 0
     const root = roots.find(({ u, v }) =>
-      hill.plantableCells().some((c) => c.u === u + 1 && c.v === v && !isRoot(u + 1, v)),
+      hill.roomForTrees().cells.some((c) => c.u === u + 1 && c.v === v && !isRoot(u + 1, v)),
     )!
     expect(hill.plant(doc, root.position, { u: root.u + 1, v: root.v }, now)).toBeTypeOf('number')
-    expect(hill.plantableCells()).not.toContainEqual({ u: root.u, v: root.v })
+    expect(hill.roomForTrees().cells).not.toContainEqual({ u: root.u, v: root.v })
     hill.advance(now + DAY_MS)
     expect(hill.doc.trees[root.id]!.stage).toBeNull()
     expect(Object.values(hill.doc.trees).filter((t) => t.stage === WILD_FRAME.seedHole).length).toBeGreaterThan(100)
+  })
+  it('filled with trees, the hill can still be walked to every one of them', () => {
+    const hill = build(new GameStore(memory()))
+    const doc = samplePlayerDoc('Lua')
+    let trees = 0
+    for (let [cell] = hill.roomForTrees().cells; cell; [cell] = hill.roomForTrees().cells) {
+      addItem(doc.inventory, TREE_SEED.id, 1)
+      doc.energy = { ...doc.energy, current: TREE_PLANT_ENERGY }
+      expect(hill.plant(doc, { x: cell.u + 0.5, y: cell.v + 0.5 }, cell, now)).toBeTypeOf('number')
+      trees++
+    }
+    expect(trees).toBeGreaterThan(40)
+    const grid = maps.morro.collision
+    const entrance = maps.morro.spawns.get(MAP_SPAWN.morroFromVillage)!
+    for (const { u, v } of Object.values(hill.doc.planted)) {
+      const beside = { x: u + 1, y: v }
+      expect(findPath(grid, entrance, beside).at(-1), `tree at ${u},${v}`).toEqual(beside)
+    }
   })
   it('an old hill keeps its trees and has none planted on open grass', () => {
     const trees = { 7: { stage: null, tree: 'arvore_nova', hits: 0, regrowAt: null } }

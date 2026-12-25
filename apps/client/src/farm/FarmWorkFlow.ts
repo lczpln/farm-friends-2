@@ -217,12 +217,13 @@ export class FarmWorkFlow {
       this.parts.pulseGardenSign()
       return
     }
-    if (refusal === FARM_REFUSAL.noRoomForTree) {
+    if (refusal === FARM_REFUSAL.noRoomForTree || refusal === FARM_REFUSAL.closesTheWay) {
       if (cell) work.refuse(cell, TREE_ROOM_REFUSED_MARK)
       if (fromDrag) return
       audio.play(SOUND.denied)
-      if (cell) this.parts.treeRoom.show(cell)
-      toast.show(WILD_TEXT.treeNeedsRoom, ACTION_ICONS[ACTION.plantTree])
+      const isCrowded = refusal === FARM_REFUSAL.noRoomForTree
+      if (cell && isCrowded) this.parts.treeRoom.show(cell)
+      toast.show(isCrowded ? WILD_TEXT.treeNeedsRoom : WILD_TEXT.treeClosesWay, ACTION_ICONS[ACTION.plantTree])
       return
     }
     if (refusal === FARM_REFUSAL.bagFull) {

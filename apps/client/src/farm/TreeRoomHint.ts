@@ -1,13 +1,13 @@
-import { TREE_PLANT_SPACING } from '@ff2/shared'
+import { TREE_PLANT_SPACING, vec2, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
 import { TREE_ROOM_HINT } from '../constants/wilds'
-import { drawTileRange } from './drawTileRange'
+import { drawTileShape } from './drawTileRange'
 import type { Cell } from '../interaction/SoilPainter'
 
 /**
- * A tree seed refused for lack of room (#150, critic r1): a dashed reddish diamond round the cell shows the clear
- * ground a seed needs (the cells within TREE_PLANT_SPACING), then fades, so "Precisa de espaço em volta" is drawn,
+ * A tree seed refused for lack of room (#150, critic r1): a dashed reddish cross round the cell shows the clear
+ * ground a seed needs (the cells nearer than TREE_PLANT_SPACING steps), then fades, so "Precisa de espaço em volta" is drawn,
  * not only written. One hint at a time.
  */
 export class TreeRoomHint {
@@ -22,11 +22,10 @@ export class TreeRoomHint {
   }
 
   show(cell: Cell): void {
-    const reach = TREE_PLANT_SPACING - 1
     const g = this.lines
     this.scene.tweens.killTweensOf(g)
     g.clear().lineStyle(this.width, TREE_ROOM_HINT.colour, 1)
-    drawTileRange(g, { u0: cell.u - reach, v0: cell.v - reach, u1: cell.u + reach + 1, v1: cell.v + reach + 1 })
+    drawTileShape(g, crossRound(cell))
     g.setVisible(true).setAlpha(1)
     this.scene.tweens.add({
       targets: g,
@@ -36,4 +35,24 @@ export class TreeRoomHint {
       onComplete: () => g.setVisible(false),
     })
   }
+}
+
+/** The corners (tiles) of the cell and the cells side by side with it, as one cross. */
+function crossRound({ u, v }: Cell): Vec2[] {
+  const reach = TREE_PLANT_SPACING - 1
+  const [u0, u1, v0, v1] = [u - reach, u + 1 + reach, v - reach, v + 1 + reach]
+  return [
+    vec2(u, v0),
+    vec2(u + 1, v0),
+    vec2(u + 1, v),
+    vec2(u1, v),
+    vec2(u1, v + 1),
+    vec2(u + 1, v + 1),
+    vec2(u + 1, v1),
+    vec2(u, v1),
+    vec2(u, v + 1),
+    vec2(u0, v + 1),
+    vec2(u0, v),
+    vec2(u, v),
+  ]
 }

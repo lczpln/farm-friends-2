@@ -137,8 +137,10 @@ it was drawn by the same artist as that house.
   This closes the sheet and puts it in the hand (`FarmTouch.holdSeed`, `SoilPainter.hold`), and taps or drags mark grass cells like Plantar
   (`ACTION.plantTree`, the plantar cycle and seed throw, sound `muda_plantar`). `FARM_COMMAND.plantTree {u, v}` needs a
   `FreeGrass` cell (as growth reads it, but weeds, twigs and forage take only their own cell: a tree goes right beside
-  them, never beside a rock) with room for the grown tree's footprint and no tree, stump or planted seed closer than
-  `TREE_PLANT_SPACING` 2, one free cell between (Lucas 2026-12-24); else `no-room-for-tree` (reddish mark 300 ms, `ui_negado`, toast). The seed is a grown-style wild
+  them, never beside a rock) with room for the grown tree's footprint and no tree, stump or planted seed side by side
+  (`TREE_PLANT_SPACING` 2 steps along the grid: corner to corner is fine, Lucas 2026-12-25); else `no-room-for-tree` (reddish mark
+  300 ms, `ui_negado`, toast). Nor may it shut a part of the ground off (`closes-the-way`: `wilds/openWays` finds the cells that are the
+  only way). One rule for the farm and the Morro, `wilds/treeRoom.ts` `TreeRoom`: never give one of them its own (Lucas). The seed is a grown-style wild
   thing (`nextId`, `at`) stored as `arvore-cova` with `regrowAt` = planted + 8 days; `plantedTreeNow` derives the sprout
   (day 3), sapling (day 6) and `arvore_nova` (day 8), so every reader of a grown thing passes `now` (`grownSpot(s)`,
   `grownPieces`, `wildSpotOf`). A grown thing's frame change keeps its image (`FarmWilds.changeGrownFrame`).
@@ -425,8 +427,8 @@ it was drawn by the same artist as that house.
 - Forest count (#319, `packages/shared/src/forest/forestPool.ts`): `pool = treesStandingOnHill + Σ clamp(farmTreeBalance, ±FARM_POOL_CAP 10)`; `share = clamp(pool / FOREST_FULL_POOL 200, 0, 1)`; every `isHill` cell of the world map is held at `hillCover(f0, share)` = `BARE_HILL_COVER` 0.03 + (f0 − 0.03) × share, and the weather model does the rest (no rain rule). A farm's balance is read from its doc, never kept as a counter: the trees standing now (map trees, planted seeds from the day they go in, stumps that grew back) minus the map's starting trees (`startingTrees`: 13 on `farm.tmj`, 14 on `farm-rio.tmj`), so a restart or a stump growing while the owner is away needs nothing to keep in step. `apps/server/src/weather/forestFeed.ts` sums the farms and `WeatherService` (option `forestShare`) holds the hill's cover at every hourly step; the Morro's own tree count (#320) plugs in as `ForestFeed`'s `hillStanding` (200, the untouched hill, until then). No on-screen indicator of a tree counted (Lucas 2026-12-18).
 - Planting on the Morro (#320, Lucas 2026-12-25: "em qualquer grama livre também"): the seed comes out of the Bolsa into the hand as on the
   farm (client `forest/ForestPlanting`: SoilPainter, WorkQueue, ToolChip), and every cell with room is outlined, as the forest is
-  dense. Where a seed goes is one rule for server and client, shared `ForestGround.plantableCells` (`forest/forestPlanting.ts`): the
-  farm's free grass, plus the 200 places of the map whose tree is gone. `FOREST_MSG.plant {seq, u, v}`. A tree on open grass is kept in
+  dense. Where a seed goes is one rule for server and client, shared `ForestGround.room` (`forest/forestPlanting.ts`): the
+  farm's own rule (`TreeRoom`), plus the 200 places of the map whose tree is gone. `FOREST_MSG.plant {seq, u, v}`. A tree on open grass is kept in
   `ForestDoc.planted` (v2, ids from `GROWN_WILD_FIRST_ID`, its place in the room state's `u`, `v`) and is gone for good once its stump
   is pulled, so the hill may hold more than 200; a place it crowds takes no bird's seed meanwhile. The marks lie over the
   crowns and the night (`DEPTH.forestPlaces`), and a crown over a seed being thrown clears for a while (`OcclusionFade.reveal`).

@@ -329,6 +329,7 @@ export const WILD_TEXT = {
   clearFirst: 'Roce o mato antes',
   /** A tree seed tapped where it has no room (#150): grass all round, away from other trees. */
   treeNeedsRoom: 'Precisa de espaço em volta',
+  treeClosesWay: 'Aqui fecharia a passagem',
   /** A visitor tapped a locked clearing bubble on a friend's farm (#405): said once per visit, with the rod. */
   lockedOnVisit: 'Só pescar visitando',
   /** The first other locked bubble tapped on a friend's farm (#439); one line per visit with the one above. */

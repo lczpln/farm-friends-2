@@ -1,5 +1,4 @@
 import {
-  areTreesTooClose,
   countOf,
   FARM_MSG,
   FARM_REFUSAL,
@@ -11,6 +10,7 @@ import {
   vec2,
   worldToTile,
   type CollisionGrid,
+  type FarmRefusal,
   type ForestResult,
   type Vec2,
   type Cell,
@@ -60,6 +60,8 @@ interface ForestPlantingParts {
   feedback: GameFeedback
   /** The cells a seed can go in now. */
   freeCells: () => readonly Cell[]
+  /** Why a seed cannot go in the cell, with the seeds marked before it in the ground, or null. */
+  refusalOf: (cell: Cell, sown: readonly Cell[]) => FarmRefusal | null
   /** Asks the server to plant there; the request's number, or undefined when it could not be sent. */
   send: (cell: Cell) => number | undefined
   /** The crowns over the ground's pictures, which open for a seed. */
@@ -195,12 +197,6 @@ export class ForestPlanting {
     this.outlines.show(this.parts.freeCells())
   }
 
-  /** Room for a tree in the cell, counting the seeds marked and still to be planted. */
-  private hasRoom(cell: Cell): boolean {
-    const isFree = this.parts.freeCells().some(({ u, v }) => u === cell.u && v === cell.v)
-    return isFree && !this.queue.pending.some((job) => !isSame(job, cell) && areTreesTooClose(job, cell))
-  }
-
   private nearestFreeCell(): Cell | undefined {
     const { x, y } = this.parts.player.position
     const away = (cell: Cell) => Math.hypot(cell.u + CELL_MIDDLE - x, cell.v + CELL_MIDDLE - y)
@@ -232,13 +228,18 @@ export class ForestPlanting {
     const { audio, toast, store, feedback } = this.parts
     const icon = ACTION_ICONS[ACTION.plantTree]
     if (this.queue.pending.some((job) => isSame(job, cell))) return false
-    if (!this.hasRoom(cell)) {
+    const noRoom = this.parts.refusalOf(
+      cell,
+      this.queue.pending.filter((job) => !isSame(job, cell)),
+    )
+    if (noRoom) {
       // A drag crosses mostly ground with no place for a seed.
       if (fromDrag) return false
       this.queue.refuse(cell, TREE_ROOM_REFUSED_MARK)
       audio.play(SOUND.denied)
-      this.room.show(cell)
-      toast.show(WILD_TEXT.treeNeedsRoom, icon)
+      const isCrowded = noRoom === FARM_REFUSAL.noRoomForTree
+      if (isCrowded) this.room.show(cell)
+      toast.show(isCrowded ? WILD_TEXT.treeNeedsRoom : WILD_TEXT.treeClosesWay, icon)
       return false
     }
     const seeds = 1 + this.queue.pending.length + this.unanswered.size

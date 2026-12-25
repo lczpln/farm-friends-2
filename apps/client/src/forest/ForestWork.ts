@@ -19,6 +19,8 @@ import {
   type FarmerView,
   type MapPiece,
   type WildSpot,
+  plantedFootOf,
+  type FarmRefusal,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
@@ -59,7 +61,10 @@ const REFUSAL_TEXT: Readonly<Record<string, string>> = {
   [FARM_REFUSAL.noSeed]: FOREST_TEXT.noSeed,
   [FARM_REFUSAL.toolTooWeak]: FOREST_TEXT.weakAxe,
   [FARM_REFUSAL.noRoomForTree]: WILD_TEXT.treeNeedsRoom,
+  [FARM_REFUSAL.closesTheWay]: WILD_TEXT.treeClosesWay,
 }
+/** A seed marked and still to be planted has no id yet. */
+const SOWN_ID = -1
 interface ForestView {
   trees: Map<string, { stage: string; hits: number; u: number; v: number }>
   farmers: Map<string, FarmerView>
@@ -144,6 +149,11 @@ export class ForestWork {
   get freeCells(): readonly Cell[] {
     return this.free
   }
+  /** Why a seed cannot go in the cell, with the seeds marked before it (`sown`) in the ground, or null. */
+  seedRefusal(cell: Cell, sown: readonly Cell[]): FarmRefusal | null {
+    const seeds = sown.map((place) => ({ id: SOWN_ID, ...plantedFootOf(place) }))
+    return this.ground.room(this.isEmpty, [...this.plantedPlaces(), ...seeds]).refusal(cell)
+  }
   /** Says why the server refused a blow or a seed. */
   refused(refusal: string): void {
     const { audio, feedback } = this
@@ -196,15 +206,16 @@ export class ForestWork {
     this.synced = true
     if (!changed) return
     const planted = this.plantedPlaces()
-    const isEmpty = (id: number) => this.roots.get(id)?.stage === null
     blockForest(
       this.map,
-      isEmpty,
+      this.isEmpty,
       planted.map((tree) => this.ground.pieceOf(tree)),
     )
-    this.free = this.ground.plantableCells(isEmpty, planted)
+    this.free = this.ground.room(this.isEmpty, planted).cells
     this.onGroundChanged()
   }
+  /** Whether one of the hill's own places has no tree, stump or seed. */
+  private readonly isEmpty = (id: number) => this.roots.get(id)?.stage === null
   private plantedPlaces(): PlantedPlace[] {
     const places: PlantedPlace[] = []
     for (const { spot } of this.roots.values())

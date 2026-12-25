@@ -7,7 +7,6 @@ import {
   STORM_DROPS,
   STUMP_TREE_SEED_ODDS,
   TREE_PLANT_ENERGY,
-  TREE_PLANT_SPACING,
   TREE_SEED_GROW_MS,
   TREE_SEED_SAPLING_AT_MS,
   TREE_SEED_SPROUT_AT_MS,
@@ -79,8 +78,6 @@ export const wildFacts = {
   seedSproutAtMs: TREE_SEED_SPROUT_AT_MS,
   seedSaplingAtMs: TREE_SEED_SAPLING_AT_MS,
   plantEnergy: TREE_PLANT_ENERGY,
-  /** Free cells left between two planted trees. */
-  plantGap: TREE_PLANT_SPACING - 1,
   stumpSeedOdds: STUMP_TREE_SEED_ODDS,
   weedsSeedOdds: WEEDS_SEED_ODDS,
   twigsRegrowMs: TWIGS_REGROW_MS,

@@ -1,5 +1,4 @@
 import {
-  areTreesTooClose,
   applyTilesToGround,
   checkHarvest,
   checkRipe,
@@ -132,15 +131,8 @@ export class FarmPlots {
   check(job: PlotJob, waiting: readonly PlotJob[]): FarmRefusal | null {
     const ctx = this.context()
     if (job.area) return this.checkArea(ctx, job, waiting)
-    const refusal = this.checkOne(ctx, job)
+    const refusal = this.checkOne(ctx, job, waiting)
     if (refusal) return refusal
-    // Seeds marked but not planted yet keep their room too (#150).
-    if (
-      job.action === ACTION.plantTree &&
-      waiting.some((other) => other.action === job.action && areTreesTooClose(other, job))
-    ) {
-      return FARM_REFUSAL.noRoomForTree
-    }
     if (this.waitingEnergy(waiting) + this.energyOf(job.action) > energyAt(ctx.doc.energy, ctx.now)) return 'no-energy'
     if (canRunsDry(ctx.doc.tools.canCharges, job, waiting)) return 'can-empty'
     if (job.seedId) {
@@ -280,12 +272,16 @@ export class FarmPlots {
     return action in ENERGY_BY_ACTION
   }
 
-  private checkOne(ctx: FarmContext, job: PlotJob): FarmRefusal | null {
+  private checkOne(ctx: FarmContext, job: PlotJob, waiting: readonly PlotJob[] = []): FarmRefusal | null {
     if (job.action === ACTION.till) return checkTill(ctx, job.u, job.v)
     if (job.action === ACTION.water) return checkWater(ctx, job.u, job.v)
     if (job.action === ACTION.harvest) return checkHarvest(ctx, job.u, job.v)
     if (job.action === ACTION.plant) return checkPlant(ctx, job.u, job.v, job.seedId ?? '')
-    if (job.action === ACTION.plantTree) return checkPlantTree(ctx, job.u, job.v)
+    if (job.action === ACTION.plantTree) {
+      // Seeds marked but not planted yet keep their room too (#150).
+      const sown = waiting.filter((other) => other.action === job.action)
+      return checkPlantTree(ctx, job.u, job.v, sown)
+    }
     return null
   }
 }

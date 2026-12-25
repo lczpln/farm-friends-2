@@ -391,6 +391,7 @@ export class ForestScene extends Phaser.Scene {
       toast: this.toast,
       feedback,
       freeCells: () => this.work.freeCells,
+      refusalOf: (cell, sown) => this.work.seedRefusal(cell, sown),
       send: (cell) => this.work.plant(cell),
       refused: (refusal) => this.work.refused(refusal),
     })

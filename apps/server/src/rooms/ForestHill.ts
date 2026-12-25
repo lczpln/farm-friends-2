@@ -97,8 +97,8 @@ export class ForestHill {
     return [...Object.values(this.doc.trees), ...Object.values(this.doc.planted)]
   }
   /** Where a seed can go now. */
-  plantableCells() {
-    return this.planting.plantableCells((id) => this.isEmpty(id), this.plantedPlaces())
+  roomForTrees() {
+    return this.planting.room((id) => this.isEmpty(id), this.plantedPlaces())
   }
   treesStandingOnHill(now: number): number {
     this.advance(now)
@@ -179,7 +179,8 @@ export class ForestHill {
     const far = checkPlace(this.map, at, { type: FOREST_SEED, u, v })
     if (far) return far
     if (countOf(doc.inventory, TREE_SEED.id) < 1) return FARM_REFUSAL.noSeed
-    if (!this.plantableCells().some((cell) => cell.u === u && cell.v === v)) return FARM_REFUSAL.noRoomForTree
+    const noRoom = this.roomForTrees().refusal({ u, v })
+    if (noRoom) return noRoom
     if (!spendEnergy(doc.energy, TREE_PLANT_ENERGY, now)) return FARM_REFUSAL.noEnergy
     removeItem(doc.inventory, TREE_SEED.id, 1)
     const root = this.spots.inCell(u, v)[0]
