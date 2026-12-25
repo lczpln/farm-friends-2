@@ -1,5 +1,4 @@
 import type Phaser from 'phaser'
-import { Geom } from 'phaser'
 import { DEPTH } from '../constants/depth'
 import { NAME_FONT_KEY, PLAQUE_FONT_KEY } from '../constants/entry'
 import { CHIP_MUTED } from '../constants/micPictures'
@@ -106,7 +105,8 @@ export class NameTag {
       .zone(0, 0, 1, 1)
       .setOrigin(0)
       .setDepth(DEPTH.names)
-      .setInteractive(new Geom.Rectangle(0, 0, 1, 1), Geom.Rectangle.Contains)
+      // No area of its own, or `setSize` would leave the touch at its first pixel.
+      .setInteractive()
     this.touch.input!.enabled = false
     this.touch.on('pointerup', (pointer: Phaser.Input.Pointer) => {
       if (pointer.getDistance() < CHIP_MIC.dragPx) onTap()
