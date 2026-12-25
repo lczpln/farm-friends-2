@@ -306,6 +306,10 @@ it was drawn by the same artist as that house.
   three quarters, not only idle. Eyes are 2x3 px, both whole in three quarters; pink blush only on the woman. The creation
   screen offers one pair of glasses (`oculos-grau`); the others in `art/wear` wait for the wardrobe: an item is exported
   only once a character's `wardrobe` lists it.
+- Hair under a hat (Lucas 2026-12-25): each cut that stands over some hat has a second item, `<cut>-chapeu`: the same model with its
+  top pressed on the skull (`TALL_CUTS`, `pressed` in `cabelos.py`). A look stores only the cut; `layerKeys` lays the `-chapeu` one
+  while an item of the slot `hat` is worn. A new cut that is tall needs its `-chapeu` wear file, in the same colours, in both
+  wardrobes, and any recipe or spin that names one of the cut's slots must take the `-chapeu` slots too.
 - Sewing (Lucas 2026-12-24): the clothes' detail never changes the frame or the pixel size. `art/models/costura.py` sews it on
   the bodies' clothes: what is thinner than 2 px (a collar, a button, a fold) is a mark, one letter a pixel, laid on the grid by
   the characters' `glb.snap`; what is wider (a cuff, a hem, a stripe, the plaid) is a shape that rides the body. The characters'

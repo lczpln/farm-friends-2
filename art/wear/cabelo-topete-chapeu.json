@@ -1,0 +1,61 @@
+{
+ "id": "cabelo-topete-chapeu",
+ "label": "Cabelo com topete (sob o chapéu)",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-topete-chapeu-lados",
+  "cabelo-topete-chapeu-b",
+  "cabelo-topete-chapeu"
+ ],
+ "colors": {
+  "cabelo-topete-chapeu-lados": "@cabelo",
+  "cabelo-topete-chapeu-b": "@cabelo",
+  "cabelo-topete-chapeu": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-topete-chapeu-lados": "@palha",
+    "cabelo-topete-chapeu-b": "@palha",
+    "cabelo-topete-chapeu": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-topete-chapeu-lados": "@tijolo",
+    "cabelo-topete-chapeu-b": "@tijolo",
+    "cabelo-topete-chapeu": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-topete-chapeu-lados": "@ferro",
+    "cabelo-topete-chapeu-b": "@ferro",
+    "cabelo-topete-chapeu": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-topete-chapeu-lados": "@algodao",
+    "cabelo-topete-chapeu-b": "@algodao",
+    "cabelo-topete-chapeu": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-topete-chapeu-lados": "@rocha-funda",
+    "cabelo-topete-chapeu-b": "@rocha-funda",
+    "cabelo-topete-chapeu": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-topete-chapeu-lados": "@terra",
+    "cabelo-topete-chapeu-b": "@terra",
+    "cabelo-topete-chapeu": "@terra"
+   }
+  }
+ },
+ "note": "cabelo-topete as a hat leaves it: its top pressed on the skull (art/models/cabelos.py, pressed). The game wears it in place of cabelo-topete under any hat; players never pick it."
+}

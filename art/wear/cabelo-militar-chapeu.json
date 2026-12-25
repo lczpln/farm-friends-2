@@ -1,0 +1,61 @@
+{
+ "id": "cabelo-militar-chapeu",
+ "label": "Militar (sob o chapéu)",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-militar-chapeu-lados",
+  "cabelo-militar-chapeu-b",
+  "cabelo-militar-chapeu"
+ ],
+ "colors": {
+  "cabelo-militar-chapeu-lados": "@cabelo",
+  "cabelo-militar-chapeu-b": "@cabelo",
+  "cabelo-militar-chapeu": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-militar-chapeu-lados": "@palha",
+    "cabelo-militar-chapeu-b": "@palha",
+    "cabelo-militar-chapeu": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-militar-chapeu-lados": "@tijolo",
+    "cabelo-militar-chapeu-b": "@tijolo",
+    "cabelo-militar-chapeu": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-militar-chapeu-lados": "@ferro",
+    "cabelo-militar-chapeu-b": "@ferro",
+    "cabelo-militar-chapeu": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-militar-chapeu-lados": "@algodao",
+    "cabelo-militar-chapeu-b": "@algodao",
+    "cabelo-militar-chapeu": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-militar-chapeu-lados": "@rocha-funda",
+    "cabelo-militar-chapeu-b": "@rocha-funda",
+    "cabelo-militar-chapeu": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-militar-chapeu-lados": "@terra",
+    "cabelo-militar-chapeu-b": "@terra",
+    "cabelo-militar-chapeu": "@terra"
+   }
+  }
+ },
+ "note": "cabelo-militar as a hat leaves it: its top pressed on the skull (art/models/cabelos.py, pressed). The game wears it in place of cabelo-militar under any hat; players never pick it."
+}

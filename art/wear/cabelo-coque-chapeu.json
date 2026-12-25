@@ -1,0 +1,85 @@
+{
+ "id": "cabelo-coque-chapeu",
+ "label": "Cabelo em coque (sob o chapéu)",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-coque-chapeu-lados",
+  "cabelo-coque-chapeu",
+  "cabelo-coque-chapeu-b",
+  "cabelo-coque-chapeu-sombra",
+  "cabelo-coque-chapeu-coque",
+  "cabelo-coque-chapeu-coque-b"
+ ],
+ "colors": {
+  "cabelo-coque-chapeu-lados": "@cabelo",
+  "cabelo-coque-chapeu": "@cabelo",
+  "cabelo-coque-chapeu-b": "@cabelo",
+  "cabelo-coque-chapeu-sombra": "@cabelo",
+  "cabelo-coque-chapeu-coque": "@cabelo",
+  "cabelo-coque-chapeu-coque-b": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-coque-chapeu-lados": "@palha",
+    "cabelo-coque-chapeu": "@palha",
+    "cabelo-coque-chapeu-b": "@palha",
+    "cabelo-coque-chapeu-sombra": "@palha",
+    "cabelo-coque-chapeu-coque": "@palha",
+    "cabelo-coque-chapeu-coque-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-coque-chapeu-lados": "@tijolo",
+    "cabelo-coque-chapeu": "@tijolo",
+    "cabelo-coque-chapeu-b": "@tijolo",
+    "cabelo-coque-chapeu-sombra": "@tijolo",
+    "cabelo-coque-chapeu-coque": "@tijolo",
+    "cabelo-coque-chapeu-coque-b": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-coque-chapeu-lados": "@ferro",
+    "cabelo-coque-chapeu": "@ferro",
+    "cabelo-coque-chapeu-b": "@ferro",
+    "cabelo-coque-chapeu-sombra": "@ferro",
+    "cabelo-coque-chapeu-coque": "@ferro",
+    "cabelo-coque-chapeu-coque-b": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-coque-chapeu-lados": "@algodao",
+    "cabelo-coque-chapeu": "@algodao",
+    "cabelo-coque-chapeu-b": "@algodao",
+    "cabelo-coque-chapeu-sombra": "@algodao",
+    "cabelo-coque-chapeu-coque": "@algodao",
+    "cabelo-coque-chapeu-coque-b": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-coque-chapeu-lados": "@rocha-funda",
+    "cabelo-coque-chapeu": "@rocha-funda",
+    "cabelo-coque-chapeu-b": "@rocha-funda",
+    "cabelo-coque-chapeu-sombra": "@rocha-funda",
+    "cabelo-coque-chapeu-coque": "@rocha-funda",
+    "cabelo-coque-chapeu-coque-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-coque-chapeu-lados": "@terra",
+    "cabelo-coque-chapeu": "@terra",
+    "cabelo-coque-chapeu-b": "@terra",
+    "cabelo-coque-chapeu-sombra": "@terra",
+    "cabelo-coque-chapeu-coque": "@terra",
+    "cabelo-coque-chapeu-coque-b": "@terra"
+   }
+  }
+ },
+ "note": "cabelo-coque as a hat leaves it: its top pressed on the skull (art/models/cabelos.py, pressed). The game wears it in place of cabelo-coque under any hat; players never pick it."
+}

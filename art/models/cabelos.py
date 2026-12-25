@@ -74,6 +74,34 @@ def hairline(front=0.40, temple=0.12, burn=-0.12, nape=-0.44):
     return height
 
 
+# ---- under a hat
+
+# what a cut's item under a hat is named: the same cut with its top pressed flat, so none of it stands over a crown
+UNDER_HAT = "chapeu"
+# the hat's edge over the forehead and at the nape (degrees over the head's middle): over it the hair lies on the skull
+HAT_EDGE_FRONT, HAT_EDGE_BACK = 27, 23
+# how far out hair may stand under the hat (head radii), what is left there of its own thickness, how fast it swells back
+# to its shape below the edge (radii a radian), and how round it turns there (higher: a sharper corner)
+HAT_ROOM, HAT_THICKNESS, HAT_SWELL = 1.02, 0.03, 2.6
+HAT_ROUNDING = 3
+
+
+def pressed(obj):
+    """Press a piece of hair under a hat: each point goes in towards the head's middle to what the hat leaves it."""
+    for v in obj.data.vertices:
+        p = (v.co - MIDDLE) / HEAD_R
+        out, around = p.length, math.hypot(p.x, p.y)
+        over = out - HAT_ROOM
+        if over <= 0:
+            continue
+        back = (1 + p.y / max(1e-6, around)) / 2
+        edge = math.radians(HAT_EDGE_FRONT + (HAT_EDGE_BACK - HAT_EDGE_FRONT) * back)
+        room = HAT_THICKNESS * math.tanh(over) + HAT_SWELL * max(0.0, edge - math.atan2(p.z, around))
+        left = (over ** -HAT_ROUNDING + room ** -HAT_ROUNDING) ** (-1 / HAT_ROUNDING)
+        v.co = MIDDLE + p * (HEAD_R * (HAT_ROOM + left) / out)
+    return obj
+
+
 # ---- the pieces hair is made of
 
 def slot_below(obj, z, slot):
@@ -144,10 +172,11 @@ def cut_where(obj, keep):
 
 
 class Cut:
-    """One item being modelled: its slots are its name and name-<part>."""
+    """One item being modelled: its slots are its name and name-<part>. under_hat: the cut as a hat leaves it."""
 
-    def __init__(self, arm, name):
+    def __init__(self, arm, name, under_hat=False):
         self.arm, self.name, self.count = arm, name, 0
+        self.under_hat = under_hat
 
     def slot(self, part=""):
         return f"{self.name}-{part}" if part else self.name
@@ -157,7 +186,7 @@ class Cut:
         return f"{self.name}.{self.count}"
 
     def add(self, obj):
-        return on_head(obj, self.arm)
+        return on_head(pressed(obj) if self.under_hat else obj, self.arm)
 
     def cap(self, r=1.045, part="lados", line=None):
         """The hair close to the skull, down to its hairline."""
@@ -494,6 +523,9 @@ ITEMS = {
     "barba": barba, "barba-longa": barba_longa, "cavanhaque": cavanhaque,
 }
 
+# the cuts that stand over some hat: each has an item under a hat too, which the game wears in its place (Lucas 2026-12-25)
+TALL_CUTS = [name for name in ITEMS if name.startswith("cabelo-") and name not in ("cabelo-raspado", "cabelo-ondas")]
+
 # ---- what is modelled in cells, one a pixel of the farm sheets (cabeca.cell_marks): rows from the nose outwards, a slot a
 # letter
 
@@ -528,6 +560,8 @@ def head_wear(arm, places):
     """Every haircut, beard and pair of glasses, bound to the head. places: what cabeca.head returns."""
     for name, model in ITEMS.items():
         model(Cut(arm, name))
+        if name in TALL_CUTS:
+            model(Cut(arm, f"{name}-{UNDER_HAT}", under_hat=True))
     for side, _ in SIDES:
         marks = [("bigode", "bigode", MOUSTACHE, (1, 0)), ("cavanhaque", "bigode", GOATEE, (1, 0)), *((name, "olho", rows, eye_cell(rows)) for name, rows in GLASSES.items())]
         for name, place, rows, first in marks:

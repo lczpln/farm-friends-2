@@ -1,0 +1,79 @@
+{
+ "id": "cabelo-maria-chiquinha-chapeu",
+ "label": "Maria-chiquinha (sob o chapéu)",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-maria-chiquinha-chapeu-lados",
+  "cabelo-maria-chiquinha-chapeu",
+  "cabelo-maria-chiquinha-chapeu-laco",
+  "cabelo-maria-chiquinha-chapeu-rabo",
+  "cabelo-maria-chiquinha-chapeu-rabo-b",
+  "cabelo-maria-chiquinha-chapeu-b"
+ ],
+ "colors": {
+  "cabelo-maria-chiquinha-chapeu-lados": "@cabelo",
+  "cabelo-maria-chiquinha-chapeu": "@cabelo",
+  "cabelo-maria-chiquinha-chapeu-laco": "@fruta",
+  "cabelo-maria-chiquinha-chapeu-rabo": "@cabelo",
+  "cabelo-maria-chiquinha-chapeu-rabo-b": "@cabelo",
+  "cabelo-maria-chiquinha-chapeu-b": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-maria-chiquinha-chapeu-lados": "@palha",
+    "cabelo-maria-chiquinha-chapeu": "@palha",
+    "cabelo-maria-chiquinha-chapeu-rabo": "@palha",
+    "cabelo-maria-chiquinha-chapeu-rabo-b": "@palha",
+    "cabelo-maria-chiquinha-chapeu-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-maria-chiquinha-chapeu-lados": "@tijolo",
+    "cabelo-maria-chiquinha-chapeu": "@tijolo",
+    "cabelo-maria-chiquinha-chapeu-rabo": "@tijolo",
+    "cabelo-maria-chiquinha-chapeu-rabo-b": "@tijolo",
+    "cabelo-maria-chiquinha-chapeu-b": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-maria-chiquinha-chapeu-lados": "@ferro",
+    "cabelo-maria-chiquinha-chapeu": "@ferro",
+    "cabelo-maria-chiquinha-chapeu-rabo": "@ferro",
+    "cabelo-maria-chiquinha-chapeu-rabo-b": "@ferro",
+    "cabelo-maria-chiquinha-chapeu-b": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-maria-chiquinha-chapeu-lados": "@algodao",
+    "cabelo-maria-chiquinha-chapeu": "@algodao",
+    "cabelo-maria-chiquinha-chapeu-rabo": "@algodao",
+    "cabelo-maria-chiquinha-chapeu-rabo-b": "@algodao",
+    "cabelo-maria-chiquinha-chapeu-b": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-maria-chiquinha-chapeu-lados": "@rocha-funda",
+    "cabelo-maria-chiquinha-chapeu": "@rocha-funda",
+    "cabelo-maria-chiquinha-chapeu-rabo": "@rocha-funda",
+    "cabelo-maria-chiquinha-chapeu-rabo-b": "@rocha-funda",
+    "cabelo-maria-chiquinha-chapeu-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-maria-chiquinha-chapeu-lados": "@terra",
+    "cabelo-maria-chiquinha-chapeu": "@terra",
+    "cabelo-maria-chiquinha-chapeu-rabo": "@terra",
+    "cabelo-maria-chiquinha-chapeu-rabo-b": "@terra",
+    "cabelo-maria-chiquinha-chapeu-b": "@terra"
+   }
+  }
+ },
+ "note": "cabelo-maria-chiquinha as a hat leaves it: its top pressed on the skull (art/models/cabelos.py, pressed). The game wears it in place of cabelo-maria-chiquinha under any hat; players never pick it."
+}

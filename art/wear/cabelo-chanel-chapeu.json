@@ -1,0 +1,77 @@
+{
+ "id": "cabelo-chanel-chapeu",
+ "label": "Cabelo chanel (sob o chapéu)",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-chanel-chapeu-casco",
+  "cabelo-chanel-chapeu",
+  "cabelo-chanel-chapeu-b",
+  "cabelo-chanel-chapeu-franja",
+  "cabelo-chanel-chapeu-franja-b"
+ ],
+ "colors": {
+  "cabelo-chanel-chapeu-casco": "@cabelo",
+  "cabelo-chanel-chapeu": "@cabelo",
+  "cabelo-chanel-chapeu-b": "@cabelo",
+  "cabelo-chanel-chapeu-franja": "@cabelo",
+  "cabelo-chanel-chapeu-franja-b": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-chanel-chapeu-casco": "@palha",
+    "cabelo-chanel-chapeu": "@palha",
+    "cabelo-chanel-chapeu-b": "@palha",
+    "cabelo-chanel-chapeu-franja": "@palha",
+    "cabelo-chanel-chapeu-franja-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-chanel-chapeu-casco": "@tijolo",
+    "cabelo-chanel-chapeu": "@tijolo",
+    "cabelo-chanel-chapeu-b": "@tijolo",
+    "cabelo-chanel-chapeu-franja": "@tijolo",
+    "cabelo-chanel-chapeu-franja-b": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-chanel-chapeu-casco": "@ferro",
+    "cabelo-chanel-chapeu": "@ferro",
+    "cabelo-chanel-chapeu-b": "@ferro",
+    "cabelo-chanel-chapeu-franja": "@ferro",
+    "cabelo-chanel-chapeu-franja-b": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-chanel-chapeu-casco": "@algodao",
+    "cabelo-chanel-chapeu": "@algodao",
+    "cabelo-chanel-chapeu-b": "@algodao",
+    "cabelo-chanel-chapeu-franja": "@algodao",
+    "cabelo-chanel-chapeu-franja-b": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-chanel-chapeu-casco": "@rocha-funda",
+    "cabelo-chanel-chapeu": "@rocha-funda",
+    "cabelo-chanel-chapeu-b": "@rocha-funda",
+    "cabelo-chanel-chapeu-franja": "@rocha-funda",
+    "cabelo-chanel-chapeu-franja-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-chanel-chapeu-casco": "@terra",
+    "cabelo-chanel-chapeu": "@terra",
+    "cabelo-chanel-chapeu-b": "@terra",
+    "cabelo-chanel-chapeu-franja": "@terra",
+    "cabelo-chanel-chapeu-franja-b": "@terra"
+   }
+  }
+ },
+ "note": "cabelo-chanel as a hat leaves it: its top pressed on the skull (art/models/cabelos.py, pressed). The game wears it in place of cabelo-chanel under any hat; players never pick it."
+}

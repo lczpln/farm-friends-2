@@ -1,0 +1,61 @@
+{
+ "id": "cabelo-repartido-chapeu",
+ "label": "Cabelo repartido (sob o chapéu)",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-repartido-chapeu-lados",
+  "cabelo-repartido-chapeu",
+  "cabelo-repartido-chapeu-b"
+ ],
+ "colors": {
+  "cabelo-repartido-chapeu-lados": "@cabelo",
+  "cabelo-repartido-chapeu": "@cabelo",
+  "cabelo-repartido-chapeu-b": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-repartido-chapeu-lados": "@palha",
+    "cabelo-repartido-chapeu": "@palha",
+    "cabelo-repartido-chapeu-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-repartido-chapeu-lados": "@tijolo",
+    "cabelo-repartido-chapeu": "@tijolo",
+    "cabelo-repartido-chapeu-b": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-repartido-chapeu-lados": "@ferro",
+    "cabelo-repartido-chapeu": "@ferro",
+    "cabelo-repartido-chapeu-b": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-repartido-chapeu-lados": "@algodao",
+    "cabelo-repartido-chapeu": "@algodao",
+    "cabelo-repartido-chapeu-b": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-repartido-chapeu-lados": "@rocha-funda",
+    "cabelo-repartido-chapeu": "@rocha-funda",
+    "cabelo-repartido-chapeu-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-repartido-chapeu-lados": "@terra",
+    "cabelo-repartido-chapeu": "@terra",
+    "cabelo-repartido-chapeu-b": "@terra"
+   }
+  }
+ },
+ "note": "cabelo-repartido as a hat leaves it: its top pressed on the skull (art/models/cabelos.py, pressed). The game wears it in place of cabelo-repartido under any hat; players never pick it."
+}
