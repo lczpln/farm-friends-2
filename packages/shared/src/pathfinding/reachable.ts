@@ -1,6 +1,8 @@
 import type { CollisionGrid } from '../collision/CollisionGrid'
 import { FOOTPRINT_HALF_SIZE_TILES } from '../constants/movement'
+import { PIECE_REACH_TILES } from '../constants/reach'
 import type { Vec2 } from '../iso/vector'
+import { onUseSide, tilesFromBeside, type UsePlace } from './usePlace'
 
 /** The 8 steps between collision cells, as findPath takes them. */
 const STEPS: readonly (readonly [number, number])[] = [
@@ -47,13 +49,32 @@ export function reachableCells(grid: CollisionGrid, from: Vec2, halfSize = FOOTP
 
 /** Whether some reached cell's centre lies within `reach` tiles of `point`. */
 export function reachesNear(grid: CollisionGrid, reached: Uint8Array, point: Vec2, reach: number): boolean {
+  return reachesWhere(grid, reached, point, reach, (u, v) => Math.hypot(u - point.x, v - point.y) <= reach)
+}
+
+/** Whether some reached cell is beside a place, on a side it is used from (USE_SIDES). */
+export function reachesUseSide(grid: CollisionGrid, reached: Uint8Array, place: UsePlace): boolean {
+  const { position, reach = PIECE_REACH_TILES } = place
+  const tooFarBy = tilesFromBeside(place)
+  const onSide = onUseSide(place) ?? (() => true)
+  return reachesWhere(grid, reached, position, reach, (u, v) => tooFarBy(u, v) === 0 && onSide(u, v))
+}
+
+/** Whether `suits` some reached cell's centre in the square of `reach` tiles around `point`. */
+function reachesWhere(
+  grid: CollisionGrid,
+  reached: Uint8Array,
+  point: Vec2,
+  reach: number,
+  suits: (u: number, v: number) => boolean,
+): boolean {
   const first = (tiles: number) => Math.max(0, grid.cellOf(tiles - reach))
   const lastColumn = Math.min(grid.columns - 1, grid.cellOf(point.x + reach))
   const lastRow = Math.min(grid.rows - 1, grid.cellOf(point.y + reach))
   for (let row = first(point.y); row <= lastRow; row++) {
     for (let column = first(point.x); column <= lastColumn; column++) {
       if (!reached[row * grid.columns + column]) continue
-      if (Math.hypot(grid.cellCentre(column) - point.x, grid.cellCentre(row) - point.y) <= reach) return true
+      if (suits(grid.cellCentre(column), grid.cellCentre(row))) return true
     }
   }
   return false

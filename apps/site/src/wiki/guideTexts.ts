@@ -204,7 +204,7 @@ export const DECORATE = {
   title: 'Como enfeitar a fazenda',
   place: 'Na Bolsa, escolha o enfeite e toque em Colocar. Arraste até o lugar certo e confirme.',
   move: 'Para mudar depois, toque na peça e escolha Mover. Também dá para mover a horta, o caixote, a casinha do cachorro já consertada (ele vai junto) e outras peças da fazenda. Enfeites podem voltar para a Bolsa em Guardar.',
-  path: 'O jogo não deixa fechar o caminho nem ocupar a frente da porteira.',
+  path: 'O jogo não deixa fechar o caminho nem ocupar a frente da porteira ou da caixa de correio.',
   indoors: 'Dentro de casa, do galinheiro e do celeiro cabem as máquinas e os enfeites marcados com “dentro de casa”.',
   indoorsTag: 'dentro de casa',
   touch: (pieces: string): string => `Alguns enfeites respondem ao toque: ${pieces}.`,
