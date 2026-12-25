@@ -26,6 +26,14 @@ export function viewOf({ scrollX, scrollY, width, height, zoom }: Camera, margin
   }
 }
 
+/**
+ * A world coordinate moved to the nearest whole px of the screen, counted from the view's edge (`from`): what keeps its
+ * size on the screen loses no row as the camera glides.
+ */
+export function onScreenPixel(at: number, from: number, zoom: number): number {
+  return from + Math.round((at - from) * zoom) / zoom
+}
+
 export function holds(outer: WorldBounds, inner: WorldBounds): boolean {
   return (
     inner.x >= outer.x &&

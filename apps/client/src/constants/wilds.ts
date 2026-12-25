@@ -300,9 +300,10 @@ export const ROCK_MARKS = {
 
 /**
  * A blow the tool is too weak for (critic r1: show it, few words): the tool bounces off with a clang, a spark and a
- * shake of the piece, and a short toast with the icon of the tier it needs.
+ * shake of the piece, and a short toast with the icon of the tier it needs. Told to wait its turn instead, the thing
+ * shakes and a paper over it says the same for `noteHoldMs`, as on the mine's rocks.
  */
-export const TOO_WEAK_FEEL = { shakeMs: 120, holdMs: 140 } as const
+export const TOO_WEAK_FEEL = { shakeMs: 120, holdMs: 140, noteHoldMs: 1800 } as const
 
 /** Tool tiers by number (Lucas 2026-12-11: everyone starts with iron, then bronze, prata, ouro). */
 export const TIER_NAMES: readonly string[] = ['ferro', 'bronze', 'prata', 'ouro']

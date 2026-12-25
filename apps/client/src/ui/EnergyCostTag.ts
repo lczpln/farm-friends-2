@@ -1,7 +1,9 @@
 import type Phaser from 'phaser'
 import { HUD_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import { ENERGY_TAG, FLOAT_LABEL, UI_DEPTH } from '../constants/ui'
+import type { Box } from '../names/nameBox'
 import { iconFrame } from './icons'
+import { clearOfTargets } from './kit/touchPoint'
 import { addScreenText } from './paperSlice'
 
 /**
@@ -14,7 +16,11 @@ export class EnergyCostTag {
   private readonly text: Phaser.GameObjects.BitmapText
   private cost = -1
 
-  constructor(scene: Phaser.Scene) {
+  constructor(
+    scene: Phaser.Scene,
+    /** What hangs on the screen for a finger (a queue's numbers): the cost shows clear of it. */
+    private readonly targets: () => readonly Box[],
+  ) {
     this.icon = scene.add
       .image(0, 0, ICONS_KEY, iconFrame(scene, 'energia'))
       .setOrigin(0, 0)
@@ -43,9 +49,9 @@ export class EnergyCostTag {
       this.text.setText(`-${cost}`)
     }
     const { offsetX, offsetY } = ENERGY_TAG
+    const { x, y: middle } = clearOfTargets({ x: screenX + offsetX, y: screenY + offsetY }, this.targets())
     const iconWidth = this.icon.width + FLOAT_LABEL.iconGap
-    const left = Math.round(screenX + offsetX - (iconWidth + this.text.width) / 2)
-    const middle = screenY + offsetY
+    const left = Math.round(x - (iconWidth + this.text.width) / 2)
     this.icon.setPosition(left, Math.round(middle - this.icon.height / 2)).setVisible(true)
     this.text.setPosition(left + iconWidth, Math.round(middle - this.text.height / 2)).setVisible(true)
   }

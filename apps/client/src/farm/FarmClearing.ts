@@ -24,6 +24,7 @@ import {
   type Vec2,
   type WildDrop,
   type WildSheet,
+  wildNow,
   wildSpotOf,
   wildWorkFootOf,
   type WildSpot,
@@ -48,6 +49,7 @@ import {
   WILD_TEXT,
   type WildAction,
 } from '../constants/wilds'
+import type { ChoreClearing, ClearingQuote } from '../chores/FarmerChores'
 import type { Player } from '../entities/Player'
 import type { GameAudio } from '../audio/GameAudio'
 import type { GameFeedback } from '../state/GameFeedback'
@@ -102,7 +104,7 @@ export interface ClearingParts {
  * decides), and makes every blow read at a glance: the tree shudders and drops chips, falls with a creak and a crash,
  * weeds squash flat in a spray of blades, a stump is wrenched out; what fell flies to the bag on the server's word.
  */
-export class FarmClearing {
+export class FarmClearing implements ChoreClearing {
   readonly wilds: FarmWilds
   private readonly work: WildWork
   private readonly look: WildEffects
@@ -157,38 +159,64 @@ export class FarmClearing {
     return this.work.isBusy
   }
 
-  /** "Roçar" or "Cortar" on a piece: the farmer goes and clears it. */
-  order(pieceId: number, action: WildAction): void {
+  get isSwinging(): boolean {
+    return this.work.isSwinging
+  }
+
+  /** "Roçar" or "Cortar" on a piece: the farmer goes and clears it. False when he does not set off. */
+  order(pieceId: number, action: WildAction): boolean {
     const placed = this.placedSpot(pieceId)
-    if (!placed) return
+    if (!placed) return false
     // A storm's trunk is worked from its root (#305): its foot lies in the middle of the trunk.
     const { session } = this.parts
     const foot = wildWorkFootOf(session.store.doc, session.ground, session.wilds, pieceId, session.store.now())
     const spot = foot ? { ...placed, position: foot } : placed
-    if (this.bagRefuses(pieceId)) return
-    if (!this.work.start({ spot, action, solid: this.wilds.isSolid(pieceId) })) {
-      this.parts.audio.play(SOUND.denied)
+    // A full Bolsa refuses before the farmer walks or swings (#410).
+    if (this.quote(pieceId).refusal === FARM_REFUSAL.bagFull) {
+      this.refuse(pieceId, FARM_REFUSAL.bagFull)
+      return false
     }
+    const setsOff = this.work.start({ spot, action, solid: this.wilds.isSolid(pieceId) })
+    if (!setsOff) this.parts.audio.play(SOUND.denied)
+    return setsOff
   }
 
-  /**
-   * A full Bolsa refuses before the farmer walks or swings (#410): the piece shakes and the paper over it says why.
-   * Returns whether it refused.
-   */
-  private bagRefuses(pieceId: number): boolean {
-    const { session, scene, feedback } = this.parts
-    const { ground, wilds, fieldOrigin, store } = session
-    const context = farmContext({ doc: store.doc, ground, wilds, fieldOrigin }, store.now())
-    if (checkCut(context, pieceId) !== FARM_REFUSAL.bagFull) return false
+  /** What clearing a piece to the end would take now, by the rules each blow is judged with. */
+  quote(pieceId: number): ClearingQuote {
+    const { ground, wilds, fieldOrigin, store } = this.parts.session
+    const now = store.now()
+    const spot = this.placedSpot(pieceId)
+    const standing = spot && wildNow(store.doc, ground, spot, now)
+    const sheet = standing?.stage ? wildSheetOf(standing.stage) : undefined
+    if (!standing || !sheet) return { refusal: FARM_REFUSAL.nothingToCut, energy: 0 }
+    const context = farmContext({ doc: store.doc, ground, wilds, fieldOrigin }, now)
+    return { refusal: checkCut(context, pieceId), energy: (sheet.hits - standing.hits) * sheet.energyPerHit }
+  }
+
+  /** Shows on a piece why it cannot be cleared: it shakes, and what is missing is said over its top. */
+  refuse(pieceId: number, refusal: FarmRefusal): void {
+    const { scene, feedback, audio } = this.parts
     const image = this.wilds.imageOf(pieceId)
     const spot = this.placedSpot(pieceId)
-    // Over the top of the piece, which shakes; its foot when it has no image.
-    const at = image
+    // Its foot when it has no image.
+    const top = image
       ? this.parts.toScreen({ x: image.x, y: image.y - image.displayHeight * image.originY })
       : spot && this.onScreen(spot.position)
     if (image) shakeFeel(scene, [image], BAG_FULL_SHAKE)
-    if (at) feedback.emit('bagFull', { screenX: at.x, screenY: at.y })
-    return true
+    if (!top) return
+    const at = { screenX: top.x, screenY: top.y }
+    const sheet = wildSheetOf(this.wilds.stageNow(pieceId) ?? '')
+    if (refusal === FARM_REFUSAL.bagFull) feedback.emit('bagFull', at)
+    else if (refusal === FARM_REFUSAL.noEnergy) feedback.emit('noEnergy', {})
+    else if (refusal === FARM_REFUSAL.toolTooWeak && sheet?.tool) {
+      const { tool, minTier } = sheet
+      const note = {
+        text: needTierText(minTier),
+        iconId: toolTierIcon(tool, minTier),
+        holdMs: TOO_WEAK_FEEL.noteHoldMs,
+      }
+      feedback.emit('toolMissing', { ...note, ...at })
+    } else audio.play(SOUND.denied)
   }
 
   /** The wild spot where the doc has it standing now. */

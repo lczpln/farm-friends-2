@@ -10,6 +10,7 @@ import {
   bubbleOf,
   cameraSettled,
   dialogOnPage,
+  freezeGame,
   openGame,
   startingAt,
   plantByDrag,
@@ -19,6 +20,7 @@ import {
   stillOnPage,
   tapTile,
   tileOnPage,
+  unfreezeGame,
   waitForWorkDone,
   walkTo,
 } from './game'
@@ -27,6 +29,12 @@ import {
 // checked on the server (apps/server farmRoom.test.ts, shared farming tests). No client can move that clock.
 /** A ground point beside the field (maps/farm.tmj zone "field": cells u 17-24, v 16-23). */
 const OFF_FIELD = { x: 15.5, y: 18.5 }
+/** Wild things of maps/farm.tmj within reach of one view, by map id, and where to tap each. */
+const TREE = { id: 50, tap: [27.6, 19.6] } as const
+const ROCK = { id: 33, tap: [30.5, 24.4] } as const
+const TWIGS = { id: 48, tap: [29.8, 17.9] } as const
+const WEEDS = { id: 29, tap: [29.5, 22.4] } as const
+const AMONG_THEM = [29.5, 20.5] as const
 
 test('plants from the seed arc with the energy cost over the finger, then waters with the can in hand, in a debug rain', async ({
   page,
@@ -258,5 +266,48 @@ test('a bronze can set to the line on the chip waters 3 plots in one swing for 2
   const after = await api(page, () => window.__ff2!.player())
   expect(before.energy - after.energy).toBeCloseTo(2, 0)
   expect(before.canCharges - after.canCharges).toBe(3)
+  expect(errors).toEqual([])
+})
+
+test('told while he fells a tree, a rock and twigs wait by number and are done in order; the X on a number takes weeds out', async ({
+  page,
+}) => {
+  const errors = await openGame(page, startingAt(...AMONG_THEM))
+  const chores = () => api(page, () => window.__ff2!.chores())
+  const numbers = () => api(page, () => window.__ff2!.choreNumbersOnPage())
+  const bubbles = () => api(page, () => window.__ff2!.bubbleOptions().map(({ action }) => action))
+  const choose = async (action: string) => {
+    const bubble = await bubbleOf(page, action)
+    await page.mouse.click(bubble.x, bubble.y)
+  }
+  // He waits while he is told, however slow the machine: the queue is whole when he sets off.
+  await freezeGame(page)
+  await tapTile(page, ...TREE.tap)
+  await choose('chop')
+  await tapTile(page, ...ROCK.tap)
+  expect(await chores()).toEqual([TREE.id, ROCK.id])
+  // What is gathered by hand shows the hand first (Lucas 2026-12-25).
+  await tapTile(page, ...TWIGS.tap)
+  expect(await bubbles()).toEqual(['walk', 'gather'])
+  await choose('gather')
+  await tapTile(page, ...WEEDS.tap)
+  expect(await chores()).toEqual([TREE.id, ROCK.id, TWIGS.id, WEEDS.id])
+  expect((await numbers()).map(({ number }) => number)).toEqual([1, 2, 3, 4])
+
+  // The numbers spring up as he sets off; he waits again while the last one is tapped.
+  await unfreezeGame(page)
+  const last = await stillOnPage(page, async () => (await numbers()).at(-1)!)
+  await freezeGame(page)
+  await page.mouse.click(last.x, last.y)
+  expect(await bubbles()).toEqual(['walk', 'drop-chore'])
+  await choose('drop-chore')
+  expect(await chores()).toContain(TWIGS.id)
+  expect(await chores()).not.toContain(WEEDS.id)
+
+  await unfreezeGame(page)
+  await page.waitForFunction(() => window.__ff2!.chores().length === 0 && window.__ff2!.pendingCommands() === 0)
+  const bag = (await api(page, () => window.__ff2!.player())).inventory.map(({ itemId }) => itemId)
+  expect(bag).toEqual(expect.arrayContaining(['lenha', 'pedra']))
+  expect(bag).not.toContain('capim')
   expect(errors).toEqual([])
 })

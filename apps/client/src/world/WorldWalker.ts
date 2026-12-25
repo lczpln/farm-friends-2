@@ -60,8 +60,9 @@ export class WorldWalker {
   /**
    * Walks the player to use something: to the nearest free place beside it, on whichever side they are, or not at all
    * when already beside it; there they face it and `use` runs. False when nowhere in reach of it can be walked to.
+   * `viewFollows` false leaves the view where it is: the player is looking at something else.
    */
-  walkBeside(place: UsePlace, use: () => void): boolean {
+  walkBeside(place: UsePlace, use: () => void, viewFollows = true): boolean {
     this.cancelArrival()
     const path = findPathBeside(this.collision, this.player.position, place)
     if (!path) return false
@@ -69,18 +70,18 @@ export class WorldWalker {
       this.player.face(place.position.x, place.position.y)
       use()
     }
-    if (path.length > 0) return this.walkAlong(path, arrive)
+    if (path.length > 0) return this.walkAlong(path, arrive, viewFollows)
     this.player.stopPath()
-    this.follow()
+    if (viewFollows) this.follow()
     arrive()
     return true
   }
 
-  private walkAlong(path: readonly Vec2[], onArrival?: () => void): boolean {
+  private walkAlong(path: readonly Vec2[], onArrival?: () => void, viewFollows = true): boolean {
     this.onArrival = path.length > 0 ? onArrival : undefined
     if (path.length === 0) return false
     this.player.walkPath(path)
-    this.follow()
+    if (viewFollows) this.follow()
     const destination = path[path.length - 1]!
     tileToWorld(destination.x, destination.y, this.scratch)
     this.walkTarget
@@ -98,6 +99,18 @@ export class WorldWalker {
   /** Drops the action waiting for the end of the walk. */
   cancelArrival(): void {
     this.onArrival = undefined
+  }
+
+  /** On the way to something that waits for the end of the walk. */
+  get isOnErrand(): boolean {
+    return this.onArrival !== undefined
+  }
+
+  /** The player stops where they are, and what waited for the end of the walk is dropped with its marker. */
+  halt(): void {
+    this.cancelArrival()
+    this.player.stopPath()
+    this.walkTarget.setVisible(false)
   }
 
   /**

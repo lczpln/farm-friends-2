@@ -28,6 +28,8 @@ export interface WorkJob extends Job {
   cells?: Job[]
   /** What the area costs at once. */
   energy?: number
+  /** The chore it belongs to (`chores/FarmerChores`), worked when that one's turn comes. */
+  chore?: number
 }
 
 type State = 'idle' | 'walking' | 'working'
@@ -38,6 +40,8 @@ type State = 'idle' | 'walking' | 'working'
  * lands (WORK_IMPACT_MS), so the ground changes on the blow. WorkMarks shows what is still to do.
  */
 export class WorkQueue {
+  /** The chore whose marks he works now: the others wait, however near they are. */
+  turn: number | undefined
   private readonly jobs: WorkJob[] = []
   private readonly marks: WorkMarks
   private state: State = 'idle'
@@ -63,18 +67,44 @@ export class WorkQueue {
     return this.state !== 'idle' || this.jobs.length > 0
   }
 
-  /** Marks a cell (or an area's plots); false when it is already marked or the marks would overflow. */
-  add(job: WorkJob): boolean {
+  /** At a plot, working it. */
+  get isWorking(): boolean {
+    return this.state === 'working'
+  }
+
+  /** Whether a mark fits: on a cell with none yet, and no more marks than there may be. */
+  takes(job: WorkJob): boolean {
     const marked = this.jobs.reduce((sum, other) => sum + (other.cells?.length ?? 1), 0)
-    if (
-      marked + (job.cells?.length ?? 1) > MAX_WORK_MARKS ||
-      this.jobs.some((other) => other.u === job.u && other.v === job.v)
-    ) {
-      return false
-    }
+    return (
+      marked + (job.cells?.length ?? 1) <= MAX_WORK_MARKS &&
+      !this.jobs.some((other) => other.u === job.u && other.v === job.v)
+    )
+  }
+
+  /** Marks a cell (or an area's plots); false when the mark does not fit. */
+  add(job: WorkJob): boolean {
+    if (!this.takes(job)) return false
     this.jobs.push(job)
     this.syncMarkers()
     return true
+  }
+
+  /** Whether a chore has marks left. */
+  has(chore: number): boolean {
+    return this.jobs.some((job) => job.chore === chore)
+  }
+
+  /** Drops one chore's marks; if he was at one of them, he stops. */
+  drop(chore: number): void {
+    if (this.current?.chore === chore) {
+      if (this.state === 'working') this.player.endWork()
+      else this.player.stopPath()
+      this.current = undefined
+      this.state = 'idle'
+    }
+    const kept = this.jobs.filter((job) => job.chore !== chore)
+    this.jobs.splice(0, this.jobs.length, ...kept)
+    this.syncMarkers()
   }
 
   /** Shakes a brief mark on a cell whose work was refused, then removes it. */
@@ -84,6 +114,7 @@ export class WorkQueue {
 
   /** Drops every mark and stops the work (a walk order or the keyboard takes over). */
   clear(): void {
+    if (this.state === 'working') this.player.endWork()
     this.jobs.length = 0
     this.current = undefined
     this.state = 'idle'
@@ -124,8 +155,9 @@ export class WorkQueue {
   }
 
   private startNext(): void {
-    const index = nearestJob(this.jobs, this.player.position)
-    const job = index >= 0 ? this.jobs[index] : undefined
+    if (this.jobs.length === 0) return
+    const due = this.jobs.filter((job) => job.chore === this.turn)
+    const job = due[nearestJob(due, this.player.position)]
     if (!job) return
     this.current = job
     if (this.inReach(job)) {

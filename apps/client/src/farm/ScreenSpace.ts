@@ -2,6 +2,7 @@ import { estufaOf } from './plotSpace'
 import { FARM_PIECE, tileToWorld, vec2, type GameMap } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
+import type { Box } from '../names/nameBox'
 
 /** A cell's middle, as a share of the cell. */
 const CELL_CENTRE = 0.5
@@ -23,6 +24,13 @@ export class ScreenSpace {
     const camera = this.scene.cameras.main
     const view = camera.worldView
     return { x: (world.x - view.x) * camera.zoom, y: (world.y - view.y) * camera.zoom }
+  }
+
+  /** A box of the world on the screen. */
+  boxToScreen({ left, top, right, bottom }: Box): Box {
+    const from = this.toScreen({ x: left, y: top })
+    const to = this.toScreen({ x: right, y: bottom })
+    return { left: from.x, top: from.y, right: to.x, bottom: to.y }
   }
 
   /** The farmer's middle and the top of their head on the screen. */

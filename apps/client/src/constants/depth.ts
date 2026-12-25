@@ -29,6 +29,8 @@ export const DEPTH = {
   forestMarks: 760_001,
   /** The farmer's see-through copy while a piece in front of them is faded. */
   farmerGhost: 700_000,
+  /** The numbers over what the farmer was told to do: over the night's dark, under the names (chores/ChorePins). */
+  chorePins: 790_000,
   /** Other players' names, over everything on the ground. */
   names: 800_000,
   bubbles: 900_000,

@@ -26,6 +26,8 @@ export interface Interactable {
   onSelection?: (selected: boolean) => void
   /** The map piece tapped (its Tiled object id), for actions on that one piece (cutting it). */
   pieceId?: number
+  /** The farmer was told to do it (`chores/FarmerChores`): which of his chores it is. */
+  choreId?: number
 }
 
 /** One bubble: an action, or a seed of the planting arc (with how many the bag holds). */
@@ -85,4 +87,6 @@ export interface ChosenAction {
   seedId?: string
   /** The floor picked in the cart's arc (#184). */
   stop?: number
+  /** The chore the bubbles opened on, if any. */
+  choreId?: number
 }

@@ -1,13 +1,6 @@
-import {
-  FARM_COMMAND,
-  FARM_PIECE,
-  isNearPiece,
-  type GameMap,
-  type MapPiece,
-  type UsePlace,
-  type Vec2,
-} from '@ff2/shared'
+import { FARM_COMMAND, FARM_PIECE, isNearPiece, type GameMap, type MapPiece, type Vec2 } from '@ff2/shared'
 import type { GameAudio } from '../audio/GameAudio'
+import type { FarmerChores } from '../chores/FarmerChores'
 import { SOUND } from '../constants/audio'
 import { EFFECT, PIECE_SQUASH } from '../constants/effects'
 import { WELL_SPLASH, WELL_USE } from '../constants/farm'
@@ -31,6 +24,8 @@ export interface FarmSiteParts {
   map: GameMap
   session: FarmSession
   player: Player
+  /** What the farmer was told to do: the can is filled in its turn. */
+  chores: FarmerChores
   audio: GameAudio
   feedback: GameFeedback
   effects: WorkEffects
@@ -49,8 +44,6 @@ export interface FarmSiteParts {
   chestGrowth: () => ChestGrowth | undefined
   /** Walks the farmer to a ground point (tiles), then calls back. */
   walkTo: (u: number, v: number, onArrival?: () => void) => void
-  /** Walks the farmer to the nearest place beside something, then uses it. */
-  walkBeside: (place: UsePlace, use: () => void) => boolean
 }
 
 /** The places of the farm the farmer goes to and uses: the pond (casting), the well (the can), the shipping box and the seed crate. */
@@ -59,16 +52,18 @@ export class FarmSites {
 
   /** Walks to the bank by the tapped water (tiles) and casts into it. */
   goFishing(tapped: Vec2): void {
-    const { map, player, fishing, audio, walkTo } = this.parts
-    if (fishing) goFishing({ map, player, fishing, walkTo, denied: () => audio.play(SOUND.denied) }, tapped)
+    const { map, player, chores, fishing, audio, walkTo } = this.parts
+    if (!fishing) return
+    // By the water already he casts where he stands, with no walk to call off what he was doing.
+    chores.clear()
+    goFishing({ map, player, fishing, walkTo, denied: () => audio.play(SOUND.denied) }, tapped)
   }
 
-  /** "Tirar água": the farmer walks up to the well's nearest side and draws there. */
+  /** "Tirar água": the farmer walks up to the well's nearest side and draws there, after what he was told before. */
   goToWell(): void {
     if (!this.parts.session.canWork) return
     const well = this.wellPiece()
-    if (!well) return
-    this.parts.walkBeside(well, () => this.drawWater())
+    if (well) this.parts.chores.addUse(well.id, well, () => this.drawWater())
   }
 
   /** At the box: the panel opens on what can go in it. */

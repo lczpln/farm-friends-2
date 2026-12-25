@@ -10,6 +10,7 @@ import {
   BUBBLE_COUNT_OFFSET_PX,
   BUBBLE_EMPTY,
   BUBBLE_FEEL,
+  BUBBLE_ICON_TINTS,
   BUBBLE_LIST,
   BUBBLE_LOCKED,
   BUBBLE_MORPH,
@@ -20,6 +21,7 @@ import {
   RISKY_ACTIONS,
   LOCK_BADGE,
 } from '../constants/interaction'
+import type { Box } from '../names/nameBox'
 import { prefersReducedMotion, shakeFeel } from '../ui/kit/feel'
 import { iconFrame } from '../ui/icons'
 import { ensurePipTexture } from '../ui/kit/Pip'
@@ -208,6 +210,10 @@ export class ActionBubbles {
   get selectedPiece() {
     return this.open?.pieceId
   }
+  /** The chore the open bubbles are about, if any. */
+  get selectedChore(): number | undefined {
+    return this.open?.choreId
+  }
   get isOpen(): boolean {
     return this.open !== undefined
   }
@@ -215,6 +221,17 @@ export class ActionBubbles {
   /** Whether a game object is one of the bubbles (taps on it are not walks). */
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
     return this.bubbles.some((bubble) => bubble.paper === gameObject)
+  }
+
+  /** The box round each open bubble (world px). */
+  get covers(): Box[] {
+    const reach = BUBBLE_RADIUS / this.scene.cameras.main.zoom
+    return this.bubbleCentres().map(({ x, y }) => ({
+      left: x - reach,
+      right: x + reach,
+      top: y - reach,
+      bottom: y + reach,
+    }))
   }
 
   /** The bubble centres currently shown, in world px (for scripted checks). */
@@ -470,7 +487,10 @@ export class ActionBubbles {
       bubble.homeX = centre.x
       bubble.iconX = bubble.row ? centre.x - BUBBLE_LIST.width / 2 + BUBBLE_LIST.iconX : centre.x
       paper.setPosition(centre.x, centre.y).setInteractive()
-      icon.setPosition(bubble.iconX, centre.y).setFrame(iconFrame(this.scene, option.iconId))
+      icon
+        .setPosition(bubble.iconX, centre.y)
+        .setFrame(iconFrame(this.scene, option.iconId))
+        .setTint(BUBBLE_ICON_TINTS[option.action])
       this.setEmpty(bubble, option.empty === true)
       if (option.risky && !option.empty) paper.setTint(BUBBLE_RISKY.paperTint)
 
@@ -692,6 +712,7 @@ export class ActionBubbles {
       .setVisible(true)
     icon
       .setFrame(bubble.icon.frame.name)
+      .setTint(bubble.icon.tintTopLeft)
       .setPosition(bubble.icon.x, bubble.icon.y)
       .setScale(bubble.icon.scale)
       .setAlpha(1)
@@ -749,6 +770,7 @@ export class ActionBubbles {
     return {
       target: target.target,
       pieceId: target.pieceId,
+      choreId: target.choreId,
       action: option.action,
       tile: target.tile,
       seedId: option.seedId,

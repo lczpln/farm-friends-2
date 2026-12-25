@@ -19,6 +19,16 @@ describe('PathWalker', () => {
     expect(position.y).toBeCloseTo(3)
   })
 
+  it('tells how much of the way is left, round its corners', () => {
+    const walker = new PathWalker()
+    const position = vec2(1, 1)
+    expect(walker.leftFrom(position)).toBe(0)
+    walker.follow([vec2(3, 1), vec2(3, 4)])
+    expect(walker.leftFrom(position)).toBeCloseTo(5)
+    walker.step(new CollisionGrid(10, 10), position, 3, vec2())
+    expect(walker.leftFrom(position)).toBeCloseTo(2)
+  })
+
   it('drops the path when something blocks it', () => {
     const grid = new CollisionGrid(10, 10)
     grid.blockPolygon([vec2(2, 0), vec2(3, 0), vec2(3, 10), vec2(2, 10)])
