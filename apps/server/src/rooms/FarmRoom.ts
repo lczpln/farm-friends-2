@@ -131,6 +131,7 @@ import { SoilFeed, type SoilSource } from './soilFeed'
 import { FarmThefts } from './farmThefts'
 import { DaniloVisit, standBeside, type DaniloStop } from './daniloVisit'
 import { MapRoom, type MapRoomDeps, type Place, type SeatClient } from './MapRoom'
+import { seatHeld } from './presence'
 import { answerTravel } from './travel'
 import { applyMove, isRecord } from './walking'
 import { openRoomVoice } from '../voice/roomVoice'
@@ -1146,8 +1147,9 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
    * letters go in when he reaches the mailbox (#289), not before.
    */
   private tickOwner(): void {
-    if (!this.ownerClient() || this.ensureRound()) return
-    this.run(this.tick())
+    if (!this.ownerClient()) return
+    seatHeld(this.deps, this.ownerId)
+    if (!this.ensureRound()) this.run(this.tick())
   }
 
   /** Start a pending round once, whichever clock gets to midnight first. */

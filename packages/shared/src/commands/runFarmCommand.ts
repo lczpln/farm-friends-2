@@ -36,7 +36,7 @@ import { grindFeed, storeInSilo, takeEgg } from '../coop/coop'
 import { castLine, reelIn, type CatchResult } from '../fishing/fishing'
 import type { BuildWhat, CastLine, LevelProgress } from '../player/PlayerDoc'
 import { totalXpToReach } from '../progress/level'
-import { openJar, touchPlayer } from '../progress/rested'
+import { openJar } from '../progress/rested'
 import { settleStorms, stormsPassed } from '../wilds/storm'
 import { growWilds } from '../wilds/wildGrowth'
 import { cutWild, type CutResult } from '../wilds/wilds'
@@ -286,7 +286,6 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       bica = waterBica(ctx, bicaMorning(ctx.now)) ?? bica
       if (command.soil || bica) applyTilesToGround(ctx.ground, ctx.doc, ctx.now)
       const storm = settleStorms(ctx, storms, command.farmers ?? [])
-      touchPlayer(ctx.doc.progress, ctx.now)
       settleAnimals(ctx.doc, ctx.now)
       const finished = settleBuilds(ctx.doc, ctx.now)
       // If the channel was first repaired after 05:00, do not backdate it to that morning.

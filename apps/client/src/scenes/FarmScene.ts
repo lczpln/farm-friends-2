@@ -1572,6 +1572,7 @@ export class FarmScene extends Phaser.Scene {
     this.mover?.update(deltaMs, this.connection?.blocksPlay ?? false)
     const paused = this.playBlocked
     this.work.update(deltaMs, paused)
+    if (!paused) this.touch.putSpentAway()
     this.clearing.update(deltaMs, paused)
     this.fishing?.update(deltaMs, paused)
     this.walker.update(deltaMs, paused || !!this.interior?.resting)
