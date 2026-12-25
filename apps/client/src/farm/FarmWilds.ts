@@ -36,6 +36,7 @@ import { PIECE_LOOPS } from '../constants/motion'
 import type { GroundShadows } from '../world/GroundShadows'
 import { depthOfPiece } from '../world/depth'
 import { addPieceImage, shadowStampOf } from '../world/PieceLayer'
+import { treeLook } from '../world/pieceName'
 import type { FarmSession } from './FarmSession'
 import { isRockSpot, RockMarks, rubbleStrength } from './RockMarks'
 
@@ -334,7 +335,7 @@ export class FarmWilds {
     this.images.set(spot.id, image)
     this.grownShown.set(spot.id, spot)
     const atlas = this.scene.textures.get(PIECES_ATLAS_KEY)
-    this.shadows.replace(spot.id, shadowStampOf(atlas, spot.frame, piece, image.x, image.y))
+    this.shadows.replace(spot.id, shadowStampOf(atlas, image.name, piece, image.x, image.y))
     this.hooks.redrawn?.(image)
     this.hooks.added?.(piece, image, this.synced)
     this.showGrownHits(spot)
@@ -352,10 +353,11 @@ export class FarmWilds {
     if (!image || !samePlace || loops || image instanceof Phaser.GameObjects.Sprite) return false
     const piece = this.grownPieceOf(spot)
     this.hooks.removed?.(spot.id, image)
-    image.setFrame(spot.frame).setName(spot.frame).setDepth(depthOfPiece(piece))
+    const look = treeLook(spot.frame, spot.id)
+    image.setFrame(look).setName(look).setDepth(depthOfPiece(piece))
     this.grownShown.set(spot.id, spot)
     const atlas = this.scene.textures.get(PIECES_ATLAS_KEY)
-    this.shadows.replace(spot.id, shadowStampOf(atlas, spot.frame, piece, image.x, image.y))
+    this.shadows.replace(spot.id, shadowStampOf(atlas, look, piece, image.x, image.y))
     this.hooks.redrawn?.(image)
     this.hooks.added?.(piece, image, false)
     if (this.synced && grewFrom(shown.frame, spot.frame)) this.hooks.grew?.(spot, image, spot.frame)
@@ -411,17 +413,18 @@ export class FarmWilds {
       this.shadows.replace(spot.id, null)
       return
     }
-    const loop = stage === spot.frame ? PIECE_LOOPS[stage] : undefined
+    const look = treeLook(stage, spot.id)
+    const loop = stage === spot.frame ? PIECE_LOOPS[look] : undefined
     if (image instanceof Phaser.GameObjects.Sprite) {
       if (loop && image.scene.anims.exists(loop)) image.play({ key: loop, startFrame: 0 })
       else image.stop()
     }
-    if (!loop) image.setFrame(stage)
+    if (!loop) image.setFrame(look)
     this.hooks.redrawn?.(image)
     const found = this.map.pieces.find((p) => p.id === spot.id)
     const piece = found && pieceAt(found, this.source.placeOf(spot))
     const atlas = image.scene.textures.get(PIECES_ATLAS_KEY)
-    this.shadows.replace(spot.id, piece ? shadowStampOf(atlas, stage, piece, foot.x, foot.y) : null)
+    this.shadows.replace(spot.id, piece ? shadowStampOf(atlas, look, piece, foot.x, foot.y) : null)
   }
 
   /**
