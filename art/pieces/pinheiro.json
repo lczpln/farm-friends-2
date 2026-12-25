@@ -71,9 +71,9 @@
     "file": "models/araucaria.glb",
     "shadowOval": {
      "rx": 0.72,
-     "ry": 0.62,
-     "offsetX": 22,
-     "offsetY": -4
+     "ry": 0.7,
+     "offsetX": 46,
+     "offsetY": 6
     }
    }
   },
@@ -88,9 +88,43 @@
     "unit": 1.8,
     "shadowOval": {
      "rx": 0.72,
-     "ry": 0.62,
-     "offsetX": 20,
-     "offsetY": -4
+     "ry": 0.7,
+     "offsetX": 42,
+     "offsetY": 6
+    }
+   }
+  },
+  "Largo": {
+   "glb": {
+    "file": "models/pinheiro-largo.glb"
+   }
+  },
+  "Velho": {
+   "glb": {
+    "file": "models/pinheiro-velho.glb"
+   }
+  },
+  "Araucaria Jovem": {
+   "glb": {
+    "file": "models/araucaria-jovem.glb",
+    "center": false,
+    "shadowOval": {
+     "rx": 0.72,
+     "ry": 0.7,
+     "offsetX": 32,
+     "offsetY": 5
+    }
+   }
+  },
+  "Araucaria Alta": {
+   "glb": {
+    "file": "models/araucaria-alta.glb",
+    "center": false,
+    "shadowOval": {
+     "rx": 0.72,
+     "ry": 0.7,
+     "offsetX": 48,
+     "offsetY": 6
     }
    }
   }

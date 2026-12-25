@@ -11,20 +11,21 @@ export interface PieceBox {
 /**
  * Pictures of the farm's tall pieces (the exported pieces atlas, frame size and pivot; pieceBoxes.test.ts in the client
  * checks them against it). Something growing behind one of them, where its picture covers it, could be neither seen nor
- * tapped (critic 2026-12-16, #147), so nothing grows there.
+ * tapped (critic 2026-12-16, #147), so nothing grows there. A tree comes in several drawings (the client's TREE_LOOKS):
+ * its box holds them all, so the rules need not know which one it wears.
  */
 export const COVERING_BOXES: Readonly<Record<string, PieceBox>> = {
   'casa-pedra': { left: 151, right: 159, up: 210, down: 76 },
   poco: { left: 55, right: 72, up: 117, down: 30 },
   'placa-vila': { left: 44, right: 53, up: 81, down: 24 },
-  arvore: { left: 69, right: 88, up: 160, down: 37 },
+  arvore: { left: 86, right: 150, up: 172, down: 53 },
   'arvore_galhos-a': { left: 69, right: 88, up: 160, down: 37 },
   'arvore_galhos-b': { left: 65, right: 89, up: 154, down: 35 },
   'arvore_galhos-c': { left: 83, right: 96, up: 147, down: 27 },
-  arvore_larga: { left: 87, right: 92, up: 150, down: 46 },
-  arvore_alta: { left: 43, right: 82, up: 196, down: 25 },
-  pinheiro: { left: 38, right: 52, up: 159, down: 21 },
-  arvore_nova: { left: 33, right: 35, up: 76, down: 18 },
+  arvore_larga: { left: 87, right: 95, up: 153, down: 46 },
+  arvore_alta: { left: 43, right: 83, up: 196, down: 25 },
+  pinheiro: { left: 47, right: 61, up: 175, down: 24 },
+  arvore_nova: { left: 43, right: 72, up: 86, down: 25 },
   // The broken repair pieces (#272).
   ponte_ruina: { left: 68, right: 53, up: 62, down: 40 },
   estufa_quebrada: { left: 96, right: 106, up: 100, down: 52 },

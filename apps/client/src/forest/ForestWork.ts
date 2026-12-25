@@ -39,6 +39,7 @@ import type { PlayerStore } from '../state/PlayerStore'
 import type { Toast } from '../ui/kit/Toast'
 import type { GroundShadows } from '../world/GroundShadows'
 import { shadowStampOf } from '../world/PieceLayer'
+import { treeLook } from '../world/pieceName'
 import type { ScreenSpace } from '../farm/ScreenSpace'
 const WOODS = { day: 'amb_morro_aves', dusk: 'amb_morro_cigarras', night: 'amb_morro_grilos', water: 'amb_morro_sapos' }
 export const FOREST_SOUNDS = [SOUND.chop, SOUND.treeFalls, SOUND.treePlant, SOUND.logsLand, SOUND.stumpPulled]
@@ -139,16 +140,17 @@ export class ForestWork {
         this.shadows.replace(piece.id, null)
         continue
       }
-      const loop = PIECE_LOOPS[stage]
+      const look = treeLook(stage, piece.id)
+      const loop = PIECE_LOOPS[look]
       if (image instanceof Phaser.GameObjects.Sprite) {
         if (loop && this.scene.anims.exists(loop)) image.play({ key: loop, startFrame: 0 })
         else image.stop()
       }
-      if (!loop || !(image instanceof Phaser.GameObjects.Sprite)) image.setFrame(stage)
-      image.setName(stage)
+      if (!loop || !(image instanceof Phaser.GameObjects.Sprite)) image.setFrame(look)
+      image.setName(look)
       this.shadows.replace(
         piece.id,
-        shadowStampOf(this.scene.textures.get(PIECES_ATLAS_KEY), stage, piece, image.x, image.y),
+        shadowStampOf(this.scene.textures.get(PIECES_ATLAS_KEY), look, piece, image.x, image.y),
       )
       if (wildSheetOf(stage)) this.interactions.addPiece({ ...piece, piece: stage }, image)
       if (!initial) {

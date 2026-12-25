@@ -53,6 +53,7 @@ import type { GameAudio } from '../audio/GameAudio'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { Toast } from '../ui/kit/Toast'
 import type { GroundShadows } from '../world/GroundShadows'
+import { treeLook } from '../world/pieceName'
 import { FarmWilds, type WildStagesView } from './FarmWilds'
 import type { FarmSession } from './FarmSession'
 import { WildEffects } from './WildEffects'
@@ -401,7 +402,7 @@ export class FarmClearing {
     const root = fallenRootOf(look, { u: spot.position.x, v: spot.position.y })
     this.parts.audio.play(WEATHER_SOUND.treeCracks)
     const restoreShadow = this.wilds.withoutShadow(spot.id)
-    this.look.stormTreeFalls(standing, vec2(root.u, root.v), image, () => {
+    this.look.stormTreeFalls(treeLook(standing, spot.id), vec2(root.u, root.v), image, () => {
       this.parts.audio.play(WEATHER_SOUND.trunkLands)
       restoreShadow()
     })

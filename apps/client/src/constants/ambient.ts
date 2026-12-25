@@ -1,4 +1,5 @@
 import { atDensity } from '@ff2/shared'
+import { looksOf } from './treeLooks'
 
 /**
  * Beauty pass step 3 (Lucas, 2026-12-09): small life in the air. Leaves let go by broadleaf trees, sun dust in the
@@ -8,10 +9,7 @@ import { atDensity } from '@ff2/shared'
 
 /** Trees that drop leaves (map piece names); pines keep their needles. */
 export const LEAF_TREES: ReadonlySet<string> = new Set([
-  'arvore',
-  'arvore_cipos',
-  'arvore_larga',
-  'arvore_alta',
+  ...looksOf('arvore', 'arvore_cipos', 'arvore_larga', 'arvore_alta'),
   'laranjeira',
   'mangueira',
   'jabuticabeira',
