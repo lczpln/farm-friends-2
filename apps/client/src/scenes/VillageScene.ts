@@ -31,6 +31,8 @@ import {
   MAP_SPAWN,
   findPath,
   type VillageNpcId,
+  type MapPiece,
+  NPC_TALK_REACH_TILES,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
@@ -56,7 +58,6 @@ import { SCENE_KEY } from '../constants/scenes'
 import { PAPER_PANEL_KEY } from '../constants/ui'
 import { BUBBLE_ARC_RADIUS } from '../constants/interaction'
 import {
-  PIECE_STAND_TILES,
   NPC_HOME_PIECE,
   NPC_TALK_OVER_BAG,
   NPC_TALK_STAND_TILES,
@@ -123,14 +124,13 @@ import { TioCarpentry } from '../village/TioCarpentry'
 import { CARPENTRY_FEEL } from '../constants/carpentry'
 import { ForgeBeat } from '../village/ForgeBeat'
 import { SmeltWaiting } from '../village/SmeltWaiting'
-import { FORGE_BOARD_STAND_TILES, FORGE_FEEL, FORGE_PIECE } from '../constants/forge'
+import { FORGE_FEEL, FORGE_PIECE } from '../constants/forge'
 import { addIcon } from '../ui/icons'
 import { ANA_SHOP } from '../constants/anaShop'
 import { AnaShop } from '../village/AnaShop'
 import { FairStall } from '../village/FairStall'
 import { PatriciaShop } from '../village/PatriciaShop'
 import { LurdinhaStall } from '../village/LurdinhaStall'
-import { standBeside } from '../village/standBeside'
 import { NpcTalk } from '../village/NpcTalk'
 import { type NpcTagContext, VillageNpcFigures } from '../village/VillageNpcFigures'
 import { HangingPlaque } from '../village/HangingPlaque'
@@ -211,10 +211,10 @@ export class VillageScene extends Phaser.Scene {
   private fishingBoard: Phaser.GameObjects.Image | undefined
   private forgeBoard: Phaser.GameObjects.Image | undefined
   /** The chapel's donation box on the map (#174), where the farmer walks to give. */
-  private donationFoot: Vec2 | undefined
+  private donationPiece: MapPiece | undefined
   /** The order board on the mural (#194). */
   private orderBoard!: OrderBoard
-  private orderBoardFoot: Vec2 | undefined
+  private orderBoardPiece: MapPiece | undefined
   private toast!: Toast
   /** A Lavra's mouth at the end of the serra lane (#184): boarded or open. */
   private mineMouth!: MineMouth
@@ -463,7 +463,7 @@ export class VillageScene extends Phaser.Scene {
     void this.patricia.load()
     const fairIndex = this.map.pieces.findIndex((piece) => piece.piece === VILLAGE_PIECE.fair)
     const fairImage = pieceImages[fairIndex]
-    this.fair = fairImage ? new FairStall(shop, fairImage, this.map.pieces[fairIndex]!.position) : undefined
+    this.fair = fairImage ? new FairStall(shop, fairImage, this.map.pieces[fairIndex]!) : undefined
     this.fishingShop = new AnaShop({
       ...shop,
       cheer: () => this.npcs.cheerAna(),
@@ -705,7 +705,7 @@ export class VillageScene extends Phaser.Scene {
     }
     if (this.fair?.owns(over)) {
       const fair = this.fair
-      this.goToPiece(fair.foot, () => fair.open())
+      this.goToPiece(fair.piece, () => fair.open())
       return
     }
     this.answerIfAsleep(over)
@@ -790,20 +790,17 @@ export class VillageScene extends Phaser.Scene {
     if (npc in VILLAGE_NPCS) this.goToNpc(npc as VillageNpcId, choice.action)
     else if (choice.action === ACTION.walk) this.walker?.walkTo(choice.tile.x, choice.tile.y)
     else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(this.map, choice.target))
-    else if (choice.action === ACTION.donate) this.goToPiece(this.donationFoot, () => this.donation.open())
-    else if (choice.action === ACTION.orders) this.goToPiece(this.orderBoardFoot, () => this.orderBoard.open())
+    else if (choice.action === ACTION.donate) this.goToPiece(this.donationPiece, () => this.donation.open())
+    else if (choice.action === ACTION.orders) this.goToPiece(this.orderBoardPiece, () => this.orderBoard.open())
     else if (choice.action === ACTION.fishingOrder)
-      this.goToPiece(fishingBoardOf(this.map)?.position, () => this.fishingShop.open(true))
-    else if (choice.action === ACTION.forgeOrder) this.goToForgeBoard()
+      this.goToPiece(fishingBoardOf(this.map), () => this.fishingShop.open(true))
+    else if (choice.action === ACTION.forgeOrder) this.goToPiece(forgeBoardOf(this.map), () => this.forge.open('order'))
   }
 
-  /** Walks up beside an NPC (on the farmer's side of them), then runs the chosen action. */
+  /** Walks up beside an NPC (the nearest place to talk to them from), then runs the chosen action. */
   private goToNpc(npc: VillageNpcId, action: ChosenAction['action']): void {
     const at = this.npcs.positionOf(npc)
     if (!at || !this.walker) return
-    const from = this.player.position
-    const away = Math.hypot(from.x - at.x, from.y - at.y)
-    const stand = standBeside(at, from, NPC_TALK_STAND_TILES)
     const arrive = () => {
       if (action === ACTION.walk) return
       // The room judges the reach from where the player stands: report the stop before asking.
@@ -818,13 +815,14 @@ export class VillageScene extends Phaser.Scene {
       else if (action === ACTION.forge) this.forge.open()
       else if (action === ACTION.repairs) this.carpentry.open()
     }
-    if (away <= NPC_TALK_STAND_TILES || !this.walker.walkTo(stand.x, stand.y, arrive)) arrive()
+    const place = { position: at, reach: NPC_TALK_REACH_TILES, gap: NPC_TALK_STAND_TILES }
+    if (!this.walker.walkBeside(place, arrive)) arrive()
   }
 
   /** The chapel's donation box (#174): its paper, fed by the room; the box image rattles on a gift. */
   private createDonationBox(pieceImages: readonly Phaser.GameObjects.Image[]): DonationBox {
     const index = this.map.pieces.findIndex((piece) => piece.piece === VILLAGE_PIECE.donationBox)
-    this.donationFoot = this.map.pieces[index]?.position
+    this.donationPiece = this.map.pieces[index]
     const room = this.room!
     return new DonationBox({
       scene: this,
@@ -843,7 +841,7 @@ export class VillageScene extends Phaser.Scene {
     // The village's own mural takes the orders bubble; the one at the forge door is the forge's (#171).
     const board = orderBoardOf(this.map)
     const index = board ? this.map.pieces.indexOf(board) : -1
-    this.orderBoardFoot = board?.position
+    this.orderBoardPiece = board
     const image = pieceImages[index]
     if (board && image) this.interactions.addPiece(board, image, ORDER_BOARD_TARGET)
     return new OrderBoard({
@@ -860,14 +858,13 @@ export class VillageScene extends Phaser.Scene {
    * Walks up beside a village piece (the donation box, the mural), then opens it: the room judges the reach from where
    * the farmer stops, so the stop is reported first.
    */
-  private goToPiece(foot: Vec2 | undefined, open: () => void): void {
-    if (!foot || !this.walker) return
-    const stand = standBeside(foot, this.player.position, PIECE_STAND_TILES)
+  private goToPiece(piece: MapPiece | undefined, open: () => void): void {
+    if (!piece || !this.walker) return
     const arrive = () => {
       this.reporter.report(this.player.position, this.player.facing, false)
       open()
     }
-    if (!this.walker.walkTo(stand.x, stand.y, arrive)) arrive()
+    if (!this.walker.walkBeside(piece, arrive)) arrive()
   }
 
   /** The board at Dona Cida's door (#171) takes taps for night orders; the village's own mural stays as it is. */
@@ -877,18 +874,6 @@ export class VillageScene extends Phaser.Scene {
     if (!board || !image) return
     this.forgeBoard = image
     this.interactions.addPiece(board, image, FORGE_BOARD_TARGET)
-  }
-
-  /** Walks up to the board at the forge door, then opens the Forja tab to order (the room judges the reach). */
-  private goToForgeBoard(): void {
-    const foot = forgeBoardOf(this.map)?.position
-    if (!foot || !this.walker) return
-    const stand = standBeside(foot, this.player.position, FORGE_BOARD_STAND_TILES)
-    const arrive = () => {
-      this.reporter.report(this.player.position, this.player.facing, false)
-      this.forge.open('order')
-    }
-    if (!this.walker.walkTo(stand.x, stand.y, arrive)) arrive()
   }
 
   /** The board's middle on the screen, where an order's coins and bars go. */

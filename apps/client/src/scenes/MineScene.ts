@@ -22,6 +22,7 @@ import {
   type MinePassageView,
   type MineRockView,
   type TiledMap,
+  MINE_CART_PIECE,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
@@ -39,7 +40,7 @@ import {
   MINE_ROCK_TARGET,
   BUBBLE_LOCKED,
 } from '../constants/interaction'
-import { CART_STAND_TILES, MINE_LIGHT_MINUTE, PASSAGE_BAR, mineFloorName, mineLightOfFloor } from '../constants/mine'
+import { MINE_LIGHT_MINUTE, PASSAGE_BAR, mineFloorName, mineLightOfFloor } from '../constants/mine'
 import { watchMapRoom, type ConnectionWatch } from '../net/watchMapRoom'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
@@ -62,7 +63,6 @@ import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
 import { ActionBubbles } from '../interaction/ActionBubbles'
 import type { BubbleOption, ChosenAction, Interactable } from '../interaction/Interactable'
-import { standBeside } from '../village/standBeside'
 import { Interactions } from '../interaction/Interactions'
 import { ClockSync } from '../net/ClockSync'
 import { devMineRequest } from '../net/devFarmRequest'
@@ -656,9 +656,8 @@ export class MineScene extends Phaser.Scene {
    */
   private rideCart(stop: number): void {
     const room = this.room
-    const foot = this.cart.foot
-    if (!room || !foot || !this.walker) return
-    const stand = standBeside(foot, this.player.position, CART_STAND_TILES)
+    const cart = this.map.pieces.find((piece) => piece.piece === MINE_CART_PIECE)
+    if (!room || !cart || !this.walker) return
     const ask = () => {
       this.reporter.report(this.player.position, this.player.facing, false)
       void requestCartRide(room, stop).then((mapId) => {
@@ -675,7 +674,7 @@ export class MineScene extends Phaser.Scene {
         )
       })
     }
-    if (!this.walker.walkTo(stand.x, stand.y, ask)) ask()
+    if (!this.walker.walkBeside(cart, ask)) ask()
   }
 
   /** The way up: walk onto the ledge, the room lets the player through, the village opens. */

@@ -21,6 +21,7 @@ import {
   type GroundPolygon,
   type MapPiece,
   type Vec2,
+  type UsePlace,
 } from '@ff2/shared'
 import Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
@@ -80,7 +81,8 @@ export interface GardenGateParts {
     hud: FarmHud
     flying: FlyingIcons
     toast: Toast
-    walkTo: (u: number, v: number, onArrival?: () => void) => void
+    /** Walks the farmer to the nearest place beside something, then uses it. */
+    walkBeside: (place: UsePlace, use: () => void) => boolean
     /** The view glides to a world point, and back to the farmer. */
     lookAt: (x: number, y: number, ms: number) => void
     recentre: () => void
@@ -90,9 +92,6 @@ export interface GardenGateParts {
   /** Whether the finger just lifted dragged the view: it is no tap. */
   panned: () => boolean
 }
-
-/** How far in front of the sign the farmer stands to pay (tiles). */
-const SIGN_STAND_TILES = 0.7
 
 /**
  * The garden gate (#139, #314): the fence round the garden, and its sign. The sign is a thing like any other (Lucas
@@ -283,7 +282,7 @@ export class GardenGate {
     const { player } = this.parts
     const near = Math.hypot(player.position.x - sign.u, player.position.y - sign.v) <= PIECE_REACH_TILES
     if (near) this.pay(next)
-    else owner.walkTo(sign.u, sign.v + SIGN_STAND_TILES, () => this.pay(next))
+    else owner.walkBeside({ position: vec2(sign.u, sign.v), footprint: sign.footprint }, () => this.pay(next))
   }
 
   /** The greyed "Aumentar" was tapped (it shook): the toast says what is missing, the Nível or the réis. */

@@ -95,8 +95,6 @@ import { PaintedWater } from '../world/water/PaintedWater'
 import { Weather } from '../world/Weather'
 import { WorldLighting } from '../world/WorldLighting'
 import { WorldWalker } from '../world/WorldWalker'
-import { PIECE_STAND_TILES } from '../constants/village'
-import { standBeside } from '../village/standBeside'
 import { SceneVoice } from '../voice/SceneVoice'
 interface Arrival {
   doc: DocMessage
@@ -526,15 +524,14 @@ export class ForestScene extends Phaser.Scene {
   }
   /** Walks up to the forest sign (#321), then asks for its ranking. */
   private readSign(): void {
-    const foot = this.sign.foot
-    if (!foot || !this.walker) return
-    const stand = standBeside(foot, this.player.position, PIECE_STAND_TILES)
+    const sign = this.sign.piece
+    if (!sign || !this.walker) return
     const arrive = () => {
       this.reporter.report(this.player.position, this.player.facing, false)
       this.bag.close()
       this.sign.read()
     }
-    if (!this.walker.walkTo(stand.x, stand.y, arrive)) arrive()
+    if (!this.walker.walkBeside(sign, arrive)) arrive()
   }
 
   private goThrough(door: MapDoor | undefined) {

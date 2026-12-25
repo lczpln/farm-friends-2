@@ -100,11 +100,6 @@ export class Workbench {
     this.card.show(machine, this.session.store.doc)
   }
 
-  approach(walkTo: (x: number, y: number, arrived: () => void) => boolean, arrived: () => void) {
-    const point = this.session.store.doc.layout.placed.find((p) => p.frame === WORKBENCH_FRAME)?.position
-    if (point) walkTo(point.x, point.y, arrived)
-  }
-
   collect() {
     const { bench } = this.session.store.doc
     if (!bench || !this.ready) return

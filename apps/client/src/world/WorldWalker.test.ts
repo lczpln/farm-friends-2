@@ -21,6 +21,8 @@ class FakePlayer {
   readonly areaScale = 1
   isWalkingPath = false
   walkPath = () => (this.isWalkingPath = true)
+  stopPath = () => (this.isWalkingPath = false)
+  face = vi.fn()
   update = () => undefined
   placeAt = (x: number, y: number) => {
     this.isWalkingPath = false
@@ -28,20 +30,41 @@ class FakePlayer {
   }
 }
 
-it('drops what waited for the end of a walk when the server puts the farmer back', () => {
+function walkerOn(player: FakePlayer): WorldWalker {
   const image = { setDepth: () => image, setVisible: () => image, setPosition: () => image, visible: true }
   const scene = { game: {}, cameras: { main: { setZoom: () => undefined } }, add: { image: () => image } }
-  const player = new FakePlayer()
-  const walker = new WorldWalker(
+  return new WorldWalker(
     scene as unknown as Phaser.Scene,
     player as unknown as Player,
     new CollisionGrid(10, 10),
     undefined,
   )
+}
+
+it('drops what waited for the end of a walk when the server puts the farmer back', () => {
+  const player = new FakePlayer()
+  const walker = walkerOn(player)
   const steal = vi.fn()
   expect(walker.walkTo(8.5, 8.5, steal)).toBe(true)
   walker.putBack({ x: 2.5, y: 2.5 })
   walker.update(FRAME_MS)
   expect(player.position).toMatchObject({ x: 2.5, y: 2.5 })
   expect(steal).not.toHaveBeenCalled()
+})
+
+it('uses a thing at once when already beside it, else at the end of the walk, facing it', () => {
+  const player = new FakePlayer()
+  const walker = walkerOn(player)
+  const use = vi.fn()
+  walker.walkBeside({ position: vec2(2, 1.5) }, use)
+  expect(use).toHaveBeenCalledTimes(1)
+  expect(player.face).toHaveBeenLastCalledWith(2, 1.5)
+  walker.walkBeside({ position: vec2(8, 8) }, use)
+  expect(player.isWalkingPath).toBe(true)
+  walker.update(FRAME_MS)
+  expect(use).toHaveBeenCalledTimes(1)
+  player.stopPath()
+  walker.update(FRAME_MS)
+  expect(use).toHaveBeenCalledTimes(2)
+  expect(player.face).toHaveBeenLastCalledWith(8, 8)
 })

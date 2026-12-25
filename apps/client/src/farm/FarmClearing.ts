@@ -20,6 +20,7 @@ import {
   type GameMap,
   type GroundPolygon,
   type MapPiece,
+  type PlayerCommand,
   type Vec2,
   type WildDrop,
   type WildSheet,
@@ -145,7 +146,10 @@ export class FarmClearing {
       (action) => {
         if (action === ACTION.cut) parts.audio.play(SOUND.scytheWhoosh)
       },
+      false,
+      () => parts.audio.play(SOUND.denied),
     )
+    session.on('refused', (_refusal, command) => this.blowRefused(command))
   }
 
   get isBusy(): boolean {
@@ -242,6 +246,15 @@ export class FarmClearing {
         if (drop.itemId.startsWith('semente-')) this.parts.toast.show(WILD_TEXT.seedFound, drop.itemId)
       }
     })
+  }
+
+  /** The server refused a blow the prediction took: the piece stands as it was, so the farmer stops swinging at it. */
+  private blowRefused(command: PlayerCommand | undefined): void {
+    if (command?.type !== FARM_COMMAND.cut) return
+    this.struck.delete(command.pieceId)
+    if (this.work.current?.spot.id !== command.pieceId) return
+    this.work.clear()
+    this.parts.audio.play(SOUND.denied)
   }
 
   /** A blow's Nível XP adds up on its piece; it rises from the piece when it falls, or at once on a new Nível (#404). */
