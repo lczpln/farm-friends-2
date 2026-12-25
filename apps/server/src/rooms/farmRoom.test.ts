@@ -230,6 +230,7 @@ interface RoomState {
   plots: Map<string, PlotView>
   estufaPlots: Map<string, PlotView>
   wilds: Map<string, { stage: string; moved: boolean; u: number; v: number }>
+  rockMarks: string
   gardenCols: number
   gardenRows: number
   job: string
