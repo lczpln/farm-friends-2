@@ -99,10 +99,56 @@ export const GATE_TAG = {
   onlineColour: 0x6cc85a,
   onlinePulseTo: 1.9,
   onlinePulseMs: 1400,
-  /** The "+" of a neighbour who is no friend: half its length and half its stroke. */
-  plusArm: atDensity(5),
-  plusStroke: atDensity(1.5),
+  /** The "?" of a neighbour the player does not know yet (Lucas 2026-12-25), 'x' for each square of `cell` px. */
+  unknown: {
+    cell: atDensity(1),
+    colours: { x: 0x30140f },
+    rows: [
+      '.xxxxx.',
+      'xxxxxxx',
+      'xx...xx',
+      '....xxx',
+      '...xxx.',
+      '..xxx..',
+      '..xx...',
+      '.......',
+      '..xx...',
+      '..xx...',
+    ],
+  },
+  /** The letter of a request without an answer: the icon `carta` made narrower, so paper shows between it and the ring. */
+  waiting: {
+    cell: 1,
+    colours: { o: 0x30140f, p: 0xf6ecd2, f: 0xb09a72, s: 0xc23a2b, l: 0xf08a6a },
+    rows: [
+      'oooooooooooooooooooooooooooo',
+      'oppppppppppppppppppppppppppo',
+      'offppppppppppppppppppppppffo',
+      'oppfppppppppppppppppppppfppo',
+      'opppfppppppppppppppppppfpppo',
+      'oppppffppppppppppppppffppppo',
+      'oppppppfppppppppppppfppppppo',
+      'opppppppffppppppppffpppppppo',
+      'opppppppppfpplsppfpppppppppo',
+      'oppppppppppfllssfppppppppppo',
+      'oppppppppppssssssppppppppppo',
+      'oppppppppffssssssffppppppppo',
+      'opppppppfpppsssspppfpppppppo',
+      'opppppffpppppsspppppffpppppo',
+      'oppppfppppppppppppppppfppppo',
+      'oppffppppppppppppppppppffppo',
+      'offppppppppppppppppppppppffo',
+      'oppppppppppppppppppppppppppo',
+      'oooooooooooooooooooooooooooo',
+    ],
+  },
 } as const
+
+/**
+ * A tap on a plaque opens its gate's bubbles (Lucas 2026-12-25). With the gate's middle nearer the view's edge than this
+ * (screen px), or no room for the bubbles over it, the view glides to the gate first, so what lights up is seen.
+ */
+export const GATE_TAP_SIDE_ROOM_PX = atDensity(24)
 
 /** The sprig on a plaque's corner, by the biome of the farm behind the gate: the biome sign's own ornaments. */
 export const GATE_SPRIG_ICONS: Readonly<Record<Biome, string>> = {
