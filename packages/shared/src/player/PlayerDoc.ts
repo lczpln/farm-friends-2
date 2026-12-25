@@ -361,7 +361,7 @@ export interface LevelProgress {
   xp: number
   /** Rested XP pool filled while away (crops-balance.md, decided by Lucas 2026-12-06): doubles harvest XP. */
   restedXp: number
-  /** When the game last saw the player playing (rested XP counts the time away from it). */
+  /** When the game last saw the player playing, their farmer awake (rested XP counts the time away from it). */
   seenAt?: EpochMs
   /** The jar on the porch (version 36, #206): time away that has not joined the pool yet. */
   jar: RestedJar

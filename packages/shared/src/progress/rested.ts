@@ -3,9 +3,10 @@ import type { EpochMs, LevelProgress, RestedJar } from '../player/PlayerDoc'
 import { addFarmXp, levelSpan } from './level'
 
 /**
- * Rested XP (crops-balance.md section 6, decided by Lucas 2026-12-06): time away from the game is worth 4 % of the
- * level's span per hour, up to one span; while that pool lasts, harvest XP counts double. The hours away wait in the
- * jar on the porch (#206), one firefly or butterfly each, and join the pool when the jar opens.
+ * Rested XP (crops-balance.md section 6, decided by Lucas 2026-12-06): time away from the game, or with the farmer in
+ * bed (Lucas 2026-12-25), is worth 4 % of the level's span per hour, up to one span; while that pool lasts, harvest XP
+ * counts double. The hours away wait in the jar on the porch (#206), one firefly or butterfly each, and join the pool
+ * when the jar opens.
  */
 export const RESTED_SHARE_PER_HOUR = 0.04
 export const RESTED_CAP_SPANS = 1

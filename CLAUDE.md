@@ -510,18 +510,20 @@ it was drawn by the same artist as that house.
   and the energy bar in segments of 10 (number only on a tap or below 20 %, then it blinks amber); top right the réis pill and the sun/moon clock (Brasília hour); bottom centre
   the tool chip (tool in a niche, the can's drops or a seed's count, green check puts the tool down). `ui/FarmHud.ts`
   + `ui/hud/`, sizes in `constants/hud.ts`; frames are atelier `hud-*` screen scenes (tools/entry-ui.ts).
-- Porch jar (#206, Lucas 2026-12-24, PlayerDoc v36): the hours away from the game wait in `progress.jar` (shared `progress/rested.ts`: 4 % of
-  the level each, up to one level) as a butterfly each by day, a firefly by night, in the jar on the farmhouse porch. It opens
-  by itself, once per visit home, when the owner is in the yard and nothing holds the screen (`FarmScene.screenHeld`; the
-  tour waits for it, `takesStage`): `FARM_COMMAND.openJar` pours it into `restedXp` at once and `hud.holdRest` keeps the
-  lime back until each of them lands at its end (`hud.limeEnd`). Under 5 % of the level nothing waits in the jar, the hours
-  go straight to the pool; a harvest pours a closed jar first. Only a seat opening, held or closing (`rooms/presence.ts`)
-  moves `progress.seenAt`: the farm's `tick` runs with nobody home too, so it never does. Only harvests double (Lucas). The paper that says so shows at
-  the first opening ever (`jar.told`), later only a tap on the jar explains. A doubled harvest shows the plant's own
-  "+73 XP", then one of them touches it and brings "x2", or "+37" when the bonus ends in it (`FarmFeel`, `ui/kit/LabelFlight`).
-  One sits by the ring where the lime ends for as long as it lasts (`RingSitter`). A visitor sees the jar empty.
-  Client `jar/`: `PorchJar` decides when, `JarOpening` is the show, `JarGuests` those who wait, `jarFlight` the pure
-  paths, numbers and words in `constants/porchJar.ts`. What belongs to a building hangs on it (`world/hangOnPiece`), so it moves along.
+- Porch jar (#206, Lucas 2026-12-24, PlayerDoc v36): the hours away wait in `progress.jar` (shared `progress/rested.ts`:
+  4 % of the level each, up to one level) as a butterfly each by day, a firefly by night, in the jar on the farmhouse porch.
+  The hours in bed count too, the game open or not (Lucas 2026-12-25): `deitar` starts the time away and `acordar` ends
+  it. It opens by itself when somebody waits in it, the owner is in the yard and nothing holds the screen
+  (`FarmScene.screenHeld`; the tour waits for it, `takesStage`): `FARM_COMMAND.openJar` pours it into `restedXp` at once
+  and `hud.holdRest` keeps the lime back until each of them lands at its end (`hud.limeEnd`). Under 5 % of the level
+  nothing waits in the jar, the hours go straight to the pool; a harvest pours a closed jar first. Besides the bed, only a
+  seat opening, held or closing with the farmer awake (`rooms/presence.ts`) moves `progress.seenAt`: the farm's `tick`
+  runs with nobody home too, so it never does. Only harvests double (Lucas). The paper that says so shows at the first
+  opening ever (`jar.told`), later only a tap on the jar explains. A doubled harvest shows the plant's own "+73 XP", then
+  one of them touches it and brings "x2", or "+37" when the bonus ends in it (`FarmFeel`, `ui/kit/LabelFlight`). One sits
+  by the ring where the lime ends for as long as it lasts (`RingSitter`). A visitor sees the jar empty. Client `jar/`:
+  `PorchJar` decides when, `JarOpening` is the show, `JarGuests` those who wait, `jarFlight` the pure paths, numbers and
+  words in `constants/porchJar.ts`. What belongs to a building hangs on it (`world/hangOnPiece`), so it moves along.
 - The Bolsa button at bottom right hops and shows a green pip on arrival. `ui/BagPanel` hosts the mixed inventory
   and the farm and village shops (#280). `BagView.shop` uses the wood frame and paper of `CARPENTRY_SCENE` through
   `ui/bag/BagSheet`. Five columns fit three rows per page, four for the Bolsa and Baú. `shopModel.shopPages` keeps
