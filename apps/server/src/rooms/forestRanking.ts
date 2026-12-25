@@ -20,7 +20,7 @@ export function forestRankingOf(store: GameStore): ForestRankingDoc {
   return fresh
 }
 
-/** Counts a tree a player planted or felled, on their farm or the Morro. */
+/** Counts a tree a player planted or felled on the Morro (never one on a farm, Lucas 2026-12-25). */
 export function tallyTree(
   store: GameStore,
   player: { playerId: PlayerId; name: string },
@@ -32,8 +32,8 @@ export function tallyTree(
 }
 
 /** The sign's answer for one reader: farm and look come from each player's doc as it is now. */
-export function forestRankingFor(store: GameStore, reader: PlayerId, pool: number): ForestRankingReply {
-  return readForestRanking(forestRankingOf(store), pool, reader, (id) => {
+export function forestRankingFor(store: GameStore, reader: PlayerId, standing: number): ForestRankingReply {
+  return readForestRanking(forestRankingOf(store), standing, reader, (id) => {
     const doc = store.getPlayer(id)
     return doc ? { farm: doc.farm.name, look: doc.look } : undefined
   })

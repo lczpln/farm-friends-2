@@ -193,7 +193,7 @@ describe('Morro de todos (#320)', () => {
         [1, 'Lu', docs[0]!.farm.name, 1, false],
       ])
       expect(ranking.planted.rows).toEqual([])
-      expect(ranking.pool).toBe(199)
+      expect(ranking.standing).toBe(199)
       await Promise.all([a.leave(), b.leave()])
     } finally {
       await rooms.close()
