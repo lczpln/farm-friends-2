@@ -1,6 +1,7 @@
 import type Phaser from 'phaser'
 import { NAME_FONT_KEY } from '../constants/entry'
 import { PAPER_PANEL_CORNER, PAPER_PANEL_KEY } from '../constants/ui'
+import type { Box } from '../names/nameBox'
 
 /**
  * A small paper tag standing in the world (a villager's name, "Fechado" on a door): dark small capitals on the
@@ -47,6 +48,13 @@ export class PaperTag {
     const top = Math.round(y - this.paper.height)
     this.paper.setPosition(left, top)
     this.text.setPosition(left + Math.round((this.paper.width - this.text.width) / 2), top + this.padY)
+  }
+
+  /** Where the tag is (world px); undefined while it does not show. */
+  get box(): Box | undefined {
+    if (this.alpha <= 0) return undefined
+    const { x: left, y: top, width, height } = this.paper
+    return { left, top, right: left + width, bottom: top + height }
   }
 
   /** The tag's top in world px. */

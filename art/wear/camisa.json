@@ -4,7 +4,12 @@
  "slot": "top",
  "layer": 3,
  "slots": [
-  "camisa"
+  "camisa",
+  "camisa-aro",
+  "camisa-barra",
+  "camisa-punho",
+  "camisa-prega*",
+  "camisa-costas-prega*"
  ],
  "colors": {
   "camisa": "@fruta"
@@ -22,16 +27,44 @@
   },
   "creme": {
    "colors": {
-    "camisa": "@algodao"
+    "camisa": "@algodao",
+    "camisa-*-d": {
+     "material": "pano",
+     "values": {
+      "color": "@algodao",
+      "brightness": -0.24
+     }
+    },
+    "camisa-*-s": {
+     "material": "pano",
+     "values": {
+      "color": "@algodao",
+      "brightness": -0.18
+     }
+    }
    }
   },
   "branca": {
    "colors": {
     "camisa": {
-     "material": "plain",
+     "material": "pano",
      "values": {
       "color": "@algodao",
-      "brightness": 0.3
+      "brightness": 0.1
+     }
+    },
+    "camisa-*-d": {
+     "material": "pano",
+     "values": {
+      "color": "@algodao",
+      "brightness": -0.06
+     }
+    },
+    "camisa-*-s": {
+     "material": "pano",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0
      }
     }
    }
@@ -53,16 +86,30 @@
   },
   "amarelo": {
    "colors": {
-    "camisa": "@milho"
+    "camisa": "@milho",
+    "camisa-*-d": {
+     "material": "pano",
+     "values": {
+      "color": "@milho",
+      "brightness": -0.24
+     }
+    },
+    "camisa-*-s": {
+     "material": "pano",
+     "values": {
+      "color": "@milho",
+      "brightness": -0.18
+     }
+    }
    }
   },
   "rosa": {
    "colors": {
     "camisa": {
-     "material": "plain",
+     "material": "pano",
      "values": {
       "color": "@rabanete",
-      "brightness": 0.32
+      "brightness": 0.24
      }
     }
    }

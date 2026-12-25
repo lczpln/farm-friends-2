@@ -3,13 +3,6 @@ import { atDensity } from '@ff2/shared'
 /** The village's name, on its entry card. */
 export const VILLAGE_NAME = 'Vila do Sino'
 
-/** Other players' names: light text on a dark chip over the head, so they never read as place labels. */
-export const NAME_CHIP = {
-  colour: 0x2a2018,
-  alpha: 0.7,
-  padX: atDensity(3),
-  padY: atDensity(1),
-} as const
 /** Place labels keep this far inside the screen's edge (art px). */
 export const PLACE_LABEL_MARGIN = atDensity(4)
 

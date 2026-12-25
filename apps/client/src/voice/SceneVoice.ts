@@ -1,7 +1,8 @@
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { VOICE_SOUND_ID, VOICE_TEXT } from '../constants/voice'
-import type { RemoteFarmers, VoiceMark } from '../net/RemoteFarmers'
+import type { VoiceMark } from '../names/NameTag'
+import type { RemoteFarmers } from '../net/RemoteFarmers'
 import type { BagPanel } from '../ui/BagPanel'
 import type { FarmHud } from '../ui/FarmHud'
 import { MicButton } from '../ui/hud/MicButton'
@@ -50,8 +51,7 @@ export class SceneVoice {
       () => void this.tapMic(voice),
     )
     hud.host({
-      owns: (gameObject) =>
-        this.button!.owns(gameObject) || [...farmers.figures.values()].some((figure) => figure.ownsName(gameObject)),
+      owns: (gameObject) => this.button!.owns(gameObject) || farmers.ownsName(gameObject),
     })
     this.showMic(voice)
     const leaveRoom = voice.enter(room)
@@ -85,9 +85,9 @@ export class SceneVoice {
     })
     this.musicShare = nextMusicShare(this.musicShare, loudest, deltaMs)
     this.parts.audio.duckMusic(this.musicShare)
-    for (const [sessionId, figure] of this.parts.farmers.figures) {
-      figure.setVoiceMark(this.markOf(voice, sessionId), () => this.toggleMute(voice, sessionId))
-    }
+    const { farmers } = this.parts
+    for (const sessionId of farmers.figures.keys())
+      farmers.setVoiceMark(sessionId, this.markOf(voice, sessionId), () => this.toggleMute(voice, sessionId))
   }
 
   /** What the voice chat shows, for scripted checks: the button on the screen, the name chips in the world. */
@@ -95,9 +95,11 @@ export class SceneVoice {
     const { button, voice, parts } = this
     return {
       mic: button && voice ? { ...button.centre, open: voice.isMicOpen } : null,
-      names: [...parts.farmers.figures.values()].map((figure) => {
-        const { centerX: x, centerY: y } = figure.nameBounds()
-        return { name: figure.name.text, mark: figure.voice, x, y }
+      names: [...parts.farmers.figures].flatMap(([sessionId, { name }]) => {
+        const box = parts.farmers.nameBoxOf(sessionId)
+        if (!box) return []
+        const mark = parts.farmers.voiceMarkOf(sessionId)
+        return { name, mark, x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 }
       }),
     }
   }
@@ -148,6 +150,6 @@ export class SceneVoice {
   }
 
   private nameOf(sessionId: string): string | undefined {
-    return this.parts.farmers.figureOf(sessionId)?.name.text
+    return this.parts.farmers.figureOf(sessionId)?.name
   }
 }

@@ -275,6 +275,7 @@ export class RiverScene extends Phaser.Scene {
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.remote = new RemoteFarmers(this, room)
+    this.remote.keepNamesOff(this.player)
     this.player.groundRise = this.remote.groundRise = bridgeRise(this.map)
     onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (at) => {
       this.reporter.corrected(at)
@@ -511,6 +512,7 @@ export class RiverScene extends Phaser.Scene {
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.remote.update()
     this.voice.update(performance.now(), deltaMs)
+    this.remote.updateNames()
     const feet = this.grassFeet
     feet.length = 1
     feet[0] = this.player.sprite
