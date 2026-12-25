@@ -35,6 +35,15 @@ const ROCK = [30.5, 24.4] as const
 const TWIGS = [29.8, 17.9] as const
 const WEEDS = [29.5, 22.4] as const
 const AMONG_THEM = [29.5, 20.5] as const
+/** Free plots of the starting garden, one after another, for every lettuce of the starter Bolsa. */
+const LETTUCE_ROWS: [number, number][] = [
+  [18.5, 19.5],
+  [19.5, 19.5],
+  [20.5, 19.5],
+  [20.5, 20.5],
+  [19.5, 20.5],
+  [18.5, 20.5],
+]
 
 test('plants from the seed arc with the energy cost over the finger, then waters with the can in hand, in a debug rain', async ({
   page,
@@ -89,6 +98,22 @@ test('plants from the seed arc with the energy cost over the finger, then waters
   expect(played.some((key) => key.startsWith('plantar-'))).toBe(true)
   expect(played.some((key) => key.startsWith('regar-'))).toBe(true)
   await expect.poll(() => api(page, () => window.__ff2!.animation())).toMatch(/^idle-/)
+
+  // Two kinds of seed: Plantar opens the arc and shows no number. The lettuces planted, only radishes are left, and
+  // Plantar is the radish itself with how many there are: one tap plants it (Lucas 2026-12-25).
+  await plantByDrag(page, 'semente-alface', LETTUCE_ROWS)
+  await waitForWorkDone(page)
+  await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
+  const { inventory } = await api(page, () => window.__ff2!.player())
+  expect(inventory.some((stack) => stack.itemId === 'semente-alface')).toBe(false)
+  const count = inventory.find((stack) => stack.itemId === 'semente-rabanete')!.qty
+  await cameraSettled(page)
+  await tapTile(page, 21.5, 18.5)
+  const options = await api(page, () => window.__ff2!.bubbleOptions())
+  expect(options.find((option) => option.action === 'plant')).toMatchObject({ seedId: 'semente-rabanete', count })
+  const radish = await bubbleOf(page, 'plant')
+  await page.mouse.click(radish.x, radish.y)
+  await expect.poll(() => api(page, () => window.__ff2!.tile(21, 18))).toMatchObject({ crop: 'rabanete' })
 })
 
 test('by the gate: the shipping box opens its panel, the Bolsa has one tab, the seed crate sells a seed', async ({
@@ -247,7 +272,8 @@ test("a tap closes Tio Cedinho's line and Pular ends his tour for good (#137, #6
 test('a bronze can set to the line on the chip waters 3 plots in one swing for 2 energy (#401)', async ({ page }) => {
   const errors = await openGame(page, `${startingAt(19.5, 21.5)}&ferramentas=regador:1`)
   // Taking the can out on a plot: the chip shows the area slot, on one plot; a tap on it picks the line.
-  await tapTile(page, 18.5, 17.5)
+  await cameraSettled(page)
+  await tapTile(page, 21.5, 18.5)
   const water = await bubbleOf(page, 'water')
   await page.mouse.click(water.x, water.y)
   await waitForWorkDone(page)
