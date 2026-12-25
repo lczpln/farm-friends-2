@@ -24,8 +24,10 @@ export const CHEST = {
 /** "Guardar iguais" (#409): its small key's icon, and the stacks' flight to the Baú's tab, one after another. */
 export const STORE_MATCHING = {
   icon: 'guardar-iguais',
-  everyMs: 60,
-  flight: { ms: 330, arc: atDensity(18), endScale: 0.4 },
+  /** One after another, closer together when they are many: nobody waits longer for a full Bolsa. */
+  everyMs: 40,
+  spreadMs: 330,
+  flight: { ms: 270, arc: atDensity(18), endScale: 0.4 },
   /** The knocks climb the scale up to this many stacks. */
   risingStacks: 6,
 } as const

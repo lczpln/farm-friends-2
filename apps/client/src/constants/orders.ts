@@ -150,12 +150,12 @@ export const ORDERS_FEEL = {
   /** An item lands: the slot squashes, the ticket gives under it. */
   thud: { scaleX: 1.18, scaleY: 0.84, ms: 45, give: atDensity(1), giveMs: 90 },
   /** The stamp waits a breath after the last item, falls from big, and the whole board takes the blow. */
-  stamp: { afterItemsMs: 110, from: 2.1, ms: 140, fadeMs: 60, squash: 0.92, squashMs: 40, buzzMs: 18 },
+  stamp: { afterItemsMs: 70, from: 2.1, ms: 140, fadeMs: 60, squash: 0.92, squashMs: 40, buzzMs: 18 },
   blow: { own: atDensity(2.5), others: atDensity(1), ms: 220 },
   hop: { stamp: { px: atDensity(4), times: 2 }, reply: { px: atDensity(3), times: 3 }, ms: 110 },
   /** The stub tears off along the holes once the stamp is read, then waits for its pay to leave. */
-  tear: { afterStampMs: 180, x: atDensity(3.5), y: atDensity(-1.5), ms: 130 },
-  coins: { afterTearMs: 160 },
+  tear: { afterStampMs: 100, x: atDensity(3.5), y: atDensity(-1.5), ms: 130 },
+  coins: { afterTearMs: 80 },
   /** The rare seed jumps out of the stub, then flies into the Bolsa. */
   seed: { popMs: 260, leaveMs: 430, scale: 1.45, lift: atDensity(3), ms: 130 },
   /** The empty stub turns and falls off the board; later when a seed had to leave it first. */

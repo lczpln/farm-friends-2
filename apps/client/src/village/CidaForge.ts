@@ -23,7 +23,7 @@ import { TOOL_HINT } from '../constants/shop'
 import { levelLock } from '../ui/bag/shopModel'
 import { SOUND } from '../constants/audio'
 import { FORGE_FEEL, FORGE_ICON, FORGE_REFUSAL_TEXT, FORGE_TEXT } from '../constants/forge'
-import { COIN_ICON, FEEL } from '../constants/ui'
+import { COIN_ICON, FEEL, MONEY_FLIGHT } from '../constants/ui'
 import { toolTierIcon } from '../constants/wilds'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
@@ -155,7 +155,7 @@ export class CidaForge {
             this.busy = true
             this.lastCentre = centre
             audio.play(SOUND.tap)
-            bag.refresh()
+            bag.awaitTrade()
           },
         }
       },
@@ -167,13 +167,15 @@ export class CidaForge {
     Object.assign(store.doc, reply.doc)
     store.changed()
     this.busy = false
-    bag.refresh()
     if (reply.refusal) {
+      bag.tradeRefused()
+      bag.refresh()
       audio.play(SOUND.denied)
       toast.show(FORGE_REFUSAL_TEXT[reply.refusal] ?? FORGE_TEXT.closed)
       if (reply.refusal === FORGE_REFUSAL.closed) bag.close()
       return
     }
+    bag.tradeDone()
     const { reis, name } = MACHINES[reply.machine]
     const from = hud.coinCentre()
     hud.showChange(-reis)
@@ -192,7 +194,7 @@ export class CidaForge {
       return p && p.y > 0 && (!bag.isOpen || p.y < bag.tabsTop) ? p : cell
     }
     this.pay({ reis }, { reis: from, bars: cell }, head, () =>
-      flying.fly('receita', head(), () => hud.medalCentre(), 1, finish),
+      flying.fly('receita', head(), () => hud.medalCentre(), 1, finish, MONEY_FLIGHT),
     )
   }
 
@@ -306,7 +308,7 @@ export class CidaForge {
     this.busy = true
     this.lastCentre = centre
     audio.play(SOUND.tap)
-    bag.refresh()
+    bag.awaitTrade()
   }
 
   private onResult(reply: ForgeResultReply): void {
@@ -318,6 +320,7 @@ export class CidaForge {
     store.changed()
     if (reply.refusal) {
       this.busy = false
+      bag.tradeRefused()
       bag.refresh()
       audio.play(SOUND.denied)
       toast.show(FORGE_REFUSAL_TEXT[reply.refusal] ?? FORGE_TEXT.closed)
@@ -330,7 +333,8 @@ export class CidaForge {
       this.payTheBoard(reply.tool, before, from)
       return
     }
-    // The slot keeps the old tier until the new tool lands in the Bolsa.
+    // The plank says so until the new tool lands in the Bolsa.
+    bag.tradeGoesOn(FORGE_TEXT.forging)
     this.payThenHammer(reply.tool, reply.tier, before, from)
   }
 
@@ -342,11 +346,11 @@ export class CidaForge {
   ): void {
     const { bag, toast, audio, store } = this.parts
     const board = () => this.parts.boardOnScreen() ?? from.reis
+    this.busy = false
+    bag.tradeDone()
+    const tier = openForgeOrder(store.doc, tool)?.tier ?? 0
     this.pay(paid, from, board, () => {
-      this.busy = false
-      bag.refresh()
       audio.play(SOUND.buy)
-      const tier = openForgeOrder(store.doc, tool)?.tier ?? 0
       toast.show(FORGE_TEXT.orderedToast(tool, tier), toolTierIcon(tool, tier))
     })
   }
@@ -378,17 +382,31 @@ export class CidaForge {
       if (waiting === 0) done()
     }
     let coinsIn = 0
-    flying.fly(COIN_ICON, from.reis, to, coins, () => {
-      coinsIn++
-      audio.playInRow(SOUND.coin)
-      if (coinsIn === coins) landed()
-    })
+    flying.fly(
+      COIN_ICON,
+      from.reis,
+      to,
+      coins,
+      () => {
+        coinsIn++
+        audio.playInRow(SOUND.coin)
+        if (coinsIn === coins) landed()
+      },
+      MONEY_FLIGHT,
+    )
     if (!paid?.bars || bars === 0) return landed()
     let barsIn = 0
-    flying.fly(paid.bars.itemId, from.bars, to, bars, () => {
-      barsIn++
-      if (barsIn === bars) landed()
-    })
+    flying.fly(
+      paid.bars.itemId,
+      from.bars,
+      to,
+      bars,
+      () => {
+        barsIn++
+        if (barsIn === bars) landed()
+      },
+      MONEY_FLIGHT,
+    )
   }
 
   /** Three beats on the anvil (her figure squashes on each), then the tool flies out to the Bolsa with a toast. */
@@ -421,11 +439,12 @@ export class CidaForge {
         1,
         () => {
           this.busy = false
-          bag.refresh()
+          bag.tradeDone()
           bag.pulseButton()
           audio.play(SOUND.buy)
           toast.show(FORGE_TEXT.done(tool, tier), toolTierIcon(tool, tier))
         },
+        MONEY_FLIGHT,
       )
     })
   }

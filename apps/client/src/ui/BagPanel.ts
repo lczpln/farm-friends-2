@@ -3,7 +3,7 @@ import { THEFT_ICON } from '../constants/theft'
 import Phaser from 'phaser'
 import { type CropSheet, itemInfo, decorationById, isDecorationId } from '@ff2/shared'
 import { decorationName } from '../constants/decoration'
-import { MYSTERY_COLOUR, MYSTERY_NAME } from '../constants/shop'
+import { MYSTERY_COLOUR, MYSTERY_NAME, TRADE_FEEL } from '../constants/shop'
 import { SOUND } from '../constants/audio'
 import { COUNT_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import { BAG_SHEET_ART, CARPENTRY_SCENE, bagFrameScene, bagPaperScene } from '../constants/entryArt'
@@ -18,8 +18,8 @@ import {
   UI_DEPTH,
 } from '../constants/ui'
 import { STALL_FEEL } from '../constants/village'
-import { SHOP_REPEAT_GUARD_MS } from '../constants/shop'
-import { ShopControls, type QuantityPart } from './bag/ShopControls'
+import { closeUpOf, closingUp, type CloseUp } from './bag/closeUp'
+import { ShopControls, type PlankState, type QuantityPart } from './bag/ShopControls'
 import { ShopInput } from './bag/ShopInput'
 import { shopPages, quantityFor } from './bag/shopModel'
 import { BagButton } from './bag/BagButton'
@@ -27,7 +27,7 @@ import { BagSheet } from './bag/BagSheet'
 import { footerContent, type Deal, type FooterContent } from './bag/footerDeal'
 import { iconFrame } from './icons'
 import { CountBadge, type CountBadgeLook, ensurePressedSlotTexture } from './kit/pressedSlot'
-import { pressFeel, pulseFeel } from './kit/feel'
+import { prefersReducedMotion, pressFeel, pulseFeel } from './kit/feel'
 import { Pip } from './kit/Pip'
 
 /** One cell of the panel: an item's icon, its quality stars and the text at its lower right (a count, a price). */
@@ -157,11 +157,16 @@ export class BagPanel {
   /** The selected cell (named in the footer), or -1. */
   private selected = -1
   private readonly controls: ShopControls
-  /** The trade whose flight holds the sheet as it was submitted, until it lands or the player touches the sheet. */
-  private exchange?: BagPoint
-  /** When the action plank was last pressed, and until when a trade keeps it from repeating (scene time). */
+  /** Who keeps the sheet as it was drawn, until they let go or the player touches it. */
+  private holder?: object
+  /** The action plank from a trade's press until it takes the next one, and when it was pressed (scene time). */
+  private plank?: PlankState
+  private plankTimer?: Phaser.Time.TimerEvent
   private actionPressedAt = 0
-  private repeatGuardUntil = 0
+  /** The stacks moving up into a sold one's place. */
+  private closeUp?: CloseUp
+  /** Stands for the sheet as opened: another one each time it opens, closes or turns to another tab. */
+  private visit: object = {}
   /** The cell's entry under the finger as it went down: the grid may close up before it lifts. */
   private aimed?: BagEntry
   private page = 0
@@ -344,16 +349,80 @@ export class BagPanel {
     else this.open(this.bagViews)
   }
 
+  /** The trades of one visit to the sheet add up in one amount: this stands for the visit. */
+  get tradeRow(): object {
+    return this.visit
+  }
+
+  /** A trade was sent: the action plank stays pressed until `tradeDone` or `tradeRefused` . */
+  awaitTrade(): void {
+    this.setPlank({ stage: 'waiting' })
+  }
+
+  /** The server said yes, but the thing is still being made: the plank stays held and says so until `tradeDone`. */
+  tradeGoesOn(label: string): void {
+    // Gone when the player turned to another tab meanwhile.
+    if (!this.plank) return
+    this.plank = { stage: 'waiting', label }
+    this.controls.relabelPlank(label)
+  }
+
   /**
-   * Holds the submitted cell on show through the flight, never an unrelated sheet opened in the meantime. The sheet
-   * still takes every tap: the first one lets go of the hold. Only the action plank waits out a double tap.
+   * The server said yes and the doc has it: the sheet moves on at once, whatever flies over it. What stood after a
+   * stack sold whole moves up, and the plank shows a check until it takes the next press.
    */
-  beginExchange(cell: BagPoint): () => void {
-    this.repeatGuardUntil = this.actionPressedAt + SHOP_REPEAT_GUARD_MS
-    // A finger already on something else: the sheet moves on at once and that tap counts.
-    if (this.input.pressing && this.input.pressing !== 'act') return () => {}
-    this.input.cancel()
-    return this.hold({ ...cell })
+  tradeDone(): void {
+    if (!this.isOpen) return
+    const before = this.shownEntries()
+    const traded = this.selectedEntry()
+    this.refresh()
+    this.startCloseUp(before)
+    const next = this.selectedEntry()
+    const replaced = traded && next && !sameStack(traded, next)
+    const doubleTapLeft = this.actionPressedAt + TRADE_FEEL.doubleTapMs - this.scene.time.now
+    if (!this.plank) return
+    this.setPlank({ stage: 'done' })
+    this.plankTimer = this.scene.time.delayedCall(
+      replaced ? TRADE_FEEL.nextStackMs : Math.max(TRADE_FEEL.doneMs, doubleTapLeft),
+      () => this.setPlank(undefined),
+    )
+  }
+
+  /** The server said no: the plank can be pressed again. */
+  tradeRefused(): void {
+    this.setPlank(undefined)
+  }
+
+  private freePlank(): void {
+    this.plankTimer?.remove()
+    this.plankTimer = undefined
+    this.plank = undefined
+  }
+
+  private setPlank(plank: PlankState | undefined): void {
+    this.freePlank()
+    this.plank = plank
+    if (this.isOpen && this.shop) this.nameSelected()
+  }
+
+  private startCloseUp(before: readonly BagEntry[]): void {
+    const closeUp = prefersReducedMotion() ? undefined : closeUpOf(before, this.shownEntries(), sameStack)
+    this.closeUp = closeUp
+    if (!closeUp) return
+    const place = () => {
+      if (this.closeUp === closeUp) for (let i = 0; i < this.slots; i++) this.placeCell(i)
+    }
+    place()
+    const { delayMs, ms } = TRADE_FEEL.closeUp
+    this.scene.tweens.add({
+      targets: closeUp,
+      share: 1,
+      delay: delayMs,
+      duration: ms,
+      ease: 'Quad.easeOut',
+      onUpdate: place,
+      onComplete: place,
+    })
   }
 
   /** Where a tab's icon stands on the screen: what goes to the other side flies there. */
@@ -384,21 +453,18 @@ export class BagPanel {
 
   /** Keeps the sheet as it is drawn until the call returned lets go (or the player touches it). */
   holdSheet(): () => void {
-    return this.hold({ x: 0, y: 0 })
-  }
-
-  private hold(ticket: BagPoint): () => void {
-    this.exchange = ticket
+    const holder = {}
+    this.holder = holder
     return () => {
-      if (this.exchange !== ticket) return
-      this.exchange = undefined
+      if (this.holder !== holder) return
+      this.holder = undefined
       this.refresh()
     }
   }
 
   /** Redraws the panel if open (after the bag changed). */
   refresh(): void {
-    if (this.isOpen && !this.exchange) this.draw()
+    if (this.isOpen && !this.holder) this.draw()
   }
 
   /** Opens these views as tabs, showing the one at `index`. */
@@ -416,6 +482,7 @@ export class BagPanel {
   }
 
   close(): void {
+    this.visit = {}
     this.sheet.hide()
   }
 
@@ -472,40 +539,42 @@ export class BagPanel {
     return this.sheet.isSettled ? this.controls.centre(dir === 1 ? 'next' : 'prev') : null
   }
 
-  /** The sheet shows what is true now, while the coins finish their flight over it. */
+  /** The sheet shows what is true now, while what flies finishes its flight over it. */
   private letGo(): void {
-    if (!this.exchange) return
-    this.exchange = undefined
+    if (!this.holder) return
+    this.holder = undefined
     this.draw()
   }
 
   /** A press on the shop's paper, resolved on what the player sees before the held sheet moves on. */
   private pressShop(x: number, y: number): void {
     const onAction = this.controls.hit(x, y) === 'act'
-    const now = this.scene.time.now
-    if (onAction && now < this.repeatGuardUntil) return
+    if (onAction && this.plank) return
     const selected = this.selectedEntry()
     this.aimed = this.hitCell(x, y)?.entry
     this.letGo()
     if (onAction) {
-      // The stack on show was sold whole: the next one is only shown, never sold by a tap meant for the last.
+      // The stack on show is gone: the next one is only shown, never moved by a tap meant for the last.
       const next = this.selectedEntry()
       if (selected && (!next || !sameStack(next, selected))) return
-      this.actionPressedAt = now
+      this.actionPressedAt = this.scene.time.now
     }
     this.input.down(x, y)
   }
 
   private resetShop() {
-    this.exchange = undefined
-    this.repeatGuardUntil = 0
+    this.visit = {}
+    this.holder = undefined
+    this.closeUp = undefined
+    this.freePlank()
     this.input.cancel()
     this.qty = undefined
     this.page = 0
   }
   private changePage(dir: -1 | 1) {
     if (this.pages <= 1) return
-    this.repeatGuardUntil = 0
+    if (this.plank?.stage === 'done') this.freePlank()
+    this.closeUp = undefined
     this.page = (this.page + dir + this.pages) % this.pages
     this.entries = []
     this.selected = 0
@@ -559,6 +628,7 @@ export class BagPanel {
     // An empty view shows no grid, only its faded icon and one line.
     this.slots = empty ? 0 : view.featured ? 1 : (pageSlots ?? rows * columns)
     this.shown = Math.min(this.entries.length, this.slots)
+    if (this.closeUp?.from.length !== this.shown) this.closeUp = undefined
     this.selected = Math.min(this.selected, this.shown - 1)
     while (this.cells.length < this.slots) this.cells.push(this.makeCell())
     this.cells.forEach((c, i) => {
@@ -673,6 +743,9 @@ export class BagPanel {
     const { left, top, alpha } = this.grid
     const x = left + (i % columns) * cell
     const y = top + Math.floor(i / columns) * cell
+    const { cells, size } = closingUp(this.closeUp, i, columns)
+    const aside = Math.round(cells * cell)
+    const badgeAlpha = size < 1 ? 0 : alpha * Math.min(1, Math.max(0, c.pop.value))
     const pop = c.pop.value
     const a = alpha * Math.min(1, Math.max(0, pop))
     const selected = i === this.selected
@@ -689,11 +762,11 @@ export class BagPanel {
       const inset = LOCK.inset - (slotSide * scale) / 2
       const lockX = middle.x + inset + (c.lock.width / 2 - LOCK.left) * LOCK.scale
       const lockY = middle.y + inset + (c.lock.height / 2 - LOCK.top) * LOCK.scale
-      c.lock.setPosition(Math.round(lockX), Math.round(lockY)).setAlpha(a)
+      c.lock.setPosition(Math.round(lockX) + aside, Math.round(lockY)).setAlpha(badgeAlpha)
     }
     c.icon
-      .setPosition(middle.x, middle.y)
-      .setScale(scale * (this.views[this.viewIndex]?.featured ? 2 : 1) * (this.entries[i]?.artwork?.scale ?? 1))
+      .setPosition(middle.x + aside, middle.y)
+      .setScale(size * scale * (this.views[this.viewIndex]?.featured ? 2 : 1) * (this.entries[i]?.artwork?.scale ?? 1))
       .setAlpha(this.entries[i]?.mystery ? a : entryAlpha)
     if (selected) {
       const side = slotSide * scale + BAG.selection.width * 2
@@ -701,10 +774,10 @@ export class BagPanel {
     }
     c.stars.forEach((star, s) =>
       star
-        .setPosition(x + BAG.starX + (this.entries[i]?.pendingLoot ? 16 : 0) + s * BAG.starStep, y + BAG.starY)
-        .setAlpha(a),
+        .setPosition(x + BAG.starX + (this.entries[i]?.pendingLoot ? 16 : 0) + s * BAG.starStep + aside, y + BAG.starY)
+        .setAlpha(badgeAlpha),
     )
-    c.count.placeBottomRight(x + cell - countInset, y + cell - countInset, a)
+    c.count.placeBottomRight(x + cell - countInset + aside, y + cell - countInset, badgeAlpha)
     const pipMiddle = BAG.levelInset + LEVEL_PIP.size / 2
     c.level?.setPosition(x + pipMiddle, y + pipMiddle, a, i < this.shown)
   }
@@ -739,7 +812,7 @@ export class BagPanel {
     const before = this.selected
     if (before !== index) this.qty = undefined
     // Picking a cell is a new choice, so the action plank answers at once.
-    this.repeatGuardUntil = 0
+    if (this.plank?.stage === 'done') this.freePlank()
     this.selected = index
     this.nameSelected()
     if (before >= 0) this.placeCell(before)
@@ -780,7 +853,7 @@ export class BagPanel {
       if (action?.max !== undefined && deal.kind === 'price') deal = { ...deal, qty: this.qty }
       this.shopDeal = footerContent(name, deal)
       this.sheet.setFooter(undefined)
-      this.controls.setReceipt({ view, entry, action, name, qty: this.qty, deal })
+      this.controls.setReceipt({ view, entry, action, name, qty: this.qty, deal, plank: this.plank })
       return
     }
     this.sheet.setFooter(footerContent(name, deal), rollMs)

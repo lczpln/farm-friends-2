@@ -19,7 +19,7 @@ import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND, VILLAGE_NPC_VOICE } from '../constants/audio'
 import { ORDERS_CLOCK_MS, ORDERS_FEEL, ORDERS_LOOK, ORDERS_SOUND } from '../constants/orders'
-import { COIN_ICON, UI_DEPTH } from '../constants/ui'
+import { COIN_ICON, MONEY_FLIGHT, UI_DEPTH } from '../constants/ui'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { PlayerStore } from '../state/PlayerStore'
@@ -185,6 +185,7 @@ export class OrderBoard {
         audio.playInRow(SOUND.itemIn)
         ticket?.thud()
       },
+      MONEY_FLIGHT,
     )
     at(beats.stamp, () => ticket?.stamp(() => this.stampHits(delivered.index)))
     at(beats.tear, () => {
@@ -225,6 +226,7 @@ export class OrderBoard {
         audio.playInRow(SOUND.coin)
         if (landed === coins) audio.play(SOUND.mission)
       },
+      MONEY_FLIGHT,
     )
   }
 

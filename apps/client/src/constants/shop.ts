@@ -76,5 +76,26 @@ export const SHOP_TEXT = {
   missing: (n: string) => (n === '1' ? 'Falta 1 real' : `Faltam ${n} réis`),
 } as const
 
-/** A second press on the action plank this soon after the first is a double tap, not another trade (ms). */
-export const SHOP_REPEAT_GUARD_MS = 500
+/** How a trade answers on the sheet (Lucas 2026-12-25, "na hora e somando"), in ms from the server's answer. */
+export const TRADE_FEEL = {
+  /** The plank's check stays at least this long... */
+  doneMs: 200,
+  /** ...until a second press can no longer be a double tap (from the first press)... */
+  doubleTapMs: 320,
+  /** ...and, when another stack came into the sold one's place, until the player has seen it (critic). */
+  nextStackMs: 350,
+  /** The other stacks wait for the sold one to shrink away, then move up. */
+  closeUp: { delayMs: 90, ms: 120 },
+  /** Trades this close together add up in one amount. */
+  rowMs: 2000,
+} as const
+
+/** The action plank from the press to the check: held down, darker and a little lower, so it never looks stuck. */
+export const PLANK_LOOK = {
+  tint: 0xb98a5e,
+  scale: 0.96,
+  sink: 2,
+  check: 'confirmar',
+  checkFrom: 0.4,
+  checkMs: 140,
+} as const

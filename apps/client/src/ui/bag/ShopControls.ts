@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { MYSTERY_COLOUR } from '../../constants/shop'
+import { MYSTERY_COLOUR, PLANK_LOOK } from '../../constants/shop'
 import { COUNT_FONT_KEY, HUD_FONT_KEY, NAME_FONT_KEY } from '../../constants/entry'
 import { FRIENDS_SCENE } from '../../constants/entryArt'
 import { BUBBLE_EMPTY } from '../../constants/interaction'
@@ -59,6 +59,13 @@ const stepX = { minus: 24, value: 68, plus: 112 }
 export type QuantityPart = keyof typeof stepX
 export type ShopTarget = QuantityPart | 'act' | 'info' | 'quick' | 'prev' | 'next'
 
+/** A trade on the action plank: sent and waiting for the server (or for its show), then done. */
+export interface PlankState {
+  stage: 'waiting' | 'done'
+  /** Said instead of the action while it waits. */
+  label?: string
+}
+
 export interface ShopReceipt {
   view: BagView
   entry?: BagEntry
@@ -66,6 +73,7 @@ export interface ShopReceipt {
   name: string
   qty: number
   deal?: Deal
+  plank?: PlankState
 }
 
 /** Where the struck old price stands among the rows; -1 without one. */
@@ -95,6 +103,8 @@ export class ShopControls {
   private quickCount = 0
   private headerKey = ''
   private detailKey = ''
+  /** Where the plank held down stands. */
+  private held?: { x: number; width: number }
 
   constructor(private readonly scene: Phaser.Scene) {
     this.body = scene.add
@@ -121,6 +131,7 @@ export class ShopControls {
     this.stopActionShake()
     this.clearBlink()
     this.actionText = undefined
+    this.held = undefined
     this.detail.removeAll(true)
     this.coin = undefined
     this.hasHero = false
@@ -294,10 +305,10 @@ export class ShopControls {
     }
   }
 
-  setReceipt({ view, entry, action, name, qty, deal }: ShopReceipt) {
+  setReceipt({ view, entry, action, name, qty, deal, plank: trade }: ShopReceipt) {
     const { crop, quoted, lines } = receiptOf(view, entry, qty, deal, action?.max === undefined)
     const perk = deal?.kind === 'price' && !entry?.mystery ? deal.perk : undefined
-    const key = JSON.stringify([entry?.itemId, action, name, qty, lines, crop?.id, perk])
+    const key = JSON.stringify([entry?.itemId, action, name, qty, lines, crop?.id, perk, trade])
     if (key === this.detailKey) return
     this.detailKey = key
     this.clearDetail()
@@ -351,14 +362,40 @@ export class ShopControls {
         target.add(this.label(value, 0, 0, stepW - 4).setAlpha(off ? 0.34 : 1))
       }
     }
-    const plank = this.plank(
-      action.label,
-      stepper ? 217 : middle,
-      buttonY,
-      stepper ? 146 : 288,
-      action.locked ? 'cadeado' : undefined,
-    )
+    const [x, width] = stepper ? [217, 146] : [middle, 288]
+    // What can no longer be bought says why at once, instead of a check on a plank that will not come back.
+    if (trade && (trade.stage === 'waiting' || !action.disabled)) return this.heldPlank(trade, action.label, x, width)
+    const plank = this.plank(action.label, x, buttonY, width, action.locked ? 'cadeado' : undefined)
     plank.setAlpha(action.disabled ? 0.62 : 1)
+  }
+
+  /** Other words on the plank held down, leaving the receipt above as it was: its thing is still being made. */
+  relabelPlank(label: string): void {
+    const held = this.held
+    if (!held) return
+    this.targets.get('act')?.destroy()
+    this.detailKey = ''
+    this.heldPlank({ stage: 'waiting', label }, label, held.x, held.width)
+  }
+
+  /** The plank held down after a press: its words while the server has not answered, then a check. */
+  private heldPlank({ stage, label }: PlankState, action: string, x: number, width: number): void {
+    const done = stage === 'done'
+    this.held = done ? undefined : { x, width }
+    const { tint, scale, sink, check, checkFrom, checkMs } = PLANK_LOOK
+    const plank = this.plank(done ? '' : (label ?? action), x, buttonY, width, done ? check : undefined)
+    const [wood, mark] = plank.list as (Phaser.GameObjects.NineSlice | Phaser.GameObjects.Image)[]
+    wood!.setTint(tint)
+    plank.setScale(scale)
+    for (const part of plank.list as Phaser.GameObjects.Image[]) part.y += sink
+    if (!done || prefersReducedMotion()) return
+    const size = mark!.scale
+    this.scene.tweens.add({
+      targets: mark!.setScale(size * checkFrom),
+      scale: size,
+      duration: checkMs,
+      ease: 'Back.easeOut',
+    })
   }
 
   /** The price rows beside a shop's seed, narrowed for its "i"; the open card covers them until it closes. */

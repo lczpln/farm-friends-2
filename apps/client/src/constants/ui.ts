@@ -295,6 +295,9 @@ export const FEEL = {
   toastCorner: atDensity(8),
 } as const
 
+/** What pays for something flies faster than what is won: nobody waits for a payment (Lucas 2026-12-25). */
+export const MONEY_FLIGHT = { ms: 270, arc: FEEL.flyArc, endScale: 1, everyMs: 40 } as const
+
 /** The coin icon (réis). */
 export const COIN_ICON = 'moeda'
 

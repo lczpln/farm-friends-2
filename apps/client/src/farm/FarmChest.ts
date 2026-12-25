@@ -204,6 +204,8 @@ export class FarmChest {
   ): void {
     const { bag, flying, play, toast } = this.parts
     bag.emptyCells(gone.map(({ index }) => index))
+    const { everyMs, spreadMs } = STORE_MATCHING
+    const apart = Math.min(everyMs, spreadMs / Math.max(1, gone.length - 1))
     let landed = 0
     gone.forEach(({ itemId, at }, k) => {
       const to = bag.tabIconCentre(CHEST.chestTab)
@@ -217,7 +219,7 @@ export class FarmChest {
       if (!at || !to) return land()
       flying.fly(itemId, at, () => bag.tabIconCentre(CHEST.chestTab) ?? to, 1, land, {
         ...STORE_MATCHING.flight,
-        delayMs: k * STORE_MATCHING.everyMs,
+        delayMs: k * apart,
       })
     })
   }

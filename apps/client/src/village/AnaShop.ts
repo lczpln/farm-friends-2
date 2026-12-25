@@ -14,7 +14,7 @@ import {
   type FishingGearReply,
   type PlayerDoc,
 } from '@ff2/shared'
-import { COIN_ICON, FEEL } from '../constants/ui'
+import { COIN_ICON, FEEL, MONEY_FLIGHT } from '../constants/ui'
 import { ANA_SHOP } from '../constants/anaShop'
 import { SOUND } from '../constants/audio'
 import { buyDeal } from '../ui/bag/perkPrice'
@@ -26,6 +26,7 @@ import { equipMessage } from '../farm/bagViews'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { BagPoint, BagView } from '../ui/BagPanel'
+import { prefersReducedMotion } from '../ui/kit/feel'
 import { FlyingIcons } from '../ui/kit/FlyingIcons'
 import { formatReis } from '../ui/formatReis'
 import type { LurdinhaStallParts } from './LurdinhaStall'
@@ -148,8 +149,10 @@ export class AnaShop {
                 itemId,
                 qty,
               } satisfies BuyFishingGearRequest)
-            )
+            ) {
               this.pending = centre
+              this.parts.bag.awaitTrade()
+            }
           },
           rods ? 1 : MAX_BAIT_QTY,
           order ? 'order' : 'now',
@@ -181,6 +184,7 @@ export class AnaShop {
     this.pending = undefined
     Object.assign(store.doc, reply.doc)
     if (refusal) {
+      bag.tradeRefused()
       audio.play(SOUND.denied)
       if (refusal === 'away') {
         bag.close()
@@ -197,13 +201,8 @@ export class AnaShop {
       hud.pulseCoin()
       audio.play(SOUND.buy)
       toast.showAbove(bag.isOpen ? bag.sheetTop : Infinity, ANA_SHOP.orderedToast, itemId)
-      if (
-        pending &&
-        pending !== 'equip' &&
-        this.board.some((view) => bag.isShowing(view)) &&
-        !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ) {
-        const done = bag.beginExchange(pending)
+      bag.tradeDone()
+      if (pending && pending !== 'equip' && this.board.some((view) => bag.isShowing(view)) && !prefersReducedMotion()) {
         let left = Math.min(FEEL.maxCoinsFlying, qty)
         this.flying.fly(
           COIN_ICON,
@@ -212,11 +211,9 @@ export class AnaShop {
           left,
           () => {
             audio.playInRow(SOUND.coin)
-            if (--left === 0) {
-              bag.pulseCell(pending, itemId)
-              done()
-            }
+            if (--left === 0) bag.pulseCell(pending, itemId)
           },
+          MONEY_FLIGHT,
         )
       }
     } else if (action === 'equip') {

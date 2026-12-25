@@ -214,6 +214,7 @@ describe('the shop adapters', () => {
       audio: { play: vi.fn() },
       toast: { showAbove: vi.fn() },
       bag: {
+        awaitTrade: vi.fn(),
         isShowing: () => true,
         blinkShortfall: vi.fn(),
         refresh: vi.fn(),
@@ -398,6 +399,7 @@ describe('the shop adapters', () => {
         open: (views: BagView[], i: number) => {
           sell = views[i]!
         },
+        awaitTrade: vi.fn(),
         isShowing: () => true,
         refresh: vi.fn(),
       },
@@ -438,6 +440,7 @@ describe('the shop adapters', () => {
         open: (views: BagView[]) => {
           view = views[0]!
         },
+        awaitTrade: vi.fn(),
         isShowing: () => true,
       },
     } as unknown as SeedCrateParts

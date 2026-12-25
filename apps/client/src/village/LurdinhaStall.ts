@@ -78,7 +78,7 @@ export class LurdinhaStall {
             (qty, centre) => {
               if (this.pending) return
               if (sendIfOpen(room, VILLAGE_MSG.stallBuy, { seedId: entry.itemId, qty } satisfies StallBuyRequest))
-                this.pending = centre
+                this.sent(centre)
             },
           )
         },
@@ -104,12 +104,17 @@ export class LurdinhaStall {
                   items: [{ itemId, quality, qty }],
                 } satisfies StallSellRequest)
               )
-                this.pending = centre
+                this.sent(centre)
             },
           },
       },
     ]
     onRoomMessage<StallResultReply>(room, VILLAGE_MSG.stallResult, (reply) => this.onResult(reply))
+  }
+
+  private sent(centre: BagPoint): void {
+    this.pending = centre
+    this.parts.bag.awaitTrade()
   }
 
   openSeeds(): void {
@@ -133,6 +138,7 @@ export class LurdinhaStall {
     store.changed()
     bag.refresh()
     if (!reply.refusal) return
+    bag.tradeRefused()
     audio.play(SOUND.denied)
     if (reply.refusal === FARM_REFUSAL.stallClosed) {
       bag.close()
