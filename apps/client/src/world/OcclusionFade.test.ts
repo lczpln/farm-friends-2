@@ -6,6 +6,7 @@ import {
   OCCLUSION_FADE_MS,
   OCCLUSION_HIDE_AFTER_MS,
   OCCLUSION_SHOW_AFTER_MS,
+  REVEALING_ALPHA,
 } from '../constants/render'
 import type Phaser from 'phaser'
 import { fadeToward, hidesFarmer, occludedAlphaOf, OcclusionFade } from './OcclusionFade'
@@ -108,6 +109,31 @@ describe('occlusion fade', () => {
     image.displayHeight = OCCLUDER_MIN_HEIGHT_PX - 1
     fade.redrawn(piece)
     expect(fade.hidingFarmer).toBe(false)
+    expect(image.alpha).toBe(1)
+  })
+
+  it('shows what goes in the ground behind a crown for a while, with the farmer elsewhere', () => {
+    const image = {
+      depth: depthOfFoot(TREE_FOOT_Y),
+      alpha: 1,
+      displayHeight: TREE.height,
+      frame: { name: 'arvore' },
+      getBounds: () => TREE,
+      setAlpha(value: number) {
+        this.alpha = value
+        return this
+      },
+    }
+    const fade = new OcclusionFade([image as unknown as Phaser.GameObjects.Image], (_, x) => x < TREE.width)
+    const farAway = [900, 900] as const
+    fade.reveal(50, TREE_FOOT_Y + 10, 1000)
+    fade.update(OCCLUSION_FADE_MS, ...farAway)
+    expect(image.alpha).toBe(1)
+    fade.reveal(50, TREE_FOOT_Y - 10, 1000)
+    fade.update(OCCLUSION_FADE_MS * 2, ...farAway)
+    expect(image.alpha).toBe(REVEALING_ALPHA)
+    fade.update(1000, ...farAway)
+    fade.update(OCCLUSION_FADE_MS * 2, ...farAway)
     expect(image.alpha).toBe(1)
   })
 })

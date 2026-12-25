@@ -24,7 +24,14 @@ import { WORK_LOOK } from '../constants/effects'
 import { FOREST_PLACE_OUTLINE } from '../constants/farm'
 import { TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
 import { ACTION, ACTION_ICONS } from '../constants/interaction'
-import { FOREST_PLACES_SEEN, FOREST_TEXT, TREE_ROOM_REFUSED_MARK, WILD_TEXT } from '../constants/wilds'
+import {
+  FOREST_PLACES_SEEN,
+  FOREST_ROOM_HINT_WIDTH,
+  FOREST_SEED_SEEN_MS,
+  FOREST_TEXT,
+  TREE_ROOM_REFUSED_MARK,
+  WILD_TEXT,
+} from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import { isSpent } from '../farm/heldSpent'
 import { TreeRoomHint } from '../farm/TreeRoomHint'
@@ -37,6 +44,7 @@ import type { PlayerStore } from '../state/PlayerStore'
 import { ToolChip } from '../ui/hud/ToolChip'
 import type { Toast } from '../ui/kit/Toast'
 import { WorkQueue, type WorkJob } from '../work/WorkQueue'
+import type { OcclusionFade } from '../world/OcclusionFade'
 import type { WorldWalker } from '../world/WorldWalker'
 
 interface ForestPlantingParts {
@@ -54,6 +62,8 @@ interface ForestPlantingParts {
   freeCells: () => readonly Cell[]
   /** Asks the server to plant there; the request's number, or undefined when it could not be sent. */
   send: (cell: Cell) => number | undefined
+  /** The crowns over the ground's pictures, which open for a seed. */
+  occlusion: OcclusionFade
   /** The server said no. */
   refused: (refusal: string) => void
 }
@@ -76,7 +86,7 @@ export class ForestPlanting {
 
   constructor(private readonly parts: ForestPlantingParts) {
     const { scene, room, player, collision } = parts
-    this.queue = new WorkQueue(scene, player, collision, (job) => this.perform(job))
+    this.queue = new WorkQueue(scene, player, collision, (job) => this.perform(job), DEPTH.forestMarks)
     this.painter = new SoilPainter(
       (cell, _action, _seed, fromDrag) => this.mark(cell, fromDrag),
       // Where there is no room the tap says why, rather than putting the seed away (as on the farm).
@@ -84,7 +94,7 @@ export class ForestPlanting {
     )
     this.chip = new ToolChip(scene, () => this.putAway())
     this.outlines = new WaterOutlines(scene, FOREST_PLACE_OUTLINE)
-    this.room = new TreeRoomHint(scene, DEPTH.forestPlaces)
+    this.room = new TreeRoomHint(scene, DEPTH.forestPlaces, FOREST_ROOM_HINT_WIDTH)
     onRoomMessage(room, FARM_MSG.doc, () => this.unanswered.clear())
     onRoomMessage<ForestResult>(room, FOREST_MSG.result, ({ seq, refusal }) => {
       if (this.unanswered.delete(seq) && refusal) parts.refused(refusal)
@@ -250,7 +260,9 @@ export class ForestPlanting {
     const seq = this.parts.send({ u: job.u, v: job.v })
     if (seq === undefined) return false
     this.unanswered.add(seq)
-    const { effects, player } = this.parts
+    const { effects, player, occlusion } = this.parts
+    const { x, y } = tileToWorld(job.u + CELL_MIDDLE, job.v + CELL_MIDDLE, this.scratch)
+    occlusion.reveal(x, y, FOREST_SEED_SEEN_MS)
     const { arc, effect } = WORK_LOOK[ACTION.plantTree]!
     effects.throwOnto(arc!, effect, player.pointOf(arc!.from), player.sprite.depth, job.u, job.v)
     return true

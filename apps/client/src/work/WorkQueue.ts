@@ -50,8 +50,9 @@ export class WorkQueue {
     private readonly player: Player,
     private readonly collision: CollisionGrid,
     private readonly perform: (job: WorkJob) => boolean,
+    marksDepth?: number,
   ) {
-    this.marks = new WorkMarks(scene)
+    this.marks = new WorkMarks(scene, marksDepth)
   }
 
   get pending(): readonly WorkJob[] {

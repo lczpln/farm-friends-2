@@ -16,6 +16,7 @@ export class TreeRoomHint {
   constructor(
     private readonly scene: Phaser.Scene,
     depth: number = DEPTH.groundMarkers,
+    private readonly width: number = TREE_ROOM_HINT.width,
   ) {
     this.lines = scene.add.graphics().setDepth(depth).setVisible(false)
   }
@@ -24,7 +25,7 @@ export class TreeRoomHint {
     const reach = TREE_PLANT_SPACING - 1
     const g = this.lines
     this.scene.tweens.killTweensOf(g)
-    g.clear().lineStyle(TREE_ROOM_HINT.width, TREE_ROOM_HINT.colour, 1)
+    g.clear().lineStyle(this.width, TREE_ROOM_HINT.colour, 1)
     drawTileRange(g, { u0: cell.u - reach, v0: cell.v - reach, u1: cell.u + reach + 1, v1: cell.v + reach + 1 })
     g.setVisible(true).setAlpha(1)
     this.scene.tweens.add({

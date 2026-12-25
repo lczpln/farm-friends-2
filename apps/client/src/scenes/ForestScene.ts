@@ -386,6 +386,7 @@ export class ForestScene extends Phaser.Scene {
       walker,
       collision: this.map.collision,
       effects,
+      occlusion: this.occlusion,
       audio: this.audio,
       toast: this.toast,
       feedback,

@@ -41,6 +41,7 @@ function fakeScene() {
   const tweenAdd = vi.fn(() => ({ stop: vi.fn() }))
   const scene = {
     add: { image: (_x: number, _y: number, key: string) => fakeImage(key) },
+    textures: { exists: () => true },
     tweens: { add: tweenAdd, killTweensOf: vi.fn() },
   } as unknown as Phaser.Scene
   return { scene, tweenAdd }

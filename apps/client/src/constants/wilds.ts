@@ -339,6 +339,12 @@ export const WILD_TEXT = {
  * With a seed in hand on the Morro, a free place counts as seen only inside this share of the view, clear of the HUD at
  * the top and the seed's chip at the bottom; with none there the view glides to the nearest.
  */
+/** On the Morro the refusal's dashes cross the crowns, so they are thicker than on the farm's grass. */
+export const FOREST_ROOM_HINT_WIDTH = atDensity(1.5)
+
+/** The crowns over a seed just thrown on the Morro turn see-through for this long, so its mound is seen going in. */
+export const FOREST_SEED_SEEN_MS = 2500
+
 export const FOREST_PLACES_SEEN = { viewShare: 0.7 } as const
 
 /** What the Morro says (#320). */
