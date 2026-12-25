@@ -39,7 +39,9 @@ BUILDS = {
                          (1.65, 0.36, 0.26), (1.72, 0.267, 0.205), (1.8, 0.17, 0.145)],
                   # the shirt's hem rings, under the torso's (a little flare over the waist)
                   hem=[(0.84, 0.385, 0.335)],
-                  arm_out=(0.1, 0.13)),
+                  arm_out=(0.1, 0.13),
+                  # how far down the thigh the shorts end: a line of skin shows over the boots
+                  shorts=0.82),
     "mulher": dict(shoulder_x=0.31, chest=(0.32, 0.28, 0.41), hips=(0.37, 0.28, 0.25), arm_r=0.105, leg_r=0.145,
                    hand=0.145, foot=(0.155, 0.24, 0.12), bust=(0.25, 0.11, 0.1), height_art=46, ears=False, blush=True, moustache=False,
                    # a marked hourglass (Lucas 2026-12-11: her silhouette must read apart from his at farm size)
@@ -48,7 +50,8 @@ BUILDS = {
                    # a fitted shirt: a straight hem over the hips, wider than they are so no trousers show through it
                    hem=[(0.84, 0.44, 0.335), (0.98, 0.36, 0.285)],
                    # the hands held out from the wide hips at rest (critic 2026-12-11: red over red, they vanished)
-                   arm_out=(0.11, 0.2)),
+                   arm_out=(0.11, 0.2),
+                   shorts=0.84),
 }
 
 NECK_Z = 1.78
@@ -64,6 +67,21 @@ TROUSERS_TOP_Z = 0.9
 WAIST_UNDER_SHIRT = 0.75
 SHIRT_TAIL = 0.9
 SHIRT_TAIL_BELOW_HEM = 0.04
+# how much of a leg of the shorts, from the hem up, gives with the knee
+SHORTS_FOLD = 0.1
+# how far past the knee they reach on who sits
+SHORTS_KNEE = 0.03
+# the top of a skirt worn under a shirt: over the shirts' hem it narrows inside them, down to the hips it covers (wider, it
+# showed beside their waist)
+SKIRT_TOP = [(0.84, 0.455, 0.325), (0.98, 0.372, 0.295), (1.06, 0.28, 0.238), (1.11, 0.18, 0.16)]
+# how much of the thighs' swing a skirt to the ankles and a dress take: all of it lifts their back edge in a spike
+LONG_SKIRT_SWING = 0.75
+DRESS_SWING = 0.8
+# how much a skirt opens from the knees to the hem of who sits
+LAP_FLARE = 0.03
+# a puffed sleeve's half sizes, and how far out of the arm it stands
+PUFF = (0.245, 0.23, 0.18)
+PUFF_OUT = 0.08
 ELBOW_DROP = 0.36
 HAND_DROP = 0.72
 # The forearm's angle (forward, degrees) while holding the can upright; the pour drops it by about 35 (critic: 32-38).
@@ -88,6 +106,11 @@ def arm_top(b, sx):
     return (sx * (b["shoulder_x"] - ARM_TOP_IN), 0, SHOULDER_Z - ARM_TOP_DROP)
 
 
+def arm_end(b, sx):
+    """The elbow, where the upper arm ends."""
+    return (sx * (b["shoulder_x"] + b["arm_out"][0]), 0, SHOULDER_Z - ELBOW_DROP)
+
+
 def mitten(name, b, at, sx, slot):
     """A hand: a flat mitten (thinner side to side) and a thumb toward the front, so it reads as a hand, not a ball."""
     h = b["hand"]
@@ -106,14 +129,15 @@ def keep_above(obj, z):
     return obj
 
 
-def merged(obj, extra):
-    """One mesh of two (the second removed): one part for the renderer, so no outline runs between them."""
+def merged(obj, *extras):
+    """One mesh of several (the others removed): one part for the renderer, so no outline runs between them."""
     bm = bmesh.new()
-    bm.from_mesh(obj.data)
-    bm.from_mesh(extra.data)
+    for piece in (obj, *extras):
+        bm.from_mesh(piece.data)
     bm.to_mesh(obj.data)
     bm.free()
-    bpy.data.objects.remove(extra, do_unlink=True)
+    for extra in extras:
+        bpy.data.objects.remove(extra, do_unlink=True)
     return obj
 
 
@@ -222,7 +246,110 @@ def on_chest(b, x, z):
     return Vector((x, -ry * (1 - min(1.0, abs(x) / rx) ** LOFT_POWER) ** (1 / LOFT_POWER) - CLOTH * 1.5, z))
 
 
-def starter_clothes(arm, b):
+def follow_legs(skirt, arm, share=1.0):
+    """A skirt rides the hips and, from there down, each half of it the nearer thigh, up to share of its swing."""
+    bind(skirt, arm, "hips")
+    left, right = [skirt.vertex_groups.new(name=f"thigh.{side}") for side in ("l", "r")]
+    for vertex in skirt.data.vertices:
+        weight = share * min(1, max(0, (HIP_Z - vertex.co.z) / 0.31))
+        half = min(1, max(0, 0.5 + vertex.co.x * 2))
+        skirt.vertex_groups["hips"].add([vertex.index], 1 - weight, "REPLACE")
+        left.add([vertex.index], weight * half, "REPLACE")
+        right.add([vertex.index], weight * (1 - half), "REPLACE")
+    return skirt
+
+
+def banded(name, rings, height):
+    """A skirt's turned hem: a ring of cloth just over its lowest height units."""
+    (low, *wide), (top, *narrow) = rings[:2]
+    share = height / (top - low)
+    edge = [w + (n - w) * share + 0.014 for w, n in zip(wide, narrow)]
+    return loft(name, [(low - 0.004, *(w + 0.014 for w in wide)), (low + height, *edge)], name, 32)
+
+
+def lap(item, arm, b, bones, hem):
+    """A skirt over the legs of who sits, down to the hem's height: the skirt itself opens there and the bare legs came through.
+    Only the cycles that sit show it (the characters' `tools`)."""
+    for side in ("l", "r"):
+        top, knee = [Vector(at) for at in bones[f"thigh.{side}"][:2]]
+        thigh, shin = b["leg_r"] * 1.15 + CLOTH, b["leg_r"] + CLOTH
+        bind(capsule(f"{item}.colo.{side}", top, knee, thigh, shin, f"{item}-colo-{side}"), arm, f"thigh.{side}")
+        bind(capsule(f"{item}.queda.{side}", knee, Vector((knee.x, 0, hem)), shin, shin + LAP_FLARE, f"{item}-colo-{side}", caps=False), arm, f"shin.{side}")
+
+
+def shorts(arm, b, bones):
+    """Shorts for both bodies: the trousers' hips, waistband and pockets with short legs of their own, wider than the
+    thigh and turned up at the hem, over bare knees."""
+    for side in ("l", "r"):
+        top, knee = [Vector(at) for at in bones[f"thigh.{side}"][:2]]
+        hem = top.lerp(knee, b["shorts"])
+        up = Vector((0, 0, SHORTS_FOLD))
+        wide = b["leg_r"] * 1.15 + CLOTH
+        slot = f"shorts-perna-{side}"
+        joints = [top, hem + up, hem + up / 2, hem]
+        leg = merged(ellipsoid(f"shorts.topo.{side}", [wide] * 3, top, slot, 12, 8),
+                     *(capsule(f"shorts.perna.{side}", a, z, wide, wide, slot, caps=False) for a, z in zip(joints, joints[1:])))
+        cuffs = [hem + up * share for share in (0.8, 0.4, 0)]
+        cuff = merged(*(capsule(f"shorts.barra.{side}", a, z, wide + 0.016, wide + 0.016, f"shorts-barra-{side}", caps=False) for a, z in zip(cuffs, cuffs[1:])))
+        for piece in (leg, cuff):
+            over_knee(bind(piece, arm, f"thigh.{side}"), side, hem.z, wide)
+        # the knee of who sits: under a shirt the hem alone is a strip. Only the cycles that sit show it (the characters' `tools`):
+        # in a walk it would make the leg that bends longer than the other.
+        wide = b["leg_r"] + CLOTH / 2
+        bind(capsule(f"shorts.joelho.{side}", knee, knee - Vector((0, 0, SHORTS_KNEE)), wide, wide, f"shorts-joelho-{side}"), arm, f"thigh.{side}")
+
+
+def over_knee(piece, side, hem, wide):
+    """The front of the last SHORTS_FOLD of a leg passes from the thigh to the shin: sitting, it lies over the bent knee and the
+    hem hangs before it (on the thigh alone it pointed at the camera, all under the shirt)."""
+    shin, thigh = piece.vertex_groups.new(name=f"shin.{side}"), piece.vertex_groups[f"thigh.{side}"]
+    for vertex in piece.data.vertices:
+        low, front = 1 - (vertex.co.z - hem) / SHORTS_FOLD, 0.5 - vertex.co.y / wide / 2
+        share = min(1, max(0, low)) * min(1, max(0, front))
+        if share:
+            shin.add([vertex.index], share, "REPLACE")
+            thigh.add([vertex.index], 1 - share, "REPLACE")
+
+
+def long_skirt(arm, b, bones):
+    """A skirt down to the boots, with a turned band at the hem."""
+    rings = [(0.17, 0.52, 0.42), (0.42, 0.485, 0.375), (0.7, 0.46, 0.335)] + SKIRT_TOP
+    skirt = follow_legs(loft("longa", rings, "longa", 32), arm, LONG_SKIRT_SWING)
+    follow_legs(banded("longa-barra", rings, 0.13), arm, LONG_SKIRT_SWING)
+    costura.pleats(skirt, "longa-prega", (0.12, 0.33), 0.76)
+    lap("longa", arm, b, bones, rings[0][0])
+
+
+def dress(arm, b, bones):
+    """A dress to the knees: a fitted top with cap sleeves, a sash at the waist and a skirt that opens from it."""
+    waist = 1.12
+    top = [(waist - 0.04, 0.262, 0.232)] + [r for r in b["torso"][:-1] if r[0] > waist]
+    bind(loft("vestido.corpo", grown(top, CLOTH), "vestido"), arm, "spine")
+    bind(ellipsoid("vestido.busto", [q + CLOTH for q in b["bust"]], (0, -b["chest"][1] * 0.72, CHEST_Z + 0.12), "vestido", 12, 8), arm, "spine")
+    rings = [(0.33, 0.6, 0.45), (0.5, 0.56, 0.41), (0.74, 0.485, 0.365), (0.92, 0.4, 0.33), (1.06, 0.3, 0.27), (waist + 0.02, 0.255, 0.235)]
+    skirt = follow_legs(loft("vestido.saia", rings, "vestido", 32), arm, DRESS_SWING)
+    follow_legs(banded("vestido-barra", rings, 0.13), arm, DRESS_SWING)
+    bind(loft("vestido.faixa", [(waist - 0.1, 0.335, 0.305), (waist + 0.055, 0.3, 0.28)], "vestido-faixa"), arm, "spine")
+    for side, sx in (("l", 1), ("r", -1)):
+        shoulder = arm_top(b, sx)
+        r = b["arm_r"] * 1.1 + CLOTH * 1.7
+        bind(ellipsoid(f"vestido.manga.{side}", (r, r, r * 1.05), shoulder, "vestido", 12, 8), arm, f"upperarm.{side}")
+    costura.pleats(skirt, "vestido-prega", (0.12, 0.33), 0.9)
+    lap("vestido", arm, b, bones, rings[0][0])
+    costura.dress(arm)
+
+
+def puffed_sleeves(arm, b):
+    """The plain shirt's body with sleeves gathered in a round puff, wider than the shoulder, over a tight band."""
+    for side, sx in (("l", 1), ("r", -1)):
+        shoulder, elbow = Vector(arm_top(b, sx)), Vector(arm_end(b, sx))
+        radius = b["arm_r"] * 1.1 + CLOTH
+        bind(ellipsoid(f"bufante.manga.{side}", PUFF, shoulder.lerp(elbow, 0.2) + Vector((sx * PUFF_OUT, 0, 0)), "bufante", 16, 12), arm, f"upperarm.{side}")
+        bind(capsule(f"bufante.punho.{side}", shoulder.lerp(elbow, 0.6), shoulder.lerp(elbow, 1.0), radius, radius, "bufante-punho", caps=False), arm, f"upperarm.{side}")
+    costura.puffed_blouse(arm)
+
+
+def starter_clothes(arm, b, bones):
     """What only the women's starter wardrobe has: a sleeveless top and a skirt."""
     if not b["bust"]:
         return
@@ -233,19 +360,13 @@ def starter_clothes(arm, b):
     for side in (-1, 1):
         bind(ellipsoid(f"alca.{side}", (0.064, 0.271, 0.19), (0.235 * side, 0, 1.59), "blusa", 14, 12), arm, "spine")
     # A flared skirt. The waistband follows the hips, each half of the hem follows the nearer thigh.
-    # Over the shirts' hem it narrows inside them, down to the hips it covers: wider, it showed beside their waist.
-    rings = [(0.37, 0.565, 0.415), (0.45, 0.55, 0.395), (0.7, 0.495, 0.325),
-             (0.84, 0.455, 0.325), (0.98, 0.372, 0.295), (1.06, 0.28, 0.238), (1.11, 0.18, 0.16)]
-    skirt = bind(loft("saia", rings, "saia", 32), arm, "hips")
-    left, right = [skirt.vertex_groups.new(name=f"thigh.{side}") for side in ("l", "r")]
-    for vertex in skirt.data.vertices:
-        weight = min(1, max(0, (HIP_Z - vertex.co.z) / 0.31))
-        share = min(1, max(0, 0.5 + vertex.co.x * 2))
-        skirt.vertex_groups["hips"].add([vertex.index], 1 - weight, "REPLACE")
-        left.add([vertex.index], weight * share, "REPLACE")
-        right.add([vertex.index], weight * (1 - share), "REPLACE")
+    skirt = follow_legs(loft("saia", [(0.37, 0.565, 0.415), (0.45, 0.55, 0.395), (0.7, 0.495, 0.325)] + SKIRT_TOP, "saia", 32), arm)
     costura.sleeveless(arm)
     costura.pleats(skirt, "saia-prega", (0.12, 0.35), 0.76)
+    lap("saia", arm, b, bones, 0.37)
+    long_skirt(arm, b, bones)
+    dress(arm, b, bones)
+    puffed_sleeves(arm, b)
 
 
 def wardrobe(arm, b, bones, places):
@@ -298,6 +419,7 @@ def wardrobe(arm, b, bones, places):
     costura.shirts(arm, bool(b["bust"]))
     costura.weaves(arm, b["hem"][0][0] + costura.HEM_BAND, above_hem[-1][0] - costura.NECK_BAND, arm_top(b, 1)[0])
     costura.trousers(arm, b["hem"][0][0], HIP_X + b["leg_r"] * 1.15 + CLOTH + 0.01, b["hips"][1] + CLOTH + 0.004)
+    shorts(arm, b, bones)
     # chapeu: a straw hat, tipped back so the eyes show under its brim from the iso camera: a flat brim, a domed
     # crown rising above it (its own slot, a tone darker) and a thin band between them
     brim_z = HEAD_Z + HAT_BRIM_Z
@@ -307,7 +429,7 @@ def wardrobe(arm, b, bones, places):
     on_head(tip_back(capsule("chapeu.fita", (0, 0.1, brim_z + 0.02), (0, 0.1, brim_z + 0.12), HEAD_R * (HAT_CROWN_R + 0.04), HEAD_R * (HAT_CROWN_R + 0.01), "chapeu-fita", 16, caps=False)), arm)
     villager_wear(arm, b)
     carter_wear(arm, b, bones)
-    starter_clothes(arm, b)
+    starter_clothes(arm, b, bones)
 
 
 # ---- the villagers' own pieces (Lucas 2026-12-11): new wear for the village's people, built as ordinary items so a

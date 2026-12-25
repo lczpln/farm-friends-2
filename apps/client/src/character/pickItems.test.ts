@@ -20,9 +20,7 @@ describe('pickItems', () => {
 
   it('offers the one item of a place that has no choice yet', () => {
     const draft = new CharacterDraft()
-    expect(pickItems(draft, 'parte-baixo', () => 'Calça')).toEqual([
-      { label: 'Calça', look: draft.look(), chosen: true },
-    ])
+    expect(pickItems(draft, undefined, () => 'Botas')).toEqual([{ label: 'Botas', look: draft.look(), chosen: true }])
   })
 
   it('shows each body with its own first cut until one is picked', () => {

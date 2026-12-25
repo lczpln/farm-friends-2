@@ -130,9 +130,6 @@ export const CART_RIDE_FEEL = {
   stopDustScale: 1.4,
 } as const
 
-/** The farmer walks this close to the cart's foot to ride (tiles): clear of its footprint, inside the room's reach. */
-export const CART_STAND_TILES = 1.6
-
 /** A cart stop in words. */
 export const cartStopLabel = (floor: number): string => `Andar ${floor}`
 /** What the cart's bubble does: it opens the list of stops (#649). Not written on screen (Lucas). */

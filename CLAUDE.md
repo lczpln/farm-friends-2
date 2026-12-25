@@ -307,6 +307,10 @@ it was drawn by the same artist as that house.
   colours the plaid's threads are lighter than the cloth (`camisa-xadrez.json`). The game draws each garment alone on the bare
   body, so a hip that comes through a shirt is a hole where the trousers show: the shirt's tail (`camisa.fralda`) and the
   trousers' waist (`calca.cintura`) follow the hips to close it. A new garment needs its own; look at it hoeing and picking.
+  A mark rides one bone, so what swings (a skirt) has its pleats in its own cloth (`costura.pleats`). Cloth needed only when
+  sitting (over the lap or the knees) is a slot of its own, shown by the characters' `tools` in `sentar`, `balançar` and `ordenhar`.
+- Dress (Lucas 2026-12-25): it is a top (Camisa tab) that takes the trousers' place too, so a look with one wears nothing there
+  (`isCovered`, shared `characterLook.ts`; the server refuses both). Picking trousers or a skirt goes back to a shirt.
 - Still provisional: the action bubbles' paper texture and icons and the foot shadow
   (drawn in code until atelier's paper material and the character shadow are exported for the game).
 - Screen (Lucas, 2026-12-05): played upright on phones. About 360 art px (180 at density 1) across at a whole device zoom; a wider
@@ -326,6 +330,12 @@ it was drawn by the same artist as that house.
   inset pixel diamonds (`work/WorkMarks.ts`) that never merge, pulse while waiting and swell when done. Still
   M2 (spec in the interface doc): plant with its arc of seeds, energy cost over the finger, double tap to harvest.
 - Opening picture (`ui/entrySplash`): `pwa-amanhecer` on a phone, `pwa-amanhecer-largo` from `SPLASH_WIDE_FROM_ASPECT` on; the login keeps it behind its buttons, with no fade between the two; index.html, sw.js and style.css repeat the same choice (docs/design/pwa-502/README.md).
+- Walking to use something (Lucas 2026-12-25): the farmer goes to the nearest free place beside it, on whichever side he is, by
+  the shortest walk (shared `findPathBeside`, client `WorldWalker.walkBeside`), and stays put when already beside it; there he
+  faces it. Never send him to a fixed side or to the tapped point: a new action passes the piece (its position and footprint)
+  or a person's position with `gap` and `reach`. Only doors, the bed's side and the stalls keep their one spot; "walk" goes where
+  one tapped. Paths keep `PATH_CORNER_CLEARANCE_TILES` off corners so he never snags; a blow is only struck within
+  `WILD_REACH_TILES` (`WildWork` walks again, then gives up) and stops when the server refuses it.
 - Entry flow (before the farm): Boot -> Title (loads the game) -> Login (Google; a dev button only in dev builds) ->
   Character -> Farm creation (Tio Cedinho, the deed, the biome draw) -> Farm. The deed and the draw stand on the menu's
   sheet with a stainless paper (`entry/EntrySheet`, #710, Lucas 2026-12-24). `DeedSheet`: the server takes the name first, then

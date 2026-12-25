@@ -8,6 +8,7 @@ import {
   type GameMap,
   type MapPiece,
   type FarmRoomView,
+  type UsePlace,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
@@ -22,7 +23,7 @@ import { windKmh } from '../world/weatherLook'
 import type { WorldLighting } from '../world/WorldLighting'
 import { DecorationMotion } from './DecorationMotion'
 
-type Walk = (x: number, y: number, arrive: () => void) => boolean
+type WalkBeside = (place: UsePlace, use: () => void) => boolean
 interface Ride {
   motion: DecorationMotion
   ms: number
@@ -78,15 +79,14 @@ export class FarmDecorations {
       if (isDecorationId(piece.piece) && !this.pieces.has(piece.id))
         this.pieces.set(piece.id, new DecorationMotion(piece, image, this.lighting, this.audio, true))
   }
-  use(id: number, walk: Walk) {
+  use(id: number, walkBeside: WalkBeside) {
     const item = this.pieces.get(id)
     if (!item) return
     if (this.rides.get(this.room.sessionId)?.motion === item) {
       this.stand()
       return
     }
-    const { x, y } = item.piece.position
-    walk(x, y, () => {
+    walkBeside(item.piece, () => {
       if (!item.image.active) return
       this.player.facing = item.id === 'rede' ? 'right' : 'down'
       sendIfOpen(this.room, USE_DECORATION, id)
