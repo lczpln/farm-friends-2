@@ -37,6 +37,7 @@ import {
   type TiledMap,
   type Vec2,
   type EnterReply,
+  type UsePlace,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
@@ -154,6 +155,7 @@ export class FarmInterior {
     private overlay: DebugOverlay,
     private say: (message: string) => void,
     private walk: (x: number, y: number, arrive: () => void) => boolean,
+    walkBeside: (place: UsePlace, use: () => void) => boolean,
     ui: FarmUi,
     space: ScreenSpace,
     private yardImages: readonly Phaser.GameObjects.Image[],
@@ -162,7 +164,7 @@ export class FarmInterior {
     const data = scene.cache.tilemap.get(farmMapKey(INTERIOR_MAP.house)).data as TiledMap
     this.house = loadTiledMap(data)
     this.lastGlassSide = this.estufaSide
-    this.coop = new CoopActions(scene, session, ui, effects, space, bubbles, player, walk)
+    this.coop = new CoopActions(scene, session, ui, effects, space, bubbles, player, walk, walkBeside)
     this.press = new CheesePress(
       scene,
       session,

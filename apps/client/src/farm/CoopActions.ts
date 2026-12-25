@@ -7,6 +7,7 @@ import {
   RACAO_PER_MILHO,
   type Vec2,
   type MapPiece,
+  type UsePlace,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { BarnRoom } from './BarnRoom'
@@ -54,6 +55,7 @@ export class CoopActions {
     private bubbles: ActionBubbles,
     private player: Player,
     private walk: (x: number, y: number, arrive: () => void) => boolean,
+    private walkBeside: (place: UsePlace, use: () => void) => boolean,
   ) {
     ui.audio.load(HEN_SOUNDS)
   }
@@ -98,7 +100,7 @@ export class CoopActions {
       perform()
       return true
     }
-    return this.walk(approach?.x ?? tile.x, approach?.y ?? tile.y, perform)
+    return approach ? this.walk(approach.x, approach.y, perform) : this.walkBeside({ position: tile }, perform)
   }
   private distance(tile: Vec2) {
     const p = this.player.position
