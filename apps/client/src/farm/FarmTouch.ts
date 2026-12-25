@@ -90,7 +90,7 @@ import type { FarmWorkFlow } from './FarmWorkFlow'
 import type { AreaControl } from './AreaControl'
 import { AREA_TOOL_OF } from '../constants/workArea'
 import { isSpent } from './heldSpent'
-import { bagSeeds, seedBubbleOptions } from './seedBag'
+import { onlySeed, plantCount, seedBubbleOptions } from './seedBag'
 import type { CedinhoTour } from './CedinhoTour'
 import type { FarmMailbox } from './FarmMailbox'
 import { RepairPieces } from './RepairPieces'
@@ -784,6 +784,11 @@ export class FarmTouch {
       if (grow) extras[ACTION.growGarden] = grow
     }
     const { doc } = this.parts.store
+    if (target.actions.includes(ACTION.plant) && onlySeed(doc.inventory)) {
+      // One kind of seed leaves nothing to pick: Plantar is that seed already (Lucas 2026-12-25).
+      const [seed] = seedBubbleOptions(doc.inventory, doc.progress.level)
+      extras[ACTION.plant] = seed
+    }
     if (target.actions.includes(ACTION.water) && isSpent({ action: ACTION.water }, doc))
       extras[ACTION.water] = { empty: true }
     if (target.actions.includes(ACTION.growChest)) {
@@ -821,14 +826,14 @@ export class FarmTouch {
     else p.toast.show(WILD_TEXT.ownerOnly)
   }
 
-  /** Plantar shows how many kinds of seed the bag holds, greyed out at none (#312). */
+  /** The numbers on the bubbles: letters waiting to be read, and seeds to plant (`plantCount`). */
   private actionCounts(target: Interactable): ActionCounts {
     if (target.actions.includes(ACTION.letters) && this.parts.session.canWork) {
       const unread = this.parts.mailbox()?.unreadCount ?? 0
       return unread > 1 ? { [ACTION.letters]: unread } : {}
     }
     if (!target.actions.includes(ACTION.plant)) return {}
-    return { [ACTION.plant]: bagSeeds(this.parts.store.doc.inventory).length }
+    return { [ACTION.plant]: plantCount(this.parts.store.doc.inventory) }
   }
 
   /** Painting actions, and planting once a seed is picked. "Plantar" itself opens the seed arc. */

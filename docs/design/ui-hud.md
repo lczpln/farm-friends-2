@@ -16,7 +16,7 @@ Chosen after comparing three ways in docs/design/prototypes/plantio ("way 3"):
 - Press a bubble and slide over tiles: every tile the finger crosses gets that action (drag-from-menu, as in
   Hay Day/Township); lift to end. A plain tap on a bubble instead holds the tool: a paper strip "Na mão" replaces
   the bottom menu, taps or drags paint tiles, "Pronto" ends.
-- Plantar opens an arc of seeds with counts; the watering can has charges, refilled at the well.
+- Plantar opens an arc of seeds with counts, or is the seed itself when the Bolsa holds one kind; the watering can has charges, refilled at the well.
 - The farmer works through the marked tiles on their own, nearest first; the energy cost shows over the finger.
 - Better tool tier = bigger brush (level 3 = 3x3). Double-tap a ripe plot harvests it.
 - No hotbar. Menu (Bolsa, Cartas, Mapa, Amigos) at the bottom, in thumb reach; the top bar is information only.

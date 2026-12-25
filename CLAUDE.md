@@ -429,7 +429,8 @@ it was drawn by the same artist as that house.
   farm's `GrowthSpeed` is its biome's seasons (`seasons/`: monthly climate table x each crop's `climate`, summed month
   by month; growth mostly below 0.75 caps the harvest at ★★). The client keeps the predicted doc in `state/PlayerStore` (nothing
   is saved in the browser); `farm/FarmPlots` runs the rules and keeps ground and
-  `farm/CropLayer` in step (crop frames `<crop>_<stage>` from the pieces atlas). Plant = "Plantar" opens a seed arc;
+  `farm/CropLayer` in step (crop frames `<crop>_<stage>` from the pieces atlas). Plant = "Plantar" opens a seed arc; with one kind of
+  seed in the Bolsa its bubble is that seed already (`onlySeed`, Lucas 2026-12-25), and a number on it is always seeds, never kinds;
   a seed bubble paints like Arar/Regar. Double tap on a ripe plot harvests. Harvest stars come from `quality/harvestQuality.ts` (care = wet share of
   the growing time, tracked as `dryMs` in `settleGrowth`; Nível above the crop's unlock; a roll with a `luckBonus`
   hook). The shipping box (`caixote`, `farming/shipping.ts`) is paid at every Brasília midnight by Danilo
