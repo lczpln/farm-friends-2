@@ -1,5 +1,5 @@
 import { THEFT_LIMIT, THEFT_TEXT, type TheftLimit } from '../../constants/theft'
-import { countToday, farmTheftsLeft, THEFT, victimDayLimit, type EpochMs, type PlayerDoc } from '@ff2/shared'
+import { countToday, farmTheftsToday, THEFT, victimDayLimit, type EpochMs, type PlayerDoc } from '@ff2/shared'
 
 /** The day's theft counts for the farm on screen (#651). `here` is what the player took on the visited farm. */
 export interface TheftCounts {
@@ -25,7 +25,7 @@ export function theftCounts(doc: PlayerDoc, now: EpochMs, visited: VisitedFarm |
     return { visiting: false, today, here: 0, suffered, ceiling: victimDayLimit(doc) }
   }
   const ownerId = doc.steal.visit?.ownerId
-  const here = ownerId ? THEFT.perThiefFarmDay - farmTheftsLeft(doc, ownerId, now) : 0
+  const here = ownerId ? farmTheftsToday(doc, ownerId, now) : 0
   return { visiting: true, today, here, ...visited }
 }
 

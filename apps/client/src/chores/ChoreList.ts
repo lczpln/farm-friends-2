@@ -1,6 +1,7 @@
-import { MAX_WAITING_CHORES, type UsePlace } from '@ff2/shared'
+import { MAX_WAITING_CHORES } from '@ff2/shared'
 import type { WildAction } from '../constants/wilds'
 import type { Cell } from '../interaction/SoilPainter'
+import { pieceKey, type Errand } from './Errand'
 
 /** A wild thing to clear, as it stood when he was told. */
 export interface WildChore {
@@ -18,15 +19,13 @@ export interface PlotsChore {
   isLone: boolean
 }
 
-/** A piece to go to and use once (the well). */
-export interface UseChore {
-  kind: 'use'
-  pieceId: number
-  place: UsePlace
-  use: () => void
+/** Something to go to and use once. */
+export interface ErrandChore {
+  kind: 'errand'
+  errand: Errand
 }
 
-export type ChoreWork = WildChore | PlotsChore | UseChore
+export type ChoreWork = WildChore | PlotsChore | ErrandChore
 
 /** One thing the farmer was told to do. */
 export interface Chore {
@@ -87,9 +86,9 @@ export class ChoreList {
     return this.chores.find((chore) => chore.id === id)
   }
 
-  /** The chore on a map piece, if it is one of them. */
-  onPiece(pieceId: number): Chore | undefined {
-    return this.chores.find(({ work }) => work.kind !== 'plots' && work.pieceId === pieceId)
+  /** The chore on a thing (`pieceKey`, `Errand.key`), if it is one of them. */
+  on(key: string): Chore | undefined {
+    return this.chores.find(({ work }) => keyOf(work) === key)
   }
 
   /** Takes one out, wherever it stands: the others move up. */
@@ -110,4 +109,15 @@ export class ChoreList {
   private get waiting(): Chore[] {
     return this.chores.filter((chore) => !chore.reached)
   }
+}
+
+/** Whether each thing wears the number it wore, and nothing else wears one. */
+export const areSameNumbers = (now: readonly ChoreNumber[], before: readonly ChoreNumber[]): boolean =>
+  now.length === before.length &&
+  now.every(({ chore, number }, i) => chore === before[i]!.chore && number === before[i]!.number)
+
+/** What names the thing a chore is on; none for plots, which are many. */
+function keyOf(work: ChoreWork): string | undefined {
+  if (work.kind === 'plots') return undefined
+  return work.kind === 'wild' ? pieceKey(work.pieceId) : work.errand.key
 }

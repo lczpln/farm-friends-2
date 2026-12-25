@@ -57,6 +57,25 @@ export interface StandingPin {
   readonly thing: Box
 }
 
+/** What hangs over the ground while somebody takes something (world px). */
+export interface Overhead {
+  /** How much of a theft is done. */
+  readonly bars: readonly Box[]
+  /** The mask over each thief. */
+  readonly masks: readonly Box[]
+}
+
+export const NOTHING_OVERHEAD: Overhead = { bars: [], masks: [] }
+
+/**
+ * How far up (world px) a pin stands off its thing: one that a bar lies over is numbered from the bar's edge, or the beak
+ * would end on how much is left (critic).
+ */
+export function liftOff({ bars }: Overhead, { x, y }: Point): number {
+  const over = bars.filter(({ left, right, top, bottom }) => x >= left && x <= right && y >= top && y <= bottom)
+  return Math.max(0, ...over.map(({ top }) => y - top))
+}
+
 /** What stands round the pins (world px). */
 export interface PinSurroundings {
   /** What the camera shows: past its edge a number is cut. */
@@ -65,16 +84,17 @@ export interface PinSurroundings {
   readonly things: readonly Box[]
   /** They draw the eye: over a rock right behind one, a beak straight down seems to mean the torch (critic). */
   readonly flames: readonly Box[]
+  readonly overhead: Overhead
 }
 
 /**
  * How each pin should stand so that none hides another number, a thing that waits or anything else one may tap (critic:
- * the 6 hid the rock of the 4, whose beak then seemed to mean the 6), means a flame, or is cut by the screen's edge. A
- * pin moves only when that shows clearly more.
+ * the 6 hid the rock of the 4, whose beak then seemed to mean the 6), means a flame, is cut by the screen's edge or
+ * comes over what else hangs there. A pin moves only when that shows clearly more.
  */
 export function choosePoses(
   pins: readonly StandingPin[],
-  { view, things, flames }: PinSurroundings,
+  { view, things, flames, overhead }: PinSurroundings,
   isAway: boolean,
   scale: number,
 ): PinPose[] {
@@ -97,6 +117,7 @@ export function choosePoses(
           weight.thing * shareWithin(disc, other.thing) + weight.number * shareWithin(disc, discOf(other, poses[i]!))
       })
       for (const box of things) cost += weight.thing * shareWithin(disc, box)
+      for (const box of [...overhead.bars, ...overhead.masks]) cost += weight.overhead * shareWithin(box, disc)
       for (const flame of flames) {
         cost += weight.thing * (shareWithin(disc, flame) + shareWithin(leadsTo(pin, pose), flame))
       }

@@ -53,9 +53,9 @@ async function main(): Promise<void> {
             return reply.status(HTTP_STATUS.created).send(result.value)
           },
         )
-        // Set the theft unlock and a ripe starter plot before the first join. The two accounts still use
+        // Set the theft unlock and two ripe plots before the first join. The two accounts still use
         // the real farm room, its server clock, bag reservation and command replay.
-        scope.post('/api/e2e/ripe-plot', async (request, reply) => {
+        scope.post('/api/e2e/ripe-plots', async (request, reply) => {
           const doc = store.getPlayer(request.userId)
           if (!doc || doc.progress.seenAt !== undefined) return reply.status(HTTP_STATUS.conflict).send()
           skipTour(doc)
@@ -64,11 +64,12 @@ async function main(): Promise<void> {
           doc.location = { mapId: MAP_ID.farm, x: 19.5, y: 19.5 }
           const { id, growMs } = cropById('rabanete')!
           const now = Date.now()
-          doc.tiles[tileKey(21, 18)] = {
-            tilled: true,
-            wetUntil: now + 3600000,
-            crop: { cropId: id, plantedAt: now - growMs, grownMs: growMs, wetMs: growMs, checkedAt: now },
-          }
+          for (const u of [21, 22])
+            doc.tiles[tileKey(u, 18)] = {
+              tilled: true,
+              wetUntil: now + 3600000,
+              crop: { cropId: id, plantedAt: now - growMs, grownMs: growMs, wetMs: growMs, checkedAt: now },
+            }
           store.markPlayerDirty(request.userId)
           return reply.status(HTTP_STATUS.noContent).send()
         })

@@ -2,13 +2,17 @@ import { SOIL_WATER, cropById, type PlotView } from '@ff2/shared'
 import { ACTION, type ActionId } from '../constants/interaction'
 import { isWildAction } from '../constants/wilds'
 
-/** What a visitor may do on a friend's farm: knock, walk, fish, take with Pegar (#191), go home and read a repair's name (#272). */
+/**
+ * What a visitor may do on a friend's farm: knock, walk, fish, take with Pegar (#191) or call that off, go home and read
+ * a repair's name (#272).
+ */
 const VISITOR_ACTIONS: ReadonlySet<ActionId> = new Set([
   ACTION.walk,
   ACTION.knock,
   ACTION.decorate,
   ACTION.fish,
   ACTION.steal,
+  ACTION.dropChore,
   ACTION.goHome,
   ACTION.repairInfo,
 ])

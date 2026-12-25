@@ -1,4 +1,15 @@
-import { MAP_ID, INTERIOR_MAP, cropById, type PlotView, type TheftNote } from '@ff2/shared'
+import {
+  MAP_ID,
+  INTERIOR_MAP,
+  THEFT_REFUSAL,
+  cropById,
+  vec2,
+  type PlotView,
+  type TheftNote,
+  type Vec2,
+} from '@ff2/shared'
+import { BUBBLE_RADIUS } from '../constants/interaction'
+import { THEFT_BAR, THEFT_MASK, THEFT_STEP_BACK } from '../constants/theft'
 
 type PlotMap = { get(key: string): PlotView | undefined }
 
@@ -11,6 +22,33 @@ export function canTakeFrom(view: { plots?: PlotMap }, u: number, v: number): bo
   const stages = cropById(plot.cropId)?.stages
   return stages !== undefined && plot.stage === stages[stages.length - 1]
 }
+
+/** Refusals about the one thing the visitor asked for: what else they were told to take may still be had. */
+const ABOUT_ONE_THING: ReadonlySet<string | undefined> = new Set([
+  THEFT_REFUSAL.notRipe,
+  THEFT_REFUSAL.nothingToSpare,
+  THEFT_REFUSAL.noMilk,
+  THEFT_REFUSAL.emptyNest,
+  THEFT_REFUSAL.busy,
+])
+
+/** Whether a refusal holds for everything on the farm: a limit of the day, being caught, a full Bolsa. */
+export const holdsForAll = (refusal: string | undefined): boolean => !ABOUT_ONE_THING.has(refusal)
+
+/**
+ * Where a thief at `at` steps to break off taking what stands at `loot`: straight back from it, else the nearest way to
+ * that with room for a step.
+ */
+export function stepBackFrom(at: Vec2, loot: Vec2, isClear: (to: Vec2) => boolean): Vec2 | undefined {
+  const { tiles, turns } = THEFT_STEP_BACK
+  const back = Math.atan2(at.y - loot.y, at.x - loot.x)
+  return turns
+    .map((turn) => vec2(at.x + Math.cos(back + turn) * tiles, at.y + Math.sin(back + turn) * tiles))
+    .find(isClear)
+}
+
+/** How high over a thief's feet the mask's middle floats, clear of what reaches `top` over them (px of the screen). */
+export const maskHeight = (top = 0): number => Math.max(THEFT_MASK.height, top + BUBBLE_RADIUS + THEFT_BAR.gap)
 
 /** Skip legacy attempts before deciding whether to open a note or continue to the forge delivery. */
 export function theftLosses(lines: readonly TheftNote[]) {

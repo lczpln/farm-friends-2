@@ -16,6 +16,8 @@ export interface UsePlace {
   reach?: number
   /** How close the farmer comes, in tiles from its edge (STAND_BESIDE_GAP_TILES when not given). */
   gap?: number
+  /** The one spot it is used from (a stall is milked at its open end), instead of the nearest place beside it. */
+  spot?: Vec2
 }
 
 /** How many tiles too far a ground point is to stand beside the place: 0 beside it, undefined out of its reach. */

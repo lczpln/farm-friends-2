@@ -1,8 +1,13 @@
 import type { CollisionGrid } from '../collision/CollisionGrid'
-import { FOOTPRINT_HALF_SIZE_TILES, STAND_BESIDE_FARTHER_COST, STAND_BESIDE_GAP_TILES } from '../constants/movement'
+import {
+  FOOTPRINT_HALF_SIZE_TILES,
+  STAND_BESIDE_FARTHER_COST,
+  STAND_BESIDE_GAP_TILES,
+  STAND_ON_SPOT_TILES,
+} from '../constants/movement'
 import { COLLISION_CELLS_PER_TILE } from '../constants/world'
 import type { Vec2 } from '../iso/vector'
-import { cellPoint, fitsOn, smoothPath } from './findPath'
+import { cellPoint, findPath, fitsOn, smoothPath } from './findPath'
 import { searchCells } from './searchCells'
 import { onUseSide, tilesFromBeside, type UsePlace } from './usePlace'
 
@@ -10,7 +15,7 @@ import { onUseSide, tilesFromBeside, type UsePlace } from './usePlace'
  * The shortest walk to a free place beside something (Lucas 2026-12-25): on whichever side it is, or among the sides it
  * is used from (USE_SIDES) while one of them can be walked to. Empty when `from` is such a place already, undefined when
  * nowhere within reach of it can be walked to. A place a little farther off, still in reach, is taken when coming closer
- * is a long way round (someone behind a counter).
+ * is a long way round (someone behind a counter). What is used from one spot only is walked to there.
  */
 export function findPathBeside(
   grid: CollisionGrid,
@@ -18,8 +23,15 @@ export function findPathBeside(
   place: UsePlace,
   halfSize: number = FOOTPRINT_HALF_SIZE_TILES,
 ): Vec2[] | undefined {
+  if (place.spot) return findPathToSpot(grid, from, place.spot, halfSize)
   const onSide = onUseSide(place)
   return (onSide && findPathOnSide(grid, from, place, halfSize, onSide)) ?? findPathOnSide(grid, from, place, halfSize)
+}
+
+function findPathToSpot(grid: CollisionGrid, from: Vec2, spot: Vec2, halfSize: number): Vec2[] | undefined {
+  if (Math.hypot(spot.x - from.x, spot.y - from.y) <= STAND_ON_SPOT_TILES) return []
+  const path = findPath(grid, from, spot, halfSize)
+  return path.length > 0 ? path : undefined
 }
 
 function findPathOnSide(

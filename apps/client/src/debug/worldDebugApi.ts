@@ -32,8 +32,11 @@ export interface WorldDebugApi {
   bubbleActions(): string[]
   /** What each open bubble says it does where a number stands for it (a cart floor, #649). */
   bubbleLabels(): (string | undefined)[]
-  /** What the farmer was told to do, in order (the first is the one he is on): a map piece's id, or `plots`. */
-  chores(): (number | 'plots')[]
+  /**
+   * What the farmer was told to do, in order (the first is the one he is on): a wild thing's id, `plots`, or what names
+   * an errand (`chores/Errand`).
+   */
+  chores(): (number | string)[]
   /** The numbers over what waits its turn, and where to tap each on the page. */
   choreNumbersOnPage(): (ScreenPoint & { number: number })[]
   /** The names of the other players drawn on this map. */
@@ -217,7 +220,10 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     bubbleActions: () => bubbles.shownOptions().map((option) => option.action),
     bubbleLabels: () => bubbles.shownOptions().map((option) => option.label),
     chores: () =>
-      (source.queue?.()?.chores.all ?? []).map(({ work }) => (work.kind === 'plots' ? work.kind : work.pieceId)),
+      (source.queue?.()?.chores.all ?? []).map(({ work }) => {
+        if (work.kind === 'errand') return work.errand.key
+        return work.kind === 'wild' ? work.pieceId : work.kind
+      }),
     choreNumbersOnPage: () =>
       (source.queue?.()?.pins.views ?? []).map(({ number, x, y }) => ({ number, ...worldToPage(game, scene, x, y) })),
     otherPlayers: () => source.otherPlayers?.() ?? [],

@@ -1,18 +1,17 @@
 import Phaser from 'phaser'
-import { sameTheftArea } from './theftRules'
+import { maskHeight, sameTheftArea } from './theftRules'
 import { FARM_MSG, THEFT, type FarmerView, type FarmRoomView, type Vec2 } from '@ff2/shared'
 import { BUBBLE_PAPER_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
 import { ICONS_KEY } from '../constants/entry'
 import { BUBBLE_RADIUS, BUBBLE_RISKY } from '../constants/interaction'
-import { THEFT_BAR, THEFT_ICON } from '../constants/theft'
+import { THEFT_ICON } from '../constants/theft'
 import { iconFrame } from '../ui/icons'
 import type { FarmTheftsParts } from './FarmThefts'
 
 type Mark = { paper: Phaser.GameObjects.Image; face: Phaser.GameObjects.Image }
 type View = FarmRoomView & { farmers?: Map<string, FarmerView> }
 const REPATH_MS = 220
-export const THEFT_FACE_HEIGHT = 104
 
 /** Per visitor, independent of the plot bar. The room keeps the mark through movement and reconnection. */
 export class TheftChase {
@@ -27,7 +26,7 @@ export class TheftChase {
     const face = scene.add
       .image(0, 0, ICONS_KEY, iconFrame(scene, THEFT_ICON))
       .setScrollFactor(0)
-      .setDepth(DEPTH.bubbles + 1)
+      .setDepth(owner ? DEPTH.bubbles + 1 : DEPTH.thiefMask)
     if (owner)
       paper.setInteractive(
         new Phaser.Geom.Circle(BUBBLE_RADIUS, BUBBLE_RADIUS, BUBBLE_RADIUS),
@@ -80,12 +79,8 @@ export class TheftChase {
       this.marks.set(id, mark)
       const point = this.parts.toScreen(foot)
       const x = owner ? Phaser.Math.Clamp(point.x, 26, width - 26) : point.x
-      let y = point.y - THEFT_FACE_HEIGHT
       const theft = shown.get(id)
-      if (theft) {
-        const top = point.y - (foot.y - theft.ceiling) * scene.cameras.main.zoom
-        y = Math.min(y, top - BUBBLE_RADIUS - THEFT_BAR.gap)
-      }
+      let y = point.y - maskHeight(theft && (foot.y - theft.ceiling) * scene.cameras.main.zoom)
       if (owner) {
         y = Phaser.Math.Clamp(y, 120, height - 112)
         for (const other of placed)
