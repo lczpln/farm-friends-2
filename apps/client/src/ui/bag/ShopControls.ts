@@ -42,8 +42,8 @@ const ONE_ROWS_Y = [288, 314, 353] as const
 const STRIKE = { colour: 0xd63a22, thick: 2, rise: 16, step: 2 } as const
 /** A shop's price rows beside a seed: right of the moved hero and clear of the "i" (#648). */
 const QUOTE_ROWS = { x: 72, max: 160 } as const
-/** The small key at the header's right (#409): clear of the sheet's X, its pip at the left so no tap for one hits the other. */
-const QUICK = { x: 237, y: 23, width: 46, height: 44, pop: { from: 0, ms: 220 } } as const
+/** The small key at the header's right (#409): clear of the sheet's X, its pip ending with the grid's last column. */
+const QUICK = { x: 243, y: 23, width: 46, height: 44, iconShift: -1, pop: { from: 0, ms: 220 } } as const
 /** Its round key, the thief disc's size and rim, on the lighter paper of the quantity's keys. */
 const QUICK_DISC = {
   ...THEFT_DISC,
@@ -51,7 +51,7 @@ const QUICK_DISC = {
   colours: { fill: 0xffe9c4, light: 0xffe9c4, rim: 0x30140f },
 } as const
 /** Its count, at the disc's lower right as on the thief disc: the Nível pip, a size down. */
-const QUICK_PIP = { ...LEVEL_PIP, key: 'pip-atalho', size: 18, x: 18, y: 15 } as const
+const QUICK_PIP = { ...LEVEL_PIP, key: 'pip-atalho', size: 16, x: 13, y: 11 } as const
 /** A heading beside the key starts with the grid's first column. */
 const HEADING_LEFT = 30
 /** The quantity's paper keys. */
@@ -249,7 +249,7 @@ export class ShopControls {
    * moves, as the thief's on the HUD. It is there only while it has something to do, and springs in when that starts.
    */
   private quickKey(iconId: string, count: number, appears: boolean): void {
-    const { x, y, width, height, pop } = QUICK
+    const { x, y, width, height, iconShift, pop } = QUICK
     const key = this.target('quick', x, y, width, height)
     ensurePipTexture(this.scene, QUICK_DISC)
     ensurePipTexture(this.scene, QUICK_PIP)
@@ -257,7 +257,7 @@ export class ShopControls {
     centreInkOn(digits, QUICK_PIP.x, QUICK_PIP.y)
     key.add([
       this.scene.add.image(0, 0, QUICK_DISC.key),
-      addIcon(this.scene, 0, 0, iconId),
+      addIcon(this.scene, iconShift, iconShift, iconId),
       this.scene.add.image(QUICK_PIP.x, QUICK_PIP.y, QUICK_PIP.key),
       digits,
     ])
