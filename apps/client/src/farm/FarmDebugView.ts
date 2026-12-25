@@ -199,10 +199,16 @@ export class FarmDebugView {
     return this.parts().jar?.state
   }
 
-  /** Tio Cedinho's tour (#137): the step whose box shows, whether the hand shows, and the Pular button's middle. */
-  get tour(): { step: string | undefined; hand: boolean; skip: { x: number; y: number } | undefined } {
+  /** Tio Cedinho's tour (#137): the step on show, whether the hand and the view show the way, the Pular button's middle. */
+  get tour(): {
+    step: string | undefined
+    hand: boolean
+    guidesView: boolean
+    skip: { x: number; y: number } | undefined
+  } {
     const tour = this.parts().tour
-    return { step: tour?.step, hand: tour?.handVisible ?? false, skip: tour?.skipCentre() }
+    const guidesView = tour?.guidesView ?? false
+    return { step: tour?.step, hand: tour?.handVisible ?? false, guidesView, skip: tour?.skipCentre() }
   }
 
   claimCentre() {

@@ -1348,6 +1348,17 @@ export class FarmScene extends Phaser.Scene {
         if (!fishing()) this.ui.audio.play(id, semitones)
       },
       quiet: () => this.screenHeld || fishing() || (this.jar?.takesStage ?? false),
+      view: {
+        lookAt: (x, y, ms) => this.walker.lookAt(x, y, ms),
+        recentre: () => this.walker.recentre(),
+        viewFollows: () => this.walker.viewFollows,
+        farmerBusy: () =>
+          this.playBlocked ||
+          this.currentArea !== MAP_ID.farm ||
+          this.player.isMoving ||
+          this.work.isBusy ||
+          this.clearing.isBusy,
+      },
     })
   }
 
@@ -1528,7 +1539,7 @@ export class FarmScene extends Phaser.Scene {
     this.fishing?.update(deltaMs, paused)
     this.walker.update(deltaMs, paused || !!this.interior?.resting)
     this.interior?.update()
-    this.farmerPin.update(this.time.now, this.gardenGate?.guidesView)
+    this.farmerPin.update(this.time.now, this.gardenGate?.guidesView || this.tour?.guidesView)
     if (!this.interior?.busy && !this.gardenGate?.movesFarmer)
       this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update(performance.now(), this.mover?.building, this.interior?.visitorView)
@@ -1542,7 +1553,7 @@ export class FarmScene extends Phaser.Scene {
     this.gardenGate?.update()
     // Coming home, what the porch jar has to show comes first (#206).
     if (this.mapIn && !this.jar?.takesStage) this.tour?.start()
-    this.tour?.update()
+    this.tour?.update(deltaMs)
     if (this.player.stepLanded) {
       const { x, y } = this.player.position
       this.soundscape.playStep(x, y)

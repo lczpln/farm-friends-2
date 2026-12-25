@@ -1,4 +1,5 @@
 import {
+  FARM_PIECE,
   gardenOrigin,
   FARM_COMMAND,
   TILE_HEIGHT,
@@ -24,6 +25,7 @@ import { PaperButton } from '../ui/kit/PaperButton'
 import { PointingHand } from '../ui/PointingHand'
 import { openSpeechBox } from '../ui/speechBox'
 import { paintDiamondTexture } from '../work/workMarkTextures'
+import { TourGlance, type TourGlanceParts } from './TourGlance'
 import { tourTarget, type TourTarget } from './tourTarget'
 
 const CELL_CENTRE = 0.5
@@ -55,11 +57,13 @@ export interface CedinhoTourParts {
   play: (id: string, semitones?: number) => void
   /** Something else holds the screen (bubbles, a sheet, a menu, a show, Danilo): the tour steps aside meanwhile. */
   quiet: () => boolean
+  /** How the tour borrows the view to show what is off the screen. */
+  view: TourGlanceParts
 }
 
 /**
  * Tio Cedinho's first-day tour on the owner's farm (#137): his speech box with the step's line and a Pular button,
- * a hand pointing at where to do it and, on a cell, a breathing ring around that cell. The doc's tour step (moved on
+ * a hand pointing at where to do it and a breathing ring on the ground there; the view goes to the shipping box and back. The doc's tour step (moved on
  * by the server's rules) says what to show. A tap closes the line once read (#657); the button and the hand stay until
  * the player does the step, then the next opens a moment after the action lands.
  */
@@ -82,11 +86,17 @@ export class CedinhoTour {
   private boxRight = 0
   /** Where the hand points now (world px), and whether that is a cell (the farmer may stand on it). */
   private readonly spot = vec2()
+  /** The middle of the ring on the ground: the pointed cell's, or a piece's foot. */
+  private readonly ringSpot = vec2()
   private spotIsCell = false
+  /** The ring is one tile: it goes round a cell or the shipping box, not under the wider well. */
+  private ringShown = false
   private readonly scratch = vec2()
+  private readonly glance: TourGlance
 
   constructor(private readonly parts: CedinhoTourParts) {
     const { scene } = parts
+    this.glance = new TourGlance(parts.view)
     this.hand = new PointingHand(scene, DEPTH.bubbles - TOUR_HAND_DEPTH_UNDER_BUBBLES)
     paintDiamondTexture(
       scene,
@@ -122,6 +132,11 @@ export class CedinhoTour {
     return this.hand.visible
   }
 
+  /** The view is at the shipping box, sent by the tour. */
+  get guidesView(): boolean {
+    return this.glance.guidesView
+  }
+
   /** The Pular button's middle on the screen while it shows. */
   skipCentre(): WorldPoint | undefined {
     return this.skipButton && !this.hidden ? this.skipPosition() : undefined
@@ -140,9 +155,10 @@ export class CedinhoTour {
   }
 
   /** Every frame: steps aside while something else holds the screen, keeps clear of the HUD row and the farmer. */
-  update(): void {
+  update(deltaMs: number): void {
     if (!this.skipButton) return
     const hidden = this.parts.quiet()
+    this.glance.update(deltaMs, hidden)
     if (hidden !== this.hidden) {
       this.hidden = hidden
       this.box?.container.setVisible(!hidden)
@@ -165,8 +181,7 @@ export class CedinhoTour {
       return
     }
     this.hand.pointAt(this.spot.x, this.spot.y)
-    this.ring.setVisible(this.spotIsCell)
-    if (this.spotIsCell) this.ring.setPosition(this.spot.x, this.spot.y)
+    this.ring.setVisible(this.ringShown).setPosition(this.ringSpot.x, this.ringSpot.y)
   }
 
   private stepChanged(step: TourStep): void {
@@ -192,8 +207,14 @@ export class CedinhoTour {
     this.skipButton = new PaperButton(scene, TOUR_SKIP_LABEL, SKIP_DEPTH, () => this.parts.skip())
     this.placeBox(this.boxBottom)
     this.hidden = false
-    this.update()
+    this.update(0)
     this.refresh()
+    if (step === TOUR_STEP.ship) this.glanceAtBox()
+  }
+
+  /** The box may stand far from the garden: the view goes there and back, so the player knows where it is. */
+  private glanceAtBox(): void {
+    if (this.aimAt({ kind: 'piece', piece: FARM_PIECE.shippingBox })) this.glance.start(this.spot)
   }
 
   private closeLine(): void {
@@ -223,14 +244,15 @@ export class CedinhoTour {
   /** Sets `spot`: a cell's middle on the ground, or over a piece's foot just under its picture's top. */
   private aimAt(target: TourTarget): boolean {
     this.spotIsCell = target.kind === 'cell'
+    this.ringShown = target.kind === 'cell' || target.piece === FARM_PIECE.shippingBox
     if (target.kind === 'cell') {
       tileToWorld(target.u + CELL_CENTRE, target.v + CELL_CENTRE, this.spot)
+      tileToWorld(target.u + CELL_CENTRE, target.v + CELL_CENTRE, this.ringSpot)
       return true
     }
     const piece = this.parts.piece(target.piece)
     if (!piece) return false
-    const foot = tileToWorld(piece.foot.x, piece.foot.y, this.scratch)
-    this.spot.x = foot.x
+    this.spot.x = tileToWorld(piece.foot.x, piece.foot.y, this.ringSpot).x
     this.spot.y = piece.image.getTopCenter(this.scratch).y + TOUR_FEEL.pieceDrop
     return true
   }
@@ -253,6 +275,7 @@ export class CedinhoTour {
   private close(): void {
     this.opening?.remove()
     this.opening = undefined
+    this.glance.stop()
     this.closeLine()
     this.skipButton?.destroy()
     this.skipButton = undefined
