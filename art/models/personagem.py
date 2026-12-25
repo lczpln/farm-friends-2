@@ -168,6 +168,11 @@ def keep_below(obj, z):
 
 # ---- skeleton
 
+# Each kind of hat hangs from its own bone in the middle of the head: it rides the head, and slips on it only on who lies
+# down (HAT_IN_HAMMOCK, HAT_IN_BED).
+HAT_BONES = BRIMMED, SCARF, CAP = "hat.brim", "hat.scarf", "hat.cap"
+
+
 def bones_of(b):
     sx_ = b["shoulder_x"]
     bones = {
@@ -175,6 +180,8 @@ def bones_of(b):
         "spine": ((0, 0, HIP_Z + 0.25), (0, 0, NECK_Z), "hips"),
         "head": ((0, 0, NECK_Z), (0, 0, HEAD_Z + HEAD_R), "spine"),
     }
+    for hat in HAT_BONES:
+        bones[hat] = ((0, 0, HEAD_Z), (0, 0, HEAD_Z + HEAD_R), "head")
     for side, sx in (("l", 1), ("r", -1)):
         out_elbow, out_hand = b.get("arm_out", (0.05, 0.07))
         elbow = (sx * (sx_ + out_elbow), 0, SHOULDER_Z - ELBOW_DROP)
@@ -423,10 +430,10 @@ def wardrobe(arm, b, bones, places):
     # chapeu: a straw hat, tipped back so the eyes show under its brim from the iso camera: a flat brim, a domed
     # crown rising above it (its own slot, a tone darker) and a thin band between them
     brim_z = HEAD_Z + HAT_BRIM_Z
-    on_head(tip_back(disc("chapeu.aba", HEAD_R * HAT_BRIM_R, 0.04, (0, 0.1, brim_z), "chapeu")), arm)
+    on_head(tip_back(disc("chapeu.aba", HEAD_R * HAT_BRIM_R, 0.04, (0, 0.1, brim_z), "chapeu")), arm, BRIMMED)
     crown = ellipsoid("chapeu.copa", (HEAD_R * HAT_CROWN_R, HEAD_R * HAT_CROWN_R, HAT_CROWN_H), (0, 0.1, brim_z), "chapeu-copa", 16, 12)
-    on_head(tip_back(flat_top(keep_above(crown, brim_z), brim_z + HAT_CROWN_TOP)), arm)
-    on_head(tip_back(capsule("chapeu.fita", (0, 0.1, brim_z + 0.02), (0, 0.1, brim_z + 0.12), HEAD_R * (HAT_CROWN_R + 0.04), HEAD_R * (HAT_CROWN_R + 0.01), "chapeu-fita", 16, caps=False)), arm)
+    on_head(tip_back(flat_top(keep_above(crown, brim_z), brim_z + HAT_CROWN_TOP)), arm, BRIMMED)
+    on_head(tip_back(capsule("chapeu.fita", (0, 0.1, brim_z + 0.02), (0, 0.1, brim_z + 0.12), HEAD_R * (HAT_CROWN_R + 0.04), HEAD_R * (HAT_CROWN_R + 0.01), "chapeu-fita", 16, caps=False)), arm, BRIMMED)
     villager_wear(arm, b)
     carter_wear(arm, b, bones)
     starter_clothes(arm, b, bones)
@@ -487,22 +494,36 @@ def keep_front(obj, y):
     return obj
 
 
+# The dark line round a cap's edge (units): how far it stands out of the cloth and how far down it goes.
+CAP_RIM_OUT = 0.02
+CAP_RIM_DROP = 0.11
+
+
+def cap_rim(name, middle, width, depth, arm):
+    """The line between a cap and the hair under it, a slot of its own shown only lying down (the characters' `tools`):
+    seen from above, a grey cap on brown hair reads as a paler patch of hair without it."""
+    x, y, z = middle
+    rim = capsule(f"{name}.borda", (0, 0, z - CAP_RIM_DROP), (0, 0, z), width + CAP_RIM_OUT, width + CAP_RIM_OUT, f"{name}-borda", 22, caps=False)
+    rim.data.transform(Matrix.Translation((x, y, 0)) @ Matrix.Diagonal((1, depth / width, 1, 1)))
+    on_head(rim, arm, CAP)
+
+
 def villager_wear(arm, b):
     # lenco: a head scarf over the hair, its edge across the forehead and lower round the back, the bun bulging under
     # it, knotted at the nape with two short tails (Lucas 2026-12-11: on the head, with the bun)
     scarf = ellipsoid("lenco", (HEAD_R + 0.07, HEAD_R * 0.95 + 0.07, HEAD_R * 0.96 + 0.06), (0, 0.03, HEAD_Z + 0.03), "lenco", 32, 28)
     scarf = keep_above_sloped(scarf, HEAD_Z + LENCO_FRONT_Z, HEAD_R * LENCO_NAPE_DROP)
     bun = ellipsoid("lenco.coque", (HEAD_R * 0.42, HEAD_R * 0.42, HEAD_R * 0.34), (0, HEAD_R * 0.36, HEAD_Z + HEAD_R * 1.02), "lenco", 14, 10)
-    on_head(merged(scarf, bun), arm)
+    on_head(merged(scarf, bun), arm, SCARF)
     knot_z = HEAD_Z - HEAD_R * 0.1
-    on_head(ellipsoid("lenco.no", (HEAD_R * 0.24, HEAD_R * 0.18, HEAD_R * 0.18), (0, HEAD_R * 1.1, knot_z), "lenco-no", 10, 8), arm)
+    on_head(ellipsoid("lenco.no", (HEAD_R * 0.24, HEAD_R * 0.18, HEAD_R * 0.18), (0, HEAD_R * 1.1, knot_z), "lenco-no", 10, 8), arm, SCARF)
     for sx in (1, -1):
         # the tails flare out to the sides, so they show past the head in the three-quarter views too (critic r1)
-        on_head(capsule(f"lenco.ponta.{sx}", (sx * HEAD_R * 0.1, HEAD_R * 1.1, knot_z), (sx * HEAD_R * 0.85, HEAD_R * 0.7, knot_z - HEAD_R * 0.75), HEAD_R * 0.14, HEAD_R * 0.08, "lenco-no", 8), arm)
+        on_head(capsule(f"lenco.ponta.{sx}", (sx * HEAD_R * 0.1, HEAD_R * 1.1, knot_z), (sx * HEAD_R * 0.85, HEAD_R * 0.7, knot_z - HEAD_R * 0.75), HEAD_R * 0.14, HEAD_R * 0.08, "lenco-no", 8), arm, SCARF)
     # the folded edge across the forehead: a lighter band, the first thing that says "scarf" and not hair (critic r1)
     fold = ellipsoid("lenco.borda", (HEAD_R + 0.085, HEAD_R * 0.95 + 0.085, HEAD_R * 0.96 + 0.075), (0, 0.03, HEAD_Z + 0.03), "lenco-borda", 32, 28)
     fold = keep_above_sloped(fold, HEAD_Z + LENCO_FRONT_Z, HEAD_R * LENCO_NAPE_DROP)
-    on_head(keep_front(keep_below_sloped(fold, HEAD_Z + LENCO_FRONT_Z + LENCO_FOLD, HEAD_R * LENCO_NAPE_DROP), -HEAD_R * 0.2), arm)
+    on_head(keep_front(keep_below_sloped(fold, HEAD_Z + LENCO_FRONT_Z + LENCO_FOLD, HEAD_R * LENCO_NAPE_DROP), -HEAD_R * 0.2), arm, SCARF)
     # white polka dots, the classic headscarf (critic r1): small flush marks spread over the crown and the sides
     for i, (dx, dz) in enumerate(LENCO_DOTS):
         dot = Vector((dx, 0, dz))
@@ -512,14 +533,14 @@ def villager_wear(arm, b):
             back = min(1.0, max(0.0, (p[1] / HEAD_R + 0.3) / 1.1))
             if p[2] < HEAD_Z + LENCO_FRONT_Z + LENCO_FOLD + 2 * LENCO_DOT_R - HEAD_R * LENCO_NAPE_DROP * back:
                 continue  # on or under the scarf's edge: it would float on the hair or the face
-            on_head(ellipsoid(f"lenco.bolinha.{i}.{sy}", (LENCO_DOT_R,) * 3, p, "lenco-bolinha", 6, 4), arm)
+            on_head(ellipsoid(f"lenco.bolinha.{i}.{sy}", (LENCO_DOT_R,) * 3, p, "lenco-bolinha", 6, 4), arm, SCARF)
     # lenco-coque: the same scarf wrapped round a bun (over cabelo-coque's own), an item of its own: Tia Lurdinha's
     middle, radii = at(*BUN_AT), [HEAD_R * (r + LENCO_BUN_OUT) for r in BUN_R]
-    on_head(ellipsoid("lenco.coque.pano", radii, middle, "lenco-coque", 20, 14), arm)
+    on_head(ellipsoid("lenco.coque.pano", radii, middle, "lenco-coque", 20, 14), arm, SCARF)
     for i, (around, down) in enumerate(LENCO_BUN_DOTS):
         d = turned(around, down)
         p = middle + Vector([d[k] * (radii[k] - LENCO_DOT_R / 2) for k in range(3)])
-        on_head(ellipsoid(f"lenco.coque.bolinha.{i}", (LENCO_DOT_R,) * 3, p, "lenco-coque-bolinha", 6, 4), arm)
+        on_head(ellipsoid(f"lenco.coque.bolinha.{i}", (LENCO_DOT_R,) * 3, p, "lenco-coque-bolinha", 6, 4), arm, SCARF)
     # avental: a bib over the chest and a skirt to the knee, the front half of shells a cloth over the shirt and the
     # trousers, tied with a band round the waist (one item: pano for the venda, couro for the forge, as variants)
     out = CLOTH * 2.4
@@ -541,14 +562,15 @@ def villager_wear(arm, b):
     # chapeu-pescador: a bucket hat, a soft rounded crown and a short brim sloping down all round
     pz = HEAD_Z + PESCADOR_BRIM_Z
     crown = ellipsoid("pescador.copa", (HEAD_R * 0.8, HEAD_R * 0.8, HEAD_R * 0.62), (0, 0.06, pz), "pescador", 18, 12)
-    on_head(tip_back(keep_above(crown, pz - 0.02)), arm)
-    on_head(tip_back(capsule("pescador.aba", (0, 0.06, pz), (0, 0.06, pz - 0.13), HEAD_R * 0.8, HEAD_R * 1.18, "pescador-aba", 20, caps=False)), arm)
+    on_head(tip_back(keep_above(crown, pz - 0.02)), arm, BRIMMED)
+    on_head(tip_back(capsule("pescador.aba", (0, 0.06, pz), (0, 0.06, pz - 0.13), HEAD_R * 0.8, HEAD_R * 1.18, "pescador-aba", 20, caps=False)), arm, BRIMMED)
     # boina: a flat cap, a full soft top leaning forward over a short stiff peak above the brow
     cap_z = HEAD_Z + HEAD_R * 0.62
     top = ellipsoid("boina", (HEAD_R * 1.08, HEAD_R * 1.12, HEAD_R * 0.5), (0, -HEAD_R * 0.06, cap_z), "boina", 20, 12)
-    on_head(keep_above(top, cap_z - HEAD_R * 0.22), arm)
+    on_head(keep_above(top, cap_z - HEAD_R * 0.22), arm, CAP)
     peak = keep_front(disc("boina.pala", HEAD_R * 0.9, 0.035, (0, -HEAD_R * 0.38, cap_z - HEAD_R * 0.2), "boina-pala", 20), -HEAD_R * 0.62)
-    on_head(peak, arm)
+    on_head(peak, arm, CAP)
+    cap_rim("boina", (0, -HEAD_R * 0.06, cap_z), HEAD_R * 1.08, HEAD_R * 1.12, arm)
 
 
 
@@ -566,14 +588,15 @@ def carter_wear(arm, b, bones):
     # bone: a baseball cap, a snug round crown over the head and a long stiff bill straight out over the brow
     crown_z = HEAD_Z + HEAD_R * 0.47
     crown = ellipsoid("bone", (HEAD_R * 1.05, HEAD_R * 1.02, HEAD_R * 0.78), (0, HEAD_R * 0.02, crown_z), "bone", 22, 14)
-    on_head(keep_above(crown, crown_z - HEAD_R * 0.1), arm)
+    on_head(keep_above(crown, crown_z - HEAD_R * 0.1), arm, CAP)
     # above the brow: the drawn eyes (and the glasses) must stay clear under it
     bill_z = crown_z + HEAD_R * 0.02
     # a flat ellipsoid, not a disc: cutting a disc's back off would drop its cap faces and leave only its rim
     bill = ellipsoid("bone.aba", (HEAD_R * 0.62, HEAD_R * 0.55, 0.04), (0, -HEAD_R * 1.0, bill_z), "bone-aba", 20, 8)
     # the bill dips a little at its tip, as a worn cap's does
     bill.data.transform(Matrix.Translation((0, -HEAD_R * 0.6, bill_z)) @ Matrix.Rotation(math.radians(BONE_BILL_DIP), 4, "X") @ Matrix.Translation((0, HEAD_R * 0.6, -bill_z)))
-    on_head(bill, arm)
+    on_head(bill, arm, CAP)
+    cap_rim("bone", (0, HEAD_R * 0.02, crown_z), HEAD_R * 1.05, HEAD_R * 1.02, arm)
     # lampiao: a small hurricane lantern carried low by its bail beside the dark trousers (critic r2-r3: a grey box at the foot, then white on the white shirt):
     # the hand grips the top of a wire arch that stands well clear of the iron cap, the lit glass under it, an iron
     # base; the game draws the flame's core at the `lampiao.chama` point (the glass's middle)
@@ -709,7 +732,8 @@ def pose(arm, frame, v):
 
     Lying down and getting up (#214) also turn the whole body: `roll` tips it onto its side about the hips (degrees
     about the body's front-back axis), `tilt` leans it back about the hips, and `free` (0..1) hands the legs over from
-    the feet-on-the-floor solve to their own `thigh.*`/`shin.*` values (sitting on the mat, legs swung up).
+    the feet-on-the-floor solve to their own `thigh.*`/`shin.*` values (sitting on the mat, legs swung up). `hat.*` slips
+    a hat forward on the head and `hat.*.side` to a side.
     """
     thigh, knee = legs_for(v.get("drop", 0))
     keep = 1 - v.get("free", 0)
@@ -717,6 +741,8 @@ def pose(arm, frame, v):
     key_world(arm, "hips", (v.get("tilt", 0), v.get("roll", 0), 0), frame)
     key_world(arm, "spine", (v.get("spine", 0), 0, v.get("twist", 0)), frame)
     key_world(arm, "head", (v.get("head", 0), 0, 0), frame)
+    for hat in HAT_BONES:
+        key_world(arm, hat, (v.get(hat, 0), v.get(f"{hat}.side", 0), 0), frame)
     for side in ("l", "r"):
         key_world(arm, f"thigh.{side}", (thigh + v.get(f"thigh.{side}", 0), 0, 0), frame)
         key_world(arm, f"shin.{side}", (knee + v.get(f"shin.{side}", 0), 0, 0), frame)
@@ -736,7 +762,12 @@ LIE_DROP = HIP_Z - 0.16
 LIE_ROLL = 88
 LYING_SIT = {"free": 1, "lift": -LIE_DROP, "thigh.l": -88, "thigh.r": -88, "shin.l": 10, "shin.r": 10, "spine": 6,
              "arm.r": 25, "arm.l": 25, "fore.r": -20, "fore.l": -20}
-LYING = {"free": 1, "lift": -(HIP_Z - 0.28), "roll": LIE_ROLL, "tilt": 0, "thigh.l": -22, "thigh.r": -30, "shin.l": 30,
+# How a hat lies on who lies down (degrees). On the head as when standing, a straw hat was seen from under its brim, a thin
+# board, and a scarf was hardly seen at all (Lucas 2026-12-25). In the hammock, seen from the face's side, it slips over the
+# brow; in bed, seen from behind, over the back of the head and the side that is up.
+HAT_IN_HAMMOCK = {BRIMMED: 20, SCARF: 22, CAP: 12}
+HAT_IN_BED = {BRIMMED: -30, f"{BRIMMED}.side": -60, SCARF: -35, f"{SCARF}.side": -20, CAP: -20, f"{CAP}.side": -55}
+LYING = {**HAT_IN_BED, "free": 1, "lift": -(HIP_Z - 0.28), "roll": LIE_ROLL, "tilt": 0, "thigh.l": -22, "thigh.r": -30, "shin.l": 30,
          "shin.r": 36, "spine": 8, "head": 6, "arm.r": -70, "fore.r": -70, "arm.l": -80, "fore.l": -60}
 
 
@@ -995,7 +1026,7 @@ def relax(arm):
 
     def at(t, frame):
         sway = angles[round(t * len(angles)) % len(angles)]
-        v = dict(free=1, tilt=-67, spine=8, head=24, roll=sway, lift=-0.19)
+        v = dict(HAT_IN_HAMMOCK, free=1, tilt=-67, spine=8, head=24, roll=sway, lift=-0.19)
         for side in ("l", "r"):
             v[f"thigh.{side}"] = -42
             v[f"shin.{side}"] = 15

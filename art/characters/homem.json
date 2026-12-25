@@ -696,6 +696,40 @@
     "of": "calca",
     "tone": 0.08
    },
+   "boina-borda": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": false,
+    "of": "boina",
+    "tone": -0.34
+   },
+   "bone-borda": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": false,
+    "of": "bone",
+    "tone": -0.34
+   },
    "shorts-joelho-*": {
     "material": "pano",
     "values": {
@@ -1838,6 +1872,16 @@
   ],
   "palpebra-e": [],
   "palpebra-d": [],
+  "boina-borda": [
+   "deitar",
+   "acordar",
+   "deitar-rede"
+  ],
+  "bone-borda": [
+   "deitar",
+   "acordar",
+   "deitar-rede"
+  ],
   "shorts-joelho-l": [
    "sentar",
    "balançar",

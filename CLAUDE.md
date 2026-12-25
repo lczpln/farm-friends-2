@@ -321,6 +321,9 @@ it was drawn by the same artist as that house.
   top pressed on the skull (`TALL_CUTS`, `pressed` in `cabelos.py`). A look stores only the cut; `layerKeys` lays the `-chapeu` one
   while an item of the slot `hat` is worn. A new cut that is tall needs its `-chapeu` wear file, in the same colours, in both
   wardrobes, and any recipe or spin that names one of the cut's slots must take the `-chapeu` slots too.
+- Hats lying down (Lucas 2026-12-25): each hat hangs from its kind's own bone in the head (`HAT_BONES` in `personagem.py`: brimmed, scarf,
+  cap), still in every cycle but the lying ones, where it slips so its top is seen (`HAT_IN_HAMMOCK`, `HAT_IN_BED`), some hair under
+  it. A new hat goes on one of the three. A cap's dark rim (`*-borda`) is a slot the characters' `tools` show only lying down.
 - Sewing (Lucas 2026-12-24): the clothes' detail never changes the frame or the pixel size. `art/models/costura.py` sews it on
   the bodies' clothes: what is thinner than 2 px (a collar, a button, a fold) is a mark, one letter a pixel, laid on the grid by
   the characters' `glb.snap`; what is wider (a cuff, a hem, a stripe, the plaid) is a shape that rides the body. The characters'
