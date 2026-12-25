@@ -1,4 +1,4 @@
-import { vec2, type MapPiece, type MinePassageView, type Vec2, type WildSpot } from '@ff2/shared'
+import { PASSAGE_ROCK, vec2, type MapPiece, type MinePassageView, type Vec2, type WildSpot } from '@ff2/shared'
 import Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
@@ -55,6 +55,8 @@ export class MinePassage {
   /** What the screen shows: the spot (null: none on this floor) and whether the stair is open. */
   private spot: WildSpot | null = null
   private open = false
+  /** The blows everyone gave it today. */
+  private hits = 0
   /** Someone is hitting the rock now (the room's hitters). */
   private beingHit = false
   /** Scene time until which the crowd's names stay quiet after the break (its show plays first). */
@@ -68,6 +70,7 @@ export class MinePassage {
       this.clear()
       return
     }
+    this.hits = view.hits
     if (!this.spot || this.spot.position.x !== view.x || this.spot.position.y !== view.y) {
       this.lay(view)
       return
@@ -96,6 +99,11 @@ export class MinePassage {
 
   get rockImage(): Phaser.GameObjects.Image | undefined {
     return this.open ? undefined : this.image
+  }
+
+  /** The blows it still takes, whoever gives them. */
+  get hitsLeft(): number {
+    return Math.max(0, PASSAGE_ROCK.hits - this.hits)
   }
 
   /** Lays the rock, or the stair if it is already open, with no show (arriving, or the 05:00 draw). */

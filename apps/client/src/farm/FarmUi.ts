@@ -98,7 +98,7 @@ export class FarmUi {
       },
       gift: (name) => this.gifts.start(name),
     })
-    const targets = () => parts.targets().map((box) => space.boxToScreen(box))
+    const targets = () => space.boxesToScreen(parts.targets())
     this.costTag = new EnergyCostTag(scene, targets)
     this.audio = new GameAudio(scene)
     this.bagViews = createFarmBagViews(

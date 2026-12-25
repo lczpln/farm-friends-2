@@ -4,11 +4,13 @@ import {
   FARM_MSG,
   hasEnergy,
   hitsToBreak,
+  isMineRockBroken,
   MATERIAL_ID,
   MINE_ENERGY_PER_HIT,
   MINE_MSG,
   MINE_OPEN_LEVEL,
   MINE_REFUSAL,
+  mineHitsToday,
   PASSAGE_ROCK,
   pickaxeForOre,
   spendEnergy,
@@ -21,6 +23,7 @@ import {
   type MineHitRequest,
   type MinePassageHitAppliedReply,
   type MinePassageHitRequest,
+  type MineRefusal,
   type MineRock,
   type RefusedMessage,
   type Vec2,
@@ -29,8 +32,10 @@ import {
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
+import type { ChoreClearing, ClearingQuote, ClearingRefusal } from '../chores/FarmerChores'
+import { refuseThing } from '../chores/refuseThing'
 import { SOUND } from '../constants/audio'
-import { ACTION, BAG_FULL_SHAKE } from '../constants/interaction'
+import { ACTION } from '../constants/interaction'
 import {
   MINE_LABELS,
   MINE_PASSAGE_PIECE_ID,
@@ -46,15 +51,23 @@ import { WildEffects } from '../farm/WildEffects'
 import { WildWork, type BlowResult, type WildJob } from '../farm/WildWork'
 import type { WorkEffects } from '../farm/WorkEffects'
 import { XpTally } from '../farm/XpTally'
+import type { Box } from '../names/nameBox'
 import { onRoomMessage } from '../net/onRoomMessage'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { FloatingLabels } from '../ui/kit/FloatingLabels'
-import { shakeFeel } from '../ui/kit/feel'
 import type { Toast } from '../ui/kit/Toast'
+import { clearOfTargets } from '../ui/kit/touchPoint'
 import { MineRockFeel } from './MineRockFeel'
 import type { MinePassage } from './MinePassage'
 import type { MineRocks } from './MineRocks'
+
+/** Why a blow cannot land that is worth telling (a rock gone, or out of reach, only ends the work). */
+const REFUSALS_TOLD: ReadonlySet<MineRefusal> = new Set([
+  MINE_REFUSAL.noEnergy,
+  MINE_REFUSAL.bagFull,
+  MINE_REFUSAL.locked,
+])
 
 /** What mining needs from the mine scene. */
 export interface MiningParts {
@@ -74,6 +87,8 @@ export interface MiningParts {
   toast: Toast
   /** A world point on the screen. */
   toScreen: (world: Vec2) => Vec2
+  /** What hangs on the screen for a finger: what rises from a rock starts clear of it. */
+  targets: () => readonly Box[]
 }
 
 /**
@@ -82,12 +97,14 @@ export interface MiningParts {
  * plays at once from the doc's own rule (energy and the blow mirrored, never the ore); the room's answer brings the doc,
  * and the ore of a broken rock hops out and flies into the Bolsa on its word, with the blows' XP.
  */
-export class MineMining {
+export class MineMining implements ChoreClearing {
   private readonly work: WildWork
   private readonly look: WildEffects
   private readonly feel: MineRockFeel
   /** The last blow sent: the room answers in order and asks for the next after it. */
   private seq = 0
+  /** The rock (its piece) each blow not answered yet fell on, by the blow's number. */
+  private readonly unanswered = new Map<number, number>()
   /** Each struck rock's Nível XP, summed blow by blow until it breaks (#404). */
   private readonly xp = new Map<number, XpTally>()
   /** The passage rock's Nível XP, summed until it breaks or the farmer stops swinging at it (#183). */
@@ -118,31 +135,32 @@ export class MineMining {
     return this.work.isBusy
   }
 
+  get isSwinging(): boolean {
+    return this.work.isSwinging
+  }
+
   /** The room sent the doc (joining, reconnecting, a gap): blows go on after the last it took. */
   docArrived(message: DocMessage): void {
     this.seq = message.answeredSeq
+    this.unanswered.clear()
     this.parts.rocks.sync(this.parts.store.doc, this.parts.store.now())
   }
 
-  /** "Quebrar" on a rock: the farmer goes and breaks it, unless the Bolsa has no room for its ore. */
-  order(rock: MineRock): void {
-    const spot = this.parts.rocks.spotOf(rock.id)
-    if (!spot) return
-    const { store, player } = this.parts
-    if (checkMineHit(store.doc, this.parts.floor, rock, rock, store.now()) === MINE_REFUSAL.bagFull) {
-      this.bagFull(rock.id)
-      return
-    }
-    if (!this.work.start({ spot, action: ACTION.mine, solid: false })) this.parts.audio.play(SOUND.denied)
-    else player.face(spot.position.x, spot.position.y)
+  /** The next day's rocks wear the same numbers: where one stands tells them apart. */
+  stageOf(pieceId: number): string | null {
+    const spot = this.standing(pieceId)
+    return spot ? `${spot.frame} ${spot.position.x},${spot.position.y}` : null
   }
 
-  /** "Quebrar" on the floor's passage rock (#183): the farmer swings at it until it opens or they stop. */
-  orderPassage(): void {
-    const spot = this.parts.passage.rockSpot
-    if (!spot) return
-    if (!this.work.start({ spot, action: ACTION.mine, solid: false })) this.parts.audio.play(SOUND.denied)
-    else this.parts.player.face(spot.position.x, spot.position.y)
+  /** "Quebrar" on a rock, or on the floor's passage rock (#183): the farmer goes and swings at it until it breaks. */
+  order(pieceId: number): boolean {
+    const { player, audio } = this.parts
+    const spot = this.standing(pieceId)
+    if (!spot) return false
+    const setsOff = this.work.start({ spot, action: ACTION.mine, solid: false })
+    if (setsOff) player.face(spot.position.x, spot.position.y)
+    else audio.play(SOUND.denied)
+    return setsOff
   }
 
   stop(): void {
@@ -150,10 +168,61 @@ export class MineMining {
     this.flushPassageXp()
   }
 
+  quote(pieceId: number): ClearingQuote {
+    const { store, rocks, passage, floor } = this.parts
+    if (pieceId === MINE_PASSAGE_PIECE_ID) {
+      const energy = passage.hitsLeft * PASSAGE_ROCK.energyPerHit
+      return { refusal: this.passageRefusal, energy, isShared: true }
+    }
+    const rock = rocks.rockOfPiece(pieceId)
+    if (!rock) return { refusal: MINE_REFUSAL.noRock, energy: 0 }
+    const now = store.now()
+    const hitsLeft = hitsToBreak(rock.ore) - mineHitsToday(store.doc.mine, floor, rock.id, now)
+    return { refusal: checkMineHit(store.doc, floor, rock, rock, now), energy: hitsLeft * MINE_ENERGY_PER_HIT }
+  }
+
+  refuse(pieceId: number, refusal: ClearingRefusal): void {
+    const { rocks, passage, toast } = this.parts
+    const spot = this.standing(pieceId)
+    if (!spot) return
+    const rock = rocks.rockOfPiece(pieceId)
+    const image = rock ? rocks.imageOf(rock.id) : passage.rockImage
+    const needs = rock && { tool: WILD_TOOL.picareta, minTier: pickaxeForOre(rock.ore).tier }
+    if (refusal === MINE_REFUSAL.locked)
+      toast.show(MINE_TEXT.locked(MINE_OPEN_LEVEL), toolTierIcon(WILD_TOOL.picareta, 0))
+    refuseThing(this.parts, { image, foot: spot.position, needs }, refusal)
+  }
+
   /** The passage rock broke: a farmer swinging at it stops (one breaking another rock goes on). */
   passageOpened(): void {
-    if (this.work.current?.spot.id === MINE_PASSAGE_PIECE_ID) this.work.clear()
+    if (this.isOnPassage) this.work.pieceDown()
     this.flushPassageXpAfterBreak()
+  }
+
+  /** Where a rock stands, the passage's too; undefined once it is broken or gone. */
+  private standing(pieceId: number): WildSpot | undefined {
+    const { store, rocks, passage, floor } = this.parts
+    if (pieceId === MINE_PASSAGE_PIECE_ID) return passage.rockSpot ?? undefined
+    const rock = rocks.rockOfPiece(pieceId)
+    return rock && !isMineRockBroken(store.doc, floor, rock, store.now()) ? rocks.spotOf(rock.id) : undefined
+  }
+
+  /** On his way to the passage rock, or swinging at it. */
+  private get isOnPassage(): boolean {
+    return this.work.current?.spot.id === MINE_PASSAGE_PIECE_ID
+  }
+
+  /** Why he cannot strike the passage rock now: any pickaxe breaks it, and it gives nothing to carry. */
+  private get passageRefusal(): MineRefusal | null {
+    const { doc } = this.parts.store
+    if (doc.progress.level < MINE_OPEN_LEVEL) return MINE_REFUSAL.locked
+    return hasEnergy(doc.energy, PASSAGE_ROCK.energyPerHit, this.parts.store.now()) ? null : MINE_REFUSAL.noEnergy
+  }
+
+  /** The number of the blow about to be sent. */
+  private nextBlowOn(pieceId: number): number {
+    this.unanswered.set(++this.seq, pieceId)
+    return this.seq
   }
 
   update(deltaMs: number, paused = false): void {
@@ -171,11 +240,10 @@ export class MineMining {
     const doc = store.doc
     const refusal = checkMineHit(doc, floor, rock, player.position, now)
     if (refusal) {
-      this.refuse(refusal, rock, job.spot)
+      this.blowRefused(refusal, rock, job.spot)
       return 'done'
     }
-    this.seq += 1
-    room.send(MINE_MSG.hit, { seq: this.seq, rockId } satisfies MineHitRequest)
+    room.send(MINE_MSG.hit, { seq: this.nextBlowOn(job.spot.id), rockId } satisfies MineHitRequest)
     // The doc mirrors the blow (energy, the blow counted) until the answer brings the server's doc.
     spendEnergy(doc.energy, MINE_ENERGY_PER_HIT, now)
     const hits = addMineHit(doc.mine, floor, rockId, now)
@@ -204,23 +272,18 @@ export class MineMining {
    * (the passage then stops the work) or a refusal says why not.
    */
   private landOnPassage(): BlowResult {
-    const { store, passage, player, audio, room, feedback, toast } = this.parts
+    const { store, passage, player, audio, room, feedback } = this.parts
     const spot = passage.rockSpot
     if (!spot) return 'done'
-    const now = store.now()
-    const doc = store.doc
-    if (doc.progress.level < MINE_OPEN_LEVEL) {
-      audio.play(SOUND.denied)
-      toast.show(MINE_TEXT.locked(MINE_OPEN_LEVEL), toolTierIcon(WILD_TOOL.picareta, 0))
+    const refusal = this.passageRefusal
+    if (refusal) {
+      this.refuse(MINE_PASSAGE_PIECE_ID, refusal)
+      // It stays for the others: what his blows earned shows now.
+      this.flushPassageXp()
       return 'done'
     }
-    if (!hasEnergy(doc.energy, PASSAGE_ROCK.energyPerHit, now)) {
-      feedback.emit('noEnergy', {})
-      return 'done'
-    }
-    this.seq += 1
-    room.send(MINE_MSG.passageHit, { seq: this.seq } satisfies MinePassageHitRequest)
-    spendEnergy(doc.energy, PASSAGE_ROCK.energyPerHit, now)
+    room.send(MINE_MSG.passageHit, { seq: this.nextBlowOn(MINE_PASSAGE_PIECE_ID) } satisfies MinePassageHitRequest)
+    spendEnergy(store.doc.energy, PASSAGE_ROCK.energyPerHit, store.now())
     store.changed()
     const at = this.onScreen(spot.position)
     feedback.emit('worked', { energy: PASSAGE_ROCK.energyPerHit, screenX: at.x, screenY: at.y })
@@ -231,9 +294,10 @@ export class MineMining {
     return 'again'
   }
 
-  /** The room ran a passage blow: its doc is the truth; the XP rises once the rock opens or the farmer stops. */
+  /** The room ran a passage blow: its doc is the truth; the XP rises once the rock opens or the farmer leaves it. */
   private passageApplied(reply: MinePassageHitAppliedReply): void {
     const { store } = this.parts
+    this.unanswered.delete(reply.seq)
     Object.assign(store.doc, reply.doc)
     store.changed()
     const { result } = reply
@@ -243,7 +307,7 @@ export class MineMining {
       level: reply.doc.progress.level,
     })
     if (result.opened) this.flushPassageXpAfterBreak()
-    else if (levelledUp || !this.work.isBusy) this.flushPassageXp()
+    else if (levelledUp || !this.isOnPassage) this.flushPassageXp()
   }
 
   /** The blows' XP rises once the break has played and its bar has gone (whichever of reply and break comes first). */
@@ -273,6 +337,7 @@ export class MineMining {
   /** The room ran a blow: its doc is the truth; a broken rock's ore comes out of the gravel. */
   private applied(reply: MineHitAppliedReply): void {
     const { store, rocks } = this.parts
+    this.unanswered.delete(reply.seq)
     Object.assign(store.doc, reply.doc)
     store.changed()
     rocks.sync(store.doc, store.now())
@@ -290,7 +355,7 @@ export class MineMining {
 
   /** What a broken rock gave: stones tumble out as on the farm; an ore lump hops out with "+2 cobre". */
   private dropOut(itemId: string, qty: number, spot: WildSpot): void {
-    const { feedback, toScreen, player, labels } = this.parts
+    const { feedback, toScreen, player, labels, targets } = this.parts
     if (itemId === MATERIAL_ID.pedra) {
       this.look.rockStones(spot, player.position, qty, (at) => {
         const screen = toScreen(at)
@@ -306,7 +371,8 @@ export class MineMining {
     this.feel.oreHops(itemId, spot, player.position, (at, scale) => {
       const screen = toScreen(at)
       // The ore's icon and "+N" in the metal's colour rise over the rock's top, never over the farmer (critic r1).
-      labels.rise(`+${qty}`, this.rockTop(spot), itemId, undefined, ORE_LABEL_TINT[itemId])
+      const top = clearOfTargets(this.rockTop(spot), targets())
+      labels.rise(`+${qty}`, top, itemId, undefined, ORE_LABEL_TINT[itemId])
       feedback.emit('collected', {
         iconId: itemId,
         screenX: screen.x,
@@ -350,26 +416,23 @@ export class MineMining {
     })
   }
 
-  /** The room refused a blow: its doc is the truth again, the farmer stops, and the player is told why. */
+  /** The room refused a blow: its doc is the truth again, the farmer leaves that rock, and the player is told why. */
   private refused(message: RefusedMessage): void {
-    const { store, rocks } = this.parts
+    const { store, rocks, feedback } = this.parts
+    const struck = this.unanswered.get(message.seq)
+    this.unanswered.delete(message.seq)
     Object.assign(store.doc, message.doc)
     store.changed()
     rocks.sync(store.doc, store.now())
-    this.work.clear()
-    if (message.refusal === MINE_REFUSAL.noEnergy) this.parts.feedback.emit('noEnergy', {})
+    // He may be at the next rock by now.
+    if (struck === this.work.current?.spot.id) this.work.clear()
+    if (message.refusal === MINE_REFUSAL.noEnergy) feedback.emit('noEnergy', {})
   }
 
-  /** Why the blow cannot land, shown on the rock: the tool bounces off, the bar is empty, the Bolsa is full. */
-  private refuse(refusal: string, rock: MineRock, spot: WildSpot): void {
-    const { audio, toast, feedback } = this.parts
+  /** Why a blow cannot land, shown on the rock: the tool bounces off, the bar is empty, the Bolsa is full. */
+  private blowRefused(refusal: MineRefusal, rock: MineRock, spot: WildSpot): void {
     if (refusal === MINE_REFUSAL.toolTooWeak) this.glancedOff(rock, spot)
-    else if (refusal === MINE_REFUSAL.noEnergy) feedback.emit('noEnergy', {})
-    else if (refusal === MINE_REFUSAL.bagFull) this.bagFull(rock.id)
-    else if (refusal === MINE_REFUSAL.locked) {
-      audio.play(SOUND.denied)
-      toast.show(MINE_TEXT.locked(MINE_OPEN_LEVEL), toolTierIcon(WILD_TOOL.picareta, 0))
-    }
+    else if (REFUSALS_TOLD.has(refusal)) this.refuse(spot.id, refusal)
   }
 
   /**
@@ -392,18 +455,6 @@ export class MineMining {
       screenY: at.y,
       holdMs: feel.noteHoldMs,
     })
-  }
-
-  /** A full Bolsa: the rock shakes and the paper over it says why (#410). */
-  private bagFull(rockId: number): void {
-    const image = this.parts.rocks.imageOf(rockId)
-    const spot = this.parts.rocks.spotOf(rockId)
-    if (!spot) return
-    if (image) shakeFeel(this.parts.scene, [image], BAG_FULL_SHAKE)
-    const at = image
-      ? this.parts.toScreen({ x: image.x, y: image.y - image.displayHeight * image.originY })
-      : this.onScreen(spot.position)
-    this.parts.feedback.emit('bagFull', { screenX: at.x, screenY: at.y })
   }
 
   /** Over the top of a rock on the screen (its image stays sized while hidden as gravel). */

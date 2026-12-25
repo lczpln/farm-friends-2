@@ -1,13 +1,13 @@
 import { tileToWorld, vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
-import type { ChorePins } from '../chores/ChorePins'
-import type { FarmerChores } from '../chores/FarmerChores'
 import { SOUND } from '../constants/audio'
 import { ACTION, CHORE_TARGET } from '../constants/interaction'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import type { Interactable } from '../interaction/Interactable'
 import type { Interactions } from '../interaction/Interactions'
+import type { ChorePins } from './ChorePins'
+import type { FarmerChores } from './FarmerChores'
 
 const CELL_CENTRE = 0.5
 

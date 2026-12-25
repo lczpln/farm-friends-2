@@ -1,5 +1,6 @@
 import {
   blockForest,
+  checkBlow,
   FARM_MSG,
   FOREST_MSG,
   FOREST_TAKEN,
@@ -25,11 +26,13 @@ import {
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
 import type { GameAudio, LevelLoop } from '../audio/GameAudio'
+import type { ChoreClearing, ClearingQuote, ClearingRefusal } from '../chores/FarmerChores'
+import { refuseThing } from '../chores/refuseThing'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { SOUND } from '../constants/audio'
-import { ACTION, GROUND_TARGET, type ActionId } from '../constants/interaction'
+import { ACTION, GROUND_TARGET } from '../constants/interaction'
 import { PIECE_LOOPS } from '../constants/motion'
-import { FOREST_TEXT, WILD_HIT_FEEL, WILD_TEXT, TREE_TRUNK_LANDS_MS } from '../constants/wilds'
+import { FOREST_TEXT, WILD_HIT_FEEL, WILD_TEXT, TREE_TRUNK_LANDS_MS, type WildAction } from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import { WildWork } from '../farm/WildWork'
 import { WildEffects } from '../farm/WildEffects'
@@ -79,13 +82,14 @@ interface Root {
 }
 
 /** Shared tree stages come from the room, never from the local player's farm. */
-export class ForestWork {
+export class ForestWork implements ChoreClearing {
   private readonly roots = new Map<number, Root>()
   private readonly look: WildEffects
   private readonly work: WildWork
   private seq = 0
   private wanted = ''
-  private pending = 0
+  /** The blow the server has not answered yet. */
+  private pending: { seq: number; pieceId: number } | undefined
   private free: readonly Cell[] = []
   /** The hill as it was on arriving is on screen: what changes now pops up. */
   private synced = false
@@ -118,22 +122,25 @@ export class ForestWork {
     })
     this.work = new WildWork(player, map.collision, ({ spot }) => {
       if (this.pending) return 'again'
-      this.pending = this.send(FOREST_MSG.work, { pieceId: spot.id, stage: this.wanted }) ?? 0
+      const seq = this.send(FOREST_MSG.work, { pieceId: spot.id, stage: this.wanted })
+      this.pending = seq === undefined ? undefined : { seq, pieceId: spot.id }
       return this.pending ? 'again' : 'done'
     })
     this.sync()
     onRoomMessage(room, FARM_MSG.doc, () => {
-      this.pending = 0
+      this.pending = undefined
     })
     const update = () => this.sync()
     room.onStateChange(update)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => room.onStateChange.remove(update))
     onRoomMessage<ForestEffect>(room, FOREST_MSG.done, (m) => this.animate(m))
     onRoomMessage<ForestResult>(room, FOREST_MSG.result, ({ seq, refusal }) => {
-      if (seq !== this.pending) return
-      this.pending = 0
+      if (seq !== this.pending?.seq) return
+      const { pieceId } = this.pending
+      this.pending = undefined
       if (!refusal) return
-      this.work.clear()
+      // He may be on his way to the next tree by now.
+      if (this.work.current?.spot.id === pieceId) this.work.clear()
       this.refused(refusal)
     })
   }
@@ -255,22 +262,47 @@ export class ForestWork {
     this.occlusion.remove(image)
     image.destroy()
   }
-  /** Whether the farmer is walking to or swinging at a tree. */
   get isBusy(): boolean {
     return this.work.isBusy
+  }
+  get isSwinging(): boolean {
+    return this.work.isSwinging
+  }
+  stageOf(pieceId: number): string | null {
+    return this.roots.get(pieceId)?.stage ?? null
+  }
+  /** "Cortar" on a tree or its stump: the farmer goes and strikes it until the server says it fell. */
+  order(pieceId: number, action: WildAction): boolean {
+    const root = this.roots.get(pieceId)
+    if (!root?.stage) return false
+    this.wanted = root.stage
+    const setsOff = this.work.start({ spot: root.spot, action, solid: true })
+    if (!setsOff) this.audio.play(SOUND.denied)
+    return setsOff
+  }
+  stop(): void {
+    this.work.clear()
+  }
+  /** What it takes to bring a tree down, on top of the blows others gave it. */
+  quote(pieceId: number): ClearingQuote {
+    const sheet = wildSheetOf(this.stageOf(pieceId) ?? '')
+    if (!sheet) return { refusal: FARM_REFUSAL.nothingToCut, energy: 0 }
+    const { doc } = this.store
+    const hits = (this.room.state as ForestView).trees.get(String(pieceId))?.hits ?? 0
+    return { refusal: checkBlow(doc, sheet, this.store.now()), energy: (sheet.hits - hits) * sheet.energyPerHit }
+  }
+  refuse(pieceId: number, refusal: ClearingRefusal): void {
+    const root = this.roots.get(pieceId)
+    if (!root) return
+    const { scene, audio, feedback, space } = this
+    const thing = { image: root.image, foot: root.spot.position, needs: wildSheetOf(root.stage ?? '') }
+    refuseThing({ scene, audio, feedback, toScreen: (world) => space.toScreen(world) }, thing, refusal)
   }
   actions(target: Interactable): Interactable {
     const { x, y } = target.tile
     const free = this.free.some(({ u, v }) => u === Math.floor(x) && v === Math.floor(y))
     if (!free || target.target !== GROUND_TARGET) return target
     return { ...target, actions: [ACTION.walk, ACTION.plantTree] }
-  }
-  act(id: number, action: ActionId) {
-    const root = this.roots.get(id)
-    if (!root || root.stage === undefined) return
-    if (action !== ACTION.chop || !root.stage) return
-    this.wanted = root.stage
-    if (!this.work.start({ spot: root.spot, action, solid: true })) this.audio.play(SOUND.denied)
   }
   private animate({ pieceId, playerId, cut }: ForestEffect) {
     const own = playerId === this.store.doc.id
@@ -298,7 +330,7 @@ export class ForestWork {
       this.look.trunkHit(image, spot, farmer)
       return
     }
-    if (own && this.work.current?.spot.id === pieceId) this.work.clear()
+    if (own && this.work.current?.spot.id === pieceId) this.work.pieceDown()
     let away = 1
     if (cut.standing) {
       this.audio.playInRow(SOUND.chop)
@@ -331,9 +363,6 @@ export class ForestWork {
   }
   update(ms: number) {
     this.work.update(ms)
-  }
-  cancel() {
-    this.work.clear()
   }
   ambience(minute: number) {
     const dusk = minute >= 17 * 60 && minute < 19 * 60

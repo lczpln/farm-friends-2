@@ -1,12 +1,13 @@
 import { vec2 } from '@ff2/shared'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { ChoreList } from '../chores/ChoreList'
 import { SOUND } from '../constants/audio'
 import { ACTION } from '../constants/interaction'
+import { ChoreList, type ChoreWork } from './ChoreList'
 import { ChoreTaps, type ChoreTapParts } from './ChoreTaps'
 
 const TREE = 1
 const ROCK = 2
+const breakRock: ChoreWork = { kind: 'wild', pieceId: ROCK, action: ACTION.mine, stage: 'rock' }
 
 /** The farm as far as taps on the queue go: the queue's list, the open bubbles, and what is heard. */
 class FakeFarm {
@@ -45,7 +46,7 @@ beforeEach(() => {
 
 describe('ChoreTaps', () => {
   it('offers to go there or take it out on what he was told to do, waiting or under way, and leaves the rest alone', () => {
-    const rock = farm.list.add({ kind: 'wild', pieceId: ROCK, action: ACTION.mine })!
+    const rock = farm.list.add(breakRock)!
     for (const started of [false, true]) {
       rock.started = started
       expect(farm.offered(ROCK)).toMatchObject({ actions: [ACTION.walk, ACTION.dropChore], choreId: rock.id })
@@ -58,7 +59,7 @@ describe('ChoreTaps', () => {
   })
 
   it('closes the bubbles of a thing that is done', () => {
-    farm.selectedChore = farm.list.add({ kind: 'wild', pieceId: ROCK, action: ACTION.mine })!.id
+    farm.selectedChore = farm.list.add(breakRock)!.id
     farm.taps.update()
     expect(farm.selectedChore).toBeDefined()
     farm.list.clear()

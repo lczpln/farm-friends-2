@@ -1,11 +1,11 @@
-import { FARM_REFUSAL, MAX_WAITING_CHORES, vec2, type FarmRefusal } from '@ff2/shared'
+import { FARM_REFUSAL, MAX_WAITING_CHORES, vec2 } from '@ff2/shared'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { CHORE_PIN_FEEL } from '../constants/chores'
 import { ACTION, WORK_STAND_TILES, type ActionId } from '../constants/interaction'
 import type { FeedbackName } from '../state/GameFeedback'
 import type { WorkJob } from '../work/WorkQueue'
 import type { ChoreNumber } from './ChoreList'
-import { FarmerChores, type ChoreClearing, type ChorePlots } from './FarmerChores'
+import { FarmerChores, type ChoreClearing, type ChorePlots, type ClearingRefusal } from './FarmerChores'
 
 const WELL = 90
 const NO_WAY = 99
@@ -14,14 +14,22 @@ const NO_WAY = 99
 class FakeFarm implements ChoreClearing, ChorePlots {
   readonly log: string[] = []
   energyLeft = 100
-  readonly refusals = new Map<number, FarmRefusal>()
+  readonly refusals = new Map<number, ClearingRefusal>()
   readonly energyOf = new Map<number, number>()
+  /** What is not a rock (any more), by piece: null once it is gone. */
+  readonly stages = new Map<number, string | null>()
+  /** Rocks everybody's blows add up on. */
+  readonly shared = new Set<number>()
 
   // Clearing.
   private clearingPiece: number | undefined
   isSwinging = false
   get isBusy() {
     return this.clearingPiece !== undefined
+  }
+  stageOf(pieceId: number) {
+    const stage = this.stages.get(pieceId)
+    return stage === undefined ? 'rock' : stage
   }
   order(pieceId: number) {
     this.log.push(`clear ${pieceId}`)
@@ -34,9 +42,13 @@ class FakeFarm implements ChoreClearing, ChorePlots {
     this.felled()
   }
   quote(pieceId: number) {
-    return { refusal: this.refusals.get(pieceId) ?? null, energy: this.energyOf.get(pieceId) ?? 1 }
+    return {
+      refusal: this.refusals.get(pieceId) ?? null,
+      energy: this.energyOf.get(pieceId) ?? 1,
+      isShared: this.shared.has(pieceId),
+    }
   }
-  refuse(pieceId: number, refusal: FarmRefusal) {
+  refuse(pieceId: number, refusal: ClearingRefusal) {
     this.log.push(`no ${pieceId}: ${refusal}`)
     if (refusal === FARM_REFUSAL.bagFull) this.say('bagFull')
     if (refusal === FARM_REFUSAL.noEnergy) this.say('noEnergy')
@@ -261,10 +273,24 @@ describe('FarmerChores', () => {
     expect(wild(2)).toBe(false)
   })
 
-  it('sends him to the first thing whatever comes of it, as an order always did', () => {
-    farm.refusals.set(1, FARM_REFUSAL.toolTooWeak)
-    expect(wild(1)).toBe(true)
+  it('takes a rock everybody strikes even when his energy does not bring it down, and counts all of it for the rest', () => {
+    farm.energyLeft = 10
+    farm.energyOf.set(1, 4).set(2, 10).set(3, 1)
+    farm.shared.add(2)
+    wild(1)
+    expect(wild(2)).toBe(true)
+    expect(wild(3)).toBe(false)
+    expect(farm.numbers).toEqual(['1:1', '2:2'])
+  })
+
+  it('sends him to the first thing whatever comes of it, but not for a full Bolsa', () => {
+    farm.refusals.set(1, FARM_REFUSAL.toolTooWeak).set(2, FARM_REFUSAL.bagFull)
+    wild(1)
     expect(farm.log).toEqual(['clear 1'])
+    chores.clear()
+    wild(2)
+    expect(farm.log.at(-1)).toBe('no 2: bag-full')
+    expect(chores.isBusy).toBe(false)
   })
 
   it('says once that the Bolsa is full for all he passes over at once, and again when it stops him later', () => {
@@ -297,15 +323,26 @@ describe('FarmerChores', () => {
     expect(farm.log).toEqual(['clear 1', 'clear 3', 'no 4: no-energy'])
   })
 
-  it('passes over in silence what is gone, and what he cannot get to', () => {
+  it('passes over in silence what he cannot get to', () => {
     wild(1)
-    wild(2)
     wild(NO_WAY)
     wild(4)
-    farm.refusals.set(2, FARM_REFUSAL.nothingToCut)
     farm.felled()
     farm.frame()
     expect(farm.log).toEqual(['clear 1', `clear ${NO_WAY}`, 'clear 4'])
+  })
+
+  it('forgets at once what somebody else cleared: a rock that is gone, a tree that is a stump', () => {
+    const TREE = 3
+    farm.stages.set(TREE, 'tree')
+    for (const piece of [1, 2, TREE, 4]) wild(piece)
+    farm.stages.set(2, null).set(TREE, 'stump')
+    farm.frame()
+    expect(farm.numbers).toEqual(['1:1', '2:4'])
+    // He stays at what he is on, and the stump can be told again.
+    expect(farm.log).toEqual(['clear 1'])
+    expect(wild(TREE, ACTION.chop)).toBe(true)
+    expect(wild(2)).toBe(false)
   })
 
   it('takes one out: a waiting one is forgotten, the one he is on is left for the next', () => {

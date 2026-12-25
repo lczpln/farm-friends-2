@@ -1,4 +1,4 @@
-import { FARM_REFUSAL, type FarmRefusal, type UsePlace } from '@ff2/shared'
+import { FARM_REFUSAL, type FarmRefusal, type MineRefusal, type UsePlace } from '@ff2/shared'
 import { CHORE_PIN_FEEL } from '../constants/chores'
 import { WORK_STAND_TILES } from '../constants/interaction'
 import type { WildAction } from '../constants/wilds'
@@ -6,26 +6,34 @@ import type { GameFeedback } from '../state/GameFeedback'
 import type { WorkJob } from '../work/WorkQueue'
 import { ChoreList, type Chore, type ChoreNumber, type UseChore, type WildChore } from './ChoreList'
 
+/** Why a wild thing cannot be cleared. */
+export type ClearingRefusal = FarmRefusal | MineRefusal
+
 /** What clearing a wild thing would take now. */
 export interface ClearingQuote {
   /** Why it cannot be cleared, by the rules the server judges each blow with. */
-  refusal: FarmRefusal | null
-  /** The energy the blows it still needs cost (0 when there is nothing to clear). */
+  refusal: ClearingRefusal | null
+  /** The energy the blows it still needs cost. */
   energy: number
+  /** Everyone's blows add up on it, so he gives it what he has, even when that is not enough to bring it down. */
+  isShared?: boolean
 }
 
-/** Clears wild things one at a time (`farm/FarmClearing`). */
+/** Clears wild things one at a time (`farm/FarmClearing`, `mine/MineMining`, `forest/ForestWork`). */
 export interface ChoreClearing {
   /** Walking to a thing or swinging at it. */
   readonly isBusy: boolean
   /** At the thing, swinging. */
   readonly isSwinging: boolean
+  /** What a thing stands as now (a felled tree's stump is another thing); null when there is nothing to clear. */
+  stageOf(pieceId: number): string | null
   /** Sends him to clear it; false when he stays where he is. */
   order(pieceId: number, action: WildAction): boolean
   stop(): void
+  /** What a standing thing would take. */
   quote(pieceId: number): ClearingQuote
   /** Shows on the thing why it cannot be cleared. */
-  refuse(pieceId: number, refusal: FarmRefusal): void
+  refuse(pieceId: number, refusal: ClearingRefusal): void
 }
 
 /** Works the marked plots, those of one chore at a time (`work/WorkQueue`). */
@@ -39,6 +47,17 @@ export interface ChorePlots {
   has(chore: number): boolean
   drop(chore: number): void
   clear(): void
+}
+
+/** Where there is no ground to work (the mine). */
+export const NO_PLOTS: ChorePlots = {
+  isWorking: false,
+  turn: undefined,
+  takes: () => false,
+  add: () => false,
+  has: () => false,
+  drop: () => {},
+  clear: () => {},
 }
 
 /** The numbers over the things that wait (`ChorePins`). */
@@ -76,7 +95,7 @@ export interface FarmerChoresParts {
 export class FarmerChores {
   private readonly list = new ChoreList()
   /** What was said since the last frame: a full Bolsa is told once for all he passes over then, not once for each. */
-  private readonly told = new Set<FarmRefusal>()
+  private readonly told = new Set<ClearingRefusal>()
 
   constructor(private readonly parts: FarmerChoresParts) {
     const { feedback } = parts
@@ -111,14 +130,16 @@ export class FarmerChores {
    * rules refuse, or what is left of his energy cannot pay to the end, never gets a number: it says why at once.
    */
   addWild(pieceId: number, action: WildAction): boolean {
-    if (this.onPiece(pieceId)) return false
+    const { clearing } = this.parts
+    const stage = clearing.stageOf(pieceId)
+    if (stage === null || this.onPiece(pieceId)) return false
     if (!this.hasRoom(pieceId)) return false
     const refusal = this.isBusy ? this.refusalOf(pieceId) : null
     if (refusal) {
-      this.parts.clearing.refuse(pieceId, refusal)
+      clearing.refuse(pieceId, refusal)
       return false
     }
-    return this.add({ kind: 'wild', pieceId, action })
+    return this.add({ kind: 'wild', pieceId, action, stage })
   }
 
   /** A plot marked for work: one more of the plots he was told last, or a chore of its own when something came after. */
@@ -142,7 +163,7 @@ export class FarmerChores {
   canPay(energy: number): boolean {
     const { clearing, markedEnergy } = this.parts
     const wild = this.list.all.reduce(
-      (sum, { work }) => sum + (work.kind === 'wild' ? clearing.quote(work.pieceId).energy : 0),
+      (sum, { work }) => sum + (work.kind === 'wild' && this.stands(work) ? clearing.quote(work.pieceId).energy : 0),
       0,
     )
     return wild + markedEnergy() + energy <= this.parts.energy()
@@ -185,7 +206,7 @@ export class FarmerChores {
       chore.reached = true
       this.showNumbers()
     }
-    if (chore && this.isOver(chore)) this.goOn()
+    if ((chore && this.isOver(chore)) || this.gone.length > 0) this.goOn()
     this.told.clear()
   }
 
@@ -201,13 +222,14 @@ export class FarmerChores {
     return !this.list.isFull
   }
 
-  private refusalOf(pieceId: number): FarmRefusal | null {
-    const { refusal, energy } = this.parts.clearing.quote(pieceId)
-    return refusal ?? (this.canPay(energy) ? null : FARM_REFUSAL.noEnergy)
+  private refusalOf(pieceId: number): ClearingRefusal | null {
+    const { refusal, energy, isShared } = this.parts.clearing.quote(pieceId)
+    return refusal ?? (isShared || this.canPay(energy) ? null : FARM_REFUSAL.noEnergy)
   }
 
   /** Sets off to the first thing that is not over yet, passing over what cannot be done any more. */
   private goOn(): void {
+    for (const chore of this.gone) this.list.remove(chore)
     for (let chore = this.list.current; chore; chore = this.list.current) {
       if (!chore.started) this.begin(chore)
       if (!this.isOver(chore)) break
@@ -230,18 +252,21 @@ export class FarmerChores {
       walkBeside(work.place, work.use, chore.atOnce)
       return
     }
-    const refusal = chore.atOnce ? null : clearing.quote(work.pieceId).refusal
-    if (!refusal) clearing.order(work.pieceId, work.action)
-    else if (this.isWorthSaying(refusal)) clearing.refuse(work.pieceId, refusal)
+    const { refusal } = clearing.quote(work.pieceId)
+    // To the first thing he goes whatever comes of it, but never for a full Bolsa: he would walk for nothing (#410).
+    if (!refusal || (chore.atOnce && refusal !== FARM_REFUSAL.bagFull)) clearing.order(work.pieceId, work.action)
+    // A full Bolsa was only just said by the thing passed over before this one, or by the work that stopped for it.
+    else if (!this.told.has(refusal)) clearing.refuse(work.pieceId, refusal)
   }
 
-  /**
-   * A thing that is gone when its turn comes is passed over with no fuss. A full Bolsa or no energy is said, unless it
-   * was only just: by the thing passed over before it, or by the work that stopped for it.
-   */
-  private isWorthSaying(refusal: FarmRefusal): boolean {
-    if (refusal === FARM_REFUSAL.notWild || refusal === FARM_REFUSAL.nothingToCut) return false
-    return !this.told.has(refusal)
+  /** What waits and is not there any more: somebody else on the map cleared it, or a new day in the mine moved it. */
+  private get gone(): Chore[] {
+    return this.list.all.filter(({ work, started }) => !started && work.kind === 'wild' && !this.stands(work))
+  }
+
+  /** Whether a thing still is what he was told to clear (a tree somebody felled is a stump). */
+  private stands({ pieceId, stage }: WildChore): boolean {
+    return this.parts.clearing.stageOf(pieceId) === stage
   }
 
   /** At his work, or so near that the number would hide his face as he gets there. */

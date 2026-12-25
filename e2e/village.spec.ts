@@ -1,4 +1,12 @@
-import { FARM_ROOM_JOIN_PATH, gateDoorOf, TREE_SEED, villageStretchBiome } from '@ff2/shared'
+import {
+  FARM_ROOM_JOIN_PATH,
+  gateDoorOf,
+  MINE_OPEN_LEVEL,
+  pickaxeForOre,
+  TREE_SEED,
+  villageStretchBiome,
+  type MineOre,
+} from '@ff2/shared'
 import { expect, type Page } from '@playwright/test'
 import {
   BY_THE_MAILBOX,
@@ -140,7 +148,41 @@ const MINE_EXIT = { near: [12.5, 24.5], door: [12.5, 26.5] } as const
 /** The mine mouth at the end of the serra lane (maps/vila.tmj door "para-mina") and the spawn "da-mina" before it. */
 const MINE_MOUTH = { near: [23.5, 11.6], door: [23.5, 10.5] } as const
 
-test('online: the mine letter opens the mouth; across the ledge to the village and back in through the mouth (#184)', async ({
+/**
+ * Taps each thing on the map and chooses the action in its bubbles, as fast as a finger goes: the farmer is still at the
+ * first when the last is told, and the view stays where it was.
+ */
+async function chooseOnEach(page: Page, things: readonly (readonly [number, number])[], action: string): Promise<void> {
+  const points = []
+  for (const thing of things)
+    points.push(await stillOnPage(page, () => page.evaluate(([u, v]) => window.__ff2world!.tileToPage(u, v), thing)))
+  for (const point of points) {
+    await page.mouse.click(point.x, point.y)
+    await page.waitForFunction((key) => window.__ff2world!.bubbleActions().includes(key), action)
+    const bubble = await page.evaluate((key) => {
+      const world = window.__ff2world!
+      return world.bubblesOnPage()[world.bubbleActions().indexOf(key)]!
+    }, action)
+    await page.mouse.click(bubble.x, bubble.y)
+  }
+}
+
+/** The farmer is done with everything he was told. */
+const choresDone = (page: Page) => page.waitForFunction(() => window.__ff2world!.chores().length === 0)
+
+/** Of the day's rocks an iron pickaxe breaks, the two nearest each other: both in view from beside one of them. */
+async function twoRocks(page: Page) {
+  const rocks = (await page.evaluate(() => window.__ff2world!.mineRocks())).filter(
+    ({ ore }) => pickaxeForOre(ore as MineOre).tier === 0,
+  )
+  const pairs = rocks.flatMap((a, i) =>
+    rocks.slice(i + 1).map((b) => ({ a, b, apart: Math.hypot(a.u - b.u, a.v - b.v) })),
+  )
+  const { a, b } = pairs.reduce((nearest, pair) => (pair.apart < nearest.apart ? pair : nearest))
+  return [a, b] as const
+}
+
+test('online: the mine letter opens the mouth; two rocks told in a row are broken; to the village and back in through the mouth (#184)', async ({
   newFarmer,
 }) => {
   test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
@@ -149,10 +191,23 @@ test('online: the mine letter opens the mouth; across the ledge to the village a
   // Dona Cida's letter about the mine waits in the mailbox; reading it opens the mouth.
   const farmErrors = await openGame(page, `${startingAt(BY_THE_MAILBOX[0], BY_THE_MAILBOX[1])}&carta=mina`)
   await readWaitingLetter(page)
-  // Down on floor 1 (dev builds start there), then across the ledge: the village opens before the mouth.
-  await page.goto(`/?debug&mina=1&${E2E_HOUR}`)
+  // Down on floor 1 (dev builds start there, at the Nível that may mine), then across the ledge: the village opens
+  // before the mouth.
+  await page.goto(`/?debug&mina=1&nivel=${MINE_OPEN_LEVEL}&${E2E_HOUR}`)
   await sceneIs(page, 'mine')
   await expectArrival(page, 'A Lavra · Andar 1', 'mine')
+  // Sent to a rock some steps away, he is told of the one beside him too: neither order calls the other off.
+  const [beside, away] = await twoRocks(page)
+  await walkTo(page, beside.u, beside.v)
+  await chooseOnEach(
+    page,
+    [away, beside].map(({ u, v }) => [u, v] as const),
+    'mine',
+  )
+  await choresDone(page)
+  const standing = (await page.evaluate(() => window.__ff2world!.mineRocks())).map(({ id }) => id)
+  expect(standing).not.toContain(away.id)
+  expect(standing).not.toContain(beside.id)
   await goThroughGate(page, MINE_EXIT.near, MINE_EXIT.door)
   await sceneIs(page, 'village')
   const up = await page.evaluate(() => window.__ff2world!.position())
@@ -172,21 +227,11 @@ test('online: the mine letter opens the mouth; across the ledge to the village a
   expect(farmErrors).toEqual([])
 })
 
-/** On maps/morro.tmj: a young tree beside the path past the bridge, and the forest sign before it (#321). */
+/** On maps/morro.tmj: two young trees beside the path past the bridge, and the forest sign before it (#321). */
 const FOREST_TREE = [11.5, 17.5] as const
+const NEXT_FOREST_TREE = [9.5, 17.5] as const
 /** The board, not the foot: a tap between the sign's legs is a tap on the grass. */
 const FOREST_SIGN_BOARD = [2.4, 17.3] as const
-
-/** Taps a thing on the Morro and chooses one of its bubbles. */
-async function tapForestThing(page: Page, at: readonly number[], action: string): Promise<void> {
-  await readyAfterWalk(page)
-  const point = await page.evaluate(([u, v]) => window.__ff2world!.tileToPage(u!, v!), [at[0]!, at[1]!])
-  await page.mouse.click(point.x, point.y)
-  await page.waitForFunction((key) => window.__ff2world!.bubbleActions().includes(key), action)
-  const index = (await page.evaluate(() => window.__ff2world!.bubbleActions())).indexOf(action)
-  const bubble = await page.evaluate((i) => window.__ff2world!.bubblesOnPage()[i]!, index)
-  await page.mouse.click(bubble.x, bubble.y)
-}
 
 /** Takes the tree seed out of the Bolsa into the hand on the Morro. */
 async function takeTreeSeed(page: Page): Promise<void> {
@@ -221,29 +266,31 @@ test('online: the eastern road reaches the hill before its bridge and returns to
   await page.waitForFunction(() => (window.__ff2world!.weather()?.drops ?? 0) > 0)
   expect((await page.evaluate(() => window.__ff2world!.position())).u).toBeCloseTo(1.5)
   expect((await walkTo(page, 11.5, 19.5)).u).toBeGreaterThan(10)
-  // The forest sign (#321): fell a young tree beside the path, then read the sign's Cortaram tab on the way out.
-  await tapForestThing(page, FOREST_TREE, 'chop')
-  await page.waitForFunction(() => !window.__ff2world!.forestWorking())
-  // Its stump pulled, the place takes a seed from the Bolsa, as on the farm, and then no other fits there.
-  await tapForestThing(page, FOREST_TREE, 'chop')
-  const hasRoom = (room: boolean) =>
+  // The forest sign (#321): fell two young trees beside the path, the second told while he is at the first, then read the
+  // sign's Cortaram tab on the way out.
+  const trees = [FOREST_TREE, NEXT_FOREST_TREE]
+  await chooseOnEach(page, trees, 'chop')
+  await choresDone(page)
+  // Their stumps pulled, a place takes a seed from the Bolsa, as on the farm, and then no other fits there.
+  await chooseOnEach(page, trees, 'chop')
+  const hasRoom = ([u, v]: readonly number[], room: boolean) =>
     page.waitForFunction(
       ([u, v, wanted]) => window.__ff2world!.forestFreeCells().some((cell) => cell.u === u && cell.v === v) === wanted,
-      [Math.floor(FOREST_TREE[0]), Math.floor(FOREST_TREE[1]), room] as const,
+      [Math.floor(u!), Math.floor(v!), room] as const,
     )
-  await hasRoom(true)
-  await page.waitForFunction(() => !window.__ff2world!.forestWorking())
+  for (const tree of trees) await hasRoom(tree, true)
+  await choresDone(page)
   await takeTreeSeed(page)
   const spot = await stillOnPage(page, () =>
     page.evaluate(([u, v]) => window.__ff2world!.tileToPage(u!, v!), [...FOREST_TREE]),
   )
   await page.mouse.click(spot.x, spot.y)
-  await hasRoom(false)
+  await hasRoom(FOREST_TREE, false)
   const done = await stillOnPage(page, () => page.evaluate(() => window.__ff2world!.seedDoneButtonOnPage()!))
   await page.mouse.click(done.x, done.y)
   await page.waitForFunction(() => !window.__ff2world!.forestSeedInHand())
   await walkTo(page, 4.5, 19.5)
-  await tapForestThing(page, FOREST_SIGN_BOARD, 'forest-ranking')
+  await chooseOnEach(page, [FOREST_SIGN_BOARD], 'forest-ranking')
   const opened = await page.waitForFunction(() => window.__ff2world!.forestRanking())
   const planters = (await opened.jsonValue())!
   expect(planters.tab).toBe(0)

@@ -88,6 +88,12 @@ export class WildWork {
     return true
   }
 
+  /** The piece is down on the room's word: a swing whose blow just landed still plays to its end. */
+  pieceDown(): void {
+    if (this.state === 'swinging' && this.landed) this.job = undefined
+    else this.clear()
+  }
+
   clear(): void {
     if (this.state === 'swinging') this.player.endWork()
     if (this.state === 'walking') this.player.stopPath()

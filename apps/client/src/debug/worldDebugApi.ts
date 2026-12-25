@@ -1,6 +1,7 @@
 import { tileToWorld, vec2 } from '@ff2/shared'
 import type { BagPanel } from '../ui/BagPanel'
 import type Phaser from 'phaser'
+import type { SceneChores } from '../chores/SceneChores'
 import { dollsDressing } from '../entities/Paperdoll'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
@@ -31,6 +32,10 @@ export interface WorldDebugApi {
   bubbleActions(): string[]
   /** What each open bubble says it does where a number stands for it (a cart floor, #649). */
   bubbleLabels(): (string | undefined)[]
+  /** What the farmer was told to do, in order (the first is the one he is on): a map piece's id, or `plots`. */
+  chores(): (number | 'plots')[]
+  /** The numbers over what waits its turn, and where to tap each on the page. */
+  choreNumbersOnPage(): (ScreenPoint & { number: number })[]
   /** The names of the other players drawn on this map. */
   otherPlayers(): string[]
   /** The village's people drawn now (name and where they stand, tiles); none off the village. */
@@ -93,8 +98,6 @@ export interface WorldDebugApi {
   /** The forest sign's sheet once open and still: its tab and names (Morro, #321); null when closed. */
   forestRanking(): { tab: number; names: string[] } | null
   forestRankingTabOnPage(index: number): ScreenPoint | null
-  /** Whether the farmer is still walking to or swinging at a tree (Morro). */
-  forestWorking(): boolean
   /** The Morro's cells a tree seed can go in now. */
   forestFreeCells(): { u: number; v: number }[]
   /** Whether a tree seed is in the hand on the Morro. */
@@ -114,6 +117,8 @@ export interface WorldDebugSource {
   player: Player
   bubbles: ActionBubbles
   walkTo: (u: number, v: number) => boolean
+  /** What the farmer was told to do (where there are things to clear). */
+  queue?: () => SceneChores | undefined
   otherPlayers?: () => string[]
   npcs?: () => { name: string; u: number; v: number }[]
   lighting?: () => LightingState
@@ -155,7 +160,6 @@ export interface WorldDebugSource {
   /** The forest sign's open, settled sheet: its tab and the names in it (Morro, #321). */
   forestRanking?: () => { tab: number; names: string[] } | undefined
   forestRankingTab?: (index: number) => ScreenPoint | null
-  forestWorking?: () => boolean
   forestFreeCells?: () => { u: number; v: number }[]
   forestSeedInHand?: () => boolean
   seedDoneButton?: () => ScreenPoint | undefined
@@ -212,6 +216,10 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     bubblesOnPage: () => bubbles.bubbleCentres().map((centre) => worldToPage(game, scene, centre.x, centre.y)),
     bubbleActions: () => bubbles.shownOptions().map((option) => option.action),
     bubbleLabels: () => bubbles.shownOptions().map((option) => option.label),
+    chores: () =>
+      (source.queue?.()?.chores.all ?? []).map(({ work }) => (work.kind === 'plots' ? work.kind : work.pieceId)),
+    choreNumbersOnPage: () =>
+      (source.queue?.()?.pins.views ?? []).map(({ number, x, y }) => ({ number, ...worldToPage(game, scene, x, y) })),
     otherPlayers: () => source.otherPlayers?.() ?? [],
     npcs: () => source.npcs?.() ?? [],
     lighting: () => source.lighting?.(),
@@ -221,7 +229,6 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     resetTexturePeak: () => peak.reset(),
     dollsDressing: () => dollsDressing(game),
     forestRanking: () => source.forestRanking?.() ?? null,
-    forestWorking: () => source.forestWorking?.() ?? false,
     forestFreeCells: () => source.forestFreeCells?.() ?? [],
     forestSeedInHand: () => source.forestSeedInHand?.() ?? false,
     seedDoneButtonOnPage: () => {
