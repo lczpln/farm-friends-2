@@ -207,10 +207,13 @@ export const JAR_TEXT = {
   told: { name: 'Colher dá XP em dobro', line: 'até acabar o verde do anel' },
   bonus: { name: 'Só a colheita dá XP em dobro', left: (xp: string) => `Restam ${xp} XP de bônus` },
   empty: {
-    day: { name: 'Cada hora fora do jogo ou\nna cama traz uma borboleta', line: 'Elas dobram o XP da colheita' },
-    night: { name: 'Cada hora fora do jogo ou\nna cama traz um vaga-lume', line: 'Eles dobram o XP da colheita' },
+    day: { name: 'Uma borboleta por hora\ndormindo ou fora do jogo', line: 'Elas dobram o XP da colheita' },
+    night: { name: 'Um vaga-lume por hora\ndormindo ou fora do jogo', line: 'Eles dobram o XP da colheita' },
   },
 } as const
+
+/** A tap's paper is nearly as wide as a phone: it keeps this far inside the screen's edge (critic). */
+export const JAR_NOTE = { screenMargin: 14 } as const
 
 /** The first jar's paper hangs from the medal once the last one landed, for as long as it takes to read. */
 export const JAR_TOLD = { afterMs: 220, holdMs: 4200, below: 24 } as const

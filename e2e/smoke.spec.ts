@@ -29,9 +29,12 @@ const bubbleActions = (page: Page) => page.evaluate(() => window.__ff2!.bubbleOp
 test('the same farm opens the private bedroom and returns through its sill', async ({ page }) => {
   const errors = await openGame(page, startingAt(12, 16))
   // The porch jar stands before the door: a tap on its flowers is its own (#206).
+  await cameraSettled(page)
   const jar = (await api(page, () => window.__ff2!.porchJar()))!.onPage
-  await page.mouse.click(jar.x, jar.y)
-  const note = await page.waitForFunction(() => window.__ff2!.porchJar()!.note)
+  const [note] = await Promise.all([
+    page.waitForFunction(() => window.__ff2!.porchJar()!.note),
+    page.mouse.click(jar.x, jar.y),
+  ])
   expect([JAR_TEXT.empty.day.name, JAR_TEXT.empty.night.name]).toContain(await note.jsonValue())
   for (const [u, v, area, x, y] of [
     [9.9, 11.2, 'casa-quarto', 2.5, 5.5],

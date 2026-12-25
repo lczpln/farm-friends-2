@@ -2,7 +2,7 @@ import { FARM_COMMAND, jarCreatures, jarXp } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
-import { JAR_LANDING, JAR_LAYER, JAR_SOUND, JAR_TEXT, JAR_TOLD, PORCH_JAR } from '../constants/porchJar'
+import { JAR_LANDING, JAR_LAYER, JAR_NOTE, JAR_SOUND, JAR_TEXT, JAR_TOLD, PORCH_JAR } from '../constants/porchJar'
 import type { Player } from '../entities/Player'
 import type { FarmSession } from '../farm/FarmSession'
 import type { ScreenSpace } from '../farm/ScreenSpace'
@@ -73,7 +73,7 @@ export class PorchJar {
     if (!owner) return
     this.stand.glass.setInteractive()
     const hudBottom = () => owner.hud.bottom
-    this.note = new TagNote(scene, hudBottom)
+    this.note = new TagNote(scene, hudBottom, JAR_NOTE)
     this.told = new TagNote(scene, hudBottom, { layer: JAR_LAYER.told, holdMs: JAR_TOLD.holdMs, staysOnTap: true })
   }
 
