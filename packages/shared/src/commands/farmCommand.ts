@@ -233,6 +233,7 @@ export interface ReadLetterCommand {
   id: string
 }
 
+/** Time passes on the farm. It runs with nobody home too, so it never says that the player is here (#206). */
 export interface TickCommand {
   type: typeof FARM_COMMAND.tick
   /** Where the farmers on the farm stand (tiles): nothing grows on them (#147). */

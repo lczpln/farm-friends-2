@@ -18,8 +18,6 @@ import {
 } from './game'
 import { signUp } from './online'
 
-const CATCH_SHOWN_TIMEOUT_MS = 3_000
-
 /** How far the held clock goes back at each reading: ClockSync drops a reply that came before its question. */
 const HELD_CLOCK_STEP_MS = 0.001
 
@@ -47,9 +45,10 @@ test('casts into the stream, hooks on the bite and plays the rhythm fight to its
   const cast = await readIntroduction(page, ({ x, y }) => page.mouse.click(x, y))
   await cast()
 
+  const escapes = [...Object.values(FISHING_TEXT.escaped), ...FISH.map((f) => FISHING_TEXT.gotAway(f.article, f.name))]
   // React on the frame with the bite/ring, without a Playwright round trip or a wall-clock sleep per beat.
   // Phaser handles the same Space key events as in play. The server still replays every tap.
-  await page.evaluate(async () => {
+  const outcome = await page.evaluate(async (escapes) => {
     const nextFrame = () => new Promise(requestAnimationFrame)
     const pressSpace = () => {
       for (const type of ['keydown', 'keyup']) {
@@ -81,31 +80,30 @@ test('casts into the stream, hooks on the bite and plays the rhythm fight to its
       }
       await nextFrame()
     }
-  })
-  await page.waitForFunction(() => window.__ff2!.fishing().state === 'idle')
-  // A landed fish pops up over the farmer with its name and size for a moment before flying to the bag; an escape
-  // shows its notice. Both are read in one wait, as they show, since either fades within seconds.
-  const escapes = [...Object.values(FISHING_TEXT.escaped), ...FISH.map((f) => FISHING_TEXT.gotAway(f.article, f.name))]
-  const outcome = await page
-    .waitForFunction(
-      (escaped) => {
-        const { catchText, escapeText, stars } = window.__ff2!.fishing()
-        const notice = escapeText ?? window.__ff2!.noticeText()
-        if (catchText) return { catchText, escape: null, stars }
-        return notice && escaped.includes(notice) ? { catchText: null, escape: notice, stars } : null
-      },
-      escapes,
-      { timeout: CATCH_SHOWN_TIMEOUT_MS },
-    )
-    .then((handle) => handle.jsonValue())
-  if (!outcome) throw new Error('the fight ended with neither a catch nor an escape notice')
+    // How it ended fades within seconds, so it is read on the frames too: a runner that stalls between two round
+    // trips would miss it. An escape shows its notice. A landed fish pops up over the farmer with its name and size,
+    // then flies into the bag, and its "+N XP" rises.
+    const shown = () => {
+      const { catchText, escapeText, stars } = fishing()
+      const notice = escapeText ?? window.__ff2!.noticeText()
+      return { catchText, escape: !catchText && notice && escapes.includes(notice) ? notice : null, stars }
+    }
+    let end = shown()
+    while (!end.catchText && !end.escape) {
+      await nextFrame()
+      end = shown()
+    }
+    const xpText = () => window.__ff2!.floatingTexts().find((text) => text.endsWith(' XP')) ?? null
+    while (end.catchText && !xpText()) await nextFrame()
+    return { ...end, xpText: xpText() }
+  }, escapes)
   const caught = FISH.find((fish) => outcome.catchText?.startsWith(`${fish.name},`))
   if (outcome.catchText) {
     if (!caught) throw new Error(`Unknown catch: ${outcome.catchText}`)
     expect(outcome.catchText).toMatch(/, \d+ cm$/)
     // A fresh album always earns the first-catch bonus, plus the species' difficulty bonus.
     const xp = Math.floor(sideWorkXp(before.level, CAST_ENERGY) + catchXp(before.level, caught.difficulty, true))
-    await page.waitForFunction((text) => window.__ff2!.floatingTexts().includes(text), XP_LABEL.text(xp))
+    expect(outcome.xpText).toBe(XP_LABEL.text(xp))
   }
   await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
 
