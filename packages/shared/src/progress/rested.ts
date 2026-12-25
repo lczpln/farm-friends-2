@@ -31,13 +31,8 @@ export function seePlayer(progress: LevelProgress, now: EpochMs): void {
   progress.seenAt = Math.max(now, progress.seenAt ?? now)
 }
 
-/** Marks the player as here now without counting any gap: they hold a seat in some room (farm, village, mine, a friend's). */
+/** Marks the player as still here, or just leaving, without counting any gap: time away starts from here (#142). */
 export function touchPlayer(progress: LevelProgress, now: EpochMs): void {
-  progress.seenAt = Math.max(now, progress.seenAt ?? now)
-}
-
-/** Records when the player's last seat in any room closed, so away time (truly offline) starts from departure (#142). */
-export function markPlayerLeft(progress: LevelProgress, now: EpochMs): void {
   progress.seenAt = Math.max(now, progress.seenAt ?? now)
 }
 

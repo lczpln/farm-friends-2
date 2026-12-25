@@ -3398,9 +3398,17 @@ describe('village rooms', () => {
       expect(docShort.doc.progress).toMatchObject({ restedXp: 0, jar: { hours: 0 } })
       await second.leave()
 
-      // Rejoin after 5 hours away: 5 in the jar, 20 % of the level span as rested XP once it opens.
+      // Rejoin after 5 hours away: 5 in the jar, 20 % of the level span as rested XP once it opens. The farm feels the
+      // weather of those hours before its owner sits down: settling it is not seeing them.
+      const doc = store.getPlayer(lu.id)!
+      const fromHour = epochHourOf(Date.now() + clockShiftMs)
+      doc.soilHour = fromHour
+      const weather = vi.spyOn(SoilFeed.prototype, 'weather')
+      weather.mockReturnValueOnce({ fromHour, hours: Array(5).fill({ rain: false, dew: false, stretch: 0 }) })
       clockShiftMs += 5 * HOUR_MS
       const third = await joinRoom(lu.cookie)
+      weather.mockRestore()
+      expect(doc.soilHour).toBe(fromHour + 5)
       const { progress } = (await inbox<DocMessage>(third, FARM_MSG.doc).next()).doc
       expect(progress.restedXp).toBe(0)
       expect(jarCreatures(progress.jar)).toBe(5)
