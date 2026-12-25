@@ -322,6 +322,11 @@ export class OrderTicket {
     return this.alive ? this.onScreen(this.stub.seedAt) : undefined
   }
 
+  /** Entregar stays held down until the server answers. */
+  holdDeliver(held: boolean): void {
+    if (this.alive) this.plank.setHeld(held)
+  }
+
   /** The Entregar plank while it can be pressed. */
   get deliverCentre(): ScreenPoint | undefined {
     return this.plank.visible ? this.onScreen(this.plank.centre()) : undefined

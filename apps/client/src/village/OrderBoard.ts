@@ -59,6 +59,8 @@ export class OrderBoard {
   /** What a read under way is for: opening the board, or the new day's orders on an open one. */
   private asking: 'open' | 'renew' | undefined
   private sending = false
+  /** The ticket whose Entregar waits for the server. */
+  private waiting?: OrderTicket
   private clock: Phaser.Time.TimerEvent | undefined
 
   constructor(private readonly parts: OrderBoardParts) {
@@ -139,13 +141,20 @@ export class OrderBoard {
     }
     audio.play(SOUND.tap)
     this.sending = sendIfOpen(room, VILLAGE_MSG.deliverOrder, { index } satisfies DeliverOrderRequest)
+    if (!this.sending) return
+    this.waiting = this.paper.ticket(index)
+    this.waiting?.holdDeliver(true)
   }
 
   private onOrders(reply: OrdersReply): void {
     const { store, audio, hud } = this.parts
     const read = reply.delivered || reply.refusal ? undefined : this.asking
     if (read) this.asking = undefined
-    else this.sending = false
+    else {
+      this.sending = false
+      this.waiting?.holdDeliver(false)
+      this.waiting = undefined
+    }
     const { delivered } = reply
     const order = delivered && reply.doc.orders.list[delivered.index]
     const beats =
