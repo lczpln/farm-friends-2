@@ -381,7 +381,7 @@ export class BagPanel {
     if (!this.plank) return
     this.setPlank({ stage: 'done' })
     this.plankTimer = this.scene.time.delayedCall(
-      replaced ? TRADE_FEEL.nextStackMs : Math.max(TRADE_FEEL.doneMs, doubleTapLeft),
+      Math.max(replaced ? TRADE_FEEL.nextStackMs : TRADE_FEEL.doneMs, doubleTapLeft),
       () => this.setPlank(undefined),
     )
   }

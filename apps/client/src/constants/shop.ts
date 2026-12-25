@@ -83,7 +83,7 @@ export const TRADE_FEEL = {
   /** ...until a second press can no longer be a double tap (from the first press)... */
   doubleTapMs: 320,
   /** ...and, when another stack came into the sold one's place, until the player has seen it (critic). */
-  nextStackMs: 350,
+  nextStackMs: 250,
   /** The other stacks wait for the sold one to shrink away, then move up. */
   closeUp: { delayMs: 90, ms: 120 },
   /** Trades this close together add up in one amount. */

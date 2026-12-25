@@ -266,6 +266,7 @@ describe('a trade on the action plank', () => {
   it('sells the next stack only once the player has had time to see it', () => {
     const { pass, tap, act, sent, answer } = openSale(['alface', 2], ['milho', 3])
     tap(act)
+    pass(TRADE_FEEL.doubleTapMs)
     answer()
     pass(TRADE_FEEL.nextStackMs - 1)
     tap(act)
