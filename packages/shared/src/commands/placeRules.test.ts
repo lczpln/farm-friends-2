@@ -85,6 +85,7 @@ describe('where a command may happen', () => {
     expect(checkPlace(map, { x: 2.5, y: 3 }, store)).toBeNull()
     expect(checkPlace(map, { x: 9, y: 2 }, store)).toBe(PLACE_REFUSAL.tooFar)
     expect(checkPlace(map, { x: 9, y: 2 }, { type: FARM_COMMAND.guardarIguais })).toBe(PLACE_REFUSAL.tooFar)
+    expect(checkPlace(map, { x: 9, y: 2 }, { type: FARM_COMMAND.aumentarBau })).toBe(PLACE_REFUSAL.tooFar)
   })
 
   it('works a field cell from beside it', () => {

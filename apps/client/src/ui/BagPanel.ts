@@ -71,7 +71,15 @@ export interface BagView {
   featured?: boolean
   heading?: string
   families?: readonly string[]
-  quick?: { label: string; run: () => void }
+  /**
+   * A small key at the header's right for the whole view ("Guardar iguais", #409): its icon, how many stacks it would
+   * move (a pip; greyed at none) and what it does. The heading then stands at the left.
+   */
+  quick?: { iconId: string; count: () => number; run: () => void }
+  /** How many slots the list has, the empty ones included (the Baú, #409): they make the pages. */
+  slots?(): number
+  /** The line for a page whose slots are all empty (default: `emptyTitle`). */
+  emptyPage?: string
   actionOf?(entry: BagEntry): BagAction | undefined
   descriptionOf?(entry: BagEntry): string | undefined
   /**
@@ -168,7 +176,7 @@ export class BagPanel {
     const view = this.views[this.viewIndex]
     if (!view?.shop) return { cell: BAG.cell, x: 0, y: 0 }
     if (view.featured) return { cell: 116, x: 88, y: 85 }
-    if (view.minRows === 4) return view.quick ? { cell: 48, x: 26, y: 48 } : { cell: 58, x: 1, y: 2 }
+    if (view.minRows === 4) return view.quick || this.pages > 1 ? { cell: 48, x: 26, y: 48 } : { cell: 58, x: 1, y: 2 }
     return { cell: 58, x: 1, y: 56 }
   }
   private entries: readonly BagEntry[] = []
@@ -345,7 +353,41 @@ export class BagPanel {
     // A finger already on something else: the sheet moves on at once and that tap counts.
     if (this.input.pressing && this.input.pressing !== 'act') return () => {}
     this.input.cancel()
-    const ticket = { ...cell }
+    return this.hold({ ...cell })
+  }
+
+  /** Where a tab's icon stands on the screen: what goes to the other side flies there. */
+  tabIconCentre(index: number): BagPoint | null {
+    return this.sheet.isSettled ? this.sheet.tabIconCentre(index) : null
+  }
+
+  /** Something landed in another tab: its icon hops. */
+  hopTab(index: number): void {
+    this.sheet.hopTab(index)
+  }
+
+  /** The small key had nothing to do. */
+  shakeQuick(): void {
+    this.controls.shakeQuick()
+  }
+
+  /** Shows these cells of the held sheet empty: their stacks are flying out. */
+  emptyCells(cells: readonly number[]): void {
+    for (const index of cells) {
+      const cell = this.cells[index]
+      if (!cell) continue
+      this.setCellShown(cell, false)
+      cell.slot.setVisible(true)
+      if (index === this.selected) this.selectionRim.setVisible(false)
+    }
+  }
+
+  /** Keeps the sheet as it is drawn until the call returned lets go (or the player touches it). */
+  holdSheet(): () => void {
+    return this.hold({ x: 0, y: 0 })
+  }
+
+  private hold(ticket: BagPoint): () => void {
     this.exchange = ticket
     return () => {
       if (this.exchange !== ticket) return
@@ -493,12 +535,14 @@ export class BagPanel {
     const selectedBefore = this.selected >= 0 ? this.entries[this.selected] : undefined
     const { columns } = BAG
     const shopRows = view.minRows ?? 3
+    let pageSlots: number | undefined
     if (view.shop) {
       const pages = shopPages(view, shopRows * columns)
       this.pages = pages.length
       this.page = Math.min(this.page, pages.length - 1)
       const current = pages[this.page]!
       this.entries = current.entries
+      pageSlots = current.slots
       this.controls.setHeader(view, current.heading, this.page, this.pages)
       if (this.selected < 0) this.selected = 0
     } else {
@@ -513,7 +557,7 @@ export class BagPanel {
       ? shopRows
       : Math.min(this.maxRows(), Math.max(fewest, Math.ceil(this.entries.length / columns)))
     // An empty view shows no grid, only its faded icon and one line.
-    this.slots = empty ? 0 : view.featured ? 1 : rows * columns
+    this.slots = empty ? 0 : view.featured ? 1 : (pageSlots ?? rows * columns)
     this.shown = Math.min(this.entries.length, this.slots)
     this.selected = Math.min(this.selected, this.shown - 1)
     while (this.cells.length < this.slots) this.cells.push(this.makeCell())
@@ -715,7 +759,8 @@ export class BagPanel {
       this.selectionRim.setVisible(false)
       if (view?.shop) {
         this.shopDeal = undefined
-        this.controls.setReceipt({ view, name: view.emptyTitle, qty: 1 })
+        const name = (this.pages > 1 ? view.emptyPage : undefined) ?? view.emptyTitle
+        this.controls.setReceipt({ view, name, qty: 1 })
         this.sheet.setFooter(undefined)
         return
       }

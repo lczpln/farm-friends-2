@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { ENERGY_COST } from '@ff2/shared'
+import { CHEST_STEPS, ENERGY_COST } from '@ff2/shared'
 import { TOUR_LINES } from '../apps/client/src/constants/tour'
 import { CONTINUE_MARK } from '../apps/client/src/constants/ui'
 import {
@@ -163,9 +163,19 @@ test('a letter in the mailbox: the flag and balloon show it, Ler opens it, readi
   await page.waitForFunction(() => window.__ff2!.bubbleOptions().some((o) => o.action === 'letters'))
 })
 
-test('the Baú beside the house keeps a stack from the Bolsa and gives it back (#410)', async ({ page }) => {
-  await openGame(page, startingAt(12.5, 16.5))
+test('the Baú beside the house grows with its next step, keeps a stack from the Bolsa and gives it back (#410, #409)', async ({
+  page,
+}) => {
+  const step = CHEST_STEPS[0]!
+  await openGame(page, `${startingAt(12.5, 16.5)}&nivel=${step.level}&reis=${step.price}`)
   // A point on the chest's sprite, right of the door step, a little above its foot.
+  await tapTile(page, 13.2, 14.4)
+  // The second bubble pays the step at once: the slots are the server's before the show ends.
+  const grow = await bubbleOf(page, 'grow-chest')
+  await page.mouse.click(grow.x, grow.y)
+  await page.waitForFunction((slots) => window.__ff2!.player().chestSlots === slots, step.slots)
+  await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
+  expect(await api(page, () => window.__ff2!.player())).toMatchObject({ chestSlots: step.slots, reis: 0 })
   await tapTile(page, 13.2, 14.4)
   const open = await bubbleOf(page, 'chest')
   await page.mouse.click(open.x, open.y)

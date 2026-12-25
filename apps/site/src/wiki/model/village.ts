@@ -1,5 +1,6 @@
 /** Selling, orders, gifts, donations, the village and the bag, read from the village and economy rules. */
 import {
+  CHEST_STEPS,
   dailyCrateCandidates,
   DONATION_AMOUNTS,
   GIFT,
@@ -48,6 +49,11 @@ export const villageFacts = {
   crate: SEED_CRATE,
   bag: INVENTORY,
 } as const
+
+/** The Baú's slots: the ones it starts with, then each step paid (#409). */
+export function chestRows(): { level: number; slots: number; price: number }[] {
+  return [{ level: FIRST_LEVEL, slots: INVENTORY.chestSlots, price: 0 }, ...CHEST_STEPS]
+}
 
 /** The first Nível at which an order for wood, stone or fish also gives a rare seed. */
 export function rareSeedLevel(): number {

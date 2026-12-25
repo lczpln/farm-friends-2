@@ -1,21 +1,24 @@
 import Phaser from 'phaser'
 import {
+  chestSlotsOf,
   FARM_COMMAND,
   fishingGearEquipped,
   isRodItem,
   FARM_REFUSAL,
   INVENTORY,
   countOf,
+  matchesChest,
   roomFor,
   type ItemStack,
   type PlayerCommand,
   type PlayerDoc,
 } from '@ff2/shared'
 import { SOUND } from '../constants/audio'
-import { CHEST } from '../constants/chest'
+import { CHEST, STORE_MATCHING } from '../constants/chest'
 import { SHOP_TEXT } from '../constants/shop'
 import { BAG, BAG_TAB_ICON } from '../constants/ui'
 import type { BagEntry, BagPanel, BagView } from '../ui/BagPanel'
+import type { FlyingIcons } from '../ui/kit/FlyingIcons'
 import type { Toast } from '../ui/kit/Toast'
 import { ANA_SHOP } from '../constants/anaShop'
 import { stackName, shippingDeal, stackEntries } from './bagViews'
@@ -26,9 +29,10 @@ export interface FarmChestParts {
   session: FarmSession
   bag: BagPanel
   toast: Toast
+  flying: FlyingIcons
   /** The chest's picture on the map: its lid opens while the sheet is open. */
   image: Phaser.GameObjects.Image | undefined
-  play: (id: string) => void
+  play: (id: string, semitones?: number) => void
 }
 
 /** Where a shown entry's stack is in the doc's list (the sheet sorts them; equal stacks are the same to move). */
@@ -36,14 +40,20 @@ function stackIndexOf(stacks: readonly ItemStack[], entry: BagEntry): number {
   return stacks.findIndex((s) => s.itemId === entry.itemId && s.quality === entry.quality && s.qty === entry.qty)
 }
 
+/** "6 → 4", or just "6" when nothing can move. */
+const changeOf = (held: number, moved: number): string => (moved ? `${held} → ${held + moved}` : String(held))
+
 /**
  * The Baú beside the farmhouse door (#410). Opened standing by it, the Bolsa's sheet shows two named tabs.
- * The selected quantity moves between the tabs. Guardar iguais transfers matching stacks in one go.
- * The lid swings open with the sheet and shuts when it closes.
+ * The selected quantity moves between the tabs. The Bolsa tab's small key, Guardar iguais, sends every matching stack
+ * in one go. The Baú's slots, with the steps paid (#409), fill as many pages as they need. The lid swings open with the
+ * sheet and shuts when it closes.
  */
 export class FarmChest {
   readonly views: readonly [BagView, BagView]
   private opened = false
+  private lidHolds = 0
+  private dropLid: () => void = () => {}
 
   constructor(private readonly parts: FarmChestParts) {
     const { scene, session } = parts
@@ -63,15 +73,29 @@ export class FarmChest {
     this.parts.bag.open(this.views)
     if (!this.parts.bag.isOpen) return
     this.opened = true
-    this.parts.image?.setFrame(CHEST.frames.open)
-    this.parts.play(CHEST.sounds.open)
+    this.dropLid = this.raiseLid()
+  }
+
+  /** Swings the lid open, for as long as anyone holds it (the sheet, the Baú growing); the call returned lets go. */
+  raiseLid(): () => void {
+    if (this.lidHolds++ === 0) this.setLid(CHEST.frames.open, CHEST.sounds.open)
+    let held = true
+    return () => {
+      if (!held) return
+      held = false
+      if (--this.lidHolds === 0) this.setLid(CHEST.frames.closed, CHEST.sounds.close)
+    }
+  }
+
+  private setLid(frame: string, sound: string): void {
+    this.parts.image?.setFrame(frame)
+    this.parts.play(sound)
   }
 
   private follow(): void {
     if (!this.opened || this.views.some((view) => this.parts.bag.isShowing(view))) return
     this.opened = false
-    this.parts.image?.setFrame(CHEST.frames.closed)
-    this.parts.play(CHEST.sounds.close)
+    this.dropLid()
   }
 
   private side(doc: PlayerDoc, store: boolean): BagView {
@@ -89,15 +113,28 @@ export class FarmChest {
           : ANA_SHOP.hooked
         : undefined
     const max = (e: BagEntry) =>
-      Math.min(e.qty, roomFor(dest(), store ? INVENTORY.chestSlots : INVENTORY.bagSlots, e.itemId, e.quality))
+      Math.min(e.qty, roomFor(dest(), store ? chestSlotsOf(doc) : INVENTORY.bagSlots, e.itemId, e.quality))
+    const own: Partial<BagView> = store
+      ? {
+          title: () => title,
+          quick: {
+            iconId: STORE_MATCHING.icon,
+            count: () => doc.inventory.filter((stack) => matchesChest(doc, stack)).length,
+            run: () => this.storeMatching(),
+          },
+        }
+      : { slots: () => chestSlotsOf(doc), emptyPage: CHEST.text.freeSlots }
     return {
       shop: true,
       tabIcon: from,
-      title: () => title,
+      title: () => (store ? title : `${title} ${doc.chest.length}/${chestSlotsOf(doc)}`),
+      get heading() {
+        return store ? CHEST.text.slots(doc.inventory.length, INVENTORY.bagSlots) : undefined
+      },
       keepTitle: true,
       emptyTitle: store ? CHEST.text.bag : CHEST.text.emptyChest,
-      minRows: Math.ceil((store ? INVENTORY.bagSlots : INVENTORY.chestSlots) / BAG.columns),
-      quick: { label: CHEST.text.storeMatching, run: () => this.storeMatching() },
+      minRows: Math.ceil(INVENTORY.bagSlots / BAG.columns),
+      ...own,
       entries: () => stackEntries(source()).map((entry) => (equipped(entry) ? { ...entry, dimmed: true } : entry)),
       nameOf: stackName,
       dealOf: shippingDeal,
@@ -107,8 +144,8 @@ export class FarmChest {
         const n = Math.min(max(entry), qty)
         const held = countOf(dest(), entry.itemId, entry.quality)
         return [
-          [{ icon: from }, title + ' ' + entry.qty + ' → ' + (entry.qty - n)],
-          [{ icon: to }, (store ? CHEST.text.chest : CHEST.text.bag) + ' ' + held + ' → ' + (held + n)],
+          [{ icon: from }, title + ' ' + changeOf(entry.qty, -n)],
+          [{ icon: to }, (store ? CHEST.text.chest : CHEST.text.bag) + ' ' + changeOf(held, n)],
         ]
       },
       actionOf: (entry) => {
@@ -133,8 +170,56 @@ export class FarmChest {
     }
   }
 
+  /** Every matching stack goes at once; on the sheet they leave their cells one after another for the Baú's tab. */
   private storeMatching(): void {
-    this.send({ type: FARM_COMMAND.guardarIguais }, SOUND.toolStowed)
+    const { session, bag, play, toast } = this.parts
+    const { doc } = session.store
+    const cells = bag.shownEntries().map((entry, index) => ({ ...entry, index, at: bag.cellCentre(index) }))
+    const matching = doc.inventory.filter((stack) => matchesChest(doc, stack)).map((stack) => ({ ...stack }))
+    // Held first: the command redraws the sheet, and what stays would jump into the cells the others fly from.
+    const letGo = bag.holdSheet()
+    const { refusal } = session.run({ type: FARM_COMMAND.guardarIguais })
+    if (refusal) {
+      letGo()
+      play(SOUND.denied)
+      bag.shakeQuick()
+      if (matching.length) toast.show(CHEST.text.chestFull, CHEST.tabIcon)
+      else toast.show(CHEST.text.nothingToStore, CHEST.tabIcon)
+      return
+    }
+    // What had no room stays where it is.
+    const left = doc.inventory.map((stack) => ({ ...stack }))
+    const gone = cells.filter((cell) => {
+      if (!matching.some((s) => s.itemId === cell.itemId && s.quality === cell.quality)) return false
+      const kept = left.findIndex((s) => s.itemId === cell.itemId && s.quality === cell.quality && s.qty === cell.qty)
+      if (kept >= 0) left.splice(kept, 1)
+      return kept < 0
+    })
+    this.flyToChest(gone, letGo)
+  }
+
+  private flyToChest(
+    gone: readonly (BagEntry & { index: number; at: { x: number; y: number } | null })[],
+    letGo: () => void,
+  ): void {
+    const { bag, flying, play, toast } = this.parts
+    bag.emptyCells(gone.map(({ index }) => index))
+    let landed = 0
+    gone.forEach(({ itemId, at }, k) => {
+      const to = bag.tabIconCentre(CHEST.chestTab)
+      const land = () => {
+        play(SOUND.toolStowed, Math.min(landed, STORE_MATCHING.risingStacks) * 2)
+        bag.hopTab(CHEST.chestTab)
+        if (++landed < gone.length) return
+        letGo()
+        toast.show(CHEST.text.stored(gone.length), CHEST.tabIcon)
+      }
+      if (!at || !to) return land()
+      flying.fly(itemId, at, () => bag.tabIconCentre(CHEST.chestTab) ?? to, 1, land, {
+        ...STORE_MATCHING.flight,
+        delayMs: k * STORE_MATCHING.everyMs,
+      })
+    })
   }
 
   /** Runs a move; a refusal sounds denied and says why over the sheet. */
@@ -149,8 +234,5 @@ export class FarmChest {
     play(SOUND.denied)
     if (refusal === FARM_REFUSAL.chestFull) toast.show(CHEST.text.chestFull, CHEST.tabIcon)
     else if (refusal === FARM_REFUSAL.bagFull) toast.show(CHEST.text.bagFull, BAG_TAB_ICON.bag)
-    else if (refusal === FARM_REFUSAL.nothingToStore) {
-      toast.show(CHEST.text.nothingToStore)
-    }
   }
 }

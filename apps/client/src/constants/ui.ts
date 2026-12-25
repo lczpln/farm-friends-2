@@ -115,6 +115,8 @@ export const BAG_FULL_NOTE = {
 
 /** The bag sheet's layout, look and motion (critique 04, Bolsa). */
 export const BAG_SHEET = {
+  /** A tab's icon hops as something lands in it: this share of its height. */
+  tabHop: { share: 0.22, ms: 60 },
   border: atDensity(BAG_SHEET_ART.border),
   padding: atDensity(BAG_SHEET_ART.padding),
   footer: atDensity(BAG_SHEET_ART.footer),

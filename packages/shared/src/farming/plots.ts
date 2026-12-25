@@ -140,6 +140,10 @@ export const FARM_REFUSAL = {
   noStack: 'sem-pilha',
   /** The Baú has no room for any of the stack (#410). */
   chestFull: 'bau-cheio',
+  /** The Baú's next step needs a higher Nível (#409). */
+  chestLocked: 'bau-trancado',
+  /** The Baú is already at its largest (#409). */
+  chestLargest: 'bau-no-maximo',
   /** "Guardar iguais" found no Bolsa stack whose item and stars sit in the Baú (#410). */
   nothingToStore: 'nada-a-guardar',
   /** That piece cannot be moved, or is not there (#257). */
