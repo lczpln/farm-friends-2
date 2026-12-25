@@ -143,6 +143,11 @@ export class WorldWalker {
     return this.view.following
   }
 
+  /** Whether the view is still gliding to where it was sent. */
+  get viewGlides(): boolean {
+    return this.view.gliding
+  }
+
   /** The view glides back to the player (a tap on the farmer's pin) and follows them again. */
   recentre(): void {
     this.view.glideTo(this.player.sprite, CAMERA_RECENTRE_MS)

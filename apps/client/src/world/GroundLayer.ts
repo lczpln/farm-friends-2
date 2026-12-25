@@ -64,9 +64,9 @@ export class GroundLayer {
     else this.details.set(key, [image])
   }
 
-  private paint(u: number, v: number, tile: Phaser.Tilemaps.Tile) {
+  private paint(u: number, v: number, tile: Phaser.Tilemaps.Tile, ground: Ground = this.ground) {
     if (this.landTint === undefined) return
-    const terrain = this.ground.terrainOf(u, v)
+    const terrain = ground.terrainOf(u, v)
     tile.tint = terrain === GROUND_TERRAIN.tilled ? 0xffffff : this.landTint
     const group = this.details.get(v * this.ground.width + u)
     if (group) for (const detail of group) detail.setVisible(terrain === GROUND_TERRAIN.grass)
@@ -200,7 +200,7 @@ export class GroundLayer {
     }
     const hidden = this.ground.cellsChangedFrom(bare)
     for (const { u, v } of hidden) {
-      this.layer.putTileAt(bare.tileAt(u, v) + this.firstGid, u, v)
+      this.paint(u, v, this.layer.putTileAt(bare.tileAt(u, v) + this.firstGid, u, v), bare)
     }
     return () => {
       // A matching acknowledgement has no changed cells: prediction already shifted the model.

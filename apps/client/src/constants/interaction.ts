@@ -76,6 +76,8 @@ export const ACTION = {
   visit: 'visit',
   /** The gate on the trail of a neighbour who is no friend: only ask to be friends (Lucas 2026-12-18, #337). */
   befriend: 'befriend',
+  /** A neighbour already asked, who has not answered yet. */
+  friendWaiting: 'friend-waiting',
   /** Pay the garden sign by the gate: the fence grows a step (#139). */
   growGarden: 'grow-garden',
   /** Pay the Baú's next step beside it (#409). */
@@ -239,6 +241,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   'go-home': 'Voltar',
   visit: 'Visitar',
   befriend: 'Adicionar',
+  'friend-waiting': 'Pedido enviado',
   'grow-garden': 'Aumentar',
   'grow-chest': 'Aumentar',
   'open-gift': 'Abrir',
@@ -316,6 +319,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   // A friend's gate offers a visit, any other neighbour's a friend request.
   visit: 'seta-direita',
   befriend: 'amigos',
+  'friend-waiting': 'amigos',
   'grow-garden': 'cerca',
   'grow-chest': 'bau-maior',
   'open-gift': 'presente',

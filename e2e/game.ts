@@ -268,6 +268,26 @@ export async function goThroughGate(
   await page.mouse.click(bubble.x, bubble.y)
 }
 
+/** Taps the name plaque over a trail's gate, which opens the gate's own bubbles, and goes in to visit. */
+export async function visitByPlaque(page: Page, near: readonly number[], doorName: string): Promise<void> {
+  await walkTo(page, near[0]!, near[1]!)
+  await readyAfterWalk(page)
+  const plaque = await page.waitForFunction(
+    (name) => window.__ff2world!.gatePlaquesOnPage().find((shown) => shown.name === name),
+    doorName,
+  )
+  const { x, y } = (await plaque.jsonValue())!
+  await page.mouse.click(x, y)
+  // The view may glide to the gate before its bubbles open.
+  await page.waitForFunction(() => window.__ff2world!.bubbleActions().length > 0)
+  const { actions, bubble } = await page.evaluate(() => ({
+    actions: window.__ff2world!.bubbleActions(),
+    bubble: window.__ff2world!.bubblesOnPage()[1]!,
+  }))
+  expect(actions).toEqual(['walk', 'visit'])
+  await page.mouse.click(bubble.x, bubble.y)
+}
+
 /** Inspect the first visible arrival frame, before any other interaction or biome crossing. */
 export async function expectArrival(page: Page, label: string, style: string): Promise<void> {
   const signs = await page.waitForFunction(() => {

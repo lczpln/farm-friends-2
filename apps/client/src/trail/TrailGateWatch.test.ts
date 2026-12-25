@@ -53,6 +53,24 @@ describe('gate changes during a walk (#337)', () => {
     expect(gates.map((gate) => gate.farm)).toEqual(['Bia', 'Lu'])
   })
 
+  it('shows the letter from the request until the answer, only on the gate asked', () => {
+    const bia = gate('Bia')
+    const lu = gate('Lu')
+    const changed = vi.fn()
+    const watch = new TrailGateWatch([bia, lu], changed)
+    watch.friendsChanged({ friends: [], received: [{ name: 'Lu' }], sent: [{ name: 'Bia' }] })
+    expect([bia, lu].map((one) => watch.badgeOf(one))).toEqual([GATE_BADGE.waiting, GATE_BADGE.befriend])
+    expect(changed).toHaveBeenCalledExactlyOnceWith(bia, true)
+    // Refused quietly: it may be asked again.
+    watch.friendsChanged({ friends: [], received: [], sent: [] })
+    expect(watch.badgeOf(bia)).toBe(GATE_BADGE.befriend)
+    // Asked before this walk: the letter is there from the start.
+    const later = new TrailGateWatch([bia], vi.fn(), [{ name: 'Bia' }])
+    expect(later.badgeOf(bia)).toBe(GATE_BADGE.waiting)
+    later.friendsChanged({ friends: [friend('Bia')], received: [], sent: [] })
+    expect(later.badgeOf(bia)).toBe(GATE_BADGE.friend)
+  })
+
   it('stops suggesting neighbours while the list of friends is full, and closes no gate for it (#671)', () => {
     const lu = gate('Lu')
     const changed = vi.fn()
