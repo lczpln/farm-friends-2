@@ -1,0 +1,189 @@
+{
+ "id": "blusa-bufante",
+ "label": "Blusa bufante",
+ "slot": "top",
+ "layer": 3,
+ "slots": [
+  "camisa",
+  "camisa-aro",
+  "camisa-barra",
+  "camisa-prega*",
+  "camisa-costas-prega*",
+  "bufante",
+  "bufante-*"
+ ],
+ "colors": {
+  "camisa": "@ardosia",
+  "bufante": "@ardosia",
+  "bufante-*-b": "@janela",
+  "bufante-*-k": "@capacho"
+ },
+ "variants": {
+  "vermelho": {
+   "colors": {
+    "camisa": "@fruta",
+    "bufante": "@fruta",
+    "bufante-*-b": "@janela",
+    "bufante-*-k": "@capacho"
+   }
+  },
+  "laranja": {
+   "colors": {
+    "camisa": "@laranja",
+    "bufante": "@laranja",
+    "bufante-*-b": "@janela",
+    "bufante-*-k": "@capacho"
+   }
+  },
+  "amarelo": {
+   "colors": {
+    "camisa": "@milho",
+    "bufante": "@milho",
+    "bufante-*-b": "@ardosia",
+    "bufante-*-k": "@rocha-funda",
+    "camisa-*-d": {
+     "material": "pano",
+     "values": {
+      "color": "@milho",
+      "brightness": -0.24
+     }
+    }
+   }
+  },
+  "creme": {
+   "colors": {
+    "camisa": "@algodao",
+    "bufante": "@algodao",
+    "bufante-*-b": "@ardosia",
+    "bufante-*-k": "@rocha-funda",
+    "camisa-*-d": {
+     "material": "pano",
+     "values": {
+      "color": "@algodao",
+      "brightness": -0.24
+     }
+    }
+   }
+  },
+  "branca": {
+   "colors": {
+    "camisa": {
+     "material": "pano",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.1
+     }
+    },
+    "bufante": {
+     "material": "pano",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.1
+     }
+    },
+    "bufante-*-b": "@ardosia",
+    "bufante-*-k": "@rocha-funda",
+    "camisa-*-d": {
+     "material": "pano",
+     "values": {
+      "color": "@algodao",
+      "brightness": -0.06
+     }
+    }
+   }
+  },
+  "rosa": {
+   "colors": {
+    "camisa": {
+     "material": "pano",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.24
+     }
+    },
+    "bufante": {
+     "material": "pano",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.24
+     }
+    },
+    "bufante-*-b": "@janela",
+    "bufante-*-k": "@capacho"
+   }
+  },
+  "lilas": {
+   "colors": {
+    "camisa": "@flor",
+    "bufante": "@flor",
+    "bufante-*-b": "@janela",
+    "bufante-*-k": "@capacho"
+   }
+  },
+  "roxo": {
+   "colors": {
+    "camisa": "@uva",
+    "bufante": "@uva",
+    "bufante-*-b": "@janela",
+    "bufante-*-k": "@capacho"
+   }
+  },
+  "jeans": {
+   "colors": {
+    "camisa": "@agua",
+    "bufante": "@agua",
+    "bufante-*-b": "@janela",
+    "bufante-*-k": "@capacho"
+   }
+  },
+  "verde": {
+   "colors": {
+    "camisa": "@hera",
+    "bufante": "@hera",
+    "bufante-*-b": "@janela",
+    "bufante-*-k": "@capacho"
+   }
+  },
+  "verde-escuro": {
+   "colors": {
+    "camisa": "@pinho",
+    "bufante": "@pinho",
+    "bufante-*-b": "@janela",
+    "bufante-*-k": "@capacho"
+   }
+  },
+  "caqui": {
+   "colors": {
+    "camisa": "@capacho",
+    "bufante": "@capacho",
+    "bufante-*-b": "@janela",
+    "bufante-*-k": "@capacho"
+   }
+  },
+  "couro": {
+   "colors": {
+    "camisa": "@madeira",
+    "bufante": "@madeira",
+    "bufante-*-b": "@janela",
+    "bufante-*-k": "@capacho"
+   }
+  },
+  "marrom": {
+   "colors": {
+    "camisa": "@madeira-escura",
+    "bufante": "@madeira-escura",
+    "bufante-*-b": "@janela",
+    "bufante-*-k": "@capacho"
+   }
+  },
+  "preto": {
+   "colors": {
+    "camisa": "@rocha-funda",
+    "bufante": "@rocha-funda",
+    "bufante-*-b": "@janela",
+    "bufante-*-k": "@capacho"
+   }
+  }
+ },
+ "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer."
+}
