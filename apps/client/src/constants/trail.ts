@@ -102,6 +102,7 @@ export const GATE_TAG = {
   /** The "?" of a neighbour the player does not know yet (Lucas 2026-12-25), 'x' for each square of `cell` px. */
   unknown: {
     cell: atDensity(1),
+    colours: { x: 0x30140f },
     rows: [
       '.xxxxx.',
       'xxxxxxx',
@@ -113,6 +114,32 @@ export const GATE_TAG = {
       '.......',
       '..xx...',
       '..xx...',
+    ],
+  },
+  /** The letter of a request without an answer: the icon `carta` made narrower, so paper shows between it and the ring. */
+  waiting: {
+    cell: 1,
+    colours: { o: 0x30140f, p: 0xf6ecd2, f: 0xb09a72, s: 0xc23a2b, l: 0xf08a6a },
+    rows: [
+      'oooooooooooooooooooooooooooo',
+      'oppppppppppppppppppppppppppo',
+      'offppppppppppppppppppppppffo',
+      'oppfppppppppppppppppppppfppo',
+      'opppfppppppppppppppppppfpppo',
+      'oppppffppppppppppppppffppppo',
+      'oppppppfppppppppppppfppppppo',
+      'opppppppffppppppppffpppppppo',
+      'opppppppppfpplsppfpppppppppo',
+      'oppppppppppfllssfppppppppppo',
+      'oppppppppppssssssppppppppppo',
+      'oppppppppffssssssffppppppppo',
+      'opppppppfpppsssspppfpppppppo',
+      'opppppffpppppsspppppffpppppo',
+      'oppppfppppppppppppppppfppppo',
+      'oppffppppppppppppppppppffppo',
+      'offppppppppppppppppppppppffo',
+      'oppppppppppppppppppppppppppo',
+      'oooooooooooooooooooooooooooo',
     ],
   },
 } as const

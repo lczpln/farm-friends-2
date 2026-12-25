@@ -3,11 +3,11 @@ import type Phaser from 'phaser'
 import { HUD_FONT_INFO_KEY, HUD_FONT_KEY, NAME_FONT_KEY } from '../constants/entry'
 import { GATE_PLAQUE_SCENE } from '../constants/entryArt'
 import { BUBBLE_PAPER_COLOURS } from '../constants/interaction'
-import { FRIENDS_ICON } from '../constants/friends'
 import { GATE_CLOSED, GATE_SPRIG_ICONS, GATE_TAG } from '../constants/trail'
 import { FEEL } from '../constants/ui'
 import { ensureRingedDisc } from '../ui/headPortrait'
 import { addIcon } from '../ui/icons'
+import { paintPixelRows } from '../ui/kit/pixelRows'
 import { CutPaper } from '../ui/kit/CutPaper'
 import { prefersReducedMotion } from '../ui/kit/feel'
 import { centreCapitalsOn, centreInkOn } from '../ui/textInk'
@@ -153,15 +153,12 @@ export class GatePlaque {
     const { x, y } = this.layout.medallion
     if (this.sign === GATE_BADGE.closed) return addIcon(this.scene, x, y, GATE_CLOSED.icon)
     if (this.sign === GATE_BADGE.friend) return addIcon(this.scene, x, y, GATE_TAG.fallbackIcon)
-    if (this.sign === GATE_BADGE.waiting) return addIcon(this.scene, x, y, FRIENDS_ICON.request)
     if (this.sign === GATE_BADGE.neighbour) return sprig.setPosition(x, y)
-    const { cell, rows } = GATE_TAG.unknown
+    const { cell, colours, rows } = this.sign === GATE_BADGE.waiting ? GATE_TAG.waiting : GATE_TAG.unknown
     const left = -Math.round((rows[0].length * cell) / 2)
     const top = -Math.round((rows.length * cell) / 2)
-    const glyph = this.scene.add.graphics({ x, y }).fillStyle(BUBBLE_PAPER_COLOURS.outline)
-    rows.forEach((row, v) =>
-      [...row].forEach((dot, u) => dot === 'x' && glyph.fillRect(left + u * cell, top + v * cell, cell, cell)),
-    )
+    const glyph = this.scene.add.graphics({ x, y })
+    paintPixelRows(glyph, rows, colours, left, top, cell)
     return glyph
   }
 

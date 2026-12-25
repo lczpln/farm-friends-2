@@ -130,19 +130,20 @@ export const BEFRIEND_MARK = {
 export const FRIEND_WAITING_MARK = {
   ...FRIEND_MARK,
   key: 'amizade-esperando',
-  colours: { fill: 0xd98a2b, light: 0xffd883, rim: 0x6b3a0c },
+  colours: { fill: 0xd98a2b, light: 0xffd883, rim: 0x3a1c0a },
   glyph: {
     rows: [
       'xxxxxxxxxxxx',
-      'x.xxxxxxxx.x',
-      'xx.xxxxxx.xx',
-      'xxx.xxxx.xxx',
-      'xxxx.xx.xxxx',
-      'xxxxx..xxxxx',
+      'xoxxxxxxxxox',
+      'xxoxxxxxxoxx',
+      'xxxoxxxxoxxx',
+      'xxxxoxxoxxxx',
+      'xxxxxooxxxxx',
       'xxxxxxxxxxxx',
       'xxxxxxxxxxxx',
     ],
     colour: 0xffffff,
+    lineColour: 0x3a1c0a,
   },
 } as const
 

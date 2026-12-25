@@ -631,8 +631,7 @@ export class TrailScene extends Phaser.Scene {
         if (gate && this.gateWatch.isClosed(gate)) this.closedGate(gate)
       })
     } else if (choice.action === ACTION.befriend && door) this.befriendAt(door)
-    else if (choice.action === ACTION.friendWaiting && this.openGate)
-      this.hud.notify(this.toast, FRIENDS_TEXT.waitingFor(this.openGate.owner), FRIENDS_ICON.request)
+    else if (choice.action === ACTION.friendWaiting && this.openGate) void this.tellWaiting(this.openGate)
     else if ((choice.action === ACTION.travel || choice.action === ACTION.visit) && door) this.goThrough(door)
   }
 
@@ -669,6 +668,13 @@ export class TrailScene extends Phaser.Scene {
     const gate = this.gateOfDoor(door.name)
     if (!gate || this.asking) return
     this.walkToDoor(door, () => void this.askFriendship(gate))
+  }
+
+  /** A refusal is quiet, so the list is asked for again: a request that is gone turns the plaque back without a word. */
+  private async tellWaiting(gate: TrailGate): Promise<void> {
+    await FriendBook.of(this.game).refresh()
+    if (!this.scene.isActive() || this.gateWatch.badgeOf(gate) !== GATE_BADGE.waiting) return
+    this.hud.notify(this.toast, FRIENDS_TEXT.waitingFor(gate.owner), FRIENDS_ICON.request)
   }
 
   private async askFriendship(gate: TrailGate): Promise<void> {
