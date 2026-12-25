@@ -435,7 +435,7 @@ export class TrailScene extends Phaser.Scene {
     })
 
     const keyboard = this.input.keyboard ? new KeyboardDirection(this.input.keyboard) : undefined
-    this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard)
+    this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard, () => this.gateOpening.cancel())
     this.walker.snapCamera()
     const walker = this.walker
     this.gateOpening = new GateOpening(

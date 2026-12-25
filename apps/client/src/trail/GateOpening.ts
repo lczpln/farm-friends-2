@@ -40,9 +40,11 @@ export class GateOpening {
     this.walker.lookAt(foot.x, foot.y)
   }
 
-  /** Another tap or a drag took over before the view got there. */
+  /** Another tap, a drag or the keyboard took over before the view got there: it stops on its way. */
   cancel(): void {
+    if (!this.waiting) return
     this.waiting = undefined
+    this.walker.stopFollowing()
   }
 
   /** Once a frame, after the camera moved. */
