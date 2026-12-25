@@ -174,7 +174,7 @@ export const HOME_PIN = {
  * sign where its road leaves the corridor. The sign's drawing around its foot (world px), as the gate's above.
  */
 export const VILLAGE_PIN = {
-  icon: 'sino',
+  icon: 'vila',
   halfWidth: atDensity(32),
   height: atDensity(40),
 } as const
