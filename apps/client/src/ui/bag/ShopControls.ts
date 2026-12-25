@@ -3,10 +3,10 @@ import { MYSTERY_COLOUR } from '../../constants/shop'
 import { COUNT_FONT_KEY, HUD_FONT_KEY, NAME_FONT_KEY } from '../../constants/entry'
 import { FRIENDS_SCENE } from '../../constants/entryArt'
 import { BUBBLE_EMPTY } from '../../constants/interaction'
-import { BAG_LAYER, COIN_ICON, LABEL_FONT_KEY, LEVEL_PIP, UI_DEPTH } from '../../constants/ui'
+import { BAG_LAYER, COIN_ICON, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import type { BagAction, BagEntry, BagLine, BagPoint, BagView } from '../BagPanel'
 import { PERK_TAG } from '../../constants/reputation'
-import { THEFT_DISC } from '../../constants/theft'
+import { THEFT_DISC, THEFT_PIP } from '../../constants/theft'
 import { addIcon } from '../icons'
 import { prefersReducedMotion, pressFeel, shakeFeel } from '../kit/feel'
 import { ensurePipTexture } from '../kit/Pip'
@@ -43,15 +43,13 @@ const STRIKE = { colour: 0xd63a22, thick: 2, rise: 16, step: 2 } as const
 /** A shop's price rows beside a seed: right of the moved hero and clear of the "i" (#648). */
 const QUOTE_ROWS = { x: 72, max: 160 } as const
 /** The small key at the header's right (#409): clear of the sheet's X, its pip ending with the grid's last column. */
-const QUICK = { x: 243, y: 23, width: 46, height: 44, iconShift: -1, pop: { from: 0, ms: 220 } } as const
+const QUICK = { x: 237, y: 21, width: 46, height: 44, iconShift: -1, pop: { from: 0, ms: 220 } } as const
 /** Its round key, the thief disc's size and rim, on the lighter paper of the quantity's keys. */
 const QUICK_DISC = {
   ...THEFT_DISC,
   key: 'disco-atalho',
   colours: { fill: 0xffe9c4, light: 0xffe9c4, rim: 0x30140f },
 } as const
-/** Its count, at the disc's lower right as on the thief disc: the Nível pip, a size down. */
-const QUICK_PIP = { ...LEVEL_PIP, key: 'pip-atalho', size: 16, x: 13, y: 11 } as const
 /** A heading beside the key starts with the grid's first column. */
 const HEADING_LEFT = 30
 /** The quantity's paper keys. */
@@ -252,13 +250,13 @@ export class ShopControls {
     const { x, y, width, height, iconShift, pop } = QUICK
     const key = this.target('quick', x, y, width, height)
     ensurePipTexture(this.scene, QUICK_DISC)
-    ensurePipTexture(this.scene, QUICK_PIP)
+    ensurePipTexture(this.scene, THEFT_PIP)
     const digits = this.scene.add.bitmapText(0, 0, COUNT_FONT_KEY, String(count))
-    centreInkOn(digits, QUICK_PIP.x, QUICK_PIP.y)
+    centreInkOn(digits, THEFT_PIP.offsetX, THEFT_PIP.offsetY)
     key.add([
       this.scene.add.image(0, 0, QUICK_DISC.key),
       addIcon(this.scene, iconShift, iconShift, iconId),
-      this.scene.add.image(QUICK_PIP.x, QUICK_PIP.y, QUICK_PIP.key),
+      this.scene.add.image(THEFT_PIP.offsetX, THEFT_PIP.offsetY, THEFT_PIP.key),
       digits,
     ])
     if (!appears || prefersReducedMotion()) return
