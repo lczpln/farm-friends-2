@@ -99,9 +99,22 @@ export const GATE_TAG = {
   onlineColour: 0x6cc85a,
   onlinePulseTo: 1.9,
   onlinePulseMs: 1400,
-  /** The "+" of a neighbour who is no friend: half its length and half its stroke. */
-  plusArm: atDensity(5),
-  plusStroke: atDensity(1.5),
+  /** The "?" of a neighbour the player does not know yet (Lucas 2026-12-25), 'x' for each square of `cell` px. */
+  unknown: {
+    cell: atDensity(1),
+    rows: [
+      '.xxxxx.',
+      'xxxxxxx',
+      'xx...xx',
+      '....xxx',
+      '...xxx.',
+      '..xxx..',
+      '..xx...',
+      '.......',
+      '..xx...',
+      '..xx...',
+    ],
+  },
 } as const
 
 /**

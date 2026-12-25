@@ -3,7 +3,7 @@ import Phaser from 'phaser'
 import { BUBBLE_PAPER_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
 import { COUNT_FONT_KEY, ICONS_KEY } from '../constants/entry'
-import { BEFRIEND_MARK } from '../constants/friends'
+import { BEFRIEND_MARK, FRIEND_WAITING_MARK } from '../constants/friends'
 import {
   ACTION,
   ACTION_ICONS,
@@ -38,13 +38,18 @@ const EDIT_TIMER_STEP = 100
 const TIMER_LIFT = 140
 const MAX_BUBBLES = Math.max(8, MAX_SEED_BUBBLES)
 const ROW_ICON_SCALE = 0.5
+/** What a bubble's icon wears at its lower right. */
+const MARKS: Partial<Record<ActionId, typeof BEFRIEND_MARK | typeof FRIEND_WAITING_MARK>> = {
+  [ACTION.befriend]: BEFRIEND_MARK,
+  [ACTION.friendWaiting]: FRIEND_WAITING_MARK,
+}
 const ARRANGEMENTS = { arc: layoutBubbles, list: layoutList } as const
 
 interface Bubble {
   paper: Phaser.GameObjects.Image
   icon: Phaser.GameObjects.Image
-  /** The green plus on Adicionar's icon. */
-  plus: Phaser.GameObjects.Image
+  /** The small disc on a friendship icon: a plus to add, a letter while waiting. */
+  mark: Phaser.GameObjects.Image
   count: Phaser.GameObjects.BitmapText
   /** The line under it (a price, the Nível it waits for, #139). */
   caption: BubbleCaptionTag
@@ -137,7 +142,7 @@ export class ActionBubbles {
           .setVisible(false),
       ),
     }
-    ensurePipTexture(scene, BEFRIEND_MARK)
+    for (const mark of Object.values(MARKS)) ensurePipTexture(scene, mark)
     for (let i = 0; i < MAX_BUBBLES; i++) {
       const paper = scene.add
         .image(0, 0, BUBBLE_PAPER_KEY)
@@ -148,7 +153,7 @@ export class ActionBubbles {
         )
         .setVisible(false)
       const icon = scene.add.image(0, 0, ICONS_KEY).setDepth(DEPTH.actionArc).setVisible(false)
-      const plus = scene.add.image(0, 0, BEFRIEND_MARK.key).setDepth(DEPTH.actionArc).setVisible(false)
+      const mark = scene.add.image(0, 0, BEFRIEND_MARK.key).setDepth(DEPTH.actionArc).setVisible(false)
       const count = scene.add.bitmapText(0, 0, COUNT_FONT_KEY, '').setDepth(DEPTH.actionArc).setVisible(false)
       const lock = scene.add.image(0, 0, LOCK_BADGE.key).setDepth(DEPTH.actionArc).setVisible(false)
       paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
@@ -179,7 +184,7 @@ export class ActionBubbles {
         row: false,
         paper,
         icon,
-        plus,
+        mark,
         count,
         caption,
         empty: false,
@@ -370,9 +375,9 @@ export class ActionBubbles {
     this.options = []
     this.outline.hide()
     this.bubbles.forEach((bubble, i) => {
-      const { paper, icon, plus, count, caption, lock, rowText } = bubble
+      const { paper, icon, mark, count, caption, lock, rowText } = bubble
       this.stopRefusal(bubble)
-      this.scene.tweens.killTweensOf([paper, icon, plus, count, lock, caption.container, rowText.container])
+      this.scene.tweens.killTweensOf([paper, icon, mark, count, lock, caption.container, rowText.container])
       count.setVisible(false)
       lock.setVisible(false)
       // A shrinking bubble takes no more taps.
@@ -380,13 +385,13 @@ export class ActionBubbles {
       if (!paper.visible || i === burst) {
         paper.setVisible(false)
         icon.setVisible(false)
-        plus.setVisible(false)
+        mark.setVisible(false)
         caption.hide()
         rowText.hide()
         return
       }
       this.scene.tweens.add({
-        targets: [paper, icon, plus, caption.container, rowText.container],
+        targets: [paper, icon, mark, caption.container, rowText.container],
         scale: BUBBLE_FEEL.outScale,
         alpha: 0,
         duration: BUBBLE_FEEL.outMs,
@@ -394,7 +399,7 @@ export class ActionBubbles {
         onComplete: () => {
           paper.setVisible(false)
           icon.setVisible(false)
-          plus.setVisible(false)
+          mark.setVisible(false)
           caption.hide()
           rowText.hide()
         },
@@ -443,14 +448,15 @@ export class ActionBubbles {
     this.keepOnScreen(this.options.length, countdown)
     this.outline.show(interactable.outline)
     this.bubbles.forEach((bubble, i) => {
-      const { paper, icon, plus, count, caption, lock, rowText } = bubble
+      const { paper, icon, mark, count, caption, lock, rowText } = bubble
       const option = this.options[i]
       this.stopRefusal(bubble)
-      this.scene.tweens.killTweensOf([paper, icon, plus, count, lock, caption.container, rowText.container])
+      this.scene.tweens.killTweensOf([paper, icon, mark, count, lock, caption.container, rowText.container])
       // Hidden images get no input, so unused bubbles cannot be tapped.
       paper.setVisible(option !== undefined)
       icon.setVisible(option !== undefined)
-      plus.setVisible(option?.action === ACTION.befriend)
+      const look = option && MARKS[option.action]
+      mark.setVisible(look !== undefined)
       count.setVisible(option?.count !== undefined)
       lock.setVisible(option?.locked === true)
       caption.hide()
@@ -485,9 +491,9 @@ export class ActionBubbles {
         this.springIn([icon], i, iconScale)
         if (bubble.row) this.springIn([rowText.container], i)
       }
-      if (plus.visible) {
-        plus.setPosition(centre.x + BEFRIEND_MARK.offsetX, centre.y + BEFRIEND_MARK.offsetY)
-        this.springIn([plus], i)
+      if (look) {
+        mark.setTexture(look.key).setPosition(centre.x + look.offsetX, centre.y + look.offsetY)
+        this.springIn([mark], i)
       }
       if (bubble.empty && !option.locked) icon.setAlpha(BUBBLE_EMPTY.iconAlpha)
       if (option.locked) {

@@ -304,10 +304,14 @@ export class TrailScene extends Phaser.Scene {
     this.remote = new RemoteFarmers(this, room)
     this.remote.keepNamesOff(this.player)
     this.openGate = undefined
-    this.gateWatch = new TrailGateWatch(this.gates, (gate, actionChanged) => {
-      this.gateTags.replace(gate)
-      if (actionChanged && this.openGate === gate && this.bubbles.isOpen) this.bubbles.close()
-    })
+    this.gateWatch = new TrailGateWatch(
+      this.gates,
+      (gate, actionChanged) => {
+        this.gateTags.replace(gate)
+        if (actionChanged && this.openGate === gate && this.bubbles.isOpen) this.bubbles.close()
+      },
+      FriendBook.of(this.game).list.sent,
+    )
     this.gateTags = new GateTags(this, this.map, this.gates, (gate) => this.gateWatch.badgeOf(gate))
     this.remote.keepNamesOff(this.gateTags)
     const effects = new WorkEffects(this)
@@ -511,7 +515,8 @@ export class TrailScene extends Phaser.Scene {
   private doorActionOf(door: MapDoor): ActionId {
     const gate = this.gateOfDoor(door.name)
     if (!gate || gate.kind === TRAIL_GATE_KIND.own) return ACTION.travel
-    return gate.kind === TRAIL_GATE_KIND.neighbour ? ACTION.befriend : ACTION.visit
+    if (gate.kind !== TRAIL_GATE_KIND.neighbour) return ACTION.visit
+    return this.gateWatch.badgeOf(gate) === GATE_BADGE.waiting ? ACTION.friendWaiting : ACTION.befriend
   }
 
   private gateOfDoor(doorName: string): TrailGate | undefined {
@@ -626,6 +631,8 @@ export class TrailScene extends Phaser.Scene {
         if (gate && this.gateWatch.isClosed(gate)) this.closedGate(gate)
       })
     } else if (choice.action === ACTION.befriend && door) this.befriendAt(door)
+    else if (choice.action === ACTION.friendWaiting && this.openGate)
+      this.hud.notify(this.toast, FRIENDS_TEXT.waitingFor(this.openGate.owner), FRIENDS_ICON.request)
     else if ((choice.action === ACTION.travel || choice.action === ACTION.visit) && door) this.goThrough(door)
   }
 

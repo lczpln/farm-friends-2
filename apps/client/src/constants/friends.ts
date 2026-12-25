@@ -126,6 +126,26 @@ export const BEFRIEND_MARK = {
   },
 } as const
 
+/** In the plus' place once asked: a small letter on an amber disc until the neighbour answers (Lucas 2026-12-25). */
+export const FRIEND_WAITING_MARK = {
+  ...FRIEND_MARK,
+  key: 'amizade-esperando',
+  colours: { fill: 0xd98a2b, light: 0xffd883, rim: 0x6b3a0c },
+  glyph: {
+    rows: [
+      'xxxxxxxxxxxx',
+      'x.xxxxxxxx.x',
+      'xx.xxxxxx.xx',
+      'xxx.xxxx.xxx',
+      'xxxx.xx.xxxx',
+      'xxxxx..xxxxx',
+      'xxxxxxxxxxxx',
+      'xxxxxxxxxxxx',
+    ],
+    colour: 0xffffff,
+  },
+} as const
+
 /** Unfriend on a friend's line: a white trash can on a red disc at the friends icon's lower right (Lucas 2026-12-23). */
 export const UNFRIEND_BADGE = {
   pip: {
@@ -259,6 +279,7 @@ export const FRIENDS_TEXT = {
   level: (level: number) => `Nível ${level}`,
   sentTo: (name: string) => `Pedido enviado a ${name}`,
   nowFriends: (name: string) => `${name} agora é seu amigo`,
+  waitingFor: (name: string) => `Esperando ${name} responder`,
   alreadyFriends: (name: string) => `Você e ${name} já são amigos`,
   refused: (name: string) => `Pedido de ${name} recusado`,
   /** Notices from the room. */

@@ -270,7 +270,7 @@ export const PLACES = {
     gates:
       'As porteiras têm uma placa com o nome da fazenda e do dono. A do amigo que está jogando mostra uma luz verde.',
     neighbours:
-      'Todas as fazendas do jogo têm porteira ali, e você encontra quem estiver passando. Para fazer amizade com um vizinho, toque na porteira dele ou na placa com o nome e escolha Adicionar.',
+      'Todas as fazendas do jogo têm porteira ali, e você encontra quem estiver passando. Para fazer amizade com um vizinho, toque na porteira dele ou na placa com o nome e escolha Adicionar. A placa mostra uma cartinha enquanto ele não responde.',
     biomes: 'O caminho passa por regiões diferentes. Uma placa mostra o nome de cada uma e o tempo que faz ali.',
     home: 'Perdeu a sua porteira? Toque na casinha na beirada da tela e a câmera mostra onde ela está.',
   },

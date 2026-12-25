@@ -3,6 +3,7 @@ import type Phaser from 'phaser'
 import { HUD_FONT_INFO_KEY, HUD_FONT_KEY, NAME_FONT_KEY } from '../constants/entry'
 import { GATE_PLAQUE_SCENE } from '../constants/entryArt'
 import { BUBBLE_PAPER_COLOURS } from '../constants/interaction'
+import { FRIENDS_ICON } from '../constants/friends'
 import { GATE_CLOSED, GATE_SPRIG_ICONS, GATE_TAG } from '../constants/trail'
 import { FEEL } from '../constants/ui'
 import { ensureRingedDisc } from '../ui/headPortrait'
@@ -144,21 +145,24 @@ export class GatePlaque {
   }
 
   /**
-   * Who the gate belongs to at a glance: a padlock once closed, the head's stand-in for a friend, a "+" to befriend. A
-   * neighbour nobody may add now wears the farm's own sprig, moved in from the plank's corner: a farm of these parts,
-   * never a house, which is the home pin's (critic).
+   * Who the gate belongs to at a glance: a padlock once closed, the head's stand-in for a friend, a letter while the
+   * owner has not answered the request, a "?" for a stranger. A neighbour nobody may add now wears the farm's own sprig,
+   * moved in from the plank's corner: a farm of these parts, never a house, which is the home pin's (critic).
    */
   private buildBadge(sprig: Phaser.GameObjects.Image): Phaser.GameObjects.Image | Phaser.GameObjects.Graphics {
     const { x, y } = this.layout.medallion
     if (this.sign === GATE_BADGE.closed) return addIcon(this.scene, x, y, GATE_CLOSED.icon)
     if (this.sign === GATE_BADGE.friend) return addIcon(this.scene, x, y, GATE_TAG.fallbackIcon)
+    if (this.sign === GATE_BADGE.waiting) return addIcon(this.scene, x, y, FRIENDS_ICON.request)
     if (this.sign === GATE_BADGE.neighbour) return sprig.setPosition(x, y)
-    const { plusArm: arm, plusStroke: stroke } = GATE_TAG
-    return this.scene.add
-      .graphics({ x, y })
-      .fillStyle(BUBBLE_PAPER_COLOURS.outline)
-      .fillRect(-arm, -stroke, arm * 2, stroke * 2)
-      .fillRect(-stroke, -arm, stroke * 2, arm * 2)
+    const { cell, rows } = GATE_TAG.unknown
+    const left = -Math.round((rows[0].length * cell) / 2)
+    const top = -Math.round((rows.length * cell) / 2)
+    const glyph = this.scene.add.graphics({ x, y }).fillStyle(BUBBLE_PAPER_COLOURS.outline)
+    rows.forEach((row, v) =>
+      [...row].forEach((dot, u) => dot === 'x' && glyph.fillRect(left + u * cell, top + v * cell, cell, cell)),
+    )
+    return glyph
   }
 
   /** A friend playing now: a green dot ringed dark and cream; only a thin green ring breathes out of it. */
