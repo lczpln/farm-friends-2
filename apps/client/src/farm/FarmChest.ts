@@ -189,18 +189,20 @@ export class FarmChest {
     }
     // What had no room stays where it is.
     const left = doc.inventory.map((stack) => ({ ...stack }))
+    const isAllStored = !left.some((stack) => matchesChest(doc, stack))
     const gone = cells.filter((cell) => {
       if (!matching.some((s) => s.itemId === cell.itemId && s.quality === cell.quality)) return false
       const kept = left.findIndex((s) => s.itemId === cell.itemId && s.quality === cell.quality && s.qty === cell.qty)
       if (kept >= 0) left.splice(kept, 1)
       return kept < 0
     })
-    this.flyToChest(gone, letGo)
+    this.flyToChest(gone, letGo, isAllStored ? CHEST.text.allStored : CHEST.text.chestFull)
   }
 
   private flyToChest(
     gone: readonly (BagEntry & { index: number; at: { x: number; y: number } | null })[],
     letGo: () => void,
+    notice: string,
   ): void {
     const { bag, flying, play, toast } = this.parts
     bag.emptyCells(gone.map(({ index }) => index))
@@ -214,7 +216,7 @@ export class FarmChest {
         bag.hopTab(CHEST.chestTab)
         if (++landed < gone.length) return
         letGo()
-        toast.show(CHEST.text.stored(gone.length), CHEST.tabIcon)
+        toast.show(notice, CHEST.tabIcon)
       }
       if (!at || !to) return land()
       flying.fly(itemId, at, () => bag.tabIconCentre(CHEST.chestTab) ?? to, 1, land, {
