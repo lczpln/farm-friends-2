@@ -12,6 +12,11 @@ const TOUCHING_PX = 47
 const spot = () => ({ x: 0, y: 0, angle: 0 })
 const apart = (a: { x: number; y: number }, b: { x: number; y: number }): number => Math.hypot(a.x - b.x, a.y - b.y)
 
+type Step = ReturnType<typeof walkRound>[number]
+/** The most of `measure` over the walk: thousands of steps, and an `expect` on each of them takes seconds. */
+const worst = (steps: Step[], measure: (step: Step, i: number) => number): number =>
+  steps.reduce((most, step, i) => Math.max(most, measure(step, i)), -Infinity)
+
 /** The farmer walks round the whole screen, past the house at `home`, there and back (px from the middle). */
 function walkRound(free: ScreenBox, home: { x: number; y: number }, pxPerFrame: number) {
   const beside = new PinBeside()
@@ -40,24 +45,22 @@ describe('pins side by side', () => {
   it('never lets one cover the other, whichever way the farmer goes round, corners too', () => {
     for (const free of [phone, desktop])
       for (const home of homes)
-        for (const speed of [1, 12])
-          for (const { farmer, place } of walkRound(free, home, speed))
-            expect(apart(farmer, place)).toBeGreaterThan(TOUCHING_PX)
+        for (const speed of [1, 12]) {
+          const nearest = worst(walkRound(free, home, speed), ({ farmer, place }) => -apart(farmer, place))
+          expect(-nearest).toBeGreaterThan(TOUCHING_PX)
+        }
   })
 
   it('moves smoothly and leaves the pin in its own place away from the other', () => {
     for (const free of [phone, desktop])
       for (const home of homes) {
-        let last: { x: number; y: number } | undefined
-        for (const { farmer, wanted, place } of walkRound(free, home, 1)) {
-          if (last) expect(apart(last, place)).toBeLessThan(20)
-          last = place
-          if (apart(farmer, wanted) > PINS_BESIDE.clearPx * 1.5) expect(apart(place, wanted)).toBeLessThan(2)
-          expect(place.x).toBeGreaterThanOrEqual(free.left)
-          expect(place.x).toBeLessThanOrEqual(free.right)
-          expect(place.y).toBeGreaterThanOrEqual(free.top)
-          expect(place.y).toBeLessThanOrEqual(free.bottom)
-        }
+        const places = walkRound(free, home, 1)
+        expect(worst(places, ({ place }, i) => apart(place, places[Math.max(0, i - 1)]!.place))).toBeLessThan(20)
+        const away = places.filter(({ farmer, wanted }) => apart(farmer, wanted) > PINS_BESIDE.clearPx * 1.5)
+        expect(worst(away, ({ place, wanted }) => apart(place, wanted))).toBeLessThan(2)
+        const outside = ({ place: { x, y } }: Step) =>
+          Math.max(free.left - x, x - free.right, free.top - y, y - free.bottom)
+        expect(worst(places, outside)).toBeLessThanOrEqual(0)
       }
   })
 
