@@ -438,6 +438,25 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
     expect(checkPlacement(farm, { map: well.id }, OPEN_SPOT)).toBeNull()
   })
 
+  it('refuses frente for what leaves nowhere to stand before the mailbox, moved or placed (USE_SIDES)', () => {
+    const farm = farmOn(file)
+    const mailbox = pieceNamed(farm, FARM_PIECE.mailbox)
+    const well = { map: pieceNamed(farm, FARM_PIECE.well).id }
+    const before: Vec2 = { x: mailbox.position.x + 1.4, y: mailbox.position.y + 0.3 }
+    expect(checkPlacement(farm, well, before)).toBe(FARM_REFUSAL.blocksFront)
+    addItem(farm.doc.inventory, 'moedor', 1)
+    expect(placeDecoration(farm, 'moedor', { x: mailbox.position.x + 0.9, y: before.y })).toBe(FARM_REFUSAL.blocksFront)
+    // Nor may the mailbox go where the well shuts its door; on the well's other side its door is free.
+    expect(movePiece(farm, well, OPEN_SPOT)).toBeNull()
+    const at = farm.doc.layout.moved[well.map]!
+    expect(checkPlacement(farm, { map: mailbox.id }, { x: at.x - 1.5, y: at.y - 0.5 })).toBe(FARM_REFUSAL.blocksFront)
+    expect(checkPlacement(farm, { map: mailbox.id }, { x: at.x + 1.5, y: at.y - 0.5 })).toBeNull()
+    // A farm that has it shut from before the rule may still move everything else.
+    farm.doc.layout.moved[well.map] = before
+    const chest = { map: pieceNamed(farm, FARM_PIECE.chest).id }
+    expect(checkPlacement(farm, chest, OPEN_SPOT)).toBeNull()
+  })
+
   it('retires the village sign without reassigning its saved object id', () => {
     const pieces = farmOn(file).wilds.map!.pieces
     expect(pieces.some((piece) => piece.piece === 'placa-vila' || piece.id === 10)).toBe(false)
