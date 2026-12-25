@@ -220,6 +220,7 @@ export class FarmChest {
       flying.fly(itemId, at, () => bag.tabIconCentre(CHEST.chestTab) ?? to, 1, land, {
         ...STORE_MATCHING.flight,
         delayMs: k * apart,
+        waitsInPlace: true,
       })
     })
   }

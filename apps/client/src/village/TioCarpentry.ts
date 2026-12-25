@@ -28,7 +28,7 @@ import { SOUND } from '../constants/audio'
 import { CARPENTRY_FEEL, REPAIR_ICON } from '../constants/carpentry'
 import { DECORATION_TEXT } from '../constants/decoration'
 import { PaperNote } from '../ui/kit/PaperNote'
-import { BAG_FULL_NOTE, BAG_LAYER, UI_DEPTH, FEEL, MONEY_FLIGHT } from '../constants/ui'
+import { BAG_FULL_NOTE, BAG_LAYER, UI_DEPTH, FEEL, MONEY_FLIGHT, WOOD_SHEET } from '../constants/ui'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { PlayerStore } from '../state/PlayerStore'
@@ -260,7 +260,10 @@ export class TioCarpentry {
           this.close()
           audio.play(SOUND.buy)
           const line = CARPENTRY_LINES.taken[reply.line ?? 0] ?? CARPENTRY_LINES.taken[0]!
-          talk.say('cedinho', line, () => this.parts.sendTioAway(this.parts.pathOut()))
+          // Once the sheet has dropped out: his words never lie over it.
+          this.parts.scene.time.delayedCall(WOOD_SHEET.motion.closeMs, () =>
+            talk.say('cedinho', line, () => this.parts.sendTioAway(this.parts.pathOut())),
+          )
         })
       },
     )

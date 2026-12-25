@@ -14,6 +14,7 @@ import {
   openForgeOrder,
   type ForgeRequestKind,
   type ForgeResultReply,
+  type ForgeTier,
   type ForgeTool,
   type ForgeUpgradeRequest,
 } from '@ff2/shared'
@@ -75,6 +76,8 @@ export class CidaForge {
   private readonly smelt: CidaSmelt
   private readonly toolOfIcon = new Map<string, ForgeTool>()
   private busy = false
+  /** Paid and on the anvil, until it lands in the Bolsa. */
+  private forging?: { tool: ForgeTool; tier: ForgeTier }
   private framed = false
   /** Forjar beside her by day, or Encomendar on the board at her door (#171). */
   private kind: ForgeRequestKind = 'upgrade'
@@ -216,17 +219,24 @@ export class CidaForge {
     }
   }
 
+  /** The tier a tool goes to next; while she hammers it is still the one being made. */
+  private nextTier(tool: ForgeTool): ForgeTier | undefined {
+    return this.forging?.tool === tool ? this.forging.tier : nextForgeTier(this.parts.store.doc, tool)
+  }
+
   private detailsOf(entry: BagEntry): readonly BagLine[] {
     const tool = this.toolOfIcon.get(entry.itemId)
     const doc = this.parts.store.doc
     if (!tool) return []
     if (openForgeOrder(doc, tool)) return [[FORGE_TEXT.arrives]]
-    const tier = nextForgeTier(doc, tool)
+    const tier = this.nextTier(tool)
     if (!tier) return [[FORGE_TEXT.maxed]]
+    // Already paid while she hammers: what is left is never short.
+    const paid = this.forging?.tool === tool
     const have = countOf(doc.inventory, tier.bars.itemId)
     return [
-      [{ icon: tier.bars.itemId }, { text: String(have) + '/' + tier.bars.qty, warn: have < tier.bars.qty }],
-      [{ icon: COIN_ICON }, { text: formatReis(tier.reis), warn: doc.wallet.reis < tier.reis }],
+      [{ icon: tier.bars.itemId }, { text: String(have) + '/' + tier.bars.qty, warn: !paid && have < tier.bars.qty }],
+      [{ icon: COIN_ICON }, { text: formatReis(tier.reis), warn: !paid && doc.wallet.reis < tier.reis }],
     ]
   }
 
@@ -235,7 +245,8 @@ export class CidaForge {
     const doc = this.parts.store.doc
     if (!tool) return
     if (openForgeOrder(doc, tool)) return { label: FORGE_TEXT.ordered, disabled: true }
-    const tier = nextForgeTier(doc, tool)
+    const tier = this.nextTier(tool)
+    if (this.forging?.tool === tool) return { label: FORGE_TEXT.forging, disabled: true }
     if (!tier) return { label: FORGE_TEXT.maxed, disabled: true }
     if (doc.progress.level < tier.level) return { label: FORGE_TEXT.level(tier.level), disabled: true, locked: true }
     const short = forgeShortfall(doc, tool)
@@ -272,14 +283,15 @@ export class CidaForge {
   private shownTier(tool: ForgeTool): number {
     const doc = this.parts.store.doc
     const current = doc.tools.tiers[tool] ?? 0
-    return nextForgeTier(doc, tool) ? current + 1 : current
+    if (this.forging?.tool === tool) return current
+    return this.nextTier(tool) ? current + 1 : current
   }
 
   /** The footer's receipt: the next tier's réis, locked behind its Nível, or a note once the tool is gold. */
   private dealOf(entry: BagEntry): Deal {
     const tool = this.toolOfIcon.get(entry.itemId)
     const doc = this.parts.store.doc
-    const tier = tool ? nextForgeTier(doc, tool) : undefined
+    const tier = tool ? this.nextTier(tool) : undefined
     if (tool && openForgeOrder(doc, tool)) return { kind: 'note', words: FORGE_TEXT.orderedNote }
     if (!tier) return { kind: 'note', words: FORGE_TEXT.maxedNote }
     if (doc.progress.level < tier.level) return { kind: 'locked', level: tier.level, amount: tier.reis }
@@ -288,7 +300,7 @@ export class CidaForge {
 
   private entryOf(tool: ForgeTool): BagEntry {
     const doc = this.parts.store.doc
-    const tier = nextForgeTier(doc, tool)
+    const tier = this.nextTier(tool)
     const itemId = toolTierIcon(tool, this.shownTier(tool))
     this.toolOfIcon.set(itemId, tool)
     return {
@@ -334,6 +346,7 @@ export class CidaForge {
       return
     }
     // The plank says so until the new tool lands in the Bolsa.
+    this.forging = before && { tool: reply.tool, tier: before }
     bag.tradeGoesOn(FORGE_TEXT.forging)
     this.payThenHammer(reply.tool, reply.tier, before, from)
   }
@@ -439,6 +452,7 @@ export class CidaForge {
         1,
         () => {
           this.busy = false
+          this.forging = undefined
           bag.tradeDone()
           bag.pulseButton()
           audio.play(SOUND.buy)

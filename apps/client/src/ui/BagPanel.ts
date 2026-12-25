@@ -362,9 +362,7 @@ export class BagPanel {
   /** The server said yes, but the thing is still being made: the plank stays held and says so until `tradeDone`. */
   tradeGoesOn(label: string): void {
     // Gone when the player turned to another tab meanwhile.
-    if (!this.plank) return
-    this.plank = { stage: 'waiting', label }
-    this.controls.relabelPlank(label)
+    if (this.plank) this.setPlank({ stage: 'waiting', label })
   }
 
   /**

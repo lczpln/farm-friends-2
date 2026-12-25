@@ -152,7 +152,7 @@ export class OrderBoard {
     if (read) this.asking = undefined
     else {
       this.sending = false
-      this.waiting?.holdDeliver(false)
+      if (!reply.delivered) this.waiting?.holdDeliver(false)
       this.waiting = undefined
     }
     const { delivered } = reply

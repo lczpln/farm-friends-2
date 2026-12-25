@@ -103,8 +103,6 @@ export class ShopControls {
   private quickCount = 0
   private headerKey = ''
   private detailKey = ''
-  /** Where the plank held down stands. */
-  private held?: { x: number; width: number }
 
   constructor(private readonly scene: Phaser.Scene) {
     this.body = scene.add
@@ -131,7 +129,6 @@ export class ShopControls {
     this.stopActionShake()
     this.clearBlink()
     this.actionText = undefined
-    this.held = undefined
     this.detail.removeAll(true)
     this.coin = undefined
     this.hasHero = false
@@ -369,19 +366,9 @@ export class ShopControls {
     plank.setAlpha(action.disabled ? 0.62 : 1)
   }
 
-  /** Other words on the plank held down, leaving the receipt above as it was: its thing is still being made. */
-  relabelPlank(label: string): void {
-    const held = this.held
-    if (!held) return
-    this.targets.get('act')?.destroy()
-    this.detailKey = ''
-    this.heldPlank({ stage: 'waiting', label }, label, held.x, held.width)
-  }
-
   /** The plank held down after a press: its words while the server has not answered, then a check. */
   private heldPlank({ stage, label }: PlankState, action: string, x: number, width: number): void {
     const done = stage === 'done'
-    this.held = done ? undefined : { x, width }
     const { tint, scale, sink, check, checkFrom, checkMs } = PLANK_LOOK
     const plank = this.plank(done ? '' : (label ?? action), x, buttonY, width, done ? check : undefined)
     const [wood, mark] = plank.list as (Phaser.GameObjects.NineSlice | Phaser.GameObjects.Image)[]

@@ -22,6 +22,8 @@ export interface FlightLook {
   startScale?: number
   /** Waits this long before the first one leaves (ms); 0 when left out. */
   delayMs?: number
+  /** Stands where it leaves from until its turn comes, instead of appearing as it leaves. */
+  waitsInPlace?: boolean
   /** Between one icon and the next (ms); the usual stagger when left out. */
   everyMs?: number
   /** Leaves a short trail of fading dots for the eye to follow (a small thing off the floor, #181 critic). */
@@ -67,7 +69,8 @@ export class FlyingIcons {
       const icon = this.take()
         .setFrame(frame)
         .setPosition(from.x, from.y)
-        .setAlpha(0)
+        .setAlpha(look.waitsInPlace ? 1 : 0)
+        .setVisible(look.waitsInPlace ?? false)
         .setScale(look.startScale ?? 1)
       const stars = Array.from({ length: look.stars ?? 0 }, () =>
         this.scene.add
