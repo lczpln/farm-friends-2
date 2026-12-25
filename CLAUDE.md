@@ -307,6 +307,10 @@ it was drawn by the same artist as that house.
   colours the plaid's threads are lighter than the cloth (`camisa-xadrez.json`). The game draws each garment alone on the bare
   body, so a hip that comes through a shirt is a hole where the trousers show: the shirt's tail (`camisa.fralda`) and the
   trousers' waist (`calca.cintura`) follow the hips to close it. A new garment needs its own; look at it hoeing and picking.
+  A mark rides one bone, so what swings (a skirt) has its pleats in its own cloth (`costura.pleats`). Cloth needed only when
+  sitting (over the lap or the knees) is a slot of its own, shown by the characters' `tools` in `sentar`, `balançar` and `ordenhar`.
+- Dress (Lucas 2026-12-25): it is a top (Camisa tab) that takes the trousers' place too, so a look with one wears nothing there
+  (`isCovered`, shared `characterLook.ts`; the server refuses both). Picking trousers or a skirt goes back to a shirt.
 - Still provisional: the action bubbles' paper texture and icons and the foot shadow
   (drawn in code until atelier's paper material and the character shadow are exported for the game).
 - Screen (Lucas, 2026-12-05): played upright on phones. About 360 art px (180 at density 1) across at a whole device zoom; a wider

@@ -662,6 +662,57 @@
     "outline": true,
     "of": "botas-r",
     "tone": -0.24
+   },
+   "shorts-perna-*": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3
+   },
+   "shorts-barra-*": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.2,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "calca",
+    "tone": 0.08
+   },
+   "shorts-joelho-*": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.2,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "calca",
+    "tone": 0.08
    }
   },
   "snap": [
@@ -1786,7 +1837,17 @@
    "ordenhar"
   ],
   "palpebra-e": [],
-  "palpebra-d": []
+  "palpebra-d": [],
+  "shorts-joelho-l": [
+   "sentar",
+   "balançar",
+   "ordenhar"
+  ],
+  "shorts-joelho-r": [
+   "sentar",
+   "balançar",
+   "ordenhar"
+  ]
  },
  "wardrobe": [
   "botas",
@@ -1832,7 +1893,8 @@
   "barba-longa",
   "camisa-xadrez",
   "camisa-listrada",
-  "oculos-grau"
+  "oculos-grau",
+  "shorts"
  ],
  "variants": {
   "morena": {
