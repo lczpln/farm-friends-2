@@ -2921,8 +2921,8 @@
    "fits": true
   },
   {
-   "id": "viola-caipira",
-   "label": "Viola caipira",
+   "id": "vila",
+   "label": "Vila do Sino",
    "index": 324,
    "x": 128,
    "y": 1280,
@@ -2930,8 +2930,8 @@
    "fits": true
   },
   {
-   "id": "viveiro",
-   "label": "Viveiro",
+   "id": "viola-caipira",
+   "label": "Viola caipira",
    "index": 325,
    "x": 160,
    "y": 1280,
@@ -2939,10 +2939,19 @@
    "fits": true
   },
   {
-   "id": "zzz",
-   "label": "Sono",
+   "id": "viveiro",
+   "label": "Viveiro",
    "index": 326,
    "x": 192,
+   "y": 1280,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "zzz",
+   "label": "Sono",
+   "index": 327,
+   "x": 224,
    "y": 1280,
    "size": 32,
    "fits": true

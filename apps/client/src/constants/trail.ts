@@ -170,7 +170,7 @@ export const HOME_PIN = {
 } as const
 
 /**
- * The way to Vila do Sino on the trail (Lucas 2026-12-25): the edge pin with the village's bell, pointing at the wooden
+ * The way to Vila do Sino on the trail (Lucas 2026-12-25): the edge pin with its bell tower and houses, pointing at the wooden
  * sign where its road leaves the corridor. The sign's drawing around its foot (world px), as the gate's above.
  */
 export const VILLAGE_PIN = {
