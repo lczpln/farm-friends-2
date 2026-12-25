@@ -67,6 +67,8 @@ export const NAME_SPOTS = {
   apart: 2,
   /** How far from a chip somebody who walked behind it is well past it. */
   wellPast: 24,
+  /** How near another name the name of who walks starts to go. */
+  walksAhead: 16,
   /** The most names worked out in one crowd: more never fit on a phone's width. */
   mostTogether: 12,
 } as const

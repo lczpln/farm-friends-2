@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { NAME_TIMES } from '../constants/nameTags'
-import type { NameBody } from './nameBox'
+import { touches, type NameBody } from './nameBox'
 import { NameMotion, type NamePerson, type ShownName } from './NameMotion'
 
 const FRAME_MS = 16
@@ -97,6 +97,16 @@ describe('NameMotion', () => {
     const shown = stage.run(400, [ana, behindHerName])
     expect(isSeen(shown.get('ana'))).toBe(true)
     expect(shown.has('beto')).toBe(false)
+  })
+
+  it('hides the name of who walks before it lies over another, not while it does', () => {
+    const stage = new Stage()
+    const ana = person('ana', 0, 40, { speaking: true })
+    for (let x = -160; x < 0; x += 2.4) {
+      const shown = stage.run(FRAME_MS, [ana, person('beto', x, 40, { moving: true })])
+      const [hers, his] = [shown.get('ana')!, shown.get('beto')]
+      if (his && touches(his.chip, hers.chip)) expect(his.alpha).toBeLessThan(0.5)
+    }
   })
 
   it('keeps the names on show as the player walks up to somebody whose name found no place', () => {

@@ -154,9 +154,10 @@ export class NameMotion {
     for (const person of line) {
       if (!this.isWalking(person, now)) continue
       const chip = chipAt(asNamed(person), PLAIN_SPOT, scale)
-      const withBeak = { ...chip, bottom: person.y - person.head }
+      // They are on their way: a name that waited for the touch would still be fading over the other one.
+      const ahead = grown({ ...chip, bottom: person.y - person.head }, NAME_SPOTS.walksAhead * scale)
       const inTheWay =
-        taken.some((box) => touches(withBeak, box)) ||
+        taken.some((box) => touches(ahead, box)) ||
         everybody.some((body) => body.id !== person.id && touches(chip, faceOf(body)))
       if (inTheWay && !mustShow(person)) continue
       spots.set(person.id, PLAIN_SPOT)
