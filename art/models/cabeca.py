@@ -56,9 +56,9 @@ def at(x, y, z):
     return MIDDLE + Vector((x, y, z)) * HEAD_R
 
 
-def on_head(obj, arm):
+def on_head(obj, arm, bone="head"):
     obj.data.transform(HEAD_TILT)
-    return bind(obj, arm, "head")
+    return bind(obj, arm, bone)
 
 
 def full_cheeks(obj):

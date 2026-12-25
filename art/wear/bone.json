@@ -5,7 +5,8 @@
  "layer": 6,
  "slots": [
   "bone",
-  "bone-aba"
+  "bone-aba",
+  "bone-borda"
  ],
  "colors": {
   "bone": {
