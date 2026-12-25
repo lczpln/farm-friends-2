@@ -1,0 +1,781 @@
+{
+ "id": "lixo",
+ "label": "Lixo na água",
+ "note": "Decoration only (Lucas 2026-12-25): litter half sunk in the polluted stream of the Morro, cut at the waterline (y = 0). The game bobs it and never lets it be tapped (client world/water/WaterLitter). Forms Pneu, Garrafa, Garrafa virada, Lata.",
+ "footprint": false,
+ "groups": [
+  {
+   "id": "forma",
+   "label": "Forma",
+   "params": [
+    {
+     "id": "forma",
+     "label": "Forma",
+     "type": "select",
+     "options": [
+      [
+       "1",
+       "Pneu"
+      ],
+      [
+       "2",
+       "Garrafa"
+      ],
+      [
+       "3",
+       "Garrafa virada"
+      ],
+      [
+       "4",
+       "Lata"
+      ]
+     ],
+     "default": "1"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "Pneu": {
+   "forma": "1"
+  },
+  "Garrafa": {
+   "forma": "2"
+  },
+  "Garrafa virada": {
+   "forma": "3"
+  },
+  "Lata": {
+   "forma": "4"
+  }
+ },
+ "parts": [
+  {
+   "id": "pneu-1",
+   "if": "$forma == 1",
+   "material": "@rocha",
+   "shape": {
+    "subtract": [
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "rot": [
+         28,
+         0,
+         -16
+        ],
+        "at": [
+         0,
+         1.5,
+         0
+        ],
+        "union": [
+         {
+          "solid": "torus",
+          "r": 12,
+          "tube": 5
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "solid": "box",
+        "size": [
+         200,
+         80,
+         200
+        ],
+        "at": [
+         0,
+         -40,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sulco-1",
+   "if": "$forma == 1",
+   "material": "@rocha-funda",
+   "shape": {
+    "subtract": [
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "rot": [
+         28,
+         0,
+         -16
+        ],
+        "at": [
+         0,
+         1.5,
+         0
+        ],
+        "union": [
+         {
+          "solid": "torus",
+          "r": 15.6,
+          "tube": 1.9
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "solid": "box",
+        "size": [
+         200,
+         80,
+         200
+        ],
+        "at": [
+         0,
+         -40,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "corpo-2",
+   "if": "$forma == 2",
+   "material": "@couve",
+   "shape": {
+    "subtract": [
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "rot": [
+         0,
+         35,
+         78
+        ],
+        "at": [
+         0,
+         2,
+         0
+        ],
+        "union": [
+         {
+          "solid": "cylinder",
+          "r": 5,
+          "h": 20
+         },
+         {
+          "solid": "cylinder",
+          "r": 3,
+          "h": 6,
+          "at": [
+           0,
+           12,
+           0
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "solid": "box",
+        "size": [
+         200,
+         80,
+         200
+        ],
+        "at": [
+         0,
+         -40,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "rotulo-2",
+   "if": "$forma == 2",
+   "material": "@algodao",
+   "shape": {
+    "subtract": [
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "rot": [
+         0,
+         35,
+         78
+        ],
+        "at": [
+         0,
+         2,
+         0
+        ],
+        "union": [
+         {
+          "solid": "cylinder",
+          "r": 5.4,
+          "h": 7,
+          "at": [
+           0,
+           -1,
+           0
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "solid": "box",
+        "size": [
+         200,
+         80,
+         200
+        ],
+        "at": [
+         0,
+         -40,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "tampa-2",
+   "if": "$forma == 2",
+   "material": "@fruta",
+   "shape": {
+    "subtract": [
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "rot": [
+         0,
+         35,
+         78
+        ],
+        "at": [
+         0,
+         2,
+         0
+        ],
+        "union": [
+         {
+          "solid": "cylinder",
+          "r": 3.2,
+          "h": 3.4,
+          "at": [
+           0,
+           16,
+           0
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "solid": "box",
+        "size": [
+         200,
+         80,
+         200
+        ],
+        "at": [
+         0,
+         -40,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "corpo-3",
+   "if": "$forma == 3",
+   "material": "@couve",
+   "shape": {
+    "subtract": [
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "rot": [
+         0,
+         -35,
+         -74
+        ],
+        "at": [
+         0,
+         2,
+         0
+        ],
+        "union": [
+         {
+          "solid": "cylinder",
+          "r": 5,
+          "h": 20
+         },
+         {
+          "solid": "cylinder",
+          "r": 3,
+          "h": 6,
+          "at": [
+           0,
+           12,
+           0
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "solid": "box",
+        "size": [
+         200,
+         80,
+         200
+        ],
+        "at": [
+         0,
+         -40,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "rotulo-3",
+   "if": "$forma == 3",
+   "material": "@algodao",
+   "shape": {
+    "subtract": [
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "rot": [
+         0,
+         -35,
+         -74
+        ],
+        "at": [
+         0,
+         2,
+         0
+        ],
+        "union": [
+         {
+          "solid": "cylinder",
+          "r": 5.4,
+          "h": 7,
+          "at": [
+           0,
+           -1,
+           0
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "solid": "box",
+        "size": [
+         200,
+         80,
+         200
+        ],
+        "at": [
+         0,
+         -40,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "tampa-3",
+   "if": "$forma == 3",
+   "material": "@fruta",
+   "shape": {
+    "subtract": [
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "rot": [
+         0,
+         -35,
+         -74
+        ],
+        "at": [
+         0,
+         2,
+         0
+        ],
+        "union": [
+         {
+          "solid": "cylinder",
+          "r": 3.2,
+          "h": 3.4,
+          "at": [
+           0,
+           16,
+           0
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "solid": "box",
+        "size": [
+         200,
+         80,
+         200
+        ],
+        "at": [
+         0,
+         -40,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "corpo-4",
+   "if": "$forma == 4",
+   "material": "@fruta",
+   "shape": {
+    "subtract": [
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "rot": [
+         0,
+         30,
+         -68
+        ],
+        "at": [
+         0,
+         3.5,
+         0
+        ],
+        "union": [
+         {
+          "solid": "cylinder",
+          "r": 6.5,
+          "h": 15
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "solid": "box",
+        "size": [
+         200,
+         80,
+         200
+        ],
+        "at": [
+         0,
+         -40,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "faixa-4",
+   "if": "$forma == 4",
+   "material": "@algodao",
+   "shape": {
+    "subtract": [
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "rot": [
+         0,
+         30,
+         -68
+        ],
+        "at": [
+         0,
+         3.5,
+         0
+        ],
+        "union": [
+         {
+          "solid": "cylinder",
+          "r": 6.8,
+          "h": 4,
+          "at": [
+           0,
+           -1,
+           0
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "solid": "box",
+        "size": [
+         200,
+         80,
+         200
+        ],
+        "at": [
+         0,
+         -40,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "aro-4",
+   "if": "$forma == 4",
+   "material": "@agua-brilho",
+   "shape": {
+    "subtract": [
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "rot": [
+         0,
+         30,
+         -68
+        ],
+        "at": [
+         0,
+         3.5,
+         0
+        ],
+        "union": [
+         {
+          "solid": "cylinder",
+          "r": 6,
+          "h": 18
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "solid": "box",
+        "size": [
+         200,
+         80,
+         200
+        ],
+        "at": [
+         0,
+         -40,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "fundo-4",
+   "if": "$forma == 4",
+   "material": "@ardosia",
+   "shape": {
+    "subtract": [
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "rot": [
+         0,
+         30,
+         -68
+        ],
+        "at": [
+         0,
+         3.5,
+         0
+        ],
+        "union": [
+         {
+          "solid": "cylinder",
+          "r": 4.6,
+          "h": 1,
+          "at": [
+           0,
+           8.8,
+           0
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "solid": "box",
+        "size": [
+         200,
+         80,
+         200
+        ],
+        "at": [
+         0,
+         -40,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "anel-4",
+   "if": "$forma == 4",
+   "material": "@agua-brilho",
+   "shape": {
+    "subtract": [
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "rot": [
+         0,
+         30,
+         -68
+        ],
+        "at": [
+         0,
+         3.5,
+         0
+        ],
+        "union": [
+         {
+          "solid": "box",
+          "size": [
+           2.4,
+           1.4,
+           6
+          ],
+          "at": [
+           0,
+           9.4,
+           0
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "scale": "$art",
+      "union": [
+       {
+        "solid": "box",
+        "size": [
+         200,
+         80,
+         200
+        ],
+        "at": [
+         0,
+         -40,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "density": 2,
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ }
+}
