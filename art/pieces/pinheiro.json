@@ -94,11 +94,6 @@
     }
    }
   },
-  "Fino": {
-   "glb": {
-    "file": "models/pinheiro-fino.glb"
-   }
-  },
   "Largo": {
    "glb": {
     "file": "models/pinheiro-largo.glb"

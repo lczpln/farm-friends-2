@@ -9,9 +9,9 @@
   }
  ],
  "glb": {
-  "file": "models/arvore.glb",
-  "unit": 2,
-  "textureMode": "material"
+  "file": "models/arvore-dupla.glb",
+  "textureMode": "material",
+  "unit": 2
  },
  "materials": {
   "casca": {
@@ -98,11 +98,6 @@
   "Alta": {
    "glb": {
     "file": "models/arvore-alta.glb"
-   }
-  },
-  "Dupla": {
-   "glb": {
-    "file": "models/arvore-dupla.glb"
    }
   },
   "Cipos Alta": {

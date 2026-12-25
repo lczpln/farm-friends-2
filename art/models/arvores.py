@@ -42,6 +42,9 @@ FALLEN_REST = 0.6         # a lying crown's clumps flatten no lower than this ov
 # A young crown's right side comes this much nearer than its left (per unit to the right), as the first young tree's:
 # its shadow then falls down and to the right like every other tree's.
 CROWN_TURN = 0.8
+VINE_TOP = 48     # where a hanging vine starts inside the crown (art units up)
+VINE_BEND = 10    # its first stretch, still coming out of the leaves
+VINE_OUT = 9      # how far before the crown's middle it hangs
 SEEN_DROP = 0.577  # how far up a thing must go to look as high as one unit further back (iso camera, 30 degrees)
 
 
@@ -97,8 +100,8 @@ TREES = {
     "arvore-cipos-alta": {
         "seed": 43,
         "trunk": (6.4, 3.8, 34.0, (0.0, 0.0)),
-        "clumps": tufts_seen(17, [(-10, 0, 62, "L"), (11, 0, 64, "L"), (0, 2, 78, "L"), (-24, 1, 55, "M"), (25, 1, 57, "M"),
-                                  (0, 10, 56, "M"), (-12, 0, 86, "M"), (10, 0, 90, "M"), (-31, 2, 49, "S"), (33, 2, 50, "S")]),
+        "clumps": tufts_seen(17, [(-10, 0, 62, "L"), (11, 0, 64, "L"), (0, 1, 74, "L"), (-24, 1, 55, "M"), (25, 1, 57, "M"),
+                                  (0, 10, 56, "M"), (-10, 2, 78, "M"), (9, 2, 80, "M"), (-31, 2, 49, "S"), (33, 2, 50, "S")]),
         "limbs": [(28, 0), (30, 1), (24, 3), (26, 4)],
         "roots": 3,
         "vines": [(-27, 14), (-14, 26), (28, 10)],
@@ -107,7 +110,7 @@ TREES = {
     "arvore-cipos-torta": {
         "seed": 44,
         "trunk": (6.4, 3.8, 30.0, seen(-10, 0, 0)[:2]),
-        "clumps": tufts_seen(18, [(-16, 0, 62, "L"), (-31, 0, 55, "L"), (0, 1, 59, "L"), (13, 2, 53, "M"), (-43, 1, 48, "M"),
+        "clumps": tufts_seen(18, [(-16, 0, 62, "L"), (-31, 0, 55, "L"), (0, 1, 59, "L"), (14, 6, 52, "M"), (-43, 1, 48, "M"),
                                   (-17, 9, 52, "M"), (-22, -2, 75, "M"), (-7, -2, 72, "M"), (22, 3, 46, "S")]),
         "limbs": [(26, 0), (24, 1), (25, 2), (17, 3)],
         "roots": 3,
@@ -176,7 +179,7 @@ TREES = {
         "seed": 14,
         "trunk": (4.6, 2.8, 14.0, (0.0, 0.0)),
         "clumps": tufts_seen(12, [(-9, 0, 47, "L"), (-16, 2, 41, "S"), (-6, -2, 56, "S"),
-                                  (12, 2, 41, "L"), (19, 3, 36, "S"), (10, -1, 49, "S")]),
+                                  (10, 2, 40, "L"), (18, 3, 35, "S"), (8, -3, 48, "S"), (0, 2, 39, "S")]),
         "limbs": [(11, 0), (9, 4)],
         "roots": 3,
     },
@@ -322,8 +325,8 @@ PINES = {
     # narrow and tall, its skirts close together
     "pinheiro-fino": {"seed": 21, "top": 88, "tiers": [(18, 13.5, 20, 0), (30, 12.5, 19, 0), (42, 11, 18, 0), (54, 9.5, 17, 0),
                                                        (66, 7.5, 16, 0), (77, 5.5, 14, 0), (87, 3.5, 12, 0)]},
-    # low and wide, three heavy skirts to the grass
-    "pinheiro-largo": {"seed": 22, "top": 58, "tiers": [(11, 22, 25, 0), (26, 18, 23, 0), (41, 13.5, 21, 0), (56, 8.5, 18, 0)]},
+    # low and wide, heavy skirts on a short trunk
+    "pinheiro-largo": {"seed": 22, "top": 64, "tiers": [(20, 21, 25, 0), (35, 17, 22, 0), (49, 12, 20, 0), (64, 5.5, 14, 0)]},
     # an old one: bare below, its skirts apart and off the middle, the top bent
     "pinheiro-velho": {"seed": 23, "top": 76, "tiers": [(33, 17, 17, 2), (47, 12.5, 15, -3), (58, 13, 16, 3), (71, 8.5, 15, -1),
                                                         (81, 5, 14, 2)]},
@@ -360,13 +363,14 @@ ARAUCARIAS = {
                   ((-12, 3, 46), 6, 39)],
         "lichen": True,
     },
-    # still young: limbs in floors all up the trunk, longer below, a round tip
+    # still young: shorter, a thin trunk, short limbs all the way up at uneven heights, a round tip
     "araucaria-jovem": {
         "seed": 31,
-        "top": 74,
-        "tufts": [((-24, 2, 42), 7.5, 30), ((24, 1, 44), 7.5, 32), ((2, 9, 40), 6.5, 30), ((-18, 2, 57), 7, 46),
-                  ((19, 0, 59), 7, 48), ((0, 8, 56), 6, 46), ((-12, 1, 70), 6.5, 60), ((12, 1, 71), 6.5, 61),
-                  ((0, 0, 81), 7.5, 72)],
+        "top": 58,
+        "girth": 0.62,
+        "tufts": [((-21, 2, 33), 6.5, 23), ((17, 1, 39), 6, 29), ((4, 8, 31), 5.5, 23), ((-13, 2, 48), 6, 37),
+                  ((19, 0, 51), 5.5, 41), ((-3, 7, 44), 5, 36), ((-10, 1, 60), 5, 50), ((8, 1, 56), 5, 47),
+                  ((1, 0, 66), 6.5, 56)],
         "lichen": False,
     },
     # two crowns, one over the other, on a taller trunk
@@ -385,9 +389,10 @@ def araucaria(name, bark):
     """The serra's own pine, grown old: a bare trunk and a flat crown of limbs that curve up into tufts, like a candelabra."""
     spec = ARAUCARIAS[name]
     rng = random.Random(spec["seed"])
-    tube("tronco", [(6.2, seen(0, 0, 0)), (4.6, seen(0, 0, 3)), (3.8, seen(-1, 0, 24)), (3.2, seen(0, 0, 50)),
-                    (2.4, seen(1, 0, spec["top"]))], bark, rng)
-    roots(3, 4.6, bark, rng)
+    girth, top = spec.get("girth", 1.0), spec["top"]
+    trunk = [(6.2, 0, 0), (4.6, 0, 3), (3.8, -1, 24), (3.2, 0, min(50, top - 8)), (2.4, 1, top)]
+    tube("tronco", [(radius * girth, seen(right, 0, up)) for radius, right, up in trunk], bark, rng)
+    roots(3, 4.6 * girth, bark, rng)
     for k, ((right, near, up), r, from_z) in enumerate(spec["tufts"]):
         clump(f"copa-{k + 1}", seen(right, near, up), (r, r, r * 0.55), rng, material(f"copa-{k + 1}", (0.25, 0.4, 0.2)))
         rise = up - from_z
@@ -414,13 +419,15 @@ def tree(name, bark):
 
 def vine(k, right, end, rng):
     """A vine hanging from the crown to `end` over the grass, `right` of the trunk as seen, small leaves on both sides."""
-    near = CROWN_TURN * right + 10
-    lift = CROWN_TURN * right * SEEN_DROP
-    stem = [(1.25, seen(right + 1.4 * math.sin(z / 4), near, z + lift)) for z in range(end, 50, 3)]
+    near = CROWN_TURN * right
+    lift = near * SEEN_DROP
+    # it leaves from inside the crown and hangs a little before it
+    stem = [(1.25, seen(right + 1.4 * math.sin(z / 4), near + VINE_OUT * min(1.0, (VINE_TOP - z) / VINE_BEND), z + lift))
+            for z in range(end, VINE_TOP, 3)]
     tube(f"cipo{k}", stem, material("cipo", (0.2, 0.3, 0.1)), rng)
-    for j, z in enumerate(range(end, min(end + 26, 46), 6)):
+    for j, z in enumerate(range(end, min(end + 26, VINE_TOP - VINE_BEND), 6)):
         side = 2.8 if j % 2 else -2.8
-        clump(f"folha{k}.{j}", seen(right + side, near, z + lift), (2.8, 2.8, 2.3), rng, material("folha", (0.4, 0.5, 0.2)))
+        clump(f"folha{k}.{j}", seen(right + side, near + VINE_OUT, z + lift), (2.8, 2.8, 2.3), rng, material("folha", (0.4, 0.5, 0.2)))
 
 
 def root_plate(rng, bark):

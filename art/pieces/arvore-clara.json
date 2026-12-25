@@ -9,9 +9,9 @@
   }
  ],
  "glb": {
-  "file": "models/arvore.glb",
-  "unit": 2,
-  "textureMode": "material"
+  "file": "models/arvore-torta.glb",
+  "textureMode": "material",
+  "unit": 2
  },
  "materials": {
   "casca": {
@@ -92,11 +92,6 @@
   "Larga": {
    "glb": {
     "file": "models/arvore-larga.glb"
-   }
-  },
-  "Torta": {
-   "glb": {
-    "file": "models/arvore-torta.glb"
    }
   },
   "Cipos Torta": {

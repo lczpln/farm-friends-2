@@ -206,21 +206,6 @@
    "glb": {
     "file": "models/arvore-torta.glb"
    }
-  },
-  "Dupla": {
-   "glb": {
-    "file": "models/arvore-dupla.glb"
-   }
-  },
-  "Cipos Alta": {
-   "glb": {
-    "file": "models/arvore-cipos-alta.glb"
-   }
-  },
-  "Cipos Torta": {
-   "glb": {
-    "file": "models/arvore-cipos-torta.glb"
-   }
   }
  }
 }
