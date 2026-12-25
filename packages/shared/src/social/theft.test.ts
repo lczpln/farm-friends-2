@@ -33,7 +33,9 @@ import {
   THEFT_REFUSAL,
   theftCapacity,
   theftOutlook,
+  theftOutlookOn,
   victimDayLimit,
+  type RobbedFarm,
   type StolenUnit,
 } from './theft'
 import { brazilDay } from '../time/brazilTime'
@@ -195,6 +197,21 @@ describe('crop theft between friends (#191)', () => {
     expect(theftOutlook(farm('d').doc, thief, LATER)).toEqual({ left: 0, block: THEFT_REFUSAL.thiefLimit })
     expect(checkTheft({ ...farm('a'), now: LATER + DAY_MS }, thief, 0, 1)).toBeNull()
     expect(theftOutlook(farm('a').doc, thief, LATER + DAY_MS)).toEqual({ left: 3, block: null })
+  })
+
+  it('says how much a thief may still take on a farm by its tightest limit, and why it is nothing', () => {
+    const thief = marked()
+    const farm: RobbedFarm = { ownerId: 'dona', isOwnerNew: false, suffered: 2, ceiling: 6 }
+    const outlook = (seen: Partial<RobbedFarm> = {}) => theftOutlookOn({ ...farm, ...seen }, thief, LATER)
+    expect(outlook()).toEqual({ left: THEFT.perThiefFarmDay, block: null })
+    expect(outlook({ suffered: 5 })).toEqual({ left: 1, block: null })
+    expect(outlook({ suffered: 6 })).toEqual({ left: 0, block: THEFT_REFUSAL.victimLimit })
+    expect(outlook({ isOwnerNew: true }).block).toBe(THEFT_REFUSAL.ownerLevel)
+    blockThefts(thief, 'dona', LATER)
+    expect(outlook().block).toBe(THEFT_REFUSAL.caught)
+    expect(outlook({ ownerId: 'outra' }).block).toBeNull()
+    thief.progress.level = THEFT.minLevel - 1
+    expect(outlook().block).toBe(THEFT_REFUSAL.visitorLevel)
   })
 
   it('counts every garden and estufa cell, hen and milk animal once, ripe or not (#651)', () => {

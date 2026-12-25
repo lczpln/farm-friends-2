@@ -36,7 +36,11 @@ export class ChoreTaps {
     const chore = chores.find(pins.choreAt(x, y, over.length === 0))
     if (!chore) return undefined
     const { work } = chore
-    if (work.kind !== 'plots') return interactions.onPiece(work.pieceId)
+    if (work.kind === 'wild') return interactions.onPiece(work.pieceId)
+    if (work.kind === 'errand') {
+      const tapped = work.errand.tapped()
+      return tapped && { ...tapped, choreId: chore.id }
+    }
     const { u, v } = work.cell
     const centre = vec2(u + CELL_CENTRE, v + CELL_CENTRE)
     const anchor = tileToWorld(centre.x, centre.y, vec2())

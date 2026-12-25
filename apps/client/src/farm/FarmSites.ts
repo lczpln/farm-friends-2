@@ -1,5 +1,6 @@
 import { FARM_COMMAND, FARM_PIECE, isNearPiece, type GameMap, type MapPiece, type Vec2 } from '@ff2/shared'
 import type { GameAudio } from '../audio/GameAudio'
+import { pieceErrand } from '../chores/Errand'
 import type { FarmerChores } from '../chores/FarmerChores'
 import { SOUND } from '../constants/audio'
 import { EFFECT, PIECE_SQUASH } from '../constants/effects'
@@ -8,6 +9,7 @@ import { TOUCH_FEEDBACK } from '../constants/ui'
 import type { Player } from '../entities/Player'
 import { goFishing } from '../fishing/goFishing'
 import type { FishingSpot } from '../fishing/FishingSpot'
+import type { Interactions } from '../interaction/Interactions'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { BagPanel } from '../ui/BagPanel'
 import { squashFeel } from '../ui/kit/feel'
@@ -22,6 +24,7 @@ import type { WorkEffects } from './WorkEffects'
 export interface FarmSiteParts {
   scene: Phaser.Scene
   map: GameMap
+  interactions: Interactions
   session: FarmSession
   player: Player
   /** What the farmer was told to do: the can is filled in its turn. */
@@ -63,7 +66,7 @@ export class FarmSites {
   goToWell(): void {
     if (!this.parts.session.canWork) return
     const well = this.wellPiece()
-    if (well) this.parts.chores.addUse(well.id, well, () => this.drawWater())
+    if (well) this.parts.chores.addErrand(pieceErrand(this.parts.interactions, well, () => this.drawWater()))
   }
 
   /** At the box: the panel opens on what can go in it. */

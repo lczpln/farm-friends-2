@@ -29,10 +29,12 @@ export const DEPTH = {
   forestMarks: 760_001,
   /** The farmer's see-through copy while a piece in front of them is faded. */
   farmerGhost: 700_000,
-  /** The numbers over what the farmer was told to do: over the night's dark, under the names (chores/ChorePins). */
-  chorePins: 790_000,
   /** Other players' names, over everything on the ground. */
   names: 800_000,
+  /** The mask over a thief, but on the owner's screen, where it is a button (farm/TheftChase). */
+  thiefMask: 805_000,
+  /** The numbers over what the farmer was told to do: over the bars and the mask, so each can be read (chores/ChorePins). */
+  chorePins: 810_000,
   bubbles: 900_000,
   actionArc: 900_001,
   /** Over the world and bubbles, under the screen UI (UI_DEPTH), so proofs read the notices. */

@@ -32,14 +32,16 @@ export interface ChorePinsParts {
   tappable: () => readonly Phaser.GameObjects.Image[]
   /** The torches' flames (`torchFlames`). */
   flames: readonly Box[]
+  /** What else hangs over the ground now (world px); `standAgain` when more comes up. */
+  overhead: () => readonly Box[]
   /** A finger is marking plots now. */
   isPainting: () => boolean
 }
 
 /**
  * The numbers over what the farmer was told to do (Lucas 2026-12-25): one pin a thing, 1 on the next he gets to. As he
- * gets to a thing its pin folds away, then the others count down. A pin leans aside where it would hide another number
- * or something one may tap. The players' names and the answers to a touch keep off them.
+ * gets to a thing its pin folds away, then the others count down. A pin leans aside where it would hide another number,
+ * something one may tap or a theft's bar. The players' names and the answers to a touch keep off them.
  */
 export class ChorePins implements ChoreNumbers, NameNeighbour {
   private readonly pins = new Map<number, { pin: ChorePin; work: ChoreWork }>()
@@ -64,12 +66,12 @@ export class ChorePins implements ChoreNumbers, NameNeighbour {
     this.update()
   }
 
-  refuse(pieceId?: number): void {
-    const { scene, audio, imageOf } = this.parts
+  refuse(tapped?: ChoreWork): void {
+    const { scene, audio } = this.parts
     audio.play(SOUND.denied)
     for (const { pin } of this.pins.values()) pin.refuse()
-    const tapped = pieceId === undefined ? undefined : imageOf(pieceId)
-    if (tapped) shakeFeel(scene, [tapped], CHORE_PIN_FEEL.refuse)
+    const picture = tapped && this.pictureOf(tapped)
+    if (picture) shakeFeel(scene, [picture], CHORE_PIN_FEEL.refuse)
   }
 
   /** Once a frame: each pin stands on its thing, however far the camera is. */
@@ -80,6 +82,11 @@ export class ChorePins implements ChoreNumbers, NameNeighbour {
     else if (camera.zoom !== this.posedAtZoom) this.setPoses()
     const view = viewOf(camera)
     for (const { pin, work } of this.pins.values()) pin.standAt(this.tipOver(work), view, camera.zoom)
+  }
+
+  /** Something came up over the ground: the numbers it meets lean off it, and stay so until the next one folds. */
+  standAgain(): void {
+    if (this.pins.size > 0) this.setPoses()
   }
 
   /** The chore whose number is at a world point; the nearest miss counts too when the finger is on nothing else. */
@@ -134,7 +141,7 @@ export class ChorePins implements ChoreNumbers, NameNeighbour {
   }
 
   private setPoses(): void {
-    const { scene, imageOf, tappable, flames } = this.parts
+    const { scene, tappable, flames, overhead } = this.parts
     const camera = scene.cameras.main
     const { zoom } = camera
     this.posedAtZoom = zoom
@@ -143,19 +150,26 @@ export class ChorePins implements ChoreNumbers, NameNeighbour {
     const standing = [...this.pins.values()].flatMap(({ pin, work }) => {
       const tip = this.tipOver(work)
       if (!tip) return []
-      const image = work.kind === 'plots' ? undefined : imageOf(work.pieceId)
+      const image = this.pictureOf(work)
       if (image) numbered.add(image)
       return [{ pin, pose: pin.pose, tip, thing: image ? pictureBox(image) : cellBox(tip) }]
     })
-    const others = tappable().filter((image) => image.visible && !numbered.has(image))
-    const around = { view: boxOf(viewOf(camera)), things: others.map(pictureBox), flames }
+    // In a building the yard's pictures are still there, only this camera leaves them out.
+    const others = tappable().filter((image) => image.willRender(camera) && !numbered.has(image))
+    const around = { view: boxOf(viewOf(camera)), things: others.map(pictureBox), flames, overhead: overhead() }
     const poses = choosePoses(standing, around, isAway, 1 / zoom)
     standing.forEach(({ pin }, i) => pin.stand(poses[i]!, isAway))
   }
 
+  /** The picture of the thing as it stands now; none for plots, or when it is gone. */
+  private pictureOf(work: ChoreWork): Phaser.GameObjects.Image | undefined {
+    if (work.kind === 'plots') return undefined
+    return work.kind === 'wild' ? this.parts.imageOf(work.pieceId) : work.errand.picture()
+  }
+
   private tipOver(work: ChoreWork): Vec2 | undefined {
     if (work.kind === 'plots') return middleOf(work)
-    const image = this.parts.imageOf(work.pieceId)
+    const image = this.pictureOf(work)
     if (!image?.visible) return undefined
     const { heightShare, least, most } = CHORE_PIN.tip
     const height = image.displayHeight * image.originY

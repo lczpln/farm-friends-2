@@ -65,16 +65,18 @@ export interface PinSurroundings {
   readonly things: readonly Box[]
   /** They draw the eye: over a rock right behind one, a beak straight down seems to mean the torch (critic). */
   readonly flames: readonly Box[]
+  /** What else hangs over the ground: a theft's bar and the mask over it. */
+  readonly overhead: readonly Box[]
 }
 
 /**
  * How each pin should stand so that none hides another number, a thing that waits or anything else one may tap (critic:
- * the 6 hid the rock of the 4, whose beak then seemed to mean the 6), means a flame, or is cut by the screen's edge. A
- * pin moves only when that shows clearly more.
+ * the 6 hid the rock of the 4, whose beak then seemed to mean the 6), means a flame, is cut by the screen's edge or
+ * comes over what else hangs there. A pin moves only when that shows clearly more.
  */
 export function choosePoses(
   pins: readonly StandingPin[],
-  { view, things, flames }: PinSurroundings,
+  { view, things, flames, overhead }: PinSurroundings,
   isAway: boolean,
   scale: number,
 ): PinPose[] {
@@ -97,6 +99,7 @@ export function choosePoses(
           weight.thing * shareWithin(disc, other.thing) + weight.number * shareWithin(disc, discOf(other, poses[i]!))
       })
       for (const box of things) cost += weight.thing * shareWithin(disc, box)
+      for (const box of overhead) cost += weight.overhead * shareWithin(box, disc)
       for (const flame of flames) {
         cost += weight.thing * (shareWithin(disc, flame) + shareWithin(leadsTo(pin, pose), flame))
       }

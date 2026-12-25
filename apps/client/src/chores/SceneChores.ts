@@ -39,6 +39,8 @@ export interface SceneChoresParts {
   getUp?: () => void
   /** The flames of the map's torches (`torchFlames`): no number hides one, or seems to mean it. */
   flames?: readonly Box[]
+  /** What else hangs over the ground now (world px): the numbers keep off it. */
+  overhead?: () => readonly Box[]
 }
 
 /**
@@ -61,6 +63,7 @@ export class SceneChores {
       imageOf: (pieceId) => interactions.imageOf(pieceId),
       tappable: () => interactions.images,
       flames: parts.flames ?? [],
+      overhead: () => parts.overhead?.() ?? [],
       isPainting: () => ground?.isPainting() ?? false,
     })
     parts.others?.keepNamesOff(this.pins)
