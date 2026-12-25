@@ -19,6 +19,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import costura  # noqa: E402
 from cabeca import at, HEAD_R, HEAD_Z, head, on_head  # noqa: E402
 from cabelos import BUN_AT, BUN_R, head_wear, turned  # noqa: E402
 from rig import (LOFT_POWER, action, armature, bind, box, capsule, disc, ellipsoid, export_rigged, key_world, lerp_keys,  # noqa: E402
@@ -37,7 +38,7 @@ BUILDS = {
                   torso=[(0.92, 0.3, 0.25), (1.06, 0.32, 0.265), (1.28, 0.386, 0.3), (1.45, 0.44, 0.32), (1.56, 0.423, 0.3),
                          (1.65, 0.36, 0.26), (1.72, 0.267, 0.205), (1.8, 0.17, 0.145)],
                   # the shirt's hem rings, under the torso's (a little flare over the waist)
-                  hem=[(0.84, 0.365, 0.28)],
+                  hem=[(0.84, 0.385, 0.335)],
                   arm_out=(0.1, 0.13)),
     "mulher": dict(shoulder_x=0.31, chest=(0.32, 0.28, 0.41), hips=(0.37, 0.28, 0.25), arm_r=0.105, leg_r=0.145,
                    hand=0.145, foot=(0.155, 0.24, 0.12), bust=(0.25, 0.11, 0.1), height_art=46, ears=False, blush=True, moustache=False,
@@ -45,7 +46,7 @@ BUILDS = {
                    torso=[(0.96, 0.31, 0.25), (1.1, 0.225, 0.2), (1.28, 0.28, 0.24), (1.46, 0.32, 0.25), (1.57, 0.315, 0.24),
                           (1.67, 0.27, 0.2), (1.75, 0.2, 0.16), (1.83, 0.14, 0.12)],
                    # a fitted shirt: a straight hem over the hips, wider than they are so no trousers show through it
-                   hem=[(0.84, 0.44, 0.315), (0.98, 0.36, 0.27)],
+                   hem=[(0.84, 0.44, 0.335), (0.98, 0.36, 0.285)],
                    # the hands held out from the wide hips at rest (critic 2026-12-11: red over red, they vanished)
                    arm_out=(0.11, 0.2)),
 }
@@ -59,6 +60,10 @@ HIP_Z = 0.78
 HIP_X = 0.212
 KNEE_Z = 0.4
 ANKLE_Z = 0.08
+TROUSERS_TOP_Z = 0.9
+WAIST_UNDER_SHIRT = 0.75
+SHIRT_TAIL = 0.9
+SHIRT_TAIL_BELOW_HEM = 0.04
 ELBOW_DROP = 0.36
 HAND_DROP = 0.72
 # The forearm's angle (forward, degrees) while holding the can upright; the pour drops it by about 35 (critic: 32-38).
@@ -211,17 +216,6 @@ def shirt_ring(b, z):
     return [low[i] + (high[i] - low[i]) * share for i in (1, 2)]
 
 
-def front_depth(b, z):
-    """How far forward the shirt's front lies at height z, the bust included (the furthest within a button's height)."""
-    def at(h):
-        torso = shirt_ring(b, h)[1]
-        if not b["bust"]:
-            return torso
-        up = min(1.0, abs(h - CHEST_Z - 0.12) / b["bust"][2])
-        return max(torso, b["chest"][1] * 0.72 + b["bust"][1] * math.sqrt(1 - up * up))
-    return max(at(z - 0.05), at(z), at(z + 0.05))
-
-
 def on_chest(b, x, z):
     """The point of the shirt's front at x and height z."""
     rx, ry = shirt_ring(b, z)
@@ -229,13 +223,7 @@ def on_chest(b, x, z):
 
 
 def starter_clothes(arm, b):
-    """Buttons sit outside the shirt front. Borrow the shirt itself through the same material slot."""
-    seam = [(z, front_depth(b, z)) for z in ((0.91, 1.13, 1.3, 1.4, 1.53, 1.67) if b["bust"] else (0.91, 1.13, 1.3, 1.49, 1.67))]
-    for i, ((z, depth), (top, end)) in enumerate(zip(seam, seam[1:])):
-        a, btm = (0, -depth - CLOTH, z), (0, -end - CLOTH, top)
-        bind(capsule(f"vista.{i}", a, btm, 0.02, 0.02, "vista", 8, caps=False), arm, "spine")
-    for i, (height, depth) in enumerate((z, front_depth(b, z)) for z in (1.13, 1.37, 1.595)):
-        bind(ellipsoid(f"botao.{i}", (0.048, 0.04, 0.048), (0, -depth - CLOTH - 0.016, height), "botao", 10, 6), arm, "spine")
+    """What only the women's starter wardrobe has: a sleeveless top and a skirt."""
     if not b["bust"]:
         return
     # A second shell follows the shoulders of the undershirt, leaving both arms free.
@@ -255,21 +243,28 @@ def starter_clothes(arm, b):
         skirt.vertex_groups["hips"].add([vertex.index], 1 - weight, "REPLACE")
         left.add([vertex.index], weight * share, "REPLACE")
         right.add([vertex.index], weight * (1 - share), "REPLACE")
+    costura.sleeveless(arm)
+    costura.skirt(arm)
 
 
 def wardrobe(arm, b, bones, places):
     head_wear(arm, places)
     # camisa: the chest and short sleeves
-    # the torso's shape a cloth out, its hem flaring a little over the waist, and a collar band round the neck (the
-    # same slot: its depth edge draws the collar's line)
+    # the torso's shape a cloth out, its hem flaring a little over the waist, open at the neck
     above_hem = [r for r in b["torso"][:-1] if r[0] > b["hem"][-1][0]]
     bind(loft("camisa.tronco", grown(b["hem"] + above_hem, CLOTH), "camisa"), arm, "spine")
-    bind(loft("camisa.gola", [(NECK_Z - 0.05, 0.2, 0.17), (NECK_Z + 0.03, 0.18, 0.155)], "camisa", 16, 2.0), arm, "spine")
+    # its tail, just inside it and moving with the hips: where a bend or a stride brings them through the shirt, cloth shows
+    tail = ellipsoid("camisa.fralda", [r + CLOTH * SHIRT_TAIL for r in b["hips"]], (0, 0, HIP_Z + 0.08), "camisa", 16, 16)
+    bind(keep_above(tail, b["hem"][0][0] - SHIRT_TAIL_BELOW_HEM), arm, "hips")
+    costura.neck_band(arm, grown(above_hem[-2:], CLOTH))
+    costura.hem_band(arm, grown((b["hem"] + above_hem)[:2], CLOTH))
     if b["bust"]:
         # over the bust too, a shade further out than the underwear's, so the vest never shows through
         bind(ellipsoid("camisa.busto", [q + CLOTH for q in b["bust"]], (0, -b["chest"][1] * 0.72, CHEST_Z + 0.12), "camisa", 12, 8), arm, "spine")
     # calca: the hips and both legs to the ankle
-    bind(ellipsoid("calca.quadril", [r + CLOTH for r in b["hips"]], (0, 0, HIP_Z + 0.08), "calca", 16, 8), arm, "hips")
+    # (thinner under the shirt: a stride never lifts them through it, and bending never bares the underwear)
+    bind(keep_below(ellipsoid("calca.quadril", [r + CLOTH for r in b["hips"]], (0, 0, HIP_Z + 0.08), "calca", 16, 8), TROUSERS_TOP_Z), arm, "hips")
+    bind(ellipsoid("calca.cintura", [r + CLOTH * WAIST_UNDER_SHIRT for r in b["hips"]], (0, 0, HIP_Z + 0.08), "calca", 16, 8), arm, "hips")
     # the seam over the seat in the trousers' shadow tone, up to the shirt's hem: a thin slab through the hips. Below it
     # the legs stand apart, so nothing fills the gap between them
     seat = max(r[0] for r in b["hem"])
@@ -283,9 +278,11 @@ def wardrobe(arm, b, bones, places):
         # a straight open hem: one that widens stuck out as a spike on the shoulder's outline
         bind(capsule(f"camisa.manga.{side}", top, sleeve_end, b["arm_r"] * 1.1 + CLOTH * 1.4, b["arm_r"] * 1.1 + CLOTH * 1.4, "camisa", caps=False), arm, f"upperarm.{side}")
         bind(ellipsoid(f"camisa.ombro.{side}", [b["arm_r"] * 1.1 + CLOTH * 1.6] * 3, top, "camisa", 12, 8), arm, f"upperarm.{side}")
+        costura.cuff(arm, side, top, ua[1], b["arm_r"] * 1.1 + CLOTH * 1.46)
         th, sh = bones[f"thigh.{side}"], bones[f"shin.{side}"]
         bind(capsule(f"calca.coxa.{side}", th[0], th[1], b["leg_r"] * 1.15 + CLOTH, b["leg_r"] + CLOTH, f"calca-perna-{side}"), arm, f"thigh.{side}")
         bind(capsule(f"calca.canela.{side}", sh[0], (sx * HIP_X, 0, ANKLE_Z + 0.12), b["leg_r"] + CLOTH, b["leg_r"] * 0.95 + CLOTH, f"calca-perna-{side}"), arm, f"shin.{side}")
+        costura.rolled_hem(arm, side, (sx * HIP_X, 0, ANKLE_Z + 0.12), b["leg_r"] * 0.95 + CLOTH * 1.1)
         # each trouser leg and each boot its own slot (one colour): the line between them parts the legs and the feet,
         # which one slot drew as a single block from the front (critic 2026-12-11)
         # botas: a bigger foot and a cuff over the trousers' hem
@@ -296,6 +293,10 @@ def wardrobe(arm, b, bones, places):
         # a darker sole a little wider than the boot, so the foot reads as a boot and not a bare blob
         bind(flat_boot(ellipsoid(f"botas.sola.{side}", (f[0] + CLOTH, f[1] + CLOTH * 1.6, 0.035), (sx * HIP_X, -0.08, 0.035), "botas-sola", 12, 6), toe - CLOTH * 0.6), arm, f"shin.{side}")
         bind(capsule(f"botas.cano.{side}", (sx * HIP_X, 0, ANKLE_Z), (sx * HIP_X, 0, ANKLE_Z + 0.16), b["leg_r"] * 0.95 + CLOTH * 1.5, b["leg_r"] * 0.95 + CLOTH * 1.5, f"botas-{side}"), arm, f"shin.{side}")
+        costura.boot_top(arm, side, sx * (HIP_X + 0.016), ANKLE_Z + 0.11, b["leg_r"] * 0.95 + CLOTH * 1.5 + 0.004)
+    costura.shirts(arm, bool(b["bust"]))
+    costura.weaves(arm, b["hem"][0][0] + costura.HEM_BAND, above_hem[-1][0] - costura.NECK_BAND, arm_top(b, 1)[0])
+    costura.trousers(arm, b["hem"][0][0], HIP_X + b["leg_r"] * 1.15 + CLOTH + 0.01, b["hips"][1] + CLOTH + 0.004)
     # chapeu: a straw hat, tipped back so the eyes show under its brim from the iso camera: a flat brim, a domed
     # crown rising above it (its own slot, a tone darker) and a thin band between them
     brim_z = HEAD_Z + HAT_BRIM_Z

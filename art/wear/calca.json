@@ -7,7 +7,12 @@
   "calca",
   "calca-perna-l",
   "calca-perna-r",
-  "calca-vinco"
+  "calca-vinco",
+  "calca-cos",
+  "calca-barra-l",
+  "calca-barra-r",
+  "calca-bolso*",
+  "calca-costas-bolso*"
  ],
  "colors": {
   "calca": "@agua",
@@ -137,24 +142,24 @@
   "branca": {
    "colors": {
     "calca": {
-     "material": "plain",
+     "material": "pano",
      "values": {
       "color": "@algodao",
-      "brightness": 0.3
+      "brightness": 0.1
      }
     },
     "calca-perna-l": {
-     "material": "plain",
+     "material": "pano",
      "values": {
       "color": "@algodao",
-      "brightness": 0.3
+      "brightness": 0.1
      }
     },
     "calca-perna-r": {
-     "material": "plain",
+     "material": "pano",
      "values": {
       "color": "@algodao",
-      "brightness": 0.3
+      "brightness": 0.1
      }
     },
     "calca-vinco": {
@@ -169,24 +174,24 @@
   "rosa": {
    "colors": {
     "calca": {
-     "material": "plain",
+     "material": "pano",
      "values": {
       "color": "@rabanete",
-      "brightness": 0.32
+      "brightness": 0.24
      }
     },
     "calca-perna-l": {
-     "material": "plain",
+     "material": "pano",
      "values": {
       "color": "@rabanete",
-      "brightness": 0.32
+      "brightness": 0.24
      }
     },
     "calca-perna-r": {
-     "material": "plain",
+     "material": "pano",
      "values": {
       "color": "@rabanete",
-      "brightness": 0.32
+      "brightness": 0.24
      }
     },
     "calca-vinco": {

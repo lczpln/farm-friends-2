@@ -4,7 +4,8 @@
  "slot": "top",
  "layer": 3,
  "slots": [
-  "blusa"
+  "blusa",
+  "blusa-*"
  ],
  "colors": {
   "blusa": "@fruta"
@@ -22,7 +23,14 @@
   },
   "creme": {
    "colors": {
-    "blusa": "@algodao"
+    "blusa": "@algodao",
+    "blusa-*-d": {
+     "material": "pano",
+     "values": {
+      "color": "@algodao",
+      "brightness": -0.24
+     }
+    }
    }
   },
   "preto": {
@@ -32,16 +40,23 @@
   },
   "amarelo": {
    "colors": {
-    "blusa": "@milho"
+    "blusa": "@milho",
+    "blusa-*-d": {
+     "material": "pano",
+     "values": {
+      "color": "@milho",
+      "brightness": -0.24
+     }
+    }
    }
   },
   "rosa": {
    "colors": {
     "blusa": {
-     "material": "plain",
+     "material": "pano",
      "values": {
       "color": "@rabanete",
-      "brightness": 0.32
+      "brightness": 0.24
      }
     }
    }
@@ -59,10 +74,17 @@
   "branca": {
    "colors": {
     "blusa": {
-     "material": "plain",
+     "material": "pano",
      "values": {
       "color": "@algodao",
-      "brightness": 0.3
+      "brightness": 0.1
+     }
+    },
+    "blusa-*-d": {
+     "material": "pano",
+     "values": {
+      "color": "@algodao",
+      "brightness": -0.06
      }
     }
    }
