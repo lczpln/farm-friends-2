@@ -89,7 +89,7 @@ import { theftCounts } from '../ui/theft/theftCounts'
 import { FarmInput } from '../farm/FarmInput'
 import { FarmTouch } from '../farm/FarmTouch'
 import { DEPTH } from '../constants/depth'
-import { TreeRoomHint } from '../farm/TreeRoomHint'
+import { TreeSeedRefusal } from '../farm/TreeSeedRefusal'
 import { FarmWorkFlow } from '../farm/FarmWorkFlow'
 import { ScreenSpace } from '../farm/ScreenSpace'
 import { RECONNECT_AFTER_MS } from '../constants/net'
@@ -136,7 +136,6 @@ import type { PlayerStore } from '../state/PlayerStore'
 import { GameFeedback } from '../state/GameFeedback'
 import { FarmerPin } from '../ui/FarmerPin'
 import { createPaperPanelTexture } from '../ui/paperPanelTexture'
-import { createWorkMarkTextures } from '../work/workMarkTextures'
 import { WorkQueue } from '../work/WorkQueue'
 import { WorkEffects } from '../farm/WorkEffects'
 import { FigureComings } from '../net/FigureComings'
@@ -549,7 +548,6 @@ export class FarmScene extends Phaser.Scene {
     this.look.addFarmer(this, this.player.sprite)
 
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
-    createWorkMarkTextures(this)
     this.work = new WorkQueue(this, this.player, this.map.collision, (job) => this.workFlow.perform(job))
     this.painter = new SoilPainter(
       (cell, action, seedId, fromDrag, axis) => this.workFlow.markCell(cell, action, seedId, fromDrag, axis),
@@ -1198,7 +1196,7 @@ export class FarmScene extends Phaser.Scene {
       space: this.space,
       costTag: this.ui.costTag,
       pulseGardenSign: () => this.gardenGate?.pulse(),
-      treeRoom: new TreeRoomHint(this),
+      treeRefusal: new TreeSeedRefusal(this, this.ui.toast, this.ui.audio),
       areas: TOOL_AREAS,
     })
     this.areaControl = this.plots

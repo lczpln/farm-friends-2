@@ -1,8 +1,7 @@
 import { placePlotMark } from './plotSpace'
 import { TILE_HEIGHT, TILE_WIDTH, tileKey, tileToWorld, vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
-import { DEPTH } from '../constants/depth'
-import { WATER_OUTLINE } from '../constants/farm'
+import { WATER_OUTLINE, type CellOutlineLook } from '../constants/farm'
 import { TAP_OUTLINE } from '../constants/interaction'
 import { PAPER_INK } from '../constants/ui'
 import type { Cell } from '../interaction/SoilPainter'
@@ -22,14 +21,17 @@ export class WaterOutlines {
   private readonly shown = new Set<string>()
   private readonly at = vec2()
 
-  constructor(private readonly scene: Phaser.Scene) {
-    const line = mixColour(PAPER_INK, TAP_OUTLINE.colours.line, WATER_OUTLINE.inkLightened)
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly look: CellOutlineLook = WATER_OUTLINE,
+  ) {
+    const line = mixColour(PAPER_INK, TAP_OUTLINE.colours.line, look.inkLightened)
     // Inside the cell only, so a wet plot never wears its neighbours' lines; two outlined neighbours put their lines
     // side by side, one full line on the edge they share.
-    const shape = { width: TILE_WIDTH, height: TILE_HEIGHT, inset: 0, contour: 0, line: WATER_OUTLINE.line }
-    paintDiamondTexture(scene, WATER_OUTLINE.key, shape, {
+    const shape = { width: TILE_WIDTH, height: TILE_HEIGHT, inset: 0, contour: 0, line: look.line }
+    paintDiamondTexture(scene, look.key, shape, {
       colours: { contour: line, line, fill: line },
-      alpha: { contour: NOTHING, line: OPAQUE, fill: NOTHING },
+      alpha: { contour: NOTHING, line: OPAQUE, fill: look.fill },
     })
   }
 
@@ -57,7 +59,7 @@ export class WaterOutlines {
     const outline = this.outlineAt(key, cell)
     this.scene.tweens.killTweensOf(outline)
     outline.setVisible(true)
-    this.scene.tweens.add({ targets: outline, alpha: OPAQUE, duration: WATER_OUTLINE.fadeMs })
+    this.scene.tweens.add({ targets: outline, alpha: OPAQUE, duration: this.look.fadeMs })
   }
 
   private fadeOut(key: string): void {
@@ -68,7 +70,7 @@ export class WaterOutlines {
     this.scene.tweens.add({
       targets: outline,
       alpha: 0,
-      duration: WATER_OUTLINE.fadeMs,
+      duration: this.look.fadeMs,
       onComplete: () => outline.setVisible(false),
     })
   }
@@ -77,12 +79,8 @@ export class WaterOutlines {
     tileToWorld(cell.u + CELL_CENTRE, cell.v + CELL_CENTRE, this.at)
     const outline =
       this.outlines.get(key) ??
-      this.scene.add
-        .image(this.at.x, this.at.y, WATER_OUTLINE.key)
-        .setDepth(DEPTH.waterOutlines)
-        .setAlpha(0)
-        .setVisible(false)
-    placePlotMark(this.scene, outline, this.at, DEPTH.waterOutlines)
+      this.scene.add.image(this.at.x, this.at.y, this.look.key).setDepth(this.look.depth).setAlpha(0).setVisible(false)
+    placePlotMark(this.scene, outline, this.at, this.look.depth)
     this.outlines.set(key, outline)
     return outline
   }

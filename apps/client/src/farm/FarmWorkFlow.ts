@@ -32,7 +32,7 @@ import {
 } from '../constants/interaction'
 import { LOW_ENERGY } from '../constants/ui'
 import { shakeFeel } from '../ui/kit/feel'
-import type { TreeRoomHint } from './TreeRoomHint'
+import { isTreeRoomRefusal, type TreeSeedRefusal } from './TreeSeedRefusal'
 import { TREE_ROOM_REFUSED_MARK, WILD_TEXT } from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import type { Interactions } from '../interaction/Interactions'
@@ -82,7 +82,7 @@ export interface FarmWorkParts {
   space: ScreenSpace
   costTag: EnergyCostTag
   /** The clear ground a refused tree seed needs (#150). */
-  treeRoom: TreeRoomHint
+  treeRefusal: TreeSeedRefusal
   /** The work area picked for the hoe and the can (#401). */
   areas: ToolAreas
 }
@@ -129,6 +129,7 @@ export class FarmWorkFlow {
       this.refused(refusal, cell, fromDrag, seedId)
       return false
     }
+    if (action === ACTION.plantTree) this.parts.treeRefusal.clear()
     return work.add(job)
   }
 
@@ -217,12 +218,9 @@ export class FarmWorkFlow {
       this.parts.pulseGardenSign()
       return
     }
-    if (refusal === FARM_REFUSAL.noRoomForTree) {
+    if (isTreeRoomRefusal(refusal)) {
       if (cell) work.refuse(cell, TREE_ROOM_REFUSED_MARK)
-      if (fromDrag) return
-      audio.play(SOUND.denied)
-      if (cell) this.parts.treeRoom.show(cell)
-      toast.show(WILD_TEXT.treeNeedsRoom, ACTION_ICONS[ACTION.plantTree])
+      if (!fromDrag) this.parts.treeRefusal.show(refusal, cell)
       return
     }
     if (refusal === FARM_REFUSAL.bagFull) {

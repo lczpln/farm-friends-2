@@ -22,6 +22,11 @@ export const DEPTH = {
   groundMarkers: 2,
   worldSprites: 10,
   /** Above any y-sorted sprite (world y stays far below these). */
+  /** The places a tree seed can go on the Morro, over the crowns that would hide them and over
+   *  the hour's light (LIGHT_MAP_DEPTH), so the night never dims them (forest/ForestPlanting). */
+  forestPlaces: 760_000,
+  /** The seeds waiting to be planted there. */
+  forestMarks: 760_001,
   /** The farmer's see-through copy while a piece in front of them is faded. */
   farmerGhost: 700_000,
   /** Other players' names, over everything on the ground. */

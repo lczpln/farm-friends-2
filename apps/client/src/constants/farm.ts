@@ -1,4 +1,5 @@
 import { atDensity, type Biome } from '@ff2/shared'
+import { DEPTH } from './depth'
 
 /** The farm a debug run (?debug skips the entry screens) plays on. */
 export const DEFAULT_FARM: { name: string; biome: Biome } = { name: 'Sítio do Teste', biome: 'mata' }
@@ -61,9 +62,31 @@ export const SEED_CRATE_TEXT = {
  */
 export const WATER_OUTLINE = {
   key: 'water-outline-cell',
+  depth: DEPTH.waterOutlines,
+  /** How much of the cell's inside is painted with the line's colour. */
+  fill: 0,
   /** Rows of line inside the cell's edge. */
   line: atDensity(0.5),
   /** How far the ink is lightened towards the cream (0 = the ink, 1 = the cream). */
   inkLightened: 0.9,
   fadeMs: 150,
-} as const
+} as const satisfies CellOutlineLook
+
+/** How a set of outlined cells looks (farm/WaterOutlines). */
+export interface CellOutlineLook {
+  key: string
+  depth: number
+  fill: number
+  line: number
+  inkLightened: number
+  fadeMs: number
+}
+
+/** The places a tree seed can go on the Morro: seen through the crowns, so the line is thicker and the cell tinted. */
+export const FOREST_PLACE_OUTLINE = {
+  ...WATER_OUTLINE,
+  key: 'forest-place-cell',
+  depth: DEPTH.forestPlaces,
+  fill: 0.3,
+  line: atDensity(1),
+} as const satisfies CellOutlineLook

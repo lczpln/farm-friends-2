@@ -134,8 +134,8 @@ export function growWilds(ctx: FarmContext, farmers: readonly WildPlace[]): numb
 /**
  * The free grass of a farm now and what stands on it (growing, #147, planting a tree seed, #150, and what a storm
  * leaves, #305). `except`: a wild thing whose ground counts as free (the tree a storm is about to blow down).
- * `tightBeside`: the things whose own cells are taken while the grass beside them stays free (weeds beside a planted
- * tree); by default nothing goes beside anything.
+ * `tightBeside`: the things whose own cells are taken while the grass beside them stays free (weeds and trees beside a
+ * planted tree); by default nothing goes beside anything.
  */
 export function freeGrassNow(
   ctx: FarmContext,
@@ -275,7 +275,7 @@ export class FreeGrass {
   readonly covers: readonly Cover[]
 
   constructor(
-    private readonly map: GrowthGround,
+    readonly map: GrowthGround,
     private readonly ground: Ground,
     farmers: readonly WildPlace[],
   ) {

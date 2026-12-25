@@ -278,7 +278,8 @@ export const PLACES = {
   hill: {
     where: 'Fica depois da feira, na Vila do Sino. É uma floresta de todos os jogadores.',
     rain: 'Quanto mais árvores de pé, mais chove na região. Cortar todas deixa o tempo mais seco para todo mundo.',
-    plant: 'Qualquer um pode cortar e plantar ali. As árvores das fazendas também contam para a chuva.',
+    plant:
+      'Qualquer um pode cortar e plantar ali. Para plantar, escolha a semente de árvore na Bolsa e toque em um dos lugares marcados no chão. As árvores das fazendas também contam para a chuva.',
     farm: (cap: number): string => `Cada fazenda soma ou tira no máximo ${cap} árvores dessa conta.`,
     full: (trees: number): string => `Com ${trees} árvores na conta, a mata está completa.`,
     sign: (rows: number): string =>

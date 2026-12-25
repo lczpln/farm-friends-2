@@ -37,6 +37,8 @@ export const OCCLUDER_MIN_HEIGHT_PX = atDensity(28)
 export const OCCLUDED_ALPHA = 0.6
 /** Foliage can go ghostly; buildings and props stay more solid so they don't wash into the grass. */
 export const OCCLUDED_FOLIAGE_ALPHA = 0.45
+/** A crown over a seed going in the ground (`OcclusionFade.reveal`): a mound is small, so it needs a clearer view. */
+export const REVEALING_ALPHA = 0.15
 /** Pieces (atlas frames) that fade as foliage. */
 export const FOLIAGE_PIECES: ReadonlySet<string> = new Set([
   ...looksOf('arvore', 'arvore_cipos', 'pinheiro', 'pinheiro_araucaria'),

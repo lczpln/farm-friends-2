@@ -1,5 +1,7 @@
 import {
   FOREST_NAME,
+  ForestGround,
+  TREE_SEED,
   MAP_ID,
   type TiledMap,
   doorAt,
@@ -41,6 +43,7 @@ import { ACTION } from '../constants/interaction'
 import { watchMapRoom, type ConnectionWatch } from '../net/watchMapRoom'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
+import { SHOP_TEXT } from '../constants/shop'
 import { TRAIL_UI_SOUNDS } from '../constants/trail'
 import { PAPER_PANEL_KEY } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
@@ -49,6 +52,7 @@ import { reportClientError } from '../debug/errorReporter'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { Player } from '../entities/Player'
 import { createBagView } from '../farm/bagViews'
+import { WorkEffects } from '../farm/WorkEffects'
 import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
@@ -71,9 +75,10 @@ import { PlayerStore } from '../state/PlayerStore'
 import { RemoteFarmers } from '../net/RemoteFarmers'
 import { showPlaceSign } from '../ui/PlaceSign'
 import { ForestSign } from '../forest/ForestSign'
+import { ForestPlanting } from '../forest/ForestPlanting'
 import { ForestWork, FOREST_SOUNDS } from '../forest/ForestWork'
 import { HomePin } from '../trail/HomePin'
-import { BagPanel } from '../ui/BagPanel'
+import { BagPanel, type BagView } from '../ui/BagPanel'
 import { FarmHud } from '../ui/FarmHud'
 import { FarmerPin } from '../ui/FarmerPin'
 
@@ -135,6 +140,7 @@ export class ForestScene extends Phaser.Scene {
   private remote!: RemoteFarmers
   private voice!: SceneVoice
   private work!: ForestWork
+  private planting: ForestPlanting | undefined
   private sign!: ForestSign
   /** Set once the room let the player through a door: its closing is then expected. */
   private leaving = false
@@ -148,6 +154,7 @@ export class ForestScene extends Phaser.Scene {
     this.connection = undefined
     this.leaving = false
     this.walker = undefined
+    this.planting = undefined
     this.loading = new MapLoading(this, data?.splash)
     void this.connect()
   }
@@ -281,7 +288,7 @@ export class ForestScene extends Phaser.Scene {
       gift: (name) => this.gifts.start(name),
     })
     this.hud.updateTheftNews(this.store.now())
-    this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
+    this.bag = new BagPanel(this, [this.bagView()], (id) => this.audio.play(id))
     this.toast = new Toast(this)
     this.voice = new SceneVoice(this, {
       room,
@@ -312,13 +319,13 @@ export class ForestScene extends Phaser.Scene {
     })
 
     const keyboard = this.input.keyboard ? new KeyboardDirection(this.input.keyboard) : undefined
-    this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard, () => this.work.cancel())
+    this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard, () => this.stopWork())
     this.walker.snapCamera()
     const walker = this.walker
     this.farmerPin = new FarmerPin(
       this,
       this.player.sprite,
-      () => ({ top: this.hud.bottom, bottom: this.voice.top }),
+      () => ({ top: this.hud.bottom, bottom: this.bottomTop }),
       () => {
         this.audio.play(SOUND.tap)
         walker.recentre()
@@ -351,6 +358,7 @@ export class ForestScene extends Phaser.Scene {
       farmer: () => space.farmerOnScreen(),
       payoutFrom: () => space.payoutFrom(),
     })
+    const effects = new WorkEffects(this)
     this.work = new ForestWork(
       this,
       room,
@@ -365,7 +373,28 @@ export class ForestScene extends Phaser.Scene {
       this.reporter,
       feedback,
       space,
+      effects,
+      this.occlusion,
+      new ForestGround(this.map, ground),
+      () => this.planting?.groundChanged(),
     )
+    this.planting = new ForestPlanting({
+      scene: this,
+      room,
+      store: this.store,
+      player: this.player,
+      walker,
+      collision: this.map.collision,
+      effects,
+      occlusion: this.occlusion,
+      audio: this.audio,
+      toast: this.toast,
+      feedback,
+      freeCells: () => this.work.freeCells,
+      refusalOf: (cell, sown) => this.work.seedRefusal(cell, sown),
+      send: (cell) => this.work.plant(cell),
+      refused: (refusal) => this.work.refused(refusal),
+    })
 
     this.sign = new ForestSign(
       this,
@@ -383,7 +412,7 @@ export class ForestScene extends Phaser.Scene {
       this.homePin = new HomePin(
         this,
         foot,
-        () => ({ top: this.hud.bottom, bottom: this.voice.top }),
+        () => ({ top: this.hud.bottom, bottom: this.bottomTop }),
         () => {
           this.audio.play(SOUND.tap)
           walker.lookAt(foot.x, foot.y)
@@ -392,7 +421,7 @@ export class ForestScene extends Phaser.Scene {
     }
     this.pan = new CameraPan(
       this,
-      (over) => !this.startsOnUi(over),
+      (over) => !this.planting?.isHolding && !this.startsOnUi(over),
       () => {
         this.walker?.stopFollowing()
         this.bubbles.close()
@@ -411,6 +440,7 @@ export class ForestScene extends Phaser.Scene {
     new DebugOverlay(this, this.map)
     exposeWorldDebugApi(this.game, this, {
       bagPanel: this.bag,
+      bagButton: () => this.bag.buttonCentre(),
       player: this.player,
       bubbles: this.bubbles,
       walkTo: (u, v) => this.walker?.walkTo(u, v) ?? false,
@@ -424,7 +454,11 @@ export class ForestScene extends Phaser.Scene {
           ? { tab: this.sign.sheet.openTabIndex, names: this.sign.sheet.shownNames }
           : undefined,
       forestRankingTab: (index) => this.sign.sheet.tabCentre(index),
-      forestWorking: () => this.work.isBusy,
+      forestWorking: () => this.work.isBusy || !!this.planting?.isBusy,
+      forestFreeCells: () => [...this.work.freeCells],
+      bagItem: (index) => this.bag.shownEntries()[index]?.itemId,
+      forestSeedInHand: () => !!this.planting?.isHolding,
+      seedDoneButton: () => this.planting?.doneButtonCentre,
       trailDoors: () =>
         this.map.doors.map((door) => {
           const centre = doorCentre(door)
@@ -453,6 +487,7 @@ export class ForestScene extends Phaser.Scene {
     this.voice.update(performance.now(), deltaMs)
     this.remote.updateNames()
     this.work.update(deltaMs)
+    this.planting?.update(deltaMs)
     this.feet.length = 1
     this.feet[0] = this.player.sprite
     this.remote.appendFeet(this.feet)
@@ -473,6 +508,7 @@ export class ForestScene extends Phaser.Scene {
         this.bag.owns(o) ||
         this.sign.sheet.owns(o) ||
         this.gifts.owns(o) ||
+        this.planting?.owns(o) === true ||
         this.farmerPin.owns(o) ||
         this.homePin?.owns(o) === true,
     )
@@ -498,6 +534,7 @@ export class ForestScene extends Phaser.Scene {
       return
     }
     const tile = worldToTile(worldX, worldY, vec2())
+    if (this.planting?.tap(tile)) return
     if (tile.x < 1 && !doorAt(this.map, tile)) return
     const target = this.interactions.at(tile, over)
     if (!target) return
@@ -506,6 +543,7 @@ export class ForestScene extends Phaser.Scene {
   }
 
   private openNearest(): void {
+    if (this.planting?.isHolding) return
     const target = this.interactions.nearest(this.player.position)
     if (!target) return
     this.bubbles.show(this.work.actions(target))
@@ -514,16 +552,49 @@ export class ForestScene extends Phaser.Scene {
 
   private onAction(choice: ChosenAction) {
     this.audio.play(SOUND.tap)
-    this.work.cancel()
+    this.stopWork()
     if (choice.action === ACTION.walk) this.walker?.walkTo(choice.tile.x, choice.tile.y)
     else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(this.map, choice.target))
     else if (choice.action === ACTION.forestRanking) this.readSign()
+    else if (choice.action === ACTION.plantTree)
+      this.planting?.plantAt({ u: Math.floor(choice.tile.x), v: Math.floor(choice.tile.y) })
     else if (choice.pieceId !== undefined) {
       this.walker?.cancelArrival()
       this.walker?.follow()
       this.work.act(choice.pieceId, choice.action)
     }
   }
+  /** Drops the tree being chopped and the places marked for seeds. */
+  private stopWork(): void {
+    this.work.cancel()
+    this.planting?.cancel()
+  }
+
+  /** Where the interface at the bottom of the screen begins: what floats over the world keeps above it. */
+  private get bottomTop(): number {
+    return Math.min(this.voice.top, this.planting?.chipTop ?? Infinity)
+  }
+
+  /** The Bolsa, where the tree seed is the only one that can be planted on the hill. */
+  private bagView(): BagView {
+    const view = createBagView(this.store.doc)
+    return {
+      ...view,
+      actionOf: (entry) =>
+        entry.itemId === TREE_SEED.id && !entry.pendingLoot
+          ? { label: SHOP_TEXT.plant, run: () => this.holdSeed() }
+          : view.actionOf?.(entry),
+    }
+  }
+
+  private holdSeed(): void {
+    if (this.connection?.blocksPlay) return
+    this.bag.close()
+    this.bubbles.close()
+    this.work.cancel()
+    this.planting?.hold()
+  }
+
   /** Walks up to the forest sign (#321), then asks for its ranking. */
   private readSign(): void {
     const sign = this.sign.piece

@@ -95,6 +95,12 @@ export interface WorldDebugApi {
   forestRankingTabOnPage(index: number): ScreenPoint | null
   /** Whether the farmer is still walking to or swinging at a tree (Morro). */
   forestWorking(): boolean
+  /** The Morro's cells a tree seed can go in now. */
+  forestFreeCells(): { u: number; v: number }[]
+  /** Whether a tree seed is in the hand on the Morro. */
+  forestSeedInHand(): boolean
+  /** The green check that puts the seed in hand away (Morro). */
+  seedDoneButtonOnPage(): ScreenPoint | null
 }
 
 declare global {
@@ -150,6 +156,9 @@ export interface WorldDebugSource {
   forestRanking?: () => { tab: number; names: string[] } | undefined
   forestRankingTab?: (index: number) => ScreenPoint | null
   forestWorking?: () => boolean
+  forestFreeCells?: () => { u: number; v: number }[]
+  forestSeedInHand?: () => boolean
+  seedDoneButton?: () => ScreenPoint | undefined
 }
 
 export interface RiverFishingDebug {
@@ -213,6 +222,12 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     dollsDressing: () => dollsDressing(game),
     forestRanking: () => source.forestRanking?.() ?? null,
     forestWorking: () => source.forestWorking?.() ?? false,
+    forestFreeCells: () => source.forestFreeCells?.() ?? [],
+    forestSeedInHand: () => source.forestSeedInHand?.() ?? false,
+    seedDoneButtonOnPage: () => {
+      const at = source.seedDoneButton?.()
+      return at ? screenToPage(game, at) : null
+    },
     forestRankingTabOnPage: (index) => {
       const at = source.forestRankingTab?.(index)
       return at ? screenToPage(game, at) : null

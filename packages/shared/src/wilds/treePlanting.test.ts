@@ -16,7 +16,7 @@ import type { GameMap, MapPiece } from '../maps/GameMap'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { cloneDoc } from '../player/PlayerDoc'
 import { blockLaidOutGround } from '../layout/layoutGround'
-import { TREE_PLANT_ENERGY, TREE_PLANT_SPACING } from './treePlanting'
+import { TREE_PLANT_ENERGY } from './treePlanting'
 import { GROWN_WILD_FIRST_ID } from './wildIds'
 import { TREE_SEED_TREE, WILD_FRAME } from './wildSheets'
 import { wildNow, wildSpotOf, wildSpotsOf } from './wildSpots'
@@ -158,14 +158,28 @@ describe('planting a tree seed (#150)', () => {
     expect(plant(state, 8, PATH_ROW + 3).refusal).toBeNull()
   })
 
-  it('keeps one grass cell from any other tree, grown or planted', () => {
-    const state = farm()
-    const nearMapTree = { u: 4 + TREE_PLANT_SPACING - 1, v: 4 }
-    expect(plant(state, nearMapTree.u, nearMapTree.v).refusal).toBe(FARM_REFUSAL.noRoomForTree)
-    expect(plant(state, nearMapTree.u + 1, nearMapTree.v).refusal).toBeNull()
+  it('never goes side by side with another tree, grown or planted, but may touch it corner to corner', () => {
+    const state = farm(5)
+    expect(plant(state, 5, 4).refusal).toBe(FARM_REFUSAL.noRoomForTree)
+    expect(plant(state, 5, 5).refusal).toBeNull()
     expect(plant(state, FREE.u, FREE.v).refusal).toBeNull()
-    expect(plant(state, FREE.u, FREE.v + TREE_PLANT_SPACING - 1).refusal).toBe(FARM_REFUSAL.noRoomForTree)
-    expect(plant(state, FREE.u, FREE.v + TREE_PLANT_SPACING).refusal).toBeNull()
+    expect(plant(state, FREE.u, FREE.v + 1).refusal).toBe(FARM_REFUSAL.noRoomForTree)
+    expect(plant(state, FREE.u + 1, FREE.v + 1).refusal).toBeNull()
+  })
+
+  it('never shuts a part of the ground off (Lucas 2026-12-25)', () => {
+    const state = farm(10)
+    // Three corner to corner round a cell leave one way in; the fourth would close it, until one of them is gone.
+    const { u, v } = FREE
+    for (const [du, dv] of [
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+    ] as const)
+      expect(plant(state, u + du, v + dv).refusal).toBeNull()
+    expect(plant(state, u, v - 1).refusal).toBe(FARM_REFUSAL.closesTheWay)
+    state.doc.wilds[GROWN_WILD_FIRST_ID]!.stage = null
+    expect(plant(state, u, v - 1).refusal).toBeNull()
   })
 
   it('goes beside weeds, but not on them nor beside a rock (Lucas 2026-12-24)', () => {

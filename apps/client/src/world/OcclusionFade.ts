@@ -1,3 +1,4 @@
+import { atDensity } from '@ff2/shared'
 import type Phaser from 'phaser'
 import {
   FARMER_BODY_HEIGHT_PX,
@@ -9,6 +10,7 @@ import {
   OCCLUSION_FADE_MS,
   OCCLUSION_HIDE_AFTER_MS,
   OCCLUSION_SHOW_AFTER_MS,
+  REVEALING_ALPHA,
 } from '../constants/render'
 import { sortYOfDepth } from './depth'
 import type { OcclusionCutout } from './OcclusionCutout'
@@ -47,6 +49,9 @@ export function fadeToward(alpha: number, target: number, deltaMs: number, faded
 /** Heights on the farmer's body, as shares of its height above the foot, that a piece must cover to hide them. */
 const BODY_PROBES = [0.2, 0.5, 0.8] as const
 
+/** Where a small thing on the ground is looked for under a crown: its middle and both ends (world px from its middle). */
+const REVEAL_PROBES_PX = [0, atDensity(-6), atDensity(6)] as const
+
 /** Whether a piece's picture has an opaque pixel at (x, y), world px. */
 export type CoversPoint = (image: Phaser.GameObjects.Image, x: number, y: number) => boolean
 
@@ -60,6 +65,8 @@ interface Occluder {
   hiding: boolean
   /** How long `covering` has disagreed with `hiding`. */
   pendingMs: number
+  /** How much longer the piece stays see-through for what it covers on the ground (`reveal`); undefined = no more. */
+  revealMs?: number
 }
 
 /**
@@ -102,8 +109,9 @@ export class OcclusionFade {
   remove(image: Phaser.GameObjects.Image) {
     const i = this.occluders.findIndex((each) => each.image === image)
     if (i < 0) return
-    if (this.cutout?.fits(image)) this.cutout.set(image, false)
-    else if (image.alpha !== 1) image.setAlpha(1)
+    const isWindowed = this.cutout?.fits(image)
+    if (isWindowed) this.cutout?.set(image, false)
+    if (image.alpha !== 1 && (!isWindowed || this.occluders[i]!.revealMs !== undefined)) image.setAlpha(1)
     this.occluders.splice(i, 1)
   }
 
@@ -122,6 +130,15 @@ export class OcclusionFade {
     this.lastFootX = Number.NaN
   }
 
+  /** The pieces covering a point on the ground (world px) turn see-through for a while, wherever the farmer is. */
+  reveal(x: number, y: number, ms: number): void {
+    for (const occluder of this.occluders) {
+      const isInFront = sortYOfDepth(occluder.image.depth) > y
+      const covers = REVEAL_PROBES_PX.some((dx) => this.coversPoint(occluder.image, x + dx, y))
+      if (isInFront && covers) occluder.revealMs = ms
+    }
+  }
+
   /** Whether any piece in front of the farmer is faded (or fading) now. */
   get hidingFarmer(): boolean {
     // Through a window the farmer shows as they are: a ghost only over a piece that fades.
@@ -136,11 +153,15 @@ export class OcclusionFade {
       settleHiding(occluder, deltaMs)
       if (this.cutout?.fits(occluder.image)) {
         this.cutout.set(occluder.image, occluder.hiding)
-        continue
+        if (occluder.revealMs === undefined) continue
       }
       const { image, faded } = occluder
-      const target = occluder.hiding ? faded : 1
+      const isRevealing = (occluder.revealMs ?? 0) > 0
+      if (isRevealing) occluder.revealMs! -= deltaMs
+      const isHiding = occluder.hiding && !this.cutout?.fits(image)
+      const target = isRevealing ? REVEALING_ALPHA : isHiding ? faded : 1
       if (image.alpha !== target) image.setAlpha(fadeToward(image.alpha, target, deltaMs, faded))
+      if (!isRevealing && image.alpha === target) occluder.revealMs = undefined
     }
   }
 

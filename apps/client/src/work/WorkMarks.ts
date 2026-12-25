@@ -13,6 +13,7 @@ import {
 } from '../constants/interaction'
 import { shakeFeel } from '../ui/kit/feel'
 import type { Job } from './nearestJob'
+import { createWorkMarkTextures } from './workMarkTextures'
 
 const CELL_CENTRE = 0.5
 const FULL_TURN = Math.PI * 2
@@ -47,7 +48,11 @@ export class WorkMarks {
   private clockMs = 0
   private readonly scratch = vec2()
 
-  constructor(private readonly scene: Phaser.Scene) {
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly depth: number = DEPTH.groundMarkers,
+  ) {
+    createWorkMarkTextures(scene)
     for (let i = 0; i < MAX_WORK_MARKS; i++) {
       this.marks.push(this.addMark(WORK_MARK_KEY))
       this.phases.push(0)
@@ -129,11 +134,11 @@ export class WorkMarks {
   }
 
   private addMark(key: string): Phaser.GameObjects.Image {
-    return this.scene.add.image(0, 0, key).setDepth(DEPTH.groundMarkers).setVisible(false)
+    return this.scene.add.image(0, 0, key).setDepth(this.depth).setVisible(false)
   }
 
   private place(mark: Phaser.GameObjects.Image, job: Job): void {
     tileToWorld(job.u + CELL_CENTRE, job.v + CELL_CENTRE, this.scratch)
-    placePlotMark(this.scene, mark, this.scratch, DEPTH.groundMarkers)
+    placePlotMark(this.scene, mark, this.scratch, this.depth)
   }
 }
