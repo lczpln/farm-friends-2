@@ -252,7 +252,7 @@ export class FarmTouch {
       this.putToolAway()
       return
     }
-    if (p.interior?.tap(tile, worldX, worldY)) return
+    if (!p.jar()?.isUnder(over) && p.interior?.tap(tile, worldX, worldY)) return
     const estufa = p.interior?.estufa
     if (estufa) {
       tile.x /= estufa.scale

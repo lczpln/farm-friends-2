@@ -36,7 +36,7 @@ import { grindFeed, storeInSilo, takeEgg } from '../coop/coop'
 import { castLine, reelIn, type CatchResult } from '../fishing/fishing'
 import type { BuildWhat, CastLine, LevelProgress } from '../player/PlayerDoc'
 import { totalXpToReach } from '../progress/level'
-import { openJar } from '../progress/rested'
+import { openJar, seePlayer, touchPlayer } from '../progress/rested'
 import { settleStorms, stormsPassed } from '../wilds/storm'
 import { growWilds } from '../wilds/wildGrowth'
 import { cutWild, type CutResult } from '../wilds/wilds'
@@ -119,6 +119,9 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
     if (lieDown === !!energy.sleep) return outcome(FARM_REFUSAL.locked)
     settleEnergy(energy, ctx.now)
     energy.sleep = lieDown ? { bedTier: 0, since: ctx.now } : null
+    // The hours in bed fill the porch jar like the hours away, the game open or not (Lucas 2026-12-25).
+    if (lieDown) touchPlayer(ctx.doc.progress, ctx.now)
+    else seePlayer(ctx.doc.progress, ctx.now)
     return ALLOWED
   }
   // Background settlements and dismissing a notice are independent of the farmer's actions.

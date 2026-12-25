@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 import { PNG } from 'pngjs'
+import { JAR_TEXT } from '../apps/client/src/constants/porchJar'
 import {
   PHONE_TAG,
+  api,
   bubbleOf,
   cameraSettled,
   openGame,
@@ -26,6 +28,11 @@ const bubbleActions = (page: Page) => page.evaluate(() => window.__ff2!.bubbleOp
 
 test('the same farm opens the private bedroom and returns through its sill', async ({ page }) => {
   const errors = await openGame(page, startingAt(12, 16))
+  // The porch jar stands before the door: a tap on its flowers is its own (#206).
+  const jar = (await api(page, () => window.__ff2!.porchJar()))!.onPage
+  await page.mouse.click(jar.x, jar.y)
+  const note = await page.waitForFunction(() => window.__ff2!.porchJar()!.note)
+  expect([JAR_TEXT.empty.day.name, JAR_TEXT.empty.night.name]).toContain(await note.jsonValue())
   for (const [u, v, area, x, y] of [
     [9.9, 11.2, 'casa-quarto', 2.5, 5.5],
     [2.5, 6.5, 'farm', 11.5, 15],

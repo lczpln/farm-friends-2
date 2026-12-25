@@ -51,9 +51,9 @@ export interface PorchJarState {
 }
 
 /**
- * The jar on the farmhouse porch (#206): a butterfly or a firefly for every hour away. As the owner comes home it opens
- * by itself (Lucas 2026-12-24) and gives them to the Nível ring; a tap on it says what they do. The first time ever, a
- * paper under the medal says it unasked.
+ * The jar on the farmhouse porch (#206): a butterfly or a firefly for every hour away or in bed. As the owner comes home,
+ * or out of the house, it opens by itself (Lucas 2026-12-24) and gives them to the Nível ring; a tap on it says what they
+ * do. The first time ever, a paper under the medal says it unasked.
  */
 export class PorchJar {
   private readonly stand: JarStand
@@ -61,8 +61,6 @@ export class PorchJar {
   private readonly note: TagNote | undefined
   private readonly told: TagNote | undefined
   private opening: JarOpening | undefined
-  /** It opens by itself once a visit home. */
-  private opened = false
   private night = false
   /** When something last held the screen. */
   private busyAt: number
@@ -81,7 +79,7 @@ export class PorchJar {
 
   /** It is about to open, opening, or telling what it gives, in the yard: others with something to say wait for it. */
   get takesStage(): boolean {
-    const isDue = !this.opened && this.guests.count > 0 && this.parts.owner?.outdoors()
+    const isDue = this.guests.count > 0 && this.parts.owner?.outdoors()
     return isDue || this.opening !== undefined || !!this.told?.shown
   }
 
@@ -110,10 +108,15 @@ export class PorchJar {
     else this.wait(owner, now, outdoors)
   }
 
+  /** Whether it is what lies under the finger: it stands before the house door, which then takes no tap. */
+  isUnder(over: readonly Phaser.GameObjects.GameObject[]): boolean {
+    return !!this.parts.owner?.outdoors() && over.includes(this.stand.glass)
+  }
+
   /** A tap on what is under the finger. True when it was the jar's. */
   tap(over: readonly Phaser.GameObjects.GameObject[]): boolean {
     const { owner } = this.parts
-    if (!owner || !over.includes(this.stand.glass)) return false
+    if (!owner || !this.isUnder(over)) return false
     // They are already on their way: the ring answers.
     if (this.opening) return true
     if (this.guests.count > 0) this.open(owner)
@@ -142,7 +145,7 @@ export class PorchJar {
     }
     this.guests.update(now, outdoors)
     if (!outdoors || !owner.quiet()) this.busyAt = now
-    if (!this.opened && this.guests.count > 0 && now - this.busyAt >= PORCH_JAR.quietMs) this.open(owner)
+    if (this.guests.count > 0 && now - this.busyAt >= PORCH_JAR.quietMs) this.open(owner)
   }
 
   private open(owner: Owner): void {
@@ -151,7 +154,6 @@ export class PorchJar {
     const { progress } = session.store.doc
     const xp = jarXp(progress)
     const tells = xp > 0 && !progress.jar.told
-    this.opened = true
     if (xp > 0) {
       // What they bring is in the doc at once; the ring waits for each of them to land.
       hud.holdRest(xp)

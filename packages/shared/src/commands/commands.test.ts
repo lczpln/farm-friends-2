@@ -290,6 +290,21 @@ describe('server truth and client prediction', () => {
     expect(client.state.ground.terrainOf(4, 4)).toBe(GROUND_TERRAIN.tilled)
   })
 
+  it('fills the porch jar with the hours in bed while the game stays open, and only with those (#206)', () => {
+    const { server, client } = serverAndClient()
+    const toBed = T0 + 3 * HOUR_MS
+    const up = toBed + 8 * HOUR_MS
+    for (const [type, now] of [
+      [FARM_COMMAND.deitar, toBed],
+      [FARM_COMMAND.acordar, up],
+    ] as const) {
+      const { seq } = client.run({ type }, now)
+      client.confirm(executeFarmCommand(server, { type }, now, seq!).applied)
+    }
+    expect(server.doc.progress).toMatchObject({ jar: { hours: 8 }, seenAt: up })
+    expect(client.state.doc).toEqual(server.doc)
+  })
+
   it('keeps an in-person sale visible through reconnect and closing the receipt (#539)', () => {
     const { server, client } = serverAndClient()
     addItem(server.doc.inventory, 'rabanete', 3)

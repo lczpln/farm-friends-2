@@ -207,8 +207,8 @@ export const JAR_TEXT = {
   told: { name: 'Colher dá XP em dobro', line: 'até acabar o verde do anel' },
   bonus: { name: 'Só a colheita dá XP em dobro', left: (xp: string) => `Restam ${xp} XP de bônus` },
   empty: {
-    day: { name: 'Cada hora fora do jogo\ntraz uma borboleta', line: 'Elas dobram o XP da colheita' },
-    night: { name: 'Cada hora fora do jogo\ntraz um vaga-lume', line: 'Eles dobram o XP da colheita' },
+    day: { name: 'Cada hora fora do jogo ou\nna cama traz uma borboleta', line: 'Elas dobram o XP da colheita' },
+    night: { name: 'Cada hora fora do jogo ou\nna cama traz um vaga-lume', line: 'Eles dobram o XP da colheita' },
   },
 } as const
 

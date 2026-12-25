@@ -221,10 +221,10 @@ but trading with friends is cheaper.
 and tilling. Eleven repairs in order (poço, cerca, celeiro, ponte, monjolo, forno, casa, estufa, engenho, viveiro, bica)
 cost wood and stone, plus coins worth **1.5 days of a casual player's income at that level**, so each one is a goal.
 
-**Rested XP (proposal), the main lever for a fair pace.** Time away from the game fills a bonus pool (4 % of the
-current level's XP per hour away, up to one level); while it lasts, harvest XP counts double. It favours whoever plays
-less, without taking anything from who plays more, and it fits the bed and the night. With it, the XP curve goes from
-×4 to **×8** so the casual player still gets the last crop in about a month.
+**Rested XP (proposal), the main lever for a fair pace.** Time away from the game, or with the farmer in bed (Lucas
+2026-12-25), fills a bonus pool (4 % of the current level's XP per hour, up to one level); while it lasts, harvest XP
+counts double. It favours whoever plays less, without taking anything from who plays more, and it fits the bed and the
+night. With it, the XP curve goes from ×4 to **×8** so the casual player still gets the last crop in about a month.
 
 | Day | Level (non-stop / casual) | Earned that day (réis) | In pocket (réis) | Pocket in days of income | Plots | Repairs |
 |---|---|---|---|---|---|---|
