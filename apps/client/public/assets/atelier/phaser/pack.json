@@ -287,6 +287,8 @@
       "laranja",
       "amarelo",
       "creme",
+      "branca",
+      "rosa",
       "lilas",
       "roxo",
       "azul",
@@ -295,27 +297,6 @@
       "verde-escuro",
       "caqui",
       "preto"
-     ]
-    }
-   },
-   {
-    "type": "aseprite",
-    "key": "personagem_homem__botas_branca",
-    "textureURL": "personagens/homem/botas_branca.png",
-    "atlasURL": "personagens/homem/botas_branca.json",
-    "painted": {
-     "character": "homem",
-     "item": "botas",
-     "skins": [
-      null,
-      "morena",
-      "escura",
-      "clara",
-      "retinta"
-     ],
-     "variants": [
-      "branca",
-      "rosa"
      ]
     }
    },
@@ -344,32 +325,13 @@
       "laranja",
       "amarelo",
       "creme",
+      "branca",
+      "rosa",
       "lilas",
       "roxo",
       "azul",
       "verde",
       "couro"
-     ]
-    }
-   },
-   {
-    "type": "aseprite",
-    "key": "personagem_homem__calca_branca",
-    "textureURL": "personagens/homem/calca_branca.png",
-    "atlasURL": "personagens/homem/calca_branca.json",
-    "painted": {
-     "character": "homem",
-     "item": "calca",
-     "skins": [
-      null,
-      "morena",
-      "escura",
-      "clara",
-      "retinta"
-     ],
-     "variants": [
-      "branca",
-      "rosa"
      ]
     }
    },
@@ -393,8 +355,10 @@
       "azul",
       "verde",
       "creme",
+      "branca",
       "preto",
       "amarelo",
+      "rosa",
       "lilas",
       "laranja",
       "roxo",
@@ -403,27 +367,6 @@
       "caqui",
       "couro",
       "marrom"
-     ]
-    }
-   },
-   {
-    "type": "aseprite",
-    "key": "personagem_homem__camisa_branca",
-    "textureURL": "personagens/homem/camisa_branca.png",
-    "atlasURL": "personagens/homem/camisa_branca.json",
-    "painted": {
-     "character": "homem",
-     "item": "camisa",
-     "skins": [
-      null,
-      "morena",
-      "escura",
-      "clara",
-      "retinta"
-     ],
-     "variants": [
-      "branca",
-      "rosa"
      ]
     }
    },
@@ -469,35 +412,16 @@
       "creme",
       "preto",
       "amarelo",
+      "rosa",
       "lilas",
       "laranja",
+      "branca",
       "roxo",
       "jeans",
       "verde-escuro",
       "caqui",
       "couro",
       "marrom"
-     ]
-    }
-   },
-   {
-    "type": "aseprite",
-    "key": "personagem_homem__camisa-botoes_rosa",
-    "textureURL": "personagens/homem/camisa-botoes_rosa.png",
-    "atlasURL": "personagens/homem/camisa-botoes_rosa.json",
-    "painted": {
-     "character": "homem",
-     "item": "camisa-botoes",
-     "skins": [
-      null,
-      "morena",
-      "escura",
-      "clara",
-      "retinta"
-     ],
-     "variants": [
-      "rosa",
-      "branca"
      ]
     }
    },
@@ -520,38 +444,19 @@
       null,
       "azul",
       "verde",
+      "creme",
       "preto",
       "amarelo",
       "rosa",
       "lilas",
       "laranja",
+      "branca",
       "roxo",
       "jeans",
       "verde-escuro",
       "caqui",
       "couro",
       "marrom"
-     ]
-    }
-   },
-   {
-    "type": "aseprite",
-    "key": "personagem_homem__camisa-listrada_creme",
-    "textureURL": "personagens/homem/camisa-listrada_creme.png",
-    "atlasURL": "personagens/homem/camisa-listrada_creme.json",
-    "painted": {
-     "character": "homem",
-     "item": "camisa-listrada",
-     "skins": [
-      null,
-      "morena",
-      "escura",
-      "clara",
-      "retinta"
-     ],
-     "variants": [
-      "creme",
-      "branca"
      ]
     }
    },
@@ -575,56 +480,18 @@
       "azul",
       "verde",
       "creme",
+      "preto",
       "amarelo",
       "rosa",
       "lilas",
       "laranja",
+      "branca",
+      "roxo",
       "jeans",
+      "verde-escuro",
       "caqui",
       "couro",
       "marrom"
-     ]
-    }
-   },
-   {
-    "type": "aseprite",
-    "key": "personagem_homem__camisa-xadrez_preto",
-    "textureURL": "personagens/homem/camisa-xadrez_preto.png",
-    "atlasURL": "personagens/homem/camisa-xadrez_preto.json",
-    "painted": {
-     "character": "homem",
-     "item": "camisa-xadrez",
-     "skins": [
-      null,
-      "morena",
-      "escura",
-      "clara",
-      "retinta"
-     ],
-     "variants": [
-      "preto",
-      "roxo",
-      "verde-escuro"
-     ]
-    }
-   },
-   {
-    "type": "aseprite",
-    "key": "personagem_homem__camisa-xadrez_branca",
-    "textureURL": "personagens/homem/camisa-xadrez_branca.png",
-    "atlasURL": "personagens/homem/camisa-xadrez_branca.json",
-    "painted": {
-     "character": "homem",
-     "item": "camisa-xadrez",
-     "skins": [
-      null,
-      "morena",
-      "escura",
-      "clara",
-      "retinta"
-     ],
-     "variants": [
-      "branca"
      ]
     }
    },
@@ -1777,6 +1644,8 @@
       "laranja",
       "amarelo",
       "creme",
+      "branca",
+      "rosa",
       "lilas",
       "roxo",
       "azul",
@@ -1785,27 +1654,6 @@
       "verde-escuro",
       "caqui",
       "preto"
-     ]
-    }
-   },
-   {
-    "type": "aseprite",
-    "key": "personagem_mulher__botas_branca",
-    "textureURL": "personagens/mulher/botas_branca.png",
-    "atlasURL": "personagens/mulher/botas_branca.json",
-    "painted": {
-     "character": "mulher",
-     "item": "botas",
-     "skins": [
-      null,
-      "morena",
-      "escura",
-      "clara",
-      "retinta"
-     ],
-     "variants": [
-      "branca",
-      "rosa"
      ]
     }
    },
@@ -1834,32 +1682,13 @@
       "laranja",
       "amarelo",
       "creme",
+      "branca",
+      "rosa",
       "lilas",
       "roxo",
       "azul",
       "verde",
       "couro"
-     ]
-    }
-   },
-   {
-    "type": "aseprite",
-    "key": "personagem_mulher__calca_branca",
-    "textureURL": "personagens/mulher/calca_branca.png",
-    "atlasURL": "personagens/mulher/calca_branca.json",
-    "painted": {
-     "character": "mulher",
-     "item": "calca",
-     "skins": [
-      null,
-      "morena",
-      "escura",
-      "clara",
-      "retinta"
-     ],
-     "variants": [
-      "branca",
-      "rosa"
      ]
     }
    },
@@ -1888,32 +1717,13 @@
       "laranja",
       "amarelo",
       "creme",
+      "branca",
+      "rosa",
       "lilas",
       "roxo",
       "azul",
       "verde",
       "couro"
-     ]
-    }
-   },
-   {
-    "type": "aseprite",
-    "key": "personagem_mulher__saia_branca",
-    "textureURL": "personagens/mulher/saia_branca.png",
-    "atlasURL": "personagens/mulher/saia_branca.json",
-    "painted": {
-     "character": "mulher",
-     "item": "saia",
-     "skins": [
-      null,
-      "morena",
-      "escura",
-      "clara",
-      "retinta"
-     ],
-     "variants": [
-      "branca",
-      "rosa"
      ]
     }
    },
@@ -1939,35 +1749,16 @@
       "creme",
       "preto",
       "amarelo",
+      "rosa",
       "lilas",
       "laranja",
+      "branca",
       "roxo",
       "jeans",
       "verde-escuro",
       "caqui",
       "couro",
       "marrom"
-     ]
-    }
-   },
-   {
-    "type": "aseprite",
-    "key": "personagem_mulher__blusa-alca_rosa",
-    "textureURL": "personagens/mulher/blusa-alca_rosa.png",
-    "atlasURL": "personagens/mulher/blusa-alca_rosa.json",
-    "painted": {
-     "character": "mulher",
-     "item": "blusa-alca",
-     "skins": [
-      null,
-      "morena",
-      "escura",
-      "clara",
-      "retinta"
-     ],
-     "variants": [
-      "rosa",
-      "branca"
      ]
     }
    },
@@ -1991,8 +1782,10 @@
       "azul",
       "verde",
       "creme",
+      "branca",
       "preto",
       "amarelo",
+      "rosa",
       "lilas",
       "laranja",
       "roxo",
@@ -2001,27 +1794,6 @@
       "caqui",
       "couro",
       "marrom"
-     ]
-    }
-   },
-   {
-    "type": "aseprite",
-    "key": "personagem_mulher__camisa_branca",
-    "textureURL": "personagens/mulher/camisa_branca.png",
-    "atlasURL": "personagens/mulher/camisa_branca.json",
-    "painted": {
-     "character": "mulher",
-     "item": "camisa",
-     "skins": [
-      null,
-      "morena",
-      "escura",
-      "clara",
-      "retinta"
-     ],
-     "variants": [
-      "branca",
-      "rosa"
      ]
     }
    },
@@ -2067,35 +1839,16 @@
       "creme",
       "preto",
       "amarelo",
+      "rosa",
       "lilas",
       "laranja",
+      "branca",
       "roxo",
       "jeans",
       "verde-escuro",
       "caqui",
       "couro",
       "marrom"
-     ]
-    }
-   },
-   {
-    "type": "aseprite",
-    "key": "personagem_mulher__camisa-botoes_rosa",
-    "textureURL": "personagens/mulher/camisa-botoes_rosa.png",
-    "atlasURL": "personagens/mulher/camisa-botoes_rosa.json",
-    "painted": {
-     "character": "mulher",
-     "item": "camisa-botoes",
-     "skins": [
-      null,
-      "morena",
-      "escura",
-      "clara",
-      "retinta"
-     ],
-     "variants": [
-      "rosa",
-      "branca"
      ]
     }
    },
@@ -2118,38 +1871,19 @@
       null,
       "azul",
       "verde",
+      "creme",
       "preto",
       "amarelo",
       "rosa",
       "lilas",
       "laranja",
+      "branca",
       "roxo",
       "jeans",
       "verde-escuro",
       "caqui",
       "couro",
       "marrom"
-     ]
-    }
-   },
-   {
-    "type": "aseprite",
-    "key": "personagem_mulher__camisa-listrada_creme",
-    "textureURL": "personagens/mulher/camisa-listrada_creme.png",
-    "atlasURL": "personagens/mulher/camisa-listrada_creme.json",
-    "painted": {
-     "character": "mulher",
-     "item": "camisa-listrada",
-     "skins": [
-      null,
-      "morena",
-      "escura",
-      "clara",
-      "retinta"
-     ],
-     "variants": [
-      "creme",
-      "branca"
      ]
     }
    },
@@ -2173,56 +1907,18 @@
       "azul",
       "verde",
       "creme",
+      "preto",
       "amarelo",
       "rosa",
       "lilas",
       "laranja",
+      "branca",
+      "roxo",
       "jeans",
+      "verde-escuro",
       "caqui",
       "couro",
       "marrom"
-     ]
-    }
-   },
-   {
-    "type": "aseprite",
-    "key": "personagem_mulher__camisa-xadrez_preto",
-    "textureURL": "personagens/mulher/camisa-xadrez_preto.png",
-    "atlasURL": "personagens/mulher/camisa-xadrez_preto.json",
-    "painted": {
-     "character": "mulher",
-     "item": "camisa-xadrez",
-     "skins": [
-      null,
-      "morena",
-      "escura",
-      "clara",
-      "retinta"
-     ],
-     "variants": [
-      "preto",
-      "roxo",
-      "verde-escuro"
-     ]
-    }
-   },
-   {
-    "type": "aseprite",
-    "key": "personagem_mulher__camisa-xadrez_branca",
-    "textureURL": "personagens/mulher/camisa-xadrez_branca.png",
-    "atlasURL": "personagens/mulher/camisa-xadrez_branca.json",
-    "painted": {
-     "character": "mulher",
-     "item": "camisa-xadrez",
-     "skins": [
-      null,
-      "morena",
-      "escura",
-      "clara",
-      "retinta"
-     ],
-     "variants": [
-      "branca"
      ]
     }
    },

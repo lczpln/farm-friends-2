@@ -299,6 +299,13 @@ it was drawn by the same artist as that house.
   three quarters, not only idle. Eyes are 2x3 px, both whole in three quarters; pink blush only on the woman. The creation
   screen offers one pair of glasses (`oculos-grau`); the others in `art/wear` wait for the wardrobe: an item is exported
   only once a character's `wardrobe` lists it.
+- Sewing (Lucas 2026-12-24): the clothes' detail never changes the frame or the pixel size. `art/models/costura.py` sews it on
+  the bodies' clothes: what is thinner than 2 px (a collar, a button, a fold) is a mark, one letter a pixel, laid on the grid by
+  the characters' `glb.snap`; what is wider (a cuff, a hem, a stripe, the plaid) is a shape that rides the body. The characters'
+  `glb.recipes` give each its tone off the cloth's own colour (`of`, `tone`), so a new colour needs nothing drawn; on the dark
+  colours the plaid's threads are lighter than the cloth (`camisa-xadrez.json`). The game draws each garment alone on the bare
+  body, so a hip that comes through a shirt is a hole where the trousers show: the shirt's tail (`camisa.fralda`) and the
+  trousers' waist (`calca.cintura`) follow the hips to close it. A new garment needs its own; look at it hoeing and picking.
 - Still provisional: the action bubbles' paper texture and icons and the foot shadow
   (drawn in code until atelier's paper material and the character shadow are exported for the game).
 - Screen (Lucas, 2026-12-05): played upright on phones. About 360 art px (180 at density 1) across at a whole device zoom; a wider

@@ -646,6 +646,8 @@
       "laranja",
       "amarelo",
       "creme",
+      "branca",
+      "rosa",
       "lilas",
       "roxo",
       "azul",
@@ -657,14 +659,6 @@
      ],
      "atlas": "personagens/homem/botas.png",
      "sheet": "personagens/homem/botas.json"
-    },
-    {
-     "variants": [
-      "branca",
-      "rosa"
-     ],
-     "atlas": "personagens/homem/botas_branca.png",
-     "sheet": "personagens/homem/botas_branca.json"
     }
    ]
   },
@@ -684,6 +678,8 @@
       "laranja",
       "amarelo",
       "creme",
+      "branca",
+      "rosa",
       "lilas",
       "roxo",
       "azul",
@@ -692,14 +688,6 @@
      ],
      "atlas": "personagens/homem/calca.png",
      "sheet": "personagens/homem/calca.json"
-    },
-    {
-     "variants": [
-      "branca",
-      "rosa"
-     ],
-     "atlas": "personagens/homem/calca_branca.png",
-     "sheet": "personagens/homem/calca_branca.json"
     }
    ]
   },
@@ -714,8 +702,10 @@
       "azul",
       "verde",
       "creme",
+      "branca",
       "preto",
       "amarelo",
+      "rosa",
       "lilas",
       "laranja",
       "roxo",
@@ -727,14 +717,6 @@
      ],
      "atlas": "personagens/homem/camisa.png",
      "sheet": "personagens/homem/camisa.json"
-    },
-    {
-     "variants": [
-      "branca",
-      "rosa"
-     ],
-     "atlas": "personagens/homem/camisa_branca.png",
-     "sheet": "personagens/homem/camisa_branca.json"
     },
     {
      "variants": [
@@ -758,8 +740,10 @@
       "creme",
       "preto",
       "amarelo",
+      "rosa",
       "lilas",
       "laranja",
+      "branca",
       "roxo",
       "jeans",
       "verde-escuro",
@@ -769,14 +753,6 @@
      ],
      "atlas": "personagens/homem/camisa-botoes.png",
      "sheet": "personagens/homem/camisa-botoes.json"
-    },
-    {
-     "variants": [
-      "rosa",
-      "branca"
-     ],
-     "atlas": "personagens/homem/camisa-botoes_rosa.png",
-     "sheet": "personagens/homem/camisa-botoes_rosa.json"
     }
    ]
   },
@@ -790,11 +766,13 @@
       null,
       "azul",
       "verde",
+      "creme",
       "preto",
       "amarelo",
       "rosa",
       "lilas",
       "laranja",
+      "branca",
       "roxo",
       "jeans",
       "verde-escuro",
@@ -804,14 +782,6 @@
      ],
      "atlas": "personagens/homem/camisa-listrada.png",
      "sheet": "personagens/homem/camisa-listrada.json"
-    },
-    {
-     "variants": [
-      "creme",
-      "branca"
-     ],
-     "atlas": "personagens/homem/camisa-listrada_creme.png",
-     "sheet": "personagens/homem/camisa-listrada_creme.json"
     }
    ]
   },
@@ -826,33 +796,21 @@
       "azul",
       "verde",
       "creme",
+      "preto",
       "amarelo",
       "rosa",
       "lilas",
       "laranja",
+      "branca",
+      "roxo",
       "jeans",
+      "verde-escuro",
       "caqui",
       "couro",
       "marrom"
      ],
      "atlas": "personagens/homem/camisa-xadrez.png",
      "sheet": "personagens/homem/camisa-xadrez.json"
-    },
-    {
-     "variants": [
-      "preto",
-      "roxo",
-      "verde-escuro"
-     ],
-     "atlas": "personagens/homem/camisa-xadrez_preto.png",
-     "sheet": "personagens/homem/camisa-xadrez_preto.json"
-    },
-    {
-     "variants": [
-      "branca"
-     ],
-     "atlas": "personagens/homem/camisa-xadrez_branca.png",
-     "sheet": "personagens/homem/camisa-xadrez_branca.json"
     }
    ]
   },
