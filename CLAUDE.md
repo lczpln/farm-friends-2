@@ -281,6 +281,7 @@ it was drawn by the same artist as that house.
   docs and maps keep the piece's name, and `treeLook(frame, id)` (`world/pieceName`) picks the drawing by the tree's id, so every
   image, shadow or falling copy of a tree asks it. A new drawing needs its wind stack (`art/anims/vento-*`, in `PIECE_LOOPS`) and its
   kind's `COVERING_BOXES` widened. Another green is another piece file (`arvore-clara`, `arvore-fria`): a preset can't recolour a `.glb`.
+  A leaning or lopsided `.glb` needs `"center": false`, or it stands off its foot; nothing in it may hang below the ground (a vine), or the whole tree is lifted.
 - Fences: Tiled cannot turn iso pieces, so each direction is its own frame: `cerca-curta` runs down-right,
   `cerca-lado_desce-esquerda` down-left, `cerca-canto_<fundo|direita|frente|esquerda>` the corners. A run is 52 art
   units = 1.15 tiles (a tile's side is 32 * sqrt 2 art units on the ground).

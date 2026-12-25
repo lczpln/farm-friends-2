@@ -2794,8 +2794,8 @@
   {
    "id": 60,
    "image": "pecas/arvore-clara.png",
-   "imagewidth": 244,
-   "imageheight": 340,
+   "imagewidth": 300,
+   "imageheight": 318,
    "properties": [
     {
      "name": "piece",
@@ -2825,24 +2825,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 122,
-      "y": 170,
+      "x": 150,
+      "y": 159,
       "polygon": [
        {
-        "x": -25.5,
-        "y": -23.73
+        "x": 2.57,
+        "y": -12.65
        },
        {
-        "x": -5.18,
-        "y": -13.57
+        "x": 22.9,
+        "y": -2.49
        },
        {
-        "x": -31.82,
-        "y": -0.25
+        "x": -3.74,
+        "y": 10.83
        },
        {
-        "x": -52.14,
-        "y": -10.41
+        "x": -24.07,
+        "y": 0.67
        }
       ]
      }
@@ -2852,8 +2852,8 @@
   {
    "id": 61,
    "image": "pecas/arvore-clara_nova.png",
-   "imagewidth": 70,
-   "imageheight": 152,
+   "imagewidth": 78,
+   "imageheight": 156,
    "properties": [
     {
      "name": "piece",
@@ -2888,24 +2888,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 35,
-      "y": 76,
+      "x": 39,
+      "y": 78,
       "polygon": [
        {
-        "x": -2.59,
-        "y": -4.53
+        "x": 0.8,
+        "y": -6.21
        },
        {
-        "x": 8.35,
-        "y": 0.94
+        "x": 11.74,
+        "y": -0.74
        },
        {
-        "x": -5.53,
-        "y": 7.87
+        "x": -2.13,
+        "y": 6.19
        },
        {
-        "x": -16.46,
-        "y": 2.4
+        "x": -13.07,
+        "y": 0.72
        }
       ]
      }
@@ -2915,8 +2915,8 @@
   {
    "id": 62,
    "image": "pecas/arvore-clara_nova-larga.png",
-   "imagewidth": 114,
-   "imageheight": 154,
+   "imagewidth": 110,
+   "imageheight": 152,
    "properties": [
     {
      "name": "piece",
@@ -2951,24 +2951,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 57,
-      "y": 77,
+      "x": 55,
+      "y": 76,
       "polygon": [
        {
-        "x": -0.25,
-        "y": -6.53
+        "x": -1.86,
+        "y": -5.66
        },
        {
-        "x": 13.45,
-        "y": 0.32
+        "x": 11.84,
+        "y": 1.19
        },
        {
-        "x": 1.69,
-        "y": 6.2
+        "x": 0.08,
+        "y": 7.07
        },
        {
-        "x": -12.01,
-        "y": -0.66
+        "x": -13.62,
+        "y": 0.22
        }
       ]
      }
@@ -2978,8 +2978,8 @@
   {
    "id": 63,
    "image": "pecas/arvore-clara_larga.png",
-   "imagewidth": 184,
-   "imageheight": 300,
+   "imagewidth": 190,
+   "imageheight": 306,
    "properties": [
     {
      "name": "piece",
@@ -3014,24 +3014,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 92,
-      "y": 150,
+      "x": 95,
+      "y": 153,
       "polygon": [
        {
-        "x": -5.1,
-        "y": -9.1
+        "x": -1.35,
+        "y": -11.71
        },
        {
-        "x": 20.93,
-        "y": 3.91
+        "x": 24.68,
+        "y": 1.31
        },
        {
-        "x": -4.35,
-        "y": 16.55
+        "x": -0.6,
+        "y": 13.95
        },
        {
-        "x": -30.38,
-        "y": 3.54
+        "x": -26.63,
+        "y": 0.93
        }
       ]
      }
@@ -3041,8 +3041,8 @@
   {
    "id": 64,
    "image": "pecas/arvore-clara_cipos-torta.png",
-   "imagewidth": 234,
-   "imageheight": 326,
+   "imagewidth": 224,
+   "imageheight": 342,
    "properties": [
     {
      "name": "piece",
@@ -3077,24 +3077,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 117,
-      "y": 163,
+      "x": 112,
+      "y": 171,
       "polygon": [
        {
-        "x": -64.7,
-        "y": -21.02
+        "x": -88.3,
+        "y": -29.53
        },
        {
-        "x": -54.18,
-        "y": -15.76
+        "x": -77.78,
+        "y": -24.27
        },
        {
-        "x": -61.57,
-        "y": -12.07
+        "x": -85.17,
+        "y": -20.57
        },
        {
-        "x": -72.09,
-        "y": -17.33
+        "x": -95.69,
+        "y": -25.83
        }
       ]
      }
@@ -3180,8 +3180,8 @@
   {
    "id": 67,
    "image": "pecas/arvore-fria.png",
-   "imagewidth": 238,
-   "imageheight": 352,
+   "imagewidth": 252,
+   "imageheight": 344,
    "properties": [
     {
      "name": "piece",
@@ -3211,24 +3211,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 119,
-      "y": 176,
+      "x": 126,
+      "y": 172,
       "polygon": [
        {
-        "x": -14.72,
-        "y": -17.86
+        "x": -7.81,
+        "y": -13.72
        },
        {
-        "x": 16.57,
-        "y": -2.21
+        "x": 23.48,
+        "y": 1.92
        },
        {
-        "x": -7.19,
-        "y": 9.67
+        "x": -0.27,
+        "y": 13.8
        },
        {
-        "x": -38.48,
-        "y": -5.98
+        "x": -31.57,
+        "y": -1.85
        }
       ]
      }
@@ -3238,8 +3238,8 @@
   {
    "id": 68,
    "image": "pecas/arvore-fria_nova-alta.png",
-   "imagewidth": 88,
-   "imageheight": 174,
+   "imagewidth": 92,
+   "imageheight": 170,
    "properties": [
     {
      "name": "piece",
@@ -3274,24 +3274,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 44,
-      "y": 87,
+      "x": 46,
+      "y": 85,
       "polygon": [
        {
-        "x": -2.12,
-        "y": -7.41
+        "x": -0.68,
+        "y": -5.32
        },
        {
-        "x": 10.24,
-        "y": -1.23
+        "x": 11.68,
+        "y": 0.86
        },
        {
-        "x": -2,
-        "y": 4.89
+        "x": -0.56,
+        "y": 6.98
        },
        {
-        "x": -14.36,
-        "y": -1.29
+        "x": -12.92,
+        "y": 0.8
        }
       ]
      }
@@ -3301,8 +3301,8 @@
   {
    "id": 69,
    "image": "pecas/arvore-fria_nova-torta.png",
-   "imagewidth": 108,
-   "imageheight": 180,
+   "imagewidth": 144,
+   "imageheight": 164,
    "properties": [
     {
      "name": "piece",
@@ -3337,24 +3337,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 54,
-      "y": 90,
+      "x": 72,
+      "y": 82,
       "polygon": [
        {
-        "x": -15.43,
-        "y": -13.15
+        "x": 1.74,
+        "y": -5.24
        },
        {
-        "x": -5.63,
-        "y": -8.25
+        "x": 11.54,
+        "y": -0.34
        },
        {
-        "x": -18.89,
-        "y": -1.62
+        "x": -1.72,
+        "y": 6.29
        },
        {
-        "x": -28.69,
-        "y": -6.52
+        "x": -11.52,
+        "y": 1.39
        }
       ]
      }
@@ -3364,8 +3364,8 @@
   {
    "id": 70,
    "image": "pecas/arvore-fria_nova-dupla.png",
-   "imagewidth": 100,
-   "imageheight": 176,
+   "imagewidth": 104,
+   "imageheight": 172,
    "properties": [
     {
      "name": "piece",
@@ -3400,24 +3400,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 50,
-      "y": 88,
+      "x": 52,
+      "y": 86,
       "polygon": [
        {
-        "x": -1.26,
-        "y": -7.67
+        "x": 1.08,
+        "y": -5.66
        },
        {
-        "x": 11.71,
-        "y": -1.18
+        "x": 14.06,
+        "y": 0.83
        },
        {
-        "x": -2.69,
-        "y": 6.02
+        "x": -0.35,
+        "y": 8.03
        },
        {
-        "x": -15.67,
-        "y": -0.47
+        "x": -13.33,
+        "y": 1.55
        }
       ]
      }
@@ -3427,7 +3427,7 @@
   {
    "id": 71,
    "image": "pecas/arvore-fria_alta.png",
-   "imagewidth": 164,
+   "imagewidth": 166,
    "imageheight": 392,
    "properties": [
     {
@@ -3463,24 +3463,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 82,
+      "x": 83,
       "y": 196,
       "polygon": [
        {
-        "x": -3.18,
-        "y": -8.39
+        "x": -1.76,
+        "y": -8.56
        },
        {
-        "x": 17.94,
-        "y": 2.17
+        "x": 19.37,
+        "y": 2.01
        },
        {
-        "x": -2.5,
-        "y": 12.39
+        "x": -1.08,
+        "y": 12.23
        },
        {
-        "x": -23.62,
-        "y": 1.83
+        "x": -22.2,
+        "y": 1.67
        }
       ]
      }
@@ -3490,8 +3490,8 @@
   {
    "id": 72,
    "image": "pecas/arvore-fria_cipos-alta.png",
-   "imagewidth": 226,
-   "imageheight": 330,
+   "imagewidth": 232,
+   "imageheight": 326,
    "properties": [
     {
      "name": "piece",
@@ -3526,24 +3526,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 113,
-      "y": 165,
+      "x": 116,
+      "y": 163,
       "polygon": [
        {
-        "x": -38.34,
-        "y": -30.32
+        "x": -35.13,
+        "y": -28.19
        },
        {
-        "x": 22.43,
-        "y": 0.07
+        "x": 25.64,
+        "y": 2.2
        },
        {
-        "x": -7.73,
-        "y": 15.15
+        "x": -4.52,
+        "y": 17.28
        },
        {
-        "x": -68.5,
-        "y": -15.24
+        "x": -65.29,
+        "y": -13.11
        }
       ]
      }
@@ -4178,8 +4178,8 @@
   {
    "id": 83,
    "image": "pecas/arvore_nova-alta.png",
-   "imagewidth": 88,
-   "imageheight": 174,
+   "imagewidth": 92,
+   "imageheight": 170,
    "properties": [
     {
      "name": "piece",
@@ -4214,24 +4214,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 44,
-      "y": 87,
+      "x": 46,
+      "y": 85,
       "polygon": [
        {
-        "x": -2.12,
-        "y": -7.41
+        "x": -0.68,
+        "y": -5.32
        },
        {
-        "x": 10.24,
-        "y": -1.23
+        "x": 11.68,
+        "y": 0.86
        },
        {
-        "x": -2,
-        "y": 4.89
+        "x": -0.56,
+        "y": 6.98
        },
        {
-        "x": -14.36,
-        "y": -1.29
+        "x": -12.92,
+        "y": 0.8
        }
       ]
      }
@@ -4241,8 +4241,8 @@
   {
    "id": 84,
    "image": "pecas/arvore_nova-larga.png",
-   "imagewidth": 114,
-   "imageheight": 154,
+   "imagewidth": 110,
+   "imageheight": 152,
    "properties": [
     {
      "name": "piece",
@@ -4277,24 +4277,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 57,
-      "y": 77,
+      "x": 55,
+      "y": 76,
       "polygon": [
        {
-        "x": -0.25,
-        "y": -6.53
+        "x": -1.86,
+        "y": -5.66
        },
        {
-        "x": 13.45,
-        "y": 0.32
+        "x": 11.84,
+        "y": 1.19
        },
        {
-        "x": 1.69,
-        "y": 6.2
+        "x": 0.08,
+        "y": 7.07
        },
        {
-        "x": -12.01,
-        "y": -0.66
+        "x": -13.62,
+        "y": 0.22
        }
       ]
      }
@@ -4304,8 +4304,8 @@
   {
    "id": 85,
    "image": "pecas/arvore_nova-torta.png",
-   "imagewidth": 108,
-   "imageheight": 180,
+   "imagewidth": 144,
+   "imageheight": 164,
    "properties": [
     {
      "name": "piece",
@@ -4340,24 +4340,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 54,
-      "y": 90,
+      "x": 72,
+      "y": 82,
       "polygon": [
        {
-        "x": -15.43,
-        "y": -13.15
+        "x": 1.74,
+        "y": -5.24
        },
        {
-        "x": -5.63,
-        "y": -8.25
+        "x": 11.54,
+        "y": -0.34
        },
        {
-        "x": -18.89,
-        "y": -1.62
+        "x": -1.72,
+        "y": 6.29
        },
        {
-        "x": -28.69,
-        "y": -6.52
+        "x": -11.52,
+        "y": 1.39
        }
       ]
      }
@@ -4367,8 +4367,8 @@
   {
    "id": 86,
    "image": "pecas/arvore_nova-dupla.png",
-   "imagewidth": 100,
-   "imageheight": 176,
+   "imagewidth": 104,
+   "imageheight": 172,
    "properties": [
     {
      "name": "piece",
@@ -4403,24 +4403,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 50,
-      "y": 88,
+      "x": 52,
+      "y": 86,
       "polygon": [
        {
-        "x": -1.26,
-        "y": -7.67
+        "x": 1.08,
+        "y": -5.66
        },
        {
-        "x": 11.71,
-        "y": -1.18
+        "x": 14.06,
+        "y": 0.83
        },
        {
-        "x": -2.69,
-        "y": 6.02
+        "x": -0.35,
+        "y": 8.03
        },
        {
-        "x": -15.67,
-        "y": -0.47
+        "x": -13.33,
+        "y": 1.55
        }
       ]
      }
@@ -4430,8 +4430,8 @@
   {
    "id": 87,
    "image": "pecas/arvore_torta.png",
-   "imagewidth": 244,
-   "imageheight": 340,
+   "imagewidth": 300,
+   "imageheight": 318,
    "properties": [
     {
      "name": "piece",
@@ -4466,24 +4466,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 122,
-      "y": 170,
+      "x": 150,
+      "y": 159,
       "polygon": [
        {
-        "x": -25.5,
-        "y": -23.73
+        "x": 2.57,
+        "y": -12.65
        },
        {
-        "x": -5.18,
-        "y": -13.57
+        "x": 22.9,
+        "y": -2.49
        },
        {
-        "x": -31.82,
-        "y": -0.25
+        "x": -3.74,
+        "y": 10.83
        },
        {
-        "x": -52.14,
-        "y": -10.41
+        "x": -24.07,
+        "y": 0.67
        }
       ]
      }
@@ -17507,8 +17507,8 @@
   {
    "id": 406,
    "image": "pecas/pinheiro_araucaria-jovem.png",
-   "imagewidth": 118,
-   "imageheight": 256,
+   "imagewidth": 116,
+   "imageheight": 254,
    "properties": [
     {
      "name": "piece",
@@ -17543,24 +17543,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 59,
-      "y": 128,
+      "x": 58,
+      "y": 127,
       "polygon": [
        {
-        "x": 2.43,
-        "y": -5.72
+        "x": -0.86,
+        "y": -4.52
        },
        {
-        "x": 14.02,
-        "y": 0.08
+        "x": 10.72,
+        "y": 1.27
        },
        {
-        "x": 2.96,
-        "y": 5.6
+        "x": -0.33,
+        "y": 6.8
        },
        {
-        "x": -8.62,
-        "y": -0.19
+        "x": -11.92,
+        "y": 1.01
        }
       ]
      }
@@ -17570,7 +17570,7 @@
   {
    "id": 407,
    "image": "pecas/pinheiro_araucaria-alta.png",
-   "imagewidth": 140,
+   "imagewidth": 144,
    "imageheight": 362,
    "properties": [
     {
@@ -17606,24 +17606,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 70,
+      "x": 72,
       "y": 181,
       "polygon": [
        {
-        "x": -1.8,
-        "y": -7.69
+        "x": 0.58,
+        "y": -7.45
        },
        {
-        "x": 16.14,
-        "y": 1.27
+        "x": 18.51,
+        "y": 1.52
        },
        {
-        "x": -2.7,
-        "y": 10.69
+        "x": -0.33,
+        "y": 10.94
        },
        {
-        "x": -20.64,
-        "y": 1.73
+        "x": -18.26,
+        "y": 1.97
        }
       ]
      }

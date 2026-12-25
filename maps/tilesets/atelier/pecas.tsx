@@ -657,10 +657,10 @@
    <property name="piece" value="arvore-clara"/>
    <property name="frame" value="arvore-clara"/>
   </properties>
-  <image source="pecas/arvore-clara.png" width="244" height="340"/>
+  <image source="pecas/arvore-clara.png" width="300" height="318"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="122" y="170">
-    <polygon points="-25.5,-23.73 -5.18,-13.57 -31.82,-0.25 -52.14,-10.41"/>
+   <object id="1" name="pegada" x="150" y="159">
+    <polygon points="2.57,-12.65 22.9,-2.49 -3.74,10.83 -24.07,0.67"/>
    </object>
   </objectgroup>
  </tile>
@@ -670,10 +670,10 @@
    <property name="variant" value="Nova"/>
    <property name="frame" value="arvore-clara_nova"/>
   </properties>
-  <image source="pecas/arvore-clara_nova.png" width="70" height="152"/>
+  <image source="pecas/arvore-clara_nova.png" width="78" height="156"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="35" y="76">
-    <polygon points="-2.59,-4.53 8.35,0.94 -5.53,7.87 -16.46,2.4"/>
+   <object id="1" name="pegada" x="39" y="78">
+    <polygon points="0.8,-6.21 11.74,-0.74 -2.13,6.19 -13.07,0.72"/>
    </object>
   </objectgroup>
  </tile>
@@ -683,10 +683,10 @@
    <property name="variant" value="Nova Larga"/>
    <property name="frame" value="arvore-clara_nova-larga"/>
   </properties>
-  <image source="pecas/arvore-clara_nova-larga.png" width="114" height="154"/>
+  <image source="pecas/arvore-clara_nova-larga.png" width="110" height="152"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="57" y="77">
-    <polygon points="-0.25,-6.53 13.45,0.32 1.69,6.2 -12.01,-0.66"/>
+   <object id="1" name="pegada" x="55" y="76">
+    <polygon points="-1.86,-5.66 11.84,1.19 0.08,7.07 -13.62,0.22"/>
    </object>
   </objectgroup>
  </tile>
@@ -696,10 +696,10 @@
    <property name="variant" value="Larga"/>
    <property name="frame" value="arvore-clara_larga"/>
   </properties>
-  <image source="pecas/arvore-clara_larga.png" width="184" height="300"/>
+  <image source="pecas/arvore-clara_larga.png" width="190" height="306"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="92" y="150">
-    <polygon points="-5.1,-9.1 20.93,3.91 -4.35,16.55 -30.38,3.54"/>
+   <object id="1" name="pegada" x="95" y="153">
+    <polygon points="-1.35,-11.71 24.68,1.31 -0.6,13.95 -26.63,0.93"/>
    </object>
   </objectgroup>
  </tile>
@@ -709,10 +709,10 @@
    <property name="variant" value="Cipos Torta"/>
    <property name="frame" value="arvore-clara_cipos-torta"/>
   </properties>
-  <image source="pecas/arvore-clara_cipos-torta.png" width="234" height="326"/>
+  <image source="pecas/arvore-clara_cipos-torta.png" width="224" height="342"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="117" y="163">
-    <polygon points="-64.7,-21.02 -54.18,-15.76 -61.57,-12.07 -72.09,-17.33"/>
+   <object id="1" name="pegada" x="112" y="171">
+    <polygon points="-88.3,-29.53 -77.78,-24.27 -85.17,-20.57 -95.69,-25.83"/>
    </object>
   </objectgroup>
  </tile>
@@ -740,10 +740,10 @@
    <property name="piece" value="arvore-fria"/>
    <property name="frame" value="arvore-fria"/>
   </properties>
-  <image source="pecas/arvore-fria.png" width="238" height="352"/>
+  <image source="pecas/arvore-fria.png" width="252" height="344"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="119" y="176">
-    <polygon points="-14.72,-17.86 16.57,-2.21 -7.19,9.67 -38.48,-5.98"/>
+   <object id="1" name="pegada" x="126" y="172">
+    <polygon points="-7.81,-13.72 23.48,1.92 -0.27,13.8 -31.57,-1.85"/>
    </object>
   </objectgroup>
  </tile>
@@ -753,10 +753,10 @@
    <property name="variant" value="Nova Alta"/>
    <property name="frame" value="arvore-fria_nova-alta"/>
   </properties>
-  <image source="pecas/arvore-fria_nova-alta.png" width="88" height="174"/>
+  <image source="pecas/arvore-fria_nova-alta.png" width="92" height="170"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="44" y="87">
-    <polygon points="-2.12,-7.41 10.24,-1.23 -2,4.89 -14.36,-1.29"/>
+   <object id="1" name="pegada" x="46" y="85">
+    <polygon points="-0.68,-5.32 11.68,0.86 -0.56,6.98 -12.92,0.8"/>
    </object>
   </objectgroup>
  </tile>
@@ -766,10 +766,10 @@
    <property name="variant" value="Nova Torta"/>
    <property name="frame" value="arvore-fria_nova-torta"/>
   </properties>
-  <image source="pecas/arvore-fria_nova-torta.png" width="108" height="180"/>
+  <image source="pecas/arvore-fria_nova-torta.png" width="144" height="164"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="54" y="90">
-    <polygon points="-15.43,-13.15 -5.63,-8.25 -18.89,-1.62 -28.69,-6.52"/>
+   <object id="1" name="pegada" x="72" y="82">
+    <polygon points="1.74,-5.24 11.54,-0.34 -1.72,6.29 -11.52,1.39"/>
    </object>
   </objectgroup>
  </tile>
@@ -779,10 +779,10 @@
    <property name="variant" value="Nova Dupla"/>
    <property name="frame" value="arvore-fria_nova-dupla"/>
   </properties>
-  <image source="pecas/arvore-fria_nova-dupla.png" width="100" height="176"/>
+  <image source="pecas/arvore-fria_nova-dupla.png" width="104" height="172"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="50" y="88">
-    <polygon points="-1.26,-7.67 11.71,-1.18 -2.69,6.02 -15.67,-0.47"/>
+   <object id="1" name="pegada" x="52" y="86">
+    <polygon points="1.08,-5.66 14.06,0.83 -0.35,8.03 -13.33,1.55"/>
    </object>
   </objectgroup>
  </tile>
@@ -792,10 +792,10 @@
    <property name="variant" value="Alta"/>
    <property name="frame" value="arvore-fria_alta"/>
   </properties>
-  <image source="pecas/arvore-fria_alta.png" width="164" height="392"/>
+  <image source="pecas/arvore-fria_alta.png" width="166" height="392"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="82" y="196">
-    <polygon points="-3.18,-8.39 17.94,2.17 -2.5,12.39 -23.62,1.83"/>
+   <object id="1" name="pegada" x="83" y="196">
+    <polygon points="-1.76,-8.56 19.37,2.01 -1.08,12.23 -22.2,1.67"/>
    </object>
   </objectgroup>
  </tile>
@@ -805,10 +805,10 @@
    <property name="variant" value="Cipos Alta"/>
    <property name="frame" value="arvore-fria_cipos-alta"/>
   </properties>
-  <image source="pecas/arvore-fria_cipos-alta.png" width="226" height="330"/>
+  <image source="pecas/arvore-fria_cipos-alta.png" width="232" height="326"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="113" y="165">
-    <polygon points="-38.34,-30.32 22.43,0.07 -7.73,15.15 -68.5,-15.24"/>
+   <object id="1" name="pegada" x="116" y="163">
+    <polygon points="-35.13,-28.19 25.64,2.2 -4.52,17.28 -65.29,-13.11"/>
    </object>
   </objectgroup>
  </tile>
@@ -947,10 +947,10 @@
    <property name="variant" value="Nova Alta"/>
    <property name="frame" value="arvore_nova-alta"/>
   </properties>
-  <image source="pecas/arvore_nova-alta.png" width="88" height="174"/>
+  <image source="pecas/arvore_nova-alta.png" width="92" height="170"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="44" y="87">
-    <polygon points="-2.12,-7.41 10.24,-1.23 -2,4.89 -14.36,-1.29"/>
+   <object id="1" name="pegada" x="46" y="85">
+    <polygon points="-0.68,-5.32 11.68,0.86 -0.56,6.98 -12.92,0.8"/>
    </object>
   </objectgroup>
  </tile>
@@ -960,10 +960,10 @@
    <property name="variant" value="Nova Larga"/>
    <property name="frame" value="arvore_nova-larga"/>
   </properties>
-  <image source="pecas/arvore_nova-larga.png" width="114" height="154"/>
+  <image source="pecas/arvore_nova-larga.png" width="110" height="152"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="57" y="77">
-    <polygon points="-0.25,-6.53 13.45,0.32 1.69,6.2 -12.01,-0.66"/>
+   <object id="1" name="pegada" x="55" y="76">
+    <polygon points="-1.86,-5.66 11.84,1.19 0.08,7.07 -13.62,0.22"/>
    </object>
   </objectgroup>
  </tile>
@@ -973,10 +973,10 @@
    <property name="variant" value="Nova Torta"/>
    <property name="frame" value="arvore_nova-torta"/>
   </properties>
-  <image source="pecas/arvore_nova-torta.png" width="108" height="180"/>
+  <image source="pecas/arvore_nova-torta.png" width="144" height="164"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="54" y="90">
-    <polygon points="-15.43,-13.15 -5.63,-8.25 -18.89,-1.62 -28.69,-6.52"/>
+   <object id="1" name="pegada" x="72" y="82">
+    <polygon points="1.74,-5.24 11.54,-0.34 -1.72,6.29 -11.52,1.39"/>
    </object>
   </objectgroup>
  </tile>
@@ -986,10 +986,10 @@
    <property name="variant" value="Nova Dupla"/>
    <property name="frame" value="arvore_nova-dupla"/>
   </properties>
-  <image source="pecas/arvore_nova-dupla.png" width="100" height="176"/>
+  <image source="pecas/arvore_nova-dupla.png" width="104" height="172"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="50" y="88">
-    <polygon points="-1.26,-7.67 11.71,-1.18 -2.69,6.02 -15.67,-0.47"/>
+   <object id="1" name="pegada" x="52" y="86">
+    <polygon points="1.08,-5.66 14.06,0.83 -0.35,8.03 -13.33,1.55"/>
    </object>
   </objectgroup>
  </tile>
@@ -999,10 +999,10 @@
    <property name="variant" value="Torta"/>
    <property name="frame" value="arvore_torta"/>
   </properties>
-  <image source="pecas/arvore_torta.png" width="244" height="340"/>
+  <image source="pecas/arvore_torta.png" width="300" height="318"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="122" y="170">
-    <polygon points="-25.5,-23.73 -5.18,-13.57 -31.82,-0.25 -52.14,-10.41"/>
+   <object id="1" name="pegada" x="150" y="159">
+    <polygon points="2.57,-12.65 22.9,-2.49 -3.74,10.83 -24.07,0.67"/>
    </object>
   </objectgroup>
  </tile>
@@ -4219,10 +4219,10 @@
    <property name="variant" value="Araucaria Jovem"/>
    <property name="frame" value="pinheiro_araucaria-jovem"/>
   </properties>
-  <image source="pecas/pinheiro_araucaria-jovem.png" width="118" height="256"/>
+  <image source="pecas/pinheiro_araucaria-jovem.png" width="116" height="254"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="59" y="128">
-    <polygon points="2.43,-5.72 14.02,0.08 2.96,5.6 -8.62,-0.19"/>
+   <object id="1" name="pegada" x="58" y="127">
+    <polygon points="-0.86,-4.52 10.72,1.27 -0.33,6.8 -11.92,1.01"/>
    </object>
   </objectgroup>
  </tile>
@@ -4232,10 +4232,10 @@
    <property name="variant" value="Araucaria Alta"/>
    <property name="frame" value="pinheiro_araucaria-alta"/>
   </properties>
-  <image source="pecas/pinheiro_araucaria-alta.png" width="140" height="362"/>
+  <image source="pecas/pinheiro_araucaria-alta.png" width="144" height="362"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="70" y="181">
-    <polygon points="-1.8,-7.69 16.14,1.27 -2.7,10.69 -20.64,1.73"/>
+   <object id="1" name="pegada" x="72" y="181">
+    <polygon points="0.58,-7.45 18.51,1.52 -0.33,10.94 -18.26,1.97"/>
    </object>
   </objectgroup>
  </tile>
