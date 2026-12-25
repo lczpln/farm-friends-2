@@ -86,7 +86,7 @@ HAT_ROOM, HAT_THICKNESS, HAT_SWELL = 1.02, 0.03, 2.6
 HAT_ROUNDING = 3
 
 
-def pressed(obj):
+def pressed(obj, swell=HAT_SWELL):
     """Press a piece of hair under a hat: each point goes in towards the head's middle to what the hat leaves it."""
     for v in obj.data.vertices:
         p = (v.co - MIDDLE) / HEAD_R
@@ -96,7 +96,7 @@ def pressed(obj):
             continue
         back = (1 + p.y / max(1e-6, around)) / 2
         edge = math.radians(HAT_EDGE_FRONT + (HAT_EDGE_BACK - HAT_EDGE_FRONT) * back)
-        room = HAT_THICKNESS * math.tanh(over) + HAT_SWELL * max(0.0, edge - math.atan2(p.z, around))
+        room = HAT_THICKNESS * math.tanh(over) + swell * max(0.0, edge - math.atan2(p.z, around))
         left = (over ** -HAT_ROUNDING + room ** -HAT_ROUNDING) ** (-1 / HAT_ROUNDING)
         v.co = MIDDLE + p * (HEAD_R * (HAT_ROOM + left) / out)
     return obj
@@ -176,7 +176,7 @@ class Cut:
 
     def __init__(self, arm, name, under_hat=False):
         self.arm, self.name, self.count = arm, name, 0
-        self.under_hat = under_hat
+        self.under_hat, self.swell = under_hat, HAT_SWELL
 
     def slot(self, part=""):
         return f"{self.name}-{part}" if part else self.name
@@ -186,7 +186,7 @@ class Cut:
         return f"{self.name}.{self.count}"
 
     def add(self, obj):
-        return on_head(pressed(obj) if self.under_hat else obj, self.arm)
+        return on_head(pressed(obj, self.swell) if self.under_hat else obj, self.arm)
 
     def cap(self, r=1.045, part="lados", line=None):
         """The hair close to the skull, down to its hairline."""
@@ -262,7 +262,9 @@ def espetado(c):
     tufts = []  # where it grows, how far it stands, its width and thickness
     for j in range(8):  # the sides and the back, lying out and a little down
         d = turned(74 + 212 * j / 7, 88)
-        tufts.append((d, d * 0.36 + Vector((0, 0.05, -0.16)), 0.25, 0.22))
+        # under a hat they hang close to the head: out at the eyes' height they read as an animal's ears
+        reach = d * 0.06 + Vector((0, 0.04, -0.42)) if c.under_hat else d * 0.36 + Vector((0, 0.05, -0.16))
+        tufts.append((d, reach, 0.25, 0.22))
     for j in range(9):
         d = turned(62 + 236 * j / 8, 62)
         tufts.append((d, d * 0.42 + Vector((0, 0.03, 0.12)), 0.27, 0.22))
@@ -283,14 +285,17 @@ def espetado(c):
 
 
 def moicano(c):
-    """A tall crest from the forehead to the nape between close sides."""
+    """A tall crest from the forehead to the nape between close sides; under a hat a narrow low strip down to the nape."""
     c.cap(1.02, "lados", hairline(0.42, 0.15, -0.05, -0.36))
     crest = ((-60, 0.44), (-42, 0.56), (-24, 0.62), (-6, 0.66), (13, 0.66), (32, 0.64), (52, 0.60), (72, 0.52), (92, 0.42), (112, 0.30))
+    width = 0.34
+    if c.under_hat:
+        crest, width = [(down, 0.16) for down in range(-60, 145, 17)], 0.22
     for i, (down, height) in enumerate(crest):  # degrees from the top, the forehead's side below zero
         d = turned(180 if down > 0 else 0, abs(down))
         root = on_shell(d, (0.92, 0.90, 0.92))
         tip = root + d * height + Vector((0, 0.20, 0.02))
-        c.strand([tuple(root), tuple(root.lerp(tip, 0.5) + d * 0.03), tuple(tip)], 0.34, 0.50, "b" if i % 2 else "", tip=0.28, root=0.95, n=8,
+        c.strand([tuple(root), tuple(root.lerp(tip, 0.5) + d * 0.03), tuple(tip)], width, 0.50, "b" if i % 2 else "", tip=0.28, root=0.95, n=8,
                  flat=d.cross(Vector((1, 0, 0))))
 
 
@@ -326,8 +331,10 @@ def dreads(c):
 
 
 def black_power(c):
-    """One round mass of small curls; a hat pushes it down round the neck."""
-    middle, radii = Vector((0, 0.40, 0.08 if c.under_hat else 0.44)), Vector((1.14, 1.02, 0.94)) * 1.06
+    """One round mass of small curls; a hat pushes it down: it opens from the hat's edge and is widest by the cheeks."""
+    middle, radii = Vector((0, 0.40, 0.44)), Vector((1.14, 1.02, 0.94)) * 1.06
+    if c.under_hat:
+        middle.y, middle.z, radii.z, c.swell = 0.58, -0.10, 0.85, 1.1
     c.ball(tuple(middle), tuple(radii), "", 36, 24)
     curls, dice = 120, random.Random(3)
     golden_turn = 2.39996  # radians: spreads the curls evenly over the ball
