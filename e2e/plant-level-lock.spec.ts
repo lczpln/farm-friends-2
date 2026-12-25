@@ -92,8 +92,8 @@ test(
     expect(await api(page, () => window.__ff2!.toolInHand())).toBeNull()
     expect(await api(page, () => window.__ff2!.tile(19, 18)?.crop ?? null)).toBeNull()
 
-    // 3. Level 5 account: watermelon is plantable normally from both Bolsa and Plantar picker; carrot stays locked.
-    await openGame(page, `${startingAt(21.5, 21.5)}&nivel=5&bolsa=semente-melancia:2,semente-cenoura:1`)
+    // 3. The same account at Level 5, with the seeds it was given: watermelon is plantable normally from both Bolsa and Plantar picker; carrot stays locked.
+    await openGame(page, `${startingAt(21.5, 21.5)}&nivel=5`)
     await cameraSettled(page)
 
     const bagBtn5 = await api(page, () => window.__ff2!.bagButtonOnPage())
@@ -115,5 +115,13 @@ test(
     await waitForWorkDone(page)
     await expect.poll(() => api(page, () => window.__ff2!.tile(19, 18))).toMatchObject({ crop: 'melancia' })
     await snap(page, `${tag}-06-level5-planted`)
+    expect(await api(page, () => window.__ff2!.toolInHand())).toBe('plant')
+
+    // The last seed planted: the empty packet puts itself away (Lucas 2026-12-25), and the next tap opens bubbles again.
+    await tapTile(page, 20.5, 18.5)
+    await expect.poll(() => api(page, () => window.__ff2!.tile(20, 18))).toMatchObject({ crop: 'melancia' })
+    await page.waitForFunction(() => window.__ff2!.toolInHand() === null && window.__ff2!.doneButtonOnPage() === null)
+    await tapTile(page, 21.5, 18.5)
+    await bubbleOf(page, 'plant')
   },
 )

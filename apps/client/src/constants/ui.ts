@@ -358,6 +358,8 @@ export const FLOAT_LABEL = {
   cutMs: 150,
   /** Space between a label's icon and its text. */
   iconGap: atDensity(1),
+  /** A rising label keeps at least this far inside the screen's sides. */
+  edge: atDensity(4),
   /** Space between a label's text and its bigger tag ("x2"). */
   tagGap: atDensity(3),
 } as const
@@ -427,7 +429,7 @@ export const CAN_FEEL = {
   icon: 'regador',
   empty: 'Regador vazio',
   /** A cell marked with an empty can: where to fill it. */
-  emptyHint: 'Regador vazio: encha no poço',
+  emptyHint: 'Regador vazio:\nencha no poço',
   full: 'Regador cheio',
   /** The last drops sound low (semitones under the can's sound). */
   lastDropsSemitones: -7,
