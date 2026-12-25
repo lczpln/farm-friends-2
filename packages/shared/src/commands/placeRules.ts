@@ -196,6 +196,7 @@ export function checkPlace(
     case FARM_COMMAND.guardarNoBau:
     case FARM_COMMAND.pegarDoBau:
     case FARM_COMMAND.guardarIguais:
+    case FARM_COMMAND.aumentarBau:
       // The Baú is used standing by it, beside the house door (#410).
       return isNearPiece(map, farmer, FARM_PIECE.chest, slack) ? null : PLACE_REFUSAL.tooFar
     case FARM_COMMAND.claimOrder:

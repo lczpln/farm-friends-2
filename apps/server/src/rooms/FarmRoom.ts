@@ -21,8 +21,6 @@ import {
   roomPlaced,
   type EnterReply,
   FARM_COMMAND,
-  FOREST_TALLY,
-  isTreeFrame,
   isLayoutCommand,
   MALFORMED_COMMAND_REFUSAL,
   FARM_MSG,
@@ -135,7 +133,6 @@ import { DaniloVisit, standBeside, type DaniloStop } from './daniloVisit'
 import { MapRoom, type MapRoomDeps, type Place, type SeatClient } from './MapRoom'
 import { seatHeld } from './presence'
 import { answerTravel } from './travel'
-import { tallyTree } from './forestRanking'
 import { applyMove, isRecord } from './walking'
 import { openRoomVoice } from '../voice/roomVoice'
 import type { WorldMaps } from './worldMaps'
@@ -154,8 +151,6 @@ export interface FarmRoomDeps extends MapRoomDeps {
   random: () => number
   /** The world sky (#300); rooms tell their players the sky at their point. */
   weather?: SkySource & SoilSource
-  /** The forest pool of #319 (the forest sign shows it, #321); the Morro's own trees when left out. */
-  forestPool?: () => number
 }
 
 /** What the room is created for: one farm, by its owner's id. */
@@ -275,6 +270,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.collision = new CollisionGrid(this.world.map.widthTiles, this.world.map.heightTiles)
     this.map = withLayout(this.world.map, doc.layout, this.collision)
     this.state.layout = JSON.stringify(doc.layout)
+    this.state.rockMarks = JSON.stringify(doc.rockMarks)
     this.refreshCollision()
     this.refreshPlots()
 
@@ -1040,19 +1036,6 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     return this.apply(command, seq, sender).refusal
   }
 
-  /** A tree the owner planted or felled counts on the forest sign (#321); a storm's or a stump's does not. */
-  private tallyTrees(command: FarmCommand, outcome: CommandOutcome, sender: SeatClient | undefined, now: number): void {
-    const name = sender?.userData?.auth.name
-    if (!name || sender.userData!.auth.playerId !== this.ownerId) return
-    const tally =
-      command.type === FARM_COMMAND.plantTree && outcome.planted !== undefined
-        ? FOREST_TALLY.planted
-        : outcome.cut?.felled && isTreeFrame(outcome.cut.stage)
-          ? FOREST_TALLY.felled
-          : undefined
-    if (tally) tallyTree(this.deps.store, { playerId: this.ownerId, name }, tally, now)
-  }
-
   /** `run`, with all the rules said about it (what a theft took). */
   private apply(command: FarmCommand, seq?: number, sender?: SeatClient, estufa = false): CommandOutcome {
     if (command.type !== FARM_COMMAND.tick) this.settleSoil()
@@ -1078,7 +1061,6 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     const { outcome, applied } = executeFarmCommand(farm, command, now, seq, this.deps.random, estufa)
     if (outcome.refusal) return outcome
     this.deps.store.markPlayerDirty(this.ownerId)
-    this.tallyTrees(command, outcome, sender, now)
     if (outcome.bica && now - outcome.bica.at < BICA_LIVE_MS) {
       for (const row of outcome.bica.rows) for (const { u, v } of row) this.setPlot(tileKey(u, v), now)
       for (const peer of this.clients)
@@ -1317,6 +1299,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   /** A blow landed: what stands there now, and the ground it frees once cleared away. */
   private refreshWild(pieceId: number): void {
     this.setWild(pieceId, this.deps.now())
+    this.state.rockMarks = JSON.stringify(this.farm.doc.rockMarks)
     this.refreshCollision()
   }
 

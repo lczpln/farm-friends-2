@@ -22,7 +22,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 36
+export const PLAYER_DOC_VERSION = 38
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -51,8 +51,10 @@ export interface PlayerDoc {
   reputationDay: number
   /** The Bolsa: at most `INVENTORY.bagSlots` slots of up to `INVENTORY.stackMax` units (#410, inventory/bag.ts). */
   inventory: ItemStack[]
-  /** The Baú beside the farmhouse door (version 21, #410): the Bolsa's rules, `INVENTORY.chestSlots` slots. */
+  /** The Baú beside the farmhouse door (version 21, #410): the Bolsa's rules, `chestSlotsOf` slots. */
   chest: ItemStack[]
+  /** How many of the Baú's steps (`CHEST_STEPS`) were paid (version 37, #409). */
+  chestLevel: number
   /** The shipping box on the farm: collected and paid at every Brazil midnight (Lucas, 2026-12-06). */
   shipping: ShippingBox
   /** Tool tiers and the watering can's water (economy-balance.md: no durability, tiers). */
@@ -70,6 +72,8 @@ export interface PlayerDoc {
   wilds: Record<string, WildState>
   /** Rocks and weeds that grow by themselves on free grass (version 6, #147): the hours drawn so far. */
   wildGrowth: WildGrowth
+  /** Where rocks broke in the last day (version 38): the ground still shows it, wilds/rockMarks.ts. */
+  rockMarks: RockMark[]
   /** The level reached of each repair of the uncle's farm (version 24, #271); absent = still broken. */
   repairs: Partial<Record<RepairId, number>>
   /** Tio Cedinho's jobs under way (version 23, #242): done by the clock, never by a timer. One at a time. */
@@ -449,6 +453,15 @@ export interface WildGrowth {
   drawnHour: number | null
   /** The key the next thing that grows takes in `wilds` (above every map piece id). */
   nextId: number
+}
+
+/** The turned earth a broken rock left, its foot in tiles. */
+export interface RockMark {
+  /** The rock's `wilds` key. */
+  id: number
+  u: number
+  v: number
+  brokenAt: EpochMs
 }
 
 /** A place on the farm map, in tiles (a wild thing's foot). */

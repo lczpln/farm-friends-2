@@ -83,7 +83,9 @@ export class MineRocks {
       const atlas = this.scene.textures.get(PIECES_ATLAS_KEY)
       const { image, piece, spot } = shown
       this.shadows.replace(piece.id, broken ? null : shadowStampOf(atlas, spot.frame, piece, image.x, image.y))
-      this.marks.update(spot, broken ? null : spot.frame, hits, image, false, toBreak)
+      this.marks.updateCrack(spot, broken ? null : spot.frame, hits, image, toBreak)
+      if (broken) this.marks.showRubble(spot.id, spot.position)
+      else this.marks.clearRubble(spot.id)
       if (broken && !wasBroken) this.hooks.gone(piece.id)
       if (!broken && wasBroken) this.hooks.standing(piece, image)
     }
@@ -127,7 +129,8 @@ export class MineRocks {
     this.shown.delete(rockId)
     this.hooks.gone(shown.piece.id)
     this.shadows.replace(shown.piece.id, null)
-    this.marks.clear(shown.piece.id)
+    this.marks.clearCrack(shown.piece.id)
+    this.marks.clearRubble(shown.piece.id)
     shown.image.destroy()
     shown.glint?.destroy()
   }

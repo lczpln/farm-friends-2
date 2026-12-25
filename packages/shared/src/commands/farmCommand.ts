@@ -63,6 +63,8 @@ export const FARM_COMMAND = {
   pegarDoBau: 'pegarDoBau',
   /** "Guardar iguais" at the Baú: Bolsa stacks whose item and stars the Baú holds go there (#410). */
   guardarIguais: 'guardarIguais',
+  /** Pays the Baú's next step (#409): it has more slots at once. */
+  aumentarBau: 'aumentarBau',
   /** Moves a piece of the owner's farm to another spot (#257, edit mode). */
   mover: 'mover',
   construirMaquina: 'construirMaquina',
@@ -220,6 +222,11 @@ export interface StoreMatchingCommand {
   type: typeof FARM_COMMAND.guardarIguais
 }
 
+/** Pays the Baú's next step (#409); the server knows its price and Nível. */
+export interface GrowChestCommand {
+  type: typeof FARM_COMMAND.aumentarBau
+}
+
 /** Opens a kept letter by its id (#289). */
 export interface ReadLetterCommand {
   type: typeof FARM_COMMAND.readLetter
@@ -292,6 +299,7 @@ export type PlayerCommand =
   | { type: typeof FARM_COMMAND.openGift; id: string }
   | ChestMoveCommand
   | StoreMatchingCommand
+  | GrowChestCommand
 /** Everything that changes a doc, the server's own commands included. */
 export type FarmCommand = PlayerCommand | TickCommand | RobbedCommand | { type: typeof FARM_COMMAND.announcePayout }
 
@@ -434,6 +442,7 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
       if (raw.qty === undefined) return { type: raw.type, index: raw.index }
       return isQty(raw.qty) ? { type: raw.type, index: raw.index, qty: raw.qty } : null
     case FARM_COMMAND.guardarIguais:
+    case FARM_COMMAND.aumentarBau:
       return { type: raw.type }
     default:
       return null

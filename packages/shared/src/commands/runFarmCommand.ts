@@ -27,7 +27,7 @@ import type { ReadMail } from '../mail/readMail'
 import { BUILD_ID } from '../constants/builds'
 import { queueLetter, UNLOCK, deliverLetters, readLetter, deliverFishingOrders, claimOrder } from '../mail/letters'
 import { queueMineLetter } from '../mine/mineEntrance'
-import { storeInChest, storeMatchingInChest, takeOutOfChest } from '../inventory/chest'
+import { buyChestStep, storeInChest, storeMatchingInChest, takeOutOfChest } from '../inventory/chest'
 import { feedAnimal, settleAnimals } from '../animals/animals'
 import { milkAnimal } from '../barn/barn'
 import { placeDecoration, storeDecoration } from '../layout/decoration'
@@ -260,6 +260,8 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return outcome(takeOutOfChest(ctx.doc, command.index, command.qty))
     case FARM_COMMAND.guardarIguais:
       return outcome(storeMatchingInChest(ctx.doc))
+    case FARM_COMMAND.aumentarBau:
+      return outcome(buyChestStep(ctx.doc))
     case FARM_COMMAND.construirMaquina:
       return outcome(craftMachine(ctx.doc, command.machine, ctx.now))
     case FARM_COMMAND.pegarMaquina:
