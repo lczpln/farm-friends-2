@@ -90,8 +90,9 @@ export type ActionCounts = Partial<Record<ActionId, number>>
 
 /** What else an arc's action bubble may carry: a line under it, and greyed out (the garden sign, #139). */
 /** `iconId` swaps the action's usual icon: a bare coin greyed out says nothing, the box it opens does (#439). */
+/** `seedId` makes Plantar the bubble of that seed, with nothing left to pick. */
 export type ActionExtras = Partial<
-  Record<ActionId, { caption?: BubbleCaption; empty?: boolean; locked?: boolean; iconId?: string }>
+  Record<ActionId, { caption?: BubbleCaption; empty?: boolean; locked?: boolean; iconId?: string; seedId?: string }>
 >
 
 /** The chosen bubble bursts on its own copy, so the pool is free at once for the next arc (Plantar -> seeds). */
@@ -266,6 +267,7 @@ export class ActionBubbles {
         return {
           action,
           iconId: extra?.iconId ?? ACTION_ICONS[action],
+          seedId: extra?.seedId,
           count,
           empty,
           locked,

@@ -22,6 +22,12 @@ export function bagSeeds(inventory: readonly ItemStack[]): BagSeed[] {
   return seeds
 }
 
+/** The seed Plantar takes at once: the bag holds a single kind. */
+export function onlySeed(inventory: readonly ItemStack[]): BagSeed | undefined {
+  const seeds = bagSeeds(inventory)
+  return seeds.length === 1 ? seeds[0] : undefined
+}
+
 /** Seed bubbles for the plot's Plantar picker: seeds above the player's level stay visible with a padlock. */
 export function seedBubbleOptions(inventory: readonly ItemStack[], level: number): BubbleOption[] {
   return bagSeeds(inventory)
