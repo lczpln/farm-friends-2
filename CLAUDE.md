@@ -574,13 +574,18 @@ it was drawn by the same artist as that house.
   at the available maximum. Moving off a control, losing focus or cancelling a pointer stops the repeat. Esc closes.
 - `farm/SeedCrate` and `village/LurdinhaStall` share `farm/shopActions.buyAction` with the carpenter. The selector
   respects stock, stack limit, balance and free room. Tia's Sementes and Vender tabs send `stallBuy` and `stallSell`.
-  `stallUnitPrice` rounds per unit at the selected quality. On confirmed trades `farm/shopFeedback` captures the
-  selected cell and `BagPanel.beginExchange` holds it until `ui/kit/ShopExchange` finishes or the player touches the
-  sheet: every tap counts while the coins fly. Only the action plank waits `SHOP_REPEAT_GUARD_MS`, so a double tap trades once. A purchase sends coins
-  from the balance to the cell, then the item to the Bolsa. A sale reverses that route. The sound, pulses and signed
-  amount follow the payment. Reduced motion keeps the amount and sound.
+  `stallUnitPrice` rounds per unit at the selected quality.
+- Trades (Lucas 2026-12-25, "na hora e somando"): one show for every place that sells or buys, future ones too; never a second one
+  or a sheet held while things fly. The press calls `bag.awaitTrade()` (the plank stays held down), a refusal `bag.tradeRefused()`,
+  and a yes `farm/shopFeedback`: `BagPanel.tradeDone` moves the sheet on at once (the other stacks close up, `ui/bag/closeUp`),
+  the plank shows a check and is ready again after `TRADE_FEEL` (a double tap trades once; a stack that took the sold one's
+  place is seen before it can be sold), and `ui/kit/ShopExchange` flies over it: a sale's item turns into coins in its cell, a
+  purchase sends coins there and the item to the Bolsa. Trades in a row on one open sheet add up in one signed amount
+  (`bag.tradeRow`, `ui/kit/changeRow`). Where the pay goes to a person or a board (forge, repairs, Ana's orders, recipes, order
+  board) the coins fly there by `MONEY_FLIGHT` with the same plank; what is still being made says so on it
+  (`bag.tradeGoesOn`). Reduced motion keeps the amount, the check and the sound.
 - Money (Lucas 2026-12-24): every réis that comes in or goes out shows the same signed amount under the balance. A trade
-  in a sheet uses `shopFeedback` (`playShopExchange`); anything else (garden, repairs, forge, donation, orders, Danilo)
+  in a sheet uses `shopFeedback` (above); anything else (garden, repairs, forge, donation, orders, Danilo)
   calls `hud.showChange(±réis)`, with coins flying from or to `hud.coinCentre()`: a payment as the first coin leaves
   (balance, amount and coin at once), income as the first one lands. It shows on the server's yes, even if the sheet closed meanwhile. Never a floating text of its own.
 - A tap on the Nível medal drops the menu (`ui/menu/GameMenu`, Lucas 2026-12-11) from it: the player's card (name,

@@ -14,6 +14,7 @@ import {
   type WeatherGauges,
 } from '@ff2/shared'
 import type { CountTiming } from './kit/feel'
+import { TRADE_FEEL } from '../constants/shop'
 import Phaser from 'phaser'
 import { CLOCK, ENERGY_BAR, HUD_ARRIVED, HUD_BOTTOM, HUD_MARGIN, MENU, WEATHER_PANEL, XP_RING } from '../constants/hud'
 import { playJarSounds } from '../jar/playJarSounds'
@@ -21,6 +22,7 @@ import { FriendBook } from '../state/FriendBook'
 import type { PlayerStore } from '../state/PlayerStore'
 import { FriendsSheet } from './friends/FriendsSheet'
 import { CoinPill } from './hud/CoinPill'
+import { ChangeRow } from './kit/changeRow'
 import { showBalanceChange } from './kit/ShopExchange'
 import { DayClock } from './hud/DayClock'
 import { TheftTag } from './hud/TheftTag'
@@ -76,6 +78,7 @@ export class FarmHud {
   private readonly energy: EnergyBar
   private readonly coins: CoinPill
   private clearChange?: () => void
+  private readonly changeRow = new ChangeRow(TRADE_FEEL.rowMs)
   /** While the balance is held: what it was and what it became meanwhile. */
   private held?: { change?: { reis: number; before: number } }
   /** How the next rise of the réis rolls: while paid coins fly in (set just before the pay shows). */
@@ -334,11 +337,13 @@ export class FarmHud {
 
   /**
    * Every réis that comes in or goes out says so here (Lucas 2026-12-24): the signed amount under the balance, as in
-   * the shops. Income calls it as its first coin lands. A newer change takes the place of one still showing.
+   * the shops. Income calls it as its first coin lands. A newer change takes the place of one still showing; trades
+   * in a `row` (the open sheet's) add up in it.
    */
-  showChange(delta: number): void {
+  showChange(delta: number, row?: object): void {
     this.clearChange?.()
-    this.clearChange = showBalanceChange(this.scene, delta, this.coinCentre().x)
+    const shown = this.changeRow.add(delta, this.scene.time.now, row)
+    this.clearChange = showBalanceChange(this.scene, shown, this.coinCentre().x)
   }
 
   /** The réis on show wait for `releaseBalance`: a payment whose coins leave a moment after the doc paid. */

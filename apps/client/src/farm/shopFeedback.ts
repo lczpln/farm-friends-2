@@ -2,8 +2,8 @@ import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import type { BagPanel, BagPoint } from '../ui/BagPanel'
 import type { FarmHud } from '../ui/FarmHud'
+import { prefersReducedMotion } from '../ui/kit/feel'
 import { playShopExchange, SHOP_EXCHANGE } from '../ui/kit/ShopExchange'
-import { FEEL } from '../constants/ui'
 
 interface ExchangeParts {
   scene: Phaser.Scene
@@ -13,8 +13,9 @@ interface ExchangeParts {
 }
 
 /**
- * Only after a successful reply. The cell is captured at submission, before a sold stack disappears; without one (the
- * sheet closed meanwhile) only the amount shows.
+ * The one show of every purchase and sale (Lucas 2026-12-25), only after a successful reply and with the doc already
+ * moved on. The cell is captured at submission, before a sold stack disappears; without one (the sheet closed
+ * meanwhile) only the amount shows.
  */
 export function shopFeedback(
   { scene, audio, bag, hud }: ExchangeParts,
@@ -23,17 +24,16 @@ export function shopFeedback(
   total: number,
   buy: boolean,
 ) {
-  const showChange = () => hud.showChange(buy ? -total : total)
-  if (!cell) return showChange()
-  const done = bag.beginExchange(cell)
-  if (!buy && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-    hud.rollNextRiseOver({ delayMs: SHOP_EXCHANGE.paidMs, durationMs: FEEL.countUpMs })
+  const change = buy ? -total : total
+  if (!cell) return hud.showChange(change)
+  const row = bag.tradeRow
+  bag.tradeDone()
+  if (!buy && !prefersReducedMotion()) hud.rollNextRiseOver(SHOP_EXCHANGE.roll)
   playShopExchange(scene, {
-    onDone: done,
     audio,
     buy,
     itemId,
-    onChange: showChange,
+    onChange: () => hud.showChange(change, row),
     coin: hud.coinCentre(),
     cell,
     bag: bag.buttonMouth(),

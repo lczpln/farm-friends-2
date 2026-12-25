@@ -19,7 +19,7 @@ import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND, VILLAGE_NPC_VOICE } from '../constants/audio'
 import { ORDERS_CLOCK_MS, ORDERS_FEEL, ORDERS_LOOK, ORDERS_SOUND } from '../constants/orders'
-import { COIN_ICON, UI_DEPTH } from '../constants/ui'
+import { COIN_ICON, MONEY_FLIGHT, UI_DEPTH } from '../constants/ui'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { PlayerStore } from '../state/PlayerStore'
@@ -59,6 +59,8 @@ export class OrderBoard {
   /** What a read under way is for: opening the board, or the new day's orders on an open one. */
   private asking: 'open' | 'renew' | undefined
   private sending = false
+  /** The ticket whose Entregar waits for the server. */
+  private waiting?: OrderTicket
   private clock: Phaser.Time.TimerEvent | undefined
 
   constructor(private readonly parts: OrderBoardParts) {
@@ -139,13 +141,20 @@ export class OrderBoard {
     }
     audio.play(SOUND.tap)
     this.sending = sendIfOpen(room, VILLAGE_MSG.deliverOrder, { index } satisfies DeliverOrderRequest)
+    if (!this.sending) return
+    this.waiting = this.paper.ticket(index)
+    this.waiting?.holdDeliver(true)
   }
 
   private onOrders(reply: OrdersReply): void {
     const { store, audio, hud } = this.parts
     const read = reply.delivered || reply.refusal ? undefined : this.asking
     if (read) this.asking = undefined
-    else this.sending = false
+    else {
+      this.sending = false
+      if (!reply.delivered) this.waiting?.holdDeliver(false)
+      this.waiting = undefined
+    }
     const { delivered } = reply
     const order = delivered && reply.doc.orders.list[delivered.index]
     const beats =
@@ -185,6 +194,7 @@ export class OrderBoard {
         audio.playInRow(SOUND.itemIn)
         ticket?.thud()
       },
+      MONEY_FLIGHT,
     )
     at(beats.stamp, () => ticket?.stamp(() => this.stampHits(delivered.index)))
     at(beats.tear, () => {
@@ -225,6 +235,7 @@ export class OrderBoard {
         audio.playInRow(SOUND.coin)
         if (landed === coins) audio.play(SOUND.mission)
       },
+      MONEY_FLIGHT,
     )
   }
 

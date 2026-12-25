@@ -28,7 +28,7 @@ import { SOUND } from '../constants/audio'
 import { CARPENTRY_FEEL, REPAIR_ICON } from '../constants/carpentry'
 import { DECORATION_TEXT } from '../constants/decoration'
 import { PaperNote } from '../ui/kit/PaperNote'
-import { BAG_FULL_NOTE, BAG_LAYER, UI_DEPTH, FEEL } from '../constants/ui'
+import { BAG_FULL_NOTE, BAG_LAYER, UI_DEPTH, FEEL, MONEY_FLIGHT, WOOD_SHEET } from '../constants/ui'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { PlayerStore } from '../state/PlayerStore'
@@ -169,6 +169,7 @@ export class TioCarpentry {
     if (this.busy) return
     this.purchaseFrom = from
     this.busy = sendIfOpen(this.parts.room, VILLAGE_MSG.buyDecoration, { id, qty } satisfies BuyDecorationRequest)
+    if (this.busy) this.parts.bag.awaitTrade()
   }
 
   private onPurchase(reply: DecorationResultReply): void {
@@ -189,6 +190,7 @@ export class TioCarpentry {
     store.changed()
     bag.refresh()
     if (!refusal) return
+    bag.tradeRefused()
     audio.play(SOUND.denied)
     if (
       refusal === DECORATION_REFUSAL.bagFull ||
@@ -220,6 +222,7 @@ export class TioCarpentry {
     if (this.busy) return
     this.orderFrom = cell
     this.busy = sendIfOpen(this.parts.room, VILLAGE_MSG.orderRepair, { repair } satisfies OrderRepairRequest)
+    if (this.busy) this.parts.bag.awaitTrade()
   }
 
   private onResult(reply: RepairResultReply): void {
@@ -234,6 +237,7 @@ export class TioCarpentry {
       const number = repairRefusalNumber(store.doc, reply.repair, reply.refusal)
       Object.assign(store.doc, reply.doc)
       store.changed()
+      this.parts.bag.tradeRefused()
       this.parts.bag.refresh()
       audio.play(SOUND.denied)
       talk.say('cedinho', CARPENTRY_LINES.refusals[reply.refusal].replace('{n}', String(number ?? '')))
@@ -256,7 +260,10 @@ export class TioCarpentry {
           this.close()
           audio.play(SOUND.buy)
           const line = CARPENTRY_LINES.taken[reply.line ?? 0] ?? CARPENTRY_LINES.taken[0]!
-          talk.say('cedinho', line, () => this.parts.sendTioAway(this.parts.pathOut()))
+          // Once the sheet has dropped out: his words never lie over it.
+          this.parts.scene.time.delayedCall(WOOD_SHEET.motion.closeMs, () =>
+            talk.say('cedinho', line, () => this.parts.sendTioAway(this.parts.pathOut())),
+          )
         })
       },
     )
@@ -288,6 +295,7 @@ export class TioCarpentry {
           waiting--
           if (waiting === 0) done()
         },
+        MONEY_FLIGHT,
       )
     }
   }

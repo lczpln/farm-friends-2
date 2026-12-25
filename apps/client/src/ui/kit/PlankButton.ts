@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import { HUD_FONT_KEY, ICONS_KEY } from '../../constants/entry'
 import { FRIENDS_SCENE } from '../../constants/entryArt'
+import { PLANK_LOOK } from '../../constants/shop'
 import { iconFrame } from '../icons'
 import { addScreenText } from '../paperSlice'
 import { centreInkOn } from '../textInk'
@@ -23,6 +24,7 @@ const PLANK_CORNER = 8
 export class PlankButton {
   /** The plank and its face, moved and shaken as one. */
   readonly body: Phaser.GameObjects.Container
+  private readonly wood: CutPaper['parts']
   /** The word on the plank, when its face has one. */
   private readonly word: Phaser.GameObjects.BitmapText | undefined
 
@@ -39,6 +41,7 @@ export class PlankButton {
       size.w,
       size.h,
     )
+    this.wood = plank.parts
     const parts = faceParts(scene, face)
     this.word = parts.find(
       (part): part is Phaser.GameObjects.BitmapText => part instanceof Phaser.GameObjects.BitmapText,
@@ -86,6 +89,17 @@ export class PlankButton {
 
   setVisible(visible: boolean): this {
     this.body.setVisible(visible)
+    return this
+  }
+
+  /** Held down from the press until the server answers, so it never looks stuck. */
+  setHeld(held: boolean): this {
+    this.scene.tweens.killTweensOf(this.body)
+    this.body.setScale(held ? PLANK_LOOK.scale : 1)
+    for (const part of this.wood) {
+      if (held) part.setTint(PLANK_LOOK.tint)
+      else part.clearTint()
+    }
     return this
   }
 

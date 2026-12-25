@@ -94,8 +94,10 @@ export class FairStall {
             if (
               !this.pending &&
               sendIfOpen(room, VILLAGE_MSG.buyFairPiece, { id: piece.id, qty } satisfies BuyDecorationRequest)
-            )
+            ) {
               this.pending = centre
+              this.parts.bag.awaitTrade()
+            }
           },
         )
       },
@@ -116,6 +118,7 @@ export class FairStall {
       store.changed()
       bag.refresh()
       if (!reply.refusal) return
+      bag.tradeRefused()
       audio.play(SOUND.denied)
       if (reply.refusal === DECORATION_REFUSAL.bagFull) bag.refuseFull()
       else if (reply.refusal === DECORATION_REFUSAL.coins) bag.blinkFooterPrice()

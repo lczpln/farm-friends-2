@@ -90,8 +90,9 @@ export class PatriciaShop {
         return {
           label: SHOP_TEXT.buy,
           run: () => {
-            if (!this.pending)
-              this.pending = sendIfOpen(room, VILLAGE_MSG.buyAnimal, { kind } satisfies BuyAnimalRequest)
+            if (this.pending) return
+            this.pending = sendIfOpen(room, VILLAGE_MSG.buyAnimal, { kind } satisfies BuyAnimalRequest)
+            if (this.pending) this.parts.bag.awaitTrade()
           },
         }
       },
@@ -169,6 +170,7 @@ export class PatriciaShop {
     if (!refusal) hud.showChange(-this.priceOf(kind))
     if (!bag.isShowing(this.view)) return
     if (refusal) {
+      bag.tradeRefused()
       audio.play(SOUND.denied)
       if (refusal === FARM_REFUSAL.stallClosed) bag.close()
       else bag.refresh()

@@ -1,7 +1,6 @@
 import type Phaser from 'phaser'
 import { describe, expect, it, vi } from 'vitest'
-import { MYSTERY_COLOUR } from '../constants/shop'
-import { SHOP_REPEAT_GUARD_MS } from '../constants/shop'
+import { MYSTERY_COLOUR, TRADE_FEEL } from '../constants/shop'
 import { levelLock } from './bag/shopModel'
 import { PatriciaShop } from '../village/PatriciaShop'
 import type { LurdinhaStallParts } from '../village/LurdinhaStall'
@@ -90,6 +89,7 @@ vi.mock('./kit/pressedSlot', () => ({
 
 vi.mock('./kit/feel', () => ({
   pressFeel: vi.fn(),
+  prefersReducedMotion: () => false,
 }))
 
 import { BagPanel, type BagView } from './BagPanel'
@@ -142,16 +142,16 @@ function stubDisplayObject() {
 
 function makeScene() {
   const images: ReturnType<typeof stubDisplayObject>[] = []
-  let pendingTimer: (() => void) | undefined
+  const timers = new Set<{ at: number; run: () => void }>()
+  const fire = (due: (at: number) => boolean) => {
+    for (const timer of [...timers]) if (due(timer.at) && timers.delete(timer)) timer.run()
+  }
   const time = {
     now: 10_000,
-    delayedCall: (_delay: number, callback: () => void) => {
-      pendingTimer = callback
-      return {
-        remove: () => {
-          pendingTimer = undefined
-        },
-      }
+    delayedCall: (delay: number, run: () => void) => {
+      const timer = { at: time.now + delay, run }
+      timers.add(timer)
+      return { remove: () => timers.delete(timer) }
     },
   }
   const scene = {
@@ -176,11 +176,11 @@ function makeScene() {
     images,
     time,
     scene: scene as unknown as Phaser.Scene,
-    fireLongPress: () => {
-      const cb = pendingTimer
-      pendingTimer = undefined
-      cb?.()
+    pass: (ms: number) => {
+      time.now += ms
+      fire((at) => at <= time.now)
     },
+    fireLongPress: () => fire(() => true),
   }
 }
 
@@ -208,12 +208,12 @@ function openShop(max = 10) {
   return { panel, content, fireLongPress, tap, run, play }
 }
 
-/** A stall that sells whole stacks: each sale is answered at once, its coins still flying until `land`. */
+/** A stall that sells whole stacks, each sale waiting for the server's `answer`. */
 function openSale(...stacks: [string, number][]) {
-  const { scene, time } = makeScene()
+  const { scene, pass } = makeScene()
   const held = new Map(stacks)
-  const sold: string[] = []
-  let land = () => {}
+  const sent: string[] = []
+  let sell = () => {}
   const view = (itemIds: () => string[]): BagView => ({
     shop: true,
     tabIcon: 'moeda',
@@ -225,13 +225,13 @@ function openSale(...stacks: [string, number][]) {
       label: 'Vender',
       max,
       startMax: true,
-      run: (qty, centre) => {
-        sold.push(itemId + ' ' + qty)
-        const left = max - qty
-        if (left > 0) held.set(itemId, left)
-        else held.delete(itemId)
-        land = panel.beginExchange(centre)
-        panel.refresh()
+      run: (qty) => {
+        sent.push(itemId + ' ' + qty)
+        sell = () => {
+          if (max > qty) held.set(itemId, max - qty)
+          else held.delete(itemId)
+        }
+        panel.awaitTrade()
       },
     }),
   })
@@ -245,66 +245,83 @@ function openSale(...stacks: [string, number][]) {
     content.onTap(x, y)
   }
   const shown = () => panel.shownEntries().map((entry) => entry.itemId)
-  return { panel, content, time, sold, cell, tap, shown, land: () => land(), act: { x: 212, y: 404 } }
+  const answer = () => {
+    sell()
+    panel.tradeDone()
+  }
+  return { panel, tabs, content, pass, sent, cell, tap, shown, answer, act: { x: 212, y: 404 } }
 }
 
-describe('the sheet while the coins fly', () => {
-  it('holds the sold stack on show until the coins land when nobody touches it', () => {
-    const { tap, act, shown, land } = openSale(['alface', 2], ['milho', 3])
+describe('a trade on the action plank', () => {
+  it('sends one trade however often it is pressed before the answer, then shows the next stack at once', () => {
+    const { pass, tap, act, sent, shown, answer } = openSale(['alface', 2], ['milho', 3])
     tap(act)
+    pass(5_000)
+    tap(act)
+    expect(sent).toEqual(['alface 2'])
     expect(shown()).toEqual(['alface', 'milho'])
-    land()
+    answer()
     expect(shown()).toEqual(['milho'])
   })
-  it('selects the item the finger was on, though the grid closed up under it', () => {
-    const { panel, tap, act, cell, shown } = openSale(['alface', 2], ['milho', 3], ['couve', 4])
+  it('sells the next stack only once the player has had time to see it', () => {
+    const { pass, tap, act, sent, answer } = openSale(['alface', 2], ['milho', 3])
     tap(act)
+    pass(TRADE_FEEL.doubleTapMs)
+    answer()
+    pass(TRADE_FEEL.nextStackMs - 1)
+    tap(act)
+    expect(sent).toEqual(['alface 2'])
+    pass(1)
+    tap(act)
+    expect(sent).toEqual(['alface 2', 'milho 3'])
+  })
+  it('sells more of the same stack as soon as a double tap is ruled out', () => {
+    const { pass, tap, act, sent, answer } = openSale(['alface', 5])
+    tap({ x: 24, y: 404 })
+    tap(act)
+    answer()
+    pass(TRADE_FEEL.doubleTapMs - 1)
+    tap(act)
+    expect(sent).toEqual(['alface 4'])
+    pass(1)
+    tap(act)
+    expect(sent).toEqual(['alface 4', 'alface 1'])
+  })
+  it('sells another stack at once when the player picked it', () => {
+    const { tap, act, cell, sent, answer } = openSale(['alface', 2], ['milho', 3], ['couve', 4])
+    tap(act)
+    answer()
     tap(cell(1))
+    tap(act)
+    expect(sent).toEqual(['alface 2', 'couve 4'])
+  })
+  it('takes the next press again after a refusal', () => {
+    const { panel, tap, act, sent } = openSale(['alface', 2])
+    tap(act)
+    panel.tradeRefused()
+    tap(act)
+    expect(sent).toEqual(['alface 2', 'alface 2'])
+  })
+  it('selects the item the finger was on, though the grid closed up under it', () => {
+    const { panel, content, tap, act, cell, shown, answer } = openSale(['alface', 2], ['milho', 3], ['couve', 4])
+    tap(act)
+    const { x, y } = cell(1)
+    content.onPointerDown?.(x, y)
+    answer()
+    content.onTap(x, y)
     expect(shown()).toEqual(['milho', 'couve'])
     expect(panel.selectedEntry()?.itemId).toBe('milho')
   })
-  it('never sells twice on a double tap, and keeps the show going', () => {
-    const { time, tap, act, sold, shown } = openSale(['alface', 2], ['milho', 3])
+  it('leaves the plank alone when the answer comes to a sheet opened anew, and starts another sum', () => {
+    const { panel, tabs, tap, act, sent, answer } = openSale(['alface', 2], ['milho', 3])
     tap(act)
-    time.now += SHOP_REPEAT_GUARD_MS - 1
+    const row = panel.tradeRow
+    panel.close()
+    panel.open(tabs)
+    expect(panel.tradeRow).not.toBe(row)
+    answer()
     tap(act)
-    expect(sold).toEqual(['alface 2'])
-    expect(shown()).toEqual(['alface', 'milho'])
-  })
-  it('sells more of the same stack once the double tap is ruled out', () => {
-    const { time, tap, act, sold } = openSale(['alface', 5])
-    tap({ x: 24, y: 404 })
-    tap(act)
-    time.now += SHOP_REPEAT_GUARD_MS
-    tap(act)
-    expect(sold).toEqual(['alface 4', 'alface 1'])
-  })
-  it('only shows the next stack when the sold one was still on show, then sells it', () => {
-    const { time, tap, act, sold, shown } = openSale(['alface', 2], ['milho', 3])
-    tap(act)
-    time.now += SHOP_REPEAT_GUARD_MS
-    tap(act)
-    expect(shown()).toEqual(['milho'])
-    expect(sold).toEqual(['alface 2'])
-    tap(act)
-    expect(sold).toEqual(['alface 2', 'milho 3'])
-  })
-  it('sells another stack at once when the player picked it', () => {
-    const { tap, act, cell, sold } = openSale(['alface', 2], ['milho', 3])
-    tap(act)
-    tap(cell(1))
-    tap(act)
-    expect(sold).toEqual(['alface 2', 'milho 3'])
-  })
-  it('keeps a tap that began before the answer came', () => {
-    const { panel, content, cell, shown } = openSale(['alface', 2], ['milho', 3])
-    const { x, y } = cell(1)
-    content.onPointerDown?.(x, y)
-    panel.beginExchange(cell(0))
-    panel.refresh()
-    content.onTap(x, y)
-    expect(shown()).toEqual(['alface', 'milho'])
-    expect(panel.selectedEntry()?.itemId).toBe('milho')
+    expect(sent).toEqual(['alface 2', 'milho 3'])
   })
 })
 

@@ -18,6 +18,8 @@ export const FORGE_TEXT = {
   /** "Regador de bronze": the tool at a tier. */
   toolAt: (tool: ForgeTool, tier: number) => `${FORGE_TOOL_NAMES[tool]} de ${TIER_NAMES[tier] ?? TIER_NAMES.at(-1)}`,
   forge: 'Forjar',
+  /** On the plank held down while Dona Cida hammers. */
+  forging: 'Forjando',
   /** The plank on the board at her door, any hour (#171). */
   order: 'Encomendar',
   /** A tool already ordered, paid, waiting for midnight. */
@@ -67,9 +69,9 @@ export const FORGE_REFUSAL_TEXT: Readonly<Record<ForgeRefusal, string>> = {
 export const FORGE_FEEL = {
   /** Bars that fly (never more than FEEL.maxCoinsFlying). */
   maxBarsFlying: 3,
-  /** Hammer beats on the anvil, this far apart (the issue's martelo x3, 250 ms). */
+  /** Hammer beats on the anvil, this far apart (the issue's martelo x3). */
   beats: 3,
-  beatMs: 250,
+  beatMs: 180,
   /** Dona Cida's squash on each beat. */
   beatSquash: { x: 1.06, y: 0.94, ms: 90 },
   /** While the Forja is open the view glides so Dona Cida's head stands this share down the screen, above the papers. */
