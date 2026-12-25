@@ -6,7 +6,9 @@ describe('CharacterDraft.randomize', () => {
   it('reaches the last choice of every row and still makes a starter look', () => {
     const draft = new CharacterDraft()
     draft.randomize(undefined, () => 0.999)
-    for (const option of draft.options()) expect(option.index).toBe(option.choices.length - 1)
+    // the woman's last top is the dress, which leaves no trousers to roll
+    for (const { id, index, choices } of draft.options())
+      expect(index, id).toBe(id === 'parte-baixo' ? -1 : choices.length - 1)
     expect(isStarterLook(draft.look())).toBe(true)
   })
 
@@ -66,7 +68,8 @@ describe('starter wardrobe', () => {
     const draft = new CharacterDraft()
     for (const body of [0, 1]) {
       draft.pick('corpo', body)
-      for (const top of draft.option('blusa')!.choices.keys()) {
+      for (const [top, item] of draft.option('blusa')!.choices.entries()) {
+        const garments = item === 'vestido' ? 2 : 3
         draft.pick('blusa', top)
         for (const hat of draft.option('chapeu')!.choices.keys()) {
           draft.pick('chapeu', hat)
@@ -74,7 +77,7 @@ describe('starter wardrobe', () => {
             for (const row of ['camisa', 'calca', 'botas', 'cor-chapeu'] as const) draft.pick(row, index)
             const look = draft.look()
             const clothes = look.wearing.filter((worn) => !worn.item.startsWith('cabelo'))
-            expect(clothes).toHaveLength(hat === 0 ? 3 : 4)
+            expect(clothes).toHaveLength(garments + (hat === 0 ? 0 : 1))
             for (const worn of clothes) expect(worn.variant).toBe(variantOf(worn.item, colour))
             expect(isStarterLook(look)).toBe(true)
           }
@@ -119,7 +122,7 @@ describe('starter wardrobe', () => {
     const draft = new CharacterDraft()
     draft.pick('corpo', 1)
     draft.pick('pele', 2)
-    draft.pick('parte-baixo', 1)
+    draft.pick('parte-baixo', draft.option('parte-baixo')!.choices.indexOf('saia'))
     draft.pick('calca', draft.option('calca')!.choices.indexOf('verde-escuro'))
     draft.pick('camisa', draft.option('camisa')!.choices.indexOf('lilas'))
     for (const [index, item] of [
@@ -139,11 +142,27 @@ describe('starter wardrobe', () => {
     const before = draft.look()
     expect(isStarterLook({ ...before, body: 'homem' })).toBe(false)
     draft.pick('corpo', 0)
-    expect(draft.option('parte-baixo')).toBeUndefined()
+    expect(draft.option('parte-baixo')!.choices).not.toContain('saia')
     expect(draft.look().wearing).toContainEqual({ item: 'calca', variant: 'verde-escuro' })
     expect(isStarterLook(draft.look())).toBe(true)
     draft.pick('corpo', 1)
     expect(draft.look()).toEqual(before)
+  })
+
+  it('wears a dress without trousers, and picking trousers or a skirt goes back to a shirt', () => {
+    const draft = new CharacterDraft()
+    draft.pick('corpo', 1)
+    draft.pick('blusa', draft.option('blusa')!.choices.indexOf('vestido'))
+    draft.pick('camisa', CLOTHES_COLOURS.indexOf('lilas'))
+    const dressed = draft.look()
+    expect(dressed.wearing.map((worn) => worn.item)).toEqual(['cabelo-longo', 'vestido', 'botas', 'chapeu'])
+    expect(new CharacterDraft(dressed).look()).toEqual(dressed)
+    expect(isStarterLook({ ...dressed, wearing: [...dressed.wearing, { item: 'calca' }] })).toBe(false)
+    draft.pick('parte-baixo', draft.option('parte-baixo')!.choices.indexOf('shorts'))
+    expect(draft.look().wearing).toEqual(
+      expect.arrayContaining([{ item: 'camisa', variant: 'lilas' }, expect.objectContaining({ item: 'shorts' })]),
+    )
+    expect(isStarterLook(draft.look())).toBe(true)
   })
 
   it('restores the facial hair style and colour even on a bald head', () => {
