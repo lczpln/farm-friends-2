@@ -112,7 +112,8 @@
      "ry": 0.62,
      "offsetX": 22,
      "offsetY": -4
-    }
+    },
+    "center": false
    }
   },
   "Araucaria Alta": {
@@ -123,7 +124,8 @@
      "ry": 0.62,
      "offsetX": 22,
      "offsetY": -4
-    }
+    },
+    "center": false
    }
   }
  }

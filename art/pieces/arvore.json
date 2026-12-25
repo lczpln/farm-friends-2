@@ -181,30 +181,35 @@
   "Nova Alta": {
    "glb": {
     "file": "models/arvore-nova-alta.glb",
-    "unit": 1.5
+    "unit": 1.5,
+    "center": false
    }
   },
   "Nova Larga": {
    "glb": {
     "file": "models/arvore-nova-larga.glb",
-    "unit": 1.5
+    "unit": 1.5,
+    "center": false
    }
   },
   "Nova Torta": {
    "glb": {
     "file": "models/arvore-nova-torta.glb",
-    "unit": 1.5
+    "unit": 1.5,
+    "center": false
    }
   },
   "Nova Dupla": {
    "glb": {
     "file": "models/arvore-nova-dupla.glb",
-    "unit": 1.5
+    "unit": 1.5,
+    "center": false
    }
   },
   "Torta": {
    "glb": {
-    "file": "models/arvore-torta.glb"
+    "file": "models/arvore-torta.glb",
+    "center": false
    }
   }
  }

@@ -11,7 +11,8 @@
  "glb": {
   "file": "models/arvore-dupla.glb",
   "textureMode": "material",
-  "unit": 2
+  "unit": 2,
+  "center": false
  },
  "materials": {
   "casca": {
@@ -80,19 +81,22 @@
   "Nova Alta": {
    "glb": {
     "file": "models/arvore-nova-alta.glb",
-    "unit": 1.5
+    "unit": 1.5,
+    "center": false
    }
   },
   "Nova Torta": {
    "glb": {
     "file": "models/arvore-nova-torta.glb",
-    "unit": 1.5
+    "unit": 1.5,
+    "center": false
    }
   },
   "Nova Dupla": {
    "glb": {
     "file": "models/arvore-nova-dupla.glb",
-    "unit": 1.5
+    "unit": 1.5,
+    "center": false
    }
   },
   "Alta": {
@@ -102,7 +106,8 @@
   },
   "Cipos Alta": {
    "glb": {
-    "file": "models/arvore-cipos-alta.glb"
+    "file": "models/arvore-cipos-alta.glb",
+    "center": false
    }
   }
  }

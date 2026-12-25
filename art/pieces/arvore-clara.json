@@ -11,7 +11,8 @@
  "glb": {
   "file": "models/arvore-torta.glb",
   "textureMode": "material",
-  "unit": 2
+  "unit": 2,
+  "center": false
  },
  "materials": {
   "casca": {
@@ -86,7 +87,8 @@
   "Nova Larga": {
    "glb": {
     "file": "models/arvore-nova-larga.glb",
-    "unit": 1.5
+    "unit": 1.5,
+    "center": false
    }
   },
   "Larga": {
@@ -96,7 +98,8 @@
   },
   "Cipos Torta": {
    "glb": {
-    "file": "models/arvore-cipos-torta.glb"
+    "file": "models/arvore-cipos-torta.glb",
+    "center": false
    }
   }
  }
