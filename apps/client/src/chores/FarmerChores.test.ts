@@ -237,7 +237,7 @@ describe('FarmerChores', () => {
     expect(farm.log).toEqual(['walk to use, view too'])
   })
 
-  it('refuses at the tap what he cannot do after everything else, and gives it no number', () => {
+  it('refuses at once what he cannot do after everything else, and gives it no number', () => {
     farm.energyLeft = 10
     farm.energyOf.set(1, 5).set(2, 3).set(3, 4)
     wild(1)
@@ -261,7 +261,7 @@ describe('FarmerChores', () => {
     expect(wild(2)).toBe(false)
   })
 
-  it('sends him to the first thing whatever comes of it, as one tap always did', () => {
+  it('sends him to the first thing whatever comes of it, as an order always did', () => {
     farm.refusals.set(1, FARM_REFUSAL.toolTooWeak)
     expect(wild(1)).toBe(true)
     expect(farm.log).toEqual(['clear 1'])

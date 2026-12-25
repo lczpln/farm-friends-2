@@ -282,16 +282,20 @@ test('told while he fells a tree, a rock and twigs wait by number and are done i
   }
   // He waits while he is told, however slow the machine: the queue is whole when he sets off.
   await freezeGame(page)
-  await tapTile(page, ...TREE.tap)
-  await choose('chop')
-  await tapTile(page, ...ROCK.tap)
-  expect(await chores()).toEqual([TREE.id, ROCK.id])
-  // What is gathered by hand shows the hand first (Lucas 2026-12-25).
-  await tapTile(page, ...TWIGS.tap)
-  expect(await bubbles()).toEqual(['walk', 'gather'])
-  await choose('gather')
-  await tapTile(page, ...WEEDS.tap)
-  expect(await chores()).toEqual([TREE.id, ROCK.id, TWIGS.id, WEEDS.id])
+  const told = [
+    { thing: TREE, action: 'chop' },
+    { thing: ROCK, action: 'mine' },
+    { thing: TWIGS, action: 'gather' },
+    { thing: WEEDS, action: 'cut' },
+  ]
+  // Busy or not, everything asks with its bubbles first (Lucas 2026-12-25).
+  for (const { thing, action } of told) {
+    const [u, v] = thing.tap
+    await tapTile(page, u, v)
+    expect(await bubbles()).toEqual(['walk', action])
+    await choose(action)
+  }
+  expect(await chores()).toEqual(told.map(({ thing }) => thing.id))
   expect((await numbers()).map(({ number }) => number)).toEqual([1, 2, 3, 4])
 
   // The numbers spring up as he sets off; he waits again while the last one is tapped.

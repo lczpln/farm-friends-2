@@ -46,7 +46,7 @@ export interface ChoreNumber {
 }
 
 /**
- * What the farmer was told to do, in the order he was told (Lucas 2026-12-25, "Fila de um toque"): the first is the one
+ * What the farmer was told to do, in the order he was told (Lucas 2026-12-25): the first is the one
  * he is on. Pure: `FarmerChores` moves him, `ChorePins` shows the numbers.
  */
 export class ChoreList {

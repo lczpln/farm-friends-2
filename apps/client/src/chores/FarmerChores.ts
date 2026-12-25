@@ -68,7 +68,7 @@ export interface FarmerChoresParts {
 }
 
 /**
- * The one owner of what the farmer does on the ground (Lucas 2026-12-25, "Fila de um toque"): clearing, plot work and
+ * The one owner of what the farmer does on the ground (Lucas 2026-12-25): clearing, plot work and
  * the well each used to pull him their own way, and a new order threw the last one away. Now everything he is told
  * waits its turn here, in the order it was told, and each thing done hands over to the next. Only the client knows of
  * it: the server judges each blow and each plot as it lands.
@@ -108,7 +108,7 @@ export class FarmerChores {
 
   /**
    * A tree, stump, rock, weeds or a find: he goes at once when he has nothing to do, else it waits its turn. What the
-   * rules refuse, or what is left of his energy cannot pay to the end, never gets a number: it says why at the tap.
+   * rules refuse, or what is left of his energy cannot pay to the end, never gets a number: it says why at once.
    */
   addWild(pieceId: number, action: WildAction): boolean {
     if (this.onPiece(pieceId)) return false

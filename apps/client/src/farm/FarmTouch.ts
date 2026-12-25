@@ -131,7 +131,7 @@ export interface FarmTouchParts {
   work: WorkQueue
   walker: WorldWalker
   pan: CameraPan
-  /** What the farmer was told to do, and how taps add to it and take from it. */
+  /** What the farmer was told to do, and what taps on it mean. */
   chores: FarmerChores
   choreTaps: ChoreTaps
   fishing: FishingSpot | undefined
@@ -264,7 +264,7 @@ export class FarmTouch {
       tile.y /= estufa.scale
     }
     const cell = cellOf(tile.x, tile.y)
-    if (!estufa && this.tapChores(worldX, worldY, tile, over)) return
+    if (!estufa && this.tapNumber(worldX, worldY, tile, over)) return
     if (this.rodHeld) {
       if (p.map.zones.some((zone) => zone.kind === ZONE_KIND.water && isPointInPolygon(tile.x, tile.y, zone.area))) {
         p.sites.goFishing(vec2(tile.x, tile.y))
@@ -318,11 +318,8 @@ export class FarmTouch {
     if (target) this.openBubbles(target, cell)
   }
 
-  /**
-   * While he works taps speak to his queue (Lucas 2026-12-25): one on a number picks its thing out with its bubbles, one
-   * on weeds, a rock or a stump puts it in, one on what waits takes it out. False when the tap means what it always did.
-   */
-  private tapChores(x: number, y: number, tile: Vec2, over: readonly Phaser.GameObjects.GameObject[]): boolean {
+  /** A tap on the number of something that waits picks the thing out and opens its bubbles (Lucas 2026-12-25). */
+  private tapNumber(x: number, y: number, tile: Vec2, over: readonly Phaser.GameObjects.GameObject[]): boolean {
     const p = this.parts
     // A tap beside open bubbles only closes them, on a number too.
     if (!p.chores.isBusy || p.bubbles.isOpen || p.jar()?.isUnder(over)) return false
@@ -330,15 +327,9 @@ export class FarmTouch {
     // In the field the tap belongs to the tool in hand.
     if (isHolding && action && p.workFlow.worksCell(cellOf(tile.x, tile.y), action)) return false
     const numbered = p.choreTaps.numberAt(x, y, over)
-    if (numbered) {
-      if (isHolding || this.rodHeld) this.putToolAway()
-      this.openBubbles(numbered, cellOf(numbered.tile.x, numbered.tile.y))
-      return true
-    }
-    if (this.rodHeld) return false
-    const target = p.interactions.at(tile, over)
-    if (!target || !p.choreTaps.tap(target)) return false
-    if (isHolding) this.putToolAway()
+    if (!numbered) return false
+    if (isHolding || this.rodHeld) this.putToolAway()
+    this.openBubbles(numbered, cellOf(numbered.tile.x, numbered.tile.y))
     return true
   }
 

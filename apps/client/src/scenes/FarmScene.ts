@@ -1199,14 +1199,11 @@ export class FarmScene extends Phaser.Scene {
     this.chores = chores
     this.chorePins = pins
     this.choreTaps = new ChoreTaps({
-      scene: this,
       chores,
       pins,
       interactions: this.interactions,
       bubbles: this.bubbles,
       audio: this.ui.audio,
-      walker: this.walker,
-      stageOf: (pieceId) => this.clearing.wilds.stageNow(pieceId),
     })
     this.sites = new FarmSites({
       scene: this,

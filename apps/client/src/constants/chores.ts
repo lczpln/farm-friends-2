@@ -2,7 +2,7 @@ import { atDensity } from '@ff2/shared'
 import { BAG_FULL_SHAKE, BUBBLE_PAPER_COLOURS } from './interaction'
 
 /**
- * The pin over each thing the farmer was told to do (Lucas 2026-12-25, "Fila de um toque"): a paper disc with its
+ * The pin over each thing the farmer was told to do (Lucas 2026-12-25): a paper disc with its
  * number in the very middle, its beak on the thing. Sizes are art px of the screen: a pin keeps its size as the camera
  * moves away, but for one step down, painted again so its px stay whole.
  */
