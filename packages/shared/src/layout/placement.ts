@@ -1,5 +1,6 @@
 import { bicaAtLevel } from '../repairs/repairPieces'
 import { LIVESTOCK_DOOR_OFFSET } from '../coop/room'
+import { USE_SIDES } from '../constants/useSides'
 import { MACHINE_IDS, WORKBENCH_FRAME } from '../constants/machines'
 import { TOUCH_DECORATIONS } from '../decoration/touch'
 import { isFenceLineBlocked } from '../farming/fenceClearance'
@@ -17,7 +18,7 @@ import type { Vec2 } from '../iso/vector'
 import type { GameMap, MapPiece } from '../maps/GameMap'
 import { checkInteriorPlacement } from './interior'
 import { isInteriorMap, MAP_ID, MAP_SPAWN } from '../maps/mapIds'
-import { reachableCells, reachesNear } from '../pathfinding/reachable'
+import { reachableCells, reachesNear, reachesUseSide } from '../pathfinding/reachable'
 import type { FarmLayout, GardenSize } from '../player/PlayerDoc'
 import { cellsOfPiece, cellsUnder, GATE_CLEAR_TILES, type Cell } from '../wilds/growthGround'
 import { isWildFrame } from '../wilds/wildSheets'
@@ -35,6 +36,8 @@ export const PLACEMENT_REFUSAL = {
   gate: FARM_REFUSAL.nearGate,
   /** It cuts the walking path from the gate to a door or a thing to use ("Fecha o caminho"). */
   path: FARM_REFUSAL.cutsPath,
+  /** It leaves nowhere to stand before a piece used only from its front (USE_SIDES): its own front, or another's. */
+  front: FARM_REFUSAL.blocksFront,
 } as const
 export type PlacementRefusal = (typeof PLACEMENT_REFUSAL)[keyof typeof PLACEMENT_REFUSAL]
 
@@ -124,7 +127,10 @@ export function checkPlacement(farm: PlacementFarm, ref: MoveRef, position: Vec2
   const taken = takenCells(farm, map, layout, piece)
   if (cells.some((cell) => isOffMap(map, cell) || taken.has(cellKey(cell.u, cell.v)))) return PLACEMENT_REFUSAL.occupied
   if (cells.some((cell) => isNearGate(map, cell))) return PLACEMENT_REFUSAL.gate
-  if (!keepsEveryPath(farm, map, layout)) return PLACEMENT_REFUSAL.path
+  const walks = walksFromGate(farm, map, layout)
+  if (!keepsEveryPath(farm, walks)) return PLACEMENT_REFUSAL.path
+  const without = () => walksFromGate(farm, map, layout, piece.id)
+  if (!keepsUseSides(walks, without)) return PLACEMENT_REFUSAL.front
   return null
 }
 
@@ -237,16 +243,49 @@ function isNearGate(map: GameMap, cell: Cell): boolean {
   )
 }
 
-/** Whether, with the layout, a farmer walking in at the gate still reaches every door and thing to use. */
-function keepsEveryPath(farm: PlacementFarm, map: GameMap, layout: FarmLayout): boolean {
+/** A farm laid out, and every cell a farmer walking in at the gate reaches on it. */
+interface GateWalks {
+  map: GameMap
+  layout: FarmLayout
+  reached: Uint8Array
+}
+
+/** The farm with the layout, `without` one of its pieces when given; undefined on a map with no gate to come in at. */
+function walksFromGate(farm: PlacementFarm, map: GameMap, layout: FarmLayout, without?: number): GateWalks | undefined {
   const gate = map.spawns.get(MAP_SPAWN.farmFromVillage)
-  if (!gate) return true
+  if (!gate) return undefined
   const laid = withLayout(map, layout, new CollisionGrid(map.widthTiles, map.heightTiles))
+  if (without !== undefined) laid.pieces = laid.pieces.filter((piece) => piece.id !== without)
   blockLaidOutGround(laid.collision, { ...farm, doc: { ...farm.doc, layout } }, laid)
-  const reached = reachableCells(laid.collision, gate)
-  return usePoints({ ...farm, doc: { ...farm.doc, layout } }, laid).every((point) =>
-    reachesNear(laid.collision, reached, point, PIECE_REACH_TILES),
+  return { map: laid, layout, reached: reachableCells(laid.collision, gate) }
+}
+
+/** Whether a farmer walking in at the gate still reaches every door and thing to use. */
+function keepsEveryPath(farm: PlacementFarm, walks: GateWalks | undefined): boolean {
+  if (!walks) return true
+  const { map, layout, reached } = walks
+  return usePoints({ ...farm, doc: { ...farm.doc, layout } }, map).every((point) =>
+    reachesNear(map.collision, reached, point, PIECE_REACH_TILES),
   )
+}
+
+/**
+ * Whether the farmer can still stand where each piece of USE_SIDES is used from. One shut in already, as `without` what
+ * is being placed, never holds the rest of the farm back: he uses it from another side (findPathBeside).
+ */
+function keepsUseSides(walks: GateWalks | undefined, without: () => GateWalks | undefined): boolean {
+  const shut = walks ? shutUseSides(walks) : []
+  if (shut.length === 0) return true
+  const before = without()
+  const shutBefore = new Set(before && shutUseSides(before))
+  return shut.every((id) => shutBefore.has(id))
+}
+
+/** The pieces of USE_SIDES (their ids) with no free way to a side they are used from. */
+function shutUseSides({ map, reached }: GateWalks): number[] {
+  return map.pieces
+    .filter((piece) => USE_SIDES[piece.piece] && !reachesUseSide(map.collision, reached, piece))
+    .map((piece) => piece.id)
 }
 
 /** Where one stands to use each thing on the farm: PATH_TARGETS pieces, the garden's gate and its sign. */
@@ -305,7 +344,10 @@ export function checkGardenPlacement(
     }
   const layout = { ...doc.layout, moved: { ...doc.layout.moved } }
   recordFence(layout, fieldOrigin, origin, size, bica)
-  if (!keepsEveryPath({ ...farm, doc: { ...doc, garden: size } }, map, layout)) return PLACEMENT_REFUSAL.path
+  const grown = { ...farm, doc: { ...doc, garden: size } }
+  const walks = walksFromGate(grown, map, layout)
+  if (!keepsEveryPath(grown, walks)) return PLACEMENT_REFUSAL.path
+  if (!keepsUseSides(walks, () => walksFromGate(farm, map, doc.layout))) return PLACEMENT_REFUSAL.front
   return null
 }
 
@@ -352,5 +394,5 @@ export function protectFarmScenery(farm: PlacementFarm): void {
   layout.hiddenScenery = edge
     .filter((p) => cellsOfPiece(p).some((c) => occupied.has(cellKey(c.u, c.v))))
     .map((p) => p.id)
-  if (!keepsEveryPath(farm, map, layout)) layout.hiddenScenery = edge.map((p) => p.id)
+  if (!keepsEveryPath(farm, walksFromGate(farm, map, layout))) layout.hiddenScenery = edge.map((p) => p.id)
 }

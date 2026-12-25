@@ -57,6 +57,10 @@ export class FloatingLabels {
   ): void {
     const label = this.show(message, at, iconId)
     if (tint !== undefined) label.text.setTint(tint)
+    // Whole inside the screen, wherever the farmer it speaks of stands.
+    const reach = this.widthOf(label) / 2 + FLOAT_LABEL.edge
+    const x = Math.max(reach, Math.min(this.scene.scale.width - reach, at.x))
+    this.place(label, x, at.y)
     const motion = { t: 0 }
     this.scene.tweens.add({
       targets: motion,
@@ -64,7 +68,7 @@ export class FloatingLabels {
       duration: durationMs,
       ease: 'Quad.easeOut',
       onUpdate: () => {
-        this.place(label, at.x, at.y - FLOAT_LABEL.rise * motion.t)
+        this.place(label, x, at.y - FLOAT_LABEL.rise * motion.t)
         const fadeFrom = 1 - FLOAT_LABEL.cutMs / durationMs
         const fade = (motion.t - fadeFrom) / (1 - fadeFrom)
         this.setAlpha(label, 1 - Phaser.Math.Clamp(fade, 0, 1))

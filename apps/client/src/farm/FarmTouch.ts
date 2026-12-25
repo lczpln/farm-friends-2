@@ -87,6 +87,7 @@ import type { FarmThefts } from './FarmThefts'
 import type { FarmWorkFlow } from './FarmWorkFlow'
 import type { AreaControl } from './AreaControl'
 import { AREA_TOOL_OF } from '../constants/workArea'
+import { isSpent } from './heldSpent'
 import { bagSeeds, seedBubbleOptions } from './seedBag'
 import type { CedinhoTour } from './CedinhoTour'
 import type { FarmMailbox } from './FarmMailbox'
@@ -252,7 +253,7 @@ export class FarmTouch {
       this.putToolAway()
       return
     }
-    if (p.interior?.tap(tile, worldX, worldY)) return
+    if (!p.jar()?.isUnder(over) && p.interior?.tap(tile, worldX, worldY)) return
     const estufa = p.interior?.estufa
     if (estufa) {
       tile.x /= estufa.scale
@@ -413,6 +414,7 @@ export class FarmTouch {
     else {
       this.parts.audio.play(SOUND.denied)
       if (choice.action === ACTION.fish) this.parts.fishing?.refuseLocked()
+      if (choice.action === ACTION.water) this.parts.feedback.emit('canRefused', {})
     }
   }
 
@@ -541,7 +543,7 @@ export class FarmTouch {
     }
   }
 
-  /** The player put the tool away (its check, or a tap where it can never work): the chip slides down with a sound. */
+  /** The tool goes away (its check, a tap where it can never work, or it ran out): the chip slides down with a sound. */
   putToolAway(): void {
     this.parts.interior?.coop.clear()
     const p = this.parts
@@ -552,6 +554,19 @@ export class FarmTouch {
     p.area()?.closeFan()
     p.costTag.hide()
     if (tool) p.feedback.emit('toolStowed', { iconId: tool.iconId, screenX: tool.x, screenY: tool.y })
+  }
+
+  /**
+   * Each frame: seeds or a can that ran out put themselves away as if the player had (Lucas 2026-12-25), once the last of
+   * the work is done and the server took it (a refused planting gives the seed back) and no finger is still painting.
+   */
+  putSpentAway(): void {
+    const { painter, store, work, session, scene } = this.parts
+    const { action, seedId } = painter
+    if (!painter.isHolding || !isSpent({ action, seedId }, store.doc)) return
+    if (scene.input.activePointer.isDown || session.pendingCommands > 0) return
+    if (work.pending.some((job) => job.action === action)) return
+    this.putToolAway()
   }
 
   private putToolDown(): void {
@@ -732,7 +747,8 @@ export class FarmTouch {
 
   /**
    * Aumentar carries the next step's price (or the Nível it waits for) on a line under it, greyed when out of reach;
-   * Pescar on water the Nível doesn't open yet is greyed with that Nível under it (#404).
+   * Pescar on water the Nível doesn't open yet is greyed with that Nível under it (#404); Regar is greyed while the can
+   * is dry, as it could only come out of the Bolsa to go back.
    */
   private actionExtras(target: Interactable): ActionExtras {
     const extras: ActionExtras = machineActions(this.parts.store.doc, target.pieceId, this.parts.store.now())
@@ -744,6 +760,9 @@ export class FarmTouch {
       const grow = this.parts.gardenGate()?.growBubble()
       if (grow) extras[ACTION.growGarden] = grow
     }
+    const { doc } = this.parts.store
+    if (target.actions.includes(ACTION.water) && isSpent({ action: ACTION.water }, doc))
+      extras[ACTION.water] = { empty: true }
     if (target.actions.includes(ACTION.growChest)) {
       const grow = this.parts.chestGrowth()?.bubble()
       if (grow) extras[ACTION.growChest] = grow

@@ -197,7 +197,7 @@ export const XP = {
   harvest: 'Colher é o que mais dá XP. O XP de cada cultura está no cartão dela.',
   side: (share: string): string =>
     `Cortar, quebrar pedra, minerar e pescar também dão XP: cerca de ${share} do que a mesma energia renderia na horta.`,
-  jar: 'Cada hora fora do jogo traz uma borboleta para o pote da varanda. À noite são vaga-lumes. Quando você entra na fazenda, elas pintam de verde o anel do nível.',
+  jar: 'Cada hora fora do jogo, ou dormindo na cama, traz uma borboleta para o pote da varanda. À noite são vaga-lumes. Quando você entra na fazenda, elas pintam de verde o anel do nível.',
   double:
     'Enquanto o anel tiver verde, colher dá XP em dobro. Só a colheita dobra: cortar árvore e mato, quebrar pedra, minerar e pescar dão o XP normal.',
   rested: (share: string, cap: string, hours: string): string =>

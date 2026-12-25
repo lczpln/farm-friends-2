@@ -17,6 +17,8 @@ export interface TagNoteOptions {
   holdMs?: number
   /** It stays for `holdMs` whatever is tapped: nobody asked for it with a tap of their own. */
   staysOnTap?: boolean
+  /** Kept this far inside the screen's edge: further for a wide paper, which would look pushed against it. */
+  screenMargin?: number
 }
 
 /**
@@ -56,7 +58,8 @@ export class TagNote {
   show(words: TagWords, thingTop: ScreenPoint, thingBottom: ScreenPoint): void {
     this.hide()
     this.words = words
-    const { padX, padY, lineGap, rimPx, tailHalf, tailHeight, offThing, screenMargin, maxWidth } = TAG_NOTE
+    const { padX, padY, lineGap, rimPx, tailHalf, tailHeight, offThing, maxWidth } = TAG_NOTE
+    const screenMargin = this.options.screenMargin ?? TAG_NOTE.screenMargin
     const scene = this.scene
     const screenW = scene.scale.width
     const room = Math.min(maxWidth, screenW - screenMargin * 2) - padX * 2
