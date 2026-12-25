@@ -125,7 +125,6 @@ export async function startGameServer(
     random: Math.random,
     notices,
     weather,
-    forestPool: () => forest.pool(),
     buildTrailMap: await loadTrailMapBuilder(),
   })
   registerFarmRoomRoute(http, {

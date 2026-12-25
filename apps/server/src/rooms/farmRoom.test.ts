@@ -1583,7 +1583,12 @@ describe('farm room', () => {
         // A normal command settles the newly arrived weather before the minute timer fires.
         const hour = epochHourOf(now)
         doc.soilHour = hour
-        weather.mockReturnValueOnce({ fromHour: hour, hours: [{ rain: false, dew: false, stretch: 0 }] })
+        // Answers for this farm alone: rooms of earlier tests still hold their seats and settle their soil by timer.
+        weather.mockImplementation((asked) =>
+          asked === doc && doc.soilHour === hour
+            ? { fromHour: hour, hours: [{ rain: false, dew: false, stretch: 0 }] }
+            : undefined,
+        )
         room.send(FARM_MSG.command, { seq: 1, command: { type: 'readNote' } })
         await until(() => doc.soilHour > hour)
         expect(doc.shipping.items).toHaveLength(1)
@@ -2010,7 +2015,7 @@ describe('farm room', () => {
   )
 
   it(
-    'counts a tree the owner fells on the forest sign (#321)',
+    'leaves a tree felled on the farm off the forest sign: it ranks the Morro alone (#321)',
     async () => {
       const owner = await newFarmer('Lenhador', 'Sítio do Lenhador')
       const doc = store.getPlayer(owner.id)!
@@ -2027,7 +2032,7 @@ describe('farm room', () => {
         room.send(FARM_MSG.command, { seq, command: { type: 'cut', pieceId: tree.id } })
         expect((await applied.next()).seq).toBe(seq)
       }
-      expect(forestRankingOf(store).players[owner.id]).toMatchObject({ name: 'Lenhador', felled: 1, planted: 0 })
+      expect(forestRankingOf(store).players[owner.id]).toBeUndefined()
       await room.leave()
     },
     TIMEOUT_MS,
@@ -2059,8 +2064,6 @@ describe('farm room', () => {
       expect(predicted.confirm(answer).outcome.cut).toMatchObject({ felled: true, standing: null })
       expect(predicted.state.doc).toEqual(store.getPlayer(owner.id))
       expect(totalOf(doc.inventory, 'capim')).toBe(1)
-      // Weeds are no tree: the forest sign (#321) does not count them.
-      expect(forestRankingOf(store).players[owner.id]).toBeUndefined()
       await until(() => stateOf(watcher).wilds?.get(String(weeds.id))?.stage === '')
 
       // Another wild piece far away: refused where the farmer stands.
