@@ -276,6 +276,11 @@ it was drawn by the same artist as that house.
   text is written by the client from `from` + `unlocks` (`ui/letter/letterText.ts`, provisional until #290); the sender's head
   is cut at run time from their look in the NPC table (`ui/letter/npcHead.ts`). Owner only: flag up + envelope balloon
   (`farm/MailboxSigns`), the Bolsa's envelope pip, "Ler"/"Cartas" bubbles (`farm/FarmMailbox`). Dev: `?carta=<unlock>`.
+- Trees come in several drawings (Lucas 2026-12-25, `TREE_LOOKS` in client `constants/treeLooks.ts`): five shapes and three greens
+  for the small tree a player plants, more shapes for `arvore`, `pinheiro`, the vine trees and the araucarias. Looks only: rules,
+  docs and maps keep the piece's name, and `treeLook(frame, id)` (`world/pieceName`) picks the drawing by the tree's id, so every
+  image, shadow or falling copy of a tree asks it. A new drawing needs its wind stack (`art/anims/vento-*`, in `PIECE_LOOPS`) and its
+  kind's `COVERING_BOXES` widened. Another green is another piece file (`arvore-clara`, `arvore-fria`): a preset can't recolour a `.glb`.
 - Fences: Tiled cannot turn iso pieces, so each direction is its own frame: `cerca-curta` runs down-right,
   `cerca-lado_desce-esquerda` down-left, `cerca-canto_<fundo|direita|frente|esquerda>` the corners. A run is 52 art
   units = 1.15 tiles (a tile's side is 32 * sqrt 2 art units on the ground).
