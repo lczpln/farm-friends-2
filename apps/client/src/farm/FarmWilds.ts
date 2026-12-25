@@ -37,6 +37,7 @@ import type { GroundShadows } from '../world/GroundShadows'
 import { depthOfPiece } from '../world/depth'
 import { addPieceImage, shadowStampOf } from '../world/PieceLayer'
 import { treeLook } from '../world/pieceName'
+import type { ShadowStamp } from '../world/pieceShadow'
 import type { FarmSession } from './FarmSession'
 import { isRockSpot, RockMarks, rubbleStrength } from './RockMarks'
 
@@ -101,9 +102,9 @@ export interface WildHooks {
   grew?: (spot: WildSpot, image: Phaser.GameObjects.Image, frame: string) => void
   /**
    * A storm blew a big tree down while the farm is on screen (#305): `image` now shows the trunk lying at `spot`,
-   * `standing` is the tree it was.
+   * `standing` is the tree it was and `shadow` the one that tree cast.
    */
-  fell?: (spot: WildSpot, image: Phaser.GameObjects.Image, standing: string) => void
+  fell?: (spot: WildSpot, image: Phaser.GameObjects.Image, standing: string, shadow?: ShadowStamp) => void
   /** The garden fence's footprints now (#139): drawn from the doc, they block the ground too. */
   fence?: () => readonly GroundPolygon[]
   /** Whether the bridge is mended (#272): its deck is walkable ground then. */
@@ -260,9 +261,10 @@ export class FarmWilds {
         cleared = true
       }
       this.shown.set(spot.id, stage)
+      const shadow = this.shadows.stampOf(spot.id)
       this.show(spot, stage)
       if (grew && image && stage !== null) this.hooks.grew?.(spot, image, stage)
-      if (fell && image && previous) this.hooks.fell?.(spot, image, previous)
+      if (fell && image && previous) this.hooks.fell?.(spot, image, previous, shadow)
     }
     if (cleared) this.reblock()
     if (trunks) this.hideDressingUnderTrunks()

@@ -53,7 +53,7 @@ import type { GameAudio } from '../audio/GameAudio'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { Toast } from '../ui/kit/Toast'
 import type { GroundShadows } from '../world/GroundShadows'
-import { treeLook } from '../world/pieceName'
+import type { ShadowStamp } from '../world/pieceShadow'
 import { FarmWilds, type WildStagesView } from './FarmWilds'
 import type { FarmSession } from './FarmSession'
 import { WildEffects } from './WildEffects'
@@ -122,7 +122,7 @@ export class FarmClearing {
   constructor(private readonly parts: ClearingParts) {
     const { session, map, pieceImages, shadows, player, scene, effects, roomView } = parts
     const source = roomView ? FarmWilds.fromRoom(roomView) : FarmWilds.fromDoc(session)
-    this.look = new WildEffects(scene, effects, parts.shakeLeavesLoose)
+    this.look = new WildEffects(scene, effects, parts.shakeLeavesLoose, (id) => this.wilds.imageOf(id))
     this.wilds = new FarmWilds(map, session, pieceImages, shadows, source, scene, {
       placed: parts.placed,
       added: (piece, image, fresh) => {
@@ -135,7 +135,7 @@ export class FarmClearing {
         if (isTreeFrame(frame)) this.look.treeGrew(image, spot.position)
         else this.look.appear(image, spot.position, frame)
       },
-      fell: (spot, image, standing) => this.stormFelled(spot, image, standing),
+      fell: (spot, image, standing, shadow) => this.stormFelled(spot, image, standing, shadow),
       fence: parts.fence,
       bridgeOpen: parts.bridgeOpen,
       bicaLevel: parts.bicaLevel,
@@ -329,8 +329,9 @@ export class FarmClearing {
 
   /** A blow lands on the cycle's impact frame: send it, then show what it did. */
   private land(job: WildJob): BlowResult {
-    const { session, audio, player, feedback } = this.parts
+    const { session, audio, player, feedback, shadows } = this.parts
     const before = this.wilds.stageNow(job.spot.id)
+    const shadow = shadows.stampOf(job.spot.id)
     const outcome = session.run({ type: FARM_COMMAND.cut, pieceId: job.spot.id })
     if (outcome.refusal || !outcome.cut || before === null) {
       const sheet = before === null ? undefined : wildSheetOf(before)
@@ -373,7 +374,7 @@ export class FarmClearing {
       player.holdPose(WILD_HIT_FEEL.holdMs)
       const look = fallenTreeLookOf(before)!
       const lying = fallenFootOf(look, { u: job.spot.position.x, v: job.spot.position.y })
-      this.look.trunkSplits(before, vec2(lying.u, lying.v))
+      this.look.trunkSplits(before, job.spot, vec2(lying.u, lying.v))
       const side = look.fall.u > 0 ? 1 : -1
       this.fallingTrees.set(job.spot.id, { landsAt: this.parts.scene.time.now + TRUNK_SPLIT_FEEL.ms, away: side })
     } else if (cut.standing !== null) {
@@ -382,7 +383,7 @@ export class FarmClearing {
       player.holdPose(WILD_HIT_FEEL.holdMs)
       const stump = this.wilds.imageOf(job.spot.id)
       if (stump) this.look.stopShiver(stump)
-      const away = this.look.treeFalls(before, job.spot, farmer)
+      const away = this.look.treeFalls(before, job.spot, farmer, shadow && shadows.tipping(shadow))
       this.fallingTrees.set(job.spot.id, { landsAt: this.parts.scene.time.now + TREE_TRUNK_LANDS_MS, away })
     } else {
       audio.play(SOUND.stumpPulled)
@@ -396,13 +397,14 @@ export class FarmClearing {
    * (down-right on the screen for +u, down-left for +v) and lands with the camera's jolt: the wood cracks as it
    * starts to tip and the trunk thuds on the grass (#309).
    */
-  private stormFelled(spot: WildSpot, image: Phaser.GameObjects.Image, standing: string): void {
+  private stormFelled(spot: WildSpot, image: Phaser.GameObjects.Image, standing: string, shadow?: ShadowStamp): void {
     const look = fallenTreeLookOf(this.wilds.stageNow(spot.id) ?? '')
     if (!look) return
     const root = fallenRootOf(look, { u: spot.position.x, v: spot.position.y })
     this.parts.audio.play(WEATHER_SOUND.treeCracks)
     const restoreShadow = this.wilds.withoutShadow(spot.id)
-    this.look.stormTreeFalls(treeLook(standing, spot.id), vec2(root.u, root.v), image, () => {
+    const falling = shadow && this.parts.shadows.tipping(shadow)
+    this.look.stormTreeFalls(standing, spot, vec2(root.u, root.v), image, falling, () => {
       this.parts.audio.play(WEATHER_SOUND.trunkLands)
       restoreShadow()
     })

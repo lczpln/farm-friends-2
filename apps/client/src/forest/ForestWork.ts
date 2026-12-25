@@ -46,6 +46,7 @@ import type { GroundShadows } from '../world/GroundShadows'
 import type { OcclusionFade } from '../world/OcclusionFade'
 import { addPieceImage, shadowStampOf } from '../world/PieceLayer'
 import { treeLook } from '../world/pieceName'
+import type { TippingShadow } from '../world/TippingShadow'
 import type { ScreenSpace } from '../farm/ScreenSpace'
 const WOODS = { day: 'amb_morro_aves', dusk: 'amb_morro_cigarras', night: 'amb_morro_grilos', water: 'amb_morro_sapos' }
 export const FOREST_SOUNDS = [
@@ -302,7 +303,7 @@ export class ForestWork {
     if (cut.standing) {
       this.audio.playInRow(SOUND.chop)
       this.audio.play(SOUND.treeFalls)
-      away = this.look.treeFalls(cut.stage, spot, farmer)
+      away = this.look.treeFalls(cut.stage, spot, farmer, this.liftShadow(root, cut.stage))
     } else {
       this.audio.play(SOUND.stumpPulled)
       this.look.stumpPulled(cut.stage, spot, farmer)
@@ -320,6 +321,13 @@ export class ForestWork {
         } else fly(image)
       }
     })
+  }
+  /** The shadow of a tree felled now, to go down with it: the room says so before its state shows the stump. */
+  private liftShadow({ spot, stage }: Root, felled: string): TippingShadow | undefined {
+    const stamp = stage === felled ? this.shadows.stampOf(spot.id) : undefined
+    if (!stamp) return undefined
+    this.shadows.replace(spot.id, null)
+    return this.shadows.tipping(stamp)
   }
   update(ms: number) {
     this.work.update(ms)

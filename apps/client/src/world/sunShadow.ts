@@ -57,3 +57,26 @@ export function shadowSweep(height: number, { length, turn }: Pick<SunShadowKey,
 export function figureShadowReach({ length }: Pick<SunShadowKey, 'length'>): number {
   return DRAWN_SHADOW_REACH_PER_HEIGHT + SHADOW_REACH_PER_HEIGHT * Math.max(0, length - 1)
 }
+
+/**
+ * How far the shadow of a crown `height` px over its foot has moved on the ground once its tree tipped over by `degrees`
+ * (as it turns on the screen, more than 0 clockwise; `scale`: shortened by this much). A crown's shadow lies away from
+ * the light by its height over the ground: standing, that is where the drawn shadow is; down on the grass it is right
+ * under the crown.
+ */
+export function tippedShadowShift(
+  height: number,
+  degrees: number,
+  scale: number,
+  sun: Pick<SunShadowKey, 'length' | 'turn'>,
+): ShadowOffset {
+  const tip = (degrees * Math.PI) / 180
+  // Past level the crown comes down nearer the viewer: it lies on the ground, lower on the screen than the foot.
+  const rise = height * scale * Math.cos(tip)
+  const lost = (height - Math.max(0, rise)) * figureShadowReach(sun)
+  const angle = ((SHADOW_CAST_ANGLE_DEG + sun.turn) * Math.PI) / 180
+  return {
+    x: Math.round(height * scale * Math.sin(tip) - lost * Math.cos(angle)),
+    y: Math.round(Math.max(0, -rise) - lost * Math.sin(angle)),
+  }
+}

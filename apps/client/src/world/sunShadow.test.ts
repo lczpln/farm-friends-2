@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { figureShadowReach, shadowSweep, sunShadowAt } from './sunShadow'
+import { figureShadowReach, shadowSweep, sunShadowAt, tippedShadowShift } from './sunShadow'
 
 describe('ground shadows by the sun', () => {
   it('lies as drawn at noon, long and still crisp in the low sun, faint at night', () => {
@@ -49,5 +49,25 @@ describe('ground shadows by the sun', () => {
   it("lays the farmer's shadow as long as the pieces' at that hour: short at noon, longer in the low sun", () => {
     expect(figureShadowReach(sunShadowAt(17 * 60 + 30))).toBeGreaterThan(figureShadowReach(sunShadowAt(12 * 60)))
     expect(figureShadowReach(sunShadowAt(12 * 60))).toBeGreaterThan(0)
+  })
+
+  it("takes a falling tree's shadow from where it lay to under the crown, a step at a time, either way it falls", () => {
+    const crown = 110
+    for (const hour of [7, 12, 17]) {
+      const sun = sunShadowAt(hour * 60)
+      const standing = figureShadowReach(sun) * crown
+      for (const side of [1, -1]) {
+        expect(tippedShadowShift(crown, 0, 1, sun)).toEqual({ x: 0, y: 0 })
+        let last = { x: 0, y: 0 }
+        for (let degrees = 1; degrees <= 90; degrees++) {
+          const shift = tippedShadowShift(crown, side * degrees, 1, sun)
+          expect(Math.hypot(shift.x - last.x, shift.y - last.y)).toBeLessThan(5)
+          last = shift
+        }
+        // Lying, it has lost all the way it was cast by: the crown is on the ground, right over it.
+        const cast = Math.hypot(side * crown - last.x, last.y)
+        expect(Math.abs(cast - standing)).toBeLessThan(2)
+      }
+    }
   })
 })

@@ -148,6 +148,9 @@ it was drawn by the same artist as that house.
   machines and the one-tile pieces of `INDOOR_DECORATIONS` (shared `decoration/catalogue.ts`; no tall trees or scarecrow).
   `roomPlaced` (`layout/interior.ts`) is what stands in a room; `FarmInterior` draws and lights it, and
   `FarmDecorations` animates and plays it (no wind indoors). A tap (`USE_DECORATION`) works on the farmer's own map.
+- What a blow leaves (Lucas 2026-12-25): the piece's image already shows what stands now, and `farm/WildEffects` plays what stood
+  there as a copy. A copy takes the image's tint (a farm's biome tints its own plants, `farmBiome.ts`) or it changes colour at
+  the blow, and a falling tree's shadow goes down with it (`world/TippingShadow`, from `GroundShadows.tipping`).
 - Seed crate (#135, Lucas 2026-12-12): Tia Lurdinha's `caixote_sementes` by the farm gate is the farm's only seed shop, any
   hour (`FARM_COMMAND.buySeed`, only standing by it). Basic seeds (unlock <= Nível 5) unlimited; seeds of the day
   (`farming/seedCrate.ts`, `PlayerDoc.seedCrate`, v8): all unlocked above 5 while at most 3, else 3 drawn with the
@@ -338,7 +341,8 @@ it was drawn by the same artist as that house.
   two fingers always, one finger unless the drag starts on a bubble or a tool is in hand (then it paints). The camera
   follows the player again on a walk order. While a pan leaves the farmer off the screen, a paper pin with their head
   rides the edge pointing at them (`ui/FarmerPin`, farm and village, clear of the HUD and the Bolsa); a tap on it glides
-  the view back (Lucas, 2026-12-10). `ACTIONS_BY_TARGET` lists actions. Desktop: WASD/arrows walk, mouse
+  the view back (Lucas, 2026-12-10). Two pins never cover each other (Lucas 2026-12-25, `ui/pinBeside`, `PINS_BESIDE`): the
+  farmer's keeps its place, the home pin stands beside it on the edge and rolls round to the other side as they pass. `ACTIONS_BY_TARGET` lists actions. Desktop: WASD/arrows walk, mouse
   works as one finger, E/Space opens the nearest. Way 3 is in: in the plot zone, drag from the Arar/Regar bubble marks
   the cells crossed; a tap on it holds the tool (the tool chip rises with a bounce; its green check, or a tap off the field where the
   tool can never work, puts it away and the chip slides down, Lucas 2026-12-11; what ran out, the last seed, the can

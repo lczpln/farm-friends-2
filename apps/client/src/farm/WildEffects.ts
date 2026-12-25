@@ -9,6 +9,7 @@ import {
   ROCK_BREAK_FEEL,
   ROCK_HIT_FEEL,
   SLASH_FEEL,
+  CROWN_FROM_TOP,
   FALLEN_TRUNK_POINTS,
   STORM_FALL_FEEL,
   STUMP_PULL_FEEL,
@@ -25,6 +26,7 @@ import {
 import { iconFrame } from '../ui/icons'
 import { depthOfFoot } from '../world/depth'
 import { treeLook } from '../world/pieceName'
+import type { TippingShadow } from '../world/TippingShadow'
 import { shiverAngle } from './shiver'
 import { SlashArc } from './SlashArc'
 import type { WorkEffects } from './WorkEffects'
@@ -47,6 +49,8 @@ export class WildEffects {
     private readonly effects: WorkEffects,
     /** Shakes a few leaves loose from a struck tree's crown (FallingLeaves.shakeLoose). */
     private readonly shakeLeavesLoose: (tree: Phaser.GameObjects.Image) => void,
+    /** The image on a wild spot, whose tint (the farm's biome) every copy of what stood there takes. */
+    private readonly imageOf: (pieceId: number) => Phaser.GameObjects.Image | undefined = () => undefined,
   ) {}
 
   /** A wild thing grows while the farm is on screen (#147): it pops up from its foot, rocks in puffs of dust. */
@@ -329,12 +333,13 @@ export class WildEffects {
 
   /**
    * The last blow on a tree: it leans while it creaks, tips over away from the farmer, slowly then fast, lands with a
-   * bounce, dust and a jolt of the camera, and fades. Returns the side it falls to (+1 right on the screen), where
-   * its logs will tumble.
+   * bounce, dust and a jolt of the camera, and fades; the `shadow` it cast goes down with it. Returns the side it falls
+   * to (+1 right on the screen), where its logs will tumble.
    */
-  treeFalls(frame: string, spot: WildSpot, farmer: Vec2): number {
+  treeFalls(frame: string, spot: WildSpot, farmer: Vec2, shadow?: TippingShadow): number {
     const away = this.awayFrom(spot, farmer)
     const ghost = this.ghost(treeLook(frame, spot.id), spot)
+    shadow?.follow(ghost)
     const fall = TREE_FALL_FEEL
     this.effects.playAtPoint(EFFECT.chips, spot.position.x, spot.position.y)
     this.scene.tweens.chain({
@@ -363,18 +368,27 @@ export class WildEffects {
   /**
    * A storm blew a big tree down on screen (#305): a copy of the standing tree tips over at its root the way the trunk
    * lies (+1 right on the screen), slowly then fast, while the trunk's own image waits hidden; when it lands the trunk
-   * shows, dust and leaves rise along it and the camera jolts. `landed` runs then (the thud).
+   * shows, dust and leaves rise along it and the camera jolts. `landed` runs then (the thud). `shadow`: the standing
+   * tree's, which goes down with it.
    */
-  stormTreeFalls(frame: string, root: Vec2, trunk: Phaser.GameObjects.Image, landed: () => void): void {
+  stormTreeFalls(
+    frame: string,
+    spot: WildSpot,
+    root: Vec2,
+    trunk: Phaser.GameObjects.Image,
+    shadow: TippingShadow | undefined,
+    landed: () => void,
+  ): void {
     const feel = STORM_FALL_FEEL
-    const ghost = this.ghost(frame, { position: root }).setDepth(trunk.depth)
+    const ghost = this.ghost(treeLook(frame, spot.id), spot, root).setDepth(trunk.depth)
+    shadow?.follow(ghost)
     const points = FALLEN_TRUNK_POINTS[trunk.frame.name]
     // The copy's foot slides onto the trunk's base and it turns about it to point at the trunk's crown (world px),
     // shortening to reach exactly there, so the trunk takes over with no jump.
     const base = points ? { x: trunk.x + points.base.x, y: trunk.y + points.base.y } : { x: ghost.x, y: ghost.y }
     const crown = points ? { x: trunk.x + points.crown.x, y: trunk.y + points.crown.y } : base
     const reach = { x: crown.x - base.x, y: crown.y - base.y }
-    const height = (ghost.frame.pivotY - feel.crownFromTop) * ghost.frame.realHeight
+    const height = (ghost.frame.pivotY - CROWN_FROM_TOP) * ghost.frame.realHeight
     trunk.setAlpha(0)
     this.scene.tweens.add({
       targets: ghost,
@@ -404,9 +418,8 @@ export class WildEffects {
   }
 
   /** The last blow on a storm's trunk lying with its foot at `foot` (#305): a copy of it swells a little and fades in chips and dust. */
-  trunkSplits(frame: string, foot: Vec2): void {
-    const spot = { position: foot }
-    const ghost = this.ghost(frame, spot)
+  trunkSplits(frame: string, spot: WildSpot, foot: Vec2): void {
+    const ghost = this.ghost(frame, spot, foot)
     this.scene.tweens.add({
       targets: ghost,
       scaleX: TRUNK_SPLIT_FEEL.scaleX,
@@ -415,8 +428,8 @@ export class WildEffects {
       duration: TRUNK_SPLIT_FEEL.ms,
       onComplete: () => ghost.destroy(),
     })
-    this.effects.playAtPoint(EFFECT.chips, spot.position.x, spot.position.y)
-    this.effects.playAtPoint(EFFECT.dust, spot.position.x, spot.position.y)
+    this.effects.playAtPoint(EFFECT.chips, foot.x, foot.y)
+    this.effects.playAtPoint(EFFECT.dust, foot.x, foot.y)
   }
 
   /** The last blow on a stump: it is wrenched up out of the ground, tilting, and gone in a puff of earth. */
@@ -493,16 +506,17 @@ export class WildEffects {
     return vec2(spot.position.x + (dx / length) * tiles, spot.position.y + (dy / length) * tiles)
   }
 
-  private footOf(spot: Pick<WildSpot, 'position'>): Vec2 {
+  private footOf(spot: WildSpot): Vec2 {
     return tileToWorld(spot.position.x, spot.position.y, vec2())
   }
 
-  /** A copy of what stood on the spot, on top of the piece's own image (which already shows what stands now). */
-  private ghost(frame: string, spot: Pick<WildSpot, 'position'>): Phaser.GameObjects.Image {
-    tileToWorld(spot.position.x, spot.position.y, this.foot)
+  /** A copy of what stood on the spot, on top of the piece's own image (which already shows what stands now) and as tinted. */
+  private ghost(frame: string, spot: WildSpot, foot = spot.position): Phaser.GameObjects.Image {
+    tileToWorld(foot.x, foot.y, this.foot)
     return this.scene.add
       .image(this.foot.x, this.foot.y, PIECES_ATLAS_KEY, frame)
       .setDepth(depthOfFoot(this.foot.y) + OVER)
+      .setTint(this.imageOf(spot.id)?.tint)
   }
 
   /** +1 when the farmer stands left of the piece on screen (it leans and falls right), else -1. */
