@@ -196,6 +196,8 @@ class NpcActor {
       this.setOff('post', [this.spots.post])
       return
     }
+    // Open again before they got home (a check moved the clock): back to the post, or they would leave it by day.
+    if (this.errand === 'home') this.setOff('post', [this.spots.post])
     const today = brazilDay(now)
     if (plan === 'stroll' && this.strolledOnDay !== today && this.spots.stroll.length > 0) {
       this.strolledOnDay = today
