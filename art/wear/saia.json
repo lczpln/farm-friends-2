@@ -4,7 +4,8 @@
  "slot": "bottom",
  "layer": 2,
  "slots": [
-  "saia"
+  "saia",
+  "saia-*"
  ],
  "colors": {
   "saia": "@agua"
@@ -53,10 +54,10 @@
   "branca": {
    "colors": {
     "saia": {
-     "material": "plain",
+     "material": "pano",
      "values": {
       "color": "@algodao",
-      "brightness": 0.3
+      "brightness": 0.1
      }
     }
    }
@@ -64,10 +65,10 @@
   "rosa": {
    "colors": {
     "saia": {
-     "material": "plain",
+     "material": "pano",
      "values": {
       "color": "@rabanete",
-      "brightness": 0.32
+      "brightness": 0.24
      }
     }
    }

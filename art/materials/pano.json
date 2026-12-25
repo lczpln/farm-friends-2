@@ -1,0 +1,18 @@
+{
+ "id": "pano",
+ "label": "Pano liso das roupas",
+ "size": [
+  32,
+  32
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette"
+ ],
+ "defaults": {
+  "color": "@algodao",
+  "amplitude": 0.4
+ },
+ "ops": []
+}

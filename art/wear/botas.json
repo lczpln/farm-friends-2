@@ -7,7 +7,9 @@
   "botas",
   "botas-sola",
   "botas-l",
-  "botas-r"
+  "botas-r",
+  "botas-borda-l",
+  "botas-borda-r"
  ],
  "colors": {
   "botas": "@madeira-escura",
@@ -54,24 +56,24 @@
   "branca": {
    "colors": {
     "botas": {
-     "material": "plain",
+     "material": "pano",
      "values": {
       "color": "@algodao",
-      "brightness": 0.3
+      "brightness": 0.1
      }
     },
     "botas-l": {
-     "material": "plain",
+     "material": "pano",
      "values": {
       "color": "@algodao",
-      "brightness": 0.3
+      "brightness": 0.1
      }
     },
     "botas-r": {
-     "material": "plain",
+     "material": "pano",
      "values": {
       "color": "@algodao",
-      "brightness": 0.3
+      "brightness": 0.1
      }
     }
    }
@@ -79,24 +81,24 @@
   "rosa": {
    "colors": {
     "botas": {
-     "material": "plain",
+     "material": "pano",
      "values": {
       "color": "@rabanete",
-      "brightness": 0.32
+      "brightness": 0.24
      }
     },
     "botas-l": {
-     "material": "plain",
+     "material": "pano",
      "values": {
       "color": "@rabanete",
-      "brightness": 0.32
+      "brightness": 0.24
      }
     },
     "botas-r": {
-     "material": "plain",
+     "material": "pano",
      "values": {
       "color": "@rabanete",
-      "brightness": 0.32
+      "brightness": 0.24
      }
     }
    }

@@ -4,165 +4,248 @@
  "slot": "top",
  "layer": 3,
  "slots": [
-  "camisa"
+  "camisa",
+  "xadrez-fundo",
+  "xadrez-faixa*",
+  "xadrez-cruz*",
+  "camisa-aro",
+  "camisa-barra",
+  "camisa-punho",
+  "camisa-gola*",
+  "camisa-costas-gola*",
+  "camisa-botao*-b"
  ],
  "colors": {
-  "camisa": {
-   "material": "flanela-vermelho",
-   "values": {
-    "color": "@fruta"
-   }
-  }
+  "camisa": "@fruta",
+  "camisa-*-b": "@janela"
  },
  "variants": {
   "azul": {
    "colors": {
-    "camisa": {
-     "material": "flanela-azul",
-     "values": {
-      "color": "@ardosia"
-     }
-    }
+    "camisa": "@ardosia"
    }
   },
   "verde": {
    "colors": {
-    "camisa": {
-     "material": "flanela-verde",
-     "values": {
-      "color": "@hera"
-     }
-    }
+    "camisa": "@hera"
    }
   },
   "creme": {
    "colors": {
-    "camisa": {
-     "material": "flanela-creme",
+    "camisa": "@algodao",
+    "camisa-*-d": {
+     "material": "pano",
      "values": {
-      "color": "@algodao"
+      "color": "@algodao",
+      "brightness": -0.24
      }
-    }
+    },
+    "camisa-*-s": {
+     "material": "pano",
+     "values": {
+      "color": "@algodao",
+      "brightness": -0.18
+     }
+    },
+    "camisa-*-b": "@ardosia"
    }
   },
   "preto": {
    "colors": {
-    "camisa": {
-     "material": "flanela-preto",
+    "camisa": "@rocha-funda",
+    "xadrez-*": {
+     "material": "pano",
      "values": {
-      "color": "@rocha-funda"
+      "color": "@rocha-funda",
+      "brightness": -0.14
+     }
+    },
+    "xadrez-*-fio": {
+     "material": "pano",
+     "values": {
+      "color": "@rocha-funda",
+      "brightness": 0.07
+     }
+    },
+    "xadrez-cruz-no": {
+     "material": "pano",
+     "values": {
+      "color": "@rocha-funda",
+      "brightness": 0.17
      }
     }
    }
   },
   "amarelo": {
    "colors": {
-    "camisa": {
-     "material": "flanela-amarelo",
+    "camisa": "@milho",
+    "camisa-*-d": {
+     "material": "pano",
      "values": {
-      "color": "@milho"
+      "color": "@milho",
+      "brightness": -0.24
      }
-    }
+    },
+    "camisa-*-s": {
+     "material": "pano",
+     "values": {
+      "color": "@milho",
+      "brightness": -0.18
+     }
+    },
+    "camisa-*-b": "@ardosia"
    }
   },
   "rosa": {
    "colors": {
     "camisa": {
-     "material": "flanela-rosa",
+     "material": "pano",
      "values": {
       "color": "@rabanete",
-      "brightness": 0.2
+      "brightness": 0.24
      }
     }
    }
   },
   "lilas": {
    "colors": {
-    "camisa": {
-     "material": "flanela-lilas",
-     "values": {
-      "color": "@flor"
-     }
-    }
+    "camisa": "@flor"
    }
   },
   "laranja": {
    "colors": {
-    "camisa": {
-     "material": "flanela-laranja",
-     "values": {
-      "color": "@laranja"
-     }
-    }
+    "camisa": "@laranja"
    }
   },
   "branca": {
    "colors": {
     "camisa": {
-     "material": "flanela-branca",
+     "material": "pano",
      "values": {
       "color": "@algodao",
+      "brightness": 0.1
+     }
+    },
+    "xadrez-faixa*": {
+     "material": "pano",
+     "values": {
+      "color": "@ardosia",
       "brightness": 0.3
      }
-    }
+    },
+    "xadrez-cruz*": {
+     "material": "pano",
+     "values": {
+      "color": "@ardosia",
+      "brightness": 0.16
+     }
+    },
+    "camisa-*-d": {
+     "material": "pano",
+     "values": {
+      "color": "@algodao",
+      "brightness": -0.06
+     }
+    },
+    "camisa-*-s": {
+     "material": "pano",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0
+     }
+    },
+    "camisa-*-b": "@ardosia"
    }
   },
   "roxo": {
    "colors": {
-    "camisa": {
-     "material": "flanela-roxo",
+    "camisa": "@uva",
+    "xadrez-*": {
+     "material": "pano",
      "values": {
-      "color": "@uva"
+      "color": "@uva",
+      "brightness": -0.14
+     }
+    },
+    "xadrez-*-fio": {
+     "material": "pano",
+     "values": {
+      "color": "@uva",
+      "brightness": 0.03
+     }
+    },
+    "xadrez-cruz-no": {
+     "material": "pano",
+     "values": {
+      "color": "@uva",
+      "brightness": 0.13
      }
     }
    }
   },
   "jeans": {
    "colors": {
-    "camisa": {
-     "material": "flanela-jeans",
-     "values": {
-      "color": "@agua"
-     }
-    }
+    "camisa": "@agua"
    }
   },
   "verde-escuro": {
    "colors": {
-    "camisa": {
-     "material": "flanela-verde-escuro",
+    "camisa": "@pinho",
+    "xadrez-*": {
+     "material": "pano",
      "values": {
-      "color": "@pinho"
+      "color": "@pinho",
+      "brightness": -0.14
+     }
+    },
+    "xadrez-*-fio": {
+     "material": "pano",
+     "values": {
+      "color": "@pinho",
+      "brightness": 0.05
+     }
+    },
+    "xadrez-cruz-no": {
+     "material": "pano",
+     "values": {
+      "color": "@pinho",
+      "brightness": 0.15
      }
     }
    }
   },
   "caqui": {
    "colors": {
-    "camisa": {
-     "material": "flanela-caqui",
-     "values": {
-      "color": "@capacho"
-     }
-    }
+    "camisa": "@capacho"
    }
   },
   "couro": {
    "colors": {
-    "camisa": {
-     "material": "flanela-couro",
-     "values": {
-      "color": "@madeira"
-     }
-    }
+    "camisa": "@madeira"
    }
   },
   "marrom": {
    "colors": {
-    "camisa": {
-     "material": "flanela-marrom",
+    "camisa": "@madeira-escura",
+    "xadrez-*": {
+     "material": "pano",
      "values": {
-      "color": "@madeira-escura"
+      "color": "@madeira-escura",
+      "brightness": -0.14
+     }
+    },
+    "xadrez-*-fio": {
+     "material": "pano",
+     "values": {
+      "color": "@terra",
+      "brightness": -0.18
+     }
+    },
+    "xadrez-cruz-no": {
+     "material": "pano",
+     "values": {
+      "color": "@terra",
+      "brightness": -0.08
      }
     }
    }
