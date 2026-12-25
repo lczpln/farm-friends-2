@@ -43,7 +43,8 @@ export function lowSunAt(minute: number): number {
 export function waterLookAt(sky: WaterSky, kind: WaterKind = WATER_KINDS.stream): WaterLook {
   const { minute, lights, rain, cloud } = sky
   const lowSun = lowSunAt(minute)
-  const { day, lowSun: low, lowSunShare, cloud: grey, cloudShare } = WATER_TONES
+  const { lowSunShare, cloud: grey, cloudShare } = WATER_TONES
+  const { day, lowSun: low } = kind.tones
   const tones = day.map((colour, i) => {
     const lightness = i / (day.length - 1)
     const sunlit = mixColour(colour, low[i]!, lowSun * lowSunShare * (1 - cloud))
@@ -53,7 +54,7 @@ export function waterLookAt(sky: WaterSky, kind: WaterKind = WATER_KINDS.stream)
   return {
     tones,
     spark: mixColour(mixColour(WATER_SPARK.sun, WATER_SPARK.lowSun, lowSun), WATER_SPARK.moon, lights),
-    glitter: glitterAt(lowSun, lights, rain, cloud),
+    glitter: glitterAt(lowSun, lights, rain, cloud) * kind.glitterShare,
     lowSun,
     ringTones: kind.ringTones + (kind.lowSunRingTones - kind.ringTones) * lowSun,
   }

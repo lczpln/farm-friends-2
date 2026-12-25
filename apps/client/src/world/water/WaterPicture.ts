@@ -1,13 +1,6 @@
 import Phaser from 'phaser'
 import { LIGHT_SHAKE_PAD } from '../../constants/lighting'
-import {
-  FLOAT_CALM_PX,
-  WATER_LAMP,
-  WATER_PICTURE,
-  WATER_RINGS,
-  WATER_SHALLOW,
-  type WaterKind,
-} from '../../constants/water'
+import { FLOAT_CALM_PX, WATER_LAMP, WATER_PICTURE, WATER_RINGS, type WaterKind } from '../../constants/water'
 import { holds, viewOf } from '../viewWindow'
 import { MirroredPeople } from './MirroredPeople'
 import type { Area } from './mirrorPieces'
@@ -17,7 +10,7 @@ import { waterLookAt, type WaterSky } from './waterLook'
 import type { WaterMap } from './waterMap'
 import { NOISE_SIDE, waterNoise } from './waterNoise'
 import type { WaterFloat, WaterRing } from './waterRings'
-import { WATER_FRAGMENT, WATER_TEXTURE_UNITS } from './waterShader'
+import { waterFragment, WATER_TEXTURE_UNITS } from './waterShader'
 import { WaterStrips } from './waterStrips'
 
 const START_PX = 64
@@ -90,8 +83,9 @@ export class WaterPicture {
     this.shader = new Phaser.GameObjects.Shader(
       scene,
       {
-        name: 'agua',
-        fragmentSource: WATER_FRAGMENT,
+        // Phaser keeps programs by name.
+        name: kind.foul ? 'agua-poluida' : 'agua',
+        fragmentSource: waterFragment(kind),
         setupUniforms: (set: SetUniform) => this.tellShader(set),
       } as unknown as ShaderConfig,
       0,
@@ -202,7 +196,7 @@ export class WaterPicture {
       uFoam: this.kind.foam ? 1 : 0,
       uRingTones: look.ringTones,
       'uTone[0]': look.tones.flatMap(rgbOf),
-      uShallow: rgbOf(WATER_SHALLOW),
+      uShallow: rgbOf(this.kind.shallow),
       uSpark: rgbOf(look.spark),
       'uLamp[0]': filled(near, WATER_LAMP.most, 3, ({ x, y }) => [x, y, 1]),
       'uLampLight[0]': filled(near, WATER_LAMP.most, 3, ({ colour }) => rgbOf(colour)),

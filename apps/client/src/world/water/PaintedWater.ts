@@ -1,7 +1,7 @@
 import type Phaser from 'phaser'
 import { GROUND_TILESET_TEXTURE_KEY } from '../../constants/assets'
 import { DEPTH } from '../../constants/depth'
-import { WATER_KINDS, WATER_MIRROR } from '../../constants/water'
+import { WATER_KINDS, WATER_MIRROR, type WaterKind } from '../../constants/water'
 import type { GroundLayer } from '../GroundLayer'
 import type { WorldLighting } from '../WorldLighting'
 import { isFigure } from './MirroredPeople'
@@ -24,13 +24,14 @@ export class PaintedWater {
     groundLayer: GroundLayer,
     lighting: WorldLighting,
     floatNow: () => WaterFloat | undefined = () => undefined,
+    kind: WaterKind = WATER_KINDS.stream,
   ): PaintedWater | undefined {
     const sheet = scene.textures.get(GROUND_TILESET_TEXTURE_KEY).getSourceImage() as HTMLImageElement
     const masks = tileMasksOf(sheet)
     const water = mapWater(groundLayer.ground, masks)
     if (!water) return undefined
     groundLayer.leaveOut(hiddenCells(groundLayer.ground, masks))
-    return new PaintedWater(scene, water, lighting, floatNow)
+    return new PaintedWater(scene, water, lighting, floatNow, kind)
   }
 
   private readonly picture: WaterPicture
@@ -44,10 +45,11 @@ export class PaintedWater {
     lighting: WorldLighting,
     /** The player's own float while it lies on the water. */
     private readonly floatNow: () => WaterFloat | undefined,
+    kind: WaterKind,
   ) {
     this.standing = new StandingMirror(water)
     this.lamps = new WaterLamps(lighting)
-    this.picture = new WaterPicture(scene, water, DEPTH.water, WATER_KINDS.stream)
+    this.picture = new WaterPicture(scene, water, DEPTH.water, kind)
   }
 
   /** Once a frame, after the light. */

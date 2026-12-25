@@ -34,6 +34,15 @@ describe('waterLookAt', () => {
     expect(waterLookAt(noon, WATER_KINDS.bowl)).toEqual(waterLookAt(noon, WATER_KINDS.stream))
   })
 
+  it('keeps the polluted stream green and dull at every hour', () => {
+    for (const sky of [noon, { ...noon, minute: LOW_SUN.evening }, { ...noon, cloud: 1 }]) {
+      const [foul, clean] = [waterLookAt(sky, WATER_KINDS.foul), waterLookAt(sky)]
+      // Never the clean water's blue: what tells the player that nobody fishes here.
+      for (const tone of foul.tones.slice(0, 5)) expect((tone >> 8) & 0xff).toBeGreaterThan(tone & 0xff)
+      expect(foul.glitter).toBeLessThan(clean.glitter)
+    }
+  })
+
   it('greys under clouds, and an overcast evening has no pink in it', () => {
     const evening = { ...noon, minute: LOW_SUN.evening }
     expect(waterLookAt({ ...noon, cloud: 1 }).tones).not.toEqual([...WATER_TONES.day])

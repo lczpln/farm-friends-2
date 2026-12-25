@@ -1,4 +1,4 @@
-import { WATER_LAMP, WATER_MIRROR, WATER_RINGS, WATER_TONES } from '../../constants/water'
+import { FOUL_WATER, WATER_LAMP, WATER_MIRROR, WATER_RINGS, WATER_TONES, type WaterKind } from '../../constants/water'
 import { MIRRORED, MIRRORED_STEP, NO_BANK } from './waterMap'
 import { NOISE_SIDE } from './waterNoise'
 
@@ -7,6 +7,8 @@ export const WATER_TEXTURE_UNITS = { uMap: 0, uPeople: 1, uNoise: 2 } as const
 
 const TONES = WATER_TONES.day.length
 const float = (value: number): string => value.toFixed(3)
+const colour = (value: number): string =>
+  `vec3(${[16, 8, 0].map((shift) => float(((value >> shift) & 0xff) / 0xff)).join(', ')})`
 
 const INPUTS = /* glsl */ `
 precision highp float;
@@ -120,7 +122,78 @@ float lampAt(vec2 world, vec2 lamp) {
 }
 `
 
-const PAINT = /* glsl */ `
+const { foam: FOAM, oil: OIL, sludge: SLUDGE } = FOUL_WATER
+const vec = ({ width, height }: { width: number; height: number }): string => `vec2(${float(width)}, ${float(height)})`
+
+/** What lies on the polluted water. The clean one's program has none of it, so it costs the other waters nothing. */
+const FOUL = /* glsl */ `
+/** Bands of colour by how thick the oil lies, from the rim in. */
+vec3 oilTone(float band) {
+  return band < 1.5 ? (band < 0.5 ? ${colour(OIL.colours[0])} : ${colour(OIL.colours[1])}) : (band < 2.5 ? ${colour(OIL.colours[2])} : ${colour(OIL.colours[3])});
+}
+
+/** A film of oil in some of the cells of a wide grid, drawn out along the stream; it thins out before the bank. */
+vec3 oilOver(vec3 water, vec2 afloat, float shore) {
+  vec2 cellSize = ${vec(OIL.cell)};
+  vec2 cell = floor(afloat / cellSize);
+  vec4 dice = noise(cell * vec2(13.0, 7.0) + 50.0);
+  if (dice.b > ${float(OIL.share)}) return water;
+  vec2 off = (afloat - (cell + 0.5 + (dice.rg - 0.5) * 0.3) * cellSize) * vec2(1.0, 2.0);
+  vec2 film = vec2(off.y - off.x, off.x + off.y) * 0.707 / vec2(${float(OIL.longPx)}, ${float(OIL.widePx)});
+  // Bent by the water, so no film is a neat ellipse.
+  vec4 bend = noise(afloat * vec2(0.28, 0.56) + 20.0) - 0.5;
+  film += bend.rg * vec2(0.7, 1.1);
+  float thick = 1.0 - length(film) * (0.85 + dice.a * 0.35);
+  thick = min(thick, (shore - ${float(OIL.bankPx)}) / ${float(OIL.widePx)});
+  if (thick <= 0.0) return water;
+  float band = mod(floor(thick * 5.0 + dice.r * 4.0), 4.0);
+  return mix(water, oilTone(band), ${float(OIL.strength)});
+}
+
+/** The height of a clump of bubbles at a px of its cell: 0 = open water, 2 = the lit side of a bubble. */
+float bubblesAt(vec2 off, vec4 dice, float spin) {
+  float top = 0.0;
+  for (int i = 0; i < ${FOAM.bubbles}; i++) {
+    float n = float(i);
+    float angle = n * 2.4 + spin;
+    vec2 from = off - vec2(cos(angle), sin(angle)) * sqrt(n) * ${float(FOAM.spreadPx)} * (0.5 + dice.r);
+    // Big ones in the middle, crumbs at the rim: they touch, or they read as pebbles.
+    float radius = (1.0 - n / ${float(FOAM.bubbles)}) * (3.0 + dice.r * 3.0) + 1.2 + fract(dice.g * 9.0 + n * 0.37) * 1.2;
+    if (length(from) > radius) continue;
+    top = length(from + vec2(radius * 0.35)) < radius * 0.62 ? 2.0 : 1.0;
+  }
+  return top;
+}
+
+/** Clumps of dirty foam, each turning slowly, the shade of each under it. */
+vec3 foamOver(vec3 water, vec2 afloat) {
+  vec2 cellSize = ${vec(FOAM.cell)};
+  vec2 cell = floor(afloat / cellSize);
+  vec4 dice = noise(cell * vec2(5.0, 11.0) + 120.0);
+  if (dice.b > ${float(FOAM.share)}) return water;
+  vec2 off = (afloat - floor((cell + 0.5 + (dice.ga - 0.5) * 0.5) * cellSize)) * vec2(0.75, 1.9);
+  float spin = floor((uTime * ${float(FOAM.turnsPerSecond)} + dice.g) * 32.0) / 32.0 * 6.2832;
+  float top = bubblesAt(off, dice, spin);
+  if (top > 0.0) return top > 1.5 ? ${colour(FOAM.light)} : ${colour(FOAM.body)};
+  return bubblesAt(off - vec2(0.0, 3.8), dice, spin) > 0.0 ? ${colour(FOAM.shade)} : water;
+}
+
+/** Sludge, oil and foam drift down the stream together, a px at a time. */
+vec3 foulAt(vec3 water, vec2 world, float shore) {
+  float gone = floor(uTime * ${float(FOUL_WATER.driftPxPerSecond)});
+  vec2 afloat = world + vec2(gone, -floor(gone * 0.5));
+  if (noise(afloat * vec2(0.22, 0.6) + vec2(30.0, 170.0)).g < ${float(SLUDGE.share)}) water = mix(water, ${colour(SLUDGE.colour)}, ${float(SLUDGE.strength)});
+  vec3 clean = water;
+  water = foamOver(water, afloat);
+  // The oil pushes the foam aside, or its best colours would lie under it.
+  vec3 oily = oilOver(clean, afloat, shore);
+  if (oily != clean) water = oily;
+  // The night's blue light would swallow what gives the water away.
+  return water == clean ? water : min(water * (1.0 + uNight * ${float(FOUL_WATER.nightGlow)}), 1.0);
+}
+`
+
+const paintOf = (foul: boolean): string => /* glsl */ `
 void main() {
   vec2 world = floor(uPicture.xy + vec2(outTexCoord.x, 1.0 - outTexCoord.y) * uPicture.zw);
   vec4 map = mapAt(world);
@@ -131,7 +204,7 @@ void main() {
   // The bank's own dark mirror, a line right under it.
   float lip = step(above, 3.0);
   float calm = step(length((world - uCalm.xy) * vec2(1.0, 2.0)), uCalm.z);
-  float t = floor(uTime * 8.0) / 8.0;
+  float t = floor(uTime * 8.0) / 8.0${foul ? ` * ${float(FOUL_WATER.pace)}` : ''};
 
   float rings = rainRings(world);
   for (int i = 0; i < ${WATER_RINGS.most}; i++) {
@@ -166,7 +239,7 @@ void main() {
       colour = mix(mix(uTone[0], hueOf(bank) * 0.5, 0.5), uTone[3], 0.36 + 0.3 * lit);
     }
   }
-  float mirrored = step(0.5, person.a) + step(0.5, bank) * (1.0 - crossed);
+${foul ? `  colour = mix(colour, toneOf(tone), ${float(FOUL_WATER.mirrorLoss)});\n  if (lip < 0.5 && rings < 0.5) colour = foulAt(colour, world, shore);\n` : ''}  float mirrored = step(0.5, person.a) + step(0.5, bank) * (1.0 - crossed);
 
   float foam = uFoam * step(shore, 3.4 + 1.6 * sin(t * 1.2 + world.x * 0.08)) * step(1.5, shore);
   if (foam > 0.5 && lip < 0.5 && calm < 0.5) colour = mix(uTone[6], colour, 0.25);
@@ -180,4 +253,5 @@ void main() {
 `
 
 /** The painted water, one world px at a time. */
-export const WATER_FRAGMENT = INPUTS + SHAPES + RINGS + LIGHTS + PAINT
+export const waterFragment = ({ foul }: WaterKind): string =>
+  INPUTS + SHAPES + RINGS + LIGHTS + (foul ? FOUL : '') + paintOf(foul)
