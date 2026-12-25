@@ -210,6 +210,8 @@ export const TOOL_CHIP = {
   putAwayDrop: atDensity(40),
   putAwayMs: 150,
   putAwayEase: 'Quad.easeIn',
+  /** What ran out stays in the chip this long, so its 0 (or its last empty drop) is seen before the chip leaves. */
+  spentHoldMs: 250,
   /** The put-away tool's flight into the Bolsa: quicker and lower than a harvest's, shrinking as it goes in. */
   stowFlight: { ms: 280, arc: atDensity(12), endScale: 0.8 },
 } as const

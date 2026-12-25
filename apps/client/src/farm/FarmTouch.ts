@@ -66,7 +66,7 @@ import type { BagPanel } from '../ui/BagPanel'
 import type { EnergyCostTag } from '../ui/EnergyCostTag'
 import type { FarmerPin } from '../ui/FarmerPin'
 import type { FarmHud } from '../ui/FarmHud'
-import type { ToolChip, ToolLook } from '../ui/hud/ToolChip'
+import type { StowedTool, ToolChip, ToolLook } from '../ui/hud/ToolChip'
 import type { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
 import type { TakenOverPanel } from '../ui/TakenOverPanel'
 import type { Toast } from '../ui/kit/Toast'
@@ -84,6 +84,7 @@ import type { FarmThefts } from './FarmThefts'
 import type { FarmWorkFlow } from './FarmWorkFlow'
 import type { AreaControl } from './AreaControl'
 import { AREA_TOOL_OF } from '../constants/workArea'
+import { isSpent } from './heldSpent'
 import { bagSeeds, seedBubbleOptions } from './seedBag'
 import type { CedinhoTour } from './CedinhoTour'
 import type { FarmMailbox } from './FarmMailbox'
@@ -405,6 +406,7 @@ export class FarmTouch {
     else {
       this.parts.audio.play(SOUND.denied)
       if (choice.action === ACTION.fish) this.parts.fishing?.refuseLocked()
+      if (choice.action === ACTION.water) this.parts.feedback.emit('canRefused', {})
     }
   }
 
@@ -534,25 +536,45 @@ export class FarmTouch {
 
   /** The player put the tool away (its check, or a tap where it can never work): the chip slides down with a sound. */
   putToolAway(): void {
-    this.parts.interior?.coop.clear()
-    const p = this.parts
-    p.painter.done()
-    if (this.rodHeld) p.walker.cancelArrival()
-    const tool = p.chip.putAway()
-    p.area()?.hide()
-    p.area()?.closeFan()
-    p.costTag.hide()
-    if (tool) p.feedback.emit('toolStowed', { iconId: tool.iconId, screenX: tool.x, screenY: tool.y })
+    if (this.rodHeld) this.parts.walker.cancelArrival()
+    this.emptyHand()
+    const tool = this.parts.chip.putAway()
+    if (tool) this.stow(tool)
+  }
+
+  /**
+   * Each frame: seeds or a can that ran out put themselves away (Lucas 2026-12-25), once the last of the work is done and
+   * the server took it (a refused planting gives the seed back) and no finger is still painting.
+   */
+  putSpentAway(): void {
+    const { painter, store, work, session, chip, audio, scene } = this.parts
+    const { action, seedId } = painter
+    if (!painter.isHolding || !isSpent({ action, seedId }, store.doc)) return
+    if (scene.input.activePointer.isDown || session.pendingCommands > 0) return
+    if (work.pending.some((job) => job.action === action)) return
+    this.emptyHand()
+    if (seedId) chip.runOut({ gone: () => audio.play(SOUND.toolStowed) })
+    else chip.runOut({ stow: (tool) => this.stow(tool) })
   }
 
   private putToolDown(): void {
-    this.parts.interior?.coop.clear()
+    this.emptyHand()
+    this.parts.chip.hide()
+  }
+
+  /** Nothing in the hand any more, nor its marks, cost and area on the screen. */
+  private emptyHand(): void {
     const p = this.parts
+    p.interior?.coop.clear()
     p.painter.done()
     p.area()?.hide()
     p.area()?.closeFan()
-    p.chip.hide()
     p.costTag.hide()
+  }
+
+  /** A tool flies from its chip into the Bolsa. */
+  private stow(tool: StowedTool): void {
+    this.parts.feedback.emit('toolStowed', { iconId: tool.iconId, screenX: tool.x, screenY: tool.y })
   }
 
   private openNearest(): void {
@@ -715,7 +737,8 @@ export class FarmTouch {
 
   /**
    * Aumentar carries the next step's price (or the Nível it waits for) on a line under it, greyed when out of reach;
-   * Pescar on water the Nível doesn't open yet is greyed with that Nível under it (#404).
+   * Pescar on water the Nível doesn't open yet is greyed with that Nível under it (#404); Regar is greyed while the can
+   * is dry, as it could only come out of the Bolsa to go back.
    */
   private actionExtras(target: Interactable): ActionExtras {
     const extras: ActionExtras = machineActions(this.parts.store.doc, target.pieceId, this.parts.store.now())
@@ -727,6 +750,9 @@ export class FarmTouch {
       const grow = this.parts.gardenGate()?.growBubble()
       if (grow) extras[ACTION.growGarden] = grow
     }
+    const { doc } = this.parts.store
+    if (target.actions.includes(ACTION.water) && isSpent({ action: ACTION.water }, doc))
+      extras[ACTION.water] = { empty: true }
     const lockedUntil = target.actions.includes(ACTION.fish) ? this.parts.fishing?.lockedUntil() : null
     if (lockedUntil) extras[ACTION.fish] = { caption: { text: FISHING_TEXT.lockedCaption(lockedUntil) }, empty: true }
     const site = this.parts.repairs()?.site

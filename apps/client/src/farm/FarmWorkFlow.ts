@@ -249,6 +249,8 @@ export class FarmWorkFlow {
       if (unlockLevel !== undefined) toast.show(SHOP_TEXT.plantLocked(unlockLevel), seedId)
       return
     }
+    // Every seed left is already marked or planted: the mark's shake answers the tap.
+    if (refusal === FARM_REFUSAL.noSeed && cell) work.refuse(cell)
     if (REFUSALS_TO_SOUND.has(refusal)) audio.play(SOUND.denied)
     if (refusal === FARM_REFUSAL.canEmpty) feedback.emit('canRefused', {})
     if (refusal === FARM_REFUSAL.wildInTheWay) toast.show(WILD_TEXT.clearFirst, ACTION_ICONS.cut)

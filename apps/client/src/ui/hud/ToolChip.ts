@@ -23,6 +23,13 @@ export interface ToolLook {
   area?: WorkAreaShape
 }
 
+/** A tool leaving the chip for the Bolsa: its icon and where it was (screen art px). */
+export interface StowedTool {
+  iconId: string
+  x: number
+  y: number
+}
+
 /** What the chip's area slot does when touched (#401). */
 export interface AreaSlotInput {
   /** A tap: the next shape. */
@@ -53,6 +60,8 @@ export class ToolChip {
   /** How far the chip has slid down while being put away (screen art px); 0 at rest. */
   private slide = 0
   private leaving: Phaser.Tweens.Tween | undefined
+  /** What was in hand ran out: the chip shows it empty for a moment before it leaves. */
+  private spent: Phaser.Time.TimerEvent | undefined
   private arriving: Phaser.Tweens.Tween | undefined
 
   constructor(
@@ -88,9 +97,9 @@ export class ToolChip {
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.scale.off(Phaser.Scale.Events.RESIZE, relayout))
   }
 
-  /** Shown with a tool in hand (a chip sliding away no longer counts). */
+  /** Shown with a tool in hand (a chip on its way out no longer counts). */
   get isShown(): boolean {
-    return this.chip.visible && !this.leaving
+    return this.chip.visible && !this.leaving && !this.spent
   }
 
   /** Whether a game object is part of the chip (taps on it are not taps on the ground). */
@@ -172,7 +181,7 @@ export class ToolChip {
    * The player put the tool away: the tool leaves its niche (the caller flies it to the Bolsa from the returned point),
    * the chip jolts up on the very frame of the touch, then drops off the screen empty and hides (critic, PR 89 r1).
    */
-  putAway(): { iconId: string; x: number; y: number } | undefined {
+  putAway(): StowedTool | undefined {
     const look = this.look
     if (!this.isShown || !look) return undefined
     const from = { iconId: look.iconId, x: this.tool.x, y: this.tool.y }
@@ -180,6 +189,31 @@ export class ToolChip {
     this.count.setVisible(false)
     this.areaSlot.setVisible(false)
     this.areaGlyph.setVisible(false)
+    this.dropOff()
+    return from
+  }
+
+  /**
+   * What was in hand ran out (Lucas 2026-12-25): the chip shows it empty for a moment, then leaves by itself as when it
+   * is put away. A tool goes back to the Bolsa (`stow` flies it there); used up seeds or feed leave with the chip, as
+   * nothing is left to keep.
+   */
+  runOut(leaves: { stow: (tool: StowedTool) => void } | { gone: () => void }): void {
+    if (!this.isShown) return
+    this.cancelAreaHold()
+    this.spent = this.scene.time.delayedCall(TOOL_CHIP.spentHoldMs, () => {
+      this.spent = undefined
+      if ('stow' in leaves) {
+        const tool = this.putAway()
+        if (tool) leaves.stow(tool)
+        return
+      }
+      this.dropOff()
+      leaves.gone()
+    })
+  }
+
+  private dropOff(): void {
     this.leaving = this.slideTween(
       -TOOL_CHIP.putAwayJolt,
       TOOL_CHIP.putAwayDrop,
@@ -187,7 +221,6 @@ export class ToolChip {
       TOOL_CHIP.putAwayEase,
       () => this.hide(),
     )
-    return from
   }
 
   /** A tool taken in hand: the chip rises from below the screen and settles with a small bounce. */
@@ -252,6 +285,8 @@ export class ToolChip {
   }
 
   private stopLeaving(): void {
+    this.spent?.remove()
+    this.spent = undefined
     this.leaving?.remove()
     this.leaving = undefined
   }
