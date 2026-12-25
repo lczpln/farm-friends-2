@@ -1,4 +1,12 @@
-import { FARM_COMMAND, FARM_PIECE, isNearPiece, type GameMap, type MapPiece, type Vec2 } from '@ff2/shared'
+import {
+  FARM_COMMAND,
+  FARM_PIECE,
+  isNearPiece,
+  type GameMap,
+  type MapPiece,
+  type UsePlace,
+  type Vec2,
+} from '@ff2/shared'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { EFFECT, PIECE_SQUASH } from '../constants/effects'
@@ -41,6 +49,8 @@ export interface FarmSiteParts {
   chestGrowth: () => ChestGrowth | undefined
   /** Walks the farmer to a ground point (tiles), then calls back. */
   walkTo: (u: number, v: number, onArrival?: () => void) => void
+  /** Walks the farmer to the nearest place beside something, then uses it. */
+  walkBeside: (place: UsePlace, use: () => void) => boolean
 }
 
 /** The places of the farm the farmer goes to and uses: the pond (casting), the well (the can), the shipping box and the seed crate. */
@@ -53,12 +63,12 @@ export class FarmSites {
     if (fishing) goFishing({ map, player, fishing, walkTo, denied: () => audio.play(SOUND.denied) }, tapped)
   }
 
-  /** "Tirar água": the farmer walks to the well's use point, in front of it, and draws there. */
+  /** "Tirar água": the farmer walks up to the well's nearest side and draws there. */
   goToWell(): void {
     if (!this.parts.session.canWork) return
     const well = this.wellPiece()
     if (!well) return
-    this.parts.walkTo(well.position.x + WELL_USE.du, well.position.y + WELL_USE.dv, () => this.drawWater())
+    this.parts.walkBeside(well, () => this.drawWater())
   }
 
   /** At the box: the panel opens on what can go in it. */
@@ -89,7 +99,7 @@ export class FarmSites {
     return this.parts.map.pieces.find((piece) => piece.piece === FARM_PIECE.well)
   }
 
-  /** At the well: the server refills the can; the farmer faces the well, it squashes and splashes over the rim. */
+  /** At the well: the server refills the can; the well squashes and splashes over the rim. */
   private drawWater(): void {
     const { scene, session, player, audio, feedback, effects, space, well: wellImage } = this.parts
     const well = this.wellPiece()
@@ -99,7 +109,6 @@ export class FarmSites {
       return
     }
     const { x, y } = well.position
-    player.face(x, y)
     if (wellImage) squashFeel(scene, wellImage, PIECE_SQUASH)
     const toward = WELL_USE.splashToward
     const farmer = player.position

@@ -23,6 +23,8 @@ import {
   type MapDoor,
   type PlotView,
   type RepairId,
+  type UsePlace,
+  WORK_REACH_TILES,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
@@ -167,6 +169,8 @@ export interface FarmTouchParts {
   playBlocked: () => boolean
   /** Walks the farmer to a ground point (tiles), then calls back. A walk order drops pending work. */
   walkTo: (u: number, v: number, onArrival?: () => void) => boolean
+  /** Walks the farmer to the nearest place beside something, then uses it. */
+  walkBeside: (place: UsePlace, use: () => void) => boolean
 }
 
 /**
@@ -273,7 +277,7 @@ export class FarmTouch {
       p.interactions.at(tile, over)?.target === this.lastTapped.target
     ) {
       p.bubbles.close()
-      bench.approach(p.walkTo, () => bench.collect())
+      this.walkToUse(this.lastTapped, () => bench.collect())
       return
     }
     if (double && p.plots?.isRipe(cell.u, cell.v)) {
@@ -437,30 +441,30 @@ export class FarmTouch {
     if (choice.action === ACTION.move && choice.pieceId !== undefined) return p.move(choice.pieceId)
     p.audio.play(SOUND.tap)
     const bench = p.bench()
-    if (bench && choice.action === ACTION.takeMachine) bench.approach(p.walkTo, () => bench.collect())
+    if (bench && choice.action === ACTION.takeMachine) this.walkToUse(choice, () => bench.collect())
     else if (bench && choice.action === ACTION.workbench && this.lastTapped) {
       const target = this.lastTapped
       if (choice.machine) bench.inspect(choice.machine)
       else if (bench.countdown) p.toast.show(bench.countdown, DURATION_ICON)
-      else bench.approach(p.walkTo, () => bench.showRecipes(target, p.bubbles))
+      else this.walkToUse(choice, () => bench.showRecipes(target, p.bubbles))
     } else if (choice.action === ACTION.plant) this.openSeedArc()
     else if (choice.action === ACTION.walk) p.walkTo(choice.tile.x, choice.tile.y)
     else if (choice.action === ACTION.drawWater) {
       p.sites.goToWell()
-    } else if (choice.action === ACTION.ship) p.walkTo(choice.tile.x, choice.tile.y, () => p.sites.openShippingBox())
+    } else if (choice.action === ACTION.ship) this.walkToUse(choice, () => p.sites.openShippingBox())
     else if (choice.action === ACTION.crateBuy) {
-      p.walkTo(choice.tile.x, choice.tile.y, () => p.sites.openSeedCrate())
+      this.walkToUse(choice, () => p.sites.openSeedCrate())
     } else if (choice.action === ACTION.fish) p.sites.goFishing(choice.tile)
     else if (isWildAction(choice.action) && choice.pieceId !== undefined) this.goClear(choice.pieceId, choice.action)
     else if (choice.action === ACTION.travel || choice.action === ACTION.goHome)
       this.goThrough(doorOfTarget(p.map, choice.target))
     else if (choice.action === ACTION.growGarden) p.gardenGate()?.choose()
-    else if (choice.action === ACTION.openGift) p.walkTo(choice.tile.x, choice.tile.y, () => p.mailbox()?.openNext())
+    else if (choice.action === ACTION.openGift) this.walkToUse(choice, () => p.mailbox()?.openNext())
     else if (choice.action === ACTION.readLetter) {
-      p.walkTo(choice.tile.x, choice.tile.y, () => p.mailbox()?.readSingle())
-    } else if (choice.action === ACTION.letters) p.walkTo(choice.tile.x, choice.tile.y, () => p.mailbox()?.showList())
-    else if (choice.action === ACTION.chest) p.walkTo(choice.tile.x, choice.tile.y, () => p.sites.openChest())
-    else if (choice.action === ACTION.growChest) p.walkTo(choice.tile.x, choice.tile.y, () => p.sites.growChest())
+      this.walkToUse(choice, () => p.mailbox()?.readSingle())
+    } else if (choice.action === ACTION.letters) this.walkToUse(choice, () => p.mailbox()?.showList())
+    else if (choice.action === ACTION.chest) this.walkToUse(choice, () => p.sites.openChest())
+    else if (choice.action === ACTION.growChest) this.walkToUse(choice, () => p.sites.growChest())
     else if (choice.action === ACTION.steal) this.goSteal(cellOf(choice.tile.x, choice.tile.y))
     else if (choice.action === ACTION.repairInfo) {
       const repair = RepairPieces.repairOfTarget(choice.target)
@@ -700,15 +704,17 @@ export class FarmTouch {
     return (this.parts.room?.state as { plots?: { get: (key: string) => PlotView | undefined } } | undefined)?.plots
   }
 
+  /** Walks up to the nearest side of the piece the bubbles opened on, then uses it. */
+  private walkToUse({ pieceId, tile }: Pick<ChosenAction, 'pieceId' | 'tile'>, use: () => void): void {
+    const piece = this.parts.map.pieces.find((candidate) => candidate.id === pieceId)
+    this.parts.walkBeside(piece ?? { position: tile }, use)
+  }
+
   /** 'Pegar': the visitor walks to the plot's edge, stops (the room judges reach on where they stand) and asks. */
   private goSteal(cell: Cell): void {
     const p = this.parts
-    const cx = cell.u + 0.5
-    const cy = cell.v + 0.5
-    const { x, y } = p.player.position
-    const away = Math.hypot(x - cx, y - cy)
-    const share = away > WORK_STAND_TILES ? WORK_STAND_TILES / away : 1
-    p.walkTo(cx + (x - cx) * share, cy + (y - cy) * share, () => {
+    const plot = { position: vec2(cell.u + 0.5, cell.v + 0.5), reach: WORK_REACH_TILES, gap: WORK_STAND_TILES }
+    p.walkBeside(plot, () => {
       p.session.reportPosition(p.player.position, p.player.facing, false)
       p.thefts()?.request(cell.u, cell.v)
     })

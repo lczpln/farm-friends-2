@@ -4,9 +4,6 @@ import { TIER_NAMES } from './wilds'
 /** Dona Cida's forge piece on the village map (art/pieces/forja.json). */
 export const FORGE_PIECE = 'forja'
 
-/** The farmer stops this far from the board at the forge door before its Forja tab opens (#171). */
-export const FORGE_BOARD_STAND_TILES = 1.2
-
 /** The forge's bubble and Bolsa tab: the copper bar, what the forge works (#170). */
 export const FORGE_ICON = 'barra-cobre'
 

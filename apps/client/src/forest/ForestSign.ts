@@ -1,4 +1,4 @@
-import { FOREST_MSG, type ForestRankingReply, type GameMap, type Vec2 } from '@ff2/shared'
+import { FOREST_MSG, type ForestRankingReply, type GameMap, type MapPiece } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import { FOREST_SIGN_FRAME } from '../constants/forestRanking'
@@ -14,8 +14,8 @@ import { ForestRankingSheet } from '../ui/forest/ForestRankingSheet'
  */
 export class ForestSign {
   readonly sheet: ForestRankingSheet
-  /** The sign's foot (tiles), or undefined on a map without it. */
-  readonly foot: Vec2 | undefined
+  /** The sign, or undefined on a map without it. */
+  readonly piece: MapPiece | undefined
   private asked = false
 
   constructor(
@@ -31,7 +31,7 @@ export class ForestSign {
     const index = map.pieces.findIndex((piece) => piece.piece === FOREST_SIGN_FRAME)
     const sign = map.pieces[index]
     const image = pieceImages[index]
-    this.foot = sign?.position
+    this.piece = sign
     if (sign && image) interactions.addPiece(sign, image, FOREST_SIGN_TARGET)
     onRoomMessage<ForestRankingReply>(room, FOREST_MSG.ranking, (reply) => {
       if (!this.asked) return
