@@ -1,5 +1,5 @@
 import { placePlotMark } from './plotSpace'
-import { TILE_HEIGHT, TILE_WIDTH, tileKey, tileToWorld, vec2 } from '@ff2/shared'
+import { TILE_HEIGHT, TILE_WIDTH, tileKey, tileToWorld, vec2, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { WATER_OUTLINE, type CellOutlineLook } from '../constants/farm'
 import { TAP_OUTLINE } from '../constants/interaction'
@@ -7,6 +7,7 @@ import { PAPER_INK } from '../constants/ui'
 import type { Cell } from '../interaction/SoilPainter'
 import { paintDiamondTexture } from '../work/workMarkTextures'
 import { mixColour } from '../world/daylight'
+import { keepOffFarmer } from '../world/depth'
 
 const CELL_CENTRE = 0.5
 const NOTHING = 0
@@ -52,6 +53,13 @@ export class WaterOutlines {
 
   hide(): void {
     for (const key of this.shown) this.fadeOut(key)
+  }
+
+  /** Once a frame, where they draw over the crowns: none crosses the farmer, whose foot is at `foot` (world px). */
+  keepOff(foot: Vec2): void {
+    for (const outline of this.outlines.values()) {
+      if (outline.visible) keepOffFarmer(outline, foot, this.look.depth)
+    }
   }
 
   private fadeIn(key: string, cell: Cell): void {

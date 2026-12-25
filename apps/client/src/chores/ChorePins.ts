@@ -8,6 +8,7 @@ import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
 import { shakeFeel } from '../ui/kit/feel'
 import { pictureBox } from '../world/pictureBox'
 import { viewOf } from '../world/viewWindow'
+import type { WorldBounds } from '../world/worldBounds'
 import type { ChoreNumber, ChoreWork, PlotsChore } from './ChoreList'
 import { ChorePin } from './ChorePin'
 import type { ChoreNumbers } from './FarmerChores'
@@ -134,7 +135,8 @@ export class ChorePins implements ChoreNumbers, NameNeighbour {
 
   private setPoses(): void {
     const { scene, imageOf, tappable, flames } = this.parts
-    const { zoom } = scene.cameras.main
+    const camera = scene.cameras.main
+    const { zoom } = camera
     this.posedAtZoom = zoom
     const isAway = zoom < CHORE_PIN.awayBelowZoom
     const numbered = new Set<Phaser.GameObjects.Image>()
@@ -146,7 +148,8 @@ export class ChorePins implements ChoreNumbers, NameNeighbour {
       return [{ pin, pose: pin.pose, tip, thing: image ? pictureBox(image) : cellBox(tip) }]
     })
     const others = tappable().filter((image) => image.visible && !numbered.has(image))
-    const poses = choosePoses(standing, { things: others.map(pictureBox), flames }, isAway, 1 / zoom)
+    const around = { view: boxOf(viewOf(camera)), things: others.map(pictureBox), flames }
+    const poses = choosePoses(standing, around, isAway, 1 / zoom)
     standing.forEach(({ pin }, i) => pin.stand(poses[i]!, isAway))
   }
 
@@ -161,6 +164,8 @@ export class ChorePins implements ChoreNumbers, NameNeighbour {
 }
 
 const middleOf = ({ cell }: PlotsChore): Vec2 => tileToWorld(cell.u + CELL_CENTRE, cell.v + CELL_CENTRE, vec2())
+
+const boxOf = ({ x, y, width, height }: WorldBounds): Box => ({ left: x, right: x + width, top: y, bottom: y + height })
 
 /** The box round a cell (world px), from its middle. */
 const cellBox = ({ x, y }: Vec2): Box => ({

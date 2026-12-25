@@ -68,7 +68,7 @@ interface ForestPlantingParts {
 
 /**
  * Planting tree seeds on the Morro as on the farm (#150): the seed comes out of the Bolsa into the hand, taps and drags
- * mark cells and the farmer plants them, nearest first. The forest is dense, so the few cells with room for a tree are
+ * mark cells and the farmer plants them in that order. The forest is dense, so the few cells with room for a tree are
  * outlined while the seed is in hand.
  */
 export class ForestPlanting implements WorkedGround {
@@ -178,6 +178,7 @@ export class ForestPlanting implements WorkedGround {
 
   update(deltaMs: number): void {
     this.plots.update(deltaMs)
+    this.outlines.keepOff(this.parts.player.sprite)
     if (!this.isHolding) return
     if (this.seedsLeft !== this.seedsShown) this.showChip()
     const waiting = this.plots.isBusy || this.unanswered.size > 0 || this.isPainting()

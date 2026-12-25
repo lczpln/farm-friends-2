@@ -1,6 +1,7 @@
-import { CollisionGrid, vec2 } from '@ff2/shared'
+import { CollisionGrid, tileToWorld, vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { describe, expect, it, vi } from 'vitest'
+import { DEPTH } from '../constants/depth'
 import { ACTION, WORK_IMPACT_MS } from '../constants/interaction'
 import type { Player } from '../entities/Player'
 import { WorkQueue, type WorkJob } from './WorkQueue'
@@ -9,9 +10,11 @@ function fakeImage(key: string) {
   const image = {
     x: 0,
     y: 0,
+    depth: 0,
     visible: false,
     texture: { key },
-    setDepth() {
+    setDepth(depth: number) {
+      image.depth = depth
       return image
     },
     setVisible(v: boolean) {
@@ -39,17 +42,24 @@ function fakeImage(key: string) {
 
 function fakeScene() {
   const tweenAdd = vi.fn(() => ({ stop: vi.fn() }))
+  const images: ReturnType<typeof fakeImage>[] = []
+  const addImage = (_x: number, _y: number, key: string) => {
+    const image = fakeImage(key)
+    images.push(image)
+    return image
+  }
   const scene = {
-    add: { image: (_x: number, _y: number, key: string) => fakeImage(key) },
+    add: { image: addImage },
     textures: { exists: () => true },
     tweens: { add: tweenAdd, killTweensOf: vi.fn() },
   } as unknown as Phaser.Scene
-  return { scene, tweenAdd }
+  return { scene, tweenAdd, shown: () => images.filter(({ visible }) => visible) }
 }
 
 function fakePlayer(u: number, v: number): Player {
   const player = {
     position: vec2(u, v),
+    sprite: tileToWorld(u, v, vec2()),
     isWalkingPath: false,
     stopPath: vi.fn(() => {
       player.isWalkingPath = false
@@ -140,6 +150,20 @@ describe('WorkQueue', () => {
     expect(player.endWork).toHaveBeenCalledTimes(1)
     expect(queue.isWorking).toBe(false)
     expect(queue.pending).toEqual([later])
+  })
+
+  it('draws the marks over the crowns, but the one he comes to under him, to the last of its swell', () => {
+    const { scene, shown } = fakeScene()
+    const player = fakePlayer(9.5, 9.5)
+    const queue = new WorkQueue(scene, player, new CollisionGrid(12, 12), () => true, DEPTH.forestMarks)
+    queue.add({ u: 2, v: 2, action: ACTION.plantTree })
+    queue.add({ u: 8, v: 1, action: ACTION.plantTree })
+    expect(shown().map(({ depth }) => depth)).toEqual([DEPTH.forestMarks, DEPTH.forestMarks])
+
+    Object.assign(player.position, vec2(3, 3))
+    Object.assign(player.sprite, tileToWorld(3, 3, vec2()))
+    queue.update(WORK_IMPACT_MS[ACTION.plantTree]!)
+    expect(shown().map(({ depth }) => depth)).toEqual([DEPTH.groundMarkers, DEPTH.forestMarks, DEPTH.groundMarkers])
   })
 
   it('pauses walking to a queued cell without dropping it and resumes when unpaused', () => {

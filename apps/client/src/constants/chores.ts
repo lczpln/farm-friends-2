@@ -27,10 +27,10 @@ export const CHORE_PIN = {
 
 /**
  * What a pin's disc should not hide, by the share of it that it would: another number, or a thing one may tap (in the
- * queue or not). A flame counts as a thing, and its beak should not lead to one either. Leaning costs a little, and so
- * does moving: a pin stands straight up unless it hides something.
+ * queue or not). A flame counts as a thing, and its beak should not lead to one either. `cut` is for the share of the
+ * disc past the screen's edge. Leaning costs a little, and so does moving: a pin stands straight up unless it must not.
  */
-export const CHORE_PIN_SIGHT = { number: 2, thing: 1, leaning: 0.15, moving: 0.1 } as const
+export const CHORE_PIN_SIGHT = { number: 2, thing: 1, cut: 1, leaning: 0.15, moving: 0.1 } as const
 
 /** A torch's flame round its light (`PIECE_LIGHTS`), art px. */
 export const TORCH_FLAME = { halfWidth: atDensity(3.5), halfHeight: atDensity(5.5) } as const

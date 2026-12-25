@@ -361,14 +361,15 @@ it was drawn by the same artist as that house.
   in a row are one, nearest first inside it, but each tree seed is one of its own (`LONE_PLACE_ACTIONS`): its places stand apart,
   so one number for two of them misleads (critic). Everything joins it by the action in its bubbles, the same with him busy or
   idle: never a tap that acts by itself for some things and not for others (Lucas). What waits, or its number (`chores/ChorePin`,
-  its digit in the very middle), opens bubbles with walk and an X (`chores/ChoreTaps`). A number hides nothing one may tap, nor
-  points at a torch before its rock: it leans aside (`pinPose`), is smaller with the camera away and folds a step before he gets
-  there; "-2" and "+XP" show over it (`clearOfTargets`), and not at all while a sheet covers the world (`FarmFeel.isCovered`: the
-  bar and the ring tell). What the rules or his energy refuse is refused as it is chosen (`chores/refuseThing`); what cannot be done
-  when its turn comes is passed over, the reason said once, and what somebody else cleared leaves the queue at once. Only the
-  mine's passage rock, whose blows add up with everyone's, is taken with less energy than it needs (`ClearingQuote.isShared`).
-  Walking, doors, the stair, the cart's ride, shops, the chest, the mailbox, fishing and a chase empty it
-  (`FarmerChores.clear`), the Bolsa and panning do not. The view stays where the player taps while he is sent to clear things.
+  its digit in the very middle), opens bubbles with walk and an X (`chores/ChoreTaps`). A number hides nothing one may tap, points
+  at no torch before its rock and is not cut by the screen's edge: it leans aside (`pinPose`), is smaller with the camera away and
+  folds a step before he gets there; "-2" and "+XP" show over it (`clearOfTargets`), and not at all while a sheet covers the world
+  (`FarmFeel.isCovered`: the bar and the ring tell). What the rules or his energy refuse is refused as it is chosen
+  (`chores/refuseThing`); what cannot be done when its turn comes is passed over, the reason said once, and what somebody else
+  cleared leaves the queue at once. Only the mine's passage rock, whose blows add up with everyone's, is taken with less energy
+  than it needs (`ClearingQuote.isShared`). Walking, doors, the stair, the cart's ride, shops, the chest, the mailbox, fishing and
+  a chase empty it (`FarmerChores.clear`), the Bolsa and panning do not. The view stays where the player taps while he is sent to
+  clear things.
 - Opening picture (`ui/entrySplash`): `pwa-amanhecer` on a phone, `pwa-amanhecer-largo` from `SPLASH_WIDE_FROM_ASPECT` on; the login keeps it behind its buttons, with no fade between the two; index.html, sw.js and style.css repeat the same choice (docs/design/pwa-502/README.md).
 - Walking to use something (Lucas 2026-12-25): the farmer goes to the nearest free place beside it, on whichever side he is, by
   the shortest walk (shared `findPathBeside`, client `WorldWalker.walkBeside`), and stays put when already beside it; there he
@@ -463,7 +464,8 @@ it was drawn by the same artist as that house.
   farm's own rule (`TreeRoom`), plus the 200 places of the map whose tree is gone. `FOREST_MSG.plant {seq, u, v}`. A tree on open grass is kept in
   `ForestDoc.planted` (v2, ids from `GROWN_WILD_FIRST_ID`, its place in the room state's `u`, `v`) and is gone for good once its stump
   is pulled, so the hill may hold more than 200; a place it crowds takes no bird's seed meanwhile. The marks lie over the
-  crowns and the night (`DEPTH.forestPlaces`), and a crown over a seed being thrown clears for a while (`OcclusionFade.reveal`).
+  crowns and the night (`DEPTH.forestPlaces`) but never over the farmer (`keepOffFarmer`), and a crown over a seed being thrown
+  clears for a while (`OcclusionFade.reveal`).
 - Forest ranking (#321, shared `forest/forestRanking.ts`): the sign `placa-mata` stands on the hill's arrival bank (`maps/morro.tmj`); its "Ver" walks there and asks `FOREST_MSG.readRanking`, and the sheet (`forest/ForestSign`, `ui/forest/ForestRankingSheet`) opens on the answer and never updates while open. Counts are all-time per player since 2026-12-25, in the world doc `mata-ranking` (v2 started again from zero; v1's totals, farm trees mixed in, are kept unseen in `mixedBefore`; `apps/server/src/rooms/forestRanking.ts` `tallyTree`): a tree seed planted or a tree felled on the Morro counts; nothing done on a farm does, on either tab nor in the sheet's bar (`standing`: the hill's own trees; Lucas 2026-12-25), though farms still count for the rain (#319). Stumps and weeds don't. The name is the one at the player's last tree; farm and look are read live. 20 rows a tab, ties to whoever got there first, the reader's own row pinned when lower.
 - Build clock (#242, PlayerDoc v23 `builds`, shared `builds/` + `constants/builds.ts`): Tio Cedinho does one job at a time (`startBuild` refuses `workBusy`), its hours (`BUILD_HOURS`: coop 6/12/18, silo 4, bancada 4, barn 12/18/24) count only while the village is open, 05:00 to 19:00 Brasília (`addWorkingTime`, `workingTimeBetween`: a 6 h job from 15:00 is ready 07:00 next day). A job is done when the server's time reaches `readyAt`: the farm `tick` runs `settleBuilds`, which applies the effect once (coop/barn size, silo) and answers `built`. A visitor helps once per job (`helpBuild`: `JOB_HELP_MINUTES` 10 of working time off, never finishing it on the spot, refused at night). Not built yet: the order commands per build (#229, #243, #244), the room wiring of the visitor's help, the work site, scaffold, Tio and celebration (art issues). Repairs (#271) will share this clock.
 - Repairs (#271, PlayerDoc v24 `repairs`): the table is shared `REPAIRS` (`constants/repairs.ts`: Nível, réis, wood, stone, hours, copper bars per level; `REPAIRS_SOON` = no behaviour yet). `orderRepair` (`repairs/repairs.ts`, only `atCarpentry`) pays and starts a build job `what: {repair, level}` on the build clock; `settleBuilds` sets `doc.repairs[id]` to the level.
