@@ -558,12 +558,64 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem__cabelo-black-power-chapeu",
+    "textureURL": "personagens/homem/cabelo-black-power-chapeu.png",
+    "atlasURL": "personagens/homem/cabelo-black-power-chapeu.json",
+    "painted": {
+     "character": "homem",
+     "item": "cabelo-black-power-chapeu",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem__cabelo-cachos",
     "textureURL": "personagens/homem/cabelo-cachos.png",
     "atlasURL": "personagens/homem/cabelo-cachos.json",
     "painted": {
      "character": "homem",
      "item": "cabelo-cachos",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__cabelo-cachos-chapeu",
+    "textureURL": "personagens/homem/cabelo-cachos-chapeu.png",
+    "atlasURL": "personagens/homem/cabelo-cachos-chapeu.json",
+    "painted": {
+     "character": "homem",
+     "item": "cabelo-cachos-chapeu",
      "skins": [
       null,
       "morena",
@@ -610,12 +662,64 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem__cabelo-chanel-chapeu",
+    "textureURL": "personagens/homem/cabelo-chanel-chapeu.png",
+    "atlasURL": "personagens/homem/cabelo-chanel-chapeu.json",
+    "painted": {
+     "character": "homem",
+     "item": "cabelo-chanel-chapeu",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem__cabelo-coque",
     "textureURL": "personagens/homem/cabelo-coque.png",
     "atlasURL": "personagens/homem/cabelo-coque.json",
     "painted": {
      "character": "homem",
      "item": "cabelo-coque",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__cabelo-coque-chapeu",
+    "textureURL": "personagens/homem/cabelo-coque-chapeu.png",
+    "atlasURL": "personagens/homem/cabelo-coque-chapeu.json",
+    "painted": {
+     "character": "homem",
+     "item": "cabelo-coque-chapeu",
      "skins": [
       null,
       "morena",
@@ -662,6 +766,32 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem__cabelo-curto-chapeu",
+    "textureURL": "personagens/homem/cabelo-curto-chapeu.png",
+    "atlasURL": "personagens/homem/cabelo-curto-chapeu.json",
+    "painted": {
+     "character": "homem",
+     "item": "cabelo-curto-chapeu",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem__cabelo-dreads",
     "textureURL": "personagens/homem/cabelo-dreads.png",
     "atlasURL": "personagens/homem/cabelo-dreads.json",
@@ -688,12 +818,64 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem__cabelo-dreads-chapeu",
+    "textureURL": "personagens/homem/cabelo-dreads-chapeu.png",
+    "atlasURL": "personagens/homem/cabelo-dreads-chapeu.json",
+    "painted": {
+     "character": "homem",
+     "item": "cabelo-dreads-chapeu",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem__cabelo-espetado",
     "textureURL": "personagens/homem/cabelo-espetado.png",
     "atlasURL": "personagens/homem/cabelo-espetado.json",
     "painted": {
      "character": "homem",
      "item": "cabelo-espetado",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__cabelo-espetado-chapeu",
+    "textureURL": "personagens/homem/cabelo-espetado-chapeu.png",
+    "atlasURL": "personagens/homem/cabelo-espetado-chapeu.json",
+    "painted": {
+     "character": "homem",
+     "item": "cabelo-espetado-chapeu",
      "skins": [
       null,
       "morena",
@@ -741,12 +923,65 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem__cabelo-longo-chapeu",
+    "textureURL": "personagens/homem/cabelo-longo-chapeu.png",
+    "atlasURL": "personagens/homem/cabelo-longo-chapeu.json",
+    "painted": {
+     "character": "homem",
+     "item": "cabelo-longo-chapeu",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "castanho-mechas",
+      "preto",
+      "castanho-claro",
+      "branco"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem__cabelo-maria-chiquinha",
     "textureURL": "personagens/homem/cabelo-maria-chiquinha.png",
     "atlasURL": "personagens/homem/cabelo-maria-chiquinha.json",
     "painted": {
      "character": "homem",
      "item": "cabelo-maria-chiquinha",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__cabelo-maria-chiquinha-chapeu",
+    "textureURL": "personagens/homem/cabelo-maria-chiquinha-chapeu.png",
+    "atlasURL": "personagens/homem/cabelo-maria-chiquinha-chapeu.json",
+    "painted": {
+     "character": "homem",
+     "item": "cabelo-maria-chiquinha-chapeu",
      "skins": [
       null,
       "morena",
@@ -793,12 +1028,64 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem__cabelo-militar-chapeu",
+    "textureURL": "personagens/homem/cabelo-militar-chapeu.png",
+    "atlasURL": "personagens/homem/cabelo-militar-chapeu.json",
+    "painted": {
+     "character": "homem",
+     "item": "cabelo-militar-chapeu",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem__cabelo-moicano",
     "textureURL": "personagens/homem/cabelo-moicano.png",
     "atlasURL": "personagens/homem/cabelo-moicano.json",
     "painted": {
      "character": "homem",
      "item": "cabelo-moicano",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__cabelo-moicano-chapeu",
+    "textureURL": "personagens/homem/cabelo-moicano-chapeu.png",
+    "atlasURL": "personagens/homem/cabelo-moicano-chapeu.json",
+    "painted": {
+     "character": "homem",
+     "item": "cabelo-moicano-chapeu",
      "skins": [
       null,
       "morena",
@@ -845,12 +1132,64 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem__cabelo-mullet-chapeu",
+    "textureURL": "personagens/homem/cabelo-mullet-chapeu.png",
+    "atlasURL": "personagens/homem/cabelo-mullet-chapeu.json",
+    "painted": {
+     "character": "homem",
+     "item": "cabelo-mullet-chapeu",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem__cabelo-rabo-de-cavalo",
     "textureURL": "personagens/homem/cabelo-rabo-de-cavalo.png",
     "atlasURL": "personagens/homem/cabelo-rabo-de-cavalo.json",
     "painted": {
      "character": "homem",
      "item": "cabelo-rabo-de-cavalo",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__cabelo-rabo-de-cavalo-chapeu",
+    "textureURL": "personagens/homem/cabelo-rabo-de-cavalo-chapeu.png",
+    "atlasURL": "personagens/homem/cabelo-rabo-de-cavalo-chapeu.json",
+    "painted": {
+     "character": "homem",
+     "item": "cabelo-rabo-de-cavalo-chapeu",
      "skins": [
       null,
       "morena",
@@ -923,12 +1262,64 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem__cabelo-repartido-chapeu",
+    "textureURL": "personagens/homem/cabelo-repartido-chapeu.png",
+    "atlasURL": "personagens/homem/cabelo-repartido-chapeu.json",
+    "painted": {
+     "character": "homem",
+     "item": "cabelo-repartido-chapeu",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem__cabelo-surfista",
     "textureURL": "personagens/homem/cabelo-surfista.png",
     "atlasURL": "personagens/homem/cabelo-surfista.json",
     "painted": {
      "character": "homem",
      "item": "cabelo-surfista",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__cabelo-surfista-chapeu",
+    "textureURL": "personagens/homem/cabelo-surfista-chapeu.png",
+    "atlasURL": "personagens/homem/cabelo-surfista-chapeu.json",
+    "painted": {
+     "character": "homem",
+     "item": "cabelo-surfista-chapeu",
      "skins": [
       null,
       "morena",
@@ -975,12 +1366,64 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem__cabelo-topete-chapeu",
+    "textureURL": "personagens/homem/cabelo-topete-chapeu.png",
+    "atlasURL": "personagens/homem/cabelo-topete-chapeu.json",
+    "painted": {
+     "character": "homem",
+     "item": "cabelo-topete-chapeu",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem__cabelo-trancas",
     "textureURL": "personagens/homem/cabelo-trancas.png",
     "atlasURL": "personagens/homem/cabelo-trancas.json",
     "painted": {
      "character": "homem",
      "item": "cabelo-trancas",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__cabelo-trancas-chapeu",
+    "textureURL": "personagens/homem/cabelo-trancas-chapeu.png",
+    "atlasURL": "personagens/homem/cabelo-trancas-chapeu.json",
+    "painted": {
+     "character": "homem",
+     "item": "cabelo-trancas-chapeu",
      "skins": [
       null,
       "morena",
@@ -2145,12 +2588,64 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher__cabelo-black-power-chapeu",
+    "textureURL": "personagens/mulher/cabelo-black-power-chapeu.png",
+    "atlasURL": "personagens/mulher/cabelo-black-power-chapeu.json",
+    "painted": {
+     "character": "mulher",
+     "item": "cabelo-black-power-chapeu",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher__cabelo-cachos",
     "textureURL": "personagens/mulher/cabelo-cachos.png",
     "atlasURL": "personagens/mulher/cabelo-cachos.json",
     "painted": {
      "character": "mulher",
      "item": "cabelo-cachos",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__cabelo-cachos-chapeu",
+    "textureURL": "personagens/mulher/cabelo-cachos-chapeu.png",
+    "atlasURL": "personagens/mulher/cabelo-cachos-chapeu.json",
+    "painted": {
+     "character": "mulher",
+     "item": "cabelo-cachos-chapeu",
      "skins": [
       null,
       "morena",
@@ -2197,12 +2692,64 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher__cabelo-chanel-chapeu",
+    "textureURL": "personagens/mulher/cabelo-chanel-chapeu.png",
+    "atlasURL": "personagens/mulher/cabelo-chanel-chapeu.json",
+    "painted": {
+     "character": "mulher",
+     "item": "cabelo-chanel-chapeu",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher__cabelo-coque",
     "textureURL": "personagens/mulher/cabelo-coque.png",
     "atlasURL": "personagens/mulher/cabelo-coque.json",
     "painted": {
      "character": "mulher",
      "item": "cabelo-coque",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__cabelo-coque-chapeu",
+    "textureURL": "personagens/mulher/cabelo-coque-chapeu.png",
+    "atlasURL": "personagens/mulher/cabelo-coque-chapeu.json",
+    "painted": {
+     "character": "mulher",
+     "item": "cabelo-coque-chapeu",
      "skins": [
       null,
       "morena",
@@ -2249,6 +2796,32 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher__cabelo-curto-chapeu",
+    "textureURL": "personagens/mulher/cabelo-curto-chapeu.png",
+    "atlasURL": "personagens/mulher/cabelo-curto-chapeu.json",
+    "painted": {
+     "character": "mulher",
+     "item": "cabelo-curto-chapeu",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher__cabelo-dreads",
     "textureURL": "personagens/mulher/cabelo-dreads.png",
     "atlasURL": "personagens/mulher/cabelo-dreads.json",
@@ -2275,12 +2848,64 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher__cabelo-dreads-chapeu",
+    "textureURL": "personagens/mulher/cabelo-dreads-chapeu.png",
+    "atlasURL": "personagens/mulher/cabelo-dreads-chapeu.json",
+    "painted": {
+     "character": "mulher",
+     "item": "cabelo-dreads-chapeu",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher__cabelo-espetado",
     "textureURL": "personagens/mulher/cabelo-espetado.png",
     "atlasURL": "personagens/mulher/cabelo-espetado.json",
     "painted": {
      "character": "mulher",
      "item": "cabelo-espetado",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__cabelo-espetado-chapeu",
+    "textureURL": "personagens/mulher/cabelo-espetado-chapeu.png",
+    "atlasURL": "personagens/mulher/cabelo-espetado-chapeu.json",
+    "painted": {
+     "character": "mulher",
+     "item": "cabelo-espetado-chapeu",
      "skins": [
       null,
       "morena",
@@ -2328,12 +2953,65 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher__cabelo-longo-chapeu",
+    "textureURL": "personagens/mulher/cabelo-longo-chapeu.png",
+    "atlasURL": "personagens/mulher/cabelo-longo-chapeu.json",
+    "painted": {
+     "character": "mulher",
+     "item": "cabelo-longo-chapeu",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "castanho-mechas",
+      "preto",
+      "castanho-claro",
+      "branco"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher__cabelo-maria-chiquinha",
     "textureURL": "personagens/mulher/cabelo-maria-chiquinha.png",
     "atlasURL": "personagens/mulher/cabelo-maria-chiquinha.json",
     "painted": {
      "character": "mulher",
      "item": "cabelo-maria-chiquinha",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__cabelo-maria-chiquinha-chapeu",
+    "textureURL": "personagens/mulher/cabelo-maria-chiquinha-chapeu.png",
+    "atlasURL": "personagens/mulher/cabelo-maria-chiquinha-chapeu.json",
+    "painted": {
+     "character": "mulher",
+     "item": "cabelo-maria-chiquinha-chapeu",
      "skins": [
       null,
       "morena",
@@ -2380,12 +3058,64 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher__cabelo-militar-chapeu",
+    "textureURL": "personagens/mulher/cabelo-militar-chapeu.png",
+    "atlasURL": "personagens/mulher/cabelo-militar-chapeu.json",
+    "painted": {
+     "character": "mulher",
+     "item": "cabelo-militar-chapeu",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher__cabelo-moicano",
     "textureURL": "personagens/mulher/cabelo-moicano.png",
     "atlasURL": "personagens/mulher/cabelo-moicano.json",
     "painted": {
      "character": "mulher",
      "item": "cabelo-moicano",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__cabelo-moicano-chapeu",
+    "textureURL": "personagens/mulher/cabelo-moicano-chapeu.png",
+    "atlasURL": "personagens/mulher/cabelo-moicano-chapeu.json",
+    "painted": {
+     "character": "mulher",
+     "item": "cabelo-moicano-chapeu",
      "skins": [
       null,
       "morena",
@@ -2432,6 +3162,32 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher__cabelo-mullet-chapeu",
+    "textureURL": "personagens/mulher/cabelo-mullet-chapeu.png",
+    "atlasURL": "personagens/mulher/cabelo-mullet-chapeu.json",
+    "painted": {
+     "character": "mulher",
+     "item": "cabelo-mullet-chapeu",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher__cabelo-ondas",
     "textureURL": "personagens/mulher/cabelo-ondas.png",
     "atlasURL": "personagens/mulher/cabelo-ondas.json",
@@ -2458,6 +3214,32 @@
     "painted": {
      "character": "mulher",
      "item": "cabelo-rabo-de-cavalo",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__cabelo-rabo-de-cavalo-chapeu",
+    "textureURL": "personagens/mulher/cabelo-rabo-de-cavalo-chapeu.png",
+    "atlasURL": "personagens/mulher/cabelo-rabo-de-cavalo-chapeu.json",
+    "painted": {
+     "character": "mulher",
+     "item": "cabelo-rabo-de-cavalo-chapeu",
      "skins": [
       null,
       "morena",
@@ -2530,12 +3312,64 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher__cabelo-repartido-chapeu",
+    "textureURL": "personagens/mulher/cabelo-repartido-chapeu.png",
+    "atlasURL": "personagens/mulher/cabelo-repartido-chapeu.json",
+    "painted": {
+     "character": "mulher",
+     "item": "cabelo-repartido-chapeu",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher__cabelo-surfista",
     "textureURL": "personagens/mulher/cabelo-surfista.png",
     "atlasURL": "personagens/mulher/cabelo-surfista.json",
     "painted": {
      "character": "mulher",
      "item": "cabelo-surfista",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__cabelo-surfista-chapeu",
+    "textureURL": "personagens/mulher/cabelo-surfista-chapeu.png",
+    "atlasURL": "personagens/mulher/cabelo-surfista-chapeu.json",
+    "painted": {
+     "character": "mulher",
+     "item": "cabelo-surfista-chapeu",
      "skins": [
       null,
       "morena",
@@ -2582,12 +3416,64 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher__cabelo-topete-chapeu",
+    "textureURL": "personagens/mulher/cabelo-topete-chapeu.png",
+    "atlasURL": "personagens/mulher/cabelo-topete-chapeu.json",
+    "painted": {
+     "character": "mulher",
+     "item": "cabelo-topete-chapeu",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher__cabelo-trancas",
     "textureURL": "personagens/mulher/cabelo-trancas.png",
     "atlasURL": "personagens/mulher/cabelo-trancas.json",
     "painted": {
      "character": "mulher",
      "item": "cabelo-trancas",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__cabelo-trancas-chapeu",
+    "textureURL": "personagens/mulher/cabelo-trancas-chapeu.png",
+    "atlasURL": "personagens/mulher/cabelo-trancas-chapeu.json",
+    "painted": {
+     "character": "mulher",
+     "item": "cabelo-trancas-chapeu",
      "skins": [
       null,
       "morena",

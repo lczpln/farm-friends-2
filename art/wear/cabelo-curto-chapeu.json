@@ -1,0 +1,61 @@
+{
+ "id": "cabelo-curto-chapeu",
+ "label": "Cabelo curto (sob o chapéu)",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-curto-chapeu-lados",
+  "cabelo-curto-chapeu",
+  "cabelo-curto-chapeu-b"
+ ],
+ "colors": {
+  "cabelo-curto-chapeu-lados": "@cabelo",
+  "cabelo-curto-chapeu": "@cabelo",
+  "cabelo-curto-chapeu-b": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-curto-chapeu-lados": "@palha",
+    "cabelo-curto-chapeu": "@palha",
+    "cabelo-curto-chapeu-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-curto-chapeu-lados": "@tijolo",
+    "cabelo-curto-chapeu": "@tijolo",
+    "cabelo-curto-chapeu-b": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-curto-chapeu-lados": "@ferro",
+    "cabelo-curto-chapeu": "@ferro",
+    "cabelo-curto-chapeu-b": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-curto-chapeu-lados": "@algodao",
+    "cabelo-curto-chapeu": "@algodao",
+    "cabelo-curto-chapeu-b": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-curto-chapeu-lados": "@rocha-funda",
+    "cabelo-curto-chapeu": "@rocha-funda",
+    "cabelo-curto-chapeu-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-curto-chapeu-lados": "@terra",
+    "cabelo-curto-chapeu": "@terra",
+    "cabelo-curto-chapeu-b": "@terra"
+   }
+  }
+ },
+ "note": "cabelo-curto as a hat leaves it: its top pressed on the skull (art/models/cabelos.py, pressed). The game wears it in place of cabelo-curto under any hat; players never pick it."
+}

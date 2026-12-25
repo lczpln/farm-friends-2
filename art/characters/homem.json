@@ -294,37 +294,37 @@
     },
     "bands": 3
    },
-   "cabelo-dreads-b": {
+   "cabelo-dreads*-b": {
     "values": {
      "brightness": -0.21
     }
    },
-   "cabelo-rabo-de-cavalo-rabo*": {
+   "cabelo-rabo-de-cavalo*-rabo*": {
     "values": {
      "brightness": 0.14
     }
    },
-   "cabelo-maria-chiquinha-rabo*": {
+   "cabelo-maria-chiquinha*-rabo*": {
     "values": {
      "brightness": 0.1
     }
    },
-   "cabelo-trancas-tranca-b": {
+   "cabelo-trancas*-tranca-b": {
     "values": {
      "brightness": -0.07
     }
    },
-   "cabelo-coque-coque": {
+   "cabelo-coque*-coque": {
     "values": {
      "brightness": 0.08
     }
    },
-   "cabelo-coque-coque-b": {
+   "cabelo-coque*-coque-b": {
     "values": {
      "brightness": -0.01
     }
    },
-   "cabelo-coque-sombra": {
+   "cabelo-coque*-sombra": {
     "values": {
      "brightness": -0.13
     }
@@ -1894,7 +1894,24 @@
   "camisa-xadrez",
   "camisa-listrada",
   "oculos-grau",
-  "shorts"
+  "shorts",
+  "cabelo-black-power-chapeu",
+  "cabelo-cachos-chapeu",
+  "cabelo-chanel-chapeu",
+  "cabelo-coque-chapeu",
+  "cabelo-curto-chapeu",
+  "cabelo-dreads-chapeu",
+  "cabelo-espetado-chapeu",
+  "cabelo-longo-chapeu",
+  "cabelo-maria-chiquinha-chapeu",
+  "cabelo-militar-chapeu",
+  "cabelo-moicano-chapeu",
+  "cabelo-mullet-chapeu",
+  "cabelo-rabo-de-cavalo-chapeu",
+  "cabelo-repartido-chapeu",
+  "cabelo-surfista-chapeu",
+  "cabelo-topete-chapeu",
+  "cabelo-trancas-chapeu"
  ],
  "variants": {
   "morena": {
@@ -2047,14 +2064,23 @@
    "about": "face.mid",
    "slots": [
     "cabelo-longo",
+    "cabelo-longo-chapeu",
     "cabelo-longo-b",
+    "cabelo-longo-chapeu-b",
     "cabelo-chanel",
+    "cabelo-chanel-chapeu",
     "cabelo-chanel-b",
+    "cabelo-chanel-chapeu-b",
     "cabelo-dreads",
+    "cabelo-dreads-chapeu",
     "cabelo-dreads-b",
+    "cabelo-dreads-chapeu-b",
     "cabelo-mullet",
+    "cabelo-mullet-chapeu",
     "cabelo-mullet-b",
-    "cabelo-longo-pontas*"
+    "cabelo-mullet-chapeu-b",
+    "cabelo-longo-pontas*",
+    "cabelo-longo-chapeu-pontas*"
    ],
    "dirs": {
     "down-right": -12,
@@ -2066,10 +2092,10 @@
   {
    "about": "face.mid",
    "slots": [
-    "cabelo-maria-chiquinha-rabo*",
-    "cabelo-maria-chiquinha-laco",
-    "cabelo-trancas-tranca*",
-    "cabelo-trancas-laco"
+    "cabelo-maria-chiquinha*-rabo*",
+    "cabelo-maria-chiquinha*-laco",
+    "cabelo-trancas*-tranca*",
+    "cabelo-trancas*-laco"
    ],
    "dirs": {
     "down-right": -8,
@@ -2083,8 +2109,8 @@
   {
    "about": "face.mid",
    "slots": [
-    "cabelo-rabo-de-cavalo-rabo*",
-    "cabelo-rabo-de-cavalo-laco"
+    "cabelo-rabo-de-cavalo*-rabo*",
+    "cabelo-rabo-de-cavalo*-laco"
    ],
    "dirs": {
     "down-right": 12,

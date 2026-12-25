@@ -1023,6 +1023,26 @@
    ]
   },
   {
+   "item": "cabelo-black-power-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/mulher/cabelo-black-power-chapeu.png",
+     "sheet": "personagens/mulher/cabelo-black-power-chapeu.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-cachos",
    "slot": "hair",
    "layer": 4,
@@ -1039,6 +1059,26 @@
      ],
      "atlas": "personagens/mulher/cabelo-cachos.png",
      "sheet": "personagens/mulher/cabelo-cachos.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-cachos-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/mulher/cabelo-cachos-chapeu.png",
+     "sheet": "personagens/mulher/cabelo-cachos-chapeu.json"
     }
    ]
   },
@@ -1063,6 +1103,26 @@
    ]
   },
   {
+   "item": "cabelo-chanel-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/mulher/cabelo-chanel-chapeu.png",
+     "sheet": "personagens/mulher/cabelo-chanel-chapeu.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-coque",
    "slot": "hair",
    "layer": 4,
@@ -1079,6 +1139,26 @@
      ],
      "atlas": "personagens/mulher/cabelo-coque.png",
      "sheet": "personagens/mulher/cabelo-coque.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-coque-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/mulher/cabelo-coque-chapeu.png",
+     "sheet": "personagens/mulher/cabelo-coque-chapeu.json"
     }
    ]
   },
@@ -1103,6 +1183,26 @@
    ]
   },
   {
+   "item": "cabelo-curto-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/mulher/cabelo-curto-chapeu.png",
+     "sheet": "personagens/mulher/cabelo-curto-chapeu.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-dreads",
    "slot": "hair",
    "layer": 4,
@@ -1123,6 +1223,26 @@
    ]
   },
   {
+   "item": "cabelo-dreads-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/mulher/cabelo-dreads-chapeu.png",
+     "sheet": "personagens/mulher/cabelo-dreads-chapeu.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-espetado",
    "slot": "hair",
    "layer": 4,
@@ -1139,6 +1259,26 @@
      ],
      "atlas": "personagens/mulher/cabelo-espetado.png",
      "sheet": "personagens/mulher/cabelo-espetado.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-espetado-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/mulher/cabelo-espetado-chapeu.png",
+     "sheet": "personagens/mulher/cabelo-espetado-chapeu.json"
     }
    ]
   },
@@ -1164,6 +1304,27 @@
    ]
   },
   {
+   "item": "cabelo-longo-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "castanho-mechas",
+      "preto",
+      "castanho-claro",
+      "branco"
+     ],
+     "atlas": "personagens/mulher/cabelo-longo-chapeu.png",
+     "sheet": "personagens/mulher/cabelo-longo-chapeu.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-maria-chiquinha",
    "slot": "hair",
    "layer": 4,
@@ -1180,6 +1341,26 @@
      ],
      "atlas": "personagens/mulher/cabelo-maria-chiquinha.png",
      "sheet": "personagens/mulher/cabelo-maria-chiquinha.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-maria-chiquinha-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/mulher/cabelo-maria-chiquinha-chapeu.png",
+     "sheet": "personagens/mulher/cabelo-maria-chiquinha-chapeu.json"
     }
    ]
   },
@@ -1204,6 +1385,26 @@
    ]
   },
   {
+   "item": "cabelo-militar-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/mulher/cabelo-militar-chapeu.png",
+     "sheet": "personagens/mulher/cabelo-militar-chapeu.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-moicano",
    "slot": "hair",
    "layer": 4,
@@ -1224,6 +1425,26 @@
    ]
   },
   {
+   "item": "cabelo-moicano-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/mulher/cabelo-moicano-chapeu.png",
+     "sheet": "personagens/mulher/cabelo-moicano-chapeu.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-mullet",
    "slot": "hair",
    "layer": 4,
@@ -1240,6 +1461,26 @@
      ],
      "atlas": "personagens/mulher/cabelo-mullet.png",
      "sheet": "personagens/mulher/cabelo-mullet.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-mullet-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/mulher/cabelo-mullet-chapeu.png",
+     "sheet": "personagens/mulher/cabelo-mullet-chapeu.json"
     }
    ]
   },
@@ -1274,6 +1515,26 @@
      ],
      "atlas": "personagens/mulher/cabelo-rabo-de-cavalo.png",
      "sheet": "personagens/mulher/cabelo-rabo-de-cavalo.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-rabo-de-cavalo-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/mulher/cabelo-rabo-de-cavalo-chapeu.png",
+     "sheet": "personagens/mulher/cabelo-rabo-de-cavalo-chapeu.json"
     }
    ]
   },
@@ -1318,6 +1579,26 @@
    ]
   },
   {
+   "item": "cabelo-repartido-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/mulher/cabelo-repartido-chapeu.png",
+     "sheet": "personagens/mulher/cabelo-repartido-chapeu.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-surfista",
    "slot": "hair",
    "layer": 4,
@@ -1334,6 +1615,26 @@
      ],
      "atlas": "personagens/mulher/cabelo-surfista.png",
      "sheet": "personagens/mulher/cabelo-surfista.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-surfista-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/mulher/cabelo-surfista-chapeu.png",
+     "sheet": "personagens/mulher/cabelo-surfista-chapeu.json"
     }
    ]
   },
@@ -1358,6 +1659,26 @@
    ]
   },
   {
+   "item": "cabelo-topete-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/mulher/cabelo-topete-chapeu.png",
+     "sheet": "personagens/mulher/cabelo-topete-chapeu.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-trancas",
    "slot": "hair",
    "layer": 4,
@@ -1374,6 +1695,26 @@
      ],
      "atlas": "personagens/mulher/cabelo-trancas.png",
      "sheet": "personagens/mulher/cabelo-trancas.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-trancas-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/mulher/cabelo-trancas-chapeu.png",
+     "sheet": "personagens/mulher/cabelo-trancas-chapeu.json"
     }
    ]
   },

@@ -1,0 +1,104 @@
+{
+ "id": "cabelo-longo-chapeu",
+ "label": "Cabelo longo (sob o chapéu)",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-longo-chapeu-casco",
+  "cabelo-longo-chapeu",
+  "cabelo-longo-chapeu-pontas",
+  "cabelo-longo-chapeu-b",
+  "cabelo-longo-chapeu-pontas-b",
+  "cabelo-longo-chapeu-franja",
+  "cabelo-longo-chapeu-franja-b"
+ ],
+ "colors": {
+  "cabelo-longo-chapeu-casco": "@cabelo",
+  "cabelo-longo-chapeu": "@cabelo",
+  "cabelo-longo-chapeu-pontas": "@cabelo",
+  "cabelo-longo-chapeu-b": "@cabelo",
+  "cabelo-longo-chapeu-pontas-b": "@cabelo",
+  "cabelo-longo-chapeu-franja": "@cabelo",
+  "cabelo-longo-chapeu-franja-b": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-longo-chapeu-casco": "@palha",
+    "cabelo-longo-chapeu": "@palha",
+    "cabelo-longo-chapeu-pontas": "@palha",
+    "cabelo-longo-chapeu-b": "@palha",
+    "cabelo-longo-chapeu-pontas-b": "@palha",
+    "cabelo-longo-chapeu-franja": "@palha",
+    "cabelo-longo-chapeu-franja-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-longo-chapeu-casco": "@tijolo",
+    "cabelo-longo-chapeu": "@tijolo",
+    "cabelo-longo-chapeu-pontas": "@tijolo",
+    "cabelo-longo-chapeu-b": "@tijolo",
+    "cabelo-longo-chapeu-pontas-b": "@tijolo",
+    "cabelo-longo-chapeu-franja": "@tijolo",
+    "cabelo-longo-chapeu-franja-b": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-longo-chapeu-casco": "@ferro",
+    "cabelo-longo-chapeu": "@ferro",
+    "cabelo-longo-chapeu-pontas": "@ferro",
+    "cabelo-longo-chapeu-b": "@ferro",
+    "cabelo-longo-chapeu-pontas-b": "@ferro",
+    "cabelo-longo-chapeu-franja": "@ferro",
+    "cabelo-longo-chapeu-franja-b": "@ferro"
+   }
+  },
+  "castanho-mechas": {
+   "colors": {
+    "cabelo-longo-chapeu-casco": "@madeira-escura",
+    "cabelo-longo-chapeu": "@madeira-escura",
+    "cabelo-longo-chapeu-pontas": "@palha",
+    "cabelo-longo-chapeu-b": "@madeira-escura",
+    "cabelo-longo-chapeu-pontas-b": "@palha",
+    "cabelo-longo-chapeu-franja": "@madeira-escura",
+    "cabelo-longo-chapeu-franja-b": "@madeira-escura"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-longo-chapeu-casco": "@rocha-funda",
+    "cabelo-longo-chapeu": "@rocha-funda",
+    "cabelo-longo-chapeu-pontas": "@rocha-funda",
+    "cabelo-longo-chapeu-b": "@rocha-funda",
+    "cabelo-longo-chapeu-pontas-b": "@rocha-funda",
+    "cabelo-longo-chapeu-franja": "@rocha-funda",
+    "cabelo-longo-chapeu-franja-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-longo-chapeu-casco": "@terra",
+    "cabelo-longo-chapeu": "@terra",
+    "cabelo-longo-chapeu-pontas": "@terra",
+    "cabelo-longo-chapeu-b": "@terra",
+    "cabelo-longo-chapeu-pontas-b": "@terra",
+    "cabelo-longo-chapeu-franja": "@terra",
+    "cabelo-longo-chapeu-franja-b": "@terra"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-longo-chapeu-casco": "@algodao",
+    "cabelo-longo-chapeu": "@algodao",
+    "cabelo-longo-chapeu-pontas": "@algodao",
+    "cabelo-longo-chapeu-b": "@algodao",
+    "cabelo-longo-chapeu-pontas-b": "@algodao",
+    "cabelo-longo-chapeu-franja": "@algodao",
+    "cabelo-longo-chapeu-franja-b": "@algodao"
+   }
+  }
+ },
+ "note": "cabelo-longo as a hat leaves it: its top pressed on the skull (art/models/cabelos.py, pressed). The game wears it in place of cabelo-longo under any hat; players never pick it."
+}

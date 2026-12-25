@@ -1,0 +1,53 @@
+{
+ "id": "cabelo-cachos-chapeu",
+ "label": "Cachos (sob o chapéu)",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-cachos-chapeu",
+  "cabelo-cachos-chapeu-b"
+ ],
+ "colors": {
+  "cabelo-cachos-chapeu": "@cabelo",
+  "cabelo-cachos-chapeu-b": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-cachos-chapeu": "@palha",
+    "cabelo-cachos-chapeu-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-cachos-chapeu": "@tijolo",
+    "cabelo-cachos-chapeu-b": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-cachos-chapeu": "@ferro",
+    "cabelo-cachos-chapeu-b": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-cachos-chapeu": "@algodao",
+    "cabelo-cachos-chapeu-b": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-cachos-chapeu": "@rocha-funda",
+    "cabelo-cachos-chapeu-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-cachos-chapeu": "@terra",
+    "cabelo-cachos-chapeu-b": "@terra"
+   }
+  }
+ },
+ "note": "cabelo-cachos as a hat leaves it: its top pressed on the skull (art/models/cabelos.py, pressed). The game wears it in place of cabelo-cachos under any hat; players never pick it."
+}

@@ -1,0 +1,61 @@
+{
+ "id": "cabelo-espetado-chapeu",
+ "label": "Cabelo espetado (sob o chapéu)",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-espetado-chapeu-lados",
+  "cabelo-espetado-chapeu",
+  "cabelo-espetado-chapeu-b"
+ ],
+ "colors": {
+  "cabelo-espetado-chapeu-lados": "@cabelo",
+  "cabelo-espetado-chapeu": "@cabelo",
+  "cabelo-espetado-chapeu-b": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-espetado-chapeu-lados": "@palha",
+    "cabelo-espetado-chapeu": "@palha",
+    "cabelo-espetado-chapeu-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-espetado-chapeu-lados": "@tijolo",
+    "cabelo-espetado-chapeu": "@tijolo",
+    "cabelo-espetado-chapeu-b": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-espetado-chapeu-lados": "@ferro",
+    "cabelo-espetado-chapeu": "@ferro",
+    "cabelo-espetado-chapeu-b": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-espetado-chapeu-lados": "@algodao",
+    "cabelo-espetado-chapeu": "@algodao",
+    "cabelo-espetado-chapeu-b": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-espetado-chapeu-lados": "@rocha-funda",
+    "cabelo-espetado-chapeu": "@rocha-funda",
+    "cabelo-espetado-chapeu-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-espetado-chapeu-lados": "@terra",
+    "cabelo-espetado-chapeu": "@terra",
+    "cabelo-espetado-chapeu-b": "@terra"
+   }
+  }
+ },
+ "note": "cabelo-espetado as a hat leaves it: its top pressed on the skull (art/models/cabelos.py, pressed). The game wears it in place of cabelo-espetado under any hat; players never pick it."
+}
