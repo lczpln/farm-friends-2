@@ -412,6 +412,7 @@ export class ForestScene extends Phaser.Scene {
       this.homePin = new HomePin(
         this,
         foot,
+        this.farmerPin,
         () => ({ top: this.hud.bottom, bottom: this.bottomTop }),
         () => {
           this.audio.play(SOUND.tap)

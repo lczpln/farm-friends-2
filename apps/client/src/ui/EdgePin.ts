@@ -64,6 +64,11 @@ export abstract class EdgePin {
     return this.shown ? { x: this.paper.x, y: this.paper.y } : undefined
   }
 
+  /** Where the pin rides the edge while shown, without its float: another pin on the same edge keeps clear of it. */
+  get place(): Readonly<PinSpot> | undefined {
+    return this.shown ? this.spot : undefined
+  }
+
   /** Once a frame, after the camera moved: shows, moves or hides the pin (`away`: a show holds the view, no pin). */
   update(timeMs: number, away = false): void {
     const camera = this.scene.cameras.main
@@ -74,12 +79,18 @@ export abstract class EdgePin {
     this.target.right *= camera.zoom
     this.target.bottom *= camera.zoom
     const outside = !away && isOutside(this.view, this.target)
+    const isFresh = outside && !this.shown
     if (outside !== this.shown) {
       if (outside) this.springIn()
       else this.springOut()
     }
     if (this.shown) {
-      this.place((this.target.left + this.target.right) / 2, (this.target.top + this.target.bottom) / 2, timeMs)
+      this.follow(
+        (this.target.left + this.target.right) / 2,
+        (this.target.top + this.target.bottom) / 2,
+        timeMs,
+        isFresh,
+      )
       this.syncFace()
     }
     for (const shadow of this.shadows) shadow.follow()
@@ -87,6 +98,9 @@ export abstract class EdgePin {
 
   /** Writes into `target` where the pinned thing stands on the screen now (screen px, the camera's scroll given). */
   protected abstract readTarget(scrollX: number, scrollY: number): void
+
+  /** Moves the pin off its true place on the edge of `free` to make room for another (`isFresh`: it only now came up). */
+  protected makeRoom(_free: ScreenBox, _spot: PinSpot, _isFresh: boolean): void {}
 
   /** Keeps the face up to date while shown (the farmer's head changes with their clothes). */
   protected syncFace(): void {}
@@ -98,11 +112,14 @@ export abstract class EdgePin {
     box.bottom = bottom
   }
 
-  private place(targetX: number, targetY: number, timeMs: number): void {
+  private follow(targetX: number, targetY: number, timeMs: number, isFresh: boolean): void {
     const band = this.freeBand()
     const inset = FARMER_PIN.margin + FARMER_PIN.reach
     this.setBox(this.free, inset, band.top + inset, this.view.right - inset, band.bottom - inset)
     const spot = pinSpot(this.free, targetX, targetY, this.spot)
+    this.makeRoom(this.free, spot, isFresh)
+    // From where it stands now, so the tail points at the target all the same.
+    spot.angle = Math.atan2(targetY - spot.y, targetX - spot.x)
     const float = Math.round(Math.sin((timeMs / FARMER_PIN.floatMs) * Math.PI * 2) * FARMER_PIN.floatPx)
     const x = spot.x
     const y = spot.y + float

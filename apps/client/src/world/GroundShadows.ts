@@ -1,30 +1,15 @@
 import type Phaser from 'phaser'
-import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
 import { SHADOW_ALPHA, SUN_SHADOW_REGISTRY_KEY, SUN_SHADOW_STEP_MINUTES, type SunShadowKey } from '../constants/shadow'
 import { STORM_LIGHT } from '../constants/weather'
-import { shadowSweep, sunShadowAt } from './sunShadow'
+import { layShadow, type ShadowStamp } from './pieceShadow'
+import { sunShadowAt } from './sunShadow'
+import { TippingShadow } from './TippingShadow'
 import { holds, isLongMap, overlaps, VIEW_MARGIN_PX, viewOf } from './viewWindow'
 import type { WorldBounds } from './worldBounds'
 
 /** Room round a foot for the longest shadow swept from it (world px): a stamp this near a long map's window is baked. */
 const SHADOW_REACH_PX = 512
-
-/** One piece's ground shadow: its `_sombra` frame, where the piece's foot is (world px) and how tall it stands. */
-export interface ShadowStamp {
-  frame: string
-  /** The map piece it belongs to, when its shadow may change (a tree cut down to its stump). */
-  pieceId?: number
-  x: number
-  y: number
-  pivotX: number
-  pivotY: number
-  /** Art px from the top of the piece's sprite down to the back of its footprint: what casts the shadow. */
-  height: number
-  /** A silhouette shadow (a lying piece's own frame): its tint, and how far it is dropped from the piece. */
-  tint?: number
-  drop?: { x: number; y: number }
-}
 
 /**
  * The pieces' ground shadows, baked into one render texture (one draw for all, overlaps never darken twice) and
@@ -38,6 +23,8 @@ export class GroundShadows {
   private readonly texture: Phaser.GameObjects.RenderTexture
   private readonly stamps: ShadowStamp[] = []
   private bakedStep = Number.NaN
+  /** The sun the shadows were last baked under. */
+  private sun: SunShadowKey = sunShadowAt(0)
   /** The storm the shadows were last laid under (0..1). */
   private storm = 0
   private readonly long: boolean
@@ -71,6 +58,16 @@ export class GroundShadows {
     this.bakedStep = Number.NaN
   }
 
+  /** The shadow a piece casts now, if any. */
+  stampOf(pieceId: number): ShadowStamp | undefined {
+    return this.stamps.find((stamp) => stamp.pieceId === pieceId)
+  }
+
+  /** A loose copy of a shadow as it lies now, to go down with a copy of the tree that casts it. */
+  tipping(stamp: ShadowStamp): TippingShadow {
+    return new TippingShadow(this.scene, stamp, this.sun, this.texture.alpha)
+  }
+
   /**
    * Once a frame, after the camera moved, with the Brasília minute the world shows and how far a storm hides its sun
    * (0..1); bakes only when the sun moved a step.
@@ -87,6 +84,7 @@ export class GroundShadows {
     this.scene.registry.set(SUN_SHADOW_REGISTRY_KEY, sun)
     if (baked) return
     this.bakedStep = step
+    this.sun = sun
     this.bake(sun)
   }
 
@@ -121,15 +119,7 @@ export class GroundShadows {
     this.texture.clear()
     for (const stamp of this.stamps) {
       if (this.long && !this.isNear(stamp)) continue
-      const x = stamp.x - this.bounds.x + (stamp.drop?.x ?? 0)
-      const y = stamp.y - this.bounds.y + (stamp.drop?.y ?? 0)
-      const origin = {
-        originX: stamp.pivotX,
-        originY: stamp.pivotY,
-        ...(stamp.tint !== undefined && { tint: stamp.tint }),
-      }
-      for (const offset of shadowSweep(stamp.height, sun))
-        this.texture.stamp(PIECES_ATLAS_KEY, stamp.frame, x + offset.x, y + offset.y, origin)
+      layShadow(this.texture, this.bounds.x, this.bounds.y, stamp, sun)
     }
     this.texture.render()
   }

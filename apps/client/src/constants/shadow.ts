@@ -8,6 +8,8 @@ export const SHADOW_COLOUR = 0x2b1b0c
  * light, and stands this tall for the low sun's sweep.
  */
 export const LYING_SHADOW = { drop: { x: atDensity(3), y: atDensity(2) }, height: atDensity(6) } as const
+/** How wide a tree's shadow is once it tipped over, as a share of the standing one's: its crown lies on its side then. */
+export const TIPPED_SHADOW_WIDTH = 0.55
 /** The character's own round shadow, in art px. */
 export const FOOT_SHADOW_WIDTH = atDensity(12)
 export const FOOT_SHADOW_HEIGHT = atDensity(5)

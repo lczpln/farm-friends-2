@@ -420,6 +420,7 @@ export class RiverScene extends Phaser.Scene {
       this.homePin = new HomePin(
         this,
         foot,
+        this.farmerPin,
         () => ({ top: this.hud.bottom, bottom: this.voice.top }),
         () => {
           this.audio.play(SOUND.tap)
