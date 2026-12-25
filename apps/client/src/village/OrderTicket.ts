@@ -37,6 +37,8 @@ export class OrderTicket {
   private readonly bar: FramedProgressBar
   private readonly count: Phaser.GameObjects.BitmapText
   private readonly plank: PlankButton
+  /** Entregar was pressed and its stamp has not landed yet. */
+  private delivering = false
   private readonly missing: Phaser.GameObjects.BitmapText
   private readonly stampMark: Phaser.GameObjects.Image
   private readonly home: ScreenPoint
@@ -131,7 +133,7 @@ export class OrderTicket {
       .setText(ORDERS_TEXT.count(shown, qty))
       .setTintMode(Phaser.TintModes.FILL)
       .setTint(short ? ink.short : ink.ready)
-    this.plank.setVisible(!done && !short)
+    this.plank.setVisible(this.delivering || (!done && !short))
     this.missing.setVisible(short)
     if (short) centreInkOn(this.missing.setText(ORDERS_TEXT.missing(qty - held)), ticket.bodyWidth / 2, action.y)
     if (!done) this.stub.setPay(reis)
@@ -190,6 +192,8 @@ export class OrderTicket {
       ease: 'Quad.easeIn',
       onComplete: () => {
         if (!this.alive) return
+        this.delivering = false
+        this.plank.setVisible(false)
         onHit()
         this.inkSpreads()
       },
@@ -322,9 +326,15 @@ export class OrderTicket {
     return this.alive ? this.onScreen(this.stub.seedAt) : undefined
   }
 
+  /** Entregar stays held down from the press until a refusal, or until the stamp lands in its place. */
+  holdDeliver(held: boolean): void {
+    this.delivering = held
+    if (this.alive) this.plank.setHeld(held)
+  }
+
   /** The Entregar plank while it can be pressed. */
   get deliverCentre(): ScreenPoint | undefined {
-    return this.plank.visible ? this.onScreen(this.plank.centre()) : undefined
+    return this.plank.visible && !this.delivering ? this.onScreen(this.plank.centre()) : undefined
   }
 
   private onScreen(part: ScreenPoint | undefined): ScreenPoint | undefined {

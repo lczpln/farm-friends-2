@@ -1,5 +1,5 @@
 import { ORDERS_FEEL } from '../constants/orders'
-import { FEEL } from '../constants/ui'
+import { FEEL, MONEY_FLIGHT } from '../constants/ui'
 import type { CountTiming } from '../ui/kit/feel'
 import { FlyingIcons } from '../ui/kit/FlyingIcons'
 
@@ -26,8 +26,8 @@ export function deliveryBeats(order: { qty: number; reis: number; withSeed: bool
   const { maxItemsFlying, stamp, tear, coins: pay, seed, drop, reply } = ORDERS_FEEL
   const items = Math.min(order.qty, maxItemsFlying)
   const coins = Math.min(Math.max(1, order.reis), FEEL.maxCoinsFlying)
-  const itemLandings = FlyingIcons.landings(items)
-  const coinLandings = FlyingIcons.landings(coins)
+  const itemLandings = FlyingIcons.landings(items, MONEY_FLIGHT)
+  const coinLandings = FlyingIcons.landings(coins, MONEY_FLIGHT)
   const stampAt = itemLandings.firstMs + itemLandings.spreadMs + stamp.afterItemsMs
   const tearAt = stampAt + stamp.ms + tear.afterStampMs
   const coinsLeave = tearAt + pay.afterTearMs

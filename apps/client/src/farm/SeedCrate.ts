@@ -144,7 +144,7 @@ export class SeedCrate {
       audio.play(SOUND.denied)
       bag.refresh()
       if (refusal === FARM_REFUSAL.bagFull) toast.show(BAG_FULL_NOTE.text, BAG_TAB_ICON.bag)
-    }
+    } else bag.awaitTrade()
   }
 
   private notEnoughMoney(shortBy: number): void {
@@ -171,6 +171,7 @@ export class SeedCrate {
   /** The server said no (the stock ran out meanwhile, a new day's draw): the sheet shows the truth again. */
   private refused(refusal: string): void {
     if (!this.parts.bag.isShowing(this.view)) return
+    this.parts.bag.tradeRefused()
     this.parts.bag.refresh()
     if (refusal === FARM_REFUSAL.soldOut || refusal === FARM_REFUSAL.notInCrate) {
       this.parts.toast.show(SEED_CRATE_TEXT.soldOut, BAG_TAB_ICON.seedCrate)

@@ -86,7 +86,6 @@ export class CidaSmelt {
           label: SMELT_TEXT.tab,
           max,
           startMax: true,
-          disabled: this.busy,
           run: (qty, centre) => this.smelt(entry, qty, centre),
         }
       },
@@ -135,7 +134,7 @@ export class CidaSmelt {
       bars,
       at: this.at,
     } satisfies SmeltRequest)
-    bag.refresh()
+    if (this.busy) bag.awaitTrade()
   }
 
   private onResult(reply: SmeltResultReply): void {
@@ -144,13 +143,14 @@ export class CidaSmelt {
     Object.assign(store.doc, reply.doc)
     store.changed()
     if (reply.refusal) {
+      bag.tradeRefused()
       bag.refresh()
       audio.play(SOUND.denied)
       toast.show(SMELT_REFUSAL_TEXT[reply.refusal] ?? SMELT_TEXT.oneShortToast)
       if (reply.refusal === FORGE_REFUSAL.closed) bag.close()
       return
     }
-    bag.refresh()
+    bag.tradeDone()
     this.flyIntoFire(reply)
   }
 

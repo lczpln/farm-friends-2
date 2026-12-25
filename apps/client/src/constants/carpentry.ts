@@ -109,7 +109,7 @@ export const CARPENTRY_FEEL = {
   /** Wood and stone icons that fly, at most (one per 10 below that). */
   maxMaterialsFlying: 5,
   /** After the last cost lands, the sheet closes this long after. */
-  closeAfterMs: 250,
+  closeAfterMs: 80,
   /** Tio walks out to the village gate this fast (tiles a second), then fades away. */
   leaveTilesPerSecond: 2.4,
   fadeMs: 400,

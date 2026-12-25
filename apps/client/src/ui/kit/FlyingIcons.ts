@@ -22,6 +22,10 @@ export interface FlightLook {
   startScale?: number
   /** Waits this long before the first one leaves (ms); 0 when left out. */
   delayMs?: number
+  /** Stands where it leaves from until its turn comes, instead of appearing as it leaves. */
+  waitsInPlace?: boolean
+  /** Between one icon and the next (ms); the usual stagger when left out. */
+  everyMs?: number
   /** Leaves a short trail of fading dots for the eye to follow (a small thing off the floor, #181 critic). */
   trail?: boolean
 }
@@ -42,7 +46,10 @@ export class FlyingIcons {
 
   /** When the first of `count` icons lands and how long until the last one does (ms). */
   static landings(count: number, look: FlightLook = DEFAULT_FLIGHT): { firstMs: number; spreadMs: number } {
-    return { firstMs: (look.delayMs ?? 0) + look.ms, spreadMs: Math.max(0, count - 1) * FEEL.flyStaggerMs }
+    return {
+      firstMs: (look.delayMs ?? 0) + look.ms,
+      spreadMs: Math.max(0, count - 1) * (look.everyMs ?? FEEL.flyStaggerMs),
+    }
   }
 
   /**
@@ -62,7 +69,8 @@ export class FlyingIcons {
       const icon = this.take()
         .setFrame(frame)
         .setPosition(from.x, from.y)
-        .setAlpha(0)
+        .setAlpha(look.waitsInPlace ? 1 : 0)
+        .setVisible(look.waitsInPlace ?? false)
         .setScale(look.startScale ?? 1)
       const stars = Array.from({ length: look.stars ?? 0 }, () =>
         this.scene.add
@@ -77,7 +85,7 @@ export class FlyingIcons {
       this.scene.tweens.add({
         targets: flight,
         t: 1,
-        delay: (look.delayMs ?? 0) + i * FEEL.flyStaggerMs,
+        delay: (look.delayMs ?? 0) + i * (look.everyMs ?? FEEL.flyStaggerMs),
         duration: look.ms,
         ease: 'Sine.easeIn',
         onStart: () => icon.setAlpha(1).setVisible(true),
