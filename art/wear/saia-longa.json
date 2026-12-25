@@ -1,0 +1,103 @@
+{
+ "id": "saia-longa",
+ "label": "Saia longa",
+ "slot": "bottom",
+ "layer": 2,
+ "slots": [
+  "longa",
+  "longa-*"
+ ],
+ "colors": {
+  "longa": "@pinho"
+ },
+ "variants": {
+  "vermelho": {
+   "colors": {
+    "longa": "@fruta"
+   }
+  },
+  "laranja": {
+   "colors": {
+    "longa": "@laranja"
+   }
+  },
+  "amarelo": {
+   "colors": {
+    "longa": "@milho"
+   }
+  },
+  "creme": {
+   "colors": {
+    "longa": "@algodao"
+   }
+  },
+  "branca": {
+   "colors": {
+    "longa": {
+     "material": "pano",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.1
+     }
+    }
+   }
+  },
+  "rosa": {
+   "colors": {
+    "longa": {
+     "material": "pano",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.24
+     }
+    }
+   }
+  },
+  "lilas": {
+   "colors": {
+    "longa": "@flor"
+   }
+  },
+  "roxo": {
+   "colors": {
+    "longa": "@uva"
+   }
+  },
+  "azul": {
+   "colors": {
+    "longa": "@ardosia"
+   }
+  },
+  "jeans": {
+   "colors": {
+    "longa": "@agua"
+   }
+  },
+  "verde": {
+   "colors": {
+    "longa": "@hera"
+   }
+  },
+  "caqui": {
+   "colors": {
+    "longa": "@capacho"
+   }
+  },
+  "couro": {
+   "colors": {
+    "longa": "@madeira"
+   }
+  },
+  "marrom": {
+   "colors": {
+    "longa": "@madeira-escura"
+   }
+  },
+  "preto": {
+   "colors": {
+    "longa": "@rocha-funda"
+   }
+  }
+ },
+ "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer."
+}
