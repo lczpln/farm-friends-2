@@ -1,0 +1,80 @@
+{
+ "id": "pinheiro-frio",
+ "label": "pinheiro-frio",
+ "note": "The trees of the piece pinheiro in a cooler green: a preset can swap the model but not the green.",
+ "glb": {
+  "file": "models/pinheiro.glb",
+  "unit": 2,
+  "textureMode": "material"
+ },
+ "materials": {
+  "casca": {
+   "material": "casca",
+   "uv": "cyl"
+  },
+  "liquen": {
+   "material": "plain",
+   "values": {
+    "color": "@folha+3",
+    "amplitude": 0.2
+   }
+  },
+  "*": {
+   "material": "plain",
+   "values": {
+    "color": "@folha-fria",
+    "amplitude": 0.2
+   },
+   "masses": {
+    "tones": 3,
+    "round": 1,
+    "size": 0,
+    "amount": 0,
+    "detail": 1
+   },
+   "scales": {
+    "size": [
+     9,
+     14
+    ],
+    "shape": 1,
+    "shares": [
+     0.42,
+     0.32,
+     0.22,
+     0.04
+    ],
+    "rim": [
+     1,
+     2
+    ],
+    "top": 1.5,
+    "under": 1.5,
+    "cast": [
+     4,
+     0
+    ],
+    "grade": 0.6,
+    "hang": 5,
+    "fan": 55,
+    "dome": 2
+   }
+  }
+ },
+ "polish": {
+  "holes": true
+ },
+ "density": 2,
+ "presets": {
+  "Fino": {
+   "glb": {
+    "file": "models/pinheiro-fino.glb"
+   }
+  },
+  "Largo": {
+   "glb": {
+    "file": "models/pinheiro-largo.glb"
+   }
+  }
+ }
+}

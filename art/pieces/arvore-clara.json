@@ -1,0 +1,108 @@
+{
+ "id": "arvore-clara",
+ "label": "arvore-clara",
+ "note": "The trees of the piece arvore in a yellower green: a preset can swap the model but not the green.",
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "copas em escamas de folha de 3 tons, as mesmas da peça arvore"
+  }
+ ],
+ "glb": {
+  "file": "models/arvore.glb",
+  "unit": 2,
+  "textureMode": "material"
+ },
+ "materials": {
+  "casca": {
+   "material": "casca",
+   "uv": "cyl"
+  },
+  "*": {
+   "material": "plain",
+   "values": {
+    "color": "@folha-clara",
+    "amplitude": 0.2
+   },
+   "masses": {
+    "tones": 3,
+    "round": 1,
+    "size": 0,
+    "amount": 0,
+    "detail": 1
+   },
+   "scales": {
+    "size": [
+     13,
+     15
+    ],
+    "shape": 1,
+    "shares": [
+     0.38,
+     0.35,
+     0.24,
+     0.03
+    ],
+    "rim": [
+     1,
+     1
+    ],
+    "top": 0.8,
+    "under": 1,
+    "cast": [
+     3,
+     0
+    ],
+    "grade": 0.6,
+    "hang": 2,
+    "dome": 2,
+    "jitter": 0.5
+   }
+  },
+  "cipo": {
+   "material": "plain",
+   "values": {
+    "color": "@folha-2"
+   }
+  },
+  "folha": {
+   "material": "plain",
+   "values": {
+    "color": "@folha+1"
+   }
+  }
+ },
+ "polish": {
+  "holes": true
+ },
+ "density": 2,
+ "presets": {
+  "Nova": {
+   "glb": {
+    "file": "models/arvore-pequena.glb",
+    "unit": 1.5
+   }
+  },
+  "Nova Larga": {
+   "glb": {
+    "file": "models/arvore-nova-larga.glb",
+    "unit": 1.5
+   }
+  },
+  "Larga": {
+   "glb": {
+    "file": "models/arvore-larga.glb"
+   }
+  },
+  "Torta": {
+   "glb": {
+    "file": "models/arvore-torta.glb"
+   }
+  },
+  "Cipos Torta": {
+   "glb": {
+    "file": "models/arvore-cipos-torta.glb"
+   }
+  }
+ }
+}

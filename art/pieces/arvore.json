@@ -177,6 +177,50 @@
    "glb": {
     "file": "models/arvore-cipos.glb"
    }
+  },
+  "Nova Alta": {
+   "glb": {
+    "file": "models/arvore-nova-alta.glb",
+    "unit": 1.5
+   }
+  },
+  "Nova Larga": {
+   "glb": {
+    "file": "models/arvore-nova-larga.glb",
+    "unit": 1.5
+   }
+  },
+  "Nova Torta": {
+   "glb": {
+    "file": "models/arvore-nova-torta.glb",
+    "unit": 1.5
+   }
+  },
+  "Nova Dupla": {
+   "glb": {
+    "file": "models/arvore-nova-dupla.glb",
+    "unit": 1.5
+   }
+  },
+  "Torta": {
+   "glb": {
+    "file": "models/arvore-torta.glb"
+   }
+  },
+  "Dupla": {
+   "glb": {
+    "file": "models/arvore-dupla.glb"
+   }
+  },
+  "Cipos Alta": {
+   "glb": {
+    "file": "models/arvore-cipos-alta.glb"
+   }
+  },
+  "Cipos Torta": {
+   "glb": {
+    "file": "models/arvore-cipos-torta.glb"
+   }
   }
  }
 }
