@@ -326,8 +326,8 @@ def dreads(c):
 
 
 def black_power(c):
-    """One round mass of small curls."""
-    middle, radii = Vector((0, 0.40, 0.44)), Vector((1.14, 1.02, 0.94)) * 1.06
+    """One round mass of small curls; a hat pushes it down round the neck."""
+    middle, radii = Vector((0, 0.40, 0.08 if c.under_hat else 0.44)), Vector((1.14, 1.02, 0.94)) * 1.06
     c.ball(tuple(middle), tuple(radii), "", 36, 24)
     curls, dice = 120, random.Random(3)
     golden_turn = 2.39996  # radians: spreads the curls evenly over the ball
@@ -449,7 +449,8 @@ def topete(c):
 
 def rabo(c):
     """Combed back to a tie behind the crown, a full fringe over the forehead, a lock before each ear; the tail arches up from
-    the tie in a wide spray, so its top shows over the head from the front (narrow, it read as a bun or a dot)."""
+    the tie in a wide spray, so its top shows over the head from the front (narrow, it read as a bun or a dot). Under a hat the
+    tail is tied low, below the hat's edge."""
     tie = Vector((0, 0.84, 0.72))
     c.cap((1.07, 1.05, 1.05), "lados", lambda x, y: 0.45 if y < -0.25 else -0.16 - 0.30 * min(1, max(0, y - 0.1) / 0.5))
     up = tie.normalized()
@@ -459,7 +460,7 @@ def rabo(c):
         c.strand(combed(tie, up * -0.22 + across * math.sin(a) + over * math.cos(a), (0.12, 0.4, 0.7, 1.0)), 0.2, 0.15, "b" if i % 2 else "lados", tip=0.75, root=0.5)
     c.comb((0.10, -0.12, 1), levels((-88, -0.36), (-64, 0.14), (-42, 0.29), (-20, 0.32), (2, 0.30), (23, 0.32), (44, 0.28), (66, 0.12), (90, -0.36)),
            width=0.2, thick=0.17, radii=(1.08, 1.03, 1.05), parts=("b", ""), tip=0.5, root=0.4)
-    y, z = tie.y + 0.16, tie.z + 0.12
+    y, z = (tie.y + 0.16, tie.z + 0.12) if not c.under_hat else (1.06, 0.16)
     c.ball((0, y, z - 0.06), (0.32, 0.2, 0.26), "laco")
     for part, x, width, rise in (("rabo", -0.34, 0.27, 0.17), ("rabo", 0.34, 0.27, 0.17), ("rabo-b", 0.0, 0.32, 0.24)):
         c.strand([(x * 0.2, y + 0.02, z + 0.02), (x * 1.15, y + 0.22, z + rise), (x * 1.15, y + 0.42, z - 0.15), (x * 0.95, y + 0.38, z - 0.95), (x * 0.4, y + 0.34, z - 2.0)],
