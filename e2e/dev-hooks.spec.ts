@@ -260,11 +260,14 @@ test("dev: Tio Cedinho's tour walks a new farmer from sowing to the first sale, 
   expect(await api(owner, () => window.__ff2!.porchJar())).toMatchObject({ waiting: 0 })
   await owner.waitForFunction(([u, v]) => window.__ff2!.tile(u!, v!)?.ripe === true, [PLOT.u, PLOT.v])
   const plot = await tileOnPage(owner, PLOT_TAP.u, PLOT_TAP.v)
-  await owner.mouse.dblclick(plot.x, plot.y)
-  await owner.waitForFunction(
-    (double) => window.__ff2!.floatingTexts().some((text) => text.endsWith(double)),
-    XP_LABEL.bonus.double,
-  )
+  // The label is gone within two seconds: watch for it from before the harvest, however slow the runner is.
+  await Promise.all([
+    owner.waitForFunction(
+      (double) => window.__ff2!.floatingTexts().some((text) => text.endsWith(double)),
+      XP_LABEL.bonus.double,
+    ),
+    owner.mouse.dblclick(plot.x, plot.y),
+  ])
   // Step 3: put the harvest in the shipping box; the first item in ends the tour.
   await tourAt(owner, 'vender')
   // The view goes to the box on its own and comes back to the farmer.

@@ -329,7 +329,9 @@ it was drawn by the same artist as that house.
   the view back (Lucas, 2026-12-10). `ACTIONS_BY_TARGET` lists actions. Desktop: WASD/arrows walk, mouse
   works as one finger, E/Space opens the nearest. Way 3 is in: in the plot zone, drag from the Arar/Regar bubble marks
   the cells crossed; a tap on it holds the tool (the tool chip rises with a bounce; its green check, or a tap off the field where the
-  tool can never work, puts it away and the chip slides down, Lucas 2026-12-11) and taps or one-finger drags mark
+  tool can never work, puts it away and the chip slides down, Lucas 2026-12-11; what ran out, the last seed, the can
+  dry or the last feed, puts itself away once the work is done and the server took it, `farm/heldSpent`, and a dry can greys
+  Regar, Lucas 2026-12-25) and taps or one-finger drags mark
   cells; the farmer works marked cells nearest first (`work/WorkQueue.ts`, rules in shared `farming/soil.ts`); marks are
   inset pixel diamonds (`work/WorkMarks.ts`) that never merge, pulse while waiting and swell when done. Still
   M2 (spec in the interface doc): plant with its arc of seeds, energy cost over the finger, double tap to harvest.
@@ -513,7 +515,8 @@ it was drawn by the same artist as that house.
   by itself, once per visit home, when the owner is in the yard and nothing holds the screen (`FarmScene.screenHeld`; the
   tour waits for it, `takesStage`): `FARM_COMMAND.openJar` pours it into `restedXp` at once and `hud.holdRest` keeps the
   lime back until each of them lands at its end (`hud.limeEnd`). Under 5 % of the level nothing waits in the jar, the hours
-  go straight to the pool; a harvest pours a closed jar first. Only harvests double (Lucas). The paper that says so shows at
+  go straight to the pool; a harvest pours a closed jar first. Only a seat opening, held or closing (`rooms/presence.ts`)
+  moves `progress.seenAt`: the farm's `tick` runs with nobody home too, so it never does. Only harvests double (Lucas). The paper that says so shows at
   the first opening ever (`jar.told`), later only a tap on the jar explains. A doubled harvest shows the plant's own
   "+73 XP", then one of them touches it and brings "x2", or "+37" when the bonus ends in it (`FarmFeel`, `ui/kit/LabelFlight`).
   One sits by the ring where the lime ends for as long as it lasts (`RingSitter`). A visitor sees the jar empty.
