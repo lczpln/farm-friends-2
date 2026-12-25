@@ -6,9 +6,11 @@ import { SeedCrate, type SeedCrateParts } from './SeedCrate'
 import { SessionEvents } from './FarmSession'
 import { LurdinhaStall, type LurdinhaStallParts } from '../village/LurdinhaStall'
 import type { BagView } from '../ui/BagPanel'
+import { CHEST } from '../constants/chest'
 import { shopFeedback } from './shopFeedback'
 import {
   addItem,
+  storeMatchingInChest,
   createPlayerDoc,
   defaultStarterLook,
   INVENTORY,
@@ -379,6 +381,36 @@ describe('the shop adapters', () => {
     expect(put.quick?.count()).toBe(1)
     put.quick?.run()
     expect(run).toHaveBeenLastCalledWith({ type: FARM_COMMAND.guardarIguais })
+  })
+  it('says everything was stored only when the chest had room for all that matched', () => {
+    const store = (chestStacks: number) => {
+      const doc = player()
+      addItem(doc.inventory, 'milho', 7)
+      doc.chest = Array.from({ length: chestStacks }, (_, k) => ({
+        itemId: 'milho',
+        qty: INVENTORY.stackMax - (k ? 0 : 1),
+        quality: 0,
+      }))
+      const show = vi.fn()
+      const [put] = new FarmChest({
+        scene: { events: { on: vi.fn(), once: vi.fn() } },
+        session: { store: { doc, now: () => 0 }, run: () => ({ refusal: storeMatchingInChest(doc) }) },
+        bag: {
+          shownEntries: () => doc.inventory.map((stack) => ({ ...stack })),
+          cellCentre: () => null,
+          tabIconCentre: () => null,
+          holdSheet: () => vi.fn(),
+          emptyCells: vi.fn(),
+          hopTab: vi.fn(),
+        },
+        play: vi.fn(),
+        toast: { show },
+      } as unknown as FarmChestParts).views
+      put.quick?.run()
+      return show.mock.calls[0]?.[0] as string
+    }
+    expect(store(1)).toBe(CHEST.text.allStored)
+    expect(store(INVENTORY.chestSlots)).toBe(CHEST.text.chestFull)
   })
   it('only plays the sale on a successful reply, at the submitted slot and authoritative amount', () => {
     vi.mocked(shopFeedback).mockClear()
