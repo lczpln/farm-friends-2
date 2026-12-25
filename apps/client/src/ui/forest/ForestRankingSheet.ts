@@ -169,7 +169,7 @@ export class ForestRankingSheet {
     this.sheet.setFooter(undefined)
     const tab = this.openTab!
     const untouched = this.reply.planted.rows.length === 0 && this.reply.felled.rows.length === 0
-    this.title.setText(FOREST_RANKING_TEXT.standing(this.reply.pool))
+    this.title.setText(FOREST_RANKING_TEXT.standing(this.reply.standing))
     const { empty, emptyTab } = FOREST_RANKING_TEXT
     this.emptyText.setText(untouched ? empty : emptyTab[FOREST_RANKING_TABS[index]!.tally])
     this.emptyText.setVisible(tab.rows.length === 0)
@@ -177,7 +177,7 @@ export class ForestRankingSheet {
     this.pinned = tab.pinned ? this.makeRow(tab.pinned) : undefined
     this.setExtrasVisible(true)
     this.pinLine.setVisible(!!this.pinned)
-    const bar = forestBarOf(this.reply.pool, untouched)
+    const bar = forestBarOf(this.reply.standing)
     if (opening) this.rollBar(bar.filled)
     else this.barFill = bar.filled
     this.popRows()
@@ -339,8 +339,7 @@ export class ForestRankingSheet {
     const reply = this.reply
     this.bar.clear()
     if (!reply) return
-    const untouched = reply.planted.rows.length === 0 && reply.felled.rows.length === 0
-    const { segments, dry } = forestBarOf(reply.pool, untouched)
+    const { segments, dry } = forestBarOf(reply.standing)
     const x0 = this.origin.x
     const y0 = this.origin.y + this.title.height + headerGap
     const width = (this.listWidth - segmentGap * (segments - 1)) / segments

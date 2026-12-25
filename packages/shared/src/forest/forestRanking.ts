@@ -14,7 +14,7 @@ export const FOREST_RANKING = {
   shownRows: 20,
 } as const
 
-/** One player's trees, all-time, on their farm and the Morro together (both change the rain, #319). */
+/** One player's trees on the Morro, all-time. Trees on a farm never count here (Lucas 2026-12-25). */
 export interface ForestTallyLine {
   /** The character's name at their last tree (names live with the account, not in the player's doc). */
   name: string
@@ -26,18 +26,23 @@ export interface ForestTallyLine {
 }
 
 export interface ForestRankingDoc {
-  v: 1
+  v: 2
   players: Record<PlayerId, ForestTallyLine>
+  /** The totals of v1, farm and Morro trees mixed: kept, never shown (Lucas 2026-12-25). */
+  mixedBefore?: Record<PlayerId, ForestTallyLine>
 }
 
 export const upgradeForestRankingDoc = createDocUpgrader<ForestRankingDoc>({
   kind: 'forest ranking doc',
-  currentVersion: 1,
-  migrations: {},
+  currentVersion: 2,
+  migrations: {
+    // v1 counted farm trees too and cannot tell them apart, so the sign starts again from zero.
+    1: ({ players }) => ({ players: {}, mixedBefore: players }),
+  },
 })
 
 export function emptyForestRankingDoc(): ForestRankingDoc {
-  return { v: 1, players: {} }
+  return { v: 2, players: {} }
 }
 
 /** Counts one tree planted or felled by a player. */
@@ -86,8 +91,8 @@ export interface ForestRankingTab {
 
 /** The forest sign's answer: how the forest stands and both tabs. */
 export interface ForestRankingReply {
-  /** The forest pool of #319 right now (the sheet's bar caps it at FOREST_FULL_POOL). */
-  pool: number
+  /** Trees standing on the Morro right now, the farms' left out (the rain's pool of #319 adds them). */
+  standing: number
   planted: ForestRankingTab
   felled: ForestRankingTab
 }
@@ -128,12 +133,12 @@ export function rankForest(
 /** Both tabs for one reader. */
 export function readForestRanking(
   doc: ForestRankingDoc,
-  pool: number,
+  standing: number,
   reader: PlayerId,
   playerOf: (id: PlayerId) => ForestRankingPlayer | undefined,
 ): ForestRankingReply {
   return {
-    pool,
+    standing,
     planted: rankForest(doc, FOREST_TALLY.planted, reader, playerOf),
     felled: rankForest(doc, FOREST_TALLY.felled, reader, playerOf),
   }
