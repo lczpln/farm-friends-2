@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { HOUR_MS } from '../constants/time'
 import type { LevelProgress } from '../player/PlayerDoc'
 import { levelSpan } from './level'
-import { addHarvestXp, AWAY_AFTER_MS, emptyJar, jarCreatures, markPlayerLeft, openJar, seePlayer } from './rested'
+import { addHarvestXp, AWAY_AFTER_MS, emptyJar, jarCreatures, openJar, seePlayer, touchPlayer } from './rested'
 
 const LEVEL = 5
 
 /** Someone who left the game at time 0. */
 function gone(restedXp = 0): LevelProgress {
   const progress = { level: LEVEL, xp: 0, restedXp, jar: emptyJar() }
-  markPlayerLeft(progress, 0)
+  touchPlayer(progress, 0)
   return progress
 }
 
