@@ -72,6 +72,7 @@ import { FarmDebugView } from '../farm/FarmDebugView'
 import { dressFarm } from '../farm/farmBiome'
 import { FarmWorldLook } from '../farm/FarmWorldLook'
 import { FarmMailbox } from '../farm/FarmMailbox'
+import { ChestGrowth } from '../farm/ChestGrowth'
 import { FarmChest } from '../farm/FarmChest'
 import { RepairPieces } from '../farm/RepairPieces'
 import { SITE, WorkSite } from '../farm/WorkSite'
@@ -210,6 +211,7 @@ export class FarmScene extends Phaser.Scene {
   private jar: PorchJar | undefined
   /** The owner's Baú beside the house (#410). */
   private chest: FarmChest | undefined
+  private chestGrowth: ChestGrowth | undefined
   private repairPieces: RepairPieces | undefined
   private visitorPlots: VisitorPlots | undefined
   private connection: ConnectionWatch | undefined
@@ -288,6 +290,7 @@ export class FarmScene extends Phaser.Scene {
     this.mailbox = undefined
     this.jar = undefined
     this.chest = undefined
+    this.chestGrowth = undefined
     this.visitorPlots = undefined
     this.connection = undefined
     this.plots = undefined
@@ -748,14 +751,31 @@ export class FarmScene extends Phaser.Scene {
         play: (id) => this.ui.audio.play(id),
       })
       this.mailbox = mailbox
-      this.chest = new FarmChest({
+      const chestImage = pieceImages.find((image) => image.name === FARM_PIECE.chest)
+      const chest = new FarmChest({
         scene: this,
         session,
         bag: this.ui.bag,
         toast: this.ui.toast,
-        image: pieceImages.find((image) => image.name === FARM_PIECE.chest),
-        play: (id) => this.ui.audio.play(id),
+        flying: this.ui.flying,
+        image: chestImage,
+        play: (id, semitones) => this.ui.audio.play(id, semitones),
       })
+      this.chest = chest
+      if (chestImage) {
+        this.chestGrowth = new ChestGrowth({
+          scene: this,
+          session,
+          hud: this.ui.hud,
+          flying: this.ui.flying,
+          effects: this.workEffects,
+          toast: this.ui.toast,
+          image: chestImage,
+          toScreen: (world) => this.space.toScreen(world),
+          play: (id, semitones) => this.ui.audio.play(id, semitones),
+          raiseLid: () => chest.raiseLid(),
+        })
+      }
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
         mailbox.destroy()
       })
@@ -1153,6 +1173,7 @@ export class FarmScene extends Phaser.Scene {
       fishing: this.fishing,
       seedCrate: session.canWork ? this.makeSeedCrate(session) : undefined,
       chest: () => this.chest,
+      chestGrowth: () => this.chestGrowth,
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
     })
     this.workFlow = new FarmWorkFlow({
@@ -1229,6 +1250,7 @@ export class FarmScene extends Phaser.Scene {
       walker: this.walker,
       pan: this.pan,
       gardenGate: () => this.gardenGate,
+      chestGrowth: () => this.chestGrowth,
       thefts: () => this.thefts,
       clearing: this.clearing,
       fishing: this.fishing,

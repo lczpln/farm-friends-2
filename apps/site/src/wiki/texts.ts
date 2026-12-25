@@ -305,6 +305,7 @@ export const UNLOCK = {
   seed: (name: string): string => `Semente de ${name.toLowerCase()}`,
   energy: (amount: number, total: number): string => `+${amount} de energia (total: ${total})`,
   garden: (cols: number, rows: number, plots: number): string => `Horta ${cols} × ${rows} (${plots} canteiros)`,
+  chest: (slots: number): string => `Baú com ${slots} espaços`,
   mine: 'A mina abre',
   build: (name: string): string => `Obra: ${name}`,
   recipe: (name: string): string => `Receita: ${name}`,
@@ -527,11 +528,15 @@ export const BAG = {
   bag: (slots: number, stack: number): string =>
     `A Bolsa tem ${slots} espaços, e cada um guarda até ${stack} unidades do mesmo item e da mesma qualidade.`,
   chest: (slots: number): string =>
-    `O Baú fica ao lado da porta da casa e tem ${slots} espaços. Chegue perto para abrir.`,
+    `O Baú fica ao lado da porta da casa e começa com ${slots} espaços. Toque nele para abrir.`,
+  growTitle: 'Aumentar o Baú',
+  growHead: ['Nível', 'Espaços', 'Preço'],
+  free: 'Grátis',
+  grow: 'Chegou no nível? Toque no Baú e no balão com a seta verde para pagar. Os espaços novos aparecem na hora, e cada aumento é pago uma vez só.',
   full: 'Com a Bolsa cheia, não dá para colher, cortar, minerar nem pescar. Guarde ou venda alguma coisa antes.',
   quantity:
     'Escolha o item e ajuste a quantidade com os botões de menos e mais. Toque no número para alternar entre uma unidade e o máximo.',
   bamboo:
     'A vara de bambu ocupa espaço na Bolsa. Você pode guardá-la no Baú se estiver usando outra vara, mas não pode vendê-la nem dá-la de presente.',
-  tabs: 'Na aba Bolsa, toque em Guardar para mandar os itens para o Baú. Na aba Baú, toque em Retirar para trazê-los de volta. Com Guardar iguais, você transfere de uma vez os itens que já estão no Baú com a mesma qualidade, até onde couber.',
+  tabs: 'Na aba Bolsa, toque em Guardar para mandar os itens para o Baú. Na aba Baú, toque em Retirar para trazê-los de volta. O botão pequeno no alto da aba Bolsa guarda de uma vez os itens que já estão no Baú com a mesma qualidade, até onde couber.',
 } as const

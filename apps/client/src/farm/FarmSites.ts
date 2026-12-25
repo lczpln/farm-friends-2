@@ -12,6 +12,7 @@ import type { BagPanel } from '../ui/BagPanel'
 import { squashFeel } from '../ui/kit/feel'
 import type { FarmSession } from './FarmSession'
 import type { SeedCrate } from './SeedCrate'
+import type { ChestGrowth } from './ChestGrowth'
 import type { FarmChest } from './FarmChest'
 import type { FarmBagViews } from './bagViews'
 import type { ScreenSpace } from './ScreenSpace'
@@ -36,6 +37,8 @@ export interface FarmSiteParts {
   fishing: FishingSpot | undefined
   /** The Baú beside the house (#410); only on one's own farm. */
   chest: () => FarmChest | undefined
+  /** The Baú's next step (#409); only on one's own farm. */
+  chestGrowth: () => ChestGrowth | undefined
   /** Walks the farmer to a ground point (tiles), then calls back. */
   walkTo: (u: number, v: number, onArrival?: () => void) => void
 }
@@ -69,6 +72,11 @@ export class FarmSites {
   openChest(): void {
     if (!this.isNear(FARM_PIECE.chest)) return
     this.parts.chest()?.open()
+  }
+
+  /** At the Baú: its next step is paid (#409). */
+  growChest(): void {
+    if (this.isNear(FARM_PIECE.chest)) this.parts.chestGrowth()?.pay()
   }
 
   /** At the seed crate: its sheet opens on the seeds it sells (#135). */

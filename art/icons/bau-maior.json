@@ -1,0 +1,63 @@
+{
+ "id": "bau-maior",
+ "label": "Aumentar o Baú",
+ "note": "The chest with a big up arrow: its upgrade bubble (#409 mockup).",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "t": "@madeira-1",
+   "T": "@madeira",
+   "g": "@madeira-3",
+   "l": "@madeira-2",
+   "L": "@madeira-1",
+   "R": "@madeira-3",
+   "s": "@madeira-escura-3",
+   "S": "@madeira-escura-4",
+   "m": "@ferro-1",
+   "n": "@ferro+1",
+   "y": "@milho",
+   "Y": "@milho+1",
+   "k": "@madeira-escura-4",
+   "a": "@grama",
+   "A": "@folha-1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".........mmTTTTTTTTTTmm.........",
+   ".......TTnmTTTTTTTTTTnmTT.......",
+   ".....tTTTnmTTTTTTTTTTnmTTTt.....",
+   "....tttttnmttttttttttnmttttt....",
+   "....tggggnmggggggggggnmggggt....",
+   "....tttttnmtttYyyytttnmttttt....",
+   "....tttttnmtttYyyytttnmttttt....",
+   "....sssssnmsssYyyysssnkkssss....",
+   "....LLlllnmlllYSSylllkaaklRR....",
+   "....LLlllnmlllYSSyllkaaaAkRR....",
+   "....LLlllnmlllYyyylkaaaaAAkR....",
+   "....LLlllnmlllyyyykaaaaaAAAk....",
+   "....LLgggnmggggggkaaaaaaAAAAk...",
+   "....LLlllnmlllllkaaaaaaaAAAAAk..",
+   "....LLlllnmllllkaaaaaaaaAAAAAAk.",
+   "....LLlllnmllllkkkkkaaaaAAkkkkk.",
+   "....LLgggnmggggggggkaaaaAAkR....",
+   "....LLlllnmllllllllkaaaaAAkR....",
+   "....LLlllnmllllllllkaaaaAAkR....",
+   "....LLSSSmmSSSSSSSSkaaaaAAkR....",
+   "...................kaaaaAAk.....",
+   "...................kaaaaAAk.....",
+   "...................kkkkkkkk.....",
+   "................................",
+   "................................"
+  ]
+ }
+}

@@ -79,6 +79,7 @@ import type { GardenGate } from './GardenGate'
 import type { FarmClearing } from './FarmClearing'
 import type { FarmPlots } from './FarmPlots'
 import type { FarmSession } from './FarmSession'
+import type { ChestGrowth } from './ChestGrowth'
 import type { FarmSites } from './FarmSites'
 import type { FarmThefts } from './FarmThefts'
 import type { FarmWorkFlow } from './FarmWorkFlow'
@@ -144,6 +145,8 @@ export interface FarmTouchParts {
   tour: () => CedinhoTour | undefined
   /** The garden gate's sign and its show (#139). */
   gardenGate: () => GardenGate | undefined
+  /** The Baú's next step, paid beside it (#409). */
+  chestGrowth: () => ChestGrowth | undefined
   /** The owner's mailbox and its letters (#289). */
   mailbox: () => FarmMailbox | undefined
   /** The jar on the porch and what it says (#206). */
@@ -402,6 +405,7 @@ export class FarmTouch {
     }
     if (this.lockedOnVisit(choice.action)) this.refuseOnVisit(choice.action)
     else if (choice.action === ACTION.growGarden) this.parts.gardenGate()?.refused()
+    else if (choice.action === ACTION.growChest) this.parts.chestGrowth()?.refused()
     else {
       this.parts.audio.play(SOUND.denied)
       if (choice.action === ACTION.fish) this.parts.fishing?.refuseLocked()
@@ -456,6 +460,7 @@ export class FarmTouch {
       p.walkTo(choice.tile.x, choice.tile.y, () => p.mailbox()?.readSingle())
     } else if (choice.action === ACTION.letters) p.walkTo(choice.tile.x, choice.tile.y, () => p.mailbox()?.showList())
     else if (choice.action === ACTION.chest) p.walkTo(choice.tile.x, choice.tile.y, () => p.sites.openChest())
+    else if (choice.action === ACTION.growChest) p.walkTo(choice.tile.x, choice.tile.y, () => p.sites.growChest())
     else if (choice.action === ACTION.steal) this.goSteal(cellOf(choice.tile.x, choice.tile.y))
     else if (choice.action === ACTION.repairInfo) {
       const repair = RepairPieces.repairOfTarget(choice.target)
@@ -602,6 +607,9 @@ export class FarmTouch {
       // The garden is as big as it gets: the sign still offers moving the whole garden.
       return { ...target, actions: target.actions.filter((action) => action !== ACTION.growGarden) }
     }
+    // The Baú at its largest only opens (#409).
+    if (target.actions.includes(ACTION.growChest) && !this.parts.chestGrowth()?.bubble())
+      return { ...target, actions: target.actions.filter((action) => action !== ACTION.growChest) }
     const bench = this.parts.bench()
     if (bench && target.target === 'piece:' + WORKBENCH_FRAME)
       return {
@@ -674,12 +682,15 @@ export class FarmTouch {
     return { ...target, actions: shown ? [...walk, shown] : walk }
   }
 
-  /** A piece's owner bubbles on a visit; the mailbox only offers "Cartas", so a friend's unread letters stay unseen. */
+  /**
+   * A piece's owner bubbles on a visit; the mailbox only offers "Cartas", so a friend's unread letters stay unseen, and
+   * the Baú only opening, so how far it grew does too.
+   */
   private visitorPieceTarget(target: Interactable): Interactable {
-    if (target.target !== MAILBOX_TARGET) return target
+    const hidden: readonly ActionId[] = [ACTION.readLetter, ACTION.openGift, ACTION.growChest]
     return {
       ...target,
-      actions: target.actions.filter((action) => action !== ACTION.readLetter && action !== ACTION.openGift),
+      actions: target.actions.filter((action) => !hidden.includes(action)),
     }
   }
 
@@ -726,6 +737,10 @@ export class FarmTouch {
     if (target.actions.includes(ACTION.growGarden)) {
       const grow = this.parts.gardenGate()?.growBubble()
       if (grow) extras[ACTION.growGarden] = grow
+    }
+    if (target.actions.includes(ACTION.growChest)) {
+      const grow = this.parts.chestGrowth()?.bubble()
+      if (grow) extras[ACTION.growChest] = grow
     }
     const lockedUntil = target.actions.includes(ACTION.fish) ? this.parts.fishing?.lockedUntil() : null
     if (lockedUntil) extras[ACTION.fish] = { caption: { text: FISHING_TEXT.lockedCaption(lockedUntil) }, empty: true }

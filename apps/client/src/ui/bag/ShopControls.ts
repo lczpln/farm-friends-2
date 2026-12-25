@@ -1,13 +1,14 @@
 import Phaser from 'phaser'
 import { MYSTERY_COLOUR } from '../../constants/shop'
-import { HUD_FONT_KEY, NAME_FONT_KEY } from '../../constants/entry'
+import { COUNT_FONT_KEY, HUD_FONT_KEY, NAME_FONT_KEY } from '../../constants/entry'
 import { FRIENDS_SCENE } from '../../constants/entryArt'
 import { BUBBLE_EMPTY } from '../../constants/interaction'
-import { BAG_LAYER, COIN_ICON, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
+import { BAG_LAYER, COIN_ICON, LABEL_FONT_KEY, LEVEL_PIP, UI_DEPTH } from '../../constants/ui'
 import type { BagAction, BagEntry, BagLine, BagPoint, BagView } from '../BagPanel'
 import { PERK_TAG } from '../../constants/reputation'
 import { addIcon } from '../icons'
 import { prefersReducedMotion, pressFeel, shakeFeel } from '../kit/feel'
+import { ensurePipTexture } from '../kit/Pip'
 import { centreInkOn } from '../textInk'
 import type { Deal } from './footerDeal'
 import { seedCard, SEED_HERO_X, type SeedCardControl } from './seedCard'
@@ -40,6 +41,12 @@ const ONE_ROWS_Y = [288, 314, 353] as const
 const STRIKE = { colour: 0xd63a22, thick: 2, rise: 16, step: 2 } as const
 /** A shop's price rows beside a seed: right of the moved hero and clear of the "i" (#648). */
 const QUOTE_ROWS = { x: 72, max: 160 } as const
+/** The small key at the header's right (#409): clear of the sheet's X, its pip at the left so no tap for one hits the other. */
+const QUICK = { x: 244, y: 23, width: 46, height: 44, pipX: -22, pipY: -19, offAlpha: 0.5 } as const
+/** A heading beside the key starts with the grid's first column. */
+const HEADING_LEFT = 30
+/** The paper keys (the key above and the quantity's). */
+const KEY = { fill: 0xffe1ad, rim: 0xa06839, rimWidth: 2 } as const
 const stepW = 44
 const stepX = { minus: 24, value: 68, plus: 112 }
 export type QuantityPart = keyof typeof stepX
@@ -133,6 +140,11 @@ export class ShopControls {
     })
   }
 
+  shakeQuick(): void {
+    const key = this.targets.get('quick')
+    if (key && !prefersReducedMotion()) shakeFeel(this.scene, [key], BUBBLE_EMPTY.shake)
+  }
+
   private stopActionShake(): void {
     if (!this.actionShake) return
     this.actionShake.stop()
@@ -205,23 +217,39 @@ export class ShopControls {
     return word
   }
 
-  private plank(key: 'act' | 'quick', label: string, x: number, y: number, width: number, icon?: string) {
-    const part = this.target(key, x, y, width, buttonH)
+  private plank(label: string, x: number, y: number, width: number, icon?: string) {
+    const part = this.target('act', x, y, width, buttonH)
     const edge = 8
     part.add(this.scene.add.nineslice(0, 0, FRIENDS_SCENE.askButton, undefined, width, buttonH, edge, edge, edge, edge))
     const room = width - 14 - (icon ? 30 : 0)
     const title = this.label(label, icon ? 15 : 0, 0, room, HUD_FONT_KEY)
     if (icon) part.add(addIcon(this.scene, -Math.round(title.displayWidth / 2) - 1, 0, icon).setDisplaySize(26, 26))
-    if (key === 'act') {
-      this.actionText = title
-      this.actionHomeX = x
-    }
+    this.actionText = title
+    this.actionHomeX = x
     part.add(title)
     return part
   }
 
+  /** The view's small key: its icon on paper, a pip with how many stacks it moves; faded when there are none. */
+  private quickKey(iconId: string, count: number): void {
+    const { x, y, width, height, pipX, pipY, offAlpha } = QUICK
+    const key = this.target('quick', x, y, width, height)
+    const { fill, rim, rimWidth } = KEY
+    key.add(this.scene.add.rectangle(0, 0, width - 2, height - 2, fill).setStrokeStyle(rimWidth, rim))
+    key.add(addIcon(this.scene, 0, 0, iconId))
+    if (count === 0) {
+      key.setAlpha(offAlpha)
+      return
+    }
+    ensurePipTexture(this.scene, LEVEL_PIP)
+    const digits = this.scene.add.bitmapText(0, 0, COUNT_FONT_KEY, String(count))
+    centreInkOn(digits, pipX, pipY)
+    key.add([this.scene.add.image(pipX, pipY, LEVEL_PIP.key), digits])
+  }
+
   setHeader(view: BagView, heading: string, page: number, pages: number) {
-    const key = JSON.stringify([view.quick?.label, heading, page, pages])
+    const quickCount = view.quick?.count() ?? 0
+    const key = JSON.stringify([view.quick?.iconId, quickCount, heading, page, pages])
     if (key === this.headerKey) return
     this.headerKey = key
     this.header.removeAll(true)
@@ -229,7 +257,10 @@ export class ShopControls {
     this.targets.delete('next')
     this.targets.delete('quick')
     if (view.quick) {
-      this.plank('quick', view.quick.label, middle, 23, 214, 'guardar')
+      this.quickKey(view.quick.iconId, quickCount)
+      const title = this.label(heading, 0, 21, 190)
+      title.x += HEADING_LEFT + Math.round(title.displayWidth / 2)
+      this.header.add(title)
       return
     }
     if (heading) this.header.add(this.label(heading, middle, 21, pages > 1 ? 192 : 284))
@@ -294,14 +325,13 @@ export class ShopControls {
         const target = this.target(part, stepX[part], buttonY, stepW, buttonH)
         target.add(
           this.scene.add
-            .rectangle(0, 0, stepW, buttonH - 2, part === 'value' ? 0xffe1ad : 0xf2c994)
-            .setStrokeStyle(2, 0xa06839),
+            .rectangle(0, 0, stepW, buttonH - 2, part === 'value' ? KEY.fill : 0xf2c994)
+            .setStrokeStyle(KEY.rimWidth, KEY.rim),
         )
         target.add(this.label(value, 0, 0, stepW - 4).setAlpha(off ? 0.34 : 1))
       }
     }
     const plank = this.plank(
-      'act',
       action.label,
       stepper ? 217 : middle,
       buttonY,
