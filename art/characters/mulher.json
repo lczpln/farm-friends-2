@@ -108,19 +108,10 @@
    }
   },
   "bands": {
-   "camisa": 3,
-   "calca": 3,
-   "calca-perna-l": 3,
-   "calca-perna-r": 3,
    "botas": 3,
-   "botas-l": 3,
-   "botas-r": 3,
    "roupa-cima": 3,
    "roupa-baixo": 3,
-   "calca-vinco": 3,
-   "pele-braco": 3,
-   "saia": 3,
-   "blusa": 3
+   "calca-vinco": 3
   },
   "recipes": {
    "cabeca": {
@@ -349,146 +340,1002 @@
      "brightness": 0.1
     },
     "bands": 3
+   },
+   "pele-braco": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0,
+     "brightness": -0.06
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3
+   },
+   "camisa": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3
+   },
+   "blusa": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3
+   },
+   "calca": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3
+   },
+   "calca-perna-*": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3
+   },
+   "botas-l": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3
+   },
+   "botas-r": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3
+   },
+   "saia": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3
+   },
+   "camisa-*": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": false,
+    "of": "camisa"
+   },
+   "blusa-*": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": false,
+    "of": "blusa"
+   },
+   "saia-*": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": false,
+    "of": "saia"
+   },
+   "calca-bolso-*": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": false,
+    "of": "calca"
+   },
+   "calca-costas-*": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": false,
+    "of": "calca"
+   },
+   "camisa-*-l": {
+    "tone": 0.1
+   },
+   "camisa-*-d": {
+    "tone": -0.3
+   },
+   "camisa-*-s": {
+    "tone": -0.17
+   },
+   "camisa-*-b": {
+    "values": {
+     "amplitude": 0
+    }
+   },
+   "blusa-*-l": {
+    "tone": 0.1
+   },
+   "blusa-*-d": {
+    "tone": -0.3
+   },
+   "saia-prega": {
+    "tone": -0.3
+   },
+   "calca-*-d": {
+    "tone": -0.3
+   },
+   "calca-costas-*-l": {
+    "tone": 0.1
+   },
+   "camisa-punho": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "camisa",
+    "tone": 0.1
+   },
+   "listra": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3
+   },
+   "xadrez-*": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.3,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "camisa",
+    "tone": 0.04
+   },
+   "xadrez-faixa*": {
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "tone": -0.27
+   },
+   "xadrez-cruz*": {
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "tone": -0.42
+   },
+   "camisa-aro": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "camisa",
+    "tone": 0.1
+   },
+   "camisa-barra": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.45,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "camisa",
+    "tone": 0.1
+   },
+   "calca-barra-*": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "calca",
+    "tone": 0.12
+   },
+   "calca-cos": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "calca",
+    "tone": -0.24
+   },
+   "botas-borda-l": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "botas-l",
+    "tone": -0.24
+   },
+   "botas-borda-r": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "botas-r",
+    "tone": -0.24
    }
   },
-  "snap": {
-   "about": "face.olhos",
-   "mid": "face.mid",
-   "edge": 0.3,
-   "marks": [
-    {
-     "at": "face.olho-e",
-     "slots": [
-      "olho-e",
-      "olho-brilho-e"
-     ],
-     "size": [
-      2,
-      3
-     ]
-    },
-    {
-     "at": "face.palpebra-e",
-     "slots": [
-      "palpebra-e"
-     ],
-     "size": [
-      2,
-      1
-     ]
-    },
-    {
-     "at": "face.bochecha-e",
-     "slots": [
-      "bochecha-e"
-     ],
-     "size": [
-      2,
-      1
-     ]
-    },
-    {
-     "at": "face.olho-e",
-     "cell": [
-      "face.olho-e-x",
-      "face.olho-e-y"
-     ],
-     "slots": [
-      "oculos*-f-e",
-      "oculos*-e-e",
-      "oculos*-l-e",
-      "oculos*-m-e"
-     ],
-     "size": [
-      2,
-      3
-     ]
-    },
-    {
-     "at": "face.olho-e",
-     "cell": [
-      "face.olho-e-x",
-      "face.olho-e-y"
-     ],
-     "slots": [
-      "oculos*-h-e"
-     ],
-     "size": [
-      2,
-      3
-     ],
-     "aside": 0.62
-    },
-    {
-     "at": "face.olho-d",
-     "slots": [
-      "olho-d",
-      "olho-brilho-d"
-     ],
-     "size": [
-      2,
-      3
-     ]
-    },
-    {
-     "at": "face.palpebra-d",
-     "slots": [
-      "palpebra-d"
-     ],
-     "size": [
-      2,
-      1
-     ]
-    },
-    {
-     "at": "face.bochecha-d",
-     "slots": [
-      "bochecha-d"
-     ],
-     "size": [
-      2,
-      1
-     ]
-    },
-    {
-     "at": "face.olho-d",
-     "cell": [
-      "face.olho-d-x",
-      "face.olho-d-y"
-     ],
-     "slots": [
-      "oculos*-f-d",
-      "oculos*-e-d",
-      "oculos*-l-d",
-      "oculos*-m-d"
-     ],
-     "size": [
-      2,
-      3
-     ]
-    },
-    {
-     "at": "face.olho-d",
-     "cell": [
-      "face.olho-d-x",
-      "face.olho-d-y"
-     ],
-     "slots": [
-      "oculos*-h-d"
-     ],
-     "size": [
-      2,
-      3
-     ],
-     "aside": 0.62
-    },
-    {
-     "slots": [
-      "lenco*bolinha"
-     ]
-    }
-   ]
-  }
+  "snap": [
+   {
+    "about": "face.olhos",
+    "mid": "face.mid",
+    "edge": 0.3,
+    "marks": [
+     {
+      "at": "face.olho-e",
+      "slots": [
+       "olho-e",
+       "olho-brilho-e"
+      ],
+      "size": [
+       2,
+       3
+      ]
+     },
+     {
+      "at": "face.palpebra-e",
+      "slots": [
+       "palpebra-e"
+      ],
+      "size": [
+       2,
+       1
+      ]
+     },
+     {
+      "at": "face.bochecha-e",
+      "slots": [
+       "bochecha-e"
+      ],
+      "size": [
+       2,
+       1
+      ]
+     },
+     {
+      "at": "face.olho-e",
+      "cell": [
+       "face.olho-e-x",
+       "face.olho-e-y"
+      ],
+      "slots": [
+       "oculos*-f-e",
+       "oculos*-e-e",
+       "oculos*-l-e",
+       "oculos*-m-e"
+      ],
+      "size": [
+       2,
+       3
+      ]
+     },
+     {
+      "at": "face.olho-e",
+      "cell": [
+       "face.olho-e-x",
+       "face.olho-e-y"
+      ],
+      "slots": [
+       "oculos*-h-e"
+      ],
+      "size": [
+       2,
+       3
+      ],
+      "aside": 0.62
+     },
+     {
+      "at": "face.olho-d",
+      "slots": [
+       "olho-d",
+       "olho-brilho-d"
+      ],
+      "size": [
+       2,
+       3
+      ]
+     },
+     {
+      "at": "face.palpebra-d",
+      "slots": [
+       "palpebra-d"
+      ],
+      "size": [
+       2,
+       1
+      ]
+     },
+     {
+      "at": "face.bochecha-d",
+      "slots": [
+       "bochecha-d"
+      ],
+      "size": [
+       2,
+       1
+      ]
+     },
+     {
+      "at": "face.olho-d",
+      "cell": [
+       "face.olho-d-x",
+       "face.olho-d-y"
+      ],
+      "slots": [
+       "oculos*-f-d",
+       "oculos*-e-d",
+       "oculos*-l-d",
+       "oculos*-m-d"
+      ],
+      "size": [
+       2,
+       3
+      ]
+     },
+     {
+      "at": "face.olho-d",
+      "cell": [
+       "face.olho-d-x",
+       "face.olho-d-y"
+      ],
+      "slots": [
+       "oculos*-h-d"
+      ],
+      "size": [
+       2,
+       3
+      ],
+      "aside": 0.62
+     },
+     {
+      "slots": [
+       "lenco*bolinha"
+      ]
+     }
+    ]
+   },
+   {
+    "about": "costura.peito",
+    "mid": "costura.eixo",
+    "marks": [
+     {
+      "at": "costura.camisa-gola-d",
+      "cell": [
+       "costura.camisa-gola-d-x",
+       "costura.camisa-gola-d-y"
+      ],
+      "mid": "costura.camisa-gola-d-m",
+      "slots": [
+       "camisa-gola-d-d",
+       "camisa-gola-d-l"
+      ],
+      "size": [
+       4,
+       5
+      ],
+      "aside": 0.75
+     },
+     {
+      "at": "costura.camisa-gola-e",
+      "cell": [
+       "costura.camisa-gola-e-x",
+       "costura.camisa-gola-e-y"
+      ],
+      "mid": "costura.camisa-gola-e-m",
+      "slots": [
+       "camisa-gola-e-d",
+       "camisa-gola-e-l"
+      ],
+      "size": [
+       4,
+       5
+      ],
+      "aside": 0.75
+     },
+     {
+      "at": "costura.camisa-gola-longe-d",
+      "cell": [
+       "costura.camisa-gola-longe-d-x",
+       "costura.camisa-gola-longe-d-y"
+      ],
+      "mid": "costura.camisa-gola-longe-d-m",
+      "slots": [
+       "camisa-gola-longe-d-d",
+       "camisa-gola-longe-d-l"
+      ],
+      "size": [
+       2,
+       3
+      ],
+      "aside": [
+       0.7,
+       0.9
+      ]
+     },
+     {
+      "at": "costura.camisa-gola-longe-e",
+      "cell": [
+       "costura.camisa-gola-longe-e-x",
+       "costura.camisa-gola-longe-e-y"
+      ],
+      "mid": "costura.camisa-gola-longe-e-m",
+      "slots": [
+       "camisa-gola-longe-e-d",
+       "camisa-gola-longe-e-l"
+      ],
+      "size": [
+       2,
+       3
+      ],
+      "aside": [
+       0.7,
+       0.9
+      ]
+     },
+     {
+      "at": "costura.camisa-gola-lado-e",
+      "cell": [
+       "costura.camisa-gola-lado-e-x",
+       "costura.camisa-gola-lado-e-y"
+      ],
+      "mid": "costura.camisa-gola-lado-e-m",
+      "slots": [
+       "camisa-gola-lado-e-d",
+       "camisa-gola-lado-e-l"
+      ],
+      "size": [
+       5,
+       3
+      ],
+      "aside": 0.4
+     },
+     {
+      "at": "costura.camisa-gola-lado-d",
+      "cell": [
+       "costura.camisa-gola-lado-d-x",
+       "costura.camisa-gola-lado-d-y"
+      ],
+      "mid": "costura.camisa-gola-lado-d-m",
+      "slots": [
+       "camisa-gola-lado-d-d",
+       "camisa-gola-lado-d-l"
+      ],
+      "size": [
+       5,
+       3
+      ],
+      "aside": 0.4
+     },
+     {
+      "at": "costura.camisa-costas-gola",
+      "cell": [
+       "costura.camisa-costas-gola-x",
+       "costura.camisa-costas-gola-y"
+      ],
+      "mid": "costura.camisa-costas-gola-m",
+      "slots": [
+       "camisa-costas-gola-d",
+       "camisa-costas-gola-l"
+      ],
+      "size": [
+       8,
+       2
+      ]
+     },
+     {
+      "at": "costura.camisa-costas-pala",
+      "cell": [
+       "costura.camisa-costas-pala-x",
+       "costura.camisa-costas-pala-y"
+      ],
+      "mid": "costura.camisa-costas-pala-m",
+      "slots": [
+       "camisa-costas-pala-d"
+      ],
+      "size": [
+       10,
+       4
+      ],
+      "aside": 0.5
+     },
+     {
+      "at": "costura.camisa-costas-prega-d",
+      "cell": [
+       "costura.camisa-costas-prega-d-x",
+       "costura.camisa-costas-prega-d-y"
+      ],
+      "mid": "costura.camisa-costas-prega-d-m",
+      "slots": [
+       "camisa-costas-prega-d-d"
+      ],
+      "size": [
+       3,
+       3
+      ],
+      "aside": [
+       0.4,
+       0.75
+      ]
+     },
+     {
+      "at": "costura.camisa-costas-prega-e",
+      "cell": [
+       "costura.camisa-costas-prega-e-x",
+       "costura.camisa-costas-prega-e-y"
+      ],
+      "mid": "costura.camisa-costas-prega-e-m",
+      "slots": [
+       "camisa-costas-prega-e-d"
+      ],
+      "size": [
+       3,
+       3
+      ],
+      "aside": [
+       0.4,
+       0.75
+      ]
+     },
+     {
+      "at": "costura.calca-bolso-d",
+      "cell": [
+       "costura.calca-bolso-d-x",
+       "costura.calca-bolso-d-y"
+      ],
+      "mid": "costura.calca-bolso-d-m",
+      "slots": [
+       "calca-bolso-d-d"
+      ],
+      "size": [
+       3,
+       2
+      ],
+      "aside": [
+       0.4,
+       0.75
+      ]
+     },
+     {
+      "at": "costura.calca-bolso-e",
+      "cell": [
+       "costura.calca-bolso-e-x",
+       "costura.calca-bolso-e-y"
+      ],
+      "mid": "costura.calca-bolso-e-m",
+      "slots": [
+       "calca-bolso-e-d"
+      ],
+      "size": [
+       3,
+       2
+      ],
+      "aside": [
+       0.4,
+       0.75
+      ]
+     },
+     {
+      "at": "costura.calca-costas-bolso-d",
+      "cell": [
+       "costura.calca-costas-bolso-d-x",
+       "costura.calca-costas-bolso-d-y"
+      ],
+      "mid": "costura.calca-costas-bolso-d-m",
+      "slots": [
+       "calca-costas-bolso-d-d",
+       "calca-costas-bolso-d-l"
+      ],
+      "size": [
+       3,
+       2
+      ],
+      "aside": [
+       0.4,
+       0.75
+      ]
+     },
+     {
+      "at": "costura.calca-costas-bolso-e",
+      "cell": [
+       "costura.calca-costas-bolso-e-x",
+       "costura.calca-costas-bolso-e-y"
+      ],
+      "mid": "costura.calca-costas-bolso-e-m",
+      "slots": [
+       "calca-costas-bolso-e-d",
+       "calca-costas-bolso-e-l"
+      ],
+      "size": [
+       3,
+       2
+      ],
+      "aside": [
+       0.4,
+       0.75
+      ]
+     },
+     {
+      "at": "costura.blusa-decote",
+      "cell": [
+       "costura.blusa-decote-x",
+       "costura.blusa-decote-y"
+      ],
+      "mid": "costura.blusa-decote-m",
+      "slots": [
+       "blusa-decote-l"
+      ],
+      "size": [
+       8,
+       2
+      ],
+      "aside": 0.4
+     },
+     {
+      "at": "costura.blusa-decote-tres",
+      "cell": [
+       "costura.blusa-decote-tres-x",
+       "costura.blusa-decote-tres-y"
+      ],
+      "mid": "costura.blusa-decote-tres-m",
+      "slots": [
+       "blusa-decote-tres-l"
+      ],
+      "size": [
+       5,
+       2
+      ],
+      "aside": [
+       0.4,
+       0.8
+      ]
+     }
+    ]
+   },
+   {
+    "about": "costura.peito",
+    "mid": "costura.eixo",
+    "edge": 0.38,
+    "marks": [
+     {
+      "at": "costura.camisa-botao0",
+      "cell": [
+       "costura.camisa-botao0-x",
+       "costura.camisa-botao0-y"
+      ],
+      "mid": "costura.camisa-botao0-m",
+      "slots": [
+       "camisa-botao0-b",
+       "camisa-botao0-d",
+       "camisa-botao0-s"
+      ],
+      "size": [
+       2,
+       4
+      ],
+      "aside": 0.75
+     },
+     {
+      "at": "costura.camisa-botao1",
+      "cell": [
+       "costura.camisa-botao1-x",
+       "costura.camisa-botao1-y"
+      ],
+      "mid": "costura.camisa-botao1-m",
+      "slots": [
+       "camisa-botao1-b",
+       "camisa-botao1-d",
+       "camisa-botao1-s"
+      ],
+      "size": [
+       2,
+       4
+      ],
+      "aside": 0.75,
+      "from": "costura.camisa-botao0"
+     },
+     {
+      "at": "costura.camisa-botao2",
+      "cell": [
+       "costura.camisa-botao2-x",
+       "costura.camisa-botao2-y"
+      ],
+      "mid": "costura.camisa-botao2-m",
+      "slots": [
+       "camisa-botao2-b",
+       "camisa-botao2-d",
+       "camisa-botao2-s"
+      ],
+      "size": [
+       2,
+       4
+      ],
+      "aside": 0.75,
+      "from": "costura.camisa-botao0"
+     },
+     {
+      "at": "costura.camisa-botao3",
+      "cell": [
+       "costura.camisa-botao3-x",
+       "costura.camisa-botao3-y"
+      ],
+      "mid": "costura.camisa-botao3-m",
+      "slots": [
+       "camisa-botao3-b",
+       "camisa-botao3-d",
+       "camisa-botao3-s"
+      ],
+      "size": [
+       2,
+       4
+      ],
+      "aside": 0.75,
+      "from": "costura.camisa-botao0"
+     },
+     {
+      "at": "costura.camisa-prega-d",
+      "cell": [
+       "costura.camisa-prega-d-x",
+       "costura.camisa-prega-d-y"
+      ],
+      "mid": "costura.camisa-prega-d-m",
+      "slots": [
+       "camisa-prega-d-d"
+      ],
+      "size": [
+       3,
+       3
+      ],
+      "aside": [
+       0.4,
+       0.75
+      ]
+     },
+     {
+      "at": "costura.camisa-prega-e",
+      "cell": [
+       "costura.camisa-prega-e-x",
+       "costura.camisa-prega-e-y"
+      ],
+      "mid": "costura.camisa-prega-e-m",
+      "slots": [
+       "camisa-prega-e-d"
+      ],
+      "size": [
+       3,
+       3
+      ],
+      "aside": [
+       0.4,
+       0.75
+      ]
+     },
+     {
+      "at": "costura.blusa-prega-d",
+      "cell": [
+       "costura.blusa-prega-d-x",
+       "costura.blusa-prega-d-y"
+      ],
+      "mid": "costura.blusa-prega-d-m",
+      "slots": [
+       "blusa-prega-d-d"
+      ],
+      "size": [
+       3,
+       3
+      ],
+      "aside": [
+       0.4,
+       0.75
+      ]
+     },
+     {
+      "at": "costura.blusa-prega-e",
+      "cell": [
+       "costura.blusa-prega-e-x",
+       "costura.blusa-prega-e-y"
+      ],
+      "mid": "costura.blusa-prega-e-m",
+      "slots": [
+       "blusa-prega-e-d"
+      ],
+      "size": [
+       3,
+       3
+      ],
+      "aside": [
+       0.4,
+       0.75
+      ]
+     }
+    ]
+   }
+  ]
  },
  "directions": 8,
  "cycles": {
