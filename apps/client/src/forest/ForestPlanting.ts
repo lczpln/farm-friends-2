@@ -26,15 +26,13 @@ import { TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
 import { ACTION, ACTION_ICONS } from '../constants/interaction'
 import {
   FOREST_PLACES_SEEN,
-  FOREST_ROOM_HINT_WIDTH,
   FOREST_SEED_SEEN_MS,
   FOREST_TEXT,
   TREE_ROOM_REFUSED_MARK,
-  WILD_TEXT,
 } from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import { isSpent } from '../farm/heldSpent'
-import { TreeRoomHint } from '../farm/TreeRoomHint'
+import { TreeSeedRefusal } from '../farm/TreeSeedRefusal'
 import { WaterOutlines } from '../farm/WaterOutlines'
 import type { WorkEffects } from '../farm/WorkEffects'
 import { SoilPainter } from '../interaction/SoilPainter'
@@ -80,7 +78,7 @@ export class ForestPlanting {
   private readonly queue: WorkQueue
   private readonly chip: ToolChip
   private readonly outlines: WaterOutlines
-  private readonly room: TreeRoomHint
+  private readonly refusal: TreeSeedRefusal
   /** Seeds sent to the server and not answered yet: the Bolsa still counts them. */
   private readonly unanswered = new Set<number>()
   private seedsShown = 0
@@ -96,7 +94,7 @@ export class ForestPlanting {
     )
     this.chip = new ToolChip(scene, () => this.putAway())
     this.outlines = new WaterOutlines(scene, FOREST_PLACE_OUTLINE)
-    this.room = new TreeRoomHint(scene, DEPTH.forestPlaces, FOREST_ROOM_HINT_WIDTH)
+    this.refusal = new TreeSeedRefusal(scene, parts.toast, parts.audio, DEPTH.forestMarks)
     onRoomMessage(room, FARM_MSG.doc, () => this.unanswered.clear())
     onRoomMessage<ForestResult>(room, FOREST_MSG.result, ({ seq, refusal }) => {
       if (this.unanswered.delete(seq) && refusal) parts.refused(refusal)
@@ -225,8 +223,7 @@ export class ForestPlanting {
 
   /** Marks a place for a seed, by the rules the server checks again when the seed lands. */
   private mark(cell: Cell, fromDrag = false): boolean {
-    const { audio, toast, store, feedback } = this.parts
-    const icon = ACTION_ICONS[ACTION.plantTree]
+    const { store, feedback } = this.parts
     if (this.queue.pending.some((job) => isSame(job, cell))) return false
     const noRoom = this.parts.refusalOf(
       cell,
@@ -236,10 +233,7 @@ export class ForestPlanting {
       // A drag crosses mostly ground with no place for a seed.
       if (fromDrag) return false
       this.queue.refuse(cell, TREE_ROOM_REFUSED_MARK)
-      audio.play(SOUND.denied)
-      const isCrowded = noRoom === FARM_REFUSAL.noRoomForTree
-      if (isCrowded) this.room.show(cell)
-      toast.show(isCrowded ? WILD_TEXT.treeNeedsRoom : WILD_TEXT.treeClosesWay, icon)
+      this.refusal.show(noRoom, cell)
       return false
     }
     const seeds = 1 + this.queue.pending.length + this.unanswered.size
@@ -253,6 +247,7 @@ export class ForestPlanting {
       feedback.emit('noEnergy', {})
       return false
     }
+    this.refusal.clear()
     return this.queue.add({ u: cell.u, v: cell.v, action: ACTION.plantTree, seedId: TREE_SEED.id, fromDrag })
   }
 

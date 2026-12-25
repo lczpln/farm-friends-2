@@ -45,7 +45,7 @@ import { squashFeel } from '../ui/kit/feel'
 import type { Toast } from '../ui/kit/Toast'
 import type { GroundShadows } from '../world/GroundShadows'
 import type { FarmSession } from './FarmSession'
-import { TREE_ROOM_HINT } from '../constants/wilds'
+import { DASHED_EDGE } from '../constants/wilds'
 import { drawTileRange } from './drawTileRange'
 import { GardenFence } from './GardenFence'
 import type { ScreenSpace } from './ScreenSpace'
@@ -171,7 +171,7 @@ export class GardenGate {
     if (level <= 0) return
     const { scene, origin, source } = this.parts
     const lines = scene.add.graphics().setDepth(DEPTH.groundMarkers)
-    lines.fillStyle(0x4dcaff, 0.23).lineStyle(TREE_ROOM_HINT.width, 0xa5efff, 1)
+    lines.fillStyle(0x4dcaff, 0.23).lineStyle(DASHED_EDGE.width, 0xa5efff, 1)
     drawTileRange(lines, bicaBounds(origin, source.size(), level), true)
     if (group) group.add(lines.setPosition(-group.x, -group.y))
     else this.waterRange = lines

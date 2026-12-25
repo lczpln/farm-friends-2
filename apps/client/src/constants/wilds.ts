@@ -340,9 +340,6 @@ export const WILD_TEXT = {
  * With a seed in hand on the Morro, a free place counts as seen only inside this share of the view, clear of the HUD at
  * the top and the seed's chip at the bottom; with none there the view glides to the nearest.
  */
-/** On the Morro the refusal's dashes cross the crowns, so they are thicker than on the farm's grass. */
-export const FOREST_ROOM_HINT_WIDTH = atDensity(1.5)
-
 /** The crowns over a seed just thrown on the Morro turn see-through for this long, so its mound is seen going in. */
 export const FOREST_SEED_SEEN_MS = 2500
 
@@ -361,14 +358,15 @@ export const FOREST_TEXT = {
 /** A cell refused for a tree seed (#150): its mark shakes reddish for 300 ms. */
 export const TREE_ROOM_REFUSED_MARK = { px: atDensity(1), swings: 3, ms: 300, tint: 0xc0503a } as const
 
-/** The dashed diamond a refused tree seed draws round its cell: the clear ground it needs (#150, critic r1). */
-export const TREE_ROOM_HINT = {
-  width: atDensity(1),
+/** The red cell and dashed cross of a refused tree seed: thick enough for the farm's grass and the Morro's crowns. */
+export const TREE_SEED_REFUSED = {
+  width: atDensity(1.5),
   colour: TREE_ROOM_REFUSED_MARK.tint,
-  dash: atDensity(3),
-  holdMs: 450,
-  fadeMs: 250,
+  fillAlpha: 0.45,
 } as const
+
+/** A dashed edge on the ground: tree clearance and the bica's watered strip. */
+export const DASHED_EDGE = { width: atDensity(1), dash: atDensity(3) } as const
 
 /**
  * A rock or weeds growing by themselves while the farm is on screen (#147, #209; the atelier recipe `aparecer` as the

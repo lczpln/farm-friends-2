@@ -1,6 +1,6 @@
 import { tileToWorld, vec2, type GardenBounds, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
-import { TREE_ROOM_HINT } from '../constants/wilds'
+import { DASHED_EDGE } from '../constants/wilds'
 
 /** Same dashed edge for tree clearance and the bica's watered strip. */
 export function drawTileRange(g: Phaser.GameObjects.Graphics, { u0, v0, u1, v1 }: GardenBounds, fill = false) {
@@ -19,13 +19,13 @@ export function drawTileShape(g: Phaser.GameObjects.Graphics, tiles: readonly Ve
   for (let i = 0; i < corners.length; i++) dashed(g, corners[i]!, corners[(i + 1) % corners.length]!)
 }
 
-/** A dashed line from `a` to `b` (world px), dashes and gaps of TREE_ROOM_HINT.dash. */
+/** A dashed line from `a` to `b` (world px), dashes and gaps of DASHED_EDGE.dash. */
 function dashed(g: Phaser.GameObjects.Graphics, a: Vec2, b: Vec2): void {
   const length = Math.hypot(b.x - a.x, b.y - a.y)
-  const step = TREE_ROOM_HINT.dash * 2
+  const step = DASHED_EDGE.dash * 2
   for (let at = 0; at < length; at += step) {
     const from = at / length
-    const to = Math.min(length, at + TREE_ROOM_HINT.dash) / length
+    const to = Math.min(length, at + DASHED_EDGE.dash) / length
     g.lineBetween(a.x + (b.x - a.x) * from, a.y + (b.y - a.y) * from, a.x + (b.x - a.x) * to, a.y + (b.y - a.y) * to)
   }
 }

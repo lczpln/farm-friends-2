@@ -89,7 +89,7 @@ import { theftCounts } from '../ui/theft/theftCounts'
 import { FarmInput } from '../farm/FarmInput'
 import { FarmTouch } from '../farm/FarmTouch'
 import { DEPTH } from '../constants/depth'
-import { TreeRoomHint } from '../farm/TreeRoomHint'
+import { TreeSeedRefusal } from '../farm/TreeSeedRefusal'
 import { FarmWorkFlow } from '../farm/FarmWorkFlow'
 import { ScreenSpace } from '../farm/ScreenSpace'
 import { RECONNECT_AFTER_MS } from '../constants/net'
@@ -1196,7 +1196,7 @@ export class FarmScene extends Phaser.Scene {
       space: this.space,
       costTag: this.ui.costTag,
       pulseGardenSign: () => this.gardenGate?.pulse(),
-      treeRoom: new TreeRoomHint(this),
+      treeRefusal: new TreeSeedRefusal(this, this.ui.toast, this.ui.audio),
       areas: TOOL_AREAS,
     })
     this.areaControl = this.plots
