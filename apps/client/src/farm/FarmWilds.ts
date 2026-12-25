@@ -1,6 +1,8 @@
 import {
   blockFarmGround,
   parseRepairsView,
+  parseRockMarks,
+  rockMarkAge,
   repairsView,
   hasWeatherStationSite,
   cellsOfPiece,
@@ -23,6 +25,7 @@ import {
   type GameMap,
   type GroundPolygon,
   type MapPiece,
+  type RockMark,
   type Vec2,
   type WildPlace,
   type WildSpot,
@@ -34,7 +37,7 @@ import type { GroundShadows } from '../world/GroundShadows'
 import { depthOfPiece } from '../world/depth'
 import { addPieceImage, shadowStampOf } from '../world/PieceLayer'
 import type { FarmSession } from './FarmSession'
-import { isRockSpot, RockMarks } from './RockMarks'
+import { isRockSpot, RockMarks, rubbleStrength } from './RockMarks'
 
 /** A room view carries no planting time, so any time reads it the same. */
 const VIEW_NEEDS_NO_TIME = 0
@@ -61,6 +64,7 @@ interface WildView {
  */
 export interface WildStagesView {
   repairs?: string
+  rockMarks?: string
   wilds?: {
     get(key: string): WildView | undefined
     forEach(each: (view: WildView, key: string) => void): void
@@ -75,6 +79,8 @@ export interface WildSource {
   placeOf: PlaceOf
   /** The things standing that grew by themselves (#147): no map piece, their stage is their frame. */
   grown: () => readonly WildSpot[]
+  /** Where rocks broke in the last day. */
+  rockMarks: () => readonly RockMark[]
 }
 
 /** What else on the farm follows the wild things that come and go (#147). */
@@ -113,7 +119,6 @@ export class FarmWilds {
   private readonly images = new Map<number, Phaser.GameObjects.Image>()
   private readonly shown = new Map<number, string | null>()
   private readonly shownHits = new Map<number, number>()
-  private readonly shownTilled = new Map<number, boolean>()
   private readonly shownAt = new Map<number, string>()
   private readonly rockMarks: RockMarks
   /** Things that grew by themselves on screen, by doc key, with the frame each shows. */
@@ -154,12 +159,22 @@ export class FarmWilds {
       hitsOf: (spot) => wildNow(store.doc, ground, spot, store.now()).hits,
       placeOf: (spot) => placeOfWild(store.doc, spot.id),
       grown: () => grownSpots(store.doc, store.now()),
+      rockMarks: () => store.doc.rockMarks,
     }
   }
 
   /** As a visitor: what the room shows. */
   static fromRoom(view: WildStagesView): WildSource {
+    let marksJson: string | undefined
+    let marks: readonly RockMark[] = []
     return {
+      rockMarks: () => {
+        if (view.rockMarks !== marksJson) {
+          marksJson = view.rockMarks
+          marks = parseRockMarks(marksJson)
+        }
+        return marks
+      },
       stationSite: () => hasWeatherStationSite(parseRepairsView(view.repairs)),
       stageOf: (spot) => {
         const stage = view.wilds?.get(String(spot.id))?.stage
@@ -214,15 +229,13 @@ export class FarmWilds {
       const stage = this.source.stageOf(spot)
       const previous = this.shown.get(spot.id)
       const hits = this.source.hitsOf?.(spot) ?? 0
-      const tilled = this.session.ground.terrainOf(spot.u, spot.v) === GROUND_TERRAIN.tilled
       const placeKey = at ? `${at.u},${at.v}` : ''
       const moved = this.shownAt.get(spot.id) !== placeKey && (at !== null || this.shownAt.has(spot.id))
       if (
         !moved &&
         this.shown.has(spot.id) &&
         this.shown.get(spot.id) === stage &&
-        this.shownHits.get(spot.id) === hits &&
-        this.shownTilled.get(spot.id) === tilled
+        this.shownHits.get(spot.id) === hits
       ) {
         continue
       }
@@ -234,9 +247,8 @@ export class FarmWilds {
         this.shown.delete(spot.id)
       }
       this.shownHits.set(spot.id, hits)
-      this.shownTilled.set(spot.id, tilled)
       const image = this.images.get(spot.id)
-      if (image && isRockSpot(spot)) this.rockMarks.update(spot, stage, hits, image, tilled)
+      if (image && isRockSpot(spot)) this.rockMarks.updateCrack(spot, stage, hits, image)
       if (this.shown.has(spot.id) && this.shown.get(spot.id) === stage) continue
       // Clear ground on either side of the change moves a footprint.
       if (stage === null || this.shown.get(spot.id) === null) cleared = true
@@ -253,7 +265,22 @@ export class FarmWilds {
     }
     if (cleared) this.reblock()
     if (trunks) this.hideDressingUnderTrunks()
+    this.syncRubble()
     this.synced = true
+  }
+
+  /** The gravel where rocks broke fades back to grass with time; on tilled soil it never hides the soil or its water. */
+  private syncRubble(): void {
+    const kept = new Set<number>()
+    const now = this.session.store.now()
+    for (const mark of this.source.rockMarks()) {
+      const strength = rubbleStrength(rockMarkAge(mark, now))
+      const terrain = this.session.ground.terrainOf(Math.floor(mark.u), Math.floor(mark.v))
+      if (strength <= 0 || terrain === GROUND_TERRAIN.tilled) continue
+      kept.add(mark.id)
+      this.rockMarks.showRubble(mark.id, vec2(mark.u, mark.v), strength)
+    }
+    this.rockMarks.keepRubble(kept)
   }
 
   /** The tufts and flowers under a storm's trunk hide while it lies there, and show again once it is chopped (#305). */
@@ -348,7 +375,7 @@ export class FarmWilds {
     const hits = this.source.hitsOf?.(spot) ?? 0
     if (this.shownHits.get(spot.id) === hits) return
     this.shownHits.set(spot.id, hits)
-    this.rockMarks.update(spot, spot.frame, hits, image)
+    this.rockMarks.updateCrack(spot, spot.frame, hits, image)
   }
 
   private dropGrown(id: number): void {
@@ -358,7 +385,7 @@ export class FarmWilds {
     this.images.delete(id)
     this.shownHits.delete(id)
     this.shadows.replace(id, null)
-    if (spot && isRockSpot(spot)) this.rockMarks.clear(id)
+    if (spot && isRockSpot(spot)) this.rockMarks.clearCrack(id)
     if (!image) return
     this.hooks.removed?.(id, image)
     image.destroy()

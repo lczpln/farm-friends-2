@@ -274,6 +274,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.collision = new CollisionGrid(this.world.map.widthTiles, this.world.map.heightTiles)
     this.map = withLayout(this.world.map, doc.layout, this.collision)
     this.state.layout = JSON.stringify(doc.layout)
+    this.state.rockMarks = JSON.stringify(doc.rockMarks)
     this.refreshCollision()
     this.refreshPlots()
 
@@ -1315,6 +1316,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   /** A blow landed: what stands there now, and the ground it frees once cleared away. */
   private refreshWild(pieceId: number): void {
     this.setWild(pieceId, this.deps.now())
+    this.state.rockMarks = JSON.stringify(this.farm.doc.rockMarks)
     this.refreshCollision()
   }
 
