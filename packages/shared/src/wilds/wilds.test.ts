@@ -18,6 +18,7 @@ import { isSellableItem, itemInfo } from '../items/catalogue'
 import { TREE_SEED } from '../items/treeSeed'
 import { TREE_STUMP_REGROW_MS, TREE_STUMP_SAPLING_AT_MS, TWIGS_REGROW_MS, WILD_FRAME } from './wildSheets'
 import { placedSpot, wildIdsTimeChanges, wildNow, wildSpotsInCell, wildSpotsOf } from './wildSpots'
+import { addRockMark, rockMarkAge } from './rockMarks'
 import { cutWild, type CutResult } from './wilds'
 
 const T0 = Date.UTC(2026, 11, 10, 12)
@@ -353,6 +354,7 @@ describe('breaking rocks with the picareta', () => {
     expect(ctx.doc.energy.current).toBe(96)
     const spot = wilds.get(ROCK)!
     expect(ctx.doc.wilds[ROCK]?.regrowAt).toBeNull()
+    expect(ctx.doc.rockMarks).toEqual([{ id: ROCK, u: 8.5, v: 2.5, brokenAt: ctx.now }])
     expect(wildNow(ctx.doc, ctx.ground, spot, T0 + 365 * DAY_MS).stage).toBeNull()
   })
 
@@ -368,5 +370,24 @@ describe('breaking rocks with the picareta', () => {
     ctx.doc.tools.tiers.picareta = 1
     for (let i = 0; i < 3; i++) expect(result(cutWild(ctx, BIG_ROCK)).felled).toBe(false)
     expect(result(cutWild(ctx, BIG_ROCK)).drops).toEqual([{ itemId: MATERIAL_ID.pedra, qty: 6 }])
+  })
+})
+
+describe('the mark of a broken rock', () => {
+  it('lasts a day, and the next rock broken takes the old marks out of the doc', () => {
+    const { doc } = farm()
+    addRockMark(doc, wilds.get(ROCK)!, T0)
+    expect(rockMarkAge(doc.rockMarks[0]!, T0 + DAY_MS / 2)).toBe(0.5)
+    expect(rockMarkAge(doc.rockMarks[0]!, T0 + DAY_MS)).toBe(1)
+    addRockMark(doc, wilds.get(BIG_ROCK)!, T0 + DAY_MS - 1)
+    expect(doc.rockMarks.map((mark) => mark.id)).toEqual([ROCK, BIG_ROCK])
+    addRockMark(doc, wilds.get(BIG_ROCK)!, T0 + DAY_MS)
+    expect(doc.rockMarks.map((mark) => mark.id)).toEqual([BIG_ROCK, BIG_ROCK])
+  })
+
+  it('is left by rocks only, never by weeds', () => {
+    const ctx = farm()
+    result(cutWild(ctx, WEEDS))
+    expect(ctx.doc.rockMarks).toEqual([])
   })
 })

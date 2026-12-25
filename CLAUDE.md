@@ -122,7 +122,8 @@ it was drawn by the same artist as that house.
   (`wilds/wildGrowth.ts`: every Brasília hour the farm's `tick` draws a Poisson count with the server's dice, hours away
   at once; free grass = `FreeGrass` over `growthGround`). A grown thing has no map piece: its `wilds` key is
   `GROWN_WILD_FIRST_ID`+ (`doc.wildGrowth.nextId`, PlayerDoc v6), stage = frame, footprint from a map piece of that frame
-  (`grownPiece`); read any wild thing through `wildSpotOf`. The tick carries the farmers' feet; the client pops new ones
+  (`grownPiece`); read any wild thing through `wildSpotOf`. A broken rock, the map's or a grown one, leaves gravel for a day
+  (Lucas 2026-12-25; `PlayerDoc.rockMarks`, v38, `wilds/rockMarks.ts`; visitors get it as the room state's `rockMarks`): a picture only, the cell is free grass at once. The tick carries the farmers' feet; the client pops new ones
   (`WILD_APPEAR_FEEL`).
 - Biome pace (#361, shared `constants/biomePace.ts` `BIOME_PACE`, read by `doc.farm.biome`): how fast wild things come back is the
   only thing that differs by biome: Serra gets more rocks, Campo more weeds, a stump left on a Mata farm is a tree again sooner;

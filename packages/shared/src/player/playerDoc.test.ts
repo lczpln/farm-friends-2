@@ -349,6 +349,12 @@ describe('upgradePlayerDoc', () => {
     })
   })
 
+  it('upgrades a version 37 doc: rocks broken before leave no mark', () => {
+    const v37: Record<string, unknown> = { ...playedDoc(), v: 37 }
+    delete v37.rockMarks
+    expect(upgradePlayerDoc(v37).rockMarks).toEqual([])
+  })
+
   it('upgrades a version 36 doc: the Baú as it was, no step paid (#409)', () => {
     const doc = playedDoc()
     const v36: Record<string, unknown> = { ...doc, v: 36 }

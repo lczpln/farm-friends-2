@@ -284,7 +284,8 @@ export const ROCK_BREAK_FEEL = {
 /**
  * What a rock shows between blows and after it breaks (critic 2026-12-11): a crack over its face (icons racha-1, then
  * racha-2 from half the blows), sized to the rock and dropped a little below its middle; once broken, gravel on
- * turned earth (piece cascalho) lies flat where it stood until it comes back.
+ * turned earth (piece cascalho) lies flat where it stood, whole for `rubbleWholeFor` of its day, then fading
+ * evenly until the ground is grass again.
  */
 export const ROCK_MARKS = {
   crackIcons: ['racha-1', 'racha-2'],
@@ -294,6 +295,7 @@ export const ROCK_MARKS = {
   crackDrop: 0.08,
   overRock: 0.01,
   rubbleFrame: 'cascalho',
+  rubbleWholeFor: 0.25,
 } as const
 
 /**

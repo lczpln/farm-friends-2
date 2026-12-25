@@ -1,16 +1,17 @@
-import { vec2, WILD_FRAME, type WildSpot } from '@ff2/shared'
+import { vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { describe, expect, it } from 'vitest'
 import { ROCK_MARKS } from '../constants/wilds'
-import { RockMarks } from './RockMarks'
+import { RockMarks, rubbleStrength } from './RockMarks'
 
 interface FakeImage {
   textureKey: string
   frame?: string
-  visible: boolean
-  depth: number
-  setDepth(depth: number): FakeImage
-  setVisible(visible: boolean): FakeImage
+  alpha: number
+  destroyed: boolean
+  setDepth(): FakeImage
+  setAlpha(alpha: number): FakeImage
+  destroy(): void
 }
 
 function fakeScene() {
@@ -21,15 +22,17 @@ function fakeScene() {
         const image: FakeImage = {
           textureKey,
           frame,
-          visible: true,
-          depth: 0,
-          setDepth(depth: number) {
-            this.depth = depth
+          alpha: 1,
+          destroyed: false,
+          setDepth() {
             return this
           },
-          setVisible(visible: boolean) {
-            this.visible = visible
+          setAlpha(alpha: number) {
+            this.alpha = alpha
             return this
+          },
+          destroy() {
+            this.destroyed = true
           },
         }
         images.push(image)
@@ -40,35 +43,30 @@ function fakeScene() {
   return { scene: scene as unknown as Phaser.Scene, images }
 }
 
-const spot: WildSpot = { id: 1, frame: WILD_FRAME.smallRock, position: vec2(4.5, 4), u: 4, v: 4 }
-const rock = {} as Phaser.GameObjects.Image
-
 describe('RockMarks', () => {
-  it('shows gravel for a broken rock on untilled grass, hides it when tilled, and restores it on grass only if still broken', () => {
+  it('shows one gravel per broken rock, fades it, and takes away those whose time is over', () => {
     const { scene, images } = fakeScene()
     const marks = new RockMarks(scene)
 
-    marks.update(spot, null, 0, rock, false)
-    expect(images).toHaveLength(1)
-    expect(images[0]?.frame).toBe(ROCK_MARKS.rubbleFrame)
-    expect(images[0]?.visible).toBe(true)
+    marks.showRubble(1, vec2(4.5, 4))
+    marks.showRubble(2, vec2(8.5, 4))
+    marks.showRubble(1, vec2(4.5, 4), 0.5)
+    expect(images.map((image) => [image.frame, image.alpha])).toEqual([
+      [ROCK_MARKS.rubbleFrame, 0.5],
+      [ROCK_MARKS.rubbleFrame, 1],
+    ])
 
-    marks.update(spot, null, 0, rock, true)
-    expect(images).toHaveLength(1)
-    expect(images[0]?.visible).toBe(false)
-
-    marks.update(spot, null, 0, rock, false)
-    expect(images[0]?.visible).toBe(true)
-
-    marks.update(spot, WILD_FRAME.smallRock, 0, rock, false)
-    expect(images[0]?.visible).toBe(false)
+    marks.keepRubble(new Set([2]))
+    expect(images.map((image) => image.destroyed)).toEqual([true, false])
   })
 
-  it('does not show gravel when a broken rock is already on a tilled cell', () => {
-    const { scene, images } = fakeScene()
-    const marks = new RockMarks(scene)
-
-    marks.update(spot, null, 0, rock, true)
-    expect(images).toHaveLength(0)
+  it('keeps the gravel whole at first, then only ever fades it, to nothing at the end of its day', () => {
+    expect(rubbleStrength(0)).toBe(1)
+    expect(rubbleStrength(ROCK_MARKS.rubbleWholeFor)).toBe(1)
+    const fading = [0.4, 0.6, 0.8, 0.99].map(rubbleStrength)
+    expect(fading).toEqual([...fading].sort((a, b) => b - a))
+    expect(fading.at(-1)).toBeGreaterThan(0)
+    expect(rubbleStrength(1)).toBe(0)
+    expect(rubbleStrength(3)).toBe(0)
   })
 })

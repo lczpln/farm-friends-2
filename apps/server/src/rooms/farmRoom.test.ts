@@ -44,6 +44,7 @@ import {
   type VoiceSignal,
   type VoiceMutesMessage,
   PROTOCOL_HEADER,
+  parseRockMarks,
   PROTOCOL_VERSION,
   doorCentre,
   doorAt,
@@ -229,6 +230,7 @@ interface RoomState {
   plots: Map<string, PlotView>
   estufaPlots: Map<string, PlotView>
   wilds: Map<string, { stage: string; moved: boolean; u: number; v: number }>
+  rockMarks: string
   gardenCols: number
   gardenRows: number
   job: string
@@ -2309,6 +2311,8 @@ describe('farm room', () => {
         expect((await applied.next()).seq).toBe(2)
         expect(doc.wilds[rock.id]).toBeUndefined()
         await until(() => stateOf(watcher).wilds?.has(String(rock.id)) === false)
+        // The ground still shows where it broke, to visitors too.
+        await until(() => parseRockMarks(stateOf(watcher).rockMarks).some((mark) => mark.id === rock.id))
         await watcher.leave()
         await again.leave()
       } finally {
