@@ -1,6 +1,6 @@
 import { CROPS, type ItemStack } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { bagSeeds, seedBubbleOptions } from './seedBag'
+import { bagSeeds, onlySeed, seedBubbleOptions } from './seedBag'
 
 const seed = (i: number, qty: number, quality: ItemStack['quality'] = 0): ItemStack => ({
   itemId: CROPS[i]!.seedId,
@@ -22,6 +22,14 @@ describe('bagSeeds', () => {
 
   it('counts every kind, past the arc of five', () => {
     expect(bagSeeds(Array.from({ length: 7 }, (_, i) => seed(i, 1)))).toHaveLength(7)
+  })
+})
+
+describe('onlySeed', () => {
+  it('is the seed of a bag with one kind, and nothing with none or a choice to make', () => {
+    expect(onlySeed([seed(0, 7), seed(0, 3)])).toEqual({ seedId: CROPS[0]!.seedId, count: 10 })
+    expect(onlySeed([])).toBeUndefined()
+    expect(onlySeed([seed(0, 7), seed(1, 1)])).toBeUndefined()
   })
 })
 
