@@ -39,10 +39,11 @@ export class ClothesPanel implements CharacterPanel {
     this.showColours()
   }
 
-  /** With nothing worn there (no hat) there is nothing to colour. */
+  /** With nothing worn there (no hat, a dress over the trousers' place) there is nothing to colour. */
   private showColours(): void {
     const items = this.tab.items && this.context.draft.option(this.tab.items)
-    this.colours?.setShown(items?.choices[items.index] !== NO_ITEM_CHOICE)
+    const worn = items ? items.choices[items.index] : this.tab.title
+    this.colours?.setShown(worn !== undefined && worn !== NO_ITEM_CHOICE)
   }
 
   private tabItems(): PickItem[] {

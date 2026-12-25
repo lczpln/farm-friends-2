@@ -75,6 +75,7 @@ describe('CharacterDraft', () => {
     const again = new CharacterDraft(draft.look())
     expect(again.look()).toEqual(draft.look())
     expect(again.options().map((o) => o.index)).toEqual(draft.options().map((o) => o.index))
-    expect(again.options()).toHaveLength(STARTER_WEAR.length + 5)
+    // the body, the skin, the hair cut, the top, the trousers and the hat's colour have rows of their own
+    expect(again.options()).toHaveLength(STARTER_WEAR.length + 6)
   })
 })

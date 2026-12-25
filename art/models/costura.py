@@ -288,3 +288,17 @@ def pleats(skirt, slot, places, top):
     bmesh.ops.delete(cloth, geom=[face for face in cloth.faces if not folded(face)], context="FACES")
     cloth.to_mesh(fold.data)
     cloth.free()
+
+
+def dress(arm):
+    """The edge of the dress's neck."""
+    top = Sewing("vestido", arm, "spine", ["vestido.corpo", "vestido.busto"])
+    top.mark("decote", ["ll....ll", ".llllll."], 0, 1.66)
+    top.mark("decote-tres", ["l...l", ".lll."], 0, 1.68)
+
+
+def puffed_blouse(arm):
+    """The puffed blouse's bow, two full loops and a knot, right under the neck."""
+    top = Sewing("bufante", arm, "spine", ["camisa.tronco", "camisa.busto"])
+    top.mark("laco", ["bb...bb", "bbbkbbb", "bb...bb"], 0, 1.66)
+    top.mark("laco-tres", ["b.k.b", "bbkbb", "b.k.b"], 0, 1.66)
