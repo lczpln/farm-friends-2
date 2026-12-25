@@ -231,9 +231,10 @@ export class VillageNpcFigures {
     for (const villager of this.villagers.values()) feet.push(villager.figure.foot)
   }
 
-  /** Who is drawn and where the room has them (scripted checks). */
+  /** Who is drawn and where the room has them (scripted checks): nobody before their look is on and takes taps. */
   drawn(): { name: string; u: number; v: number }[] {
-    const list = [...this.villagers.keys()].map((id) => {
+    const dressed = [...this.villagers].filter(([, { figure }]) => figure.sprite.input)
+    const list = dressed.map(([id]) => {
       const view = this.views().get(id)!
       return { name: view.name, u: view.x, v: view.y }
     })
