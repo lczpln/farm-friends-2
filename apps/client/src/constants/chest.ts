@@ -17,7 +17,7 @@ export const CHEST = {
     nothingToStore: 'Nada igual no Baú',
     freeSlots: 'Espaços livres',
     slots: (used: number, slots: number) => `${used}/${slots} espaços`,
-    stored: (stacks: number) => (stacks === 1 ? '1 item guardado' : `${stacks} itens guardados`),
+    allStored: 'Tudo guardado',
   },
 } as const
 
