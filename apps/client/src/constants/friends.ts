@@ -93,12 +93,42 @@ export const FRIENDS_SHEET = {
   noticeBelow: atDensity(4),
 } as const
 
+/** The disc on the friends icon that says what a tap does to the friendship: its size and place (icon's lower right). */
+const FRIEND_MARK = {
+  size: atDensity(9),
+  rimWidth: atDensity(0.5),
+  bounce: { scale: 1.2, ms: 160 },
+  offsetX: atDensity(5.5),
+  offsetY: atDensity(4),
+} as const
+
+/** Adicionar over a neighbour's gate: a white plus on a green disc, the trash can's pair (Lucas 2026-12-25). */
+export const BEFRIEND_MARK = {
+  ...FRIEND_MARK,
+  key: 'adicionar-amizade',
+  colours: { fill: 0x5c9a3a, light: 0xa9d873, rim: 0x234a18 },
+  glyph: {
+    rows: [
+      '....xx....',
+      '....xx....',
+      '....xx....',
+      '....xx....',
+      'xxxxxxxxxx',
+      'xxxxxxxxxx',
+      '....xx....',
+      '....xx....',
+      '....xx....',
+      '....xx....',
+    ],
+    colour: 0xffffff,
+  },
+} as const
+
 /** Unfriend on a friend's line: a white trash can on a red disc at the friends icon's lower right (Lucas 2026-12-23). */
 export const UNFRIEND_BADGE = {
   pip: {
+    ...FRIEND_MARK,
     key: 'desfazer-amizade',
-    size: atDensity(9),
-    rimWidth: atDensity(0.5),
     colours: REQUEST_RED,
     glyph: {
       rows: [
@@ -114,9 +144,6 @@ export const UNFRIEND_BADGE = {
       ],
       colour: 0xffffff,
     },
-    bounce: { scale: 1.2, ms: 160 },
-    offsetX: atDensity(5.5),
-    offsetY: atDensity(4),
   },
   /** The touch reaches this far past the icon, to the middle of the gap and to the paper's edge; it is line-high. */
   touch: { left: atDensity(2), right: atDensity(8) },

@@ -104,6 +104,12 @@ export const GATE_TAG = {
   plusStroke: atDensity(1.5),
 } as const
 
+/**
+ * A tap on a plaque opens its gate's bubbles (Lucas 2026-12-25). With the gate's middle nearer the view's edge than this
+ * (screen px), or no room for the bubbles over it, the view glides to the gate first, so what lights up is seen.
+ */
+export const GATE_TAP_SIDE_ROOM_PX = atDensity(24)
+
 /** The sprig on a plaque's corner, by the biome of the farm behind the gate: the biome sign's own ornaments. */
 export const GATE_SPRIG_ICONS: Readonly<Record<Biome, string>> = {
   serra: 'placa-serra-pinheiro',

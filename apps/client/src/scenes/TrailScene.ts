@@ -76,6 +76,7 @@ import { PlayerStore } from '../state/PlayerStore'
 import { isDaytime } from '../ui/hud/hudMath'
 import { BiomeSignWatch } from '../trail/BiomeSignWatch'
 import { GateRaising } from '../trail/GateRaising'
+import { GateOpening } from '../trail/GateOpening'
 import { GateTags } from '../trail/GateTags'
 import { HomePin } from '../trail/HomePin'
 import { GATE_BADGE, TrailGateWatch } from '../trail/TrailGateWatch'
@@ -147,6 +148,7 @@ export class TrailScene extends Phaser.Scene {
   private audio!: GameAudio
   private gateTags!: GateTags
   private gateRaising!: GateRaising
+  private gateOpening!: GateOpening
   /** Farms whose gate stands or is on its way up: the room may tell of one again. */
   private knownFarms = new Set<string>()
   /** Gates raised between the seat and the map being built, told right on joining. */
@@ -436,6 +438,12 @@ export class TrailScene extends Phaser.Scene {
     this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard)
     this.walker.snapCamera()
     const walker = this.walker
+    this.gateOpening = new GateOpening(
+      this,
+      walker,
+      () => this.hud.bottom,
+      (target) => this.openBubbles(target),
+    )
     this.farmerPin = new FarmerPin(
       this,
       this.player.sprite,
@@ -463,6 +471,7 @@ export class TrailScene extends Phaser.Scene {
       this,
       (over) => !this.startsOnUi(over),
       () => {
+        this.gateOpening.cancel()
         this.walker?.stopFollowing()
         this.bubbles.close()
       },
@@ -492,6 +501,7 @@ export class TrailScene extends Phaser.Scene {
           const centre = doorCentre(door)
           return { name: door.name, u: centre.x, v: centre.y }
         }),
+      gatePlaques: () => this.gateTags.shownPlaques,
       biomeSign: () => this.biomeSigns.shown,
       weather: () => this.weather.state(),
     })
@@ -520,6 +530,7 @@ export class TrailScene extends Phaser.Scene {
 
   private step(deltaMs: number): void {
     this.walker!.update(deltaMs)
+    this.gateOpening.update()
     this.culling.update()
     this.remote.update()
     this.voice.update(performance.now(), deltaMs)
@@ -557,6 +568,7 @@ export class TrailScene extends Phaser.Scene {
   /** A tap opens bubbles where it landed, "walk" first; a drag that panned is not a tap. */
   private onTap(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
     if (this.pan.consumedGesture || this.startsOnUi(over)) return
+    this.gateOpening.cancel()
     if (this.bag.isOpen) {
       this.bag.close()
       return
@@ -569,18 +581,25 @@ export class TrailScene extends Phaser.Scene {
       this.bubbles.close()
       return
     }
+    const named = this.gateTags.doorAt(worldX, worldY)
+    if (named) {
+      this.gateOpening.open(named, this.interactions.gateTarget(named))
+      return
+    }
     const tile = worldToTile(worldX, worldY, vec2())
     // Outside the threshold, the last row is empty space beyond the bank.
     if (tile.y >= this.map.heightTiles - 1 && !doorAt(this.map, tile)) return
     const target = this.interactions.at(tile, over)
-    if (!target) return
-    this.showActions(target)
-    this.audio.play(SOUND.bubbles)
+    if (target) this.openBubbles(target)
   }
 
   private openNearest(): void {
+    this.gateOpening.cancel()
     const target = this.interactions.nearest(this.player.position)
-    if (!target) return
+    if (target) this.openBubbles(target)
+  }
+
+  private openBubbles(target: Interactable): void {
     this.showActions(target)
     this.audio.play(SOUND.bubbles)
   }
