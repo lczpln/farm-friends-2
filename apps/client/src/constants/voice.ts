@@ -79,10 +79,9 @@ export const MIC_BUTTON = {
   waitingAlpha: 0.6,
 } as const
 
-/** The mic's place on a name chip: kept free on every chip while voice is on, so a name never jumps. */
+/** The crossed microphone on a muted player's name, and the touch of a name. */
 export const CHIP_MIC = {
   width: 18,
-  gap: atDensity(2),
   /** A name is a small target: its touch reaches this far past the chip. */
   touchPad: atDensity(4),
   /** A press that moved this far is a drag of the map, not a tap on the name. */

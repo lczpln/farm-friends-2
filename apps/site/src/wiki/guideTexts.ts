@@ -228,6 +228,7 @@ export const FRIENDS = {
   most: (most: number): string =>
     `Cabem até ${most} amigos na lista. Para abrir uma vaga, toque no X na linha de um amigo e confirme.`,
   neighbour: 'Você também pode conhecer gente nova na Trilha e pedir amizade na porteira dos vizinhos.',
+  names: 'Com muita gente junta, alguns nomes somem para não cobrir ninguém. Toque na pessoa para ver o nome dela.',
   gifts: (perDay: number): string =>
     `Mande presentes pela lista de amigos: até ${perDay} itens por dia, somando todos eles. O presente espera no correio até a pessoa abrir.`,
   visitTitle: 'Visitar um amigo',
@@ -241,7 +242,7 @@ export const FRIENDS = {
     on: 'Você já ouve quem está por perto. Para falar também, toque no microfone, em cima da Bolsa. Ele começa desligado toda vez que você entra no jogo.',
     distance: (clear: number, silent: number): string =>
       `A voz é clara a até ${clear} passos, vai ficando baixa e some a ${silent} passos. Só quem fala precisa ligar o microfone.`,
-    mute: 'Não quer ouvir alguém que está falando? Toque no nome da pessoa. Ela não fica sabendo.',
+    mute: 'Quem está falando fica com o nome em verde. Não quer ouvir essa pessoa? Toque no nome dela. Ela não fica sabendo.',
     off: 'Não quer ouvir ninguém? Toque na medalha do seu nível, abra Configurações e desligue a Voz. A escolha fica guardada no aparelho.',
   },
   reputationTitle: 'Reputação',

@@ -310,6 +310,7 @@ export class MineScene extends Phaser.Scene {
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.remote = new RemoteFarmers(this, room)
+    this.remote.keepNamesOff(this.player)
     this.reporter = new PositionReporter(room)
     onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (at) => {
       this.reporter.corrected(at)
@@ -542,6 +543,7 @@ export class MineScene extends Phaser.Scene {
     this.remote.update()
     this.voice.update(performance.now(), deltaMs)
     this.remote.quietNamesNear(this.passage.hitAt, PASSAGE_BAR.quietNamesTiles)
+    this.remote.updateNames()
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.lighting.update(this.store.now())
