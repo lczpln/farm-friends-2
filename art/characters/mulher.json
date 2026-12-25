@@ -561,8 +561,8 @@
    "blusa-*-d": {
     "tone": -0.3
    },
-   "saia-*-d": {
-    "tone": -0.24
+   "saia-prega": {
+    "tone": -0.3
    },
    "calca-*-d": {
     "tone": -0.3
@@ -1172,136 +1172,8 @@
       ],
       "aside": [
        0.4,
-       0.9
+       0.8
       ]
-     },
-     {
-      "at": "costura.saia-frente-prega-d",
-      "cell": [
-       "costura.saia-frente-prega-d-x",
-       "costura.saia-frente-prega-d-y"
-      ],
-      "mid": "costura.saia-frente-prega-d-m",
-      "slots": [
-       "saia-frente-prega-d-d"
-      ],
-      "size": [
-       1,
-       4
-      ],
-      "aside": 0.8
-     },
-     {
-      "at": "costura.saia-frente-prega-e",
-      "cell": [
-       "costura.saia-frente-prega-e-x",
-       "costura.saia-frente-prega-e-y"
-      ],
-      "mid": "costura.saia-frente-prega-e-m",
-      "slots": [
-       "saia-frente-prega-e-d"
-      ],
-      "size": [
-       1,
-       4
-      ],
-      "aside": 0.8
-     },
-     {
-      "at": "costura.saia-frente-prega-fora-d",
-      "cell": [
-       "costura.saia-frente-prega-fora-d-x",
-       "costura.saia-frente-prega-fora-d-y"
-      ],
-      "mid": "costura.saia-frente-prega-fora-d-m",
-      "slots": [
-       "saia-frente-prega-fora-d-d"
-      ],
-      "size": [
-       1,
-       4
-      ],
-      "aside": 0.8
-     },
-     {
-      "at": "costura.saia-frente-prega-fora-e",
-      "cell": [
-       "costura.saia-frente-prega-fora-e-x",
-       "costura.saia-frente-prega-fora-e-y"
-      ],
-      "mid": "costura.saia-frente-prega-fora-e-m",
-      "slots": [
-       "saia-frente-prega-fora-e-d"
-      ],
-      "size": [
-       1,
-       4
-      ],
-      "aside": 0.8
-     },
-     {
-      "at": "costura.saia-costas-prega-d",
-      "cell": [
-       "costura.saia-costas-prega-d-x",
-       "costura.saia-costas-prega-d-y"
-      ],
-      "mid": "costura.saia-costas-prega-d-m",
-      "slots": [
-       "saia-costas-prega-d-d"
-      ],
-      "size": [
-       1,
-       4
-      ],
-      "aside": 0.8
-     },
-     {
-      "at": "costura.saia-costas-prega-e",
-      "cell": [
-       "costura.saia-costas-prega-e-x",
-       "costura.saia-costas-prega-e-y"
-      ],
-      "mid": "costura.saia-costas-prega-e-m",
-      "slots": [
-       "saia-costas-prega-e-d"
-      ],
-      "size": [
-       1,
-       4
-      ],
-      "aside": 0.8
-     },
-     {
-      "at": "costura.saia-costas-prega-fora-d",
-      "cell": [
-       "costura.saia-costas-prega-fora-d-x",
-       "costura.saia-costas-prega-fora-d-y"
-      ],
-      "mid": "costura.saia-costas-prega-fora-d-m",
-      "slots": [
-       "saia-costas-prega-fora-d-d"
-      ],
-      "size": [
-       1,
-       4
-      ],
-      "aside": 0.8
-     },
-     {
-      "at": "costura.saia-costas-prega-fora-e",
-      "cell": [
-       "costura.saia-costas-prega-fora-e-x",
-       "costura.saia-costas-prega-fora-e-y"
-      ],
-      "mid": "costura.saia-costas-prega-fora-e-m",
-      "slots": [
-       "saia-costas-prega-fora-e-d"
-      ],
-      "size": [
-       1,
-       4
-      ],
-      "aside": 0.8
      }
     ]
    },

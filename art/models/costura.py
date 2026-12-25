@@ -9,7 +9,7 @@ import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-from rig import bind, capsule, link, loft, marker
+from rig import bind, capsule, link, loft, marker, material
 
 # a pixel of the farm sheets, in the bodies' units
 CELL = 0.0589
@@ -46,6 +46,9 @@ PLAID_RUNGS = [(3, 4.1, 5), (8, 9.1, 10)]
 # has lighter (its other pixel is the cloth's own colour there)
 PLAID_SLOTS = {(0, 0): "xadrez-fundo", (1, 0): "xadrez-faixa", (1, 1): "xadrez-faixa-fio",
                (2, 0): "xadrez-cruz", (2, 1): "xadrez-cruz-fio", (2, 2): "xadrez-cruz-no"}
+
+# a skirt's face this much up or down is its open end, with no pleat
+FLAT = 0.9
 
 BUTTONS = 4
 FIRST_BUTTON_Z = 1.6
@@ -259,9 +262,29 @@ def sleeveless(arm):
     top.pair("prega", ["d..", ".d.", ".dd"], 0.22, 1.13)
 
 
-def skirt(arm):
-    """The skirt's pleats, from the hem up."""
-    folds = Sewing("saia", arm, "hips", ["saia"])
-    for face in ("frente", "costas"):
-        folds.pair(f"{face}-prega", ["d"] * 4, 0.12, 0.49, face=face)
-        folds.pair(f"{face}-prega-fora", ["d"] * 4, 0.35, 0.5, face=face)
+def pleats(skirt, slot, places, top):
+    """A skirt's pleats, front and back: strips a pixel wide cut from its own cloth at these places on both sides of the
+    middle, from the hem up to height top, in a slot of their own. They are cloth and not marks, for a mark rides one
+    bone, and a hem that swings with both thighs or sits left it hanging in the air."""
+    fold = skirt.copy()
+    fold.data = skirt.data.copy()
+    fold.name = slot
+    bpy.context.collection.objects.link(fold)
+    fold.data.materials.clear()
+    fold.data.materials.append(material(slot))
+    cloth = bmesh.new()
+    cloth.from_mesh(fold.data)
+    cloth.normal_update()
+    for vert in cloth.verts:
+        vert.co += vert.normal * WEAVE_LIFT
+    middles = [sign * place for place in places for sign in (-1, 1)]
+    for at, across in [((0, 0, top), UP)] + [((x + edge * CELL / 2, 0, 0), Vector((1, 0, 0))) for x in middles for edge in (-1, 1)]:
+        bmesh.ops.bisect_plane(cloth, geom=cloth.verts[:] + cloth.edges[:] + cloth.faces[:], plane_co=at, plane_no=across)
+
+    def folded(face):
+        at = face.calc_center_median()
+        return at.z < top and abs(face.normal.z) < FLAT and any(abs(at.x - x) < CELL / 2 for x in middles)
+
+    bmesh.ops.delete(cloth, geom=[face for face in cloth.faces if not folded(face)], context="FACES")
+    cloth.to_mesh(fold.data)
+    cloth.free()

@@ -233,8 +233,9 @@ def starter_clothes(arm, b):
     for side in (-1, 1):
         bind(ellipsoid(f"alca.{side}", (0.064, 0.271, 0.19), (0.235 * side, 0, 1.59), "blusa", 14, 12), arm, "spine")
     # A flared skirt. The waistband follows the hips, each half of the hem follows the nearer thigh.
+    # Over the shirts' hem it narrows inside them, down to the hips it covers: wider, it showed beside their waist.
     rings = [(0.37, 0.565, 0.415), (0.45, 0.55, 0.395), (0.7, 0.495, 0.325),
-             (0.87, 0.47, 0.31), (1.01, 0.39, 0.26), (1.12, 0.275, 0.24)]
+             (0.84, 0.455, 0.325), (0.98, 0.372, 0.295), (1.06, 0.28, 0.238), (1.11, 0.18, 0.16)]
     skirt = bind(loft("saia", rings, "saia", 32), arm, "hips")
     left, right = [skirt.vertex_groups.new(name=f"thigh.{side}") for side in ("l", "r")]
     for vertex in skirt.data.vertices:
@@ -244,7 +245,7 @@ def starter_clothes(arm, b):
         left.add([vertex.index], weight * share, "REPLACE")
         right.add([vertex.index], weight * (1 - share), "REPLACE")
     costura.sleeveless(arm)
-    costura.skirt(arm)
+    costura.pleats(skirt, "saia-prega", (0.12, 0.35), 0.76)
 
 
 def wardrobe(arm, b, bones, places):
