@@ -1581,7 +1581,12 @@ describe('farm room', () => {
         // A normal command settles the newly arrived weather before the minute timer fires.
         const hour = epochHourOf(now)
         doc.soilHour = hour
-        weather.mockReturnValueOnce({ fromHour: hour, hours: [{ rain: false, dew: false, stretch: 0 }] })
+        // Answers for this farm alone: rooms of earlier tests still hold their seats and settle their soil by timer.
+        weather.mockImplementation((asked) =>
+          asked === doc && doc.soilHour === hour
+            ? { fromHour: hour, hours: [{ rain: false, dew: false, stretch: 0 }] }
+            : undefined,
+        )
         room.send(FARM_MSG.command, { seq: 1, command: { type: 'readNote' } })
         await until(() => doc.soilHour > hour)
         expect(doc.shipping.items).toHaveLength(1)
