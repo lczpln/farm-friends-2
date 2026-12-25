@@ -42,5 +42,11 @@ export const TOUR_FEEL = {
   boxOverHud: atDensity(4),
 } as const
 
+/**
+ * The view's quick trip to the shipping box and back when its step opens (Lucas 2026-12-24): it leaves once the farmer
+ * has been idle for `calmMs`, glides there in `goMs` and stays `stayMs`, long enough to see the hand.
+ */
+export const TOUR_GLANCE = { calmMs: 500, goMs: 480, stayMs: 1300 } as const
+
 /** Depth of the hand in the world: over the farm and its names, under the action bubbles. */
 export const TOUR_HAND_DEPTH_UNDER_BUBBLES = 1

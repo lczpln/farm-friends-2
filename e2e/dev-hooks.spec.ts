@@ -136,6 +136,13 @@ async function tourAt(page: Page, step: string | null, docStep: string = step ??
   )
 }
 
+/** The tour sends the view to the shipping box, then back to the farmer. */
+async function glanceAtBox(page: Page): Promise<void> {
+  await page.waitForFunction(() => window.__ff2!.tour().guidesView)
+  await page.waitForFunction(() => !window.__ff2!.tour().guidesView)
+  await cameraSettled(page)
+}
+
 /**
  * The dev hooks (Lucas 2026-12-15) change what the whole server sees, so this file runs in its own project, after the
  * others (playwright.config.ts), and puts the clock back when it is done.
@@ -265,8 +272,11 @@ test("dev: Tio Cedinho's tour walks a new farmer from sowing to the first sale, 
     )
     // Step 3: put the harvest in the shipping box; the first item in ends the tour.
     await tourAt(owner, 'vender')
+    // The view goes to the box on its own and comes back to the farmer.
+    await glanceAtBox(owner)
     errors.push(...(await openGame(owner, startingAt(BY_THE_BOX.u, BY_THE_BOX.v) + '&tour')))
     await tourAt(owner, 'vender')
+    await glanceAtBox(owner)
     await tapTile(owner, SHIPPING_BOX_TAP.u, SHIPPING_BOX_TAP.v)
     const ship = await bubbleOf(owner, 'ship')
     await owner.mouse.click(ship.x, ship.y)

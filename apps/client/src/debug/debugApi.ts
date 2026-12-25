@@ -34,8 +34,8 @@ export interface DebugApi {
   gardenSignOnPage(): ScreenPoint | null
   /** Whether the garden's paid show is playing (#139). */
   gardenBusy(): boolean
-  /** Tio Cedinho's tour (#137): the step whose box shows (null when none), the hand, the Pular button on the page. */
-  tour(): { step: string | null; hand: boolean; skipOnPage: ScreenPoint | null }
+  /** Tio Cedinho's tour (#137): the step whose box shows (null when none), the hand, the view sent to the box, the Pular button on the page. */
+  tour(): { step: string | null; hand: boolean; guidesView: boolean; skipOnPage: ScreenPoint | null }
   /** The collection button of an open order letter, once unfolded. */
   claimOnPage(): ScreenPoint | null
   /** The mailbox (#289): its flag and balloon say a letter waits, the Bolsa wears the envelope, a letter is open. */
@@ -220,7 +220,12 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     gardenBusy: () => scene.debugView.gardenBusy,
     tour: () => {
       const tour = scene.debugView.tour
-      return { step: tour.step ?? null, hand: tour.hand, skipOnPage: tour.skip ? screenToPage(tour.skip) : null }
+      return {
+        step: tour.step ?? null,
+        hand: tour.hand,
+        guidesView: tour.guidesView,
+        skipOnPage: tour.skip ? screenToPage(tour.skip) : null,
+      }
     },
     mailbox: () => scene.debugView.mailbox,
     porchJar: () => {
