@@ -58,25 +58,25 @@ export function figureShadowReach({ length }: Pick<SunShadowKey, 'length'>): num
   return DRAWN_SHADOW_REACH_PER_HEIGHT + SHADOW_REACH_PER_HEIGHT * Math.max(0, length - 1)
 }
 
+/** Where the shadow of a point `height` px over the ground falls from right under it. */
+export function shadowCast(height: number, sun: Pick<SunShadowKey, 'length' | 'turn'>): ShadowOffset {
+  const angle = ((SHADOW_CAST_ANGLE_DEG + sun.turn) * Math.PI) / 180
+  const reach = height * figureShadowReach(sun)
+  return { x: Math.round(reach * Math.cos(angle)), y: Math.round(reach * Math.sin(angle)) }
+}
+
 /**
  * How far the shadow of a crown `height` px over its foot has moved on the ground once its tree tipped over by `degrees`
- * (as it turns on the screen, more than 0 clockwise; `scale`: shortened by this much). A crown's shadow lies away from
- * the light by its height over the ground: standing, that is where the drawn shadow is; down on the grass it is right
- * under the crown.
+ * (as it turns on the screen, more than 0 clockwise; `scale`: shortened by this much). `cast` is where the
+ * standing crown's shadow lies from the foot (shadowCast): it comes nearer the lower the crown is, until that lies right on it.
  */
-export function tippedShadowShift(
-  height: number,
-  degrees: number,
-  scale: number,
-  sun: Pick<SunShadowKey, 'length' | 'turn'>,
-): ShadowOffset {
+export function tippedShadowShift(height: number, degrees: number, scale: number, cast: ShadowOffset): ShadowOffset {
   const tip = (degrees * Math.PI) / 180
   // Past level the crown comes down nearer the viewer: it lies on the ground, lower on the screen than the foot.
   const rise = height * scale * Math.cos(tip)
-  const lost = (height - Math.max(0, rise)) * figureShadowReach(sun)
-  const angle = ((SHADOW_CAST_ANGLE_DEG + sun.turn) * Math.PI) / 180
+  const lost = 1 - Math.max(0, rise) / height
   return {
-    x: Math.round(height * scale * Math.sin(tip) - lost * Math.cos(angle)),
-    y: Math.round(Math.max(0, -rise) - lost * Math.sin(angle)),
+    x: Math.round(height * scale * Math.sin(tip) - cast.x * lost),
+    y: Math.round(Math.max(0, -rise) - cast.y * lost),
   }
 }

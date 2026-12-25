@@ -70,6 +70,19 @@ describe('pins side by side', () => {
     expect(Math.abs(place.y - farmer.y)).toBe(PINS_BESIDE.clearPx)
   })
 
+  it('keeps its side while the farmer goes to and fro right by it', () => {
+    const beside = new PinBeside()
+    const sides = new Set<number>()
+    for (let i = 0; i < 200; i++) {
+      const farmer = { x: phone.right, y: 330 + Math.round(Math.sin(i / 5) * PINS_BESIDE.turnPx) }
+      const place = { x: phone.right, y: 330, angle: 0 }
+      beside.place(phone, place, farmer, FRAME_MS, i === 0)
+      sides.add(Math.sign(place.y - farmer.y))
+      expect(place.x).toBe(phone.right)
+    }
+    expect(sides.size).toBe(1)
+  })
+
   it('slides aside when the other pin comes up and back once it is gone', () => {
     const beside = new PinBeside()
     const farmer = pinSpot(phone, 2000, 330, spot())
