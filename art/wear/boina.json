@@ -5,7 +5,8 @@
  "layer": 6,
  "slots": [
   "boina",
-  "boina-pala"
+  "boina-pala",
+  "boina-borda"
  ],
  "colors": {
   "boina": "@pedra",
