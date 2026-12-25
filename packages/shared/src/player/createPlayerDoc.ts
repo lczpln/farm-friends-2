@@ -58,6 +58,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     tiles: {},
     wilds: {},
     wildGrowth: { drawnHour: null, nextId: GROWN_WILD_FIRST_ID },
+    rockMarks: [],
     repairs: {},
     builds: [],
     buildPlan: null,

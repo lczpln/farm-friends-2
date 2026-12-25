@@ -5,10 +5,11 @@ import { fitsInBag, UNPICKED_ITEM } from '../inventory/bag'
 import { seedsUnlockedAt } from '../items/catalogue'
 import { sideWorkXp } from '../progress/sideWork'
 import { awardXp } from '../progress/awardXp'
-import { WILD_FRAME, wildSheetOf, type WildAfter, type WildDrops, type WildSheet } from './wildSheets'
+import { WILD_FRAME, WILD_TOOL, wildSheetOf, type WildAfter, type WildDrops, type WildSheet } from './wildSheets'
 import { BIOME_PACE } from '../constants/biomePace'
 import type { EpochMs, WildPlace } from '../player/PlayerDoc'
 import { fallenRootOf, fallenTreeLookOf } from './fallenTrees'
+import { addRockMark } from './rockMarks'
 import { isGrownWildId } from './wildIds'
 import { placeOfWild, storedStage, wildNow, wildSpotOf, type WildSpot } from './wildSpots'
 
@@ -98,6 +99,7 @@ export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefu
 
   const drops = rollDrops(ctx, sheet.drops)
   for (const drop of drops) addItem(ctx.doc.inventory, drop.itemId, drop.qty)
+  if (sheet.tool === WILD_TOOL.picareta) addRockMark(ctx.doc, spot, ctx.now)
   const { after } = sheet
   // A thing that grew by itself and leaves clear ground is gone for good: its entry goes (#147).
   if (after.stage === null && isGrownWildId(spot.id)) {

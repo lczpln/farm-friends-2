@@ -107,6 +107,8 @@ export const FarmRoomState = schema(
     estufaPlots: t.map(PlotState),
     /** By map piece id (only wild pieces the owner worked), and every thing that grew by itself. */
     wilds: t.map(WildViewState),
+    /** The owner's RockMark list as JSON: visitors see where rocks broke in the last day. */
+    rockMarks: t.string(),
     /** Danilo, out on the farm while he collects the shipping box at midnight (`outside` false otherwise). */
     danilo: NpcState,
     /** Running Build as JSON, including its helpers and completion time (#447). */

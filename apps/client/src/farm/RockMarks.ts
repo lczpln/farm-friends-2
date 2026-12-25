@@ -1,4 +1,4 @@
-import { tileToWorld, vec2, WILD_TOOL, wildSheetOf, type WildSpot } from '@ff2/shared'
+import { tileToWorld, vec2, WILD_TOOL, wildSheetOf, type Vec2, type WildSpot } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
@@ -11,10 +11,17 @@ export function isRockSpot(spot: WildSpot): boolean {
   return wildSheetOf(spot.frame)?.tool === WILD_TOOL.picareta
 }
 
+/** How strongly the gravel shows at this share of its day: whole at first, then stepping down to nothing at 1. */
+export function rubbleStrength(age: number): number {
+  const { rubbleWholeFor, rubbleFadeSteps } = ROCK_MARKS
+  const left = (1 - age) / (1 - rubbleWholeFor)
+  return Math.min(1, Math.max(0, Math.ceil(left * rubbleFadeSteps) / rubbleFadeSteps))
+}
+
 /**
  * What a rock shows between blows and after it breaks (critic 2026-12-11): a crack over its face that branches as it
  * nears breaking, so the player reads how many blows are left; and once broken, gravel on turned earth flat on the
- * ground until the rock comes back ("I mined here").
+ * ground ("I mined here"), which on the farm fades back to grass over a day (Lucas 2026-12-25).
  */
 export class RockMarks {
   private readonly cracks = new Map<number, Phaser.GameObjects.Image>()
@@ -23,29 +30,47 @@ export class RockMarks {
   constructor(private readonly scene: Phaser.Scene) {}
 
   /**
-   * Brings one rock's marks up to what stands now: the rock with `hits` blows struck on it, or null once broken.
-   * Gravel shows only while broken on an untilled cell so it never hides tilled soil or watering. `hitsToBreak` is the
+   * Brings a rock's crack up to what stands now: `hits` blows struck on it, or null once broken. `hitsToBreak` is the
    * rock's own count when it is no wild thing of the farm (a mine rock, #181).
    */
-  update(
+  updateCrack(
     spot: WildSpot,
     stage: string | null,
     hits: number,
     rock: Phaser.GameObjects.Image,
-    tilled = false,
     hitsToBreak?: number,
   ): void {
-    this.showRubble(spot, stage === null && !tilled)
     const toBreak = stage === null ? undefined : (hitsToBreak ?? wildSheetOf(stage)?.hits)
     this.showCrack(spot, toBreak, hits, rock)
   }
 
-  /** A rock that grew by itself is gone (#147): its marks go with it. */
-  clear(id: number): void {
+  /** A rock's crack goes with it. */
+  clearCrack(id: number): void {
     this.cracks.get(id)?.destroy()
     this.cracks.delete(id)
+  }
+
+  /** Shows the gravel where a rock broke, its foot at `position` (tiles), `strength` 1 fresh to 0 grass again. */
+  showRubble(id: number, position: Vec2, strength = 1): void {
+    let gravel = this.rubble.get(id)
+    if (!gravel) {
+      const foot = tileToWorld(position.x, position.y, vec2())
+      gravel = this.scene.add
+        .image(Math.round(foot.x), Math.round(foot.y), PIECES_ATLAS_KEY, ROCK_MARKS.rubbleFrame)
+        .setDepth(DEPTH.flatPieces)
+      this.rubble.set(id, gravel)
+    }
+    gravel.setAlpha(strength)
+  }
+
+  clearRubble(id: number): void {
     this.rubble.get(id)?.destroy()
     this.rubble.delete(id)
+  }
+
+  /** Clears the gravel of every rock not in `ids`. */
+  keepRubble(ids: ReadonlySet<number>): void {
+    for (const id of [...this.rubble.keys()]) if (!ids.has(id)) this.clearRubble(id)
   }
 
   private showCrack(spot: WildSpot, toBreak: number | undefined, hits: number, rock: Phaser.GameObjects.Image): void {
@@ -65,22 +90,5 @@ export class RockMarks {
       .setScale(Math.min(ROCK_MARKS.crackMaxScale, rock.displayHeight / ROCK_MARKS.crackFitPx))
       .setDepth(rock.depth + ROCK_MARKS.overRock)
       .setVisible(true)
-  }
-
-  private showRubble(spot: WildSpot, show: boolean): void {
-    const gravel = this.rubble.get(spot.id)
-    if (!show) {
-      gravel?.setVisible(false)
-      return
-    }
-    if (gravel) {
-      gravel.setVisible(true)
-      return
-    }
-    const foot = tileToWorld(spot.position.x, spot.position.y, vec2())
-    const image = this.scene.add
-      .image(Math.round(foot.x), Math.round(foot.y), PIECES_ATLAS_KEY, ROCK_MARKS.rubbleFrame)
-      .setDepth(DEPTH.flatPieces)
-    this.rubble.set(spot.id, image)
   }
 }
