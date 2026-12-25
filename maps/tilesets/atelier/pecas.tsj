@@ -3041,8 +3041,8 @@
   {
    "id": 64,
    "image": "pecas/arvore-clara_cipos-torta.png",
-   "imagewidth": 224,
-   "imageheight": 342,
+   "imagewidth": 226,
+   "imageheight": 318,
    "properties": [
     {
      "name": "piece",
@@ -3077,24 +3077,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 112,
-      "y": 171,
+      "x": 113,
+      "y": 159,
       "polygon": [
        {
-        "x": -88.3,
-        "y": -29.53
+        "x": -62.5,
+        "y": -42.73
        },
        {
-        "x": -77.78,
-        "y": -24.27
+        "x": 23.18,
+        "y": 0.11
        },
        {
-        "x": -85.17,
-        "y": -20.57
+        "x": -9.93,
+        "y": 16.66
        },
        {
-        "x": -95.69,
-        "y": -25.83
+        "x": -95.61,
+        "y": -26.18
        }
       ]
      }
@@ -17255,7 +17255,7 @@
   {
    "id": 402,
    "image": "pecas/pinheiro_araucaria.png",
-   "imagewidth": 160,
+   "imagewidth": 202,
    "imageheight": 328,
    "properties": [
     {
@@ -17291,7 +17291,7 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 80,
+      "x": 101,
       "y": 164,
       "polygon": [
        {
@@ -17318,7 +17318,7 @@
   {
    "id": 403,
    "image": "pecas/pinheiro_araucaria-b.png",
-   "imagewidth": 144,
+   "imagewidth": 188,
    "imageheight": 284,
    "properties": [
     {
@@ -17354,7 +17354,7 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 72,
+      "x": 94,
       "y": 142,
       "polygon": [
        {
@@ -17507,7 +17507,7 @@
   {
    "id": 406,
    "image": "pecas/pinheiro_araucaria-jovem.png",
-   "imagewidth": 116,
+   "imagewidth": 132,
    "imageheight": 254,
    "properties": [
     {
@@ -17543,7 +17543,7 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 58,
+      "x": 66,
       "y": 127,
       "polygon": [
        {
@@ -17570,7 +17570,7 @@
   {
    "id": 407,
    "image": "pecas/pinheiro_araucaria-alta.png",
-   "imagewidth": 144,
+   "imagewidth": 196,
    "imageheight": 362,
    "properties": [
     {
@@ -17606,7 +17606,7 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 72,
+      "x": 98,
       "y": 181,
       "polygon": [
        {

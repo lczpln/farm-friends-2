@@ -709,10 +709,10 @@
    <property name="variant" value="Cipos Torta"/>
    <property name="frame" value="arvore-clara_cipos-torta"/>
   </properties>
-  <image source="pecas/arvore-clara_cipos-torta.png" width="224" height="342"/>
+  <image source="pecas/arvore-clara_cipos-torta.png" width="226" height="318"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="112" y="171">
-    <polygon points="-88.3,-29.53 -77.78,-24.27 -85.17,-20.57 -95.69,-25.83"/>
+   <object id="1" name="pegada" x="113" y="159">
+    <polygon points="-62.5,-42.73 23.18,0.11 -9.93,16.66 -95.61,-26.18"/>
    </object>
   </objectgroup>
  </tile>
@@ -4167,9 +4167,9 @@
    <property name="variant" value="Araucaria"/>
    <property name="frame" value="pinheiro_araucaria"/>
   </properties>
-  <image source="pecas/pinheiro_araucaria.png" width="160" height="328"/>
+  <image source="pecas/pinheiro_araucaria.png" width="202" height="328"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="80" y="164">
+   <object id="1" name="pegada" x="101" y="164">
     <polygon points="3.56,-7.13 19.06,0.62 -0.33,10.31 -15.82,2.56"/>
    </object>
   </objectgroup>
@@ -4180,9 +4180,9 @@
    <property name="variant" value="Araucaria B"/>
    <property name="frame" value="pinheiro_araucaria-b"/>
   </properties>
-  <image source="pecas/pinheiro_araucaria-b.png" width="144" height="284"/>
+  <image source="pecas/pinheiro_araucaria-b.png" width="188" height="284"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="72" y="142">
+   <object id="1" name="pegada" x="94" y="142">
     <polygon points="0.96,-10.77 18.49,-2 -0.4,7.45 -17.94,-1.32"/>
    </object>
   </objectgroup>
@@ -4219,9 +4219,9 @@
    <property name="variant" value="Araucaria Jovem"/>
    <property name="frame" value="pinheiro_araucaria-jovem"/>
   </properties>
-  <image source="pecas/pinheiro_araucaria-jovem.png" width="116" height="254"/>
+  <image source="pecas/pinheiro_araucaria-jovem.png" width="132" height="254"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="58" y="127">
+   <object id="1" name="pegada" x="66" y="127">
     <polygon points="-0.86,-4.52 10.72,1.27 -0.33,6.8 -11.92,1.01"/>
    </object>
   </objectgroup>
@@ -4232,9 +4232,9 @@
    <property name="variant" value="Araucaria Alta"/>
    <property name="frame" value="pinheiro_araucaria-alta"/>
   </properties>
-  <image source="pecas/pinheiro_araucaria-alta.png" width="144" height="362"/>
+  <image source="pecas/pinheiro_araucaria-alta.png" width="196" height="362"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="72" y="181">
+   <object id="1" name="pegada" x="98" y="181">
     <polygon points="0.58,-7.45 18.51,1.52 -0.33,10.94 -18.26,1.97"/>
    </object>
   </objectgroup>
