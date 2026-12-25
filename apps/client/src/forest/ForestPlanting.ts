@@ -24,12 +24,7 @@ import { WORK_LOOK } from '../constants/effects'
 import { FOREST_PLACE_OUTLINE } from '../constants/farm'
 import { TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
 import { ACTION, ACTION_ICONS } from '../constants/interaction'
-import {
-  FOREST_PLACES_SEEN,
-  FOREST_SEED_SEEN_MS,
-  FOREST_TEXT,
-  TREE_ROOM_REFUSED_MARK,
-} from '../constants/wilds'
+import { FOREST_PLACES_SEEN, FOREST_SEED_SEEN_MS, FOREST_TEXT, TREE_ROOM_REFUSED_MARK } from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import { isSpent } from '../farm/heldSpent'
 import { TreeSeedRefusal } from '../farm/TreeSeedRefusal'
