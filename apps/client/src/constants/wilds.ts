@@ -191,18 +191,19 @@ export const LOGS_TUMBLE_FEEL = {
 export const TREE_TRUNK_LANDS_MS = TREE_FALL_FEEL.leanMs + TREE_FALL_FEEL.ms
 
 /**
+ * Where the crown's middle sits in a standing tree's picture, as a share of its height from the top (measured on
+ * `arvore`). A storm's falling copy turns about its foot and shortens so this point lands on the lying trunk's crown
+ * (critic r1: no pop or jump between the two); a falling tree's shadow lies under it.
+ */
+export const CROWN_FROM_TOP = 0.26
+
+/**
  * A storm blows a big tree down while the owner is on the farm (#305): it tips slowly, easing in, lands as the trunk
  * lying on the grass with dust and leaves along it, and the camera jolts once (Phaser shake: ms and intensity).
  */
 export const STORM_FALL_FEEL = {
   ms: 1200,
   ease: 'Quad.easeIn',
-  /**
-   * Where the crown's middle sits in a standing tree's picture, as a share of its height from the top (measured on
-   * `arvore`): the copy turns about its foot and shortens so this point lands on the lying trunk's crown (critic r1:
-   * no pop or jump between the falling copy and the trunk).
-   */
-  crownFromTop: 0.26,
   /** The copy and the trunk cross-fade on landing (critic r2: short, no lingering see-through copy). */
   fadeMs: 80,
   shakeMs: 150,

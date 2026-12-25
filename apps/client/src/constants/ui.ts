@@ -492,6 +492,20 @@ export const FARMER_PIN = {
 } as const
 
 /**
+ * Two pins on the same stretch of edge stand side by side (the farmer's and the way home, Lucas 2026-12-25): their middles
+ * stay this far apart, so neither the discs nor their tap circles meet.
+ */
+export const PINS_BESIDE = {
+  clearPx: FARMER_PIN.hitRadius * 2,
+  /** The home pin changes sides once its own place is this far past the farmer's pin. */
+  turnPx: atDensity(4),
+  /** Rolling round to the other side. */
+  rollMs: 260,
+  /** Making room as the other pin springs up, and taking its own place back once it is gone. */
+  roomMs: 180,
+} as const
+
+/**
  * The loading screen of a map (farm, village): the title's straw bar and hen, where the title has them, over the map
  * being loaded (Lucas, 2026-12-10: a trip shows where it goes), dimmed; before the map is built, the hour's colour, dark. The bar fills by the steps of
  * joining the map's room, then by the loader's progress on what the map still needs (the farmer's look, its sounds).

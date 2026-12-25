@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { figureShadowReach, shadowSweep, sunShadowAt } from './sunShadow'
+import { figureShadowReach, shadowSweep, sunShadowAt, tippedShadowShift } from './sunShadow'
 
 describe('ground shadows by the sun', () => {
   it('lies as drawn at noon, long and still crisp in the low sun, faint at night', () => {
@@ -49,5 +49,25 @@ describe('ground shadows by the sun', () => {
   it("lays the farmer's shadow as long as the pieces' at that hour: short at noon, longer in the low sun", () => {
     expect(figureShadowReach(sunShadowAt(17 * 60 + 30))).toBeGreaterThan(figureShadowReach(sunShadowAt(12 * 60)))
     expect(figureShadowReach(sunShadowAt(12 * 60))).toBeGreaterThan(0)
+  })
+
+  it("takes a falling tree's shadow from where it lay to right under the crown, a step at a time, either way", () => {
+    const crown = 110
+    const casts = [
+      { x: 30, y: 10 },
+      { x: 70, y: 24 },
+    ]
+    for (const cast of casts)
+      for (const side of [1, -1]) {
+        let last = tippedShadowShift(crown, 0, 1, cast)
+        expect(last).toEqual({ x: 0, y: 0 })
+        for (let degrees = 1; degrees <= 90; degrees++) {
+          const shift = tippedShadowShift(crown, side * degrees, 1, cast)
+          expect(Math.hypot(shift.x - last.x, shift.y - last.y)).toBeLessThan(5)
+          last = shift
+        }
+        expect(cast.x + last.x).toBe(side * crown)
+        expect(cast.y + last.y).toBeCloseTo(0)
+      }
   })
 })
