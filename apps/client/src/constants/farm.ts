@@ -31,11 +31,10 @@ export const THIRST = {
 } as const
 
 /**
- * Drawing water is staged in front of the well (critic, PR 63): the farmer walks to a use point on its lit lower-left
- * side (tiles from the well's position; the server still checks the reach), faces it, and the splash shows above the
- * rim on the farmer's side (`splashToward` of the way from the well to the farmer, `rimLift` world px up).
+ * Drawing water: the splash shows above the well's rim on the farmer's side (`splashToward` of the way from the well to
+ * the farmer, `rimLift` world px up).
  */
-export const WELL_USE = { du: 0, dv: 1.4, splashToward: 0.45, rimLift: atDensity(12) } as const
+export const WELL_USE = { splashToward: 0.45, rimLift: atDensity(12) } as const
 /** The well's splash (critic, PR 63 r2): light drops leap 8-12 art px over the rim and fall back over the stone. */
 export const WELL_SPLASH = {
   count: 4,

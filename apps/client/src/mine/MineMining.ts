@@ -107,6 +107,7 @@ export class MineMining {
       (job) => this.land(job),
       () => {},
       true,
+      () => parts.audio.play(SOUND.denied),
     )
     onRoomMessage<MineHitAppliedReply>(room, MINE_MSG.hitApplied, (reply) => this.applied(reply))
     onRoomMessage<MinePassageHitAppliedReply>(room, MINE_MSG.passageHitApplied, (reply) => this.passageApplied(reply))

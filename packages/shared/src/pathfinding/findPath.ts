@@ -1,23 +1,14 @@
 import type { CollisionGrid } from '../collision/CollisionGrid'
-import { FOOTPRINT_HALF_SIZE_TILES, PATHFINDING_MAX_EXPANDED_CELLS } from '../constants/movement'
+import { FOOTPRINT_HALF_SIZE_TILES, PATH_CORNER_CLEARANCE_TILES } from '../constants/movement'
+import { COLLISION_CELLS_PER_TILE } from '../constants/world'
 import { vec2, type Vec2 } from '../iso/vector'
-import { MinHeap } from './MinHeap'
+import { octileCells, searchCells, type FitsAt } from './searchCells'
 
 /** How far around a blocked target (in collision cells) to look for the nearest spot the footprint fits. */
 const NEAREST_FREE_SEARCH_RADIUS_CELLS = 12
-/** Step of the straight-line clearance test used to smooth paths, in tiles. */
-const LINE_SAMPLE_STEP_TILES = 0.1
 
-const NEIGHBOURS: readonly (readonly [number, number, number])[] = [
-  [1, 0, 1],
-  [-1, 0, 1],
-  [0, 1, 1],
-  [0, -1, 1],
-  [1, 1, Math.SQRT2],
-  [1, -1, Math.SQRT2],
-  [-1, 1, Math.SQRT2],
-  [-1, -1, Math.SQRT2],
-]
+/** Half the side of a collision cell, in tiles. */
+const CELL_HALF_SIDE_TILES = 0.5 / COLLISION_CELLS_PER_TILE
 
 /**
  * Finds a walkable path on the ground from `from` to `to` (tile units) for a square footprint.
@@ -30,92 +21,35 @@ export function findPath(
   to: Vec2,
   halfSize: number = FOOTPRINT_HALF_SIZE_TILES,
 ): Vec2[] {
-  const fits = (column: number, row: number): boolean =>
-    !grid.isSquareBlocked(grid.cellCentre(column), grid.cellCentre(row), halfSize)
-
-  const startColumn = grid.cellOf(from.x)
-  const startRow = grid.cellOf(from.y)
+  const fits = fitsOn(grid, halfSize)
   const goal = nearestFreeCell(grid.cellOf(to.x), grid.cellOf(to.y), fits)
   if (!goal) return []
   const goalTarget = goal.column === grid.cellOf(to.x) && goal.row === grid.cellOf(to.y)
   const goalPoint = goalTarget ? vec2(to.x, to.y) : vec2(grid.cellCentre(goal.column), grid.cellCentre(goal.row))
 
-  if (isLineClear(grid, from, goalPoint, halfSize)) return [goalPoint]
+  if (isWalkClear(grid, from, goalPoint, halfSize)) return [goalPoint]
 
-  const cellPath = searchCells(grid, startColumn, startRow, goal.column, goal.row, fits)
-  if (cellPath.length === 0) return []
-  const points = cellPath.map((id) =>
-    vec2(grid.cellCentre(id % grid.columns), grid.cellCentre(Math.floor(id / grid.columns))),
-  )
+  const cellPath = searchCells(grid, from, fits, {
+    estimate: (column, row) => octileCells(column - goal.column, row - goal.row),
+    endCost: (column, row) => (column === goal.column && row === goal.row ? 0 : undefined),
+  })
+  if (!cellPath?.length) return []
+  const points = cellPath.map((id) => cellPoint(grid, id))
   points[points.length - 1] = goalPoint
   return smoothPath(grid, from, points, halfSize)
 }
 
-function searchCells(
-  grid: CollisionGrid,
-  startColumn: number,
-  startRow: number,
-  goalColumn: number,
-  goalRow: number,
-  fits: (column: number, row: number) => boolean,
-): number[] {
-  const cellCount = grid.columns * grid.rows
-  const costSoFar = new Float64Array(cellCount).fill(Infinity)
-  const estimate = new Float64Array(cellCount).fill(Infinity)
-  const cameFrom = new Int32Array(cellCount).fill(-1)
-  const closed = new Uint8Array(cellCount)
-  const open = new MinHeap((id) => estimate[id]!)
-  const heuristic = (column: number, row: number): number => {
-    const dx = Math.abs(column - goalColumn)
-    const dy = Math.abs(row - goalRow)
-    return Math.max(dx, dy) + (Math.SQRT2 - 1) * Math.min(dx, dy)
-  }
-
-  const startId = startRow * grid.columns + startColumn
-  const goalId = goalRow * grid.columns + goalColumn
-  costSoFar[startId] = 0
-  estimate[startId] = heuristic(startColumn, startRow)
-  open.push(startId)
-
-  let expanded = 0
-  while (open.size > 0 && expanded < PATHFINDING_MAX_EXPANDED_CELLS) {
-    const current = open.pop()!
-    if (current === goalId) return walkBack(cameFrom, goalId)
-    if (closed[current]) continue
-    closed[current] = 1
-    expanded++
-    const column = current % grid.columns
-    const row = Math.floor(current / grid.columns)
-    for (const [dColumn, dRow, stepCost] of NEIGHBOURS) {
-      const nextColumn = column + dColumn
-      const nextRow = row + dRow
-      if (!fits(nextColumn, nextRow)) continue
-      // No corner cutting: a diagonal step needs both orthogonal neighbours free.
-      if (dColumn !== 0 && dRow !== 0 && (!fits(column + dColumn, row) || !fits(column, row + dRow))) continue
-      const next = nextRow * grid.columns + nextColumn
-      const cost = costSoFar[current]! + stepCost
-      if (cost >= costSoFar[next]!) continue
-      costSoFar[next] = cost
-      estimate[next] = cost + heuristic(nextColumn, nextRow)
-      cameFrom[next] = current
-      open.push(next)
-    }
-  }
-  return []
+/** Whether the footprint fits on a cell's centre. */
+export function fitsOn(grid: CollisionGrid, halfSize: number): FitsAt {
+  return (column, row) => !grid.isSquareBlocked(grid.cellCentre(column), grid.cellCentre(row), halfSize)
 }
 
-function walkBack(cameFrom: Int32Array, goalId: number): number[] {
-  const ids: number[] = []
-  for (let id = goalId; id !== -1; id = cameFrom[id]!) ids.push(id)
-  ids.reverse()
-  return ids.slice(1)
+/** The centre of a cell (its id in the grid), in tiles. */
+export function cellPoint(grid: CollisionGrid, id: number): Vec2 {
+  return vec2(grid.cellCentre(id % grid.columns), grid.cellCentre(Math.floor(id / grid.columns)))
 }
 
-function nearestFreeCell(
-  column: number,
-  row: number,
-  fits: (column: number, row: number) => boolean,
-): { column: number; row: number } | undefined {
+function nearestFreeCell(column: number, row: number, fits: FitsAt): { column: number; row: number } | undefined {
   if (fits(column, row)) return { column, row }
   for (let radius = 1; radius <= NEAREST_FREE_SEARCH_RADIUS_CELLS; radius++) {
     let best: { column: number; row: number; distance: number } | undefined
@@ -133,14 +67,14 @@ function nearestFreeCell(
 }
 
 /** Drops waypoints that can be skipped by walking in a straight line (string pulling). */
-function smoothPath(grid: CollisionGrid, from: Vec2, points: Vec2[], halfSize: number): Vec2[] {
+export function smoothPath(grid: CollisionGrid, from: Vec2, points: Vec2[], halfSize: number): Vec2[] {
   const smoothed: Vec2[] = []
   let anchor = from
   let index = 0
   while (index < points.length) {
     let furthest = index
     for (let candidate = points.length - 1; candidate > index; candidate--) {
-      if (isLineClear(grid, anchor, points[candidate]!, halfSize)) {
+      if (isWalkClear(grid, anchor, points[candidate]!, halfSize)) {
         furthest = candidate
         break
       }
@@ -153,18 +87,48 @@ function smoothPath(grid: CollisionGrid, from: Vec2, points: Vec2[], halfSize: n
   return smoothed
 }
 
-/** Whether the footprint can slide in a straight line from `a` to `b`. */
+/**
+ * Whether a straight walk from `a` to `b` stays clear of every corner: a walker leaves each waypoint a little off it and
+ * moves one axis at a time, so a line that only just fits would snag it.
+ */
+function isWalkClear(grid: CollisionGrid, a: Vec2, b: Vec2, halfSize: number): boolean {
+  return isLineClear(grid, a, b, halfSize + PATH_CORNER_CLEARANCE_TILES)
+}
+
+/** Whether the footprint can slide in a straight line from `a` to `b`: every cell it sweeps is free. */
 export function isLineClear(
   grid: CollisionGrid,
   a: Vec2,
   b: Vec2,
   halfSize: number = FOOTPRINT_HALF_SIZE_TILES,
 ): boolean {
-  const length = Math.hypot(b.x - a.x, b.y - a.y)
-  const samples = Math.max(1, Math.ceil(length / LINE_SAMPLE_STEP_TILES))
-  for (let i = 1; i <= samples; i++) {
-    const t = i / samples
-    if (grid.isSquareBlocked(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, halfSize)) return false
+  if (grid.isSquareBlocked(b.x, b.y, halfSize)) return false
+  const firstColumn = grid.cellOf(Math.min(a.x, b.x) - halfSize)
+  const lastColumn = grid.cellOf(Math.max(a.x, b.x) + halfSize)
+  const firstRow = grid.cellOf(Math.min(a.y, b.y) - halfSize)
+  const lastRow = grid.cellOf(Math.max(a.y, b.y) + halfSize)
+  for (let row = firstRow; row <= lastRow; row++) {
+    for (let column = firstColumn; column <= lastColumn; column++) {
+      if (grid.isCellBlocked(column, row) && isCellSwept(grid, column, row, a, b, halfSize)) return false
+    }
   }
   return true
+}
+
+/** Whether a square sliding from `a` to `b` passes over a cell: a time in the move when it covers it on both axes. */
+function isCellSwept(grid: CollisionGrid, column: number, row: number, a: Vec2, b: Vec2, halfSize: number): boolean {
+  const u = grid.cellCentre(column)
+  const v = grid.cellCentre(row)
+  const reach = halfSize + CELL_HALF_SIDE_TILES
+  const enters = Math.max(0, timeWithin(a.x, b.x, u, reach, 'enters'), timeWithin(a.y, b.y, v, reach, 'enters'))
+  const leaves = Math.min(1, timeWithin(a.x, b.x, u, reach, 'leaves'), timeWithin(a.y, b.y, v, reach, 'leaves'))
+  return enters < leaves
+}
+
+/** When a point moving from `from` (time 0) to `to` (time 1) comes within `reach` of `centre`, or goes out of it. */
+function timeWithin(from: number, to: number, centre: number, reach: number, moment: 'enters' | 'leaves'): number {
+  const enters = moment === 'enters'
+  if (from === to) return Math.abs(from - centre) < reach === enters ? -Infinity : Infinity
+  const nearSide = to > from === enters ? centre - reach : centre + reach
+  return (nearSide - from) / (to - from)
 }

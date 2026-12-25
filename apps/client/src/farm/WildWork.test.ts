@@ -2,7 +2,7 @@ import { CollisionGrid, vec2, type WildSpot } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import type { Player } from '../entities/Player'
 import { ACTION } from '../constants/interaction'
-import { WILD_SWING } from '../constants/wilds'
+import { WILD_SWING, WILD_WALK_TRIES } from '../constants/wilds'
 import { WildWork, type BlowResult } from './WildWork'
 
 /** The farmer as far as WildWork drives it: which cycle plays. */
@@ -87,5 +87,31 @@ describe('WildWork', () => {
     const [walk] = beside.log
     const [u, v] = walk!.replace('walk ', '').split(',').map(Number) as [number, number]
     expect(u + v - (rock.position.x + rock.position.y)).toBeLessThanOrEqual(0.3)
+  })
+
+  it('never swings from out of reach: stopped short it walks again, then gives up', () => {
+    const { player, log } = fakePlayer()
+    const far: WildSpot = { ...spot, position: vec2(8, 5) }
+    let landed = 0
+    let gaveUp = 0
+    const work = new WildWork(
+      player,
+      new CollisionGrid(10, 10),
+      () => {
+        landed++
+        return 'again'
+      },
+      () => {},
+      false,
+      () => gaveUp++,
+    )
+    expect(work.start({ spot: far, action: ACTION.mine, solid: true })).toBe(true)
+    // The walk ends where it began, as when something the path did not see stops the farmer.
+    for (let i = 0; i < WILD_WALK_TRIES; i++) work.update(WILD_SWING[ACTION.mine].durationMs)
+    expect(log).toHaveLength(WILD_WALK_TRIES)
+    expect(log.every((entry) => entry.startsWith('walk'))).toBe(true)
+    expect(landed).toBe(0)
+    expect(gaveUp).toBe(1)
+    expect(work.isBusy).toBe(false)
   })
 })
