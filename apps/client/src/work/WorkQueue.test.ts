@@ -108,6 +108,40 @@ describe('WorkQueue', () => {
     expect(landed).toEqual([{ u: 2, v: 2, action: ACTION.till }])
   })
 
+  it('works only the marks whose turn it is, however near the others are', () => {
+    const { scene } = fakeScene()
+    const landed: WorkJob[] = []
+    const queue = new WorkQueue(scene, fakePlayer(2.5, 2.5), new CollisionGrid(10, 10), (job) => {
+      landed.push(job)
+      return true
+    })
+    const beside: WorkJob = { u: 2, v: 2, action: ACTION.till, chore: 1 }
+    queue.add(beside)
+    // Something else is his to do now (a rock): the marks wait.
+    queue.update(WORK_IMPACT_MS.till! * 2)
+    expect(landed).toEqual([])
+    queue.turn = 1
+    queue.update(WORK_IMPACT_MS.till!)
+    expect(landed).toEqual([beside])
+  })
+
+  it('drops one chore, out of the swing he was in, and leaves the marks of the others', () => {
+    const { scene } = fakeScene()
+    const player = fakePlayer(2.5, 2.5)
+    const queue = new WorkQueue(scene, player, new CollisionGrid(10, 10), () => true)
+    const later: WorkJob = { u: 5, v: 5, action: ACTION.till, chore: 2 }
+    for (const v of [2, 3]) queue.add({ u: 2, v, action: ACTION.till, chore: 1 })
+    queue.add(later)
+    queue.turn = 1
+    queue.update(WORK_IMPACT_MS.till! / 2)
+    expect(queue.isWorking).toBe(true)
+
+    queue.drop(1)
+    expect(player.endWork).toHaveBeenCalledTimes(1)
+    expect(queue.isWorking).toBe(false)
+    expect(queue.pending).toEqual([later])
+  })
+
   it('pauses walking to a queued cell without dropping it and resumes when unpaused', () => {
     const { scene } = fakeScene()
     const player = fakePlayer(0.5, 0.5)

@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest'
+import type { Box } from '../names/nameBox'
+import { choosePoses, type PinPose, type StandingPin } from './pinPose'
+
+/** A small rock standing on (x, y), its pin's beak near its top. */
+const rock = (x: number, y: number): Box => ({ left: x - 14, right: x + 14, top: y - 22, bottom: y })
+const pinOn = (x: number, y: number, pose: PinPose = 'up'): StandingPin => ({
+  tip: { x, y: y - 17 },
+  pose,
+  thing: rock(x, y),
+})
+const near = (pins: StandingPin[], others: Box[] = []) => choosePoses(pins, others, false, 1)
+
+describe('choosePoses', () => {
+  it('stands every pin straight up where none is in the way of another', () => {
+    expect(near([pinOn(0, 0), pinOn(100, 0), pinOn(0, 120)], [rock(200, 0)])).toEqual(['up', 'up', 'up'])
+  })
+
+  it('leans away from a thing in the queue that it would hide, with the camera near and away', () => {
+    // The front rock's pin covers the one behind it, a little to its right (the critic's 6 on the rock of the 4).
+    const pins = [pinOn(10, -40), pinOn(0, 0)]
+    expect(near(pins)).toEqual(['up', 'left'])
+    expect(choosePoses(pins, [], true, 1 / 0.67)).toEqual(['up', 'left'])
+    expect(near([pinOn(-10, -40), pinOn(0, 0)])).toEqual(['up', 'right'])
+  })
+
+  it('leans away from what one may tap next, to the side where it hides no other number', () => {
+    const behind = rock(0, -32)
+    expect(near([pinOn(0, 0)], [behind])).toEqual(['left'])
+    expect(near([pinOn(-30, -5), pinOn(0, 0)], [behind])).toEqual(['up', 'right'])
+  })
+
+  it('leaves a crown alone: a disc hides next to nothing of it', () => {
+    expect(near([pinOn(0, 0)], [{ left: -70, right: 70, top: -200, bottom: -10 }])).toEqual(['up'])
+  })
+
+  it('keeps leaning while both ways hide as little, so it does not swing back and forth', () => {
+    const hiddenAtItsEdge: Box = { left: 11, right: 31, top: -50, bottom: -20 }
+    expect(near([pinOn(0, 0)], [hiddenAtItsEdge])).toEqual(['up'])
+    expect(near([pinOn(0, 0, 'left')], [hiddenAtItsEdge])).toEqual(['left'])
+  })
+})

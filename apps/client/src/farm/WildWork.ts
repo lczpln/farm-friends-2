@@ -57,6 +57,11 @@ export class WildWork {
     return this.state !== 'idle'
   }
 
+  /** At the piece, swinging. */
+  get isSwinging(): boolean {
+    return this.state === 'swinging'
+  }
+
   /** The piece being cleared now, if any. */
   get current(): WildJob | undefined {
     return this.job

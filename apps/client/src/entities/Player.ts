@@ -140,6 +140,11 @@ export class Player implements NameNeighbour {
     return this.walker.destination
   }
 
+  /** Tiles left of the path they walk, 0 when they walk none. */
+  get walkLeft(): number {
+    return this.walker.leftFrom(this.position)
+  }
+
   walkPath(waypoints: readonly Vec2[]): void {
     this.walker.follow(waypoints)
   }

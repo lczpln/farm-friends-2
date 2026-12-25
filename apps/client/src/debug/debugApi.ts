@@ -66,6 +66,10 @@ export interface DebugApi {
   soil(u: number, v: number): { terrain: string | null; wet: boolean; water: number }
   /** Cells marked for work, not yet done. */
   pendingWork(): number
+  /** What the farmer was told to do, in order (the first is the one he is on): a map piece's id, or `plots`. */
+  chores(): (number | 'plots')[]
+  /** The numbers over what waits its turn, and where to tap each on the page. */
+  choreNumbersOnPage(): (ScreenPoint & { number: number })[]
   /** The action held as a tool ("Na mão"), or null. */
   toolInHand(): string | null
   /** Cells ("u,v") outlined as taking water while the can is in hand (#154). */
@@ -261,6 +265,8 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       return { terrain: soil.terrain ?? null, wet: soil.wet, water: soil.water }
     },
     pendingWork: () => scene.debugView.pendingWork,
+    chores: () => scene.debugView.chores,
+    choreNumbersOnPage: () => scene.debugView.chorePins.map(({ number, x, y }) => ({ number, ...worldToPage(x, y) })),
     toolInHand: () => scene.debugView.toolInHand ?? null,
     waterOutlined: () => scene.debugView.waterOutlined,
     movePreview: () => {

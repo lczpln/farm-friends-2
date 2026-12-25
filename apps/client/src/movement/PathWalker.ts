@@ -20,6 +20,18 @@ export class PathWalker {
     return this.isWalking ? this.waypoints[this.waypoints.length - 1] : undefined
   }
 
+  /** Tiles left of the way from `position`, 0 when not walking. */
+  leftFrom(position: Vec2): number {
+    let left = 0
+    let from = position
+    for (let i = this.index; i < this.waypoints.length; i++) {
+      const to = this.waypoints[i]!
+      left += Math.hypot(to.x - from.x, to.y - from.y)
+      from = to
+    }
+    return left
+  }
+
   follow(waypoints: readonly Vec2[]): void {
     this.waypoints = waypoints
     this.index = 0

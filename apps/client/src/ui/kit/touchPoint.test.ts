@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { TOUCH_FEEDBACK } from '../../constants/ui'
-import { aboveTouch, clearOfFarmer } from './touchPoint'
+import { FLOAT_LABEL, TOUCH_FEEDBACK } from '../../constants/ui'
+import { aboveTouch, clearOfFarmer, clearOfTargets } from './touchPoint'
 
 const screen = { width: 360, height: 640 }
 
@@ -31,5 +31,33 @@ describe('clearOfFarmer', () => {
       x: 180 + TOUCH_FEEDBACK.nearFarmer,
       y: 300,
     })
+  })
+})
+
+describe('clearOfTargets', () => {
+  const { halfWidth, halfHeight, gap } = TOUCH_FEEDBACK.label
+  const numberAt = (x: number, bottom: number) => ({ left: x - 16, right: x + 16, top: bottom - 38, bottom })
+
+  it('starts an answer over the numbers it would cross as it rises, one after another', () => {
+    const lower = numberAt(100, 310)
+    const higher = numberAt(110, lower.top - 4)
+    const start = { x: 100, y: 300 }
+    expect(clearOfTargets(start, [lower])).toEqual({ x: 100, y: lower.top - gap - halfHeight })
+    expect(clearOfTargets(start, [higher, lower])).toEqual({ x: 100, y: higher.top - gap - halfHeight })
+  })
+
+  it('leaves alone an answer beside the numbers, over them or that stops short of them', () => {
+    const number = numberAt(100, 300)
+    for (const point of [
+      { x: number.right + halfWidth, y: 290 },
+      { x: 100, y: number.top - halfHeight },
+      { x: 100, y: number.bottom + halfHeight + FLOAT_LABEL.rise },
+    ])
+      expect(clearOfTargets(point, [number])).toEqual(point)
+  })
+
+  it('stays where it was when the numbers leave no room above them', () => {
+    const point = { x: 100, y: 40 }
+    expect(clearOfTargets(point, [numberAt(100, 45)])).toEqual(point)
   })
 })

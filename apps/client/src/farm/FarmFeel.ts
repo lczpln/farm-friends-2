@@ -14,7 +14,8 @@ import { DEFAULT_FLIGHT, FlyingIcons, type ScreenPoint } from '../ui/kit/FlyingI
 import type { FloatingLabels, LabelLook } from '../ui/kit/FloatingLabels'
 import type { LabelFlight } from '../ui/kit/LabelFlight'
 import type { Toast } from '../ui/kit/Toast'
-import { aboveTouch, clearOfFarmer, type ScreenSize } from '../ui/kit/touchPoint'
+import type { Box } from '../names/nameBox'
+import { aboveTouch, clearOfFarmer, clearOfTargets, type ScreenSize } from '../ui/kit/touchPoint'
 
 /** Units of a harvest shown flying to the bag, at most. */
 const MAX_HARVEST_FLYING = 3
@@ -48,6 +49,8 @@ export class FarmFeel {
       screen: () => ScreenSize
       /** The farmer on the screen: his middle and the top of his head (answers never sit on his face). */
       farmer: () => { x: number; headTop: number }
+      /** What hangs on the screen for a finger (a queue's numbers, open bubbles): answers start clear of it. */
+      targets?: () => readonly Box[]
       /** Where payout coins start on the screen (the box, or the top of the screen when it is off screen). */
       payoutFrom: () => ScreenPoint
     },
@@ -88,7 +91,12 @@ export class FarmFeel {
   }
 
   private above(event: { screenX: number; screenY: number }): ScreenPoint {
-    return clearOfFarmer(aboveTouch({ x: event.screenX, y: event.screenY }, this.parts.screen()), this.parts.farmer())
+    const { screen, farmer } = this.parts
+    return this.offTargets(clearOfFarmer(aboveTouch({ x: event.screenX, y: event.screenY }, screen()), farmer()))
+  }
+
+  private offTargets(point: ScreenPoint): ScreenPoint {
+    return clearOfTargets(point, this.parts.targets?.() ?? [])
   }
 
   private harvested(event: FeedbackEvents['harvested']): void {
@@ -151,7 +159,7 @@ export class FarmFeel {
       stars.reveal(event.stars, at, (i) => audio.play(SOUND.confirm, STAR_TICK_STEPS[i] ?? 0))
     }
     if (event.xp <= 0) return
-    const xpAt = { x: at.x, y: at.y - (event.stars > 0 ? XP_LABEL.above : 0) }
+    const xpAt = this.offTargets({ x: at.x, y: at.y - (event.stars > 0 ? XP_LABEL.above : 0) })
     if (event.restedXp > 0) {
       this.flyBonusXp(event, xpAt)
       return
@@ -181,7 +189,7 @@ export class FarmFeel {
     const xp = Math.floor(event.xp)
     if (xp <= 0) return
     const at = this.above(event)
-    this.flyXp(xp, { x: at.x, y: at.y - XP_LABEL.above }, { holdMs: XP_LABEL.holdMs })
+    this.flyXp(xp, this.offTargets({ x: at.x, y: at.y - XP_LABEL.above }), { holdMs: XP_LABEL.holdMs })
   }
 
   /** "+N XP" rises at `at`, holds, then flies into the Nível medal. */

@@ -140,6 +140,22 @@ export class Interactions {
     return this.gatesByDoor.get(doorName) ?? []
   }
 
+  /** What a tap on this one piece offers, wherever the finger was (the number over it); undefined when it is gone. */
+  onPiece(pieceId: number): Interactable | undefined {
+    const target = this.find(pieceId)
+    return target && this.pieceTarget(target, vec2(target.foot.x, target.foot.y))
+  }
+
+  /** A piece's picture as it stands now; undefined when it is gone. */
+  imageOf(pieceId: number): Phaser.GameObjects.Image | undefined {
+    return this.find(pieceId)?.image
+  }
+
+  /** The pictures of all pieces that take taps. */
+  get images(): Phaser.GameObjects.Image[] {
+    return this.pieces.map(({ image }) => image)
+  }
+
   /** A piece that is gone (a grown rock broken) takes no more taps. */
   removePiece(pieceId: number): void {
     const index = this.pieces.findIndex((candidate) => candidate.piece.id === pieceId)
@@ -224,8 +240,12 @@ export class Interactions {
 
   /** A piece stands at a new foot (tiles): the keyboard reaches it there. */
   moveFoot(pieceId: number, foot: Vec2): void {
-    const target = this.pieces.find((candidate) => candidate.piece.id === pieceId)
+    const target = this.find(pieceId)
     if (target) target.foot = vec2(foot.x, foot.y)
+  }
+
+  private find(pieceId: number): PieceTarget | undefined {
+    return this.pieces.find((candidate) => candidate.piece.id === pieceId)
   }
 
   /** Whether a cell (whole tiles) lies in a zone of this kind (its centre is inside the zone's area). */
