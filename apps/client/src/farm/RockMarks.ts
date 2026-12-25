@@ -11,11 +11,9 @@ export function isRockSpot(spot: WildSpot): boolean {
   return wildSheetOf(spot.frame)?.tool === WILD_TOOL.picareta
 }
 
-/** How strongly the gravel shows at this share of its day: whole at first, then stepping down to nothing at 1. */
+/** How strongly the gravel shows at this share of its day: whole at first, then fading evenly to nothing at 1. */
 export function rubbleStrength(age: number): number {
-  const { rubbleWholeFor, rubbleFadeSteps } = ROCK_MARKS
-  const left = (1 - age) / (1 - rubbleWholeFor)
-  return Math.min(1, Math.max(0, Math.ceil(left * rubbleFadeSteps) / rubbleFadeSteps))
+  return Math.min(1, Math.max(0, (1 - age) / (1 - ROCK_MARKS.rubbleWholeFor)))
 }
 
 /**
