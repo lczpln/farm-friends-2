@@ -24,12 +24,23 @@ const person = (id: string, x: number, y: number, more: Partial<NamePerson> = {}
 class Stage {
   private now = 0
   readonly motion = new NameMotion()
+  /** Where the local player is, and how far they walk in a frame. */
+  player = { x: 0, y: 0 }
+  stride = 0
 
   run(ms: number, people: readonly NamePerson[], bystanders: readonly NameBody[] = []): Map<string, ShownName> {
     let shown: ShownName[] = []
     for (const end = this.now + ms; this.now < end; this.now += FRAME_MS) {
-      const from = { x: 0, y: 0 }
-      shown = this.motion.update({ now: this.now, scale: 1, people, bystanders, obstacles: [], from, still: false })
+      this.player = { x: this.player.x + this.stride, y: 0 }
+      shown = this.motion.update({
+        now: this.now,
+        scale: 1,
+        people,
+        bystanders,
+        obstacles: [],
+        from: this.player,
+        still: false,
+      })
     }
     return new Map(shown.map((name) => [name.id, name]))
   }
@@ -66,6 +77,26 @@ describe('NameMotion', () => {
     const ana = person('ana', 0, 40, { speaking: true })
     const passing = person('beto', 0, 20, { moving: true })
     expect(isSeen(stage.run(400, [ana, passing]).get('ana'))).toBe(true)
+  })
+
+  it('hides the name of who walks while another name would cover its beak', () => {
+    const stage = new Stage()
+    const ana = person('ana', 0, 40, { speaking: true })
+    const behindHerName = person('beto', 0, 24, { moving: true })
+    const shown = stage.run(400, [ana, behindHerName])
+    expect(isSeen(shown.get('ana'))).toBe(true)
+    expect(shown.has('beto')).toBe(false)
+  })
+
+  it('keeps the same names while the player walks along a crowd, and favours the nearest once they stop', () => {
+    const stage = new Stage()
+    const crowd = Array.from({ length: 6 }, (_, i) => person(`p${i}`, i * 14, 0, { width: 100 }))
+    const names = (ms: number) => [...stage.run(ms, crowd).keys()]
+    expect(names(1000)).toEqual(['p0', 'p1', 'p5'])
+    stage.stride = 2.4
+    expect(names(960)).toEqual(['p0', 'p1', 'p5'])
+    stage.stride = 0
+    expect(names(1500)).toEqual(['p0', 'p4', 'p5'])
   })
 
   it('shows a hidden name at once when its owner is tapped', () => {

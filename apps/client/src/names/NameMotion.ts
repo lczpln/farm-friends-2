@@ -2,6 +2,11 @@ import { NAME_RANK, NAME_SMALL_MOVE, NAME_SPOTS, NAME_TIMES } from '../constants
 import { faceOf, touches, wholeBodyOf, type Box, type NameBody } from './nameBox'
 import { chipAt, layOutNames, NO_NAMES, stringAt, type NamedBody, type NameLayout, type NameSpot } from './nameLayout'
 
+interface Point {
+  readonly x: number
+  readonly y: number
+}
+
 /** Another player on the map and their chip. */
 export interface NamePerson extends NameBody {
   readonly width: number
@@ -21,7 +26,7 @@ export interface NameFrame {
   readonly bystanders: readonly NameBody[]
   readonly obstacles: readonly Box[]
   /** Names nearest to here go first (the local player, world px). */
-  readonly from: { readonly x: number; readonly y: number }
+  readonly from: Point
   /** Names never slide, they fade from place to place. */
   readonly still: boolean
 }
@@ -69,6 +74,10 @@ export class NameMotion {
   private layoutKey = ''
   private lookedAt = -Infinity
   private last: number | undefined
+  /** Where the local player last stood: "nearest" is told from there, or the names would change as they walk by. */
+  private stood: Point | undefined
+  private seenAt: Point = { x: NaN, y: NaN }
+  private steppedAt = -Infinity
 
   update(frame: NameFrame): ShownName[] {
     const { now, people, bystanders, scale } = frame
@@ -76,6 +85,7 @@ export class NameMotion {
     this.last = now
     const everybody = [...people, ...bystanders]
     this.noteMoves(everybody, now)
+    this.noteWhereFrom(frame)
     const walkers = everybody.filter((body) => this.isWalking(body, now))
     const line = people.filter((person) => !person.silent).sort((a, b) => this.rank(a, frame) - this.rank(b, frame))
     this.lookAgain(frame, everybody, line)
@@ -102,14 +112,21 @@ export class NameMotion {
     for (const id of this.states.keys()) if (!present.has(id)) this.states.delete(id)
   }
 
+  private noteWhereFrom({ from, now }: NameFrame): void {
+    if (from.x !== this.seenAt.x || from.y !== this.seenAt.y) this.steppedAt = this.stood ? now : -Infinity
+    this.seenAt = { x: from.x, y: from.y }
+    if (now - this.steppedAt >= NAME_TIMES.settlesAfter) this.stood = this.seenAt
+  }
+
   private isWalking(body: NameBody, now: number): boolean {
     return now - (this.movedAt.get(body.id) ?? -Infinity) < NAME_TIMES.settlesAfter
   }
 
   /** Who was tapped, who speaks, then the nearest; a name on show holds its turn. */
   private rank(person: NamePerson, { from, scale }: NameFrame): number {
+    const { x, y } = this.stood ?? from
     // The ground is drawn half as tall as it is wide.
-    const distance = Math.hypot(person.x - from.x, (person.y - from.y) * 2) / scale
+    const distance = Math.hypot(person.x - x, (person.y - y) * 2) / scale
     return (
       distance +
       (person.tapped ? NAME_RANK.tapped : 0) +
@@ -155,8 +172,9 @@ export class NameMotion {
     for (const person of line) {
       if (!this.isWalking(person, now)) continue
       const chip = chipAt(asNamed(person), PLAIN_SPOT, scale)
+      const withBeak = { ...chip, bottom: person.y - person.head }
       const inTheWay =
-        taken.some((box) => touches(chip, box)) ||
+        taken.some((box) => touches(withBeak, box)) ||
         everybody.some((body) => body.id !== person.id && touches(chip, faceOf(body)))
       if (inTheWay && !mustShow(person)) continue
       spots.set(person.id, PLAIN_SPOT)
