@@ -20,6 +20,7 @@ import {
   LOCK_BADGE,
 } from '../constants/interaction'
 import { prefersReducedMotion, shakeFeel } from '../ui/kit/feel'
+import { setGrey } from '../ui/kit/greyIcon'
 import { iconFrame } from '../ui/icons'
 import { bubbleAnchors } from '../view/keepScreensFixed'
 import { BubbleRowText } from './BubbleRowText'
@@ -559,15 +560,9 @@ export class ActionBubbles {
   private setEmpty(bubble: Bubble, empty: boolean): void {
     const { paper, icon } = bubble
     bubble.empty = empty
-    if (empty) {
-      paper.setTint(BUBBLE_EMPTY.paperTint)
-      if (!icon.filters) icon.enableFilters()
-      icon.filters!.internal.clear()
-      icon.filters!.internal.addColorMatrix().colorMatrix.saturate(BUBBLE_EMPTY.iconSaturate)
-    } else {
-      paper.clearTint()
-      icon.filters?.internal.clear()
-    }
+    if (empty) paper.setTint(BUBBLE_EMPTY.paperTint)
+    else paper.clearTint()
+    setGrey(icon, empty)
   }
 
   /**

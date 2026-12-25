@@ -6,8 +6,10 @@ import { ICONS_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
 import { HUD_ICON, HUD_LAYER, TOOL_CHIP } from '../../constants/hud'
 import { UI_DEPTH } from '../../constants/ui'
+import { BUBBLE_EMPTY } from '../../constants/interaction'
 import { iconFrame } from '../icons'
 import { pressFeel, pulseFeel } from '../kit/feel'
+import { setGrey } from '../kit/greyIcon'
 import { CountBadge, ensurePressedSlotTexture } from '../kit/pressedSlot'
 import { DropShadow } from './DropShadow'
 import { dropCounts } from './dropCounts'
@@ -59,6 +61,8 @@ export class ToolChip {
   private look: ToolLook | undefined
   /** How far the chip has slid down while being put away (screen art px); 0 at rest. */
   private slide = 0
+  /** How far the count is off its place in its hop at 0 (screen art px). */
+  private countLift = 0
   private leaving: Phaser.Tweens.Tween | undefined
   /** What was in hand ran out: the chip shows it empty for a moment before it leaves. */
   private spent: Phaser.Time.TimerEvent | undefined
@@ -166,6 +170,7 @@ export class ToolChip {
     this.tool.setFrame(iconFrame(this.scene, look.iconId))
     this.count.setVisible(look.count !== undefined).setText(look.count === undefined ? '' : String(look.count))
     this.setDrops(look.water)
+    this.setUsedUp(look.count === 0, before?.count)
     this.layout()
     if (arrives) this.slideIn()
     if (toolChanged) pulseFeel(this.scene, [this.tool])
@@ -201,7 +206,8 @@ export class ToolChip {
   runOut(leaves: { stow: (tool: StowedTool) => void } | { gone: () => void }): void {
     if (!this.isShown) return
     this.cancelAreaHold()
-    this.spent = this.scene.time.delayedCall(TOOL_CHIP.spentHoldMs, () => {
+    const holdMs = 'stow' in leaves ? TOOL_CHIP.dryHoldMs : TOOL_CHIP.usedUpHoldMs
+    this.spent = this.scene.time.delayedCall(holdMs, () => {
       this.spent = undefined
       if ('stow' in leaves) {
         const tool = this.putAway()
@@ -261,6 +267,30 @@ export class ToolChip {
       return HUD_SCENE.toolChipWide
     }
     return look.water || look.area !== undefined ? HUD_SCENE.toolChip : HUD_SCENE.toolChipShort
+  }
+
+  /** Nothing left of what is in hand: its icon turns grey, as a bubble at 0, and the count hops when it gets there. */
+  private setUsedUp(usedUp: boolean, countBefore: number | undefined): void {
+    setGrey(this.tool, usedUp)
+    this.tool.setAlpha(usedUp ? BUBBLE_EMPTY.iconAlpha : 1)
+    if (!usedUp || !countBefore) return
+    const { px, ms } = TOOL_CHIP.zeroHop
+    const hop = { px: 0 }
+    this.scene.tweens.add({
+      targets: hop,
+      px,
+      duration: ms / 2,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+      onUpdate: () => {
+        this.countLift = Math.round(hop.px)
+        this.layout()
+      },
+      onComplete: () => {
+        this.countLift = 0
+        this.layout()
+      },
+    })
   }
 
   /** The area slot shows the picked shape; a new pick pops its glyph. */
@@ -329,7 +359,7 @@ export class ToolChip {
     // hides little of the packet; the can's drops sit between niche and button.
     const nicheRight = nicheX + this.niche.width / 2
     const nicheTop = middleY - this.niche.height / 2
-    this.count.placeBottomRight(nicheRight + TOOL_CHIP.countOut, nicheTop + TOOL_CHIP.countDrop)
+    this.count.placeBottomRight(nicheRight + TOOL_CHIP.countOut, nicheTop + TOOL_CHIP.countDrop - this.countLift)
     // The area slot sits just left of the button; the drops fill what is left between it and the niche.
     const slotX = buttonX - this.button.width / 2 - TOOL_CHIP.inset - AREA_SLOT.size / 2
     this.areaSlot.setPosition(slotX, middleY)
