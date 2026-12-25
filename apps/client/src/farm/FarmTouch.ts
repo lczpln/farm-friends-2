@@ -68,7 +68,7 @@ import type { BagPanel } from '../ui/BagPanel'
 import type { EnergyCostTag } from '../ui/EnergyCostTag'
 import type { FarmerPin } from '../ui/FarmerPin'
 import type { FarmHud } from '../ui/FarmHud'
-import type { StowedTool, ToolChip, ToolLook } from '../ui/hud/ToolChip'
+import type { ToolChip, ToolLook } from '../ui/hud/ToolChip'
 import type { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
 import type { TakenOverPanel } from '../ui/TakenOverPanel'
 import type { Toast } from '../ui/kit/Toast'
@@ -538,47 +538,40 @@ export class FarmTouch {
     }
   }
 
-  /** The player put the tool away (its check, or a tap where it can never work): the chip slides down with a sound. */
+  /** The tool goes away (its check, a tap where it can never work, or it ran out): the chip slides down with a sound. */
   putToolAway(): void {
-    if (this.rodHeld) this.parts.walker.cancelArrival()
-    this.emptyHand()
-    const tool = this.parts.chip.putAway()
-    if (tool) this.stow(tool)
+    this.parts.interior?.coop.clear()
+    const p = this.parts
+    p.painter.done()
+    if (this.rodHeld) p.walker.cancelArrival()
+    const tool = p.chip.putAway()
+    p.area()?.hide()
+    p.area()?.closeFan()
+    p.costTag.hide()
+    if (tool) p.feedback.emit('toolStowed', { iconId: tool.iconId, screenX: tool.x, screenY: tool.y })
   }
 
   /**
-   * Each frame: seeds or a can that ran out put themselves away (Lucas 2026-12-25), once the last of the work is done and
-   * the server took it (a refused planting gives the seed back) and no finger is still painting.
+   * Each frame: seeds or a can that ran out put themselves away as if the player had (Lucas 2026-12-25), once the last of
+   * the work is done and the server took it (a refused planting gives the seed back) and no finger is still painting.
    */
   putSpentAway(): void {
-    const { painter, store, work, session, chip, audio, scene } = this.parts
+    const { painter, store, work, session, scene } = this.parts
     const { action, seedId } = painter
     if (!painter.isHolding || !isSpent({ action, seedId }, store.doc)) return
     if (scene.input.activePointer.isDown || session.pendingCommands > 0) return
     if (work.pending.some((job) => job.action === action)) return
-    this.emptyHand()
-    if (seedId) chip.runOut({ gone: () => audio.play(SOUND.toolStowed) })
-    else chip.runOut({ stow: (tool) => this.stow(tool) })
+    this.putToolAway()
   }
 
   private putToolDown(): void {
-    this.emptyHand()
-    this.parts.chip.hide()
-  }
-
-  /** Nothing in the hand any more, nor its marks, cost and area on the screen. */
-  private emptyHand(): void {
+    this.parts.interior?.coop.clear()
     const p = this.parts
-    p.interior?.coop.clear()
     p.painter.done()
     p.area()?.hide()
     p.area()?.closeFan()
+    p.chip.hide()
     p.costTag.hide()
-  }
-
-  /** A tool flies from its chip into the Bolsa. */
-  private stow(tool: StowedTool): void {
-    this.parts.feedback.emit('toolStowed', { iconId: tool.iconId, screenX: tool.x, screenY: tool.y })
   }
 
   private openNearest(): void {

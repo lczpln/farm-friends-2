@@ -13,7 +13,6 @@ import type Phaser from 'phaser'
 import { BarnRoom } from './BarnRoom'
 import { MILK_MS, MILK_JETS_MS } from '../constants/barn'
 import { CHARACTER_CYCLE } from '../constants/character'
-import { SOUND } from '../constants/audio'
 import { GRIND_MS, GRIND_TURNS, HEN_SOUNDS } from '../constants/coop'
 import { WORK_LOOK } from '../constants/effects'
 import { ACTION } from '../constants/interaction'
@@ -80,10 +79,11 @@ export class CoopActions {
   private showChip() {
     if (!this.held) return
     const count = this.count(this.held)
-    this.ui.chip.show({ iconId: this.held, count })
-    if (count) return
-    this.held = undefined
-    this.ui.chip.runOut({ gone: () => this.ui.audio.play(SOUND.toolStowed) })
+    if (count) this.ui.chip.show({ iconId: this.held, count })
+    else {
+      this.held = undefined
+      this.ui.chip.putAway()
+    }
   }
   private count(item: string) {
     return countOf(this.session.store.doc.inventory, item)
