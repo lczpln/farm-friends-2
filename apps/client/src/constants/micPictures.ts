@@ -174,28 +174,28 @@ export const MIC_LIGHT_OFF = {
   colours: COLOURS,
 } as const
 
-/** On the name chip of a player this player muted: the paper disc, crossed out. */
+/** On the name chip of a player this player muted: the paper disc with the button's dark microphone, crossed out. */
 export const CHIP_MUTED = {
   key: 'voz-nome-mudo',
   rows: [
     '......OOOOOO......',
     '....OOffffffOO....',
     '...OffffffffffO...',
-    '..OrrffffffffffO..',
-    '.OfrrrfnnnffffffO.',
-    '.OffrrrfnnnfffffO.',
-    'OffffrrrfnnffffffO',
-    'OfffffrrrfnffffffO',
-    'OffffffrrrfffffffO',
-    'OfffnfnfrrrfnffffO',
-    'OfffnffnfrrrfffffO',
-    'OffffnffffrrrffffO',
-    '.OffffnnnnfrrrffO.',
-    '.OffffffnfffrrrfO.',
-    '..OfffnnnnnffrrO..',
+    '..OrrfffnnfffffO..',
+    '.OfrrrfnnnnfffffO.',
+    '.OffrrrnnnnfffffO.',
+    'OffffrrrnnnffffffO',
+    'OffffnrrrnnfnffffO',
+    'OffffnfrrrnfnffffO',
+    'OffffnffrrrfnffffO',
+    'OfffffnffrrrfffffO',
+    'OffffffnnnrrrffffO',
+    '.OffffffnnfrrrffO.',
+    '.OffffffnnffrrrfO.',
+    '..OfffnnnnnnfrrO..',
     '...OffffffffffO...',
     '....OOffffffOO....',
     '......OOOOOO......',
   ],
-  colours: { O: 0x30140f, n: 0x9a7f66, f: 0xfdd6b0, r: 0xc93b2b },
+  colours: { O: 0x30140f, n: 0x30140f, f: 0xfdd6b0, r: 0xc93b2b },
 } as const

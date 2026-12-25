@@ -272,5 +272,6 @@ and some walking past. Median frame in ms, names on and off taking turns in one 
 | 8 other players | 37.6 to 39.1 | 36.6 to 38.1 | 0.24 / 2.4 |
 | 10 other players | 36.6 to 38.5 | 36.7 to 39.4 | 0.24 / 3.1 |
 
-A full map (29 others within 3 tiles, 10 of them walking), the rules alone in Node: 0.2 to 0.4 ms a frame, 95 % of the
-frames under 2 ms, the worst about 3 ms. Not yet measured on a real phone.
+A full map (29 others within 3 tiles, 10 of them walking), the rules alone in Node: about 0.1 ms a frame, 95 % of the
+frames under 0.3 ms. Looking for everybody's place again, only when somebody stops, leaves or speaks, takes 2.3 ms (median) to
+5 ms (worst) once warm. Not yet measured on a real phone.

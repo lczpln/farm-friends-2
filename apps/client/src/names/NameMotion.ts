@@ -2,11 +2,6 @@ import { NAME_RANK, NAME_SMALL_MOVE, NAME_SPOTS, NAME_TIMES } from '../constants
 import { faceOf, touches, wholeBodyOf, type Box, type NameBody } from './nameBox'
 import { chipAt, layOutNames, NO_NAMES, stringAt, type NamedBody, type NameLayout, type NameSpot } from './nameLayout'
 
-interface Point {
-  readonly x: number
-  readonly y: number
-}
-
 /** Another player on the map and their chip. */
 export interface NamePerson extends NameBody {
   readonly width: number
@@ -26,7 +21,7 @@ export interface NameFrame {
   readonly bystanders: readonly NameBody[]
   readonly obstacles: readonly Box[]
   /** Names nearest to here go first (the local player, world px). */
-  readonly from: Point
+  readonly from: { readonly x: number; readonly y: number }
   /** Names never slide, they fade from place to place. */
   readonly still: boolean
 }
@@ -73,11 +68,9 @@ export class NameMotion {
   private layout: NameLayout = NO_NAMES
   private layoutKey = ''
   private lookedAt = -Infinity
+  /** Who had their place looked for the last time. */
+  private lookedFor: ReadonlySet<string> = new Set()
   private last: number | undefined
-  /** Where the local player last stood: "nearest" is told from there, or the names would change as they walk by. */
-  private stood: Point | undefined
-  private seenAt: Point = { x: NaN, y: NaN }
-  private steppedAt = -Infinity
 
   update(frame: NameFrame): ShownName[] {
     const { now, people, bystanders, scale } = frame
@@ -85,7 +78,6 @@ export class NameMotion {
     this.last = now
     const everybody = [...people, ...bystanders]
     this.noteMoves(everybody, now)
-    this.noteWhereFrom(frame)
     const walkers = everybody.filter((body) => this.isWalking(body, now))
     const line = people.filter((person) => !person.silent).sort((a, b) => this.rank(a, frame) - this.rank(b, frame))
     this.lookAgain(frame, everybody, line)
@@ -112,43 +104,33 @@ export class NameMotion {
     for (const id of this.states.keys()) if (!present.has(id)) this.states.delete(id)
   }
 
-  private noteWhereFrom({ from, now }: NameFrame): void {
-    if (from.x !== this.seenAt.x || from.y !== this.seenAt.y) this.steppedAt = this.stood ? now : -Infinity
-    this.seenAt = { x: from.x, y: from.y }
-    if (now - this.steppedAt >= NAME_TIMES.settlesAfter) this.stood = this.seenAt
-  }
-
   private isWalking(body: NameBody, now: number): boolean {
     return now - (this.movedAt.get(body.id) ?? -Infinity) < NAME_TIMES.settlesAfter
   }
 
-  /** Who was tapped, who speaks, then the nearest; a name on show holds its turn. */
+  /** Who was tapped, who speaks, then the nearest. */
   private rank(person: NamePerson, { from, scale }: NameFrame): number {
-    const { x, y } = this.stood ?? from
     // The ground is drawn half as tall as it is wide.
-    const distance = Math.hypot(person.x - x, (person.y - y) * 2) / scale
-    return (
-      distance +
-      (person.tapped ? NAME_RANK.tapped : 0) +
-      (person.speaking ? NAME_RANK.speaking : 0) +
-      (this.states.get(person.id)?.on ? NAME_RANK.onShow : 0)
-    )
+    const distance = Math.hypot(person.x - from.x, (person.y - from.y) * 2) / scale
+    return distance + (person.tapped ? NAME_RANK.tapped : 0) + (person.speaking ? NAME_RANK.speaking : 0)
   }
 
   /** Works the standing names' places out again when something they depend on changed. */
   private lookAgain(frame: NameFrame, everybody: readonly NameBody[], line: readonly NamePerson[]): void {
     const { now, scale, obstacles } = frame
-    if (now - this.lookedAt < NAME_TIMES.looksAgainEvery) return
+    const standing = line.filter((person) => !this.isWalking(person, now))
+    // Who just stopped gets a place at once, or their name would blink between the walk and the next look.
+    const isNew = standing.some((person) => !this.lookedFor.has(person.id))
+    if (!isNew && now - this.lookedAt < NAME_TIMES.looksAgainEvery) return
     this.lookedAt = now
+    this.lookedFor = new Set(standing.map((person) => person.id))
     const bodies = everybody.filter((body) => !this.isWalking(body, now))
-    const names = line.filter((person) => !this.isWalking(person, now)).map(asNamed)
-    const allFit = names.every((name) => this.layout.spots.has(name.id))
+    const names = standing.map(asNamed)
     const key = [
       scale.toFixed(3),
       ...bodies.map((body) => `${body.id} ${Math.round(body.x)} ${Math.round(body.y)} ${Math.round(body.head)}`),
       ...obstacles.map((box) => [box.left, box.top, box.right].map(roughly).join(' ')),
-      // Who goes first only matters while somebody is left out.
-      ...(allFit ? names.map(keyOf).sort() : names.map(keyOf)),
+      ...names.map(keyOf).sort(),
     ].join('|')
     if (key === this.layoutKey) return
     this.layoutKey = key
@@ -197,9 +179,7 @@ export class NameMotion {
     if (spot) {
       const others = before.filter((name) => name.id !== person.id)
       const chip = chipAt(asNamed(person), state.at, scale)
-      const inTheWay =
-        distanceOf(state.at, spot) > NAME_SMALL_MOVE * scale &&
-        [...others.map((name) => name.chip), ...obstacles].some((box) => touches(chip, box))
+      const inTheWay = [...others.map((name) => name.chip), ...obstacles].some((box) => touches(chip, box))
       if (state.alpha < UNSEEN) {
         state.at = state.wanted = spot
         state.hops = false
@@ -215,8 +195,15 @@ export class NameMotion {
         state.hops = true
     }
     if (!state.hops) state.at = slide(state.at, state.wanted, stepMs)
+    if (state.on && state.alpha === 0 && this.waitsForRoom(person, state, before, scale)) return
     const fade = state.hops ? NAME_TIMES.hopFade : NAME_TIMES.fade
     state.alpha = clampShare(state.alpha + (state.on && !state.hops ? stepMs : -stepMs) / fade)
+  }
+
+  /** Whether a name about to come in must let another slide out of its place first. */
+  private waitsForRoom(person: NamePerson, state: NameState, before: readonly ShownName[], scale: number): boolean {
+    const chip = chipAt(asNamed(person), state.at, scale)
+    return before.some(({ id, chip: other }) => id !== person.id && this.states.get(id)!.on && touches(chip, other))
   }
 
   /** A name on its way back waits until there has been room for a while: no blinking as people go by. */
@@ -245,7 +232,9 @@ export class NameMotion {
     stepMs: number,
   ): void {
     const state = this.stateOf(person.id, now)
-    const chip = chipAt(asNamed(person), state.at, scale)
+    // Once it has gone it waits until they are well past: they may be about to stop right there.
+    const room = state.veil < 1 ? NAME_SPOTS.wellPast * scale : 0
+    const chip = grown(chipAt(asNamed(person), state.at, scale), room)
     const passes = (walker: NameBody) =>
       walker.id !== person.id &&
       (touches(chip, state.at.under ? wholeBodyOf(walker) : faceOf(walker)) ||
@@ -301,6 +290,13 @@ const asNamed = (person: NamePerson): NamedBody => ({ ...person, mustShow: mustS
 const keyOf = (name: NamedBody): string => `${name.id} ${Math.round(name.width)} ${name.mustShow}`
 
 const clampShare = (share: number): number => Math.max(0, Math.min(1, share))
+
+const grown = (box: Box, by: number): Box => ({
+  left: box.left - by,
+  right: box.right + by,
+  top: box.top - by,
+  bottom: box.bottom + by,
+})
 
 const distanceOf = (a: NameSpot, b: NameSpot): number => Math.hypot(a.side - b.side, a.lift - b.lift)
 

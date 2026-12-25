@@ -65,6 +65,8 @@ export const NAME_SPOTS = {
   ownerInside: 6,
   /** Between two chips. */
   apart: 2,
+  /** How far from a chip somebody who walked behind it is well past it. */
+  wellPast: 24,
   /** The most names worked out in one crowd: more never fit on a phone's width. */
   mostTogether: 12,
 } as const
@@ -82,7 +84,7 @@ export const NAME_COST = {
 } as const
 
 /** Which names go first, against 1 for each px from the player: lower wins. */
-export const NAME_RANK = { tapped: -3000, speaking: -2000, onShow: -36 } as const
+export const NAME_RANK = { tapped: -40_000, speaking: -20_000 } as const
 
 /** When names move, go and come back (ms). */
 export const NAME_TIMES = {
@@ -93,7 +95,7 @@ export const NAME_TIMES = {
   /** A freed place nearer the owner is taken only once it has stayed free. */
   comesDownAfter: 300,
   /** A name without room comes back only once there has been room for a while. */
-  comesBackAfter: 350,
+  comesBackAfter: 450,
   /** A name that went for someone walking behind it is back this long after. */
   backAfterPassing: 200,
   passingFade: 90,
@@ -106,5 +108,5 @@ export const NAME_TIMES = {
   speakerHolds: 1.5 * SECOND_MS,
 } as const
 
-/** A move shorter than this (art px) slides even beside another name. */
-export const NAME_SMALL_MOVE = 8
+/** A move shorter than this (art px) slides even beside another name; a longer one past a name fades across. */
+export const NAME_SMALL_MOVE = 24

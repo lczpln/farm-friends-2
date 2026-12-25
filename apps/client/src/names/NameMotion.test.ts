@@ -60,6 +60,17 @@ describe('NameMotion', () => {
     expect(chip!.under).toBe(false)
   })
 
+  it('keeps a name gone until who passed behind it is well past, for they may stop right there', () => {
+    const stage = new Stage()
+    const ana = person('ana', 0, 40)
+    const passing = (x: number) => person('beto', x, 20, { moving: true })
+    const justPast = 30 + 24
+    expect(isSeen(stage.run(400, [ana, passing(justPast)]).get('ana'))).toBe(true)
+    expect(stage.run(200, [ana, passing(0)]).get('ana')?.alpha).toBe(0)
+    expect(stage.run(600, [ana, passing(justPast)]).get('ana')?.alpha).toBe(0)
+    expect(isSeen(stage.run(600, [ana, passing(100)]).get('ana'))).toBe(true)
+  })
+
   it('makes room for who stops behind a name, and only then', () => {
     const stage = new Stage()
     const ana = person('ana', 0, 40)
@@ -88,15 +99,34 @@ describe('NameMotion', () => {
     expect(shown.has('beto')).toBe(false)
   })
 
-  it('keeps the same names while the player walks along a crowd, and favours the nearest once they stop', () => {
+  it('keeps the names on show as the player walks up to somebody whose name found no place', () => {
     const stage = new Stage()
-    const crowd = Array.from({ length: 6 }, (_, i) => person(`p${i}`, i * 14, 0, { width: 100 }))
-    const names = (ms: number) => [...stage.run(ms, crowd).keys()]
-    expect(names(1000)).toEqual(['p0', 'p1', 'p5'])
-    stage.stride = 2.4
-    expect(names(960)).toEqual(['p0', 'p1', 'p5'])
+    const crowd = Array.from({ length: 5 }, (_, i) => person(`p${i}`, i * 10, 0, { width: 80 }))
+    const onShow = ['p0', 'p2']
+    expect([...stage.run(1000, crowd).keys()]).toEqual(onShow)
+    stage.stride = 0.7
+    expect([...stage.run(960, crowd).keys()]).toEqual(onShow)
+    // Somebody far away stops: every place is looked for again.
     stage.stride = 0
-    expect(names(1500)).toEqual(['p0', 'p4', 'p5'])
+    const farAway = person('longe', 900, 0)
+    expect([...stage.run(1500, [...crowd, farAway]).keys()]).toEqual([...onShow, 'longe'])
+  })
+
+  it('lets a name slide aside before another comes in, so it never blinks', () => {
+    const stage = new Stage()
+    const standing = [
+      person('ana', 8, -29, { width: 40 }),
+      person('beto', -31, -18),
+      person('caio', -40, 16, { width: 90 }),
+    ]
+    const before = stage.run(1000, standing)
+    expect(before.size).toBe(3)
+    const crowd = [...standing, person('duda', 3, 5)]
+    for (let i = 0; i < 40; i++) {
+      const shown = stage.run(FRAME_MS, crowd)
+      for (const { id } of standing) expect(shown.get(id)?.alpha).toBe(1)
+    }
+    expect(isSeen(stage.run(FRAME_MS, crowd).get('duda'))).toBe(true)
   })
 
   it('shows a hidden name at once when its owner is tapped', () => {

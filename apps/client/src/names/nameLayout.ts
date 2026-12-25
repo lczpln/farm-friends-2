@@ -21,7 +21,7 @@ export interface NameSpot {
 
 /** Everybody who stands on the map; who walks is not in it, or names would hop at each passer-by. */
 export interface NameCrowd {
-  /** The most important first. */
+  /** The most important first; a name on show in a good place goes before them, unless they must show. */
   readonly names: readonly NamedBody[]
   readonly bodies: readonly NameBody[]
   /** What else hangs over the map: a villager's tag, a bar. */
@@ -67,12 +67,16 @@ interface Place {
   readonly chip: Box
   readonly string: Box | undefined
   readonly cost: number
+  /** Where the name is now. */
+  readonly stays: boolean
 }
 
 /** A name and every place it may take, the cheapest first. */
 interface Seeker {
   readonly name: NamedBody
   readonly places: readonly Place[]
+  /** On show in a place that is still clean. */
+  readonly settled: boolean
   /** All its places together: names whose reaches never touch are none of each other's business. */
   readonly reach: Box
 }
@@ -82,6 +86,8 @@ interface Picture {
   readonly places: readonly Place[]
   readonly cost: number
 }
+
+const isFlawed = (place: Place): boolean => place.cost >= NAME_COST.flaw
 
 const EMPTY: Picture = { seekers: [], places: [], cost: 0 }
 
@@ -144,6 +150,7 @@ function seekerFor(name: NamedBody, crowd: NameCrowd, before: NameSpot | undefin
   const offer = (spot: NameSpot, chip: Box, string: Box | undefined, flaws: number) => {
     if (flaws > 0 && !name.mustShow) return
     const moved = before !== undefined && (before.under !== spot.under || Math.abs(before.side - spot.side) >= scale)
+    const stays = before !== undefined && !moved && Math.abs(before.lift - spot.lift) < NAME_SPOTS.riseStep * scale
     places.push({
       spot,
       chip,
@@ -154,6 +161,7 @@ function seekerFor(name: NamedBody, crowd: NameCrowd, before: NameSpot | undefin
         (spot.under ? NAME_COST.underFeet : 0) +
         (moved ? NAME_COST.moves : 0) +
         flaws * NAME_COST.flaw,
+      stays,
     })
   }
 
@@ -176,7 +184,7 @@ function seekerFor(name: NamedBody, crowd: NameCrowd, before: NameSpot | undefin
   }
   if (places.length === 0) return undefined
   places.sort((a, b) => a.cost - b.cost)
-  return { name, places, reach: reachOf(places) }
+  return { name, places, settled: places.some((place) => place.stays && !isFlawed(place)), reach: reachOf(places) }
 }
 
 function reachOf(places: readonly Place[]): Box {
@@ -202,27 +210,39 @@ function clash(a: Place, b: Place): boolean {
   return (a.string !== undefined && touches(a.string, b.chip)) || (b.string !== undefined && touches(b.string, a.chip))
 }
 
-/** Each name in turn takes its cheapest place the ones before it left; undefined when one is left without. */
-function pictureOf(seekers: readonly Seeker[]): Picture | undefined {
-  const places: Place[] = []
-  let cost = 0
-  for (const seeker of seekers) {
-    const place = seeker.places.find((candidate) => !places.some((taken) => clash(candidate, taken)))
+/**
+ * Each name in turn takes its cheapest place the ones before it left; undefined when one is left without. With `keeps`
+ * who has a place stays there, and the others take what is left.
+ */
+function pictureOf(seekers: readonly Seeker[], keeps = false): Picture | undefined {
+  const taken: Place[] = []
+  const isFree = (place: Place) => !taken.some((other) => clash(place, other))
+  const chosen = seekers.map((seeker) => {
+    const kept = keeps ? seeker.places.find((place) => place.stays && isFree(place)) : undefined
+    if (kept) taken.push(kept)
+    return kept
+  })
+  for (const [index, seeker] of seekers.entries()) {
+    if (chosen[index]) continue
+    const place = seeker.places.find(isFree)
     if (!place) return undefined
-    places.push(place)
-    cost += place.cost
+    taken.push(place)
+    chosen[index] = place
   }
-  return { seekers, places, cost }
+  const places = chosen as Place[]
+  return { seekers, places, cost: costOf(places) }
 }
 
+const costOf = (places: readonly Place[]): number => places.reduce((cost, place) => cost + place.cost, 0)
+
 /**
- * The cheapest picture that shows all these names: the last order again, those in front first, those behind first,
- * then with neighbours in the line swapped. A `quick` look stops at the first three.
+ * The cheapest picture that shows all these names: each where it is, the last order again, those in front first, those
+ * behind first, then with neighbours in the line swapped. A `quick` look stops there.
  */
 function cheapestPicture(seekers: readonly Seeker[], lastOrder: readonly string[], quick = false): Picture | undefined {
   let best: Picture | undefined
-  const attempt = (order: readonly Seeker[], extra: number) => {
-    const picture = pictureOf(order)
+  const attempt = (order: readonly Seeker[], extra: number, keeps = false) => {
+    const picture = pictureOf(order, keeps)
     if (picture && (!best || picture.cost + extra < best.cost)) best = { ...picture, cost: picture.cost + extra }
   }
   const rank = (seeker: Seeker) => {
@@ -230,10 +250,9 @@ function cheapestPicture(seekers: readonly Seeker[], lastOrder: readonly string[
     return at < 0 ? lastOrder.length : at
   }
   const front = [...seekers].sort((a, b) => b.name.y - a.name.y)
-  attempt(
-    [...seekers].sort((a, b) => rank(a) - rank(b) || a.name.y - b.name.y),
-    0,
-  )
+  const again = [...seekers].sort((a, b) => rank(a) - rank(b) || a.name.y - b.name.y)
+  attempt(again, 0, true)
+  attempt(again, 0)
   attempt(front, NAME_COST.reorders)
   attempt([...front].reverse(), NAME_COST.reorders)
   if (quick) return best
@@ -252,6 +271,33 @@ function cheapestPicture(seekers: readonly Seeker[], lastOrder: readonly string[
 const flawsIn = (picture: Picture): number =>
   picture.places.reduce((flaws, place) => flaws + Math.floor(place.cost / NAME_COST.flaw), 0)
 
+/** One more name in a picture where all the others stay, or a single one moves aside for it. */
+function withRoomFor(seeker: Seeker, { seekers, places }: Picture): Picture | undefined {
+  const asides = new Map<Place, readonly Place[]>()
+  /** Where a name could go with all the others where they are. */
+  const asidesOf = (mover: Place): readonly Place[] => {
+    let found = asides.get(mover)
+    if (!found) {
+      const others = places.filter((other) => other !== mover)
+      found = seekers[places.indexOf(mover)]!.places.filter(
+        (aside) => (!isFlawed(aside) || isFlawed(mover)) && !others.some((other) => clash(aside, other)),
+      )
+      asides.set(mover, found)
+    }
+    return found
+  }
+  for (const place of seeker.places) {
+    if (isFlawed(place)) break
+    const [mover, another] = places.filter((other) => clash(place, other))
+    if (another) continue
+    const aside = mover && asidesOf(mover).find((free) => !clash(free, place))
+    if (mover && !aside) continue
+    const all = [...places.map((other) => (other === mover ? aside! : other)), place]
+    return { seekers: [...seekers, seeker], places: all, cost: costOf(all) }
+  }
+  return undefined
+}
+
 /** As many names as fit, asked in this order. */
 function fill(line: readonly Seeker[], lastOrder: readonly string[], quick = false): Picture {
   let picture = EMPTY
@@ -259,11 +305,15 @@ function fill(line: readonly Seeker[], lastOrder: readonly string[], quick = fal
     const next = cheapestPicture([...picture.seekers, seeker], lastOrder, quick)
     // A name never pushes one that must show into a worse place.
     if (next && (seeker.name.mustShow || flawsIn(next) === flawsIn(picture))) picture = next
+    else if (!quick) picture = withRoomFor(seeker, picture) ?? picture
   }
   return picture
 }
 
-/** One crowd's names: all of them if they fit, else as many as can, where one never costs two others their place. */
+/**
+ * One crowd's names: all of them if they fit, else as many as can, where one never costs two others their place unless
+ * it is on show already.
+ */
 function layOutCrowd(line: readonly Seeker[], lastOrder: readonly string[]): Picture {
   const all = cheapestPicture(line, lastOrder)
   if (all && flawsIn(all) === 0) return all
@@ -271,7 +321,7 @@ function layOutCrowd(line: readonly Seeker[], lastOrder: readonly string[]): Pic
   if (line.length - best.seekers.length < 2) return best
   // The least important first: with the same gain, theirs is the name to go.
   for (const wide of [...line].reverse()) {
-    if (wide.name.mustShow || !best.seekers.includes(wide)) continue
+    if (wide.name.mustShow || wide.settled || !best.seekers.includes(wide)) continue
     const without = fill([...line.filter((other) => other !== wide), wide], lastOrder, true)
     if (without.seekers.length > best.seekers.length) best = without
   }
@@ -291,13 +341,18 @@ function crowdsOf(seekers: readonly Seeker[]): Seeker[][] {
   return crowds
 }
 
+/** Who must show, then whose name is well where it is: another name never takes its place, however important. */
+const turnOf = ({ name, settled }: Seeker): number => (name.mustShow ? 0 : settled ? 1 : 2)
+
 /**
  * Finds a place for the names of who stands on the map: near their owner, over the head or under the feet, never over
  * anybody's face, never where they would read as somebody else's. A name with no such place is left out. `before` is
  * the layout on show: names keep their places unless a move is well worth it.
  */
 export function layOutNames(crowd: NameCrowd, before: NameLayout = NO_NAMES): NameLayout {
-  const seekers = crowd.names.flatMap((name) => seekerFor(name, crowd, before.spots.get(name.id)) ?? [])
+  const seekers = crowd.names
+    .flatMap((name) => seekerFor(name, crowd, before.spots.get(name.id)) ?? [])
+    .sort((a, b) => turnOf(a) - turnOf(b))
   const spots = new Map<string, NameSpot>()
   const order: string[] = []
   for (const line of crowdsOf(seekers)) {
