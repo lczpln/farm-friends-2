@@ -84,10 +84,15 @@ export function victimDayLimit(owner: PlayerDoc): number {
   return Math.floor(theftCapacity(owner) * THEFT.victimShare)
 }
 
+/** What this player took from that farm today. */
+export function farmTheftsToday(thief: PlayerDoc, ownerId: PlayerId, now: EpochMs): number {
+  const count = thief.steal.takenFrom?.[ownerId]
+  return count ? countToday(count, now) : 0
+}
+
 /** Thefts this player may still do today on that farm, leaving the day's total aside. */
 export function farmTheftsLeft(thief: PlayerDoc, ownerId: PlayerId, now: EpochMs): number {
-  const count = thief.steal.takenFrom?.[ownerId]
-  return Math.max(0, THEFT.perThiefFarmDay - (count ? countToday(count, now) : 0))
+  return Math.max(0, THEFT.perThiefFarmDay - farmTheftsToday(thief, ownerId, now))
 }
 
 /** A farm as everyone on it sees how much may still be taken there today. */

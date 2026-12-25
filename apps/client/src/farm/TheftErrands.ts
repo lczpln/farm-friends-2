@@ -1,4 +1,5 @@
 import {
+  farmTheftsToday,
   theftOutlookOn,
   theftWait,
   type FarmRoomView,
@@ -69,7 +70,7 @@ export class TheftErrands {
     const errand = this.errandFor(loot)
     if (this.toldCount >= left) {
       chores.sayFull({ kind: 'errand', errand })
-      toast.show(THEFT_TEXT.onlyLeft(left), THEFT_ICON)
+      toast.show(THEFT_TEXT.mostToday(farmTheftsToday(store.doc, this.ownerId, store.now()) + left), THEFT_ICON)
       return
     }
     walker.stopFollowing()
@@ -87,9 +88,13 @@ export class TheftErrands {
   private outlook(): TheftOutlook {
     const { farm, store } = this.parts
     const { robbable, theftLimit, theftsSuffered: suffered = 0, theftCeiling: ceiling = 0 } = farm()
-    const { doc } = store
-    const ownerId = doc.steal.visit?.ownerId ?? ''
-    return theftOutlookOn({ ownerId, isOwnerNew: !robbable && !theftLimit, suffered, ceiling }, doc, store.now())
+    const visited = { ownerId: this.ownerId, isOwnerNew: !robbable && !theftLimit, suffered, ceiling }
+    return theftOutlookOn(visited, store.doc, store.now())
+  }
+
+  /** Whose farm this is. */
+  private get ownerId(): string {
+    return this.parts.store.doc.steal.visit?.ownerId ?? ''
   }
 
   /** Thefts told and not over yet: on a friend's farm nothing else is an errand. */

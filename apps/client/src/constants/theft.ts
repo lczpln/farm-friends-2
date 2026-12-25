@@ -100,8 +100,8 @@ export const THEFT_TEXT = {
   dogAlert: 'Au! Au! Au!',
   /** A tap on the hand on a friend's line, when there is something left to take there. */
   stillLeft: (left: number) => (left === 1 ? 'Ainda dá pra pegar 1 vez aqui' : `Ainda dá pra pegar ${left} vezes aqui`),
-  /** Told to take one more than that: as many wait in the queue already. */
-  onlyLeft: (left: number) => `Só dá pra pegar mais ${left} aqui hoje`,
+  /** Told to take one more than that: the most this visitor gets here today, what they took already counted. */
+  mostToday: (most: number) => `Hoje só dá pra pegar ${most} aqui`,
   /** The panel the thief disc opens. */
   panelTitle: 'Roubos de hoje',
   /** Its rows: what the player lost and took at home, and what counts on a friend's farm. */

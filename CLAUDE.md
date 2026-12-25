@@ -366,14 +366,14 @@ it was drawn by the same artist as that house.
   (critic). Everything joins it by the action in its bubbles, the same with him busy or idle: never a tap that acts by itself for
   some things and not for others (Lucas). What waits, or its number (`chores/ChorePin`, its digit in the very middle), opens
   bubbles with walk and an X (`chores/ChoreTaps`). A number hides nothing one may tap, points at no torch before its rock, comes
-  over no theft's bar or mask and is not cut by the screen's edge: it leans aside (`pinPose`), is smaller with the camera away and
-  folds a step before he gets there; "-2" and "+XP" show over it (`clearOfTargets`), and not at all while a sheet covers the world
-  (`FarmFeel.isCovered`: the bar and the ring tell). What the rules or his energy refuse is refused as it is chosen
-  (`chores/refuseThing`); what cannot be done when its turn comes is passed over, the reason said once, and what somebody else
-  cleared leaves the queue at once. Only the mine's passage rock, whose blows add up with everyone's, is taken with less energy
-  than it needs (`ClearingQuote.isShared`). Walking, doors, the stair, the cart's ride, shops, the chest, the mailbox, fishing and
-  a chase empty it (`FarmerChores.clear`), the Bolsa and panning do not. The view stays where the player taps while he is sent to
-  clear things.
+  over no theft's bar or mask and is not cut by the screen's edge: it leans aside (`pinPose`), from the bar's edge where the bar
+  lies over its thing (`liftOff`), is smaller with the camera away and folds a step before he gets there; "-2" and "+XP" show over
+  it (`clearOfTargets`), and not at all while a sheet covers the world (`FarmFeel.isCovered`: the bar and the ring tell). What the
+  rules or his energy refuse is refused as it is chosen (`chores/refuseThing`); what cannot be done when its turn comes is passed
+  over, the reason said once, and what somebody else cleared leaves the queue at once. Only the mine's passage rock, whose blows
+  add up with everyone's, is taken with less energy than it needs (`ClearingQuote.isShared`). Walking, doors, the stair, the
+  cart's ride, shops, the chest, the mailbox, fishing and a chase empty it (`FarmerChores.clear`), the Bolsa and panning do not.
+  The view stays where the player taps while he is sent to clear things.
 - Opening picture (`ui/entrySplash`): `pwa-amanhecer` on a phone, `pwa-amanhecer-largo` from `SPLASH_WIDE_FROM_ASPECT` on; the login keeps it behind its buttons, with no fade between the two; index.html, sw.js and style.css repeat the same choice (docs/design/pwa-502/README.md).
 - Walking to use something (Lucas 2026-12-25): the farmer goes to the nearest free place beside it, on whichever side he is, by
   the shortest walk (shared `findPathBeside`, client `WorldWalker.walkBeside`), and stays put when already beside it; there he

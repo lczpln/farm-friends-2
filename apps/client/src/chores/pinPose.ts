@@ -57,6 +57,25 @@ export interface StandingPin {
   readonly thing: Box
 }
 
+/** What hangs over the ground while somebody takes something (world px). */
+export interface Overhead {
+  /** How much of a theft is done. */
+  readonly bars: readonly Box[]
+  /** The mask over each thief. */
+  readonly masks: readonly Box[]
+}
+
+export const NOTHING_OVERHEAD: Overhead = { bars: [], masks: [] }
+
+/**
+ * How far up (world px) a pin stands off its thing: one that a bar lies over is numbered from the bar's edge, or the beak
+ * would end on how much is left (critic).
+ */
+export function liftOff({ bars }: Overhead, { x, y }: Point): number {
+  const over = bars.filter(({ left, right, top, bottom }) => x >= left && x <= right && y >= top && y <= bottom)
+  return Math.max(0, ...over.map(({ top }) => y - top))
+}
+
 /** What stands round the pins (world px). */
 export interface PinSurroundings {
   /** What the camera shows: past its edge a number is cut. */
@@ -65,8 +84,7 @@ export interface PinSurroundings {
   readonly things: readonly Box[]
   /** They draw the eye: over a rock right behind one, a beak straight down seems to mean the torch (critic). */
   readonly flames: readonly Box[]
-  /** What else hangs over the ground: a theft's bar and the mask over it. */
-  readonly overhead: readonly Box[]
+  readonly overhead: Overhead
 }
 
 /**
@@ -99,7 +117,7 @@ export function choosePoses(
           weight.thing * shareWithin(disc, other.thing) + weight.number * shareWithin(disc, discOf(other, poses[i]!))
       })
       for (const box of things) cost += weight.thing * shareWithin(disc, box)
-      for (const box of overhead) cost += weight.overhead * shareWithin(box, disc)
+      for (const box of [...overhead.bars, ...overhead.masks]) cost += weight.overhead * shareWithin(box, disc)
       for (const flame of flames) {
         cost += weight.thing * (shareWithin(disc, flame) + shareWithin(leadsTo(pin, pose), flame))
       }

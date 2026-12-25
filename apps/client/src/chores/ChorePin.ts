@@ -29,6 +29,7 @@ export class ChorePin {
   private shake: Phaser.Tweens.Tween | undefined
   private shownNumber = 0
   private shownPose: PinPose = 'up'
+  private shownLift = 0
   private shape = pinShape('up', false)
 
   constructor(private readonly scene: Phaser.Scene) {
@@ -56,6 +57,11 @@ export class ChorePin {
 
   get pose(): PinPose {
     return this.shownPose
+  }
+
+  /** How far over its thing it stands (world px). */
+  get lift(): number {
+    return this.shownLift
   }
 
   /** The middle of its disc (world px); undefined while it shows nowhere. */
@@ -94,23 +100,28 @@ export class ChorePin {
     if (isCountDown) this.bounce()
   }
 
-  /** Stands straight up or leaning aside, at the size it has with the camera near or away. */
-  stand(pose: PinPose, isAway: boolean): void {
+  /** Stands straight up or leaning aside, at the size it has with the camera near or away, `lift` over its thing. */
+  stand(pose: PinPose, isAway: boolean, lift: number): void {
     const shape = pinShape(pose, isAway)
-    const turns = pose !== this.shownPose
-    if (!turns && shape.radius === this.shape.radius) return
+    // As the camera goes away the edge it stands on moves a little: only stepping on or off it is a move.
+    const moves = pose !== this.shownPose || lift > 0 !== this.shownLift > 0
+    this.shownLift = lift
+    if (!moves && shape.radius === this.shape.radius) return
     this.shownPose = pose
     this.shape = shape
     this.draw()
-    if (turns) this.bounce()
+    if (moves) this.bounce()
   }
 
-  /** Puts its beak's tip on a world point, on whole px of the screen; its thing out of sight hides it. */
+  /** Puts its beak's tip over a point of its thing, on whole px of the screen; its thing out of sight hides it. */
   standAt(tip: Point | undefined, view: Point, zoom: number): void {
     this.box.setVisible(tip !== undefined)
     if (!tip) return
     this.box
-      .setPosition(onScreenPixel(tip.x, view.x, zoom), onScreenPixel(tip.y, view.y, zoom) - this.floatNow() / zoom)
+      .setPosition(
+        onScreenPixel(tip.x, view.x, zoom),
+        onScreenPixel(tip.y - this.shownLift, view.y, zoom) - this.floatNow() / zoom,
+      )
       .setScale(this.pop.scale / zoom)
       .setDepth(DEPTH.chorePins + tip.y)
   }

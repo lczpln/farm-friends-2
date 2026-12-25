@@ -1,5 +1,6 @@
 import {
   blockThefts,
+  brazilDay,
   createPlayerDoc,
   defaultStarterLook,
   THEFT,
@@ -142,15 +143,16 @@ describe('TheftErrands', () => {
     visit.chores.update()
     visit.log.length = 0
     visit.errands.tell(plant(9))
-    expect(visit.log).toEqual(['the numbers say no', THEFT_TEXT.onlyLeft(THEFT.perThiefFarmDay)])
+    expect(visit.log).toEqual(['the numbers say no', THEFT_TEXT.mostToday(THEFT.perThiefFarmDay)])
     expect(visit.chores.all).toHaveLength(THEFT.perThiefFarmDay)
   })
 
-  it('counts what others took from the farm today', () => {
+  it('counts what others took from the farm today, and tells the most he gets there with what he took before', () => {
     Object.assign(visit.farm, { theftsSuffered: 4, theftCeiling: 5 })
+    visit.doc.steal.takenFrom = { [OWNER]: { day: brazilDay(NOW), count: 1 } }
     visit.errands.tell(plant(4))
     visit.errands.tell(plant(6))
-    expect(visit.log).toEqual(['the numbers say no', THEFT_TEXT.onlyLeft(1)])
+    expect(visit.log).toEqual(['the numbers say no', THEFT_TEXT.mostToday(2)])
   })
 
   it('offers to take out what he was told, and breaks its bar with a step back', () => {

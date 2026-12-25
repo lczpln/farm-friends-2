@@ -12,6 +12,7 @@ import type { WorldWalker } from '../world/WorldWalker'
 import { ChorePins } from './ChorePins'
 import { ChoreTaps } from './ChoreTaps'
 import { FarmerChores, NO_PLOTS, type ChoreClearing, type ChorePlots } from './FarmerChores'
+import { NOTHING_OVERHEAD, type Overhead } from './pinPose'
 
 /** The ground he works on a map: the plots marked there. */
 export interface WorkedGround {
@@ -39,8 +40,8 @@ export interface SceneChoresParts {
   getUp?: () => void
   /** The flames of the map's torches (`torchFlames`): no number hides one, or seems to mean it. */
   flames?: readonly Box[]
-  /** What else hangs over the ground now (world px): the numbers keep off it. */
-  overhead?: () => readonly Box[]
+  /** What else hangs over the ground now: the numbers keep off it. */
+  overhead?: () => Overhead
 }
 
 /**
@@ -63,7 +64,7 @@ export class SceneChores {
       imageOf: (pieceId) => interactions.imageOf(pieceId),
       tappable: () => interactions.images,
       flames: parts.flames ?? [],
-      overhead: () => parts.overhead?.() ?? [],
+      overhead: () => parts.overhead?.() ?? NOTHING_OVERHEAD,
       isPainting: () => ground?.isPainting() ?? false,
     })
     parts.others?.keepNamesOff(this.pins)

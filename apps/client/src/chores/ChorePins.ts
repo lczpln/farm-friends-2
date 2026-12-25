@@ -12,7 +12,7 @@ import type { WorldBounds } from '../world/worldBounds'
 import type { ChoreNumber, ChoreWork, PlotsChore } from './ChoreList'
 import { ChorePin } from './ChorePin'
 import type { ChoreNumbers } from './FarmerChores'
-import { choosePoses } from './pinPose'
+import { choosePoses, liftOff, type Overhead } from './pinPose'
 
 const CELL_CENTRE = 0.5
 
@@ -32,8 +32,8 @@ export interface ChorePinsParts {
   tappable: () => readonly Phaser.GameObjects.Image[]
   /** The torches' flames (`torchFlames`). */
   flames: readonly Box[]
-  /** What else hangs over the ground now (world px); `standAgain` when more comes up. */
-  overhead: () => readonly Box[]
+  /** What else hangs over the ground now; `standAgain` when more comes up. */
+  overhead: () => Overhead
   /** A finger is marking plots now. */
   isPainting: () => boolean
 }
@@ -105,7 +105,8 @@ export class ChorePins implements ChoreNumbers, NameNeighbour {
   /** Where a chore's pin stands (its beak's tip, world px); undefined while it has none on show. */
   tipOf(choreId: number): Vec2 | undefined {
     const known = this.pins.get(choreId)
-    return known && this.tipOver(known.work)
+    const tip = known && this.tipOver(known.work)
+    return tip && vec2(tip.x, tip.y - known.pin.lift)
   }
 
   /** What the pins cover now (world px). */
@@ -141,7 +142,8 @@ export class ChorePins implements ChoreNumbers, NameNeighbour {
   }
 
   private setPoses(): void {
-    const { scene, tappable, flames, overhead } = this.parts
+    const { scene, tappable, flames } = this.parts
+    const overhead = this.parts.overhead()
     const camera = scene.cameras.main
     const { zoom } = camera
     this.posedAtZoom = zoom
@@ -152,13 +154,15 @@ export class ChorePins implements ChoreNumbers, NameNeighbour {
       if (!tip) return []
       const image = this.pictureOf(work)
       if (image) numbered.add(image)
-      return [{ pin, pose: pin.pose, tip, thing: image ? pictureBox(image) : cellBox(tip) }]
+      const thing = image ? pictureBox(image) : cellBox(tip)
+      const lift = liftOff(overhead, tip)
+      return [{ pin, lift, pose: pin.pose, tip: vec2(tip.x, tip.y - lift), thing }]
     })
     // In a building the yard's pictures are still there, only this camera leaves them out.
     const others = tappable().filter((image) => image.willRender(camera) && !numbered.has(image))
-    const around = { view: boxOf(viewOf(camera)), things: others.map(pictureBox), flames, overhead: overhead() }
+    const around = { view: boxOf(viewOf(camera)), things: others.map(pictureBox), flames, overhead }
     const poses = choosePoses(standing, around, isAway, 1 / zoom)
-    standing.forEach(({ pin }, i) => pin.stand(poses[i]!, isAway))
+    standing.forEach(({ pin, lift }, i) => pin.stand(poses[i]!, isAway, lift))
   }
 
   /** The picture of the thing as it stands now; none for plots, or when it is gone. */

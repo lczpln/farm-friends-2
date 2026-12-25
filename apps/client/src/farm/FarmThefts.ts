@@ -15,6 +15,7 @@ import {
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type { GameAudio } from '../audio/GameAudio'
+import type { Overhead } from '../chores/pinPose'
 import { SOUND } from '../constants/audio'
 import { DEPTH } from '../constants/depth'
 import { ICONS_KEY } from '../constants/entry'
@@ -152,18 +153,22 @@ export class FarmThefts {
     return this.shown.size
   }
 
-  /** What hangs over the ground here while somebody takes something: each bar, and the mask over it (world px). */
-  get overhead(): Box[] {
+  /** What hangs over the ground here while somebody takes something: each bar, and the mask over it. */
+  get overhead(): Overhead {
     const { scene, owner, area, footOf } = this.parts
     const { zoom } = scene.cameras.main
     const half = (owner ? BUBBLE_RADIUS : THEFT_MASK.half) / zoom
-    return [...this.shown].flatMap(([sessionId, theft]) => {
+    const bars: Box[] = []
+    const masks: Box[] = []
+    for (const [sessionId, theft] of this.shown) {
       const foot = footOf(sessionId)
-      if (!foot || !sameTheftArea(area(), theft.area)) return []
+      if (!foot || !sameTheftArea(area(), theft.area)) continue
       const { bounds } = theft.bar
       const middle = foot.y - maskHeight((foot.y - bounds.top) * zoom) / zoom
-      return [bounds, { left: foot.x - half, right: foot.x + half, top: middle - half, bottom: middle + half }]
-    })
+      bars.push(bounds)
+      masks.push({ left: foot.x - half, right: foot.x + half, top: middle - half, bottom: middle + half })
+    }
+    return { bars, masks }
   }
 
   gestureOf(sessionId: string): TheftGesture | undefined {

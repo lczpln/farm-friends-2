@@ -1,4 +1,5 @@
 import { machineCountdown } from '../edit/machineActions'
+import { NOTHING_OVERHEAD } from '../chores/pinPose'
 import { SceneChores } from '../chores/SceneChores'
 import { Workbench } from '../farm/Workbench'
 import { FarmDecorations } from '../farm/FarmDecorations'
@@ -1176,7 +1177,7 @@ export class FarmScene extends Phaser.Scene {
       feedback: this.feedback,
       others: this.remoteFarmers,
       getUp: () => this.decorations?.stand(),
-      overhead: () => this.thefts?.overhead ?? [],
+      overhead: () => this.thefts?.overhead ?? NOTHING_OVERHEAD,
     })
   }
 
