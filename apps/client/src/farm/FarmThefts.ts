@@ -49,7 +49,8 @@ function animalArea(area: string) {
 export interface FarmTheftsParts {
   area: () => string | null
   roomScale: () => number
-  liftNames: (bounds: Phaser.Geom.Rectangle, sessionId: string) => number | undefined
+  /** Keeps the players' names off a bar; returns the top of this player's own name while it shows (world px). */
+  keepNamesOffBar: (bounds: Phaser.Geom.Rectangle, sessionId: string) => number | undefined
   localGesture: (gesture?: TheftGesture) => void
   position: () => Vec2
   walk: (x: number, y: number) => boolean
@@ -163,7 +164,7 @@ export class FarmThefts {
       }
       theft.bar.update()
       const bounds = theft.bar.bounds
-      const nameTop = this.parts.liftNames(bounds, id)
+      const nameTop = this.parts.keepNamesOffBar(bounds, id)
       theft.ceiling = Math.min(bounds.top, nameTop ?? bounds.top)
     }
     this.chase.update(this.visible)

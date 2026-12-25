@@ -20,6 +20,7 @@ import { toolTierIcon } from '../constants/wilds'
 import { RECEIPT_PREVIEW } from '../debug/debugFlags'
 import { receiptPreview } from '../debug/receiptPreview'
 import { onRoomMessage } from '../net/onRoomMessage'
+import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
 import { RemoteFigure } from '../net/RemoteFarmers'
 import type { DialogBox } from '../ui/DialogBox'
 import { formatReis } from '../ui/formatReis'
@@ -77,7 +78,7 @@ const HEAD_ABOVE_FOOT = headAboveFootOfLook(DANILO_LOOK)
  * is paid while he stands there. Each line stays until the player taps it closed (#657). A player who was away finds
  * his note on entering; closing it pays the coins.
  */
-export class DaniloOnFarm {
+export class DaniloOnFarm implements NameNeighbour {
   private figure: Figure | undefined
   private box: DialogBox | undefined
   /** The last box shown, kept after it closes: the tap that closed it still reaches the farm after the box. */
@@ -152,6 +153,16 @@ export class DaniloOnFarm {
     this.box?.container.destroy()
   }
 
+  /** The players' names keep off his face and his paper tag. */
+  appendToNames(around: NameSurroundings): void {
+    if (!this.figure) return
+    const { body, tag } = this.figure
+    const { x, y } = body.foot
+    const moving = this.view()?.moving ?? false
+    around.bodies.push({ id: DANILO_NAME, x, y, head: body.head, moving, named: 'overhead' })
+    if (tag.box) around.boxes.push(tag.box)
+  }
+
   private updateFigure(now: number): void {
     const view = this.view()
     if (!view?.outside) {
@@ -160,7 +171,6 @@ export class DaniloOnFarm {
     }
     if (!this.figure) {
       const body = new RemoteFigure(this.scene, view, now)
-      body.hideName()
       const tag = new PaperTag(this.scene, DANILO_NAME, DEPTH.names, NPC_TAG.padX, NPC_TAG.padY)
       tag.setAlpha(1)
       this.figure = { body, tag, lantern: new DaniloLantern(this.scene, body, this.parts.carryLights) }

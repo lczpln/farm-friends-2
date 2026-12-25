@@ -14,7 +14,9 @@ import Phaser from 'phaser'
 import { CHARACTER_CYCLE, WALK_CYCLE_FRAMES, type CharacterCycle, type CharacterLook } from '../constants/character'
 import type { TheftGesture } from '../constants/theft'
 import { RECONNECT_AFTER_MS } from '../constants/net'
+import { headAboveFootOfLook } from '../constants/village'
 import { PathWalker } from '../movement/PathWalker'
+import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
 import type { GroundRise } from '../world/bridgeDeck'
 import { depthOfFoot } from '../world/depth'
 import { FigureShadow } from './FigureShadow'
@@ -24,11 +26,14 @@ import { WalkSteps } from './WalkSteps'
 
 const MS_PER_SECOND = 1000
 
+/** The local player among the people names keep off. */
+const LOCAL_PLAYER = 'eu'
+
 /**
  * The local player's character: a ground position in tiles (the truth) and the paperdoll that shows it.
  * Moves by keyboard direction or along a tapped path; keyboard input cancels the path.
  */
-export class Player {
+export class Player implements NameNeighbour {
   /** Ground position of the foot, in tiles. */
   readonly position: Vec2
   facing: Facing = 'down'
@@ -107,6 +112,15 @@ export class Player {
         this.doll.setLook(this.outfit)
       }
     }
+  }
+
+  /** The other players' names keep off the local player's face. */
+  appendToNames(around: NameSurroundings): void {
+    const { x, y, scaleY, visible } = this.sprite
+    if (!visible) return
+    const head = headAboveFootOfLook(this.look) * scaleY
+    around.bodies.push({ id: LOCAL_PLAYER, x, y, head, moving: this.moving, named: 'never' })
+    around.player = { x, y }
   }
 
   get isMoving(): boolean {

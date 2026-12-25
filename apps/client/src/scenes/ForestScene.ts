@@ -248,6 +248,7 @@ export class ForestScene extends Phaser.Scene {
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.remote = new RemoteFarmers(this, room)
+    this.remote.keepNamesOff(this.player)
     this.reporter = new PositionReporter(room)
     onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (at) => {
       this.reporter.corrected(at)
@@ -452,6 +453,7 @@ export class ForestScene extends Phaser.Scene {
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.remote.update()
     this.voice.update(performance.now(), deltaMs)
+    this.remote.updateNames()
     this.work.update(deltaMs)
     this.feet.length = 1
     this.feet[0] = this.player.sprite

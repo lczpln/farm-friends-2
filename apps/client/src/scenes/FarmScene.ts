@@ -537,7 +537,11 @@ export class FarmScene extends Phaser.Scene {
     )
     const rise = bridgeRise(this.map)
     this.player.groundRise = (u, v) => (this.currentArea === MAP_ID.farm ? rise(u, v) : 0)
-    if (this.remoteFarmers) this.remoteFarmers.groundRise = rise
+    if (this.remoteFarmers) {
+      this.remoteFarmers.groundRise = rise
+      this.remoteFarmers.keepNamesOff(this.player)
+      if (this.danilo) this.remoteFarmers.keepNamesOff(this.danilo)
+    }
     this.look.addFarmer(this, this.player.sprite)
 
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
@@ -704,7 +708,7 @@ export class FarmScene extends Phaser.Scene {
       ? new FarmThefts({
           area: () => this.currentArea,
           roomScale: () => this.interior?.visitorView?.scale ?? 1,
-          liftNames: (bounds, id) => this.remoteFarmers?.liftNames(bounds, id),
+          keepNamesOffBar: (bounds, id) => this.remoteFarmers?.keepNamesOffBar(bounds, id),
           localGesture: (gesture) => this.player.setTheft(gesture),
           doghouse,
           doghouseGround: () => doghouse && this.mover?.groundUnder(doghouse),
@@ -1548,6 +1552,7 @@ export class FarmScene extends Phaser.Scene {
     this.thefts?.update()
     this.showThefts()
     this.danilo?.update()
+    this.remoteFarmers?.updateNames()
     this.jar?.update()
     if (this.mapIn) this.smeltDelivery?.update()
     this.gardenGate?.update()

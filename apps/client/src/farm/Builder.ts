@@ -100,7 +100,6 @@ export class Builder {
       facing: 'right',
     }
     this.figure = new RemoteFigure(p.scene, this.body, performance.now(), CHARACTER_CYCLE.hammer)
-    this.figure.hideName()
     this.path = new NpcWalker(p.map.collision, DANILO_WALK_SPEED_TILES_PER_SECOND)
     if (arrive) {
       this.p.crossGate()

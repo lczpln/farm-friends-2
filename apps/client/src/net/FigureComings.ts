@@ -25,10 +25,10 @@ export class FigureComings {
   arrive(figure: RemoteFigure): void {
     const { fromScale, ms, ease } = FIGURE_COMING_FEEL.arrive
     figure.scaleTo(fromScale)
-    figure.hideName()
+    figure.showsName = false
     void figure.ready.then(() => {
       if (figure.gone) return
-      figure.showName()
+      figure.showsName = true
       this.puffsRound(figure)
       this.scaleTween(figure, fromScale, 1, ms, ease)
     })
@@ -37,7 +37,6 @@ export class FigureComings {
   /** The figure's name goes at once, the figure shrinks into its dust, then `done` frees it. */
   leave(figure: RemoteFigure, done: () => void): void {
     const { toScale, ms, ease } = FIGURE_COMING_FEEL.leave
-    figure.hideName()
     this.puffsRound(figure)
     this.scaleTween(figure, figure.sprite.scaleX, toScale, ms, ease, done)
   }

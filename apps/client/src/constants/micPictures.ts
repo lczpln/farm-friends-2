@@ -174,32 +174,6 @@ export const MIC_LIGHT_OFF = {
   colours: COLOURS,
 } as const
 
-/** On a name chip while that player speaks: the open button's lime disc, small. */
-export const CHIP_SPEAKING = {
-  key: 'voz-nome-falando',
-  rows: [
-    '......OOOOOO......',
-    '....OOffffffOO....',
-    '...OffffffffffO...',
-    '..OffffffffffffO..',
-    '.OfffffoooffffffO.',
-    '.OffffooooofffffO.',
-    'OfffffoooooffffffO',
-    'OfffffoooooffffffO',
-    'OfffffoooooffffffO',
-    'OfffofooooofoffffO',
-    'OfffoffoooffoffffO',
-    'OffffofffffofffffO',
-    '.OffffooooofffffO.',
-    '.OffffffofffffffO.',
-    '..OfffoooooffffO..',
-    '...OffffffffffO...',
-    '....OOffffffOO....',
-    '......OOOOOO......',
-  ],
-  colours: { O: 0x30140f, o: 0x30140f, f: 0xc2e04c },
-} as const
-
 /** On the name chip of a player this player muted: the paper disc, crossed out. */
 export const CHIP_MUTED = {
   key: 'voz-nome-mudo',

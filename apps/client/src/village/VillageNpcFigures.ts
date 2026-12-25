@@ -11,6 +11,7 @@ import type { Room } from '@colyseus/sdk'
 import { ANA_SHOP } from '../constants/anaShop'
 import { DEPTH } from '../constants/depth'
 import { headAboveFootOf, NPC_TAG } from '../constants/village'
+import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
 import { RemoteFigure } from '../net/RemoteFarmers'
 import { VillageCatFigure } from './VillageCatFigure'
 import { CHARACTER_CYCLE } from '../constants/character'
@@ -49,7 +50,7 @@ interface Villager {
  * The village's people as the room has them (stage 4): drawn like other players, only while they are out of doors,
  * with a small paper name tag shown near the farmer. The room moves them; the client only draws and taps them.
  */
-export class VillageNpcFigures {
+export class VillageNpcFigures implements NameNeighbour {
   private polish?: AnaPolish
   private readonly cat: VillageCatFigure
   private readonly villagers = new Map<VillageNpcId, Villager>()
@@ -231,6 +232,16 @@ export class VillageNpcFigures {
     for (const villager of this.villagers.values()) feet.push(villager.figure.foot)
   }
 
+  /** The players' names keep off the villagers' faces and paper tags. */
+  appendToNames(around: NameSurroundings): void {
+    for (const [id, { figure, tag }] of this.villagers) {
+      const { x, y } = figure.foot
+      const moving = this.views().get(id)?.moving ?? false
+      around.bodies.push({ id, x, y, head: figure.head, moving, named: 'overhead' })
+      if (tag.box) around.boxes.push(tag.box)
+    }
+  }
+
   /** Who is drawn and where the room has them (scripted checks). */
   drawn(): { name: string; u: number; v: number }[] {
     const list = [...this.villagers.keys()].map((id) => {
@@ -250,7 +261,6 @@ export class VillageNpcFigures {
       undefined,
       id === 'patricia' ? CHARACTER_CYCLE.sneeze : undefined,
     )
-    figure.hideName()
     if (id === 'ana') this.polish = new AnaPolish(figure.sprite, this.anaPost, now)
     // Tappable once dressed (a hit area taken from the empty texture before that would be a dot). The whole frame,
     // not pixel-perfect: the baked look is a GPU texture, whose pixels the input cannot read.
