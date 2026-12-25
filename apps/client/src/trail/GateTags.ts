@@ -93,15 +93,15 @@ export class GateTags implements NameNeighbour {
   }
 
   /**
-   * Once a frame, after the camera moved. `keepClear` is a screen point (game px) with a radius the tags must not
-   * cover, such as the home pin riding the screen's edge.
+   * Once a frame, after the camera moved. `keepClear` are the middles (game px) of the pins riding the screen's edge,
+   * which the tags must not cover.
    */
   update(
     farmer: Vec2,
     bubblesOpen: boolean,
     timeMs: number,
     approach: () => void,
-    keepClear?: { x: number; y: number; radius: number },
+    keepClear: readonly { x: number; y: number }[],
   ): void {
     const camera = this.scene.cameras.main
     const view = camera.worldView
@@ -113,9 +113,9 @@ export class GateTags implements NameNeighbour {
     this.boxes.length = 0
     this.plaques.length = 0
     this.boxes.push(this.farmerBox(farmer))
-    if (keepClear) {
-      const at = camera.getWorldPoint(keepClear.x, keepClear.y)
-      const r = keepClear.radius / camera.zoom
+    for (const pin of keepClear) {
+      const at = camera.getWorldPoint(pin.x, pin.y)
+      const r = FARMER_PIN.hitRadius / camera.zoom
       this.boxes.push({ left: at.x - r, right: at.x + r, top: at.y - r, bottom: at.y + r })
     }
     for (const placed of this.tags) {
