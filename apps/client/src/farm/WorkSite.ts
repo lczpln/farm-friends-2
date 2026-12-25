@@ -215,7 +215,6 @@ export class WorkSite {
         now,
         CHARACTER_CYCLE.hammer,
       )
-      this.tio.hideName()
       this.tio.draw(now, false)
     } else if (!open && this.tio) {
       this.tio.destroy()

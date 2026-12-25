@@ -105,6 +105,17 @@ describe('village NPCs', () => {
     expect(ana.moving).toBe(false)
   })
 
+  it('stay at the post when the village opens again before they set off home (a check moves the clock)', () => {
+    const day = brasilia(10)
+    const npcs = village(day)
+    const cedinho = npcs.stateOf('cedinho')
+    npcs.talk('cedinho', cedinho, day, [])
+    run(npcs, brasilia(2), 5_000)
+    // Past the hold of that talk, for as long as a walk home takes.
+    run(npcs, day, NPC_TALK_HOLD_MS + 20_000)
+    expect(distance(cedinho, spot('cedinho', 'posto'))).toBeLessThan(0.1)
+  })
+
   it('stop and turn to a player who comes close while walking', () => {
     const npcs = village(brasilia(4, 59))
     const now = run(npcs, brasilia(4, 59), MINUTE_MS + 1000)
