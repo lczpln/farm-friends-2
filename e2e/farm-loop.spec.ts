@@ -29,11 +29,11 @@ import {
 // checked on the server (apps/server farmRoom.test.ts, shared farming tests). No client can move that clock.
 /** A ground point beside the field (maps/farm.tmj zone "field": cells u 17-24, v 16-23). */
 const OFF_FIELD = { x: 15.5, y: 18.5 }
-/** Wild things of maps/farm.tmj within reach of one view, by map id, and where to tap each. */
-const TREE = { id: 50, tap: [27.6, 19.6] } as const
-const ROCK = { id: 33, tap: [30.5, 24.4] } as const
-const TWIGS = { id: 48, tap: [29.8, 17.9] } as const
-const WEEDS = { id: 29, tap: [29.5, 22.4] } as const
+/** Where to tap a young tree, a rock, twigs and weeds within reach of one view: the same on the farm of every biome. */
+const TREE = [27.6, 19.6] as const
+const ROCK = [30.5, 24.4] as const
+const TWIGS = [29.8, 17.9] as const
+const WEEDS = [29.5, 22.4] as const
 const AMONG_THEM = [29.5, 20.5] as const
 
 test('plants from the seed arc with the energy cost over the finger, then waters with the can in hand, in a debug rain', async ({
@@ -282,20 +282,21 @@ test('told while he fells a tree, a rock and twigs wait by number and are done i
   }
   // He waits while he is told, however slow the machine: the queue is whole when he sets off.
   await freezeGame(page)
-  const told = [
-    { thing: TREE, action: 'chop' },
-    { thing: ROCK, action: 'mine' },
-    { thing: TWIGS, action: 'gather' },
-    { thing: WEEDS, action: 'cut' },
+  const orders = [
+    { at: TREE, action: 'chop' },
+    { at: ROCK, action: 'mine' },
+    { at: TWIGS, action: 'gather' },
+    { at: WEEDS, action: 'cut' },
   ]
   // Busy or not, everything asks with its bubbles first (Lucas 2026-12-25).
-  for (const { thing, action } of told) {
-    const [u, v] = thing.tap
+  for (const { at, action } of orders) {
+    const [u, v] = at
     await tapTile(page, u, v)
     expect(await bubbles()).toEqual(['walk', action])
     await choose(action)
   }
-  expect(await chores()).toEqual(told.map(({ thing }) => thing.id))
+  const told = await chores()
+  expect(told).toHaveLength(orders.length)
   expect((await numbers()).map(({ number }) => number)).toEqual([1, 2, 3, 4])
 
   // The numbers spring up as he sets off; he waits again while the last one is tapped.
@@ -305,8 +306,9 @@ test('told while he fells a tree, a rock and twigs wait by number and are done i
   await page.mouse.click(last.x, last.y)
   expect(await bubbles()).toEqual(['walk', 'drop-chore'])
   await choose('drop-chore')
-  expect(await chores()).toContain(TWIGS.id)
-  expect(await chores()).not.toContain(WEEDS.id)
+  const [twigs, weeds] = told.slice(-2)
+  expect(await chores()).toContain(twigs)
+  expect(await chores()).not.toContain(weeds)
 
   await unfreezeGame(page)
   await page.waitForFunction(() => window.__ff2!.chores().length === 0 && window.__ff2!.pendingCommands() === 0)
