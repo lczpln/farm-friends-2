@@ -6,6 +6,7 @@ import {
   rankForest,
   readForestRanking,
   tallyForestTree,
+  upgradeForestRankingDoc,
   type ForestRankingPlayer,
 } from './forestRanking'
 
@@ -14,6 +15,14 @@ const known = (id: string): ForestRankingPlayer => ({ farm: `sitio-${id}`, look 
 const who = (id: string) => ({ playerId: id, name: `nome-${id}` })
 
 describe('forest ranking', () => {
+  it('starts again from zero after v1, whose totals mixed farm trees in, and keeps those aside', () => {
+    const old = { a: { name: 'nome-a', planted: 3, felled: 2, plantedAt: 1, felledAt: 2 } }
+    const doc = upgradeForestRankingDoc({ v: 1, players: old })
+    expect(doc).toEqual({ v: 2, players: {}, mixedBefore: old })
+    tallyForestTree(doc, who('a'), FOREST_TALLY.planted, 9)
+    expect(upgradeForestRankingDoc(doc).players.a).toMatchObject({ planted: 1, felled: 0 })
+  })
+
   it('lists only players with a tree of that tab', () => {
     const doc = emptyForestRankingDoc()
     tallyForestTree(doc, who('a'), FOREST_TALLY.planted, 1)

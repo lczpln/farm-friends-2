@@ -26,18 +26,23 @@ export interface ForestTallyLine {
 }
 
 export interface ForestRankingDoc {
-  v: 1
+  v: 2
   players: Record<PlayerId, ForestTallyLine>
+  /** The totals of v1, farm and Morro trees mixed: kept, never shown (Lucas 2026-12-25). */
+  mixedBefore?: Record<PlayerId, ForestTallyLine>
 }
 
 export const upgradeForestRankingDoc = createDocUpgrader<ForestRankingDoc>({
   kind: 'forest ranking doc',
-  currentVersion: 1,
-  migrations: {},
+  currentVersion: 2,
+  migrations: {
+    // v1 counted farm trees too and cannot tell them apart, so the sign starts again from zero.
+    1: ({ players }) => ({ players: {}, mixedBefore: players }),
+  },
 })
 
 export function emptyForestRankingDoc(): ForestRankingDoc {
-  return { v: 1, players: {} }
+  return { v: 2, players: {} }
 }
 
 /** Counts one tree planted or felled by a player. */
