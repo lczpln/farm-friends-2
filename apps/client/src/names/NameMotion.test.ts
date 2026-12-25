@@ -83,6 +83,19 @@ describe('NameMotion', () => {
     expect(moved!.under).toBe(true)
   })
 
+  it('does not flash a name in a new place while somebody passes there', () => {
+    const stage = new Stage()
+    const ana = person('ana', 0, 40)
+    const behind: NameBody = { ...person('eu', 0, 18), named: 'never' }
+    const atHerFeet = person('beto', 0, 70, { moving: true })
+    stage.run(400, [ana, atHerFeet])
+    for (let i = 0; i < 60; i++) {
+      const name = stage.run(FRAME_MS, [ana, atHerFeet], [behind]).get('ana')
+      if (name?.under) expect(name.alpha).toBe(0)
+    }
+    expect(isSeen(stage.run(600, [ana], [behind]).get('ana'))).toBe(true)
+  })
+
   it('never fades the name of who speaks for a passer-by', () => {
     const stage = new Stage()
     const ana = person('ana', 0, 40, { speaking: true })

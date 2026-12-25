@@ -38,6 +38,8 @@ export interface ShownName {
 const PLAIN_SPOT: NameSpot = { under: false, side: 0, lift: 0 }
 /** A chip fainter than this may jump to its new place unseen. */
 const UNSEEN = 0.05
+/** A chip fainter than this has only begun to come in: it may go again at once. */
+const JUST_IN = 0.4
 /** An obstacle that moved less than this (world px) has not moved. */
 const OBSTACLE_STEP = 6
 /** The longest step taken at once, after a pause of the page (ms). */
@@ -242,6 +244,8 @@ export class NameMotion {
         names.some((name) => name.id === walker.id && touches(chip, name.chip)))
     if (!mustShow(person) && !this.isWalking(person, now) && walkers.some(passes)) state.passedAt = now
     const passed = now - state.passedAt < NAME_TIMES.backAfterPassing
+    // A name that has just come to a place somebody is passing waits unseen: it would flash and go.
+    if (passed && state.alpha < JUST_IN) state.veil = 0
     state.veil = clampShare(state.veil + (passed ? -stepMs : stepMs) / NAME_TIMES.passingFade)
   }
 
