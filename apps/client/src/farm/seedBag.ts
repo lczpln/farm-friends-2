@@ -9,8 +9,8 @@ export interface BagSeed {
 }
 
 /**
- * The seeds the planting arc offers: plain seeds (quality 0) of every crop the bag holds, newest crop first. The
- * Plantar bubble shows how many kinds there are (#312), the arc the first few of them.
+ * The seeds the planting arc offers: plain seeds (quality 0) of every crop the bag holds, newest crop first; the
+ * arc shows the first few of them.
  */
 export function bagSeeds(inventory: readonly ItemStack[]): BagSeed[] {
   const seeds: BagSeed[] = []
@@ -26,6 +26,15 @@ export function bagSeeds(inventory: readonly ItemStack[]): BagSeed[] {
 export function onlySeed(inventory: readonly ItemStack[]): BagSeed | undefined {
   const seeds = bagSeeds(inventory)
   return seeds.length === 1 ? seeds[0] : undefined
+}
+
+/**
+ * The number on the Plantar bubble, always how many seeds there are (Lucas 2026-12-25): of the only kind, 0 when the bag
+ * has none (which greys it out, #312), and none with several kinds, as the arc shows each one's own.
+ */
+export function plantCount(inventory: readonly ItemStack[]): number | undefined {
+  const kinds = bagSeeds(inventory)
+  return kinds.length > 1 ? undefined : (kinds[0]?.count ?? 0)
 }
 
 /** Seed bubbles for the plot's Plantar picker: seeds above the player's level stay visible with a padlock. */

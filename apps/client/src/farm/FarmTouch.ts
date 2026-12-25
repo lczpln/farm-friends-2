@@ -90,7 +90,7 @@ import type { FarmWorkFlow } from './FarmWorkFlow'
 import type { AreaControl } from './AreaControl'
 import { AREA_TOOL_OF } from '../constants/workArea'
 import { isSpent } from './heldSpent'
-import { bagSeeds, onlySeed, seedBubbleOptions } from './seedBag'
+import { onlySeed, plantCount, seedBubbleOptions } from './seedBag'
 import type { CedinhoTour } from './CedinhoTour'
 import type { FarmMailbox } from './FarmMailbox'
 import { RepairPieces } from './RepairPieces'
@@ -826,18 +826,14 @@ export class FarmTouch {
     else p.toast.show(WILD_TEXT.ownerOnly)
   }
 
-  /**
-   * Plantar shows how many kinds of seed the bag holds, greyed out at none (#312); with a single kind it is that
-   * seed's own bubble (`actionExtras`), so it shows how many of it are left, as in the arc.
-   */
+  /** The numbers on the bubbles: letters waiting to be read, and seeds to plant (`plantCount`). */
   private actionCounts(target: Interactable): ActionCounts {
     if (target.actions.includes(ACTION.letters) && this.parts.session.canWork) {
       const unread = this.parts.mailbox()?.unreadCount ?? 0
       return unread > 1 ? { [ACTION.letters]: unread } : {}
     }
     if (!target.actions.includes(ACTION.plant)) return {}
-    const { inventory } = this.parts.store.doc
-    return { [ACTION.plant]: onlySeed(inventory)?.count ?? bagSeeds(inventory).length }
+    return { [ACTION.plant]: plantCount(this.parts.store.doc.inventory) }
   }
 
   /** Painting actions, and planting once a seed is picked. "Plantar" itself opens the seed arc. */

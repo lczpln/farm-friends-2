@@ -1,6 +1,6 @@
-import { CROPS, type ItemStack } from '@ff2/shared'
+import { CROPS, TREE_SEED, type ItemStack } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { bagSeeds, onlySeed, seedBubbleOptions } from './seedBag'
+import { bagSeeds, onlySeed, plantCount, seedBubbleOptions } from './seedBag'
 
 const seed = (i: number, qty: number, quality: ItemStack['quality'] = 0): ItemStack => ({
   itemId: CROPS[i]!.seedId,
@@ -30,6 +30,15 @@ describe('onlySeed', () => {
     expect(onlySeed([seed(0, 7), seed(0, 3)])).toEqual({ seedId: CROPS[0]!.seedId, count: 10 })
     expect(onlySeed([])).toBeUndefined()
     expect(onlySeed([seed(0, 7), seed(1, 1)])).toBeUndefined()
+  })
+})
+
+describe('plantCount', () => {
+  it('is always a number of seeds: of the only kind, 0 with none, nothing with several kinds', () => {
+    const treeSeed: ItemStack = { itemId: TREE_SEED.id, quality: 0, qty: 3 }
+    expect(plantCount([seed(0, 7), treeSeed])).toBe(7)
+    expect(plantCount([treeSeed])).toBe(0)
+    expect(plantCount([seed(0, 7), seed(1, 1)])).toBeUndefined()
   })
 })
 

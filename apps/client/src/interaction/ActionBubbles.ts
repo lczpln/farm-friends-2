@@ -88,9 +88,11 @@ export interface BubbleHandlers {
 /** Counts shown on an arc's action bubbles; a count of 0 greys its bubble out (Plantar with no seeds, #312). */
 export type ActionCounts = Partial<Record<ActionId, number>>
 
-/** What else an arc's action bubble may carry: a line under it, and greyed out (the garden sign, #139). */
-/** `iconId` swaps the action's usual icon: a bare coin greyed out says nothing, the box it opens does (#439). */
-/** `seedId` makes Plantar the bubble of that seed, with nothing left to pick. */
+/**
+ * What else an arc's action bubble may carry: a line under it, and greyed out (the garden sign, #139).
+ * `iconId` swaps the action's usual icon: a bare coin greyed out says nothing, the box it opens does (#439).
+ * `seedId` makes Plantar the bubble of that seed, with nothing left to pick.
+ */
 export type ActionExtras = Partial<
   Record<ActionId, { caption?: BubbleCaption; empty?: boolean; locked?: boolean; iconId?: string; seedId?: string }>
 >
