@@ -1,9 +1,9 @@
 /** "Vila e comércio" and "Bolsa e baú": how money and goods move, the village's people and the bag's limits. */
 import { SECTION } from '../constants'
 import { listed, percent, reis, times } from '../format'
-import { npcRows, rareSeedLevel, villageFacts } from '../model/village'
+import { chestRows, npcRows, rareSeedLevel, villageFacts } from '../model/village'
 import { BAG, SECTION_TEXT, VILLAGE } from '../texts'
-import { bullets, heading3, paper, table, wikiSection } from './section'
+import { bullets, heading3, note, paper, table, wikiSection } from './section'
 
 export function villageSection(): HTMLElement {
   const facts = villageFacts
@@ -42,6 +42,11 @@ export function villageSection(): HTMLElement {
   )
 }
 
+function chestTable(): HTMLElement {
+  const rows = chestRows().map((row) => [String(row.level), String(row.slots), row.price ? reis(row.price) : BAG.free])
+  return table(BAG.growHead, rows, { stack: false })
+}
+
 export function bagSection(): HTMLElement {
   const { bagSlots, chestSlots, stackMax } = villageFacts.bag
   return wikiSection(
@@ -49,5 +54,6 @@ export function bagSection(): HTMLElement {
     SECTION_TEXT.bolsa.title,
     SECTION_TEXT.bolsa.icon,
     paper(bullets([BAG.bag(bagSlots, stackMax), BAG.chest(chestSlots), BAG.full, BAG.quantity, BAG.tabs, BAG.bamboo])),
+    paper(heading3(BAG.growTitle, 'bau'), chestTable(), note(BAG.grow)),
   )
 }

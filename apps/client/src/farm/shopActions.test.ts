@@ -359,7 +359,7 @@ describe('the shop adapters', () => {
     const parts = {
       scene: { events: { on: vi.fn(), once: vi.fn() } },
       session: { store: { doc, now: () => 0 }, run },
-      bag: { refresh: vi.fn() },
+      bag: { refresh: vi.fn(), shownEntries: () => [], holdSheet: () => vi.fn(), emptyCells: vi.fn() },
       play: vi.fn(),
     } as unknown as FarmChestParts
     const [put, take] = new FarmChest(parts).views
@@ -375,7 +375,8 @@ describe('the shop adapters', () => {
     ])
     take.actionOf?.(stored)?.run?.(2, cell)
     expect(run).toHaveBeenLastCalledWith({ type: FARM_COMMAND.pegarDoBau, index: 0, qty: 2 })
-    take.quick?.run()
+    expect(put.quick?.count()).toBe(1)
+    put.quick?.run()
     expect(run).toHaveBeenLastCalledWith({ type: FARM_COMMAND.guardarIguais })
   })
   it('only plays the sale on a successful reply, at the submitted slot and authoritative amount', () => {

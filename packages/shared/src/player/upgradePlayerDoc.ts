@@ -143,6 +143,8 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   },
   /** 35 -> 36: the rested XP jar on the porch (#206), empty and not explained yet. */
   35: (doc) => ({ ...doc, progress: { ...(doc.progress as object), jar: { hours: 0, told: false } } }),
+  /** 36 -> 37: the Baú may grow (#409); no step paid yet. */
+  36: (doc) => ({ ...doc, chestLevel: 0 }),
 }
 
 /**

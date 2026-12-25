@@ -156,8 +156,13 @@ it was drawn by the same artist as that house.
   Standing by it, `guardarNoBau` and `pegarDoBau` take `{index, qty?}` in source stack order. An explicit quantity
   moves in full or leaves both sides unchanged. Omitting it moves as much of the stack as fits. `guardarIguais`
   stores matching items and stars as far as they fit (`inventory/chest.ts`). `farm/FarmChest` opens Bolsa and Baú
-  tabs with four rows, Guardar and Retirar actions, and a shared Guardar iguais button. The lid uses `bau_aberto`
+  tabs with four rows, Guardar and Retirar actions, and Guardar iguais as a small round icon key on the Bolsa
+  tab (`BagView.quick`), there only while something matches. The lid uses `bau_aberto`
   while open and plays `bau_abrir` and `bau_fechar`.
+- Bigger Baú (#409, Lucas 2026-12-25, PlayerDoc v37 `chestLevel`): `CHEST_STEPS` (Nível, slots, réis, one DAY each); read the
+  slots with `chestSlotsOf(doc)`, never `INVENTORY.chestSlots`. Bought at once, réis only, by a second bubble on the chest on the
+  map (`FARM_COMMAND.aumentarBau`, client `farm/ChestGrowth`), never inside the sheet: its footer is for items only (Lucas).
+  More slots than a page use the shops' own paging on top (`BagView.slots`): never a new way to page.
 - Mine floors (#180): one map per band of five floors (`maps/mina-1..3.tmj`, `pnpm map:mine`, shared
   `mineMapFileOfFloor`, zones `rochas`/`escada`), played by `scenes/MineScene`. No day and night underground
   (Lucas 2026-12-17): a fixed light per floor (`mineLightOfFloor`), torches (`tocha`) always lit, a little daylight on

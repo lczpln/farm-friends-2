@@ -22,7 +22,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 36
+export const PLAYER_DOC_VERSION = 37
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -51,8 +51,10 @@ export interface PlayerDoc {
   reputationDay: number
   /** The Bolsa: at most `INVENTORY.bagSlots` slots of up to `INVENTORY.stackMax` units (#410, inventory/bag.ts). */
   inventory: ItemStack[]
-  /** The Baú beside the farmhouse door (version 21, #410): the Bolsa's rules, `INVENTORY.chestSlots` slots. */
+  /** The Baú beside the farmhouse door (version 21, #410): the Bolsa's rules, `chestSlotsOf` slots. */
   chest: ItemStack[]
+  /** How many of the Baú's steps (`CHEST_STEPS`) were paid (version 37, #409). */
+  chestLevel: number
   /** The shipping box on the farm: collected and paid at every Brazil midnight (Lucas, 2026-12-06). */
   shipping: ShippingBox
   /** Tool tiers and the watering can's water (economy-balance.md: no durability, tiers). */
