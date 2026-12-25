@@ -74,6 +74,34 @@ def hairline(front=0.40, temple=0.12, burn=-0.12, nape=-0.44):
     return height
 
 
+# ---- under a hat
+
+# what a cut's item under a hat is named: the same cut with its top pressed flat, so none of it stands over a crown
+UNDER_HAT = "chapeu"
+# the hat's edge over the forehead and at the nape (degrees over the head's middle): over it the hair lies on the skull
+HAT_EDGE_FRONT, HAT_EDGE_BACK = 27, 23
+# how far out hair may stand under the hat (head radii), what is left there of its own thickness, how fast it swells back
+# to its shape below the edge (radii a radian), and how round it turns there (higher: a sharper corner)
+HAT_ROOM, HAT_THICKNESS, HAT_SWELL = 1.02, 0.03, 2.6
+HAT_ROUNDING = 3
+
+
+def pressed(obj, swell=HAT_SWELL):
+    """Press a piece of hair under a hat: each point goes in towards the head's middle to what the hat leaves it."""
+    for v in obj.data.vertices:
+        p = (v.co - MIDDLE) / HEAD_R
+        out, around = p.length, math.hypot(p.x, p.y)
+        over = out - HAT_ROOM
+        if over <= 0:
+            continue
+        back = (1 + p.y / max(1e-6, around)) / 2
+        edge = math.radians(HAT_EDGE_FRONT + (HAT_EDGE_BACK - HAT_EDGE_FRONT) * back)
+        room = HAT_THICKNESS * math.tanh(over) + swell * max(0.0, edge - math.atan2(p.z, around))
+        left = (over ** -HAT_ROUNDING + room ** -HAT_ROUNDING) ** (-1 / HAT_ROUNDING)
+        v.co = MIDDLE + p * (HEAD_R * (HAT_ROOM + left) / out)
+    return obj
+
+
 # ---- the pieces hair is made of
 
 def slot_below(obj, z, slot):
@@ -144,10 +172,11 @@ def cut_where(obj, keep):
 
 
 class Cut:
-    """One item being modelled: its slots are its name and name-<part>."""
+    """One item being modelled: its slots are its name and name-<part>. under_hat: the cut as a hat leaves it."""
 
-    def __init__(self, arm, name):
+    def __init__(self, arm, name, under_hat=False):
         self.arm, self.name, self.count = arm, name, 0
+        self.under_hat, self.swell = under_hat, HAT_SWELL
 
     def slot(self, part=""):
         return f"{self.name}-{part}" if part else self.name
@@ -157,7 +186,7 @@ class Cut:
         return f"{self.name}.{self.count}"
 
     def add(self, obj):
-        return on_head(obj, self.arm)
+        return on_head(pressed(obj, self.swell) if self.under_hat else obj, self.arm)
 
     def cap(self, r=1.045, part="lados", line=None):
         """The hair close to the skull, down to its hairline."""
@@ -233,7 +262,9 @@ def espetado(c):
     tufts = []  # where it grows, how far it stands, its width and thickness
     for j in range(8):  # the sides and the back, lying out and a little down
         d = turned(74 + 212 * j / 7, 88)
-        tufts.append((d, d * 0.36 + Vector((0, 0.05, -0.16)), 0.25, 0.22))
+        # under a hat they hang close to the head: out at the eyes' height they read as an animal's ears
+        reach = d * 0.06 + Vector((0, 0.04, -0.42)) if c.under_hat else d * 0.36 + Vector((0, 0.05, -0.16))
+        tufts.append((d, reach, 0.25, 0.22))
     for j in range(9):
         d = turned(62 + 236 * j / 8, 62)
         tufts.append((d, d * 0.42 + Vector((0, 0.03, 0.12)), 0.27, 0.22))
@@ -254,14 +285,17 @@ def espetado(c):
 
 
 def moicano(c):
-    """A tall crest from the forehead to the nape between close sides."""
+    """A tall crest from the forehead to the nape between close sides; under a hat a narrow low strip down to the nape."""
     c.cap(1.02, "lados", hairline(0.42, 0.15, -0.05, -0.36))
     crest = ((-60, 0.44), (-42, 0.56), (-24, 0.62), (-6, 0.66), (13, 0.66), (32, 0.64), (52, 0.60), (72, 0.52), (92, 0.42), (112, 0.30))
+    width = 0.34
+    if c.under_hat:
+        crest, width = [(down, 0.16) for down in range(-60, 145, 17)], 0.22
     for i, (down, height) in enumerate(crest):  # degrees from the top, the forehead's side below zero
         d = turned(180 if down > 0 else 0, abs(down))
         root = on_shell(d, (0.92, 0.90, 0.92))
         tip = root + d * height + Vector((0, 0.20, 0.02))
-        c.strand([tuple(root), tuple(root.lerp(tip, 0.5) + d * 0.03), tuple(tip)], 0.34, 0.50, "b" if i % 2 else "", tip=0.28, root=0.95, n=8,
+        c.strand([tuple(root), tuple(root.lerp(tip, 0.5) + d * 0.03), tuple(tip)], width, 0.50, "b" if i % 2 else "", tip=0.28, root=0.95, n=8,
                  flat=d.cross(Vector((1, 0, 0))))
 
 
@@ -297,8 +331,10 @@ def dreads(c):
 
 
 def black_power(c):
-    """One round mass of small curls."""
+    """One round mass of small curls; a hat pushes it down: it opens from the hat's edge and is widest by the cheeks."""
     middle, radii = Vector((0, 0.40, 0.44)), Vector((1.14, 1.02, 0.94)) * 1.06
+    if c.under_hat:
+        middle.y, middle.z, radii.z, c.swell = 0.58, -0.10, 0.85, 1.1
     c.ball(tuple(middle), tuple(radii), "", 36, 24)
     curls, dice = 120, random.Random(3)
     golden_turn = 2.39996  # radians: spreads the curls evenly over the ball
@@ -420,7 +456,8 @@ def topete(c):
 
 def rabo(c):
     """Combed back to a tie behind the crown, a full fringe over the forehead, a lock before each ear; the tail arches up from
-    the tie in a wide spray, so its top shows over the head from the front (narrow, it read as a bun or a dot)."""
+    the tie in a wide spray, so its top shows over the head from the front (narrow, it read as a bun or a dot). Under a hat the
+    tail is tied low, below the hat's edge."""
     tie = Vector((0, 0.84, 0.72))
     c.cap((1.07, 1.05, 1.05), "lados", lambda x, y: 0.45 if y < -0.25 else -0.16 - 0.30 * min(1, max(0, y - 0.1) / 0.5))
     up = tie.normalized()
@@ -430,7 +467,7 @@ def rabo(c):
         c.strand(combed(tie, up * -0.22 + across * math.sin(a) + over * math.cos(a), (0.12, 0.4, 0.7, 1.0)), 0.2, 0.15, "b" if i % 2 else "lados", tip=0.75, root=0.5)
     c.comb((0.10, -0.12, 1), levels((-88, -0.36), (-64, 0.14), (-42, 0.29), (-20, 0.32), (2, 0.30), (23, 0.32), (44, 0.28), (66, 0.12), (90, -0.36)),
            width=0.2, thick=0.17, radii=(1.08, 1.03, 1.05), parts=("b", ""), tip=0.5, root=0.4)
-    y, z = tie.y + 0.16, tie.z + 0.12
+    y, z = (tie.y + 0.16, tie.z + 0.12) if not c.under_hat else (1.06, 0.16)
     c.ball((0, y, z - 0.06), (0.32, 0.2, 0.26), "laco")
     for part, x, width, rise in (("rabo", -0.34, 0.27, 0.17), ("rabo", 0.34, 0.27, 0.17), ("rabo-b", 0.0, 0.32, 0.24)):
         c.strand([(x * 0.2, y + 0.02, z + 0.02), (x * 1.15, y + 0.22, z + rise), (x * 1.15, y + 0.42, z - 0.15), (x * 0.95, y + 0.38, z - 0.95), (x * 0.4, y + 0.34, z - 2.0)],
@@ -494,6 +531,9 @@ ITEMS = {
     "barba": barba, "barba-longa": barba_longa, "cavanhaque": cavanhaque,
 }
 
+# the cuts that stand over some hat: each has an item under a hat too, which the game wears in its place (Lucas 2026-12-25)
+TALL_CUTS = [name for name in ITEMS if name.startswith("cabelo-") and name not in ("cabelo-raspado", "cabelo-ondas")]
+
 # ---- what is modelled in cells, one a pixel of the farm sheets (cabeca.cell_marks): rows from the nose outwards, a slot a
 # letter
 
@@ -528,6 +568,8 @@ def head_wear(arm, places):
     """Every haircut, beard and pair of glasses, bound to the head. places: what cabeca.head returns."""
     for name, model in ITEMS.items():
         model(Cut(arm, name))
+        if name in TALL_CUTS:
+            model(Cut(arm, f"{name}-{UNDER_HAT}", under_hat=True))
     for side, _ in SIDES:
         marks = [("bigode", "bigode", MOUSTACHE, (1, 0)), ("cavanhaque", "bigode", GOATEE, (1, 0)), *((name, "olho", rows, eye_cell(rows)) for name, rows in GLASSES.items())]
         for name, place, rows, first in marks:

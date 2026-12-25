@@ -24,6 +24,7 @@ import {
 } from '../constants/wilds'
 import { iconFrame } from '../ui/icons'
 import { depthOfFoot } from '../world/depth'
+import { treeLook } from '../world/pieceName'
 import { shiverAngle } from './shiver'
 import { SlashArc } from './SlashArc'
 import type { WorkEffects } from './WorkEffects'
@@ -333,7 +334,7 @@ export class WildEffects {
    */
   treeFalls(frame: string, spot: WildSpot, farmer: Vec2): number {
     const away = this.awayFrom(spot, farmer)
-    const ghost = this.ghost(frame, spot)
+    const ghost = this.ghost(treeLook(frame, spot.id), spot)
     const fall = TREE_FALL_FEEL
     this.effects.playAtPoint(EFFECT.chips, spot.position.x, spot.position.y)
     this.scene.tweens.chain({

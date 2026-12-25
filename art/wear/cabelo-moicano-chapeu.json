@@ -1,0 +1,61 @@
+{
+ "id": "cabelo-moicano-chapeu",
+ "label": "Moicano (sob o chapéu)",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-moicano-chapeu-lados",
+  "cabelo-moicano-chapeu",
+  "cabelo-moicano-chapeu-b"
+ ],
+ "colors": {
+  "cabelo-moicano-chapeu-lados": "@cabelo",
+  "cabelo-moicano-chapeu": "@cabelo",
+  "cabelo-moicano-chapeu-b": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-moicano-chapeu-lados": "@palha",
+    "cabelo-moicano-chapeu": "@palha",
+    "cabelo-moicano-chapeu-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-moicano-chapeu-lados": "@tijolo",
+    "cabelo-moicano-chapeu": "@tijolo",
+    "cabelo-moicano-chapeu-b": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-moicano-chapeu-lados": "@ferro",
+    "cabelo-moicano-chapeu": "@ferro",
+    "cabelo-moicano-chapeu-b": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-moicano-chapeu-lados": "@algodao",
+    "cabelo-moicano-chapeu": "@algodao",
+    "cabelo-moicano-chapeu-b": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-moicano-chapeu-lados": "@rocha-funda",
+    "cabelo-moicano-chapeu": "@rocha-funda",
+    "cabelo-moicano-chapeu-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-moicano-chapeu-lados": "@terra",
+    "cabelo-moicano-chapeu": "@terra",
+    "cabelo-moicano-chapeu-b": "@terra"
+   }
+  }
+ },
+ "note": "cabelo-moicano as a hat leaves it: its top pressed on the skull (art/models/cabelos.py, pressed). The game wears it in place of cabelo-moicano under any hat; players never pick it."
+}

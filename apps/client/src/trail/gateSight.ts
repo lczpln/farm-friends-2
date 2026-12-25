@@ -16,6 +16,11 @@ export function gateInSight({ farmerTiles, insetPx }: GateSight, shown: boolean)
   return farmerTiles <= (shown ? hideTiles : showTiles) || insetPx >= (shown ? sight.hideInsetPx : sight.showInsetPx)
 }
 
+interface Point {
+  x: number
+  y: number
+}
+
 interface View {
   left: number
   right: number
@@ -23,7 +28,23 @@ interface View {
   bottom: number
 }
 
+/** Room a gate and its bubbles need inside the view (screen px), and what the HUD covers at its top. */
+export interface GateRoom {
+  side: number
+  aboveAnchor: number
+  hudBottom: number
+}
+
+/**
+ * Whether a gate and the bubbles over it fit in the view as it is. A plaque held at the screen's edge may belong to a
+ * gate still out of it. `foot` is the gate's middle on the ground, `anchor` where its bubbles open.
+ */
+export function gateFitsView(foot: Point, anchor: Point, view: View, zoom: number, room: GateRoom): boolean {
+  const { side, aboveAnchor, hudBottom } = room
+  return insetInView(foot, view, zoom) >= side && (anchor.y - view.top) * zoom >= hudBottom + aboveAnchor
+}
+
 /** How far a world point is inside the view's closest edge, in screen px at the camera's zoom. */
-export function insetInView(point: { x: number; y: number }, view: View, zoom: number): number {
+export function insetInView(point: Point, view: View, zoom: number): number {
   return Math.min(point.x - view.left, view.right - point.x, point.y - view.top, view.bottom - point.y) * zoom
 }

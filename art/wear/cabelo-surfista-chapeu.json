@@ -1,0 +1,61 @@
+{
+ "id": "cabelo-surfista-chapeu",
+ "label": "Cabelo surfista (sob o chapéu)",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-surfista-chapeu-lados",
+  "cabelo-surfista-chapeu",
+  "cabelo-surfista-chapeu-b"
+ ],
+ "colors": {
+  "cabelo-surfista-chapeu-lados": "@cabelo",
+  "cabelo-surfista-chapeu": "@cabelo",
+  "cabelo-surfista-chapeu-b": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-surfista-chapeu-lados": "@palha",
+    "cabelo-surfista-chapeu": "@palha",
+    "cabelo-surfista-chapeu-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-surfista-chapeu-lados": "@tijolo",
+    "cabelo-surfista-chapeu": "@tijolo",
+    "cabelo-surfista-chapeu-b": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-surfista-chapeu-lados": "@ferro",
+    "cabelo-surfista-chapeu": "@ferro",
+    "cabelo-surfista-chapeu-b": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-surfista-chapeu-lados": "@algodao",
+    "cabelo-surfista-chapeu": "@algodao",
+    "cabelo-surfista-chapeu-b": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-surfista-chapeu-lados": "@rocha-funda",
+    "cabelo-surfista-chapeu": "@rocha-funda",
+    "cabelo-surfista-chapeu-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-surfista-chapeu-lados": "@terra",
+    "cabelo-surfista-chapeu": "@terra",
+    "cabelo-surfista-chapeu-b": "@terra"
+   }
+  }
+ },
+ "note": "cabelo-surfista as a hat leaves it: its top pressed on the skull (art/models/cabelos.py, pressed). The game wears it in place of cabelo-surfista under any hat; players never pick it."
+}

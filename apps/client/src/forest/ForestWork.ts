@@ -45,6 +45,7 @@ import type { Toast } from '../ui/kit/Toast'
 import type { GroundShadows } from '../world/GroundShadows'
 import type { OcclusionFade } from '../world/OcclusionFade'
 import { addPieceImage, shadowStampOf } from '../world/PieceLayer'
+import { treeLook } from '../world/pieceName'
 import type { ScreenSpace } from '../farm/ScreenSpace'
 const WOODS = { day: 'amb_morro_aves', dusk: 'amb_morro_cigarras', night: 'amb_morro_grilos', water: 'amb_morro_sapos' }
 export const FOREST_SOUNDS = [
@@ -184,16 +185,17 @@ export class ForestWork {
         this.shadows.replace(piece.id, null)
         continue
       }
-      const loop = PIECE_LOOPS[stage]
+      const look = treeLook(stage, piece.id)
+      const loop = PIECE_LOOPS[look]
       if (image instanceof Phaser.GameObjects.Sprite) {
         if (loop && this.scene.anims.exists(loop)) image.play({ key: loop, startFrame: 0 })
         else image.stop()
       }
-      if (!loop || !(image instanceof Phaser.GameObjects.Sprite)) image.setFrame(stage)
-      image.setName(stage)
+      if (!loop || !(image instanceof Phaser.GameObjects.Sprite)) image.setFrame(look)
+      image.setName(look)
       this.shadows.replace(
         piece.id,
-        shadowStampOf(this.scene.textures.get(PIECES_ATLAS_KEY), stage, piece, image.x, image.y),
+        shadowStampOf(this.scene.textures.get(PIECES_ATLAS_KEY), look, piece, image.x, image.y),
       )
       if (planted || !initial) this.occlusion.redrawn(image)
       if (wildSheetOf(stage)) this.interactions.addPiece({ ...piece, piece: stage }, image)
@@ -342,6 +344,7 @@ export class ForestWork {
 }
 
 /** Whether a planted tree's image cannot simply take the new frame: one of the two sways. */
-function needsNewImage({ image, stage: before }: Root, stage: string): boolean {
-  return before !== undefined && (image instanceof Phaser.GameObjects.Sprite || PIECE_LOOPS[stage] !== undefined)
+function needsNewImage({ image, spot, stage: before }: Root, stage: string): boolean {
+  const sways = PIECE_LOOPS[treeLook(stage, spot.id)] !== undefined
+  return before !== undefined && (image instanceof Phaser.GameObjects.Sprite || sways)
 }

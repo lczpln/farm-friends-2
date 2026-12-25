@@ -864,6 +864,26 @@
    ]
   },
   {
+   "item": "cabelo-black-power-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/homem/cabelo-black-power-chapeu.png",
+     "sheet": "personagens/homem/cabelo-black-power-chapeu.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-cachos",
    "slot": "hair",
    "layer": 4,
@@ -880,6 +900,26 @@
      ],
      "atlas": "personagens/homem/cabelo-cachos.png",
      "sheet": "personagens/homem/cabelo-cachos.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-cachos-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/homem/cabelo-cachos-chapeu.png",
+     "sheet": "personagens/homem/cabelo-cachos-chapeu.json"
     }
    ]
   },
@@ -904,6 +944,26 @@
    ]
   },
   {
+   "item": "cabelo-chanel-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/homem/cabelo-chanel-chapeu.png",
+     "sheet": "personagens/homem/cabelo-chanel-chapeu.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-coque",
    "slot": "hair",
    "layer": 4,
@@ -920,6 +980,26 @@
      ],
      "atlas": "personagens/homem/cabelo-coque.png",
      "sheet": "personagens/homem/cabelo-coque.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-coque-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/homem/cabelo-coque-chapeu.png",
+     "sheet": "personagens/homem/cabelo-coque-chapeu.json"
     }
    ]
   },
@@ -944,6 +1024,26 @@
    ]
   },
   {
+   "item": "cabelo-curto-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/homem/cabelo-curto-chapeu.png",
+     "sheet": "personagens/homem/cabelo-curto-chapeu.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-dreads",
    "slot": "hair",
    "layer": 4,
@@ -964,6 +1064,26 @@
    ]
   },
   {
+   "item": "cabelo-dreads-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/homem/cabelo-dreads-chapeu.png",
+     "sheet": "personagens/homem/cabelo-dreads-chapeu.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-espetado",
    "slot": "hair",
    "layer": 4,
@@ -980,6 +1100,26 @@
      ],
      "atlas": "personagens/homem/cabelo-espetado.png",
      "sheet": "personagens/homem/cabelo-espetado.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-espetado-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/homem/cabelo-espetado-chapeu.png",
+     "sheet": "personagens/homem/cabelo-espetado-chapeu.json"
     }
    ]
   },
@@ -1005,6 +1145,27 @@
    ]
   },
   {
+   "item": "cabelo-longo-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "castanho-mechas",
+      "preto",
+      "castanho-claro",
+      "branco"
+     ],
+     "atlas": "personagens/homem/cabelo-longo-chapeu.png",
+     "sheet": "personagens/homem/cabelo-longo-chapeu.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-maria-chiquinha",
    "slot": "hair",
    "layer": 4,
@@ -1021,6 +1182,26 @@
      ],
      "atlas": "personagens/homem/cabelo-maria-chiquinha.png",
      "sheet": "personagens/homem/cabelo-maria-chiquinha.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-maria-chiquinha-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/homem/cabelo-maria-chiquinha-chapeu.png",
+     "sheet": "personagens/homem/cabelo-maria-chiquinha-chapeu.json"
     }
    ]
   },
@@ -1045,6 +1226,26 @@
    ]
   },
   {
+   "item": "cabelo-militar-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/homem/cabelo-militar-chapeu.png",
+     "sheet": "personagens/homem/cabelo-militar-chapeu.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-moicano",
    "slot": "hair",
    "layer": 4,
@@ -1061,6 +1262,26 @@
      ],
      "atlas": "personagens/homem/cabelo-moicano.png",
      "sheet": "personagens/homem/cabelo-moicano.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-moicano-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/homem/cabelo-moicano-chapeu.png",
+     "sheet": "personagens/homem/cabelo-moicano-chapeu.json"
     }
    ]
   },
@@ -1085,6 +1306,26 @@
    ]
   },
   {
+   "item": "cabelo-mullet-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/homem/cabelo-mullet-chapeu.png",
+     "sheet": "personagens/homem/cabelo-mullet-chapeu.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-rabo-de-cavalo",
    "slot": "hair",
    "layer": 4,
@@ -1101,6 +1342,26 @@
      ],
      "atlas": "personagens/homem/cabelo-rabo-de-cavalo.png",
      "sheet": "personagens/homem/cabelo-rabo-de-cavalo.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-rabo-de-cavalo-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/homem/cabelo-rabo-de-cavalo-chapeu.png",
+     "sheet": "personagens/homem/cabelo-rabo-de-cavalo-chapeu.json"
     }
    ]
   },
@@ -1145,6 +1406,26 @@
    ]
   },
   {
+   "item": "cabelo-repartido-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/homem/cabelo-repartido-chapeu.png",
+     "sheet": "personagens/homem/cabelo-repartido-chapeu.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-surfista",
    "slot": "hair",
    "layer": 4,
@@ -1161,6 +1442,26 @@
      ],
      "atlas": "personagens/homem/cabelo-surfista.png",
      "sheet": "personagens/homem/cabelo-surfista.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-surfista-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/homem/cabelo-surfista-chapeu.png",
+     "sheet": "personagens/homem/cabelo-surfista-chapeu.json"
     }
    ]
   },
@@ -1185,6 +1486,26 @@
    ]
   },
   {
+   "item": "cabelo-topete-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/homem/cabelo-topete-chapeu.png",
+     "sheet": "personagens/homem/cabelo-topete-chapeu.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-trancas",
    "slot": "hair",
    "layer": 4,
@@ -1201,6 +1522,26 @@
      ],
      "atlas": "personagens/homem/cabelo-trancas.png",
      "sheet": "personagens/homem/cabelo-trancas.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-trancas-chapeu",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "loiro",
+      "ruivo",
+      "grisalho",
+      "branco",
+      "preto",
+      "castanho-claro"
+     ],
+     "atlas": "personagens/homem/cabelo-trancas-chapeu.png",
+     "sheet": "personagens/homem/cabelo-trancas-chapeu.json"
     }
    ]
   },

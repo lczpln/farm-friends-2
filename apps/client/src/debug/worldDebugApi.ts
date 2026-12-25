@@ -83,6 +83,8 @@ export interface WorldDebugApi {
   minePassage(): { u: number; v: number; open: boolean } | null
   /** The trail's doors by name, with their middles (trail, #337). */
   trailDoors(): { name: string; u: number; v: number }[]
+  /** The gate plaques on show (trail, #639): their door's name and their middle on the page, in CSS px. */
+  gatePlaquesOnPage(): (ScreenPoint & { name: string })[]
   /** The biome of the trail's hanging sign now, null when none hangs (trail, #337). */
   biomeSign(): string | null
   placeSigns(): { label: string; style: string; weather?: string }[]
@@ -144,6 +146,8 @@ export interface WorldDebugSource {
   minePassage?: () => { u: number; v: number; open: boolean } | null
   /** The trail's doors (trail, #337). */
   trailDoors?: () => { name: string; u: number; v: number }[]
+  /** The gate plaques on show (trail, #639), in world px. */
+  gatePlaques?: () => { name: string; x: number; y: number }[]
   /** The biome sign hanging now (trail, #337). */
   biomeSign?: () => string | undefined
   /** Fishing on the river (#275): what the farm's `__ff2.fishing()` says, and the catch over another angler's head. */
@@ -274,6 +278,8 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     mineRocks: () => source.mineRocks?.() ?? [],
     minePassage: () => source.minePassage?.() ?? null,
     trailDoors: () => source.trailDoors?.() ?? [],
+    gatePlaquesOnPage: () =>
+      (source.gatePlaques?.() ?? []).map(({ name, x, y }) => ({ name, ...worldToPage(game, scene, x, y) })),
     biomeSign: () => source.biomeSign?.() ?? null,
     placeSigns: () =>
       scene.children.getAll('name', 'place-sign').map((sign) => ({

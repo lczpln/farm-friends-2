@@ -1,0 +1,61 @@
+{
+ "id": "cabelo-dreads-chapeu",
+ "label": "Dreads (sob o chapéu)",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-dreads-chapeu-casco",
+  "cabelo-dreads-chapeu",
+  "cabelo-dreads-chapeu-b"
+ ],
+ "colors": {
+  "cabelo-dreads-chapeu-casco": "@cabelo",
+  "cabelo-dreads-chapeu": "@cabelo",
+  "cabelo-dreads-chapeu-b": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-dreads-chapeu-casco": "@palha",
+    "cabelo-dreads-chapeu": "@palha",
+    "cabelo-dreads-chapeu-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-dreads-chapeu-casco": "@tijolo",
+    "cabelo-dreads-chapeu": "@tijolo",
+    "cabelo-dreads-chapeu-b": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-dreads-chapeu-casco": "@ferro",
+    "cabelo-dreads-chapeu": "@ferro",
+    "cabelo-dreads-chapeu-b": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-dreads-chapeu-casco": "@algodao",
+    "cabelo-dreads-chapeu": "@algodao",
+    "cabelo-dreads-chapeu-b": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-dreads-chapeu-casco": "@rocha-funda",
+    "cabelo-dreads-chapeu": "@rocha-funda",
+    "cabelo-dreads-chapeu-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-dreads-chapeu-casco": "@terra",
+    "cabelo-dreads-chapeu": "@terra",
+    "cabelo-dreads-chapeu-b": "@terra"
+   }
+  }
+ },
+ "note": "cabelo-dreads as a hat leaves it: its top pressed on the skull (art/models/cabelos.py, pressed). The game wears it in place of cabelo-dreads under any hat; players never pick it."
+}

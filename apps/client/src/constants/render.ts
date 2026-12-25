@@ -1,5 +1,6 @@
 import { atDensity } from '@ff2/shared'
 import { BUBBLE_PAPER_COLOURS } from './interaction'
+import { looksOf } from './treeLooks'
 /** Rendering and screen fitting. The game is played upright (portrait) on phones. */
 
 // The 324px shop frame leaves 18 art pixels on each side. The tab, frame and bag
@@ -40,11 +41,7 @@ export const OCCLUDED_FOLIAGE_ALPHA = 0.45
 export const REVEALING_ALPHA = 0.15
 /** Pieces (atlas frames) that fade as foliage. */
 export const FOLIAGE_PIECES: ReadonlySet<string> = new Set([
-  'arvore',
-  'arvore_cipos',
-  'pinheiro',
-  'pinheiro_araucaria',
-  'pinheiro_araucaria-b',
+  ...looksOf('arvore', 'arvore_cipos', 'pinheiro', 'pinheiro_araucaria'),
   'arbusto',
   'laranjeira',
   'mangueira',

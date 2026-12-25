@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { GATE_TAG } from '../constants/trail'
-import { gateInSight, insetInView } from './gateSight'
+import { gateFitsView, gateInSight, insetInView } from './gateSight'
 
 const { showTiles, hideTiles, sight } = GATE_TAG
 const FAR = { farmerTiles: Infinity, lookTiles: 0, insetPx: -1 }
@@ -21,6 +21,18 @@ describe('gate plaque in sight', () => {
       { ...FAR, farmerTiles: (showTiles + hideTiles) / 2 },
     ]
     for (const at of between) expect([gateInSight(at, false), gateInSight(at, true)]).toEqual([false, true])
+  })
+
+  it('fits a gate only when it and its bubbles are clear of the edges and the HUD', () => {
+    const view = { left: 0, right: 360, top: 0, bottom: 640 }
+    const room = { side: 48, aboveAnchor: 100, hudBottom: 60 }
+    const fits = (x: number, y: number, zoom = 1) => gateFitsView({ x, y }, { x, y: y - 40 }, view, zoom, room)
+    expect(fits(180, 320)).toBe(true)
+    expect(fits(340, 320)).toBe(false)
+    expect(fits(180, 190)).toBe(false)
+    expect(fits(180, 700)).toBe(false)
+    // Zoomed out the bubbles keep their size on the screen, so they need more of the world.
+    expect(fits(180, 320, 0.5)).toBe(false)
   })
 
   it('measures the inset to the closest edge in screen px', () => {

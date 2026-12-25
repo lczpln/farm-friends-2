@@ -1,0 +1,79 @@
+{
+ "id": "cabelo-rabo-de-cavalo-chapeu",
+ "label": "Rabo de cavalo (sob o chapéu)",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-rabo-de-cavalo-chapeu-lados",
+  "cabelo-rabo-de-cavalo-chapeu-b",
+  "cabelo-rabo-de-cavalo-chapeu",
+  "cabelo-rabo-de-cavalo-chapeu-laco",
+  "cabelo-rabo-de-cavalo-chapeu-rabo",
+  "cabelo-rabo-de-cavalo-chapeu-rabo-b"
+ ],
+ "colors": {
+  "cabelo-rabo-de-cavalo-chapeu-lados": "@cabelo",
+  "cabelo-rabo-de-cavalo-chapeu-b": "@cabelo",
+  "cabelo-rabo-de-cavalo-chapeu": "@cabelo",
+  "cabelo-rabo-de-cavalo-chapeu-laco": "@fruta",
+  "cabelo-rabo-de-cavalo-chapeu-rabo": "@cabelo",
+  "cabelo-rabo-de-cavalo-chapeu-rabo-b": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-rabo-de-cavalo-chapeu-lados": "@palha",
+    "cabelo-rabo-de-cavalo-chapeu-b": "@palha",
+    "cabelo-rabo-de-cavalo-chapeu": "@palha",
+    "cabelo-rabo-de-cavalo-chapeu-rabo": "@palha",
+    "cabelo-rabo-de-cavalo-chapeu-rabo-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-rabo-de-cavalo-chapeu-lados": "@tijolo",
+    "cabelo-rabo-de-cavalo-chapeu-b": "@tijolo",
+    "cabelo-rabo-de-cavalo-chapeu": "@tijolo",
+    "cabelo-rabo-de-cavalo-chapeu-rabo": "@tijolo",
+    "cabelo-rabo-de-cavalo-chapeu-rabo-b": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-rabo-de-cavalo-chapeu-lados": "@ferro",
+    "cabelo-rabo-de-cavalo-chapeu-b": "@ferro",
+    "cabelo-rabo-de-cavalo-chapeu": "@ferro",
+    "cabelo-rabo-de-cavalo-chapeu-rabo": "@ferro",
+    "cabelo-rabo-de-cavalo-chapeu-rabo-b": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-rabo-de-cavalo-chapeu-lados": "@algodao",
+    "cabelo-rabo-de-cavalo-chapeu-b": "@algodao",
+    "cabelo-rabo-de-cavalo-chapeu": "@algodao",
+    "cabelo-rabo-de-cavalo-chapeu-rabo": "@algodao",
+    "cabelo-rabo-de-cavalo-chapeu-rabo-b": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-rabo-de-cavalo-chapeu-lados": "@rocha-funda",
+    "cabelo-rabo-de-cavalo-chapeu-b": "@rocha-funda",
+    "cabelo-rabo-de-cavalo-chapeu": "@rocha-funda",
+    "cabelo-rabo-de-cavalo-chapeu-rabo": "@rocha-funda",
+    "cabelo-rabo-de-cavalo-chapeu-rabo-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-rabo-de-cavalo-chapeu-lados": "@terra",
+    "cabelo-rabo-de-cavalo-chapeu-b": "@terra",
+    "cabelo-rabo-de-cavalo-chapeu": "@terra",
+    "cabelo-rabo-de-cavalo-chapeu-rabo": "@terra",
+    "cabelo-rabo-de-cavalo-chapeu-rabo-b": "@terra"
+   }
+  }
+ },
+ "note": "cabelo-rabo-de-cavalo as a hat leaves it: its top pressed on the skull (art/models/cabelos.py, pressed). The game wears it in place of cabelo-rabo-de-cavalo under any hat; players never pick it."
+}

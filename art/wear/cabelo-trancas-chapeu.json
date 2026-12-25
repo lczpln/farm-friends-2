@@ -1,0 +1,79 @@
+{
+ "id": "cabelo-trancas-chapeu",
+ "label": "Tranças (sob o chapéu)",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-trancas-chapeu-lados",
+  "cabelo-trancas-chapeu-tranca",
+  "cabelo-trancas-chapeu-tranca-b",
+  "cabelo-trancas-chapeu-laco",
+  "cabelo-trancas-chapeu",
+  "cabelo-trancas-chapeu-b"
+ ],
+ "colors": {
+  "cabelo-trancas-chapeu-lados": "@cabelo",
+  "cabelo-trancas-chapeu-tranca": "@cabelo",
+  "cabelo-trancas-chapeu-tranca-b": "@cabelo",
+  "cabelo-trancas-chapeu-laco": "@fruta",
+  "cabelo-trancas-chapeu": "@cabelo",
+  "cabelo-trancas-chapeu-b": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-trancas-chapeu-lados": "@palha",
+    "cabelo-trancas-chapeu-tranca": "@palha",
+    "cabelo-trancas-chapeu-tranca-b": "@palha",
+    "cabelo-trancas-chapeu": "@palha",
+    "cabelo-trancas-chapeu-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-trancas-chapeu-lados": "@tijolo",
+    "cabelo-trancas-chapeu-tranca": "@tijolo",
+    "cabelo-trancas-chapeu-tranca-b": "@tijolo",
+    "cabelo-trancas-chapeu": "@tijolo",
+    "cabelo-trancas-chapeu-b": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-trancas-chapeu-lados": "@ferro",
+    "cabelo-trancas-chapeu-tranca": "@ferro",
+    "cabelo-trancas-chapeu-tranca-b": "@ferro",
+    "cabelo-trancas-chapeu": "@ferro",
+    "cabelo-trancas-chapeu-b": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-trancas-chapeu-lados": "@algodao",
+    "cabelo-trancas-chapeu-tranca": "@algodao",
+    "cabelo-trancas-chapeu-tranca-b": "@algodao",
+    "cabelo-trancas-chapeu": "@algodao",
+    "cabelo-trancas-chapeu-b": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-trancas-chapeu-lados": "@rocha-funda",
+    "cabelo-trancas-chapeu-tranca": "@rocha-funda",
+    "cabelo-trancas-chapeu-tranca-b": "@rocha-funda",
+    "cabelo-trancas-chapeu": "@rocha-funda",
+    "cabelo-trancas-chapeu-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-trancas-chapeu-lados": "@terra",
+    "cabelo-trancas-chapeu-tranca": "@terra",
+    "cabelo-trancas-chapeu-tranca-b": "@terra",
+    "cabelo-trancas-chapeu": "@terra",
+    "cabelo-trancas-chapeu-b": "@terra"
+   }
+  }
+ },
+ "note": "cabelo-trancas as a hat leaves it: its top pressed on the skull (art/models/cabelos.py, pressed). The game wears it in place of cabelo-trancas under any hat; players never pick it."
+}

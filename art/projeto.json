@@ -49,7 +49,9 @@
     "rabanete": "#b83c5c",
     "uva": "#5c3a62",
     "rocha": "#4e5056",
-    "rocha-funda": "#2a2b30"
+    "rocha-funda": "#2a2b30",
+    "folha-clara": "#667a38",
+    "folha-fria": "#516d44"
    },
    "ramp": {
     "levels": 8,

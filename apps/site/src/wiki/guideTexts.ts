@@ -232,7 +232,8 @@ export const FRIENDS = {
   gifts: (perDay: number): string =>
     `Mande presentes pela lista de amigos: até ${perDay} itens por dia, somando todos eles. O presente espera no correio até a pessoa abrir.`,
   visitTitle: 'Visitar um amigo',
-  visit: 'Siga a Trilha até a porteira dele e toque em Visitar. A viagem é de graça, e ele não precisa estar jogando.',
+  visit:
+    'Siga a Trilha até a porteira dele, toque nela ou na placa com o nome e escolha Visitar. A viagem é de graça, e ele não precisa estar jogando.',
   fish: 'Pesque na água da fazenda dele. O peixe é seu.',
   help: (minutes: number): string =>
     `Ajude na obra do Tio Cedinho: toque nela durante o dia e o trabalho fica ${minutes} minutos mais curto. Cada amigo ajuda uma vez por obra.`,
@@ -269,7 +270,7 @@ export const PLACES = {
     gates:
       'As porteiras têm uma placa com o nome da fazenda e do dono. A do amigo que está jogando mostra uma luz verde.',
     neighbours:
-      'Todas as fazendas do jogo têm porteira ali, e você encontra quem estiver passando. Para fazer amizade com um vizinho, toque na porteira dele e escolha Adicionar.',
+      'Todas as fazendas do jogo têm porteira ali, e você encontra quem estiver passando. Para fazer amizade com um vizinho, toque na porteira dele ou na placa com o nome e escolha Adicionar. A placa mostra uma cartinha enquanto ele não responde.',
     biomes: 'O caminho passa por regiões diferentes. Uma placa mostra o nome de cada uma e o tempo que faz ali.',
     home: 'Perdeu a sua porteira? Toque na casinha na beirada da tela e a câmera mostra onde ela está.',
   },
