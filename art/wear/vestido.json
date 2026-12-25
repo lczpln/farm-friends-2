@@ -1,0 +1,138 @@
+{
+ "id": "vestido",
+ "label": "Vestido",
+ "slot": "top",
+ "layer": 3,
+ "slots": [
+  "vestido",
+  "vestido-*"
+ ],
+ "colors": {
+  "vestido": "@fruta"
+ },
+ "variants": {
+  "laranja": {
+   "colors": {
+    "vestido": "@laranja"
+   }
+  },
+  "amarelo": {
+   "colors": {
+    "vestido": "@milho",
+    "vestido-prega": {
+     "material": "pano",
+     "values": {
+      "color": "@milho",
+      "brightness": -0.24
+     }
+    }
+   }
+  },
+  "creme": {
+   "colors": {
+    "vestido": "@algodao",
+    "vestido-prega": {
+     "material": "pano",
+     "values": {
+      "color": "@algodao",
+      "brightness": -0.24
+     }
+    }
+   }
+  },
+  "branca": {
+   "colors": {
+    "vestido": {
+     "material": "pano",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.1
+     }
+    },
+    "vestido-prega": {
+     "material": "pano",
+     "values": {
+      "color": "@algodao",
+      "brightness": -0.06
+     }
+    }
+   }
+  },
+  "rosa": {
+   "colors": {
+    "vestido": {
+     "material": "pano",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.24
+     }
+    }
+   }
+  },
+  "lilas": {
+   "colors": {
+    "vestido": "@flor"
+   }
+  },
+  "roxo": {
+   "colors": {
+    "vestido": "@uva"
+   }
+  },
+  "azul": {
+   "colors": {
+    "vestido": "@ardosia"
+   }
+  },
+  "jeans": {
+   "colors": {
+    "vestido": "@agua"
+   }
+  },
+  "verde": {
+   "colors": {
+    "vestido": "@hera"
+   }
+  },
+  "verde-escuro": {
+   "colors": {
+    "vestido": "@pinho",
+    "vestido-faixa": {
+     "material": "pano",
+     "values": {
+      "color": "@pinho",
+      "brightness": 0.16
+     }
+    }
+   }
+  },
+  "caqui": {
+   "colors": {
+    "vestido": "@capacho"
+   }
+  },
+  "couro": {
+   "colors": {
+    "vestido": "@madeira"
+   }
+  },
+  "marrom": {
+   "colors": {
+    "vestido": "@madeira-escura"
+   }
+  },
+  "preto": {
+   "colors": {
+    "vestido": "@rocha-funda",
+    "vestido-faixa": {
+     "material": "pano",
+     "values": {
+      "color": "@rocha-funda",
+      "brightness": 0.2
+     }
+    }
+   }
+  }
+ },
+ "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer."
+}

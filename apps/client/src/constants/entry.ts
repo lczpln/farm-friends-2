@@ -577,8 +577,12 @@ export const GARMENT_LABEL: Record<string, string> = {
   'camisa-xadrez': 'Xadrez',
   'camisa-listrada': 'Listras',
   'blusa-alca': 'Alças',
+  'blusa-bufante': 'Bufante',
+  vestido: 'Vestido',
   calca: 'Calça',
+  shorts: 'Shorts',
   saia: 'Saia',
+  'saia-longa': 'Saia longa',
 }
 /** The swatch of each colour of clothes, boots and hats: the palette colour its variants are drawn in. */
 const CLOTHES_COLOUR_VALUE: Record<ClothesColour, number> = {

@@ -9,8 +9,8 @@ import {
   VILLAGE_MSG,
   type DecorationResultReply,
   type BuyDecorationRequest,
-  type Vec2,
   type DecorationId,
+  type MapPiece,
 } from '@ff2/shared'
 import { SOUND } from '../constants/audio'
 import { DEPTH } from '../constants/depth'
@@ -44,7 +44,7 @@ export class FairStall {
   constructor(
     private readonly parts: LurdinhaStallParts,
     private readonly image: Phaser.GameObjects.Image,
-    readonly foot: Vec2,
+    readonly piece: MapPiece,
   ) {
     const { scene, store, room } = parts
     image.setInteractive({ pixelPerfect: true })

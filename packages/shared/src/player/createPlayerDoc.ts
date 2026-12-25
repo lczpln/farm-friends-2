@@ -52,6 +52,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     reputationDay: 0,
     inventory: [{ itemId: rodItemId(rodOf('bambu')), qty: 1, quality: 0 }],
     chest: [],
+    chestLevel: 0,
     tools: startTools(),
     garden: { ...GARDEN_START },
     shipping: { items: [], day: 0, lastPayout: null },

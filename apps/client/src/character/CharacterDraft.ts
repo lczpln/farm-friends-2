@@ -4,6 +4,7 @@ import {
   CHARACTER_BODIES,
   STARTER_WEAR,
   colourOfWorn,
+  isCovered,
   ownColourOf,
   variantOf,
   type CharacterBody,
@@ -28,10 +29,12 @@ export interface DraftOption {
   id: DraftRow
   /** Choice ids: a body, a tone ('base' for none), a style, a colour, or 'sem'. */
   choices: readonly string[]
+  /** NONE_PICKED for a place under a dress. */
   index: number
 }
 
 export const NO_ITEM_CHOICE = 'sem'
+const NONE_PICKED = -1
 /** The dice leave an optional place (beard, glasses, hat) empty this share of the time, however many items it has. */
 const EMPTY_SHARE = 0.5
 const STYLE_ROWS = { camisa: 'blusa', calca: 'parte-baixo' } as const
@@ -91,7 +94,11 @@ export class CharacterDraft {
       }
       if ((slot.slot === 'calca' || slot.slot === 'camisa') && this.itemsOf(slot).length > 1) {
         const choices = this.itemsOf(slot)
-        options.push({ id: STYLE_ROWS[slot.slot], choices, index: Math.max(0, choices.indexOf(item ?? '')) })
+        options.push({
+          id: STYLE_ROWS[slot.slot],
+          choices,
+          index: this.isCovered(slot.slot) ? NONE_PICKED : Math.max(0, choices.indexOf(item ?? '')),
+        })
       }
       options.push(this.colourOption(slot.slot, slot))
     }
@@ -110,6 +117,8 @@ export class CharacterDraft {
     else if (row === 'blusa' || row === 'parte-baixo' || isOptional(row)) {
       const slot = row === 'blusa' ? 'camisa' : row === 'parte-baixo' ? 'calca' : row
       const style = this.option(row)?.choices[index]
+      // trousers or a skirt take the dress off, back to a shirt
+      if (this.isCovered(slot)) this.stylesBySlot.delete('camisa')
       if (style && style !== NO_ITEM_CHOICE) this.stylesBySlot.set(slot, style)
       else this.stylesBySlot.delete(slot)
     } else {
@@ -126,7 +135,9 @@ export class CharacterDraft {
     const body = this.options()[0]
     if (body && rolls(body)) this.pick(body.id, Math.floor(random() * body.choices.length))
     for (const option of this.options().slice(1)) {
-      if (rolls(option)) this.pick(option.id, rollChoice(option.choices, random()))
+      // picking what a rolled dress covers would take it off again
+      const covered = option.id === STYLE_ROWS.calca && this.isCovered('calca')
+      if (rolls(option) && !covered) this.pick(option.id, rollChoice(option.choices, random()))
     }
   }
 
@@ -139,6 +150,7 @@ export class CharacterDraft {
     const tone = TONES[this.toneIndex]
     const wearing: WearChoice[] = []
     for (const slot of STARTER_WEAR) {
+      if (this.isCovered(slot.slot)) continue
       const item = this.styleFor(slot)
       // a bald head wears no hair item; the hair colour stays picked for the beard
       if (item === undefined) continue // not offered, or the "sem" choice
@@ -146,6 +158,11 @@ export class CharacterDraft {
       wearing.push(variant === undefined ? { item } : { item, variant })
     }
     return tone === undefined ? { body, wearing } : { body, tone, wearing }
+  }
+
+  private isCovered(slot: WearSlot): boolean {
+    const top = this.styleFor(slotOf('camisa'))
+    return top !== undefined && isCovered(slot, [top])
   }
 
   private colourOption(id: DraftRow, slot: StarterWearSlot): DraftOption {

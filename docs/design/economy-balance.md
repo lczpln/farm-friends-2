@@ -236,6 +236,23 @@ Prices unchanged for now. The garden stops at 6x6; more gardens come after the b
 Days saved before paying, simulated on the old Níveis (5, 10, 15, 20), not rerun for the new ones: casual 1,5 to 2,6 per step, night only 2 to 3 (4 at most).
 Idea from it, for the gate sign (#139): show how much has been saved, so waiting reads as progress.
 
+### The Baú's steps (#409; each step is paid once, at the Baú, and it grows at once)
+
+Owner's choice (Lucas, 2026-12-25): "one day of income each". The first proposal (0.55 to 0.8 DAY) was cheap: a casual
+player reaching Nível 23 or 39 already had the price in the pocket in all four biomes, at Nível 20 in three of them.
+At one DAY each, Nível 15, 25, 36 and 40 move at most a day in the spending sim (four biomes, 60 days). Code:
+`CHEST_STEPS` in `packages/shared/src/constants/inventory.ts` (the only place the prices live).
+
+| Step | Nível | Slots | Price (réis) |
+|---|---|---|---|
+| 0 | 1 | 20 | - |
+| 1 | 9 | 25 | 3.500 |
+| 2 | 14 | 30 | 15.000 |
+| 3 | 20 | 35 | 45.000 |
+| 4 | 23 | 40 | 75.000 |
+| 5 | 32 | 50 | 150.000 |
+| 6 | 39 | 60 | 220.000 |
+
 ## 2. Notes on the tables
 
 **Tools.** No durability (decided); four tiers. Lucas 2026-12-11: every farmer starts with iron tools (wooden tools

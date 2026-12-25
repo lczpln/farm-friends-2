@@ -45,6 +45,12 @@ describe('fixed shop grid and receipt', () => {
     ])
     expect(pages.flatMap((p) => p.entries)).toEqual(entries)
     expect(shopPages({ ...view, entries: () => [] }, 15)).toHaveLength(1)
+    // The Baú with a step paid (#409): its empty slots make a page too, only as long as the slots it has.
+    const chest = shopPages({ ...view, entries: () => entries.slice(0, 3), slots: () => 25 }, 20)
+    expect(chest.map(({ entries, slots }) => [entries.length, slots])).toEqual([
+      [3, 20],
+      [0, 5],
+    ])
   })
   it('starts with the maximum on transfers, clamps on refresh and speeds up only while held', () => {
     const action = { label: 'Guardar', max: 5, startMax: true }

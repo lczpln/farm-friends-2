@@ -355,6 +355,13 @@ describe('upgradePlayerDoc', () => {
     expect(upgradePlayerDoc(v37).rockMarks).toEqual([])
   })
 
+  it('upgrades a version 36 doc: the Baú as it was, no step paid (#409)', () => {
+    const doc = playedDoc()
+    const v36: Record<string, unknown> = { ...doc, v: 36 }
+    delete v36.chestLevel
+    expect(upgradePlayerDoc(v36)).toEqual({ ...doc, chestLevel: 0 })
+  })
+
   it('upgrades version 27 without resetting gifts sent today', () => {
     const doc = playedDoc()
     const sentToday = { day: 23, count: 3 }

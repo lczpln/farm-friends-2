@@ -78,6 +78,8 @@ export const ACTION = {
   befriend: 'befriend',
   /** Pay the garden sign by the gate: the fence grows a step (#139). */
   growGarden: 'grow-garden',
+  /** Pay the Baú's next step beside it (#409). */
+  growChest: 'grow-chest',
   /** Open the newest unread letter in the mailbox (#289). */
   openGift: 'open-gift',
   readLetter: 'read-letter',
@@ -150,6 +152,8 @@ export const FOREST_SIGN_TARGET = 'forest-sign'
  */
 export const BUBBLE_EXTRA_LIFT: Readonly<Partial<Record<string, number>>> = {
   [GARDEN_SIGN_TARGET]: atDensity(32),
+  // Four bubbles (#409): the arc clears the chest.
+  [`piece:${FARM_PIECE.chest}`]: atDensity(16),
   // A hand-sized find stays visible below the arc, including the selected outline.
   ...Object.fromEntries(
     WILD_TARGETS.filter(([, action]) => action === ACTION.gather).map(([frame]) => ['piece:' + frame, atDensity(18)]),
@@ -170,8 +174,8 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   'piece:caixote_sementes': [ACTION.crateBuy],
   /** The mailbox by the house (#289): "Ler" with exactly one unread letter, else "Cartas" (FarmTouch keeps the one that fits). */
   'piece:caixa-correio': [ACTION.openGift, ACTION.readLetter, ACTION.letters],
-  /** The Baú beside the farmhouse door (#410): the owner's own; a visitor sees its bubble locked. */
-  [`piece:${FARM_PIECE.chest}`]: [ACTION.chest],
+  /** The Baú beside the farmhouse door (#410): the owner's own, and its next step (#409); a visitor sees its bubble locked. */
+  [`piece:${FARM_PIECE.chest}`]: [ACTION.chest, ACTION.growChest],
   /** The garden sign by the gate (#139): tapped like any thing, its bubble pays the fence's next step. */
   [GARDEN_SIGN_TARGET]: [ACTION.growGarden],
   /** The board at the forge door (#171): orders at any hour. */
@@ -236,6 +240,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   visit: 'Visitar',
   befriend: 'Adicionar',
   'grow-garden': 'Aumentar',
+  'grow-chest': 'Aumentar',
   'open-gift': 'Abrir',
   'read-letter': 'Ler',
   letters: 'Cartas',
@@ -312,6 +317,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   visit: 'seta-direita',
   befriend: 'amigos',
   'grow-garden': 'cerca',
+  'grow-chest': 'bau-maior',
   'open-gift': 'presente',
   'read-letter': 'carta',
   letters: 'carta',
@@ -430,7 +436,17 @@ export const BUBBLE_COUNT_OFFSET_PX = atDensity(5)
  * A line under a bubble (#139, Lucas 2026-12-16: the normal bubble carries it, no other kind of bubble): the price with
  * a coin, or the Nível still missing, on a parchment tag.
  */
-export const BUBBLE_CAPTION = { gap: atDensity(2), padX: atDensity(3), padY: atDensity(2), coinGap: atDensity(2) }
+export const BUBBLE_CAPTION = {
+  gap: atDensity(2),
+  padX: atDensity(3),
+  padY: atDensity(2),
+  coinGap: atDensity(2),
+  leadGap: atDensity(1),
+  durationScale: 0.5,
+  lockIcon: 'cadeado',
+  lockScale: 0.62,
+  warnColour: 0x9d301e,
+}
 /** Ground and zone bubbles open this far above the tapped point, so they clear a character standing there. */
 export const GROUND_BUBBLE_LIFT_PX = atDensity(18)
 /** The keyboard action key opens the bubbles of the nearest thing within this many tiles. */

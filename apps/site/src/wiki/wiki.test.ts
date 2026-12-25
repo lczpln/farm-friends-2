@@ -14,6 +14,7 @@ import {
   COW_NIVEL,
   THEFT,
   CROPS,
+  CHEST_STEPS,
   DECORATION,
   FORGE_UPGRADES,
   GOAT_NIVEL,
@@ -150,6 +151,7 @@ describe('timeline', () => {
     for (const build of buildRows()) add(build.nivel, UNLOCK.build(BUILDINGS.name[build.id]))
     for (const machine of machineRows()) add(machine.nivel, UNLOCK.recipe(machine.name))
     for (const spot of OPEN_SPOTS) add(spot.level, UNLOCK.spot(spot.name))
+    for (const step of CHEST_STEPS) add(step.level, UNLOCK.chest(step.slots))
     add(MINE_OPEN_LEVEL, UNLOCK.mine)
     add(THEFT.minLevel, UNLOCK.theft)
     add(COW_NIVEL, UNLOCK.cow)

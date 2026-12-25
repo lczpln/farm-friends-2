@@ -15,7 +15,8 @@ export function shopPages(view: BagView, size: number) {
   const groups = view.families?.length ? view.families : [undefined]
   return groups.flatMap((family) => {
     const entries = family ? list.filter((e) => e.family === family) : list
-    const count = Math.max(1, Math.ceil(entries.length / size))
+    const slots = Math.max(entries.length, view.slots?.() ?? 0)
+    const count = Math.max(1, Math.ceil(slots / size))
     return Array.from({ length: count }, (_, index) => ({
       heading: family
         ? count === 1
@@ -25,6 +26,8 @@ export function shopPages(view: BagView, size: number) {
           ? 'Página ' + (index + 1) + ' de ' + count
           : (view.heading ?? ''),
       entries: entries.slice(index * size, (index + 1) * size),
+      /** Cells of this page in a view with its own number of slots; else the grid is filled up. */
+      slots: view.slots ? Math.min(size, slots - index * size) : undefined,
     }))
   })
 }

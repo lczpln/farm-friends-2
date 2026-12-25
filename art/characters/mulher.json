@@ -739,6 +739,296 @@
     "outline": true,
     "of": "botas-r",
     "tone": -0.24
+   },
+   "shorts-perna-*": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3
+   },
+   "shorts-barra-*": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.2,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "calca",
+    "tone": 0.08
+   },
+   "longa": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3
+   },
+   "longa-*": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": false,
+    "of": "longa"
+   },
+   "longa-prega": {
+    "tone": -0.3
+   },
+   "longa-barra": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.45,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "longa",
+    "tone": 0.12
+   },
+   "vestido": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3
+   },
+   "vestido-*": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": false,
+    "of": "vestido"
+   },
+   "vestido-*-l": {
+    "tone": 0.1
+   },
+   "vestido-prega": {
+    "tone": -0.3
+   },
+   "vestido-barra": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.45,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "vestido",
+    "tone": 0.12
+   },
+   "vestido-faixa": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.3,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "vestido",
+    "tone": -0.2
+   },
+   "bufante": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 1,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "of": "camisa"
+   },
+   "bufante-punho": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "camisa",
+    "tone": -0.24
+   },
+   "bufante-*": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": false,
+    "of": "camisa"
+   },
+   "bufante-*-l": {
+    "tone": 0.1
+   },
+   "bufante-*-b": {
+    "values": {
+     "amplitude": 0
+    }
+   },
+   "shorts-joelho-*": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.2,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "calca",
+    "tone": 0.08
+   },
+   "bufante-*-k": {
+    "values": {
+     "amplitude": 0
+    }
+   },
+   "saia-colo-*": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "saia"
+   },
+   "longa-colo-*": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "longa"
+   },
+   "vestido-colo-*": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "vestido"
    }
   },
   "snap": [
@@ -1173,6 +1463,273 @@
       "aside": [
        0.4,
        0.8
+      ]
+     },
+     {
+      "at": "costura.vestido-decote",
+      "cell": [
+       "costura.vestido-decote-x",
+       "costura.vestido-decote-y"
+      ],
+      "mid": "costura.vestido-decote-m",
+      "slots": [
+       "vestido-decote-l"
+      ],
+      "size": [
+       8,
+       2
+      ],
+      "aside": 0.4
+     },
+     {
+      "at": "costura.vestido-decote-tres",
+      "cell": [
+       "costura.vestido-decote-tres-x",
+       "costura.vestido-decote-tres-y"
+      ],
+      "mid": "costura.vestido-decote-tres-m",
+      "slots": [
+       "vestido-decote-tres-l"
+      ],
+      "size": [
+       5,
+       2
+      ],
+      "aside": [
+       0.4,
+       0.8
+      ]
+     },
+     {
+      "at": "costura.bufante-laco",
+      "cell": [
+       "costura.bufante-laco-x",
+       "costura.bufante-laco-y"
+      ],
+      "mid": "costura.bufante-laco-m",
+      "slots": [
+       "bufante-laco-b"
+      ],
+      "size": [
+       5,
+       3
+      ],
+      "aside": 0.75
+     },
+     {
+      "at": "costura.vestido-decote",
+      "cell": [
+       "costura.vestido-decote-x",
+       "costura.vestido-decote-y"
+      ],
+      "mid": "costura.vestido-decote-m",
+      "slots": [
+       "vestido-decote-l"
+      ],
+      "size": [
+       8,
+       2
+      ],
+      "aside": 0.4
+     },
+     {
+      "at": "costura.vestido-decote-tres",
+      "cell": [
+       "costura.vestido-decote-tres-x",
+       "costura.vestido-decote-tres-y"
+      ],
+      "mid": "costura.vestido-decote-tres-m",
+      "slots": [
+       "vestido-decote-tres-l"
+      ],
+      "size": [
+       5,
+       2
+      ],
+      "aside": [
+       0.4,
+       0.8
+      ]
+     },
+     {
+      "at": "costura.bufante-laco",
+      "cell": [
+       "costura.bufante-laco-x",
+       "costura.bufante-laco-y"
+      ],
+      "mid": "costura.bufante-laco-m",
+      "slots": [
+       "bufante-laco-b",
+       "bufante-laco-k"
+      ],
+      "size": [
+       7,
+       3
+      ],
+      "aside": 0.4
+     },
+     {
+      "at": "costura.bufante-laco-tres",
+      "cell": [
+       "costura.bufante-laco-tres-x",
+       "costura.bufante-laco-tres-y"
+      ],
+      "mid": "costura.bufante-laco-tres-m",
+      "slots": [
+       "bufante-laco-tres-b",
+       "bufante-laco-tres-k"
+      ],
+      "size": [
+       5,
+       3
+      ],
+      "aside": [
+       0.4,
+       0.75
+      ]
+     },
+     {
+      "at": "costura.vestido-decote",
+      "cell": [
+       "costura.vestido-decote-x",
+       "costura.vestido-decote-y"
+      ],
+      "mid": "costura.vestido-decote-m",
+      "slots": [
+       "vestido-decote-l"
+      ],
+      "size": [
+       8,
+       2
+      ],
+      "aside": 0.4
+     },
+     {
+      "at": "costura.vestido-decote-tres",
+      "cell": [
+       "costura.vestido-decote-tres-x",
+       "costura.vestido-decote-tres-y"
+      ],
+      "mid": "costura.vestido-decote-tres-m",
+      "slots": [
+       "vestido-decote-tres-l"
+      ],
+      "size": [
+       5,
+       2
+      ],
+      "aside": [
+       0.4,
+       0.8
+      ]
+     },
+     {
+      "at": "costura.bufante-laco",
+      "cell": [
+       "costura.bufante-laco-x",
+       "costura.bufante-laco-y"
+      ],
+      "mid": "costura.bufante-laco-m",
+      "slots": [
+       "bufante-laco-b",
+       "bufante-laco-k"
+      ],
+      "size": [
+       7,
+       3
+      ],
+      "aside": 0.4
+     },
+     {
+      "at": "costura.bufante-laco-tres",
+      "cell": [
+       "costura.bufante-laco-tres-x",
+       "costura.bufante-laco-tres-y"
+      ],
+      "mid": "costura.bufante-laco-tres-m",
+      "slots": [
+       "bufante-laco-tres-b",
+       "bufante-laco-tres-k"
+      ],
+      "size": [
+       5,
+       3
+      ],
+      "aside": [
+       0.4,
+       0.75
+      ]
+     },
+     {
+      "at": "costura.vestido-decote",
+      "cell": [
+       "costura.vestido-decote-x",
+       "costura.vestido-decote-y"
+      ],
+      "mid": "costura.vestido-decote-m",
+      "slots": [
+       "vestido-decote-l"
+      ],
+      "size": [
+       8,
+       2
+      ],
+      "aside": 0.4
+     },
+     {
+      "at": "costura.vestido-decote-tres",
+      "cell": [
+       "costura.vestido-decote-tres-x",
+       "costura.vestido-decote-tres-y"
+      ],
+      "mid": "costura.vestido-decote-tres-m",
+      "slots": [
+       "vestido-decote-tres-l"
+      ],
+      "size": [
+       5,
+       2
+      ],
+      "aside": [
+       0.4,
+       0.8
+      ]
+     },
+     {
+      "at": "costura.bufante-laco",
+      "cell": [
+       "costura.bufante-laco-x",
+       "costura.bufante-laco-y"
+      ],
+      "mid": "costura.bufante-laco-m",
+      "slots": [
+       "bufante-laco-b",
+       "bufante-laco-k"
+      ],
+      "size": [
+       7,
+       3
+      ],
+      "aside": 0.4
+     },
+     {
+      "at": "costura.bufante-laco-tres",
+      "cell": [
+       "costura.bufante-laco-tres-x",
+       "costura.bufante-laco-tres-y"
+      ],
+      "mid": "costura.bufante-laco-tres-m",
+      "slots": [
+       "bufante-laco-tres-b",
+       "bufante-laco-tres-k"
+      ],
+      "size": [
+       5,
+       3
+      ],
+      "aside": [
+       0.4,
+       0.75
       ]
      }
     ]
@@ -1847,7 +2404,47 @@
    "ordenhar"
   ],
   "palpebra-e": [],
-  "palpebra-d": []
+  "palpebra-d": [],
+  "shorts-joelho-l": [
+   "sentar",
+   "balançar",
+   "ordenhar"
+  ],
+  "shorts-joelho-r": [
+   "sentar",
+   "balançar",
+   "ordenhar"
+  ],
+  "longa-colo-l": [
+   "sentar",
+   "balançar",
+   "ordenhar"
+  ],
+  "vestido-colo-l": [
+   "sentar",
+   "balançar",
+   "ordenhar"
+  ],
+  "saia-colo-l": [
+   "sentar",
+   "balançar",
+   "ordenhar"
+  ],
+  "longa-colo-r": [
+   "sentar",
+   "balançar",
+   "ordenhar"
+  ],
+  "vestido-colo-r": [
+   "sentar",
+   "balançar",
+   "ordenhar"
+  ],
+  "saia-colo-r": [
+   "sentar",
+   "balançar",
+   "ordenhar"
+  ]
  },
  "wardrobe": [
   "botas",
@@ -1898,7 +2495,11 @@
   "cabelo-mullet",
   "camisa-xadrez",
   "camisa-listrada",
-  "lenco-coque"
+  "lenco-coque",
+  "shorts",
+  "saia-longa",
+  "vestido",
+  "blusa-bufante"
  ],
  "variants": {
   "morena": {

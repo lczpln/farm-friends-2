@@ -1,5 +1,14 @@
 import type { VoiceShown } from '../voice/SceneVoice'
-import { INTERIOR_MAP, energyPerMinute, energyAt, tileKey, tileToWorld, vec2, worldToTile } from '@ff2/shared'
+import {
+  chestSlotsOf,
+  INTERIOR_MAP,
+  energyPerMinute,
+  energyAt,
+  tileKey,
+  tileToWorld,
+  vec2,
+  worldToTile,
+} from '@ff2/shared'
 import Phaser from 'phaser'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
@@ -85,6 +94,7 @@ export interface DebugApi {
     canCharges: number
     inventory: { itemId: string; quality: number; qty: number }[]
     chest: { itemId: string; quality: number; qty: number }[]
+    chestSlots: number
     /** What waits in the shipping box for the midnight collection. */
     shipping: { itemId: string; quality: number; qty: number }[]
     /** The garden inside the fence, in plots. */
@@ -290,6 +300,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
         canCharges: doc.tools.canCharges,
         inventory: doc.inventory.map((stack) => ({ ...stack })),
         chest: doc.chest.map((stack) => ({ ...stack })),
+        chestSlots: chestSlotsOf(doc),
         shipping: doc.shipping.items.map((stack) => ({ ...stack })),
         garden: { ...doc.garden },
         tourStep: doc.tour.step,

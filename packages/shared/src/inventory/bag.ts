@@ -1,5 +1,5 @@
 import { fishingGearEquipped } from '../fishing/gear'
-import { INVENTORY } from '../constants/inventory'
+import { CHEST_STEPS, INVENTORY } from '../constants/inventory'
 import { QUALITY_TIERS } from '../constants/player'
 import type { ItemStack, PlayerDoc } from '../player/PlayerDoc'
 import { addItem, fitsIn, moveStack, type ItemUnits } from './inventory'
@@ -33,11 +33,16 @@ export function hasFreeBagSlot(doc: PlayerDoc): boolean {
   return doc.steal.visit ? fitsInBag(doc, [UNPICKED_ITEM]) : doc.inventory.length < INVENTORY.bagSlots
 }
 
+/** The slots of the player's Baú, with the steps they paid (#409). */
+export function chestSlotsOf(doc: PlayerDoc): number {
+  return CHEST_STEPS[doc.chestLevel - 1]?.slots ?? INVENTORY.chestSlots
+}
+
 /** Moves the Bolsa's stack at `index` into the Baú; returns the units moved (0 = the Baú has no room for it). */
 export function putInChest(doc: PlayerDoc, index: number, qty?: number): number {
   const item = doc.inventory[index]
   if (item && fishingGearEquipped(doc, item.itemId)) return 0
-  return moveStack(doc.inventory, index, doc.chest, INVENTORY.chestSlots, qty)
+  return moveStack(doc.inventory, index, doc.chest, chestSlotsOf(doc), qty)
 }
 
 /** Moves the Baú's stack at `index` into the Bolsa; returns the units moved (0 = the Bolsa has no room for it). */
@@ -52,11 +57,15 @@ export function takeFromChest(doc: PlayerDoc, index: number, qty?: number): numb
 export function storeMatching(doc: PlayerDoc): number {
   let moved = 0
   for (let index = doc.inventory.length - 1; index >= 0; index--) {
-    const stack = doc.inventory[index]!
-    const matches = doc.chest.some((kept) => kept.itemId === stack.itemId && kept.quality === stack.quality)
-    if (matches) moved += putInChest(doc, index)
+    if (matchesChest(doc, doc.inventory[index]!)) moved += putInChest(doc, index)
   }
   return moved
+}
+
+/** Whether "Guardar iguais" takes this Bolsa stack: its item and stars already sit in the Baú, and it is not in hand. */
+export function matchesChest(doc: PlayerDoc, stack: ItemStack): boolean {
+  if (fishingGearEquipped(doc, stack.itemId)) return false
+  return doc.chest.some((kept) => kept.itemId === stack.itemId && kept.quality === stack.quality)
 }
 
 /**

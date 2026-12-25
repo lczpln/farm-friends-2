@@ -5,11 +5,6 @@ import { ACTION, type ActionId } from './interaction'
 export const NPC_TARGET_PREFIX = 'npc:'
 /** How far from an NPC (tiles) the farmer stops to talk: beside them, well inside NPC_TALK_REACH_TILES. */
 export const NPC_TALK_STAND_TILES = 1
-/**
- * How far from a village piece the farmer uses (its foot, tiles: the donation box #174, the mural #194) they stop:
- * within PIECE_REACH_TILES.
- */
-export const PIECE_STAND_TILES = 1.2
 /** The building each NPC closes or goes into at night (atlas frame): a tap on it then answers (ClosedHomes). */
 export const NPC_HOME_PIECE: Readonly<Record<string, VillageNpcId>> = {
   venda: 'lurdinha',

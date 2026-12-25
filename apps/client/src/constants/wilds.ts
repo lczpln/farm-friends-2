@@ -45,6 +45,8 @@ export const WILD_SWING: Readonly<
 export const WILD_STAND_TILES = { weeds: 0.55, trunk: 0.95, rock: 0.75 } as const
 /** Stand points tried around the foot, this many, evenly round it; the reachable one nearest the farmer wins. */
 export const WILD_STAND_DIRECTIONS = 8
+/** Walks to a piece before giving up, when something stops the farmer out of its reach. */
+export const WILD_WALK_TRIES = 3
 
 /**
  * What a blow looks like on the piece (Lucas 2026-12-10: movement, animation and look tell what happens): a tree
