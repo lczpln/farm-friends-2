@@ -163,6 +163,8 @@ export const FARM_REFUSAL = {
   alreadyHelped: 'ja-ajudou',
   /** Placement (#257): it would cut the walking path from the gate to a door or a thing to use. */
   cutsPath: 'caminho',
+  /** Placement: no way to stand at the side a piece is used from (USE_SIDES). */
+  blocksFront: 'frente',
 } as const
 export type FarmRefusal = (typeof FARM_REFUSAL)[keyof typeof FARM_REFUSAL]
 
