@@ -105,6 +105,8 @@ export const ACTION = {
   repairInfo: 'repair-info',
   /** Read the forest sign at the Morro's entrance: who planted and who felled (#321). */
   forestRanking: 'forest-ranking',
+  /** Take a thing out of what the farmer was told to do (Lucas 2026-12-25). */
+  dropChore: 'drop-chore',
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 
@@ -256,6 +258,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   cart: 'Caçamba',
   'repair-info': 'Ver',
   'forest-ranking': 'Ver',
+  'drop-chore': 'Tirar da fila',
 }
 
 /**
@@ -337,7 +340,10 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   // Each piece shows its own icon on the bubble (carpentry's REPAIR_ICON); this one is never seen there.
   'repair-info': 'cerca',
   'forest-ranking': 'olho',
+  'drop-chore': 'fechar',
 }
+/** Icons drawn in another colour than their own: the X is white, which is faint on the paper (critic). */
+export const BUBBLE_ICON_TINTS: Partial<Record<ActionId, number>> = { 'drop-chore': 0x7d5d4b }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */
 export const MAX_SEED_BUBBLES = 5
 /** Two taps on the same ripe plot within this long harvest it (interface doc). */
@@ -395,6 +401,9 @@ export const DOOR_TARGET_PREFIX = 'door:'
 
 /** The target of a tap on ground with nothing to act on. */
 export const GROUND_TARGET = 'ground'
+
+/** The target of a tap on the number over plots that wait their turn (farm/ChoreTaps). */
+export const CHORE_TARGET = 'chore'
 
 /** Bubble layout, in art px (designed at density 1). A bubble is about 2 cm across on a phone at the default zoom. */
 export const BUBBLE_RADIUS = atDensity(11)

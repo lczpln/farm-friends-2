@@ -2,6 +2,7 @@ import type { TrailGate } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { GATE_TAG } from '../constants/trail'
 import { prefersReducedMotion } from '../ui/kit/feel'
+import { onScreenPixel } from '../world/viewWindow'
 import { gateHead } from './gateHead'
 import { GatePlaque } from './GatePlaque'
 import { gateInSight, type GateSight } from './gateSight'
@@ -86,15 +87,14 @@ export class GateTag {
     const { left, right, up } = this.plaque.extent
     const minX = view.x + (margin + left) / zoom
     const maxX = view.right - (margin + right) / zoom
-    const onScreenPixel = (at: number, from: number) => from + Math.round((at - from) * zoom) / zoom
-    const x = onScreenPixel(minX > maxX ? this.anchorX : Math.min(Math.max(this.anchorX, minX), maxX), view.x)
+    const x = onScreenPixel(minX > maxX ? this.anchorX : Math.min(Math.max(this.anchorX, minX), maxX), view.x, zoom)
     let y = Math.max(this.restY, view.y + (margin + up) / zoom)
     for (let tries = 0; tries <= placed.length; tries++) {
       const over = placed.find((other) => this.overlaps(x, y, zoom, other))
       if (!over) break
       y = over.top - GATE_TAG.stackGapPx / zoom
     }
-    y = onScreenPixel(y, view.y)
+    y = onScreenPixel(y, view.y, zoom)
     this.box
       .setPosition(x, y)
       .setScale(this.pose.scale / zoom)

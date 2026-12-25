@@ -17,6 +17,7 @@ import {
 import { AREA_FEEL, AREA_TOOL_OF } from '../constants/workArea'
 import type { ToolAreas } from './ToolAreas'
 import type { GameAudio } from '../audio/GameAudio'
+import type { FarmerChores } from '../chores/FarmerChores'
 import { SOUND } from '../constants/audio'
 import { WORK_LOOK } from '../constants/effects'
 import { GARDEN_GATE } from '../constants/gardenGate'
@@ -36,10 +37,9 @@ import { isTreeRoomRefusal, type TreeSeedRefusal } from './TreeSeedRefusal'
 import { TREE_ROOM_REFUSED_MARK, WILD_TEXT } from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import type { Interactions } from '../interaction/Interactions'
-import type { Cell, SoilPainter } from '../interaction/SoilPainter'
+import type { Cell } from '../interaction/SoilPainter'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { PlayerStore } from '../state/PlayerStore'
-import type { EnergyCostTag } from '../ui/EnergyCostTag'
 import type { Toast } from '../ui/kit/Toast'
 import type { WorkJob, WorkQueue } from '../work/WorkQueue'
 import type { CropLayer } from './CropLayer'
@@ -68,7 +68,8 @@ export interface FarmWorkParts {
   /** The owner's plots; a visitor has none and works nothing. */
   plots: FarmPlots | undefined
   work: WorkQueue
-  painter: SoilPainter
+  /** What the farmer was told to do: marked plots wait their turn in it. */
+  chores: FarmerChores
   crops: CropLayer
   clearing: FarmClearing
   interactions: Interactions
@@ -80,7 +81,6 @@ export interface FarmWorkParts {
   feedback: GameFeedback
   toast: Toast
   space: ScreenSpace
-  costTag: EnergyCostTag
   /** The clear ground a refused tree seed needs (#150). */
   treeRefusal: TreeSeedRefusal
   /** The work area picked for the hoe and the can (#401). */
@@ -99,6 +99,8 @@ export class FarmWorkFlow {
   private dragBagFullShown = false
   /** Planting-level refusal shows once per drag (#636). */
   private dragLockedShown = false
+  /** The numbers say once per drag that nothing more fits in the queue. */
+  private dragFullShown = false
 
   constructor(private readonly parts: FarmWorkParts) {}
 
@@ -107,6 +109,7 @@ export class FarmWorkFlow {
     this.dragNoEnergyShown = false
     this.dragBagFullShown = false
     this.dragLockedShown = false
+    this.dragFullShown = false
   }
 
   /** Energy of the marked cells not yet worked. */
@@ -120,17 +123,25 @@ export class FarmWorkFlow {
    * area picked for the hoe or the can (#401), its shape is laid around the cell along `axis`.
    */
   markCell(cell: Cell, action: ActionId, seedId?: string, fromDrag = false, axis: AreaAxis = 'u'): boolean {
-    const { plots, work } = this.parts
+    const { plots, work, chores } = this.parts
     if (!plots || !this.worksCell(cell, action)) return false
     const area = this.areaFor(action, axis)
     const job: WorkJob = { u: cell.u, v: cell.v, action, seedId, fromDrag, ...(area && { area }) }
-    const refusal = plots.check(job, work.pending)
+    // The rocks and trees he was told before these plots take their share of his energy first.
+    const outOfEnergy = () => (chores.canPay(plots.energyOfJob(job)) ? null : FARM_REFUSAL.noEnergy)
+    const refusal = plots.check(job, work.pending) ?? outOfEnergy()
     if (refusal) {
       this.refused(refusal, cell, fromDrag, seedId)
       return false
     }
+    if (!chores.takesPlots) {
+      work.refuse(cell)
+      if (!this.dragFullShown) chores.sayFull()
+      this.dragFullShown = fromDrag
+      return false
+    }
     if (action === ACTION.plantTree) this.parts.treeRefusal.clear()
-    return work.add(job)
+    return chores.addPlot(job)
   }
 
   /** The area picked for the tool of this action, or none (one plot, or not an area tool). */
@@ -166,7 +177,7 @@ export class FarmWorkFlow {
 
   /** The farmer reached a marked cell: apply the farm rule, then sound and HUD. Returns false when refused. */
   perform(job: WorkJob): boolean {
-    const { plots, crops, effects, player, painter, work, costTag } = this.parts
+    const { plots, crops, effects, player } = this.parts
     if (!plots) return false
     // A ripe crop about to be pulled jumps from where it stood (its cell's image goes with the rule).
     const room = estufaOf(this.parts.scene)
@@ -182,7 +193,6 @@ export class FarmWorkFlow {
       } else effects.playAt(look.effect, job.u, job.v)
     }
     this.afterWork(outcome, job)
-    if (work.pending.length <= 1 && !painter.paintsOnDrag) costTag.hide()
     return !outcome.refusal
   }
 

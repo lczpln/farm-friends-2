@@ -3,6 +3,7 @@ import { DEPTH } from '../constants/depth'
 import { NAME_TIMES } from '../constants/nameTags'
 import { listenForTaps } from '../input/TapToWalk'
 import { prefersReducedMotion } from '../ui/kit/feel'
+import { onScreenPixel } from '../world/viewWindow'
 import { tappedAmong, touches, type Box, type NameBody } from './nameBox'
 import { NameMotion, type NamePerson, type ShownName } from './NameMotion'
 import { NameTag, type VoiceMark } from './NameTag'
@@ -151,8 +152,8 @@ export class PlayerNames {
   private draw(figures: readonly NamedFigure[], view: Phaser.Geom.Rectangle, zoom: number): void {
     const scale = 1 / zoom
     // Whole pixels of the screen, or the small letters would lose rows as the camera glides.
-    const snapX = (x: number) => view.x + Math.round((x - view.x) * zoom) * scale
-    const snapY = (y: number) => view.y + Math.round((y - view.y) * zoom) * scale
+    const snapX = (x: number) => onScreenPixel(x, view.x, zoom)
+    const snapY = (y: number) => onScreenPixel(y, view.y, zoom)
     this.graphics.clear()
     const drawn = new Set<string>()
     for (const { id, chip, string, under, alpha } of this.shown) {

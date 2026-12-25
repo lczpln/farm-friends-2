@@ -336,7 +336,8 @@ it was drawn by the same artist as that house.
   (drawn in code until atelier's paper material and the character shadow are exported for the game).
 - Screen (Lucas, 2026-12-05): played upright on phones. About 360 art px (180 at density 1) across at a whole device zoom; a wider
   window shows a centred 9:16 column. The camera is not clamped: at the map's edge the player sees black beyond it.
-- Interaction (Lucas, 2026-12-05): a tap never walks by itself; it opens paper bubbles where it landed, "walk"
+- Interaction (Lucas, 2026-12-05): a tap never walks by itself; it opens paper bubbles where it landed (while he works
+  it may speak to his queue instead: Chores below), "walk"
   first (empty ground: "walk" only; a thing with actions: walk + its actions, as an arc). Dragging pans the camera:
   two fingers always, one finger unless the drag starts on a bubble or a tool is in hand (then it paints). The camera
   follows the player again on a walk order. While a pan leaves the farmer off the screen, a paper pin with their head
@@ -351,6 +352,18 @@ it was drawn by the same artist as that house.
   cells; the farmer works marked cells nearest first (`work/WorkQueue.ts`, rules in shared `farming/soil.ts`); marks are
   inset pixel diamonds (`work/WorkMarks.ts`) that never merge, pulse while waiting and swell when done. Still
   M2 (spec in the interface doc): plant with its arc of seeds, energy cost over the finger, double tap to harvest.
+- Chores, the queue of what he is told on the farm (Lucas 2026-12-25; client only, the server judges each blow and plot
+  alone): an order given while he is busy waits its turn, it no longer calls off the last one. `chores/FarmerChores`
+  is the one owner of what he does on the ground: `FarmClearing`, `WorkQueue` and the well move only when it says so, so a new
+  kind of work is a chore too, never a second thing driving him (two at once landed blows from 3 tiles away). Done as told, at
+  most `MAX_WAITING_CHORES` (shared) besides the one he is at work on; plots painted in a row are one, nearest first inside it.
+  Everything joins it by the action in its bubbles, the same with him busy or idle: never a tap that acts by itself for some
+  things and not for others (Lucas). What waits, or its number (`chores/ChorePin`, its digit in the very middle), opens bubbles
+  with walk and an X (`farm/ChoreTaps`). A number hides nothing one may tap: it leans aside (`pinPose`), is smaller with the
+  camera away and folds a step before he gets there; "-2" and "+XP" show over it (`clearOfTargets`). What the rules or his energy
+  refuse is refused as it is chosen; what cannot be done when its turn comes is passed over, the reason said once. Walking, doors,
+  shops, the chest, the mailbox, fishing and a chase empty it (`FarmerChores.clear`), the Bolsa and panning do not. The mine and
+  the Morro still do one thing at a time.
 - Opening picture (`ui/entrySplash`): `pwa-amanhecer` on a phone, `pwa-amanhecer-largo` from `SPLASH_WIDE_FROM_ASPECT` on; the login keeps it behind its buttons, with no fade between the two; index.html, sw.js and style.css repeat the same choice (docs/design/pwa-502/README.md).
 - Walking to use something (Lucas 2026-12-25): the farmer goes to the nearest free place beside it, on whichever side he is, by
   the shortest walk (shared `findPathBeside`, client `WorldWalker.walkBeside`), and stays put when already beside it; there he

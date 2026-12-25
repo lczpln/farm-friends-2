@@ -24,11 +24,13 @@ import {
   type PlotView,
   type RepairId,
   type UsePlace,
+  type Vec2,
   WORK_REACH_TILES,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
+import type { FarmerChores } from '../chores/FarmerChores'
 import { SITE } from './WorkSite'
 import { SOUND } from '../constants/audio'
 import { TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
@@ -78,10 +80,10 @@ import type { WorkQueue } from '../work/WorkQueue'
 import type { CropLayer } from './CropLayer'
 import type { DaniloOnFarm } from './DaniloOnFarm'
 import type { GardenGate } from './GardenGate'
-import type { FarmClearing } from './FarmClearing'
 import type { FarmPlots } from './FarmPlots'
 import type { FarmSession } from './FarmSession'
 import type { ChestGrowth } from './ChestGrowth'
+import type { ChoreTaps } from './ChoreTaps'
 import type { FarmSites } from './FarmSites'
 import type { FarmThefts } from './FarmThefts'
 import type { FarmWorkFlow } from './FarmWorkFlow'
@@ -129,7 +131,9 @@ export interface FarmTouchParts {
   work: WorkQueue
   walker: WorldWalker
   pan: CameraPan
-  clearing: FarmClearing
+  /** What the farmer was told to do, and what taps on it mean. */
+  chores: FarmerChores
+  choreTaps: ChoreTaps
   fishing: FishingSpot | undefined
   sites: FarmSites
   workFlow: FarmWorkFlow
@@ -259,13 +263,14 @@ export class FarmTouch {
       tile.x /= estufa.scale
       tile.y /= estufa.scale
     }
+    const cell = cellOf(tile.x, tile.y)
+    if (!estufa && this.tapNumber(worldX, worldY, tile, over)) return
     if (this.rodHeld) {
       if (p.map.zones.some((zone) => zone.kind === ZONE_KIND.water && isPointInPolygon(tile.x, tile.y, zone.area))) {
         p.sites.goFishing(vec2(tile.x, tile.y))
       } else this.putToolAway()
       return
     }
-    const cell = cellOf(tile.x, tile.y)
     const painted = p.painter.tap(cell)
     if (painted === 'putDown') this.putToolAway()
     if (painted !== 'none') return
@@ -311,6 +316,21 @@ export class FarmTouch {
     if (p.jar()?.tap(over)) return
     const target = p.interactions.at(tile, over)
     if (target) this.openBubbles(target, cell)
+  }
+
+  /** A tap on the number of something that waits picks the thing out and opens its bubbles (Lucas 2026-12-25). */
+  private tapNumber(x: number, y: number, tile: Vec2, over: readonly Phaser.GameObjects.GameObject[]): boolean {
+    const p = this.parts
+    // A tap beside open bubbles only closes them, on a number too.
+    if (!p.chores.isBusy || p.bubbles.isOpen || p.jar()?.isUnder(over)) return false
+    const { action, isHolding } = p.painter
+    // In the field the tap belongs to the tool in hand.
+    if (isHolding && action && p.workFlow.worksCell(cellOf(tile.x, tile.y), action)) return false
+    const numbered = p.choreTaps.numberAt(x, y, over)
+    if (!numbered) return false
+    if (isHolding || this.rodHeld) this.putToolAway()
+    this.openBubbles(numbered, cellOf(numbered.tile.x, numbered.tile.y))
+    return true
   }
 
   /** E or Space: a beat of the fight while fishing, else the bubbles of the nearest thing. */
@@ -371,14 +391,14 @@ export class FarmTouch {
     p.costTag.show(p.workFlow.markedEnergy(), pointer.x, pointer.y)
   }
 
-  /** The finger lifted: a paint gesture ends. */
+  /** The finger lifted: a paint gesture ends, and the energy it counted goes with it. */
   onPointerUp(): void {
     this.parts.interior?.coop.release()
     const p = this.parts
     p.area()?.hide()
     p.workFlow.startGesture()
     p.painter.release()
-    if (!p.painter.isHolding) p.costTag.hide()
+    p.costTag.hide()
   }
 
   /** The finger went down on a paint bubble. */
@@ -451,6 +471,7 @@ export class FarmTouch {
       else this.walkToUse(choice, () => bench.showRecipes(target, p.bubbles))
     } else if (choice.action === ACTION.plant) this.openSeedArc()
     else if (choice.action === ACTION.walk) p.walkTo(choice.tile.x, choice.tile.y)
+    else if (choice.action === ACTION.dropChore) p.choreTaps.drop(choice.choreId)
     else if (choice.action === ACTION.drawWater) {
       p.sites.goToWell()
     } else if (choice.action === ACTION.ship) this.walkToUse(choice, () => p.sites.openShippingBox())
@@ -615,6 +636,8 @@ export class FarmTouch {
    * offer actions that fit).
    */
   private shownTarget(tapped: Interactable, cell: Cell): Interactable {
+    const chore = this.parts.choreTaps.offered(tapped)
+    if (chore) return chore
     const target = this.settledTarget(this.bridgeTarget(tapped))
     if (this.parts.repairs()?.site?.buildCaption(target.pieceId)) return { ...target, actions: [ACTION.repairInfo] }
     const repair = RepairPieces.repairOfTarget(target.target)
@@ -813,12 +836,11 @@ export class FarmTouch {
     return PAINT_ACTIONS.has(choice.action) && (choice.action !== ACTION.plant || choice.seedId !== undefined)
   }
 
-  /** "Roçar" or "Cortar": the farmer walks to the piece and clears it (marked plot work waits). */
+  /** "Roçar" or "Cortar": the farmer walks to the piece and clears it, after what he was told before. */
   private goClear(pieceId: number, action: WildAction): void {
     const p = this.parts
-    p.work.clear()
     p.walker.stopFollowing()
-    p.clearing.order(pieceId, action)
+    p.chores.addWild(pieceId, action)
   }
 
   /**

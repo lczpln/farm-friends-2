@@ -1,0 +1,268 @@
+import { FARM_REFUSAL, type FarmRefusal, type UsePlace } from '@ff2/shared'
+import { CHORE_PIN_FEEL } from '../constants/chores'
+import { WORK_STAND_TILES } from '../constants/interaction'
+import type { WildAction } from '../constants/wilds'
+import type { GameFeedback } from '../state/GameFeedback'
+import type { WorkJob } from '../work/WorkQueue'
+import { ChoreList, type Chore, type ChoreNumber, type UseChore, type WildChore } from './ChoreList'
+
+/** What clearing a wild thing would take now. */
+export interface ClearingQuote {
+  /** Why it cannot be cleared, by the rules the server judges each blow with. */
+  refusal: FarmRefusal | null
+  /** The energy the blows it still needs cost (0 when there is nothing to clear). */
+  energy: number
+}
+
+/** Clears wild things one at a time (`farm/FarmClearing`). */
+export interface ChoreClearing {
+  /** Walking to a thing or swinging at it. */
+  readonly isBusy: boolean
+  /** At the thing, swinging. */
+  readonly isSwinging: boolean
+  /** Sends him to clear it; false when he stays where he is. */
+  order(pieceId: number, action: WildAction): boolean
+  stop(): void
+  quote(pieceId: number): ClearingQuote
+  /** Shows on the thing why it cannot be cleared. */
+  refuse(pieceId: number, refusal: FarmRefusal): void
+}
+
+/** Works the marked plots, those of one chore at a time (`work/WorkQueue`). */
+export interface ChorePlots {
+  /** At a plot, working it. */
+  readonly isWorking: boolean
+  /** The chore whose marks he works now. */
+  turn: number | undefined
+  takes(job: WorkJob): boolean
+  add(job: WorkJob): boolean
+  has(chore: number): boolean
+  drop(chore: number): void
+  clear(): void
+}
+
+/** The numbers over the things that wait (`ChorePins`). */
+export interface ChoreNumbers {
+  show(numbers: readonly ChoreNumber[]): void
+  /** One more does not fit: every number says no, and the piece that was tapped with them. */
+  refuse(pieceId?: number): void
+}
+
+export interface FarmerChoresParts {
+  clearing: ChoreClearing
+  plots: ChorePlots
+  numbers: ChoreNumbers
+  feedback: Pick<GameFeedback, 'on'>
+  /** Walks him to the nearest place beside something, then uses it; false when there is no way there. */
+  walkBeside: (place: UsePlace, use: () => void, viewFollows: boolean) => boolean
+  /** Still on his way to use something. */
+  isOnErrand: () => boolean
+  /** Tiles left of the way he is walking, 0 when he stands. */
+  walkLeft: () => number
+  /** He gets up from where he sits, stops, and forgets what waited for the end of his walk. */
+  halt: () => void
+  /** His energy now. */
+  energy: () => number
+  /** What the marked plots not worked yet will take of it. */
+  markedEnergy: () => number
+}
+
+/**
+ * The one owner of what the farmer does on the ground (Lucas 2026-12-25): clearing, plot work and
+ * the well each used to pull him their own way, and a new order threw the last one away. Now everything he is told
+ * waits its turn here, in the order it was told, and each thing done hands over to the next. Only the client knows of
+ * it: the server judges each blow and each plot as it lands.
+ */
+export class FarmerChores {
+  private readonly list = new ChoreList()
+  /** What was said since the last frame: a full Bolsa is told once for all he passes over then, not once for each. */
+  private readonly told = new Set<FarmRefusal>()
+
+  constructor(private readonly parts: FarmerChoresParts) {
+    const { feedback } = parts
+    feedback.on('bagFull', () => this.told.add(FARM_REFUSAL.bagFull))
+    feedback.on('noEnergy', () => this.told.add(FARM_REFUSAL.noEnergy))
+  }
+
+  get isBusy(): boolean {
+    return this.list.current !== undefined
+  }
+
+  /** Whether one more plot fits: with the plots he was told last, or as a chore of its own. */
+  get takesPlots(): boolean {
+    return this.list.last?.work.kind === 'plots' || !this.list.isFull
+  }
+
+  /** What he was told to do, in order (the first is the one he is on). */
+  get all(): readonly Chore[] {
+    return this.list.all
+  }
+
+  find(id: number | undefined): Chore | undefined {
+    return this.list.find(id)
+  }
+
+  onPiece(pieceId: number | undefined): Chore | undefined {
+    return pieceId === undefined ? undefined : this.list.onPiece(pieceId)
+  }
+
+  /**
+   * A tree, stump, rock, weeds or a find: he goes at once when he has nothing to do, else it waits its turn. What the
+   * rules refuse, or what is left of his energy cannot pay to the end, never gets a number: it says why at once.
+   */
+  addWild(pieceId: number, action: WildAction): boolean {
+    if (this.onPiece(pieceId)) return false
+    if (!this.hasRoom(pieceId)) return false
+    const refusal = this.isBusy ? this.refusalOf(pieceId) : null
+    if (refusal) {
+      this.parts.clearing.refuse(pieceId, refusal)
+      return false
+    }
+    return this.add({ kind: 'wild', pieceId, action })
+  }
+
+  /** A plot marked for work: one more of the plots he was told last, or a chore of its own when something came after. */
+  addPlot(job: WorkJob): boolean {
+    const { plots } = this.parts
+    if (!plots.takes(job)) return false
+    const last = this.list.last
+    const chore = last?.work.kind === 'plots' ? last : this.list.add({ kind: 'plots', cell: { u: job.u, v: job.v } })
+    if (!chore) return false
+    plots.add({ ...job, chore: chore.id })
+    this.goOn()
+    return true
+  }
+
+  /** A piece to go to and use once (the well). */
+  addUse(pieceId: number, place: UsePlace, use: () => void): boolean {
+    return !this.onPiece(pieceId) && this.add({ kind: 'use', pieceId, place, use })
+  }
+
+  /** Whether his energy pays for more work on top of everything he was told already. */
+  canPay(energy: number): boolean {
+    const { clearing, markedEnergy } = this.parts
+    const wild = this.list.all.reduce(
+      (sum, { work }) => sum + (work.kind === 'wild' ? clearing.quote(work.pieceId).energy : 0),
+      0,
+    )
+    return wild + markedEnergy() + energy <= this.parts.energy()
+  }
+
+  /** Takes one out; when he was on it he goes on to the next. */
+  drop(id: number): void {
+    const chore = this.list.find(id)
+    if (!chore) return
+    const { clearing, plots, halt } = this.parts
+    if (chore.work.kind === 'plots') plots.drop(id)
+    else if (chore.started) {
+      clearing.stop()
+      halt()
+    }
+    this.list.remove(chore)
+    this.goOn()
+  }
+
+  /** He drops everything (a walk, a door, the keyboard, the server putting him back). */
+  clear(): void {
+    if (!this.isBusy) return
+    const { clearing, plots, halt } = this.parts
+    plots.clear()
+    clearing.stop()
+    halt()
+    this.list.clear()
+    this.showNumbers()
+  }
+
+  /** One more does not fit: the numbers say so, with the piece that was tapped. */
+  sayFull(pieceId?: number): void {
+    this.parts.numbers.refuse(pieceId)
+  }
+
+  /** Each frame, once his work moved on: what is over hands over to the next, so he never stands idle between two. */
+  update(): void {
+    const chore = this.list.current
+    if (chore && !chore.reached && this.isThere(chore)) {
+      chore.reached = true
+      this.showNumbers()
+    }
+    if (chore && this.isOver(chore)) this.goOn()
+    this.told.clear()
+  }
+
+  private add(work: WildChore | UseChore): boolean {
+    if (!this.hasRoom(work.pieceId)) return false
+    this.list.add(work)
+    this.goOn()
+    return true
+  }
+
+  private hasRoom(pieceId: number): boolean {
+    if (this.list.isFull) this.sayFull(pieceId)
+    return !this.list.isFull
+  }
+
+  private refusalOf(pieceId: number): FarmRefusal | null {
+    const { refusal, energy } = this.parts.clearing.quote(pieceId)
+    return refusal ?? (this.canPay(energy) ? null : FARM_REFUSAL.noEnergy)
+  }
+
+  /** Sets off to the first thing that is not over yet, passing over what cannot be done any more. */
+  private goOn(): void {
+    for (let chore = this.list.current; chore; chore = this.list.current) {
+      if (!chore.started) this.begin(chore)
+      if (!this.isOver(chore)) break
+      this.list.remove(chore)
+    }
+    this.showNumbers()
+  }
+
+  private begin(chore: Chore): void {
+    const { clearing, plots, walkBeside, halt } = this.parts
+    const { work } = chore
+    chore.started = true
+    halt()
+    if (work.kind === 'plots') {
+      plots.turn = chore.id
+      return
+    }
+    if (work.kind === 'use') {
+      // Told while he worked, the player is looking where they tap: the view stays there.
+      walkBeside(work.place, work.use, chore.atOnce)
+      return
+    }
+    const refusal = chore.atOnce ? null : clearing.quote(work.pieceId).refusal
+    if (!refusal) clearing.order(work.pieceId, work.action)
+    else if (this.isWorthSaying(refusal)) clearing.refuse(work.pieceId, refusal)
+  }
+
+  /**
+   * A thing that is gone when its turn comes is passed over with no fuss. A full Bolsa or no energy is said, unless it
+   * was only just: by the thing passed over before it, or by the work that stopped for it.
+   */
+  private isWorthSaying(refusal: FarmRefusal): boolean {
+    if (refusal === FARM_REFUSAL.notWild || refusal === FARM_REFUSAL.nothingToCut) return false
+    return !this.told.has(refusal)
+  }
+
+  /** At his work, or so near that the number would hide his face as he gets there. */
+  private isThere({ work }: Chore): boolean {
+    const { clearing, plots, walkLeft } = this.parts
+    if (work.kind === 'wild' && clearing.isSwinging) return true
+    if (work.kind === 'plots' && plots.isWorking) return true
+    const wholeWay = walkLeft()
+    // The way to a plot ends in its middle, but he works it from its edge.
+    const left = work.kind === 'plots' ? wholeWay - WORK_STAND_TILES : wholeWay
+    return wholeWay > 0 && left <= CHORE_PIN_FEEL.foldsAheadTiles
+  }
+
+  private isOver(chore: Chore): boolean {
+    const { clearing, plots, isOnErrand } = this.parts
+    if (chore.work.kind === 'wild') return !clearing.isBusy
+    // An errand is over once it is run, or when something else called it off on the way.
+    return chore.work.kind === 'plots' ? !plots.has(chore.id) : !isOnErrand()
+  }
+
+  private showNumbers(): void {
+    this.parts.numbers.show(this.list.numbers())
+  }
+}

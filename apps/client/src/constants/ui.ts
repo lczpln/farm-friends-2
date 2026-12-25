@@ -343,6 +343,8 @@ export const TOUCH_FEEDBACK = {
   overHead: atDensity(3),
   /** An answer this close to the farmer sideways counts as near him (a row of stars is wide). */
   nearFarmer: atDensity(24),
+  /** The room "+35 XP" takes round its middle, and the gap an answer keeps over what hangs there for a finger. */
+  label: { halfWidth: atDensity(18), halfHeight: atDensity(5), gap: atDensity(1) },
 } as const
 
 /**

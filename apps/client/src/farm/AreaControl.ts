@@ -147,7 +147,7 @@ export class AreaControl {
   hide(): void {
     if (!this.preview.isShown) return
     this.preview.hide()
-    if (this.parts.work.pending.length === 0) this.parts.costTag.hide()
+    this.parts.costTag.hide()
   }
 
   /** The cells outlined now (scripted checks). */

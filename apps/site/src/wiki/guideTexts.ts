@@ -40,6 +40,10 @@ export const START = {
     tap: 'Toque em qualquer coisa para ver o que dá para fazer com ela. Toque no chão e escolha Andar para ir até lá.',
     paint:
       'Com uma ferramenta ou semente na mão, toque nos canteiros ou arraste o dedo para marcar vários. Seu fazendeiro faz um por um.',
+    queue: (most: string): string =>
+      `Na fazenda, não espere seu fazendeiro terminar. Enquanto ele trabalha, toque em outra coisa e escolha o que fazer: ela entra na fila. Cabem até ${most} coisas, além da que ele está fazendo.`,
+    queueOrder:
+      'O número mostra a ordem da fila. Para tirar uma coisa, toque nela ou no número e escolha o X. Se você mandar andar, a fila acaba.',
     away: 'Terminou? Toque no botão verde da ferramenta para guardá-la.',
     pan: 'Arraste o dedo para olhar em volta. Com uma ferramenta na mão, use dois dedos.',
     pin: 'Se você se perder, toque no seu retrato na beirada da tela e a câmera volta para o fazendeiro.',

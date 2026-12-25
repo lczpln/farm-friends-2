@@ -9,6 +9,7 @@ import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import { BonusBringer } from '../jar/BonusBringer'
 import { listenForFriends } from '../net/FriendNotices'
+import type { Box } from '../names/nameBox'
 import { ownFarmerName } from '../net/ownFarmerName'
 import { listenForVisits } from '../net/VisitNotices'
 import type { GameFeedback } from '../state/GameFeedback'
@@ -41,6 +42,8 @@ export interface FarmUiParts {
   space: ScreenSpace
   player: Player
   bubbles: ActionBubbles
+  /** What hangs over the ground for a finger now: the queue's numbers, open bubbles (world px). */
+  targets: () => readonly Box[]
   /** The tool chip's check (or a tap where the tool can never work) puts the tool away. */
   putToolAway: () => void
   /** Plantar takes the selected seed into the hand. */
@@ -95,7 +98,8 @@ export class FarmUi {
       },
       gift: (name) => this.gifts.start(name),
     })
-    this.costTag = new EnergyCostTag(scene)
+    const targets = () => parts.targets().map((box) => space.boxToScreen(box))
+    this.costTag = new EnergyCostTag(scene, targets)
     this.audio = new GameAudio(scene)
     this.bagViews = createFarmBagViews(
       session,
@@ -158,6 +162,7 @@ export class FarmUi {
       audio: this.audio,
       screen: () => ({ width: scene.scale.width, height: scene.scale.height }),
       farmer: () => space.farmerOnScreen(),
+      targets,
       payoutFrom: () => space.payoutFrom(),
     })
   }
