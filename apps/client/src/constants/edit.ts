@@ -31,6 +31,7 @@ export const MOVE_MARK = {
 export const MOVE_REASON: Record<PlacementRefusal, string> = {
   [PLACEMENT_REFUSAL.busy]: 'Obra em andamento',
   [PLACEMENT_REFUSAL.path]: 'Fecha o caminho',
+  [PLACEMENT_REFUSAL.front]: 'Deixe a frente livre',
   [PLACEMENT_REFUSAL.gate]: 'Muito perto do portão',
   [PLACEMENT_REFUSAL.occupied]: 'Lugar ocupado',
 }

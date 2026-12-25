@@ -54,6 +54,38 @@ describe('findPathBeside', () => {
     expect(Math.hypot(end.x - 8, end.y - 7.6)).toBeLessThan(2.5)
   })
 
+  describe('a board read only from its front (USE_SIDES)', () => {
+    /** The village's board, its papers facing down-left: a thin plank along u. */
+    const board = { position: vec2(8, 8), footprint: square(7.3, 7.95, 8.7, 8.05), piece: 'mural' }
+    const boardGrid = () => {
+      const grid = new CollisionGrid(16, 16)
+      grid.blockPolygon(board.footprint)
+      return grid
+    }
+
+    it.each([
+      ['behind', vec2(8, 4)],
+      ['beside its back, near enough for anything else', vec2(8, 7.4)],
+      ['beside it', vec2(4, 8)],
+    ])('is walked round to from %s', (_where, from) => {
+      const end = findPathBeside(boardGrid(), from, board)!.at(-1)!
+      expect(end.y).toBeGreaterThan(8.05)
+      expect(end.x).toBeGreaterThan(7)
+      expect(end.x).toBeLessThan(9)
+    })
+
+    it('needs no step when already before it', () => {
+      expect(findPathBeside(boardGrid(), vec2(8.3, 8.6), board)).toEqual([])
+    })
+
+    it('is used from the nearest side while its front is shut', () => {
+      const grid = boardGrid()
+      grid.blockPolygon(square(5, 8.05, 11, 11))
+      const end = findPathBeside(grid, vec2(8, 4), board)!.at(-1)!
+      expect(end.y).toBeLessThan(7.95)
+    })
+  })
+
   it('has no path to what is walled off out of reach', () => {
     const grid = chestGrid()
     grid.blockPolygon(square(0, 3, 16, 4))
