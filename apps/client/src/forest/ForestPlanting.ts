@@ -26,6 +26,7 @@ import { TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
 import { ACTION, ACTION_ICONS } from '../constants/interaction'
 import { FOREST_PLACES_SEEN, FOREST_TEXT, TREE_ROOM_REFUSED_MARK, WILD_TEXT } from '../constants/wilds'
 import type { Player } from '../entities/Player'
+import { isSpent } from '../farm/heldSpent'
 import { TreeRoomHint } from '../farm/TreeRoomHint'
 import { WaterOutlines } from '../farm/WaterOutlines'
 import type { WorkEffects } from '../farm/WorkEffects'
@@ -166,10 +167,9 @@ export class ForestPlanting {
   update(deltaMs: number): void {
     this.queue.update(deltaMs)
     if (!this.isHolding) return
-    const seeds = this.seedsLeft
-    if (seeds !== this.seedsShown) this.showChip()
+    if (this.seedsLeft !== this.seedsShown) this.showChip()
     const waiting = this.queue.isBusy || this.unanswered.size > 0 || this.parts.scene.input.activePointer.isDown
-    if (seeds < 1 && !waiting) this.putAway()
+    if (!waiting && isSpent({ action: ACTION.plantTree, seedId: TREE_SEED.id }, this.parts.store.doc)) this.putAway()
   }
 
   private get seedsLeft(): number {
