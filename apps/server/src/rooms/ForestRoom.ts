@@ -29,7 +29,7 @@ import { answerTravel } from './travel'
 import { applyMove, isRecord } from './walking'
 import { openRoomVoice } from '../voice/roomVoice'
 
-type ForestRoomDeps = Pick<FarmRoomDeps, 'store' | 'maps' | 'now' | 'random' | 'notices' | 'forestPool' | 'weather'>
+type ForestRoomDeps = Pick<FarmRoomDeps, 'store' | 'maps' | 'now' | 'random' | 'notices' | 'weather'>
 const ForestRoot = schema({ stage: t.string(), hits: t.uint8() }, 'ForestRoot')
 const ForestRoomState = schema({ farmers: t.map(FarmerState), trees: t.map(ForestRoot) }, 'ForestRoom')
 
@@ -133,11 +133,10 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
   private onReadRanking(client: SeatClient): void {
     const session = client.userData
     if (!session) return
-    const now = this.deps.now()
-    const pool = this.deps.forestPool?.() ?? this.hill.treesStandingOnHill(now)
+    const standing = this.hill.treesStandingOnHill(this.deps.now())
     client.send(
       FOREST_MSG.ranking,
-      forestRankingFor(this.deps.store, session.auth.playerId, pool) satisfies ForestRankingReply,
+      forestRankingFor(this.deps.store, session.auth.playerId, standing) satisfies ForestRankingReply,
     )
   }
 
