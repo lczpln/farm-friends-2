@@ -6,6 +6,7 @@ import { BUBBLE_EMPTY } from '../../constants/interaction'
 import { BAG_LAYER, COIN_ICON, LABEL_FONT_KEY, LEVEL_PIP, UI_DEPTH } from '../../constants/ui'
 import type { BagAction, BagEntry, BagLine, BagPoint, BagView } from '../BagPanel'
 import { PERK_TAG } from '../../constants/reputation'
+import { THEFT_DISC } from '../../constants/theft'
 import { addIcon } from '../icons'
 import { prefersReducedMotion, pressFeel, shakeFeel } from '../kit/feel'
 import { ensurePipTexture } from '../kit/Pip'
@@ -42,10 +43,18 @@ const STRIKE = { colour: 0xd63a22, thick: 2, rise: 16, step: 2 } as const
 /** A shop's price rows beside a seed: right of the moved hero and clear of the "i" (#648). */
 const QUOTE_ROWS = { x: 72, max: 160 } as const
 /** The small key at the header's right (#409): clear of the sheet's X, its pip at the left so no tap for one hits the other. */
-const QUICK = { x: 244, y: 23, width: 46, height: 44, pipX: -22, pipY: -19, offAlpha: 0.5 } as const
+const QUICK = { x: 237, y: 23, width: 46, height: 44, pop: { from: 0, ms: 220 } } as const
+/** Its round key, the thief disc's size and rim, on the lighter paper of the quantity's keys. */
+const QUICK_DISC = {
+  ...THEFT_DISC,
+  key: 'disco-atalho',
+  colours: { fill: 0xffe9c4, light: 0xffe9c4, rim: 0x30140f },
+} as const
+/** Its count, at the disc's lower right as on the thief disc: the Nível pip, a size down. */
+const QUICK_PIP = { ...LEVEL_PIP, key: 'pip-atalho', size: 18, x: 18, y: 15 } as const
 /** A heading beside the key starts with the grid's first column. */
 const HEADING_LEFT = 30
-/** The paper keys (the key above and the quantity's). */
+/** The quantity's paper keys. */
 const KEY = { fill: 0xffe1ad, rim: 0xa06839, rimWidth: 2 } as const
 const stepW = 44
 const stepX = { minus: 24, value: 68, plus: 112 }
@@ -83,6 +92,9 @@ export class ShopControls {
   private hasHero = false
   /** The hero's x: the Bolsa's seed card moves it left of the base time. */
   private heroAtX = heroX
+  /** The small key last drawn and its count, to tell when it comes to have something to do. */
+  private quickOf: BagView['quick']
+  private quickCount = 0
   private headerKey = ''
   private detailKey = ''
 
@@ -124,6 +136,8 @@ export class ShopControls {
   }
 
   hide() {
+    this.headerKey = ''
+    this.quickOf = undefined
     this.detailKey = ''
     this.openCardOf = undefined
     this.clearDetail()
@@ -230,21 +244,25 @@ export class ShopControls {
     return part
   }
 
-  /** The view's small key: its icon on paper, a pip with how many stacks it moves; faded when there are none. */
-  private quickKey(iconId: string, count: number): void {
-    const { x, y, width, height, pipX, pipY, offAlpha } = QUICK
+  /**
+   * The view's small key (Lucas 2026-12-25): its drawing on a small round disc and a pip with how many stacks it
+   * moves, as the thief's on the HUD. It is there only while it has something to do, and springs in when that starts.
+   */
+  private quickKey(iconId: string, count: number, appears: boolean): void {
+    const { x, y, width, height, pop } = QUICK
     const key = this.target('quick', x, y, width, height)
-    const { fill, rim, rimWidth } = KEY
-    key.add(this.scene.add.rectangle(0, 0, width - 2, height - 2, fill).setStrokeStyle(rimWidth, rim))
-    key.add(addIcon(this.scene, 0, 0, iconId))
-    if (count === 0) {
-      key.setAlpha(offAlpha)
-      return
-    }
-    ensurePipTexture(this.scene, LEVEL_PIP)
+    ensurePipTexture(this.scene, QUICK_DISC)
+    ensurePipTexture(this.scene, QUICK_PIP)
     const digits = this.scene.add.bitmapText(0, 0, COUNT_FONT_KEY, String(count))
-    centreInkOn(digits, pipX, pipY)
-    key.add([this.scene.add.image(pipX, pipY, LEVEL_PIP.key), digits])
+    centreInkOn(digits, QUICK_PIP.x, QUICK_PIP.y)
+    key.add([
+      this.scene.add.image(0, 0, QUICK_DISC.key),
+      addIcon(this.scene, 0, 0, iconId),
+      this.scene.add.image(QUICK_PIP.x, QUICK_PIP.y, QUICK_PIP.key),
+      digits,
+    ])
+    if (!appears || prefersReducedMotion()) return
+    this.scene.tweens.add({ targets: key, scale: { from: pop.from, to: 1 }, duration: pop.ms, ease: 'Back.easeOut' })
   }
 
   setHeader(view: BagView, heading: string, page: number, pages: number) {
@@ -256,8 +274,12 @@ export class ShopControls {
     this.targets.delete('prev')
     this.targets.delete('next')
     this.targets.delete('quick')
+    // It springs in only on the sheet it was missing from: opening the sheet or the tab finds it in place.
+    const appears = this.quickOf === view.quick && this.quickCount === 0
+    this.quickOf = view.quick
+    this.quickCount = quickCount
     if (view.quick) {
-      this.quickKey(view.quick.iconId, quickCount)
+      if (quickCount > 0) this.quickKey(view.quick.iconId, quickCount, appears)
       const title = this.label(heading, 0, 21, 190)
       title.x += HEADING_LEFT + Math.round(title.displayWidth / 2)
       this.header.add(title)

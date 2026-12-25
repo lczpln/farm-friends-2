@@ -538,5 +538,5 @@ export const BAG = {
     'Escolha o item e ajuste a quantidade com os botões de menos e mais. Toque no número para alternar entre uma unidade e o máximo.',
   bamboo:
     'A vara de bambu ocupa espaço na Bolsa. Você pode guardá-la no Baú se estiver usando outra vara, mas não pode vendê-la nem dá-la de presente.',
-  tabs: 'Na aba Bolsa, toque em Guardar para mandar os itens para o Baú. Na aba Baú, toque em Retirar para trazê-los de volta. O botão pequeno no alto da aba Bolsa guarda de uma vez os itens que já estão no Baú com a mesma qualidade, até onde couber.',
+  tabs: 'Na aba Bolsa, toque em Guardar para mandar os itens para o Baú. Na aba Baú, toque em Retirar para trazê-los de volta. Quando a Bolsa tem itens que já estão no Baú com a mesma qualidade, aparece um botão redondo no alto da aba Bolsa: ele guarda todos de uma vez, até onde couber.',
 } as const
