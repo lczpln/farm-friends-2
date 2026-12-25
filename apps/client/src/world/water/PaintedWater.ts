@@ -10,6 +10,7 @@ import { tileMasksOf } from './tilePixels'
 import { mirroredLamps, WaterLamps } from './WaterLamps'
 import type { WaterSky } from './waterLook'
 import { hiddenCells, mapWater, type WaterMap } from './waterMap'
+import { WaterLitter } from './WaterLitter'
 import { WaterPicture } from './WaterPicture'
 import { floatRings, type WaterFloat } from './waterRings'
 
@@ -37,6 +38,7 @@ export class PaintedWater {
   private readonly picture: WaterPicture
   private readonly standing: StandingMirror
   private readonly lamps: WaterLamps
+  private readonly litter: WaterLitter
   private sinceScanMs: number = WATER_MIRROR.scanMs
 
   private constructor(
@@ -50,15 +52,23 @@ export class PaintedWater {
     this.standing = new StandingMirror(water)
     this.lamps = new WaterLamps(lighting)
     this.picture = new WaterPicture(scene, water, DEPTH.water, kind)
+    this.litter = new WaterLitter(scene, kind.litter)
   }
 
   /** Once a frame, after the light. */
   update(deltaMs: number, sky: WaterSky): void {
     this.sinceScanMs += deltaMs
     if (this.sinceScanMs >= WATER_MIRROR.scanMs) this.scanBanks()
+    this.litter.update(this.picture.clock)
     this.picture.update(deltaMs, () => {
       const float = this.floatNow()
-      return { sky, lamps: this.lamps.lamps, rings: float ? floatRings(float, this.picture.clock) : [], float }
+      return {
+        sky,
+        litter: this.litter.afloat,
+        lamps: this.lamps.lamps,
+        rings: float ? floatRings(float, this.picture.clock) : [],
+        float,
+      }
     })
   }
 

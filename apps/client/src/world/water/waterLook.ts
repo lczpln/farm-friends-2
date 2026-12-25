@@ -3,6 +3,7 @@ import {
   LOW_SUN_BLUE,
   WATER_GLITTER,
   WATER_KINDS,
+  WATER_LITTER,
   WATER_SPARK,
   WATER_TONES,
   type WaterKind,
@@ -58,6 +59,11 @@ export function waterLookAt(sky: WaterSky, kind: WaterKind = WATER_KINDS.stream)
     lowSun,
     ringTones: kind.ringTones + (kind.lowSunRingTones - kind.ringTones) * lowSun,
   }
+}
+
+/** How far litter lies under its place now (whole px); `beat` 0..1 sets one piece apart from the next. */
+export function litterBob(seconds: number, beat: number): number {
+  return Math.sin((seconds / WATER_LITTER.bobSeconds + beat) * Math.PI * 2) > 0 ? WATER_LITTER.bobPx : 0
 }
 
 /** Rain breaks the glitter up; clouds and the night thin it. */

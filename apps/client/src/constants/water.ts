@@ -35,7 +35,7 @@ export const WATER_TONES = {
 /** The bed showing through by the bank. */
 export const WATER_SHALLOW = 0x4c7f7a
 
-const CLEAN_WATER = { tones: WATER_TONES, shallow: WATER_SHALLOW, glitterShare: 1, foul: false } as const
+const CLEAN_WATER = { tones: WATER_TONES, shallow: WATER_SHALLOW, glitterShare: 1, foul: false, litter: [] } as const
 
 /**
  * The polluted stream of the Morro (Lucas 2026-12-25): foul enough to say by itself why nobody fishes there. The same
@@ -57,7 +57,11 @@ export const FOUL_WATER = {
   /** Clumps of dirty bubbles. */
   foam: {
     cell: { width: atDensity(26), height: atDensity(14) },
-    share: 0.3,
+    share: 0.4,
+    /** Most clumps are near the least size. */
+    size: { least: 0.35, most: 1.2 },
+    /** Half of what a clump of size 1 takes, its shade too. */
+    reach: { width: 21, height: 11 },
     bubbles: 9,
     spreadPx: 3.2,
     turnsPerSecond: 0.03,
@@ -81,6 +85,44 @@ export const FOUL_WATER = {
   mirrorLoss: 0.45,
 } as const
 
+/** A piece of litter afloat: its atlas frame, its place (tiles) and how far round it the water is pushed aside (px). */
+export interface WaterLitterSpot {
+  frame: 'lixo_pneu' | 'lixo_garrafa' | 'lixo_garrafa-virada' | 'lixo_lata'
+  at: readonly [u: number, v: number]
+  reachPx: number
+}
+
+const TYRE_REACH_PX = 22
+const SMALL_LITTER_REACH_PX = 15
+
+/**
+ * The litter in the Morro's stream (Lucas 2026-12-25): little of it, by the banks and the bridge, or it reads as a dump.
+ * Looks only, so it is not in the map: nothing to tap, pick up or walk round.
+ */
+export const MORRO_LITTER: readonly WaterLitterSpot[] = [
+  { frame: 'lixo_lata', at: [4.6, 4.4], reachPx: SMALL_LITTER_REACH_PX },
+  { frame: 'lixo_garrafa-virada', at: [3.6, 9.4], reachPx: SMALL_LITTER_REACH_PX },
+  { frame: 'lixo_pneu', at: [4.4, 13.4], reachPx: TYRE_REACH_PX },
+  { frame: 'lixo_garrafa', at: [5.6, 16.6], reachPx: SMALL_LITTER_REACH_PX },
+  { frame: 'lixo_lata', at: [4.5, 16.2], reachPx: SMALL_LITTER_REACH_PX },
+  { frame: 'lixo_garrafa-virada', at: [4.6, 26.2], reachPx: SMALL_LITTER_REACH_PX },
+  { frame: 'lixo_pneu', at: [5.4, 31.4], reachPx: TYRE_REACH_PX },
+  { frame: 'lixo_garrafa', at: [3.2, 36.4], reachPx: SMALL_LITTER_REACH_PX },
+]
+
+/** How litter lies in the water. */
+export const WATER_LITTER = {
+  /** Pieces the shader parts the water round at once. */
+  most: 5,
+  /** Over the painted water, under the shadows of the banks. */
+  overWater: 0.1,
+  /** Foam and oil are bent round it out to this many times its reach. */
+  bendReach: 2.5,
+  /** It sinks and rises by this much, each piece at its own beat. */
+  bobPx: 1,
+  bobSeconds: 2.6,
+} as const
+
 /**
  * What sets a stream apart from a stone bowl (the village fountain). The bowl has no foam round its column, and in the
  * orange dusk its small patch of water would turn grey, so it is pulled to blue and its rings lie a tone lower.
@@ -94,6 +136,7 @@ export const WATER_KINDS = {
     shallow: FOUL_WATER_SHALLOW,
     glitterShare: 0.15,
     foul: true,
+    litter: MORRO_LITTER,
     foam: false,
     ringTones: 1.6,
     lowSunRingTones: 1.6,
