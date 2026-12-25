@@ -351,9 +351,11 @@ export class VillageScene extends Phaser.Scene {
     })
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.remote = new RemoteFarmers(this, room)
+    this.remote.keepNamesOff(this.player)
     this.npcs = new VillageNpcFigures(this, room, this.map.spawns.get(npcSpawn('ana', 'posto')), (id) =>
       this.audio.play(id),
     )
+    this.remote.keepNamesOff(this.npcs)
     this.closedHomes = new ClosedHomes(this, this.map)
     this.markHomes(pieceImages)
     this.reporter = new PositionReporter(room)
@@ -628,6 +630,7 @@ export class VillageScene extends Phaser.Scene {
     this.tagContext.bubblesOpen = this.bubbles.isOpen
     this.tagContext.hudBottomWorldY = this.cameras.main.worldView.y + this.hud.bottom / this.cameras.main.zoom
     this.npcs.update(deltaMs, this.tagContext)
+    this.remote.updateNames()
     this.closedHomes.update(this.isOutside)
     this.fair?.update()
     this.donation.update()

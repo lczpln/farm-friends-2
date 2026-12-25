@@ -300,12 +300,14 @@ export class TrailScene extends Phaser.Scene {
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.culling = new ViewCulling(this, [...pieceImages, ...groundLayer.bankImages])
     this.remote = new RemoteFarmers(this, room)
+    this.remote.keepNamesOff(this.player)
     this.openGate = undefined
     this.gateWatch = new TrailGateWatch(this.gates, (gate, actionChanged) => {
       this.gateTags.replace(gate)
       if (actionChanged && this.openGate === gate && this.bubbles.isOpen) this.bubbles.close()
     })
     this.gateTags = new GateTags(this, this.map, this.gates, (gate) => this.gateWatch.badgeOf(gate))
+    this.remote.keepNamesOff(this.gateTags)
     const effects = new WorkEffects(this)
     this.gateRaising = new GateRaising(
       this,
@@ -529,6 +531,7 @@ export class TrailScene extends Phaser.Scene {
     const pin = this.homePin?.centre()
     const keepClear = pin && { ...pin, radius: FARMER_PIN.hitRadius }
     this.gateTags.update(this.player.position, this.bubbles.isOpen, this.time.now, this.gateWatch.approach, keepClear)
+    this.remote.updateNames()
     this.biomeSigns.update(this.player.position, this.time.now)
     this.feet.length = 1
     this.feet[0] = this.player.sprite

@@ -261,3 +261,17 @@ ever holds. Median frame in ms over 60 to 120 frames; compare a row with itself 
 
 At night each firefly is a glow over the ground, and the jar and its flock light the porch. The whole opening takes about
 4 s whatever the hours. Not yet measured on a real phone: `?perf&nivel=5&pote=25` in a dev-login build.
+
+## Names that find a clear place (#692, 2026-12-25)
+
+Cloud container, software WebGL (no GPU), the village square at noon, 360x740, 1x, other players standing close together
+and some walking past. Median frame in ms, names on and off taking turns in one page, three times each; about 5 % is noise.
+
+| crowd | names on | names off | the names' own code, mean / worst frame |
+|---|---|---|---|
+| 8 other players | 37.6 to 39.1 | 36.6 to 38.1 | 0.24 / 2.4 |
+| 10 other players | 36.6 to 38.5 | 36.7 to 39.4 | 0.24 / 3.1 |
+
+A full map (29 others within 3 tiles, 10 of them walking), the rules alone in Node: about 0.1 ms a frame, 95 % of the
+frames under 0.3 ms. Looking for everybody's place again, only when somebody stops, leaves or speaks, takes 2.3 ms (median) to
+5 ms (worst) once warm. Not yet measured on a real phone.

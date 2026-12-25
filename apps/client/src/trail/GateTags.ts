@@ -17,6 +17,7 @@ import { FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
 import { DEPTH } from '../constants/depth'
 import { GATE_TAG } from '../constants/trail'
 import { FARMER_PIN } from '../constants/ui'
+import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
 import { insetInView } from './gateSight'
 import { GateTag, type TagBox } from './GateTag'
 import type { GateBadge } from './TrailGateWatch'
@@ -37,9 +38,11 @@ const MAILBOX_NEAR_TILES = 4
  * of labels; the one nearest the middle of the view stands a little higher.
  * A tag points down at its gate's mailbox (critic r1), stays whole on screen and stacks clear of its neighbours.
  */
-export class GateTags {
+export class GateTags implements NameNeighbour {
   private readonly tags: PlacedTag[] = []
   private readonly boxes: TagBox[] = []
+  /** Where the plaques on show hang (world px). */
+  private readonly plaques: TagBox[] = []
   private nearest: PlacedTag | undefined
   /** The ground in the middle of the view (tiles). */
   private readonly look = vec2()
@@ -102,6 +105,7 @@ export class GateTags {
     const farmerInView = view.contains(farmerFoot.x, farmerFoot.y)
     const onlyNearest = camera.zoom < GATE_TAG.oneAtATimeBelowZoom
     this.boxes.length = 0
+    this.plaques.length = 0
     this.boxes.push(this.farmerBox(farmer))
     if (keepClear) {
       const at = camera.getWorldPoint(keepClear.x, keepClear.y)
@@ -121,8 +125,15 @@ export class GateTags {
       placed.tag.update(sight, isNearest, allowed, timeMs)
       if (!wasShown && placed.tag.isShown) approach()
       const box = placed.tag.place(camera, GATE_TAG.screenMarginPx, this.boxes)
-      if (box) this.boxes.push(box)
+      if (!box) continue
+      this.boxes.push(box)
+      this.plaques.push(box)
     }
+  }
+
+  /** The players' names keep off the plaques. */
+  appendToNames(around: NameSurroundings): void {
+    around.boxes.push(...this.plaques)
   }
 
   /** The gate nearest a point on the ground; the one that was keeps it until another is clearly closer. */

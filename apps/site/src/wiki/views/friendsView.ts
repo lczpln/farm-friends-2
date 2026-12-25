@@ -18,7 +18,13 @@ export function friendsSection(): HTMLElement {
     text.icon,
     paper(
       heading3(FRIENDS.addTitle, 'coracao'),
-      bullets([FRIENDS.add, FRIENDS.most(PLAYER_GROUP_MAX), FRIENDS.neighbour, FRIENDS.gifts(giftsPerDay)]),
+      bullets([
+        FRIENDS.add,
+        FRIENDS.most(PLAYER_GROUP_MAX),
+        FRIENDS.neighbour,
+        FRIENDS.names,
+        FRIENDS.gifts(giftsPerDay),
+      ]),
       heading3(FRIENDS.visitTitle, 'porta'),
       bullets([
         FRIENDS.visit,
