@@ -70,8 +70,7 @@ describe('findPathBeside', () => {
     ])('is walked round to from %s', (_where, from) => {
       const end = findPathBeside(boardGrid(), from, board)!.at(-1)!
       expect(end.y).toBeGreaterThan(8.05)
-      expect(end.x).toBeGreaterThan(7)
-      expect(end.x).toBeLessThan(9)
+      expect(Math.abs(end.x - 8)).toBeLessThan(0.5)
     })
 
     it('needs no step when already before it', () => {

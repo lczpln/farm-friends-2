@@ -1,7 +1,7 @@
 import { closestPointOfPolygon, type GroundPolygon } from '../collision/polygon'
 import { FOOTPRINT_HALF_SIZE_TILES, STAND_BESIDE_GAP_TILES, STAND_REACH_MARGIN_TILES } from '../constants/movement'
 import { PIECE_REACH_TILES } from '../constants/reach'
-import { PIECE_SIDE, USE_SIDES, type PieceSide } from '../constants/useSides'
+import { PIECE_SIDE, USE_SIDE_FACE_SHARE, USE_SIDES, type PieceSide } from '../constants/useSides'
 import { vec2, type Vec2 } from '../iso/vector'
 
 /** Something the farmer walks up to and uses: a map piece as it is, a person or a spot. */
@@ -31,23 +31,28 @@ export function tilesFromBeside(place: UsePlace): (u: number, v: number) => numb
 }
 
 /**
- * Whether a ground point is straight out of a side the place is used from, in front of its face and not off its corner;
- * undefined when every side will do.
+ * Whether a ground point is straight out of the middle of a side the place is used from, before its face and not off its
+ * corner; undefined when every side will do.
  */
 export function onUseSide({ position, footprint, piece }: UsePlace): ((u: number, v: number) => boolean) | undefined {
   const sides = piece === undefined ? undefined : USE_SIDES[piece]
   if (!sides) return undefined
   const corners = footprint?.length ? footprint : [position]
-  const us = corners.map((corner) => corner.x)
-  const vs = corners.map((corner) => corner.y)
-  const [u0, u1, v0, v1] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)]
-  const alongU = (u: number) => u >= u0 - FOOTPRINT_HALF_SIZE_TILES && u <= u1 + FOOTPRINT_HALF_SIZE_TILES
-  const alongV = (v: number) => v >= v0 - FOOTPRINT_HALF_SIZE_TILES && v <= v1 + FOOTPRINT_HALF_SIZE_TILES
+  const alongU = faceOf(corners.map((corner) => corner.x))
+  const alongV = faceOf(corners.map((corner) => corner.y))
   const outOf: Record<PieceSide, (u: number, v: number) => boolean> = {
-    [PIECE_SIDE.downRight]: (u, v) => u > u1 && alongV(v),
-    [PIECE_SIDE.downLeft]: (u, v) => v > v1 && alongU(u),
-    [PIECE_SIDE.upLeft]: (u, v) => u < u0 && alongV(v),
-    [PIECE_SIDE.upRight]: (u, v) => v < v0 && alongU(u),
+    [PIECE_SIDE.downRight]: (u, v) => u > alongU.end && alongV.isBefore(v),
+    [PIECE_SIDE.downLeft]: (u, v) => v > alongV.end && alongU.isBefore(u),
+    [PIECE_SIDE.upLeft]: (u, v) => u < alongU.start && alongV.isBefore(v),
+    [PIECE_SIDE.upRight]: (u, v) => v < alongV.start && alongU.isBefore(u),
   }
   return (u, v) => sides.some((side) => outOf[side](u, v))
+}
+
+/** A piece's extent along one ground axis, and whether a point along it is before the middle of the face it spans. */
+function faceOf(along: readonly number[]) {
+  const start = Math.min(...along)
+  const end = Math.max(...along)
+  const reach = Math.max(((end - start) / 2) * USE_SIDE_FACE_SHARE, FOOTPRINT_HALF_SIZE_TILES)
+  return { start, end, isBefore: (at: number) => Math.abs(at - (start + end) / 2) <= reach }
 }

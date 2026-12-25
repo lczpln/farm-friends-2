@@ -338,7 +338,7 @@ it was drawn by the same artist as that house.
   faces it. Never send him to the tapped point: a new action passes the piece (its position and footprint)
   or a person's position with `gap` and `reach`. What looks wrong used from any side lists its sides by frame in `USE_SIDES`
   (shared `constants/useSides.ts`: the boards, the ranking sign, the donation box and the mailbox, front only): he goes to the
-  nearest place straight out of one of them, or to any side while they are shut, so nothing stops working. The server judges
+  nearest place before the middle of one of them, or to any side while they are shut, so nothing stops working. The server judges
   reach only. Doors, the bed's side and the stalls keep their one spot; "walk" goes where one tapped. Paths keep
   `PATH_CORNER_CLEARANCE_TILES` off corners so he never snags; a blow is only struck within `WILD_REACH_TILES` (`WildWork`
   walks again, then gives up) and stops when the server refuses it.

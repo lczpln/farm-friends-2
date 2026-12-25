@@ -21,3 +21,6 @@ export const USE_SIDES: Readonly<Partial<Record<string, readonly PieceSide[]>>> 
   'caixa-doacao': [PIECE_SIDE.downLeft],
   'caixa-correio': [PIECE_SIDE.downRight],
 }
+
+/** The middle share of a side's face the farmer stands before, so he is seen in front of it and not at its corner. */
+export const USE_SIDE_FACE_SHARE = 0.5
