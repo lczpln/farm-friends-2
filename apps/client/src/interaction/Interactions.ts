@@ -153,7 +153,7 @@ export class Interactions {
     const tapped = vec2(tile.x, tile.y)
     for (const gameObject of over) {
       const gate = this.doorByImage.get(gameObject)
-      if (gate) return this.doorTarget(gate, doorCentre(gate))
+      if (gate) return this.gateTarget(gate)
       const piece = this.byImage.get(gameObject)
       if (piece) return this.pieceTarget(piece, tapped)
     }
@@ -198,7 +198,7 @@ export class Interactions {
     for (const gates of this.gatesByDoor.values()) for (const gate of gates) consider(gate)
     if (!best) return undefined
     const door = this.doorByImage.get(best)
-    return door ? this.doorTarget(door, doorCentre(door)) : this.pieceTarget(this.byImage.get(best)!, tile)
+    return door ? this.gateTarget(door) : this.pieceTarget(this.byImage.get(best)!, tile)
   }
 
   /** For the keyboard: a door within reach, the zone the player stands in, else the nearest piece with actions. */
@@ -270,6 +270,11 @@ export class Interactions {
       doorCentre(door, centre)
       return Math.hypot(centre.x - position.x, centre.y - position.y) <= KEYBOARD_REACH_TILES
     })
+  }
+
+  /** A door tapped on its gate, or on the plaque that names it: "walk" goes to its middle. */
+  gateTarget(door: MapDoor): Interactable {
+    return this.doorTarget(door, doorCentre(door))
   }
 
   /** A door: walk to the tapped point, or go through it (the bubbles open over its middle). */

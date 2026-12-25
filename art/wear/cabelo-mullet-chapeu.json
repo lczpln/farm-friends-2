@@ -1,0 +1,61 @@
+{
+ "id": "cabelo-mullet-chapeu",
+ "label": "Mullet (sob o chapéu)",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-mullet-chapeu-lados",
+  "cabelo-mullet-chapeu-b",
+  "cabelo-mullet-chapeu"
+ ],
+ "colors": {
+  "cabelo-mullet-chapeu-lados": "@cabelo",
+  "cabelo-mullet-chapeu-b": "@cabelo",
+  "cabelo-mullet-chapeu": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-mullet-chapeu-lados": "@palha",
+    "cabelo-mullet-chapeu-b": "@palha",
+    "cabelo-mullet-chapeu": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-mullet-chapeu-lados": "@tijolo",
+    "cabelo-mullet-chapeu-b": "@tijolo",
+    "cabelo-mullet-chapeu": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-mullet-chapeu-lados": "@ferro",
+    "cabelo-mullet-chapeu-b": "@ferro",
+    "cabelo-mullet-chapeu": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-mullet-chapeu-lados": "@algodao",
+    "cabelo-mullet-chapeu-b": "@algodao",
+    "cabelo-mullet-chapeu": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-mullet-chapeu-lados": "@rocha-funda",
+    "cabelo-mullet-chapeu-b": "@rocha-funda",
+    "cabelo-mullet-chapeu": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-mullet-chapeu-lados": "@terra",
+    "cabelo-mullet-chapeu-b": "@terra",
+    "cabelo-mullet-chapeu": "@terra"
+   }
+  }
+ },
+ "note": "cabelo-mullet as a hat leaves it: its top pressed on the skull (art/models/cabelos.py, pressed). The game wears it in place of cabelo-mullet under any hat; players never pick it."
+}

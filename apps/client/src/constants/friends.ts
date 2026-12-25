@@ -93,12 +93,65 @@ export const FRIENDS_SHEET = {
   noticeBelow: atDensity(4),
 } as const
 
+/** The disc on the friends icon that says what a tap does to the friendship: its size and place (icon's lower right). */
+const FRIEND_MARK = {
+  size: atDensity(9),
+  rimWidth: atDensity(0.5),
+  bounce: { scale: 1.2, ms: 160 },
+  offsetX: atDensity(5.5),
+  offsetY: atDensity(4),
+} as const
+
+/** Adicionar over a neighbour's gate: a white plus on a green disc, the trash can's pair (Lucas 2026-12-25). */
+export const BEFRIEND_MARK = {
+  ...FRIEND_MARK,
+  key: 'adicionar-amizade',
+  colours: { fill: 0x5c9a3a, light: 0xa9d873, rim: 0x234a18 },
+  glyph: {
+    rows: [
+      '....xxxx....',
+      '....xxxx....',
+      '....xxxx....',
+      '....xxxx....',
+      'xxxxxxxxxxxx',
+      'xxxxxxxxxxxx',
+      'xxxxxxxxxxxx',
+      'xxxxxxxxxxxx',
+      '....xxxx....',
+      '....xxxx....',
+      '....xxxx....',
+      '....xxxx....',
+    ],
+    colour: 0xffffff,
+  },
+} as const
+
+/** In the plus' place once asked: a small letter on an amber disc until the neighbour answers (Lucas 2026-12-25). */
+export const FRIEND_WAITING_MARK = {
+  ...FRIEND_MARK,
+  key: 'amizade-esperando',
+  colours: { fill: 0xd98a2b, light: 0xffd883, rim: 0x3a1c0a },
+  glyph: {
+    rows: [
+      'xxxxxxxxxxxx',
+      'xoxxxxxxxxox',
+      'xxoxxxxxxoxx',
+      'xxxoxxxxoxxx',
+      'xxxxoxxoxxxx',
+      'xxxxxooxxxxx',
+      'xxxxxxxxxxxx',
+      'xxxxxxxxxxxx',
+    ],
+    colour: 0xffffff,
+    lineColour: 0x3a1c0a,
+  },
+} as const
+
 /** Unfriend on a friend's line: a white trash can on a red disc at the friends icon's lower right (Lucas 2026-12-23). */
 export const UNFRIEND_BADGE = {
   pip: {
+    ...FRIEND_MARK,
     key: 'desfazer-amizade',
-    size: atDensity(9),
-    rimWidth: atDensity(0.5),
     colours: REQUEST_RED,
     glyph: {
       rows: [
@@ -114,9 +167,6 @@ export const UNFRIEND_BADGE = {
       ],
       colour: 0xffffff,
     },
-    bounce: { scale: 1.2, ms: 160 },
-    offsetX: atDensity(5.5),
-    offsetY: atDensity(4),
   },
   /** The touch reaches this far past the icon, to the middle of the gap and to the paper's edge; it is line-high. */
   touch: { left: atDensity(2), right: atDensity(8) },
@@ -230,6 +280,7 @@ export const FRIENDS_TEXT = {
   level: (level: number) => `Nível ${level}`,
   sentTo: (name: string) => `Pedido enviado a ${name}`,
   nowFriends: (name: string) => `${name} agora é seu amigo`,
+  waitingFor: (name: string) => `Esperando ${name} responder`,
   alreadyFriends: (name: string) => `Você e ${name} já são amigos`,
   refused: (name: string) => `Pedido de ${name} recusado`,
   /** Notices from the room. */

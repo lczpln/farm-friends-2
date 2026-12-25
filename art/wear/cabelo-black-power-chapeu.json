@@ -1,0 +1,53 @@
+{
+ "id": "cabelo-black-power-chapeu",
+ "label": "Black power (sob o chapéu)",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-black-power-chapeu",
+  "cabelo-black-power-chapeu-b"
+ ],
+ "colors": {
+  "cabelo-black-power-chapeu": "@cabelo",
+  "cabelo-black-power-chapeu-b": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-black-power-chapeu": "@palha",
+    "cabelo-black-power-chapeu-b": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-black-power-chapeu": "@tijolo",
+    "cabelo-black-power-chapeu-b": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-black-power-chapeu": "@ferro",
+    "cabelo-black-power-chapeu-b": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-black-power-chapeu": "@algodao",
+    "cabelo-black-power-chapeu-b": "@algodao"
+   }
+  },
+  "preto": {
+   "colors": {
+    "cabelo-black-power-chapeu": "@rocha-funda",
+    "cabelo-black-power-chapeu-b": "@rocha-funda"
+   }
+  },
+  "castanho-claro": {
+   "colors": {
+    "cabelo-black-power-chapeu": "@terra",
+    "cabelo-black-power-chapeu-b": "@terra"
+   }
+  }
+ },
+ "note": "cabelo-black-power as a hat leaves it: its top pressed on the skull (art/models/cabelos.py, pressed). The game wears it in place of cabelo-black-power under any hat; players never pick it."
+}

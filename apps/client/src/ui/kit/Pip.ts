@@ -2,6 +2,7 @@ import type Phaser from 'phaser'
 import { COUNT_FONT_KEY } from '../../constants/entry'
 import { addScreenText } from '../paperSlice'
 import { centreInkOn } from '../textInk'
+import { paintPixelRows } from './pixelRows'
 
 /** How a pip looks and moves: a small disc with a dark rim and a light dot at its upper left. */
 export interface PipLook {
@@ -12,8 +13,8 @@ export interface PipLook {
   /** The dark rim's width in screen px (1 when absent). */
   rimWidth?: number
   colours: { fill: number; light: number; rim: number }
-  /** A small picture in its middle in place of the light dot, 'x' for each screen px of `colour`. */
-  glyph?: { rows: readonly string[]; colour: number }
+  /** A small picture in its middle in place of the light dot, 'x' for each screen px of `colour`, 'o' of `lineColour`. */
+  glyph?: { rows: readonly string[]; colour: number; lineColour?: number }
   /** It bounces once when it appears. */
   bounce: { scale: number; ms: number }
   /** While shown it breathes this much, this slowly (none when absent). */
@@ -138,8 +139,7 @@ export function ensurePipTexture(scene: Phaser.Scene, { key, size, colours, glyp
   if (glyph) {
     const left = Math.round((size - glyph.rows[0]!.length) / 2)
     const top = Math.round((size - glyph.rows.length) / 2)
-    g.fillStyle(glyph.colour)
-    glyph.rows.forEach((row, y) => [...row].forEach((px, x) => px === 'x' && g.fillRect(left + x, top + y, 1, 1)))
+    paintPixelRows(g, glyph.rows, { x: glyph.colour, o: glyph.lineColour ?? glyph.colour }, left, top)
   } else {
     // The light at the upper left, two rim widths across.
     const light = Math.round(r * 0.6)

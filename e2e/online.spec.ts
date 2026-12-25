@@ -16,6 +16,7 @@ import {
   trailDoor,
   unfreezeGame,
   waitForWorkDone,
+  visitByPlaque,
   walkTo,
   plantByDrag,
   expectArrival,
@@ -135,7 +136,7 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
   const noticeOnOwner = (text: string) => owner.waitForFunction((shown) => window.__ff2!.noticeText() === shown, text)
   await Promise.all([
     noticeOnOwner(`Visita${tag} está na sua fazenda`),
-    goThroughGate(visitor, entrance.near, entrance.door, 'visit'),
+    visitByPlaque(visitor, entrance.near, gateDoorOf(farmName)),
   ])
   await expectArrival(visitor, farmName, 'mata')
   await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 1)

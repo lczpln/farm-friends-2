@@ -44,6 +44,11 @@ export class PixelCamera {
     return this.target !== null
   }
 
+  /** Whether the view is still on its way to where `glideTo` sent it. */
+  get gliding(): boolean {
+    return this.glide !== null
+  }
+
   /** Starts following, centred on the target at once (as Phaser's startFollow), then gliding after it. */
   follow(target: CameraTarget): void {
     this.target = target

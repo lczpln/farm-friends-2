@@ -7,6 +7,7 @@ import {
   vec2,
   worldToTile,
   type GameMap,
+  type MapDoor,
   type MapPiece,
   type TrailGate,
   type Vec2,
@@ -27,6 +28,12 @@ interface PlacedTag {
   /** The gate's middle on the ground (tiles). */
   at: Vec2
   farm: string
+  door: MapDoor
+}
+
+/** A plaque on show: where it hangs (world px) and the gate it names. */
+interface ShownPlaque extends TagBox {
+  door: MapDoor
 }
 
 /** A gate's mailbox stands this close to its door's middle (tiles; shared `addGate` puts it ~2.3 away). */
@@ -41,8 +48,7 @@ const MAILBOX_NEAR_TILES = 4
 export class GateTags implements NameNeighbour {
   private readonly tags: PlacedTag[] = []
   private readonly boxes: TagBox[] = []
-  /** Where the plaques on show hang (world px). */
-  private readonly plaques: TagBox[] = []
+  private readonly plaques: ShownPlaque[] = []
   private nearest: PlacedTag | undefined
   /** The ground in the middle of the view (tiles). */
   private readonly look = vec2()
@@ -66,7 +72,7 @@ export class GateTags implements NameNeighbour {
       const at = doorCentre(door)
       const anchor = this.anchorOf(at, mailboxes)
       const tag = new GateTag(this.scene, gate, anchor.x, anchor.y, DEPTH.names, this.badgeOf(gate))
-      this.tags.push({ tag, at, farm: gate.farm })
+      this.tags.push({ tag, at, farm: gate.farm, door })
     }
     // Nearest the camera first (lowest on screen): those behind stack above them.
     this.tags.sort((a, b) => b.tag.anchor.y - a.tag.anchor.y)
@@ -127,8 +133,22 @@ export class GateTags implements NameNeighbour {
       const box = placed.tag.place(camera, GATE_TAG.screenMarginPx, this.boxes)
       if (!box) continue
       this.boxes.push(box)
-      this.plaques.push(box)
+      this.plaques.push({ ...box, door: placed.door })
     }
+  }
+
+  /** The gate whose plaque hangs over a world point: players tap the name as much as the gate (Lucas 2026-12-25). */
+  doorAt(x: number, y: number): MapDoor | undefined {
+    return this.plaques.find((box) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom)?.door
+  }
+
+  /** The middle of each plaque on show in world px, by its door's name (scripted checks). */
+  get shownPlaques(): { name: string; x: number; y: number }[] {
+    return this.plaques.map(({ door, left, right, top, bottom }) => ({
+      name: door.name,
+      x: (left + right) / 2,
+      y: (top + bottom) / 2,
+    }))
   }
 
   /** The players' names keep off the plaques. */
