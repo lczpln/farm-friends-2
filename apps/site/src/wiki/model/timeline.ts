@@ -4,6 +4,7 @@
  */
 import {
   AREA_TOOLS,
+  CHEST_STEPS,
   CROPS,
   FORGE_TOOLS,
   FORGE_UPGRADES,
@@ -70,6 +71,7 @@ function forgeUnlocks(level: number): Unlock[] {
 
 function worldUnlocks(level: number): Unlock[] {
   const out: Unlock[] = []
+  for (const step of CHEST_STEPS) if (step.level === level) out.push({ icon: 'bau', label: UNLOCK.chest(step.slots) })
   if (level === MINE_OPEN_LEVEL) out.push({ icon: 'desbloqueio-mina', label: UNLOCK.mine })
   for (const spot of OPEN_SPOTS) if (spot.level === level) out.push({ icon: 'mapa', label: UNLOCK.spot(spot.name) })
   for (const build of buildRows())

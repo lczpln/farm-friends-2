@@ -65,6 +65,7 @@ import {
   parseRepairsView,
   repairsView,
   type RepairsView,
+  type UsePlace,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
@@ -72,6 +73,7 @@ import { FarmDebugView } from '../farm/FarmDebugView'
 import { dressFarm } from '../farm/farmBiome'
 import { FarmWorldLook } from '../farm/FarmWorldLook'
 import { FarmMailbox } from '../farm/FarmMailbox'
+import { ChestGrowth } from '../farm/ChestGrowth'
 import { FarmChest } from '../farm/FarmChest'
 import { RepairPieces } from '../farm/RepairPieces'
 import { SITE, WorkSite } from '../farm/WorkSite'
@@ -210,6 +212,7 @@ export class FarmScene extends Phaser.Scene {
   private jar: PorchJar | undefined
   /** The owner's Baú beside the house (#410). */
   private chest: FarmChest | undefined
+  private chestGrowth: ChestGrowth | undefined
   private repairPieces: RepairPieces | undefined
   private visitorPlots: VisitorPlots | undefined
   private connection: ConnectionWatch | undefined
@@ -288,6 +291,7 @@ export class FarmScene extends Phaser.Scene {
     this.mailbox = undefined
     this.jar = undefined
     this.chest = undefined
+    this.chestGrowth = undefined
     this.visitorPlots = undefined
     this.connection = undefined
     this.plots = undefined
@@ -681,10 +685,7 @@ export class FarmScene extends Phaser.Scene {
               this.workEffects.playAtPoint(EFFECT.dust, at.x, at.y)
             },
             approach: (at, arrived) => {
-              const { x, y } = this.player.position
-              const share = Math.min(1, SITE.stand / Math.hypot(x - at.x, y - at.y))
-              const started = this.walkTo(at.x + (x - at.x) * share, at.y + (y - at.y) * share, () => {
-                this.player.face(at.x, at.y)
+              const started = this.walkBeside({ position: at, gap: SITE.stand }, () => {
                 session.reportPosition(this.player.position, this.player.facing, false)
                 arrived()
               })
@@ -752,14 +753,31 @@ export class FarmScene extends Phaser.Scene {
         play: (id) => this.ui.audio.play(id),
       })
       this.mailbox = mailbox
-      this.chest = new FarmChest({
+      const chestImage = pieceImages.find((image) => image.name === FARM_PIECE.chest)
+      const chest = new FarmChest({
         scene: this,
         session,
         bag: this.ui.bag,
         toast: this.ui.toast,
-        image: pieceImages.find((image) => image.name === FARM_PIECE.chest),
-        play: (id) => this.ui.audio.play(id),
+        flying: this.ui.flying,
+        image: chestImage,
+        play: (id, semitones) => this.ui.audio.play(id, semitones),
       })
+      this.chest = chest
+      if (chestImage) {
+        this.chestGrowth = new ChestGrowth({
+          scene: this,
+          session,
+          hud: this.ui.hud,
+          flying: this.ui.flying,
+          effects: this.workEffects,
+          toast: this.ui.toast,
+          image: chestImage,
+          toScreen: (world) => this.space.toScreen(world),
+          play: (id, semitones) => this.ui.audio.play(id, semitones),
+          raiseLid: () => chest.raiseLid(),
+        })
+      }
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
         mailbox.destroy()
       })
@@ -863,6 +881,7 @@ export class FarmScene extends Phaser.Scene {
       new DebugOverlay(this, this.map),
       (message) => this.ui.toast.show(message),
       (x, y, arrive) => this.walkTo(x, y, arrive),
+      (place, use) => this.walkBeside(place, use),
       this.ui,
       this.space,
       pieceImages,
@@ -1157,7 +1176,9 @@ export class FarmScene extends Phaser.Scene {
       fishing: this.fishing,
       seedCrate: session.canWork ? this.makeSeedCrate(session) : undefined,
       chest: () => this.chest,
+      chestGrowth: () => this.chestGrowth,
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
+      walkBeside: (place, use) => this.walkBeside(place, use),
     })
     this.workFlow = new FarmWorkFlow({
       scene: this,
@@ -1212,7 +1233,7 @@ export class FarmScene extends Phaser.Scene {
       bench: () => this.bench,
       decorate: (id) => {
         this.bubbles.close()
-        this.decorations?.use(id, (x, y, arrive) => this.walkTo(x, y, arrive))
+        this.decorations?.use(id, (place, use) => this.walkBeside(place, use))
       },
       finishLookout: () => this.decorations?.hurry() ?? false,
       interior: this.interior,
@@ -1233,6 +1254,7 @@ export class FarmScene extends Phaser.Scene {
       walker: this.walker,
       pan: this.pan,
       gardenGate: () => this.gardenGate,
+      chestGrowth: () => this.chestGrowth,
       thefts: () => this.thefts,
       clearing: this.clearing,
       fishing: this.fishing,
@@ -1275,6 +1297,7 @@ export class FarmScene extends Phaser.Scene {
       },
       playBlocked: () => this.playBlocked,
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
+      walkBeside: (place, use) => this.walkBeside(place, use),
     })
   }
 
@@ -1320,7 +1343,7 @@ export class FarmScene extends Phaser.Scene {
             hud: this.ui.hud,
             flying: this.ui.flying,
             toast: this.ui.toast,
-            walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
+            walkBeside: (place, use) => this.walkBeside(place, use),
             lookAt: (x, y, ms) => this.walker.lookAt(x, y, ms),
             recentre: () => this.walker.recentre(),
             viewFollows: () => this.walker.viewFollows,
@@ -1496,10 +1519,20 @@ export class FarmScene extends Phaser.Scene {
 
   /** Walks the player to a ground point (tiles) along a path around obstacles. A walk order drops pending work. */
   walkTo(u: number, v: number, onArrival?: () => void): boolean {
+    this.dropWork()
+    return this.walker.walkTo(u, v, onArrival)
+  }
+
+  /** Walks the player to the nearest place beside something and uses it there. It drops pending work, as any walk. */
+  private walkBeside(place: UsePlace, use: () => void): boolean {
+    this.dropWork()
+    return this.walker.walkBeside(place, use)
+  }
+
+  private dropWork(): void {
     this.decorations?.stand()
     this.work.clear()
     this.clearing.stop()
-    return this.walker.walkTo(u, v, onArrival)
   }
 
   /** The day's theft counts for this farm, on the HUD's tag (#651). */

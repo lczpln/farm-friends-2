@@ -76,6 +76,8 @@ const hairFirst = (style: (typeof HAIR_STYLES)[number]) => [style, ...HAIR_STYLE
 const GLASSES = ['oculos-grau'] as const
 const HATS = ['chapeu', 'chapeu-pescador', 'bone', 'boina', 'lenco'] as const
 const SHIRTS = ['camisa', 'camisa-botoes', 'camisa-xadrez', 'camisa-listrada'] as const
+/** Worn over the trousers' place too: a look with one wears nothing there. */
+const DRESSES: readonly string[] = ['vestido']
 
 /** The colour of what is offered in its own colours only, and of the hair as it is drawn. */
 export const BASE_COLOUR = 'base'
@@ -109,8 +111,12 @@ const OWN_COLOUR: Readonly<Record<string, ClothesColour>> = {
   'camisa-xadrez': 'vermelho',
   'camisa-listrada': 'vermelho',
   'blusa-alca': 'vermelho',
+  'blusa-bufante': 'azul',
+  vestido: 'vermelho',
   calca: 'jeans',
+  shorts: 'caqui',
   saia: 'jeans',
+  'saia-longa': 'verde-escuro',
   botas: 'marrom',
   chapeu: 'marrom',
   'chapeu-pescador': 'caqui',
@@ -127,6 +133,10 @@ const VARIANT_NAME: Readonly<Record<string, Readonly<Record<string, string>>>> =
   bigode: { grisalho: 'cinza' },
   cavanhaque: { grisalho: 'cinza' },
 }
+
+/** Whether what is worn in the other places leaves nothing to wear in `slot` (the trousers under a dress). */
+export const isCovered = (slot: WearSlot, worn: readonly string[]): boolean =>
+  slot === 'calca' && worn.some((item) => DRESSES.includes(item))
 
 /** The colour an item is drawn in. */
 export const ownColourOf = (item: string): string => OWN_COLOUR[item] ?? BASE_COLOUR
@@ -163,13 +173,13 @@ export const STARTER_WEAR: readonly StarterWearSlot[] = [
   },
   {
     slot: 'camisa',
-    itemsByBody: { homem: SHIRTS, mulher: [...SHIRTS, 'blusa-alca'] },
+    itemsByBody: { homem: SHIRTS, mulher: [...SHIRTS, 'blusa-alca', 'blusa-bufante', ...DRESSES] },
     colours: CLOTHES_COLOURS,
     optional: false,
   },
   {
     slot: 'calca',
-    itemsByBody: { homem: ['calca'], mulher: ['calca', 'saia'] },
+    itemsByBody: { homem: ['calca', 'shorts'], mulher: ['calca', 'shorts', 'saia', 'saia-longa'] },
     colours: CLOTHES_COLOURS,
     optional: false,
   },
@@ -223,14 +233,16 @@ export function isCharacterLook(value: unknown): value is CharacterLook {
 }
 
 /**
- * A look a new player may create: every non-optional starter slot worn once in an offered colour, and nothing
- * else. The server checks it on character creation.
+ * A look a new player may create: every non-optional starter slot worn once in an offered colour, none under a
+ * dress, and nothing else. The server checks it on character creation.
  */
 export function isStarterLook(value: unknown): value is CharacterLook {
   if (!isCharacterLook(value)) return false
   const remaining = [...value.wearing]
   const colours = new Map<WearSlot, string>()
+  const worn = value.wearing.map((choice) => choice.item)
   for (const slot of STARTER_WEAR) {
+    if (isCovered(slot.slot, worn)) continue
     const items = slot.itemsByBody[value.body]
     const index = remaining.findIndex((choice) => items.includes(choice.item))
     if (index < 0) {

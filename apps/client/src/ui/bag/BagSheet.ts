@@ -19,7 +19,7 @@ import {
 } from '../../constants/ui'
 import { fontMetrics } from '../atelierFont'
 import { iconFrame } from '../icons'
-import { countUp } from '../kit/feel'
+import { countUp, prefersReducedMotion } from '../kit/feel'
 import { addTabPaper, tabTop } from '../kit/tabPaper'
 import { WoodSheet } from '../kit/WoodSheet'
 import { formatReis } from '../formatReis'
@@ -217,6 +217,29 @@ export class BagSheet {
 
   get centreX(): number {
     return this.frame.x + this.frame.width / 2
+  }
+
+  tabIconCentre(index: number): { x: number; y: number } | null {
+    const icon = this.tabs[index]?.icon
+    return this.isOpen && icon?.visible ? { x: icon.x + ICON_SIZE / 2, y: icon.y + ICON_SIZE / 2 } : null
+  }
+
+  /** A tab's icon hops (its origin moves, so a layout meanwhile keeps its place). */
+  hopTab(index: number): void {
+    const icon = this.tabs[index]?.icon
+    if (!icon || prefersReducedMotion()) return
+    this.scene.tweens.killTweensOf(icon)
+    const settle = () => icon.setOrigin(0, 0)
+    settle()
+    this.scene.tweens.add({
+      targets: icon,
+      originY: BAG_SHEET.tabHop.share,
+      duration: BAG_SHEET.tabHop.ms,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+      onUpdate: () => icon.updateDisplayOrigin(),
+      onComplete: settle,
+    })
   }
 
   tabCentre(index: number): { x: number; y: number } | null {
