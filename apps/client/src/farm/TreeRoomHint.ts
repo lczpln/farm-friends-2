@@ -13,8 +13,11 @@ import type { Cell } from '../interaction/SoilPainter'
 export class TreeRoomHint {
   private readonly lines: Phaser.GameObjects.Graphics
 
-  constructor(private readonly scene: Phaser.Scene) {
-    this.lines = scene.add.graphics().setDepth(DEPTH.groundMarkers).setVisible(false)
+  constructor(
+    private readonly scene: Phaser.Scene,
+    depth: number = DEPTH.groundMarkers,
+  ) {
+    this.lines = scene.add.graphics().setDepth(depth).setVisible(false)
   }
 
   show(cell: Cell): void {

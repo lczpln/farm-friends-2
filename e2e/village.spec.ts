@@ -1,4 +1,4 @@
-import { gateDoorOf, villageStretchBiome } from '@ff2/shared'
+import { FARM_ROOM_JOIN_PATH, gateDoorOf, TREE_SEED, villageStretchBiome } from '@ff2/shared'
 import { expect, type Page } from '@playwright/test'
 import {
   BY_THE_MAILBOX,
@@ -188,12 +188,31 @@ async function tapForestThing(page: Page, at: readonly number[], action: string)
   await page.mouse.click(bubble.x, bubble.y)
 }
 
+/** Takes the tree seed out of the Bolsa into the hand on the Morro. */
+async function takeTreeSeed(page: Page): Promise<void> {
+  const tap = async (point: { x: number; y: number }) => page.mouse.click(point.x, point.y)
+  await tap(await stillOnPage(page, () => page.evaluate(() => window.__ff2world!.bagButtonOnPage()!)))
+  const index = await page.waitForFunction((id) => {
+    const at = Array.from({ length: 20 }, (_, i) => window.__ff2world!.bagItem(i)).indexOf(id)
+    return at >= 0 ? { at } : null
+  }, TREE_SEED.id)
+  const { at } = (await index.jsonValue())!
+  // The cells have a place only once the sheet is up.
+  await page.waitForFunction((i) => window.__ff2world!.bagCellOnPage(i), at)
+  await tap(await stillOnPage(page, () => page.evaluate((i) => window.__ff2world!.bagCellOnPage(i)!, at)))
+  await page.waitForFunction(() => window.__ff2world!.bagActionLabel() === 'Plantar')
+  await tap(await stillOnPage(page, () => page.evaluate(() => window.__ff2world!.bagActionOnPage()!)))
+  await page.waitForFunction(() => window.__ff2world!.forestSeedInHand())
+}
+
 test('online: the eastern road reaches the hill before its bridge and returns to the village (#320)', async ({
   newFarmer,
 }) => {
   const tag = Math.random().toString(36).slice(2, 6)
   const page = await newFarmer('Ipe' + tag, 'Recanto ' + tag)
   await page.setViewportSize(OBSERVER_VIEWPORT)
+  const seeds = await page.request.post(FARM_ROOM_JOIN_PATH, { data: { startAs: { items: { [TREE_SEED.id]: 2 } } } })
+  expect(seeds.status()).toBe(200)
   const errors = await openVillage(page, 'debug&tempo=chuva')
   await goThroughGate(page, [49.5, 29.5], [52.5, 29.5])
   await sceneIs(page, 'morro')
@@ -205,10 +224,30 @@ test('online: the eastern road reaches the hill before its bridge and returns to
   // The forest sign (#321): fell a young tree beside the path, then read the sign's Cortaram tab on the way out.
   await tapForestThing(page, FOREST_TREE, 'chop')
   await page.waitForFunction(() => !window.__ff2world!.forestWorking())
+  // Its stump pulled, the place takes a seed from the Bolsa, as on the farm, and then no other fits there.
+  await tapForestThing(page, FOREST_TREE, 'chop')
+  const hasRoom = (room: boolean) =>
+    page.waitForFunction(
+      ([u, v, wanted]) => window.__ff2world!.forestFreeCells().some((cell) => cell.u === u && cell.v === v) === wanted,
+      [Math.floor(FOREST_TREE[0]), Math.floor(FOREST_TREE[1]), room] as const,
+    )
+  await hasRoom(true)
+  await page.waitForFunction(() => !window.__ff2world!.forestWorking())
+  await takeTreeSeed(page)
+  const spot = await stillOnPage(page, () =>
+    page.evaluate(([u, v]) => window.__ff2world!.tileToPage(u!, v!), [...FOREST_TREE]),
+  )
+  await page.mouse.click(spot.x, spot.y)
+  await hasRoom(false)
+  const done = await stillOnPage(page, () => page.evaluate(() => window.__ff2world!.seedDoneButtonOnPage()!))
+  await page.mouse.click(done.x, done.y)
+  await page.waitForFunction(() => !window.__ff2world!.forestSeedInHand())
   await walkTo(page, 4.5, 19.5)
   await tapForestThing(page, FOREST_SIGN_BOARD, 'forest-ranking')
   const opened = await page.waitForFunction(() => window.__ff2world!.forestRanking())
-  expect(await opened.jsonValue()).toMatchObject({ tab: 0 })
+  const planters = (await opened.jsonValue())!
+  expect(planters.tab).toBe(0)
+  expect(planters.names).toContain('Ipe' + tag)
   const felled = await page.evaluate(() => window.__ff2world!.forestRankingTabOnPage(1)!)
   await page.mouse.click(felled.x, felled.y)
   const cut = await page.waitForFunction(() => {

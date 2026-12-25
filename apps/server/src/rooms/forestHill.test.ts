@@ -1,7 +1,10 @@
 import { createServer } from 'node:http'
 import { Client, type Room } from '@colyseus/sdk'
 import {
+  addItem,
   DAY_MS,
+  GROWN_WILD_FIRST_ID,
+  upgradeForestDoc,
   countOf,
   FOREST_MSG,
   FOREST_TAKEN,
@@ -84,27 +87,87 @@ describe('Morro de todos (#320)', () => {
     const hill = build(new GameStore(memory()), () => 0)
     const spot = [...hill.spots.all()].find((s) => s.frame !== WILD_FRAME.smallTree)!
     const tree = hill.doc.trees[spot.id]!
-    const chop = (at = spot.position) => hill.work(doc, at, { pieceId: spot.id, seq: 1, stage: tree.stage }, now)
+    const chop = (at = spot.position) => hill.work(doc, at, { pieceId: spot.id, seq: 1, stage: tree.stage! }, now)
     expect(typeof chop({ x: 0, y: 0 })).toBe('string')
     expect(chop()).toBe(FARM_REFUSAL.toolTooWeak)
     doc.tools.tiers.machado = 1
-    const plant = (pieceId: number) => hill.work(doc, spot.position, { pieceId, seq: 2, stage: null }, now)
-    expect(typeof plant(999999)).toBe('string')
-    expect(plant(spot.id)).toBe(FOREST_TAKEN)
+    const plant = () => hill.plant(doc, spot.position, { u: spot.u, v: spot.v }, now)
+    expect(plant()).toBe(FARM_REFUSAL.noSeed)
     for (let i = 0; i < wildSheetOf(spot.frame)!.hits; i++) expect(typeof chop()).toBe('object')
     expect(hill.treesStandingOnHill(now)).toBe(199)
     for (let i = 0; i < wildSheetOf(WILD_FRAME.stump)!.hits; i++) expect(typeof chop()).toBe('object')
     expect(tree.stage).toBeNull()
     expect(countOf(doc.inventory, TREE_SEED.id)).toBe(1)
-    expect(plant(spot.id)).toBeNull()
+    expect(plant()).toBe(spot.id)
     expect(countOf(doc.inventory, TREE_SEED.id)).toBe(0)
     expect(hill.treesStandingOnHill(now)).toBe(200)
-    expect(plant(spot.id)).toBe(FOREST_TAKEN)
+    addItem(doc.inventory, TREE_SEED.id, 1)
+    expect(plant()).toBe(FARM_REFUSAL.noRoomForTree)
+    expect(countOf(doc.inventory, TREE_SEED.id)).toBe(1)
     hill.advance(now + DAY_MS)
     expect(tree.stage).toBe(WILD_FRAME.seedSapling)
     hill.advance(now + 8 * DAY_MS)
     expect(tree.stage).toBe(WILD_FRAME.smallTree)
     expect(doc.wilds).toEqual(original)
+  })
+  it('takes seeds on open grass too, past its 200 places, and forgets the tree once its stump is pulled', () => {
+    const store = new GameStore(memory())
+    const hill = build(store)
+    const doc = samplePlayerDoc('Lua')
+    addItem(doc.inventory, TREE_SEED.id, 2)
+    const [cell] = hill.plantableCells()
+    const at = { x: cell!.u + 0.5, y: cell!.v + 0.5 }
+    const collision = maps.morro.collision
+    expect(collision.isBlockedAt(at.x, at.y)).toBe(false)
+    const planted = hill.plant(doc, at, cell!, now)
+    expect(planted).toBeTypeOf('number')
+    const id = planted as number
+    expect(hill.treesStandingOnHill(now)).toBe(201)
+    expect(collision.isBlockedAt(at.x, at.y)).toBe(true)
+    // The next cell is too close to it, and a path or another tree never takes one.
+    expect(hill.plant(doc, at, { u: cell!.u + 1, v: cell!.v }, now)).toBe(FARM_REFUSAL.noRoomForTree)
+    expect(countOf(doc.inventory, TREE_SEED.id)).toBe(1)
+    const grown = now + 8 * DAY_MS
+    hill.advance(grown)
+    const tree = hill.doc.planted[id]!
+    expect(tree.stage).toBe(WILD_FRAME.smallTree)
+    const beside = { x: at.x - 0.9, y: at.y }
+    const chop = () => hill.work(doc, beside, { pieceId: id, seq: 1, stage: tree.stage! }, grown)
+    for (let i = 0; i < wildSheetOf(WILD_FRAME.smallTree)!.hits; i++) expect(typeof chop()).toBe('object')
+    expect(tree.stage).toBe(WILD_FRAME.stump)
+    // Left alone the stump is the tree again; pulled, the grass is as it was.
+    expect(new ForestHill(store, maps.morro, maps.morroGround, grown).treesStandingOnHill(grown)).toBe(200)
+    for (let i = 0; i < wildSheetOf(WILD_FRAME.stump)!.hits; i++) expect(typeof chop()).toBe('object')
+    expect(hill.doc.planted).toEqual({})
+    expect(collision.isBlockedAt(at.x, at.y)).toBe(false)
+    expect(hill.plantableCells()).toContainEqual(cell)
+    expect(chop()).toBe(FOREST_TAKEN)
+  })
+  it('a tree planted beside an empty place keeps birds from seeding it', () => {
+    const hill = build(new GameStore(memory()), () => 0)
+    const doc = samplePlayerDoc('Lua')
+    addItem(doc.inventory, TREE_SEED.id, 1)
+    const roots = [...hill.spots.all()]
+    for (const root of roots) hill.doc.trees[root.id]!.stage = null
+    const isRoot = (u: number, v: number) => hill.spots.inCell(u, v).length > 0
+    const root = roots.find(({ u, v }) =>
+      hill.plantableCells().some((c) => c.u === u + 1 && c.v === v && !isRoot(u + 1, v)),
+    )!
+    expect(hill.plant(doc, root.position, { u: root.u + 1, v: root.v }, now)).toBeTypeOf('number')
+    expect(hill.plantableCells()).not.toContainEqual({ u: root.u, v: root.v })
+    hill.advance(now + DAY_MS)
+    expect(hill.doc.trees[root.id]!.stage).toBeNull()
+    expect(Object.values(hill.doc.trees).filter((t) => t.stage === WILD_FRAME.seedHole).length).toBeGreaterThan(100)
+  })
+  it('an old hill keeps its trees and has none planted on open grass', () => {
+    const trees = { 7: { stage: null, tree: 'arvore_nova', hits: 0, regrowAt: null } }
+    expect(upgradeForestDoc({ v: 1, day: 3, trees })).toEqual({
+      v: 2,
+      day: 3,
+      trees,
+      planted: {},
+      nextId: GROWN_WILD_FIRST_ID,
+    })
   })
   it("gives its stumps everyone's time, whatever the pace of the farm of who felled the tree (#361)", () => {
     const hill = build(new GameStore(memory()))

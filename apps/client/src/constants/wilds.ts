@@ -335,6 +335,22 @@ export const WILD_TEXT = {
   ownerOnly: 'Só o dono mexe aqui',
 } as const
 
+/**
+ * With a seed in hand on the Morro, a free place counts as seen only inside this share of the view, clear of the HUD at
+ * the top and the seed's chip at the bottom; with none there the view glides to the nearest.
+ */
+export const FOREST_PLACES_SEEN = { viewShare: 0.7 } as const
+
+/** What the Morro says (#320). */
+export const FOREST_TEXT = {
+  alreadyFelled: 'Alguém já derrubou essa',
+  noSeed: 'Falta uma semente de árvore',
+  weakAxe: 'Precisa de machado de bronze',
+  tooFar: 'Chegue mais perto',
+  /** Nowhere on the hill has room for another tree. */
+  full: 'Não cabe mais árvore no Morro',
+} as const
+
 /** A cell refused for a tree seed (#150): its mark shakes reddish for 300 ms. */
 export const TREE_ROOM_REFUSED_MARK = { px: atDensity(1), swings: 3, ms: 300, tint: 0xc0503a } as const
 

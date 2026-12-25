@@ -6,6 +6,7 @@ import {
   FOREST_FULL_POOL,
   FOREST_TAKEN,
   FOREST_SEED,
+  grownSpot,
   FARM_COMMAND,
   FARM_REFUSAL,
   TREE_SEED,
@@ -22,12 +23,17 @@ import {
   spendEnergy,
   forestStanding,
   isTreeFrame,
-  wildSpotsOf,
   blockForest,
+  ForestGround,
+  GROWN_WILD_FIRST_ID,
+  plantedFootOf,
   type Ground,
   type GameMap,
   type ForestDoc,
   type ForestTree,
+  type ForestSowing,
+  type PlantedForestTree,
+  type PlantedPlace,
   type ForestWork,
   type WildSpot,
   type PlayerDoc,
@@ -39,6 +45,7 @@ import type { GameStore } from '../store/GameStore'
 /** One hill per server. The weather reads it even when the last visitor has gone. */
 export class ForestHill {
   readonly spots
+  private readonly planting: ForestGround
   readonly doc: ForestDoc
   private readonly neighbours = new Map<number, number[]>()
   constructor(
@@ -48,12 +55,13 @@ export class ForestHill {
     now: number,
     private roll: () => number = Math.random,
   ) {
-    this.spots = wildSpotsOf(map)
+    this.planting = new ForestGround(map, ground)
+    this.spots = this.planting.spots
     const roots = [...this.spots.all()]
     if (roots.length !== FOREST_FULL_POOL || roots.some((s) => !isTreeFrame(s.frame)))
       throw new Error('Morro must have 200 harvestable trees')
     const stored = store.getWorldDoc<ForestDoc>(FOREST_DOC_KEY)
-    this.doc = stored ?? { v: 1, day: brazilDay(now), trees: {} }
+    this.doc = stored ?? { v: 2, day: brazilDay(now), trees: {}, planted: {}, nextId: GROWN_WILD_FIRST_ID }
     if (!stored) {
       for (const spot of roots)
         this.doc.trees[spot.id] = { stage: spot.frame, tree: spot.frame, hits: 0, regrowAt: null }
@@ -76,15 +84,29 @@ export class ForestHill {
     this.reblock()
   }
   private reblock() {
-    blockForest(this.map, (id) => this.doc.trees[id]?.stage === null)
+    const planted = this.plantedPlaces().map((tree) => this.planting.pieceOf(tree))
+    blockForest(this.map, (id) => this.isEmpty(id), planted)
+  }
+  private isEmpty(rootId: number): boolean {
+    return this.doc.trees[rootId]?.stage === null
+  }
+  private plantedPlaces(): PlantedPlace[] {
+    return Object.entries(this.doc.planted).map(([id, { u, v }]) => ({ id: Number(id), u, v }))
+  }
+  private allTrees(): ForestTree[] {
+    return [...Object.values(this.doc.trees), ...Object.values(this.doc.planted)]
+  }
+  /** Where a seed can go now. */
+  plantableCells() {
+    return this.planting.plantableCells((id) => this.isEmpty(id), this.plantedPlaces())
   }
   treesStandingOnHill(now: number): number {
     this.advance(now)
-    return Object.values(this.doc.trees).filter((t) => forestStanding(t.stage)).length
+    return this.allTrees().filter((t) => forestStanding(t.stage)).length
   }
   private grow(now: number): boolean {
     let changed = false
-    for (const tree of Object.values(this.doc.trees)) {
+    for (const tree of this.allTrees()) {
       if (tree.regrowAt === null) continue
       if (now >= tree.regrowAt) {
         tree.stage = tree.tree
@@ -120,9 +142,10 @@ export class ForestHill {
       dirty = true
       this.grow(midnight)
       const seeds: ForestTree[] = []
+      const places = this.plantedPlaces()
       for (const [id, near] of this.neighbours) {
         const tree = this.doc.trees[id]!
-        if (tree.stage !== null) continue
+        if (tree.stage !== null || this.planting.isCrowded(id, places)) continue
         const count = near.filter((n) => !this.doc.trees[n] || forestStanding(this.doc.trees[n]!.stage)).length
         if (this.roll() < (0.15 * count) / 8 + 0.002) seeds.push(tree)
       }
@@ -132,41 +155,58 @@ export class ForestHill {
     if (planted) this.reblock()
     if (this.grow(now) || dirty) this.store.markWorldDirty(FOREST_DOC_KEY)
   }
-  work(doc: PlayerDoc, at: Vec2, request: ForestWork, now: number): CutResult | string | null {
+  /** One blow; says what it did, or why not. */
+  work(doc: PlayerDoc, at: Vec2, request: ForestWork, now: number): CutResult | string {
     this.advance(now)
-    const spot = this.spots.get(request.pieceId)
-    if (!spot) return FARM_REFUSAL.notWild
-    const tree = this.doc.trees[spot.id]!
+    const { pieceId } = request
+    const root = this.spots.get(pieceId)
+    const tree = root ? this.doc.trees[pieceId]! : this.doc.planted[pieceId]
+    // Someone else pulled the planted tree's stump.
+    if (!tree) return pieceId >= GROWN_WILD_FIRST_ID ? FOREST_TAKEN : FARM_REFUSAL.notWild
     // A swing aimed at a trunk cannot pull the stump left by someone else's final blow.
     if (request.stage !== tree.stage) return FOREST_TAKEN
-    const result = tree.stage === null ? this.plant(doc, spot, at, tree, now) : this.cut(doc, spot, at, tree, now)
-    if (typeof result !== 'string') {
-      this.store.markWorldDirty(FOREST_DOC_KEY)
-      if (!result || !result.standing) this.reblock()
-    }
+    const spot = root ?? grownSpot(pieceId, { ...tree, at: tree as PlantedForestTree }, now)!
+    const result = this.cut(doc, spot, at, tree, now)
+    if (typeof result === 'string') return result
+    if (!root && tree.stage === null) delete this.doc.planted[pieceId]
+    this.store.markWorldDirty(FOREST_DOC_KEY)
+    if (!result.standing) this.reblock()
     return result
   }
-  private plant(doc: PlayerDoc, spot: WildSpot, at: Vec2, tree: ForestTree, now: number) {
-    const far = checkPlace(this.map, at, { type: FOREST_SEED, u: spot.u, v: spot.v })
+  /** One seed in a cell; the tree's id, or why not. */
+  plant(doc: PlayerDoc, at: Vec2, { u, v }: Omit<ForestSowing, 'seq'>, now: number): number | string {
+    this.advance(now)
+    const far = checkPlace(this.map, at, { type: FOREST_SEED, u, v })
     if (far) return far
     if (countOf(doc.inventory, TREE_SEED.id) < 1) return FARM_REFUSAL.noSeed
+    if (!this.plantableCells().some((cell) => cell.u === u && cell.v === v)) return FARM_REFUSAL.noRoomForTree
     if (!spendEnergy(doc.energy, TREE_PLANT_ENERGY, now)) return FARM_REFUSAL.noEnergy
     removeItem(doc.inventory, TREE_SEED.id, 1)
-    this.sow(tree, now)
-    return null
+    const root = this.spots.inCell(u, v)[0]
+    const id = root?.id ?? this.doc.nextId++
+    if (!root) {
+      this.doc.planted[id] = { stage: null, tree: TREE_SEED_TREE, hits: 0, regrowAt: null, ...plantedFootOf({ u, v }) }
+    }
+    this.sow(root ? this.doc.trees[id]! : this.doc.planted[id]!, now)
+    this.store.markWorldDirty(FOREST_DOC_KEY)
+    this.reblock()
+    return id
   }
   private cut(doc: PlayerDoc, spot: WildSpot, at: Vec2, tree: ForestTree, now: number) {
-    const far = checkPlace(this.map, at, { type: FARM_COMMAND.cut, pieceId: spot.id })
+    const far = checkPlace(this.map, at, { type: FARM_COMMAND.cut, pieceId: spot.id }, 0, () => spot.position)
     if (far) return far
     // Borrow the player's inventory, progress and energy, never their farm's tiles or wilds.
-    const view = {
+    const { x: u, y: v } = spot.position
+    const place = this.spots.get(spot.id) ? null : { u, v }
+    const view: PlayerDoc = {
       ...doc,
       tiles: {},
-      wilds: { [spot.id]: { stage: tree.stage, hits: tree.hits, regrowAt: null, at: null } },
+      wilds: { [spot.id]: { stage: tree.stage, hits: tree.hits, regrowAt: null, at: place } },
     }
     const hit = cutWild({ doc: view, wilds: this.spots, ground: this.ground, now, random: this.roll }, spot.id)
     if (typeof hit === 'string') return hit
-    const after = view.wilds[spot.id]!
+    // A planted tree's pulled stump leaves nothing behind.
+    const after = view.wilds[spot.id] ?? { stage: null, hits: 0, regrowAt: null }
     tree.hits = after.hits
     if (hit.felled) {
       tree.stage = after.stage
