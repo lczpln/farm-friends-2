@@ -57,19 +57,33 @@ export interface StandingPin {
   readonly thing: Box
 }
 
+/** What stands round the pins (world px). */
+export interface PinSurroundings {
+  /** Whatever else one may tap. */
+  readonly things: readonly Box[]
+  /** They draw the eye: over a rock right behind one, a beak straight down seems to mean the torch (critic). */
+  readonly flames: readonly Box[]
+}
+
 /**
  * How each pin should stand so that none hides another number, a thing that waits or anything else one may tap (critic:
- * the 6 hid the rock of the 4, whose beak then seemed to mean the 6). A pin moves only when that shows clearly more.
+ * the 6 hid the rock of the 4, whose beak then seemed to mean the 6), nor means a flame. A pin moves only when that
+ * shows clearly more.
  */
 export function choosePoses(
   pins: readonly StandingPin[],
-  others: readonly Box[],
+  { things, flames }: PinSurroundings,
   isAway: boolean,
   scale: number,
 ): PinPose[] {
   const weight = CHORE_PIN_SIGHT
   const poses = pins.map(({ pose }) => pose)
   const discOf = (pin: StandingPin, pose: PinPose) => discBox(pinShape(pose, isAway), pin.tip, scale)
+  /** As much ground past the tip as the disc covers before it: where the beak leads the eye. */
+  const leadsTo = (pin: StandingPin, pose: PinPose) => {
+    const { radius, middle } = pinShape(pose, isAway)
+    return discBox({ radius, middle: { x: -middle.x, y: -middle.y } }, pin.tip, scale)
+  }
   pins.forEach((pin, own) => {
     const costOf = (pose: PinPose): number => {
       const disc = discOf(pin, pose)
@@ -79,7 +93,10 @@ export function choosePoses(
         cost +=
           weight.thing * hiddenShare(disc, other.thing) + weight.number * hiddenShare(disc, discOf(other, poses[i]!))
       })
-      for (const box of others) cost += weight.thing * hiddenShare(disc, box)
+      for (const box of things) cost += weight.thing * hiddenShare(disc, box)
+      for (const flame of flames) {
+        cost += weight.thing * (hiddenShare(disc, flame) + hiddenShare(leadsTo(pin, pose), flame))
+      }
       return cost
     }
     const costs = POSES.map(costOf)

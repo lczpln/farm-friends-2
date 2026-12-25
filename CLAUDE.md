@@ -358,11 +358,13 @@ it was drawn by the same artist as that house.
   the ground: who clears (`ChoreClearing`: `FarmClearing`, `MineMining`, `ForestWork`), the marked plots (`WorkQueue`) and the
   well move only when it says so, so a new kind of work is a chore too, never a second thing driving him (two at once landed
   blows from 3 tiles away). Done as told, at most `MAX_WAITING_CHORES` (shared) besides the one he is at work on; plots painted
-  in a row are one, nearest first inside it. Everything joins it by the action in its bubbles, the same with him busy or idle:
-  never a tap that acts by itself for some things and not for others (Lucas). What waits, or its number (`chores/ChorePin`, its
-  digit in the very middle), opens bubbles with walk and an X (`chores/ChoreTaps`). A number hides nothing one may tap: it leans
-  aside (`pinPose`), is smaller with the camera away and folds a step before he gets there; "-2" and "+XP" show over it
-  (`clearOfTargets`). What the rules or his energy refuse is refused as it is chosen (`chores/refuseThing`); what cannot be done
+  in a row are one, nearest first inside it, but each tree seed is one of its own (`LONE_PLACE_ACTIONS`): its places stand apart,
+  so one number for two of them misleads (critic). Everything joins it by the action in its bubbles, the same with him busy or
+  idle: never a tap that acts by itself for some things and not for others (Lucas). What waits, or its number (`chores/ChorePin`,
+  its digit in the very middle), opens bubbles with walk and an X (`chores/ChoreTaps`). A number hides nothing one may tap, nor
+  points at a torch before its rock: it leans aside (`pinPose`), is smaller with the camera away and folds a step before he gets
+  there; "-2" and "+XP" show over it (`clearOfTargets`), and not at all while a sheet covers the world (`FarmFeel.isCovered`: the
+  bar and the ring tell). What the rules or his energy refuse is refused as it is chosen (`chores/refuseThing`); what cannot be done
   when its turn comes is passed over, the reason said once, and what somebody else cleared leaves the queue at once. Only the
   mine's passage rock, whose blows add up with everyone's, is taken with less energy than it needs (`ClearingQuote.isShared`).
   Walking, doors, the stair, the cart's ride, shops, the chest, the mailbox, fishing and a chase empty it

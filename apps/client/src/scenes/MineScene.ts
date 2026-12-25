@@ -30,6 +30,7 @@ import Phaser from 'phaser'
 import { GameAudio } from '../audio/GameAudio'
 import { MINE_UI_SOUNDS } from '../audio/sceneSounds'
 import { SceneChores } from '../chores/SceneChores'
+import { torchFlames } from '../chores/torchFlames'
 import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, mineMapKey } from '../constants/assets'
 import { SOUND } from '../constants/audio'
 import { FARM_REFRESH_MS } from '../constants/farm'
@@ -404,6 +405,7 @@ export class MineScene extends Phaser.Scene {
       audio: this.audio,
       feedback,
       others: this.remote,
+      flames: torchFlames(pieceImages),
     })
     this.farmerPin = new FarmerPin(
       this,

@@ -90,6 +90,12 @@ export class FarmFeel {
     this.parts.toolNote.show(event.text, event.iconId, this.above(event), event.holdMs)
   }
 
+  /** A sheet covers the world: his work goes on behind it, and nothing of it is written over the paper (critic). */
+  private get isCovered(): boolean {
+    const { bag, hud } = this.parts
+    return bag.isOpen || hud.isMenuOpen
+  }
+
   private above(event: { screenX: number; screenY: number }): ScreenPoint {
     const { screen, farmer } = this.parts
     return this.offTargets(clearOfFarmer(aboveTouch({ x: event.screenX, y: event.screenY }, screen()), farmer()))
@@ -160,11 +166,9 @@ export class FarmFeel {
     }
     if (event.xp <= 0) return
     const xpAt = this.offTargets({ x: at.x, y: at.y - (event.stars > 0 ? XP_LABEL.above : 0) })
-    if (event.restedXp > 0) {
-      this.flyBonusXp(event, xpAt)
-      return
-    }
-    this.flyXp(event.xp, xpAt, { holdMs: XP_LABEL.holdMs + Math.max(0, event.stars - 1) * STAR_REVEAL.everyMs })
+    if (this.isCovered) this.xpLanded()
+    else if (event.restedXp > 0) this.flyBonusXp(event, xpAt)
+    else this.flyXp(event.xp, xpAt, { holdMs: XP_LABEL.holdMs + Math.max(0, event.stars - 1) * STAR_REVEAL.everyMs })
   }
 
   /** The plant's own XP, and what the bonus adds brought to it: "x2", or "+37" when the last of it covers only a part. */
@@ -188,6 +192,10 @@ export class FarmFeel {
   private earned(event: FeedbackEvents['earned']): void {
     const xp = Math.floor(event.xp)
     if (xp <= 0) return
+    if (this.isCovered) {
+      this.xpLanded()
+      return
+    }
     const at = this.above(event)
     this.flyXp(xp, this.offTargets({ x: at.x, y: at.y - XP_LABEL.above }), { holdMs: XP_LABEL.holdMs })
   }
@@ -200,15 +208,16 @@ export class FarmFeel {
       at,
       () => hud.levelCentre(),
       { ...look, flyMs: XP_LABEL.flyMs },
-      {
-        tag: () => audio.play(SOUND.confirm, XP_LABEL.bonus.semitones),
-        land: () => {
-          hud.pulseLevel()
-          audio.play(SOUND.xpIn)
-          this.parts.levelUp.xpLanded()
-        },
-      },
+      { tag: () => audio.play(SOUND.confirm, XP_LABEL.bonus.semitones), land: () => this.xpLanded() },
     )
+  }
+
+  /** XP is in the ring: it fills, and a new Nível may start its show. */
+  private xpLanded(): void {
+    const { hud, audio, levelUp } = this.parts
+    hud.pulseLevel()
+    audio.play(SOUND.xpIn)
+    levelUp.xpLanded()
   }
 
   /** A new Nível: its show starts when the harvest's "+XP" lands in the ring (LevelUpCelebration). */
@@ -218,7 +227,7 @@ export class FarmFeel {
 
   private worked(event: FeedbackEvents['worked']): void {
     if (event.energy <= 0) return
-    this.parts.labels.rise(`-${event.energy}`, this.above(event), ENERGY_ICON)
+    if (!this.isCovered) this.parts.labels.rise(`-${event.energy}`, this.above(event), ENERGY_ICON)
     this.parts.hud.pulseEnergy()
   }
 

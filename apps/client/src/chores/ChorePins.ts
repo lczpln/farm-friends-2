@@ -29,6 +29,8 @@ export interface ChorePinsParts {
   imageOf: (pieceId: number) => Phaser.GameObjects.Image | undefined
   /** The pictures of everything one may tap. */
   tappable: () => readonly Phaser.GameObjects.Image[]
+  /** The torches' flames (`torchFlames`). */
+  flames: readonly Box[]
   /** A finger is marking plots now. */
   isPainting: () => boolean
 }
@@ -131,7 +133,7 @@ export class ChorePins implements ChoreNumbers, NameNeighbour {
   }
 
   private setPoses(): void {
-    const { scene, imageOf, tappable } = this.parts
+    const { scene, imageOf, tappable, flames } = this.parts
     const { zoom } = scene.cameras.main
     this.posedAtZoom = zoom
     const isAway = zoom < CHORE_PIN.awayBelowZoom
@@ -144,7 +146,7 @@ export class ChorePins implements ChoreNumbers, NameNeighbour {
       return [{ pin, pose: pin.pose, tip, thing: image ? pictureBox(image) : cellBox(tip) }]
     })
     const others = tappable().filter((image) => image.visible && !numbered.has(image))
-    const poses = choosePoses(standing, others.map(pictureBox), isAway, 1 / zoom)
+    const poses = choosePoses(standing, { things: others.map(pictureBox), flames }, isAway, 1 / zoom)
     standing.forEach(({ pin }, i) => pin.stand(poses[i]!, isAway))
   }
 

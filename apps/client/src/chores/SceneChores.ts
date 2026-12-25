@@ -37,6 +37,8 @@ export interface SceneChoresParts {
   others: RemoteFarmers | undefined
   /** He gets up from where he sits before he goes anywhere. */
   getUp?: () => void
+  /** The flames of the map's torches (`torchFlames`): no number hides one, or seems to mean it. */
+  flames?: readonly Box[]
 }
 
 /**
@@ -58,6 +60,7 @@ export class SceneChores {
       audio,
       imageOf: (pieceId) => interactions.imageOf(pieceId),
       tappable: () => interactions.images,
+      flames: parts.flames ?? [],
       isPainting: () => ground?.isPainting() ?? false,
     })
     parts.others?.keepNamesOff(this.pins)

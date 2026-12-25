@@ -128,6 +128,7 @@ class FakeFarm implements ChoreClearing, ChorePlots {
 }
 
 const till = (u: number): WorkJob => ({ u, v: 0, action: ACTION.till })
+const plantTree = (u: number): WorkJob => ({ u, v: 0, action: ACTION.plantTree })
 const drawWater = (farm: FakeFarm) => () => farm.log.push('draw water')
 
 describe('FarmerChores', () => {
@@ -217,6 +218,23 @@ describe('FarmerChores', () => {
     farm.felled()
     farm.frame()
     expect(farm.turn).toBe(last!.id)
+  })
+
+  it('gives each tree seed its own number and turn, in the order they were told, however near the next one is', () => {
+    chores.addPlot(till(0))
+    chores.addPlot(plantTree(9))
+    chores.addPlot(plantTree(2))
+    chores.addPlot(till(1))
+    chores.addPlot(till(2))
+    expect(chores.all.map(({ work }) => work.kind === 'plots' && work.cell.u)).toEqual([0, 9, 2, 1])
+    expect(farm.numbers).toHaveLength(4)
+    const [, far, near] = chores.all
+    farm.worked()
+    farm.frame()
+    expect(farm.turn).toBe(far!.id)
+    farm.worked()
+    farm.frame()
+    expect(farm.turn).toBe(near!.id)
   })
 
   it('leaves the queue alone when a plot is already marked', () => {
@@ -383,7 +401,7 @@ describe('FarmerChores', () => {
 
   it('says no with the numbers, and with what was tapped, when one more does not fit', () => {
     for (let i = 0; i < MAX_WAITING_CHORES; i++) wild(i)
-    expect(chores.takesPlots).toBe(false)
+    expect(chores.takesPlot(ACTION.till)).toBe(false)
     expect(wild(50)).toBe(false)
     expect(chores.addUse(WELL, { position: vec2(3, 3) }, drawWater(farm))).toBe(false)
     expect(chores.addPlot(till(0))).toBe(false)
@@ -395,8 +413,10 @@ describe('FarmerChores', () => {
   it('still takes plots with the ones he was told last when nothing else fits', () => {
     for (let i = 1; i < MAX_WAITING_CHORES; i++) wild(i)
     expect(chores.addPlot(till(0))).toBe(true)
-    expect(chores.takesPlots).toBe(true)
+    expect(chores.takesPlot(ACTION.till)).toBe(true)
     expect(chores.addPlot(till(1))).toBe(true)
+    // A tree's place joins no other: it is one more thing.
+    expect(chores.addPlot(plantTree(5))).toBe(false)
     expect(chores.all).toHaveLength(MAX_WAITING_CHORES)
   })
 

@@ -1,6 +1,6 @@
 import { FARM_REFUSAL, type FarmRefusal, type MineRefusal, type UsePlace } from '@ff2/shared'
-import { CHORE_PIN_FEEL } from '../constants/chores'
-import { WORK_STAND_TILES } from '../constants/interaction'
+import { CHORE_PIN_FEEL, LONE_PLACE_ACTIONS } from '../constants/chores'
+import { WORK_STAND_TILES, type ActionId } from '../constants/interaction'
 import type { WildAction } from '../constants/wilds'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { WorkJob } from '../work/WorkQueue'
@@ -108,8 +108,8 @@ export class FarmerChores {
   }
 
   /** Whether one more plot fits: with the plots he was told last, or as a chore of its own. */
-  get takesPlots(): boolean {
-    return this.list.last?.work.kind === 'plots' || !this.list.isFull
+  takesPlot(action: ActionId): boolean {
+    return this.plotsToJoin(action) !== undefined || !this.list.isFull
   }
 
   /** What he was told to do, in order (the first is the one he is on). */
@@ -142,12 +142,17 @@ export class FarmerChores {
     return this.add({ kind: 'wild', pieceId, action, stage })
   }
 
-  /** A plot marked for work: one more of the plots he was told last, or a chore of its own when something came after. */
+  /**
+   * A plot marked for work: one more of the plots he was told last, or a chore of its own when something came after. A
+   * tree's place always is one: far from the last, it would wait there with no number (critic).
+   */
   addPlot(job: WorkJob): boolean {
     const { plots } = this.parts
     if (!plots.takes(job)) return false
-    const last = this.list.last
-    const chore = last?.work.kind === 'plots' ? last : this.list.add({ kind: 'plots', cell: { u: job.u, v: job.v } })
+    const { u, v, action } = job
+    const chore =
+      this.plotsToJoin(action) ??
+      this.list.add({ kind: 'plots', cell: { u, v }, isLone: LONE_PLACE_ACTIONS.has(action) })
     if (!chore) return false
     plots.add({ ...job, chore: chore.id })
     this.goOn()
@@ -215,6 +220,13 @@ export class FarmerChores {
     this.list.add(work)
     this.goOn()
     return true
+  }
+
+  /** The plots he was told last, when one more for this work belongs with them. */
+  private plotsToJoin(action: ActionId): Chore | undefined {
+    const { last } = this.list
+    if (last?.work.kind !== 'plots' || last.work.isLone || LONE_PLACE_ACTIONS.has(action)) return undefined
+    return last
   }
 
   private hasRoom(pieceId: number): boolean {

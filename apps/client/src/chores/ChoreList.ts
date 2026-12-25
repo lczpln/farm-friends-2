@@ -14,6 +14,8 @@ export interface WildChore {
 export interface PlotsChore {
   kind: 'plots'
   cell: Cell
+  /** One place by itself, a tree's: no other plot joins it. */
+  isLone: boolean
 }
 
 /** A piece to go to and use once (the well). */

@@ -81,6 +81,8 @@ export class ForestPlanting implements WorkedGround {
   /** Seeds sent to the server and not answered yet: the Bolsa still counts them. */
   private readonly unanswered = new Set<number>()
   private seedsShown = 0
+  /** The numbers say once per drag that nothing more fits in the queue. */
+  private dragFullShown = false
   private readonly scratch = vec2()
 
   constructor(private readonly parts: ForestPlantingParts) {
@@ -99,7 +101,10 @@ export class ForestPlanting implements WorkedGround {
       if (this.unanswered.delete(seq) && refusal) parts.refused(refusal)
     })
     const onMove = (pointer: Phaser.Input.Pointer) => this.onPointerMove(pointer)
-    const onUp = () => this.painter.release()
+    const onUp = () => {
+      this.painter.release()
+      this.dragFullShown = false
+    }
     scene.input.on(Phaser.Input.Events.POINTER_MOVE, onMove)
     scene.input.on(Phaser.Input.Events.POINTER_UP, onUp)
   }
@@ -246,9 +251,10 @@ export class ForestPlanting implements WorkedGround {
       this.parts.feedback.emit('noEnergy', {})
       return false
     }
-    if (!chores.takesPlots) {
+    if (!chores.takesPlot(ACTION.plantTree)) {
       plots.refuse(cell)
-      if (!fromDrag) chores.sayFull()
+      if (!this.dragFullShown) chores.sayFull()
+      this.dragFullShown = fromDrag
       return false
     }
     this.refusal.clear()

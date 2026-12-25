@@ -1,5 +1,8 @@
 import { atDensity } from '@ff2/shared'
-import { BAG_FULL_SHAKE, BUBBLE_PAPER_COLOURS } from './interaction'
+import { ACTION, BAG_FULL_SHAKE, BUBBLE_PAPER_COLOURS, type ActionId } from './interaction'
+
+/** Ground work whose places stand apart (a tree needs room round it): each is a chore by itself, with its own number. */
+export const LONE_PLACE_ACTIONS: ReadonlySet<ActionId> = new Set([ACTION.plantTree])
 
 /**
  * The pin over each thing the farmer was told to do (Lucas 2026-12-25): a paper disc with its
@@ -24,9 +27,13 @@ export const CHORE_PIN = {
 
 /**
  * What a pin's disc should not hide, by the share of it that it would: another number, or a thing one may tap (in the
- * queue or not). Leaning costs a little, and so does moving: a pin stands straight up unless it hides something.
+ * queue or not). A flame counts as a thing, and its beak should not lead to one either. Leaning costs a little, and so
+ * does moving: a pin stands straight up unless it hides something.
  */
 export const CHORE_PIN_SIGHT = { number: 2, thing: 1, leaning: 0.15, moving: 0.1 } as const
+
+/** A torch's flame round its light (`PIECE_LIGHTS`), art px. */
+export const TORCH_FLAME = { halfWidth: atDensity(3.5), halfHeight: atDensity(5.5) } as const
 
 export interface ChorePinLook {
   key: string
