@@ -10,9 +10,9 @@ export interface ForestBar {
   dry: boolean
 }
 
-/** The pool of #319 as the bar shows it: capped at the full forest, and full when nobody touched the forest yet. */
-export function forestBarOf(pool: number, untouched: boolean): ForestBar {
+/** The trees standing on the Morro as the bar shows them, capped at the full forest. */
+export function forestBarOf(standing: number): ForestBar {
   const segments = Math.ceil(FOREST_FULL_POOL / FOREST_RANKING_LOOK.treesPerSegment)
-  const shown = untouched ? FOREST_FULL_POOL : Math.max(0, Math.min(FOREST_FULL_POOL, pool))
+  const shown = Math.max(0, Math.min(FOREST_FULL_POOL, standing))
   return { segments, filled: (shown / FOREST_FULL_POOL) * segments, dry: shown < FOREST_FULL_POOL / 2 }
 }

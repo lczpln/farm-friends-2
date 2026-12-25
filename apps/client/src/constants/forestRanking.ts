@@ -14,9 +14,9 @@ export const FOREST_RANKING_TABS: readonly { tally: ForestTally; iconId: string;
 export const FOREST_RANKING_PICTURES = { frame: bagFrameScene(6), paper: bagPaperScene(6), shop: true } as const
 
 export const FOREST_RANKING_TEXT = {
-  /** Two lines: the paper is narrower than the whole sentence. The farms can push the pool past a full forest. */
-  standing: (pool: number) =>
-    `${FOREST_NAME}:\n${Math.min(Math.max(pool, 0), FOREST_FULL_POOL)} de ${FOREST_FULL_POOL} árvores`,
+  /** Two lines: the paper is narrower than the whole sentence. */
+  standing: (trees: number) =>
+    `${FOREST_NAME}:\n${Math.min(Math.max(trees, 0), FOREST_FULL_POOL)} de ${FOREST_FULL_POOL} árvores`,
   /** No tree touched yet at all, then only this tab's kind missing. */
   empty: 'Ninguém mexeu\nna mata ainda.',
   emptyTab: { planted: 'Ninguém plantou\numa árvore ainda.', felled: 'Ninguém cortou\numa árvore ainda.' },

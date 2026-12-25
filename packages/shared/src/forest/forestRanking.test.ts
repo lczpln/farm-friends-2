@@ -22,7 +22,7 @@ describe('forest ranking', () => {
     expect(reply.planted.rows.map((r) => r.name)).toEqual(['nome-a'])
     expect(reply.felled.rows.map((r) => r.name)).toEqual(['nome-b'])
     expect(reply.planted.pinned).toBeNull()
-    expect(reply.pool).toBe(150)
+    expect(reply.standing).toBe(150)
   })
 
   it('orders by count, ties to whoever reached it first', () => {

@@ -2008,7 +2008,7 @@ describe('farm room', () => {
   )
 
   it(
-    'counts a tree the owner fells on the forest sign (#321)',
+    'leaves a tree felled on the farm off the forest sign: it ranks the Morro alone (#321)',
     async () => {
       const owner = await newFarmer('Lenhador', 'Sítio do Lenhador')
       const doc = store.getPlayer(owner.id)!
@@ -2025,7 +2025,7 @@ describe('farm room', () => {
         room.send(FARM_MSG.command, { seq, command: { type: 'cut', pieceId: tree.id } })
         expect((await applied.next()).seq).toBe(seq)
       }
-      expect(forestRankingOf(store).players[owner.id]).toMatchObject({ name: 'Lenhador', felled: 1, planted: 0 })
+      expect(forestRankingOf(store).players[owner.id]).toBeUndefined()
       await room.leave()
     },
     TIMEOUT_MS,
@@ -2057,8 +2057,6 @@ describe('farm room', () => {
       expect(predicted.confirm(answer).outcome.cut).toMatchObject({ felled: true, standing: null })
       expect(predicted.state.doc).toEqual(store.getPlayer(owner.id))
       expect(totalOf(doc.inventory, 'capim')).toBe(1)
-      // Weeds are no tree: the forest sign (#321) does not count them.
-      expect(forestRankingOf(store).players[owner.id]).toBeUndefined()
       await until(() => stateOf(watcher).wilds?.get(String(weeds.id))?.stage === '')
 
       // Another wild piece far away: refused where the farmer stands.
