@@ -337,6 +337,41 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem__shorts",
+    "textureURL": "personagens/homem/shorts.png",
+    "atlasURL": "personagens/homem/shorts.json",
+    "painted": {
+     "character": "homem",
+     "item": "shorts",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "vermelho",
+      "laranja",
+      "amarelo",
+      "creme",
+      "branca",
+      "rosa",
+      "lilas",
+      "roxo",
+      "azul",
+      "jeans",
+      "verde",
+      "verde-escuro",
+      "couro",
+      "marrom",
+      "preto"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem__camisa",
     "textureURL": "personagens/homem/camisa.png",
     "atlasURL": "personagens/homem/camisa.json",
@@ -1729,6 +1764,76 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher__saia-longa",
+    "textureURL": "personagens/mulher/saia-longa.png",
+    "atlasURL": "personagens/mulher/saia-longa.json",
+    "painted": {
+     "character": "mulher",
+     "item": "saia-longa",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "vermelho",
+      "laranja",
+      "amarelo",
+      "creme",
+      "branca",
+      "rosa",
+      "lilas",
+      "roxo",
+      "azul",
+      "jeans",
+      "verde",
+      "caqui",
+      "couro",
+      "marrom",
+      "preto"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__shorts",
+    "textureURL": "personagens/mulher/shorts.png",
+    "atlasURL": "personagens/mulher/shorts.json",
+    "painted": {
+     "character": "mulher",
+     "item": "shorts",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "vermelho",
+      "laranja",
+      "amarelo",
+      "creme",
+      "branca",
+      "rosa",
+      "lilas",
+      "roxo",
+      "azul",
+      "jeans",
+      "verde",
+      "verde-escuro",
+      "couro",
+      "marrom",
+      "preto"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher__blusa-alca",
     "textureURL": "personagens/mulher/blusa-alca.png",
     "atlasURL": "personagens/mulher/blusa-alca.json",
@@ -1759,6 +1864,41 @@
       "caqui",
       "couro",
       "marrom"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__blusa-bufante",
+    "textureURL": "personagens/mulher/blusa-bufante.png",
+    "atlasURL": "personagens/mulher/blusa-bufante.json",
+    "painted": {
+     "character": "mulher",
+     "item": "blusa-bufante",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "vermelho",
+      "laranja",
+      "amarelo",
+      "creme",
+      "branca",
+      "rosa",
+      "lilas",
+      "roxo",
+      "jeans",
+      "verde",
+      "verde-escuro",
+      "caqui",
+      "couro",
+      "marrom",
+      "preto"
      ]
     }
    },
@@ -1939,6 +2079,41 @@
      ],
      "variants": [
       null
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__vestido",
+    "textureURL": "personagens/mulher/vestido.png",
+    "atlasURL": "personagens/mulher/vestido.json",
+    "painted": {
+     "character": "mulher",
+     "item": "vestido",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null,
+      "laranja",
+      "amarelo",
+      "creme",
+      "branca",
+      "rosa",
+      "lilas",
+      "roxo",
+      "azul",
+      "jeans",
+      "verde",
+      "verde-escuro",
+      "caqui",
+      "couro",
+      "marrom",
+      "preto"
      ]
     }
    },

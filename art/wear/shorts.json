@@ -1,0 +1,293 @@
+{
+ "id": "shorts",
+ "label": "Shorts",
+ "slot": "bottom",
+ "layer": 2,
+ "slots": [
+  "calca",
+  "calca-vinco",
+  "calca-cos",
+  "calca-bolso*",
+  "calca-costas-bolso*",
+  "shorts-*"
+ ],
+ "colors": {
+  "calca": {
+   "material": "pano",
+   "values": {
+    "color": "@capacho",
+    "brightness": -0.16
+   }
+  },
+  "shorts-perna-l": {
+   "material": "pano",
+   "values": {
+    "color": "@capacho",
+    "brightness": -0.16
+   }
+  },
+  "shorts-perna-r": {
+   "material": "pano",
+   "values": {
+    "color": "@capacho",
+    "brightness": -0.16
+   }
+  },
+  "calca-vinco": {
+   "material": "plain",
+   "values": {
+    "color": "@capacho",
+    "brightness": -0.51
+   }
+  }
+ },
+ "variants": {
+  "vermelho": {
+   "colors": {
+    "calca": "@fruta",
+    "shorts-perna-l": "@fruta",
+    "shorts-perna-r": "@fruta",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@fruta",
+      "brightness": -0.35
+     }
+    }
+   }
+  },
+  "laranja": {
+   "colors": {
+    "calca": "@laranja",
+    "shorts-perna-l": "@laranja",
+    "shorts-perna-r": "@laranja",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@laranja",
+      "brightness": -0.35
+     }
+    }
+   }
+  },
+  "amarelo": {
+   "colors": {
+    "calca": "@milho",
+    "shorts-perna-l": "@milho",
+    "shorts-perna-r": "@milho",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@milho",
+      "brightness": -0.35
+     }
+    }
+   }
+  },
+  "creme": {
+   "colors": {
+    "calca": "@algodao",
+    "shorts-perna-l": "@algodao",
+    "shorts-perna-r": "@algodao",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": -0.35
+     }
+    }
+   }
+  },
+  "branca": {
+   "colors": {
+    "calca": {
+     "material": "pano",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.1
+     }
+    },
+    "shorts-perna-l": {
+     "material": "pano",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.1
+     }
+    },
+    "shorts-perna-r": {
+     "material": "pano",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.1
+     }
+    },
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": -0.25
+     }
+    }
+   }
+  },
+  "rosa": {
+   "colors": {
+    "calca": {
+     "material": "pano",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.24
+     }
+    },
+    "shorts-perna-l": {
+     "material": "pano",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.24
+     }
+    },
+    "shorts-perna-r": {
+     "material": "pano",
+     "values": {
+      "color": "@rabanete",
+      "brightness": 0.24
+     }
+    },
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@rabanete",
+      "brightness": -0.11
+     }
+    }
+   }
+  },
+  "lilas": {
+   "colors": {
+    "calca": "@flor",
+    "shorts-perna-l": "@flor",
+    "shorts-perna-r": "@flor",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@flor",
+      "brightness": -0.35
+     }
+    }
+   }
+  },
+  "roxo": {
+   "colors": {
+    "calca": "@uva",
+    "shorts-perna-l": "@uva",
+    "shorts-perna-r": "@uva",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@uva",
+      "brightness": -0.35
+     }
+    }
+   }
+  },
+  "azul": {
+   "colors": {
+    "calca": "@ardosia",
+    "shorts-perna-l": "@ardosia",
+    "shorts-perna-r": "@ardosia",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@ardosia",
+      "brightness": -0.35
+     }
+    }
+   }
+  },
+  "jeans": {
+   "colors": {
+    "calca": "@agua",
+    "shorts-perna-l": "@agua",
+    "shorts-perna-r": "@agua",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@agua",
+      "brightness": -0.35
+     }
+    }
+   }
+  },
+  "verde": {
+   "colors": {
+    "calca": "@hera",
+    "shorts-perna-l": "@hera",
+    "shorts-perna-r": "@hera",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@hera",
+      "brightness": -0.35
+     }
+    }
+   }
+  },
+  "verde-escuro": {
+   "colors": {
+    "calca": "@pinho",
+    "shorts-perna-l": "@pinho",
+    "shorts-perna-r": "@pinho",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@pinho",
+      "brightness": -0.35
+     }
+    }
+   }
+  },
+  "couro": {
+   "colors": {
+    "calca": "@madeira",
+    "shorts-perna-l": "@madeira",
+    "shorts-perna-r": "@madeira",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@madeira",
+      "brightness": -0.35
+     }
+    }
+   }
+  },
+  "marrom": {
+   "colors": {
+    "calca": "@madeira-escura",
+    "shorts-perna-l": "@madeira-escura",
+    "shorts-perna-r": "@madeira-escura",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@madeira-escura",
+      "brightness": -0.35
+     }
+    }
+   }
+  },
+  "preto": {
+   "colors": {
+    "calca": "@rocha-funda",
+    "shorts-perna-l": "@rocha-funda",
+    "shorts-perna-r": "@rocha-funda",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@rocha-funda",
+      "brightness": -0.35
+     }
+    }
+   }
+  }
+ },
+ "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer."
+}

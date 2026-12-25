@@ -721,6 +721,64 @@
    ]
   },
   {
+   "item": "saia-longa",
+   "slot": "bottom",
+   "layer": 2,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "vermelho",
+      "laranja",
+      "amarelo",
+      "creme",
+      "branca",
+      "rosa",
+      "lilas",
+      "roxo",
+      "azul",
+      "jeans",
+      "verde",
+      "caqui",
+      "couro",
+      "marrom",
+      "preto"
+     ],
+     "atlas": "personagens/mulher/saia-longa.png",
+     "sheet": "personagens/mulher/saia-longa.json"
+    }
+   ]
+  },
+  {
+   "item": "shorts",
+   "slot": "bottom",
+   "layer": 2,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "vermelho",
+      "laranja",
+      "amarelo",
+      "creme",
+      "branca",
+      "rosa",
+      "lilas",
+      "roxo",
+      "azul",
+      "jeans",
+      "verde",
+      "verde-escuro",
+      "couro",
+      "marrom",
+      "preto"
+     ],
+     "atlas": "personagens/mulher/shorts.png",
+     "sheet": "personagens/mulher/shorts.json"
+    }
+   ]
+  },
+  {
    "item": "blusa-alca",
    "slot": "top",
    "layer": 3,
@@ -746,6 +804,35 @@
      ],
      "atlas": "personagens/mulher/blusa-alca.png",
      "sheet": "personagens/mulher/blusa-alca.json"
+    }
+   ]
+  },
+  {
+   "item": "blusa-bufante",
+   "slot": "top",
+   "layer": 3,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "vermelho",
+      "laranja",
+      "amarelo",
+      "creme",
+      "branca",
+      "rosa",
+      "lilas",
+      "roxo",
+      "jeans",
+      "verde",
+      "verde-escuro",
+      "caqui",
+      "couro",
+      "marrom",
+      "preto"
+     ],
+     "atlas": "personagens/mulher/blusa-bufante.png",
+     "sheet": "personagens/mulher/blusa-bufante.json"
     }
    ]
   },
@@ -883,6 +970,35 @@
      ],
      "atlas": "personagens/mulher/colete-pesca.png",
      "sheet": "personagens/mulher/colete-pesca.json"
+    }
+   ]
+  },
+  {
+   "item": "vestido",
+   "slot": "top",
+   "layer": 3,
+   "sheets": [
+    {
+     "variants": [
+      null,
+      "laranja",
+      "amarelo",
+      "creme",
+      "branca",
+      "rosa",
+      "lilas",
+      "roxo",
+      "azul",
+      "jeans",
+      "verde",
+      "verde-escuro",
+      "caqui",
+      "couro",
+      "marrom",
+      "preto"
+     ],
+     "atlas": "personagens/mulher/vestido.png",
+     "sheet": "personagens/mulher/vestido.json"
     }
    ]
   },
