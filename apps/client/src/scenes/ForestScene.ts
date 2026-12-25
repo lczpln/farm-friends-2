@@ -98,6 +98,7 @@ import { pieceCoversPoint } from '../world/pieceOpacity'
 import { SkyWatch } from '../world/SkyWatch'
 import { doorOfTarget, fadeToMap, sceneOfMap } from '../world/travel'
 import { litGroundOfMap, worldBoundsOf } from '../world/worldBounds'
+import { WATER_KINDS } from '../constants/water'
 import { PaintedWater } from '../world/water/PaintedWater'
 import { Weather } from '../world/Weather'
 import { WorldLighting } from '../world/WorldLighting'
@@ -246,7 +247,7 @@ export class ForestScene extends Phaser.Scene {
       lighting: this.lighting,
       ground: groundLayer,
     })
-    this.water = PaintedWater.over(this, groundLayer, this.lighting)
+    this.water = PaintedWater.over(this, groundLayer, this.lighting, undefined, WATER_KINDS.foul)
     this.player = new Player(
       this,
       vec2(arrival.x, arrival.y),

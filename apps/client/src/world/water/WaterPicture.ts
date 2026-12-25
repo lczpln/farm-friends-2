@@ -3,9 +3,9 @@ import { LIGHT_SHAKE_PAD } from '../../constants/lighting'
 import {
   FLOAT_CALM_PX,
   WATER_LAMP,
+  WATER_LITTER,
   WATER_PICTURE,
   WATER_RINGS,
-  WATER_SHALLOW,
   type WaterKind,
 } from '../../constants/water'
 import { holds, viewOf } from '../viewWindow'
@@ -13,11 +13,12 @@ import { MirroredPeople } from './MirroredPeople'
 import type { Area } from './mirrorPieces'
 import { pictureWindow, sharedArea, waterInView } from './pictureWindow'
 import type { MirroredLamp } from './WaterLamps'
+import type { AfloatLitter } from './WaterLitter'
 import { waterLookAt, type WaterSky } from './waterLook'
 import type { WaterMap } from './waterMap'
 import { NOISE_SIDE, waterNoise } from './waterNoise'
 import type { WaterFloat, WaterRing } from './waterRings'
-import { WATER_FRAGMENT, WATER_TEXTURE_UNITS } from './waterShader'
+import { waterFragment, WATER_TEXTURE_UNITS } from './waterShader'
 import { WaterStrips } from './waterStrips'
 
 const START_PX = 64
@@ -31,6 +32,7 @@ export interface WaterScene {
   lamps: readonly MirroredLamp[]
   rings: readonly WaterRing[]
   float?: WaterFloat
+  litter?: readonly AfloatLitter[]
 }
 
 type UniformValue = number | readonly number[]
@@ -90,8 +92,9 @@ export class WaterPicture {
     this.shader = new Phaser.GameObjects.Shader(
       scene,
       {
-        name: 'agua',
-        fragmentSource: WATER_FRAGMENT,
+        // Phaser keeps programs by name.
+        name: kind.foul ? 'agua-poluida' : 'agua',
+        fragmentSource: waterFragment(kind),
         setupUniforms: (set: SetUniform) => this.tellShader(set),
       } as unknown as ShaderConfig,
       0,
@@ -186,9 +189,13 @@ export class WaterPicture {
     this.untold = {}
   }
 
-  private uniformsOf(window: Area, { sky, lamps, rings, float }: WaterScene): Record<string, UniformValue> {
+  private uniformsOf(
+    window: Area,
+    { sky, lamps, rings, float, litter = [] }: WaterScene,
+  ): Record<string, UniformValue> {
     const look = waterLookAt(sky, this.kind)
     const near = lamps.filter((lamp) => isNear(lamp, window))
+    const litterNear = litter.filter((piece) => isNear(piece, window))
     return {
       ...WATER_TEXTURE_UNITS,
       uWater: boxOf(this.water),
@@ -202,11 +209,14 @@ export class WaterPicture {
       uFoam: this.kind.foam ? 1 : 0,
       uRingTones: look.ringTones,
       'uTone[0]': look.tones.flatMap(rgbOf),
-      uShallow: rgbOf(WATER_SHALLOW),
+      uShallow: rgbOf(this.kind.shallow),
       uSpark: rgbOf(look.spark),
       'uLamp[0]': filled(near, WATER_LAMP.most, 3, ({ x, y }) => [x, y, 1]),
       'uLampLight[0]': filled(near, WATER_LAMP.most, 3, ({ colour }) => rgbOf(colour)),
       'uRing[0]': filled(rings, WATER_RINGS.most, 4, ({ x, y, radius, strength }) => [x, y, radius, strength]),
+      ...(this.kind.foul && {
+        'uLitter[0]': filled(litterNear, WATER_LITTER.most, 3, ({ x, y, reach }) => [x, y, reach]),
+      }),
       uCalm: float ? [float.x, float.y, FLOAT_CALM_PX] : [...NOWHERE, 0],
     }
   }
@@ -215,9 +225,9 @@ export class WaterPicture {
 const boxOf = ({ x, y, width, height }: Area): number[] => [x, y, width, height]
 const rgbOf = (colour: number): number[] => [16, 8, 0].map((shift) => ((colour >> shift) & 0xff) / 0xff)
 
-/** A lamp's column reaches this far round its flame. */
+/** A lamp's column reaches this far round its flame; litter parts the water less far. */
 const LAMP_REACH_PX = 96
-const isNear = ({ x, y }: MirroredLamp, { x: left, y: top, width, height }: Area): boolean =>
+const isNear = ({ x, y }: { x: number; y: number }, { x: left, y: top, width, height }: Area): boolean =>
   x > left - LAMP_REACH_PX && x < left + width + LAMP_REACH_PX && y > top - LAMP_REACH_PX && y < top + height
 
 /** The numbers of a uniform array of `length` items, zeroed past the last one. */

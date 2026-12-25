@@ -32,19 +32,120 @@ export const WATER_TONES = {
   cloudShare: 0.35,
 } as const
 
+/** The bed showing through by the bank. */
+export const WATER_SHALLOW = 0x4c7f7a
+
+const CLEAN_WATER = { tones: WATER_TONES, shallow: WATER_SHALLOW, glitterShare: 1, foul: false, litter: [] } as const
+
+/**
+ * The polluted stream of the Morro (Lucas 2026-12-25): foul enough to say by itself why nobody fishes there. The same
+ * steps of light as the clean water, in sludge.
+ */
+export const FOUL_WATER_TONES = {
+  day: [0x181b1a, 0x252b27, 0x343d37, 0x434e45, 0x556153, 0x6e7a69, 0x919b88, 0xc0c6b2],
+  lowSun: [0x1e1e1d, 0x2e2f29, 0x40433a, 0x525548, 0x6a6a55, 0x8b8565, 0xb3a57c, 0xdccda2],
+} as const
+export const FOUL_WATER_SHALLOW = 0x4b4a38
+
+/** What lies on the polluted water. Sizes are world px, shares of the cells of its grid or of the surface, 0..1. */
+export const FOUL_WATER = {
+  /** The sludge hardly flows: this share of the clean water's pace. */
+  pace: 0.4,
+  driftPxPerSecond: 4,
+  /** Blots of near black mud. */
+  sludge: { share: 0.2, colour: 0x14140f, strength: 0.55 },
+  /** Clumps of dirty bubbles. */
+  foam: {
+    cell: { width: atDensity(26), height: atDensity(14) },
+    share: 0.4,
+    /** Most clumps are near the least size. */
+    size: { least: 0.35, most: 1.2 },
+    /** Half of what a clump of size 1 takes, its shade too. */
+    reach: { width: 21, height: 11 },
+    bubbles: 9,
+    spreadPx: 3.2,
+    turnsPerSecond: 0.03,
+    light: 0xcfc596,
+    body: 0x988c5e,
+    shade: 0x23271f,
+  },
+  /** Films of oil: few and wide. */
+  oil: {
+    cell: { width: atDensity(80), height: atDensity(44) },
+    share: 0.75,
+    longPx: atDensity(24),
+    widePx: atDensity(11),
+    bankPx: atDensity(4),
+    colours: [0x665084, 0x47788c, 0x9c914f, 0x8d5a78],
+    strength: 0.62,
+  },
+  /** How much brighter oil and foam are at night. */
+  nightGlow: 0.35,
+  /** How much of the mirror is lost in it. */
+  mirrorLoss: 0.45,
+} as const
+
+/** A piece of litter afloat: its atlas frame, its place (tiles) and how far round it the water is pushed aside (px). */
+export interface WaterLitterSpot {
+  frame: 'lixo_pneu' | 'lixo_garrafa' | 'lixo_garrafa-virada' | 'lixo_lata'
+  at: readonly [u: number, v: number]
+  reachPx: number
+}
+
+const TYRE_REACH_PX = 22
+const SMALL_LITTER_REACH_PX = 15
+
+/**
+ * The litter in the Morro's stream (Lucas 2026-12-25): little of it, by the banks and the bridge, or it reads as a dump.
+ * Looks only, so it is not in the map: nothing to tap, pick up or walk round.
+ */
+export const MORRO_LITTER: readonly WaterLitterSpot[] = [
+  { frame: 'lixo_lata', at: [4.6, 4.4], reachPx: SMALL_LITTER_REACH_PX },
+  { frame: 'lixo_garrafa-virada', at: [3.6, 9.4], reachPx: SMALL_LITTER_REACH_PX },
+  { frame: 'lixo_pneu', at: [4.4, 13.4], reachPx: TYRE_REACH_PX },
+  { frame: 'lixo_garrafa', at: [5.6, 16.6], reachPx: SMALL_LITTER_REACH_PX },
+  { frame: 'lixo_lata', at: [4.5, 16.2], reachPx: SMALL_LITTER_REACH_PX },
+  { frame: 'lixo_garrafa-virada', at: [4.6, 26.2], reachPx: SMALL_LITTER_REACH_PX },
+  { frame: 'lixo_pneu', at: [5.4, 31.4], reachPx: TYRE_REACH_PX },
+  { frame: 'lixo_garrafa', at: [3.2, 36.4], reachPx: SMALL_LITTER_REACH_PX },
+]
+
+/** How litter lies in the water. */
+export const WATER_LITTER = {
+  /** Pieces the shader parts the water round at once. */
+  most: 5,
+  /** Over the painted water, under the shadows of the banks. */
+  overWater: 0.1,
+  /** Foam and oil are bent round it out to this many times its reach. */
+  bendReach: 2.5,
+  /** It sinks and rises by this much, each piece at its own beat. */
+  bobPx: 1,
+  bobSeconds: 2.6,
+} as const
+
 /**
  * What sets a stream apart from a stone bowl (the village fountain). The bowl has no foam round its column, and in the
  * orange dusk its small patch of water would turn grey, so it is pulled to blue and its rings lie a tone lower.
  */
 export const WATER_KINDS = {
-  stream: { foam: true, ringTones: 1.6, lowSunRingTones: 1.6, lowSunBlueShare: 0 },
-  bowl: { foam: false, ringTones: 1.6, lowSunRingTones: 1, lowSunBlueShare: 0.3 },
+  stream: { ...CLEAN_WATER, foam: true, ringTones: 1.6, lowSunRingTones: 1.6, lowSunBlueShare: 0 },
+  bowl: { ...CLEAN_WATER, foam: false, ringTones: 1.6, lowSunRingTones: 1, lowSunBlueShare: 0.3 },
+  /** The polluted stream: sludge takes little light. */
+  foul: {
+    tones: FOUL_WATER_TONES,
+    shallow: FOUL_WATER_SHALLOW,
+    glitterShare: 0.15,
+    foul: true,
+    litter: MORRO_LITTER,
+    foam: false,
+    ringTones: 1.6,
+    lowSunRingTones: 1.6,
+    lowSunBlueShare: 0,
+  },
 } as const
 export type WaterKind = (typeof WATER_KINDS)[keyof typeof WATER_KINDS]
 export const LOW_SUN_BLUE = 0x1f62d8
 
-/** The bed showing through by the bank. */
-export const WATER_SHALLOW = 0x4c7f7a
 /** The dashes of light on the ripples: the high sun's, the low sun's and the moon's. */
 export const WATER_SPARK = { sun: 0xf4f6ea, lowSun: 0xf0cda4, moon: 0xffffff } as const
 /** A mirrored flame, and those that shine through coloured paper (by piece). */

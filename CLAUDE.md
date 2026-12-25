@@ -540,7 +540,10 @@ it was drawn by the same artist as that house.
   every 400 ms `StandingMirror` looks over the named pieces-atlas images that stand (a flat piece is not mirrored; a bridge is
   listed in `MIRRORED_FLAT_PIECES` with its `MIRROR_FOOT_LINE`) and redoes only what changed; `MirroredPeople` stamps whoever
   walks by; flames of `PIECE_LIGHTS` near water get a column of light (`WATER_LAMP_LIGHT_OF` for coloured paper). A new map with
-  water calls `PaintedWater.over` and its `update` after the light. Tones, bands and rings in `constants/water.ts`.
+  water calls `PaintedWater.over` and its `update` after the light. The Morro's stream is polluted (`WATER_KINDS.foul`, Lucas
+  2026-12-25): the water itself says why nobody fishes there, never a text; its sludge, foam and oil are a program of their own, so
+  the clean waters pay nothing for them. Its little litter (`MORRO_LITTER`, piece `lixo`, `WaterLitter`) is looks only, never in the map nor
+  tappable, and foam and oil go round it. Tones, bands and rings in `constants/water.ts`.
 - Loop feedback (audit 01 P1): every answer to a touch starts at `aboveTouch` (`ui/kit/touchPoint.ts`); plot work
   shows its energy as a rising "-2" (`FloatingLabels`); a harvest's stars, XP (flies into the Nível) and a new Nível
   show on the server's answer, never from the prediction. A new Nível is a show (`ui/levelUp/LevelUpCelebration`, Lucas
