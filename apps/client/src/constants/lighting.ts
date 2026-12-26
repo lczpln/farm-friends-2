@@ -304,6 +304,11 @@ export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
     { kind: 'window', x: 0, y: -55 },
     { kind: 'windowGround', x: 0, y: 0 },
   ],
+  // Hung under the awning of a stall on the trail (#756): on the goods below it and the grass before the counter.
+  'lampiao-banca': [
+    { kind: 'lantern', x: 0, y: -8 },
+    { kind: 'lanternGround', x: -4, y: 53 },
+  ],
   'lanterna-de-papel': [
     { kind: 'lantern', x: 0, y: -42 },
     { kind: 'lanternGround', x: 0, y: 4 },

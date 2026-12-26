@@ -8,6 +8,5 @@ export function emptyStall(): StallState {
     profitToday: { day: 0, count: 0 },
     boughtToday: { day: 0, count: 0 },
     boughtFrom: {},
-    unreadSales: [],
   }
 }

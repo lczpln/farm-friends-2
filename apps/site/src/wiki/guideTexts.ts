@@ -286,7 +286,7 @@ export const PLACES = {
       `Para vender, vá até a sua banca, toque nela e escolha o que sai da Bolsa. Cabem ${slots} tipos de item de uma vez.`,
     price: (min: number, max: number): string =>
       `Você escolhe o preço, de ${min} a ${max} vezes o que o Danilo paga. A estrela do item conta.`,
-    away: 'A banca vende mesmo com você fora do jogo. Quando você volta, um bilhete conta quem comprou.',
+    away: 'A banca vende mesmo com você fora do jogo. De noite, um lampião aceso mostra que tem coisa à venda.',
     collect: 'Uma moeda em cima da banca avisa que tem dinheiro esperando. Toque nela para receber.',
     back: 'Mudou de ideia? Toque na banca, escolha o item e use Retirar. Ele volta para a Bolsa.',
     buy: (day: number, stall: number): string =>

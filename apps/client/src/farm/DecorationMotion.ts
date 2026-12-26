@@ -124,7 +124,8 @@ export class DecorationMotion {
     const shine =
       !hidden && image.visible && lights > 0 && (id !== 'arvore-de-natal' || image.frame.name.endsWith(' 1'))
     if (shine)
-      this.darken ??= id === 'fogueira' ? this.lighting.carryBonfire(image) : this.lighting.carryLights(image, lamps)
+      this.darken ??=
+        id === 'fogueira' ? this.lighting.carryPieceLights(image) : this.lighting.carryLights(image, lamps)
     else if (this.darken) {
       this.darken()
       this.darken = undefined

@@ -36,6 +36,8 @@ interface Stall {
 export interface GateStallsParts extends StallDeskParts {
   map: GameMap
   lists: StallLists
+  /** Lights a lamp at night; the returned call puts it out. */
+  light: (lamp: Phaser.GameObjects.Image) => () => void
 }
 
 /**
@@ -59,10 +61,10 @@ export class GateStalls implements NameNeighbour {
       return spot?.x === piece.position.x && spot.y === piece.position.y
     })
     if (!gate) return
-    const { scene, lists } = this.parts
+    const { scene, lists, light } = this.parts
     const told = this.toldOf(gate.farm)
     const goods = readGoods(told)
-    this.stalls.push({ gate, piece, figure: new StallFigure(scene, image, lists, goods), told, goods })
+    this.stalls.push({ gate, piece, figure: new StallFigure(scene, image, lists, light, goods), told, goods })
     if (gate.kind !== TRAIL_GATE_KIND.own) return
     const { balloon } = GATE_STALL
     const foot = tileToWorld(piece.position.x, piece.position.y, vec2())

@@ -1,9 +1,10 @@
 """The little stall before every farm gate on the trail (#756), a smaller sister of Tia Lurdinha's (vila-objetos.py
-"banca"), and the two things the game stands on it by itself. One model per argument:
+"banca"), and the things the game hangs on it by itself. One model per argument:
 
 - "banca": a plank counter, bare, under a striped awning on four posts. The awning ends over the counter's back half,
   so the goods laid along its front stay in sight.
 - "placa": the board nailed on the counter's front; the piece paints ABERTO or FECHADO on it.
+- "lampiao": the small oil lamp hung under the awning; the game lights it at night while the stall is open.
 - "caixote": the little crate that holds one of the four goods. The game draws the goods behind its front board.
 
 Run: `mlab blender banca-porteira.py banca --out banca-porteira.glb`.
@@ -15,7 +16,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import art_box, export, material, prism, reset  # noqa: E402
 
-OUT = {"banca": "banca-porteira.glb", "placa": "placa-banca.glb", "caixote": "caixote-banca.glb"}
+OUT = {"banca": "banca-porteira.glb", "placa": "placa-banca.glb", "caixote": "caixote-banca.glb",
+       "lampiao": "lampiao-banca.glb"}
 
 WIDTH, DEPTH, TOP = 40.0, 15.0, 14.0     # the counter: along the fence, toward the lane, its height
 BOARD = 2.5                              # the counter top's thickness
@@ -75,7 +77,17 @@ def caixote():
     art_box("side", (CRATE_WALL, h, d), (w / 2, h / 2, 0), wall)
 
 
+def lampiao():
+    """Hangs from its ring: the foot of the drawing is the lamp's base."""
+    iron, glass = slot("ferro"), slot("vidro")
+    art_box("base", (6.0, 1.4, 6.0), (0, 0.7, 0), iron)
+    art_box("glass", (4.6, 4.6, 4.6), (0, 3.7, 0), glass)
+    art_box("cap", (6.4, 1.2, 6.4), (0, 6.6, 0), iron)
+    art_box("crown", (3.4, 1.2, 3.4), (0, 7.8, 0), iron)
+    art_box("hook", (0.9, 3.0, 0.9), (0, 9.9, 0), iron)
+
+
 NAME = sys.argv[sys.argv.index("--") + 1]
 reset()
-{"banca": banca, "placa": placa, "caixote": caixote}[NAME]()
+{"banca": banca, "placa": placa, "caixote": caixote, "lampiao": lampiao}[NAME]()
 export(OUT[NAME])

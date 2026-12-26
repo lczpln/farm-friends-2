@@ -272,9 +272,9 @@ export class WorldLighting {
     }
   }
 
-  /** A placed bonfire lights both the ground and nearby pieces for the same lifetime. */
-  carryBonfire(image: Phaser.GameObjects.Image): () => void {
-    const pools = this.carryLights(image, PIECE_LIGHTS.fogueira!)
+  /** A piece put on the map while playing (a bonfire, a stall's lamp) lights both the ground and nearby pieces until let go. */
+  carryPieceLights(image: Phaser.GameObjects.Image): () => void {
+    const pools = this.carryLights(image, PIECE_LIGHTS[pieceNameOf(image)] ?? [])
     const lamps = this.pieceLighting.addPieceLamps([image], true)
     return () => {
       pools()

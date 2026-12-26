@@ -7,25 +7,24 @@ import {
   priceAtQuality,
   type EpochMs,
   type Payout,
-  type StallSale,
   type StallSlot,
 } from '@ff2/shared'
 import { SALES_NOTE } from '../constants/gateStall'
 import { formatReis } from '../ui/formatReis'
 
-/** A row of a slip: an item with up to two lines of words, then a figure per column. */
+/** A row of a slip: an item, then a figure per column. */
 export interface SlipRow {
   itemId: string
   quality: number
-  words: readonly [string] | readonly [string, string]
+  name: string
   figures: readonly string[]
 }
 
 /** What a sale slip says. */
 export interface Slip {
   heading: string
-  /** The printed date and hour, if it has one. */
-  stamp?: { date: string; hour: string }
+  /** The printed date and hour. */
+  stamp: { date: string; hour: string }
   place: string
   columns: readonly SlipColumn[]
   rows: readonly SlipRow[]
@@ -33,8 +32,6 @@ export interface Slip {
   total: number
   /** How many things it lists, when that is not its rows. */
   count?: string
-  /** This line under the total, on a slip of money still elsewhere; else the bar code and rubber stamp of money handed over. */
-  footnote?: string
   /** The money is taken with the tap that closes it: these words ask for it, and the stamp lands on that tap. */
   collect?: string
 }
@@ -58,11 +55,6 @@ const SOLD_COLUMNS: readonly SlipColumn[] = [
   { label: 'UNIT', x: 210 },
   { label: 'TOTAL', x: 278 },
 ]
-const BUYER_COLUMNS: readonly SlipColumn[] = [
-  { label: 'QUEM COMPROU', x: 24 },
-  { label: 'QTD', x: 210 },
-  { label: 'TOTAL', x: 278 },
-]
 
 const nameOf = (itemId: string): string => (itemInfo(itemId)?.name ?? itemId).toUpperCase()
 
@@ -72,7 +64,7 @@ function soldRow(itemId: string, quality: number, qty: number, unit: number): Sl
   return {
     itemId,
     quality,
-    words: [nameOf(itemId)],
+    name: nameOf(itemId),
     figures: [formatReis(qty), formatReis(unit), formatReis(unit * qty)],
   }
 }
@@ -115,29 +107,6 @@ export function collectedNote(sold: readonly StallSlot[], reis: number, now: Epo
       totalLabel: SALES_NOTE.total,
       total: reis,
       collect: SALES_NOTE.collect,
-    },
-  }
-}
-
-/** Who bought what while the owner was away; the réis still wait at the stall (`waiting`). */
-export function stallSalesNote(sales: readonly StallSale[], waiting: number): SlipNote {
-  return {
-    title: SALES_NOTE.title,
-    message: SALES_NOTE.away,
-    slip: {
-      heading: SALES_NOTE.heading,
-      place: SALES_NOTE.place,
-      columns: BUYER_COLUMNS,
-      rows: sales.map(({ itemId, name, qty, reis }) => ({
-        itemId,
-        quality: 0,
-        words: [nameOf(itemId), name],
-        figures: [formatReis(qty), formatReis(reis)],
-      })),
-      count: unitsOf(sales.map(({ qty }) => qty)),
-      totalLabel: SALES_NOTE.waiting,
-      total: waiting,
-      footnote: SALES_NOTE.where,
     },
   }
 }

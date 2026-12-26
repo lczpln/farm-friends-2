@@ -41,11 +41,9 @@ export class SaleSlip {
     this.rows = scene.add.container(0, HEADER)
     this.drawSlip(bottom)
     this.print(150, 24, slip.heading, LABEL_FONT_KEY, 198, 0.5)
-    if (slip.stamp) {
-      this.print(20, 49, slip.stamp.date, LABEL_FONT_KEY, 116, 0, FADED)
-      this.print(280, 49, slip.stamp.hour, LABEL_FONT_KEY, 68, 1, FADED)
-    }
-    this.print(150, slip.stamp ? 74 : 60, slip.place, NAME_FONT_KEY, 200, 0.5, FADED)
+    this.print(20, 49, slip.stamp.date, LABEL_FONT_KEY, 116, 0, FADED)
+    this.print(280, 49, slip.stamp.hour, LABEL_FONT_KEY, 68, 1, FADED)
+    this.print(150, 74, slip.place, NAME_FONT_KEY, 200, 0.5, FADED)
     slip.columns.forEach(({ label, x }, i) => this.print(x, 106, label, NAME_FONT_KEY, 110, i ? 1 : 0))
     this.root.add(this.rows)
     this.drawRows()
@@ -65,8 +63,7 @@ export class SaleSlip {
       yoyo: true,
       duration: 100,
     })
-    if (slip.footnote) this.print(150, bottom + 65, slip.footnote, LABEL_FONT_KEY, 264, 0.5)
-    else this.print(280, bottom + 65, 'RÉIS', NAME_FONT_KEY, 52, 1, GREEN)
+    this.print(280, bottom + 65, 'RÉIS', NAME_FONT_KEY, 52, 1, GREEN)
     this.print(150, bottom + 88, slip.collect ?? 'Toque para fechar', LABEL_FONT_KEY, 200, 0.5, FADED)
   }
 
@@ -86,7 +83,7 @@ export class SaleSlip {
       g.fillStyle(FADED, 0.72)
       for (let x = 18; x < 282; x += 8) g.fillRect(x, y, 5, 1)
     }
-    if (!this.slip.footnote) this.markPaid(g, bottom)
+    this.markPaid(g, bottom)
   }
 
   /** The bar code and the stamp of money already handed over. */
@@ -154,7 +151,7 @@ export class SaleSlip {
     const end = this.first + this.visible
     const marks = this.scene.add.graphics()
     this.rows.add(marks)
-    rows.slice(this.first, end).forEach(({ itemId, quality, words, figures }, i) => {
+    rows.slice(this.first, end).forEach(({ itemId, quality, name, figures }, i) => {
       const y = i * ROW + 15
       if (i % 2 === 0) marks.fillStyle(0xe9d8b4, 0.32).fillRect(12, y - 18, 272, 36)
       this.rows.add(this.scene.add.image(30, y, ICONS_KEY, iconFrame(this.scene, itemId)))
@@ -163,9 +160,7 @@ export class SaleSlip {
       }
       const firstFigure = columns[1]!.x
       const room = firstFigure - 80
-      const [name, under] = words
-      this.print(50, under ? y - 9 : y - 1, name, NAME_FONT_KEY, room, 0, INK, this.rows)
-      if (under) this.print(50, y + 8, under, LABEL_FONT_KEY, room, 0, FADED, this.rows)
+      this.print(50, y - 1, name, NAME_FONT_KEY, room, 0, INK, this.rows)
       figures.forEach((figure, f) => {
         const { x } = columns[f + 1]!
         const isTotal = f === figures.length - 1

@@ -51,7 +51,6 @@ export interface TrailStallsDeps {
 /** Who asks, and where the server has them standing. */
 export interface StallVisitor {
   playerId: PlayerId
-  name: string
   at: Vec2
 }
 
@@ -127,7 +126,7 @@ export class TrailStalls {
     }
   }
 
-  private buy(buyer: PlayerDoc, { name, at }: StallVisitor, message: Record<string, unknown>): StallOutcome | null {
+  private buy(buyer: PlayerDoc, { at }: StallVisitor, message: Record<string, unknown>): StallOutcome | null {
     const { store, notices, news, now } = this.deps
     const { farm, slot } = message
     const offer = readOffer(message)
@@ -136,7 +135,7 @@ export class TrailStalls {
     const seller = ownerId === undefined ? undefined : store.getPlayer(ownerId)
     if (!seller) return null
     const refusal = this.isBeside(farm, at)
-      ? buyFromStall(seller, buyer, { ...offer, slot }, name, !notices.isConnected(seller.id), now())
+      ? buyFromStall(seller, buyer, { ...offer, slot }, now())
       : PLACE_REFUSAL.tooFar
     if (refusal) return { action: 'buy', doc: buyer, refusal }
     // Both in the same flush, which writes them in one batch.

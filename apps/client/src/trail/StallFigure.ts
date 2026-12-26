@@ -24,23 +24,28 @@ export interface StallLists {
 }
 
 /**
- * What a stall on the trail shows to everybody (#756): the sign on its counter, ABERTO while something is for sale, and
- * each slot's item in its little crate. Both change before the eyes of who is there.
+ * What a stall on the trail shows to everybody (#756): the sign on its counter, ABERTO while something is for sale, its
+ * lamp lit then, and each slot's item in its little crate. Both change before the eyes of who is there.
  */
 export class StallFigure {
   private readonly sign: Part
   private readonly slots: (Slot | undefined)[] = Array.from({ length: STALL.slots }, () => undefined)
   private open = false
   private turning?: Phaser.Tweens.Tween
+  private readonly lamp: Part
+  private putOut?: () => void
 
   constructor(
     private readonly scene: Phaser.Scene,
     readonly image: Phaser.GameObjects.Image,
     private readonly lists: StallLists,
+    private readonly light: (lamp: Phaser.GameObjects.Image) => () => void,
     goods: readonly StallGoods[],
   ) {
     this.open = goods.length > 0
     this.sign = this.hang(scene.add.image(0, 0, PIECES_ATLAS_KEY, this.signFrame), GATE_STALL.sign, 1)
+    this.lamp = this.hang(scene.add.image(0, 0, PIECES_ATLAS_KEY, GATE_STALL.pieces.lamp), GATE_STALL.lamp, 2)
+    this.lightLamp()
     this.fill(goods, false)
   }
 
@@ -55,6 +60,12 @@ export class StallFigure {
     if (open === this.open) return
     this.open = open
     this.turnSign()
+    this.lightLamp()
+  }
+
+  private lightLamp(): void {
+    this.putOut?.()
+    this.putOut = this.open ? this.light(this.lamp.image) : undefined
   }
 
   private get signFrame(): string {
@@ -107,7 +118,7 @@ export class StallFigure {
     // The slots stand one before the other, left to right: each item is over the crate behind it.
     const item = scene.add.image(0, 0, smallIcon(scene, itemId, goodsShrink, goodsKeyPrefix))
     const crate = scene.add.image(0, 0, PIECES_ATLAS_KEY, pieces.crate)
-    const parts = [this.hang(item, at(goods.item), 2 + index * 2), this.hang(crate, at(goods.crate), 3 + index * 2)]
+    const parts = [this.hang(item, at(goods.item), 3 + index * 2), this.hang(crate, at(goods.crate), 4 + index * 2)]
     if (animate) {
       for (const { hung } of parts) hung.scaleX = hung.scaleY = 0
       scene.tweens.add({

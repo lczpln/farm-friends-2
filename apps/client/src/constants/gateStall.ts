@@ -10,10 +10,13 @@ export const GATE_STALL = {
     open: 'placa-banca-aberta',
     closed: 'placa-banca-fechada',
     crate: 'caixote-banca',
+    lamp: 'lampiao-banca',
   },
   icon: 'barraquinha',
   /** The sign nailed on the counter's front: ABERTO while something is for sale. */
   sign: { x: -11, y: 4 },
+  /** The lamp under the awning (Lucas 2026-12-25): lit at night while the stall is open. */
+  lamp: { x: 4, y: -35 },
   /**
    * A slot's crate and the item in it: the first slot's place and the way to the next one. `item` is the middle of its
    * small icon, which stands in the crate behind the crate's front.
@@ -29,7 +32,7 @@ export const GATE_STALL = {
     { u: -0.85, v: 1.85 },
   ],
   standApartTiles: 0.6,
-  /** What hangs on the stall sorts over it in these steps: the sign, then for each slot its item and its crate. */
+  /** What hangs on the stall sorts over it in these steps: the sign, the lamp, then for each slot its item and its crate. */
   overStep: 0.0002,
   /** The items in the crates are the icons at this share of their size, so a pixel stays a pixel. */
   goodsShrink: 2,
@@ -57,18 +60,15 @@ export const GATE_STALL = {
   },
 } as const
 
-/** The papers of the stall's sales (#765). */
+/** The slip of the stall's sales (#765). */
 export const SALES_NOTE = {
   title: 'Da sua banca',
-  away: 'Enquanto você estava fora',
   collected: 'Vendas prontas pra coletar',
   total: 'Total',
   collect: 'Toque para coletar',
   units: (n: number) => (n === 1 ? '1 item' : `${n} itens`),
   heading: 'VENDAS DA BANCA',
   place: 'NA TRILHA',
-  waiting: 'Na banca',
-  where: 'O dinheiro está na sua banca',
 } as const
 
 /** Words of the stall's sheets, for its owner and for who buys. */

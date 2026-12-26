@@ -68,7 +68,6 @@ import {
   repairsView,
   type RepairsView,
   type UsePlace,
-  stallEarnings,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
@@ -482,11 +481,6 @@ export class FarmScene extends Phaser.Scene {
         readThefts: () => session.run({ type: 'readThefts' }),
         forgeDeliveries: () => (session.canWork ? session.store.doc.forge.delivered : []),
         readForge: () => session.run({ type: 'readForge' }),
-        stallSales: () => ({
-          sales: session.canWork ? session.store.doc.stall.unreadSales : [],
-          waiting: stallEarnings(session.store.doc),
-        }),
-        readStallSales: () => session.run({ type: 'readStallSales' }),
         box: pieceImages.find((image) => image.name === FARM_PIECE.shippingBox),
         toScreen: (world) => this.space.toScreen(world),
         dust: (at) => {

@@ -8,7 +8,7 @@ import { DecorationMotion } from './DecorationMotion'
 function fixture(piece: DecorationId) {
   const hour = { minute: 0, lights: 0 }
   const dark = vi.fn()
-  const lighting = { hour, carryBonfire: vi.fn(() => dark), carryLights: vi.fn(() => dark) }
+  const lighting = { hour, carryPieceLights: vi.fn(() => dark), carryLights: vi.fn(() => dark) }
   const radio = { stop: vi.fn(), setLevel: vi.fn() }
   const audio = { play: vi.fn(), load: vi.fn(), levelLoop: vi.fn(() => radio) }
   const image = {
@@ -77,7 +77,7 @@ it('lights a newly placed bonfire once, follows its image and clears it on stora
   tick(100)
   image.x += 1000
   tick(100)
-  expect(lighting.carryBonfire).toHaveBeenCalledExactlyOnceWith(image)
+  expect(lighting.carryPieceLights).toHaveBeenCalledExactlyOnceWith(image)
   expect(lighting.carryLights).not.toHaveBeenCalled()
   expect(dark).not.toHaveBeenCalled()
   item.dispose()

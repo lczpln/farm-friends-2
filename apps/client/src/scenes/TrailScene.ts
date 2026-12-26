@@ -425,6 +425,7 @@ export class TrailScene extends Phaser.Scene {
       hud: this.hud,
       toast: this.toast,
       audio: this.audio,
+      light: (lamp) => this.lighting.carryPieceLights(lamp),
       lists: { added: (image) => this.culling.add(image), removed: (image) => this.culling.remove(image) },
     })
     this.remote.keepNamesOff(this.stalls)
