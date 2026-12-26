@@ -22,7 +22,7 @@ The sketches show positions only, not art. The real map is a Tiled `.tmj` with a
 - **Climbing:** Ana's house beside the street.
 - **Top: the chapel square.** The chapel (ruin) with a tall bell tower, the bandstand (coreto, ruin) and Tio
   Cedinho's house.
-- **Exits:** farms (bottom), forest/mata (right, from the fair square), river (top left), serra (top right).
+- **Exits:** farms (bottom), forest/mata (right, from the fair square), river (top left). The lane at the top right ends in a rest corner (bench, lamp, flowers); the mine it led to moved to the Morro (Lucas 2026-12-26).
 - **Walk from the gate** (3.2 tiles/s): venda 6 s, fair 7 s, Ana 7 s, Tio Cedinho 11 s, chapel 12 s.
 - **First visit:** the bell tower is not on the arrival screen, so the camera pans up to it once and comes back.
 - **Entry beat** *(proposed)*: every entry shows the village name card for 1.5 s; on the first visit Tio Cedinho

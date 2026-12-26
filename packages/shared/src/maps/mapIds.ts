@@ -55,12 +55,12 @@ export const MAP_SPAWN = {
   farmFromVillage: 'da-vila',
   /** In the village: inside its gate, coming from a farm. */
   villageFromFarm: 'da-fazenda',
-  /** In the village: at the mine's mouth, coming up from the mine. */
   villageFromMorro:'do-morro',
   morroFromVillage:'da-vila',
-  villageFromMine: 'da-mina',
-  /** In the mine: at the foot of the way down, coming from the village. */
-  mineFromVillage: 'da-vila',
+  /** On the Morro: before the mine's mouth, coming up from the mine. */
+  morroFromMine: 'da-mina',
+  /** In the mine: at the foot of the way down, coming in through the mouth (named when it stood in the village). */
+  mineFromMouth: 'da-vila',
   /** In the mine: beside the cart, coming by cart from another floor (#184). */
   mineFromCart: 'da-cacamba',
 } as const

@@ -218,10 +218,10 @@ it was drawn by the same artist as that house.
   zones; its blows live in the world doc `mina` (`MineDoc`, every copy of the floor), 1 energy each, and
   `PASSAGE_ROCK.hits` open the stair for the floor until 05:00. `mine-descend` at the open stair moves the doc to the
   next floor (`PlayerDoc.mine.floor`, which the seat route reads). Client `mine/MinePassage` + `mine/PassageBar`.
-- Mine entrance and cart (#184, shared `mine/mineEntrance.ts`, PlayerDoc v27): the mouth `mina-boca` stands at the end
-  of the serra lane in Vila do Sino (yard in `tools/make-village-map.ts`, door `para-mina` -> spawn `da-vila` of floor 1,
-  coming up lands on `da-mina` before it). It stays boarded (`mina-boca_fechada`; travel refused `mine-boarded`, client
-  `village/MineMouth`: soft no, jolt, toast that points to the mailbox while the letter waits) until the player reads
+- Mine entrance and cart (#184, shared `mine/mineEntrance.ts`, PlayerDoc v27): the mouth `mina-boca` stands in a
+  clearing of the Morro past its bridge (Lucas 2026-12-26, before in Vila do Sino; `maps/morro.tmj` is edited by hand: door `para-mina` -> spawn `da-vila` of
+  floor 1, coming up lands on `da-mina` before it). A tree players planted where a new map stands moves to the nearest free grass (`ForestHill.makeWayForTheMap`), and the hill's 200 trees keep their ids. It stays boarded (`mina-boca_fechada`; travel refused `mine-boarded`, client
+  `forest/MineMouth`: soft no, jolt, toast that points to the mailbox while the letter waits) until the player reads
   Dona Cida's mine letter: `readLetter` sets `PlayerDoc.mineOpenedAt`. The farm `tick` queues that letter once at
   `MINE_OPEN_LEVEL` (`queueMineLetter`; Lucas 2026-12-18, the rest of the unlock letters is #290), and the mailbox trim
   never drops it unread. The cart `mina-cacamba` (floors `MINE_CART_STOPS`) offers the stops up to `doc.mine.deepest`
@@ -400,7 +400,7 @@ it was drawn by the same artist as that house.
   follows the player again on a walk order. While a pan leaves the farmer off the screen, a paper pin with their head
   rides the edge pointing at them (`ui/FarmerPin`, farm and village, clear of the HUD and the Bolsa); a tap on it glides
   the view back (Lucas, 2026-12-10). Pins never cover each other (Lucas 2026-12-25, `ui/pinBeside`, `PINS_BESIDE`): the
-  farmer's keeps its place, the home pin stands beside it on the edge and rolls round to the other side as they pass. A new pin for a place is a `trail/PlacePin` given the pins it makes room for: in Vila do Sino `village/ForestPin` (a tree) points at the end of the road to the Morro (Lucas 2026-12-25) and `village/TrailPin` (the travel bubble's map) at the end of the road to the trail (Lucas 2026-12-26); the Morro's way back wears the trail's `VillagePin`, the bell tower. `ACTIONS_BY_TARGET` lists actions. Desktop: WASD/arrows walk, mouse
+  farmer's keeps its place, the home pin stands beside it on the edge and rolls round to the other side as they pass. A new pin for a place is a `trail/PlacePin` given the pins it makes room for: in Vila do Sino `village/ForestPin` (a tree) points at the end of the road to the Morro (Lucas 2026-12-25) and `village/TrailPin` (the travel bubble's map) at the end of the road to the trail (Lucas 2026-12-26); the Morro's way back wears the trail's `VillagePin`, the bell tower, and `forest/MinePin` points at the mine's mouth there (Lucas 2026-12-26). `ACTIONS_BY_TARGET` lists actions. Desktop: WASD/arrows walk, mouse
   works as one finger, E/Space opens the nearest. Way 3 is in: in the plot zone, drag from the Arar/Regar bubble marks
   the cells crossed; a tap on it holds the tool (the tool chip rises with a bounce; its green check, or a tap off the field where the
   tool can never work, puts it away and the chip slides down, Lucas 2026-12-11; what ran out, the last seed, the can

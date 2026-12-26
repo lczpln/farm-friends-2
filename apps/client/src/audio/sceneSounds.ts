@@ -74,7 +74,6 @@ export function villageSoundIds(): string[] {
     ...voices,
     ...PlaceSoundscape.soundIds(VILLAGE_SOUNDS),
     ...WeatherSounds.soundIds(),
-    BOARDED_MOUTH_SOUND,
   ]
 }
 
@@ -87,6 +86,7 @@ export function sceneSoundIds(): string[] {
     ...Object.values(DECOR_SOUND),
     ...TRAIL_UI_SOUNDS,
     ...MINE_UI_SOUNDS,
+    BOARDED_MOUTH_SOUND,
     ...villageSoundIds(),
     // These play sites exist even though the farm does not currently queue their audio in Phaser.
     ...Object.values(CHEST.sounds),

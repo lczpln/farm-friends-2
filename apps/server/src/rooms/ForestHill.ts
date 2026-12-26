@@ -29,6 +29,7 @@ import {
   plantedFootOf,
   type Ground,
   type GameMap,
+  type Cell,
   type ForestDoc,
   type ForestTree,
   type ForestSowing,
@@ -81,7 +82,25 @@ export class ForestHill {
           .map((p) => p.id),
       )
     }
+    this.makeWayForTheMap()
     this.reblock()
+  }
+  /**
+   * A new version of the map may stand on trees players planted (the mine's yard, Lucas 2026-12-26): each moves to the
+   * nearest cell with room, whatever its age, so nobody loses one.
+   */
+  private makeWayForTheMap(): void {
+    const inTheWay = this.plantedPlaces().filter((place) => !this.planting.hasGrassFor(place))
+    if (inTheWay.length === 0) return
+    for (const { id, u, v } of inTheWay) {
+      const tree = this.doc.planted[id]!
+      delete this.doc.planted[id]
+      const way = (cell: Cell) => Math.hypot(cell.u - u, cell.v - v)
+      const cells = this.roomForTrees().cells.filter((cell) => this.spots.inCell(cell.u, cell.v).length === 0)
+      const [nearest] = [...cells].sort((a, b) => way(a) - way(b))
+      if (nearest) this.doc.planted[id] = { ...tree, ...plantedFootOf(nearest) }
+    }
+    this.store.markWorldDirty(FOREST_DOC_KEY)
   }
   private reblock() {
     const planted = this.plantedPlaces().map((tree) => this.planting.pieceOf(tree))

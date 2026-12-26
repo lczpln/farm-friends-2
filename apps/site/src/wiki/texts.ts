@@ -278,7 +278,7 @@ export const CARPENTRY = {
 
 export const MINE = {
   open: (level: number): string =>
-    `No nível ${level}, a Dona Cida manda uma carta. Leia a carta no correio e a mina abre. A entrada fica no fim da rua da serra, na Vila do Sino.`,
+    `No nível ${level}, a Dona Cida manda uma carta. Leia a carta no correio e a mina abre. A entrada fica no Morro de todos, numa clareira depois da ponte.`,
   floors: (floors: number, stops: string): string =>
     `São ${floors} andares. A caçamba leva direto aos andares ${stops}, desde que você já tenha chegado lá a pé.`,
   rocks: (rocks: number, hitsSmall: number, hitsBig: number): string =>

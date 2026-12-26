@@ -8,7 +8,7 @@ import type { Toast } from '../ui/kit/Toast'
 import { pieceNameOf } from '../world/pieceName'
 
 /**
- * A Lavra's mouth at the end of the serra lane (#184): boarded until the player read Dona Cida's letter, open after.
+ * A Lavra's mouth in the clearing past the Morro's bridge (#184): boarded until the player read Dona Cida's letter, open after.
  * Tapping it offers its door. While boarded, a step through answers with the soft no, the boards rattle and creak and a toast
  * says why, pointing to the mailbox when her letter waits there unread, so a player who skips the mail is never stuck.
  */

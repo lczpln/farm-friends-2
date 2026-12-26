@@ -138,7 +138,7 @@ export async function startGameServer(
     allowVisits: !config.production,
     allowDevStart: config.devLogin,
     now: clock.now,
-    mineArrival: maps.mine.spawns.get(MAP_SPAWN.mineFromVillage)!,
+    mineArrival: maps.mine.spawns.get(MAP_SPAWN.mineFromMouth)!,
   })
   // The game clock moves only on a dev-login server: elsewhere the route does not exist (404).
   if (config.devLogin) {
