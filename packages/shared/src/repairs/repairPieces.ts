@@ -1,6 +1,6 @@
 import type { GameMap, MapPiece } from '../maps/GameMap'
 import { REPAIR_ID, REPAIRS, type RepairId } from '../constants/repairs'
-import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
+import type { EpochMs, GardenId, PlayerDoc } from '../player/PlayerDoc'
 import { repairLevelOf } from './repairs'
 
 /**
@@ -54,6 +54,7 @@ export function bicaAtLevel(map: GameMap, piece: MapPiece, level = 0): MapPiece 
 export interface RepairsView {
   levels: Partial<Record<RepairId, number>>
   working: RepairId | null
+  workingGarden?: GardenId
 }
 
 /** The repair whose job is running now (one job at a time, #242), or null. */
@@ -72,7 +73,13 @@ export function repairsView(doc: PlayerDoc, now: EpochMs): RepairsView {
     const level = repairLevelOf(doc, repair)
     if (level > 0) levels[repair] = level
   }
-  return { levels, working: repairWorkingOn(doc, now) }
+  const working = repairWorkingOn(doc, now)
+  const what = doc.builds[0]?.what
+  return {
+    levels,
+    working,
+    ...(working === 'bica' && typeof what === 'object' && what.garden && { workingGarden: what.garden }),
+  }
 }
 
 // Before the first scaffold, the reserved station site is walkable grass.
@@ -93,7 +100,11 @@ export function parseRepairsView(json: string | undefined): RepairsView {
   if (!json) return NO_REPAIRS
   try {
     const view = JSON.parse(json) as Partial<RepairsView>
-    return { levels: view.levels ?? {}, working: view.working ?? null }
+    return {
+      levels: view.levels ?? {},
+      working: view.working ?? null,
+      ...(view.workingGarden && { workingGarden: view.workingGarden }),
+    }
   } catch {
     return NO_REPAIRS
   }

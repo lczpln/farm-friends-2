@@ -1,5 +1,6 @@
 import { VILLAGE_NPCS, atDensity, type CharacterLook, type VillageNpcId } from '@ff2/shared'
 import { ACTION, type ActionId } from './interaction'
+import { ROAD_END_PIN } from './trail'
 
 /** Bubble targets of the village's people: `npc:<VillageNpcId>`. */
 export const NPC_TARGET_PREFIX = 'npc:'
@@ -123,12 +124,9 @@ export const NPC_ACTIONS: Partial<Record<VillageNpcId, readonly ActionId[]>> = {
 
 /**
  * The way to the Morro in Vila do Sino (Lucas 2026-12-25): the edge pin with a tree, pointing at the end of the forest
- * road. The road's mouth around the middle of its door (world px): the pin shows once none of it is on the screen.
+ * road.
  */
 export const FOREST_PIN = {
   icon: 'bioma-mata',
-  halfWidth: atDensity(24),
-  height: atDensity(12),
-  /** A tap leaves the road's end this far down the view (share of its height): the road shows, not the black past the map. */
-  endDownView: 2 / 3,
+  ...ROAD_END_PIN,
 } as const

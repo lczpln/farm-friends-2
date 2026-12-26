@@ -64,7 +64,7 @@ const CELL_CENTRE = 0.5
 export interface FarmWorkParts {
   scene: Phaser.Scene
   /** Tilling outside the garden fence: the gate's sign shows when the fence grows (#139). */
-  pulseGardenSign: () => void
+  pulseGardenSign: (cell?: Cell) => void
   /** The owner's plots; a visitor has none and works nothing. */
   plots: FarmPlots | undefined
   work: WorkQueue
@@ -225,7 +225,7 @@ export class FarmWorkFlow {
       if (fromDrag) return
       audio.play(SOUND.denied)
       if (cell) work.refuse(cell, { ...WORK_MARK_REFUSED, tint: GARDEN_GATE.outsideMarkTint })
-      this.parts.pulseGardenSign()
+      this.parts.pulseGardenSign(cell)
       return
     }
     if (isTreeRoomRefusal(refusal)) {

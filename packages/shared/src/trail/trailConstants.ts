@@ -21,6 +21,8 @@ export const TRAIL_LAYOUT = {
   endTiles: 3,
   /** Grass between the gates' fence line and the corridor (each gate's path crosses it). */
   spurTiles: 3,
+  /** Where a farm's stall stands (#756), from the first cell of its gate: on the grass left of the gate's path. */
+  stallOffset: { u: -1.6, v: 1.6 },
   /** The corridor and the gate paths are this many cells wide (the double gate is two). */
   laneTiles: 2,
   /**
@@ -57,6 +59,8 @@ export const TRAIL_MAP = {
   fromVillageSpawn: 'da-vila',
   /** In front of a farm's gate: `fromGateSpawnPrefix` + the farm's name. */
   fromGateSpawnPrefix: 'de:',
+  /** Where a farm's stall stands, a named point: `stallSpotPrefix` + the farm's name (#756). */
+  stallSpotPrefix: 'banca:',
   /** A biome's stretch: a zone of this kind named by the biome (the hanging sign reads it). */
   biomeZoneKind: 'bioma',
 } as const

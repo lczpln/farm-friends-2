@@ -22,7 +22,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 38
+export const PLAYER_DOC_VERSION = 39
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -133,6 +133,42 @@ export interface PlayerDoc {
   forge: ForgeOrders
   /** Today's orders on the village board (version 17, #194): drawn when first read after 05:00 Brasília. */
   orders: OrderBoard
+  /** The stall before the farm's gate on the trail, and what this player bought at others' (version 39, #756). */
+  stall: StallState
+}
+
+/** A stall (stall/stall.ts). */
+export interface StallState {
+  /** One entry per slot, always `STALL.slots` of them, so an item keeps its place; null = free. */
+  slots: (StallSlot | null)[]
+  /** Réis earned today over Danilo's prices, for the seller's daily cap (the count is réis). */
+  profitToday: DailyCount
+  /** Units this player bought today at every stall. */
+  boughtToday: DailyCount
+  /** The same per stall, by its farm's name, which is how the trail names a stall. */
+  boughtFrom: Record<string, DailyCount>
+  /** Sales while the owner was away, for the note on their return; emptied once read. */
+  unreadSales: StallSale[]
+}
+
+/** One stack for sale; what sold of it waits here as réis until the owner collects them. */
+export interface StallSlot {
+  itemId: string
+  quality: Quality
+  /** Units still for sale; 0 = sold out, waiting to be collected. */
+  qty: number
+  /** Réis asked for one. */
+  price: number
+  /** Units sold and not collected yet: `sold * price` réis wait. */
+  sold: number
+}
+
+/** What one buyer took of one item, in the owner's note. */
+export interface StallSale {
+  name: string
+  itemId: string
+  qty: number
+  reis: number
 }
 
 /** Orders at the forge: night tool orders (#171) and smelting (#173), what waits and what came unread. */
@@ -203,11 +239,15 @@ export interface VillageOrder {
   extra: string | null
 }
 
+export type GardenId = 'first' | 'second'
+
 /**
  * The farm's layout (#257, edit mode #209). A map piece with no `moved` entry stands where the map puts it. Read
  * positions only through `layout/` (piecePosition, withLayout), never from the map alone.
  */
 export interface FarmLayout {
+  /** The original garden stays in its legacy slots. Absence means the second was never ordered. */
+  secondGarden?: { u: number; v: number; size?: GardenSize; bica: number; bicaWateredAt?: EpochMs; building?: boolean }
   /** Biome edge object ids omitted to preserve the previous layout (#588). */
   hiddenScenery?: number[]
   /** The foot (tiles) of each map piece the owner moved, by its Tiled object id. */
@@ -505,7 +545,7 @@ export interface SoilGauges {
 }
 
 /** What a job builds: one of Tio's buildings, or one level of a repair (#271). */
-export type BuildWhat = BuildId | { repair: RepairId; level: number }
+export type BuildWhat = BuildId | { repair: RepairId; level: number; garden?: GardenId }
 
 /** A build under way: ready once the server's time reaches `readyAt` (counted in working hours, #242). */
 export interface Build {

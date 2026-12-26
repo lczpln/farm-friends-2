@@ -161,11 +161,14 @@ export const BUILDINGS = {
     [BUILD_ID.coop12]: 'Galinheiro grande',
     silo: 'Silo',
     bancada: 'Bancada',
+    [BUILD_ID.secondGarden]: 'Segunda horta',
     [BUILD_ID.barn4]: 'Celeiro',
     [BUILD_ID.barn8]: 'Celeiro médio',
     [BUILD_ID.barn12]: 'Celeiro grande',
   } satisfies Record<BuildId, string>,
   title: 'Construções',
+  garden: (cols: number, rows: number): string =>
+    `A segunda horta começa com ${cols} × ${rows} canteiros e uma bica quebrada. Toque na placa de cada horta para ampliá-la.`,
   how: 'Converse com o Tio Cedinho na vila, abra as Obras e escolha o lugar na fazenda. Você paga e entrega os materiais na hora do pedido.',
   wait: (open: number, close: number): string =>
     `O tempo de trabalho só conta das ${open}h às ${close}h, e o Tio faz uma obra por vez, contando os consertos.`,
@@ -195,7 +198,7 @@ export const REPAIR_USE: Partial<Record<RepairId, string>> = {
   estacao: 'Mede a chance de chuva. Com as melhorias, mostra também quanto choveu e quanto a rega dura.',
   ponte: 'Abre o caminho para o Rio da estrada, onde todos pescam juntos.',
   estufa: 'Ganha canteiros protegidos do frio, do calor e da chuva. Cada melhoria aumenta o espaço.',
-  bica: 'Rega parte da horta sozinha. Cada melhoria alcança mais fileiras, até a horta inteira.',
+  bica: 'Toque na bica da horta que você quer regar para pedir o conserto ou uma melhoria. Cada bica rega a própria horta e alcança mais fileiras a cada melhoria.',
 }
 export const REPAIR_USE_TEXT = {
   title: 'Para que serve cada obra',

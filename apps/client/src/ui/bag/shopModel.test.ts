@@ -2,7 +2,16 @@ import { describe, expect, it } from 'vitest'
 import type { BagEntry, BagView } from '../BagPanel'
 import { COIN_ICON } from '../../constants/ui'
 import { cropOfSeed } from '@ff2/shared'
-import { levelLock, holdDelay, quantityFor, receiptOf, shopDetails, shopPages } from './shopModel'
+import {
+  levelLock,
+  holdDelay,
+  priceFor,
+  quantityFor,
+  receiptOf,
+  shopDetails,
+  shopPages,
+  steppedPrice,
+} from './shopModel'
 
 const entry: BagEntry = { itemId: 'melancia', quality: 0, qty: 5, label: '5' }
 const view: BagView = {
@@ -82,6 +91,24 @@ describe('fixed shop grid and receipt', () => {
     ])
     const transfer = [['Bolsa 5 → 3'], ['Baú 8 → 10']]
     expect(shopDetails({ ...view, detailsOf: () => transfer }, entry, 2, price)).toEqual(transfer)
+  })
+})
+
+describe('the price a seller picks (#765)', () => {
+  const price = { min: 437, max: 874, step: 20, start: 650 }
+
+  it('starts where the action says and stays inside the band when the item changes', () => {
+    expect(priceFor({ label: '', price })).toBe(650)
+    expect(priceFor({ label: '', price }, 2_000)).toBe(874)
+    expect(priceFor({ label: '' }, 650)).toBeUndefined()
+  })
+
+  it('steps by round prices and still reaches both ends of the band', () => {
+    expect(steppedPrice(price, 437, 1)).toBe(440)
+    expect(steppedPrice(price, 650, -1)).toBe(640)
+    expect(steppedPrice(price, 440, -1)).toBe(437)
+    expect(steppedPrice(price, 860, 1)).toBe(874)
+    expect(steppedPrice(price, 874, 1)).toBe(874)
   })
 })
 

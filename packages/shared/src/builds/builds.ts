@@ -53,10 +53,18 @@ export function startBuild(doc: PlayerDoc, what: BuildWhat, place: Build['place'
 function applyBuild(doc: PlayerDoc, what: BuildWhat): void {
   if (typeof what !== 'string') {
     // The unlock of a repair level is switched on by the system it opens (#275, #276, #277, #192) from this level.
+    if (what.repair === 'bica' && what.garden === 'second') {
+      const second = doc.layout.secondGarden
+      if (second) second.bica = Math.max(second.bica, what.level)
+      return
+    }
     doc.repairs[what.repair] = Math.max(doc.repairs[what.repair] ?? 0, what.level)
     return
   }
   switch (what) {
+    case BUILD_ID.secondGarden:
+      if (doc.layout.secondGarden) delete doc.layout.secondGarden.building
+      return
     case BUILD_ID.coop4:
       doc.coop.size = 4
       return

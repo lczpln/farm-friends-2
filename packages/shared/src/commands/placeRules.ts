@@ -1,3 +1,4 @@
+import { SECOND_BICA_ID } from '../layout/gardenLayout'
 import { barnSize, barnStations } from '../barn/room'
 import { coopStations, roomSize } from '../coop/room'
 import { WORKBENCH_FRAME } from '../constants/machines'
@@ -133,6 +134,7 @@ export function checkPlace(
     case FARM_COMMAND.readThefts:
     case FARM_COMMAND.readBuild:
     case FARM_COMMAND.readForge:
+    case FARM_COMMAND.readStallSales:
     case FARM_COMMAND.readSmelt:
     case FARM_COMMAND.openJar:
     case FARM_COMMAND.skipTour:
@@ -179,6 +181,14 @@ export function checkPlace(
           ? map.pieces.find((p) => p.id === command.placed && p.piece === 'moedor')
           : map.pieces.find((p) => p.id === command.press && p.piece === 'prensa')
       return p && Math.hypot(p.position.x - farmer.x, p.position.y - farmer.y) <= PIECE_REACH_TILES + slack
+        ? null
+        : PLACE_REFUSAL.tooFar
+    }
+    case FARM_COMMAND.bica: {
+      const piece = map.pieces.find(
+        (p) => p.piece === 'bica_quebrada' && (p.id === SECOND_BICA_ID) === (command.garden === 'second'),
+      )
+      return piece && Math.hypot(piece.position.x - farmer.x, piece.position.y - farmer.y) <= PIECE_REACH_TILES + slack
         ? null
         : PLACE_REFUSAL.tooFar
     }

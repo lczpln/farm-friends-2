@@ -1,7 +1,7 @@
 import type { CropSheet } from '@ff2/shared'
 import { COIN_ICON } from '../../constants/ui'
 import { formatReis } from '../formatReis'
-import type { BagAction, BagEntry, BagLine, BagView } from '../BagPanel'
+import type { BagAction, BagEntry, BagLine, BagView, PriceChoice } from '../BagPanel'
 import type { Deal } from './footerDeal'
 
 /** Only a level gate can conceal an offer. Ordinary locks, repairs and missing resources stay visible. */
@@ -35,6 +35,18 @@ export function shopPages(view: BagView, size: number) {
 export function quantityFor(action: BagAction | undefined, previous?: number) {
   const max = Math.max(1, action?.max ?? 1)
   return Math.max(1, Math.min(max, previous ?? (action?.startMax ? max : 1)))
+}
+
+/** The price to show: the one picked, held inside the action's band; undefined when it has none to pick. */
+export function priceFor(action: BagAction | undefined, previous?: number): number | undefined {
+  const choice = action?.price
+  return choice && Math.max(choice.min, Math.min(choice.max, previous ?? choice.start))
+}
+
+/** One press of the price's minus or plus: to the next round step, and never out of the band. */
+export function steppedPrice({ min, max, step }: PriceChoice, price: number, dir: -1 | 1): number {
+  const next = dir > 0 ? (Math.floor(price / step) + 1) * step : (Math.ceil(price / step) - 1) * step
+  return Math.max(min, Math.min(max, next))
 }
 
 export const holdDelay = (steps: number) => (steps === 0 ? 370 : steps < 5 ? 135 : steps < 11 ? 78 : 42)

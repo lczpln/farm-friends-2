@@ -18,11 +18,13 @@ export function checkPlacedBuild(doc: PlayerDoc, what: PlacedBuildId): FarmRefus
   if (hasJobRunning(doc)) return FARM_REFUSAL.workBusy
   const current = isBarnBuildId(what) ? doc.barn.size : doc.coop.size
   if (
-    what === BUILD_ID.workbench
-      ? doc.layout.placed.some((p) => p.frame === WORKBENCH_FRAME)
-      : row.from === null
-        ? doc.coop.silo.built
-        : current !== row.from
+    what === BUILD_ID.secondGarden
+      ? !!doc.layout.secondGarden
+      : what === BUILD_ID.workbench
+        ? doc.layout.placed.some((p) => p.frame === WORKBENCH_FRAME)
+        : row.from === null
+          ? doc.coop.silo.built
+          : current !== row.from
   )
     return FARM_REFUSAL.locked
   if (doc.wallet.reis < row.reis) return FARM_REFUSAL.notEnoughMoney

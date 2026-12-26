@@ -1,7 +1,7 @@
 import { findPath, findPathBeside, tileToWorld, vec2, type CollisionGrid, type UsePlace, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { WALK_TARGET_KEY } from '../constants/assets'
-import { CAMERA_RECENTRE_MS } from '../constants/camera'
+import { CAMERA_RECENTRE_MS, ROAD_END_DOWN_VIEW } from '../constants/camera'
 import { DEPTH } from '../constants/depth'
 import type { Player } from '../entities/Player'
 import type { KeyboardDirection } from '../input/KeyboardDirection'
@@ -169,6 +169,11 @@ export class WorldWalker {
   /** The view glides to a world point and stays there (a trade framing its NPC) until a walk or a recentre. */
   lookAt(x: number, y: number, ms = CAMERA_RECENTRE_MS): void {
     this.view.glideTo({ x, y }, ms)
+  }
+
+  /** The view glides to where a road leaves the map (a tap on its pin), with the road in sight above its end. */
+  lookAtRoadEnd(end: Vec2): void {
+    this.view.glideToShare(end, ROAD_END_DOWN_VIEW, CAMERA_RECENTRE_MS)
   }
 
   track(target: Vec2) {

@@ -17,6 +17,10 @@ import {
   PLAYER_GROUP_MAX,
   type Vec2,
   BLOCK_ORDER,
+  STALL_MSG,
+  stallSpotOf,
+  type GateStallReply,
+  type StallAction,
 } from '@ff2/shared'
 import type { FarmerState } from './FarmRoomState'
 import type { NewTrailGate, OwnedTrailFarm } from '../social/TrailService'
@@ -29,6 +33,7 @@ import type { TrailMapBuilder } from './trailMaps'
 import { applyMove, isRecord, nearestFreeSpot } from './walking'
 import type { WorldMaps } from './worldMaps'
 import { TrailGateAccess } from './TrailGateAccess'
+import { StallNews, TrailStalls } from './TrailStalls'
 import { TrailRoomState } from './TrailRoomState'
 
 export interface TrailRoomDeps extends MapRoomDeps {
@@ -52,6 +57,8 @@ export interface TrailRoomOptions {
  */
 export abstract class TrailRoom extends MapRoom<TrailRoomState> {
   protected abstract override readonly deps: TrailRoomDeps
+  /** Shared by every trail of the server. */
+  protected abstract readonly stallNews: StallNews
   override maxClients = PLAYER_GROUP_MAX
   override state = new TrailRoomState()
   farms: readonly OwnedTrailFarm[] = []
@@ -60,6 +67,7 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
   private readonly raised: TrailGateMessage[] = []
   private map!: GameMap
   private access!: TrailGateAccess
+  private stalls!: TrailStalls
   /** Seats whose friendship is being looked up at a gate: a second tap waits for it. */
   private readonly checkingGate = new Set<string>()
   /** The sky over every biome stretch (the trail always has one per biome). */
@@ -74,8 +82,22 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
+    this.stalls = new TrailStalls({
+      ...this.deps,
+      news: this.stallNews,
+      farms: () => this.farms,
+      spotOf: (farm) => stallSpotOf(this.map, farm),
+      shown: this.state.stalls,
+    })
+    for (const action of ['put', 'withdraw', 'collect', 'buy'] as const) {
+      this.onMessage(STALL_MSG[action], (client, message) => this.onStall(client, action, message))
+    }
     this.skies = new TrailSkyFeed(this.deps.weather, BLOCK_ORDER)
     this.clock.setInterval(() => this.skies.tick((type, message) => this.broadcast(type, message)), SKY_CHECK_MS)
+  }
+
+  override onDispose(): void {
+    this.stalls.close()
   }
 
   /** Raises a new farm's gate before everyone here; nothing when its biome has no lot left (the next trail has it). */
@@ -86,6 +108,7 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
     this.farms = [...this.farms, { ...farm, lot }]
     this.map = this.deps.buildTrailMap(this.farms)
     this.access.add(farm)
+    this.stalls.show(farm.ownerId)
     const message: TrailGateMessage = { gate: { ...gate, lot } }
     this.raised.push(message)
     this.broadcast(TRAIL_MSG.gate, message)
@@ -200,6 +223,16 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
     if (reply) client.send(TRAVEL_MSG.traveled, reply)
   }
 
+  private onStall(client: SeatClient, action: StallAction, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const session = client.userData
+    if (!farmer || !session || session.traveled) return
+    const { playerId, name } = session.auth
+    const outcome = this.stalls.run(action, { playerId, name, at: { x: farmer.x, y: farmer.y } }, message)
+    if (!outcome) return
+    client.send(STALL_MSG.result, { ...outcome, serverTime: this.deps.now() } satisfies GateStallReply)
+  }
+
   private onTime(client: SeatClient, message: unknown): void {
     if (!isRecord(message) || typeof message.clientTime !== 'number') return
     client.send(FARM_MSG.time, { clientTime: message.clientTime, serverTime: this.deps.now() } satisfies TimeReply)
@@ -208,7 +241,9 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
 
 /** Binds the room to the server's store, maps and clock (Colyseus builds rooms with no arguments). */
 export function trailRoomWith(deps: TrailRoomDeps): new () => TrailRoom {
+  const stallNews = new StallNews()
   return class BoundTrailRoom extends TrailRoom {
     protected readonly deps = deps
+    protected readonly stallNews = stallNews
   }
 }

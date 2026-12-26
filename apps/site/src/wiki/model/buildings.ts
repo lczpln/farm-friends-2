@@ -1,18 +1,6 @@
 /** Tio Cedinho's buildings and the workbench's machines: price, materials and time, read from their own tables. */
-import {
-  BARN_BUILDS,
-  BUILD_HOURS,
-  BUILD_ID,
-  COOP_BUILDS,
-  HOUR_MS,
-  MACHINES,
-  MACHINE_IDS,
-  WORKBENCH_BUILD,
-  type BuildId,
-} from '@ff2/shared'
+import { BUILD_HOURS, BUILD_ID, HOUR_MS, MACHINES, MACHINE_IDS, PLACED_BUILDS, type BuildId } from '@ff2/shared'
 import { materialsOf } from './materials'
-
-const BUILDS = { ...COOP_BUILDS, ...BARN_BUILDS, [BUILD_ID.workbench]: WORKBENCH_BUILD }
 
 const ICON: Readonly<Record<BuildId, string>> = {
   'coop-4': 'desbloqueio-galinheiro',
@@ -20,19 +8,20 @@ const ICON: Readonly<Record<BuildId, string>> = {
   'coop-12': 'desbloqueio-galinheiro',
   silo: 'desbloqueio-silo',
   bancada: 'desbloqueio-bancada',
+  [BUILD_ID.secondGarden]: 'cerca',
   'barn-4': 'desbloqueio-celeiro',
   'barn-8': 'desbloqueio-celeiro',
   'barn-12': 'desbloqueio-celeiro',
 }
 
 export const buildRows = () =>
-  (Object.keys(BUILDS) as BuildId[])
+  (Object.keys(PLACED_BUILDS) as BuildId[])
     .map((id) => ({
       id,
       icon: ICON[id],
-      nivel: BUILDS[id].nivel,
-      reis: BUILDS[id].reis,
-      materials: materialsOf(BUILDS[id].materials),
+      nivel: PLACED_BUILDS[id].nivel,
+      reis: PLACED_BUILDS[id].reis,
+      materials: materialsOf(PLACED_BUILDS[id].materials),
       workMs: BUILD_HOURS[id] * HOUR_MS,
     }))
     .sort((a, b) => a.nivel - b.nivel)

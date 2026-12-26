@@ -1,5 +1,6 @@
 import { bicaAtLevel } from '../repairs/repairPieces'
 import { pieceAt } from '../wilds/wildCollision'
+import { BUILD_ID } from '../constants/builds'
 import { ZONE_KIND } from '../constants/reach'
 import { fieldZoneOrigin, GARDEN_MARGIN_CELLS, type FieldOrigin } from '../farming/garden'
 import { fenceLines, gardenFencePieces } from '../farming/gardenFence'
@@ -7,13 +8,16 @@ import { GROUND_TERRAIN } from '../ground/constants'
 import type { Ground } from '../ground/Ground'
 import type { Vec2 } from '../iso/vector'
 import type { GameMap, MapPiece } from '../maps/GameMap'
-import type { FarmLayout, GardenSize } from '../player/PlayerDoc'
+import type { FarmLayout, GardenId, GardenSize } from '../player/PlayerDoc'
 
 // Tiled pieces have positive IDs. Reserve stable negative keys for the generated runs, even as a side grows.
 const SIDES = ['back', 'left', 'front', 'right']
 const FIRST_RUN = -1000
+export const SECOND_BICA_ID = -1201
+export const SECOND_GARDEN_SIGN_ID = -1200
 export const GARDEN_SIGN_ID = -1100
-export function fencePieceId(key: string) {
+export function fencePieceId(key: string, garden: GardenId = 'first'): number {
+  if (garden === 'second') return key === 'sign' ? SECOND_GARDEN_SIGN_ID : fencePieceId(key) - 300
   if (key === 'sign') return GARDEN_SIGN_ID
   const [side, index] = key.split(':')
   return FIRST_RUN - SIDES.indexOf(side!) * 10 - Number(index)
@@ -29,10 +33,10 @@ export function originForMove(at: Vec2): FieldOrigin {
   return { u: Math.round(at.x) - GARDEN_MARGIN_CELLS, v: Math.round(at.y) - GARDEN_MARGIN_CELLS }
 }
 
-export function gardenPiece(origin: FieldOrigin, size: GardenSize): MapPiece {
+export function gardenPiece(origin: FieldOrigin, size: GardenSize, garden: GardenId = 'first'): MapPiece {
   const { u0, v0, u1, v1 } = fenceLines(origin, size)
   return {
-    id: GARDEN_SIGN_ID,
+    id: garden === 'second' ? SECOND_GARDEN_SIGN_ID : GARDEN_SIGN_ID,
     piece: 'garden',
     position: { x: u0, y: v0 },
     footprint: [
@@ -45,13 +49,20 @@ export function gardenPiece(origin: FieldOrigin, size: GardenSize): MapPiece {
 }
 
 // Tiled owns the anchor. The rear corner stays put as the other sides expand.
-export function gardenBica(map: GameMap, original: FieldOrigin, origin: FieldOrigin, level = 0) {
+export function gardenBica(
+  map: GameMap,
+  original: FieldOrigin,
+  origin: FieldOrigin,
+  level = 0,
+  garden: GardenId = 'first',
+) {
   const bica = map.pieces.find((piece) => piece.piece === 'bica_quebrada')
   if (!bica) return
-  return pieceAt(bicaAtLevel(map, bica, level), {
+  const piece = pieceAt(bicaAtLevel(map, bica, level), {
     u: bica.position.x + (origin.u - original.u),
     v: bica.position.y + (origin.v - original.v),
   })
+  return garden === 'second' ? { ...piece, id: SECOND_BICA_ID } : piece
 }
 
 export function recordFence(
@@ -78,7 +89,7 @@ export function moveFieldZone(map: GameMap, origin: FieldOrigin) {
   const from = fieldZoneOrigin(map)
   if (!from || (from.u === origin.u && from.v === origin.v)) return
   map.zones = map.zones.map((zone) =>
-    zone.kind !== ZONE_KIND.plot
+    zone.kind !== ZONE_KIND.plot || zone.name === BUILD_ID.secondGarden
       ? zone
       : { ...zone, area: zone.area.map((p) => ({ x: p.x + origin.u - from.u, y: p.y + origin.v - from.v })) },
   )
