@@ -360,6 +360,7 @@ export class MineScene extends Phaser.Scene {
         ),
       ],
       (id) => this.audio.play(id),
+      this.store,
     )
     this.toast = new Toast(this)
     this.voice = new SceneVoice(this, {
@@ -447,6 +448,7 @@ export class MineScene extends Phaser.Scene {
       walkTo: (u, v) => this.walker?.walkTo(u, v) ?? false,
       otherPlayers: () => this.remote.names,
       lighting: () => this.lighting.state(),
+      bagButton: () => this.bag.buttonCentre(),
       bagCell: (index) => this.bag.cellCentre(index),
       bagTab: (index) => this.bag.tabCentre(index),
       queue: () => this.queue,
@@ -558,7 +560,8 @@ export class MineScene extends Phaser.Scene {
   }
 
   private step(deltaMs: number): void {
-    const paused = this.bag.isOpen || this.hud.isMenuOpen
+    // The bag blocks new world taps, but previously ordered work continues.
+    const paused = this.hud.isMenuOpen
     this.mining.update(deltaMs, paused)
     this.passage.update((this.room!.state as MineStateView).passage, this.remote.deeds.holds(PASSAGE_ROCK.deedId))
     this.queue?.update(paused)

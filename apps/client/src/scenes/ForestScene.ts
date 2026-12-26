@@ -305,7 +305,7 @@ export class ForestScene extends Phaser.Scene {
       gift: (name) => this.gifts.start(name),
     })
     this.hud.updateTheftNews(this.store.now())
-    this.bag = new BagPanel(this, [this.bagView()], (id) => this.audio.play(id))
+    this.bag = new BagPanel(this, [this.bagView()], (id) => this.audio.play(id), this.store)
     this.toast = new Toast(this)
     this.voice = new SceneVoice(this, {
       room,

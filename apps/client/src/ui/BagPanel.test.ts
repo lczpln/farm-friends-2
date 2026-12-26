@@ -1,3 +1,5 @@
+import { createPlayerDoc, defaultStarterLook } from '@ff2/shared'
+import { PlayerStore } from '../state/PlayerStore'
 import type Phaser from 'phaser'
 import { describe, expect, it, vi } from 'vitest'
 import { MYSTERY_COLOUR, TRADE_FEEL } from '../constants/shop'
@@ -143,6 +145,17 @@ function stubDisplayObject() {
   return obj
 }
 
+function makeStore() {
+  const doc = createPlayerDoc({
+    id: 'owner',
+    look: defaultStarterLook('mulher'),
+    farm: { name: 'Sítio', biome: 'campo', world: { x: 0, y: 0 } },
+    spawn: { mapId: 'farm', x: 1, y: 1 },
+    now: 0,
+  })
+  return new PlayerStore(doc, { now: () => 0 } as PlayerStore['clock'])
+}
+
 function makeScene() {
   const images: ReturnType<typeof stubDisplayObject>[] = []
   const timers = new Set<{ at: number; run: () => void }>()
@@ -158,8 +171,8 @@ function makeScene() {
     },
   }
   const scene = {
-    game: { canvas: new EventTarget(), events: { on: vi.fn() } },
-    input: { on: vi.fn() },
+    game: { canvas: new EventTarget(), events: { on: vi.fn(), off: vi.fn() } },
+    input: { on: vi.fn(), off: vi.fn() },
     add: {
       rectangle: () => stubDisplayObject(),
       image: (_x: number, _y: number, texture: string) => {
@@ -200,7 +213,7 @@ function openShop(max = 10) {
     dealOf: () => ({ kind: 'price', qty: 1, unit: 5 }),
     actionOf: () => ({ label: 'Comprar', max, run }),
   }
-  const panel = new BagPanel(scene, [view], play)
+  const panel = new BagPanel(scene, [view], play, makeStore())
   panel.open([view])
   play.mockClear()
   const content = capturedContent!
@@ -239,7 +252,7 @@ function openSale(...stacks: [string, number][]) {
     }),
   })
   const tabs = [view(() => [...held.keys()]), view(() => ['semente-milho'])]
-  const panel: BagPanel = new BagPanel(scene, tabs, vi.fn())
+  const panel: BagPanel = new BagPanel(scene, tabs, vi.fn(), makeStore())
   panel.open(tabs)
   const content = capturedContent!
   const cell = (index: number) => ({ x: 1 + 58 * index + 29, y: 85 })
@@ -331,7 +344,7 @@ describe('a trade on the action plank', () => {
 describe('BagPanel shop controls', () => {
   it('shows the whole grid with Patricia’s hen and two level-gated animals and restores the icon atlas in the next shop', () => {
     const { scene, images } = makeScene()
-    const bag = new BagPanel(scene, [], vi.fn())
+    const bag = new BagPanel(scene, [], vi.fn(), makeStore())
     const doc = {
       progress: { level: 22 },
       coop: { size: 4, hens: [] },
@@ -407,7 +420,7 @@ describe('BagPanel shop controls', () => {
       actionOf: () =>
         gated ? { disabled: true, locked: true, label: 'Libera no nível 2' } : { label: 'Faltam réis', disabled: true },
     }
-    const panel = new BagPanel(scene, [view], vi.fn())
+    const panel = new BagPanel(scene, [view], vi.fn(), makeStore())
     panel.open([view])
     expect(panel.footer()).toEqual({ name: '???', receipt: [{ kind: 'word', text: 'Cresce em vagens' }] })
     const hidden = images.find((i) => i.tint === MYSTERY_COLOUR)
@@ -466,7 +479,7 @@ describe('BagPanel shop controls', () => {
       dealOf: () => ({ kind: 'price', qty: 1, unit: 5 }),
       actionOf: () => ({ label: 'Coletar' }),
     }
-    const panel = new BagPanel(scene, [view], vi.fn())
+    const panel = new BagPanel(scene, [view], vi.fn(), makeStore())
     panel.open([view])
     const tapSecond = () => {
       capturedContent!.onPointerDown?.(88, 85)
@@ -500,7 +513,7 @@ describe('BagPanel shop controls', () => {
       dealOf: () => ({ kind: 'price', qty: 2, unit: 7 }),
       onTap,
     }
-    const panel = new BagPanel(scene, [gift], vi.fn())
+    const panel = new BagPanel(scene, [gift], vi.fn(), makeStore())
     panel.open([gift])
     capturedContent!.onTap(BAG.cell / 2, BAG.cell / 2)
     expect(onTap).toHaveBeenCalledTimes(1)
@@ -520,7 +533,7 @@ describe('BagPanel shop controls', () => {
       dealOf: () => ({ kind: 'note', words: 'SEMENTE' }),
       actionOf: () => ({ label: 'Nível 5', locked: true, disabled: true, onDisabled }),
     }
-    const panel = new BagPanel(scene, [view], play)
+    const panel = new BagPanel(scene, [view], play, makeStore())
     panel.open([view])
     capturedContent!.onPointerDown?.(200, 404)
     capturedContent!.onTap(200, 404)
@@ -529,4 +542,54 @@ describe('BagPanel shop controls', () => {
     expect(panel.isOpen).toBe(true)
     expect(panel.actionLabel()).toBe('Nível 5')
   })
+})
+
+it('tracks the live bag only while open and preserves the selected stack across inventory changes', () => {
+  const { scene } = makeScene()
+  const store = makeStore()
+  const { doc } = store
+  doc.inventory = [{ itemId: 'milho', quality: 0, qty: 2 }]
+  const entries = vi.fn(() => doc.inventory.map((stack) => ({ ...stack, label: String(stack.qty) })))
+  const view: BagView = {
+    shop: true,
+    tabIcon: 'semente',
+    title: () => 'Bolsa',
+    emptyTitle: 'Vazio',
+    entries,
+    dealOf: () => ({ kind: 'price', qty: 1, unit: 5 }),
+  }
+  let busy = true
+  const panel = new BagPanel(scene, [view], vi.fn(), store, () => busy)
+  panel.toggle()
+  expect(panel.isOpen).toBe(false)
+  store.changed()
+  expect(entries).not.toHaveBeenCalled()
+  busy = false
+  panel.toggle()
+  doc.inventory = doc.inventory.map((stack) => ({ ...stack }))
+  store.changed()
+  expect(entries).toHaveBeenCalledTimes(1)
+  doc.inventory[0]!.qty++
+  store.changed()
+  expect(panel.selectedEntry()).toMatchObject({ itemId: 'milho', qty: 3 })
+  doc.inventory.unshift({ itemId: 'alface', quality: 0, qty: 1 })
+  store.changed()
+  expect(panel.shownEntries()).toHaveLength(2)
+  expect(panel.selectedEntry()?.itemId).toBe('milho')
+  doc.inventory.pop()
+  store.changed()
+  expect(panel.selectedEntry()?.itemId).toBe('alface')
+  panel.open([{ ...view }])
+  entries.mockClear()
+  doc.inventory.length = 0
+  store.changed()
+  expect(entries).not.toHaveBeenCalled()
+  panel.toggle()
+  expect(panel.shownEntries()).toHaveLength(0)
+  for (const [event, handler] of vi.mocked(scene.events.once).mock.calls) {
+    if (event === 'shutdown') handler()
+  }
+  doc.inventory.push({ itemId: 'milho', quality: 0, qty: 2 })
+  store.changed()
+  expect(entries).toHaveBeenCalledTimes(1)
 })
