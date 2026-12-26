@@ -417,6 +417,7 @@ export class TrailScene extends Phaser.Scene {
         ),
       ],
       (id) => this.audio.play(id),
+      this.store,
     )
     this.toast = new Toast(this)
     this.stalls = new GateStalls({

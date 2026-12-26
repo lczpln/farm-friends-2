@@ -31,7 +31,7 @@ export class MealTag {
   constructor(
     scene: Phaser.Scene,
     private readonly store: PlayerStore,
-    beforeOpen: () => void,
+    beforeOpen: () => boolean,
     private readonly play: (sound: string) => void,
   ) {
     const { key, size, iconSize } = MEAL_RING
@@ -91,7 +91,7 @@ export class MealTag {
         const clock = mealClock(store.doc, store.now())
         if (!clock) return
         if (this.isOpen) return this.close()
-        beforeOpen()
+        if (!beforeOpen()) return
         this.read(clock)
         this.play(SOUND.open)
       })

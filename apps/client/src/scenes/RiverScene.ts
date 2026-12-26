@@ -313,7 +313,9 @@ export class RiverScene extends Phaser.Scene {
       toast: () => this.toast,
       play: (id) => this.audio.play(id),
     })
+    const fishingBusy = () => !!this.fishing?.ownsTap
     this.hud = new FarmHud(this, this.store, {
+      panelsBlocked: fishingBusy,
       playerName: () => ownFarmerName(this.room),
       play: (id, semitones, gain) => this.audio.play(id, semitones, gain),
       onMenuOpen: () => {
@@ -323,7 +325,7 @@ export class RiverScene extends Phaser.Scene {
       gift: (name) => this.gifts.start(name),
     })
     this.hud.updateTheftNews(this.store.now())
-    this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
+    this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id), this.store, fishingBusy)
     this.toast = new Toast(this)
     this.voice = new SceneVoice(this, {
       room,
@@ -399,6 +401,10 @@ export class RiverScene extends Phaser.Scene {
         : undefined
     this.fishing = new FishingSpot(this, this.session, this.toast, {
       lesson,
+      closePanels: () => {
+        this.bag.close()
+        this.hud.closeMenu()
+      },
       spent: (energy, at) => feedback.emit('worked', { energy, screenX: at.x, screenY: at.y }),
       hooked: () => sendIfOpen(room, FARM_MSG.hooked),
       rodReady: () => undefined,
@@ -470,7 +476,7 @@ export class RiverScene extends Phaser.Scene {
         fishingTaps.delete(pointer)
         if (!this.fishing.ownsTap) return
         fishingTaps.add(pointer)
-        if (!this.fishing.lesson?.takesTap(pointer, over)) this.fishing.tap()
+        this.fishing.pointerDown(pointer, over, this.startsOnUi(over))
       },
     )
     listenForTaps(this, (worldX, worldY, over, pointer) => {

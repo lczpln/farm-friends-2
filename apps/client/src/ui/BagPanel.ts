@@ -1,7 +1,16 @@
+import type { PlayerStore } from '../state/PlayerStore'
 import { isDesktopLayout } from '../constants/render'
 import { THEFT_ICON } from '../constants/theft'
 import Phaser from 'phaser'
-import { type CropSheet, itemInfo, decorationById, isDecorationId } from '@ff2/shared'
+import {
+  type PlayerDoc,
+  type ItemStack,
+  pendingLoot,
+  type CropSheet,
+  itemInfo,
+  decorationById,
+  isDecorationId,
+} from '@ff2/shared'
 import { decorationName } from '../constants/decoration'
 import { MYSTERY_COLOUR, MYSTERY_NAME, TRADE_FEEL } from '../constants/shop'
 import { SOUND } from '../constants/audio'
@@ -178,6 +187,27 @@ type PlaySound = (id: string) => void
 const sameStack = (a: BagEntry, b: BagEntry) =>
   a.itemId === b.itemId && a.quality === b.quality && a.pendingLoot === b.pendingLoot && a.slot === b.slot
 
+// Prediction mutates stacks in place, while server reconciliation can replace them without changing their values.
+function bagSnapshot(doc: PlayerDoc) {
+  const inventory = doc.inventory.map((stack) => ({ ...stack }))
+  const loot = pendingLoot(doc)
+  const level = doc.progress.level
+  const rod = doc.tools.tiers.vara
+  const bait = doc.fishing.bait
+  const unchanged = (before: ItemStack[], after: ItemStack[]) =>
+    before.length === after.length &&
+    before.every(({ itemId, quality, qty }, i) => {
+      const stack = after[i]!
+      return stack.itemId === itemId && stack.quality === quality && stack.qty === qty
+    })
+  return () =>
+    level === doc.progress.level &&
+    rod === doc.tools.tiers.vara &&
+    bait === doc.fishing.bait &&
+    unchanged(inventory, doc.inventory) &&
+    (doc.steal.visit ? unchanged(loot, pendingLoot(doc)) : loot.length === 0)
+}
+
 interface Cell {
   icon: Phaser.GameObjects.Image
   slot: Phaser.GameObjects.Image
@@ -236,6 +266,7 @@ export class BagPanel {
     return { cell: 58, x: 1, y: 56 }
   }
   private entries: readonly BagEntry[] = []
+  private bagUnchanged?: () => boolean
   private views: readonly BagView[] = []
   private viewIndex = 0
   /** Cells with an item, and cells drawn (the empty slots after them fill the rows). */
@@ -248,7 +279,8 @@ export class BagPanel {
     private readonly scene: Phaser.Scene,
     private readonly bagViews: readonly BagView[],
     private readonly play: PlaySound,
-    beforeToggle?: () => void,
+    private readonly store: Pick<PlayerStore, 'onChange' | 'doc'>,
+    private readonly blocked?: () => boolean,
   ) {
     this.controls = new ShopControls(scene)
     this.input = new ShopInput(scene, this.controls, {
@@ -273,7 +305,6 @@ export class BagPanel {
       play,
     })
     this.button = new BagButton(scene, () => {
-      beforeToggle?.()
       this.toggle()
     })
     this.sheet = new BagSheet(
@@ -302,7 +333,18 @@ export class BagPanel {
       this.refresh()
     }
     scene.scale.on(Phaser.Scale.Events.RESIZE, onResize)
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.scale.off(Phaser.Scale.Events.RESIZE, onResize))
+    // All scenes share the live bag. Shops using the same sheet own their refresh and trade animations.
+    const unsubscribe = store.onChange(() => {
+      if (this.showingBag && !this.bagUnchanged?.()) this.refresh()
+    })
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      unsubscribe()
+      scene.scale.off(Phaser.Scale.Events.RESIZE, onResize)
+    })
+  }
+
+  get showingBag(): boolean {
+    return this.isOpen && this.views === this.bagViews
   }
 
   get isOpen(): boolean {
@@ -405,6 +447,7 @@ export class BagPanel {
   }
 
   toggle(): void {
+    if (this.blocked?.()) return
     this.play(SOUND.tap)
     if (this.isOpen && (!this.shop || this.views === this.bagViews)) this.close()
     else this.open(this.bagViews)
@@ -675,12 +718,18 @@ export class BagPanel {
   private draw(): boolean {
     const view = this.views[this.viewIndex]
     if (!view) return false
+    if (this.views === this.bagViews) this.bagUnchanged = bagSnapshot(this.store.doc)
     const selectedBefore = this.selected >= 0 ? this.entries[this.selected] : undefined
     const { columns } = BAG
     const shopRows = view.minRows ?? 3
     let pageSlots: number | undefined
     if (view.shop) {
       const pages = shopPages(view, shopRows * columns)
+      // Removing a stack can shift the selected one across a page boundary.
+      if (selectedBefore && this.views === this.bagViews) {
+        const page = pages.findIndex(({ entries }) => entries.some((entry) => sameStack(entry, selectedBefore)))
+        if (page >= 0) this.page = page
+      }
       this.pages = pages.length
       this.page = Math.min(this.page, pages.length - 1)
       const current = pages[this.page]!
