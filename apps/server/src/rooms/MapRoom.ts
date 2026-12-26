@@ -156,6 +156,8 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
         name,
         look: JSON.stringify(doc.look),
         axe: doc.tools.tiers.machado,
+        rod: doc.tools.tiers.vara,
+        cast: '',
         owner: this.ownedBy(playerId),
         area,
         x,

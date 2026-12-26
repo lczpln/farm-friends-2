@@ -1,4 +1,4 @@
-import { tileToWorld, vec2 } from '@ff2/shared'
+import { tileToWorld, vec2, type CastPhase } from '@ff2/shared'
 import type { BagPanel } from '../ui/BagPanel'
 import type Phaser from 'phaser'
 import type { SceneChores } from '../chores/SceneChores'
@@ -181,8 +181,8 @@ export interface RiverFishingDebug {
   bank: { u: number; v: number } | null
   msToTarget: number | null
   catchText: string | null
-  /** The labels over other anglers now, by their text. */
-  othersCatches: string[]
+  /** What the other anglers' lines are doing now, and the words over what they landed. */
+  others: { phases: CastPhase[]; catches: string[] }
 }
 
 /** World px on the page (CSS px), for a scene's main camera. */

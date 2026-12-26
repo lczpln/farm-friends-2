@@ -164,13 +164,44 @@ export const REEL_RETRIES = 3
 export const ROD = {
   tipPoint: 'vara.ponta',
   lineAfterMs: 360,
+  /** How long the whole `lancar` cycle lasts. */
+  castMs: 630,
 } as const
 
-/** Someone else's catch on the Rio da estrada (#275): its name and size float over their head this long. */
-export const OTHERS_CATCH = {
-  showMs: 2000,
-  /** World px above the angler's foot where the label's bottom sits (over the name chip). */
-  liftPx: atDensity(40),
+/** The frame of the `puxar` cycle with the rod furthest back. */
+const ROD_BACK_FRAME = 2
+
+/**
+ * Another player fishing (Lucas 2026-12-26), seen by whoever is on the same map: their cast, the line, the fight, and
+ * the fish rising from the water to be held over their hat with its name and size.
+ */
+export const OTHERS_FISHING = {
+  /** A cast older than this was thrown before this player looked: the line is simply out. */
+  freshCastMs: 1500,
+  /** Where the rod swings over an angler (world px from their foot): their name keeps off it. */
+  rod: { halfWidth: atDensity(14), top: atDensity(38), bottom: atDensity(20) },
+  /** The rod goes up this long after the cast is seen: the name over the angler has gone by then. */
+  castLeadMs: 120,
+  /** The splash's first frame is a small ring that reads as a square, not as water. */
+  splashFromFrame: 2,
+  /** The strike: the rod jerks back and stays there for a moment while water flies up all round the float. */
+  strike: {
+    frame: ROD_BACK_FRAME,
+    ms: 220,
+    splashes: [
+      { x: 0, y: 0 },
+      { x: -atDensity(6), y: atDensity(1) },
+      { x: atDensity(6), y: atDensity(1) },
+    ],
+  },
+  /** While it fights the fish runs from side to side with the float, splashing as it turns at each haul of the rod. */
+  run: { px: atDensity(3), pullMs: 400 },
+  /** A fish that gets away falls back in without rising to anyone's face. */
+  leapHeight: atDensity(12),
+  /** Between the papers of two catches side by side. */
+  labelGap: atDensity(2),
+  /** The catch shows this long, its rise included. */
+  showMs: 2300,
   shrinkMs: 180,
   shrinkTo: 0.6,
 } as const

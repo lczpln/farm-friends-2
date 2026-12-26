@@ -20,7 +20,6 @@ vi.mock('./FishingView', () => ({
   FishingView: class {
     drawLine = vi.fn()
     placeLine = vi.fn()
-    showLine = vi.fn()
     showBiteMark = mark
     showFight = vi.fn()
     hide = hide
@@ -51,6 +50,7 @@ function setup() {
   const hooks = {
     lesson,
     spent,
+    hooked: vi.fn(),
     rodReady: ready,
     toScreen: () => ({ x: 10, y: 20 }),
     noEnergy: vi.fn(),
@@ -84,7 +84,7 @@ describe('confirmed fishing feedback', () => {
     const done = lesson.introduce.mock.calls[0]![0]
     done()
     done()
-    expect(run).toHaveBeenCalledExactlyOnceWith({ type: FARM_COMMAND.cast })
+    expect(run).toHaveBeenCalledExactlyOnceWith({ type: FARM_COMMAND.cast, float: { x: 2, y: 1 } })
     expect(lesson.show).toHaveBeenLastCalledWith('wait')
     events.emit('answered', { type: FARM_COMMAND.cast }, accepted)
     expect(spent).toHaveBeenCalledOnce()

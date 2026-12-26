@@ -2,12 +2,12 @@ import { RING_TARGET, VANISH_FROM_RING, type Beat, type RhythmFight, type TapRes
 import type Phaser from 'phaser'
 import { ICONS_KEY } from '../constants/entry'
 import { BITE_CUE, BOBBER, CATCH_POP, FIGHT_VIEW, FISHING_TEXT } from '../constants/fishing'
-import { DEPTH } from '../constants/depth'
 import { StarReveal } from '../ui/StarReveal'
 import { FEEL, STAR_REVEAL, UI_DEPTH } from '../constants/ui'
 import type { ScreenPoint } from '../ui/kit/FlyingIcons'
 import { PaperLabel } from '../ui/kit/PaperLabel'
 import { addIcon, iconFrame } from '../ui/icons'
+import { FishingLine } from './FishingLine'
 import type { WaterFloat } from '../world/water/waterRings'
 
 /** The words shown under the bar for each scored tap. */
@@ -28,7 +28,7 @@ export type ToScreen = (world: Vec2) => ScreenPoint
  * has its own Graphics so the last hit can finish as the fish rises.
  */
 export class FishingView {
-  private readonly world: Phaser.GameObjects.Graphics
+  private readonly line: FishingLine
   private readonly screen: Phaser.GameObjects.Graphics
   private readonly burst: Phaser.GameObjects.Graphics
   private readonly burstProgress = { t: 0 }
@@ -41,16 +41,13 @@ export class FishingView {
   private readonly catchIcon: Phaser.GameObjects.Image
   private wordLeftMs = 0
   private readonly foot = { x: 0, y: 0 }
-  private readonly hand = { x: 0, y: 0 }
   private readonly bobber = { x: 0, y: 0 }
-  private floating: WaterFloat | undefined
 
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly toScreen: ToScreen,
   ) {
-    // The bobber lies on the water, under everyone standing.
-    this.world = scene.add.graphics().setDepth(DEPTH.groundMarkers)
+    this.line = new FishingLine(scene)
     this.screen = scene.add.graphics().setScrollFactor(0).setDepth(UI_DEPTH)
     this.burst = scene.add
       .graphics()
@@ -88,55 +85,37 @@ export class FishingView {
   placeLine(footX: number, footY: number, bobberX: number, bobberY: number): void {
     this.foot.x = footX
     this.foot.y = footY
-    this.hand.x = footX
-    this.hand.y = footY - BOBBER.handLiftPx
     this.bobber.x = bobberX
     this.bobber.y = bobberY
+    this.line.place({ x: footX, y: footY - BOBBER.handLiftPx }, this.bobber)
   }
 
   /** The line now leaves this point (world px): the rod's tip as the farmer moves it. */
   moveHand(x: number, y: number): void {
-    this.hand.x = x
-    this.hand.y = y
+    this.line.moveHand(x, y)
   }
 
   /** The float while it lies on the water (world px): the water rests and rings round it. */
   get float(): WaterFloat | undefined {
-    return this.floating
+    return this.line.float
   }
 
   /** No line yet: the rod is still throwing it. */
   clearLine(): void {
-    this.floating = undefined
-    this.world.clear()
-  }
-
-  /**
-   * The line in the water: floating (`bite` = 0) or pulled under by a bite (0-1). `biteAgeMs` is how long the fish
-   * has been biting (null while it has not): splash rings spread from the bobber meanwhile.
-   */
-  drawLine(timeMs: number, bite: number, biteAgeMs: number | null, strainAge?: number): void {
-    const g = this.world.clear()
-    const bob = Math.round(Math.sin((timeMs / BOBBER.bobMs) * Math.PI * 2) * BOBBER.bobPx)
-    const twitch = bite > 0 && Math.floor(timeMs / BOBBER.twitchMs) % 2 === 0 ? 1 : 0
-    const x = Math.round(this.bobber.x)
-    const y = Math.round(this.bobber.y + bob + bite * BOBBER.dipPx + twitch)
-    if (biteAgeMs !== null) {
-      this.drawSplash(g, biteAgeMs)
-      this.placeBiteMark(biteAgeMs)
-    }
-    const strain = strainAge === undefined ? 0 : Math.max(0, 1 - strainAge / BOBBER.strainMs)
-    const shake = Math.round(Math.sin(((strainAge ?? 0) / BOBBER.strainMs) * Math.PI * 4) * BOBBER.strainPx * strain)
-    this.drawSaggingLine(g, x, y - BOBBER.radius, BOBBER.lineSagPx * (1 - bite), shake, strain)
-    this.floating = { x, y, biting: bite > 0 }
-    const r = BOBBER.radius
-    g.fillStyle(BOBBER.colours.outline).fillCircle(x, y, r + 1)
-    g.fillStyle(BOBBER.colours.bottom).fillCircle(x, y, r)
-    if (bite < 1) g.fillStyle(BOBBER.colours.top).fillRect(x - r, y - r, r * 2, r)
+    this.line.clear()
   }
 
   showBiteMark(shown: boolean): void {
     this.mark.setVisible(shown)
+  }
+
+  /**
+   * The line in the water, as FishingLine draws it, with the "!" over the farmer once the fish has been biting for
+   * `biteAgeMs`.
+   */
+  drawLine(timeMs: number, bite: number, biteAgeMs: number | null, strainAge?: number): void {
+    this.line.draw(timeMs, bite, biteAgeMs, strainAge)
+    if (biteAgeMs !== null) this.placeBiteMark(biteAgeMs)
   }
 
   /** Animate from the bite clock itself so a delayed frame never restarts the pop or outlives the cue. */
@@ -260,13 +239,12 @@ export class FishingView {
       onComplete: () => {
         icon.setVisible(false)
         splash()
-        this.world.setVisible(true)
         this.scene.tweens.add({
           targets: { ms: 0 },
           ms: BITE_CUE.ringPeriodMs,
           duration: BITE_CUE.ringPeriodMs,
-          onUpdate: (_tween, target) => this.drawSplash(this.world.clear(), target.ms),
-          onComplete: () => this.showLine(false),
+          onUpdate: (_tween, target) => this.line.drawSplashOnly(target.ms),
+          onComplete: () => this.hideLine(),
         })
         this.scene.time.delayedCall(CATCH_POP.holdMs, () => {
           this.escapeLabel.hide()
@@ -317,13 +295,9 @@ export class FishingView {
     })
   }
 
-  showLine(shown: boolean): void {
-    if (!shown) this.floating = undefined
-    this.world.setVisible(shown)
-    if (!shown) {
-      this.world.clear()
-      this.showBiteMark(false)
-    }
+  hideLine(): void {
+    this.line.clear()
+    this.showBiteMark(false)
   }
 
   showFight(shown: boolean): void {
@@ -336,7 +310,7 @@ export class FishingView {
   }
 
   hide(): void {
-    this.showLine(false)
+    this.hideLine()
     this.showFight(false)
   }
 
@@ -347,46 +321,6 @@ export class FishingView {
 
   private barTop(cy: number): number {
     return cy + FIGHT_VIEW.ringRadius + FIGHT_VIEW.bar.gap
-  }
-
-  /** The line from the rod's tip to (x, y), hanging `sag` px at its middle: a quadratic curve in straight pieces. */
-  private drawSaggingLine(
-    g: Phaser.GameObjects.Graphics,
-    x: number,
-    y: number,
-    sag: number,
-    shake: number,
-    strain: number,
-  ): void {
-    const x0 = this.hand.x + Math.sign(x - this.hand.x) * Math.round(BOBBER.radius * strain)
-    const y0 = this.hand.y + Math.round(BOBBER.radius * strain)
-    if (strain > 0) {
-      // A loaded rod flexes beyond the baked tip towards the water.
-      g.lineStyle(BOBBER.strainPx, BOBBER.colours.outline).beginPath().moveTo(this.hand.x, this.hand.y)
-      g.lineTo(x0, this.hand.y).lineTo(x0, y0).strokePath()
-    }
-    // The control point of a curve whose middle hangs `sag` below the chord's middle.
-    const cx = (x0 + x) / 2 + 2 * shake
-    const cy = (y0 + y) / 2 + sag * 2
-    g.lineStyle(1, BOBBER.colours.line, BOBBER.lineAlpha)
-    g.beginPath()
-    g.moveTo(x0, y0)
-    for (let i = 1; i <= BOBBER.lineSegments; i++) {
-      const t = i / BOBBER.lineSegments
-      const u = 1 - t
-      g.lineTo(u * u * x0 + 2 * u * t * cx + t * t * x, u * u * y0 + 2 * u * t * cy + t * t * y)
-    }
-    g.strokePath()
-  }
-
-  private drawSplash(g: Phaser.GameObjects.Graphics, ageMs: number): void {
-    const { rings, ringPeriodMs, ringMaxPx, ringAlpha, ringSquash } = BITE_CUE
-    for (let i = 0; i < rings; i++) {
-      const t = ((ageMs + (i * ringPeriodMs) / rings) % ringPeriodMs) / ringPeriodMs
-      const w = Math.max(1, Math.round(t * ringMaxPx * 2))
-      g.lineStyle(1, BOBBER.colours.line, ringAlpha * (1 - t))
-      g.strokeEllipse(this.bobber.x, this.bobber.y, w, Math.max(1, Math.round(w * ringSquash)))
-    }
   }
 
   /** A cream dash stays readable even when the red ring crosses dark water or grass. */

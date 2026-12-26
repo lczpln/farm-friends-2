@@ -37,7 +37,7 @@ import { ACTION, GROUND_TARGET } from '../constants/interaction'
 import { PIECE_LOOPS } from '../constants/motion'
 import { FOREST_TEXT, WILD_TEXT, type WildAction } from '../constants/wilds'
 import type { Player } from '../entities/Player'
-import { chopLoudness } from '../farm/chopEarshot'
+import { loudnessAt } from '../audio/earshot'
 import { OthersChops } from '../farm/OthersChops'
 import { PieceXp } from '../farm/PieceXp'
 import { CHOP_SOUNDS, TreeChop, type Blow, type Felling } from '../farm/TreeChop'
@@ -359,7 +359,7 @@ export class ForestWork implements ChoreClearing {
     if (isOwn) this.worked(cut ? wildSheetOf(cut.stage)!.energyPerHit : TREE_PLANT_ENERGY)
     const seat = isOwn ? undefined : this.seatOf(playerId)
     if (!cut) {
-      const loudness = seat ? chopLoudness(seat.farmer, this.player.position) : 1
+      const loudness = seat ? loudnessAt(seat.farmer, this.player.position) : 1
       if (loudness > 0) this.audio.play(SOUND.treePlant, undefined, loudness)
       return
     }

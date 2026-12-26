@@ -66,6 +66,10 @@ export const FARM_MSG = {
   theft: 'theft',
   /** server -> visitors in the yard: the owner struck a wild thing (`CutNotice`), before the state shows what it left. */
   cut: 'cut',
+  /** client -> server: the fish is on my hook (looks only: the reel decides). */
+  hooked: 'hooked',
+  /** server -> the others on the map: how somebody's line came in (`LineEnd`). */
+  lineEnd: 'line-end',
 } as const
 
 /**
@@ -286,6 +290,10 @@ export interface FarmerView {
   look: string
   /** The tier of their axe: others see it in their hands as they fell a tree. */
   axe: number
+  /** The tier of their fishing rod, as of their last cast. */
+  rod: number
+  /** Their line while it is in the water (CastView as JSON), else ''. */
+  cast: string
   owner: boolean
   x: number
   y: number
