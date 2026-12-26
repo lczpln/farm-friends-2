@@ -170,13 +170,21 @@ export const HOME_PIN = {
 } as const
 
 /**
- * The way to Vila do Sino on the trail (Lucas 2026-12-25): the edge pin with its bell tower and houses, pointing at the wooden
- * sign where its road leaves the corridor. The sign's drawing around its foot (world px), as the gate's above.
+ * A pin at the end of a road that leaves the map: the road's mouth around the middle of its door (world px). The pin
+ * shows once none of it is on the screen.
+ */
+export const ROAD_END_PIN = {
+  halfWidth: atDensity(24),
+  height: atDensity(12),
+} as const
+
+/**
+ * The way to Vila do Sino on the trail (Lucas 2026-12-25): the edge pin with its bell tower, pointing at the end of the
+ * village's road, where one goes through (Lucas 2026-12-26: not at the wooden sign beside it).
  */
 export const VILLAGE_PIN = {
   icon: 'vila',
-  halfWidth: atDensity(32),
-  height: atDensity(40),
+  ...ROAD_END_PIN,
 } as const
 
 /**
