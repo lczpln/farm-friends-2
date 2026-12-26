@@ -84,10 +84,25 @@ export function victimDayLimit(owner: PlayerDoc): number {
   return Math.floor(theftCapacity(owner) * THEFT.victimShare)
 }
 
+/** What this player took from that farm today. */
+export function farmTheftsToday(thief: PlayerDoc, ownerId: PlayerId, now: EpochMs): number {
+  const count = thief.steal.takenFrom?.[ownerId]
+  return count ? countToday(count, now) : 0
+}
+
 /** Thefts this player may still do today on that farm, leaving the day's total aside. */
 export function farmTheftsLeft(thief: PlayerDoc, ownerId: PlayerId, now: EpochMs): number {
-  const count = thief.steal.takenFrom?.[ownerId]
-  return Math.max(0, THEFT.perThiefFarmDay - (count ? countToday(count, now) : 0))
+  return Math.max(0, THEFT.perThiefFarmDay - farmTheftsToday(thief, ownerId, now))
+}
+
+/** A farm as everyone on it sees how much may still be taken there today. */
+export interface RobbedFarm {
+  ownerId: PlayerId
+  /** Its owner is below the Nível from which a farm may be robbed. */
+  isOwnerNew: boolean
+  /** Thefts from everyone together today, and the most there may be. */
+  suffered: number
+  ceiling: number
 }
 
 /**
@@ -95,16 +110,28 @@ export function farmTheftsLeft(thief: PlayerDoc, ownerId: PlayerId, now: EpochMs
  * limits, and why it is none. Says nothing about what is ripe there.
  */
 export function theftOutlook(owner: PlayerDoc, thief: PlayerDoc, now: EpochMs): TheftOutlook {
+  const farm: RobbedFarm = {
+    ownerId: owner.id,
+    isOwnerNew: theftLevelRefusal(owner) !== null,
+    suffered: countToday(owner.steal.lostToday, now),
+    ceiling: victimDayLimit(owner),
+  }
+  return theftOutlookOn(farm, thief, now)
+}
+
+/** The same for a thief already on the farm, who sees no more of its owner than this. */
+export function theftOutlookOn(farm: RobbedFarm, thief: PlayerDoc, now: EpochMs): TheftOutlook {
   const none = (block: TheftRefusal) => ({ left: 0, block })
-  const level = theftLevelRefusal(owner, thief)
-  if (level) return none(level)
-  if (wasCaught(thief, owner.id, now)) return none(THEFT_REFUSAL.caught)
-  if (theftsLeft(thief, now) === 0) return none(THEFT_REFUSAL.thiefLimit)
-  if (farmTheftsLeft(thief, owner.id, now) === 0) return none(THEFT_REFUSAL.farmLimit)
-  const victim = victimRefusal(owner, now)
-  if (victim) return none(victim)
-  const suffered = victimDayLimit(owner) - countToday(owner.steal.lostToday, now)
-  return { left: Math.min(theftsLeft(thief, now), farmTheftsLeft(thief, owner.id, now), suffered), block: null }
+  if (farm.isOwnerNew) return none(THEFT_REFUSAL.ownerLevel)
+  if (thief.progress.level < THEFT.minLevel) return none(THEFT_REFUSAL.visitorLevel)
+  if (wasCaught(thief, farm.ownerId, now)) return none(THEFT_REFUSAL.caught)
+  const today = theftsLeft(thief, now)
+  if (today === 0) return none(THEFT_REFUSAL.thiefLimit)
+  const here = farmTheftsLeft(thief, farm.ownerId, now)
+  if (here === 0) return none(THEFT_REFUSAL.farmLimit)
+  const spare = farm.ceiling - farm.suffered
+  if (spare <= 0) return none(THEFT_REFUSAL.victimLimit)
+  return { left: Math.min(today, here, spare), block: null }
 }
 
 /** Why nobody may rob this player now (under level, or robbed enough today), or null when they may be. */

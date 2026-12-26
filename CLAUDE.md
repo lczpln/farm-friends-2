@@ -220,7 +220,7 @@ it was drawn by the same artist as that house.
   carries `{ore, bars, at: anvil|board}`. The room checks the location and schedule and takes the ore at once.
   `deliverSmelts` runs when the mine day turns at 05:00 Brasília. `farm/SmeltDelivery` announces the bars
   on the farm (`readSmelt`). Ores have their own icons (#188).
-- Crop theft between friends (#191, `social/theft.ts`, PlayerDoc v14): a visitor's 'Pegar' on a ripe plot that can spare a unit (`canSpare`: not robbed this ripening, more than `THEFT.units` left) sends `FARM_MSG.steal`; the room's `FarmThefts` (apps/server rooms/farmThefts.ts) fills a `THEFT.takeMs` bar, broken by a step (`THEFT.stillTiles`), leaving or the owner's `catch-thief`; when full the owner's doc runs the server command `robbed` (crop `stolen`, `steal.lostToday`, and `steal.robbed` lines for Danilo's note while the owner is away) and the thief's doc gets the unit at the stars the owner would have rolled (`receiveStolen`, `steal.takenToday`). Caps per Brasília day (#651): `THEFT.perThiefDay` 9 in all, `perThiefFarmDay` 3 on one farm (`steal.takenFrom`), and per victim `victimDayLimit` = a quarter (`victimShare`, rounded down) of `theftCapacity` (garden and estufa cells, hens, milk animals; a new stealable source joins that sum). The small thief disc under the energy bar (`ui/hud/TheftTag`, Lucas 2026-12-23) counts on a pip what was taken today: from the player's farm at home, by the player on the friend's farm they visit, and away from every farm it is news from home (`FarmHud.updateTheftNews`: hidden until somebody robs the farm, then it pops in; the room resends the away owner's doc). A red padlock means the visitor can take nothing more there, a green one that the own farm can lose nothing more (`theftLimit`); a tap opens `ui/theft/TheftPanel` with the limits; before travelling they show on the friend's line (`Friend.steal`, `theftOutlook`); newcomers protected until `steal.protectedUntil`. Room state `robbable` and `PlotState.spare` gate the bubble. Client: `farm/FarmThefts` (+ `TheftBar`, paper bar in the world) shows `FARM_MSG.theft` to everyone; Danilo's note lists thefts (`readThefts`).
+- Crop theft between friends (#191, `social/theft.ts`, PlayerDoc v14): a visitor's 'Pegar' on a ripe plot that can spare a unit (`canSpare`: not robbed this ripening, more than `THEFT.units` left) sends `FARM_MSG.steal`; the room's `FarmThefts` (apps/server rooms/farmThefts.ts) fills a `THEFT.takeMs` bar, broken by a step (`THEFT.stillTiles`), leaving or the owner's `catch-thief`; when full the owner's doc runs the server command `robbed` (crop `stolen`, `steal.lostToday`, and `steal.robbed` lines for Danilo's note while the owner is away) and the thief's doc gets the unit at the stars the owner would have rolled (`receiveStolen`, `steal.takenToday`). Caps per Brasília day (#651): `THEFT.perThiefDay` 9 in all, `perThiefFarmDay` 3 on one farm (`steal.takenFrom`), and per victim `victimDayLimit` = a quarter (`victimShare`, rounded down) of `theftCapacity` (garden and estufa cells, hens, milk animals; a new stealable source joins that sum). The small thief disc under the energy bar (`ui/hud/TheftTag`, Lucas 2026-12-23) counts on a pip what was taken today: from the player's farm at home, by the player on the friend's farm they visit, and away from every farm it is news from home (`FarmHud.updateTheftNews`: hidden until somebody robs the farm, then it pops in; the room resends the away owner's doc). A red padlock means the visitor can take nothing more there, a green one that the own farm can lose nothing more (`theftLimit`); a tap opens `ui/theft/TheftPanel` with the limits; before travelling they show on the friend's line (`Friend.steal`, `theftOutlook`); newcomers protected until `steal.protectedUntil`. Room state `robbable` and `PlotState.spare` gate the bubble. Several may be told in a row (Lucas 2026-12-25): every 'Pegar' and 'Ordenhar' of a visitor is an errand in their queue (`farm/TheftErrands`; see Chores below) and waits for the bar before it. One more than may still be taken there today (`theftOutlookOn`, the one under way counted) is refused at the tap; a refusal that holds for everything there (`holdsForAll`: a limit, a full Bolsa) or being caught empties the queue; the X on the one under way breaks its bar by a step back (`stepBackFrom`). Client: `farm/FarmThefts` (+ `TheftBar`, paper bar in the world) shows `FARM_MSG.theft` to everyone; Danilo's note lists thefts (`readThefts`).
 - Friends limit (Lucas 2026-12-23): `PLAYER_GROUP_MAX` (30, shared `constants/social.ts`) is both the most players in one copy of a
   shared map and the most friends; check with `friendsAreFull`. `FriendService` refuses a request or an accept while either list is
   full (`FRIEND_REFUSAL.listFull`, `theirListFull` with the other's name), counting accepted friends only; a waiting request stays.
@@ -355,24 +355,25 @@ it was drawn by the same artist as that house.
   cells; the farmer works marked cells nearest first (`work/WorkQueue.ts`, rules in shared `farming/soil.ts`); marks are
   inset pixel diamonds (`work/WorkMarks.ts`) that never merge, pulse while waiting and swell when done. Still
   M2 (spec in the interface doc): plant with its arc of seeds, energy cost over the finger, double tap to harvest.
-- Chores, the queue of what he is told on the farm, in the mine and on the Morro (Lucas 2026-12-25; client only, the server
-  judges each blow and plot alone): an order given while he is busy waits its turn, it no longer calls off the last one.
-  `chores/SceneChores` is the queue of a map, made by its scene; `chores/FarmerChores` in it is the one owner of what he does on
-  the ground: who clears (`ChoreClearing`: `FarmClearing`, `MineMining`, `ForestWork`), the marked plots (`WorkQueue`) and the
-  well move only when it says so, so a new kind of work is a chore too, never a second thing driving him (two at once landed
-  blows from 3 tiles away). Done as told, at most `MAX_WAITING_CHORES` (shared) besides the one he is at work on; plots painted
-  in a row are one, nearest first inside it, but each tree seed is one of its own (`LONE_PLACE_ACTIONS`): its places stand apart,
-  so one number for two of them misleads (critic). Everything joins it by the action in its bubbles, the same with him busy or
-  idle: never a tap that acts by itself for some things and not for others (Lucas). What waits, or its number (`chores/ChorePin`,
-  its digit in the very middle), opens bubbles with walk and an X (`chores/ChoreTaps`). A number hides nothing one may tap, points
-  at no torch before its rock and is not cut by the screen's edge: it leans aside (`pinPose`), is smaller with the camera away and
-  folds a step before he gets there; "-2" and "+XP" show over it (`clearOfTargets`), and not at all while a sheet covers the world
-  (`FarmFeel.isCovered`: the bar and the ring tell). What the rules or his energy refuse is refused as it is chosen
-  (`chores/refuseThing`); what cannot be done when its turn comes is passed over, the reason said once, and what somebody else
-  cleared leaves the queue at once. Only the mine's passage rock, whose blows add up with everyone's, is taken with less energy
-  than it needs (`ClearingQuote.isShared`). Walking, doors, the stair, the cart's ride, shops, the chest, the mailbox, fishing and
-  a chase empty it (`FarmerChores.clear`), the Bolsa and panning do not. The view stays where the player taps while he is sent to
-  clear things.
+- Chores, the queue of what he is told on the farm, a friend's too (thefts), in the mine and on the Morro (Lucas 2026-12-25;
+  client only, the server judges each blow, plot and theft alone): an order given while he is busy waits its turn, it no longer
+  calls off the last one. `chores/SceneChores` is the queue of a map, made by its scene; `chores/FarmerChores` in it is the one
+  owner of what he does on the ground: who clears (`ChoreClearing`: `FarmClearing`, `MineMining`, `ForestWork`), the marked plots
+  (`WorkQueue`) and whatever he goes to and uses once (`Errand`: the well, a theft) move only when it says so, so a new kind of
+  work is a chore too, never a second thing driving him (two at once landed blows from 3 tiles away). Done as told, at most
+  `MAX_WAITING_CHORES` (shared) besides the one he is at work on; plots painted in a row are one, nearest first inside it, but
+  each tree seed is one of its own (`LONE_PLACE_ACTIONS`): its places stand apart, so one number for two of them misleads
+  (critic). Everything joins it by the action in its bubbles, the same with him busy or idle: never a tap that acts by itself for
+  some things and not for others (Lucas). What waits, or its number (`chores/ChorePin`, its digit in the very middle), opens
+  bubbles with walk and an X (`chores/ChoreTaps`). A number hides nothing one may tap, points at no torch before its rock, comes
+  over no theft's bar or mask and is not cut by the screen's edge: it leans aside (`pinPose`), from the bar's edge where the bar
+  lies over its thing (`liftOff`), is smaller with the camera away and folds a step before he gets there; "-2" and "+XP" show over
+  it (`clearOfTargets`), and not at all while a sheet covers the world (`FarmFeel.isCovered`: the bar and the ring tell). What the
+  rules or his energy refuse is refused as it is chosen (`chores/refuseThing`); what cannot be done when its turn comes is passed
+  over, the reason said once, and what somebody else cleared leaves the queue at once. Only the mine's passage rock, whose blows
+  add up with everyone's, is taken with less energy than it needs (`ClearingQuote.isShared`). Walking, doors, the stair, the
+  cart's ride, shops, the chest, the mailbox, fishing and a chase empty it (`FarmerChores.clear`), the Bolsa and panning do not.
+  The view stays where the player taps while he is sent to clear things.
 - Opening picture (`ui/entrySplash`): `pwa-amanhecer` on a phone, `pwa-amanhecer-largo` from `SPLASH_WIDE_FROM_ASPECT` on; the login keeps it behind its buttons, with no fade between the two; index.html, sw.js and style.css repeat the same choice (docs/design/pwa-502/README.md).
 - Walking to use something (Lucas 2026-12-25): the farmer goes to the nearest free place beside it, on whichever side he is, by
   the shortest walk (shared `findPathBeside`, client `WorldWalker.walkBeside`), and stays put when already beside it; there he

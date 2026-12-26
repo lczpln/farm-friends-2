@@ -4,7 +4,16 @@ import { WORK_STAND_TILES, type ActionId } from '../constants/interaction'
 import type { WildAction } from '../constants/wilds'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { WorkJob } from '../work/WorkQueue'
-import { ChoreList, type Chore, type ChoreNumber, type UseChore, type WildChore } from './ChoreList'
+import {
+  areSameNumbers,
+  ChoreList,
+  type Chore,
+  type ChoreNumber,
+  type ChoreWork,
+  type ErrandChore,
+  type WildChore,
+} from './ChoreList'
+import { pieceKey, type Errand } from './Errand'
 
 /** Why a wild thing cannot be cleared. */
 export type ClearingRefusal = FarmRefusal | MineRefusal
@@ -63,8 +72,8 @@ export const NO_PLOTS: ChorePlots = {
 /** The numbers over the things that wait (`ChorePins`). */
 export interface ChoreNumbers {
   show(numbers: readonly ChoreNumber[]): void
-  /** One more does not fit: every number says no, and the piece that was tapped with them. */
-  refuse(pieceId?: number): void
+  /** One more does not fit: every number says no, and what was tapped with them. */
+  refuse(tapped?: ChoreWork): void
 }
 
 export interface FarmerChoresParts {
@@ -96,6 +105,7 @@ export class FarmerChores {
   private readonly list = new ChoreList()
   /** What was said since the last frame: a full Bolsa is told once for all he passes over then, not once for each. */
   private readonly told = new Set<ClearingRefusal>()
+  private shown: readonly ChoreNumber[] = []
 
   constructor(private readonly parts: FarmerChoresParts) {
     const { feedback } = parts
@@ -122,7 +132,12 @@ export class FarmerChores {
   }
 
   onPiece(pieceId: number | undefined): Chore | undefined {
-    return pieceId === undefined ? undefined : this.list.onPiece(pieceId)
+    return pieceId === undefined ? undefined : this.list.on(pieceKey(pieceId))
+  }
+
+  /** The chore an errand is, once he was told to run it (`Errand.key`). */
+  onErrand(key: string): Chore | undefined {
+    return this.list.on(key)
   }
 
   /**
@@ -133,13 +148,14 @@ export class FarmerChores {
     const { clearing } = this.parts
     const stage = clearing.stageOf(pieceId)
     if (stage === null || this.onPiece(pieceId)) return false
-    if (!this.hasRoom(pieceId)) return false
+    const work: WildChore = { kind: 'wild', pieceId, action, stage }
+    if (!this.hasRoom(work)) return false
     const refusal = this.isBusy ? this.refusalOf(pieceId) : null
     if (refusal) {
       clearing.refuse(pieceId, refusal)
       return false
     }
-    return this.add({ kind: 'wild', pieceId, action, stage })
+    return this.add(work)
   }
 
   /**
@@ -159,9 +175,9 @@ export class FarmerChores {
     return true
   }
 
-  /** A piece to go to and use once (the well). */
-  addUse(pieceId: number, place: UsePlace, use: () => void): boolean {
-    return !this.onPiece(pieceId) && this.add({ kind: 'use', pieceId, place, use })
+  /** Something to go to and use once: the well, a friend's ripe plant. */
+  addErrand(errand: Errand): boolean {
+    return !this.list.on(errand.key) && this.add({ kind: 'errand', errand })
   }
 
   /** Whether his energy pays for more work on top of everything he was told already. */
@@ -179,6 +195,11 @@ export class FarmerChores {
     const chore = this.list.find(id)
     if (!chore) return
     const { clearing, plots, halt } = this.parts
+    if (this.isGoingOn(chore)) {
+      // The rest waits for it to be really over.
+      chore.work.errand.letGo?.()
+      return
+    }
     if (chore.work.kind === 'plots') plots.drop(id)
     else if (chore.started) {
       clearing.stop()
@@ -199,9 +220,9 @@ export class FarmerChores {
     this.showNumbers()
   }
 
-  /** One more does not fit: the numbers say so, with the piece that was tapped. */
-  sayFull(pieceId?: number): void {
-    this.parts.numbers.refuse(pieceId)
+  /** One more does not fit: the numbers say so, with what was tapped. */
+  sayFull(tapped?: ChoreWork): void {
+    this.parts.numbers.refuse(tapped)
   }
 
   /** Each frame, once his work moved on: what is over hands over to the next, so he never stands idle between two. */
@@ -215,8 +236,8 @@ export class FarmerChores {
     this.told.clear()
   }
 
-  private add(work: WildChore | UseChore): boolean {
-    if (!this.hasRoom(work.pieceId)) return false
+  private add(work: WildChore | ErrandChore): boolean {
+    if (!this.hasRoom(work)) return false
     this.list.add(work)
     this.goOn()
     return true
@@ -229,8 +250,8 @@ export class FarmerChores {
     return last
   }
 
-  private hasRoom(pieceId: number): boolean {
-    if (this.list.isFull) this.sayFull(pieceId)
+  private hasRoom(work: ChoreWork): boolean {
+    if (this.list.isFull) this.sayFull(work)
     return !this.list.isFull
   }
 
@@ -259,9 +280,10 @@ export class FarmerChores {
       plots.turn = chore.id
       return
     }
-    if (work.kind === 'use') {
+    if (work.kind === 'errand') {
+      const { errand } = work
       // Told while he worked, the player is looking where they tap: the view stays there.
-      walkBeside(work.place, work.use, chore.atOnce)
+      walkBeside(errand.place, () => errand.use(), chore.atOnce && !errand.leavesView)
       return
     }
     const { refusal } = clearing.quote(work.pieceId)
@@ -273,17 +295,25 @@ export class FarmerChores {
 
   /** What waits and is not there any more: somebody else on the map cleared it, or a new day in the mine moved it. */
   private get gone(): Chore[] {
-    return this.list.all.filter(({ work, started }) => !started && work.kind === 'wild' && !this.stands(work))
+    return this.list.all.filter(({ work, started }) => !started && !this.stands(work))
   }
 
-  /** Whether a thing still is what he was told to clear (a tree somebody felled is a stump). */
-  private stands({ pieceId, stage }: WildChore): boolean {
-    return this.parts.clearing.stageOf(pieceId) === stage
+  /** Whether a thing still is what he was told to go to (a tree somebody felled is a stump). */
+  private stands(work: ChoreWork): boolean {
+    if (work.kind === 'wild') return this.parts.clearing.stageOf(work.pieceId) === work.stage
+    return work.kind === 'plots' || (work.errand.stands?.() ?? true)
+  }
+
+  /** At an errand that takes its time. */
+  private isGoingOn(chore: Chore): chore is Chore & { work: ErrandChore } {
+    return chore.started && chore.work.kind === 'errand' && (chore.work.errand.isGoingOn?.() ?? false)
   }
 
   /** At his work, or so near that the number would hide his face as he gets there. */
-  private isThere({ work }: Chore): boolean {
+  private isThere(chore: Chore): boolean {
     const { clearing, plots, walkLeft } = this.parts
+    const { work } = chore
+    if (this.isGoingOn(chore)) return true
     if (work.kind === 'wild' && clearing.isSwinging) return true
     if (work.kind === 'plots' && plots.isWorking) return true
     const wholeWay = walkLeft()
@@ -295,11 +325,16 @@ export class FarmerChores {
   private isOver(chore: Chore): boolean {
     const { clearing, plots, isOnErrand } = this.parts
     if (chore.work.kind === 'wild') return !clearing.isBusy
+    if (chore.work.kind === 'plots') return !plots.has(chore.id)
     // An errand is over once it is run, or when something else called it off on the way.
-    return chore.work.kind === 'plots' ? !plots.has(chore.id) : !isOnErrand()
+    return !isOnErrand() && !this.isGoingOn(chore)
   }
 
+  /** Only news moves the numbers: one that leans off a theft's bar would else stand up into the mask as the bar ends. */
   private showNumbers(): void {
-    this.parts.numbers.show(this.list.numbers())
+    const numbers = this.list.numbers()
+    if (areSameNumbers(numbers, this.shown)) return
+    this.shown = numbers
+    this.parts.numbers.show(numbers)
   }
 }

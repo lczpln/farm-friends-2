@@ -1,6 +1,6 @@
-import { cropById, type PlotView } from '@ff2/shared'
+import { cropById, THEFT, THEFT_REFUSAL, vec2, type PlotView, type Vec2 } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { sameTheftArea, canTakeFrom, theftLosses } from './theftRules'
+import { canTakeFrom, holdsForAll, sameTheftArea, stepBackFrom, theftLosses } from './theftRules'
 
 const rabanete = cropById('rabanete')!
 const ripe = rabanete.stages[rabanete.stages.length - 1]!
@@ -27,6 +27,26 @@ describe("the visitor's Pegar bubble (#191)", () => {
     expect(canTakeFrom(capped, 2, 3)).toBe(true)
     expect(canTakeFrom(room({ cropId: '' }, false), 2, 3)).toBe(false)
   })
+})
+
+it('tells what one plant refuses from what ends the thefts of the day', () => {
+  const { notRipe, nothingToSpare, emptyNest, noMilk, busy, caught, farmLimit, bagFull } = THEFT_REFUSAL
+  expect([notRipe, nothingToSpare, emptyNest, noMilk, busy].some(holdsForAll)).toBe(false)
+  expect([caught, farmLimit, bagFull].every(holdsForAll)).toBe(true)
+})
+
+it('steps straight back from what a thief lets go of, aside when there is no room, and enough to break the bar', () => {
+  const at = vec2(5, 5)
+  const loot = vec2(4, 5)
+  const straight = stepBackFrom(at, loot, () => true)!
+  expect(straight.y).toBeCloseTo(at.y)
+  expect(straight.x - at.x).toBeGreaterThan(THEFT.stillTiles)
+
+  const wall = (to: Vec2) => to.x < at.x + 0.05
+  const aside = stepBackFrom(at, loot, wall)!
+  expect(aside.x).toBeGreaterThan(at.x - 0.05)
+  expect(Math.abs(aside.y - at.y)).toBeGreaterThan(THEFT.stillTiles)
+  expect(stepBackFrom(at, loot, () => false)).toBeUndefined()
 })
 
 it('skips attempt-only saves and keeps grouped losses when Danilo visits', () => {

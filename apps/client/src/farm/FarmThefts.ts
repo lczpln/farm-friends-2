@@ -15,9 +15,11 @@ import {
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type { GameAudio } from '../audio/GameAudio'
+import type { Overhead } from '../chores/pinPose'
 import { SOUND } from '../constants/audio'
 import { DEPTH } from '../constants/depth'
 import { ICONS_KEY } from '../constants/entry'
+import { BUBBLE_RADIUS } from '../constants/interaction'
 import {
   THEFT_BAR,
   THEFT_CYCLE,
@@ -26,11 +28,14 @@ import {
   type TheftGesture,
   THEFT_FEEL,
   THEFT_ICON,
+  THEFT_MASK,
   THEFT_REFUSAL_FALLBACK,
   THEFT_REFUSAL_TEXT,
   THEFT_TEXT,
 } from '../constants/theft'
+import type { Box } from '../names/nameBox'
 import { onRoomMessage } from '../net/onRoomMessage'
+import { sendIfOpen } from '../net/sendIfOpen'
 import type { GameFeedback } from '../state/GameFeedback'
 import { waitWords } from '../ui/duration'
 import { iconFrame } from '../ui/icons'
@@ -40,7 +45,7 @@ import type { CropLayer } from './CropLayer'
 import { TheftChase } from './TheftChase'
 import { GuardDog } from './GuardDog'
 import { TheftBar } from './TheftBar'
-import { sameTheftArea, canTakeFrom } from './theftRules'
+import { sameTheftArea, canTakeFrom, holdsForAll, maskHeight } from './theftRules'
 
 function animalArea(area: string) {
   return area === INTERIOR_MAP.barn || area === INTERIOR_MAP.coop
@@ -69,6 +74,10 @@ export interface FarmTheftsParts {
   audio: GameAudio
   toast: Toast
   feedback: GameFeedback
+  /** This visitor may take nothing more for now: what they were told to take besides is off. */
+  dropRest: () => void
+  /** A bar came up, and the mask over it (`overhead`). */
+  barShown: () => void
   toScreen: (world: { x: number; y: number }) => ScreenPoint
   /** Where another player stands (world px), by seat. */
   footOf: (sessionId: string) => { x: number; y: number } | undefined
@@ -99,6 +108,8 @@ export class FarmThefts {
   /** Keep labels above a fading or breaking bar without prolonging the gesture or the sound. */
   private readonly visible = new Map<string, ShownTheft>()
   private stopLoop: (() => void) | undefined
+  /** This visitor asked to take something, and the room did not say yet whether they may. */
+  private isAsking = false
   readonly chase: TheftChase
 
   private readonly dog?: GuardDog
@@ -108,6 +119,7 @@ export class FarmThefts {
     const unsubscribe = onRoomMessage<TheftNotice>(parts.room, FARM_MSG.theft, (notice) => this.heard(notice))
     // During a disconnect this seat can miss the final stopped/done notice.
     const clear = () => {
+      this.isAsking = false
       for (const id of this.shown.keys()) this.take(id)?.bar.destroy()
     }
     parts.room.onDrop(clear)
@@ -120,17 +132,14 @@ export class FarmThefts {
     })
   }
 
-  /** The visitor's 'Pegar', standing by the plot: the server starts the bar (or says why not). */
-  request(u: number, v: number): void {
-    this.parts.room.send(FARM_MSG.steal, { u, v })
+  /** The visitor's 'Pegar', standing by it: the server starts the bar (or says why not). */
+  request(what: StealRequest): void {
+    this.isAsking = sendIfOpen(this.parts.room, FARM_MSG.steal, what)
   }
 
-  requestMilk(stall: number) {
-    this.parts.room.send(FARM_MSG.steal, { stall } satisfies StealRequest)
-  }
-
-  requestNest(nest: number) {
-    this.parts.room.send(FARM_MSG.steal, { nest } satisfies StealRequest)
+  /** This visitor's own theft: their bar is filling, or about to. */
+  get isTaking(): boolean {
+    return this.isAsking || this.shown.has(this.parts.room.sessionId)
   }
 
   /** Whether this visitor may offer 'Pegar' on (u, v) now. */
@@ -142,6 +151,24 @@ export class FarmThefts {
   /** Whether a bar is filling now (scripted checks). */
   get taking(): number {
     return this.shown.size
+  }
+
+  /** What hangs over the ground here while somebody takes something: each bar, and the mask over it. */
+  get overhead(): Overhead {
+    const { scene, owner, area, footOf } = this.parts
+    const { zoom } = scene.cameras.main
+    const half = (owner ? BUBBLE_RADIUS : THEFT_MASK.half) / zoom
+    const bars: Box[] = []
+    const masks: Box[] = []
+    for (const [sessionId, theft] of this.shown) {
+      const foot = footOf(sessionId)
+      if (!foot || !sameTheftArea(area(), theft.area)) continue
+      const { bounds } = theft.bar
+      const middle = foot.y - maskHeight((foot.y - bounds.top) * zoom) / zoom
+      bars.push(bounds)
+      masks.push({ left: foot.x - half, right: foot.x + half, top: middle - half, bottom: middle + half })
+    }
+    return { bars, masks }
   }
 
   gestureOf(sessionId: string): TheftGesture | undefined {
@@ -172,6 +199,7 @@ export class FarmThefts {
 
   private heard(notice: TheftNotice): void {
     const mine = notice.sessionId === this.parts.room.sessionId
+    if (mine && (notice.event === THEFT_EVENT.started || notice.event === THEFT_EVENT.refused)) this.isAsking = false
     const here = sameTheftArea(this.parts.area(), notice.area)
     // A bark reaches the owner inside the house too. Never project a foreign plot into this room.
     if (notice.event === THEFT_EVENT.started && this.dog?.active && (here || this.parts.owner)) {
@@ -193,7 +221,9 @@ export class FarmThefts {
         this.take(notice.sessionId)?.bar.fade()
         return
       case THEFT_EVENT.refused:
-        if (mine) this.refused(notice)
+        if (!mine) return
+        this.refuse(notice.refusal, notice.waitMs)
+        if (holdsForAll(notice.refusal)) this.parts.dropRest()
     }
   }
 
@@ -214,6 +244,7 @@ export class FarmThefts {
     const theft = { area: notice.area, bar, gesture, ceiling: bar.bounds.top }
     this.shown.set(notice.sessionId, theft)
     this.visible.set(notice.sessionId, theft)
+    this.parts.barShown()
     if (notice.sessionId === this.parts.room.sessionId) this.parts.localGesture(gesture)
     this.stopLoop ??= this.parts.audio.loop(SOUND.theftLoop)
   }
@@ -251,8 +282,10 @@ export class FarmThefts {
     const { audio, toast } = this.parts
     audio.play(SOUND.theftCaught)
     theft?.bar.break()
-    if (mine) toast.showCooldown(THEFT_TEXT.caughtThief, comeBack(notice.waitMs), THEFT_ICON)
-    else if (this.parts.owner) {
+    if (mine) {
+      toast.showCooldown(THEFT_TEXT.caughtThief, comeBack(notice.waitMs), THEFT_ICON)
+      this.parts.dropRest()
+    } else if (this.parts.owner) {
       if (notice.recovered === 'full') {
         this.parts.feedback.emit('bagFull', { toast: true })
         return
@@ -279,20 +312,20 @@ export class FarmThefts {
     }
   }
 
-  private refused(notice: TheftNotice): void {
-    if (notice.refusal === THEFT_REFUSAL.bagFull) {
+  /** Tells this visitor why not, and for a limit of the day how long it lasts. */
+  refuse(reason: string | undefined, waitMs?: number): void {
+    if (reason === THEFT_REFUSAL.bagFull) {
       this.parts.feedback.emit('bagFull', { toast: true })
       return
     }
     this.parts.audio.play(SOUND.denied)
-    const reason = notice.refusal
     const cooldownText = reason && COOLDOWN_TEXT[reason]
     if (cooldownText) {
-      this.parts.toast.showCooldown(cooldownText, comeBack(notice.waitMs), THEFT_ICON)
+      this.parts.toast.showCooldown(cooldownText, comeBack(waitMs), THEFT_ICON)
       if (reason !== THEFT_REFUSAL.caught) this.parts.feedback.emit('theftRefused', {})
       return
     }
-    this.parts.toast.show(THEFT_REFUSAL_TEXT[notice.refusal ?? ''] ?? THEFT_REFUSAL_FALLBACK, THEFT_ICON)
+    this.parts.toast.show(THEFT_REFUSAL_TEXT[reason ?? ''] ?? THEFT_REFUSAL_FALLBACK, THEFT_ICON)
   }
 
   /** The theft leaves the screen's list; the loop stops with the last one. */

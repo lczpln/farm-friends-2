@@ -86,6 +86,7 @@ import type { FarmSession } from './FarmSession'
 import type { ChestGrowth } from './ChestGrowth'
 import type { FarmSites } from './FarmSites'
 import type { FarmThefts } from './FarmThefts'
+import type { Loot, TheftErrands } from './TheftErrands'
 import type { FarmWorkFlow } from './FarmWorkFlow'
 import type { AreaControl } from './AreaControl'
 import { AREA_TOOL_OF } from '../constants/workArea'
@@ -160,8 +161,10 @@ export interface FarmTouchParts {
   jar: () => PorchJar | undefined
   /** Tio Cedinho's broken pieces on the farm (#272). */
   repairs: () => RepairPieces | undefined
-  /** Thefts between friends (#191): a visitor's Pegar, the owner's catch. */
+  /** Thefts between friends (#191): the bars, the owner's catch. */
   thefts: () => FarmThefts | undefined
+  /** What a visitor was told to take; none on one's own farm. */
+  theftErrands: TheftErrands | undefined
   /** The work area of the hoe and the can (#401): its pick and its outline. */
   area: () => AreaControl | undefined
   /** Lift an owner piece without walking to it. */
@@ -257,6 +260,9 @@ export class FarmTouch {
       this.putToolAway()
       return
     }
+    // In a building every tap is the room's, so the numbers over what is there come first.
+    const isInside = p.interior?.inside ?? false
+    if (isInside && this.tapNumber(worldX, worldY, tile, over)) return
     if (!p.jar()?.isUnder(over) && p.interior?.tap(tile, worldX, worldY)) return
     const estufa = p.interior?.estufa
     if (estufa) {
@@ -264,7 +270,7 @@ export class FarmTouch {
       tile.y /= estufa.scale
     }
     const cell = cellOf(tile.x, tile.y)
-    if (!estufa && this.tapNumber(worldX, worldY, tile, over)) return
+    if (!isInside && this.tapNumber(worldX, worldY, tile, over)) return
     if (this.rodHeld) {
       if (p.map.zones.some((zone) => zone.kind === ZONE_KIND.water && isPointInPolygon(tile.x, tile.y, zone.area))) {
         p.sites.goFishing(vec2(tile.x, tile.y))
@@ -297,20 +303,7 @@ export class FarmTouch {
       return
     }
     if (estufa) {
-      const centre = vec2(cell.u + 0.5, cell.v + 0.5)
-      const anchor = tileToWorld(centre.x * estufa.scale, centre.y * estufa.scale, vec2())
-      anchor.y -= GROUND_BUBBLE_LIFT_PX
-      const target = 'zone:' + ZONE_KIND.plot
-      this.openBubbles(
-        {
-          target,
-          anchor,
-          tile: centre,
-          actions: [ACTION.walk, ...(ACTIONS_BY_TARGET[target] ?? [])],
-          outline: { cell: vec2(cell.u, cell.v) },
-        },
-        cell,
-      )
+      this.openBubbles(this.plotAt(cell), cell)
       return
     }
     if (p.jar()?.tap(over)) return
@@ -459,7 +452,11 @@ export class FarmTouch {
       return p.storeDecoration(choice.pieceId)
     if (choice.action === ACTION.sleep || choice.action === ACTION.wake)
       return p.interior?.rest(choice.action === ACTION.sleep)
-    if (choice.action === ACTION.enter || choice.action === ACTION.knock) return p.interior?.walkThrough()
+    if (choice.action === ACTION.enter || choice.action === ACTION.knock) {
+      // Standing at the door already he goes through with no walk, which would have dropped what he was told.
+      p.chores.clear()
+      return p.interior?.walkThrough()
+    }
     if (choice.action === ACTION.move && choice.pieceId !== undefined) return p.move(choice.pieceId)
     p.audio.play(SOUND.tap)
     const bench = p.bench()
@@ -488,7 +485,7 @@ export class FarmTouch {
     } else if (choice.action === ACTION.letters) this.walkToUse(choice, () => p.mailbox()?.showList())
     else if (choice.action === ACTION.chest) this.walkToUse(choice, () => p.sites.openChest())
     else if (choice.action === ACTION.growChest) this.walkToUse(choice, () => p.sites.growChest())
-    else if (choice.action === ACTION.steal) this.goSteal(cellOf(choice.tile.x, choice.tile.y))
+    else if (choice.action === ACTION.steal) p.theftErrands?.tell(this.plantLoot(cellOf(choice.tile.x, choice.tile.y)))
     else if (choice.action === ACTION.repairInfo) {
       const repair = RepairPieces.repairOfTarget(choice.target)
       if (repair) p.repairs()?.open(repair)
@@ -715,11 +712,9 @@ export class FarmTouch {
   private visitorTarget(target: Interactable, cell: Cell): Interactable {
     const p = this.parts
     if (target.target !== `zone:${ZONE_KIND.plot}`) return this.visitorPieceTarget(target)
+    const plant = this.plantLoot(cell)
+    if (p.theftErrands && plant.isReady()) return p.theftErrands.target(plant)
     const walk = target.actions.filter((action) => action === ACTION.walk)
-    if (p.thefts()?.canTake(cell.u, cell.v)) {
-      const crop = p.interior?.estufa ? p.interior.estufa.imageOn(cell.u, cell.v) : p.crops.imageOn(cell.u, cell.v)
-      return { ...target, actions: [...walk, ACTION.steal], outline: { ...target.outline, images: crop ? [crop] : [] } }
-    }
     const shown = visitorPlotAction(this.roomPlots()?.get(`${cell.u},${cell.v}`))
     return { ...target, actions: shown ? [...walk, shown] : walk }
   }
@@ -748,14 +743,36 @@ export class FarmTouch {
     this.parts.walkBeside(piece ?? { position: tile }, use)
   }
 
-  /** 'Pegar': the visitor walks to the plot's edge, stops (the room judges reach on where they stand) and asks. */
-  private goSteal(cell: Cell): void {
-    const p = this.parts
-    const plot = { position: vec2(cell.u + 0.5, cell.v + 0.5), reach: WORK_REACH_TILES, gap: WORK_STAND_TILES }
-    p.walkBeside(plot, () => {
-      p.session.reportPosition(p.player.position, p.player.facing, false)
-      p.thefts()?.request(cell.u, cell.v)
-    })
+  /** What a tap on a plot picks out, in the garden or in the greenhouse. */
+  private plotAt({ u, v }: Cell): Interactable {
+    const scale = this.parts.interior?.estufa?.scale ?? 1
+    const middle = vec2(u + 0.5, v + 0.5)
+    const anchor = tileToWorld(middle.x * scale, middle.y * scale, vec2())
+    anchor.y -= GROUND_BUBBLE_LIFT_PX
+    const target = `zone:${ZONE_KIND.plot}`
+    const actions = [ACTION.walk, ...(ACTIONS_BY_TARGET[target] ?? [])]
+    return { target, anchor, tile: middle, actions, outline: { cell: vec2(u, v) } }
+  }
+
+  /** A friend's plant, which the visitor takes from the plot's edge. */
+  private plantLoot(cell: Cell): Loot {
+    const { interior, crops, thefts } = this.parts
+    const { u, v } = cell
+    const middle = vec2(u + 0.5, v + 0.5)
+    const picture = () => (interior?.estufa ?? crops).imageOn(u, v)
+    return {
+      key: `plot:${u},${v}`,
+      request: { u, v },
+      place: { position: middle, reach: WORK_REACH_TILES, gap: WORK_STAND_TILES },
+      isReady: () => thefts()?.canTake(u, v) ?? false,
+      picture,
+      tapped: () => {
+        const plot = this.plotAt(cell)
+        const plant = picture()
+        const outline = { ...plot.outline, images: plant ? [plant] : [] }
+        return { ...plot, actions: [ACTION.walk, ACTION.steal], outline }
+      },
+    }
   }
 
   /** A plot's bubbles: the actions that fit its state, and the crop standing there outlined with the cell. */

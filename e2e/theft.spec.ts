@@ -1,9 +1,15 @@
 import { expect } from '@playwright/test'
 import { cropById } from '@ff2/shared'
 import { befriend, signUp, test } from './online'
-import { bubbleOf, cameraSettled, openGame, readyAfterWalk, tapTile, walkTo } from './game'
+import { bubbleOf, cameraSettled, freezeGame, openGame, readyAfterWalk, tapTile, unfreezeGame, walkTo } from './game'
 
-test('one theft clears the ripe crop for both players, and a reload keeps the harvest and the place, indoors too', async ({
+/** The ripe radishes of `/api/e2e/ripe-plots`. */
+const PLANTS = [
+  [21, 18],
+  [22, 18],
+] as const
+
+test('a visitor told to take two plants takes one after the other, and a reload keeps the harvest and the place, indoors too', async ({
   page: owner,
   newFarmer,
 }) => {
@@ -17,7 +23,7 @@ test('one theft clears the ripe crop for both players, and a reload keeps the ha
   const both = [owner, visitor]
   for (const player of both) {
     await player.setViewportSize({ width: 390, height: 844 })
-    expect((await player.request.post('/api/e2e/ripe-plot')).status()).toBe(204)
+    expect((await player.request.post('/api/e2e/ripe-plots')).status()).toBe(204)
   }
   expect((await owner.request.post('/api/e2e/estufa', { data: { level: 1 } })).status()).toBe(204)
   await openGame(visitor, `debug&visitar=${encodeURIComponent(farm)}`)
@@ -30,11 +36,18 @@ test('one theft clears the ripe crop for both players, and a reload keeps the ha
     ),
   )
   await readyAfterWalk(visitor)
-  await tapTile(visitor, 21.5, 18.5)
-  const take = await bubbleOf(visitor, 'steal')
-  await visitor.mouse.click(take.x, take.y)
+  // Told while the game stands still, so both orders are in before the first bar starts, however slow the machine.
+  await freezeGame(visitor)
+  for (const [u, v] of PLANTS) {
+    await tapTile(visitor, u + 0.5, v + 0.5)
+    const take = await bubbleOf(visitor, 'steal')
+    await visitor.mouse.click(take.x, take.y)
+  }
+  expect(await visitor.evaluate(() => window.__ff2world!.chores())).toHaveLength(PLANTS.length)
+  await unfreezeGame(visitor)
   await Promise.all(both.map((p) => p.waitForFunction(() => !window.__ff2!.hasFrame('rabanete_maduro'))))
-  expect(await owner.evaluate(() => window.__ff2!.tile(21, 18))).toMatchObject({ tilled: true, crop: null })
+  for (const plot of PLANTS)
+    expect(await owner.evaluate(([u, v]) => window.__ff2!.tile(u, v), plot)).toMatchObject({ tilled: true, crop: null })
 
   // Rejoining must restore the visitor's reserved stack, not grant it as spendable produce, and the same farmer in the
   // same place: never on the trail, never twice.
@@ -51,8 +64,10 @@ test('one theft clears the ripe crop for both players, and a reload keeps the ha
   const bag = await visitor.evaluate(() => window.__ff2!.bagButtonOnPage())
   await visitor.mouse.click(bag.x, bag.y)
   await visitor.waitForFunction(() => window.__ff2!.bagStacks().length > 0)
+  // Each plant rolled its own stars, so they may lie in two stacks.
   const harvest = await visitor.evaluate(() => window.__ff2!.bagStacks().filter((s) => s.itemId === 'rabanete'))
-  expect(harvest).toEqual([expect.objectContaining({ qty: cropById('rabanete')!.units, pendingLoot: true })])
+  for (const stack of harvest) expect(stack).toMatchObject({ pendingLoot: true })
+  expect(harvest.reduce((sum, { qty }) => sum + qty, 0)).toBe(PLANTS.length * cropById('rabanete')!.units)
   await visitor.keyboard.press('Escape')
 
   // Inside the friend's greenhouse too: the game reopens there, and its door still leads out.

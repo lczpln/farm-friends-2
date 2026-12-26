@@ -1,4 +1,5 @@
 import { machineCountdown } from '../edit/machineActions'
+import { NOTHING_OVERHEAD } from '../chores/pinPose'
 import { SceneChores } from '../chores/SceneChores'
 import { Workbench } from '../farm/Workbench'
 import { FarmDecorations } from '../farm/FarmDecorations'
@@ -86,6 +87,7 @@ import { FarmSites } from '../farm/FarmSites'
 import { SeedCrate } from '../farm/SeedCrate'
 import { GardenGate, type GardenSource } from '../farm/GardenGate'
 import { FarmThefts } from '../farm/FarmThefts'
+import { TheftErrands } from '../farm/TheftErrands'
 import { theftCounts } from '../ui/theft/theftCounts'
 import { FarmInput } from '../farm/FarmInput'
 import { FarmTouch } from '../farm/FarmTouch'
@@ -718,8 +720,7 @@ export class FarmScene extends Phaser.Scene {
           position: () => this.player.position,
           walk: (x, y) => this.walkTo(x, y),
           walking: () => this.player.isWalkingPath,
-          clear: (a, b) =>
-            isLineClear(this.interior?.inside ? this.interior.bedroom.collision : this.map.collision, a, b),
+          clear: (a, b) => this.isStepClear(a, b),
           stop: () => {
             this.walker.cancelArrival()
             this.player.stopPath()
@@ -735,6 +736,8 @@ export class FarmScene extends Phaser.Scene {
           audio: this.ui.audio,
           toast: this.ui.toast,
           feedback: this.feedback,
+          dropRest: () => this.queue?.chores.clear(),
+          barShown: () => this.queue?.pins.standAgain(),
           toScreen: (world) => this.space.toScreen(world),
           footOf: (sessionId) =>
             sessionId === this.room?.sessionId ? this.player.sprite : this.remoteFarmers?.footOf(sessionId),
@@ -888,8 +891,6 @@ export class FarmScene extends Phaser.Scene {
       pieceImages,
       this.workEffects,
     )
-    this.interior.coop.stealMilk = (stall) => this.thefts?.requestMilk(stall)
-    this.interior.coop.stealEgg = (nest) => this.thefts?.requestNest(nest)
     this.decorations = new FarmDecorations(
       this,
       this.room!,
@@ -1176,6 +1177,25 @@ export class FarmScene extends Phaser.Scene {
       feedback: this.feedback,
       others: this.remoteFarmers,
       getUp: () => this.decorations?.stand(),
+      overhead: () => this.thefts?.overhead ?? NOTHING_OVERHEAD,
+    })
+  }
+
+  /** What a visitor is told to take joins the queue too; an owner takes nothing from themselves. */
+  private makeTheftErrands(session: FarmSession, { chores, taps }: SceneChores): TheftErrands | undefined {
+    const { thefts, room } = this
+    if (session.canWork || !thefts || !room) return undefined
+    return new TheftErrands({
+      thefts,
+      chores,
+      taps,
+      farm: () => room.state as FarmRoomView,
+      store: this.store,
+      session,
+      player: this.player,
+      walker: this.walker,
+      isClear: (from, to) => this.isStepClear(from, to),
+      toast: this.ui.toast,
     })
   }
 
@@ -1183,9 +1203,12 @@ export class FarmScene extends Phaser.Scene {
   private setUpActions(session: FarmSession): void {
     this.queue = this.makeQueue()
     const { chores, taps } = this.queue
+    const theftErrands = this.makeTheftErrands(session, this.queue)
+    if (this.interior) this.interior.coop.theftErrands = theftErrands
     this.sites = new FarmSites({
       scene: this,
       map: this.map,
+      interactions: this.interactions,
       session,
       player: this.player,
       chores,
@@ -1277,6 +1300,7 @@ export class FarmScene extends Phaser.Scene {
       gardenGate: () => this.gardenGate,
       chestGrowth: () => this.chestGrowth,
       thefts: () => this.thefts,
+      theftErrands,
       chores,
       choreTaps: taps,
       fishing: this.fishing,
@@ -1548,6 +1572,11 @@ export class FarmScene extends Phaser.Scene {
   private walkBeside(place: UsePlace, use: () => void): boolean {
     this.dropWork()
     return this.walker.walkBeside(place, use)
+  }
+
+  /** Whether a straight step between two ground points (tiles) meets nothing, in the yard or in the room he is in. */
+  private isStepClear(from: Vec2, to: Vec2): boolean {
+    return isLineClear(this.interior?.inside ? this.interior.bedroom.collision : this.map.collision, from, to)
   }
 
   private dropWork(): void {

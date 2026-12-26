@@ -4,11 +4,18 @@ import { CHORE_PIN_FEEL } from '../constants/chores'
 import { ACTION, WORK_STAND_TILES, type ActionId } from '../constants/interaction'
 import type { FeedbackName } from '../state/GameFeedback'
 import type { WorkJob } from '../work/WorkQueue'
-import type { ChoreNumber } from './ChoreList'
+import type { ChoreNumber, ChoreWork } from './ChoreList'
+import { pieceKey, type Errand } from './Errand'
 import { FarmerChores, type ChoreClearing, type ChorePlots, type ClearingRefusal } from './FarmerChores'
 
 const WELL = 90
 const NO_WAY = 99
+
+/** What a test calls a thing: a rock's or a tree's id, or what names an errand. */
+function nameOf(work: ChoreWork): number | string {
+  if (work.kind === 'plots') return 'plots'
+  return work.kind === 'wild' ? work.pieceId : work.errand.key
+}
 
 /** The farm as far as the queue drives it: each body of work is told to go, then finishes when the test says so. */
 class FakeFarm implements ChoreClearing, ChorePlots {
@@ -89,7 +96,7 @@ class FakeFarm implements ChoreClearing, ChorePlots {
   walkLeft = 0
   shown: readonly ChoreNumber[] = []
   /** What was tapped each time the numbers said no. */
-  readonly full: (number | undefined)[] = []
+  readonly full: (number | string | undefined)[] = []
   private readonly listeners = new Map<FeedbackName, () => void>()
   say(name: FeedbackName) {
     this.listeners.get(name)?.()
@@ -98,7 +105,10 @@ class FakeFarm implements ChoreClearing, ChorePlots {
   readonly chores = new FarmerChores({
     clearing: this,
     plots: this,
-    numbers: { show: (numbers) => (this.shown = numbers), refuse: (pieceId) => this.full.push(pieceId) },
+    numbers: {
+      show: (numbers) => (this.shown = numbers),
+      refuse: (tapped) => this.full.push(tapped && nameOf(tapped)),
+    },
     feedback: { on: (name, listener) => void this.listeners.set(name, listener as () => void) },
     walkBeside: (_place, use, viewFollows) => {
       this.log.push(`walk to use${viewFollows ? ', view too' : ''}`)
@@ -121,15 +131,45 @@ class FakeFarm implements ChoreClearing, ChorePlots {
   }
   /** The numbers on show: `1:rock 2`. */
   get numbers() {
-    return this.shown.map(
-      ({ chore: { work }, number }) => `${number}:${work.kind === 'plots' ? 'plots' : work.pieceId}`,
-    )
+    return this.shown.map(({ chore, number }) => `${number}:${nameOf(chore.work)}`)
   }
 }
 
 const till = (u: number): WorkJob => ({ u, v: 0, action: ACTION.till })
 const plantTree = (u: number): WorkJob => ({ u, v: 0, action: ACTION.plantTree })
-const drawWater = (farm: FakeFarm) => () => farm.log.push('draw water')
+
+const errand = (key: string, use: () => void, more: Partial<Errand> = {}): Errand => ({
+  key,
+  place: { position: vec2(3, 3) },
+  use,
+  picture: () => undefined,
+  tapped: () => undefined,
+  ...more,
+})
+const theWell = (farm: FakeFarm) => errand(pieceKey(WELL), () => farm.log.push('draw water'))
+
+/** A friend's plants: taking one goes on until the test ends it, and each stands until the test says it is gone. */
+class FakeLoot {
+  readonly gone = new Set<string>()
+  private taking: string | undefined
+  constructor(private readonly farm: FakeFarm) {}
+  plant(key: string): Errand {
+    const take = () => {
+      this.farm.log.push(`take ${key}`)
+      this.taking = key
+    }
+    return errand(key, take, {
+      leavesView: true,
+      stands: () => !this.gone.has(key),
+      isGoingOn: () => this.taking === key,
+      letGo: () => this.farm.log.push(`let go of ${key}`),
+    })
+  }
+  /** Taken, or broken off. */
+  end() {
+    this.taking = undefined
+  }
+}
 
 describe('FarmerChores', () => {
   let farm: FakeFarm
@@ -173,22 +213,22 @@ describe('FarmerChores', () => {
     const step = CHORE_PIN_FEEL.foldsAheadTiles
     wild(1)
     chores.addPlot(till(0))
-    chores.addUse(WELL, { position: vec2(3, 3) }, drawWater(farm))
+    chores.addErrand(theWell(farm))
     const comesTo = (left: number) => {
       farm.walkLeft = left
       farm.frame()
     }
     comesTo(step + 0.1)
-    expect(farm.numbers).toEqual(['1:1', '2:plots', `3:${WELL}`])
+    expect(farm.numbers).toEqual(['1:1', '2:plots', `3:${pieceKey(WELL)}`])
     comesTo(step)
-    expect(farm.numbers).toEqual(['1:plots', `2:${WELL}`])
+    expect(farm.numbers).toEqual(['1:plots', `2:${pieceKey(WELL)}`])
 
     farm.felled()
     // The way to a plot leads to its middle: he stops at its edge.
     comesTo(step + WORK_STAND_TILES + 0.1)
-    expect(farm.numbers).toEqual(['1:plots', `2:${WELL}`])
+    expect(farm.numbers).toEqual(['1:plots', `2:${pieceKey(WELL)}`])
     comesTo(step + WORK_STAND_TILES)
-    expect(farm.numbers).toEqual([`1:${WELL}`])
+    expect(farm.numbers).toEqual([`1:${pieceKey(WELL)}`])
 
     farm.worked()
     comesTo(step + 0.1)
@@ -247,7 +287,7 @@ describe('FarmerChores', () => {
 
   it('uses the well in its turn, and only then goes on', () => {
     wild(1)
-    chores.addUse(WELL, { position: vec2(3, 3) }, drawWater(farm))
+    chores.addErrand(theWell(farm))
     chores.addPlot(till(0))
     farm.felled()
     farm.frame()
@@ -263,7 +303,7 @@ describe('FarmerChores', () => {
   })
 
   it('goes to the well at once, the view with him, when he has nothing to do', () => {
-    chores.addUse(WELL, { position: vec2(3, 3) }, drawWater(farm))
+    chores.addErrand(theWell(farm))
     expect(farm.log).toEqual(['walk to use, view too'])
   })
 
@@ -376,7 +416,7 @@ describe('FarmerChores', () => {
   })
 
   it('goes on to the next when something else calls the walk to the well off', () => {
-    chores.addUse(WELL, { position: vec2(3, 3) }, drawWater(farm))
+    chores.addErrand(theWell(farm))
     wild(1)
     farm.arrive = undefined
     farm.frame()
@@ -384,10 +424,59 @@ describe('FarmerChores', () => {
   })
 
   it('forgets the well when it is taken out on the way there', () => {
-    chores.addUse(WELL, { position: vec2(3, 3) }, drawWater(farm))
+    chores.addErrand(theWell(farm))
     chores.drop(chores.onPiece(WELL)!.id)
     expect(farm.arrive).toBeUndefined()
     expect(chores.isBusy).toBe(false)
+  })
+
+  it('stays at an errand that takes its time, its number gone, and only then goes on', () => {
+    const loot = new FakeLoot(farm)
+    chores.addErrand(loot.plant('radish'))
+    chores.addErrand(loot.plant('corn'))
+    // The player is choosing what to take: the view does not run after him, even to the first one.
+    expect(farm.log).toEqual(['walk to use'])
+    expect(farm.numbers).toEqual(['1:radish', '2:corn'])
+
+    farm.arrive!()
+    farm.frame()
+    farm.frame()
+    expect(farm.log).toEqual(['walk to use', 'take radish'])
+    expect(farm.numbers).toEqual(['1:corn'])
+
+    const { shown } = farm
+    loot.end()
+    farm.frame()
+    expect(farm.log).toEqual(['walk to use', 'take radish', 'walk to use'])
+    expect(chores.all).toHaveLength(1)
+    // Nothing new for the numbers: the corn's stands as it stood, off the mask.
+    expect(farm.shown).toBe(shown)
+  })
+
+  it('breaks off what goes on when it is taken out, and waits for its end before the next', () => {
+    const loot = new FakeLoot(farm)
+    chores.addErrand(loot.plant('radish'))
+    chores.addErrand(loot.plant('corn'))
+    farm.arrive!()
+    farm.frame()
+    chores.drop(chores.onErrand('radish')!.id)
+    farm.frame()
+    expect(farm.log).toEqual(['walk to use', 'take radish', 'let go of radish'])
+
+    loot.end()
+    farm.frame()
+    expect(farm.log.at(-1)).toBe('walk to use')
+    expect(chores.onErrand('radish')).toBeUndefined()
+  })
+
+  it('forgets at once an errand somebody else was faster to, and does not ask for the same one twice', () => {
+    const loot = new FakeLoot(farm)
+    wild(1)
+    for (const key of ['radish', 'corn']) chores.addErrand(loot.plant(key))
+    expect(chores.addErrand(loot.plant('corn'))).toBe(false)
+    loot.gone.add('radish')
+    farm.frame()
+    expect(farm.numbers).toEqual(['1:1', '2:corn'])
   })
 
   it('takes a whole stroke of plots out', () => {
@@ -403,11 +492,11 @@ describe('FarmerChores', () => {
     for (let i = 0; i < MAX_WAITING_CHORES; i++) wild(i)
     expect(chores.takesPlot(ACTION.till)).toBe(false)
     expect(wild(50)).toBe(false)
-    expect(chores.addUse(WELL, { position: vec2(3, 3) }, drawWater(farm))).toBe(false)
+    expect(chores.addErrand(theWell(farm))).toBe(false)
     expect(chores.addPlot(till(0))).toBe(false)
     expect(farm.jobs).toEqual([])
     // The plots leave it to the gesture that paints them, which says it once.
-    expect(farm.full).toEqual([50, WELL])
+    expect(farm.full).toEqual([50, pieceKey(WELL)])
   })
 
   it('still takes plots with the ones he was told last when nothing else fits', () => {
@@ -423,7 +512,7 @@ describe('FarmerChores', () => {
   it('drops everything on a walk', () => {
     wild(1)
     chores.addPlot(till(0))
-    chores.addUse(WELL, { position: vec2(3, 3) }, drawWater(farm))
+    chores.addErrand(theWell(farm))
     chores.clear()
     expect(chores.isBusy).toBe(false)
     expect(farm.isBusy).toBe(false)
