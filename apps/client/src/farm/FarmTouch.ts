@@ -13,6 +13,8 @@ import {
   isRiverOpen,
   doorCentre,
   FARM_PIECE,
+  SECOND_BICA_ID,
+  SECOND_GARDEN_SIGN_ID,
   REPAIR_ID,
   RIVER_DOOR,
   TREE_SEED,
@@ -152,7 +154,7 @@ export interface FarmTouchParts {
   /** Tio Cedinho's tour box and its Pular button (#137). */
   tour: () => CedinhoTour | undefined
   /** The garden gate's sign and its show (#139). */
-  gardenGate: () => GardenGate | undefined
+  gardenGate: (pieceId?: number) => GardenGate | undefined
   /** The Baú's next step, paid beside it (#409). */
   chestGrowth: () => ChestGrowth | undefined
   /** The owner's mailbox and its letters (#289). */
@@ -488,7 +490,7 @@ export class FarmTouch {
     else if (choice.action === ACTION.steal) p.theftErrands?.tell(this.plantLoot(cellOf(choice.tile.x, choice.tile.y)))
     else if (choice.action === ACTION.repairInfo) {
       const repair = RepairPieces.repairOfTarget(choice.target)
-      if (repair) p.repairs()?.open(repair)
+      if (repair) p.repairs()?.open(repair, choice.pieceId)
       else p.repairs()?.site?.chooseBuild(choice.pieceId)
     }
   }
@@ -618,14 +620,23 @@ export class FarmTouch {
             ...shown,
             onSelection: (selected: boolean) => {
               shown.onSelection?.(selected)
-              this.parts.gardenGate()?.showBicaRange(selected ? (this.parts.repairs()?.bicaLevel ?? 0) : 0)
+              this.parts
+                .gardenGate(shown.pieceId)
+                ?.showBicaRange(
+                  selected
+                    ? ((shown.pieceId === SECOND_BICA_ID
+                        ? this.parts.repairs()?.secondLevel
+                        : this.parts.repairs()?.bicaLevel) ?? 0)
+                    : 0,
+                )
             },
           }
         : shown
     this.lastTapped = selection
     this.parts.bubbles.show(selection, this.actionCounts(shown), this.actionExtras(shown))
     this.parts.audio.play(SOUND.bubbles)
-    if (shown.target === GARDEN_SIGN_TARGET) this.parts.gardenGate()?.tapped()
+    if (shown.target === GARDEN_SIGN_TARGET && shown.pieceId !== SECOND_GARDEN_SIGN_ID)
+      this.parts.gardenGate()?.tapped()
   }
 
   /**
@@ -639,13 +650,16 @@ export class FarmTouch {
     if (this.parts.repairs()?.site?.buildCaption(target.pieceId)) return { ...target, actions: [ACTION.repairInfo] }
     const repair = RepairPieces.repairOfTarget(target.target)
     // A fully mended piece says nothing more: no tag, no bubble (#644, the doghouse with its dog).
-    if (repair && !this.parts.repairs()?.cardOf(repair))
+    if (repair && repair !== 'bica' && !this.parts.repairs()?.cardOf(repair))
       return { ...target, actions: target.actions.filter((action) => action !== ACTION.repairInfo) }
-    if (!this.parts.plots) return this.visitorTarget(target, cell)
-    if (target.target === GARDEN_SIGN_TARGET && !this.parts.gardenGate()?.growBubble()) {
+    if (
+      target.target === GARDEN_SIGN_TARGET &&
+      (target.pieceId === SECOND_GARDEN_SIGN_ID || (this.parts.plots && !this.parts.gardenGate()?.growBubble()))
+    ) {
       // The garden is as big as it gets: the sign still offers moving the whole garden.
       return { ...target, actions: target.actions.filter((action) => action !== ACTION.growGarden) }
     }
+    if (!this.parts.plots) return this.visitorTarget(target, cell)
     // The Baú at its largest only opens (#409).
     if (target.actions.includes(ACTION.growChest) && !this.parts.chestGrowth()?.bubble())
       return { ...target, actions: target.actions.filter((action) => action !== ACTION.growChest) }
@@ -819,7 +833,7 @@ export class FarmTouch {
     if (build && site) extras[ACTION.repairInfo] = { caption: { text: build }, iconId: site.buildIcon }
     const repair = RepairPieces.repairOfTarget(target.target)
     if (repair) {
-      const bubble = this.parts.repairs()?.bubbleOf(repair)
+      const bubble = this.parts.repairs()?.bubbleOf(repair, target.pieceId)
       if (bubble) extras[ACTION.repairInfo] = bubble
     }
     for (const action of target.actions) {

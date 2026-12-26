@@ -1,4 +1,6 @@
 import {
+  SECOND_GARDEN_SIZE,
+  GARDEN_MARGIN_CELLS,
   isBarnBuildId,
   tileToWorld,
   vec2,
@@ -13,6 +15,12 @@ import {
 
 /** The barn grows backwards while its door stays fixed. Its scaffold is centred over the occupied rectangle. */
 export function scaffoldFoot(at: Vec2, what: PlacedBuildId) {
+  if (what === BUILD_ID.secondGarden)
+    return tileToWorld(
+      at.x + (SECOND_GARDEN_SIZE.cols + GARDEN_MARGIN_CELLS) / 2,
+      at.y + (SECOND_GARDEN_SIZE.rows + GARDEN_MARGIN_CELLS) / 2,
+      vec2(),
+    )
   const shift = what === BUILD_ID.barn12 ? 1 : what === BUILD_ID.barn8 ? 0.5 : 0
   return tileToWorld(at.x, at.y - shift, vec2())
 }
@@ -20,6 +28,7 @@ export function scaffoldFoot(at: Vec2, what: PlacedBuildId) {
 /** All three roofs have their visible centre seven design pixels to the right of the scaffold's foot.
  * The frame's transparent padding is asymmetric, so centring its bounds cuts the eaves off on phones. */
 export function buildingCentre(what: unknown, at: Vec2) {
+  if (what === BUILD_ID.secondGarden) return scaffoldFoot(at, what)
   const foot = tileToWorld(at.x, at.y, vec2())
   if (isBarnBuildId(what)) foot.x = scaffoldFoot(at, what).x + atDensity(7)
   return foot
@@ -33,6 +42,7 @@ export const SCAFFOLD: Record<PlacedBuildId, string> = {
   [BUILD_ID.barn8]: 'andaime_5x4',
   [BUILD_ID.barn12]: 'andaime_6x5',
   [BUILD_ID.workbench]: 'andaime_2x1',
+  [BUILD_ID.secondGarden]: 'andaime_3x3',
   [BUILD_ID.silo]: 'andaime_2x2',
 }
 

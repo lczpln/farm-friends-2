@@ -1,4 +1,6 @@
 import {
+  BUILD_ID,
+  SECOND_BICA_ID,
   BARN_FRAME,
   COOP_FRAME,
   type InteriorId,
@@ -810,7 +812,10 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     const now = this.deps.now()
     if (!job || job.startedAt !== message.startedAt || job.readyAt <= now) return refuse(FARM_REFUSAL.noBuild)
     const repair = typeof job.what === 'object' ? job.what.repair : null
-    const site = job.place ?? this.map.pieces.find((p) => repairOfFrame(p.piece) === repair)?.position
+    const second = typeof job.what === 'object' && job.what.garden === 'second'
+    const site =
+      job.place ??
+      this.map.pieces.find((p) => repairOfFrame(p.piece) === repair && (p.id === SECOND_BICA_ID) === second)?.position
     if (!site || Math.hypot(site.x - farmer.x, site.y - farmer.y) > PIECE_REACH_TILES + POSITION_SLACK_TILES)
       return refuse(PLACE_REFUSAL.tooFar)
     if (farmer.area !== MAP_ID.farm || seat.traveled) return refuse(PLACE_REFUSAL.tooFar)
@@ -1082,6 +1087,12 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     if (this.setRepairsView()) this.refreshCollision()
     // A coop or barn Tio made bigger has a new room inside.
     if (outcome.built) {
+      if (
+        outcome.built.some(
+          (what) => what === BUILD_ID.secondGarden || (typeof what === 'object' && what.garden === 'second'),
+        )
+      )
+        this.relayout()
       this.refreshRooms()
       this.stepOff()
     }

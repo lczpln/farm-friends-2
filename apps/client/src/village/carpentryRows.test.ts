@@ -1,4 +1,4 @@
-import { repairView } from './CarpentrySheet'
+import { bicaView, repairView } from './CarpentrySheet'
 import {
   BRAZIL_UTC_OFFSET_MS,
   HOUR_MS,
@@ -63,7 +63,46 @@ describe('the carpentry rows (#273)', () => {
     })
     expect(entry()).toBeUndefined()
   })
-  it('lists every repair once, by its next level`s Nível', () => {
+  it('offers the second garden at 42 even with a 4x4 first garden, and keeps spout work on the farm', () => {
+    const doc = farm(41)
+    const shop = repairView(
+      doc,
+      () => at(10),
+      () => {},
+    )
+    const garden = () => shop.entries().find((entry) => entry.itemId === 'cerca')
+    expect(shop.entries().some((entry) => entry.itemId === 'reparo-bica')).toBe(false)
+    expect(shop.actionOf?.(garden()!)).toMatchObject({ locked: true })
+    doc.progress.level++
+    expect(shop.actionOf?.(garden()!)?.label).toBe('Construir')
+    doc.repairs.bica = 2
+    doc.layout.secondGarden = { u: 25, v: 16, bica: 0 }
+    expect(garden()).toBeUndefined()
+    const first = bicaView(
+      doc,
+      'first',
+      () => at(10),
+      () => {},
+    )
+    const second = bicaView(
+      doc,
+      'second',
+      () => at(10),
+      () => {},
+    )
+    expect(first.title()).toBe('Bica')
+    expect(second.title()).toBe('Bica')
+    const entry = second.entries()[0]!
+    expect(first.actionOf?.(entry)?.disabled).toBe(true)
+    expect(second.actionOf?.(entry)?.label).toBe('Consertar')
+    expect(second.nameOf?.(entry)).toContain('2 de 3')
+    doc.layout.secondGarden.bica = 1
+    expect(second.actionOf?.(entry)?.label).toBe('Aumentar')
+    expect(second.nameOf?.(entry)).toContain('3 de 3')
+    doc.layout.secondGarden.bica = 2
+    expect(second.actionOf?.(entry)?.disabled).toBe(true)
+  })
+  it('lists workshop repairs once, by their next level', () => {
     const rows = carpentryRows(farm(1))
     expect(rows.map((row) => row.repair)).toEqual([
       'estacao',
@@ -74,7 +113,6 @@ describe('the carpentry rows (#273)', () => {
       'estufa',
       'engenho',
       'viveiro',
-      'bica',
     ])
   })
 

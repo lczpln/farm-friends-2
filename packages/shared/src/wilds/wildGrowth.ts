@@ -1,3 +1,7 @@
+import { SECOND_GARDEN_SIZE } from '../constants/construction'
+import { fenceCellsOf, fenceLines } from '../farming/gardenFence'
+import { SECOND_BICA_ID } from '../layout/gardenLayout'
+import { bicaAtLevel } from '../repairs/repairPieces'
 import type { Biome } from '../account/biomes'
 import { BIOME_PACE } from '../constants/biomePace'
 import { DAY_MS, HOUR_MS } from '../constants/time'
@@ -161,7 +165,27 @@ export function freeGrassNow(
  */
 export function growthGroundFor(doc: PlayerDoc, wilds: WildSpots): GrowthGround | undefined {
   if (isLayoutEmpty(doc.layout) || !wilds.map) return undefined
-  return growthGroundOf(withLayout(wilds.map, doc.layout))
+  const map = withLayout(wilds.map, doc.layout)
+  const ground = growthGroundOf(map)
+  const second = doc.layout.secondGarden
+  if (second) {
+    const { u0, u1, v0, v1 } = fenceLines(second, SECOND_GARDEN_SIZE)
+    for (let v = v0; v < v1; v++) for (let u = u0; u < u1; u++) ground.close(u, v)
+    for (const cell of fenceCellsOf(second, SECOND_GARDEN_SIZE)) ground.take(cell.u, cell.v)
+  }
+  for (const piece of map.pieces)
+    if (piece.piece === 'bica_quebrada') {
+      const isSecond = piece.id === SECOND_BICA_ID
+      const job = doc.builds[0]?.what
+      const level =
+        typeof job === 'object' && job.repair === 'bica' && (job.garden === 'second') === isSecond
+          ? job.level
+          : isSecond
+            ? second?.bica
+            : doc.repairs.bica
+      for (const cell of cellsOfPiece(bicaAtLevel(map, piece, level))) ground.take(cell.u, cell.v)
+    }
+  return ground
 }
 
 /** Grows one thing of a rule, or nothing (the cap is full, no free grass is left). Returns its doc key. */

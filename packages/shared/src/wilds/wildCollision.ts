@@ -2,6 +2,7 @@ import type { CollisionGrid } from '../collision/CollisionGrid'
 import type { GroundPolygon } from '../collision/polygon'
 import type { GameMap, MapPiece } from '../maps/GameMap'
 import type { WildPlace } from '../player/PlayerDoc'
+import { SECOND_BICA_ID } from '../layout/gardenLayout'
 import { bicaAtLevel, BRIDGE_ZONE_KIND } from '../repairs/repairPieces'
 
 /**
@@ -30,12 +31,13 @@ export function blockFarmGround(
   fence: readonly GroundPolygon[] = [],
   bridgeOpen = false,
   bicaLevel = 0,
+  secondLevel = 0,
 ): void {
   grid.clear()
   for (const area of map.blockers) grid.blockPolygon(area)
   if (!bridgeOpen) for (const zone of map.zones) if (zone.kind === BRIDGE_ZONE_KIND) grid.blockPolygon(zone.area)
   for (const drawn of map.pieces) {
-    const piece = bicaAtLevel(map, drawn, bicaLevel)
+    const piece = bicaAtLevel(map, drawn, drawn.id === SECOND_BICA_ID ? secondLevel : bicaLevel)
     if (piece.footprint.length === 0) continue
     const state = standing(piece)
     if (state.cleared) continue

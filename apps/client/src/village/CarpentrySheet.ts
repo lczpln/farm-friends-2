@@ -2,6 +2,9 @@ import { DURATION_ICON } from '../ui/duration'
 import { levelLock } from '../ui/bag/shopModel'
 import {
   hasWorkbench,
+  SECOND_GARDEN_SIZE,
+  bicaBounds,
+  GARDEN_START,
   isBarnBuildId,
   BUILD_ID,
   BUILD_HOURS,
@@ -21,7 +24,7 @@ import { SHOP_TEXT } from '../constants/shop'
 import { COIN_ICON } from '../constants/ui'
 import type { BagAction, BagEntry, BagLine, BagPoint, BagView } from '../ui/BagPanel'
 import { formatReis } from '../ui/formatReis'
-import { carpentryRows, readyAtIfOrdered, readyWhen, timeLeft, type CarpentryRow } from './carpentryRows'
+import { repairRow, carpentryRows, readyAtIfOrdered, readyWhen, timeLeft, type CarpentryRow } from './carpentryRows'
 
 export type CostKind = 'reis' | 'wood' | 'stone' | 'bars'
 export const COST_ICON: Record<CostKind, string> = {
@@ -115,6 +118,7 @@ export function repairView(
     if (!doc.coop.silo.built) jobs.set('desbloqueio-silo', BUILD_ID.silo)
     if (barn) jobs.set('desbloqueio-celeiro', barn)
     if (!hasWorkbench(doc)) jobs.set('desbloqueio-bancada', BUILD_ID.workbench)
+    if (!doc.layout.secondGarden || doc.layout.secondGarden.building) jobs.set('cerca', BUILD_ID.secondGarden)
     return Array.from(jobs, ([itemId, what]) => ({
       itemId,
       qty: 0,
@@ -150,6 +154,7 @@ export function repairView(
     ],
     nameOf: (entry) => {
       const what = jobs.get(entry.itemId)
+      if (what === BUILD_ID.secondGarden) return 'Horta 2 · ' + SECOND_GARDEN_SIZE.cols + 'x' + SECOND_GARDEN_SIZE.rows
       if (what === BUILD_ID.workbench) return 'Bancada'
       if (isBarnBuildId(what)) return 'Celeiro · ' + what.split('-')[1] + ' baias'
       if (what) return what === BUILD_ID.silo ? 'Silo' : 'Galinheiro · ' + what.split('-')[1] + ' galinhas'
@@ -185,7 +190,7 @@ export function repairView(
               { icon: DURATION_ICON },
               BUILD_HOURS[what] + ' h',
             ],
-        ['CONFIRME NA FAZENDA'],
+        [what === BUILD_ID.secondGarden ? 'COM BICA QUEBRADA' : 'CONFIRME NA FAZENDA'],
       ]
     },
     actionOf: (entry) => {
@@ -196,6 +201,44 @@ export function repairView(
       const job = doc.builds[0]
       if (job) return { label: job.what === what ? SHOP_TEXT.running : CARPENTRY_TEXT.busy, disabled: true }
       return { label: row.from ? CARPENTRY_TEXT.upgrade : 'Construir', run: () => plan?.(what) }
+    },
+  }
+}
+
+/** The same receipt as Tio's workshop, scoped to the spout that was tapped. */
+export function bicaView(
+  doc: PlayerDoc,
+  garden: 'first' | 'second',
+  now: () => number,
+  order: (row: CarpentryRow, at: BagPoint) => void,
+): BagView {
+  const second = garden === 'second'
+  const row = () => repairRow(doc, 'bica', garden)
+  const title = () => REPAIR_NAME.bica
+  const current = () => (second ? (doc.layout.secondGarden?.bica ?? 0) : (doc.repairs.bica ?? 0))
+  return {
+    shop: true,
+    featured: true,
+    heading: 'Nív. ' + current() + ' · ' + (current() ? 'Rega automática' : 'Quebrada'),
+    title,
+    emptyTitle: title(),
+    tabIcon: REPAIR_ICON.bica,
+    entries: () => [{ itemId: REPAIR_ICON.bica, qty: 0, quality: 0, label: '' }],
+    nameOf: () => {
+      const size = second ? SECOND_GARDEN_SIZE : (doc.garden ?? GARDEN_START)
+      const { v0, v1 } = bicaBounds({ u: 0, v: 0 }, size, row().level)
+      return (row().state === 'done' ? 'Rega ' : 'Após obra · ') + (v1 - v0) + ' de ' + size.rows + ' fileiras'
+    },
+    dealOf: () => ({ kind: 'price', qty: 1, unit: row().cost.reis }),
+    detailsOf: () => {
+      const offer = row()
+      if (offer.state === 'done') return [['REGA TOTAL ÀS 5H']]
+      const lines = costs(offer, now())
+      return [lines[0]!, lines[1]!, ['NÍVEL ' + offer.cost.nivel + ' · REGA ÀS 5H']]
+    },
+    actionOf: () => {
+      const offer = row()
+      return action(offer, (_, at) => order(offer, at))
     },
   }
 }

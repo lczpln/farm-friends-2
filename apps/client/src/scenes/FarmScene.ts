@@ -14,6 +14,16 @@ import { SHOP_TEXT } from '../constants/shop'
 import { BAG_FULL_NOTE, COIN_ICON, FEEL } from '../constants/ui'
 import { MovePiece } from '../edit/MovePiece'
 import {
+  BUILD_ID,
+  gardenFencePieces,
+  SECOND_BICA_ID,
+  SECOND_GARDEN_SIZE,
+  SECOND_GARDEN_SIGN_ID,
+  gardenPiece,
+  type GardenId,
+  type FieldOrigin,
+  PIECE_REACH_TILES,
+  REPAIRS,
   FARM_MSG,
   type BicaRun,
   FARM_COMMAND,
@@ -155,7 +165,9 @@ import { bridgeRise } from '../world/bridgeDeck'
 import { GroundLayer } from '../world/GroundLayer'
 import { SkyWatch } from '../world/SkyWatch'
 import { DEBUG_SKY } from '../debug/debugFlags'
-import { createPieceLayer } from '../world/PieceLayer'
+import { bicaView } from '../village/CarpentrySheet'
+import { SCAFFOLD, scaffoldFoot } from '../constants/carpentry'
+import { addPieceImage, createPieceLayer } from '../world/PieceLayer'
 import { farmPieceArtFrame } from '../world/pieceName'
 import type { GroundShadows } from '../world/GroundShadows'
 import { FarmClearing } from '../farm/FarmClearing'
@@ -192,6 +204,8 @@ export class FarmScene extends Phaser.Scene {
   private store!: PlayerStore
   private session: FarmSession | undefined
   /** The garden's fence and the sign by its gate, where the fence's steps are paid (#139). */
+  private secondGate?: GardenGate
+  private secondGarden: FarmLayout['secondGarden']
   private gardenGate: GardenGate | undefined
   private room: Room | undefined
   /** The sky over the farm, as the room tells it (#304); heard from the moment the seat is taken. */
@@ -283,6 +297,8 @@ export class FarmScene extends Phaser.Scene {
     this.waitingAtGate = false
     this.interior = undefined
     this.session = undefined
+    this.secondGate = undefined
+    this.secondGarden = undefined
     this.gardenGate = undefined
     this.room = undefined
     this.decorations = undefined
@@ -376,6 +392,7 @@ export class FarmScene extends Phaser.Scene {
     // The scene updates its own pieces on landing. The rules still use the untouched map as drawn.
     const layout = layoutOfFarm(session, room)
     if (visit) removeStarterSoil(session.ground, layout)
+    this.secondGarden = layout.secondGarden
     const laid = withLayout(this.map, layout)
     this.map = { ...laid, pieces: laid.pieces.map((piece) => ({ ...piece })) }
     // The server says where a visitor stands: just inside the farm's gate, or where they left the game on this farm.
@@ -596,7 +613,14 @@ export class FarmScene extends Phaser.Scene {
       this.voice = new SceneVoice(this, { room: this.room, farmers: this.remoteFarmers, hud, bag, toast, audio })
     }
     this.clearing = new FarmClearing({
-      fence: () => this.gardenGate?.footprints() ?? [],
+      fence: () => {
+        const fence = this.gardenGate?.footprints() ?? []
+        // The server reserves every run as soon as the order is confirmed, even under the scaffold.
+        if (this.secondGarden)
+          fence.push(...gardenFencePieces(this.secondGarden, SECOND_GARDEN_SIZE).map((run) => run.footprint))
+        return fence
+      },
+      secondLevel: () => this.secondGarden?.bica ?? 0,
       bridgeOpen: () => isBridgeOpen(this.repairsNow().levels),
       bicaLevel: () => this.repairsNow().levels.bica ?? 0,
       scene: this,
@@ -624,15 +648,18 @@ export class FarmScene extends Phaser.Scene {
     this.gardenGate = this.makeGardenGate(session, shadows)
     this.ui.audio.load([SOUND.buildDone, SOUND.bica])
     if (this.room) {
-      const stop = onRoomMessage<BicaRun>(this.room, FARM_MSG.bica, ({ rows }) => {
+      const stop = onRoomMessage<BicaRun>(this.room, FARM_MSG.bica, ({ rows, secondRows }) => {
         if (this.currentArea !== MAP_ID.farm || !this.mapIn) return
-        this.repairPieces?.playBicaWater()
+        if (rows.length > (secondRows?.length ?? 0)) this.repairPieces?.playBicaWater('first')
+        if (secondRows?.length) this.repairPieces?.playBicaWater('second')
         this.ui.audio.play(SOUND.bica)
         this.groundLayer.waterRows(rows, (u, v) => this.workEffects.playAt(EFFECT.splash, u, v))
       })
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, stop)
     }
     this.repairPieces = new RepairPieces({
+      secondLevel: () => this.secondGarden?.bica ?? 0,
+      openBica: (garden) => this.openBica(session, garden),
       estufaCount: () => {
         if (session.canWork) return Object.values(this.store.doc.estufa ?? {}).filter((tile) => tile.crop).length
         let count = 0
@@ -979,6 +1006,15 @@ export class FarmScene extends Phaser.Scene {
       this.clearing.reblockGround()
     }
     if (session.canWork) {
+      session.on('answered', (command, outcome) => {
+        if (command.type !== FARM_COMMAND.bica) return
+        if (outcome.refusal) return
+        this.ui.hud.showChange(-REPAIRS.bica[command.level - 1]!.reis)
+        this.ui.audio.play(SOUND.buy)
+      })
+      session.on('refused', (_, command) => {
+        if (command?.type === FARM_COMMAND.bica) this.ui.toast.show('Confira o espaço e os materiais da bica')
+      })
       room.onDrop(() => this.mover?.denied())
       onRoomMessage(room, FARM_MSG.editDenied, () => {
         this.mover?.denied()
@@ -1028,17 +1064,21 @@ export class FarmScene extends Phaser.Scene {
           const foot = tileToWorld(piece.position.x, piece.position.y, vec2())
           const group = this.add.container(foot.x, foot.y)
           const restore = this.groundLayer.liftGarden(group, piece)
-          this.gardenGate!.showBicaRange(this.repairPieces?.bicaLevel ?? 0, group)
-          const images = [...this.gardenGate!.lift(), ...this.crops.lift()]
-          const bica = this.repairPieces?.imageOf('bica')
+          const second = piece.id === SECOND_GARDEN_SIGN_ID
+          const gate = (second ? this.secondGate : this.gardenGate)!
+          const level = second ? (this.secondGarden?.bica ?? 0) : (this.repairPieces?.bicaLevel ?? 0)
+          gate.showBicaRange(level, group)
+          const images = [...gate.lift(), ...this.crops.lift(piece)]
+          const bica = this.repairPieces?.imageOf('bica', second ? SECOND_BICA_ID : undefined)
           const target =
             session.wilds.map &&
             session.fieldOrigin &&
             gardenBica(
               session.wilds.map,
               session.fieldOrigin,
-              gardenOrigin(session.store.doc.layout, session.fieldOrigin),
-              session.store.doc.repairs.bica,
+              second ? this.secondGarden! : gardenOrigin(session.store.doc.layout, session.fieldOrigin),
+              level,
+              second ? 'second' : 'first',
             )
           if (target && bica) {
             bica.setVisible(false)
@@ -1054,6 +1094,7 @@ export class FarmScene extends Phaser.Scene {
             group.add(
               this.add
                 .image(image.x - foot.x, image.y - foot.y, image.texture, image.frame.name)
+                .setScale(image.scaleX, image.scaleY)
                 .setOrigin(image.originX, image.originY),
             )
           }
@@ -1065,12 +1106,57 @@ export class FarmScene extends Phaser.Scene {
               restore()
               this.crops.land()
               this.plots?.refresh()
-              syncGarden(session.store.doc.layout, true)
+              if (second) syncSecond(session.store.doc.layout, true)
+              else syncGarden(session.store.doc.layout, true)
             },
           }
         },
         landed: (piece) => moved(this.map.pieces.indexOf(piece)),
       })
+    }
+    let scaffold: Phaser.GameObjects.Image | undefined
+    const syncSecond = (layout: FarmLayout, landing = false) => {
+      const extra = layout.secondGarden
+      const raw = session.wilds.map
+      if (!extra || !raw) return
+      const before = this.secondGarden
+      if (!landing && this.secondGate && before?.u === extra.u && before.v === extra.v && before.bica === extra.bica)
+        return
+      this.secondGarden = { ...extra }
+      const laid = withLayout(raw, layout)
+      const next = laid.pieces.find((p) => p.id === SECOND_BICA_ID)
+      if (!next) return
+      this.map.zones = laid.zones
+      let index = this.map.pieces.findIndex((p) => p.id === SECOND_BICA_ID)
+      if (index < 0) {
+        index = this.map.pieces.push(next) - 1
+        const image = addPieceImage(this, next)
+        pieceImages.push(image)
+        this.look.occlusion.add(image)
+        this.repairPieces?.register(next, image, 'bica')
+      }
+      const piece = this.map.pieces[index]!
+      Object.assign(piece, next)
+      const image = pieceImages[index]!
+      stand(image.setVisible(!extra.building), piece, shadows)
+      moved(index)
+      if (extra.building) {
+        shadows.replace(piece.id, null)
+        if (!scaffold) {
+          const site = gardenPiece(extra, SECOND_GARDEN_SIZE, 'second')
+          const at = scaffoldFoot(site.position, BUILD_ID.secondGarden)
+          scaffold = addPieceImage(this, site, SCAFFOLD[BUILD_ID.secondGarden]).setPosition(at.x, at.y)
+          this.interactions.addPiece(site, scaffold, GARDEN_SIGN_TARGET)
+        }
+        return
+      }
+      scaffold?.destroy()
+      scaffold = undefined
+      if (this.secondGate) this.secondGate.moveTo(extra)
+      else this.secondGate = this.makeGardenGate(session, shadows, extra)
+      this.clearing.reblockGround()
+      this.visitorPlots?.relocate()
+      this.repairPieces?.sync()
     }
     let siteJob: string | undefined
     let siteLayout: string | undefined
@@ -1142,6 +1228,12 @@ export class FarmScene extends Phaser.Scene {
       if (siteJob !== visibleJob || siteLayout !== layout) {
         siteJob = visibleJob
         siteLayout = layout
+        const current = layoutOfFarm(session, room)
+        const extra = current.secondGarden
+        // Keep the scaffold up until the builder strikes, including a job finished while offline.
+        if (extra && hold?.what === BUILD_ID.secondGarden)
+          syncSecond({ ...current, secondGarden: { ...extra, building: true } })
+        else syncSecond(current)
         syncBuildSite(this.map, pieceImages, visibleJob, shadows, this.look.occlusion)
         if (session.canWork && !this.bench) {
           const bench = pieceImages.find((i) => i.name === WORKBENCH_FRAME)
@@ -1297,7 +1389,7 @@ export class FarmScene extends Phaser.Scene {
       work: this.work,
       walker: this.walker,
       pan: this.pan,
-      gardenGate: () => this.gardenGate,
+      gardenGate: (id) => (id === SECOND_BICA_ID ? this.secondGate : this.gardenGate),
       chestGrowth: () => this.chestGrowth,
       thefts: () => this.thefts,
       theftErrands,
@@ -1353,20 +1445,63 @@ export class FarmScene extends Phaser.Scene {
     return parseRepairsView((this.room?.state as Partial<FarmRoomView> | undefined)?.repairs)
   }
 
+  private openBica(session: FarmSession, garden: GardenId) {
+    const piece = this.map.pieces.find(
+      (p) => p.piece === 'bica_quebrada' && (p.id === SECOND_BICA_ID) === (garden === 'second'),
+    )
+    if (!piece || !session.canWork) return
+    const { bag, toast, audio } = this.ui
+    const show = () => {
+      session.reportPosition(this.player.position, this.player.facing, false)
+      bag.open([
+        bicaView(
+          session.store.doc,
+          garden,
+          () => session.store.now(),
+          (row) => {
+            if (Object.values(row.short).some(Boolean)) {
+              audio.play(SOUND.denied)
+              toast.show(row.short.reis ? 'Faltam réis' : 'Faltam materiais')
+              return
+            }
+            const result = session.run({ type: FARM_COMMAND.bica, garden, level: row.level })
+            bag.close()
+            if (result.refusal) {
+              audio.play(SOUND.denied)
+              toast.show(
+                result.refusal === FARM_REFUSAL.spotTaken ? 'Libere espaço para a bica' : 'Confira a obra da bica',
+              )
+            }
+          },
+        ),
+      ])
+    }
+    if (
+      Math.hypot(this.player.position.x - piece.position.x, this.player.position.y - piece.position.y) <=
+      PIECE_REACH_TILES
+    )
+      return show()
+    if (!this.walkBeside({ position: piece.position, reach: PIECE_REACH_TILES, gap: SITE.stand }, show))
+      toast.show('Chegue mais perto da bica.')
+  }
+
   /** The garden's fence and its gate's sign (#139): the owner's from the doc, a visitor's from the room. */
-  private makeGardenGate(session: FarmSession, shadows: GroundShadows): GardenGate | undefined {
-    const origin = fieldZoneOrigin(this.map)
+  private makeGardenGate(session: FarmSession, shadows: GroundShadows, second?: FieldOrigin): GardenGate | undefined {
+    const origin = second ? { u: second.u, v: second.v } : fieldZoneOrigin(this.map)
     if (!origin) return undefined
     const roomView = this.room?.state as Partial<FarmRoomView> | undefined
-    const source: GardenSource = session.canWork
-      ? { size: () => this.store.doc.garden ?? GARDEN_START }
-      : {
-          size: () => ({
-            cols: roomView?.gardenCols || GARDEN_START.cols,
-            rows: roomView?.gardenRows || GARDEN_START.rows,
-          }),
-        }
+    const source: GardenSource = second
+      ? { size: () => SECOND_GARDEN_SIZE }
+      : session.canWork
+        ? { size: () => this.store.doc.garden ?? GARDEN_START }
+        : {
+            size: () => ({
+              cols: roomView?.gardenCols || GARDEN_START.cols,
+              rows: roomView?.gardenRows || GARDEN_START.rows,
+            }),
+          }
     return new GardenGate({
+      garden: second ? 'second' : 'first',
       scene: this,
       origin,
       shadows,
@@ -1382,19 +1517,20 @@ export class FarmScene extends Phaser.Scene {
         add: (piece, image) => this.interactions.addPiece(piece, image, GARDEN_SIGN_TARGET, session.canWork),
         moved: (pieceId, foot) => this.interactions.moveFoot(pieceId, foot),
       },
-      owner: session.canWork
-        ? {
-            session,
-            store: this.store,
-            hud: this.ui.hud,
-            flying: this.ui.flying,
-            toast: this.ui.toast,
-            walkBeside: (place, use) => this.walkBeside(place, use),
-            lookAt: (x, y, ms) => this.walker.lookAt(x, y, ms),
-            recentre: () => this.walker.recentre(),
-            viewFollows: () => this.walker.viewFollows,
-          }
-        : undefined,
+      owner:
+        session.canWork && !second
+          ? {
+              session,
+              store: this.store,
+              hud: this.ui.hud,
+              flying: this.ui.flying,
+              toast: this.ui.toast,
+              walkBeside: (place, use) => this.walkBeside(place, use),
+              lookAt: (x, y, ms) => this.walker.lookAt(x, y, ms),
+              recentre: () => this.walker.recentre(),
+              viewFollows: () => this.walker.viewFollows,
+            }
+          : undefined,
     })
   }
 

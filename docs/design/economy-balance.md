@@ -231,10 +231,25 @@ prices live).
 
 Níveis moved (Lucas, 2026-12-17, #411): steps every 5 Níveis were too close; they now open at 5, 12, 22 and 35 (gaps of
 7, 10, 13, as Níveis slow down, so the real time between steps stays close; the last lands where the beta's crops end).
-Prices unchanged for now. The garden stops at 6x6; more gardens come after the beta (#270).
+Prices unchanged for now. The first garden stops at 6×6.
 
 Days saved before paying, simulated on the old Níveis (5, 10, 15, 20), not rerun for the new ones: casual 1,5 to 2,6 per step, night only 2 to 3 (4 at most).
 Idea from it, for the gate sign (#139): show how much has been saved, so waiting reads as progress.
+
+### Second garden (#270)
+
+At Nível 42 Tio Cedinho offers a second, fixed 3×3 garden even if the first is still 4×4. Price is 360,000 réis,
+120 lenha and 80 pedra for 12 working hours. The order includes its own broken bica on the fence. The estufa remains
+separate. Start repairs and upgrades at each bica. Use the repair prices above and stop when all rows are covered.
+The second garden needs at most two levels, costing 665,000 réis in total for optional automatic watering.
+
+Construction costs 1.8 DAY at the 200,000 reference in `dayIncomeAt`. The materials match the first barn. Each extra
+plot costs 40,000 réis against 21,667 for the final six of the first garden. Nine plots add 56.25% capacity beside
+a 4×4 or 25% beside a 6×6. One common cotton cycle nets 9 × (4 × 770 − 1,170) = 17,190 réis. Applying the in-season
+quality probabilities at level 42 with perfect care gives about 21,620 réis, or 16.65 days to recover the cash at one
+cycle daily and 8.33 at two. Compare 17 nights for the first coop with four hens and 23 for the first barn with four
+cows, buying feed and collecting every day through the product quality streak. These are production scenarios.
+They exclude building time, material gathering, optional bica costs, crop losses and time away.
 
 ### The Baú's steps (#409; each step is paid once, at the Baú, and it grows at once)
 

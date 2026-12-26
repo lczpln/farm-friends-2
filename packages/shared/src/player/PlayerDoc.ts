@@ -203,11 +203,15 @@ export interface VillageOrder {
   extra: string | null
 }
 
+export type GardenId = 'first' | 'second'
+
 /**
  * The farm's layout (#257, edit mode #209). A map piece with no `moved` entry stands where the map puts it. Read
  * positions only through `layout/` (piecePosition, withLayout), never from the map alone.
  */
 export interface FarmLayout {
+  /** The original garden stays in its legacy slots. Absence means the second was never ordered. */
+  secondGarden?: { u: number; v: number; bica: number; bicaWateredAt?: EpochMs; building?: boolean }
   /** Biome edge object ids omitted to preserve the previous layout (#588). */
   hiddenScenery?: number[]
   /** The foot (tiles) of each map piece the owner moved, by its Tiled object id. */
@@ -505,7 +509,7 @@ export interface SoilGauges {
 }
 
 /** What a job builds: one of Tio's buildings, or one level of a repair (#271). */
-export type BuildWhat = BuildId | { repair: RepairId; level: number }
+export type BuildWhat = BuildId | { repair: RepairId; level: number; garden?: GardenId }
 
 /** A build under way: ready once the server's time reaches `readyAt` (counted in working hours, #242). */
 export interface Build {

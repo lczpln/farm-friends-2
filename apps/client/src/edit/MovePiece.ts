@@ -27,6 +27,13 @@ import {
   type GameMap,
   type MapPiece,
   type MoveRef,
+  BUILD_ID,
+  GARDEN_SIGN_FRAME,
+  SECOND_GARDEN_SIZE,
+  SECOND_GARDEN_SIGN_ID,
+  gardenBica,
+  gardenFencePieces,
+  originForMove,
   GARDEN_SIGN_ID,
   gardenOrigin,
   gardenPiece,
@@ -48,6 +55,7 @@ import type { Toast } from '../ui/kit/Toast'
 import type { GroundShadows } from '../world/GroundShadows'
 import type { WorldWalker } from '../world/WorldWalker'
 import { addPieceImage } from '../world/PieceLayer'
+import { moveSignIcon } from '../farm/GardenFence'
 import { MoveView, stand } from './MoveView'
 
 interface MoveParts {
@@ -127,8 +135,10 @@ export class MovePiece {
     return this.move?.image === image ? this.move.view.ground : undefined
   }
 
-  private garden() {
+  private garden(second = false) {
     const { fieldOrigin, store } = this.p.session
+    const extra = store.doc.layout.secondGarden
+    if (second) return extra && gardenPiece(extra, SECOND_GARDEN_SIZE, 'second')
     return fieldOrigin && gardenPiece(gardenOrigin(store.doc.layout, fieldOrigin), store.doc.garden ?? GARDEN_START)
   }
 
@@ -145,12 +155,18 @@ export class MovePiece {
 
   start(id: number) {
     const { map, images, shadows, walker, session, audio } = this.p
-    if (id === GARDEN_SIGN_ID) {
-      if (session.store.doc.builds.some((job) => typeof job.what === 'object' && job.what.repair === 'bica')) {
+    const second = id === SECOND_GARDEN_SIGN_ID
+    if (second || id === GARDEN_SIGN_ID) {
+      if (
+        session.store.doc.builds.some(
+          (job) =>
+            typeof job.what === 'object' && job.what.repair === 'bica' && (job.what.garden === 'second') === second,
+        )
+      ) {
         this.p.toast.show(MOVE_REASON[PLACEMENT_REFUSAL.busy])
         return
       }
-      const piece = this.garden()
+      const piece = this.garden(second)
       if (!piece || this.active || !session.canWork || !this.p.lift()) return
       walker.stopFollowing()
       const { group, land, bica } = this.p.liftGarden(piece)
@@ -159,7 +175,7 @@ export class MovePiece {
       this.move = {
         piece,
         image: group,
-        ref: { garden: true },
+        ref: { garden: second ? 'second' : true },
         landGarden: land,
         view,
         position: piece.position,
@@ -245,6 +261,7 @@ export class MovePiece {
       return
     }
     walker.stopFollowing()
+    if (what === BUILD_ID.secondGarden) return this.buildGarden()
     const { piece: placed, upgrade, refusal } = buildCandidate(this.farm(), what, walker.position)
     const piece = placedMapPiece(map, placed)
     if (upgrade) {
@@ -264,6 +281,61 @@ export class MovePiece {
       view,
       position: piece.position,
       refusal,
+      phase: 'drag',
+    }
+    this.check(this.move)
+    audio.play(SOUND.pieceLift)
+  }
+
+  /** Start on nearby clear ground if possible. Dragging still checks every cell with the server's placement rule. */
+  private buildGarden() {
+    const { walker, shadows, audio, session } = this.p
+    const farm = this.farm()
+    const build = BUILD_ID.secondGarden
+    const here = walker.position
+    let candidate = buildCandidate(farm, build, here)
+    const radius = 8
+    search: for (let r = 1; candidate.refusal && r <= radius; r++) {
+      for (let x = -r; x <= r; x++)
+        for (let y = -r; y <= r; y++) {
+          if (Math.max(Math.abs(x), Math.abs(y)) !== r) continue
+          const next = buildCandidate(farm, build, vec2(here.x + x, here.y + y))
+          if (!next.refusal) {
+            candidate = next
+            break search
+          }
+        }
+    }
+    const origin = originForMove(candidate.piece.position)
+    const piece = gardenPiece(origin, SECOND_GARDEN_SIZE, 'second')
+    const foot = tileToWorld(piece.position.x, piece.position.y, vec2())
+    const image = this.scene.add.container(foot.x, foot.y)
+    const attachment =
+      session.wilds.map &&
+      session.fieldOrigin &&
+      gardenBica(session.wilds.map, session.fieldOrigin, origin, 0, 'second')
+    const boards = gardenFencePieces(origin, SECOND_GARDEN_SIZE).map((run) => ({
+      id: piece.id,
+      piece: run.frame,
+      position: vec2(run.u, run.v),
+      footprint: run.footprint,
+    }))
+    const sprites = boards.map((p) => addPieceImage(this.scene, p))
+    const sign = sprites.find((image) => image.name === GARDEN_SIGN_FRAME)
+    if (sign) sprites.push(moveSignIcon(this.scene, sign))
+    if (attachment) sprites.push(addPieceImage(this.scene, attachment))
+    sprites.sort((a, b) => a.depth - b.depth)
+    for (const sprite of sprites) image.add(sprite.setPosition(sprite.x - foot.x, sprite.y - foot.y))
+    const view = new MoveView(this.scene, piece, image, shadows, { fresh: true, construction: true, attachment })
+    this.frameGarden(piece, piece.position)
+    this.move = {
+      build,
+      piece,
+      image,
+      view,
+      ref: { garden: 'second' },
+      position: piece.position,
+      refusal: null,
       phase: 'drag',
     }
     this.check(this.move)
@@ -328,7 +400,7 @@ export class MovePiece {
     if (this.p.pan.consumedGesture) return
     this.track(m, d, 0)
     if (d.moved) {
-      if (m.landGarden) this.frameGarden(m.piece, m.position)
+      if ('garden' in m.ref) this.frameGarden(m.piece, m.position)
       if (isBarnBuildId(m.build)) {
         const at = buildingCentre(m.build, m.position)
         this.p.walker.lookAt(at.x, at.y)
@@ -397,7 +469,7 @@ export class MovePiece {
 
   private resolved(m: Move) {
     const { wilds, store } = this.p.session
-    if ('garden' in m.ref) return this.garden()
+    if ('garden' in m.ref) return this.garden(m.ref.garden === 'second')
     return wilds.map && pieceOf(wilds.map, store.doc.layout, m.ref, this.p.interior()?.area ?? MAP_ID.farm)
   }
 
@@ -477,7 +549,7 @@ export class MovePiece {
         } else if (m.landGarden) m.landGarden()
         else if (m.decoration || m.build) {
           this.p.shadows.replace(m.piece.id, null)
-          m.image.destroy()
+          if (m.image.active) m.image.destroy()
           if (resolved && isBarnBuildId(m.build)) {
             const at = scaffoldFoot(resolved.position, m.build)
             this.p.walker.lookAt(at.x, at.y)

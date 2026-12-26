@@ -1,3 +1,4 @@
+import { SECOND_GARDEN_SIZE } from '../constants/construction'
 import { gardenOrigin } from './gardenLayout'
 import type { CollisionGrid } from '../collision/CollisionGrid'
 import { GARDEN_START, type FieldOrigin } from '../farming/garden'
@@ -33,6 +34,8 @@ export function blockLaidOutGround(
   const fence = fieldOrigin
     ? gardenFencePieces(gardenOrigin(doc.layout, fieldOrigin), garden).map((piece) => piece.footprint)
     : []
+  const second = doc.layout.secondGarden
+  if (second) fence.push(...gardenFencePieces(second, SECOND_GARDEN_SIZE).map((p) => p.footprint))
   blockFarmGround(
     grid,
     map,
@@ -49,5 +52,6 @@ export function blockLaidOutGround(
     fence,
     isBridgeOpen(doc.repairs),
     doc.repairs.bica,
+    second?.bica,
   )
 }

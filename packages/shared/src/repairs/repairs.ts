@@ -6,7 +6,9 @@ import { hasJobRunning } from '../builds/builds'
 import { countOf, removeItem } from '../inventory/inventory'
 import { BAR_ITEM_ID } from '../items/bars'
 import { MATERIAL_ID } from '../items/materials'
-import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
+import { SECOND_GARDEN_SIZE } from '../constants/construction'
+import { GARDEN_START } from '../farming/garden'
+import type { GardenId, EpochMs, PlayerDoc } from '../player/PlayerDoc'
 
 /** Why Tio Cedinho does not take a repair order (#271); the client turns each into his line (#273). */
 export const REPAIR_REFUSAL = {
@@ -32,20 +34,33 @@ export function isRepairId(value: unknown): value is RepairId {
 }
 
 /** The level a farm has reached for a repair (0 = still broken). */
-export function repairLevelOf(doc: PlayerDoc, repair: RepairId): number {
+export function repairLevelOf(doc: PlayerDoc, repair: RepairId, garden: GardenId = 'first'): number {
+  if (repair === 'bica' && garden === 'second') return doc.layout.secondGarden?.bica ?? 0
   return doc.repairs[repair] ?? 0
 }
 
 /** The next level's table row, or undefined at the top. */
-export function nextRepairLevel(doc: PlayerDoc, repair: RepairId): RepairLevel | undefined {
-  return REPAIRS[repair][repairLevelOf(doc, repair)]
+export function nextRepairLevel(doc: PlayerDoc, repair: RepairId, garden: GardenId = 'first'): RepairLevel | undefined {
+  const level = repairLevelOf(doc, repair, garden)
+  if (repair === 'bica') {
+    const second = doc.layout.secondGarden
+    if (garden === 'second' && (!second || second.building)) return
+    const size = garden === 'second' ? SECOND_GARDEN_SIZE : (doc.garden ?? GARDEN_START)
+    if (level * 2 >= size.rows) return
+  }
+  return REPAIRS[repair][level]
 }
 
-/** Why the repair cannot be ordered now, or null. `atCarpentry`: the farmer stands at the village carpentry. */
-export function checkOrderRepair(doc: PlayerDoc, repair: RepairId, atCarpentry: boolean): RepairRefusal | null {
-  if (!atCarpentry) return REPAIR_REFUSAL.away
+/** Why the repair cannot be ordered now, or null. `atSite`: the farmer stands at the carpentry or the selected bica. */
+export function checkOrderRepair(
+  doc: PlayerDoc,
+  repair: RepairId,
+  atSite: boolean,
+  garden: GardenId = 'first',
+): RepairRefusal | null {
+  if (!atSite) return REPAIR_REFUSAL.away
   if (REPAIRS_SOON.has(repair)) return REPAIR_REFUSAL.soon
-  const next = nextRepairLevel(doc, repair)
+  const next = nextRepairLevel(doc, repair, garden)
   if (!next) return REPAIR_REFUSAL.done
   if (doc.progress.level < next.nivel) return REPAIR_REFUSAL.level
   if (hasJobRunning(doc)) return REPAIR_REFUSAL.busy
@@ -64,12 +79,13 @@ export function orderRepair(
   doc: PlayerDoc,
   repair: RepairId,
   now: EpochMs,
-  atCarpentry: boolean,
+  atSite: boolean,
   fitsBica?: (level: number) => boolean,
+  garden?: GardenId,
 ): RepairRefusal | null {
-  const refusal = checkOrderRepair(doc, repair, atCarpentry)
+  const refusal = checkOrderRepair(doc, repair, atSite, garden)
   if (refusal) return refusal
-  const level = repairLevelOf(doc, repair) + 1
+  const level = repairLevelOf(doc, repair, garden) + 1
   if (repair === 'bica' && level > 1 && fitsBica && !fitsBica(level)) return REPAIR_REFUSAL.blocked
   const next = REPAIRS[repair][level - 1]!
   doc.wallet.reis -= next.reis
@@ -78,7 +94,7 @@ export function orderRepair(
   if (next.copperBars) removeItem(doc.inventory, BAR_ITEM_ID.copper, next.copperBars)
   doc.builds.push({
     id: doc.builds.reduce((top, build) => Math.max(top, build.id), 0) + 1,
-    what: { repair, level },
+    what: { repair, level, ...(garden && { garden }) },
     place: null,
     startedAt: now,
     readyAt: addWorkingTime(now, next.hours * HOUR_MS),
@@ -91,8 +107,13 @@ export function orderRepair(
  * The number a refusal is about, for Tio's line (#273): how much wood, stone or how many bars are missing, or the
  * Nível the repair waits for; undefined for the others.
  */
-export function repairRefusalNumber(doc: PlayerDoc, repair: RepairId, refusal: RepairRefusal): number | undefined {
-  const next = nextRepairLevel(doc, repair)
+export function repairRefusalNumber(
+  doc: PlayerDoc,
+  repair: RepairId,
+  refusal: RepairRefusal,
+  garden: GardenId = 'first',
+): number | undefined {
+  const next = nextRepairLevel(doc, repair, garden)
   if (!next) return undefined
   switch (refusal) {
     case REPAIR_REFUSAL.level:

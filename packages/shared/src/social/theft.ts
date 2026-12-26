@@ -6,6 +6,7 @@ import { addItem } from '../inventory/inventory'
 import { fitsInBag, fitsInBagAtAnyQuality, pendingLoot } from '../inventory/bag'
 import { cropById } from '../items/catalogue'
 import { checkRipe, FARM_REFUSAL, takeRipeCrop, tileOf, unitsLeft, type FarmContext } from '../farming/plots'
+import { SECOND_GARDEN_SIZE } from '../constants/construction'
 import { GARDEN_START } from '../farming/garden'
 import { estufaSideOf } from '../repairs/repairs'
 import type { CropState, DailyCount, EpochMs, PlayerDoc, PlayerId } from '../player/PlayerDoc'
@@ -76,7 +77,9 @@ export function theftLevelRefusal(owner: PlayerDoc, visitor?: PlayerDoc): TheftR
 export function theftCapacity(doc: PlayerDoc): number {
   const { cols, rows } = doc.garden ?? GARDEN_START
   const estufa = estufaSideOf(doc)
-  return cols * rows + estufa * estufa + doc.coop.hens.length + doc.barn.animals.length
+  const second = doc.layout.secondGarden
+  const extra = second && !second.building ? SECOND_GARDEN_SIZE.cols * SECOND_GARDEN_SIZE.rows : 0
+  return cols * rows + extra + estufa * estufa + doc.coop.hens.length + doc.barn.animals.length
 }
 
 /** Thefts this farm may suffer in a day, from everyone together. */

@@ -99,6 +99,9 @@ export interface DebugApi {
     shipping: { itemId: string; quality: number; qty: number }[]
     /** The garden inside the fence, in plots. */
     garden: { cols: number; rows: number }
+    secondGarden?: { u: number; v: number; bica: number; building?: boolean }
+    bica: number
+    bicaJob?: string
     /** Tio Cedinho's tour step in the doc (#137). */
     tourStep: string
   }
@@ -303,6 +306,11 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
         chestSlots: chestSlotsOf(doc),
         shipping: doc.shipping.items.map((stack) => ({ ...stack })),
         garden: { ...doc.garden },
+        secondGarden: doc.layout.secondGarden,
+        bica: doc.repairs.bica ?? 0,
+        bicaJob: doc.builds.flatMap(({ what }) =>
+          typeof what === 'object' && what.repair === 'bica' ? [what.garden ?? 'first'] : [],
+        )[0],
         tourStep: doc.tour.step,
       }
     },

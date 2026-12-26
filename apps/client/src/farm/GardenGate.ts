@@ -57,6 +57,7 @@ export interface GardenSource {
 }
 
 export interface GardenGateParts {
+  garden?: 'first' | 'second'
   scene: Phaser.Scene
   origin: FieldOrigin
   shadows: GroundShadows
@@ -130,15 +131,22 @@ export class GardenGate {
   constructor(private readonly parts: GardenGateParts) {
     const { scene, origin, shadows, source } = parts
     this.faceLevel = parts.owner?.store.doc.progress.level ?? 0
-    this.fence = new GardenFence(scene, origin, shadows, source.size(), {
-      landed: (u, v, index) => this.boardLanded(u, v, index),
-      grew: () => parts.audio.play(SOUND.confirm, GARDEN_GATE.growTickSemitones),
-      moved: () => {
-        const sign = this.fence.signPiece
-        parts.tappable.moved(sign.id, sign.position)
-        parts.reblock()
+    this.fence = new GardenFence(
+      scene,
+      origin,
+      shadows,
+      source.size(),
+      {
+        landed: (u, v, index) => this.boardLanded(u, v, index),
+        grew: () => parts.audio.play(SOUND.confirm, GARDEN_GATE.growTickSemitones),
+        moved: () => {
+          const sign = this.fence.signPiece
+          parts.tappable.moved(sign.id, sign.position)
+          parts.reblock()
+        },
       },
-    })
+      parts.garden,
+    )
     parts.tappable.add(this.fence.signPiece, this.fence.sign)
     // Once the fence closed, a tap anywhere ends the show (like the level-up show).
     this.catcher = scene.add

@@ -1,3 +1,4 @@
+import { SECOND_GARDEN_SIZE } from '../constants/construction'
 import { MINUTE_MS } from '../constants/time'
 import { gardenOrigin } from '../layout/gardenLayout'
 import { cropById } from '../items/catalogue'
@@ -11,6 +12,8 @@ import { fillPlot } from './soilWater'
 export interface BicaRun {
   at: number
   rows: { u: number; v: number }[][]
+  /** The suffix of rows served by the second spout, for playing the matching animation. */
+  secondRows?: { u: number; v: number }[][]
 }
 
 /** The spout waters at this hour (Brasília), every day. */
@@ -24,17 +27,27 @@ export function bicaMorning(now: number): number {
 }
 
 /** A repair can have finished during the owner's absence, before tick has delivered it. */
-function levelAt(doc: PlayerDoc, at: number) {
-  let level = doc.repairs.bica ?? 0
+function levelAt(doc: PlayerDoc, at: number, second = false) {
+  let level = (second ? doc.layout.secondGarden?.bica : doc.repairs.bica) ?? 0
   for (const { what, readyAt } of doc.builds) {
-    if (typeof what !== 'string' && what.repair === 'bica' && readyAt <= at) level = Math.max(level, what.level)
+    if (typeof what !== 'string' && what.repair === 'bica' && (what.garden === 'second') === second && readyAt <= at)
+      level = Math.max(level, what.level)
   }
   return level
 }
 
 export function bicaDue(doc: PlayerDoc, now: number): boolean {
   const at = bicaMorning(now)
-  return (doc.bicaWateredAt === undefined || doc.bicaWateredAt < at) && levelAt(doc, at) > 0
+  return due(doc, at, false) || due(doc, at, true)
+}
+function due(doc: PlayerDoc, at: number, second: boolean) {
+  const target = second ? doc.layout.secondGarden : doc
+  return (
+    !!target &&
+    (!second || !doc.layout.secondGarden?.building) &&
+    (target.bicaWateredAt === undefined || target.bicaWateredAt < at) &&
+    levelAt(doc, at, second) > 0
+  )
 }
 
 // Same half-open rows for the selection, move preview and watering, even when already wet.
@@ -48,8 +61,15 @@ export function bicaBounds(origin: FieldOrigin, garden: GardenSize | undefined, 
 export function waterBica(ctx: FarmContext, at: number): BicaRun | undefined {
   const { doc, fieldOrigin } = ctx
   if (!fieldOrigin || !bicaDue(doc, at)) return
-  const level = levelAt(doc, at)
-  const { u0, u1, v0, v1 } = bicaBounds(gardenOrigin(doc.layout, fieldOrigin), doc.garden, level)
+  const rows = due(doc, at, false) ? waterRows(ctx, at, gardenOrigin(doc.layout, fieldOrigin), doc.garden, false) : []
+  if (!due(doc, at, true)) return { at, rows }
+  const secondRows = waterRows(ctx, at, doc.layout.secondGarden!, SECOND_GARDEN_SIZE, true)
+  return { at, rows: [...rows, ...secondRows], secondRows }
+}
+
+function waterRows(ctx: FarmContext, at: number, origin: FieldOrigin, size: GardenSize, second: boolean) {
+  const { doc } = ctx
+  const { u0, u1, v0, v1 } = bicaBounds(origin, size, levelAt(doc, at, second))
   const rows: BicaRun['rows'] = []
   for (let v = v0; v < v1; v++) {
     const row = []
@@ -63,8 +83,9 @@ export function waterBica(ctx: FarmContext, at: number): BicaRun | undefined {
     }
     rows.push(row)
   }
-  doc.bicaWateredAt = at
-  return { at, rows }
+  const target = second ? doc.layout.secondGarden! : doc
+  target.bicaWateredAt = at
+  return rows
 }
 
 export function bicaHour(end: number) {

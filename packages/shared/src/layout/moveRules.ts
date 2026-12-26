@@ -1,3 +1,4 @@
+import { SECOND_GARDEN_SIZE } from '../constants/construction'
 import { machineJob, canPlaceHere } from './decoration'
 import { isInteriorMap, MAP_ID } from '../maps/mapIds'
 import { gardenBica, gardenOrigin, originForMove, recordFence } from './gardenLayout'
@@ -29,9 +30,11 @@ export function movePiece(ctx: FarmContext, ref: MoveRef, wanted: Vec2): FarmRef
     if (machineJob(placed)) return FARM_REFUSAL.machineBusy
   } else if (area !== MAP_ID.farm) return FARM_REFUSAL.notMovable
   if ('garden' in ref) {
+    const second = ref.garden === 'second'
+    if (second && !ctx.doc.layout.secondGarden) return FARM_REFUSAL.notMovable
     const refusal = checkPlacement({ ...ctx, wilds }, ref, wanted)
     if (refusal) return refusal
-    return shiftGarden(ctx, wanted)
+    return shiftGarden(ctx, wanted, second)
   }
   const layout = ctx.doc.layout
   const piece = pieceOf(map, layout, ref, area)
@@ -55,14 +58,14 @@ export function movePiece(ctx: FarmContext, ref: MoveRef, wanted: Vec2): FarmRef
 }
 
 /** Snapshot first: an overlapping shift must never read a cell that was just moved. */
-function shiftGarden(ctx: FarmContext, position: Vec2): FarmRefusal | null {
+function shiftGarden(ctx: FarmContext, position: Vec2, second: boolean): FarmRefusal | null {
   const { fieldOrigin, doc, ground } = ctx
   if (!fieldOrigin) return FARM_REFUSAL.notMovable
-  const from = gardenOrigin(doc.layout, fieldOrigin)
+  const from = second ? doc.layout.secondGarden! : gardenOrigin(doc.layout, fieldOrigin)
   const to = originForMove(position)
   const du = to.u - from.u,
     dv = to.v - from.v
-  const size = doc.garden ?? GARDEN_START
+  const size = second ? SECOND_GARDEN_SIZE : (doc.garden ?? GARDEN_START)
   const { u0, v0, u1, v1 } = fenceLines(from, size)
   const carried = new Map<string, FarmTile>()
   for (let v = v0; v < v1; v++)
@@ -79,7 +82,8 @@ function shiftGarden(ctx: FarmContext, position: Vec2): FarmRefusal | null {
       if (carried.get(tileKey(u + du, v + dv))?.tilled) ground.setCell(u, v, GROUND_TERRAIN.grass)
     }
   for (const [key, tile] of carried) doc.tiles[key] = tile
-  recordFence(doc.layout, fieldOrigin, to, size, gardenBica(ctx.wilds!.map!, fieldOrigin, to))
+  if (second) Object.assign(doc.layout.secondGarden!, to)
+  else recordFence(doc.layout, fieldOrigin, to, size, gardenBica(ctx.wilds!.map!, fieldOrigin, to))
   applyTilesToGround(ground, doc, ctx.now)
   return null
 }

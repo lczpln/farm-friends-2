@@ -2,7 +2,7 @@ import { isMachineId, type MachineId } from '../constants/machines'
 import { isPlaceableId, type PlaceableId } from '../layout/decoration'
 import { isPlacedBuildId, type PlacedBuildId } from '../constants/construction'
 import { MAX_FIGHT_MS } from '../fishing/rhythm'
-import type { EpochMs, WildPlace } from '../player/PlayerDoc'
+import type { EpochMs, GardenId, WildPlace } from '../player/PlayerDoc'
 import type { AnimalTarget } from '../animals/animals'
 import { isPressMilk } from './press'
 import { PLACED_PIECE_FIRST_ID, type MoveRef } from '../layout/layout'
@@ -67,6 +67,7 @@ export const FARM_COMMAND = {
   aumentarBau: 'aumentarBau',
   /** Moves a piece of the owner's farm to another spot (#257, edit mode). */
   mover: 'mover',
+  bica: 'bica',
   construirMaquina: 'construirMaquina',
   pegarMaquina: 'pegarMaquina',
   construir: 'construir',
@@ -291,6 +292,7 @@ export type PlayerCommand =
   | { type: typeof FARM_COMMAND.readBuild; startedAt: number }
   | { type: typeof FARM_COMMAND.construirMaquina; machine: MachineId }
   | { type: typeof FARM_COMMAND.pegarMaquina }
+  | { type: typeof FARM_COMMAND.bica; garden: GardenId; level: number }
   | { type: typeof FARM_COMMAND.construir; what: PlacedBuildId; position: MoveCommand['position'] | null }
   | { type: typeof FARM_COMMAND.colocar; decoration: PlaceableId; position: MoveCommand['position'] }
   | { type: typeof FARM_COMMAND.guardar; placed: number }
@@ -410,6 +412,11 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
       return typeof raw.startedAt === 'number' && Number.isSafeInteger(raw.startedAt)
         ? { type: raw.type, startedAt: raw.startedAt }
         : null
+    case FARM_COMMAND.bica:
+      return (raw.garden === 'first' || raw.garden === 'second') &&
+        (raw.level === 1 || raw.level === 2 || raw.level === 3)
+        ? { type: FARM_COMMAND.bica, garden: raw.garden, level: raw.level }
+        : null
     case FARM_COMMAND.construir: {
       if (!isPlacedBuildId(raw.what)) return null
       if (raw.position === null) return { type: raw.type, what: raw.what, position: null }
@@ -474,9 +481,10 @@ const MAX_PIECE_ID = 1_000_000
 const MAX_PLACED_ID = PLACED_PIECE_FIRST_ID + 1_000_000
 const isAnimalId = (value: unknown): value is number => isWhole(value, 0, MAX_ANIMAL_ID)
 
-/** Exactly one of `{ map: id }` (a Tiled piece), `{ placed: id }` or the entire `{ garden: true }`. */
+/** Exactly one of `{ map: id }` (a Tiled piece), `{ placed: id }` or a garden (true for the original or 'second'). */
 function parseMoveRef(raw: unknown): MoveRef | null {
   if (!isRecord(raw) || Object.keys(raw).length !== 1) return null
+  if (raw.garden === 'second') return { garden: 'second' }
   if (raw.garden === true) return { garden: true }
   if (isPieceId(raw.map)) return { map: raw.map }
   if (isWhole(raw.placed, PLACED_PIECE_FIRST_ID, MAX_PLACED_ID)) return { placed: raw.placed }

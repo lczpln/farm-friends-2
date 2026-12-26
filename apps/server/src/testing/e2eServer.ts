@@ -1,4 +1,10 @@
+import { loadFarmWorlds } from '../rooms/farmWorld'
 import {
+  DAY_MS,
+  BUILD_ID,
+  npcSpawn,
+  confirmBuild,
+  settleBuilds,
   skipTour,
   THEFT,
   cropById,
@@ -53,6 +59,43 @@ async function main(): Promise<void> {
             return reply.status(HTTP_STATUS.created).send(result.value)
           },
         )
+        scope.post<{ Body: { stage: 'village' | 'plan' | 'built' } }>('/api/e2e/garden', async (request, reply) => {
+          const doc = store.getPlayer(request.userId)
+          const { stage } = request.body
+          if (!doc || doc.progress.seenAt !== undefined || !['village', 'plan', 'built'].includes(stage))
+            return reply.status(HTTP_STATUS.conflict).send()
+          skipTour(doc)
+          doc.progress.level = 42
+          doc.wallet.reis = 1_500_000
+          doc.repairs.bica = 2
+          addItem(doc.inventory, 'lenha', 350)
+          addItem(doc.inventory, 'pedra', 400)
+          const world = (await loadFarmWorlds()).of(doc.farm.biome)
+          for (const spot of world.wilds.all()) {
+            const p = world.map.pieces.find((p) => p.id === spot.id)?.position
+            if (p && p.x >= 22 && p.x <= 33 && p.y >= 12 && p.y <= 25)
+              doc.wilds[spot.id] = { stage: null, hits: 0, regrowAt: null, at: null }
+          }
+          const post = maps.village.spawns.get(npcSpawn('cedinho', 'posto'))!
+          doc.location =
+            stage === 'village'
+              ? { mapId: MAP_ID.village, x: post.x - 1, y: post.y }
+              : { mapId: MAP_ID.farm, x: 24.5, y: 16.5 }
+          if (stage !== 'village') doc.buildPlan = BUILD_ID.secondGarden
+          if (stage === 'built') {
+            const now = Date.now()
+            const refusal = confirmBuild(
+              { doc, ground: world.newGround(), wilds: world.wilds, fieldOrigin: world.fieldOrigin, now: now - DAY_MS },
+              BUILD_ID.secondGarden,
+              { x: 26, y: 17 },
+            )
+            if (refusal) return reply.status(HTTP_STATUS.conflict).send(refusal)
+            settleBuilds(doc, now)
+            delete doc.buildDeliveries
+          }
+          store.markPlayerDirty(request.userId)
+          return reply.status(HTTP_STATUS.noContent).send()
+        })
         // Set the theft unlock and two ripe plots before the first join. The two accounts still use
         // the real farm room, its server clock, bag reservation and command replay.
         scope.post('/api/e2e/ripe-plots', async (request, reply) => {

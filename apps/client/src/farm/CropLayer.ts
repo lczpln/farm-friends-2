@@ -6,6 +6,7 @@ import {
   stageIndex,
   tileToWorld,
   vec2,
+  type MapPiece,
   type FarmTile,
   type GrowthSpeed,
   type PlotView,
@@ -90,10 +91,17 @@ export class CropLayer {
 
   private lifted = false
 
-  lift() {
+  lift(piece: MapPiece) {
     this.lifted = true
-    const shown = this.standing()
-    this.seen.clear()
+    const shown: Phaser.GameObjects.Image[] = []
+    const end = piece.footprint[2]!
+    for (const key of this.seen) {
+      const [u, v] = key.split(',').map(Number) as [number, number]
+      if (u < piece.position.x || u >= end.x || v < piece.position.y || v >= end.y) continue
+      const image = this.images.get(key)
+      if (image?.visible) shown.push(image)
+      this.seen.delete(key)
+    }
     this.hideUnseen()
     return shown
   }
