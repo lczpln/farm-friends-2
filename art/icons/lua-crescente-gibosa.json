@@ -1,0 +1,55 @@
+{
+ "id": "lua-crescente-gibosa",
+ "label": "Lua crescente, quase cheia",
+ "note": "HUD clock: a clear night under this phase of the moon, lit on the side seen from Brazil.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "B": "@algodao+1",
+   "C": "@algodao+2",
+   "D": "@algodao",
+   "E": "@algodao-1",
+   "n": "@ardosia-1",
+   "j": "@ardosia-2",
+   "k": "@ardosia+1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".............kkkkkk.............",
+   "...........CCCCCnkkkk...........",
+   ".........CCCCCCCCnnnkkk.........",
+   "........CCCCCCCCCCnnnnkk........",
+   "........CCCEEECCCCBnnnnk........",
+   ".......CCCEEEEECBBBnnnnkn.......",
+   ".......CCCEEEEEBBBBBnnnnn.......",
+   "......CCCCEEEEEBBBEEnnnnnn......",
+   "......CCCCCEEEBBBEEEEnnnnn......",
+   "......CCCCCBBBBBEEEEEjnnnn......",
+   "......CCCBBBBBBBEEEEEjnnnn......",
+   "......CCBBBBBBBBEEEEEEnnnn......",
+   "......CBBBBBBBBBBEEEEBnnnn......",
+   ".......BBBBBEEEBBBEEBDnnn.......",
+   ".......BBBBBEEEBBBBDDDnnn.......",
+   "........BBBBEEEBEEEEDDnn........",
+   "........BBBBBBBBEEEEDDnn........",
+   ".........BBBBBBDDEEDDnn.........",
+   "...........BBBDDDDDDD...........",
+   ".............DDDDDD.............",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

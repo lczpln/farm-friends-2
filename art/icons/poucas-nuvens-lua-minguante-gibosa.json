@@ -1,0 +1,59 @@
+{
+ "id": "poucas-nuvens-lua-minguante-gibosa",
+ "label": "Lua minguante, quase cheia e poucas nuvens",
+ "note": "HUD clock: few clouds over this phase of the moon.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "B": "@algodao+1",
+   "C": "@algodao+2",
+   "D": "@algodao",
+   "E": "@algodao-1",
+   "n": "@ardosia-1",
+   "j": "@ardosia-2",
+   "k": "@ardosia+1",
+   "S": "@milho+2",
+   "h": "@ardosia+3",
+   "g": "@ardosia+2",
+   "i": "@ardosia+1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "......S............k............",
+   "................kkkkCCC.........",
+   "..............kkknnCCCCBB.......",
+   ".............kknnnCCCBBBBB......",
+   ".............knjjECCBBBBBB......",
+   "............kknjEEEBBBBBBBB.....",
+   "............knnjEEEBBEEBBBB.....",
+   "............knnnEEBBEEEEBBB.....",
+   "...........kknnBBBBEEEEEBBBD....",
+   "............knnBBBBEEEEEBBD.....",
+   "............knnBBBBBEEEEDDD.....",
+   "............kknBEEEBBBBDDDD.....",
+   "...........hhhnBEEEBEEDDDD......",
+   "......hhhhhhhhhBBEBBEEDDDD......",
+   "......hhhhhhhgggBBBDEEDDD.......",
+   ".....hhhhhhhggghBBDDDDD.........",
+   "....hhhhghhgghhhhh.D............",
+   "...hhhhghhhhghhhgg..............",
+   "...hhgghhhggghhggg..............",
+   "...hggghhgggghgggg..............",
+   "....iii.iiii..iii...............",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

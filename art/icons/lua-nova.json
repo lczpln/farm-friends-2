@@ -1,0 +1,51 @@
+{
+ "id": "lua-nova",
+ "label": "Lua nova",
+ "note": "HUD clock: a clear night under this phase of the moon, lit on the side seen from Brazil.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "n": "@ardosia-1",
+   "j": "@ardosia-2",
+   "k": "@ardosia+1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".............kkkkkk.............",
+   "...........kkkknnkkkk...........",
+   ".........kkknnnnnnnnkkk.........",
+   "........kknnnnnnnnnnnnkk........",
+   "........knnjjjnnnnnnnnnk........",
+   ".......kknjjjjjnnnnnnnnkn.......",
+   ".......knnjjjjjnnnnnnnnnn.......",
+   "......kknnjjjjjnnnjjnnnnnn......",
+   "......kknnnjjjnnnjjjjnnnnn......",
+   "......knnnnnnnnnjjjjjjnnnn......",
+   "......knnnnnnnnnjjjjjjnnnn......",
+   "......kknnnnnnnnjjjjjjnnnn......",
+   "......kknnnnnnnnnjjjjnnnnn......",
+   ".......knnnnjjjnnnjjnnnnn.......",
+   ".......kknnnjjjnnnnnnnnnn.......",
+   "........knnnjjjnjjjjnnnn........",
+   "........knnnnnnnjjjjnnnn........",
+   ".........nnnnnnnnjjnnnn.........",
+   "...........nnnnnnnnnn...........",
+   ".............nnnnnn.............",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

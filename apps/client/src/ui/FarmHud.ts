@@ -24,6 +24,7 @@ import { FriendsSheet } from './friends/FriendsSheet'
 import { CoinPill } from './hud/CoinPill'
 import { ChangeRow } from './kit/changeRow'
 import { showBalanceChange } from './kit/ShopExchange'
+import type { SkyHour } from './hud/skyIcon'
 import { DayClock } from './hud/DayClock'
 import { MealTag } from './hud/MealTag'
 import { TheftTag } from './hud/TheftTag'
@@ -490,10 +491,10 @@ export class FarmHud {
     this.clock.setVisible(false)
   }
 
-  /** The minute of the Brasília day the world's light shows (the clock's sun or moon), and the sky over it (#306). */
-  updateClock(minuteOfDay: number, sky?: HudSky): void {
-    this.clock.update(minuteOfDay)
-    this.night = !isDaytime(minuteOfDay)
+  /** The hour the world's light shows (the clock's sun, or the moon in its phase), and the sky over it (#306). */
+  updateClock(hour: SkyHour, sky?: HudSky): void {
+    this.clock.update(hour)
+    this.night = !isDaytime(hour.minute)
     this.medal.setNight(this.night)
     const reading = sky?.reading
     const gauges = sky?.gauges
@@ -508,7 +509,7 @@ export class FarmHud {
     return this.night
   }
 
-  /** The clock's icon id: 'sol', 'lua' or a weather icon (scripted checks). */
+  /** The clock's icon id: 'sol', a phase of the moon or a weather icon (scripted checks). */
   get clockShown(): string {
     return this.clock.shown
   }

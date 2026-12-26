@@ -1,9 +1,11 @@
-import { brazilClock, type BrazilClock } from '@ff2/shared'
+import { brazilClock, MOON_PHASES, moonInPhase, type BrazilClock, type Moon } from '@ff2/shared'
 import {
   DAYLIGHT_KEYS,
+  DIMMEST_MOONLIGHT,
   FLICKER_HZ,
   LIGHT_MAP_SHARE,
   SKY_LIGHT_KEYS,
+  STARLIGHT,
   type DaylightKey,
   type SkyLightKey,
 } from '../constants/lighting'
@@ -68,18 +70,32 @@ export function multiplyColour(a: number, b: number): number {
 
 /**
  * The day's light at a minute of the Brasília day (0..1440), read from a ramp of keys in order of minute that wraps
- * at midnight. Writes into `out` so the per-frame call allocates nothing.
+ * at midnight. `moonlight` 0..1 is how much of a full moon's light reaches the ground (moonlightOf). Writes into `out`
+ * so the per-frame call allocates nothing.
  */
 export function daylightAt(
   minuteOfDay: number,
   keys: readonly DaylightKey[] = DAYLIGHT_KEYS,
   out: Daylight = { colour: 0, lights: 0, glow: 0 },
+  moonlight = 0,
 ): Daylight {
   const { from, to, t } = rampAt(keys, minuteOfDay)
-  out.colour = mixColour(from.colour, to.colour, t)
+  out.colour = mixColour(underMoon(from, 'colour', moonlight), underMoon(to, 'colour', moonlight), t)
   out.lights = from.lights + (to.lights - from.lights) * t
-  out.glow = mixColour(from.glow, to.glow, t)
+  out.glow = mixColour(underMoon(from, 'glow', moonlight), underMoon(to, 'glow', moonlight), t)
   return out
+}
+
+const underMoon = (key: DaylightKey, part: 'colour' | 'glow', moonlight: number): number =>
+  key.moonlit ? mixColour(key[part], key.moonlit[part], moonlight) : key[part]
+
+/**
+ * How much moonlight reaches the ground, DIMMEST_MOONLIGHT to 1 (a full moon in a clear sky): `lit` is the lit
+ * share of the moon's face, `cover` how much of the sky the clouds hide, 0..1 (Lucas 2026-12-26: rain and clouds still
+ * darken the night).
+ */
+export function moonlightOf(lit: number, cover = 0): number {
+  return Math.max(DIMMEST_MOONLIGHT, (STARLIGHT + (1 - STARLIGHT) * lit) * (1 - cover))
 }
 
 /** A screen scene's own sky light at one moment: what its sky band is multiplied by, at the top and the horizon. */
@@ -123,6 +139,12 @@ export function parseLightHour(text: string | null): number | undefined {
   const minute = Number(match[2] ?? 0)
   if (hour > 23 || minute > 59) return undefined
   return hour * 60 + minute
+}
+
+/** Parses the debug moon (`cheia`), or undefined when absent or unknown. */
+export function parseMoon(text: string | null): Moon | undefined {
+  const phase = MOON_PHASES.find((known) => known === text)
+  return phase && moonInPhase(phase)
 }
 
 /**

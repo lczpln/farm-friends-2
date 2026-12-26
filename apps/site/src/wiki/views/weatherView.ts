@@ -27,7 +27,12 @@ export function weatherSection(): HTMLElement {
         WEATHER.shelter,
       ]),
       heading3(WEATHER.moreTitle, 'tempestade-dia'),
-      bullets([WEATHER.storm, WEATHER.fish, seeAlso(WEATHER.forest, SECTION.places, GUIDE_SECTION.lugares.title)]),
+      bullets([
+        WEATHER.storm,
+        WEATHER.fish,
+        WEATHER.moon,
+        seeAlso(WEATHER.forest, SECTION.places, GUIDE_SECTION.lugares.title),
+      ]),
     ),
     paper(
       heading3(WEATHER.readTitle, 'termometro'),

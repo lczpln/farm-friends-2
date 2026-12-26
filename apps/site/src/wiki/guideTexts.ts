@@ -113,6 +113,7 @@ export const WEATHER = {
   moreTitle: 'O que mais muda',
   storm: 'Tempestade derruba gravetos e, às vezes, uma árvore grande. É lenha fácil no dia seguinte.',
   fish: 'Na chuva, os peixes mordem mais cedo.',
+  moon: 'A lua do jogo é a do céu de verdade. Na lua cheia a noite fica clara, na lua nova fica escura. Nuvens e chuva escondem a lua.',
   forest: 'Quanto mais árvores houver no Morro de todos, mais chove na região. Veja mais em ',
   readTitle: 'Como saber o tempo',
   clock: 'Toque no relógio, no alto da tela, para ver o tempo de agora.',

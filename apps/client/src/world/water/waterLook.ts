@@ -16,6 +16,8 @@ export interface WaterSky {
   minute: number
   /** How strongly the night lights shine, 0..1. */
   lights: number
+  /** How much of a full moon's light reaches the water, 0..1. */
+  moonlight: number
   /** How hard it rains and how overcast it is, 0..1. */
   rain: number
   cloud: number
@@ -42,7 +44,7 @@ export function lowSunAt(minute: number): number {
 }
 
 export function waterLookAt(sky: WaterSky, kind: WaterKind = WATER_KINDS.stream): WaterLook {
-  const { minute, lights, rain, cloud } = sky
+  const { minute, lights, cloud } = sky
   const lowSun = lowSunAt(minute)
   const { lowSunShare, cloud: grey, cloudShare } = WATER_TONES
   const { day, lowSun: low } = kind.tones
@@ -55,7 +57,7 @@ export function waterLookAt(sky: WaterSky, kind: WaterKind = WATER_KINDS.stream)
   return {
     tones,
     spark: mixColour(mixColour(WATER_SPARK.sun, WATER_SPARK.lowSun, lowSun), WATER_SPARK.moon, lights),
-    glitter: glitterAt(lowSun, lights, rain, cloud) * kind.glitterShare,
+    glitter: glitterAt(lowSun, sky) * kind.glitterShare,
     lowSun,
     ringTones: kind.ringTones + (kind.lowSunRingTones - kind.ringTones) * lowSun,
   }
@@ -66,9 +68,10 @@ export function litterBob(seconds: number, beat: number): number {
   return Math.sin((seconds / WATER_LITTER.bobSeconds + beat) * Math.PI * 2) > 0 ? WATER_LITTER.bobPx : 0
 }
 
-/** Rain breaks the glitter up; clouds and the night thin it. */
-function glitterAt(lowSun: number, lights: number, rain: number, cloud: number): number {
+/** Rain breaks the glitter up; clouds thin it, and the night, more or less by its moon. */
+function glitterAt(lowSun: number, { lights, moonlight, rain, cloud }: WaterSky): number {
   if (rain > 0) return 0
-  const { midday, lowSunMore, cloudLess, nightShare } = WATER_GLITTER
+  const { midday, lowSunMore, cloudLess, darkNight, moonlit } = WATER_GLITTER
+  const nightShare = darkNight + (moonlit - darkNight) * moonlight
   return (midday + lowSun * lowSunMore) * (1 - cloud * cloudLess) * (1 - lights * (1 - nightShare))
 }

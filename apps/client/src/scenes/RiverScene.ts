@@ -47,7 +47,7 @@ import { SCENE_KEY } from '../constants/scenes'
 import { TRAIL_UI_SOUNDS } from '../constants/trail'
 import { PAPER_PANEL_KEY } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
-import { DEBUG_LIGHT_MINUTE, DEBUG_SKY } from '../debug/debugFlags'
+import { DEBUG_HOUR, DEBUG_SKY } from '../debug/debugFlags'
 import { reportClientError } from '../debug/errorReporter'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { Player } from '../entities/Player'
@@ -251,7 +251,7 @@ export class RiverScene extends Phaser.Scene {
     const groundLayer = new GroundLayer(this, MAP_ID.river, ground, GROUND_TILESET_TEXTURE_KEY)
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, worldBoundsOf(this.map))
     this.shadows = shadows
-    this.lighting = new WorldLighting(this, litGroundOfMap(this.map, ground), DEBUG_LIGHT_MINUTE)
+    this.lighting = new WorldLighting(this, litGroundOfMap(this.map, ground), DEBUG_HOUR)
     this.lighting.addPieceLights(pieceImages)
     this.ambient = new AmbientLife(this, pieceImages)
     this.grass = new GrassBends(this, pieceImages)
@@ -539,8 +539,8 @@ export class RiverScene extends Phaser.Scene {
     this.water?.update(deltaMs, { ...this.lighting.hour, ...this.weather.overWater })
     this.ambient.update(this.lighting.hour, deltaMs)
     this.weatherSounds.update(deltaMs, this.store.now(), this.lighting.hour.minute)
-    this.hud.updateClock(this.lighting.hour.minute, this.sky)
-    this.shadows.update(this.lighting.hour.minute, this.lighting.hour.storm)
+    this.hud.updateClock(this.lighting.hour, this.sky)
+    this.shadows.update(this.lighting.hour.minute, this.lighting.hour)
   }
 
   private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {

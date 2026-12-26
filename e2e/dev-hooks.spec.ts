@@ -51,7 +51,6 @@ const BRAZIL_UTC_OFFSET_MS = -3 * HOUR_MS
 const DAY_MS = 24 * HOUR_MS
 const NIGHT_HOUR = 22
 const MIDDAY_HOUR = 12
-const NIGHT_AMBIENT = '#3e4f8e'
 const NO_OFFSET = 0
 /** Réis to pay the first garden step (3,200) with some left. */
 const GATE_REIS = 4_000
@@ -196,13 +195,10 @@ test('dev: the server clock jumps to an hour of the day and the farm shows its l
   expect(await setClockOffset(owner, offsetToBrazilHour(nightNow ? MIDDAY_HOUR : NIGHT_HOUR))).toBe(200)
   // An empty `hora=` leaves the light to the game clock, which follows the server's.
   const errors = await openGame(owner, 'debug&hora=')
-  await owner.waitForFunction(
-    ([ambient, night]) => {
-      const light = window.__ff2world?.lighting()
-      return light !== undefined && (light.ambient === ambient) === night
-    },
-    [NIGHT_AMBIENT, !nightNow] as const,
-  )
+  await owner.waitForFunction((night) => {
+    const light = window.__ff2world?.lighting()
+    return light !== undefined && (light.lights === 1) === night
+  }, !nightNow)
   expect(errors).toEqual([])
 })
 

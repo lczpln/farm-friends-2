@@ -155,8 +155,9 @@ export const WATER_LAMP_LIGHT_OF: Readonly<Record<string, number>> = { 'lanterna
 /** The sun is lowest on the water at these minutes of the day, and its colour is gone `fadeMinutes` before and after. */
 export const LOW_SUN = { morning: 6 * 60 + 10, evening: 17 * 60 + 45, fadeMinutes: 110 } as const
 
-/** How many dashes of light there are, 0..1: at midday, how many more under a low sun, and what thins them. */
-export const WATER_GLITTER = { midday: 0.5, lowSunMore: 1.2, cloudLess: 0.8, nightShare: 0.7 } as const
+/** How many dashes of light there are, 0..1: at midday, how many more under a low sun, and what thins them;
+ * at night the share the darkest sky leaves and what a full moon makes of them. */
+export const WATER_GLITTER = { midday: 0.5, lowSunMore: 1.2, cloudLess: 0.8, darkNight: 0.15, moonlit: 0.95 } as const
 
 /** What the water mirrors. */
 export const WATER_MIRROR = {

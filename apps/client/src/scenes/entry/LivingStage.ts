@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { DEBUG_LIGHT_MINUTE } from '../../debug/debugFlags'
+import { DEBUG_HOUR } from '../../debug/debugFlags'
 import { AmbientLife } from '../../world/AmbientLife'
 import { WorldLighting } from '../../world/WorldLighting'
 import { litGroundOfScreen } from '../../world/worldBounds'
@@ -39,7 +39,7 @@ export class LivingStage {
     }
     this.bounds = live.bounds
     const ground = litGroundOfScreen(live.bounds, live.skyBottom, SCREEN_GLOW_SHARE)
-    this.lighting = new WorldLighting(scene, ground, DEBUG_LIGHT_MINUTE)
+    this.lighting = new WorldLighting(scene, ground, DEBUG_HOUR)
     this.lighting.addPieceLights(live.pieces)
     this.ambient = new AmbientLife(scene, live.pieces, { livedIn: false })
     scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this)

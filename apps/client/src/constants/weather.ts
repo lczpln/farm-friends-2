@@ -97,6 +97,12 @@ export const CLOUD_LIGHT = {
 } as const
 
 /**
+ * How much of the moon the clouds hide at night (0..1), by how far they grey the day (0..1, of a storm's): bent by this
+ * power, as a grey sky that leaves the day bright already hides most of the moon.
+ */
+export const MOON_COVER_CURVE = 0.6
+
+/**
  * A storm by day has a light of its own over the clouds' (Lucas 2026-12-24): dark blue, no sun to cast crisp shadows,
  * and the houses lit. Of the storm and the hour the darker light wins, so a stormy night is no darker than any night.
  */
@@ -245,6 +251,8 @@ export const DEW = {
 
 /** The debug skies of `?tempo=` (debug builds only): drawn on the client, never sent anywhere. */
 export const DEBUG_SKIES: Record<string, Omit<SkyReading, 'temperature' | 'humidity'>> = {
+  limpo: { rainMm: 0, cloud: 0, windU: 1, windV: 0, fog: 0, storm: 0, dew: 0, frost: 0 },
+  nublado: { rainMm: 0, cloud: 1, windU: 1, windV: 0, fog: 0, storm: 0, dew: 0, frost: 0 },
   chuva: { rainMm: 3, cloud: 0.9, windU: 1.5, windV: 0.5, fog: 0, storm: 0, dew: 0, frost: 0 },
   tempestade: { rainMm: 14, cloud: 1, windU: 7, windV: 2, fog: 0, storm: 1, dew: 0, frost: 0 },
   neblina: { rainMm: 0, cloud: 0.3, windU: 0.3, windV: 0, fog: 1, storm: 0, dew: 1, frost: 0 },

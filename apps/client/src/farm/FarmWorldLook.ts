@@ -1,6 +1,6 @@
 import { PLACED_PIECE_FIRST_ID, isDecorationId, GROUND_TERRAIN, type GameMap } from '@ff2/shared'
 import type Phaser from 'phaser'
-import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
+import { DEBUG_HOUR } from '../debug/debugFlags'
 import type { GroundLayer } from '../world/GroundLayer'
 import type { GroundShadows } from '../world/GroundShadows'
 import { FarmerGhost } from '../world/FarmerGhost'
@@ -46,7 +46,7 @@ export class FarmWorldLook {
     const waterLife = new WaterLife(scene, ground, GROUND_TERRAIN.water)
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(scene))
     this.grass = new GrassBends(scene, pieceImages)
-    this.lighting = new WorldLighting(scene, litGroundOfMap(map, ground), DEBUG_LIGHT_MINUTE)
+    this.lighting = new WorldLighting(scene, litGroundOfMap(map, ground), DEBUG_HOUR)
     // Placed lights move and disappear with their decoration.
     this.lighting.addPieceLights(
       pieceImages.filter(
@@ -90,6 +90,6 @@ export class FarmWorldLook {
     this.lighting.update(now)
     this.water?.update(deltaMs, { ...this.lighting.hour, ...this.weather.overWater })
     this.ambient.update(this.lighting.hour, deltaMs)
-    this.shadows.update(this.lighting.hour.minute, this.lighting.hour.storm)
+    this.shadows.update(this.lighting.hour.minute, this.lighting.hour)
   }
 }
