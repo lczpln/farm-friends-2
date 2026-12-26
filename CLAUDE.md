@@ -346,7 +346,7 @@ it was drawn by the same artist as that house.
   follows the player again on a walk order. While a pan leaves the farmer off the screen, a paper pin with their head
   rides the edge pointing at them (`ui/FarmerPin`, farm and village, clear of the HUD and the Bolsa); a tap on it glides
   the view back (Lucas, 2026-12-10). Pins never cover each other (Lucas 2026-12-25, `ui/pinBeside`, `PINS_BESIDE`): the
-  farmer's keeps its place, the home pin stands beside it on the edge and rolls round to the other side as they pass. A new pin for a place is a `trail/PlacePin` given the pins it makes room for. `ACTIONS_BY_TARGET` lists actions. Desktop: WASD/arrows walk, mouse
+  farmer's keeps its place, the home pin stands beside it on the edge and rolls round to the other side as they pass. A new pin for a place is a `trail/PlacePin` given the pins it makes room for: in Vila do Sino `village/ForestPin` (a tree) points at the end of the road to the Morro (Lucas 2026-12-25). `ACTIONS_BY_TARGET` lists actions. Desktop: WASD/arrows walk, mouse
   works as one finger, E/Space opens the nearest. Way 3 is in: in the plot zone, drag from the Arar/Regar bubble marks
   the cells crossed; a tap on it holds the tool (the tool chip rises with a bounce; its green check, or a tap off the field where the
   tool can never work, puts it away and the chip slides down, Lucas 2026-12-11; what ran out, the last seed, the can

@@ -120,3 +120,15 @@ export const NPC_ACTIONS: Partial<Record<VillageNpcId, readonly ActionId[]>> = {
   cida: [ACTION.talk, ACTION.forge],
   cedinho: [ACTION.forecast, ACTION.talk, ACTION.repairs],
 }
+
+/**
+ * The way to the Morro in Vila do Sino (Lucas 2026-12-25): the edge pin with a tree, pointing at the end of the forest
+ * road. The road's mouth around the middle of its door (world px): the pin shows once none of it is on the screen.
+ */
+export const FOREST_PIN = {
+  icon: 'bioma-mata',
+  halfWidth: atDensity(24),
+  height: atDensity(12),
+  /** A tap leaves the road's end this far down the view (share of its height): the road shows, not the black past the map. */
+  endDownView: 2 / 3,
+} as const
