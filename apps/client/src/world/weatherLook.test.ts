@@ -1,8 +1,9 @@
 import type { SkyReading } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { FOG, FROST, RAIN_DROPS, WEATHER_KIND } from '../constants/weather'
+import { FOG, FROST, RAIN_DROPS, RAIN_RATE, WEATHER_KIND } from '../constants/weather'
 import {
   dropCountOf,
+  firefliesOutIn,
   fogEdgeShare,
   frostShareAt,
   rimeShareOf,
@@ -49,6 +50,17 @@ describe('dropCountOf', () => {
     const counts = rates.map(dropCountOf)
     for (let i = 1; i < counts.length; i++) expect(counts[i]!).toBeGreaterThan(counts[i - 1]!)
     expect(dropCountOf(RAIN_DROPS.fullAtMm * 3)).toBe(RAIN_DROPS.max)
+  })
+})
+
+describe('firefliesOutIn', () => {
+  it('keeps them all out in the dry, fewer in a drizzle and none from medium rain on', () => {
+    expect(firefliesOutIn(0)).toBe(1)
+    const drizzle = firefliesOutIn(dropCountOf(RAIN_RATE.medium / 2))
+    expect(drizzle).toBeGreaterThan(0)
+    expect(drizzle).toBeLessThan(1)
+    expect(firefliesOutIn(dropCountOf(RAIN_RATE.medium))).toBe(0)
+    expect(firefliesOutIn(RAIN_DROPS.max)).toBe(0)
   })
 })
 

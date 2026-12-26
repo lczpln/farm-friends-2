@@ -556,6 +556,7 @@ it was drawn by the same artist as that house.
   quad is sheared as it is drawn, by whole art px (`world/leaningImage`), so it costs no draw and no art; what lies over
   a crop (tap outline, ice) leans with it by `leanWith`. `world/ChimneySmoke` puts smoke on the pieces in `CHIMNEYS` (add
   a new house's chimney there; none in a storm), `world/Butterflies` at most three over the flowers in view.
+  Fireflies (looks only, not the porch jar's) shelter from the rain: fewer in a drizzle, none from medium rain on (`firefliesOutIn`).
 - Pieces lit by normal maps (Lucas, 2026-12-10, "cor com normal map" all day): atelier `export.delit` exports the
   pieces atlas as de-lit colour + normal map (`pecas_luz`, loaded under `pecas` by `world/litPiecesPack`). Every
   pieces-atlas object is lit (`world/PieceLighting`, owned by WorldLighting): our own `applyLighting`

@@ -15,6 +15,7 @@ import {
   clearAirOf,
   cloudDimOf,
   dropCountOf,
+  firefliesOutIn,
   fogShareAt,
   frostShareAt,
   leafRateOf,
@@ -146,6 +147,7 @@ export class Weather {
 
     const dropStep = (DROPS_PER_SECOND * deltaMs) / 1000
     this.drops = stepToward(this.drops, target, dropStep)
+    ambient?.setFirefliesOut(firefliesOutIn(this.drops))
     const lean = kmh >= RAIN_DROPS.leanFromKmh && wind.x !== 0 ? Math.sign(wind.x) : 0
     const shareAt = rainByPlace && this.rainShareAt
     this.rain.update(deltaMs, { count: Math.round(this.drops), band: rainBandOf(reading.rainMm), lean, shareAt })

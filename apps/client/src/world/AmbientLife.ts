@@ -61,6 +61,11 @@ export class AmbientLife {
     this.butterflies.clearAir = share
   }
 
+  /** The share of the fireflies out in the rain (firefliesOutIn). */
+  setFirefliesOut(share: number): void {
+    this.fireflies.outShare = share
+  }
+
   /** A blow on a trunk shakes a few leaves loose from its crown. */
   shakeLoose(tree: Phaser.GameObjects.Image): void {
     this.leaves.shakeLoose(tree)
@@ -71,7 +76,7 @@ export class AmbientLife {
     this.leaves.update()
     this.smoke.update(this.wind, hour.storm)
     this.butterflies.update(hour.minute, deltaMs)
-    this.fireflies.update(hour.lights)
+    this.fireflies.update(hour.lights, deltaMs)
     this.dust.update(hour.minute)
   }
 }

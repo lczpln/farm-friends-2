@@ -67,6 +67,15 @@ export function dropCountOf(rainMm: number): number {
   return Math.round(RAIN_DROPS.min + (RAIN_DROPS.max - RAIN_DROPS.min) * share)
 }
 
+/**
+ * The share of the fireflies out in the rain, by the drops on screen: all of them in the dry, fewer as a drizzle grows,
+ * none from medium rain on (Lucas 2026-12-26: as in nature, where heavy rain stops their flashing and mist does not).
+ */
+export function firefliesOutIn(drops: number): number {
+  const goneAt = dropCountOf(RAIN_RATE.medium)
+  return Math.max(0, Math.min(1, (goneAt - drops) / (goneAt - RAIN_DROPS.min)))
+}
+
 /** How far the hour's light goes to the cloud grey (0 clear, up to CLOUD_LIGHT.storm in a storm). */
 export function cloudDimOf(sky: SkyReading): number {
   const kind = weatherKindOf(sky)

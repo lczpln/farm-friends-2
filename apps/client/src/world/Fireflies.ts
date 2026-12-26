@@ -14,6 +14,8 @@ interface Firefly {
   y: number
   phase: number
   blinkMs: number
+  /** How far it is out of its shelter from the rain (0..1). */
+  out: number
 }
 
 type Spot = { x: number; y: number }
@@ -49,24 +51,30 @@ export class Fireflies {
         y: spot.y - between(FIREFLIES.hover),
         phase: Math.random(),
         blinkMs: between(FIREFLIES.blinkMs),
+        out: 0,
       })
     }
   }
 
-  /** `lights`: how far the night lights are up (0..1). */
   /** How open the air is (clearAirOf): fireflies stay in under fog and rain clouds. */
   clearAir = 1
+  /** The share of them out in the rain (firefliesOutIn): the others shelter, each fading by itself. */
+  outShare = 1
 
-  update(lights: number): void {
+  /** `lights`: how far the night lights are up (0..1). */
+  update(lights: number, deltaMs: number): void {
     const night = lights >= FIREFLIES.fromLights ? lights * this.clearAir : 0
     const ms = this.scene.time.now
+    const step = deltaMs / FIREFLIES.shelterMs
     for (let i = 0; i < this.flies.length; i++) {
       const fly = this.flies[i]!
-      fly.heart.setVisible(night > 0)
-      fly.halo.setVisible(night > 0)
-      if (night === 0) continue
+      fly.out = Math.max(0, Math.min(1, fly.out + (fly.phase < this.outShare ? step : -step)))
+      const shown = night > 0 && fly.out > 0
+      fly.heart.setVisible(shown)
+      fly.halo.setVisible(shown)
+      if (!shown) continue
       const offset = fireflyOffset(ms, fly.phase, FIREFLIES.wander, FIREFLIES.wanderMs, this.offset)
-      const alpha = night * fireflyGlow(ms, fly.phase, fly.blinkMs, FIREFLIES.litShare, FIREFLIES.fadeMs)
+      const alpha = night * fly.out * fireflyGlow(ms, fly.phase, fly.blinkMs, FIREFLIES.litShare, FIREFLIES.fadeMs)
       // Whole pixels, so the halo's dither never shimmers.
       const x = Math.round(fly.x + offset.x)
       const y = Math.round(fly.y + offset.y)
