@@ -279,6 +279,9 @@ export class ForestScene extends Phaser.Scene {
     this.mineMouth.takeTaps(this.interactions)
     this.bubbles = new ActionBubbles(this, {
       onChoose: (choice) => this.onAction(choice),
+      onRefuse: ({ target }) => {
+        if (this.mineMouth.isMouthTarget(target)) this.refuseAtMouth()
+      },
       topInset: () => this.hud.bottom,
     })
     this.audio = new GameAudio(this)
@@ -595,7 +598,7 @@ export class ForestScene extends Phaser.Scene {
 
   private showBubbles(target: Interactable): void {
     const offered = this.queue?.taps.offered(target) ?? this.work.actions(target)
-    this.bubbles.show(offered, {}, this.mineMouth.bubbleLook(offered.target))
+    this.bubbles.show(offered, {}, this.mineMouth.bubbleLook(offered.target, this.store.doc))
     this.audio.play(SOUND.bubbles)
   }
 
@@ -660,6 +663,10 @@ export class ForestScene extends Phaser.Scene {
     if (!this.walker.walkBeside(sign, arrive)) arrive()
   }
 
+  private refuseAtMouth(): void {
+    this.mineMouth.refuse(this.store.doc, this.toast, (id) => this.audio.play(id))
+  }
+
   private goThrough(door: MapDoor | undefined) {
     const room = this.room
     if (!door || !room) return
@@ -670,7 +677,7 @@ export class ForestScene extends Phaser.Scene {
         if (room !== this.room || !this.scene.isActive()) return
         if (!mapId) {
           if (!this.mineMouth.isMouthDoor(door.name)) return this.audio.play(SOUND.denied)
-          return this.mineMouth.refuse(this.store.doc, this.toast, (id) => this.audio.play(id))
+          return this.refuseAtMouth()
         }
         this.leaving = true
         fadeToMap(this, mapId)

@@ -1,18 +1,22 @@
-import { hasUnreadMineLetter, isMineOpen, MINE_DOOR, type GameMap, type MapDoor, type PlayerDoc } from '@ff2/shared'
+import { isMineOpen, MINE_DOOR, type GameMap, type MapDoor, type PlayerDoc } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { BOARDED_MOUTH_SOUND, SOUND } from '../constants/audio'
 import { UNLOCK_ICON } from '../constants/mailbox'
 import { ACTION, DOOR_TARGET_PREFIX } from '../constants/interaction'
-import { MINE_MOUTH_FEEL, MINE_MOUTH_FRAME, MINE_PIN, MINE_TEXT } from '../constants/mine'
+import { MINE_MOUTH_FEEL, MINE_MOUTH_FRAME } from '../constants/mine'
 import type { ActionExtras } from '../interaction/ActionBubbles'
 import type { Interactions } from '../interaction/Interactions'
 import type { Toast } from '../ui/kit/Toast'
 import { pieceNameOf } from '../world/pieceName'
+import { boardedText, mineBubble } from './mineBubble'
+
+/** What a tap on the mouth or its door opens bubbles for. */
+const MOUTH_TARGET = `${DOOR_TARGET_PREFIX}${MINE_DOOR}`
 
 /**
  * A Lavra's mouth in the clearing past the Morro's bridge (#184): boarded until the player read Dona Cida's letter, open after.
- * Tapping it offers its door. While boarded, a step through answers with the soft no, the boards rattle and creak and a toast
- * says why, pointing to the mailbox when her letter waits there unread, so a player who skips the mail is never stuck.
+ * Tapping it offers its door. While boarded the bubble is greyed with a padlock, and a tap on it gets the soft no: the boards rattle
+ * and creak and a toast says why, the Nível that opens it or, past it, pointing to the mailbox when her letter waits there unread, so a player who skips the mail is never stuck.
  */
 export class MineMouth {
   private readonly image: Phaser.GameObjects.Image | undefined
@@ -35,9 +39,14 @@ export class MineMouth {
     if (this.image && this.door) interactions.addGate(this.door, this.image)
   }
 
-  /** Going in wears the mine's own icon, the one of the pin that points here (Lucas 2026-12-26); other targets nothing. */
-  bubbleLook(target: string): ActionExtras {
-    return target === `${DOOR_TARGET_PREFIX}${MINE_DOOR}` ? { [ACTION.travel]: { iconId: MINE_PIN.icon } } : {}
+  /** How going in shows on this door's bubble; other targets keep their own look. */
+  bubbleLook(target: string, doc: PlayerDoc): ActionExtras {
+    return target === MOUTH_TARGET ? { [ACTION.travel]: mineBubble(doc) } : {}
+  }
+
+  /** Whether a greyed bubble that was tapped is the boarded mouth's. */
+  isMouthTarget(target: string): boolean {
+    return target === MOUTH_TARGET
   }
 
   /** Whether a refused trip through this door is the boarded mouth's. */
@@ -49,8 +58,7 @@ export class MineMouth {
   refuse(doc: PlayerDoc, toast: Toast, play: (id: string) => void): void {
     play(SOUND.denied)
     play(BOARDED_MOUTH_SOUND)
-    const text = hasUnreadMineLetter(doc) ? MINE_TEXT.boardedLetterWaiting : MINE_TEXT.boarded
-    toast.show(text, UNLOCK_ICON.mina)
+    toast.show(boardedText(doc), UNLOCK_ICON.mina)
     const image = this.image
     if (!image) return
     const x = image.x

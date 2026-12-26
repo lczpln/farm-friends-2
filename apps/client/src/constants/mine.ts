@@ -98,7 +98,9 @@ export const WEAK_PICKAXE_FEEL = {
 
 /** Toasts and papers of the mine (pt-BR). */
 export const MINE_TEXT = {
-  locked: (level: number): string => `A mina abre no Nível ${level}`,
+  /** Under the greyed bubble of the boarded mouth, and why it is shut (Lucas 2026-12-26: as the other locked things say it). */
+  level: (level: number): string => `Nível ${level}`,
+  locked: (level: number): string => `A mina libera no nível ${level}`,
   /** Everyone on the floor, when the passage rock breaks (#183). */
   passageOpened: 'A passagem abriu!',
   /** Under the passage bar while several hit it. */
