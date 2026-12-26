@@ -123,6 +123,7 @@ function stubDisplayObject() {
       return obj
     },
     setScale: () => obj,
+    setOrigin: () => obj,
     setFrame: () => obj,
     texture: '',
     setTexture: (key: string) => {

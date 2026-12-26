@@ -4,7 +4,7 @@ import { fishingGearLocked, ownsRod } from '../fishing/gear'
 import { fitsInBag } from '../inventory/bag'
 import { addItem, removeItem } from '../inventory/inventory'
 import { isSellableItem, itemInfo } from '../items/catalogue'
-import type { EpochMs, PlayerDoc, StallSale, StallSlot } from '../player/PlayerDoc'
+import type { EpochMs, PlayerDoc, StallSlot } from '../player/PlayerDoc'
 import { dayIncomeAt } from '../progress/dayIncome'
 import { priceAtQuality } from '../quality/quality'
 import { countToday, countToward } from '../social/theft'
@@ -156,11 +156,6 @@ function takeEarnings(doc: PlayerDoc, index: number): number {
   return reis
 }
 
-/** The owner read the note of what sold while they were away. */
-export function readStallSales(doc: PlayerDoc): void {
-  doc.stall.unreadSales = []
-}
-
 // --- The buyer ----------------------------------------------------------------------------------------------------
 
 /** Units this player may still buy today at that farm's stall: the tighter of the two caps. */
@@ -208,16 +203,11 @@ export function checkBuyFromStall(
   return null
 }
 
-/**
- * One sale, on both docs at once: the item and the réis change hands, and the réis stay on the slot. A seller who is
- * away gets a line in the note they read on coming back.
- */
+/** One sale, on both docs at once: the item and the réis change hands, and the réis stay on the slot. */
 export function buyFromStall(
   seller: PlayerDoc,
   buyer: PlayerDoc,
   order: StallOrder,
-  buyerName: string,
-  sellerAway: boolean,
   now: EpochMs,
 ): StallRefusal | null {
   const refusal = checkBuyFromStall(seller, buyer, order, now)
@@ -231,7 +221,6 @@ export function buyFromStall(
   countToward(seller.stall.profitToday, now, unitProfit(order) * qty)
   countToward(buyer.stall.boughtToday, now, qty)
   countBoughtFrom(buyer, seller.farm.name, qty, now)
-  if (sellerAway) noteSale(seller, { name: buyerName, itemId, qty, reis: price * qty })
   return null
 }
 
@@ -240,15 +229,4 @@ function countBoughtFrom(buyer: PlayerDoc, farm: string, qty: number, now: Epoch
   const { boughtFrom } = buyer.stall
   for (const [name, count] of Object.entries(boughtFrom)) if (countToday(count, now) === 0) delete boughtFrom[name]
   countToward((boughtFrom[farm] ??= { day: 0, count: 0 }), now, qty)
-}
-
-/** One line per buyer and item: buying the same again adds to it. */
-function noteSale(seller: PlayerDoc, sale: StallSale): void {
-  const line = seller.stall.unreadSales.find((note) => note.name === sale.name && note.itemId === sale.itemId)
-  if (!line) {
-    seller.stall.unreadSales.push(sale)
-    return
-  }
-  line.qty += sale.qty
-  line.reis += sale.reis
 }

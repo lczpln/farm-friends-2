@@ -379,7 +379,7 @@ export class ShopControls {
     const [x, width] = stepper ? [217, 146] : [middle, 288]
     // What can no longer be bought says why at once, instead of a check on a plank that will not come back.
     if (trade && (trade.stage === 'waiting' || !action.disabled)) return this.heldPlank(trade, action.label, x, width)
-    const plank = this.plank(action.label, x, buttonY, width, action.locked ? 'cadeado' : undefined)
+    const plank = this.plank(action.label, x, buttonY, width, action.locked ? 'cadeado' : action.icon)
     plank.setAlpha(action.disabled ? 0.62 : 1)
   }
 
@@ -470,16 +470,13 @@ export class ShopControls {
     const words = tokens.map((token) => {
       if (typeof token !== 'string' && 'icon' in token) return undefined
       const value = typeof token === 'string' ? token : 'struck' in token ? token.struck : token.text
-      const text = this.label(
-        value,
-        0,
-        0,
-        room,
+      const small =
         (compact && tokens.length === 1) ||
-          (typeof token !== 'string' && ('struck' in token || ('small' in token && token.small)))
-          ? NAME_FONT_KEY
-          : LABEL_FONT_KEY,
-      )
+        (typeof token !== 'string' && ('struck' in token || ('small' in token && token.small)))
+      // The small face only has capitals.
+      const text = small
+        ? this.label(value.toUpperCase(), 0, 0, room, NAME_FONT_KEY)
+        : this.label(value, 0, 0, room, LABEL_FONT_KEY)
       if (typeof token !== 'string' && 'warn' in token && token.warn)
         text.setTintMode(Phaser.TintModes.FILL).setTint(0x9d301e)
       return text

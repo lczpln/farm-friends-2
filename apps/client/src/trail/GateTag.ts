@@ -30,6 +30,8 @@ export class GateTag {
   private headAsked = false
   private restY: number
   private shown = false
+  /** It fits under the HUD: what it keeps off may push it up there, and then it folds. */
+  private fits = true
   /** The spring's scale and fade, on top of the size that undoes the camera's zoom. */
   private readonly pose = { scale: 1, alpha: 0 }
   private readonly reducedMotion = prefersReducedMotion()
@@ -68,7 +70,7 @@ export class GateTag {
   update(sight: GateSight, nearest: boolean, allowed: boolean, timeMs: number): void {
     const inSight = gateInSight(sight, this.shown)
     if (inSight || sight.lookTiles <= GATE_TAG.portraitTiles) this.askHead()
-    const want = allowed && inSight
+    const want = allowed && inSight && this.fits
     if (want !== this.shown) {
       if (want) this.springUp()
       else this.fold()
@@ -78,22 +80,25 @@ export class GateTag {
   }
 
   /**
-   * Holds the tag whole inside the view (`margin` screen px from its edge; the plate keeps pointing at the mailbox) and
+   * Holds the tag whole inside the view (`margin` screen px from its edge and `top` from its top, under the HUD; the plate keeps pointing at the mailbox) and
    * lifts it clear of the tags already placed. It keeps its own size on the screen at any zoom, on whole screen pixels.
    * Answers its box while shown, so the next tags stack clear of it.
    */
-  place(camera: Phaser.Cameras.Scene2D.Camera, margin: number, placed: readonly TagBox[]): TagBox | null {
+  place(camera: Phaser.Cameras.Scene2D.Camera, margin: number, top: number, placed: readonly TagBox[]): TagBox | null {
     const { worldView: view, zoom } = camera
     const { left, right, up } = this.plaque.extent
     const minX = view.x + (margin + left) / zoom
     const maxX = view.right - (margin + right) / zoom
     const x = onScreenPixel(minX > maxX ? this.anchorX : Math.min(Math.max(this.anchorX, minX), maxX), view.x, zoom)
-    let y = Math.max(this.restY, view.y + (margin + up) / zoom)
+    const highest = view.y + (top + up) / zoom
+    let y = Math.max(this.restY, highest)
     for (let tries = 0; tries <= placed.length; tries++) {
       const over = placed.find((other) => this.overlaps(x, y, zoom, other))
       if (!over) break
       y = over.top - GATE_TAG.stackGapPx / zoom
     }
+    // Shown, it bears a little more than it takes to spring up, so it never flickers.
+    this.fits = y >= highest - (this.shown ? GATE_TAG.hudSlackPx / zoom : 0)
     y = onScreenPixel(y, view.y, zoom)
     this.box
       .setPosition(x, y)

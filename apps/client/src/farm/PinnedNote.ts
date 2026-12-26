@@ -1,22 +1,23 @@
-import { DANILO_NOTE, type Payout, type TheftNote } from '@ff2/shared'
+import { DANILO_NOTE, type TheftNote } from '@ff2/shared'
 import Phaser from 'phaser'
 import { DANILO_NOTE_DEPTH, DANILO_NOTE_LOOK } from '../constants/danilo'
 import { BUTTON_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import { DANILO_NOTE_SCENE } from '../constants/entryArt'
 import { BAG_SLOT, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
 import { THEFT_TEXT } from '../constants/theft'
-import { DaniloReceipt } from './DaniloReceipt'
+import { SaleSlip } from './SaleSlip'
+import type { SlipNote } from './slips'
 import { iconFrame } from '../ui/icons'
 
 type TheftLoss = Extract<TheftNote, { itemId: string }>
 
 /** Or what he saw while the owner was away: who took what from the plots (#191), one line each. */
-export interface DaniloNoteLines {
+export interface NoteLines {
   lines: readonly TheftLoss[]
 }
 
 /** Or what he brought from Dona Cida's forge (#171): a heading in faded ink, then each tool's icon and name. */
-export interface DaniloNoteTools {
+export interface NoteTools {
   heading: string
   tools: readonly { icon: string; name: string }[]
 }
@@ -24,17 +25,19 @@ export interface DaniloNoteTools {
 /** A part of one of the note's rows: a word or an icon. */
 type RowPart = Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText
 
-/** Danilo's pinned letter, with a separate receipt for the midnight sale. */
-export class DaniloNote {
+/** A letter pinned on the screen: Danilo's lines, or a sale's slip (his midnight payment, the stall's sales #765). */
+export class PinnedNote {
   private readonly dim: Phaser.GameObjects.Rectangle
   private readonly note: Phaser.GameObjects.Container
   private readonly paper: Phaser.GameObjects.Image
   private readonly letter: Phaser.GameObjects.Container
-  private receipt: DaniloReceipt | undefined
+  private receipt: SaleSlip | undefined
   private readonly sale: Phaser.GameObjects.Container
   /** The thefts' lines: the name in full ink, "levou" fainter, the crop's icon and its count. */
   private readonly lines: Phaser.GameObjects.Container
   private open = false
+  /** The stamp is landing on a slip that is collected with this tap. */
+  private collecting = false
   private onClosed: ((coinAt: { x: number; y: number }) => void) | undefined
 
   constructor(private readonly scene: Phaser.Scene) {
@@ -95,28 +98,25 @@ export class DaniloNote {
     return gameObject === this.dim || gameObject === this.paper
   }
 
-  show(
-    content: Payout | DaniloNoteLines | DaniloNoteTools,
-    onClosed: (coinAt: { x: number; y: number }) => void,
-  ): void {
+  show(content: SlipNote | NoteLines | NoteTools, onClosed: (coinAt: { x: number; y: number }) => void): void {
     this.scene.tweens.killTweensOf([this.note, this.dim])
     this.onClosed = onClosed
     this.open = true
     this.sale.removeAll(true)
     this.receipt = undefined
-    this.letter.setVisible(!('items' in content))
+    this.letter.setVisible(!('slip' in content))
     if ('lines' in content) this.fillLines(content.lines)
     else if ('tools' in content) this.fillTools(content)
     else {
-      this.receipt = new DaniloReceipt(this.scene, content)
+      this.receipt = new SaleSlip(this.scene, content.slip)
       const top = -this.receipt.halfHeight - 66
       const sheet = this.scene.add
         .image(0, -28, DANILO_NOTE_SCENE)
         .setDisplaySize(316, this.receipt.halfHeight * 2 + 76)
-      const title = this.inkText(DANILO_NOTE.title, DANILO_NOTE_LOOK.ink)
+      const title = this.inkText(content.title, DANILO_NOTE_LOOK.ink)
         .setOrigin(0.5)
         .setPosition(0, top + 27)
-      const message = this.inkText('Levei tudo e deixei os réis!', DANILO_NOTE_LOOK.fadedInk)
+      const message = this.inkText(content.message, DANILO_NOTE_LOOK.fadedInk)
         .setOrigin(0.5)
         .setPosition(0, top + 49)
       if (message.width > 288) message.setScale(288 / message.width, 1)
@@ -159,7 +159,7 @@ export class DaniloNote {
   }
 
   /** The tools Danilo brought from the forge (#171): the heading, then one row per tool (icon and name). */
-  private fillTools(content: DaniloNoteTools): void {
+  private fillTools(content: NoteTools): void {
     const { maxLines, ink, fadedInk, theftIcon } = DANILO_NOTE_LOOK
     const shown = content.tools.slice(0, maxLines - 1)
     const rows: RowPart[][] = [[this.inkText(content.heading, fadedInk)]]
@@ -209,7 +209,13 @@ export class DaniloNote {
   }
 
   private close(): void {
-    if (!this.open) return
+    if (!this.open || this.collecting) return
+    this.collecting = this.receipt?.collect(() => this.foldAway()) ?? false
+    if (!this.collecting) this.foldAway()
+  }
+
+  private foldAway(): void {
+    this.collecting = false
     this.scene.tweens.killTweensOf([this.note, this.dim])
     this.open = false
     const coinAt = this.coinOnScreen()

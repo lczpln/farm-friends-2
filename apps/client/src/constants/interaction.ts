@@ -4,6 +4,7 @@ import {
   TOUCH_DECORATIONS,
   MINE_CART_PIECE,
   REPAIR_IDS,
+  TRAIL_PIECE,
   TREE_SEED,
   VILLAGE_PIECE,
   WILD_SHEETS,
@@ -105,6 +106,8 @@ export const ACTION = {
   repairInfo: 'repair-info',
   /** Read the forest sign at the Morro's entrance: who planted and who felled (#321). */
   forestRanking: 'forest-ranking',
+  /** Open the stall before a farm's gate on the trail: to sell at one's own, to buy at anybody else's (#756). */
+  gateStall: 'gate-stall',
   /** Take a thing out of what the farmer was told to do (Lucas 2026-12-25). */
   dropChore: 'drop-chore',
 } as const
@@ -149,6 +152,8 @@ export const REPAIR_TARGET_PREFIX = 'repair:'
 export const ORDER_BOARD_TARGET = 'order-board'
 /** The forest sign at the Morro's entrance (#321): "Ver" opens the ranking. */
 export const FOREST_SIGN_TARGET = 'forest-sign'
+/** A farm's stall on the trail (#756). */
+export const GATE_STALL_TARGET = `piece:${TRAIL_PIECE.stall}`
 
 /**
  * Pieces whose bubbles open this much higher than the usual arc over their top: the garden sign is short, so the arc
@@ -187,6 +192,7 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   [FORGE_BOARD_TARGET]: [ACTION.forgeOrder],
   [ORDER_BOARD_TARGET]: [ACTION.orders],
   [FOREST_SIGN_TARGET]: [ACTION.forestRanking],
+  [GATE_STALL_TARGET]: [ACTION.gateStall],
   /** Tio Cedinho's repairs on the farm (#272): one bubble, the piece's paper. */
   ...Object.fromEntries(REPAIR_IDS.map((repair) => [`${REPAIR_TARGET_PREFIX}${repair}`, [ACTION.repairInfo]])),
   /** The farm's water (M6, a stream on rio farms): the biome's home fishing spot. */
@@ -258,6 +264,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   cart: 'Caçamba',
   'repair-info': 'Ver',
   'forest-ranking': 'Ver',
+  'gate-stall': 'Banca',
   'drop-chore': 'Tirar da fila',
 }
 
@@ -340,6 +347,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   // Each piece shows its own icon on the bubble (carpentry's REPAIR_ICON); this one is never seen there.
   'repair-info': 'cerca',
   'forest-ranking': 'olho',
+  'gate-stall': 'barraquinha',
   'drop-chore': 'fechar',
 }
 /** Icons drawn in another colour than their own: the X is white, which is faint on the paper (critic). */
