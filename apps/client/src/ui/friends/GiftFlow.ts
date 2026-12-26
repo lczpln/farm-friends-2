@@ -56,6 +56,8 @@ export class GiftFlow {
       onTap: (entry) => {
         const lock = giftLock(parts.doc(), entry.itemId)
         if (lock) {
+          // A paper left from the stack tapped before would still send that one.
+          this.paper.hide()
           play(SOUND.denied)
           parts.toast().show(lock, entry.itemId)
           return
