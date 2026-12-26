@@ -23,8 +23,13 @@ export class FishingLine {
   /** From the hand to the bobber (world px). */
   place(hand: Point, bobber: Point): void {
     this.moveHand(hand.x, hand.y)
-    this.bobber.x = bobber.x
-    this.bobber.y = bobber.y
+    this.moveFloat(bobber.x, bobber.y)
+  }
+
+  /** The float now lies here (world px): a fish running with it. */
+  moveFloat(x: number, y: number): void {
+    this.bobber.x = x
+    this.bobber.y = y
   }
 
   /** The line now leaves this point (world px): the rod's tip as the farmer moves it. */

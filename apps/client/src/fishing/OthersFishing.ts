@@ -16,11 +16,16 @@ import type Phaser from 'phaser'
 import { loudnessAt } from '../audio/earshot'
 import { SOUND } from '../constants/audio'
 import { CHARACTER_CYCLE } from '../constants/character'
+import { EFFECT } from '../constants/effects'
 import { BOBBER, OTHERS_FISHING, ROD } from '../constants/fishing'
+import type { TheftGesture } from '../constants/theft'
+import { WorkEffects } from '../farm/WorkEffects'
+import type { Box } from '../names/nameBox'
 import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
 import { onRoomMessage } from '../net/onRoomMessage'
 import type { AimedCycle, RemoteFarmers, RemoteFigure } from '../net/RemoteFarmers'
 import type { ScreenPoint } from '../ui/kit/FlyingIcons'
+import { depthOfFoot } from '../world/depth'
 import type { WaterFloat } from '../world/water/waterRings'
 import { FishingLine } from './FishingLine'
 import { OthersCatch } from './OthersCatch'
@@ -35,6 +40,11 @@ interface Angler {
   float: Vec2
   /** Scene time the rod starts throwing, for a cast seen from its start. */
   thrownAt: number | undefined
+  /** The rod is not up yet: the name over them goes first. */
+  isWaiting: boolean
+  /** Scene time the fish was seen hooked, and the hauls of the rod since; undefined before. */
+  hookedAt: number | undefined
+  hauls: number
   /** The room said how it ended; the state still has the line for a moment. */
   isOver: boolean
 }
@@ -59,18 +69,24 @@ export interface OthersFishingParts {
 export class OthersFishing implements NameNeighbour {
   private readonly anglers = new Map<string, Angler>()
   private readonly catches = new Map<string, OthersCatch>()
+  private readonly effects: WorkEffects
 
   constructor(private readonly parts: OthersFishingParts) {
+    this.effects = new WorkEffects(parts.scene)
     const stop = onRoomMessage<LineEnd>(parts.room, FARM_MSG.lineEnd, (end) => this.cameIn(end))
     parts.scene.events.once('shutdown', stop)
   }
 
   /** What an angler is seen doing, turned to their float; undefined for who is not fishing. */
-  gestureOf(sessionId: string): AimedCycle | undefined {
+  gestureOf(sessionId: string): AimedCycle | TheftGesture | undefined {
     const angler = this.anglers.get(sessionId)
-    if (!angler || angler.isOver) return undefined
-    const isFighting = this.phaseOf(angler) === CAST_PHASE.fighting
-    return { cycle: isFighting ? CHARACTER_CYCLE.reel : CHARACTER_CYCLE.fish, x: angler.cast.x, y: angler.cast.y }
+    if (!angler || angler.isOver || angler.isWaiting) return undefined
+    const { cast, hookedAt } = angler
+    const { x, y } = cast
+    if (this.phaseOf(angler) !== CAST_PHASE.fighting) return { cycle: CHARACTER_CYCLE.fish, x, y }
+    const { frame, ms } = OTHERS_FISHING.strike
+    const isStriking = hookedAt !== undefined && this.parts.scene.time.now - hookedAt < ms
+    return isStriking ? { cycle: CHARACTER_CYCLE.reel, x, y, frame } : { cycle: CHARACTER_CYCLE.reel, x, y }
   }
 
   /** One float on the water, for the water to ring round it. */
@@ -92,9 +108,13 @@ export class OthersFishing implements NameNeighbour {
     this.followState()
     const time = this.parts.scene.time.now
     for (const [sessionId, angler] of this.anglers) this.draw(this.parts.remote.figureOf(sessionId)!, angler, time)
+    const taken: Box[] = []
     for (const [sessionId, shown] of this.catches) {
       const figure = this.parts.remote.figureOf(sessionId)
-      if (figure && shown.update(figure.foot, time)) continue
+      if (figure && shown.update(figure.foot, time, taken)) {
+        taken.push(...shown.covers)
+        continue
+      }
       shown.destroy()
       this.catches.delete(sessionId)
     }
@@ -109,7 +129,7 @@ export class OthersFishing implements NameNeighbour {
       const { x, y } = foot
       around.boxes.push({ left: x - halfWidth, right: x + halfWidth, top: y - top, bottom: y - bottom })
     }
-    for (const shown of this.catches.values()) if (shown.box) around.boxes.push(shown.box)
+    for (const shown of this.catches.values()) around.boxes.push(...shown.covers.map((box) => this.inWorld(box)))
   }
 
   private followState(): void {
@@ -138,22 +158,77 @@ export class OthersFishing implements NameNeighbour {
     const float = tileToWorld(cast.x, cast.y, vec2())
     const line = new FishingLine(scene)
     line.place({ x: figure.foot.x, y: figure.foot.y - BOBBER.handLiftPx }, float)
-    const thrownAt = isFresh ? scene.time.now : undefined
-    this.anglers.set(sessionId, { json, cast, line, float, thrownAt, isOver: false })
-    if (!isFresh) return
-    figure.swing(CHARACTER_CYCLE.cast, cast, ROD.castMs)
-    play(SOUND.drawWater, 0, loudnessAt(cast, ear()))
+    const thrownAt = isFresh ? scene.time.now + OTHERS_FISHING.castLeadMs : undefined
+    this.anglers.set(sessionId, {
+      json,
+      cast,
+      line,
+      float,
+      thrownAt,
+      isWaiting: isFresh,
+      hookedAt: undefined,
+      hauls: 0,
+      isOver: false,
+    })
+    if (isFresh) play(SOUND.drawWater, 0, loudnessAt(cast, ear()))
   }
 
   private draw(figure: RemoteFigure, angler: Angler, time: number): void {
     const { line, cast, thrownAt, isOver } = angler
     const isStillThrowing = thrownAt !== undefined && time - thrownAt < ROD.lineAfterMs
+    if (angler.isWaiting && time >= thrownAt!) {
+      angler.isWaiting = false
+      figure.swing(CHARACTER_CYCLE.cast, cast, ROD.castMs)
+    }
     if (isOver || isStillThrowing) return line.clear()
+    const strainAge = this.phaseOf(angler) === CAST_PHASE.fighting ? this.haul(angler, time) : undefined
     const tip = figure.pointOf(ROD.tipPoint)
-    if (tip) line.moveHand(tip.x, tip.y)
+    // Somebody who has just come here is still being dressed: no line without its rod.
+    if (!tip) return line.clear()
+    line.moveHand(tip.x, tip.y)
     // The float stays under and the water splashes for as long as a fish is on it.
     const hasFish = this.phaseOf(angler) !== CAST_PHASE.floating
-    line.draw(time, hasFish ? 1 : 0, hasFish ? Math.max(0, this.parts.now() - cast.biteAt) : null)
+    line.draw(time, hasFish ? 1 : 0, hasFish ? Math.max(0, this.parts.now() - cast.biteAt) : null, strainAge)
+  }
+
+  /** The strike, then the fish running from side to side: how long ago the rod last hauled. */
+  private haul(angler: Angler, time: number): number {
+    const { strike, run } = OTHERS_FISHING
+    const { line, cast, float } = angler
+    if (angler.hookedAt === undefined) {
+      angler.hookedAt = time
+      for (const { x, y } of strike.splashes) this.splash({ x: float.x + x, y: float.y + y }, x < 0)
+      this.parts.play(SOUND.bobberSplash, 0, loudnessAt(cast, this.parts.ear()))
+    }
+    const age = time - angler.hookedAt
+    const side = Math.sin((age / run.pullMs) * Math.PI)
+    const x = float.x + Math.round(run.px * side)
+    line.moveFloat(x, float.y)
+    const hauls = Math.floor(age / run.pullMs)
+    if (hauls > angler.hauls) this.splash({ x, y: float.y }, hauls % 2 === 0)
+    angler.hauls = hauls
+    return age % run.pullMs
+  }
+
+  private splash(at: Vec2, flipX: boolean): void {
+    // The float is under by then.
+    this.effects.burst(
+      EFFECT.splash,
+      { x: at.x, y: at.y + BOBBER.dipPx },
+      { depth: depthOfFoot(at.y), fromFrame: 0, flipX },
+    )
+  }
+
+  private inWorld({ left, right, top, bottom }: Box): Box {
+    const { toScreen } = this.parts
+    const origin = toScreen({ x: 0, y: 0 })
+    const scale = toScreen({ x: 1, y: 0 }).x - origin.x
+    return {
+      left: (left - origin.x) / scale,
+      right: (right - origin.x) / scale,
+      top: (top - origin.y) / scale,
+      bottom: (bottom - origin.y) / scale,
+    }
   }
 
   private cameIn(end: LineEnd): void {

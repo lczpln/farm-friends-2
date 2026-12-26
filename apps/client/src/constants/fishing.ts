@@ -168,6 +168,9 @@ export const ROD = {
   castMs: 630,
 } as const
 
+/** The frame of the `puxar` cycle with the rod furthest back. */
+const ROD_BACK_FRAME = 2
+
 /**
  * Another player fishing (Lucas 2026-12-26), seen by whoever is on the same map: their cast, the line, the fight, and
  * the fish rising from the water to be held over their hat with its name and size.
@@ -177,6 +180,24 @@ export const OTHERS_FISHING = {
   freshCastMs: 1500,
   /** Where the rod swings over an angler (world px from their foot): their name keeps off it. */
   rod: { halfWidth: atDensity(14), top: atDensity(38), bottom: atDensity(20) },
+  /** The rod goes up this long after the cast is seen: the name over the angler has gone by then. */
+  castLeadMs: 120,
+  /** The strike: the rod jerks back and stays there for a moment while water flies up all round the float. */
+  strike: {
+    frame: ROD_BACK_FRAME,
+    ms: 220,
+    splashes: [
+      { x: 0, y: 0 },
+      { x: -atDensity(6), y: atDensity(1) },
+      { x: atDensity(6), y: atDensity(1) },
+    ],
+  },
+  /** While it fights the fish runs from side to side with the float, splashing as it turns at each haul of the rod. */
+  run: { px: atDensity(3), pullMs: 400 },
+  /** A fish that gets away falls back in without rising to anyone's face. */
+  leapHeight: atDensity(12),
+  /** Between the papers of two catches side by side. */
+  labelGap: atDensity(2),
   /** The catch shows this long, its rise included. */
   showMs: 2300,
   shrinkMs: 180,

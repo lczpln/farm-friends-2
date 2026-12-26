@@ -70,6 +70,7 @@ export class NameMotion {
   private layout: NameLayout = NO_NAMES
   private layoutKey = ''
   private lookedAt = -Infinity
+  private obstaclesSeen = 0
   /** Who had their place looked for the last time. */
   private lookedFor: ReadonlySet<string> = new Set()
   private last: number | undefined
@@ -122,7 +123,9 @@ export class NameMotion {
     const { now, scale, obstacles } = frame
     const standing = line.filter((person) => !this.isWalking(person, now))
     // Who just stopped gets a place at once, or their name would blink between the walk and the next look.
-    const isNew = standing.some((person) => !this.lookedFor.has(person.id))
+    // What has just come up (a rod being raised) is kept off at once too.
+    const isNew = standing.some((person) => !this.lookedFor.has(person.id)) || obstacles.length > this.obstaclesSeen
+    this.obstaclesSeen = obstacles.length
     if (!isNew && now - this.lookedAt < NAME_TIMES.looksAgainEvery) return
     this.lookedAt = now
     this.lookedFor = new Set(standing.map((person) => person.id))
@@ -199,7 +202,8 @@ export class NameMotion {
     }
     if (!state.hops) state.at = slide(state.at, state.wanted, stepMs)
     if (state.on && state.alpha === 0 && this.waitsForRoom(person, state, before, scale)) return
-    const fade = state.hops ? NAME_TIMES.hopFade : NAME_TIMES.fade
+    const isCovering = !state.on && obstacles.some((box) => touches(chipAt(asNamed(person), state.at, scale), box))
+    const fade = state.hops ? NAME_TIMES.hopFade : isCovering ? NAME_TIMES.passingFade : NAME_TIMES.fade
     state.alpha = clampShare(state.alpha + (state.on && !state.hops ? stepMs : -stepMs) / fade)
   }
 
