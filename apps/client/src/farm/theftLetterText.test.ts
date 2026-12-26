@@ -22,9 +22,7 @@ const widthOf = (line: string): number =>
 const MAX_ROWS = 7
 
 it.each([...THEFT_LETTERS, ...THEMED_THEFT_LETTERS])('fits "$opening"', ({ opening, closing }) => {
-  const rows = [opening, closing].flatMap((text) =>
-    wrapEvenly(text, widthOf, DANILO_NOTE_LOOK.textWidth),
-  )
+  const rows = [opening, closing].flatMap((text) => wrapEvenly(text, widthOf, DANILO_NOTE_LOOK.textWidth))
   expect(rows.length).toBeLessThanOrEqual(MAX_ROWS)
   const words = [opening, closing].join(' ')
   expect(rows.join(' ')).toBe(words)
