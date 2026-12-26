@@ -57,6 +57,7 @@ export class SeedCrate {
       tabIcon: BAG_TAB_ICON.seedCrate,
       title: () => SEED_CRATE_TEXT.tab,
       emptyTitle: SEED_CRATE_TEXT.empty,
+      cropOfSeed,
       entries: () => this.entries(),
       nameOf: (entry) => cropOfSeed(entry.itemId)?.name,
       dealOf: (entry) => this.dealOf(entry),
