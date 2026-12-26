@@ -56,6 +56,8 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 | `inventario_cheio` | Barn/inventory full | v1 |
 | `energia_baixa` | Energy under 15 | v1 |
 | `carta` | Letter in the farm mailbox (level unlocks) | v1 |
+| `papel_rasga_1..3` | The "i" of a shop sheet: a strip of the paper tears from right to left and bares the facts. 0.55 s in step with the picture: jerks at 0 and 120 ms, the long pull from 260 to 480 ms, then a tiny flutter. Opens many times, so soft and dry, −15 dBFS | v1 |
+| `papel_volta` | The torn strip unrolls back and lies flat: a soft paper brush, a light pat at 230 ms, −19 dBFS | v1 |
 | `pagina_caderno` | Notebook page found | v1 |
 | `ui_ana` | Short rising chirp at the start of a conversation with Ana | v1 |
 | `fala_<npc>_1..9` (`tio`, `tia`, `ferreiro`, `feirante`) | NPC voice in an invented language built from Lucas's recorded syllables (`audio/voz/lucas2.wav`, 2026-12-06): while a line types out, play a random syllable every 2-3 letters; shift each word's pitch (±1 semitone, declining over the line, rising on "?"), overlap syllables slightly inside a word and leave ~60 ms between words. Listen in context with `audio/demo-falas.cx.js`. Played by `DialogBox` (client `audio/dialogVoice.ts`); Tio Cedinho speaks on the farm-creation talk, the village's people when talked to (client `VILLAGE_NPC_VOICE`: Dona Cida = `tia` 2 semitones lower, Ana = `tia` 3 semitones higher with faster delivery) | v1 |

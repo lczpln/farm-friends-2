@@ -103,6 +103,10 @@ it was drawn by the same artist as that house.
   so Tiled ids remain stable. Fixed scenery is never harvestable. So it never reads as
   choppable, a farm draws it with its own art (`farmPieceArtFrame`: Mata trees with vines, Serra araucarias #641); the map keeps the original piece. `protectFarmScenery` keeps older layouts clear.
   Water meets grass only (`terrainsMeet`, atelier terrain `meets`), keeping the ground atlas within 4096 px. Paint the ground with the `chao` terrain brush (maps/tilesets/atelier/chao.tsj).
+- Only what is in view is drawn (Lucas 2026-12-26), one standard for every map: `createPieceLayer` calls `world/drawInView`, which
+  leaves out whatever is of the pieces atlas and lies more than `DRAW_MARGIN_PX` past the screen. It asks as the camera draws, so
+  nothing comes in late in a drag, and a piece that moves, grows or falls registers nowhere. A new map gets it by `createPieceLayer`.
+  The trail's `ViewCulling` also takes far things off the scene's lists, as it may hold thousands.
 - Ground: atelier's iso corner tileset `chao` (terrains terra, terra-arada, grama, and the mine's `pedra-mina` that meets no other terrain, #185; states molhada, secando; a tileset that grows shifts every embedded tileset after `chao`, so re-embed it in all maps and move the pieces' gids, never regenerate vila/mina). A plot shows
   `SOIL_WATER` dry, drying (secando: below `REWATER_BELOW_SHARE` of its water, when it may be watered again, #153) or
   wet (`soilWaterOf`; visitors get it as `PlotView.water`); with the can in hand every plot that takes water (shared
@@ -642,6 +646,12 @@ it was drawn by the same artist as that house.
   `ShopInput` fires the action on a matching release. Only the minus and plus controls step on press and repeat
   while held. Tap the count to toggle one and maximum. Purchases start at one. Sales, transfers and smelting start
   at the available maximum. Moving off a control, losing focus or cancelling a pointer stops the repeat. Esc closes.
+- A seed's "i" (Lucas 2026-12-26; Bolsa, crate and stall alike): `ui/bag/seedCard` tears the receipt off its facts, right to
+  left. `TornPaper` moves the front, `tearPose` (pure) says where it is and what is left to do, `seedFacts` paints the sheet
+  underneath into one picture, numbers in `constants/seedTear.ts`, art in the one scene `hud-ficha-rasgo` (pieces `rasgo-*`). How
+  far it is torn (`TearState`) belongs to `ShopControls`: a new quantity or a purchase redraws the receipt and the tear goes on, a
+  tap in the middle turns it back from there, another seed starts whole. A map that opens the Bolsa loads `SOUND.paperTears`
+  and `SOUND.paperCloses`.
 - `farm/SeedCrate` and `village/LurdinhaStall` share `farm/shopActions.buyAction` with the carpenter. The selector
   respects stock, stack limit, balance and free room. Tia's Sementes and Vender tabs send `stallBuy` and `stallSell`.
   `stallUnitPrice` rounds per unit at the selected quality.

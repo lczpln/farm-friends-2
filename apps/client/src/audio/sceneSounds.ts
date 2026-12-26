@@ -20,6 +20,8 @@ import { WeatherSounds } from './WeatherSounds'
 /** The interface sounds the mine uses (no soundscape of its own yet). */
 export const MINE_UI_SOUNDS = [
   SOUND.bubbles,
+  SOUND.paperTears,
+  SOUND.paperCloses,
   SOUND.tap,
   SOUND.denied,
   SOUND.open,
@@ -37,6 +39,8 @@ export const MINE_UI_SOUNDS = [
 const VILLAGE_UI_SOUNDS = [
   SOUND.anaGreeting,
   SOUND.bubbles,
+  SOUND.paperTears,
+  SOUND.paperCloses,
   SOUND.tap,
   SOUND.cat,
   SOUND.sneeze,

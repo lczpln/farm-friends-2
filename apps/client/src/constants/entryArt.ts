@@ -104,6 +104,8 @@ export function carpentryPaperSize(): { w: number; h: number } {
   const { paperWidth, row, rows } = CARPENTRY_SHEET_ART
   return { w: paperWidth, h: rows * row + padding * 2 + footer }
 }
+/** What a seed's "i" uncovers (Lucas 2026-12-26), one picture cut by constants/seedTear.ts. */
+export const SEED_CARD_SCENE = 'hud-ficha-rasgo'
 export const CARPENTRY_SCENE = { frame: 'hud-carpintaria', paper: 'hud-carpintaria-papel' } as const
 
 export const bagFrameScene = (rows: number) => `hud-bolsa-${rows}`
@@ -358,6 +360,7 @@ export const SCREEN_SCENE_IDS: readonly string[] = [
   ...LETTER_SEAL_COUNTS.map(letterSealScene),
   ...BAG_ROW_COUNTS.flatMap((rows) => [bagFrameScene(rows), bagPaperScene(rows)]),
   ...Object.values(CARPENTRY_SCENE),
+  SEED_CARD_SCENE,
 ]
 
 /**
