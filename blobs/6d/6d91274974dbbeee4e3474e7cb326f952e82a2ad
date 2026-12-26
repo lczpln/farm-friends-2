@@ -1,0 +1,69 @@
+{
+ "frames": {
+  "movimento-lanterna-de-papel 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 53,
+    "h": 87
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 53,
+    "h": 87
+   },
+   "sourceSize": {
+    "w": 53,
+    "h": 87
+   },
+   "duration": 500
+  },
+  "movimento-lanterna-de-papel 1": {
+   "frame": {
+    "x": 53,
+    "y": 0,
+    "w": 53,
+    "h": 87
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 53,
+    "h": 87
+   },
+   "sourceSize": {
+    "w": 53,
+    "h": 87
+   },
+   "duration": 1500
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "movimento-lanterna-de-papel.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 106,
+   "h": 87
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "movimento-lanterna-de-papel",
+    "from": 0,
+    "to": 1,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 24,
+   "y": 72
+  }
+ }
+}

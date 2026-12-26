@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-jabuticabeira-flor 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 135,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 135,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 135,
+    "h": 155
+   },
+   "duration": 700
+  },
+  "vento-jabuticabeira-flor 1": {
+   "frame": {
+    "x": 135,
+    "y": 0,
+    "w": 135,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 135,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 135,
+    "h": 155
+   },
+   "duration": 450
+  },
+  "vento-jabuticabeira-flor 2": {
+   "frame": {
+    "x": 270,
+    "y": 0,
+    "w": 135,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 135,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 135,
+    "h": 155
+   },
+   "duration": 700
+  },
+  "vento-jabuticabeira-flor 3": {
+   "frame": {
+    "x": 405,
+    "y": 0,
+    "w": 135,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 135,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 135,
+    "h": 155
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-jabuticabeira-flor.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 540,
+   "h": 155
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-jabuticabeira-flor",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 63,
+   "y": 121
+  }
+ }
+}

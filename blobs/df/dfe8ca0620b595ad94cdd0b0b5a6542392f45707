@@ -1,0 +1,129 @@
+{
+ "frames": {
+  "chuva-respingo 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 18,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 18,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 18,
+    "h": 12
+   },
+   "duration": 63
+  },
+  "chuva-respingo 1": {
+   "frame": {
+    "x": 18,
+    "y": 0,
+    "w": 18,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 18,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 18,
+    "h": 12
+   },
+   "duration": 63
+  },
+  "chuva-respingo 2": {
+   "frame": {
+    "x": 36,
+    "y": 0,
+    "w": 18,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 18,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 18,
+    "h": 12
+   },
+   "duration": 63
+  },
+  "chuva-respingo 3": {
+   "frame": {
+    "x": 54,
+    "y": 0,
+    "w": 18,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 18,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 18,
+    "h": 12
+   },
+   "duration": 63
+  },
+  "chuva-respingo 4": {
+   "frame": {
+    "x": 72,
+    "y": 0,
+    "w": 18,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 18,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 18,
+    "h": 12
+   },
+   "duration": 63
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "chuva-respingo.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 90,
+   "h": 12
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "chuva-respingo",
+    "from": 0,
+    "to": 4,
+    "direction": "forward",
+    "repeat": "1"
+   }
+  ]
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-araucaria-b 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 143,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 143,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 143,
+    "h": 155
+   },
+   "duration": 700
+  },
+  "vento-araucaria-b 1": {
+   "frame": {
+    "x": 143,
+    "y": 0,
+    "w": 143,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 143,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 143,
+    "h": 155
+   },
+   "duration": 450
+  },
+  "vento-araucaria-b 2": {
+   "frame": {
+    "x": 286,
+    "y": 0,
+    "w": 143,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 143,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 143,
+    "h": 155
+   },
+   "duration": 700
+  },
+  "vento-araucaria-b 3": {
+   "frame": {
+    "x": 429,
+    "y": 0,
+    "w": 143,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 143,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 143,
+    "h": 155
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-araucaria-b.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 572,
+   "h": 155
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-araucaria-b",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 71,
+   "y": 142
+  }
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-tufo-ralo 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 10
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 10
+   },
+   "sourceSize": {
+    "w": 12,
+    "h": 10
+   },
+   "duration": 700
+  },
+  "vento-tufo-ralo 1": {
+   "frame": {
+    "x": 12,
+    "y": 0,
+    "w": 12,
+    "h": 10
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 10
+   },
+   "sourceSize": {
+    "w": 12,
+    "h": 10
+   },
+   "duration": 450
+  },
+  "vento-tufo-ralo 2": {
+   "frame": {
+    "x": 24,
+    "y": 0,
+    "w": 12,
+    "h": 10
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 10
+   },
+   "sourceSize": {
+    "w": 12,
+    "h": 10
+   },
+   "duration": 700
+  },
+  "vento-tufo-ralo 3": {
+   "frame": {
+    "x": 36,
+    "y": 0,
+    "w": 12,
+    "h": 10
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 10
+   },
+   "sourceSize": {
+    "w": 12,
+    "h": 10
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-tufo-ralo.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 48,
+   "h": 10
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-tufo-ralo",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 7,
+   "y": 9
+  }
+ }
+}

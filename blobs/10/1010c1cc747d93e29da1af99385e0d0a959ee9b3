@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-mato 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 43
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 43
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 43
+   },
+   "duration": 700
+  },
+  "vento-mato 1": {
+   "frame": {
+    "x": 45,
+    "y": 0,
+    "w": 45,
+    "h": 43
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 43
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 43
+   },
+   "duration": 450
+  },
+  "vento-mato 2": {
+   "frame": {
+    "x": 90,
+    "y": 0,
+    "w": 45,
+    "h": 43
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 43
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 43
+   },
+   "duration": 700
+  },
+  "vento-mato 3": {
+   "frame": {
+    "x": 135,
+    "y": 0,
+    "w": 45,
+    "h": 43
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 43
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 43
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-mato.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 180,
+   "h": 43
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-mato",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 23,
+   "y": 42
+  }
+ }
+}

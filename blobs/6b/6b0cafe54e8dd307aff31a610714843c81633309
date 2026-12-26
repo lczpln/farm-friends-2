@@ -1,0 +1,76 @@
+{
+ "frames": {
+  "idle-down 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 41,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 41,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 41,
+    "h": 16
+   },
+   "duration": 1000
+  },
+  "sombra-down 0": {
+   "frame": {
+    "x": 41,
+    "y": 0,
+    "w": 41,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 41,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 41,
+    "h": 16
+   },
+   "duration": 1000
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "pwa-icone.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 82,
+   "h": 64
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "idle-down",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   },
+   {
+    "name": "sombra-down",
+    "from": 1,
+    "to": 1,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 20,
+   "y": 12
+  },
+  "events": []
+ }
+}

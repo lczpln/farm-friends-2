@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-junco-alto 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 47
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 47
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 47
+   },
+   "duration": 700
+  },
+  "vento-junco-alto 1": {
+   "frame": {
+    "x": 30,
+    "y": 0,
+    "w": 30,
+    "h": 47
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 47
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 47
+   },
+   "duration": 450
+  },
+  "vento-junco-alto 2": {
+   "frame": {
+    "x": 60,
+    "y": 0,
+    "w": 30,
+    "h": 47
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 47
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 47
+   },
+   "duration": 700
+  },
+  "vento-junco-alto 3": {
+   "frame": {
+    "x": 90,
+    "y": 0,
+    "w": 30,
+    "h": 47
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 47
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 47
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-junco-alto.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 120,
+   "h": 47
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-junco-alto",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 14,
+   "y": 46
+  }
+ }
+}

@@ -1,0 +1,1341 @@
+{
+ "character": "homem",
+ "variant": null,
+ "frameArt": [
+  125,
+  109
+ ],
+ "pivot": [
+  62,
+  77
+ ],
+ "pixelScale": 2,
+ "rows": [
+  "down",
+  "up",
+  "left",
+  "right",
+  "down-left",
+  "down-right",
+  "up-left",
+  "up-right"
+ ],
+ "cycles": [
+  {
+   "name": "idle",
+   "frames": 4,
+   "fps": 4,
+   "loop": true,
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "walk",
+   "frames": 8,
+   "fps": 10,
+   "loop": true,
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "arar",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    70,
+    90,
+    80,
+    40,
+    70,
+    50
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "regar",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    60,
+    60,
+    80,
+    80,
+    60,
+    60
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "plantar",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    60,
+    70,
+    80,
+    70,
+    60,
+    60
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "colher",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    60,
+    70,
+    60,
+    80,
+    70,
+    60
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "cortar",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    80,
+    80,
+    90,
+    70,
+    130,
+    110
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "rocar",
+   "frames": 8,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    60,
+    50,
+    70,
+    150,
+    90,
+    60,
+    130,
+    90
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "catar",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    70,
+    90,
+    110,
+    170,
+    120,
+    90
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "falar",
+   "frames": 8,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    110,
+    120,
+    200,
+    200,
+    110,
+    130,
+    200,
+    110
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "concordar",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    80,
+    180,
+    220,
+    120,
+    180,
+    100
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "minerar",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    80,
+    150,
+    70,
+    130,
+    110,
+    110
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "lancar",
+   "frames": 6,
+   "fps": 8,
+   "loop": false,
+   "durations": [
+    90,
+    110,
+    160,
+    60,
+    90,
+    120
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "pescar",
+   "frames": 4,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    260,
+    240,
+    260,
+    240
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "puxar",
+   "frames": 4,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    90,
+    110,
+    90,
+    110
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "deitar",
+   "frames": 8,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    80,
+    90,
+    110,
+    110,
+    110,
+    100,
+    100,
+    100
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "acordar",
+   "frames": 8,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    90,
+    110,
+    120,
+    120,
+    140,
+    120,
+    100,
+    100
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "bater",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    80,
+    110,
+    90,
+    110,
+    90,
+    120
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "sentar",
+   "frames": 12,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    165,
+    165,
+    165,
+    165,
+    165,
+    165,
+    165,
+    165,
+    165,
+    165,
+    165,
+    165
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "deitar-rede",
+   "frames": 12,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    225,
+    225,
+    225,
+    225,
+    225,
+    225,
+    225,
+    225,
+    225,
+    225,
+    225,
+    225
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "balançar",
+   "frames": 12,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    175,
+    175,
+    175,
+    175,
+    175,
+    175,
+    175,
+    175,
+    175,
+    175,
+    175,
+    175
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "subir",
+   "frames": 20,
+   "fps": 8,
+   "loop": false,
+   "durations": [
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135,
+    135
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "martelar",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    45,
+    50,
+    110,
+    40,
+    95,
+    60
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "ordenhar",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  }
+ ],
+ "body": {
+  "atlas": "personagens/homem/corpo.png",
+  "atlasScreen": "personagens/homem/corpo@2x.png",
+  "sheet": "personagens/homem/corpo.json",
+  "shadow": "personagens/homem/corpo_sombra.png"
+ },
+ "layers": [
+  {
+   "item": "botas",
+   "slot": "feet",
+   "layer": 1,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/botas.png",
+     "atlasScreen": "personagens/homem/botas@2x.png",
+     "sheet": "personagens/homem/botas.json"
+    },
+    {
+     "variant": "claras",
+     "atlas": "personagens/homem/botas_claras.png",
+     "atlasScreen": "personagens/homem/botas_claras@2x.png",
+     "sheet": "personagens/homem/botas_claras.json"
+    }
+   ]
+  },
+  {
+   "item": "calca",
+   "slot": "bottom",
+   "layer": 2,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/calca.png",
+     "atlasScreen": "personagens/homem/calca@2x.png",
+     "sheet": "personagens/homem/calca.json"
+    },
+    {
+     "variant": "marrom",
+     "atlas": "personagens/homem/calca_marrom.png",
+     "atlasScreen": "personagens/homem/calca_marrom@2x.png",
+     "sheet": "personagens/homem/calca_marrom.json"
+    },
+    {
+     "variant": "caqui",
+     "atlas": "personagens/homem/calca_caqui.png",
+     "atlasScreen": "personagens/homem/calca_caqui@2x.png",
+     "sheet": "personagens/homem/calca_caqui.json"
+    }
+   ]
+  },
+  {
+   "item": "camisa",
+   "slot": "top",
+   "layer": 3,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/camisa.png",
+     "atlasScreen": "personagens/homem/camisa@2x.png",
+     "sheet": "personagens/homem/camisa.json"
+    },
+    {
+     "variant": "azul",
+     "atlas": "personagens/homem/camisa_azul.png",
+     "atlasScreen": "personagens/homem/camisa_azul@2x.png",
+     "sheet": "personagens/homem/camisa_azul.json"
+    },
+    {
+     "variant": "verde",
+     "atlas": "personagens/homem/camisa_verde.png",
+     "atlasScreen": "personagens/homem/camisa_verde@2x.png",
+     "sheet": "personagens/homem/camisa_verde.json"
+    },
+    {
+     "variant": "creme",
+     "atlas": "personagens/homem/camisa_creme.png",
+     "atlasScreen": "personagens/homem/camisa_creme@2x.png",
+     "sheet": "personagens/homem/camisa_creme.json"
+    },
+    {
+     "variant": "branca",
+     "atlas": "personagens/homem/camisa_branca.png",
+     "atlasScreen": "personagens/homem/camisa_branca@2x.png",
+     "sheet": "personagens/homem/camisa_branca.json"
+    },
+    {
+     "variant": "xadrez-vermelho",
+     "atlas": "personagens/homem/camisa_xadrez-vermelho.png",
+     "atlasScreen": "personagens/homem/camisa_xadrez-vermelho@2x.png",
+     "sheet": "personagens/homem/camisa_xadrez-vermelho.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-chanel",
+   "slot": "hair",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/cabelo-chanel.png",
+     "atlasScreen": "personagens/homem/cabelo-chanel@2x.png",
+     "sheet": "personagens/homem/cabelo-chanel.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/homem/cabelo-chanel_loiro.png",
+     "atlasScreen": "personagens/homem/cabelo-chanel_loiro@2x.png",
+     "sheet": "personagens/homem/cabelo-chanel_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/homem/cabelo-chanel_ruivo.png",
+     "atlasScreen": "personagens/homem/cabelo-chanel_ruivo@2x.png",
+     "sheet": "personagens/homem/cabelo-chanel_ruivo.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/homem/cabelo-chanel_grisalho.png",
+     "atlasScreen": "personagens/homem/cabelo-chanel_grisalho@2x.png",
+     "sheet": "personagens/homem/cabelo-chanel_grisalho.json"
+    },
+    {
+     "variant": "branco",
+     "atlas": "personagens/homem/cabelo-chanel_branco.png",
+     "atlasScreen": "personagens/homem/cabelo-chanel_branco@2x.png",
+     "sheet": "personagens/homem/cabelo-chanel_branco.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-coque",
+   "slot": "hair",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/cabelo-coque.png",
+     "atlasScreen": "personagens/homem/cabelo-coque@2x.png",
+     "sheet": "personagens/homem/cabelo-coque.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/homem/cabelo-coque_loiro.png",
+     "atlasScreen": "personagens/homem/cabelo-coque_loiro@2x.png",
+     "sheet": "personagens/homem/cabelo-coque_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/homem/cabelo-coque_ruivo.png",
+     "atlasScreen": "personagens/homem/cabelo-coque_ruivo@2x.png",
+     "sheet": "personagens/homem/cabelo-coque_ruivo.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/homem/cabelo-coque_grisalho.png",
+     "atlasScreen": "personagens/homem/cabelo-coque_grisalho@2x.png",
+     "sheet": "personagens/homem/cabelo-coque_grisalho.json"
+    },
+    {
+     "variant": "branco",
+     "atlas": "personagens/homem/cabelo-coque_branco.png",
+     "atlasScreen": "personagens/homem/cabelo-coque_branco@2x.png",
+     "sheet": "personagens/homem/cabelo-coque_branco.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-curto",
+   "slot": "hair",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/cabelo-curto.png",
+     "atlasScreen": "personagens/homem/cabelo-curto@2x.png",
+     "sheet": "personagens/homem/cabelo-curto.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/homem/cabelo-curto_loiro.png",
+     "atlasScreen": "personagens/homem/cabelo-curto_loiro@2x.png",
+     "sheet": "personagens/homem/cabelo-curto_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/homem/cabelo-curto_ruivo.png",
+     "atlasScreen": "personagens/homem/cabelo-curto_ruivo@2x.png",
+     "sheet": "personagens/homem/cabelo-curto_ruivo.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/homem/cabelo-curto_grisalho.png",
+     "atlasScreen": "personagens/homem/cabelo-curto_grisalho@2x.png",
+     "sheet": "personagens/homem/cabelo-curto_grisalho.json"
+    },
+    {
+     "variant": "branco",
+     "atlas": "personagens/homem/cabelo-curto_branco.png",
+     "atlasScreen": "personagens/homem/cabelo-curto_branco@2x.png",
+     "sheet": "personagens/homem/cabelo-curto_branco.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-longo",
+   "slot": "hair",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/cabelo-longo.png",
+     "atlasScreen": "personagens/homem/cabelo-longo@2x.png",
+     "sheet": "personagens/homem/cabelo-longo.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/homem/cabelo-longo_loiro.png",
+     "atlasScreen": "personagens/homem/cabelo-longo_loiro@2x.png",
+     "sheet": "personagens/homem/cabelo-longo_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/homem/cabelo-longo_ruivo.png",
+     "atlasScreen": "personagens/homem/cabelo-longo_ruivo@2x.png",
+     "sheet": "personagens/homem/cabelo-longo_ruivo.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/homem/cabelo-longo_grisalho.png",
+     "atlasScreen": "personagens/homem/cabelo-longo_grisalho@2x.png",
+     "sheet": "personagens/homem/cabelo-longo_grisalho.json"
+    },
+    {
+     "variant": "castanho-mechas",
+     "atlas": "personagens/homem/cabelo-longo_castanho-mechas.png",
+     "atlasScreen": "personagens/homem/cabelo-longo_castanho-mechas@2x.png",
+     "sheet": "personagens/homem/cabelo-longo_castanho-mechas.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-moicano",
+   "slot": "hair",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/cabelo-moicano.png",
+     "atlasScreen": "personagens/homem/cabelo-moicano@2x.png",
+     "sheet": "personagens/homem/cabelo-moicano.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/homem/cabelo-moicano_loiro.png",
+     "atlasScreen": "personagens/homem/cabelo-moicano_loiro@2x.png",
+     "sheet": "personagens/homem/cabelo-moicano_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/homem/cabelo-moicano_ruivo.png",
+     "atlasScreen": "personagens/homem/cabelo-moicano_ruivo@2x.png",
+     "sheet": "personagens/homem/cabelo-moicano_ruivo.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/homem/cabelo-moicano_grisalho.png",
+     "atlasScreen": "personagens/homem/cabelo-moicano_grisalho@2x.png",
+     "sheet": "personagens/homem/cabelo-moicano_grisalho.json"
+    },
+    {
+     "variant": "branco",
+     "atlas": "personagens/homem/cabelo-moicano_branco.png",
+     "atlasScreen": "personagens/homem/cabelo-moicano_branco@2x.png",
+     "sheet": "personagens/homem/cabelo-moicano_branco.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-raspado",
+   "slot": "hair",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/cabelo-raspado.png",
+     "atlasScreen": "personagens/homem/cabelo-raspado@2x.png",
+     "sheet": "personagens/homem/cabelo-raspado.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/homem/cabelo-raspado_loiro.png",
+     "atlasScreen": "personagens/homem/cabelo-raspado_loiro@2x.png",
+     "sheet": "personagens/homem/cabelo-raspado_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/homem/cabelo-raspado_ruivo.png",
+     "atlasScreen": "personagens/homem/cabelo-raspado_ruivo@2x.png",
+     "sheet": "personagens/homem/cabelo-raspado_ruivo.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/homem/cabelo-raspado_grisalho.png",
+     "atlasScreen": "personagens/homem/cabelo-raspado_grisalho@2x.png",
+     "sheet": "personagens/homem/cabelo-raspado_grisalho.json"
+    },
+    {
+     "variant": "branco",
+     "atlas": "personagens/homem/cabelo-raspado_branco.png",
+     "atlasScreen": "personagens/homem/cabelo-raspado_branco@2x.png",
+     "sheet": "personagens/homem/cabelo-raspado_branco.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-topete",
+   "slot": "hair",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/cabelo-topete.png",
+     "atlasScreen": "personagens/homem/cabelo-topete@2x.png",
+     "sheet": "personagens/homem/cabelo-topete.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/homem/cabelo-topete_loiro.png",
+     "atlasScreen": "personagens/homem/cabelo-topete_loiro@2x.png",
+     "sheet": "personagens/homem/cabelo-topete_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/homem/cabelo-topete_ruivo.png",
+     "atlasScreen": "personagens/homem/cabelo-topete_ruivo@2x.png",
+     "sheet": "personagens/homem/cabelo-topete_ruivo.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/homem/cabelo-topete_grisalho.png",
+     "atlasScreen": "personagens/homem/cabelo-topete_grisalho@2x.png",
+     "sheet": "personagens/homem/cabelo-topete_grisalho.json"
+    },
+    {
+     "variant": "branco",
+     "atlas": "personagens/homem/cabelo-topete_branco.png",
+     "atlasScreen": "personagens/homem/cabelo-topete_branco@2x.png",
+     "sheet": "personagens/homem/cabelo-topete_branco.json"
+    }
+   ]
+  },
+  {
+   "item": "saco",
+   "slot": "back",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/saco.png",
+     "atlasScreen": "personagens/homem/saco@2x.png",
+     "sheet": "personagens/homem/saco.json"
+    }
+   ]
+  },
+  {
+   "item": "boina",
+   "slot": "hat",
+   "layer": 5,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/boina.png",
+     "atlasScreen": "personagens/homem/boina@2x.png",
+     "sheet": "personagens/homem/boina.json"
+    }
+   ]
+  },
+  {
+   "item": "bone",
+   "slot": "hat",
+   "layer": 5,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/bone.png",
+     "atlasScreen": "personagens/homem/bone@2x.png",
+     "sheet": "personagens/homem/bone.json"
+    }
+   ]
+  },
+  {
+   "item": "chapeu",
+   "slot": "hat",
+   "layer": 5,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/chapeu.png",
+     "atlasScreen": "personagens/homem/chapeu@2x.png",
+     "sheet": "personagens/homem/chapeu.json"
+    }
+   ]
+  },
+  {
+   "item": "chapeu-pescador",
+   "slot": "hat",
+   "layer": 5,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/chapeu-pescador.png",
+     "atlasScreen": "personagens/homem/chapeu-pescador@2x.png",
+     "sheet": "personagens/homem/chapeu-pescador.json"
+    }
+   ]
+  },
+  {
+   "item": "lenco",
+   "slot": "hat",
+   "layer": 5,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/lenco.png",
+     "atlasScreen": "personagens/homem/lenco@2x.png",
+     "sheet": "personagens/homem/lenco.json"
+    },
+    {
+     "variant": "azul",
+     "atlas": "personagens/homem/lenco_azul.png",
+     "atlasScreen": "personagens/homem/lenco_azul@2x.png",
+     "sheet": "personagens/homem/lenco_azul.json"
+    }
+   ]
+  },
+  {
+   "item": "barba",
+   "slot": "beard",
+   "layer": 6,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/barba.png",
+     "atlasScreen": "personagens/homem/barba@2x.png",
+     "sheet": "personagens/homem/barba.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/homem/barba_grisalho.png",
+     "atlasScreen": "personagens/homem/barba_grisalho@2x.png",
+     "sheet": "personagens/homem/barba_grisalho.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/homem/barba_loiro.png",
+     "atlasScreen": "personagens/homem/barba_loiro@2x.png",
+     "sheet": "personagens/homem/barba_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/homem/barba_ruivo.png",
+     "atlasScreen": "personagens/homem/barba_ruivo@2x.png",
+     "sheet": "personagens/homem/barba_ruivo.json"
+    },
+    {
+     "variant": "cinza",
+     "atlas": "personagens/homem/barba_cinza.png",
+     "atlasScreen": "personagens/homem/barba_cinza@2x.png",
+     "sheet": "personagens/homem/barba_cinza.json"
+    }
+   ]
+  },
+  {
+   "item": "cavanhaque",
+   "slot": "beard",
+   "layer": 6,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/cavanhaque.png",
+     "atlasScreen": "personagens/homem/cavanhaque@2x.png",
+     "sheet": "personagens/homem/cavanhaque.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/homem/cavanhaque_grisalho.png",
+     "atlasScreen": "personagens/homem/cavanhaque_grisalho@2x.png",
+     "sheet": "personagens/homem/cavanhaque_grisalho.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/homem/cavanhaque_loiro.png",
+     "atlasScreen": "personagens/homem/cavanhaque_loiro@2x.png",
+     "sheet": "personagens/homem/cavanhaque_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/homem/cavanhaque_ruivo.png",
+     "atlasScreen": "personagens/homem/cavanhaque_ruivo@2x.png",
+     "sheet": "personagens/homem/cavanhaque_ruivo.json"
+    }
+   ]
+  },
+  {
+   "item": "avental",
+   "slot": "apron",
+   "layer": 7,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/avental.png",
+     "atlasScreen": "personagens/homem/avental@2x.png",
+     "sheet": "personagens/homem/avental.json"
+    },
+    {
+     "variant": "couro",
+     "atlas": "personagens/homem/avental_couro.png",
+     "atlasScreen": "personagens/homem/avental_couro@2x.png",
+     "sheet": "personagens/homem/avental_couro.json"
+    }
+   ]
+  },
+  {
+   "item": "oculos",
+   "slot": "eyes",
+   "layer": 8,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/oculos.png",
+     "atlasScreen": "personagens/homem/oculos@2x.png",
+     "sheet": "personagens/homem/oculos.json"
+    }
+   ]
+  },
+  {
+   "item": "lampiao",
+   "slot": "hand-left",
+   "layer": 9,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/lampiao.png",
+     "atlasScreen": "personagens/homem/lampiao@2x.png",
+     "sheet": "personagens/homem/lampiao.json"
+    }
+   ]
+  },
+  {
+   "item": "mao-enxada",
+   "slot": "tool",
+   "layer": 15,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/mao-enxada.png",
+     "atlasScreen": "personagens/homem/mao-enxada@2x.png",
+     "sheet": "personagens/homem/mao-enxada.json"
+    },
+    {
+     "variant": "bronze",
+     "atlas": "personagens/homem/mao-enxada_bronze.png",
+     "atlasScreen": "personagens/homem/mao-enxada_bronze@2x.png",
+     "sheet": "personagens/homem/mao-enxada_bronze.json"
+    },
+    {
+     "variant": "prata",
+     "atlas": "personagens/homem/mao-enxada_prata.png",
+     "atlasScreen": "personagens/homem/mao-enxada_prata@2x.png",
+     "sheet": "personagens/homem/mao-enxada_prata.json"
+    },
+    {
+     "variant": "ouro",
+     "atlas": "personagens/homem/mao-enxada_ouro.png",
+     "atlasScreen": "personagens/homem/mao-enxada_ouro@2x.png",
+     "sheet": "personagens/homem/mao-enxada_ouro.json"
+    }
+   ]
+  },
+  {
+   "item": "mao-machado",
+   "slot": "tool",
+   "layer": 15,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/mao-machado.png",
+     "atlasScreen": "personagens/homem/mao-machado@2x.png",
+     "sheet": "personagens/homem/mao-machado.json"
+    },
+    {
+     "variant": "bronze",
+     "atlas": "personagens/homem/mao-machado_bronze.png",
+     "atlasScreen": "personagens/homem/mao-machado_bronze@2x.png",
+     "sheet": "personagens/homem/mao-machado_bronze.json"
+    },
+    {
+     "variant": "prata",
+     "atlas": "personagens/homem/mao-machado_prata.png",
+     "atlasScreen": "personagens/homem/mao-machado_prata@2x.png",
+     "sheet": "personagens/homem/mao-machado_prata.json"
+    },
+    {
+     "variant": "ouro",
+     "atlas": "personagens/homem/mao-machado_ouro.png",
+     "atlasScreen": "personagens/homem/mao-machado_ouro@2x.png",
+     "sheet": "personagens/homem/mao-machado_ouro.json"
+    }
+   ]
+  },
+  {
+   "item": "mao-martelo",
+   "slot": "tool",
+   "layer": 15,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/mao-martelo.png",
+     "atlasScreen": "personagens/homem/mao-martelo@2x.png",
+     "sheet": "personagens/homem/mao-martelo.json"
+    }
+   ]
+  },
+  {
+   "item": "mao-picareta",
+   "slot": "tool",
+   "layer": 15,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/mao-picareta.png",
+     "atlasScreen": "personagens/homem/mao-picareta@2x.png",
+     "sheet": "personagens/homem/mao-picareta.json"
+    },
+    {
+     "variant": "bronze",
+     "atlas": "personagens/homem/mao-picareta_bronze.png",
+     "atlasScreen": "personagens/homem/mao-picareta_bronze@2x.png",
+     "sheet": "personagens/homem/mao-picareta_bronze.json"
+    },
+    {
+     "variant": "prata",
+     "atlas": "personagens/homem/mao-picareta_prata.png",
+     "atlasScreen": "personagens/homem/mao-picareta_prata@2x.png",
+     "sheet": "personagens/homem/mao-picareta_prata.json"
+    },
+    {
+     "variant": "ouro",
+     "atlas": "personagens/homem/mao-picareta_ouro.png",
+     "atlasScreen": "personagens/homem/mao-picareta_ouro@2x.png",
+     "sheet": "personagens/homem/mao-picareta_ouro.json"
+    }
+   ]
+  },
+  {
+   "item": "mao-regador",
+   "slot": "tool",
+   "layer": 15,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/mao-regador.png",
+     "atlasScreen": "personagens/homem/mao-regador@2x.png",
+     "sheet": "personagens/homem/mao-regador.json"
+    },
+    {
+     "variant": "bronze",
+     "atlas": "personagens/homem/mao-regador_bronze.png",
+     "atlasScreen": "personagens/homem/mao-regador_bronze@2x.png",
+     "sheet": "personagens/homem/mao-regador_bronze.json"
+    },
+    {
+     "variant": "prata",
+     "atlas": "personagens/homem/mao-regador_prata.png",
+     "atlasScreen": "personagens/homem/mao-regador_prata@2x.png",
+     "sheet": "personagens/homem/mao-regador_prata.json"
+    },
+    {
+     "variant": "ouro",
+     "atlas": "personagens/homem/mao-regador_ouro.png",
+     "atlasScreen": "personagens/homem/mao-regador_ouro@2x.png",
+     "sheet": "personagens/homem/mao-regador_ouro.json"
+    }
+   ]
+  },
+  {
+   "item": "mao-vara",
+   "slot": "tool",
+   "layer": 15,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/mao-vara.png",
+     "atlasScreen": "personagens/homem/mao-vara@2x.png",
+     "sheet": "personagens/homem/mao-vara.json"
+    },
+    {
+     "variant": "bronze",
+     "atlas": "personagens/homem/mao-vara_bronze.png",
+     "atlasScreen": "personagens/homem/mao-vara_bronze@2x.png",
+     "sheet": "personagens/homem/mao-vara_bronze.json"
+    },
+    {
+     "variant": "prata",
+     "atlas": "personagens/homem/mao-vara_prata.png",
+     "atlasScreen": "personagens/homem/mao-vara_prata@2x.png",
+     "sheet": "personagens/homem/mao-vara_prata.json"
+    },
+    {
+     "variant": "ouro",
+     "atlas": "personagens/homem/mao-vara_ouro.png",
+     "atlasScreen": "personagens/homem/mao-vara_ouro@2x.png",
+     "sheet": "personagens/homem/mao-vara_ouro.json"
+    }
+   ]
+  }
+ ],
+ "draw": "the body's shadow, then the body, then one variant of each item the character wears, in the order of layers (lowest layer first: each is laid over the ones before), all with the same frame, at the same pivot. Every sheet has the same tags, frames and pivot, so one animation plays them together (Phaser: one Sprite per layer in a Container, the same animation key suffix on each). Two items of one slot are not worn together; an item left off shows the body under it"
+}

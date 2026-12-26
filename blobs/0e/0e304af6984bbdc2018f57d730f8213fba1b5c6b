@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-mangueira-adulta 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 159,
+    "h": 177
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 159,
+    "h": 177
+   },
+   "sourceSize": {
+    "w": 159,
+    "h": 177
+   },
+   "duration": 700
+  },
+  "vento-mangueira-adulta 1": {
+   "frame": {
+    "x": 159,
+    "y": 0,
+    "w": 159,
+    "h": 177
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 159,
+    "h": 177
+   },
+   "sourceSize": {
+    "w": 159,
+    "h": 177
+   },
+   "duration": 450
+  },
+  "vento-mangueira-adulta 2": {
+   "frame": {
+    "x": 318,
+    "y": 0,
+    "w": 159,
+    "h": 177
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 159,
+    "h": 177
+   },
+   "sourceSize": {
+    "w": 159,
+    "h": 177
+   },
+   "duration": 700
+  },
+  "vento-mangueira-adulta 3": {
+   "frame": {
+    "x": 477,
+    "y": 0,
+    "w": 159,
+    "h": 177
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 159,
+    "h": 177
+   },
+   "sourceSize": {
+    "w": 159,
+    "h": 177
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-mangueira-adulta.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 636,
+   "h": 177
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-mangueira-adulta",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 72,
+   "y": 139
+  }
+ }
+}

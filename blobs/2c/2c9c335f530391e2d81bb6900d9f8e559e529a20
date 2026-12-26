@@ -1,0 +1,49 @@
+{
+ "frames": {
+  "idle-down 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 331,
+    "h": 142
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 331,
+    "h": 142
+   },
+   "sourceSize": {
+    "w": 331,
+    "h": 142
+   },
+   "duration": 1000
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "pwa-placa.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 331,
+   "h": 568
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "idle-down",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 165,
+   "y": 138
+  },
+  "events": []
+ }
+}

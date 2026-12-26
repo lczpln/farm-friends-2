@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-arvore-dupla-fria 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 218
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 218
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 218
+   },
+   "duration": 700
+  },
+  "vento-arvore-dupla-fria 1": {
+   "frame": {
+    "x": 212,
+    "y": 0,
+    "w": 212,
+    "h": 218
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 218
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 218
+   },
+   "duration": 450
+  },
+  "vento-arvore-dupla-fria 2": {
+   "frame": {
+    "x": 424,
+    "y": 0,
+    "w": 212,
+    "h": 218
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 218
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 218
+   },
+   "duration": 700
+  },
+  "vento-arvore-dupla-fria 3": {
+   "frame": {
+    "x": 636,
+    "y": 0,
+    "w": 212,
+    "h": 218
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 218
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 218
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-arvore-dupla-fria.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 848,
+   "h": 218
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-arvore-dupla-fria",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 93,
+   "y": 176
+  }
+ }
+}

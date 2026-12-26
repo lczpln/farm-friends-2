@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-pinheiro-largo 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 102,
+    "h": 162
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 102,
+    "h": 162
+   },
+   "sourceSize": {
+    "w": 102,
+    "h": 162
+   },
+   "duration": 700
+  },
+  "vento-pinheiro-largo 1": {
+   "frame": {
+    "x": 102,
+    "y": 0,
+    "w": 102,
+    "h": 162
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 102,
+    "h": 162
+   },
+   "sourceSize": {
+    "w": 102,
+    "h": 162
+   },
+   "duration": 450
+  },
+  "vento-pinheiro-largo 2": {
+   "frame": {
+    "x": 204,
+    "y": 0,
+    "w": 102,
+    "h": 162
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 102,
+    "h": 162
+   },
+   "sourceSize": {
+    "w": 102,
+    "h": 162
+   },
+   "duration": 700
+  },
+  "vento-pinheiro-largo 3": {
+   "frame": {
+    "x": 306,
+    "y": 0,
+    "w": 102,
+    "h": 162
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 102,
+    "h": 162
+   },
+   "sourceSize": {
+    "w": 102,
+    "h": 162
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-pinheiro-largo.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 408,
+   "h": 162
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-pinheiro-largo",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 47,
+   "y": 138
+  }
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-laranjeira-com-fruta 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 132
+   },
+   "duration": 700
+  },
+  "vento-laranjeira-com-fruta 1": {
+   "frame": {
+    "x": 112,
+    "y": 0,
+    "w": 112,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 132
+   },
+   "duration": 450
+  },
+  "vento-laranjeira-com-fruta 2": {
+   "frame": {
+    "x": 224,
+    "y": 0,
+    "w": 112,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 132
+   },
+   "duration": 700
+  },
+  "vento-laranjeira-com-fruta 3": {
+   "frame": {
+    "x": 336,
+    "y": 0,
+    "w": 112,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 132
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-laranjeira-com-fruta.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 448,
+   "h": 132
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-laranjeira-com-fruta",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 50,
+   "y": 105
+  }
+ }
+}

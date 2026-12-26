@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "respirar 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 31
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 31
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 31
+   },
+   "duration": 500
+  },
+  "respirar 1": {
+   "frame": {
+    "x": 43,
+    "y": 0,
+    "w": 43,
+    "h": 31
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 31
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 31
+   },
+   "duration": 500
+  },
+  "respirar 2": {
+   "frame": {
+    "x": 86,
+    "y": 0,
+    "w": 43,
+    "h": 31
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 31
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 31
+   },
+   "duration": 500
+  },
+  "respirar 3": {
+   "frame": {
+    "x": 129,
+    "y": 0,
+    "w": 43,
+    "h": 31
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 31
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 31
+   },
+   "duration": 500
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "esteira-cobertor_recolhido__respirar.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 172,
+   "h": 31
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "respirar",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 4,
+   "y": 11
+  }
+ }
+}

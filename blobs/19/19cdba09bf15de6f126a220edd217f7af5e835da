@@ -1,0 +1,2672 @@
+{
+ "file": "icones/icones.png",
+ "fileScreen": "icones/icones@2x.png",
+ "cell": 32,
+ "columns": 8,
+ "icons": [
+  {
+   "id": "abobora",
+   "label": "Abóbora",
+   "index": 0,
+   "x": 0,
+   "y": 0,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "alface",
+   "label": "Alface",
+   "index": 1,
+   "x": 32,
+   "y": 0,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "algodao",
+   "label": "Algodão",
+   "index": 2,
+   "x": 64,
+   "y": 0,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "amendoim",
+   "label": "Amendoim",
+   "index": 3,
+   "x": 96,
+   "y": 0,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "amigos",
+   "label": "Amigos",
+   "index": 4,
+   "x": 128,
+   "y": 0,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "andar",
+   "label": "Andar",
+   "index": 5,
+   "x": 160,
+   "y": 0,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "arco-de-serpentina",
+   "label": "Arco de serpentina",
+   "index": 6,
+   "x": 192,
+   "y": 0,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "areia",
+   "label": "Areia",
+   "index": 7,
+   "x": 224,
+   "y": 0,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "argila",
+   "label": "Argila",
+   "index": 8,
+   "x": 0,
+   "y": 32,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "arvore-de-natal",
+   "label": "Árvore de Natal",
+   "index": 9,
+   "x": 32,
+   "y": 32,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "balaio-de-frutas",
+   "label": "Balaio de frutas",
+   "index": 10,
+   "x": 64,
+   "y": 32,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "balanco-de-pneu",
+   "label": "Balanço de pneu",
+   "index": 11,
+   "x": 96,
+   "y": 32,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "balao-de-enfeite",
+   "label": "Balão de enfeite",
+   "index": 12,
+   "x": 128,
+   "y": 32,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "balde-agua",
+   "label": "Tirar água",
+   "index": 13,
+   "x": 160,
+   "y": 32,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "balde-leite",
+   "label": "Ordenhar",
+   "index": 14,
+   "x": 192,
+   "y": 32,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "banco",
+   "label": "Banco",
+   "index": 15,
+   "x": 224,
+   "y": 32,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "bandeirinhas",
+   "label": "Bandeirinhas",
+   "index": 16,
+   "x": 0,
+   "y": 64,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "barometro",
+   "label": "Barômetro",
+   "index": 17,
+   "x": 32,
+   "y": 64,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "barra-cobre",
+   "label": "Barra de cobre",
+   "index": 18,
+   "x": 64,
+   "y": 64,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "barra-cobre-prata",
+   "label": "Barra de prata",
+   "index": 19,
+   "x": 96,
+   "y": 64,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "barra-cobre-ouro",
+   "label": "Barra de ouro",
+   "index": 20,
+   "x": 128,
+   "y": 64,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "barra-de-ferro",
+   "label": "Barra de ferro",
+   "index": 21,
+   "x": 160,
+   "y": 64,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "batata-doce",
+   "label": "Batata-doce",
+   "index": 22,
+   "x": 192,
+   "y": 64,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "batata",
+   "label": "Batata",
+   "index": 23,
+   "x": 224,
+   "y": 64,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "bau",
+   "label": "Baú",
+   "index": 24,
+   "x": 0,
+   "y": 96,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "bebedouro-de-passarinho",
+   "label": "Bebedouro de passarinho",
+   "index": 25,
+   "x": 32,
+   "y": 96,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "bioma-campo",
+   "label": "Campo",
+   "index": 26,
+   "x": 64,
+   "y": 96,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "bioma-mata",
+   "label": "Mata",
+   "index": 27,
+   "x": 96,
+   "y": 96,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "bioma-rio",
+   "label": "Beira do rio",
+   "index": 28,
+   "x": 128,
+   "y": 96,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "bioma-serra",
+   "label": "Serra",
+   "index": 29,
+   "x": 160,
+   "y": 96,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "bolsa",
+   "label": "Bolsa",
+   "index": 30,
+   "x": 192,
+   "y": 96,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "boneca-de-pano",
+   "label": "Boneca de pano",
+   "index": 31,
+   "x": 224,
+   "y": 96,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "broto",
+   "label": "Plantar",
+   "index": 32,
+   "x": 0,
+   "y": 128,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "cacamba",
+   "label": "Caçamba",
+   "index": 33,
+   "x": 32,
+   "y": 128,
+   "size": 32,
+   "fits": false
+  },
+  {
+   "id": "cadeado",
+   "label": "Cadeado",
+   "index": 34,
+   "x": 64,
+   "y": 128,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "cadeira-de-balanco",
+   "label": "Cadeira de balanço",
+   "index": 35,
+   "x": 96,
+   "y": 128,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "cafe-torrado",
+   "label": "Café torrado",
+   "index": 36,
+   "x": 128,
+   "y": 128,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "cafe",
+   "label": "Café",
+   "index": 37,
+   "x": 160,
+   "y": 128,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "caixote-sementes",
+   "label": "Caixote de sementes",
+   "index": 38,
+   "x": 192,
+   "y": 128,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "caixote",
+   "label": "Caixote",
+   "index": 39,
+   "x": 224,
+   "y": 128,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "cal",
+   "label": "Cal",
+   "index": 40,
+   "x": 0,
+   "y": 160,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "calcario",
+   "label": "Calcário",
+   "index": 41,
+   "x": 32,
+   "y": 160,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "cana",
+   "label": "Cana",
+   "index": 42,
+   "x": 64,
+   "y": 160,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "canteiro-de-margaridas",
+   "label": "Canteiro de margaridas",
+   "index": 43,
+   "x": 96,
+   "y": 160,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "capela-de-quintal",
+   "label": "Capela de quintal",
+   "index": 44,
+   "x": 128,
+   "y": 160,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "capim",
+   "label": "Capim",
+   "index": 45,
+   "x": 160,
+   "y": 160,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "caramanchao",
+   "label": "Caramanchão",
+   "index": 46,
+   "x": 192,
+   "y": 160,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "carranca",
+   "label": "Carranca",
+   "index": 47,
+   "x": 224,
+   "y": 160,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "carrinho-de-mao",
+   "label": "Carrinho de mão",
+   "index": 48,
+   "x": 0,
+   "y": 192,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "carro-de-boi",
+   "label": "Carro de boi",
+   "index": 49,
+   "x": 32,
+   "y": 192,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "carroca-enfeitada",
+   "label": "Carroça enfeitada",
+   "index": 50,
+   "x": 64,
+   "y": 192,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "carta-balao",
+   "label": "Carta chegou",
+   "index": 51,
+   "x": 96,
+   "y": 192,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "carta",
+   "label": "Cartas",
+   "index": 52,
+   "x": 128,
+   "y": 192,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "carvao",
+   "label": "Carvão",
+   "index": 53,
+   "x": 160,
+   "y": 192,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "casa-na-arvore",
+   "label": "Casa na árvore",
+   "index": 54,
+   "x": 192,
+   "y": 192,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "casa",
+   "label": "Voltar para casa",
+   "index": 55,
+   "x": 224,
+   "y": 192,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "casinha-de-joao-de-barro",
+   "label": "Casinha de joão-de-barro",
+   "index": 56,
+   "x": 0,
+   "y": 224,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "cebola",
+   "label": "Cebola",
+   "index": 57,
+   "x": 32,
+   "y": 224,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "cenoura",
+   "label": "Cenoura",
+   "index": 58,
+   "x": 64,
+   "y": 224,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "cerca",
+   "label": "Cerca",
+   "index": 59,
+   "x": 96,
+   "y": 224,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "cesta",
+   "label": "Colher",
+   "index": 60,
+   "x": 128,
+   "y": 224,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "chuva-dia",
+   "label": "Chuva (dia)",
+   "index": 61,
+   "x": 160,
+   "y": 224,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "chuva-noite",
+   "label": "Chuva (noite)",
+   "index": 62,
+   "x": 192,
+   "y": 224,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "confirmar",
+   "label": "Terminar",
+   "index": 63,
+   "x": 224,
+   "y": 224,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "conversar",
+   "label": "Conversar",
+   "index": 64,
+   "x": 0,
+   "y": 256,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "coracao",
+   "label": "Carinho",
+   "index": 65,
+   "x": 32,
+   "y": 256,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "couve",
+   "label": "Couve",
+   "index": 66,
+   "x": 64,
+   "y": 256,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "dado",
+   "label": "Sortear",
+   "index": 67,
+   "x": 96,
+   "y": 256,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "desbloqueio-bancada",
+   "label": "Bancada",
+   "index": 68,
+   "x": 128,
+   "y": 256,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "desbloqueio-bica",
+   "label": "Bica",
+   "index": 69,
+   "x": 160,
+   "y": 256,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "desbloqueio-celeiro",
+   "label": "Celeiro",
+   "index": 70,
+   "x": 192,
+   "y": 256,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "desbloqueio-estufa",
+   "label": "Estufa",
+   "index": 71,
+   "x": 224,
+   "y": 256,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "desbloqueio-galinheiro",
+   "label": "Galinheiro",
+   "index": 72,
+   "x": 0,
+   "y": 288,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "desbloqueio-mina",
+   "label": "Mina",
+   "index": 73,
+   "x": 32,
+   "y": 288,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "desbloqueio-ponte",
+   "label": "Ponte",
+   "index": 74,
+   "x": 64,
+   "y": 288,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "desbloqueio-silo",
+   "label": "Silo",
+   "index": 75,
+   "x": 96,
+   "y": 288,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "doce-de-leite",
+   "label": "Doce de leite",
+   "index": 76,
+   "x": 128,
+   "y": 288,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "energia",
+   "label": "Energia",
+   "index": 77,
+   "x": 160,
+   "y": 288,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "engenho",
+   "label": "Engenho",
+   "index": 78,
+   "x": 192,
+   "y": 288,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "enxada",
+   "label": "Enxada",
+   "index": 79,
+   "x": 224,
+   "y": 288,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "espantalho-enfeitado",
+   "label": "Espantalho enfeitado",
+   "index": 80,
+   "x": 0,
+   "y": 320,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "estrela-selo",
+   "label": "Estrela (selo de qualidade)",
+   "index": 81,
+   "x": 32,
+   "y": 320,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "estrela",
+   "label": "Estrela",
+   "index": 82,
+   "x": 64,
+   "y": 320,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "etapa-aberta",
+   "label": "Etapa por fazer",
+   "index": 83,
+   "x": 96,
+   "y": 320,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "etapa-feita",
+   "label": "Etapa feita ou atual",
+   "index": 84,
+   "x": 128,
+   "y": 320,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "fardo-de-feno",
+   "label": "Fardo de feno",
+   "index": 85,
+   "x": 160,
+   "y": 320,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "farinha",
+   "label": "Farinha",
+   "index": 86,
+   "x": 192,
+   "y": 320,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "fechar",
+   "label": "Fechar",
+   "index": 87,
+   "x": 224,
+   "y": 320,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "feijao",
+   "label": "Feijão",
+   "index": 88,
+   "x": 0,
+   "y": 352,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "feno",
+   "label": "Dar feno",
+   "index": 89,
+   "x": 32,
+   "y": 352,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ferramenta-enxada",
+   "label": "Enxada",
+   "index": 90,
+   "x": 64,
+   "y": 352,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ferramenta-enxada-bronze",
+   "label": "Enxada de bronze",
+   "index": 91,
+   "x": 96,
+   "y": 352,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ferramenta-enxada-prata",
+   "label": "Enxada de prata",
+   "index": 92,
+   "x": 128,
+   "y": 352,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ferramenta-enxada-ouro",
+   "label": "Enxada de ouro",
+   "index": 93,
+   "x": 160,
+   "y": 352,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ferramenta-machado",
+   "label": "Machado",
+   "index": 94,
+   "x": 192,
+   "y": 352,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ferramenta-machado-bronze",
+   "label": "Machado de bronze",
+   "index": 95,
+   "x": 224,
+   "y": 352,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ferramenta-machado-prata",
+   "label": "Machado de prata",
+   "index": 96,
+   "x": 0,
+   "y": 384,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ferramenta-machado-ouro",
+   "label": "Machado de ouro",
+   "index": 97,
+   "x": 32,
+   "y": 384,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ferramenta-picareta",
+   "label": "Picareta",
+   "index": 98,
+   "x": 64,
+   "y": 384,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ferramenta-picareta-bronze",
+   "label": "Picareta de bronze",
+   "index": 99,
+   "x": 96,
+   "y": 384,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ferramenta-picareta-prata",
+   "label": "Picareta de prata",
+   "index": 100,
+   "x": 128,
+   "y": 384,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ferramenta-picareta-ouro",
+   "label": "Picareta de ouro",
+   "index": 101,
+   "x": 160,
+   "y": 384,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ferramenta-regador",
+   "label": "Regador",
+   "index": 102,
+   "x": 192,
+   "y": 384,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ferramenta-regador-bronze",
+   "label": "Regador de bronze",
+   "index": 103,
+   "x": 224,
+   "y": 384,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ferramenta-regador-prata",
+   "label": "Regador de prata",
+   "index": 104,
+   "x": 0,
+   "y": 416,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ferramenta-regador-ouro",
+   "label": "Regador de ouro",
+   "index": 105,
+   "x": 32,
+   "y": 416,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ferramenta-vara",
+   "label": "Vara de pescar",
+   "index": 106,
+   "x": 64,
+   "y": 416,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ferramenta-vara-bronze",
+   "label": "Vara de pescar de bronze",
+   "index": 107,
+   "x": 96,
+   "y": 416,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ferramenta-vara-prata",
+   "label": "Vara de pescar de prata",
+   "index": 108,
+   "x": 128,
+   "y": 416,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ferramenta-vara-ouro",
+   "label": "Vara de pescar de ouro",
+   "index": 109,
+   "x": 160,
+   "y": 416,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "filtro-de-barro",
+   "label": "Filtro de barro",
+   "index": 110,
+   "x": 192,
+   "y": 416,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "fitas-do-bonfim",
+   "label": "Fitas do Bonfim",
+   "index": 111,
+   "x": 224,
+   "y": 416,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "fogueira",
+   "label": "Fogueira",
+   "index": 112,
+   "x": 0,
+   "y": 448,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "foice",
+   "label": "Roçar",
+   "index": 113,
+   "x": 32,
+   "y": 448,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "fonte",
+   "label": "Fonte",
+   "index": 114,
+   "x": 64,
+   "y": 448,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "forno",
+   "label": "Forno",
+   "index": 115,
+   "x": 96,
+   "y": 448,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "fruta-jabuticaba",
+   "label": "Jabuticaba",
+   "index": 116,
+   "x": 128,
+   "y": 448,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "fruta-laranja",
+   "label": "Laranja",
+   "index": 117,
+   "x": 160,
+   "y": 448,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "fruta-manga",
+   "label": "Manga",
+   "index": 118,
+   "x": 192,
+   "y": 448,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "fruta-uva",
+   "label": "Uva",
+   "index": 119,
+   "x": 224,
+   "y": 448,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "fruta",
+   "label": "Frutas",
+   "index": 120,
+   "x": 0,
+   "y": 480,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "fuba",
+   "label": "Fubá",
+   "index": 121,
+   "x": 32,
+   "y": 480,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "galo-cata-vento",
+   "label": "Galo cata-vento",
+   "index": 122,
+   "x": 64,
+   "y": 480,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "galo-de-barro",
+   "label": "Galo de barro",
+   "index": 123,
+   "x": 96,
+   "y": 480,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "galo",
+   "label": "Galo do tempo",
+   "index": 124,
+   "x": 128,
+   "y": 480,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "gazebo",
+   "label": "Gazebo",
+   "index": 125,
+   "x": 160,
+   "y": 480,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "geada-dia",
+   "label": "Geada (dia)",
+   "index": 126,
+   "x": 192,
+   "y": 480,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "geada-noite",
+   "label": "Geada (noite)",
+   "index": 127,
+   "x": 224,
+   "y": 480,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "girar-direita",
+   "label": "Girar para a direita",
+   "index": 128,
+   "x": 0,
+   "y": 512,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "girar-esquerda",
+   "label": "Girar para a esquerda",
+   "index": 129,
+   "x": 32,
+   "y": 512,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "girassol",
+   "label": "Girassol",
+   "index": 130,
+   "x": 64,
+   "y": 512,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "gota-cheia",
+   "label": "Gota cheia",
+   "index": 131,
+   "x": 96,
+   "y": 512,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "gota-vazia",
+   "label": "Gota vazia",
+   "index": 132,
+   "x": 128,
+   "y": 512,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "guardar",
+   "label": "Guardar",
+   "index": 133,
+   "x": 160,
+   "y": 512,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "guirlanda",
+   "label": "Guirlanda",
+   "index": 134,
+   "x": 192,
+   "y": 512,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "higrometro",
+   "label": "Higrômetro",
+   "index": 135,
+   "x": 224,
+   "y": 512,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ipe-amarelo",
+   "label": "Ipê-amarelo",
+   "index": 136,
+   "x": 0,
+   "y": 544,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "isca-boa",
+   "label": "Isca boa",
+   "index": 137,
+   "x": 32,
+   "y": 544,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "isca-fruta",
+   "label": "Isca de fruta",
+   "index": 138,
+   "x": 64,
+   "y": 544,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "isca-massa",
+   "label": "Massa de fubá",
+   "index": 139,
+   "x": 96,
+   "y": 544,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "isca-minhoca",
+   "label": "Minhoca",
+   "index": 140,
+   "x": 128,
+   "y": 544,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "isca-tucunare",
+   "label": "Isca de tucunaré",
+   "index": 141,
+   "x": 160,
+   "y": 544,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "isca-viva",
+   "label": "Isca viva",
+   "index": 142,
+   "x": 192,
+   "y": 544,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "la",
+   "label": "Lã",
+   "index": 143,
+   "x": 224,
+   "y": 544,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "lado-bom",
+   "label": "Lado bom",
+   "index": 144,
+   "x": 0,
+   "y": 576,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "lado-ruim",
+   "label": "Desafio",
+   "index": 145,
+   "x": 32,
+   "y": 576,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "lagarta",
+   "label": "Catar",
+   "index": 146,
+   "x": 64,
+   "y": 576,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "lagoinha-com-patos",
+   "label": "Lagoinha com patos",
+   "index": 147,
+   "x": 96,
+   "y": 576,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "lampiao",
+   "label": "Lampião",
+   "index": 148,
+   "x": 128,
+   "y": 576,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "lanterna-de-papel",
+   "label": "Lanterna de papel",
+   "index": 149,
+   "x": 160,
+   "y": 576,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "lapis",
+   "label": "Escrever",
+   "index": 150,
+   "x": 192,
+   "y": 576,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "lata-minhoca",
+   "label": "Lata de minhoca",
+   "index": 151,
+   "x": 224,
+   "y": 576,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "leite-de-cabra",
+   "label": "Leite de cabra",
+   "index": 152,
+   "x": 0,
+   "y": 608,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "leite",
+   "label": "Leite",
+   "index": 153,
+   "x": 32,
+   "y": 608,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "lenha",
+   "label": "Lenha",
+   "index": 154,
+   "x": 64,
+   "y": 608,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "livro-ouro",
+   "label": "Livro de Ouro",
+   "index": 155,
+   "x": 96,
+   "y": 608,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "lua",
+   "label": "Noite",
+   "index": 156,
+   "x": 128,
+   "y": 608,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "lupa",
+   "label": "Ver",
+   "index": 157,
+   "x": 160,
+   "y": 608,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "machado",
+   "label": "Cortar",
+   "index": 158,
+   "x": 192,
+   "y": 608,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "madeira",
+   "label": "Madeira",
+   "index": 159,
+   "x": 224,
+   "y": 608,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "mandioca",
+   "label": "Mandioca",
+   "index": 160,
+   "x": 0,
+   "y": 640,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "mao-apontar",
+   "label": "Aqui",
+   "index": 161,
+   "x": 32,
+   "y": 640,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "mao-pegar",
+   "label": "Pegar",
+   "index": 162,
+   "x": 64,
+   "y": 640,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "mao",
+   "label": "Bater",
+   "index": 163,
+   "x": 96,
+   "y": 640,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "mapa",
+   "label": "Mapa",
+   "index": 164,
+   "x": 128,
+   "y": 640,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "medalha-bronze",
+   "label": "Medalha de bronze",
+   "index": 165,
+   "x": 160,
+   "y": 640,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "medalha-ouro",
+   "label": "Medalha de ouro",
+   "index": 166,
+   "x": 192,
+   "y": 640,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "medalha-prata",
+   "label": "Medalha de prata",
+   "index": 167,
+   "x": 224,
+   "y": 640,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "mel",
+   "label": "Mel",
+   "index": 168,
+   "x": 0,
+   "y": 672,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "melancia",
+   "label": "Melancia",
+   "index": 169,
+   "x": 32,
+   "y": 672,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "mesa-com-toalha-xadrez",
+   "label": "Mesa com toalha xadrez",
+   "index": 170,
+   "x": 64,
+   "y": 672,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "milho-pipoca",
+   "label": "Milho-pipoca",
+   "index": 171,
+   "x": 96,
+   "y": 672,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "milho",
+   "label": "Milho",
+   "index": 172,
+   "x": 128,
+   "y": 672,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "minerio-de-ferro",
+   "label": "Minério de ferro",
+   "index": 173,
+   "x": 160,
+   "y": 672,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "minerio",
+   "label": "Minério",
+   "index": 174,
+   "x": 192,
+   "y": 672,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "minerio-cobre",
+   "label": "Minério de cobre",
+   "index": 175,
+   "x": 224,
+   "y": 672,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "minerio-prata",
+   "label": "Minério de prata",
+   "index": 176,
+   "x": 0,
+   "y": 704,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "minerio-ouro",
+   "label": "Minério de ouro",
+   "index": 177,
+   "x": 32,
+   "y": 704,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "mirante",
+   "label": "Mirante",
+   "index": 178,
+   "x": 64,
+   "y": 704,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "mobile-de-garrafas",
+   "label": "Móbile de garrafas",
+   "index": 179,
+   "x": 96,
+   "y": 704,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "moeda",
+   "label": "Réis",
+   "index": 180,
+   "x": 128,
+   "y": 704,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "moinho-de-vento",
+   "label": "Moinho de vento",
+   "index": 181,
+   "x": 160,
+   "y": 704,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "monjolo",
+   "label": "Monjolo",
+   "index": 182,
+   "x": 192,
+   "y": 704,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "morango",
+   "label": "Morango",
+   "index": 183,
+   "x": 224,
+   "y": 704,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "mover",
+   "label": "Mover",
+   "index": 184,
+   "x": 0,
+   "y": 736,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "mudo",
+   "label": "Som desligado",
+   "index": 185,
+   "x": 32,
+   "y": 736,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "musica",
+   "label": "Música",
+   "index": 186,
+   "x": 64,
+   "y": 736,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "neblina-dia",
+   "label": "Neblina (dia)",
+   "index": 187,
+   "x": 96,
+   "y": 736,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "neblina-noite",
+   "label": "Neblina (noite)",
+   "index": 188,
+   "x": 128,
+   "y": 736,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "nublado-dia",
+   "label": "Nublado (dia)",
+   "index": 189,
+   "x": 160,
+   "y": 736,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "nublado-noite",
+   "label": "Nublado (noite)",
+   "index": 190,
+   "x": 192,
+   "y": 736,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "olho",
+   "label": "Acordar",
+   "index": 191,
+   "x": 224,
+   "y": 736,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "oratorio",
+   "label": "Oratório",
+   "index": 192,
+   "x": 0,
+   "y": 768,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ouro",
+   "label": "Ouro",
+   "index": 193,
+   "x": 32,
+   "y": 768,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "ovo",
+   "label": "Ovo",
+   "index": 194,
+   "x": 64,
+   "y": 768,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "passaro",
+   "label": "Ambiente",
+   "index": 195,
+   "x": 96,
+   "y": 768,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "pedra",
+   "label": "Pedra",
+   "index": 196,
+   "x": 128,
+   "y": 768,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "peixe-arraia",
+   "label": "Arraia",
+   "index": 197,
+   "x": 160,
+   "y": 768,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "peixe-bagre",
+   "label": "Bagre",
+   "index": 198,
+   "x": 192,
+   "y": 768,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "peixe-cara",
+   "label": "Cará",
+   "index": 199,
+   "x": 224,
+   "y": 768,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "peixe-cascudo",
+   "label": "Cascudo",
+   "index": 200,
+   "x": 0,
+   "y": 800,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "peixe-dourado",
+   "label": "Dourado",
+   "index": 201,
+   "x": 32,
+   "y": 800,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "peixe-lambari",
+   "label": "Lambari",
+   "index": 202,
+   "x": 64,
+   "y": 800,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "peixe-mandi",
+   "label": "Mandi",
+   "index": 203,
+   "x": 96,
+   "y": 800,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "peixe-pacu",
+   "label": "Pacu",
+   "index": 204,
+   "x": 128,
+   "y": 800,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "peixe-piau",
+   "label": "Piau",
+   "index": 205,
+   "x": 160,
+   "y": 800,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "peixe-pintado",
+   "label": "Pintado",
+   "index": 206,
+   "x": 192,
+   "y": 800,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "peixe-pirarucu",
+   "label": "Pirarucu",
+   "index": 207,
+   "x": 224,
+   "y": 800,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "peixe-tilapia",
+   "label": "Tilápia",
+   "index": 208,
+   "x": 0,
+   "y": 832,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "peixe-traira",
+   "label": "Traíra",
+   "index": 209,
+   "x": 32,
+   "y": 832,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "peixe-tucunare",
+   "label": "Tucunaré",
+   "index": 210,
+   "x": 64,
+   "y": 832,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "pilha-de-lenha",
+   "label": "Pilha de lenha",
+   "index": 211,
+   "x": 96,
+   "y": 832,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "pip-cheio",
+   "label": "Opção atual (bolinha de uma linha de opções)",
+   "index": 212,
+   "x": 128,
+   "y": 832,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "pip-vazio",
+   "label": "Outra opção (bolinha vazia)",
+   "index": 213,
+   "x": 160,
+   "y": 832,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "placa-campo-flores",
+   "label": "Enfeite da placa: capim alto e flores do campo",
+   "index": 214,
+   "x": 192,
+   "y": 832,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "placa-campo",
+   "label": "Enfeite da placa: campo",
+   "index": 215,
+   "x": 224,
+   "y": 832,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "placa-com-nome",
+   "label": "Placa com nome",
+   "index": 216,
+   "x": 0,
+   "y": 864,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "placa-mata",
+   "label": "Enfeite da placa: mata",
+   "index": 217,
+   "x": 32,
+   "y": 864,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "placa-rio",
+   "label": "Enfeite da placa: beira do rio",
+   "index": 218,
+   "x": 64,
+   "y": 864,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "placa-serra-pinheiro",
+   "label": "Enfeite da placa: pinheiro alto da serra",
+   "index": 219,
+   "x": 96,
+   "y": 864,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "placa-serra",
+   "label": "Enfeite da placa: serra",
+   "index": 220,
+   "x": 128,
+   "y": 864,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "pluviometro",
+   "label": "Pluviômetro",
+   "index": 221,
+   "x": 160,
+   "y": 864,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "porta",
+   "label": "Entrar",
+   "index": 222,
+   "x": 192,
+   "y": 864,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "poucas-nuvens-noite",
+   "label": "Poucas nuvens (noite)",
+   "index": 223,
+   "x": 224,
+   "y": 864,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "prato-bolo-de-fuba",
+   "label": "Bolo de fubá",
+   "index": 224,
+   "x": 0,
+   "y": 896,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "prato-cafe-com-rapadura",
+   "label": "Café com rapadura",
+   "index": 225,
+   "x": 32,
+   "y": 896,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "prato-caldo-de-mandioca",
+   "label": "Caldo de mandioca",
+   "index": 226,
+   "x": 64,
+   "y": 896,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "prato-canjica",
+   "label": "Canjica",
+   "index": 227,
+   "x": 96,
+   "y": 896,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "prato-cuscuz",
+   "label": "Cuscuz",
+   "index": 228,
+   "x": 128,
+   "y": 896,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "prato-feijao-tropeiro",
+   "label": "Feijão tropeiro",
+   "index": 229,
+   "x": 160,
+   "y": 896,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "prato-galinhada",
+   "label": "Galinhada",
+   "index": 230,
+   "x": 192,
+   "y": 896,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "prato-mesa-farta",
+   "label": "Mesa farta",
+   "index": 231,
+   "x": 224,
+   "y": 896,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "prato-moqueca",
+   "label": "Moqueca de peixe",
+   "index": 232,
+   "x": 0,
+   "y": 928,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "prato-ovo-cozido",
+   "label": "Ovo cozido",
+   "index": 233,
+   "x": 32,
+   "y": 928,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "prato-pamonha",
+   "label": "Pamonha",
+   "index": 234,
+   "x": 64,
+   "y": 928,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "prato-pao-de-queijo",
+   "label": "Pão de queijo",
+   "index": 235,
+   "x": 96,
+   "y": 928,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "prato-peixe-frito",
+   "label": "Peixe frito",
+   "index": 236,
+   "x": 128,
+   "y": 928,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "prato-queijo-com-doce-de-laranja",
+   "label": "Queijo com doce de laranja",
+   "index": 237,
+   "x": 160,
+   "y": 928,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "prato-tutu-de-feijao",
+   "label": "Tutu de feijão",
+   "index": 238,
+   "x": 192,
+   "y": 928,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "presente",
+   "label": "Presentear",
+   "index": 239,
+   "x": 224,
+   "y": 928,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "presepio",
+   "label": "Presépio",
+   "index": 240,
+   "x": 0,
+   "y": 960,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "quartzo",
+   "label": "Quartzo",
+   "index": 241,
+   "x": 32,
+   "y": 960,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "queijo-minas",
+   "label": "Queijo minas",
+   "index": 242,
+   "x": 64,
+   "y": 960,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "rabanete",
+   "label": "Rabanete",
+   "index": 243,
+   "x": 96,
+   "y": 960,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "racha-1",
+   "label": "Trinca 1",
+   "index": 244,
+   "x": 128,
+   "y": 960,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "racha-2",
+   "label": "Trinca 2",
+   "index": 245,
+   "x": 160,
+   "y": 960,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "radio-de-pilha",
+   "label": "Rádio de pilha",
+   "index": 246,
+   "x": 192,
+   "y": 960,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "rapadura",
+   "label": "Rapadura",
+   "index": 247,
+   "x": 224,
+   "y": 960,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "rede",
+   "label": "Rede",
+   "index": 248,
+   "x": 0,
+   "y": 992,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "regador",
+   "label": "Regar",
+   "index": 249,
+   "x": 32,
+   "y": 992,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "roda-d-agua",
+   "label": "Roda d'água",
+   "index": 250,
+   "x": 64,
+   "y": 992,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "saco",
+   "label": "Adubar",
+   "index": 251,
+   "x": 96,
+   "y": 992,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "sede",
+   "label": "Sede",
+   "index": 252,
+   "x": 128,
+   "y": 992,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "semente-abobora",
+   "label": "Semente de abóbora",
+   "index": 253,
+   "x": 160,
+   "y": 992,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "semente-alface",
+   "label": "Semente de alface",
+   "index": 254,
+   "x": 192,
+   "y": 992,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "semente-algodao",
+   "label": "Semente de algodão",
+   "index": 255,
+   "x": 224,
+   "y": 992,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "semente-amendoim",
+   "label": "Semente de amendoim",
+   "index": 256,
+   "x": 0,
+   "y": 1024,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "semente-arvore",
+   "label": "Semente de árvore",
+   "index": 257,
+   "x": 32,
+   "y": 1024,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "semente-batata-doce",
+   "label": "Rama de batata-doce",
+   "index": 258,
+   "x": 64,
+   "y": 1024,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "semente-batata",
+   "label": "Batata-semente",
+   "index": 259,
+   "x": 96,
+   "y": 1024,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "semente-cafe",
+   "label": "Muda de café",
+   "index": 260,
+   "x": 128,
+   "y": 1024,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "semente-cana",
+   "label": "Tolete de cana",
+   "index": 261,
+   "x": 160,
+   "y": 1024,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "semente-cebola",
+   "label": "Semente de cebola",
+   "index": 262,
+   "x": 192,
+   "y": 1024,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "semente-cenoura",
+   "label": "Semente de cenoura",
+   "index": 263,
+   "x": 224,
+   "y": 1024,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "semente-couve",
+   "label": "Semente de couve",
+   "index": 264,
+   "x": 0,
+   "y": 1056,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "semente-feijao",
+   "label": "Semente de feijão",
+   "index": 265,
+   "x": 32,
+   "y": 1056,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "semente-girassol",
+   "label": "Semente de girassol",
+   "index": 266,
+   "x": 64,
+   "y": 1056,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "semente-mandioca",
+   "label": "Maniva de mandioca",
+   "index": 267,
+   "x": 96,
+   "y": 1056,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "semente-melancia",
+   "label": "Semente de melancia",
+   "index": 268,
+   "x": 128,
+   "y": 1056,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "semente-milho-pipoca",
+   "label": "Semente de milho-pipoca",
+   "index": 269,
+   "x": 160,
+   "y": 1056,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "semente-milho",
+   "label": "Semente de milho",
+   "index": 270,
+   "x": 192,
+   "y": 1056,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "semente-morango",
+   "label": "Muda de morango",
+   "index": 271,
+   "x": 224,
+   "y": 1056,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "semente-rabanete",
+   "label": "Semente de rabanete",
+   "index": 272,
+   "x": 0,
+   "y": 1088,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "semente-tomate",
+   "label": "Semente de tomate",
+   "index": 273,
+   "x": 32,
+   "y": 1088,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "semente",
+   "label": "Sementes",
+   "index": 274,
+   "x": 64,
+   "y": 1088,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "seta-direita",
+   "label": "Próximo",
+   "index": 275,
+   "x": 96,
+   "y": 1088,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "seta-esquerda",
+   "label": "Anterior",
+   "index": 276,
+   "x": 128,
+   "y": 1088,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "sino-de-vento",
+   "label": "Sino de vento",
+   "index": 277,
+   "x": 160,
+   "y": 1088,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "sino",
+   "label": "Efeitos",
+   "index": 278,
+   "x": 192,
+   "y": 1088,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "sol-nuvem",
+   "label": "Tempo",
+   "index": 279,
+   "x": 224,
+   "y": 1088,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "sol",
+   "label": "Dia",
+   "index": 280,
+   "x": 0,
+   "y": 1120,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "som",
+   "label": "Som ligado",
+   "index": 281,
+   "x": 32,
+   "y": 1120,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "tabua",
+   "label": "Tábua",
+   "index": 282,
+   "x": 64,
+   "y": 1120,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "tapete-de-fuxico",
+   "label": "Tapete de fuxico",
+   "index": 283,
+   "x": 96,
+   "y": 1120,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "telha",
+   "label": "Telha",
+   "index": 284,
+   "x": 128,
+   "y": 1120,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "tempestade-dia",
+   "label": "Tempestade (dia)",
+   "index": 285,
+   "x": 160,
+   "y": 1120,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "tempestade-noite",
+   "label": "Tempestade (noite)",
+   "index": 286,
+   "x": 192,
+   "y": 1120,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "termometro",
+   "label": "Termômetro",
+   "index": 287,
+   "x": 224,
+   "y": 1120,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "tijolo",
+   "label": "Tijolo",
+   "index": 288,
+   "x": 0,
+   "y": 1152,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "tomate",
+   "label": "Tomate",
+   "index": 289,
+   "x": 32,
+   "y": 1152,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "tora",
+   "label": "Tora",
+   "index": 290,
+   "x": 64,
+   "y": 1152,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "varal-de-roupas",
+   "label": "Varal de roupas",
+   "index": 291,
+   "x": 96,
+   "y": 1152,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "vaso-de-flor",
+   "label": "Vaso de flor",
+   "index": 292,
+   "x": 128,
+   "y": 1152,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "vidro",
+   "label": "Vidro",
+   "index": 293,
+   "x": 160,
+   "y": 1152,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "viola-caipira",
+   "label": "Viola caipira",
+   "index": 294,
+   "x": 192,
+   "y": 1152,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "viveiro",
+   "label": "Viveiro",
+   "index": 295,
+   "x": 224,
+   "y": 1152,
+   "size": 32,
+   "fits": true
+  }
+ ]
+}
