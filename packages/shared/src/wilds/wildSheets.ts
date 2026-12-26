@@ -226,6 +226,11 @@ export const WILD_SHEETS: ReadonlyMap<string, WildSheet> = new Map<string, WildS
  */
 const STORM_FELLED_TREES: ReadonlySet<string> = new Set(BIG_TREE_FRAMES.filter((frame) => frame !== 'pinheiro'))
 
+/** Whether a frame is a big tree standing. */
+export function isBigTreeFrame(frame: string): boolean {
+  return (BIG_TREE_FRAMES as readonly string[]).includes(frame)
+}
+
 /** Whether a storm can blow down a tree standing as this frame. */
 export function isStormFelledTree(frame: string): boolean {
   return STORM_FELLED_TREES.has(frame)

@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import { FARMER_BODY_HEIGHT_PX, OCCLUSION_CUTOUT } from '../constants/render'
 import { shapeTexture } from './glowTexture'
+import { picturePoint } from './pieceOpacity'
 
 /**
  * Beauty pass step 3b (Lucas, 2026-12-10): a soft window cut through a tall piece in front of the farmer,
@@ -60,11 +61,9 @@ export class OcclusionCutout {
     image.filters!.internal.addMask(hole, true, this.still)
   }
 
-  /** The window in the piece's own picture (px from its top left), whole pixels so the dither holds. */
+  /** The window in the piece's own picture (px from its top left), whole pixels so the dither holds; upright in a falling tree's. */
   private place(image: Phaser.GameObjects.Image, hole: Phaser.GameObjects.Image): void {
-    const fromLeft = this.footX - (image.x - image.displayOriginX)
-    const localX = image.flipX ? image.width - fromLeft : fromLeft
-    const localY = this.footY - FARMER_BODY_HEIGHT_PX / 2 - (image.y - image.displayOriginY)
-    hole.setPosition(Math.round(localX), Math.round(localY))
+    const { x, y } = picturePoint(image, this.footX, this.footY - FARMER_BODY_HEIGHT_PX / 2)
+    hole.setPosition(Math.round(image.flipX ? image.width - x : x), Math.round(y)).setRotation(-image.rotation)
   }
 }

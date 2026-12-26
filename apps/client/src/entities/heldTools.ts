@@ -6,13 +6,19 @@ import { HELD_TOOL_TIER_VARIANT, HELD_TOOL_WEAR } from '../constants/character'
  * so idle and walking look the same; a tier past the last known keeps the last metal.
  */
 export function withHeldTools(look: CharacterLook, tiers: Readonly<Partial<Record<ToolId, number>>>): CharacterLook {
-  const held: WearChoice[] = []
-  for (const [tool, item] of Object.entries(HELD_TOOL_WEAR) as [ToolId, string][]) {
-    const tier = Math.min(tiers[tool] ?? 0, HELD_TOOL_TIER_VARIANT.length - 1)
-    const variant = HELD_TOOL_TIER_VARIANT[tier]
-    held.push(variant ? { item, variant } : { item })
-  }
+  const held = (Object.keys(HELD_TOOL_WEAR) as ToolId[]).map((tool) => heldTool(tool, tiers[tool] ?? 0))
   return { ...look, wearing: [...look.wearing, ...held] }
+}
+
+/** The look with one held tool only: every tool is one more sheet to load, and others are seen working with few. */
+export function withHeldTool(look: CharacterLook, tool: ToolId, tier: number): CharacterLook {
+  return { ...look, wearing: [...look.wearing, heldTool(tool, tier)] }
+}
+
+function heldTool(tool: ToolId, tier: number): WearChoice {
+  const variant = HELD_TOOL_TIER_VARIANT[Math.min(tier, HELD_TOOL_TIER_VARIANT.length - 1)]
+  const item = HELD_TOOL_WEAR[tool]!
+  return variant ? { item, variant } : { item }
 }
 
 /** A key that changes only when a held tool's metal does: the farmer is re-dressed only then. */

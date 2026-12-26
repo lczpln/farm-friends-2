@@ -81,6 +81,8 @@ import {
   type TickCommand,
   type AppliedCommand,
   type CorrectMessage,
+  type CutNotice,
+  type CutResult,
   VISITOR_EVENT,
   type VisitorEvent,
   type VisitorNotice,
@@ -683,7 +685,19 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     if (outcome.refusal) this.refuse(client, message.seq, outcome.refusal)
     else if (outcome.worked) for (const cell of outcome.worked) this.refreshPlot(cell.u, cell.v, estufa)
     else if (isCellCommand(command)) this.refreshPlot(command.u, command.v, estufa)
-    else if (command.type === FARM_COMMAND.cut) this.refreshWild(command.pieceId)
+    else if (command.type === FARM_COMMAND.cut) {
+      this.showCut(client, outcome.cut!)
+      this.refreshWild(command.pieceId)
+    }
+  }
+
+  /** The visitors in the yard see the owner's blow, before the room's state shows what it left. */
+  private showCut({ sessionId }: SeatClient, { pieceId, stage, felled, standing }: CutResult): void {
+    const notice: CutNotice = { sessionId, cut: { pieceId, stage, felled, standing } }
+    for (const peer of this.clients) {
+      const isWatching = peer.sessionId !== sessionId && this.state.farmers.get(peer.sessionId)?.area === MAP_ID.farm
+      if (isWatching) peer.send(FARM_MSG.cut, notice)
+    }
   }
 
   // --- The garden fence (#139, #314) --------------------------------------------------------------------------------

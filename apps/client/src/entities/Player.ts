@@ -19,6 +19,7 @@ import { PathWalker } from '../movement/PathWalker'
 import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
 import type { GroundRise } from '../world/bridgeDeck'
 import { depthOfFoot } from '../world/depth'
+import { axeEdgeOf } from './axeEdge'
 import { FigureShadow } from './FigureShadow'
 import { heldToolsKey, withHeldTools } from './heldTools'
 import { Paperdoll, type DollPoint } from './Paperdoll'
@@ -228,6 +229,11 @@ export class Player implements NameNeighbour {
   /** A point of the frame on show (a held tool's anchor, like the can's spout), in world px. */
   pointOf(name: string): DollPoint | undefined {
     return this.doll.pointOf(name)
+  }
+
+  /** Where the edge of the axe is on the frame it bites, facing the way he faces now (world px). */
+  get axeEdge(): DollPoint | undefined {
+    return axeEdgeOf(this.doll, this.facing)
   }
 
   /** The work is done: back to idle. */

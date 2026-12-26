@@ -236,7 +236,19 @@ export class Paperdoll {
    * there (the can's stream from its spout). Undefined when the frame has no such point.
    */
   pointOf(name: string): DollPoint | undefined {
-    const frame = this.sprite.frame.name
+    return this.pointIn(this.sprite.frame.name, name)
+  }
+
+  /**
+   * Where a point of frame `index` (from 0) of a cycle is as the doll stands now, in world px, whatever frame is on
+   * show: a blow's effect goes off by the clock, maybe just before the drawn cycle turns to its frame.
+   */
+  pointOfCycle(cycle: CharacterCycle, facing: Facing, index: number, name: string): DollPoint | undefined {
+    const frame = this.sprite.anims.get(cycleTag(cycle, facing))?.frames[index]
+    return frame && this.pointIn(String(frame.textureFrame), name)
+  }
+
+  private pointIn(frame: string, name: string): DollPoint | undefined {
     const point = this.held?.points.get(frame)?.get(name)
     if (!point || !this.held) return undefined
     const [footX, footY] = this.held.info.pivot

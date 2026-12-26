@@ -1,5 +1,5 @@
 import { estufaOf } from './plotSpace'
-import { tileToWorld, vec2 } from '@ff2/shared'
+import { tileToWorld, vec2, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { EFFECT, EFFECT_POOL, type EffectArt, type WorkArc } from '../constants/effects'
 import { addStripAnimation } from '../entities/asepriteSheet'
@@ -35,11 +35,8 @@ export class WorkEffects {
 
   /** Plays the effect on a ground point (tiles), such as the farmer's foot. A no-op if its art is not exported. */
   playAtPoint(effect: EffectArt, u: number, v: number, scale = 1, plot = false): void {
-    const pool = this.poolOf(effect)
-    if (!pool) return
-    const index = this.next.get(effect.key) ?? 0
-    this.next.set(effect.key, (index + 1) % pool.length)
-    const sprite = pool[index]!
+    const sprite = this.take(effect)
+    if (!sprite) return
     tileToWorld(u, v, this.foot)
     const room = plot ? estufaOf(this.scene) : undefined
     const factor = room?.scale ?? 1
@@ -49,6 +46,28 @@ export class WorkEffects {
       .setDepth(room ? room.depth + 11 + this.foot.y : depthOfFoot(this.foot.y) + ABOVE_FOOT)
       .setVisible(true)
       .play({ key: effect.key, repeat: 0 })
+  }
+
+  /**
+   * Plays the effect in the air, its ground point at `at` (world px), drawn at `depth` and from a later frame of its
+   * strip when it must be open at once.
+   */
+  burst(effect: EffectArt, at: Vec2, look: { depth: number; scale: number; fromFrame: number }): void {
+    this.take(effect)
+      ?.setPosition(Math.round(at.x), Math.round(at.y))
+      .setScale(look.scale)
+      .setDepth(look.depth)
+      .setVisible(true)
+      .play({ key: effect.key, repeat: 0, startFrame: look.fromFrame })
+  }
+
+  /** The next sprite of the effect's pool; undefined if its art is not exported. */
+  private take(effect: EffectArt): Phaser.GameObjects.Sprite | undefined {
+    const pool = this.poolOf(effect)
+    if (!pool) return undefined
+    const index = this.next.get(effect.key) ?? 0
+    this.next.set(effect.key, (index + 1) % pool.length)
+    return pool[index]
   }
 
   /**

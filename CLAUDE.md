@@ -151,6 +151,13 @@ it was drawn by the same artist as that house.
 - What a blow leaves (Lucas 2026-12-25): the piece's image already shows what stands now, and `farm/WildEffects` plays what stood
   there as a copy. A copy takes the image's tint (a farm's biome tints its own plants, `farmBiome.ts`) or it changes colour at
   the blow, and a falling tree's shadow goes down with it (`world/TippingShadow`, from `GroundShadows.tipping`).
+- One axe blow (Lucas 2026-12-25): `farm/TreeChop` is what every chop looks and sounds like, on the farm, for its visitors and on
+  the Morro; never play a chop anywhere else. Chips burst at the blade (`entities/axeEdge`, the sheet's point `machado.fio`), the
+  last blow is the strongest, a big tree lands with a thud and dust and leaves its logs along the trunk (`farm/logHops`), a too
+  weak axe bounces back. One's own blow shows at its hit frame, before the server's yes; only the numbers and the logs wait for it.
+  Everyone near sees who chops swing (`farm/OthersChops`, `RemoteFigure.swing`, the axe of `FarmerState.axe`; on a farm the room tells
+  its visitors each blow, `FARM_MSG.cut`), heard by the distance (`farm/chopEarshot`), and only one's own blow shakes the camera.
+  The falling copy keeps the window over the farmer (`OcclusionFade.falling`).
 - Seed crate (#135, Lucas 2026-12-12): Tia Lurdinha's `caixote_sementes` by the farm gate is the farm's only seed shop, any
   hour (`FARM_COMMAND.buySeed`, only standing by it). Basic seeds (unlock <= Nível 5) unlimited; seeds of the day
   (`farming/seedCrate.ts`, `PlayerDoc.seedCrate`, v8): all unlocked above 5 while at most 3, else 3 drawn with the

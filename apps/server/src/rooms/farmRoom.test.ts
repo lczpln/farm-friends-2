@@ -175,6 +175,7 @@ import {
   THEFT_EVENT,
   THEFT_REFUSAL,
   type TheftNotice,
+  type CutNotice,
   TRAIL_ROOM_JOIN_PATH,
   TRAIL_GATE_KIND,
   TRAIL_MAP,
@@ -2015,9 +2016,10 @@ describe('farm room', () => {
   )
 
   it(
-    'leaves a tree felled on the farm off the forest sign: it ranks the Morro alone (#321)',
+    'shows a visitor each blow on a tree, and leaves it off the forest sign: it ranks the Morro alone (#321)',
     async () => {
       const owner = await newFarmer('Lenhador', 'Sítio do Lenhador')
+      const visitor = await newFarmer('Plateia', 'Sítio da Plateia')
       const doc = store.getPlayer(owner.id)!
       const farm = worlds.of(doc.farm.biome)
       const tree = [...farm.wilds.all()].find((spot) => isTreeFrame(spot.frame))!
@@ -2027,12 +2029,20 @@ describe('farm room', () => {
       const room = await joinRoom(owner.cookie)
       const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
       await applied.next() // the joining tick
-      const hits = wildSheetOf(tree.frame)!.hits
+      const watcher = await joinRoom(visitor.cookie, 'Sítio do Lenhador')
+      await until(() => stateOf(watcher).farmers?.get(room.sessionId)?.axe === doc.tools.tiers.machado)
+      const seen = inbox<CutNotice>(watcher, FARM_MSG.cut)
+      const { hits, after } = wildSheetOf(tree.frame)!
       for (let seq = 1; seq <= hits; seq++) {
         room.send(FARM_MSG.command, { seq, command: { type: 'cut', pieceId: tree.id } })
         expect((await applied.next()).seq).toBe(seq)
+        const felled = seq === hits
+        const standing = felled ? after.stage : tree.frame
+        const cut = { pieceId: tree.id, stage: tree.frame, felled, standing }
+        expect(await seen.next()).toEqual({ sessionId: room.sessionId, cut })
       }
       expect(forestRankingOf(store).players[owner.id]).toBeUndefined()
+      await watcher.leave()
       await room.leave()
     },
     TIMEOUT_MS,
