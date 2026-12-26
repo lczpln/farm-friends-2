@@ -5,6 +5,7 @@ import { CAMERA_RECENTRE_MS } from '../constants/camera'
 import { DEPTH } from '../constants/depth'
 import type { Player } from '../entities/Player'
 import type { KeyboardDirection } from '../input/KeyboardDirection'
+import { tapsOnly } from '../input/tapsOnly'
 import { keepScreensFixed } from '../view/keepScreensFixed'
 import { clampZoom, pivotShift } from '../view/worldZoom'
 import { PixelCamera } from '../view/PixelCamera'
@@ -32,6 +33,7 @@ export class WorldWalker {
     private readonly onManualMove: () => void = () => {},
   ) {
     keepScreensFixed(scene)
+    tapsOnly(scene)
     scene.cameras.main.setZoom(preferences.get(scene.game) ?? 1)
     this.view = new PixelCamera(scene.cameras.main)
     this.walkTarget = scene.add.image(0, 0, WALK_TARGET_KEY).setDepth(DEPTH.groundMarkers).setVisible(false)

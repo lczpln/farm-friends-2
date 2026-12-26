@@ -17,6 +17,7 @@ import {
   PAPER_LABEL,
   UI_DEPTH,
 } from '../../constants/ui'
+import { hearDrags } from '../../input/tapsOnly'
 import { fontMetrics } from '../atelierFont'
 import { iconFrame } from '../icons'
 import { countUp, prefersReducedMotion } from '../kit/feel'
@@ -143,6 +144,8 @@ export class BagSheet {
     })
     this.frame = this.sheet.frame
     this.paper = this.sheet.paper
+    // A swipe turns the page: ShopInput tells it from a tap.
+    hearDrags(this.paper)
     this.paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
       const grid = this.gridOrigin()
       this.content?.onPointerDown?.(pointer.x - grid.x, pointer.y - grid.y)

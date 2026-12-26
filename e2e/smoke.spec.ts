@@ -18,6 +18,8 @@ import {
 const CENTRED_SHARE = 0.05
 /** A drag across the whole canvas starts and ends this far inside its edges (CSS px). */
 const PIN_DRAG_INSET_PX = 4
+/** How far from the pin a drag that ends on it starts (CSS px). */
+const PIN_DROP_DRAG_PX = 120
 /** Half the side of the picture taken of the pin's middle, and the colours its head must show beyond plain paper. */
 const PIN_PORTRAIT_CLIP_PX = 8
 const PIN_PORTRAIT_MIN_COLOURS = 8
@@ -240,7 +242,17 @@ test("a one-finger drag pans the camera; the farmer's pin and a walk order each 
       return colours.size
     })
     .toBeGreaterThan(PIN_PORTRAIT_MIN_COLOURS)
-  await page.mouse.click(pin!.x, pin!.y)
+  // A drag towards the pin leaves it where it is; let go on it, the map only pans: the farmer stays off the screen (Lucas, 2026-12-25).
+  const scrolled = await page.evaluate(() => window.__ff2!.cameraScroll())
+  await page.mouse.move(pin!.x - PIN_DROP_DRAG_PX, pin!.y)
+  await page.mouse.down()
+  await page.mouse.move(pin!.x, pin!.y, { steps: 10 })
+  await page.mouse.up()
+  await cameraSettled(page)
+  const dropped = await page.evaluate(() => window.__ff2!.cameraScroll())
+  expect(dropped.x).toBeLessThan(scrolled.x - 10)
+  const pinNow = (await readPin())!
+  await page.mouse.click(pinNow.x, pinNow.y)
   const here = await position(page)
   await expect.poll(() => offCentre(here.u, here.v)).toBeLessThan(CENTRED_SHARE)
   await expect.poll(readPin).toBeNull()

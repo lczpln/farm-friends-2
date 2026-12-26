@@ -352,7 +352,9 @@ it was drawn by the same artist as that house.
 - Interaction (Lucas, 2026-12-05): a tap never walks by itself; it opens paper bubbles where it landed (while he works
   it may speak to his queue instead: Chores below), "walk"
   first (empty ground: "walk" only; a thing with actions: walk + its actions, as an arc). Dragging pans the camera:
-  two fingers always, one finger unless the drag starts on a bubble or a tool is in hand (then it paints). The camera
+  two fingers always, one finger unless the drag starts on a bubble or a tool is in hand (then it paints). On a map an
+  object hears `pointerup` only for a tap that began on it, never for a drag let go over it (`input/tapsOnly`, Lucas
+  2026-12-25); one that reads its own drags calls `hearDrags`. The camera
   follows the player again on a walk order. While a pan leaves the farmer off the screen, a paper pin with their head
   rides the edge pointing at them (`ui/FarmerPin`, farm and village, clear of the HUD and the Bolsa); a tap on it glides
   the view back (Lucas, 2026-12-10). Pins never cover each other (Lucas 2026-12-25, `ui/pinBeside`, `PINS_BESIDE`): the
