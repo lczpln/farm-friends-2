@@ -20,6 +20,7 @@ import type { Vec2 } from '../iso/vector'
 import type { InteriorId, MapId } from '../maps/mapIds'
 import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
+import type { TheftScene } from '../village/theftLetters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
 export const PLAYER_DOC_VERSION = 39
@@ -591,7 +592,11 @@ export interface StealLedger {
 }
 
 /** Danilo reports attempts (#192) separately from the crops actually stolen (#191). */
-export type TheftNote = { name: string; qty: number } & ({ attempt: true } | { attempt?: false; itemId: string })
+export type TheftNote = { name: string; qty: number } & (
+  | { attempt: true }
+  /** `scenes`: how it was on the farm as they took it, for what Danilo writes; absent when there is nothing to tell. */
+  | { attempt?: false; itemId: string; scenes?: TheftScene[] }
+)
 
 export interface DailyCount {
   day: number

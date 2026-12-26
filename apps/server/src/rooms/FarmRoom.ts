@@ -1077,7 +1077,15 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     if (refusal) return refusal
     const estufa = this.state.farmers.get(sessionId)?.area === INTERIOR_MAP.estufa
     const outcome = this.apply(
-      { type: FARM_COMMAND.robbed, u, v, ...target, thief: name, away: !this.ownerClient() },
+      {
+        type: FARM_COMMAND.robbed,
+        u,
+        v,
+        ...target,
+        thief: name,
+        away: !this.ownerClient(),
+        sky: this.sky.theftScenes(),
+      },
       undefined,
       undefined,
       estufa,

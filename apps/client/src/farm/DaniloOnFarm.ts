@@ -2,6 +2,7 @@ import {
   DANILO_LINES,
   DANILO_LOOK,
   DANILO_NAME,
+  drawTheftLetter,
   FARM_MSG,
   type DaniloSaidMessage,
   type ForgeOrder,
@@ -210,14 +211,14 @@ export class DaniloOnFarm implements NameNeighbour {
     })
   }
 
-  /** Who took what while the owner was away (#191): after the payout's note, on the same paper. */
+  /** Who took what while the owner was away (#191), in one of his letters: after the payout's note. */
   private openTheftsNote(): void {
     const lines = theftLosses(this.parts.theftLines())
     if (lines.length === 0) {
       this.openForgeNote()
       return
     }
-    this.note.show({ lines }, () => this.parts.readThefts())
+    this.note.show({ words: drawTheftLetter(lines, Math.random), lines }, () => this.parts.readThefts())
   }
 
   /** "Encomenda da Dona Cida:" and the tools he brought (#171): after the thefts, on the same paper. */

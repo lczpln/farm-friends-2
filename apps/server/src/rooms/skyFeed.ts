@@ -1,11 +1,13 @@
 import {
   FARM_MSG,
   RAIN_WETS_FROM_MM,
+  skyScenes,
   TRAIL_MSG,
   trailSkyPoint,
   type Biome,
   type SkyMessage,
   type SkyReading,
+  type TheftScene,
   type WeatherForecast,
   type TrailSkiesMessage,
   type WorldPoint,
@@ -65,6 +67,11 @@ export class SkyFeed extends HourlySkyFeed<SkyMessage> {
   /** Whether it rains at the room's point now (#305: the fish bite sooner); never without a sky. */
   isRaining(): boolean {
     return (this.sky?.skyAt(this.point).rainMm ?? 0) >= RAIN_WETS_FROM_MM
+  }
+
+  /** What the sky adds to a theft now, for Danilo's letter; nothing without a sky. */
+  theftScenes(): TheftScene[] {
+    return this.sky ? skyScenes(this.sky.skyAt(this.point)) : []
   }
 }
 

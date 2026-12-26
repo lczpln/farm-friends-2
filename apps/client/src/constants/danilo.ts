@@ -25,6 +25,13 @@ export const DANILO_NOTE_LOOK = {
   maxLines: 3,
   lineGap: atDensity(2),
   linesDrop: atDensity(4),
+  /** His words round the thefts: how wide a line runs, the title's room over them, his scrawl's under them, the space between. */
+  textWidth: atDensity(132),
+  titleHeight: atDensity(23),
+  scrawlHeight: atDensity(16),
+  letterGap: atDensity(5),
+  /** A long letter shrinks before it comes nearer than this to the screen's edge. */
+  screenMargin: atDensity(8),
   /** The crop's icon on a theft line (art px of the screen) and the faded ink of "levou". */
   theftIcon: atDensity(16),
   fadedInk: 0x7a5a44,

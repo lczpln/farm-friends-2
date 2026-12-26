@@ -219,10 +219,10 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
     case FARM_COMMAND.robbed: {
       const result =
         command.animal !== undefined
-          ? robMilk(ctx, command.animal, command.thief, command.away)
+          ? robMilk(ctx, command.animal, command.thief, command.away, command.sky)
           : command.hen === undefined
-            ? robPlot(ctx, command.u, command.v, command.thief, command.away)
-            : robNest(ctx, command.hen, command.thief, command.away)
+            ? robPlot(ctx, command.u, command.v, command.thief, command.away, command.sky)
+            : robNest(ctx, command.hen, command.thief, command.away, command.sky)
       return typeof result === 'string' ? { refusal: result } : { refusal: null, stolen: result }
     }
     case FARM_COMMAND.alimentar:
