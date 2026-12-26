@@ -95,9 +95,9 @@ export function buySeedAtStall(
   atPost = true,
 ): FarmRefusal | null {
   if (!atPost || !isStallOpenAt(now)) return FARM_REFUSAL.stallClosed
-  if (seedId !== COOP_ITEM_ID.racao) return buySeed(doc, seedId, qty, seedPriceFor(doc, seedId, now))
+  if (seedId !== COOP_ITEM_ID.racao) return buySeed(doc, seedId, qty, seedPriceFor(doc, seedId, now, qty))
   if (!Number.isSafeInteger(qty) || qty < 1) return FARM_REFUSAL.noFeed
-  const price = shopPriceFor(doc, RACAO_PRICE, now) * qty
+  const price = shopPriceFor(doc, RACAO_PRICE, now, qty)
   if (doc.wallet.reis < price) return FARM_REFUSAL.notEnoughMoney
   if (!fitsInBag(doc, [{ itemId: seedId, qty }])) return FARM_REFUSAL.bagFull
   doc.wallet.reis -= price

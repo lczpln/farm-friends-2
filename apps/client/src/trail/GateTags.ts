@@ -19,7 +19,7 @@ import { DEPTH } from '../constants/depth'
 import { GATE_TAG } from '../constants/trail'
 import { FARMER_PIN } from '../constants/ui'
 import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
-import { insetInView } from './gateSight'
+import { insetInView, nearestFirst } from './gateSight'
 import { GateTag, type TagBox } from './GateTag'
 import type { GateBadge } from './TrailGateWatch'
 
@@ -43,6 +43,7 @@ const MAILBOX_NEAR_TILES = 4
  * The living name tags over every neighbour's gate on the trail (#337): each springs up as the farmer walks up to its
  * gate or the camera is dragged to it (Lucas 2026-12-23), and folds as they move on, so a long trail never reads as a wall
  * of labels; the one nearest the middle of the view stands a little higher.
+ * That one takes its place first: a neighbour's never pushes it out of the screen.
  * A tag points down at its gate's mailbox (critic r1), stays whole on screen and stacks clear of its neighbours.
  */
 export class GateTags implements NameNeighbour {
@@ -120,7 +121,7 @@ export class GateTags implements NameNeighbour {
       const r = FARMER_PIN.hitRadius / camera.zoom
       this.boxes.push({ left: at.x - r, right: at.x + r, top: at.y - r, bottom: at.y + r })
     }
-    for (const placed of this.tags) {
+    for (const placed of nearestFirst(this.tags, nearest)) {
       const isNearest = placed === nearest
       const allowed = !bubblesOpen && (isNearest || !onlyNearest)
       const wasShown = placed.tag.isShown

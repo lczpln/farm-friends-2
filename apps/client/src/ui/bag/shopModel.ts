@@ -2,7 +2,8 @@ import type { CropSheet } from '@ff2/shared'
 import { COIN_ICON } from '../../constants/ui'
 import { formatReis } from '../formatReis'
 import type { BagAction, BagEntry, BagLine, BagRecipe, BagView, PriceChoice } from '../BagPanel'
-import type { Deal } from './footerDeal'
+import { dealTotal, isTagged, type Deal } from './footerDeal'
+import { ROOMY, type ReceiptFit } from './receiptFit'
 
 /** Only a level gate can conceal an offer. Ordinary locks, repairs and missing resources stay visible. */
 export function levelLock(locked: boolean, hint: string) {
@@ -57,7 +58,7 @@ export function shopDetails(
   entry: BagEntry,
   qty: number,
   deal: Deal,
-  onlyOne = false,
+  fit: ReceiptFit = ROOMY,
 ): readonly BagLine[] {
   if (entry.mystery) return [[entry.mystery]]
   if (view.detailsOf) {
@@ -69,12 +70,20 @@ export function shopDetails(
   const coin = { icon: COIN_ICON }
   switch (deal.kind) {
     case 'price':
-      // The reputation tag hangs where the quantity row's coin would be; the total keeps its own.
-      if (deal.perk) rows.push([{ struck: formatReis(deal.perk.base) }])
-      // Where only one can be bought, it would just repeat the total beside the tag.
-      if (!deal.perk || !onlyOne || deal.qty > 1)
-        rows.push([deal.qty + ' × ' + formatReis(deal.unit), ...(deal.perk ? [] : [coin])])
-      rows.push(['Total ' + formatReis(deal.qty * deal.unit), coin])
+      if (deal.perk?.base !== undefined) rows.push([{ struck: formatReis(deal.perk.base) }])
+      // The reputation tag hangs where this row's coin would be; a player with a discount never has it, so that no row
+      // moves as the tag shows up under the finger pressing plus.
+      if (fit.spaced) rows.push([deal.qty + ' × ' + formatReis(deal.unit), ...(isTagged(deal) ? [] : [coin])])
+      else rows.push([String(deal.qty), '×', formatReis(deal.unit)])
+      // A discount strikes the full total, with what is paid beside it (Lucas).
+      if (deal.perk && deal.total !== undefined)
+        rows.push([
+          ...(fit.worded ? ['Total'] : []),
+          { struck: formatReis(deal.qty * deal.unit) },
+          formatReis(deal.total),
+          coin,
+        ])
+      else rows.push([(fit.worded ? 'Total ' : '') + formatReis(dealTotal(deal)), coin])
       break
     case 'locked':
       rows.push([formatReis(deal.amount), coin])
@@ -99,11 +108,11 @@ export function receiptOf(
   entry: BagEntry | undefined,
   qty: number,
   deal: Deal | undefined,
-  onlyOne = false,
+  fitOf: (quoted: boolean) => ReceiptFit = () => ROOMY,
 ): { crop?: CropSheet; recipe?: BagRecipe; quoted: boolean; lines: readonly BagLine[] } {
   if (entry && !entry.mystery && view.recipeOf) return { recipe: view.recipeOf(entry), quoted: false, lines: [] }
   const crop = entry && !entry.mystery ? view.cropOfSeed?.(entry.itemId) : undefined
   const quoted = !!crop && deal?.kind === 'price'
-  const lines = entry && deal && (!crop || quoted) ? shopDetails(view, entry, qty, deal, onlyOne) : []
+  const lines = entry && deal && (!crop || quoted) ? shopDetails(view, entry, qty, deal, fitOf(quoted)) : []
   return { crop, quoted, lines }
 }

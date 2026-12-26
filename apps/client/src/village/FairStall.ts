@@ -31,6 +31,7 @@ import { shopFeedback } from '../farm/shopFeedback'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { BagPoint, BagView } from '../ui/BagPanel'
+import { dealTotal } from '../ui/bag/footerDeal'
 import { buyDeal } from '../ui/bag/perkPrice'
 import { levelLock } from '../ui/bag/shopModel'
 import { iconFrame } from '../ui/icons'
@@ -91,13 +92,13 @@ export class FairStall {
         ]
       },
       descriptionOf: () => DECORATION_TEXT.fair.toUpperCase(),
-      dealOf: () => buyDeal(store.doc, offer().reis, store.now()),
+      dealOf: (_, qty) => buyDeal(store.doc, offer().reis, store.now(), qty),
       actionOf: (entry) => {
         const piece = decorationById(entry.itemId as DecorationId)
         return buyAction(
           store.doc,
           piece.id,
-          shopPriceFor(store.doc, piece.reis, store.now()),
+          (qty) => shopPriceFor(store.doc, piece.reis, store.now(), qty),
           piece.nivel,
           (qty, centre) => {
             if (
@@ -137,7 +138,7 @@ export class FairStall {
         return [
           [{ icon: t.fruit }, 'Produz ' + t.name.toLowerCase()],
           ...(deal.perk ? [[{ struck: formatReis(t.fair) }]] : []),
-          [{ icon: COIN_ICON }, formatReis(deal.unit)],
+          [{ icon: COIN_ICON }, formatReis(dealTotal(deal))],
         ]
       },
       actionOf: (e) => {
@@ -145,7 +146,7 @@ export class FairStall {
         const buy = buyAction(
           store.doc,
           t.sapling,
-          shopPriceFor(store.doc, t.fair, store.now()),
+          (qty) => shopPriceFor(store.doc, t.fair, store.now(), qty),
           t.level,
           (_, centre) => {
             if (!this.pending && sendIfOpen(room, VILLAGE_MSG.buySapling, { id: t.sapling })) {
@@ -190,7 +191,7 @@ export class FairStall {
           this.parts,
           bag.isShowing(this.view) ? cell : undefined,
           reply.id,
-          shopPriceFor(store.doc, decorationById(reply.id).reis, store.now()) * (reply.qty ?? 1),
+          shopPriceFor(store.doc, decorationById(reply.id).reis, store.now(), reply.qty),
           true,
         )
       store.changed()
