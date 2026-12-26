@@ -260,7 +260,7 @@ export class VillageNpcFigures implements NameNeighbour {
       view,
       now,
       undefined,
-      id === 'patricia' ? CHARACTER_CYCLE.sneeze : undefined,
+      id === 'patricia' ? [CHARACTER_CYCLE.sneeze] : undefined,
     )
     if (id === 'ana') this.polish = new AnaPolish(figure.sprite, this.anaPost, now)
     // Tappable once dressed (a hit area taken from the empty texture before that would be a dot). The whole frame,

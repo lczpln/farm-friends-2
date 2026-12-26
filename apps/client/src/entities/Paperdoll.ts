@@ -1,7 +1,12 @@
 import type { Facing } from '@ff2/shared'
 import Phaser from 'phaser'
 import type { CharacterCycle, CharacterLook } from '../constants/character'
-import { BAKED_CHARACTER_PREFIX, CHARACTER_CYCLE, WALK_CYCLE_TIME_SCALE } from '../constants/character'
+import {
+  BAKED_CHARACTER_PREFIX,
+  CHARACTER_CYCLE,
+  CYCLE_DRAWING_ORDER,
+  WALK_CYCLE_TIME_SCALE,
+} from '../constants/character'
 import { bodyKey, cycleTag, layerKeys, layersInfoKey, type CharacterLayersInfo } from './characterLook'
 import { addSheetAnimations, type AsepriteSheet, type SheetPoint } from './asepriteSheet'
 import { BakeQueue } from './BakeQueue'
@@ -236,7 +241,19 @@ export class Paperdoll {
    * there (the can's stream from its spout). Undefined when the frame has no such point.
    */
   pointOf(name: string): DollPoint | undefined {
-    const frame = this.sprite.frame.name
+    return this.pointIn(this.sprite.frame.name, name)
+  }
+
+  /**
+   * Where a point of frame `index` (from 0) of a cycle is as the doll stands now, in world px, whatever frame is on
+   * show: a blow's effect goes off by the clock, maybe just before the drawn cycle turns to its frame.
+   */
+  pointOfCycle(cycle: CharacterCycle, facing: Facing, index: number, name: string): DollPoint | undefined {
+    const frame = this.sprite.anims.get(cycleTag(cycle, facing))?.frames[index]
+    return frame && this.pointIn(String(frame.textureFrame), name)
+  }
+
+  private pointIn(frame: string, name: string): DollPoint | undefined {
     const point = this.held?.points.get(frame)?.get(name)
     if (!point || !this.held) return undefined
     const [footX, footY] = this.held.info.pivot
@@ -257,7 +274,7 @@ export class Paperdoll {
       .setTexture(textureKey)
       .setOrigin(footX / frameWidth, footY / frameHeight)
       .setVisible(true)
-    addSheetAnimations(this.sprite, textureKey, sheet)
+    addSheetAnimations(this.sprite, textureKey, sheet, drawingOrderOf)
     const playing = this.playing
     this.playing = ''
     if (playing) this.playTag(playing)
@@ -282,6 +299,12 @@ export class Paperdoll {
     this.playing = tag
     if (this.sprite.anims.exists(tag)) this.sprite.play(tag)
   }
+}
+
+/** The order the game shows a tag's drawings in, when it is not the sheet's (CYCLE_DRAWING_ORDER). */
+function drawingOrderOf(tag: string): readonly number[] | undefined {
+  const [cycle] = tag.split('-')
+  return CYCLE_DRAWING_ORDER[cycle as CharacterCycle]
 }
 
 interface LookInfo {

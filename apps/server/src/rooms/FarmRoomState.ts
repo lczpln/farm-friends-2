@@ -10,6 +10,7 @@ export const FarmerState = schema(
     playerId: t.string(),
     name: t.string(),
     look: t.string(),
+    axe: t.uint8(),
     owner: t.boolean(),
     area: t.string(),
     x: t.float32(),

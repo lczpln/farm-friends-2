@@ -1,6 +1,8 @@
 import { findPath, vec2, WILD_REACH_TILES, type CollisionGrid, type Vec2, type WildSpot } from '@ff2/shared'
 import type { Player } from '../entities/Player'
 import {
+  TRUNK_STAND_SLACK_TILES,
+  WEAK_AXE_FEEL,
   WILD_STAND_DIRECTIONS,
   WILD_STAND_TILES,
   WILD_SWING,
@@ -8,6 +10,7 @@ import {
   type WildAction,
 } from '../constants/wilds'
 import { ACTION } from '../constants/interaction'
+import type { Stand } from './trunkStands'
 
 /** One wild piece the farmer was sent to clear. */
 export interface WildJob {
@@ -17,8 +20,26 @@ export interface WildJob {
   solid: boolean
 }
 
-/** What landing a blow left: keep swinging (a tree still standing), or stop (felled, refused). */
-export type BlowResult = 'again' | 'done'
+/**
+ * What landing a blow left: keep swinging (a tree still standing), stop (felled, refused), or stop short (an axe too
+ * weak bounced off: WEAK_AXE_FEEL.overMs).
+ */
+export type BlowResult = 'again' | 'done' | 'glanced'
+
+/** What a map adds to the work. */
+export interface WildWorkHooks {
+  /** The swing's whoosh moment (WILD_SWING whooshMs), before the blow lands. */
+  whoosh?: (action: WildAction) => void
+  /**
+   * Stand beside the piece rather than in front of it (a mine rock, #181 critic): in front, the farmer hides the
+   * piece being struck.
+   */
+  standBeside?: boolean
+  /** The farmer gave up: something keeps him from the piece. */
+  gaveUp?: () => void
+  /** The places the tool meets the piece from (an axe on a trunk); with none of them free he stands a step off it. */
+  standsFor?: (job: WildJob) => readonly Stand[]
+}
 
 type State = 'idle' | 'walking' | 'swinging' | 'paused'
 
@@ -34,23 +55,19 @@ export class WildWork {
   /** Walks set out on for this piece. */
   private walks = 0
   private swingMs = 0
+  /** When the swing on show is over (ms from its start). */
+  private swingEndsMs = 0
   private landed = false
   private whooshed = false
   private swingAction: WildAction = ACTION.chop
+  /** The place he goes to for the tool to meet the piece, when it is one of `standsFor`. */
+  private stand: Stand | undefined
 
   constructor(
     private readonly player: Player,
     private readonly collision: CollisionGrid,
     private readonly land: (job: WildJob) => BlowResult,
-    /** The swing's whoosh moment (WILD_SWING whooshMs), before the blow lands. */
-    private readonly whoosh: (action: WildAction) => void = () => {},
-    /**
-     * Stand beside the piece rather than in front of it (a mine rock, #181 critic): in front, the farmer hides the
-     * piece being struck.
-     */
-    private readonly standBeside = false,
-    /** The farmer gave up: something keeps him from the piece. */
-    private readonly gaveUp: () => void = () => {},
+    private readonly hooks: WildWorkHooks = {},
   ) {}
 
   get isBusy(): boolean {
@@ -76,13 +93,13 @@ export class WildWork {
 
   /** Walks to a place beside the piece, or swings when already there; false when there is none to walk to. */
   private approach(job: WildJob): boolean {
-    const stand = this.standFor(job)
-    if (!stand) return false
+    const path = this.pathToTrunk(job) ?? this.pathBeside(job)
+    if (!path) return false
     this.walks++
     this.job = job
-    if (stand.length === 0) this.beginSwing()
+    if (path.length === 0) this.beginSwing()
     else {
-      this.player.walkPath(stand)
+      this.player.walkPath(path)
       this.state = 'walking'
     }
     return true
@@ -124,13 +141,15 @@ export class WildWork {
     const swing = WILD_SWING[this.swingAction]
     if (!this.whooshed && swing.whooshMs !== undefined && this.swingMs >= swing.whooshMs) {
       this.whooshed = true
-      if (this.job) this.whoosh(this.swingAction)
+      if (this.job) this.hooks.whoosh?.(this.swingAction)
     }
     if (!this.landed && this.swingMs >= swing.impactMs) {
       this.landed = true
-      if (this.job && this.land(this.job) === 'done') this.job = undefined
+      const result = this.job && this.land(this.job)
+      if (result === 'glanced') this.swingEndsMs = this.swingMs + WEAK_AXE_FEEL.overMs
+      if (result !== 'again') this.job = undefined
     }
-    if (this.swingMs < swing.durationMs) return
+    if (this.swingMs < this.swingEndsMs) return
     if (this.job) this.beginSwing()
     else {
       this.player.endWork()
@@ -146,57 +165,92 @@ export class WildWork {
     }
     if (this.walks < WILD_WALK_TRIES && this.approach(job)) return
     this.clear()
-    this.gaveUp()
+    this.hooks.gaveUp?.()
   }
 
   private beginSwing(): void {
     const job = this.job!
-    this.player.face(job.spot.position.x, job.spot.position.y)
+    const { stand, player } = this
+    if (stand && isAt(player.position, stand)) player.turnTo(stand.facing)
+    else player.face(job.spot.position.x, job.spot.position.y)
     this.swingAction = job.action
     this.player.startWork(WILD_SWING[job.action].cycle)
     this.swingMs = 0
+    this.swingEndsMs = WILD_SWING[job.action].durationMs
     this.landed = false
     this.whooshed = false
     this.state = 'swinging'
+  }
+
+  /** The path to the nearest place the tool meets the piece from ([] when already there), if one can be reached. */
+  private pathToTrunk(job: WildJob): Vec2[] | undefined {
+    const stands = this.hooks.standsFor?.(job) ?? []
+    const here = this.player.position
+    this.stand = stands.find((stand) => isAt(here, stand))
+    if (this.stand) return []
+    const free = stands.filter(({ at }) => !this.collision.isBlockedAt(at.x, at.y))
+    const way = this.nearestWay(job, free, distanceFrom(here), isAt)
+    this.stand = way?.stand
+    return way?.path
   }
 
   /**
    * The path to the nearest free stand point beside the piece ([] when the farmer already stands at one), or
    * undefined when none can be reached.
    */
-  private standFor(job: WildJob): Vec2[] | undefined {
+  private pathBeside(job: WildJob): Vec2[] | undefined {
+    const { standBeside } = this.hooks
     const reach =
       job.action === ACTION.mine ? WILD_STAND_TILES.rock : job.solid ? WILD_STAND_TILES.trunk : WILD_STAND_TILES.weeds
     const foot = job.spot.position
     const here = this.player.position
     const near = Math.hypot(here.x - foot.x, here.y - foot.y) <= reach + STAND_SLACK_TILES
-    if (near && !(this.standBeside && inFront(here, foot))) return []
-    const stands: Vec2[] = []
+    if (near && !(standBeside && inFront(here, foot))) return []
+    const stands: { at: Vec2 }[] = []
     for (let i = 0; i < WILD_STAND_DIRECTIONS; i++) {
       const angle = (i / WILD_STAND_DIRECTIONS) * Math.PI * 2
       const at = vec2(foot.x + Math.cos(angle) * reach, foot.y + Math.sin(angle) * reach)
-      if (!this.collision.isBlockedAt(at.x, at.y)) stands.push(at)
+      if (!this.collision.isBlockedAt(at.x, at.y)) stands.push({ at })
     }
-    const cost = (at: Vec2) =>
-      Math.hypot(at.x - here.x, at.y - here.y) + (this.standBeside && inFront(at, foot) ? IN_FRONT_PENALTY_TILES : 0)
-    stands.sort((a, b) => cost(a) - cost(b))
-    let best: Vec2[] | undefined
+    const crowFlies = distanceFrom(here)
+    const cost = (at: Vec2) => crowFlies(at) + (standBeside && inFront(at, foot) ? IN_FRONT_PENALTY_TILES : 0)
+    return this.nearestWay(job, stands, cost)?.path
+  }
+
+  /** The place with the cheapest walk to it, and that walk; `arrives` says whether a walk's end will do for its place. */
+  private nearestWay<Place extends { at: Vec2 }>(
+    job: WildJob,
+    places: readonly Place[],
+    cost: (at: Vec2) => number,
+    arrives: (end: Vec2, place: Place) => boolean = () => true,
+  ): { stand: Place; path: Vec2[] } | undefined {
+    const here = this.player.position
+    const crowFlies = distanceFrom(here)
+    let best: { stand: Place; path: Vec2[] } | undefined
     let bestCost = Infinity
-    for (const stand of stands) {
+    for (const stand of [...places].sort((a, b) => cost(a.at) - cost(b.at))) {
+      const { at } = stand
       // Nearest first as the crow flies, and no way round is shorter than that: the rest can't beat the best walk.
-      if (cost(stand) >= bestCost) break
-      const path = findPath(this.collision, here, stand)
+      if (cost(at) >= bestCost) break
+      const path = findPath(this.collision, here, at)
       const end = path.at(-1)
       // A stand point too tight for the farmer ends the path at the nearest free ground, maybe across the obstacle.
-      if (!end || !isInReach(end, job)) continue
-      const walk = cost(stand) + lengthOf(here, path) - Math.hypot(stand.x - here.x, stand.y - here.y)
+      if (!end || !isInReach(end, job) || !arrives(end, stand)) continue
+      const walk = cost(at) + lengthOf(here, path) - crowFlies(at)
       if (walk < bestCost) {
-        best = path
+        best = { stand, path }
         bestCost = walk
       }
     }
     return best
   }
+}
+
+const distanceFrom = (here: Vec2) => (at: Vec2) => Math.hypot(at.x - here.x, at.y - here.y)
+
+/** Whether he stands on that very place, but for a pixel or two. */
+function isAt(here: Vec2, { at }: { at: Vec2 }): boolean {
+  return distanceFrom(here)(at) <= TRUNK_STAND_SLACK_TILES
 }
 
 /** Whether a blow from here reaches the piece (the server's rule, without its slack). */

@@ -26,15 +26,15 @@ function clamp(value: number, min: number, max: number): number {
 
 /**
  * Keeps an answer off the farmer's face (critic r2): when it starts near him sideways and lower than his head, it
- * moves up to stand over his head. `farmer` is his middle and the top of his head on the screen.
+ * moves up to stand whole over his head. `farmer` is his middle and the top of his head on the screen.
  */
 export function clearOfFarmer(
   point: { x: number; y: number },
   farmer: { x: number; headTop: number },
 ): { x: number; y: number } {
-  const { overHead, nearFarmer } = TOUCH_FEEDBACK
+  const { overHead, nearFarmer, label } = TOUCH_FEEDBACK
   if (Math.abs(point.x - farmer.x) >= nearFarmer) return point
-  return { x: point.x, y: Math.min(point.y, Math.round(farmer.headTop - overHead)) }
+  return { x: point.x, y: Math.min(point.y, Math.round(farmer.headTop - overHead - label.halfHeight)) }
 }
 
 /**
