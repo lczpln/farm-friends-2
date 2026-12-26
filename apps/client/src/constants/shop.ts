@@ -73,6 +73,8 @@ export const SHOP_TEXT = {
   level: (level: number) => `Libera no nível ${level}`,
   plantLevel: (level: number) => `Nível ${level}`,
   plantLocked: (level: number) => `Plantio libera no nível ${level}`,
+  priceOfOne: 'Preço de cada',
+  priceBand: (min: string, max: string) => `de ${min} a ${max}`,
   missing: (n: string) => (n === '1' ? 'Falta 1 real' : `Faltam ${n} réis`),
 } as const
 

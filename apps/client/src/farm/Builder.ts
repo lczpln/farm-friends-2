@@ -226,17 +226,19 @@ export class Builder {
           this.p.say(repairFinishLine(this.job.what))
         } else {
           const title =
-            this.job.what === BUILD_ID.workbench
-              ? 'Bancada pronta'
-              : this.job.what === BUILD_ID.silo
-                ? 'Silo pronto'
-                : isBarnBuildId(this.job.what)
-                  ? this.job.what === BUILD_ID.barn4
-                    ? 'Celeiro pronto'
-                    : 'Celeiro ampliado'
-                  : this.job.what === BUILD_ID.coop4
-                    ? 'Galinheiro pronto'
-                    : 'Galinheiro ampliado'
+            this.job.what === BUILD_ID.secondGarden
+              ? 'Horta 2 pronta'
+              : this.job.what === BUILD_ID.workbench
+                ? 'Bancada pronta'
+                : this.job.what === BUILD_ID.silo
+                  ? 'Silo pronto'
+                  : isBarnBuildId(this.job.what)
+                    ? this.job.what === BUILD_ID.barn4
+                      ? 'Celeiro pronto'
+                      : 'Celeiro ampliado'
+                    : this.job.what === BUILD_ID.coop4
+                      ? 'Galinheiro pronto'
+                      : 'Galinheiro ampliado'
           this.seal = new PaperTag(this.p.scene, title, DEPTH.names + 2, 10, 6)
           this.seal.placeFoot(pt.x, pt.y - (isBarnBuildId(this.job.what) ? 232 : 170))
           this.seal.setAlpha(1)

@@ -2,18 +2,25 @@ import Phaser from 'phaser'
 import { SOUND } from '../../constants/audio'
 import type { BagAction, BagPoint } from '../BagPanel'
 import type { ShopControls, ShopTarget } from './ShopControls'
-import { holdDelay, quantityFor } from './shopModel'
+import { holdDelay, quantityFor, steppedPrice } from './shopModel'
 
 interface Selection {
   action(): BagAction | undefined
   quantity(): number
   change(n: number): void
+  price(): number
+  changePrice(n: number): void
   page(step: -1 | 1): void
   quick(): void
   centre(): BagPoint | null
   dismiss(): void
   play(sound: string): void
 }
+
+/** The keys that step while held. */
+type StepTarget = Extract<ShopTarget, 'minus' | 'plus' | 'priceMinus' | 'pricePlus'>
+const STEP_TARGETS: ReadonlySet<ShopTarget> = new Set<StepTarget>(['minus', 'plus', 'priceMinus', 'pricePlus'])
+const isStep = (target: ShopTarget): target is StepTarget => STEP_TARGETS.has(target)
 
 /** One gesture per press. Only +/- act on down. A purchase or transfer always requires a matching release. */
 export class ShopInput {
@@ -57,7 +64,7 @@ export class ShopInput {
     const target = this.controls.hit(x, y)
     this.pressed = { x, y, target }
     if (!target) return
-    if (target === 'plus' || target === 'minus') {
+    if (isStep(target)) {
       this.step(target, 0)
       return
     }
@@ -65,13 +72,25 @@ export class ShopInput {
     if (target === 'act' && action?.disabled) return
     if (target !== 'value' || (action?.max ?? 1) > 1) this.controls.press(target)
   }
-  private step(target: 'minus' | 'plus', n: number) {
-    const current = this.selection.action()
-    if (!current?.max || current.disabled || this.pressed?.target !== target) return
+  /** Moves the quantity or the price by one step; false at the end of its range. */
+  private stepOnce(target: StepTarget, current: BagAction): boolean {
+    const dir = target === 'plus' || target === 'pricePlus' ? 1 : -1
+    if (target === 'priceMinus' || target === 'pricePlus') {
+      if (!current.price) return false
+      const before = this.selection.price()
+      const next = steppedPrice(current.price, before, dir)
+      if (next !== before) this.selection.changePrice(next)
+      return next !== before
+    }
+    if (!current.max) return false
     const before = this.selection.quantity()
-    const next = quantityFor(current, before + (target === 'plus' ? 1 : -1))
-    if (next === before) return
-    this.selection.change(next)
+    const next = quantityFor(current, before + dir)
+    if (next !== before) this.selection.change(next)
+    return next !== before
+  }
+  private step(target: StepTarget, n: number) {
+    const current = this.selection.action()
+    if (!current || current.disabled || this.pressed?.target !== target || !this.stepOnce(target, current)) return
     if (n === 0) {
       this.controls.press(target)
       this.selection.play(SOUND.tap)
@@ -110,10 +129,20 @@ export class ShopInput {
           this.selection.play(SOUND.tap)
         }
         break
+      case 'priceValue':
+        if (action?.price && !action.disabled) {
+          const { min, max } = action.price
+          this.selection.changePrice(this.selection.price() === min ? max : min)
+          this.selection.play(SOUND.tap)
+        }
+        break
       case 'act': {
         const centre = this.selection.centre()
-        if (centre && action && !action.disabled) action.run?.(quantityFor(action, this.selection.quantity()), centre)
-        else {
+        if (centre && action && !action.disabled) {
+          const qty = quantityFor(action, this.selection.quantity())
+          if (action.price) action.run?.(qty, centre, this.selection.price())
+          else action.run?.(qty, centre)
+        } else {
           this.selection.play(SOUND.denied)
           if (action?.disabled) {
             if (action.locked) this.controls.shakeAction?.()

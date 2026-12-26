@@ -3,6 +3,8 @@ import { ICONS_KEY } from '../constants/entry'
 import { iconFrame } from '../ui/icons'
 import {
   atDensity,
+  SECOND_GARDEN_SIGN_ID,
+  SECOND_BICA_ID,
   BUILD_ID,
   isBarnBuildId,
   isPlacedBuildId,
@@ -51,7 +53,7 @@ export const SITE = {
   padX: atDensity(5),
   padY: atDensity(3),
 }
-type SitePiece = { repair: RepairId; piece: { position: Vec2 }; image: Phaser.GameObjects.Image }
+type SitePiece = { repair: RepairId; piece: { id: number; position: Vec2 }; image: Phaser.GameObjects.Image }
 interface SiteParts extends BuilderParts {
   ready: () => boolean
   delivery: () => Build | undefined
@@ -73,7 +75,10 @@ export class WorkSite {
   private located(job: Build) {
     const what = job.what
     if (!hasFarmRepairSite(what)) return job
-    const piece = this.pieces.find((p) => p.repair === what.repair)
+    const piece = this.pieces.find(
+      (p) =>
+        p.repair === what.repair && (p.piece.id === SECOND_BICA_ID) === ('garden' in what && what.garden === 'second'),
+    )
     return piece ? { ...job, place: piece.piece.position } : job
   }
 
@@ -170,7 +175,10 @@ export class WorkSite {
 
   private place(pieces: readonly SitePiece[]): void {
     const what = this.job?.what
-    const piece = typeof what === 'object' ? pieces.find((p) => p.repair === what.repair) : undefined
+    const piece =
+      typeof what === 'object'
+        ? pieces.find((p) => p.repair === what.repair && (p.piece.id === SECOND_BICA_ID) === (what.garden === 'second'))
+        : undefined
     this.site = this.job?.place ?? piece?.piece.position
     this.tio?.destroy()
     this.tio = undefined
@@ -223,12 +231,14 @@ export class WorkSite {
   }
 
   get buildIcon() {
+    if (this.job?.what === BUILD_ID.secondGarden) return 'cerca'
     if (this.job?.what === BUILD_ID.workbench) return 'desbloqueio-bancada'
     return isBarnBuildId(this.job?.what) ? 'desbloqueio-celeiro' : 'desbloqueio-galinheiro'
   }
 
   buildCaption(id?: number) {
     const live = this.job
+    if (id === SECOND_GARDEN_SIGN_ID && live?.what === BUILD_ID.secondGarden) return this.timeCaption(live)
     const piece = this.parts.map.pieces.find((p) => p.id === id)
     if (
       !piece ||
@@ -251,9 +261,15 @@ export class WorkSite {
     this.help()
   }
 
-  caption(id: RepairId): string | undefined {
+  caption(id: RepairId, pieceId?: number): string | undefined {
     const job = this.job
-    if (!job || typeof job.what === 'string' || job.what.repair !== id) return
+    if (
+      !job ||
+      typeof job.what === 'string' ||
+      job.what.repair !== id ||
+      (job.what.garden === 'second') !== (pieceId === SECOND_BICA_ID)
+    )
+      return
     return this.timeCaption(job)
   }
   private timeCaption(job: Build) {
@@ -264,9 +280,9 @@ export class WorkSite {
     return 'Obra - ' + time
   }
 
-  choose(id: RepairId): boolean {
+  choose(id: RepairId, pieceId?: number): boolean {
     const { job, site, parts } = this
-    if (!job || !site || !parts.visitor || !this.caption(id)) return false
+    if (!job || !site || !parts.visitor || !this.caption(id, pieceId)) return false
     this.help()
     return true
   }

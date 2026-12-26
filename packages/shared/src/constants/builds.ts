@@ -5,6 +5,7 @@ import { WORKBENCH_HOURS } from './machines'
  */
 
 export const BUILD_ID = {
+  secondGarden: 'second-garden',
   coop4: 'coop-4',
   coop8: 'coop-8',
   coop12: 'coop-12',
@@ -18,6 +19,7 @@ export type BuildId = (typeof BUILD_ID)[keyof typeof BUILD_ID]
 
 /** Working hours each build takes (they only count while the village is open, 05:00 to 19:00 Brasília). */
 export const BUILD_HOURS: Readonly<Record<BuildId, number>> = {
+  [BUILD_ID.secondGarden]: 12,
   [BUILD_ID.coop4]: 6,
   [BUILD_ID.coop8]: 12,
   [BUILD_ID.coop12]: 18,

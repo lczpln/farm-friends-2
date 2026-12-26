@@ -1,10 +1,11 @@
 import Phaser from 'phaser'
-import { MYSTERY_COLOUR, PLANK_LOOK } from '../../constants/shop'
+import { MYSTERY_COLOUR, PLANK_LOOK, SHOP_TEXT } from '../../constants/shop'
 import { COUNT_FONT_KEY, HUD_FONT_KEY, NAME_FONT_KEY } from '../../constants/entry'
 import { FRIENDS_SCENE } from '../../constants/entryArt'
 import { BUBBLE_EMPTY } from '../../constants/interaction'
 import { BAG_LAYER, COIN_ICON, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
-import type { BagAction, BagEntry, BagLine, BagPoint, BagView } from '../BagPanel'
+import type { BagAction, BagEntry, BagLine, BagPoint, BagView, PriceChoice } from '../BagPanel'
+import { formatReis } from '../formatReis'
 import { PERK_TAG } from '../../constants/reputation'
 import { THEFT_DISC, THEFT_PIP } from '../../constants/theft'
 import { addIcon } from '../icons'
@@ -53,11 +54,24 @@ const QUICK_DISC = {
 /** A heading beside the key starts with the grid's first column. */
 const HEADING_LEFT = 30
 /** The quantity's paper keys. */
-const KEY = { fill: 0xffe1ad, rim: 0xa06839, rimWidth: 2 } as const
+const KEY = { fill: 0xffe1ad, side: 0xf2c994, rim: 0xa06839, rimWidth: 2 } as const
 const stepW = 44
 const stepX = { minus: 24, value: 68, plus: 112 }
 export type QuantityPart = keyof typeof stepX
-export type ShopTarget = QuantityPart | 'act' | 'info' | 'quick' | 'prev' | 'next'
+/** The price of one, picked by whoever sells it (#765): beside the item, over the quantity. */
+const PRICE = {
+  x: { priceMinus: 122, priceValue: 173, pricePlus: 224 },
+  width: { priceMinus: 44, priceValue: 58, pricePlus: 44 },
+  y: 329,
+  height: 40,
+  coinX: 263,
+  titleY: 297,
+  bandY: 361,
+  textX: 100,
+  textWidth: 188,
+} as const
+export type PricePart = keyof typeof PRICE.x
+export type ShopTarget = QuantityPart | PricePart | 'act' | 'info' | 'quick' | 'prev' | 'next'
 
 /** A trade on the action plank: sent and waiting for the server (or for its show), then done. */
 export interface PlankState {
@@ -72,6 +86,8 @@ export interface ShopReceipt {
   action?: BagAction
   name: string
   qty: number
+  /** The price picked for one, where the action asks for it. */
+  price?: number
   deal?: Deal
   plank?: PlankState
 }
@@ -139,6 +155,9 @@ export class ShopControls {
     this.targets.delete('minus')
     this.targets.delete('value')
     this.targets.delete('plus')
+    this.targets.delete('priceMinus')
+    this.targets.delete('priceValue')
+    this.targets.delete('pricePlus')
   }
 
   hide() {
@@ -302,10 +321,10 @@ export class ShopControls {
     }
   }
 
-  setReceipt({ view, entry, action, name, qty, deal, plank: trade }: ShopReceipt) {
+  setReceipt({ view, entry, action, name, qty, price, deal, plank: trade }: ShopReceipt) {
     const { crop, quoted, lines } = receiptOf(view, entry, qty, deal, action?.max === undefined)
     const perk = deal?.kind === 'price' && !entry?.mystery ? deal.perk : undefined
-    const key = JSON.stringify([entry?.itemId, action, name, qty, lines, crop?.id, perk, trade])
+    const key = JSON.stringify([entry?.itemId, action, name, qty, price, lines, crop?.id, perk, trade])
     if (key === this.detailKey) return
     this.detailKey = key
     this.clearDetail()
@@ -328,6 +347,9 @@ export class ShopControls {
       if (perk) front?.push(perkTag(this.scene, PERK.x, PERK.seedY, perk))
       const startOpen = this.openCardOf === entry.itemId
       this.card = seedCard(this.scene, this.detail, hero, info, crop, this.label.bind(this), front, startOpen)
+    } else if (action?.price && price !== undefined) {
+      this.detail.add(hero)
+      this.pricePicker(action.price, price)
     } else {
       this.detail.add(hero)
       const gap = lines.length > 3 ? PERK.packedGap : lineGap
@@ -350,13 +372,8 @@ export class ShopControls {
       for (const part of ['minus', 'value', 'plus'] as const) {
         const value = part === 'minus' ? '-' : part === 'plus' ? '+' : String(qty)
         const off = part === 'minus' ? qty <= 1 : part === 'plus' ? qty >= action.max! : false
-        const target = this.target(part, stepX[part], buttonY, stepW, buttonH)
-        target.add(
-          this.scene.add
-            .rectangle(0, 0, stepW, buttonH - 2, part === 'value' ? KEY.fill : 0xf2c994)
-            .setStrokeStyle(KEY.rimWidth, KEY.rim),
-        )
-        target.add(this.label(value, 0, 0, stepW - 4).setAlpha(off ? 0.34 : 1))
+        const key = this.target(part, stepX[part], buttonY, stepW, buttonH)
+        this.paperKey(key, value, stepW, buttonH - 2, part === 'value' ? KEY.fill : KEY.side, off)
       }
     }
     const [x, width] = stepper ? [217, 146] : [middle, 288]
@@ -364,6 +381,34 @@ export class ShopControls {
     if (trade && (trade.stage === 'waiting' || !action.disabled)) return this.heldPlank(trade, action.label, x, width)
     const plank = this.plank(action.label, x, buttonY, width, action.locked ? 'cadeado' : undefined)
     plank.setAlpha(action.disabled ? 0.62 : 1)
+  }
+
+  private paperKey(
+    key: Phaser.GameObjects.Container,
+    value: string,
+    width: number,
+    height: number,
+    fill: number,
+    off: boolean,
+  ) {
+    key.add(this.scene.add.rectangle(0, 0, width, height, fill).setStrokeStyle(KEY.rimWidth, KEY.rim))
+    key.add(this.label(value, 0, 0, width - 4).setAlpha(off ? 0.34 : 1))
+  }
+
+  /** "Preço de cada", its keys and the band it may move in. */
+  private pricePicker({ min, max }: PriceChoice, price: number): void {
+    const { x, width, y, height, coinX, titleY, bandY, textX, textWidth } = PRICE
+    const small = (words: string): BagLine => [{ text: words, small: true }]
+    this.detail.add(this.line(small(SHOP_TEXT.priceOfOne), titleY, false, textX, textWidth).row)
+    for (const part of ['priceMinus', 'priceValue', 'pricePlus'] as const) {
+      const value = part === 'priceMinus' ? '-' : part === 'pricePlus' ? '+' : formatReis(price)
+      const off = part === 'priceMinus' ? price <= min : part === 'pricePlus' ? price >= max : false
+      const key = this.target(part, x[part], y, width[part], height)
+      this.paperKey(key, value, width[part], height, part === 'priceValue' ? KEY.fill : KEY.side, off)
+    }
+    this.detail.add(addIcon(this.scene, coinX, y, COIN_ICON).setDisplaySize(24, 24))
+    const band = small(SHOP_TEXT.priceBand(formatReis(min), formatReis(max)))
+    this.detail.add(this.line(band, bandY, false, textX, textWidth).row)
   }
 
   /** The plank held down after a press: its words while the server has not answered, then a check. */
@@ -430,7 +475,8 @@ export class ShopControls {
         0,
         0,
         room,
-        (compact && tokens.length === 1) || (typeof token !== 'string' && 'struck' in token)
+        (compact && tokens.length === 1) ||
+          (typeof token !== 'string' && ('struck' in token || ('small' in token && token.small)))
           ? NAME_FONT_KEY
           : LABEL_FONT_KEY,
       )

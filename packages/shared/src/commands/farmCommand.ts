@@ -1,8 +1,9 @@
+import { GARDEN_STEPS } from '../farming/garden'
 import { isMachineId, type MachineId } from '../constants/machines'
 import { isPlaceableId, type PlaceableId } from '../layout/decoration'
 import { isPlacedBuildId, type PlacedBuildId } from '../constants/construction'
 import { MAX_FIGHT_MS } from '../fishing/rhythm'
-import type { EpochMs, WildPlace } from '../player/PlayerDoc'
+import type { EpochMs, GardenId, WildPlace } from '../player/PlayerDoc'
 import type { AnimalTarget } from '../animals/animals'
 import { isPressMilk } from './press'
 import { PLACED_PIECE_FIRST_ID, type MoveRef } from '../layout/layout'
@@ -67,6 +68,7 @@ export const FARM_COMMAND = {
   aumentarBau: 'aumentarBau',
   /** Moves a piece of the owner's farm to another spot (#257, edit mode). */
   mover: 'mover',
+  bica: 'bica',
   construirMaquina: 'construirMaquina',
   pegarMaquina: 'pegarMaquina',
   construir: 'construir',
@@ -76,6 +78,8 @@ export const FARM_COMMAND = {
   readThefts: 'readThefts',
   /** Danilo's note about tools he brought from the forge was read (#171). */
   readForge: 'readForge',
+  /** The note of what sold at the stall while the owner was away was read (#765). */
+  readStallSales: 'readStallSales',
   readBuild: 'readBuild',
   /** The owner was told of the bars Dona Cida left at 05:00 (#173). */
   readSmelt: 'readSmelt',
@@ -156,9 +160,9 @@ export interface PlantTreeCommand {
 }
 
 /** Pays the next fence step at the garden gate's sign (#139); the server knows the price and the Nível it needs. */
-export interface GrowGardenCommand {
-  type: typeof FARM_COMMAND.growGarden
-}
+export type GrowGardenCommand = { type: typeof FARM_COMMAND.growGarden } & (
+  { garden?: undefined; plots?: undefined } | { garden: GardenId; plots: number }
+)
 
 /** The player skipped Tio Cedinho's tour. */
 export interface SkipTourCommand {
@@ -171,6 +175,7 @@ export interface ReadNoteCommand {
     | typeof FARM_COMMAND.readNote
     | typeof FARM_COMMAND.readThefts
     | typeof FARM_COMMAND.readForge
+    | typeof FARM_COMMAND.readStallSales
     | typeof FARM_COMMAND.readSmelt
 }
 
@@ -291,6 +296,7 @@ export type PlayerCommand =
   | { type: typeof FARM_COMMAND.readBuild; startedAt: number }
   | { type: typeof FARM_COMMAND.construirMaquina; machine: MachineId }
   | { type: typeof FARM_COMMAND.pegarMaquina }
+  | { type: typeof FARM_COMMAND.bica; garden: GardenId; level: number }
   | { type: typeof FARM_COMMAND.construir; what: PlacedBuildId; position: MoveCommand['position'] | null }
   | { type: typeof FARM_COMMAND.colocar; decoration: PlaceableId; position: MoveCommand['position'] }
   | { type: typeof FARM_COMMAND.guardar; placed: number }
@@ -383,11 +389,16 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     case FARM_COMMAND.readNote:
     case FARM_COMMAND.readThefts:
     case FARM_COMMAND.readForge:
+    case FARM_COMMAND.readStallSales:
     case FARM_COMMAND.readSmelt:
     case FARM_COMMAND.openJar:
     case FARM_COMMAND.skipTour:
-    case FARM_COMMAND.growGarden:
       return { type: raw.type }
+    case FARM_COMMAND.growGarden:
+      if (raw.garden === undefined && raw.plots === undefined) return { type: raw.type }
+      if ((raw.garden !== 'first' && raw.garden !== 'second') || typeof raw.plots !== 'number') return null
+      if (!GARDEN_STEPS.some((s) => s.plots === raw.plots)) return null
+      return { type: raw.type, garden: raw.garden, plots: raw.plots }
     case FARM_COMMAND.alimentar: {
       const target = parseAnimalTarget(raw.target)
       return target ? { type: raw.type, target } : null
@@ -409,6 +420,11 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     case FARM_COMMAND.readBuild:
       return typeof raw.startedAt === 'number' && Number.isSafeInteger(raw.startedAt)
         ? { type: raw.type, startedAt: raw.startedAt }
+        : null
+    case FARM_COMMAND.bica:
+      return (raw.garden === 'first' || raw.garden === 'second') &&
+        (raw.level === 1 || raw.level === 2 || raw.level === 3)
+        ? { type: FARM_COMMAND.bica, garden: raw.garden, level: raw.level }
         : null
     case FARM_COMMAND.construir: {
       if (!isPlacedBuildId(raw.what)) return null
@@ -474,9 +490,10 @@ const MAX_PIECE_ID = 1_000_000
 const MAX_PLACED_ID = PLACED_PIECE_FIRST_ID + 1_000_000
 const isAnimalId = (value: unknown): value is number => isWhole(value, 0, MAX_ANIMAL_ID)
 
-/** Exactly one of `{ map: id }` (a Tiled piece), `{ placed: id }` or the entire `{ garden: true }`. */
+/** Exactly one of `{ map: id }` (a Tiled piece), `{ placed: id }` or a garden (true for the original or 'second'). */
 function parseMoveRef(raw: unknown): MoveRef | null {
   if (!isRecord(raw) || Object.keys(raw).length !== 1) return null
+  if (raw.garden === 'second') return { garden: 'second' }
   if (raw.garden === true) return { garden: true }
   if (isPieceId(raw.map)) return { map: raw.map }
   if (isWhole(raw.placed, PLACED_PIECE_FIRST_ID, MAX_PLACED_ID)) return { placed: raw.placed }

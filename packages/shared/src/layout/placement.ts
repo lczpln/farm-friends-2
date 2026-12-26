@@ -4,13 +4,13 @@ import { USE_SIDES } from '../constants/useSides'
 import { MACHINE_IDS, WORKBENCH_FRAME } from '../constants/machines'
 import { TOUCH_DECORATIONS } from '../decoration/touch'
 import { isFenceLineBlocked } from '../farming/fenceClearance'
-import { gardenBica, gardenOrigin, originForMove, recordFence } from './gardenLayout'
+import { SECOND_BICA_ID, gardenBica, gardenOrigin, originForMove, recordFence } from './gardenLayout'
 import { FOOTPRINT_HALF_SIZE_TILES } from '../constants/movement'
 import { BARN_FRAME } from '../constants/barn'
 import { isBuildingFrame } from '../constants/construction'
 import { CollisionGrid } from '../collision/CollisionGrid'
 import { FARM_PIECE, PIECE_REACH_TILES, ZONE_KIND } from '../constants/reach'
-import { GARDEN_START, gardenBounds } from '../farming/garden'
+import { GARDEN_START, gardenBounds, gardenSizeFor } from '../farming/garden'
 import { FARM_REFUSAL } from '../farming/plots'
 import { gardenSizes, fenceLines, fenceCellsOf, gardenGate, gardenSign } from '../farming/gardenFence'
 import { GROUND_TERRAIN } from '../ground/constants'
@@ -19,7 +19,7 @@ import type { GameMap, MapPiece } from '../maps/GameMap'
 import { checkInteriorPlacement } from './interior'
 import { isInteriorMap, MAP_ID, MAP_SPAWN } from '../maps/mapIds'
 import { reachableCells, reachesNear, reachesUseSide } from '../pathfinding/reachable'
-import type { FarmLayout, GardenSize } from '../player/PlayerDoc'
+import type { FarmLayout, GardenId, GardenSize } from '../player/PlayerDoc'
 import { cellsOfPiece, cellsUnder, GATE_CLEAR_TILES, type Cell } from '../wilds/growthGround'
 import { isWildFrame } from '../wilds/wildSheets'
 import { grownPieces, wildNow, placeOfWild, standingPieceOf } from '../wilds/wildSpots'
@@ -111,7 +111,10 @@ export function checkPlacement(farm: PlacementFarm, ref: MoveRef, position: Vec2
   const map = farm.wilds.map
   if (!map) return PLACEMENT_REFUSAL.occupied
   if (isInteriorMap(farm.doc.location.mapId)) return checkInteriorPlacement(farm, ref, position)
-  if ('garden' in ref) return checkGardenPlacement(farm, position)
+  if ('garden' in ref)
+    return ref.garden === 'second'
+      ? checkGardenPlacement(farm, position, gardenSizeFor(farm.doc, 'second'), 'second')
+      : checkGardenPlacement(farm, position)
   const layout = layoutWith(farm.doc.layout, ref, position)
   const piece = pieceOf(map, layout, ref)
   if (!piece) return PLACEMENT_REFUSAL.occupied
@@ -174,6 +177,8 @@ function takenCells(
         if (farm.ground.terrainOf(u, v) === GROUND_TERRAIN.tilled) taken.add(cellKey(u, v))
       }
     }
+  }
+  if (moving || carriedId === SECOND_BICA_ID) {
     if (farm.fieldOrigin) {
       const garden = farm.doc.garden ?? GARDEN_START
       const origin = gardenOrigin(layout, farm.fieldOrigin)
@@ -182,9 +187,21 @@ function takenCells(
       take(fenceCellsOf(origin, garden))
     }
   }
+  if (layout.secondGarden && carriedId !== SECOND_BICA_ID) {
+    const size = layout.secondGarden.size ?? GARDEN_START
+    const { u0, v0, u1, v1 } = fenceLines(layout.secondGarden, size)
+    for (let v = v0; v < v1; v++) for (let u = u0; u < u1; u++) taken.add(cellKey(u, v))
+    take(fenceCellsOf(layout.secondGarden, size))
+  }
   const pending = farm.doc.builds.find((job) => typeof job.what === 'object' && job.what.repair === 'bica')?.what
   for (const piece of withLayout(map, layout).pieces) {
-    if (piece.piece === 'bica_quebrada' && piece.id !== carriedId && typeof pending === 'object')
+    const second = piece.id === SECOND_BICA_ID
+    if (
+      piece.piece === 'bica_quebrada' &&
+      piece.id !== carriedId &&
+      typeof pending === 'object' &&
+      (pending.garden === 'second') === second
+    )
       take(cellsOfPiece(bicaAtLevel(map, piece, pending.level)))
     if (piece.id === carriedId) continue
     if (moving && (piece.id === moving.id || originalDoorstep(map, moving, piece))) continue
@@ -197,7 +214,8 @@ function takenCells(
       continue
     }
     // Ground details (tufts, pebbles, flowers) have no footprint and never block: they hide while covered.
-    if (piece.footprint.length > 0) take(cellsOfPiece(bicaAtLevel(map, piece, farm.doc.repairs.bica)))
+    if (piece.footprint.length > 0)
+      take(cellsOfPiece(bicaAtLevel(map, piece, second ? layout.secondGarden?.bica : farm.doc.repairs.bica)))
     const dog = guardDogBy(farm.doc, piece)
     if (dog) take(cellsOfPiece(dog))
   }
@@ -208,13 +226,20 @@ function takenCells(
 }
 
 // The first repair fits inside the broken base. Later pipes need clear space beyond the existing tip.
-export function canExtendBica(farm: PlacementFarm, level: number) {
+export function canExtendBica(farm: PlacementFarm, level: number, garden: GardenId = 'first') {
   const { doc, wilds } = farm
   const map = wilds.map
   if (!map) return false
-  const bica = withLayout(map, doc.layout).pieces.find((p) => p.piece === 'bica_quebrada')
+  const second = garden === 'second'
+  const bica = withLayout(map, doc.layout).pieces.find(
+    (p) => p.piece === 'bica_quebrada' && (p.id === SECOND_BICA_ID) === second,
+  )
   if (!bica) return false
-  const old = new Set(cellsOfPiece(bicaAtLevel(map, bica, doc.repairs.bica)).map((c) => cellKey(c.u, c.v)))
+  const old = new Set(
+    cellsOfPiece(bicaAtLevel(map, bica, second ? doc.layout.secondGarden?.bica : doc.repairs.bica)).map((c) =>
+      cellKey(c.u, c.v),
+    ),
+  )
   const taken = takenCells(farm, map, doc.layout, undefined, false, bica.id)
   return cellsOfPiece(bicaAtLevel(map, bica, level)).every((c) => {
     const key = cellKey(c.u, c.v)
@@ -302,6 +327,13 @@ export function usePoints(farm: Pick<PlacementFarm, 'doc' | 'fieldOrigin'>, map:
     const sign = gardenSign(origin, garden)
     points.push(gardenGate(origin, garden), { x: sign.u, y: sign.v })
   }
+  const second = farm.doc.layout.secondGarden
+  if (second) {
+    const size = gardenSizeFor(farm.doc, 'second')
+    const sign = gardenSign(second, size)
+    points.push(gardenGate(second, size), { x: sign.u, y: sign.v })
+    for (const p of map.pieces) if (p.piece === 'bica_quebrada') points.push(p.position)
+  }
   return points
 }
 
@@ -310,26 +342,38 @@ export function checkGardenPlacement(
   farm: PlacementFarm,
   at: Vec2,
   size: GardenSize = farm.doc.garden ?? GARDEN_START,
+  garden: GardenId = 'first',
 ): PlacementRefusal | null {
   const { wilds, ground, doc, fieldOrigin } = farm
   const map = wilds.map
   if (!map || !fieldOrigin) return PLACEMENT_REFUSAL.occupied
   const origin = originForMove(at)
   const { u0, v0, u1, v1 } = fenceLines(origin, size)
-  const bica = gardenBica(map, fieldOrigin, origin, doc.repairs.bica)
+  const second = garden === 'second'
+  const extra = doc.layout.secondGarden
+  if (second && extra?.building) return PLACEMENT_REFUSAL.busy
+  const bica = gardenBica(map, fieldOrigin, origin, second ? extra?.bica : doc.repairs.bica, garden)
+  if (second && !bica) return PLACEMENT_REFUSAL.occupied
   const cells = cellsUnder(gardenSign(origin, size).footprint)
   for (let v = v0; v < v1; v++) for (let u = u0; u < u1; u++) cells.push({ u, v })
   if (bica) {
     const bicaCells = cellsOfPiece(bica)
-    const current = doc.layout.moved[bica.id] ?? map.pieces.find((piece) => piece.id === bica.id)!.position
-    if (current.x !== bica.position.x || current.y !== bica.position.y) {
-      if (doc.builds.some((job) => typeof job.what === 'object' && job.what.repair === 'bica'))
+    const current = second
+      ? extra && gardenBica(map, fieldOrigin, extra)?.position
+      : (doc.layout.moved[bica.id] ?? map.pieces.find((piece) => piece.id === bica.id)!.position)
+    if (!current || current.x !== bica.position.x || current.y !== bica.position.y) {
+      if (
+        doc.builds.some(
+          (job) =>
+            typeof job.what === 'object' && job.what.repair === 'bica' && (job.what.garden ?? 'first') === garden,
+        )
+      )
         return PLACEMENT_REFUSAL.busy
     }
     if (farm.occupants && onBica(bicaCells, farm.occupants)) return PLACEMENT_REFUSAL.occupied
     cells.push(...bicaCells)
   }
-  const home = origin.u === fieldOrigin.u && origin.v === fieldOrigin.v
+  const home = !second && origin.u === fieldOrigin.u && origin.v === fieldOrigin.v
   // The starter garden has weeds inside the original fence to clear (#314).
   const taken = takenCells(farm, map, doc.layout, undefined, home, bica?.id)
   if (isFenceLineBlocked(farm, origin, size)) return PLACEMENT_REFUSAL.occupied
@@ -343,8 +387,9 @@ export function checkGardenPlacement(
         return PLACEMENT_REFUSAL.occupied
     }
   const layout = { ...doc.layout, moved: { ...doc.layout.moved } }
-  recordFence(layout, fieldOrigin, origin, size, bica)
-  const grown = { ...farm, doc: { ...doc, garden: size } }
+  if (second) layout.secondGarden = { ...extra, ...origin, size, bica: extra?.bica ?? 0 }
+  else recordFence(layout, fieldOrigin, origin, size, bica)
+  const grown = { ...farm, doc: { ...doc, layout, garden: second ? doc.garden : size } }
   const walks = walksFromGate(grown, map, layout)
   if (!keepsEveryPath(grown, walks)) return PLACEMENT_REFUSAL.path
   if (!keepsUseSides(walks, () => walksFromGate(farm, map, doc.layout))) return PLACEMENT_REFUSAL.front

@@ -151,8 +151,9 @@ export class OcclusionFade {
   }
 
   /** The pieces covering a point on the ground (world px) turn see-through for a while, wherever the farmer is. */
-  reveal(x: number, y: number, ms: number): void {
+  reveal(x: number, y: number, ms: number, foliageOnly = false): void {
     for (const occluder of this.occluders) {
+      if (foliageOnly && !FOLIAGE_PIECES.has(pieceNameOf(occluder.image))) continue
       const isInFront = sortYOfDepth(occluder.image.depth) > y
       const covers = REVEAL_PROBES_PX.some((dx) => this.coversPoint(occluder.image, x + dx, y))
       if (isInFront && covers) occluder.revealMs = ms

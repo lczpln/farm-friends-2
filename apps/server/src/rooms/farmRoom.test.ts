@@ -181,6 +181,12 @@ import {
   TRAIL_MAP,
   isTrailSeatReply,
   TRAIL_MSG,
+  STALL_MSG,
+  STALL_REFUSAL,
+  stallPriceBand,
+  stallSpotOf,
+  type GateStallReply,
+  type StallAction,
   gateDoorOf,
   gateSpawnOf,
   planTrail,
@@ -242,6 +248,8 @@ interface RoomState {
   donated: number
   /** Mine rooms only (#180). */
   floor: number
+  /** The trail only (#763). */
+  stalls: Map<string, string>
   rocks?: Map<string, { ore: string; x: number; y: number }>
   passage?: MinePassageView
 }
@@ -1161,6 +1169,45 @@ describe('farm room', () => {
         expect(doc.buildDeliveries).toEqual([])
         await home.leave()
       } finally {
+        clockShiftMs = before
+      }
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'requires a visitor to help at the selected garden and never lets them place an order',
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(10)
+      const owner = await newFarmer('Liana', 'Sítio da Liana')
+      const friend = await newFarmer('Bertino', 'Sítio do Bertino')
+      const doc = store.getPlayer(owner.id)!
+      doc.layout.secondGarden = { u: 25, v: 16, bica: 0 }
+      doc.repairs.bica = 2
+      startBuild(doc, { repair: 'bica', level: 1, garden: 'second' }, null, Date.now() + clockShiftMs)
+      const startedAt = doc.builds[0]!.startedAt
+      const home = await joinRoom(owner.cookie)
+      const visit = await joinRoom(friend.cookie, 'Sítio da Liana')
+      try {
+        await post(FRIEND_ROUTES.request, friend.cookie, { name: 'Liana' })
+        await post(FRIEND_ROUTES.accept, owner.cookie, { name: 'Bertino' })
+        const replies = inbox<BuildHelp>(visit, FARM_MSG.buildHelp)
+        const denied = inbox<RefusedMessage>(visit, FARM_MSG.refused)
+        const seats = matchMaker.getLocalRoomById(visit.roomId).state as unknown as RoomState
+        const farmer = seats.farmers.get(visit.sessionId)!
+        Object.assign(farmer, { x: 18, y: 16 })
+        visit.send(FARM_MSG.helpBuild, { startedAt })
+        expect(await replies.next()).toEqual({ refusal: PLACE_REFUSAL.tooFar })
+        Object.assign(farmer, { x: 26, y: 16 })
+        visit.send(FARM_MSG.helpBuild, { startedAt })
+        expect(await replies.next()).toEqual({ name: 'Bertino', startedAt })
+        visit.send(FARM_MSG.command, { seq: 1, command: { type: 'bica', level: 1, garden: 'second' } })
+        expect(await denied.next()).toMatchObject({ seq: 0, refusal: MALFORMED_COMMAND_REFUSAL })
+        expect(JSON.parse(stateOf(visit).layout).secondGarden).toMatchObject({ u: 25, v: 16, bica: 0 })
+      } finally {
+        await visit.leave()
+        await home.leave()
         clockShiftMs = before
       }
     },
@@ -2415,6 +2462,48 @@ describe('farm room', () => {
   )
 
   it(
+    'validates the second sign, broadcasts its growth, and refuses repeated payment',
+    async () => {
+      const owner = await newFarmer('Hortense', 'Recanto das Hortas')
+      const doc = store.getPlayer(owner.id)!
+      const extra = { u: 25, v: 21, bica: 2 }
+      doc.layout.secondGarden = extra
+      doc.wallet.reis = 100_000
+      doc.progress.level = 42
+      const map = worlds.of(doc.farm.biome)
+      for (const spot of map.wilds.all()) doc.wilds[spot.id] = { stage: null, hits: 0, regrowAt: null, at: null }
+      const sign = gardenSign(extra, doc.garden)
+      doc.location = { mapId: 'farm', x: sign.u, y: sign.v + 0.55 }
+      const room = await joinRoom(owner.cookie)
+      try {
+        const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+        const denied = inbox<RefusedMessage>(room, FARM_MSG.refused)
+        await inbox<DocMessage>(room, FARM_MSG.doc).next()
+        await applied.next()
+        const command = { type: 'growGarden', garden: 'second', plots: 20 }
+        room.send(FARM_MSG.command, { seq: 1, command: { ...command, garden: 'first' } })
+        expect((await denied.next()).refusal).toBe(PLACE_REFUSAL.tooFar)
+        room.send(FARM_MSG.command, { seq: 2, command })
+        expect((await applied.next()).command).toEqual(command)
+        await until(() => parseFarmLayout(stateOf(room).layout).secondGarden?.size?.cols === 5)
+        room.send(FARM_MSG.command, { seq: 3, command })
+        expect((await denied.next()).refusal).toBe(FARM_REFUSAL.gardenLocked)
+        expect(doc.wallet.reis).toBe(96_800)
+        expect(stateOf(room).gardenCols).toBe(4)
+        const before = [...stateOf(room).farmers.values()][0]!.y
+        room.send(FARM_MSG.command, { seq: 4, command: { ...command, plots: 25 } })
+        expect((await applied.next()).command).toMatchObject({ garden: 'second', plots: 25 })
+        await until(() => parseFarmLayout(stateOf(room).layout).secondGarden?.size?.rows === 5)
+        expect([...stateOf(room).farmers.values()][0]!.y).toBeGreaterThan(before)
+        expect(doc.wallet.reis).toBe(83_800)
+      } finally {
+        await room.leave()
+      }
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
     'grows the garden fence when its sign is paid, only standing by it, and hops the owner out with the front side',
     async () => {
       const owner = await newFarmer('Cercado', 'Sítio do Cercado')
@@ -3134,7 +3223,7 @@ describe('village rooms', () => {
   )
 
   it(
-    'refuses a longer bica before payment when only its extension is occupied',
+    'rejects generic bica orders, then checks the selected pipe extension before charging on the farm',
     async () => {
       const before = clockShiftMs
       clockShiftMs = untilBrazilHour(10)
@@ -3144,6 +3233,7 @@ describe('village rooms', () => {
       doc.progress.level = level.nivel
       doc.wallet.reis = level.reis
       doc.repairs.bica = 2
+      doc.garden = { cols: 5, rows: 5 }
       for (const [id, qty] of [
         ['lenha', level.wood],
         ['pedra', level.stone],
@@ -3161,18 +3251,33 @@ describe('village rooms', () => {
       try {
         const answers = inbox<RepairResultReply>(near, VILLAGE_MSG.repairResult)
         near.send(VILLAGE_MSG.orderRepair, { repair: 'bica' })
-        expect((await answers.next()).refusal).toBe(REPAIR_REFUSAL.blocked)
+        expect((await answers.next()).refusal).toBe(REPAIR_REFUSAL.away)
         expect(doc.builds).toHaveLength(0)
         expect(doc.wallet.reis).toBe(level.reis)
         expect(countOf(doc.inventory, 'lenha')).toBe(level.wood)
         expect(countOf(doc.inventory, 'pedra')).toBe(level.stone)
+      } finally {
+        await near.leave()
+      }
+      doc.location = { mapId: MAP_ID.farm, x: 17.5, y: 16.5 }
+      const room = await joinRoom(owner.cookie)
+      try {
+        const denied = inbox<RefusedMessage>(room, FARM_MSG.refused)
+        const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+        const command = { type: 'bica', garden: 'first', level: 3 }
+        room.send(FARM_MSG.command, { seq: 1, command })
+        expect(await denied.next()).toMatchObject({ seq: 1, refusal: FARM_REFUSAL.spotTaken })
+        expect(doc.wallet.reis).toBe(level.reis)
         doc.layout.placed = []
-        near.send(VILLAGE_MSG.orderRepair, { repair: 'bica' })
-        expect((await answers.next()).refusal).toBeUndefined()
+        room.send(FARM_MSG.command, { seq: 2, command })
+        let response = await applied.next()
+        while (response.seq === undefined) response = await applied.next()
+        expect(response.seq).toBe(2)
         expect(doc.wallet.reis).toBe(0)
+        expect(doc.builds[0]?.what).toEqual({ repair: 'bica', garden: 'first', level: 3 })
       } finally {
         clockShiftMs = before
-        await near.leave()
+        await room.leave()
       }
     },
     TIMEOUT_MS,
@@ -4320,6 +4425,89 @@ describe('trail rooms (#337)', () => {
       const [farmer] = [...stateOf(back.room).farmers!.values()]
       expect(farmer!.x).toBeCloseTo(map.spawns.get(gateSpawnOf('Sítio da Ana junto'))!.x + 1)
       await back.room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'sells at a farm stall while its owner is away, and pays the owner only on collecting (#763)',
+    async () => {
+      const ana = await newFarmer('AnaBanca', 'Sítio da Ana banca')
+      const beto = await newFarmer('BetoBanca', 'Sítio do Beto banca')
+      const [seller, buyer] = [store.getPlayer(ana.id)!, store.getPlayer(beto.id)!]
+      const farm = seller.farm.name
+      const seat = async ({ id, cookie }: { id: string; cookie: string }) => {
+        store.getPlayer(id)!.location = { mapId: MAP_ID.trail, x: 0, y: 0 }
+        const reply = (await (await post(TRAIL_ROOM_JOIN_PATH, cookie, {})).json()) as TrailSeatReply
+        const room = await new Client(`${url}${ROOMS_WS_PATH}`).consumeSeatReservation(reply.seat as SeatReservation)
+        await until(() => stateOf(room).farmers?.has(room.sessionId))
+        const spot = stallSpotOf((await loadTrailMapBuilder())(reply.gates), farm)!
+        const answers = inbox<GateStallReply>(room, STALL_MSG.result)
+        const live = matchMaker.getLocalRoomById(room.roomId) as unknown as TrailRoom
+        return {
+          room,
+          docs: inbox<DocMessage>(room, FARM_MSG.doc),
+          stand: (dv = 0) => {
+            Object.assign(live.state.farmers.get(room.sessionId)!, { x: spot.x, y: spot.y + dv })
+          },
+          ask: (action: StallAction, message: object) => {
+            room.send(STALL_MSG[action], message)
+            return answers.next()
+          },
+        }
+      }
+      const price = stallPriceBand('tomate', 0).max
+      const offer = { itemId: 'tomate', quality: 0, qty: 5, price }
+      const order = { farm, slot: 0, ...offer, qty: 2 }
+      seller.inventory = [{ itemId: 'tomate', quality: 0, qty: 5 }]
+      buyer.inventory = []
+      buyer.wallet.reis = 1000 * price
+      seller.progress.level = 30 // far from the day's profit cap
+
+      // The owner puts them there, only beside their own stall.
+      const owner = await seat(ana)
+      owner.stand(10)
+      expect((await owner.ask('put', offer)).refusal).toBe(PLACE_REFUSAL.tooFar)
+      owner.stand()
+      expect((await owner.ask('put', offer)).refusal).toBeUndefined()
+      expect((await owner.ask('buy', order)).refusal).toBe(STALL_REFUSAL.ownStall)
+
+      // Whoever walks by sees what is for sale and buys, only standing there; the owner's screen gets the new doc.
+      const walker = await seat(beto)
+      const shown = () => stateOf(walker.room).stalls.get(farm)
+      await until(() => shown() !== undefined)
+      expect(JSON.parse(shown()!)).toEqual([{ slot: 0, ...offer }])
+      walker.stand(10)
+      expect((await walker.ask('buy', order)).refusal).toBe(PLACE_REFUSAL.tooFar)
+      walker.stand()
+      expect((await walker.ask('collect', {})).refusal).toBe(PLACE_REFUSAL.tooFar)
+      while (owner.docs.count > 0) await owner.docs.next()
+      const reis = seller.wallet.reis
+      expect((await walker.ask('buy', order)).doc.inventory).toEqual([{ itemId: 'tomate', quality: 0, qty: 2 }])
+      expect((await owner.docs.next()).doc.stall.slots[0]).toMatchObject({ qty: 3, sold: 2 })
+      expect(seller.stall.unreadSales).toEqual([])
+      await until(() => JSON.parse(shown()!)[0].qty === 3)
+      expect(JSON.parse(shown()!)).toEqual([{ slot: 0, ...offer, qty: 3 }])
+
+      // The connection drops: nothing sold is lost, and somebody still buys the rest meanwhile.
+      await dropConnection(owner.room)
+      await until(() => !notices.isConnected(ana.id))
+      expect((await walker.ask('buy', { ...order, qty: 3 })).refusal).toBeUndefined()
+      expect((await walker.ask('buy', { ...order, qty: 1 })).refusal).toBe(STALL_REFUSAL.gone)
+      await until(() => shown() === undefined)
+      expect(seller.stall.unreadSales).toEqual([{ name: 'BetoBanca', itemId: 'tomate', qty: 3, reis: 3 * price }])
+      expect(seller.wallet.reis).toBe(reis)
+
+      // Back again, the owner collects once.
+      const back = await seat(ana)
+      back.stand()
+      expect(await back.ask('collect', {})).toMatchObject({ collected: 5 * price })
+      expect((await back.ask('collect', {})).refusal).toBe(STALL_REFUSAL.nothingToCollect)
+      expect(seller.wallet.reis).toBe(reis + 5 * price)
+      expect(seller.stall.slots[0]).toBeNull()
+      await Promise.all([back.room.leave(), walker.room.leave()])
+      // The next test opens a trail of its own.
+      await until(() => matchMaker.getLocalRoomById(back.room.roomId) === undefined)
     },
     TIMEOUT_MS,
   )

@@ -231,10 +231,26 @@ prices live).
 
 Níveis moved (Lucas, 2026-12-17, #411): steps every 5 Níveis were too close; they now open at 5, 12, 22 and 35 (gaps of
 7, 10, 13, as Níveis slow down, so the real time between steps stays close; the last lands where the beta's crops end).
-Prices unchanged for now. The garden stops at 6x6; more gardens come after the beta (#270).
+Prices unchanged for now. The first garden stops at 6×6.
 
 Days saved before paying, simulated on the old Níveis (5, 10, 15, 20), not rerun for the new ones: casual 1,5 to 2,6 per step, night only 2 to 3 (4 at most).
 Idea from it, for the gate sign (#139): show how much has been saved, so waiting reads as progress.
+
+### Second garden (#270)
+
+At Nível 42 Tio Cedinho offers a second 4×4 garden at 360,000 réis, 120 lenha and 80 pedra for 12 working hours.
+The first garden can still be 4×4. Each fence sign sells the same four steps from the table above. A player at
+Nível 42 can already buy all four in order if space and funds permit. Both gardens reach 6×6 independently.
+The estufa remains separate. The new fence includes a broken bica, with repairs ordered at each spout. Tier two
+waters four rows. Tier three becomes useful at 5×5 and requires Nível 45. Optional bica costs are separate.
+
+Building costs 1.8 DAY at the 200,000 reference in `dayIncomeAt`. The materials match the first barn. The new
+garden costs 546,200 réis including all four expansions. One common cotton cycle nets 16 × (4 × 770 − 1,170) =
+30,560 réis at 4×4 and 68,760 at 6×6. At level 42 with perfect care in season, expected daily margins for one cycle
+are about 38,436 and 86,480 réis respectively. Cash recovery takes 9.37 and 6.32 days. Compare 17 nights for
+the first coop with four hens and 23 for the first barn with four cows, buying feed and collecting every day
+through the product quality streak. These scenarios assume enough energy and visits. They exclude building
+time, material gathering, optional bica costs, crop losses and time away.
 
 ### The Baú's steps (#409; each step is paid once, at the Baú, and it grows at once)
 

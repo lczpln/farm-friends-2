@@ -2,6 +2,9 @@ import { duration } from './format'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import {
+  BUILD_HOURS,
+  BUILD_ID,
+  PLACED_BUILDS,
   REPAIRS,
   REPAIRS_SOON,
   REPAIR_IDS,
@@ -77,6 +80,18 @@ it.each(['texts.ts', 'guideTexts.ts'])('keeps game figures out of the wiki copy 
     (match[1] ?? match[2] ?? '').replace(/\$\{[^}]+\}/g, ''),
   )
   expect(literals.filter((value) => /\b\d+/.test(value))).toEqual([])
+})
+
+it('lists the second garden with the same price, materials and hours as the farm', () => {
+  const id = BUILD_ID.secondGarden
+  const { nivel, reis, materials } = PLACED_BUILDS[id]
+  expect(buildRows().find((row) => row.id === id)).toMatchObject({
+    nivel,
+    reis,
+    icon: 'cerca',
+    materials: Object.entries(materials).map(([icon, qty]) => ({ icon, qty })),
+    workMs: BUILD_HOURS[id] * HOUR_MS,
+  })
 })
 
 describe('crop cards', () => {

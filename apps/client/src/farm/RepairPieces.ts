@@ -2,6 +2,8 @@ import { BicaFlow } from './BicaFlow'
 import { repairScaffold } from './repairFinish'
 import type { WorkSite } from './WorkSite'
 import {
+  SECOND_BICA_ID,
+  type GardenId,
   ESTUFA_SIDES,
   hasWeatherStationSite,
   repairFrame,
@@ -26,6 +28,8 @@ import { repairCardOf, type RepairReader } from './repairCard'
 
 /** What the repair pieces need from the farm scene. */
 export interface RepairPiecesParts {
+  secondLevel: () => number
+  openBica: (garden: GardenId) => void
   estufaCount: () => number
   site: WorkSite | undefined
   map: GameMap
@@ -56,15 +60,18 @@ interface RepairPiece {
  * bubble opens the piece's paper. The owner's doc and a visitor's room view both feed it.
  */
 export class RepairPieces {
-  private readonly bicaFlow = new BicaFlow()
+  private readonly bicaFlow = { first: new BicaFlow(), second: new BicaFlow() }
 
+  get secondLevel() {
+    return this.parts.secondLevel()
+  }
   get bicaLevel() {
     return this.parts.view().levels.bica ?? 0
   }
 
-  playBicaWater(): void {
-    const bica = this.imageOf('bica')
-    if (bica) this.bicaFlow.play(bica)
+  playBicaWater(garden: GardenId): void {
+    const bica = this.imageOf('bica', garden === 'second' ? SECOND_BICA_ID : undefined)
+    if (bica) this.bicaFlow[garden].play(bica)
   }
 
   private readonly pieces: RepairPiece[] = []
@@ -77,10 +84,15 @@ export class RepairPieces {
       const image = parts.pieceImages[index]
       const repair = image ? repairOfFrame(pieceNameOf(image)) : undefined
       if (!image || !repair) return
-      this.pieces.push({ repair, piece, image })
-      parts.tappable(piece, image, `${REPAIR_TARGET_PREFIX}${repair}`)
+      this.register(piece, image, repair)
     })
     this.sync()
+  }
+
+  register(piece: MapPiece, image: Phaser.GameObjects.Image, repair: RepairId) {
+    this.pieces.push({ repair, piece, image })
+    this.parts.tappable(piece, image, REPAIR_TARGET_PREFIX + repair)
+    this.shownLevels = null
   }
 
   /** The repair a tap target names, or undefined. */
@@ -90,8 +102,11 @@ export class RepairPieces {
   }
 
   /** The image of a repair's piece (the paper opens over it). */
-  imageOf(repair: RepairId): Phaser.GameObjects.Image | undefined {
-    return this.pieces.find((candidate) => candidate.repair === repair)?.image
+  imageOf(repair: RepairId, pieceId?: number): Phaser.GameObjects.Image | undefined {
+    return this.pieces.find(
+      (candidate) =>
+        candidate.repair === repair && (candidate.piece.id === SECOND_BICA_ID) === (pieceId === SECOND_BICA_ID),
+    )?.image
   }
 
   get site() {
@@ -109,8 +124,13 @@ export class RepairPieces {
   }
 
   /** The piece's bubble: its own icon and its name under it. */
-  bubbleOf(repair: RepairId): { caption: BubbleCaption; iconId: string } {
-    return { caption: { text: this.parts.site?.caption(repair) ?? REPAIR_NAME[repair] }, iconId: REPAIR_ICON[repair] }
+  bubbleOf(repair: RepairId, pieceId?: number): { caption: BubbleCaption; iconId: string } {
+    return {
+      caption: {
+        text: this.parts.site?.caption(repair, pieceId) ?? REPAIR_NAME[repair],
+      },
+      iconId: REPAIR_ICON[repair],
+    }
   }
 
   /** The piece's tag now, or null once it is fully mended (then it offers no bubble, #644). */
@@ -119,10 +139,12 @@ export class RepairPieces {
   }
 
   /** Its bubble was chosen: the tag opens over the piece. */
-  open(repair: RepairId): void {
-    if (this.parts.site?.choose(repair)) return
-    const image = this.imageOf(repair)
-    const card = this.cardOf(repair)
+  open(repair: RepairId, pieceId?: number): void {
+    if (this.parts.site?.choose(repair, pieceId)) return
+    const second = pieceId === SECOND_BICA_ID
+    if (repair === 'bica' && this.parts.reader().owner) return this.parts.openBica(second ? 'second' : 'first')
+    const image = this.imageOf(repair, pieceId)
+    const card = repair === 'bica' ? { name: REPAIR_NAME.bica, line: null, locked: false } : this.cardOf(repair)
     if (!image || !card) return
     const top = this.parts.toScreen({ x: image.x, y: image.y - image.displayHeight * image.originY })
     const bottom = this.parts.toScreen({ x: image.x, y: image.y + image.displayHeight * (1 - image.originY) })
@@ -138,7 +160,8 @@ export class RepairPieces {
     const planted = side ? this.parts.estufaCount() : 0
     const glass = side && planted ? (planted >= side * side ? 'estufa_cheia' : 'estufa_brotos') : undefined
     const expanding = side && working === 'estufa'
-    const key = JSON.stringify([levels, active, glass, expanding])
+    const secondLevel = this.parts.secondLevel()
+    const key = JSON.stringify([secondLevel, levels, active, glass, expanding])
     if (key === this.shownLevels) return
     const first = this.shownLevels === null
     this.shownLevels = key
@@ -146,7 +169,8 @@ export class RepairPieces {
     this.scaffold = undefined
     const atlas = this.parts.pieceImages[0]?.scene.textures.get(PIECES_ATLAS_KEY)
     for (const { repair, piece, image } of this.pieces) {
-      let level = levels[repair] ?? 0
+      const second = piece.id === SECOND_BICA_ID
+      let level = second ? secondLevel : (levels[repair] ?? 0)
       // The empty station site has no broken image. Use the scaffold itself as the tap target.
       if (repair === 'estacao' && active?.repair === repair && active.level === 1) {
         const frame = repairScaffold(active)
@@ -154,7 +178,7 @@ export class RepairPieces {
         if (atlas) this.parts.shadows.replace(piece.id, shadowStampOf(atlas, frame, piece, image.x, image.y))
         continue
       }
-      if (active?.repair === repair) {
+      if (active?.repair === repair && ('garden' in active && active.garden === 'second') === second) {
         level = active.level - 1
         this.scaffold = image.scene.add
           .image(image.x, image.y, PIECES_ATLAS_KEY, repairScaffold(active))
@@ -185,7 +209,7 @@ export class RepairPieces {
       image.setFrame(frame).setName(frame)
       if (atlas) this.parts.shadows.replace(piece.id, shadowStampOf(atlas, frame, piece, image.x, image.y))
     }
-    const blockers = JSON.stringify([levels, hasWeatherStationSite({ levels, working })])
+    const blockers = JSON.stringify([levels, secondLevel, hasWeatherStationSite({ levels, working })])
     if (!first && this.previousLevels !== blockers) this.parts.reblock()
     this.previousLevels = blockers
   }

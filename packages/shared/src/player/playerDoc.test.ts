@@ -8,6 +8,7 @@ import { totalXpToReach } from '../progress/level'
 import { maxEnergyForLevel } from '../energy/energy'
 import { isLayoutEmpty } from '../layout/layout'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
+import { emptyStall } from '../stall/emptyStall'
 import { TOUR_FIRST_STEP, TOUR_STEP } from '../tour/firstDayTour'
 
 const NOW = Date.UTC(2026, 11, 6, 12)
@@ -353,6 +354,13 @@ describe('upgradePlayerDoc', () => {
     const v37: Record<string, unknown> = { ...playedDoc(), v: 37 }
     delete v37.rockMarks
     expect(upgradePlayerDoc(v37).rockMarks).toEqual([])
+  })
+
+  it('upgrades a version 38 doc: an empty stall at the gate (#756)', () => {
+    const doc = playedDoc()
+    const v38: Record<string, unknown> = { ...doc, v: 38 }
+    delete v38.stall
+    expect(upgradePlayerDoc(v38)).toEqual({ ...doc, stall: emptyStall() })
   })
 
   it('upgrades a version 36 doc: the Baú as it was, no step paid (#409)', () => {

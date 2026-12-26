@@ -1,6 +1,6 @@
 import { ZONE_KIND } from '../constants/reach'
 import type { GameMap } from '../maps/GameMap'
-import type { GardenSize, PlayerDoc } from '../player/PlayerDoc'
+import type { GardenId, GardenSize, PlayerDoc } from '../player/PlayerDoc'
 
 /** Starting fenced garden dimensions (decided 2026-12-15): 4x4 = 16 cells. */
 export const GARDEN_START: Readonly<GardenSize> = { cols: 4, rows: 4 }
@@ -75,6 +75,11 @@ export function isCellInGarden(u: number, v: number, fieldOrigin: FieldOrigin, g
   return u >= u0 && u < u1 && v >= v0 && v < v1
 }
 
+/** Each garden starts at the same size and grows independently. */
+export function gardenSizeFor(doc: PlayerDoc, garden: GardenId = 'first'): GardenSize {
+  return garden === 'second' ? (doc.layout.secondGarden?.size ?? GARDEN_START) : (doc.garden ?? GARDEN_START)
+}
+
 /** The next expansion step beyond `garden`, or undefined once the garden is at its maximum size (6x6). */
 export function nextGardenStep(garden?: GardenSize): GardenStep | undefined {
   const { cols, rows } = garden ?? GARDEN_START
@@ -88,9 +93,13 @@ export function unlockedGardenStep(level: number, garden?: GardenSize): GardenSt
 }
 
 /** Applies the next unlocked garden expansion (called only after payment). Returns the applied step or null. */
-export function expandGarden(doc: PlayerDoc): GardenStep | null {
-  const step = unlockedGardenStep(doc.progress.level, doc.garden ?? GARDEN_START)
+export function expandGarden(doc: PlayerDoc, garden: GardenId = 'first'): GardenStep | null {
+  const second = doc.layout.secondGarden
+  if (garden === 'second' && (!second || second.building)) return null
+  const step = unlockedGardenStep(doc.progress.level, gardenSizeFor(doc, garden))
   if (!step) return null
-  doc.garden = { cols: step.cols, rows: step.rows }
+  const size = { cols: step.cols, rows: step.rows }
+  if (garden === 'second') second!.size = size
+  else doc.garden = size
   return step
 }

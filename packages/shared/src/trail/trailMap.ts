@@ -2,6 +2,8 @@ import type { Biome } from '../account/biomes'
 import { Ground } from '../ground/Ground'
 import { GROUND_TERRAIN } from '../ground/constants'
 import type { GroundTileset } from '../ground/GroundTileset'
+import type { Vec2 } from '../iso/vector'
+import type { GameMap } from '../maps/GameMap'
 import { MAP_ID, MAP_SPAWN } from '../maps/mapIds'
 import { DEFAULT_SPAWN } from '../maps/mapSchema'
 import type { TiledMap } from '../maps/tiled'
@@ -135,6 +137,10 @@ export function isTrailSpawnName(spawn: string): boolean {
 
 /** The spawn in front of a farm's gate. */
 export const gateSpawnOf = (farm: string): string => `${TRAIL_MAP.fromGateSpawnPrefix}${farm}`
+/** Where a farm's stall stands on a built trail (#756), if its gate is there. */
+export function stallSpotOf(map: Pick<GameMap, 'spawns'>, farm: string): Vec2 | undefined {
+  return map.spawns.get(TRAIL_MAP.stallSpotPrefix + farm)
+}
 /** The door through a farm's gate. */
 export const gateDoorOf = (farm: string): string => `${TRAIL_MAP.gateDoorPrefix}${farm}`
 /** The farm a gate's door leads to, or null for any other door. */
@@ -174,7 +180,11 @@ export function buildTrailMap(
   const laneMiddle = plan.laneV + laneTiles / 2
   map.addSpawn(DEFAULT_SPAWN, plan.villageU + 1, laneMiddle)
   map.addSpawn(TRAIL_MAP.fromVillageSpawn, plan.villageU + 1, plan.roadEndV)
-  for (const { farm, u } of plan.gates) map.addSpawn(gateSpawnOf(farm.farm), u + 1, laneMiddle)
+  const { stallOffset } = TRAIL_LAYOUT
+  for (const { farm, u } of plan.gates) {
+    map.addSpawn(gateSpawnOf(farm.farm), u + 1, laneMiddle)
+    map.addSpawn(TRAIL_MAP.stallSpotPrefix + farm.farm, u + stallOffset.u, plan.gateV + stallOffset.v)
+  }
   for (const { biome, u0, u1 } of plan.stretches) {
     map.addZone(biome, TRAIL_MAP.biomeZoneKind, { u0, v0: 0, u1, v1: plan.heightTiles - 1 })
   }
