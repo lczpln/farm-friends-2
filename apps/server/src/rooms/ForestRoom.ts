@@ -7,6 +7,7 @@ import {
   MAP_SPAWN,
   MORRO_POINT,
   FOREST_MSG,
+  FOREST_DOC_KEY,
   FOREST_TALLY,
   isTreeFrame,
   TRAVEL_MSG,
@@ -21,6 +22,7 @@ import {
   type ForestTally,
 } from '@ff2/shared'
 import { forestOf, type ForestHill } from './ForestHill'
+import { visitorHides, visitorTree } from './forestVisitor'
 import { forestRankingFor, tallyTree } from './forestRanking'
 import type { FarmRoomDeps } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
@@ -34,7 +36,10 @@ type ForestRoomDeps = Pick<FarmRoomDeps, 'store' | 'maps' | 'now' | 'random' | '
 const ForestRoot = schema({ stage: t.string(), hits: t.uint8(), u: t.float32(), v: t.float32() }, 'ForestRoot')
 type SeatData = NonNullable<SeatClient['userData']>
 type Worker = { doc: PlayerDoc; session: SeatData }
-const ForestRoomState = schema({ farmers: t.map(FarmerState), trees: t.map(ForestRoot) }, 'ForestRoom')
+const ForestRoomState = schema(
+  { farmers: t.map(FarmerState), trees: t.map(ForestRoot), visitorTree: t.uint32(), visitorHidden: t.boolean() },
+  'ForestRoom',
+)
 
 /** A root's `u`, `v` say where a tree planted off the map's own places stands. */
 /** One room for the hill. Only the server rolls drops and only the worker receives them. */
@@ -60,7 +65,10 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
     this.onMessage(FOREST_MSG.readRanking, (client) => this.onReadRanking(client))
   }
   private sync() {
-    this.hill.advance(this.deps.now())
+    const now = this.deps.now()
+    this.hill.advance(now)
+    this.state.visitorTree = visitorTree(this.hill.doc, now, () => this.deps.store.markWorldDirty(FOREST_DOC_KEY))
+    this.updateVisitor()
     const { trees, planted } = this.hill.doc
     this.state.trees.forEach((_, key) => {
       if (!trees[key] && !planted[key]) this.state.trees.delete(key)
@@ -77,6 +85,13 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
       root.hits = tree.hits
     }
   }
+  /** Share the hysteresis as well as the tree, even with someone entering while others are watching. */
+  private updateVisitor(): void {
+    const { visitorTree, farmers, visitorHidden } = this.state
+    const spot = visitorTree && this.hill.spots.get(visitorTree)
+    this.state.visitorHidden = !!spot && visitorHides(spot.position, farmers.values(), visitorHidden)
+  }
+
   protected override arrivalOf({ location: { mapId, x, y } }: PlayerDoc): Place {
     if (mapId !== MAP_ID.morro) throw new Error('Not in the forest')
     return { area: mapId, x, y }
@@ -92,6 +107,7 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
 
   /** The sky comes with the doc. */
   protected override sendDoc(client: SeatClient, doc: PlayerDoc): void {
+    this.updateVisitor()
     super.sendDoc(client, doc)
     this.sky.join(client)
   }
@@ -100,6 +116,7 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
     const farmer = this.state.farmers.get(client.sessionId)
     if (!farmer) return
     const result = applyMove(farmer, message, this.collisionOf(), client.userData!.steps, this.deps.now())
+    if (this.state.visitorTree) this.updateVisitor()
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
   }
 
