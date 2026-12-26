@@ -26,8 +26,8 @@ export interface OrderPaperHooks {
   /** The day's tickets have closed the empty column. */
   onGathered: () => void
   held: (order: VillageOrder) => number
-  /** What an order pays this player, their reputation's bonus included (#646). */
-  pay: (order: VillageOrder) => number
+  /** What an order gives this player: réis with their reputation's bonus (#646), and the XP of their Nível. */
+  reward: (order: VillageOrder) => { reis: number; xp: number }
   /** The time left until the board turns, in words. */
   resetsIn: () => string
 }
@@ -168,8 +168,8 @@ export class OrderPaper {
   }
 
   private fill(): void {
-    const { held, pay } = this.hooks
-    this.orders.forEach((order, index) => this.tickets[index]!.refresh(held(order), pay(order), order.done))
+    const { held, reward } = this.hooks
+    this.orders.forEach((order, index) => this.tickets[index]!.refresh(held(order), reward(order), order.done))
   }
 
   private sayAllDone(ms: number): void {

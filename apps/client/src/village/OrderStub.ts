@@ -17,6 +17,7 @@ export class OrderStub {
   private readonly paper: Phaser.GameObjects.Image
   private readonly coin: Phaser.GameObjects.Image
   private readonly amount: Phaser.GameObjects.BitmapText
+  private readonly xp: Phaser.GameObjects.BitmapText
   private readonly seed: Phaser.GameObjects.Image | undefined
 
   constructor(
@@ -30,12 +31,14 @@ export class OrderStub {
     word.setPosition(Math.round(pay.x - word.width / 2), pay.wordY)
     this.coin = scene.add.image(pay.x, extra ? pay.coinWithSeedY : pay.coinY, ICONS_KEY, iconFrame(scene, COIN_ICON))
     this.amount = addScreenText(scene, LABEL_FONT_KEY)
+    this.xp = addScreenText(scene, LABEL_FONT_KEY)
     this.body = scene.add.container(ticket.bodyWidth, 0, [
       addPaperShade(scene, this.paper),
       this.paper,
       word,
       this.coin,
       this.amount,
+      this.xp,
     ])
     if (extra) {
       const plus = addScreenText(scene, LABEL_FONT_KEY, ORDERS_TEXT.extra)
@@ -45,16 +48,22 @@ export class OrderStub {
     }
   }
 
-  /** What the order pays this player now: their reputation's bonus may change while the board is open (#646). */
-  setPay(reis: number): void {
-    const { x, amountBelow } = ORDERS_LOOK.pay
+  /** What the order gives this player now: their reputation's bonus (#646) and Nível may change while it is open. */
+  setReward(reis: number, xp: number): void {
+    const { x, amountBelow, xpBelow } = ORDERS_LOOK.pay
     this.amount.setText(formatReis(reis))
     this.amount.setPosition(Math.round(x - this.amount.width / 2), this.coin.y + amountBelow)
+    this.xp.setText(ORDERS_TEXT.xp(xp))
+    this.xp.setPosition(Math.round(x - this.xp.width / 2), this.coin.y + xpBelow)
   }
 
-  /** Where the coin and the seed are, inside the ticket. */
+  /** Where the coin, the XP and the seed are, inside the ticket. */
   get coinAt(): ScreenPoint {
     return this.inTicket(this.coin)
+  }
+
+  get xpAt(): ScreenPoint {
+    return this.inTicket(this.xp.getCenter())
   }
 
   get seedAt(): ScreenPoint | undefined {
@@ -77,6 +86,10 @@ export class OrderStub {
 
   hideCoin(): void {
     this.coin.setVisible(false)
+  }
+
+  hideXp(): void {
+    this.xp.setVisible(false)
   }
 
   /** The seed jumps out of the stub, about to fly. */

@@ -43,6 +43,8 @@ export interface LevelUpStage {
   raiseFarmer: (depth: number | undefined) => void
   /** The garden gate, on a map that has one (made after the show, so asked for when needed). */
   garden: () => LevelUpGarden | undefined
+  /** A sheet lies over the world: the farmer stays behind it instead of standing over its paper. */
+  isFarmerCovered?: () => boolean
 }
 
 interface Gain {
@@ -299,6 +301,7 @@ export class LevelUpCelebration {
 
   /** Down in the world the farmer hops, small stars flying from his feet. */
   private celebrateFarmer(): void {
+    if (this.stage.isFarmerCovered?.()) return
     const feet = this.stage.farmerFeet()
     this.stage.raiseFarmer(UI_DEPTH + LEVEL_UP.layer.farmer)
     this.stage.hopFarmer(LEVEL_UP.hop)

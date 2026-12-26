@@ -9,11 +9,13 @@ import {
   ORDER_REFUSAL,
   orderDay,
   orderPayFor,
+  orderXp,
   totalOf,
   VILLAGE_MSG,
   type DeliverOrderRequest,
   type OrdersReply,
   type VillageOrder,
+  type XpGain,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
@@ -28,6 +30,9 @@ import { waitWords } from '../ui/duration'
 import type { FarmHud } from '../ui/FarmHud'
 import { FriendPortraits } from '../ui/friends/FriendPortraits'
 import { DEFAULT_FLIGHT, FlyingIcons, type FlightLook, type ScreenPoint } from '../ui/kit/FlyingIcons'
+import { FloatingLabels } from '../ui/kit/FloatingLabels'
+import { XpFlight } from '../ui/hud/XpFlight'
+import type { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
 import { deliveryBeats, type DeliveryBeats } from './deliveryBeats'
 import { OrderPaper } from './OrderPaper'
 import type { OrderTicket } from './OrderTicket'
@@ -44,18 +49,20 @@ export interface OrderBoardParts {
   hud: FarmHud
   bag: BagPanel
   audio: GameAudio
+  levelUp: LevelUpCelebration
 }
 
 /**
  * The village order board (#194), any hour: tapping the mural asks the room for today's orders (drawn on the first
  * read after 05:00) and opens the board. A delivery shows on the server's answer: the items land on the ticket, the
- * stamp falls, the stub tears off and pays into the réis, its seed flies into the Bolsa, and the NPC thanks on the
+ * stamp falls, the stub tears off and pays into the réis and the Nível, its seed flies into the Bolsa, and the NPC thanks on the
  * ticket itself. A press without enough in the Bolsa is answered at once.
  */
 export class OrderBoard {
   private readonly paper: OrderPaper
   /** Items, coins and seeds fly over the tickets. */
   private readonly flying: FlyingIcons
+  private readonly xp: XpFlight
   /** What a read under way is for: opening the board, or the new day's orders on an open one. */
   private asking: 'open' | 'renew' | undefined
   private sending = false
@@ -65,6 +72,7 @@ export class OrderBoard {
 
   constructor(private readonly parts: OrderBoardParts) {
     const { scene, store, audio, room } = parts
+    this.xp = new XpFlight({ ...parts, labels: new FloatingLabels(scene) })
     this.flying = new FlyingIcons(scene, UI_DEPTH + ORDERS_LOOK.layer.flying)
     this.paper = new OrderPaper(scene, new FriendPortraits(scene), {
       onDeliver: (index) => this.choose(index),
@@ -72,7 +80,10 @@ export class OrderBoard {
       onPinned: () => audio.play(SOUND.pieceLand),
       onGathered: () => audio.play(SOUND.pieceLand),
       held: (order) => this.held(order),
-      pay: (order) => orderPayFor(store.doc, order.pay, store.now()),
+      reward: (order) => ({
+        reis: orderPayFor(store.doc, order.pay, store.now()),
+        xp: orderXp(store.doc.progress.level),
+      }),
       resetsIn: () => waitWords(nextOrdersAt(store.now()) - store.now()),
     })
     onRoomMessage<OrdersReply>(room, VILLAGE_MSG.orders, (reply) => this.onOrders(reply))
@@ -203,6 +214,7 @@ export class OrderBoard {
     })
     at(beats.coinsLeave, () => this.payOut(ticket, delivered.reis, beats.coins))
     at(beats.coinsGone, () => ticket?.hideCoin())
+    at(beats.xpLeaves, () => this.giveXp(ticket, delivered.xpGain))
     if (order.extra) {
       const seedId = order.extra
       at(beats.seedPops, () => ticket?.popSeed())
@@ -239,6 +251,15 @@ export class OrderBoard {
     )
   }
 
+  /** The XP lifts off the stub and flies to the Nível; one that fills it starts its show as it lands. */
+  private giveXp(ticket: OrderTicket | undefined, { xp, levelsGained, level }: XpGain): void {
+    const from = ticket?.xpCentre
+    ticket?.hideXp()
+    if (levelsGained > 0) this.parts.levelUp.arm(level - levelsGained, level)
+    if (from) this.xp.fly(xp, from, { holdMs: ORDERS_FEEL.xp.holdMs })
+    else this.xp.landed()
+  }
+
   /** The rare seed an order gives besides its pay (#196) flies from the stub into the Bolsa, which hops. */
   private giveSeed(ticket: OrderTicket | undefined, seedId: string): void {
     const { audio, bag } = this.parts
@@ -262,7 +283,8 @@ export class OrderBoard {
     if (!isVillageNpcId(npc) || !isOrderNpc(npc)) return
     const voice = VILLAGE_NPC_VOICE[npc]
     const speak = (semitones: number) => {
-      if (!note) this.parts.audio.play(voice.id, voice.semitones + semitones, ORDERS_SOUND.voiceGain)
+      const celebrating = this.parts.levelUp.shownLevel !== null
+      if (!note && !celebrating) this.parts.audio.play(voice.id, voice.semitones + semitones, ORDERS_SOUND.voiceGain)
     }
     const words = (note ? ORDER_NOTES : ORDER_LINES)[npc][line] ?? ''
     ticket?.reply(words, voice.speed ?? 1, speak, () => this.paper.gatherIfDone())

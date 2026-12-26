@@ -8,12 +8,12 @@ import type { BagPanel } from '../ui/BagPanel'
 import type { BagFullNote } from '../ui/BagFullNote'
 import type { PaperNote } from '../ui/kit/PaperNote'
 import type { FarmHud } from '../ui/FarmHud'
+import { XpFlight } from '../ui/hud/XpFlight'
 import type { StarReveal } from '../ui/StarReveal'
 import type { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
 import type { FlyingIcons } from '../ui/kit/FlyingIcons'
 import { DEFAULT_FLIGHT, type ScreenPoint } from '../ui/kit/FlyingIcons'
-import type { FloatingLabels, LabelLook } from '../ui/kit/FloatingLabels'
-import type { LabelFlight } from '../ui/kit/LabelFlight'
+import type { FloatingLabels } from '../ui/kit/FloatingLabels'
 import { payCoins } from '../ui/kit/payCoins'
 import type { Toast } from '../ui/kit/Toast'
 import type { Box } from '../names/nameBox'
@@ -30,6 +30,8 @@ const ENERGY_ICON = 'energia'
  * the réis. State itself is drawn by the widgets watching the store.
  */
 export class FarmFeel {
+  private readonly xp: XpFlight
+
   constructor(
     feedback: GameFeedback,
     private readonly parts: {
@@ -55,6 +57,7 @@ export class FarmFeel {
       payoutFrom: () => ScreenPoint
     },
   ) {
+    this.xp = new XpFlight(parts)
     feedback.on('harvested', (event) => this.harvested(event))
     feedback.on('collected', (event) => this.collected(event))
     feedback.on('toolStowed', (event) => this.toolStowed(event))
@@ -166,9 +169,9 @@ export class FarmFeel {
     }
     if (event.xp <= 0) return
     const xpAt = this.offTargets({ x: at.x, y: at.y - (event.stars > 0 ? XP_LABEL.above : 0) })
-    if (this.isCovered) this.xpLanded()
+    if (this.isCovered) this.xp.landed()
     else if (event.restedXp > 0) this.flyBonusXp(event, xpAt)
-    else this.flyXp(event.xp, xpAt, { holdMs: XP_LABEL.holdMs + Math.max(0, event.stars - 1) * STAR_REVEAL.everyMs })
+    else this.xp.fly(event.xp, xpAt, { holdMs: XP_LABEL.holdMs + Math.max(0, event.stars - 1) * STAR_REVEAL.everyMs })
   }
 
   /** The plant's own XP, and what the bonus adds brought to it: "x2", or "+37" when the last of it covers only a part. */
@@ -177,7 +180,7 @@ export class FarmFeel {
     const { bonus } = XP_LABEL
     const plantXp = xp - restedXp
     const tagPopsMs = labels.busy ? bonus.inRowMs : Math.max(bonus.leastMs, stars * STAR_REVEAL.everyMs)
-    const flight = this.flyXp(plantXp, at, {
+    const flight = this.xp.fly(plantXp, at, {
       holdMs: bonus.holdMs,
       tag: { text: restedXp === plantXp ? bonus.double : bonus.part(restedXp), tint: bonus.tint },
       tagPopsMs,
@@ -193,31 +196,11 @@ export class FarmFeel {
     const xp = Math.floor(event.xp)
     if (xp <= 0) return
     if (this.isCovered) {
-      this.xpLanded()
+      this.xp.landed()
       return
     }
     const at = this.above(event)
-    this.flyXp(xp, this.offTargets({ x: at.x, y: at.y - XP_LABEL.above }), { holdMs: XP_LABEL.holdMs })
-  }
-
-  /** "+N XP" rises at `at`, holds, then flies into the Nível medal. */
-  private flyXp(xp: number, at: ScreenPoint, look: Omit<LabelLook, 'flyMs'>): LabelFlight {
-    const { labels, hud, audio } = this.parts
-    return labels.riseThenFly(
-      XP_LABEL.text(xp),
-      at,
-      () => hud.levelCentre(),
-      { ...look, flyMs: XP_LABEL.flyMs },
-      { tag: () => audio.play(SOUND.confirm, XP_LABEL.bonus.semitones), land: () => this.xpLanded() },
-    )
-  }
-
-  /** XP is in the ring: it fills, and a new Nível may start its show. */
-  private xpLanded(): void {
-    const { hud, audio, levelUp } = this.parts
-    hud.pulseLevel()
-    audio.play(SOUND.xpIn)
-    levelUp.xpLanded()
+    this.xp.fly(xp, this.offTargets({ x: at.x, y: at.y - XP_LABEL.above }), { holdMs: XP_LABEL.holdMs })
   }
 
   /** A new Nível: its show starts when the harvest's "+XP" lands in the ring (LevelUpCelebration). */

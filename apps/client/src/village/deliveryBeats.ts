@@ -13,6 +13,8 @@ export interface DeliveryBeats {
   coinsLeave: number
   /** The coin on the stub is gone with the last one. */
   coinsGone: number
+  /** The XP lifts off the stub. */
+  xpLeaves: number
   seedPops: number
   seedLeaves: number
   dropStub: number
@@ -23,7 +25,7 @@ export interface DeliveryBeats {
 
 /** The items land, the stamp falls, the stub tears and pays out, the seed leaves, the stub drops, the NPC thanks. */
 export function deliveryBeats(order: { qty: number; reis: number; withSeed: boolean }): DeliveryBeats {
-  const { maxItemsFlying, stamp, tear, coins: pay, seed, drop, reply } = ORDERS_FEEL
+  const { maxItemsFlying, stamp, tear, coins: pay, xp, seed, drop, reply } = ORDERS_FEEL
   const items = Math.min(order.qty, maxItemsFlying)
   const coins = Math.min(Math.max(1, order.reis), FEEL.maxCoinsFlying)
   const itemLandings = FlyingIcons.landings(items, MONEY_FLIGHT)
@@ -38,6 +40,7 @@ export function deliveryBeats(order: { qty: number; reis: number; withSeed: bool
     tear: tearAt,
     coinsLeave,
     coinsGone: coinsLeave + coinLandings.spreadMs,
+    xpLeaves: coinsLeave + xp.afterCoinsMs,
     seedPops: coinsLeave + seed.popMs,
     seedLeaves: coinsLeave + seed.leaveMs,
     dropStub: coinsLeave + (order.withSeed ? drop.withSeedMs : drop.ms),

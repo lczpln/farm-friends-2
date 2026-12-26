@@ -1,5 +1,5 @@
 import { atDensity } from '@ff2/shared'
-import { PAPER_INK } from './ui'
+import { PAPER_INK, XP_LABEL } from './ui'
 
 /** The village order board (#194): what its tickets say. */
 export const ORDERS_TEXT = {
@@ -18,6 +18,8 @@ export const ORDERS_TEXT = {
   missing: (qty: number) => (qty === 1 ? 'Falta 1' : `Faltam ${qty}`),
   /** Before the rare seed an order gives besides its pay (#196). */
   extra: '+',
+  /** The Nível XP an order gives, on its stub: the same words that fly to the medal. */
+  xp: XP_LABEL.text,
   /** The board's foot, before a clock and the time left, as in the theft notices (Lucas 2026-12-24). */
   resets: 'Reseta em',
 } as const
@@ -111,15 +113,16 @@ export const ORDERS_LOOK = {
    * close enough for the second to clear the stamp.
    */
   reply: { x: atDensity(7), y: atDensity(17.5), lineSpacing: atDensity(-2), width: atDensity(93) },
-  /** The stub: its word, coin, amount and, under them, the rare seed. Without a seed the pay stands lower. */
+  /** The stub: its word, coin, amount, XP and, under them, the rare seed. Without a seed they stand lower. */
   pay: {
     x: atDensity(24),
     wordY: atDensity(4),
-    coinY: atDensity(28),
-    coinWithSeedY: atDensity(20.5),
-    amountBelow: atDensity(7),
-    plus: { x: atDensity(-11.5), y: atDensity(44) },
-    seed: { x: atDensity(4), y: atDensity(48.5) },
+    coinY: atDensity(24),
+    coinWithSeedY: atDensity(17),
+    amountBelow: atDensity(6),
+    xpBelow: atDensity(14),
+    plus: { x: atDensity(-11.5), y: atDensity(46) },
+    seed: { x: atDensity(4), y: atDensity(50.5) },
   },
   bar: { short: { top: 0xe08a3c, bottom: 0xc4682a }, ready: { top: 0x86b04e, bottom: 0x5f8f38 } },
   ink: { text: PAPER_INK, short: 0xb3412f, ready: 0x3f6b2a },
@@ -156,6 +159,8 @@ export const ORDERS_FEEL = {
   /** The stub tears off along the holes once the stamp is read, then waits for its pay to leave. */
   tear: { afterStampMs: 100, x: atDensity(3.5), y: atDensity(-1.5), ms: 130 },
   coins: { afterTearMs: 80 },
+  /** The XP lifts off the stub behind the coins and flies to the Nível. */
+  xp: { afterCoinsMs: 180, holdMs: 260 },
   /** The rare seed jumps out of the stub, then flies into the Bolsa. */
   seed: { popMs: 260, leaveMs: 430, scale: 1.45, lift: atDensity(3), ms: 130 },
   /** The empty stub turns and falls off the board; later when a seed had to leave it first. */

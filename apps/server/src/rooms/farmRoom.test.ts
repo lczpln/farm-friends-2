@@ -69,6 +69,7 @@ import {
   VILLAGE_DOC_KEY,
   goldenTierOf,
   ORDER_REFUSAL,
+  orderXp,
   type OrdersReply,
   VILLAGE_MSG,
   VILLAGE_PIECE,
@@ -2979,7 +2980,12 @@ describe('village rooms', () => {
       atBoard.send(VILLAGE_MSG.deliverOrder, { index: 0 })
       const delivered = await answers.next()
       // At 02:00 the NPC sleeps: the line is a note left on the mural.
-      expect(delivered.delivered).toMatchObject({ index: 0, reis: order.pay, note: true })
+      expect(delivered.delivered).toMatchObject({
+        index: 0,
+        reis: order.pay,
+        xpGain: { xp: orderXp(store.getPlayer(eva.id)!.progress.level) },
+        note: true,
+      })
       expect(delivered.doc.orders.list[0]!.done).toBe(true)
       expect(store.getPlayer(eva.id)!.wallet.reis).toBe(reis + order.pay)
       atBoard.send(VILLAGE_MSG.deliverOrder, { index: 0 })

@@ -10,6 +10,11 @@ export const ORDERS = {
   payFactor: 1.5,
   /** The day's orders together pay at most this share of a day's income at the player's Nível (DAY). */
   dayIncomeShare: 0.25,
+  /**
+   * XP a delivered order gives, as a share of the XP the player's Nível asks (Lucas 2026-12-26: a small edge for who
+   * delivers every day). By the economy sim a casual player who fills every board is about one Nível ahead on day 30.
+   */
+  xpLevelShare: 0.02,
   /** The board turns at this Brasília hour, with the village bell. */
   dayStartHour: 5,
   /**

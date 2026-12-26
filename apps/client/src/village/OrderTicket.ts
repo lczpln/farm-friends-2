@@ -121,7 +121,7 @@ export class OrderTicket {
   }
 
   /** The ask against what the Bolsa holds, and the pay. A delivered order keeps the pay it had. */
-  refresh(held: number, reis: number, done: boolean): void {
+  refresh(held: number, reward: { reis: number; xp: number }, done: boolean): void {
     if (!this.alive) return
     const { ink, bar, action, ticket } = ORDERS_LOOK
     const { qty } = this.order
@@ -136,7 +136,7 @@ export class OrderTicket {
     this.plank.setVisible(this.delivering || (!done && !short))
     this.missing.setVisible(short)
     if (short) centreInkOn(this.missing.setText(ORDERS_TEXT.missing(qty - held)), ticket.bodyWidth / 2, action.y)
-    if (!done) this.stub.setPay(reis)
+    if (!done) this.stub.setReward(reward.reis, reward.xp)
   }
 
   /** Delivered before the board opened: stamped, its stub gone, the paper pale. */
@@ -232,6 +232,10 @@ export class OrderTicket {
     if (this.alive) this.stub.hideCoin()
   }
 
+  hideXp(): void {
+    if (this.alive) this.stub.hideXp()
+  }
+
   popSeed(): void {
     if (this.alive) this.stub.popSeed()
   }
@@ -320,6 +324,10 @@ export class OrderTicket {
 
   get coinCentre(): ScreenPoint | undefined {
     return this.alive ? this.onScreen(this.stub.coinAt) : undefined
+  }
+
+  get xpCentre(): ScreenPoint | undefined {
+    return this.alive ? this.onScreen(this.stub.xpAt) : undefined
   }
 
   get seedCentre(): ScreenPoint | undefined {

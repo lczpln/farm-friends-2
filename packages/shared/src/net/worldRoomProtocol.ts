@@ -1,5 +1,6 @@
 import type { MachineId } from '../constants/machines'
 import type { FishingGearRefusal } from '../fishing/gear'
+import type { XpGain } from '../commands/runFarmCommand'
 import type { PlaceRefusal } from '../commands/placeRules'
 import type { DonationAmount } from '../constants/donation'
 import type { DecorationId, DecorationRefusal } from '../decoration'
@@ -231,10 +232,10 @@ export interface OrdersReply {
   doc: PlayerDoc
   serverTime: number
   /**
-   * A delivery: which order, what it paid and the NPC's line (an index into ORDER_LINES), or why not. While the
+   * A delivery: which order, what it paid, the Nível XP it gave and the NPC's line (an index into ORDER_LINES), or why not. While the
    * village is closed the NPC sleeps: `note` is true and the line is a note left on the mural (ORDER_NOTES).
    */
-  delivered?: { index: number; reis: number; line: number; note: boolean }
+  delivered?: { index: number; reis: number; xpGain: XpGain; line: number; note: boolean }
   refusal?: OrderRefusal | PlaceRefusal
 }
 

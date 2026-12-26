@@ -120,6 +120,7 @@ import { WorldLighting } from '../world/WorldLighting'
 import { Toast } from '../ui/kit/Toast'
 import { FlyingIcons } from '../ui/kit/FlyingIcons'
 import { DonationBox } from '../village/DonationBox'
+import { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
 import { OrderBoard } from '../village/OrderBoard'
 import { CidaForge } from '../village/CidaForge'
 import { TioCarpentry } from '../village/TioCarpentry'
@@ -218,6 +219,7 @@ export class VillageScene extends Phaser.Scene {
   private donationPiece: MapPiece | undefined
   /** The order board on the mural (#194). */
   private orderBoard!: OrderBoard
+  private levelUp!: LevelUpCelebration
   private orderBoardPiece: MapPiece | undefined
   private toast!: Toast
   /** The buildings the NPCs go into at night, by their image: a tap there answers while they sleep. */
@@ -515,6 +517,7 @@ export class VillageScene extends Phaser.Scene {
         this.npcs.sendAway('cedinho', path, CARPENTRY_FEEL.leaveTilesPerSecond, CARPENTRY_FEEL.fadeMs, () => undefined),
     })
     this.donation = this.createDonationBox(pieceImages)
+    this.levelUp = this.createLevelUp()
     this.orderBoard = this.createOrderBoard(pieceImages)
     this.time.addEvent({
       delay: FARM_REFRESH_MS,
@@ -675,7 +678,8 @@ export class VillageScene extends Phaser.Scene {
         this.trailPin?.owns(o) === true ||
         this.talk.owns(o) ||
         this.donation.owns(o) ||
-        this.orderBoard.owns(o),
+        this.orderBoard.owns(o) ||
+        this.levelUp.owns(o),
     )
   }
 
@@ -853,6 +857,21 @@ export class VillageScene extends Phaser.Scene {
     })
   }
 
+  /** An order's XP may fill the Nível here: the same show as on the farm. */
+  private createLevelUp(): LevelUpCelebration {
+    return new LevelUpCelebration(this, {
+      now: () => this.store.now(),
+      hud: this.hud,
+      bag: this.bag,
+      audio: this.audio,
+      farmerFeet: () => this.worldToScreen(this.player.sprite),
+      hopFarmer: (look) => this.player.hop(look),
+      raiseFarmer: (depth) => this.player.setRaised(depth),
+      garden: () => undefined,
+      isFarmerCovered: () => this.orderBoard.isOpen,
+    })
+  }
+
   /** The order board on the mural (#194), fed by the room. */
   private createOrderBoard(pieceImages: readonly Phaser.GameObjects.Image[]): OrderBoard {
     // The village's own mural takes the orders bubble; the one at the forge door is the forge's (#171).
@@ -868,6 +887,7 @@ export class VillageScene extends Phaser.Scene {
       hud: this.hud,
       bag: this.bag,
       audio: this.audio,
+      levelUp: this.levelUp,
     })
   }
 
