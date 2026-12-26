@@ -215,7 +215,7 @@ export class OthersFishing implements NameNeighbour {
     this.effects.burst(
       EFFECT.splash,
       { x: at.x, y: at.y + BOBBER.dipPx },
-      { depth: depthOfFoot(at.y), fromFrame: 0, flipX },
+      { depth: depthOfFoot(at.y), fromFrame: OTHERS_FISHING.splashFromFrame, flipX },
     )
   }
 

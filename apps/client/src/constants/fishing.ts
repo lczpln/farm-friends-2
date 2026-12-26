@@ -182,6 +182,8 @@ export const OTHERS_FISHING = {
   rod: { halfWidth: atDensity(14), top: atDensity(38), bottom: atDensity(20) },
   /** The rod goes up this long after the cast is seen: the name over the angler has gone by then. */
   castLeadMs: 120,
+  /** The splash's first frame is a small ring that reads as a square, not as water. */
+  splashFromFrame: 2,
   /** The strike: the rod jerks back and stays there for a moment while water flies up all round the float. */
   strike: {
     frame: ROD_BACK_FRAME,
