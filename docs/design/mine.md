@@ -52,8 +52,8 @@ Status: **numbers approved by the owner, 2026-12-15** (issue #178). The code rea
   `pedra-mina` stone. Each is a cave block: slate walls along the back edges, the bank under the front edges, outcrops
   that differ by band, zones `rochas` (where the day's rocks may stand, #181) and `escada` (where the stair may open,
   #183, never sharing a cell with a rock zone; `pnpm check:maps` checks both are free and walkable), standing torches
-  (`tocha`), and a three-tile stone ledge beyond the front bank. Its door `para-vila` leads back to the village spawn
-  `da-mina`. Arrivals from the village or a stair stand just inside the ledge. Cart stops retain their own spawn.
+  (`tocha`), and a three-tile stone ledge beyond the front bank. Its door `para-morro` leads back to the Morro's spawn
+  `da-mina`. Arrivals through the mouth or a stair stand just inside the ledge. Cart stops retain their own spawn.
   The slate and stalagmites have no footprint. The back wall band blocks movement. The cart and track share
   `mina-cacamba.glb`, with the wheels drawn over static two-tile rail sections running towards the wall along -u.
   Shared `mineMapFileOfFloor` picks the file. Dev-login builds can enter with `?debug&mina=<floor>`.
@@ -93,4 +93,8 @@ Status: **numbers approved by the owner, 2026-12-15** (issue #178). The code rea
   `passageCrack`), `mine/PassageBar` (the theft bar's paper, blue fill, "3 batendo"), the break played in code
   (`PASSAGE_BREAK_FEEL`: strain, flash, chips and dust, pieces sinking, 2 px camera shake for 200 ms, `pedra_quebra`,
   "A passagem abriu!"), then `pedra-passagem_quebrada` popping up with "Descer".
-- Not in #179/#180/#181/#183: the mine mouth in the village and the cart (#184).
+- Not in #179/#180/#181/#183: the mine mouth and the cart (#184).
+- The mouth (#184) stands on the Morro de todos, in a clearing past the bridge (Lucas 2026-12-26; it was at the end of
+  the serra lane in Vila do Sino): one more reason to go there, and the hill was cut to feed this mine (`game-design.md`
+  section 7). `maps/morro.tmj` is edited by hand: door `para-mina`, spawn `da-mina`. Five of its 200 trees moved to make room and
+  kept their ids; trees players had planted there move to the nearest free grass (`ForestHill.makeWayForTheMap`).

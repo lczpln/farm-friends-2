@@ -170,7 +170,7 @@ export const LETTER_TEXT = {
   greeting: 'Oi, {nome}!',
   greetingNoName: 'Oi!',
   uncle: 'Ô, {sobrinho}!',
-  mine: 'A boca da mina lá na serra tá destrancada pra você. Leva a picareta.',
+  mine: 'A boca da mina lá no Morro tá destrancada pra você. Leva a picareta.',
   forge: 'Aprendi a fazer {lista}.',
   recipes: 'Já vendo {lista}.',
   visitForge: 'Passa na forja de dia que eu te mostro.',

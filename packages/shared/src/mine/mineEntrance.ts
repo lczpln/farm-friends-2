@@ -5,11 +5,11 @@ import { isRiverOpen, RIVER_DOOR, RIVER_REFUSAL, type RiverRefusal } from '../ri
 import { MINE_CART_STOPS, MINE_FLOORS, MINE_OPEN_LEVEL } from './constants'
 
 /**
- * The way into A Lavra (#184): the mouth at the end of the serra lane in Vila do Sino, boarded until the player reads
+ * The way into A Lavra (#184): the mouth in a clearing past the Morro's bridge (Lucas 2026-12-26), boarded until the player reads
  * Dona Cida's letter, and the cart that takes them between the floors it stops at once they have reached them.
  */
 
-/** The village door in front of the mine's mouth. */
+/** The Morro's door in front of the mine's mouth. */
 export const MINE_DOOR = 'para-mina'
 
 /** The cart's piece on the floors' maps; standing by it is where the ride starts. */
@@ -60,7 +60,7 @@ export function doorRefusal(doc: PlayerDoc, door: string): MineEntranceRefusal |
 }
 
 /** Through the mouth, the player starts on the first floor. */
-export function enterMineFromVillage(doc: PlayerDoc): void {
+export function enterMineByMouth(doc: PlayerDoc): void {
   reachFloor(doc, 1)
 }
 

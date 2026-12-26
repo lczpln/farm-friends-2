@@ -135,8 +135,16 @@ export const cartStopLabel = (floor: number): string => `Andar ${floor}`
 /** What the cart's bubble does: it opens the list of stops (#649). Not written on screen (Lucas). */
 export const CART_LIST_LABEL = 'Viajar'
 
-/** The mine's mouth in the village (#184, art #189): boarded until the mine letter is read, then open with lit lanterns. */
+/** The mine's mouth on the Morro (#184, art #189): boarded until the mine letter is read, then open with lit lanterns. */
 export const MINE_MOUTH_FRAME = { boarded: 'mina-boca_fechada', open: 'mina-boca' } as const
+
+/** The way to the mine on the Morro (Lucas 2026-12-26): the edge pin with its mouth. */
+export const MINE_PIN = {
+  icon: 'desbloqueio-mina',
+  /** The opening and its lanterns around the middle of the door (world px): the pin shows once none of it is in view. */
+  halfWidth: atDensity(40),
+  height: atDensity(60),
+} as const
 
 /** A step at the boarded mouth: the boards rattle (a short side jolt, there and back) with the soft no. */
 export const MINE_MOUTH_FEEL = {

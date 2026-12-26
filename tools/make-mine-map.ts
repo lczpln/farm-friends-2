@@ -295,11 +295,11 @@ function writeFloor(file: MineMapFile): void {
   map.addPieces([...layout.outcrops, ...decorativeGear], { scenery: true })
   for (const rect of EDGE_BLOCKERS) map.addCollision(rect)
   map.addSpawn(DEFAULT_SPAWN, ...ARRIVAL)
-  map.addSpawn(MAP_SPAWN.mineFromVillage, ...ARRIVAL)
+  map.addSpawn(MAP_SPAWN.mineFromMouth, ...ARRIVAL)
   map.addSpawn(MAP_SPAWN.mineFromCart, cart[1], cart[2] + CART_ARRIVAL_IN_FRONT_TILES)
   layout.rocks.forEach((rect, i) => map.addZone(`${MINE_ZONE.rocks}-${i + 1}`, MINE_ZONE.rocks, rect))
   layout.stair.forEach((rect, i) => map.addZone(`${MINE_ZONE.stair}-${i + 1}`, MINE_ZONE.stair, rect))
-  map.addDoor('para-vila', EXIT, MAP_ID.village, MAP_SPAWN.villageFromMine)
+  map.addDoor('para-morro', EXIT, MAP_ID.morro, MAP_SPAWN.morroFromMine)
   map.write(`${file}.tmj`)
 }
 

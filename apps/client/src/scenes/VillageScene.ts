@@ -92,7 +92,6 @@ import { RemoteFarmers } from '../net/RemoteFarmers'
 import { requestTravel } from '../net/requestTravel'
 import { ForestPin } from '../village/ForestPin'
 import { TrailPin } from '../village/TrailPin'
-import { MineMouth } from '../village/MineMouth'
 import { waitForDoc } from '../net/roomLoad'
 import { GameClock } from '../state/GameClock'
 import { PlayerStore } from '../state/PlayerStore'
@@ -221,8 +220,6 @@ export class VillageScene extends Phaser.Scene {
   private orderBoard!: OrderBoard
   private orderBoardPiece: MapPiece | undefined
   private toast!: Toast
-  /** A Lavra's mouth at the end of the serra lane (#184): boarded or open. */
-  private mineMouth!: MineMouth
   /** The buildings the NPCs go into at night, by their image: a tap there answers while they sleep. */
   private readonly homes = new Map<Phaser.GameObjects.GameObject, VillageNpcId>()
   private readonly scratch = vec2()
@@ -320,7 +317,6 @@ export class VillageScene extends Phaser.Scene {
     const groundLayer = new GroundLayer(this, VILLAGE_MAP_KEY, ground, GROUND_TILESET_TEXTURE_KEY, road, forestRoad)
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, worldBoundsOf(this.map))
     this.shadows = shadows
-    this.mineMouth = new MineMouth(this, this.map, pieceImages, this.store.doc)
     this.lighting = new WorldLighting(this, litGroundOfMap(this.map, ground), DEBUG_HOUR)
     this.lighting.addPieceLights(pieceImages)
     this.fountain = FountainWater.in(this, pieceImages)
@@ -368,7 +364,6 @@ export class VillageScene extends Phaser.Scene {
     this.interactions = new Interactions(this.map, pieceImages)
     // Village trees and rocks are scenery, just like those along the trail.
     for (const piece of this.map.pieces) if (wildSheetOf(piece.piece)) this.interactions.removePiece(piece.id)
-    this.mineMouth.takeTaps(this.interactions)
     this.addForgeBoard(pieceImages)
     const board = fishingBoardOf(this.map)
     this.fishingBoard = board ? pieceImages[this.map.pieces.indexOf(board)] : undefined
@@ -926,12 +921,7 @@ export class VillageScene extends Phaser.Scene {
       this.reporter.report(this.player.position, this.player.facing, false)
       void requestTravel(room, door.name).then((mapId) => {
         if (!this.scene.isActive()) return
-        if (!mapId) {
-          if (this.mineMouth.isMouthDoor(door.name)) {
-            this.mineMouth.refuse(this.store.doc, this.toast, (id) => this.audio.play(id))
-          } else this.audio.play(SOUND.denied)
-          return
-        }
+        if (!mapId) return this.audio.play(SOUND.denied)
         this.leaving = true
         fadeToMap(this, mapId)
       })

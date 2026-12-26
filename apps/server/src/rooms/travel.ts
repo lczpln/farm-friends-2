@@ -1,7 +1,7 @@
 import {
   checkTravel,
   doorRefusal,
-  enterMineFromVillage,
+  enterMineByMouth,
   farmOfGateDoor,
   gateSpawnOf,
   finishTheftVisit,
@@ -39,7 +39,7 @@ export function travelThroughDoor(
   const target = checkTravel(from, request.door, at, maps.spawnOf)
   if (typeof target === 'string' || target.door.interior || doorRefusal(doc, request.door))
     return { door: request.door, mapId: null }
-  if (target.mapId === MAP_ID.mine) enterMineFromVillage(doc)
+  if (target.mapId === MAP_ID.mine) enterMineByMouth(doc)
   doc.location = { mapId: target.mapId, x: target.position.x, y: target.position.y }
   if (target.mapId === MAP_ID.trail) doc.location.spawn = target.door.targetSpawn
   return { door: request.door, mapId: target.mapId }
