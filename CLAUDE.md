@@ -384,7 +384,9 @@ it was drawn by the same artist as that house.
 - Interaction (Lucas, 2026-12-05): a tap never walks by itself; it opens paper bubbles where it landed (while he works
   it may speak to his queue instead: Chores below), "walk"
   first (empty ground: "walk" only; a thing with actions: walk + its actions, as an arc). Dragging pans the camera:
-  two fingers always, one finger unless the drag starts on a bubble or a tool is in hand (then it paints). The camera
+  two fingers always, one finger unless the drag starts on a bubble or a tool is in hand (then it paints). On a map an
+  object hears `pointerup` only for a tap that began on it, never for a drag let go over it (`input/tapsOnly`, Lucas
+  2026-12-25); one that reads its own drags calls `hearDrags`. The camera
   follows the player again on a walk order. While a pan leaves the farmer off the screen, a paper pin with their head
   rides the edge pointing at them (`ui/FarmerPin`, farm and village, clear of the HUD and the Bolsa); a tap on it glides
   the view back (Lucas, 2026-12-10). Pins never cover each other (Lucas 2026-12-25, `ui/pinBeside`, `PINS_BESIDE`): the
@@ -562,6 +564,7 @@ it was drawn by the same artist as that house.
   quad is sheared as it is drawn, by whole art px (`world/leaningImage`), so it costs no draw and no art; what lies over
   a crop (tap outline, ice) leans with it by `leanWith`. `world/ChimneySmoke` puts smoke on the pieces in `CHIMNEYS` (add
   a new house's chimney there; none in a storm), `world/Butterflies` at most three over the flowers in view.
+  Fireflies (looks only, not the porch jar's) shelter from the rain: fewer in a drizzle, none from medium rain on (`firefliesOutIn`).
 - Pieces lit by normal maps (Lucas, 2026-12-10, "cor com normal map" all day): atelier `export.delit` exports the
   pieces atlas as de-lit colour + normal map (`pecas_luz`, loaded under `pecas` by `world/litPiecesPack`). Every
   pieces-atlas object is lit (`world/PieceLighting`, owned by WorldLighting): our own `applyLighting`

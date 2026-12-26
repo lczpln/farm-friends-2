@@ -92,6 +92,8 @@ export const FIREFLIES = {
   /** Share of a blink spent lit, and how long it takes to light up or go out (ms), so the eye can follow one. */
   litShare: 0.65,
   fadeMs: 350,
+  /** How long one takes to go in from the rain, or to come back out after it (ms). */
+  shelterMs: 1200,
 } as const
 
 /** Sun dust: a few warm motes rising slowly in the low sun's light (golden hours only). */
