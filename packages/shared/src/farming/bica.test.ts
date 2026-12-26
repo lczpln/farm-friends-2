@@ -50,6 +50,31 @@ describe('bica (#277)', () => {
     expect(doc.energy).toEqual(energy)
     expect(doc.tools.canCharges).toBe(can)
   })
+  it.each([-1, 0, 1])(
+    'settles the second repair at dawn %+i ms without changing the first clock or greenhouse',
+    (offset) => {
+      const state = farm(1, 4)
+      const { doc } = state
+      doc.layout.secondGarden = { u: 6, v: 6, bica: 0 }
+      doc.estufa = { '1,1': { tilled: true, wetUntil: 0, crop: null } }
+      doc.builds.push({
+        id: 1,
+        what: { repair: 'bica', garden: 'second', level: 1 },
+        place: null,
+        startedAt: dawn - DAY_MS,
+        readyAt: dawn + offset,
+        helpers: [],
+      })
+      const { outcome } = executeFarmCommand(state, { type: FARM_COMMAND.tick }, dawn + HOUR_MS)
+      expect(doc.tiles['1,1']!.wetUntil).toBe(dawn + WET_FLOOR_MS)
+      expect(doc.tiles['8,8']!.wetUntil).toBe(offset <= 0 ? dawn + WET_FLOOR_MS : 0)
+      expect(doc.estufa['1,1']!.wetUntil).toBe(0)
+      expect(outcome.bica?.secondRows?.length ?? 0).toBe(offset <= 0 ? 2 : 0)
+      expect(bicaDue(doc, dawn + HOUR_MS)).toBe(false)
+      expect(doc.layout.secondGarden.bica).toBe(1)
+      expect(doc.repairs.bica).toBe(1)
+    },
+  )
   it('never backdates a 10:00 repair, then waters on the following morning', () => {
     const state = farm(0)
     const { doc } = state

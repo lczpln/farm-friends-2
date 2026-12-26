@@ -1,3 +1,6 @@
+import { GARDEN_START } from '../farming/garden'
+import { BUILD_ID } from '../constants/builds'
+import { gardenPiece, originForMove } from './gardenLayout'
 import { PREVIOUS_BUILD, BUILD_FRAME, type PlacedBuildId } from '../constants/construction'
 import { orderPlacedBuild } from '../coop/construction'
 import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plots'
@@ -5,11 +8,19 @@ import type { Vec2 } from '../iso/vector'
 import { footAnchor, placedShape } from './footAnchor'
 import { MAP_ID } from '../maps/mapIds'
 import type { PlacedPiece } from '../player/PlayerDoc'
-import { checkPlacement, PLACEMENT_REFUSAL, type PlacementFarm } from './placement'
+import { checkGardenPlacement, checkPlacement, PLACEMENT_REFUSAL, type PlacementFarm } from './placement'
 
 /** An upgrade replaces its own footprint in the placement check. Its anchor may never move. */
 export function buildCandidate(farm: PlacementFarm, what: PlacedBuildId, wanted: Vec2) {
   const layout = farm.doc.layout
+  if (what === BUILD_ID.secondGarden) {
+    const { id, position } = gardenPiece(originForMove(wanted), GARDEN_START, 'second')
+    const piece: PlacedPiece = { id, position, frame: BUILD_FRAME[what], map: MAP_ID.farm }
+    const refusal = layout.secondGarden
+      ? PLACEMENT_REFUSAL.occupied
+      : checkGardenPlacement(farm, position, GARDEN_START, 'second')
+    return { piece, refusal, upgrade: false }
+  }
   const previous = PREVIOUS_BUILD[what]
   const old = previous && layout.placed.find((p) => p.map === MAP_ID.farm && p.frame === BUILD_FRAME[previous])
   const frame = BUILD_FRAME[what]
@@ -41,7 +52,9 @@ export function confirmBuild(ctx: FarmContext, what: PlacedBuildId, wanted: Vec2
   if (upgrade && (wanted.x !== piece.position.x || wanted.y !== piece.position.y)) return FARM_REFUSAL.notMovable
   const denied = orderPlacedBuild(doc, what, piece.position, ctx.now)
   if (denied) return denied
-  if (upgrade) doc.layout.placed.find((p) => p.id === piece.id)!.frame = piece.frame
+  if (what === BUILD_ID.secondGarden)
+    doc.layout.secondGarden = { ...originForMove(piece.position), size: { ...GARDEN_START }, bica: 0, building: true }
+  else if (upgrade) doc.layout.placed.find((p) => p.id === piece.id)!.frame = piece.frame
   else {
     doc.layout.placed.push(piece)
     doc.layout.nextPlacedId++

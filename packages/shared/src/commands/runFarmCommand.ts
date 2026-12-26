@@ -1,5 +1,7 @@
 import { collectCheese, pressMilk } from './press'
 import { craftMachine, collectMachine } from './machines'
+import { orderRepair, repairLevelOf, REPAIR_REFUSAL } from '../repairs/repairs'
+import { canExtendBica } from '../layout/placement'
 import { confirmBuild } from '../layout/construction'
 import { settleEnergy } from '../energy/energy'
 import { equipFishingGear } from '../fishing/gear'
@@ -186,7 +188,7 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return typeof result === 'string' ? outcome(result) : { refusal: null, planted: result }
     }
     case FARM_COMMAND.growGarden: {
-      const result = buyGardenStep(ctx)
+      const result = buyGardenStep(ctx, command.garden, command.plots)
       return typeof result === 'string' ? outcome(result) : { refusal: null, gardenStep: result }
     }
     case FARM_COMMAND.announcePayout:
@@ -269,6 +271,26 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return outcome(craftMachine(ctx.doc, command.machine, ctx.now))
     case FARM_COMMAND.pegarMaquina:
       return outcome(collectMachine(ctx.doc, ctx.now))
+    case FARM_COMMAND.bica: {
+      const { doc, wilds } = ctx
+      const { garden, level } = command
+      if (!wilds?.map || level !== repairLevelOf(doc, 'bica', garden) + 1) return outcome(FARM_REFUSAL.locked)
+      const refusal = orderRepair(
+        doc,
+        'bica',
+        ctx.now,
+        true,
+        (n) => canExtendBica({ ...ctx, wilds }, n, garden),
+        garden,
+      )
+      if (!refusal) return outcome(null)
+      if (refusal === REPAIR_REFUSAL.busy) return outcome(FARM_REFUSAL.workBusy)
+      if (refusal === REPAIR_REFUSAL.blocked) return outcome(FARM_REFUSAL.spotTaken)
+      if (refusal === REPAIR_REFUSAL.coins) return outcome(FARM_REFUSAL.notEnoughMoney)
+      if (refusal === REPAIR_REFUSAL.wood || refusal === REPAIR_REFUSAL.stone)
+        return outcome(FARM_REFUSAL.notEnoughItems)
+      return outcome(FARM_REFUSAL.locked)
+    }
     case FARM_COMMAND.construir:
       return outcome(confirmBuild(ctx, command.what, command.position))
     case FARM_COMMAND.colocar:
@@ -292,8 +314,11 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       settleAnimals(ctx.doc, ctx.now)
       const finished = settleBuilds(ctx.doc, ctx.now)
       // If the channel was first repaired after 05:00, do not backdate it to that morning.
-      if (finished.some(({ what }) => typeof what !== 'string' && what.repair === 'bica'))
-        ctx.doc.bicaWateredAt = bicaMorning(ctx.now)
+      for (const { what } of finished)
+        if (typeof what !== 'string' && what.repair === 'bica') {
+          const target = what.garden === 'second' ? ctx.doc.layout.secondGarden : ctx.doc
+          if (target) target.bicaWateredAt = bicaMorning(ctx.now)
+        }
       // Even if the farm wakes up days later, the next round after completion should have Patricia’s invitation.
       const firstCoop = finished.find((build) => build.what === BUILD_ID.coop4)
       if (firstCoop) queueLetter(ctx.doc, 'patricia', UNLOCK.galinhas, firstCoop.readyAt)

@@ -1,4 +1,10 @@
+import { loadFarmWorlds } from '../rooms/farmWorld'
 import {
+  DAY_MS,
+  BUILD_ID,
+  npcSpawn,
+  confirmBuild,
+  settleBuilds,
   skipTour,
   THEFT,
   cropById,
@@ -51,6 +57,57 @@ async function main(): Promise<void> {
             const result = await service.createFarm(request.userId, request.body.name)
             if (!result.ok) return reply.status(HTTP_STATUS.conflict).send(result.refusal)
             return reply.status(HTTP_STATUS.created).send(result.value)
+          },
+        )
+        scope.post<{ Body: { stage: 'village' | 'plan' | 'built' | 'expand' } }>(
+          '/api/e2e/garden',
+          async (request, reply) => {
+            const doc = store.getPlayer(request.userId)
+            const { stage } = request.body
+            if (!doc || doc.progress.seenAt !== undefined || !['village', 'plan', 'built', 'expand'].includes(stage))
+              return reply.status(HTTP_STATUS.conflict).send()
+            skipTour(doc)
+            doc.progress.level = 42
+            doc.wallet.reis = 1_500_000
+            doc.repairs.bica = 2
+            addItem(doc.inventory, 'lenha', 350)
+            addItem(doc.inventory, 'pedra', 400)
+            const world = (await loadFarmWorlds()).of(doc.farm.biome)
+            for (const spot of world.wilds.all()) {
+              const p = world.map.pieces.find((p) => p.id === spot.id)?.position
+              if (p && p.x >= 22 && p.x <= 33 && p.y >= 12 && p.y <= (stage === 'expand' ? 28 : 25))
+                doc.wilds[spot.id] = { stage: null, hits: 0, regrowAt: null, at: null }
+            }
+            const post = maps.village.spawns.get(npcSpawn('cedinho', 'posto'))!
+            doc.location =
+              stage === 'village'
+                ? { mapId: MAP_ID.village, x: post.x - 1, y: post.y }
+                : { mapId: MAP_ID.farm, x: 24.5, y: 16.5 }
+            if (stage !== 'village') doc.buildPlan = BUILD_ID.secondGarden
+            if (stage === 'built' || stage === 'expand') {
+              const now = Date.now()
+              const refusal = confirmBuild(
+                {
+                  doc,
+                  ground: world.newGround(),
+                  wilds: world.wilds,
+                  fieldOrigin: world.fieldOrigin,
+                  now: now - DAY_MS,
+                },
+                BUILD_ID.secondGarden,
+                { x: 26, y: 17 },
+              )
+              if (refusal) return reply.status(HTTP_STATUS.conflict).send(refusal)
+              settleBuilds(doc, now)
+              if (stage === 'expand') {
+                doc.progress.level = 45
+                doc.layout.secondGarden!.bica = 2
+                doc.location = { mapId: MAP_ID.farm, x: 26.5, y: 23.5 }
+              }
+              delete doc.buildDeliveries
+            }
+            store.markPlayerDirty(request.userId)
+            return reply.status(HTTP_STATUS.noContent).send()
           },
         )
         // Set the theft unlock and two ripe plots before the first join. The two accounts still use

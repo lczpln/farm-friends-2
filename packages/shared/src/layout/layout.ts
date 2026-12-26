@@ -1,6 +1,8 @@
 import { footAnchor, placedShape } from './footAnchor'
-import { fieldZoneOrigin } from '../farming/garden'
-import { gardenOrigin, moveFieldZone } from './gardenLayout'
+import { ZONE_KIND } from '../constants/reach'
+import { BUILD_ID } from '../constants/builds'
+import { GARDEN_START, fieldZoneOrigin } from '../farming/garden'
+import { gardenPiece, gardenBica, gardenOrigin, moveFieldZone } from './gardenLayout'
 import type { Vec2 } from '../iso/vector'
 import type { GameMap, MapPiece } from '../maps/GameMap'
 import { INTERIOR_MAP, MAP_SPAWN, MAP_ID, type MapId } from '../maps/mapIds'
@@ -30,7 +32,7 @@ export const MOVABLE_FRAMES: ReadonlySet<string> = new Set([
 
 /** Which piece a move names: a map piece by its Tiled id, or a placed one by its id. */
 export type PieceRef = { map: number } | { placed: number }
-export type MoveRef = PieceRef | { garden: true }
+export type MoveRef = PieceRef | { garden: true | 'second' }
 
 /** A layout where nothing has moved and nothing is placed. */
 export function emptyLayout(): FarmLayout {
@@ -39,7 +41,12 @@ export function emptyLayout(): FarmLayout {
 
 /** Whether the owner changed anything (no change: the map's pieces stand as drawn). */
 export function isLayoutEmpty(layout: FarmLayout): boolean {
-  return !layout.hiddenScenery?.length && layout.placed.length === 0 && Object.keys(layout.moved).length === 0
+  return (
+    !layout.secondGarden &&
+    !layout.hiddenScenery?.length &&
+    layout.placed.length === 0 &&
+    Object.keys(layout.moved).length === 0
+  )
 }
 
 /** Whether a piece standing on a farm may be moved. */
@@ -75,6 +82,11 @@ export function laidOutPieces(map: GameMap, layout: FarmLayout, mapId: MapId = M
     return at ? pieceAt(piece, { u: at.x, v: at.y }) : piece
   })
   for (const placed of layout.placed) if (placed.map === mapId) pieces.push(placedMapPiece(map, placed))
+  const field = mapId === MAP_ID.farm && layout.secondGarden && fieldZoneOrigin(map)
+  if (field && layout.secondGarden) {
+    const bica = gardenBica(map, field, layout.secondGarden, 0, 'second')
+    if (bica) pieces.push(bica)
+  }
   return pieces
 }
 
@@ -100,6 +112,16 @@ export function withLayout(map: GameMap, layout: FarmLayout, collision = map.col
   }
   const field = fieldZoneOrigin(map)
   if (field) moveFieldZone(laid, gardenOrigin(layout, field))
+  const second = layout.secondGarden
+  if (field && second && !second.building)
+    laid.zones = [
+      ...laid.zones,
+      {
+        kind: ZONE_KIND.plot,
+        name: BUILD_ID.secondGarden,
+        area: gardenPiece(second, second.size ?? GARDEN_START).footprint,
+      },
+    ]
   return laid
 }
 
@@ -165,6 +187,7 @@ export function parseFarmLayout(json: string | undefined): FarmLayout {
       return emptyLayout()
     return {
       moved: value.moved,
+      ...(value.secondGarden && { secondGarden: value.secondGarden }),
       placed: value.placed,
       nextPlacedId: value.nextPlacedId ?? PLACED_PIECE_FIRST_ID,
       ...(Array.isArray(value.hiddenScenery) && { hiddenScenery: value.hiddenScenery }),

@@ -76,7 +76,10 @@ export function theftLevelRefusal(owner: PlayerDoc, visitor?: PlayerDoc): TheftR
 export function theftCapacity(doc: PlayerDoc): number {
   const { cols, rows } = doc.garden ?? GARDEN_START
   const estufa = estufaSideOf(doc)
-  return cols * rows + estufa * estufa + doc.coop.hens.length + doc.barn.animals.length
+  const second = doc.layout.secondGarden
+  const size = second?.size ?? GARDEN_START
+  const extra = second && !second.building ? size.cols * size.rows : 0
+  return cols * rows + extra + estufa * estufa + doc.coop.hens.length + doc.barn.animals.length
 }
 
 /** Thefts this farm may suffer in a day, from everyone together. */

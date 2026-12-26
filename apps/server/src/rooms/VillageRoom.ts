@@ -42,7 +42,6 @@ import {
   isDecorationId,
   type DecorationResultReply,
   isRepairId,
-  canExtendBica,
   orderRepair,
   isCoopBuildId,
   checkCoopBuild,
@@ -575,13 +574,8 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     const { repair } = message
     const now = this.deps.now()
     const atCarpentry = this.npcs.isAtPost('cedinho', { x: farmer.x, y: farmer.y }, now)
-    const refusal = orderRepair(doc, repair, now, atCarpentry, (level) => {
-      const world = this.deps.worlds.of(doc.farm.biome)
-      return canExtendBica(
-        { doc, now, wilds: world.wilds, ground: world.newGround(), fieldOrigin: world.fieldOrigin },
-        level,
-      )
-    })
+    // Both bicas are ordered at their own fence, with explicit garden and desired level.
+    const refusal = orderRepair(doc, repair, now, atCarpentry && repair !== 'bica')
     const reply: RepairResultReply = { repair, doc, serverTime: now }
     if (refusal) reply.refusal = refusal
     else {
