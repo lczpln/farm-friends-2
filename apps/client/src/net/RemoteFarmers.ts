@@ -273,6 +273,11 @@ export class RemoteFigure {
     return this.doll.ready
   }
 
+  /** Whether their look is baked: until then nobody is seen standing there. */
+  get isDressed(): boolean {
+    return this.doll.sprite.visible
+  }
+
   /** The drawn figure (taps hit it). */
   get sprite(): Phaser.GameObjects.Sprite {
     return this.doll.sprite
@@ -354,7 +359,7 @@ export class RemoteFarmers {
         head,
         moving: this.moving(sessionId) ?? false,
         named: 'around',
-        silent: !farmer.showsName || this.quiet.has(sessionId),
+        silent: !farmer.showsName || !farmer.isDressed || this.quiet.has(sessionId),
       })
     }
     this.nameTags.update(figures, now)

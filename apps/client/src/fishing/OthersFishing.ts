@@ -180,12 +180,11 @@ export class OthersFishing implements NameNeighbour {
       angler.isWaiting = false
       figure.swing(CHARACTER_CYCLE.cast, cast, ROD.castMs)
     }
-    if (isOver || isStillThrowing) return line.clear()
+    // Whoever has just come here sees nobody there until the angler is dressed: no line without its rod.
+    if (isOver || isStillThrowing || !figure.isDressed) return line.clear()
     const strainAge = this.phaseOf(angler) === CAST_PHASE.fighting ? this.haul(angler, time) : undefined
     const tip = figure.pointOf(ROD.tipPoint)
-    // Somebody who has just come here is still being dressed: no line without its rod.
-    if (!tip) return line.clear()
-    line.moveHand(tip.x, tip.y)
+    if (tip) line.moveHand(tip.x, tip.y)
     // The float stays under and the water splashes for as long as a fish is on it.
     const hasFish = this.phaseOf(angler) !== CAST_PHASE.floating
     line.draw(time, hasFish ? 1 : 0, hasFish ? Math.max(0, this.parts.now() - cast.biteAt) : null, strainAge)
@@ -237,6 +236,7 @@ export class OthersFishing implements NameNeighbour {
     const angler = this.anglers.get(end.sessionId)
     if (!figure || !angler) return
     angler.isOver = true
+    if (!figure.isDressed) return
     this.catches.get(end.sessionId)?.destroy()
     this.catches.set(end.sessionId, new OthersCatch(scene, end, angler.float, toScreen))
     play(SOUND.bobberSplash, 0, loudnessAt(angler.cast, ear()))
