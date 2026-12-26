@@ -4,7 +4,7 @@ import { COUNT_FONT_KEY, HUD_FONT_KEY, NAME_FONT_KEY } from '../../constants/ent
 import { FRIENDS_SCENE } from '../../constants/entryArt'
 import { BUBBLE_EMPTY } from '../../constants/interaction'
 import { BAG_LAYER, COIN_ICON, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
-import type { BagAction, BagEntry, BagLine, BagPoint, BagView, PriceChoice } from '../BagPanel'
+import type { BagAction, BagEntry, BagLine, BagPoint, BagRecipe, BagView, PriceChoice } from '../BagPanel'
 import { formatReis } from '../formatReis'
 import { PERK_TAG } from '../../constants/reputation'
 import { THEFT_DISC, THEFT_PIP } from '../../constants/theft'
@@ -24,6 +24,22 @@ const buttonH = 46
 const heroX = 54
 const infoY = 323
 const lineGap = 27
+const WARNING_INK = 0x9d301e
+const RECIPE = {
+  nameX: 76,
+  nameWidth: 146,
+  headingY: 264,
+  summaryX: 157,
+  summaryWidth: 132,
+  heroX: 42,
+  centreY: 326,
+  left: 86,
+  right: 280,
+  gap: 31,
+  countWidth: 54,
+  countGap: 7,
+} as const
+const MATERIAL_COST = { icon: 30, dotWidth: 10, countWidth: 22, before: 10, after: 8, gap: 4 } as const
 /**
  * Where a reputation tag hangs (#646): beside the old price, lower under a description (the quantity row ends before it), and below a seed's "i", which moves up.
  */
@@ -111,9 +127,7 @@ export class ShopControls {
   private card?: SeedCardControl
   /** The seed whose card is open, so a quantity change rebuilds it open; any other seed starts closed. */
   private openCardOf?: string
-  private hasHero = false
-  /** The hero's x: the Bolsa's seed card moves it left of the base time. */
-  private heroAtX = heroX
+  private heroAt?: BagPoint
   /** The small key last drawn and its count, to tell when it comes to have something to do. */
   private quickOf: BagView['quick']
   private quickCount = 0
@@ -147,8 +161,7 @@ export class ShopControls {
     this.actionText = undefined
     this.detail.removeAll(true)
     this.coin = undefined
-    this.hasHero = false
-    this.heroAtX = heroX
+    this.heroAt = undefined
     this.card = undefined
     this.targets.delete('info')
     this.targets.delete('act')
@@ -224,7 +237,7 @@ export class ShopControls {
     return this.body.visible && part ? this.absolute(part) : null
   }
   heroCentre() {
-    return this.body.visible && this.hasHero ? this.absolute({ x: this.heroAtX, y: infoY }) : null
+    return this.body.visible && this.heroAt ? this.absolute(this.heroAt) : null
   }
   coinCentre() {
     return this.body.visible && this.coin ? this.absolute(this.coin) : null
@@ -256,17 +269,40 @@ export class ShopControls {
     return word
   }
 
-  private plank(label: string, x: number, y: number, width: number, icon?: string) {
+  private plank(label: string, x: number, y: number, width: number, icon?: string, cost?: BagAction['cost']) {
     const part = this.target('act', x, y, width, buttonH)
     const edge = 8
     part.add(this.scene.add.nineslice(0, 0, FRIENDS_SCENE.askButton, undefined, width, buttonH, edge, edge, edge, edge))
     const room = width - 14 - (icon ? 30 : 0)
-    const title = this.label(label, icon ? 15 : 0, 0, room, HUD_FONT_KEY)
+    const title = cost
+      ? this.costLabel(part, label, room, cost)
+      : this.label(label, icon ? 15 : 0, 0, room, HUD_FONT_KEY)
     if (icon) part.add(addIcon(this.scene, -Math.round(title.displayWidth / 2) - 1, 0, icon).setDisplaySize(26, 26))
     this.actionText = title
     this.actionHomeX = x
     part.add(title)
     return part
+  }
+
+  private costLabel(
+    part: Phaser.GameObjects.Container,
+    label: string,
+    room: number,
+    cost: NonNullable<BagAction['cost']>,
+  ) {
+    const { icon, dotWidth, countWidth, before, after, gap } = MATERIAL_COST
+    const dot = this.label('·', 0, 0, dotWidth, HUD_FONT_KEY)
+    const material = addIcon(this.scene, 0, 0, cost.itemId).setDisplaySize(icon, icon)
+    const count = this.label(String(cost.qty), 0, 0, countWidth, HUD_FONT_KEY)
+    const tail = before + dot.displayWidth + after + icon + gap + count.displayWidth
+    const title = this.label(label, 0, 0, room - tail, HUD_FONT_KEY)
+    const right = Math.round((title.displayWidth + tail) / 2)
+    title.x -= Math.round(tail / 2)
+    dot.x += right - tail + before + Math.round(dot.displayWidth / 2)
+    material.x = right - count.displayWidth - gap - icon / 2
+    count.x += right - Math.round(count.displayWidth / 2)
+    part.add([dot, material, count])
+    return title
   }
 
   /**
@@ -322,17 +358,16 @@ export class ShopControls {
   }
 
   setReceipt({ view, entry, action, name, qty, price, deal, plank: trade }: ShopReceipt) {
-    const { crop, quoted, lines } = receiptOf(view, entry, qty, deal, action?.max === undefined)
+    const { crop, recipe, quoted, lines } = receiptOf(view, entry, qty, deal, action?.max === undefined)
     const perk = deal?.kind === 'price' && !entry?.mystery ? deal.perk : undefined
-    const key = JSON.stringify([entry?.itemId, action, name, qty, price, lines, crop?.id, perk, trade])
+    const key = JSON.stringify([entry?.itemId, action, name, qty, price, lines, crop?.id, recipe, perk, trade])
     if (key === this.detailKey) return
     this.detailKey = key
     this.clearDetail()
     if (entry?.itemId !== this.openCardOf) this.openCardOf = undefined
     this.detailItem = entry?.itemId
-    this.hasHero = !!entry
     this.detail.add(this.scene.add.rectangle(middle, 244, 288, 1, 0xbc8d69))
-    this.detail.add(this.label(name, middle, 268, 284))
+    if (!recipe) this.detail.add(this.label(name, middle, 268, 284))
     if (!entry) return
     const hero = (
       entry.artwork
@@ -340,9 +375,14 @@ export class ShopControls {
         : addIcon(this.scene, heroX, infoY, entry.itemId)
     ).setScale(2 * (entry.artwork?.scale ?? 1))
     if (entry.mystery) hero.setTintMode(Phaser.TintModes.FILL).setTint(MYSTERY_COLOUR)
-    if (crop) {
+    this.heroAt = { x: heroX, y: infoY }
+    if (recipe) {
+      this.heroAt = { x: RECIPE.heroX, y: RECIPE.centreY }
+      this.detail.add(hero.setPosition(this.heroAt.x, this.heroAt.y))
+      this.recipeInfo(name, recipe)
+    } else if (crop) {
       const info = this.target('info', 266, perk ? PERK.infoY : 322, 46, 46)
-      this.heroAtX = SEED_HERO_X
+      this.heroAt.x = SEED_HERO_X
       const front = quoted ? this.quoteRows(lines, !!perk) : undefined
       if (perk) front?.push(perkTag(this.scene, PERK.x, PERK.seedY, perk))
       const startOpen = this.openCardOf === entry.itemId
@@ -379,8 +419,23 @@ export class ShopControls {
     const [x, width] = stepper ? [217, 146] : [middle, 288]
     // What can no longer be bought says why at once, instead of a check on a plank that will not come back.
     if (trade && (trade.stage === 'waiting' || !action.disabled)) return this.heldPlank(trade, action.label, x, width)
-    const plank = this.plank(action.label, x, buttonY, width, action.locked ? 'cadeado' : action.icon)
+    const plank = this.plank(action.label, x, buttonY, width, action.locked ? 'cadeado' : action.icon, action.cost)
     plank.setAlpha(action.disabled ? 0.62 : 1)
+  }
+
+  private recipeInfo(name: string, { summary, ingredients }: BagRecipe) {
+    const { nameX, nameWidth, headingY, summaryX, summaryWidth, centreY, gap, left, right, countWidth, countGap } =
+      RECIPE
+    this.detail.add(this.label(name, nameX, headingY, nameWidth))
+    this.detail.add(this.line(summary, headingY, false, summaryX, summaryWidth).row)
+    ingredients.forEach(({ itemId, name, have, need }, i) => {
+      const y = centreY + Math.round((i - (ingredients.length - 1) / 2) * gap)
+      const count = this.label(have + '/' + need, 0, y, countWidth)
+      count.x += right - Math.round(count.displayWidth / 2)
+      if (have < need) count.setTintMode(Phaser.TintModes.FILL).setTint(WARNING_INK)
+      const width = right - left - count.displayWidth - countGap
+      this.detail.add([this.line([{ icon: itemId }, name], y, false, left, width).row, count])
+    })
   }
 
   private paperKey(
@@ -478,7 +533,7 @@ export class ShopControls {
         ? this.label(value.toUpperCase(), 0, 0, room, NAME_FONT_KEY)
         : this.label(value, 0, 0, room, LABEL_FONT_KEY)
       if (typeof token !== 'string' && 'warn' in token && token.warn)
-        text.setTintMode(Phaser.TintModes.FILL).setTint(0x9d301e)
+        text.setTintMode(Phaser.TintModes.FILL).setTint(WARNING_INK)
       return text
     })
     const width = words.reduce((w, o) => w + (o?.displayWidth ?? 0), 0)

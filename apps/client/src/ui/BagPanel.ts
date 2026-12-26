@@ -60,6 +60,19 @@ export interface BagEntry {
 export type BagLine = readonly (
   string | { icon: string } | { text: string; warn?: boolean; small?: boolean } | { struck: string }
 )[]
+interface Ingredient {
+  itemId: string
+  name: string
+  have: number
+  need: number
+}
+
+/** The heading shares its row with the dish's stats, leaving space for up to three ingredients. */
+export interface BagRecipe {
+  summary: BagLine
+  ingredients: readonly [Ingredient] | readonly [Ingredient, Ingredient] | readonly [Ingredient, Ingredient, Ingredient]
+}
+
 export type BagPoint = { x: number; y: number }
 export interface BagAction {
   label: string
@@ -69,6 +82,8 @@ export interface BagAction {
   locked?: boolean
   /** An icon before the label (the coin of "Coletar"). */
   icon?: string
+  /** A material spent by the action, shown after the label on the same plank. */
+  cost?: { itemId: string; qty: number }
   /** Omit for single-step actions. A one-unit limit keeps both +/- buttons in place. */
   max?: number
   startMax?: boolean
@@ -111,6 +126,7 @@ export interface BagView {
    * under it (#648). Transfers and sales never offer it.
    */
   cropOfSeed?(itemId: string): CropSheet | undefined
+  recipeOf?(entry: BagEntry): BagRecipe
   detailsOf?(entry: BagEntry, qty: number): readonly BagLine[]
   /** The tab's icon, shown open or closed. */
   tabIcon: string
