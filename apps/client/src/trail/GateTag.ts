@@ -6,15 +6,8 @@ import { onScreenPixel } from '../world/viewWindow'
 import { gateHead } from './gateHead'
 import { GatePlaque } from './GatePlaque'
 import { gateInSight, type GateSight } from './gateSight'
+import { placeOver, placeOverOrBeside, tagBoxAt, type TagBox, type TagRoom } from './tagPlace'
 import { GATE_BADGE, type GateBadge } from './TrailGateWatch'
-
-/** A shown tag's box in the world (px), so its neighbours stack clear of it. */
-export interface TagBox {
-  left: number
-  right: number
-  top: number
-  bottom: number
-}
 
 /**
  * One neighbour's living name tag over their gate on the trail (#337): the wooden plaque (`GatePlaque`, #639) with its
@@ -32,6 +25,9 @@ export class GateTag {
   private shown = false
   /** It fits under the HUD: what it keeps off may push it up there, and then it folds. */
   private fits = true
+  /** The gate nearest the middle of the view: its plaque stands beside what is in its way rather than fold. */
+  private nearest = false
+  private aside = false
   /** The spring's scale and fade, on top of the size that undoes the camera's zoom. */
   private readonly pose = { scale: 1, alpha: 0 }
   private readonly reducedMotion = prefersReducedMotion()
@@ -68,6 +64,7 @@ export class GateTag {
    * nearest); bobs, and stands higher when its gate is the nearest. `place` then puts it on screen.
    */
   update(sight: GateSight, nearest: boolean, allowed: boolean, timeMs: number): void {
+    this.nearest = nearest
     const inSight = gateInSight(sight, this.shown)
     if (inSight || sight.lookTiles <= GATE_TAG.portraitTiles) this.askHead()
     const want = allowed && inSight && this.fits
@@ -80,43 +77,45 @@ export class GateTag {
   }
 
   /**
-   * Holds the tag whole inside the view (`margin` screen px from its edge and `top` from its top, under the HUD; the plate keeps pointing at the mailbox) and
-   * lifts it clear of the tags already placed. It keeps its own size on the screen at any zoom, on whole screen pixels.
+   * Holds the tag whole inside the view (`margin` screen px from its edge and `top` from its top, under the HUD; the
+   * plate keeps pointing at the mailbox) and lifts it clear of the tags already placed; the nearest gate's goes beside
+   * what would lift it under the HUD. It keeps its own size on the screen at any zoom, on whole screen pixels.
    * Answers its box while shown, so the next tags stack clear of it.
    */
   place(camera: Phaser.Cameras.Scene2D.Camera, margin: number, top: number, placed: readonly TagBox[]): TagBox | null {
     const { worldView: view, zoom } = camera
     const { left, right, up } = this.plaque.extent
-    const minX = view.x + (margin + left) / zoom
-    const maxX = view.right - (margin + right) / zoom
-    const x = onScreenPixel(minX > maxX ? this.anchorX : Math.min(Math.max(this.anchorX, minX), maxX), view.x, zoom)
-    const highest = view.y + (top + up) / zoom
-    let y = Math.max(this.restY, highest)
-    for (let tries = 0; tries <= placed.length; tries++) {
-      const over = placed.find((other) => this.overlaps(x, y, zoom, other))
-      if (!over) break
-      y = over.top - GATE_TAG.stackGapPx / zoom
+    const extent = { left: left / zoom, right: right / zoom, up: up / zoom }
+    const highest = view.y + top / zoom + extent.up
+    const slack = GATE_TAG.hudSlackPx / zoom
+    const room: TagRoom = {
+      rest: { x: this.anchorX, y: this.restY },
+      extent,
+      minX: view.x + margin / zoom + extent.left,
+      maxX: view.right - margin / zoom - extent.right,
+      highest,
+      placed,
+      gap: GATE_TAG.stackGapPx / zoom,
+      tolerance: 1 / zoom,
     }
+    const spot = this.nearest ? placeOverOrBeside(room, this.aside, slack) : placeOver(room)
+    this.aside = spot.aside
     // Shown, it bears a little more than it takes to spring up, so it never flickers.
-    this.fits = y >= highest - (this.shown ? GATE_TAG.hudSlackPx / zoom : 0)
-    y = onScreenPixel(y, view.y, zoom)
+    this.fits = spot.y >= highest - (this.shown ? slack : 0)
+    const x = onScreenPixel(spot.x, view.x, zoom)
+    const y = onScreenPixel(spot.y, view.y, zoom)
     this.box
       .setPosition(x, y)
       .setScale(this.pose.scale / zoom)
       .setAlpha(this.pose.alpha)
     this.plaque.pointAt((this.anchorX - x) * zoom)
     if (!this.shown) return null
-    return this.boxAt(x, y, zoom)
+    return tagBoxAt(x, y, extent)
   }
 
   destroy(): void {
     this.scene.tweens.killTweensOf(this.pose)
     this.plaque.destroy()
-  }
-
-  private boxAt(x: number, y: number, zoom: number): TagBox {
-    const { left, right, up } = this.plaque.extent
-    return { left: x - left / zoom, right: x + right / zoom, top: y - up / zoom, bottom: y }
   }
 
   /** A friend's own head, painted once per look; the plaque keeps its stand-in when it cannot be. */
@@ -126,19 +125,6 @@ export class GateTag {
     void gateHead(this.scene, this.look).then((key) => {
       if (key && this.box.active) this.plaque.wearHead(key)
     })
-  }
-
-  private overlaps(x: number, y: number, zoom: number, other: TagBox): boolean {
-    // Kept `stackGapPx` apart on every side: two tags (or a tag and the home pin) never touch (critic r2).
-    const box = this.boxAt(x, y, zoom)
-    // A hair under the gap a stacked tag is lifted by, so rounding to a pixel never lifts it twice.
-    const gap = (GATE_TAG.stackGapPx - 1) / zoom
-    return (
-      box.left < other.right + gap &&
-      box.right > other.left - gap &&
-      box.top < other.bottom + gap &&
-      box.bottom > other.top - gap
-    )
   }
 
   private springUp(): void {

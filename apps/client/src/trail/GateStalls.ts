@@ -18,7 +18,7 @@ import { GATE_STALL } from '../constants/gateStall'
 import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
 import { SignBalloon } from '../world/SignBalloon'
 import { gateHead } from './gateHead'
-import type { TagBox } from './GateTag'
+import type { TagBox } from './tagPlace'
 import { StallDesk, type StallDeskParts } from './StallDesk'
 import { StallFigure, type StallLists } from './StallFigure'
 
