@@ -43,6 +43,10 @@ export class LevelMedal {
   private target: RingFill
   private level: number
   private fill?: Phaser.Tweens.TweenChain | Phaser.Tweens.Tween
+  /** A new Nível's ring is still closing or flashing: its number may not be swapped yet. */
+  private levelling = false
+  /** The menu hangs from it: its ring stays lit. */
+  private raised = false
   /** Gone from the HUD while its stand-in celebrates a new Nível in the middle of the screen. */
   private away = false
 
@@ -136,13 +140,14 @@ export class LevelMedal {
 
   /** The ring fills to `fill` of the level; a higher `level` first closes the ring and swaps the number. */
   show(level: number, fill: RingFill): void {
-    this.fill?.stop()
+    this.stopFill()
     this.target = fill
     if (level === this.level) {
       this.fill = this.scene.tweens.add(this.fillTweenConfig(this.shown, fill))
       return
     }
     this.level = level
+    this.levelling = true
     this.fill = this.scene.tweens.chain({
       tweens: [
         this.fillTweenConfig(this.shown, FULL_RING),
@@ -150,8 +155,8 @@ export class LevelMedal {
           targets: { flash: 0 },
           flash: 1,
           duration: XP_RING.levelUpFlashMs,
-          onStart: () => this.levelUp(level),
-          onComplete: () => this.ring.setTintMode(Phaser.TintModes.MULTIPLY).clearTint(),
+          onStart: () => this.levelUp(),
+          onComplete: () => this.finishLevelUp(),
         },
         this.fillTweenConfig(EMPTY_RING, fill),
       ],
@@ -159,12 +164,33 @@ export class LevelMedal {
   }
 
   /**
+   * Stops the ring where it is, to send it somewhere else. More XP may land while a new Nível's ring still closes or
+   * flashes (plots harvested in a row): that level-up ends here, or its number would never be swapped.
+   */
+  private stopFill(): void {
+    this.fill?.stop()
+    if (this.levelling) this.finishLevelUp()
+  }
+
+  /** The new number is on, the flash is out and the new level's ring starts from empty. */
+  private finishLevelUp(): void {
+    this.levelling = false
+    this.showNumber()
+    this.lightRing()
+    this.shown = EMPTY_RING
+  }
+
+  private showNumber(): void {
+    for (const text of [this.number, this.numberShadow]) text.setText(String(this.level))
+    this.placeNumber()
+  }
+
+  /**
    * The ring closed: it flashes bright gold, stars fly off its rim and the new number pops in (never hidden). While the
    * medal is away (the level-up's stand-in shows all that), it only takes the new number.
    */
-  private levelUp(level: number): void {
-    for (const text of [this.number, this.numberShadow]) text.setText(String(level))
-    this.placeNumber()
+  private levelUp(): void {
+    this.showNumber()
     // The level-up's stand-in medal does the show; this one only takes its new number.
     if (this.away) return
     this.ring.setTintMode(Phaser.TintModes.ADD).setTint(XP_RING.levelUpFlash)
@@ -188,9 +214,10 @@ export class LevelMedal {
 
   /**
    * While the menu hangs from it the medal stands over the menu's dim, its ring lit (critique r1: the sheet reads as
-   * coming out of it). A level-up flash, which tints the ring too, clears this light; it is rare while the menu is open.
+   * coming out of it).
    */
   setRaised(raised: boolean): void {
+    this.raised = raised
     const medal = raised ? MENU_LAYER.medal : HUD_LAYER.medal
     const number = raised ? MENU_LAYER.medalNumber : HUD_LAYER.medalNumber
     this.ring.setDepth(UI_DEPTH + medal)
@@ -200,7 +227,12 @@ export class LevelMedal {
     this.shadow.setLayer(raised ? MENU_LAYER.medalShadow : HUD_LAYER.medalShadow)
     this.pip.setDepth(UI_DEPTH + number)
     this.sitter.setRaised(raised)
-    if (raised) this.ring.setTintMode(Phaser.TintModes.ADD).setTint(MENU.litRing)
+    this.lightRing()
+  }
+
+  /** The ring's light at rest: lit under the menu, else its own colours. */
+  private lightRing(): void {
+    if (this.raised) this.ring.setTintMode(Phaser.TintModes.ADD).setTint(MENU.litRing)
     else this.ring.setTintMode(Phaser.TintModes.MULTIPLY).clearTint()
   }
 
@@ -237,7 +269,7 @@ export class LevelMedal {
 
   /** The rested lime grows to `rested` over `ms`: more of the bonus has landed, beside the one sitting at its end. */
   growRested(rested: number, ms: number = RESTED_RING.growMs): void {
-    this.fill?.stop()
+    this.stopFill()
     this.target = { share: this.target.share, rested }
     this.fill = this.scene.tweens.add(this.fillTweenConfig(this.shown, this.target, ms))
     this.sitter.stir()
