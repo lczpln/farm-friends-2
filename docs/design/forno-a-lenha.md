@@ -13,7 +13,7 @@ The oven holds one batch. Each batch consumes one lenha plus the food below and 
 | 18 | Batata assada | 2 batatas | 960 | +9 |
 | 21 | Tomate seco | 2 tomates | 1,100 | +12 |
 
-The book uses the shop grid with fifteen slots per page, arrow keys and swipe navigation. Only the selected dish shows its ingredients, time and energy. The book selects the lowest quality with enough units for the whole batch. It prefers a recipe with ordinary ingredients when first opened. If the chosen ingredient has stars, the confirmation names its quality. The dish inherits those stars for shipping. Energy never scales with quality. The simulation in `tools/crops/oven-sim.ts` subtracts both food and fuel at their shipping values.
+The book uses the shop grid with fifteen slots per page, arrow keys and swipe navigation. The selected dish shows its energy and time beside its name, with food quantities below. The Assar button shows one log as the fuel cost. With no fuel it locks and reads “Falta lenha”. The book selects the lowest quality with enough units for the whole batch. It prefers a recipe with ordinary ingredients when first opened. If the chosen ingredient has stars, the confirmation names its quality. The dish inherits those stars for shipping. Energy never scales with quality. The simulation in `tools/crops/oven-sim.ts` subtracts both food and fuel at their shipping values.
 
 Only the owner within reach can load or collect. Visitors see progress. Opening and browsing are free. The server validates the product, quality, level, repair, ingredients and oven availability before charging anything. A busy oven retains the product, quality, start and completion times until collection. An early or duplicate pickup fails. A full bag leaves the finished dish in place.
 
