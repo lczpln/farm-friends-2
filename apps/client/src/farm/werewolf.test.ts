@@ -1,52 +1,64 @@
 import { readFileSync } from 'node:fs'
 import {
   CollisionGrid,
-  DEFAULT_SPAWN,
   FARM_MAP_FILES,
   loadTiledMap,
   tileToWorld,
   vec2,
   werewolfNight,
+  worldToTile,
   type TiledMap,
 } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { chooseLane, porchThickets, thicketsOffCamera } from './werewolfLane'
+import { chooseLane } from './werewolfLane'
 import { WerewolfTiming } from './werewolfTiming'
 
 describe('the crossing', () => {
-  it.each(FARM_MAP_FILES)('clears the actual %s porch and keeps the pair in 320 and 360 px cameras', (file) => {
-    const url = new URL('../../../../maps/' + file + '.tmj', import.meta.url)
-    const map = loadTiledMap(JSON.parse(readFileSync(url, 'utf8')) as TiledMap)
-    const spawn = map.spawns.get(DEFAULT_SPAWN)!
-    const player = tileToWorld(spawn.x, spawn.y, vec2())
-    const bushes = porchThickets(spawn)
-    for (const width of [320, 360]) {
-      const view = { x: player.x - width / 2, y: player.y - 320, width, height: 640 }
-      expect(chooseLane(bushes, map.collision, view, [player], () => true)).toBeDefined()
-      expect(chooseLane(bushes, map.collision, { ...view, x: view.x + 50 }, [player], () => true)).toBeUndefined()
-    }
-  })
+  const view = (x: number, width = 360) => ({ x: x - width / 2, y: 120, width, height: 640 })
+  const left = vec2(336, 344)
+  const right = vec2(528, 600)
 
-  it('prefers real bushes and waits out a blocked path, a hidden lane and people in the way', () => {
+  it.each(FARM_MAP_FILES)(
+    'uses an existing pair on %s in either direction, including a single visible exit',
+    (file) => {
+      const url = new URL('../../../../maps/' + file + '.tmj', import.meta.url)
+      const map = loadTiledMap(JSON.parse(readFileSync(url, 'utf8')) as TiledMap)
+      const bushes = map.pieces
+        .filter((p) => p.piece === 'arbusto')
+        .map(({ position }) => tileToWorld(position.x, position.y, vec2()))
+      for (const width of [320, 360]) {
+        const lane = (x: number, preferEast: boolean) =>
+          chooseLane(bushes, map.collision, view(x, width), [vec2(x, 390)], preferEast, () => true)
+        expect(lane(432, true)).toEqual({ left, right, east: true })
+        expect(lane(432, false)).toEqual({ left, right, east: false })
+        expect(lane(290, false)).toEqual({ left, right, east: true })
+        expect(lane(575, true)).toEqual({ left, right, east: false })
+      }
+    },
+  )
+
+  it('waits for an origin in view and a free diagonal, even if the obstruction is near the far end', () => {
     const grid = new CollisionGrid(40, 40)
-    const view = { x: -310, y: 100, width: 360, height: 720 }
-    const player = { x: -128, y: 464 }
-    const bushes = porchThickets({ x: 12.5, y: 16.5 })
-    const real = bushes.map((p) => ({ ...p, scenery: false }))
-    const lane = (clear = true, feet = [player]) => chooseLane([...bushes, ...real], grid, view, feet, () => clear)
-    expect(lane()?.left).toBe(real[0])
-    expect(lane(false)).toBeUndefined()
-    expect(lane(true, [player, { x: -128, y: 510 }])).toBeUndefined()
-    grid.blockPolygon([vec2(13, 17), vec2(14, 17), vec2(14, 18), vec2(13, 18)])
+    const player = vec2(290, 420)
+    const lane = (feet = [player], clear = true) =>
+      chooseLane([left, right], grid, view(player.x), feet, true, () => clear)
+    expect(chooseLane([left, right], grid, view(100), [vec2(100, 420)], true, () => true)).toBeUndefined()
+    expect(chooseLane([left], grid, view(290), [player], true, () => true)).toBeUndefined()
+    expect(lane([player], false)).toBeUndefined()
+    expect(lane([player, vec2(419, 469)])).toBeUndefined()
+    expect(lane()).toBeDefined()
+    const { x, y } = worldToTile(480, 536, vec2())
+    grid.blockPolygon([vec2(x, y), vec2(x + 1, y), vec2(x + 1, y + 1), vec2(x, y + 1)])
     expect(lane()).toBeUndefined()
   })
 
-  it('waits until the last canopy leaves view before changing scenery at dusk or dawn', () => {
-    const bushes = porchThickets({ x: 12.5, y: 16.5 })
-    const view = { x: -288, y: 100, width: 320, height: 640 }
-    expect(thicketsOffCamera(bushes, view)).toBe(false)
-    expect(thicketsOffCamera(bushes, { ...view, x: 2 })).toBe(false)
-    expect(thicketsOffCamera(bushes, { ...view, x: 100 })).toBe(true)
+  it('prefers a fully framed run to a closer offscreen destination', () => {
+    const grid = new CollisionGrid(40, 40)
+    const exit = vec2(660, 450)
+    const camera = view(432)
+    const player = vec2(562, 460)
+    const lane = chooseLane([right, exit, left], grid, camera, [player], false, () => true)
+    expect(lane).toEqual({ left, right, east: false })
   })
 })
 

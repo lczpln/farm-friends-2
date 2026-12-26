@@ -1,20 +1,16 @@
-import { atDensity, isLineClear, tileToWorld, vec2, worldToTile, type CollisionGrid, type Vec2 } from '@ff2/shared'
+import { atDensity, isLineClear, vec2, worldToTile, type CollisionGrid, type Vec2 } from '@ff2/shared'
 
-export type View = Vec2 & { width: number; height: number }
-export interface Thicket extends Vec2 {
-  scenery?: boolean
-}
-
-export type Crossing<T extends Thicket> = { left: T; right: T }
+type View = Vec2 & { width: number; height: number }
+export type Crossing<T extends Vec2> = { left: T; right: T; east: boolean }
 
 const EDGE = atDensity(21)
 const MIN_RUN = atDensity(91)
 const MAX_RUN = atDensity(175)
-const MAX_SLOPE = 0.16
 const STEM = atDensity(22)
 const HUD = atDensity(48)
+const CLEARANCE = atDensity(14)
 
-/** Camera coordinates are world pixels. Keep both canopies and the airborne leaves in the playable part. */
+/** The departure canopy must fit inside the playable view. The destination may be offscreen. */
 function inView(view: View, point: Vec2) {
   return (
     point.x >= view.x + EDGE &&
@@ -24,62 +20,52 @@ function inView(view: View, point: Vec2) {
   )
 }
 
-/** Horizontal gallop. Only a real bush's own solid stem lies under its leaves.
- * The lane between the inner edges must clear the same swept footprint as the farmer. */
-export function openLane(grid: CollisionGrid, left: Thicket, right: Thicket) {
+/** The stems themselves are solid. Sweep the farmer's footprint between their inner edges.
+ * Measure along the actual diagonal, including when checking nearby people. */
+function openLane(grid: CollisionGrid, left: Vec2, right: Vec2, feet: readonly Vec2[]) {
   const dx = right.x - left.x
   const dy = right.y - left.y
-  if (dx < MIN_RUN || dx > MAX_RUN || Math.abs(dy) > dx * MAX_SLOPE) return false
-  const at = (offset: number) => worldToTile(left.x + offset, left.y + (offset * dy) / dx, vec2())
-  return isLineClear(grid, at(left.scenery ? 0 : STEM), at(right.scenery ? dx : dx - STEM))
+  const distance = Math.hypot(dx, dy)
+  if (distance < MIN_RUN || distance > MAX_RUN) return false
+  for (const foot of feet) {
+    const x = foot.x - left.x
+    const y = foot.y - left.y
+    const t = Math.max(0, Math.min(1, (x * dx + y * dy) / (distance * distance)))
+    if (Math.hypot(x - t * dx, y - t * dy) < CLEARANCE) return false
+  }
+  const at = (t: number) => worldToTile(left.x + t * dx, left.y + t * dy, vec2())
+  return isLineClear(grid, at(STEM / distance), at(1 - STEM / distance))
 }
 
-/** Only visual undergrowth. Never add it to map pieces, the collision grid or an interaction layer. */
-export function porchThickets(spawn: Vec2): Thicket[] {
-  const porch = tileToWorld(spawn.x, spawn.y, vec2())
-  return [-1, 1].map((side) => ({ x: porch.x + side * atDensity(57), y: porch.y + atDensity(23), scenery: true }))
-}
-
-/** Keep both the leafy crowns and their shadows offscreen when changing the scenery. */
-export function thicketsOffCamera(points: readonly Vec2[], view: View): boolean {
-  const pad = atDensity(34)
-  return points.every(
-    ({ x, y }) =>
-      x < view.x - pad || x > view.x + view.width + pad || y < view.y - pad || y > view.y + view.height + pad,
-  )
-}
-
-/** Prefer two existing plants, then one, then scenery. Break ties by distance to the player. */
-export function chooseLane<T extends Thicket>(
+/** Prefer a fully visible pass, then proximity. The nightly direction breaks ties only when both ends fit. */
+export function chooseLane<T extends Vec2>(
   bushes: readonly T[],
   grid: CollisionGrid,
   view: View,
   feet: readonly Vec2[],
+  preferEast: boolean,
   clear: (left: T, right: T) => boolean,
 ): Crossing<T> | undefined {
   const player = feet[0]
   if (!player || !inView(view, player)) return
-  const visible = bushes.filter((bush) => inView(view, bush))
   let best: Crossing<T> | undefined
-  let score = Infinity
-  for (const left of visible)
-    for (const right of visible) {
-      if (!openLane(grid, left, right)) continue
-      const inset = atDensity(12)
-      const slope = (right.y - left.y) / (right.x - left.x)
-      if (
-        feet.some(
-          ({ x, y }) =>
-            x >= left.x - inset && x <= right.x + inset && Math.abs(y - left.y - (x - left.x) * slope) < inset,
-        )
-      )
-        continue
+  let bothVisible = false
+  let nearest = Infinity
+  for (const left of bushes) {
+    const fromLeft = inView(view, left)
+    for (const right of bushes) {
+      if (left.x >= right.x) continue
+      const fromRight = inView(view, right)
+      if (!fromLeft && !fromRight) continue
+      const both = fromLeft && fromRight
+      if (bothVisible && !both) continue
       const distance = Math.hypot(player.x - (left.x + right.x) / 2, player.y - (left.y + right.y) / 2)
-      const cost = distance + (Number(!!left.scenery) + Number(!!right.scenery)) * view.height
-      if (cost < score && clear(left, right)) {
-        score = cost
-        best = { left, right }
-      }
+      if (bothVisible === both && distance >= nearest) continue
+      if (!openLane(grid, left, right, feet) || !clear(left, right)) continue
+      best = { left, right, east: both ? preferEast : fromLeft }
+      bothVisible = both
+      nearest = distance
     }
+  }
   return best
 }
