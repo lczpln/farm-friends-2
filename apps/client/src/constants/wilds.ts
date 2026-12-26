@@ -68,7 +68,6 @@ export const WILD_HIT_FEEL = {
   holdMs: 90,
   cameraShakeMs: 80,
   cameraShakeIntensity: 0.003,
-  chipsScale: 1,
 } as const
 
 /**
@@ -79,7 +78,6 @@ export const LAST_BLOW_FEEL = {
   holdMs: 140,
   cameraShakeMs: 110,
   cameraShakeIntensity: 0.005,
-  chipsScale: 1.5,
   semitones: -2,
 } as const
 
@@ -102,18 +100,23 @@ export const AXE_CHIPS = {
 
 /**
  * Another player's blow (Lucas 2026-12-25): seen and heard whole this near (tiles), fainter from there on, not heard
- * from `silentFromTiles`; it only knocks this player's camera while whole.
+ * from `silentFromTiles`. It never moves this player's camera (critic 2026-12-26).
  */
 export const OTHERS_CHOP = { wholeWithinTiles: 4, silentFromTiles: 12 } as const
 
 /**
  * An axe too weak for the trunk (Lucas 2026-12-25: it looked like a good blow): the swing steps back off it (the
- * cycle's frames) with a dull knock, the trunk gives a hair, and no chip or leaf flies.
+ * cycle's frames) with a dull knock, rattles in his hands and is over `overMs` after the knock (critic: longer read as
+ * stuck); the trunk gives a hair, and no chip or leaf flies.
  */
 export const WEAK_AXE_FEEL = {
   bounceFromFrame: 3,
   bounceToFrame: 2,
   bounceMs: 90,
+  rattlePx: 1,
+  rattleEveryMs: 40,
+  rattles: 2,
+  overMs: 250,
   joltPx: atDensity(1),
   joltMs: 90,
   semitones: -6,
@@ -332,7 +335,14 @@ export const TRUNK_SPLIT_FEEL = {
  * A pulled stump is wrenched up out of the ground, tilting away from the farmer, and gone (toco_arrancar's thud at
  * 0.45 s); what it gives comes out only then.
  */
-export const STUMP_PULL_FEEL = { liftPx: atDensity(10), tiltDegrees: 18, ease: 'Back.easeIn', ms: 450 } as const
+export const STUMP_PULL_FEEL = {
+  liftPx: atDensity(10),
+  tiltDegrees: 18,
+  ease: 'Back.easeIn',
+  ms: 450,
+  fadesAfterMs: 330,
+  fadeMs: 120,
+} as const
 
 /** Picked twigs are drawn up into the farmer's hands (this high over his foot), shrinking, and are gone. */
 export const TWIGS_PICK_FEEL = { handPx: atDensity(14), scale: 0.6, ease: 'Sine.easeIn', ms: 260 } as const

@@ -44,7 +44,7 @@ export class OthersChops {
       figure?.holdPose(chopFeelOf(isLast).holdMs)
       const loudness = chopLoudness(spot.position, this.ear())
       const foot = figure?.ground ?? spot.position
-      lands({ foot, edge: figure?.axeEdge, knocks: loudness === 1, isOwn: false, loudness })
+      lands({ foot, edge: figure?.axeEdge, isOwn: false, loudness })
     })
     swings.add(swing)
   }

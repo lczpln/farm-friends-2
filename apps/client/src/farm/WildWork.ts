@@ -1,6 +1,7 @@
 import { findPath, vec2, WILD_REACH_TILES, type CollisionGrid, type Vec2, type WildSpot } from '@ff2/shared'
 import type { Player } from '../entities/Player'
 import {
+  WEAK_AXE_FEEL,
   WILD_STAND_DIRECTIONS,
   WILD_STAND_TILES,
   WILD_SWING,
@@ -17,8 +18,11 @@ export interface WildJob {
   solid: boolean
 }
 
-/** What landing a blow left: keep swinging (a tree still standing), or stop (felled, refused). */
-export type BlowResult = 'again' | 'done'
+/**
+ * What landing a blow left: keep swinging (a tree still standing), stop (felled, refused), or stop short (an axe too
+ * weak bounced off: WEAK_AXE_FEEL.overMs).
+ */
+export type BlowResult = 'again' | 'done' | 'glanced'
 
 type State = 'idle' | 'walking' | 'swinging' | 'paused'
 
@@ -34,6 +38,8 @@ export class WildWork {
   /** Walks set out on for this piece. */
   private walks = 0
   private swingMs = 0
+  /** When the swing on show is over (ms from its start). */
+  private swingEndsMs = 0
   private landed = false
   private whooshed = false
   private swingAction: WildAction = ACTION.chop
@@ -128,9 +134,11 @@ export class WildWork {
     }
     if (!this.landed && this.swingMs >= swing.impactMs) {
       this.landed = true
-      if (this.job && this.land(this.job) === 'done') this.job = undefined
+      const result = this.job && this.land(this.job)
+      if (result === 'glanced') this.swingEndsMs = this.swingMs + WEAK_AXE_FEEL.overMs
+      if (result !== 'again') this.job = undefined
     }
-    if (this.swingMs < swing.durationMs) return
+    if (this.swingMs < this.swingEndsMs) return
     if (this.job) this.beginSwing()
     else {
       this.player.endWork()
@@ -155,6 +163,7 @@ export class WildWork {
     this.swingAction = job.action
     this.player.startWork(WILD_SWING[job.action].cycle)
     this.swingMs = 0
+    this.swingEndsMs = WILD_SWING[job.action].durationMs
     this.landed = false
     this.whooshed = false
     this.state = 'swinging'

@@ -39,7 +39,7 @@ describe("another player's blow", () => {
     vi.advanceTimersByTime(impactMs - 1)
     expect(lands).not.toHaveBeenCalled()
     vi.advanceTimersByTime(1)
-    expect(lands).toHaveBeenCalledWith(expect.objectContaining({ edge: figure.axeEdge, knocks: true, isOwn: false }))
+    expect(lands).toHaveBeenCalledWith(expect.objectContaining({ edge: figure.axeEdge, isOwn: false }))
     expect(chops.holds(TREE.id)).toBe(false)
   })
 

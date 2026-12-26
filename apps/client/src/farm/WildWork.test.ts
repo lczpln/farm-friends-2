@@ -2,7 +2,7 @@ import { CollisionGrid, vec2, type WildSpot } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import type { Player } from '../entities/Player'
 import { ACTION } from '../constants/interaction'
-import { WILD_SWING, WILD_WALK_TRIES } from '../constants/wilds'
+import { WEAK_AXE_FEEL, WILD_SWING, WILD_WALK_TRIES } from '../constants/wilds'
 import { WildWork, type BlowResult } from './WildWork'
 
 /** The farmer as far as WildWork drives it: which cycle plays. */
@@ -37,6 +37,18 @@ describe('WildWork', () => {
     expect(blows).toEqual([])
     expect(log).toEqual(['start cortar', 'start cortar', 'end'])
     expect(work.isBusy).toBe(false)
+  })
+
+  it('stops short when the axe was too weak, well before the swing would have played out', () => {
+    const { player, log } = fakePlayer()
+    const work = new WildWork(player, new CollisionGrid(10, 10), () => 'glanced')
+    work.start({ spot, action: ACTION.chop, solid: false })
+    work.update(swing.impactMs)
+    expect(work.isBusy).toBe(true)
+    work.update(WEAK_AXE_FEEL.overMs)
+    expect(swing.impactMs + WEAK_AXE_FEEL.overMs).toBeLessThan(swing.durationMs)
+    expect(work.isBusy).toBe(false)
+    expect(log).toEqual(['start cortar', 'end'])
   })
 
   it('pauses mid-swing into idle and resumes swinging once unpaused', () => {

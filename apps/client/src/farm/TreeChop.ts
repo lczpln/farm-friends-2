@@ -43,8 +43,6 @@ export interface TreeChopParts extends TreeEffectsParts {
 
 /** Somebody at a trunk with an axe. */
 export interface Blow extends Chopper {
-  /** This player's own blow. */
-  isOwn: boolean
   /** How loud it is here, 0..1. */
   loudness: number
 }
@@ -78,7 +76,7 @@ export class TreeChop {
   /** This player's farmer striking now. */
   get ownBlow(): Blow {
     const { position, axeEdge } = this.parts.player
-    return { foot: position, edge: axeEdge, knocks: true, isOwn: true, loudness: 1 }
+    return { foot: position, edge: axeEdge, isOwn: true, loudness: 1 }
   }
 
   /** The axe bites. Blows in a row climb a scale (this player's), and the last one falls under them all. */
@@ -93,10 +91,14 @@ export class TreeChop {
 
   /** The axe is too weak for the trunk: it bounces back off it with a dull knock. */
   glance(spot: WildSpot): void {
-    const { audio, player } = this.parts
-    const { semitones, gain, bounceFromFrame, bounceToFrame, bounceMs } = WEAK_AXE_FEEL
+    const { scene, audio, player } = this.parts
+    const { semitones, gain, bounceFromFrame, bounceToFrame, bounceMs, rattlePx, rattleEveryMs, rattles } =
+      WEAK_AXE_FEEL
     audio.play(SOUND.chop, semitones, gain)
     player.bounceBack(bounceFromFrame, bounceToFrame, bounceMs)
+    for (let beat = 0; beat < rattles * 2; beat++) {
+      scene.time.delayedCall(bounceMs + beat * rattleEveryMs, () => player.setLift(beat % 2 === 0 ? rattlePx : 0))
+    }
     this.look.glanced(spot, player.position)
   }
 

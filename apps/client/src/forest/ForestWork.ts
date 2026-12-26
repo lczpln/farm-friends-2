@@ -162,18 +162,22 @@ export class ForestWork implements ChoreClearing {
     if (this.pending) return 'again'
     const seq = this.send(FOREST_MSG.work, { pieceId: spot.id, stage: this.wanted })
     if (seq === undefined) return 'done'
-    this.pending = { seq, pieceId: spot.id, isShown: this.showOwnBite(spot) }
-    return 'again'
+    const shown = this.showOwnBite(spot)
+    this.pending = { seq, pieceId: spot.id, isShown: shown === 'bite' }
+    return shown === 'glance' ? 'glanced' : 'again'
   }
-  /** Shows this player's blow by the rules the server judges it with; false when it will refuse it. */
-  private showOwnBite(spot: WildSpot): boolean {
+  /** Shows this player's blow by the rules the server judges it with; undefined when it will refuse it for another reason. */
+  private showOwnBite(spot: WildSpot): 'bite' | 'glance' | undefined {
     const sheet = wildSheetOf(this.wanted)
-    if (!sheet || this.stageOf(spot.id) !== this.wanted) return false
+    if (!sheet || this.stageOf(spot.id) !== this.wanted) return undefined
     const refusal = checkBlow(this.store.doc, sheet, this.store.now())
-    if (refusal === FARM_REFUSAL.toolTooWeak) this.chop.glance(spot)
-    if (refusal) return false
+    if (refusal === FARM_REFUSAL.toolTooWeak) {
+      this.chop.glance(spot)
+      return 'glance'
+    }
+    if (refusal) return undefined
     this.chop.bite(spot, this.chop.ownBlow, this.hitsOn(spot.id) + 1 >= sheet.hits)
-    return true
+    return 'bite'
   }
   private hitsOn(pieceId: number): number {
     return (this.room.state as ForestView).trees.get(String(pieceId))?.hits ?? 0

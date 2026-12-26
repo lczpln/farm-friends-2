@@ -327,9 +327,10 @@ export class FarmClearing implements ChoreClearing {
     const outcome = session.run({ type: FARM_COMMAND.cut, pieceId: job.spot.id })
     if (outcome.refusal || !outcome.cut || before === null) {
       const sheet = before === null ? undefined : wildSheetOf(before)
-      if (outcome.refusal === FARM_REFUSAL.toolTooWeak) this.bounceOff(job)
+      const isTooWeak = outcome.refusal === FARM_REFUSAL.toolTooWeak
+      if (isTooWeak) this.bounceOff(job)
       this.refused(outcome.refusal ?? FARM_REFUSAL.nothingToCut, sheet)
-      return 'done'
+      return isTooWeak && job.action === ACTION.chop ? 'glanced' : 'done'
     }
     const cut = outcome.cut
     if (cut.felled) this.struck.set(job.spot.id, job.spot)

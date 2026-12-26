@@ -36,8 +36,8 @@ export interface Chopper {
   foot: Vec2
   /** Where the axe's edge is as it bites (world px), when their picture tells. */
   edge?: Vec2
-  /** Whether this player's camera feels the blow. */
-  knocks: boolean
+  /** This player's own blow: only that one moves the camera. */
+  isOwn: boolean
 }
 
 /** What a tree's look needs from the map it stands on. */
@@ -70,7 +70,7 @@ export class TreeEffects {
    * The axe bites: the tree shivers away from the farmer and drops leaves, chips burst at the axe's edge and the
    * camera knocks, harder on the last blow.
    */
-  bite(spot: WildSpot, { foot, edge, knocks }: Chopper, isLast: boolean): void {
+  bite(spot: WildSpot, { foot, edge, isOwn }: Chopper, isLast: boolean): void {
     const { scene, effects, imageOf, shakeLeavesLoose } = this.parts
     const feel = chopFeelOf(isLast)
     const tree = imageOf(spot.id)
@@ -78,12 +78,12 @@ export class TreeEffects {
       this.shiver(tree, awayFrom(spot, foot))
       shakeLeavesLoose?.(tree)
     }
-    if (knocks) scene.cameras.main.shake(feel.cameraShakeMs, feel.cameraShakeIntensity)
+    if (isOwn) scene.cameras.main.shake(feel.cameraShakeMs, feel.cameraShakeIntensity)
     const farmer = tileToWorld(foot.x, foot.y, vec2())
     const depth = Math.max(tree?.depth ?? 0, depthOfFoot(farmer.y)) + CHIPS_OVER
     const from = edge ? offEdge(edge, farmer) : offTrunk(spot, foot)
-    const { chipsScale: scale } = feel
-    effects.burst(EFFECT.chips, from, { depth, scale, fromFrame: AXE_CHIPS.fromFrame })
+    const chips = isLast ? EFFECT.strongChips : EFFECT.chips
+    effects.burst(chips, from, { depth, fromFrame: AXE_CHIPS.fromFrame, flipX: farmer.x > from.x })
     effects.playAtPoint(EFFECT.leaves, spot.position.x, spot.position.y)
   }
 
@@ -125,7 +125,7 @@ export class TreeEffects {
    * bounce, dust and a jolt of the camera, and fades; the `shadow` it cast goes down with it. A big one lands harder,
    * all along its trunk. Returns how its logs come out of it.
    */
-  treeFalls(frame: string, spot: WildSpot, { foot, knocks }: Chopper, shadow?: TippingShadow): LogHops {
+  treeFalls(frame: string, spot: WildSpot, { foot, isOwn }: Chopper, shadow?: TippingShadow): LogHops {
     const { scene, effects, falling } = this.parts
     const away = awayFrom(spot, foot)
     const ghost = this.copyOf(treeLook(frame, spot.id), spot)
@@ -135,7 +135,7 @@ export class TreeEffects {
     const fall = isBig ? BIG_TREE_FALL_FEEL : TREE_FALL_FEEL
     const along = (tiles: number) => ({ u: spot.position.x + tiles * away, v: spot.position.y - tiles * away })
     const lands = () => {
-      if (knocks) scene.cameras.main.shake(fall.shakeMs, fall.shakeIntensity)
+      if (isOwn) scene.cameras.main.shake(fall.shakeMs, fall.shakeIntensity)
       for (const { u, v } of fall.dustTiles.map(along)) effects.playAtPoint(EFFECT.dust, u, v, fall.dustScale)
       for (const { u, v } of fall.leavesTiles.map(along)) effects.playAtPoint(EFFECT.leaves, u, v)
       scene.tweens.add({
@@ -213,7 +213,7 @@ export class TreeEffects {
    * The last blow on a storm's trunk lying with its foot at `lying` (#305): a copy of it cracks, sags and fades in dust
    * and leaves all along it. Returns how its logs come out of it.
    */
-  trunkSplits(frame: string, spot: WildSpot, lying: Vec2, { knocks }: Chopper): LogHops {
+  trunkSplits(frame: string, spot: WildSpot, lying: Vec2, { isOwn }: Chopper): LogHops {
     const { scene } = this.parts
     const feel = TRUNK_SPLIT_FEEL
     const ghost = this.copyOf(frame, spot, lying)
@@ -226,7 +226,7 @@ export class TreeEffects {
       duration: feel.ms,
       onComplete: () => ghost.destroy(),
     })
-    if (knocks) scene.cameras.main.shake(feel.shakeMs, feel.shakeIntensity)
+    if (isOwn) scene.cameras.main.shake(feel.shakeMs, feel.shakeIntensity)
     this.dustAlong(line)
     return this.logsAlong(line, 'stormTrunk')
   }
@@ -242,23 +242,33 @@ export class TreeEffects {
   }
 
   /**
-   * The last blow on a stump: it is wrenched up out of the ground, tilting, and gone in a puff of earth. Returns how
-   * its logs come out of the hole.
+   * The last blow on a stump: it is wrenched up out of the ground, tilting, in a puff of earth, and another takes its
+   * place as it goes (critic 2026-12-26: it was gone from one frame to the next). Returns how its logs come out of the
+   * hole.
    */
   stumpPulled(frame: string, spot: WildSpot, { foot }: Chopper): LogHops {
     const { scene, effects } = this.parts
     const away = awayFrom(spot, foot)
     const ghost = this.copyOf(frame, spot)
+    const puff = () => effects.playAtPoint(EFFECT.dust, spot.position.x, spot.position.y)
     scene.tweens.add({
       targets: ghost,
       y: ghost.y - STUMP_PULL_FEEL.liftPx,
       angle: away * STUMP_PULL_FEEL.tiltDegrees,
-      alpha: 0,
       ease: STUMP_PULL_FEEL.ease,
       duration: STUMP_PULL_FEEL.ms,
-      onComplete: () => ghost.destroy(),
+      onComplete: () => {
+        ghost.destroy()
+        puff()
+      },
     })
-    effects.playAtPoint(EFFECT.dust, spot.position.x, spot.position.y)
+    scene.tweens.add({
+      targets: ghost,
+      alpha: 0,
+      delay: STUMP_PULL_FEEL.fadesAfterMs,
+      duration: STUMP_PULL_FEEL.fadeMs,
+    })
+    puff()
     const base = footOf(spot)
     return this.logsAlong({ base, crown: vec2(base.x + away * LOGS_REACH_TILES.stump * TILE_WIDTH, base.y) }, 'stump')
   }

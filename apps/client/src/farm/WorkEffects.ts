@@ -15,6 +15,12 @@ const FRONT_OF_BODY = 1
 const FLYER_POOL = 16
 const FIRST_FRAME = 0
 
+/** Mirrors the effect about its own ground point: Phaser mirrors a picture inside its frame, wherever its origin is. */
+function turn(sprite: Phaser.GameObjects.Sprite, effect: EffectArt, isMirrored: boolean): Phaser.GameObjects.Sprite {
+  const [x, y] = effect.origin
+  return sprite.setOrigin(isMirrored ? 1 - x : x, y).setFlipX(isMirrored)
+}
+
 /**
  * One-shot effects where farm work lands (dust from the hoe, drops from the can, seeds, leaves): atelier strips
  * played once on a cell, from a small pool per effect so nothing is made during play.
@@ -40,7 +46,7 @@ export class WorkEffects {
     tileToWorld(u, v, this.foot)
     const room = plot ? estufaOf(this.scene) : undefined
     const factor = room?.scale ?? 1
-    sprite
+    turn(sprite, effect, false)
       .setPosition(this.foot.x * factor, this.foot.y * factor)
       .setScale(scale * factor)
       .setDepth(room ? room.depth + 11 + this.foot.y : depthOfFoot(this.foot.y) + ABOVE_FOOT)
@@ -50,12 +56,14 @@ export class WorkEffects {
 
   /**
    * Plays the effect in the air, its ground point at `at` (world px), drawn at `depth` and from a later frame of its
-   * strip when it must be open at once.
+   * strip when it must be open at once, mirrored if it flies the other way.
    */
-  burst(effect: EffectArt, at: Vec2, look: { depth: number; scale: number; fromFrame: number }): void {
-    this.take(effect)
-      ?.setPosition(Math.round(at.x), Math.round(at.y))
-      .setScale(look.scale)
+  burst(effect: EffectArt, at: Vec2, look: { depth: number; fromFrame: number; flipX: boolean }): void {
+    const sprite = this.take(effect)
+    if (!sprite) return
+    turn(sprite, effect, look.flipX)
+      .setPosition(Math.round(at.x), Math.round(at.y))
+      .setScale(1)
       .setDepth(look.depth)
       .setVisible(true)
       .play({ key: effect.key, repeat: 0, startFrame: look.fromFrame })
