@@ -95,15 +95,15 @@ export const SEED_FACTS = {
   growthY: 22,
   growthMax: 215,
   climateY: 46,
-  climateMax: 100,
+  climateMax: 106,
   drop: { x: 175, icon: 'gota-cheia' },
   water: { x: 186, max: 70 },
-  note: { x: 23, y: 70, max: 258 },
+  note: { x: 31, y: 70, max: 246 },
 } as const
 
 export const SEED_FACT_TEXT = {
   growth: (time: string) => `Cresce em ${time}`,
   climate: (minC: number, maxC: number) => `${minC} a ${maxC} °C`,
   water: { low: 'Baixa', medium: 'Média', high: 'Alta' } satisfies Record<WaterNeed, string>,
-  note: 'Frio ou seca podem atrasar.',
+  note: 'Frio ou seca atrasam',
 } as const

@@ -48,3 +48,12 @@ export function gateFitsView(foot: Point, anchor: Point, view: View, zoom: numbe
 export function insetInView(point: Point, view: View, zoom: number): number {
   return Math.min(point.x - view.left, view.right - point.x, point.y - view.top, view.bottom - point.y) * zoom
 }
+
+/**
+ * The order the plaques take their places in: the nearest gate's first, so a neighbour's plaque held at the screen's
+ * edge never pushes it up under the HUD, where it would fold. The others keep their order.
+ */
+export function* nearestFirst<T>(tags: readonly T[], nearest: T | undefined): Generator<T> {
+  if (nearest !== undefined) yield nearest
+  for (const tag of tags) if (tag !== nearest) yield tag
+}
