@@ -5,6 +5,7 @@ import { LOOP_SPEED_SPREAD, PIECE_LOOPS } from '../constants/motion'
 import { LYING_SHADOW, SHADOW_COLOUR } from '../constants/shadow'
 import { addAtlasLoop } from './atlasLoop'
 import { depthOfPiece } from './depth'
+import { drawInView } from './drawInView'
 import { GroundShadows } from './GroundShadows'
 import type { ShadowStamp } from './pieceShadow'
 import { hangOnPiece } from './hangOnPiece'
@@ -20,6 +21,7 @@ const HUNG_OVER_PIECE = 0.001
  * The map's static pieces (house, props, trees) as y-sorted images, and their ground shadows (GroundShadows: one
  * render texture, baked again as the sun moves). Pieces with a loop
  * (PIECE_LOOPS: wind sway, pond water) are sprites playing it, each from its own frame and at its own speed.
+ * Only those in view are drawn (`drawInView`), on every map.
  * `artFrameOf` picks the atlas frame a piece is drawn with, where a map shows some pieces with other art.
  */
 export function createPieceLayer(
@@ -28,6 +30,7 @@ export function createPieceLayer(
   bounds: WorldBounds,
   artFrameOf: (piece: MapPiece) => string = pieceArtFrame,
 ): { images: Phaser.GameObjects.Image[]; shadows: GroundShadows } {
+  drawInView(scene)
   const shadows = new GroundShadows(scene, bounds)
   const atlas = scene.textures.get(PIECES_ATLAS_KEY)
   const foot = vec2()

@@ -30,6 +30,13 @@ export const MAX_RENDER_SCALE = 2
 export const GROUND_SEAM_OVERLAP_PX = 1 / 8
 
 /**
+ * How far past the screen's edge a piece is still drawn (world px, `world/drawInView`), on every map. It covers a camera
+ * shake and a crop leaning in the wind. The view of the same frame decides, so a fast drag needs no more; a wider margin
+ * only costs draws (docs/perf/baseline.md).
+ */
+export const DRAW_MARGIN_PX = atDensity(32)
+
+/**
  * See-through when the farmer walks behind (atelier's "occlusion fade"): a piece at least OCCLUDER_MIN_HEIGHT_PX tall
  * whose picture covers the farmer's body, standing in front of them, fades to OCCLUDED_ALPHA (foliage: OCCLUDED_FOLIAGE_ALPHA) over OCCLUSION_FADE_MS.
  */

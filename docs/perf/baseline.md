@@ -275,3 +275,33 @@ and some walking past. Median frame in ms, names on and off taking turns in one 
 A full map (29 others within 3 tiles, 10 of them walking), the rules alone in Node: about 0.1 ms a frame, 95 % of the
 frames under 0.3 ms. Looking for everybody's place again, only when somebody stops, leaves or speaks, takes 2.3 ms (median) to
 5 ms (worst) once warm. Not yet measured on a real phone.
+
+## Only what is in view is drawn, on every map (Lucas 2026-12-26)
+
+Apple M3 Pro with its GPU (headless Chromium, ANGLE Metal), the real render at 2x (720x1558), phone view zoomed out, a
+stormy full moon night at 22h, CPU throttled 6x. Median of 5 turns of 1 s each, on and off in one page. The throttle
+only imitates a phone's CPU, never its GPU. Not yet measured on a real phone.
+
+| map | CPU ms a frame, all drawn | CPU ms, in view only | draw calls |
+|---|---|---|---|
+| village | 7.6 | 5.2 | 348 to 112 |
+| Morro | 6.5 | 4.4 | 272 to 96 |
+| farm | 5.6 | 4.6 | 89 to 58 |
+| trail | 5.5 | 5.3 | 84 to 52 |
+| Rio da estrada | 4.1 | 3.8 | 82 to 70 |
+| mine | 2.9 | 2.3 | 71 to 51 |
+
+The margin past the screen (`DRAW_MARGIN_PX`), by draw calls in the same view. The CPU times of 64 and 128 px differ by
+less than the noise:
+
+| map | all drawn | 512 px | 256 px | 128 px | 64 px |
+|---|---|---|---|---|---|
+| village | 350 | 236 | 170 | 123 | 112 |
+| Morro | 272 | 154 | 128 | 100 | 96 |
+| farm | 90 | 82 | 67 | 62 | 57 |
+
+Fast drags (up to 200 px in one frame, both zooms, all six maps): no piece in view was left out in any of about 760
+frames, and a paused frame is the same to the pixel with everything drawn. The view is read as the camera draws, so the
+margin does not have to outrun a drag.
+
+`pnpm perf` builds with `VITE_E2E`, which draws at 1x: its numbers are not those of the real 2x render.

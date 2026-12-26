@@ -103,6 +103,10 @@ it was drawn by the same artist as that house.
   so Tiled ids remain stable. Fixed scenery is never harvestable. So it never reads as
   choppable, a farm draws it with its own art (`farmPieceArtFrame`: Mata trees with vines, Serra araucarias #641); the map keeps the original piece. `protectFarmScenery` keeps older layouts clear.
   Water meets grass only (`terrainsMeet`, atelier terrain `meets`), keeping the ground atlas within 4096 px. Paint the ground with the `chao` terrain brush (maps/tilesets/atelier/chao.tsj).
+- Only what is in view is drawn (Lucas 2026-12-26), one standard for every map: `createPieceLayer` calls `world/drawInView`, which
+  leaves out whatever is of the pieces atlas and lies more than `DRAW_MARGIN_PX` past the screen. It asks as the camera draws, so
+  nothing comes in late in a drag, and a piece that moves, grows or falls registers nowhere. A new map gets it by `createPieceLayer`.
+  The trail's `ViewCulling` also takes far things off the scene's lists, as it may hold thousands.
 - Ground: atelier's iso corner tileset `chao` (terrains terra, terra-arada, grama, and the mine's `pedra-mina` that meets no other terrain, #185; states molhada, secando; a tileset that grows shifts every embedded tileset after `chao`, so re-embed it in all maps and move the pieces' gids, never regenerate vila/mina). A plot shows
   `SOIL_WATER` dry, drying (secando: below `REWATER_BELOW_SHARE` of its water, when it may be watered again, #153) or
   wet (`soilWaterOf`; visitors get it as `PlotView.water`); with the can in hand every plot that takes water (shared
