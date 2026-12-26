@@ -38,7 +38,8 @@ import {
   type RobbedFarm,
   type StolenUnit,
 } from './theft'
-import { brazilDay } from '../time/brazilTime'
+import { BRAZIL_UTC_OFFSET_MS, brazilDay } from '../time/brazilTime'
+import { THEFT_SCENE } from '../village/theftLetters'
 
 const T0 = Date.UTC(2026, 11, 6, 12)
 const LATER = T0 + 10 * DAY_MS
@@ -233,6 +234,17 @@ describe('crop theft between friends (#191)', () => {
     expect(ctx.doc.steal.robbed).toEqual([{ name: 'Rosa', itemId: 'rabanete', qty: 6 }])
     readTheftNote(ctx.doc)
     expect(ctx.doc.steal.robbed).toEqual([])
+  })
+
+  it('keeps for Danilo what he saw: the night, the sky and the dog, added up as more goes', () => {
+    const ctx = ripeFarm(['rabanete', 'rabanete'])
+    const night = (brazilDay(LATER) + 1) * DAY_MS - BRAZIL_UTC_OFFSET_MS
+    rob({ ...ctx, now: night }, 0, true)
+    ctx.doc.repairs.casinha = 1
+    robPlot({ ...ctx, now: night + DAY_MS / 2 }, 1, 1, 'Rosa', true, [THEFT_SCENE.rain])
+    expect(ctx.doc.steal.robbed).toEqual([
+      { name: 'Rosa', itemId: 'rabanete', qty: 6, scenes: [THEFT_SCENE.night, THEFT_SCENE.rain, THEFT_SCENE.dog] },
+    ])
   })
 })
 

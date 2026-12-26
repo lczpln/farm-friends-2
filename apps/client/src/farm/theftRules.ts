@@ -5,6 +5,7 @@ import {
   cropById,
   vec2,
   type PlotView,
+  type TheftLoss,
   type TheftNote,
   type Vec2,
 } from '@ff2/shared'
@@ -51,8 +52,8 @@ export function stepBackFrom(at: Vec2, loot: Vec2, isClear: (to: Vec2) => boolea
 export const maskHeight = (top = 0): number => Math.max(THEFT_MASK.height, top + BUBBLE_RADIUS + THEFT_BAR.gap)
 
 /** Skip legacy attempts before deciding whether to open a note or continue to the forge delivery. */
-export function theftLosses(lines: readonly TheftNote[]) {
-  return lines.filter((line) => !line.attempt)
+export function theftLosses(lines: readonly TheftNote[]): TheftLoss[] {
+  return lines.filter((line): line is TheftLoss => !line.attempt)
 }
 
 /** The yard and interiors share a socket but their tile coordinates are unrelated. */

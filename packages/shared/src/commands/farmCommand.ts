@@ -1,3 +1,4 @@
+import type { TheftScene } from '../village/theftLetters'
 import { isOvenProduct, type OvenProduct } from '../constants/oven'
 import { GARDEN_STEPS } from '../farming/garden'
 import { isMachineId, type MachineId } from '../constants/machines'
@@ -270,6 +271,8 @@ export interface RobbedCommand {
   /** The thief's character name. */
   thief: string
   away: boolean
+  /** What the sky was like, as the server read it, for Danilo's letter. */
+  sky?: TheftScene[]
 }
 
 /** What a player may send. */
