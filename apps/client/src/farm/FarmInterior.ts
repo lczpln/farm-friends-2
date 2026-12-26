@@ -23,6 +23,8 @@ import {
   type MapPiece,
   type Knocked,
   KNOCK_COOLDOWN_MS,
+  pressesView,
+  type PressView,
   atDensity,
   moveHouseDoor,
   doorCentre,
@@ -74,6 +76,8 @@ import { pieceCoversPoint } from '../world/pieceOpacity'
 import { EstufaRoom } from './EstufaRoom'
 import { BarnRoom } from './BarnRoom'
 import { CoopRoom } from './CoopRoom'
+import { HeldViews } from './HeldViews'
+import type { OthersDeeds } from './OthersDeeds'
 import { CoopActions } from './CoopActions'
 import type { FarmUi } from './FarmUi'
 import type { WorkEffects } from './WorkEffects'
@@ -104,7 +108,10 @@ export class FarmInterior {
   get bedroom() {
     return this.estufa?.map ?? this.coop.room?.map ?? this.house
   }
-  private readonly yardPressIndices = new Map<number, number>()
+  private readonly yardIndices = new Map<number, number>()
+  /** The farm's presses, a friend's as last read from the room. */
+  private presses: readonly PressView[] = []
+  private pressesRead = ''
   readonly press: CheesePress
   readonly coop: CoopActions
   get area() {
@@ -117,6 +124,11 @@ export class FarmInterior {
           : INTERIOR_MAP.house
       : MAP_ID.farm
   }
+  /** A friend's animals, as they were until the owner's hand gets there. */
+  private readonly hensShown = new HeldViews<number, { fed: boolean; egg: number }>((i) => this.holds(i))
+  private readonly animalsShown = new HeldViews<number, { kind: string; fed: boolean; milk: number }>((i) =>
+    this.holds(i),
+  )
   private exterior?: { panel: Phaser.GameObjects.Image; size: BuiltCoop; entry: ReturnType<typeof livestockEntrance> }
   private get roomWidth() {
     return this.estufa || this.coop.room
@@ -160,6 +172,8 @@ export class FarmInterior {
     space: ScreenSpace,
     private yardImages: readonly Phaser.GameObjects.Image[],
     private effects: WorkEffects,
+    /** What the others do in here. */
+    private readonly deeds: OthersDeeds | undefined,
   ) {
     const data = scene.cache.tilemap.get(farmMapKey(INTERIOR_MAP.house)).data as TiledMap
     this.house = loadTiledMap(data)
@@ -172,17 +186,8 @@ export class FarmInterior {
       space,
       bubbles,
       (tile, run) => this.coop.approach(tile, run),
-      (id) => {
-        if (this.inside) return this.placed.get(id)?.image
-        // A layout edit can reorder the layer. Only scan the yard when its cached index no longer points at this press.
-        let index = this.yardPressIndices.get(id)
-        if (index === undefined || this.yard.pieces[index]?.id !== id) {
-          index = this.yard.pieces.findIndex((p) => p.id === id)
-          if (index < 0) return
-          this.yardPressIndices.set(id, index)
-        }
-        return this.yardImages[index]
-      },
+      (id) => this.imageOf(id),
+      () => this.pressesHere(),
     )
     const house = yard.pieces.find((p) => p.piece === 'casa-pedra')!
     this.houseAt = vec2(house.position.x, house.position.y)
@@ -228,6 +233,19 @@ export class FarmInterior {
     else if (!session.canWork && steal.visit?.area) this.place(steal.visit.area, steal.visit)
   }
 
+  /** A piece's picture, in the yard or in the building on show. */
+  imageOf(id: number): Phaser.GameObjects.Image | undefined {
+    if (this.inside) return this.placed.get(id)?.image
+    // A layout edit can reorder the layer. Only scan the yard when its cached index no longer points at this piece.
+    let index = this.yardIndices.get(id)
+    if (index === undefined || this.yard.pieces[index]?.id !== id) {
+      index = this.yard.pieces.findIndex((p) => p.id === id)
+      if (index < 0) return
+      this.yardIndices.set(id, index)
+    }
+    return this.yardImages[index]
+  }
+
   get visitorView() {
     return this.estufa || this.coop.room ? { scale: this.scale, depth: ROOM_DEPTH + 10 } : undefined
   }
@@ -239,6 +257,18 @@ export class FarmInterior {
   }
   placedViews() {
     return this.placed.values()
+  }
+  private pressesHere(): readonly PressView[] {
+    const { session, room, area } = this
+    if (session.canWork) this.presses = pressesView(session.store.doc)
+    else if (this.pressesRead !== room.state.presses) {
+      this.pressesRead = room.state.presses
+      this.presses = JSON.parse(this.pressesRead || '[]') as PressView[]
+    }
+    return this.presses.filter(({ map }) => map === area)
+  }
+  private holds(place: number): boolean {
+    return this.deeds?.holds(place) ?? false
   }
   syncPlaced() {
     for (const { image } of this.placed.values()) image.destroy()
@@ -629,6 +659,7 @@ export class FarmInterior {
           (this.session.canWork
             ? repairWorkingOn(this.session.store.doc, this.session.store.now())
             : parseRepairsView(this.room.state.repairs).working) === 'estufa',
+        (cell) => this.deeds?.holdsCell(cell) ?? false,
       )
     } else if (area === INTERIOR_MAP.barn) {
       this.audio.load(BARN_SOUNDS)
@@ -640,8 +671,10 @@ export class FarmInterior {
         size,
         ROOM_DEPTH,
         (index) => {
-          if (!this.session.canWork)
-            return this.room.state.barnAnimals.find((a: { stall: number }) => a.stall === index)
+          if (!this.session.canWork) {
+            const seen = this.room.state.barnAnimals.find((a: { stall: number }) => a.stall === index)
+            return this.animalsShown.latest(index, seen && { kind: seen.kind, fed: seen.fed, milk: seen.milk })
+          }
           const animal = this.session.store.doc.barn.animals.find((a) => a.stall === index)
           return animal ? { kind: animal.kind, fed: !!animal.slot, milk: animal.milk ?? -1 } : undefined
         },
@@ -657,7 +690,10 @@ export class FarmInterior {
         size,
         ROOM_DEPTH,
         (index) => {
-          if (!this.session.canWork) return this.room.state.hens.at(index)
+          if (!this.session.canWork) {
+            const seen = this.room.state.hens.at(index)
+            return this.hensShown.latest(index, seen && { fed: seen.fed, egg: seen.egg })
+          }
           const hen = this.session.store.doc.coop.hens[index]
           return hen ? { fed: !!hen.slot, egg: hen.nest ?? -1 } : undefined
         },

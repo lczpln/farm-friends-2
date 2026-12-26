@@ -1,4 +1,4 @@
-import { DEED, FARM_MSG, vec2, type DeedNotice } from '@ff2/shared'
+import { CELL_DEED, DEED, FARM_MSG, THING_DEED, WILD_DEED, vec2, type DeedNotice } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type Phaser from 'phaser'
@@ -7,17 +7,21 @@ import type { RemoteFigure } from '../net/RemoteFarmers'
 import { OthersDeeds } from './OthersDeeds'
 
 const playAtPoint = vi.fn()
+const playAcross = vi.fn()
+const throwOnto = vi.fn()
 vi.mock('phaser', () => ({ default: { Scenes: { Events: { SHUTDOWN: 'shutdown' } } } }))
 vi.mock('./WorkEffects', () => ({
   WorkEffects: class {
     playAtPoint = playAtPoint
+    playAcross = playAcross
+    throwOnto = throwOnto
   },
 }))
 
 const TREE_ID = 7
 const BLOW = { action: DEED.chop, at: vec2(10, 10), pieceId: TREE_ID, isLast: false }
 const LAST_BLOW = { ...BLOW, isLast: true }
-const { impactMs } = DEED_LOOK[DEED.chop].swing
+const { impactMs } = DEED_LOOK[DEED.chop].swing!
 const { nameLeadMs, heard } = OTHERS_AT_WORK
 
 /** A scene whose clock is the test's. */
@@ -36,7 +40,16 @@ function sceneOf(): Phaser.Scene {
 }
 
 describe("another player's deed", () => {
-  const figure = { swing: vi.fn(), holdPose: vi.fn(), ground: vec2(11, 10), foot: vec2(0, 0), axeEdge: vec2(300, 200) }
+  const figure = {
+    swing: vi.fn(),
+    holdPose: vi.fn(),
+    fallBehind: vi.fn(),
+    pointOf: () => vec2(0, 0),
+    sprite: { depth: 0 },
+    ground: vec2(11, 10),
+    foot: vec2(0, 0),
+    axeEdge: vec2(300, 200),
+  }
   const play = vi.fn()
   let tell: (deed: DeedNotice) => void
   let deeds: OthersDeeds
@@ -80,6 +93,7 @@ describe("another player's deed", () => {
     vi.advanceTimersByTime(impactMs / 2)
     deeds.play('other', BLOW, lands)
     vi.advanceTimersByTime(impactMs / 2 + nameLeadMs)
+    expect(lands).toHaveBeenCalledOnce()
     expect(deeds.holds(TREE_ID)).toBe(true)
     deeds.drop(TREE_ID)
     expect(deeds.holds(TREE_ID)).toBe(false)
@@ -96,13 +110,56 @@ describe("another player's deed", () => {
     expect(loud).toEqual([...Array<boolean>(heard.most).fill(true), false, true])
   })
 
-  it.each(Object.values(DEED))('shows %s on a map that says nothing about it', (action) => {
-    tell({ ...BLOW, action, sessionId: 'seat' })
-    const { swing, effect, sound } = DEED_LOOK[action]
+  it.each([
+    ...Object.values(WILD_DEED).map((action) => ({ ...BLOW, action })),
+    ...Object.values(CELL_DEED).map((action) => ({ action, at: BLOW.at, cells: [{ u: 10, v: 10 }] })),
+    ...Object.values(THING_DEED).map((action) => ({ action, at: BLOW.at, pieceId: TREE_ID })),
+  ])('shows $action on a map that says nothing about it', (deed) => {
+    tell({ ...deed, sessionId: 'seat' })
+    const { swing, effect, sound } = DEED_LOOK[deed.action]
     vi.advanceTimersByTime(nameLeadMs)
-    expect(figure.swing).toHaveBeenCalledWith(swing.cycle, BLOW.at, swing.durationMs)
-    vi.advanceTimersByTime(swing.impactMs)
-    expect(playAtPoint).toHaveBeenCalledWith(effect, BLOW.at.x, BLOW.at.y)
-    expect(play).toHaveBeenCalledWith(sound, undefined, expect.any(Number))
+    if (swing) expect(figure.swing).toHaveBeenCalledWith(swing.cycle, BLOW.at, swing.durationMs)
+    vi.advanceTimersByTime(swing?.impactMs ?? 0)
+    const effects = playAtPoint.mock.calls.length + playAcross.mock.calls.length + throwOnto.mock.calls.length
+    expect(effects).toBe(effect ? 1 : 0)
+    if (sound) expect(play).toHaveBeenCalledWith(sound, undefined, expect.any(Number))
+  })
+
+  it('holds each cell of an area until the tool lands, then lets the map show what it did there', () => {
+    const cells = [
+      { u: 10, v: 10 },
+      { u: 11, v: 10 },
+    ]
+    const changes = vi.fn(() => expect(deeds.holdsCell(cells[1]!)).toBe(false))
+    deeds.changes(DEED.till, changes)
+    tell({ action: DEED.till, at: BLOW.at, cells, sessionId: 'seat' })
+    expect(cells.every((cell) => deeds.holdsCell(cell))).toBe(true)
+    const { swing } = DEED_LOOK[DEED.till]
+    vi.advanceTimersByTime(nameLeadMs + swing!.impactMs)
+    expect(changes).toHaveBeenCalledOnce()
+    expect(playAcross).toHaveBeenCalledOnce()
+  })
+
+  it('shows a long work from its start and what it does once it is done, with one swing', () => {
+    const { swing } = DEED_LOOK[DEED.milk]
+    const milking = { action: DEED.milk, at: BLOW.at, pieceId: TREE_ID, sessionId: 'seat' } as const
+    const changes = vi.fn()
+    deeds.changes(DEED.milk, changes)
+    tell({ ...milking, isBeginning: true })
+    vi.advanceTimersByTime(swing!.impactMs)
+    expect(figure.swing).toHaveBeenCalledOnce()
+    expect(deeds.holds(TREE_ID)).toBe(false)
+    tell(milking)
+    expect(deeds.holds(TREE_ID)).toBe(true)
+    vi.advanceTimersByTime(nameLeadMs)
+    expect(changes).toHaveBeenCalledOnce()
+    expect(figure.swing).toHaveBeenCalledOnce()
+  })
+
+  it('keeps whoever swings where they did it, as they are told of it only when it is done', () => {
+    deeds.play('seat', BLOW, vi.fn())
+    const [lagMs, forMs] = figure.fallBehind.mock.calls[0]!
+    expect(lagMs).toBe(nameLeadMs + impactMs)
+    expect(forMs).toBeGreaterThan(lagMs)
   })
 })

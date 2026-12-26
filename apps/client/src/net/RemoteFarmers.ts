@@ -15,7 +15,6 @@ import type { Room } from '@colyseus/sdk'
 import { CHARACTER_CYCLE, type CharacterCycle } from '../constants/character'
 import { TOOL_OF_CYCLE } from '../constants/deeds'
 import { DEPTH } from '../constants/depth'
-import { REMOTE_DELAY_MS } from '../constants/net'
 import { headAboveFootOfLook } from '../constants/village'
 import { axeEdgeOf } from '../entities/axeEdge'
 import { FigureShadow } from '../entities/FigureShadow'
@@ -28,6 +27,7 @@ import { PlayerNames, type NamedFigure, type NameNeighbour } from '../names/Play
 import type { GroundRise } from '../world/bridgeDeck'
 import { depthOfFoot } from '../world/depth'
 import type { FigureComings } from './FigureComings'
+import { FigureTrack } from './FigureTrack'
 import { parseLook } from './parseLook'
 
 /**
@@ -46,15 +46,25 @@ const FARM_CYCLES: readonly CharacterCycle[] = [
   CHARACTER_CYCLE.talk,
 ]
 const FISHING_CYCLES: readonly CharacterCycle[] = [CHARACTER_CYCLE.cast, CHARACTER_CYCLE.fish, CHARACTER_CYCLE.reel]
-/** Only the owner fells trees and breaks rocks on a farm; on the Morro everyone does. */
+/** Only the owner works a farm; on the Morro everyone does. */
+const FARM_WORK_CYCLES: readonly CharacterCycle[] = [
+  CHARACTER_CYCLE.till,
+  CHARACTER_CYCLE.water,
+  CHARACTER_CYCLE.plant,
+  CHARACTER_CYCLE.harvest,
+  CHARACTER_CYCLE.cut,
+  CHARACTER_CYCLE.gather,
+  CHARACTER_CYCLE.chop,
+  CHARACTER_CYCLE.mine,
+]
 export const farmCyclesOf =
   (hasWater: boolean) =>
   ({ owner }: FarmerView): readonly CharacterCycle[] => [
     ...FARM_CYCLES,
-    ...(owner ? [CHARACTER_CYCLE.chop, CHARACTER_CYCLE.mine] : []),
+    ...(owner ? FARM_WORK_CYCLES : []),
     ...(hasWater ? FISHING_CYCLES : []),
   ]
-export const forestCyclesOf = (): readonly CharacterCycle[] => [CHARACTER_CYCLE.chop]
+export const forestCyclesOf = (): readonly CharacterCycle[] => [CHARACTER_CYCLE.chop, CHARACTER_CYCLE.plant]
 export const mineCyclesOf = (): readonly CharacterCycle[] => [CHARACTER_CYCLE.mine]
 export const riverCyclesOf = (): readonly CharacterCycle[] => FISHING_CYCLES
 
@@ -68,15 +78,6 @@ export interface AimedCycle {
 /** The tool in the hands of each cycle. */
 const HELD_IN_CYCLES = Object.entries(TOOL_OF_CYCLE) as [CharacterCycle, ToolId][]
 
-/** Samples kept per remote farmer: enough to span the drawing delay at the room's patch rate. */
-const MAX_SAMPLES = 8
-
-interface Sample {
-  at: number
-  x: number
-  y: number
-}
-
 /** What a figure in a room's state carries to be drawn: a player (FarmerView) or a village NPC (NpcView). */
 export type FigureView = Pick<FarmerView, 'name' | 'look' | 'x' | 'y' | 'facing'> & Partial<Pick<FarmerView, 'tools'>>
 
@@ -85,7 +86,7 @@ export type FigureView = Pick<FarmerView, 'name' | 'look' | 'x' | 'y' | 'facing'
  * moving smoothly between updates.
  */
 export class RemoteFigure {
-  private readonly samples: Sample[] = []
+  private readonly track: FigureTrack
   private readonly doll: Paperdoll
   private readonly shadow: FigureShadow
   readonly name: string
@@ -101,6 +102,8 @@ export class RemoteFigure {
   /** Until when (the clock `draw` gets) the work cycle that plays once is left to play. */
   private swingEndsAt = 0
   private swingFacing: Facing = 'down'
+  /** A swing told while they are still drawn on their way to it: it starts as they get there. */
+  private nextSwing: { cycle: CharacterCycle; at: Vec2; ms: number; endsAt: number } | undefined
   private lastDrawnAt = 0
   private destroyed = false
   /** The tools they are drawn with (tiers as JSON). */
@@ -120,7 +123,8 @@ export class RemoteFigure {
     this.doll = new Paperdoll(scene, this.outfitOf(this.look, view.tools), [...REMOTE_FIGURE_CYCLES, ...extraCycles])
     this.shadow = new FigureShadow(scene, this.doll.sprite)
     this.name = view.name
-    this.take(view, now)
+    if (isFacing(view.facing)) this.facing = view.facing
+    this.track = new FigureTrack(now, view, this.facing)
   }
 
   /** What they wear, with the tools of what they are seen doing here. */
@@ -145,11 +149,7 @@ export class RemoteFigure {
       this.tools = view.tools
       this.doll.setLook(this.outfitOf(this.look, view.tools))
     }
-    const last = this.samples[this.samples.length - 1]
-    if (isFacing(view.facing)) this.facing = view.facing
-    if (last && last.x === view.x && last.y === view.y) return
-    this.samples.push({ at: now, x: view.x, y: view.y })
-    if (this.samples.length > MAX_SAMPLES) this.samples.shift()
+    this.track.take(now, view, isFacing(view.facing) ? view.facing : this.facing)
   }
 
   draw(
@@ -160,29 +160,15 @@ export class RemoteFigure {
     interior?: { scale: number; depth: number },
     groundRise?: GroundRise,
   ): void {
-    const at = now - REMOTE_DELAY_MS
-    const samples = this.samples
-    let x = samples[samples.length - 1]!.x
-    let y = samples[samples.length - 1]!.y
-    for (let i = samples.length - 1; i > 0; i--) {
-      const before = samples[i - 1]!
-      const after = samples[i]!
-      if (before.at <= at && at <= after.at) {
-        const share = (at - before.at) / Math.max(1, after.at - before.at)
-        x = before.x + (after.x - before.x) * share
-        y = before.y + (after.y - before.y) * share
-        break
-      }
-    }
-    if (samples.length > 0 && at < samples[0]!.at) {
-      x = samples[0]!.x
-      y = samples[0]!.y
-    }
+    const { x, y, facing, moving: isWalking } = this.track.play(now)
+    if (this.track.isBehind) moving = isWalking
+    this.facing = facing
     this.tile.x = x
     this.tile.y = y
     tileToWorld(x, y, this.world)
     this.lastDrawnAt = now
     if (moving) this.swingEndsAt = 0
+    else if (this.nextSwing) this.startSwing(this.nextSwing)
     if (now < this.swingEndsAt) {
       // The work cycle plays on by itself.
     } else if (typeof gesture === 'object') {
@@ -208,7 +194,7 @@ export class RemoteFigure {
       ? interior.depth + floorY
       : (abovePreview ? DEPTH.farmerGhost : 0) + depthOfFoot(this.world.y)
     if (sprite.depth !== depth) sprite.setDepth(depth)
-    this.shadow.follow()
+    this.shadow.follow(footY, interior && interior.depth - 1)
   }
 
   decorate(pose: CharacterCycle | undefined, at?: { x: number; y: number; depth: number }) {
@@ -221,9 +207,20 @@ export class RemoteFigure {
     }
   }
 
-  /** Swings a tool once at `at` (tiles), for `ms`; a step ends it. */
+  /** Shown this late for the next `forMs`: what they do is told only as it lands. */
+  fallBehind(lagMs: number, forMs: number): void {
+    this.track.fallBehind(lagMs, forMs)
+  }
+
+  /** Swings a tool once at `at` (tiles), for `ms`, once they are drawn standing there; a step after that ends it. */
   swing(cycle: CharacterCycle, at: Vec2, ms: number): void {
     this.learn(cycle)
+    this.nextSwing = { cycle, at, ms, endsAt: this.lastDrawnAt + ms }
+  }
+
+  private startSwing({ cycle, at, ms, endsAt }: NonNullable<RemoteFigure['nextSwing']>): void {
+    this.nextSwing = undefined
+    if (this.lastDrawnAt >= endsAt) return
     this.swingFacing = facingOfTileDelta(at.x - this.tile.x, at.y - this.tile.y, this.facing)
     this.swingEndsAt = this.lastDrawnAt + ms
     this.doll.playOnce(cycle, this.swingFacing)

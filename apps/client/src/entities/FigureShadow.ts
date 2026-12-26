@@ -40,12 +40,22 @@ export class FigureShadow {
       .setDepth(DEPTH.shadows)
   }
 
-  /** Call after the figure moved or changed frame; `groundY` is where its foot touches the ground (below it in a hop). */
-  follow(groundY: number = this.figure.y): void {
+  /**
+   * Call after the figure moved or changed frame; `groundY` is where its foot touches the ground (below it in a hop).
+   * On a room's floor, drawn at `floorDepth`, there is no sun: only the round shadow lies there.
+   */
+  follow(groundY: number = this.figure.y, floorDepth?: number): void {
     const { figure, cast } = this
     // A figure not drawn yet (its look still baking) casts nothing, its round shadow included.
     this.foot.setPosition(figure.x, groundY).setVisible(figure.visible)
-    const sun = this.scene.registry.get(SUN_SHADOW_REGISTRY_KEY) as SunShadowKey | undefined
+    const depth = floorDepth ?? DEPTH.shadows
+    if (this.foot.depth !== depth) {
+      this.foot.setDepth(depth)
+      // A room hides whatever lay on the ground as it opened, this shadow too if they were already in there.
+      this.foot.cameraFilter = this.figure.cameraFilter
+    }
+    const outdoorSun = this.scene.registry.get(SUN_SHADOW_REGISTRY_KEY) as SunShadowKey | undefined
+    const sun = floorDepth === undefined ? outdoorSun : undefined
     cast.setVisible(sun !== undefined && figure.visible)
     if (!sun) return
     if (cast.texture !== figure.texture || cast.frame.name !== figure.frame.name)

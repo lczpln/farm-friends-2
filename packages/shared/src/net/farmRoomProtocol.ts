@@ -65,6 +65,11 @@ export const FARM_MSG = {
   theft: 'theft',
   /** server -> everyone else in the same area: what a player just did (`DeedNotice`). */
   deed: 'deed',
+  /**
+   * client -> server: the owner sets about a command that takes a while (`PlayerCommand`), for the others to see it from
+   * its start. Looks only: nothing changes until the command itself comes.
+   */
+  setsAbout: 'sets-about',
   /** client -> server: the fish is on my hook (looks only: the reel decides). */
   hooked: 'hooked',
   /** server -> the others on the map: how somebody's line came in (`LineEnd`). */
@@ -257,6 +262,8 @@ export interface FarmRoomView {
   gardenRows: number
   /** The owner's FarmLayout as JSON (#257); read it with parseFarmLayout. */
   layout: string
+  /** The owner's presses as JSON (`PressView[]`): what each is at. */
+  presses: string
   arrumando: boolean
   /** Placed radios playing in this room, including those started before a guest arrived. */
   radios: ReadonlyMap<string, boolean>

@@ -171,6 +171,12 @@ it was drawn by the same artist as that house.
   (`audio/earshot`); only one's own blow shakes the camera. A friend's name keeps off their tool, and few blows are heard at once
   (`OTHERS_AT_WORK`). In the mine each player has their own rocks: a friend's last blow knocks the ore out of it with no burst, as
   one's own stays standing (critic).
+  A deed is a blow on a wild thing, work on cells or something done at a thing (`WILD_DEED`, `CELL_DEED`, `THING_DEED`). On the farm the
+  server's `farmDeeds.ts` reads it off the owner's command, and a new command fails to compile until it says what the others see or that
+  there is nothing to see. `deeds.changes` adds to the plain look instead of replacing it, `begins` runs as they set about it. The deed
+  is told as it lands, so the figure is shown that much later until its swing is over (`net/FigureTrack`). What takes a while (milking)
+  is told from its start too (`FARM_MSG.setsAbout`, looks only). What visitors draw from the room's state waits for the tool through
+  `HeldViews`. What passes between hands and a thing is `picksUp` / `putsIn`; how much it was is never told.
 - Seed crate (#135, Lucas 2026-12-12): Tia Lurdinha's `caixote_sementes` by the farm gate is the farm's only seed shop, any
   hour (`FARM_COMMAND.buySeed`, only standing by it). Basic seeds (unlock <= Nível 5) unlimited; seeds of the day
   (`farming/seedCrate.ts`, `PlayerDoc.seedCrate`, v8): all unlocked above 5 while at most 3, else 3 drawn with the

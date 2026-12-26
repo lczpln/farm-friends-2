@@ -11,9 +11,9 @@ import {
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { BarnRoom } from './BarnRoom'
-import { MILK_MS, MILK_JETS_MS } from '../constants/barn'
+import { MILK_JET_SOUNDS, MILK_JETS_MS, MILK_MS } from '../constants/barn'
 import { CHARACTER_CYCLE } from '../constants/character'
-import { GRIND_MS, GRIND_TURNS, HEN_SOUNDS } from '../constants/coop'
+import { FEED_THROW, HEN_SOUNDS } from '../constants/coop'
 import { WORK_LOOK } from '../constants/effects'
 import { ACTION } from '../constants/interaction'
 import type { Player } from '../entities/Player'
@@ -24,6 +24,7 @@ import { DEFAULT_FLIGHT } from '../ui/kit/FlyingIcons'
 import type { FarmSession } from './FarmSession'
 import type { FarmUi } from './FarmUi'
 import type { ScreenSpace } from './ScreenSpace'
+import { turnMill } from './machineFeel'
 import { stationLoot } from './stationLoot'
 import type { TheftErrands } from './TheftErrands'
 import type { WorkEffects } from './WorkEffects'
@@ -157,7 +158,7 @@ export class CoopActions {
           const look = WORK_LOOK.plant!,
             arc = look.arc!
           this.player.startWork(look.cycle)
-          this.scene.time.delayedCall(140, () => {
+          this.scene.time.delayedCall(FEED_THROW.afterMs, () => {
             const hand = this.player.pointOf(arc.from) ?? {
               x: this.player.sprite.x,
               y: this.player.sprite.y - 20,
@@ -166,7 +167,7 @@ export class CoopActions {
             this.player.endWork()
             if (generation !== this.generation) return
             this.effects.throwOnto(
-              { ...arc, flightMs: 230, lift: 26 },
+              { ...arc, flightMs: FEED_THROW.flightMs, lift: FEED_THROW.lift },
               look.effect,
               hand,
               this.player.sprite.depth,
@@ -174,7 +175,7 @@ export class CoopActions {
               s.tile.y - 0.5,
               this.room instanceof BarnRoom ? this.room.trough(s.index) : s.image,
             )
-            this.scene.time.delayedCall(230, () => {
+            this.scene.time.delayedCall(FEED_THROW.flightMs, () => {
               if (generation !== this.generation) return
               const hen = this.occupant(s.index)
               if (
@@ -288,16 +289,16 @@ export class CoopActions {
         const animal = this.animal(s.index)
         if (!animal || animal.milk === null || this.milking) return
         const stars = animal.milk
+        const command = { type: 'ordenhar', animal: animal.id } as const
+        this.session.setsAbout?.(command)
         this.milking = true
         room.milk(s.index)
         this.player.startWork(CHARACTER_CYCLE.milk)
-        MILK_JETS_MS.forEach((ms, i) =>
-          this.scene.time.delayedCall(ms, () => this.ui.audio.play('ordenhar_' + (i + 1))),
-        )
+        MILK_JETS_MS.forEach((ms, i) => this.scene.time.delayedCall(ms, () => this.ui.audio.play(MILK_JET_SOUNDS[i]!)))
         this.scene.time.delayedCall(MILK_MS, () => {
           this.player.endWork()
           this.milking = false
-          if (this.session.run({ type: 'ordenhar', animal: animal.id }).refusal) {
+          if (this.session.run(command).refusal) {
             this.ui.toast.show('Bolsa cheia')
             return
           }
@@ -420,26 +421,17 @@ export class CoopActions {
       this.grinding = true
       this.ui.audio.play('moedor')
       const from = this.space.toScreen(image)
-      this.scene.tweens.addCounter({
-        from: 0,
-        to: GRIND_TURNS * 4,
-        duration: GRIND_MS,
-        onUpdate: (t) => {
-          if (image.active) image.setFrame('moedor_girar ' + (Math.floor(t.getValue() ?? 0) % 4))
-        },
-        onComplete: () => {
-          this.grinding = false
-          if (!image.active) return
-          image.setFrame('moedor')
-          this.ui.labels.rise('+' + (item === 'milho' ? RACAO_PER_MILHO : RACAO_PER_CAPIM), from)
-          this.ui.flying.fly(
-            'racao',
-            from,
-            () => this.ui.bag.buttonCentre(),
-            1,
-            () => this.ui.bag.pulseButton(false),
-          )
-        },
+      turnMill(this.scene, image, () => {
+        this.grinding = false
+        if (!image.active) return
+        this.ui.labels.rise('+' + (item === 'milho' ? RACAO_PER_MILHO : RACAO_PER_CAPIM), from)
+        this.ui.flying.fly(
+          'racao',
+          from,
+          () => this.ui.bag.buttonCentre(),
+          1,
+          () => this.ui.bag.pulseButton(false),
+        )
       })
     })
   }

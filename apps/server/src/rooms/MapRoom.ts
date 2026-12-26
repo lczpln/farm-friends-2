@@ -252,14 +252,14 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
    * Everyone else in the same area sees what this player just did (Lucas 2026-12-26). A room calls it for every action
    * it takes; the other players' screens need nothing of their own to play it.
    */
-  protected showDeed({ sessionId, userData }: SeatClient, deed: Deed): void {
+  protected showDeed({ sessionId, userData }: SeatClient, deed: Deed, isBeginning = false): void {
     const { farmers } = this.state
     const farmer = farmers.get(sessionId)
     const doc = userData && this.deps.store.getPlayer(userData.auth.playerId)
     if (!farmer || !doc) return
     // The forge may have changed the tool since they arrived.
     farmer.tools = JSON.stringify(doc.tools.tiers)
-    const notice: DeedNotice = { sessionId, ...deed }
+    const notice: DeedNotice = { sessionId, ...deed, ...(isBeginning && { isBeginning }) }
     for (const peer of this.clients) {
       const isWatching = peer.sessionId !== sessionId && farmers.get(peer.sessionId)?.area === farmer.area
       if (isWatching) peer.send(FARM_MSG.deed, notice)

@@ -1,6 +1,7 @@
 import { CloseCode, matchMaker } from '@colyseus/core'
 import { Client, type SeatReservation, type Room } from '@colyseus/sdk'
 import {
+  barnStations,
   DEED,
   addItem,
   BUILD_ID,
@@ -247,6 +248,7 @@ interface RoomState {
   gardenRows: number
   job: string
   layout: string
+  presses: string
   arrumando: boolean
   robbable: boolean
   /** Village rooms only (#174). */
@@ -792,6 +794,12 @@ describe('farm room', () => {
       visitor.send(FARM_MSG.command, { seq: 1, command: { type: 'ordenhar', animal: 0 } })
       await denied.next()
       expect(doc.barn.animals[1]).toMatchObject({ milk: 2, arrivalCall: true })
+      // The owner sets about the goat: the visitor sees it from its start, and the milk stays until the command comes.
+      Object.assign(state.farmers.get(room.sessionId)!, { ...barnStations(8)[1]!.approach, area: INTERIOR_MAP.barn })
+      const seen = inbox<DeedNotice>(visitor, FARM_MSG.deed)
+      room.send(FARM_MSG.setsAbout, { type: 'ordenhar', animal: 10 })
+      expect(await seen.next()).toMatchObject({ sessionId: room.sessionId, action: DEED.milk, isBeginning: true })
+      expect(doc.barn.animals[0]!.milk).toBe(1)
       const heard = inbox<TheftNotice>(visitor, FARM_MSG.theft)
       const take = () => visitor.send(FARM_MSG.steal, { stall: 0 })
       Object.assign(seat, { x: 8, y: 6 })
@@ -913,6 +921,7 @@ describe('farm room', () => {
       const press = () => doc.layout.placed.find((p) => p.id === id)?.press
       room.send(FARM_MSG.command, { seq: 1, command: { type: 'prensar', press: id, milk: 'leite-cabra', tier: 3 } })
       await until(() => !!press())
+      await until(() => JSON.parse(stateOf(room).presses ?? '[]')[0]?.press?.milk === 'leite-cabra')
       clockShiftMs += 4 * HOUR_MS
       room.send(FARM_MSG.command, { seq: 2, command: { type: 'pegarQueijo', press: id } })
       await until(() => press() === null)
@@ -2844,7 +2853,10 @@ describe('village rooms', () => {
       store.getPlayer(ana.id)!.location = { mapId: MAP_ID.village, x: box.position.x, y: box.position.y + 1 }
       const atBox = await joinRoom(ana.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
       const gifts = inbox<DonatedReply>(atBox, VILLAGE_MSG.donated)
+      const ruiSees = inbox<DeedNotice>(ruiVillage, FARM_MSG.deed)
       atBox.send(VILLAGE_MSG.donate, { amount: 1_000 })
+      const deed = { action: DEED.donate, at: box.position, pieceId: box.id }
+      expect(await ruiSees.next()).toEqual({ sessionId: atBox.sessionId, ...deed })
       const first = await gifts.next()
       expect(first.refusal).toBeUndefined()
       expect(first.villageDonated).toBe(villageBefore + 1_000)

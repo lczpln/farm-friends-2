@@ -6,6 +6,7 @@ import {
   pressOf,
   QUALITY_TIERS,
   type MapPiece,
+  type PressView,
   type Vec2,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
@@ -22,6 +23,7 @@ import { DEFAULT_FLIGHT } from '../ui/kit/FlyingIcons'
 import { FramedProgressBar } from '../ui/kit/FramedProgressBar'
 import type { FarmSession } from './FarmSession'
 import type { FarmUi } from './FarmUi'
+import { popCheese } from './machineFeel'
 import type { ScreenSpace } from './ScreenSpace'
 
 type Image = Phaser.GameObjects.Image
@@ -53,6 +55,8 @@ export class CheesePress {
     private bubbles: ActionBubbles,
     private approach: (tile: Vec2, run: () => void) => boolean,
     private imageOf: (id: number) => Image | undefined,
+    /** The presses on the map on show. */
+    private pressesHere: () => readonly PressView[],
   ) {
     ui.audio.load(['prensa'])
     addAtlasLoop(scene, PIECES_ATLAS_KEY, 'pilha_queijo-sai')
@@ -170,34 +174,26 @@ export class CheesePress {
   private pop(image: Image, item: string, tier: number) {
     const land = () => this.ui.bag.pulseButton(this.reduced)
     if (this.reduced || !image.active) return land()
-    const pop = this.scene.add
-      .sprite(image.x, image.y, PIECES_ATLAS_KEY, 'pilha_queijo-sai 0')
-      .setScale(image.scaleX)
-      .setDepth(DEPTH.names + 1)
-    pop.once('animationcomplete', () => {
-      pop.destroy()
+    popCheese(this.scene, image, () => {
       if (image.active)
         this.ui.flying.fly(item, this.space.topOf(image), () => this.ui.bag.buttonCentre(), 1, land, {
           ...DEFAULT_FLIGHT,
           stars: tier,
         })
     })
-    pop.play('pilha_queijo-sai')
   }
 
   update() {
-    const { store, canWork } = this.session
-    if (!canWork) return
-    const now = store.now()
+    const now = this.session.store.now()
+    const presses = this.pressesHere()
     for (const [id, bar] of this.bars) {
-      const job = pressOf(store.doc, id)?.press
+      const job = presses.find((press) => press.id === id)?.press
       if (!job || now >= job.readyAt) {
         bar.destroy()
         this.bars.delete(id)
       }
     }
-    for (const p of store.doc.layout.placed) {
-      if (p.frame !== 'prensa' || p.map !== store.doc.location.mapId) continue
+    for (const p of presses) {
       const image = this.imageOf(p.id)
       if (!image?.active) continue
       const job = p.press

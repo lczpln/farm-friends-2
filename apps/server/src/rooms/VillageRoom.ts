@@ -1,5 +1,6 @@
 import { VillageBell } from './villageBell'
 import {
+  DEED,
   forecastForFarm,
   claimRestorations,
   restoredCount,
@@ -400,6 +401,8 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       this.deps.store.markPlayerDirty(session.auth.playerId)
       this.deps.store.markWorldDirty(VILLAGE_DOC_KEY)
       this.state.donated = village.donated
+      const box = this.deps.maps.village.pieces.find(({ piece }) => piece === VILLAGE_PIECE.donationBox)!
+      this.showDeed(client, { action: DEED.donate, at: box.position, pieceId: box.id })
     }
     client.send(VILLAGE_MSG.donated, {
       amount,

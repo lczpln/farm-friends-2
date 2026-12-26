@@ -1,6 +1,8 @@
 import { schema, t } from '@colyseus/schema'
 import {
   addReputation,
+  cellDeed,
+  DEED,
   REPUTATION_POINTS,
   FARM_MSG,
   MAP_ID,
@@ -145,6 +147,8 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
     const result = this.hill.plant(doc, farmer, { u: u as number, v: v as number }, this.deps.now())
     if (typeof result !== 'string') {
       this.tally(worker, FOREST_TALLY.planted)
+      const cell = { u: u as number, v: v as number }
+      this.showDeed(client, cellDeed(DEED.plantTree, [cell], result))
       this.worked(client, worker, { pieceId: result })
     }
     client.send(FOREST_MSG.result, { seq, refusal: typeof result === 'string' ? result : null } satisfies ForestResult)

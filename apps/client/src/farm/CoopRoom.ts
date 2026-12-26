@@ -72,6 +72,10 @@ export class CoopRoom {
     }
     return best
   }
+  /** Where a nest or a feeder is drawn (world px). */
+  placeOf(index: number, kind: 'nest' | 'feeder'): { x: number; y: number } | undefined {
+    return this.stations.find((station) => station.kind === kind && station.index === index)?.image
+  }
   feed(index: number) {
     this.hens[index]?.feed()
   }

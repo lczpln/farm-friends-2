@@ -1,4 +1,4 @@
-import { GROUND_TERRAIN, type Ground, type PlotView } from '@ff2/shared'
+import { GROUND_TERRAIN, type AreaCell, type Ground, type PlotView } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type { GroundLayer } from '../world/GroundLayer'
 import type { CropLayer } from './CropLayer'
@@ -15,6 +15,8 @@ export class VisitorPlots {
     private readonly ground: Ground,
     private readonly groundLayer: GroundLayer,
     private readonly crops: CropLayer,
+    /** Whether a cell still has to look as it did: the owner's tool is on its way to it. */
+    private readonly holds: (cell: AreaCell) => boolean,
   ) {}
 
   /** The waiting visitor may already have seen the previous patch (including soil from Tiled). */
@@ -34,6 +36,7 @@ export class VisitorPlots {
     if (!plots) return
     plots.forEach((plot, key) => {
       const [u, v] = key.split(',').map(Number) as [number, number]
+      if (this.holds({ u, v })) return
       let touched = false
       if (plot.tilled && this.ground.terrainOf(u, v) !== GROUND_TERRAIN.tilled) {
         touched = this.ground.setCell(u, v, GROUND_TERRAIN.tilled)
@@ -41,6 +44,6 @@ export class VisitorPlots {
       if (this.ground.waterAt(u, v) !== plot.water) touched = this.ground.setWater(u, v, plot.water) || touched
       if (touched) this.groundLayer.refresh(u, v)
     })
-    this.crops.syncViews(plots)
+    this.crops.syncViews(plots, this.holds)
   }
 }
