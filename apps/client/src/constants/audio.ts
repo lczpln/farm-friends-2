@@ -63,7 +63,7 @@ export const SOUND = {
   notification: 'notificacao',
   /** A letter opens (#289). */
   letter: 'carta',
-  /** A seed's receipt torn off its facts (variants papel_rasga_1..3), and the strip laid back over them. */
+  /** A seed's receipt torn off its facts, and the strip laid back over them. */
   paperTears: 'papel_rasga',
   paperCloses: 'papel_volta',
   /** A friend comes onto the owner's farm: a knock at the gate and a small bell (#169). */
