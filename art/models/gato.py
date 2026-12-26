@@ -1,7 +1,7 @@
 """Village tabby. Run mlab blender art/models/gato.py --out art/models/."""
 import os
 import sys
-from math import cos, sin, tau
+from math import cos, hypot, radians, sin, tau
 
 import bpy
 from mathutils import Euler, Vector
@@ -11,10 +11,18 @@ from rig import action, armature, bind, marker, capsule, ellipsoid, export_rigge
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 # Vertical bones let the ground contacts and the curled tail be posed in world space.
-legs = {"fl": (-.11, -.21), "fr": (.11, -.21), "hl": (-.11, .23), "hr": (.11, .23)}
-rest = {"back": (0, .04, .36), "chest": (0, -.2, .36), "head": (0, -.35, .55)}
-rest.update({k: (x, y, .32) for k, (x, y) in legs.items()})
-rest.update({f"tail{i}": (0, .31 + i * .13, .38) for i in range(5)})
+legs = {"fl": (-.098, -.155), "fr": (.098, -.155), "hl": (-.098, .155), "hr": (.098, .155)}
+rest = {"back": (0, .025, .26), "chest": (0, -.135, .26), "head": (0, -.23, .433)}
+leg_height = .225
+paw_radius = .06
+paw_length = .095
+paw_offset = .022
+paw_drop = leg_height - paw_radius
+tail_step = .122
+tail_slots = ("pelo", "risca", "pelo", "risca", "creme")
+tail_root = (-.084, .194, .247)
+rest.update({k: (x, y, leg_height) for k, (x, y) in legs.items()})
+rest.update({f"tail{i}": (tail_root[0], tail_root[1] + i * tail_step, tail_root[2]) for i in range(len(tail_slots))})
 arm = armature({k: (p, (p[0], p[1], p[2]+.1), None) for k, p in rest.items()})
 
 
@@ -27,26 +35,26 @@ def rod(bone, slot, start, end, r, tip):
     bind(capsule(slot, p+Vector(start), p+Vector(end), r, tip, slot), arm, bone)
 
 
-ball("back", "pelo", (0, 0, 0), (.185, .335, .185))
-ball("chest", "creme", (0, -.035, -.015), (.154, .15, .17))
-ball("head", "pelo", (0, 0, 0), (.243, .214, .21))
+ball("back", "pelo", (0, 0, 0), (.18, .262, .166))
+ball("chest", "creme", (0, -.035, -.014), (.133, .135, .13))
+ball("head", "pelo", (0, 0, 0), (.287, .233, .227))
 for s in (-1, 1):
-    for y in (-.095, .02, .14):
-        rod("back", "risca", (s*.065, y, .16), (s*.174, y-.025, .01), .033, .014)
-    rod("head", "pelo", (s*.138, -.007, .122), (s*.207, -.032, .335), .094, .013)
-    rod("head", "rosa", (s*.15, -.067, .148), (s*.188, -.064, .275), .038, .008)
-    rod("head", "risca", (s*.082, -.073, .173), (s*.067, -.168, .096), .026, .013)
-    rod("head", "risca", (s*.21, -.065, .024), (s*.19, -.116, .012), .023, .017)
-    ball("head", "creme", (s*.054, -.177, -.045), (.083, .058, .065))
-    ball("head", "olho-e" if s < 0 else "olho-d", (s*.148, -.168, .041), (.056, .037, .046))
-rod("head", "risca", (0, -.064, .186), (0, -.181, .081), .032, .016)
-ball("head", "nariz", (0, -.237, .006), (.041, .039, .031))
-marker("face.mid", (0, -.463, .615), arm, "head")
+    for y in (-.02, .085):
+        rod("back", "risca", (s*.055, y, .15), (s*.171, y-.022, .039), .036, .014)
+    rod("head", "pelo", (s*.149, .022, .134), (s*.216, .014, .31), .105, .018)
+    rod("head", "rosa", (s*.159, -.085, .16), (s*.202, -.032, .263), .052, .01)
+    rod("head", "risca", (s*.092, -.068, .2), (s*.082, -.16, .131), .027, .016)
+    ball("head", "pelo", (s*.164, -.075, -.054), (.122, .109, .109))
+    rod("head", "risca", (s*.271, .035, -.019), (s*.273, -.061, -.039), .024, .014)
+    ball("head", "creme", (s*.068, -.192, -.068), (.103, .067, .072))
+rod("head", "risca", (0, -.064, .21), (0, -.18, .124), .035, .018)
+# The eyes are a single drawing so both highlights stay in register as the kitten moves.
+marker("face.mid", Vector(rest["head"])+Vector((0, -.124, .019)), arm, "head")
 for name in legs:
-    rod(name, "pelo", (0, 0, 0), (0, 0, -.242), .082, .045)
-    ball(name, "creme", (0, -.019, -.264), (.067, .08, .055))
-for i, slot in enumerate(("pelo", "risca", "pelo", "risca", "creme")):
-    rod(f"tail{i}", slot, (0, 0, 0), (0, .13, 0), .059, .057)
+    rod(name, "pelo", (0, 0, 0), (0, 0, -.112), .081, .058)
+    ball(name, "creme", (0, -paw_offset, -paw_drop), (.084, paw_length, paw_radius))
+for i, slot in enumerate(tail_slots):
+    rod(f"tail{i}", slot, (0, 0, 0), (0, tail_step, 0), .067, .069)
 
 
 def key(name, frame, position, rotation=(0, 0, 0)):
@@ -57,35 +65,48 @@ def key(name, frame, position, rotation=(0, 0, 0)):
     pb.keyframe_insert("location", frame=frame)
 
 
+def raised(bone, height):
+    x, y, z = rest[bone]
+    return (x, y, z+height)
+
+
 def pose(clip, t, f):
     walking = clip == "walk"
     asleep = clip == "dormir"
     jump = clip == "susto"
     wave = sin(tau*t)
-    rise = (0, .31, .16, 0)[round(t * 3)] if jump else 0
-    bob = .010*abs(wave) if walking else .009*wave
+    arch = (0, 1, .5, 0)[round(t * 3)] if jump else 0
+    rise = .24*arch
+    bob = .003*wave if clip == "idle" else 0
     if asleep:
-        key("back", f, (0, .086, .19+.022*cos(tau*t)), (0, 0, 80))
-        key("chest", f, (-.17, -.03, .18))
-        key("head", f, (-.128, -.113, .227), (8, 12, 47))
+        key("back", f, (.093, .087, .185+.018*cos(tau*t)), (0, 0, 80))
+        key("chest", f, (-.128, -.03, .16))
+        key("head", f, (-.121, -.125, .244), (-14, 6, 11))
     else:
-        key("back", f, (0, .04, .36+bob+rise*1.54))
-        key("chest", f, (0, -.2, .36+bob+rise))
-        key("head", f, (0, -.35, .55+bob+rise*.55), (-4 if jump else -5, 0, 0 if walking else 6*wave))
+        key("back", f, raised("back", bob+rise*1.36))
+        key("chest", f, raised("chest", bob+rise))
+        key("head", f, raised("head", bob+rise*.85), (-12, 0, 2*wave if clip == "idle" else 0))
     for name, (x, y) in legs.items():
         phase = tau*t + {"fl": 0, "fr": .5, "hl": .25, "hr": .75}[name]*tau
-        angle = 28*sin(phase) if walking else (y*100 if jump else 0)
-        lift = .066*max(0, cos(phase)) if walking else 0
         if asleep:
-            key(name, f, (x, 0, .156), (90 if y < 0 else -90, 0, 55))
+            key(name, f, (x, 0, paw_length+paw_offset), (90 if y < 0 else -90, 0, 30))
         else:
-            key(name, f, (x, y, .32+rise+lift), (angle, 0, 0))
-    tip = Vector((.23, .09, .115) if asleep else (0, .31, .39+rise*1.1))
-    for i in range(5):
-        pitch = 0 if asleep else [24, 57, 84, 97, 128+19*wave][i]
-        yaw = [191, 166, 134, 101, 73][i] if asleep else (35+wave*(9+i*7))
-        delta = Vector((0, .13, 0))
-        delta.rotate(Euler((pitch*tau/360, 0, yaw*tau/360)))
+            angle = 35*sin(phase) if walking else (-26 if y < 0 else 26)*arch
+            # The paw swings forward while airborne. Cancel its arc on the ground stroke.
+            lift = .076*max(0, -cos(phase)) if walking else 0
+            c, s = cos(radians(angle)), sin(radians(angle))
+            contact = hypot(paw_radius*c, paw_length*s)
+            hip = contact + paw_drop*c + paw_offset*s
+            key(name, f, (x, y, hip+rise+lift), (angle, 0, 0))
+    tip = Vector((.285, .096, .084) if asleep else raised("tail0", bob+rise*1.36))
+    # Wrap the rings around the tucked paws at rest, or curl the tip above the rump.
+    pitches = [0]*len(tail_slots) if asleep else [-13, 3, 35, 69, 124+19*wave]
+    yaws = [202, 174, 129, 105, 85] if asleep else [68, 72, 58, 33, -5]
+    for i, (pitch, yaw) in enumerate(zip(pitches, yaws)):
+        if not asleep:
+            yaw += wave*(4+i*2)
+        delta = Vector((0, tail_step, 0))
+        delta.rotate(Euler((radians(pitch), 0, radians(yaw))))
         key(f"tail{i}", f, tip, (pitch, 0, yaw))
         tip += delta
 
@@ -93,4 +114,10 @@ def pose(clip, t, f):
 for clip, count in (("idle", 4), ("walk", 8), ("dormir", 2), ("susto", 4)):
     # Non-looping actions include their endpoint in the exported atlas.
     action(arm, clip, count - 1 if clip == "susto" else count, lambda t, f: pose(clip, t, f))
+
+# Atelier samples from zero. The shared rig starts NLA strips at one, which
+# would hold the first step and skip the last key of the walk on every loop.
+bpy.context.scene.frame_start = 0
+for track in arm.animation_data.nla_tracks:
+    track.strips[0].frame_start_ui = 0
 export_rigged(os.path.join(out_dir(), "gato.glb"))
