@@ -130,3 +130,12 @@ export const FOREST_PIN = {
   icon: 'bioma-mata',
   ...ROAD_END_PIN,
 } as const
+
+/**
+ * The way out to the trail in Vila do Sino (Lucas 2026-12-26): the edge pin with the map of the travel bubble, pointing
+ * at the end of the road to the farms.
+ */
+export const TRAIL_PIN = {
+  icon: 'mapa',
+  ...ROAD_END_PIN,
+} as const

@@ -1,48 +1,35 @@
 {
  "id": "gato",
  "label": "Gato da vila",
- "note": "A stray tabby with cream paws and a ringed tail. Model and cycles in art/models/gato.py.",
+ "note": "A little orange tabby with a cream muzzle, mitten paws and a curled, ringed tail. Model and cycles in art/models/gato.py.",
  "glb": {
   "file": "models/gato.glb",
-  "height": 32,
+  "height": 22,
   "materials": {
-   "pelo": "@laranja",
-   "creme": "@algodao",
-   "risca": "@telhado",
-   "rosa": "@fruta",
-   "nariz": "@cabelo",
-   "olho-e": "@contorno",
-   "olho-d": "@contorno"
-  },
-  "stamps": {
-   "olho-e": {
-    "rows": [
-     "le",
-     "ee",
-     "ee"
-    ],
-    "legend": {
-     "e": "@contorno",
-     "l": "@algodao"
-    },
-    "replace": "neighbor",
-    "dx": 1,
-    "dy": -1
+   "pelo": {
+    "material": "plain",
+    "values": {
+     "color": "@laranja",
+     "amplitude": 0.106,
+     "brightness": 0.02
+    }
    },
-   "olho-d": {
-    "rows": [
-     "le",
-     "ee",
-     "ee"
-    ],
-    "legend": {
-     "e": "@contorno",
-     "l": "@algodao"
-    },
-    "replace": "neighbor",
-    "dx": -1,
-    "dy": -1
-   }
+   "creme": {
+    "material": "plain",
+    "values": {
+     "color": "@algodao",
+     "amplitude": 0.08
+    }
+   },
+   "risca": {
+    "material": "plain",
+    "values": {
+     "color": "@telhado",
+     "amplitude": 0.07,
+     "brightness": 0.035
+    }
+   },
+   "rosa": "@fruta"
   }
  },
  "outline": {
@@ -72,27 +59,7 @@
    "durations": [
     1200,
     1200
-   ],
-   "stamps": {
-    "olho-e": {
-     "frames": [
-      0,
-      1
-     ],
-     "rows": [
-      "eee"
-     ]
-    },
-    "olho-d": {
-     "frames": [
-      0,
-      1
-     ],
-     "rows": [
-      "eee"
-     ]
-    }
-   }
+   ]
   },
   "susto": {
    "clip": "susto",
@@ -105,21 +72,31 @@
   "at": "face.mid",
   "legend": {
    "e": "@contorno",
-   "l": "@algodao"
+   "l": "@algodao+3",
+   "p": "@fruta+2",
+   "n": "@cabelo",
+   "h": "@telhado"
   },
   "views": {
-   "right": {
+   "down": {
     "rows": [
-     "le",
-     "ee",
-     "ee"
+     ".ele.....ele.",
+     ".eee.....eee.",
+     ".eh.......he.",
+     "pp..llnll..pp",
+     ".....h.h....."
     ]
    },
-   "left": {
+   "side": {
     "rows": [
-     "le",
-     "ee",
-     "ee"
+     ".ele..",
+     ".eee..",
+     "..eh..",
+     "pp..ln"
+    ],
+    "anchor": [
+     2,
+     1
     ]
    }
   },
@@ -130,18 +107,66 @@
      1
     ],
     "views": {
-     "right": {
+     "down": {
       "rows": [
-       "..."
+       "e.e.....e.e",
+       ".e...n...e."
       ]
      },
-     "left": {
+     "side": {
       "rows": [
-       "..."
+       "e.e",
+       ".e."
+      ]
+     }
+    }
+   },
+   "susto": {
+    "frames": [
+     1,
+     2
+    ],
+    "views": {
+     "down": {
+      "rows": [
+       "..e.......e..",
+       ".ele.....ele.",
+       ".eee.....eee.",
+       ".he...n..he..",
+       "pp....e....pp"
+      ]
+     },
+     "side": {
+      "rows": [
+       "..e...",
+       ".ele..",
+       ".eee..",
+       "..eh..",
+       "pp..ln"
       ]
      }
     }
    }
-  }
+  },
+  "on": [
+   "pelo",
+   "creme",
+   "risca",
+   "rosa"
+  ]
+ },
+ "mirror": {
+  "idle": [
+   "right"
+  ],
+  "walk": [
+   "right"
+  ],
+  "dormir": [
+   "right"
+  ],
+  "susto": [
+   "right"
+  ]
  }
 }

@@ -1,23 +1,21 @@
-import Phaser from 'phaser'
-import { formatDuration, type CropSheet, type WaterNeed } from '@ff2/shared'
-import { HUD_SCENE, NOTICE_SCENE } from '../../constants/entryArt'
+import type Phaser from 'phaser'
+import { formatDuration, type CropSheet } from '@ff2/shared'
+import { HUD_SCENE } from '../../constants/entryArt'
 import { HUD_FONT_KEY } from '../../constants/entry'
+import { PERK_TAG } from '../../constants/reputation'
+import { INFO_KEY, TEAR_HOLE } from '../../constants/seedTear'
 import { DURATION_ICON } from '../duration'
 import { addIcon } from '../icons'
+import { paintSeedFacts, type ReceiptLabel } from './seedFacts'
+import type { TearState } from './tearPose'
+import { TornPaper } from './TornPaper'
 
-const WATER: Record<WaterNeed, string> = { low: 'Baixa', medium: 'Média', high: 'Alta' }
 export const SEED_HERO_X = 37
-type Label = (text: string, x: number, y: number, max: number, font?: string) => Phaser.GameObjects.BitmapText
-
-export interface SeedCardControl {
-  toggle(): void
-  isOpen(): boolean
-}
 
 /**
- * Both faces share the existing receipt area. Neither can intercept touches on the action, the stepper or the grid.
- * The front shows the base time (the Bolsa) or, in a shop, its price rows (`front`, #648): the open card is the same
- * in both and covers them until it is closed (Lucas 2026-12-23: the player only compares the seed's facts there).
+ * A seed's receipt: its base time (the Bolsa) or, in a shop, its price rows (`front`, #648), on paper that the "i"
+ * tears off its facts (Lucas 2026-12-26), with its price `tag`. The torn sheet covers the rows until it closes and never takes a touch
+ * from the action, the stepper or the grid. `tear` is the caller's: a receipt drawn anew goes on from there.
  */
 export function seedCard(
   scene: Phaser.Scene,
@@ -25,13 +23,14 @@ export function seedCard(
   hero: Phaser.GameObjects.Image,
   button: Phaser.GameObjects.Container,
   crop: CropSheet,
-  label: Label,
+  label: ReceiptLabel,
+  tear: TearState,
   front?: Phaser.GameObjects.GameObject[],
-  startOpen = false,
-): SeedCardControl {
+  tag?: Phaser.GameObjects.Container,
+): TornPaper {
   const add = scene.add
-  const base = add.container()
-  base.add([
+  const paper = add.container()
+  paper.add([
     hero.setX(SEED_HERO_X),
     ...(front ?? [
       addIcon(scene, 88, 308, DURATION_ICON).setDisplaySize(29, 29),
@@ -39,72 +38,31 @@ export function seedCard(
       label(formatDuration(crop.growMs), 151, 338, 138),
     ]),
   ])
+  if (tag) paper.add(tag)
   const info = add.container()
   info.add([
-    add.image(0, 0, HUD_SCENE.closeButton).setDisplaySize(40, 40),
-    label('i', 0, 0, 25, HUD_FONT_KEY).setScale(1.18),
+    add.image(0, 0, HUD_SCENE.closeButton).setDisplaySize(INFO_KEY.size, INFO_KEY.size),
+    label('i', 0, 0, 25, HUD_FONT_KEY).setScale(INFO_KEY.letterScale),
   ])
-  const close = add.container().setVisible(false)
+  const close = add.container()
   close.add([
-    add.image(0, 0, HUD_SCENE.closeButton).setDisplaySize(33, 33),
-    addIcon(scene, 0, 0, 'fechar').setDisplaySize(31, 31),
+    add.image(0, 0, HUD_SCENE.closeButton).setDisplaySize(INFO_KEY.closeSize, INFO_KEY.closeSize),
+    addIcon(scene, 0, 0, 'fechar').setDisplaySize(INFO_KEY.closeIcon, INFO_KEY.closeIcon),
   ])
   button.add([info, close])
 
-  // Place the pivot in the middle of the card so it turns in place.
-  const card = add.container(0, 327).setVisible(false)
-  detail.addAt([base, card], detail.list.indexOf(button))
-  const paper = () => add.nineslice(146, 0, NOTICE_SCENE.paper, undefined, 288, 92, 10, 10, 10, 10)
-  const value = (text: string, x: number, max: number) =>
-    label(text, x, -2, max).setTintMode(Phaser.TintModes.FILL).setTint(0x48220e)
-  const small = (text: string, x: number, y: number) =>
-    label(text, x, y, 286).setScale(0.83).setTintMode(Phaser.TintModes.FILL).setTint(0x704123)
-  const { minC, maxC } = crop.climate
-  card.add([
-    paper().setTint(0x67391e).setAlpha(0.42).setY(2),
-    paper().setTint(0xf8e3c7),
-    add.rectangle(135, -15, 1, 41, 0xb67d4d),
-    add.rectangle(146, 13, 256, 1, 0xb67d4d),
-    addIcon(scene, 25, -27, 'termometro').setDisplaySize(21, 21),
-    small('Temp. ideal', 80, -27),
-    addIcon(scene, 165, -27, 'gota-cheia').setDisplaySize(38, 38),
-    small('Água', 198, -27),
-    value(minC + ' a ' + maxC + ' °C', 69, 120),
-    value(WATER[crop.water], 190, 95),
-    small('Frio ou seca podem atrasar.', 146, 29),
-  ])
-  const stop = () => scene.tweens.killTweensOf([base, card])
-  card.once(Phaser.GameObjects.Events.DESTROY, stop)
-  let open = false
-  const show = (opened: boolean) => {
-    open = opened
-    info.setVisible(!open)
-    close.setVisible(open)
+  // On the torn strip the "i" goes as the tear passes under it; beside the name (a price tag, #784) at the tap.
+  const onStrip = Math.abs(button.y - TEAR_HOLE.y) < TEAR_HOLE.height / 2
+  const mark = (tearAt: number) => {
+    const torn = onStrip ? tearAt < button.x : tear.open
+    info.setVisible(!torn)
+    close.setVisible(torn)
+    // The price tag reaches a little past the hole's ragged end: once the tear has passed it, it is gone with the strip.
+    tag?.setVisible(tearAt > tag.x - PERK_TAG.width / 2)
   }
-  if (startOpen) {
-    // A rebuild of the same seed (a new quantity) keeps the card as the player left it, without turning it again.
-    show(true)
-    base.setAlpha(0)
-    card.setVisible(true)
-  }
-  const toggle = () => {
-    stop()
-    show(!open)
-    if (open) {
-      card.setVisible(true).setScale(1, 0.23).setAlpha(0.35)
-      scene.tweens.add({ targets: base, alpha: 0, duration: 65 })
-      scene.tweens.add({ targets: card, scaleY: 1, alpha: 1, duration: 200, ease: 'Quad.easeOut' })
-    } else {
-      scene.tweens.add({ targets: base, alpha: 1, duration: 140, delay: 50 })
-      scene.tweens.add({
-        targets: card,
-        scaleY: 0.18,
-        alpha: 0,
-        duration: 165,
-        ease: 'Quad.easeIn',
-        onComplete: () => card.setVisible(false),
-      })
-    }
-  }
-  return { toggle, isOpen: () => open }
+  const torn = new TornPaper(scene, paper, tear, () => paintSeedFacts(scene, crop, label), mark)
+  const at = detail.list.indexOf(button)
+  detail.addAt([paper, torn.under], at)
+  detail.add(torn.strip)
+  return torn
 }
