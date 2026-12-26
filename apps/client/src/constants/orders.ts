@@ -1,4 +1,5 @@
 import { atDensity } from '@ff2/shared'
+import { formatReis } from '../ui/formatReis'
 import { PAPER_INK } from './ui'
 
 /** The village order board (#194): what its tickets say. */
@@ -19,7 +20,7 @@ export const ORDERS_TEXT = {
   /** Before the rare seed an order gives besides its pay (#196). */
   extra: '+',
   /** The Nível XP an order gives, on its stub (the `nome` font has no plus). */
-  xp: (xp: number) => `${xp} XP`,
+  xp: (xp: number) => `${formatReis(xp)} XP`,
   /** The board's foot, before a clock and the time left, as in the theft notices (Lucas 2026-12-24). */
   resets: 'Reseta em',
 } as const
@@ -116,7 +117,7 @@ export const ORDERS_LOOK = {
   /** The stub: its word, coin, amount, XP and, under them, the rare seed. Without a seed they stand lower. */
   pay: {
     x: atDensity(24),
-    wordY: atDensity(4),
+    wordY: atDensity(2.5),
     coinY: atDensity(25),
     coinWithSeedY: atDensity(18.5),
     amountBelow: atDensity(5),
