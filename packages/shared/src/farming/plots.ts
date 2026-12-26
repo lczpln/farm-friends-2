@@ -432,17 +432,17 @@ export function sellItem(doc: PlayerDoc, itemId: string, qty: number, quality: n
   return earned
 }
 
-/** `unit` is what this player pays for one: the shops pass their reputation's price (#646). */
+/** `cost` is what this player pays for all of them: the shops pass their reputation's price (#646). */
 export function checkBuySeed(
   doc: PlayerDoc,
   seedId: string,
   qty: number,
-  unit = cropOfSeed(seedId)?.seedPrice ?? 0,
+  cost = (cropOfSeed(seedId)?.seedPrice ?? 0) * qty,
 ): FarmRefusal | null {
   const sheet = cropOfSeed(seedId)
   if (!sheet || !Number.isSafeInteger(qty) || qty < 1) return FARM_REFUSAL.noSeed
   if (sheet.unlockLevel > doc.progress.level) return FARM_REFUSAL.locked
-  if (doc.wallet.reis < unit * qty) return FARM_REFUSAL.notEnoughMoney
+  if (doc.wallet.reis < cost) return FARM_REFUSAL.notEnoughMoney
   if (!fitsInBag(doc, [{ itemId: seedId, qty }])) return FARM_REFUSAL.bagFull
   return null
 }
@@ -451,11 +451,11 @@ export function buySeed(
   doc: PlayerDoc,
   seedId: string,
   qty: number,
-  unit = cropOfSeed(seedId)?.seedPrice ?? 0,
+  cost = (cropOfSeed(seedId)?.seedPrice ?? 0) * qty,
 ): FarmRefusal | null {
-  const refusal = checkBuySeed(doc, seedId, qty, unit)
+  const refusal = checkBuySeed(doc, seedId, qty, cost)
   if (refusal) return refusal
-  doc.wallet.reis -= unit * qty
+  doc.wallet.reis -= cost
   addItem(doc.inventory, seedId, qty)
   return null
 }

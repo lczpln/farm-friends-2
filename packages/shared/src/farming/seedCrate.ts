@@ -79,9 +79,9 @@ export function checkBuyFromCrate(doc: PlayerDoc, seedId: string, qty: number, n
   return null
 }
 
-/** What one seed costs this player at the crate and at the stall (#646). */
-export function seedPriceFor(doc: PlayerDoc, seedId: string, now: EpochMs): number {
-  return shopPriceFor(doc, cropOfSeed(seedId)?.seedPrice ?? 0, now)
+/** What `qty` of a seed cost this player at the crate and at the stall (#646). */
+export function seedPriceFor(doc: PlayerDoc, seedId: string, now: EpochMs, qty = 1): number {
+  return shopPriceFor(doc, cropOfSeed(seedId)?.seedPrice ?? 0, now, qty)
 }
 
 /** Buys `qty` of a seed from the crate at the village price (settles the day first: the draw may be due). */
@@ -93,7 +93,8 @@ export function buyFromCrate(
   random: () => number,
 ): FarmRefusal | null {
   settleSeedCrate(doc, now, random)
-  const refusal = checkBuyFromCrate(doc, seedId, qty, now) ?? buySeed(doc, seedId, qty, seedPriceFor(doc, seedId, now))
+  const refusal =
+    checkBuyFromCrate(doc, seedId, qty, now) ?? buySeed(doc, seedId, qty, seedPriceFor(doc, seedId, now, qty))
   if (refusal) return refusal
   const left = doc.seedCrate.stock[seedId]
   if (left !== undefined) doc.seedCrate.stock[seedId] = left - qty

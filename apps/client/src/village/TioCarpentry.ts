@@ -186,7 +186,7 @@ export class TioCarpentry {
         this.parts,
         bag.isShowing(this.views[1]) ? from : undefined,
         reply.id,
-        shopPriceFor(store.doc, decorationById(reply.id).reis, store.now()) * (reply.qty ?? 1),
+        shopPriceFor(store.doc, decorationById(reply.id).reis, store.now(), reply.qty),
         true,
       )
     store.changed()

@@ -37,8 +37,13 @@ describe('fixed shop grid and receipt', () => {
       ['5 × 36'],
       quote[1],
     ])
-    const one = shopDetails(view, entry, 1, { kind: 'price', qty: 1, unit: 36, perk }, true)
-    expect(one).toEqual([[{ struck: '40' }], ['Total 36', coin]])
+  })
+  it('strikes the full total beside the discounted one, in the same rows before and after it is lower', () => {
+    const coin = { icon: COIN_ICON }
+    const ten = { kind: 'price', qty: 10, unit: 2, total: 18, perk: { percent: -10 } } as const
+    expect(shopDetails(view, entry, 10, ten)).toEqual([['10 × 2'], ['Total', { struck: '20' }, '18', coin]])
+    const one = { kind: 'price', qty: 1, unit: 2, total: 2 } as const
+    expect(shopDetails(view, entry, 1, one)).toEqual([['1 × 2'], ['Total 2', coin]])
   })
   it('keeps the item count out of pagination, paginating a family before the next one', () => {
     const entries = Array.from({ length: 17 }, (_, n) => ({

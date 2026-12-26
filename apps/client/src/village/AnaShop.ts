@@ -125,12 +125,12 @@ export class AnaShop {
         if (delivery && delivery.day < brazilDay(store.now())) return ANA_SHOP.collect
         return ANA_SHOP.tip[itemId]?.toUpperCase()
       },
-      dealOf: ({ itemId }) => {
+      dealOf: ({ itemId }, qty) => {
         const delivery = pending(itemId)
         if (delivery) return { kind: 'note', words: ANA_SHOP.orderedQty(delivery.qty) }
         return ownsRod(store.doc, itemId)
           ? { kind: 'note', words: ANA_SHOP.owned }
-          : buyDeal(store.doc, offer(itemId).price, store.now())
+          : buyDeal(store.doc, offer(itemId).price, store.now(), qty)
       },
       actionOf: ({ itemId }) => {
         if (pending(itemId)) return { label: ANA_SHOP.ordered, disabled: true }
@@ -140,7 +140,7 @@ export class AnaShop {
         const action = buyAction(
           store.doc,
           itemId,
-          this.priceOf(itemId),
+          (qty) => this.priceOf(itemId, qty),
           nivel,
           (qty, centre) => {
             if (
@@ -165,10 +165,10 @@ export class AnaShop {
     }
   }
 
-  /** What one of these costs this player. */
-  private priceOf(itemId: string): number {
+  /** What `qty` of these cost this player. */
+  private priceOf(itemId: string, qty: number): number {
     const { store } = this.parts
-    return shopPriceFor(store.doc, offer(itemId).price, store.now())
+    return shopPriceFor(store.doc, offer(itemId).price, store.now(), qty)
   }
 
   private noDiscount(): void {
@@ -192,12 +192,12 @@ export class AnaShop {
       } else if (refusal === 'full') bag.refuseFull()
       else if (refusal === 'funds') {
         if (action === 'buy') this.noDiscount()
-        else toast.show(SHOP_TEXT.missing(formatReis(this.priceOf(itemId) * qty - store.doc.wallet.reis)))
+        else toast.show(SHOP_TEXT.missing(formatReis(this.priceOf(itemId, qty) - store.doc.wallet.reis)))
       } else toast.show(ANA_SHOP.unavailable)
     } else if (action === 'order') {
       const { hud } = this.parts
       const coin = hud.coinCentre()
-      hud.showChange(-this.priceOf(itemId) * qty)
+      hud.showChange(-this.priceOf(itemId, qty))
       hud.pulseCoin()
       audio.play(SOUND.buy)
       toast.showAbove(bag.isOpen ? bag.sheetTop : Infinity, ANA_SHOP.orderedToast, itemId)
@@ -222,7 +222,7 @@ export class AnaShop {
     } else {
       const showing = bag.isShowing(this.views[offer(itemId).kind === 'rod' ? 0 : 1])
       const cell = showing && pending !== 'equip' ? pending : undefined
-      shopFeedback(this.parts, cell, itemId, this.priceOf(itemId) * qty, true)
+      shopFeedback(this.parts, cell, itemId, this.priceOf(itemId, qty), true)
       if (cell) this.parts.cheer()
       const line = ANA_SHOP.lines[itemId]
       if (cell && line) toast.showAbove(bag.sheetTop, npcLine(line, store.doc.look.body), itemId)
