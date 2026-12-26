@@ -1,5 +1,6 @@
 import {
-  hitsToBreak,
+  isMineRockBroken,
+  mineHitsLeft,
   mineHitsToday,
   vec2,
   type MapPiece,
@@ -25,6 +26,8 @@ interface ShownRock {
   glint: OreGlint | undefined
   /** What the screen shows now: the blows struck today (null until first synced). */
   hits: number | null
+  /** Whether the screen shows it broken. */
+  broken: boolean
 }
 
 /** What else follows the rocks that come and go: their taps. */
@@ -74,10 +77,11 @@ export class MineRocks {
     for (const shown of this.shown.values()) {
       const hits = mineHitsToday(doc.mine, this.floor, shown.rock.id, now)
       if (hits === shown.hits) continue
-      const toBreak = hitsToBreak(shown.rock.ore)
-      const wasBroken = shown.hits !== null && shown.hits >= toBreak
-      const broken = hits >= toBreak
+      const wasBroken = shown.broken
+      const broken = isMineRockBroken(doc, this.floor, shown.rock, now)
+      const toBreak = hits + mineHitsLeft(doc, this.floor, shown.rock, now)
       shown.hits = hits
+      shown.broken = broken
       shown.image.setVisible(!broken)
       shown.glint?.setVisible(!broken)
       const atlas = this.scene.textures.get(PIECES_ATLAS_KEY)
@@ -114,12 +118,13 @@ export class MineRocks {
   }
 
   private add(rock: MineRock): void {
-    const frame = MINE_ROCK_FRAME[rock.ore]
+    const frame = MINE_ROCK_FRAME[rock.size][rock.ore]
     const position = vec2(rock.x, rock.y)
     const piece: MapPiece = { id: MINE_ROCK_PIECE_FIRST_ID + rock.id, piece: frame, position, footprint: [] }
     const spot: WildSpot = { id: piece.id, frame, position, u: Math.floor(rock.x), v: Math.floor(rock.y) }
     const image = addPieceImage(this.scene, piece)
-    this.shown.set(rock.id, { rock, spot, piece, image, glint: OreGlint.over(this.scene, rock, image), hits: null })
+    const glint = OreGlint.over(this.scene, rock, image)
+    this.shown.set(rock.id, { rock, spot, piece, image, glint, hits: null, broken: false })
     this.hooks.standing(piece, image)
   }
 
@@ -137,5 +142,5 @@ export class MineRocks {
 }
 
 function sameRock(a: MineRock, b: MineRock): boolean {
-  return a.ore === b.ore && a.x === b.x && a.y === b.y
+  return a.ore === b.ore && a.size === b.size && a.x === b.x && a.y === b.y
 }

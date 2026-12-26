@@ -1,4 +1,4 @@
-import { atDensity, MINE_ORE, ORE_ITEM_ID, type MineOre } from '@ff2/shared'
+import { atDensity, MINE_ORE, MINE_ROCK_SIZE, ORE_ITEM_ID, type MineOre, type MineRockSize } from '@ff2/shared'
 import { EFFECT } from './effects'
 import { LIGHT_MAP_DEPTH, type DaylightKey } from './lighting'
 
@@ -31,12 +31,20 @@ export function mineLightOfFloor(floor: number): DaylightKey {
   return BAND_LIGHT[Math.min(BAND_LIGHT.length - 1, Math.floor((floor - 1) / 5))]!
 }
 
-/** The pieces-atlas frame a rock of each ore shows (#188): small rocks for stone and copper, big ones for silver and gold. */
-export const MINE_ROCK_FRAME: Readonly<Record<MineOre, string>> = {
-  [MINE_ORE.stone]: 'rocha_pequena',
-  [MINE_ORE.copper]: 'rocha_pequena-cobre',
-  [MINE_ORE.silver]: 'rocha_grande-prata',
-  [MINE_ORE.gold]: 'rocha_grande-ouro',
+/** The pieces-atlas frame a rock shows by its size and ore (#188). */
+export const MINE_ROCK_FRAME: Readonly<Record<MineRockSize, Readonly<Record<MineOre, string>>>> = {
+  [MINE_ROCK_SIZE.small]: {
+    [MINE_ORE.stone]: 'rocha_pequena',
+    [MINE_ORE.copper]: 'rocha_pequena-cobre',
+    [MINE_ORE.silver]: 'rocha_pequena-prata',
+    [MINE_ORE.gold]: 'rocha_pequena-ouro',
+  },
+  [MINE_ROCK_SIZE.big]: {
+    [MINE_ORE.stone]: 'rocha_grande',
+    [MINE_ORE.copper]: 'rocha_grande-cobre',
+    [MINE_ORE.silver]: 'rocha_grande-prata',
+    [MINE_ORE.gold]: 'rocha_grande-ouro',
+  },
 }
 /** A rock this player broke today shows as gravel until 05:00. */
 export const MINE_BROKEN_ROCK_FRAME = 'cascalho'

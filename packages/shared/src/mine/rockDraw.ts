@@ -1,14 +1,23 @@
 import type { GameMap } from '../maps/GameMap'
 import { seededRandom } from '../fishing/rhythm'
-import { MINE_ORE, MINE_ORES, MINE_ROCK_SIZE, MINE_ROCKS_PER_FLOOR, oreOdds, type MineOre } from './constants'
+import {
+  MINE_BIG_ROCK_SHARE,
+  MINE_ORE,
+  MINE_ORES,
+  MINE_ROCK_SIZE,
+  MINE_ROCKS_PER_FLOOR,
+  oreOdds,
+  type MineOre,
+  type MineRockSize,
+} from './constants'
 import { MINE_ZONE, type MineZoneKind } from './mineMaps'
 import type { MineRock } from './mineRocks'
 
 /**
  * The day's rocks of a floor (#181): every mine day (05:00 Brasília) each floor draws its rocks again inside the map's
  * `rochas` zones. The draw is seeded by the mine day and the floor, so every copy of the floor, every server restart
- * and every player sees the same rocks. Each rock draws its ore from the floor's odds (Lucas 2026-12-18) and its size
- * follows the ore, so the shallow floors have no big rock.
+ * and every player sees the same rocks. Each rock draws its ore from the floor's odds (Lucas 2026-12-18) and,
+ * apart from it, its size (Lucas 2026-12-26).
  */
 
 /** A cell (whole tiles) where a rock may stand: its foot is the cell's centre. */
@@ -69,20 +78,21 @@ export function drawMineRocks(floor: number, day: number, cells: readonly RockCe
   const rocks: MineRock[] = []
   while (rocks.length < MINE_ROCKS_PER_FLOOR) {
     const ore = oreOfRoll(floor, random())
+    const size = random() < MINE_BIG_ROCK_SHARE ? MINE_ROCK_SIZE.big : MINE_ROCK_SIZE.small
     // The first cell, in the shuffled order, with room for a rock this size.
-    const index = order.findIndex((cell) => hasRoom(rocks, ore, cell))
+    const index = order.findIndex((cell) => hasRoom(rocks, size, cell))
     if (index < 0) break
     const [cell] = order.splice(index, 1)
-    rocks.push({ id: rocks.length + 1, ore, x: cell!.u + 0.5, y: cell!.v + 0.5 })
+    rocks.push({ id: rocks.length + 1, ore, size, x: cell!.u + 0.5, y: cell!.v + 0.5 })
   }
   return rocks
 }
 
-/** Whether a rock of this ore on this cell keeps its distance from the rocks already drawn. */
-function hasRoom(rocks: readonly MineRock[], ore: MineOre, cell: RockCell): boolean {
-  const big = MINE_ROCK_SIZE[ore] === 'big'
+/** Whether a rock of this size on this cell keeps its distance from the rocks already drawn. */
+function hasRoom(rocks: readonly MineRock[], size: MineRockSize, cell: RockCell): boolean {
   return rocks.every((rock) => {
-    const room = big || MINE_ROCK_SIZE[rock.ore] === 'big' ? MINE_ROCK_SPACING.big : MINE_ROCK_SPACING.small
+    const oneIsBig = size === MINE_ROCK_SIZE.big || rock.size === MINE_ROCK_SIZE.big
+    const room = oneIsBig ? MINE_ROCK_SPACING.big : MINE_ROCK_SPACING.small
     return Math.hypot(rock.x - (cell.u + 0.5), rock.y - (cell.v + 0.5)) >= room
   })
 }

@@ -204,7 +204,7 @@ it was drawn by the same artist as that house.
   (Lucas 2026-12-17): a fixed light per floor (`mineLightOfFloor`), torches (`tocha`) always lit, a little daylight on
   floor 1 only. Dev builds: `?debug&mina=<floor>`.
 - Mine rocks (#181): every mine day each floor draws 10 rocks in its `rochas` zones (shared `drawMineRocks`, seeded by
-  day and floor, ore by `oreOdds`, size follows the ore; Lucas 2026-12-18); client `mine/MineRocks` + `mine/MineMining`
+  day and floor, ore by `oreOdds`, size by chance; hits by ore, size and pickaxe, `hitsToBreak`; Lucas 2026-12-26); client `mine/MineRocks` + `mine/MineMining`
   (farm WildWork, blows as `mine-hit`, ore hop + "+N cobre"). Gold ore sells (`GOLD_ORE_SELL_PRICE`, kept under the
   newest seed's réis per energy at Nível 22-35, `goldPrice.test.ts`); copper and silver ore don't. A pickaxe too weak for
   the ore (#182, shared `pickaxeForOre`: silver bronze Nível 10, gold prata Nível 22) spends nothing: the pickaxe bounces back

@@ -105,7 +105,8 @@ import {
   PASSAGE_ROCK,
   type MinePassageHitAppliedReply,
   type MinePassageView,
-  MINE_ROCK_SIZE,
+  hitsToBreak,
+  pickaxeForOre,
   energyAt,
   type MineHitAppliedReply,
   type TravelReply,
@@ -260,7 +261,7 @@ interface RoomState {
   floor: number
   /** The trail only (#763). */
   stalls: Map<string, string>
-  rocks?: Map<string, { ore: string; x: number; y: number }>
+  rocks?: Map<string, { ore: string; size: string; x: number; y: number }>
   passage?: MinePassageView
 }
 
@@ -3957,8 +3958,8 @@ describe('mine rooms', () => {
   /** The rocks a floor draws for the mine day on the server's clock (#181). */
   const rocksOf = (floor: number) =>
     drawMineRocks(floor, mineDay(Date.now() + clockShiftMs), mineRockCells(maps.mineFloor(floor)))
-  /** The first floor's first small rock today (2 blows), and the rock of the floor farthest from it. */
-  const smallRock = () => rocksOf(1).find((rock) => MINE_ROCK_SIZE[rock.ore] === 'small')!
+  /** The first floor's first rock today (iron breaks them all there), and the rock of the floor farthest from it. */
+  const firstRock = () => rocksOf(1)[0]!
   const farFrom = (from: { x: number; y: number }) =>
     rocksOf(1).sort((a, b) => Math.hypot(b.x - from.x, b.y - from.y) - Math.hypot(a.x - from.x, a.y - from.y))[0]!
   /** Puts a player in the mine, at the foot of the way in or beside a rock, with the Nível that opens it. */
@@ -3968,12 +3969,12 @@ describe('mine rooms', () => {
     doc.progress.level = MINE_OPEN_LEVEL
     return doc
   }
-  /** The deepest floor: its rocks hold silver and gold (big rocks) nearly every day. */
+  /** The deepest floor: its rocks hold silver and gold nearly every day. */
   const DEEP_FLOOR = 15
-  const bigRockOf = (floor: number) => {
-    const big = rocksOf(floor).find((rock) => MINE_ROCK_SIZE[rock.ore] === 'big')
-    if (!big) throw new Error(`floor ${floor} drew no big rock today`)
-    return big
+  const hardRockOf = (floor: number) => {
+    const hard = rocksOf(floor).find((rock) => pickaxeForOre(rock.ore).tier > 0)
+    if (!hard) throw new Error(`floor ${floor} drew no silver or gold today`)
+    return hard
   }
   /** A rock's own cell: rocks block nothing and their zone cells are walkable (check:maps). */
   const at = (rock: { x: number; y: number }) => ({ x: rock.x, y: rock.y })
@@ -3986,7 +3987,7 @@ describe('mine rooms', () => {
       // On the farm the mine hands out no seat.
       expect(await (await post(MINE_ROOM_JOIN_PATH, lu.cookie, {})).json()).toEqual({ onMap: MAP_ID.farm })
       // Lu starts at a rock, out of reach of the way up; Bia at its foot.
-      const besideStone = at(smallRock())
+      const besideStone = at(firstRock())
       enterMine(lu.id, besideStone)
       enterMine(bia.id)
       const luMine = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
@@ -4022,7 +4023,7 @@ describe('mine rooms', () => {
     async () => {
       const lu = await newFarmer('LuPica', 'Sítio da Lu pica')
       const bia = await newFarmer('BiaPica', 'Sítio da Bia pica')
-      const STONE = smallRock()
+      const STONE = firstRock()
       const FAR = farFrom(STONE)
       const luDoc = enterMine(lu.id, at(STONE))
       enterMine(bia.id, at(STONE))
@@ -4035,35 +4036,40 @@ describe('mine rooms', () => {
       const biaSees = inbox<DeedNotice>(biaMine, FARM_MSG.deed)
       await until(() => stateOf(luMine).farmers?.size === 2)
 
+      const blows = hitsToBreak(STONE, 0)
       luMine.send(MINE_MSG.hit, { seq: 1, rockId: STONE.id })
       const first = await applied.next()
-      expect(first.result).toMatchObject({ broken: false, hitsLeft: 1 })
+      expect(first.result).toMatchObject({ broken: false, hitsLeft: blows - 1 })
       expect(energyBefore - energyAt(first.doc.energy, Date.now() + clockShiftMs)).toBeCloseTo(MINE_ENERGY_PER_HIT, 0)
-      luMine.send(MINE_MSG.hit, { seq: 2, rockId: STONE.id })
+      let last = first
+      for (let seq = 2; seq <= blows; seq++) {
+        luMine.send(MINE_MSG.hit, { seq, rockId: STONE.id })
+        last = await applied.next()
+      }
       const ore = itemOfOre(STONE.ore)
-      expect((await applied.next()).result).toMatchObject({ broken: true, drops: [{ itemId: ore }] })
+      expect(last.result).toMatchObject({ broken: true, drops: [{ itemId: ore }] })
       const luStone = totalOf(store.getPlayer(lu.id)!.inventory, ore)
       expect(luStone).toBeGreaterThan(0)
-      // Bia sees both blows, and nothing of what the rock gave.
+      // Bia sees every blow, and nothing of what the rock gave.
       const deed = { sessionId: luMine.sessionId, action: DEED.mine, at: { x: STONE.x, y: STONE.y }, pieceId: STONE.id }
-      expect(await biaSees.next()).toEqual({ ...deed, isLast: false })
-      expect(await biaSees.next()).toEqual({ ...deed, isLast: true })
+      for (let blow = 1; blow <= blows; blow++)
+        expect(await biaSees.next()).toEqual({ ...deed, isLast: blow === blows })
 
       // The rock is Lu's to break once a day: Bia breaks the same rock for herself, with her own blows and stone.
-      biaMine.send(MINE_MSG.hit, { seq: 1, rockId: STONE.id })
-      expect((await biaApplied.next()).result).toMatchObject({ broken: false, hitsLeft: 1 })
-      biaMine.send(MINE_MSG.hit, { seq: 2, rockId: STONE.id })
-      expect((await biaApplied.next()).result).toMatchObject({ broken: true })
+      for (let seq = 1; seq <= blows; seq++) {
+        biaMine.send(MINE_MSG.hit, { seq, rockId: STONE.id })
+        expect((await biaApplied.next()).result).toMatchObject({ broken: seq === blows, hitsLeft: blows - seq })
+      }
       expect(totalOf(store.getPlayer(bia.id)!.inventory, ore)).toBeGreaterThan(0)
       expect(totalOf(store.getPlayer(lu.id)!.inventory, ore)).toBe(luStone)
 
       // A rock Lu broke today, a rock that is not on the floor and a rock out of reach are refused with the doc.
-      luMine.send(MINE_MSG.hit, { seq: 3, rockId: STONE.id })
-      expect(await refused.next()).toMatchObject({ seq: 3, refusal: 'rock-broken' })
-      luMine.send(MINE_MSG.hit, { seq: 4, rockId: 999 })
-      expect(await refused.next()).toMatchObject({ seq: 4, refusal: 'no-rock' })
-      luMine.send(MINE_MSG.hit, { seq: 5, rockId: FAR.id })
-      expect(await refused.next()).toMatchObject({ seq: 5, refusal: 'too-far' })
+      luMine.send(MINE_MSG.hit, { seq: blows + 1, rockId: STONE.id })
+      expect(await refused.next()).toMatchObject({ seq: blows + 1, refusal: 'rock-broken' })
+      luMine.send(MINE_MSG.hit, { seq: blows + 2, rockId: 999 })
+      expect(await refused.next()).toMatchObject({ seq: blows + 2, refusal: 'no-rock' })
+      luMine.send(MINE_MSG.hit, { seq: blows + 3, rockId: FAR.id })
+      expect(await refused.next()).toMatchObject({ seq: blows + 3, refusal: 'too-far' })
       await luMine.leave()
       await biaMine.leave()
 
@@ -4074,16 +4080,16 @@ describe('mine rooms', () => {
       expect(await backRefused.next()).toMatchObject({ seq: 1, refusal: 'rock-broken' })
       await back.leave()
 
-      // A big rock deep down asks for a better pickaxe than Lu's iron one.
-      const big = bigRockOf(DEEP_FLOOR)
-      store.getPlayer(lu.id)!.location = { mapId: MAP_ID.mine, ...at(big) }
+      // A silver or gold rock deep down asks for a better pickaxe than Lu's iron one.
+      const hard = hardRockOf(DEEP_FLOOR)
+      store.getPlayer(lu.id)!.location = { mapId: MAP_ID.mine, ...at(hard) }
       const again = await joinRoom(lu.cookie, { floor: DEEP_FLOOR }, MINE_ROOM_JOIN_PATH)
       const againRefused = inbox<RefusedMessage>(again, FARM_MSG.refused)
-      again.send(MINE_MSG.hit, { seq: 1, rockId: big.id })
+      again.send(MINE_MSG.hit, { seq: 1, rockId: hard.id })
       expect(await againRefused.next()).toMatchObject({ seq: 1, refusal: 'tool-too-weak' })
       // A blow out of order sends the doc and runs nothing.
       const docs = inbox<DocMessage>(again, FARM_MSG.doc)
-      again.send(MINE_MSG.hit, { seq: 5, rockId: big.id })
+      again.send(MINE_MSG.hit, { seq: 5, rockId: hard.id })
       expect((await docs.next()).answeredSeq).toBe(1)
       await again.leave()
     },
@@ -4334,7 +4340,7 @@ describe('mine rooms', () => {
 
   it('keeps a player below the opening Nível from mining', async () => {
     const lu = await newFarmer('LuCedo', 'Sítio da Lu cedo')
-    const rock = smallRock()
+    const rock = firstRock()
     enterMine(lu.id, at(rock)).progress.level = MINE_OPEN_LEVEL - 1
     const mine = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
     const refused = inbox<RefusedMessage>(mine, FARM_MSG.refused)
@@ -4353,6 +4359,7 @@ describe('mine rooms', () => {
         [...(stateOf(mine).rocks?.entries() ?? [])].map(([id, rock]) => ({
           id: Number(id),
           ore: rock.ore,
+          size: rock.size,
           x: rock.x,
           y: rock.y,
         }))

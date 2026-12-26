@@ -70,7 +70,7 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
     note: 'A Lavra, floors 1-5 (band 1): a roomy gallery',
     outcrops: [
       ['rochedo', 5.2, 17.4],
-      ['rocha_grande', 4.8, 19.6],
+      ['rochedo', 4.8, 19.6],
       ['rochedo', 18.6, 6.2],
     ],
     gear: [
@@ -115,9 +115,9 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
     outcrops: [
       ['rochedo', 5.4, 15.2],
       ['rochedo', 17.0, 13.4],
-      ['rocha_grande', 18.6, 7.4],
+      ['rochedo', 18.6, 7.4],
       ['rochedo', 4.8, 6.0],
-      ['rocha_grande', 10.4, 19.6],
+      ['rochedo', 10.4, 19.6],
     ],
     gear: [
       ['caixote', 15.4, 16.6],
@@ -160,10 +160,10 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
       ['rochedo', 4.6, 14.8],
       ['rochedo', 6.2, 17.6],
       ['rochedo', 17.8, 14.2],
-      ['rocha_grande', 13.4, 4.8],
+      ['rochedo', 13.4, 4.8],
       ['rochedo', 18.8, 6.6],
       ['rochedo', 19.4, 10.6],
-      ['rocha_grande', 10.6, 19.4],
+      ['rochedo', 10.6, 19.4],
       ['rochedo', 4.4, 5.4],
     ],
     gear: [
@@ -291,7 +291,7 @@ function writeFloor(file: MineMapFile): void {
     ...layout.torches,
     ...looseStones(cart),
   ])
-  // Cave outcrops (rocha_grande) and miners' leftover gear (including decorative caixote) are scenery, never farm props.
+  // Cave outcrops (rochedo, never the rocha_grande a big rock of the day wears) and miners' leftover gear (including decorative caixote) are scenery, never farm props.
   map.addPieces([...layout.outcrops, ...decorativeGear], { scenery: true })
   for (const rect of EDGE_BLOCKERS) map.addCollision(rect)
   map.addSpawn(DEFAULT_SPAWN, ...ARRIVAL)

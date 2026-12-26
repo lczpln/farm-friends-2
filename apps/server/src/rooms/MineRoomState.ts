@@ -8,6 +8,8 @@ import { FarmerState } from './FarmRoomState'
 export const MineRockState = schema(
   {
     ore: t.string(),
+    /** Small or big (shared MINE_ROCK_SIZE). */
+    size: t.string(),
     x: t.float32(),
     y: t.float32(),
   },
