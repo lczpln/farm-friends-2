@@ -278,6 +278,20 @@ export const PLACES = {
     biomes: 'O caminho passa por regiões diferentes. Uma placa mostra o nome de cada uma e o tempo que faz ali.',
     home: 'Perdeu a sua porteira? Toque na casinha na beirada da tela e a câmera mostra onde ela está.',
   },
+  stallTitle: 'Banca na porteira',
+  stall: {
+    where:
+      'Toda fazenda tem uma banca na Trilha, do lado da porteira. A placa mostra ABERTO enquanto tiver alguma coisa à venda.',
+    sell: (slots: number): string =>
+      `Para vender, vá até a sua banca, toque nela e escolha o que sai da Bolsa. Cabem ${slots} tipos de item de uma vez.`,
+    price: (min: number, max: number): string =>
+      `Você escolhe o preço, de ${min} a ${max} vezes o que o Danilo paga. A estrela do item conta.`,
+    away: 'A banca vende mesmo com você fora do jogo. Quando você volta, um bilhete conta quem comprou.',
+    collect: 'Uma moeda em cima da banca avisa que tem dinheiro esperando. Toque nela para receber.',
+    back: 'Mudou de ideia? Toque na banca, escolha o item e use Retirar. Ele volta para a Bolsa.',
+    buy: (day: number, stall: number): string =>
+      `Para comprar, toque na banca de qualquer vizinho. Não precisa ser amigo. São até ${day} itens por dia, e no máximo ${stall} da mesma banca.`,
+  },
   hillTitle: 'Morro de todos',
   hill: {
     where: 'Fica depois da feira, na Vila do Sino. É uma floresta de todos os jogadores.',

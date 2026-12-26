@@ -7,6 +7,7 @@ import {
   type ForgeOrder,
   type NpcView,
   type Payout,
+  type StallSale,
   type TheftNote,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
@@ -28,8 +29,9 @@ import { PaperTag } from '../ui/PaperTag'
 import { openSpeechBox } from '../ui/speechBox'
 import { emptyBoxIntoSack } from './BoxToSack'
 import { DaniloLantern, type CarryLights } from './DaniloLantern'
+import { payoutNote, stallSalesNote } from './slips'
 import { theftLosses } from './theftRules'
-import { DaniloNote } from './DaniloNote'
+import { PinnedNote } from './PinnedNote'
 
 /** Where coins fly from on the screen. */
 type ScreenPoint = { x: number; y: number }
@@ -52,6 +54,10 @@ interface DaniloParts {
   forgeDeliveries: () => readonly ForgeOrder[]
   /** Tells the server the forge note was read. */
   readForge: () => void
+  /** What the owner's stall sold while they were away, and the réis waiting there (#765); none for a visitor. */
+  stallSales: () => { sales: readonly StallSale[]; waiting: number }
+  /** Tells the server the note of those sales was read. */
+  readStallSales: () => void
   /** The shipping box's picture on the map (it squashes as he empties it). */
   box: Phaser.GameObjects.Image | undefined
   /** A world point on the screen. */
@@ -85,7 +91,7 @@ export class DaniloOnFarm implements NameNeighbour {
   private lastBox: DialogBox | undefined
   /** What he said while an earlier line was still open, oldest first. */
   private readonly unsaidLines: string[] = []
-  private readonly note: DaniloNote
+  private readonly note: PinnedNote
   /** The coins of a payment whose line has not come yet. */
   private unsaidPay: Phaser.Time.TimerEvent | undefined
   /** Notes wait for the farm to be on screen (the loading is over). */
@@ -96,7 +102,7 @@ export class DaniloOnFarm implements NameNeighbour {
     private readonly room: Room,
     private readonly parts: DaniloParts,
   ) {
-    this.note = new DaniloNote(scene)
+    this.note = new PinnedNote(scene)
     onRoomMessage<DaniloSaidMessage>(room, FARM_MSG.danilo, (said) => this.onSaid(said))
   }
 
@@ -202,7 +208,7 @@ export class DaniloOnFarm implements NameNeighbour {
 
   private showPayout(payout: Payout, read: () => void): void {
     this.parts.play(SOUND.letter, 0)
-    this.note.show(payout, (coinAt) => {
+    this.note.show(payoutNote(payout), (coinAt) => {
       // Pay first: the coins set how the réis roll, then the read note lets the HUD count them in.
       if (!payout.paidInPerson) this.parts.pay(payout.reis, coinAt)
       read()
@@ -222,12 +228,23 @@ export class DaniloOnFarm implements NameNeighbour {
   /** "Encomenda da Dona Cida:" and the tools he brought (#171): after the thefts, on the same paper. */
   private openForgeNote(): void {
     const delivered = this.parts.forgeDeliveries()
-    if (delivered.length === 0) return
+    if (delivered.length === 0) {
+      this.openStallNote()
+      return
+    }
     const tools = delivered.map((order) => ({
       icon: toolTierIcon(order.tool, order.tier),
       name: FORGE_TEXT.toolAt(order.tool, order.tier),
     }))
     this.note.show({ heading: FORGE_TEXT.noteHeading, tools }, () => this.parts.readForge())
+  }
+
+  /** Who bought what at the stall (#765), the last of the papers. No réis fly: they wait at the stall. */
+  private openStallNote(): void {
+    const { sales, waiting } = this.parts.stallSales()
+    if (sales.length === 0) return
+    this.parts.play(SOUND.letter, 0)
+    this.note.show(stallSalesNote(sales, waiting), () => this.parts.readStallSales())
   }
 
   private onSaid(said: DaniloSaidMessage): void {

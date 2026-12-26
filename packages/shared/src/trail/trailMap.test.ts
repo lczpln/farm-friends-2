@@ -107,7 +107,9 @@ describe('the trail map (#337, part 3)', () => {
       const names = (one: string[], other: string[]) =>
         one.filter((piece) => !other.includes(piece)).map((piece) => piece.split(':')[0]!)
       expect(new Set(names(was, is))).toEqual(new Set([TRAIL_PIECE.fence]))
-      expect(names(is, was).sort()).toEqual([TRAIL_PIECE.gate, TRAIL_PIECE.gate, TRAIL_PIECE.mailbox].sort())
+      expect(names(is, was).sort()).toEqual(
+        [TRAIL_PIECE.gate, TRAIL_PIECE.gate, TRAIL_PIECE.mailbox, TRAIL_PIECE.stall].sort(),
+      )
       open = next
     }
     expect(freeLotOf(open, 'rio')).toBeNull()

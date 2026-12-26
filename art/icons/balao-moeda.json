@@ -1,0 +1,58 @@
+{
+ "id": "balao-moeda",
+ "label": "Dinheiro na banca",
+ "note": "The thought over the owner's own stall while the money of its sales waits (#756): a puffy cloud in the action bubbles' paper with a coin in it, bobbing like carta-balao.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "P": "@janela",
+   "L": "@janela+1",
+   "S": "@janela-1",
+   "A": "@milho+2",
+   "B": "@milho+1",
+   "C": "@milho",
+   "D": "@milho-2",
+   "E": "@milho-1",
+   "F": "@algodao+2",
+   "H": "@milho-3"
+  },
+  "rows": [
+   "................................",
+   "..............LLLLS.............",
+   ".........LS..LPPPPPS............",
+   ".......LLPPLLPPPPPPPLLLLS.......",
+   "......LPPPPPPPPPPPPPPPPPPS......",
+   "......LPPPPPPPPPPPPPPPPPPPS.....",
+   "......LPPPPPPAABBCDPPPPPPPS.....",
+   "......LPPPPPAEEEEEEDPPPPPPS.....",
+   "......LPPPPAEFCCCCCEDPPPPPS.....",
+   ".....LPPPPAEFCCAACCCEDPPPPS.....",
+   "....LPPPPPBECCACCDCCEHPPPPPS....",
+   "....LPPPPPBECCACCDCCEHPPPPPPS...",
+   "...LPPPPPPBECCACCDCCEHPPPPPPS...",
+   "...SPPPPPPCECCACCDCCEHPPPPPPS...",
+   "....LPPPPPCECCCDDCCBEHPPPPPSS...",
+   "....SPPPPPPCECCCCCBEHPPPPPSS....",
+   ".....SSSPPPPDEEEEEEHPPPPSSS.....",
+   "........LPPPPDDHHHHPPPPPS.......",
+   "........LPPPPPPPPPPPPPPPS.......",
+   "........LPPPPPPPPPPPPPPPS.......",
+   "........SPPPPPPSSSPPPPPSS.......",
+   ".........SPPPPSS..SSPSSS........",
+   "..........SSSSS.....SS..........",
+   "................................",
+   "..........LLS...................",
+   ".........LPPPS..................",
+   ".........SPPSS..................",
+   "..........SSS...................",
+   "................................",
+   ".......LLS......................",
+   ".......SSS......................",
+   "................................"
+  ]
+ }
+}

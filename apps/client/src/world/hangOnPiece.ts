@@ -5,6 +5,9 @@ export interface Hung {
   x: number
   y: number
   alpha: number
+  /** Its own size, on top of the piece's (a sign turning, a thing popping in). */
+  scaleX: number
+  scaleY: number
 }
 
 /**
@@ -17,12 +20,12 @@ export function hangOnPiece(
   { x, y, over }: { x: number; y: number; over: number },
   shows: () => boolean = () => true,
 ): Hung {
-  const hung: Hung = { x, y, alpha: 1 }
+  const hung: Hung = { x, y, alpha: 1, scaleX: 1, scaleY: 1 }
   const align = () => {
     image
       .setPosition(piece.x + hung.x * piece.scaleX, piece.y + hung.y * piece.scaleY)
       .setDepth(piece.depth + over)
-      .setScale(piece.scaleX, piece.scaleY)
+      .setScale(piece.scaleX * hung.scaleX, piece.scaleY * hung.scaleY)
       .setAlpha(piece.alpha * hung.alpha)
       .setVisible(piece.visible && shows())
   }

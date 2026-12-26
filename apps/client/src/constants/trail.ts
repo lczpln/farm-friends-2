@@ -386,4 +386,8 @@ export const TRAIL_UI_SOUNDS = [
   SOUND.stepEarth,
   SOUND.gate,
   SOUND.buildDone,
+  SOUND.coin,
+  SOUND.sell,
+  SOUND.letter,
+  SOUND.pieceLand,
 ] as const

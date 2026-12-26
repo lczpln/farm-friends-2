@@ -194,7 +194,7 @@ export function buildTrailMap(
 }
 
 /**
- * A gate in the fence line: the double gate, its door and mailbox. Only the player's own gate wears the FAZENDA sign
+ * A gate in the fence line: the double gate, its door, mailbox and the farm's stall (#756). Only the player's own gate wears the FAZENDA sign
  * (Lucas 2026-12-18): a neighbour's gate is named by its floating tag, so the sign tells at a glance which one is home.
  */
 function addGate(map: TiledMapBuilder, plan: TrailPlan, farm: string, u: number, own: boolean): void {
@@ -204,7 +204,9 @@ function addGate(map: TiledMapBuilder, plan: TrailPlan, farm: string, u: number,
     [TRAIL_PIECE.gate, u + 1.5, gateV + 0.5],
   ])
   map.addPieces([[TRAIL_PIECE.mailbox, u + 2.6, gateV + 1.4]], { scenery: true })
-  if (own) map.addPieces([[TRAIL_PIECE.farmSign, u - 1.6, gateV + 1.6]])
+  const { stallOffset, farmSignOffset } = TRAIL_LAYOUT
+  map.addPieces([[TRAIL_PIECE.stall, u + stallOffset.u, gateV + stallOffset.v]])
+  if (own) map.addPieces([[TRAIL_PIECE.farmSign, u + farmSignOffset.u, gateV + farmSignOffset.v]])
   const door = { u0: u, v0: gateV, u1: u + 1, v1: gateV }
   map.addDoor(gateDoorOf(farm), door, MAP_ID.farm, MAP_SPAWN.farmFromVillage)
 }
@@ -318,6 +320,7 @@ function decor(plan: TrailPlan, areas: readonly CellRect[], signU: number, signV
   return placed
 }
 
+/** The ground a gate keeps free of grass pieces: its path, and its stall on the left. */
 function spurOf(plan: TrailPlan, u: number): CellRect {
-  return { u0: u - 1, v0: plan.gateV, u1: u + laneTiles, v1: plan.laneV - 1 }
+  return { u0: u + Math.floor(TRAIL_LAYOUT.stallOffset.u) - 1, v0: plan.gateV, u1: u + laneTiles, v1: plan.laneV - 1 }
 }

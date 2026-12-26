@@ -22,6 +22,7 @@ import {
   type Ground,
   type GroundTilesetData,
   type MapDoor,
+  type MapPiece,
   type MapTilesets,
   type TiledMap,
   type TilesetFile,
@@ -42,6 +43,7 @@ import { ACTION, type ActionId } from '../constants/interaction'
 import { watchMapRoom, type ConnectionWatch } from '../net/watchMapRoom'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
+import { GATE_STALL, GATE_STALL_TEXT } from '../constants/gateStall'
 import { GATE_CLOSED, TRAIL_GATE_BUBBLE_LIFT_PX, TRAIL_UI_SOUNDS } from '../constants/trail'
 import { PAPER_PANEL_KEY } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
@@ -78,6 +80,7 @@ import { isDaytime } from '../ui/hud/hudMath'
 import { BiomeSignWatch } from '../trail/BiomeSignWatch'
 import { GateRaising } from '../trail/GateRaising'
 import { GateOpening } from '../trail/GateOpening'
+import { GateStalls } from '../trail/GateStalls'
 import { GateTags } from '../trail/GateTags'
 import { HomePin } from '../trail/HomePin'
 import { VillagePin } from '../trail/VillagePin'
@@ -150,6 +153,7 @@ export class TrailScene extends Phaser.Scene {
   private voice!: SceneVoice
   private audio!: GameAudio
   private gateTags!: GateTags
+  private stalls!: GateStalls
   private gateRaising!: GateRaising
   private gateOpening!: GateOpening
   /** Farms whose gate stands or is on its way up: the room may tell of one again. */
@@ -330,6 +334,10 @@ export class TrailScene extends Phaser.Scene {
           this.occlusion.add(image)
           this.culling.add(image)
           if (door) this.interactions.addGate(door, image)
+          else if (piece.piece === TRAIL_PIECE.stall) {
+            this.interactions.addPiece(piece, image)
+            this.stalls.add(piece, image, this.gates)
+          }
         },
         removed: (image) => {
           this.occlusion.remove(image)
@@ -408,6 +416,18 @@ export class TrailScene extends Phaser.Scene {
       (id) => this.audio.play(id),
     )
     this.toast = new Toast(this)
+    this.stalls = new GateStalls({
+      scene: this,
+      room,
+      map: this.map,
+      store: this.store,
+      bag: this.bag,
+      hud: this.hud,
+      toast: this.toast,
+      audio: this.audio,
+      lists: { added: (image) => this.culling.add(image), removed: (image) => this.culling.remove(image) },
+    })
+    this.map.pieces.forEach((piece, index) => this.stalls.add(piece, pieceImages[index]!, this.gates))
     this.voice = new SceneVoice(this, {
       room,
       farmers: this.remote,
@@ -504,6 +524,9 @@ export class TrailScene extends Phaser.Scene {
           const centre = doorCentre(door)
           return { name: door.name, u: centre.x, v: centre.y }
         }),
+      gateStalls: () => this.stalls.shown(),
+      reis: () => this.store.doc.wallet.reis,
+      stallCoin: () => this.stalls.coinAt(),
       gatePlaques: () => this.gateTags.shownPlaques,
       biomeSign: () => this.biomeSigns.shown,
       weather: () => this.weather.state(),
@@ -545,7 +568,15 @@ export class TrailScene extends Phaser.Scene {
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     const keepClear = [this.homePin, this.villagePin].flatMap((pin) => pin?.centre() ?? [])
-    this.gateTags.update(this.player.position, this.bubbles.isOpen, this.time.now, this.gateWatch.approach, keepClear)
+    this.gateTags.update(
+      this.player.position,
+      this.bubbles.isOpen,
+      this.time.now,
+      this.gateWatch.approach,
+      keepClear,
+      this.stalls.boxesIn(this.cameras.main.worldView),
+    )
+    this.stalls.update()
     this.remote.updateNames()
     this.biomeSigns.update(this.player.position, this.time.now)
     this.feet.length = 1
@@ -564,6 +595,7 @@ export class TrailScene extends Phaser.Scene {
         this.hud.owns(o) ||
         this.bag.owns(o) ||
         this.gifts.owns(o) ||
+        this.stalls.owns(o) ||
         this.farmerPin.owns(o) ||
         this.homePin?.owns(o) === true ||
         this.villagePin.owns(o),
@@ -586,6 +618,7 @@ export class TrailScene extends Phaser.Scene {
       this.bubbles.close()
       return
     }
+    if (this.stalls.isCoinAt(worldX, worldY)) return this.collectSales()
     const named = this.gateTags.doorAt(worldX, worldY)
     if (named) {
       this.gateOpening.open(named, this.interactions.gateTarget(named))
@@ -614,8 +647,30 @@ export class TrailScene extends Phaser.Scene {
     this.openGate = door && this.gateOfDoor(door.name)
     const badge = this.openGate && this.gateWatch.badgeOf(this.openGate)
     if (this.openGate && badge === GATE_BADGE.closed) this.closedGate(this.openGate)
-    const nothingToDo = badge === GATE_BADGE.closed || badge === GATE_BADGE.neighbour
-    this.bubbles.show(nothingToDo ? { ...target, actions: [ACTION.walk] } : target)
+    const closedStall = this.stalls.closedOwner(target.pieceId)
+    if (closedStall !== undefined) this.hud.notify(this.toast, GATE_STALL_TEXT.closed(closedStall), GATE_STALL.icon)
+    const nothingToDo = badge === GATE_BADGE.closed || badge === GATE_BADGE.neighbour || closedStall !== undefined
+    const { pieceId } = target
+    this.bubbles.show({
+      ...target,
+      ...(nothingToDo && { actions: [ACTION.walk] }),
+      onSelection: (selected) => this.stalls.setSelected(selected ? pieceId : undefined),
+    })
+  }
+
+  /** The coin over the player's own stall: walk there, and the slip of what sold opens. */
+  private collectSales(): void {
+    this.audio.play(SOUND.tap)
+    const stall = this.stalls.ownPiece
+    if (stall) this.goToStall(stall, () => this.stalls.collect())
+  }
+
+  private goToStall(stall: MapPiece, then: () => void): void {
+    const arrive = () => {
+      this.reporter.report(this.player.position, this.player.facing, false)
+      then()
+    }
+    if (!this.walker?.walkBeside(stall, arrive)) arrive()
   }
 
   private closedGate(gate: TrailGate): void {
@@ -632,7 +687,10 @@ export class TrailScene extends Phaser.Scene {
       })
     } else if (choice.action === ACTION.befriend && door) this.befriendAt(door)
     else if (choice.action === ACTION.friendWaiting && this.openGate) void this.tellWaiting(this.openGate)
-    else if ((choice.action === ACTION.travel || choice.action === ACTION.visit) && door) this.goThrough(door)
+    else if (choice.action === ACTION.gateStall) {
+      const stall = this.stalls.pieceOf(choice.pieceId)
+      if (stall) this.goToStall(stall, () => this.stalls.open(stall.id))
+    } else if ((choice.action === ACTION.travel || choice.action === ACTION.visit) && door) this.goThrough(door)
   }
 
   /** Walks to the door; the room lets the player through (home, the village, or a friend's farm to visit). */

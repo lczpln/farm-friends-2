@@ -97,6 +97,7 @@ export class GateRaising {
     const door = next.map.doors.find(({ name }) => name === gateDoorOf(gate.farm))
     if (!door) return this.raiseNext()
     map.doors.push(door)
+    map.spawns = next.map.spawns
     map.collision.copyFrom(next.map.collision)
     map.pieces = [...map.pieces.filter((piece) => stays.has(placeOf(piece))), ...fresh]
 

@@ -203,6 +203,17 @@ describe('buying at a stall', () => {
     expect(zeca.stall.unreadSales).toEqual([])
     expect(stallEarnings(zeca)).toBe(6 * DANILO)
   })
+
+  it('drops the note once nothing waits at the stall any more', () => {
+    const zeca = seller(4)
+    zeca.stall.slots[1] = { ...zeca.stall.slots[0]! }
+    buy(zeca, player('bia'), order(1), NOW, true)
+    buy(zeca, player('bia'), order(1, DANILO, 1), NOW, true)
+    collectSlot(zeca, 0)
+    expect(zeca.stall.unreadSales).not.toEqual([])
+    collectSlot(zeca, 1)
+    expect(zeca.stall.unreadSales).toEqual([])
+  })
 })
 
 describe('collecting and taking back', () => {

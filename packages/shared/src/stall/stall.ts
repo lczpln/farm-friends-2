@@ -153,6 +153,8 @@ function takeEarnings(doc: PlayerDoc, index: number): number {
   doc.wallet.reis += reis
   slot.sold = 0
   if (slot.qty === 0) doc.stall.slots[index] = null
+  // Collected before reading the note of those sales: it would send the owner to a stall with nothing waiting.
+  if (stallEarnings(doc) === 0) readStallSales(doc)
   return reis
 }
 
