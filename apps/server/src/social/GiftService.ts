@@ -1,4 +1,5 @@
 import {
+  checkGift,
   creditGift,
   GIFT_REFUSAL,
   giftsLeft,
@@ -38,9 +39,10 @@ export class GiftService {
 
     // Nothing awaits between the check and the move: the docs cannot change in between.
     const at = now()
-    if (ownsRod(receiver, gift.itemId)) return { ok: false, refusal: GIFT_REFUSAL.notInBag }
-    const refusal = sendGift(sender, gift, at)
+    const refusal = checkGift(sender, gift, at)
     if (refusal) return { ok: false, refusal }
+    if (ownsRod(receiver, gift.itemId)) return { ok: false, refusal: GIFT_REFUSAL.friendHasRod }
+    sendGift(sender, gift, at)
     creditGift(sender, friend.id, at)
     const live = notices.isConnected(friend.id)
     receiver.gifts.waiting.push({

@@ -356,6 +356,13 @@ describe('upgradePlayerDoc', () => {
     expect(upgradePlayerDoc(v37).rockMarks).toEqual([])
   })
 
+  it('keeps the existing deadline without inventing a dish on v39 saves', () => {
+    const doc = playedDoc()
+    const v39: Record<string, unknown> = { ...doc, v: 39, satisfiedUntil: NOW }
+    delete v39.lastMeal
+    expect(upgradePlayerDoc(v39)).toEqual({ ...doc, satisfiedUntil: NOW, lastMeal: null })
+  })
+
   it('upgrades a version 38 doc: an empty stall at the gate (#756)', () => {
     const doc = playedDoc()
     const v38: Record<string, unknown> = { ...doc, v: 38 }

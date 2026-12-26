@@ -1,7 +1,7 @@
-import { levelSpan } from '@ff2/shared'
+import { HOUR_MS, levelSpan, OVEN } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { XP_RING } from '../../constants/hud'
-import { energySegments, isDaytime, restedReach, ringPixel, ringPoint, segmentSpans } from './hudMath'
+import { MEAL_RING, XP_RING } from '../../constants/hud'
+import { energySegments, isDaytime, mealClock, restedReach, ringPixel, ringPoint, segmentSpans } from './hudMath'
 
 describe('energy bar', () => {
   it('cuts the energy into segments of ten, the last one part full', () => {
@@ -83,5 +83,25 @@ describe('day clock', () => {
     expect(isDaytime(18 * 60 - 1)).toBe(true)
     expect(isDaytime(18 * 60)).toBe(false)
     expect(isDaytime(5 * 60 + 59)).toBe(false)
+  })
+})
+
+describe('meal countdown', () => {
+  const duration = HOUR_MS * OVEN.satietyHours
+  const doc = { lastMeal: OVEN.recipes[1].product, satisfiedUntil: duration }
+  it('keeps the consumed dish through a reload and honours the server deadline', () => {
+    expect(mealClock(doc, 0)?.share).toBe(1)
+    expect(mealClock({ ...doc }, duration / 2)).toEqual({ product: doc.lastMeal, remaining: duration / 2, share: 0.5 })
+    expect(mealClock(doc, duration - 1)?.share).toBeGreaterThan(0)
+    expect(mealClock(doc, duration)).toBeNull()
+    expect(mealClock({ ...doc, lastMeal: null }, 0)).toBeNull()
+  })
+  it('leaves the dish clear and the clockwise half of the rim lit after two hours', () => {
+    const mid = MEAL_RING.size / 2
+    const px = (x: number) => ringPixel(x, mid, 0.5, 0.5, MEAL_RING)
+    const band = Math.floor((MEAL_RING.bandFrom + MEAL_RING.bandTo) / 2)
+    expect(px(mid)).toBe('none')
+    expect(px(mid + band)).toMatch(/^gold/)
+    expect(px(mid - band)).toMatch(/^groove/)
   })
 })

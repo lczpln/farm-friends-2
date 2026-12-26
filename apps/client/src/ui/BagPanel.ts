@@ -102,6 +102,8 @@ export interface BagView {
   slots?(): number
   /** The line for a page whose slots are all empty (default: `emptyTitle`). */
   emptyPage?: string
+  /** A page may prefer an affordable item when first shown. */
+  firstPick?(entries: readonly BagEntry[]): number
   actionOf?(entry: BagEntry): BagAction | undefined
   descriptionOf?(entry: BagEntry): string | undefined
   /**
@@ -662,7 +664,8 @@ export class BagPanel {
       this.entries = current.entries
       pageSlots = current.slots
       this.controls.setHeader(view, current.heading, this.page, this.pages)
-      if (this.selected < 0) this.selected = this.firstPick()
+      if (!selectedBefore && this.entries.length && view.firstPick) this.selected = view.firstPick(this.entries)
+      else if (this.selected < 0) this.selected = this.firstPick()
     } else {
       this.entries = view.entries()
       this.controls.hide()

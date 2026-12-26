@@ -1,5 +1,6 @@
 import { DURATION_ICON } from '../ui/duration'
 import { machineActions } from '../edit/machineActions'
+import type { Oven } from './Oven'
 import type { Monjolo } from './Monjolo'
 import type { Workbench } from './Workbench'
 import type { FarmInterior } from './FarmInterior'
@@ -173,6 +174,7 @@ export interface FarmTouchParts {
   area: () => AreaControl | undefined
   /** Lift an owner piece without walking to it. */
   monjolo: () => Monjolo | undefined
+  oven: () => Oven | undefined
   bench: () => Workbench | undefined
   move: (pieceId: number) => void
   storeDecoration: (pieceId: number) => void
@@ -313,6 +315,15 @@ export class FarmTouch {
       return
     }
     if (p.jar()?.tap(over)) return
+    const oven = p.oven()
+    if (oven?.isReadyAt(worldX, worldY)) {
+      const target = p.interactions.onPiece(oven.pieceId)
+      if (target)
+        this.walkToUse(target, () => {
+          if (p.store.doc.oven) oven.use()
+        })
+      return
+    }
     let target = p.interactions.at(tile, over)
     // Only the opaque pixels of a sign under a tree crown take the tap. The trunk still offers the axe.
     if (target?.actions.includes(ACTION.chop) && target.pieceId !== undefined) {
@@ -507,7 +518,10 @@ export class FarmTouch {
     else if (choice.action === ACTION.repairInfo) {
       const repair = RepairPieces.repairOfTarget(choice.target)
       const mill = p.monjolo()
-      if (repair === REPAIR_ID.monjolo && mill?.usable && this.lastTapped) {
+      const oven = p.oven()
+      if (repair === REPAIR_ID.forno && oven?.usable) {
+        this.walkToUse(choice, () => oven.use())
+      } else if (repair === REPAIR_ID.monjolo && mill?.usable && this.lastTapped) {
         const target = this.lastTapped
         this.walkToUse(choice, () => mill.use(target, p.bubbles, choice.cornQuality))
       } else if (repair) p.repairs()?.open(repair, choice.pieceId)
@@ -669,6 +683,7 @@ export class FarmTouch {
     if (this.parts.repairs()?.site?.buildCaption(target.pieceId)) return { ...target, actions: [ACTION.repairInfo] }
     const repair = RepairPieces.repairOfTarget(target.target)
     if (repair === REPAIR_ID.monjolo && this.parts.monjolo()?.usable) return target
+    if (repair === REPAIR_ID.forno && this.parts.oven()?.usable) return target
     // A fully mended piece says nothing more: no tag, no bubble (#644, the doghouse with its dog).
     if (repair && repair !== 'bica' && !this.parts.repairs()?.cardOf(repair))
       return { ...target, actions: target.actions.filter((action) => action !== ACTION.repairInfo) }
@@ -855,10 +870,13 @@ export class FarmTouch {
     const repair = RepairPieces.repairOfTarget(target.target)
     if (repair) {
       const mill = this.parts.monjolo()
+      const oven = this.parts.oven()
       const bubble =
         repair === REPAIR_ID.monjolo && mill?.usable
           ? mill.bubble()
-          : this.parts.repairs()?.bubbleOf(repair, target.pieceId)
+          : repair === REPAIR_ID.forno && oven?.usable
+            ? oven.bubble()
+            : this.parts.repairs()?.bubbleOf(repair, target.pieceId)
       if (bubble) extras[ACTION.repairInfo] = bubble
     }
     for (const action of target.actions) {

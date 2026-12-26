@@ -24,7 +24,7 @@ const isStep = (target: ShopTarget): target is StepTarget => STEP_TARGETS.has(ta
 
 /** One gesture per press. Only +/- act on down. A purchase or transfer always requires a matching release. */
 export class ShopInput {
-  private pressed?: { x: number; y: number; target?: ShopTarget }
+  private pressed?: { x: number; y: number; target?: ShopTarget; label?: string }
   private repeat?: Phaser.Time.TimerEvent
   constructor(
     private readonly scene: Phaser.Scene,
@@ -57,7 +57,11 @@ export class ShopInput {
     this.repeat = undefined
   }
   move(x: number, y: number) {
-    if (this.pressed?.target && this.controls.hit(x, y) !== this.pressed.target) this.cancel()
+    const down = this.pressed
+    if (!down?.target) return
+    // A drag across a wide plank must stay cancelled even if it returns to its starting point.
+    if (this.controls.hit(x, y) !== down.target || (down.target === 'act' && Math.hypot(x - down.x, y - down.y) > 24))
+      this.cancel()
   }
   down(x: number, y: number) {
     this.cancel()
@@ -69,7 +73,10 @@ export class ShopInput {
       return
     }
     const action = this.selection.action()
-    if (target === 'act' && action?.disabled) return
+    if (target === 'act') {
+      this.pressed.label = action?.label
+      if (action?.disabled) return
+    }
     if (target !== 'value' || (action?.max ?? 1) > 1) this.controls.press(target)
   }
   /** Moves the quantity or the price by one step; false at the end of its range. */
@@ -137,6 +144,8 @@ export class ShopInput {
         }
         break
       case 'act': {
+        // Inventory updates can change the ingredient quality while the finger is still down.
+        if (action?.label !== down.label) return false
         const centre = this.selection.centre()
         if (centre && action && !action.disabled) {
           const qty = quantityFor(action, this.selection.quantity())

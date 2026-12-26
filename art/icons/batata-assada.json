@@ -1,0 +1,58 @@
+{
+ "id": "batata-assada",
+ "label": "Batata assada",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@terra+1",
+   "B": "@terra",
+   "C": "@terra-1",
+   "D": "@terra-2",
+   "E": "@milho+1",
+   "F": "@milho",
+   "G": "@milho-1",
+   "H": "@palha+2",
+   "I": "@palha+1",
+   "J": "@folha",
+   "K": "@folha-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "...................AAABBB.......",
+   "...............AAABBAABBC.......",
+   "..............ABBAHHIIBABC......",
+   "...........AAABHHHIEEGGGBC......",
+   "..........AAHHHHJEEEGGGCBC......",
+   "........ABHHHHEEKFFGEECABC......",
+   ".......AAHIEHEEEFFFEIIEBBCC.....",
+   "......ABBHHHEEEFFJIHEGABBBC.....",
+   "....AAABAHIEEJFFFKEICBBABCC.....",
+   "....AABBIHIHEKFEIIGACBBBBCC.....",
+   "....AAABCHIEFFEIGABBBBBBCCC.....",
+   "....AABABCHIHIGABBCABCBCCCD.....",
+   "....ABABBCCAABCABBBBBCCCCCD.....",
+   ".....ABBACBBABBBBBCCCBCCCCD.....",
+   ".....BBBBABBBBCCCBCCCCDDDDD.....",
+   "......CBBBCBBCCCCCCCCDDDDD......",
+   ".......CBBCCCCCCCDDDDDDD........",
+   ".........CCCCCDDDDDDDD..........",
+   "............DDDDDDDD............",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

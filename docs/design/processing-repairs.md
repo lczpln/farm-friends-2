@@ -11,9 +11,9 @@ Tio Cedinho takes 18,000 réis, 40 lenha and 60 pedra from Nível 13. His four w
 
 ## 2. Forno a lenha (Nível 16)
 
-Keep “Em breve” until the owner approves the bread and sweet recipes, prices, yield, duration and fuel. Keep the kitchen (#201) separate. Reuse the one-job clock. Test shortages, a full bag, offline completion, fire and smoke while working and a bouncing product at completion. Add roasted coffee only when coffee returns (#324).
+See [the oven](forno-a-lenha.md) for the recipes, wood cost, shared satiety timer and acceptance tests. Keep the kitchen (#201) separate. Roasted coffee waits for #324.
 
-## 3. Engenho (Nível 29)
+## 3. Engenho (Nível 84)
 
 Wait for cane (#324). Simulate cane to rapadura against raw sale and approve quantities, duration and prices before enabling the repair. Test cane-only input, rotating rollers, idle stop, saved progress and one collection. No substitute crop.
 

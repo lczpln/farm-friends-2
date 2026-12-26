@@ -2,7 +2,7 @@
  * The guide's own subjects in pt-BR: the first day, the kinds of farm, the weather, buildings and machines, friends and
  * the places of the world. Like texts.ts, no game number is ever typed here: a sentence that needs one takes the value.
  */
-import { BUILD_ID, MONJOLO } from '@ff2/shared'
+import { BUILD_ID, MONJOLO, OVEN } from '@ff2/shared'
 import type { Biome, BuildId, MachineId, RepairId, WeatherInstrument } from '@ff2/shared'
 import type { RoutineTime } from './model/routine'
 
@@ -195,6 +195,7 @@ export const BUILDINGS = {
 
 /** What each finished repair does for the player; the ones the game does not take orders for have no line. */
 export const REPAIR_USE: Partial<Record<RepairId, string>> = {
+  forno: `Cada fornada usa uma lenha e leva ${OVEN.hours} horas. Use ingredientes da mesma qualidade. As estrelas aumentam o preço de venda. A energia recuperada é sempre a mesma.`,
   monjolo: `Ponha ${MONJOLO.units} milhos da mesma qualidade e volte em ${MONJOLO.hours} horas para pegar o fubá. Ele conserva as estrelas do milho e vale ${MONJOLO.price} réis sem estrelas no caixote.`,
   casinha: 'Traz o cachorro de guarda, que late quando alguém tenta roubar.',
   estacao: 'Mede a chance de chuva. Com as melhorias, mostra também quanto choveu e quanto a rega dura.',
@@ -204,6 +205,9 @@ export const REPAIR_USE: Partial<Record<RepairId, string>> = {
 }
 export const REPAIR_USE_TEXT = {
   title: 'Para que serve cada obra',
+  recipes: 'Receitas do forno a lenha',
+  eating: `Na sua fazenda, abra a Bolsa e toque em Comer. Com a energia cheia, a comida fica na Bolsa. Depois de comer, espere ${OVEN.satietyHours} horas para comer de novo, mesmo que escolha outro prato. Toque no prato abaixo da barra de energia para ver quanto tempo falta.`,
+  recipeHead: ['Receita', 'Nível', 'Ingrediente', 'Energia', 'Venda sem estrelas'],
   greenhouse: (sizes: string): string => `São ${sizes} canteiros, conforme a etapa.`,
   size: (side: number): string => `${side}\u00a0×\u00a0${side}`,
   spout: (hour: number): string => `Funciona todo dia às ${hour}h.`,
@@ -239,7 +243,7 @@ export const FRIENDS = {
   neighbour: 'Você também pode conhecer gente nova na Trilha e pedir amizade na porteira dos vizinhos.',
   names: 'Com muita gente junta, alguns nomes somem para não cobrir ninguém. Toque na pessoa para ver o nome dela.',
   gifts: (perDay: number): string =>
-    `Mande presentes pela lista de amigos: até ${perDay} itens por dia, somando todos eles. O presente espera no correio até a pessoa abrir.`,
+    `Mande presentes pela lista de amigos: até ${perDay} itens por dia, somando todos eles. Enfeites não podem ser dados. O presente espera no correio até a pessoa abrir.`,
   visitTitle: 'Visitar um amigo',
   visit:
     'Siga a Trilha até a porteira dele, toque nela ou na placa com o nome e escolha Visitar. A viagem é de graça, e ele não precisa estar jogando.',

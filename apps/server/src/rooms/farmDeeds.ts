@@ -11,6 +11,7 @@ import {
   MILK_ITEM_OF,
   MONJOLO,
   pressOf,
+  recipeFor,
   roomSize,
   THING_DEED,
   vec2,
@@ -38,6 +39,7 @@ type NothingToSee = (typeof FARM_COMMAND)[
   | 'unship'
   | 'buySeed'
   | 'equipFishingGear'
+  | 'comerFornada'
   | 'cast'
   | 'reel'
   | 'growGarden'
@@ -112,6 +114,10 @@ export function deedOf(command: PlayerCommand, scene: DeedScene): Told | undefin
       return pieceDeed(THING_DEED.millCorn, pieceNamed(map, FARM_PIECE.monjolo), MONJOLO.input)
     case FARM_COMMAND.pegarFuba:
       return pieceDeed(THING_DEED.takeFlour, pieceNamed(map, FARM_PIECE.monjolo), MONJOLO.product)
+    case FARM_COMMAND.assar:
+      return pieceDeed(THING_DEED.bake, pieceNamed(map, FARM_PIECE.forno), recipeFor(command.product)?.input)
+    case FARM_COMMAND.retirarFornada:
+      return pieceDeed(THING_DEED.takeBatch, pieceNamed(map, FARM_PIECE.forno), doc.oven?.product)
     case FARM_COMMAND.alimentar:
       return 'coop' in command.target
         ? henDeed(THING_DEED.feed, scene, command.target.coop)

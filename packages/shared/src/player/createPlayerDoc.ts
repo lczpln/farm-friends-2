@@ -49,6 +49,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     wallet: { reis: STARTING_REIS },
     energy: { current: START_ENERGY_MAX, max: START_ENERGY_MAX, updatedAt: now, sleep: null },
     satisfiedUntil: 0,
+    lastMeal: null,
     reputation: START_REPUTATION,
     reputationDay: 0,
     inventory: [{ itemId: rodItemId(rodOf('bambu')), qty: 1, quality: 0 }],

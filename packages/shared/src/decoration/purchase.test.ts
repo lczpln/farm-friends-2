@@ -65,7 +65,7 @@ describe('buying decorations from Tio Cedinho (#280)', () => {
     const doc = farm(2, 20)
     expect(buyDecoration(doc, DAISIES, JUNE, true)).toBeNull()
     expect(sellItem(doc, DAISIES, 1, 0)).toBe(FARM_REFUSAL.notSellable)
-    expect(sendGift(doc, { itemId: DAISIES, qty: 1, quality: 0 }, JUNE)).toBe(GIFT_REFUSAL.notInBag)
+    expect(sendGift(doc, { itemId: DAISIES, qty: 1, quality: 0 }, JUNE)).toBe(GIFT_REFUSAL.decoration)
     expect(doc.wallet.reis).toBe(0)
     expect(countOf(doc.inventory, DAISIES)).toBe(1)
   })

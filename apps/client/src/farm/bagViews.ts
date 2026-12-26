@@ -1,8 +1,12 @@
 import { ANA_SHOP } from '../constants/anaShop'
 import { SHOP_TEXT } from '../constants/shop'
 import {
+  recipeFor,
+  mealBlock,
+  type OvenProduct,
   FISHING_SHOP,
   FORAGE_IDS,
+  GIFT_REFUSAL,
   catalogueItems,
   equippedRodId,
   isBaitItem,
@@ -30,6 +34,7 @@ import {
   type PlayerCommand,
 } from '@ff2/shared'
 import { decorationWords, decorationName } from '../constants/decoration'
+import { GIFT_REFUSAL_TEXT } from '../constants/gifts'
 import { SOUND } from '../constants/audio'
 import { BAG_TAB_ICON, HUD_TEXT } from '../constants/ui'
 import type { FarmSession } from './FarmSession'
@@ -60,12 +65,24 @@ export const stackEntries = (stacks: readonly ItemStack[]): BagEntry[] =>
     .map(stackEntry)
 export const stackName = ({ itemId }: BagEntry) =>
   isDecorationId(itemId) ? decorationName(decorationById(itemId)) : undefined
+const goodsBeforeLocked = (entries: BagEntry[]): BagEntry[] =>
+  entries.sort((a, b) => Number(!!a.dimmed) - Number(!!b.dimmed))
 /** Keep protected tools visible, after the goods that can actually be sold or gifted. */
 export function outgoingEntries(doc: PlayerDoc, sale = false) {
   const stacks = sale ? doc.inventory.filter((stack) => isSellable(stack) || isRodItem(stack.itemId)) : doc.inventory
-  return stackEntries(stacks)
-    .map((entry) => (fishingGearLocked(doc, entry.itemId) ? { ...entry, dimmed: true } : entry))
-    .sort((a, b) => Number(!!a.dimmed) - Number(!!b.dimmed))
+  return goodsBeforeLocked(
+    stackEntries(stacks).map((entry) => (fishingGearLocked(doc, entry.itemId) ? { ...entry, dimmed: true } : entry)),
+  )
+}
+/** The Bolsa as the gift tab shows it: what cannot be given stays in view, faded, after what can. */
+export function giftEntries(doc: PlayerDoc) {
+  return goodsBeforeLocked(
+    stackEntries(doc.inventory).map((entry) => (giftLock(doc, entry.itemId) ? { ...entry, dimmed: true } : entry)),
+  )
+}
+/** Why this item cannot be a gift, in the words the player reads, or nothing when it can. */
+export function giftLock(doc: PlayerDoc, itemId: string) {
+  return isDecorationId(itemId) ? GIFT_REFUSAL_TEXT[GIFT_REFUSAL.decoration] : gearLock(doc, itemId)
 }
 export function gearLock(doc: PlayerDoc, itemId: string) {
   if (!fishingGearLocked(doc, itemId)) return
@@ -99,12 +116,15 @@ export interface FarmBagViews {
 
 /** The same Bolsa in every scene. Decorations stay visible outside their season and never quote a sale price. */
 export type PlaceAction = (id: PlaceableId) => BagAction
+type Eat = (product: OvenProduct, quality: number) => void
 export function createBagView(
   doc: PlayerDoc,
   holdSeed?: (id: string) => void,
   equip?: (id: string) => void,
   place?: PlaceAction,
   onLockedSeed?: (level: number, seedId: string) => void,
+  eat?: Eat,
+  now?: () => number,
 ): BagView {
   return {
     shop: true,
@@ -114,6 +134,16 @@ export function createBagView(
     cropOfSeed,
     actionOf: ({ itemId, quality, pendingLoot }) => {
       if (pendingLoot) return { label: 'Espólio', disabled: true }
+      const recipe = recipeFor(itemId)
+      if (recipe) {
+        if (doc.progress.level < recipe.level)
+          return { label: SHOP_TEXT.level(recipe.level), locked: true, disabled: true }
+        if (!eat) return { label: 'Comer na fazenda', locked: true, disabled: true }
+        const label = 'Comer +' + recipe.energy
+        const run = () => eat(recipe.product, quality)
+        if (now && mealBlock(doc, now())) return { label, locked: true, disabled: true, onDisabled: run }
+        return { label, icon: 'energia', run }
+      }
       if (quality === 0 && place && canPlaceHere(doc.location.mapId, itemId) && isPlaceableId(itemId))
         return place(itemId)
       if (isRodItem(itemId) || isBaitItem(itemId)) {
@@ -170,6 +200,7 @@ export function createFarmBagViews(
   equip?: (id: string) => void,
   place?: PlaceAction,
   onLockedSeed?: (level: number, seedId: string) => void,
+  eat?: Eat,
 ): FarmBagViews {
   // The session keeps this doc object (an online answer rebuilds it in place), so views may hold it.
   const doc = session.store.doc
@@ -184,6 +215,8 @@ export function createFarmBagViews(
     session.canWork ? equip : undefined,
     session.canWork ? place : undefined,
     onLockedSeed,
+    session.canWork ? eat : undefined,
+    () => session.store.now(),
   )
   const toShip: BagView = {
     shop: true,
