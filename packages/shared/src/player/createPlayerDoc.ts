@@ -23,6 +23,7 @@ import {
 } from './PlayerDoc'
 import { WATERING_CAN_CHARGES } from '../constants/tools'
 import { GARDEN_START } from '../farming/garden'
+import { emptyStall } from '../stall/emptyStall'
 import { emptyJar } from '../progress/rested'
 import { TOUR_FIRST_STEP } from '../tour/firstDayTour'
 
@@ -91,6 +92,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     orders: { day: 0, list: [] },
     gifts: { waiting: [], sentToday: { day: 0, count: 0 }, creditedToday: { day: 0, ids: [] } },
     forge: { orders: [], delivered: [], smelts: [], smelted: [] },
+    stall: emptyStall(),
   }
 }
 
