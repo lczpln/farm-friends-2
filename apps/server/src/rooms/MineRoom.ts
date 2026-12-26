@@ -120,7 +120,7 @@ export abstract class MineRoom extends MapRoom<MineRoomState> {
   }
 
   protected override entranceOf(): Vec2 {
-    return this.map.spawns.get(MAP_SPAWN.mineFromVillage)!
+    return this.map.spawns.get(MAP_SPAWN.mineFromMouth)!
   }
 
   private onMove(client: SeatClient, message: unknown): void {
@@ -230,7 +230,7 @@ export abstract class MineRoom extends MapRoom<MineRoomState> {
       client.send(TRAVEL_MSG.traveled, { door: MINE_STAIR_DOOR, mapId: null } satisfies TravelReply)
       return
     }
-    this.moveToFloor(client, doc, this.floor + 1, MAP_SPAWN.mineFromVillage, MINE_STAIR_DOOR)
+    this.moveToFloor(client, doc, this.floor + 1, MAP_SPAWN.mineFromMouth, MINE_STAIR_DOOR)
   }
 
   /**
@@ -254,7 +254,7 @@ export abstract class MineRoom extends MapRoom<MineRoomState> {
   /** Moves the player's doc to another floor at that floor's spawn and lets the client go there. */
   private moveToFloor(client: SeatClient, doc: PlayerDoc, floor: number, spawn: string, door: string): void {
     const spawns = this.deps.maps.mineFloor(floor).spawns
-    const arrival = spawns.get(spawn) ?? spawns.get(MAP_SPAWN.mineFromVillage)!
+    const arrival = spawns.get(spawn) ?? spawns.get(MAP_SPAWN.mineFromMouth)!
     reachFloor(doc, floor)
     doc.location = { mapId: MAP_ID.mine, x: arrival.x, y: arrival.y }
     client.userData!.traveled = true

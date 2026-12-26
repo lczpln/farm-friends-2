@@ -61,6 +61,15 @@ export class ForestGround {
     return root !== undefined && planted.some((tree) => areTreesTooClose(cellOf(tree.u, tree.v), root.foot))
   }
 
+  /** Whether the map still leaves this planted tree its grass: a new version of the map may have put something there. */
+  hasGrassFor(tree: PlantedPlace): boolean {
+    const { growth } = this.spots
+    if (!growth) return false
+    const grass = new FreeGrass(growth, this.ground, [])
+    for (const { cells } of this.roots) grass.takeOnly(cells)
+    return cellsOfPiece(this.pieceOf(tree)).every(({ u, v }) => grass.isFree(u, v))
+  }
+
   /**
    * Where a seed can go now. `isEmpty` says which of the hill's own places have no tree, stump or seed; an empty one
    * still counts as standing when a way would close, as birds sow it again.

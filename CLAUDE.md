@@ -214,10 +214,10 @@ it was drawn by the same artist as that house.
   zones; its blows live in the world doc `mina` (`MineDoc`, every copy of the floor), 1 energy each, and
   `PASSAGE_ROCK.hits` open the stair for the floor until 05:00. `mine-descend` at the open stair moves the doc to the
   next floor (`PlayerDoc.mine.floor`, which the seat route reads). Client `mine/MinePassage` + `mine/PassageBar`.
-- Mine entrance and cart (#184, shared `mine/mineEntrance.ts`, PlayerDoc v27): the mouth `mina-boca` stands at the end
-  of the serra lane in Vila do Sino (yard in `tools/make-village-map.ts`, door `para-mina` -> spawn `da-vila` of floor 1,
-  coming up lands on `da-mina` before it). It stays boarded (`mina-boca_fechada`; travel refused `mine-boarded`, client
-  `village/MineMouth`: soft no, jolt, toast that points to the mailbox while the letter waits) until the player reads
+- Mine entrance and cart (#184, shared `mine/mineEntrance.ts`, PlayerDoc v27): the mouth `mina-boca` stands in a
+  clearing of the Morro past its bridge (Lucas 2026-12-26, before in Vila do Sino; `maps/morro.tmj` is edited by hand: door `para-mina` -> spawn `da-vila` of
+  floor 1, coming up lands on `da-mina` before it). A tree players planted where a new map stands moves to the nearest free grass (`ForestHill.makeWayForTheMap`), and the hill's 200 trees keep their ids. It stays boarded (`mina-boca_fechada`; travel refused `mine-boarded`, client
+  `forest/MineMouth`: soft no, jolt, toast that points to the mailbox while the letter waits) until the player reads
   Dona Cida's mine letter: `readLetter` sets `PlayerDoc.mineOpenedAt`. The farm `tick` queues that letter once at
   `MINE_OPEN_LEVEL` (`queueMineLetter`; Lucas 2026-12-18, the rest of the unlock letters is #290), and the mailbox trim
   never drops it unread. The cart `mina-cacamba` (floors `MINE_CART_STOPS`) offers the stops up to `doc.mine.deepest`

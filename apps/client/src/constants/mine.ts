@@ -135,7 +135,7 @@ export const cartStopLabel = (floor: number): string => `Andar ${floor}`
 /** What the cart's bubble does: it opens the list of stops (#649). Not written on screen (Lucas). */
 export const CART_LIST_LABEL = 'Viajar'
 
-/** The mine's mouth in the village (#184, art #189): boarded until the mine letter is read, then open with lit lanterns. */
+/** The mine's mouth on the Morro (#184, art #189): boarded until the mine letter is read, then open with lit lanterns. */
 export const MINE_MOUTH_FRAME = { boarded: 'mina-boca_fechada', open: 'mina-boca' } as const
 
 /** A step at the boarded mouth: the boards rattle (a short side jolt, there and back) with the soft no. */

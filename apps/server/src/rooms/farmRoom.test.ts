@@ -326,7 +326,7 @@ beforeAll(async () => {
     },
     allowDevStart: true,
     now: () => Date.now() + clockShiftMs,
-    mineArrival: maps.mine.spawns.get(MAP_SPAWN.mineFromVillage)!,
+    mineArrival: maps.mine.spawns.get(MAP_SPAWN.mineFromMouth)!,
   })
   registerVillageRoomRoute(app, { auth, accounts, store, rooms })
   registerMineRoomRoute(app, { auth, accounts, store, rooms, allowDevFloor: true })
@@ -3938,16 +3938,16 @@ describe('friends', () => {
 })
 
 describe('mine rooms', () => {
-  it('keeps exactly three ledge cells open to the village on each mine map', () => {
+  it('keeps exactly three ledge cells open to the Morro on each mine map', () => {
     for (const floor of [1, 6, 11]) {
       const map = maps.mineFloor(floor)
-      const arrival = map.spawns.get(MAP_SPAWN.mineFromVillage)!
+      const arrival = map.spawns.get(MAP_SPAWN.mineFromMouth)!
       expect(doorAt(map, arrival)).toBeUndefined()
       const open = []
       for (let column = 0; column < map.widthTiles; column++) {
         const point = { x: column + 0.5, y: map.heightTiles - 0.5 }
         const blocked = map.collision.isBlockedAt(point.x, point.y)
-        expect(doorAt(map, point)?.targetMap).toBe(blocked ? undefined : MAP_ID.village)
+        expect(doorAt(map, point)?.targetMap).toBe(blocked ? undefined : MAP_ID.morro)
         if (!blocked) open.push(point.x)
       }
       expect(open).toEqual([arrival.x - 1, arrival.x, arrival.x + 1])
@@ -3962,7 +3962,7 @@ describe('mine rooms', () => {
   const farFrom = (from: { x: number; y: number }) =>
     rocksOf(1).sort((a, b) => Math.hypot(b.x - from.x, b.y - from.y) - Math.hypot(a.x - from.x, a.y - from.y))[0]!
   /** Puts a player in the mine, at the foot of the way in or beside a rock, with the Nível that opens it. */
-  const enterMine = (id: string, at: { x: number; y: number } = maps.mine.spawns.get(MAP_SPAWN.mineFromVillage)!) => {
+  const enterMine = (id: string, at: { x: number; y: number } = maps.mine.spawns.get(MAP_SPAWN.mineFromMouth)!) => {
     const doc = store.getPlayer(id)!
     doc.location = { mapId: MAP_ID.mine, ...at }
     doc.progress.level = MINE_OPEN_LEVEL
@@ -3999,17 +3999,17 @@ describe('mine rooms', () => {
       expect(await corrections.next()).toEqual(besideStone)
       // The way up: refused from afar, through when at the door.
       const trip = inbox<TravelReply>(luMine, TRAVEL_MSG.traveled)
-      luMine.send(TRAVEL_MSG.travel, { door: 'para-vila' })
+      luMine.send(TRAVEL_MSG.travel, { door: 'para-morro' })
       expect((await trip.next()).mapId).toBeNull()
       await luMine.leave()
       store.getPlayer(lu.id)!.location = { mapId: MAP_ID.mine, ...doorCentre(maps.mine.doors[0]!) }
       const luAtDoor = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
       const up = inbox<TravelReply>(luAtDoor, TRAVEL_MSG.traveled)
-      luAtDoor.send(TRAVEL_MSG.travel, { door: 'para-vila' })
-      expect(await up.next()).toEqual({ door: 'para-vila', mapId: MAP_ID.village })
+      luAtDoor.send(TRAVEL_MSG.travel, { door: 'para-morro' })
+      expect(await up.next()).toEqual({ door: 'para-morro', mapId: MAP_ID.morro })
       expect(store.getPlayer(lu.id)!.location).toEqual({
-        mapId: MAP_ID.village,
-        ...maps.village.spawns.get(MAP_SPAWN.villageFromMine)!,
+        mapId: MAP_ID.morro,
+        ...maps.morro.spawns.get(MAP_SPAWN.morroFromMine)!,
       })
       await luAtDoor.leave()
       await biaMine.leave()
@@ -4100,7 +4100,7 @@ describe('mine rooms', () => {
       })
       expect(store.getPlayer(lu.id)!.location).toEqual({
         mapId: MAP_ID.mine,
-        ...maps.mine.spawns.get(MAP_SPAWN.mineFromVillage)!,
+        ...maps.mine.spawns.get(MAP_SPAWN.mineFromMouth)!,
       })
       const first = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
       await until(() => stateOf(first).floor === 1)
@@ -4161,7 +4161,7 @@ describe('mine rooms', () => {
       expect(luDoc.mine.floor).toBe(FLOOR + 1)
       expect(luDoc.location).toEqual({
         mapId: MAP_ID.mine,
-        ...maps.mineFloor(FLOOR + 1).spawns.get(MAP_SPAWN.mineFromVillage)!,
+        ...maps.mineFloor(FLOOR + 1).spawns.get(MAP_SPAWN.mineFromMouth)!,
       })
       await luMine.leave()
       // The seat is now on the floor below.
@@ -4179,7 +4179,7 @@ describe('mine rooms', () => {
     async () => {
       const lu = await newFarmer('LuBoca', 'Sítio da Lu boca')
       const doc = store.getPlayer(lu.id)!
-      const door = maps.village.doors.find((d) => d.name === MINE_DOOR)!
+      const door = maps.morro.doors.find((d) => d.name === MINE_DOOR)!
       doc.progress.level = MINE_OPEN_LEVEL
       doc.mailbox.push({
         id: 'carta-mina',
@@ -4189,13 +4189,13 @@ describe('mine rooms', () => {
         receivedAt: Date.now(),
         readAt: null,
       })
-      doc.location = { mapId: MAP_ID.village, ...doorCentre(door) }
-      const village = await joinRoom(lu.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
-      const trips = inbox<TravelReply>(village, TRAVEL_MSG.traveled)
+      doc.location = { mapId: MAP_ID.morro, ...doorCentre(door) }
+      const forest = await joinRoom(lu.cookie, undefined, FOREST_ROOM_JOIN_PATH)
+      const trips = inbox<TravelReply>(forest, TRAVEL_MSG.traveled)
       // At the opening Nível with the letter unread: still boarded.
-      village.send(TRAVEL_MSG.travel, { door: MINE_DOOR })
+      forest.send(TRAVEL_MSG.travel, { door: MINE_DOOR })
       expect(await trips.next()).toEqual({ door: MINE_DOOR, mapId: null })
-      expect(doc.location.mapId).toBe(MAP_ID.village)
+      expect(doc.location.mapId).toBe(MAP_ID.morro)
       // Read: the mouth opens; reading it again changes nothing.
       expect(readLetter(doc, 'carta-mina', Date.now())).toBe(true)
       const openedAt = doc.mineOpenedAt
@@ -4203,17 +4203,17 @@ describe('mine rooms', () => {
       readLetter(doc, 'carta-mina', Date.now() + HOUR_MS)
       expect(doc.mineOpenedAt).toBe(openedAt)
       doc.mine.floor = 9
-      village.send(TRAVEL_MSG.travel, { door: MINE_DOOR })
+      forest.send(TRAVEL_MSG.travel, { door: MINE_DOOR })
       expect(await trips.next()).toEqual({ door: MINE_DOOR, mapId: MAP_ID.mine })
       // Through the mouth the farmer starts on the first floor, at the foot of its way in.
       expect(doc.mine.floor).toBe(1)
-      expect(doc.location).toEqual({ mapId: MAP_ID.mine, ...maps.mine.spawns.get(MAP_SPAWN.mineFromVillage)! })
-      await village.leave()
+      expect(doc.location).toEqual({ mapId: MAP_ID.mine, ...maps.mine.spawns.get(MAP_SPAWN.mineFromMouth)! })
+      await forest.leave()
       // Coming back up, the farmer stands in the yard right in front of the mouth.
-      const out = maps.village.spawns.get(MAP_SPAWN.villageFromMine)!
+      const out = maps.morro.spawns.get(MAP_SPAWN.morroFromMine)!
       const mouth = doorCentre(door)
       expect(Math.hypot(out.x - mouth.x, out.y - mouth.y)).toBeLessThan(2)
-      expect(maps.village.collision.isBlockedAt(out.x, out.y)).toBe(false)
+      expect(maps.morro.collision.isBlockedAt(out.x, out.y)).toBe(false)
     },
     TIMEOUT_MS,
   )
@@ -4321,7 +4321,7 @@ describe('mine rooms', () => {
       await mine.leave()
       // On floor 6, away from its cart: refused.
       const cartFoot = maps.mineFloor(6).pieces.find((piece) => piece.piece === MINE_CART_PIECE)!.position
-      doc.location = { mapId: MAP_ID.mine, ...maps.mineFloor(6).spawns.get(MAP_SPAWN.mineFromVillage)! }
+      doc.location = { mapId: MAP_ID.mine, ...maps.mineFloor(6).spawns.get(MAP_SPAWN.mineFromMouth)! }
       expect(Math.hypot(doc.location.x - cartFoot.x, doc.location.y - cartFoot.y)).toBeGreaterThan(3)
       const far = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
       const farRides = inbox<TravelReply>(far, TRAVEL_MSG.traveled)

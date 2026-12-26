@@ -3,6 +3,7 @@ import { Client, type Room } from '@colyseus/sdk'
 import {
   addItem,
   DAY_MS,
+  GROUND_TERRAIN,
   GROWN_WILD_FIRST_ID,
   upgradeForestDoc,
   countOf,
@@ -145,6 +146,24 @@ describe('Morro de todos (#320)', () => {
     expect(collision.isBlockedAt(at.x, at.y)).toBe(false)
     expect(hill.roomForTrees().cells).toContainEqual(cell)
     expect(chop()).toBe(FOREST_TAKEN)
+  })
+  it('moves a planted tree the new map stands on to the nearest free grass, and leaves the others where they are', () => {
+    const store = new GameStore(memory())
+    const first = build(store)
+    const free = first.roomForTrees().cells[0]!
+    const yard = maps.morro.spawns.get(MAP_SPAWN.morroFromMine)!
+    const grown = { stage: WILD_FRAME.smallTree, tree: WILD_FRAME.smallTree, hits: 1, regrowAt: null }
+    const kept = { ...grown, u: free.u + 0.5, v: free.v + 0.5 }
+    first.doc.planted = { [GROWN_WILD_FIRST_ID]: kept, [GROWN_WILD_FIRST_ID + 1]: { ...grown, u: yard.x, v: yard.y } }
+    const hill = build(store)
+    expect(hill.treesStandingOnHill(now)).toBe(202)
+    expect(hill.doc.planted[GROWN_WILD_FIRST_ID]).toEqual(kept)
+    const moved = hill.doc.planted[GROWN_WILD_FIRST_ID + 1]!
+    expect(moved).toMatchObject(grown)
+    expect(maps.morroGround.terrainOf(Math.floor(moved.u), Math.floor(moved.v))).toBe(GROUND_TERRAIN.grass)
+    expect(maps.morro.collision.isBlockedAt(yard.x, yard.y)).toBe(false)
+    // Settled: another start moves nothing.
+    expect(build(store).doc.planted[GROWN_WILD_FIRST_ID + 1]).toEqual(moved)
   })
   it('a tree planted beside an empty place keeps birds from seeding it', () => {
     const hill = build(new GameStore(memory()), () => 0)

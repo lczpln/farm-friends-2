@@ -279,7 +279,7 @@ export class MineScene extends Phaser.Scene {
   private build(arrival: Arrival): void {
     const room = this.room!
     const { key, ground } = this.layFloor(arrival)
-    const exit = this.map.doors.find((door) => door.targetMap === MAP_ID.village)
+    const exit = this.map.doors.find((door) => door.targetMap === MAP_ID.morro)
     new GroundLayer(this, key, ground, GROUND_TILESET_TEXTURE_KEY, exit)
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, worldBoundsOf(this.map))
     this.shadows = shadows
