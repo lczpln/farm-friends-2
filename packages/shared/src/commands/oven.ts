@@ -1,7 +1,7 @@
 import { energyAt, settleEnergy } from '../energy/energy'
 import { OVEN, recipeFor, type OvenProduct } from '../constants/oven'
 import { REPAIRS } from '../constants/repairs'
-import { HOUR_MS } from '../constants/time'
+import { HOUR_MS, MINUTE_MS } from '../constants/time'
 import { FARM_REFUSAL, type FarmRefusal } from '../farming/plots'
 import { fitsInBag } from '../inventory/bag'
 import { addItem, countOf, removeItem } from '../inventory/inventory'
@@ -21,7 +21,7 @@ export function bake(doc: PlayerDoc, product: OvenProduct, quality: number, now:
     return FARM_REFUSAL.notEnoughItems
   removeItem(doc.inventory, OVEN.fuel, 1)
   removeItem(doc.inventory, recipe.input, recipe.units, quality)
-  doc.oven = { product, quality, startedAt: now, readyAt: now + OVEN.hours * HOUR_MS }
+  doc.oven = { product, quality, startedAt: now, readyAt: now + recipe.minutes * MINUTE_MS }
   return null
 }
 

@@ -27,11 +27,20 @@ export function firstRecipe(rows: ReturnType<typeof ovenRecipes>) {
   return ready?.recipe ?? rows[0]!.recipe
 }
 
+const feminineIngredients = new Set<OvenRecipe['input']>([
+  'batata',
+  'batata-doce',
+  'abobora',
+  'peixe-tilapia',
+  'peixe-truta',
+])
+
 /** Special ingredients are named on the final tap, before anything leaves the bag. */
 export function bakeLabel({ quality, ingredient, recipe, reason }: ReturnType<typeof ovenRecipes>[number]) {
   if (reason) return reason
   if (!quality) return 'Assar'
-  const feminine = recipe.input === 'batata' || recipe.input === 'abobora'
-  const adjective = feminine ? ['', 'boa', 'ótima', 'perfeita'][quality] : QUALITY_NAMES[quality]!.toLowerCase()
+  const adjective = feminineIngredients.has(recipe.input)
+    ? ['', 'boa', 'ótima', 'perfeita'][quality]
+    : QUALITY_NAMES[quality]!.toLowerCase()
   return 'Assar · ' + ingredient.toLowerCase() + ' ' + adjective
 }
