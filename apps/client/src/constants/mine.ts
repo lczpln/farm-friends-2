@@ -98,15 +98,13 @@ export const WEAK_PICKAXE_FEEL = {
 
 /** Toasts and papers of the mine (pt-BR). */
 export const MINE_TEXT = {
-  /** Under the greyed bubble of the boarded mouth, and why it is shut (Lucas 2026-12-26: as the other locked things say it). */
-  level: (level: number): string => `Nível ${level}`,
-  locked: (level: number): string => `A mina libera no nível ${level}`,
+  locked: (level: number): string => `A mina abre no Nível ${level}`,
   /** Everyone on the floor, when the passage rock breaks (#183). */
   passageOpened: 'A passagem abriu!',
   /** Under the passage bar while several hit it. */
   hitters: (count: number): string => `${count} batendo`,
-  /** A step at the boarded mouth before Dona Cida's letter came (#184; default wording, for Lucas to check). */
-  boarded: 'A boca da mina tá tapada',
+  /** A step at the boarded mouth before Dona Cida's letter came (#184; Lucas 2026-12-26). */
+  boarded: 'A mina está tapada',
   /** A step at the boarded mouth while her letter waits unread in the mailbox: it points there. */
   boardedLetterWaiting: 'Tá tapada. Será que chegou carta na caixa?',
 } as const
