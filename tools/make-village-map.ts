@@ -436,7 +436,7 @@ function writeMap(): void {
     ['arbusto', 45.8, 31.9],
     ['tufo_m', 48.65, 28],
     ['pedrinhas_m', 48.4, 31.3],
-    ['arbusto', 50, 27.3],
+    ['placa-morro', 49, 27.1], // Points along the road to the Morro (Lucas 2026-12-26).
     ['tufo_capim', 50.1, 31.3],
     ['arbusto', 49.1, 33.7],
     ['pedrinhas_p', 50.25, 28.3],

@@ -59,7 +59,6 @@ import { SCENE_KEY } from '../constants/scenes'
 import { PAPER_PANEL_KEY } from '../constants/ui'
 import { BUBBLE_ARC_RADIUS } from '../constants/interaction'
 import {
-  FOREST_PIN,
   NPC_HOME_PIECE,
   NPC_TALK_OVER_BAG,
   NPC_TALK_STAND_TILES,
@@ -553,7 +552,7 @@ export class VillageScene extends Phaser.Scene {
       const foot = tileToWorld(end.x, end.y, vec2())
       this.forestPin = new ForestPin(this, foot, this.farmerPin, pinBand, () => {
         this.audio.play(SOUND.tap)
-        walker.lookAt(foot.x, foot.y - (FOREST_PIN.endDownView - 0.5) * this.cameras.main.worldView.height)
+        walker.lookAtRoadEnd(foot)
       })
     }
     this.pan = new CameraPan(
