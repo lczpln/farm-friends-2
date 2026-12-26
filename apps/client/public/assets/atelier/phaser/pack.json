@@ -50,6 +50,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_lobisomem",
+    "textureURL": "personagens/lobisomem.png",
+    "atlasURL": "personagens/lobisomem.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_vaca",
     "textureURL": "personagens/vaca.png",
     "atlasURL": "personagens/vaca.json"

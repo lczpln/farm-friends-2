@@ -63,6 +63,22 @@ sfx("amb_vila_noite", { dur: AMB, loop: true, norm: -20, fx: [reverb({ size: 0.8
 const LONGE = () => reverb({ size: 0.8, damp: 0.6, mix: 0.4 })
 const CALL = (norm = -24) => ({ norm, fx: [LONGE()] })
 Array.from({ length: 6 }, (_, i) => sfx(`canto_passaro_${i + 1}`, CALL(), canto(rng(880 + i), [-0.5, 0.4, -0.2, 0.6, 0.1, -0.6][i])))
+// A low, breathy onset opens into a round, wavering vowel. The falling tail comes back off the hills.
+function uivo(peak, hold, pan, seed) {
+  const throat = (freq, to, dur, env, vol, air, vibrato, key) => [
+    tone({ wave: "sine", freq, to, dur, env, vol, pan, vibrato, jitter: 0.008, shimmer: 0.11, seed: key }),
+    tone({ wave: "saw", freq, to, dur, env, vol: vol * 0.89, pan, vibrato, jitter: 0.008, shimmer: 0.11, seed: key, filter: { type: "bp", cutoff: 860, q: 1.6 } }),
+    noise({ color: "pink", dur, env, vol: air, pan, seed: key, filter: { type: "bp", cutoff: 690, q: 1.2 } }),
+  ]
+  return [
+    throat(peak * 0.48, peak, 0.41, [0.1, 0.3, 1, 0.22], 0.8, 0.85, { rate: 8, depth: 0.36 }, seed),
+    at(0.32, throat(peak * 1.012, peak * 0.87, hold, [0.21, hold * 0.7, 0.59, 0.29], 1, 0.42, { rate: 4.9, depth: 0.28, delay: 0.46 }, seed + 1)),
+    at(0.32 + hold - 0.05, throat(peak * 0.88, peak * 0.52, 0.74, [0.23, 0.39, 0.39, 0.56], 0.52, 0.6, { rate: 4.7, depth: 0.31 }, seed + 2)),
+  ]
+}
+sfx("canto_uivo_1", CALL(-20), uivo(476, 1.76, -0.3, 1401))
+sfx("canto_uivo_2", CALL(-20), uivo(399, 1.34, 0.26, 1411))
+
 sfx("canto_coruja_1", CALL(),
   tone({ wave: "sine", freq: 400, to: 370, dur: 0.25, env: [0.05, 0.1, 0.6, 0.15], vol: 0.6, pan: 0.5 }),
   at(0.5, tone({ wave: "sine", freq: 380, to: 330, dur: 0.45, env: [0.05, 0.1, 0.6, 0.25], vibrato: { rate: 5, depth: 0.2 }, vol: 0.5, pan: 0.5 })))

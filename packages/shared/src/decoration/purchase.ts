@@ -38,7 +38,7 @@ function checkPayment(doc: PlayerDoc, id: DecorationId, qty: number, now: EpochM
   const piece = decorationById(id)
   if (doc.progress.level < piece.nivel) return DECORATION_REFUSAL.level
   if (!Number.isSafeInteger(qty) || qty < 1) return DECORATION_REFUSAL.quantity
-  if (doc.wallet.reis < shopPriceFor(doc, piece.reis, now) * qty) return DECORATION_REFUSAL.coins
+  if (doc.wallet.reis < shopPriceFor(doc, piece.reis, now, qty)) return DECORATION_REFUSAL.coins
   if (!fitsInBag(doc, [{ itemId: id, qty }])) return DECORATION_REFUSAL.bagFull
   return null
 }
@@ -68,7 +68,7 @@ export function buyFairPiece(
 }
 
 function pay(doc: PlayerDoc, id: DecorationId, qty: number, now: EpochMs): null {
-  doc.wallet.reis -= shopPriceFor(doc, decorationById(id).reis, now) * qty
+  doc.wallet.reis -= shopPriceFor(doc, decorationById(id).reis, now, qty)
   addItem(doc.inventory, id, qty)
   return null
 }

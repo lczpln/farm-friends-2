@@ -224,7 +224,7 @@ describe('the shared shop receipt', () => {
   })
   it('caps a purchase by stock, wallet, and free slots in the same order as gameplay allows', () => {
     const doc = player()
-    const action = (stock: number) => buyAction(doc, 'semente-milho', 10, 1, vi.fn(), stock)
+    const action = (stock: number) => buyAction(doc, 'semente-milho', (qty) => 10 * qty, 1, vi.fn(), stock)
     expect(action(0)).toMatchObject({ label: 'Esgotado', disabled: true })
     expect(action(5).max).toBe(5)
     doc.wallet.reis = 34
@@ -467,7 +467,10 @@ describe('the shop adapters', () => {
     addItem(doc.inventory, 'lenha', (INVENTORY.bagSlots - 2) * INVENTORY.stackMax)
     const bag = createBagView(doc)
     expect(bag.entries()).toHaveLength(INVENTORY.bagSlots)
-    expect(buyAction(doc, 'semente-milho', 1, 1, vi.fn())).toMatchObject({ disabled: true, label: 'Bolsa cheia' })
+    expect(buyAction(doc, 'semente-milho', (qty) => qty, 1, vi.fn())).toMatchObject({
+      disabled: true,
+      label: 'Bolsa cheia',
+    })
     const run = vi.fn(() => ({ refusal: null }))
     const [put, take] = new FarmChest({
       scene: { events: { on: vi.fn(), once: vi.fn() } },
@@ -482,7 +485,7 @@ describe('the shop adapters', () => {
     expect(bag.entries()).toHaveLength(INVENTORY.bagSlots - 1)
     expect(bag.entries().some((entry) => entry.itemId === bamboo)).toBe(false)
     expect(take.entries().map((entry) => entry.itemId)).toEqual([bamboo])
-    expect(buyAction(doc, 'semente-milho', 1, 1, vi.fn()).run).toBeDefined()
+    expect(buyAction(doc, 'semente-milho', (qty) => qty, 1, vi.fn()).run).toBeDefined()
   })
   it('moves the selected chest stack in both directions, even when the grid is sorted differently', () => {
     const doc = player()

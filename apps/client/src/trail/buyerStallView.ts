@@ -48,7 +48,7 @@ export function buyerStallView(doc: PlayerDoc, now: () => EpochMs, visit: StallV
       if (left === 0) return { label: GATE_STALL_TEXT.dayLimit, disabled: true }
       const goods = goodsOf(entry)
       const run = (qty: number, cell: BagPoint) => goods && visit.buy(goods, qty, cell)
-      return buyAction(doc, entry.itemId, priceOf(entry), 0, run, Math.min(left, goods?.qty ?? 0))
+      return buyAction(doc, entry.itemId, (qty) => priceOf(entry) * qty, 0, run, Math.min(left, goods?.qty ?? 0))
     },
   }
 }

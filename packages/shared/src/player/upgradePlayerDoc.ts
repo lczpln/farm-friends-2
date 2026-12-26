@@ -152,6 +152,8 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   38: (doc) => ({ ...doc, stall: emptyStall() }),
   /** 39 -> 40: an empty oven and no known last meal. Preserve any active satiety deadline. */
   39: (doc) => ({ ...doc, lastMeal: null }),
+  /** 40 -> 41: the werewolf has never visited. */
+  40: (doc) => ({ ...doc, werewolfSeen: null }),
 }
 
 /**

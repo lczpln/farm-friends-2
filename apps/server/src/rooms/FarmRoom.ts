@@ -26,6 +26,8 @@ import {
   isLayoutCommand,
   MALFORMED_COMMAND_REFUSAL,
   FARM_MSG,
+  werewolfDraw,
+  werewolfNight,
   USE_DECORATION,
   TOUCH_DELAY_MS,
   STOP_DECORATION,
@@ -293,6 +295,16 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       if (!this.isCurrentOwner(client) || this.state.arrumando) return
       if (this.hasVisitor()) client.send(FARM_MSG.editDenied, {})
       else this.state.arrumando = true
+    })
+    this.onMessage(FARM_MSG.werewolf, (client, night: unknown) => {
+      if (!this.isCurrentOwner(client) || this.state.arrumando) return
+      if (this.state.farmers.get(client.sessionId)?.area !== MAP_ID.farm) return
+      const { doc } = this.farm
+      if (typeof night !== 'number' || doc.werewolfSeen === night || doc.energy.sleep) return
+      if (night !== werewolfNight(this.deps.now()) || !werewolfDraw(this.ownerId, night).appears) return
+      doc.werewolfSeen = night
+      this.deps.store.markPlayerDirty(this.ownerId)
+      client.send(FARM_MSG.werewolf, night)
     })
     this.onMessage(FARM_MSG.cancelEdit, (client) => this.endEdit(client))
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))

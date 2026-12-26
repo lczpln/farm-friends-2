@@ -60,14 +60,14 @@ export class SeedCrate {
       cropOfSeed,
       entries: () => this.entries(),
       nameOf: (entry) => cropOfSeed(entry.itemId)?.name,
-      dealOf: (entry) => this.dealOf(entry),
+      dealOf: (entry, qty) => this.dealOf(entry, qty),
       actionOf: (entry) => {
         const crop = cropOfSeed(entry.itemId)
         if (!crop) return
         return buyAction(
           this.store.doc,
           crop.seedId,
-          seedPriceFor(this.store.doc, crop.seedId, this.store.now()),
+          (qty) => seedPriceFor(this.store.doc, crop.seedId, this.store.now(), qty),
           crop.unlockLevel,
           (qty, centre) => this.buy(entry, qty, centre),
           this.left(entry),
@@ -111,10 +111,10 @@ export class SeedCrate {
     return [...basics, ...daily]
   }
 
-  /** One seed at its price, or "sold out" for a seed of the day at 0. */
-  private dealOf(entry: BagEntry): Deal {
+  /** The seeds picked at their price, or "sold out" for a seed of the day at 0. */
+  private dealOf(entry: BagEntry, qty?: number): Deal {
     if (this.left(entry) <= 0) return { kind: 'note', words: FOOTER_TEXT.soldOut }
-    return buyDeal(this.store.doc, cropOfSeed(entry.itemId)?.seedPrice ?? 0, this.store.now())
+    return buyDeal(this.store.doc, cropOfSeed(entry.itemId)?.seedPrice ?? 0, this.store.now(), qty)
   }
 
   /** Units left of a seed of the day; the basic seeds have no limit. */
@@ -131,7 +131,7 @@ export class SeedCrate {
       toast.show(SEED_CRATE_TEXT.soldOut, BAG_TAB_ICON.seedCrate)
       return
     }
-    const cost = seedPriceFor(this.store.doc, crop.seedId, this.store.now()) * qty
+    const cost = seedPriceFor(this.store.doc, crop.seedId, this.store.now(), qty)
     const have = this.store.doc.wallet.reis
     if (have < cost) {
       this.notEnoughMoney(cost - have)
@@ -164,7 +164,7 @@ export class SeedCrate {
         this.parts,
         this.parts.bag.isShowing(this.view) ? cell : undefined,
         command.seedId,
-        command.qty * seedPriceFor(this.store.doc, crop.seedId, this.store.now()),
+        seedPriceFor(this.store.doc, crop.seedId, this.store.now(), command.qty),
         true,
       )
   }
