@@ -4,6 +4,8 @@ import {
   FACINGS,
   FARM_CLOSE,
   FARM_MSG,
+  type Deed,
+  type DeedNotice,
   StepBudget,
   type CollisionGrid,
   type DocMessage,
@@ -155,8 +157,7 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
         playerId,
         name,
         look: JSON.stringify(doc.look),
-        axe: doc.tools.tiers.machado,
-        rod: doc.tools.tiers.vara,
+        tools: JSON.stringify(doc.tools.tiers),
         cast: '',
         owner: this.ownedBy(playerId),
         area,
@@ -243,6 +244,26 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
     this.left(client, farmer, takenOver)
     this.state.farmers.delete(client.sessionId)
     seatClosed(this.deps, seat.auth.playerId)
+  }
+
+  // --- What farmers do ------------------------------------------------------------------------------------------------
+
+  /**
+   * Everyone else in the same area sees what this player just did (Lucas 2026-12-26). A room calls it for every action
+   * it takes; the other players' screens need nothing of their own to play it.
+   */
+  protected showDeed({ sessionId, userData }: SeatClient, deed: Deed): void {
+    const { farmers } = this.state
+    const farmer = farmers.get(sessionId)
+    const doc = userData && this.deps.store.getPlayer(userData.auth.playerId)
+    if (!farmer || !doc) return
+    // The forge may have changed the tool since they arrived.
+    farmer.tools = JSON.stringify(doc.tools.tiers)
+    const notice: DeedNotice = { sessionId, ...deed }
+    for (const peer of this.clients) {
+      const isWatching = peer.sessionId !== sessionId && farmers.get(peer.sessionId)?.area === farmer.area
+      if (isWatching) peer.send(FARM_MSG.deed, notice)
+    }
   }
 
   // --- Where farmers stand --------------------------------------------------------------------------------------------

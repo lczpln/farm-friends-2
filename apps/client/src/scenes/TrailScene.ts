@@ -303,7 +303,10 @@ export class TrailScene extends Phaser.Scene {
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.culling = new ViewCulling(this, [...pieceImages, ...groundLayer.bankImages])
-    this.remote = new RemoteFarmers(this, room)
+    this.remote = new RemoteFarmers(this, room, {
+      audio: () => this.audio,
+      ear: () => this.player.position,
+    })
     this.remote.keepNamesOff(this.player)
     this.openGate = undefined
     this.gateWatch = new TrailGateWatch(

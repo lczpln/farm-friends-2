@@ -46,7 +46,7 @@ const VIEW_NEEDS_NO_TIME = 0
 
 /** What stands on a wild spot as the screen should show it: a frame, or null for clear ground. */
 type StageOf = (spot: WildSpot) => string | null
-/** The blows already struck on what stands on a wild spot (0 when unknown, as for a visitor). */
+/** The blows already struck on what stands on a wild spot (0 when nobody struck it). */
 type HitsOf = (spot: WildSpot) => number
 
 /** Where a wild spot stands now (null: the map's own spot). */
@@ -55,6 +55,8 @@ type PlaceOf = (spot: WildSpot) => WildPlace | null
 /** One wild piece as the room shows it. */
 interface WildView {
   stage: string
+  /** The blows struck on it. */
+  hits: number
   moved: boolean
   u: number
   v: number
@@ -185,6 +187,7 @@ export class FarmWilds {
         const stage = view.wilds?.get(String(spot.id))?.stage
         return stage === undefined ? spot.frame : stage === '' ? null : stage
       },
+      hitsOf: (spot) => view.wilds?.get(String(spot.id))?.hits ?? 0,
       placeOf: (spot) => {
         const entry = view.wilds?.get(String(spot.id))
         return entry?.moved ? { u: entry.u, v: entry.v } : null
@@ -287,6 +290,10 @@ export class FarmWilds {
     const kept = new Set<number>()
     const now = this.session.store.now()
     for (const mark of this.source.rockMarks()) {
+      if (this.hooks.holds?.(mark.id)) {
+        kept.add(mark.id)
+        continue
+      }
       const strength = rubbleStrength(rockMarkAge(mark, now))
       const terrain = this.session.ground.terrainOf(Math.floor(mark.u), Math.floor(mark.v))
       if (strength <= 0 || terrain === GROUND_TERRAIN.tilled) continue

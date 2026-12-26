@@ -280,7 +280,12 @@ export class RiverScene extends Phaser.Scene {
     this.lighting.carry(this.player.sprite)
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
-    this.remote = new RemoteFarmers(this, room, undefined, riverCyclesOf, (id) => this.othersFishing.gestureOf(id))
+    this.remote = new RemoteFarmers(this, room, {
+      audio: () => this.audio,
+      ear: () => this.player.position,
+      cyclesOf: riverCyclesOf,
+      gestureOf: (id) => this.othersFishing.gestureOf(id),
+    })
     this.remote.keepNamesOff(this.player)
     this.player.groundRise = this.remote.groundRise = bridgeRise(this.map)
     onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (at) => {

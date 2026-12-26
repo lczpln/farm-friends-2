@@ -347,7 +347,10 @@ export class VillageScene extends Phaser.Scene {
       ground: groundLayer,
     })
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
-    this.remote = new RemoteFarmers(this, room)
+    this.remote = new RemoteFarmers(this, room, {
+      audio: () => this.audio,
+      ear: () => this.player.position,
+    })
     this.remote.keepNamesOff(this.player)
     this.npcs = new VillageNpcFigures(this, room, this.map.spawns.get(npcSpawn('ana', 'posto')), (id) =>
       this.audio.play(id),

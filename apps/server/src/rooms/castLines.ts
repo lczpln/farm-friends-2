@@ -12,6 +12,7 @@ import {
   type CatchResult,
   type GameMap,
   type LineEnd,
+  type PlayerDoc,
 } from '@ff2/shared'
 import type { FarmerState } from './FarmRoomState'
 import type { SeatClient } from './MapRoom'
@@ -38,13 +39,18 @@ export class CastLines {
   ) {}
 
   /** The server took the cast. */
-  cast({ sessionId }: SeatClient, { castAt, biteAt }: CastLine, { float }: CastCommand, rod: number): void {
+  cast(
+    { sessionId }: SeatClient,
+    { castAt, biteAt }: CastLine,
+    { float }: CastCommand,
+    tools: PlayerDoc['tools'],
+  ): void {
     const farmer = this.room.state.farmers.get(sessionId)
     if (!farmer) return
     const { x, y } = floatPlace(this.mapOf(), farmer, float)
     // The last report of the walk to the bank may still say they move.
     farmer.moving = false
-    farmer.rod = rod
+    farmer.tools = JSON.stringify(tools.tiers)
     farmer.cast = JSON.stringify({ x, y, castAt, biteAt, hooked: false } satisfies CastView)
   }
 

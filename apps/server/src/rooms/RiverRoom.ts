@@ -117,7 +117,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     if (outcome.refusal) return this.refuse(client, doc, message.seq, outcome.refusal)
     this.deps.store.markPlayerDirty(doc.id)
     client.send(FARM_MSG.applied, applied satisfies AppliedCommand)
-    if (command.type === FARM_COMMAND.cast) this.lines.cast(client, outcome.cast!, command, doc.tools.tiers.vara)
+    if (command.type === FARM_COMMAND.cast) this.lines.cast(client, outcome.cast!, command, doc.tools)
     else this.lines.ended(client, outcome.catch!)
   }
 

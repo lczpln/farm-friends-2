@@ -5,7 +5,6 @@ import type { AppliedCommand } from '../commands/applied'
 import type { PlayerCommand } from '../commands/farmCommand'
 import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
 import type { SoilWater } from '../ground/constants'
-import type { CutResult } from '../wilds/wilds'
 
 /**
  * The farm room's messages (Colyseus, M3). One room per farm: the owner and visitors see each other walk; only the
@@ -64,8 +63,8 @@ export const FARM_MSG = {
   catchThief: 'catch-thief',
   /** server -> everyone on the farm: how a theft goes (`TheftNotice`, #191). */
   theft: 'theft',
-  /** server -> visitors in the yard: the owner struck a wild thing (`CutNotice`), before the state shows what it left. */
-  cut: 'cut',
+  /** server -> everyone else in the same area: what a player just did (`DeedNotice`). */
+  deed: 'deed',
   /** client -> server: the fish is on my hook (looks only: the reel decides). */
   hooked: 'hooked',
   /** server -> the others on the map: how somebody's line came in (`LineEnd`). */
@@ -113,12 +112,6 @@ export interface TheftNotice {
   takeMs?: number
   /** `refused`: why not. */
   refusal?: string
-}
-
-/** A blow others see: who struck, by their seat, and what it did. What fell is the striker's own to know. */
-export interface CutNotice {
-  sessionId: string
-  cut: Pick<CutResult, 'pieceId' | 'stage' | 'felled' | 'standing'>
 }
 
 /** What a visitor did, told to the owner while they are on the farm (#169). */
@@ -288,10 +281,8 @@ export interface FarmerView {
   name: string
   /** CharacterLook as JSON. */
   look: string
-  /** The tier of their axe: others see it in their hands as they fell a tree. */
-  axe: number
-  /** The tier of their fishing rod, as of their last cast. */
-  rod: number
+  /** Their tools' tiers as JSON: others see them in their hands at work. */
+  tools: string
   /** Their line while it is in the water (CastView as JSON), else ''. */
   cast: string
   owner: boolean

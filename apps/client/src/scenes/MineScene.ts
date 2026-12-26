@@ -24,6 +24,7 @@ import {
   type MineRockView,
   type TiledMap,
   MINE_CART_PIECE,
+  PASSAGE_ROCK,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
@@ -70,7 +71,7 @@ import { ownFarmer } from '../net/ownFarmer'
 import { ownFarmerName } from '../net/ownFarmerName'
 import { parseLook } from '../net/parseLook'
 import { PositionReporter } from '../net/PositionReporter'
-import { RemoteFarmers } from '../net/RemoteFarmers'
+import { mineCyclesOf, RemoteFarmers } from '../net/RemoteFarmers'
 import { requestCartRide, requestDescend, requestTravel } from '../net/requestTravel'
 import { waitForDoc } from '../net/roomLoad'
 import { GameClock } from '../state/GameClock'
@@ -308,7 +309,11 @@ export class MineScene extends Phaser.Scene {
     }
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
-    this.remote = new RemoteFarmers(this, room)
+    this.remote = new RemoteFarmers(this, room, {
+      audio: () => this.audio,
+      ear: () => this.player.position,
+      cyclesOf: mineCyclesOf,
+    })
     this.remote.keepNamesOff(this.player)
     this.reporter = new PositionReporter(room)
     onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (at) => {
@@ -518,6 +523,7 @@ export class MineScene extends Phaser.Scene {
       floor: this.floor,
       rocks: this.rocks,
       passage: this.passage,
+      deeds: this.remote.deeds,
       player: this.player,
       collision: this.map.collision,
       effects,
@@ -554,7 +560,7 @@ export class MineScene extends Phaser.Scene {
   private step(deltaMs: number): void {
     const paused = this.bag.isOpen || this.hud.isMenuOpen
     this.mining.update(deltaMs, paused)
-    this.passage.update((this.room!.state as MineStateView).passage)
+    this.passage.update((this.room!.state as MineStateView).passage, this.remote.deeds.holds(PASSAGE_ROCK.deedId))
     this.queue?.update(paused)
     if (!this.riding) {
       this.walker!.update(deltaMs)

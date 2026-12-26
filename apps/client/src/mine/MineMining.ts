@@ -1,6 +1,10 @@
 import {
   addMineHit,
   checkMineHit,
+  DEED,
+  type DeedNotice,
+  itemOfOre,
+  MINE_ORE,
   FARM_MSG,
   hasEnergy,
   hitsToBreak,
@@ -38,6 +42,7 @@ import { SOUND } from '../constants/audio'
 import { ACTION } from '../constants/interaction'
 import {
   MINE_LABELS,
+  MINE_PASSAGE_FRAME,
   MINE_PASSAGE_PIECE_ID,
   MINE_TEXT,
   ORE_HOP_FEEL,
@@ -45,8 +50,11 @@ import {
   PASSAGE_BREAK_FEEL,
   WEAK_PICKAXE_FEEL,
 } from '../constants/mine'
-import { needTierText, ROCK_BREAK_FEEL, ROCK_HIT_FEEL, toolTierIcon } from '../constants/wilds'
+import { needTierText, ROCK_BREAK_FEEL, toolTierIcon } from '../constants/wilds'
 import type { Player } from '../entities/Player'
+import type { OthersDeeds } from '../farm/OthersDeeds'
+import { RockBlows } from '../farm/RockBlows'
+import type { Blow } from '../farm/TreeChop'
 import { WildEffects } from '../farm/WildEffects'
 import { WildWork, type BlowResult, type WildJob } from '../farm/WildWork'
 import type { WorkEffects } from '../farm/WorkEffects'
@@ -78,6 +86,8 @@ export interface MiningParts {
   rocks: MineRocks
   /** The floor's passage rock (#183): everyone's blows together. */
   passage: MinePassage
+  /** What everyone else on the floor does. */
+  deeds: OthersDeeds
   player: Player
   collision: CollisionGrid
   effects: WorkEffects
@@ -100,6 +110,7 @@ export interface MiningParts {
 export class MineMining implements ChoreClearing {
   private readonly work: WildWork
   private readonly look: WildEffects
+  private readonly rockBlows: RockBlows
   private readonly feel: MineRockFeel
   /** The last blow sent: the room answers in order and asks for the next after it. */
   private seq = 0
@@ -116,7 +127,9 @@ export class MineMining implements ChoreClearing {
   constructor(private readonly parts: MiningParts) {
     const { scene, player, collision, effects, room } = parts
     this.look = new WildEffects(scene, effects, () => {})
+    this.rockBlows = new RockBlows(this.look, parts.audio, player)
     this.feel = new MineRockFeel(scene, effects)
+    parts.deeds.shows(DEED.mine, (deed, blow) => this.othersMine(deed, blow))
     this.passageXp = new XpTally(parts.feedback)
     this.work = new WildWork(player, collision, (job) => this.land(job), {
       standBeside: true,
@@ -140,6 +153,28 @@ export class MineMining implements ChoreClearing {
     this.seq = message.answeredSeq
     this.unanswered.clear()
     this.parts.rocks.sync(this.parts.store.doc, this.parts.store.now())
+  }
+
+  /**
+   * Another player's pickaxe bites. The passage rock is everyone's. A rock of the day is each player's own: theirs breaks
+   * and gives them its ore, and this player's stands as it was.
+   */
+  private othersMine({ sessionId, pieceId, at, isLast }: DeedNotice, blow: Blow): void {
+    const { rocks, passage, deeds } = this.parts
+    if (pieceId === PASSAGE_ROCK.deedId) {
+      const spot = { id: MINE_PASSAGE_PIECE_ID, frame: MINE_PASSAGE_FRAME, position: at, u: at.x, v: at.y }
+      this.rockBlows.strike({ spot, frame: spot.frame, image: passage.rockImage, isBroken: false }, blow)
+      return
+    }
+    const rock = rocks.rockOf(pieceId)
+    const spot = rocks.spotOf(pieceId)
+    if (!rock || !spot) return
+    this.rockBlows.strike({ spot, frame: spot.frame, image: rocks.imageOf(pieceId), isBroken: isLast }, blow)
+    if (!isLast) return
+    const itemId = itemOfOre(rock.ore)
+    const taken = (from: Vec2, scale: number) => deeds.picksUp(sessionId, itemId, from, scale)
+    if (rock.ore === MINE_ORE.stone) this.rockBlows.stonesGoTo(spot, blow, taken)
+    else this.look.afterBurst(() => this.feel.oreHops(itemId, spot, blow.foot, taken))
   }
 
   /** The next day's rocks wear the same numbers: where one stands tells them apart. */
@@ -228,7 +263,7 @@ export class MineMining implements ChoreClearing {
   /** A blow lands on the cycle's impact frame: checked by the shared rule, sent, then shown. */
   private land(job: WildJob): BlowResult {
     if (job.spot.id === MINE_PASSAGE_PIECE_ID) return this.landOnPassage()
-    const { store, rocks, floor, player, audio, room, feedback } = this.parts
+    const { store, rocks, floor, player, room, feedback } = this.parts
     const rockId = this.rockIdOf(job.spot)
     const rock = rocks.rockOf(rockId)
     if (!rock) return 'done'
@@ -248,17 +283,12 @@ export class MineMining implements ChoreClearing {
     rocks.sync(doc, now)
     const at = this.onScreen(job.spot.position)
     feedback.emit('worked', { energy: MINE_ENERGY_PER_HIT, screenX: at.x, screenY: at.y })
-    audio.playInRow(SOUND.pickaxe)
-    player.holdPose(ROCK_HIT_FEEL.holdMs)
-    const farmer = player.position
+    const { spot } = job
+    this.rockBlows.strike({ spot, frame: spot.frame, image: rocks.imageOf(rockId), isBroken: broken })
     if (broken) {
-      audio.play(SOUND.rockBreaks)
-      this.look.rockBursts(job.spot.frame, job.spot, farmer)
       this.bursting.set(rockId, this.parts.scene.time.now + ROCK_BREAK_FEEL.burstMs)
       return 'done'
     }
-    const image = rocks.imageOf(rockId)
-    if (image) this.look.rockHit(image, job.spot, farmer)
     return 'again'
   }
 
@@ -268,7 +298,7 @@ export class MineMining implements ChoreClearing {
    * (the passage then stops the work) or a refusal says why not.
    */
   private landOnPassage(): BlowResult {
-    const { store, passage, player, audio, room, feedback } = this.parts
+    const { store, passage, room, feedback } = this.parts
     const spot = passage.rockSpot
     if (!spot) return 'done'
     const refusal = this.passageRefusal
@@ -283,10 +313,7 @@ export class MineMining implements ChoreClearing {
     store.changed()
     const at = this.onScreen(spot.position)
     feedback.emit('worked', { energy: PASSAGE_ROCK.energyPerHit, screenX: at.x, screenY: at.y })
-    audio.playInRow(SOUND.pickaxe)
-    player.holdPose(ROCK_HIT_FEEL.holdMs)
-    const image = passage.rockImage
-    if (image) this.look.rockHit(image, spot, player.position)
+    this.rockBlows.strike({ spot, frame: spot.frame, image: passage.rockImage, isBroken: false })
     return 'again'
   }
 

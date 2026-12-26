@@ -74,7 +74,12 @@ export const MINE_REROLL_HOUR = 5
 export const MINE_FLOOR_PLAYERS = 30
 
 /** The passage rock: 10 hits in total from everyone, 1 energy per hit. */
-export const PASSAGE_ROCK = { hits: 10, energyPerHit: 1 } as const
+export const PASSAGE_ROCK = {
+  hits: 10,
+  energyPerHit: 1,
+  /** What it is called when others are told of a blow on it (the day's rocks count from 0). */
+  deedId: -1,
+} as const
 
 /** The share (percent) of rocks on floor `floor` (1 to 15) that hold each ore; stone gets the rest. */
 export function oreOdds(floor: number): Readonly<Record<MineOre, number>> {

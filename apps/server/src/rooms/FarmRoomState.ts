@@ -10,8 +10,7 @@ export const FarmerState = schema(
     playerId: t.string(),
     name: t.string(),
     look: t.string(),
-    axe: t.uint8(),
-    rod: t.uint8(),
+    tools: t.string(),
     cast: t.string(),
     owner: t.boolean(),
     area: t.string(),
@@ -45,6 +44,8 @@ export const WildViewState = schema(
   {
     /** The frame standing there, '' for clear ground. */
     stage: t.string(),
+    /** The blows struck on it. */
+    hits: t.uint8(),
     moved: t.boolean(),
     u: t.float32(),
     v: t.float32(),

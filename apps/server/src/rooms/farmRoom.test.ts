@@ -1,6 +1,7 @@
 import { CloseCode, matchMaker } from '@colyseus/core'
 import { Client, type SeatReservation, type Room } from '@colyseus/sdk'
 import {
+  DEED,
   addItem,
   BUILD_ID,
   FOOTPRINT_HALF_SIZE_TILES,
@@ -179,7 +180,7 @@ import {
   THEFT_EVENT,
   THEFT_REFUSAL,
   type TheftNotice,
-  type CutNotice,
+  type DeedNotice,
   TRAIL_ROOM_JOIN_PATH,
   TRAIL_GATE_KIND,
   TRAIL_MAP,
@@ -2100,16 +2101,16 @@ describe('farm room', () => {
       const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
       await applied.next() // the joining tick
       const watcher = await joinRoom(visitor.cookie, 'Sítio do Lenhador')
-      await until(() => stateOf(watcher).farmers?.get(room.sessionId)?.axe === doc.tools.tiers.machado)
-      const seen = inbox<CutNotice>(watcher, FARM_MSG.cut)
+      await until(() => stateOf(watcher).farmers?.get(room.sessionId)?.tools === JSON.stringify(doc.tools.tiers))
+      const seen = inbox<DeedNotice>(watcher, FARM_MSG.deed)
       const { hits, after } = wildSheetOf(tree.frame)!
       for (let seq = 1; seq <= hits; seq++) {
         room.send(FARM_MSG.command, { seq, command: { type: 'cut', pieceId: tree.id } })
         expect((await applied.next()).seq).toBe(seq)
-        const felled = seq === hits
-        const standing = felled ? after.stage : tree.frame
-        const cut = { pieceId: tree.id, stage: tree.frame, felled, standing }
-        expect(await seen.next()).toEqual({ sessionId: room.sessionId, cut })
+        const isLast = seq === hits
+        const standing = isLast ? after.stage : tree.frame
+        const deed = { action: DEED.chop, at: tree.position, pieceId: tree.id, isLast, stage: tree.frame, standing }
+        expect(await seen.next()).toEqual({ sessionId: room.sessionId, ...deed })
       }
       expect(forestRankingOf(store).players[owner.id]).toBeUndefined()
       await watcher.leave()
@@ -3958,6 +3959,7 @@ describe('mine rooms', () => {
       const applied = inbox<MineHitAppliedReply>(luMine, MINE_MSG.hitApplied)
       const refused = inbox<RefusedMessage>(luMine, FARM_MSG.refused)
       const biaApplied = inbox<MineHitAppliedReply>(biaMine, MINE_MSG.hitApplied)
+      const biaSees = inbox<DeedNotice>(biaMine, FARM_MSG.deed)
       await until(() => stateOf(luMine).farmers?.size === 2)
 
       luMine.send(MINE_MSG.hit, { seq: 1, rockId: STONE.id })
@@ -3969,6 +3971,10 @@ describe('mine rooms', () => {
       expect((await applied.next()).result).toMatchObject({ broken: true, drops: [{ itemId: ore }] })
       const luStone = totalOf(store.getPlayer(lu.id)!.inventory, ore)
       expect(luStone).toBeGreaterThan(0)
+      // Bia sees both blows, and nothing of what the rock gave.
+      const deed = { sessionId: luMine.sessionId, action: DEED.mine, at: { x: STONE.x, y: STONE.y }, pieceId: STONE.id }
+      expect(await biaSees.next()).toEqual({ ...deed, isLast: false })
+      expect(await biaSees.next()).toEqual({ ...deed, isLast: true })
 
       // The rock is Lu's to break once a day: Bia breaks the same rock for herself, with her own blows and stone.
       biaMine.send(MINE_MSG.hit, { seq: 1, rockId: STONE.id })
@@ -4052,6 +4058,7 @@ describe('mine rooms', () => {
       expect(stateOf(luMine).passage).toMatchObject({ x: spot.x, y: spot.y, hits: 0, open: false })
       const luApplied = inbox<MinePassageHitAppliedReply>(luMine, MINE_MSG.passageHitApplied)
       const biaApplied = inbox<MinePassageHitAppliedReply>(biaMine, MINE_MSG.passageHitApplied)
+      const luSees = inbox<DeedNotice>(luMine, FARM_MSG.deed)
       // The stair is shut until the rock breaks.
       const luTrip = inbox<TravelReply>(luMine, TRAVEL_MSG.traveled)
       luMine.send(MINE_MSG.descend, {})
@@ -4066,6 +4073,10 @@ describe('mine rooms', () => {
         last = await biaApplied.next()
       }
       expect(last!.result).toMatchObject({ hits: PASSAGE_ROCK.hits, opened: true })
+      // Lu saw each of Bia's blows, the one that opened it too.
+      const blow = { sessionId: biaMine.sessionId, action: DEED.mine, at: { x: spot.x, y: spot.y } }
+      for (let seen = 1; seen <= each; seen++)
+        expect(await luSees.next()).toEqual({ ...blow, pieceId: PASSAGE_ROCK.deedId, isLast: seen === each })
       await until(() => stateOf(luMine).passage?.open === true && stateOf(biaMine).passage?.open === true)
       // Broken: no more blows; down the stair to the next floor, at the foot of its way in.
       const refused = inbox<RefusedMessage>(luMine, FARM_MSG.refused)
