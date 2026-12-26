@@ -48,6 +48,15 @@ export const VOICE_MUSIC_DIP = {
   fromVolume: 0.25,
 } as const
 
+/** Everything the game plays while this player's microphone is open (Lucas 2026-12-26): well under the voices. */
+export const GAME_UNDER_MIC = {
+  /** Of its volume, about 10 dB down: heard as half as loud. The music's own dip comes on top of it. */
+  share: 0.3,
+  /** Time constants of the slides: down at once, as an iPhone may jump louder; back up unhurried. */
+  lowerSeconds: 0.06,
+  riseSeconds: 0.3,
+} as const
+
 /** The microphone button over the Bolsa (Lucas 2026-12-23): dull while voice is off, paper when muted, lime when open. */
 export const MIC_BUTTON = {
   gapAboveBag: atDensity(4),

@@ -396,6 +396,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       const shown = scene.debugView.voice
       if (!shown) return null
       return {
+        ...shown,
         mic: shown.mic && { ...shown.mic, ...screenToPage(shown.mic) },
         names: shown.names.map((chip) => ({ ...chip, ...worldToPage(chip.x, chip.y) })),
       }

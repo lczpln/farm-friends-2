@@ -267,7 +267,7 @@ export const FRIENDS = {
   theftLead: 'Pegue parte da colheita, se tiver coragem. Para saber como funciona e como proteger a sua, veja ',
   voiceTitle: 'Conversar por voz',
   voice: {
-    on: 'Você já ouve quem está por perto. Para falar também, toque no microfone, em cima da Bolsa. Ele começa desligado toda vez que você entra no jogo.',
+    on: 'Você já ouve quem está por perto. Para falar também, toque no microfone, em cima da Bolsa. Ele começa desligado toda vez que você entra no jogo. Com ele ligado, o som do jogo abaixa para a conversa.',
     distance: (clear: number, silent: number): string =>
       `A voz é clara a até ${clear} passos, vai ficando baixa e some a ${silent} passos. Só quem fala precisa ligar o microfone.`,
     mute: 'Quem está falando fica com o nome em verde. Não quer ouvir essa pessoa? Toque no nome dela. Ela não fica sabendo.',
