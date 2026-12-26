@@ -1,6 +1,7 @@
 /** "Construções e máquinas": what Tio Cedinho builds and what the workbench makes. */
 import {
   CHEESE_VALUE_FACTOR,
+  GARDEN_START,
   HOUR_MS,
   JOB_HELP_MINUTES,
   PRESS_HOURS,
@@ -41,6 +42,7 @@ export function buildingsSection(): HTMLElement {
       heading3(BUILDINGS.title, 'desbloqueio-celeiro'),
       bullets([
         BUILDINGS.how,
+        BUILDINGS.garden(GARDEN_START.cols, GARDEN_START.rows),
         BUILDINGS.wait(villageFacts.openHour, villageFacts.closeHour),
         BUILDINGS.help(JOB_HELP_MINUTES),
       ]),
