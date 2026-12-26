@@ -371,6 +371,8 @@ export const TRAIL_SKY = {
 /** The interface sounds the trail uses (no soundscape of its own but the weather's). */
 export const TRAIL_UI_SOUNDS = [
   SOUND.bubbles,
+  SOUND.paperTears,
+  SOUND.paperCloses,
   SOUND.tap,
   SOUND.denied,
   SOUND.open,
