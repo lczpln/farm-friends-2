@@ -1,7 +1,7 @@
 import type { CropSheet } from '@ff2/shared'
 import { COIN_ICON } from '../../constants/ui'
 import { formatReis } from '../formatReis'
-import type { BagAction, BagEntry, BagLine, BagView, PriceChoice } from '../BagPanel'
+import type { BagAction, BagEntry, BagLine, BagRecipe, BagView, PriceChoice } from '../BagPanel'
 import type { Deal } from './footerDeal'
 
 /** Only a level gate can conceal an offer. Ordinary locks, repairs and missing resources stay visible. */
@@ -97,7 +97,8 @@ export function receiptOf(
   qty: number,
   deal: Deal | undefined,
   onlyOne = false,
-): { crop?: CropSheet; quoted: boolean; lines: readonly BagLine[] } {
+): { crop?: CropSheet; recipe?: BagRecipe; quoted: boolean; lines: readonly BagLine[] } {
+  if (entry && !entry.mystery && view.recipeOf) return { recipe: view.recipeOf(entry), quoted: false, lines: [] }
   const crop = entry && !entry.mystery ? view.cropOfSeed?.(entry.itemId) : undefined
   const quoted = !!crop && deal?.kind === 'price'
   const lines = entry && deal && (!crop || quoted) ? shopDetails(view, entry, qty, deal, onlyOne) : []

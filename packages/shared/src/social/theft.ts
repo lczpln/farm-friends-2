@@ -1,5 +1,6 @@
 import { milkYield } from '../barn/barn'
 import { nestYield } from '../coop/coop'
+import { REPAIR_ID } from '../constants/repairs'
 import { REPUTATION_POINTS } from '../constants/reputation'
 import { THEFT } from '../constants/theft'
 import { addItem } from '../inventory/inventory'
@@ -7,11 +8,12 @@ import { fitsInBag, fitsInBagAtAnyQuality, pendingLoot } from '../inventory/bag'
 import { cropById } from '../items/catalogue'
 import { checkRipe, FARM_REFUSAL, takeRipeCrop, tileOf, unitsLeft, type FarmContext } from '../farming/plots'
 import { GARDEN_START } from '../farming/garden'
-import { estufaSideOf } from '../repairs/repairs'
+import { estufaSideOf, repairLevelOf } from '../repairs/repairs'
 import type { CropState, DailyCount, EpochMs, PlayerDoc, PlayerId } from '../player/PlayerDoc'
 import { DAY_MS } from '../constants/time'
 import { addReputation } from './reputation'
-import { BRAZIL_UTC_OFFSET_MS, brazilDay } from '../time/brazilTime'
+import { BRAZIL_UTC_OFFSET_MS, brazilDay, isBrazilNight } from '../time/brazilTime'
+import { THEFT_SCENE, type TheftScene } from '../village/theftLetters'
 
 /**
  * A visitor takes the whole harvest, with the owner's quality roll but no XP. Each plot counts once against
@@ -205,6 +207,7 @@ export function robPlot(
   v: number,
   thiefName: string,
   ownerAway: boolean,
+  sky?: readonly TheftScene[],
 ): StolenUnit | TheftRefusal {
   if (checkRipe(owner, u, v)) return THEFT_REFUSAL.notRipe
   const crop = tileOf(owner, u, v).crop!
@@ -212,7 +215,7 @@ export function robPlot(
   const refusal = victimRefusal(owner.doc, owner.now)
   if (refusal) return refusal
   const { sheet, qty, quality } = takeRipeCrop(owner, u, v)
-  return recordLoss(owner, thiefName, ownerAway, { itemId: sheet.id, qty, quality })
+  return recordLoss(owner, thiefName, ownerAway ? theftScenes(owner, sky) : null, { itemId: sheet.id, qty, quality })
 }
 
 /** The server has checked the visitor's space. Depleting the nest never affects feeding or streaks. */
@@ -221,6 +224,7 @@ export function robNest(
   henId: number,
   thiefName: string,
   ownerAway: boolean,
+  sky?: readonly TheftScene[],
 ): StolenUnit | TheftRefusal {
   const hen = owner.doc.coop.hens.find((h) => h.id === henId)
   const egg = hen && nestYield(hen)
@@ -228,7 +232,7 @@ export function robNest(
   const refusal = victimRefusal(owner.doc, owner.now)
   if (refusal) return refusal
   hen.nest = null
-  return recordLoss(owner, thiefName, ownerAway, egg)
+  return recordLoss(owner, thiefName, ownerAway ? theftScenes(owner, sky) : null, egg)
 }
 
 export function robMilk(
@@ -236,6 +240,7 @@ export function robMilk(
   animalId: number,
   thiefName: string,
   ownerAway: boolean,
+  sky?: readonly TheftScene[],
 ): StolenUnit | TheftRefusal {
   const animal = owner.doc.barn.animals.find((a) => a.id === animalId)
   const milk = animal && milkYield(animal)
@@ -243,12 +248,26 @@ export function robMilk(
   const refusal = victimRefusal(owner.doc, owner.now)
   if (refusal) return refusal
   animal.milk = null
-  return recordLoss(owner, thiefName, ownerAway, milk)
+  return recordLoss(owner, thiefName, ownerAway ? theftScenes(owner, sky) : null, milk)
 }
 
-function recordLoss(owner: FarmContext, thiefName: string, ownerAway: boolean, unit: StolenUnit): StolenUnit {
+/** What Danilo may tell of a theft now: the hour, the sky and whether a dog was there to see it. */
+function theftScenes({ doc, now }: FarmContext, sky: readonly TheftScene[] = []): TheftScene[] {
+  const scenes = [...sky]
+  if (isBrazilNight(now)) scenes.push(THEFT_SCENE.night)
+  if (repairLevelOf(doc, REPAIR_ID.casinha) > 0) scenes.push(THEFT_SCENE.dog)
+  return scenes
+}
+
+/** `scenes`: what Danilo saw, null while the owner is home to see it themselves. */
+function recordLoss(
+  owner: FarmContext,
+  thiefName: string,
+  scenes: readonly TheftScene[] | null,
+  unit: StolenUnit,
+): StolenUnit {
   countToward(owner.doc.steal.lostToday, owner.now)
-  if (ownerAway) noteTheft(owner.doc, thiefName, unit.itemId, unit.qty)
+  if (scenes) noteTheft(owner.doc, thiefName, unit, scenes)
   return unit
 }
 
@@ -323,9 +342,14 @@ export function readTheftNote(doc: PlayerDoc): void {
   doc.steal.robbed = []
 }
 
-/** One line per thief and crop: a second theft of the same adds to its count. */
-function noteTheft(doc: PlayerDoc, name: string, itemId: string, qty: number): void {
-  const line = doc.steal.robbed.find((note) => !note.attempt && note.name === name && note.itemId === itemId)
-  if (line) line.qty += qty
-  else doc.steal.robbed.push({ name, itemId, qty })
+/** One line per thief and crop: a second theft of the same adds to its count, and to what Danilo saw of it. */
+function noteTheft(doc: PlayerDoc, name: string, { itemId, qty }: StolenUnit, seen: readonly TheftScene[]): void {
+  for (const note of doc.steal.robbed) {
+    if (note.attempt || note.name !== name || note.itemId !== itemId) continue
+    note.qty += qty
+    const scenes = new Set([...(note.scenes ?? []), ...seen])
+    if (scenes.size > 0) note.scenes = [...scenes]
+    return
+  }
+  doc.steal.robbed.push({ name, itemId, qty, ...(seen.length > 0 && { scenes: [...seen] }) })
 }

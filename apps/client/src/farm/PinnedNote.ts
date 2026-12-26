@@ -1,4 +1,4 @@
-import { DANILO_NOTE, type TheftNote } from '@ff2/shared'
+import { DANILO_NOTE, type TheftLetter, type TheftLoss } from '@ff2/shared'
 import Phaser from 'phaser'
 import { DANILO_NOTE_DEPTH, DANILO_NOTE_LOOK } from '../constants/danilo'
 import { BUTTON_FONT_KEY, ICONS_KEY } from '../constants/entry'
@@ -8,11 +8,11 @@ import { THEFT_TEXT } from '../constants/theft'
 import { SaleSlip } from './SaleSlip'
 import type { SlipNote } from './slips'
 import { iconFrame } from '../ui/icons'
+import { wrapEvenly } from '../ui/wrapWords'
 
-type TheftLoss = Extract<TheftNote, { itemId: string }>
-
-/** Or what he saw while the owner was away: who took what from the plots (#191), one line each. */
+/** Or what he saw while the owner was away: who took what from the plots (#191), one line each, in his own words. */
 export interface NoteLines {
+  words: TheftLetter
   lines: readonly TheftLoss[]
 }
 
@@ -31,6 +31,8 @@ export class PinnedNote {
   private readonly note: Phaser.GameObjects.Container
   private readonly paper: Phaser.GameObjects.Image
   private readonly letter: Phaser.GameObjects.Container
+  /** What hangs on the paper's edges, drawn again for each letter's height: title, pin, folded corner, scrawl. */
+  private readonly trimmings: Phaser.GameObjects.Container
   private receipt: SaleSlip | undefined
   private readonly sale: Phaser.GameObjects.Container
   /** The thefts' lines: the name in full ink, "levou" fainter, the crop's icon and its count. */
@@ -41,9 +43,8 @@ export class PinnedNote {
   private onClosed: ((coinAt: { x: number; y: number }) => void) | undefined
 
   constructor(private readonly scene: Phaser.Scene) {
-    const look = DANILO_NOTE_LOOK
     this.dim = scene.add
-      .rectangle(0, 0, 1, 1, 0x000000, look.motion.dimAlpha)
+      .rectangle(0, 0, 1, 1, 0x000000, DANILO_NOTE_LOOK.motion.dimAlpha)
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + DANILO_NOTE_DEPTH.dim)
@@ -62,24 +63,10 @@ export class PinnedNote {
 
     // Everything on the note is drawn around its middle, so the tilt and the fold turn it as one sheet.
     this.paper = scene.add.image(0, 0, DANILO_NOTE_SCENE)
-    const halfW = Math.round(this.paper.width / 2)
-    const halfH = Math.round(this.paper.height / 2)
     this.paper.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.close())
-    const top = -halfH + look.padding
-    const title = scene.add
-      .bitmapText(0, top, BUTTON_FONT_KEY, DANILO_NOTE.title)
-      .setOrigin(0.5, 0)
-      .setTintMode(Phaser.TintModes.FILL)
-      .setTint(look.ink)
+    this.trimmings = scene.add.container(0, 0)
     this.lines = scene.add.container(0, 0)
-    this.letter = scene.add.container(0, 0, [
-      this.paper,
-      this.dogEar(halfW, halfH),
-      this.pin(-halfH),
-      title,
-      this.lines,
-      this.scrawl(halfW, halfH),
-    ])
+    this.letter = scene.add.container(0, 0, [this.paper, this.trimmings, this.lines])
     this.sale = scene.add.container(0, 0)
     this.note = scene.add
       .container(0, 0, [this.letter, this.sale])
@@ -105,7 +92,7 @@ export class PinnedNote {
     this.sale.removeAll(true)
     this.receipt = undefined
     this.letter.setVisible(!('slip' in content))
-    if ('lines' in content) this.fillLines(content.lines)
+    if ('lines' in content) this.fillThefts(content)
     else if ('tools' in content) this.fillTools(content)
     else {
       this.receipt = new SaleSlip(this.scene, content.slip)
@@ -132,7 +119,11 @@ export class PinnedNote {
     this.note
       .setPosition(middle.x, middle.y - motion.dropFrom)
       .setAngle(tiltDegrees + motion.swingDegrees)
-      .setScale(this.receipt ? Math.min(1, (width - 4) / 316, (height - 8) / (this.receipt.halfHeight * 2 + 76)) : 1)
+      .setScale(
+        this.receipt
+          ? Math.min(1, (width - 4) / 316, (height - 8) / (this.receipt.halfHeight * 2 + 76))
+          : Math.min(1, height / (this.paper.displayHeight + DANILO_NOTE_LOOK.screenMargin * 2)),
+      )
       .setAlpha(0)
       .setVisible(true)
     this.scene.tweens.add({ targets: this.dim, alpha: 1, duration: motion.inMs })
@@ -147,15 +138,32 @@ export class PinnedNote {
   }
 
   /**
-   * His lines under the title, one row each, centred: the thief's name in full ink, "levou" in faded ink, the crop's
-   * icon and "x1" (critic r1). More than `maxLines` thefts end in "+N"; the row and the paid line stay hidden.
+   * His words, then one row per theft, then his last word: the thief's name in full ink, "levou" in faded ink, the
+   * crop's icon and "x1" (critic r1). More than `maxLines` thefts end in "e mais N". The paper grows with what he wrote.
    */
-  private fillLines(lines: readonly TheftLoss[]): void {
-    const { maxLines, ink } = DANILO_NOTE_LOOK
+  private fillThefts({ words, lines }: NoteLines): void {
+    const { maxLines, ink, titleHeight, scrawlHeight, letterGap, theftIcon, lineGap } = DANILO_NOTE_LOOK
     const shown = lines.length > maxLines ? lines.slice(0, maxLines - 1) : lines
     const rows = shown.map((note) => this.theftRow(note))
-    if (lines.length > shown.length) rows.push([this.inkText(`+${lines.length - shown.length}`, ink)])
-    this.fillRows(rows)
+    if (lines.length > shown.length) rows.push([this.inkText(THEFT_TEXT.noteMore(lines.length - shown.length), ink)])
+    const opening = this.paragraph(words.opening)
+    const closing = this.paragraph(words.closing)
+    const list = rows.length * (theftIcon + lineGap)
+    const height = titleHeight + opening.height + list + closing.height + letterGap * 3 + scrawlHeight
+    this.layPaper(height)
+    this.lines.removeAll(true)
+    let y = -Math.round(height / 2) + titleHeight + letterGap
+    opening.setPosition(-Math.round(opening.width / 2), y)
+    y += opening.height + letterGap
+    this.addRows(rows, y + Math.round(list / 2))
+    closing.setPosition(-Math.round(closing.width / 2), y + list + letterGap)
+    this.lines.add([opening, closing])
+  }
+
+  /** What he says around the list, broken to the paper's width, its lines centred. */
+  private paragraph(text: string): Phaser.GameObjects.BitmapText {
+    const words = this.inkText('', DANILO_NOTE_LOOK.ink).setOrigin(0, 0).setCenterAlign()
+    return words.setText(wrapEvenly(text, (line) => words.setText(line).width, DANILO_NOTE_LOOK.textWidth))
   }
 
   /** The tools Danilo brought from the forge (#171): the heading, then one row per tool (icon and name). */
@@ -173,12 +181,18 @@ export class PinnedNote {
     this.fillRows(rows)
   }
 
-  /** Rows of parts centred one under another in the note's middle; the payout's row and paid line stay hidden. */
+  /** Rows alone on a paper of its own size, a little under its middle. */
   private fillRows(rows: readonly (readonly RowPart[])[]): void {
-    const look = DANILO_NOTE_LOOK
+    this.layPaper(this.paper.height)
     this.lines.removeAll(true)
+    this.addRows(rows, DANILO_NOTE_LOOK.linesDrop)
+  }
+
+  /** Rows of parts centred one under another round `middle`. */
+  private addRows(rows: readonly (readonly RowPart[])[], middle: number): void {
+    const look = DANILO_NOTE_LOOK
     const rowHeight = look.theftIcon + look.lineGap
-    let y = look.linesDrop - Math.round(((rows.length - 1) * rowHeight) / 2)
+    let y = middle - Math.round(((rows.length - 1) * rowHeight) / 2)
     for (const parts of rows) {
       const gap = look.coinGap
       const width = parts.reduce((sum, part) => sum + part.displayWidth, 0) + gap * (parts.length - 1)
@@ -190,7 +204,21 @@ export class PinnedNote {
       }
       y += rowHeight
     }
-    this.lines.setVisible(true)
+  }
+
+  /** The paper at a letter's height, with what hangs on its edges. */
+  private layPaper(height: number): void {
+    const { titleTop, ink } = DANILO_NOTE_LOOK
+    this.paper.setDisplaySize(this.paper.width, height)
+    const halfW = Math.round(this.paper.width / 2)
+    const halfH = Math.round(height / 2)
+    const title = this.scene.add
+      .bitmapText(0, titleTop - halfH, BUTTON_FONT_KEY, DANILO_NOTE.title)
+      .setOrigin(0.5, 0)
+      .setTintMode(Phaser.TintModes.FILL)
+      .setTint(ink)
+    this.trimmings.removeAll(true)
+    this.trimmings.add([this.dogEar(halfW, halfH), this.pin(-halfH), title, this.scrawl(halfW, halfH)])
   }
 
   /** A theft's row: the thief's name in full ink, "levou" in faded ink, the crop's icon and "x1" (critic r1). */
@@ -201,7 +229,13 @@ export class PinnedNote {
     const icon = this.scene.add.image(0, 0, ICONS_KEY, iconFrame(this.scene, note.itemId))
     icon.setScale(look.theftIcon / icon.width)
     const count = this.inkText(`x${note.qty}`, look.ink)
-    return [name, verb, icon, count]
+    const { textWidth, coinGap } = look
+    const room = textWidth - icon.displayWidth - count.width - coinGap * 2
+    if (name.width + coinGap + verb.width <= room) return [name, verb, icon, count]
+    // A long name takes the verb's place: who it was matters more, and the icon still says what went.
+    verb.destroy()
+    if (name.width > room) name.setScale(room / name.width, 1)
+    return [name, icon, count]
   }
 
   private inkText(text: string, ink: number): Phaser.GameObjects.BitmapText {

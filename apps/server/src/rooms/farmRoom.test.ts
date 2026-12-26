@@ -180,6 +180,7 @@ import {
   visitorEntry,
   THEFT_EVENT,
   THEFT_REFUSAL,
+  THEFT_SCENE,
   type TheftNotice,
   type DeedNotice,
   TRAIL_ROOM_JOIN_PATH,
@@ -1412,6 +1413,7 @@ describe('farm room', () => {
       await until(() => stateOf(visit).farmers.size === 1)
       delete store.getPlayer(thief.id)!.steal.caughtOn
       doc.tiles[key] = { tilled: true, wetUntil: now + DAY_MS, crop: { ...crop } }
+      const sky = vi.spyOn(SkyFeed.prototype, 'theftScenes').mockReturnValue([THEFT_SCENE.fog])
       let lostWhenTold = 0
       const stopHearing = notices.connect(
         owner.id,
@@ -1422,6 +1424,9 @@ describe('farm room', () => {
       let taken = await thiefHears.next()
       while (taken.event !== THEFT_EVENT.done) taken = await thiefHears.next()
       expect(lostWhenTold).toBe(2)
+      expect(doc.steal.robbed).toMatchObject([{ name: 'Matilde', itemId: 'rabanete' }])
+      expect(doc.steal.robbed[0]).toHaveProperty('scenes', expect.arrayContaining([THEFT_SCENE.fog]))
+      sky.mockRestore()
       stopHearing()
       await visit.leave()
     },

@@ -10,6 +10,8 @@ export const DANILO_NOTE_LOOK = {
   /** The tilt (degrees): a paper left on the box, not a window. */
   tiltDegrees: -2.5,
   padding: atDensity(6),
+  /** The title's top, clear of the pin. */
+  titleTop: atDensity(8),
   ink: PAPER_INK,
   /** Space between parts of a line in the theft and forge letters. */
   coinGap: atDensity(3),
@@ -21,10 +23,17 @@ export const DANILO_NOTE_LOOK = {
   scrawl: { width: atDensity(22), height: atDensity(4), loops: 3, line: atDensity(1), alpha: 0.7 },
   /** It drops in from above and swings to its tilt; it folds away upwards when read. */
   motion: { inMs: 320, dropFrom: atDensity(40), swingDegrees: 4, outMs: 220, dimAlpha: 0.35 },
-  /** The thefts note (#191): at most this many lines (the last says "+N"), spaced, centred a little under the middle. */
+  /** The thefts note (#191): at most this many lines (the last says how many more), spaced, centred a little under the middle. */
   maxLines: 3,
   lineGap: atDensity(2),
   linesDrop: atDensity(4),
+  /** His words round the thefts: how wide a line runs, the title's room over them, his scrawl's under them, the space between. */
+  textWidth: atDensity(132),
+  titleHeight: atDensity(25),
+  scrawlHeight: atDensity(16),
+  letterGap: atDensity(5),
+  /** A long letter shrinks before it comes nearer than this to the screen's edge. */
+  screenMargin: atDensity(8),
   /** The crop's icon on a theft line (art px of the screen) and the faded ink of "levou". */
   theftIcon: atDensity(16),
   fadedInk: 0x7a5a44,

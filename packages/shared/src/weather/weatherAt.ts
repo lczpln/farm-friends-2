@@ -27,6 +27,8 @@ export interface SkyReading {
 
 /** From this frost share a place counts as frosted: the HUD's icon shows it and Tia Lurdinha speaks of it. */
 export const FROST_SHARE = 0.5
+/** From this fog on a place counts as foggy: the HUD's icon shows it and Danilo writes of it. */
+export const FOG_SHARE = 0.5
 
 function cellAtGrid(state: WeatherState, x: number, y: number): WeatherCell {
   const cx = Math.max(0, Math.min(WORLD_COLS - 1, x))
