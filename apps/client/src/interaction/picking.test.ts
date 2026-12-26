@@ -25,6 +25,7 @@ function field() {
     const image = {
       x: foot.x,
       y: foot.y,
+      rotation: 0,
       displayOriginX: 32,
       displayOriginY: 48,
       width: 64,
