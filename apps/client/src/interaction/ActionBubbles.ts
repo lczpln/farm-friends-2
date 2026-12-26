@@ -93,9 +93,14 @@ export type ActionCounts = Partial<Record<ActionId, number>>
  * `iconId` swaps the action's usual icon: a bare coin greyed out says nothing, the box it opens does (#439).
  * `seedId` makes Plantar the bubble of that seed, with nothing left to pick.
  */
-export type ActionExtras = Partial<
-  Record<ActionId, { caption?: BubbleCaption; empty?: boolean; locked?: boolean; iconId?: string; seedId?: string }>
->
+export interface ActionExtra {
+  caption?: BubbleCaption
+  empty?: boolean
+  locked?: boolean
+  iconId?: string
+  seedId?: string
+}
+export type ActionExtras = Partial<Record<ActionId, ActionExtra>>
 
 /** The chosen bubble bursts on its own copy, so the pool is free at once for the next arc (Plantar -> seeds). */
 interface Burst {

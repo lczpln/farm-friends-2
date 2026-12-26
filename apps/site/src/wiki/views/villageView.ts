@@ -21,6 +21,7 @@ export function villageSection(): HTMLElement {
       bullets([
         VILLAGE.orders(facts.orders.perDay.min, facts.orders.perDay.max, facts.orders.dayStartHour),
         VILLAGE.ordersPay(times(facts.orders.payFactor)),
+        VILLAGE.ordersXp(percent(facts.orders.xpLevelShare)),
         VILLAGE.ordersWho,
         VILLAGE.ordersSeed(rareSeedLevel()),
       ]),

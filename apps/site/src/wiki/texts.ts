@@ -446,6 +446,8 @@ export const VILLAGE = {
     `Todo dia, às ${hour}h, o mural da vila traz ${min} ou ${max} pedidos novos, sempre de coisas que você já consegue fazer. Você pode entregar a qualquer hora.`,
   ordersPay: (factor: string): string =>
     `Uma encomenda paga ${factor} o preço do Danilo. Vale olhar o mural antes de pôr a colheita no caixote.`,
+  ordersXp: (share: string): string =>
+    `Cada entrega também dá XP: ${share} do que o seu nível pede. Quem entrega todo dia sobe um pouco mais rápido.`,
   ordersWho:
     'A Tia Lurdinha pede colheitas. A Dona Cida pede pedra e lenha. O Tio Cedinho pede lenha e peixe da sua fazenda.',
   ordersSeed: (level: number): string =>

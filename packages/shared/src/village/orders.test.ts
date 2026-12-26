@@ -9,6 +9,7 @@ import { dailyCrateCandidates } from '../farming/seedCrate'
 import { itemInfo } from '../items/catalogue'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { dayIncomeAt } from '../progress/dayIncome'
+import { levelSpan } from '../progress/level'
 import {
   deliverOrder,
   drawOrders,
@@ -134,7 +135,7 @@ describe('the village order board', () => {
     expect(deliverOrder(doc, 0, BEFORE_BELL)).toBe(ORDER_REFUSAL.notEnough)
     addItem(doc.inventory, 'pedra', 4, 2)
     const reis = doc.wallet.reis
-    expect(deliverOrder(doc, 0, BEFORE_BELL)).toBe(orderPay('pedra', 5))
+    expect(deliverOrder(doc, 0, BEFORE_BELL)).toMatchObject({ reis: orderPay('pedra', 5) })
     expect(doc.wallet.reis).toBe(reis + orderPay('pedra', 5))
     expect(totalOf(doc.inventory, 'pedra')).toBe(2)
     expect(doc.inventory.find((stack) => stack.itemId === 'pedra')?.quality).toBe(2)
@@ -156,7 +157,7 @@ describe('the village order board', () => {
     expect(totalOf(doc.inventory, 'pedra')).toBe(6)
     // All of the stone leaving frees its slot for the seed.
     doc.orders.list[0]!.qty = 6
-    expect(deliverOrder(doc, 0, BEFORE_BELL)).toBe(100)
+    expect(deliverOrder(doc, 0, BEFORE_BELL)).toMatchObject({ reis: 100 })
     expect(totalOf(doc.inventory, 'semente-cenoura')).toBe(ORDERS.extraSeedQty)
   })
 
@@ -183,8 +184,23 @@ describe('the village order board', () => {
     doc.orders = { day: orderDay(BEFORE_BELL), list: [order] }
     addItem(doc.inventory, 'lenha', 2)
     const reis = doc.wallet.reis
-    expect(deliverOrder(doc, 0, BEFORE_BELL)).toBe(order.pay)
+    expect(deliverOrder(doc, 0, BEFORE_BELL)).toMatchObject({ reis: order.pay })
     expect(doc.wallet.reis).toBe(reis + order.pay)
     expect(totalOf(doc.inventory, 'semente-cenoura')).toBe(ORDERS.extraSeedQty)
+  })
+
+  it("gives a small share of the player's Nível as XP, once, and may raise it", () => {
+    const doc = player(10)
+    const order = { npc: 'cida', itemId: 'pedra', qty: 1, pay: 10, done: false, extra: null }
+    doc.orders = { day: orderDay(BEFORE_BELL), list: [{ ...order }, { ...order }] }
+    addItem(doc.inventory, 'pedra', 2)
+    const xp = Math.round(levelSpan(10) * ORDERS.xpLevelShare)
+    expect(deliverOrder(doc, 0, BEFORE_BELL)).toMatchObject({ xpGain: { xp, levelsGained: 0, level: 10 } })
+    deliverOrder(doc, 0, BEFORE_BELL)
+    expect(doc.progress).toMatchObject({ level: 10, xp })
+
+    doc.progress.xp = levelSpan(10) - 1
+    expect(deliverOrder(doc, 1, BEFORE_BELL)).toMatchObject({ xpGain: { xp, levelsGained: 1, level: 11 } })
+    expect(doc.progress).toMatchObject({ level: 11, xp: xp - 1 })
   })
 })

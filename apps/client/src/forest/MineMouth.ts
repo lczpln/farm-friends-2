@@ -9,10 +9,14 @@ import type { Interactions } from '../interaction/Interactions'
 import type { Toast } from '../ui/kit/Toast'
 import { pieceNameOf } from '../world/pieceName'
 
+/** What a tap on the mouth or its door opens bubbles for. */
+const MOUTH_TARGET = `${DOOR_TARGET_PREFIX}${MINE_DOOR}`
+
 /**
  * A Lavra's mouth in the clearing past the Morro's bridge (#184): boarded until the player read Dona Cida's letter, open after.
- * Tapping it offers its door. While boarded, a step through answers with the soft no, the boards rattle and creak and a toast
- * says why, pointing to the mailbox when her letter waits there unread, so a player who skips the mail is never stuck.
+ * Tapping it offers its door. While boarded the bubble is greyed with a padlock, and a tap on it gets the soft no:
+ * the boards rattle and creak and a toast says it is shut, pointing to the mailbox when her letter waits there unread, so a
+ * player who skips the mail is never stuck.
  */
 export class MineMouth {
   private readonly image: Phaser.GameObjects.Image | undefined
@@ -35,9 +39,17 @@ export class MineMouth {
     if (this.image && this.door) interactions.addGate(this.door, this.image)
   }
 
-  /** Going in wears the mine's own icon, the one of the pin that points here (Lucas 2026-12-26); other targets nothing. */
-  bubbleLook(target: string): ActionExtras {
-    return target === `${DOOR_TARGET_PREFIX}${MINE_DOOR}` ? { [ACTION.travel]: { iconId: MINE_PIN.icon } } : {}
+  /**
+   * Going in wears the icon of the pin that points here, greyed with a padlock while the mouth is boarded. It never says when it
+   * opens (Lucas 2026-12-26). Other targets keep their own look.
+   */
+  bubbleLook(target: string, doc: PlayerDoc): ActionExtras {
+    return target === MOUTH_TARGET ? { [ACTION.travel]: { iconId: MINE_PIN.icon, locked: !isMineOpen(doc) } } : {}
+  }
+
+  /** Whether a greyed bubble that was tapped is the boarded mouth's. */
+  isMouthTarget(target: string): boolean {
+    return target === MOUTH_TARGET
   }
 
   /** Whether a refused trip through this door is the boarded mouth's. */

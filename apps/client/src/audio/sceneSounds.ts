@@ -63,6 +63,7 @@ const VILLAGE_UI_SOUNDS = [
   SOUND.repairSeal,
   SOUND.letter,
   SOUND.mission,
+  SOUND.xpIn,
 ]
 
 export function villageSoundIds(): string[] {

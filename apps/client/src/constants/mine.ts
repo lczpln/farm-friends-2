@@ -111,8 +111,8 @@ export const MINE_TEXT = {
   passageOpened: 'A passagem abriu!',
   /** Under the passage bar while several hit it. */
   hitters: (count: number): string => `${count} batendo`,
-  /** A step at the boarded mouth before Dona Cida's letter came (#184; default wording, for Lucas to check). */
-  boarded: 'A boca da mina tá tapada',
+  /** A step at the boarded mouth before Dona Cida's letter came (#184; Lucas 2026-12-26). */
+  boarded: 'A mina está tapada',
   /** A step at the boarded mouth while her letter waits unread in the mailbox: it points there. */
   boardedLetterWaiting: 'Tá tapada. Será que chegou carta na caixa?',
 } as const

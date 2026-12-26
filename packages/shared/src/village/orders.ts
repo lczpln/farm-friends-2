@@ -11,8 +11,11 @@ import { dailyCrateCandidates } from '../farming/seedCrate'
 import { itemInfo, seedsUnlockedAt } from '../items/catalogue'
 import { ITEM_KIND } from '../items/types'
 import { MATERIAL_ID } from '../items/materials'
+import type { XpGain } from '../commands/runFarmCommand'
 import type { EpochMs, ItemStack, PlayerDoc, VillageOrder } from '../player/PlayerDoc'
+import { awardXp } from '../progress/awardXp'
 import { dayIncomeAt } from '../progress/dayIncome'
+import { levelSpan } from '../progress/level'
 import { BRAZIL_UTC_OFFSET_MS, brazilDayFrom } from '../time/brazilTime'
 import { VILLAGE_NPC, type VillageNpcId } from './villageNpcs'
 
@@ -88,6 +91,11 @@ function catchableFish(doc: PlayerDoc): string[] {
 /** An order's pay for `qty` units of an item: the factor over the box's plain price, in whole réis. */
 export function orderPay(itemId: string, qty: number): number {
   return Math.floor(ORDERS.payFactor * (itemInfo(itemId)?.sellPrice ?? 0) * qty)
+}
+
+/** The Nível XP any order gives when delivered at this Nível, in whole XP: the same for every order of the board. */
+export function orderXp(level: number): number {
+  return Math.round(ORDERS.xpLevelShare * levelSpan(level))
 }
 
 /** The most the day's orders may pay together at a Nível. */
@@ -176,18 +184,29 @@ function orderUnits(doc: PlayerDoc, order: VillageOrder): ItemUnits[] {
   return units
 }
 
-/** Hands an order over: its units leave the Bolsa (fewest stars first), its pay lands in the purse, its seed in the Bolsa. */
-export function deliverOrder(doc: PlayerDoc, index: number, now: EpochMs): number | OrderRefusal {
+/** What a delivered order gave: its pay and its Nível XP. */
+export interface OrderReward {
+  reis: number
+  xpGain: XpGain
+}
+
+/**
+ * Hands an order over: its units leave the Bolsa (fewest stars first), its pay lands in the purse, its XP in the
+ * Nível, its seed in the Bolsa.
+ */
+export function deliverOrder(doc: PlayerDoc, index: number, now: EpochMs): OrderReward | OrderRefusal {
   const refusal = checkDeliverOrder(doc, index)
   if (refusal) return refusal
   const order = doc.orders.list[index]!
   for (const unit of orderUnits(doc, order)) removeItem(doc.inventory, unit.itemId, unit.qty, unit.quality)
   order.done = true
-  const pay = orderPayFor(doc, order.pay, now)
-  doc.wallet.reis += pay
+  const reis = orderPayFor(doc, order.pay, now)
+  doc.wallet.reis += reis
   addReputation(doc, REPUTATION_POINTS.villageOrder, now)
   if (order.extra) addItem(doc.inventory, order.extra, ORDERS.extraSeedQty)
-  return pay
+  const xp = orderXp(doc.progress.level)
+  const levelsGained = awardXp(doc, xp, now)
+  return { reis, xpGain: { xp, levelsGained, level: doc.progress.level } }
 }
 
 function stacksFewestStarsFirst(inventory: readonly ItemStack[], itemId: string): ItemStack[] {
