@@ -93,36 +93,25 @@ sfx("carta", { norm: -11, fx: [ROOM()] },
   tone({ wave: "fm", freq: 640, fm: { ratio: 1.7, index: 3, decay: 0.05 }, dur: 0.02, env: [0.001, 0.12, 0, 0.1], vol: 0.5 }),
   at(0.12, papel(2000, 3500, 0.1, 21)), at(0.25, sino("G6", { decay: 0.3, vol: 0.3 })), at(0.34, sino("D7", { decay: 0.4, vol: 0.3 })))
 
-// The seed's facts in a shop sheet: a strip of the paper tears from right to left, 0.55 s, in step with the picture:
-// a jerk at 0 ms, another at 120 ms, then the long pull from 260 to 480 ms, settled by 550. It opens many times: soft and dry.
-/** Paper fibres giving way: many tiny snaps scattered over `dur`, their colour going `from` to `to`, `level` shaping them. */
-const fibras = (n, dur, from, to, seed, level) => {
-  const r = rng(seed)
-  return Array.from({ length: n }, (_, i) => {
-    const p = (i + r()) / n
-    return at(p * dur, noise({ color: "pink", dur: 0.002, env: [0.0005, 0.004 + r() * 0.007, 0, 0.004],
-      filter: { type: "bp", cutoff: (from + (to - from) * p) * (0.75 + r() * 0.5), q: 1.4 }, vol: (0.35 + r() * 0.65) * level(p), seed: seed * 100 + i }))
-  })
-}
-const puxao = (dur, from, seed, vol) => [
-  noise({ color: "pink", dur: dur * 0.45, env: [0.001, dur * 0.5, 0.15, dur * 0.3], filter: { type: "bp", from, to: from * 1.25, q: 0.8 }, vol: vol * 0.55, seed }),
-  fibras(Math.round(dur * 190), dur, from * 1.1, from * 1.5, seed + 1, (p) => vol * (1.5 - p)),
+// The seed's facts in a shop sheet: thick craft paper pulled slowly by hand from right to left, one soft gesture of about
+// 0.55 s (Lucas 2026-12-26, "rasgo macio": the first one, crackling and bright, was irritating). It opens many times, so
+// nothing sharp: no drive, soft attacks, next to nothing above 3.5 kHz. Closing is a low brush and a light pat.
+const RASGO_MACIO = (cutoff) => [filter({ type: "hp", cutoff: 150, q: 0.6 }), filter({ type: "lp", cutoff, q: 0.6 }),
+  filter({ type: "lp", cutoff: cutoff * 1.15, q: 0.6 }), reverb({ size: 0.25, damp: 0.7, mix: 0.05 })]
+/** Rounded fibres giving way under the body, unevenly spaced and closing up towards the end: [when, length, pitch, level]. */
+const FIBRAS = [
+  [0.045, 0.014, 900, 0.5], [0.103, 0.012, 1050, 0.65], [0.148, 0.015, 860, 0.7], [0.201, 0.011, 1150, 0.6],
+  [0.238, 0.013, 980, 0.8], [0.281, 0.010, 1250, 0.7], [0.309, 0.012, 1080, 0.85], [0.341, 0.009, 1300, 0.7],
+  [0.364, 0.010, 1160, 0.75], [0.390, 0.008, 1400, 0.6], [0.409, 0.008, 1280, 0.5], [0.431, 0.007, 1450, 0.35],
 ]
-const RASGOS = [{ id: 1, grave: 1500, seed: 301 }, { id: 2, grave: 1350, seed: 331 }, { id: 3, grave: 1680, seed: 361 }]
-for (const { id, grave, seed } of RASGOS)
-  sfx(`papel_rasga_${id}`, { norm: -15, fx: [drive({ amount: 6 }), filter({ type: "lp", cutoff: 6500 })] },
-    puxao(0.07, grave, seed, 0.75),
-    at(0.12, puxao(0.095, grave * 1.08, seed + 5, 0.85)),
-    at(0.26,
-      noise({ color: "pink", dur: 0.19, env: [0.012, 0.08, 0.75, 0.035], filter: { type: "bp", from: grave, to: grave * 1.8, q: 0.8 }, vol: 0.5, seed: seed + 10 }),
-      fibras(44, 0.22, grave * 1.1, grave * 2, seed + 11, (p) => 0.7 + 0.4 * p)),
-    // The freed strip flutters: three light flaps, each fainter.
-    [0.485, 0.507, 0.527].map((t, i) => at(t, noise({ color: "pink", dur: 0.003, env: [0.002, 0.01, 0, 0.006], filter: { type: "bp", cutoff: grave * 0.8, q: 0.9 }, vol: 0.4 - i * 0.11, seed: seed + 20 + i }))))
-// The strip unrolls back: a soft brush of paper, then it lies flat with a light pat at 230 ms.
-sfx("papel_volta", { norm: -19 },
-  noise({ color: "pink", dur: 0.17, env: [0.05, 0.08, 0.6, 0.05], filter: { type: "bp", from: 2300, to: 1200, q: 0.8 }, vol: 0.8, seed: 391 }),
-  at(0.23, noise({ color: "pink", dur: 0.014, env: [0.002, 0.02, 0, 0.01], filter: { type: "lp", cutoff: 1100 }, vol: 0.4, seed: 392 }),
-    tone({ wave: "sine", freq: 210, to: 150, slide: 0.02, dur: 0.014, env: [0.002, 0.018, 0, 0.008], vol: 0.13 })))
+sfx("papel_rasga", { norm: -14.3, fx: RASGO_MACIO(2200) },
+  noise({ color: "pink", dur: 0.36, env: [0.09, 0.12, 0.8, 0.13], filter: { type: "bp", from: 380, to: 850, q: 0.8 }, vol: 0.85, seed: 511 }),
+  FIBRAS.map(([t, d, cutoff, vol], i) => at(t, noise({ color: "pink", dur: d * 0.5, env: [d * 0.45, d * 0.55, 0, d * 0.3],
+    filter: { type: "bp", cutoff, q: 1.1 }, vol: vol * 1.25, seed: 520 + i }))))
+sfx("papel_volta", { norm: -16, fx: RASGO_MACIO(1900) },
+  noise({ color: "pink", dur: 0.192, env: [0.084, 0.108, 0.35, 0.048], filter: { type: "bp", from: 800, to: 380, q: 0.8 }, seed: 541 }),
+  at(0.22, noise({ color: "brown", dur: 0.014, env: [0.006, 0.03, 0, 0.02], filter: { type: "lp", cutoff: 750, q: 0.6 }, vol: 0.3, seed: 542 }),
+    tone({ wave: "sine", freq: 190, to: 145, slide: 0.05, dur: 0.02, env: [0.006, 0.045, 0, 0.03], vol: 0.11 })))
 sfx("pagina_caderno", { norm: -11, fx: [reverb({ size: 0.5, mix: 0.22 })] },
   papel(1500, 3800, 0.22, 31), at(0.15, papel(3800, 2200, 0.12, 32)),
   at(0.2, [["C6", 0], ["E6", 0.08], ["G6", 0.16], ["C7", 0.26]].map(([n, t]) => at(t, sino(n, { ratio: 4, index: 1, decay: 0.5, vol: 0.22 })))))
