@@ -50,7 +50,7 @@ import {
   PASSAGE_BREAK_FEEL,
   WEAK_PICKAXE_FEEL,
 } from '../constants/mine'
-import { needTierText, ROCK_BREAK_FEEL, toolTierIcon } from '../constants/wilds'
+import { needTierText, OTHERS_LOOT_FEEL, ROCK_BREAK_FEEL, toolTierIcon } from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import type { OthersDeeds } from '../farm/OthersDeeds'
 import { RockBlows } from '../farm/RockBlows'
@@ -156,8 +156,8 @@ export class MineMining implements ChoreClearing {
   }
 
   /**
-   * Another player's pickaxe bites. The passage rock is everyone's. A rock of the day is each player's own: theirs breaks
-   * and gives them its ore, and this player's stands as it was.
+   * Another player's pickaxe bites. The passage rock is everyone's. A rock of the day is each player's own, and this
+   * player's stands as it was, so it never bursts here: the last blow knocks the ore out of it (critic).
    */
   private othersMine({ sessionId, pieceId, at, isLast }: DeedNotice, blow: Blow): void {
     const { rocks, passage, deeds } = this.parts
@@ -169,12 +169,13 @@ export class MineMining implements ChoreClearing {
     const rock = rocks.rockOf(pieceId)
     const spot = rocks.spotOf(pieceId)
     if (!rock || !spot) return
-    this.rockBlows.strike({ spot, frame: spot.frame, image: rocks.imageOf(pieceId), isBroken: isLast }, blow)
+    this.rockBlows.strike({ spot, frame: spot.frame, image: rocks.imageOf(pieceId), isBroken: false }, blow)
     if (!isLast) return
     const itemId = itemOfOre(rock.ore)
     const taken = (from: Vec2, scale: number) => deeds.picksUp(sessionId, itemId, from, scale)
-    if (rock.ore === MINE_ORE.stone) this.rockBlows.stonesGoTo(spot, blow, taken)
-    else this.look.afterBurst(() => this.feel.oreHops(itemId, spot, blow.foot, taken))
+    if (rock.ore === MINE_ORE.stone)
+      this.look.rockStones(spot, blow.foot, OTHERS_LOOT_FEEL.stones, (from) => taken(from, ROCK_BREAK_FEEL.stoneScale))
+    else this.feel.oreHops(itemId, spot, blow.foot, taken)
   }
 
   /** The next day's rocks wear the same numbers: where one stands tells them apart. */

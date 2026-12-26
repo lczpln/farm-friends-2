@@ -168,8 +168,9 @@ it was drawn by the same artist as that house.
   their own tool (`FarmerState.tools`), and as it bites the deed's sound and chips play. A new action is a line in `DEED` and in
   `DEED_LOOK` (client `constants/deeds.ts`; the types refuse one without the other). A map calls `deeds.shows(action, ...)` only for
   what the action does to its own things, and those keep their old look until the tool lands (`deeds.holds`). Softer the further away
-  (`audio/earshot`); only one's own blow shakes the camera. In the mine each player has their own rocks: a friend's bursts and gives
-  them its ore on screen while one's own stays standing.
+  (`audio/earshot`); only one's own blow shakes the camera. A friend's name keeps off their tool, and few blows are heard at once
+  (`OTHERS_AT_WORK`). In the mine each player has their own rocks: a friend's last blow knocks the ore out of it with no burst, as
+  one's own stays standing (critic).
 - Seed crate (#135, Lucas 2026-12-12): Tia Lurdinha's `caixote_sementes` by the farm gate is the farm's only seed shop, any
   hour (`FARM_COMMAND.buySeed`, only standing by it). Basic seeds (unlock <= Nível 5) unlimited; seeds of the day
   (`farming/seedCrate.ts`, `PlayerDoc.seedCrate`, v8): all unlocked above 5 while at most 3, else 3 drawn with the

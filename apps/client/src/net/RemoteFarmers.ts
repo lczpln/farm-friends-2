@@ -341,8 +341,9 @@ export class RemoteFarmers {
     private readonly room: Room,
     private readonly parts: RemoteFarmersParts,
   ) {
-    this.deeds = new OthersDeeds(scene, room, (id) => this.figureOf(id), parts)
     this.nameTags = new PlayerNames(scene)
+    this.deeds = new OthersDeeds(scene, room, (id) => this.figureOf(id), parts)
+    this.keepNamesOff(this.deeds)
   }
 
   update(now = performance.now(), abovePreview = false, interior?: { scale: number; depth: number }): void {
