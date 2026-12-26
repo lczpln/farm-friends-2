@@ -1,0 +1,63 @@
+{
+ "id": "batata-doce-assada",
+ "label": "Batata-doce assada",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@rabanete+1",
+   "B": "@rabanete",
+   "C": "@rabanete-1",
+   "D": "@rabanete-2",
+   "E": "@uva-1",
+   "F": "@uva+1",
+   "G": "@uva",
+   "H": "@uva-2",
+   "J": "@palha+3",
+   "K": "@milho+2",
+   "L": "@milho+1",
+   "M": "@milho",
+   "N": "@laranja+1",
+   "O": "@laranja",
+   "P": "@laranja-1",
+   "Q": "@madeira-escura-1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "........................ABBCD...",
+   "....................AABBCDDBCD..",
+   ".................AABCBBDOQCDDG..",
+   "...............ABCBBQKJLLNQDDG..",
+   "............AABBCQKKLLPNMPCEFG..",
+   "..........AABBCQKJLLKMNNOCDFG...",
+   "........ABABQKJKLLKLMNNPBBDEGG..",
+   ".......ABBQJKKLLLMMNNOCACDDGG...",
+   "......AACQKJLLMLLNNMPBCDFCEGG...",
+   ".....ABCQKLLMLPMNOOAACCDDGGG....",
+   "....AABCQKLMMLNNOQBCBDFFEGG.....",
+   "...ABCBCQKLMNNPOABBCCDEFGG......",
+   "...BACBCQKLNMOPBCDCCDFGGGH......",
+   "...BBABCCQNPOQABBCDDDGGHH.......",
+   "...CBBCDCBBBAACCFDDGGGHH........",
+   "...BCCBBAABCBBDDFGFGHHH.........",
+   "..ABCDCCBCCDCDEFGGHHH...........",
+   "..BCCCDBDCCEFGGGHHH.............",
+   "..CDCDEDFGFGGGHHH...............",
+   ".CDDDEGGGHHHH...................",
+   ".DEGGHHHH.......................",
+   ".EH.............................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

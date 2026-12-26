@@ -1,0 +1,59 @@
+{
+ "id": "milho-assado",
+ "label": "Milho assado",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "H": "@palha+3",
+   "A": "@milho+1",
+   "B": "@milho",
+   "C": "@milho-1",
+   "D": "@laranja-2",
+   "E": "@laranja",
+   "F": "@laranja-1",
+   "G": "@laranja-2",
+   "K": "@madeira-escura-3",
+   "L": "@palha+1",
+   "M": "@palha-1",
+   "N": "@terra-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   ".....................AACBC......",
+   "...................AHBCABBD.....",
+   "..................HABCDAACBC....",
+   ".................AHCDABCDACD....",
+   "...............AABCAKBCDDCC.....",
+   "..............HHBCBKKCAEFFDE....",
+   ".............ABCDHACDGKKEDFD....",
+   "............HAADABCDCAGFCCD.....",
+   "...........ABBCDDABDFBCDGFD.....",
+   "..........BCDHACDCKGCDFKFD......",
+   ".........HAFGBBDDFBCDECFFG......",
+   "........AAGKDBCCDBCDFDFGG.......",
+   ".......HBCDCABGFDCEGCFFG........",
+   "......ABCAHCDKKGCEGFDEG.........",
+   ".....ACDABCDGKKCDDFGFG..........",
+   ".....BBDECDABDGGKCDGG...........",
+   "....HABCDACDDFKFDGFG............",
+   "....ABBCDGCDCFGFDGG.............",
+   "....BCDEKGFDCEFDFGG.............",
+   "....DBCDFKKCDFGFGG..............",
+   ".....EDCFFGFDGFGG...............",
+   ".....MEFDDGFGGGG................",
+   "....LLMFFGGGG...................",
+   "...LLMNNFGG.....................",
+   "..LLMN..........................",
+   ".LLMN...........................",
+   ".LMN............................",
+   "..N.............................",
+   "................................"
+  ]
+ }
+}

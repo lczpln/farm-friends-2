@@ -1,4 +1,4 @@
-import { OVEN, type PlayerDoc } from '@ff2/shared'
+import { formatDuration, MINUTE_MS, OVEN, type PlayerDoc } from '@ff2/shared'
 import { SHOP_TEXT } from '../constants/shop'
 import { bakeLabel, firstRecipe, ovenRecipes, type OvenRecipe } from '../farm/ovenRecipes'
 import type { BagEntry, BagView } from './BagPanel'
@@ -41,7 +41,13 @@ export function ovenView(
     recipeOf: (entry) => {
       const { recipe, ingredient, have } = rows.get(entry)!
       return {
-        summary: [{ icon: 'energia' }, '+' + recipe.energy, '·', { icon: DURATION_ICON }, OVEN.hours + ' h'],
+        summary: [
+          { icon: 'energia' },
+          '+' + recipe.energy,
+          '·',
+          { icon: DURATION_ICON },
+          formatDuration(recipe.minutes * MINUTE_MS),
+        ],
         ingredients: [{ itemId: recipe.input, name: ingredient, have, need: recipe.units }],
       }
     },
