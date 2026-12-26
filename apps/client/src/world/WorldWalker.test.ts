@@ -5,6 +5,7 @@ import type { Player } from '../entities/Player'
 import { WorldWalker } from './WorldWalker'
 
 vi.mock('../view/keepScreensFixed', () => ({ keepScreensFixed: () => undefined }))
+vi.mock('../input/tapsOnly', () => ({ tapsOnly: () => undefined }))
 vi.mock('../view/PixelCamera', () => ({
   PixelCamera: class {
     following = true
