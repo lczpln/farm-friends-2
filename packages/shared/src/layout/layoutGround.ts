@@ -28,11 +28,14 @@ export function blockLaidOutGround(
   farm: FarmGroundSource,
   map: GameMap,
   garden: GardenSize = farm.doc.garden ?? GARDEN_START,
+  secondSize: GardenSize = farm.doc.layout.secondGarden?.size ?? GARDEN_START,
 ): void {
   const { doc, ground, wilds, fieldOrigin, now } = farm
   const fence = fieldOrigin
     ? gardenFencePieces(gardenOrigin(doc.layout, fieldOrigin), garden).map((piece) => piece.footprint)
     : []
+  const second = doc.layout.secondGarden
+  if (second) fence.push(...gardenFencePieces(second, secondSize).map((p) => p.footprint))
   blockFarmGround(
     grid,
     map,
@@ -49,5 +52,6 @@ export function blockLaidOutGround(
     fence,
     isBridgeOpen(doc.repairs),
     doc.repairs.bica,
+    second?.bica,
   )
 }

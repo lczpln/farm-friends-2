@@ -57,6 +57,7 @@ export interface GardenSource {
 }
 
 export interface GardenGateParts {
+  garden?: 'first' | 'second'
   scene: Phaser.Scene
   origin: FieldOrigin
   shadows: GroundShadows
@@ -130,15 +131,22 @@ export class GardenGate {
   constructor(private readonly parts: GardenGateParts) {
     const { scene, origin, shadows, source } = parts
     this.faceLevel = parts.owner?.store.doc.progress.level ?? 0
-    this.fence = new GardenFence(scene, origin, shadows, source.size(), {
-      landed: (u, v, index) => this.boardLanded(u, v, index),
-      grew: () => parts.audio.play(SOUND.confirm, GARDEN_GATE.growTickSemitones),
-      moved: () => {
-        const sign = this.fence.signPiece
-        parts.tappable.moved(sign.id, sign.position)
-        parts.reblock()
+    this.fence = new GardenFence(
+      scene,
+      origin,
+      shadows,
+      source.size(),
+      {
+        landed: (u, v, index) => this.boardLanded(u, v, index),
+        grew: () => parts.audio.play(SOUND.confirm, GARDEN_GATE.growTickSemitones),
+        moved: () => {
+          const sign = this.fence.signPiece
+          parts.tappable.moved(sign.id, sign.position)
+          parts.reblock()
+        },
       },
-    })
+      parts.garden,
+    )
     parts.tappable.add(this.fence.signPiece, this.fence.sign)
     // Once the fence closed, a tap anywhere ends the show (like the level-up show).
     this.catcher = scene.add
@@ -271,8 +279,10 @@ export class GardenGate {
     if (!owner || !next || this.showing) return
     const { ground, fieldOrigin, wilds, store } = owner.session
     if (
-      checkBuyGardenStep(farmContext({ doc: store.doc, ground, fieldOrigin, wilds }, store.now())) ===
-      FARM_REFUSAL.fenceBlocked
+      checkBuyGardenStep(
+        farmContext({ doc: store.doc, ground, fieldOrigin, wilds }, store.now()),
+        this.parts.garden,
+      ) === FARM_REFUSAL.fenceBlocked
     ) {
       this.parts.audio.play(SOUND.denied)
       owner.toast.show(GARDEN_GATE_TEXT.blocked)
@@ -297,6 +307,13 @@ export class GardenGate {
     }
     owner.hud.blinkCoinShort(GARDEN_GATE.pillBlinks)
     owner.toast.show(GARDEN_GATE_TEXT.missing(formatReis(next.price - owner.store.doc.wallet.reis)), COIN_ICON)
+  }
+
+  /** An out-of-bounds tap belongs to the nearest patch that can still grow. */
+  distanceTo(cell: FieldOrigin): number {
+    if (!nextGardenStep(this.fence.garden)) return Infinity
+    const { u0, v0, u1, v1 } = gardenBounds(this.parts.origin, this.fence.garden)
+    return Math.hypot(Math.max(0, u0 - cell.u, cell.u - u1 + 1), Math.max(0, v0 - cell.v, cell.v - v1 + 1))
   }
 
   /** Tilling outside the fence was refused: the sign nods with a glint, saying where the fence grows. */
@@ -378,7 +395,11 @@ export class GardenGate {
     this.startShow(to)
     // The réis fall as the first coin leaves them.
     owner.hud.holdBalance()
-    const outcome = owner.session.run({ type: FARM_COMMAND.growGarden })
+    const outcome = owner.session.run({
+      type: FARM_COMMAND.growGarden,
+      garden: this.parts.garden ?? 'first',
+      plots: step.plots,
+    })
     if (outcome.refusal) {
       owner.hud.releaseBalance()
       this.showing = null

@@ -69,6 +69,7 @@ export interface ClearingParts {
   fence: () => readonly GroundPolygon[]
   /** Whether the bridge is mended (#272), so its deck blocks nothing. */
   bridgeOpen: () => boolean
+  secondLevel: () => number
   bicaLevel: () => number
   scene: Phaser.Scene
   session: FarmSession
@@ -141,6 +142,7 @@ export class FarmClearing implements ChoreClearing {
       fence: parts.fence,
       bridgeOpen: parts.bridgeOpen,
       bicaLevel: parts.bicaLevel,
+      secondLevel: parts.secondLevel,
     })
     this.work = new WildWork(
       player,
