@@ -57,6 +57,8 @@ const PERK = {
 const SPREAD_ROWS_Y = [288, 314, 353] as const
 /** The line through an old price, corner to corner so it never reads as a minus, under the ink so every digit stays whole. */
 const STRIKE = { colour: 0xd63a22, thick: 2, rise: 16, step: 2 } as const
+/** The list price inside a sum: the room before it, and how far its line reaches past it, so one digit reads as crossed. */
+const UNIT = { gap: 6, over: 5 } as const
 /** A shop's price rows beside a seed: right of the moved hero and clear of the "i" (#648). */
 const QUOTE_ROWS = { x: 72, max: 160 } as const
 /** The small key at the header's right (#409): clear of the sheet's X, its pip ending with the grid's last column. */
@@ -106,6 +108,13 @@ export interface ShopReceipt {
   price?: number
   deal?: Deal
   plank?: PlankState
+}
+
+/** What a token that is no icon says. */
+function wordOf(token: Exclude<BagLine[number], { icon: string }>): string {
+  if (typeof token === 'string') return token
+  if ('struck' in token) return token.struck
+  return 'unit' in token ? token.unit : token.text
 }
 
 /** Where the struck old price stands among the rows; -1 without one. */
@@ -523,10 +532,11 @@ export class ShopControls {
     let coin: BagPoint | undefined
     const row = this.scene.add.container(x, y)
     const iconCount = tokens.filter((t) => typeof t !== 'string' && 'icon' in t).length
-    const room = max - iconCount * iconSize - (tokens.length - 1) * gap
+    const units = tokens.filter((t) => typeof t !== 'string' && 'unit' in t).length
+    const room = max - iconCount * iconSize - (tokens.length - 1) * gap - units * UNIT.gap
     const words = tokens.map((token) => {
       if (typeof token !== 'string' && 'icon' in token) return undefined
-      const value = typeof token === 'string' ? token : 'struck' in token ? token.struck : token.text
+      const value = wordOf(token)
       const small =
         (compact && tokens.length === 1) ||
         (typeof token !== 'string' && ('struck' in token || ('small' in token && token.small)))
@@ -545,6 +555,9 @@ export class ShopControls {
       const word = words[i]
       if (word) {
         word.setScale(word.scaleX * scale, 1)
+        const unit = typeof token !== 'string' && 'unit' in token ? token : undefined
+        if (unit) cursor += UNIT.gap
+        if (unit?.crossed) row.add(this.strike(cursor - UNIT.over, word.displayWidth + UNIT.over * 2))
         word.x += cursor + Math.round(word.displayWidth / 2)
         if (typeof token !== 'string' && 'struck' in token) row.add(this.strike(cursor, word.displayWidth))
         row.add(word)

@@ -58,7 +58,11 @@ export interface BagEntry {
 }
 
 export type BagLine = readonly (
-  string | { icon: string } | { text: string; warn?: boolean; small?: boolean } | { struck: string }
+  | string
+  | { icon: string }
+  | { text: string; warn?: boolean; small?: boolean }
+  | { struck: string }
+  | { unit: string; crossed: boolean }
 )[]
 interface Ingredient {
   itemId: string

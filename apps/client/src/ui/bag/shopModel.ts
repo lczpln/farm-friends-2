@@ -62,8 +62,10 @@ export function shopDetails(view: BagView, entry: BagEntry, qty: number, deal: D
     case 'price':
       if (deal.perk?.base !== undefined) rows.push([{ struck: formatReis(deal.perk.base) }])
       // The reputation tag hangs where this row's coin would be; a player with a discount never has it, so that no row
-      // changes as the tag shows up under the finger pressing plus.
-      rows.push([deal.qty + ' × ' + formatReis(deal.unit), ...(isTagged(deal) ? [] : [coin])])
+      // moves as the tag shows up under the finger pressing plus: the list price only gets its line (Lucas).
+      if (deal.total !== undefined)
+        rows.push([deal.qty + ' ×', { unit: formatReis(deal.unit), crossed: deal.perk !== undefined }])
+      else rows.push([deal.qty + ' × ' + formatReis(deal.unit), ...(isTagged(deal) ? [] : [coin])])
       rows.push(['Total ' + formatReis(dealTotal(deal)), coin])
       break
     case 'locked':
