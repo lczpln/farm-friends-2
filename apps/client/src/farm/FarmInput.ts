@@ -70,7 +70,7 @@ export class FarmInput {
         fishingTaps.delete(pointer)
         if (fishing?.ownsTap) {
           fishingTaps.add(pointer)
-          if (!parts.blocked() && !fishing.lesson?.takesTap(pointer, over)) fishing.tap()
+          if (!parts.blocked()) fishing.pointerDown(pointer, over, parts.touch().startsOnUi(over))
         } else parts.touch().onPointerDown(pointer, over)
       },
     )

@@ -43,7 +43,13 @@ function setup() {
     spawn: { mapId: MAP_ID.farm, x: 1, y: 1 },
     now: 0,
   })
-  const lesson = { introduce: vi.fn((done: () => void) => done()), advance: vi.fn(), show: vi.fn(), close: vi.fn() }
+  const lesson = {
+    takesTap: vi.fn(() => false),
+    introduce: vi.fn((done: () => void) => done()),
+    advance: vi.fn(),
+    show: vi.fn(),
+    close: vi.fn(),
+  }
   const session = { run, store: { now, doc }, on: events.on.bind(events) } as unknown as FarmSession
   const spent = vi.fn()
   const ready = vi.fn()
@@ -51,6 +57,7 @@ function setup() {
     lesson,
     spent,
     hooked: vi.fn(),
+    closePanels: vi.fn(),
     rodReady: ready,
     toScreen: () => ({ x: 10, y: 20 }),
     noEnergy: vi.fn(),
@@ -65,7 +72,18 @@ function setup() {
     { show: vi.fn() } as unknown as Toast,
     hooks,
   )
-  return { doc, now, lesson, run, events, spent, ready, spot, start: () => spot.cast(vec2(1, 1), vec2(2, 1)) }
+  return {
+    closePanels: hooks.closePanels,
+    doc,
+    now,
+    lesson,
+    run,
+    events,
+    spent,
+    ready,
+    spot,
+    start: () => spot.cast(vec2(1, 1), vec2(2, 1)),
+  }
 }
 
 describe('confirmed fishing feedback', () => {
@@ -233,4 +251,18 @@ describe('confirmed fishing feedback', () => {
     events.emit('answered', { type: FARM_COMMAND.cast }, accepted)
     expect(spent).toHaveBeenCalledTimes(2)
   })
+})
+
+it('closes panels opened on the walk to the shore and never reels from a HUD or tutorial press', () => {
+  const { start, spot, lesson, closePanels } = setup()
+  expect(start()).toBe(true)
+  expect(closePanels).toHaveBeenCalledTimes(1)
+  const tap = vi.spyOn(spot, 'tap').mockImplementation(() => {})
+  const pointer = {} as Phaser.Input.Pointer
+  spot.pointerDown(pointer, [], true)
+  lesson.takesTap.mockReturnValueOnce(true)
+  spot.pointerDown(pointer, [], false)
+  expect(tap).not.toHaveBeenCalled()
+  spot.pointerDown(pointer, [], false)
+  expect(tap).toHaveBeenCalledTimes(1)
 })

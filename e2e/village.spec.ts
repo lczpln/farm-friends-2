@@ -204,7 +204,13 @@ test('online: the mine letter opens the mouth; two rocks told in a row are broke
     [away, beside].map(({ u, v }) => [u, v] as const),
     'mine',
   )
+  // Opening the bag during an order must not stop swings or the next queued rock.
+  const bag = await page.evaluate(() => window.__ff2world!.bagButtonOnPage()!)
+  await page.mouse.click(bag.x, bag.y)
+  await page.waitForFunction(() => window.__ff2world!.bagStackCount(0) !== null)
   await choresDone(page)
+  expect(await page.evaluate(() => window.__ff2world!.bagStackCount(0))).not.toBeNull()
+  await page.mouse.click(bag.x, bag.y)
   const standing = (await page.evaluate(() => window.__ff2world!.mineRocks())).map(({ id }) => id)
   expect(standing).not.toContain(away.id)
   expect(standing).not.toContain(beside.id)

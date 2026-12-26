@@ -418,6 +418,7 @@ export class VillageScene extends Phaser.Scene {
         ),
       ],
       (id) => this.audio.play(id),
+      this.store,
     )
     this.toast = new Toast(this)
     this.voice = new SceneVoice(this, {

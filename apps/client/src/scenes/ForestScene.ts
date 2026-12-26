@@ -305,7 +305,7 @@ export class ForestScene extends Phaser.Scene {
       gift: (name) => this.gifts.start(name),
     })
     this.hud.updateTheftNews(this.store.now())
-    this.bag = new BagPanel(this, [this.bagView()], (id) => this.audio.play(id))
+    this.bag = new BagPanel(this, [this.bagView()], (id) => this.audio.play(id), this.store)
     this.toast = new Toast(this)
     this.voice = new SceneVoice(this, {
       room,
@@ -594,7 +594,8 @@ export class ForestScene extends Phaser.Scene {
   }
 
   private showBubbles(target: Interactable): void {
-    this.bubbles.show(this.queue?.taps.offered(target) ?? this.work.actions(target))
+    const offered = this.queue?.taps.offered(target) ?? this.work.actions(target)
+    this.bubbles.show(offered, {}, this.mineMouth.bubbleLook(offered.target))
     this.audio.play(SOUND.bubbles)
   }
 
