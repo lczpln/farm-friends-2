@@ -95,12 +95,18 @@ describe('the carpentry rows (#273)', () => {
     const entry = second.entries()[0]!
     expect(first.actionOf?.(entry)?.disabled).toBe(true)
     expect(second.actionOf?.(entry)?.label).toBe('Consertar')
-    expect(second.nameOf?.(entry)).toContain('2 de 3')
+    expect(second.nameOf?.(entry)).toContain('2 de 4')
     doc.layout.secondGarden.bica = 1
     expect(second.actionOf?.(entry)?.label).toBe('Aumentar')
-    expect(second.nameOf?.(entry)).toContain('3 de 3')
+    expect(second.nameOf?.(entry)).toContain('4 de 4')
     doc.layout.secondGarden.bica = 2
     expect(second.actionOf?.(entry)?.disabled).toBe(true)
+    doc.layout.secondGarden.size = { cols: 6, rows: 6 }
+    expect(second.actionOf?.(entry)?.locked).toBe(true)
+    doc.progress.level = 45
+    expect(second.actionOf?.(entry)?.label).toBe('Aumentar')
+    expect(second.nameOf?.(entry)).toContain('6 de 6')
+    expect(first.actionOf?.(entry)?.disabled).toBe(true)
   })
   it('lists workshop repairs once, by their next level', () => {
     const rows = carpentryRows(farm(1))

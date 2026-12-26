@@ -1,6 +1,7 @@
 import {
   atDensity,
   gardenFencePieces,
+  nextGardenStep,
   fencePieceId,
   tileToWorld,
   vec2,
@@ -33,7 +34,7 @@ interface ShownPiece {
   shadowId: number
 }
 
-export function moveSignIcon(scene: Phaser.Scene, sign: Phaser.GameObjects.Image) {
+function moveSignIcon(scene: Phaser.Scene, sign: Phaser.GameObjects.Image) {
   // Centre the existing move glyph on the timber face, covering the expansion mark.
   return addIcon(scene, sign.x, sign.y - atDensity(12), ACTION_ICONS.move)
     .setDisplaySize(atDensity(9), atDensity(9))
@@ -186,10 +187,8 @@ export class GardenFence {
       this.shown.delete(key)
     }
     for (const piece of next) this.place(piece)
-    if (this.id === 'second') {
-      this.moveIcon?.destroy()
-      this.moveIcon = moveSignIcon(this.scene, this.sign)
-    }
+    this.moveIcon?.destroy()
+    this.moveIcon = nextGardenStep(size) ? undefined : moveSignIcon(this.scene, this.sign)
   }
 
   /** Puts a piece's image on its foot (made the first time), standing still, its shadow under it. */

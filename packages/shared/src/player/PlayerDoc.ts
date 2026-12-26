@@ -211,7 +211,7 @@ export type GardenId = 'first' | 'second'
  */
 export interface FarmLayout {
   /** The original garden stays in its legacy slots. Absence means the second was never ordered. */
-  secondGarden?: { u: number; v: number; bica: number; bicaWateredAt?: EpochMs; building?: boolean }
+  secondGarden?: { u: number; v: number; size?: GardenSize; bica: number; bicaWateredAt?: EpochMs; building?: boolean }
   /** Biome edge object ids omitted to preserve the previous layout (#588). */
   hiddenScenery?: number[]
   /** The foot (tiles) of each map piece the owner moved, by its Tiled object id. */

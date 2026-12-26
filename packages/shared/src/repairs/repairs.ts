@@ -6,8 +6,7 @@ import { hasJobRunning } from '../builds/builds'
 import { countOf, removeItem } from '../inventory/inventory'
 import { BAR_ITEM_ID } from '../items/bars'
 import { MATERIAL_ID } from '../items/materials'
-import { SECOND_GARDEN_SIZE } from '../constants/construction'
-import { GARDEN_START } from '../farming/garden'
+import { gardenSizeFor } from '../farming/garden'
 import type { GardenId, EpochMs, PlayerDoc } from '../player/PlayerDoc'
 
 /** Why Tio Cedinho does not take a repair order (#271); the client turns each into his line (#273). */
@@ -45,7 +44,7 @@ export function nextRepairLevel(doc: PlayerDoc, repair: RepairId, garden: Garden
   if (repair === 'bica') {
     const second = doc.layout.secondGarden
     if (garden === 'second' && (!second || second.building)) return
-    const size = garden === 'second' ? SECOND_GARDEN_SIZE : (doc.garden ?? GARDEN_START)
+    const size = gardenSizeFor(doc, garden)
     if (level * 2 >= size.rows) return
   }
   return REPAIRS[repair][level]

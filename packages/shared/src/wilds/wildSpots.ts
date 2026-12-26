@@ -1,6 +1,5 @@
 import { BIOME_PACE } from '../constants/biomePace'
 import { FORAGE_FRAMES } from '../items/materials'
-import { SECOND_GARDEN_SIZE } from '../constants/construction'
 import { fieldZoneOrigin, GARDEN_START } from '../farming/garden'
 import { fenceLines } from '../farming/gardenFence'
 import { gardenOrigin } from '../layout/gardenLayout'
@@ -102,7 +101,7 @@ function forageCovered(map: GameMap, doc: PlayerDoc, u: number, v: number): bool
   for (const id in layout.moved) if (overlaps(pieceOf(map, layout, { map: Number(id) }))) return true
   for (const p of layout.placed) if (p.map === MAP_ID.farm && overlaps(placedMapPiece(map, p))) return true
   if (layout.secondGarden) {
-    const bounds = fenceLines(layout.secondGarden, SECOND_GARDEN_SIZE)
+    const bounds = fenceLines(layout.secondGarden, layout.secondGarden.size ?? GARDEN_START)
     if (u >= bounds.u0 && u <= bounds.u1 && v >= bounds.v0 && v <= bounds.v1) return true
   }
   const field = Object.keys(layout.moved).length ? fieldZoneOrigin(map) : undefined

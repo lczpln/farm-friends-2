@@ -1,5 +1,5 @@
 import {
-  SECOND_GARDEN_SIZE,
+  GARDEN_START,
   GARDEN_MARGIN_CELLS,
   isBarnBuildId,
   tileToWorld,
@@ -17,8 +17,8 @@ import {
 export function scaffoldFoot(at: Vec2, what: PlacedBuildId) {
   if (what === BUILD_ID.secondGarden)
     return tileToWorld(
-      at.x + (SECOND_GARDEN_SIZE.cols + GARDEN_MARGIN_CELLS) / 2,
-      at.y + (SECOND_GARDEN_SIZE.rows + GARDEN_MARGIN_CELLS) / 2,
+      at.x + (GARDEN_START.cols + GARDEN_MARGIN_CELLS) / 2,
+      at.y + (GARDEN_START.rows + GARDEN_MARGIN_CELLS) / 2,
       vec2(),
     )
   const shift = what === BUILD_ID.barn12 ? 1 : what === BUILD_ID.barn8 ? 0.5 : 0
@@ -42,7 +42,7 @@ export const SCAFFOLD: Record<PlacedBuildId, string> = {
   [BUILD_ID.barn8]: 'andaime_5x4',
   [BUILD_ID.barn12]: 'andaime_6x5',
   [BUILD_ID.workbench]: 'andaime_2x1',
-  [BUILD_ID.secondGarden]: 'andaime_3x3',
+  [BUILD_ID.secondGarden]: 'andaime_4x4',
   [BUILD_ID.silo]: 'andaime_2x2',
 }
 

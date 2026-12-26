@@ -1,8 +1,7 @@
 import { footAnchor, placedShape } from './footAnchor'
 import { ZONE_KIND } from '../constants/reach'
 import { BUILD_ID } from '../constants/builds'
-import { fieldZoneOrigin } from '../farming/garden'
-import { SECOND_GARDEN_SIZE } from '../constants/construction'
+import { GARDEN_START, fieldZoneOrigin } from '../farming/garden'
 import { gardenPiece, gardenBica, gardenOrigin, moveFieldZone } from './gardenLayout'
 import type { Vec2 } from '../iso/vector'
 import type { GameMap, MapPiece } from '../maps/GameMap'
@@ -117,7 +116,11 @@ export function withLayout(map: GameMap, layout: FarmLayout, collision = map.col
   if (field && second && !second.building)
     laid.zones = [
       ...laid.zones,
-      { kind: ZONE_KIND.plot, name: BUILD_ID.secondGarden, area: gardenPiece(second, SECOND_GARDEN_SIZE).footprint },
+      {
+        kind: ZONE_KIND.plot,
+        name: BUILD_ID.secondGarden,
+        area: gardenPiece(second, second.size ?? GARDEN_START).footprint,
+      },
     ]
   return laid
 }

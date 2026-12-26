@@ -1,3 +1,4 @@
+import { GARDEN_STEPS } from '@ff2/shared'
 import { test, expect } from '@playwright/test'
 import { signUp } from './online'
 import { openGame, cameraSettled, stillOnPage, tileOnPage, bubbleOf, PHONE_TAG, walkTo } from './game'
@@ -29,8 +30,7 @@ for (const stage of ['built', 'plan', 'move'] as const)
       await cameraSettled(page)
       await walkTo(page, 25, 18)
       await cameraSettled(page)
-      const sign = await tileOnPage(page, 26.5, 21.5)
-      await tap({ x: sign.x, y: sign.y - 24 })
+      await tap(await stillOnPage(page, () => page.evaluate(() => window.__ff2!.gardenSignOnPage('second')!)))
       await tap(await stillOnPage(page, () => bubbleOf(page, 'move')))
       await expect.poll(preview).toMatchObject({ position: { x: 26, y: 17 } })
       await cameraSettled(page)
@@ -73,3 +73,52 @@ for (const stage of ['built', 'plan', 'move'] as const)
     }
     expect(errors).toEqual([])
   })
+
+test(
+  'the second sign sells all four fence steps without touching the first garden',
+  { tag: PHONE_TAG },
+  async ({ page, isMobile }) => {
+    const name = 'Flor' + Math.random().toString(36).slice(2, 8)
+    await signUp(page, name, 'Sitio ' + name, 'campo')
+    const response = await page.request.post('/api/e2e/garden', { data: { stage: 'expand' } })
+    expect(response.status(), await response.text()).toBe(204)
+    const errors = await openGame(page, 'perf&hora=12')
+    const tap = ({ x, y }: { x: number; y: number }) => (isMobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y))
+    const player = () => page.evaluate(() => window.__ff2!.player())
+    const sign = () => stillOnPage(page, () => page.evaluate(() => window.__ff2!.gardenSignOnPage('second')!))
+    let reis = (await player()).reis
+    for (const { cols, rows, price } of GARDEN_STEPS) {
+      await cameraSettled(page)
+      await tap(await sign())
+      await tap(await stillOnPage(page, () => bubbleOf(page, 'grow-garden')))
+      reis -= price
+      await expect.poll(player, { timeout: 12000 }).toMatchObject({ reis, secondGarden: { size: { cols, rows } } })
+      await page.waitForFunction(() => !window.__ff2!.gardenBusy() && !window.__ff2!.pendingCommands())
+      expect(await player()).toMatchObject({
+        reis,
+        garden: { cols: 4, rows: 4 },
+        bica: 2,
+        secondGarden: { size: { cols, rows }, bica: 2 },
+      })
+    }
+    await cameraSettled(page)
+    // A crown covers this last sign. The trunk remains selectable at its own foot.
+    const trunk = await tileOnPage(page, 30, 29)
+    await tap({ x: trunk.x, y: trunk.y - 8 })
+    expect(await page.evaluate(() => window.__ff2!.bubbleOptions().map((o) => o.action))).toContain('chop')
+    await tap(await sign())
+    await page.waitForFunction(() => !window.__ff2!.bubbleOptions().length)
+    await tap(await sign())
+    const actions = await page.evaluate(() => window.__ff2!.bubbleOptions().map((o) => o.action))
+    expect(actions).toContain('move')
+    expect(actions).not.toContain('grow-garden')
+    await page.reload()
+    await page.waitForFunction(() => window.__ff2?.ready)
+    expect(await player()).toMatchObject({
+      reis,
+      garden: { cols: 4, rows: 4 },
+      secondGarden: { size: { cols: 6, rows: 6 } },
+    })
+    expect(errors).toEqual([])
+  },
+)

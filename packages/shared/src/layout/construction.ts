@@ -1,6 +1,7 @@
+import { GARDEN_START } from '../farming/garden'
 import { BUILD_ID } from '../constants/builds'
 import { gardenPiece, originForMove } from './gardenLayout'
-import { SECOND_GARDEN_SIZE, PREVIOUS_BUILD, BUILD_FRAME, type PlacedBuildId } from '../constants/construction'
+import { PREVIOUS_BUILD, BUILD_FRAME, type PlacedBuildId } from '../constants/construction'
 import { orderPlacedBuild } from '../coop/construction'
 import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plots'
 import type { Vec2 } from '../iso/vector'
@@ -13,11 +14,11 @@ import { checkGardenPlacement, checkPlacement, PLACEMENT_REFUSAL, type Placement
 export function buildCandidate(farm: PlacementFarm, what: PlacedBuildId, wanted: Vec2) {
   const layout = farm.doc.layout
   if (what === BUILD_ID.secondGarden) {
-    const { id, position } = gardenPiece(originForMove(wanted), SECOND_GARDEN_SIZE, 'second')
+    const { id, position } = gardenPiece(originForMove(wanted), GARDEN_START, 'second')
     const piece: PlacedPiece = { id, position, frame: BUILD_FRAME[what], map: MAP_ID.farm }
     const refusal = layout.secondGarden
       ? PLACEMENT_REFUSAL.occupied
-      : checkGardenPlacement(farm, position, SECOND_GARDEN_SIZE, 'second')
+      : checkGardenPlacement(farm, position, GARDEN_START, 'second')
     return { piece, refusal, upgrade: false }
   }
   const previous = PREVIOUS_BUILD[what]
@@ -52,7 +53,7 @@ export function confirmBuild(ctx: FarmContext, what: PlacedBuildId, wanted: Vec2
   const denied = orderPlacedBuild(doc, what, piece.position, ctx.now)
   if (denied) return denied
   if (what === BUILD_ID.secondGarden)
-    doc.layout.secondGarden = { ...originForMove(piece.position), bica: 0, building: true }
+    doc.layout.secondGarden = { ...originForMove(piece.position), size: { ...GARDEN_START }, bica: 0, building: true }
   else if (upgrade) doc.layout.placed.find((p) => p.id === piece.id)!.frame = piece.frame
   else {
     doc.layout.placed.push(piece)

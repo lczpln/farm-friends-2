@@ -5,8 +5,9 @@ import {
   FARM_COMMAND,
   FARM_REFUSAL,
   GARDEN_START,
+  GARDEN_STEPS,
+  gardenSizeFor,
   SECOND_BICA_ID,
-  SECOND_GARDEN_SIZE,
   HOUR_MS,
   DAY_MS,
   PLACE_REFUSAL,
@@ -42,7 +43,7 @@ beforeAll(async () => {
   worlds = await loadFarmWorlds()
 })
 const build = BUILD_ID.secondGarden
-const at = { x: 26, y: 17 }
+const at = { x: 26, y: 22 }
 const ref = { garden: 'second' } as const
 const repair = { type: FARM_COMMAND.bica, garden: 'second', level: 1 } as const
 
@@ -75,17 +76,77 @@ describe.each(FARM_MAP_FILES)('second garden #270 on %s', (file) => {
     const end = doc.builds[0]!.readyAt
     expect(workingTimeBetween(NOON, end)).toBe(12 * HOUR_MS)
     expect(confirmBuild(farm, build, at)).toBe(FARM_REFUSAL.locked)
-    expect(movePiece(farm, ref, { x: 25, y: 17 })).toBe(FARM_REFUSAL.workBusy)
-    expect(tillPlot(farm, 26, 17)).toBe(FARM_REFUSAL.outsideGarden)
+    expect(movePiece(farm, ref, { x: 25, y: 22 })).toBe(FARM_REFUSAL.workBusy)
+    expect(tillPlot(farm, 26, 22)).toBe(FARM_REFUSAL.outsideGarden)
     expect(runFarmCommand(farm, repair).refusal).toBeTruthy()
-    expect(growthGroundFor(doc, farm.wilds)?.isClosed(26, 17)).toBe(true)
+    expect(growthGroundFor(doc, farm.wilds)?.isClosed(26, 22)).toBe(true)
     expect(theftCapacity(doc)).toBe(16)
     settleBuilds(doc, end)
-    expect(theftCapacity(doc)).toBe(25)
-    expect(doc.layout.secondGarden).toEqual({ u: 25, v: 16, bica: 0 })
+    expect(theftCapacity(doc)).toBe(32)
+    expect(doc.layout.secondGarden).toEqual({ u: 25, v: 21, size: GARDEN_START, bica: 0 })
     expect(checkPlacedBuild(doc, build)).toBe(FARM_REFUSAL.locked)
     expect(doc.repairs.bica).toBe(2)
     expect(nextRepairLevel(doc, 'bica', 'first')).toBeUndefined()
+  })
+  it('pays the standard ladder on the second sign once per target and moves all 36 cells', () => {
+    const farm = ready()
+    const { doc, wilds } = farm
+    const grow = { type: FARM_COMMAND.growGarden, garden: 'second', plots: 20 } as const
+    expect(parsePlayerCommand(grow)).toEqual(grow)
+    for (const invalid of [
+      { ...grow, garden: 'third' },
+      { ...grow, plots: 16 },
+      { ...grow, plots: undefined },
+    ])
+      expect(parsePlayerCommand(invalid)).toBeNull()
+    expect(runFarmCommand(farm, grow).refusal).toBe(FARM_REFUSAL.gardenLocked)
+    expect(confirmBuild(farm, build, at)).toBeNull()
+    expect(runFarmCommand(farm, grow).refusal).toBe(FARM_REFUSAL.gardenLocked)
+    farm.now = doc.builds[0]!.readyAt
+    settleBuilds(doc, farm.now)
+    const second = doc.layout.secondGarden!
+    expect(gardenSizeFor(doc, 'second')).toEqual(GARDEN_START)
+    second.bica = 2
+    doc.progress.level = 45
+    let cash = doc.wallet.reis
+    expect(runFarmCommand(farm, { ...grow, plots: 25 }).refusal).toBe(FARM_REFUSAL.gardenLocked)
+    doc.layout.placed.push({ id: doc.layout.nextPlacedId++, map: 'farm', frame: 'bau', position: { x: 31.5, y: 22.5 } })
+    expect(runFarmCommand(farm, grow).refusal).toBe(FARM_REFUSAL.fenceBlocked)
+    doc.layout.placed = []
+    expect(doc.wallet.reis).toBe(cash)
+    for (const step of GARDEN_STEPS) {
+      const command = { ...grow, plots: step.plots }
+      expect(runFarmCommand(farm, command).gardenStep).toEqual(step)
+      cash -= step.price
+      expect(runFarmCommand(farm, command).refusal).toBeTruthy()
+      expect(doc.wallet.reis).toBe(cash)
+      expect(doc.garden).toEqual(GARDEN_START)
+      expect(theftCapacity(doc)).toBe(16 + step.plots)
+      expect(second.size).toEqual({ cols: step.cols, rows: step.rows })
+      expect(!!nextRepairLevel(doc, 'bica', 'second')).toBe(step.rows > 4)
+      expect(second.bica).toBe(2)
+    }
+    expect(cash).toBe(953800)
+    expect(tillPlot(farm, 31, 27)).toBeNull()
+    expect(movePiece(farm, ref, { x: 25, y: 22 })).toBeNull()
+    expect(doc.tiles['30,27']?.tilled).toBe(true)
+    expect(doc.tiles['31,27']).toBeUndefined()
+    const layout = parseFarmLayout(JSON.stringify(doc.layout))
+    expect(layout.secondGarden?.size).toEqual({ cols: 6, rows: 6 })
+    const map = withLayout(wilds.map!, layout)
+    expect(checkPlace(map, { x: 30, y: 27 }, { type: FARM_COMMAND.till, u: 30, v: 27 })).toBeNull()
+    expect(growthGroundFor(doc, wilds)?.isClosed(30, 27)).toBe(true)
+    const dawn = bicaMorning(farm.now) + DAY_MS
+    waterBica(farm, dawn)
+    expect(doc.tiles['30,27']!.wetUntil).toBe(0)
+    farm.now = dawn
+    expect(runFarmCommand(farm, { ...repair, level: 3 }).refusal).toBeNull()
+    expect(doc.wallet.reis).toBe(cash - 465000)
+    farm.now += DAY_MS
+    runFarmCommand(farm, { type: FARM_COMMAND.tick })
+    expect(second.bica).toBe(3)
+    expect(doc.repairs.bica).toBe(2)
+    expect(doc.tiles['30,27']!.wetUntil).toBeGreaterThan(farm.now)
   })
   it('carries crops, validates targeted work, preserves both watering clocks after reload', () => {
     const farm = ready()
@@ -93,28 +154,28 @@ describe.each(FARM_MAP_FILES)('second garden #270 on %s', (file) => {
     expect(confirmBuild(farm, build, at)).toBeNull()
     farm.now = doc.builds[0]!.readyAt
     settleBuilds(doc, farm.now)
-    expect(tillPlot(farm, 26, 17)).toBeNull()
-    expect(tillPlot(farm, 26, 19)).toBeNull()
+    expect(tillPlot(farm, 26, 22)).toBeNull()
+    expect(tillPlot(farm, 26, 24)).toBeNull()
     addItem(doc.inventory, 'semente-rabanete', 1)
-    expect(plantSeed(farm, 26, 17, 'semente-rabanete')).toBeNull()
+    expect(plantSeed(farm, 26, 22, 'semente-rabanete')).toBeNull()
     const primary = tileKey(18, 17)
     doc.tiles[primary] = { tilled: true, wetUntil: 0, crop: null }
     const dawn = bicaMorning(farm.now) + DAY_MS
     expect(waterBica(farm, dawn)?.rows.flat()).toContainEqual({ u: 18, v: 17 })
-    expect(doc.tiles['26,17']!.wetUntil).toBe(0)
+    expect(doc.tiles['26,22']!.wetUntil).toBe(0)
     farm.now = dawn
     expect(movePiece(farm, ref, { x: 18, y: 17 })).toBe(FARM_REFUSAL.spotTaken)
-    expect(movePiece(farm, ref, { x: 25, y: 17 })).toBeNull()
-    expect(doc.tiles['25,17']?.crop?.cropId).toBe('rabanete')
-    expect(doc.tiles['26,17']).toBeUndefined()
+    expect(movePiece(farm, ref, { x: 25, y: 22 })).toBeNull()
+    expect(doc.tiles['25,22']?.crop?.cropId).toBe('rabanete')
+    expect(doc.tiles['26,22']).toBeUndefined()
     expect(movePiece(farm, { garden: true }, { x: 17, y: 18 })).toBeNull()
     expect(buyGardenStep(farm)).toMatchObject({ cols: 5, rows: 4 })
     const map = withLayout(wilds.map!, parseFarmLayout(JSON.stringify(doc.layout)))
     const second = map.pieces.find((p) => p.id === SECOND_BICA_ID)!
-    expect(second.position).toEqual({ x: 25, y: 15.4 })
+    expect(second.position).toEqual({ x: 25, y: 20.4 })
     expect(checkPlace(map, { x: 18, y: 15 }, repair)).toBe(PLACE_REFUSAL.tooFar)
     expect(checkPlace(map, second.position, repair)).toBeNull()
-    expect(checkPlace(map, { x: 25, y: 17 }, { type: FARM_COMMAND.till, u: 25, v: 17 })).toBeNull()
+    expect(checkPlace(map, { x: 25, y: 22 }, { type: FARM_COMMAND.till, u: 25, v: 22 })).toBeNull()
     expect(parsePlayerCommand(repair)).toEqual(repair)
     expect(parsePlayerCommand({ ...repair, garden: 'third' })).toBeNull()
     const cash = doc.wallet.reis
@@ -127,19 +188,18 @@ describe.each(FARM_MAP_FILES)('second garden #270 on %s', (file) => {
     runFarmCommand(loaded, { type: FARM_COMMAND.tick })
     expect(loaded.doc.repairs.bica).toBe(2)
     expect(loaded.doc.layout.secondGarden?.bica).toBe(1)
-    expect(loaded.doc.tiles['25,17']!.wetUntil).toBeGreaterThan(loaded.now)
-    expect(loaded.doc.tiles['25,19']!.wetUntil).toBe(0)
+    expect(loaded.doc.tiles['25,22']!.wetUntil).toBeGreaterThan(loaded.now)
+    expect(loaded.doc.tiles['25,24']!.wetUntil).toBe(0)
     expect(loaded.doc.tiles['17,18']!.wetUntil).toBeGreaterThan(loaded.now)
     expect(waterBica(loaded, loaded.now)).toBeUndefined()
     expect(runFarmCommand(loaded, repair).refusal).toBeTruthy()
     expect(runFarmCommand(loaded, { ...repair, level: 2 }).refusal).toBeNull()
     loaded.now += DAY_MS
     runFarmCommand(loaded, { type: FARM_COMMAND.tick })
-    expect(loaded.doc.tiles['25,19']!.wetUntil).toBeGreaterThan(loaded.now)
+    expect(loaded.doc.tiles['25,24']!.wetUntil).toBeGreaterThan(loaded.now)
     expect(loaded.doc.layout.secondGarden?.bica).toBe(2)
     loaded.doc.progress.level = 45
     expect(runFarmCommand(loaded, { ...repair, level: 3 }).refusal).toBe(FARM_REFUSAL.locked)
     expect(loaded.doc.wallet.reis).toBe(cash - 665000)
-    expect(SECOND_GARDEN_SIZE).toEqual({ cols: 3, rows: 3 })
   })
 })

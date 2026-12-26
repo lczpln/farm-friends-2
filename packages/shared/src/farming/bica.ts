@@ -1,10 +1,9 @@
-import { SECOND_GARDEN_SIZE } from '../constants/construction'
 import { MINUTE_MS } from '../constants/time'
 import { gardenOrigin } from '../layout/gardenLayout'
 import { cropById } from '../items/catalogue'
 import { tileKey, type GardenSize, type PlayerDoc } from '../player/PlayerDoc'
 import { weatherHourOf, weatherHourStart } from '../weather/weatherClock'
-import { gardenBounds, type FieldOrigin } from './garden'
+import { gardenSizeFor, gardenBounds, type FieldOrigin } from './garden'
 import { canRewater, settleGrowth } from './growth'
 import type { FarmContext } from './plots'
 import { fillPlot } from './soilWater'
@@ -63,7 +62,7 @@ export function waterBica(ctx: FarmContext, at: number): BicaRun | undefined {
   if (!fieldOrigin || !bicaDue(doc, at)) return
   const rows = due(doc, at, false) ? waterRows(ctx, at, gardenOrigin(doc.layout, fieldOrigin), doc.garden, false) : []
   if (!due(doc, at, true)) return { at, rows }
-  const secondRows = waterRows(ctx, at, doc.layout.secondGarden!, SECOND_GARDEN_SIZE, true)
+  const secondRows = waterRows(ctx, at, doc.layout.secondGarden!, gardenSizeFor(doc, 'second'), true)
   return { at, rows: [...rows, ...secondRows], secondRows }
 }
 

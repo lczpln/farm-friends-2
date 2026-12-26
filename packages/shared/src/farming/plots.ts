@@ -1,5 +1,4 @@
 import type { GameMap } from '../maps/GameMap'
-import { SECOND_GARDEN_SIZE } from '../constants/construction'
 import { gardenOrigin } from '../layout/gardenLayout'
 import type { SiteOccupant } from '../layout/placement'
 import { fishingGearLocked } from '../fishing/gear'
@@ -216,7 +215,7 @@ export function tillRefusal(ctx: FarmContext, u: number, v: number): FarmRefusal
   const second = ctx.doc.layout.secondGarden
   if (
     ctx.fieldOrigin &&
-    !(second && !second.building && isCellInGarden(u, v, second, SECOND_GARDEN_SIZE)) &&
+    !(second && !second.building && isCellInGarden(u, v, second, second.size ?? GARDEN_START)) &&
     !isCellInGarden(u, v, gardenOrigin(ctx.doc.layout, ctx.fieldOrigin), ctx.doc.garden ?? GARDEN_START)
   ) {
     return FARM_REFUSAL.outsideGarden

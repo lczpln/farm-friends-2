@@ -1,3 +1,4 @@
+import { GARDEN_STEPS } from '../farming/garden'
 import { isMachineId, type MachineId } from '../constants/machines'
 import { isPlaceableId, type PlaceableId } from '../layout/decoration'
 import { isPlacedBuildId, type PlacedBuildId } from '../constants/construction'
@@ -157,9 +158,9 @@ export interface PlantTreeCommand {
 }
 
 /** Pays the next fence step at the garden gate's sign (#139); the server knows the price and the Nível it needs. */
-export interface GrowGardenCommand {
-  type: typeof FARM_COMMAND.growGarden
-}
+export type GrowGardenCommand = { type: typeof FARM_COMMAND.growGarden } & (
+  { garden?: undefined; plots?: undefined } | { garden: GardenId; plots: number }
+)
 
 /** The player skipped Tio Cedinho's tour. */
 export interface SkipTourCommand {
@@ -388,8 +389,12 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     case FARM_COMMAND.readSmelt:
     case FARM_COMMAND.openJar:
     case FARM_COMMAND.skipTour:
-    case FARM_COMMAND.growGarden:
       return { type: raw.type }
+    case FARM_COMMAND.growGarden:
+      if (raw.garden === undefined && raw.plots === undefined) return { type: raw.type }
+      if ((raw.garden !== 'first' && raw.garden !== 'second') || typeof raw.plots !== 'number') return null
+      if (!GARDEN_STEPS.some((s) => s.plots === raw.plots)) return null
+      return { type: raw.type, garden: raw.garden, plots: raw.plots }
     case FARM_COMMAND.alimentar: {
       const target = parseAnimalTarget(raw.target)
       return target ? { type: raw.type, target } : null

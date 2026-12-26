@@ -17,7 +17,7 @@ import {
   BUILD_ID,
   gardenFencePieces,
   SECOND_BICA_ID,
-  SECOND_GARDEN_SIZE,
+  gardenSizeFor,
   SECOND_GARDEN_SIGN_ID,
   gardenPiece,
   type GardenId,
@@ -528,7 +528,7 @@ export class FarmScene extends Phaser.Scene {
     session.on('answered', (command, outcome) => this.workFlow.answered(command, outcome))
     session.on('corrected', (position) => {
       // The garden's fence is about to carry the farmer there: the hop shows it.
-      if (this.gardenGate?.movesFarmer) return
+      if (this.gardenGate?.movesFarmer || this.secondGate?.movesFarmer) return
       this.queue?.chores.clear()
       this.walker.putBack(position)
     })
@@ -616,8 +616,11 @@ export class FarmScene extends Phaser.Scene {
       fence: () => {
         const fence = this.gardenGate?.footprints() ?? []
         // The server reserves every run as soon as the order is confirmed, even under the scaffold.
-        if (this.secondGarden)
-          fence.push(...gardenFencePieces(this.secondGarden, SECOND_GARDEN_SIZE).map((run) => run.footprint))
+        if (this.secondGate) fence.push(...this.secondGate.footprints())
+        else if (this.secondGarden)
+          fence.push(
+            ...gardenFencePieces(this.secondGarden, this.secondGarden.size ?? GARDEN_START).map((run) => run.footprint),
+          )
         return fence
       },
       secondLevel: () => this.secondGarden?.bica ?? 0,
@@ -871,7 +874,7 @@ export class FarmScene extends Phaser.Scene {
       touch: () => this.touch,
       fishing: () => this.fishing,
       blocked: () => this.playBlocked,
-      viewFree: () => this.gardenGate?.busy ?? false,
+      viewFree: () => this.gardenBusy,
       canZoom: () =>
         (!this.playBlocked || !!this.mover?.active) &&
         !this.interior?.inside &&
@@ -1120,8 +1123,9 @@ export class FarmScene extends Phaser.Scene {
       const raw = session.wilds.map
       if (!extra || !raw) return
       const before = this.secondGarden
-      if (!landing && this.secondGate && before?.u === extra.u && before.v === extra.v && before.bica === extra.bica)
-        return
+      const relocating = landing || before?.u !== extra.u || before.v !== extra.v
+      const resized = before?.size?.cols !== extra.size?.cols || before?.size?.rows !== extra.size?.rows
+      if (!relocating && !resized && this.secondGate && before.bica === extra.bica) return
       this.secondGarden = { ...extra }
       const laid = withLayout(raw, layout)
       const next = laid.pieces.find((p) => p.id === SECOND_BICA_ID)
@@ -1143,7 +1147,7 @@ export class FarmScene extends Phaser.Scene {
       if (extra.building) {
         shadows.replace(piece.id, null)
         if (!scaffold) {
-          const site = gardenPiece(extra, SECOND_GARDEN_SIZE, 'second')
+          const site = gardenPiece(extra, GARDEN_START, 'second')
           const at = scaffoldFoot(site.position, BUILD_ID.secondGarden)
           scaffold = addPieceImage(this, site, SCAFFOLD[BUILD_ID.secondGarden]).setPosition(at.x, at.y)
           this.interactions.addPiece(site, scaffold, GARDEN_SIGN_TARGET)
@@ -1152,8 +1156,9 @@ export class FarmScene extends Phaser.Scene {
       }
       scaffold?.destroy()
       scaffold = undefined
-      if (this.secondGate) this.secondGate.moveTo(extra)
-      else this.secondGate = this.makeGardenGate(session, shadows, extra)
+      // A size change is animated by GardenGate. Only a real move re-lays it immediately.
+      if (!this.secondGate) this.secondGate = this.makeGardenGate(session, shadows, extra)
+      else if (relocating) this.secondGate.moveTo(extra)
       this.clearing.reblockGround()
       this.visitorPlots?.relocate()
       this.repairPieces?.sync()
@@ -1333,7 +1338,12 @@ export class FarmScene extends Phaser.Scene {
       feedback: this.feedback,
       toast: this.ui.toast,
       space: this.space,
-      pulseGardenSign: () => this.gardenGate?.pulse(),
+      pulseGardenSign: (cell) => {
+        const first = this.gardenGate
+        const second = this.secondGate
+        if (cell && second && first && second.distanceTo(cell) < first.distanceTo(cell)) second.pulse()
+        else first?.pulse()
+      },
       treeRefusal: new TreeSeedRefusal(this, this.ui.toast, this.ui.audio),
       areas: TOOL_AREAS,
     })
@@ -1389,7 +1399,7 @@ export class FarmScene extends Phaser.Scene {
       work: this.work,
       walker: this.walker,
       pan: this.pan,
-      gardenGate: (id) => (id === SECOND_BICA_ID ? this.secondGate : this.gardenGate),
+      gardenGate: (id) => (id === SECOND_BICA_ID || id === SECOND_GARDEN_SIGN_ID ? this.secondGate : this.gardenGate),
       chestGrowth: () => this.chestGrowth,
       thefts: () => this.thefts,
       theftErrands,
@@ -1490,10 +1500,11 @@ export class FarmScene extends Phaser.Scene {
     const origin = second ? { u: second.u, v: second.v } : fieldZoneOrigin(this.map)
     if (!origin) return undefined
     const roomView = this.room?.state as Partial<FarmRoomView> | undefined
-    const source: GardenSource = second
-      ? { size: () => SECOND_GARDEN_SIZE }
-      : session.canWork
-        ? { size: () => this.store.doc.garden ?? GARDEN_START }
+    const garden = second ? 'second' : 'first'
+    const source: GardenSource = session.canWork
+      ? { size: () => gardenSizeFor(this.store.doc, garden) }
+      : second
+        ? { size: () => this.secondGarden?.size ?? GARDEN_START }
         : {
             size: () => ({
               cols: roomView?.gardenCols || GARDEN_START.cols,
@@ -1501,7 +1512,7 @@ export class FarmScene extends Phaser.Scene {
             }),
           }
     return new GardenGate({
-      garden: second ? 'second' : 'first',
+      garden,
       scene: this,
       origin,
       shadows,
@@ -1517,20 +1528,19 @@ export class FarmScene extends Phaser.Scene {
         add: (piece, image) => this.interactions.addPiece(piece, image, GARDEN_SIGN_TARGET, session.canWork),
         moved: (pieceId, foot) => this.interactions.moveFoot(pieceId, foot),
       },
-      owner:
-        session.canWork && !second
-          ? {
-              session,
-              store: this.store,
-              hud: this.ui.hud,
-              flying: this.ui.flying,
-              toast: this.ui.toast,
-              walkBeside: (place, use) => this.walkBeside(place, use),
-              lookAt: (x, y, ms) => this.walker.lookAt(x, y, ms),
-              recentre: () => this.walker.recentre(),
-              viewFollows: () => this.walker.viewFollows,
-            }
-          : undefined,
+      owner: session.canWork
+        ? {
+            session,
+            store: this.store,
+            hud: this.ui.hud,
+            flying: this.ui.flying,
+            toast: this.ui.toast,
+            walkBeside: (place, use) => this.walkBeside(place, use),
+            lookAt: (x, y, ms) => this.walker.lookAt(x, y, ms),
+            recentre: () => this.walker.recentre(),
+            viewFollows: () => this.walker.viewFollows,
+          }
+        : undefined,
     })
   }
 
@@ -1593,6 +1603,10 @@ export class FarmScene extends Phaser.Scene {
     })
   }
 
+  private get gardenBusy() {
+    return !!(this.gardenGate?.busy || this.secondGate?.busy)
+  }
+
   /** An edit, a sheet, the menu, bubbles, a show or Danilo's lines hold the screen. */
   private get screenHeld(): boolean {
     return (
@@ -1601,7 +1615,7 @@ export class FarmScene extends Phaser.Scene {
       this.ui.bag.isOpen ||
       this.ui.hud.isMenuOpen ||
       this.ui.levelUp.shownLevel !== null ||
-      (this.gardenGate?.busy ?? false) ||
+      this.gardenBusy ||
       (this.danilo?.speaking ?? false)
     )
   }
@@ -1639,6 +1653,14 @@ export class FarmScene extends Phaser.Scene {
     this.visitorPlots?.refresh()
     this.plots?.refresh()
     this.clearing.sync()
+    // A growing fence can put its sign under a tree crown. Let a nearby farmer see it.
+    for (const gate of [this.gardenGate, this.secondGate]) {
+      if (!gate?.fence.sign.visible) continue
+      const { u, v } = gate.fence.signFoot
+      if (Math.hypot(this.player.position.x - u, this.player.position.y - v) > PIECE_REACH_TILES) continue
+      const { x, y } = gate.signCentre()
+      this.look.occlusion.reveal(x, y, 2 * FARM_REFRESH_MS, true)
+    }
     this.ui.hud.updateEnergy(now)
     this.tour?.refresh(now)
     // A visitor sees a repair Tio finished on the owner's farm (the room's view).
@@ -1655,7 +1677,7 @@ export class FarmScene extends Phaser.Scene {
       this.waitingAtGate ||
       !!this.mover?.active ||
       (this.connection?.blocksPlay ?? false) ||
-      (this.gardenGate?.busy ?? false)
+      this.gardenBusy
     )
   }
 
@@ -1691,6 +1713,7 @@ export class FarmScene extends Phaser.Scene {
     gifts: this.ui.gifts,
     costTag: this.ui.costTag,
     labels: this.ui.labels,
+    secondGate: this.secondGate,
     gardenGate: this.gardenGate,
     tour: this.tour,
     area: this.areaControl,
@@ -1763,8 +1786,11 @@ export class FarmScene extends Phaser.Scene {
     this.fishing?.update(deltaMs, paused)
     this.walker.update(deltaMs, paused || !!this.interior?.resting)
     this.interior?.update()
-    this.farmerPin.update(this.time.now, this.gardenGate?.guidesView || this.tour?.guidesView)
-    if (!this.interior?.busy && !this.gardenGate?.movesFarmer)
+    this.farmerPin.update(
+      this.time.now,
+      this.gardenGate?.guidesView || this.secondGate?.guidesView || this.tour?.guidesView,
+    )
+    if (!this.interior?.busy && !this.gardenGate?.movesFarmer && !this.secondGate?.movesFarmer)
       this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update(performance.now(), this.mover?.building, this.interior?.visitorView)
     this.voice?.update(performance.now(), deltaMs)
@@ -1777,6 +1803,7 @@ export class FarmScene extends Phaser.Scene {
     this.jar?.update()
     if (this.mapIn) this.smeltDelivery?.update()
     this.gardenGate?.update()
+    this.secondGate?.update()
     // Coming home, what the porch jar has to show comes first (#206).
     if (this.mapIn && !this.jar?.takesStage) this.tour?.start()
     this.tour?.update(deltaMs)

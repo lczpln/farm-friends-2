@@ -5,7 +5,6 @@ import { COOP_BUILDS, COOP_FRAME } from './coop'
 import { BUILD_ID } from './builds'
 
 /** Tio's buildings that the player places in the farm editor. */
-export const SECOND_GARDEN_SIZE = { cols: 3, rows: 3 } as const
 export const PLACED_BUILDS = {
   [BUILD_ID.secondGarden]: {
     nivel: 42,

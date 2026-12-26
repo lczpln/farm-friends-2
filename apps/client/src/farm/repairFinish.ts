@@ -25,11 +25,9 @@ const TITLE: Record<RepairUnlock, string> = {
   [REPAIR_UNLOCK.soon]: '',
 }
 
-export function repairSealText({ repair, level, garden }: Repair) {
+export function repairSealText({ repair, level }: Repair) {
   const unlock = REPAIRS[repair][level - 1]?.unlocks
   if (!unlock || unlock === REPAIR_UNLOCK.soon) return
-  if (repair === 'bica' && garden === 'second' && level === 2)
-    return TITLE[unlock] + '\n' + REPAIR_UNLOCK_WORDS[REPAIR_UNLOCK.bicaAll]
   const detail = unlock === REPAIR_UNLOCK.dog ? 'chegou o cachorro' : REPAIR_UNLOCK_WORDS[unlock]
   return TITLE[unlock] + '\n' + detail
 }

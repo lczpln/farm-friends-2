@@ -28,8 +28,7 @@ import {
   type MapPiece,
   type MoveRef,
   BUILD_ID,
-  GARDEN_SIGN_FRAME,
-  SECOND_GARDEN_SIZE,
+  gardenSizeFor,
   SECOND_GARDEN_SIGN_ID,
   gardenBica,
   gardenFencePieces,
@@ -55,7 +54,6 @@ import type { Toast } from '../ui/kit/Toast'
 import type { GroundShadows } from '../world/GroundShadows'
 import type { WorldWalker } from '../world/WorldWalker'
 import { addPieceImage } from '../world/PieceLayer'
-import { moveSignIcon } from '../farm/GardenFence'
 import { MoveView, stand } from './MoveView'
 
 interface MoveParts {
@@ -138,8 +136,8 @@ export class MovePiece {
   private garden(second = false) {
     const { fieldOrigin, store } = this.p.session
     const extra = store.doc.layout.secondGarden
-    if (second) return extra && gardenPiece(extra, SECOND_GARDEN_SIZE, 'second')
-    return fieldOrigin && gardenPiece(gardenOrigin(store.doc.layout, fieldOrigin), store.doc.garden ?? GARDEN_START)
+    if (second) return extra && gardenPiece(extra, gardenSizeFor(store.doc, 'second'), 'second')
+    return fieldOrigin && gardenPiece(gardenOrigin(store.doc.layout, fieldOrigin), gardenSizeFor(store.doc))
   }
 
   /** Frame the whole fence, including the sign half a tile outside the gate, after a drag. */
@@ -307,22 +305,20 @@ export class MovePiece {
         }
     }
     const origin = originForMove(candidate.piece.position)
-    const piece = gardenPiece(origin, SECOND_GARDEN_SIZE, 'second')
+    const piece = gardenPiece(origin, GARDEN_START, 'second')
     const foot = tileToWorld(piece.position.x, piece.position.y, vec2())
     const image = this.scene.add.container(foot.x, foot.y)
     const attachment =
       session.wilds.map &&
       session.fieldOrigin &&
       gardenBica(session.wilds.map, session.fieldOrigin, origin, 0, 'second')
-    const boards = gardenFencePieces(origin, SECOND_GARDEN_SIZE).map((run) => ({
+    const boards = gardenFencePieces(origin, GARDEN_START).map((run) => ({
       id: piece.id,
       piece: run.frame,
       position: vec2(run.u, run.v),
       footprint: run.footprint,
     }))
     const sprites = boards.map((p) => addPieceImage(this.scene, p))
-    const sign = sprites.find((image) => image.name === GARDEN_SIGN_FRAME)
-    if (sign) sprites.push(moveSignIcon(this.scene, sign))
     if (attachment) sprites.push(addPieceImage(this.scene, attachment))
     sprites.sort((a, b) => a.depth - b.depth)
     for (const sprite of sprites) image.add(sprite.setPosition(sprite.x - foot.x, sprite.y - foot.y))

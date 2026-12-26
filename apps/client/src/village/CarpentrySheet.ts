@@ -2,7 +2,7 @@ import { DURATION_ICON } from '../ui/duration'
 import { levelLock } from '../ui/bag/shopModel'
 import {
   hasWorkbench,
-  SECOND_GARDEN_SIZE,
+  gardenSizeFor,
   bicaBounds,
   GARDEN_START,
   isBarnBuildId,
@@ -154,7 +154,7 @@ export function repairView(
     ],
     nameOf: (entry) => {
       const what = jobs.get(entry.itemId)
-      if (what === BUILD_ID.secondGarden) return 'Horta 2 · ' + SECOND_GARDEN_SIZE.cols + 'x' + SECOND_GARDEN_SIZE.rows
+      if (what === BUILD_ID.secondGarden) return 'Horta 2 · ' + GARDEN_START.cols + 'x' + GARDEN_START.rows
       if (what === BUILD_ID.workbench) return 'Bancada'
       if (isBarnBuildId(what)) return 'Celeiro · ' + what.split('-')[1] + ' baias'
       if (what) return what === BUILD_ID.silo ? 'Silo' : 'Galinheiro · ' + what.split('-')[1] + ' galinhas'
@@ -225,7 +225,7 @@ export function bicaView(
     tabIcon: REPAIR_ICON.bica,
     entries: () => [{ itemId: REPAIR_ICON.bica, qty: 0, quality: 0, label: '' }],
     nameOf: () => {
-      const size = second ? SECOND_GARDEN_SIZE : (doc.garden ?? GARDEN_START)
+      const size = gardenSizeFor(doc, garden)
       const { v0, v1 } = bicaBounds({ u: 0, v: 0 }, size, row().level)
       return (row().state === 'done' ? 'Rega ' : 'Após obra · ') + (v1 - v0) + ' de ' + size.rows + ' fileiras'
     },

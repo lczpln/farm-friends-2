@@ -70,7 +70,9 @@ import {
   gardenSign,
   gardenOrigin,
   removeStarterSoil,
-  GARDEN_START,
+  gardenSizeFor,
+  type GardenId,
+  type GrowGardenCommand,
   nextGardenStep,
   FARM_REFUSAL,
   helpBuild,
@@ -663,7 +665,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       parsed,
       POSITION_SLACK_TILES,
       (pieceId) => wildWorkFootOf(this.farm.doc, this.farm.ground, this.world.wilds, pieceId, this.deps.now()),
-      this.signFoot(),
+      this.signFoot(parsed.type === FARM_COMMAND.growGarden ? parsed.garden : undefined),
       this.farm.doc.coop.hens,
       this.farm.doc.barn.animals,
     )
@@ -678,7 +680,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       return
     }
     if (command.type === FARM_COMMAND.growGarden) {
-      this.growGarden(client, message.seq)
+      this.growGarden(client, message.seq, command)
       return
     }
     const outcome = this.apply(command, message.seq, client, estufa && isCellCommand(command))
@@ -691,15 +693,17 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   // --- The garden fence (#139, #314) --------------------------------------------------------------------------------
 
   /** Where the garden gate's sign stands now; none on a map without a field. */
-  private signFoot(): { x: number; y: number } | undefined {
-    const origin = this.world.fieldOrigin && gardenOrigin(this.farm.doc.layout, this.world.fieldOrigin)
+  private signFoot(garden: GardenId = 'first'): { x: number; y: number } | undefined {
+    const origin = this.fieldFor(garden)
     if (!origin) return undefined
-    const sign = gardenSign(origin, this.garden())
+    const sign = gardenSign(origin, gardenSizeFor(this.farm.doc, garden))
     return { x: sign.u, y: sign.v }
   }
 
-  private garden(): GardenSize {
-    return this.farm.doc.garden ?? GARDEN_START
+  private fieldFor(id: GardenId = 'first') {
+    const { layout } = this.farm.doc
+    if (id === 'second') return layout.secondGarden
+    return this.world.fieldOrigin && gardenOrigin(layout, this.world.fieldOrigin)
   }
 
   /**
@@ -707,20 +711,21 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
    * hops out with it (#314), moved here at once so a reload agrees (their screens play the hop). Refused, changing
    * nothing, when one of them could not land clear.
    */
-  private growGarden(client: SeatClient, seq: number): void {
-    const origin = this.world.fieldOrigin && gardenOrigin(this.farm.doc.layout, this.world.fieldOrigin)
-    const next = nextGardenStep(this.garden())
-    const ruled = checkBuyGardenStep(farmContext(this.farm, this.deps.now()))
+  private growGarden(client: SeatClient, seq: number, command: GrowGardenCommand): void {
+    const origin = this.fieldFor(command.garden)
+    const size = gardenSizeFor(this.farm.doc, command.garden)
+    const next = nextGardenStep(size)
+    const ruled = checkBuyGardenStep(farmContext(this.farm, this.deps.now()), command.garden, command.plots)
     if (ruled) {
       this.refuse(client, seq, ruled)
       return
     }
-    const hops = origin && next ? this.fenceHops(origin, this.garden(), next) : []
+    const hops = origin && next ? this.fenceHops(origin, size, next, command.garden) : []
     if (!hops) {
       this.refuse(client, seq, FARM_REFUSAL.fenceBlocked)
       return
     }
-    const outcome = this.run({ type: FARM_COMMAND.growGarden }, seq, client)
+    const outcome = this.run(command, seq, client)
     if (outcome) {
       this.refuse(client, seq, outcome)
       return
@@ -731,6 +736,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       farmer.moving = false
     }
     this.setGardenView()
+    if (command.garden === 'second') this.map = withLayout(this.world.map, this.farm.doc.layout, this.collision)
     this.state.layout = JSON.stringify(this.farm.doc.layout)
     this.refreshCollision()
   }
@@ -740,11 +746,13 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     origin: NonNullable<FarmWorld['fieldOrigin']>,
     from: GardenSize,
     to: GardenSize,
+    id: GardenId = 'first',
   ): { farmer: FarmerState; x: number; y: number }[] | null {
     const grown = new CollisionGrid(this.world.map.widthTiles, this.world.map.heightTiles)
-    this.blockGround(grown, to)
+    this.blockGround(grown, id === 'first' ? to : gardenSizeFor(this.farm.doc), id === 'second' ? to : undefined)
     const hops: { farmer: FarmerState; x: number; y: number }[] = []
     for (const farmer of this.state.farmers.values()) {
+      if (farmer.area !== MAP_ID.farm) continue
       const aim = fenceHop(origin, from, to, farmer)
       if (!aim) continue
       const landing = clearFenceLanding(origin, to, aim, grown)
@@ -835,7 +843,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   }
 
   private setGardenView(): void {
-    const { cols, rows } = this.garden()
+    const { cols, rows } = gardenSizeFor(this.farm.doc)
     this.state.gardenCols = cols
     this.state.gardenRows = rows
   }
@@ -1342,7 +1350,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   }
 
   private refreshCollision(): void {
-    this.blockGround(this.collision, this.garden())
+    this.blockGround(this.collision, gardenSizeFor(this.farm.doc))
   }
 
   /**
@@ -1368,8 +1376,14 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   }
 
   /** The farm's ground blockers with the garden fence at `garden`'s size. */
-  private blockGround(grid: CollisionGrid, garden: GardenSize): void {
-    blockLaidOutGround(grid, { ...this.farm, wilds: this.world.wilds, now: this.deps.now() }, this.map, garden)
+  private blockGround(grid: CollisionGrid, garden: GardenSize, secondSize?: GardenSize): void {
+    blockLaidOutGround(
+      grid,
+      { ...this.farm, wilds: this.world.wilds, now: this.deps.now() },
+      this.map,
+      garden,
+      secondSize,
+    )
   }
 
   private refreshPlot(u: number, v: number, estufa = false): void {

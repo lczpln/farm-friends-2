@@ -1,4 +1,4 @@
-import { SECOND_GARDEN_SIZE } from '../constants/construction'
+import { GARDEN_START } from '../farming/garden'
 import { fenceCellsOf, fenceLines } from '../farming/gardenFence'
 import { SECOND_BICA_ID } from '../layout/gardenLayout'
 import { bicaAtLevel } from '../repairs/repairPieces'
@@ -169,9 +169,10 @@ export function growthGroundFor(doc: PlayerDoc, wilds: WildSpots): GrowthGround 
   const ground = growthGroundOf(map)
   const second = doc.layout.secondGarden
   if (second) {
-    const { u0, u1, v0, v1 } = fenceLines(second, SECOND_GARDEN_SIZE)
+    const size = second.size ?? GARDEN_START
+    const { u0, u1, v0, v1 } = fenceLines(second, size)
     for (let v = v0; v < v1; v++) for (let u = u0; u < u1; u++) ground.close(u, v)
-    for (const cell of fenceCellsOf(second, SECOND_GARDEN_SIZE)) ground.take(cell.u, cell.v)
+    for (const cell of fenceCellsOf(second, size)) ground.take(cell.u, cell.v)
   }
   for (const piece of map.pieces)
     if (piece.piece === 'bica_quebrada') {

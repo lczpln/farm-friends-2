@@ -1,8 +1,7 @@
-import { SECOND_GARDEN_SIZE } from '../constants/construction'
 import { machineJob, canPlaceHere } from './decoration'
 import { isInteriorMap, MAP_ID } from '../maps/mapIds'
 import { gardenBica, gardenOrigin, originForMove, recordFence } from './gardenLayout'
-import { GARDEN_START } from '../farming/garden'
+import { gardenSizeFor } from '../farming/garden'
 import { fenceLines } from '../farming/gardenFence'
 import { tileKey, type FarmTile } from '../player/PlayerDoc'
 import { cropById } from '../items/catalogue'
@@ -65,7 +64,7 @@ function shiftGarden(ctx: FarmContext, position: Vec2, second: boolean): FarmRef
   const to = originForMove(position)
   const du = to.u - from.u,
     dv = to.v - from.v
-  const size = second ? SECOND_GARDEN_SIZE : (doc.garden ?? GARDEN_START)
+  const size = gardenSizeFor(doc, second ? 'second' : 'first')
   const { u0, v0, u1, v1 } = fenceLines(from, size)
   const carried = new Map<string, FarmTile>()
   for (let v = v0; v < v1; v++)

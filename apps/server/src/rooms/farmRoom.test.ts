@@ -2444,6 +2444,48 @@ describe('farm room', () => {
   )
 
   it(
+    'validates the second sign, broadcasts its growth, and refuses repeated payment',
+    async () => {
+      const owner = await newFarmer('Hortense', 'Recanto das Hortas')
+      const doc = store.getPlayer(owner.id)!
+      const extra = { u: 25, v: 21, bica: 2 }
+      doc.layout.secondGarden = extra
+      doc.wallet.reis = 100_000
+      doc.progress.level = 42
+      const map = worlds.of(doc.farm.biome)
+      for (const spot of map.wilds.all()) doc.wilds[spot.id] = { stage: null, hits: 0, regrowAt: null, at: null }
+      const sign = gardenSign(extra, doc.garden)
+      doc.location = { mapId: 'farm', x: sign.u, y: sign.v + 0.55 }
+      const room = await joinRoom(owner.cookie)
+      try {
+        const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+        const denied = inbox<RefusedMessage>(room, FARM_MSG.refused)
+        await inbox<DocMessage>(room, FARM_MSG.doc).next()
+        await applied.next()
+        const command = { type: 'growGarden', garden: 'second', plots: 20 }
+        room.send(FARM_MSG.command, { seq: 1, command: { ...command, garden: 'first' } })
+        expect((await denied.next()).refusal).toBe(PLACE_REFUSAL.tooFar)
+        room.send(FARM_MSG.command, { seq: 2, command })
+        expect((await applied.next()).command).toEqual(command)
+        await until(() => parseFarmLayout(stateOf(room).layout).secondGarden?.size?.cols === 5)
+        room.send(FARM_MSG.command, { seq: 3, command })
+        expect((await denied.next()).refusal).toBe(FARM_REFUSAL.gardenLocked)
+        expect(doc.wallet.reis).toBe(96_800)
+        expect(stateOf(room).gardenCols).toBe(4)
+        const before = [...stateOf(room).farmers.values()][0]!.y
+        room.send(FARM_MSG.command, { seq: 4, command: { ...command, plots: 25 } })
+        expect((await applied.next()).command).toMatchObject({ garden: 'second', plots: 25 })
+        await until(() => parseFarmLayout(stateOf(room).layout).secondGarden?.size?.rows === 5)
+        expect([...stateOf(room).farmers.values()][0]!.y).toBeGreaterThan(before)
+        expect(doc.wallet.reis).toBe(83_800)
+      } finally {
+        await room.leave()
+      }
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
     'grows the garden fence when its sign is paid, only standing by it, and hops the owner out with the front side',
     async () => {
       const owner = await newFarmer('Cercado', 'Sítio do Cercado')

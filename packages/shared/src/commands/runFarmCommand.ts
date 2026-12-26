@@ -188,7 +188,7 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return typeof result === 'string' ? outcome(result) : { refusal: null, planted: result }
     }
     case FARM_COMMAND.growGarden: {
-      const result = buyGardenStep(ctx)
+      const result = buyGardenStep(ctx, command.garden, command.plots)
       return typeof result === 'string' ? outcome(result) : { refusal: null, gardenStep: result }
     }
     case FARM_COMMAND.announcePayout:

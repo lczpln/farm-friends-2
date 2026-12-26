@@ -238,18 +238,19 @@ Idea from it, for the gate sign (#139): show how much has been saved, so waiting
 
 ### Second garden (#270)
 
-At Nível 42 Tio Cedinho offers a second, fixed 3×3 garden even if the first is still 4×4. Price is 360,000 réis,
-120 lenha and 80 pedra for 12 working hours. The order includes its own broken bica on the fence. The estufa remains
-separate. Start repairs and upgrades at each bica. Use the repair prices above and stop when all rows are covered.
-The second garden needs at most two levels, costing 665,000 réis in total for optional automatic watering.
+At Nível 42 Tio Cedinho offers a second 4×4 garden at 360,000 réis, 120 lenha and 80 pedra for 12 working hours.
+The first garden can still be 4×4. Each fence sign sells the same four steps from the table above. A player at
+Nível 42 can already buy all four in order if space and funds permit. Both gardens reach 6×6 independently.
+The estufa remains separate. The new fence includes a broken bica, with repairs ordered at each spout. Tier two
+waters four rows. Tier three becomes useful at 5×5 and requires Nível 45. Optional bica costs are separate.
 
-Construction costs 1.8 DAY at the 200,000 reference in `dayIncomeAt`. The materials match the first barn. Each extra
-plot costs 40,000 réis against 21,667 for the final six of the first garden. Nine plots add 56.25% capacity beside
-a 4×4 or 25% beside a 6×6. One common cotton cycle nets 9 × (4 × 770 − 1,170) = 17,190 réis. Applying the in-season
-quality probabilities at level 42 with perfect care gives about 21,620 réis, or 16.65 days to recover the cash at one
-cycle daily and 8.33 at two. Compare 17 nights for the first coop with four hens and 23 for the first barn with four
-cows, buying feed and collecting every day through the product quality streak. These are production scenarios.
-They exclude building time, material gathering, optional bica costs, crop losses and time away.
+Building costs 1.8 DAY at the 200,000 reference in `dayIncomeAt`. The materials match the first barn. The new
+garden costs 546,200 réis including all four expansions. One common cotton cycle nets 16 × (4 × 770 − 1,170) =
+30,560 réis at 4×4 and 68,760 at 6×6. At level 42 with perfect care in season, expected daily margins for one cycle
+are about 38,436 and 86,480 réis respectively. Cash recovery takes 9.37 and 6.32 days. Compare 17 nights for
+the first coop with four hens and 23 for the first barn with four cows, buying feed and collecting every day
+through the product quality streak. These scenarios assume enough energy and visits. They exclude building
+time, material gathering, optional bica costs, crop losses and time away.
 
 ### The Baú's steps (#409; each step is paid once, at the Baú, and it grows at once)
 
