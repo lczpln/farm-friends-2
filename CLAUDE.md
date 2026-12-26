@@ -156,7 +156,7 @@ it was drawn by the same artist as that house.
   last blow is the strongest, a big tree lands with a thud and dust and leaves its logs along the trunk (`farm/logHops`), a too
   weak axe bounces back. One's own blow shows at its hit frame, before the server's yes; only the numbers and the logs wait for it.
   Everyone near sees who chops swing (`farm/OthersChops`, `RemoteFigure.swing`, the axe of `FarmerState.axe`; on a farm the room tells
-  its visitors each blow, `FARM_MSG.cut`), heard by the distance (`farm/chopEarshot`), and only one's own blow shakes the camera.
+  its visitors each blow, `FARM_MSG.cut`), louder and shaking the camera only close by (`farm/chopEarshot`).
   The falling copy keeps the window over the farmer (`OcclusionFade.falling`).
 - Seed crate (#135, Lucas 2026-12-12): Tia Lurdinha's `caixote_sementes` by the farm gate is the farm's only seed shop, any
   hour (`FARM_COMMAND.buySeed`, only standing by it). Basic seeds (unlock <= Nível 5) unlimited; seeds of the day
