@@ -1438,6 +1438,42 @@
         "audio/sfx/palha.m4a"
       ]
     },
+    "papel_rasga_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/papel_rasga_1.ogg",
+        "audio/sfx/papel_rasga_1.m4a"
+      ]
+    },
+    "papel_rasga_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/papel_rasga_2.ogg",
+        "audio/sfx/papel_rasga_2.m4a"
+      ]
+    },
+    "papel_rasga_3": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/papel_rasga_3.ogg",
+        "audio/sfx/papel_rasga_3.m4a"
+      ]
+    },
+    "papel_volta": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/papel_volta.ogg",
+        "audio/sfx/papel_volta.m4a"
+      ]
+    },
     "passo_agua_1": {
       "kind": "sfx",
       "loop": false,
@@ -2368,6 +2404,11 @@
     "ordenhar": [
       "ordenhar_1",
       "ordenhar_2"
+    ],
+    "papel_rasga": [
+      "papel_rasga_1",
+      "papel_rasga_2",
+      "papel_rasga_3"
     ],
     "passo_agua": [
       "passo_agua_1",
