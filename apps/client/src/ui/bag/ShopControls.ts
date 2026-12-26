@@ -7,7 +7,6 @@ import { BUBBLE_EMPTY } from '../../constants/interaction'
 import { BAG_LAYER, COIN_ICON, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import type { BagAction, BagEntry, BagLine, BagPoint, BagRecipe, BagView, PriceChoice } from '../BagPanel'
 import { formatReis } from '../formatReis'
-import { PERK_TAG } from '../../constants/reputation'
 import { THEFT_DISC, THEFT_PIP } from '../../constants/theft'
 import { addIcon } from '../icons'
 import { prefersReducedMotion, pressFeel, shakeFeel } from '../kit/feel'
@@ -42,15 +41,15 @@ const RECIPE = {
 } as const
 const MATERIAL_COST = { icon: 30, dotWidth: 10, countWidth: 22, before: 10, after: 8, gap: 4 } as const
 /**
- * Where a reputation tag hangs (#646): beside the quantity or a sale's old price, lower under a description (the quantity row ends before it), and below a seed's "i", which moves up.
+ * Where a reputation tag hangs (#646): beside the quantity or a sale's old price, lower under a description (the quantity row ends before it), and between a seed's "i", which moves up, and its total.
  */
 const PERK = {
   x: 243,
   y: 298,
   describedY: 324,
   spreadY: 321,
-  seedY: 352,
-  infoY: 306,
+  seedY: 308,
+  infoY: 267,
   besideMax: 95,
   packedGap: 22,
 } as const
@@ -58,13 +57,10 @@ const PERK = {
 const SPREAD_ROWS_Y = [288, 314, 353] as const
 /** The line through an old price, corner to corner so it never reads as a minus, under the ink so every digit stays whole. */
 const STRIKE = { colour: 0xd63a22, thick: 2, rise: 16, step: 2 } as const
-/**
- * The list price inside a sum: the room before it, and how far its line reaches past it. Only a short number
- * needs that to read as crossed; from `longFrom` letters on the line ends with it, clear of the reputation tag.
- */
-const UNIT = { gap: 6, over: 5, longFrom: 3 } as const
+/** A struck full total beside the one paid: the room on each side, and how far its line reaches past it. */
+const STRUCK_TOTAL = { gap: 5, over: 3 } as const
 /** A shop's price rows beside a seed: right of the moved hero and clear of the "i" (#648). */
-const QUOTE_ROWS = { x: 72, max: 160 } as const
+const QUOTE_ROWS = { x: 72, max: 160, taggedY: [312, 352], besideTag: 114, totalMax: 246 } as const
 /** The small key at the header's right (#409): clear of the sheet's X, its pip ending with the grid's last column. */
 const QUICK = { x: 237, y: 21, width: 46, height: 44, iconShift: -1, pop: { from: 0, ms: 220 } } as const
 /** Its round key, the thief disc's size and rim, on the lighter paper of the quantity's keys. */
@@ -117,13 +113,12 @@ export interface ShopReceipt {
 /** What a token that is no icon says. */
 function wordOf(token: Exclude<BagLine[number], { icon: string }>): string {
   if (typeof token === 'string') return token
-  if ('struck' in token) return token.struck
-  return 'unit' in token ? token.unit : token.text
+  return 'struck' in token ? token.struck : token.text
 }
 
-/** Where the struck old price stands among the rows; -1 without one. */
+/** Where a sale's struck old price stands, a row of its own; -1 without one. */
 function struckRow(lines: readonly BagLine[]): number {
-  return lines.findIndex((line) => line.some((token) => typeof token !== 'string' && 'struck' in token))
+  return lines.findIndex((line) => line.length === 1 && typeof line[0] !== 'string' && 'struck' in line[0]!)
 }
 
 /** Only the paper receives input. Every target below uses the same local coordinates to draw and to hit-test. */
@@ -505,17 +500,13 @@ export class ShopControls {
     })
   }
 
-  /** The price rows beside a shop's seed, narrowed for its "i"; the open card covers them until it closes. */
+  /** The price rows beside a shop's seed, narrowed for its "i" and, with a discount, the total under its tag; the open card covers them until it closes. */
   private quoteRows(lines: readonly BagLine[], tagged: boolean) {
     return lines.map((line, i) => {
-      const y = infoY + Math.round((i - (lines.length - 1) / 2) * lineGap)
-      const placed = this.line(
-        line,
-        y,
-        false,
-        QUOTE_ROWS.x,
-        tagged ? PERK.x - PERK_TAG.width / 2 - QUOTE_ROWS.x - 4 : QUOTE_ROWS.max,
-      )
+      const total = i === lines.length - 1
+      const y = tagged ? QUOTE_ROWS.taggedY[i]! : infoY + Math.round((i - (lines.length - 1) / 2) * lineGap)
+      const max = !tagged ? QUOTE_ROWS.max : total ? QUOTE_ROWS.totalMax : QUOTE_ROWS.besideTag
+      const placed = this.line(line, y, false, QUOTE_ROWS.x, max)
       if (placed.coin) this.coin = placed.coin
       return placed.row
     })
@@ -541,8 +532,8 @@ export class ShopControls {
     let coin: BagPoint | undefined
     const row = this.scene.add.container(x, y)
     const iconCount = tokens.filter((t) => typeof t !== 'string' && 'icon' in t).length
-    const units = tokens.filter((t) => typeof t !== 'string' && 'unit' in t).length
-    const room = max - iconCount * iconSize - (tokens.length - 1) * gap - units * UNIT.gap
+    const inTotal = tokens.length > 1 && tokens.some((t) => typeof t !== 'string' && 'struck' in t)
+    const room = max - iconCount * iconSize - (tokens.length - 1) * gap - (inTotal ? 2 * STRUCK_TOTAL.gap : 0)
     const words = tokens.map((token) => {
       if (typeof token !== 'string' && 'icon' in token) return undefined
       const value = wordOf(token)
@@ -564,16 +555,14 @@ export class ShopControls {
       const word = words[i]
       if (word) {
         word.setScale(word.scaleX * scale, 1)
-        const unit = typeof token !== 'string' && 'unit' in token ? token : undefined
-        if (unit) cursor += UNIT.gap
-        if (unit?.crossed) {
-          const over = unit.unit.length >= UNIT.longFrom ? 0 : UNIT.over
-          row.add(this.strike(cursor - over, word.displayWidth + over * 2))
-        }
+        const struck = typeof token !== 'string' && 'struck' in token
+        const over = struck && inTotal ? STRUCK_TOTAL.over : 0
+        if (struck && inTotal) cursor += STRUCK_TOTAL.gap
         word.x += cursor + Math.round(word.displayWidth / 2)
-        if (typeof token !== 'string' && 'struck' in token) row.add(this.strike(cursor, word.displayWidth))
+        if (struck) row.add(this.strike(cursor - over, word.displayWidth + over * 2))
         row.add(word)
         cursor += Math.round(word.displayWidth) + gap
+        if (struck && inTotal) cursor += STRUCK_TOTAL.gap
       } else if (typeof token !== 'string' && 'icon' in token) {
         const pos = cursor + iconSize / 2
         row.add(addIcon(this.scene, pos, 0, token.icon).setDisplaySize(iconSize, iconSize))
