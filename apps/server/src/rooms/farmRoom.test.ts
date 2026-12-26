@@ -180,6 +180,12 @@ import {
   TRAIL_MAP,
   isTrailSeatReply,
   TRAIL_MSG,
+  STALL_MSG,
+  STALL_REFUSAL,
+  stallPriceBand,
+  stallSpotOf,
+  type GateStallReply,
+  type StallAction,
   gateDoorOf,
   gateSpawnOf,
   planTrail,
@@ -241,6 +247,8 @@ interface RoomState {
   donated: number
   /** Mine rooms only (#180). */
   floor: number
+  /** The trail only (#763). */
+  stalls: Map<string, string>
   rocks?: Map<string, { ore: string; x: number; y: number }>
   passage?: MinePassageView
 }
@@ -4310,6 +4318,89 @@ describe('trail rooms (#337)', () => {
       const [farmer] = [...stateOf(back.room).farmers!.values()]
       expect(farmer!.x).toBeCloseTo(map.spawns.get(gateSpawnOf('Sítio da Ana junto'))!.x + 1)
       await back.room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'sells at a farm stall while its owner is away, and pays the owner only on collecting (#763)',
+    async () => {
+      const ana = await newFarmer('AnaBanca', 'Sítio da Ana banca')
+      const beto = await newFarmer('BetoBanca', 'Sítio do Beto banca')
+      const [seller, buyer] = [store.getPlayer(ana.id)!, store.getPlayer(beto.id)!]
+      const farm = seller.farm.name
+      const seat = async ({ id, cookie }: { id: string; cookie: string }) => {
+        store.getPlayer(id)!.location = { mapId: MAP_ID.trail, x: 0, y: 0 }
+        const reply = (await (await post(TRAIL_ROOM_JOIN_PATH, cookie, {})).json()) as TrailSeatReply
+        const room = await new Client(`${url}${ROOMS_WS_PATH}`).consumeSeatReservation(reply.seat as SeatReservation)
+        await until(() => stateOf(room).farmers?.has(room.sessionId))
+        const spot = stallSpotOf((await loadTrailMapBuilder())(reply.gates), farm)!
+        const answers = inbox<GateStallReply>(room, STALL_MSG.result)
+        const live = matchMaker.getLocalRoomById(room.roomId) as unknown as TrailRoom
+        return {
+          room,
+          docs: inbox<DocMessage>(room, FARM_MSG.doc),
+          stand: (dv = 0) => {
+            Object.assign(live.state.farmers.get(room.sessionId)!, { x: spot.x, y: spot.y + dv })
+          },
+          ask: (action: StallAction, message: object) => {
+            room.send(STALL_MSG[action], message)
+            return answers.next()
+          },
+        }
+      }
+      const price = stallPriceBand('tomate', 0).max
+      const offer = { itemId: 'tomate', quality: 0, qty: 5, price }
+      const order = { farm, slot: 0, ...offer, qty: 2 }
+      seller.inventory = [{ itemId: 'tomate', quality: 0, qty: 5 }]
+      buyer.inventory = []
+      buyer.wallet.reis = 1000 * price
+      seller.progress.level = 30 // far from the day's profit cap
+
+      // The owner puts them there, only beside their own stall.
+      const owner = await seat(ana)
+      owner.stand(10)
+      expect((await owner.ask('put', offer)).refusal).toBe(PLACE_REFUSAL.tooFar)
+      owner.stand()
+      expect((await owner.ask('put', offer)).refusal).toBeUndefined()
+      expect((await owner.ask('buy', order)).refusal).toBe(STALL_REFUSAL.ownStall)
+
+      // Whoever walks by sees what is for sale and buys, only standing there; the owner's screen gets the new doc.
+      const walker = await seat(beto)
+      const shown = () => stateOf(walker.room).stalls.get(farm)
+      await until(() => shown() !== undefined)
+      expect(JSON.parse(shown()!)).toEqual([{ slot: 0, ...offer }])
+      walker.stand(10)
+      expect((await walker.ask('buy', order)).refusal).toBe(PLACE_REFUSAL.tooFar)
+      walker.stand()
+      expect((await walker.ask('collect', {})).refusal).toBe(PLACE_REFUSAL.tooFar)
+      while (owner.docs.count > 0) await owner.docs.next()
+      const reis = seller.wallet.reis
+      expect((await walker.ask('buy', order)).doc.inventory).toEqual([{ itemId: 'tomate', quality: 0, qty: 2 }])
+      expect((await owner.docs.next()).doc.stall.slots[0]).toMatchObject({ qty: 3, sold: 2 })
+      expect(seller.stall.unreadSales).toEqual([])
+      await until(() => JSON.parse(shown()!)[0].qty === 3)
+      expect(JSON.parse(shown()!)).toEqual([{ slot: 0, ...offer, qty: 3 }])
+
+      // The connection drops: nothing sold is lost, and somebody still buys the rest meanwhile.
+      await dropConnection(owner.room)
+      await until(() => !notices.isConnected(ana.id))
+      expect((await walker.ask('buy', { ...order, qty: 3 })).refusal).toBeUndefined()
+      expect((await walker.ask('buy', { ...order, qty: 1 })).refusal).toBe(STALL_REFUSAL.gone)
+      await until(() => shown() === undefined)
+      expect(seller.stall.unreadSales).toEqual([{ name: 'BetoBanca', itemId: 'tomate', qty: 3, reis: 3 * price }])
+      expect(seller.wallet.reis).toBe(reis)
+
+      // Back again, the owner collects once.
+      const back = await seat(ana)
+      back.stand()
+      expect(await back.ask('collect', {})).toMatchObject({ collected: 5 * price })
+      expect((await back.ask('collect', {})).refusal).toBe(STALL_REFUSAL.nothingToCollect)
+      expect(seller.wallet.reis).toBe(reis + 5 * price)
+      expect(seller.stall.slots[0]).toBeNull()
+      await Promise.all([back.room.leave(), walker.room.leave()])
+      // The next test opens a trail of its own.
+      await until(() => matchMaker.getLocalRoomById(back.room.roomId) === undefined)
     },
     TIMEOUT_MS,
   )

@@ -445,6 +445,37 @@ describe('BagPanel shop controls', () => {
     expect(panel.selectedQty).toBe(1)
     expect(run).not.toHaveBeenCalled()
   })
+  it('speaks for the whole view until a cell is picked, and again once it is let go (#765)', () => {
+    const { scene } = makeScene()
+    let waiting = true
+    const view: BagView = {
+      shop: true,
+      tabIcon: 'cesta',
+      title: () => 'Sua banca',
+      emptyTitle: 'Vazio',
+      // The same item on two slots: only the slot tells them apart.
+      entries: () => [0, 1].map((slot) => ({ itemId: 'milho', quality: 0, qty: 1, label: '', slot })),
+      whole: () => (waiting ? { itemId: 'moeda', quality: 0, qty: 2, label: '' } : undefined),
+      nameOf: ({ slot }) => (slot === undefined ? 'Pra coletar' : 'Milho ' + slot),
+      dealOf: () => ({ kind: 'price', qty: 1, unit: 5 }),
+      actionOf: () => ({ label: 'Coletar' }),
+    }
+    const panel = new BagPanel(scene, [view], vi.fn())
+    panel.open([view])
+    const tapSecond = () => {
+      capturedContent!.onPointerDown?.(88, 85)
+      capturedContent!.onTap(88, 85)
+    }
+    expect(panel.footer()?.name).toBe('Pra coletar')
+    tapSecond()
+    panel.refresh()
+    expect(panel.footer()?.name).toBe('Milho 1')
+    tapSecond()
+    expect(panel.footer()?.name).toBe('Pra coletar')
+    waiting = false
+    panel.refresh()
+    expect(panel.footer()?.name).toBe('Milho 0')
+  })
   it('keeps all three controls inert at a one-unit cap', () => {
     const { panel, tap, run, play } = openShop(1)
     for (const x of [24, 68, 112]) tap(x)
