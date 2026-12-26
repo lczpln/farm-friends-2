@@ -533,7 +533,8 @@ it was drawn by the same artist as that house.
   and out-of-season pieces. `VILLAGE_MSG.buyDecoration {id, qty?}` defaults to one piece. The room checks the post,
   season, Nível, whole price and space via `decoration/purchase.ts` and sends `decorationResult`. A purchase takes
   no work slot. Each decoration id uses at most one stack per container, including transfers. Owned pieces stay
-  in the mixed Bolsa outside their season. Selling, gifting and placement are unavailable.
+  in the mixed Bolsa outside their season. They cannot be sold; they can be
+  gifted and placed (#282). `itemInfo` does not know them: a check for "is this an item" also asks `isDecorationId`.
   Dev-login `?bolsa=lenha:30,pedra:10` starts the Bolsa with those (`startAs.items`). Map pieces (#272) and the work site (#274) come later. tools/crops reads the same table (`REPAIR_STEPS`), never its own numbers.
 - Online only (Lucas, 2026-12-07): no mode without the server, the farm included; a PWA may cache assets, nothing
   more. Online farm (M3): the server decides everything (Lucas, 2026-12-07, always): the client only sends intents

@@ -3807,7 +3807,8 @@ describe('friends', () => {
     from.tools.tiers.vara = 0
     for (const list of [to.inventory, to.chest, to.shipping.items]) {
       list.push({ ...rod })
-      expect((await send()).status).toBe(409)
+      const refused = await send()
+      expect([refused.status, await refused.json()]).toEqual([409, { error: 'amigo-ja-tem-a-vara' }])
       expect(from.inventory).toEqual([rod])
       list.pop()
     }
