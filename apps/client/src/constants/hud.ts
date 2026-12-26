@@ -92,6 +92,18 @@ export const XP_RING_COLOURS = {
   restedDark: 0x90b830,
 } as const
 
+/** The meal clock shares the medal's gold ring, with a smaller face for the dish. */
+export const MEAL_RING = {
+  key: 'hud-anel-prato',
+  gapLeft: atDensity(3),
+  size: atDensity(18),
+  innerLine: 12.5,
+  bandFrom: 13.5,
+  bandTo: 16.5,
+  outerLine: 17.5,
+  iconSize: atDensity(12),
+} as const
+
 /** The medal's number in the button face with a 1 px dark shadow under it. */
 export const MEDAL_NUMBER = { shadowColour: 0x30140f, shadowOffset: 1 } as const
 

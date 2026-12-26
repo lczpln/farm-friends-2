@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { HUD_LAYER, WEATHER_LAYER } from '../../constants/hud'
+import { HUD_LAYER, MEAL_RING, WEATHER_LAYER } from '../../constants/hud'
 import {
   THEFT_DISC,
   THEFT_LIMIT,
@@ -23,6 +23,8 @@ import { DropShadow } from './DropShadow'
  * here, green when the player's own farm can lose nothing more today. A tap opens the panel with the limits.
  */
 export class TheftTag {
+  private readonly hit = new Phaser.Geom.Rectangle(0, 0, THEFT_DISC.touch, THEFT_DISC.touch)
+  private mealBeside = false
   private readonly disc: Phaser.GameObjects.Image
   private readonly shadow: DropShadow
   private readonly icon: Phaser.GameObjects.Image
@@ -43,8 +45,10 @@ export class TheftTag {
     this.disc = scene.add.image(0, 0, THEFT_DISC.key).setScrollFactor(0)
     this.disc
       .setInteractive({
-        hitArea: new Phaser.Geom.Rectangle(0, 0, THEFT_DISC.touch, THEFT_DISC.touch),
-        hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+        hitArea: this.hit,
+        // The top-left corner of the extra finger room belongs to the medal. The right edge belongs to the meal.
+        hitAreaCallback: (area: Phaser.Geom.Rectangle, x: number, y: number) =>
+          x + y >= 0 && x < area.right && area.contains(x, y),
         useHandCursor: true,
       })
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onTap)
@@ -149,8 +153,16 @@ export class TheftTag {
     this.placePip()
   }
 
+  /** Give the next disc its entire face. The count and padlock stay inside the thief's tap target. */
+  setMealBeside(present: boolean): void {
+    if (this.mealBeside === present) return
+    this.mealBeside = present
+    this.hit.x = present ? THEFT_DISC.size + MEAL_RING.gapLeft - THEFT_DISC.touch : 0
+    this.placePip()
+  }
+
   private placePip(): void {
-    const { offsetX, offsetY } = THEFT_PIP
+    const { offsetX, offsetY } = this.mealBeside ? THEFT_PIP.besideMeal : THEFT_PIP
     for (const pip of this.pips()) pip.setPosition(this.icon.x + offsetX, this.icon.y + offsetY, 1, this.disc.visible)
   }
 }

@@ -117,8 +117,8 @@ describe('the carpentry rows (#273)', () => {
       'forno',
       'ponte',
       'estufa',
-      'engenho',
       'viveiro',
+      'engenho',
     ])
   })
 
@@ -128,7 +128,9 @@ describe('the carpentry rows (#273)', () => {
     expect(rowOf(doc, 'ponte').state).toBe(CARPENTRY_ROW.level)
     expect(rowOf(farm(12), 'monjolo').state).toBe(CARPENTRY_ROW.level)
     expect(rowOf(farm(13), 'monjolo').state).toBe(CARPENTRY_ROW.orderable)
-    expect(rowOf(farm(50), 'forno').state).toBe(CARPENTRY_ROW.soon)
+    expect(rowOf(farm(15), 'forno').state).toBe(CARPENTRY_ROW.level)
+    expect(rowOf(farm(16), 'forno').state).toBe(CARPENTRY_ROW.orderable)
+    expect(rowOf(farm(50), 'engenho').state).toBe(CARPENTRY_ROW.soon)
   })
 
   it('marks what the player lacks', () => {

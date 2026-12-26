@@ -81,6 +81,7 @@ export const REPAIR_NAME: Readonly<Record<RepairId, string>> = {
 export const REPAIR_UNLOCK_WORDS: Readonly<Record<RepairUnlock, string>> = {
   [REPAIR_UNLOCK.dog]: 'chega o cachorro',
   [REPAIR_UNLOCK.riverRoad]: 'o Rio da estrada',
+  [REPAIR_UNLOCK.baking]: 'assa broa e doce de abóbora',
   [REPAIR_UNLOCK.flour]: 'transforma milho em fubá',
   [REPAIR_UNLOCK.soon]: 'em breve',
   [REPAIR_UNLOCK.estufa3]: '9 canteiros',

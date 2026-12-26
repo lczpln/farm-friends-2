@@ -8,6 +8,7 @@ describe('Tio Cedinho’s repair finishes', () => {
     ['estacao', 2, 'Estação ampliada', 'pluviômetro'],
     ['estacao', 3, 'Estação ampliada', 'higrômetro'],
     ['casinha', 1, 'Casinha consertada', 'chegou o cachorro'],
+    ['forno', 1, 'Forno consertado', 'assa broa e doce de abóbora'],
     ['monjolo', 1, 'Monjolo consertado', 'transforma milho em fubá'],
     ['ponte', 1, 'Ponte consertada', 'o Rio da estrada'],
     ['estufa', 1, 'Estufa consertada', '9 canteiros'],

@@ -4,6 +4,7 @@ import { materialsOf } from './materials'
 
 const icons: Partial<Record<RepairId, string>> = {
   monjolo: 'monjolo',
+  forno: 'forno',
   casinha: 'reparo-casinha',
   ponte: 'reparo-ponte',
   estufa: 'reparo-estufa',

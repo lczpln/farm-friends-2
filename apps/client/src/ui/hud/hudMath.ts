@@ -1,4 +1,4 @@
-import { levelSpan, type LevelProgress } from '@ff2/shared'
+import { HOUR_MS, MINUTE_MS, OVEN, levelSpan, type LevelProgress, type PlayerDoc } from '@ff2/shared'
 import { CLOCK, ENERGY_PER_SEGMENT, RESTED_RING, RING_LIGHT_STEPS, XP_RING, XP_RING_COLOURS } from '../../constants/hud'
 
 /**
@@ -94,6 +94,16 @@ function litTone(light: number): 0 | 1 | 2 | 3 {
   return 3
 }
 
+type RingShape = { size: number; innerLine: number; bandFrom: number; bandTo: number; outerLine: number }
+
+/** One visible step per minute, matching the countdown shown when tapped. */
+export function mealClock({ lastMeal, satisfiedUntil }: Pick<PlayerDoc, 'lastMeal' | 'satisfiedUntil'>, now: number) {
+  if (!lastMeal || now >= satisfiedUntil) return null
+  const remaining = satisfiedUntil - now
+  const minutes = Math.ceil(remaining / MINUTE_MS)
+  return { product: lastMeal, remaining, share: Math.min(1, (minutes * MINUTE_MS) / (OVEN.satietyHours * HOUR_MS)) }
+}
+
 const FULL_TURN = Math.PI * 2
 
 /** The point `radius` px from a ring's `centre`, `turn` (0..1) of the way round it, clockwise from the top. */
@@ -109,13 +119,19 @@ export function ringPoint(centre: { x: number; y: number }, turn: number, radius
  * left side is in shadow. A dark line parts the gold from the lime (critic r1: the two are close in value, and the same
  * to some colour-blind eyes).
  */
-export function ringPixel(x: number, y: number, share: number, restedTo: number = share): RingPixel {
-  const middle = XP_RING.size / 2
+export function ringPixel(
+  x: number,
+  y: number,
+  share: number,
+  restedTo: number = share,
+  shape: RingShape = XP_RING,
+): RingPixel {
+  const middle = shape.size / 2
   const dx = x + 0.5 - middle
   const dy = y + 0.5 - middle
   const distance = Math.hypot(dx, dy)
-  if (distance < XP_RING.innerLine || distance >= XP_RING.outerLine) return 'none'
-  if (distance < XP_RING.bandFrom || distance >= XP_RING.bandTo) return 'line'
+  if (distance < shape.innerLine || distance >= shape.outerLine) return 'none'
+  if (distance < shape.bandFrom || distance >= shape.bandTo) return 'line'
   // Outward direction against the light from the upper left: 1 faces the light.
   const light = -(dx + dy) / (distance * Math.SQRT2)
   // Clockwise from the top, 0..1 of the turn.
@@ -133,14 +149,19 @@ const BYTE = 255
 const CHANNELS = 4
 
 /**
- * Paints the XP ring at `share`, rested lime up to `restedTo`, into RGBA pixels XP_RING.size wide (the medal's ring,
+ * Paints the XP ring at `share`, rested lime up to `restedTo`, into RGBA pixels shape.size wide (the medal's ring,
  * or a full one for the level-up).
  */
-export function paintRing(data: Uint8ClampedArray, share: number, restedTo: number = share): void {
-  for (let y = 0; y < XP_RING.size; y++) {
-    for (let x = 0; x < XP_RING.size; x++) {
-      const i = (y * XP_RING.size + x) * CHANNELS
-      const kind = ringPixel(x, y, share, restedTo)
+export function paintRing(
+  data: Uint8ClampedArray,
+  share: number,
+  restedTo: number = share,
+  shape: RingShape = XP_RING,
+): void {
+  for (let y = 0; y < shape.size; y++) {
+    for (let x = 0; x < shape.size; x++) {
+      const i = (y * shape.size + x) * CHANNELS
+      const kind = ringPixel(x, y, share, restedTo, shape)
       if (kind === 'none') {
         data[i + 3] = 0
         continue

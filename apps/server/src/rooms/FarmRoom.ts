@@ -658,6 +658,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
         FARM_COMMAND.readThefts,
         FARM_COMMAND.readSmelt,
         FARM_COMMAND.skipTour,
+        FARM_COMMAND.comerFornada,
         FARM_COMMAND.equipFishingGear,
       ].some((kind) => kind === parsed.type)
     )

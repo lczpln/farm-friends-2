@@ -1,4 +1,5 @@
-import { FARM_COMMAND, isRodItem } from '@ff2/shared'
+import { waitWords } from '../ui/duration'
+import { FARM_COMMAND, FARM_REFUSAL, mealBlock, energyAt, isRodItem } from '@ff2/shared'
 import { SOUND } from '../constants/audio'
 import { ANA_SHOP } from '../constants/anaShop'
 import { SHOP_TEXT } from '../constants/shop'
@@ -119,6 +120,27 @@ export class FarmUi {
       },
       parts.placeAction,
       (level, seedId) => this.toast.show(SHOP_TEXT.plantLocked(level), seedId),
+      (product, quality) => {
+        const now = store.now()
+        const blocked = mealBlock(store.doc, now)
+        if (blocked === FARM_REFUSAL.satisfied) {
+          this.toast.showCooldown(
+            'Saciedade restante',
+            waitWords(store.doc.satisfiedUntil - now),
+            store.doc.lastMeal ?? product,
+          )
+          return
+        }
+        if (blocked === FARM_REFUSAL.fullEnergy) {
+          this.toast.show('Energia cheia', 'energia')
+          return
+        }
+        const before = energyAt(store.doc.energy, now)
+        const { refusal } = session.run({ type: FARM_COMMAND.comerFornada, product, quality })
+        this.audio.play(refusal ? SOUND.denied : SOUND.itemIn)
+        if (!refusal)
+          this.toast.show('+' + (Math.floor(store.doc.energy.current) - Math.floor(before)) + ' de energia', 'energia')
+      },
     )
     this.bag = new BagPanel(scene, this.bagViews.bag, (id) => this.audio.play(id))
     this.toast = new Toast(scene)
