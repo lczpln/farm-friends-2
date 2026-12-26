@@ -77,6 +77,7 @@ import { PlayerStore } from '../state/PlayerStore'
 import { forestCyclesOf, RemoteFarmers } from '../net/RemoteFarmers'
 import { showPlaceSign } from '../ui/PlaceSign'
 import { MineMouth } from '../forest/MineMouth'
+import { MinePin } from '../forest/MinePin'
 import { ForestSign } from '../forest/ForestSign'
 import { ForestPlanting } from '../forest/ForestPlanting'
 import { ForestWork, FOREST_SOUNDS } from '../forest/ForestWork'
@@ -128,6 +129,7 @@ export class ForestScene extends Phaser.Scene {
   /** A Lavra's mouth in the clearing past the bridge: boarded or open. */
   private mineMouth!: MineMouth
   private villagePin: VillagePin | undefined
+  private minePin: MinePin | undefined
   private bag!: BagPanel
   private gifts!: GiftFlow
   private toast!: Toast
@@ -438,19 +440,21 @@ export class ForestScene extends Phaser.Scene {
       (id) => this.audio.play(id),
     )
 
+    const pinBand = () => ({ top: this.hud.bottom, bottom: this.bottomTop })
+    const showPlace = (foot: Vec2) => () => {
+      this.audio.play(SOUND.tap)
+      walker.lookAt(foot.x, foot.y)
+    }
+    this.villagePin = undefined
     if (home) {
-      const gate = doorCentre(home)
-      const foot = tileToWorld(gate.x, gate.y, vec2())
-      this.villagePin = new VillagePin(
-        this,
-        foot,
-        [this.farmerPin],
-        () => ({ top: this.hud.bottom, bottom: this.bottomTop }),
-        () => {
-          this.audio.play(SOUND.tap)
-          walker.lookAt(foot.x, foot.y)
-        },
-      )
+      const foot = this.footOfDoor(home)
+      this.villagePin = new VillagePin(this, foot, [this.farmerPin], pinBand, showPlace(foot))
+    }
+    this.minePin = undefined
+    const mine = this.map.doors.find((door) => door.targetMap === MAP_ID.mine)
+    if (mine) {
+      const foot = this.footOfDoor(mine)
+      this.minePin = new MinePin(this, foot, [this.farmerPin, this.villagePin], pinBand, showPlace(foot))
     }
     this.pan = new CameraPan(
       this,
@@ -517,6 +521,7 @@ export class ForestScene extends Phaser.Scene {
     this.walker!.update(deltaMs)
     this.farmerPin.update(this.time.now)
     this.villagePin?.update(this.time.now)
+    this.minePin?.update(this.time.now)
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
@@ -536,6 +541,12 @@ export class ForestScene extends Phaser.Scene {
     this.work.ambience(this.lighting.hour.minute)
   }
 
+  /** The middle of a door on the ground, in world px. */
+  private footOfDoor(door: MapDoor): Vec2 {
+    const centre = doorCentre(door)
+    return tileToWorld(centre.x, centre.y, vec2())
+  }
+
   private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {
     return over.some(
       (o) =>
@@ -546,7 +557,8 @@ export class ForestScene extends Phaser.Scene {
         this.gifts.owns(o) ||
         this.planting?.owns(o) === true ||
         this.farmerPin.owns(o) ||
-        this.villagePin?.owns(o) === true,
+        this.villagePin?.owns(o) === true ||
+        this.minePin?.owns(o) === true,
     )
   }
 
