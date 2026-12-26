@@ -1011,15 +1011,7 @@ export class FarmScene extends Phaser.Scene {
     this.setUpActions(session)
     this.setUpEditing(session, pieceImages, shadows)
     if (session.canWork && this.room) {
-      this.werewolf = new Werewolf(
-        this,
-        this.room,
-        this.map,
-        pieceImages,
-        this.clearing.wilds,
-        this.ui.audio,
-        this.store.now(),
-      )
+      this.werewolf = new Werewolf(this, this.room, this.map, pieceImages, this.clearing.wilds, this.ui.audio)
     }
     this.setUpTimers()
     this.refresh()
@@ -1956,7 +1948,6 @@ export class FarmScene extends Phaser.Scene {
         !this.jar?.takesStage &&
         !this.tour?.step &&
         !this.store.doc.energy.sleep,
-      !!this.mover?.active,
     )
     this.ui.hud.updateClock(this.look.lighting.hour, this.sky)
   }
