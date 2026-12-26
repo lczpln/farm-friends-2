@@ -31,7 +31,7 @@ export class OrderStub {
     word.setPosition(Math.round(pay.x - word.width / 2), pay.wordY)
     this.coin = scene.add.image(pay.x, extra ? pay.coinWithSeedY : pay.coinY, ICONS_KEY, iconFrame(scene, COIN_ICON))
     this.amount = addScreenText(scene, LABEL_FONT_KEY)
-    this.xp = addScreenText(scene, LABEL_FONT_KEY)
+    this.xp = addScreenText(scene, NAME_FONT_KEY)
     this.body = scene.add.container(ticket.bodyWidth, 0, [
       addPaperShade(scene, this.paper),
       this.paper,
@@ -84,8 +84,10 @@ export class OrderStub {
     })
   }
 
-  hideCoin(): void {
+  /** The réis are gone: the coin and its amount, so the XP rises over clean paper. */
+  hidePay(): void {
     this.coin.setVisible(false)
+    this.amount.setVisible(false)
   }
 
   hideXp(): void {

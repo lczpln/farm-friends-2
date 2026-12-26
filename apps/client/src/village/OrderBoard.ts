@@ -213,7 +213,7 @@ export class OrderBoard {
       ticket?.tear()
     })
     at(beats.coinsLeave, () => this.payOut(ticket, delivered.reis, beats.coins))
-    at(beats.coinsGone, () => ticket?.hideCoin())
+    at(beats.coinsGone, () => ticket?.hidePay())
     at(beats.xpLeaves, () => this.giveXp(ticket, delivered.xpGain))
     if (order.extra) {
       const seedId = order.extra

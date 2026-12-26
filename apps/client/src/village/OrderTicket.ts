@@ -228,8 +228,8 @@ export class OrderTicket {
     burstSpecks(this.scene, this.root, holes, tear)
   }
 
-  hideCoin(): void {
-    if (this.alive) this.stub.hideCoin()
+  hidePay(): void {
+    if (this.alive) this.stub.hidePay()
   }
 
   hideXp(): void {

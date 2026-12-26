@@ -11,7 +11,7 @@ export interface DeliveryBeats {
   stamp: number
   tear: number
   coinsLeave: number
-  /** The coin on the stub is gone with the last one. */
+  /** The coin and the amount on the stub are gone with the last one. */
   coinsGone: number
   /** The XP lifts off the stub. */
   xpLeaves: number
@@ -40,7 +40,7 @@ export function deliveryBeats(order: { qty: number; reis: number; withSeed: bool
     tear: tearAt,
     coinsLeave,
     coinsGone: coinsLeave + coinLandings.spreadMs,
-    xpLeaves: coinsLeave + xp.afterCoinsMs,
+    xpLeaves: coinsLeave + coinLandings.spreadMs + xp.afterCoinsMs,
     seedPops: coinsLeave + seed.popMs,
     seedLeaves: coinsLeave + seed.leaveMs,
     dropStub: coinsLeave + (order.withSeed ? drop.withSeedMs : drop.ms),
