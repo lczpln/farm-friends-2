@@ -1,0 +1,26 @@
+{
+ "id": "caixote-banca",
+ "label": "Caixotinho da barraquinha",
+ "note": "The front of the small crate on the counter of banca-porteira (#756); the game draws the goods behind it.",
+ "glb": {
+  "file": "models/caixote-banca.glb",
+  "unit": 2,
+  "center": false,
+  "ground": false,
+  "textureMode": "material"
+ },
+ "materials": {
+  "caixote": {
+   "material": "tabuas",
+   "values": {
+    "color": "@madeira",
+    "brightness": 0.12
+   }
+  }
+ },
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "density": 2
+}

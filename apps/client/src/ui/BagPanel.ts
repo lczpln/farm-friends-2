@@ -51,6 +51,8 @@ export interface BagEntry {
   cellIcon?: string
   /** A small mark on the cell's top left (the coin of a slot sold in part). */
   badge?: string
+  /** An empty place to fill (a "+", #765): a tap on it turns to the tab with this index instead of picking it. */
+  opensTab?: number
   /** Shown faded (a seed of the day sold out at the crate, #135): its slot and icon paler (BAG.dimmedAlpha) and its icon grey, the count stays readable. */
   dimmed?: boolean
 }
@@ -65,6 +67,8 @@ export interface BagAction {
   /** Feedback on a denied tap only. Never submits the transaction. */
   onDisabled?(): void
   locked?: boolean
+  /** An icon before the label (the coin of "Coletar"). */
+  icon?: string
   /** Omit for single-step actions. A one-unit limit keeps both +/- buttons in place. */
   max?: number
   startMax?: boolean
@@ -108,6 +112,8 @@ export interface BagView {
   detailsOf?(entry: BagEntry, qty: number): readonly BagLine[]
   /** The tab's icon, shown open or closed. */
   tabIcon: string
+  /** The texture shown as the tab's icon instead, once painted: a seller's head (#766). */
+  tabPicture?(): string | undefined
   title(): string
   /** An icon after the open tab's title (the coin after the box's sum). */
   titleIcon?: string
@@ -629,7 +635,8 @@ export class BagPanel {
     const entry = this.selectedEntry()
     return entry && this.views[this.viewIndex]?.actionOf?.(entry)
   }
-  private showTab(index: number): void {
+  /** Turns to another tab of the open sheet. */
+  showTab(index: number): void {
     this.play(SOUND.tap)
     this.resetShop()
     this.viewIndex = index
@@ -692,6 +699,7 @@ export class BagPanel {
       if (!entry) return
       if (entry.artwork) c.icon.setTexture(entry.artwork.texture, entry.artwork.frame)
       else c.icon.setTexture(ICONS_KEY, iconFrame(this.scene, entry.cellIcon ?? entry.itemId))
+      c.icon.setOrigin(0.5, 0.5 + (entry.cellIcon ? BAG_SLOT.cellIconLift : 0))
       this.setGreyed(c, entry.dimmed === true)
       if (entry.mystery) c.icon.setTintMode(Phaser.TintModes.FILL).setTint(MYSTERY_COLOUR)
       else c.icon.setTintMode(Phaser.TintModes.MULTIPLY).clearTint()
@@ -701,6 +709,7 @@ export class BagPanel {
     })
     const tabs = this.views.map((v, i) => ({
       iconId: v.tabIcon,
+      picture: v.tabPicture?.(),
       title: v.title(),
       titleIcon: i === this.viewIndex && empty ? undefined : v.titleIcon,
       keepTitle: v.keepTitle,
@@ -852,6 +861,7 @@ export class BagPanel {
     const hit = this.shop ? this.aimedCell(x, y) : this.hitCell(x, y)
     if (!hit) return
     const { index, entry, cell } = hit
+    if (entry.opensTab !== undefined) return this.showTab(entry.opensTab)
     pressFeel(this.scene, [cell.icon])
     const view = this.views[this.viewIndex]
     const before = this.selected
