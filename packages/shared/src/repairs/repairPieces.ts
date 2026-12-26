@@ -18,7 +18,7 @@ export const REPAIR_FRAMES: Readonly<Partial<Record<RepairId, readonly string[]>
   [REPAIR_ID.monjolo]: ['monjolo_quebrada', 'monjolo_consertado'],
   [REPAIR_ID.forno]: ['forno_quebrada', 'forno_consertado'],
   [REPAIR_ID.engenho]: ['engenho_quebrada'],
-  [REPAIR_ID.viveiro]: ['viveiro_quebrada'],
+  [REPAIR_ID.viveiro]: ['viveiro_quebrada', 'viveiro_consertado'],
 }
 
 /** The zone kind over the bridge's deck: water the farmer may cross only once the bridge is repaired (#275). */
@@ -53,6 +53,7 @@ export function bicaAtLevel(map: GameMap, piece: MapPiece, level = 0): MapPiece 
 /** What everyone on a farm sees of its repairs: the level each reached, and the one Tio is working on now. */
 export interface RepairsView {
   oven?: Omit<NonNullable<PlayerDoc['oven']>, 'quality'>
+  nursery?: PlayerDoc['nursery']
   mill?: { startedAt: EpochMs; readyAt: EpochMs }
   levels: Partial<Record<RepairId, number>>
   working: RepairId | null
@@ -79,6 +80,7 @@ export function repairsView(doc: PlayerDoc, now: EpochMs): RepairsView {
   const what = doc.builds[0]?.what
   return {
     ...(doc.oven && { oven: { product: doc.oven.product, startedAt: doc.oven.startedAt, readyAt: doc.oven.readyAt } }),
+    ...(doc.nursery && { nursery: { ...doc.nursery } }),
     ...(doc.mill && { mill: { startedAt: doc.mill.startedAt, readyAt: doc.mill.readyAt } }),
     levels,
     working,
@@ -106,6 +108,7 @@ export function parseRepairsView(json: string | undefined): RepairsView {
     const view = JSON.parse(json) as Partial<RepairsView>
     return {
       ...(view.oven && { oven: view.oven }),
+      ...(view.nursery && { nursery: view.nursery }),
       ...(view.mill && { mill: view.mill }),
       levels: view.levels ?? {},
       working: view.working ?? null,

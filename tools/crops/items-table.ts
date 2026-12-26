@@ -115,32 +115,8 @@ export function itemTables(): string[] {
   heading('### Fruit trees')
   out.push(
     ...table(
-      [
-        'Tree',
-        'Level',
-        'Sapling',
-        'First fruit',
-        'Harvest every',
-        'Per harvest',
-        'Net / day (with season)',
-        'Pays back in',
-        'Max',
-      ],
-      cat.TREES.map((t) => {
-        const [n, lv, d, first, every, g, mx] = t
-        const net = cat.treeNetPerDay(t)
-        return [
-          n,
-          lv,
-          reis(cat.price(d, lv)),
-          `${first} d`,
-          `${every} d`,
-          reis(cat.day(lv) * g),
-          reis(net),
-          `${fixed(first + cat.price(d, lv) / net, 0)} d`,
-          mx,
-        ]
-      }),
+      ['Fruit', 'Level', 'Fair sapling', 'First fruit', 'Harvest in season', 'Units per harvest', 'Common unit'],
+      cat.TREES.map((t) => [t.name, t.level, reis(t.fair), t.first + ' d', t.interval + ' d', t.units, reis(t.price)]),
     ),
   )
 

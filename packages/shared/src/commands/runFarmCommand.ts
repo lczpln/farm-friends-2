@@ -1,5 +1,7 @@
 import { collectCheese, pressMilk } from './press'
 import { bake, collectBatch, eatBaked } from './oven'
+import { startNursery, collectSapling } from './nursery'
+
 import { grindCorn, collectFlour } from './monjolo'
 import { craftMachine, collectMachine } from './machines'
 import { orderRepair, repairLevelOf, REPAIR_REFUSAL } from '../repairs/repairs'
@@ -186,7 +188,7 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return typeof result === 'string' ? outcome(result) : { refusal: null, cut: result }
     }
     case FARM_COMMAND.plantTree: {
-      const result = plantTree(ctx, command.u, command.v)
+      const result = plantTree(ctx, command.u, command.v, command.sapling)
       return typeof result === 'string' ? outcome(result) : { refusal: null, planted: result }
     }
     case FARM_COMMAND.growGarden: {
@@ -275,6 +277,10 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return outcome(bake(ctx.doc, command.product, command.quality, ctx.now))
     case FARM_COMMAND.retirarFornada:
       return outcome(collectBatch(ctx.doc, ctx.now))
+    case FARM_COMMAND.fazerMuda:
+      return outcome(startNursery(ctx, command.fruit, command.quality))
+    case FARM_COMMAND.pegarMuda:
+      return outcome(collectSapling(ctx, command.sapling))
     case FARM_COMMAND.moerMilho:
       return outcome(grindCorn(ctx.doc, command.quality, ctx.now))
     case FARM_COMMAND.pegarFuba:

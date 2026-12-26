@@ -1,3 +1,4 @@
+import { ORCHARD } from '@ff2/shared'
 import {
   atDensity,
   FARM_PIECE,
@@ -201,6 +202,7 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   [`piece:${VILLAGE_PIECE.donationBox}`]: [ACTION.donate],
   /** The order board on the village mural (#194): any hour. */
   /** Wild things (Lucas 2026-12-10): weeds with the foice, trees and stumps with the machado, rocks with the picareta. */
+  ...Object.fromEntries(ORCHARD.map((t) => ['piece:' + t.tree, [ACTION.gather]])),
   ...Object.fromEntries(WILD_TARGETS.map(([frame, action]) => [`piece:${frame}`, [action]])),
 }
 /** Action names shown to the player (pt-BR). */

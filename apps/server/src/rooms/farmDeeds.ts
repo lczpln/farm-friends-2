@@ -110,6 +110,10 @@ export function deedOf(command: PlayerCommand, scene: DeedScene): Told | undefin
       const milk = pressOf(doc, command.press)?.press?.milk
       return pieceDeed(THING_DEED.takeCheese, pieceById(map, command.press), milk && cheeseForMilk(milk))
     }
+    case FARM_COMMAND.fazerMuda:
+      return pieceDeed(THING_DEED.sowNursery, pieceNamed(map, FARM_PIECE.viveiro), command.fruit)
+    case FARM_COMMAND.pegarMuda:
+      return pieceDeed(THING_DEED.takeSapling, pieceNamed(map, FARM_PIECE.viveiro), command.sapling)
     case FARM_COMMAND.moerMilho:
       return pieceDeed(THING_DEED.millCorn, pieceNamed(map, FARM_PIECE.monjolo), MONJOLO.input)
     case FARM_COMMAND.pegarFuba:

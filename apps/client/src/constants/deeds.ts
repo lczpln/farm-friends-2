@@ -85,6 +85,8 @@ export const DEED_LOOK: Readonly<Record<DeedAction, DeedLook>> = {
   [THING_DEED.grind]: { sound: 'moedor' },
   [THING_DEED.press]: { sound: 'prensa' },
   [THING_DEED.takeCheese]: {},
+  [THING_DEED.sowNursery]: { sound: SOUND.toolStowed },
+  [THING_DEED.takeSapling]: { sound: SOUND.toolTaken },
   [THING_DEED.millCorn]: { sound: SOUND.toolStowed },
   [THING_DEED.takeFlour]: { sound: SOUND.toolTaken },
   [THING_DEED.bake]: { sound: SOUND.toolStowed },

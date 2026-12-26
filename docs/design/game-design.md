@@ -281,7 +281,7 @@ Details below are *proposed:*
   produce by season, plus native ones (mango, jabuticaba). They are no longer plot seeds.
 - **Trees touch everything:** leaf litter feeds soil life, roots stop erosion, shade keeps moisture but slows sun
   crops beside it, transpiration feeds rain (section 6a).
-- **Nursery (viveiro)** repair: grows saplings to plant or give to family.
+- **Nursery (viveiro)** converts a fruit into a sapling in six hours after the level 33 repair. See [orchard rules](frutiferas.md).
 
 ## 6d. Crops and pests
 

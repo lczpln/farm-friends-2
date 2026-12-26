@@ -15,6 +15,8 @@ export const ITEM_KIND = {
   ore: 'ore',
   /** A seed that grows a tree on grass, not a crop in a plot (#149, #150). */
   treeSeed: 'treeSeed',
+  sapling: 'sapling',
+  fruit: 'fruit',
   /** Bars smelted from ore (#173): what the forge's tool upgrades take (#170), never sold to Danilo. */
   bar: 'bar',
   /** Racao for the coop's hens (#228): not sold, bought from Tia Lurdinha or ground from milho and capim. */
@@ -34,6 +36,7 @@ export const SELLABLE_KINDS: readonly ItemKind[] = [
   ITEM_KIND.fish,
   ITEM_KIND.material,
   ITEM_KIND.treeSeed,
+  ITEM_KIND.fruit,
   ITEM_KIND.egg,
   ITEM_KIND.milk,
   ITEM_KIND.flour,

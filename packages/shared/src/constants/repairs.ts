@@ -21,6 +21,7 @@ export const REPAIR_IDS: readonly RepairId[] = Object.values(REPAIR_ID)
 /** What a repair level unlocks: an id the unlock code of each system switches on. */
 export const REPAIR_UNLOCK = {
   flour: 'fuba',
+  nursery: 'mudas',
   baking: 'assar',
   dog: 'dog',
   riverRoad: 'rio-da-estrada',
@@ -72,7 +73,7 @@ export const REPAIRS: Readonly<Record<RepairId, readonly RepairLevel[]>> = {
     level(34, 270_000, 90, 80, 14, REPAIR_UNLOCK.estufa5),
   ],
   engenho: [level(84, 180_000, 120, 80, 12, REPAIR_UNLOCK.soon)],
-  viveiro: [level(33, 250_000, 80, 60, 6, REPAIR_UNLOCK.soon)],
+  viveiro: [level(33, 45_000, 80, 60, 6, REPAIR_UNLOCK.nursery)],
   estacao: [
     level(7, 2_400, 30, 10, 2, REPAIR_UNLOCK.barometer),
     { ...level(15, 13_000, 40, 30, 4, REPAIR_UNLOCK.gauge), copperBars: 3 },
@@ -86,4 +87,4 @@ export const REPAIRS: Readonly<Record<RepairId, readonly RepairLevel[]>> = {
 }
 
 /** The repairs that show "Em breve" in the beta (their workshops come later, #269): turning one on is one line. */
-export const REPAIRS_SOON: ReadonlySet<RepairId> = new Set([REPAIR_ID.engenho, REPAIR_ID.viveiro])
+export const REPAIRS_SOON: ReadonlySet<RepairId> = new Set([REPAIR_ID.engenho])

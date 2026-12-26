@@ -258,6 +258,7 @@ describe('village unlocks (#290)', () => {
       [29, 'estacao-higrometro'],
       [30, 'celeiro'],
       [31, 'galinheiro-12'],
+      [33, 'viveiro'],
       [34, 'celeiro-8'],
       [34, 'estufa-5'],
       [36, 'bica'],

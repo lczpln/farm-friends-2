@@ -1,4 +1,5 @@
 import type { TheftScene } from '../village/theftLetters'
+import { treeForSapling, treeForFruit } from '../items/treeSapling'
 import { isOvenProduct, type OvenProduct } from '../constants/oven'
 import { GARDEN_STEPS } from '../farming/garden'
 import { isMachineId, type MachineId } from '../constants/machines'
@@ -74,6 +75,8 @@ export const FARM_COMMAND = {
   assar: 'assar',
   comerFornada: 'comerFornada',
   retirarFornada: 'retirarFornada',
+  fazerMuda: 'fazerMuda',
+  pegarMuda: 'pegarMuda',
   moerMilho: 'moerMilho',
   pegarFuba: 'pegarFuba',
   construirMaquina: 'construirMaquina',
@@ -162,6 +165,7 @@ export interface CutCommand {
 /** Plants a tree seed on the grass cell (u, v) (#150); the server checks the room around it. */
 export interface PlantTreeCommand {
   type: typeof FARM_COMMAND.plantTree
+  sapling?: string
   u: number
   v: number
 }
@@ -306,6 +310,8 @@ export type PlayerCommand =
   | { type: typeof FARM_COMMAND.assar; product: OvenProduct; quality: number }
   | { type: typeof FARM_COMMAND.retirarFornada }
   | { type: typeof FARM_COMMAND.moerMilho; quality: number }
+  | { type: typeof FARM_COMMAND.fazerMuda; fruit: string; quality: number }
+  | { type: typeof FARM_COMMAND.pegarMuda; sapling: string }
   | { type: typeof FARM_COMMAND.pegarFuba }
   | { type: typeof FARM_COMMAND.construirMaquina; machine: MachineId }
   | { type: typeof FARM_COMMAND.pegarMaquina }
@@ -395,7 +401,10 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     case FARM_COMMAND.cut:
       return isPieceId(raw.pieceId) ? { type: raw.type, pieceId: raw.pieceId } : null
     case FARM_COMMAND.plantTree:
-      return isCell(raw.u) && isCell(raw.v) ? { type: raw.type, u: raw.u, v: raw.v } : null
+      if (raw.sapling !== undefined && !treeForSapling(raw.sapling)) return null
+      return isCell(raw.u) && isCell(raw.v)
+        ? { type: raw.type, u: raw.u, v: raw.v, ...(typeof raw.sapling === 'string' && { sapling: raw.sapling }) }
+        : null
     case FARM_COMMAND.construirMaquina:
       return isMachineId(raw.machine) ? { type: raw.type, machine: raw.machine } : null
     case FARM_COMMAND.comerFornada:
@@ -405,6 +414,14 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
         : null
     case FARM_COMMAND.moerMilho:
       return isQuality(raw.quality) ? { type: raw.type, quality: raw.quality } : null
+    case FARM_COMMAND.fazerMuda:
+      return typeof raw.fruit === 'string' && treeForFruit(raw.fruit) && isQuality(raw.quality)
+        ? { type: raw.type, fruit: raw.fruit, quality: raw.quality }
+        : null
+    case FARM_COMMAND.pegarMuda:
+      return typeof raw.sapling === 'string' && treeForSapling(raw.sapling)
+        ? { type: raw.type, sapling: raw.sapling }
+        : null
     case FARM_COMMAND.retirarFornada:
     case FARM_COMMAND.pegarFuba:
     case FARM_COMMAND.pegarMaquina:

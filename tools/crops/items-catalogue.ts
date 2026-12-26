@@ -145,23 +145,8 @@ export const DOG_TRAINING: readonly (readonly [level: number, days: number])[] =
   [25, 0.8],
 ]
 
-// --- Fruit trees and vines (design 6c; crops-balance.md section 3). Planted on a tile, not a plot. ---
-export type Tree = readonly [
-  name: string,
-  level: number,
-  saplingDays: number,
-  firstFruitDays: number,
-  everyDays: number,
-  grossPerHarvest: number,
-  maxOnFarm: number,
-]
-export const TREES: readonly Tree[] = [
-  ['Uva (parreira)', 12, 0.25, 3, 1, 0.025, 6],
-  ['Jabuticabeira', 18, 0.3, 5, 2, 0.05, 4],
-  ['Laranjeira', 22, 0.35, 6, 2, 0.05, 6],
-  ['Mangueira', 28, 0.4, 7, 2, 0.06, 4],
-]
-export const IN_SEASON_SHARE = 0.5 // fruit only in its season: about half the year
+// Fruit tree prices and harvests are shared with both the game and fruit-sim.ts.
+export { ORCHARD as TREES } from '@ff2/shared'
 
 // --- Workshops (design 6e). Building materials are made for repairs; food workshops add value to crops. ---
 type WorkshopOutput = readonly [output: string, workshop: string, inputs: string, hours: number, makes: number]
@@ -282,7 +267,7 @@ export const MUTIRAO_CUT = 0.1 // each friend's hand takes 10 % off the timer, o
 /** [item, price rule] */
 export const FAIR: readonly (readonly [item: string, rule: string])[] = [
   ['Semente rara ★★ (colheita sai ★★)', '3× a semente comum'],
-  ['Muda de árvore frutífera (antes do viveiro)', '1,5× a muda do viveiro'],
+  ['Muda de árvore frutífera', 'Preço por espécie na feira, uma fruta no viveiro'],
   ['Peça de conserto (tábua, telha, prego, vidro)', '2,5× o valor de venda'],
   ['Madeira e pedra (até 40 de cada por dia)', '3× o valor de venda'],
   ['Isca boa', '40 réis × nível de vara'],
@@ -326,11 +311,6 @@ export function shelterPrice(animal: Animal, size: number): number {
 export function animalNetPerDay(animal: Animal): number {
   const [, level, , , , , , gross, feed] = animal
   return day(level) * gross * (1 - feed)
-}
-
-export function treeNetPerDay(tree: Tree): number {
-  const [, level, , , every, gross] = tree
-  return ((day(level) * gross) / every) * IN_SEASON_SHARE
 }
 
 /** What a purchase does, as the spending simulation understands it. */

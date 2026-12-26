@@ -1,3 +1,4 @@
+import { orchardFrame } from '../items/treeSapling'
 import { BIOME_PACE } from '../constants/biomePace'
 import { FORAGE_FRAMES } from '../items/materials'
 import { fieldZoneOrigin, GARDEN_START } from '../farming/garden'
@@ -281,6 +282,8 @@ function regrowAtOfMapStump(doc: PlayerDoc, spot: WildSpot): EpochMs | null {
  * tree from day 8. Null for anything else.
  */
 export function plantedTreeNow(state: WildState, now: EpochMs): WildNow | null {
+  const fruit = orchardFrame(state, now)
+  if (fruit) return { stage: fruit, hits: 0, regrowAt: state.regrowAt }
   if (state.stage !== WILD_FRAME.seedHole || state.regrowAt === null) return null
   const left = state.regrowAt - now
   if (left <= 0) return { stage: TREE_SEED_TREE, hits: 0, regrowAt: null }

@@ -2,6 +2,7 @@ import { machineCountdown } from '../edit/machineActions'
 import { NOTHING_OVERHEAD } from '../chores/pinPose'
 import { SceneChores } from '../chores/SceneChores'
 import { mealBlock } from '@ff2/shared'
+import { Nursery } from '../farm/Nursery'
 import { Oven } from '../farm/Oven'
 import { Monjolo } from '../farm/Monjolo'
 import { Workbench } from '../farm/Workbench'
@@ -275,6 +276,7 @@ export class FarmScene extends Phaser.Scene {
   private farmInput!: FarmInput
   private monjolo?: Monjolo
   private lastMealBlock?: ReturnType<typeof mealBlock>
+  private nursery?: Nursery
   private oven?: Oven
   private bench?: Workbench
   private touch!: FarmTouch
@@ -305,6 +307,7 @@ export class FarmScene extends Phaser.Scene {
     this.mover = undefined
     this.syncEdit = undefined
     this.monjolo = undefined
+    this.nursery = undefined
     this.oven = undefined
     this.bench = undefined
     this.waitingAtGate = false
@@ -775,6 +778,18 @@ export class FarmScene extends Phaser.Scene {
         this.map.pieces[pieceImages.indexOf(oven)]!.id,
         this.look.lighting,
         () => this.repairsNow().oven,
+        () => this.feedback.emit('bagFull', { toast: true }),
+      )
+    const nursery = this.repairPieces.imageOf(REPAIR_ID.viveiro)
+    if (nursery)
+      this.nursery = new Nursery(
+        this,
+        session,
+        this.ui,
+        this.space,
+        nursery,
+        this.map.pieces[pieceImages.indexOf(nursery)]!.id,
+        () => this.repairsNow().nursery,
         () => this.feedback.emit('bagFull', { toast: true }),
       )
     const mill = this.repairPieces.imageOf(REPAIR_ID.monjolo)
@@ -1432,6 +1447,7 @@ export class FarmScene extends Phaser.Scene {
       }
     })
     this.touch = new FarmTouch({
+      nursery: () => this.nursery,
       monjolo: () => this.monjolo,
       oven: () => this.oven,
       bench: () => this.bench,
@@ -1861,6 +1877,7 @@ export class FarmScene extends Phaser.Scene {
     this.repairPieces?.site?.update(deltaMs)
     this.syncEdit?.()
     this.oven?.update(!!this.mover?.active || this.currentArea !== MAP_ID.farm, this.bubbles.selectedPiece)
+    this.nursery?.update(!!this.mover?.active || this.currentArea !== MAP_ID.farm, this.bubbles.selectedPiece)
     this.monjolo?.update(!!this.mover?.active || this.currentArea !== MAP_ID.farm)
     this.bench?.update(!!this.mover?.active || this.currentArea !== MAP_ID.farm)
     this.mover?.update(deltaMs, this.connection?.blocksPlay ?? false)

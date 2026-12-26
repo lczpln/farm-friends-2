@@ -1,9 +1,12 @@
+import { DAY_MS } from '../constants/time'
 import { ENERGY_COST, hasEnergy, spendEnergy } from '../energy/energy'
 import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plots'
 import { countOf, removeItem } from '../inventory/inventory'
 import { TREE_SEED } from '../items/treeSeed'
-import type { Cell } from './growthGround'
-import { plantedFootOf, TreeRoom } from './treeRoom'
+import { treeForSapling, treeForFrame, type FruitTree } from '../items/treeSapling'
+import { cellsOfPiece, type Cell } from './growthGround'
+import { pieceAt } from './wildCollision'
+import { fruitTreesTooClose, plantedFootOf, TreeRoom } from './treeRoom'
 import { freeGrassNow, type Standing } from './wildGrowth'
 import { isTreeFrame, TREE_SEED_GROW_MS, TREE_SEED_TREE, WILD_FRAME } from './wildSheets'
 
@@ -30,30 +33,43 @@ const TREE_STAGES: ReadonlySet<string> = new Set([
 ])
 
 export function isTreeStage(frame: string): boolean {
-  return TREE_STAGES.has(frame) || isTreeFrame(frame)
+  return !!treeForFrame(frame) || TREE_STAGES.has(frame) || isTreeFrame(frame)
 }
 
-/** Whether a tree seed from the bag can go in this cell now, with the seeds marked before it (`sown`) in the ground. */
-export function checkPlantTree(ctx: FarmContext, u: number, v: number, sown: readonly Cell[] = []): FarmRefusal | null {
-  if (countOf(ctx.doc.inventory, TREE_SEED.id) < 1) return FARM_REFUSAL.noSeed
-  const noRoom = treeRoomRefusal(ctx, { u, v }, sown)
+type SownTree = Cell & { seedId?: string }
+
+/** The preview and server use the same room, energy and bag checks for both planting routes. */
+export function checkPlantTree(
+  ctx: FarmContext,
+  u: number,
+  v: number,
+  sown: readonly SownTree[] = [],
+  item: string = TREE_SEED.id,
+): FarmRefusal | null {
+  const fruit = treeForSapling(item)
+  if (item !== TREE_SEED.id && !fruit) return FARM_REFUSAL.noSeed
+  if (fruit && ctx.doc.progress.level < fruit.level) return FARM_REFUSAL.locked
+  if (countOf(ctx.doc.inventory, item) < 1) return FARM_REFUSAL.noSeed
+  const noRoom = treeRoomRefusal(ctx, { u, v }, sown, fruit)
   if (noRoom) return noRoom
   if (!hasEnergy(ctx.doc.energy, TREE_PLANT_ENERGY, ctx.now)) return FARM_REFUSAL.noEnergy
   return null
 }
 
 /** Plants a tree seed in a cell; returns the planted thing's `wilds` key, or why not. */
-export function plantTree(ctx: FarmContext, u: number, v: number): number | FarmRefusal {
-  const refusal = checkPlantTree(ctx, u, v)
+export function plantTree(ctx: FarmContext, u: number, v: number, item: string = TREE_SEED.id): number | FarmRefusal {
+  const refusal = checkPlantTree(ctx, u, v, [], item)
   if (refusal) return refusal
   const { doc, now } = ctx
   spendEnergy(doc.energy, TREE_PLANT_ENERGY, now)
-  removeItem(doc.inventory, TREE_SEED.id, 1)
+  removeItem(doc.inventory, item, 1)
+  // Keep the canonical saved seed hole. plantedTreeNow derives every frame from the time remaining.
+  const fruit = treeForSapling(item)
   const id = doc.wildGrowth.nextId++
   doc.wilds[id] = {
-    stage: WILD_FRAME.seedHole,
+    stage: fruit ? fruit.tree + '_muda' : WILD_FRAME.seedHole,
     hits: 0,
-    regrowAt: now + TREE_SEED_GROW_MS,
+    regrowAt: now + (fruit ? fruit.first * DAY_MS : TREE_SEED_GROW_MS),
     at: plantedFootOf({ u, v }),
   }
   return id
@@ -68,13 +84,32 @@ function isTightBesideTree(thing: Standing): boolean {
 }
 
 /** Why a tree has no room in the cell now, or null; `sown`: seeds marked and still to be planted, which keep their room. */
-function treeRoomRefusal(ctx: FarmContext, cell: Cell, sown: readonly Cell[]): FarmRefusal | null {
+function treeRoomRefusal(
+  ctx: FarmContext,
+  cell: Cell,
+  sown: readonly SownTree[],
+  fruit?: FruitTree,
+): FarmRefusal | null {
   const wilds = ctx.wilds
   // A farm with no ground to grow on (no map wild pieces) has room for none.
   if (!wilds?.growth) return FARM_REFUSAL.noRoomForTree
   const { grass, standing } = freeGrassNow(ctx, wilds, wilds.growth, [], undefined, isTightBesideTree)
   const trees = standing.filter((thing) => isTreeStage(thing.stage)).map((thing) => thing.foot)
   const solid = standing.filter((thing) => thing.solid).flatMap((thing) => thing.cells)
-  const template = wilds.templateOf(TREE_SEED_TREE)
+  const fruitTrees = standing.filter((thing) => treeForFrame(thing.stage)).map((thing) => thing.foot)
+  // A seed already queued in the client reserves its adult footprint too.
+  for (const seed of sown) {
+    const other = treeForSapling(seed.seedId)
+    if (!other) continue
+    fruitTrees.push(seed)
+    const piece = wilds.templateOf(other.tree)
+    if (piece) {
+      const cells = cellsOfPiece(pieceAt(piece, plantedFootOf(seed)))
+      grass.takeOnly(cells)
+      solid.push(...cells)
+    }
+  }
+  if (fruit && fruitTrees.some((other) => fruitTreesTooClose(other, cell))) return FARM_REFUSAL.fruitTreesTooClose
+  const template = wilds.templateOf(fruit?.tree ?? TREE_SEED_TREE)
   return new TreeRoom({ grass, trees: [...trees, ...sown], solid, template }).refusal(cell)
 }

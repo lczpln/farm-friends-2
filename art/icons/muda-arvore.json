@@ -1,0 +1,56 @@
+{
+ "id": "muda-arvore",
+ "label": "Muda de árvore",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "E": "@folha+2",
+   "F": "@folha+1",
+   "G": "@folha",
+   "H": "@folha-2",
+   "P": "@grama+1",
+   "I": "@laranja+1",
+   "J": "@laranja-1",
+   "K": "@tijolo-1",
+   "Q": "@terra-arada"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "......................EFFFFF....",
+   "....................EEFFFGGH....",
+   "..................EEFFFFGGGH....",
+   ".................EFFFGGGGGH.....",
+   "....EEEEE.......EFFFGHEGHH......",
+   "....EFFFFFE.....FFGHEHHHH.......",
+   "....EFFGGGGH....FGHHHH..........",
+   ".....FFGEGGGH..PGHH.............",
+   "......GGHEGGH..PH...............",
+   ".......GHHHEHH.PH...EEFFFF......",
+   ".........HHHHHPH..EEFFGGGH......",
+   "..............PH.EFFGGGGH.......",
+   "..............PHFGGGHHHH........",
+   "..............PGHHHHH...........",
+   "..............GH................",
+   "..........IIIIQGIIIIII..........",
+   "........IQQQHHGHQQQQQQJJ........",
+   "........IQHQQQQQQQHHHQQK........",
+   "........IIIIIJJJJJJJJJJK........",
+   "........IJJJJJJJJJJJJKKK........",
+   ".........KKKKKKKKKKKKKK.........",
+   ".........JIJJJJJJJJJJKK.........",
+   ".........JIJJJJJJJJJKKK.........",
+   "..........IJJJJJJJJJKK..........",
+   "..........IJJJJJJJJKKK..........",
+   "..........JJJJJJJKKKKK..........",
+   "...........KKKKKKKKKK...........",
+   "................................",
+   "................................"
+  ]
+ }
+}

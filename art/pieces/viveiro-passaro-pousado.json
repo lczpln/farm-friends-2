@@ -1,0 +1,49 @@
+{
+ "id": "viveiro-passaro-pousado",
+ "label": "Viveiro · pássaro pousado",
+ "note": "Ground songbird for the working nursery (#269). Colours follow the ambience icon. Equal canvas and anchor for all poses.",
+ "footprint": false,
+ "parts": [
+  {
+   "id": "passaro",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "A": "@madeira+1",
+     "B": "@madeira-1",
+     "C": "@madeira",
+     "D": "@contorno",
+     "E": "@milho",
+     "F": "@milho-1",
+     "G": "@laranja-1",
+     "H": "@laranja+1",
+     "I": "@laranja",
+     "J": "@madeira-escura"
+    },
+    "rows": [
+     "................",
+     "................",
+     ".........AAAB...",
+     "........ACCCCB..",
+     ".......ACCDACEF.",
+     "....AAACCCACBF..",
+     "...ACCCCBBCBB...",
+     "..ACCCCBHHHG....",
+     "AACBBCBHIIG.....",
+     "B...BBBGGG......",
+     ".....J..J.......",
+     ".....JJ.JJ......"
+    ],
+    "shade": false
+   }
+  }
+ ],
+ "outline": {
+  "place": "outside"
+ }
+}

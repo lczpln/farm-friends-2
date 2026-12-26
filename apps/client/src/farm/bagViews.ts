@@ -21,6 +21,8 @@ import {
   isSellableItem,
   itemInfo,
   priceAtQuality,
+  treeForSapling,
+  FRUIT_TREE_SPACING,
   TREE_SEED,
   INVENTORY,
   pendingLoot,
@@ -54,6 +56,7 @@ const BAG_ORDER = new Map(
 const stackEntry = (stack: ItemStack): BagEntry => ({
   ...stack,
   label: String(stack.qty),
+  badge: treeForSapling(stack.itemId)?.fruit,
 })
 export const stackEntries = (stacks: readonly ItemStack[]): BagEntry[] =>
   [...stacks]
@@ -82,6 +85,7 @@ export function giftEntries(doc: PlayerDoc) {
 }
 /** Why this item cannot be a gift, in the words the player reads, or nothing when it can. */
 export function giftLock(doc: PlayerDoc, itemId: string) {
+  if (treeForSapling(itemId)) return 'Plante na sua fazenda'
   return isDecorationId(itemId) ? GIFT_REFUSAL_TEXT[GIFT_REFUSAL.decoration] : gearLock(doc, itemId)
 }
 export function gearLock(doc: PlayerDoc, itemId: string) {
@@ -163,7 +167,7 @@ export function createBagView(
           ...(onLockedSeed && { onDisabled: () => onLockedSeed(crop.unlockLevel, itemId) }),
         }
       }
-      const seed = quality === 0 && (itemId === TREE_SEED.id || !!crop)
+      const seed = quality === 0 && (treeForSapling(itemId) || itemId === TREE_SEED.id || !!crop)
       if (seed && holdSeed) return { label: SHOP_TEXT.plant, run: () => holdSeed(itemId) }
       return {
         label: isPlaceableId(itemId) ? SHOP_TEXT.place : seed ? SHOP_TEXT.plant : SHOP_TEXT.use,
@@ -174,9 +178,19 @@ export function createBagView(
     title: () => HUD_TEXT.bag,
     emptyTitle: HUD_TEXT.emptyBag,
     entries: () => [
-      ...stackEntries(doc.inventory),
+      ...stackEntries(doc.inventory).map((entry) => ({ ...entry, previewFrame: treeForSapling(entry.itemId)?.tree })),
       ...stackEntries(pendingLoot(doc)).map((entry) => ({ ...entry, pendingLoot: true })),
     ],
+    detailsOf: ({ itemId }) => {
+      const t = treeForSapling(itemId)
+      if (t)
+        return [
+          [{ icon: t.fruit }, 'Produz ' + t.name.toLowerCase()],
+          ['Plante na grama'],
+          [FRUIT_TREE_SPACING + ' casas entre pés'],
+        ]
+      return undefined
+    },
     descriptionOf: ({ itemId, pendingLoot }) =>
       pendingLoot ? 'LIBERA AO SAIR' : FORAGE_IDS.has(itemId) ? 'VENDA OU GUARDE' : ANA_SHOP.tip[itemId]?.toUpperCase(),
     dealOf: (entry) =>

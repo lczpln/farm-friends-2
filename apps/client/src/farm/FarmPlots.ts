@@ -3,6 +3,7 @@ import {
   checkHarvest,
   checkRipe,
   checkPlant,
+  treeForSapling,
   checkPlantTree,
   checkTill,
   checkWater,
@@ -280,7 +281,7 @@ export class FarmPlots {
     if (job.action === ACTION.plantTree) {
       // Seeds marked but not planted yet keep their room too (#150).
       const sown = waiting.filter((other) => other.action === job.action)
-      return checkPlantTree(ctx, job.u, job.v, sown)
+      return checkPlantTree(ctx, job.u, job.v, sown, job.seedId)
     }
     return null
   }
@@ -310,6 +311,7 @@ function commandOf(job: PlotJob): PlayerCommand | null {
   if (job.action === ACTION.water) return { type: FARM_COMMAND.water, u, v, ...area }
   if (job.action === ACTION.harvest) return { type: FARM_COMMAND.harvest, u, v }
   if (job.action === ACTION.plant) return { type: FARM_COMMAND.plant, u, v, seedId: job.seedId ?? '' }
-  if (job.action === ACTION.plantTree) return { type: FARM_COMMAND.plantTree, u, v }
+  if (job.action === ACTION.plantTree)
+    return { type: FARM_COMMAND.plantTree, u, v, ...(treeForSapling(job.seedId) && { sapling: job.seedId }) }
   return null
 }
