@@ -778,6 +778,7 @@ export class ActionBubbles {
       action: option.action,
       tile: target.tile,
       seedId: option.seedId,
+      cornQuality: option.cornQuality,
       milk: option.milk,
       machine: option.machine,
       stop: option.stop,

@@ -46,8 +46,8 @@ describe('repairCardOf (#644 tags)', () => {
   it('says "Em obras" while the job runs and "Em breve" for a repair of the beta', () => {
     const working = { levels: {}, working: REPAIR_ID.casinha }
     expect(repairCardOf(REPAIR_ID.casinha, working, owner(99))).toMatchObject({ line: REPAIR_TEXT.working })
-    expect(repairCardOf(REPAIR_ID.monjolo, NONE, owner(99))).toEqual({
-      name: 'Monjolo',
+    expect(repairCardOf(REPAIR_ID.forno, NONE, owner(99))).toEqual({
+      name: 'Forno',
       line: REPAIR_TEXT.soon,
       locked: false,
     })

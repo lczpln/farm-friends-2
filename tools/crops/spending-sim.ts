@@ -10,9 +10,10 @@
  * Usage: pnpm tsx tools/crops/spending-sim.ts [days] [biome]    prints the tables of economy-balance.md section 3
  *        pnpm tsx tools/crops/spending-sim.ts --check            asserts the economy rules
  */
+import { MONJOLO } from '@ff2/shared'
 import { isMain, reportCheck, scriptArgs } from '../lib/cli'
 import { fixed, floatText, grouped } from '../lib/pyFormat'
-import { ALL_DAY, CASUAL, MINUTES_PER_DAY, type Session } from './day'
+import { ALL_DAY, CASUAL, MINUTES_PER_DAY, MINUTES_PER_HOUR, type Session } from './day'
 import { type Biome, type EnergyAction, REPAIR_STEPS } from './economy-rules'
 import { type DaySnapshot, Player, checkCasualLastCrop, checkLevelRatio, run } from './economy-sim'
 import * as cat from './items-catalogue'
@@ -67,6 +68,9 @@ export class Spender extends Player {
   trees: [tree: number, planted: number][] = []
   workshops = new Set<string>()
   slots = new Map<string, number>() // food workshop -> slots
+  private millReady?: number
+  private millValue = 0
+  private minuteNow = 0
   processedToday = new Map<string, number>()
   upkeep = 0
   spent = 0 // réis spent on catalogue goods (not seeds, plots or repairs)
@@ -102,6 +106,13 @@ export class Spender extends Player {
     const value = super.saleValue(crop)
     const shop = cat.PROCESSING[crop.name]
     if (!shop || !this.hasWorkshop(shop)) return value
+    // The monjolo takes one harvest when free. Sell surplus corn raw and collect only on a visit.
+    if (shop === 'monjolo') {
+      if (this.millReady !== undefined || crop.units < MONJOLO.units) return value
+      this.millReady = this.minuteNow + MONJOLO.hours * MINUTES_PER_HOUR
+      this.millValue = MONJOLO.units * crop.price
+      return value - this.millValue
+    }
     // The first output of that workshop sets the pace.
     const output = cat.WORKSHOP_OUTPUTS.find(([, workshop]) => workshop.toLowerCase() === shop)!
     const capacity = ((this.slots.get(shop) ?? 1) * HOURS_PER_DAY) / output[3]
@@ -117,6 +128,13 @@ export class Spender extends Player {
     const tod = minute % MINUTES_PER_DAY
     const awake = this.awake(tod)
     if (minute >= this.napUntil && awake && !this.wasAwake && tod === this.firstSession) this.wakeUp()
+    this.minuteNow = minute
+    if (awake && minute >= this.napUntil && this.millReady !== undefined && minute >= this.millReady) {
+      this.money += MONJOLO.price
+      this.earned += MONJOLO.price
+      this.processingBonus += MONJOLO.price - this.millValue
+      this.millReady = undefined
+    }
     this.wasAwake = awake
     super.tick(minute, wetHours)
   }
@@ -251,7 +269,7 @@ export class Spender extends Player {
     else if (effect.kind === 'workshop') this.workshops.add(effect.name)
     else if (effect.kind === 'utility') this.upkeep += effect.upkeep
     for (const shop of FOOD_SHOPS) {
-      if (this.hasWorkshop(shop) && !this.slots.has(shop)) this.slots.set(shop, 1)
+      if (shop !== 'monjolo' && this.hasWorkshop(shop) && !this.slots.has(shop)) this.slots.set(shop, 1)
     }
   }
 }
@@ -266,12 +284,15 @@ function both(days: number, biome: Biome, cls: typeof Spender): [SpendSnapshot[]
 }
 
 /** Longest stretch of days (until `until`) without a new purchase. */
-export function longestGap(daysOut: readonly SpendSnapshot[], until: number): number {
-  const buys: number[] = []
-  for (let d = 0; d < until; d++) if (daysOut[d]!.buysToday) buys.push(d)
-  if (!buys.length) return until
-  const marks = [0, ...buys, until]
-  return Math.max(...marks.slice(1).map((b, i) => b - marks[i]!))
+export function longestGap(daysOut: readonly Pick<SpendSnapshot, 'buysToday'>[], until: number): number {
+  // Count only days without purchases, including an unfinished stretch at the end.
+  let gap = 0
+  let longest = 0
+  for (let d = 0; d < until; d++) {
+    gap = daysOut[d]!.buysToday ? 0 : gap + 1
+    longest = Math.max(longest, gap)
+  }
+  return longest
 }
 
 export function report(days: number, biome: Biome): string[] {

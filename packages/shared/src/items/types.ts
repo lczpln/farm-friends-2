@@ -25,6 +25,7 @@ export const ITEM_KIND = {
   milk: 'milk',
   /** Cheese from the press (#241, #246): the milk's tier, sold in the shipping box. */
   cheese: 'cheese',
+  flour: 'flour',
 } as const
 /** Kinds the shipping box takes. */
 export const SELLABLE_KINDS: readonly ItemKind[] = [
@@ -34,6 +35,7 @@ export const SELLABLE_KINDS: readonly ItemKind[] = [
   ITEM_KIND.treeSeed,
   ITEM_KIND.egg,
   ITEM_KIND.milk,
+  ITEM_KIND.flour,
   ITEM_KIND.cheese,
 ]
 export type ItemKind = (typeof ITEM_KIND)[keyof typeof ITEM_KIND]

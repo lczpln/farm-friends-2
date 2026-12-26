@@ -1,4 +1,5 @@
 import { collectCheese, pressMilk } from './press'
+import { grindCorn, collectFlour } from './monjolo'
 import { craftMachine, collectMachine } from './machines'
 import { orderRepair, repairLevelOf, REPAIR_REFUSAL } from '../repairs/repairs'
 import { canExtendBica } from '../layout/placement'
@@ -267,6 +268,10 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return outcome(storeMatchingInChest(ctx.doc))
     case FARM_COMMAND.aumentarBau:
       return outcome(buyChestStep(ctx.doc))
+    case FARM_COMMAND.moerMilho:
+      return outcome(grindCorn(ctx.doc, command.quality, ctx.now))
+    case FARM_COMMAND.pegarFuba:
+      return outcome(collectFlour(ctx.doc, ctx.now))
     case FARM_COMMAND.construirMaquina:
       return outcome(craftMachine(ctx.doc, command.machine, ctx.now))
     case FARM_COMMAND.pegarMaquina:
