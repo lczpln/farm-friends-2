@@ -5,7 +5,9 @@ import {
   TRAIL_GATE_KIND,
   TRAIL_PIECE,
   vec2,
+  worldToTile,
   type GameMap,
+  type Vec2,
   type MapPiece,
   type StallGoods,
   type TrailGate,
@@ -77,7 +79,7 @@ export class GateStalls implements NameNeighbour {
       stall.told = told
       stall.goods = readGoods(told)
       stall.figure.show(stall.goods)
-      this.desk.refresh()
+      this.desk.goodsChanged(stall.gate.farm, stall.goods)
     }
     this.updateBalloon()
   }
@@ -103,6 +105,16 @@ export class GateStalls implements NameNeighbour {
   /** The player's own stall's piece. */
   get ownPiece(): MapPiece | undefined {
     return this.own?.piece
+  }
+
+  /** Where the farmer goes to use this stall: the first place nobody stands at (their feet, world px). */
+  placeAt({ position }: MapPiece, feet: readonly Vec2[]): Vec2 {
+    const { standAt, standApartTiles } = GATE_STALL
+    const others = feet.map((foot) => worldToTile(foot.x, foot.y, vec2()))
+    const places = standAt.map(({ u, v }) => vec2(position.x + u, position.y + v))
+    const isFree = (place: Vec2) =>
+      others.every((other) => Math.hypot(other.x - place.x, other.y - place.y) >= standApartTiles)
+    return places.find(isFree) ?? places[0]!
   }
 
   collect(): void {

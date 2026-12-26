@@ -667,16 +667,18 @@ export class TrailScene extends Phaser.Scene {
     if (stall) this.goToStall(stall, () => this.stalls.collect())
   }
 
-  /** To before the counter's left end, so nobody hides the sign or the goods; else to the nearest place beside it. */
+  /** To a place that hides neither the sign nor the goods; else to the nearest one beside it. */
   private goToStall(stall: MapPiece, then: () => void): void {
     const { position } = stall
-    const { u, v } = GATE_STALL.standAt
+    const others: Vec2[] = []
+    this.remote.appendFeet(others)
+    const place = this.stalls.placeAt(stall, others)
     const arrive = () => {
       this.player.face(position.x, position.y)
       this.reporter.report(this.player.position, this.player.facing, false)
       then()
     }
-    if (this.walker?.walkTo(position.x + u, position.y + v, arrive)) return
+    if (this.walker?.walkTo(place.x, place.y, arrive)) return
     if (!this.walker?.walkBeside(stall, arrive)) arrive()
   }
 

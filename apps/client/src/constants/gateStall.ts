@@ -19,8 +19,16 @@ export const GATE_STALL = {
    * small icon, which stands in the crate behind the crate's front.
    */
   goods: { crate: { x: -26.4, y: -31 }, item: { x: -25.9, y: -37.2 }, step: { x: 13.3, y: 6.65 } },
-  /** Where one stands to use it, in tiles from its foot: before the counter's left end, clear of the sign and the goods. */
-  standAt: { u: -0.55, v: 1.05 },
+  /**
+   * Where one stands to use it, in tiles from its foot: before the counter's left end, clear of the sign and the goods;
+   * the next place while somebody stands within `standApartTiles` of the one before.
+   */
+  standAt: [
+    { u: -0.55, v: 1.05 },
+    { u: -1.35, v: 1.05 },
+    { u: -0.85, v: 1.85 },
+  ],
+  standApartTiles: 0.6,
   /** What hangs on the stall sorts over it in these steps: the sign, then for each slot its item and its crate. */
   overStep: 0.0002,
   /** The items in the crates are the icons at this share of their size, so a pixel stays a pixel. */

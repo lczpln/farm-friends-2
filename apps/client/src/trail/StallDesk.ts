@@ -5,6 +5,7 @@ import {
   type StallAction,
   type StallBuyMessage,
   type StallCollectMessage,
+  type StallGoods,
   type StallPutMessage,
   type StallSlot,
   type StallWithdrawMessage,
@@ -44,6 +45,7 @@ export interface StallDeskParts {
 interface Asked {
   action: StallAction
   itemId?: string
+  slot?: number
   /** Where on the sheet it leaves from; none when it was asked by the coin balloon. */
   cell?: BagPoint
   reis?: number
@@ -58,7 +60,9 @@ export class StallDesk {
   private readonly own: readonly BagView[]
   private readonly flying: FlyingIcons
   private readonly note: PinnedNote
-  private visiting?: BagView
+  private visiting?: { farm: string; view: BagView }
+  /** The slot the player bought from last: when it empties, it was them. */
+  private boughtFrom?: number
   private asked?: Asked
 
   constructor(private readonly parts: StallDeskParts) {
@@ -92,13 +96,18 @@ export class StallDesk {
     const view = buyerStallView(store.doc, () => store.now(), {
       ...visit,
       buy: (goods, qty, cell) =>
-        this.ask({ action: 'buy', itemId: goods.itemId, cell, reis: goods.price * qty, view }, STALL_MSG.buy, {
-          ...goods,
-          qty,
-          farm: visit.farm,
-        } satisfies StallBuyMessage),
+        this.ask(
+          { action: 'buy', itemId: goods.itemId, slot: goods.slot, cell, reis: goods.price * qty, view },
+          STALL_MSG.buy,
+          {
+            ...goods,
+            qty,
+            farm: visit.farm,
+          } satisfies StallBuyMessage,
+        ),
     })
-    this.visiting = view
+    this.visiting = { farm: visit.farm, view }
+    this.boughtFrom = undefined
     bag.open([view])
   }
 
@@ -107,10 +116,23 @@ export class StallDesk {
     this.ask({ action: 'collect' }, STALL_MSG.collect, {} satisfies StallCollectMessage)
   }
 
+  /** What is for sale at a stall changed: whoever was about to buy what somebody else just took is told so. */
+  goodsChanged(farm: string, goods: readonly StallGoods[]): void {
+    const { bag, hud, toast, audio } = this.parts
+    if (this.visiting?.farm === farm && !this.asked && bag.isShowing(this.visiting.view)) {
+      const slot = bag.selectedEntry()?.slot
+      if (slot !== undefined && slot !== this.boughtFrom && !goods.some((left) => left.slot === slot)) {
+        audio.play(SOUND.denied)
+        hud.notify(toast, GATE_STALL_REFUSAL[STALL_REFUSAL.gone]!, GATE_STALL.icon)
+      }
+    }
+    this.refresh()
+  }
+
   /** What is for sale changed, or a head was painted: an open sheet shows it. */
   refresh(): void {
     const { bag } = this.parts
-    const views = this.visiting ? [...this.own, this.visiting] : this.own
+    const views = this.visiting ? [...this.own, this.visiting.view] : this.own
     if (views.some((view) => bag.isShowing(view))) bag.refresh()
   }
 
@@ -150,6 +172,7 @@ export class StallDesk {
     const { bag, audio } = this.parts
     const { action, itemId, cell, reis = 0 } = asked
     if (action === 'buy') {
+      this.boughtFrom = asked.slot
       const at = asked.view && bag.isShowing(asked.view) ? cell : undefined
       return shopFeedback(this.parts, at, itemId!, reis, true)
     }
