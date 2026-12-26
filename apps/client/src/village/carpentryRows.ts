@@ -52,8 +52,11 @@ export interface CarpentryRow {
 }
 
 /** The job running for this repair, if any. */
-function jobOf(doc: PlayerDoc, repair: RepairId): Build | undefined {
-  return doc.builds.find((build) => typeof build.what !== 'string' && build.what.repair === repair)
+function jobOf(doc: PlayerDoc, repair: RepairId, garden: 'first' | 'second'): Build | undefined {
+  return doc.builds.find(
+    (build) =>
+      typeof build.what !== 'string' && build.what.repair === repair && (build.what.garden ?? 'first') === garden,
+  )
 }
 
 function stateOf(doc: PlayerDoc, repair: RepairId, cost: RepairLevel | undefined, job: Build | undefined) {
@@ -65,33 +68,32 @@ function stateOf(doc: PlayerDoc, repair: RepairId, cost: RepairLevel | undefined
   return CARPENTRY_ROW.orderable
 }
 
-/**
- * The carpentry's rows (#273): one per repair at its next level (an upgrade shows only once the level under it is
- * done), by that level's Nível in REPAIRS order; done rows sink to the end.
- */
+/** Tio's workshop and the two on-farm spouts share the same requirements and progress. */
+export function repairRow(doc: PlayerDoc, repair: RepairId, garden: 'first' | 'second' = 'first'): CarpentryRow {
+  const job = jobOf(doc, repair, garden)
+  const next = nextRepairLevel(doc, repair, garden)
+  const levels = REPAIRS[repair]
+  const current = repairLevelOf(doc, repair, garden)
+  const level = next ? current + 1 : current
+  const cost = next ?? levels[levels.length - 1]!
+  const row: CarpentryRow = {
+    repair,
+    level,
+    upgrade: level > 1,
+    state: stateOf(doc, repair, next, job),
+    cost,
+    short: {
+      reis: doc.wallet.reis < cost.reis,
+      wood: countOf(doc.inventory, MATERIAL_ID.lenha) < cost.wood,
+      stone: countOf(doc.inventory, MATERIAL_ID.pedra) < cost.stone,
+      bars: countOf(doc.inventory, BAR_ITEM_ID.copper) < (cost.copperBars ?? 0),
+    },
+  }
+  if (job) row.job = { startedAt: job.startedAt, readyAt: job.readyAt }
+  return row
+}
 export function carpentryRows(doc: PlayerDoc): CarpentryRow[] {
-  const rows = REPAIR_IDS.map((repair): CarpentryRow => {
-    const job = jobOf(doc, repair)
-    const next = nextRepairLevel(doc, repair)
-    const levels = REPAIRS[repair]
-    const level = next ? repairLevelOf(doc, repair) + 1 : levels.length
-    const cost = next ?? levels[levels.length - 1]!
-    const row: CarpentryRow = {
-      repair,
-      level,
-      upgrade: level > 1,
-      state: stateOf(doc, repair, next, job),
-      cost,
-      short: {
-        reis: doc.wallet.reis < cost.reis,
-        wood: countOf(doc.inventory, MATERIAL_ID.lenha) < cost.wood,
-        stone: countOf(doc.inventory, MATERIAL_ID.pedra) < cost.stone,
-        bars: countOf(doc.inventory, BAR_ITEM_ID.copper) < (cost.copperBars ?? 0),
-      },
-    }
-    if (job) row.job = { startedAt: job.startedAt, readyAt: job.readyAt }
-    return row
-  })
+  const rows = REPAIR_IDS.filter((id) => id !== 'bica').map((id) => repairRow(doc, id))
   const sinks = (row: CarpentryRow) => (row.state === CARPENTRY_ROW.done ? 1 : 0)
   // Array.sort is stable: equal Níveis keep REPAIRS' order.
   return rows.sort((a, b) => sinks(a) - sinks(b) || a.cost.nivel - b.cost.nivel)

@@ -212,8 +212,10 @@ export function isEstufaPlot(side: number, u: number, v: number): boolean {
 /** Why the hoe cannot work this cell, whatever the bar holds (null = it can); an area's plots are checked by this. */
 export function tillRefusal(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
   if (ctx.estufaSide !== undefined && !isEstufaPlot(ctx.estufaSide, u, v)) return FARM_REFUSAL.outsideGarden
+  const second = ctx.doc.layout.secondGarden
   if (
     ctx.fieldOrigin &&
+    !(second && !second.building && isCellInGarden(u, v, second, second.size ?? GARDEN_START)) &&
     !isCellInGarden(u, v, gardenOrigin(ctx.doc.layout, ctx.fieldOrigin), ctx.doc.garden ?? GARDEN_START)
   ) {
     return FARM_REFUSAL.outsideGarden

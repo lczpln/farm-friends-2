@@ -58,6 +58,7 @@ export interface FarmDebugParts {
   gifts: GiftFlow
   costTag: EnergyCostTag
   labels: FloatingLabels
+  secondGate?: GardenGate
   gardenGate: GardenGate | undefined
   tour: CedinhoTour | undefined
   /** The hoe's and the can's work area (#401). */
@@ -174,13 +175,13 @@ export class FarmDebugView {
   }
 
   /** The garden sign (#139), what one taps to select it; undefined on a farm without one. */
-  gardenSignCentre(): { x: number; y: number } | undefined {
-    return this.parts().gardenGate?.signCentre()
+  gardenSignCentre(garden: 'first' | 'second' = 'first'): { x: number; y: number } | undefined {
+    return (garden === 'second' ? this.parts().secondGate : this.parts().gardenGate)?.signCentre()
   }
 
   /** Whether the garden's paid show is playing (the sign takes no tap then). */
   get gardenBusy(): boolean {
-    return this.parts().gardenGate?.busy ?? false
+    return !!(this.parts().gardenGate?.busy || this.parts().secondGate?.busy)
   }
 
   /** The mailbox (#289): whether its flag and balloon say a letter waits, a letter on show. */

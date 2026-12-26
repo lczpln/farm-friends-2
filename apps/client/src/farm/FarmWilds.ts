@@ -109,6 +109,7 @@ export interface WildHooks {
   fence?: () => readonly GroundPolygon[]
   /** Whether the bridge is mended (#272): its deck is walkable ground then. */
   bridgeOpen?: () => boolean
+  secondLevel?: () => number
   bicaLevel?: () => number
 }
 
@@ -470,6 +471,7 @@ export class FarmWilds {
       this.hooks.fence?.() ?? [],
       this.hooks.bridgeOpen?.() ?? false,
       this.hooks.bicaLevel?.(),
+      this.hooks.secondLevel?.(),
     )
   }
 }

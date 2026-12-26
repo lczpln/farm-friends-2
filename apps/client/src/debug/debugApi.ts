@@ -40,7 +40,7 @@ export interface DebugApi {
   /** Where the open action bubbles are on the page, in CSS px. */
   bubblesOnPage(): ScreenPoint[]
   /** Where the garden sign is on the page: a tap there selects it and opens its bubbles (#139). */
-  gardenSignOnPage(): ScreenPoint | null
+  gardenSignOnPage(garden?: 'first' | 'second'): ScreenPoint | null
   /** Whether the garden's paid show is playing (#139). */
   gardenBusy(): boolean
   /** Tio Cedinho's tour (#137): the step whose box shows (null when none), the hand, the view sent to the box, the Pular button on the page. */
@@ -99,6 +99,9 @@ export interface DebugApi {
     shipping: { itemId: string; quality: number; qty: number }[]
     /** The garden inside the fence, in plots. */
     garden: { cols: number; rows: number }
+    secondGarden?: { size?: { cols: number; rows: number }; u: number; v: number; bica: number; building?: boolean }
+    bica: number
+    bicaJob?: string
     /** Tio Cedinho's tour step in the doc (#137). */
     tourStep: string
   }
@@ -248,8 +251,8 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       const p = scene.debugView.claimCentre()
       return p ? screenToPage(p) : null
     },
-    gardenSignOnPage: () => {
-      const centre = scene.debugView.gardenSignCentre()
+    gardenSignOnPage: (garden) => {
+      const centre = scene.debugView.gardenSignCentre(garden)
       return centre ? worldToPage(centre.x, centre.y) : null
     },
     lastAction: () =>
@@ -303,6 +306,11 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
         chestSlots: chestSlotsOf(doc),
         shipping: doc.shipping.items.map((stack) => ({ ...stack })),
         garden: { ...doc.garden },
+        secondGarden: doc.layout.secondGarden,
+        bica: doc.repairs.bica ?? 0,
+        bicaJob: doc.builds.flatMap(({ what }) =>
+          typeof what === 'object' && what.repair === 'bica' ? [what.garden ?? 'first'] : [],
+        )[0],
         tourStep: doc.tour.step,
       }
     },

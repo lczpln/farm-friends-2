@@ -1,5 +1,7 @@
 import {
+  atDensity,
   gardenFencePieces,
+  nextGardenStep,
   fencePieceId,
   tileToWorld,
   vec2,
@@ -10,6 +12,8 @@ import {
 } from '@ff2/shared'
 import Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
+import { addIcon } from '../ui/icons'
+import { ACTION_ICONS } from '../constants/interaction'
 import { GARDEN_GATE } from '../constants/gardenGate'
 import { depthOfPiece } from '../world/depth'
 import type { GroundShadows } from '../world/GroundShadows'
@@ -30,12 +34,20 @@ interface ShownPiece {
   shadowId: number
 }
 
+function moveSignIcon(scene: Phaser.Scene, sign: Phaser.GameObjects.Image) {
+  // Centre the existing move glyph on the timber face, covering the expansion mark.
+  return addIcon(scene, sign.x, sign.y - atDensity(12), ACTION_ICONS.move)
+    .setDisplaySize(atDensity(9), atDensity(9))
+    .setDepth(sign.depth + 0.01)
+}
+
 /**
  * The garden's fence on screen (#139): one image per run of `cerca-horta` and the sign, laid from the garden's size
  * (the shared gardenFencePieces). When the garden grows, the runs of the side that moves jump one cell out, back to
  * front, and the new corner runs grow out of the ground; a run keeps its key, so it is the same image that moves.
  */
 export class GardenFence {
+  private moveIcon?: Phaser.GameObjects.Image
   private readonly shown = new Map<string, ShownPiece>()
 
   private size: GardenSize
@@ -48,6 +60,7 @@ export class GardenFence {
     private readonly shadows: GroundShadows,
     size: GardenSize,
     private readonly hooks: FenceHooks,
+    private readonly id: 'first' | 'second' = 'first',
   ) {
     this.size = size
     this.layAll(size)
@@ -86,6 +99,7 @@ export class GardenFence {
       image.setVisible(false)
       this.shadows.replace(shadowId, null)
     }
+    if (this.moveIcon) images.push(this.moveIcon.setVisible(false))
     return images
   }
 
@@ -148,6 +162,7 @@ export class GardenFence {
       this.shadows.replace(shown.shadowId, null)
     }
     this.shown.clear()
+    this.moveIcon?.destroy()
   }
 
   private later(ms: number, run: () => void): void {
@@ -172,6 +187,8 @@ export class GardenFence {
       this.shown.delete(key)
     }
     for (const piece of next) this.place(piece)
+    this.moveIcon?.destroy()
+    this.moveIcon = nextGardenStep(size) ? undefined : moveSignIcon(this.scene, this.sign)
   }
 
   /** Puts a piece's image on its foot (made the first time), standing still, its shadow under it. */
@@ -180,7 +197,7 @@ export class GardenFence {
     const mapPiece = this.mapPiece(piece)
     if (!shown) {
       const image = addPieceImage(this.scene, mapPiece)
-      shown = { image, piece, shadowId: fencePieceId(piece.key) }
+      shown = { image, piece, shadowId: mapPiece.id }
       this.shown.set(piece.key, shown)
     }
     shown.piece = piece
@@ -256,7 +273,7 @@ export class GardenFence {
 
   private mapPiece(piece: GardenFencePiece): MapPiece {
     return {
-      id: fencePieceId(piece.key),
+      id: fencePieceId(piece.key, this.id),
       piece: piece.frame,
       position: { x: piece.u, y: piece.v },
       footprint: piece.footprint,
