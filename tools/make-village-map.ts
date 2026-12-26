@@ -69,18 +69,21 @@ function street(corners: readonly Cell[], width = LANE_WIDTH): CellRect[] {
  * The rest corner at the end of the lane that climbed to the mine, which moved to the Morro (Lucas 2026-12-26): a bench
  * under a lamp, flowers and the woods behind. Only a place to stop.
  */
-const REST_CORNER: CellRect = { u0: 12, v0: 1, u1: 14, v1: 3 }
+const REST_CORNER: CellRect = { u0: 12, v0: 1, u1: 13, v1: 2 }
 const REST_CORNER_PIECES: readonly Placed[] = [
   ['banco', 13.4, 0.6],
-  ['poste', 15.2, 1.2],
-  ['florzinhas_g', 11.5, 1.6],
-  ['florzinhas_m', 11.6, 3.2],
-  ['florzinhas_p', 15.5, 2.5],
-  ['florzinhas_g', 15.4, 3.6],
-  ['tufo_flor', 11.4, 0.5],
-  ['florzinhas_g', 12.3, 0.4],
-  ['florzinhas_m', 14.5, 0.3],
-  ['florzinhas_g', 11.4, 2.4],
+  ['poste', 14.9, 0.8],
+  // The flowers grow in clumps at the feet of the bench and of the lamp, or a phone never shows them (critic).
+  ['canteiro-de-margaridas', 11.6, 0.9],
+  ['florzinhas_g', 14.9, 1.4],
+  ['florzinhas_m', 15.2, 1.2],
+  ['florzinhas_g', 15.1, 1.8],
+  ['florzinhas_g', 15.4, 1.5],
+  ['florzinhas_m', 14.9, 2.1],
+  ['florzinhas_g', 11.3, 2.4],
+  ['florzinhas_m', 11.2, 2.8],
+  ['florzinhas_g', 11.5, 2.9],
+  ['florzinhas_g', 11.0, 2.5],
   ['arvore', 11.4, -1.6],
   ['arvore_larga', 14.6, -1.9],
 ]
@@ -287,7 +290,7 @@ const TREES: readonly Placed[] = [
   ['arbusto', 30, 26],
   ['arvore', 31, 23],
   ['pinheiro', 29, 14],
-  ['arbusto', 16, 3],
+  ['arbusto', 16.6, 0.6],
 ]
 /** Trees keep this far (tiles) from streets and buildings. */
 const TREE_CLEARANCE_TILES = 1.5
