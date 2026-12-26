@@ -149,9 +149,9 @@ export interface BagView {
   nameOf?(entry: BagEntry): string | undefined
   /**
    * What the next tap on a selected item moves, for the footer's receipt and amount (#350). Every view answers: the
-   * receipt is never empty.
+   * receipt is never empty. `qty` is the quantity picked in a shop.
    */
-  dealOf(entry: BagEntry): Deal
+  dealOf(entry: BagEntry, qty?: number): Deal
   /** A tap on a cell; `centre` is the cell's centre on the screen (where a flying icon starts). */
   onTap?(entry: BagEntry, centre: { x: number; y: number }): void
   /**
@@ -923,10 +923,12 @@ export class BagPanel {
         (isDecorationId(entry.itemId)
           ? decorationName(decorationById(entry.itemId))
           : (itemInfo(entry.itemId)?.name ?? entry.itemId)))
-    let deal: Deal = entry.mystery ? { kind: 'note', words: entry.mystery } : view.dealOf(entry)
+    const dealFor = (qty?: number): Deal =>
+      entry.mystery ? { kind: 'note', words: entry.mystery } : view.dealOf(entry, qty)
     if (view.shop) {
       const action = view.actionOf?.(entry)
       this.qty = quantityFor(action, this.qty)
+      let deal = dealFor(this.qty)
       this.price = priceFor(action, this.price)
       if (action?.max !== undefined && deal.kind === 'price') deal = { ...deal, qty: this.qty }
       if (this.price !== undefined) deal = { kind: 'price', qty: this.qty, unit: this.price }
@@ -935,7 +937,7 @@ export class BagPanel {
       this.controls.setReceipt({ view, entry, action, name, qty: this.qty, price: this.price, deal, plank: this.plank })
       return
     }
-    this.sheet.setFooter(footerContent(name, deal), rollMs)
+    this.sheet.setFooter(footerContent(name, dealFor()), rollMs)
   }
 
   /** A sold-out item keeps its shape but loses its colour, so it reads "there, but gone" (critic, #135). */

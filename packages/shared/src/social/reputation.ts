@@ -68,9 +68,12 @@ export function reputationTitle(score: number): ReputationTitle {
   return score < 0 ? 'topBad' : 'topGood'
 }
 
-/** What one shop good of this list price costs this player, in whole réis. */
-export function shopPriceFor(doc: PlayerDoc, price: number, now: EpochMs): number {
-  return Math.round(price * (1 - REPUTATION_PERKS.shopDiscount * goodShare(doc, now)))
+/**
+ * What `qty` of a shop good of this list price cost this player together, in whole réis. Rounded once, on the whole
+ * purchase (Lucas 2026-12-26), or cheap goods lose their discount: never multiply the price of one by a quantity.
+ */
+export function shopPriceFor(doc: PlayerDoc, price: number, now: EpochMs, qty = 1): number {
+  return Math.round(price * qty * (1 - REPUTATION_PERKS.shopDiscount * goodShare(doc, now)))
 }
 
 /** How long this thief's bar takes to fill: shorter the more Malandro, in tenths of a second. */

@@ -5,13 +5,14 @@ import { formatReis } from '../formatReis'
 /**
  * What a bag view says about a selected entry (#350), so the footer can show what the next tap moves and how that
  * amount is made:
- * - `price`: `qty` units at `unit` réis each (a stack, one unit, a pack of seeds);
+ * - `price`: `qty` units at `unit` réis each (a stack, one unit, a pack of seeds), `total` when a
+ *   discount on the whole purchase makes it less than that;
  * - `locked`: not yet for this Nível, at the price it will cost;
  * - `note`: no amount, only words (not for sale, sold out, already owned);
  * - `makes`: `give` units turn into `get` of something else, no réis ("6 DÃO 3 BARRAS", smelting #173).
  */
 export type Deal =
-  | { kind: 'price'; qty: number; unit: number; perk?: PerkPrice }
+  | { kind: 'price'; qty: number; unit: number; total?: number; perk?: PerkPrice }
   | { kind: 'locked'; level: number; amount: number }
   | { kind: 'note'; words: string }
   | { kind: 'makes'; give: number; get: number; words: string }
@@ -20,6 +21,11 @@ export type Deal =
 export interface ReceiptPart {
   kind: 'digits' | 'word'
   text: string
+}
+
+/** Réis a priced deal moves. */
+export function dealTotal({ qty, unit, total }: Extract<Deal, { kind: 'price' }>): number {
+  return total ?? qty * unit
 }
 
 /** The footer's content: the name alone on line 1; the receipt on the left of line 2 and the amount on its right. */
@@ -47,7 +53,7 @@ export function footerContent(name: string, deal: Deal): FooterContent {
           deal.qty === 1
             ? [receiptDigits(1), word(FOOTER_TEXT.unit)]
             : [receiptDigits(deal.qty), word(FOOTER_TEXT.times), receiptDigits(deal.unit)],
-        amount: deal.qty * deal.unit,
+        amount: dealTotal(deal),
       }
     case 'locked':
       return { name, receipt: [word(FOOTER_TEXT.level), receiptDigits(deal.level)], amount: deal.amount }

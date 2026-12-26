@@ -2,7 +2,7 @@ import type { CropSheet } from '@ff2/shared'
 import { COIN_ICON } from '../../constants/ui'
 import { formatReis } from '../formatReis'
 import type { BagAction, BagEntry, BagLine, BagRecipe, BagView, PriceChoice } from '../BagPanel'
-import type { Deal } from './footerDeal'
+import { dealTotal, type Deal } from './footerDeal'
 
 /** Only a level gate can conceal an offer. Ordinary locks, repairs and missing resources stay visible. */
 export function levelLock(locked: boolean, hint: string) {
@@ -71,7 +71,7 @@ export function shopDetails(
       // Where only one can be bought, it would just repeat the total beside the tag.
       if (!deal.perk || !onlyOne || deal.qty > 1)
         rows.push([deal.qty + ' × ' + formatReis(deal.unit), ...(deal.perk ? [] : [coin])])
-      rows.push(['Total ' + formatReis(deal.qty * deal.unit), coin])
+      rows.push(['Total ' + formatReis(dealTotal(deal)), coin])
       break
     case 'locked':
       rows.push([formatReis(deal.amount), coin])

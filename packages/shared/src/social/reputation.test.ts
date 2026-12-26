@@ -17,6 +17,8 @@ import { finishTheftVisit, receiveStolen, recoverStolen } from './theft'
 import { buySeedAtStall, stallRatioOf, stallUnitPrice } from '../village/stall'
 import { buyFishingGear } from '../fishing/gear'
 import { FISHING_SHOP, isRodItem } from '../fishing/catalogue'
+import { INVENTORY } from '../constants/inventory'
+import { buyFromCrate } from '../farming/seedCrate'
 import { CROPS } from '../items'
 import { itemInfo } from '../items/catalogue'
 
@@ -102,6 +104,9 @@ describe('reputation (#646)', () => {
       expect(buy(doc)).toBeNull()
       return 1_000_000 - doc.wallet.reis
     }
+    // Rounded once, on the whole purchase, at the stall and at the crate alike.
+    expect(spent(100, (doc) => buySeedAtStall(doc, 'semente-rabanete', 10, NOW))).toBe(18)
+    expect(spent(100, (doc) => buyFromCrate(doc, 'semente-rabanete', 10, NOW, () => 0))).toBe(18)
     const seeds = (doc: PlayerDoc) => buySeedAtStall(doc, 'semente-melancia', 10, NOW)
     const rod = FISHING_SHOP.find((offer) => isRodItem(offer.itemId) && offer.price > 0)!
     const gear = (doc: PlayerDoc) => buyFishingGear(doc, rod.itemId, 1, true, NOW)
@@ -117,9 +122,11 @@ describe('reputation (#646)', () => {
       ...FISHING_SHOP.filter((offer) => offer.price > 0),
     ]
     for (const { itemId, price } of goods) {
-      const cheapest = shopPriceFor(player(100), price, NOW)
-      expect(stallUnitPrice({ itemId, quality: 0 }, 0.65)).toBeLessThan(cheapest)
-      expect(itemInfo(itemId)!.sellPrice).toBeLessThan(cheapest)
+      for (const qty of [1, INVENTORY.stackMax]) {
+        const cheapest = shopPriceFor(player(100), price, NOW, qty)
+        expect(stallUnitPrice({ itemId, quality: 0 }, 0.65) * qty).toBeLessThan(cheapest)
+        expect(itemInfo(itemId)!.sellPrice * qty).toBeLessThan(cheapest)
+      }
     }
   })
 

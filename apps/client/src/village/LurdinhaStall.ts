@@ -67,13 +67,13 @@ export class LurdinhaStall {
         ],
         nameOf: (entry) => cropOfSeed(entry.itemId)?.name,
         cropOfSeed,
-        dealOf: (entry) => buyDeal(store.doc, priceOf(entry.itemId), store.now()),
+        dealOf: (entry, qty) => buyDeal(store.doc, priceOf(entry.itemId), store.now(), qty),
         actionOf: (entry) => {
           const crop = cropOfSeed(entry.itemId)
           return buyAction(
             store.doc,
             entry.itemId,
-            shopPriceFor(store.doc, priceOf(entry.itemId), store.now()),
+            (qty) => shopPriceFor(store.doc, priceOf(entry.itemId), store.now(), qty),
             crop?.unlockLevel ?? 0,
             (qty, centre) => {
               if (this.pending) return
@@ -129,7 +129,7 @@ export class LurdinhaStall {
     const cell = this.pending
     this.pending = undefined
     const buy = reply.action === 'buy'
-    const cost = shopPriceFor(store.doc, priceOf(reply.itemId ?? ''), store.now()) * (reply.qty ?? 1)
+    const cost = shopPriceFor(store.doc, priceOf(reply.itemId ?? ''), store.now(), reply.qty)
     Object.assign(store.doc, reply.doc)
     if (!reply.refusal && reply.itemId) {
       const shown = bag.isShowing(this.views[buy ? 0 : 1]) ? cell : undefined

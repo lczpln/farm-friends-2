@@ -82,13 +82,13 @@ export class FairStall {
         ]
       },
       descriptionOf: () => DECORATION_TEXT.fair.toUpperCase(),
-      dealOf: () => buyDeal(store.doc, offer().reis, store.now()),
+      dealOf: (_, qty) => buyDeal(store.doc, offer().reis, store.now(), qty),
       actionOf: (entry) => {
         const piece = decorationById(entry.itemId as DecorationId)
         return buyAction(
           store.doc,
           piece.id,
-          shopPriceFor(store.doc, piece.reis, store.now()),
+          (qty) => shopPriceFor(store.doc, piece.reis, store.now(), qty),
           piece.nivel,
           (qty, centre) => {
             if (
@@ -112,7 +112,7 @@ export class FairStall {
           this.parts,
           bag.isShowing(this.view) ? cell : undefined,
           reply.id,
-          shopPriceFor(store.doc, decorationById(reply.id).reis, store.now()) * (reply.qty ?? 1),
+          shopPriceFor(store.doc, decorationById(reply.id).reis, store.now(), reply.qty),
           true,
         )
       store.changed()
