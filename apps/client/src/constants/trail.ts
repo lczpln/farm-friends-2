@@ -170,6 +170,16 @@ export const HOME_PIN = {
 } as const
 
 /**
+ * The way to Vila do Sino on the trail (Lucas 2026-12-25): the edge pin with its bell tower and houses, pointing at the wooden
+ * sign where its road leaves the corridor. The sign's drawing around its foot (world px), as the gate's above.
+ */
+export const VILLAGE_PIN = {
+  icon: 'vila',
+  halfWidth: atDensity(32),
+  height: atDensity(40),
+} as const
+
+/**
  * A new farm's gate raised on the open trail (Lucas 2026-12-23: live, in the lot kept for it, so it never reads as a
  * bug): the closed fence shakes under three hammer blows, its boards pop off, the dirt path runs up from the lane, the
  * two gate leaves spring up with a hop, each raising dust only as it lands (critic: the gate is the star, never behind a

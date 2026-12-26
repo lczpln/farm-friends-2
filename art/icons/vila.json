@@ -1,0 +1,61 @@
+{
+ "id": "vila",
+ "label": "Vila do Sino",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "n": "@madeira-escura-2",
+   "A": "@telhado",
+   "B": "@telhado+1",
+   "C": "@telhado-2",
+   "E": "@algodao-3",
+   "G": "@algodao",
+   "H": "@algodao-1",
+   "L": "@madeira",
+   "M": "@madeira-1",
+   "N": "@madeira-3",
+   "a": "@milho+1",
+   "b": "@milho-1",
+   "c": "@milho",
+   "d": "@milho-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "...............BA...............",
+   "..............BAAA..............",
+   ".............BAAAAA.............",
+   "............BAAAAAAA............",
+   "...........BAAAAAAAAA...........",
+   "..........BAAAAAAAAAAA..........",
+   ".........BAAAAAAAAAAAAA.........",
+   "........BCCCCCCCCCCCCCCA........",
+   ".........EEEEEEEEEEEEEE.........",
+   ".........GHHHHHHHHHHHHE.........",
+   ".........GHHnnnaannnHHE.........",
+   ".........GHnnnaccbnnnHE.........",
+   ".........GHnnaccccbnnHE.........",
+   ".........GHnnaccccbnnHE.........",
+   ".........GHnnaccccbnnHE.........",
+   ".........GHnaccccccbnHE.........",
+   ".........GHnbbbbbbbbnHE.........",
+   ".........GHnnnnddnnnnHE.........",
+   ".........GHnnnnnnnnnnHE.........",
+   "........AAAAAAAAAAAAAAAA........",
+   "........CCCCCCCCCCCCCCCC........",
+   ".........GHHHHHHHHHHHHE.........",
+   ".........GHHHLMMMMNHHHE.........",
+   ".........GHHHLMMMMNHHHE.........",
+   ".........GHHHLMMMMNHHHE.........",
+   ".........GHHHLMMMMNHHHE.........",
+   ".........GHHHLMMMMNHHHE.........",
+   ".........EEEELMMMMNEEEE.........",
+   "................................",
+   "................................"
+  ]
+ }
+}

@@ -10,74 +10,200 @@ interface ScreenPoint {
   y: number
 }
 
+/** Another pin on the same edge: where it is, and how far this one keeps from it now. */
+interface Neighbour extends ScreenPoint {
+  /** How much of its room it has, 0..1: it grows as that pin springs up and is given back once it is gone. */
+  room: number
+  clear: number
+}
+
+/** A place on the edge beside a neighbour. */
+interface Slot extends ScreenPoint {
+  beside: Neighbour
+  side: Side
+}
+
 const FULL_TURN = Math.PI * 2
+/** Shares of a px that the sums may be off by. */
+const TOLERANCE_PX = 0.01
+/** From this near, a neighbour in the way is gone round; from farther the pin still heads straight on. */
+const CONTACT_PX = 2
 
 /**
- * Keeps an edge pin beside another one that rides the same edge (Lucas, 2026-12-25: the home pin and the farmer's never
- * cover each other). The other pin keeps its true place; this one stops `clearPx` short of it along the edge, and once
- * its own target is past the other's it rolls round the inside to the other side. Its place never jumps.
+ * Keeps an edge pin beside the others that ride the same edge (Lucas, 2026-12-25: pins never cover each other). The
+ * others keep their places; this one stands on the edge as near its true place as there is room, and once that is past
+ * a neighbour it rolls round the inside to the other side. It glides, and is never nearer to one than its room.
  */
 export class PinBeside {
-  private side: Side = 1
-  /** How far it has rolled over to `side`, 0..1. */
-  private roll = 1
-  /** How much room it makes, 0..1: it slides aside when the other pin springs up and back once that one is gone. */
-  private room = 0
-  private readonly other: ScreenPoint = { x: 0, y: 0 }
+  private readonly at: ScreenPoint = { x: 0, y: 0 }
+  private readonly neighbours: Neighbour[] = []
+  private slot: Slot | undefined
 
   /**
-   * Moves `spot`, the pin's true place on the edge of `free`, clear of `other` (undefined while that pin is hidden).
-   * `fresh`: this pin only now came up, so it does so where there is room.
+   * Moves `spot`, the pin's true place on the edge of `free`, clear of `others` (always the same pins in the same order,
+   * undefined while hidden). `fresh`: this pin only now came up, so it does so where there is room.
    */
-  place(free: ScreenBox, spot: PinSpot, other: Readonly<ScreenPoint> | undefined, deltaMs: number, fresh: boolean) {
+  place(
+    free: ScreenBox,
+    spot: PinSpot,
+    others: readonly (Readonly<ScreenPoint> | undefined)[],
+    deltaMs: number,
+    fresh: boolean,
+  ): void {
+    this.seeNeighbours(others, deltaMs, fresh)
+    const around = this.neighbours.filter(({ clear }) => clear > 0)
+    this.slot = isClear(spot, around) ? undefined : this.chooseSlot(free, spot, around)
+    const to = this.slot ?? spot
+    if (fresh) this.moveTo(to)
+    else this.stepTowards(free, to, around, deltaMs)
+    this.moveTo(nearestClear(free, this.at, around))
+    spot.x = Math.round(this.at.x)
+    spot.y = Math.round(this.at.y)
+  }
+
+  private seeNeighbours(others: readonly (Readonly<ScreenPoint> | undefined)[], deltaMs: number, fresh: boolean): void {
     const step = deltaMs / PINS_BESIDE.roomMs
-    this.room = fresh ? Number(!!other) : clamp01(this.room + (other ? step : -step))
-    if (this.room === 0) return
-    if (other) {
-      this.other.x = other.x
-      this.other.y = other.y
+    others.forEach((other, i) => {
+      const neighbour = (this.neighbours[i] ??= { x: 0, y: 0, room: 0, clear: 0 })
+      neighbour.room = fresh ? Number(!!other) : clamp01(neighbour.room + (other ? step : -step))
+      neighbour.clear = PINS_BESIDE.clearPx * smooth(neighbour.room)
+      if (!other) return
+      neighbour.x = other.x
+      neighbour.y = other.y
+    })
+  }
+
+  /** The free place beside a neighbour nearest to `spot`; it changes only for one well nearer, so it never dithers. */
+  private chooseSlot(free: ScreenBox, spot: ScreenPoint, around: readonly Neighbour[]): Slot | undefined {
+    let best: Slot | undefined
+    let bestWay = Infinity
+    for (const beside of around)
+      for (const side of [1, -1] as const) {
+        const place = alongEdge(free, beside, side, beside.clear)
+        if (!isClear(place, around)) continue
+        const isKept = this.slot?.beside === beside && this.slot.side === side
+        const way = Math.abs(edgeOffset(free, spot, place)) - (isKept ? PINS_BESIDE.turnPx * 2 : 0)
+        if (way >= bestWay) continue
+        bestWay = way
+        best = { ...place, beside, side }
+      }
+    return best
+  }
+
+  /** A frame's glide towards `to`: straight, or round the inside of a neighbour in the way; it slows as it arrives. */
+  private stepTowards(free: ScreenBox, to: ScreenPoint, around: readonly Neighbour[], deltaMs: number): void {
+    const { glide } = PINS_BESIDE
+    const left = distance(this.at, to)
+    const speed = Math.min(glide.maxPxPerMs, Math.max(glide.minPxPerMs, left / glide.easeMs))
+    const step = speed * deltaMs
+    const inTheWay = around.find((other) => blocks(other, this.at, to))
+    if (!inTheWay && left <= step) return this.moveTo(to)
+    const next = inTheWay
+      ? roundTheInside(free, inTheWay, this.at, to, step)
+      : ahead(this.at, angleTo(this.at, to), step)
+    this.at.x = Math.min(free.right, Math.max(free.left, next.x))
+    this.at.y = Math.min(free.bottom, Math.max(free.top, next.y))
+  }
+
+  private moveTo({ x, y }: ScreenPoint): void {
+    this.at.x = x
+    this.at.y = y
+  }
+}
+
+function isClear(point: ScreenPoint, around: readonly Neighbour[]): boolean {
+  return around.every((other) => distance(point, other) >= other.clear - TOLERANCE_PX)
+}
+
+/** Whether `other`, right beside `from`, stands on the straight way to `to`. */
+function blocks(other: Neighbour, from: ScreenPoint, to: ScreenPoint): boolean {
+  if (distance(from, other) > other.clear + CONTACT_PX) return false
+  const wayX = to.x - from.x
+  const wayY = to.y - from.y
+  const long = wayX * wayX + wayY * wayY
+  if (long === 0) return false
+  const share = clamp01(((other.x - from.x) * wayX + (other.y - from.y) * wayY) / long)
+  return distance({ x: from.x + wayX * share, y: from.y + wayY * share }, other) < other.clear - CONTACT_PX
+}
+
+/** A `step` round the rim of `other`'s room, from `from` to `to` on the side of the middle of the screen. */
+function roundTheInside(
+  free: ScreenBox,
+  other: Neighbour,
+  from: ScreenPoint,
+  to: ScreenPoint,
+  step: number,
+): ScreenPoint {
+  const start = angleTo(other, from)
+  const middle = { x: (free.left + free.right) / 2, y: (free.top + free.bottom) / 2 }
+  // The way that does not come by the outside, whether the inside is still ahead or already behind.
+  const outside = angleTo(middle, other)
+  const isClockwise = positiveTurn(outside - start) >= positiveTurn(angleTo(other, to) - start)
+  const turn = step / other.clear
+  return ahead(other, start + (isClockwise ? turn : -turn), other.clear)
+}
+
+/** The point `way` px from `from` at `angle`. */
+function ahead(from: ScreenPoint, angle: number, way: number): ScreenPoint {
+  return { x: from.x + Math.cos(angle) * way, y: from.y + Math.sin(angle) * way }
+}
+
+/** The point of `box` nearest to `point` (a point of it) that is clear of everyone. */
+function nearestClear(box: ScreenBox, point: ScreenPoint, around: readonly Neighbour[]): ScreenPoint {
+  if (isClear(point, around)) return point
+  let best = point
+  let bestWay = Infinity
+  for (const place of around.flatMap((other, i) => rimPlaces(box, point, other, around.slice(i + 1)))) {
+    const way = distance(point, place)
+    if (way < bestWay && isInside(box, place) && isClear(place, around)) {
+      best = place
+      bestWay = way
     }
-    this.chooseSide(free, spot, deltaMs, fresh)
-    const at = this.clearPlace(free, spot)
-    const room = smooth(this.room)
-    spot.x = Math.round(spot.x + (at.x - spot.x) * room)
-    spot.y = Math.round(spot.y + (at.y - spot.y) * room)
   }
+  return best
+}
 
-  /** The side its true place is on; it changes only once that place is well past the other pin, so it never dithers. */
-  private chooseSide(free: ScreenBox, spot: ScreenPoint, deltaMs: number, fresh: boolean): void {
-    const past = edgeOffset(free, this.other, spot)
-    if (fresh) {
-      this.side = past < 0 ? -1 : 1
-      this.roll = 1
-      return
-    }
-    this.roll = clamp01(this.roll + deltaMs / PINS_BESIDE.rollMs)
-    if (past * this.side >= -PINS_BESIDE.turnPx) return
-    this.side = past < 0 ? -1 : 1
-    // Clear of the other pin there is nothing to roll round; a roll cut short goes back the way it came.
-    this.roll = distance(spot, this.other) >= PINS_BESIDE.clearPx ? 1 : 1 - this.roll
+/** Where the nearest clear point can be on the rim of `other`'s room: straight out, or where it meets an edge or a rim. */
+function rimPlaces(
+  box: ScreenBox,
+  point: ScreenPoint,
+  other: Neighbour,
+  rest: readonly Neighbour[],
+): readonly ScreenPoint[] {
+  const { x, y, clear } = other
+  const places = [ahead(other, angleTo(other, point), clear)]
+  for (const edge of [box.left, box.right]) {
+    const half = Math.sqrt(clear * clear - (edge - x) ** 2)
+    places.push({ x: edge, y: y - half }, { x: edge, y: y + half })
   }
+  for (const edge of [box.top, box.bottom]) {
+    const half = Math.sqrt(clear * clear - (edge - y) ** 2)
+    places.push({ x: x - half, y: edge }, { x: x + half, y: edge })
+  }
+  for (const next of rest) {
+    const apart = distance(other, next)
+    const along = (apart * apart + clear * clear - next.clear * next.clear) / (2 * apart)
+    const half = Math.sqrt(clear * clear - along * along)
+    const wayX = (next.x - x) / apart
+    const wayY = (next.y - y) / apart
+    for (const side of [half, -half])
+      places.push({ x: x + wayX * along - wayY * side, y: y + wayY * along + wayX * side })
+  }
+  // Rims that do not meet give no number.
+  return places.filter((place) => Number.isFinite(place.x) && Number.isFinite(place.y))
+}
 
-  /** Where the pin stands clear of the other: its true place, a step along the edge, or on the way round the inside. */
-  private clearPlace(free: ScreenBox, spot: ScreenPoint): ScreenPoint {
-    const { clearPx } = PINS_BESIDE
-    const to = distance(spot, this.other) >= clearPx ? spot : alongEdge(free, this.other, this.side, clearPx)
-    if (this.roll === 1) return to
-    const from = alongEdge(free, this.other, this.side === 1 ? -1 : 1, clearPx)
-    const middle = { x: (free.left + free.right) / 2, y: (free.top + free.bottom) / 2 }
-    const start = this.angleTo(from)
-    let turn = positiveTurn(this.angleTo(to) - start)
-    if (positiveTurn(this.angleTo(middle) - start) > turn) turn -= FULL_TURN
-    const share = smooth(this.roll)
-    const angle = start + turn * share
-    const reach = clearPx + (distance(to, this.other) - clearPx) * share
-    return { x: this.other.x + Math.cos(angle) * reach, y: this.other.y + Math.sin(angle) * reach }
-  }
+function isInside(box: ScreenBox, { x, y }: ScreenPoint): boolean {
+  return (
+    x >= box.left - TOLERANCE_PX &&
+    x <= box.right + TOLERANCE_PX &&
+    y >= box.top - TOLERANCE_PX &&
+    y <= box.bottom + TOLERANCE_PX
+  )
+}
 
-  private angleTo(point: ScreenPoint): number {
-    return Math.atan2(point.y - this.other.y, point.x - this.other.x)
-  }
+function angleTo(from: ScreenPoint, to: ScreenPoint): number {
+  return Math.atan2(to.y - from.y, to.x - from.x)
 }
 
 /** The point on the edge of `box`, going `side` round from `from`, that is `clear` px from it as the crow flies. */

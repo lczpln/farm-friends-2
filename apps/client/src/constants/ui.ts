@@ -495,15 +495,15 @@ export const FARMER_PIN = {
 } as const
 
 /**
- * Two pins on the same stretch of edge stand side by side (the farmer's and the way home, Lucas 2026-12-25): their middles
- * stay this far apart, so neither the discs nor their tap circles meet.
+ * Pins on the same stretch of edge stand side by side (the farmer's, the way home and the village's, Lucas 2026-12-25):
+ * their middles stay this far apart, so neither the discs nor their tap circles meet.
  */
 export const PINS_BESIDE = {
   clearPx: FARMER_PIN.hitRadius * 2,
-  /** The home pin changes sides once its own place is this far past the farmer's pin. */
+  /** A pin changes sides once its own place is this far past the other's. */
   turnPx: atDensity(4),
-  /** Rolling round to the other side. */
-  rollMs: 260,
+  /** Its glide to the place it wants, slower as it arrives (rolling round to the other side takes about 260 ms). */
+  glide: { maxPxPerMs: 0.9, minPxPerMs: 0.25, easeMs: 70 },
   /** Making room as the other pin springs up, and taking its own place back once it is gone. */
   roomMs: 180,
 } as const

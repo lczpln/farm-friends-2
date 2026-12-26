@@ -10,6 +10,7 @@ import {
   TRAIL_GATE_KIND,
   TRAIL_MAP,
   TRAIL_MSG,
+  TRAIL_PIECE,
   tileToWorld,
   vec2,
   wildSheetOf,
@@ -42,7 +43,7 @@ import { watchMapRoom, type ConnectionWatch } from '../net/watchMapRoom'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
 import { GATE_CLOSED, TRAIL_GATE_BUBBLE_LIFT_PX, TRAIL_UI_SOUNDS } from '../constants/trail'
-import { FARMER_PIN, PAPER_PANEL_KEY } from '../constants/ui'
+import { PAPER_PANEL_KEY } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { DEBUG_LIGHT_MINUTE, DEBUG_SKY } from '../debug/debugFlags'
 import { reportClientError } from '../debug/errorReporter'
@@ -79,6 +80,7 @@ import { GateRaising } from '../trail/GateRaising'
 import { GateOpening } from '../trail/GateOpening'
 import { GateTags } from '../trail/GateTags'
 import { HomePin } from '../trail/HomePin'
+import { VillagePin } from '../trail/VillagePin'
 import { GATE_BADGE, TrailGateWatch } from '../trail/TrailGateWatch'
 import { TrailSkies } from '../trail/TrailSkies'
 import { TrailWeather } from '../trail/TrailWeather'
@@ -135,6 +137,7 @@ export class TrailScene extends Phaser.Scene {
   private hud!: FarmHud
   private farmerPin!: FarmerPin
   private homePin: HomePin | undefined
+  private villagePin!: VillagePin
   private bag!: BagPanel
   private gifts!: GiftFlow
   private toast!: Toast
@@ -448,30 +451,25 @@ export class TrailScene extends Phaser.Scene {
       () => this.hud.bottom,
       (target) => this.openBubbles(target),
     )
-    this.farmerPin = new FarmerPin(
-      this,
-      this.player.sprite,
-      () => ({ top: this.hud.bottom, bottom: this.voice.top }),
-      () => {
-        this.audio.play(SOUND.tap)
-        walker.recentre()
-      },
-    )
+    const pinBand = () => ({ top: this.hud.bottom, bottom: this.voice.top })
+    this.farmerPin = new FarmerPin(this, this.player.sprite, pinBand, () => {
+      this.audio.play(SOUND.tap)
+      walker.recentre()
+    })
+    const showPlace = (foot: Vec2) => () => {
+      this.audio.play(SOUND.tap)
+      walker.lookAt(foot.x, foot.y)
+    }
     const home = this.map.doors.find((door) => this.gateOfDoor(door.name)?.kind === TRAIL_GATE_KIND.own)
+    this.homePin = undefined
     if (home) {
       const gate = doorCentre(home)
       const foot = tileToWorld(gate.x, gate.y, vec2())
-      this.homePin = new HomePin(
-        this,
-        foot,
-        this.farmerPin,
-        () => ({ top: this.hud.bottom, bottom: this.voice.top }),
-        () => {
-          this.audio.play(SOUND.tap)
-          walker.lookAt(foot.x, foot.y)
-        },
-      )
+      this.homePin = new HomePin(this, foot, this.farmerPin, pinBand, showPlace(foot))
     }
+    const sign = this.map.pieces.find((piece) => piece.piece === TRAIL_PIECE.villageSign)!
+    const signFoot = tileToWorld(sign.position.x, sign.position.y, vec2())
+    this.villagePin = new VillagePin(this, signFoot, [this.farmerPin, this.homePin], pinBand, showPlace(signFoot))
     this.pan = new CameraPan(
       this,
       (over) => !this.startsOnUi(over),
@@ -542,11 +540,11 @@ export class TrailScene extends Phaser.Scene {
     this.voice.update(performance.now(), deltaMs)
     this.farmerPin.update(this.time.now)
     this.homePin?.update(this.time.now)
+    this.villagePin.update(this.time.now)
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
-    const pin = this.homePin?.centre()
-    const keepClear = pin && { ...pin, radius: FARMER_PIN.hitRadius }
+    const keepClear = [this.homePin, this.villagePin].flatMap((pin) => pin?.centre() ?? [])
     this.gateTags.update(this.player.position, this.bubbles.isOpen, this.time.now, this.gateWatch.approach, keepClear)
     this.remote.updateNames()
     this.biomeSigns.update(this.player.position, this.time.now)
@@ -567,7 +565,8 @@ export class TrailScene extends Phaser.Scene {
         this.bag.owns(o) ||
         this.gifts.owns(o) ||
         this.farmerPin.owns(o) ||
-        this.homePin?.owns(o) === true,
+        this.homePin?.owns(o) === true ||
+        this.villagePin.owns(o),
     )
   }
 
