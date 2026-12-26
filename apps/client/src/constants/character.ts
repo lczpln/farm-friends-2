@@ -66,6 +66,15 @@ export const CHARACTER_CYCLE = {
 export type CharacterCycle = (typeof CHARACTER_CYCLE)[keyof typeof CHARACTER_CYCLE]
 
 /**
+ * Cycles whose drawings the game shows in another order, by their place in the sheet's tag (each place keeps its time).
+ * The axe's drawn rest pose slides the blade on through the trunk, so between blows it stays in the wood, is pulled out
+ * and drawn back (Lucas 2026-12-25).
+ */
+export const CYCLE_DRAWING_ORDER: Readonly<Partial<Record<CharacterCycle, readonly number[]>>> = {
+  [CHARACTER_CYCLE.chop]: [1, 2, 2, 3, 4, 4],
+}
+
+/**
  * The cycles the entry screens' dolls play: they only stand. Only that part of each sheet is baked there, so changing
  * a look stays quick however many work cycles the sheets carry.
  */

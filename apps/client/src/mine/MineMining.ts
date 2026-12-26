@@ -118,14 +118,10 @@ export class MineMining implements ChoreClearing {
     this.look = new WildEffects(scene, effects, () => {})
     this.feel = new MineRockFeel(scene, effects)
     this.passageXp = new XpTally(parts.feedback)
-    this.work = new WildWork(
-      player,
-      collision,
-      (job) => this.land(job),
-      () => {},
-      true,
-      () => parts.audio.play(SOUND.denied),
-    )
+    this.work = new WildWork(player, collision, (job) => this.land(job), {
+      standBeside: true,
+      gaveUp: () => parts.audio.play(SOUND.denied),
+    })
     onRoomMessage<MineHitAppliedReply>(room, MINE_MSG.hitApplied, (reply) => this.applied(reply))
     onRoomMessage<MinePassageHitAppliedReply>(room, MINE_MSG.passageHitApplied, (reply) => this.passageApplied(reply))
     onRoomMessage<RefusedMessage>(room, FARM_MSG.refused, (message) => this.refused(message))

@@ -12,6 +12,7 @@ function fakePlayer() {
     position: vec2(5, 5),
     isWalkingPath: false,
     face: () => {},
+    turnTo: (facing: string) => log.push(`turn ${facing}`),
     walkPath: (path: { x: number; y: number }[]) =>
       log.push(`walk ${path.at(-1)!.x.toFixed(2)},${path.at(-1)!.y.toFixed(2)}`),
     stopPath: () => {},
@@ -88,17 +89,23 @@ describe('WildWork', () => {
 
     const beside = fakePlayer()
     Object.assign(beside.player.position, front)
-    const work = new WildWork(
-      beside.player,
-      new CollisionGrid(10, 10),
-      () => 'done',
-      () => {},
-      true,
-    )
+    const work = new WildWork(beside.player, new CollisionGrid(10, 10), () => 'done', { standBeside: true })
     work.start({ spot: rock, action: ACTION.mine, solid: false })
     const [walk] = beside.log
     const [u, v] = walk!.replace('walk ', '').split(',').map(Number) as [number, number]
     expect(u + v - (rock.position.x + rock.position.y)).toBeLessThanOrEqual(0.3)
+  })
+
+  it('goes to the place the axe meets the trunk from, even when already near, and strikes facing the trunk from there', () => {
+    const { player, log } = fakePlayer()
+    const stand = { at: vec2(4.7, 5.3), facing: 'right' as const }
+    const far = { at: vec2(8, 8), facing: 'up' as const }
+    const work = new WildWork(player, new CollisionGrid(10, 10), () => 'done', { standsFor: () => [far, stand] })
+    work.start({ spot, action: ACTION.chop, solid: true })
+    expect(log).toEqual(['walk 4.70,5.30'])
+    Object.assign(player.position, stand.at)
+    work.update(swing.impactMs)
+    expect(log.slice(1)).toEqual(['turn right', 'start cortar'])
   })
 
   it('never swings from out of reach: stopped short it walks again, then gives up', () => {
@@ -113,9 +120,7 @@ describe('WildWork', () => {
         landed++
         return 'again'
       },
-      () => {},
-      false,
-      () => gaveUp++,
+      { gaveUp: () => gaveUp++ },
     )
     expect(work.start({ spot: far, action: ACTION.mine, solid: true })).toBe(true)
     // The walk ends where it began, as when something the path did not see stops the farmer.

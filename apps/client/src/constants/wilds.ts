@@ -45,6 +45,33 @@ export const WILD_SWING: Readonly<
 export const WILD_STAND_TILES = { weeds: 0.55, trunk: 0.95, rock: 0.75 } as const
 /** Stand points tried around the foot, this many, evenly round it; the reachable one nearest the farmer wins. */
 export const WILD_STAND_DIRECTIONS = 8
+/** This near a place worked out for the axe (trunkStands, tiles) the farmer is on it: no shuffle of a pixel or two. */
+export const TRUNK_STAND_SLACK_TILES = 0.08
+/**
+ * Where the axe bites (Lucas 2026-12-25: it went through the tree from some sides): `heightPx` over the ground, and
+ * `deepPx` into the wood from the side he stands on.
+ */
+export interface AxeBite {
+  heightPx: number
+  deepPx: number
+}
+/** In a trunk, as high as the drawn axe is on the cycle's hit frame; the head is seen beside the trunk, not over it. */
+export const TRUNK_BITE: AxeBite = { heightPx: 20, deepPx: 3 }
+/** A stump or a storm's trunk ends lower than that: he strikes down on its top, or the axe would stop in the air. */
+export const LOW_WOOD_BITE: AxeBite = { heightPx: 13, deepPx: 12 }
+/** The axe's head goes on this far ahead of the middle of its edge: this toe is what bites. */
+export const AXE_TOE_PX = 8
+/** The stumps, bare or with a sapling on them. */
+export const STUMP_STAGES: ReadonlySet<string> = new Set([WILD_FRAME.stump, WILD_FRAME.stumpSapling])
+/**
+ * The ways he faces to chop, when there is room: straight up or down the screen his own hat or the trunk hides the
+ * axe, and the blow seems to miss.
+ */
+export const CHOP_FACINGS: readonly Facing[] = ['left', 'right', 'up-left', 'up-right', 'down-left', 'down-right']
+/** Where a trunk's width is read in its picture (px over its foot), and the widest one is to each side of the foot. */
+export const TRUNK_LOOK = { heightsPx: [20, 16, 12], mostPx: 14 } as const
+/** The torn up root of a storm's trunk, as far as it goes to each side of where it stood (px): struck on its rim. */
+export const LYING_ROOT_PX = 20
 /** Walks to a piece before giving up, when something stops the farmer out of its reach. */
 export const WILD_WALK_TRIES = 3
 

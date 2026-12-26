@@ -18,8 +18,12 @@ import {
   chopFeelOf,
   LAST_BLOW_FEEL,
   LOGS_TUMBLE_FEEL,
+  LOW_WOOD_BITE,
+  LYING_ROOT_PX,
   STUMP_PULL_FEEL,
+  STUMP_STAGES,
   TREE_TRUNK_LANDS_MS,
+  TRUNK_BITE,
   TRUNK_SPLIT_FEEL,
   WEAK_AXE_FEEL,
   WILD_TEXT,
@@ -27,8 +31,11 @@ import {
 import type { Player } from '../entities/Player'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { Toast } from '../ui/kit/Toast'
+import { treeLook } from '../world/pieceName'
 import type { TippingShadow } from '../world/TippingShadow'
+import { trunkSidesOf } from '../world/trunkSides'
 import { TreeEffects, type Chopper, type LogHops, type TreeEffectsParts } from './TreeEffects'
+import { trunkStands, type Stand } from './trunkStands'
 
 /** What TreeChop needs from the map the trees stand on. */
 export interface TreeChopParts extends TreeEffectsParts {
@@ -77,6 +84,19 @@ export class TreeChop {
   get ownBlow(): Blow {
     const { position, axeEdge } = this.parts.player
     return { foot: position, edge: axeEdge, isOwn: true, loudness: 1 }
+  }
+
+  /** Where this player's farmer can stand for his axe to end in the bark of what stands there. */
+  standsFor(spot: WildSpot, stage: string | null): Stand[] {
+    const { scene, player } = this.parts
+    if (!stage) return []
+    const isLying = isFallenTree(stage)
+    // A storm's trunk is struck at its root, away from the middle of its picture.
+    const sides = isLying
+      ? { left: -LYING_ROOT_PX, right: LYING_ROOT_PX }
+      : trunkSidesOf(scene.textures, treeLook(stage, spot.id))
+    const bite = isLying || STUMP_STAGES.has(stage) ? LOW_WOOD_BITE : TRUNK_BITE
+    return trunkStands(spot.position, sides, bite, (facing) => player.axeReach(facing))
   }
 
   /** The axe bites. Blows in a row climb a scale (this player's), and the last one falls under them all. */
