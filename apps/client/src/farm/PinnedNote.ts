@@ -139,13 +139,13 @@ export class PinnedNote {
 
   /**
    * His words, then one row per theft, then his last word: the thief's name in full ink, "levou" in faded ink, the
-   * crop's icon and "x1" (critic r1). More than `maxLines` thefts end in "+N". The paper grows with what he wrote.
+   * crop's icon and "x1" (critic r1). More than `maxLines` thefts end in "e mais N". The paper grows with what he wrote.
    */
   private fillThefts({ words, lines }: NoteLines): void {
     const { maxLines, ink, titleHeight, scrawlHeight, letterGap, theftIcon, lineGap } = DANILO_NOTE_LOOK
     const shown = lines.length > maxLines ? lines.slice(0, maxLines - 1) : lines
     const rows = shown.map((note) => this.theftRow(note))
-    if (lines.length > shown.length) rows.push([this.inkText(`+${lines.length - shown.length}`, ink)])
+    if (lines.length > shown.length) rows.push([this.inkText(THEFT_TEXT.noteMore(lines.length - shown.length), ink)])
     const opening = this.paragraph(words.opening)
     const closing = this.paragraph(words.closing)
     const list = rows.length * (theftIcon + lineGap)

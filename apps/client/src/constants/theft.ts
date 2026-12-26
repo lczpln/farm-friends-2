@@ -122,6 +122,8 @@ export const THEFT_TEXT = {
   caughtOwner: (name: string) => `Você pegou ${name}!`,
   /** Danilo's note line for a theft while the owner was away: the name, this, the crop's icon and its count. */
   noteVerb: 'levou',
+  /** Under the lines that fit, how many more there are (Lucas 2026-12-26). */
+  noteMore: (count: number) => `e mais ${count}`,
 } as const
 
 /** Why not now, told to the thief (the 'Pegar' bubble only shows when it may, so these are races). */
