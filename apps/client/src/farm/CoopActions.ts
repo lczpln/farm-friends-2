@@ -19,11 +19,13 @@ import { ACTION } from '../constants/interaction'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import type { ChosenAction, Interactable } from '../interaction/Interactable'
-import { CoopRoom, type Station } from './CoopRoom'
+import type { CoopRoom, Station } from './CoopRoom'
 import { DEFAULT_FLIGHT } from '../ui/kit/FlyingIcons'
 import type { FarmSession } from './FarmSession'
 import type { FarmUi } from './FarmUi'
 import type { ScreenSpace } from './ScreenSpace'
+import { stationLoot } from './stationLoot'
+import type { TheftErrands } from './TheftErrands'
 import type { WorkEffects } from './WorkEffects'
 
 type Mill = { piece: MapPiece; image: Phaser.GameObjects.Image }
@@ -32,8 +34,8 @@ const ingredients = ['milho', 'capim'] as const
 
 export class CoopActions {
   room?: CoopRoom | BarnRoom
-  stealMilk?: (stall: number) => void
-  stealEgg?: (nest: number) => void
+  /** What a visitor was told to take; none for the owner. */
+  theftErrands?: TheftErrands
   milking = false
   private held?: Ingredient | 'racao'
   private marked = new Map<number, Station>()
@@ -191,36 +193,19 @@ export class CoopActions {
     )
       finish()
   }
+  /** A visitor tapped a nest or a stall: what is there to take opens its bubbles, all else is the owner's. */
+  private visit(s: Station) {
+    const loot = stationLoot(this.room, s)
+    if (!loot?.isReady() || !this.theftErrands) return
+    this.selected = s
+    const target = this.theftErrands.target(loot)
+    const milk = this.room instanceof BarnRoom && target.choreId === undefined && this.room.readyMilk(s.index)
+    if (milk)
+      this.bubbles.showArc(target, [{ action: ACTION.milk, iconId: MILK_ITEM_OF[milk], caption: { text: 'Ordenhar' } }])
+    else this.bubbles.show(target)
+  }
   station(s: Station) {
-    if (!this.session.canWork) {
-      if (s.kind === 'animal' && this.room instanceof BarnRoom) {
-        const kind = this.room.readyMilk(s.index)
-        const sprite = this.room.stalls[s.index]?.animal
-        if (!kind || !sprite) return
-        this.selected = s
-        this.bubbles.showArc(
-          {
-            target: 'piece:animal',
-            anchor: { x: sprite.x, y: sprite.y - sprite.displayHeight * 0.7 },
-            tile: s.tile,
-            actions: [],
-            outline: { images: [sprite] },
-          },
-          [{ action: ACTION.milk, iconId: MILK_ITEM_OF[kind], caption: { text: 'Ordenhar' } }],
-        )
-      }
-      if (s.kind === 'nest' && this.room instanceof CoopRoom && this.room.hasEgg(s.index)) {
-        this.selected = s
-        this.bubbles.show({
-          target: 'piece:nest',
-          anchor: { x: s.image.x, y: s.image.y },
-          tile: s.tile,
-          actions: [ACTION.steal],
-          outline: { images: [s.image] },
-        })
-      }
-      return
-    }
+    if (!this.session.canWork) return this.visit(s)
     const hen = this.occupant(s.index)
     if (!hen) return
     this.selected = s
@@ -297,10 +282,6 @@ export class CoopActions {
     const room = this.room
     if (!(room instanceof BarnRoom) || this.milking) return
     const stall = room.stalls[s.index]!
-    if (!this.session.canWork) {
-      this.approach(stall.position, () => this.stealMilk?.(s.index), stall.approach)
-      return
-    }
     this.approach(
       stall.position,
       () => {
@@ -394,16 +375,16 @@ export class CoopActions {
       },
     )
   }
+  /** A visitor takes what they tapped here; any other bubble is not the coop's. */
+  private take({ action }: ChosenAction) {
+    const loot = this.selected && stationLoot(this.room, this.selected)
+    if (!loot || (action !== ACTION.steal && action !== ACTION.milk)) return false
+    this.theftErrands?.tell(loot)
+    return true
+  }
   choose(choice: ChosenAction) {
-    if (
-      choice.action === ACTION.steal &&
-      choice.target === 'piece:nest' &&
-      this.selected?.kind === 'nest' &&
-      this.room instanceof CoopRoom
-    ) {
-      const nest = this.selected
-      this.approach(nest.tile, () => this.stealEgg?.(nest.index))
-    } else if (choice.action === ACTION.milk && this.selected) this.milk(this.selected)
+    if (!this.session.canWork) return this.take(choice)
+    if (choice.action === ACTION.milk && this.selected) this.milk(this.selected)
     else if (choice.action === ACTION.egg && this.selected) this.egg(this.selected)
     else if (choice.action === ACTION.feed && this.selected) {
       this.held = 'racao'

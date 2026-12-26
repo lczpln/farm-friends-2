@@ -14,8 +14,8 @@ const plot = (over: Partial<PlotView>): PlotView => ({
 })
 
 describe('what a visitor may do on a friend farm', () => {
-  it("knocks, walks, fishes, takes and goes home; everything else is the owner's", () => {
-    for (const open of [ACTION.walk, ACTION.knock, ACTION.fish, ACTION.steal, ACTION.goHome])
+  it("knocks, walks, fishes, takes, calls that off and goes home; everything else is the owner's", () => {
+    for (const open of [ACTION.walk, ACTION.knock, ACTION.fish, ACTION.steal, ACTION.dropChore, ACTION.goHome])
       expect(isLockedOnVisit(open)).toBe(false)
     for (const owner of [
       ACTION.ship,

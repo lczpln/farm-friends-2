@@ -51,6 +51,9 @@ export const THEFT_BAR = {
   warnBlinkMs: 140,
 } as const
 
+/** The mask over a thief (px of the screen): how high over their feet its middle floats, at least, and its half. */
+export const THEFT_MASK = { height: atDensity(52), half: atDensity(8) } as const
+
 /** How the bar comes and goes: springs up, pops when full, snaps in two when caught. */
 export const THEFT_FEEL = {
   appearMs: 140,
@@ -74,6 +77,12 @@ export const THEFT_FEEL = {
   thiefHeadAbove: atDensity(28),
 } as const
 
+/** Breaking a theft off: a step this long, straight back or turned this far to where there is room for it. */
+export const THEFT_STEP_BACK = {
+  tiles: 0.35,
+  turns: [0, 0.25, -0.25, 0.5, -0.5, 0.75, -0.75, 1].map((halfTurns) => halfTurns * Math.PI),
+} as const
+
 /** The 'Pegar' icon: a masked face. */
 export const THEFT_ICON = 'mao-pegar'
 
@@ -91,6 +100,8 @@ export const THEFT_TEXT = {
   dogAlert: 'Au! Au! Au!',
   /** A tap on the hand on a friend's line, when there is something left to take there. */
   stillLeft: (left: number) => (left === 1 ? 'Ainda dá pra pegar 1 vez aqui' : `Ainda dá pra pegar ${left} vezes aqui`),
+  /** Told to take one more than that: the most this visitor gets here today, what they took already counted. */
+  mostToday: (most: number) => `Hoje só dá pra pegar ${most} aqui`,
   /** The panel the thief disc opens. */
   panelTitle: 'Roubos de hoje',
   /** Its rows: what the player lost and took at home, and what counts on a friend's farm. */

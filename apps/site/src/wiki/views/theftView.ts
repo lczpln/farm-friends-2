@@ -16,7 +16,15 @@ export function theftSection(): HTMLElement {
     paper(
       heading3(how.title, 'mao-pegar'),
       bullets(
-        [how.level(facts.minLevel), how.targets, how.take(facts.takeSeconds), how.stop, how.loot, how.pending],
+        [
+          how.level(facts.minLevel),
+          how.targets,
+          how.take(facts.takeSeconds),
+          how.stop,
+          how.queue,
+          how.loot,
+          how.pending,
+        ],
         search.all,
       ),
       heading3(limits.title, 'cadeado'),

@@ -483,6 +483,8 @@ export const THEFT_GUIDE = {
     take: (seconds: number): string =>
       `Na visita, toque na colheita, no ninho ou no bicho e depois na máscara. Fique parado por ${seconds} segundos, até a barra encher. Para quem é Malandro, ela enche mais rápido.`,
     stop: 'Se você andar ou o dono te alcançar, a barra para e nada é levado.',
+    queue:
+      'Enquanto a barra enche, toque em outra coisa e mande pegar também: ela entra na fila e ganha um número. Se você andar ou o dono te pegar, a fila acaba.',
     loot: 'Não tem sorteio: barra cheia, roubo feito. Você leva tudo o que estava ali, com as estrelas que o dono teria, mas não ganha XP. Precisa ter espaço na Bolsa.',
     pending:
       'O que você pegou aparece na Bolsa com uma máscara. Só dá para usar, vender ou guardar depois de sair da fazenda.',

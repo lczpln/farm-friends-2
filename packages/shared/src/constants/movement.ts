@@ -24,5 +24,8 @@ export const STAND_BESIDE_GAP_TILES = 0.75
 /** How far inside an action's reach the farmer stops, in tiles: never on its very limit. */
 export const STAND_REACH_MARGIN_TILES = 0.25
 
+/** This near the one spot a thing is used from, the farmer stands on it, in tiles. */
+export const STAND_ON_SPOT_TILES = 0.15
+
 /** Tiles worth walking to stand one tile closer to a thing already in reach. */
 export const STAND_BESIDE_FARTHER_COST = 3

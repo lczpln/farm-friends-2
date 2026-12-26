@@ -85,9 +85,16 @@ describe('findPathBeside', () => {
     })
   })
 
+  it('goes to the very spot a thing is used from, though he stands right beside it', () => {
+    const stall = { ...chest, spot: vec2(8.1, 9.6) }
+    expect(findPathBeside(chestGrid(), vec2(7, 7.2), stall)!.at(-1)).toEqual(stall.spot)
+    expect(findPathBeside(chestGrid(), vec2(8, 9.55), stall)).toEqual([])
+  })
+
   it('has no path to what is walled off out of reach', () => {
     const grid = chestGrid()
     grid.blockPolygon(square(0, 3, 16, 4))
     expect(findPathBeside(grid, vec2(8, 1), chest)).toBeUndefined()
+    expect(findPathBeside(grid, vec2(8, 1), { ...chest, spot: vec2(8, 10) })).toBeUndefined()
   })
 })

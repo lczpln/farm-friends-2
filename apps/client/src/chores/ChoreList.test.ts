@@ -2,13 +2,14 @@ import { MAX_WAITING_CHORES } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { ACTION } from '../constants/interaction'
 import { ChoreList, type ChoreWork } from './ChoreList'
+import { pieceKey } from './Errand'
 
 const rock = (pieceId: number): ChoreWork => ({ kind: 'wild', pieceId, action: ACTION.mine, stage: 'rock' })
 
-/** The numbers on show, by the piece that wears each. */
+/** The numbers on show, by the rock that wears each. */
 function worn(list: ChoreList): Record<number, number> {
   return Object.fromEntries(
-    list.numbers().map(({ chore, number }) => [chore.work.kind === 'plots' ? 0 : chore.work.pieceId, number]),
+    list.numbers().map(({ chore: { work }, number }) => [work.kind === 'wild' ? work.pieceId : 0, number]),
   )
 }
 
@@ -49,7 +50,8 @@ describe('ChoreList', () => {
     list.add(rock(3))
     list.remove(middle)
     expect(worn(list)).toEqual({ 1: 1, 3: 2 })
-    expect(list.onPiece(2)).toBeUndefined()
+    expect(list.on(pieceKey(2))).toBeUndefined()
+    expect(list.on(pieceKey(3))).toBeDefined()
   })
 
   it('holds as many numbers as fit, besides the thing he is at work on', () => {

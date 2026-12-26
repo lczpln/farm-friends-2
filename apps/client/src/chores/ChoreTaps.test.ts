@@ -4,6 +4,7 @@ import { SOUND } from '../constants/audio'
 import { ACTION } from '../constants/interaction'
 import { ChoreList, type ChoreWork } from './ChoreList'
 import { ChoreTaps, type ChoreTapParts } from './ChoreTaps'
+import { pieceKey } from './Errand'
 
 const TREE = 1
 const ROCK = 2
@@ -19,7 +20,7 @@ class FakeFarm {
   readonly taps = new ChoreTaps({
     chores: {
       find: (id: number | undefined) => this.list.find(id),
-      onPiece: (pieceId: number) => this.list.onPiece(pieceId),
+      onPiece: (pieceId: number) => this.list.on(pieceKey(pieceId)),
       drop: (id: number) => this.list.remove(this.list.find(id)!),
     },
     pins: { tipOf: () => undefined },
