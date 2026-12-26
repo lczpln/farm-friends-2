@@ -91,6 +91,7 @@ import { PositionReporter } from '../net/PositionReporter'
 import { RemoteFarmers } from '../net/RemoteFarmers'
 import { requestTravel } from '../net/requestTravel'
 import { ForestPin } from '../village/ForestPin'
+import { TrailPin } from '../village/TrailPin'
 import { MineMouth } from '../village/MineMouth'
 import { waitForDoc } from '../net/roomLoad'
 import { GameClock } from '../state/GameClock'
@@ -172,6 +173,7 @@ export class VillageScene extends Phaser.Scene {
   private hud!: FarmHud
   private farmerPin!: FarmerPin
   private forestPin: ForestPin | undefined
+  private trailPin: TrailPin | undefined
   private bag!: BagPanel
   private gifts!: GiftFlow
   private occlusion!: OcclusionFade
@@ -549,14 +551,19 @@ export class VillageScene extends Phaser.Scene {
       this.audio.play(SOUND.tap)
       walker.recentre()
     })
+    const showRoadEnd = (foot: Vec2) => () => {
+      this.audio.play(SOUND.tap)
+      walker.lookAtRoadEnd(foot)
+    }
     this.forestPin = undefined
     if (forestRoad) {
-      const end = doorCentre(forestRoad)
-      const foot = tileToWorld(end.x, end.y, vec2())
-      this.forestPin = new ForestPin(this, foot, this.farmerPin, pinBand, () => {
-        this.audio.play(SOUND.tap)
-        walker.lookAtRoadEnd(foot)
-      })
+      const foot = roadEndFoot(forestRoad)
+      this.forestPin = new ForestPin(this, foot, this.farmerPin, pinBand, showRoadEnd(foot))
+    }
+    this.trailPin = undefined
+    if (road) {
+      const foot = roadEndFoot(road)
+      this.trailPin = new TrailPin(this, foot, [this.farmerPin, this.forestPin], pinBand, showRoadEnd(foot))
     }
     this.pan = new CameraPan(
       this,
@@ -627,7 +634,9 @@ export class VillageScene extends Phaser.Scene {
   private step(deltaMs: number): void {
     this.walker!.update(deltaMs, this.restoration.showing)
     this.farmerPin.update(this.time.now)
-    this.forestPin?.update(this.time.now, this.restoration.showing || this.talk.isOpen)
+    const hidesRoads = this.restoration.showing || this.talk.isOpen
+    this.forestPin?.update(this.time.now, hidesRoads)
+    this.trailPin?.update(this.time.now, hidesRoads)
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.remote.update()
     this.voice.update(performance.now(), deltaMs)
@@ -667,6 +676,7 @@ export class VillageScene extends Phaser.Scene {
         this.gifts.owns(o) ||
         this.farmerPin.owns(o) ||
         this.forestPin?.owns(o) === true ||
+        this.trailPin?.owns(o) === true ||
         this.talk.owns(o) ||
         this.donation.owns(o) ||
         this.orderBoard.owns(o),
@@ -927,4 +937,10 @@ export class VillageScene extends Phaser.Scene {
       })
     })
   }
+}
+
+/** The end of a road out of the village, where one goes through (world px). */
+function roadEndFoot(road: MapDoor): Vec2 {
+  const end = doorCentre(road)
+  return tileToWorld(end.x, end.y, vec2())
 }

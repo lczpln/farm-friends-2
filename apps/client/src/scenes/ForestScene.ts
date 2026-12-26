@@ -79,7 +79,7 @@ import { showPlaceSign } from '../ui/PlaceSign'
 import { ForestSign } from '../forest/ForestSign'
 import { ForestPlanting } from '../forest/ForestPlanting'
 import { ForestWork, FOREST_SOUNDS } from '../forest/ForestWork'
-import { HomePin } from '../trail/HomePin'
+import { VillagePin } from '../trail/VillagePin'
 import { BagPanel, type BagView } from '../ui/BagPanel'
 import { FarmHud } from '../ui/FarmHud'
 import { FarmerPin } from '../ui/FarmerPin'
@@ -124,7 +124,7 @@ export class ForestScene extends Phaser.Scene {
   private pan!: CameraPan
   private hud!: FarmHud
   private farmerPin!: FarmerPin
-  private homePin: HomePin | undefined
+  private villagePin: VillagePin | undefined
   private bag!: BagPanel
   private gifts!: GiftFlow
   private toast!: Toast
@@ -436,10 +436,10 @@ export class ForestScene extends Phaser.Scene {
     if (home) {
       const gate = doorCentre(home)
       const foot = tileToWorld(gate.x, gate.y, vec2())
-      this.homePin = new HomePin(
+      this.villagePin = new VillagePin(
         this,
         foot,
-        this.farmerPin,
+        [this.farmerPin],
         () => ({ top: this.hud.bottom, bottom: this.bottomTop }),
         () => {
           this.audio.play(SOUND.tap)
@@ -511,7 +511,7 @@ export class ForestScene extends Phaser.Scene {
     this.queue?.update()
     this.walker!.update(deltaMs)
     this.farmerPin.update(this.time.now)
-    this.homePin?.update(this.time.now)
+    this.villagePin?.update(this.time.now)
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
@@ -541,7 +541,7 @@ export class ForestScene extends Phaser.Scene {
         this.gifts.owns(o) ||
         this.planting?.owns(o) === true ||
         this.farmerPin.owns(o) ||
-        this.homePin?.owns(o) === true,
+        this.villagePin?.owns(o) === true,
     )
   }
 
