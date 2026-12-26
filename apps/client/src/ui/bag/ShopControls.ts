@@ -15,6 +15,7 @@ import { centreInkOn } from '../textInk'
 import { isTagged, type Deal } from './footerDeal'
 import { seedCard, SEED_HERO_X, type SeedCardControl } from './seedCard'
 import { perkTag } from './perkTag'
+import { RECEIPT_ROW, receiptFit, ROOMY, STRUCK_TOTAL } from './receiptFit'
 import { receiptOf } from './shopModel'
 
 /** Within the carpenter's 292 × 428 inner paper. The action stays on its baseline even without quantity. */
@@ -57,8 +58,9 @@ const PERK = {
 const SPREAD_ROWS_Y = [288, 314, 353] as const
 /** The line through an old price, corner to corner so it never reads as a minus, under the ink so every digit stays whole. */
 const STRIKE = { colour: 0xd63a22, thick: 2, rise: 16, step: 2 } as const
-/** A struck full total beside the one paid: the room on each side, and how far its line reaches past it. */
-const STRUCK_TOTAL = { gap: 5, over: 3 } as const
+/** Where the rows stand, right of the item; a discounted purchase needs more width, its sum ending before the tag. */
+const ROWS = { x: 100, max: 188 } as const
+const DISCOUNT_ROWS = { heroX: 48, x: 88, max: 200, besideTag: 108 } as const
 /** A shop's price rows beside a seed: right of the moved hero and clear of the "i" (#648). */
 const QUOTE_ROWS = { x: 72, max: 160, taggedY: [312, 352], besideTag: 114, totalMax: 246 } as const
 /** The small key at the header's right (#409): clear of the sheet's X, its pip ending with the grid's last column. */
@@ -114,6 +116,17 @@ export interface ShopReceipt {
 function wordOf(token: Exclude<BagLine[number], { icon: string }>): string {
   if (typeof token === 'string') return token
   return 'struck' in token ? token.struck : token.text
+}
+
+interface LoadedFont {
+  data: { chars: Record<number, { xAdvance: number }> }
+}
+
+/** The widths a discounted purchase's two rows may take, beside a seed's packet or any other item. */
+function roomOf(quoted: boolean): { sum: number; total: number } {
+  return quoted
+    ? { sum: QUOTE_ROWS.besideTag, total: QUOTE_ROWS.totalMax }
+    : { sum: DISCOUNT_ROWS.besideTag, total: DISCOUNT_ROWS.max }
 }
 
 /** Where a sale's struck old price stands, a row of its own; -1 without one. */
@@ -366,7 +379,11 @@ export class ShopControls {
   }
 
   setReceipt({ view, entry, action, name, qty, price, deal, plank: trade }: ShopReceipt) {
-    const { crop, recipe, quoted, lines } = receiptOf(view, entry, qty, deal)
+    const discounted = deal?.kind === 'price' && deal.total !== undefined && !entry?.mystery
+    const rows = discounted ? DISCOUNT_ROWS : { ...ROWS, heroX, besideTag: PERK.besideMax }
+    const { crop, recipe, quoted, lines } = receiptOf(view, entry, qty, deal, (inQuote) =>
+      discounted ? receiptFit(deal, Math.max(qty, action?.max ?? 1), roomOf(inQuote), this.widthOf) : ROOMY,
+    )
     const perk = deal?.kind === 'price' && !entry?.mystery ? deal.perk : undefined
     const tagged = !!deal && !entry?.mystery && isTagged(deal)
     const key = JSON.stringify([entry?.itemId, action, name, qty, price, lines, crop?.id, recipe, perk, trade])
@@ -381,15 +398,15 @@ export class ShopControls {
     const frame = entry.previewFrame ? this.scene.textures.getFrame(PIECES_ATLAS_KEY, entry.previewFrame) : undefined
     const hero = frame
       ? this.scene.add
-          .image(heroX, infoY, PIECES_ATLAS_KEY, entry.previewFrame)
+          .image(rows.heroX, infoY, PIECES_ATLAS_KEY, entry.previewFrame)
           .setOrigin(0.5)
           .setScale(68 / Math.max(frame.width, frame.height))
       : (entry.artwork
-          ? this.scene.add.image(heroX, infoY, entry.artwork.texture, entry.artwork.frame)
-          : addIcon(this.scene, heroX, infoY, entry.itemId)
+          ? this.scene.add.image(rows.heroX, infoY, entry.artwork.texture, entry.artwork.frame)
+          : addIcon(this.scene, rows.heroX, infoY, entry.itemId)
         ).setScale(2 * (entry.artwork?.scale ?? 1))
     if (entry.mystery) hero.setTintMode(Phaser.TintModes.FILL).setTint(MYSTERY_COLOUR)
-    this.heroAt = { x: heroX, y: infoY }
+    this.heroAt = { x: rows.heroX, y: infoY }
     if (recipe) {
       this.heroAt = { x: RECIPE.heroX, y: RECIPE.centreY }
       this.detail.add(hero.setPosition(this.heroAt.x, this.heroAt.y))
@@ -414,7 +431,7 @@ export class ShopControls {
       const spread = tagged && described && struck < 0
       lines.forEach((line, i) => {
         const y = spread ? SPREAD_ROWS_Y[i]! : infoY + Math.round((i - (lines.length - 1) / 2) * gap)
-        const placed = this.line(line, y, i === 0 && described, 100, i === quantityAt ? PERK.besideMax : undefined)
+        const placed = this.line(line, y, i === 0 && described, rows.x, i === quantityAt ? rows.besideTag : rows.max)
         this.detail.add(placed.row)
         if (placed.coin) this.coin = placed.coin
       })
@@ -525,10 +542,15 @@ export class ShopControls {
     return line
   }
 
+  /** A row's natural width in the label face, or the small one, before anything is squeezed. */
+  private readonly widthOf = (text: string, small = false): number => {
+    const { chars } = (this.scene.cache.bitmapFont.get(small ? NAME_FONT_KEY : LABEL_FONT_KEY) as LoadedFont).data
+    return [...text].reduce((sum, letter) => sum + (chars[letter.codePointAt(0)!]?.xAdvance ?? 0), 0)
+  }
+
   /** One row of words and icons from its left edge; the coin's place is relative to the receipt. */
-  private line(tokens: BagLine, y: number, compact: boolean, x = 100, max = 188) {
-    const gap = 4,
-      iconSize = 24
+  private line(tokens: BagLine, y: number, compact: boolean, x: number = ROWS.x, max: number = ROWS.max) {
+    const { gap, icon: iconSize } = RECEIPT_ROW
     let coin: BagPoint | undefined
     const row = this.scene.add.container(x, y)
     const iconCount = tokens.filter((t) => typeof t !== 'string' && 'icon' in t).length
