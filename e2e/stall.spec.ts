@@ -6,6 +6,8 @@ import { test } from './online'
 const FARM_GATE = { near: [12, 33.5], door: [12, 35.5] } as const
 const TOMATOES = 4
 const START_REIS = 5000
+/** Upright, as the game is played: two games drawn at once are less for CI's two cores to paint. */
+const UPRIGHT = { width: 480, height: 720 }
 
 const stallOf = async (page: Page, farm: string) => {
   const stall = await page.waitForFunction(
@@ -55,7 +57,10 @@ test('a neighbour buys all a farmer put on their stall, its sign turns, and the 
 }) => {
   const tag = Math.random().toString(36).slice(2, 7)
   const farm = 'Sitio ' + tag
-  const [owner, neighbour] = await Promise.all([newFarmer('Zeca' + tag, farm), newFarmer('Bia' + tag, 'Horta ' + tag)])
+  // One biome, one after the other: their gates stand side by side, however many farms the server's trail already has.
+  const owner = await newFarmer('Zeca' + tag, farm, 'campo')
+  const neighbour = await newFarmer('Bia' + tag, 'Horta ' + tag, 'campo')
+  for (const page of [owner, neighbour]) await page.setViewportSize(UPRIGHT)
   await openGame(owner, `${startingAt(...FARM_GATE.near)}&nivel=12&reis=0&bolsa=tomate:${TOMATOES}`)
   await goToStall(owner, farm)
   await openStall(owner, farm)
