@@ -2,7 +2,9 @@ import { hasUnreadMineLetter, isMineOpen, MINE_DOOR, type GameMap, type MapDoor,
 import type Phaser from 'phaser'
 import { BOARDED_MOUTH_SOUND, SOUND } from '../constants/audio'
 import { UNLOCK_ICON } from '../constants/mailbox'
-import { MINE_MOUTH_FEEL, MINE_MOUTH_FRAME, MINE_TEXT } from '../constants/mine'
+import { ACTION, DOOR_TARGET_PREFIX } from '../constants/interaction'
+import { MINE_MOUTH_FEEL, MINE_MOUTH_FRAME, MINE_PIN, MINE_TEXT } from '../constants/mine'
+import type { ActionExtras } from '../interaction/ActionBubbles'
 import type { Interactions } from '../interaction/Interactions'
 import type { Toast } from '../ui/kit/Toast'
 import { pieceNameOf } from '../world/pieceName'
@@ -31,6 +33,11 @@ export class MineMouth {
   /** Tapping the mouth opens its door's bubbles. */
   takeTaps(interactions: Interactions): void {
     if (this.image && this.door) interactions.addGate(this.door, this.image)
+  }
+
+  /** Going in wears the mine's own icon, the one of the pin that points here (Lucas 2026-12-26); other targets nothing. */
+  bubbleLook(target: string): ActionExtras {
+    return target === `${DOOR_TARGET_PREFIX}${MINE_DOOR}` ? { [ACTION.travel]: { iconId: MINE_PIN.icon } } : {}
   }
 
   /** Whether a refused trip through this door is the boarded mouth's. */
