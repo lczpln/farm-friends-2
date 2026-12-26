@@ -20,7 +20,8 @@ import { GATE_TAG } from '../constants/trail'
 import { FARMER_PIN } from '../constants/ui'
 import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
 import { insetInView, nearestFirst } from './gateSight'
-import { GateTag, type TagBox } from './GateTag'
+import { GateTag } from './GateTag'
+import type { TagBox } from './tagPlace'
 import type { GateBadge } from './TrailGateWatch'
 
 interface PlacedTag {
