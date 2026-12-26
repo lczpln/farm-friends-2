@@ -31,6 +31,7 @@ import { shopFeedback } from '../farm/shopFeedback'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { BagPoint, BagView } from '../ui/BagPanel'
+import { dealTotal } from '../ui/bag/footerDeal'
 import { buyDeal } from '../ui/bag/perkPrice'
 import { levelLock } from '../ui/bag/shopModel'
 import { iconFrame } from '../ui/icons'
@@ -137,7 +138,7 @@ export class FairStall {
         return [
           [{ icon: t.fruit }, 'Produz ' + t.name.toLowerCase()],
           ...(deal.perk ? [[{ struck: formatReis(t.fair) }]] : []),
-          [{ icon: COIN_ICON }, formatReis(deal.unit)],
+          [{ icon: COIN_ICON }, formatReis(dealTotal(deal))],
         ]
       },
       actionOf: (e) => {
@@ -145,7 +146,7 @@ export class FairStall {
         const buy = buyAction(
           store.doc,
           t.sapling,
-          shopPriceFor(store.doc, t.fair, store.now()),
+          (qty) => shopPriceFor(store.doc, t.fair, store.now(), qty),
           t.level,
           (_, centre) => {
             if (!this.pending && sendIfOpen(room, VILLAGE_MSG.buySapling, { id: t.sapling })) {
