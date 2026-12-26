@@ -21,6 +21,8 @@ export interface SceneVoiceParts {
 }
 
 export interface VoiceShown {
+  /** The volume of everything the game plays (0-1), lowered while the microphone is open. */
+  gameVolume: number
   mic: { x: number; y: number; open: boolean } | null
   names: { name: string; mark: VoiceMark; x: number; y: number }[]
 }
@@ -38,7 +40,7 @@ export class SceneVoice {
   private musicShare = 1
 
   constructor(
-    scene: Phaser.Scene,
+    private readonly scene: Phaser.Scene,
     private readonly parts: SceneVoiceParts,
   ) {
     this.voice = VoiceChat.of(scene.game)
@@ -90,10 +92,11 @@ export class SceneVoice {
       farmers.setVoiceMark(sessionId, this.markOf(voice, sessionId), () => this.toggleMute(voice, sessionId))
   }
 
-  /** What the voice chat shows, for scripted checks: the button on the screen, the name chips in the world. */
+  /** The voice chat for scripted checks: the button on the screen, the name chips in the world, the game's volume. */
   get shown(): VoiceShown {
     const { button, voice, parts } = this
     return {
+      gameVolume: this.scene.sound.volume,
       mic: button && voice ? { ...button.centre, open: voice.isMicOpen } : null,
       names: [...parts.farmers.figures].flatMap(([sessionId, { name }]) => {
         const box = parts.farmers.nameBoxOf(sessionId)
