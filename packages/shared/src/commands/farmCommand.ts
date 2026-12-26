@@ -1,3 +1,4 @@
+import { isOvenProduct, type OvenProduct } from '../constants/oven'
 import { GARDEN_STEPS } from '../farming/garden'
 import { isMachineId, type MachineId } from '../constants/machines'
 import { isPlaceableId, type PlaceableId } from '../layout/decoration'
@@ -69,6 +70,9 @@ export const FARM_COMMAND = {
   /** Moves a piece of the owner's farm to another spot (#257, edit mode). */
   mover: 'mover',
   bica: 'bica',
+  assar: 'assar',
+  comerFornada: 'comerFornada',
+  retirarFornada: 'retirarFornada',
   moerMilho: 'moerMilho',
   pegarFuba: 'pegarFuba',
   construirMaquina: 'construirMaquina',
@@ -295,6 +299,9 @@ export type PlayerCommand =
   | MilkCommand
   | MoveCommand
   | { type: typeof FARM_COMMAND.readBuild; startedAt: number }
+  | { type: typeof FARM_COMMAND.comerFornada; product: OvenProduct; quality: number }
+  | { type: typeof FARM_COMMAND.assar; product: OvenProduct; quality: number }
+  | { type: typeof FARM_COMMAND.retirarFornada }
   | { type: typeof FARM_COMMAND.moerMilho; quality: number }
   | { type: typeof FARM_COMMAND.pegarFuba }
   | { type: typeof FARM_COMMAND.construirMaquina; machine: MachineId }
@@ -388,8 +395,14 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
       return isCell(raw.u) && isCell(raw.v) ? { type: raw.type, u: raw.u, v: raw.v } : null
     case FARM_COMMAND.construirMaquina:
       return isMachineId(raw.machine) ? { type: raw.type, machine: raw.machine } : null
+    case FARM_COMMAND.comerFornada:
+    case FARM_COMMAND.assar:
+      return isQuality(raw.quality) && isOvenProduct(raw.product)
+        ? { type: raw.type, product: raw.product, quality: raw.quality }
+        : null
     case FARM_COMMAND.moerMilho:
       return isQuality(raw.quality) ? { type: raw.type, quality: raw.quality } : null
+    case FARM_COMMAND.retirarFornada:
     case FARM_COMMAND.pegarFuba:
     case FARM_COMMAND.pegarMaquina:
     case FARM_COMMAND.deitar:

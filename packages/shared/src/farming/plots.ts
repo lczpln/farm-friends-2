@@ -64,6 +64,8 @@ export interface FarmContext {
 
 export const FARM_REFUSAL = {
   noEnergy: 'no-energy',
+  fullEnergy: 'full-energy',
+  satisfied: 'satisfied',
   /** The Bolsa has no room for everything the action would put in it (#410): nothing happened. */
   bagFull: 'bag-full',
   cannotTill: 'cannot-till',

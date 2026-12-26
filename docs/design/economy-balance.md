@@ -153,7 +153,7 @@ A specialized lure can now be consumed even with bamboo or bronze if the target 
 | monjolo | 13 | 18.000 | 40 | 60 | 4 h |
 | forno | 16 | 30.000 | 30 | 100 | 6 h |
 | estufa | 25 / 28 / 34 | 150.000 / 170.000 / 270.000 | 60 / 70 / 90 | 50 / 60 / 80 | 12 / 14 / 14 h |
-| engenho | 29 | 180.000 | 120 | 80 | 12 h |
+| engenho | 84 | 180.000 | 120 | 80 | 12 h |
 | viveiro | 33 | 250.000 | 80 | 60 | 6 h |
 | bica | 36 / 40 / 45 | 300.000 / 365.000 / 465.000 | 60 / 80 / 100 | 120 / 150 / 180 | 8 / 10 / 12 h |
 

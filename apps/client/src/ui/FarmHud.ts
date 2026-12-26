@@ -25,6 +25,7 @@ import { CoinPill } from './hud/CoinPill'
 import { ChangeRow } from './kit/changeRow'
 import { showBalanceChange } from './kit/ShopExchange'
 import { DayClock } from './hud/DayClock'
+import { MealTag } from './hud/MealTag'
 import { TheftTag } from './hud/TheftTag'
 import { theftCounts, type TheftCounts } from './theft/theftCounts'
 import { TheftPanel } from './theft/TheftPanel'
@@ -85,6 +86,8 @@ export class FarmHud {
   private coinTiming: CountTiming | undefined
   private readonly clock: DayClock
   private readonly theftTag: TheftTag
+  private readonly mealTag: MealTag
+  private thiefVisible = false
   private readonly theftPanel: TheftPanel
   private readonly weather: WeatherPanel
   /** The sky's reading and gauges last shown (a new one refreshes an open panel). */
@@ -139,6 +142,15 @@ export class FarmHud {
       (id) => options.play(id),
     )
     this.theftTag = new TheftTag(scene, () => this.toggleThefts(options))
+    this.mealTag = new MealTag(
+      scene,
+      store,
+      () => {
+        options.onMenuOpen()
+        this.closeMenu()
+      },
+      options.play,
+    )
     this.theftPanel = new TheftPanel(
       scene,
       () => ({
@@ -226,6 +238,7 @@ export class FarmHud {
       this.weather.owns(gameObject) ||
       this.energy.owns(gameObject) ||
       this.theftTag.owns(gameObject) ||
+      this.mealTag.owns(gameObject) ||
       this.theftPanel.owns(gameObject) ||
       this.menu.owns(gameObject) ||
       this.friends.owns(gameObject) ||
@@ -240,7 +253,14 @@ export class FarmHud {
 
   /** The menu, the friends sheet or the wiki in its place, or the weather panel is open. */
   get isMenuOpen(): boolean {
-    return this.menu.isOpen || this.friends.isOpen || this.wiki.isOpen || this.weather.isOpen || this.theftPanel.isOpen
+    return (
+      this.menu.isOpen ||
+      this.friends.isOpen ||
+      this.wiki.isOpen ||
+      this.weather.isOpen ||
+      this.theftPanel.isOpen ||
+      this.mealTag.isOpen
+    )
   }
 
   closeMenu(): void {
@@ -249,6 +269,7 @@ export class FarmHud {
     this.wiki.close()
     this.weather.close()
     this.theftPanel.close()
+    this.mealTag.close()
   }
 
   /** The weather panel (scripted checks read it). */
@@ -307,6 +328,10 @@ export class FarmHud {
     if (counts) this.theftPanel.set(counts)
     else this.theftPanel.close()
     this.theftTag.set(counts)
+    if (this.thiefVisible !== !!counts) {
+      this.thiefVisible = !!counts
+      this.placeMeal()
+    }
   }
 
   /**
@@ -378,6 +403,7 @@ export class FarmHud {
     if (!this.menu.isOpen) options.onMenuOpen()
     this.weather.close()
     this.theftPanel.close()
+    this.mealTag.close()
     this.menu.toggle()
   }
 
@@ -397,6 +423,7 @@ export class FarmHud {
       this.menu.close()
       this.friends.close()
       this.theftPanel.close()
+      this.mealTag.close()
     }
     this.weather.toggle()
   }
@@ -453,6 +480,8 @@ export class FarmHud {
   /** The energy at `now` (energy refills with time, so the scene's refresh calls this). */
   updateEnergy(now: number): void {
     const doc = this.store.doc
+    this.mealTag.update(now)
+    this.theftTag.setMealBeside(this.mealTag.isVisible)
     this.energy.set(Math.floor(energyAt(doc.energy, now)), doc.energy.max)
   }
 
@@ -532,5 +561,11 @@ export class FarmHud {
     this.clock.setTopRight(right, margin + this.coins.height + CLOCK.gap)
     const barBottom = middleY + this.energy.height / 2
     this.theftTag.setTopLeft(margin + ringSize + THEFT_DISC.gapLeft, barBottom + THEFT_DISC.gapAbove)
+    this.placeMeal()
+  }
+
+  private placeMeal() {
+    const y = this.margin + (this.medal.size + this.energy.height + THEFT_DISC.size) / 2 + THEFT_DISC.gapAbove
+    this.mealTag.place(this.theftTag.iconX, y, this.thiefVisible)
   }
 }

@@ -123,6 +123,8 @@ export const CHIMNEYS: Readonly<Record<string, { x: number; y: number }>> = {
   'casa-ana': { x: 50, y: -147 },
   'casa-cedinho': { x: -14, y: -164 },
   forja: { x: 61, y: -137 },
+  forno_quebrada: { x: 14, y: -60 },
+  forno_consertado: { x: 14, y: -60 },
 }
 
 /**

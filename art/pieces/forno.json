@@ -1,7 +1,7 @@
 {
  "id": "forno",
  "label": "forno de barro (consertar)",
- "note": "Repair target (#278, #272): the farm's clay wood oven on a stone plinth (Blender, art/models/forno.py). Quebrado only in the beta: the dome caved in at the crown, the chimney toppled, clay and bricks fallen, weeds; the repaired look comes with #269.",
+ "note": "Repair target (#278, #272): the farm's clay wood oven on a stone plinth (Blender, art/models/forno.py). After repair it lights up while baking (#269).",
  "glb": {
   "file": "models/forno-quebrado.glb",
   "unit": 2,
@@ -9,9 +9,87 @@
   "textureMode": "material"
  },
  "presets": {
-  "Quebrada": {}
+  "Quebrada": {},
+  "Consertado": {
+   "glb": {
+    "file": "models/forno-consertado.glb"
+   }
+  },
+  "Chama1": {
+   "glb": {
+    "file": "models/forno-chama1.glb"
+   }
+  },
+  "Chama2": {
+   "glb": {
+    "file": "models/forno-chama2.glb"
+   }
+  },
+  "Chama3": {
+   "glb": {
+    "file": "models/forno-chama3.glb"
+   }
+  },
+  "Chama4": {
+   "glb": {
+    "file": "models/forno-chama4.glb"
+   }
+  },
+  "Chama5": {
+   "glb": {
+    "file": "models/forno-chama5.glb"
+   }
+  },
+  "Chama6": {
+   "glb": {
+    "file": "models/forno-chama6.glb"
+   }
+  },
+  "Chama7": {
+   "glb": {
+    "file": "models/forno-chama7.glb"
+   }
+  },
+  "Chama8": {
+   "glb": {
+    "file": "models/forno-chama8.glb"
+   }
+  }
  },
  "materials": {
+  "brasa": {
+   "material": "@fruta",
+   "values": {
+    "brightness": 0.1
+   },
+   "outline": false,
+   "glow": {
+    "radius": 7,
+    "strength": 0.4
+   }
+  },
+  "chama": {
+   "material": "@laranja",
+   "values": {
+    "brightness": 0.04
+   },
+   "outline": false,
+   "glow": {
+    "radius": 10,
+    "strength": 0.36
+   }
+  },
+  "luz": {
+   "material": "@janela",
+   "values": {
+    "brightness": 0.08
+   },
+   "outline": false,
+   "glow": {
+    "radius": 12,
+    "strength": 0.11
+   }
+  },
   "pedra": {
    "material": "pedra-base"
   },
@@ -54,6 +132,24 @@
    "values": {
     "color": "@terra+3",
     "amplitude": 0.05
+   }
+  },
+  "carvao": {
+   "material": "@contorno",
+   "values": {
+    "brightness": 0.1
+   },
+   "outline": false
+  },
+  "ouro": {
+   "material": "@milho",
+   "values": {
+    "brightness": 0.09
+   },
+   "outline": false,
+   "glow": {
+    "radius": 10,
+    "strength": 0.28
    }
   }
  },

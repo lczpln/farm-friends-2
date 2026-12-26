@@ -157,7 +157,12 @@ export const THEFT_DISC = {
 } as const
 
 /** The day's thefts on the thief disc (#651): the Nível pip's look, at the disc's lower right, clear of the eyes. */
-export const THEFT_PIP = { ...LEVEL_PIP, offsetX: atDensity(8), offsetY: atDensity(6) } as const
+export const THEFT_PIP = {
+  ...LEVEL_PIP,
+  offsetX: atDensity(8),
+  offsetY: atDensity(6),
+  besideMeal: { offsetX: atDensity(5), offsetY: atDensity(8) },
+} as const
 
 /** The thief on a friend's line: the HUD's face with no disc, its pip close (the line has no room under it), and a finger's room around both. */
 export const THEFT_BADGE = {

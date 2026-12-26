@@ -127,6 +127,7 @@ export const LETTER_LOOK = {
 export const UNLOCK_ICON: Readonly<Record<BuildingUnlock, string>> = {
   [UNLOCK.mina]: 'desbloqueio-mina',
   [UNLOCK.monjolo]: 'monjolo',
+  [UNLOCK.forno]: 'forno',
   [UNLOCK.ponte]: 'desbloqueio-ponte',
   [UNLOCK.estufa]: 'desbloqueio-estufa',
   [UNLOCK.estufa4]: 'desbloqueio-estufa',
@@ -197,6 +198,7 @@ export const LETTER_TEXT = {
 const UNLOCK_NEWS: Readonly<Record<BuildingUnlock, string>> = {
   [UNLOCK.mina]: 'a entrada da mina',
   [UNLOCK.monjolo]: 'o monjolo',
+  [UNLOCK.forno]: 'o forno a lenha',
   [UNLOCK.ponte]: 'a ponte',
   [UNLOCK.estufa]: 'a estufa',
   [UNLOCK.estufa4]: 'a estufa de 4 por 4',
