@@ -10,6 +10,8 @@ export const DANILO_NOTE_LOOK = {
   /** The tilt (degrees): a paper left on the box, not a window. */
   tiltDegrees: -2.5,
   padding: atDensity(6),
+  /** The title's top, clear of the pin. */
+  titleTop: atDensity(8),
   ink: PAPER_INK,
   /** Space between parts of a line in the theft and forge letters. */
   coinGap: atDensity(3),
@@ -27,7 +29,7 @@ export const DANILO_NOTE_LOOK = {
   linesDrop: atDensity(4),
   /** His words round the thefts: how wide a line runs, the title's room over them, his scrawl's under them, the space between. */
   textWidth: atDensity(132),
-  titleHeight: atDensity(23),
+  titleHeight: atDensity(25),
   scrawlHeight: atDensity(16),
   letterGap: atDensity(5),
   /** A long letter shrinks before it comes nearer than this to the screen's edge. */

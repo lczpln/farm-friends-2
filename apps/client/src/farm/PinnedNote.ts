@@ -8,7 +8,7 @@ import { THEFT_TEXT } from '../constants/theft'
 import { SaleSlip } from './SaleSlip'
 import type { SlipNote } from './slips'
 import { iconFrame } from '../ui/icons'
-import { wrapWords } from '../ui/wrapWords'
+import { wrapEvenly } from '../ui/wrapWords'
 
 /** Or what he saw while the owner was away: who took what from the plots (#191), one line each, in his own words. */
 export interface NoteLines {
@@ -163,7 +163,7 @@ export class PinnedNote {
   /** What he says around the list, broken to the paper's width, its lines centred. */
   private paragraph(text: string): Phaser.GameObjects.BitmapText {
     const words = this.inkText('', DANILO_NOTE_LOOK.ink).setOrigin(0, 0).setCenterAlign()
-    return words.setText(wrapWords(text, (line) => words.setText(line).width <= DANILO_NOTE_LOOK.textWidth))
+    return words.setText(wrapEvenly(text, (line) => words.setText(line).width, DANILO_NOTE_LOOK.textWidth))
   }
 
   /** The tools Danilo brought from the forge (#171): the heading, then one row per tool (icon and name). */
@@ -208,12 +208,12 @@ export class PinnedNote {
 
   /** The paper at a letter's height, with what hangs on its edges. */
   private layPaper(height: number): void {
-    const { padding, ink } = DANILO_NOTE_LOOK
+    const { titleTop, ink } = DANILO_NOTE_LOOK
     this.paper.setDisplaySize(this.paper.width, height)
     const halfW = Math.round(this.paper.width / 2)
     const halfH = Math.round(height / 2)
     const title = this.scene.add
-      .bitmapText(0, padding - halfH, BUTTON_FONT_KEY, DANILO_NOTE.title)
+      .bitmapText(0, titleTop - halfH, BUTTON_FONT_KEY, DANILO_NOTE.title)
       .setOrigin(0.5, 0)
       .setTintMode(Phaser.TintModes.FILL)
       .setTint(ink)
@@ -229,7 +229,13 @@ export class PinnedNote {
     const icon = this.scene.add.image(0, 0, ICONS_KEY, iconFrame(this.scene, note.itemId))
     icon.setScale(look.theftIcon / icon.width)
     const count = this.inkText(`x${note.qty}`, look.ink)
-    return [name, verb, icon, count]
+    const { textWidth, coinGap } = look
+    const room = textWidth - icon.displayWidth - count.width - coinGap * 2
+    if (name.width + coinGap + verb.width <= room) return [name, verb, icon, count]
+    // A long name takes the verb's place: who it was matters more, and the icon still says what went.
+    verb.destroy()
+    if (name.width > room) name.setScale(room / name.width, 1)
+    return [name, icon, count]
   }
 
   private inkText(text: string, ink: number): Phaser.GameObjects.BitmapText {

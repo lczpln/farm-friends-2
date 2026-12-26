@@ -4,7 +4,7 @@ import { THEFT_LETTERS, THEMED_THEFT_LETTERS } from '@ff2/shared'
 import { expect, it } from 'vitest'
 import { DANILO_NOTE_LOOK } from '../constants/danilo'
 import type { AtelierFontData } from '../ui/atelierFont'
-import { wrapWords } from '../ui/wrapWords'
+import { wrapEvenly } from '../ui/wrapWords'
 
 const LABEL_FONT = JSON.parse(
   readFileSync(fileURLToPath(new URL('../../public/assets/atelier/fontes/rotulo.json', import.meta.url)), 'utf8'),
@@ -23,8 +23,10 @@ const MAX_ROWS = 7
 
 it.each([...THEFT_LETTERS, ...THEMED_THEFT_LETTERS])('fits "$opening"', ({ opening, closing }) => {
   const rows = [opening, closing].flatMap((text) =>
-    wrapWords(text, (row) => widthOf(row) <= DANILO_NOTE_LOOK.textWidth),
+    wrapEvenly(text, widthOf, DANILO_NOTE_LOOK.textWidth),
   )
   expect(rows.length).toBeLessThanOrEqual(MAX_ROWS)
+  const words = [opening, closing].join(' ')
+  expect(rows.join(' ')).toBe(words)
   for (const row of rows) expect(widthOf(row)).toBeLessThanOrEqual(DANILO_NOTE_LOOK.textWidth)
 })
