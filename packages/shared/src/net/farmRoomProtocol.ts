@@ -30,6 +30,8 @@ export const MOVE_SEND_INTERVAL_MS = 100
 
 export const FARM_MSG = {
   bica: 'bica',
+  /** Owner -> server -> owner: claim a visible crossing for this evening. Only an accepted claim is echoed. */
+  werewolf: 'lobisomem',
   /** client -> server: where my character is. */
   move: 'move',
   beginEdit: 'comecarMover',

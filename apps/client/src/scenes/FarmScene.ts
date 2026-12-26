@@ -2,6 +2,7 @@ import { machineCountdown } from '../edit/machineActions'
 import { NOTHING_OVERHEAD } from '../chores/pinPose'
 import { SceneChores } from '../chores/SceneChores'
 import { mealBlock } from '@ff2/shared'
+import { Werewolf } from '../farm/Werewolf'
 import { Nursery } from '../farm/Nursery'
 import { Oven } from '../farm/Oven'
 import { Monjolo } from '../farm/Monjolo'
@@ -195,6 +196,7 @@ import { SceneVoice } from '../voice/SceneVoice'
  * players in the room walking around. There is no play without the server.
  */
 export class FarmScene extends Phaser.Scene {
+  private werewolf?: Werewolf
   private interior?: FarmInterior
   get changingPose() {
     return !!this.interior?.changingPose
@@ -311,6 +313,7 @@ export class FarmScene extends Phaser.Scene {
     this.oven = undefined
     this.bench = undefined
     this.waitingAtGate = false
+    this.werewolf = undefined
     this.interior = undefined
     this.session = undefined
     this.secondGate = undefined
@@ -1007,6 +1010,17 @@ export class FarmScene extends Phaser.Scene {
     this.interior.onPlaced = () => this.decorations?.refresh()
     this.setUpActions(session)
     this.setUpEditing(session, pieceImages, shadows)
+    if (session.canWork && this.room) {
+      this.werewolf = new Werewolf(
+        this,
+        this.room,
+        this.map,
+        pieceImages,
+        this.clearing.wilds,
+        this.ui.audio,
+        this.store.now(),
+      )
+    }
     this.setUpTimers()
     this.refresh()
 
@@ -1927,6 +1941,23 @@ export class FarmScene extends Phaser.Scene {
     if (danilo) feet.push(danilo)
     this.look.update(deltaMs, this.player.sprite, feet, this.store.now())
     this.soundscape.update(deltaMs, this.store.now(), this.look.lighting.hour.minute)
+    this.werewolf?.update(
+      this.store.now(),
+      this.store.doc,
+      feet,
+      deltaMs,
+      this.mapIn &&
+        this.currentArea === MAP_ID.farm &&
+        !document.hidden &&
+        !this.playBlocked &&
+        !this.screenHeld &&
+        !this.mailbox?.isOpen &&
+        !this.fishing?.ownsTap &&
+        !this.jar?.takesStage &&
+        !this.tour?.step &&
+        !this.store.doc.energy.sleep,
+      !!this.mover?.active,
+    )
     this.ui.hud.updateClock(this.look.lighting.hour, this.sky)
   }
 }

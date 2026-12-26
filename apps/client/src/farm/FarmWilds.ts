@@ -212,6 +212,14 @@ export class FarmWilds {
     return this.images.get(pieceId)
   }
 
+  /** New growth lives outside the map's piece layer. Keep foreground scenery clear of its tap targets. */
+  *grownImages(): Iterable<Phaser.GameObjects.Image> {
+    for (const id of this.grownShown.keys()) {
+      const image = this.images.get(id)
+      if (image?.visible) yield image
+    }
+  }
+
   /** The frame standing on a wild piece now, or null. */
   stageNow(pieceId: number): string | null {
     const spot = this.session.wilds.get(pieceId)

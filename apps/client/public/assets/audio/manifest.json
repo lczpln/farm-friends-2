@@ -441,6 +441,24 @@
         "audio/sfx/canto_sapo_2.m4a"
       ]
     },
+    "canto_uivo_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/canto_uivo_1.ogg",
+        "audio/sfx/canto_uivo_1.m4a"
+      ]
+    },
+    "canto_uivo_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/canto_uivo_2.ogg",
+        "audio/sfx/canto_uivo_2.m4a"
+      ]
+    },
     "carregado": {
       "kind": "sfx",
       "loop": false,
@@ -2267,6 +2285,10 @@
     "canto_sapo": [
       "canto_sapo_1",
       "canto_sapo_2"
+    ],
+    "canto_uivo": [
+      "canto_uivo_1",
+      "canto_uivo_2"
     ],
     "colher": [
       "colher_1",
