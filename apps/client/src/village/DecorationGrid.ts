@@ -47,11 +47,15 @@ export function decorationView(
       })),
     nameOf: (entry) => decorationName(pieceOf(entry)),
     descriptionOf: (entry) => decorationWords(pieceOf(entry)),
-    dealOf: (entry) => buyDeal(doc, pieceOf(entry).reis, now()),
+    dealOf: (entry, qty) => buyDeal(doc, pieceOf(entry).reis, now(), qty),
     actionOf: (entry) => {
       const piece = pieceOf(entry)
-      return buyAction(doc, piece.id, shopPriceFor(doc, piece.reis, now()), piece.nivel, (qty, centre) =>
-        buy(piece.id, qty, centre),
+      return buyAction(
+        doc,
+        piece.id,
+        (qty) => shopPriceFor(doc, piece.reis, now(), qty),
+        piece.nivel,
+        (qty, centre) => buy(piece.id, qty, centre),
       )
     },
   }
