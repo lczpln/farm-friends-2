@@ -135,6 +135,7 @@ import { DaniloVisit, standBeside, type DaniloStop } from './daniloVisit'
 import { MapRoom, type MapRoomDeps, type Place, type SeatClient } from './MapRoom'
 import { seatHeld } from './presence'
 import { answerTravel } from './travel'
+import { CastLines } from './castLines'
 import { applyMove, isRecord } from './walking'
 import { openRoomVoice } from '../voice/roomVoice'
 import type { WorldMaps } from './worldMaps'
@@ -216,6 +217,12 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   private sky!: SkyFeed
   /** The weather this farm's soil has not felt yet (#302). */
   private soil!: SoilFeed
+  /** The lines in the water, as the others in the yard see them. */
+  private readonly lines = new CastLines(
+    this,
+    () => this.map,
+    () => this.deps.now(),
+  )
   /** Visiting friends taking from ripe plots (#191). */
   private readonly thefts = new FarmThefts({
     later: (run, ms) => this.clock.setTimeout(run, ms),
@@ -284,6 +291,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     })
     this.onMessage(FARM_MSG.cancelEdit, (client) => this.endEdit(client))
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
+    this.onMessage(FARM_MSG.hooked, (client) => this.lines.hooked(client))
     this.onMessage(FARM_MSG.command, (client, message) => this.onCommand(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
     this.onMessage(USE_DECORATION, (client, id: unknown) => {
@@ -399,6 +407,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   protected override waits(client: SeatClient): void {
     this.endEdit(client)
     this.thefts.left(client.sessionId)
+    this.lines.pulledIn(client)
   }
 
   protected override left(client: SeatClient, farmer: FarmerState, takenOver: boolean): void {
@@ -449,6 +458,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     const result = applyMove(farmer, message, grid, client.userData!.steps, this.deps.now())
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
     if (result === 'moved') {
+      this.lines.moved(client)
       this.thefts.moved(client.sessionId, farmer)
       this.keepPlace(client)
     }
@@ -563,6 +573,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     )
       return reply(true)
     this.thefts.left(client.sessionId)
+    this.lines.pulledIn(client)
     Object.assign(farmer, this.freePlace({ area: target.mapId, ...target.position }), { moving: false })
     this.keepPlace(client)
     client.userData!.steps = new StepBudget(this.deps.now())
@@ -688,7 +699,18 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     else if (command.type === FARM_COMMAND.cut) {
       this.showCut(client, outcome.cut!)
       this.refreshWild(command.pieceId)
-    }
+    } else this.showFishing(client, command, outcome, this.farm.doc)
+  }
+
+  /** The others in the yard see the line go out and come in. */
+  private showFishing(
+    client: SeatClient,
+    command: FarmCommand,
+    { cast, catch: caught }: CommandOutcome,
+    doc: PlayerDoc,
+  ): void {
+    if (command.type === FARM_COMMAND.cast && cast) this.lines.cast(client, cast, command, doc.tools.tiers.vara)
+    else if (caught) this.lines.ended(client, caught)
   }
 
   /** The visitors in the yard see the owner's blow, before the room's state shows what it left. */
@@ -1139,6 +1161,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     }
     this.deps.store.markPlayerDirty(doc.id)
     client.send(FARM_MSG.applied, applied satisfies AppliedCommand)
+    this.showFishing(client, command, outcome, doc)
   }
 
   /** The doc a seat plays on: the farm's for its owner, a visitor's own. */

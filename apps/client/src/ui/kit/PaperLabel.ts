@@ -73,6 +73,11 @@ export class PaperLabel {
     this.setVisible(false)
   }
 
+  destroy(): void {
+    this.shrink?.stop()
+    for (const part of this.parts) part.destroy()
+  }
+
   /** Shrinks the paper about its middle to `toScale` over `ms`, then hides it (an action bubble's way out). */
   shrinkAway(ms: number, toScale: number): void {
     if (!this.paper.visible) return

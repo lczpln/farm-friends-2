@@ -257,3 +257,9 @@ export const SOUND_GROUP_OF_BUS: Readonly<Record<string, SoundGroup>> = {
 export const SOUND_LEVELS = 5
 /** Where this browser keeps the player's sound settings (Lucas 2026-12-11: on the device, not on the server). */
 export const SOUND_SETTINGS_STORAGE_KEY = 'ff2.sound'
+
+/**
+ * What another player does near (a blow, a cast; Lucas 2026-12-25): heard whole this near (tiles), fainter from there
+ * on, not at all from `silentFromTiles`.
+ */
+export const OTHERS_EARSHOT = { wholeWithinTiles: 4, silentFromTiles: 12 } as const

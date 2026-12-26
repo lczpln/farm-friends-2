@@ -1,5 +1,14 @@
 import { THEFT_CYCLE, type TheftGesture } from '../constants/theft'
-import { facingOfTileDelta, isFacing, tileToWorld, vec2, type FarmerView, type Facing, type Vec2 } from '@ff2/shared'
+import {
+  facingOfTileDelta,
+  isFacing,
+  tileToWorld,
+  vec2,
+  type FarmerView,
+  type CharacterLook,
+  type Facing,
+  type Vec2,
+} from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { Room } from '@colyseus/sdk'
 import { CHARACTER_CYCLE, type CharacterCycle } from '../constants/character'
@@ -33,10 +42,24 @@ const FARM_CYCLES: readonly CharacterCycle[] = [
   CHARACTER_CYCLE.swing,
   CHARACTER_CYCLE.talk,
 ]
+const FISHING_CYCLES: readonly CharacterCycle[] = [CHARACTER_CYCLE.cast, CHARACTER_CYCLE.fish, CHARACTER_CYCLE.reel]
 /** Only the owner fells trees on a farm; on the Morro everyone does. */
-export const farmCyclesOf = ({ owner }: FarmerView): readonly CharacterCycle[] =>
-  owner ? [...FARM_CYCLES, CHARACTER_CYCLE.chop] : FARM_CYCLES
+export const farmCyclesOf =
+  (hasWater: boolean) =>
+  ({ owner }: FarmerView): readonly CharacterCycle[] => [
+    ...FARM_CYCLES,
+    ...(owner ? [CHARACTER_CYCLE.chop] : []),
+    ...(hasWater ? FISHING_CYCLES : []),
+  ]
 export const forestCyclesOf = (): readonly CharacterCycle[] => [CHARACTER_CYCLE.chop]
+export const riverCyclesOf = (): readonly CharacterCycle[] => FISHING_CYCLES
+
+/** A cycle that loops turned to a point of the ground (tiles). */
+export interface AimedCycle {
+  cycle: CharacterCycle
+  x: number
+  y: number
+}
 
 /** Samples kept per remote farmer: enough to span the drawing delay at the room's patch rate. */
 const MAX_SAMPLES = 8
@@ -48,7 +71,8 @@ interface Sample {
 }
 
 /** What a figure in a room's state carries to be drawn: a player (FarmerView) or a village NPC (NpcView). */
-export type FigureView = Pick<FarmerView, 'name' | 'look' | 'x' | 'y' | 'facing'> & Partial<Pick<FarmerView, 'axe'>>
+export type FigureView = Pick<FarmerView, 'name' | 'look' | 'x' | 'y' | 'facing'> &
+  Partial<Pick<FarmerView, 'axe' | 'rod'>>
 
 /**
  * Someone in the room drawn from its state (another player, a village NPC): where they were REMOTE_DELAY_MS ago,
@@ -72,6 +96,8 @@ export class RemoteFigure {
   private swingFacing: Facing = 'down'
   private lastDrawnAt = 0
   private destroyed = false
+  /** The tier of the rod they are drawn with. */
+  private rod: number | undefined
 
   constructor(
     scene: Phaser.Scene,
@@ -79,20 +105,31 @@ export class RemoteFigure {
     now: number,
     private pose?: CharacterCycle,
     /** What it plays besides standing and walking. */
-    extraCycles: readonly CharacterCycle[] = pose ? [pose] : [],
+    private readonly extraCycles: readonly CharacterCycle[] = pose ? [pose] : [],
   ) {
     const look = parseLook(view.look)
     this.headAboveFoot = headAboveFootOfLook(look)
-    const isFelling = extraCycles.includes(CHARACTER_CYCLE.chop)
-    const outfit = isFelling ? withHeldTool(look, 'machado', view.axe ?? 0) : look
-    this.doll = new Paperdoll(scene, outfit, [...REMOTE_FIGURE_CYCLES, ...extraCycles])
+    this.rod = view.rod
+    this.doll = new Paperdoll(scene, this.outfitOf(view), [...REMOTE_FIGURE_CYCLES, ...extraCycles])
     this.shadow = new FigureShadow(scene, this.doll.sprite)
     this.name = view.name
     this.take(view, now)
   }
 
+  /** What they wear, with the tools of what they are seen doing here. */
+  private outfitOf(view: FigureView): CharacterLook {
+    let look = parseLook(view.look)
+    if (this.extraCycles.includes(CHARACTER_CYCLE.chop)) look = withHeldTool(look, 'machado', view.axe ?? 0)
+    if (this.extraCycles.includes(CHARACTER_CYCLE.fish)) look = withHeldTool(look, 'vara', view.rod ?? 0)
+    return look
+  }
+
   /** Records the room's latest position when it moved. */
   take(view: FigureView, now: number): void {
+    if (view.rod !== this.rod) {
+      this.rod = view.rod
+      this.doll.setLook(this.outfitOf(view))
+    }
     const last = this.samples[this.samples.length - 1]
     if (isFacing(view.facing)) this.facing = view.facing
     if (last && last.x === view.x && last.y === view.y) return
@@ -104,7 +141,7 @@ export class RemoteFigure {
     now: number,
     moving: boolean,
     abovePreview = false,
-    gesture?: CharacterCycle | TheftGesture,
+    gesture?: CharacterCycle | TheftGesture | AimedCycle,
     interior?: { scale: number; depth: number },
     groundRise?: GroundRise,
   ): void {
@@ -134,7 +171,9 @@ export class RemoteFigure {
     if (now < this.swingEndsAt) {
       // The work cycle plays on by itself.
     } else if (typeof gesture === 'object') {
-      this.doll.pose(gesture.cycle, facingOfTileDelta(gesture.x - x, gesture.y - y, this.facing), gesture.frame)
+      const facing = facingOfTileDelta(gesture.x - x, gesture.y - y, this.facing)
+      if ('frame' in gesture) this.doll.pose(gesture.cycle, facing, gesture.frame)
+      else this.doll.play(gesture.cycle, facing)
     } else {
       this.doll.play(
         gesture ?? this.pose ?? (moving ? CHARACTER_CYCLE.walk : CHARACTER_CYCLE.idle),
@@ -269,7 +308,7 @@ export class RemoteFarmers {
     private readonly comings?: FigureComings,
     /** What a player on this map is seen doing besides standing and walking. */
     private readonly cyclesOf: (view: FarmerView) => readonly CharacterCycle[] = () => [],
-    private readonly theftOf?: (id: string) => TheftGesture | undefined,
+    private readonly gestureOf?: (id: string) => TheftGesture | AimedCycle | undefined,
   ) {
     this.nameTags = new PlayerNames(scene)
   }
@@ -289,7 +328,7 @@ export class RemoteFarmers {
         this.players.set(sessionId, view.playerId)
         if (this.seeded) this.comings?.arrive(farmer)
       } else farmer.take(view, now)
-      const gesture = view.moving ? undefined : this.theftOf?.(sessionId)
+      const gesture = view.moving ? undefined : this.gestureOf?.(sessionId)
       farmer.draw(now, view.moving, abovePreview, gesture, interior, this.groundRise)
     })
     for (const [sessionId, farmer] of this.farmers) {

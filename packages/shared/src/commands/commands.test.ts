@@ -200,6 +200,7 @@ describe('player commands from the network', () => {
 
   it('reads casts and reels; taps must be whole ms going forward within the longest fight', () => {
     expect(parsePlayerCommand({ type: 'cast', u: 1 })).toEqual({ type: 'cast' })
+    expect(parsePlayerCommand({ type: 'cast', float: { x: 'a', y: 1 } })).toEqual({ type: 'cast' })
     expect(parsePlayerCommand({ type: 'reel', hookMs: -40, taps: [0, 700, 700, 1500] })).toEqual({
       type: 'reel',
       hookMs: -40,

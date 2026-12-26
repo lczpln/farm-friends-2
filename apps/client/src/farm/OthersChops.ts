@@ -4,7 +4,7 @@ import { CHARACTER_CYCLE } from '../constants/character'
 import { ACTION } from '../constants/interaction'
 import { chopFeelOf, WILD_SWING } from '../constants/wilds'
 import type { RemoteFarmers } from '../net/RemoteFarmers'
-import { chopLoudness } from './chopEarshot'
+import { loudnessAt } from '../audio/earshot'
 import type { Blow } from './TreeChop'
 
 /** What to show as another player's axe bites. */
@@ -42,7 +42,7 @@ export class OthersChops {
       swings.delete(swing)
       if (swings.size === 0 && this.swings.get(spot.id) === swings) this.swings.delete(spot.id)
       figure?.holdPose(chopFeelOf(isLast).holdMs)
-      const loudness = chopLoudness(spot.position, this.ear())
+      const loudness = loudnessAt(spot.position, this.ear())
       const foot = figure?.ground ?? spot.position
       lands({ foot, edge: figure?.axeEdge, isOwn: false, loudness })
     })

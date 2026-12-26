@@ -9,7 +9,6 @@ import {
   MAP_ID,
   parsePlayerCommand,
   POSITION_SLACK_TILES,
-  RIVER_MSG,
   RIVER_POINT,
   RIVER_SPAWN,
   RIVER_SPOT,
@@ -20,11 +19,11 @@ import {
   type CorrectMessage,
   type PlayerDoc,
   type RefusedMessage,
-  type RiverCatch,
   type TimeReply,
   type Vec2,
   type VisitorCommand,
 } from '@ff2/shared'
+import { CastLines } from './castLines'
 import type { FarmRoomDeps } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
 import { MapRoom, type Place, type SeatClient } from './MapRoom'
@@ -39,7 +38,7 @@ const RiverRoomState = schema({ farmers: t.map(FarmerState) }, 'RiverRoom')
 /**
  * A copy of the Rio da estrada (#275): the public river past the farm's bridge, where players walk and fish side by
  * side. Fishing runs the farm's own rules (cast, reel) on each player's doc at the public spot; the server decides the
- * bite, replays the fight and tells everyone in the room when someone lands a fish. No NPCs, open at all hours.
+ * bite, replays the fight and shows everyone in the room each other's lines (`CastLines`). No NPCs, open at all hours.
  */
 export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomState>> {
   protected abstract override readonly deps: RiverRoomDeps
@@ -47,6 +46,11 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
   override state = new RiverRoomState()
   /** The sky over the river, told to everyone on it. */
   private sky!: SkyFeed
+  private readonly lines = new CastLines(
+    this,
+    () => this.deps.maps.river,
+    () => this.deps.now(),
+  )
 
   override onCreate(): void {
     this.sky = new SkyFeed(this.deps.weather, RIVER_POINT)
@@ -54,6 +58,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(FARM_MSG.command, (client, message) => this.onCommand(client, message))
+    this.onMessage(FARM_MSG.hooked, (client) => this.lines.hooked(client))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
   }
@@ -71,6 +76,10 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     return this.deps.maps.river.spawns.get(RIVER_SPAWN.fromFarm)!
   }
 
+  protected override waits(client: SeatClient): void {
+    this.lines.pulledIn(client)
+  }
+
   /** The sky comes with the doc. */
   protected override sendDoc(client: SeatClient, doc: PlayerDoc): void {
     super.sendDoc(client, doc)
@@ -82,6 +91,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     if (!farmer) return
     const result = applyMove(farmer, message, this.collisionOf(), client.userData!.steps, this.deps.now())
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
+    this.lines.moved(client)
   }
 
   /** Commands come in order like on a farm (seq); only fishing is done here, on the player's own doc. */
@@ -107,14 +117,8 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     if (outcome.refusal) return this.refuse(client, doc, message.seq, outcome.refusal)
     this.deps.store.markPlayerDirty(doc.id)
     client.send(FARM_MSG.applied, applied satisfies AppliedCommand)
-    const caught = outcome.catch
-    if (caught?.landed && caught.sizeCm !== undefined)
-      this.broadcast(RIVER_MSG.caught, {
-        playerId: doc.id,
-        fishId: caught.fishId,
-        sizeCm: caught.sizeCm,
-        quality: caught.quality ?? 0,
-      } satisfies RiverCatch)
+    if (command.type === FARM_COMMAND.cast) this.lines.cast(client, outcome.cast!, command, doc.tools.tiers.vara)
+    else this.lines.ended(client, outcome.catch!)
   }
 
   /** A refusal carries the player's whole doc, to start again from. */

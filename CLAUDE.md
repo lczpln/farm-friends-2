@@ -156,7 +156,7 @@ it was drawn by the same artist as that house.
   last blow is the strongest, a big tree lands with a thud and dust and leaves its logs along the trunk (`farm/logHops`), a too
   weak axe bounces back. One's own blow shows at its hit frame, before the server's yes; only the numbers and the logs wait for it.
   Everyone near sees who chops swing (`farm/OthersChops`, `RemoteFigure.swing`, the axe of `FarmerState.axe`; on a farm the room tells
-  its visitors each blow, `FARM_MSG.cut`), softer the further away (`farm/chopEarshot`); only one's own blow shakes the camera.
+  its visitors each blow, `FARM_MSG.cut`), softer the further away (`audio/earshot`); only one's own blow shakes the camera.
   The falling copy keeps the window over the farmer (`OcclusionFade.falling`).
 - Seed crate (#135, Lucas 2026-12-12): Tia Lurdinha's `caixote_sementes` by the farm gate is the farm's only seed shop, any
   hour (`FARM_COMMAND.buySeed`, only standing by it). Basic seeds (unlock <= Nível 5) unlimited; seeds of the day
@@ -267,10 +267,14 @@ it was drawn by the same artist as that house.
   copy (up to `PLAYER_GROUP_MAX`, seat `RIVER_ROOM_JOIN_PATH`, open all hours, no NPCs): only visitor commands
   (`cast`/`reel`) on the player's own doc at spot `estrada` (`FarmContext.spot`, read first by `fishingSpotOf`),
   under one sky for everyone, the world's at `RIVER_POINT` (a stream cell level with the village, Lucas 2026-12-24): its
-  rain brings the bite sooner and is drawn and heard there as in the village; a landed fish broadcast as `RIVER_MSG.caught` and shown over the catcher's head for others
-  (`fishing/OthersCatches`, `OTHERS_CATCH`). Client `scenes/RiverScene` + `net/RiverSession`. Dev:
+  rain brings the bite sooner and is drawn and heard there as in the village. Client `scenes/RiverScene` + `net/RiverSession`. Dev:
   `?consertos=ponte:1` (`startAs.repairs`). The Morro crosses its stream on another, whole bridge: `ponte_inteira`
   (art/models/ponte-inteira.py, in `FLAT_PIECES`), never the farm's `ponte_restaurada`.
+- Others fishing (Lucas 2026-12-26), on every map with fishing water: a line out lies in `FarmerState.cast` (shared `CastView`: float, cast and
+  bite times, hooked), so whoever arrives sees it too; the server's `CastLines` writes it, a step clears it, and `FARM_MSG.lineEnd` tells
+  the fish and its size (none = got away). `FARM_MSG.hooked` is looks only, believed around the bite; the `reel` still decides. Client
+  `fishing/OthersFishing` (cast, hold and haul with their own rod, `OthersCatch` for the fish); the ring and bar are only for who plays.
+  A line's drawing is `fishing/FishingLine`, one's own and others'. A new map with fishing needs both, and its figures the fishing cycles.
 - Visiting a friend's farm (#405): a visitor only fishes (and steals, #191). `FarmRoom` runs a visitor's `cast`/`reel`
   (shared `isVisitorCommand`) on their own doc with the farm's water (`FarmState.waterBiome` -> `fishingSpotOf`; spots
   open by the visitor's Nível); every other command from a visitor is refused. Client: `VisitorFarmSession` plays its

@@ -19,6 +19,7 @@ describe('rod timing (#420)', () => {
       const thrown = cast.events?.find((event) => event.name === 'cast')
       expect(thrown).toBeDefined()
       expect(ROD.lineAfterMs).toBe(cast.durations.slice(0, thrown!.frame).reduce((sum, ms) => sum + ms, 0))
+      expect(ROD.castMs).toBe(cast.durations.reduce((sum, ms) => sum + ms, 0))
     })
   }
 })
