@@ -7,8 +7,8 @@ export type MicOutcome = 'open' | 'denied' | 'unsupported' | 'cancelled'
 type MediaDevicesLike = Pick<MediaDevices, 'getUserMedia'>
 
 /**
- * This player's microphone. Muting closes it for real (the browser's recording mark goes, and an iPhone gives the
- * game's sound its volume back); only the player's own tap opens it again.
+ * This player's microphone. Muting closes it for real (the browser's recording mark goes, and an iPhone leaves its
+ * volume for calls); only the player's own tap opens it again.
  */
 export class Microphone {
   private stream: MediaStream | undefined

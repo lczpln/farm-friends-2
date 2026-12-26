@@ -74,7 +74,7 @@ keepLoopFocused(game)
 if (game.sound instanceof Phaser.Sound.WebAudioSoundManager) {
   keepAudioRunning(game.sound.context)
   const channel = keepMediaChannel(SoundPrefs.of(game), versionedUrl(SILENT_CLIP_URL, versions))
-  VoiceChat.install(game, game.sound.context, channel)
+  VoiceChat.install(game, game.sound, channel)
 }
 exposeEntryDebugApi(game)
 
