@@ -47,6 +47,9 @@ export const THING_DEED = {
   /** Corn put in the monjolo. */
   millCorn: 'millCorn',
   takeFlour: 'takeFlour',
+  /** A recipe's ingredient goes into the oven and a dish comes out. */
+  bake: 'bake',
+  takeBatch: 'takeBatch',
   /** Something stored in the chest or taken out of it. */
   useChest: 'useChest',
   /** Coins in the chapel's box. */

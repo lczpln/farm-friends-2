@@ -113,6 +113,19 @@ describe('what the others see of an owner at work', () => {
     expect(seen({ type: 'pegarFuba' }, yard)).toMatchObject({ action: 'takeFlour', itemId: 'fuba' })
   })
 
+  it('shows the ingredient at the oven and remembers the dish before collection clears the batch', () => {
+    const yard = sceneIn(worlds.byFile('farm').map)
+    const oven = yard.map.pieces.find(({ piece }) => piece === FARM_PIECE.forno)!
+    const atOven = { at: oven.position, pieceId: oven.id }
+    const batch = { product: 'doce-de-abobora', quality: 1 } as const
+    expect(seen({ type: 'assar', ...batch }, yard)).toEqual({ ...atOven, action: 'bake', itemId: 'abobora' })
+    yard.doc.oven = { ...batch, startedAt: 0, readyAt: 1 }
+    const tell = deedOf({ type: 'retirarFornada' }, yard)
+    delete yard.doc.oven
+    expect(tell?.({ refusal: null })).toEqual({ ...atOven, action: 'takeBatch', itemId: batch.product })
+    expect(seen({ type: 'comerFornada', ...batch }, yard)).toBeUndefined()
+  })
+
   it('says nothing of what shows nothing in the world', () => {
     expect(seen({ type: 'readNote' }, sceneIn(worlds.byFile('farm').map))).toBeUndefined()
   })
