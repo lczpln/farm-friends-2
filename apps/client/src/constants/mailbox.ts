@@ -13,8 +13,8 @@ export const MAILBOX = {
   balloon: {
     icon: 'carta-balao',
     gift: 'presente',
-    /** Where the balloon's tail ends in its 32 px icon cell (a share of its height). */
-    iconBottom: 28 / 32,
+    /** Where the balloon's tail ends in its 32 px icon cell (shares of it). */
+    tip: { x: 0.5, y: 28 / 32 },
     /** Its tail stands this far over the mailbox's top. */
     gap: atDensity(1),
     /** A gentle bob (#289, my default): up and down once every `bobMs`. */

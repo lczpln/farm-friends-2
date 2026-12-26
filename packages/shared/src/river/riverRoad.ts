@@ -23,19 +23,6 @@ export const RIVER_SPAWN = {
   farmFromRiver: 'do-rio',
 } as const
 
-export const RIVER_MSG = {
-  /** Broadcast to everyone on the river: a farmer landed a fish (RiverCatch). */
-  caught: 'river-caught',
-} as const
-
-/** A fish someone landed on the river, shown over their head for everyone in the room. */
-export interface RiverCatch {
-  playerId: string
-  fishId: string
-  sizeCm: number
-  quality: number
-}
-
 export const RIVER_REFUSAL = {
   /** The bridge is still a ruin: Tio Cedinho has not repaired it yet. */
   bridgeBroken: 'bridge-broken',

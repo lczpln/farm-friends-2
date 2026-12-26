@@ -1,4 +1,4 @@
-import { isWildFrame, MINE_CART_PIECE, PATH_TARGETS, VILLAGE_PIECE } from '@ff2/shared'
+import { isWildFrame, MINE_CART_PIECE, TRAIL_PIECE, PATH_TARGETS, VILLAGE_PIECE } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { ACTIONS_BY_TARGET } from './interaction'
 
@@ -15,6 +15,8 @@ describe('actions by target', () => {
       .filter((frame) => !Object.values<string>(VILLAGE_PIECE).includes(frame))
       // Nor does the mine's cart (#184).
       .filter((frame) => frame !== MINE_CART_PIECE)
+      // Nor the stall before a gate on the trail (#756).
+      .filter((frame) => frame !== TRAIL_PIECE.stall)
     expect(pieces.length).toBeGreaterThan(0)
     for (const frame of pieces) expect(PATH_TARGETS).toContain(frame)
   })

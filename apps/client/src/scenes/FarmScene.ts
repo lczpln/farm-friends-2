@@ -26,6 +26,7 @@ import {
   REPAIRS,
   FARM_MSG,
   type BicaRun,
+  type CutNotice,
   FARM_COMMAND,
   FARM_REFUSAL,
   isMachineId,
@@ -114,7 +115,7 @@ import { ConnectionWatch } from '../net/ConnectionWatch'
 import { joinFarmRoom } from '../net/joinRoom'
 import { reloadIfJoinRequiresEntry } from '../net/outdatedClient'
 import { OwnerFarmSession, VisitorFarmSession } from '../net/OnlineFarmSession'
-import { RemoteFarmers } from '../net/RemoteFarmers'
+import { farmCyclesOf, RemoteFarmers } from '../net/RemoteFarmers'
 import { SmeltDelivery } from '../farm/SmeltDelivery'
 import { DaniloOnFarm } from '../farm/DaniloOnFarm'
 import { CedinhoTour, SKIP_TOUR_COMMAND } from '../farm/CedinhoTour'
@@ -154,6 +155,7 @@ import { WorkEffects } from '../farm/WorkEffects'
 import { FigureComings } from '../net/FigureComings'
 import { XpTally } from '../farm/XpTally'
 import { NPC_TALK_OVER_BAG } from '../constants/village'
+import { OthersFishing } from '../fishing/OthersFishing'
 import { FishingLesson } from '../fishing/FishingLesson'
 import { FISHING_STATE, FishingSpot, type FishingState } from '../fishing/FishingSpot'
 import { CHARACTER_CYCLE } from '../constants/character'
@@ -261,6 +263,7 @@ export class FarmScene extends Phaser.Scene {
   private look!: FarmWorldLook
   /** Fishing at the pond; only on one's own farm. */
   private fishing: FishingSpot | undefined
+  private othersFishing: OthersFishing | undefined
   /** The well's piece, which squashes when the can is filled. */
   private well: Phaser.GameObjects.Image | undefined
   private ui!: FarmUi
@@ -318,6 +321,7 @@ export class FarmScene extends Phaser.Scene {
     this.areaControl = undefined
     this.queue = undefined
     this.fishing = undefined
+    this.othersFishing = undefined
     this.well = undefined
   }
 
@@ -482,12 +486,18 @@ export class FarmScene extends Phaser.Scene {
       pieceImages,
       shadows,
       this.sky!,
-      () => this.fishing?.float,
+      () => this.fishing?.float ?? this.othersFishing?.float,
     )
     this.look.setBlooms(() => crops.standing())
     if (this.room) {
       const comings = new FigureComings(this, (u, v, scale) => this.workEffects.playAtPoint(EFFECT.dust, u, v, scale))
-      this.remoteFarmers = new RemoteFarmers(this, this.room, comings, true, (id) => this.thefts?.gestureOf(id))
+      this.remoteFarmers = new RemoteFarmers(
+        this,
+        this.room,
+        comings,
+        farmCyclesOf(this.hasWater),
+        (id) => this.thefts?.gestureOf(id) ?? this.othersFishing?.gestureOf(id),
+      )
       this.danilo = new DaniloOnFarm(this, this.room, {
         boxBottom: () => Math.min(this.cornerTop, this.ui.chip.top ?? Infinity) - NPC_TALK_OVER_BAG,
         play: (id, semitones) => this.ui.audio.play(id, semitones),
@@ -637,7 +647,9 @@ export class FarmScene extends Phaser.Scene {
       feedback: this.feedback,
       toast: this.ui.toast,
       roomView: session.canWork ? undefined : (this.room?.state as WildStagesView | undefined),
+      others: session.canWork ? undefined : this.remoteFarmers,
       shakeLeavesLoose: (tree) => this.look.shakeLoose(tree),
+      falling: (tree) => this.look.occlusion.falling(tree),
       toScreen: (world) => this.space.toScreen(world),
       placed: (pieceId, foot) => this.interactions.moveFoot(pieceId, foot),
       added: (piece, image) => this.interactions.addPiece(piece, image),
@@ -659,6 +671,10 @@ export class FarmScene extends Phaser.Scene {
         this.groundLayer.waterRows(rows, (u, v) => this.workEffects.playAt(EFFECT.splash, u, v))
       })
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, stop)
+      const stopSeeingCuts = onRoomMessage<CutNotice>(this.room, FARM_MSG.cut, (notice) => {
+        if (this.currentArea === MAP_ID.farm && this.mapIn) this.clearing?.seen(notice)
+      })
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, stopSeeingCuts)
     }
     this.repairPieces = new RepairPieces({
       secondLevel: () => this.secondGarden?.bica ?? 0,
@@ -821,7 +837,7 @@ export class FarmScene extends Phaser.Scene {
     this.clearing.reblockGround()
     // A visitor fishes a friend's water too (#405), on their own doc.
     const lesson =
-      needsFishingLesson(this.store.doc) && this.map.zones.some((zone) => zone.kind === ZONE_KIND.water)
+      needsFishingLesson(this.store.doc) && this.hasWater
         ? new FishingLesson(
             this,
             this.store.doc.look.body,
@@ -833,6 +849,7 @@ export class FarmScene extends Phaser.Scene {
     this.fishing = new FishingSpot(this, session, this.ui.toast, {
       lesson,
       spent: (energy, at) => this.feedback.emit('worked', { energy, screenX: at.x, screenY: at.y }),
+      hooked: () => this.room && sendIfOpen(this.room, FARM_MSG.hooked),
       rodReady: () => this.touch.holdRod(),
       landed: (result, from) => {
         this.feedback.emit('harvested', { itemId: result.itemId!, qty: 1, screenX: from.x, screenY: from.y })
@@ -850,6 +867,18 @@ export class FarmScene extends Phaser.Scene {
         rodTip: () => this.player.pointOf(ROD.tipPoint),
       },
     })
+    if (this.room && this.remoteFarmers && this.hasWater) {
+      this.othersFishing = new OthersFishing({
+        scene: this,
+        room: this.room,
+        remote: this.remoteFarmers,
+        now: () => this.store.now(),
+        ear: () => this.player.position,
+        toScreen: (world) => this.space.toScreen(world),
+        play: (id, semitones, gain) => this.ui.audio.play(id, semitones, gain),
+      })
+      this.remoteFarmers.keepNamesOff(this.othersFishing)
+    }
     const house = this.map.pieces.find((piece) => piece.piece === FARM_PIECE.house)
     this.soundscape = new FarmSoundscape(this, this.ui.audio, this.ground, session.biome, {
       weather: this.look.weather,
@@ -1762,6 +1791,11 @@ export class FarmScene extends Phaser.Scene {
     }
   }
 
+  /** Whether this farm has water to fish in. */
+  private get hasWater(): boolean {
+    return this.map.zones.some((zone) => zone.kind === ZONE_KIND.water)
+  }
+
   /** The farmer with the rod (#420): casts, holds it out, hauls while a fish fights, puts it away. */
   private poseAngler(state: FishingState): void {
     const player = this.player
@@ -1793,6 +1827,7 @@ export class FarmScene extends Phaser.Scene {
     if (!this.interior?.busy && !this.gardenGate?.movesFarmer && !this.secondGate?.movesFarmer)
       this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update(performance.now(), this.mover?.building, this.interior?.visitorView)
+    this.othersFishing?.update()
     this.voice?.update(performance.now(), deltaMs)
     this.decorations?.update(deltaMs, this.store.now(), this.currentArea !== MAP_ID.farm, !!this.mover?.active)
     this.thefts?.update()

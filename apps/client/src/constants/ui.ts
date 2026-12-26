@@ -211,6 +211,8 @@ export const BAG_SLOT = {
   colours: { fill: 0xdcc69c, shadow: 0xb39a6e, light: 0xf6ead0 },
   /** The count sits on a small chip of light paper over the icon's corner, this much wider than its digits. */
   chipPad: atDensity(1),
+  /** An icon that stands for money rises by this share of itself, off its longer count. */
+  cellIconLift: 5 / 32,
 } as const
 /** The icon of one quality star. */
 export const QUALITY_STAR_ICON = 'estrela-selo'

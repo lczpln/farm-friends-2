@@ -47,7 +47,6 @@ import { advanceTour, skipTour } from '../tour/firstDayTour'
 import { readTheftNote, robMilk, robNest, robPlot, type StolenUnit } from '../social/theft'
 import { settleBuilds } from '../builds/builds'
 import { deliverForgeOrders, readForgeNote } from '../village/forge'
-import { readStallSales } from '../stall/stall'
 import { deliverSmelts, readSmelted } from '../village/smelt'
 import { FARM_COMMAND, type FarmCommand } from './farmCommand'
 
@@ -137,7 +136,6 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       FARM_COMMAND.readNote,
       FARM_COMMAND.readThefts,
       FARM_COMMAND.readForge,
-      FARM_COMMAND.readStallSales,
       FARM_COMMAND.readSmelt,
       FARM_COMMAND.openJar,
     ].some((t) => t === type)
@@ -207,9 +205,6 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return ALLOWED
     case FARM_COMMAND.readForge:
       readForgeNote(ctx.doc)
-      return ALLOWED
-    case FARM_COMMAND.readStallSales:
-      readStallSales(ctx.doc)
       return ALLOWED
     case FARM_COMMAND.readSmelt:
       readSmelted(ctx.doc)

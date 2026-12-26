@@ -219,8 +219,8 @@ rain. Farm and village alike (the roof only on the farm). Weather loops use the 
 | `vento_fraco_loop`, `vento_forte_loop` | Light wind from 6 km/h (full at 15); strong wind takes over from 20 to 40 km/h | v1 |
 | `sapos_loop` | Frogs at night while it rains and up to 2 h after (ambience bus) | v1 |
 | `poca_pisar_1..2` | A step on a puddle after rain (farm footsteps) | v1 |
-| `arvore_estala` | A storm fells a big wild tree (#305): the crack and the groan as it tips (~1.2 s) | v1, wired with #305 |
-| `tronco_baque` | The storm-felled trunk lands (on the tip's landing) | v1, wired with #305 |
+| `arvore_estala` | A tree cracks and groans as it tips (~1.2 s): felled by a storm (#305), at the axe's last blow (over `arvore_cai`), and when a lying storm trunk breaks | v1, wired with #305, the axe's 2026-12-25 |
+| `tronco_baque` | A big trunk lands (on the tip's landing): felled by a storm or by the axe | v1, wired with #305, the axe's 2026-12-25 |
 | `gotas` (drips after rain) | v1 |
 | `geada` (frost morning sparkle), `granizo` | later |
 

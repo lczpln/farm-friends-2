@@ -354,7 +354,8 @@ export class FarmHud {
   releaseBalance(): void {
     const change = this.held?.change
     this.held = undefined
-    if (change && change.reis !== change.before) this.coins.show(change.reis, change.before)
+    if (change && change.reis !== change.before) this.coins.show(change.reis, change.before, this.coinTiming)
+    this.coinTiming = undefined
   }
 
   /** The coin's centre on the screen (where flying coins land). */

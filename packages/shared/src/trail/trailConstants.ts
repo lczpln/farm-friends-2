@@ -23,6 +23,8 @@ export const TRAIL_LAYOUT = {
   spurTiles: 3,
   /** Where a farm's stall stands (#756), from the first cell of its gate: on the grass left of the gate's path. */
   stallOffset: { u: -1.6, v: 1.6 },
+  /** Where the player's own FAZENDA sign stands, from the first cell of their gate: behind the fence, right of it. */
+  farmSignOffset: { u: 3.6, v: -0.1 },
   /** The corridor and the gate paths are this many cells wide (the double gate is two). */
   laneTiles: 2,
   /**
@@ -84,6 +86,7 @@ export const TRAIL_PIECE = {
   gate: 'porteira',
   farmSign: 'placa-fazenda',
   mailbox: 'caixa-correio',
+  stall: 'banca-porteira',
   fence: 'cerca-curta',
   villageSign: 'placa-vila-trilha',
 } as const

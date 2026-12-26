@@ -34,8 +34,9 @@ test('online: over the repaired bridge to the Rio da estrada, where a catch show
   const bank = (await lu.evaluate(() => window.__ff2world!.riverFishing()))!.bank!
   await walkTo(lu, bank.u, bank.v)
   await cameraSettled(lu)
-  // Bia sees Lu's fish over Lu's head: watched from before the cast, as the label fades within seconds.
-  const seenByBia = bia.waitForFunction(() => window.__ff2world!.riverFishing()!.othersCatches[0])
+  // Bia sees Lu's line fight a fish, then what Lu lands over Lu's head: watched from before the cast, as both are short.
+  const fightSeenByBia = bia.waitForFunction(() => window.__ff2world!.riverFishing()!.others.phases[0] === 'fighting')
+  const seenByBia = bia.waitForFunction(() => window.__ff2world!.riverFishing()!.others.catches[0])
   let landed: string | null = null
   for (let cast = 0; cast < CASTS_FOR_A_CATCH && !landed; cast++) {
     landed = await castAndPlay(lu, cast === 0)
@@ -43,6 +44,7 @@ test('online: over the repaired bridge to the Rio da estrada, where a catch show
   }
   expect(landed).toMatch(/, \d+ cm$/)
   expect(FISH.some((fish) => fish.spots[RIVER_SPOT] && landed!.startsWith(`${fish.name},`))).toBe(true)
+  await fightSeenByBia
   expect(await (await seenByBia).jsonValue()).toBe(landed)
   expect(luErrors).toEqual([])
   expect(biaErrors).toEqual([])

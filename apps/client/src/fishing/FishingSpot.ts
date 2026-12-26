@@ -54,6 +54,8 @@ export interface FishingHooks {
   lesson?: FishingLesson
   /** Only a server-confirmed cast spent energy. */
   spent: (energy: number, at: ScreenPoint) => void
+  /** The fish is on the hook: the others on the map see him haul. */
+  hooked: () => void
   /** The fish got away or finished its pop into the bag. */
   rodReady: () => void
   /** A landed fish flies on into the bag from where it popped up (screen px). */
@@ -192,7 +194,7 @@ export class FishingSpot {
     this.reelAnswered = false
     this.catchShown = false
     this.xpFrom = undefined
-    const outcome = this.session.run({ type: FARM_COMMAND.cast })
+    const outcome = this.session.run({ type: FARM_COMMAND.cast, float: { x: bobber.x, y: bobber.y } })
     if (outcome.refusal) {
       this.tellRefusal(outcome.refusal)
       return false
@@ -202,7 +204,6 @@ export class FishingSpot {
     const farmerWorld = tileToWorld(farmer.x, farmer.y, vec2())
     tileToWorld(bobber.x, bobber.y, this.bobberWorld)
     this.view.placeLine(farmerWorld.x, farmerWorld.y, this.bobberWorld.x, this.bobberWorld.y)
-    this.view.showLine(true)
     this.castAt = this.scene.time.now
     this.teaching = teaching
     if (this.teaching) this.lesson?.show('wait')
@@ -315,6 +316,7 @@ export class FishingSpot {
     this.fight = new RhythmFight(fish, line.seed, rod)
     if (this.teaching) this.lesson?.show('fight')
     this.enter(FISHING_STATE.fighting)
+    this.hooks.hooked()
     this.view.showBiteMark(false)
     this.view.showFight(true)
   }

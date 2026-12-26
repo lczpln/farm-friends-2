@@ -30,6 +30,8 @@ import type { FooterContent, ReceiptPart } from './footerDeal'
 /** A folder tab always shows its icon. The title normally appears only while open. */
 export interface SheetTab {
   iconId: string
+  /** A texture shown instead of the icon. */
+  picture?: string
   title: string
   titleIcon?: string
   keepTitle?: boolean
@@ -472,7 +474,8 @@ export class BagSheet {
       parts.title.setVisible(showTitle)
       parts.titleIcon.setVisible(tab?.titleIcon !== undefined && isOpen)
       if (!tab) return
-      parts.icon.setFrame(iconFrame(this.scene, tab.iconId))
+      if (tab.picture) parts.icon.setTexture(tab.picture)
+      else parts.icon.setTexture(ICONS_KEY, iconFrame(this.scene, tab.iconId))
       parts.title.setText(showTitle ? tab.title : '')
       if (tab.titleIcon) parts.titleIcon.setFrame(iconFrame(this.scene, tab.titleIcon))
       let width = padX * 2 + ICON_SIZE

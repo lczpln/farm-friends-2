@@ -164,6 +164,12 @@
    },
    {
     "type": "aseprite",
+    "key": "efeito_lascas-fortes",
+    "textureURL": "efeitos/lascas-fortes.png",
+    "atlasURL": "efeitos/lascas-fortes.json"
+   },
+   {
+    "type": "aseprite",
     "key": "efeito_lascas-pedra",
     "textureURL": "efeitos/lascas-pedra.png",
     "atlasURL": "efeitos/lascas-pedra.json"

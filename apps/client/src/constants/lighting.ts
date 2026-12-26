@@ -160,6 +160,26 @@ export const LIGHT_LOOK = {
     flicker: 0.08,
     flickerSpeed: 1,
   },
+  /**
+   * A stall's lamp (#756): a small flame, so the awning over it is not burnt out, and its light down the front, on the
+   * goods and the sign. Pools only, no light of the pieces' shader: a view of the trail may hold many open stalls.
+   */
+  stallFlame: {
+    radiusX: atDensity(11),
+    radiusY: atDensity(11),
+    colour: 0xffb868,
+    strength: 1.2,
+    flicker: 0.05,
+    flickerSpeed: 1.4,
+  },
+  stallFront: {
+    radiusX: atDensity(23),
+    radiusY: atDensity(17),
+    colour: 0xffc890,
+    strength: 0.8,
+    flicker: 0.05,
+    flickerSpeed: 1.4,
+  },
   /** A street lamp's circle of light on the ground: wide and strong enough to read as a lit circle. */
   lampGround: { ...LAMP_POOL, strength: 1.3 },
   /** The same circle on grass, a quarter weaker: green takes the lamp to lime, brighter than its own glass (critic). */
@@ -303,6 +323,12 @@ export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
   oratorio: [
     { kind: 'window', x: 0, y: -55 },
     { kind: 'windowGround', x: 0, y: 0 },
+  ],
+  // Hung under the awning of a stall on the trail (#756): on the goods below it and the grass before the counter.
+  'lampiao-banca': [
+    { kind: 'stallFlame', x: 0, y: -8 },
+    { kind: 'stallFront', x: -12, y: 26 },
+    { kind: 'lanternGround', x: -4, y: 53 },
   ],
   'lanterna-de-papel': [
     { kind: 'lantern', x: 0, y: -42 },

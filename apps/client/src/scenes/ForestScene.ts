@@ -74,7 +74,7 @@ import { requestTravel } from '../net/requestTravel'
 import { waitForDoc } from '../net/roomLoad'
 import { GameClock } from '../state/GameClock'
 import { PlayerStore } from '../state/PlayerStore'
-import { RemoteFarmers } from '../net/RemoteFarmers'
+import { forestCyclesOf, RemoteFarmers } from '../net/RemoteFarmers'
 import { showPlaceSign } from '../ui/PlaceSign'
 import { ForestSign } from '../forest/ForestSign'
 import { ForestPlanting } from '../forest/ForestPlanting'
@@ -258,7 +258,7 @@ export class ForestScene extends Phaser.Scene {
     this.lighting.carry(this.player.sprite)
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
-    this.remote = new RemoteFarmers(this, room)
+    this.remote = new RemoteFarmers(this, room, undefined, forestCyclesOf)
     this.remote.keepNamesOff(this.player)
     this.reporter = new PositionReporter(room)
     onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (at) => {
@@ -384,6 +384,7 @@ export class ForestScene extends Phaser.Scene {
       this.occlusion,
       new ForestGround(this.map, ground),
       () => this.planting?.groundChanged(),
+      this.remote,
     )
     const planting = new ForestPlanting({
       scene: this,

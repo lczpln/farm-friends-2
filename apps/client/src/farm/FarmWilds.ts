@@ -105,6 +105,8 @@ export interface WildHooks {
    * `standing` is the tree it was and `shadow` the one that tree cast.
    */
   fell?: (spot: WildSpot, image: Phaser.GameObjects.Image, standing: string, shadow?: ShadowStamp) => void
+  /** Whether a piece still has to look as it does: a blow on its way to it has not landed on screen. */
+  holds?: (pieceId: number) => boolean
   /** The garden fence's footprints now (#139): drawn from the doc, they block the ground too. */
   fence?: () => readonly GroundPolygon[]
   /** Whether the bridge is mended (#272): its deck is walkable ground then. */
@@ -214,6 +216,12 @@ export class FarmWilds {
     return this.source.grown().find((grown) => grown.id === pieceId)?.frame ?? null
   }
 
+  /** A wild piece where it stands on screen, whoever's farm this is. */
+  spotOnScreen(pieceId: number): WildSpot | undefined {
+    const mapSpot = this.session.wilds.get(pieceId)
+    return mapSpot ? placeSpot(mapSpot, this.source.placeOf(mapSpot)) : this.grownShown.get(pieceId)
+  }
+
   /** Whether a wild piece blocks the ground (a footprint the farmer works from beside, not from on top). */
   isSolid(pieceId: number): boolean {
     const mapPiece = this.map.pieces.find((piece) => piece.id === pieceId)
@@ -227,6 +235,7 @@ export class FarmWilds {
     let cleared = this.syncGrown()
     let trunks = !this.synced
     for (const mapSpot of this.session.wilds.all()) {
+      if (this.hooks.holds?.(mapSpot.id)) continue
       const at = this.source.placeOf(mapSpot)
       const spot = placeSpot(mapSpot, at)
       const stage = this.source.stageOf(spot)
@@ -311,6 +320,7 @@ export class FarmWilds {
     const now = new Set<number>()
     for (const spot of this.source.grown()) {
       now.add(spot.id)
+      if (this.hooks.holds?.(spot.id)) continue
       const shown = this.grownShown.get(spot.id)
       if (shown?.frame === spot.frame) {
         this.showGrownHits(spot)
@@ -325,7 +335,7 @@ export class FarmWilds {
       changed = true
     }
     for (const id of [...this.grownShown.keys()]) {
-      if (now.has(id)) continue
+      if (now.has(id) || this.hooks.holds?.(id)) continue
       this.dropGrown(id)
       changed = true
     }

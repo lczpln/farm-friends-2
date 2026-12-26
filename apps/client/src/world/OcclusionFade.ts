@@ -65,6 +65,8 @@ interface Occluder {
   hiding: boolean
   /** How long `covering` has disagreed with `hiding`. */
   pendingMs: number
+  /** A tree on its way down (`falling`): it moves every frame and is forgotten once it has uncovered the farmer. */
+  isFalling?: boolean
   /** How much longer the piece stays see-through for what it covers on the ground (`reveal`); undefined = no more. */
   revealMs?: number
 }
@@ -79,8 +81,10 @@ export class OcclusionFade {
   private readonly occluders: Occluder[]
   private readonly body: Box = { x: 0, y: 0, width: FARMER_BODY_WIDTH_PX, height: FARMER_BODY_HEIGHT_PX }
 
-  private lastFootX = Number.NaN
-  private lastFootY = Number.NaN
+  /** The farmer's foot, as last seen (world px). */
+  private readonly foot = { x: Number.NaN, y: Number.NaN }
+  /** A piece changed since the farmer was last looked for behind them. */
+  private isStale = false
 
   constructor(
     images: readonly Phaser.GameObjects.Image[],
@@ -94,16 +98,33 @@ export class OcclusionFade {
 
   add(image: Phaser.GameObjects.Image) {
     if (image.displayHeight < OCCLUDER_MIN_HEIGHT_PX) return
-    const { x, y, width, height } = image.getBounds()
     this.occluders.push({
       image,
-      box: { x, y, width, height },
+      box: boxOf(image),
       faded: occludedAlphaOf(pieceNameOf(image)),
       covering: false,
       hiding: false,
       pendingMs: 0,
     })
-    this.lastFootX = Number.NaN
+    this.isStale = true
+  }
+
+  /**
+   * A tree the farmer stands behind starts to fall as this copy: the farmer stays in sight through it, as they were
+   * through the tree, until it has gone by (Lucas 2026-12-25: they vanished right after the last blow).
+   */
+  falling(image: Phaser.GameObjects.Image): void {
+    this.add(image)
+    const occluder = this.occluders.find((each) => each.image === image)
+    if (!occluder) return
+    if (!this.covers(occluder)) {
+      this.remove(image)
+      return
+    }
+    occluder.isFalling = true
+    occluder.covering = occluder.hiding = true
+    if (this.cutout?.fits(image)) this.cutout.set(image, true)
+    else image.setAlpha(occluder.faded)
   }
 
   remove(image: Phaser.GameObjects.Image) {
@@ -125,9 +146,8 @@ export class OcclusionFade {
   moved(image: Phaser.GameObjects.Image): void {
     const occluder = this.occluders.find((each) => each.image === image)
     if (!occluder) return
-    const { x, y, width, height } = image.getBounds()
-    occluder.box = { x, y, width, height }
-    this.lastFootX = Number.NaN
+    occluder.box = boxOf(image)
+    this.isStale = true
   }
 
   /** The pieces covering a point on the ground (world px) turn see-through for a while, wherever the farmer is. */
@@ -148,7 +168,8 @@ export class OcclusionFade {
 
   /** Fades the pieces in front of a farmer whose foot is at (footX, footY), world px; the others back in. */
   update(deltaMs: number, footX: number, footY: number): void {
-    if (footX !== this.lastFootX || footY !== this.lastFootY) this.findHiders(footX, footY)
+    this.followFalling()
+    if (this.isStale || footX !== this.foot.x || footY !== this.foot.y) this.findHiders(footX, footY)
     this.cutout?.follow(footX, footY)
     for (const occluder of this.occluders) {
       settleHiding(occluder, deltaMs)
@@ -166,17 +187,47 @@ export class OcclusionFade {
     }
   }
 
+  /** A falling tree is where it has got to by now; one that is down, or has let the farmer show again, is done with. */
+  private followFalling(): void {
+    for (const occluder of this.occluders.filter(({ isFalling }) => isFalling)) {
+      const { image, hiding } = occluder
+      const isDone = !hiding && (image.alpha === 1 || this.cutout?.fits(image))
+      if (!image.active || isDone) this.forget(occluder)
+      else this.moved(image)
+    }
+  }
+
+  private forget(occluder: Occluder): void {
+    if (this.cutout?.fits(occluder.image)) this.cutout.set(occluder.image, false)
+    this.occluders.splice(this.occluders.indexOf(occluder), 1)
+  }
+
   private findHiders(footX: number, footY: number): void {
-    this.lastFootX = footX
-    this.lastFootY = footY
+    this.isStale = false
+    this.foot.x = footX
+    this.foot.y = footY
     this.body.x = footX - FARMER_BODY_WIDTH_PX / 2
     this.body.y = footY - FARMER_BODY_HEIGHT_PX
     for (const occluder of this.occluders) {
-      occluder.covering =
-        hidesFarmer(occluder.box, sortYOfDepth(occluder.image.depth), this.body, footY) &&
-        BODY_PROBES.some((share) => this.coversPoint(occluder.image, footX, footY - share * FARMER_BODY_HEIGHT_PX))
+      occluder.covering = this.covers(occluder)
+      // Once it has gone by, a falling tree lands on whoever it lands on.
+      if (occluder.isFalling && !occluder.covering) occluder.hiding = false
     }
   }
+
+  /** Whether a piece hides the farmer where they were last seen. */
+  private covers({ image, box }: Occluder): boolean {
+    const { x, y } = this.foot
+    return (
+      hidesFarmer(box, sortYOfDepth(image.depth), this.body, y) &&
+      BODY_PROBES.some((share) => this.coversPoint(image, x, y - share * FARMER_BODY_HEIGHT_PX))
+    )
+  }
+}
+
+function boxOf(image: Phaser.GameObjects.Image): Box {
+  const { x, y, width, height } = image.getBounds()
+  return { x, y, width, height }
 }
 
 /** Moves `hiding` to `covering` once they have disagreed for the hide or show delay. */

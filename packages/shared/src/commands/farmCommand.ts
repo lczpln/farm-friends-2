@@ -78,8 +78,6 @@ export const FARM_COMMAND = {
   readThefts: 'readThefts',
   /** Danilo's note about tools he brought from the forge was read (#171). */
   readForge: 'readForge',
-  /** The note of what sold at the stall while the owner was away was read (#765). */
-  readStallSales: 'readStallSales',
   readBuild: 'readBuild',
   /** The owner was told of the bars Dona Cida left at 05:00 (#173). */
   readSmelt: 'readSmelt',
@@ -132,6 +130,8 @@ export interface BuySeedCommand {
 /** Casts the line into the farm's water (the server rolls the bite). */
 export interface CastCommand {
   type: typeof FARM_COMMAND.cast
+  /** Where the float was thrown (tiles). Only the others' picture of the line reads it, no rule does. */
+  float?: { x: number; y: number }
   /**
    * It rains over the water (#305): the fish bite sooner. Set by the server from its sky as it runs the cast; never
    * taken from a player's message (parsing drops it).
@@ -175,7 +175,6 @@ export interface ReadNoteCommand {
     | typeof FARM_COMMAND.readNote
     | typeof FARM_COMMAND.readThefts
     | typeof FARM_COMMAND.readForge
-    | typeof FARM_COMMAND.readStallSales
     | typeof FARM_COMMAND.readSmelt
 }
 
@@ -371,8 +370,10 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
       return isId(raw.seedId) && isQty(raw.qty) ? { type: raw.type, seedId: raw.seedId, qty: raw.qty } : null
     case FARM_COMMAND.equipFishingGear:
       return isId(raw.itemId) ? { type: raw.type, itemId: raw.itemId } : null
-    case FARM_COMMAND.cast:
-      return { type: raw.type }
+    case FARM_COMMAND.cast: {
+      const float = parsePosition(raw.float)
+      return float ? { type: raw.type, float } : { type: raw.type }
+    }
     case FARM_COMMAND.reel:
       return isHookMs(raw.hookMs) && isTaps(raw.taps)
         ? { type: raw.type, hookMs: raw.hookMs, taps: [...raw.taps] }
@@ -389,7 +390,6 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     case FARM_COMMAND.readNote:
     case FARM_COMMAND.readThefts:
     case FARM_COMMAND.readForge:
-    case FARM_COMMAND.readStallSales:
     case FARM_COMMAND.readSmelt:
     case FARM_COMMAND.openJar:
     case FARM_COMMAND.skipTour:
