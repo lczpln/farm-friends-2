@@ -28,12 +28,16 @@ import {
   MINE_DOOR,
   RIVER_DOOR,
   RIVER_HOME_DOOR,
-  RIVER_MSG,
   RIVER_ROOM_JOIN_PATH,
   RIVER_SPAWN,
   RIVER_SPOT,
   spotOf,
-  type RiverCatch,
+  type LineEnd,
+  type TimeReply,
+  closestInZone,
+  REEL_EARLY_SLACK_MS,
+  ZONE_KIND,
+  readCastView,
   MINE_CART_DOOR,
   MINE_CART_PIECE,
   FARM_MSG,
@@ -1905,6 +1909,7 @@ describe('farm room', () => {
       const visit = await joinRoom(visitor.cookie, 'sitio da ribeirinha')
       const applied = inbox<AppliedCommand>(visit, FARM_MSG.applied)
       const refused = inbox<RefusedMessage>(visit, FARM_MSG.refused)
+      const times = inbox<TimeReply>(visit, FARM_MSG.time)
       await inbox<DocMessage>(visit, FARM_MSG.doc).next()
       const seats = matchMaker.getLocalRoomById(visit.roomId).state as unknown as RoomState
       await until(() => seats.farmers.size === 2)
@@ -1923,15 +1928,33 @@ describe('farm room', () => {
         visit.send(FARM_MSG.command, { seq: 1, command: { type: 'cast' } })
         await applied.next()
         const line = visitorDoc.fishing.cast!
+        // The owner sees the line, and the fish on the hook once it bites, never before.
+        const castSeen = () => readCastView(stateOf(ownerRoom).farmers.get(visit.sessionId)?.cast ?? '')
+        await until(() => castSeen() !== undefined)
+        clockShiftMs += line.biteAt - (Date.now() + clockShiftMs) - REEL_EARLY_SLACK_MS - 1000
+        visit.send(FARM_MSG.hooked)
+        visit.send(FARM_MSG.time, { clientTime: 0 })
+        await times.next()
+        clockShiftMs += line.biteAt - (Date.now() + clockShiftMs) + 200
+        expect(readCastView(seats.farmers.get(visit.sessionId)!.cast)!.hooked).toBe(false)
+        visit.send(FARM_MSG.hooked)
+        await until(() => castSeen()?.hooked === true)
         expect(line.spot).toBe('rio')
         expect(visitorDoc.energy.current).toBeLessThan(energy)
         const fish = fishOf(line.fishId)!
         const taps = perfectTaps(fish, line.seed, rodOfDoc(visitorDoc))
-        clockShiftMs += line.biteAt - Date.now() + 200 + replayFight(fish, line.seed, taps, rodOfDoc(visitorDoc)).endMs
+        clockShiftMs += replayFight(fish, line.seed, taps, rodOfDoc(visitorDoc)).endMs
         visit.send(FARM_MSG.command, { seq: 2, command: { type: 'reel', hookMs: 200, taps } })
         await applied.next()
         expect(visitorDoc.fishing.album[fish.id]?.caught).toBe(1)
         expect(visitorDoc.inventory.some((stack) => stack.itemId === `peixe-${fish.id}`)).toBe(true)
+        // Another cast, and a step takes that line out of the water.
+        visit.send(FARM_MSG.command, { seq: 3, command: { type: 'cast' } })
+        await applied.next()
+        await until(() => castSeen() !== undefined)
+        const { x, y } = seats.farmers.get(visit.sessionId)!
+        visit.send(FARM_MSG.move, { x, y, facing: 'down', moving: true })
+        await until(() => castSeen() === undefined)
         // The friend gets nothing and loses nothing.
         expect(JSON.stringify(ownerDoc)).toBe(before)
       } finally {
@@ -4135,6 +4158,8 @@ describe('mine rooms', () => {
       await farm.leave()
 
       const bank = bankOf(maps.river)
+      const water = { x: 0, y: 0 }
+      closestInZone(maps.river, ZONE_KIND.water, bank, water)
       anaDoc.location = { mapId: MAP_ID.river, ...bank }
       zecaDoc.location = { mapId: MAP_ID.river, ...bank }
       const anaRiver = await joinRoom(ana.cookie, undefined, RIVER_ROOM_JOIN_PATH)
@@ -4143,16 +4168,20 @@ describe('mine rooms', () => {
       expect(zecaRiver.roomId).toBe(anaRiver.roomId)
       const applied = inbox<AppliedCommand>(anaRiver, FARM_MSG.applied)
       const refused = inbox<RefusedMessage>(anaRiver, FARM_MSG.refused)
-      const seen = inbox<RiverCatch>(zecaRiver, RIVER_MSG.caught)
+      const seen = inbox<LineEnd>(zecaRiver, FARM_MSG.lineEnd)
+      const castSeen = () => readCastView(stateOf(zecaRiver).farmers.get(anaRiver.sessionId)!.cast)
       try {
         // Only fishing is done here.
         anaRiver.send(FARM_MSG.command, { seq: 1, command: { type: 'refill' } })
         expect((await refused.next()).refusal).toBe(MALFORMED_COMMAND_REFUSAL)
         // Rain over the river brings the bite sooner, as on a farm (#305); the player's word for it is dropped.
         vi.spyOn(SkyFeed.prototype, 'isRaining').mockReturnValueOnce(true)
-        anaRiver.send(FARM_MSG.command, { seq: 1, command: { type: 'cast', rain: false } })
-        expect((await applied.next()).command).toEqual({ type: 'cast', rain: true })
+        anaRiver.send(FARM_MSG.command, { seq: 1, command: { type: 'cast', rain: false, float: water } })
+        expect((await applied.next()).command).toEqual({ type: 'cast', rain: true, float: water })
         const line = anaDoc.fishing.cast!
+        // Zeca sees her line where she threw it. A fish on the hook long before the bite is not believed.
+        await until(() => castSeen() !== undefined)
+        expect(castSeen()).toEqual({ ...water, castAt: line.castAt, biteAt: line.biteAt, hooked: false })
         expect(line.spot).toBe(RIVER_SPOT)
         const fish = fishOf(line.fishId)!
         expect(fish.spots[RIVER_SPOT]).toBeDefined()
@@ -4161,9 +4190,14 @@ describe('mine rooms', () => {
           line.biteAt - (Date.now() + clockShiftMs) + 200 + replayFight(fish, line.seed, taps, rodOfDoc(anaDoc)).endMs
         anaRiver.send(FARM_MSG.command, { seq: 2, command: { type: 'reel', hookMs: 200, taps } })
         await applied.next()
+        await until(() => castSeen() === undefined)
         expect(anaDoc.fishing.album[fish.id]?.caught).toBe(1)
         // Zeca, beside her, sees what she landed.
-        expect(await seen.next()).toMatchObject({ playerId: ana.id, fishId: fish.id })
+        expect(await seen.next()).toEqual({
+          sessionId: anaRiver.sessionId,
+          fishId: fish.id,
+          sizeCm: anaDoc.fishing.album[fish.id]!.bestCm,
+        })
       } finally {
         clockShiftMs = 0
         await zecaRiver.leave()
@@ -4485,7 +4519,6 @@ describe('trail rooms (#337)', () => {
       const reis = seller.wallet.reis
       expect((await walker.ask('buy', order)).doc.inventory).toEqual([{ itemId: 'tomate', quality: 0, qty: 2 }])
       expect((await owner.docs.next()).doc.stall.slots[0]).toMatchObject({ qty: 3, sold: 2 })
-      expect(seller.stall.unreadSales).toEqual([])
       await until(() => JSON.parse(shown()!)[0].qty === 3)
       expect(JSON.parse(shown()!)).toEqual([{ slot: 0, ...offer, qty: 3 }])
 
@@ -4495,7 +4528,6 @@ describe('trail rooms (#337)', () => {
       expect((await walker.ask('buy', { ...order, qty: 3 })).refusal).toBeUndefined()
       expect((await walker.ask('buy', { ...order, qty: 1 })).refusal).toBe(STALL_REFUSAL.gone)
       await until(() => shown() === undefined)
-      expect(seller.stall.unreadSales).toEqual([{ name: 'BetoBanca', itemId: 'tomate', qty: 3, reis: 3 * price }])
       expect(seller.wallet.reis).toBe(reis)
 
       // Back again, the owner collects once.

@@ -32,6 +32,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_et-bilu",
+    "textureURL": "personagens/et-bilu.png",
+    "atlasURL": "personagens/et-bilu.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_galinha",
     "textureURL": "personagens/galinha.png",
     "atlasURL": "personagens/galinha.json"

@@ -17,6 +17,7 @@ import {
   PAPER_LABEL,
   UI_DEPTH,
 } from '../../constants/ui'
+import { hearDrags } from '../../input/tapsOnly'
 import { fontMetrics } from '../atelierFont'
 import { iconFrame } from '../icons'
 import { countUp, prefersReducedMotion } from '../kit/feel'
@@ -29,6 +30,8 @@ import type { FooterContent, ReceiptPart } from './footerDeal'
 /** A folder tab always shows its icon. The title normally appears only while open. */
 export interface SheetTab {
   iconId: string
+  /** A texture shown instead of the icon. */
+  picture?: string
   title: string
   titleIcon?: string
   keepTitle?: boolean
@@ -143,6 +146,8 @@ export class BagSheet {
     })
     this.frame = this.sheet.frame
     this.paper = this.sheet.paper
+    // A swipe turns the page: ShopInput tells it from a tap.
+    hearDrags(this.paper)
     this.paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
       const grid = this.gridOrigin()
       this.content?.onPointerDown?.(pointer.x - grid.x, pointer.y - grid.y)
@@ -469,7 +474,8 @@ export class BagSheet {
       parts.title.setVisible(showTitle)
       parts.titleIcon.setVisible(tab?.titleIcon !== undefined && isOpen)
       if (!tab) return
-      parts.icon.setFrame(iconFrame(this.scene, tab.iconId))
+      if (tab.picture) parts.icon.setTexture(tab.picture)
+      else parts.icon.setTexture(ICONS_KEY, iconFrame(this.scene, tab.iconId))
       parts.title.setText(showTitle ? tab.title : '')
       if (tab.titleIcon) parts.titleIcon.setFrame(iconFrame(this.scene, tab.titleIcon))
       let width = padX * 2 + ICON_SIZE

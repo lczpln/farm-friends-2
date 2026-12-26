@@ -67,11 +67,12 @@ import { ownFarmer } from '../net/ownFarmer'
 import { ownFarmerName } from '../net/ownFarmerName'
 import { parseLook } from '../net/parseLook'
 import { PositionReporter } from '../net/PositionReporter'
+import { sendIfOpen } from '../net/sendIfOpen'
 import { requestTravel } from '../net/requestTravel'
 import { waitForDoc } from '../net/roomLoad'
 import { GameClock } from '../state/GameClock'
 import type { PlayerStore } from '../state/PlayerStore'
-import { RemoteFarmers } from '../net/RemoteFarmers'
+import { RemoteFarmers, riverCyclesOf } from '../net/RemoteFarmers'
 import { showPlaceSign } from '../ui/PlaceSign'
 import { CHARACTER_CYCLE } from '../constants/character'
 import { ROD } from '../constants/fishing'
@@ -80,7 +81,7 @@ import { FishingLesson } from '../fishing/FishingLesson'
 import { FISHING_STATE, FishingSpot, type FishingState } from '../fishing/FishingSpot'
 import { goFishing } from '../fishing/goFishing'
 import { bobberSpot, fishingStand } from '../fishing/fishingStand'
-import { OthersCatches } from '../fishing/OthersCatches'
+import { OthersFishing } from '../fishing/OthersFishing'
 import { RiverSession } from '../net/RiverSession'
 import { HomePin } from '../trail/HomePin'
 import { BagPanel } from '../ui/BagPanel'
@@ -122,7 +123,7 @@ const RIVER_ACTIONS: ReadonlySet<string> = new Set([ACTION.walk, ACTION.travel, 
 /**
  * The Rio da estrada (#275): the public river past the farm's repaired bridge. Everyone on it walks and fishes side
  * by side; the fishing is the farm's own (FishingSpot), on the player's own doc at the public spot, and a fish someone
- * else lands floats over their head (OthersCatches). The way back over the bridge leads home.
+ * else fights and lands is seen by everyone (OthersFishing). The way back over the bridge leads home.
  */
 export class RiverScene extends Phaser.Scene {
   private map!: GameMap
@@ -158,7 +159,7 @@ export class RiverScene extends Phaser.Scene {
   private voice!: SceneVoice
   private session!: RiverSession
   private fishing!: FishingSpot
-  private othersCatches!: OthersCatches
+  private othersFishing!: OthersFishing
   /** Set once the room let the player through a door: its closing is then expected. */
   private leaving = false
   private loading!: MapLoading
@@ -263,7 +264,12 @@ export class RiverScene extends Phaser.Scene {
       ambient: this.ambient,
       ground: groundLayer,
     })
-    this.water = PaintedWater.over(this, groundLayer, this.lighting, () => this.fishing?.float)
+    this.water = PaintedWater.over(
+      this,
+      groundLayer,
+      this.lighting,
+      () => this.fishing?.float ?? this.othersFishing?.float,
+    )
     this.player = new Player(
       this,
       vec2(arrival.x, arrival.y),
@@ -274,7 +280,7 @@ export class RiverScene extends Phaser.Scene {
     this.lighting.carry(this.player.sprite)
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
-    this.remote = new RemoteFarmers(this, room)
+    this.remote = new RemoteFarmers(this, room, undefined, riverCyclesOf, (id) => this.othersFishing.gestureOf(id))
     this.remote.keepNamesOff(this.player)
     this.player.groundRise = this.remote.groundRise = bridgeRise(this.map)
     onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (at) => {
@@ -389,6 +395,7 @@ export class RiverScene extends Phaser.Scene {
     this.fishing = new FishingSpot(this, this.session, this.toast, {
       lesson,
       spent: (energy, at) => feedback.emit('worked', { energy, screenX: at.x, screenY: at.y }),
+      hooked: () => sendIfOpen(room, FARM_MSG.hooked),
       rodReady: () => undefined,
       landed: (result, from) => {
         feedback.emit('harvested', { itemId: result.itemId!, qty: 1, screenX: from.x, screenY: from.y })
@@ -406,13 +413,16 @@ export class RiverScene extends Phaser.Scene {
         rodTip: () => this.player.pointOf(ROD.tipPoint),
       },
     })
-    this.othersCatches = new OthersCatches(
-      this,
+    this.othersFishing = new OthersFishing({
+      scene: this,
       room,
-      this.remote,
-      (world) => space.toScreen(world),
-      (id) => this.audio.play(id),
-    )
+      remote: this.remote,
+      now: () => this.store.now(),
+      ear: () => this.player.position,
+      toScreen: (world) => space.toScreen(world),
+      play: (id, semitones, gain) => this.audio.play(id, semitones, gain),
+    })
+    this.remote.keepNamesOff(this.othersFishing)
 
     if (home) {
       const gate = doorCentre(home)
@@ -476,7 +486,7 @@ export class RiverScene extends Phaser.Scene {
           bank: bank ? { u: bank.x, v: bank.y } : null,
           msToTarget: this.fishing.msToTarget(),
           catchText: this.fishing.catchText,
-          othersCatches: this.othersCatches.shownTexts,
+          others: this.othersFishing.shown,
         }
       },
       walkTo: (u, v) => this.walker?.walkTo(u, v) ?? false,
@@ -505,13 +515,13 @@ export class RiverScene extends Phaser.Scene {
   private step(deltaMs: number): void {
     if (!this.fishing.active) this.walker!.update(deltaMs)
     this.fishing.update(deltaMs, this.bag.isOpen || this.hud.isMenuOpen)
-    this.othersCatches.update()
     this.farmerPin.update(this.time.now)
     this.homePin?.update(this.time.now)
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.remote.update()
+    this.othersFishing.update()
     this.voice.update(performance.now(), deltaMs)
     this.remote.updateNames()
     const feet = this.grassFeet

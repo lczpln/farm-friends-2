@@ -15,8 +15,8 @@ vi.mock('../net/onRoomMessage', () => ({
 vi.mock('../ui/speechBox', () => ({
   openSpeechBox: () => ({ showSpeaker: vi.fn(), say, owns: () => false, container: { destroy: vi.fn() } }),
 }))
-vi.mock('./DaniloNote', () => ({
-  DaniloNote: class {
+vi.mock('./PinnedNote', () => ({
+  PinnedNote: class {
     isOpen = false
     show = showNote
     owns = () => false
@@ -33,7 +33,7 @@ it('keeps each line until it is tapped closed: the next line and the payout note
     boxBottom: () => 0,
     play: vi.fn(),
     pay: vi.fn(),
-    payout: () => ({ reis: 10, items: [], seen: false }),
+    payout: () => ({ day: 1, reis: 10, items: [], seen: false }),
   } as unknown as ConstructorParameters<typeof DaniloOnFarm>[2]
   const scene = { scene: { isActive: () => true } } as unknown as Phaser.Scene
   // He has already left the farm, so only his open lines hold the note back.

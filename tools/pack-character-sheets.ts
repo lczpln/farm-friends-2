@@ -259,6 +259,23 @@ export interface PackSheetsSummary {
   largestSheet: string
 }
 
+/** The drawn ET's approved cell excludes Atelier's automatic transparent border.
+ * The packed pixels stay untouched. Restore the drawing's local coordinates around its foot. */
+function restoreVisitorCell(sheet: AsepriteHashSheet): void {
+  const pivot = sheet.meta.pivot as { x: number; y: number }
+  const foot = { x: 31, y: 48 }
+  const cell = { w: 64, h: 64 }
+  for (const entry of Object.values(sheet.frames)) {
+    const rect = entry.spriteSourceSize!
+    rect.x += foot.x - pivot.x
+    rect.y += foot.y - pivot.y
+    if (rect.x < 0 || rect.y < 0 || rect.x + rect.w > cell.w || rect.y + rect.h > cell.h)
+      throw new Error('ET Bilu no longer fits its 64px cell')
+    entry.sourceSize = cell
+  }
+  sheet.meta.pivot = foot
+}
+
 /** Trims and packs every character sheet referenced in `clientAssetsDir/phaser/pack.json` in place. */
 export function packCharacterSheets(clientAssetsDir: string): PackSheetsSummary {
   const pack = JSON.parse(readFileSync(join(clientAssetsDir, PACK_FILE), 'utf8')) as Record<
@@ -323,6 +340,8 @@ export function packCharacterSheets(clientAssetsDir: string): PackSheetsSummary 
     const atlasSheets = atlasPaths.map((path) => JSON.parse(readFileSync(path, 'utf8')) as AsepriteHashSheet)
     const sources = texturePaths.map((path) => PNG.sync.read(readFileSync(path)))
     const packed = packCharacterSheetGroup(sources, atlasSheets)
+    const visitor = atlasPaths.indexOf(join(clientAssetsDir, 'personagens/et-bilu.json'))
+    if (visitor >= 0) restoreVisitorCell(packed.sheets[visitor]!)
     texturePaths.forEach((path, i) => writeFileSync(path, PNG.sync.write(packed.pngs[i]!)))
     atlasPaths.forEach((path, i) => writeFileSync(path, `${JSON.stringify(packed.sheets[i]!)}\n`))
 

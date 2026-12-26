@@ -134,11 +134,13 @@ export function checkPlace(
     case FARM_COMMAND.readThefts:
     case FARM_COMMAND.readBuild:
     case FARM_COMMAND.readForge:
-    case FARM_COMMAND.readStallSales:
     case FARM_COMMAND.readSmelt:
     case FARM_COMMAND.openJar:
     case FARM_COMMAND.skipTour:
       return null
+    case FARM_COMMAND.moerMilho:
+    case FARM_COMMAND.pegarFuba:
+      return isNearPiece(map, farmer, FARM_PIECE.monjolo, slack) ? null : PLACE_REFUSAL.tooFar
     case FARM_COMMAND.construirMaquina:
     case FARM_COMMAND.pegarMaquina:
       return isNearPiece(map, farmer, WORKBENCH_FRAME, slack) ? null : PLACE_REFUSAL.tooFar

@@ -14,7 +14,7 @@ from abandono import weeds  # noqa: E402
 from common import art_box, art_cylinder, art_tube, export, material, reset  # noqa: E402
 from conserto import state_arg  # noqa: E402
 
-STATES = ("quebrado", "consertado")
+STATES = ("quebrado", "consertado", "enchendo", "subindo", "virando", "despejando")
 STATE = state_arg("monjolo.py", STATES)
 BROKEN = STATE == "quebrado"
 BEAM = (50.0, 4.0, 4.0)        # the lever beam (length along x, height, depth)
@@ -65,11 +65,20 @@ if BROKEN:
     weeds("mato", ((mx - 8, 8, 6), (mx + 9, -9, 5), (px + 5, 6, 5), (30, 8, 6), (36, -10, 5)))
 else:
     # the beam on its axle, tipped toward the trough, the pestle hanging over the mortar
-    beam_x = px - 4
-    art_box("viga", BEAM, (beam_x, py + 1, 0), wood, rot=(0, 0, -10))
-    art_box("mao", (3, 12, 3), (mx, mh + 9, 0), dark)
-    art_box("cocho", (10, 6, 7), (beam_x + BEAM[0] / 2 - 4, py + 6, 0), wood, rot=(0, 0, -10))
-    art_tube("bica", ((40, 22, -12), (31, 19, -2)), 1.2, bamboo, segments=8)
-    art_box("chao", (14, 0.6, 14), (mx, 0.3, 0), earth)
+    angle = {"consertado": 6, "enchendo": 6, "subindo": 0, "virando": -6, "despejando": -12}[STATE]
+    slope = angle / 57.3
+    top = py + 1 + 17 * slope
+    art_box("viga", BEAM, (px - 4, py + 1 - 4 * slope, 0), wood, rot=(0, 0, angle))
+    art_box("mao", (3, 8, 3), (mx, py - 3 - 24 * slope, 0), dark)
+    art_box("cocho", (12, 5, 8), (23, top + 3, 0), wood, rot=(0, 0, angle))
+    art_box("boca", (10, 1, 6), (23, top + 5.2, 0), dark, rot=(0, 0, angle))
+    art_tube("bica", ((40, 32, -12), (24, 29, 0)), 1.2, bamboo, segments=8)
+    art_box("suporte", (2, 30, 2), (34, 15, -8), dark)
+    if STATE != "consertado":
+        water = material("agua", (0.3, 0.7, 0.9))
+        art_tube("fio", ((24, 29, 0), (23, top + 5, 0)), 0.85, water, segments=8)
+        art_box("nivel", (8, 1, 5), (23, top + 5.6, 0), water, rot=(0, 0, angle))
+        if STATE == "despejando":
+            art_tube("queda", ((26, top + 5, 0), (30, top + 4, 0), (33, 1, 0)), 1.45, water, segments=8)
 
 export(f"monjolo-{STATE}.glb")

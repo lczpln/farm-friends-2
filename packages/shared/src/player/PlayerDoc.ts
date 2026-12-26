@@ -84,6 +84,8 @@ export interface PlayerDoc {
   buildPlan: PlacedBuildId | null
   /** Permanent recipes learned from Dona Cida. A finished craft stays on the bench until collected. */
   recipes: MachineId[]
+  /** Absent on older farms and whenever the monjolo is empty. */
+  mill?: { quality: number; startedAt: EpochMs; readyAt: EpochMs }
   bench: { machine: MachineId; startedAt: EpochMs; readyAt: EpochMs } | null
   /** Unused since every farm is on the trail (#671); kept so older docs need no upgrade (version 25, #337). */
   trail: TrailSuggestions
@@ -147,8 +149,6 @@ export interface StallState {
   boughtToday: DailyCount
   /** The same per stall, by its farm's name, which is how the trail names a stall. */
   boughtFrom: Record<string, DailyCount>
-  /** Sales while the owner was away, for the note on their return; emptied once read. */
-  unreadSales: StallSale[]
 }
 
 /** One stack for sale; what sold of it waits here as réis until the owner collects them. */
@@ -161,14 +161,6 @@ export interface StallSlot {
   price: number
   /** Units sold and not collected yet: `sold * price` réis wait. */
   sold: number
-}
-
-/** What one buyer took of one item, in the owner's note. */
-export interface StallSale {
-  name: string
-  itemId: string
-  qty: number
-  reis: number
 }
 
 /** Orders at the forge: night tool orders (#171) and smelting (#173), what waits and what came unread. */

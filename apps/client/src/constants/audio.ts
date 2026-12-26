@@ -22,6 +22,7 @@ export const JINGLE_DUCK = { share: 0.5, downMs: 60, upMs: 500 } as const
 
 /** Sound ids the farm plays (a variant family names all its `_n` sounds). */
 export const SOUND = {
+  monjolo: 'monjolo',
   bica: 'bica_agua',
   repairSeal: 'selo',
   greenhouse: 'estufa',
@@ -257,3 +258,9 @@ export const SOUND_GROUP_OF_BUS: Readonly<Record<string, SoundGroup>> = {
 export const SOUND_LEVELS = 5
 /** Where this browser keeps the player's sound settings (Lucas 2026-12-11: on the device, not on the server). */
 export const SOUND_SETTINGS_STORAGE_KEY = 'ff2.sound'
+
+/**
+ * What another player does near (a blow, a cast; Lucas 2026-12-25): heard whole this near (tiles), fainter from there
+ * on, not at all from `silentFromTiles`.
+ */
+export const OTHERS_EARSHOT = { wholeWithinTiles: 4, silentFromTiles: 12 } as const

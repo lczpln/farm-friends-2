@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { OTHERS_FISHING } from '../constants/fishing'
 import { NAME_TIMES } from '../constants/nameTags'
-import { touches, type NameBody } from './nameBox'
+import { touches, type Box, type NameBody } from './nameBox'
 import { NameMotion, type NamePerson, type ShownName } from './NameMotion'
 
 const FRAME_MS = 16
@@ -27,6 +28,7 @@ class Stage {
   /** Where the local player is, and how far they walk in a frame. */
   player = { x: 0, y: 0 }
   stride = 0
+  obstacles: Box[] = []
 
   run(ms: number, people: readonly NamePerson[], bystanders: readonly NameBody[] = []): Map<string, ShownName> {
     let shown: ShownName[] = []
@@ -37,7 +39,7 @@ class Stage {
         scale: 1,
         people,
         bystanders,
-        obstacles: [],
+        obstacles: this.obstacles,
         from: this.player,
         still: false,
       })
@@ -49,6 +51,16 @@ class Stage {
 const isSeen = (name: ShownName | undefined) => (name?.alpha ?? 0) > 0.95
 
 describe('NameMotion', () => {
+  it('is gone from under a rod by the time it is raised', () => {
+    const stage = new Stage()
+    const ana = person('ana', 0, 40)
+    const beto = person('beto', 4, 84)
+    expect(isSeen(stage.run(450, [ana, beto]).get('ana'))).toBe(true)
+    stage.obstacles = [{ left: -28, right: 28, top: -36, bottom: 0 }]
+    const chip = stage.run(OTHERS_FISHING.castLeadMs, [ana, beto]).get('ana')
+    expect(chip === undefined || chip.alpha === 0 || !touches(chip.chip, stage.obstacles[0]!)).toBe(true)
+  })
+
   it('fades a name out while somebody walks behind it, and back once they are gone', () => {
     const stage = new Stage()
     const ana = person('ana', 0, 40)

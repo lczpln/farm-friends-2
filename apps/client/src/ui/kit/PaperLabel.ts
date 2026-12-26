@@ -39,6 +39,12 @@ export class PaperLabel {
     return this.paper.visible ? this.text.text : null
   }
 
+  /** What the paper covers (screen px); undefined while it is hidden. */
+  get box(): { left: number; right: number; top: number; bottom: number } | undefined {
+    const { visible, x, y, width, height } = this.paper
+    return visible ? { left: x, right: x + width, top: y, bottom: y + height } : undefined
+  }
+
   /** Shows `text` (and `iconId` after it) centred on `centreX` with its top at `top` (screen px), nudged back inside the screen. */
   showAt(text: string, centreX: number, top: number, iconId?: string): void {
     this.shrink?.stop()
@@ -71,6 +77,11 @@ export class PaperLabel {
     this.shrink?.stop()
     this.shrink = undefined
     this.setVisible(false)
+  }
+
+  destroy(): void {
+    this.shrink?.stop()
+    for (const part of this.parts) part.destroy()
   }
 
   /** Shrinks the paper about its middle to `toScale` over `ms`, then hides it (an action bubble's way out). */

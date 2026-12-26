@@ -153,17 +153,6 @@ describe('player commands from the network', () => {
     expect(parsePlayerCommand({ type: 'guardarIguais', index: 2 })).toEqual({ type: 'guardarIguais' })
   })
 
-  it('forgets the sales told in the note, and never the réis that wait at the stall (#765)', () => {
-    const { server } = serverAndClient()
-    const { stall } = server.doc
-    stall.slots[0] = { itemId: 'tomate', quality: 0, qty: 0, price: 50, sold: 2 }
-    stall.unreadSales = [{ name: 'Bia', itemId: 'tomate', qty: 2, reis: 100 }]
-    const read = parsePlayerCommand({ type: 'readStallSales' })!
-    expect(executeFarmCommand(server, read, T0).outcome.refusal).toBeNull()
-    expect(stall.unreadSales).toEqual([])
-    expect(stall.slots[0]).toMatchObject({ sold: 2 })
-  })
-
   it('keeps Cida’s delivery independent of Ana’s paid envelopes, each redeemable once', () => {
     const { server } = serverAndClient()
     const doc = server.doc
@@ -211,6 +200,7 @@ describe('player commands from the network', () => {
 
   it('reads casts and reels; taps must be whole ms going forward within the longest fight', () => {
     expect(parsePlayerCommand({ type: 'cast', u: 1 })).toEqual({ type: 'cast' })
+    expect(parsePlayerCommand({ type: 'cast', float: { x: 'a', y: 1 } })).toEqual({ type: 'cast' })
     expect(parsePlayerCommand({ type: 'reel', hookMs: -40, taps: [0, 700, 700, 1500] })).toEqual({
       type: 'reel',
       hookMs: -40,

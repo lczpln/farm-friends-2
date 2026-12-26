@@ -227,8 +227,8 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
     const farmer = this.state.farmers.get(client.sessionId)
     const session = client.userData
     if (!farmer || !session || session.traveled) return
-    const { playerId, name } = session.auth
-    const outcome = this.stalls.run(action, { playerId, name, at: { x: farmer.x, y: farmer.y } }, message)
+    const { playerId } = session.auth
+    const outcome = this.stalls.run(action, { playerId, at: { x: farmer.x, y: farmer.y } }, message)
     if (!outcome) return
     client.send(STALL_MSG.result, { ...outcome, serverTime: this.deps.now() } satisfies GateStallReply)
   }

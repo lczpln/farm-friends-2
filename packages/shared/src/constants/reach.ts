@@ -14,6 +14,8 @@ export const POSITION_SLACK_TILES = 0.5
 
 /** The farmer casts into the water from within this distance of the water's edge (a water zone), in tiles. */
 export const FISHING_REACH_TILES = 1.5
+/** The float lands at most this far from the farmer, in tiles. */
+export const FLOAT_REACH_TILES = 2.5
 /** The farmer strikes a wild piece (weeds, a tree, a stump) from within this distance of its foot, in tiles. */
 export const WILD_REACH_TILES = 1.6
 
@@ -22,6 +24,7 @@ export const WILD_REACH_TILES = 1.6
  * mailbox (#289).
  */
 export const FARM_PIECE = {
+  monjolo: 'monjolo_quebrada',
   well: 'poco',
   shippingBox: 'caixote',
   seedCrate: 'caixote_sementes',

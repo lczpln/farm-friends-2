@@ -126,12 +126,6 @@ export const AXE_CHIPS = {
 } as const
 
 /**
- * Another player's blow (Lucas 2026-12-25): seen and heard whole this near (tiles), fainter from there on, not heard
- * from `silentFromTiles`. It never moves this player's camera (critic 2026-12-26).
- */
-export const OTHERS_CHOP = { wholeWithinTiles: 4, silentFromTiles: 12 } as const
-
-/**
  * An axe too weak for the trunk (Lucas 2026-12-25: it looked like a good blow): the swing steps back off it (the
  * cycle's frames) with a dull knock, rattles in his hands and is over `overMs` after the knock (critic: longer read as
  * stuck); the trunk gives a hair, and no chip or leaf flies.

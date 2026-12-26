@@ -69,6 +69,8 @@ export const FARM_COMMAND = {
   /** Moves a piece of the owner's farm to another spot (#257, edit mode). */
   mover: 'mover',
   bica: 'bica',
+  moerMilho: 'moerMilho',
+  pegarFuba: 'pegarFuba',
   construirMaquina: 'construirMaquina',
   pegarMaquina: 'pegarMaquina',
   construir: 'construir',
@@ -78,8 +80,6 @@ export const FARM_COMMAND = {
   readThefts: 'readThefts',
   /** Danilo's note about tools he brought from the forge was read (#171). */
   readForge: 'readForge',
-  /** The note of what sold at the stall while the owner was away was read (#765). */
-  readStallSales: 'readStallSales',
   readBuild: 'readBuild',
   /** The owner was told of the bars Dona Cida left at 05:00 (#173). */
   readSmelt: 'readSmelt',
@@ -132,6 +132,8 @@ export interface BuySeedCommand {
 /** Casts the line into the farm's water (the server rolls the bite). */
 export interface CastCommand {
   type: typeof FARM_COMMAND.cast
+  /** Where the float was thrown (tiles). Only the others' picture of the line reads it, no rule does. */
+  float?: { x: number; y: number }
   /**
    * It rains over the water (#305): the fish bite sooner. Set by the server from its sky as it runs the cast; never
    * taken from a player's message (parsing drops it).
@@ -175,7 +177,6 @@ export interface ReadNoteCommand {
     | typeof FARM_COMMAND.readNote
     | typeof FARM_COMMAND.readThefts
     | typeof FARM_COMMAND.readForge
-    | typeof FARM_COMMAND.readStallSales
     | typeof FARM_COMMAND.readSmelt
 }
 
@@ -294,6 +295,8 @@ export type PlayerCommand =
   | MilkCommand
   | MoveCommand
   | { type: typeof FARM_COMMAND.readBuild; startedAt: number }
+  | { type: typeof FARM_COMMAND.moerMilho; quality: number }
+  | { type: typeof FARM_COMMAND.pegarFuba }
   | { type: typeof FARM_COMMAND.construirMaquina; machine: MachineId }
   | { type: typeof FARM_COMMAND.pegarMaquina }
   | { type: typeof FARM_COMMAND.bica; garden: GardenId; level: number }
@@ -371,8 +374,10 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
       return isId(raw.seedId) && isQty(raw.qty) ? { type: raw.type, seedId: raw.seedId, qty: raw.qty } : null
     case FARM_COMMAND.equipFishingGear:
       return isId(raw.itemId) ? { type: raw.type, itemId: raw.itemId } : null
-    case FARM_COMMAND.cast:
-      return { type: raw.type }
+    case FARM_COMMAND.cast: {
+      const float = parsePosition(raw.float)
+      return float ? { type: raw.type, float } : { type: raw.type }
+    }
     case FARM_COMMAND.reel:
       return isHookMs(raw.hookMs) && isTaps(raw.taps)
         ? { type: raw.type, hookMs: raw.hookMs, taps: [...raw.taps] }
@@ -383,13 +388,15 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
       return isCell(raw.u) && isCell(raw.v) ? { type: raw.type, u: raw.u, v: raw.v } : null
     case FARM_COMMAND.construirMaquina:
       return isMachineId(raw.machine) ? { type: raw.type, machine: raw.machine } : null
+    case FARM_COMMAND.moerMilho:
+      return isQuality(raw.quality) ? { type: raw.type, quality: raw.quality } : null
+    case FARM_COMMAND.pegarFuba:
     case FARM_COMMAND.pegarMaquina:
     case FARM_COMMAND.deitar:
     case FARM_COMMAND.acordar:
     case FARM_COMMAND.readNote:
     case FARM_COMMAND.readThefts:
     case FARM_COMMAND.readForge:
-    case FARM_COMMAND.readStallSales:
     case FARM_COMMAND.readSmelt:
     case FARM_COMMAND.openJar:
     case FARM_COMMAND.skipTour:

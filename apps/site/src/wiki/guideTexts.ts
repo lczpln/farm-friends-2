@@ -2,7 +2,7 @@
  * The guide's own subjects in pt-BR: the first day, the kinds of farm, the weather, buildings and machines, friends and
  * the places of the world. Like texts.ts, no game number is ever typed here: a sentence that needs one takes the value.
  */
-import { BUILD_ID } from '@ff2/shared'
+import { BUILD_ID, MONJOLO } from '@ff2/shared'
 import type { Biome, BuildId, MachineId, RepairId, WeatherInstrument } from '@ff2/shared'
 import type { RoutineTime } from './model/routine'
 
@@ -194,6 +194,7 @@ export const BUILDINGS = {
 
 /** What each finished repair does for the player; the ones the game does not take orders for have no line. */
 export const REPAIR_USE: Partial<Record<RepairId, string>> = {
+  monjolo: `Ponha ${MONJOLO.units} milhos da mesma qualidade e volte em ${MONJOLO.hours} horas para pegar o fubá. Ele conserva as estrelas do milho e vale ${MONJOLO.price} réis sem estrelas no caixote.`,
   casinha: 'Traz o cachorro de guarda, que late quando alguém tenta roubar.',
   estacao: 'Mede a chance de chuva. Com as melhorias, mostra também quanto choveu e quanto a rega dura.',
   ponte: 'Abre o caminho para o Rio da estrada, onde todos pescam juntos.',
@@ -280,6 +281,20 @@ export const PLACES = {
       'Todas as fazendas do jogo têm porteira ali, e você encontra quem estiver passando. Para fazer amizade com um vizinho, toque na porteira dele ou na placa com o nome e escolha Adicionar. A placa mostra uma cartinha enquanto ele não responde.',
     biomes: 'O caminho passa por regiões diferentes. Uma placa mostra o nome de cada uma e o tempo que faz ali.',
     home: 'Perdeu a sua porteira? Toque na casinha na beirada da tela e a câmera mostra onde ela está.',
+  },
+  stallTitle: 'Banca na porteira',
+  stall: {
+    where:
+      'Toda fazenda tem uma banca na Trilha, do lado da porteira. A placa mostra ABERTO enquanto tiver alguma coisa à venda.',
+    sell: (slots: number): string =>
+      `Para vender, vá até a sua banca, toque nela e escolha o que sai da Bolsa. Cabem ${slots} tipos de item de uma vez.`,
+    price: (min: number, max: number): string =>
+      `Você escolhe o preço, de ${min} a ${max} vezes o que o Danilo paga. A estrela do item conta.`,
+    away: 'A banca vende mesmo com você fora do jogo. De noite, um lampião aceso mostra que tem coisa à venda.',
+    collect: 'Uma moeda em cima da banca avisa que tem dinheiro esperando. Toque nela para receber.',
+    back: 'Mudou de ideia? Toque na banca, escolha o item e use Retirar. Ele volta para a Bolsa.',
+    buy: (day: number, stall: number): string =>
+      `Para comprar, toque na banca de qualquer vizinho. Não precisa ser amigo. São até ${day} itens por dia, e no máximo ${stall} da mesma banca.`,
   },
   hillTitle: 'Morro de todos',
   hill: {

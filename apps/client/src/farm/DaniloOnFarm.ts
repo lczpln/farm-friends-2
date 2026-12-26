@@ -28,8 +28,9 @@ import { PaperTag } from '../ui/PaperTag'
 import { openSpeechBox } from '../ui/speechBox'
 import { emptyBoxIntoSack } from './BoxToSack'
 import { DaniloLantern, type CarryLights } from './DaniloLantern'
+import { payoutNote } from './slips'
 import { theftLosses } from './theftRules'
-import { DaniloNote } from './DaniloNote'
+import { PinnedNote } from './PinnedNote'
 
 /** Where coins fly from on the screen. */
 type ScreenPoint = { x: number; y: number }
@@ -85,7 +86,7 @@ export class DaniloOnFarm implements NameNeighbour {
   private lastBox: DialogBox | undefined
   /** What he said while an earlier line was still open, oldest first. */
   private readonly unsaidLines: string[] = []
-  private readonly note: DaniloNote
+  private readonly note: PinnedNote
   /** The coins of a payment whose line has not come yet. */
   private unsaidPay: Phaser.Time.TimerEvent | undefined
   /** Notes wait for the farm to be on screen (the loading is over). */
@@ -96,7 +97,7 @@ export class DaniloOnFarm implements NameNeighbour {
     private readonly room: Room,
     private readonly parts: DaniloParts,
   ) {
-    this.note = new DaniloNote(scene)
+    this.note = new PinnedNote(scene)
     onRoomMessage<DaniloSaidMessage>(room, FARM_MSG.danilo, (said) => this.onSaid(said))
   }
 
@@ -202,7 +203,7 @@ export class DaniloOnFarm implements NameNeighbour {
 
   private showPayout(payout: Payout, read: () => void): void {
     this.parts.play(SOUND.letter, 0)
-    this.note.show(payout, (coinAt) => {
+    this.note.show(payoutNote(payout), (coinAt) => {
       // Pay first: the coins set how the réis roll, then the read note lets the HUD count them in.
       if (!payout.paidInPerson) this.parts.pay(payout.reis, coinAt)
       read()

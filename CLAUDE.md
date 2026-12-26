@@ -161,7 +161,7 @@ it was drawn by the same artist as that house.
   (`CHOP_FACINGS`); with no such place free, from the ring round it. Between blows the axe stays in the cut
   (`CYCLE_DRAWING_ORDER`).
   Everyone near sees who chops swing (`farm/OthersChops`, `RemoteFigure.swing`, the axe of `FarmerState.axe`; on a farm the room tells
-  its visitors each blow, `FARM_MSG.cut`), softer the further away (`farm/chopEarshot`); only one's own blow shakes the camera.
+  its visitors each blow, `FARM_MSG.cut`), softer the further away (`audio/earshot`); only one's own blow shakes the camera.
   The falling copy keeps the window over the farmer (`OcclusionFade.falling`).
 - Seed crate (#135, Lucas 2026-12-12): Tia Lurdinha's `caixote_sementes` by the farm gate is the farm's only seed shop, any
   hour (`FARM_COMMAND.buySeed`, only standing by it). Basic seeds (unlock <= Nível 5) unlimited; seeds of the day
@@ -272,10 +272,14 @@ it was drawn by the same artist as that house.
   copy (up to `PLAYER_GROUP_MAX`, seat `RIVER_ROOM_JOIN_PATH`, open all hours, no NPCs): only visitor commands
   (`cast`/`reel`) on the player's own doc at spot `estrada` (`FarmContext.spot`, read first by `fishingSpotOf`),
   under one sky for everyone, the world's at `RIVER_POINT` (a stream cell level with the village, Lucas 2026-12-24): its
-  rain brings the bite sooner and is drawn and heard there as in the village; a landed fish broadcast as `RIVER_MSG.caught` and shown over the catcher's head for others
-  (`fishing/OthersCatches`, `OTHERS_CATCH`). Client `scenes/RiverScene` + `net/RiverSession`. Dev:
+  rain brings the bite sooner and is drawn and heard there as in the village. Client `scenes/RiverScene` + `net/RiverSession`. Dev:
   `?consertos=ponte:1` (`startAs.repairs`). The Morro crosses its stream on another, whole bridge: `ponte_inteira`
   (art/models/ponte-inteira.py, in `FLAT_PIECES`), never the farm's `ponte_restaurada`.
+- Others fishing (Lucas 2026-12-26), on every map with fishing water: a line out lies in `FarmerState.cast` (shared `CastView`: float, cast and
+  bite times, hooked), so whoever arrives sees it too; the server's `CastLines` writes it, a step clears it, and `FARM_MSG.lineEnd` tells
+  the fish and its size (none = got away). `FARM_MSG.hooked` is looks only, believed around the bite; the `reel` still decides. Client
+  `fishing/OthersFishing` (cast, hold and haul with their own rod, `OthersCatch` for the fish); the ring and bar are only for who plays.
+  A line's drawing is `fishing/FishingLine`, one's own and others'. A new map with fishing needs both, and its figures the fishing cycles.
 - Visiting a friend's farm (#405): a visitor only fishes (and steals, #191). `FarmRoom` runs a visitor's `cast`/`reel`
   (shared `isVisitorCommand`) on their own doc with the farm's water (`FarmState.waterBiome` -> `fishingSpotOf`; spots
   open by the visitor's Nível); every other command from a visitor is refused. Client: `VisitorFarmSession` plays its
@@ -285,7 +289,7 @@ it was drawn by the same artist as that house.
 - Proximity voice (#647, browser to browser WebRTC; server part #660): `apps/server/src/voice/VoicePairs` introduces two seats of one room that sent `VOICE_MSG.set {on: true}` and stand in the same area within `VOICE_PAIRING.joinTiles` (parted past `leaveTiles`, checked every `checkMs`), by the room's own positions, and passes `voice-signal` (SDP, ICE) only inside a pair. `openRoomVoice` wires it into the farm, village, mine, Morro, river and trail rooms; a new room where players meet sets `voice` to it too, and `MapRoom` ends a seat's voice as it drops or leaves. Setup data shows IP addresses: memory only, never logged or stored. Limits in shared `constants/voice.ts`; a client past the room's `MAX_MESSAGES_PER_SECOND` or `MAX_MESSAGE_BYTES` is disconnected by Colyseus, so the client paces its signals under `VOICE_SIGNAL_LIMITS.perSecond`. No limit on pairs until tests ask for one (Lucas 2026-12-23).
   Client `voice/`: one `VoiceChat` for the whole game (on by default so everyone hears who is near without a microphone, #696, Lucas 2026-12-24; turning it off in Configurações is kept on the device, `SoundSettings.voiceOn`; the microphone always starts closed, is never saved, closes on a map change, a drop or in the background and only a tap opens it; a failed connection is told only to who has it open), `VoicePeer` (one audio line both ways, muting swaps the track for null and really stops the capture: an iPhone lowers the game's sound while it records), STUN only (`VOICE_ICE_SERVERS`, no TURN). Every scene where players meet makes a `SceneVoice` after its HUD (button over the Bolsa, the marks on the names, music dip); what sits over the bottom right corner stays above `SceneVoice.top`. A tap on the name chip of who has spoken here (a silent chip takes no taps, so it never hides what is behind it) mutes that player for this one alone: `PlayerDoc.voiceMutes` (v34, `voice-mute`), silenced on the listener's device. Volume, muffling and side by distance: `voice/voiceDistance.ts` with `VOICE_DISTANCE` (shared) and `VOICE_SOUND`.
 - Farm animals (#228 coop, #241 barn, #204, PlayerDoc v11): `PlayerDoc.coop` (`size` 0 = not built, `hens` each with one feeder `slot`, a `streak` and a `nest` egg tier, `silo`) and `PlayerDoc.barn` (`size` 0 = not built, `animals`: `vaca`/`cabra`, each with a `stall`, a trough `slot`, a `streak` and waiting `milk` tier). One night meal for every animal (`packages/shared/src/animals/`, `settleAnimals` in the farm `tick`, once per Brasília midnight passed, `PlayerDoc.mealDay`): fed = streak +1 and a product of the streak's tier (`PRODUCT_STREAK_STEPS`) unless the last one still waits; unfed = streak 0; then the silo fills empty slots, coop first, barn by stall. Commands `alimentar {target: {coop}|{barn}}`, `pegarOvo`, `ordenhar`, `guardarNoSilo`. Numbers in `constants/animals.ts`, `coop.ts`, `barn.ts`. Items `racao` (not sold), `ovo`, `leite-vaca`/`leite-cabra`, `queijo`/`queijo-cabra` (cheese = 1.6x its milk; quality tiers, shipped like crops). `grindFeed` is the grinder rule, not a command until the grinder exists (#244). The room state's `hens` and `barnAnimals` show feeders, eggs and milk to visitors.
-- Stall at the gate (#756, Lucas 2026-12-25; rules and server so far, no art or screen, PlayerDoc v39 `stall`): shared `stall/stall.ts`, numbers in `constants/stall.ts`.
+- Stall at the gate (#756, Lucas 2026-12-25, PlayerDoc v39 `stall`): shared `stall/stall.ts`, numbers in `constants/stall.ts`.
   Four slots, one stack each, the price from 1x to 2x of Danilo's with the stars (`stallPriceBand`). `buyFromStall` changes both docs in one
   step, also while the owner is away, for anyone on the trail; the buyer sends the item, stars and price they saw, and a slot that changed
   refuses (`gone`). The réis wait on the slot (`sold * price`) until `collectSlot`/`collectStall`; taking the last unsold units collects too.
@@ -293,8 +297,16 @@ it was drawn by the same artist as that house.
   On the trail (#763, server `rooms/TrailStalls`): `STALL_MSG` put, withdraw, collect, buy, each answered by one `result`, only beside that stall
   (`stallSpotOf`, the map point `banca:<farm>`). The room state's `stalls` lists what is for sale by farm (a farm not listed = FECHADO), never the
   réis that wait; `StallNews` keeps every open trail in step. A buy resends the owner's doc wherever they play.
-  Ready for its screens (#765, #766): the shop sheet's `BagView.whole` (the receipt while no cell is picked), `BagAction.price` (a second stepper
-  for the price of one), `BagEntry.slot`, `cellIcon` and `badge`; the farm command `readStallSales` marks the note of sales read.
+  On screen (#764-#766, client `trail/`): `GateStalls` keeps every stall in step with the room's `stalls`; `StallFigure` hangs the
+  sign (ABERTO while something is for sale, FECHADO at once after the last item, even with réis waiting: Lucas) and each slot's item in
+  its crate; `StallDesk` asks, waits for the answer and plays its show. One bubble with a little stall: the owner's sheet on one's own
+  (`ownStallViews`), a buyer's elsewhere (`buyerStallView`: the price only in the receipt); a stall with nothing for sale offers only
+  "walk". The coin balloon over one's own stall opens the sales slip and pays as Danilo's note does, when it closes. The
+  balloon is the only news of a sale: no toast while playing, no paper on coming back (Lucas 2026-12-25). By night a lamp hangs lit on a
+  stall with something for sale, and only there (`lampiao-banca`, light pools only).
+  Papers share `farm/PinnedNote` + `farm/SaleSlip`, their words in `farm/slips.ts`. The gates' plaques keep off the stalls (`GateTags`).
+  The shop sheet's parts made for it: `BagView.whole` (the receipt while no cell is picked), `BagAction.price` (a second stepper for the
+  price of one), `BagEntry.slot`, `opensTab`, `cellIcon` and `badge`.
 - Farm layout (#257, edit mode #209, PlayerDoc v12): `PlayerDoc.layout` (`moved`: foot of each map piece the owner moved, by Tiled id; `placed`: pieces the map lacks, ids from `PLACED_PIECE_FIRST_ID`, footprint from `GameMap.footprints`). Read where a piece stands only through `packages/shared/src/layout/` (`withLayout`, `piecePosition`): the room keeps a laid-out map with its own collision (`blockLaidOutGround`), the client lays the farm out at load (a visitor from the room's `layout` JSON), wild growth takes moved cells (`growthGroundFor`). Movable: `MOVABLE_FRAMES` and every placed piece; the doghouse only once mended (`canMovePiece`), with its dog, whose cell (`guardDogBy`) must be free and stays reserved. `mover {piece: {map}|{placed}, position}` snaps to whole tiles and runs `checkPlacement` (also for the client while dragging, #258): `ocupado` (pieces, standing wild things, blockers, water, tilled soil, the garden and its fence, off the map), `portao` (2 tiles Chebyshev of the village gate), `caminho` (from the `da-vila` spawn every `usePoints` spot, `PATH_TARGETS` pieces, the house door step `USE_POINT_OFFSET` and the garden gate and sign, must stay within `PIECE_REACH_TILES` of a reachable cell), `frente` (a `USE_SIDES` piece, the mailbox, would lose its last free place in front, its own move or another's; one shut in before never holds other moves back). A farmer on the new footprint steps off.
 - Mailbox letters (#289, PlayerDoc v13): an NPC's news waits in `pendingLetters` (`queueLetter`, shared `mail/letters.ts`; which
   unlocks write is #290) until Danilo's next midnight round, which puts one letter per NPC in `mailbox` (the last 20) in the
@@ -364,7 +376,9 @@ it was drawn by the same artist as that house.
 - Interaction (Lucas, 2026-12-05): a tap never walks by itself; it opens paper bubbles where it landed (while he works
   it may speak to his queue instead: Chores below), "walk"
   first (empty ground: "walk" only; a thing with actions: walk + its actions, as an arc). Dragging pans the camera:
-  two fingers always, one finger unless the drag starts on a bubble or a tool is in hand (then it paints). The camera
+  two fingers always, one finger unless the drag starts on a bubble or a tool is in hand (then it paints). On a map an
+  object hears `pointerup` only for a tap that began on it, never for a drag let go over it (`input/tapsOnly`, Lucas
+  2026-12-25); one that reads its own drags calls `hearDrags`. The camera
   follows the player again on a walk order. While a pan leaves the farmer off the screen, a paper pin with their head
   rides the edge pointing at them (`ui/FarmerPin`, farm and village, clear of the HUD and the Bolsa); a tap on it glides
   the view back (Lucas, 2026-12-10). Pins never cover each other (Lucas 2026-12-25, `ui/pinBeside`, `PINS_BESIDE`): the
