@@ -594,7 +594,8 @@ export class ForestScene extends Phaser.Scene {
   }
 
   private showBubbles(target: Interactable): void {
-    this.bubbles.show(this.queue?.taps.offered(target) ?? this.work.actions(target))
+    const offered = this.queue?.taps.offered(target) ?? this.work.actions(target)
+    this.bubbles.show(offered, {}, this.mineMouth.bubbleLook(offered.target))
     this.audio.play(SOUND.bubbles)
   }
 
