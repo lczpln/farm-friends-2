@@ -356,6 +356,13 @@ describe('upgradePlayerDoc', () => {
     expect(upgradePlayerDoc(v37).rockMarks).toEqual([])
   })
 
+  it('starts v40 farms with no werewolf encounter', () => {
+    const doc = playedDoc()
+    const v40: Record<string, unknown> = { ...doc, v: 40 }
+    delete v40.werewolfSeen
+    expect(upgradePlayerDoc(v40)).toEqual({ ...doc, werewolfSeen: null })
+  })
+
   it('keeps the existing deadline without inventing a dish on v39 saves', () => {
     const doc = playedDoc()
     const v39: Record<string, unknown> = { ...doc, v: 39, satisfiedUntil: NOW }

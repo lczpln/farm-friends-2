@@ -43,6 +43,8 @@ import {
   MINE_CART_DOOR,
   MINE_CART_PIECE,
   FARM_MSG,
+  werewolfDraw,
+  werewolfNight,
   FARM_ROOM_JOIN_PATH,
   VOICE_MSG,
   type VoicePairedMessage,
@@ -444,6 +446,59 @@ function fieldCell(): { u: number; v: number; stand: { x: number; y: number } } 
 }
 
 describe('farm room', () => {
+  it('grants one full-moon crossing to the outdoor owner only, even past midnight', async () => {
+    const owner = await newFarmer('AnaLua', 'Sitio da Lua')
+    const guest = await newFarmer('IvoLua', 'Sitio do IvoLua')
+    const room = await joinRoom(owner.cookie)
+    const visit = await joinRoom(guest.cookie, 'Sitio da Lua')
+    const state = matchMaker.getLocalRoomById(room.roomId).state as unknown as RoomState
+    const host = state.farmers.get(room.sessionId)!
+    const doc = store.getPlayer(owner.id)!
+    const before = clockShiftMs
+    const inboxOwner = inbox<number>(room, FARM_MSG.werewolf)
+    const barrier = async (peer: Room) => {
+      const tick = inbox<TimeReply>(peer, FARM_MSG.time)
+      peer.send(FARM_MSG.time, { clientTime: 1 })
+      await tick.next()
+    }
+    try {
+      // Auth ids vary. Find an actual winning night, with the moon still full after midnight.
+      const start = Date.parse('2026-12-23T22:00:00-03:00')
+      let at = start
+      let night = werewolfNight(at)
+      while (
+        night === undefined ||
+        werewolfNight(at + 3 * HOUR_MS) !== night ||
+        !werewolfDraw(owner.id, night).appears
+      ) {
+        at += DAY_MS
+        if (at > start + 10_000 * DAY_MS) throw new Error('no winning full moon')
+        night = werewolfNight(at)
+      }
+      clockShiftMs = at - Date.now()
+      visit.send(FARM_MSG.werewolf, night)
+      await barrier(visit)
+      host.area = INTERIOR_MAP.house
+      room.send(FARM_MSG.werewolf, night)
+      await barrier(room)
+      host.area = MAP_ID.farm
+      room.send(FARM_MSG.werewolf, night + 1)
+      await barrier(room)
+      expect(doc.werewolfSeen).toBeNull()
+      room.send(FARM_MSG.werewolf, night)
+      expect(await inboxOwner.next()).toBe(night)
+      expect(doc.werewolfSeen).toBe(night)
+      clockShiftMs += 3 * HOUR_MS
+      room.send(FARM_MSG.werewolf, night)
+      await barrier(room)
+      expect(inboxOwner.count).toBe(0)
+    } finally {
+      clockShiftMs = before
+      await visit.leave()
+      await room.leave()
+    }
+  })
+
   it('carries the front door and return spawn with a moved house in both biomes', () => {
     for (const { map } of [worlds.plain, worlds.of('rio')]) {
       const house = map.pieces.find((p) => p.piece === FARM_PIECE.house)!

@@ -60,6 +60,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     shipping: { items: [], day: 0, lastPayout: null },
     tiles: {},
     wilds: {},
+    werewolfSeen: null,
     wildGrowth: { drawnHour: null, nextId: GROWN_WILD_FIRST_ID },
     rockMarks: [],
     repairs: {},

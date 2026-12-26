@@ -24,7 +24,7 @@ import type { LetterKind, UnlockId } from '../mail/letters'
 import type { TheftScene } from '../village/theftLetters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 40
+export const PLAYER_DOC_VERSION = 41
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -74,6 +74,8 @@ export interface PlayerDoc {
    * stands as the map has it (version 3, wilds/wilds.ts).
    */
   wilds: Record<string, WildState>
+  /** Brasília evening of the last werewolf crossing granted by the server, or null before the first. */
+  werewolfSeen: number | null
   /** Rocks and weeds that grow by themselves on free grass (version 6, #147): the hours drawn so far. */
   wildGrowth: WildGrowth
   /** Where rocks broke in the last day (version 38): the ground still shows it, wilds/rockMarks.ts. */

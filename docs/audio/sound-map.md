@@ -253,6 +253,7 @@ played one at a time at a random wait from the place's call set.
 |---|---|
 | `canto_passaro_1..6` | Farm by day, one every 15-45 s; village by day with hens, one every 18-50 s |
 | `canto_sapo_1..2`, `canto_coruja_1..2` | Farm by night, one every 12-35 s |
+| `canto_uivo_1..2` | Owner outside on their farm, full moon, 19:00–05:00 Brasília. A distant howl (-20 dBFS) precedes a crossing. On 35% of other eligible nights, howls alone. Repeats 3–8 min apart. |
 | `canto_galinha_1..2` | Village by day |
 | `canto_cao_1..2` | Village by night, a far dog every 30-80 s |
 
