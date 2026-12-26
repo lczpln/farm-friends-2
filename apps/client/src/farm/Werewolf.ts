@@ -1,9 +1,16 @@
 import type { Room } from '@colyseus/sdk'
-import { atDensity, FARM_MSG, werewolfNight, type GameMap, type PlayerDoc, type Vec2 } from '@ff2/shared'
+import {
+  atDensity,
+  FARM_MSG,
+  PLACED_PIECE_FIRST_ID,
+  werewolfNight,
+  type GameMap,
+  type PlayerDoc,
+  type Vec2,
+} from '@ff2/shared'
 import Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import type { FarmWilds } from './FarmWilds'
-import { MoonlitBushes } from './MoonlitBushes'
 import { SOUND } from '../constants/audio'
 import { reportClientError } from '../debug/errorReporter'
 import { CharacterSheets } from '../entities/characterSheets'
@@ -22,7 +29,6 @@ const RETRY_MS = 5_000
 /** An owner-only visitor. Nothing here is added to the farm's pieces or the input layer. */
 export class Werewolf {
   private timing?: WerewolfTiming
-  private readonly scenery: MoonlitBushes
   private readonly reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
   private run?: ReturnType<typeof startRun>
   private nextCheck = 0
@@ -41,10 +47,7 @@ export class Werewolf {
     private readonly pieces: readonly Phaser.GameObjects.Image[],
     private readonly wilds: FarmWilds,
     private readonly audio: GameAudio,
-    now: number,
   ) {
-    this.scenery = new MoonlitBushes(scene, map, pieces, wilds)
-    this.scenery.refresh(werewolfNight(now) !== undefined, true)
     const stop = onRoomMessage<number>(room, FARM_MSG.werewolf, (night) => {
       if (this.timing?.night === night) this.granted = true
     })
@@ -68,17 +71,27 @@ export class Werewolf {
     }
   }
 
-  private findLane(feet: readonly Vec2[]) {
+  private findLane(feet: readonly Vec2[], preferEast: boolean) {
     const standing = [...this.pieces, ...this.wilds.grownImages()]
     const plants = this.pieces
-      .filter((image) => image.name === BUSH && image.visible)
+      .filter((image, index) => {
+        const piece = this.map.pieces[index]
+        return (
+          piece &&
+          piece.id < PLACED_PIECE_FIRST_ID &&
+          piece.piece === BUSH &&
+          image.name === BUSH &&
+          image.visible &&
+          image.alpha > 0.95
+        )
+      })
       .map<Plant>((image) => ({ x: image.x, y: image.y, image }))
-    plants.push(...this.scenery.plants.filter((p) => !p.occupied))
     return chooseLane(
-      plants.filter((p) => p.image.alpha > 0.95),
+      plants,
       this.map.collision,
       this.scene.cameras.main.worldView,
       feet,
+      preferEast,
       (left, right) => {
         // A canopy can hide a walkable lane. Probe only after all cheaper geometry checks pass.
         for (const image of standing) {
@@ -102,8 +115,7 @@ export class Werewolf {
     )
   }
 
-  update(now: number, doc: PlayerDoc, feet: readonly Vec2[], deltaMs: number, watching: boolean, editing: boolean) {
-    this.scenery.update(feet, deltaMs, editing)
+  update(now: number, doc: PlayerDoc, feet: readonly Vec2[], deltaMs: number, watching: boolean) {
     if (this.run) {
       if (this.reduced.matches || werewolfNight(now) !== this.timing?.night || (watching && this.run.update(deltaMs))) {
         this.run.destroy()
@@ -116,7 +128,6 @@ export class Werewolf {
     if (now >= this.nextCheck || now < this.nextCheck - CHECK_MS) {
       this.nextCheck = now + CHECK_MS
       const night = werewolfNight(now)
-      this.scenery.refresh(night !== undefined)
       if (night !== this.timing?.night) {
         this.release?.()
         this.release = undefined
@@ -139,7 +150,7 @@ export class Werewolf {
     }
     if (!timing.ready || now < this.nextLane || (!this.granted && now < this.retry)) return
     if (werewolfNight(now) !== timing.night) return
-    const lane = this.findLane(feet)
+    const lane = this.findLane(feet, timing.right)
     if (!lane) {
       this.nextLane = now + CHECK_MS
       return
@@ -149,6 +160,6 @@ export class Werewolf {
       return
     }
     this.spent = true
-    this.run = startRun(this.scene, lane, timing.right)
+    this.run = startRun(this.scene, lane)
   }
 }
