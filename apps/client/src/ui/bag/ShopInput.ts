@@ -124,8 +124,7 @@ export class ShopInput {
         this.selection.page(down.target === 'next' ? 1 : -1)
         break
       case 'info':
-        this.controls.toggleInfo()
-        this.selection.play(SOUND.tap)
+        this.selection.play(this.controls.toggleInfo() ? SOUND.paperTears : SOUND.paperCloses)
         break
       case 'quick':
         this.selection.quick()

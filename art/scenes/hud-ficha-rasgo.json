@@ -1,0 +1,95 @@
+{
+ "id": "hud-ficha-rasgo",
+ "label": "HUD: ficha da semente que rasga (furo, dobras e desenhos pequenos)",
+ "mode": "screen",
+ "size": [
+  580,
+  376
+ ],
+ "layers": [
+  "peca"
+ ],
+ "items": [
+  {
+   "piece": "rasgo-fundo",
+   "at": [
+    290,
+    94
+   ],
+   "anchor": "center",
+   "layer": "peca"
+  },
+  {
+   "piece": "rasgo-dobra-0",
+   "at": [
+    9,
+    283
+   ],
+   "anchor": "center",
+   "layer": "peca"
+  },
+  {
+   "piece": "rasgo-dobra-1",
+   "at": [
+    33,
+    284
+   ],
+   "anchor": "center",
+   "layer": "peca"
+  },
+  {
+   "piece": "rasgo-dobra-2",
+   "at": [
+    65,
+    283
+   ],
+   "anchor": "center",
+   "layer": "peca"
+  },
+  {
+   "piece": "rasgo-dobra-3",
+   "at": [
+    104,
+    283
+   ],
+   "anchor": "center",
+   "layer": "peca"
+  },
+  {
+   "piece": "rasgo-dobra-4",
+   "at": [
+    149,
+    283
+   ],
+   "anchor": "center",
+   "layer": "peca"
+  },
+  {
+   "piece": "rasgo-dobra-5",
+   "at": [
+    200,
+    281
+   ],
+   "anchor": "center",
+   "layer": "peca"
+  },
+  {
+   "piece": "rasgo-relogio",
+   "at": [
+    251,
+    217
+   ],
+   "anchor": "center",
+   "layer": "peca"
+  },
+  {
+   "piece": "rasgo-termometro",
+   "at": [
+    289,
+    217
+   ],
+   "anchor": "center",
+   "layer": "peca"
+  }
+ ]
+}

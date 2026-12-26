@@ -1,0 +1,54 @@
+{
+ "id": "rasgo-termometro",
+ "label": "Ficha da semente: termômetro pequeno",
+ "group": "Interface",
+ "presentation": {
+  "kind": "icon",
+  "view": "front",
+  "fit": false
+ },
+ "shadow": false,
+ "parts": [
+  {
+   "id": "desenho",
+   "outline": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": false,
+    "legend": {
+     "k": "@contorno",
+     "l": "@madeira+1",
+     "m": "@madeira-1",
+     "w": "@janela+2",
+     "r": "@fruta",
+     "h": "@fruta+3"
+    },
+    "rows": [
+     ".kkkkkkk.",
+     "kllllllmk",
+     "klmwwwmmk",
+     "klmwwwmmk",
+     "klmwwwmmk",
+     "klmwrwmmk",
+     "klmwrwmmk",
+     "klmwrwmmk",
+     "klmwrwmmk",
+     "klmwrwmmk",
+     "klmwrwmmk",
+     "klmwrwmmk",
+     "klmrrrmmk",
+     "klrrrrrmk",
+     "klrhrrrmk",
+     "klrrrrrmk",
+     "klmrrrmmk",
+     "kmmmmmmmk",
+     ".kkkkkkk."
+    ]
+   }
+  }
+ ]
+}
