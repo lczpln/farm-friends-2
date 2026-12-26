@@ -22,12 +22,25 @@ const AHEAD: Readonly<Record<Facing, Vec2>> = {
   right: aheadOf(1, -1),
   'down-right': aheadOf(1, 0),
 }
-/** A trunk as wide as a circle of one tile's radius would show on screen, to each side (px). */
-const TILE_RADIUS_ON_SCREEN_PX = tileToWorld(AHEAD.right.x, AHEAD.right.y, vec2()).x
+/** How far a circle on the ground of one tile's radius shows to each side (px). */
+const TILE_RADIUS_ON_SCREEN_PX = acrossScreen(AHEAD.right)
 
 function aheadOf(du: number, dv: number): Vec2 {
   const length = Math.hypot(du, dv)
   return vec2(du / length, dv / length)
+}
+
+/** How far across the screen one step along the ground goes (px). */
+function acrossScreen(step: Vec2): number {
+  return Math.abs(tileToWorld(step.x, step.y, vec2()).x)
+}
+
+/**
+ * How far a tile ahead goes toward the bark (px). Seen from the front the axe meets it on the near side. From behind
+ * (he faces down) the trunk is drawn over the axe, so he is kept off its outline on screen, or all of the head is lost.
+ */
+function towardBark(facing: Facing): number {
+  return facing.startsWith('down') ? acrossScreen(AHEAD[facing]) : TILE_RADIUS_ON_SCREEN_PX
 }
 
 /**
@@ -38,12 +51,13 @@ function aheadOf(du: number, dv: number): Vec2 {
  */
 export function trunkStands(foot: Vec2, sides: TrunkSides, bite: AxeBite, edgeOf: EdgeOf): Stand[] {
   const radius = (sides.right - sides.left) / 2
-  const reach = (radius + AXE_TOE_PX - bite.deepPx) / TILE_RADIUS_ON_SCREEN_PX
+  const reachPx = radius + AXE_TOE_PX - bite.deepPx
   const middle = worldToTile((sides.right + sides.left) / 2, 0, vec2())
   return CHOP_FACINGS.flatMap((facing) => {
     const edge = edgeOf(facing)
     if (!edge) return []
     const ahead = AHEAD[facing]
+    const reach = reachPx / towardBark(facing)
     const edgeOnGround = worldToTile(edge.x, edge.y + bite.heightPx, vec2())
     const at = vec2(
       foot.x + middle.x - ahead.x * reach - edgeOnGround.x,

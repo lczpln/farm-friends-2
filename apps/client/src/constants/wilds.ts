@@ -56,7 +56,7 @@ export interface AxeBite {
   deepPx: number
 }
 /** In a trunk, as high as the drawn axe is on the cycle's hit frame; the head is seen beside the trunk, not over it. */
-export const TRUNK_BITE: AxeBite = { heightPx: 20, deepPx: 3 }
+export const TRUNK_BITE: AxeBite = { heightPx: 20, deepPx: 5 }
 /** A stump or a storm's trunk ends lower than that: he strikes down on its top, or the axe would stop in the air. */
 export const LOW_WOOD_BITE: AxeBite = { heightPx: 13, deepPx: 12 }
 /** The axe's head goes on this far ahead of the middle of its edge: this toe is what bites. */

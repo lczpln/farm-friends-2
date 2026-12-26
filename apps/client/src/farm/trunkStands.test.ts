@@ -19,6 +19,9 @@ const STUMP = { left: -11, right: 7 }
 const STUMP_TOP_PX = 20
 /** Seen from these sides nothing hides the axe: how deep its head is in the trunk can be read. */
 const IN_SIGHT: readonly Facing[] = ['left', 'right', 'up-left', 'up-right']
+/** From these he is behind the trunk, which is drawn over what goes into it. */
+const BEHIND: readonly Facing[] = ['down-left', 'down-right']
+const HEAD_PX = 16
 
 const sheetOf = (body: string, layer: string): AsepriteSheet =>
   JSON.parse(
@@ -49,6 +52,18 @@ describe.each(['homem', 'mulher'])('where the %s stands to chop', (body) => {
       const depth = side > 0 ? tip - sides.left : sides.right - tip
       expect(depth, facing).toBeGreaterThan(0)
       expect(depth, facing).toBeLessThan((sides.right - sides.left) * 0.75)
+    }
+  })
+
+  it.each(TRUNKS)('from behind a trunk from $left to $right, part of the head still shows beside it', (sides) => {
+    const stands = trunkStands(FOOT, sides, TRUNK_BITE, edgeOf)
+    for (const { at, facing } of stands.filter((stand) => BEHIND.includes(stand.facing))) {
+      const farmer = tileToWorld(at.x - FOOT.x, at.y - FOOT.y, vec2())
+      const side = facing.endsWith('right') ? 1 : -1
+      const tip = farmer.x + tipOf(facing, side)
+      const hidden = side > 0 ? tip - sides.left : sides.right - tip
+      expect(hidden, facing).toBeGreaterThan(0)
+      expect(hidden, facing).toBeLessThan(HEAD_PX * 0.7)
     }
   })
 
