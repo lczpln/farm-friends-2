@@ -45,11 +45,33 @@ const LOOSE_STONES: readonly string[] = [
 /** One cell in this many gets a loose stone. */
 const LOOSE_STONE_ONE_IN = 9
 
+/** A place on the map (tiles: u, v). */
+type TilePoint = readonly [u: number, v: number]
+
+/**
+ * An outcrop is one tall and two low stalagmites round its middle. Brown stone is what breaks, blue-grey stone is the
+ * cave (critic on PR 809): never a brown boulder here, it reads as a rock of the day.
+ */
+const OUTCROP_CLUSTERS: readonly (readonly Placed[])[] = [
+  [
+    [SPIRES, -0.35, -0.1],
+    [LOW_SPIRES, 0.55, 0.05],
+    [LOW_SPIRES, -0.1, 0.6],
+  ],
+  [
+    [LOW_SPIRES, -0.6, 0.1],
+    [SPIRES, 0.3, -0.15],
+    [LOW_SPIRES, 0.4, 0.6],
+  ],
+]
+/** The ground an outcrop blocks, from its middle to each side (tiles). */
+const OUTCROP_HALF = { u: 0.9, v: 0.7 } as const
+
 /** What one band's floor looks like. */
 interface MineFloorLayout {
   note: string
-  /** Rock outcrops inside the cave (boulders with footprints). */
-  outcrops: readonly Placed[]
+  /** Middles of the outcrops inside the cave: clusters of slate stalagmites that block the way (outcropPieces). */
+  outcrops: readonly TilePoint[]
   /** The miners' gear by the way in, the empty cart (#190) among it. */
   gear: readonly Placed[]
   spires: readonly Placed[]
@@ -69,9 +91,9 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
   'mina-1': {
     note: 'A Lavra, floors 1-5 (band 1): a roomy gallery',
     outcrops: [
-      ['rochedo', 5.2, 17.4],
-      ['rochedo', 4.8, 19.6],
-      ['rochedo', 18.6, 6.2],
+      [5.2, 17.4],
+      [4.8, 19.6],
+      [18.6, 6.2],
     ],
     gear: [
       ['caixote', 16.4, 13.3],
@@ -113,11 +135,11 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
   'mina-2': {
     note: 'A Lavra, floors 6-10 (band 2): bays between outcrops',
     outcrops: [
-      ['rochedo', 5.4, 15.2],
-      ['rochedo', 17.0, 13.4],
-      ['rochedo', 18.6, 7.4],
-      ['rochedo', 4.8, 6.0],
-      ['rochedo', 10.4, 19.6],
+      [5.4, 15.2],
+      [17.0, 13.4],
+      [18.6, 7.4],
+      [4.8, 6.0],
+      [10.4, 19.6],
     ],
     gear: [
       ['caixote', 15.4, 16.6],
@@ -157,14 +179,14 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
   'mina-3': {
     note: 'A Lavra, floors 11-15 (band 3): deep and tight',
     outcrops: [
-      ['rochedo', 4.6, 14.8],
-      ['rochedo', 6.2, 17.6],
-      ['rochedo', 17.8, 14.2],
-      ['rochedo', 13.4, 4.8],
-      ['rochedo', 18.8, 6.6],
-      ['rochedo', 19.4, 10.6],
-      ['rochedo', 10.6, 19.4],
-      ['rochedo', 4.4, 5.4],
+      [4.6, 14.8],
+      [6.2, 17.6],
+      [17.8, 14.2],
+      [13.4, 4.8],
+      [18.8, 6.6],
+      [19.4, 10.6],
+      [10.6, 19.4],
+      [4.4, 5.4],
     ],
     gear: [
       ['barril', 16.4, 16.8],
@@ -236,6 +258,19 @@ function caveEdges(cart: Placed): Placed[] {
   return edges
 }
 
+/** The stalagmites of every outcrop, the clusters taken in turn. */
+function outcropPieces(outcrops: readonly TilePoint[]): Placed[] {
+  return outcrops.flatMap(([u, v], i) =>
+    OUTCROP_CLUSTERS[i % OUTCROP_CLUSTERS.length]!.map(([frame, du, dv]): Placed => [frame, u + du, v + dv]),
+  )
+}
+
+/** The ground an outcrop blocks: its pieces have no footprint of their own. */
+function outcropBlocker([u, v]: TilePoint): CellRect {
+  // A cell rect counts its last cell in, so its far side is one tile less.
+  return { u0: u - OUTCROP_HALF.u, v0: v - OUTCROP_HALF.v, u1: u + OUTCROP_HALF.u - 1, v1: v + OUTCROP_HALF.v - 1 }
+}
+
 /** Keep the track under the wheels when the cart leaves in the -u direction (MineCart.roll). */
 function track([, u, v]: Placed): Placed[] {
   const rails: Placed[] = []
@@ -287,13 +322,15 @@ function writeFloor(file: MineMapFile): void {
     ...caveEdges(cart),
     ...track(cart),
     ...layout.spires,
+    ...outcropPieces(layout.outcrops),
     cart,
     ...layout.torches,
     ...looseStones(cart),
   ])
-  // Cave outcrops (rochedo, never the rocha_grande a big rock of the day wears) and miners' leftover gear (including decorative caixote) are scenery, never farm props.
-  map.addPieces([...layout.outcrops, ...decorativeGear], { scenery: true })
+  // The miners' leftover gear (including decorative caixote) is scenery, never farm props.
+  map.addPieces(decorativeGear, { scenery: true })
   for (const rect of EDGE_BLOCKERS) map.addCollision(rect)
+  for (const outcrop of layout.outcrops) map.addCollision(outcropBlocker(outcrop))
   map.addSpawn(DEFAULT_SPAWN, ...ARRIVAL)
   map.addSpawn(MAP_SPAWN.mineFromMouth, ...ARRIVAL)
   map.addSpawn(MAP_SPAWN.mineFromCart, cart[1], cart[2] + CART_ARRIVAL_IN_FRONT_TILES)

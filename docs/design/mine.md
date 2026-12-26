@@ -61,7 +61,8 @@ A small rock (Lucas 2026-12-26: the harder the ore the more hits, and a better p
   #183, never sharing a cell with a rock zone; `pnpm check:maps` checks both are free and walkable), standing torches
   (`tocha`), and a three-tile stone ledge beyond the front bank. Its door `para-morro` leads back to the Morro's spawn
   `da-mina`. Arrivals through the mouth or a stair stand just inside the ledge. Cart stops retain their own spawn.
-  The slate and stalagmites have no footprint. The back wall band blocks movement. The cart and track share
+  The slate and stalagmites have no footprint: the back wall band and a blocker under each outcrop stop movement.
+  Brown stone is what breaks, blue-grey stone is the cave: no brown boulder may stand there as scenery. The cart and track share
   `mina-cacamba.glb`, with the wheels drawn over static two-tile rail sections running towards the wall along -u.
   Shared `mineMapFileOfFloor` picks the file. Dev-login builds can enter with `?debug&mina=<floor>`.
 - Light (Lucas 2026-12-17): no day and night underground. Each floor has one fixed light (client `constants/mine.ts`
