@@ -1,5 +1,6 @@
 import { popCrop } from './CropLayer'
 import { EFFECT } from '../constants/effects'
+import { HeldViews } from './HeldViews'
 import type { WorkEffects } from './WorkEffects'
 import { activeEstufas as active } from './plotSpace'
 import {
@@ -14,6 +15,7 @@ import {
   plotViewOf,
   tileToWorld,
   vec2,
+  type AreaCell,
   type EstufaSide,
   type FarmTile,
   type GroundTileset,
@@ -50,6 +52,7 @@ export class EstufaRoom {
   private nextDrip = 0
   private rowTimers: Phaser.Time.TimerEvent[] = []
   private lastSync = -Infinity
+  private readonly held: HeldViews<string, Pick<PlotView, 'tilled' | 'water' | 'cropId' | 'stage'>>
   constructor(
     private scene: Phaser.Scene,
     readonly side: EstufaSide,
@@ -60,7 +63,13 @@ export class EstufaRoom {
     private now: () => number,
     private effects: WorkEffects,
     private expanding: () => boolean,
+    /** Whether a cell still has to look as it did, for a visitor: the owner's tool is on its way to it. */
+    holds: (cell: AreaCell) => boolean,
   ) {
+    this.held = new HeldViews((key) => {
+      const [u, v] = key.split(',').map(Number) as [number, number]
+      return holds({ u, v })
+    })
     const key = farmMapKey(ESTUFA_FILES[side])
     this.map = loadTiledMap(scene.cache.tilemap.get(key).data as TiledMap)
     this.tilemap = scene.make.tilemap({ key })
@@ -165,7 +174,7 @@ export class EstufaRoom {
       for (let v = 1; v <= this.side; v++) {
         const key = u + ',' + v
         const tile = tiles?.[key]
-        const view = tile ? plotViewOf(tile, now, NORMAL_GROWTH) : this.visitor?.get(key)
+        const view = tile ? plotViewOf(tile, now, NORMAL_GROWTH) : this.held.latest(key, this.visitorPlot(key))
         if (view?.tilled) {
           ground.setCell(u, v, GROUND_TERRAIN.tilled)
           ground.setWater(u, v, view.water)
@@ -193,6 +202,11 @@ export class EstufaRoom {
         const gid = this.firstGid + ground.tileAt(u, v)
         if (this.layer.getTileAt(u, v)?.index !== gid) this.layer.putTileAt(gid, u, v)
       }
+  }
+  /** A copy: the room changes its own in place. */
+  private visitorPlot(key: string) {
+    const plot = this.visitor?.get(key)
+    return plot && { tilled: plot.tilled, water: plot.water, cropId: plot.cropId, stage: plot.stage }
   }
   private dispose() {
     active.delete(this.scene)

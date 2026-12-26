@@ -1,7 +1,4 @@
 import {
-  DEED,
-  WILD_TOOL,
-  wildSheetOf,
   BUILD_ID,
   SECOND_BICA_ID,
   BARN_FRAME,
@@ -51,6 +48,7 @@ import {
   isVisitorCommand,
   parsePlayerCommand,
   plotViewOf,
+  pressesView,
   POSITION_SLACK_TILES,
   seasonGrowth,
   StepBudget,
@@ -88,7 +86,6 @@ import {
   type TickCommand,
   type AppliedCommand,
   type CorrectMessage,
-  type CutResult,
   VISITOR_EVENT,
   type VisitorEvent,
   type VisitorNotice,
@@ -97,6 +94,7 @@ import {
   type GaugesMessage,
   type FarmCommand,
   type FarmState,
+  type PlayerCommand,
   type PlayerDoc,
   type VisitorCommand,
   type WildPlace,
@@ -145,6 +143,7 @@ import { CastLines } from './castLines'
 import { applyMove, isRecord } from './walking'
 import { openRoomVoice } from '../voice/roomVoice'
 import type { WorldMaps } from './worldMaps'
+import { beginningOf, deedOf, type DeedScene } from './farmDeeds'
 import { NPC_TICK_MS, OWNER_TICK_MS, PLOT_VIEW_REFRESH_MS } from './constants'
 
 /** How far from the shipping box or the mailbox Danilo looks for a free cell to stand on (tiles). */
@@ -276,7 +275,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.state.biome = doc.farm.biome
     this.state.farmName = doc.farm.name
     this.setGardenView()
-    this.setAnimalsView()
+    this.setLivestockView()
     this.setRepairsView()
     removeStarterSoil(this.farm.ground, doc.layout)
     applyTilesToGround(this.farm.ground, doc, this.deps.now())
@@ -299,6 +298,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(FARM_MSG.hooked, (client) => this.lines.hooked(client))
     this.onMessage(FARM_MSG.command, (client, message) => this.onCommand(client, message))
+    this.onMessage(FARM_MSG.setsAbout, (client, message) => this.onSetsAbout(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
     this.onMessage(USE_DECORATION, (client, id: unknown) => {
       const seat = client.userData
@@ -668,22 +668,8 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       this.endEdit(client)
     }
     if (!farmer.owner && this.state.arrumando) return this.refuse(client, message.seq, 'visita')
-    const placeRefusal = checkPlace(
-      isInteriorMap(farmer.area)
-        ? parsed.type === FARM_COMMAND.moer ||
-          parsed.type === FARM_COMMAND.prensar ||
-          parsed.type === FARM_COMMAND.pegarQueijo
-          ? { ...this.roomMap(farmer.area), pieces: roomPlaced(this.world.map, this.farm.doc.layout, farmer.area) }
-          : this.roomMap(farmer.area)
-        : this.map,
-      farmer,
-      parsed,
-      POSITION_SLACK_TILES,
-      (pieceId) => this.workFootOf(pieceId),
-      this.signFoot(parsed.type === FARM_COMMAND.growGarden ? parsed.garden : undefined),
-      this.farm.doc.coop.hens,
-      this.farm.doc.barn.animals,
-    )
+    const map = this.mapWith(parsed, farmer.area)
+    const placeRefusal = this.placeRefusalOf(parsed, farmer, map)
     if (placeRefusal) {
       this.refuse(client, message.seq, placeRefusal)
       return
@@ -698,16 +684,47 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       this.growGarden(client, message.seq, command)
       return
     }
-    // A thing that grew is gone from the doc once it breaks.
-    const struckAt = command.type === FARM_COMMAND.cut ? this.workFootOf(command.pieceId) : undefined
+    const deed = deedOf(command, this.deedScene(map))
     const outcome = this.apply(command, message.seq, client, estufa && isCellCommand(command))
-    if (outcome.refusal) this.refuse(client, message.seq, outcome.refusal)
-    else if (outcome.worked) for (const cell of outcome.worked) this.refreshPlot(cell.u, cell.v, estufa)
+    if (outcome.refusal) {
+      this.refuse(client, message.seq, outcome.refusal)
+      return
+    }
+    const seen = deed?.(outcome)
+    if (seen) this.showDeed(client, seen)
+    if (outcome.worked) for (const cell of outcome.worked) this.refreshPlot(cell.u, cell.v, estufa)
     else if (isCellCommand(command)) this.refreshPlot(command.u, command.v, estufa)
-    else if (command.type === FARM_COMMAND.cut) {
-      this.showCut(client, outcome.cut!, struckAt!)
-      this.refreshWild(command.pieceId)
-    } else this.showFishing(client, command, outcome, this.farm.doc)
+    else if (command.type === FARM_COMMAND.cut) this.refreshWild(command.pieceId)
+    else this.showFishing(client, command, outcome, this.farm.doc)
+  }
+
+  /** The owner sets about something that takes a while: the others see it from its start, and nothing changes yet. */
+  private onSetsAbout(client: SeatClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const command = parsePlayerCommand(message)
+    if (!command || !farmer?.owner || client.userData?.replaced) return
+    const map = this.mapWith(command, farmer.area)
+    if (this.placeRefusalOf(command, farmer, map)) return
+    const deed = beginningOf(command, this.deedScene(map))
+    if (deed) this.showDeed(client, deed, true)
+  }
+
+  private deedScene(map: GameMap): DeedScene {
+    return { doc: this.farm.doc, map, workFootOf: (pieceId) => this.workFootOf(pieceId) }
+  }
+
+  /** Whether the farmer stands where the command can be done. */
+  private placeRefusalOf(command: PlayerCommand, farmer: Vec2, map: GameMap) {
+    return checkPlace(
+      map,
+      farmer,
+      command,
+      POSITION_SLACK_TILES,
+      (pieceId) => this.workFootOf(pieceId),
+      this.signFoot(command.type === FARM_COMMAND.growGarden ? command.garden : undefined),
+      this.farm.doc.coop.hens,
+      this.farm.doc.barn.animals,
+    )
   }
 
   /** The others in the yard see the line go out and come in. */
@@ -721,16 +738,17 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     else if (caught) this.lines.ended(client, caught)
   }
 
+  /** The yard or the building a command is judged in; its machines stand where the owner put them. */
+  private mapWith({ type }: PlayerCommand, area: string): GameMap {
+    if (!isInteriorMap(area)) return this.map
+    const room = this.roomMap(area)
+    const usesMachine = type === FARM_COMMAND.moer || type === FARM_COMMAND.prensar || type === FARM_COMMAND.pegarQueijo
+    return usesMachine ? { ...room, pieces: roomPlaced(this.world.map, this.farm.doc.layout, area) } : room
+  }
+
   /** Where a farmer works a wild thing from. */
   private workFootOf(pieceId: number): Vec2 | undefined {
     return wildWorkFootOf(this.farm.doc, this.farm.ground, this.world.wilds, pieceId, this.deps.now())
-  }
-
-  /** The visitors in the yard see the owner's blow. */
-  private showCut(client: SeatClient, { pieceId, stage, felled, standing }: CutResult, at: Vec2): void {
-    const tool = wildSheetOf(stage)?.tool
-    const action = tool === WILD_TOOL.machado ? DEED.chop : tool === WILD_TOOL.picareta ? DEED.mine : undefined
-    if (action) this.showDeed(client, { action, at, pieceId, isLast: felled, stage, standing })
   }
 
   // --- The garden fence (#139, #314) --------------------------------------------------------------------------------
@@ -805,8 +823,9 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     return hops
   }
 
-  /** The coop's hens and the barn's animals as the room shows them; assigning equal values sends nothing. */
-  private setAnimalsView(): void {
+  /** The coop's hens, the barn's animals and the presses as the room shows them; assigning equal values sends nothing. */
+  private setLivestockView(): void {
+    this.state.presses = JSON.stringify(pressesView(this.farm.doc))
     this.setHensView()
     this.setBarnView()
   }
@@ -1131,7 +1150,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       for (const key of this.state.plots.keys()) if (!this.farm.doc.tiles[key]) this.state.plots.delete(key)
       for (const key of Object.keys(this.farm.doc.tiles)) this.setPlot(key, now)
     }
-    this.setAnimalsView()
+    this.setLivestockView()
     // A bigger garden or a new animal raises the farm's theft ceiling at once (#651).
     this.setTheftView(now)
     // A repair Tio finished (the tick settles his jobs) swaps its piece for everyone; a mended bridge opens its deck.

@@ -15,6 +15,7 @@ import { SHOP_TEXT } from '../constants/shop'
 import { BAG_FULL_NOTE, COIN_ICON, FEEL } from '../constants/ui'
 import { MovePiece } from '../edit/MovePiece'
 import {
+  type AreaCell,
   BUILD_ID,
   gardenFencePieces,
   SECOND_BICA_ID,
@@ -110,6 +111,7 @@ import { RECONNECT_AFTER_MS } from '../constants/net'
 import { devFarmRequest } from '../net/devFarmRequest'
 import { playGateArrival, playGateSwing } from '../farm/GateArrival'
 import type { FarmSession } from '../farm/FarmSession'
+import { OthersOnFarm } from '../farm/OthersOnFarm'
 import { VisitorPlots } from '../farm/VisitorPlots'
 import { ConnectionWatch } from '../net/ConnectionWatch'
 import { joinFarmRoom } from '../net/joinRoom'
@@ -159,6 +161,7 @@ import { OthersFishing } from '../fishing/OthersFishing'
 import { FishingLesson } from '../fishing/FishingLesson'
 import { FISHING_STATE, FishingSpot, type FishingState } from '../fishing/FishingSpot'
 import { CHARACTER_CYCLE } from '../constants/character'
+import { CHEST } from '../constants/chest'
 import { ROD } from '../constants/fishing'
 import { StepDust } from '../farm/StepDust'
 import { EFFECT } from '../constants/effects'
@@ -478,7 +481,10 @@ export class FarmScene extends Phaser.Scene {
     if (session.canWork) {
       const outlines = new WaterOutlines(this)
       this.plots = new FarmPlots(session, this.groundLayer, crops, outlines, () => this.clearing?.sync())
-    } else if (this.room) this.visitorPlots = new VisitorPlots(this.room, this.ground, this.groundLayer, crops)
+    } else if (this.room) {
+      const holds = (cell: AreaCell) => this.remoteFarmers?.deeds.holdsCell(cell) ?? false
+      this.visitorPlots = new VisitorPlots(this.room, this.ground, this.groundLayer, crops, holds)
+    }
     this.workEffects = new WorkEffects(this)
     this.stepDust = new StepDust(this.ground, this.workEffects)
     this.look = new FarmWorldLook(
@@ -496,7 +502,7 @@ export class FarmScene extends Phaser.Scene {
       this.remoteFarmers = new RemoteFarmers(this, this.room, {
         audio: () => this.ui.audio,
         ear: () => this.player.position,
-        isWatching: () => this.currentArea === MAP_ID.farm && this.mapIn,
+        isWatching: () => this.mapIn,
         comings,
         cyclesOf: farmCyclesOf(this.hasWater),
         gestureOf: (id) => this.thefts?.gestureOf(id) ?? this.othersFishing?.gestureOf(id),
@@ -664,7 +670,7 @@ export class FarmScene extends Phaser.Scene {
       refused: (refusal) => this.workFlow.refused(refusal),
     })
     this.gardenGate = this.makeGardenGate(session, shadows)
-    this.ui.audio.load([SOUND.buildDone, SOUND.bica])
+    this.ui.audio.load([SOUND.buildDone, SOUND.bica, ...Object.values(CHEST.sounds)])
     if (this.room) {
       const stop = onRoomMessage<BicaRun>(this.room, FARM_MSG.bica, ({ rows, secondRows }) => {
         if (this.currentArea !== MAP_ID.farm || !this.mapIn) return
@@ -950,7 +956,9 @@ export class FarmScene extends Phaser.Scene {
       this.space,
       pieceImages,
       this.workEffects,
+      this.remoteFarmers?.deeds,
     )
+    if (!session.canWork) this.showOwnerAtWork(this.interior)
     this.decorations = new FarmDecorations(
       this,
       this.room!,
@@ -1674,6 +1682,22 @@ export class FarmScene extends Phaser.Scene {
       this.touch.refreshOpenSeedArc()
       this.tour?.refresh()
       this.repairPieces?.sync()
+    })
+  }
+
+  /** A friend's farm shows what its owner does on it. */
+  private showOwnerAtWork(interior: FarmInterior): void {
+    const deeds = this.remoteFarmers?.deeds
+    if (!deeds) return
+    new OthersOnFarm({
+      scene: this,
+      deeds,
+      effects: this.workEffects,
+      audio: this.ui.audio,
+      popCrop: ({ u, v }) => (interior.estufa ?? this.crops).popAt(u, v),
+      refreshPlots: () => (interior.estufa ? interior.estufa.sync() : this.visitorPlots?.refresh()),
+      animals: () => interior.coop.room,
+      imageOf: (pieceId) => interior.imageOf(pieceId),
     })
   }
 

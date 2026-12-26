@@ -21,6 +21,7 @@ import { ClockSync } from './ClockSync'
 import { onRoomMessage } from './onRoomMessage'
 import { PositionReporter } from './PositionReporter'
 import { PredictedPlay } from './PredictedPlay'
+import { sendIfOpen } from './sendIfOpen'
 import { waitForDoc } from './roomLoad'
 
 /** A visitor works nothing on a friend's farm but fishing (#405): everything else is refused on the spot. */
@@ -93,6 +94,10 @@ export class OwnerFarmSession implements FarmSession {
 
   run(command: PlayerCommand): CommandOutcome {
     return this.play.run(command)
+  }
+
+  setsAbout(command: PlayerCommand): void {
+    sendIfOpen(this.room, FARM_MSG.setsAbout, command)
   }
 
   reportPosition(position: Vec2, facing: Facing, moving: boolean): void {

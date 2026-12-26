@@ -37,9 +37,8 @@ import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { SOUND } from '../constants/audio'
 import { ACTION, GROUND_TARGET } from '../constants/interaction'
 import { PIECE_LOOPS } from '../constants/motion'
-import { FOREST_TEXT, WILD_TEXT, type WildAction } from '../constants/wilds'
+import { FOREST_SEED_SEEN_MS, FOREST_TEXT, WILD_TEXT, type WildAction } from '../constants/wilds'
 import type { Player } from '../entities/Player'
-import { loudnessAt } from '../audio/earshot'
 import type { OthersDeeds } from '../farm/OthersDeeds'
 import { PieceXp } from '../farm/PieceXp'
 import { CHOP_SOUNDS, TreeChop, type Blow, type Felling } from '../farm/TreeChop'
@@ -146,6 +145,11 @@ export class ForestWork implements ChoreClearing {
     this.work = new WildWork(player, map.collision, ({ spot }) => this.strike(spot), {
       standsFor: ({ spot }) => this.chop.standsFor(spot, this.stageOf(spot.id)),
     })
+    this.others.changes(DEED.plantTree, ({ at }) => {
+      const { x, y } = tileToWorld(at.x, at.y, vec2())
+      occlusion.reveal(x, y, FOREST_SEED_SEEN_MS)
+      this.sync()
+    })
     this.sync()
     onRoomMessage(room, FARM_MSG.doc, () => {
       this.pending = undefined
@@ -222,10 +226,11 @@ export class ForestWork implements ChoreClearing {
     let changed = this.dropPulled(trees)
     for (const [key, { stage, u, v }] of trees) {
       const id = Number(key)
+      if (this.others.holds(id)) continue
       const planted = isGrownWildId(id)
       if (planted && !this.roots.has(id)) this.addPlanted({ id, u, v }, stage)
       const root = this.roots.get(id)
-      if (!root || root.felled === stage || this.others.holds(id)) continue
+      if (!root || root.felled === stage) continue
       root.felled = undefined
       if (root.stage === (stage || null)) continue
       const initial = root.stage === undefined && !(planted && this.synced)
@@ -364,8 +369,8 @@ export class ForestWork implements ChoreClearing {
     if (isOwn) this.worked(cut ? wildSheetOf(cut.stage)!.energyPerHit : TREE_PLANT_ENERGY)
     const seat = isOwn ? undefined : this.seatOf(playerId)
     if (!cut) {
-      const loudness = seat ? loudnessAt(seat.farmer, this.player.position) : 1
-      if (loudness > 0) this.audio.play(SOUND.treePlant, undefined, loudness)
+      // Another player's seed goes in as they are seen to plant it.
+      if (isOwn) this.audio.play(SOUND.treePlant)
       return
     }
     const root = this.roots.get(pieceId)

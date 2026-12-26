@@ -1,47 +1,112 @@
-import { DEED, type DeedAction } from '@ff2/shared'
+import {
+  CELL_DEED,
+  THING_DEED,
+  WILD_DEED,
+  type CellDeedAction,
+  type DeedAction,
+  type WildDeedAction,
+} from '@ff2/shared'
 import { SOUND } from './audio'
+import { MILK_MS } from './barn'
 import { CHARACTER_CYCLE, type CharacterCycle } from './character'
-import { EFFECT, type EffectArt } from './effects'
+import { CHEST } from './chest'
+import { FEED_THROW } from './coop'
+import { EFFECT, WORK_LOOK, WORK_SOUND, type EffectArt, type WorkArc } from './effects'
 import { OTHERS_FISHING } from './fishing'
-import { ACTION } from './interaction'
-import { chopFeelOf, ROCK_HIT_FEEL, WILD_SWING } from './wilds'
+import { ACTION, WORK_DURATION_MS, WORK_IMPACT_MS } from './interaction'
+import { chopFeelOf, ROCK_HIT_FEEL, SLASH_FEEL, WILD_SWING, type WildAction } from './wilds'
 
 /** How an action looks and sounds when somebody else does it. */
 export interface DeedLook {
-  swing: { cycle: CharacterCycle; durationMs: number; impactMs: number }
+  /** What they do with their body; none where they only stand at the thing. */
+  swing?: { cycle: CharacterCycle; durationMs: number; impactMs: number }
   /** The pause on the bite. */
-  holdMs: (isLast: boolean) => number
+  holdMs?: (isLast: boolean) => number
+  /** What they throw from the hand or the can onto the cell. */
+  arc?: WorkArc
   /** What it is seen and heard doing on a map that shows nothing more of it. */
-  effect: EffectArt
-  sound: string
+  effect?: EffectArt
+  sound?: string
+}
+
+const wildLook = (action: WildAction, look: Omit<DeedLook, 'swing'>): DeedLook => ({
+  swing: WILD_SWING[action],
+  ...look,
+})
+/** Work on the ground looks as it does to whoever does it. */
+const cellLook = (action: keyof typeof WORK_SOUND): DeedLook => {
+  const { cycle, effect, arc } = WORK_LOOK[action]!
+  const swing = { cycle, durationMs: WORK_DURATION_MS, impactMs: WORK_IMPACT_MS[action]! }
+  return { swing, effect, arc, sound: WORK_SOUND[action] }
+}
+
+const WILD_LOOK: Readonly<Record<WildDeedAction, DeedLook>> = {
+  [WILD_DEED.chop]: wildLook(ACTION.chop, {
+    holdMs: (isLast) => chopFeelOf(isLast).holdMs,
+    effect: EFFECT.chips,
+    sound: SOUND.chop,
+  }),
+  [WILD_DEED.mine]: wildLook(ACTION.mine, {
+    holdMs: () => ROCK_HIT_FEEL.holdMs,
+    effect: EFFECT.stoneChips,
+    sound: SOUND.pickaxe,
+  }),
+  [WILD_DEED.cut]: wildLook(ACTION.cut, {
+    holdMs: () => SLASH_FEEL.holdMs,
+    effect: EFFECT.weedCut,
+    sound: SOUND.scythe,
+  }),
+  [WILD_DEED.gather]: wildLook(ACTION.gather, { effect: EFFECT.stepDust, sound: SOUND.harvest }),
+}
+
+const CELL_LOOK: Readonly<Record<CellDeedAction, DeedLook>> = {
+  [CELL_DEED.till]: cellLook(ACTION.till),
+  [CELL_DEED.water]: cellLook(ACTION.water),
+  [CELL_DEED.plant]: cellLook(ACTION.plant),
+  [CELL_DEED.harvest]: cellLook(ACTION.harvest),
+  [CELL_DEED.plantTree]: cellLook(ACTION.plantTree),
 }
 
 /** Every action there is, so one added to the game cannot be left unseen. */
 export const DEED_LOOK: Readonly<Record<DeedAction, DeedLook>> = {
-  [DEED.chop]: {
-    swing: WILD_SWING[ACTION.chop],
-    holdMs: (isLast) => chopFeelOf(isLast).holdMs,
-    effect: EFFECT.chips,
-    sound: SOUND.chop,
+  ...WILD_LOOK,
+  ...CELL_LOOK,
+  [THING_DEED.refill]: { sound: SOUND.water },
+  /** The handful of grain is in the trough at the end. */
+  [THING_DEED.feed]: {
+    swing: {
+      cycle: CHARACTER_CYCLE.plant,
+      durationMs: WORK_DURATION_MS,
+      impactMs: FEED_THROW.afterMs + FEED_THROW.flightMs,
+    },
   },
-  [DEED.mine]: {
-    swing: WILD_SWING[ACTION.mine],
-    holdMs: () => ROCK_HIT_FEEL.holdMs,
-    effect: EFFECT.stoneChips,
-    sound: SOUND.pickaxe,
-  },
+  [THING_DEED.milk]: { swing: { cycle: CHARACTER_CYCLE.milk, durationMs: MILK_MS, impactMs: MILK_MS } },
+  [THING_DEED.takeEgg]: { sound: 'ovo_pegar' },
+  [THING_DEED.grind]: { sound: 'moedor' },
+  [THING_DEED.press]: { sound: 'prensa' },
+  [THING_DEED.takeCheese]: {},
+  [THING_DEED.millCorn]: { sound: SOUND.toolStowed },
+  [THING_DEED.takeFlour]: { sound: SOUND.toolTaken },
+  [THING_DEED.useChest]: { sound: CHEST.sounds.open },
+  [THING_DEED.donate]: { sound: SOUND.coin },
 }
 
 /** How others are seen at work, whatever they do. */
 export const OTHERS_AT_WORK = {
   /** Where a raised tool goes over them (world px from their foot): their name keeps off it, as off a rod. */
   tool: OTHERS_FISHING.rod,
-  /** Their first swing starts this long after the room tells of it: the name over them has gone by then. */
+  /** Their swing starts this long after the room tells of it: the name over them has gone by then. */
   nameLeadMs: OTHERS_FISHING.castLeadMs,
   /** After a swing the name stays off this long, so it does not come and go between two blows. */
   restMs: 600,
   /** Of the blows that land within `withinMs`, only so many are heard; one that brings a thing down always is. */
   heard: { most: 2, withinMs: 250 },
+  /** Somebody at the chest: the lid falls this long after the last thing went in or out. */
+  lidMs: 2_500,
+  /** What goes between their hands and a machine, an animal or a box (scale of its icon). */
+  itemScale: 0.6,
+  /** A crop against wet soil and a coin are seen only a little bigger. */
+  smallItemScale: 0.75,
 } as const
 
 /** What others hold in each cycle, at the tier they own. */
@@ -49,4 +114,6 @@ export const TOOL_OF_CYCLE = {
   [CHARACTER_CYCLE.chop]: 'machado',
   [CHARACTER_CYCLE.mine]: 'picareta',
   [CHARACTER_CYCLE.fish]: 'vara',
+  [CHARACTER_CYCLE.till]: 'enxada',
+  [CHARACTER_CYCLE.water]: 'regador',
 } as const satisfies Partial<Record<CharacterCycle, string>>

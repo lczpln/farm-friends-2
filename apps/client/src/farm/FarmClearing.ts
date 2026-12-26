@@ -14,7 +14,9 @@ import {
   wildSheetOf,
   type CommandOutcome,
   DEED,
-  type DeedNotice,
+  facingOfTileDelta,
+  type DoneBy,
+  type WildDeed,
   type FarmCommand,
   type FarmRefusal,
   type GameMap,
@@ -31,6 +33,7 @@ import {
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
+import { DEED_LOOK } from '../constants/deeds'
 import { WEATHER_SOUND } from '../constants/weather'
 import { ACTION } from '../constants/interaction'
 import {
@@ -133,6 +136,9 @@ export class FarmClearing implements ChoreClearing {
     this.rockBlows = new RockBlows(this.look, parts.audio, player)
     parts.deeds?.shows(DEED.chop, (deed, blow) => this.othersChop(deed, blow))
     parts.deeds?.shows(DEED.mine, (deed, blow) => this.othersMine(deed, blow))
+    parts.deeds?.shows(DEED.cut, (deed, blow) => this.othersClear(deed, blow))
+    parts.deeds?.shows(DEED.gather, (deed, blow) => this.othersClear(deed, blow))
+    parts.deeds?.changes(DEED.plantTree, () => this.wilds.sync())
     this.xp = new PieceXp(parts.feedback)
     this.wilds = new FarmWilds(map, session, pieceImages, shadows, source, scene, {
       placed: parts.placed,
@@ -277,7 +283,7 @@ export class FarmClearing implements ChoreClearing {
   }
 
   /** Another player's axe bites: what it brought down goes down before them. */
-  private othersChop({ pieceId, stage = '', standing = null, isLast }: DeedNotice, blow: Blow): void {
+  private othersChop({ pieceId, stage = '', standing = null, isLast }: WildDeed, blow: Blow): void {
     const spot = this.wilds.spotOnScreen(pieceId)
     if (!spot) return
     const { shadows } = this.parts
@@ -287,8 +293,24 @@ export class FarmClearing implements ChoreClearing {
     if (isLast) this.chop.bringDown(spot, { stage, standing }, blow, () => shadow && shadows.tipping(shadow))
   }
 
+  /** Another player's sickle goes through weeds, or they pick twigs up. */
+  private othersClear({ action, pieceId, stage = '' }: WildDeed, { foot, loudness }: Blow): void {
+    const spot = this.wilds.spotOnScreen(pieceId)
+    if (!spot) return
+    if (action === DEED.gather) this.look.twigsPicked(stage, spot, foot)
+    else
+      this.look.weedsCut(
+        stage,
+        spot,
+        { foot, isOwn: false },
+        facingOfTileDelta(spot.position.x - foot.x, spot.position.y - foot.y, 'down'),
+      )
+    if (loudness > 0) this.parts.audio.play(DEED_LOOK[action].sound!, undefined, loudness)
+    this.wilds.sync()
+  }
+
   /** Another player's pickaxe bites: the rock takes it, and a broken one's stones go to them. */
-  private othersMine({ sessionId, pieceId, stage = '', isLast }: DeedNotice, blow: Blow): void {
+  private othersMine({ sessionId, pieceId, stage = '', isLast }: WildDeed & DoneBy, blow: Blow): void {
     const spot = this.wilds.spotOnScreen(pieceId)
     if (!spot) return
     this.wilds.sync()
@@ -356,7 +378,10 @@ export class FarmClearing implements ChoreClearing {
     } else if (job.action === ACTION.cut) {
       audio.playInRow(SOUND.scythe)
       player.holdPose(SLASH_FEEL.holdMs)
-      this.landedTops.set(job.spot.id, this.look.weedsCut(before, job.spot, farmer, player.facing))
+      this.landedTops.set(
+        job.spot.id,
+        this.look.weedsCut(before, job.spot, { foot: farmer, isOwn: true }, player.facing),
+      )
     } else if (job.action === ACTION.mine) {
       const image = this.wilds.imageOf(job.spot.id)
       this.rockBlows.strike({ spot: job.spot, frame: before, image, isBroken: cut.felled })

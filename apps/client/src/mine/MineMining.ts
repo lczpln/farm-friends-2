@@ -2,7 +2,8 @@ import {
   addMineHit,
   checkMineHit,
   DEED,
-  type DeedNotice,
+  type DoneBy,
+  type WildDeed,
   itemOfOre,
   MINE_ORE,
   FARM_MSG,
@@ -159,7 +160,7 @@ export class MineMining implements ChoreClearing {
    * Another player's pickaxe bites. The passage rock is everyone's. A rock of the day is each player's own, and this
    * player's stands as it was, so it never bursts here: the last blow knocks the ore out of it (critic).
    */
-  private othersMine({ sessionId, pieceId, at, isLast }: DeedNotice, blow: Blow): void {
+  private othersMine({ sessionId, pieceId, at, isLast }: WildDeed & DoneBy, blow: Blow): void {
     const { rocks, passage, deeds } = this.parts
     if (pieceId === PASSAGE_ROCK.deedId) {
       const spot = { id: MINE_PASSAGE_PIECE_ID, frame: MINE_PASSAGE_FRAME, position: at, u: at.x, v: at.y }

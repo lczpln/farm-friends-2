@@ -3,8 +3,6 @@ import type { GameAudio } from '../audio/GameAudio'
 import { pieceErrand } from '../chores/Errand'
 import type { FarmerChores } from '../chores/FarmerChores'
 import { SOUND } from '../constants/audio'
-import { EFFECT, PIECE_SQUASH } from '../constants/effects'
-import { WELL_SPLASH, WELL_USE } from '../constants/farm'
 import { TOUCH_FEEDBACK } from '../constants/ui'
 import type { Player } from '../entities/Player'
 import { goFishing } from '../fishing/goFishing'
@@ -12,7 +10,7 @@ import type { FishingSpot } from '../fishing/FishingSpot'
 import type { Interactions } from '../interaction/Interactions'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { BagPanel } from '../ui/BagPanel'
-import { squashFeel } from '../ui/kit/feel'
+import { splashWell } from './machineFeel'
 import type { FarmSession } from './FarmSession'
 import type { SeedCrate } from './SeedCrate'
 import type { ChestGrowth } from './ChestGrowth'
@@ -106,11 +104,7 @@ export class FarmSites {
       audio.play(SOUND.denied)
       return
     }
-    const { x, y } = well.position
-    if (wellImage) squashFeel(scene, wellImage, PIECE_SQUASH)
-    const toward = WELL_USE.splashToward
-    const farmer = player.position
-    effects.spray(EFFECT.drop, x + (farmer.x - x) * toward, y + (farmer.y - y) * toward, WELL_USE.rimLift, WELL_SPLASH)
+    splashWell(scene, effects, wellImage, well.position, player.position)
     // Over the farmer's hat, where the harvest stars show: cause and effect together.
     const head = space.farmerOnScreen()
     feedback.emit('canFilled', { screenX: head.x, screenY: head.headTop - TOUCH_FEEDBACK.overHead })

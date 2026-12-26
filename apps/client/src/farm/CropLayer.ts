@@ -6,6 +6,7 @@ import {
   stageIndex,
   tileToWorld,
   vec2,
+  type AreaCell,
   type MapPiece,
   type FarmTile,
   type GrowthSpeed,
@@ -125,9 +126,17 @@ export class CropLayer {
   }
 
   /** Lays the crops of a farm seen without its doc (a visitor's view of the room's plots). */
-  syncViews(plots: { forEach: (each: (plot: PlotView, key: string) => void) => void }): void {
+  syncViews(
+    plots: { forEach: (each: (plot: PlotView, key: string) => void) => void },
+    holds: (cell: AreaCell) => boolean,
+  ): void {
     this.seen.clear()
     plots.forEach((plot, key) => {
+      const [u, v] = key.split(',').map(Number) as [number, number]
+      if (holds({ u, v })) {
+        if (this.images.get(key)?.visible) this.seen.add(key)
+        return
+      }
       if (!plot.cropId || !plot.stage) return
       // The room sends stages, not growth: a dry plot whose crop is not at its last (ripe) stage is paused.
       const stages = cropById(plot.cropId)?.stages

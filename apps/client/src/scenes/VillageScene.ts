@@ -842,6 +842,7 @@ export class VillageScene extends Phaser.Scene {
       toast: this.toast,
       audio: this.audio,
       image: pieceImages[index],
+      deeds: this.remote.deeds,
       villageDonated: () => (room.state as { donated?: number }).donated ?? 0,
     })
   }

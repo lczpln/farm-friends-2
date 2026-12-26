@@ -19,7 +19,7 @@ import type { ToolAreas } from './ToolAreas'
 import type { GameAudio } from '../audio/GameAudio'
 import type { FarmerChores } from '../chores/FarmerChores'
 import { SOUND } from '../constants/audio'
-import { WORK_LOOK } from '../constants/effects'
+import { WORK_LOOK, WORK_SOUND } from '../constants/effects'
 import { GARDEN_GATE } from '../constants/gardenGate'
 import { SHOP_TEXT } from '../constants/shop'
 import {
@@ -50,14 +50,7 @@ import type { WorkEffects } from './WorkEffects'
 
 /** Refusals worth a "no" sound (the others only mean "nothing to do on this cell"). */
 const REFUSALS_TO_SOUND: ReadonlySet<FarmRefusal> = new Set(['no-seed', 'can-empty', 'wild-in-the-way'])
-/** Sound of each piece of plot work. */
-const WORK_SOUND: Partial<Record<ActionId, string>> = {
-  [ACTION.till]: SOUND.till,
-  [ACTION.plant]: SOUND.plant,
-  [ACTION.water]: SOUND.water,
-  [ACTION.harvest]: SOUND.harvest,
-  [ACTION.plantTree]: SOUND.treePlant,
-}
+const soundOf = (action: ActionId): string | undefined => (WORK_SOUND as Partial<Record<ActionId, string>>)[action]
 /** A cell's middle, as a share of the cell. */
 const CELL_CENTRE = 0.5
 
@@ -203,7 +196,7 @@ export class FarmWorkFlow {
   private landArea(job: WorkJob, worked: readonly Cell[]): void {
     const { effects, player, audio } = this.parts
     const look = WORK_LOOK[job.action]!
-    const sound = WORK_SOUND[job.action]
+    const sound = soundOf(job.action)
     const burst = () => effects.playAcross(look.effect, worked, AREA_FEEL.staggerMs, () => sound && audio.play(sound))
     if (look.arc)
       effects.throwOnto(look.arc, look.effect, player.pointOf(look.arc.from), player.sprite.depth, job.u, job.v)
@@ -309,7 +302,7 @@ export class FarmWorkFlow {
       this.refused(outcome.refusal, job, job.fromDrag, job.seedId)
       return
     }
-    const sound = WORK_SOUND[outcome.action]
+    const sound = soundOf(outcome.action)
     // An area's plots each played their own sound as they burst.
     if (sound && !outcome.worked) audio.playInRow(sound)
     const at = space.cellOnScreen(job.u, job.v)

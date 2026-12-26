@@ -5,7 +5,7 @@ import { FARM_REFUSAL, type FarmRefusal } from '../farming/plots'
 import { fitsInBag } from '../inventory/bag'
 import { addItem, removeItem } from '../inventory/inventory'
 import { BARN_ITEM_ID, CHEESE_ITEM_OF } from '../items/barn'
-import type { EpochMs, PlayerDoc, Quality } from '../player/PlayerDoc'
+import type { EpochMs, PlacedPiece, PlayerDoc, Quality } from '../player/PlayerDoc'
 
 export function isPressMilk(milk: unknown): milk is typeof BARN_ITEM_ID.leiteVaca | typeof BARN_ITEM_ID.leiteCabra {
   return milk === BARN_ITEM_ID.leiteVaca || milk === BARN_ITEM_ID.leiteCabra
@@ -14,6 +14,14 @@ export function isPressMilk(milk: unknown): milk is typeof BARN_ITEM_ID.leiteVac
 /** Placement ids are stable across moves. Reach is checked by the room before dispatch. */
 export function pressOf(doc: PlayerDoc, id: number) {
   return doc.layout.placed.find((p) => p.id === id && p.frame === 'prensa' && p.map === doc.location.mapId)
+}
+
+/** A cheese press as whoever is on the farm sees it: where it stands and what it is at. */
+export type PressView = Pick<PlacedPiece, 'id' | 'map' | 'press'>
+export function pressesView(doc: PlayerDoc): PressView[] {
+  return doc.layout.placed
+    .filter(({ frame }) => frame === 'prensa')
+    .map(({ id, map, press }) => ({ id, map, press: press ?? null }))
 }
 
 export function pressMilk(doc: PlayerDoc, id: number, milk: string, tier: Quality, now: EpochMs): FarmRefusal | null {

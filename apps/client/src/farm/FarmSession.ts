@@ -57,6 +57,8 @@ export interface FarmSession {
   readonly pendingCommands: number
   /** Runs an intent at once on the doc the player sees: a prediction the server will confirm or undo. */
   run(command: PlayerCommand): CommandOutcome
+  /** The farmer sets about a command that takes a while: the others see it from its start. */
+  setsAbout?(command: PlayerCommand): void
   /** Each frame: where the player's farmer is (sent to the room a few times a second). */
   reportPosition(position: Vec2, facing: Facing, moving: boolean): void
   on<K extends keyof FarmSessionEvents>(name: K, listener: FarmSessionEvents[K]): void

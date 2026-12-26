@@ -6,6 +6,12 @@ export const CLOCK_SYNC = { samples: 5, spacingMs: 200, everyMs: 30 * SECOND_MS 
 /** Remote farmers are drawn this far in the past, so there are always two positions to move between (ms). */
 export const REMOTE_DELAY_MS = 100
 
+/**
+ * How another player's places are played back. `stepMs`: a first step after a rest took this long. `catchUpShare`: how
+ * much faster than time they go to be back in step once their work is over.
+ */
+export const FIGURE_TRACK = { stepMs: 100, catchUpShare: 0.25 } as const
+
 /** Positions closer than this are the same for sending (tiles). */
 export const POSITION_EPSILON_TILES = 0.001
 

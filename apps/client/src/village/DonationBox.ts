@@ -1,5 +1,6 @@
 import type { Room } from '@colyseus/sdk'
 import {
+  DEED,
   FARM_REFUSAL,
   GOLDEN_BOOK,
   VILLAGE_MSG,
@@ -7,6 +8,7 @@ import {
   type DonateRequest,
   type DonatedReply,
   type DonationAmount,
+  type DoneBy,
   type GoldenBookReply,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
@@ -20,8 +22,12 @@ import {
   GOLDEN_BOOK_ICON,
   GOLDEN_BOOK_TEXT,
 } from '../constants/donation'
+import { OTHERS_AT_WORK } from '../constants/deeds'
 import { ICONS_KEY } from '../constants/entry'
 import { COIN_ICON, FEEL, UI_DEPTH } from '../constants/ui'
+import { OTHERS_LOOT_FEEL } from '../constants/wilds'
+import type { OthersDeeds } from '../farm/OthersDeeds'
+import type { Blow } from '../farm/TreeChop'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { PlayerStore } from '../state/PlayerStore'
@@ -43,6 +49,8 @@ export interface DonationBoxParts {
   audio: GameAudio
   /** The box's picture in the world (it rattles), if the map has one. */
   image: Phaser.GameObjects.Image | undefined
+  /** What the other players do. */
+  deeds: OthersDeeds
   /** The village's total in the room's state (every copy shows the same). */
   villageDonated: () => number
 }
@@ -73,6 +81,7 @@ export class DonationBox {
     )
     this.book = new GoldenBookPaper(parts.scene, () => this.backFromBook())
     onRoomMessage<DonatedReply>(parts.room, VILLAGE_MSG.donated, (reply) => this.onDonated(reply))
+    parts.deeds.shows(DEED.donate, (deed, blow) => this.othersGave(deed, blow))
     onRoomMessage<GoldenBookReply>(parts.room, VILLAGE_MSG.goldenBook, (reply) => this.onBook(reply))
   }
 
@@ -234,6 +243,20 @@ export class DonationBox {
       },
       DONATION_FEEL.flight,
     )
+  }
+
+  /** Another player's coin goes into the slot, and the box rattles for them too. How much they gave is theirs to know. */
+  private othersGave({ sessionId }: DoneBy, { loudness }: Blow): void {
+    const { deeds, image, scene, audio } = this.parts
+    if (!image) return
+    const { slotInPicture } = DONATION_LOOK
+    const corner = image.getTopLeft()
+    const slot = { x: corner.x! + slotInPicture.x, y: corner.y! + slotInPicture.y }
+    deeds.putsIn(sessionId, COIN_ICON, slot, OTHERS_AT_WORK.smallItemScale)
+    scene.time.delayedCall(OTHERS_LOOT_FEEL.ms, () => {
+      this.rattle()
+      if (loudness > 0) audio.play(SOUND.coin, undefined, loudness)
+    })
   }
 
   /** The box shakes sideways on its post as the coins drop in. */

@@ -164,7 +164,7 @@ export class WildEffects {
    * The last blow on weeds (Lucas 2026-12-10: a sword cut): a bright crescent sweeps round the farmer through the
    * clump, its top is thrown off along the stroke turning over, blades spray, and a stubble stays a moment.
    */
-  weedsCut(frame: string, spot: WildSpot, farmer: Vec2, facing: Facing): Vec2 {
+  weedsCut(frame: string, spot: WildSpot, { foot: farmer, isOwn }: Chopper, facing: Facing): Vec2 {
     // The blade comes down on the far side of the farmer from the clump and sweeps across to it (the rocar cycle);
     // a mirrored view swings the other way.
     const mirrored = ROCAR_MIRRORED.includes(facing) ? -1 : 1
@@ -173,7 +173,7 @@ export class WildEffects {
     const overFarmer = depthOfFoot(Math.max(this.foot.y, footOf(spot).y)) + OVER_PIECE
     const slash = new SlashArc(this.scene, farmer, spot.position, side, overFarmer)
     slash.play()
-    this.scene.cameras.main.shake(SLASH_FEEL.shakeMs, SLASH_FEEL.shakeIntensity)
+    if (isOwn) this.scene.cameras.main.shake(SLASH_FEEL.shakeMs, SLASH_FEEL.shakeIntensity)
 
     const feel = WEEDS_CUT_FEEL
     const stubble = this.copyOf(frame, spot)

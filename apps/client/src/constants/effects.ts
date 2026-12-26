@@ -1,4 +1,5 @@
 import { atDensity } from '@ff2/shared'
+import { SOUND } from './audio'
 import { CHARACTER_CYCLE, type CharacterCycle } from './character'
 import { ACTION, type ActionId } from './interaction'
 
@@ -121,6 +122,15 @@ export const WORK_LOOK: Readonly<
   [ACTION.plantTree]: { ...SOWING, effect: EFFECT.dust },
   [ACTION.harvest]: { cycle: CHARACTER_CYCLE.harvest, effect: EFFECT.leaves },
 }
+
+/** Sound of each piece of plot work. */
+export const WORK_SOUND = {
+  [ACTION.till]: SOUND.till,
+  [ACTION.plant]: SOUND.plant,
+  [ACTION.water]: SOUND.water,
+  [ACTION.harvest]: SOUND.harvest,
+  [ACTION.plantTree]: SOUND.treePlant,
+} as const satisfies Partial<Record<ActionId, string>>
 
 /** A pulled crop jumps (critique 01): squashed for a beat, then up and gone as its icons fly to the bag. */
 export const HARVEST_POP = {
