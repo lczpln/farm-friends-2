@@ -16,6 +16,7 @@ import { VOICE_ICE_SERVERS, VOICE_SIGNAL_EVERY_MS } from '../constants/voice'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import { SoundPrefs } from '../state/SoundPrefs'
+import { lowerGameWhileCapturing } from './gameUnderMic'
 import { Microphone, type MicOutcome } from './Microphone'
 import { SignalQueue } from './SignalQueue'
 import { VoicePeer } from './VoicePeer'
@@ -72,15 +73,17 @@ export class VoiceChat {
   }
 
   /** Makes the game's one voice chat (it needs the browser's audio: none without Web Audio). */
-  static install(game: Phaser.Game, context: AudioContext, channel: MediaChannel): void {
+  static install(game: Phaser.Game, sound: Phaser.Sound.WebAudioSoundManager, channel: MediaChannel): void {
+    const { context } = sound
     const prefs = SoundPrefs.of(game)
     const out = context.createGain()
     out.connect(context.destination)
     const follow = () => (out.gain.value = voiceGain(prefs.settings))
     follow()
     prefs.watch(follow)
+    const capture = lowerGameWhileCapturing(channel, sound.masterVolumeNode.gain, () => context.currentTime)
     const voice = new VoiceChat({
-      mic: (onChange) => new Microphone(channel, onChange),
+      mic: (onChange) => new Microphone(capture, onChange),
       connection: () => new RTCPeerConnection({ iceServers: VOICE_ICE_SERVERS }),
       speaker: (track) => new VoiceSpeaker(context, track, out),
       kept: {

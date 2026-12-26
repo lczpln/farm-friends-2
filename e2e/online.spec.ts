@@ -66,10 +66,13 @@ const voiceMarkIs = (page: Page, name: string, mark: string) =>
     mark,
   ] as const)
 
-/** Taps the microphone over the Bolsa and waits for it to open or close. */
+/** Taps the microphone over the Bolsa and waits for it to open or close, and the game's sound to go down or back up. */
 async function tapMic(page: Page, open: boolean) {
   await tapPoint(page, (await api(page, () => window.__ff2!.voice()))!.mic)
-  await page.waitForFunction((want) => window.__ff2!.voice()?.mic?.open === want, open)
+  await page.waitForFunction((want) => {
+    const voice = window.__ff2!.voice()
+    return voice?.mic?.open === want && voice.gameVolume < 0.5 === want
+  }, open)
 }
 
 /** The farm's gate (its door's middle, tiles), and a point on the path just inside it. */
