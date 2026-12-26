@@ -236,6 +236,12 @@ export class Player implements NameNeighbour {
     return axeEdgeOf(this.doll, this.facing)
   }
 
+  /** Where the edge of the axe is as it bites, were he facing that way (px on screen from his foot). */
+  axeReach(facing: Facing): Vec2 | undefined {
+    const edge = axeEdgeOf(this.doll, facing)
+    return edge && vec2(edge.x - this.sprite.x, edge.y - this.sprite.y)
+  }
+
   /** The work is done: back to idle. */
   endWork(): void {
     this.working = undefined
@@ -339,6 +345,12 @@ export class Player implements NameNeighbour {
   /** Turns to face a ground point (tiles), e.g. the tile being worked. */
   face(u: number, v: number): void {
     this.facing = facingOfTileDelta(u - this.position.x, v - this.position.y, this.facing)
+    this.syncSprites(false)
+  }
+
+  /** Turns the character that way where it stands. */
+  turnTo(facing: Facing): void {
+    this.facing = facing
     this.syncSprites(false)
   }
 

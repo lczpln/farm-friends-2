@@ -138,7 +138,9 @@ export class ForestWork implements ChoreClearing {
       const spot = ground.spots.get(piece.id)
       if (spot) this.roots.set(piece.id, { image: images[i]!, piece, spot })
     })
-    this.work = new WildWork(player, map.collision, ({ spot }) => this.strike(spot))
+    this.work = new WildWork(player, map.collision, ({ spot }) => this.strike(spot), {
+      standsFor: ({ spot }) => this.chop.standsFor(spot, this.stageOf(spot.id)),
+    })
     this.sync()
     onRoomMessage(room, FARM_MSG.doc, () => {
       this.pending = undefined

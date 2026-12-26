@@ -47,9 +47,15 @@ export interface SheetPoint {
 /**
  * Gives the sprite the sheet's tags as animations. Built here rather than with Phaser's createFromAseprite, which
  * expects frames named by their number; atelier names them `<tag> <n>`, so the frames are taken in the sheet's order.
- * Each frame keeps its own duration (work cycles hold the blow longer than the wind-up). Every tag loops.
+ * Each frame keeps its own duration (work cycles hold the blow longer than the wind-up). Every tag loops. `orderOf`
+ * gives a tag whose drawings are shown in another order, by their place in it: each place keeps its time.
  */
-export function addSheetAnimations(sprite: Phaser.GameObjects.Sprite, textureKey: string, sheet: AsepriteSheet): void {
+export function addSheetAnimations(
+  sprite: Phaser.GameObjects.Sprite,
+  textureKey: string,
+  sheet: AsepriteSheet,
+  orderOf: (tag: string) => readonly number[] | undefined = () => undefined,
+): void {
   const names = Object.keys(sheet.frames)
   for (const tag of sheet.meta.frameTags) {
     // A new look replaces the tag's frames: the sprite keeps one animation per tag name.
@@ -57,11 +63,12 @@ export function addSheetAnimations(sprite: Phaser.GameObjects.Sprite, textureKey
     const frames = names.slice(tag.from, tag.to + 1)
     // Phaser 4 shows a frame for its own `duration` (ms), not the rate's time plus it; the shortest sets the rate.
     const frameMs = Math.min(...frames.map((frame) => sheet.frames[frame]!.duration))
+    const order = orderOf(tag.name)
     sprite.anims.create({
       key: tag.name,
-      frames: frames.map((frame) => ({
+      frames: frames.map((frame, place) => ({
         key: textureKey,
-        frame,
+        frame: order ? frames[order[place]!]! : frame,
         duration: sheet.frames[frame]!.duration,
       })),
       frameRate: MS_PER_SECOND / frameMs,

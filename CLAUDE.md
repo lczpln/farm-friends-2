@@ -155,6 +155,10 @@ it was drawn by the same artist as that house.
   the Morro; never play a chop anywhere else. Chips burst at the blade (`entities/axeEdge`, the sheet's point `machado.fio`), the
   last blow is the strongest, a big tree lands with a thud and dust and leaves its logs along the trunk (`farm/logHops`), a too
   weak axe bounces back. One's own blow shows at its hit frame, before the server's yes; only the numbers and the logs wait for it.
+  The head stops in the bark from every side: he chops from the places `farm/trunkStands` works out from where the drawn axe bites
+  (`machado.fio`, `AXE_BITE`) and how wide the tree's own picture is there (`world/trunkSides`), never straight from the front or the
+  back, where a hat or the trunk hides the axe (`CHOP_FACINGS`); with no such place free, from the ring round it. Between blows the
+  axe stays in the cut (`CYCLE_DRAWING_ORDER`).
   Everyone near sees who chops swing (`farm/OthersChops`, `RemoteFigure.swing`, the axe of `FarmerState.axe`; on a farm the room tells
   its visitors each blow, `FARM_MSG.cut`), softer the further away (`audio/earshot`); only one's own blow shakes the camera.
   The falling copy keeps the window over the farmer (`OcclusionFade.falling`).

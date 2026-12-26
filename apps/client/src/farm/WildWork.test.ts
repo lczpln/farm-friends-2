@@ -1,4 +1,4 @@
-import { CollisionGrid, vec2, type WildSpot } from '@ff2/shared'
+import { CollisionGrid, vec2, type Vec2, type WildSpot } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import type { Player } from '../entities/Player'
 import { ACTION } from '../constants/interaction'
@@ -12,6 +12,7 @@ function fakePlayer() {
     position: vec2(5, 5),
     isWalkingPath: false,
     face: () => {},
+    turnTo: (facing: string) => log.push(`turn ${facing}`),
     walkPath: (path: { x: number; y: number }[]) =>
       log.push(`walk ${path.at(-1)!.x.toFixed(2)},${path.at(-1)!.y.toFixed(2)}`),
     stopPath: () => {},
@@ -88,17 +89,47 @@ describe('WildWork', () => {
 
     const beside = fakePlayer()
     Object.assign(beside.player.position, front)
-    const work = new WildWork(
-      beside.player,
-      new CollisionGrid(10, 10),
-      () => 'done',
-      () => {},
-      true,
-    )
+    const work = new WildWork(beside.player, new CollisionGrid(10, 10), () => 'done', { standBeside: true })
     work.start({ spot: rock, action: ACTION.mine, solid: false })
     const [walk] = beside.log
     const [u, v] = walk!.replace('walk ', '').split(',').map(Number) as [number, number]
     expect(u + v - (rock.position.x + rock.position.y)).toBeLessThanOrEqual(0.3)
+  })
+
+  it('goes to the place the axe meets the trunk from, even when already near, and strikes facing the trunk from there', () => {
+    const { player, log } = fakePlayer()
+    const stand = { at: vec2(4.7, 5.3), facing: 'right' as const }
+    const far = { at: vec2(8, 8), facing: 'up' as const }
+    const work = new WildWork(player, new CollisionGrid(10, 10), () => 'done', { standsFor: () => [far, stand] })
+    work.start({ spot, action: ACTION.chop, solid: true })
+    expect(log).toEqual(['walk 4.70,5.30'])
+    Object.assign(player.position, stand.at)
+    work.update(swing.impactMs)
+    expect(log.slice(1)).toEqual(['turn right', 'start cortar'])
+  })
+
+  it('takes another side when something stands on the nearest one, and the ring round the trunk when all are taken', () => {
+    const near = { at: vec2(5.5, 4), facing: 'down-left' as const }
+    const other = { at: vec2(5.5, 6.2), facing: 'up-right' as const }
+    const sendWithBlocked = (...taken: Vec2[]) => {
+      const collision = new CollisionGrid(10, 10)
+      for (const { x, y } of taken) {
+        collision.blockPolygon([
+          vec2(x - 0.1, y - 0.1),
+          vec2(x + 0.1, y - 0.1),
+          vec2(x + 0.1, y + 0.1),
+          vec2(x - 0.1, y + 0.1),
+        ])
+      }
+      const { player, log } = fakePlayer()
+      const work = new WildWork(player, collision, () => 'done', { standsFor: () => [near, other] })
+      work.start({ spot, action: ACTION.chop, solid: true })
+      return log[0]
+    }
+    expect(sendWithBlocked()).toBe('walk 5.50,4.00')
+    expect(sendWithBlocked(near.at)).toBe('walk 5.50,6.20')
+    // Already a step off the trunk, he strikes from where he is.
+    expect(sendWithBlocked(near.at, other.at)).toBe('start cortar')
   })
 
   it('never swings from out of reach: stopped short it walks again, then gives up', () => {
@@ -113,9 +144,7 @@ describe('WildWork', () => {
         landed++
         return 'again'
       },
-      () => {},
-      false,
-      () => gaveUp++,
+      { gaveUp: () => gaveUp++ },
     )
     expect(work.start({ spot: far, action: ACTION.mine, solid: true })).toBe(true)
     // The walk ends where it began, as when something the path did not see stops the farmer.
