@@ -699,6 +699,7 @@ export class BagPanel {
       if (!entry) return
       if (entry.artwork) c.icon.setTexture(entry.artwork.texture, entry.artwork.frame)
       else c.icon.setTexture(ICONS_KEY, iconFrame(this.scene, entry.cellIcon ?? entry.itemId))
+      c.icon.setOrigin(0.5, 0.5 + (entry.cellIcon ? BAG_SLOT.cellIconLift : 0))
       this.setGreyed(c, entry.dimmed === true)
       if (entry.mystery) c.icon.setTintMode(Phaser.TintModes.FILL).setTint(MYSTERY_COLOUR)
       else c.icon.setTintMode(Phaser.TintModes.MULTIPLY).clearTint()

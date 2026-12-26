@@ -31,8 +31,12 @@ export interface Slip {
   rows: readonly SlipRow[]
   totalLabel: string
   total: number
-  /** The rubber stamp and bar code of money that was handed over; else this line under the total. */
+  /** How many things it lists, when that is not its rows. */
+  count?: string
+  /** This line under the total, on a slip of money still elsewhere; else the bar code and rubber stamp of money handed over. */
   footnote?: string
+  /** The money is taken with the tap that closes it: these words ask for it, and the stamp lands on that tap. */
+  collect?: string
 }
 
 export interface SlipColumn {
@@ -73,6 +77,8 @@ function soldRow(itemId: string, quality: number, qty: number, unit: number): Sl
   }
 }
 
+const unitsOf = (counts: readonly number[]): string => SALES_NOTE.units(counts.reduce((sum, n) => sum + n, 0))
+
 /** Danilo's midnight payment for the shipping box. */
 export function payoutNote({ day, items, reis }: Payout): SlipNote {
   return {
@@ -105,8 +111,10 @@ export function collectedNote(sold: readonly StallSlot[], reis: number, now: Epo
       place: SALES_NOTE.place,
       columns: SOLD_COLUMNS,
       rows: sold.map(({ itemId, quality, sold: qty, price }) => soldRow(itemId, quality, qty, price)),
-      totalLabel: 'Total recebido',
+      count: unitsOf(sold.map(({ sold: qty }) => qty)),
+      totalLabel: SALES_NOTE.total,
       total: reis,
+      collect: SALES_NOTE.collect,
     },
   }
 }
@@ -126,6 +134,7 @@ export function stallSalesNote(sales: readonly StallSale[], waiting: number): Sl
         words: [nameOf(itemId), name],
         figures: [formatReis(qty), formatReis(reis)],
       })),
+      count: unitsOf(sales.map(({ qty }) => qty)),
       totalLabel: SALES_NOTE.waiting,
       total: waiting,
       footnote: SALES_NOTE.where,

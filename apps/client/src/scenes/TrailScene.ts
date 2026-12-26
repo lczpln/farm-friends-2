@@ -427,6 +427,7 @@ export class TrailScene extends Phaser.Scene {
       audio: this.audio,
       lists: { added: (image) => this.culling.add(image), removed: (image) => this.culling.remove(image) },
     })
+    this.remote.keepNamesOff(this.stalls)
     this.map.pieces.forEach((piece, index) => this.stalls.add(piece, pieceImages[index]!, this.gates))
     this.voice = new SceneVoice(this, {
       room,
@@ -575,6 +576,7 @@ export class TrailScene extends Phaser.Scene {
       this.gateWatch.approach,
       keepClear,
       this.stalls.boxesIn(this.cameras.main.worldView),
+      this.hud.bottom,
     )
     this.stalls.update()
     this.remote.updateNames()
@@ -665,11 +667,16 @@ export class TrailScene extends Phaser.Scene {
     if (stall) this.goToStall(stall, () => this.stalls.collect())
   }
 
+  /** To before the counter's left end, so nobody hides the sign or the goods; else to the nearest place beside it. */
   private goToStall(stall: MapPiece, then: () => void): void {
+    const { position } = stall
+    const { u, v } = GATE_STALL.standAt
     const arrive = () => {
+      this.player.face(position.x, position.y)
       this.reporter.report(this.player.position, this.player.facing, false)
       then()
     }
+    if (this.walker?.walkTo(position.x + u, position.y + v, arrive)) return
     if (!this.walker?.walkBeside(stall, arrive)) arrive()
   }
 

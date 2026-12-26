@@ -13,6 +13,7 @@ import {
 import Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
 import { GATE_STALL } from '../constants/gateStall'
+import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
 import { SignBalloon } from '../world/SignBalloon'
 import { gateHead } from './gateHead'
 import type { TagBox } from './GateTag'
@@ -39,7 +40,7 @@ export interface GateStallsParts extends StallDeskParts {
  * Every farm's stall on the trail (#756): what each shows, the coin over the player's own, and what a tap there opens.
  * The room says what is for sale; the réis waiting at one's own stall are in the player's doc, for nobody else to see.
  */
-export class GateStalls {
+export class GateStalls implements NameNeighbour {
   private readonly stalls: Stall[] = []
   private readonly desk: StallDesk
   private balloon?: SignBalloon
@@ -81,11 +82,17 @@ export class GateStalls {
     this.updateBalloon()
   }
 
-  /** Where the stalls in this view stand, awning to foot (world px): no plaque hides one. */
+  /** Where the stalls in this view stand, awning to foot, and the coin over the player's own (world px): no plaque hides them. */
   boxesIn(view: Phaser.Geom.Rectangle): TagBox[] {
-    return this.stalls
+    const stalls: TagBox[] = this.stalls
       .map(({ figure }) => figure.image.getBounds())
       .filter((bounds) => Phaser.Geom.Rectangle.Overlaps(view, bounds))
+    return this.balloon?.isUp ? [...stalls, this.balloon.box] : stalls
+  }
+
+  /** The players' names keep off the signs and the goods. */
+  appendToNames(around: NameSurroundings): void {
+    around.boxes.push(...this.boxesIn(this.parts.scene.cameras.main.worldView))
   }
 
   /** Whether the coin over the player's own stall is under this world point. */

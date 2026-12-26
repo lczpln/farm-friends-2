@@ -36,6 +36,8 @@ export class PinnedNote {
   /** The thefts' lines: the name in full ink, "levou" fainter, the crop's icon and its count. */
   private readonly lines: Phaser.GameObjects.Container
   private open = false
+  /** The stamp is landing on a slip that is collected with this tap. */
+  private collecting = false
   private onClosed: ((coinAt: { x: number; y: number }) => void) | undefined
 
   constructor(private readonly scene: Phaser.Scene) {
@@ -207,7 +209,13 @@ export class PinnedNote {
   }
 
   private close(): void {
-    if (!this.open) return
+    if (!this.open || this.collecting) return
+    this.collecting = this.receipt?.collect(() => this.foldAway()) ?? false
+    if (!this.collecting) this.foldAway()
+  }
+
+  private foldAway(): void {
+    this.collecting = false
     this.scene.tweens.killTweensOf([this.note, this.dim])
     this.open = false
     const coinAt = this.coinOnScreen()

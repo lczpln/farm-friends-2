@@ -24,6 +24,8 @@ export class SaleSlip {
   private first = 0
   private dragStart = 0
   private dragged = false
+  /** The rubber stamp, still off the paper. */
+  private stamp: Phaser.GameObjects.Container | undefined
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -65,7 +67,7 @@ export class SaleSlip {
     })
     if (slip.footnote) this.print(150, bottom + 65, slip.footnote, LABEL_FONT_KEY, 264, 0.5)
     else this.print(280, bottom + 65, 'RÉIS', NAME_FONT_KEY, 52, 1, GREEN)
-    this.print(150, bottom + 88, 'Toque para fechar', LABEL_FONT_KEY, 200, 0.5, FADED)
+    this.print(150, bottom + 88, slip.collect ?? 'Toque para fechar', LABEL_FONT_KEY, 200, 0.5, FADED)
   }
 
   private drawSlip(bottom: number): void {
@@ -100,15 +102,29 @@ export class SaleSlip {
     const stamp = this.scene.add.container(194, bottom + 67, [rim]).setAngle(-6)
     this.root.add(stamp)
     this.print(0, 0, 'PAGO', NAME_FONT_KEY, 48, 0.5, GREEN, stamp)
-    // The ink lands just after the letter settles. The amount is readable from the start.
     stamp.setScale(1.65).setAlpha(0)
+    this.stamp = stamp
+    // The ink lands just after the letter settles. The amount is readable from the start.
+    if (!this.slip.collect) this.press(DANILO_NOTE_LOOK.motion.inMs + 90)
+  }
+
+  /** A slip that is collected on closing: the stamp lands now, and `then` runs. False on one that only closes. */
+  collect(then: () => void): boolean {
+    if (!this.slip.collect) return false
+    this.press(0, then)
+    return true
+  }
+
+  private press(delay: number, then?: () => void): void {
     this.scene.tweens.add({
-      targets: stamp,
-      delay: DANILO_NOTE_LOOK.motion.inMs + 90,
+      targets: this.stamp,
+      delay,
       duration: 170,
       ease: 'Quad.easeIn',
       alpha: 1,
       scale: 1,
+      // The ink is seen on the paper before anything moves on.
+      ...(then && { completeDelay: 160, onComplete: then }),
     })
   }
 
@@ -167,7 +183,7 @@ export class SaleSlip {
     }
     const range = scrolling
       ? `${this.first + 1}-${end} de ${rows.length}   ${this.first ? '↑' : ''}${end < rows.length ? '↓' : ''}`
-      : `${rows.length} ${rows.length === 1 ? 'item' : 'itens'}`
+      : (this.slip.count ?? `${rows.length} ${rows.length === 1 ? 'item' : 'itens'}`)
     this.print(150, height + 12, range, LABEL_FONT_KEY, 214, 0.5, FADED, this.rows)
   }
 

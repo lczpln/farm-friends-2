@@ -54,6 +54,8 @@ export const GATE_TAG = {
   rimPx: atDensity(1),
   /** The plaque always stays whole on screen: this far inside the screen's edge (screen px, critic r1: never cut). */
   screenMarginPx: 8,
+  /** A shown plaque pushed up under the HUD by no more than this stays (screen px). */
+  hudSlackPx: atDensity(3),
   /** Two plaques never overlap: the later one stacks this far above the one it would touch. */
   stackGapPx: atDensity(3),
   /** Longer names are cut at a word to this many letters (names go up to 24), so a plaque never spans the lane. */

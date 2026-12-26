@@ -140,7 +140,8 @@ export class SignBalloon {
     for (const speck of this.specks) speck.destroy()
   }
 
-  private get box() {
+  /** Its picture, in world px. */
+  get box(): { left: number; top: number; right: number; bottom: number } {
     const { width, height } = this.face
     const left = this.balloon.x - width * this.look.tip.x
     const top = this.balloon.y - height * this.look.tip.y

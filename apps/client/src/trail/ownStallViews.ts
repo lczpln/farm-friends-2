@@ -128,8 +128,7 @@ function wholeEntry(doc: PlayerDoc): BagEntry {
 function wholeLines(doc: PlayerDoc): readonly BagLine[] {
   const total = stallEarnings(doc)
   if (total === 0) {
-    const hint = doc.stall.slots.some(Boolean) ? GATE_STALL_TEXT.nothingToCollectHint : GATE_STALL_TEXT.emptyHint
-    return [small(hint)]
+    return doc.stall.slots.some(Boolean) ? [] : [small(GATE_STALL_TEXT.emptyHint)]
   }
   const units = doc.stall.slots.reduce((sum, slot) => sum + (slot?.sold ?? 0), 0)
   return [[GATE_STALL_TEXT.soldUnits(units)], [`Total ${formatReis(total)}`, coin]]

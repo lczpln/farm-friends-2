@@ -94,7 +94,7 @@ export class GateTags implements NameNeighbour {
 
   /**
    * Once a frame, after the camera moved. `keepClear` are the middles (game px) of the pins riding the screen's edge,
-   * which the tags must not cover; `stalls` are where the gates' stalls stand (world px), nor these.
+   * which the tags must not cover; `stalls` are where the gates' stalls stand (world px), nor these. `hudBottom` is where the HUD ends (screen px).
    */
   update(
     farmer: Vec2,
@@ -103,6 +103,7 @@ export class GateTags implements NameNeighbour {
     approach: () => void,
     keepClear: readonly { x: number; y: number }[],
     stalls: readonly TagBox[],
+    hudBottom: number,
   ): void {
     const camera = this.scene.cameras.main
     const view = camera.worldView
@@ -131,7 +132,7 @@ export class GateTags implements NameNeighbour {
       }
       placed.tag.update(sight, isNearest, allowed, timeMs)
       if (!wasShown && placed.tag.isShown) approach()
-      const box = placed.tag.place(camera, GATE_TAG.screenMarginPx, this.boxes)
+      const box = placed.tag.place(camera, GATE_TAG.screenMarginPx, hudBottom + GATE_TAG.screenMarginPx, this.boxes)
       if (!box) continue
       this.boxes.push(box)
       this.plaques.push({ ...box, door: placed.door })
