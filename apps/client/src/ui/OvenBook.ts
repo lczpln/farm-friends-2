@@ -1,7 +1,7 @@
 import { OVEN, type PlayerDoc } from '@ff2/shared'
 import { SHOP_TEXT } from '../constants/shop'
 import { bakeLabel, firstRecipe, ovenRecipes, type OvenRecipe } from '../farm/ovenRecipes'
-import type { BagEntry, BagLine, BagView } from './BagPanel'
+import type { BagEntry, BagView } from './BagPanel'
 import { levelLock } from './bag/shopModel'
 import { DURATION_ICON } from './duration'
 
@@ -12,11 +12,6 @@ export function ovenView(
   notify: (text: string, icon: string) => void,
 ): BagView {
   const rows = new WeakMap<BagEntry, ReturnType<typeof ovenRecipes>[number]>()
-  const material = (id: string, name: string, have: number, need: number): BagLine => [
-    { icon: id },
-    name,
-    { text: have + '/' + need, warn: have < need },
-  ]
   return {
     shop: true,
     tabIcon: 'forno',
@@ -43,13 +38,12 @@ export function ovenView(
       return entries.findIndex((entry) => entry.itemId === choice.product)
     },
     dealOf: () => ({ kind: 'note', words: '' }),
-    detailsOf: (entry) => {
-      const { recipe, ingredient, have, wood } = rows.get(entry)!
-      return [
-        [{ icon: 'energia' }, '+' + recipe.energy, '·', { icon: DURATION_ICON }, OVEN.hours + ' h'],
-        material(recipe.input, ingredient, have, recipe.units),
-        material(OVEN.fuel, 'Lenha', wood, 1),
-      ]
+    recipeOf: (entry) => {
+      const { recipe, ingredient, have } = rows.get(entry)!
+      return {
+        summary: [{ icon: 'energia' }, '+' + recipe.energy, '·', { icon: DURATION_ICON }, OVEN.hours + ' h'],
+        ingredients: [{ itemId: recipe.input, name: ingredient, have, need: recipe.units }],
+      }
     },
     actionOf: (entry) => {
       const row = rows.get(entry)!
@@ -68,7 +62,7 @@ export function ovenView(
           disabled: true,
           onDisabled: () => notify(reason, wood ? recipe.input : OVEN.fuel),
         }
-      return { label: bakeLabel(row), run: () => bake(recipe, quality) }
+      return { label: bakeLabel(row), cost: { itemId: OVEN.fuel, qty: 1 }, run: () => bake(recipe, quality) }
     },
   }
 }

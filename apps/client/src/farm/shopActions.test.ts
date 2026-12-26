@@ -1,6 +1,6 @@
 import { CROPS, FARM_REFUSAL, VILLAGE_MSG, type FishingGearReply, type StallResultReply } from '@ff2/shared'
 import { ovenView } from '../ui/OvenBook'
-import { shopPages } from '../ui/bag/shopModel'
+import { receiptOf, shopPages } from '../ui/bag/shopModel'
 import { bakeLabel, firstRecipe, ovenRecipes } from './ovenRecipes'
 import { AnaShop } from '../village/AnaShop'
 import { unlockLook } from '../ui/levelUp/UnlockBadge'
@@ -78,19 +78,40 @@ describe('the shared shop receipt', () => {
     expect(view.firstPick!(four)).toBe(2)
     expect(view.actionOf!(four[1]!)).toMatchObject({ disabled: true, label: 'Falta abóbora' })
     expect(view.actionOf!(four[3]!)).toMatchObject({ disabled: true, locked: true })
-    expect(view.detailsOf!(four[2]!, 1)).toEqual([
-      [{ icon: 'energia' }, '+9', '·', { icon: 'relogio' }, '4 h'],
-      [{ icon: 'batata' }, 'Batata', { text: '2/2', warn: false }],
-      [{ icon: 'lenha' }, 'Lenha', { text: '3/1', warn: false }],
-    ])
+    expect(view.recipeOf!(four[2]!)).toEqual({
+      summary: [{ icon: 'energia' }, '+9', '·', { icon: 'relogio' }, '4 h'],
+      ingredients: [{ itemId: 'batata', name: 'Batata', have: 2, need: 2 }],
+    })
+    expect(view.actionOf!(four[2]!)).toMatchObject({ label: 'Assar', cost: { itemId: 'lenha', qty: 1 } })
+    expect(receiptOf(view, four[3], 1, view.dealOf(four[3]!)).recipe).toBeUndefined()
     const pages = shopPages({ ...view, entries: () => Array.from({ length: 18 }, (_, i) => four[i % 4]!) }, 15)
     expect(pages.map((p) => p.entries.length)).toEqual([15, 3])
     expect(view.firstPick!(pages[1]!.entries)).toBe(1)
     expect(bake).not.toHaveBeenCalled()
     const action = view.actionOf!(four[0]!)!
-    expect(action.label).toBe('Assar · fubá perfeito')
+    expect(action).toMatchObject({ label: 'Assar · fubá perfeito', cost: { itemId: 'lenha', qty: 1 } })
     action.run!(1, cell)
     expect(bake).toHaveBeenCalledWith(expect.objectContaining({ product: 'broa-de-milho' }), 3)
+  })
+
+  it('keeps the food count on the receipt and refuses a missing fuel tap without baking', () => {
+    const doc = player()
+    doc.progress.level = 16
+    addItem(doc.inventory, 'fuba', 2)
+    const notify = vi.fn()
+    const bake = vi.fn()
+    const view = ovenView(doc, bake, notify)
+    const entry = view.entries()[0]!
+    const receipt = receiptOf(view, entry, 1, view.dealOf(entry))
+    expect(receipt.recipe?.ingredients).toEqual([{ itemId: 'fuba', name: 'Fubá', have: 2, need: 1 }])
+    expect(receipt.lines).toEqual([])
+    const action = view.actionOf!(entry)!
+    expect(action).toMatchObject({ disabled: true, locked: true, label: 'Falta lenha' })
+    expect(action.cost).toBeUndefined()
+    expect(action.run).toBeUndefined()
+    action.onDisabled!()
+    expect(notify).toHaveBeenCalledWith('Falta lenha', 'lenha')
+    expect(bake).not.toHaveBeenCalled()
   })
 
   it('only offers an unlocked meal at home with room for energy and the shared wait over', () => {
