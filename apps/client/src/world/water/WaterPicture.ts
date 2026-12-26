@@ -146,11 +146,21 @@ export class WaterPicture {
     this.people.draw(this.painted)
     this.untold = this.uniformsOf(window, now)
     const strips = this.strips.within(this.painted)
-    for (const { x, y, width, height } of strips) {
-      this.target.setScissorBox(x - window.x, y - window.y, width, height)
+    while (this.images.length < strips.length)
+      this.images.push(this.scene.add.image(0, 0, this.shader.texture).setOrigin(0, 0).setDepth(this.depth))
+    this.images.forEach((image, i) => {
+      const strip = strips[i]
+      image.setVisible(strip !== undefined)
+      if (!strip) return
+      const x = strip.x - window.x
+      const y = strip.y - window.y
+      // Overlap by one pixel to hide seams. Paint it too, or it can still hold water from the previous view.
+      const width = Math.min(strip.width + 1, window.width - x)
+      this.target.setScissorBox(x, y, width, strip.height)
       this.shader.renderImmediate()
-    }
-    this.show(strips, window)
+      image.setPosition(window.x, window.y)
+      image.setCrop(x, y, width, strip.height)
+    })
   }
 
   private hide(): void {
@@ -168,20 +178,6 @@ export class WaterPicture {
     frame.source.width = width
     frame.source.height = height
     frame.setSize(width, height)
-  }
-
-  /** Lays the strips of a picture that covers `window` over the world. */
-  private show(strips: readonly Area[], window: Area): void {
-    while (this.images.length < strips.length)
-      this.images.push(this.scene.add.image(0, 0, this.shader.texture).setOrigin(0, 0).setDepth(this.depth))
-    this.images.forEach((image, i) => {
-      const strip = strips[i]
-      image.setVisible(strip !== undefined)
-      if (!strip) return
-      image.setPosition(window.x, window.y)
-      // It reaches over its neighbour: strips that only touch may leave a line of the black behind the map.
-      image.setCrop(strip.x - window.x, strip.y - window.y, strip.width + 1, strip.height)
-    })
   }
 
   private tellShader(set: SetUniform): void {
