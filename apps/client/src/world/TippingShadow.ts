@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
+import { OCCLUDED_FOLIAGE_ALPHA } from '../constants/render'
 import { TIPPED_SHADOW_WIDTH, type SunShadowKey } from '../constants/shadow'
 import { CROWN_FROM_TOP } from '../constants/wilds'
 import { layShadow, type ShadowStamp } from './pieceShadow'
@@ -52,7 +53,8 @@ export class TippingShadow {
       texture
         .setPosition(Math.round(tree.x + cast.x + shift.x), Math.round(tree.y + cast.y + shift.y))
         .setScale(1 - (1 - TIPPED_SHADOW_WIDTH) * tipped, 1)
-        .setAlpha(this.alpha * tree.alpha)
+        // A tree a farmer shows through still keeps the sun off the grass.
+        .setAlpha(this.alpha * Math.min(1, tree.alpha / OCCLUDED_FOLIAGE_ALPHA))
     }
     scene.events.on(Phaser.Scenes.Events.POST_UPDATE, align)
     tree.once(Phaser.GameObjects.Events.DESTROY, () => {

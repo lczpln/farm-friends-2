@@ -6,7 +6,9 @@ import { CHARACTER_CYCLE, type CharacterCycle } from '../constants/character'
 import { DEPTH } from '../constants/depth'
 import { REMOTE_DELAY_MS } from '../constants/net'
 import { headAboveFootOfLook } from '../constants/village'
+import { axeEdgeOf } from '../entities/axeEdge'
 import { FigureShadow } from '../entities/FigureShadow'
+import { withHeldTool } from '../entities/heldTools'
 import { Paperdoll, type DollPoint } from '../entities/Paperdoll'
 import type { Box } from '../names/nameBox'
 import type { VoiceMark } from '../names/NameTag'
@@ -22,6 +24,20 @@ import { parseLook } from './parseLook'
  */
 const REMOTE_FIGURE_CYCLES = [CHARACTER_CYCLE.idle, CHARACTER_CYCLE.walk] as const
 
+/** What anyone on a farm may be seen doing. */
+const FARM_CYCLES: readonly CharacterCycle[] = [
+  ...Object.values(THEFT_CYCLE),
+  CHARACTER_CYCLE.sit,
+  CHARACTER_CYCLE.climb,
+  CHARACTER_CYCLE.hammock,
+  CHARACTER_CYCLE.swing,
+  CHARACTER_CYCLE.talk,
+]
+/** Only the owner fells trees on a farm; on the Morro everyone does. */
+export const farmCyclesOf = ({ owner }: FarmerView): readonly CharacterCycle[] =>
+  owner ? [...FARM_CYCLES, CHARACTER_CYCLE.chop] : FARM_CYCLES
+export const forestCyclesOf = (): readonly CharacterCycle[] => [CHARACTER_CYCLE.chop]
+
 /** Samples kept per remote farmer: enough to span the drawing delay at the room's patch rate. */
 const MAX_SAMPLES = 8
 
@@ -32,7 +48,7 @@ interface Sample {
 }
 
 /** What a figure in a room's state carries to be drawn: a player (FarmerView) or a village NPC (NpcView). */
-export type FigureView = Pick<FarmerView, 'name' | 'look' | 'x' | 'y' | 'facing'>
+export type FigureView = Pick<FarmerView, 'name' | 'look' | 'x' | 'y' | 'facing'> & Partial<Pick<FarmerView, 'axe'>>
 
 /**
  * Someone in the room drawn from its state (another player, a village NPC): where they were REMOTE_DELAY_MS ago,
@@ -51,6 +67,10 @@ export class RemoteFigure {
   private readonly tile = vec2()
   private facing: Facing = 'down'
   private ridingFacing?: Facing
+  /** Until when (the clock `draw` gets) the work cycle that plays once is left to play. */
+  private swingEndsAt = 0
+  private swingFacing: Facing = 'down'
+  private lastDrawnAt = 0
   private destroyed = false
 
   constructor(
@@ -58,28 +78,14 @@ export class RemoteFigure {
     view: FigureView,
     now: number,
     private pose?: CharacterCycle,
-    extraCycle = pose,
-    farmGuest = false,
+    /** What it plays besides standing and walking. */
+    extraCycles: readonly CharacterCycle[] = pose ? [pose] : [],
   ) {
     const look = parseLook(view.look)
     this.headAboveFoot = headAboveFootOfLook(look)
-    this.doll = new Paperdoll(
-      scene,
-      look,
-      farmGuest
-        ? [
-            ...REMOTE_FIGURE_CYCLES,
-            ...Object.values(THEFT_CYCLE),
-            CHARACTER_CYCLE.sit,
-            CHARACTER_CYCLE.climb,
-            CHARACTER_CYCLE.hammock,
-            CHARACTER_CYCLE.swing,
-            CHARACTER_CYCLE.talk,
-          ]
-        : extraCycle
-          ? [...REMOTE_FIGURE_CYCLES, extraCycle]
-          : REMOTE_FIGURE_CYCLES,
-    )
+    const isFelling = extraCycles.includes(CHARACTER_CYCLE.chop)
+    const outfit = isFelling ? withHeldTool(look, 'machado', view.axe ?? 0) : look
+    this.doll = new Paperdoll(scene, outfit, [...REMOTE_FIGURE_CYCLES, ...extraCycles])
     this.shadow = new FigureShadow(scene, this.doll.sprite)
     this.name = view.name
     this.take(view, now)
@@ -123,7 +129,11 @@ export class RemoteFigure {
     this.tile.x = x
     this.tile.y = y
     tileToWorld(x, y, this.world)
-    if (typeof gesture === 'object') {
+    this.lastDrawnAt = now
+    if (moving) this.swingEndsAt = 0
+    if (now < this.swingEndsAt) {
+      // The work cycle plays on by itself.
+    } else if (typeof gesture === 'object') {
       this.doll.pose(gesture.cycle, facingOfTileDelta(gesture.x - x, gesture.y - y, this.facing), gesture.frame)
     } else {
       this.doll.play(
@@ -155,6 +165,23 @@ export class RemoteFigure {
       this.doll.sprite.setPosition(at.x, at.y).setDepth(at.depth)
       this.shadow.follow()
     }
+  }
+
+  /** Swings a tool once at `at` (tiles), for `ms`; a step ends it. The figure must be given the cycle (`extraCycles`). */
+  swing(cycle: CharacterCycle, at: Vec2, ms: number): void {
+    this.swingFacing = facingOfTileDelta(at.x - this.tile.x, at.y - this.tile.y, this.facing)
+    this.swingEndsAt = this.lastDrawnAt + ms
+    this.doll.playOnce(cycle, this.swingFacing)
+  }
+
+  /** Holds the frame on show this long (the pause on a blow that lands), then the cycle goes on. */
+  holdPose(ms: number): void {
+    this.doll.hold(this.sprite.scene, ms)
+  }
+
+  /** Where the edge of the axe is on the frame it bites (world px); undefined for a doll without that cycle. */
+  get axeEdge(): DollPoint | undefined {
+    return axeEdgeOf(this.doll, this.swingFacing)
   }
 
   strike() {
@@ -240,7 +267,8 @@ export class RemoteFarmers {
     private readonly room: Room,
     /** How players come and go while the map is on screen; without it they appear and vanish at once. */
     private readonly comings?: FigureComings,
-    private readonly onFarm = false,
+    /** What a player on this map is seen doing besides standing and walking. */
+    private readonly cyclesOf: (view: FarmerView) => readonly CharacterCycle[] = () => [],
     private readonly theftOf?: (id: string) => TheftGesture | undefined,
   ) {
     this.nameTags = new PlayerNames(scene)
@@ -256,7 +284,7 @@ export class RemoteFarmers {
       this.present.add(sessionId)
       let farmer = this.farmers.get(sessionId) ?? this.cameBack(sessionId, view.playerId, farmers)
       if (!farmer) {
-        farmer = new RemoteFigure(this.scene, view, now, undefined, undefined, this.onFarm)
+        farmer = new RemoteFigure(this.scene, view, now, undefined, this.cyclesOf(view))
         this.farmers.set(sessionId, farmer)
         this.players.set(sessionId, view.playerId)
         if (this.seeded) this.comings?.arrive(farmer)

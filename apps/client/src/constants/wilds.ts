@@ -45,6 +45,33 @@ export const WILD_SWING: Readonly<
 export const WILD_STAND_TILES = { weeds: 0.55, trunk: 0.95, rock: 0.75 } as const
 /** Stand points tried around the foot, this many, evenly round it; the reachable one nearest the farmer wins. */
 export const WILD_STAND_DIRECTIONS = 8
+/** This near a place worked out for the axe (trunkStands, tiles) the farmer is on it: no shuffle of a pixel or two. */
+export const TRUNK_STAND_SLACK_TILES = 0.08
+/**
+ * Where the axe bites (Lucas 2026-12-25: it went through the tree from some sides): `heightPx` over the ground, and
+ * `deepPx` into the wood from the side he stands on.
+ */
+export interface AxeBite {
+  heightPx: number
+  deepPx: number
+}
+/** In a trunk, as high as the drawn axe is on the cycle's hit frame; the head is seen beside the trunk, not over it. */
+export const TRUNK_BITE: AxeBite = { heightPx: 20, deepPx: 5 }
+/** A stump or a storm's trunk ends lower than that: he strikes down on its top, or the axe would stop in the air. */
+export const LOW_WOOD_BITE: AxeBite = { heightPx: 13, deepPx: 12 }
+/** The axe's head goes on this far ahead of the middle of its edge: this toe is what bites. */
+export const AXE_TOE_PX = 8
+/** The stumps, bare or with a sapling on them. */
+export const STUMP_STAGES: ReadonlySet<string> = new Set([WILD_FRAME.stump, WILD_FRAME.stumpSapling])
+/**
+ * The ways he faces to chop, when there is room: straight up or down the screen his own hat or the trunk hides the
+ * axe, and the blow seems to miss.
+ */
+export const CHOP_FACINGS: readonly Facing[] = ['left', 'right', 'up-left', 'up-right', 'down-left', 'down-right']
+/** Where a trunk's width is read in its picture (px over its foot), and the widest one is to each side of the foot. */
+export const TRUNK_LOOK = { heightsPx: [20, 16, 12], mostPx: 14 } as const
+/** The torn up root of a storm's trunk, as far as it goes to each side of where it stood (px): struck on its rim. */
+export const LYING_ROOT_PX = 20
 /** Walks to a piece before giving up, when something stops the farmer out of its reach. */
 export const WILD_WALK_TRIES = 3
 
@@ -63,12 +90,64 @@ export const WILD_HIT_FEEL = {
   shakeMs: 340,
   /**
    * The axe bites (Lucas 2026-12-11: a sideways blow with an impact on the tree): the farmer holds the bite this long,
-   * the camera gives a small knock, and chips burst on the side of the trunk the blow came from (tiles toward him).
+   * the camera gives a small knock and chips burst at the axe's edge (AXE_CHIPS).
    */
   holdMs: 90,
   cameraShakeMs: 80,
   cameraShakeIntensity: 0.003,
-  chipsTowardTiles: 0.3,
+} as const
+
+/**
+ * The last blow is the hardest one (Lucas 2026-12-25): more chips, a longer hold on the bite, a harder knock, and its
+ * chop sounds lower than the ones before it, which climb a scale, with the wood cracking over it.
+ */
+export const LAST_BLOW_FEEL = {
+  holdMs: 140,
+  cameraShakeMs: 110,
+  cameraShakeIntensity: 0.005,
+  semitones: -2,
+} as const
+
+/** How a blow of the axe that landed plays: the last one, or one the trunk stands. */
+export const chopFeelOf = (isLast: boolean) => (isLast ? LAST_BLOW_FEEL : WILD_HIT_FEEL)
+
+/**
+ * Wood chips burst where the axe's edge bites (`edge`, the point of the held axe on the cycle's impact frame), already
+ * open (the strip's first frame is one speck) and `backPx` toward the farmer. With no edge to read (another player's picture still loading) they come
+ * off the trunk on the farmer's side, this high.
+ */
+export const AXE_CHIPS = {
+  edge: 'machado.fio',
+  hitFrame: 3,
+  fromFrame: 1,
+  backPx: atDensity(3),
+  towardTiles: 0.3,
+  liftPx: atDensity(10),
+} as const
+
+/**
+ * Another player's blow (Lucas 2026-12-25): seen and heard whole this near (tiles), fainter from there on, not heard
+ * from `silentFromTiles`. It never moves this player's camera (critic 2026-12-26).
+ */
+export const OTHERS_CHOP = { wholeWithinTiles: 4, silentFromTiles: 12 } as const
+
+/**
+ * An axe too weak for the trunk (Lucas 2026-12-25: it looked like a good blow): the swing steps back off it (the
+ * cycle's frames) with a dull knock, rattles in his hands and is over `overMs` after the knock (critic: longer read as
+ * stuck); the trunk gives a hair, and no chip or leaf flies.
+ */
+export const WEAK_AXE_FEEL = {
+  bounceFromFrame: 3,
+  bounceToFrame: 2,
+  bounceMs: 90,
+  rattlePx: 1,
+  rattleEveryMs: 40,
+  rattles: 2,
+  overMs: 250,
+  joltPx: atDensity(1),
+  joltMs: 90,
+  semitones: -6,
+  gain: 0.7,
 } as const
 
 /**
@@ -158,11 +237,29 @@ export const TREE_FALL_FEEL = {
   bounceDegrees: 6,
   bounceMs: 150,
   fadeMs: 320,
+  /** It lies whole through its bounce, this long after landing, before it fades. */
+  liesMs: 300,
   /** The camera jolts when it lands (Phaser camera shake: ms and intensity). */
   shakeMs: 140,
   shakeIntensity: 0.004,
-  /** Where the dust rises: this far (tiles) from the foot, along the fall. */
-  dustReachTiles: 1.2,
+  /** Where the dust and the leaves rise: this far (tiles) from the foot, along the fall. */
+  dustTiles: [1.2],
+  dustScale: 1,
+  leavesTiles: [1.2],
+} as const
+
+/**
+ * A big tree lands like one (Lucas 2026-12-25): dust all along its trunk, leaves at its crown, a harder jolt, and it
+ * fades as it breaks into its many logs, so they never lie under it.
+ */
+export const BIG_TREE_FALL_FEEL = {
+  ...TREE_FALL_FEEL,
+  liesMs: 0,
+  shakeMs: 180,
+  shakeIntensity: 0.007,
+  dustTiles: [0.5, 1.3, 2.1],
+  dustScale: 1.5,
+  leavesTiles: [1.9, 2.6],
 } as const
 
 /**
@@ -171,9 +268,6 @@ export const TREE_FALL_FEEL = {
  */
 export const LOGS_TUMBLE_FEEL = {
   iconId: 'tora',
-  reachTiles: [0.6, 1.4],
-  /** Each log lands a little off the fall's line, by this share of its reach. */
-  spread: [0.4, -0.1, 0.25],
   staggerMs: 70,
   hopMs: 320,
   hopPx: atDensity(14),
@@ -183,6 +277,26 @@ export const LOGS_TUMBLE_FEEL = {
   /** On the grass this long before it flies to the bag: long enough to count them, no longer. */
   restMs: 180,
 } as const
+
+/**
+ * Where the logs of a piece come out and land, along the line it fell or lies on (`logHops`). Each leaves the wood at
+ * its own place of `leaves` (shares of the line) and lands at its place of `lands`, off the line by the next of `aside`
+ * (tiles; positive is nearer the camera).
+ */
+export interface LogSpread {
+  leaves: readonly [number, number]
+  lands: readonly [number, number]
+  aside: readonly number[]
+}
+/** A small tree's few logs come from its foot; a big tree's and a storm trunk's, from all along it (Lucas 2026-12-25). */
+export const LOG_SPREAD = {
+  smallTree: { leaves: [0, 0], lands: [0.4, 1], aside: [0.3, -0.1, 0.2] },
+  bigTree: { leaves: [0.1, 0.8], lands: [0.25, 1], aside: [0.45, -0.25, 0.15, 0.6, -0.05] },
+  stormTrunk: { leaves: [0.1, 0.8], lands: [0, 1.05], aside: [0.55, -0.4, 0.2, 0.8, -0.15] },
+  stump: { leaves: [0, 0], lands: [0.7, 1], aside: [0.35, -0.15] },
+} as const satisfies Record<string, LogSpread>
+/** How far (tiles) from its foot the logs of a piece that stood there may land, along its fall. */
+export const LOGS_REACH_TILES = { smallTree: 1.1, bigTree: 2.6, stump: 0.8 } as const
 
 /**
  * From the last blow until the trunk hits the ground: the tree breaks into its logs then (or on the server's answer,
@@ -231,13 +345,31 @@ export const FALLEN_TRUNK_POINTS: Readonly<Record<string, Readonly<{ base: Vec2;
 }
 
 /**
- * The last blow on a trunk a storm left (#305): it shrinks and splits where it lies, in chips and dust, before the
- * logs hop out (critic r1: never the logs under a fading trunk).
+ * The last blow on a trunk a storm left (#305) breaks it (Lucas 2026-12-25: it was gone in a blink): it cracks and sags
+ * in dust along the wood and leaves at the crown, the camera jolts, and it fades as its logs come out over it, from all
+ * along it, `logsAfterMs` later.
  */
-export const TRUNK_SPLIT_FEEL = { ms: 220, ease: 'Back.easeIn', scaleX: 0.9, scaleY: 0.45 } as const
+export const TRUNK_SPLIT_FEEL = {
+  ms: 380,
+  ease: 'Quad.easeIn',
+  scaleY: 0.8,
+  shakeMs: 150,
+  shakeIntensity: 0.006,
+  logsAfterMs: 200,
+} as const
 
-/** A pulled stump is wrenched up out of the ground, tilting away from the farmer, and gone (toco_arrancar's thud at 0.45 s). */
-export const STUMP_PULL_FEEL = { liftPx: atDensity(6), tiltDegrees: 18, ease: 'Back.easeIn', ms: 450 } as const
+/**
+ * A pulled stump is wrenched up out of the ground, tilting away from the farmer, and gone (toco_arrancar's thud at
+ * 0.45 s); what it gives comes out only then.
+ */
+export const STUMP_PULL_FEEL = {
+  liftPx: atDensity(10),
+  tiltDegrees: 18,
+  ease: 'Back.easeIn',
+  ms: 450,
+  fadesAfterMs: 330,
+  fadeMs: 120,
+} as const
 
 /** Picked twigs are drawn up into the farmer's hands (this high over his foot), shrinking, and are gone. */
 export const TWIGS_PICK_FEEL = { handPx: atDensity(14), scale: 0.6, ease: 'Sine.easeIn', ms: 260 } as const
@@ -300,8 +432,8 @@ export const ROCK_MARKS = {
 } as const
 
 /**
- * A blow the tool is too weak for (critic r1: show it, few words): the tool bounces off with a clang, a spark and a
- * shake of the piece, and a short toast with the icon of the tier it needs. Told to wait its turn instead, the thing
+ * A blow the tool is too weak for (critic r1: show it, few words): the pickaxe bounces off with a clang, a spark and a
+ * shake of the rock (the axe: WEAK_AXE_FEEL), and a short toast with the icon of the tier it needs. Told to wait its turn instead, the thing
  * shakes and a paper over it says the same for `noteHoldMs`, as on the mine's rocks.
  */
 export const TOO_WEAK_FEEL = { shakeMs: 120, holdMs: 140, noteHoldMs: 1800 } as const

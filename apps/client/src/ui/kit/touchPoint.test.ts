@@ -21,8 +21,9 @@ describe('aboveTouch', () => {
 describe('clearOfFarmer', () => {
   const farmer = { x: 180, headTop: 280 }
 
-  it('lifts an answer that would sit on the farmer to over his head', () => {
-    expect(clearOfFarmer({ x: 190, y: 300 }, farmer)).toEqual({ x: 190, y: 280 - TOUCH_FEEDBACK.overHead })
+  it('lifts an answer that would sit on the farmer whole over his head', () => {
+    const bottom = clearOfFarmer({ x: 190, y: 300 }, farmer).y + TOUCH_FEEDBACK.label.halfHeight
+    expect(bottom).toBe(farmer.headTop - TOUCH_FEEDBACK.overHead)
   })
 
   it('leaves alone an answer above his head or away from him', () => {

@@ -10,7 +10,6 @@ import {
   TRAIL_GATE_KIND,
   TRAIL_MAP,
   TRAIL_MSG,
-  TRAIL_PIECE,
   tileToWorld,
   vec2,
   wildSheetOf,
@@ -29,6 +28,7 @@ import {
   type TrailGate,
   type TrailGateMessage,
   type Vec2,
+  TRAIL_PIECE,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
@@ -490,9 +490,12 @@ export class TrailScene extends Phaser.Scene {
       const foot = tileToWorld(gate.x, gate.y, vec2())
       this.homePin = new HomePin(this, foot, this.farmerPin, pinBand, showPlace(foot))
     }
-    const sign = this.map.pieces.find((piece) => piece.piece === TRAIL_PIECE.villageSign)!
-    const signFoot = tileToWorld(sign.position.x, sign.position.y, vec2())
-    this.villagePin = new VillagePin(this, signFoot, [this.farmerPin, this.homePin], pinBand, showPlace(signFoot))
+    const roadEnd = doorCentre(road)
+    const roadEndFoot = tileToWorld(roadEnd.x, roadEnd.y, vec2())
+    this.villagePin = new VillagePin(this, roadEndFoot, [this.farmerPin, this.homePin], pinBand, () => {
+      this.audio.play(SOUND.tap)
+      walker.lookAtRoadEnd(roadEndFoot)
+    })
     this.pan = new CameraPan(
       this,
       (over) => !this.startsOnUi(over),

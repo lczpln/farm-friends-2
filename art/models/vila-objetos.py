@@ -8,6 +8,7 @@
 - "placa-fazenda" / "placa-vila": signposts whose board carries the place name, painted on in the piece's drawn
   part (critic, 2026-12-09): one board wide enough for "FAZENDA", one tall enough for "VILA DO" over "SINO".
 - "placa-vila-trilha": the arrow to the village, seen on the other diagonal on the trail.
+- "placa-morro": the arrow to the Morro de todos, at the end of the village's forest road.
 - "poste": a rural street lamp for the squares (critic, 2026-12-10): a wooden post with a short arm and a hanging
   lantern whose glass is lit (the game adds its light pool at night, PIECE_LIGHTS).
 
@@ -23,7 +24,8 @@ from common import art_box, art_cone, art_sphere, export, lathe, lathe_at, mater
 
 OUT = {"animais": "banca-animais.glb", "banca": "banca-feira.glb", "mural": "mural.glb", "banco": "banco.glb", "chafariz": "chafariz.glb",
        "placa-fazenda": "placa-fazenda.glb", "placa-vila": "placa-vila.glb",
-       "placa-vila-trilha": "placa-vila-trilha.glb", "poste": "poste.glb"}
+       "placa-vila-trilha": "placa-vila-trilha.glb",
+       "placa-morro": "placa-morro.glb", "poste": "poste.glb"}
 
 # The street lamp (art px at density 1): post height above its stone foot, arm length, lantern glass size.
 LAMP_POST_H = 30.0
@@ -37,7 +39,9 @@ AWNING_VALANCE = 3.0
 
 # Name boards: (width, height, bottom) in art px at density 1. The drawn letters in the pieces fit these.
 NAME_BOARDS = {"placa-fazenda": (58.0, 11.0, 9.0), "placa-vila": (56.0, 25.0, 8.0),
-               "placa-vila-trilha": (56.0, 25.0, 8.0)}
+               "placa-vila-trilha": (56.0, 25.0, 8.0), "placa-morro": (58.0, 25.0, 8.0)}
+# The arrow boards and the way each points along the board: -1 left, 1 right.
+ARROW_SIDE = {"placa-vila-trilha": -1, "placa-morro": 1}
 
 
 def object_name():
@@ -161,9 +165,11 @@ def placa_nome(name):
     for sx in (-w / 2 + 4, w / 2 - 4):
         art_box(f"post{sx}", (2.5, post_h, 2.5), (sx, post_h / 2, 0), slot("madeira-escura"))
     centre = (0, bottom + h / 2, 1.6)
-    if name == "placa-vila-trilha":
+    if name in ARROW_SIDE:
         x, y = w / 2, h / 2
         profile = [(-x, -y), (x, -y), (x, y), (-x, y), (-x, 20), (-x - 19, 0), (-x, -20)]
+        if ARROW_SIDE[name] > 0:
+            profile = [(-px, py) for px, py in reversed(profile)]
         prism("placa", profile, 1.5, slot("tabuas"), centre=centre)
     else:
         art_box("placa", (w, h, 1.5), centre, slot("tabuas"))

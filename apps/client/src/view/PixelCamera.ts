@@ -58,6 +58,11 @@ export class PixelCamera {
     this.apply()
   }
 
+  /** Glides to where a world point stands `share` down the view (0 its top, 0.5 its middle), and stays there. */
+  glideToShare({ x, y }: CameraTarget, share: number, ms: number): void {
+    this.glideTo({ x, y: y - (share - 0.5) * this.camera.worldView.height }, ms)
+  }
+
   /** Glides from where the view is to the target over `ms` (eased, the target may move meanwhile), then follows it. */
   glideTo(target: CameraTarget, ms: number): void {
     this.target = target

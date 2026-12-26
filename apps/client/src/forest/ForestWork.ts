@@ -5,13 +5,16 @@ import {
   FOREST_MSG,
   FOREST_TAKEN,
   FARM_REFUSAL,
-  MATERIAL_ID,
   TREE_PLANT_ENERGY,
   WILD_FRAME,
   wildSheetOf,
   isGrownWildId,
   isTreeFrame,
+  tileToWorld,
+  vec2,
   type Cell,
+  type CutResult,
+  type Vec2,
   type ForestGround,
   type PlantedPlace,
   type GameMap,
@@ -32,15 +35,20 @@ import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { SOUND } from '../constants/audio'
 import { ACTION, GROUND_TARGET } from '../constants/interaction'
 import { PIECE_LOOPS } from '../constants/motion'
-import { FOREST_TEXT, WILD_HIT_FEEL, WILD_TEXT, TREE_TRUNK_LANDS_MS, type WildAction } from '../constants/wilds'
+import { FOREST_TEXT, WILD_TEXT, type WildAction } from '../constants/wilds'
 import type { Player } from '../entities/Player'
-import { WildWork } from '../farm/WildWork'
+import { chopLoudness } from '../farm/chopEarshot'
+import { OthersChops } from '../farm/OthersChops'
+import { PieceXp } from '../farm/PieceXp'
+import { CHOP_SOUNDS, TreeChop, type Blow, type Felling } from '../farm/TreeChop'
 import { WildEffects } from '../farm/WildEffects'
+import { WildWork, type BlowResult } from '../farm/WildWork'
 import type { WorkEffects } from '../farm/WorkEffects'
 import type { Interactable } from '../interaction/Interactable'
 import type { Interactions } from '../interaction/Interactions'
 import { onRoomMessage } from '../net/onRoomMessage'
 import type { PositionReporter } from '../net/PositionReporter'
+import type { RemoteFarmers } from '../net/RemoteFarmers'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { PlayerStore } from '../state/PlayerStore'
@@ -49,18 +57,9 @@ import type { GroundShadows } from '../world/GroundShadows'
 import type { OcclusionFade } from '../world/OcclusionFade'
 import { addPieceImage, shadowStampOf } from '../world/PieceLayer'
 import { treeLook } from '../world/pieceName'
-import type { TippingShadow } from '../world/TippingShadow'
 import type { ScreenSpace } from '../farm/ScreenSpace'
 const WOODS = { day: 'amb_morro_aves', dusk: 'amb_morro_cigarras', night: 'amb_morro_grilos', water: 'amb_morro_sapos' }
-export const FOREST_SOUNDS = [
-  SOUND.chop,
-  SOUND.treeFalls,
-  SOUND.treePlant,
-  SOUND.logsLand,
-  SOUND.stumpPulled,
-  SOUND.toolTaken,
-  SOUND.toolStowed,
-]
+export const FOREST_SOUNDS = [...CHOP_SOUNDS, SOUND.treePlant, SOUND.toolTaken, SOUND.toolStowed]
 const REFUSAL_TEXT: Readonly<Record<string, string>> = {
   [FOREST_TAKEN]: FOREST_TEXT.alreadyFelled,
   [FARM_REFUSAL.noSeed]: FOREST_TEXT.noSeed,
@@ -79,17 +78,22 @@ interface Root {
   piece: MapPiece
   spot: WildSpot
   stage?: string | null
+  /** What the room's state still says stands here, when the last blow was shown ahead of it. */
+  felled?: string
 }
 
 /** Shared tree stages come from the room, never from the local player's farm. */
 export class ForestWork implements ChoreClearing {
   private readonly roots = new Map<number, Root>()
   private readonly look: WildEffects
+  private readonly chop: TreeChop
+  private readonly others: OthersChops
+  private readonly xp: PieceXp
   private readonly work: WildWork
   private seq = 0
   private wanted = ''
-  /** The blow the server has not answered yet. */
-  private pending: { seq: number; pieceId: number } | undefined
+  /** The blow the server has not answered yet; `isShown` once its bite was seen and heard. */
+  private pending: { seq: number; pieceId: number; isShown: boolean } | undefined
   private free: readonly Cell[] = []
   /** The hill as it was on arriving is on screen: what changes now pops up. */
   private synced = false
@@ -114,17 +118,28 @@ export class ForestWork implements ChoreClearing {
     private ground: ForestGround,
     /** The ground seeds can go in changed. */
     private onGroundChanged: () => void,
+    remote: RemoteFarmers,
   ) {
     this.look = new WildEffects(scene, effects, () => {})
+    this.chop = new TreeChop({
+      scene,
+      effects,
+      audio,
+      feedback,
+      toast,
+      player,
+      toScreen: (world) => space.toScreen(world),
+      imageOf: (id) => this.roots.get(id)?.image,
+      falling: (tree) => occlusion.falling(tree),
+    })
+    this.others = new OthersChops(scene, remote, () => player.position)
+    this.xp = new PieceXp(feedback)
     map.pieces.forEach((piece, i) => {
       const spot = ground.spots.get(piece.id)
       if (spot) this.roots.set(piece.id, { image: images[i]!, piece, spot })
     })
-    this.work = new WildWork(player, map.collision, ({ spot }) => {
-      if (this.pending) return 'again'
-      const seq = this.send(FOREST_MSG.work, { pieceId: spot.id, stage: this.wanted })
-      this.pending = seq === undefined ? undefined : { seq, pieceId: spot.id }
-      return this.pending ? 'again' : 'done'
+    this.work = new WildWork(player, map.collision, ({ spot }) => this.strike(spot), {
+      standsFor: ({ spot }) => this.chop.standsFor(spot, this.stageOf(spot.id)),
     })
     this.sync()
     onRoomMessage(room, FARM_MSG.doc, () => {
@@ -140,9 +155,34 @@ export class ForestWork implements ChoreClearing {
       this.pending = undefined
       if (!refusal) return
       // He may be on his way to the next tree by now.
-      if (this.work.current?.spot.id === pieceId) this.work.clear()
+      if (this.work.current?.spot.id === pieceId) this.work.pieceDown()
       this.refused(refusal)
     })
+  }
+  /** The axe reaches the tree: the server is asked, and the bite the rules foresee shows now, not on its answer. */
+  private strike(spot: WildSpot): BlowResult {
+    if (this.pending) return 'again'
+    const seq = this.send(FOREST_MSG.work, { pieceId: spot.id, stage: this.wanted })
+    if (seq === undefined) return 'done'
+    const shown = this.showOwnBite(spot)
+    this.pending = { seq, pieceId: spot.id, isShown: shown === 'bite' }
+    return shown === 'glance' ? 'glanced' : 'again'
+  }
+  /** Shows this player's blow by the rules the server judges it with; undefined when it will refuse it for another reason. */
+  private showOwnBite(spot: WildSpot): 'bite' | 'glance' | undefined {
+    const sheet = wildSheetOf(this.wanted)
+    if (!sheet || this.stageOf(spot.id) !== this.wanted) return undefined
+    const refusal = checkBlow(this.store.doc, sheet, this.store.now())
+    if (refusal === FARM_REFUSAL.toolTooWeak) {
+      this.chop.glance(spot)
+      return 'glance'
+    }
+    if (refusal) return undefined
+    this.chop.bite(spot, this.chop.ownBlow, this.hitsOn(spot.id) + 1 >= sheet.hits)
+    return 'bite'
+  }
+  private hitsOn(pieceId: number): number {
+    return (this.room.state as ForestView).trees.get(String(pieceId))?.hits ?? 0
   }
   /** Asks the server for one blow or one seed; the request's number, or undefined when it could not be sent. */
   private send(type: string, request: object): number | undefined {
@@ -180,41 +220,50 @@ export class ForestWork implements ChoreClearing {
       const planted = isGrownWildId(id)
       if (planted && !this.roots.has(id)) this.addPlanted({ id, u, v }, stage)
       const root = this.roots.get(id)
-      if (!root || root.stage === (stage || null)) continue
+      if (!root || root.felled === stage || this.others.holds(id)) continue
+      root.felled = undefined
+      if (root.stage === (stage || null)) continue
       const initial = root.stage === undefined && !(planted && this.synced)
-      if (planted && needsNewImage(root, stage)) this.redraw(root, stage)
-      const { piece, image, spot } = root
+      this.show(root, stage || null, planted || !initial)
       changed = true
-      root.stage = stage || null
-      this.interactions.removePiece(piece.id)
-      this.look.stopShiver(image)
-      image.setVisible(!!stage)
-      if (!stage) {
-        this.shadows.replace(piece.id, null)
-        continue
-      }
-      const look = treeLook(stage, piece.id)
-      const loop = PIECE_LOOPS[look]
-      if (image instanceof Phaser.GameObjects.Sprite) {
-        if (loop && this.scene.anims.exists(loop)) image.play({ key: loop, startFrame: 0 })
-        else image.stop()
-      }
-      if (!loop || !(image instanceof Phaser.GameObjects.Sprite)) image.setFrame(look)
-      image.setName(look)
-      this.shadows.replace(
-        piece.id,
-        shadowStampOf(this.scene.textures.get(PIECES_ATLAS_KEY), look, piece, image.x, image.y),
-      )
-      if (planted || !initial) this.occlusion.redrawn(image)
-      if (wildSheetOf(stage)) this.interactions.addPiece({ ...piece, piece: stage }, image)
-      if (!initial) {
-        if (isTreeFrame(stage)) this.look.treeGrew(image, spot.position)
-        else if (stage === WILD_FRAME.seedHole || stage === WILD_FRAME.seedSapling)
-          this.look.appear(image, spot.position, stage)
-      }
+      if (initial || !stage) continue
+      const { image, spot } = root
+      if (isTreeFrame(stage)) this.look.treeGrew(image, spot.position)
+      else if (stage === WILD_FRAME.seedHole || stage === WILD_FRAME.seedSapling)
+        this.look.appear(image, spot.position, stage)
     }
     this.synced = true
-    if (!changed) return
+    if (changed) this.groundChanged()
+  }
+  /** Shows what stands on a root now; `isNew` when its picture was not there as the hill was built. */
+  private show(root: Root, stage: string | null, isNew = true): void {
+    if (stage && isGrownWildId(root.spot.id) && needsNewImage(root, stage)) this.redraw(root, stage)
+    const { piece, image } = root
+    root.stage = stage
+    this.interactions.removePiece(piece.id)
+    this.chop.look.stopShiver(image)
+    image.setVisible(!!stage)
+    if (!stage) {
+      this.shadows.replace(piece.id, null)
+      return
+    }
+    const look = treeLook(stage, piece.id)
+    const loop = PIECE_LOOPS[look]
+    if (image instanceof Phaser.GameObjects.Sprite) {
+      if (loop && this.scene.anims.exists(loop)) image.play({ key: loop, startFrame: 0 })
+      else image.stop()
+    }
+    if (!loop || !(image instanceof Phaser.GameObjects.Sprite)) image.setFrame(look)
+    image.setName(look)
+    this.shadows.replace(
+      piece.id,
+      shadowStampOf(this.scene.textures.get(PIECES_ATLAS_KEY), look, piece, image.x, image.y),
+    )
+    if (isNew) this.occlusion.redrawn(image)
+    if (wildSheetOf(stage)) this.interactions.addPiece({ ...piece, piece: stage }, image)
+  }
+  /** What stands on the hill changed: where one walks and where seeds go. */
+  private groundChanged(): void {
     const planted = this.plantedPlaces()
     blockForest(
       this.map,
@@ -243,7 +292,7 @@ export class ForestWork implements ChoreClearing {
   private dropPulled(trees: ForestView['trees']): boolean {
     let dropped = false
     for (const [id, { image }] of this.roots) {
-      if (!isGrownWildId(id) || trees.has(String(id))) continue
+      if (!isGrownWildId(id) || trees.has(String(id)) || this.others.holds(id)) continue
       this.forget(id, image)
       this.shadows.replace(id, null)
       this.roots.delete(id)
@@ -257,7 +306,7 @@ export class ForestWork implements ChoreClearing {
     root.image = addPieceImage(this.scene, { ...root.piece, piece: stage })
   }
   private forget(id: number, image: Phaser.GameObjects.Image): void {
-    this.look.stopShiver(image)
+    this.chop.look.stopShiver(image)
     this.interactions.removePiece(id)
     this.occlusion.remove(image)
     image.destroy()
@@ -288,8 +337,8 @@ export class ForestWork implements ChoreClearing {
     const sheet = wildSheetOf(this.stageOf(pieceId) ?? '')
     if (!sheet) return { refusal: FARM_REFUSAL.nothingToCut, energy: 0 }
     const { doc } = this.store
-    const hits = (this.room.state as ForestView).trees.get(String(pieceId))?.hits ?? 0
-    return { refusal: checkBlow(doc, sheet, this.store.now()), energy: (sheet.hits - hits) * sheet.energyPerHit }
+    const hitsLeft = sheet.hits - this.hitsOn(pieceId)
+    return { refusal: checkBlow(doc, sheet, this.store.now()), energy: hitsLeft * sheet.energyPerHit }
   }
   refuse(pieceId: number, refusal: ClearingRefusal): void {
     const root = this.roots.get(pieceId)
@@ -304,62 +353,63 @@ export class ForestWork implements ChoreClearing {
     if (!free || target.target !== GROUND_TARGET) return target
     return { ...target, actions: [ACTION.walk, ACTION.plantTree] }
   }
+  /** A blow or a seed the server took, this player's or another's. */
   private animate({ pieceId, playerId, cut }: ForestEffect) {
-    const own = playerId === this.store.doc.id
-    if (own) {
-      const at = this.space.toScreen(this.player.sprite)
-      this.feedback.emit('worked', {
-        energy: cut ? wildSheetOf(cut.stage)!.energyPerHit : TREE_PLANT_ENERGY,
-        screenX: at.x,
-        screenY: at.y,
-      })
-      if (cut) this.player.holdPose(WILD_HIT_FEEL.holdMs)
-    }
+    const isOwn = playerId === this.store.doc.id
+    if (isOwn) this.worked(cut ? wildSheetOf(cut.stage)!.energyPerHit : TREE_PLANT_ENERGY)
+    const seat = isOwn ? undefined : this.seatOf(playerId)
     if (!cut) {
-      this.audio.play(SOUND.treePlant)
+      const loudness = seat ? chopLoudness(seat.farmer, this.player.position) : 1
+      if (loudness > 0) this.audio.play(SOUND.treePlant, undefined, loudness)
       return
     }
     const root = this.roots.get(pieceId)
     if (!root) return
-    const { spot, image } = root
-    const farmer = own
-      ? this.player.position
-      : ([...(this.room.state as ForestView).farmers.values()].find((p) => p.playerId === playerId) ?? spot.position)
-    if (!cut.felled) {
-      this.audio.playInRow(SOUND.chop)
-      this.look.trunkHit(image, spot, farmer)
-      return
-    }
-    if (own && this.work.current?.spot.id === pieceId) this.work.pieceDown()
-    let away = 1
-    if (cut.standing) {
-      this.audio.playInRow(SOUND.chop)
-      this.audio.play(SOUND.treeFalls)
-      away = this.look.treeFalls(cut.stage, spot, farmer, this.liftShadow(root, cut.stage))
-    } else {
-      this.audio.play(SOUND.stumpPulled)
-      this.look.stumpPulled(cut.stage, spot, farmer)
-    }
-    if (!own) return
-    this.scene.time.delayedCall(cut.standing ? TREE_TRUNK_LANDS_MS : 0, () => {
-      for (const drop of cut.drops) {
-        const fly = (point: { x: number; y: number }) => {
-          const at = this.space.toScreen(point)
-          this.feedback.emit('collected', { iconId: drop.itemId, screenX: at.x, screenY: at.y })
-        }
-        if (drop.itemId === MATERIAL_ID.lenha) {
-          this.audio.play(SOUND.logsLand)
-          this.look.logsTumble(spot, away, drop.qty, fly)
-        } else fly(image)
-      }
-    })
+    if (isOwn) this.ownBlowTaken(root, cut)
+    else this.others.struck(seat?.sessionId, root.spot, cut.felled, (blow) => this.othersBlowLands(root, cut, blow))
   }
-  /** The shadow of a tree felled now, to go down with it: the room says so before its state shows the stump. */
-  private liftShadow({ spot, stage }: Root, felled: string): TippingShadow | undefined {
-    const stamp = stage === felled ? this.shadows.stampOf(spot.id) : undefined
-    if (!stamp) return undefined
-    this.shadows.replace(spot.id, null)
-    return this.shadows.tipping(stamp)
+  private worked(energy: number): void {
+    const at = this.space.toScreen(this.player.sprite)
+    this.feedback.emit('worked', { energy, screenX: at.x, screenY: at.y })
+  }
+  /** The server took this player's blow: its bite showed as the axe struck, what it brings down shows now. */
+  private ownBlowTaken(root: Root, cut: CutResult): void {
+    const { spot } = root
+    const blow = this.chop.ownBlow
+    if (this.pending?.pieceId !== spot.id || !this.pending.isShown) this.chop.bite(spot, blow, cut.felled)
+    // The blow comes before the doc it changed.
+    const level = this.store.doc.progress.level + cut.levelsGained
+    this.xp.add(spot.id, { xp: cut.xp, levelsGained: cut.levelsGained, level }, cut.felled, () => this.onScreen(spot))
+    if (!cut.felled) return
+    this.others.drop(spot.id)
+    if (this.work.current?.spot.id === spot.id) this.work.pieceDown()
+    this.bringDown(root, cut, blow)
+    this.chop.breakUp(spot, cut.drops)
+  }
+  private othersBlowLands(root: Root, cut: CutResult, blow: Blow): void {
+    this.chop.bite(root.spot, blow, cut.felled)
+    if (cut.felled) {
+      this.xp.down(root.spot.id, () => this.onScreen(root.spot))
+      this.bringDown(root, cut, blow)
+    }
+    this.sync()
+  }
+  /** The last blow: the hill shows what it left at once, ahead of the room's state, and what stood there comes down. */
+  private bringDown(root: Root, felling: Felling, blow: Blow): void {
+    const stamp = root.stage === felling.stage ? this.shadows.stampOf(root.spot.id) : undefined
+    this.show(root, felling.standing)
+    root.felled = felling.stage
+    this.groundChanged()
+    this.chop.bringDown(root.spot, felling, blow, () => stamp && this.shadows.tipping(stamp))
+  }
+  /** Where a player is on the hill now, and on which seat. */
+  private seatOf(playerId: string): { sessionId: string; farmer: FarmerView } | undefined {
+    for (const [sessionId, farmer] of (this.room.state as ForestView).farmers)
+      if (farmer.playerId === playerId) return { sessionId, farmer }
+    return undefined
+  }
+  private onScreen({ position }: WildSpot): Vec2 {
+    return this.space.toScreen(tileToWorld(position.x, position.y, vec2()))
   }
   update(ms: number) {
     this.work.update(ms)

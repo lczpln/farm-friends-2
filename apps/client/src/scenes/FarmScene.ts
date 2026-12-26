@@ -26,6 +26,7 @@ import {
   REPAIRS,
   FARM_MSG,
   type BicaRun,
+  type CutNotice,
   FARM_COMMAND,
   FARM_REFUSAL,
   isMachineId,
@@ -114,7 +115,7 @@ import { ConnectionWatch } from '../net/ConnectionWatch'
 import { joinFarmRoom } from '../net/joinRoom'
 import { reloadIfJoinRequiresEntry } from '../net/outdatedClient'
 import { OwnerFarmSession, VisitorFarmSession } from '../net/OnlineFarmSession'
-import { RemoteFarmers } from '../net/RemoteFarmers'
+import { farmCyclesOf, RemoteFarmers } from '../net/RemoteFarmers'
 import { SmeltDelivery } from '../farm/SmeltDelivery'
 import { DaniloOnFarm } from '../farm/DaniloOnFarm'
 import { CedinhoTour, SKIP_TOUR_COMMAND } from '../farm/CedinhoTour'
@@ -487,7 +488,7 @@ export class FarmScene extends Phaser.Scene {
     this.look.setBlooms(() => crops.standing())
     if (this.room) {
       const comings = new FigureComings(this, (u, v, scale) => this.workEffects.playAtPoint(EFFECT.dust, u, v, scale))
-      this.remoteFarmers = new RemoteFarmers(this, this.room, comings, true, (id) => this.thefts?.gestureOf(id))
+      this.remoteFarmers = new RemoteFarmers(this, this.room, comings, farmCyclesOf, (id) => this.thefts?.gestureOf(id))
       this.danilo = new DaniloOnFarm(this, this.room, {
         boxBottom: () => Math.min(this.cornerTop, this.ui.chip.top ?? Infinity) - NPC_TALK_OVER_BAG,
         play: (id, semitones) => this.ui.audio.play(id, semitones),
@@ -637,7 +638,9 @@ export class FarmScene extends Phaser.Scene {
       feedback: this.feedback,
       toast: this.ui.toast,
       roomView: session.canWork ? undefined : (this.room?.state as WildStagesView | undefined),
+      others: session.canWork ? undefined : this.remoteFarmers,
       shakeLeavesLoose: (tree) => this.look.shakeLoose(tree),
+      falling: (tree) => this.look.occlusion.falling(tree),
       toScreen: (world) => this.space.toScreen(world),
       placed: (pieceId, foot) => this.interactions.moveFoot(pieceId, foot),
       added: (piece, image) => this.interactions.addPiece(piece, image),
@@ -659,6 +662,10 @@ export class FarmScene extends Phaser.Scene {
         this.groundLayer.waterRows(rows, (u, v) => this.workEffects.playAt(EFFECT.splash, u, v))
       })
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, stop)
+      const stopSeeingCuts = onRoomMessage<CutNotice>(this.room, FARM_MSG.cut, (notice) => {
+        if (this.currentArea === MAP_ID.farm && this.mapIn) this.clearing?.seen(notice)
+      })
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, stopSeeingCuts)
     }
     this.repairPieces = new RepairPieces({
       secondLevel: () => this.secondGarden?.bica ?? 0,

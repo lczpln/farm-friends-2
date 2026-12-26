@@ -112,6 +112,37 @@ describe('occlusion fade', () => {
     expect(image.alpha).toBe(1)
   })
 
+  it('keeps the farmer in sight through a tree that falls from in front of them, until it has gone by', () => {
+    const image = {
+      active: true,
+      depth: depthOfFoot(TREE_FOOT_Y),
+      alpha: 1,
+      displayHeight: TREE.height,
+      frame: { name: 'arvore' },
+      getBounds: () => TREE,
+      setAlpha(value: number) {
+        this.alpha = value
+        return this
+      },
+    }
+    const copy = image as unknown as Phaser.GameObjects.Image
+    let isOver = true
+    const fade = new OcclusionFade([], () => isOver)
+    fade.update(16, 50, 172)
+    fade.falling(copy)
+    expect(image.alpha).toBe(OCCLUDED_FOLIAGE_ALPHA)
+    fade.update(16, 50, 172)
+    expect(image.alpha).toBe(OCCLUDED_FOLIAGE_ALPHA)
+    isOver = false
+    fade.update(OCCLUSION_FADE_MS, 50, 172)
+    expect(image.alpha).toBe(1)
+    // Its own fade on the ground is no business of this one.
+    fade.update(16, 50, 172)
+    image.alpha = 0.3
+    fade.update(OCCLUSION_FADE_MS, 50, 172)
+    expect(image.alpha).toBe(0.3)
+  })
+
   it('shows what goes in the ground behind a crown for a while, with the farmer elsewhere', () => {
     const image = {
       depth: depthOfFoot(TREE_FOOT_Y),
