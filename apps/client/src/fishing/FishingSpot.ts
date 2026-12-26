@@ -51,6 +51,8 @@ export type FishingState = (typeof FISHING_STATE)[keyof typeof FISHING_STATE]
 
 /** What fishing tells the scene (sounds and motion live there). */
 export interface FishingHooks {
+  /** A player may have opened a panel while walking to the shore. */
+  closePanels: () => void
   lesson?: FishingLesson
   /** Only a server-confirmed cast spent energy. */
   spent: (energy: number, at: ScreenPoint) => void
@@ -135,6 +137,11 @@ export class FishingSpot {
   /** Inputs during the catch animation still belong to fishing, even after the rhythm game stops. */
   get ownsTap(): boolean {
     return this.active || this.showingCatch || (!!this.lastReel && this.session.pendingCommands > 0)
+  }
+
+  /** A HUD press never doubles as an early reel or a rhythm tap. */
+  pointerDown(pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[], onUi: boolean): void {
+    if (!this.lesson?.takesTap(pointer, over) && !onUi) this.tap()
   }
 
   /** The float on the water, for the water to rest and ring round it. */
@@ -289,6 +296,7 @@ export class FishingSpot {
 
   private enter(state: FishingState): void {
     if (state === this.state) return
+    if (this.state === FISHING_STATE.idle) this.hooks.closePanels()
     this.state = state
     this.hooks.angler.pose(state)
   }

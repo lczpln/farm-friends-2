@@ -606,6 +606,7 @@ export class FarmScene extends Phaser.Scene {
       (cell, action) => this.workFlow.worksCell(cell, action),
     )
     this.ui = new FarmUi(this, {
+      fishingBusy: () => !!this.fishing?.ownsTap,
       session,
       store: this.store,
       room: this.room,
@@ -891,6 +892,10 @@ export class FarmScene extends Phaser.Scene {
     this.ui.audio.load([SOUND.bobberSplash])
     this.fishing = new FishingSpot(this, session, this.ui.toast, {
       lesson,
+      closePanels: () => {
+        this.ui.bag.close()
+        this.ui.hud.closeMenu()
+      },
       spent: (energy, at) => this.feedback.emit('worked', { energy, screenX: at.x, screenY: at.y }),
       hooked: () => this.room && sendIfOpen(this.room, FARM_MSG.hooked),
       rodReady: () => this.touch.holdRod(),
@@ -1717,7 +1722,7 @@ export class FarmScene extends Phaser.Scene {
     this.store.onChange(() => {
       this.clearing.sync()
       this.ui.hud.updateEnergy(this.store.now())
-      this.ui.bag.refresh()
+      if (!this.ui.bag.showingBag) this.ui.bag.refresh()
       // The can's water and the seeds left change as the farmer works.
       this.touch.refreshToolChip()
       this.touch.refreshOpenSeedArc()

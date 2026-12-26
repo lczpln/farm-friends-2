@@ -36,6 +36,7 @@ import type { FarmSession } from './FarmSession'
 import type { ScreenSpace } from './ScreenSpace'
 
 export interface FarmUiParts {
+  fishingBusy: () => boolean
   session: FarmSession
   store: PlayerStore
   room: Room | undefined
@@ -91,6 +92,7 @@ export class FarmUi {
       play: (id) => this.audio.play(id),
     })
     this.hud = new FarmHud(scene, store, {
+      panelsBlocked: parts.fishingBusy,
       playerName: () => ownFarmerName(room),
       play: (id, semitones, gain) => this.audio.play(id, semitones, gain),
       onMenuOpen: () => {
@@ -142,7 +144,7 @@ export class FarmUi {
           this.toast.show('+' + (Math.floor(store.doc.energy.current) - Math.floor(before)) + ' de energia', 'energia')
       },
     )
-    this.bag = new BagPanel(scene, this.bagViews.bag, (id) => this.audio.play(id))
+    this.bag = new BagPanel(scene, this.bagViews.bag, (id) => this.audio.play(id), store, parts.fishingBusy)
     this.toast = new Toast(scene)
     listenForFriends(
       scene,

@@ -52,6 +52,7 @@ export interface HudSky {
 
 /** What the HUD's menu needs from its scene. */
 export interface FarmHudOptions {
+  panelsBlocked?: () => boolean
   /** The player's character name (the menu's card). */
   playerName(): string
   /** Plays a sound by its id, at a pitch in semitones and as loud as given (GameAudio). */
@@ -147,8 +148,10 @@ export class FarmHud {
       scene,
       store,
       () => {
+        if (options.panelsBlocked?.()) return false
         options.onMenuOpen()
         this.closeMenu()
+        return true
       },
       options.play,
     )
@@ -400,6 +403,7 @@ export class FarmHud {
   }
 
   private toggleMenu(options: FarmHudOptions): void {
+    if (options.panelsBlocked?.()) return
     if (this.friends.isOpen) return this.friends.close()
     if (!this.menu.isOpen) options.onMenuOpen()
     this.weather.close()
@@ -410,6 +414,7 @@ export class FarmHud {
 
   /** A tap on the thief tag opens its panel (#651), closing the others first. */
   private toggleThefts(options: FarmHudOptions): void {
+    if (options.panelsBlocked?.()) return
     if (!this.theftPanel.isOpen) {
       options.onMenuOpen()
       this.closeMenu()
@@ -419,6 +424,7 @@ export class FarmHud {
 
   /** A tap on the clock opens the weather panel (#306), closing the menu or the friends sheet first. */
   private toggleWeather(options: FarmHudOptions): void {
+    if (options.panelsBlocked?.()) return
     if (!this.weather.isOpen) {
       options.onMenuOpen()
       this.menu.close()
