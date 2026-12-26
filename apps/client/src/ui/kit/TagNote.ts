@@ -9,6 +9,7 @@ export interface TagWords {
   name: string
   line: string | null
   locked: boolean
+  lineIcon?: string
 }
 
 export interface TagNoteOptions {
@@ -19,6 +20,7 @@ export interface TagNoteOptions {
   staysOnTap?: boolean
   /** Kept this far inside the screen's edge: further for a wide paper, which would look pushed against it. */
   screenMargin?: number
+  onHide?(): void
 }
 
 /**
@@ -66,16 +68,17 @@ export class TagNote {
     const ink = (text: Phaser.GameObjects.BitmapText) =>
       text.setTintMode(Phaser.TintModes.FILL).setTint(BUBBLE_PAPER_COLOURS.outline)
     const title = ink(scene.add.bitmapText(0, 0, LABEL_FONT_KEY, words.name).setCenterAlign())
-    const lock = words.locked ? addIcon(scene, 0, 0, TAG_NOTE.lockIcon) : undefined
-    lock?.setDisplaySize(TAG_NOTE.lockSize, TAG_NOTE.lockSize)
-    const lockW = lock ? TAG_NOTE.lockSize + TAG_NOTE.lockGap : 0
+    const icon = words.locked ? TAG_NOTE.lockIcon : words.lineIcon
+    const mark = icon ? addIcon(scene, 0, 0, icon) : undefined
+    mark?.setDisplaySize(TAG_NOTE.lockSize, TAG_NOTE.lockSize)
+    const markW = mark ? TAG_NOTE.lockSize + TAG_NOTE.lockGap : 0
     const line = words.line
-      ? ink(scene.add.bitmapText(0, 0, LABEL_FONT_KEY, words.line).setMaxWidth(room - lockW))
+      ? ink(scene.add.bitmapText(0, 0, LABEL_FONT_KEY, words.line).setMaxWidth(room - markW))
       : undefined
-    const lineW = line ? lockW + line.width : 0
+    const lineW = line ? markW + line.width : 0
     const c = PAPER_PANEL_CORNER
     const width = Math.max(c * 2, Math.ceil(Math.max(title.width, lineW)) + padX * 2)
-    const lineH = line ? Math.max(line.height, lock ? TAG_NOTE.lockSize : 0) : 0
+    const lineH = line ? Math.max(line.height, mark ? TAG_NOTE.lockSize : 0) : 0
     const height = Math.max(c * 2, title.height + (line ? lineGap + lineH : 0) + padY * 2)
 
     // The paper's top left on the screen, clamped inside it; the tail slides along the foot to stay over the thing.
@@ -111,9 +114,9 @@ export class TagNote {
     if (line) {
       const rowTop = padY + title.height + lineGap
       const rowLeft = Math.round((width - lineW) / 2)
-      line.setPosition(rowLeft + lockW, rowTop + Math.round((lineH - line.height) / 2))
+      line.setPosition(rowLeft + markW, rowTop + Math.round((lineH - line.height) / 2))
       parts.push(line)
-      if (lock) parts.push(lock.setPosition(rowLeft + TAG_NOTE.lockSize / 2, rowTop + Math.round(lineH / 2)))
+      if (mark) parts.push(mark.setPosition(rowLeft + TAG_NOTE.lockSize / 2, rowTop + Math.round(lineH / 2)))
     }
     this.box = scene.add
       .container(left, top, parts)
@@ -134,6 +137,7 @@ export class TagNote {
     this.fade = undefined
     this.box?.destroy()
     this.box = undefined
+    if (this.words) this.options.onHide?.()
     this.words = null
   }
 }

@@ -1,6 +1,9 @@
 import { ANA_SHOP } from '../constants/anaShop'
 import { SHOP_TEXT } from '../constants/shop'
 import {
+  recipeFor,
+  mealBlock,
+  type OvenProduct,
   FISHING_SHOP,
   FORAGE_IDS,
   catalogueItems,
@@ -99,12 +102,15 @@ export interface FarmBagViews {
 
 /** The same Bolsa in every scene. Decorations stay visible outside their season and never quote a sale price. */
 export type PlaceAction = (id: PlaceableId) => BagAction
+type Eat = (product: OvenProduct, quality: number) => void
 export function createBagView(
   doc: PlayerDoc,
   holdSeed?: (id: string) => void,
   equip?: (id: string) => void,
   place?: PlaceAction,
   onLockedSeed?: (level: number, seedId: string) => void,
+  eat?: Eat,
+  now?: () => number,
 ): BagView {
   return {
     shop: true,
@@ -114,6 +120,16 @@ export function createBagView(
     cropOfSeed,
     actionOf: ({ itemId, quality, pendingLoot }) => {
       if (pendingLoot) return { label: 'Espólio', disabled: true }
+      const recipe = recipeFor(itemId)
+      if (recipe) {
+        if (doc.progress.level < recipe.level)
+          return { label: SHOP_TEXT.level(recipe.level), locked: true, disabled: true }
+        if (!eat) return { label: 'Comer na fazenda', locked: true, disabled: true }
+        const label = 'Comer +' + recipe.energy
+        const run = () => eat(recipe.product, quality)
+        if (now && mealBlock(doc, now())) return { label, locked: true, disabled: true, onDisabled: run }
+        return { label, icon: 'energia', run }
+      }
       if (quality === 0 && place && canPlaceHere(doc.location.mapId, itemId) && isPlaceableId(itemId))
         return place(itemId)
       if (isRodItem(itemId) || isBaitItem(itemId)) {
@@ -170,6 +186,7 @@ export function createFarmBagViews(
   equip?: (id: string) => void,
   place?: PlaceAction,
   onLockedSeed?: (level: number, seedId: string) => void,
+  eat?: Eat,
 ): FarmBagViews {
   // The session keeps this doc object (an online answer rebuilds it in place), so views may hold it.
   const doc = session.store.doc
@@ -184,6 +201,8 @@ export function createFarmBagViews(
     session.canWork ? equip : undefined,
     session.canWork ? place : undefined,
     onLockedSeed,
+    session.canWork ? eat : undefined,
+    () => session.store.now(),
   )
   const toShip: BagView = {
     shop: true,

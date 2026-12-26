@@ -18,6 +18,7 @@ import type { VillageNpcId } from '../village/villageNpcs'
 export const UNLOCK = {
   mina: 'mina',
   monjolo: 'monjolo',
+  forno: 'forno',
   ponte: 'ponte',
   estufa: 'estufa',
   estufa4: 'estufa-4',

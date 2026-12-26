@@ -1,0 +1,56 @@
+{
+ "id": "tomate-seco",
+ "label": "Tomate seco",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@fruta+2",
+   "B": "@fruta",
+   "C": "@fruta-1",
+   "D": "@fruta-2",
+   "E": "@fruta-3",
+   "F": "@laranja+1",
+   "G": "@milho+1",
+   "H": "@fruta+1",
+   "I": "@laranja-1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "...............BBBCBCB..........",
+   "............BBHAHBBBHBC.........",
+   "..........BHHBDDFDDCHBCC........",
+   "..........AHBDFGCDGFDHBC........",
+   "..........HBDFGCBCDCFDCD........",
+   ".......BHDDCBBBGFDCD..BBBC......",
+   "......CHBFGFBBBCCCDBHHBBBBHC....",
+   ".....DCHBBDDDCCDHAHBCDCBFHBBC...",
+   "....ECDHHHBBBBAHBDFGDDDCDHIBC...",
+   ".....EECCCDBBHHCBFGDBBBDFFDBC...",
+   ".....BBBBCCHHCCCDBBBFGBBBGDBC...",
+   "....BHBHBBHBFGFDBFFFFCDCDFDBC...",
+   "....HBDGDDCBBBDHBBBDDDFFBCCCD...",
+   "....HBDCDGHBDDDHBCBBBBBHBCCDD...",
+   ".....CBBBDFFFDCDDCCBCCCCCDEED...",
+   ".......CHBBBBDDDCDEEEEDDDDD.....",
+   "............DCHHHBBBCDD.........",
+   "..............DCCCDEED..........",
+   ".................EEEE...........",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

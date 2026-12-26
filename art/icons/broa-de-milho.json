@@ -1,0 +1,56 @@
+{
+ "id": "broa-de-milho",
+ "label": "Broa de milho",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@milho+2",
+   "B": "@milho+1",
+   "C": "@milho",
+   "D": "@milho-1",
+   "E": "@laranja-1",
+   "F": "@laranja-2",
+   "G": "@laranja-3",
+   "H": "@palha+2",
+   "I": "@palha+1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "............BBBBCCCC............",
+   ".........BBBAAABBAADBCC.........",
+   ".......BBAAAHBBBHIEBBCCCD.......",
+   "......BAAAAHBBHHEBBBHICCDD......",
+   ".....BAAAHIIBHIEDBBHIEDCCDD.....",
+   "....BAAHIIIBHIDBBHIEBBCCDDE.....",
+   "...BAAHIIEBHEDBBHIEDBCCCDDED....",
+   "...BAAIIEDBHEDBBHEDBBCCCDDEED...",
+   "..BAAIEDBBEBCBHEDBBCCCCDDDEEE...",
+   "..BABEDBBBBBBCEDBBBCCCDDDDEEEF..",
+   "..ABBBBABBBBBBCBCCCCDDDDDDEEEF..",
+   "..BBBBBCBBBBBCCCCCCCCDDDEEEEEF..",
+   "..BBCBBCCCCCCCCCDDDDDDDDEEEEFF..",
+   "..CBCCCCCCDCCDDDDDDDDEEEEEFFFG..",
+   "..CCDCDDDDDDDDDDDDEEEEEEEFFFGG..",
+   "...CDDDDDDDDEDEEEEEEEEEFFFFGG...",
+   "....DEDEEEEEEEEEEEEEFFFFFGGG....",
+   ".....EEEEEEEEFFEFFFFFFFGGGG.....",
+   ".......EFFFFFFFFFFFGGGGGG.......",
+   "..........FFFGGGGGGGGG..........",
+   ".............GGGGGG.............",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

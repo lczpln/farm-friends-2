@@ -1,6 +1,8 @@
 import { machineCountdown } from '../edit/machineActions'
 import { NOTHING_OVERHEAD } from '../chores/pinPose'
 import { SceneChores } from '../chores/SceneChores'
+import { mealBlock } from '@ff2/shared'
+import { Oven } from '../farm/Oven'
 import { Monjolo } from '../farm/Monjolo'
 import { Workbench } from '../farm/Workbench'
 import { FarmDecorations } from '../farm/FarmDecorations'
@@ -272,6 +274,8 @@ export class FarmScene extends Phaser.Scene {
   private ui!: FarmUi
   private farmInput!: FarmInput
   private monjolo?: Monjolo
+  private lastMealBlock?: ReturnType<typeof mealBlock>
+  private oven?: Oven
   private bench?: Workbench
   private touch!: FarmTouch
   private sites!: FarmSites
@@ -301,6 +305,7 @@ export class FarmScene extends Phaser.Scene {
     this.mover = undefined
     this.syncEdit = undefined
     this.monjolo = undefined
+    this.oven = undefined
     this.bench = undefined
     this.waitingAtGate = false
     this.interior = undefined
@@ -759,6 +764,19 @@ export class FarmScene extends Phaser.Scene {
       note: new TagNote(this, () => this.ui.hud.bottom),
       toScreen: (world) => this.space.toScreen(world),
     })
+    const oven = this.repairPieces.imageOf(REPAIR_ID.forno)
+    if (oven)
+      this.oven = new Oven(
+        this,
+        session,
+        this.ui,
+        this.space,
+        oven,
+        this.map.pieces[pieceImages.indexOf(oven)]!.id,
+        this.look.lighting,
+        () => this.repairsNow().oven,
+        () => this.feedback.emit('bagFull', { toast: true }),
+      )
     const mill = this.repairPieces.imageOf(REPAIR_ID.monjolo)
     if (mill) this.monjolo = new Monjolo(this, session, this.ui, this.space, mill, () => this.repairsNow().mill)
     const doghouse = this.repairPieces.imageOf(REPAIR_ID.casinha)
@@ -1415,6 +1433,7 @@ export class FarmScene extends Phaser.Scene {
     })
     this.touch = new FarmTouch({
       monjolo: () => this.monjolo,
+      oven: () => this.oven,
       bench: () => this.bench,
       decorate: (id) => {
         this.bubbles.close()
@@ -1717,6 +1736,11 @@ export class FarmScene extends Phaser.Scene {
       this.look.occlusion.reveal(x, y, 2 * FARM_REFRESH_MS, true)
     }
     this.ui.hud.updateEnergy(now)
+    const blocked = mealBlock(this.store.doc, now)
+    if (blocked !== this.lastMealBlock) {
+      this.lastMealBlock = blocked
+      this.ui.bag.refresh()
+    }
     this.tour?.refresh(now)
     // A visitor sees a repair Tio finished on the owner's farm (the room's view).
     this.repairPieces?.sync()
@@ -1836,6 +1860,7 @@ export class FarmScene extends Phaser.Scene {
   private step(deltaMs: number): void {
     this.repairPieces?.site?.update(deltaMs)
     this.syncEdit?.()
+    this.oven?.update(!!this.mover?.active || this.currentArea !== MAP_ID.farm, this.bubbles.selectedPiece)
     this.monjolo?.update(!!this.mover?.active || this.currentArea !== MAP_ID.farm)
     this.bench?.update(!!this.mover?.active || this.currentArea !== MAP_ID.farm)
     this.mover?.update(deltaMs, this.connection?.blocksPlay ?? false)

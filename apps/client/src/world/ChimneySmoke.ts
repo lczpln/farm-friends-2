@@ -41,7 +41,8 @@ export class ChimneySmoke {
     const share = Math.max(-1, Math.min(1, wind / SMOKE.fullKmh))
     for (let i = 0; i < this.plumes.length; i++) {
       const { building, mouth, image, leaning } = this.plumes[i]!
-      image.setVisible(building.visible && storm < 1)
+      const lit = !building.name.startsWith('forno_') || building.frame.name.startsWith('forno_chama')
+      image.setVisible(lit && building.visible && storm < 1)
       if (!image.visible) continue
       const side = building.flipX ? -1 : 1
       image

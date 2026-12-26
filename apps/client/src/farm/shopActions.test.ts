@@ -1,4 +1,7 @@
 import { CROPS, FARM_REFUSAL, VILLAGE_MSG, type FishingGearReply, type StallResultReply } from '@ff2/shared'
+import { ovenView } from '../ui/OvenBook'
+import { shopPages } from '../ui/bag/shopModel'
+import { bakeLabel, firstRecipe, ovenRecipes } from './ovenRecipes'
 import { AnaShop } from '../village/AnaShop'
 import { unlockLook } from '../ui/levelUp/UnlockBadge'
 import { FarmChest, type FarmChestParts } from './FarmChest'
@@ -40,6 +43,74 @@ function player() {
   return doc
 }
 describe('the shared shop receipt', () => {
+  it('prioritizes common ingredients and excludes locked recipes and mixed tiers', () => {
+    const doc = player()
+    doc.progress.level = 18
+    addItem(doc.inventory, 'lenha', 1)
+    addItem(doc.inventory, 'fuba', 1, 3)
+    addItem(doc.inventory, 'batata', 1, 0)
+    addItem(doc.inventory, 'batata', 1, 1)
+    addItem(doc.inventory, 'tomate', 2)
+    const choices = ovenRecipes(doc)
+    expect(choices.filter((r) => r.available).map((r) => r.recipe.product)).toEqual(['broa-de-milho'])
+    addItem(doc.inventory, 'batata', 1, 1)
+    addItem(doc.inventory, 'batata', 2, 2)
+    expect(ovenRecipes(doc)[2]).toMatchObject({ quality: 1, have: 2, available: true })
+    expect(bakeLabel(ovenRecipes(doc)[2]!)).toBe('Assar · batata boa')
+    expect(bakeLabel(choices[0]!)).toBe('Assar · fubá perfeito')
+    addItem(doc.inventory, 'abobora', 1, 3)
+    expect(bakeLabel(ovenRecipes(doc)[1]!)).toBe('Assar · abóbora perfeita')
+    addItem(doc.inventory, 'abobora', 1)
+    expect(firstRecipe(ovenRecipes(doc)).product).toBe('doce-de-abobora')
+  })
+
+  it('uses full shop pages, preselects the first affordable common recipe per page and names premium ingredients', () => {
+    const doc = player()
+    doc.progress.level = 18
+    addItem(doc.inventory, 'lenha', 3)
+    addItem(doc.inventory, 'fuba', 1, 3)
+    addItem(doc.inventory, 'batata', 2)
+    const bake = vi.fn()
+    const view = ovenView(doc, bake, vi.fn())
+    const four = view.entries()
+    expect(four).toHaveLength(4)
+    expect(four.every((e) => e.quality === 0)).toBe(true)
+    expect(view.firstPick!(four)).toBe(2)
+    expect(view.actionOf!(four[1]!)).toMatchObject({ disabled: true, label: 'Falta abóbora' })
+    expect(view.actionOf!(four[3]!)).toMatchObject({ disabled: true, locked: true })
+    expect(view.detailsOf!(four[2]!, 1)).toEqual([
+      [{ icon: 'energia' }, '+9', '·', { icon: 'relogio' }, '4 h'],
+      [{ icon: 'batata' }, 'Batata', { text: '2/2', warn: false }],
+      [{ icon: 'lenha' }, 'Lenha', { text: '3/1', warn: false }],
+    ])
+    const pages = shopPages({ ...view, entries: () => Array.from({ length: 18 }, (_, i) => four[i % 4]!) }, 15)
+    expect(pages.map((p) => p.entries.length)).toEqual([15, 3])
+    expect(view.firstPick!(pages[1]!.entries)).toBe(1)
+    expect(bake).not.toHaveBeenCalled()
+    const action = view.actionOf!(four[0]!)!
+    expect(action.label).toBe('Assar · fubá perfeito')
+    action.run!(1, cell)
+    expect(bake).toHaveBeenCalledWith(expect.objectContaining({ product: 'broa-de-milho' }), 3)
+  })
+
+  it('only offers an unlocked meal at home with room for energy and the shared wait over', () => {
+    const doc = player()
+    doc.progress.level = 21
+    const now = at(6)
+    addItem(doc.inventory, 'tomate-seco', 1, 2)
+    const eat = vi.fn()
+    const farm = createBagView(doc, undefined, undefined, undefined, undefined, eat, () => now)
+    const entry = farm.entries()[0]!
+    expect(createBagView(doc).actionOf?.(entry)).toMatchObject({ locked: true, disabled: true })
+    doc.energy.current = doc.energy.max
+    expect(farm.actionOf?.(entry)).toMatchObject({ locked: true, disabled: true })
+    doc.energy.current -= 5
+    doc.satisfiedUntil = now + 1
+    expect(farm.actionOf?.(entry)).toMatchObject({ locked: true, disabled: true })
+    doc.satisfiedUntil = now
+    farm.actionOf?.(entry)?.run?.(1, cell)
+    expect(eat).toHaveBeenCalledWith('tomate-seco', 2)
+  })
   it('equips only seeds, only on the owner farm, without consuming them', () => {
     const doc = player()
     doc.progress.level = CROPS.find((c) => c.id === 'milho')!.unlockLevel
@@ -160,7 +231,10 @@ describe('the shared shop receipt', () => {
     const doc = player()
     const order = vi.fn()
     const view = repairView(doc, () => at(6), order)
-    const [station, dog, mill, workshop] = view.entries()
+    const entries = view.entries()
+    const [station, dog, mill, oven] = entries
+    const workshop = entries.find((e) => e.itemId === 'engenho')
+    expect(view.actionOf?.(oven!)).toMatchObject({ label: 'Libera no nível 16', disabled: true })
     expect(view.actionOf?.(station!)).toMatchObject({ locked: true, disabled: true })
     expect(dog?.mystery).toBeUndefined()
     expect(view.actionOf?.(mill!)).toMatchObject({ locked: true, disabled: true })
