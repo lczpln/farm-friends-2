@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { GATE_TAG } from '../constants/trail'
-import { gateFitsView, gateInSight, insetInView } from './gateSight'
+import { gateFitsView, gateInSight, insetInView, nearestFirst } from './gateSight'
 
 const { showTiles, hideTiles, sight } = GATE_TAG
 const FAR = { farmerTiles: Infinity, lookTiles: 0, insetPx: -1 }
@@ -39,5 +39,12 @@ describe('gate plaque in sight', () => {
     const view = { left: 100, right: 900, top: 0, bottom: 1600 }
     expect(insetInView({ x: 200, y: 800 }, view, 0.5)).toBe(50)
     expect(insetInView({ x: 950, y: 800 }, view, 1)).toBe(-50)
+  })
+})
+
+describe('order the plaques take their places in', () => {
+  it('starts with the nearest gate and keeps the order of the others', () => {
+    expect([...nearestFirst(['a', 'b', 'c'], 'b')]).toEqual(['b', 'a', 'c'])
+    expect([...nearestFirst(['a', 'b'], undefined)]).toEqual(['a', 'b'])
   })
 })
