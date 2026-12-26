@@ -2,6 +2,7 @@ import type Phaser from 'phaser'
 import { formatDuration, type CropSheet } from '@ff2/shared'
 import { HUD_SCENE } from '../../constants/entryArt'
 import { HUD_FONT_KEY } from '../../constants/entry'
+import { PERK_TAG } from '../../constants/reputation'
 import { INFO_KEY, TEAR_HOLE } from '../../constants/seedTear'
 import { DURATION_ICON } from '../duration'
 import { addIcon } from '../icons'
@@ -13,7 +14,7 @@ export const SEED_HERO_X = 37
 
 /**
  * A seed's receipt: its base time (the Bolsa) or, in a shop, its price rows (`front`, #648), on paper that the "i"
- * tears off its facts (Lucas 2026-12-26). The torn sheet covers the rows until it closes and never takes a touch
+ * tears off its facts (Lucas 2026-12-26), with its price `tag`. The torn sheet covers the rows until it closes and never takes a touch
  * from the action, the stepper or the grid. `tear` is the caller's: a receipt drawn anew goes on from there.
  */
 export function seedCard(
@@ -25,6 +26,7 @@ export function seedCard(
   label: ReceiptLabel,
   tear: TearState,
   front?: Phaser.GameObjects.GameObject[],
+  tag?: Phaser.GameObjects.Container,
 ): TornPaper {
   const add = scene.add
   const paper = add.container()
@@ -36,6 +38,7 @@ export function seedCard(
       label(formatDuration(crop.growMs), 151, 338, 138),
     ]),
   ])
+  if (tag) paper.add(tag)
   const info = add.container()
   info.add([
     add.image(0, 0, HUD_SCENE.closeButton).setDisplaySize(INFO_KEY.size, INFO_KEY.size),
@@ -54,6 +57,8 @@ export function seedCard(
     const torn = onStrip ? tearAt < button.x : tear.open
     info.setVisible(!torn)
     close.setVisible(torn)
+    // The price tag reaches a little past the hole's ragged end: once the tear has passed it, it is gone with the strip.
+    tag?.setVisible(tearAt > tag.x - PERK_TAG.width / 2)
   }
   const torn = new TornPaper(scene, paper, tear, () => paintSeedFacts(scene, crop, label), mark)
   const at = detail.list.indexOf(button)

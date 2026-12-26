@@ -98,7 +98,7 @@ export const SEED_FACTS = {
   climateMax: 100,
   drop: { x: 175, icon: 'gota-cheia' },
   water: { x: 186, max: 70 },
-  note: { x: 28, y: 70, max: 256 },
+  note: { x: 23, y: 70, max: 258 },
 } as const
 
 export const SEED_FACT_TEXT = {

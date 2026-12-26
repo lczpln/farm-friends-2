@@ -417,8 +417,8 @@ export class ShopControls {
       const info = this.target('info', 266, tagged ? PERK.infoY : 322, 46, 46)
       this.heroAt.x = SEED_HERO_X
       const front = quoted ? this.quoteRows(lines, tagged) : undefined
-      if (perk) front?.push(perkTag(this.scene, PERK.x, PERK.seedY, perk))
-      this.card = seedCard(this.scene, this.detail, hero, info, crop, this.label.bind(this), this.tear, front)
+      const tag = perk && perkTag(this.scene, PERK.x, PERK.seedY, perk)
+      this.card = seedCard(this.scene, this.detail, hero, info, crop, this.label.bind(this), this.tear, front, tag)
     } else if (action?.price && price !== undefined) {
       this.detail.add(hero)
       this.pricePicker(action.price, price)

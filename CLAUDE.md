@@ -642,6 +642,12 @@ it was drawn by the same artist as that house.
   `ShopInput` fires the action on a matching release. Only the minus and plus controls step on press and repeat
   while held. Tap the count to toggle one and maximum. Purchases start at one. Sales, transfers and smelting start
   at the available maximum. Moving off a control, losing focus or cancelling a pointer stops the repeat. Esc closes.
+- A seed's "i" (Lucas 2026-12-26; Bolsa, crate and stall alike): `ui/bag/seedCard` tears the receipt off its facts, right to
+  left. `TornPaper` moves the front, `tearPose` (pure) says where it is and what is left to do, `seedFacts` paints the sheet
+  underneath into one picture, numbers in `constants/seedTear.ts`, art in the one scene `hud-ficha-rasgo` (pieces `rasgo-*`). How
+  far it is torn (`TearState`) belongs to `ShopControls`: a new quantity or a purchase redraws the receipt and the tear goes on, a
+  tap in the middle turns it back from there, another seed starts whole. A map that opens the Bolsa loads `SOUND.paperTears`
+  and `SOUND.paperCloses`.
 - `farm/SeedCrate` and `village/LurdinhaStall` share `farm/shopActions.buyAction` with the carpenter. The selector
   respects stock, stack limit, balance and free room. Tia's Sementes and Vender tabs send `stallBuy` and `stallSell`.
   `stallUnitPrice` rounds per unit at the selected quality.
