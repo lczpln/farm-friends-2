@@ -496,7 +496,8 @@ export class ForestScene extends Phaser.Scene {
   }
 
   override update(_time: number, deltaMs: number): void {
-    if (!this.room || !this.walker || this.connection?.blocksPlay) return
+    if (!this.room || !this.walker) return
+    if (this.connection?.blocksPlay) return this.work.hideVisitor()
     try {
       this.step(deltaMs)
     } catch (error) {

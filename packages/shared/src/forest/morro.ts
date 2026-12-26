@@ -19,6 +19,29 @@ export const FOREST_MSG = {
   readRanking: 'forest-read-ranking',
   ranking: 'forest-ranking',
 } as const
+/**
+ * Authored adult trunks on maps/morro.tmj with a clear sightline to the face.
+ * Side is relative to the trunk, looking at the screen. Other trees disappear under a nearer crown.
+ */
+export const FOREST_PEEK_SIDE: Readonly<Record<number, 'left' | 'right'>> = {
+  3: 'left',
+  9: 'left',
+  24: 'right',
+  50: 'right',
+  55: 'right',
+  78: 'left',
+  91: 'left',
+  95: 'left',
+  113: 'right',
+  132: 'right',
+  137: 'right',
+  156: 'left',
+  159: 'left',
+  169: 'right',
+  171: 'left',
+  178: 'left',
+}
+
 export const FOREST_TAKEN = 'forest-taken'
 export const FOREST_SEED = 'plantTree'
 export interface ForestWork {
@@ -59,6 +82,8 @@ export interface ForestDoc {
   /** By an id from `nextId`, in the range of a farm's grown things. */
   planted: Record<string, PlantedForestTree>
   nextId: number
+  /** The evening last visited and its tree. A zero records a quiet night. */
+  visitor?: { night: number; tree: number }
 }
 export const upgradeForestDoc = createDocUpgrader<ForestDoc>({
   kind: 'forest doc',

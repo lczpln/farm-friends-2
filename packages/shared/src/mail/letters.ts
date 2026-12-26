@@ -17,6 +17,7 @@ import type { VillageNpcId } from '../village/villageNpcs'
 /** What a letter can announce; each has its seal icon (`desbloqueio-<id>`, #291). Which unlocks write is #290. */
 export const UNLOCK = {
   mina: 'mina',
+  monjolo: 'monjolo',
   ponte: 'ponte',
   estufa: 'estufa',
   estufa4: 'estufa-4',

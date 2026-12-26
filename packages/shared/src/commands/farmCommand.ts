@@ -69,6 +69,8 @@ export const FARM_COMMAND = {
   /** Moves a piece of the owner's farm to another spot (#257, edit mode). */
   mover: 'mover',
   bica: 'bica',
+  moerMilho: 'moerMilho',
+  pegarFuba: 'pegarFuba',
   construirMaquina: 'construirMaquina',
   pegarMaquina: 'pegarMaquina',
   construir: 'construir',
@@ -293,6 +295,8 @@ export type PlayerCommand =
   | MilkCommand
   | MoveCommand
   | { type: typeof FARM_COMMAND.readBuild; startedAt: number }
+  | { type: typeof FARM_COMMAND.moerMilho; quality: number }
+  | { type: typeof FARM_COMMAND.pegarFuba }
   | { type: typeof FARM_COMMAND.construirMaquina; machine: MachineId }
   | { type: typeof FARM_COMMAND.pegarMaquina }
   | { type: typeof FARM_COMMAND.bica; garden: GardenId; level: number }
@@ -384,6 +388,9 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
       return isCell(raw.u) && isCell(raw.v) ? { type: raw.type, u: raw.u, v: raw.v } : null
     case FARM_COMMAND.construirMaquina:
       return isMachineId(raw.machine) ? { type: raw.type, machine: raw.machine } : null
+    case FARM_COMMAND.moerMilho:
+      return isQuality(raw.quality) ? { type: raw.type, quality: raw.quality } : null
+    case FARM_COMMAND.pegarFuba:
     case FARM_COMMAND.pegarMaquina:
     case FARM_COMMAND.deitar:
     case FARM_COMMAND.acordar:

@@ -1,3 +1,4 @@
+import { MONJOLO } from '../constants/monjolo'
 import { MACHINES, MACHINE_IDS } from '../constants/machines'
 import { FISHING_SHOP, FISH, fishItemId, RODS, rodItemId } from '../fishing/catalogue'
 import { CROPS } from './crops'
@@ -63,6 +64,7 @@ for (const id of BAR_ITEM_IDS) {
   items.set(id, { id, kind: ITEM_KIND.bar, name: BAR_ITEM_NAMES[id]!, sellPrice: 0 })
 }
 
+items.set(MONJOLO.product, { id: MONJOLO.product, kind: ITEM_KIND.flour, name: 'Fubá', sellPrice: MONJOLO.price })
 items.set(COOP_ITEM_ID.racao, { id: COOP_ITEM_ID.racao, kind: ITEM_KIND.feed, name: 'Ração', sellPrice: 0 })
 items.set(COOP_ITEM_ID.ovo, { id: COOP_ITEM_ID.ovo, kind: ITEM_KIND.egg, name: 'Ovo', sellPrice: EGG_BASE_PRICE })
 

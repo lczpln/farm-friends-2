@@ -35,6 +35,19 @@ function farm(overrides: { level?: number; reis?: number; wood?: number; stone?:
 }
 
 describe('ordering a repair', () => {
+  it('charges once for the monjolo and uses only Tio’s working hours', () => {
+    const d = farm({ level: 12, reis: 18000, wood: 40, stone: 60 })
+    expect(orderRepair(d, 'monjolo', at(18), true)).toBe(REPAIR_REFUSAL.level)
+    d.progress.level = 13
+    expect(orderRepair(d, 'monjolo', at(18), true)).toBeNull()
+    expect(d.wallet.reis).toBe(0)
+    expect(countOf(d.inventory, 'lenha')).toBe(0)
+    expect(countOf(d.inventory, 'pedra')).toBe(0)
+    expect(settleBuilds(d, at(8, 11) - 1)).toEqual([])
+    expect(settleBuilds(d, at(8, 11))).toHaveLength(1)
+    expect(d.repairs.monjolo).toBe(1)
+    expect(checkOrderRepair(d, 'monjolo', true)).toBe(REPAIR_REFUSAL.done)
+  })
   it('builds the station one level at a time at the three agreed prices, levels and working times', () => {
     const doc = farm()
     const rows = [

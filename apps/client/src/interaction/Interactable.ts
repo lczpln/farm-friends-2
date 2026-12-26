@@ -32,6 +32,7 @@ export interface Interactable {
 
 /** One bubble: an action, or a seed of the planting arc (with how many the bag holds). */
 export interface BubbleOption {
+  cornQuality?: number
   action: ActionId
   /** Atelier icon id shown on the bubble. */
   iconId: string
@@ -76,6 +77,7 @@ export interface BubbleCaption {
 
 /** The choice made in the bubbles. */
 export interface ChosenAction {
+  cornQuality?: number
   target: string
   /** The map piece the bubbles opened on, if any. */
   pieceId?: number
