@@ -11,6 +11,7 @@
  */
 import type { Biome, CharacterLook } from '../account'
 import type { BarnAnimalKind, BarnSize } from '../constants/barn'
+import type { OvenProduct } from '../constants/oven'
 import type { MachineId } from '../constants/machines'
 import type { PlacedBuildId } from '../constants/construction'
 import type { BuildId } from '../constants/builds'
@@ -23,7 +24,7 @@ import type { LetterKind, UnlockId } from '../mail/letters'
 import type { TheftScene } from '../village/theftLetters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 39
+export const PLAYER_DOC_VERSION = 40
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -46,6 +47,8 @@ export interface PlayerDoc {
   energy: EnergyState
   /** Eating is capped: no food restores energy before this time (design 6g, decided). */
   satisfiedUntil: EpochMs
+  /** What to show beside the energy bar while the shared wait lasts. */
+  lastMeal: OvenProduct | null
   /** REPUTATION_MIN (Malandro) to REPUTATION_MAX (Gente Boa) as of `reputationDay`; read it with `reputationOf`. */
   reputation: number
   /** The Brasília day (`brazilDay`) `reputation` was last written (version 35, #646): the drift counts from it. */
@@ -85,7 +88,8 @@ export interface PlayerDoc {
   buildPlan: PlacedBuildId | null
   /** Permanent recipes learned from Dona Cida. A finished craft stays on the bench until collected. */
   recipes: MachineId[]
-  /** Absent on older farms and whenever the monjolo is empty. */
+  /** Absent on older farms and whenever a workshop is empty. */
+  oven?: { product: OvenProduct; quality: number; startedAt: EpochMs; readyAt: EpochMs }
   mill?: { quality: number; startedAt: EpochMs; readyAt: EpochMs }
   bench: { machine: MachineId; startedAt: EpochMs; readyAt: EpochMs } | null
   /** Unused since every farm is on the trail (#671); kept so older docs need no upgrade (version 25, #337). */

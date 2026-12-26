@@ -150,6 +150,8 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   37: (doc) => ({ ...doc, rockMarks: [] }),
   /** 38 -> 39: the stall at the gate (#756): nothing on it. */
   38: (doc) => ({ ...doc, stall: emptyStall() }),
+  /** 39 -> 40: an empty oven and no known last meal. Preserve any active satiety deadline. */
+  39: (doc) => ({ ...doc, lastMeal: null }),
 }
 
 /**

@@ -2,7 +2,7 @@
 plinth, an arched mouth toward the eye under a brick lip, a short brick chimney at the back. Broken: a hole caved in
 the dome's top with the fallen clay and bricks at its foot, the chimney toppled, weeds round the plinth.
 
-`mlab blender forno.py quebrado --out forno-quebrado.glb` (the repaired look comes with #269). Units: art px at density 1
+`mlab blender forno.py quebrado --out forno-quebrado.glb` (use consertado or chama1..8 for #269). Units: art px at density 1
 (pieces/forno.json "unit": 2), atelier axes (y up, z toward the eye); about 1.3x true size beside the house.
 """
 import math
@@ -14,7 +14,7 @@ from abandono import weeds  # noqa: E402
 from common import art_box, art_cylinder, export, lathe_at, material, reset  # noqa: E402
 from conserto import loose_stones, state_arg  # noqa: E402
 
-STATES = ("quebrado", "consertado")
+STATES = ("quebrado", "consertado", *(f"chama{i}" for i in range(1, 9)))
 PLINTH = (34.0, 10.0, 30.0)   # the stone plinth (x, y, z)
 DOME_R = 13.0                  # the clay dome's radius at its foot
 DOME_H = 15.0                  # its height over the plinth
@@ -55,12 +55,21 @@ if BROKEN:
     art_cylinder("buraco", profile[-1][0] - 0.8, 0.6, (0, hole_y + 0.1, -2), soot, segments=16)
 
 # the arched mouth toward the eye: a dark opening framed by a brick lip
+if not BROKEN:
+    MOUTH = (11.0, 7.0)
 mouth_z = DOME_R - 2.6
 art_box("boca", (MOUTH[0], MOUTH[1], 4), (0, top + MOUTH[1] / 2, mouth_z), soot)
 art_cylinder("boca-arco", MOUTH[0] / 2, 4, (0, top + MOUTH[1], mouth_z), soot, rot=(90, 0, 0), segments=12)
 for k, x in enumerate((-MOUTH[0] / 2 - 1.4, MOUTH[0] / 2 + 1.4)):
     art_box(f"umbral{k}", (2.6, MOUTH[1] + 1, 3), (x, top + (MOUTH[1] + 1) / 2, mouth_z + 1), rim)
-art_box("verga", (MOUTH[0] + 5.4, 2.4, 3), (0, top + MOUTH[1] + MOUTH[0] / 2 + 0.6, mouth_z + 0.6), rim)
+if BROKEN:
+    art_box("verga", (MOUTH[0] + 5.4, 2.4, 3), (0, top + MOUTH[1] + MOUTH[0] / 2 + 0.6, mouth_z + 0.6), rim)
+else:
+    # The keystone and voussoirs shade the back of the hearth, leaving an inset for the fire.
+    for k in range(9):
+        a = math.pi * (k + 0.5) / 9
+        art_box(f"arco{k}", (2.48, 2.6, 3.6), (6.75 * math.cos(a), top + MOUTH[1] + 6.75 * math.sin(a),
+                mouth_z + 1.2), rim if k % 2 == 0 else brick, rot=(0, 0, math.degrees(a) - 90))
 art_box("soleira", (MOUTH[0] + 4, 1.4, 5), (0, top + 0.7, mouth_z + 2.5), brick)
 
 # the chimney at the back: standing, or toppled onto the plinth when broken
@@ -83,5 +92,43 @@ else:
     for k in range(3):
         art_cylinder(f"lenha{k}", 1.6, 12, (PLINTH[0] / 2 + 4, 1.6 + k * 2.8, 4 + (k % 2) * 3), wood, rot=(90, 0, 0),
                      segments=8)
+
+if STATE.startswith("chama"):
+    phase = (int(STATE[-1]) - 1) * math.tau / 8
+    ember = material("brasa")
+    flame = material("chama")
+    gold = material("ouro")
+    core = material("luz")
+    coal = material("carvao")
+    # Dark char and a few points of intense heat, in front of the flame roots.
+    art_box("brasas", (10, 1.4, 2.3), (0, top + 2, 13.4), ember)
+    for k in range(7):
+        x = (k - 3) * 1.38
+        art_box(f"carvao{k}", (1.45, 0.9, 0.94), (x, top + 1.8 + 0.15 * (k % 3), 14.8),
+                coal if k % 3 else ember, rot=(0, 0, 15 * math.cos(k)))
+        art_box(f"brasa{k}", (0.82, 0.44, 0.6), (x + 0.1, top + 2.45 + 0.13 * (k % 2), 14.95),
+                gold if math.cos(phase + k * 2) > 0 else flame)
+
+    # S-shaped volumes curl independently. Each hot inner tongue is inset lower and forward, toward the eye.
+    def tongue(name, x, z, height, radius, t, mat):
+        profile = [(radius * w, h * height) for w, h in
+                   ((0.55, 0), (1, 0.15), (0.85, 0.35), (0.5, 0.62), (0.27, 0.78), (0.015, 1))]
+        obj = lathe_at(name, profile, (x, top + 2.25, z), mat, segments=8)
+        for vertex in obj.data.vertices:
+            h = (vertex.co.z - top - 2.25) / height
+            vertex.co.x += h * (0.55 * math.sin(t) + 1.25 * math.cos(6 * h - t))
+            vertex.co.y = (vertex.co.y + z) * 0.55 - z
+
+    for i, (x, size, wide, offset) in enumerate(((-3.45, 5.2, 1.28, 2.1), (-0.38, 8.0, 1.77, 0),
+                                                (3.0, 5.6, 1.44, 4.4))):
+        t = phase + offset
+        h = size + 1.36 * math.sin(t) + 0.48 * math.cos(2 * t)
+        tongue(f"chama{i}", x, 13.15, h, wide, t, flame)
+        tongue(f"ouro{i}", x + 0.35, 13.96, h * 0.73, wide * 0.72, t + 0.2, gold)
+        tongue(f"luz{i}", x + 0.78, 14.46, h * 0.4, wide * 0.55, t, core)
+    for i, x in enumerate((-2.25, 2.1)):
+        rise = (phase / math.tau + i * 0.5) % 1
+        art_box(f"faisca{i}", (0.5, 0.75, 0.5), (x + 0.6 * math.sin(phase), top + 6 + 5 * rise, 13.2),
+                gold if rise < 0.65 else flame)
 
 export(f"forno-{STATE}.glb")

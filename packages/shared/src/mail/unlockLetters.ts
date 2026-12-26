@@ -43,6 +43,7 @@ export const UNLOCK_LETTERS: readonly UnlockLetter[] = [
   ...repairs('estacao', UNLOCK.estacao, UNLOCK.pluviometro, UNLOCK.higrometro),
   ...repairs('casinha', UNLOCK.casinha),
   ...repairs('monjolo', UNLOCK.monjolo),
+  ...repairs('forno', UNLOCK.forno),
   ...repairs('ponte', UNLOCK.ponte),
   ...repairs('estufa', UNLOCK.estufa, UNLOCK.estufa4, UNLOCK.estufa5),
   ...repairs('bica', UNLOCK.bica, UNLOCK.bica4, UNLOCK.bicaAll),

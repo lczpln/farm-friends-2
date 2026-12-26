@@ -26,6 +26,7 @@ export interface SignBalloonLook {
 export class SignBalloon {
   private readonly balloon: Phaser.GameObjects.Container
   private readonly face: Phaser.GameObjects.Image
+  private readonly pictures: Phaser.GameObjects.Image[]
   private readonly specks: Phaser.GameObjects.Rectangle[]
   private readonly bob: Phaser.Tweens.Tween
   private up = false
@@ -50,10 +51,8 @@ export class SignBalloon {
       [0, width],
     ].map(([x = 0, y = 0]) => icon(x, y).setTintMode(Phaser.TintModes.FILL).setTint(colour))
     this.face = icon(0, 0)
-    this.balloon = scene.add
-      .container(0, 0, [...rim, this.face])
-      .setDepth(depth)
-      .setVisible(false)
+    this.pictures = [...rim, this.face]
+    this.balloon = scene.add.container(0, 0, this.pictures).setDepth(depth).setVisible(false)
     this.specks = Array.from({ length: BUBBLE_FEEL.specks }, (_, i) =>
       scene.add
         .rectangle(0, 0, BUBBLE_FEEL.speckSize, BUBBLE_FEEL.speckSize, BUBBLE_FEEL.speckColours[i % 3])
@@ -93,7 +92,12 @@ export class SignBalloon {
 
   setIcon(iconId: string): void {
     const frame = iconFrame(this.scene, iconId)
-    for (const icon of this.balloon.list as Phaser.GameObjects.Image[]) icon.setFrame(frame, false, false)
+    for (const icon of this.pictures) icon.setFrame(frame, false, false)
+  }
+
+  /** Contents ride the same pop and bob as the face. Positions are measured from the tail. */
+  addContents(parts: Phaser.GameObjects.GameObject[]): void {
+    this.balloon.add(parts)
   }
 
   /** Out of the way of the bubbles over the same thing. */
@@ -111,7 +115,7 @@ export class SignBalloon {
       this.balloon.setScale(0)
       this.scene.tweens.add({ targets: this.balloon, scale: 1, duration: this.look.inMs, ease: 'Back.easeOut' })
     }
-    this.bob.resume()
+    if (this.look.bob > 0) this.bob.resume()
   }
 
   /** It swells and is gone, and paper specks burst from it. */

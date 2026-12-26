@@ -247,6 +247,7 @@ describe('village unlocks (#290)', () => {
       [8, 'casinha'],
       [13, 'monjolo'],
       [15, 'estacao-pluviometro'],
+      [16, 'forno'],
       [18, 'ponte'],
       [22, 'galinheiro'],
       [22, 'bancada'],
