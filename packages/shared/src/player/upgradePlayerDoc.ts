@@ -8,6 +8,7 @@ import { emptyCoop } from '../coop/coop'
 import { LETTER_KIND } from '../mail/letters'
 import { createDocUpgrader, type DocMigration } from '../docs/upgradeDoc'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
+import { emptyStall } from '../stall/emptyStall'
 import { TOUR_STEP } from '../tour/firstDayTour'
 import { PLAYER_DOC_VERSION, type EnergyState, type ItemStack, type LevelProgress, type PlayerDoc } from './PlayerDoc'
 
@@ -147,6 +148,8 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   36: (doc) => ({ ...doc, chestLevel: 0 }),
   /** 37 -> 38: marks of broken rocks last a day. When the older rocks broke is unknown: their ground is grass again. */
   37: (doc) => ({ ...doc, rockMarks: [] }),
+  /** 38 -> 39: the stall at the gate (#756): nothing on it. */
+  38: (doc) => ({ ...doc, stall: emptyStall() }),
 }
 
 /**

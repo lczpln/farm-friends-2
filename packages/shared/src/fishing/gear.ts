@@ -15,7 +15,7 @@ export function equippedRodId(doc: PlayerDoc): string {
   return rodItemId(RODS[doc.tools.tiers.vara] ?? RODS[0]!)
 }
 
-/** Reserve rods waiting in the post or the box until the transfer finishes. */
+/** Reserve rods waiting in the post, the box or the stall until the transfer finishes. */
 export function ownsRod(doc: PlayerDoc, itemId: string, exceptGiftId?: string): boolean {
   return (
     isRodItem(itemId) &&
@@ -25,6 +25,7 @@ export function ownsRod(doc: PlayerDoc, itemId: string, exceptGiftId?: string): 
       countOf(doc.inventory, itemId) > 0 ||
       countOf(doc.chest, itemId) > 0 ||
       countOf(doc.shipping.items, itemId) > 0 ||
+      doc.stall.slots.some((slot) => slot?.itemId === itemId && slot.qty > 0) ||
       doc.gifts.waiting.some((g) => g.itemId === itemId && g.id !== exceptGiftId))
   )
 }

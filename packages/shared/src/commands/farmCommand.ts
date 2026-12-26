@@ -76,6 +76,8 @@ export const FARM_COMMAND = {
   readThefts: 'readThefts',
   /** Danilo's note about tools he brought from the forge was read (#171). */
   readForge: 'readForge',
+  /** The note of what sold at the stall while the owner was away was read (#765). */
+  readStallSales: 'readStallSales',
   readBuild: 'readBuild',
   /** The owner was told of the bars Dona Cida left at 05:00 (#173). */
   readSmelt: 'readSmelt',
@@ -171,6 +173,7 @@ export interface ReadNoteCommand {
     | typeof FARM_COMMAND.readNote
     | typeof FARM_COMMAND.readThefts
     | typeof FARM_COMMAND.readForge
+    | typeof FARM_COMMAND.readStallSales
     | typeof FARM_COMMAND.readSmelt
 }
 
@@ -383,6 +386,7 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     case FARM_COMMAND.readNote:
     case FARM_COMMAND.readThefts:
     case FARM_COMMAND.readForge:
+    case FARM_COMMAND.readStallSales:
     case FARM_COMMAND.readSmelt:
     case FARM_COMMAND.openJar:
     case FARM_COMMAND.skipTour:
