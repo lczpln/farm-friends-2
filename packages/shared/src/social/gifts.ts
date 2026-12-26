@@ -1,3 +1,4 @@
+import { isDecorationId } from '../decoration/catalogue'
 import { fishingGearLocked, ownsRod } from '../fishing/gear'
 import { FARM_REFUSAL, type FarmRefusal } from '../farming/plots'
 import { giftMail, type ReadMail } from '../mail/readMail'
@@ -18,6 +19,10 @@ export const GIFT_REFUSAL = {
   notInBag: 'nao-tem',
   /** The gift holds more units than the player may still send today. */
   dailyLimit: 'limite-do-dia',
+  /** Decorations are never gifts (Lucas 2026-12-26). */
+  decoration: 'enfeite',
+  /** The friend already has this rod, and nobody holds two of one (#328). */
+  friendHasRod: 'amigo-ja-tem-a-vara',
 } as const
 export type GiftRefusal = (typeof GIFT_REFUSAL)[keyof typeof GIFT_REFUSAL]
 
@@ -36,6 +41,7 @@ export function giftsLeft(doc: PlayerDoc, now: EpochMs): number {
 /** Why the sender cannot send this gift now, or null when they can (the friendship is the server's to check). */
 export function checkGift(sender: PlayerDoc, gift: Gift, now: EpochMs): GiftRefusal | null {
   if (!Number.isInteger(gift.qty) || gift.qty < 1) return GIFT_REFUSAL.badQty
+  if (isDecorationId(gift.itemId)) return GIFT_REFUSAL.decoration
   if (
     fishingGearLocked(sender, gift.itemId) ||
     !itemInfo(gift.itemId) ||

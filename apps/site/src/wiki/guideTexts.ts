@@ -238,7 +238,7 @@ export const FRIENDS = {
   neighbour: 'Você também pode conhecer gente nova na Trilha e pedir amizade na porteira dos vizinhos.',
   names: 'Com muita gente junta, alguns nomes somem para não cobrir ninguém. Toque na pessoa para ver o nome dela.',
   gifts: (perDay: number): string =>
-    `Mande presentes pela lista de amigos: até ${perDay} itens por dia, somando todos eles. O presente espera no correio até a pessoa abrir.`,
+    `Mande presentes pela lista de amigos: até ${perDay} itens por dia, somando todos eles. Enfeites não podem ser dados. O presente espera no correio até a pessoa abrir.`,
   visitTitle: 'Visitar um amigo',
   visit:
     'Siga a Trilha até a porteira dele, toque nela ou na placa com o nome e escolha Visitar. A viagem é de graça, e ele não precisa estar jogando.',

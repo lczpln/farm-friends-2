@@ -1,7 +1,7 @@
 import { createPlayerDoc, giveStarterKit, defaultStarterLook, DECORATION, addItem } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { decorationName, decorationWords, DECORATION_TEXT } from '../constants/decoration'
-import { outgoingEntries, createBagView, isSellable, stackEntries } from './bagViews'
+import { outgoingEntries, createBagView, giftEntries, giftLock, isSellable, stackEntries } from './bagViews'
 
 describe('Decoração in the Bolsa (#280)', () => {
   it('mixes regular items with every owned decoration, even seasonal and fair pieces', () => {
@@ -120,8 +120,30 @@ it('shows masked loot separately and excludes it from sale and gift choices', ()
   expect(held).toMatchObject({ ...crop, qty: 1, pendingLoot: true })
   expect(bag.actionOf?.(held!)).toEqual({ disabled: true, label: 'Espólio' })
   expect(bag.dealOf(normal!).kind).toBe('price')
-  expect(outgoingEntries(doc)).toEqual([normal])
+  expect(giftEntries(doc)).toEqual([normal])
   expect(outgoingEntries(doc, true)).toEqual([normal])
+})
+
+it('fades every decoration on the gift tab, after what can be given, and says why (Lucas 2026-12-26)', () => {
+  const doc = createPlayerDoc({
+    id: 'owner',
+    look: defaultStarterLook('mulher'),
+    farm: { name: 'Sítio', biome: 'campo', world: { x: 0, y: 0 } },
+    spawn: { mapId: 'farm', x: 1, y: 1 },
+    now: 0,
+  })
+  doc.inventory = []
+  for (const { id } of DECORATION) addItem(doc.inventory, id, 1)
+  addItem(doc.inventory, 'lenha', 3)
+  const [first, ...rest] = giftEntries(doc)
+  expect(first).toMatchObject({ itemId: 'lenha' })
+  expect(first!.dimmed).toBeUndefined()
+  expect(giftLock(doc, 'lenha')).toBeUndefined()
+  expect(rest).toHaveLength(DECORATION.length)
+  for (const entry of rest) {
+    expect(entry.dimmed).toBe(true)
+    expect(giftLock(doc, entry.itemId)).toBe('Enfeite não pode ser dado de presente')
+  }
 })
 
 it('shows padlock and required level for gifted seeds above player level, then unlocks on level-up (#636)', () => {
