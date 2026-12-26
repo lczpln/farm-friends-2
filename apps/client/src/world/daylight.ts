@@ -1,6 +1,7 @@
 import { brazilClock, MOON_PHASES, moonInPhase, type BrazilClock, type Moon } from '@ff2/shared'
 import {
   DAYLIGHT_KEYS,
+  DIMMEST_MOONLIGHT,
   FLICKER_HZ,
   LIGHT_MAP_SHARE,
   SKY_LIGHT_KEYS,
@@ -89,12 +90,12 @@ const underMoon = (key: DaylightKey, part: 'colour' | 'glow', moonlight: number)
   key.moonlit ? mixColour(key[part], key.moonlit[part], moonlight) : key[part]
 
 /**
- * How much moonlight reaches the ground, 0 (the darkest night) to 1 (a full moon in a clear sky): `lit` is the lit
+ * How much moonlight reaches the ground, DIMMEST_MOONLIGHT to 1 (a full moon in a clear sky): `lit` is the lit
  * share of the moon's face, `cover` how much of the sky the clouds hide, 0..1 (Lucas 2026-12-26: rain and clouds still
  * darken the night).
  */
 export function moonlightOf(lit: number, cover = 0): number {
-  return (STARLIGHT + (1 - STARLIGHT) * lit) * (1 - cover)
+  return Math.max(DIMMEST_MOONLIGHT, (STARLIGHT + (1 - STARLIGHT) * lit) * (1 - cover))
 }
 
 /** A screen scene's own sky light at one moment: what its sky band is multiplied by, at the top and the horizon. */

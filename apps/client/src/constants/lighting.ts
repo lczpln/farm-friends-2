@@ -35,6 +35,8 @@ export const DARK_NIGHT = { colour: 0x2e3a74, glow: 0x2c3444 } as const
 export const MOONLIT_NIGHT = { colour: 0x6a8ad8, glow: 0x344e70 } as const
 /** The moonlight (0..1, DARK_NIGHT to MOONLIT_NIGHT) a clear night has from its stars alone; the lit moon adds the rest. */
 export const STARLIGHT = 0.15
+/** The least moonlight of any night: rain and storms never take fences, plots and paths out of sight (critic 2026-12-26). */
+export const DIMMEST_MOONLIGHT = 0.07
 /** Rooms are lit by their lamps: their night is the same under every moon. */
 export const ROOM_MOONLIGHT = 0.24
 

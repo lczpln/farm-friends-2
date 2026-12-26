@@ -7,7 +7,7 @@ import {
   GLOW_ATLAS_KEY,
   LIGHT_SHAKE_PAD,
   ROOM_MOONLIGHT,
-  DARK_NIGHT,
+  DIMMEST_MOONLIGHT,
   MOONLIT_NIGHT,
 } from '../constants/lighting'
 import { CLOUD_LIGHT, STORM_LIGHT } from '../constants/weather'
@@ -82,11 +82,12 @@ it('lights the whole view with the hour and its glow, so no edge of the map show
 })
 
 it('hides the full moon behind a storm, and is no darker then than any stormy night', () => {
+  const { colour, glow } = daylightAt(22 * 60, undefined, undefined, DIMMEST_MOONLIGHT)
   for (const phase of ['cheia', 'nova'] as const) {
     const { light, map, pan } = night(undefined, undefined, phase)
     light.setCloud(CLOUD_LIGHT.storm)
     pan(0)
-    expect(map.fill).toHaveBeenLastCalledWith(lightMapColour(DARK_NIGHT.colour, DARK_NIGHT.glow), 1)
+    expect(map.fill).toHaveBeenLastCalledWith(lightMapColour(colour, glow), 1)
   }
 })
 

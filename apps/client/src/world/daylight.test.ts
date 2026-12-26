@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   DARK_NIGHT,
   DAYLIGHT_KEYS,
+  DIMMEST_MOONLIGHT,
   DAYLIGHT_NEUTRAL,
   LIGHT_LOOK,
   MOONLIT_NIGHT,
@@ -60,7 +61,7 @@ describe('daylight ramp', () => {
     expect(moonlightOf(0)).toBeGreaterThan(0)
     for (const lit of [0, 0.5, 1]) {
       expect(moonlightOf(lit, 0.5)).toBeLessThan(moonlightOf(lit))
-      expect(moonlightOf(lit, 1)).toBe(0)
+      expect(moonlightOf(lit, 1)).toBe(DIMMEST_MOONLIGHT)
     }
   })
 
