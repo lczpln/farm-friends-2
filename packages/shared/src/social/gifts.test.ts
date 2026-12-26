@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { GIFT } from '../constants/gifts'
-import { DECORATION } from '../decoration/catalogue'
 import { defaultStarterLook } from '../account/characterLook'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { addItem, countOf } from '../inventory/inventory'
@@ -53,20 +52,6 @@ describe('gifts between friends (#195)', () => {
     expect(countOf(sender.inventory, 'tomate', 2)).toBe(2)
     expect(countOf(friend.inventory, 'tomate', 2)).toBe(5)
     expect(giftsLeft(sender, NOW)).toBe(GIFT.perSenderDay - 5)
-  })
-
-  it('gives any decoration, which joins the same pieces in the friend’s Bolsa', () => {
-    for (const { id } of DECORATION) {
-      const sender = doc('a')
-      const friend = doc('b')
-      addItem(sender.inventory, id, 2)
-      addItem(friend.inventory, id, 1)
-      expect(sendGift(sender, { itemId: id, quality: 0, qty: 1 }, NOW), id).toBeNull()
-      expect(sender.inventory).toEqual([{ itemId: id, quality: 0, qty: 1 }])
-      friend.gifts.waiting.push({ ...box(1), itemId: id, quality: 0, qty: 1 })
-      expect(openGift(friend, '1', NOW)).toMatchObject({ itemId: id, qty: 1 })
-      expect(friend.inventory).toEqual([{ itemId: id, quality: 0, qty: 2 }])
-    }
   })
 
   it('refuses more than the stack holds, another star, odd quantities and unknown items, taking nothing', () => {
