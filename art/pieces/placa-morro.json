@@ -1,0 +1,89 @@
+{
+ "id": "placa-morro",
+ "label": "Seta para o Morro de todos (Vila do Sino)",
+ "glb": {
+  "file": "models/placa-morro.glb",
+  "unit": 2,
+  "center": false,
+  "ground": false,
+  "textureMode": "material"
+ },
+ "materials": {
+  "tabuas": {
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": 0.2
+   }
+  },
+  "madeira-escura": {
+   "material": "madeira-kit",
+   "uvTurn": true,
+   "values": {
+    "color": "@madeira-escura"
+   }
+  }
+ },
+ "parts": [
+  {
+   "id": "nome",
+   "pixels": {
+    "at": [
+     "3 * (2 * $art)",
+     "10.5 * (2 * $art)",
+     "0 * (2 * $art)"
+    ],
+    "on": {
+     "part": "tabuas",
+     "face": "front",
+     "line": false
+    },
+    "legend": {
+     "W": "@algodao+1",
+     "s": "@madeira-escura-2"
+    },
+    "rows": [
+     "..........WW......WW.....WWWW.....WWWWWW.....WWWWWW.......WWWW..............",
+     "..........WWs.....WWs....WWWWs....WWWWWWs....WWWWWWs......WWWWs.............",
+     "..........WWWW..WWWWs..WW.sssWW...WWssssWW...WWssssWW...WW.sssWW............",
+     "..........WWWWs.WWWWs..WWs...WWs..WWs...WWs..WWs...WWs..WWs...WWs...........",
+     "..........WWssWW.sWWs..WWs...WWs..WWs...WWs..WWs...WWs..WWs...WWs...........",
+     "..........WWs.WWs.WWs..WWs...WWs..WWs...WWs..WWs...WWs..WWs...WWs...........",
+     "..........WWs.WWs.WWs..WWs...WWs..WWWWWW.ss..WWWWWW.ss..WWs...WWs...........",
+     "..........WWs.WWs.WWs..WWs...WWs..WWWWWWs....WWWWWWs....WWs...WWs...........",
+     "..........WWs..ss.WWs..WWs...WWs..WWssWWs....WWssWWs....WWs...WWs...........",
+     "..........WWs.....WWs..WWs...WWs..WWs.WWs....WWs.WWs....WWs...WWs...........",
+     "..........WWs.....WWs..WWs...WWs..WWs..sWW...WWs..sWW...WWs...WWs...........",
+     "..........WWs.....WWs..WWs...WWs..WWs...WWs..WWs...WWs..WWs...WWs...........",
+     "..........WWs.....WWs...sWWWW.ss..WWs...WWs..WWs...WWs...sWWWW.ss...........",
+     "..........WWs.....WWs....WWWWs....WWs...WWs..WWs...WWs....WWWWs.............",
+     "...........ss......ss.....ssss.....ss....ss...ss....ss.....ssss.............",
+     "............................................................................",
+     "............................................................................",
+     "............................................................................",
+     "............................................................................",
+     "............................................................................",
+     "WWWWWW.....WWWWWWWW......WWWWWW.....WWWW.....WWWWWW.......WWWW.......WWWWWW.",
+     "WWWWWWs....WWWWWWWWs.....WWWWWWs....WWWWs....WWWWWWs......WWWWs......WWWWWWs",
+     "WWssssWW...WWsssssss......sWWsss..WW.sssWW...WWssssWW...WW.sssWW...WW.ssssss",
+     "WWs...WWs..WWs.............WWs....WWs...WWs..WWs...WWs..WWs...WWs..WWs......",
+     "WWs...WWs..WWs.............WWs....WWs...WWs..WWs...WWs..WWs...WWs..WWs......",
+     "WWs...WWs..WWs.............WWs....WWs...WWs..WWs...WWs..WWs...WWs..WWs......",
+     "WWs...WWs..WWWWWW..........WWs....WWs...WWs..WWs...WWs..WWs...WWs...sWWWW...",
+     "WWs...WWs..WWWWWWs.........WWs....WWs...WWs..WWs...WWs..WWs...WWs....WWWWs..",
+     "WWs...WWs..WWsssss.........WWs....WWs...WWs..WWs...WWs..WWs...WWs.....sssWW.",
+     "WWs...WWs..WWs.............WWs....WWs...WWs..WWs...WWs..WWs...WWs........WWs",
+     "WWs...WWs..WWs.............WWs....WWs...WWs..WWs...WWs..WWs...WWs........WWs",
+     "WWs...WWs..WWs.............WWs....WWs...WWs..WWs...WWs..WWs...WWs........WWs",
+     "WWWWWW.ss..WWWWWWWW........WWs.....sWWWW.ss..WWWWWW.ss...sWWWW.ss..WWWWWW.ss",
+     "WWWWWWs....WWWWWWWWs.......WWs......WWWWs....WWWWWWs......WWWWs....WWWWWWs..",
+     ".ssssss.....ssssssss........ss.......ssss.....ssssss.......ssss.....ssssss.."
+    ]
+   }
+  }
+ ],
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ }
+}
