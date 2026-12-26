@@ -1,4 +1,5 @@
 export * from './constants'
+export * from './constants/monjolo'
 export * from './iso'
 export * from './collision'
 export * from './movement'

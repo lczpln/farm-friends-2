@@ -245,6 +245,7 @@ describe('village unlocks (#290)', () => {
     expect(repairs.map(({ level, unlock }) => [level, unlock])).toEqual([
       [7, 'estacao'],
       [8, 'casinha'],
+      [13, 'monjolo'],
       [15, 'estacao-pluviometro'],
       [18, 'ponte'],
       [22, 'galinheiro'],

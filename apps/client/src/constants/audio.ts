@@ -22,6 +22,7 @@ export const JINGLE_DUCK = { share: 0.5, downMs: 60, upMs: 500 } as const
 
 /** Sound ids the farm plays (a variant family names all its `_n` sounds). */
 export const SOUND = {
+  monjolo: 'monjolo',
   bica: 'bica_agua',
   repairSeal: 'selo',
   greenhouse: 'estufa',

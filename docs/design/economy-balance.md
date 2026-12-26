@@ -124,7 +124,7 @@ A specialized lure can now be consumed even with bamboo or bronze if the target 
 | Telha | Olaria | 2 argila + 1 madeira | 4 h | 3 |
 | Cal | Forno | 3 calcário + 1 madeira | 6 h | 2 |
 | Vidro | Forno | 2 quartzo + 1 areia + 2 carvão | 4 h | 1 |
-| Fubá | Monjolo | 1 milho | 1 h | 2 |
+| Fubá | Monjolo | 2 milhos, same tier | 4 h | 1 |
 | Café torrado | Forno | 1 café | 2 h | 1 |
 | Rapadura | Engenho | 1 cana | 6 h | 2 |
 | Farinha | Casa de farinha | 1 mandioca | 4 h | 3 |
@@ -328,8 +328,8 @@ against theft. The horse is the dearest utility (2 DAY with stable), worth it fo
 good, without seeds or plots. A long-tail investment, as designed (6c).
 
 **Workshops.** Building materials (planks, charcoal, bars, bricks, tiles, lime, glass) sell for little (×1.3 their
-inputs): they exist for repairs, tools and trade, not for money. Food workshops sell processed crops for ×1.4
-(fubá, café torrado, rapadura, farinha, queijo, doce de leite); their capacity is limited by slots, and slots are a
+inputs): they exist for repairs, tools and trade, not for money. The monjolo (#269) has one job, no extra slots. Its fubá sells for 780 réis (×1.3 the two corn), inheriting their stars. The other food workshops are modelled at ×1.4
+(café torrado, rapadura, farinha, queijo, doce de leite); their capacity is limited by slots, and slots are a
 growing sink (0.4, 0.8, 1.6 DAY).
 
 **Food (decided, Lucas 2026-12-06: dishes give buffs for fishing, woodcutting, mining and the like; recipes exist

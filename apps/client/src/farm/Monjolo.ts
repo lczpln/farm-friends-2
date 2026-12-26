@@ -1,0 +1,148 @@
+import { atDensity, countOf, FARM_REFUSAL, MONJOLO, QUALITY_TIERS, type RepairsView } from '@ff2/shared'
+import type Phaser from 'phaser'
+import { SOUND } from '../constants/audio'
+import { DEPTH } from '../constants/depth'
+import { ICONS_KEY } from '../constants/entry'
+import { HUD_SCENE } from '../constants/entryArt'
+import { ACTION } from '../constants/interaction'
+import { BAG_FULL_NOTE } from '../constants/ui'
+import type { ActionBubbles } from '../interaction/ActionBubbles'
+import type { BubbleOption, Interactable } from '../interaction/Interactable'
+import { iconFrame } from '../ui/icons'
+import { FramedProgressBar } from '../ui/kit/FramedProgressBar'
+import type { FarmSession } from './FarmSession'
+import type { FarmUi } from './FarmUi'
+import type { ScreenSpace } from './ScreenSpace'
+
+const IDLE = 'monjolo_consertado'
+const CYCLE_MS = 3100
+// Slow fill, tip, spill, then a fast return under gravity.
+const FRAME_ENDS = [0.4, 0.62, 0.79, 0.93, 0.97, 1]
+const FRAMES = [
+  'monjolo_enchendo',
+  'monjolo_subindo',
+  'monjolo_virando',
+  'monjolo_despejando',
+  'monjolo_virando',
+  'monjolo_subindo',
+]
+
+export class Monjolo {
+  private readonly bar: FramedProgressBar
+  private readonly icon: Phaser.GameObjects.Image
+  private readonly reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
+  private previousPhase = 0
+
+  constructor(
+    private scene: Phaser.Scene,
+    private session: FarmSession,
+    private ui: FarmUi,
+    space: ScreenSpace,
+    private image: Phaser.GameObjects.Image,
+    private visitorJob: () => RepairsView['mill'],
+  ) {
+    this.bar = new FramedProgressBar(scene, 0, 0, HUD_SCENE.progress, HUD_SCENE.progressFill)
+      .setDepth(DEPTH.names + 1)
+      .setVisible(false)
+    this.icon = scene.add
+      .image(0, 0, ICONS_KEY, iconFrame(scene, MONJOLO.product))
+      .setDepth(DEPTH.names + 1)
+      .setVisible(false)
+    ui.audio.load([SOUND.monjolo])
+    session.on('answered', (command, outcome) => {
+      if (outcome.refusal) return
+      if (command.type === 'moerMilho') ui.audio.play(SOUND.toolStowed)
+      if (command.type === 'pegarFuba') {
+        const land = () => {
+          ui.bag.pulseButton(this.reduced)
+          ui.audio.play(SOUND.toolTaken)
+        }
+        if (this.reduced) land()
+        else ui.flying.fly(MONJOLO.product, space.toScreen(this.icon), () => ui.bag.buttonCentre(), 1, land)
+      }
+    })
+  }
+
+  get usable() {
+    return this.session.canWork && this.image.name === IDLE
+  }
+
+  bubble() {
+    const { store } = this.session
+    const job = store.doc.mill
+    const min = job ? Math.ceil((job.readyAt - store.now()) / 60000) : 0
+    const text = !job
+      ? 'Fazer fubá'
+      : min > 0
+        ? Math.floor(min / 60) + 'h ' + String(min % 60).padStart(2, '0') + 'min'
+        : 'Pegar fubá'
+    return { iconId: MONJOLO.product, caption: { text } }
+  }
+
+  use(target: Interactable, bubbles: ActionBubbles, quality?: number) {
+    if (!this.usable) return
+    const { store } = this.session
+    if (quality !== undefined) {
+      const result = this.session.run({ type: 'moerMilho', quality })
+      if (result.refusal) this.ui.toast.show('Precisa de dois milhos da mesma qualidade', MONJOLO.input)
+      return
+    }
+    if (store.doc.mill) {
+      if (store.now() < store.doc.mill.readyAt) {
+        this.ui.toast.show('Fubá em ' + this.bubble().caption.text, MONJOLO.product)
+        return
+      }
+      const { refusal } = this.session.run({ type: 'pegarFuba' })
+      if (refusal === FARM_REFUSAL.bagFull) this.ui.toast.show(BAG_FULL_NOTE.text, BAG_FULL_NOTE.icon)
+      return
+    }
+    const options: BubbleOption[] = []
+    for (let tier = 0; tier < QUALITY_TIERS; tier++) {
+      const count = countOf(store.doc.inventory, MONJOLO.input, tier)
+      if (count >= MONJOLO.units)
+        options.push({
+          action: ACTION.repairInfo,
+          iconId: MONJOLO.input,
+          count,
+          cornQuality: tier,
+          caption: tier ? { text: '', stars: tier } : { text: 'Comum' },
+        })
+    }
+    if (options.length) {
+      this.ui.toast.show(`${MONJOLO.units} milhos viram 1 fubá em ${MONJOLO.hours} h`, MONJOLO.product)
+      bubbles.showArc(target, options)
+    } else this.ui.toast.show('Precisa de dois milhos da mesma qualidade', MONJOLO.input)
+  }
+
+  update(hidden: boolean) {
+    const image = this.image
+    if (hidden || !image.active || image.name !== IDLE) {
+      this.bar.setVisible(false)
+      this.icon.setVisible(false)
+      return
+    }
+    const { store, canWork } = this.session
+    const job = canWork ? store.doc.mill : this.visitorJob()
+    const now = store.now()
+    const working = !!job && now < job.readyAt
+    const top = image.y - image.displayHeight * image.originY
+    this.bar.setVisible(working)
+    this.icon.setVisible(!!job && !working)
+    let frame = IDLE
+    if (job && working) {
+      const elapsed = Math.max(0, now - job.startedAt)
+      this.bar.setPosition(image.x, top - atDensity(7)).setProgress(elapsed / (job.readyAt - job.startedAt))
+      const phase = (elapsed % CYCLE_MS) / CYCLE_MS
+      const index = this.reduced ? 1 : FRAME_ENDS.findIndex((end) => phase < end)
+      frame = FRAMES[index]!
+      if (phase < this.previousPhase && this.scene.cameras.main.worldView.contains(image.x, image.y))
+        this.ui.audio.play(SOUND.monjolo, undefined, 0.38)
+      this.previousPhase = phase
+    } else if (job) {
+      this.previousPhase = 0
+      const bounce = this.reduced ? 0 : Math.sin(this.scene.time.now / 170) * atDensity(2)
+      this.icon.setPosition(image.x, Math.round(top - atDensity(12) + bounce))
+    }
+    if (image.frame.name !== frame) image.setFrame(frame)
+  }
+}

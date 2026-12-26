@@ -1,6 +1,7 @@
 import { machineCountdown } from '../edit/machineActions'
 import { NOTHING_OVERHEAD } from '../chores/pinPose'
 import { SceneChores } from '../chores/SceneChores'
+import { Monjolo } from '../farm/Monjolo'
 import { Workbench } from '../farm/Workbench'
 import { FarmDecorations } from '../farm/FarmDecorations'
 import { FarmInterior } from '../farm/FarmInterior'
@@ -266,6 +267,7 @@ export class FarmScene extends Phaser.Scene {
   private well: Phaser.GameObjects.Image | undefined
   private ui!: FarmUi
   private farmInput!: FarmInput
+  private monjolo?: Monjolo
   private bench?: Workbench
   private touch!: FarmTouch
   private sites!: FarmSites
@@ -294,6 +296,7 @@ export class FarmScene extends Phaser.Scene {
   private forgetLastRun(): void {
     this.mover = undefined
     this.syncEdit = undefined
+    this.monjolo = undefined
     this.bench = undefined
     this.waitingAtGate = false
     this.interior = undefined
@@ -745,6 +748,8 @@ export class FarmScene extends Phaser.Scene {
       note: new TagNote(this, () => this.ui.hud.bottom),
       toScreen: (world) => this.space.toScreen(world),
     })
+    const mill = this.repairPieces.imageOf(REPAIR_ID.monjolo)
+    if (mill) this.monjolo = new Monjolo(this, session, this.ui, this.space, mill, () => this.repairsNow().mill)
     const doghouse = this.repairPieces.imageOf(REPAIR_ID.casinha)
     this.thefts = this.room
       ? new FarmThefts({
@@ -1383,6 +1388,7 @@ export class FarmScene extends Phaser.Scene {
       }
     })
     this.touch = new FarmTouch({
+      monjolo: () => this.monjolo,
       bench: () => this.bench,
       decorate: (id) => {
         this.bubbles.close()
@@ -1783,6 +1789,7 @@ export class FarmScene extends Phaser.Scene {
   private step(deltaMs: number): void {
     this.repairPieces?.site?.update(deltaMs)
     this.syncEdit?.()
+    this.monjolo?.update(!!this.mover?.active || this.currentArea !== MAP_ID.farm)
     this.bench?.update(!!this.mover?.active || this.currentArea !== MAP_ID.farm)
     this.mover?.update(deltaMs, this.connection?.blocksPlay ?? false)
     const paused = this.playBlocked
