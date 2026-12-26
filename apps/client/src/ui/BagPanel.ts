@@ -255,6 +255,7 @@ export class BagPanel {
       action: () => this.currentAction(),
       change: (n) => {
         this.qty = n
+        this.controls.closeInfo()
         this.nameSelected(0)
       },
       quantity: () => this.selectedQty,

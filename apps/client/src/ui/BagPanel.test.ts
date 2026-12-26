@@ -59,6 +59,7 @@ vi.mock('./bag/BagSheet', () => ({
 }))
 
 const shakeAction = vi.fn()
+const closeInfo = vi.fn()
 vi.mock('./bag/ShopControls', () => ({
   ShopControls: class {
     layout = vi.fn()
@@ -67,6 +68,7 @@ vi.mock('./bag/ShopControls', () => ({
     setReceipt = vi.fn()
     press = vi.fn()
     shakeAction = shakeAction
+    closeInfo = closeInfo
     hit(x: number, y: number) {
       if (y < 400) return
       return x < 45 ? 'minus' : x < 90 ? 'value' : x < 135 ? 'plus' : 'act'
@@ -435,8 +437,11 @@ describe('BagPanel shop controls', () => {
   })
   it('toggles the maximum, resets for another selection and never buys by tapping a slot twice', () => {
     const { panel, tap, run } = openShop()
+    closeInfo.mockClear()
     tap(68)
     expect(panel.selectedQty).toBe(10)
+    // A new quantity shows its total: the seed's open card closes.
+    expect(closeInfo).toHaveBeenCalledTimes(1)
     tap(68)
     expect(panel.selectedQty).toBe(1)
     tap(112)

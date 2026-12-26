@@ -148,7 +148,7 @@ export class ShopControls {
   private blink?: Phaser.Time.TimerEvent
   private coin?: BagPoint
   private card?: TornPaper
-  /** How far the seed's paper is torn: a quantity change goes on from there, any other seed starts whole. */
+  /** How far the seed's paper is torn: a receipt drawn anew goes on from there, any other seed starts whole. */
   private tear = wholePaper()
   private heroAt?: BagPoint
   /** The small key last drawn and its count, to tell when it comes to have something to do. */
@@ -175,6 +175,10 @@ export class ShopControls {
   toggleInfo(): boolean {
     this.card?.toggle()
     return this.tear.open
+  }
+  /** A new quantity wants its total seen (Lucas 2026-12-26): the receipt drawn next lays the paper back over the facts. */
+  closeInfo(): void {
+    this.tear.open = false
   }
   private detailItem?: string
 

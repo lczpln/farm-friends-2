@@ -156,7 +156,7 @@ test('by the gate: the shipping box opens its panel, the Bolsa has one tab, the 
     .toEqual({ name: 'Rabanete', receipt: '1 UN', amount: 2 })
   await page.mouse.click(radish.x, radish.y)
   expect(await api(page, () => window.__ff2!.player().reis)).toBe(start.reis)
-  // The seed's "i" turns its card open as at her stall, and the quantity and the purchase go on under it.
+  // The seed's "i" turns its card open as at her stall, and a new quantity lays the paper back over it.
   const info = await settled(page, () => window.__ff2world!.bagInfoOnPage(), 0)
   await page.mouse.click(info.x, info.y)
   const plus = await settled(page, () => window.__ff2!.bagQuantityOnPage('plus'), 0)
