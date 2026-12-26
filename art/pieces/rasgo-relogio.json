@@ -1,0 +1,53 @@
+{
+ "id": "rasgo-relogio",
+ "label": "Ficha da semente: relógio pequeno",
+ "group": "Interface",
+ "presentation": {
+  "kind": "icon",
+  "view": "front",
+  "fit": false
+ },
+ "shadow": false,
+ "parts": [
+  {
+   "id": "desenho",
+   "outline": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": false,
+    "legend": {
+     "k": "@contorno",
+     "l": "@madeira+1",
+     "m": "@madeira-1",
+     "w": "@janela+2",
+     "g": "@janela-1"
+    },
+    "rows": [
+     ".......kkkkk.......",
+     ".....kklllllkk.....",
+     "...kklllllllllkk...",
+     "..kklllwwwwwlmmkk..",
+     "..kllwwwwkkwwwmmk..",
+     ".kllwwwwwkkwwwwmmk.",
+     ".kllwwwwwkkwwwwmmk.",
+     "kllwwwwwwkkwwwwwmmk",
+     "kllwwwwwwkkwwwwwmmk",
+     "kllwwwwwwkkkkkwgmmk",
+     "kllwwwwwwkkkkkggmmk",
+     "kllwwwwwwwwwwgggmmk",
+     ".kllwwwwwwwwgggmmk.",
+     ".klmwwwwwwwggggmmk.",
+     "..kmmwwwwwggggmmk..",
+     "..kkmmmwwgggmmmkk..",
+     "...kkmmmmmmmmmkk...",
+     ".....kkmmmmmkk.....",
+     ".......kkkkk......."
+    ]
+   }
+  }
+ ]
+}

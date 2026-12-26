@@ -13,7 +13,9 @@ import { prefersReducedMotion, pressFeel, shakeFeel } from '../kit/feel'
 import { ensurePipTexture } from '../kit/Pip'
 import { centreInkOn } from '../textInk'
 import { isTagged, type Deal } from './footerDeal'
-import { seedCard, SEED_HERO_X, type SeedCardControl } from './seedCard'
+import { seedCard, SEED_HERO_X } from './seedCard'
+import { wholePaper } from './tearPose'
+import type { TornPaper } from './TornPaper'
 import { perkTag } from './perkTag'
 import { RECEIPT_ROW, receiptFit, ROOMY, STRUCK_TOTAL } from './receiptFit'
 import { receiptOf } from './shopModel'
@@ -145,9 +147,9 @@ export class ShopControls {
   private actionHomeX = middle
   private blink?: Phaser.Time.TimerEvent
   private coin?: BagPoint
-  private card?: SeedCardControl
-  /** The seed whose card is open, so a quantity change rebuilds it open; any other seed starts closed. */
-  private openCardOf?: string
+  private card?: TornPaper
+  /** How far the seed's paper is torn: a quantity change goes on from there, any other seed starts whole. */
+  private tear = wholePaper()
   private heroAt?: BagPoint
   /** The small key last drawn and its count, to tell when it comes to have something to do. */
   private quickOf: BagView['quick']
@@ -169,10 +171,10 @@ export class ShopControls {
   layout(x: number, y: number, alpha: number) {
     this.body.setVisible(true).setPosition(x, y).setAlpha(alpha)
   }
-  toggleInfo() {
-    if (!this.card) return
-    this.card.toggle()
-    this.openCardOf = this.card.isOpen() ? this.detailItem : undefined
+  /** Tears the seed's paper off its facts, or closes it; whether they are open now. */
+  toggleInfo(): boolean {
+    this.card?.toggle()
+    return this.tear.open
   }
   private detailItem?: string
 
@@ -198,8 +200,8 @@ export class ShopControls {
     this.headerKey = ''
     this.quickOf = undefined
     this.detailKey = ''
-    this.openCardOf = undefined
     this.clearDetail()
+    this.tear = wholePaper()
     this.body.setVisible(false)
   }
 
@@ -390,7 +392,7 @@ export class ShopControls {
     if (key === this.detailKey) return
     this.detailKey = key
     this.clearDetail()
-    if (entry?.itemId !== this.openCardOf) this.openCardOf = undefined
+    if (entry?.itemId !== this.detailItem) this.tear = wholePaper()
     this.detailItem = entry?.itemId
     this.detail.add(this.scene.add.rectangle(middle, 244, 288, 1, 0xbc8d69))
     if (!recipe) this.detail.add(this.label(name, middle, 268, 284))
@@ -416,8 +418,7 @@ export class ShopControls {
       this.heroAt.x = SEED_HERO_X
       const front = quoted ? this.quoteRows(lines, tagged) : undefined
       if (perk) front?.push(perkTag(this.scene, PERK.x, PERK.seedY, perk))
-      const startOpen = this.openCardOf === entry.itemId
-      this.card = seedCard(this.scene, this.detail, hero, info, crop, this.label.bind(this), front, startOpen)
+      this.card = seedCard(this.scene, this.detail, hero, info, crop, this.label.bind(this), this.tear, front)
     } else if (action?.price && price !== undefined) {
       this.detail.add(hero)
       this.pricePicker(action.price, price)
