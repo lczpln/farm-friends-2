@@ -34,6 +34,9 @@ yet, owner 2026-12-17).
 - **Fishing:** each cast is side work (2 energy). A landed fish adds its difficulty's share of that cast's XP on top
   (`CATCH_BONUS_BY_STARS` 0, 0.1, 0.3, 0.5, 0.8 for 1 to 5 stars); the first of a species adds the side XP of 10
   energy once.
+- **Village orders:** each delivery gives 2 % of the XP the player's Nível asks (`ORDERS.xpLevelShare`, Lucas
+  2026-12-26), the same for every order. In the economy sim a casual player who fills every board from day 1 (2.5 a
+  day) is at 24.2 instead of 23.1 on day 14, 36.0 instead of 35.1 on day 30 and 47.7 instead of 45.6 on day 60.
 - **Cooking** (not built yet; defaults of #404): a dish gives the side XP of 0.2 × the energy it restores (pamonha,
   30 energy -> 6 energy of side work). Cooking costs no energy and is fed by harvests, so the garden still comes first.
   A recipe opens at its reference Nível (the old cooking level × 3: pamonha 3, cuscuz 6 ... mesa farta 30).

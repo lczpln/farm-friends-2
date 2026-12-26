@@ -489,7 +489,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     client.send(VILLAGE_MSG.orders, {
       doc,
       serverTime: now,
-      delivered: { index, reis: result, line, note },
+      delivered: { index, ...result, line, note },
     } satisfies OrdersReply)
   }
 
