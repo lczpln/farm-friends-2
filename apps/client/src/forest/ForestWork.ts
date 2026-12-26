@@ -9,6 +9,7 @@ import {
   WILD_FRAME,
   wildSheetOf,
   isGrownWildId,
+  isBigTreeFrame,
   isTreeFrame,
   tileToWorld,
   vec2,
@@ -57,6 +58,7 @@ import type { GroundShadows } from '../world/GroundShadows'
 import type { OcclusionFade } from '../world/OcclusionFade'
 import { addPieceImage, shadowStampOf } from '../world/PieceLayer'
 import { treeLook } from '../world/pieceName'
+import { ForestVisitor } from './ForestVisitor'
 import type { ScreenSpace } from '../farm/ScreenSpace'
 const WOODS = { day: 'amb_morro_aves', dusk: 'amb_morro_cigarras', night: 'amb_morro_grilos', water: 'amb_morro_sapos' }
 export const FOREST_SOUNDS = [...CHOP_SOUNDS, SOUND.treePlant, SOUND.toolTaken, SOUND.toolStowed]
@@ -70,6 +72,8 @@ const REFUSAL_TEXT: Readonly<Record<string, string>> = {
 /** A seed marked and still to be planted has no id yet. */
 const SOWN_ID = -1
 interface ForestView {
+  visitorTree: number
+  visitorHidden: boolean
   trees: Map<string, { stage: string; hits: number; u: number; v: number }>
   farmers: Map<string, FarmerView>
 }
@@ -84,6 +88,7 @@ interface Root {
 
 /** Shared tree stages come from the room, never from the local player's farm. */
 export class ForestWork implements ChoreClearing {
+  private readonly visitor: ForestVisitor
   private readonly roots = new Map<number, Root>()
   private readonly look: WildEffects
   private readonly chop: TreeChop
@@ -120,6 +125,7 @@ export class ForestWork implements ChoreClearing {
     private onGroundChanged: () => void,
     remote: RemoteFarmers,
   ) {
+    this.visitor = new ForestVisitor(scene)
     this.look = new WildEffects(scene, effects, () => {})
     this.chop = new TreeChop({
       scene,
@@ -411,8 +417,16 @@ export class ForestWork implements ChoreClearing {
   private onScreen({ position }: WildSpot): Vec2 {
     return this.space.toScreen(tileToWorld(position.x, position.y, vec2()))
   }
+  hideVisitor(): void {
+    this.visitor.clear()
+  }
   update(ms: number) {
     this.work.update(ms)
+    const { visitorTree, visitorHidden } = this.room.state as ForestView
+    const root = this.roots.get(visitorTree)
+    if (root?.stage && isBigTreeFrame(root.stage))
+      this.visitor.update(root.image, visitorTree, visitorHidden, this.store.now(), ms)
+    else this.visitor.clear()
   }
   ambience(minute: number) {
     const dusk = minute >= 17 * 60 && minute < 19 * 60
