@@ -4530,7 +4530,6 @@ describe('trail rooms (#337)', () => {
       const reis = seller.wallet.reis
       expect((await walker.ask('buy', order)).doc.inventory).toEqual([{ itemId: 'tomate', quality: 0, qty: 2 }])
       expect((await owner.docs.next()).doc.stall.slots[0]).toMatchObject({ qty: 3, sold: 2 })
-      expect(seller.stall.unreadSales).toEqual([])
       await until(() => JSON.parse(shown()!)[0].qty === 3)
       expect(JSON.parse(shown()!)).toEqual([{ slot: 0, ...offer, qty: 3 }])
 
@@ -4540,7 +4539,6 @@ describe('trail rooms (#337)', () => {
       expect((await walker.ask('buy', { ...order, qty: 3 })).refusal).toBeUndefined()
       expect((await walker.ask('buy', { ...order, qty: 1 })).refusal).toBe(STALL_REFUSAL.gone)
       await until(() => shown() === undefined)
-      expect(seller.stall.unreadSales).toEqual([{ name: 'BetoBanca', itemId: 'tomate', qty: 3, reis: 3 * price }])
       expect(seller.wallet.reis).toBe(reis)
 
       // Back again, the owner collects once.

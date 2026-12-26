@@ -91,6 +91,10 @@ export interface WorldDebugApi {
   minePassage(): { u: number; v: number; open: boolean } | null
   /** The trail's doors by name, with their middles (trail, #337). */
   trailDoors(): { name: string; u: number; v: number }[]
+  /** The stalls on the trail (#756): whose, whether the sign says ABERTO, and where they stand. */
+  gateStalls(): { farm: string; open: boolean; own: boolean; u: number; v: number }[]
+  /** Where the coin over the player's own stall is on the page; null while no réis wait there. */
+  stallCoinOnPage(): ScreenPoint | null
   /** The gate plaques on show (trail, #639): their door's name and their middle on the page, in CSS px. */
   gatePlaquesOnPage(): (ScreenPoint & { name: string })[]
   /** The biome of the trail's hanging sign now, null when none hangs (trail, #337). */
@@ -154,6 +158,9 @@ export interface WorldDebugSource {
   minePassage?: () => { u: number; v: number; open: boolean } | null
   /** The trail's doors (trail, #337). */
   trailDoors?: () => { name: string; u: number; v: number }[]
+  gateStalls?: () => { farm: string; open: boolean; own: boolean; u: number; v: number }[]
+  /** In world px. */
+  stallCoin?: () => ScreenPoint | null
   /** The gate plaques on show (trail, #639), in world px. */
   gatePlaques?: () => { name: string; x: number; y: number }[]
   /** The biome sign hanging now (trail, #337). */
@@ -291,6 +298,11 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     mineRocks: () => source.mineRocks?.() ?? [],
     minePassage: () => source.minePassage?.() ?? null,
     trailDoors: () => source.trailDoors?.() ?? [],
+    gateStalls: () => source.gateStalls?.() ?? [],
+    stallCoinOnPage: () => {
+      const at = source.stallCoin?.()
+      return at ? worldToPage(game, scene, at.x, at.y) : null
+    },
     gatePlaquesOnPage: () =>
       (source.gatePlaques?.() ?? []).map(({ name, x, y }) => ({ name, ...worldToPage(game, scene, x, y) })),
     biomeSign: () => source.biomeSign?.() ?? null,

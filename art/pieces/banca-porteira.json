@@ -1,0 +1,52 @@
+{
+ "id": "banca-porteira",
+ "label": "Barraquinha da porteira",
+ "note": "The stall before every farm gate on the trail (#756, art/models/banca-porteira.py): a bare counter under a short striped awning. The game stands the sign (placa-banca) and the goods in their crates (caixote-banca) on it.",
+ "glb": {
+  "file": "models/banca-porteira.glb",
+  "unit": 2,
+  "center": false,
+  "ground": false,
+  "textureMode": "material"
+ },
+ "footprint": [
+  84,
+  34
+ ],
+ "materials": {
+  "balcao": {
+   "material": "assoalho",
+   "values": {
+    "color": "@madeira",
+    "brightness": 0.05
+   }
+  },
+  "frente": {
+   "material": "tabuas",
+   "values": {
+    "color": "@madeira",
+    "brightness": -0.1
+   },
+   "uvTurn": true
+  },
+  "madeira": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": 0.1
+   }
+  },
+  "pano-a": {
+   "material": "@algodao",
+   "values": {
+    "brightness": -0.18
+   }
+  },
+  "pano-b": {
+   "material": "@fruta",
+   "values": {
+    "brightness": -0.12
+   }
+  }
+ },
+ "density": 2
+}

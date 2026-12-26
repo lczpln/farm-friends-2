@@ -19,7 +19,6 @@ import {
   collectStall,
   isStallOpen,
   putOnStall,
-  readStallSales,
   STALL_REFUSAL,
   stallBuysLeft,
   stallEarnings,
@@ -56,8 +55,7 @@ function seller(qty: number, price = DANILO, id = 'zeca'): PlayerDoc {
 }
 
 const order = (qty: number, price = DANILO, slot = 0): StallOrder => ({ slot, ...TOMATO, qty, price })
-const buy = (from: PlayerDoc, by: PlayerDoc, what: StallOrder, now = NOW, away = false) =>
-  buyFromStall(from, by, what, 'Bia', away, now)
+const buy = (from: PlayerDoc, by: PlayerDoc, what: StallOrder, now = NOW) => buyFromStall(from, by, what, now)
 
 describe('putting items on the stall (#756)', () => {
   it('moves the units from the Bolsa to a free slot and opens the stall', () => {
@@ -189,19 +187,6 @@ describe('buying at a stall', () => {
     bia.chest = []
     expect(buy(zeca, bia, rod)).toBeNull()
     expect(ownsRod(zeca, bronze)).toBe(false)
-  })
-
-  it('keeps one line per buyer and item for an owner who is away, until they read it', () => {
-    const zeca = seller(9)
-    const bia = player('bia')
-    buy(zeca, bia, order(1))
-    expect(zeca.stall.unreadSales).toEqual([])
-    buy(zeca, bia, order(2), NOW, true)
-    buy(zeca, bia, order(3), NOW, true)
-    expect(zeca.stall.unreadSales).toEqual([{ name: 'Bia', itemId: 'tomate', qty: 5, reis: 5 * DANILO }])
-    readStallSales(zeca)
-    expect(zeca.stall.unreadSales).toEqual([])
-    expect(stallEarnings(zeca)).toBe(6 * DANILO)
   })
 })
 
