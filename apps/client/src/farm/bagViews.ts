@@ -3,6 +3,7 @@ import { SHOP_TEXT } from '../constants/shop'
 import {
   FISHING_SHOP,
   FORAGE_IDS,
+  GIFT_REFUSAL,
   catalogueItems,
   equippedRodId,
   isBaitItem,
@@ -30,6 +31,7 @@ import {
   type PlayerCommand,
 } from '@ff2/shared'
 import { decorationWords, decorationName } from '../constants/decoration'
+import { GIFT_REFUSAL_TEXT } from '../constants/gifts'
 import { SOUND } from '../constants/audio'
 import { BAG_TAB_ICON, HUD_TEXT } from '../constants/ui'
 import type { FarmSession } from './FarmSession'
@@ -60,12 +62,24 @@ export const stackEntries = (stacks: readonly ItemStack[]): BagEntry[] =>
     .map(stackEntry)
 export const stackName = ({ itemId }: BagEntry) =>
   isDecorationId(itemId) ? decorationName(decorationById(itemId)) : undefined
+const goodsBeforeLocked = (entries: BagEntry[]): BagEntry[] =>
+  entries.sort((a, b) => Number(!!a.dimmed) - Number(!!b.dimmed))
 /** Keep protected tools visible, after the goods that can actually be sold or gifted. */
 export function outgoingEntries(doc: PlayerDoc, sale = false) {
   const stacks = sale ? doc.inventory.filter((stack) => isSellable(stack) || isRodItem(stack.itemId)) : doc.inventory
-  return stackEntries(stacks)
-    .map((entry) => (fishingGearLocked(doc, entry.itemId) ? { ...entry, dimmed: true } : entry))
-    .sort((a, b) => Number(!!a.dimmed) - Number(!!b.dimmed))
+  return goodsBeforeLocked(
+    stackEntries(stacks).map((entry) => (fishingGearLocked(doc, entry.itemId) ? { ...entry, dimmed: true } : entry)),
+  )
+}
+/** The Bolsa as the gift tab shows it: what cannot be given stays in view, faded, after what can. */
+export function giftEntries(doc: PlayerDoc) {
+  return goodsBeforeLocked(
+    stackEntries(doc.inventory).map((entry) => (giftLock(doc, entry.itemId) ? { ...entry, dimmed: true } : entry)),
+  )
+}
+/** Why this item cannot be a gift, in the words the player reads, or nothing when it can. */
+export function giftLock(doc: PlayerDoc, itemId: string) {
+  return isDecorationId(itemId) ? GIFT_REFUSAL_TEXT[GIFT_REFUSAL.decoration] : gearLock(doc, itemId)
 }
 export function gearLock(doc: PlayerDoc, itemId: string) {
   if (!fishingGearLocked(doc, itemId)) return
