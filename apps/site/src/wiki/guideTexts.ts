@@ -206,7 +206,8 @@ export const BUILDINGS = {
 
 /** What each finished repair does for the player; the ones the game does not take orders for have no line. */
 export const REPAIR_USE: Partial<Record<RepairId, string>> = {
-  forno: `Cada fornada usa uma lenha e leva ${OVEN.hours} horas. Use ingredientes da mesma qualidade. As estrelas aumentam o preço de venda. A energia recuperada é sempre a mesma.`,
+  forno:
+    'Cada fornada usa uma lenha. O tempo de preparo varia conforme a receita. Use ingredientes da mesma qualidade. Milho-pipoca não serve para fazer milho assado. As estrelas aumentam o preço de venda. A energia de cada prato independe das estrelas.',
   viveiro: `Compre mudas na feira da vila, das ${villageFacts.openHour}h às ${villageFacts.closeHour}h. Com o viveiro consertado, uma fruta vira uma muda da mesma espécie em ${NURSERY_BATCH_MS / HOUR_MS} horas, sem gastar réis. Prepare uma de cada vez. Plante na grama, a pelo menos ${FRUIT_TREE_SPACING} casas de outra frutífera em uma das direções do terreno. Não precisa regar. A primeira colheita é garantida. Fora da safra, as próximas levam ${FRUIT_OFF_MULTIPLIER} vezes o tempo da safra e os frutos chegam a ${SEASON_STAR_CAP} estrelas. ${ORCHARD.map((t) => t.name + ' no nível ' + t.level + ' por ' + t.fair + ' réis na feira. Primeira colheita em ' + t.first + ' dias.').join(' ')}`,
   monjolo: `Ponha ${MONJOLO.units} milhos da mesma qualidade e volte em ${MONJOLO.hours} horas para pegar o fubá. Ele conserva as estrelas do milho e vale ${MONJOLO.price} réis sem estrelas no caixote.`,
   casinha: 'Traz o cachorro de guarda, que late quando alguém tenta roubar.',
@@ -219,7 +220,8 @@ export const REPAIR_USE_TEXT = {
   title: 'Para que serve cada obra',
   recipes: 'Receitas do forno a lenha',
   eating: `Na sua fazenda, abra a Bolsa e toque em Comer. Com a energia cheia, a comida fica na Bolsa. Depois de comer, espere ${OVEN.satietyHours} horas para comer de novo, mesmo que escolha outro prato. Toque no prato abaixo da barra de energia para ver quanto tempo falta.`,
-  recipeHead: ['Receita', 'Nível', 'Ingrediente', 'Energia', 'Venda sem estrelas'],
+  ingredient: (name: string, units: number) => (units === 1 ? name : name.replace(/m$/, 'n') + 's'),
+  recipeHead: ['Receita', 'Nível', 'Ingrediente', 'Preparo', 'Energia', 'Venda sem estrelas'],
   greenhouse: (sizes: string): string => `São ${sizes} canteiros, conforme a etapa.`,
   size: (side: number): string => `${side}\u00a0×\u00a0${side}`,
   spout: (hour: number): string => `Funciona todo dia às ${hour}h.`,

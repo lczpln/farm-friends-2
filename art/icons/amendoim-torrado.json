@@ -1,0 +1,58 @@
+{
+ "id": "amendoim-torrado",
+ "label": "Amendoim torrado",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@palha+3",
+   "B": "@palha+2",
+   "C": "@palha+1",
+   "D": "@palha",
+   "E": "@laranja+1",
+   "F": "@laranja",
+   "G": "@laranja-1",
+   "H": "@laranja-2",
+   "J": "@madeira-escura-1",
+   "K": "@madeira-escura-2",
+   "L": "@milho-1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "............EEEFF...............",
+   "...........ABEFGGHH.............",
+   "..........BCEFFGGGHH...CEEFF....",
+   ".........CEFFGHHHHH.BBCEEFGH....",
+   ".......FFHHHJJJJJJABBBDEGGHH....",
+   ".....BBEFGHHHKKKCCDDDEGGGHJ.....",
+   "....ABBEFGGHHBCEEEJHGHGHHHJ.....",
+   "....BEEFGGHJABEFFGHHHHHHJJJ.....",
+   "....EFGGHHJKBEEGGHHJKKKKJFHH....",
+   "....FGGHHJJCEGGGHJKBCEEFGGHHH...",
+   ".....HHJJJKEGGGHHJKABEEFFEEFGH..",
+   "...BBCDHHHHHHHJJJBCDEFFGGGHHJ...",
+   "..ABCCDHHHJJJKHHDCCHHGGHHHHJJ...",
+   "..CBBCLDJJFFGHHHJJJJJJJJJJJJJ...",
+   "..DCCBCDDCEEFFGHHKKKEEFFFHHHJ...",
+   "...DDDDDJABEEFGGGHJKCEEFGGHHH...",
+   "....HHJJKABEHHFGGGHJABEFGGGHJ...",
+   "......HJKCEFGGGGHGHHCEFGGGHHJ...",
+   ".........EGGGGHHHHHJGGHHHHJJ....",
+   "..........GHHHHHJJJJHHJJJJ......",
+   "...........HJJJJJJ..............",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

@@ -4,14 +4,26 @@ At Nível 16 Tio Cedinho can repair the oven for 30,000 réis, 30 lenha, 100 ped
 
 ## One batch
 
-The oven holds one batch. Each batch consumes one lenha plus the food below and yields one dish after four real hours, including time offline. There is no extra XP.
+The oven holds one batch. Each batch consumes one log plus the food below and yields one dish. Preparation continues offline. Existing batches keep their original completion time. There is no extra XP.
 
-| Nível | Dish | Input | Base réis | Energy |
-| ---: | --- | --- | ---: | ---: |
-| 16 | Broa de milho | 1 fubá | 1,000 | +10 |
-| 16 | Doce de abóbora | 1 abóbora | 1,100 | +12 |
-| 18 | Batata assada | 2 batatas | 960 | +9 |
-| 21 | Tomate seco | 2 tomates | 1,100 | +12 |
+| Nível | Dish | Input | Minutes | Base réis | Net réis | Energy |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 16 | Amendoim torrado | 5 amendoins | 2 | 260 | 6 | +10 |
+| 16 | Milho assado | 2 milhos | 5 | 619 | 15 | +10 |
+| 18 | Tilápia assada | 1 tilápia | 8 | 39 | 24 | +10 |
+| 16 | Broa de milho | 1 fubá | 10 | 814 | 30 | +11 |
+| 18 | Batata assada | 2 batatas | 15 | 789 | 45 | +11 |
+| 21 | Postas de dourado | 1 dourado | 20 | 239 | 60 | +11 |
+| 16 | Doce de abóbora | 1 abóbora | 25 | 959 | 75 | +12 |
+| 24 | Filé de truta | 1 truta | 30 | 594 | 90 | +13 |
+| 21 | Tomate seco | 2 tomates | 45 | 1,019 | 135 | +12 |
+| 27 | Batata-doce assada | 1 batata-doce | 60 | 874 | 180 | +11 |
+
+Net values subtract the sale price of common ingredients and one log worth 4 réis. Each dish adds 3 réis per minute at common quality. For two ears of ordinary corn worth 600 réis, roasting adds 15 réis in five minutes. Milling the same pair adds 180 réis in four hours, saves a log and supplies flour for broa.
+
+Fish recipes use the same inventory stacks as shipping. Each serving takes one fish and one log. Cooking never changes the fishing album. Fish dishes share the same four-hour satiety period as all other dishes.
+
+The oven needs manual collection and reloading after every batch. With unlimited stock and instant reloading, one hour of continuous roasting can add up to 180 réis at common quality. Perfect peanuts yield the highest theoretical gain at 630 réis per hour, or 15,120 réis over 24 hours. That rate uses 150 perfect peanuts and 30 logs per hour. The estimates exclude the one-time repair cost.
 
 The book uses the shop grid with fifteen slots per page, arrow keys and swipe navigation. The selected dish shows its energy and time beside its name, with food quantities below. The Assar button shows one log as the fuel cost. With no fuel it locks and reads “Falta lenha”. The book selects the lowest quality with enough units for the whole batch. It prefers a recipe with ordinary ingredients when first opened. If the chosen ingredient has stars, the confirmation names its quality. The dish inherits those stars for shipping. Energy never scales with quality. The simulation in `tools/crops/oven-sim.ts` subtracts both food and fuel at their shipping values.
 

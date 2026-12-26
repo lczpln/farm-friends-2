@@ -55,13 +55,45 @@ describe('the shared shop receipt', () => {
     expect(choices.filter((r) => r.available).map((r) => r.recipe.product)).toEqual(['broa-de-milho'])
     addItem(doc.inventory, 'batata', 1, 1)
     addItem(doc.inventory, 'batata', 2, 2)
-    expect(ovenRecipes(doc)[2]).toMatchObject({ quality: 1, have: 2, available: true })
-    expect(bakeLabel(ovenRecipes(doc)[2]!)).toBe('Assar · batata boa')
-    expect(bakeLabel(choices[0]!)).toBe('Assar · fubá perfeito')
+    const potato = ovenRecipes(doc).find(({ recipe }) => recipe.product === 'batata-assada')!
+    expect(potato).toMatchObject({ quality: 1, have: 2, available: true })
+    expect(bakeLabel(potato)).toBe('Assar · batata boa')
+    expect(bakeLabel(choices.find((row) => row.recipe.product === 'broa-de-milho')!)).toBe('Assar · fubá perfeito')
     addItem(doc.inventory, 'abobora', 1, 3)
-    expect(bakeLabel(ovenRecipes(doc)[1]!)).toBe('Assar · abóbora perfeita')
+    expect(bakeLabel(ovenRecipes(doc).find((row) => row.recipe.product === 'doce-de-abobora')!)).toBe(
+      'Assar · abóbora perfeita',
+    )
     addItem(doc.inventory, 'abobora', 1)
     expect(firstRecipe(ovenRecipes(doc)).product).toBe('doce-de-abobora')
+  })
+
+  it('offers the three roasted crops at their levels and names the chosen quality before baking', () => {
+    const doc = player()
+    doc.progress.level = 16
+    addItem(doc.inventory, 'lenha', 1)
+    addItem(doc.inventory, 'milho', 2, 1)
+    addItem(doc.inventory, 'amendoim', 5, 2)
+    addItem(doc.inventory, 'batata-doce', 1, 3)
+    const labels = () =>
+      ovenRecipes(doc)
+        .filter((row) => row.available)
+        .map(bakeLabel)
+    expect(labels()).toEqual(['Assar · amendoim ótimo', 'Assar · milho bom'])
+    doc.progress.level = 27
+    expect(labels()).toContain('Assar · batata-doce perfeita')
+  })
+
+  it('uses the lowest sufficient tier for a single tilapia and names each fish quality', () => {
+    const doc = player()
+    doc.progress.level = 24
+    addItem(doc.inventory, 'lenha', 1)
+    addItem(doc.inventory, 'peixe-tilapia', 1, 1)
+    addItem(doc.inventory, 'peixe-dourado', 1, 2)
+    addItem(doc.inventory, 'peixe-truta', 1, 3)
+    const fish = () => ovenRecipes(doc).filter((row) => row.recipe.input.startsWith('peixe-'))
+    expect(fish().map(bakeLabel)).toEqual(['Assar · tilápia boa', 'Assar · dourado ótimo', 'Assar · truta perfeita'])
+    addItem(doc.inventory, 'peixe-tilapia', 1)
+    expect(fish()[0]).toMatchObject({ quality: 0, have: 1, available: true })
   })
 
   it('uses full shop pages, preselects the first affordable common recipe per page and names premium ingredients', () => {
@@ -72,23 +104,26 @@ describe('the shared shop receipt', () => {
     addItem(doc.inventory, 'batata', 2)
     const bake = vi.fn()
     const view = ovenView(doc, bake, vi.fn())
-    const four = view.entries()
-    expect(four).toHaveLength(4)
-    expect(four.every((e) => e.quality === 0)).toBe(true)
-    expect(view.firstPick!(four)).toBe(2)
-    expect(view.actionOf!(four[1]!)).toMatchObject({ disabled: true, label: 'Falta abóbora' })
-    expect(view.actionOf!(four[3]!)).toMatchObject({ disabled: true, locked: true })
-    expect(view.recipeOf!(four[2]!)).toEqual({
-      summary: [{ icon: 'energia' }, '+9', '·', { icon: 'relogio' }, '4 h'],
+    const dishes = view.entries()
+    expect(dishes).toHaveLength(10)
+    expect(dishes.every((e) => e.quality === 0)).toBe(true)
+    const dish = (id: string) => dishes.find((e) => e.itemId === id)!
+    const potato = dish('batata-assada')
+    const tomato = dish('tomate-seco')
+    expect(dishes[view.firstPick!(dishes)]).toBe(potato)
+    expect(view.actionOf!(dish('doce-de-abobora'))).toMatchObject({ disabled: true, label: 'Falta abóbora' })
+    expect(view.actionOf!(tomato)).toMatchObject({ disabled: true, locked: true })
+    expect(view.recipeOf!(potato)).toEqual({
+      summary: [{ icon: 'energia' }, '+11', '·', { icon: 'relogio' }, '15 min'],
       ingredients: [{ itemId: 'batata', name: 'Batata', have: 2, need: 2 }],
     })
-    expect(view.actionOf!(four[2]!)).toMatchObject({ label: 'Assar', cost: { itemId: 'lenha', qty: 1 } })
-    expect(receiptOf(view, four[3], 1, view.dealOf(four[3]!)).recipe).toBeUndefined()
-    const pages = shopPages({ ...view, entries: () => Array.from({ length: 18 }, (_, i) => four[i % 4]!) }, 15)
+    expect(view.actionOf!(potato)).toMatchObject({ label: 'Assar', cost: { itemId: 'lenha', qty: 1 } })
+    expect(receiptOf(view, tomato, 1, view.dealOf(tomato)).recipe).toBeUndefined()
+    const pages = shopPages({ ...view, entries: () => [...dishes, ...dishes.slice(0, 5), tomato, potato, tomato] }, 15)
     expect(pages.map((p) => p.entries.length)).toEqual([15, 3])
     expect(view.firstPick!(pages[1]!.entries)).toBe(1)
     expect(bake).not.toHaveBeenCalled()
-    const action = view.actionOf!(four[0]!)!
+    const action = view.actionOf!(dish('broa-de-milho'))!
     expect(action).toMatchObject({ label: 'Assar · fubá perfeito', cost: { itemId: 'lenha', qty: 1 } })
     action.run!(1, cell)
     expect(bake).toHaveBeenCalledWith(expect.objectContaining({ product: 'broa-de-milho' }), 3)
@@ -101,7 +136,7 @@ describe('the shared shop receipt', () => {
     const notify = vi.fn()
     const bake = vi.fn()
     const view = ovenView(doc, bake, notify)
-    const entry = view.entries()[0]!
+    const entry = view.entries().find((e) => e.itemId === 'broa-de-milho')!
     const receipt = receiptOf(view, entry, 1, view.dealOf(entry))
     expect(receipt.recipe?.ingredients).toEqual([{ itemId: 'fuba', name: 'Fubá', have: 2, need: 1 }])
     expect(receipt.lines).toEqual([])

@@ -1,9 +1,9 @@
-import { ESTUFA_SIDES, OVEN, itemInfo, HOUR_MS, type RepairId } from '@ff2/shared'
+import { ESTUFA_SIDES, OVEN, itemInfo, HOUR_MS, MINUTE_MS, type RepairId } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { spoutHour } from '../model/routine'
 import { REPAIR_USE, REPAIR_USE_TEXT } from '../guideTexts'
 import { el, durationLabel } from '../dom'
-import { hours, listed, number, reis } from '../format'
+import { duration, hours, listed, number, reis } from '../format'
 import { repairRows } from '../model/repairs'
 import { villageFacts } from '../model/village'
 import { CARPENTRY, SECTION_TEXT } from '../texts'
@@ -43,7 +43,10 @@ export function repairsSection(): HTMLElement {
         OVEN.recipes.map((r) => [
           named(r.product, r.name),
           number(r.level),
-          materialList([{ icon: r.input, qty: r.units, name: itemInfo(r.input)!.name }]),
+          materialList([
+            { icon: r.input, qty: r.units, name: REPAIR_USE_TEXT.ingredient(itemInfo(r.input)!.name, r.units) },
+          ]),
+          durationLabel(duration(r.minutes * MINUTE_MS)),
           '+' + number(r.energy),
           reis(r.price),
         ]),
