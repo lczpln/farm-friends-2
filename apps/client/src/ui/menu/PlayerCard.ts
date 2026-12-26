@@ -14,7 +14,7 @@ export const PLAYER_CARD_HEIGHT = MENU.card.height + MENU.card.reputationGap + R
 /** Where the reputation bar starts, from the card's top. */
 export const CARD_REPUTATION_TOP = MENU.card.height + MENU.card.reputationGap
 
-/** What the card shows, read each time the menu opens. */
+/** What the card shows, read as the menu opens and as it changes meanwhile. */
 export interface PlayerCardInfo {
   name: string
   farm: string

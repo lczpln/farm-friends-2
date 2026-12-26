@@ -236,7 +236,10 @@ export class LevelMedal {
     else this.ring.setTintMode(Phaser.TintModes.MULTIPLY).clearTint()
   }
 
-  /** Leaves the HUD (a new Nível's stand-in flies off with its look) or comes back, squashing into its place. */
+  /**
+   * Leaves the HUD (a new Nível's stand-in flies off with its look) or comes back, squashing into its place; then its
+   * ring, full as the stand-in's was, runs down to the new level's XP.
+   */
   setAway(away: boolean, land?: { scaleX: number; scaleY: number; ms: number }): void {
     this.away = away
     for (const part of this.parts()) part.setVisible(!away)
@@ -247,6 +250,8 @@ export class LevelMedal {
     const parts = this.parts()
     this.scene.tweens.killTweensOf(parts)
     for (const part of parts) part.setScale(1)
+    // The squash goes down and back up before the ring moves.
+    this.drain(land.ms * 2)
     this.scene.tweens.add({
       targets: parts,
       scaleX: land.scaleX,
@@ -256,6 +261,13 @@ export class LevelMedal {
       ease: 'Quad.easeOut',
       onComplete: () => parts.forEach((part) => part.setScale(1)),
     })
+  }
+
+  /** The ring stands full, then runs down to what it is meant to show. */
+  private drain(delay: number): void {
+    this.stopFill()
+    this.paint(FULL_RING)
+    this.fill = this.scene.tweens.add({ ...this.fillTweenConfig(FULL_RING, this.target, XP_RING.drainMs), delay })
   }
 
   /** XP landed: the medal swells. */
