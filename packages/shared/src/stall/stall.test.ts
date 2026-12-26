@@ -149,10 +149,10 @@ describe('buying at a stall', () => {
     expect(buy(zeca, bia, order(1))).toBe(STALL_REFUSAL.buyerStallLimit)
     expect(buy(ana, bia, order(STALL.perBuyerDay - STALL.perBuyerStallDay))).toBeNull()
     expect(buy(rui, bia, order(1))).toBe(STALL_REFUSAL.buyerDayLimit)
-    expect(stallBuysLeft(bia, rui.id, NOW)).toBe(0)
-    expect(stallBuysLeft(bia, zeca.id, NOW + DAY_MS)).toBe(STALL.perBuyerStallDay)
+    expect(stallBuysLeft(bia, rui.farm.name, NOW)).toBe(0)
+    expect(stallBuysLeft(bia, zeca.farm.name, NOW + DAY_MS)).toBe(STALL.perBuyerStallDay)
     expect(buy(zeca, bia, order(1), NOW + DAY_MS)).toBeNull()
-    expect(Object.keys(bia.stall.boughtFrom)).toEqual([zeca.id])
+    expect(Object.keys(bia.stall.boughtFrom)).toEqual([zeca.farm.name])
   })
 
   it("caps what a seller earns over Danilo's prices in a day; a sale at his price always goes", () => {

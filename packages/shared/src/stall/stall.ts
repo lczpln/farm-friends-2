@@ -4,7 +4,7 @@ import { fishingGearLocked, ownsRod } from '../fishing/gear'
 import { fitsInBag } from '../inventory/bag'
 import { addItem, removeItem } from '../inventory/inventory'
 import { isSellableItem, itemInfo } from '../items/catalogue'
-import type { EpochMs, PlayerDoc, PlayerId, StallSale, StallSlot } from '../player/PlayerDoc'
+import type { EpochMs, PlayerDoc, StallSale, StallSlot } from '../player/PlayerDoc'
 import { dayIncomeAt } from '../progress/dayIncome'
 import { priceAtQuality } from '../quality/quality'
 import { countToday, countToward } from '../social/theft'
@@ -163,12 +163,16 @@ export function readStallSales(doc: PlayerDoc): void {
 
 // --- The buyer ----------------------------------------------------------------------------------------------------
 
-/** Units this player may still buy today at that owner's stall: the tighter of the two caps. */
-export function stallBuysLeft(buyer: PlayerDoc, sellerId: PlayerId, now: EpochMs): number {
-  const from = buyer.stall.boughtFrom[sellerId]
-  const today = STALL.perBuyerDay - countToday(buyer.stall.boughtToday, now)
-  const here = STALL.perBuyerStallDay - (from ? countToday(from, now) : 0)
-  return Math.max(0, Math.min(today, here))
+/** Units this player may still buy today at that farm's stall: the tighter of the two caps. */
+export function stallBuysLeft(buyer: PlayerDoc, farm: string, now: EpochMs): number {
+  const { today, here } = stallBuysToday(buyer, farm, now)
+  return Math.max(0, Math.min(STALL.perBuyerDay - today, STALL.perBuyerStallDay - here))
+}
+
+/** Units this player bought today at every stall, and at that farm's. */
+export function stallBuysToday(buyer: PlayerDoc, farm: string, now: EpochMs): { today: number; here: number } {
+  const from = buyer.stall.boughtFrom[farm]
+  return { today: countToday(buyer.stall.boughtToday, now), here: from ? countToday(from, now) : 0 }
 }
 
 /** Réis the seller may still earn today over Danilo's prices. */
@@ -197,7 +201,7 @@ export function checkBuyFromStall(
   if (qty > slot.qty) return STALL_REFUSAL.gone
   if (ownsRod(buyer, itemId)) return STALL_REFUSAL.alreadyOwned
   if (qty > STALL.perBuyerDay - countToday(buyer.stall.boughtToday, now)) return STALL_REFUSAL.buyerDayLimit
-  if (qty > stallBuysLeft(buyer, seller.id, now)) return STALL_REFUSAL.buyerStallLimit
+  if (qty > stallBuysLeft(buyer, seller.farm.name, now)) return STALL_REFUSAL.buyerStallLimit
   if (unitProfit(order) * qty > stallProfitLeft(seller, now)) return STALL_REFUSAL.sellerLimit
   if (buyer.wallet.reis < price * qty) return STALL_REFUSAL.notEnoughMoney
   if (!fitsInBag(buyer, [{ itemId, quality, qty }])) return STALL_REFUSAL.bagFull
@@ -226,16 +230,16 @@ export function buyFromStall(
   addItem(buyer.inventory, itemId, qty, quality)
   countToward(seller.stall.profitToday, now, unitProfit(order) * qty)
   countToward(buyer.stall.boughtToday, now, qty)
-  countBoughtFrom(buyer, seller.id, qty, now)
+  countBoughtFrom(buyer, seller.farm.name, qty, now)
   if (sellerAway) noteSale(seller, { name: buyerName, itemId, qty, reis: price * qty })
   return null
 }
 
 /** Counts the units toward that stall's cap, dropping the counts of other days. */
-function countBoughtFrom(buyer: PlayerDoc, sellerId: PlayerId, qty: number, now: EpochMs): void {
+function countBoughtFrom(buyer: PlayerDoc, farm: string, qty: number, now: EpochMs): void {
   const { boughtFrom } = buyer.stall
-  for (const [id, count] of Object.entries(boughtFrom)) if (countToday(count, now) === 0) delete boughtFrom[id]
-  countToward((boughtFrom[sellerId] ??= { day: 0, count: 0 }), now, qty)
+  for (const [name, count] of Object.entries(boughtFrom)) if (countToday(count, now) === 0) delete boughtFrom[name]
+  countToward((boughtFrom[farm] ??= { day: 0, count: 0 }), now, qty)
 }
 
 /** One line per buyer and item: buying the same again adds to it. */

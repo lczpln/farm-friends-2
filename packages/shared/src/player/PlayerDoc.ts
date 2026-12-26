@@ -145,8 +145,8 @@ export interface StallState {
   profitToday: DailyCount
   /** Units this player bought today at every stall. */
   boughtToday: DailyCount
-  /** The same per stall, by its owner's id. */
-  boughtFrom: Record<PlayerId, DailyCount>
+  /** The same per stall, by its farm's name, which is how the trail names a stall. */
+  boughtFrom: Record<string, DailyCount>
   /** Sales while the owner was away, for the note on their return; emptied once read. */
   unreadSales: StallSale[]
 }
