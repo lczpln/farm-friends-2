@@ -97,12 +97,14 @@ A specialized lure can now be consumed even with bamboo or bronze if the target 
 
 ### Fruit trees
 
-| Tree | Level | Sapling | First fruit | Harvest every | Per harvest | Net / day (with season) | Pays back in | Max |
-|---|---|---|---|---|---|---|---|---|
-| Uva (parreira) | 12 | 2.150 | 3 d | 1 d | 216 | 108 | 23 d | 6 |
-| Jabuticabeira | 18 | 8.800 | 5 d | 2 d | 1.466 | 367 | 29 d | 4 |
-| Laranjeira | 22 | 21.000 | 6 d | 2 d | 3.013 | 753 | 34 d | 6 |
-| Mangueira | 28 | 44.500 | 7 d | 2 d | 6.694 | 1.673 | 34 d | 4 |
+| Fruit | Level | Fair sapling | First fruit | Harvest in season | Units per harvest | Common unit |
+|---|---|---|---|---|---|---|
+| Uva | 12 | 2.000 | 3 d | 1 d | 1 | 130 |
+| Jabuticaba | 18 | 5.000 | 5 d | 2 d | 2 | 375 |
+| Laranja | 22 | 12.500 | 6 d | 2 d | 2 | 520 |
+| Manga | 28 | 18.500 | 7 d | 2 d | 4 | 725 |
+
+See [orchard economics](frutiferas.md) for yields, seasonal returns and actual planting by biome.
 
 ### Workshops (not in the repair list) and slots
 
@@ -154,7 +156,7 @@ A specialized lure can now be consumed even with bamboo or bronze if the target 
 | forno | 16 | 30.000 | 30 | 100 | 6 h |
 | estufa | 25 / 28 / 34 | 150.000 / 170.000 / 270.000 | 60 / 70 / 90 | 50 / 60 / 80 | 12 / 14 / 14 h |
 | engenho | 84 | 180.000 | 120 | 80 | 12 h |
-| viveiro | 33 | 250.000 | 80 | 60 | 6 h |
+| viveiro | 33 | 45.000 | 80 | 60 | 6 h |
 | bica | 36 / 40 / 45 | 300.000 / 365.000 / 465.000 | 60 / 80 / 100 | 120 / 150 / 180 | 8 / 10 / 12 h |
 
 The numbers live in shared `REPAIRS` (`constants/repairs.ts`, #271); this table and tools/crops read it. The old poço, celeiro and casa rows are gone (not in the decided list).
@@ -191,7 +193,7 @@ The numbers live in shared `REPAIRS` (`constants/repairs.ts`, #271); this table 
 | Item | Price |
 |---|---|
 | Semente rara ★★ (colheita sai ★★) | 3× a semente comum |
-| Muda de árvore frutífera (antes do viveiro) | 1,5× a muda do viveiro |
+| Muda de árvore frutífera | Preço por espécie na feira, uma fruta no viveiro |
 | Peça de conserto (tábua, telha, prego, vidro) | 2,5× o valor de venda |
 | Madeira e pedra (até 40 de cada por dia) | 3× o valor de venda |
 | Decoração da semana | 0,3–2 DIA no nível do jogador |
@@ -324,8 +326,9 @@ feed and boost nearby fruit trees and sunflowers. Neglect only stops production 
 The dog is a free pup from Tio Cedinho (doghouse repair; Lucas 2026-12-18: the first repair is the doghouse itself, no fence); its training (alert 1–5, petiscos) is a sink that also protects
 against theft. The horse is the dearest utility (2 DAY with stable), worth it for players with far friends.
 
-**Fruit trees.** A sapling pays back in 3–5 weeks (fruit only in season, about half the year) and then produces for
-good, without seeds or plots. A long-tail investment, as designed (6c).
+**Fruit trees.** The first fruit is guaranteed. After each harvest, the next interval triples outside the season.
+Fair purchases pay back in 30–34 days on average. A repaired nursery converts a single fruit into one sapling in
+six hours. The orchard needs free grass and five cells of clearance between fruit tree centres along either axis.
 
 **Workshops.** Building materials (planks, charcoal, bars, bricks, tiles, lime, glass) sell for little (×1.3 their
 inputs): they exist for repairs, tools and trade, not for money. The monjolo (#269) has one job, no extra slots. Its fubá sells for 780 réis (×1.3 the two corn), inheriting their stars. The other food workshops are modelled at ×1.4
@@ -374,17 +377,18 @@ bar is empty. Pocket = réis in hand at day end, also in days of the player's ow
 
 | Day | Level (non-stop / casual) | Earned that day | Spent on items (total) | Pocket | Pocket in days of income | Animals | Trees |
 |---|---|---|---|---|---|---|---|
-| 1 | 8 / 3 | 11,050 / 277 | 4,470 / 0 | 3,577 / 287 | 0.3 / 1.0 | 4 / 0 | 0 / 0 |
-| 3 | 13 / 7 | 25,132 / 942 | 30,020 / 400 | 30,502 / 945 | 1.2 / 1.0 | 4 / 0 | 6 / 0 |
-| 7 | 20 / 12 | 61,159 / 4,848 | 218,470 / 5,470 | 49,818 / 2,116 | 0.8 / 0.4 | 16 / 3 | 10 / 0 |
-| 14 | 27 / 20 | 140,803 / 38,965 | 881,370 / 117,820 | 118,925 / 49,751 | 0.8 / 1.3 | 31 / 16 | 16 / 8 |
-| 30 | 40 / 37 | 319,056 / 202,041 | 2,463,970 / 1,663,320 | 1,639,570 / 296,536 | 5.1 / 1.5 | 40 / 40 | 20 / 19 |
-| 60 | 55 / 51 | 335,884 / 287,334 | 4,280,370 / 4,936,220 | 9,972,964 / 5,079,751 | 29.7 / 17.7 | 56 / 60 | 20 / 20 |
+| 1 | 8 / 3 | 12,140 / 291 | 4,050 / 0 | 1,737 / 301 | 0.1 / 1.0 | 0 / 0 | 0 / 0 |
+| 3 | 14 / 7 | 26,888 / 945 | 34,720 / 1,670 | 37,718 / 1,032 | 1.4 / 1.1 | 8 / 2 | 1 / 0 |
+| 7 | 21 / 13 | 70,287 / 5,583 | 290,970 / 10,870 | 38,689 / 4,781 | 0.6 / 0.9 | 17 / 4 | 2 / 0 |
+| 14 | 29 / 23 | 146,421 / 52,866 | 1,072,470 / 122,220 | 108,474 / 28,028 | 0.7 / 0.5 | 40 / 8 | 4 / 3 |
+| 30 | 40 / 35 | 178,322 / 142,263 | 2,221,370 / 1,256,220 | 623,011 / 202,356 | 3.5 / 1.4 | 48 / 20 | 4 / 4 |
+| 60 | 55 / 45 | 192,466 / 171,258 | 3,764,870 / 3,779,370 | 3,931,523 / 1,314,940 | 20.4 / 7.7 | 60 / 60 | 4 / 4 |
 
-With donations (keep 2 days of income, donate the rest): Livro de Ouro tier on day 30 is 10 (non-stop) / 0 (casual),
-on day 60 is 14 / 13.
+This spending scenario buys one of each species at the fair and counts common harvests from January 2027.
+The [orchard study](frutiferas.md) separately simulates propagation, harvest quality and denser plantings.
+With donations enabled the day 30 tiers are 8 and 0, and the day 60 tiers are 13 and 12.
 
-**Naps (awake 0.5/min, asleep 1/min × bed).** Non-stop player, mata. "Out of energy" = awake minutes with work
+**Earlier reference for naps (awake 0.5/min, asleep 1/min × bed).** Non-stop player, mata. "Out of energy" = awake minutes with work
 waiting (a dry or empty plot, a tree or rock ready) and no energy.
 
 | Day | With naps: level, earned, minutes napping | No naps: level, earned, minutes out of energy | Today (1/min awake, no naps) |
@@ -403,20 +407,12 @@ Best bed from day 1 instead of the mat: naps on day 1 drop from 770 to 370 minut
 - **Day 1 is energy-bound either way:** a new farm has 30+ trees and rocks ready, so the non-stop player always has
   work waiting; that is true today too (727 minutes out of energy).
 
-What it shows:
-- **Money no longer piles up after day 7.** Before (crops-balance.md section 6) the pocket held 4–10 days of income
-  from day 7. Now it stays at 0.3–1.9 days for both players through day 14 (all biomes), and for the casual through day 30.
-- **The finite catalogue lasts about four weeks for the non-stop player** (pocket passes 3 days of income on day
-  28–33 across the four biomes) **and five to six weeks for the casual** (day 36–45). After that the village
-  donations and decoration take the surplus; their geometric tiers keep the two players close (14 vs 13 on day 60).
-- **Always something new to buy:** the casual player never goes more than 4 days (3 before the #145 late crops; start hard, loosen later, Lucas 2026-12-16) without a new purchase in the first
-  30 days (all biomes).
-- **Levels are untouched:** the non-stop player stays at most 2× the casual's level from day 3 (same as before;
-  serra is 2.2× on day 3, the known biome issue of section 6). Animals, trees and processing together add
-  about a tenth of the income by day 30 (10 % casual, 12 % non-stop), so crops stay the core.
+In the updated Mata scenario, both players hold less than two days of income through the reported
+day 14 milestone. On day 30 the non-stop player holds 3.5 days and the casual player 1.4 days. The longest
+gap between purchases for the casual player during the first month is three days.
 
 `pnpm exec tsx tools/crops/spending-sim.ts --check` asserts: level ratio at most 2× on days 3, 7, 14, 30; pocket at most 3,
-4 and 8 days of income on days 7, 14 and 30 for both players; the casual never waits more than 3 days for something
+4 and 8 days of income on days 7, 14 and 30 for both players; the casual never waits more than 4 days for something
 new in the first 30 days; the casual still unlocks the last crop between days 20 and 45. Run it after any change to
 crops or prices, with the other `--check`s.
 

@@ -1,3 +1,4 @@
+import { ORCHARD } from '@ff2/shared'
 import { BUBBLE_PAPER_COLOURS } from './interaction'
 import { atDensity, BAR_ITEM_ID } from '@ff2/shared'
 import { BAG_SHEET_ART, NOTICE_ART } from './entryArt'
@@ -561,6 +562,7 @@ export const HANGING_SIGN = {
  * The mine's ores have their own icons (#188, ids = item ids).
  */
 export const ICON_OF_ITEM: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(ORCHARD.map((t) => [t.sapling, 'muda-arvore'])),
   [BAR_ITEM_ID.silver]: 'barra-cobre-prata',
   [BAR_ITEM_ID.gold]: 'barra-cobre-ouro',
 }

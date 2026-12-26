@@ -11,6 +11,13 @@ import type { FreeGrass } from './wildGrowth'
  */
 export const TREE_PLANT_SPACING = 2
 
+/** Two orchard crowns need this many cells between their centres along at least one grid axis. */
+export const FRUIT_TREE_SPACING = 5
+
+export function fruitTreesTooClose(a: Cell, b: Cell): boolean {
+  return Math.max(Math.abs(a.u - b.u), Math.abs(a.v - b.v)) < FRUIT_TREE_SPACING
+}
+
 /** A seed goes in the middle of its cell. */
 const CELL_MIDDLE = 0.5
 
@@ -42,12 +49,14 @@ export interface TreeRoomGround {
  */
 export class TreeRoom {
   private readonly isOnlyWay: (cell: Cell) => boolean
+  private readonly isSolid: (cell: Cell) => boolean
 
   constructor(private readonly at: TreeRoomGround) {
     const { grass, trees, solid } = at
     const { width, height } = grass.map
     const standing = new Set([...trees, ...solid].map(({ u, v }) => v * width + u))
-    this.isOnlyWay = onlyWays(width, height, ({ u, v }) => grass.map.isTaken(u, v) || standing.has(v * width + u))
+    this.isSolid = ({ u, v }) => grass.map.isTaken(u, v) || standing.has(v * width + u)
+    this.isOnlyWay = onlyWays(width, height, this.isSolid)
   }
 
   /** Why a seed cannot go in the cell, or null. */
@@ -58,6 +67,16 @@ export class TreeRoom {
     if (!grass.isFree(cell.u, cell.v) || !cells.every((taken) => grass.isFree(taken.u, taken.v)))
       return FARM_REFUSAL.noRoomForTree
     if (trees.some((tree) => areTreesTooClose(tree, cell))) return FARM_REFUSAL.noRoomForTree
-    return this.isOnlyWay(cell) ? FARM_REFUSAL.closesTheWay : null
+    // A trellis can close a two-cell corridor even if neither tile alone is its only way.
+    const { width, height } = grass.map
+    let closesWay = this.isOnlyWay
+    for (const [index, taken] of cells.entries()) {
+      if (closesWay(taken)) return FARM_REFUSAL.closesTheWay
+      if (index + 1 < cells.length) {
+        const blocked = cells.slice(0, index + 1)
+        closesWay = onlyWays(width, height, (p) => this.isSolid(p) || blocked.some((b) => b.u === p.u && b.v === p.v))
+      }
+    }
+    return null
   }
 }

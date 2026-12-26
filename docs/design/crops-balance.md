@@ -102,9 +102,9 @@ Prices are base price at quality ★ (stars multiply later). Currency "réis" (p
 | Cebola | 5.25 h | 33 | 1100 | 490 | 6 | 1840 | 350 | 160 | 30 | 1 |
 | Algodão | 5.5 h | 36 | 1170 | 770 | 4 | 1910 | 347 | 160 | 29 | 1 |
 
-**Trees** are not on this ladder: they come from the nursery (viveiro repair), take days of real time to the first
-fruit (proposed: uva 3 days, jabuticaba 5, laranja 6, manga 7), then give a harvest every 1–2 days in their season,
-with no new seed cost. Their value is the long tail, plus wood, shade and rain (6a, 6c).
+**Fruit trees** grow from saplings bought at the fair or prepared from one fruit in a repaired nursery.
+The first harvest takes 3–7 days. Later harvests take 1–2 days in season and three times as long outside it.
+See [fruit trees](frutiferas.md) for the space requirements and economic model.
 
 ## 4. Does it work? Simulation
 

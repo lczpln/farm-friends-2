@@ -103,8 +103,11 @@ Lucas (2026-12-06): the crop ladder is good; this file gives time, price, level 
 
 ## 3. Trees, vines and perennials
 
-Trees live on tiles (design 6c): buy a seedling at the nursery, wait for the first fruit, then harvest every 1–3 days,
-but **only in the fruit's real season** (Brazilian months; the weather sim uses real seasons). Rules:
+The table below preserves the initial catalogue estimates. For grape, jabuticaba, orange and mango,
+[the implemented orchard](frutiferas.md) supersedes them. The fair sells saplings, the repaired nursery
+converts one fruit into a sapling, and off-season harvest intervals triple.
+
+The original model assumes harvests every 1–3 days during the species' actual Brazilian season.
 - **First fruit** in game days = 1 + 1.5 × real years (capped at 14 days); **level** = 6 + 4 × real years.
 - **Harvest every** 1 day (fruits all year), 2 days (2+ crops a year) or 3 days (one crop a year), 6 fruits each.
 - **Value:** a tree earns half of what one plot earns a casual player per day at its level, in réis and in XP: no

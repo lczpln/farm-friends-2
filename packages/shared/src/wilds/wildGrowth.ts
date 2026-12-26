@@ -1,3 +1,4 @@
+import { treeForFrame } from '../items/treeSapling'
 import { GARDEN_START } from '../farming/garden'
 import { fenceCellsOf, fenceLines } from '../farming/gardenFence'
 import { SECOND_BICA_ID } from '../layout/gardenLayout'
@@ -258,7 +259,12 @@ function standingWilds(ctx: FarmContext, wilds: WildSpots): Standing[] {
     const piece = template && pieceAt({ ...template, id: spot.id }, { u: spot.position.x, v: spot.position.y })
     standing.push(standingOf(spot, piece, stage))
   }
-  for (const spot of grownSpots(doc, now)) standing.push(standingOf(spot, grownPiece(wilds, spot), spot.frame))
+  for (const spot of grownSpots(doc, now)) {
+    // Reserve the ripe footprint even while the canopy is small.
+    const tree = treeForFrame(spot.frame)
+    const mature = tree ? { ...spot, frame: tree.tree } : spot
+    standing.push(standingOf(spot, grownPiece(wilds, mature), spot.frame))
+  }
   return standing
 }
 

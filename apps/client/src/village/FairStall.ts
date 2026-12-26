@@ -1,6 +1,14 @@
+import { PIECES_ATLAS_KEY } from '../constants/assets'
+import { formatReis } from '../ui/formatReis'
+import { COIN_ICON } from '../constants/ui'
+import { SHOP_TEXT } from '../constants/shop'
 import Phaser from 'phaser'
 import {
   brazilDay,
+  ORCHARD,
+  treeForSapling,
+  FARM_REFUSAL,
+  type SaplingResultReply,
   decorationById,
   DECORATION_REFUSAL,
   fairPieceOf,
@@ -36,6 +44,7 @@ export class FairStall {
   private readonly icon: Phaser.GameObjects.Image
   private readonly lock: Phaser.GameObjects.Image
   private readonly view: BagView
+  private readonly saplings: BagView
   private pending?: BagPoint
   private wasOpen?: boolean
   private day?: number
@@ -102,6 +111,75 @@ export class FairStall {
         )
       },
     }
+    this.saplings = {
+      shop: true,
+      tabIcon: 'muda-arvore',
+      title: () => 'Mudas',
+      heading: 'Mudas frutíferas',
+      emptyTitle: 'Sem mudas',
+      entries: () =>
+        ORCHARD.map((t) => {
+          const frame = scene.textures.getFrame(PIECES_ATLAS_KEY, t.tree)
+          return {
+            itemId: t.sapling,
+            quality: 0,
+            qty: 1,
+            label: '',
+            previewFrame: t.tree,
+            artwork: { texture: PIECES_ATLAS_KEY, frame: t.tree, scale: 31 / Math.max(frame.width, frame.height) },
+            ...levelLock(store.doc.progress.level < t.level, SHOP_TEXT.level(t.level)),
+          }
+        }),
+      dealOf: (e) => buyDeal(store.doc, treeForSapling(e.itemId)!.fair, store.now()),
+      detailsOf: (e) => {
+        const t = treeForSapling(e.itemId)!
+        const deal = buyDeal(store.doc, t.fair, store.now())
+        return [
+          [{ icon: t.fruit }, 'Produz ' + t.name.toLowerCase()],
+          ...(deal.perk ? [[{ struck: formatReis(t.fair) }]] : []),
+          [{ icon: COIN_ICON }, formatReis(deal.unit)],
+        ]
+      },
+      actionOf: (e) => {
+        const t = treeForSapling(e.itemId)!
+        const buy = buyAction(
+          store.doc,
+          t.sapling,
+          shopPriceFor(store.doc, t.fair, store.now()),
+          t.level,
+          (_, centre) => {
+            if (!this.pending && sendIfOpen(room, VILLAGE_MSG.buySapling, { id: t.sapling })) {
+              this.pending = centre
+              this.parts.bag.awaitTrade()
+            }
+          },
+          1,
+        )
+        return buy.disabled ? buy : { label: 'Comprar muda', run: buy.run }
+      },
+    }
+    onRoomMessage<SaplingResultReply>(room, VILLAGE_MSG.saplingResult, (reply) => {
+      const { bag, audio, toast } = this.parts
+      const cell = this.pending
+      this.pending = undefined
+      Object.assign(store.doc, reply.doc)
+      if (!reply.refusal)
+        shopFeedback(
+          this.parts,
+          bag.isShowing(this.saplings) ? cell : undefined,
+          reply.id,
+          shopPriceFor(store.doc, treeForSapling(reply.id)!.fair, reply.serverTime),
+          true,
+        )
+      store.changed()
+      bag.refresh()
+      if (!reply.refusal) return
+      bag.tradeRefused()
+      audio.play(SOUND.denied)
+      if (reply.refusal === FARM_REFUSAL.bagFull) bag.refuseFull()
+      else if (reply.refusal === FARM_REFUSAL.notEnoughMoney) bag.blinkFooterPrice()
+      else toast.show(STALL_TEXT.closed)
+    })
     onRoomMessage<DecorationResultReply>(room, VILLAGE_MSG.fairResult, (reply) => {
       const { bag, toast, audio } = this.parts
       const cell = this.pending
@@ -133,14 +211,14 @@ export class FairStall {
     return over.includes(this.image) || over.includes(this.sign) || over.includes(this.icon)
   }
   open() {
-    if (isStallOpenAt(this.parts.store.now())) this.parts.bag.open([this.view])
+    if (isStallOpenAt(this.parts.store.now())) this.parts.bag.open([this.view, this.saplings])
     else this.parts.toast.show(STALL_TEXT.closed)
   }
   update() {
     const { store, scene, bag } = this.parts
     const now = store.now()
     const open = isStallOpenAt(now)
-    if (this.wasOpen && !open && bag.isShowing(this.view)) {
+    if (this.wasOpen && !open && (bag.isShowing(this.view) || bag.isShowing(this.saplings))) {
       bag.close()
       this.parts.toast.show(STALL_TEXT.closed)
     }
@@ -174,6 +252,6 @@ export class FairStall {
       }
     }
     this.current = piece.id
-    if (bag.isShowing(this.view)) bag.refresh()
+    if (bag.isShowing(this.view) || bag.isShowing(this.saplings)) bag.refresh()
   }
 }

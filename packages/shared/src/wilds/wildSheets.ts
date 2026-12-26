@@ -1,3 +1,4 @@
+import { treeForFrame } from '../items/treeSapling'
 import { COMMON_PACE } from '../constants/biomePace'
 import { DAY_MS } from '../constants/time'
 import { forageFrame, FORAGE, MATERIAL_ID, type MaterialId } from '../items/materials'
@@ -247,5 +248,5 @@ export function isTreeFrame(frame: string): boolean {
 
 /** Whether a map frame is something the player can cut (now or with a better tool). */
 export function isWildFrame(frame: string): boolean {
-  return WILD_SHEETS.has(frame)
+  return WILD_SHEETS.has(frame) || !!treeForFrame(frame)
 }

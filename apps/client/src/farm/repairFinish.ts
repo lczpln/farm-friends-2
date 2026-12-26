@@ -23,6 +23,7 @@ const TITLE: Record<RepairUnlock, string> = {
   [REPAIR_UNLOCK.hygrometer]: 'Estação ampliada',
   [REPAIR_UNLOCK.bicaAll]: 'Bica consertada',
   [REPAIR_UNLOCK.baking]: 'Forno consertado',
+  [REPAIR_UNLOCK.nursery]: 'Viveiro consertado',
   [REPAIR_UNLOCK.flour]: 'Monjolo consertado',
   [REPAIR_UNLOCK.soon]: '',
 }

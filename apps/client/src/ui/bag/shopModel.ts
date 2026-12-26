@@ -54,7 +54,10 @@ export const holdDelay = (steps: number) => (steps === 0 ? 370 : steps < 5 ? 135
 /** The consumer supplies custom transfer/material rows. Standard transactions always show both monetary amounts. */
 export function shopDetails(view: BagView, entry: BagEntry, qty: number, deal: Deal): readonly BagLine[] {
   if (entry.mystery) return [[entry.mystery]]
-  if (view.detailsOf) return view.detailsOf(entry, qty)
+  if (view.detailsOf) {
+    const custom = view.detailsOf(entry, qty)
+    if (custom) return custom
+  }
   const desc = view.descriptionOf?.(entry)
   const rows: BagLine[] = desc ? [[desc]] : []
   const coin = { icon: COIN_ICON }
