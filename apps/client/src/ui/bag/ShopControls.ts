@@ -12,7 +12,7 @@ import { addIcon } from '../icons'
 import { prefersReducedMotion, pressFeel, shakeFeel } from '../kit/feel'
 import { ensurePipTexture } from '../kit/Pip'
 import { centreInkOn } from '../textInk'
-import type { Deal } from './footerDeal'
+import { isTagged, type Deal } from './footerDeal'
 import { seedCard, SEED_HERO_X, type SeedCardControl } from './seedCard'
 import { perkTag } from './perkTag'
 import { receiptOf } from './shopModel'
@@ -41,20 +41,20 @@ const RECIPE = {
 } as const
 const MATERIAL_COST = { icon: 30, dotWidth: 10, countWidth: 22, before: 10, after: 8, gap: 4 } as const
 /**
- * Where a reputation tag hangs (#646): beside the old price, lower under a description (the quantity row ends before it), and below a seed's "i", which moves up.
+ * Where a reputation tag hangs (#646): beside the quantity or a sale's old price, lower under a description (the quantity row ends before it), and below a seed's "i", which moves up.
  */
 const PERK = {
   x: 243,
   y: 298,
   describedY: 324,
-  describedOneY: 321,
+  spreadY: 321,
   seedY: 352,
   infoY: 306,
   besideMax: 95,
   packedGap: 22,
 } as const
-/** Description, old price and total, where only one can be bought: spread so the tag fits between them. */
-const ONE_ROWS_Y = [288, 314, 353] as const
+/** Description, quantity and total of a discounted purchase: spread so the tag fits between them. */
+const SPREAD_ROWS_Y = [288, 314, 353] as const
 /** The line through an old price, corner to corner so it never reads as a minus, under the ink so every digit stays whole. */
 const STRIKE = { colour: 0xd63a22, thick: 2, rise: 16, step: 2 } as const
 /** A shop's price rows beside a seed: right of the moved hero and clear of the "i" (#648). */
@@ -358,8 +358,9 @@ export class ShopControls {
   }
 
   setReceipt({ view, entry, action, name, qty, price, deal, plank: trade }: ShopReceipt) {
-    const { crop, recipe, quoted, lines } = receiptOf(view, entry, qty, deal, action?.max === undefined)
+    const { crop, recipe, quoted, lines } = receiptOf(view, entry, qty, deal)
     const perk = deal?.kind === 'price' && !entry?.mystery ? deal.perk : undefined
+    const tagged = !!deal && !entry?.mystery && isTagged(deal)
     const key = JSON.stringify([entry?.itemId, action, name, qty, price, lines, crop?.id, recipe, perk, trade])
     if (key === this.detailKey) return
     this.detailKey = key
@@ -381,9 +382,9 @@ export class ShopControls {
       this.detail.add(hero.setPosition(this.heroAt.x, this.heroAt.y))
       this.recipeInfo(name, recipe)
     } else if (crop) {
-      const info = this.target('info', 266, perk ? PERK.infoY : 322, 46, 46)
+      const info = this.target('info', 266, tagged ? PERK.infoY : 322, 46, 46)
       this.heroAt.x = SEED_HERO_X
-      const front = quoted ? this.quoteRows(lines, !!perk) : undefined
+      const front = quoted ? this.quoteRows(lines, tagged) : undefined
       if (perk) front?.push(perkTag(this.scene, PERK.x, PERK.seedY, perk))
       const startOpen = this.openCardOf === entry.itemId
       this.card = seedCard(this.scene, this.detail, hero, info, crop, this.label.bind(this), front, startOpen)
@@ -394,16 +395,17 @@ export class ShopControls {
       this.detail.add(hero)
       const gap = lines.length > 3 ? PERK.packedGap : lineGap
       const struck = struckRow(lines)
-      const described = perk ? struck > 0 : lines.length === 3
-      const quantityAt = perk && lines.length - struck > 2 ? struck + 1 : -1
-      const spread = struck > 0 && quantityAt < 0
+      const described = struck < 0 ? lines.length === 3 : struck > 0
+      // The quantity row, just over the total, ends before the tag.
+      const quantityAt = tagged ? lines.length - 2 : -1
+      const spread = tagged && described && struck < 0
       lines.forEach((line, i) => {
-        const y = spread ? ONE_ROWS_Y[i]! : infoY + Math.round((i - (lines.length - 1) / 2) * gap)
+        const y = spread ? SPREAD_ROWS_Y[i]! : infoY + Math.round((i - (lines.length - 1) / 2) * gap)
         const placed = this.line(line, y, i === 0 && described, 100, i === quantityAt ? PERK.besideMax : undefined)
         this.detail.add(placed.row)
         if (placed.coin) this.coin = placed.coin
       })
-      const tagY = struck > 0 ? (spread ? PERK.describedOneY : PERK.describedY) : PERK.y
+      const tagY = described ? (spread ? PERK.spreadY : PERK.describedY) : PERK.y
       if (perk) this.detail.add(perkTag(this.scene, PERK.x, tagY, perk))
     }
     if (!action) return

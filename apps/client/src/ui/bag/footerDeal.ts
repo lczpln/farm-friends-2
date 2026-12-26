@@ -5,8 +5,8 @@ import { formatReis } from '../formatReis'
 /**
  * What a bag view says about a selected entry (#350), so the footer can show what the next tap moves and how that
  * amount is made:
- * - `price`: `qty` units at `unit` réis each (a stack, one unit, a pack of seeds), `total` when a
- *   discount on the whole purchase makes it less than that;
+ * - `price`: `qty` units at `unit` réis each (a stack, one unit, a pack of seeds), `total` when
+ *   the player has a discount, taken off the whole purchase;
  * - `locked`: not yet for this Nível, at the price it will cost;
  * - `note`: no amount, only words (not for sale, sold out, already owned);
  * - `makes`: `give` units turn into `get` of something else, no réis ("6 DÃO 3 BARRAS", smelting #173).
@@ -26,6 +26,11 @@ export interface ReceiptPart {
 /** Réis a priced deal moves. */
 export function dealTotal({ qty, unit, total }: Extract<Deal, { kind: 'price' }>): number {
   return total ?? qty * unit
+}
+
+/** Whether the receipt keeps room for the reputation tag, on show or not yet (a discount too small to lower the total). */
+export function isTagged(deal: Deal): boolean {
+  return deal.kind === 'price' && (deal.total !== undefined || deal.perk !== undefined)
 }
 
 /** The footer's content: the name alone on line 1; the receipt on the left of line 2 and the amount on its right. */
