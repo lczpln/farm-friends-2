@@ -129,4 +129,6 @@ export const FOREST_PIN = {
   icon: 'bioma-mata',
   halfWidth: atDensity(24),
   height: atDensity(12),
+  /** A tap leaves the road's end this far down the view (share of its height): the road shows, not the black past the map. */
+  endDownView: 2 / 3,
 } as const
