@@ -15,6 +15,7 @@ import {
   orderBoardOf,
   loadTiledMap,
   readGround,
+  tileToWorld,
   vec2,
   wildSheetOf,
   worldToTile,
@@ -89,6 +90,7 @@ import { parseLook } from '../net/parseLook'
 import { PositionReporter } from '../net/PositionReporter'
 import { RemoteFarmers } from '../net/RemoteFarmers'
 import { requestTravel } from '../net/requestTravel'
+import { ForestPin } from '../village/ForestPin'
 import { MineMouth } from '../village/MineMouth'
 import { waitForDoc } from '../net/roomLoad'
 import { GameClock } from '../state/GameClock'
@@ -169,6 +171,7 @@ export class VillageScene extends Phaser.Scene {
   private pan!: CameraPan
   private hud!: FarmHud
   private farmerPin!: FarmerPin
+  private forestPin: ForestPin | undefined
   private bag!: BagPanel
   private gifts!: GiftFlow
   private occlusion!: OcclusionFade
@@ -311,14 +314,8 @@ export class VillageScene extends Phaser.Scene {
   private build(ground: Ground, arrival: Arrival): void {
     const room = this.room!
     const road = this.map.doors.find((door) => door.targetMap === MAP_ID.trail)
-    const groundLayer = new GroundLayer(
-      this,
-      VILLAGE_MAP_KEY,
-      ground,
-      GROUND_TILESET_TEXTURE_KEY,
-      road,
-      this.map.doors.find((door) => door.targetMap === MAP_ID.morro),
-    )
+    const forestRoad = this.map.doors.find((door) => door.targetMap === MAP_ID.morro)
+    const groundLayer = new GroundLayer(this, VILLAGE_MAP_KEY, ground, GROUND_TILESET_TEXTURE_KEY, road, forestRoad)
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, worldBoundsOf(this.map))
     this.shadows = shadows
     this.mineMouth = new MineMouth(this, this.map, pieceImages, this.store.doc)
@@ -544,15 +541,20 @@ export class VillageScene extends Phaser.Scene {
       toast: this.toast,
       donation: this.donation,
     })
-    this.farmerPin = new FarmerPin(
-      this,
-      this.player.sprite,
-      () => ({ top: this.hud.bottom, bottom: this.voice.top }),
-      () => {
+    const pinBand = () => ({ top: this.hud.bottom, bottom: this.voice.top })
+    this.farmerPin = new FarmerPin(this, this.player.sprite, pinBand, () => {
+      this.audio.play(SOUND.tap)
+      walker.recentre()
+    })
+    this.forestPin = undefined
+    if (forestRoad) {
+      const end = doorCentre(forestRoad)
+      const foot = tileToWorld(end.x, end.y, vec2())
+      this.forestPin = new ForestPin(this, foot, this.farmerPin, pinBand, () => {
         this.audio.play(SOUND.tap)
-        walker.recentre()
-      },
-    )
+        walker.lookAt(foot.x, foot.y)
+      })
+    }
     this.pan = new CameraPan(
       this,
       (over) => !this.restoration.showing && !this.startsOnUi(over),
@@ -622,6 +624,7 @@ export class VillageScene extends Phaser.Scene {
   private step(deltaMs: number): void {
     this.walker!.update(deltaMs, this.restoration.showing)
     this.farmerPin.update(this.time.now)
+    this.forestPin?.update(this.time.now, this.restoration.showing || this.talk.isOpen)
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.remote.update()
     this.voice.update(performance.now(), deltaMs)
@@ -660,6 +663,7 @@ export class VillageScene extends Phaser.Scene {
         this.bag.owns(o) ||
         this.gifts.owns(o) ||
         this.farmerPin.owns(o) ||
+        this.forestPin?.owns(o) === true ||
         this.talk.owns(o) ||
         this.donation.owns(o) ||
         this.orderBoard.owns(o),
