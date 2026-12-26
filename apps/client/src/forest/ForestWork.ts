@@ -1,6 +1,7 @@
 import {
   blockForest,
   checkBlow,
+  DEED,
   FARM_MSG,
   FOREST_MSG,
   FOREST_TAKEN,
@@ -39,7 +40,7 @@ import { PIECE_LOOPS } from '../constants/motion'
 import { FOREST_TEXT, WILD_TEXT, type WildAction } from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import { loudnessAt } from '../audio/earshot'
-import { OthersChops } from '../farm/OthersChops'
+import type { OthersDeeds } from '../farm/OthersDeeds'
 import { PieceXp } from '../farm/PieceXp'
 import { CHOP_SOUNDS, TreeChop, type Blow, type Felling } from '../farm/TreeChop'
 import { WildEffects } from '../farm/WildEffects'
@@ -49,7 +50,6 @@ import type { Interactable } from '../interaction/Interactable'
 import type { Interactions } from '../interaction/Interactions'
 import { onRoomMessage } from '../net/onRoomMessage'
 import type { PositionReporter } from '../net/PositionReporter'
-import type { RemoteFarmers } from '../net/RemoteFarmers'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { PlayerStore } from '../state/PlayerStore'
@@ -92,7 +92,6 @@ export class ForestWork implements ChoreClearing {
   private readonly roots = new Map<number, Root>()
   private readonly look: WildEffects
   private readonly chop: TreeChop
-  private readonly others: OthersChops
   private readonly xp: PieceXp
   private readonly work: WildWork
   private seq = 0
@@ -123,7 +122,8 @@ export class ForestWork implements ChoreClearing {
     private ground: ForestGround,
     /** The ground seeds can go in changed. */
     private onGroundChanged: () => void,
-    remote: RemoteFarmers,
+    /** What everyone else on the hill does. */
+    private others: OthersDeeds,
   ) {
     this.visitor = new ForestVisitor(scene)
     this.look = new WildEffects(scene, effects, () => {})
@@ -138,7 +138,6 @@ export class ForestWork implements ChoreClearing {
       imageOf: (id) => this.roots.get(id)?.image,
       falling: (tree) => occlusion.falling(tree),
     })
-    this.others = new OthersChops(scene, remote, () => player.position)
     this.xp = new PieceXp(feedback)
     map.pieces.forEach((piece, i) => {
       const spot = ground.spots.get(piece.id)
@@ -372,7 +371,10 @@ export class ForestWork implements ChoreClearing {
     const root = this.roots.get(pieceId)
     if (!root) return
     if (isOwn) this.ownBlowTaken(root, cut)
-    else this.others.struck(seat?.sessionId, root.spot, cut.felled, (blow) => this.othersBlowLands(root, cut, blow))
+    else {
+      const deed = { action: DEED.chop, at: root.spot.position, pieceId, isLast: cut.felled }
+      this.others.play(seat?.sessionId, deed, (_deed, blow) => this.othersBlowLands(root, cut, blow))
+    }
   }
   private worked(energy: number): void {
     const at = this.space.toScreen(this.player.sprite)

@@ -17,6 +17,7 @@ import {
 import { iconFrame } from '../ui/icons'
 import { depthOfFoot } from '../world/depth'
 import { SlashArc } from './SlashArc'
+import type { Chopper } from './TreeEffects'
 import { awayFrom, copyOfPiece, footOf, OVER_PIECE, towardFarmer } from './wildFoot'
 import type { WorkEffects } from './WorkEffects'
 
@@ -64,16 +65,16 @@ export class WildEffects {
 
   /**
    * A blow on a rock that still stands (Lucas 2026-12-11), on the farm and in the mine alike (Lucas 2026-12-18): it jolts
-   * squat on the bite and springs back, the camera knocks, and stone chips with a spark
+   * squat on the bite and springs back, the camera knocks (one's own blow), and stone chips with a spark
    * burst on the side the blow came from.
    */
-  rockHit(image: Phaser.GameObjects.Image, spot: WildSpot, farmer: Vec2): void {
+  rockHit(image: Phaser.GameObjects.Image, spot: WildSpot, { foot, isOwn }: Chopper): void {
     const feel = ROCK_HIT_FEEL
     this.scene.tweens.killTweensOf(image)
     image.setScale(feel.stretchX, feel.squashY)
     this.scene.tweens.add({ targets: image, scaleX: 1, scaleY: 1, ease: 'Back.easeOut', duration: feel.squashMs })
-    this.scene.cameras.main.shake(feel.cameraShakeMs, feel.cameraShakeIntensity)
-    const toward = towardFarmer(spot, farmer, feel.chipsTowardTiles)
+    if (isOwn) this.scene.cameras.main.shake(feel.cameraShakeMs, feel.cameraShakeIntensity)
+    const toward = towardFarmer(spot, foot, feel.chipsTowardTiles)
     this.effects.playAtPoint(EFFECT.stoneChips, toward.x, toward.y)
   }
 
@@ -81,7 +82,7 @@ export class WildEffects {
    * The last blow on a rock: it swells and bursts in rock dust, chips and a jolt of the camera, and is gone. Its
    * stones come out on the server's answer (rockStones).
    */
-  rockBursts(frame: string, spot: WildSpot, farmer: Vec2): void {
+  rockBursts(frame: string, spot: WildSpot, { foot, isOwn }: Chopper): void {
     const feel = ROCK_BREAK_FEEL
     const ghost = this.copyOf(frame, spot)
     this.scene.tweens.add({
@@ -92,11 +93,16 @@ export class WildEffects {
       duration: feel.burstMs,
       onComplete: () => ghost.destroy(),
     })
-    this.scene.cameras.main.shake(feel.shakeMs, feel.shakeIntensity)
+    if (isOwn) this.scene.cameras.main.shake(feel.shakeMs, feel.shakeIntensity)
     this.effects.playAtPoint(EFFECT.dust, spot.position.x, spot.position.y)
     this.effects.playAtPoint(EFFECT.stoneChips, spot.position.x, spot.position.y)
-    const toward = towardFarmer(spot, farmer, ROCK_HIT_FEEL.chipsTowardTiles)
+    const toward = towardFarmer(spot, foot, ROCK_HIT_FEEL.chipsTowardTiles)
     this.effects.playAtPoint(EFFECT.stoneChips, toward.x, toward.y)
+  }
+
+  /** Runs once a rock that just broke has burst. */
+  afterBurst(run: () => void): void {
+    this.scene.time.delayedCall(ROCK_BREAK_FEEL.burstMs, run)
   }
 
   /**

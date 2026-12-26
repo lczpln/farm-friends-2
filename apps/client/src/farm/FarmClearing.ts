@@ -13,7 +13,8 @@ import {
   isTreeFrame,
   wildSheetOf,
   type CommandOutcome,
-  type CutNotice,
+  DEED,
+  type DeedNotice,
   type FarmCommand,
   type FarmRefusal,
   type GameMap,
@@ -37,7 +38,6 @@ import {
   toolTierIcon,
   TOO_WEAK_FEEL,
   ROCK_BREAK_FEEL,
-  ROCK_HIT_FEEL,
   SLASH_FEEL,
   WEEDS_LANDS_MS,
   WILD_TEXT,
@@ -47,16 +47,16 @@ import type { ChoreClearing, ClearingQuote, ClearingRefusal } from '../chores/Fa
 import { refuseThing } from '../chores/refuseThing'
 import type { Player } from '../entities/Player'
 import type { GameAudio } from '../audio/GameAudio'
-import type { RemoteFarmers } from '../net/RemoteFarmers'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { Toast } from '../ui/kit/Toast'
 import type { GroundShadows } from '../world/GroundShadows'
 import type { ShadowStamp } from '../world/pieceShadow'
 import { FarmWilds, type WildStagesView } from './FarmWilds'
 import type { FarmSession } from './FarmSession'
-import { OthersChops } from './OthersChops'
+import type { OthersDeeds } from './OthersDeeds'
 import { PieceXp } from './PieceXp'
-import { TreeChop } from './TreeChop'
+import { RockBlows } from './RockBlows'
+import { TreeChop, type Blow } from './TreeChop'
 import { WildEffects } from './WildEffects'
 import { WildWork, type BlowResult, type WildJob } from './WildWork'
 import type { WorkEffects } from './WorkEffects'
@@ -81,8 +81,8 @@ export interface ClearingParts {
   toast: Toast
   /** The room's view of the farm, for a visitor (cut pieces come from it). */
   roomView?: WildStagesView
-  /** Everyone else on the farm: a visitor sees the owner's blows. */
-  others?: RemoteFarmers
+  /** What everyone else on the farm does. */
+  deeds?: OthersDeeds
   /** A world point on the screen. */
   toScreen: (world: Vec2) => Vec2
   /** Shakes a few leaves loose from a struck tree's crown. */
@@ -112,8 +112,7 @@ export class FarmClearing implements ChoreClearing {
   private readonly work: WildWork
   private readonly look: WildEffects
   private readonly chop: TreeChop
-  /** The blows of the farm's owner, as a visitor sees them. */
-  private readonly others?: OthersChops
+  private readonly rockBlows: RockBlows
   private readonly screen = vec2()
 
   /** Where each cut clump's top landed (world px), until the server's answer shows what fell from it. */
@@ -131,7 +130,9 @@ export class FarmClearing implements ChoreClearing {
     const imageOf = (id: number) => this.wilds.imageOf(id)
     this.look = new WildEffects(scene, effects, parts.shakeLeavesLoose, imageOf)
     this.chop = new TreeChop({ ...parts, imageOf })
-    this.others = parts.others && new OthersChops(scene, parts.others, () => player.position)
+    this.rockBlows = new RockBlows(this.look, parts.audio, player)
+    parts.deeds?.shows(DEED.chop, (deed, blow) => this.othersChop(deed, blow))
+    parts.deeds?.shows(DEED.mine, (deed, blow) => this.othersMine(deed, blow))
     this.xp = new PieceXp(parts.feedback)
     this.wilds = new FarmWilds(map, session, pieceImages, shadows, source, scene, {
       placed: parts.placed,
@@ -146,7 +147,7 @@ export class FarmClearing implements ChoreClearing {
         else this.look.appear(image, spot.position, frame)
       },
       fell: (spot, image, standing, shadow) => this.stormFelled(spot, image, standing, shadow),
-      holds: (id) => this.others?.holds(id) ?? false,
+      holds: (id) => parts.deeds?.holds(id) ?? false,
       fence: parts.fence,
       bridgeOpen: parts.bridgeOpen,
       bicaLevel: parts.bicaLevel,
@@ -275,20 +276,27 @@ export class FarmClearing implements ChoreClearing {
     this.parts.audio.play(SOUND.denied)
   }
 
-  /**
-   * Another player's axe struck something on this farm, on the room's word: the visitor sees and hears the blow, and
-   * what it brought down goes down before them.
-   */
-  seen({ sessionId, cut }: CutNotice): void {
-    const spot = this.wilds.spotOnScreen(cut.pieceId)
-    if (!spot || wildSheetOf(cut.stage)?.tool !== WILD_TOOL.machado) return
-    this.others?.struck(sessionId, spot, cut.felled, (blow) => {
-      const { shadows } = this.parts
-      const shadow = shadows.stampOf(spot.id)
-      this.chop.bite(spot, blow, cut.felled)
-      this.wilds.sync()
-      if (cut.felled) this.chop.bringDown(spot, cut, blow, () => shadow && shadows.tipping(shadow))
-    })
+  /** Another player's axe bites: what it brought down goes down before them. */
+  private othersChop({ pieceId, stage = '', standing = null, isLast }: DeedNotice, blow: Blow): void {
+    const spot = this.wilds.spotOnScreen(pieceId)
+    if (!spot) return
+    const { shadows } = this.parts
+    const shadow = shadows.stampOf(spot.id)
+    this.chop.bite(spot, blow, isLast)
+    this.wilds.sync()
+    if (isLast) this.chop.bringDown(spot, { stage, standing }, blow, () => shadow && shadows.tipping(shadow))
+  }
+
+  /** Another player's pickaxe bites: the rock takes it, and a broken one's stones go to them. */
+  private othersMine({ sessionId, pieceId, stage = '', isLast }: DeedNotice, blow: Blow): void {
+    const spot = this.wilds.spotOnScreen(pieceId)
+    if (!spot) return
+    this.wilds.sync()
+    this.rockBlows.strike({ spot, frame: stage, image: this.wilds.imageOf(spot.id), isBroken: isLast }, blow)
+    if (isLast)
+      this.rockBlows.stonesGoTo(spot, blow, (at, scale) =>
+        this.parts.deeds?.picksUp(sessionId, ROCK_BREAK_FEEL.iconId, at, scale),
+      )
   }
 
   /**
@@ -350,16 +358,9 @@ export class FarmClearing implements ChoreClearing {
       player.holdPose(SLASH_FEEL.holdMs)
       this.landedTops.set(job.spot.id, this.look.weedsCut(before, job.spot, farmer, player.facing))
     } else if (job.action === ACTION.mine) {
-      audio.playInRow(SOUND.pickaxe)
-      player.holdPose(ROCK_HIT_FEEL.holdMs)
-      if (cut.felled) {
-        audio.play(SOUND.rockBreaks)
-        this.look.rockBursts(before, job.spot, farmer)
-        this.burstingRocks.set(job.spot.id, this.parts.scene.time.now + ROCK_BREAK_FEEL.burstMs)
-      } else {
-        const image = this.wilds.imageOf(job.spot.id)
-        if (image) this.look.rockHit(image, job.spot, farmer)
-      }
+      const image = this.wilds.imageOf(job.spot.id)
+      this.rockBlows.strike({ spot: job.spot, frame: before, image, isBroken: cut.felled })
+      if (cut.felled) this.burstingRocks.set(job.spot.id, this.parts.scene.time.now + ROCK_BREAK_FEEL.burstMs)
     } else if (cut.felled) {
       this.chop.bringDown(job.spot, { stage: before, standing: cut.standing }, blow, () => {
         return shadow && shadows.tipping(shadow)
@@ -396,7 +397,7 @@ export class FarmClearing implements ChoreClearing {
     audio.play(SOUND.pickaxe)
     player.holdPose(TOO_WEAK_FEEL.holdMs)
     const image = this.wilds.imageOf(job.spot.id)
-    if (image) this.look.rockHit(image, job.spot, player.position)
+    if (image) this.look.rockHit(image, job.spot, { foot: player.position, isOwn: true })
   }
 
   private refused(refusal: FarmRefusal, sheet?: WildSheet): void {

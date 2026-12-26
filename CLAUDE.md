@@ -160,9 +160,17 @@ it was drawn by the same artist as that house.
   is there (`world/trunkSides`), never straight from the front or the back, where a hat or the trunk hides the axe
   (`CHOP_FACINGS`); with no such place free, from the ring round it. Between blows the axe stays in the cut
   (`CYCLE_DRAWING_ORDER`).
-  Everyone near sees who chops swing (`farm/OthersChops`, `RemoteFigure.swing`, the axe of `FarmerState.axe`; on a farm the room tells
-  its visitors each blow, `FARM_MSG.cut`), softer the further away (`audio/earshot`); only one's own blow shakes the camera.
+  Everyone near sees it too (next bullet).
   The falling copy keeps the window over the farmer (`OcclusionFade.falling`).
+- Everyone sees what a player does (Lucas 2026-12-26: "tudo deve aparecer para todos", future maps too), through one path. The room
+  calls `MapRoom.showDeed` for each action it takes; it tells everyone else in the same area (`FARM_MSG.deed`, shared `net/deeds.ts`),
+  never what the doer got. On screen `RemoteFarmers.deeds` (`farm/OthersDeeds`) listens by itself on every map: the figure swings with
+  their own tool (`FarmerState.tools`), and as it bites the deed's sound and chips play. A new action is a line in `DEED` and in
+  `DEED_LOOK` (client `constants/deeds.ts`; the types refuse one without the other). A map calls `deeds.shows(action, ...)` only for
+  what the action does to its own things, and those keep their old look until the tool lands (`deeds.holds`). Softer the further away
+  (`audio/earshot`); only one's own blow shakes the camera. A friend's name keeps off their tool, and few blows are heard at once
+  (`OTHERS_AT_WORK`). In the mine each player has their own rocks: a friend's last blow knocks the ore out of it with no burst, as
+  one's own stays standing (critic).
 - Seed crate (#135, Lucas 2026-12-12): Tia Lurdinha's `caixote_sementes` by the farm gate is the farm's only seed shop, any
   hour (`FARM_COMMAND.buySeed`, only standing by it). Basic seeds (unlock <= Nível 5) unlimited; seeds of the day
   (`farming/seedCrate.ts`, `PlayerDoc.seedCrate`, v8): all unlocked above 5 while at most 3, else 3 drawn with the

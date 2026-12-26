@@ -1,4 +1,7 @@
 import {
+  DEED,
+  PASSAGE_ROCK,
+  vec2,
   FARM_MSG,
   MALFORMED_COMMAND_REFUSAL,
   MAP_ID,
@@ -159,6 +162,7 @@ export abstract class MineRoom extends MapRoom<MineRoomState> {
       return
     }
     this.deps.store.markPlayerDirty(session.auth.playerId)
+    this.showDeed(client, { action: DEED.mine, at: vec2(rock.x, rock.y), pieceId: rock.id, isLast: result.broken })
     client.send(MINE_MSG.hitApplied, {
       seq: message.seq,
       result,
@@ -197,6 +201,8 @@ export abstract class MineRoom extends MapRoom<MineRoomState> {
     this.deps.store.markPlayerDirty(session.auth.playerId)
     this.deps.store.markWorldDirty(MINE_DOC_KEY)
     this.passageHitAt.set(session.auth.playerId, now)
+    const pieceId = PASSAGE_ROCK.deedId
+    this.showDeed(client, { action: DEED.mine, at: vec2(spot!.x, spot!.y), pieceId, isLast: result.opened })
     this.showPassage()
     client.send(MINE_MSG.passageHitApplied, {
       seq: message.seq,

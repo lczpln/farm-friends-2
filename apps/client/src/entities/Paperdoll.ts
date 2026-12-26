@@ -100,7 +100,7 @@ export class Paperdoll {
   constructor(
     private readonly scene: Phaser.Scene,
     look: CharacterLook,
-    private readonly cycles?: readonly CharacterCycle[],
+    private cycles?: readonly CharacterCycle[],
     private readonly keepsSheets = false,
   ) {
     this.sprite = scene.add.sprite(0, 0, EMPTY_TEXTURE).setVisible(false)
@@ -112,9 +112,10 @@ export class Paperdoll {
     this.setLook(look)
   }
 
-  /** Dresses the doll (character creation too): the new look is loaded and baked once, and the cycle keeps playing. */
-  setLook(look: CharacterLook): void {
+  /** Dresses the doll (character creation too): the new look is loaded and baked once, and the cycle keeps playing. `cycles`: what it plays from now on. */
+  setLook(look: CharacterLook, cycles = this.cycles): void {
     this.wanted = look
+    this.cycles = cycles
     const { textureKey } = lookInfo(this.scene, look, this.cycles)
     if (this.held?.textureKey === textureKey) {
       this.ready = Promise.resolve()
@@ -126,7 +127,7 @@ export class Paperdoll {
       this.ready = Promise.resolve()
       return
     }
-    const { scene, cycles } = this
+    const { scene } = this
     const wanted = () => this.wanted === look
     const takeSheets = (release: () => void) => this.takeSheets(release)
     this.ready = acquireBakedLook({ scene, look, cycles, wanted, takeSheets }).then((loaded) => {

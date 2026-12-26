@@ -55,6 +55,8 @@ export class MinePassage {
   /** What the screen shows: the spot (null: none on this floor) and whether the stair is open. */
   private spot: WildSpot | null = null
   private open = false
+  /** The blow that breaks it is on its way: nobody strikes it again. */
+  private isGiving = false
   /** The blows everyone gave it today. */
   private hits = 0
   /** Someone is hitting the rock now (the room's hitters). */
@@ -64,8 +66,11 @@ export class MinePassage {
 
   constructor(private readonly parts: MinePassageParts) {}
 
-  /** The room's passage now (each frame): a new spot is laid, a break is played, the bar follows the blows. */
-  update(view: MinePassageView | undefined): void {
+  /**
+   * The room's passage now (each frame): a new spot is laid, a break is played, the bar follows the blows. With another
+   * player's last blow still on its way (`isBlowComing`) the rock breaks as it lands.
+   */
+  update(view: MinePassageView | undefined, isBlowComing = false): void {
     if (!view?.here) {
       this.clear()
       return
@@ -75,6 +80,8 @@ export class MinePassage {
       this.lay(view)
       return
     }
+    this.isGiving = view.open && !this.open && isBlowComing
+    if (this.isGiving) return
     if (view.open && !this.open) this.breakOpen()
     else if (!view.open && this.open) this.lay(view)
     this.beingHit = !this.open && view.hitters > 0
@@ -89,7 +96,7 @@ export class MinePassage {
 
   /** The rock to swing at (null when the floor has none, or the stair is open). */
   get rockSpot(): WildSpot | null {
-    return this.open ? null : this.spot
+    return this.open || this.isGiving ? null : this.spot
   }
 
   /** The open stair's spot (null while the rock stands). */
@@ -156,6 +163,7 @@ export class MinePassage {
     this.bar = undefined
     this.spot = null
     this.open = false
+    this.isGiving = false
   }
 
   /**

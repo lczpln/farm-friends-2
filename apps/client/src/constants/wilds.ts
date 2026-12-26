@@ -409,6 +409,18 @@ export const ROCK_BREAK_FEEL = {
 } as const
 
 /**
+ * What another player got out of a rock flies to them, shrinking into their hands (`toHeightShare` of the way up to the
+ * head). How much it was is theirs to know: a plain rock always shows this many stones.
+ */
+export const OTHERS_LOOT_FEEL = {
+  stones: 3,
+  ms: 240,
+  ease: 'Quad.easeIn',
+  toHeightShare: 0.5,
+  endScale: 0.4,
+} as const
+
+/**
  * What a rock shows between blows and after it breaks (critic 2026-12-11): a crack over its face (icons racha-1, then
  * racha-2 from half the blows), sized to the rock and dropped a little below its middle; once broken, gravel on
  * turned earth (piece cascalho) lies flat where it stood, whole for `rubbleWholeFor` of its day, then fading

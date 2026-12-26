@@ -1,4 +1,7 @@
 import {
+  DEED,
+  WILD_TOOL,
+  wildSheetOf,
   BUILD_ID,
   SECOND_BICA_ID,
   BARN_FRAME,
@@ -85,7 +88,6 @@ import {
   type TickCommand,
   type AppliedCommand,
   type CorrectMessage,
-  type CutNotice,
   type CutResult,
   VISITOR_EVENT,
   type VisitorEvent,
@@ -677,7 +679,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       farmer,
       parsed,
       POSITION_SLACK_TILES,
-      (pieceId) => wildWorkFootOf(this.farm.doc, this.farm.ground, this.world.wilds, pieceId, this.deps.now()),
+      (pieceId) => this.workFootOf(pieceId),
       this.signFoot(parsed.type === FARM_COMMAND.growGarden ? parsed.garden : undefined),
       this.farm.doc.coop.hens,
       this.farm.doc.barn.animals,
@@ -696,12 +698,14 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       this.growGarden(client, message.seq, command)
       return
     }
+    // A thing that grew is gone from the doc once it breaks.
+    const struckAt = command.type === FARM_COMMAND.cut ? this.workFootOf(command.pieceId) : undefined
     const outcome = this.apply(command, message.seq, client, estufa && isCellCommand(command))
     if (outcome.refusal) this.refuse(client, message.seq, outcome.refusal)
     else if (outcome.worked) for (const cell of outcome.worked) this.refreshPlot(cell.u, cell.v, estufa)
     else if (isCellCommand(command)) this.refreshPlot(command.u, command.v, estufa)
     else if (command.type === FARM_COMMAND.cut) {
-      this.showCut(client, outcome.cut!)
+      this.showCut(client, outcome.cut!, struckAt!)
       this.refreshWild(command.pieceId)
     } else this.showFishing(client, command, outcome, this.farm.doc)
   }
@@ -713,17 +717,20 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     { cast, catch: caught }: CommandOutcome,
     doc: PlayerDoc,
   ): void {
-    if (command.type === FARM_COMMAND.cast && cast) this.lines.cast(client, cast, command, doc.tools.tiers.vara)
+    if (command.type === FARM_COMMAND.cast && cast) this.lines.cast(client, cast, command, doc.tools)
     else if (caught) this.lines.ended(client, caught)
   }
 
-  /** The visitors in the yard see the owner's blow, before the room's state shows what it left. */
-  private showCut({ sessionId }: SeatClient, { pieceId, stage, felled, standing }: CutResult): void {
-    const notice: CutNotice = { sessionId, cut: { pieceId, stage, felled, standing } }
-    for (const peer of this.clients) {
-      const isWatching = peer.sessionId !== sessionId && this.state.farmers.get(peer.sessionId)?.area === MAP_ID.farm
-      if (isWatching) peer.send(FARM_MSG.cut, notice)
-    }
+  /** Where a farmer works a wild thing from. */
+  private workFootOf(pieceId: number): Vec2 | undefined {
+    return wildWorkFootOf(this.farm.doc, this.farm.ground, this.world.wilds, pieceId, this.deps.now())
+  }
+
+  /** The visitors in the yard see the owner's blow. */
+  private showCut(client: SeatClient, { pieceId, stage, felled, standing }: CutResult, at: Vec2): void {
+    const tool = wildSheetOf(stage)?.tool
+    const action = tool === WILD_TOOL.machado ? DEED.chop : tool === WILD_TOOL.picareta ? DEED.mine : undefined
+    if (action) this.showDeed(client, { action, at, pieceId, isLast: felled, stage, standing })
   }
 
   // --- The garden fence (#139, #314) --------------------------------------------------------------------------------
@@ -1367,19 +1374,22 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     }
     const spot = wildSpotOf(this.farm.doc, this.world.wilds, pieceId, now)
     if (!spot) return false
-    const stage = wildNow(this.farm.doc, this.farm.ground, spot, now).stage ?? ''
+    const standing = wildNow(this.farm.doc, this.farm.ground, spot, now)
+    const { hits } = standing
+    const stage = standing.stage ?? ''
     const at = placeOfWild(this.farm.doc, pieceId)
     const view = this.state.wilds.get(String(pieceId))
     if (!view) {
       this.state.wilds.set(
         String(pieceId),
-        new WildViewState({ stage, moved: at !== null, u: at?.u ?? 0, v: at?.v ?? 0 }),
+        new WildViewState({ stage, hits, moved: at !== null, u: at?.u ?? 0, v: at?.v ?? 0 }),
       )
       return true
     }
     const changed = view.stage !== stage
     // Assigning equal values sends nothing: the schema only encodes real changes.
     view.stage = stage
+    view.hits = hits
     view.moved = at !== null
     view.u = at?.u ?? 0
     view.v = at?.v ?? 0
