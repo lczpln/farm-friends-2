@@ -91,6 +91,7 @@ export interface PlayerDoc {
   /** Absent on older farms and whenever a workshop is empty. */
   oven?: { product: OvenProduct; quality: number; startedAt: EpochMs; readyAt: EpochMs }
   mill?: { quality: number; startedAt: EpochMs; readyAt: EpochMs }
+  nursery?: { sapling: string; startedAt: EpochMs; readyAt: EpochMs }
   bench: { machine: MachineId; startedAt: EpochMs; readyAt: EpochMs } | null
   /** Unused since every farm is on the trail (#671); kept so older docs need no upgrade (version 25, #337). */
   trail: TrailSuggestions

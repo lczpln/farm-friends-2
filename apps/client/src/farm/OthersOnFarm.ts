@@ -68,12 +68,13 @@ export class OthersOnFarm {
       const mill = parts.imageOf(pieceId)
       if (mill) turnMill(scene, mill, () => {})
     })
-    for (const action of [THING_DEED.press, THING_DEED.millCorn, THING_DEED.bake])
+    for (const action of [THING_DEED.press, THING_DEED.sowNursery, THING_DEED.millCorn, THING_DEED.bake])
       deeds.changes(action, ({ sessionId, pieceId, itemId }) => {
         const machine = parts.imageOf(pieceId)
         if (machine && itemId) deeds.putsIn(sessionId, itemId, machine.getCenter())
       })
-    for (const action of [THING_DEED.takeFlour, THING_DEED.takeBatch]) deeds.changes(action, (deed) => this.taken(deed))
+    for (const action of [THING_DEED.takeSapling, THING_DEED.takeFlour, THING_DEED.takeBatch])
+      deeds.changes(action, (deed) => this.taken(deed))
     deeds.changes(THING_DEED.takeCheese, (deed) => {
       const press = parts.imageOf(deed.pieceId)
       if (press) popCheese(scene, press, () => this.taken(deed))
@@ -112,7 +113,10 @@ export class OthersOnFarm {
   private taken({ action, sessionId, pieceId, itemId }: ThingDeed & DoneBy): void {
     const { deeds, imageOf } = this.parts
     const from =
-      action === THING_DEED.takeCheese || action === THING_DEED.takeFlour || action === THING_DEED.takeBatch
+      action === THING_DEED.takeCheese ||
+      action === THING_DEED.takeSapling ||
+      action === THING_DEED.takeFlour ||
+      action === THING_DEED.takeBatch
         ? imageOf(pieceId)?.getCenter()
         : this.placeOf(pieceId, action === THING_DEED.milk ? 'animal' : 'nest')
     if (from && itemId) deeds.picksUp(sessionId, itemId, from)

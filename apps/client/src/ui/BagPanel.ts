@@ -38,6 +38,8 @@ export interface BagEntry {
   locked?: boolean
   family?: string
   artwork?: { texture: string; frame: string; scale?: number }
+  /** Larger receipt image independent of the grid ingredient. */
+  previewFrame?: string
   itemId: string
   /** Quality stars (0 to 3), drawn as star icons on the cell's top left. */
   quality: number
@@ -127,7 +129,7 @@ export interface BagView {
    */
   cropOfSeed?(itemId: string): CropSheet | undefined
   recipeOf?(entry: BagEntry): BagRecipe
-  detailsOf?(entry: BagEntry, qty: number): readonly BagLine[]
+  detailsOf?(entry: BagEntry, qty: number): readonly BagLine[] | undefined
   /** The tab's icon, shown open or closed. */
   tabIcon: string
   /** The texture shown as the tab's icon instead, once painted: a seller's head (#766). */
@@ -378,7 +380,11 @@ export class BagPanel {
   /** What was traded lands in its cell, unless the sheet moved on and something else stands there. */
   pulseCell(centre: BagPoint, itemId: string): void {
     const index = this.cells.findIndex((c) => c.icon.visible && c.icon.x === centre.x && c.icon.y === centre.y)
-    if (index >= 0 && this.entries[index]?.itemId === itemId) pulseFeel(this.scene, [this.cells[index]!.icon])
+    if (index >= 0 && this.entries[index]?.itemId === itemId) {
+      this.placeCell(index)
+      const { icon } = this.cells[index]!
+      pulseFeel(this.scene, [icon], icon.scaleX)
+    }
   }
   /** Something landed in the bag: the button hops and shows it has something new. */
   pulseButton(reducedMotion = false): void {
@@ -716,6 +722,7 @@ export class BagPanel {
       c.count.setVisible(entry !== undefined)
       c.stars.forEach((star, s) => star.setVisible(entry !== undefined && s < entry.quality))
       if (!entry) return
+      this.scene.tweens.killTweensOf(c.icon)
       if (entry.artwork) c.icon.setTexture(entry.artwork.texture, entry.artwork.frame)
       else c.icon.setTexture(ICONS_KEY, iconFrame(this.scene, entry.cellIcon ?? entry.itemId))
       c.icon.setOrigin(0.5, 0.5 + (entry.cellIcon ? BAG_SLOT.cellIconLift : 0))
@@ -881,7 +888,7 @@ export class BagPanel {
     if (!hit) return
     const { index, entry, cell } = hit
     if (entry.opensTab !== undefined) return this.showTab(entry.opensTab)
-    pressFeel(this.scene, [cell.icon])
+
     const view = this.views[this.viewIndex]
     const before = this.selected
     // A second tap on the picked cell lets it go, where the view has something to say without one.
@@ -893,6 +900,7 @@ export class BagPanel {
     this.nameSelected()
     if (before >= 0) this.placeCell(before)
     this.placeCell(index)
+    pressFeel(this.scene, [cell.icon], cell.icon.scaleX)
     if (view?.shop) {
       this.play(SOUND.tap)
       return

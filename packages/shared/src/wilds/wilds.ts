@@ -1,3 +1,7 @@
+import { treeForFrame, inFruitSeason, FRUIT_OFF_MULTIPLIER } from '../items/treeSapling'
+import { fitsInBagAtAnyQuality } from '../inventory/bag'
+import { rollQuality, SEASON_STAR_CAP } from '../quality/harvestQuality'
+import { DAY_MS } from '../constants/time'
 import { hasEnergy, spendEnergy } from '../energy/energy'
 import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plots'
 import { addItem, type ItemUnits } from '../inventory/inventory'
@@ -50,6 +54,12 @@ export function checkCut(ctx: FarmContext, pieceId: number): FarmRefusal | null 
   const spot = spotOf(ctx, pieceId)
   if (!spot) return FARM_REFUSAL.notWild
   const now = wildNow(ctx.doc, ctx.ground, spot, ctx.now)
+  const tree = now.stage && treeForFrame(now.stage)
+  if (tree) {
+    if (now.stage !== tree.tree || !isGrownWildId(pieceId) || !ctx.doc.wilds[pieceId]?.regrowAt)
+      return FARM_REFUSAL.notRipe
+    return fitsInBagAtAnyQuality(ctx.doc, tree.fruit, tree.units) ? null : FARM_REFUSAL.bagFull
+  }
   const sheet = now.stage === null ? undefined : wildSheetOf(now.stage)
   return sheet ? checkBlow(ctx.doc, sheet, ctx.now) : FARM_REFUSAL.nothingToCut
 }
@@ -84,6 +94,32 @@ export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefu
   const spot = spotOf(ctx, pieceId)!
   const before = wildNow(ctx.doc, ctx.ground, spot, ctx.now)
   const stage = before.stage!
+  const tree = treeForFrame(stage)
+  if (tree) {
+    const state = ctx.doc.wilds[pieceId]!
+    // Ripe fruit keeps its season until collection. The next interval starts at collection.
+    const quality = rollQuality(
+      {
+        care: 1,
+        levelsAbove: ctx.doc.progress.level - tree.level,
+        maxStars: inFruitSeason(tree, state.regrowAt!) ? undefined : SEASON_STAR_CAP,
+      },
+      ctx.random ?? (() => 1),
+    )
+    addItem(ctx.doc.inventory, tree.fruit, tree.units, quality)
+    state.stage = tree.tree + '_adulta'
+    state.regrowAt = ctx.now + tree.interval * DAY_MS * (inFruitSeason(tree, ctx.now) ? 1 : FRUIT_OFF_MULTIPLIER)
+    return {
+      pieceId,
+      stage,
+      felled: true,
+      hitsLeft: 0,
+      standing: state.stage,
+      drops: [{ itemId: tree.fruit, qty: tree.units }],
+      xp: 0,
+      levelsGained: 0,
+    }
+  }
   const sheet = wildSheetOf(stage)!
   spendEnergy(ctx.doc.energy, sheet.energyPerHit, ctx.now)
   const xp = sideWorkXp(ctx.doc.progress.level, sheet.energyPerHit)

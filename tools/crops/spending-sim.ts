@@ -10,7 +10,7 @@
  * Usage: pnpm tsx tools/crops/spending-sim.ts [days] [biome]    prints the tables of economy-balance.md section 3
  *        pnpm tsx tools/crops/spending-sim.ts --check            asserts the economy rules
  */
-import { MONJOLO } from '@ff2/shared'
+import { MONJOLO, DAY_MS, inFruitSeason, FRUIT_OFF_MULTIPLIER, type FruitTree } from '@ff2/shared'
 import { isMain, reportCheck, scriptArgs } from '../lib/cli'
 import { fixed, floatText, grouped } from '../lib/pyFormat'
 import { ALL_DAY, CASUAL, MINUTES_PER_DAY, MINUTES_PER_HOUR, type Session } from './day'
@@ -65,7 +65,7 @@ export class Spender extends Player {
   owned = new Set<string>() // goal names bought
   shelterCap = new Array<number>(cat.ANIMALS.length).fill(0)
   herd = new Array<number>(cat.ANIMALS.length).fill(0)
-  trees: [tree: number, planted: number][] = []
+  trees = new Map<FruitTree, number>() // A small mixed orchard. Next ripe day by species.
   workshops = new Set<string>()
   slots = new Map<string, number>() // food workshop -> slots
   private millReady?: number
@@ -148,9 +148,11 @@ export class Spender extends Player {
   wakeUp(): void {
     let income = 0
     this.herd.forEach((n, i) => (income += n * cat.animalNetPerDay(cat.ANIMALS[i]!)))
-    for (const [i, planted] of this.trees) {
-      const tree = cat.TREES[i]!
-      if (this.day - planted >= tree[3]) income += cat.treeNetPerDay(tree)
+    for (const [tree, ready] of this.trees) {
+      if (this.day < ready) continue
+      income += tree.price * tree.units
+      const inSeason = inFruitSeason(tree, Date.UTC(2027, 0, 1, 15) + this.day * DAY_MS)
+      this.trees.set(tree, this.day + tree.interval * (inSeason ? 1 : FRUIT_OFF_MULTIPLIER))
     }
     income -= this.upkeep
     const whole = Math.trunc(income)
@@ -184,7 +186,7 @@ export class Spender extends Player {
       donated: this.donated,
       tier: this.donationTier(),
       herd: this.herd.reduce((s, x) => s + x, 0),
-      trees: this.trees.length,
+      trees: this.trees.size,
       bed: this.bed,
       tools: Object.values(this.toolTier).reduce((s, x) => s + x, 0),
       lastBuy: this.purchaseDays[this.purchaseDays.length - 1] ?? 0,
@@ -247,13 +249,11 @@ export class Spender extends Player {
         this.herd[i]! += 1
       }
     })
-    cat.TREES.forEach((t, i) => {
-      let planted = this.trees.filter(([j]) => j === i).length
-      while (t[1] <= this.level && planted < t[6] && this.pay(cat.price(t[2], t[1]), 0, 0, 'árvore')) {
-        this.trees.push([i, this.day])
-        planted += 1
-      }
-    })
+    // This shopper buys one of each. fruit-sim.ts models specialization and denser planting on actual maps.
+    for (const t of cat.TREES) {
+      if (t.level <= this.level && !this.trees.has(t) && this.pay(t.fair, 0, 0, 'árvore'))
+        this.trees.set(t, this.day + t.first)
+    }
     for (const [shop, slots] of [...this.slots.entries()]) {
       const level = WORKSHOP_LEVEL.get(shop)!
       if (slots < cat.WORKSHOP_MAX_SLOTS && this.pay(cat.slotPrice(level, slots - 1), 0, 0, 'vaga de oficina')) {

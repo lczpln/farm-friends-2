@@ -131,6 +131,8 @@ export const VILLAGE_MSG = {
   /** client -> server: buy a piece of decoration from Tio Cedinho at the carpentry (#280). */
   buyDecoration: 'buy-decoration',
   buyFairPiece: 'buy-fair-piece',
+  buySapling: 'buy-sapling',
+  saplingResult: 'sapling-result',
   fairResult: 'fair-result',
   /** server -> client: the doc after the purchase, or why it was refused. */
   decorationResult: 'decoration-result',
@@ -299,6 +301,12 @@ export interface BuyDecorationRequest {
   qty?: number
 }
 
+export interface SaplingResultReply {
+  id: string
+  doc: PlayerDoc
+  serverTime: number
+  refusal: FarmRefusal | null
+}
 export interface DecorationResultReply extends BuyDecorationRequest {
   doc: PlayerDoc
   serverTime: number

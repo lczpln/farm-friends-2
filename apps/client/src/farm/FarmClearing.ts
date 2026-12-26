@@ -1,3 +1,4 @@
+import { treeForFrame } from '@ff2/shared'
 import {
   checkCut,
   FARM_COMMAND,
@@ -202,6 +203,8 @@ export class FarmClearing implements ChoreClearing {
     const spot = this.placedSpot(pieceId)
     const standing = spot && wildNow(store.doc, ground, spot, now)
     const sheet = standing?.stage ? wildSheetOf(standing.stage) : undefined
+    if (standing?.stage && treeForFrame(standing.stage))
+      return { refusal: checkCut(farmContext({ doc: store.doc, ground, wilds, fieldOrigin }, now), pieceId), energy: 0 }
     if (!standing || !sheet) return { refusal: FARM_REFUSAL.nothingToCut, energy: 0 }
     const context = farmContext({ doc: store.doc, ground, wilds, fieldOrigin }, now)
     return { refusal: checkCut(context, pieceId), energy: (sheet.hits - standing.hits) * sheet.energyPerHit }
@@ -297,8 +300,9 @@ export class FarmClearing implements ChoreClearing {
   private othersClear({ action, pieceId, stage = '' }: WildDeed, { foot, loudness }: Blow): void {
     const spot = this.wilds.spotOnScreen(pieceId)
     if (!spot) return
-    if (action === DEED.gather) this.look.twigsPicked(stage, spot, foot)
-    else
+    if (action === DEED.gather) {
+      if (!treeForFrame(stage)) this.look.twigsPicked(stage, spot, foot)
+    } else
       this.look.weedsCut(
         stage,
         spot,
@@ -374,7 +378,7 @@ export class FarmClearing implements ChoreClearing {
     const farmer = player.position
     if (job.action === ACTION.gather) {
       audio.playInRow(SOUND.harvest)
-      this.look.twigsPicked(before, job.spot, farmer)
+      if (!treeForFrame(before)) this.look.twigsPicked(before, job.spot, farmer)
     } else if (job.action === ACTION.cut) {
       audio.playInRow(SOUND.scythe)
       player.holdPose(SLASH_FEEL.holdMs)

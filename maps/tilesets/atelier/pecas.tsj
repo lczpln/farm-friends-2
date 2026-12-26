@@ -5,7 +5,7 @@
  "name": "pecas",
  "tilewidth": 690,
  "tileheight": 732,
- "tilecount": 519,
+ "tilecount": 523,
  "columns": 0,
  "margin": 0,
  "spacing": 0,
@@ -22257,6 +22257,60 @@
   },
   {
    "id": 508,
+   "image": "pecas/viveiro-passaro-bicando.png",
+   "imagewidth": 20,
+   "imageheight": 24,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "viveiro-passaro-bicando"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "viveiro-passaro-bicando"
+    }
+   ]
+  },
+  {
+   "id": 509,
+   "image": "pecas/viveiro-passaro-pousado.png",
+   "imagewidth": 20,
+   "imageheight": 24,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "viveiro-passaro-pousado"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "viveiro-passaro-pousado"
+    }
+   ]
+  },
+  {
+   "id": 510,
+   "image": "pecas/viveiro-passaro-saltando.png",
+   "imagewidth": 20,
+   "imageheight": 28,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "viveiro-passaro-saltando"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "viveiro-passaro-saltando"
+    }
+   ]
+  },
+  {
+   "id": 511,
    "image": "pecas/viveiro.png",
    "imagewidth": 142,
    "imageheight": 152,
@@ -22314,7 +22368,7 @@
    }
   },
   {
-   "id": 509,
+   "id": 512,
    "image": "pecas/viveiro.png",
    "imagewidth": 142,
    "imageheight": 152,
@@ -22377,7 +22431,70 @@
    }
   },
   {
-   "id": 510,
+   "id": 513,
+   "image": "pecas/viveiro_consertado.png",
+   "imagewidth": 140,
+   "imageheight": 146,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "viveiro"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Consertado"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "viveiro_consertado"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 70,
+      "y": 73,
+      "polygon": [
+       {
+        "x": -9.99,
+        "y": -29.29
+       },
+       {
+        "x": 58.45,
+        "y": 4.94
+       },
+       {
+        "x": 9.9,
+        "y": 29.21
+       },
+       {
+        "x": -58.55,
+        "y": -5.01
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 514,
    "image": "pecas/zona-mina-agulhas-baixas.png",
    "imagewidth": 30,
    "imageheight": 50,
@@ -22395,7 +22512,7 @@
    ]
   },
   {
-   "id": 511,
+   "id": 515,
    "image": "pecas/zona-mina-agulhas.png",
    "imagewidth": 48,
    "imageheight": 78,
@@ -22413,7 +22530,7 @@
    ]
   },
   {
-   "id": 512,
+   "id": 516,
    "image": "pecas/zona-mina-crista.png",
    "imagewidth": 118,
    "imageheight": 250,
@@ -22431,7 +22548,7 @@
    ]
   },
   {
-   "id": 513,
+   "id": 517,
    "image": "pecas/zona-mina-lajes.png",
    "imagewidth": 108,
    "imageheight": 206,
@@ -22449,7 +22566,7 @@
    ]
   },
   {
-   "id": 514,
+   "id": 518,
    "image": "pecas/zona-mina-trilhos.png",
    "imagewidth": 90,
    "imageheight": 54,
@@ -22467,7 +22584,7 @@
    ]
   },
   {
-   "id": 515,
+   "id": 519,
    "image": "pecas/zona-sitio-argila.png",
    "imagewidth": 28,
    "imageheight": 42,
@@ -22485,7 +22602,7 @@
    ]
   },
   {
-   "id": 516,
+   "id": 520,
    "image": "pecas/zona-sitio-cogumelo.png",
    "imagewidth": 28,
    "imageheight": 40,
@@ -22503,7 +22620,7 @@
    ]
   },
   {
-   "id": 517,
+   "id": 521,
    "image": "pecas/zona-sitio-pequi.png",
    "imagewidth": 24,
    "imageheight": 40,
@@ -22521,7 +22638,7 @@
    ]
   },
   {
-   "id": 518,
+   "id": 522,
    "image": "pecas/zona-sitio-pinhao.png",
    "imagewidth": 22,
    "imageheight": 40,

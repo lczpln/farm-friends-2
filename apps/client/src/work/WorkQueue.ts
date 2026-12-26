@@ -1,5 +1,13 @@
 import { estufaOf } from '../farm/plotSpace'
-import { findPath, vec2, type CollisionGrid, type WorkArea } from '@ff2/shared'
+import {
+  findPath,
+  vec2,
+  treeForSapling,
+  PATH_ARRIVAL_DISTANCE_TILES,
+  type CollisionGrid,
+  type Vec2,
+  type WorkArea,
+} from '@ff2/shared'
 import type Phaser from 'phaser'
 import { WORK_LOOK } from '../constants/effects'
 import {
@@ -164,11 +172,10 @@ export class WorkQueue {
       this.beginWork(job)
       return
     }
-    const path = findPath(
-      estufaOf(this.scene)?.map.collision ?? this.collision,
-      this.player.position,
-      vec2(job.u + CELL_CENTRE, job.v + CELL_CENTRE),
-    )
+    const target = vec2(job.u + CELL_CENTRE, job.v + CELL_CENTRE)
+    const path = treeForSapling(job.seedId)
+      ? this.pathBesideSapling(target)
+      : findPath(estufaOf(this.scene)?.map.collision ?? this.collision, this.player.position, target)
     if (path.length === 0) {
       this.finish(job, false)
       return
@@ -205,9 +212,29 @@ export class WorkQueue {
     this.syncMarkers()
   }
 
-  private inReach(job: Job): boolean {
+  // A trellis blocks the edge of the planting cell as soon as it lands. Work from an adjacent
+  // cell centre, even when the player tapped the ground under their own feet.
+  private pathBesideSapling({ x, y }: Vec2): Vec2[] {
+    const from = this.player.position
+    const distance = (p: Vec2) => Math.hypot(from.x - p.x, from.y - p.y)
+    const stands = [vec2(x + 1, y), vec2(x - 1, y), vec2(x, y + 1), vec2(x, y - 1)]
+    for (const stand of stands.sort((a, b) => distance(a) - distance(b))) {
+      const path = findPath(this.collision, from, stand)
+      const end = path.at(-1)
+      if (end && end.x === stand.x && end.y === stand.y) return path
+    }
+    return []
+  }
+
+  private inReach(job: WorkJob): boolean {
     const { x, y } = this.player.position
-    return Math.hypot(job.u + CELL_CENTRE - x, job.v + CELL_CENTRE - y) <= WORK_STAND_TILES
+    const du = Math.abs(job.u + CELL_CENTRE - x)
+    const dv = Math.abs(job.v + CELL_CENTRE - y)
+    if (treeForSapling(job.seedId)) {
+      // Distance to the nearest of the four neighbouring centres.
+      return Math.hypot(Math.max(du, dv) - 1, Math.min(du, dv)) <= PATH_ARRIVAL_DISTANCE_TILES
+    }
+    return Math.hypot(du, dv) <= WORK_STAND_TILES
   }
 
   private syncMarkers(): void {

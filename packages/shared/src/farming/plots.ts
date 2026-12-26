@@ -103,6 +103,7 @@ export const FARM_REFUSAL = {
   wildInTheWay: 'wild-in-the-way',
   /** A tree seed needs free grass with room around it: nothing beside it and no tree near (#150). */
   noRoomForTree: 'no-room-for-tree',
+  fruitTreesTooClose: 'fruit-trees-too-close',
   /** A tree there would shut part of the ground off. */
   closesTheWay: 'closes-the-way',
   notWild: 'not-wild',

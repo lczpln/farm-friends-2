@@ -60,7 +60,10 @@ export function shopDetails(
   onlyOne = false,
 ): readonly BagLine[] {
   if (entry.mystery) return [[entry.mystery]]
-  if (view.detailsOf) return view.detailsOf(entry, qty)
+  if (view.detailsOf) {
+    const custom = view.detailsOf(entry, qty)
+    if (custom) return custom
+  }
   const desc = view.descriptionOf?.(entry)
   const rows: BagLine[] = desc ? [[desc]] : []
   const coin = { icon: COIN_ICON }

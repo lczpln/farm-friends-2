@@ -8,17 +8,23 @@ export const prefersReducedMotion = (): boolean =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
 
 /** A pressed button shrinks and springs back (call on pointer down). */
-export function pressFeel(scene: Phaser.Scene, targets: readonly Scalable[]): void {
+export function pressFeel(scene: Phaser.Scene, targets: readonly Scalable[], base = 1): void {
   scene.tweens.killTweensOf(targets)
-  for (const t of targets) t.setScale(1)
-  scene.tweens.add({ targets, scale: FEEL.pressScale, duration: FEEL.pressMs, yoyo: true, ease: 'Quad.easeOut' })
+  for (const t of targets) t.setScale(base)
+  scene.tweens.add({ targets, scale: base * FEEL.pressScale, duration: FEEL.pressMs, yoyo: true, ease: 'Quad.easeOut' })
 }
 
 /** A value that changed swells and settles. */
-export function pulseFeel(scene: Phaser.Scene, targets: readonly Scalable[]): void {
+export function pulseFeel(scene: Phaser.Scene, targets: readonly Scalable[], base = 1): void {
   scene.tweens.killTweensOf(targets)
-  for (const t of targets) t.setScale(1)
-  scene.tweens.add({ targets, scale: FEEL.pulseScale, duration: FEEL.pulseMs / 2, yoyo: true, ease: 'Quad.easeOut' })
+  for (const t of targets) t.setScale(base)
+  scene.tweens.add({
+    targets,
+    scale: base * FEEL.pulseScale,
+    duration: FEEL.pulseMs / 2,
+    yoyo: true,
+    ease: 'Quad.easeOut',
+  })
 }
 
 /** When a count starts rolling and how long it rolls (ms). */

@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { PIECES_ATLAS_KEY } from '../../constants/assets'
 import { MYSTERY_COLOUR, PLANK_LOOK, SHOP_TEXT } from '../../constants/shop'
 import { COUNT_FONT_KEY, HUD_FONT_KEY, NAME_FONT_KEY } from '../../constants/entry'
 import { FRIENDS_SCENE } from '../../constants/entryArt'
@@ -369,11 +370,16 @@ export class ShopControls {
     this.detail.add(this.scene.add.rectangle(middle, 244, 288, 1, 0xbc8d69))
     if (!recipe) this.detail.add(this.label(name, middle, 268, 284))
     if (!entry) return
-    const hero = (
-      entry.artwork
-        ? this.scene.add.image(heroX, infoY, entry.artwork.texture, entry.artwork.frame)
-        : addIcon(this.scene, heroX, infoY, entry.itemId)
-    ).setScale(2 * (entry.artwork?.scale ?? 1))
+    const frame = entry.previewFrame ? this.scene.textures.getFrame(PIECES_ATLAS_KEY, entry.previewFrame) : undefined
+    const hero = frame
+      ? this.scene.add
+          .image(heroX, infoY, PIECES_ATLAS_KEY, entry.previewFrame)
+          .setOrigin(0.5)
+          .setScale(68 / Math.max(frame.width, frame.height))
+      : (entry.artwork
+          ? this.scene.add.image(heroX, infoY, entry.artwork.texture, entry.artwork.frame)
+          : addIcon(this.scene, heroX, infoY, entry.itemId)
+        ).setScale(2 * (entry.artwork?.scale ?? 1))
     if (entry.mystery) hero.setTintMode(Phaser.TintModes.FILL).setTint(MYSTERY_COLOUR)
     this.heroAt = { x: heroX, y: infoY }
     if (recipe) {

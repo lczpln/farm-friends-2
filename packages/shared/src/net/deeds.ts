@@ -45,6 +45,8 @@ export const THING_DEED = {
   press: 'press',
   takeCheese: 'takeCheese',
   /** Corn put in the monjolo. */
+  sowNursery: 'sowNursery',
+  takeSapling: 'takeSapling',
   millCorn: 'millCorn',
   takeFlour: 'takeFlour',
   /** A recipe's ingredient goes into the oven and a dish comes out. */

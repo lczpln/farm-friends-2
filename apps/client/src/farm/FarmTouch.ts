@@ -1,5 +1,6 @@
 import { DURATION_ICON } from '../ui/duration'
 import { machineActions } from '../edit/machineActions'
+import type { Nursery } from './Nursery'
 import type { Oven } from './Oven'
 import type { Monjolo } from './Monjolo'
 import type { Workbench } from './Workbench'
@@ -19,6 +20,7 @@ import {
   SECOND_GARDEN_SIGN_ID,
   REPAIR_ID,
   RIVER_DOOR,
+  treeForSapling,
   TREE_SEED,
   WATERING_CAN_CHARGES,
   worldToTile,
@@ -174,6 +176,7 @@ export interface FarmTouchParts {
   area: () => AreaControl | undefined
   /** Lift an owner piece without walking to it. */
   monjolo: () => Monjolo | undefined
+  nursery: () => Nursery | undefined
   oven: () => Oven | undefined
   bench: () => Workbench | undefined
   move: (pieceId: number) => void
@@ -315,6 +318,15 @@ export class FarmTouch {
       return
     }
     if (p.jar()?.tap(over)) return
+    const nursery = p.nursery()
+    if (nursery?.isReadyAt(worldX, worldY)) {
+      const target = p.interactions.onPiece(nursery.pieceId)
+      if (target)
+        this.walkToUse(target, () => {
+          if (p.store.doc.nursery) nursery.use()
+        })
+      return
+    }
     const oven = p.oven()
     if (oven?.isReadyAt(worldX, worldY)) {
       const target = p.interactions.onPiece(oven.pieceId)
@@ -519,7 +531,9 @@ export class FarmTouch {
       const repair = RepairPieces.repairOfTarget(choice.target)
       const mill = p.monjolo()
       const oven = p.oven()
-      if (repair === REPAIR_ID.forno && oven?.usable) {
+      const nursery = p.nursery()
+      if (repair === REPAIR_ID.viveiro && nursery?.usable) this.walkToUse(choice, () => nursery.use())
+      else if (repair === REPAIR_ID.forno && oven?.usable) {
         this.walkToUse(choice, () => oven.use())
       } else if (repair === REPAIR_ID.monjolo && mill?.usable && this.lastTapped) {
         const target = this.lastTapped
@@ -548,7 +562,7 @@ export class FarmTouch {
     p.walker.stopFollowing()
     const choice: ChosenAction = {
       target: BAG_TARGET,
-      action: seedId === TREE_SEED.id ? ACTION.plantTree : ACTION.plant,
+      action: treeForSapling(seedId) || seedId === TREE_SEED.id ? ACTION.plantTree : ACTION.plant,
       tile: vec2(p.player.position.x, p.player.position.y),
       seedId,
     }
@@ -682,6 +696,7 @@ export class FarmTouch {
     const target = this.settledTarget(this.bridgeTarget(tapped))
     if (this.parts.repairs()?.site?.buildCaption(target.pieceId)) return { ...target, actions: [ACTION.repairInfo] }
     const repair = RepairPieces.repairOfTarget(target.target)
+    if (repair === REPAIR_ID.viveiro && this.parts.nursery()?.usable) return target
     if (repair === REPAIR_ID.monjolo && this.parts.monjolo()?.usable) return target
     if (repair === REPAIR_ID.forno && this.parts.oven()?.usable) return target
     // A fully mended piece says nothing more: no tag, no bubble (#644, the doghouse with its dog).
@@ -871,12 +886,15 @@ export class FarmTouch {
     if (repair) {
       const mill = this.parts.monjolo()
       const oven = this.parts.oven()
+      const nursery = this.parts.nursery()
       const bubble =
-        repair === REPAIR_ID.monjolo && mill?.usable
-          ? mill.bubble()
-          : repair === REPAIR_ID.forno && oven?.usable
-            ? oven.bubble()
-            : this.parts.repairs()?.bubbleOf(repair, target.pieceId)
+        repair === REPAIR_ID.viveiro && nursery?.usable
+          ? nursery.bubble()
+          : repair === REPAIR_ID.monjolo && mill?.usable
+            ? mill.bubble()
+            : repair === REPAIR_ID.forno && oven?.usable
+              ? oven.bubble()
+              : this.parts.repairs()?.bubbleOf(repair, target.pieceId)
       if (bubble) extras[ACTION.repairInfo] = bubble
     }
     for (const action of target.actions) {

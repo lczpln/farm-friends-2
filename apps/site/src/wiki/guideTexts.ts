@@ -1,8 +1,19 @@
+import { villageFacts } from './model/village'
 /**
  * The guide's own subjects in pt-BR: the first day, the kinds of farm, the weather, buildings and machines, friends and
  * the places of the world. Like texts.ts, no game number is ever typed here: a sentence that needs one takes the value.
  */
-import { BUILD_ID, MONJOLO, OVEN } from '@ff2/shared'
+import {
+  BUILD_ID,
+  MONJOLO,
+  OVEN,
+  HOUR_MS,
+  NURSERY_BATCH_MS,
+  ORCHARD,
+  FRUIT_TREE_SPACING,
+  FRUIT_OFF_MULTIPLIER,
+  SEASON_STAR_CAP,
+} from '@ff2/shared'
 import type { Biome, BuildId, MachineId, RepairId, WeatherInstrument } from '@ff2/shared'
 import type { RoutineTime } from './model/routine'
 
@@ -196,6 +207,7 @@ export const BUILDINGS = {
 /** What each finished repair does for the player; the ones the game does not take orders for have no line. */
 export const REPAIR_USE: Partial<Record<RepairId, string>> = {
   forno: `Cada fornada usa uma lenha e leva ${OVEN.hours} horas. Use ingredientes da mesma qualidade. As estrelas aumentam o preço de venda. A energia recuperada é sempre a mesma.`,
+  viveiro: `Compre mudas na feira da vila, das ${villageFacts.openHour}h às ${villageFacts.closeHour}h. Com o viveiro consertado, uma fruta vira uma muda da mesma espécie em ${NURSERY_BATCH_MS / HOUR_MS} horas, sem gastar réis. Prepare uma de cada vez. Plante na grama, a pelo menos ${FRUIT_TREE_SPACING} casas de outra frutífera em uma das direções do terreno. Não precisa regar. A primeira colheita é garantida. Fora da safra, as próximas levam ${FRUIT_OFF_MULTIPLIER} vezes o tempo da safra e os frutos chegam a ${SEASON_STAR_CAP} estrelas. ${ORCHARD.map((t) => t.name + ' no nível ' + t.level + ' por ' + t.fair + ' réis na feira. Primeira colheita em ' + t.first + ' dias.').join(' ')}`,
   monjolo: `Ponha ${MONJOLO.units} milhos da mesma qualidade e volte em ${MONJOLO.hours} horas para pegar o fubá. Ele conserva as estrelas do milho e vale ${MONJOLO.price} réis sem estrelas no caixote.`,
   casinha: 'Traz o cachorro de guarda, que late quando alguém tenta roubar.',
   estacao: 'Mede a chance de chuva. Com as melhorias, mostra também quanto choveu e quanto a rega dura.',

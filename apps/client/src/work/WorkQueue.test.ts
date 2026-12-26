@@ -1,4 +1,4 @@
-import { CollisionGrid, tileToWorld, vec2 } from '@ff2/shared'
+import { CollisionGrid, ORCHARD, tileToWorld, vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { describe, expect, it, vi } from 'vitest'
 import { DEPTH } from '../constants/depth'
@@ -75,6 +75,21 @@ function fakePlayer(u: number, v: number): Player {
 }
 
 describe('WorkQueue', () => {
+  it.each([2.5, 3.2])('stands clear of the new trellis before planting from x=%s', (x) => {
+    const { scene } = fakeScene()
+    const player = fakePlayer(x, 2.5)
+    const perform = vi.fn(() => true)
+    const queue = new WorkQueue(scene, player, new CollisionGrid(7, 7), perform)
+    queue.add({ u: 2, v: 2, action: ACTION.plantTree, seedId: ORCHARD[0].sapling })
+    queue.update(WORK_IMPACT_MS[ACTION.plantTree]!)
+    expect(player.walkPath).toHaveBeenCalledWith([vec2(3.5, 2.5)])
+    expect(perform).not.toHaveBeenCalled()
+    player.position.x = 3.5
+    queue.update(1)
+    queue.update(WORK_IMPACT_MS[ACTION.plantTree]!)
+    expect(perform).toHaveBeenCalledTimes(1)
+  })
+
   it('preserves fromDrag on a job until landing and skips the done-mark swell when refused', () => {
     const { scene, tweenAdd } = fakeScene()
     const landed: WorkJob[] = []

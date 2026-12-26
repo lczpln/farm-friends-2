@@ -44,6 +44,7 @@ export function checkGift(sender: PlayerDoc, gift: Gift, now: EpochMs): GiftRefu
   if (isDecorationId(gift.itemId)) return GIFT_REFUSAL.decoration
   if (
     fishingGearLocked(sender, gift.itemId) ||
+    itemInfo(gift.itemId)?.kind === 'sapling' ||
     !itemInfo(gift.itemId) ||
     countOf(sender.inventory, gift.itemId, gift.quality) < gift.qty
   )

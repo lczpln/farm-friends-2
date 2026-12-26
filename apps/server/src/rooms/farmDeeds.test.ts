@@ -107,6 +107,17 @@ describe('what the others see of an owner at work', () => {
     expect(told?.({} as CommandOutcome)).toMatchObject({ action: 'takeCheese', at: AT, itemId: 'queijo' })
   })
 
+  it('shows the fruit going in the nursery and the sapling coming out', () => {
+    const yard = sceneIn(worlds.byFile('farm').map)
+    expect(seen({ type: 'fazerMuda', fruit: 'fruta-laranja', quality: 0 }, yard)).toMatchObject({
+      action: 'sowNursery',
+      itemId: 'fruta-laranja',
+    })
+    expect(seen({ type: 'pegarMuda', sapling: 'muda-laranjeira' }, yard)).toMatchObject({
+      action: 'takeSapling',
+      itemId: 'muda-laranjeira',
+    })
+  })
   it('tells the corn that goes in the monjolo and the flour that comes out', () => {
     const yard = sceneIn(worlds.byFile('farm').map)
     expect(seen({ type: 'moerMilho', quality: 0 }, yard)).toMatchObject({ action: 'millCorn', itemId: 'milho' })

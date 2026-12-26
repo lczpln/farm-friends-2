@@ -1,4 +1,4 @@
-import { atDensity, WILD_FRAME, type Facing, type ToolId, type Vec2 } from '@ff2/shared'
+import { atDensity, FRUIT_TREE_SPACING, WILD_FRAME, type Facing, type ToolId, type Vec2 } from '@ff2/shared'
 import { ACTION, type ActionId } from './interaction'
 import { CHARACTER_CYCLE, type CharacterCycle } from './character'
 import { EFFECT, type EffectArt } from './effects'
@@ -468,6 +468,7 @@ export const WILD_TEXT = {
   /** Tilling or planting where weeds stand (Lucas 2026-12-10: clear the cell first). */
   clearFirst: 'Roce o mato antes',
   /** A tree seed tapped where it has no room (#150): grass all round, away from other trees. */
+  fruitSpacing: 'Frutíferas a ' + FRUIT_TREE_SPACING + ' casas de distância',
   treeNeedsRoom: 'Precisa de espaço em volta',
   treeClosesWay: 'Aqui fecharia a passagem',
   /** A visitor tapped a locked clearing bubble on a friend's farm (#405): said once per visit, with the rod. */

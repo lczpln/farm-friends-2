@@ -40,6 +40,8 @@ import {
   upgradeTool,
   buyDecoration,
   buyFairPiece,
+  buySapling,
+  treeForSapling,
   isDecorationId,
   type DecorationResultReply,
   isRepairId,
@@ -181,6 +183,23 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     this.onMessage(VILLAGE_MSG.forgeOrder, (client, message) => this.onForge(client, message, 'order'))
     this.onMessage(VILLAGE_MSG.forgeSmelt, (client, message) => this.onSmelt(client, message))
     this.onMessage(VILLAGE_MSG.buyDecoration, (client, message) => this.onBuyDecoration(client, message, false))
+    this.onMessage(VILLAGE_MSG.buySapling, (client, message) => {
+      const farmer = this.state.farmers.get(client.sessionId)
+      const doc = this.ownDoc(client)
+      if (!farmer || !doc || !isRecord(message)) return
+      const tree = treeForSapling(message.id)
+      if (!tree) return
+      const now = this.deps.now()
+      const near = isNearPiece(
+        this.deps.maps.village,
+        { x: farmer.x, y: farmer.y },
+        VILLAGE_PIECE.fair,
+        POSITION_SLACK_TILES,
+      )
+      const refusal = buySapling(doc, tree.sapling, now, near)
+      if (!refusal) this.deps.store.markPlayerDirty(doc.id)
+      client.send(VILLAGE_MSG.saplingResult, { id: tree.sapling, doc, serverTime: now, refusal })
+    })
     this.onMessage(VILLAGE_MSG.buyFairPiece, (client, message) => this.onBuyDecoration(client, message, true))
     this.onMessage(VILLAGE_MSG.planBuild, (client, message) => {
       const farmer = this.state.farmers.get(client.sessionId)
