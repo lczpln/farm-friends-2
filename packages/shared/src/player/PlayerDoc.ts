@@ -84,6 +84,8 @@ export interface PlayerDoc {
   buildPlan: PlacedBuildId | null
   /** Permanent recipes learned from Dona Cida. A finished craft stays on the bench until collected. */
   recipes: MachineId[]
+  /** Absent on older farms and whenever the monjolo is empty. */
+  mill?: { quality: number; startedAt: EpochMs; readyAt: EpochMs }
   bench: { machine: MachineId; startedAt: EpochMs; readyAt: EpochMs } | null
   /** Unused since every farm is on the trail (#671); kept so older docs need no upgrade (version 25, #337). */
   trail: TrailSuggestions

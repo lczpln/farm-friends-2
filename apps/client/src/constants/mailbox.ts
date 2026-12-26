@@ -126,6 +126,7 @@ export const LETTER_LOOK = {
 /** The seal icon of each unlock (#291 draws `desbloqueio-<id>`; the fence uses the existing `cerca` icon). */
 export const UNLOCK_ICON: Readonly<Record<BuildingUnlock, string>> = {
   [UNLOCK.mina]: 'desbloqueio-mina',
+  [UNLOCK.monjolo]: 'monjolo',
   [UNLOCK.ponte]: 'desbloqueio-ponte',
   [UNLOCK.estufa]: 'desbloqueio-estufa',
   [UNLOCK.estufa4]: 'desbloqueio-estufa',
@@ -195,6 +196,7 @@ export const LETTER_TEXT = {
 
 const UNLOCK_NEWS: Readonly<Record<BuildingUnlock, string>> = {
   [UNLOCK.mina]: 'a entrada da mina',
+  [UNLOCK.monjolo]: 'o monjolo',
   [UNLOCK.ponte]: 'a ponte',
   [UNLOCK.estufa]: 'a estufa',
   [UNLOCK.estufa4]: 'a estufa de 4 por 4',

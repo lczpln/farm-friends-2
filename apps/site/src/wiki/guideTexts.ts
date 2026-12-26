@@ -2,7 +2,7 @@
  * The guide's own subjects in pt-BR: the first day, the kinds of farm, the weather, buildings and machines, friends and
  * the places of the world. Like texts.ts, no game number is ever typed here: a sentence that needs one takes the value.
  */
-import { BUILD_ID } from '@ff2/shared'
+import { BUILD_ID, MONJOLO } from '@ff2/shared'
 import type { Biome, BuildId, MachineId, RepairId, WeatherInstrument } from '@ff2/shared'
 import type { RoutineTime } from './model/routine'
 
@@ -194,6 +194,7 @@ export const BUILDINGS = {
 
 /** What each finished repair does for the player; the ones the game does not take orders for have no line. */
 export const REPAIR_USE: Partial<Record<RepairId, string>> = {
+  monjolo: `Ponha ${MONJOLO.units} milhos da mesma qualidade e volte em ${MONJOLO.hours} horas para pegar o fubá. Ele conserva as estrelas do milho e vale ${MONJOLO.price} réis sem estrelas no caixote.`,
   casinha: 'Traz o cachorro de guarda, que late quando alguém tenta roubar.',
   estacao: 'Mede a chance de chuva. Com as melhorias, mostra também quanto choveu e quanto a rega dura.',
   ponte: 'Abre o caminho para o Rio da estrada, onde todos pescam juntos.',

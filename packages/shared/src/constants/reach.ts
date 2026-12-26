@@ -24,6 +24,7 @@ export const WILD_REACH_TILES = 1.6
  * mailbox (#289).
  */
 export const FARM_PIECE = {
+  monjolo: 'monjolo_quebrada',
   well: 'poco',
   shippingBox: 'caixote',
   seedCrate: 'caixote_sementes',
