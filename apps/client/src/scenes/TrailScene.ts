@@ -44,6 +44,7 @@ import { watchMapRoom, type ConnectionWatch } from '../net/watchMapRoom'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
 import { GATE_STALL, GATE_STALL_TEXT } from '../constants/gateStall'
+import { PIECE_LIGHTS } from '../constants/lighting'
 import { GATE_CLOSED, TRAIL_GATE_BUBBLE_LIFT_PX, TRAIL_UI_SOUNDS } from '../constants/trail'
 import { PAPER_PANEL_KEY } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
@@ -425,7 +426,7 @@ export class TrailScene extends Phaser.Scene {
       hud: this.hud,
       toast: this.toast,
       audio: this.audio,
-      light: (lamp) => this.lighting.carryPieceLights(lamp),
+      light: (lamp) => this.lighting.carryLights(lamp, PIECE_LIGHTS[GATE_STALL.pieces.lamp]!),
       lists: { added: (image) => this.culling.add(image), removed: (image) => this.culling.remove(image) },
     })
     this.remote.keepNamesOff(this.stalls)

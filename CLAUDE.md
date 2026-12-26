@@ -287,7 +287,7 @@ it was drawn by the same artist as that house.
   (`ownStallViews`), a buyer's elsewhere (`buyerStallView`: the price only in the receipt); a stall with nothing for sale offers only
   "walk". The coin balloon over one's own stall opens the sales slip and pays as Danilo's note does, when it closes. The
   balloon is the only news of a sale: no toast while playing, no paper on coming back (Lucas 2026-12-25). By night a lamp hangs lit on a
-  stall with something for sale, and only there (`lampiao-banca`, `WorldLighting.carryPieceLights`).
+  stall with something for sale, and only there (`lampiao-banca`, light pools only).
   Papers share `farm/PinnedNote` + `farm/SaleSlip`, their words in `farm/slips.ts`. The gates' plaques keep off the stalls (`GateTags`).
   The shop sheet's parts made for it: `BagView.whole` (the receipt while no cell is picked), `BagAction.price` (a second stepper for the
   price of one), `BagEntry.slot`, `opensTab`, `cellIcon` and `badge`.
