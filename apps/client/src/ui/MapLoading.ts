@@ -1,10 +1,11 @@
+import { moonAt } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { ConnectionWatch } from '../net/ConnectionWatch'
 import { ENTRY_TEXT, LAYOUT, TIMING } from '../constants/entry'
 import { CONNECTION_TEXT, UPDATING } from '../constants/net'
 import { HANGING_SIGN, MAP_LOADING } from '../constants/ui'
-import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
-import { brazilMinuteOfDay, daylightAt } from '../world/daylight'
+import { DEBUG_LIGHT_MINUTE, DEBUG_MOON } from '../debug/debugFlags'
+import { brazilMinuteOfDay, daylightAt, moonlightOf } from '../world/daylight'
 import { mapCurtainColours, type MapCurtainColours } from './mapCurtain'
 import { ConnectionNotice } from './ConnectionNotice'
 import { HangingSign } from './HangingSign'
@@ -23,7 +24,9 @@ export type MapLoadStep = 'joined' | 'doc'
  */
 /** The loading curtain's colours now (the debug hour too): a trip fades the old map out straight into them. */
 export function mapCurtainNow(): MapCurtainColours {
-  return mapCurtainColours(daylightAt(DEBUG_LIGHT_MINUTE ?? brazilMinuteOfDay(Date.now())))
+  const now = Date.now()
+  const moonlight = moonlightOf((DEBUG_MOON ?? moonAt(now)).lit)
+  return mapCurtainColours(daylightAt(DEBUG_LIGHT_MINUTE ?? brazilMinuteOfDay(now), undefined, undefined, moonlight))
 }
 
 export class MapLoading {

@@ -1,6 +1,7 @@
 import { BiomeSignGate, trailBiomeAt, type Biome, type GameMap, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { BIOME_SIGN, TRAIL_NAME } from '../constants/trail'
+import type { SkyHour } from '../ui/hud/skyIcon'
 import { BiomeSign } from './BiomeSign'
 import type { TrailSkies } from './TrailSkies'
 import { weatherLine } from './weatherLine'
@@ -20,8 +21,8 @@ export class BiomeSignWatch {
     private readonly scene: Phaser.Scene,
     private readonly map: GameMap,
     private readonly skies: TrailSkies,
-    /** Whether the world shows day now (the sky's icon is the sun's or the moon's). */
-    private readonly isDay: () => boolean,
+    /** The hour the world shows now (the sky's icon is the sun's or the moon's). */
+    private readonly hour: () => SkyHour,
     play: (sound: string) => void,
   ) {
     this.sign = new BiomeSign(scene, play)
@@ -52,7 +53,7 @@ export class BiomeSignWatch {
       // Commit only a crossing that lasted through the delay, measured from the actual boundary.
       if (!this.gate.enter(biome, now)) return
       const sky = this.skies.of(biome)
-      this.sign.show(biome, sky ? weatherLine(sky, this.isDay()) : undefined)
+      this.sign.show(biome, sky ? weatherLine(sky, this.hour()) : undefined)
     })
   }
 

@@ -38,6 +38,13 @@ export const SUN_SHADOW_KEYS: readonly SunShadowKey[] = [
   { minute: at(17, 30), length: 1.6, turn: 8, strength: 1 },
   { minute: at(19, 30), length: 1, turn: 0, strength: 0.45 },
 ]
+/**
+ * How strong the night's shadows (SUN_SHADOW_KEYS) are under the darkest sky and under a full moon: one that lights the
+ * ground casts them, a night with no moon hardly any.
+ */
+export const MOON_SHADOW = { dark: 0.55, moonlit: 1.7 } as const
+/** The sky's say on the shadows moves in this many steps, so dusk does not lay them again every frame. */
+export const SHADOW_SKY_STEPS = 32
 /** The shadows are baked again only when the hour moved this many minutes (a slow, unnoticed change). */
 export const SUN_SHADOW_STEP_MINUTES = 10
 

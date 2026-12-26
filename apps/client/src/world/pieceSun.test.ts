@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { GOLDEN_SUN, LAMP_GAIN_CAP, PAINTED_LIGHT } from '../constants/pieceLighting'
-import { NIGHT_AMBIENT } from '../constants/lighting'
+import { DARK_NIGHT } from '../constants/lighting'
 import { lampThroughTint, pieceSunAt, sunLowness } from './pieceSun'
 
 const NOON = 12 * 60
@@ -42,7 +42,7 @@ describe('a lamp under the night tint', () => {
   })
 
   it('takes out part of the blue night, so it stays warm, and is made brighter within the cap', () => {
-    const { colour, gain } = lampThroughTint(0xffb060, NIGHT_AMBIENT)
+    const { colour, gain } = lampThroughTint(0xffb060, DARK_NIGHT.colour)
     const red = (colour >> 16) & 0xff
     const blue = colour & 0xff
     expect(red).toBeGreaterThan(blue)

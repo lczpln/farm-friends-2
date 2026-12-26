@@ -18,24 +18,34 @@ export interface DaylightKey {
    * rather than only tinting, or the green grass turns to mud under an orange multiply.
    */
   glow: number
+  /** The key under a full moon in a clear sky, for the hours the moon lights; `colour` and `glow` are then its darkest. */
+  moonlit?: { colour: number; glow: number }
 }
 
 const at = (hour: number, minute = 0): number => hour * 60 + minute
 
 /** White multiplies nothing: the art as atelier drew it. */
 export const DAYLIGHT_NEUTRAL = 0xffffff
-/** Night ambient: a dark, saturated blue (critic: a paler blue over yellow-green grass reads as olive mud). */
-export const NIGHT_AMBIENT = 0x3e4f8e
-/** The night's own glow: a little more light, most of it blue, so the dark reads blue-green and slate, never mud. */
-export const NIGHT_GLOW = 0x343c4c
+/**
+ * The darkest night, no moon behind heavy clouds: a dark, saturated blue (critic: a paler blue over yellow-green grass
+ * reads as olive mud) with a glow of its own, a little more light, most of it blue, so the dark is never mud.
+ */
+export const DARK_NIGHT = { colour: 0x2e3a74, glow: 0x2c3444 } as const
+/** The brightest, a full moon in a clear sky (Lucas 2026-12-26: nights of different brightness): silver blue. */
+export const MOONLIT_NIGHT = { colour: 0x6a8ad8, glow: 0x344e70 } as const
+/** The moonlight (0..1, DARK_NIGHT to MOONLIT_NIGHT) a clear night has from its stars alone; the lit moon adds the rest. */
+export const STARLIGHT = 0.15
+/** Rooms are lit by their lamps: their night is the same under every moon. */
+export const ROOM_MOONLIGHT = 0.24
 
 /**
  * The day's colour ramp, in order, interpolated linearly between keys and wrapping at midnight: golden morning,
- * neutral midday, orange late afternoon, a short golden dusk (warm grass and paths, critic 2026-12-11) fading through rose-lilac, dark blue night. Fixed hours (no seasons yet).
+ * neutral midday, orange late afternoon, a short golden dusk (warm grass and paths, critic 2026-12-11) fading through rose-lilac, a blue night
+ * as dark as its moon and clouds make it. Fixed hours (no seasons yet).
  */
 export const DAYLIGHT_KEYS: readonly DaylightKey[] = [
-  { minute: at(0), colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_GLOW },
-  { minute: at(4, 30), colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_GLOW },
+  { minute: at(0), ...DARK_NIGHT, moonlit: MOONLIT_NIGHT, lights: 1 },
+  { minute: at(4, 30), ...DARK_NIGHT, moonlit: MOONLIT_NIGHT, lights: 1 },
   { minute: at(5, 30), colour: 0xb894c4, lights: 0.6, glow: 0x351635 },
   { minute: at(6, 30), colour: 0xffeee8, lights: 0, glow: 0x09000d },
   { minute: at(9), colour: 0xfff8f4, lights: 0, glow: 0 },
@@ -45,7 +55,7 @@ export const DAYLIGHT_KEYS: readonly DaylightKey[] = [
   { minute: at(17, 30), colour: 0xffe4d0, lights: 0.2, glow: 0x3e1a0d },
   { minute: at(18, 30), colour: 0xf0b47e, lights: 0.6, glow: 0x4b2316 },
   { minute: at(19), colour: 0xa890b0, lights: 0.85, glow: 0x351f35 },
-  { minute: at(19, 45), colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_GLOW },
+  { minute: at(19, 45), ...DARK_NIGHT, moonlit: MOONLIT_NIGHT, lights: 1 },
 ]
 
 /** One point of a screen scene's sky ramp: at `minute` its sky band is multiplied from `top` down to `horizon`. */
@@ -426,6 +436,8 @@ export const CARRIED_LIGHT_LIFT = atDensity(8)
 
 /** Debug builds only: `?hora=21` or `?hora=21:30` shows that Brasília hour's light (proofs and checks). */
 export const LIGHT_HOUR_QUERY = 'hora'
+/** Debug builds only: `?lua=cheia` shows the night under that phase of the moon (MOON_PHASES). */
+export const MOON_QUERY = 'lua'
 
 /**
  * Effects a piece shows only while the night lights shine (a lamp caught in the fountain's water, critic 2026-12-10),

@@ -3,7 +3,7 @@ import { LOW_SUN, WATER_KINDS, WATER_SPARK, WATER_TONES } from '../../constants/
 import { CLEAR_WATER_SKY, lowSunAt, waterLookAt, type WaterSky } from './waterLook'
 
 const NOON = 12 * 60
-const noon: WaterSky = { minute: NOON, lights: 0, ...CLEAR_WATER_SKY }
+const noon: WaterSky = { minute: NOON, lights: 0, moonlight: 0, ...CLEAR_WATER_SKY }
 
 describe('waterLookAt', () => {
   it('shows the painted tones under a clear midday sky', () => {
@@ -18,10 +18,13 @@ describe('waterLookAt', () => {
     expect(lowSunAt(0)).toBe(0)
   })
 
-  it('glitters most in the low sun, less at night and never in the rain', () => {
+  it('glitters most in the low sun, less at night, least without a moon, and never in the rain', () => {
     const glitter = (sky: Partial<WaterSky>) => waterLookAt({ ...noon, ...sky }).glitter
     expect(glitter({ minute: LOW_SUN.evening })).toBeGreaterThan(glitter({}))
     expect(glitter({ minute: 0, lights: 1 })).toBeLessThan(glitter({}))
+    const moonlit = glitter({ minute: 0, lights: 1, moonlight: 1 })
+    expect(moonlit).toBeLessThan(glitter({}))
+    expect(moonlit).toBeGreaterThan(glitter({ minute: 0, lights: 1 }) * 2)
     expect(glitter({ rain: 0.1 })).toBe(0)
   })
 

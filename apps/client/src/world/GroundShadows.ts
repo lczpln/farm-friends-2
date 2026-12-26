@@ -1,9 +1,8 @@
 import type Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
 import { SHADOW_ALPHA, SUN_SHADOW_REGISTRY_KEY, SUN_SHADOW_STEP_MINUTES, type SunShadowKey } from '../constants/shadow'
-import { STORM_LIGHT } from '../constants/weather'
 import { layShadow, type ShadowStamp } from './pieceShadow'
-import { sunShadowAt } from './sunShadow'
+import { NO_SKY, skyShadowShare, sunShadowAt, type ShadowSky } from './sunShadow'
 import { TippingShadow } from './TippingShadow'
 import { holds, isLongMap, overlaps, VIEW_MARGIN_PX, viewOf } from './viewWindow'
 import type { WorldBounds } from './worldBounds'
@@ -25,8 +24,8 @@ export class GroundShadows {
   private bakedStep = Number.NaN
   /** The sun the shadows were last baked under. */
   private sun: SunShadowKey = sunShadowAt(0)
-  /** The storm the shadows were last laid under (0..1). */
-  private storm = 0
+  /** The share of their strength the sky left the shadows when last laid. */
+  private skyShare = Number.NaN
   private readonly long: boolean
 
   constructor(
@@ -69,15 +68,16 @@ export class GroundShadows {
   }
 
   /**
-   * Once a frame, after the camera moved, with the Brasília minute the world shows and how far a storm hides its sun
-   * (0..1); bakes only when the sun moved a step.
+   * Once a frame, after the camera moved, with the Brasília minute the world shows and what its sky does to the
+   * shadows; bakes only when the sun moved a step.
    */
-  update(minute: number, storm = 0): void {
+  update(minute: number, sky: ShadowSky = NO_SKY): void {
     if (this.long) this.followView()
     const step = Math.floor(minute / SUN_SHADOW_STEP_MINUTES)
     const baked = step === this.bakedStep
-    if (baked && storm === this.storm) return
-    this.storm = storm
+    const skyShare = skyShadowShare(sky)
+    if (baked && skyShare === this.skyShare) return
+    this.skyShare = skyShare
     const sun = this.sunAt(step * SUN_SHADOW_STEP_MINUTES)
     this.texture.setAlpha(SHADOW_ALPHA * sun.strength)
     // Moving figures (FigureShadow) lay their own shadows under the same sun.
@@ -90,7 +90,7 @@ export class GroundShadows {
 
   private sunAt(minute: number): SunShadowKey {
     const sun = sunShadowAt(minute)
-    return { ...sun, strength: sun.strength * (1 - (1 - STORM_LIGHT.sunShadow) * this.storm) }
+    return { ...sun, strength: sun.strength * this.skyShare }
   }
 
   /** Moves a long map's texture over the view once the view leaves it. */

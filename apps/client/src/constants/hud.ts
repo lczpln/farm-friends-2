@@ -1,4 +1,4 @@
-import { atDensity, type WeatherInstrument } from '@ff2/shared'
+import { atDensity, type MoonPhase, type WeatherInstrument } from '@ff2/shared'
 import { MENU_SHEET_ART, WEATHER_SHEET_ART, weatherRowHeight } from './entryArt'
 import { formatReis } from '../ui/formatReis'
 import type { WeatherKind } from './weather'
@@ -337,17 +337,17 @@ export const MENU_TEXT = {
 
 /**
  * The weather on the HUD (#306): the clock's icon is the sky of now (atelier icons of #308, day and night), and a tap
- * on the clock drops the weather panel from it like the menu from the medal. Icons by `WeatherKind`; a clear sky keeps
- * the plain sun or moon.
+ * on the clock drops the weather panel from it like the menu from the medal. Icons by `WeatherKind`; where the
+ * moon shows whole, it is in the phase of the night (Lucas 2026-12-26).
  */
-export const WEATHER_ICON: Readonly<Record<WeatherKind, { day: string; night: string }>> = {
-  limpo: { day: 'sol', night: 'lua' },
-  'poucas-nuvens': { day: 'sol-nuvem', night: 'poucas-nuvens-noite' },
-  nublado: { day: 'nublado-dia', night: 'nublado-noite' },
-  chuva: { day: 'chuva-dia', night: 'chuva-noite' },
-  tempestade: { day: 'tempestade-dia', night: 'tempestade-noite' },
-  neblina: { day: 'neblina-dia', night: 'neblina-noite' },
-  geada: { day: 'geada-dia', night: 'geada-noite' },
+export const WEATHER_ICON: Readonly<Record<WeatherKind, { day: string; night: (phase: MoonPhase) => string }>> = {
+  limpo: { day: 'sol', night: (phase) => `lua-${phase}` },
+  'poucas-nuvens': { day: 'sol-nuvem', night: (phase) => `poucas-nuvens-lua-${phase}` },
+  nublado: { day: 'nublado-dia', night: () => 'nublado-noite' },
+  chuva: { day: 'chuva-dia', night: () => 'chuva-noite' },
+  tempestade: { day: 'tempestade-dia', night: () => 'tempestade-noite' },
+  neblina: { day: 'neblina-dia', night: () => 'neblina-noite' },
+  geada: { day: 'geada-dia', night: () => 'geada-noite' },
 }
 
 /** The weather panel's sizes (WEATHER_SHEET_ART at density 1) and looks. */

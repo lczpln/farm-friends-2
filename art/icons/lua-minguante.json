@@ -1,0 +1,54 @@
+{
+ "id": "lua-minguante",
+ "label": "Lua minguante",
+ "note": "HUD clock: a clear night under this phase of the moon, lit on the side seen from Brazil.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "B": "@algodao+1",
+   "D": "@algodao",
+   "E": "@algodao-1",
+   "n": "@ardosia-1",
+   "j": "@ardosia-2",
+   "k": "@ardosia+1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".............kkkkkk.............",
+   "...........kkkknnkkkk...........",
+   ".........kkknnnnnnnnkBB.........",
+   "........kknnnnnnnnnnnBBB........",
+   "........knnjjjnnnnnnnBBB........",
+   ".......kknjjjjjnnnnnnBBBB.......",
+   ".......knnjjjjjnnnnnnBBBB.......",
+   "......kknnjjjjjnnnjjnBBBBB......",
+   "......kknnnjjjnnnjjjjBBBBB......",
+   "......knnnnnnnnnjjjjjEBBBB......",
+   "......knnnnnnnnnjjjjEEBBBD......",
+   "......kknnnnnnnnjjjjEEBDDD......",
+   "......kknnnnnnnnnjjEEBDDDD......",
+   ".......knnnnjjjnnnjEBDDDD.......",
+   ".......kknnnjjjnnnBDDDDDD.......",
+   "........knnnjjjnjjEEDDDD........",
+   "........knnnnnnnjEEEDDDD........",
+   ".........nnnnnnnDEEDDDD.........",
+   "...........nnnnDDDDDD...........",
+   ".............DDDDDD.............",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

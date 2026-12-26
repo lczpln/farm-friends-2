@@ -47,7 +47,7 @@ function crossing() {
     scene as unknown as Phaser.Scene,
     { zones } as unknown as GameMap,
     { of: () => ({ rainMm: 3, temperature: 22 }) } as unknown as TrailSkies,
-    () => true,
+    () => ({ minute: 12 * 60, moonPhase: 'nova' }),
     vi.fn(),
   )
   const enter = (x: number) => watch.update({ x: x + 0.5, y: 0.5 }, Date.now())

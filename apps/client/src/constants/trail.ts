@@ -331,17 +331,6 @@ export const PLACE_ORNAMENTS: Record<PlaceStyle, readonly SignOrnament[]> = {
   [INTERIOR_MAP.estufa]: [corner('desbloqueio-estufa')],
 }
 
-/** The sky's icon on the sign, by day and by night (atelier icons, the same as the weather's). */
-export const WEATHER_ICONS: Readonly<Record<WeatherKind, { day: string; night: string }>> = {
-  limpo: { day: 'sol', night: 'lua' },
-  'poucas-nuvens': { day: 'sol-nuvem', night: 'poucas-nuvens-noite' },
-  nublado: { day: 'nublado-dia', night: 'nublado-noite' },
-  chuva: { day: 'chuva-dia', night: 'chuva-noite' },
-  tempestade: { day: 'tempestade-dia', night: 'tempestade-noite' },
-  neblina: { day: 'neblina-dia', night: 'neblina-noite' },
-  geada: { day: 'geada-dia', night: 'geada-noite' },
-}
-
 /** The weather in words on the sign's second line ("Chuvisco · 21°"). */
 export const WEATHER_WORDS: Readonly<Record<WeatherKind, string>> = {
   limpo: 'Céu limpo',

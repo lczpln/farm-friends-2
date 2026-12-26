@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  DARK_NIGHT,
   DAYLIGHT_KEYS,
   DAYLIGHT_NEUTRAL,
   LIGHT_LOOK,
-  NIGHT_AMBIENT,
-  NIGHT_GLOW,
+  MOONLIT_NIGHT,
   PIECE_LIGHTS,
 } from '../constants/lighting'
 import { SKY_LIGHT_KEYS } from '../constants/lighting'
@@ -15,7 +15,9 @@ import {
   flickerAt,
   lightMapColour,
   mixColour,
+  moonlightOf,
   parseLightHour,
+  parseMoon,
   skyLightAt,
   stormyColour,
 } from './daylight'
@@ -39,9 +41,26 @@ describe('daylight ramp', () => {
   it('is dark blue at night, with the lights full on', () => {
     for (const minute of [hour(22), hour(0), hour(3)]) {
       const light = daylightAt(minute)
-      expect(light).toEqual({ colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_GLOW })
+      expect(light).toEqual({ ...DARK_NIGHT, lights: 1 })
       expect(blue(light.colour)).toBeGreaterThan(red(light.colour))
       expect(blue(light.glow)).toBeGreaterThan(red(light.glow))
+    }
+  })
+
+  it('is as bright as its moon at night, and the same under any moon by day', () => {
+    const under = (minute: number, moonlight: number) => daylightAt(minute, undefined, undefined, moonlight)
+    expect(under(hour(22), 1)).toEqual({ ...MOONLIT_NIGHT, lights: 1 })
+    expect(brightness(under(hour(22), 0.5).colour)).toBeGreaterThan(brightness(under(hour(22), 0.2).colour))
+    for (const minute of [hour(6, 30), hour(12), hour(17, 30), hour(19)])
+      expect(under(minute, 1)).toEqual(under(minute, 0))
+  })
+
+  it('is lit by the lit part of the moon, and darker behind clouds whatever its phase', () => {
+    expect(moonlightOf(1)).toBe(1)
+    expect(moonlightOf(0)).toBeGreaterThan(0)
+    for (const lit of [0, 0.5, 1]) {
+      expect(moonlightOf(lit, 0.5)).toBeLessThan(moonlightOf(lit))
+      expect(moonlightOf(lit, 1)).toBe(0)
     }
   })
 
@@ -66,7 +85,7 @@ describe('daylight ramp', () => {
   it('glides between keys instead of stepping, and wraps at midnight', () => {
     const dusk = daylightAt(hour(19))
     expect(brightness(dusk.colour)).toBeLessThan(brightness(daylightAt(hour(18, 30)).colour))
-    expect(brightness(dusk.colour)).toBeGreaterThan(brightness(NIGHT_AMBIENT))
+    expect(brightness(dusk.colour)).toBeGreaterThan(brightness(DARK_NIGHT.colour))
     expect(dusk.lights).toBeGreaterThan(0.7)
     expect(dusk.lights).toBeLessThan(1)
     expect(daylightAt(hour(24) + 30)).toEqual(daylightAt(30))
@@ -123,6 +142,8 @@ describe('light helpers', () => {
     expect(parseLightHour('25')).toBeUndefined()
     expect(parseLightHour('noite')).toBeUndefined()
     expect(parseLightHour(null)).toBeUndefined()
+    expect(parseMoon('cheia')?.lit).toBe(1)
+    expect(parseMoon('queijo')).toBeUndefined()
   })
 
   it('keeps steady lights steady and flames within their flicker', () => {

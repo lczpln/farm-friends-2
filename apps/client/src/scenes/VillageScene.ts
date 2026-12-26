@@ -137,7 +137,7 @@ import { NpcTalk } from '../village/NpcTalk'
 import { type NpcTagContext, VillageNpcFigures } from '../village/VillageNpcFigures'
 import { HangingPlaque } from '../village/HangingPlaque'
 import { ClosedHomes } from '../village/ClosedHomes'
-import { DEBUG_LIGHT_MINUTE, DEBUG_SKY } from '../debug/debugFlags'
+import { DEBUG_HOUR, DEBUG_SKY } from '../debug/debugFlags'
 import { SkyWatch } from '../world/SkyWatch'
 import { Weather } from '../world/Weather'
 import { SceneVoice } from '../voice/SceneVoice'
@@ -319,7 +319,7 @@ export class VillageScene extends Phaser.Scene {
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, worldBoundsOf(this.map))
     this.shadows = shadows
     this.mineMouth = new MineMouth(this, this.map, pieceImages, this.store.doc)
-    this.lighting = new WorldLighting(this, litGroundOfMap(this.map, ground), DEBUG_LIGHT_MINUTE)
+    this.lighting = new WorldLighting(this, litGroundOfMap(this.map, ground), DEBUG_HOUR)
     this.lighting.addPieceLights(pieceImages)
     this.fountain = FountainWater.in(this, pieceImages)
     this.ambient = new AmbientLife(this, pieceImages)
@@ -654,8 +654,8 @@ export class VillageScene extends Phaser.Scene {
     this.ambient.update(this.lighting.hour, deltaMs)
     this.soundscape.updateHour(this.lighting.hour.minute)
     this.weatherSounds.update(deltaMs, this.store.now(), this.lighting.hour.minute)
-    this.hud.updateClock(this.lighting.hour.minute, this.sky)
-    this.shadows.update(this.lighting.hour.minute, this.lighting.hour.storm)
+    this.hud.updateClock(this.lighting.hour, this.sky)
+    this.shadows.update(this.lighting.hour.minute, this.lighting.hour)
   }
 
   private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {

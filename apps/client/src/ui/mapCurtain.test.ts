@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DAYLIGHT_NEUTRAL, NIGHT_AMBIENT } from '../constants/lighting'
+import { DARK_NIGHT, DAYLIGHT_NEUTRAL } from '../constants/lighting'
 import { MAP_LOADING } from '../constants/ui'
 import { mixColour } from '../world/daylight'
 import { mapCurtainColours } from './mapCurtain'
@@ -14,7 +14,7 @@ describe('the map loading curtain', () => {
   })
 
   it("is the night's own colour, dimmed, at night", () => {
-    const { solid } = mapCurtainColours({ colour: NIGHT_AMBIENT, lights: 1, glow: 0 })
-    expect(solid).toBe(mixColour(0, NIGHT_AMBIENT, MAP_LOADING.unbuiltNightShade))
+    const { solid } = mapCurtainColours({ colour: DARK_NIGHT.colour, lights: 1, glow: 0 })
+    expect(solid).toBe(mixColour(0, DARK_NIGHT.colour, MAP_LOADING.unbuiltNightShade))
   })
 })

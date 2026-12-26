@@ -1,10 +1,13 @@
 import {
+  MOON_SHADOW,
+  SHADOW_SKY_STEPS,
   DRAWN_SHADOW_REACH_PER_HEIGHT,
   SHADOW_CAST_ANGLE_DEG,
   SHADOW_REACH_PER_HEIGHT,
   SUN_SHADOW_KEYS,
   type SunShadowKey,
 } from '../constants/shadow'
+import { STORM_LIGHT } from '../constants/weather'
 
 const MINUTES_PER_DAY = 24 * 60
 
@@ -24,6 +27,26 @@ export function sunShadowAt(minute: number, keys: readonly SunShadowKey[] = SUN_
     turn: mix(before.turn, after.turn),
     strength: mix(before.strength, after.strength),
   }
+}
+
+/** What the sky does to the ground shadows, each 0..1: WorldLighting's hour. */
+export interface ShadowSky {
+  /** How far a storm hides the sun. */
+  storm: number
+  /** How far it is night, and how much of a full moon's light reaches the ground then. */
+  lights: number
+  moonlight: number
+}
+
+/** A place with no sky (the mine): the shadows as SUN_SHADOW_KEYS has them. */
+export const NO_SKY: ShadowSky = { storm: 0, lights: 0, moonlight: 0 }
+
+/** The share of their strength the sky leaves the shadows: less in a storm; at night as much as the moon lights. */
+export function skyShadowShare({ storm, lights, moonlight }: ShadowSky): number {
+  const { dark, moonlit } = MOON_SHADOW
+  const night = 1 + (dark + (moonlit - dark) * moonlight - 1) * lights
+  const share = night * (1 - (1 - STORM_LIGHT.sunShadow) * storm)
+  return Math.round(share * SHADOW_SKY_STEPS) / SHADOW_SKY_STEPS
 }
 
 /** One place a piece's `_sombra` mask is stamped, in art px from where it lies as drawn. */

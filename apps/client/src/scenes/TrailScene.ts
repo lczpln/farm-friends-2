@@ -48,7 +48,7 @@ import { PIECE_LIGHTS } from '../constants/lighting'
 import { GATE_CLOSED, TRAIL_GATE_BUBBLE_LIFT_PX, TRAIL_UI_SOUNDS } from '../constants/trail'
 import { PAPER_PANEL_KEY } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
-import { DEBUG_LIGHT_MINUTE, DEBUG_SKY } from '../debug/debugFlags'
+import { DEBUG_HOUR, DEBUG_SKY } from '../debug/debugFlags'
 import { reportClientError } from '../debug/errorReporter'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { Player } from '../entities/Player'
@@ -77,7 +77,6 @@ import { waitForDoc } from '../net/roomLoad'
 import { FriendBook } from '../state/FriendBook'
 import { GameClock } from '../state/GameClock'
 import { PlayerStore } from '../state/PlayerStore'
-import { isDaytime } from '../ui/hud/hudMath'
 import { BiomeSignWatch } from '../trail/BiomeSignWatch'
 import { GateRaising } from '../trail/GateRaising'
 import { GateOpening } from '../trail/GateOpening'
@@ -296,7 +295,7 @@ export class TrailScene extends Phaser.Scene {
     const groundLayer = new GroundLayer(this, TRAIL_MAP_KEY, ground, GROUND_TILESET_TEXTURE_KEY, road)
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, worldBoundsOf(this.map))
     this.shadows = shadows
-    this.lighting = new WorldLighting(this, litGroundOfMap(this.map, ground), DEBUG_LIGHT_MINUTE)
+    this.lighting = new WorldLighting(this, litGroundOfMap(this.map, ground), DEBUG_HOUR)
     this.lighting.addPieceLights(pieceImages)
     this.player = new Player(
       this,
@@ -359,7 +358,7 @@ export class TrailScene extends Phaser.Scene {
       this,
       this.map,
       this.skies!,
-      () => isDaytime(this.lighting.hour.minute),
+      () => this.lighting.hour,
       (id) => this.audio.play(id),
     )
     this.reporter = new PositionReporter(room)
@@ -594,8 +593,8 @@ export class TrailScene extends Phaser.Scene {
     this.remote.appendFeet(this.feet)
     this.weather.update(deltaMs, this.player.position.x, this.store.now(), this.feet)
     this.lighting.update(this.store.now())
-    this.hud.updateClock(this.lighting.hour.minute, this.weather.sky)
-    this.shadows.update(this.lighting.hour.minute, this.lighting.hour.storm)
+    this.hud.updateClock(this.lighting.hour, this.weather.sky)
+    this.shadows.update(this.lighting.hour.minute, this.lighting.hour)
   }
 
   private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {

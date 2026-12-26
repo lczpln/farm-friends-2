@@ -1,17 +1,17 @@
 import Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
-import { HUD_LAYER, WEATHER_ICON, WEATHER_LAYER } from '../../constants/hud'
+import { HUD_LAYER, WEATHER_LAYER } from '../../constants/hud'
 import { UI_DEPTH } from '../../constants/ui'
 import type { WeatherKind } from '../../constants/weather'
 import { iconFrame } from '../icons'
 import { prefersReducedMotion, pulseFeel } from '../kit/feel'
 import { DropShadow } from './DropShadow'
-import { isDaytime } from './hudMath'
+import { skyIcon, type SkyHour } from './skyIcon'
 
 /**
- * The sky of now on a small paper disc under the coins (Lucas 2026-12-10, #306): the sun or the moon by the Brasília
- * hour the world's light follows, with the weather over it (clouds, rain, storm, fog, frost; atelier icons of #308).
+ * The sky of now on a small paper disc under the coins (Lucas 2026-12-10, #306): the sun or the moon, in its phase,
+ * by the Brasília hour the world's light follows, with the weather over it (clouds, rain, storm, fog, frost; atelier icons of #308).
  * A new sky's icon takes the old one's place at once and swells: two icons fading over each other read as a smudge
  * (critic 2026-12-24). A tap opens the weather panel.
  */
@@ -19,7 +19,7 @@ export class DayClock {
   private readonly disc: Phaser.GameObjects.Image
   private readonly shadow: DropShadow
   private readonly icon: Phaser.GameObjects.Image
-  private day: boolean | undefined
+  private hour: SkyHour | undefined
   private kind: WeatherKind = 'limpo'
   private iconId = ''
 
@@ -66,12 +66,10 @@ export class DayClock {
     this.icon.setPosition(x, y)
   }
 
-  /** The minute of the Brasília day the world shows: day or night picks the sun or the moon. */
-  update(minuteOfDay: number): void {
-    const day = isDaytime(minuteOfDay)
-    if (day === this.day) return
-    const first = this.day === undefined
-    this.day = day
+  /** The hour the world shows: day or night picks the sun or the moon in its phase. */
+  update(hour: SkyHour): void {
+    const first = this.hour === undefined
+    this.hour = hour
     this.showIcon(!first)
   }
 
@@ -79,7 +77,7 @@ export class DayClock {
   showSky(kind: WeatherKind): void {
     if (kind === this.kind) return
     this.kind = kind
-    if (this.day !== undefined) this.showIcon(true)
+    this.showIcon(true)
   }
 
   /** Rises over the weather panel's dim while it is open (the panel hangs from it), or settles back into the HUD. */
@@ -96,14 +94,14 @@ export class DayClock {
     this.icon.setVisible(shown)
   }
 
-  /** The icon id shown: 'sol', 'lua' or a weather icon (scripted checks). */
+  /** The icon id shown: 'sol', a phase of the moon or a weather icon (scripted checks). */
   get shown(): string {
     return this.iconId
   }
 
   private showIcon(changed: boolean): void {
-    const icons = WEATHER_ICON[this.kind]
-    const id = this.day ? icons.day : icons.night
+    if (!this.hour) return
+    const id = skyIcon(this.kind, this.hour)
     if (id === this.iconId) return
     this.iconId = id
     this.icon.setFrame(iconFrame(this.scene, id))

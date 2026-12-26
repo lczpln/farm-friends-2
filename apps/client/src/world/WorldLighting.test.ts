@@ -1,3 +1,4 @@
+import { moonInPhase, type MoonPhase } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { expect, it, vi } from 'vitest'
 import {
@@ -5,11 +6,12 @@ import {
   FLICKER_STEP_MS,
   GLOW_ATLAS_KEY,
   LIGHT_SHAKE_PAD,
-  NIGHT_AMBIENT,
-  NIGHT_GLOW,
+  ROOM_MOONLIGHT,
+  DARK_NIGHT,
+  MOONLIT_NIGHT,
 } from '../constants/lighting'
 import { CLOUD_LIGHT, STORM_LIGHT } from '../constants/weather'
-import { lightMapColour } from './daylight'
+import { daylightAt, lightMapColour } from './daylight'
 import { WorldLighting } from './WorldLighting'
 
 vi.mock('phaser', () => ({
@@ -32,7 +34,7 @@ vi.mock('./PieceLighting', () => ({
 vi.mock('./glowTexture', () => ({ glowAtlas: vi.fn() }))
 vi.mock('./lightBlend', () => ({ lightBlendMode: () => 0 }))
 
-function night(minute = 22 * 60, grassAt?: (x: number) => boolean) {
+function night(minute = 22 * 60, grassAt?: (x: number) => boolean, phase: MoonPhase = 'cheia') {
   const camera = { scrollX: 0, scrollY: 0 }
   const time = { now: 0 }
   const bounds = { x: 0, y: 0, width: 360, height: 640 }
@@ -56,7 +58,7 @@ function night(minute = 22 * 60, grassAt?: (x: number) => boolean) {
     events: { once: vi.fn() },
     add: { renderTexture: () => map },
   } as unknown as Phaser.Scene
-  const light = new WorldLighting(scene, { bounds, grassAt }, minute)
+  const light = new WorldLighting(scene, { bounds, grassAt }, { minute, moon: moonInPhase(phase) })
   function pan(x: number) {
     camera.scrollX = x
     map.stamp.mockClear()
@@ -70,10 +72,22 @@ function night(minute = 22 * 60, grassAt?: (x: number) => boolean) {
 it('lights the whole view with the hour and its glow, so no edge of the map shows on what stands past it', () => {
   const { light, map, pan } = night()
   pan(0)
-  expect(map.fill).toHaveBeenLastCalledWith(lightMapColour(NIGHT_AMBIENT, NIGHT_GLOW), 1)
+  expect(map.fill).toHaveBeenLastCalledWith(lightMapColour(MOONLIT_NIGHT.colour, MOONLIT_NIGHT.glow), 1)
   light.setInterior([])
   pan(1)
-  expect(map.fill).toHaveBeenLastCalledWith(lightMapColour(NIGHT_AMBIENT), 1)
+  expect(map.fill).toHaveBeenLastCalledWith(
+    lightMapColour(daylightAt(22 * 60, undefined, undefined, ROOM_MOONLIGHT).colour),
+    1,
+  )
+})
+
+it('hides the full moon behind a storm, and is no darker then than any stormy night', () => {
+  for (const phase of ['cheia', 'nova'] as const) {
+    const { light, map, pan } = night(undefined, undefined, phase)
+    light.setCloud(CLOUD_LIGHT.storm)
+    pan(0)
+    expect(map.fill).toHaveBeenLastCalledWith(lightMapColour(DARK_NIGHT.colour, DARK_NIGHT.glow), 1)
+  }
 })
 
 it('darkens the day in a storm and lights the lamps', () => {

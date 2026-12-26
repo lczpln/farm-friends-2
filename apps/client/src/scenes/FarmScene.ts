@@ -1885,7 +1885,7 @@ export class FarmScene extends Phaser.Scene {
     if (danilo) feet.push(danilo)
     this.look.update(deltaMs, this.player.sprite, feet, this.store.now())
     this.soundscape.update(deltaMs, this.store.now(), this.look.lighting.hour.minute)
-    this.ui.hud.updateClock(this.look.lighting.hour.minute, this.sky)
+    this.ui.hud.updateClock(this.look.lighting.hour, this.sky)
   }
 }
 

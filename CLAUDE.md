@@ -566,6 +566,12 @@ it was drawn by the same artist as that house.
   can pass the art's own brightness. Never add light over the world: added light greys the shadows and stops at the
   map's edge, which cut the crowns past it in two colours. Hidden at plain midday; redrawn only when the light or the view changes (flames step every 90 ms).
   Debug builds: `?hora=21:30` shows that hour's light; `__ff2world.lighting()` reads it.
+- Moon (Lucas 2026-12-26: "luminosidade variada a noite"): the real moon of the date, worked out, never stored (shared `time/moon.ts`:
+  `moonAt`, eight `MOON_PHASES`, lit on the left while it waxes, as seen from Brazil). A night key of `DAYLIGHT_KEYS` goes from
+  `DARK_NIGHT` to `MOONLIT_NIGHT` (`moonlit`) by `moonlightOf(lit, cover)`: clouds and rain hide the moon under every phase
+  (Lucas), a storm wholly. It also sets the night's shadows (`MOON_SHADOW`) and glints on water; rooms and the mine keep one night
+  (`ROOM_MOONLIGHT`). Looks only. The clock's clear and few-clouds icons show the phase (`ui/hud/skyIcon`). Debug `?lua=<phase>`,
+  with `?tempo=limpo|nublado` for a sky that does not depend on the server's.
 - Wind and life by day (Lucas, 2026-12-24): crops lean in waves that follow the wind (`farm/cropWind`, `CROP_SWAY`). Their
   quad is sheared as it is drawn, by whole art px (`world/leaningImage`), so it costs no draw and no art; what lies over
   a crop (tap outline, ice) leans with it by `leanWith`. `world/ChimneySmoke` puts smoke on the pieces in `CHIMNEYS` (add

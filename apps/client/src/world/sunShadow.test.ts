@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { figureShadowReach, shadowSweep, sunShadowAt, tippedShadowShift } from './sunShadow'
+import { figureShadowReach, NO_SKY, shadowSweep, skyShadowShare, sunShadowAt, tippedShadowShift } from './sunShadow'
 
 describe('ground shadows by the sun', () => {
   it('lies as drawn at noon, long and still crisp in the low sun, faint at night', () => {
@@ -10,6 +10,14 @@ describe('ground shadows by the sun', () => {
     // Golden hour's long shadows are its signature (critic): about as strong as noon's.
     expect(morning.strength).toBeGreaterThanOrEqual(1)
     expect(sunShadowAt(23 * 60).strength).toBeLessThan(morning.strength)
+  })
+
+  it('is cast by the moon at night, hardly by a new one, and weakened by a storm', () => {
+    const night = { ...NO_SKY, lights: 1 }
+    expect(skyShadowShare({ ...NO_SKY, moonlight: 1 })).toBe(1)
+    expect(skyShadowShare({ ...night, moonlight: 1 })).toBeGreaterThan(1)
+    expect(skyShadowShare(night)).toBeLessThan(1)
+    expect(skyShadowShare({ ...NO_SKY, storm: 1 })).toBeLessThan(1)
   })
 
   it('turns one way in the morning and the other in the evening, never past the painted side', () => {

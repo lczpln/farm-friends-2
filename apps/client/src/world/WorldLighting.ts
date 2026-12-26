@@ -1,4 +1,4 @@
-import { MOVABLE_FRAMES } from '@ff2/shared'
+import { MOVABLE_FRAMES, moonAt, type Moon } from '@ff2/shared'
 import { FAR_ZOOM } from '../view/worldZoom'
 import Phaser from 'phaser'
 import {
@@ -11,6 +11,7 @@ import {
   LIGHT_MAP_DEPTH,
   LIGHT_MAP_SHARE,
   LIGHT_SHAKE_PAD,
+  ROOM_MOONLIGHT,
   SKY_DITHER_KEY,
   SKY_DITHER_ROWS,
   SKY_DITHER_WIDTH,
@@ -23,7 +24,7 @@ import {
   type LightKind,
 } from '../constants/lighting'
 import { ATMOSPHERE_TEXTURE, BLOOM_LOOK, type BloomKind } from '../constants/atmosphere'
-import { CLOUD_LIGHT, STORM_LIGHT } from '../constants/weather'
+import { CLOUD_LIGHT, MOON_COVER_CURVE, STORM_LIGHT } from '../constants/weather'
 import type { AmbientHour } from './AmbientLife'
 import { Atmosphere } from './Atmosphere'
 import {
@@ -32,6 +33,7 @@ import {
   flickerAt,
   lightMapColour,
   mixColour,
+  moonlightOf,
   skyLightAt,
   stormyColour,
   type Daylight,
@@ -70,6 +72,12 @@ interface CarriedLight {
   bloom?: Phaser.GameObjects.Image
 }
 
+/** What a place's light is held at instead of the clock's and the real moon's. */
+export interface FixedHour {
+  readonly minute?: number
+  readonly moon?: Moon
+}
+
 /** What scripted checks read of the light (debug API). */
 export interface LightingState {
   /** The colour the world is multiplied by, as #rrggbb. */
@@ -78,6 +86,8 @@ export interface LightingState {
   glow: string
   /** How strongly night lights shine, 0..1. */
   lights: number
+  /** How much of a full moon's light reaches the ground, 0..1. */
+  moonlight: number
   /** Lights drawn in the last frame (on screen and shining). */
   drawn: number
   /** Whether the light map is drawn at all (off at plain midday). */
@@ -136,16 +146,16 @@ export class WorldLighting {
   /** How far a storm is over the place (STORM_LIGHT), 0 none. */
   private storm = 0
   /** The hour as the last update saw it, for the air's small life (AmbientLife). */
-  readonly hour: AmbientHour = { minute: 0, lights: 0, storm: 0 }
+  readonly hour: AmbientHour = { minute: 0, lights: 0, storm: 0, moonlight: 0, moonPhase: 'nova' }
 
   /**
-   * `fixedMinute`: a minute of the Brasília day to show instead of the clock's (debug `?hora=`, or a place with no
-   * sky such as the mine). `keys`: the colour ramp the minute is read on (a mine floor's single key, MINE_LIGHT).
+   * `fixed`: a minute of the Brasília day and a moon to show instead of the clock's (debug `?hora=`, `?lua=`, or a
+   * place with no sky such as the mine). `keys`: the colour ramp the minute is read on (a mine floor's single key, MINE_LIGHT).
    */
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly ground: LitGround,
-    private readonly fixedMinute?: number,
+    private readonly fixed: FixedHour = {},
     private readonly keys: readonly DaylightKey[] = DAYLIGHT_KEYS,
   ) {
     const { width, height } = scene.scale
@@ -321,12 +331,16 @@ export class WorldLighting {
   /** Once a frame, after the camera moved: the hour's light at `now` (server time), redrawn only if it changed. */
   update(now: number): void {
     this.fitZoom()
-    const minute = this.fixedMinute ?? brazilMinuteOfDay(now)
-    const daylight = daylightAt(minute, this.keys, this.daylight)
+    const minute = this.fixed.minute ?? brazilMinuteOfDay(now)
+    const moon = this.fixed.moon ?? moonAt(now)
+    // At night the clouds hide the moon, so they darken it as they grey the day.
+    const cover = inSteps((this.cloudDim / CLOUD_LIGHT.storm) ** MOON_COVER_CURVE)
+    const moonlight = this.interiorLights ? ROOM_MOONLIGHT : moonlightOf(moon.lit, cover)
+    const daylight = daylightAt(minute, this.keys, this.daylight, moonlight)
     const night = daylight.lights
     // Clouds dim the hour's colour toward a cool grey and hide the low sun's glow (#304); in steps of 1/32, so an
-    // easing sky redraws the map a few times, not every frame. At night they fade out with the lamps coming up: the
-    // night is already dark, and the grey would only wash out the lanterns' pools (critic r1).
+    // easing sky redraws the map a few times, not every frame. The grey fades out with the lamps coming up:
+    // over the dark it would only wash out the lanterns' pools (critic r1), and at night the clouds hide the moon instead.
     const dim = inSteps(this.cloudDim * (1 - night))
     const storm = inSteps(this.storm)
     const clouded = dim === 0 ? daylight.colour : mixColour(daylight.colour, CLOUD_LIGHT.colour, dim)
@@ -339,6 +353,8 @@ export class WorldLighting {
     this.hour.minute = minute
     this.hour.lights = night
     this.hour.storm = storm
+    this.hour.moonlight = moonlight
+    this.hour.moonPhase = moon.phase
     this.pieceLighting.update(minute, lights, colour)
     for (const sprite of this.nightEffects) sprite.setVisible(!this.interiorLights && night >= NIGHT_EFFECT_LIGHTS)
     this.atmosphere.update(night, !!this.interiorLights)
@@ -493,6 +509,7 @@ export class WorldLighting {
       ambient: `#${this.daylight.colour.toString(16).padStart(6, '0')}`,
       glow: `#${this.daylight.glow.toString(16).padStart(6, '0')}`,
       lights: this.daylight.lights,
+      moonlight: this.hour.moonlight,
       drawn: this.drawn,
       shown: this.map.visible,
     }

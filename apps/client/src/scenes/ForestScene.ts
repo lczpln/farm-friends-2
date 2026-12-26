@@ -49,7 +49,7 @@ import { SHOP_TEXT } from '../constants/shop'
 import { TRAIL_UI_SOUNDS } from '../constants/trail'
 import { PAPER_PANEL_KEY } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
-import { DEBUG_LIGHT_MINUTE, DEBUG_SKY } from '../debug/debugFlags'
+import { DEBUG_HOUR, DEBUG_SKY } from '../debug/debugFlags'
 import { reportClientError } from '../debug/errorReporter'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { Player } from '../entities/Player'
@@ -238,7 +238,7 @@ export class ForestScene extends Phaser.Scene {
     const groundLayer = new GroundLayer(this, MAP_ID.morro, ground, GROUND_TILESET_TEXTURE_KEY, undefined, home)
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, worldBoundsOf(this.map))
     this.shadows = shadows
-    this.lighting = new WorldLighting(this, litGroundOfMap(this.map, ground), DEBUG_LIGHT_MINUTE)
+    this.lighting = new WorldLighting(this, litGroundOfMap(this.map, ground), DEBUG_HOUR)
     this.lighting.addPieceLights(pieceImages)
     this.weather = new Weather({
       scene: this,
@@ -526,8 +526,8 @@ export class ForestScene extends Phaser.Scene {
     this.lighting.update(this.store.now())
     this.water?.update(deltaMs, { ...this.lighting.hour, ...this.weather.overWater })
     this.weatherSounds.update(deltaMs, this.store.now(), this.lighting.hour.minute)
-    this.hud.updateClock(this.lighting.hour.minute, this.sky)
-    this.shadows.update(this.lighting.hour.minute, this.lighting.hour.storm)
+    this.hud.updateClock(this.lighting.hour, this.sky)
+    this.shadows.update(this.lighting.hour.minute, this.lighting.hour)
     this.work.ambience(this.lighting.hour.minute)
   }
 
