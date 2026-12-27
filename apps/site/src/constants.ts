@@ -4,26 +4,28 @@
  * from @ff2/shared, the same words the game's biome draw shows.
  */
 import { GAME_PATH, type Biome } from '@ff2/shared'
+import { versionedArt } from './versionedArt'
 
 /** The game's address. Set VITE_GAME_URL when the game is served elsewhere. */
 export const GAME_URL: string = import.meta.env.VITE_GAME_URL ?? GAME_PATH
 
 /** Folder of the exported pictures; absolute, so the wiki (under /wiki/) finds the same pictures as the home page. */
-export const ART_DIR = '/arte'
-export const artFile = (id: string): string => `${ART_DIR}/${id}.png`
+const ART_DIR = '/arte'
+const artUrl = (file: string): string => versionedArt(`${ART_DIR}/${file}`, __ART_VERSIONS__)
+export const artFile = (id: string): string => artUrl(`${id}.png`)
 export const biomeArtId = (biome: Biome): string => `bioma-${biome}`
 
 /** Icon sheet copied from the game's export: its json tells where each icon sits. */
-export const ICONS_INFO_FILE = `${ART_DIR}/icones.json`
+export const ICONS_INFO_FILE = artUrl('icones.json')
 
 /** The game's atelier bitmap fonts the page draws text with. */
 export const FONT = { hud: 'hud', label: 'rotulo', plank: 'botao' } as const
-export const fontImage = (font: string): string => `${ART_DIR}/fontes/${font}.png`
-export const fontInfo = (font: string): string => `${ART_DIR}/fontes/${font}.json`
+export const fontImage = (font: string): string => artUrl(`fontes/${font}.png`)
+export const fontInfo = (font: string): string => artUrl(`fontes/${font}.json`)
 
 /** The hen's sheet, copied from the game. */
-export const HEN_IMAGE = `${ART_DIR}/galinha.png`
-export const HEN_INFO = `${ART_DIR}/galinha.json`
+export const HEN_IMAGE = artUrl('galinha.png')
+export const HEN_INFO = artUrl('galinha.json')
 
 /** CSS custom properties set from code. */
 export const CSS_VAR = {

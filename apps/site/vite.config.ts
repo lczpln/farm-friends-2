@@ -2,6 +2,7 @@
 import { dirname, relative, resolve } from 'node:path'
 import { HASHED_ASSETS_DIR } from '../../packages/shared/src/constants/deploy'
 import { defineConfig, normalizePath } from 'vite'
+import { artVersions } from './vite/artVersions'
 
 /** The site's preview port, beside the game's (4173). */
 const SITE_PREVIEW_PORT = 4180
@@ -14,6 +15,7 @@ const PAGES = {
 
 export default defineConfig({
   plugins: [
+    artVersions(resolve(import.meta.dirname, 'public/arte')),
     {
       name: 'game-branding',
       transformIndexHtml: {

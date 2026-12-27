@@ -7,7 +7,7 @@ import {
   RESTED_SHARE_PER_HOUR,
   SIDE_XP_SHARE,
 } from '@ff2/shared'
-import { FIRST_LEVEL, GUIDE, LEVEL_SEARCH_LIMIT, SECTION, XP_LAST_LEVEL } from '../constants'
+import { FIRST_LEVEL, GUIDE, LEVEL_SEARCH_LIMIT, SEARCH_ATTR, SECTION, XP_LAST_LEVEL } from '../constants'
 import { el } from '../dom'
 import { number, percent, times } from '../format'
 import { areaRows } from '../model/tools'
@@ -47,6 +47,7 @@ export function xpSection(): HTMLElement {
     { numeric: 'all' },
   )
   list.id = 'xp-rolar'
+  list.setAttribute(SEARCH_ATTR.figures, '')
   list.tabIndex = 0
   list.setAttribute('role', 'region')
   list.setAttribute('aria-labelledby', title.id)

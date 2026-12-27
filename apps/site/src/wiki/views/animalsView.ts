@@ -1,10 +1,12 @@
 /** "Galinheiro e celeiro": the animals, what they eat and what they give. */
 import { SECTION } from '../constants'
-import { el, icon } from '../dom'
+import { el } from '../dom'
 import { listed, number, reis, times } from '../format'
 import { barnAnimalRows, barnFacts, coopFacts } from '../model/animals'
 import { GUIDE_SECTION } from '../guideTexts'
+import { itemId } from '../itemLinks'
 import { ANIMALS, SECTION_TEXT } from '../texts'
+import { named } from './materials'
 import { bullets, heading3, note, paper, seeAlso, table, wikiSection } from './section'
 
 const list = (values: readonly number[]): string => listed(values.map((value) => number(value)))
@@ -13,7 +15,7 @@ export function animalsSection(): HTMLElement {
   const coop = coopFacts
   const barn = barnFacts
   const animals = barnAnimalRows().map((row) => [
-    el('span', { class: 'wk-nome' }, icon(ANIMALS.milkIcon[row.kind] ?? 'leite'), ANIMALS.name[row.kind] ?? row.kind),
+    named(ANIMALS.milkIcon[row.kind] ?? 'leite', ANIMALS.name[row.kind] ?? row.kind),
     number(row.level),
     reis(row.price),
     reis(row.milkPrice),
@@ -32,7 +34,7 @@ export function animalsSection(): HTMLElement {
         ANIMALS.racao(reis(coop.racaoPrice), coop.racaoPerMilho, coop.racaoPerCapim),
         ANIMALS.silo(coop.silo),
         ANIMALS.meal(coop.portionsPerMeal),
-        ANIMALS.egg(reis(coop.eggPrice), coop.eggsPerNest),
+        el('span', { id: itemId('ovo') }, ANIMALS.egg(reis(coop.eggPrice), coop.eggsPerNest)),
         seeAlso(ANIMALS.cook, SECTION.cooking, GUIDE_SECTION.cozinha.title),
         ANIMALS.streak(list(coop.streakSteps.slice(1))),
         seeAlso(ANIMALS.buildLink, SECTION.buildings, GUIDE_SECTION.construcoes.title),
@@ -45,7 +47,10 @@ export function animalsSection(): HTMLElement {
         ANIMALS.milking(barn.milkPerMilking),
         ANIMALS.cheese(times(barn.cheeseFactor)),
       ]),
-      table(ANIMALS.barnHead, animals, { stack: true }),
+      table(ANIMALS.barnHead, animals, {
+        stack: true,
+        about: barnAnimalRows().map((row) => ANIMALS.milkIcon[row.kind] ?? 'leite'),
+      }),
     ),
   )
 }
