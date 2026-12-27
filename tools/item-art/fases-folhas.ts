@@ -494,7 +494,7 @@ export function amendoim(): Stage[] {
 
 /** A potato leaf: a blade with a pair of small leaflets below the tip. */
 function potatoLeaf(c: Canvas, from: Pt, to: Pt, tone: number, family = 'folha'): void {
-  leaf(c, from, to, 5, family, { base: tone, rib: 'grama', fullness: 0.8, shadow: 1 })
+  leaf(c, from, to, 5, family, { base: tone, rib: family === 'palha' ? 'palha' : 'grama', fullness: 0.8, shadow: 1 })
   const deg = (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI
   const at: Pt = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]
   for (const side of [-1, 1]) leaf(c, at, toward(at, deg + side * 70, 3.5), 3, family, { base: tone + 1, fullness: 1 })
