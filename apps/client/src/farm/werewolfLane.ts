@@ -11,7 +11,7 @@ const HUD = atDensity(48)
 const CLEARANCE = atDensity(14)
 
 /** The departure canopy must fit inside the playable view. The destination may be offscreen. */
-function inView(view: View, point: Vec2) {
+export function inView(view: View, point: Vec2) {
   return (
     point.x >= view.x + EDGE &&
     point.x <= view.x + view.width - EDGE &&

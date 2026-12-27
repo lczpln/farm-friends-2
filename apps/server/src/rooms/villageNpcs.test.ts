@@ -1,5 +1,9 @@
 import { readFileSync } from 'node:fs'
 import {
+  pandoraReply,
+  createPlayerDoc,
+  defaultStarterLook,
+  PANDORA,
   CAT_LINES,
   CAT_MEOW_MIN_GAP_MS,
   strollSpawn,
@@ -206,6 +210,24 @@ describe('village NPCs', () => {
     ).toEqual(['um metro', 'um metro e meio', 'dois metros', 'três metros', 'quatro metros'])
     expect(restored).toHaveLength(2)
     expect(restored[0]).toBe('intro')
+  })
+
+  it.each(['pandora', 'quatro', 'lambari'])('replays the bridge clue once for a returning angler at %s', (line) => {
+    const doc = createPlayerDoc({
+      id: 'ana',
+      look: defaultStarterLook('mulher'),
+      farm: { name: 'Ponte', biome: 'campo', world: { x: 0, y: 0 } },
+      spawn: { mapId: 'vila', x: 1, y: 1 },
+      now: 0,
+    })
+    doc.story.seen = ['ana:pintado:' + line]
+    doc.fishing.album.pintado = { caught: 1, bestCm: 112, bestQuality: 2 }
+    expect(pandoraReply(doc, [...doc.story.seen])).toBeUndefined()
+    expect(doc.story.seen).toEqual(['ana:pintado:' + line])
+    doc.repairs.ponte = 1
+    expect(pandoraReply(doc, [...doc.story.seen])).toBe(7)
+    expect(doc.story.seen).toEqual(['ana:pintado:' + line, PANDORA.clue])
+    expect(pandoraReply(doc, [...doc.story.seen])).toBeUndefined()
   })
 
   it('reports Tia Lurdinha at her post only by day, at her post, and within reach', () => {

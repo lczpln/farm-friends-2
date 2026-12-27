@@ -1,5 +1,7 @@
+import { SOUND } from '../constants/audio'
+import { VaneTurn, WHISTLE } from './Saci'
 import { vaneFrame } from '../world/weatherLook'
-import { type SkyReading, brazilMonth, type DecorationId, type MapPiece, type Vec2 } from '@ff2/shared'
+import { type PlayerDoc, type SkyReading, brazilMonth, type DecorationId, type MapPiece, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { DECOR_TIMING as T, DECOR_AUDIO, audibleShare, seasonFrame } from '../constants/decorationMotion'
 import { PIECE_LIGHTS } from '../constants/lighting'
@@ -34,6 +36,7 @@ export class DecorationMotion {
   private radio?: LevelLoop
   private darken?: () => void
   private gain = 0
+  private vane?: VaneTurn
   constructor(
     readonly piece: MapPiece,
     readonly image: Phaser.GameObjects.Image,
@@ -45,6 +48,7 @@ export class DecorationMotion {
     this.id = piece.piece as DecorationId
     this.strip = strip(image.texture, this.id)
     this.elapsed = Math.random() * this.strip.duration
+    if (this.id === 'galo-cata-vento' && !indoors) audio.load([WHISTLE, SOUND.windChime, SOUND.stepEarth])
     const sound = DECOR_AUDIO[this.id]
     if (sound) audio.load([sound])
     this.resetWind()
@@ -67,7 +71,16 @@ export class DecorationMotion {
     this.radio?.stop()
     this.radio = undefined
   }
+  inspectVane(observer: PlayerDoc, onCap: () => void) {
+    this.vane ??= new VaneTurn(this.image, this.audio, observer, onCap)
+    this.vane.inspect()
+  }
+  endTale() {
+    this.vane?.destroy()
+    this.vane = undefined
+  }
   dispose() {
+    this.endTale()
     this.stopRadio()
     this.darken?.()
   }
@@ -101,6 +114,7 @@ export class DecorationMotion {
       image.x - image.width <= view.right &&
       image.y + image.height >= view.top &&
       image.y - image.height <= view.bottom
+    if (this.vane && (hidden || !image.visible)) this.endTale()
     let frame: string = id
     if (visible) {
       if (id === 'ipe-amarelo') frame = seasonFrame(brazilMonth(now))
@@ -109,7 +123,11 @@ export class DecorationMotion {
         (id !== 'mobile-de-garrafas' || !night) &&
         (id !== 'cadeira-de-balanco' || riding)
       if (id === 'galo-cata-vento') {
-        if (sky && wind > 0) frame = this.strip.frames[vaneFrame(sky)]?.name ?? id
+        const direction = sky && wind > 0 ? vaneFrame(sky) : 0
+        if (this.vane || (sky && wind > 0)) {
+          const index = this.vane?.update(delta, direction, this.gain) ?? direction
+          frame = this.strip.frames[index]?.name ?? id
+        }
       } else if (animate && this.strip.duration) {
         this.elapsed = (this.elapsed + delta) % this.strip.duration
         const index = this.strip.frames.findIndex((f) => f.until > this.elapsed)

@@ -1,0 +1,53 @@
+{
+ "id": "laco-xadrez",
+ "label": "Laço xadrez",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "H": "@fruta+2",
+   "L": "@fruta+1",
+   "R": "@fruta-1",
+   "F": "@fruta",
+   "S": "@fruta-2",
+   "W": "@algodao+1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "....LLLLL..............LLLLL....",
+   "...LLLHHHLL..........LLHHHLLL...",
+   "...LRRHHHRRLL......LLRRHHHRRL...",
+   "...LRRHHHRRRRL....LRRRRHHHRRL...",
+   "...LHHWWWHHHHHLLLLHHHHHWWWHHL...",
+   "...LHHWWWHHLRRHHHHRRLHHWWWHHL...",
+   "...LHHWWWLLRLLHHHHLRRLLWWWHHL...",
+   "...LRRHHHRSSRRLLLLRRSSRHHRRRL...",
+   "...LRRHHHRRFSLRRRRLSFRRHHRRRL...",
+   "...LRRHHHRRRSLRRRRLSRRRHHRRRL...",
+   "...FRRHHHRRLLSSSSSSLLRRHHRRRF...",
+   "...FLLHHHLLRFFSSSSFFRLLHHHLLF...",
+   "...FLLHHLLRFS......SFRLLHHLLF...",
+   "....FLLLLRFS........SFRLLLLF....",
+   ".....SSSRRFS........SFRRSSS.....",
+   ".......LRRFS........SFRRL.......",
+   "......LHHHRF........FRHHHL......",
+   ".....LHHHHRS........SRHHHHL.....",
+   "....FRRRRLFS........SFLRRRRF....",
+   "...FRRRLLFS..........SFLLRRRF...",
+   "......SLLFS..........SFLLS......",
+   "........SF............FS........",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

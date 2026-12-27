@@ -6,6 +6,7 @@ export const DECOR_SOUND = {
   'radio-de-pilha': 'radio_viola',
   'lagoinha-com-patos': 'pato',
   'viola-caipira': 'viola_ponteio',
+  'galo-cata-vento': 'balanco',
   'galo-de-barro': 'galo_barro',
   rede: 'balanco',
   'balanco-de-pneu': 'balanco',

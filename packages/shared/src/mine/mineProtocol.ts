@@ -35,8 +35,10 @@ export const MINE_MSG = {
   descend: 'mine-descend',
   /** client -> server: ride the cart to one of its stops the player reached (#184); answered with TRAVEL_MSG.traveled. */
   cart: 'mine-cart',
-  /** client -> server: a tap rang a crystal of the wall; the others on the floor hear it as a deed. Changes nothing. */
+  /** client -> server: a tap rang a crystal of the wall; the others on the floor hear it as a deed. */
   ring: 'mine-ring',
+  /** server -> only the player whose three taps woke the wall, with the last crystal's id. */
+  echo: 'mine-echo',
 } as const
 
 /** The crystal rung, by its id on the floor's map. */

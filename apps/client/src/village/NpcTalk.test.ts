@@ -1,4 +1,4 @@
-import { VILLAGE_MSG, type NpcSaidReply } from '@ff2/shared'
+import { DANCE, VILLAGE_MSG, type NpcSaidReply, type PlayerDoc } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import { expect, it, vi } from 'vitest'
@@ -32,10 +32,38 @@ it.each<[string, Partial<NpcSaidReply>, string]>([
     () => 'homem',
     () => 0,
     vi.fn(),
+    vi.fn(),
   )
   handlers.get(VILLAGE_MSG.said)!({ npc: 'cedinho', ...reply })
   expect(say.mock.lastCall![0]).toEqual([line])
   expect(talk.saying).toBe(line)
   say.mock.lastCall![1]()
   expect(talk.isOpen).toBe(false)
+})
+
+it('lets the real uncle tell all five pages in one box before revealing the steps', () => {
+  const show = vi.fn()
+  const update = vi.fn(() => show)
+  const doc = { story: { seen: [DANCE.note, DANCE.heard] } } as PlayerDoc
+  const scene = { scene: { isActive: () => true } } as unknown as Phaser.Scene
+  const talk = new NpcTalk(
+    scene,
+    {} as Room,
+    {} as Toast,
+    vi.fn(),
+    () => 'mulher',
+    () => 0,
+    vi.fn(),
+    update,
+  )
+  handlers.get(VILLAGE_MSG.said)!({ npc: 'cedinho', line: 0, cedinhoRehearsal: true, doc })
+  expect(update).toHaveBeenCalledExactlyOnceWith(doc)
+  expect(talk.speaking).toBe('cedinho')
+  expect(say.mock.lastCall![0]).toEqual(DANCE.lines)
+  expect(talk.saying).toContain('botinas dele no coreto... e o danado')
+  expect(talk.saying).toContain('à esquerda da escada')
+  expect(show).not.toHaveBeenCalled()
+  say.mock.lastCall![1]()
+  expect(talk.isOpen).toBe(false)
+  expect(show).toHaveBeenCalledOnce()
 })

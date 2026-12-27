@@ -1,5 +1,5 @@
 import type Phaser from 'phaser'
-import type { EpochMs, PlayerDoc } from '@ff2/shared'
+import { causoMemories, witnessedPandora, type CausoId, type EpochMs, type PlayerDoc } from '@ff2/shared'
 import { accountGateway } from '../../account/gateway'
 import { FRIENDS_ICON } from '../../constants/friends'
 import { WIKI_ICON, WIKI_TEXT } from '../../constants/wiki'
@@ -7,6 +7,8 @@ import { WoodButton } from '../kit/WoodButton'
 import { RedButton } from '../kit/RedButton'
 import { albumLines, toolLines } from './profileData'
 import { ProfileList } from './ProfileList'
+import { CausoAlbum } from './CausoAlbum'
+import { CAUSO_ALBUM } from '../../constants/causoAlbum'
 
 import { SOUND, type SoundGroup } from '../../constants/audio'
 import { CARPENTRY_SCENE, MENU_SCENE } from '../../constants/entryArt'
@@ -46,6 +48,7 @@ const PAGE_TOP_HEIGHT = 36
 const PAGE_TITLE = {
   tools: 'Ferramentas',
   album: 'Álbum de pesca',
+  causos: CAUSO_ALBUM.title,
   settings: 'Configurações',
   reputation: REPUTATION_TEXT.label,
   profile: '',
@@ -60,8 +63,11 @@ export interface MenuAnchor {
 
 /** Profile and child pages share one sheet. Amigos brings its own sheet for search and gifting. */
 export class GameMenu {
-  private page: 'profile' | 'tools' | 'album' | 'settings' | 'reputation' = 'profile'
+  private page: keyof typeof PAGE_TITLE = 'profile'
   private readonly links: ProfileRow[]
+  private profileLinks: ProfileRow[] = []
+  private readonly causosLink: ProfileRow
+  private readonly causos: CausoAlbum
   private readonly back: WoodButton
   private readonly title: Phaser.GameObjects.BitmapText
   private readonly list: ProfileList
@@ -124,14 +130,23 @@ export class GameMenu {
       onFriends()
     })
     this.wiki = new ProfileRow(scene, () => this.isSettled && onWiki(), WIKI_ICON, WIKI_TEXT.title)
+    this.causosLink = new ProfileRow(
+      scene,
+      () => this.visit('causos'),
+      CAUSO_ALBUM.book,
+      CAUSO_ALBUM.title,
+      CAUSO_ALBUM.star,
+    )
     this.links = [
       this.friends,
       new ProfileRow(scene, () => this.visit('tools'), 'perfil-ferramentas', 'Ferramentas'),
       new ProfileRow(scene, () => this.visit('album'), 'perfil-album', 'Álbum de pesca'),
+      this.causosLink,
       this.wiki,
       new ProfileRow(scene, () => this.visit('settings'), 'perfil-ajustes', 'Configurações'),
     ]
     const width = this.sheet.frame.width - 2 * (MENU.border + MENU.padding)
+    this.causos = new CausoAlbum(scene, width, (id) => this.visit('causos', id))
     this.card = new PlayerCard(scene, width, () => this.visit('reputation'))
     this.reputation = new ReputationPage(
       scene,
@@ -147,7 +162,9 @@ export class GameMenu {
         .setScrollFactor(0)
         .setDepth(UI_DEPTH + MENU_LAYER.slot),
     )
-    this.back = new WoodButton(scene, FRIENDS_ICON.back, UI_DEPTH + MENU_LAYER.close, () => this.visit('profile'))
+    this.back = new WoodButton(scene, FRIENDS_ICON.back, UI_DEPTH + MENU_LAYER.close, () =>
+      this.visit(this.causos.reading ? 'causos' : 'profile'),
+    )
     this.title = addScreenText(scene, LABEL_FONT_KEY).setDepth(UI_DEPTH + MENU_LAYER.content)
     const paperRoom = this.sheet.frame.height - 2 * (MENU.border + MENU.padding)
     this.list = new ProfileList(scene, width, paperRoom - PAGE_TOP_HEIGHT - MENU.divider.gap)
@@ -211,6 +228,7 @@ export class GameMenu {
     return (
       this.sheet.owns(gameObject) ||
       this.links.some((row) => row.owns(gameObject)) ||
+      this.causos.owns(gameObject) ||
       this.card.owns(gameObject) ||
       this.reputation.owns(gameObject) ||
       this.back.owns(gameObject) ||
@@ -246,6 +264,7 @@ export class GameMenu {
     if (this.isOpen && this.page === 'reputation') this.reputation.show(this.player(), this.now())
     if (!this.isOpen || this.page !== 'profile') return
     this.card.show(this.info())
+    this.showLinks(true)
     this.sheet.layout()
   }
 
@@ -302,16 +321,17 @@ export class GameMenu {
       this.logout.setLabel('Tente de novo')
     }
   }
-  private visit(page: GameMenu['page']) {
+  private visit(page: GameMenu['page'], memory?: CausoId) {
     if (!this.isSettled) return
-    this.play(SOUND.tap)
+    const opening = page === 'causos' && !this.causos.reading
+    this.play(opening && this.scene.cache.audio.exists(SOUND.letter) ? SOUND.letter : SOUND.tap)
     this.page = page
-    this.title.setText(PAGE_TITLE[page])
+    this.title.setText(page === 'causos' ? this.causos.show(causoMemories(this.player()), memory) : PAGE_TITLE[page])
     if (page === 'reputation') {
       this.reputation.open(this.player(), this.now(), CARD_REPUTATION_TOP - PAGE_TOP_HEIGHT - REPUTATION_PAGE.top)
     }
     if (page === 'tools') this.list.show(toolLines(this.player().tools))
-    if (page === 'album') this.list.show(albumLines(this.player().fishing))
+    if (page === 'album') this.list.show(albumLines(this.player().fishing, witnessedPandora(this.player())))
     this.setContentVisible(true)
     this.sheet.layout()
   }
@@ -342,12 +362,19 @@ export class GameMenu {
     if (this.isOpen) this.sheet.layout()
   }
 
+  private showLinks(visible: boolean): void {
+    const unlocked = visible && causoMemories(this.player()).length > 0
+    this.profileLinks = unlocked ? this.links : this.links.filter((row) => row !== this.causosLink)
+    for (const row of this.links) row.setVisible(visible && (row !== this.causosLink || unlocked))
+    this.rules.forEach((rule, i) => rule.setVisible(visible && i < this.profileLinks.length - 1))
+  }
+
   private setContentVisible(visible: boolean): void {
     const main = visible && this.page === 'profile',
       sound = visible && this.page === 'settings'
     this.card.setVisible(main)
-    for (const row of this.links) row.setVisible(main)
-    this.rules.forEach((rule) => rule.setVisible(main))
+    this.showLinks(main)
+    if (!visible || this.page !== 'causos') this.causos.clear()
     this.logout.setVisible(sound)
     this.back.setVisible(visible && !main)
     this.title.setVisible(visible && !main)
@@ -373,9 +400,9 @@ export class GameMenu {
     if (this.page === 'profile') {
       this.card.layout(left, top, alpha)
       top += PLAYER_CARD_HEIGHT + MENU.sectionGap
-      const step = Math.floor((bottom - top) / this.links.length)
-      for (const [i, row] of this.links.entries()) {
-        row.setTopLeft(left, top, right, alpha)
+      const step = Math.floor((bottom - top) / this.profileLinks.length)
+      for (const [i, row] of this.profileLinks.entries()) {
+        row.setTopLeft(left, top, right, alpha, step)
         top += step
         this.rules[i]?.setPosition(left, top - Math.round((step - row.size) / 2)).setAlpha(alpha)
       }
@@ -396,6 +423,11 @@ export class GameMenu {
       .setSize(right - left, MENU.divider.width)
       .setAlpha(alpha)
     top += MENU.divider.gap
+
+    if (this.page === 'causos') {
+      this.causos.place(left, top, alpha)
+      return
+    }
 
     if (this.page !== 'settings') {
       this.list.place(left, top, alpha)

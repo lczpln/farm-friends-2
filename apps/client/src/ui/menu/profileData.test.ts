@@ -16,6 +16,14 @@ test('saved tools use each metal and omit rods', () => {
   expect(rows[0]?.icon).toBe('ferramenta-enxada-bronze')
 })
 
+test('Pandora only stamps an existing pintado entry', () => {
+  expect(albumLines({ album: {} }, true)).toEqual([])
+  const sighted = { album: { pintado: { caught: 0, bestCm: 0, bestQuality: 0 as const } } }
+  expect(albumLines(sighted, true)).toEqual(albumLines(sighted))
+  const album = { pintado: { caught: 1, bestCm: 108, bestQuality: 3 as const } }
+  expect(albumLines({ album }, true)).toEqual([{ ...albumLines({ album })[0], paw: true }])
+})
+
 test('album shows the recorded catch, sightings, and no unseen species', () => {
   expect(albumLines({ album: {} })).toEqual([])
   const rows = albumLines({

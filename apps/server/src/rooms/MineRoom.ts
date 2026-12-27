@@ -19,6 +19,9 @@ import {
   checkCartRide,
   checkDescend,
   crystalOf,
+  FORGE_ECHO,
+  ForgeRhythm,
+  awaitsEcho,
   isNearPiece,
   reachFloor,
   drawMineRocks,
@@ -90,6 +93,7 @@ export abstract class MineRoom extends MapRoom<MineRoomState> {
   private passage: PassageSpot | null = null
   /** When each player of this copy last struck the passage rock, by player id (the bar's "3 batendo"). */
   private readonly passageHitAt = new Map<string, number>()
+  private readonly rhythms = new WeakMap<SeatClient, ForgeRhythm>()
 
   override onCreate(options: MineRoomOptions): void {
     this.floor = options.floor
@@ -257,8 +261,17 @@ export abstract class MineRoom extends MapRoom<MineRoomState> {
   private onRing(client: SeatClient, message: unknown): void {
     if (!isRecord(message)) return
     const crystal = this.map.pieces.find(({ id }) => id === message.pieceId)
-    if (!crystal || !crystalOf(crystal)) return
+    const kind = crystal && crystalOf(crystal)
+    if (!crystal || !kind) return
     this.showDeed(client, { action: DEED.ringCrystal, at: crystal.position, pieceId: crystal.id })
+    const doc = this.deps.store.getPlayer(client.userData!.auth.playerId)
+    if (!doc || !awaitsEcho(doc.story.seen)) return
+    const rhythm = this.rhythms.get(client) ?? new ForgeRhythm()
+    this.rhythms.set(client, rhythm)
+    if (!rhythm.tap(kind.isTall)) return
+    doc.story.seen.push(FORGE_ECHO.answered)
+    this.deps.store.markPlayerDirty(doc.id)
+    client.send(MINE_MSG.echo, { pieceId: crystal.id })
   }
 
   /** Moves the player's doc to another floor at that floor's spawn and lets the client go there. */

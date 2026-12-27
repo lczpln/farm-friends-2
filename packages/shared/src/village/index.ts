@@ -1,6 +1,7 @@
 export * from './villageNpcs'
 export * from './npcRoutine'
 export * from './npcLines'
+export * from './rehearsal'
 export * from './storyteller'
 export * from './lurdinhaLines'
 export * from './cedinhoLines'

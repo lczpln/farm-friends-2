@@ -1,9 +1,12 @@
 import type { Room } from '@colyseus/sdk'
 import {
+  FARM_MSG,
+  VANE_FRAME,
   USE_DECORATION,
   STOP_DECORATION,
   isDecorationId,
   PLACED_PIECE_FIRST_ID,
+  type PlayerDoc,
   type DecorationNotice,
   type GameMap,
   type MapPiece,
@@ -35,6 +38,7 @@ export class FarmDecorations {
   private readonly pieces = new Map<number, DecorationMotion>()
   private readonly rides = new Map<string, Ride>()
   private zoom = 1
+  private activeVane?: DecorationMotion
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -46,6 +50,7 @@ export class FarmDecorations {
     private readonly player: Player,
     private readonly others: RemoteFarmers | undefined,
     private readonly sky: SkyWatch,
+    private readonly observer: PlayerDoc,
     /** What stands in the room on screen; empty in the yard. */
     private readonly roomPieces: () => Iterable<{ piece: MapPiece; image: Phaser.GameObjects.Image }> = () => [],
   ) {
@@ -67,6 +72,7 @@ export class FarmDecorations {
   refresh() {
     for (const [id, item] of this.pieces)
       if (!item.image.active) {
+        if (this.activeVane === item) this.activeVane = undefined
         item.dispose()
         this.pieces.delete(id)
       }
@@ -89,6 +95,12 @@ export class FarmDecorations {
     walkBeside(item.piece, () => {
       if (!item.image.active) return
       this.player.facing = item.id === 'rede' ? 'right' : 'down'
+      // Only the observer sees this prank. It never changes the actual weather reading.
+      if (item.id === VANE_FRAME && !item.indoors) {
+        if (this.activeVane !== item) this.activeVane?.endTale()
+        this.activeVane = item
+        return item.inspectVane(this.observer, () => sendIfOpen(this.room, FARM_MSG.sawCap, id))
+      }
       sendIfOpen(this.room, USE_DECORATION, id)
     })
   }

@@ -1,4 +1,5 @@
 import { createDocUpgrader } from '../docs/upgradeDoc'
+import { atDensity } from '../constants/world'
 import type { CutResult } from '../wilds/wilds'
 import type { GameMap, MapPiece } from '../maps/GameMap'
 import { blockFarmGround } from '../wilds/wildCollision'
@@ -9,6 +10,13 @@ export const FOREST_ROOM_NAME = 'forest'
 export const FOREST_ROOM_JOIN_PATH = '/api/rooms/forest'
 export const FOREST_DOC_KEY = 'morro'
 export const FOREST_NAME = 'Morro de todos'
+/** Personal keepsake on the back of the sign. Never a tree, a weather change or a visitor sighting. */
+export const FOREST_RAIN_SKETCH = 'morro:plantar-chuva'
+export const FOREST_VISITOR_SEEN = 'morro:vi-bilu'
+/** The earlier keepsake is itself proof of access, including on an old save. */
+export function rainSketchUnlocked(seen: readonly string[]): boolean {
+  return seen.includes(FOREST_VISITOR_SEEN) || seen.includes(FOREST_RAIN_SKETCH)
+}
 export const FOREST_MSG = {
   work: 'forest-work',
   /** A tree seed for a cell (ForestSowing). */
@@ -18,6 +26,8 @@ export const FOREST_MSG = {
   /** Asks for the forest sign's ranking (#321); the room answers `ranking` with a ForestRankingReply. */
   readRanking: 'forest-read-ranking',
   ranking: 'forest-ranking',
+  sawVisitor: 'forest-saw-visitor',
+  finishSketch: 'forest-finish-sketch',
 } as const
 /**
  * Authored adult trunks on maps/morro.tmj with a clear sightline to the face.
@@ -43,6 +53,25 @@ export const FOREST_PEEK_SIDE: Readonly<Record<number, 'left' | 'right'>> = {
 }
 
 export const FOREST_TAKEN = 'forest-taken'
+/** Camera bounds in world pixels after excluding the interface. The player may pan away from their farmer. */
+export interface ForestViewBounds {
+  left: number
+  top: number
+  right: number
+  bottom: number
+}
+/** The exposed face of the fully extended pose, relative to the trunk. The transparent sprite margins don't count. */
+export function visitorFaceInView(tree: number, x: number, y: number, view: ForestViewBounds): boolean {
+  const side = FOREST_PEEK_SIDE[tree]
+  if (!side) return false
+  const centre = x + (side === 'left' ? -1 : 1) * atDensity(9)
+  return (
+    centre - atDensity(5) >= view.left &&
+    centre + atDensity(5) <= view.right &&
+    y - atDensity(18) >= view.top &&
+    y - atDensity(8) <= view.bottom
+  )
+}
 export const FOREST_SEED = 'plantTree'
 export interface ForestWork {
   seq: number

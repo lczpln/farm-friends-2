@@ -45,9 +45,13 @@ export class ProfileList {
           .setPosition(width - 54 + j * 15, 39),
       )
       const rule = scene.add.rectangle(0, row - 1, width - 8, 1, MENU.divider.colour).setOrigin(0)
-      const line = scene.add.container(0, i * row, [icon, name, detail, ...stars, rule])
+      const paw = image('pegada-pandora')
+        .setPosition(width - 32, 14)
+        .setScale(0.7)
+        .setTint(0x99532b)
+      const line = scene.add.container(0, i * row, [icon, name, detail, ...stars, rule, paw])
       this.body.add(line)
-      return { line, icon, name, detail, stars }
+      return { line, icon, name, detail, stars, paw }
     })
     const inside = (p: Phaser.Input.Pointer) =>
       this.body.visible &&
@@ -97,6 +101,7 @@ export class ProfileList {
       slot.line.setVisible(!!entry)
       if (!entry) continue
       slot.icon.setFrame(iconFrame(this.scene, entry.icon))
+      slot.paw.setVisible(!!entry.paw)
       slot.name.setText(entry.name).setPosition(40, entry.detail ? 14 : row / 2)
       slot.name.setScale(Math.min(1, (this.width - 49) / Math.max(1, slot.name.width)))
       slot.detail.setText(entry.detail ?? '').setScale(1)

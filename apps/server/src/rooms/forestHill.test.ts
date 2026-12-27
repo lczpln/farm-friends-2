@@ -9,6 +9,12 @@ import {
   countOf,
   findPath,
   FOREST_MSG,
+  FOREST_RAIN_SKETCH,
+  FOREST_VISITOR_SEEN,
+  rainSketchUnlocked,
+  tileToWorld,
+  vec2,
+  visitorNight,
   FOREST_TAKEN,
   FARM_MSG,
   FARM_REFUSAL,
@@ -243,12 +249,13 @@ describe('Morro de todos (#320)', () => {
     // The sky as the world has it at each point: told apart here by the point's own coordinates.
     const skyAt = ({ x, y }: WorldPoint) => ({ ...CALM_SKY, rainMm: x, windU: y })
     const skies: SkyMessage[] = []
+    let clock = now
     const rooms = await attachGameRooms(server, {
       weather: { hour: 7, skyAt, rainChanceAt: () => undefined, hours: async () => [], recentHours: () => [] },
       maps,
       worlds,
       store,
-      now: () => now,
+      now: () => clock,
       random: () => 0.7,
       notices: new PlayerNotices(),
       friends: { nameOf: async () => null, areFriends: async () => false },
@@ -300,6 +307,48 @@ describe('Morro de todos (#320)', () => {
       ])
       expect(ranking.planted.rows).toEqual([])
       expect(ranking.standing).toBe(199)
+      const read = () =>
+        new Promise<ForestRankingReply>((resolve) => {
+          const off = b.onMessage(FOREST_MSG.ranking, (reply: ForestRankingReply) => {
+            off()
+            resolve(reply)
+          })
+          b.send(FOREST_MSG.readRanking, {})
+        })
+      // Neither a daytime story message nor the other player's presence grants access.
+      const before = structuredClone(docs[1]!)
+      const tree = 95
+      const { x, y } = hill.spots.get(tree)!.position
+      const foot = tileToWorld(x, y, vec2())
+      const view = { left: foot.x - 120, right: foot.x + 120, top: foot.y - 130, bottom: foot.y + 130 }
+      b.send(FOREST_MSG.sawVisitor, { tree, view })
+      b.send(FOREST_MSG.finishSketch, {})
+      expect(await read()).toEqual(ranking)
+      expect(docs[1]).toEqual(before)
+      clock = Date.UTC(2026, 11, 6, 23)
+      hill.doc.visitor = { night: visitorNight(clock)!, tree }
+      await vi.waitFor(() => expect((b.state as { visitorTree: number }).visitorTree).toBe(tree), { timeout: 3000 })
+      b.send(FOREST_MSG.sawVisitor, { tree: 3, view })
+      b.send(FOREST_MSG.sawVisitor, { tree, view: { ...view, left: foot.x } })
+      b.send(FOREST_MSG.sawVisitor, { tree, view: {} })
+      b.send(FOREST_MSG.finishSketch, {})
+      expect(await read()).toEqual(ranking)
+      expect(docs[1]).toEqual(before)
+      b.send(FOREST_MSG.sawVisitor, { tree, view, playerId: 'Lu' })
+      b.send(FOREST_MSG.sawVisitor, { tree, view })
+      expect(await read()).toEqual(ranking)
+      before.story.seen.push(FOREST_VISITOR_SEEN)
+      expect(docs[1]).toEqual(before)
+      expect(rainSketchUnlocked(docs[0]!.story.seen)).toBe(false)
+      // Finishing or replaying the drawing by day keeps only the reader's souvenir, never an actual planting.
+      clock = Date.UTC(2026, 11, 7, 10)
+      a.send(FOREST_MSG.sawVisitor, { tree, view })
+      b.send(FOREST_MSG.finishSketch, { playerId: 'Lu' })
+      b.send(FOREST_MSG.finishSketch, {})
+      expect(await read()).toEqual(ranking)
+      before.story.seen.push(FOREST_RAIN_SKETCH)
+      expect(docs[1]).toEqual(before)
+      expect(rainSketchUnlocked(docs[0]!.story.seen)).toBe(false)
       await Promise.all([a.leave(), b.leave()])
     } finally {
       await rooms.close()
@@ -312,6 +361,9 @@ describe('Morro de todos (#320)', () => {
     expect(next.treesStandingOnHill(now + 3 * DAY_MS)).toBe(199)
     expect(next.doc.trees[spot.id]!.stage).toBe(WILD_FRAME.stumpSapling)
     expect(forestRankingOf(restarted).players['Lu']?.felled).toBe(1)
+    expect(restarted.getPlayer('Ana')!.story.seen).toContain(FOREST_RAIN_SKETCH)
+    expect(restarted.getPlayer('Ana')!.story.seen).toContain(FOREST_VISITOR_SEEN)
+    expect(rainSketchUnlocked([FOREST_RAIN_SKETCH])).toBe(true)
     expect(next.treesStandingOnHill(now + 5 * DAY_MS)).toBe(200)
   })
 })

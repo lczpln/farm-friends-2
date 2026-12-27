@@ -1,4 +1,5 @@
 import {
+  awaitsEcho,
   DEED,
   doorAt,
   doorCentre,
@@ -344,6 +345,7 @@ export class MineScene extends Phaser.Scene {
       play: (id, semitones, gain) => this.audio.play(id, semitones, gain),
       rung: (pieceId) => sendIfOpen(room, MINE_MSG.ring, { pieceId } satisfies MineRingRequest),
     })
+    if (awaitsEcho(this.store.doc.story.seen)) this.crystals.hint()
     this.remote.deeds.shows(DEED.ringCrystal, ({ pieceId }, { loudness }) => this.crystals.ring(pieceId, loudness))
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
     this.gifts = new GiftFlow({
@@ -517,6 +519,7 @@ export class MineScene extends Phaser.Scene {
     })
     this.rocks.set(arrival.rocks)
     const effects = new WorkEffects(this)
+    onRoomMessage<MineRingRequest>(room, MINE_MSG.echo, ({ pieceId }) => this.crystals.answer(pieceId, effects))
     this.passage = new MinePassage({
       scene: this,
       shadows: this.shadows,

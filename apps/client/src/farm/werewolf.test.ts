@@ -10,13 +10,21 @@ import {
   type TiledMap,
 } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { chooseLane } from './werewolfLane'
+import { chooseLane, inView } from './werewolfLane'
 import { WerewolfTiming } from './werewolfTiming'
 
 describe('the crossing', () => {
   const view = (x: number, width = 360) => ({ x: x - width / 2, y: 120, width, height: 640 })
   const left = vec2(336, 344)
   const right = vec2(528, 600)
+
+  it('does not count the neck under the HUD or off camera even when the original bush is still visible', () => {
+    const camera = view(290)
+    expect(inView(camera, left)).toBe(true)
+    expect(inView(camera, right)).toBe(false)
+    expect(inView(camera, vec2(290, camera.y + 5))).toBe(false)
+    expect(inView(camera, vec2(290, camera.y + camera.height - 5))).toBe(false)
+  })
 
   it.each(FARM_MAP_FILES)(
     'uses an existing pair on %s in either direction, including a single visible exit',

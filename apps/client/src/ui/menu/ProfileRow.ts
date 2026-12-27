@@ -4,7 +4,7 @@ import { HUD_SCENE } from '../../constants/entryArt'
 import { FRIEND_COUNT_PIP, FRIENDS_ICON, FRIENDS_TEXT } from '../../constants/friends'
 import { MENU, MENU_LAYER } from '../../constants/hud'
 import { LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
-import { iconFrame } from '../icons'
+import { addIcon, iconFrame } from '../icons'
 import { pressFeel } from '../kit/feel'
 import { Pip } from '../kit/Pip'
 import { addScreenText } from '../paperSlice'
@@ -14,6 +14,8 @@ export class ProfileRow {
   private readonly hit: Phaser.GameObjects.Zone
   private readonly disc: Phaser.GameObjects.Image
   private readonly icon: Phaser.GameObjects.Image
+  private readonly emblem?: Phaser.GameObjects.Image
+  private discScale = 1
   private readonly word: Phaser.GameObjects.BitmapText
   private readonly count?: Pip
   private visible = false
@@ -25,6 +27,7 @@ export class ProfileRow {
     onPress: () => void,
     iconId: string = FRIENDS_ICON.friends,
     label: string = FRIENDS_TEXT.menuRow,
+    emblem?: string,
   ) {
     this.disc = scene.add
       .image(0, 0, HUD_SCENE.medal)
@@ -35,6 +38,11 @@ export class ProfileRow {
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + MENU_LAYER.content)
     this.word = addScreenText(scene, LABEL_FONT_KEY, label).setDepth(UI_DEPTH + MENU_LAYER.content)
+    if (emblem)
+      this.emblem = addIcon(scene, 0, 0, emblem)
+        .setDisplaySize(15, 15)
+        .setScrollFactor(0)
+        .setDepth(UI_DEPTH + MENU_LAYER.content)
     if (iconId === FRIENDS_ICON.friends)
       this.count = new Pip(scene, FRIEND_COUNT_PIP, UI_DEPTH + MENU_LAYER.close, true)
     this.hit = scene.add
@@ -43,7 +51,10 @@ export class ProfileRow {
       .setDepth(UI_DEPTH + MENU_LAYER.content)
       .setInteractive()
     this.hit
-      .on('pointerdown', () => pressFeel(this.scene, [this.disc, this.icon]))
+      .on('pointerdown', () => {
+        pressFeel(this.scene, [this.disc], this.discScale)
+        pressFeel(this.scene, [this.icon])
+      })
       .on('pointerup', (p: Phaser.Input.Pointer) => {
         if (p.getDistance() < 10) onPress()
       })
@@ -70,14 +81,23 @@ export class ProfileRow {
   setVisible(visible: boolean): void {
     this.visible = visible
     for (const part of [this.hit, this.disc, this.icon, this.word]) part.setVisible(visible)
+    this.emblem?.setVisible(visible)
     this.placeCount()
   }
 
   /** Lays the row out from its top left and its right edge (the count sits at the right), at the sheet's fade. */
-  setTopLeft(left: number, top: number, right: number, alpha: number): void {
+  setTopLeft(left: number, top: number, right: number, alpha: number, step: number): void {
+    // Leave a gap between the wood discs on profiles with the extra album row.
+    const scale = Math.min(1, (step - 4) / this.size)
+    if (scale !== this.discScale) {
+      this.scene.tweens.killTweensOf(this.disc)
+      this.disc.setScale(scale)
+      this.discScale = scale
+    }
     this.disc.setPosition(left + this.disc.width / 2, top + this.disc.height / 2).setAlpha(alpha)
-    this.hit.setPosition((left + right) / 2, this.disc.y).setSize(right - left, this.size, true)
+    this.hit.setPosition((left + right) / 2, this.disc.y).setSize(right - left, Math.min(this.size, step), true)
     this.icon.setPosition(this.disc.x, this.disc.y).setAlpha(alpha)
+    this.emblem?.setPosition(this.disc.x - 1, this.disc.y - 2).setAlpha(alpha)
     this.word
       .setPosition(left + this.disc.width + MENU.sound.iconGap, Math.round(this.disc.y - this.word.height / 2))
       .setAlpha(alpha)

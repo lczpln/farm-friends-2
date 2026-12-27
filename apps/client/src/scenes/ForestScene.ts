@@ -37,6 +37,7 @@ import { WeatherSounds } from '../audio/WeatherSounds'
 import { SceneChores } from '../chores/SceneChores'
 import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY } from '../constants/assets'
 import { BOARDED_MOUTH_SOUND, SOUND } from '../constants/audio'
+import { SKETCH_SOUNDS } from '../constants/rainSketch'
 import { FARM_REFRESH_MS } from '../constants/farm'
 
 import { ACTION_KEYS } from '../constants/input'
@@ -155,6 +156,7 @@ export class ForestScene extends Phaser.Scene {
   /** Set once the room let the player through a door: its closing is then expected. */
   private leaving = false
   private loading!: MapLoading
+  private arrived = false
 
   constructor() {
     super(SCENE_KEY.morro)
@@ -163,6 +165,7 @@ export class ForestScene extends Phaser.Scene {
   create(data?: { splash?: MapSplash }): void {
     this.connection = undefined
     this.leaving = false
+    this.arrived = false
     this.walker = undefined
     this.planting = undefined
     this.queue = undefined
@@ -224,6 +227,7 @@ export class ForestScene extends Phaser.Scene {
     if (loading !== this.loading || !this.scene.isActive()) return
     loading.finish(
       () => {
+        this.arrived = true
         showPlaceSign(this, 'morro', FOREST_NAME)
         this.hud.arrived()
       },
@@ -287,7 +291,13 @@ export class ForestScene extends Phaser.Scene {
     this.audio = new GameAudio(this)
     this.weatherSounds = new WeatherSounds(this, this.audio, this.sky!)
     this.weather.onLightning((distance) => this.weatherSounds.thunder(distance))
-    this.audio.load([...TRAIL_UI_SOUNDS, ...FOREST_SOUNDS, BOARDED_MOUTH_SOUND, ...WeatherSounds.soundIds()])
+    this.audio.load([
+      ...TRAIL_UI_SOUNDS,
+      ...FOREST_SOUNDS,
+      ...SKETCH_SOUNDS,
+      BOARDED_MOUTH_SOUND,
+      ...WeatherSounds.soundIds(),
+    ])
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
     this.gifts = new GiftFlow({
@@ -399,6 +409,7 @@ export class ForestScene extends Phaser.Scene {
       new ForestGround(this.map, ground),
       () => this.planting?.groundChanged(),
       this.remote.deeds,
+      () => this.visitorBand(),
     )
     const planting = new ForestPlanting({
       scene: this,
@@ -441,6 +452,7 @@ export class ForestScene extends Phaser.Scene {
       this.interactions,
       () => this.bag.buttonCorner,
       (id) => this.audio.play(id),
+      this.store.doc,
     )
 
     const pinBand = () => ({ top: this.hud.bottom, bottom: this.bottomTop })
@@ -505,6 +517,22 @@ export class ForestScene extends Phaser.Scene {
           return { name: door.name, u: centre.x, v: centre.y }
         }),
     })
+  }
+
+  private visitorBand() {
+    if (
+      !this.arrived ||
+      this.leaving ||
+      !this.scene.isActive() ||
+      !this.input.enabled ||
+      this.hud.isMenuOpen ||
+      this.bag.isOpen ||
+      this.sign.sheet.isOpen ||
+      this.gifts.giftPaper.isOpen ||
+      this.bubbles.isOpen
+    )
+      return
+    return { top: this.hud.bottom, bottom: this.bottomTop }
   }
 
   override update(_time: number, deltaMs: number): void {

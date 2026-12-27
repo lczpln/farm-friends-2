@@ -8,6 +8,7 @@ import type { RepairId } from '../constants/repairs'
 import type { ForgeTool } from '../constants/tools'
 import type { FarmRefusal } from '../farming/plots'
 import type { MapId } from '../maps/mapIds'
+import type { FORGE_LINES } from '../mine/forgeEcho'
 import type { AnimalKind, AnimalRefusal, HenRefusal } from '../village/stall'
 import type { ItemStack, PlayerDoc } from '../player/PlayerDoc'
 import type { OrderRefusal } from '../village/orders'
@@ -81,6 +82,7 @@ export function isOnOtherMapReply(value: unknown): value is OnOtherMapReply {
 
 /** The village's people (stage 4): talking to one and trading at Tia Lurdinha's stall. */
 export const VILLAGE_MSG = {
+  sawBow: 'saw-bandstand-bow',
   landmarksReady: 'landmarks-ready',
   restorations: 'restorations',
   bell: 'bell',
@@ -155,6 +157,9 @@ export interface NpcTalkRequest {
 }
 
 export interface NpcSaidReply extends NpcTalkRequest {
+  cidaMemory?: keyof typeof FORGE_LINES
+  pandoraEnding?: true
+  cedinhoRehearsal?: true
   prediction?: string
   primeiraLata?: boolean
   doc?: PlayerDoc

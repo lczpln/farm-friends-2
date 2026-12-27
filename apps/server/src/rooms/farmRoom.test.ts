@@ -2,6 +2,19 @@ import { CloseCode, matchMaker } from '@colyseus/core'
 import { Client, type SeatReservation, type Room } from '@colyseus/sdk'
 import {
   barnStations,
+  FORGE_ECHO,
+  DANCE,
+  CAUSO_MEMORY,
+  causoMemories,
+  danceSpot,
+  VANE_FRAME,
+  danceUnlocked,
+  rehearsalSpot,
+  rememberWolf,
+  invitationReady,
+  firstWolfNight,
+  PANDORA,
+  RIVER_WITNESS,
   DEED,
   crystalOf,
   addItem,
@@ -452,6 +465,120 @@ function fieldCell(): { u: number; v: number; stand: { x: number; y: number } } 
 }
 
 describe('farm room', () => {
+  it(
+    'adds private memories only by a placed vane and the unlocked dance, once even on replay',
+    async () => {
+      const owner = await newFarmer('CasaGalo', 'Casa do Galo')
+      const guest = await newFarmer('LiaGalo', 'Sitio de Lia')
+      const host = store.getPlayer(owner.id)!
+      const doc = store.getPlayer(guest.id)!
+      const position = { x: 21.5, y: 13.5 }
+      const id = host.layout.nextPlacedId++
+      host.layout.placed.push({ id, frame: VANE_FRAME, map: MAP_ID.farm, position })
+      const room = await joinRoom(owner.cookie)
+      const visit = await joinRoom(guest.cookie, 'Casa do Galo')
+      const barrier = async (peer: Room) => {
+        const tick = inbox<TimeReply>(peer, FARM_MSG.time)
+        peer.send(FARM_MSG.time, { clientTime: 1 })
+        await tick.next()
+      }
+      const seat = (peer: Room) =>
+        (matchMaker.getLocalRoomById(peer.roomId).state as unknown as RoomState).farmers.get(peer.sessionId)!
+      Object.assign(seat(visit), { x: 2, y: 2 })
+      visit.send(FARM_MSG.sawCap, id)
+      await barrier(visit)
+      Object.assign(seat(visit), position)
+      visit.send(FARM_MSG.sawCap, id + 1)
+      await barrier(visit)
+      expect(causoMemories(doc)).toEqual([])
+      visit.send(FARM_MSG.sawCap, id)
+      visit.send(FARM_MSG.sawCap, id)
+      await barrier(visit)
+      expect(causoMemories(host)).toEqual([])
+      expect(causoMemories(doc)).toEqual(['saci'])
+      await visit.leave()
+      await room.leave()
+      const spot = danceSpot(maps.village)!
+      doc.location = { mapId: MAP_ID.village, ...spot }
+      const village = await joinRoom(guest.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      Object.assign(seat(village), spot)
+      village.send(VILLAGE_MSG.sawBow)
+      await barrier(village)
+      expect(causoMemories(doc)).toEqual(['saci'])
+      doc.story.seen.push(DANCE.note, DANCE.heard)
+      Object.assign(seat(village), { x: spot.x + 8 })
+      village.send(VILLAGE_MSG.sawBow)
+      await barrier(village)
+      expect(causoMemories(doc)).toEqual(['saci'])
+      Object.assign(seat(village), spot)
+      village.send(VILLAGE_MSG.sawBow)
+      village.send(VILLAGE_MSG.sawBow)
+      await barrier(village)
+      await village.leave()
+      expect(causoMemories(doc)).toEqual(['saci', 'lobo'])
+      for (const marker of [CAUSO_MEMORY.saci, CAUSO_MEMORY.lobo])
+        expect(doc.story.seen.filter((key) => key === marker)).toHaveLength(1)
+    },
+    TIMEOUT_MS,
+  )
+  it(
+    'only the owner at the note can ask the uncle about rehearsal, once and in person',
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(10)
+      try {
+        const owner = await newFarmer('Ensaio', 'Sitio do Ensaio')
+        const guest = await newFarmer('Bailado', 'Sitio do Bailado')
+        const doc = store.getPlayer(owner.id)!
+        const room = await joinRoom(owner.cookie)
+        const visit = await joinRoom(guest.cookie, 'Sitio do Ensaio')
+        const state = matchMaker.getLocalRoomById(room.roomId).state as unknown as RoomState
+        const spot = rehearsalSpot(world.map.spawns.get(MAP_SPAWN.farmFromVillage)!)
+        const attempt = async (peer: Room) => {
+          const time = inbox<TimeReply>(peer, FARM_MSG.time)
+          peer.send(FARM_MSG.readInvitation)
+          peer.send(FARM_MSG.time, { clientTime: 1 })
+          await time.next()
+        }
+        Object.assign(state.farmers.get(visit.sessionId)!, spot)
+        await attempt(visit)
+        expect(store.getPlayer(guest.id)!.story.seen).not.toContain(DANCE.note)
+        await attempt(room)
+        expect(doc.story.seen).not.toContain(DANCE.note)
+        await visit.leave()
+        Object.assign(state.farmers.get(room.sessionId)!, spot)
+        await attempt(room)
+        expect(doc.story.seen).not.toContain(DANCE.note)
+        rememberWolf(doc, 1)
+        room.send(FARM_MSG.readInvitation)
+        room.send(FARM_MSG.readInvitation)
+        await until(() => doc.story.seen.includes(DANCE.note))
+        await room.leave()
+        expect(doc.story.seen.filter((id) => id === DANCE.note)).toHaveLength(1)
+        expect(danceUnlocked(doc)).toBe(false)
+        const post = maps.village.spawns.get(npcSpawn('cedinho', 'posto'))!
+        doc.location = { mapId: MAP_ID.village, x: post.x, y: post.y + 1 }
+        const near = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+        const speech = inbox<NpcSaidReply>(near, VILLAGE_MSG.said)
+        near.send(VILLAGE_MSG.talk, { npc: 'cedinho', forecast: true })
+        expect((await speech.next()).prediction).toBeDefined()
+        expect(danceUnlocked(doc)).toBe(false)
+        near.send(VILLAGE_MSG.talk, { npc: 'cedinho' })
+        const heard = await speech.next()
+        expect(heard.cedinhoRehearsal).toBe(true)
+        expect(danceUnlocked(heard.doc!)).toBe(true)
+        near.send(VILLAGE_MSG.talk, { npc: 'cedinho' })
+        const normal = await speech.next()
+        expect(normal.cedinhoRehearsal).toBeUndefined()
+        expect(normal.line).toBe(0)
+        await near.leave()
+      } finally {
+        clockShiftMs = before
+      }
+    },
+    TIMEOUT_MS,
+  )
+
   it('grants one full-moon crossing to the outdoor owner only, even past midnight', async () => {
     const owner = await newFarmer('AnaLua', 'Sitio da Lua')
     const guest = await newFarmer('IvoLua', 'Sitio do IvoLua')
@@ -491,6 +618,9 @@ describe('farm room', () => {
       room.send(FARM_MSG.werewolf, night + 1)
       await barrier(room)
       expect(doc.werewolfSeen).toBeNull()
+      room.send(FARM_MSG.sawWerewolf, night)
+      await barrier(room)
+      expect(firstWolfNight(doc)).toBeUndefined()
       room.send(FARM_MSG.werewolf, night)
       expect(await inboxOwner.next()).toBe(night)
       expect(doc.werewolfSeen).toBe(night)
@@ -498,6 +628,30 @@ describe('farm room', () => {
       room.send(FARM_MSG.werewolf, night)
       await barrier(room)
       expect(inboxOwner.count).toBe(0)
+      visit.send(FARM_MSG.sawWerewolf, night)
+      await barrier(visit)
+      room.send(FARM_MSG.sawWerewolf, night + 1)
+      await barrier(room)
+      expect(firstWolfNight(doc)).toBeUndefined()
+      expect(invitationReady(doc, at + DAY_MS)).toBe(false)
+      room.send(FARM_MSG.sawWerewolf, night)
+      await barrier(room)
+      expect(firstWolfNight(doc)).toBe(night)
+      expect(invitationReady(doc, at + 3 * HOUR_MS)).toBe(false)
+      const spot = rehearsalSpot(world.map.spawns.get(MAP_SPAWN.farmFromVillage)!)
+      Object.assign(host, spot)
+      clockShiftMs = at + 8 * HOUR_MS - 30_000 - Date.now()
+      room.send(FARM_MSG.readInvitation)
+      await barrier(room)
+      expect(doc.story.seen).not.toContain(DANCE.note)
+      clockShiftMs += 30_000
+      expect(invitationReady(doc, at + 8 * HOUR_MS)).toBe(true)
+      expect(rememberWolf(doc, night + 1)).toBe(false)
+      expect(invitationReady(doc, at + DAY_MS)).toBe(true)
+      room.send(FARM_MSG.readInvitation)
+      await barrier(room)
+      expect(doc.story.seen).toContain(DANCE.note)
+      expect(invitationReady(doc, at + DAY_MS)).toBe(false)
     } finally {
       clockShiftMs = before
       await visit.leave()
@@ -3265,6 +3419,64 @@ describe('village rooms', () => {
   )
 
   it(
+    'keeps Pandora’s sighting personal and outside the catch table, even on a replayed reply',
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(10)
+      try {
+        const owner = await newFarmer('Ponte', 'Sítio da Ponte')
+        const doc = store.getPlayer(owner.id)!
+        const post = maps.village.spawns.get(npcSpawn('ana', 'posto'))!
+        const beside = { mapId: MAP_ID.village, x: post.x, y: post.y + 1 }
+        doc.location = beside
+        doc.repairs.ponte = 1
+        doc.fishing.album.pintado = { caught: 0, bestCm: 0, bestQuality: 0 }
+        doc.story.seen.push('ana:primeira-lata', 'ana:pintado:tres')
+        const village = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+        const reply = inbox<NpcSaidReply>(village, VILLAGE_MSG.said)
+        village.send(VILLAGE_MSG.talk, { npc: 'ana', tip: true })
+        await reply.next()
+        expect(doc.story.seen).not.toContain(PANDORA.clue)
+        // A sighting does not qualify. Chat moves past the locked clue.
+        village.send(VILLAGE_MSG.talk, { npc: 'ana' })
+        expect((await reply.next()).line).toBe(8)
+        expect(doc.story.seen).not.toContain(PANDORA.clue)
+        expect(doc.story.seen).toContain('ana:pintado:quatro')
+        doc.fishing.album.pintado = { caught: 1, bestCm: 102, bestQuality: 1 }
+        village.send(VILLAGE_MSG.talk, { npc: 'ana' })
+        expect((await reply.next()).line).toBe(7)
+        expect(doc.story.seen).toContain(PANDORA.clue)
+        await village.leave()
+        const fishing = structuredClone(doc.fishing)
+        doc.location = { mapId: MAP_ID.river, ...bankOf(maps.river) }
+        const bank = await joinRoom(owner.cookie, undefined, RIVER_ROOM_JOIN_PATH)
+        bank.send(RIVER_WITNESS)
+        await bank.leave()
+        expect(doc.story.seen).not.toContain(PANDORA.witnessed)
+        doc.location = { mapId: MAP_ID.river, ...maps.river.spawns.get(RIVER_SPAWN.fromFarm)! }
+        const river = await joinRoom(owner.cookie, undefined, RIVER_ROOM_JOIN_PATH)
+        river.send(RIVER_WITNESS)
+        river.send(RIVER_WITNESS)
+        await until(() => doc.story.seen.includes(PANDORA.witnessed))
+        await river.leave()
+        expect(doc.story.seen.filter((key) => key === PANDORA.witnessed)).toHaveLength(1)
+        expect(doc.fishing).toEqual(fishing)
+        doc.location = beside
+        const back = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+        const end = inbox<NpcSaidReply>(back, VILLAGE_MSG.said)
+        back.send(VILLAGE_MSG.talk, { npc: 'ana' })
+        expect((await end.next()).pandoraEnding).toBe(true)
+        back.send(VILLAGE_MSG.talk, { npc: 'ana' })
+        expect((await end.next()).line).toBe(9)
+        await back.leave()
+      } finally {
+        clockShiftMs = before
+      }
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
     'sells gear beside Ana by day, equips owned rods and gives one can across visits (#328)',
     async () => {
       const before = clockShiftMs
@@ -4183,6 +4395,43 @@ describe('mine rooms', () => {
       expect(await biaHears.next()).toEqual({ sessionId: luMine.sessionId, ...ring })
       await luMine.leave()
       await biaMine.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'answers Cida’s crystal rhythm only for the miner who played all three taps after hearing the clue',
+    async () => {
+      const floor = 16
+      const { pieces } = maps.mineFloor(floor)
+      const tall = { pieceId: pieces.find((piece) => crystalOf(piece)?.isTall)!.id }
+      const low = { pieceId: pieces.find((piece) => crystalOf(piece)?.isTall === false)!.id }
+      const lu = await newFarmer('LuEco', 'Sítio da Lu eco')
+      const bia = await newFarmer('BiaEco', 'Sítio da Bia eco')
+      const luDoc = enterMine(lu.id)
+      const biaDoc = enterMine(bia.id)
+      luDoc.story.seen.push(FORGE_ECHO.heard)
+      const a = await joinRoom(lu.cookie, { floor }, MINE_ROOM_JOIN_PATH)
+      const b = await joinRoom(bia.cookie, { floor }, MINE_ROOM_JOIN_PATH)
+      const reply = inbox(a, MINE_MSG.echo)
+      const other = inbox(b, MINE_MSG.echo)
+      const heard = inbox(a, FARM_MSG.deed)
+      const overheard = inbox(b, FARM_MSG.deed)
+      await until(() => stateOf(a).farmers?.size === 2)
+      a.send(MINE_MSG.ring, tall)
+      await overheard.next()
+      for (const tap of [tall, tall, low]) b.send(MINE_MSG.ring, tap)
+      await until(() => heard.count === 3)
+      a.send(MINE_MSG.ring, low)
+      await overheard.next()
+      expect(luDoc.story.seen).not.toContain(FORGE_ECHO.answered)
+      expect(biaDoc.story.seen).not.toContain(FORGE_ECHO.answered)
+      for (const tap of [tall, tall, low]) a.send(MINE_MSG.ring, tap)
+      expect(await reply.next()).toEqual(low)
+      expect(luDoc.story.seen).toContain(FORGE_ECHO.answered)
+      expect(other.count).toBe(0)
+      await a.leave()
+      await b.leave()
     },
     TIMEOUT_MS,
   )

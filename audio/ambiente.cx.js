@@ -58,6 +58,27 @@ sfx("amb_vila_noite", { dur: AMB, loop: true, norm: -20, fx: [reverb({ size: 0.8
   noise({ color: "pink", dur: AMB + 0.5, env: [0.4, 0, 1, 0.4], filter: { type: "bp", cutoff: 500, q: 0.6 }, tremolo: { rate: 0.0833, depth: 0.6 }, vol: 0.14 }),
   espalhar(20, AMB, 870, (r) => grilo(4000 + r() * 500, r() * 1.2 - 0.6, 2 + Math.floor(r() * 2))))
 
+// Bilu peeks round the trunk. Two wet tongue clicks, a breath and a quicker, smaller reply.
+// The skin of the mouth makes a sharp little snap over the falling hollow of the throat.
+function estaloBilu(freq, vol, seed) {
+  return [
+    noise({ color: "pink", seed, dur: 0.009, env: [0.001, 0.006, 0.13, 0.009], vol: vol * 0.8,
+      filter: { type: "bp", cutoff: freq * 2.2, q: 1.2 } }),
+    tone({ wave: "fm", fm: { ratio: 1.63, index: 1.8, decay: 0.008 }, freq, to: freq * 0.37, slide: 0.028,
+      dur: 0.029, env: [0.0015, 0.021, 0.09, 0.017], vol, jitter: 0.018, seed }),
+    at(0.009, tone({ wave: "sine", freq: freq * 0.37, to: freq * 0.21, slide: 0.041, dur: 0.043,
+      env: [0.003, 0.035, 0.1, 0.023], vol: vol * 0.52 })),
+  ]
+}
+sfx("bilu_estalos", { norm: -10, fx: [reverb({ size: 0.31, damp: 0.66, mix: 0.16 })] },
+  estaloBilu(1360, 0.89, 960),
+  at(0.093, estaloBilu(1080, 0.74, 961)),
+  at(0.16, noise({ color: "pink", seed: 962, dur: 0.21, env: [0.07, 0.11, 0.12, 0.06], vol: 0.105,
+    filter: { type: "bp", from: 910, to: 1560, q: 2.4 } })),
+  at(0.398, estaloBilu(1190, 0.87, 963)),
+  at(0.472, estaloBilu(1530, 0.68, 964)),
+  at(0.525, estaloBilu(1420, 0.51, 965)))
+
 // ---- far calls (one-shots the client scatters at random over the beds) --------------------------------------------
 // Quiet (-24 dBFS peak, the short knocks of frogs, dogs and hens -22) and wet so they sit back in the bed: the ear should notice one now and then, never a flock.
 const LONGE = () => reverb({ size: 0.8, damp: 0.6, mix: 0.4 })

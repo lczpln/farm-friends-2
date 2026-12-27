@@ -1,6 +1,10 @@
 import { schema, t } from '@colyseus/schema'
 import {
   checkPlace,
+  expectsShoal,
+  knowsPandoraClue,
+  PANDORA,
+  RIVER_WITNESS,
   executeFarmCommand,
   FARM_COMMAND,
   FARM_MSG,
@@ -46,6 +50,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
   override state = new RiverRoomState()
   /** The sky over the river, told to everyone on it. */
   private sky!: SkyFeed
+  private readonly atBridge = new WeakSet<SeatClient>()
   private readonly lines = new CastLines(
     this,
     () => this.deps.maps.river,
@@ -59,6 +64,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(FARM_MSG.command, (client, message) => this.onCommand(client, message))
     this.onMessage(FARM_MSG.hooked, (client) => this.lines.hooked(client))
+    this.onMessage(RIVER_WITNESS, (client) => this.onWitness(client))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
   }
@@ -74,6 +80,26 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
 
   protected override entranceOf(): Vec2 {
     return this.deps.maps.river.spawns.get(RIVER_SPAWN.fromFarm)!
+  }
+
+  protected override seated(client: SeatClient, doc: PlayerDoc, before: FarmerState | undefined): void {
+    if (expectsShoal(doc, this.entranceOf())) this.atBridge.add(client)
+    super.seated(client, doc, before)
+  }
+
+  private onWitness(client: SeatClient): void {
+    const seat = client.userData
+    if (!seat || seat.traveled || seat.replaced || !this.atBridge.delete(client)) return
+    const doc = this.deps.store.getPlayer(seat.auth.playerId)
+    if (
+      !doc ||
+      doc.location.mapId !== MAP_ID.river ||
+      !knowsPandoraClue(doc) ||
+      doc.story.seen.includes(PANDORA.witnessed)
+    )
+      return
+    doc.story.seen.push(PANDORA.witnessed)
+    this.deps.store.markPlayerDirty(doc.id)
   }
 
   protected override waits(client: SeatClient): void {

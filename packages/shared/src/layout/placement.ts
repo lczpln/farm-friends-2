@@ -2,7 +2,7 @@ import { bicaAtLevel } from '../repairs/repairPieces'
 import { LIVESTOCK_DOOR_OFFSET } from '../coop/room'
 import { USE_SIDES } from '../constants/useSides'
 import { MACHINE_IDS, WORKBENCH_FRAME } from '../constants/machines'
-import { TOUCH_DECORATIONS } from '../decoration/touch'
+import { VANE_FRAME, YARD_TOUCH_DECORATIONS } from '../decoration/touch'
 import { isFenceLineBlocked } from '../farming/fenceClearance'
 import { SECOND_BICA_ID, gardenBica, gardenOrigin, originForMove, recordFence } from './gardenLayout'
 import { FOOTPRINT_HALF_SIZE_TILES } from '../constants/movement'
@@ -56,7 +56,7 @@ export const PATH_TARGETS: readonly string[] = [
   ...MACHINE_IDS,
   'casa-pedra',
   'poco',
-  ...TOUCH_DECORATIONS,
+  ...YARD_TOUCH_DECORATIONS,
   'caixote',
   'caixote_sementes',
   'caixa-correio',
@@ -131,7 +131,8 @@ export function checkPlacement(farm: PlacementFarm, ref: MoveRef, position: Vec2
   if (cells.some((cell) => isOffMap(map, cell) || taken.has(cellKey(cell.u, cell.v)))) return PLACEMENT_REFUSAL.occupied
   if (cells.some((cell) => isNearGate(map, cell))) return PLACEMENT_REFUSAL.gate
   const walks = walksFromGate(farm, map, layout)
-  if (!keepsEveryPath(farm, walks)) return PLACEMENT_REFUSAL.path
+  if (!keepsEveryPath(farm, walks, () => walksFromGate(farm, map, farm.doc.layout), piece.id))
+    return PLACEMENT_REFUSAL.path
   const without = () => walksFromGate(farm, map, layout, piece.id)
   if (!keepsUseSides(walks, without)) return PLACEMENT_REFUSAL.front
   return null
@@ -286,12 +287,23 @@ function walksFromGate(farm: PlacementFarm, map: GameMap, layout: FarmLayout, wi
 }
 
 /** Whether a farmer walking in at the gate still reaches every door and thing to use. */
-function keepsEveryPath(farm: PlacementFarm, walks: GateWalks | undefined): boolean {
+function keepsEveryPath(
+  farm: PlacementFarm,
+  walks: GateWalks | undefined,
+  previous?: () => GateWalks | undefined,
+  movingId?: number,
+): boolean {
   if (!walks) return true
   const { map, layout, reached } = walks
-  return usePoints({ ...farm, doc: { ...farm.doc, layout } }, map).every((point) =>
-    reachesNear(map.collision, reached, point, PIECE_REACH_TILES),
-  )
+  let before: GateWalks | undefined
+  return usePoints({ ...farm, doc: { ...farm.doc, layout } }, map).every((point) => {
+    if (reachesNear(map.collision, reached, point, PIECE_REACH_TILES)) return true
+    // A vane fenced in before it had an action must not freeze unrelated moves.
+    if (!previous || !map.pieces.some((p) => p.piece === VANE_FRAME && p.id !== movingId && p.position === point))
+      return false
+    before ??= previous()
+    return !!before && !reachesNear(before.map.collision, before.reached, point, PIECE_REACH_TILES)
+  })
 }
 
 /**
@@ -391,8 +403,9 @@ export function checkGardenPlacement(
   else recordFence(layout, fieldOrigin, origin, size, bica)
   const grown = { ...farm, doc: { ...doc, layout, garden: second ? doc.garden : size } }
   const walks = walksFromGate(grown, map, layout)
-  if (!keepsEveryPath(grown, walks)) return PLACEMENT_REFUSAL.path
-  if (!keepsUseSides(walks, () => walksFromGate(farm, map, doc.layout))) return PLACEMENT_REFUSAL.front
+  const previous = () => walksFromGate(farm, map, doc.layout)
+  if (!keepsEveryPath(grown, walks, previous)) return PLACEMENT_REFUSAL.path
+  if (!keepsUseSides(walks, previous)) return PLACEMENT_REFUSAL.front
   return null
 }
 

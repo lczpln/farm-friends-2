@@ -1,4 +1,7 @@
 import {
+  VILLAGE_MSG,
+  danceSpot,
+  danceUnlocked,
   equippedRodId,
   doorCentre,
   doorAt,
@@ -37,6 +40,7 @@ import {
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
+import { BandstandDance } from '../village/BandstandDance'
 import { VillageRestoration } from '../village/VillageRestoration'
 import { GameAudio } from '../audio/GameAudio'
 import { villageSoundIds } from '../audio/sceneSounds'
@@ -83,6 +87,7 @@ import { ClockSync } from '../net/ClockSync'
 import { joinVillageRoom } from '../net/joinRoom'
 import { reloadIfJoinRequiresEntry } from '../net/outdatedClient'
 import { listenForFriends } from '../net/FriendNotices'
+import { sendIfOpen } from '../net/sendIfOpen'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { ownFarmerName } from '../net/ownFarmerName'
 import { ownFarmer } from '../net/ownFarmer'
@@ -208,6 +213,7 @@ export class VillageScene extends Phaser.Scene {
   private patricia!: PatriciaShop
   private stall!: LurdinhaStall
   private fishingShop!: AnaShop
+  private dance?: BandstandDance
   private restoration!: VillageRestoration
   private donation!: DonationBox
   private forge!: CidaForge
@@ -445,10 +451,15 @@ export class VillageScene extends Phaser.Scene {
       (id) => this.audio.play(id),
     )
     // A gift (#195) changes the doc outside the village's own answers: the room sends it again.
-    onRoomMessage<DocMessage>(room, FARM_MSG.doc, (message) => {
-      Object.assign(this.store.doc, message.doc)
+    const updateDoc = (doc: DocMessage['doc']) => {
+      Object.assign(this.store.doc, doc)
+      if (this.dance && !danceUnlocked(this.store.doc)) {
+        this.dance.destroy()
+        this.dance = undefined
+      }
       this.store.changed()
-    })
+    }
+    onRoomMessage<DocMessage>(room, FARM_MSG.doc, ({ doc }) => updateDoc(doc))
     this.talk = new NpcTalk(
       this,
       room,
@@ -457,6 +468,10 @@ export class VillageScene extends Phaser.Scene {
       () => this.store.doc.look.body,
       () => this.voice.top - NPC_TALK_OVER_BAG,
       (doc) => this.fishingShop.firstCan(doc, this.npcHeadOnScreen('ana')),
+      (doc) => {
+        updateDoc(doc)
+        return () => this.showDance()
+      },
     )
     const shop = {
       scene: this,
@@ -542,6 +557,8 @@ export class VillageScene extends Phaser.Scene {
     this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard)
     this.walker.snapCamera()
     const walker = this.walker
+    this.dance = undefined
+    this.showDance()
     this.restoration = new VillageRestoration({
       scene: this,
       room,
@@ -638,6 +655,17 @@ export class VillageScene extends Phaser.Scene {
     }
   }
 
+  /** The invitation and Cedinho's reply lead here until the player has seen the bow. */
+  private showDance(): void {
+    if (this.dance || this.talk.isOpen || !danceUnlocked(this.store.doc)) return
+    const spot = danceSpot(this.map)
+    if (spot)
+      this.dance = new BandstandDance(this, spot, this.audio, () => {
+        this.dance = undefined
+        if (this.room && danceUnlocked(this.store.doc)) sendIfOpen(this.room, VILLAGE_MSG.sawBow)
+      })
+  }
+
   private step(deltaMs: number): void {
     this.walker!.update(deltaMs, this.restoration.showing)
     this.farmerPin.update(this.time.now)
@@ -656,6 +684,17 @@ export class VillageScene extends Phaser.Scene {
     this.closedHomes.update(this.isOutside)
     this.fair?.update()
     this.donation.update()
+    this.dance?.update(
+      this.player.position,
+      !hidesRoads &&
+        !this.player.isMoving &&
+        !this.bag.isOpen &&
+        !this.donation.isOpen &&
+        !this.orderBoard.isOpen &&
+        !this.hud.isMenuOpen &&
+        !this.bubbles.isOpen,
+      deltaMs,
+    )
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     const feet = this.grassFeet
