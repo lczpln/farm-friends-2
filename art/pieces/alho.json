@@ -297,8 +297,9 @@
      "O": "@terra-arada+1",
      "P": "@terra-arada+3",
      "Q": "@terra-arada-4",
-     "R": "@terra-arada",
-     "S": "@terra-arada-1"
+     "R": "@terra-arada-3",
+     "S": "@terra-arada",
+     "T": "@terra-arada-1"
     },
     "rows": [
      "....................A...........",
@@ -329,12 +330,12 @@
      "..G...........IILM..............",
      ".G.............LLM..............",
      ".............NNNNMOO............",
-     "........PNNPOPPQNQQOON..........",
+     "........PNNPOPPPNPQOON..........",
      "......NPPNNPQQQQNQQQPPONO.......",
-     ".....NNNNNNQQQQQNQQQQQQNOOR.....",
-     "....NNNNNNPPNNNNNNOOOQQQQRR.....",
-     "....NNPPNNNPNNNNNNORRSSORRRS....",
-     "....NNNOONNNNNOOOORRSSSORRSS...."
+     ".....NNNNNNQNRRRNRRRQQQNOOS.....",
+     "....NNNNNNPPNNNNNNOOOQQQQSS.....",
+     "....NNPPNNNPNNNNNNOSSTTOSSST....",
+     "....NNNOONNNNNOOOOSSTTTOSSTT...."
     ]
    }
   }
