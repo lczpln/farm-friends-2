@@ -9,7 +9,6 @@ import {
   type MineRockSize,
 } from '@ff2/shared'
 import { EFFECT } from './effects'
-import { ACTION_ICONS } from './interaction'
 import { LIGHT_MAP_DEPTH, type DaylightKey } from './lighting'
 
 /**
@@ -170,7 +169,8 @@ export const MINE_MOUTH_FRAME = { boarded: 'mina-boca_fechada', open: 'mina-boca
 
 /** The way back up from the floors with no way out (Lucas 2026-12-27): the edge pin with the cart. */
 export const CART_PIN = {
-  icon: ACTION_ICONS.cart,
+  /** Without its rails: their ends touched the ring of the pin (critic). */
+  icon: 'cacamba-sem-trilho',
   /** The cart around its foot (world px): the pin shows once none of it is in view. */
   halfWidth: atDensity(18),
   height: atDensity(26),
