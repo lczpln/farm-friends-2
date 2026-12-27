@@ -35,10 +35,25 @@ function drops(water: CropCard['water']): HTMLElement {
   return row
 }
 
-function card(crop: CropCard, bestPerHour: number): HTMLElement {
-  const share = Math.max(0, crop.profitPerHour) / bestPerHour
-  const bar = el('span', { class: 'wk-barra' }, el('i', {}))
-  bar.style.setProperty('--w', String(share * PERCENT))
+/** What the bars compare: each role of crop leads in one of them. */
+const BARS = [
+  { label: CROP_STAT.profitPerHarvest, of: (crop: CropCard) => crop.profit, format: reis },
+  { label: CROP_STAT.profitPerHour, of: (crop: CropCard) => crop.profitPerHour, format: reis },
+  { label: CROP_STAT.xpPerHour, of: (crop: CropCard) => crop.xpPerHour, format: number },
+]
+
+/** The bars of a crop, each against the best crop's. */
+function bars(crop: CropCard, cards: readonly CropCard[]): HTMLElement {
+  const rows = BARS.map(({ label, of, format }) => {
+    const best = Math.max(...cards.map(of))
+    const bar = el('span', { class: 'wk-barra' }, el('i', {}))
+    bar.style.setProperty('--w', String((Math.max(0, of(crop)) / best) * PERCENT))
+    return el('div', { class: 'wk-lucro' }, el('span', {}, `${label}: ${format(Math.round(of(crop)))}`), bar)
+  })
+  return el('div', { class: 'wk-barras' }, ...rows)
+}
+
+function card(crop: CropCard, cards: readonly CropCard[]): HTMLElement {
   return el(
     'li',
     {
@@ -65,14 +80,7 @@ function card(crop: CropCard, bestPerHour: number): HTMLElement {
       stat(CROP_STAT.harvest, reis(crop.harvestValue)),
       stat(CROP_STAT.xp, number(crop.xp)),
     ),
-    el(
-      'div',
-      { class: 'wk-lucro' },
-      el('span', {}, `${CROP_STAT.profitPerHour}: ${reis(Math.round(crop.profitPerHour))}`),
-      bar,
-    ),
-    // No bar nor order by it: the first crops would lead, though the energy ends long before their hour does.
-    el('div', { class: 'wk-lucro' }, `${CROP_STAT.xpPerHour}: ${number(Math.round(crop.xpPerHour))}`),
+    bars(crop, cards),
     el(
       'div',
       { class: 'wk-clima' },
@@ -85,9 +93,8 @@ function card(crop: CropCard, bestPerHour: number): HTMLElement {
 
 export function cropsSection(): HTMLElement {
   const cards = cropCards()
-  const best = Math.max(...cards.map((crop) => crop.profitPerHour))
   const list = el('ul', { class: 'wk-culturas' })
-  const byId = new Map(cards.map((crop) => [crop.id, card(crop, best)]))
+  const byId = new Map(cards.map((crop) => [crop.id, card(crop, cards)]))
   const show = (order: CropOrder): void => {
     list.replaceChildren(...sortCrops(cards, order).map((crop) => byId.get(crop.id)!))
   }

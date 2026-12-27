@@ -515,6 +515,18 @@ body:not(.buscando) .fora-da-familia,
   font-size: 14px;
 }
 
+/* The numbers in one column and the bars in the other, so the bars start in line. */
+.wk-barras {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.wk-barras .wk-lucro {
+  display: contents;
+}
+
 .wk-barra {
   position: relative;
   flex: 1;
