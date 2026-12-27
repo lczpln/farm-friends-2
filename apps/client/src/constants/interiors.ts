@@ -39,8 +39,13 @@ export const HOUSE_LOOK = {
   castsShadow: new Set<string>(['esteira', 'mesinha', 'banquinho', 'cozinha-armario', HOUSE_PIECE.stove]),
 } as const
 
-/** Where the dust of the work still hangs (tiles) as the farmhouse is seen grown for the first time, over its new part. */
+/**
+ * The farmhouse seen grown for the first time, from inside: the view opens on the new part (tiles), where the dust of the
+ * work still hangs, and goes back to the farmer after `lookMs`. A phone's view on the farmer would leave it out.
+ */
 export const HOUSE_GROWN = {
+  middle: { x: 8, y: 3 },
+  lookMs: 1_500,
   dust: [
     { x: 7, y: 1.5 },
     { x: 9, y: 2.5 },

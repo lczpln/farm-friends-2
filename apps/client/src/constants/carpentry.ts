@@ -2,8 +2,10 @@ import {
   GARDEN_START,
   GARDEN_MARGIN_CELLS,
   isBarnBuildId,
+  isHouseRenovation,
   tileToWorld,
   vec2,
+  type BuildWhat,
   type Vec2,
   BUILD_ID,
   type PlacedBuildId,
@@ -33,6 +35,21 @@ export function buildingCentre(what: unknown, at: Vec2) {
   const foot = tileToWorld(at.x, at.y, vec2())
   if (isBarnBuildId(what)) foot.x = scaffoldFoot(at, what).x + atDensity(7)
   return foot
+}
+
+/** The view of a finished work, in art px: how far over its foot, and how far off the seal over it may be at a side. */
+const FINISH_VIEW = { above: { barn: atDensity(33), house: atDensity(38), other: atDensity(21) }, aside: atDensity(36) }
+
+/**
+ * What the view rests on as Tio finishes a work, given its place (tiles). The farmhouse's place is only where he worked on
+ * it: the view goes from there towards the house's own `house`, as far as the seal over the place stays in sight (#201).
+ */
+export function finishView(what: BuildWhat, at: Vec2, house: Vec2): Vec2 {
+  const { above, aside } = FINISH_VIEW
+  const { x, y } = buildingCentre(what, at)
+  if (!isHouseRenovation(what)) return vec2(x, y - (isBarnBuildId(what) ? above.barn : above.other))
+  const foot = tileToWorld(house.x, house.y, vec2())
+  return vec2(Math.max(x - aside, Math.min(x + aside, foot.x)), foot.y - above.house)
 }
 
 export const SCAFFOLD: Record<PlacedBuildId, string> = {

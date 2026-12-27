@@ -1,7 +1,8 @@
 import {
   BUILD_ID,
-  REPAIR_ID,
+  FARM_PIECE,
   isBarnBuildId,
+  isHouseRenovation,
   DANILO_WALK_SPEED_TILES_PER_SECOND,
   NpcWalker,
   VILLAGE_NPCS,
@@ -15,7 +16,7 @@ import {
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { CHARACTER_CYCLE, FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
-import { buildingCentre } from '../constants/carpentry'
+import { buildingCentre, finishView } from '../constants/carpentry'
 import { DEPTH } from '../constants/depth'
 import { RemoteFigure } from '../net/RemoteFarmers'
 import { RepairSeal } from '../ui/repair/RepairSeal'
@@ -47,7 +48,7 @@ export function completionLine(names: readonly string[]) {
 
 /** A reachable scaffold edge, preferring the front corner. */
 function edge({ map, gate, houseSite }: BuilderParts, site: Vec2, job: Build) {
-  if (typeof job.what === 'object' && job.what.repair === REPAIR_ID.casa) return houseSite().stand
+  if (isHouseRenovation(job.what)) return houseSite().stand
   const greenhouse = typeof job.what === 'object' && job.what.repair === 'estufa'
   const smallRepair = typeof job.what === 'object' && !greenhouse
   // Leave enough room for the builder to clear the greenhouse's collision box.
@@ -137,6 +138,11 @@ export class Builder {
     this.label?.placeFoot(this.figure.foot.x, this.figure.foot.y - FARMER_HEAD_ABOVE_FOOT - 10)
   }
 
+  /** His words over his head, but where a room covers the yard he is in. */
+  showWords(shown: boolean) {
+    this.label?.setAlpha(shown ? 1 : 0)
+  }
+
   private tag(line: string) {
     this.label?.destroy()
     this.label = new PaperTag(this.p.scene, line, DEPTH.names + 4, 8, 5)
@@ -152,8 +158,9 @@ export class Builder {
     this.elapsed = 0
     this.label?.destroy()
     this.label = undefined
-    const pt = buildingCentre(job.what, this.site)
-    this.p.walker().lookAt(pt.x, pt.y - (isBarnBuildId(job.what) ? 66 : 42))
+    const house = this.p.map.pieces.find(({ piece }) => piece === FARM_PIECE.house)!
+    const view = finishView(job.what, this.site, house.position)
+    this.p.walker().lookAt(view.x, view.y)
     const camera = this.p.scene.cameras.main
     this.zoom = camera.zoom
     // The HUD shares this camera. Keep the push inside the six-pixel safe margin on every display.

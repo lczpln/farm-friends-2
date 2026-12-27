@@ -173,6 +173,11 @@ export class WorldWalker {
     this.view.glideTo({ x, y }, ms)
   }
 
+  /** The view is on a world point at once (behind a dark screen), and stays there until a recentre. */
+  cutTo(x: number, y: number): void {
+    this.view.follow({ x, y })
+  }
+
   /** The view glides to where a road leaves the map (a tap on its pin), with the road in sight above its end. */
   lookAtRoadEnd(end: Vec2): void {
     this.view.glideToShare(end, ROAD_END_DOWN_VIEW, CAMERA_RECENTRE_MS)

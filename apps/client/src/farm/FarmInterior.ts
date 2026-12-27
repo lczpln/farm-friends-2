@@ -49,6 +49,7 @@ import type { GameAudio } from '../audio/GameAudio'
 import { farmMapKey, PIECES_ATLAS_KEY, FOOT_SHADOW_KEY } from '../constants/assets'
 import { BARN_SOUNDS } from '../constants/barn'
 import { SOUND } from '../constants/audio'
+import { CAMERA_RECENTRE_MS } from '../constants/camera'
 import { DEPTH } from '../constants/depth'
 import { EFFECT } from '../constants/effects'
 import { ACTION, BUBBLE_ARC_RADIUS, BUBBLE_RADIUS } from '../constants/interaction'
@@ -161,6 +162,12 @@ export class FarmInterior {
   private step?: { progress: number }
   inside = false
   busy = false
+  private showsNewPart = false
+
+  /** The view was sent to the house's new part and is not back yet: nobody is lost, so the farmer's pin stays away. */
+  get guidesView(): boolean {
+    return this.showsNewPart && this.walker.viewFollows
+  }
 
   constructor(
     private scene: Phaser.Scene,
@@ -636,10 +643,19 @@ export class FarmInterior {
           const depth = ROOM_DEPTH + ROOM_LAYER.people + at.y
           this.effects.burst(EFFECT.constructionDust, at, { depth, fromFrame: 0, flipX: false })
         }
+        const { x, y } = tileToWorld(HOUSE_GROWN.middle.x, HOUSE_GROWN.middle.y, vec2())
+        this.walker.cutTo(x, y)
+        this.showsNewPart = true
       },
       () => {
         this.busy = false
         this.say(repairDoneNote(done))
+        const { house, walker } = this
+        this.scene.time.delayedCall(HOUSE_GROWN.lookMs, () => {
+          // A player who dragged the view keeps it where they put it.
+          if (this.house === house && walker.viewFollows) walker.recentre()
+          this.scene.time.delayedCall(CAMERA_RECENTRE_MS, () => (this.showsNewPart = false))
+        })
       },
     )
   }

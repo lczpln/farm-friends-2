@@ -3,7 +3,6 @@ import { ICONS_KEY } from '../constants/entry'
 import { iconFrame } from '../ui/icons'
 import {
   atDensity,
-  REPAIR_ID,
   SECOND_GARDEN_SIGN_ID,
   SECOND_BICA_ID,
   BUILD_ID,
@@ -15,6 +14,7 @@ import {
   HOUR_MS,
   isWorkTime,
   hasFarmRepairSite,
+  isHouseRenovation,
   JOB_HELP_MINUTES,
   MINUTE_MS,
   tileToWorld,
@@ -76,7 +76,7 @@ export class WorkSite {
   private located(job: Build) {
     const what = job.what
     if (!hasFarmRepairSite(what)) return job
-    if (what.repair === REPAIR_ID.casa) return { ...job, place: this.parts.houseSite().place }
+    if (isHouseRenovation(what)) return { ...job, place: this.parts.houseSite().place }
     const piece = this.pieces.find(
       (p) =>
         p.repair === what.repair && (p.piece.id === SECOND_BICA_ID) === ('garden' in what && what.garden === 'second'),
@@ -100,7 +100,11 @@ export class WorkSite {
   get scaffold() {
     return this.builder?.scaffold ?? this.waiting
   }
-  update(ms: number) {
+  /** Out of the yard (`inYard` false) its bar and Tio's words are hidden: they would show over the room. */
+  update(ms: number, inYard: boolean) {
+    this.inYard = inYard
+    this.bar?.setVisible(inYard)
+    this.builder?.showWords(inYard)
     if (!this.parts.ready()) return
     const pending = this.parts.delivery()
     if (pending && pending.startedAt !== this.seen && pending.startedAt !== this.waiting?.startedAt)
@@ -138,6 +142,7 @@ export class WorkSite {
   private tio: RemoteFigure | undefined
   private bar: FramedProgressBar | undefined
   private site: Vec2 | undefined
+  private inYard = true
   private minute = -1
   constructor(private parts: SiteParts) {
     const off = onRoomMessage<BuildHelp>(parts.room, FARM_MSG.buildHelp, (answer) => this.hear(answer))
@@ -192,7 +197,7 @@ export class WorkSite {
       const name = isPlacedBuildId(what)
         ? SCAFFOLD[what]
         : what && hasFarmRepairSite(what)
-          ? what.repair === REPAIR_ID.casa
+          ? isHouseRenovation(what)
             ? houseScaffoldFrame(this.parts.houseSite())
             : repairScaffold(what)
           : undefined
@@ -324,6 +329,7 @@ export class WorkSite {
     impact(this.site)
     const saved = '-' + JOB_HELP_MINUTES + ' min'
     say(answer.name + ' ajudou na obra! ' + saved, DURATION_ICON)
+    if (!this.inYard) return
     const label = scene.add
       .bitmapText(this.bar.x, this.bar.y - SITE.gap, HUD_FONT_KEY, saved)
       .setDepth(DEPTH.names + 2)

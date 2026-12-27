@@ -70,6 +70,7 @@ import {
   withLayout,
   isMovablePiece,
   REPAIR_ID,
+  isHouseRenovation,
   parseFarmLayout,
   type FarmLayout,
   worldToTile,
@@ -739,7 +740,7 @@ export class FarmScene extends Phaser.Scene {
             delivery: () => (session.canWork ? session.store.doc.buildDeliveries?.[0] : undefined),
             reveal: (job: Build) => {
               const at = job.place!
-              const isHouse = typeof job.what === 'object' && job.what.repair === REPAIR_ID.casa
+              const isHouse = isHouseRenovation(job.what)
               const index = this.map.pieces.findIndex(({ piece, position }) =>
                 isHouse
                   ? piece === FARM_PIECE.house
@@ -1906,7 +1907,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   private step(deltaMs: number): void {
-    this.repairPieces?.site?.update(deltaMs)
+    this.repairPieces?.site?.update(deltaMs, this.currentArea === MAP_ID.farm)
     this.syncEdit?.()
     this.oven?.update(!!this.mover?.active || this.currentArea !== MAP_ID.farm, this.bubbles.selectedPiece)
     this.nursery?.update(!!this.mover?.active || this.currentArea !== MAP_ID.farm, this.bubbles.selectedPiece)
@@ -1923,7 +1924,10 @@ export class FarmScene extends Phaser.Scene {
     this.interior?.update()
     this.farmerPin.update(
       this.time.now,
-      this.gardenGate?.guidesView || this.secondGate?.guidesView || this.tour?.guidesView,
+      this.gardenGate?.guidesView ||
+        this.secondGate?.guidesView ||
+        this.tour?.guidesView ||
+        this.interior?.guidesView,
     )
     if (!this.interior?.busy && !this.gardenGate?.movesFarmer && !this.secondGate?.movesFarmer)
       this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)

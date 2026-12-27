@@ -6,7 +6,7 @@ import type { Vec2 } from '../iso/vector'
 import { USE_POINT_OFFSET } from '../layout/placement'
 import type { GameMap, MapPiece } from '../maps/GameMap'
 import { reachableCells, reachesNear } from '../pathfinding/reachable'
-import type { PlayerDoc } from '../player/PlayerDoc'
+import type { BuildWhat, PlayerDoc } from '../player/PlayerDoc'
 import { repairLevelOf } from './repairs'
 
 /** How many renovations the farmhouse has had (#201): 0 is the house every farm starts with. */
@@ -14,9 +14,14 @@ export function houseTierOf(doc: PlayerDoc): number {
   return repairLevelOf(doc, REPAIR_ID.casa)
 }
 
+/** Whether a job of Tio Cedinho's is a renovation of the farmhouse. */
+export function isHouseRenovation(what: BuildWhat): boolean {
+  return typeof what === 'object' && what.repair === REPAIR_ID.casa
+}
+
 /** Whether Tio Cedinho is renovating the farmhouse now. */
 export function isHouseUnderWork(doc: PlayerDoc): boolean {
-  return doc.builds.some(({ what }) => typeof what === 'object' && what.repair === REPAIR_ID.casa)
+  return doc.builds.some(({ what }) => isHouseRenovation(what))
 }
 
 /**
@@ -51,6 +56,8 @@ const WORK = {
   step: 0.25,
   /** How near Tio must be able to come to his spot from the gate. */
   reach: 0.5,
+  /** Alone, he hammers this far from the house's front corner. */
+  corner: 1,
   /** He never stands this near the door's step. */
   doorway: 1.2,
 } as const
@@ -109,13 +116,13 @@ function besideScaffold(map: GameMap, walls: Bounds, canStand: CanStand): HouseW
   return undefined
 }
 
-/** Tio alone at a wall, the two the player sees first; in front he keeps off the way to the door. */
+/** Tio alone at a wall, the two the player sees first, not at their very corner; in front he keeps off the way to the door. */
 function besideWall(walls: Bounds, doorstep: Vec2, canStand: CanStand): HouseWorkSite | undefined {
   const { u0, v0, u1, v1 } = walls
   const out = WORK.gap + FOOTPRINT_HALF_SIZE_TILES
   const spots: HouseWorkSite[] = [
-    ...along(v1, v0).map((v) => ({ place: { x: u1, y: v }, scaffold: null, stand: { x: u1 + out, y: v } })),
-    ...along(u1, u0)
+    ...along(v1 - WORK.corner, v0).map((v) => ({ place: { x: u1, y: v }, scaffold: null, stand: { x: u1 + out, y: v } })),
+    ...along(u1 - WORK.corner, u0)
       .filter((u) => Math.abs(u - doorstep.x) >= WORK.doorway)
       .map((u) => ({ place: { x: u, y: v1 }, scaffold: null, stand: { x: u, y: v1 + out } })),
     ...along(v1, v0).map((v) => ({ place: { x: u0, y: v }, scaffold: null, stand: { x: u0 - out, y: v } })),
