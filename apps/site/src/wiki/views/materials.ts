@@ -10,5 +10,7 @@ export const materialList = (materials: readonly Material[]): HTMLElement =>
   el(
     'span',
     { class: 'wk-materiais' },
-    ...materials.map((material) => named(material.icon, BUILDINGS.material(number(material.qty), material.name))),
+    ...materials.map((material) =>
+      named(material.icon, BUILDINGS.material(material.qty, number(material.qty), material.name)),
+    ),
   )
