@@ -1,6 +1,6 @@
 /**
- * Writes the floors of A Lavra (#180, docs/design/mine.md): one map per band of five floors (maps/mina-1.tmj,
- * mina-2.tmj, mina-3.tmj), all on the dark `pedra-mina` stone. A floor is a cave block: a wall of slate along the
+ * Writes the floors of A Lavra (#180, docs/design/mine.md): one map per band of five floors (maps/mina-1.tmj
+ * to mina-6.tmj), all on the dark `pedra-mina` stone. A floor is a cave block: a wall of slate along the
  * two back edges, the bank under the two front edges (GroundBanks, as on the farm), outcrops inside that differ by
  * band, a stone ledge back to the village, and the zones where the day's rocks (#181) and the stair down
  * (#183) may stand. Deeper bands are tighter, with more outcrops and less of the miners' gear.
@@ -63,9 +63,26 @@ const OUTCROP_CLUSTERS: readonly (readonly Placed[])[] = [
     [SPIRES, 0.3, -0.15],
     [LOW_SPIRES, 0.4, 0.6],
   ],
+  [
+    [SPIRES, 0.1, 0.05],
+    [LOW_SPIRES, -0.55, -0.2],
+  ],
+  [
+    [LOW_SPIRES, 0.5, -0.45],
+    [SPIRES, -0.1, 0.1],
+    [LOW_SPIRES, -0.65, 0.4],
+  ],
 ]
-/** The ground an outcrop blocks, from its middle to each side (tiles). */
-const OUTCROP_HALF = { u: 0.9, v: 0.7 } as const
+/** The ground an outcrop blocks, from its middle to each side (tiles): up to the foot of the stalagmites. */
+const OUTCROP_HALF = { u: 0.6, v: 0.5 } as const
+/** The ground a tall stalagmite blocks where it stands alone; the low ones block nothing. */
+const LONE_SPIRES_HALF = { u: 0.35, v: 0.35 } as const
+
+/** The crystals of a deep band: they grow at the foot of the wall, among its low stalagmites. */
+interface CrystalFrames {
+  tall: string
+  low: string
+}
 
 /** What one band's floor looks like. */
 interface MineFloorLayout {
@@ -75,6 +92,8 @@ interface MineFloorLayout {
   /** The miners' gear by the way in, the empty cart (#190) among it. */
   gear: readonly Placed[]
   spires: readonly Placed[]
+  /** The deep bands' crystals (Lucas 2026-12-26): by the wall only, for the open floor belongs to the rocks to break. */
+  crystals?: CrystalFrames
   /** Torches (`tocha`), always lit: the only light underground but floor 1's bit of daylight (Lucas 2026-12-17). */
   torches: readonly Placed[]
   /** Where the day's rocks may stand: kept clear of outcrops, gear and the way in. */
@@ -223,6 +242,134 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
       { u0: 18, v0: 17, u1: 20, v1: 19 },
     ],
   },
+  // Floors 16-20: the first gems. Amethyst grows along the wall; the last crate the miners brought this far.
+  'mina-4': {
+    note: 'A Lavra, floors 16-20 (band 4): the amethyst gallery',
+    outcrops: [
+      [5, 16.6],
+      [17.6, 13.4],
+      [19.4, 7],
+      [13.6, 4.6],
+      [9.2, 21.8],
+    ],
+    gear: [
+      ['caixote', 16.6, 16.2],
+      [MINE_CART_PIECE, 14.6, 14.8],
+    ],
+    spires: [
+      [LOW_SPIRES, 6.3, 17.4],
+      [SPIRES, 21.4, 12.2],
+      [LOW_SPIRES, 22.3, 12.8],
+      [LOW_SPIRES, 8.1, 22.7],
+      [LOW_SPIRES, 18.2, 5.6],
+    ],
+    crystals: { tall: 'zona-mina-ametista', low: 'zona-mina-ametista-baixo' },
+    torches: [
+      ['tocha', 15.8, 13.4],
+      ['tocha', 3.55, 13],
+      ['tocha', 12.2, 18.6],
+      ['tocha', 6.4, 20.6],
+      ['tocha', 20.6, 14.6],
+      ['tocha', 10, 4.3],
+    ],
+    rocks: [
+      TEST_ROCK_AREA,
+      { u0: 14, v0: 7, u1: 17, v1: 11 },
+      { u0: 4, v0: 8, u1: 5, v1: 12 },
+      { u0: 15, v0: 21, u1: 20, v1: 23 },
+    ],
+    stair: [
+      { u0: 7, v0: 17, u1: 10, v1: 19 },
+      { u0: 18, v0: 16, u1: 20, v1: 19 },
+    ],
+  },
+  // Floors 21-25: the golden gallery, imperial topaz along the wall, more stalagmites on the floor.
+  'mina-5': {
+    note: 'A Lavra, floors 21-25 (band 5): the golden gallery',
+    outcrops: [
+      [4.8, 6.4],
+      [5.4, 16.4],
+      [16.8, 15.6],
+      [19.6, 9],
+      [14.4, 4.8],
+      [9.6, 21.6],
+      [21.8, 16.8],
+    ],
+    gear: [
+      ['barril', 14.6, 21.2],
+      [MINE_CART_PIECE, 12.4, 18.6],
+    ],
+    spires: [
+      [LOW_SPIRES, 6.2, 5.2],
+      [SPIRES, 6, 21.4],
+      [LOW_SPIRES, 6.9, 22],
+      [LOW_SPIRES, 20.8, 10.2],
+      [LOW_SPIRES, 14.2, 13.8],
+      [LOW_SPIRES, 23.6, 21.4],
+    ],
+    crystals: { tall: 'zona-mina-topazio', low: 'zona-mina-topazio-baixo' },
+    torches: [
+      ['tocha', 13.6, 17.3],
+      ['tocha', 3.55, 14.4],
+      ['tocha', 12.4, 14],
+      ['tocha', 17.2, 19.4],
+      ['tocha', 21.4, 13.4],
+      ['tocha', 8.6, 4.3],
+    ],
+    rocks: [
+      TEST_ROCK_AREA,
+      { u0: 13, v0: 7, u1: 17, v1: 11 },
+      { u0: 4, v0: 8, u1: 5, v1: 12 },
+      { u0: 16, v0: 21, u1: 21, v1: 23 },
+    ],
+    stair: [
+      { u0: 7, v0: 14, u1: 10, v1: 16 },
+      { u0: 18, v0: 18, u1: 20, v1: 19 },
+    ],
+  },
+  // Floors 26-30: a dark grotto, fewer torches, lit by the diamonds in the wall. Nobody left anything down here.
+  'mina-6': {
+    note: 'A Lavra, floors 26-30 (band 6): the diamond grotto',
+    outcrops: [
+      [4.9, 13.8],
+      [6.4, 19.6],
+      [17.8, 13.6],
+      [19.2, 6],
+      [13.2, 4.7],
+      [21.6, 10.6],
+      [10.4, 18],
+      [16, 19.8],
+    ],
+    gear: [[MINE_CART_PIECE, 13.8, 15.4]],
+    spires: [
+      [SPIRES, 5, 5.6],
+      [LOW_SPIRES, 5.9, 4.8],
+      [LOW_SPIRES, 7.3, 20.6],
+      [LOW_SPIRES, 20.4, 5.4],
+      [SPIRES, 23, 15.6],
+      [LOW_SPIRES, 11.8, 17.2],
+      [LOW_SPIRES, 14.6, 22.4],
+      [LOW_SPIRES, 18.9, 12.4],
+    ],
+    crystals: { tall: 'zona-mina-diamante', low: 'zona-mina-diamante-baixo' },
+    torches: [
+      ['tocha', 15.1, 14.2],
+      ['tocha', 3.55, 17.8],
+      ['tocha', 12.4, 21],
+      ['tocha', 20.4, 14.4],
+      ['tocha', 9, 4.3],
+    ],
+    rocks: [
+      TEST_ROCK_AREA,
+      { u0: 14, v0: 7, u1: 17, v1: 11 },
+      { u0: 4, v0: 8, u1: 5, v1: 12 },
+      { u0: 18, v0: 20, u1: 22, v1: 23 },
+    ],
+    stair: [
+      { u0: 6, v0: 16, u1: 8, v1: 17 },
+      { u0: 19, v0: 16, u1: 21, v1: 18 },
+    ],
+  },
 }
 
 /** Three stone tiles beyond the front bank, shared by all floors. */
@@ -231,8 +378,14 @@ const ARRIVAL = [(EXIT.u0 + EXIT.u1 + 1) / 2, EXIT.v0 - 1.5] as const
 /** A cart ride (#184) ends with the farmer stepping out this far in front of the cart (towards the camera, tiles). */
 const CART_ARRIVAL_IN_FRONT_TILES = 1.4
 
+/** What grows at the foot of the wall: low stalagmites, and in the deep bands crystals, a tall cluster then a low one. */
+function wallFoot(i: number, crystals?: CrystalFrames): string {
+  if (!crystals) return LOW_SPIRES
+  return i % 4 === 1 ? crystals.tall : crystals.low
+}
+
 /** Only the existing wall band blocks movement. Stalagmites hug the walls and frame the opening. */
-function caveEdges(cart: Placed): Placed[] {
+function caveEdges(cart: Placed, crystals?: CrystalFrames): Placed[] {
   const edges: Placed[] = [
     [SPIRES, 8, 25.4],
     [LOW_SPIRES, 9, 25.3],
@@ -251,8 +404,8 @@ function caveEdges(cart: Placed): Placed[] {
     edges.push([i % 3 === 0 ? HIGH_WALL : LOW_WALL, along, inset])
     if (i > 0) edges.push([i % 3 === 1 ? HIGH_WALL : LOW_WALL, inset, along])
     if (i % 2 === 1) {
-      edges.push([LOW_SPIRES, along + 0.5, 2.6])
-      if (Math.abs(along - cart[2]) > RAIL_STEP) edges.push([LOW_SPIRES, 2.65, along - 0.4])
+      edges.push([wallFoot(i, crystals), along + 0.5, 2.6])
+      if (Math.abs(along - cart[2]) > RAIL_STEP) edges.push([wallFoot(i + 2, crystals), 2.65, along - 0.4])
     }
   }
   return edges
@@ -265,10 +418,10 @@ function outcropPieces(outcrops: readonly TilePoint[]): Placed[] {
   )
 }
 
-/** The ground an outcrop blocks: its pieces have no footprint of their own. */
-function outcropBlocker([u, v]: TilePoint): CellRect {
+/** The ground a standing thing blocks: stalagmites have no footprint of their own. */
+function blockerAt([u, v]: TilePoint, half: { u: number; v: number }): CellRect {
   // A cell rect counts its last cell in, so its far side is one tile less.
-  return { u0: u - OUTCROP_HALF.u, v0: v - OUTCROP_HALF.v, u1: u + OUTCROP_HALF.u - 1, v1: v + OUTCROP_HALF.v - 1 }
+  return { u0: u - half.u, v0: v - half.v, u1: u + half.u - 1, v1: v + half.v - 1 }
 }
 
 /** Keep the track under the wheels when the cart leaves in the -u direction (MineCart.roll). */
@@ -319,7 +472,7 @@ function writeFloor(file: MineMapFile): void {
   const decorativeGear = layout.gear.filter(([frame]) => frame !== MINE_CART_PIECE)
   map.addPieces([
     ['tocha', EXIT.u1 + 1.5, EXIT.v0 - 0.5],
-    ...caveEdges(cart),
+    ...caveEdges(cart, layout.crystals),
     ...track(cart),
     ...layout.spires,
     ...outcropPieces(layout.outcrops),
@@ -330,7 +483,8 @@ function writeFloor(file: MineMapFile): void {
   // The miners' leftover gear (including decorative caixote) is scenery, never farm props.
   map.addPieces(decorativeGear, { scenery: true })
   for (const rect of EDGE_BLOCKERS) map.addCollision(rect)
-  for (const outcrop of layout.outcrops) map.addCollision(outcropBlocker(outcrop))
+  for (const outcrop of layout.outcrops) map.addCollision(blockerAt(outcrop, OUTCROP_HALF))
+  for (const [frame, u, v] of layout.spires) if (frame === SPIRES) map.addCollision(blockerAt([u, v], LONE_SPIRES_HALF))
   map.addSpawn(DEFAULT_SPAWN, ...ARRIVAL)
   map.addSpawn(MAP_SPAWN.mineFromMouth, ...ARRIVAL)
   map.addSpawn(MAP_SPAWN.mineFromCart, cart[1], cart[2] + CART_ARRIVAL_IN_FRONT_TILES)

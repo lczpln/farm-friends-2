@@ -499,7 +499,7 @@ export class MineScene extends Phaser.Scene {
       payoutFrom: () => space.payoutFrom(),
       targets,
     })
-    this.rocks = new MineRocks(this, this.shadows, this.floor, {
+    this.rocks = new MineRocks(this, this.shadows, this.lighting, this.floor, {
       standing: (piece, image) => this.interactions.addPiece(piece, image, MINE_ROCK_TARGET),
       gone: (pieceId) => this.interactions.removePiece(pieceId),
     })

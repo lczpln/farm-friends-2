@@ -5,7 +5,7 @@ Status: **numbers approved by the owner, 2026-12-15** (issue #178). The code rea
 
 ## The mine
 
-- **15 floors** in 3 bands of 5. The cart stops at floors **1, 6 and 11**.
+- **30 floors** in 6 bands of 5 (Lucas 2026-12-26; 15 before). The cart stops at floors **1, 6, 11, 16, 21 and 26**.
 - Opens at **Nível 4**, with a letter from Dona Cida.
 - **10 rocks per floor**, each drawing its ore from the floor's odds below and, apart from it, its size: 4 in 10 are big,
   whatever they hold (Lucas 2026-12-26; before, the size followed the ore). Farm rocks stay stone only.
@@ -23,6 +23,9 @@ A small rock (Lucas 2026-12-26: the harder the ore the more hits, and a better p
 | Copper | 3 | 2 | 1 | 1 | 1 to 2 | ferro |
 | Silver | - | 4 | 3 | 2 | 1 to 2 | bronze (Nível 10) |
 | Gold | - | - | 5 | 4 | 1 | prata (Nível 22) |
+| Amethyst | - | - | 6 | 5 | 1 | prata (Nível 22) |
+| Imperial topaz | - | - | - | 7 | 1 | ouro (Nível 41) |
+| Diamond | - | - | - | 12 | 1 | ouro (Nível 41) |
 
 - `hitsToBreak`: the ore's hits (`MINE_ORE_HITS`) less one per pickaxe tier above the weakest that breaks it, never
   below 1. A **big rock** always adds 2 hits and gives 1 unit more (`MINE_BIG_ROCK_ADDS`).
@@ -37,32 +40,44 @@ A small rock (Lucas 2026-12-26: the harder the ore the more hits, and a better p
   Nível 35, so `minerio-ouro` sells for `GOLD_ORE_SELL_PRICE` (proposed 2,000 réis). Rule: from Nível 22 to 35 the
   best mine trip for gold (only big gold rocks, 7 blows of 2 energy for 2 ores = 286 réis per energy; 333 with the ouro pickaxe) pays less per energy
   than a plain harvest of the newest seed (`newestSeedReisPerEnergy`: Nível 22 tomate 457, 26 morango 547,
-  30 milho-pipoca 590, 35 cebola 613). `goldPrice.test.ts` checks it.
+  30 milho-pipoca 590, 35 cebola 613). `orePrice.test.ts` checks it.
+- **Gems are only for selling for now** (Lucas 2026-12-26): amethyst 2,400, imperial topaz 3,600, diamond 8,000
+  (`GEM_SELL_PRICE`). The same rule holds for the best rock of each (a big diamond with the ouro pickaxe: 28 energy for
+  16,000 = 571 per energy, against 637 for the garden at Nível 41), and clearing a band alone pays at most a third of a
+  casual day: floors 26-30 take 117 energy for 18,800 réis at Nível 22 (30 % of the day) and 158 for 38,100 at Nível 41
+  (19 %). `bandIncome` works it out; the same test checks it.
 
 ## Ore odds by floor f (percent of the floor's rocks)
 
 - copper = f ≤ 7 ? 20 + (f − 1) × 2.5 : 35 − (f − 7)
 - silver = f < 4 ? 0 : f ≤ 5 ? 3 × (f − 3) : 6 + (f − 5) × 1.9
 - gold = f < 9 ? 0 : 2 + (f − 9) × 1.67
+- from floor 16 on, each share goes evenly from its first floor to floor 30 (`DEEP_ODDS`): copper 26 to 18, silver 25,
+  gold 10 to 5, amethyst 3 to 7, topaz (from 21) 2 to 5, diamond (from 26) 1 to 2
 - stone gets the rest
 
-| Floor | 1 | 4 | 5 | 7 | 9 | 11 | 15 |
-|---|---|---|---|---|---|---|---|
-| Copper | 20 | 27.5 | 30 | 35 | 33 | 31 | 27 |
-| Silver | 0 | 3 | 6 | 9.8 | 13.6 | 17.4 | 25 |
-| Gold | 0 | 0 | 0 | 0 | 2 | 5.34 | 12.02 |
+| Floor | 1 | 4 | 5 | 7 | 9 | 11 | 15 | 16 | 21 | 26 | 30 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Copper | 20 | 27.5 | 30 | 35 | 33 | 31 | 27 | 26 | 23.1 | 20.3 | 18 |
+| Silver | 0 | 3 | 6 | 9.8 | 13.6 | 17.4 | 25 | 25 | 25 | 25 | 25 |
+| Gold | 0 | 0 | 0 | 0 | 2 | 5.34 | 12.02 | 10 | 8.2 | 6.4 | 5 |
+| Amethyst | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 4.4 | 5.9 | 7 |
+| Topaz | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 3.7 | 5 |
+| Diamond | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 |
 
 ## In the code (issue #179)
 
 - Map id `mina`, played on one Tiled map per band of five floors (#180): `maps/mina-1.tmj` (floors 1-5),
-  `mina-2.tmj` (6-10), `mina-3.tmj` (11-15), written by `pnpm map:mine` (tools/make-mine-map.ts) on the dark
+  `mina-2.tmj` (6-10) and so on to `mina-6.tmj` (26-30), written by `pnpm map:mine` (tools/make-mine-map.ts) on the dark
   `pedra-mina` stone. Each is a cave block: slate walls along the back edges, the bank under the front edges, outcrops
   that differ by band, zones `rochas` (where the day's rocks may stand, #181) and `escada` (where the stair may open,
   #183, never sharing a cell with a rock zone; `pnpm check:maps` checks both are free and walkable), standing torches
   (`tocha`), and a three-tile stone ledge beyond the front bank. Its door `para-morro` leads back to the Morro's spawn
   `da-mina`. Arrivals through the mouth or a stair stand just inside the ledge. Cart stops retain their own spawn.
   The slate and stalagmites have no footprint: the back wall band and a blocker under each outcrop stop movement.
-  Brown stone is what breaks, blue-grey stone is the cave: no brown boulder may stand there as scenery. The cart and track share
+  Brown stone is what breaks, blue-grey stone is the cave: no brown boulder may stand there as scenery.
+  Tall stalagmites block, low ones do not. The deep bands' crystals (`zona-mina-ametista|topazio|diamante`) grow only at
+  the foot of the wall and glow (`PIECE_LIGHTS`); on the open floor they would read as gems to break. The cart and track share
   `mina-cacamba.glb`, with the wheels drawn over static two-tile rail sections running towards the wall along -u.
   Shared `mineMapFileOfFloor` picks the file. Dev-login builds can enter with `?debug&mina=<floor>`.
 - Light (Lucas 2026-12-17): no day and night underground. Each floor has one fixed light (client `constants/mine.ts`

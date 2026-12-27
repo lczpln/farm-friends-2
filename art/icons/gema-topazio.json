@@ -1,0 +1,53 @@
+{
+ "id": "gema-topazio",
+ "label": "Topázio imperial",
+ "outline": {
+  "place": "outside"
+ },
+ "note": "Mine gem (floors 21 and deeper): an emerald cut stone, orange turning pink; the frame is the item id.",
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "h": "#fff3d6",
+   "l": "#ffc48a",
+   "m": "#ff9458",
+   "d": "#e0605c",
+   "e": "#a83a5a"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".........hllllllllllll..........",
+   "........hhhllllllllllmm.........",
+   ".......hhhhllllllllllmmm........",
+   "......hhhhhhllllllllmmmmm.......",
+   ".....hhhhhhhllllllllmmmmmm......",
+   ".....lhhhhhhlllllmmmmmmmmmd.....",
+   ".....lllhhhlllllmmmmmmmmddd.....",
+   ".....lllllllhhlmmmmmmmddddd.....",
+   ".....lllllllhllmmmmmmmddddd.....",
+   ".....lllllllhlmmmmmmmmddddd.....",
+   ".....llllllllmmmmmmmmmddddd.....",
+   ".....lllllllmmmmmmmmmmddddd.....",
+   ".....llllllmmmmmmmmmmmddddd.....",
+   ".....lllllmmmmmmmmmmmdddddd.....",
+   ".....lllllmmmmmmmmmmddddddd.....",
+   ".....lllllmmmmmmmmmdddddddd.....",
+   ".....lllllmmmmmmmmddddddddd.....",
+   ".....llldddmmmmmmddddeeeddd.....",
+   ".....lddddddmmmmddddeeeeeed.....",
+   ".....dddddddeeeeeeeeeeeeee......",
+   "......ddddddeeeeeeeeeeeee.......",
+   ".......ddddeeeeeeeeeeeee........",
+   "........dddeeeeeeeeeeee.........",
+   ".........deeeeeeeeeeee..........",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

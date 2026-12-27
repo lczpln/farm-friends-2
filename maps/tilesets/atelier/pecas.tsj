@@ -5,7 +5,7 @@
  "name": "pecas",
  "tilewidth": 690,
  "tileheight": 732,
- "tilecount": 548,
+ "tilecount": 560,
  "columns": 0,
  "margin": 0,
  "spacing": 0,
@@ -22096,6 +22096,384 @@
   },
   {
    "id": 501,
+   "image": "pecas/rocha_pequena-ametista.png",
+   "imagewidth": 32,
+   "imageheight": 30,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "rocha"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Pequena Ametista"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "rocha_pequena-ametista"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 16,
+      "y": 15,
+      "polygon": [
+       {
+        "x": -2.66,
+        "y": -6.98
+       },
+       {
+        "x": 14.37,
+        "y": 1.53
+       },
+       {
+        "x": 2.02,
+        "y": 7.71
+       },
+       {
+        "x": -15.01,
+        "y": -0.81
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 502,
+   "image": "pecas/rocha_pequena-topazio.png",
+   "imagewidth": 32,
+   "imageheight": 30,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "rocha"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Pequena Topazio"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "rocha_pequena-topazio"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 16,
+      "y": 15,
+      "polygon": [
+       {
+        "x": -2.66,
+        "y": -6.98
+       },
+       {
+        "x": 14.37,
+        "y": 1.53
+       },
+       {
+        "x": 2.02,
+        "y": 7.71
+       },
+       {
+        "x": -15.01,
+        "y": -0.81
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 503,
+   "image": "pecas/rocha_pequena-diamante.png",
+   "imagewidth": 32,
+   "imageheight": 30,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "rocha"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Pequena Diamante"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "rocha_pequena-diamante"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 16,
+      "y": 15,
+      "polygon": [
+       {
+        "x": -2.66,
+        "y": -6.98
+       },
+       {
+        "x": 14.37,
+        "y": 1.53
+       },
+       {
+        "x": 2.02,
+        "y": 7.71
+       },
+       {
+        "x": -15.01,
+        "y": -0.81
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 504,
+   "image": "pecas/rocha_grande-ametista.png",
+   "imagewidth": 68,
+   "imageheight": 88,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "rocha"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Grande Ametista"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "rocha_grande-ametista"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 34,
+      "y": 44,
+      "polygon": [
+       {
+        "x": -5.49,
+        "y": -19.41
+       },
+       {
+        "x": 38.48,
+        "y": 2.58
+       },
+       {
+        "x": 5.18,
+        "y": 19.23
+       },
+       {
+        "x": -38.8,
+        "y": -2.76
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 505,
+   "image": "pecas/rocha_grande-topazio.png",
+   "imagewidth": 68,
+   "imageheight": 88,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "rocha"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Grande Topazio"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "rocha_grande-topazio"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 34,
+      "y": 44,
+      "polygon": [
+       {
+        "x": -5.49,
+        "y": -19.41
+       },
+       {
+        "x": 38.48,
+        "y": 2.58
+       },
+       {
+        "x": 5.18,
+        "y": 19.23
+       },
+       {
+        "x": -38.8,
+        "y": -2.76
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 506,
+   "image": "pecas/rocha_grande-diamante.png",
+   "imagewidth": 68,
+   "imageheight": 88,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "rocha"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Grande Diamante"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "rocha_grande-diamante"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 34,
+      "y": 44,
+      "polygon": [
+       {
+        "x": -5.49,
+        "y": -19.41
+       },
+       {
+        "x": 38.48,
+        "y": 2.58
+       },
+       {
+        "x": 5.18,
+        "y": 19.23
+       },
+       {
+        "x": -38.8,
+        "y": -2.76
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 507,
    "image": "pecas/rochedo.png",
    "imagewidth": 76,
    "imageheight": 110,
@@ -22153,7 +22531,7 @@
    }
   },
   {
-   "id": 502,
+   "id": 508,
    "image": "pecas/roda-d-agua.png",
    "imagewidth": 224,
    "imageheight": 242,
@@ -22211,7 +22589,7 @@
    }
   },
   {
-   "id": 503,
+   "id": 509,
    "image": "pecas/semente-mao.png",
    "imagewidth": 6,
    "imageheight": 8,
@@ -22269,7 +22647,7 @@
    }
   },
   {
-   "id": 504,
+   "id": 510,
    "image": "pecas/silo.png",
    "imagewidth": 160,
    "imageheight": 314,
@@ -22327,7 +22705,7 @@
    }
   },
   {
-   "id": 505,
+   "id": 511,
    "image": "pecas/sino-de-vento.png",
    "imagewidth": 60,
    "imageheight": 122,
@@ -22385,7 +22763,7 @@
    }
   },
   {
-   "id": 506,
+   "id": 512,
    "image": "pecas/tapete-de-fuxico.png",
    "imagewidth": 88,
    "imageheight": 48,
@@ -22443,7 +22821,7 @@
    }
   },
   {
-   "id": 507,
+   "id": 513,
    "image": "pecas/termometro.png",
    "imagewidth": 30,
    "imageheight": 72,
@@ -22501,7 +22879,7 @@
    }
   },
   {
-   "id": 508,
+   "id": 514,
    "image": "pecas/tocha.png",
    "imagewidth": 34,
    "imageheight": 118,
@@ -22559,7 +22937,7 @@
    }
   },
   {
-   "id": 509,
+   "id": 515,
    "image": "pecas/toco.png",
    "imagewidth": 42,
    "imageheight": 42,
@@ -22617,7 +22995,7 @@
    }
   },
   {
-   "id": 510,
+   "id": 516,
    "image": "pecas/toco_muda.png",
    "imagewidth": 44,
    "imageheight": 132,
@@ -22680,7 +23058,7 @@
    }
   },
   {
-   "id": 511,
+   "id": 517,
    "image": "pecas/tomate.png",
    "imagewidth": 36,
    "imageheight": 96,
@@ -22698,7 +23076,7 @@
    ]
   },
   {
-   "id": 512,
+   "id": 518,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -22721,7 +23099,7 @@
    ]
   },
   {
-   "id": 513,
+   "id": 519,
    "image": "pecas/algodao_broto.png",
    "imagewidth": 14,
    "imageheight": 20,
@@ -22744,7 +23122,7 @@
    ]
   },
   {
-   "id": 514,
+   "id": 520,
    "image": "pecas/tomate_jovem.png",
    "imagewidth": 18,
    "imageheight": 28,
@@ -22767,7 +23145,7 @@
    ]
   },
   {
-   "id": 515,
+   "id": 521,
    "image": "pecas/tomate_flor.png",
    "imagewidth": 34,
    "imageheight": 92,
@@ -22790,7 +23168,7 @@
    ]
   },
   {
-   "id": 516,
+   "id": 522,
    "image": "pecas/tomate_verde.png",
    "imagewidth": 36,
    "imageheight": 96,
@@ -22813,7 +23191,7 @@
    ]
   },
   {
-   "id": 517,
+   "id": 523,
    "image": "pecas/tomate.png",
    "imagewidth": 36,
    "imageheight": 96,
@@ -22836,7 +23214,7 @@
    ]
   },
   {
-   "id": 518,
+   "id": 524,
    "image": "pecas/tora.png",
    "imagewidth": 26,
    "imageheight": 38,
@@ -22894,7 +23272,7 @@
    }
   },
   {
-   "id": 519,
+   "id": 525,
    "image": "pecas/torre.png",
    "imagewidth": 304,
    "imageheight": 732,
@@ -22952,7 +23330,7 @@
    }
   },
   {
-   "id": 520,
+   "id": 526,
    "image": "pecas/torre.png",
    "imagewidth": 304,
    "imageheight": 732,
@@ -23015,7 +23393,7 @@
    }
   },
   {
-   "id": 521,
+   "id": 527,
    "image": "pecas/torre_ruina.png",
    "imagewidth": 264,
    "imageheight": 608,
@@ -23078,7 +23456,7 @@
    }
   },
   {
-   "id": 522,
+   "id": 528,
    "image": "pecas/tufo.png",
    "imagewidth": 18,
    "imageheight": 26,
@@ -23096,7 +23474,7 @@
    ]
   },
   {
-   "id": 523,
+   "id": 529,
    "image": "pecas/tufo_p.png",
    "imagewidth": 10,
    "imageheight": 18,
@@ -23119,7 +23497,7 @@
    ]
   },
   {
-   "id": 524,
+   "id": 530,
    "image": "pecas/tufo.png",
    "imagewidth": 18,
    "imageheight": 26,
@@ -23142,7 +23520,7 @@
    ]
   },
   {
-   "id": 525,
+   "id": 531,
    "image": "pecas/tufo_g.png",
    "imagewidth": 24,
    "imageheight": 34,
@@ -23165,7 +23543,7 @@
    ]
   },
   {
-   "id": 526,
+   "id": 532,
    "image": "pecas/tufo_capim.png",
    "imagewidth": 14,
    "imageheight": 28,
@@ -23188,7 +23566,7 @@
    ]
   },
   {
-   "id": 527,
+   "id": 533,
    "image": "pecas/tufo_flor.png",
    "imagewidth": 18,
    "imageheight": 26,
@@ -23211,7 +23589,7 @@
    ]
   },
   {
-   "id": 528,
+   "id": 534,
    "image": "pecas/tufo_ralo.png",
    "imagewidth": 14,
    "imageheight": 18,
@@ -23234,7 +23612,7 @@
    ]
   },
   {
-   "id": 529,
+   "id": 535,
    "image": "pecas/varal-de-roupas.png",
    "imagewidth": 102,
    "imageheight": 140,
@@ -23292,7 +23670,7 @@
    }
   },
   {
-   "id": 530,
+   "id": 536,
    "image": "pecas/vaso-de-flor.png",
    "imagewidth": 48,
    "imageheight": 100,
@@ -23350,7 +23728,7 @@
    }
   },
   {
-   "id": 531,
+   "id": 537,
    "image": "pecas/venda.png",
    "imagewidth": 352,
    "imageheight": 388,
@@ -23408,7 +23786,7 @@
    }
   },
   {
-   "id": 532,
+   "id": 538,
    "image": "pecas/viola-caipira.png",
    "imagewidth": 54,
    "imageheight": 144,
@@ -23466,7 +23844,7 @@
    }
   },
   {
-   "id": 533,
+   "id": 539,
    "image": "pecas/viveiro-passaro-bicando.png",
    "imagewidth": 20,
    "imageheight": 24,
@@ -23484,7 +23862,7 @@
    ]
   },
   {
-   "id": 534,
+   "id": 540,
    "image": "pecas/viveiro-passaro-pousado.png",
    "imagewidth": 20,
    "imageheight": 24,
@@ -23502,7 +23880,7 @@
    ]
   },
   {
-   "id": 535,
+   "id": 541,
    "image": "pecas/viveiro-passaro-saltando.png",
    "imagewidth": 20,
    "imageheight": 28,
@@ -23520,7 +23898,7 @@
    ]
   },
   {
-   "id": 536,
+   "id": 542,
    "image": "pecas/viveiro.png",
    "imagewidth": 142,
    "imageheight": 152,
@@ -23578,7 +23956,7 @@
    }
   },
   {
-   "id": 537,
+   "id": 543,
    "image": "pecas/viveiro.png",
    "imagewidth": 142,
    "imageheight": 152,
@@ -23641,7 +24019,7 @@
    }
   },
   {
-   "id": 538,
+   "id": 544,
    "image": "pecas/viveiro_consertado.png",
    "imagewidth": 140,
    "imageheight": 146,
@@ -23704,7 +24082,7 @@
    }
   },
   {
-   "id": 539,
+   "id": 545,
    "image": "pecas/zona-mina-agulhas-baixas.png",
    "imagewidth": 30,
    "imageheight": 50,
@@ -23722,7 +24100,7 @@
    ]
   },
   {
-   "id": 540,
+   "id": 546,
    "image": "pecas/zona-mina-agulhas.png",
    "imagewidth": 48,
    "imageheight": 78,
@@ -23740,7 +24118,43 @@
    ]
   },
   {
-   "id": 541,
+   "id": 547,
+   "image": "pecas/zona-mina-ametista-baixo.png",
+   "imagewidth": 32,
+   "imageheight": 46,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "zona-mina-ametista-baixo"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "zona-mina-ametista-baixo"
+    }
+   ]
+  },
+  {
+   "id": 548,
+   "image": "pecas/zona-mina-ametista.png",
+   "imagewidth": 50,
+   "imageheight": 88,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "zona-mina-ametista"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "zona-mina-ametista"
+    }
+   ]
+  },
+  {
+   "id": 549,
    "image": "pecas/zona-mina-crista.png",
    "imagewidth": 118,
    "imageheight": 250,
@@ -23758,7 +24172,43 @@
    ]
   },
   {
-   "id": 542,
+   "id": 550,
+   "image": "pecas/zona-mina-diamante-baixo.png",
+   "imagewidth": 32,
+   "imageheight": 46,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "zona-mina-diamante-baixo"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "zona-mina-diamante-baixo"
+    }
+   ]
+  },
+  {
+   "id": 551,
+   "image": "pecas/zona-mina-diamante.png",
+   "imagewidth": 50,
+   "imageheight": 88,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "zona-mina-diamante"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "zona-mina-diamante"
+    }
+   ]
+  },
+  {
+   "id": 552,
    "image": "pecas/zona-mina-lajes.png",
    "imagewidth": 108,
    "imageheight": 206,
@@ -23776,7 +24226,43 @@
    ]
   },
   {
-   "id": 543,
+   "id": 553,
+   "image": "pecas/zona-mina-topazio-baixo.png",
+   "imagewidth": 32,
+   "imageheight": 46,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "zona-mina-topazio-baixo"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "zona-mina-topazio-baixo"
+    }
+   ]
+  },
+  {
+   "id": 554,
+   "image": "pecas/zona-mina-topazio.png",
+   "imagewidth": 50,
+   "imageheight": 88,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "zona-mina-topazio"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "zona-mina-topazio"
+    }
+   ]
+  },
+  {
+   "id": 555,
    "image": "pecas/zona-mina-trilhos.png",
    "imagewidth": 90,
    "imageheight": 54,
@@ -23794,7 +24280,7 @@
    ]
   },
   {
-   "id": 544,
+   "id": 556,
    "image": "pecas/zona-sitio-argila.png",
    "imagewidth": 28,
    "imageheight": 42,
@@ -23812,7 +24298,7 @@
    ]
   },
   {
-   "id": 545,
+   "id": 557,
    "image": "pecas/zona-sitio-cogumelo.png",
    "imagewidth": 28,
    "imageheight": 40,
@@ -23830,7 +24316,7 @@
    ]
   },
   {
-   "id": 546,
+   "id": 558,
    "image": "pecas/zona-sitio-pequi.png",
    "imagewidth": 24,
    "imageheight": 40,
@@ -23848,7 +24334,7 @@
    ]
   },
   {
-   "id": 547,
+   "id": 559,
    "image": "pecas/zona-sitio-pinhao.png",
    "imagewidth": 22,
    "imageheight": 40,

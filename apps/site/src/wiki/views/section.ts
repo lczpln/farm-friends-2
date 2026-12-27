@@ -77,8 +77,12 @@ export interface TableOptions {
   searchable?: boolean
 }
 
+/** A column's name as text: a heading may be a picture with its name. */
+const labelOf = (head: string | HTMLElement | undefined): string | undefined =>
+  typeof head === 'string' ? head : (head?.textContent ?? undefined)
+
 export function table(
-  head: readonly string[],
+  head: readonly (string | HTMLElement)[],
   rows: readonly (readonly Child[])[],
   options: TableOptions = {},
 ): HTMLElement {
@@ -99,7 +103,7 @@ export function table(
             [SEARCH_ATTR.extra]: levelColumn < 0 ? undefined : `${CROP_STAT.level} ${cells[levelColumn]}`,
           },
       ...cells.map((cell, column) =>
-        el('td', { 'data-l': head[column], class: isNumeric(column) ? 'n' : undefined }, cell),
+        el('td', { 'data-l': labelOf(head[column]), class: isNumeric(column) ? 'n' : undefined }, cell),
       ),
     ),
   )
