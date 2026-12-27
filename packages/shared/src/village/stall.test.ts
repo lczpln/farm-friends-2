@@ -7,6 +7,7 @@ import { createPlayerDoc } from '../player/createPlayerDoc'
 import { newBarnAnimal, takeBarnArrivalCalls } from '../barn/barn'
 import {
   buyAnimal,
+  buyFeedAtStall,
   isAnimalKind,
   buyHen,
   buySeedAtStall,
@@ -129,7 +130,7 @@ describe('animal stalls', () => {
     d.coop.size = 4
     addItem(d.inventory, 'milho', INVENTORY.stackMax * (INVENTORY.bagSlots - d.inventory.length))
     const bag = d.inventory.map((stack) => ({ ...stack }))
-    expect(buySeedAtStall(d, 'racao', 1, brazilAt(5))).toBe(FARM_REFUSAL.bagFull)
+    expect(buyFeedAtStall(d, 1, brazilAt(5), true)).toBe(FARM_REFUSAL.bagFull)
     expect(buyHen(d, brazilAt(5), true)).toBeNull()
     expect(d.wallet.reis).toBe(0)
     expect(d.inventory).toEqual(bag)
@@ -153,10 +154,12 @@ describe('animal stalls', () => {
   })
   it('sells feed in whole portions for 150 reis at the daytime stall', () => {
     const d = doc(300)
-    expect(buySeedAtStall(d, 'racao', -1, brazilAt(10))).toBe(FARM_REFUSAL.noFeed)
-    expect(buySeedAtStall(d, 'racao', 2, brazilAt(19))).toBe(FARM_REFUSAL.stallClosed)
-    expect(buySeedAtStall(d, 'racao', 2, brazilAt(10))).toBeNull()
-    expect(buySeedAtStall(d, 'racao', 1, brazilAt(10))).toBe(FARM_REFUSAL.notEnoughMoney)
+    expect(buySeedAtStall(d, 'racao', 1, brazilAt(10))).toBe(FARM_REFUSAL.noSeed)
+    expect(buyFeedAtStall(d, 2, brazilAt(10), false)).toBe(FARM_REFUSAL.stallClosed)
+    expect(buyFeedAtStall(d, -1, brazilAt(10), true)).toBe(FARM_REFUSAL.noFeed)
+    expect(buyFeedAtStall(d, 2, brazilAt(19), true)).toBe(FARM_REFUSAL.stallClosed)
+    expect(buyFeedAtStall(d, 2, brazilAt(10), true)).toBeNull()
+    expect(buyFeedAtStall(d, 1, brazilAt(10), true)).toBe(FARM_REFUSAL.notEnoughMoney)
     expect(countOf(d.inventory, 'racao')).toBe(2)
     expect(d.wallet.reis).toBe(0)
   })

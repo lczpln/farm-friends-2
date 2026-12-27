@@ -19,6 +19,8 @@ import {
   VILLAGE_PIECE,
   PLAYER_GROUP_MAX,
   buyAnimal,
+  buyFeedAtStall,
+  COOP_ITEM_ID,
   isAnimalKind,
   buySeedAtStall,
   buyFishingGear,
@@ -160,7 +162,8 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       if (isRecord(message) && isAnimalKind(message.kind)) this.onBuyAnimal(client, message.kind)
     })
     this.onMessage(VILLAGE_MSG.buyHen, (client) => this.onBuyAnimal(client, 'galinha', true))
-    this.onMessage(VILLAGE_MSG.stallBuy, (client, message) => this.onStallBuy(client, message))
+    this.onMessage(VILLAGE_MSG.stallBuy, (client, message) => this.onStallBuy(client, message, 'lurdinha'))
+    this.onMessage(VILLAGE_MSG.buyFeed, (client, message) => this.onStallBuy(client, message, 'patricia'))
     this.onMessage(VILLAGE_MSG.donate, (client, message) => this.onDonate(client, message))
     this.onMessage(VILLAGE_MSG.readGoldenBook, (client) => this.onReadGoldenBook(client))
     this.onMessage(VILLAGE_MSG.readOrders, (client) => this.onReadOrders(client))
@@ -373,22 +376,26 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     } satisfies AnimalResultReply)
   }
 
-  private onStallBuy(client: SeatClient, message: unknown): void {
+  private onStallBuy(client: SeatClient, message: unknown, vendor: 'lurdinha' | 'patricia'): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const session = client.userData
     if (!farmer || !session || !isRecord(message)) return
-    if (typeof message.seedId !== 'string' || typeof message.qty !== 'number' || !Number.isInteger(message.qty)) return
+    const itemId = vendor === 'patricia' ? COOP_ITEM_ID.racao : message.seedId
+    if (typeof itemId !== 'string' || typeof message.qty !== 'number' || !Number.isInteger(message.qty)) return
     const doc = this.deps.store.getPlayer(session.auth.playerId)
     if (!doc) return
     const now = this.deps.now()
-    const atPost = this.npcs.isAtPost('lurdinha', { x: farmer.x, y: farmer.y }, now)
-    const refusal = buySeedAtStall(doc, message.seedId, message.qty, now, atPost)
+    const atPost = this.npcs.isAtPost(vendor, { x: farmer.x, y: farmer.y }, now)
+    const refusal =
+      vendor === 'patricia'
+        ? buyFeedAtStall(doc, message.qty, now, atPost)
+        : buySeedAtStall(doc, itemId, message.qty, now, atPost)
     if (!refusal) this.deps.store.markPlayerDirty(session.auth.playerId)
     client.send(VILLAGE_MSG.stallResult, {
       action: 'buy',
       doc,
       serverTime: now,
-      itemId: message.seedId,
+      itemId,
       qty: message.qty,
       refusal: refusal ?? undefined,
     } satisfies StallResultReply)

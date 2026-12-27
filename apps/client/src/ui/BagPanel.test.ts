@@ -4,6 +4,7 @@ import type Phaser from 'phaser'
 import { describe, expect, it, vi } from 'vitest'
 import { MYSTERY_COLOUR, TRADE_FEEL } from '../constants/shop'
 import { levelLock } from './bag/shopModel'
+import { StallTrade } from '../village/StallTrade'
 import { PatriciaShop } from '../village/PatriciaShop'
 import type { LurdinhaStallParts } from '../village/LurdinhaStall'
 import type { NpcTalk } from '../village/NpcTalk'
@@ -342,7 +343,7 @@ describe('a trade on the action plank', () => {
 })
 
 describe('BagPanel shop controls', () => {
-  it('shows the whole grid with Patricia’s hen and two level-gated animals and restores the icon atlas in the next shop', () => {
+  it('opens Patricia’s grid on feed before the animals and restores the icon atlas in the next shop', () => {
     const { scene, images } = makeScene()
     const bag = new BagPanel(scene, [], vi.fn(), makeStore())
     const doc = {
@@ -350,33 +351,36 @@ describe('BagPanel shop controls', () => {
       coop: { size: 4, hens: [] },
       barn: { size: 4, animals: [] },
       wallet: { reis: 16000 },
+      inventory: [],
       reputation: 0,
       reputationDay: 0,
     }
     const send = vi.fn()
     const shop = new PatriciaShop(
-      {
+      new StallTrade({
         scene,
         bag,
         room: { onMessage: vi.fn(), send, connection: { isOpen: true } },
         store: { doc, now: () => 0 },
         toast: { show: vi.fn() },
-      } as unknown as LurdinhaStallParts,
+      } as unknown as LurdinhaStallParts),
       {} as NpcTalk,
     )
     shop.open()
     const slots = images.filter((image) => image.visible && image.texture === BAG_SLOT.key)
     expect(slots).toHaveLength(BAG.columns * 3)
     const icon = images.find((image) => image.visible && image.texture === LOADING_HEN.textureKey)
-    expect(icon).toMatchObject({ x: slots[0]!.x, y: slots[0]!.y })
-    expect(bag.footer()?.name).toBe('Galinha')
+    expect(icon).toMatchObject({ x: slots[1]!.x, y: slots[1]!.y })
+    expect(bag.footer()).toMatchObject({ name: 'Ração', amount: 150 })
     const tap = (x: number, y: number) => {
       capturedContent!.onPointerDown?.(x, y)
       capturedContent!.onTap(x, y)
     }
+    tap(slots[1]!.x, slots[1]!.y)
+    expect(bag.footer()?.name).toBe('Galinha')
     for (const [index, kind, level, price, name] of [
-      [1, 'vaca', 30, 8000, 'Vaca'],
-      [2, 'cabra', 34, 15000, 'Cabra'],
+      [2, 'vaca', 30, 8000, 'Vaca'],
+      [3, 'cabra', 34, 15000, 'Cabra'],
     ] as const) {
       const animal = images.find((i) => i.visible && i.texture === 'personagem_' + kind)!
       expect(animal).toMatchObject({ x: slots[index]!.x, y: slots[index]!.y, tint: MYSTERY_COLOUR })
@@ -397,7 +401,8 @@ describe('BagPanel shop controls', () => {
         tabIcon: 'semente',
         title: () => 'Comprar',
         emptyTitle: 'Vazio',
-        entries: () => [{ itemId: 'racao', quality: 0, qty: 0, label: '' }],
+        entries: () =>
+          ['semente-rabanete', 'semente-alface'].map((itemId) => ({ itemId, quality: 0, qty: 0, label: '' })),
         dealOf: () => ({ kind: 'price', qty: 1, unit: 150 }),
       },
     ])
