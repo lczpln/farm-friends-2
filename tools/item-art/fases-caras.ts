@@ -2,9 +2,9 @@
 import { HEART, broadLeaf } from './broad-leaf'
 import { FLAT_CROP } from './crop-accept'
 import type { CropPiece, Stage } from './crop-piece'
-import { mound, plant, setOff, stage } from './fases-kit'
+import { type RipeMound, plant, ripeUnderground, setOff, stage } from './fases-kit'
 import { plantedPiece } from './fases-raizes'
-import { type Pt, line, nudge, put, tiltedBall, tube } from './icon-kit'
+import { type Pt, line, nudge, put, tiltedBall } from './icon-kit'
 import type { Canvas } from './painter'
 
 /** A stake of raw wood, two px thick, from its foot to its top. */
@@ -111,7 +111,7 @@ function caraDoAr(): Stage[] {
   ]
 }
 
-// ---------- Cará: a tent of three stakes thick with heart leaves, one great shaggy root standing in front ----------
+// ---------- Cará: a tent of three stakes thick with heart leaves, yellowing over the great hill its root raises ----------
 
 /** The tent's stakes: x of the foot and of the top off the middle. */
 const TENT: readonly (readonly [foot: number, top: number])[] = [
@@ -131,72 +131,47 @@ const TENT_LEAVES: readonly (readonly [u: number, up: number, deg: number, tone:
   [0.64, 0.26, 50, 0],
 ]
 
-/** The great yam's rootlets: from the root to their tip, off its middle. */
-const YAM_ROOTLETS: readonly (readonly [from: Pt, to: Pt])[] = [
-  [
-    [-6, -3],
-    [-8, -7],
-  ],
-  [
-    [0, -5],
-    [-1, -8],
-  ],
-  [
-    [-11, 0],
-    [-15, -2],
-  ],
+/** Which of TENT_LEAVES have turned yellow on the ripe plant (the rest are green), and which have already fallen. */
+const TENT_YELLOW: readonly number[] = [0, 1, 3, 5, 6]
+const TENT_FALLEN: readonly number[] = [2]
+/** Fallen leaves lying round the ripe plant's hill: x off the middle, px up from the foot, degrees. */
+const TENT_LITTER: readonly (readonly [x: number, up: number, deg: number])[] = [
+  [-13, 1, 165],
+  [15, -1, 12],
 ]
-/** The great yam: a long shaggy brown root lying across the mound, its thick end cut to the white flesh. */
-function greatYam(c: Canvas, cx: number): void {
-  const [x, y, turn] = [cx - 1, c.H - 8, -0.18]
-  const [ux, uy] = [Math.cos(turn), Math.sin(turn)]
-  setOff(c, (layer) => {
-    for (const [from, to] of YAM_ROOTLETS)
-      line([x + from[0], y + from[1]], [x + to[0], y + to[1]], (px, py) => put(layer, px, py, 'terra', 1))
-    tube(layer, [x - ux * 15, y - uy * 15 + 2], [x - ux * 3, y - uy * 3], 1, 5.4, 'terra', {
-      base: 1,
-      range: 2,
-      round: true,
-    })
-    tube(layer, [x - ux * 3, y - uy * 3], [x + ux * 9, y + uy * 9], 5.4, 6.4, 'terra', { base: 1, range: 2 })
-    // the rough skin: short dark dashes along it
-    for (const [dx, dy] of [
-      [-10, 0],
-      [-5, 2],
-      [-3, -2],
-      [1, 1],
-      [4, -3],
-      [5, 3],
-    ] as const)
-      for (const k of [0, 1]) nudge(layer, Math.round(x + dx + k), Math.round(y + dy), -2)
-    // the cut end
-    const [ex, ey] = [x + ux * 9.5, y + uy * 9.5]
-    tiltedBall(layer, ex, ey, 3.6, 6.4, turn, 'terra', { base: -3, range: 0 })
-    tiltedBall(layer, ex + 0.3, ey, 2.7, 5.4, turn, 'algodao', { base: 2, range: 1, dither: false })
+const YAM_MOUND: RipeMound = { half: 18, height: 11, crown: 0, look: 'threeLumps' }
+
+/** The tent of stakes and its leaves over the foot (cx, foot), `tall` px high; `ripe`, it has turned yellow. */
+function tent(c: Canvas, cx: number, foot: number, tall: number, size: number, count: number, ripe = false): void {
+  const w = c.W
+  for (const [from, to] of TENT) stake(c, [cx + (from * w) / 50, foot], [cx + to, foot - tall])
+  TENT_LEAVES.slice(TENT_LEAVES.length - count).forEach(([u, up, deg, tone], i) => {
+    if (ripe && TENT_FALLEN.includes(i)) return
+    const yellow = ripe && TENT_YELLOW.includes(i)
+    yamLeaf(
+      c,
+      [cx + (u * w) / 2, foot - tall * up],
+      deg,
+      size,
+      yellow ? 'palha' : 'folha-fria',
+      tone - (yellow ? 1 : 0),
+    )
   })
-  mound(c, cx, 14)
 }
 
-function tentYam(w: number, h: number, size: number, count: number, old: boolean): Canvas {
-  return plant(w, h, (c, cx, foot) => {
-    const tall = foot - 3
-    for (const [from, to] of TENT) stake(c, [cx + (from * w) / 50, foot], [cx + to, foot - tall])
-    TENT_LEAVES.slice(TENT_LEAVES.length - count).forEach(([u, up, deg, tone], i) => {
-      const at: Pt = [cx + (u * w) / 2, foot - tall * up]
-      yamLeaf(c, at, deg, size, old && i % 4 === 1 ? 'palha' : 'folha-fria', tone)
-    })
-  })
-}
+const tentYam = (w: number, h: number, size: number, count: number): Canvas =>
+  plant(w, h, (c, cx, foot) => tent(c, cx, foot, foot - 3, size, count))
 
 function cara(): Stage[] {
-  const m = tentYam(52, 52, 14, 8, true)
-  greatYam(m, 26)
   return [
     plantedPiece('Muda', 'terra', 0, ['grama', 1]),
     stage('broto', 'Broto', sproutUp()),
-    stage('jovem', 'Jovem', tentYam(40, 34, 10, 4, false)),
-    stage('crescida', 'Crescida', tentYam(50, 48, 14, 8, false)),
-    stage('maduro', 'Maduro', m),
+    stage('jovem', 'Jovem', tentYam(40, 34, 10, 4)),
+    stage('crescida', 'Crescida', tentYam(50, 48, 14, 8)),
+    ripeUnderground(52, 52, YAM_MOUND, (c, cx, foot) => {
+      tent(c, cx, foot, 44, 13, 8, true)
+      for (const [x, up, deg] of TENT_LITTER) yamLeaf(c, [cx + x, foot - up], deg, 9, 'palha', -1)
+    }),
   ]
 }
 
@@ -211,7 +186,7 @@ export const CROPS: readonly CropPiece[] = [
   [
     'cara',
     'Cará',
-    'Crop: yam by stage (tuber in its mound, sprout, young vine on a small tent of stakes, tent thick with heart leaves, one great brown root cut white in front of it). One plant per plot tile.',
+    'Crop: yam by stage (tuber in its mound, sprout, young vine on a small tent of stakes, tent thick with heart leaves, its leaves yellow over the raised, cracked hill of soil). One plant per plot tile.',
     cara(),
     FLAT_CROP,
   ],

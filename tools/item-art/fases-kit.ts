@@ -4,7 +4,7 @@
  * row, in the middle: the piece stands on the plot tile there.
  */
 import type { Stage } from './crop-piece'
-import { MOUND_FRONT } from './heaved-soil'
+import { MOUND_FRONT, type MoundLook, heavedSoil } from './heaved-soil'
 import { type Pt, ball, canvas, leaf, line, nudge, put, tiltedBall } from './icon-kit'
 import type { Canvas } from './painter'
 
@@ -27,6 +27,26 @@ export function buriedStage(key: string, label: string, plant: Canvas, soil: Can
   const [, , rows, legend] = stage(key, label, plant)
   const [soilRows, soilLegend] = soil.rows()
   return [key, label, rows, legend, { own: true, soil: { rows: soilRows, legend: soilLegend }, below: MOUND_FRONT }]
+}
+
+/** A ripe root crop's mound: half its width, its height, how far up it the plant leaves the soil (art px), its shape. */
+export interface RipeMound {
+  half: number
+  height: number
+  crown: number
+  look: MoundLook
+}
+
+/** The ripe stage of a crop dug from the soil: `draw` paints the plant from its crown (cx, foot) on the mound. */
+export function ripeUnderground(
+  w: number,
+  h: number,
+  mound: RipeMound,
+  draw: (c: Canvas, cx: number, foot: number) => void,
+): Stage {
+  const c = canvas(w, h)
+  draw(c, w / 2, h - 1 - MOUND_FRONT - mound.crown)
+  return buriedStage('maduro', 'Maduro', c, heavedSoil(w, h, mound.half, mound.height, mound.look))
 }
 
 /** A small mound of tilled soil at the foot (cx, the canvas's bottom row), lit from the upper left. */

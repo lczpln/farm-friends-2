@@ -2,9 +2,8 @@
 import { type BroadLeafOptions, HEART, LANCE, broadLeaf } from './broad-leaf'
 import { FLAT_CROP } from './crop-accept'
 import type { CropPiece, Stage } from './crop-piece'
-import { blade, blossom, buriedStage, plant, seedMound, stage, stalk } from './fases-kit'
-import { MOUND_FRONT, type MoundLook, heavedSoil } from './heaved-soil'
-import { type Pt, canvas, line, put, tiltedBall, tube } from './icon-kit'
+import { type RipeMound, blade, blossom, plant, ripeUnderground, seedMound, stage, stalk } from './fases-kit'
+import { type Pt, line, put, tiltedBall, tube } from './icon-kit'
 import type { Canvas } from './painter'
 
 /** What is planted instead of a seed: a piece of the root, half out of its mound, with a green bud. */
@@ -20,26 +19,6 @@ export function plantedPiece(
   put(c, 11, 1, bud[0], bud[1] - 1)
   put(c, 12, 0, bud[0], bud[1] + 1)
   return stage('semente', label, c)
-}
-
-/** A ripe root crop's mound: half its width, its height, how far up it the plant leaves the soil (art px), its shape. */
-interface RipeMound {
-  half: number
-  height: number
-  crown: number
-  look: MoundLook
-}
-
-/** The ripe stage of a crop dug from the soil: `draw` paints the plant from its crown (cx, foot) on the mound. */
-function ripeUnderground(
-  w: number,
-  h: number,
-  mound: RipeMound,
-  draw: (c: Canvas, cx: number, foot: number) => void,
-): Stage {
-  const c = canvas(w, h)
-  draw(c, w / 2, h - 1 - MOUND_FRONT - mound.crown)
-  return buriedStage('maduro', 'Maduro', c, heavedSoil(w, h, mound.half, mound.height, mound.look))
 }
 
 // ---------- Inhame (taro): big heart leaves hung from tall stalks, dry and hanging over the soil its corms raise ----------
