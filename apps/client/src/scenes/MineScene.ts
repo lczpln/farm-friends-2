@@ -59,6 +59,7 @@ import { FarmFeel } from '../farm/FarmFeel'
 import { ScreenSpace } from '../farm/ScreenSpace'
 import { WorkEffects } from '../farm/WorkEffects'
 import { MineBats } from '../mine/MineBats'
+import { CartPin } from '../mine/CartPin'
 import { MineCart } from '../mine/MineCart'
 import { MineCrystals } from '../mine/MineCrystals'
 import { MineMining } from '../mine/MineMining'
@@ -91,6 +92,8 @@ import { BagFullNote } from '../ui/BagFullNote'
 import { PaperNote } from '../ui/kit/PaperNote'
 import { BagPanel } from '../ui/BagPanel'
 import { FarmHud } from '../ui/FarmHud'
+import type { PlacePin } from '../trail/PlacePin'
+import type { FreeBand } from '../ui/EdgePin'
 import { FarmerPin } from '../ui/FarmerPin'
 import { GiftFlow } from '../ui/friends/GiftFlow'
 import { FloatingLabels } from '../ui/kit/FloatingLabels'
@@ -172,7 +175,8 @@ export class MineScene extends Phaser.Scene {
   private hud!: FarmHud
   private farmerPin!: FarmerPin
   /** The way out to the forest, on the first floor only (Lucas 2026-12-27). */
-  private forestPin: ForestPin | undefined
+  /** Points at the way back from off the screen: the forest's tree on the first floor, the cart on every other. */
+  private wayBackPin: PlacePin | undefined
   private bag!: BagPanel
   private gifts!: GiftFlow
   private toast!: Toast
@@ -452,16 +456,11 @@ export class MineScene extends Phaser.Scene {
       others: this.remote,
       flames: torchFlames(pieceImages),
     })
-    this.farmerPin = new FarmerPin(
-      this,
-      this.player.sprite,
-      () => ({ top: this.hud.bottom, bottom: this.voice.top }),
-      () => {
-        this.audio.play(SOUND.tap)
-        walker.recentre()
-      },
-    )
-    this.forestPin = exit ? this.pinTheWayOut(exit, walker) : undefined
+    this.farmerPin = new FarmerPin(this, this.player.sprite, this.pinBand, () => {
+      this.audio.play(SOUND.tap)
+      walker.recentre()
+    })
+    this.wayBackPin = exit ? this.pinTheWayOut(exit, walker) : this.pinTheCart(walker)
     this.pan = new CameraPan(
       this,
       (over) => !this.startsOnUi(over),
@@ -585,12 +584,24 @@ export class MineScene extends Phaser.Scene {
   private pinTheWayOut(exit: MapDoor, walker: WorldWalker): ForestPin {
     const centre = doorCentre(exit)
     const foot = tileToWorld(centre.x, centre.y, vec2())
-    const freeBand = () => ({ top: this.hud.bottom, bottom: this.voice.top })
-    return new ForestPin(this, foot, this.farmerPin, freeBand, () => {
+    return new ForestPin(this, foot, this.farmerPin, this.pinBand, () => {
       this.audio.play(SOUND.tap)
       walker.lookAtRoadEnd(foot)
     })
   }
+
+  /** While the cart is off the screen, it stands on the edge pointing at itself; a tap glides the view there. */
+  private pinTheCart(walker: WorldWalker): CartPin | undefined {
+    if (!this.cart.foot) return undefined
+    const foot = tileToWorld(this.cart.foot.x, this.cart.foot.y, vec2())
+    return new CartPin(this, foot, this.farmerPin, this.pinBand, () => {
+      this.audio.play(SOUND.tap)
+      walker.track(foot)
+    })
+  }
+
+  /** Where the edge pins may stand: between the HUD and the buttons. */
+  private readonly pinBand: FreeBand = () => ({ top: this.hud.bottom, bottom: this.voice.top })
 
   /** A little daylight falls round the way out, which only the first floor has. */
   private addDaylightDownTheWayIn(): void {
@@ -623,7 +634,7 @@ export class MineScene extends Phaser.Scene {
     }
     this.bats.update(deltaMs, this.player.position)
     this.farmerPin.update(this.time.now)
-    this.forestPin?.update(this.time.now)
+    this.wayBackPin?.update(this.time.now, this.riding)
     this.remote.update()
     this.voice.update(performance.now(), deltaMs)
     this.remote.quietNamesNear(this.passage.hitAt, PASSAGE_BAR.quietNamesTiles)
@@ -643,7 +654,7 @@ export class MineScene extends Phaser.Scene {
         this.bag.owns(o) ||
         this.gifts.owns(o) ||
         this.farmerPin.owns(o) ||
-        this.forestPin?.owns(o) === true,
+        this.wayBackPin?.owns(o) === true,
     )
   }
 
