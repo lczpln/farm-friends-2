@@ -46,7 +46,14 @@ describe('order flights', () => {
     const fly = vi.fn<FlyingIcons['fly']>()
     const landed = vi.fn()
     const bag = () => ({ x: 280, y: 610 })
-    flyParcel({ fly } as unknown as FlyingIcons, plan, { x: 160, y: 320 }, { x: 76, y: 100 }, bag, landed)
+    flyParcel(
+      { fly } as unknown as FlyingIcons,
+      plan,
+      { x: 160, y: 320 },
+      { seal: { x: 76, y: 100 }, rowX: -100 },
+      bag,
+      landed,
+    )
     expect(fly).toHaveBeenCalledTimes(6)
     for (const [i, call] of fly.mock.calls.entries()) {
       expect(call[2]).toBe(bag)

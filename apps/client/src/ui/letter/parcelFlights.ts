@@ -32,7 +32,8 @@ export function flyParcel(
   flying: FlyingIcons,
   flights: readonly ParcelFlight[],
   centre: ScreenPoint,
-  seal: ScreenPoint,
+  /** Where the seal is, and the middle of the rows' icons across, from the paper's middle. */
+  from: { seal: ScreenPoint; rowX: number },
   target: () => ScreenPoint,
   landed: () => void,
 ): void {
@@ -41,10 +42,10 @@ export function flyParcel(
   flights.forEach(({ icon, source }, i) => {
     const offset =
       source === 'seal'
-        ? seal
+        ? from.seal
         : source === 'envelope'
           ? { x: 0, y: parcel.pageY }
-          : { x: parcel.itemX, y: parcel.rowY[source]! }
+          : { x: from.rowX, y: parcel.rowY[source]! }
     flying.fly(
       icon,
       { x: centre.x + offset.x, y: centre.y + offset.y },

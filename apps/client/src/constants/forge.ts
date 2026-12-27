@@ -12,7 +12,6 @@ export const FORGE_TEXT = {
   tab: 'Forja',
   orderTab: 'Encomenda',
   heading: 'Ferramentas',
-  orderHeading: 'No correio às 5h',
   lowBalance: 'Faltam réis',
   /** What the tier is made of is short: bars, or the diamond tools' gems. */
   needMaterial: (itemId: string) => (itemId === ORE_ITEM_ID.diamond ? 'Faltam diamantes' : 'Faltam barras'),

@@ -47,26 +47,26 @@ export const LETTER_DEPTH = { dim: 50, paper: 51 } as const
  */
 export const LETTER_LOOK = {
   parcel: {
+    /** The one margin of the envelope: head, rows and planks all start and end this far from the paper's edge. */
+    margin: atDensity(9),
     y: 50,
     width: 154,
-    height: 44,
+    height: 36,
     edge: 8,
     doubleTapMs: 300,
     staggerMs: 135,
-    stamp: { scale: 0.84, lift: 5, startScale: 0.98, durationMs: 215 },
-    rowY: [-63, -21, 27],
-    itemX: -108,
-    nameX: -87,
-    nameWidth: 122,
-    actionX: 84,
-    actionWidth: 78,
-    actionHeight: 40,
-    controlY: 117,
-    pageY: 72,
+    stamp: { scale: 0.7, lift: 5, startScale: 0.82, durationMs: 215 },
+    rowY: [-65, -22, 28],
+    /** From an item's icon cell to its name, and from the name to the row's plank. */
+    nameGap: atDensity(2),
+    /** A name on two lines stands closer together than two rows do. */
+    nameLineSpacing: -5,
+    /** The row's plank, lower than a row so two never touch. */
+    actionWidth: 70,
+    actionHeight: 28,
+    controlY: 119,
+    pageY: 74,
     pageX: 84,
-    headerX: -48,
-    headerWidth: 168,
-    allWidth: 224,
   },
   ink: PAPER_INK,
   /** The paper's inner margin, and the gaps between its parts. */
@@ -163,7 +163,6 @@ export const LETTER_TEXT = {
   noRoom: 'Sem vaga',
   notEnoughRoom: 'Falta espaço',
   claimAll: 'Retirar tudo',
-  parcelTitle: (from: string) => 'Encomenda da ' + from,
   taken: 'Retirado',
   pending: (n: number) => (n === 1 ? '1 pendente' : n + ' pendentes'),
   orders: (n: number) => n + ' pedidos',

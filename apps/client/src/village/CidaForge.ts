@@ -205,7 +205,7 @@ export class CidaForge {
   private forgeView(order: boolean): BagView {
     return {
       shop: true,
-      heading: order ? FORGE_TEXT.orderHeading : FORGE_TEXT.heading,
+      heading: FORGE_TEXT.heading,
       tabIcon: FORGE_ICON,
       title: () => (order ? FORGE_TEXT.orderTab : FORGE_TEXT.tab),
       emptyTitle: FORGE_TEXT.tab,
@@ -230,18 +230,22 @@ export class CidaForge {
     const doc = this.parts.store.doc
     if (!tool) return []
     const order = openForgeOrder(doc, tool)
-    if (order) return [[order.day < parcelDay(this.parts.store.now()) ? FORGE_TEXT.collect : FORGE_TEXT.arrives]]
+    if (order && order.day < parcelDay(this.parts.store.now())) return [[FORGE_TEXT.collect]]
     const tier = this.nextTier(tool)
     if (!tier) return [[FORGE_TEXT.maxed]]
-    // Already paid while she hammers: what is left is never short.
-    const paid = this.forging?.tool === tool
+    // Already paid while she hammers or it is on its way: what is left is never short.
+    const paid = !!order || this.forging?.tool === tool
     const have = countOf(doc.inventory, tier.material.itemId)
     return [
       [
         { icon: tier.material.itemId },
-        { text: String(have) + '/' + tier.material.qty, warn: !paid && have < tier.material.qty },
+        {
+          text: order ? String(tier.material.qty) : have + '/' + tier.material.qty,
+          warn: !paid && have < tier.material.qty,
+        },
       ],
       [{ icon: COIN_ICON }, { text: formatReis(tier.reis), warn: !paid && doc.wallet.reis < tier.reis }],
+      ...(order || this.kind === 'order' ? [[FORGE_TEXT.arrives]] : []),
     ]
   }
 

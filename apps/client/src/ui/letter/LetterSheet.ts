@@ -1,10 +1,25 @@
 import type { CharacterBody, Letter, MailEntry, GiftMail, ReadMail } from '@ff2/shared'
 import Phaser from 'phaser'
-import { BUTTON_FONT_KEY, ICONS_KEY, TIMING } from '../../constants/entry'
-import { FRIENDS_SCENE, LETTER_SCENE, letterSealScene, LETTER_ART } from '../../constants/entryArt'
+import {
+  BUTTON_FONT_KEY,
+  COUNT_FONT_KEY,
+  HUD_FONT_KEY,
+  ICONS_KEY,
+  PLAQUE_FONT_KEY,
+  TIMING,
+} from '../../constants/entry'
+import { FRIENDS_SCENE, ICON_CELL_PX, LETTER_SCENE, letterSealScene, LETTER_ART } from '../../constants/entryArt'
 import { SOUND } from '../../constants/audio'
 import { MAILBOX, LETTER_DEPTH, LETTER_LOOK, LETTER_TEXT, unlockDetail } from '../../constants/mailbox'
-import { BAG_SHEET, PAPER_LABEL, QUALITY_STAR_ICON, CONTINUE_MARK, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
+import {
+  BAG_SHEET,
+  PAPER_LABEL,
+  QUALITY_STAR_ICON,
+  CONTINUE_MARK,
+  LABEL_FONT_INFO_KEY,
+  LABEL_FONT_KEY,
+  UI_DEPTH,
+} from '../../constants/ui'
 import { GIFT_ICON } from '../../constants/gifts'
 import { addSender } from '../gift/GiftOpening'
 import type { FriendPortraits } from '../friends/FriendPortraits'
@@ -25,6 +40,8 @@ import {
   senderName,
 } from './letterText'
 import { npcHead } from './npcHead'
+import { fontMetrics } from '../atelierFont'
+import { centreInkOn, inkBox } from '../textInk'
 
 /** What the sheet needs from the game. */
 export interface LetterSheetParts {
@@ -284,13 +301,15 @@ export class LetterSheet {
     this.fitPaper(this.paper.height)
     const look = LETTER_LOOK
     const { left, top, width, height } = this.box
-    const headX = left + look.headAt.x
+    const several = !!letter.attachments && letter.attachments.length > 1
     const headY = top + look.headAt.y
+    const frame = this.scene.add.image(0, headY, LETTER_SCENE.headFrame)
+    const headX = left + (several ? look.parcel.margin + Math.round(frame.width / 2) : look.headAt.x)
+    frame.setX(headX)
     this.addHead(letter.from, headX, headY, look.headRadius, fill)
-    const frame = this.scene.add.image(headX, headY, LETTER_SCENE.headFrame)
-    if (letter.attachments && letter.attachments.length > 1) {
+    if (several) {
       this.content.add(frame)
-      this.fillOrder(letter, page, headY, picked)
+      this.fillOrder(letter, page, frame, picked)
       return
     }
     const words = letterWords(letter, this.parts.playerName(), this.parts.body())
@@ -340,29 +359,36 @@ export class LetterSheet {
     this.addClaimButton(letter, 0, y, width, height, LETTER_TEXT.claim)
   }
 
-  private fillOrder(letter: Letter, page: number, headY: number, picked: readonly ParcelFlight[] = []): void {
+  private fillOrder(
+    letter: Letter,
+    page: number,
+    head: Phaser.GameObjects.Image,
+    picked: readonly ParcelFlight[] = [],
+  ): void {
     const look = LETTER_LOOK.parcel
     const rows = letter.attachments!
     const size = look.rowY.length
     const pages = Math.ceil(rows.length / size)
-    const title = (x: number, y: number, line: string, max: number, origin = 0.5) => {
-      const label = this.scene.add.bitmapText(x, y, LABEL_FONT_KEY, line).setOrigin(origin, 0.5)
-      label.setScale(Math.min(1, max / label.width))
+    const left = this.box.left + look.margin
+    const right = -left
+    const write = (x: number, y: number, line: string) => {
+      const label = this.scene.add.bitmapText(x, y, LABEL_FONT_KEY, line).setOrigin(0, 0.5)
       this.content.add(label)
       return label
     }
-    title(look.headerX, headY - 10, LETTER_TEXT.parcelTitle(senderName(letter)), look.headerWidth, 0)
-    title(look.headerX, headY + 10, letterNews(letter), look.headerWidth, 0)
+    const headerX = head.x + Math.round(head.width / 2) + LETTER_LOOK.gap
+    write(headerX, head.y - 10, senderName(letter))
+    write(headerX, head.y + 10, letterNews(letter))
+    const actionX = right - look.actionWidth / 2
     rows.slice(page * size, (page + 1) * size).forEach((row, i) => {
       const y = look.rowY[i]!
       const { icon, name, count } = parcelLook(row)
-      const item = addIcon(this.scene, look.itemX, y, icon)
-      this.content.add(item)
-      title(look.nameX, count === undefined ? y : y - 8, name, look.nameWidth, 0)
-      if (count !== undefined) title(look.nameX, y + 9, '×' + count, look.nameWidth, 0)
+      const item = this.addParcelItem(left, y, icon, count)
+      const nameX = left + item.width + look.nameGap
+      this.layName(write(nameX, y, name), y, right - look.actionWidth - look.nameGap - nameX)
       if (row.claimedAt !== undefined) {
         const { scale, lift, startScale, durationMs } = look.stamp
-        const mark = this.stamp(LETTER_TEXT.taken, look.actionX, y, scale)
+        const mark = this.stamp(LETTER_TEXT.taken, actionX, y, scale)
         // Only the row that just landed. Reopening or paging never replays the stamp.
         const flight = picked.findIndex((f) => f.itemId === row.itemId)
         if (flight >= 0) {
@@ -385,12 +411,12 @@ export class LetterSheet {
           mark.once(Phaser.GameObjects.Events.DESTROY, () => this.scene.tweens.killTweensOf(mark))
         }
         this.content.add(
-          this.scene.add.zone(look.actionX, y, look.actionWidth, look.actionHeight).setScrollFactor(0).setInteractive(),
+          this.scene.add.zone(actionX, y, look.actionWidth, look.actionHeight).setScrollFactor(0).setInteractive(),
         )
       } else
         this.addClaimButton(
           letter,
-          look.actionX,
+          actionX,
           y,
           look.actionWidth,
           look.actionHeight,
@@ -401,7 +427,7 @@ export class LetterSheet {
     })
     if (pages > 1) {
       if (picked.some((f) => f.source === 'envelope')) this.content.add(addIcon(this.scene, 0, look.pageY, 'carta'))
-      else title(0, look.pageY, page + 1 + ' / ' + pages, look.pageX)
+      else centreInkOn(write(0, look.pageY, page + 1 + ' / ' + pages), 0, look.pageY)
       for (const dir of [-1, 1]) {
         const icon = dir < 0 ? LETTER_LOOK.list.arrowIcons.back : LETTER_LOOK.list.arrowIcons.next
         this.content.add(addIcon(this.scene, dir * look.pageX, look.pageY, icon))
@@ -419,7 +445,29 @@ export class LetterSheet {
     }
     const stamp = mailStamp(letter)
     if (stamp) this.stamp(stamp.full, 0, look.controlY, 1)
-    else this.addClaimButton(letter, 0, look.controlY, look.allWidth, look.height, LETTER_TEXT.claimAll, page)
+    else this.addClaimButton(letter, 0, look.controlY, right - left, look.height, LETTER_TEXT.claimAll, page)
+  }
+
+  /** Wraps an item's name to `width` and centres its lines on `y` by their capitals. */
+  private layName(name: Phaser.GameObjects.BitmapText, y: number, width: number): void {
+    name.setLineSpacing(LETTER_LOOK.parcel.nameLineSpacing).setMaxWidth(width)
+    const { base, capHeight } = fontMetrics(this.scene, LABEL_FONT_INFO_KEY)
+    const steps = name.getTextBounds().wrappedText.split('\n').length - 1
+    const block = capHeight + steps * (this.lineStep() + LETTER_LOOK.parcel.nameLineSpacing)
+    name.setOrigin(0, 0).setY(Math.round(y - block / 2) - (base - capHeight))
+  }
+
+  /** An ordered item in its icon cell at the row's left, with how many of it in the corner, as in the Bolsa. */
+  private addParcelItem(left: number, y: number, iconId: string, count?: number): Phaser.GameObjects.Container {
+    const icon = addIcon(this.scene, 0, 0, iconId)
+    const item = this.scene.add.container(left + icon.width / 2, y, [icon]).setSize(icon.width, icon.height)
+    if (count !== undefined) {
+      const digits = this.scene.add.bitmapText(0, 0, COUNT_FONT_KEY, String(count))
+      const ink = inkBox(digits)!
+      item.add(digits.setPosition(icon.width / 2 - ink.right, icon.height / 2 - ink.bottom))
+    }
+    this.content.add(item)
+    return item
   }
 
   private addClaimButton(
@@ -446,8 +494,10 @@ export class LetterSheet {
       edge,
       edge,
     )
-    const text = this.scene.add.bitmapText(x, y, BUTTON_FONT_KEY, label).setOrigin(0.5)
-    text.setScale(Math.min(1, (width - (itemId ? edge : 3 * edge)) / text.width))
+    // A row's plank is small: its word goes in the plaques' small capitals, never squeezed.
+    const word = (line: string) => (itemId ? line.toLocaleUpperCase('pt-BR') : line)
+    const text = this.scene.add.bitmapText(x, y, itemId ? PLAQUE_FONT_KEY : HUD_FONT_KEY, word(label))
+    centreInkOn(text, x, y)
     button
       .setScrollFactor(0)
       .setInteractive()
@@ -461,16 +511,12 @@ export class LetterSheet {
           }
           this.collecting = false
           this.parts.play(SOUND.denied)
-          text
-            .setScale(1)
-            .setText(
-              itemId
-                ? LETTER_TEXT.noRoom
-                : letter.attachments!.length > 1
-                  ? LETTER_TEXT.notEnoughRoom
-                  : LETTER_TEXT.full,
-            )
-          text.setScale(Math.min(1, (width - (itemId ? edge : 2 * edge)) / text.width))
+          const why = itemId
+            ? LETTER_TEXT.noRoom
+            : letter.attachments!.length > 1
+              ? LETTER_TEXT.notEnoughRoom
+              : LETTER_TEXT.full
+          centreInkOn(text.setText(word(why)), x, y)
         })
       })
     if (!itemId) this.claimButton = button
@@ -492,7 +538,8 @@ export class LetterSheet {
     if (reduced) return landed()
     const { left, top, width, height } = this.box
     const seal = { x: left + width - LETTER_LOOK.sealFromCorner.x, y: top + height - LETTER_LOOK.sealFromCorner.y }
-    flyParcel(this.flying, flights, this.sheet, seal, () => this.parts.bag.buttonCentre(), landed)
+    const rowX = left + LETTER_LOOK.parcel.margin + ICON_CELL_PX / 2
+    flyParcel(this.flying, flights, this.sheet, { seal, rowX }, () => this.parts.bag.buttonCentre(), landed)
   }
 
   /**
