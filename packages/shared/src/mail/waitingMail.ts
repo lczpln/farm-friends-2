@@ -1,7 +1,5 @@
 import { settleBuilds } from '../builds/builds'
-import { DAY_MS } from '../constants/time'
 import { cloneDoc, type EpochMs, type Letter, type PlayerDoc, type WaitingGift } from '../player/PlayerDoc'
-import { QUIET_NIGHT_MS } from '../push/quietHours'
 import { bringMail } from './bringMail'
 
 /** What waits in the mailbox for a player who is away, and they have not seen. */
@@ -15,11 +13,10 @@ export function waitingMail(doc: PlayerDoc, now: EpochMs): WaitingMail {
   return { letters: unseenLetters(mailboxAt(doc, now), doc, 0), gifts: unseenGifts(doc) }
 }
 
-/** Whether some of it came in the night that ended at `morning`. */
-export function cameOvernight(doc: PlayerDoc, morning: EpochMs): boolean {
-  if (unseenGifts(doc).some((gift) => gift.sentAt >= morning - QUIET_NIGHT_MS)) return true
-  const yesterday = morning - DAY_MS
-  return unseenLetters(mailboxAt(doc, yesterday, morning), doc, yesterday).length > 0
+/** Whether letters came at this round of the mail (`lastMailRound`). */
+export function lettersCameAt(doc: PlayerDoc, round: EpochMs): boolean {
+  const before = round - 1
+  return unseenLetters(mailboxAt(doc, before, round), doc, before).length > 0
 }
 
 /**

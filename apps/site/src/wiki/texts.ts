@@ -514,8 +514,8 @@ export const VILLAGE = {
   },
   parcels: (open: string): string =>
     `Tudo o que você encomenda da Ana e da Dona Cida chega às ${open}, em uma carta de cada uma: varas, iscas, ferramentas e barras. Abra a carta e toque em Retirar. Se a Bolsa estiver cheia, a encomenda fica guardada na carta.`,
-  alerts: (from: string, until: string): string =>
-    `Fora do jogo, o correio avisa no seu aparelho: às ${from}, tudo o que chegou durante a noite; das ${from} às ${until}, cada presente na hora. Ligue em Menu > Configurações > Notificações.`,
+  alerts:
+    'Fora do jogo, o correio avisa no seu aparelho assim que chega uma carta ou um presente. Ligue em Menu > Configurações > Notificações.',
   donateTitle: 'Doações e Livro de Ouro',
   donate: (amounts: string): string =>
     `Você pode doar na caixa em frente à capela (${amounts}). As doações de todos os jogadores se somam para restaurar a vila, uma construção de cada vez.`,
@@ -579,6 +579,9 @@ export const THEFT_GUIDE = {
     title: 'O cachorro de guarda',
     repair: (level: number, price: string, wood: string, work: string): string =>
       `O cachorro chega assim que a casinha dele for consertada. Peça a obra ao Tio Cedinho na carpintaria a partir do nível ${level}: custa ${price}, ${wood} de lenha e ${work} de trabalho.`,
+    name: (letters: number): string =>
+      `Para dar um nome a ele, toque na casinha e escolha Dar nome. Cabem até ${letters} letras, contando os espaços. O nome fica escrito na casinha, quem visita sua fazenda também vê, e você pode trocar quando quiser, sem pagar nada.`,
+    pet: 'Para fazer carinho, toque na casinha e escolha Fazer carinho. Ele abana o rabo e late feliz. Não gasta energia, e só o dono da fazenda pode.',
     bark: 'Ele late na hora em que alguém começa a roubar. Se você estiver na fazenda (mesmo dentro de casa), o retrato dele aparece com “Au! Au! Au!”. Se estiver fora do jogo, o aviso chega como notificação no seu aparelho: ligue em Menu > Configurações > Notificações. No iPhone, adicione antes o jogo à Tela de Início.',
     only: 'O cachorro só avisa: quem corre atrás do ladrão é você. Sem ele, os roubos funcionam do mesmo jeito, só não há alerta.',
   },

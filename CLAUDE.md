@@ -321,16 +321,16 @@ it was drawn by the same artist as that house.
   PlayerDoc; `isPushEndpoint` lists the only hosts the server may send to. No `VAPID_*` keys, no notifications and no question.
   Client `push/PushAlerts`: the title asks (`askAboutAlerts`) at every opening until yes or no, then the switch in Configurações;
   permission is asked straight from the tap. An iPhone only gets them from the Home Screen, so its browser shows how.
-- Mail on the phone (Lucas 2026-12-27, event `mail`): what comes by night, letters, orders and gifts, is told once at 08:00 Brasília
-  (`push/quietHours.ts`: quiet from 22:00 to 08:00, for the mail alone), a friend's gift by day as it comes.
+- Mail on the phone (Lucas 2026-12-27, event `mail`): told as it comes, at any hour, with no quiet hours (Lucas): the NPCs' news at 00:00
+  Brasília and orders at 05:00 (`mail/mailRound.ts`), a friend's gift at once.
   One notification says all that waits unseen (`mailWords`), so a newer one takes the older one's place; no reminders. A gift's
   never says what is inside (Lucas), nor the mine letter's that the mine is open: reading it opens it. A farm with nobody on it
   stands still, so shared `mail/waitingMail.ts` works out its mail on a copy (`bringMail`, the tick's own rule) and server
   `push/MailPush` looks every minute. News that comes with the clock is one more `AwayCheck` (`push/awayChecks`), with its words
   given to `push.tell`. Letters say the same on paper and phone: `mail/letterNews.ts`. Faces `public/pwa/<npc>-192.png` are the game's
   baked heads, cut at the shoulders, at 7x; an iPhone shows the game's icon whatever is sent, so the title names who wrote.
-- Tio Cedinho's jobs on the phone (Lucas 2026-12-27, event `build`): a friend's help and a finished job are told at once, at any hour (the
-  mail's quiet hours are not for them), one notification at a time. `push/buildWords.ts` has the words of every building and repair
+- Tio Cedinho's jobs on the phone (Lucas 2026-12-27, event `build`): a friend's help and a finished job are told at once, at any hour,
+  one notification at a time. `push/buildWords.ts` has the words of every building and repair
   level: a new one does not compile, or fails its test, without them. Help is told by the farm room (`onHelpBuild`), a finished job by server
   `push/BuildPush`, which only watches `doc.builds`: settling them stays with the farm's tick.
 - Proximity voice (#647, browser to browser WebRTC; server part #660): `apps/server/src/voice/VoicePairs` introduces two seats of one room that sent `VOICE_MSG.set {on: true}` and stand in the same area within `VOICE_PAIRING.joinTiles` (parted past `leaveTiles`, checked every `checkMs`), by the room's own positions, and passes `voice-signal` (SDP, ICE) only inside a pair. `openRoomVoice` wires it into the farm, village, mine, Morro, river and trail rooms; a new room where players meet sets `voice` to it too, and `MapRoom` ends a seat's voice as it drops or leaves. Setup data shows IP addresses: memory only, never logged or stored. Limits in shared `constants/voice.ts`; a client past the room's `MAX_MESSAGES_PER_SECOND` or `MAX_MESSAGE_BYTES` is disconnected by Colyseus, so the client paces its signals under `VOICE_SIGNAL_LIMITS.perSecond`. No limit on pairs until tests ask for one (Lucas 2026-12-23).
