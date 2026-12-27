@@ -35,6 +35,7 @@ import {
   type ForestResult,
   type ForestRankingReply,
   type SkyMessage,
+  type WildSpot,
   type WorldPoint,
 } from '@ff2/shared'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
@@ -280,9 +281,21 @@ describe('Morro de todos (#320)', () => {
     await store.hydrate()
     const hill = build(store)
     const spot = [...hill.spots.all()].find((s) => s.frame === WILD_FRAME.smallTree)!
-    const docs = ['Lu', 'Ana'].map((id) => {
-      const doc = samplePlayerDoc(id)
-      doc.location = { mapId: MAP_ID.morro, x: spot.position.x - 0.9, y: spot.position.y }
+    const besideOf = ({ position: { x, y } }: WildSpot) => ({ x: x - 0.9, y })
+    // A stump somebody left, far from the first tree and from the evening visitor's.
+    const visitorAt = hill.spots.get(95)!.position
+    const left = [...hill.spots.all()].find((s) => {
+      const { x, y } = besideOf(s)
+      const isFar = [spot.position, visitorAt].every((p) => Math.hypot(p.x - x, p.y - y) > 6)
+      return s.frame === WILD_FRAME.smallTree && isFar && !maps.morro.collision.isBlockedAt(x, y)
+    })!
+    Object.assign(hill.doc.trees[left.id]!, {
+      stage: WILD_FRAME.stump,
+      regrowAt: now + stumpRegrowMs(WILD_FRAME.smallTree),
+    })
+    const docs = [spot, left].map((at, i) => {
+      const doc = samplePlayerDoc(['Lu', 'Ana'][i]!)
+      doc.location = { mapId: MAP_ID.morro, ...besideOf(at) }
       store.addPlayer(doc)
       return doc
     })
@@ -319,14 +332,16 @@ describe('Morro de todos (#320)', () => {
       // Everyone on the hill is told the world's sky at the hill's own point.
       await vi.waitFor(() => expect(skies.length).toBeGreaterThanOrEqual(2))
       for (const told of skies) expect(told).toEqual({ hour: 7, sky: skyAt(MORRO_POINT) })
-      const swing = (room: Room, seq: number) =>
+      const ask = (room: Room, type: string, message: object) =>
         new Promise<ForestResult>((resolve) => {
           const off = room.onMessage(FOREST_MSG.result, (reply: ForestResult) => {
             off()
             resolve(reply)
           })
-          room.send(FOREST_MSG.work, { pieceId: spot.id, stage: spot.frame, seq })
+          room.send(type, message)
         })
+      const swing = (room: Room, seq: number, pieceId = spot.id, stage = spot.frame) =>
+        ask(room, FOREST_MSG.work, { pieceId, stage, seq })
       for (let i = 1; i <= wildSheetOf(spot.frame)!.hits; i++) expect((await swing(a, i)).refusal).toBeNull()
       await vi.waitFor(() =>
         expect((b.state as { trees: Map<string, { stage: string }> }).trees.get(String(spot.id))?.stage).toBe(
@@ -338,7 +353,18 @@ describe('Morro de todos (#320)', () => {
       expect((await swing(b, 1)).refusal).toBe(FOREST_TAKEN)
       expect(docs[1]!.energy.current).toBe(energy)
       expect(countOf(docs[0]!.inventory, 'lenha')).toBeGreaterThan(0)
-      // The forest sign (#321): the feller is listed with their farm, the player who did nothing is not.
+      // A pulled stump costs its last blow's player as much as felling, whoever left it; a seed gives back twice that.
+      let seq = 1
+      for (let i = 1; i <= wildSheetOf(WILD_FRAME.stump)!.hits; i++) {
+        expect(docs[1]!.reputation).toBe(0)
+        expect((await swing(b, ++seq, left.id, WILD_FRAME.stump)).refusal).toBeNull()
+      }
+      expect(docs[1]!.reputation).toBe(-1)
+      addItem(docs[1]!.inventory, TREE_SEED.id, 1)
+      const sowing = { seq: ++seq, u: left.u, v: left.v, seedId: TREE_SEED.id }
+      expect((await ask(b, FOREST_MSG.plant, sowing)).refusal).toBeNull()
+      expect(docs[1]!.reputation).toBe(1)
+      // The forest sign (#321): each player is listed with their farm by trees alone, a pulled stump is on no tab.
       const ranking = await new Promise<ForestRankingReply>((resolve) => {
         b.onMessage(FOREST_MSG.ranking, resolve)
         b.send(FOREST_MSG.readRanking, {})
@@ -346,7 +372,7 @@ describe('Morro de todos (#320)', () => {
       expect(ranking.felled.rows.map((r) => [r.place, r.name, r.farm, r.count, r.own])).toEqual([
         [1, 'Lu', docs[0]!.farm.name, 1, false],
       ])
-      expect(ranking.planted.rows).toEqual([])
+      expect(ranking.planted.rows.map((r) => [r.name, r.count, r.own])).toEqual([['Ana', 1, true]])
       expect(ranking.standing).toBe(199)
       const read = () =>
         new Promise<ForestRankingReply>((resolve) => {

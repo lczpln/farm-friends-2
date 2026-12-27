@@ -143,7 +143,7 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
     worker.session.lastSeq = seq
     const result = this.hill.work(doc, farmer, { seq, pieceId, stage }, this.deps.now())
     if (typeof result !== 'string') {
-      if (result.felled && isTreeFrame(result.stage)) this.tally(worker, FOREST_TALLY.felled)
+      if (result.felled) this.broughtDown(worker, result.stage)
       this.worked(client, worker, { pieceId, cut: result })
     }
     client.send(FOREST_MSG.result, { seq, refusal: typeof result === 'string' ? result : null } satisfies ForestResult)
@@ -176,6 +176,12 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
     const doc = this.deps.store.getPlayer(session.auth.playerId)
     if (!doc || doc.location.mapId !== MAP_ID.morro) return undefined
     return { farmer, session, doc, seq }
+  }
+
+  /** The last blow: a tree goes on the sign, a stump only costs its points (the sign counts each tree once). */
+  private broughtDown(worker: Worker, stage: string): void {
+    if (isTreeFrame(stage)) this.tally(worker, FOREST_TALLY.felled)
+    else addReputation(worker.doc, REPUTATION_POINTS.forestStumpPulled, this.deps.now())
   }
 
   private tally({ doc, session: { auth } }: Worker, tally: ForestTally): void {

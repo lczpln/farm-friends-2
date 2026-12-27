@@ -89,6 +89,7 @@ export const REPUTATION_ICONS = {
   actions: {
     theft: 'mao-pegar',
     forestFelled: 'machado',
+    forestStumpPulled: 'tora',
     gift: 'presente',
     forestPlanted: 'broto',
     buildHelp: 'tabua',
@@ -110,6 +111,7 @@ export const REPUTATION_WORDS = {
   actions: {
     theft: 'Roube um amigo',
     forestFelled: 'Corte uma árvore\ndo Morro',
+    forestStumpPulled: 'Arranque um toco\ndo Morro',
     gift: 'Dê um presente',
     forestPlanted: 'Plante no Morro',
     buildHelp: 'Ajude numa obra',
