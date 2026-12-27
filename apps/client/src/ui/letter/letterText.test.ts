@@ -32,7 +32,7 @@ describe('letter words', () => {
     expect(mailStamp({ ...letter, kind: 'unlock' })).toEqual({ short: 'Lida', full: 'Lida em 17/12' })
     const parcel = { ...letter, kind: 'order' as const, attachments: [{ itemId: 'isca-boa', qty: 2, day: 1 }] }
     expect(mailStamp(parcel)).toBeUndefined()
-    expect(mailStamp({ ...parcel, claimedAt })).toEqual({ short: 'Coletado', full: 'Coletado em 19/12' })
+    expect(mailStamp({ ...parcel, claimedAt })).toEqual({ short: 'Retirado', full: 'Retirado em 19/12' })
     const gift = {
       kind: 'gift' as const,
       id: 'gift',
@@ -60,7 +60,7 @@ describe('letter words', () => {
     const pages = letterPages({ ...letter, attachments: [...letter.attachments], unlocks: [] })
     expect(pages).toHaveLength(1)
     expect(letterWords(pages[0]!, 'Lu', 'mulher')).toEqual({
-      lines: ['Oi, Lu!', 'Sua encomenda chegou! Isca boa ×2'],
+      lines: ['Oi, Lu!', 'Sua encomenda chegou!\nIsca boa ×2'],
       signature: 'Ana',
     })
   })
@@ -74,7 +74,7 @@ describe('letter words', () => {
       'mulher',
     )
     expect(words).toEqual({
-      lines: ['Oi, Lu!', 'Sua encomenda chegou! Barra de cobre ×3'],
+      lines: ['Oi, Lu!', 'Sua encomenda chegou!\nBarra de cobre ×3'],
       signature: 'Dona Cida',
     })
   })

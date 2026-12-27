@@ -160,12 +160,13 @@ export const UNLOCK_ICON: Readonly<Record<BuildingUnlock, string>> = {
 
 export const LETTER_TEXT = {
   order: (name: string, qty: number) => name + ' ×' + qty,
-  arrived: 'Sua encomenda chegou! ',
+  arrived: 'Sua encomenda chegou!\n',
   claim: 'Retirar',
   noRoom: 'Sem vaga',
   notEnoughRoom: 'Falta espaço',
   claimAll: 'Retirar tudo',
   taken: 'Retirado',
+  takenOn: (date: string) => 'Retirado em ' + date,
   pending: (n: number) => (n === 1 ? '1 pendente' : n + ' pendentes'),
   orders: (n: number) => n + ' pedidos',
   full: 'Bolsa cheia',

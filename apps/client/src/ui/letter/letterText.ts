@@ -38,8 +38,9 @@ export function mailStamp(entry: MailEntry) {
   const at = entry.kind === 'order' ? entry.claimedAt : entry.readAt
   if (at == null) return undefined
   const date = letterDate(at)
-  return entry.kind === 'unlock'
-    ? { short: LETTER_TEXT.read, full: LETTER_TEXT.readStamp(date) }
+  if (entry.kind === 'unlock') return { short: LETTER_TEXT.read, full: LETTER_TEXT.readStamp(date) }
+  return entry.kind === 'order'
+    ? { short: LETTER_TEXT.taken, full: LETTER_TEXT.takenOn(date) }
     : { short: LETTER_TEXT.collected, full: LETTER_TEXT.stamp(date) }
 }
 
