@@ -2,9 +2,9 @@
 import { type BroadLeafOptions, HEART, LANCE, broadLeaf } from './broad-leaf'
 import { FLAT_CROP } from './crop-accept'
 import type { CropPiece, Stage } from './crop-piece'
-import { blade, blossom, plant, seedMound, stage, stalk } from './fases-kit'
-import { heavedSoil } from './heaved-soil'
-import { type Pt, line, put, tiltedBall, tube } from './icon-kit'
+import { blade, blossom, buriedStage, plant, seedMound, stage, stalk } from './fases-kit'
+import { MOUND_FRONT, type MoundLook, heavedSoil } from './heaved-soil'
+import { type Pt, canvas, line, put, tiltedBall, tube } from './icon-kit'
 import type { Canvas } from './painter'
 
 /** What is planted instead of a seed: a piece of the root, half out of its mound, with a green bud. */
@@ -20,6 +20,26 @@ export function plantedPiece(
   put(c, 11, 1, bud[0], bud[1] - 1)
   put(c, 12, 0, bud[0], bud[1] + 1)
   return stage('semente', label, c)
+}
+
+/** A ripe root crop's mound: half its width, its height, how far up it the plant leaves the soil (art px), its shape. */
+interface RipeMound {
+  half: number
+  height: number
+  crown: number
+  look: MoundLook
+}
+
+/** The ripe stage of a crop dug from the soil: `draw` paints the plant from its crown (cx, foot) on the mound. */
+function ripeUnderground(
+  w: number,
+  h: number,
+  mound: RipeMound,
+  draw: (c: Canvas, cx: number, foot: number) => void,
+): Stage {
+  const c = canvas(w, h)
+  draw(c, w / 2, h - 1 - MOUND_FRONT - mound.crown)
+  return buriedStage('maduro', 'Maduro', c, heavedSoil(w, h, mound.half, mound.height, mound.look))
 }
 
 // ---------- Inhame (taro): big heart leaves hung from tall stalks, dry and hanging over the soil its corms raise ----------
@@ -52,34 +72,37 @@ const TARO_RIPE: readonly (TaroLeaf & { dry: boolean })[] = [
   { u: -0.74, v: 0.34, deg: 128, size: 0.72, tone: -1, dry: true },
   { u: 0.76, v: 0.3, deg: 50, size: 0.66, tone: -2, dry: true },
 ]
-/** The ripe taro's mound: half its width and its height, in art px. */
-const TARO_MOUND = { half: 17, height: 9 } as const
+const TARO_MOUND: RipeMound = { half: 17, height: 9, crown: 6, look: 'threeLumps' }
 
-/** The taro's leaves on their stalks, blades `size` long. */
-function taro(w: number, h: number, leaves: readonly (TaroLeaf & { dry?: boolean })[], size: number): Canvas {
-  return plant(w, h, (c, cx, foot) => {
-    const tall = foot - size * 0.45
-    const tipOf = (l: TaroLeaf): Pt => [cx + (l.u * w) / 2, foot - l.v * tall]
-    for (const l of leaves) {
-      const tip = tipOf(l)
-      // the stalk rises from the crown and bows out to its leaf; a dry one has given way and bows more
-      const knee: Pt = [cx + (l.u * w) / 2 / 2.6, foot - Math.min(1, l.v * (l.dry ? 0.95 : 0.62)) * tall]
-      for (const [from, to] of [
-        [[cx, foot], knee],
-        [knee, tip],
-      ] as const)
-        line(from, to, (x, y) => {
-          put(c, x, y, l.dry ? 'palha' : 'folha-clara', l.dry ? -1 : l.tone + 1)
-          put(c, x + 1, y, l.dry ? 'palha' : 'uva', l.dry ? -3 : -1)
-        })
-    }
-    for (const l of leaves) {
-      const o: BroadLeafOptions = { base: l.tone, rib: l.dry ? ['palha', 2] : TARO_RIB, bend: 1.5 }
-      const long = size * l.size
-      broadLeaf(c, tipOf(l), l.deg, long, long * TARO_WIDTH, HEART, l.dry ? 'palha' : 'folha-fria', o)
-    }
-  })
+type TaroTops = readonly (TaroLeaf & { dry?: boolean })[]
+
+/** The taro's leaves on their stalks from its foot (cx, foot), blades `size` long. */
+function taroLeaves(c: Canvas, cx: number, foot: number, leaves: TaroTops, size: number): void {
+  const w = c.W
+  const tall = foot - size * 0.45
+  const tipOf = (l: TaroLeaf): Pt => [cx + (l.u * w) / 2, foot - l.v * tall]
+  for (const l of leaves) {
+    const tip = tipOf(l)
+    // the stalk rises from the crown and bows out to its leaf; a dry one has given way and bows more
+    const knee: Pt = [cx + (l.u * w) / 2 / 2.6, foot - Math.min(1, l.v * (l.dry ? 0.95 : 0.62)) * tall]
+    for (const [from, to] of [
+      [[cx, foot], knee],
+      [knee, tip],
+    ] as const)
+      line(from, to, (x, y) => {
+        put(c, x, y, l.dry ? 'palha' : 'folha-clara', l.dry ? -1 : l.tone + 1)
+        put(c, x + 1, y, l.dry ? 'palha' : 'uva', l.dry ? -3 : -1)
+      })
+  }
+  for (const l of leaves) {
+    const o: BroadLeafOptions = { base: l.tone, rib: l.dry ? ['palha', 2] : TARO_RIB, bend: 1.5 }
+    const long = size * l.size
+    broadLeaf(c, tipOf(l), l.deg, long, long * TARO_WIDTH, HEART, l.dry ? 'palha' : 'folha-fria', o)
+  }
 }
+
+const taro = (w: number, h: number, leaves: TaroTops, size: number): Canvas =>
+  plant(w, h, (c, cx, foot) => taroLeaves(c, cx, foot, leaves, size))
 
 function inhame(): Stage[] {
   const b = plant(
@@ -95,14 +118,12 @@ function inhame(): Stage[] {
   const g = taro(50, 48, TARO_LEAVES, 17)
   // the last leaf still rolled up, a pale spear out of the middle
   tube(g, [24, 17], [20, 1], 1.8, 0.7, 'grama', { base: 1, range: 2, round: true })
-  const m = taro(54, 48, TARO_RIPE, 17)
-  heavedSoil(m, m.W / 2, TARO_MOUND.half, TARO_MOUND.height, { mirrored: true })
   return [
     plantedPiece('Muda', 'terra', 0, ['grama', 1]),
     stage('broto', 'Broto', b),
     stage('jovem', 'Jovem', j),
     stage('crescida', 'Crescida', g),
-    stage('maduro', 'Maduro', m),
+    ripeUnderground(54, 50, TARO_MOUND, (c, cx, foot) => taroLeaves(c, cx, foot, TARO_RIPE, 17)),
   ]
 }
 
@@ -176,8 +197,7 @@ function scape(c: Canvas, at: Pt, rise: number, r: number): void {
 /** How far round the scape's curl goes, in turns. */
 const SCAPE_TURN = 0.72
 
-/** The ripe garlic's mound: half its width, its height, and how far up it the neck leaves the soil, in art px. */
-const GARLIC_MOUND = { half: 12, height: 7, neck: 5 } as const
+const GARLIC_MOUND: RipeMound = { half: 12, height: 6, crown: 4, look: 'leftLump' }
 
 function alho(): Stage[] {
   const b = plant(
@@ -199,16 +219,12 @@ function alho(): Stage[] {
     },
     6,
   )
-  const m = plant(46, 34, (c, cx, foot) => {
-    garlic(c, cx, foot - GARLIC_MOUND.neck, 23, 6, GARLIC_DRY)
-    heavedSoil(c, cx, GARLIC_MOUND.half, GARLIC_MOUND.height, { cracks: [0, 1] })
-  })
   return [
     plantedPiece('Dente', 'algodao', 0, ['grama', 1]),
     stage('broto', 'Broto', b),
     stage('jovem', 'Jovem', j),
     stage('haste', 'Haste', h),
-    stage('maduro', 'Maduro', m),
+    ripeUnderground(46, 36, GARLIC_MOUND, (c, cx, foot) => void garlic(c, cx, foot, 23, 6, GARLIC_DRY)),
   ]
 }
 
@@ -244,31 +260,33 @@ const ARROWROOT_RIPE: readonly ClumpLeaf[] = [
 ]
 /** Which of them are still green. */
 const ARROWROOT_GREEN: readonly number[] = [0, 4]
-/** The ripe clump's mound: half its width and its height, in art px. */
-const ARROWROOT_MOUND = { half: 17, height: 9 } as const
+const ARROWROOT_MOUND: RipeMound = { half: 17, height: 9, crown: 6, look: 'twoLumps' }
 
-/** The arrowroot clump, its leaves up to `tall` px; `dry(i)` turns a leaf to straw. */
-function arrowroot(
-  w: number,
-  h: number,
+/** The arrowroot clump from its foot (cx, foot), its leaves `size` long and up to `tall` px high; `dry(i)` turns a
+ *  leaf to straw. */
+function clump(
+  c: Canvas,
+  cx: number,
+  foot: number,
   leaves: readonly ClumpLeaf[],
   size: number,
+  tall: number,
   dry: (i: number) => boolean = () => false,
-  tall = h,
-): Canvas {
-  return plant(w, h, (c, cx, foot) => {
-    const at = (l: ClumpLeaf): Pt => [cx + l[0] * (w / 2 - size * 0.3), foot - l[1] * (tall - 2 - size * 0.3)]
-    leaves.forEach((l, i) => stalk(c, [cx + l[0] * 5, foot], at(l), dry(i) ? 'palha' : 'grama', l[4]))
-    leaves.forEach((l, i) => {
-      const straw = dry(i)
-      broadLeaf(c, at(l), l[2], size * l[3], size * l[3] * ARROWROOT_WIDTH, LANCE, straw ? 'palha' : 'folha-clara', {
-        base: l[4] - (straw ? 1 : 0),
-        rib: straw ? ['palha', 1] : ARROWROOT_RIB,
-        bend: Math.abs(l[2] + 90) * 0.06,
-      })
+): void {
+  const at = (l: ClumpLeaf): Pt => [cx + l[0] * (c.W / 2 - size * 0.3), foot - l[1] * (tall - 2 - size * 0.3)]
+  leaves.forEach((l, i) => stalk(c, [cx + l[0] * 5, foot], at(l), dry(i) ? 'palha' : 'grama', l[4]))
+  leaves.forEach((l, i) => {
+    const straw = dry(i)
+    broadLeaf(c, at(l), l[2], size * l[3], size * l[3] * ARROWROOT_WIDTH, LANCE, straw ? 'palha' : 'folha-clara', {
+      base: l[4] - (straw ? 1 : 0),
+      rib: straw ? ['palha', 1] : ARROWROOT_RIB,
+      bend: Math.abs(l[2] + 90) * 0.06,
     })
   })
 }
+
+const arrowroot = (w: number, h: number, leaves: readonly ClumpLeaf[], size: number, tall = h): Canvas =>
+  plant(w, h, (c, cx, foot) => clump(c, cx, foot, leaves, size, tall))
 
 /** The flower stalks over the leaves: x, where they leave the clump, their top. */
 const ARROWROOT_FLOWERS: readonly (readonly [x: number, y: number, top: number])[] = [
@@ -288,21 +306,21 @@ function araruta(): Stage[] {
     5,
   )
   const j = arrowroot(34, 29, ARROWROOT_LEAVES.slice(4), 13)
-  const f = arrowroot(48, 56, ARROWROOT_LEAVES, 17, undefined, 46)
+  const f = arrowroot(48, 56, ARROWROOT_LEAVES, 17, 46)
   for (const [x, y, top] of ARROWROOT_FLOWERS) {
     line([24, 36], [x, y], (px, py) => put(f, px, py, 'grama', 1))
     line([x, y], [x, top], (px, py) => put(f, px, py, 'grama', 1))
     blossom(f, x - 1, top)
     blossom(f, x + 2, top + 3)
   }
-  const m = arrowroot(54, 40, ARROWROOT_RIPE, 17, (i) => !ARROWROOT_GREEN.includes(i))
-  heavedSoil(m, m.W / 2, ARROWROOT_MOUND.half, ARROWROOT_MOUND.height)
   return [
     plantedPiece('Rizoma', 'algodao', -1, ['grama', 1]),
     stage('broto', 'Broto', b),
     stage('jovem', 'Jovem', j),
     stage('flor', 'Flor', f),
-    stage('maduro', 'Maduro', m),
+    ripeUnderground(54, 42, ARROWROOT_MOUND, (c, cx, foot) =>
+      clump(c, cx, foot, ARROWROOT_RIPE, 17, 36, (i) => !ARROWROOT_GREEN.includes(i)),
+    ),
   ]
 }
 

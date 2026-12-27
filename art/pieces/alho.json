@@ -269,13 +269,51 @@
    }
   },
   {
+   "id": "alho-4-terra",
+   "if": "$fase == 4",
+   "relief": false,
+   "outline": false,
+   "pixels": {
+    "at": [
+     0,
+     -7,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@terra-2",
+     "B": "@terra-arada+1",
+     "C": "@terra-1",
+     "D": "@terra-3",
+     "E": "@terra-arada-3",
+     "F": "@terra-arada+2",
+     "G": "@terra-arada",
+     "H": "@terra-arada+3",
+     "I": "@terra-arada-1",
+     "J": "@terra-arada-2"
+    },
+    "rows": [
+     ".........AAAAAAB..............",
+     "......AACDAABBEFEA............",
+     ".....AAAABBBBFEFBEEAAABB......",
+     "....CDAAABBFGEGGFCCEEBBBBB....",
+     "....AABBBBBGBEGGGBFHBEEBBB....",
+     "...AAABFGGGEEGBIGBBBHHIEEGB..B",
+     "...AABBBGGFEGGGIGGBGGGBBGGG..J",
+     "..BCGBGGGGFIIIIIIBIGGGGGBIG...",
+     "..J..GGGGIIIIIIIIGGGGGIII.BG..",
+     "........GII.IJ.JJGGGI.....JJ.."
+    ]
+   }
+  },
+  {
    "id": "alho-4",
    "if": "$fase == 4",
    "relief": false,
    "pixels": {
     "at": [
      0,
-     0,
+     -7,
      0
     ],
     "shade": 0.2,
@@ -292,16 +330,10 @@
      "J": "@folha-clara-1",
      "K": "@palha-2",
      "L": "@algodao",
-     "M": "@algodao-2",
-     "N": "@terra-arada+2",
-     "O": "@terra-arada+1",
-     "P": "@terra-arada+3",
-     "Q": "@terra-arada-4",
-     "R": "@terra-arada-3",
-     "S": "@terra-arada",
-     "T": "@terra-arada-1"
+     "M": "@algodao-2"
     },
     "rows": [
+     "....................A...........",
      "....................A...........",
      "...................AA...........",
      ".........B.........CC...........",
@@ -329,13 +361,14 @@
      "...GG......IIIIILM..............",
      "..G...........IILM..............",
      ".G.............LLM..............",
-     ".............NNNNMOO............",
-     "........PNNPOPPPNPQOON..........",
-     "......NPPNNPQQQQNQQQPPONO.......",
-     ".....NNNNNNQNRRRNRRRQQQNOOS.....",
-     "....NNNNNNPPNNNNNNOOOQQQQSS.....",
-     "....NNPPNNNPNNNNNNOSSTTOSSST....",
-     "....NNNOONNNNNOOOOSSTTTOSSTT...."
+     "...............LLM..............",
+     "................................",
+     "................................",
+     "................................",
+     "................................",
+     "................................",
+     "................................",
+     "................................"
     ]
    }
   }
