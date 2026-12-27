@@ -296,15 +296,13 @@ export function searchIndex(index: SearchIndex, query: string): SearchAnswer {
     const total = scores.reduce((sum, score, term) => sum + score * rarity[term]!, 0)
     if (total === 0) return []
     const answered = scores.reduce((sum, score, term) => sum + (score > 0 ? rarity[term]! : 0), 0) / allRarity
-    const value =
-      total *
-      answered ** MISSING_WORD_LOSS *
-      (1 + NAME_BONUS * nameShare(terms, entry)) *
-      (asksPrice && entry.text.has(REIS) ? PRICE_BONUS : 1)
-    return [{ number, value, isWhole: scores.every((score) => score > 0) }]
+    const fit = total * answered ** MISSING_WORD_LOSS * (asksPrice && entry.text.has(REIS) ? PRICE_BONUS : 1)
+    // The name decides who comes first, never who shows: "barra de prata" is also what the forge asks for.
+    const value = fit * (1 + NAME_BONUS * nameShare(terms, entry))
+    return [{ number, fit, value, isWhole: scores.every((score) => score > 0) }]
   })
-  const best = answers.reduce((most, { value }) => Math.max(most, value), 0)
-  const shown = answers.filter(({ value }) => value >= best * WORTH_SHOWING)
+  const best = answers.reduce((most, { fit }) => Math.max(most, fit), 0)
+  const shown = answers.filter(({ fit }) => fit >= best * WORTH_SHOWING)
   return {
     scores: new Map(shown.map(({ number, value }) => [number, value])),
     corrected: fixed ? written : undefined,

@@ -140,6 +140,12 @@ test('the wiki links to the full XP table, navigates subjects and searches acros
   await expect(page.locator('main section:visible').first()).toHaveId('culturas')
   await page.locator('#q').fill('casa cachorro')
   await expect(page.locator('main section:visible').first()).toHaveId('carpintaria')
+  // The bar itself comes before the forge's tools, which only ask for it.
+  await page.locator('#q').fill('barra de prata')
+  const barRow = page.locator('#ferramentas tr:visible', { hasText: 'Barra de prata' })
+  const forgeRow = page.locator('#ferramentas tr:visible', { hasText: 'Regador' })
+  await expect(forgeRow).toBeVisible()
+  expect((await barRow.boundingBox())!.y).toBeLessThan((await forgeRow.boundingBox())!.y)
   // The link must arrive although this search hides the theft guide.
   await page.locator('#q').fill('presentes')
   await expect(theft).toBeHidden()

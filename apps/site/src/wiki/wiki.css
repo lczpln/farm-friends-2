@@ -739,6 +739,11 @@ tr:last-child td {
     color: var(--tabua-escura);
   }
 
+  /* A value that starts with a picture is as tall as it: its label stands in the middle of that line. */
+  .wk-empilha td:has(> .wk-nome, > .wk-materiais)::before {
+    line-height: calc(var(--icon-cell) * var(--icone-k) * 1px);
+  }
+
   .wk-empilha td:first-child {
     padding-inline-start: 0;
   }
@@ -787,6 +792,17 @@ tr:last-child td {
   display: grid;
   justify-items: start;
   gap: 2px;
+  white-space: nowrap;
+}
+
+.wk-forja .wk-nome {
+  gap: 2px;
+  margin-inline-start: -4px;
+}
+
+/* Few narrow columns: each figure stands right under its column's picture. */
+.wk-apertada :is(td, th):not(:first-child) {
+  text-align: center;
 }
 
 /* The section chips run past the edge: a fade says there is more to scroll. */

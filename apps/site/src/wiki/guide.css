@@ -360,8 +360,11 @@ td {
 tbody tr:nth-child(even) {
   background: #ffe4af90;
 }
-tbody tr:hover {
-  background: #ffdc8d;
+/* Only for a mouse: on a phone the colour would stay on the row last touched. */
+@media (hover: hover) {
+  tbody tr:hover {
+    background: #ffdc8d;
+  }
 }
 .rodape {
   background: var(--green);
@@ -647,4 +650,19 @@ tbody tr:hover {
 body.buscando .wk-papel:not([data-grupo]):not([data-item]),
 body.buscando .wk-papel > p {
   display: none;
+}
+
+/* The block of the best answer comes first (its `order` is set by search.ts), always under the subject's plank. */
+body.buscando :is(.wk-secao, .wk-papel):not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+
+body.buscando .wk-papel {
+  row-gap: 12px;
+}
+
+body.buscando .wk-cabeca {
+  order: -9999;
+  align-self: flex-start;
 }

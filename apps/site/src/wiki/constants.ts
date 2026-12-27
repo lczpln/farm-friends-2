@@ -66,7 +66,7 @@ export const MISSING_WORD_LOSS = 2
 /** A word at the very end of an entry counts this much less than one that opens it. */
 export const LATE_WORD_LOSS = 0.2
 /** An entry that answers this much worse than the best one is left out: the best answers would drown in it. */
-export const WORTH_SHOWING = 0.45
+export const WORTH_SHOWING = 0.55
 /** A subject whose own name answers the search counts this many times more, so it comes before one that only mentions the word. */
 export const SECTION_NAME_BONUS = 2
 /** A word this short only matches itself or its start, never another form of it. */

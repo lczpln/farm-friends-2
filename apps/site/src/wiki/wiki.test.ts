@@ -320,6 +320,16 @@ describe('smart search', () => {
     expect(first('casa das galinhas')).toBe(2)
   })
 
+  it('also shows what asks for the thing, in the plural, after the thing itself', () => {
+    const page = buildIndex([
+      { title: 'Forja', text: 'Regador Nível 16 6 barras de prata', name: 'Regador' },
+      { title: 'Barras', text: 'Barra de prata 2 minérios de prata', name: 'Barra de prata' },
+    ])
+    const { scores } = searchIndex(page, 'barra de prata')
+    expect(scores.size).toBe(2)
+    expect(scores.get(1)).toBeGreaterThan(scores.get(0)!)
+  })
+
   it('does not show every row of a table because its column has the word', () => {
     const page = buildIndex([
       { title: '', text: 'Uma pedra dá pedra; venda no caixote' },
