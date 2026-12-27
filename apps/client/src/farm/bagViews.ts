@@ -24,7 +24,7 @@ import {
   priceAtQuality,
   treeForSapling,
   FRUIT_TREE_SPACING,
-  TREE_SEED,
+  isTreeSeedId,
   INVENTORY,
   pendingLoot,
   roomFor,
@@ -188,7 +188,7 @@ export function createBagView(
           ...(onLockedSeed && { onDisabled: () => onLockedSeed(crop.unlockLevel, itemId) }),
         }
       }
-      const seed = quality === 0 && (treeForSapling(itemId) || itemId === TREE_SEED.id || !!crop)
+      const seed = quality === 0 && (treeForSapling(itemId) || isTreeSeedId(itemId) || !!crop)
       if (seed && holdSeed) return { label: SHOP_TEXT.plant, run: () => holdSeed(itemId) }
       return {
         label: isPlaceableId(itemId) ? SHOP_TEXT.place : seed ? SHOP_TEXT.plant : SHOP_TEXT.use,

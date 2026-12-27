@@ -1,5 +1,6 @@
 import { validateDogName } from '../account/dogName'
 import type { TheftScene } from '../village/theftLetters'
+import { isTreeSeedId } from '../items/treeSeed'
 import { treeForSapling, treeForFruit } from '../items/treeSapling'
 import { isDish, type DishId } from '../constants/dishes'
 import { isOvenProduct, type OvenProduct } from '../constants/oven'
@@ -175,6 +176,7 @@ export interface CutCommand {
 /** Plants a tree seed on the grass cell (u, v) (#150); the server checks the room around it. */
 export interface PlantTreeCommand {
   type: typeof FARM_COMMAND.plantTree
+  /** What is planted when it is not the common tree seed: a fruit sapling or a big tree's seed. */
   sapling?: string
   u: number
   v: number
@@ -414,7 +416,7 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     case FARM_COMMAND.cut:
       return isPieceId(raw.pieceId) ? { type: raw.type, pieceId: raw.pieceId } : null
     case FARM_COMMAND.plantTree:
-      if (raw.sapling !== undefined && !treeForSapling(raw.sapling)) return null
+      if (raw.sapling !== undefined && !treeForSapling(raw.sapling) && !isTreeSeedId(raw.sapling)) return null
       return isCell(raw.u) && isCell(raw.v)
         ? { type: raw.type, u: raw.u, v: raw.v, ...(typeof raw.sapling === 'string' && { sapling: raw.sapling }) }
         : null

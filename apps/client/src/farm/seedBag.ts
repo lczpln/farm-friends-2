@@ -1,4 +1,4 @@
-import { countOf, CROPS, cropOfSeed, type ItemStack } from '@ff2/shared'
+import { countOf, CROPS, cropOfSeed, TREE_SEEDS, type ItemStack, type TreeSeedId } from '@ff2/shared'
 import { ACTION, MAX_SEED_BUBBLES } from '../constants/interaction'
 import type { BubbleOption } from '../interaction/Interactable'
 
@@ -35,6 +35,16 @@ export function onlySeed(inventory: readonly ItemStack[]): BagSeed | undefined {
 export function plantCount(inventory: readonly ItemStack[]): number | undefined {
   const kinds = bagSeeds(inventory)
   return kinds.length > 1 ? undefined : (kinds[0]?.count ?? 0)
+}
+
+/** The kinds of tree seed the bag holds, the common one first. */
+export function bagTreeSeeds(inventory: readonly ItemStack[]): { seedId: TreeSeedId; count: number }[] {
+  return TREE_SEEDS.map(({ id }) => ({ seedId: id, count: countOf(inventory, id) })).filter(({ count }) => count > 0)
+}
+
+/** A bubble for each kind of tree seed in the bag, for the Morro's Plantar. */
+export function treeSeedOptions(inventory: readonly ItemStack[]): BubbleOption[] {
+  return bagTreeSeeds(inventory).map((seed) => ({ action: ACTION.plantTree, iconId: seed.seedId, ...seed }))
 }
 
 /** Seed bubbles for the plot's Plantar picker: seeds above the player's level stay visible with a padlock. */

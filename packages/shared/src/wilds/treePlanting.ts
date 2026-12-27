@@ -2,13 +2,13 @@ import { DAY_MS } from '../constants/time'
 import { ENERGY_COST, hasEnergy, spendEnergy } from '../energy/energy'
 import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plots'
 import { countOf, removeItem } from '../inventory/inventory'
-import { TREE_SEED } from '../items/treeSeed'
+import { isTreeSeedId, TREE_SEED } from '../items/treeSeed'
 import { treeForSapling, treeForFrame, type FruitTree } from '../items/treeSapling'
 import { cellsOfPiece, type Cell } from './growthGround'
 import { pieceAt } from './wildCollision'
 import { fruitTreesTooClose, plantedFootOf, TreeRoom } from './treeRoom'
 import { freeGrassNow, type Standing } from './wildGrowth'
-import { isTreeFrame, TREE_SEED_GROW_MS, TREE_SEED_TREE, WILD_FRAME } from './wildSheets'
+import { isTreeFrame, TREE_SEED_GROWTH, TREE_SEED_TREE, WILD_FRAME } from './wildSheets'
 
 /**
  * Planting a tree seed on the farm's grass (#150): the only way a new tree starts on a farm besides a stump left in
@@ -47,10 +47,10 @@ export function checkPlantTree(
   item: string = TREE_SEED.id,
 ): FarmRefusal | null {
   const fruit = treeForSapling(item)
-  if (item !== TREE_SEED.id && !fruit) return FARM_REFUSAL.noSeed
+  if (!isTreeSeedId(item) && !fruit) return FARM_REFUSAL.noSeed
   if (fruit && ctx.doc.progress.level < fruit.level) return FARM_REFUSAL.locked
   if (countOf(ctx.doc.inventory, item) < 1) return FARM_REFUSAL.noSeed
-  const noRoom = treeRoomRefusal(ctx, { u, v }, sown, fruit)
+  const noRoom = treeRoomRefusal(ctx, { u, v }, sown, item, fruit)
   if (noRoom) return noRoom
   if (!hasEnergy(ctx.doc.energy, TREE_PLANT_ENERGY, ctx.now)) return FARM_REFUSAL.noEnergy
   return null
@@ -65,12 +65,14 @@ export function plantTree(ctx: FarmContext, u: number, v: number, item: string =
   removeItem(doc.inventory, item, 1)
   // Keep the canonical saved seed hole. plantedTreeNow derives every frame from the time remaining.
   const fruit = treeForSapling(item)
+  const seed = isTreeSeedId(item) ? TREE_SEED_GROWTH[item] : undefined
   const id = doc.wildGrowth.nextId++
   doc.wilds[id] = {
     stage: fruit ? fruit.tree + '_muda' : WILD_FRAME.seedHole,
     hits: 0,
-    regrowAt: now + (fruit ? fruit.first * DAY_MS : TREE_SEED_GROW_MS),
+    regrowAt: now + (fruit ? fruit.first * DAY_MS : seed!.growMs),
     at: plantedFootOf({ u, v }),
+    ...(seed && seed.tree !== TREE_SEED_TREE && { tree: seed.tree }),
   }
   return id
 }
@@ -88,6 +90,7 @@ function treeRoomRefusal(
   ctx: FarmContext,
   cell: Cell,
   sown: readonly SownTree[],
+  item: string,
   fruit?: FruitTree,
 ): FarmRefusal | null {
   const wilds = ctx.wilds
@@ -110,6 +113,7 @@ function treeRoomRefusal(
     }
   }
   if (fruit && fruitTrees.some((other) => fruitTreesTooClose(other, cell))) return FARM_REFUSAL.fruitTreesTooClose
-  const template = wilds.templateOf(fruit?.tree ?? TREE_SEED_TREE)
+  const tree = fruit?.tree ?? (isTreeSeedId(item) ? TREE_SEED_GROWTH[item].tree : TREE_SEED_TREE)
+  const template = wilds.templateOf(tree)
   return new TreeRoom({ grass, trees: [...trees, ...sown], solid, template }).refusal(cell)
 }

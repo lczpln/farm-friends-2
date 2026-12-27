@@ -134,6 +134,38 @@ function treeSeedPacket(): Canvas {
   return labelledPacket(TREE_SEED.band, picture, false, true)
 }
 
+/**
+ * The big tree's seed: the same packet with the grown tree on its label, crown lit from the upper left over a stout
+ * trunk, and a wood band, so the two packets are told apart by shape and by colour.
+ */
+const BIG_TREE_SEED = {
+  band: 'madeira',
+  trunk: { left: 14, right: 17, top: 17, bottom: 21 },
+  /** Back to front: middle, half axes and tone. */
+  crown: [
+    [[18.5, 14.5], [3.1, 2.7], -1],
+    [[12.8, 14.5], [2.9, 2.6], 0],
+    [[15.7, 12.8], [3.8, 2.9], 1],
+  ] as const,
+} as const
+
+function bigTreeSeedPacket(): Canvas {
+  const picture = canvas()
+  const { trunk, crown } = BIG_TREE_SEED
+  for (let y = trunk.top; y <= trunk.bottom; y++)
+    for (let x = trunk.left; x <= trunk.right; x++)
+      put(picture, x, y, 'madeira', x === trunk.left ? -1 : x === trunk.right ? -4 : -3)
+  // One root spreads further than the other: a trunk, never a pedestal.
+  for (const [x, tone] of [
+    [trunk.left - 1, -2],
+    [trunk.right + 1, -4],
+    [trunk.right + 2, -4],
+  ] as const)
+    put(picture, x, trunk.bottom, 'madeira', tone)
+  for (const [at, r, base] of crown) tiltedBall(picture, at[0], at[1], r[0], r[1], 0, 'folha', { base, shadow: 1 })
+  return labelledPacket(BIG_TREE_SEED.band, picture, false, true)
+}
+
 export const ICONS: readonly Icon[] = [
   ...Object.entries(CROPS).map(([crop, [label, band]]): Icon => [
     `semente-${crop}`,
@@ -141,4 +173,5 @@ export const ICONS: readonly Icon[] = [
     () => seedPacket(crop, band),
   ]),
   ['semente-arvore', 'Semente de árvore', treeSeedPacket],
+  ['semente-arvore-grande', 'Semente de árvore grande', bigTreeSeedPacket],
 ]

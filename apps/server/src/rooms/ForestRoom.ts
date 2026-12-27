@@ -21,6 +21,7 @@ import {
   FOREST_DOC_KEY,
   FOREST_TALLY,
   isTreeFrame,
+  isTreeSeedId,
   TRAVEL_MSG,
   type CollisionGrid,
   type CorrectMessage,
@@ -152,10 +153,10 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
     const worker = this.workerOf(client, message)
     if (!worker) return
     const { doc, farmer, seq } = worker
-    const { u, v } = message as Record<string, unknown>
-    if (!Number.isSafeInteger(u) || !Number.isSafeInteger(v)) return
+    const { u, v, seedId } = message as Record<string, unknown>
+    if (!Number.isSafeInteger(u) || !Number.isSafeInteger(v) || !isTreeSeedId(seedId)) return
     worker.session.lastSeq = seq
-    const result = this.hill.plant(doc, farmer, { u: u as number, v: v as number }, this.deps.now())
+    const result = this.hill.plant(doc, farmer, { u: u as number, v: v as number, seedId }, this.deps.now())
     if (typeof result !== 'string') {
       this.tally(worker, FOREST_TALLY.planted)
       const cell = { u: u as number, v: v as number }

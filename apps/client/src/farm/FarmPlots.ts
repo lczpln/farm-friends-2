@@ -3,7 +3,7 @@ import {
   checkHarvest,
   checkRipe,
   checkPlant,
-  treeForSapling,
+  TREE_SEED,
   checkPlantTree,
   checkTill,
   checkWater,
@@ -312,6 +312,6 @@ function commandOf(job: PlotJob): PlayerCommand | null {
   if (job.action === ACTION.harvest) return { type: FARM_COMMAND.harvest, u, v }
   if (job.action === ACTION.plant) return { type: FARM_COMMAND.plant, u, v, seedId: job.seedId ?? '' }
   if (job.action === ACTION.plantTree)
-    return { type: FARM_COMMAND.plantTree, u, v, ...(treeForSapling(job.seedId) && { sapling: job.seedId }) }
+    return { type: FARM_COMMAND.plantTree, u, v, ...(job.seedId !== TREE_SEED.id && { sapling: job.seedId }) }
   return null
 }

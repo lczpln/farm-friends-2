@@ -9,7 +9,9 @@ import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
 import type { GameMap } from '../maps/GameMap'
 import { createPlayerDoc } from '../player/createPlayerDoc'
-import { TREE_SEED_GROW_MS, TREE_STUMP_REGROW_MS, WILD_FRAME } from '../wilds/wildSheets'
+import { stumpRegrowMs, TREE_SEED_GROWTH, WILD_FRAME } from '../wilds/wildSheets'
+
+const SMALL_STUMP_MS = stumpRegrowMs(WILD_FRAME.smallTree)
 import { wildSpotsOf } from '../wilds/wildSpots'
 import { cutWild } from '../wilds/wilds'
 import {
@@ -74,7 +76,7 @@ function plantSeedAt(ctx: FarmContext, now: number): number {
   ctx.doc.wilds[id] = {
     stage: WILD_FRAME.seedHole,
     hits: 0,
-    regrowAt: now + TREE_SEED_GROW_MS,
+    regrowAt: now + TREE_SEED_GROWTH['semente-arvore'].growMs,
     at: { u: 15.5, v: 15.5 },
   }
   return id
@@ -109,12 +111,12 @@ describe('a farm`s part of the pool', () => {
     expect(balance(ctx)).toBe(1)
     expect(balance(ctx, T0 + 3 * DAY_MS)).toBe(1)
     // Once it is a tree, felling it leaves a stump: nothing planted stands.
-    const grown = { ...ctx, now: T0 + TREE_SEED_GROW_MS }
+    const grown = { ...ctx, now: T0 + TREE_SEED_GROWTH['semente-arvore'].growMs }
     expect(balance(grown)).toBe(1 + MAP_STUMP_TREES)
     ctx.doc.wilds[seed] = {
       stage: WILD_FRAME.stump,
       hits: 0,
-      regrowAt: grown.now + TREE_STUMP_REGROW_MS,
+      regrowAt: grown.now + SMALL_STUMP_MS,
       at: { u: 15.5, v: 15.5 },
     }
     expect(balance(grown)).toBe(MAP_STUMP_TREES)
@@ -124,15 +126,15 @@ describe('a farm`s part of the pool', () => {
     const ctx = farm()
     fell(ctx, TREE_IDS[0]!)
     expect(balance(ctx)).toBe(-1)
-    expect(balance(ctx, T0 + TREE_STUMP_REGROW_MS - 1)).toBe(-1)
+    expect(balance(ctx, T0 + SMALL_STUMP_MS - 1)).toBe(-1)
     // The map`s own stump grows on the same day: the felled tree is back (0) and the stump adds one.
-    expect(balance(ctx, T0 + TREE_STUMP_REGROW_MS)).toBe(1)
+    expect(balance(ctx, T0 + SMALL_STUMP_MS)).toBe(1)
   })
 
   it('adds one when a stump the map starts with grows into a tree', () => {
     const ctx = farm()
-    expect(balance(ctx, ctx.doc.createdAt + TREE_STUMP_REGROW_MS - 1)).toBe(0)
-    expect(balance(ctx, ctx.doc.createdAt + TREE_STUMP_REGROW_MS)).toBe(1)
+    expect(balance(ctx, ctx.doc.createdAt + SMALL_STUMP_MS - 1)).toBe(0)
+    expect(balance(ctx, ctx.doc.createdAt + SMALL_STUMP_MS)).toBe(1)
   })
 
   it('a farm that fells every starting tree takes all of them off, but the pool takes at most the cap', () => {

@@ -1,6 +1,6 @@
 import { CROPS, TREE_SEED, type ItemStack } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { bagSeeds, onlySeed, plantCount, seedBubbleOptions } from './seedBag'
+import { bagSeeds, onlySeed, plantCount, seedBubbleOptions, treeSeedOptions } from './seedBag'
 
 const seed = (i: number, qty: number, quality: ItemStack['quality'] = 0): ItemStack => ({
   itemId: CROPS[i]!.seedId,
@@ -90,5 +90,19 @@ describe('seedBubbleOptions', () => {
       locked: true,
       empty: true,
     })
+  })
+})
+
+describe("the Morro's Plantar", () => {
+  it('offers a bubble for each kind of tree seed in the bag, the common one first', () => {
+    const inventory = [
+      { itemId: 'semente-arvore-grande', quality: 0 as const, qty: 2 },
+      { itemId: 'semente-rabanete', quality: 0 as const, qty: 3 },
+      { itemId: 'semente-arvore', quality: 0 as const, qty: 1 },
+    ]
+    expect(treeSeedOptions(inventory).map(({ seedId, count }) => [seedId, count])).toEqual([
+      ['semente-arvore', 1],
+      ['semente-arvore-grande', 2],
+    ])
   })
 })

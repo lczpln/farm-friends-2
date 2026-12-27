@@ -23,7 +23,7 @@ import {
   REPAIR_ID,
   RIVER_DOOR,
   treeForSapling,
-  TREE_SEED,
+  isTreeSeedId,
   WATERING_CAN_CHARGES,
   worldToTile,
   vec2,
@@ -585,7 +585,7 @@ export class FarmTouch {
     p.walker.stopFollowing()
     const choice: ChosenAction = {
       target: BAG_TARGET,
-      action: treeForSapling(seedId) || seedId === TREE_SEED.id ? ACTION.plantTree : ACTION.plant,
+      action: treeForSapling(seedId) || isTreeSeedId(seedId) ? ACTION.plantTree : ACTION.plant,
       tile: vec2(p.player.position.x, p.player.position.y),
       seedId,
     }
