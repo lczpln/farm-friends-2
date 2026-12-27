@@ -156,8 +156,8 @@ function agriao(): Canvas {
 /** One big arrow-shaped taioba leaf on its thick stalk. */
 function taioba(): Canvas {
   const c = canvas()
-  arrowLeaf(c, [17, 12], 102, 18, 0)
-  tube(c, [24, 1], [17, 12], 1.2, 1.5, 'grama', { base: 1, range: 2 })
+  arrowLeaf(c, [16, 11], 96, 18, 0, 1.2)
+  tube(c, [22, 1], [16, 11], 1.2, 1.5, 'grama', { base: 1, range: 2 })
   return c
 }
 

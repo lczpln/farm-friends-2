@@ -67,26 +67,25 @@ function trigo(): Stage[] {
   ]
 }
 
-// ---------- Gergelim: three straight stems, pairs of split capsules up each, white seeds showing at their mouths ----------
+// ---------- Gergelim: three straight stems, narrow closed capsules standing against each, the one at the tip split over its white seeds ----------
 
 const SESAME_STEMS: readonly Stem[] = [
   [-3, -15, 0.8, 0],
   [3, 15, 0.76, -1],
   [0, 0, 1, 0],
 ]
-/** Art px between two pairs of capsules, and how much of the stem (from its top) bears them,
- *  and how far left of the stem the left one starts. */
-const SESAME = { step: 8, bearing: 0.74, off: { flower: 4, ripe: 5 } } as const
-/** A ripe capsule leaning off its stem, a letter a px: its split mouth full of white seeds. */
-export const SESAME_POD = {
-  rows: ['P..M.', 'PW.M.', 'PMWS.', '.PMS.', '.PMMS', '..PMS', '...kk'],
-  legend: {
-    W: ['algodao', 3],
-    P: ['palha', 3],
-    M: ['palha', 1],
-    S: ['palha', -1],
-    k: ['palha', -3],
-  },
+/** Art px between two pairs of capsules, how much of the stem (from its top) bears them, and how far left of the stem
+ *  the left one starts. */
+const SESAME = { step: 9, bearing: 0.74, off: { flower: 4, ripe: 4 } } as const
+/** A closed ripe capsule standing against its stem, narrow, a letter a px. */
+const SESAME_CLOSED = {
+  rows: ['.P..', 'PM..', 'PMS.', 'PMS.', 'PMS.', 'PMS.', '.MS.', '..kk'],
+  legend: { P: ['palha', 3], M: ['palha', 1], S: ['palha', -2], k: ['palha', -3] },
+} as const satisfies Stamp
+/** The capsule at a stem's tip, split open in two points, white seeds between them. */
+const SESAME_OPEN = {
+  rows: ['P...S', 'PW.WS', 'PWWWS', 'PMWMS', 'PMkMS', '.MkM.', '.MkS.', '..k..'],
+  legend: { W: ['algodao', 3], P: ['palha', 3], M: ['palha', 1], S: ['palha', -1], k: ['palha', -3] },
 } as const satisfies Stamp
 /** A sesame bell hanging off its stem, a letter a px. */
 const SESAME_BELL = {
@@ -142,13 +141,16 @@ function sesame(w: number, h: number, tall: number, look: SesameLook): Canvas {
         })
       }
       if (look === 'young') continue
-      const art = ripe ? SESAME_POD : SESAME_BELL
-      for (let down = ripe ? 3 : 6; down < height * SESAME.bearing; down += SESAME.step)
+      const art = ripe ? SESAME_CLOSED : SESAME_BELL
+      for (let down = ripe ? 10 : 6; down < height * SESAME.bearing; down += SESAME.step)
         for (const side of [-1, 1] as const) {
           const [x, y] = at(1 - (down + (side > 0 && !ripe ? 4 : 0)) / height)
-          const left: Pt = [Math.round(x) + (side < 0 ? -SESAME.off[look] : 2), Math.round(y) - (ripe ? 4 : 0)]
+          const left: Pt = [Math.round(x) + (side < 0 ? -SESAME.off[look] : 2), Math.round(y) - (ripe ? 5 : 0)]
           setOff(c, (layer) => stamp(layer, art, left[0], left[1], side > 0), ['madeira-escura', -1])
         }
+      if (!ripe) continue
+      const [x, y] = at(1)
+      setOff(c, (layer) => stamp(layer, SESAME_OPEN, Math.round(x) - 2, Math.round(y) - 4), ['madeira-escura', -1])
     }
   })
 }
@@ -174,7 +176,7 @@ export const CROPS: readonly CropPiece[] = [
   [
     'gergelim',
     'Gergelim',
-    'Crop: sesame by stage (seed mound, sprout, leafy stem, three stems of white and pink bells, straw stems of split capsules with white seeds). One plant per plot tile.',
+    'Crop: sesame by stage (seed mound, sprout, leafy stem, three stems of white and pink bells, straw stems of narrow capsules, the top ones split over white seeds). One plant per plot tile.',
     gergelim(),
     [...FLAT_CROP, RIPE_COLOUR],
   ],

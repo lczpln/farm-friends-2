@@ -3,7 +3,7 @@ import { type LeafShape, broadLeaf, ovate } from './broad-leaf'
 import { FINE_LEAVES, FLAT_CROP } from './crop-accept'
 import type { CropPiece, Stage } from './crop-piece'
 import { type Stamp, plant, seedStage, setOff, sprout, stage, stamp, toward } from './fases-kit'
-import { type Pt, ball, line, put } from './icon-kit'
+import { type Pt, ball, line, put, tube } from './icon-kit'
 import type { Canvas } from './painter'
 
 // ---------- Agrião: a low mat of creeping stems, round glossy leaflets in pairs, tiny white flowers on top ----------
@@ -106,15 +106,18 @@ const TAIOBA_LEAVES: readonly TaiobaLeaf[] = [
   { u: 0.46, v: 0.76, deg: 26, size: 0.94, tone: -1 },
   { u: -0.44, v: 0.82, deg: 150, size: 0.98, tone: 1 },
   { u: 0.5, v: 0.36, deg: 40, size: 0.86, tone: 0 },
-  { u: -0.48, v: 0.4, deg: 138, size: 0.92, tone: 1 },
+  { u: -0.36, v: 0.44, deg: 132, size: 1.22, tone: 1 },
 ]
+/** The young plant's two leaves, and the grown one's three with its newest still rolled. */
+const TAIOBA_YOUNG = TAIOBA_LEAVES.slice(1, 3)
+const TAIOBA_GROWN = TAIOBA_LEAVES.slice(1, 4)
 
 /** One arrow leaf on its stalk's end. */
-export function arrowLeaf(c: Canvas, at: Pt, deg: number, size: number, tone: number): void {
+export function arrowLeaf(c: Canvas, at: Pt, deg: number, size: number, tone: number, width = 0.8): void {
   setOff(
     c,
     (layer) =>
-      broadLeaf(layer, at, deg, size, size * 0.8, ARROW, 'folha-clara', {
+      broadLeaf(layer, at, deg, size, size * width, ARROW, 'folha-clara', {
         base: tone + 1,
         rib: ['grama', 3],
         bend: size * 0.1,
@@ -123,8 +126,27 @@ export function arrowLeaf(c: Canvas, at: Pt, deg: number, size: number, tone: nu
   )
 }
 
-function taiobaPlant(w: number, h: number, size: number, leaves: readonly TaiobaLeaf[]): Canvas {
+/** A leaf still rolled up: a pale spear standing on its stalk, one edge wound over the other. */
+function rolledLeaf(c: Canvas, foot: Pt, tall: number, len: number): void {
+  const top = foot[1] - tall
+  tube(c, foot, [foot[0], top + len], 1.4, 1.2, 'grama', { base: 1, range: 2, dither: false })
+  setOff(
+    c,
+    (layer) => {
+      tube(layer, [foot[0], top + len], [foot[0] + 1, top], 2.6, 0.5, 'folha-clara', {
+        base: 2,
+        range: 2,
+        dither: false,
+      })
+      line([foot[0] + 2, top + len - 1], [foot[0], top + 3], (x, y) => put(layer, x, y, 'folha-clara', -1))
+    },
+    ['pinho', -4],
+  )
+}
+
+function taiobaPlant(w: number, h: number, size: number, leaves: readonly TaiobaLeaf[], rolled = false): Canvas {
   return plant(w, h, (c, cx, foot) => {
+    if (rolled) rolledLeaf(c, [cx, foot], foot - 2, size)
     const at = (l: TaiobaLeaf): Pt => [cx + (l.u * w) / 2, foot - l.v * (foot - size * 0.3)]
     for (const l of leaves) {
       // the stalk rises straight, then bows out to its leaf
@@ -155,8 +177,8 @@ function taioba(): Stage[] {
   return [
     seedStage(),
     stage('broto', 'Broto', b),
-    stage('jovem', 'Jovem', taiobaPlant(44, 34, 14, TAIOBA_LEAVES.slice(0, 3))),
-    stage('crescida', 'Crescida', taiobaPlant(56, 48, 18, TAIOBA_LEAVES.slice(0, 4))),
+    stage('jovem', 'Jovem', taiobaPlant(44, 30, 14, TAIOBA_YOUNG)),
+    stage('crescida', 'Crescida', taiobaPlant(56, 46, 17, TAIOBA_GROWN, true)),
     stage('maduro', 'Maduro', taiobaPlant(66, 60, 21, TAIOBA_LEAVES)),
   ]
 }
@@ -306,7 +328,7 @@ export const CROPS: readonly CropPiece[] = [
   [
     'taioba',
     'Taioba',
-    'Crop: tannia by stage (seed mound, one arrow leaf, three leaves, four, five huge bright arrow leaves on stout pale stalks). One plant per plot tile.',
+    'Crop: tannia by stage (seed mound, one arrow leaf, two leaves, three and one still rolled, five huge bright arrow leaves on stout pale stalks). One plant per plot tile.',
     taioba(),
     FLAT_CROP,
   ],

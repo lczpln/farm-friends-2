@@ -22,17 +22,32 @@ const CURD_LUMPS: readonly (readonly [u: number, v: number, r: number, tone: num
 /** The shade between two lumps: how wide (art px) and its tone. */
 const CURD_GAP = { px: 0.8, tone: -3 } as const
 
-/** A white curd: big smooth lumps packed close, a soft shade between them. */
-export function curd(c: Canvas, cx: number, cy: number, rx: number, ry: number): void {
+/** How a curd is painted, ripe and young: its colour, and steps lighter its lumps and the shade between them are. */
+const CURD_LOOK = {
+  ripe: { family: 'algodao', lumps: 0, gap: 0 },
+  young: { family: 'grama', lumps: 2, gap: 3 },
+} as const
+
+/** A curd: big smooth lumps packed close, a soft shade between them; white when ripe, pale green before. */
+export function curd(
+  c: Canvas,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  look: keyof typeof CURD_LOOK = 'ripe',
+): void {
+  const { family, lumps, gap: gapLift } = CURD_LOOK[look]
+  const shade = CURD_GAP.tone + gapLift
   setOff(
     c,
     (layer) => {
-      ball(layer, cx, cy, rx, ry, 'algodao', { base: CURD_GAP.tone, range: 0 })
+      ball(layer, cx, cy, rx, ry, family, { base: shade, range: 0 })
       for (const [u, v, r, tone] of CURD_LUMPS) {
         const [x, y] = [cx + u * rx * 0.84, cy + v * ry * 0.84]
         const gap = Math.min(CURD_GAP.px, rx * 0.08)
-        ball(layer, x, y, r * rx + gap, r * ry + gap, 'algodao', { base: CURD_GAP.tone, range: 0 })
-        ball(layer, x, y, r * rx, r * ry, 'algodao', { base: tone, range: 2, dither: false })
+        ball(layer, x, y, r * rx + gap, r * ry + gap, family, { base: shade, range: 0 })
+        ball(layer, x, y, r * rx, r * ry, family, { base: tone + lumps, range: 2, dither: false })
       }
     },
     ['folha', -4],
@@ -47,7 +62,7 @@ function couveFlor(): Stage[] {
   const j = plant(34, 24, (c, cx, foot) => broccoliLeaves(c, [cx, foot - 3], 16))
   const h = plant(48, 34, (c, cx, foot) => {
     broccoliLeaves(c, [cx, foot - 6], 23, CUP_BACK)
-    curd(c, cx, foot - 11, 5, 4)
+    curd(c, cx, foot - 11, 6, 5, 'young')
     broccoliLeaves(c, [cx, foot - 3], 21, CUP_FRONT)
   })
   const m = plant(58, 42, (c, cx, foot) => {
@@ -114,24 +129,24 @@ const HEAD_VEINS: readonly (readonly [u: number, v: number, bow: number])[] = [
 ]
 
 /** A cabbage head: a pale green ball, one leaf wrapped over the other, a few white veins spreading from its foot. */
-export function cabbageHead(c: Canvas, cx: number, cy: number, r: number): void {
+export function cabbageHead(c: Canvas, cx: number, cy: number, r: number, family = 'grama'): void {
   setOff(
     c,
     (layer) => {
-      ball(layer, cx, cy, r, r * 0.92, 'grama', { base: 1, range: 2, dither: false })
+      ball(layer, cx, cy, r, r * 0.92, family, { base: 1, range: 2, dither: false })
       for (const [u, v, bow] of HEAD_VEINS)
         for (let i = 0; i <= 2 * r; i++) {
           const t = i / (2 * r)
           const x = cx + (u * t + bow * Math.sin(t * Math.PI) * 0.6) * r
           const y = cy + r * (0.7 + (v - 0.7) * t)
-          put(layer, x, y, 'grama', 3)
+          put(layer, x, y, family, 3)
         }
       // the edge of the leaf wrapped over the top, a dark fold under it
       for (let i = 0; i <= 4 * r; i++) {
         const t = i / (4 * r)
         const [x, y] = [cx - r * 0.9 + t * r * 1.62, cy - r * 0.22 - Math.sin(t * Math.PI * 0.86) * r * 0.5]
-        put(layer, x, y, 'grama', 3)
-        put(layer, x, y + 1, 'grama', -2)
+        put(layer, x, y, family, 3)
+        put(layer, x, y + 1, family, -2)
       }
     },
     ['couve', -4],
@@ -142,7 +157,7 @@ function repolho(): Stage[] {
   const j = plant(38, 27, (c, cx, foot) => cabbageLeaves(c, [cx, foot - 7], 17))
   const h = plant(50, 36, (c, cx, foot) => {
     cabbageLeaves(c, [cx, foot - 10], 22)
-    cabbageHead(c, cx, foot - 13, 6.5)
+    cabbageHead(c, cx, foot - 13, 6.5, 'folha-clara')
   })
   const m = plant(64, 44, (c, cx, foot) => {
     cabbageLeaves(c, [cx, foot - 9], 28, CABBAGE_OPEN)

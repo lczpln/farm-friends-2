@@ -182,27 +182,36 @@ function salsa(): Canvas {
   return c
 }
 
-/** A bunch of three spring onions: x of the foot and of the tip, y of the tip. */
-const SPRING_ONIONS: readonly (readonly [foot: number, x: number, y: number])[] = [
-  [12, 10, 12],
-  [18, 21, 12],
-  [15, 15.5, 9.5],
-]
+/** One small bunch of spring onions, a letter a px: green leaves out of a red ribbon, white feet under it. */
+const LABEL_SPRING_ONIONS = {
+  rows: [
+    '....g......',
+    'g...gG...g.',
+    'gG..gG..gG.',
+    '.gG.gG..gG.',
+    '.gGggGGgG..',
+    '..gGgGGgG..',
+    '..gGgGGG...',
+    '..RRRRRr...',
+    '..WWwWWv...',
+    '..WWwWWv...',
+    '..WWwWWv...',
+    '..vWvWv....',
+  ],
+  legend: {
+    g: ['folha', 2],
+    G: ['folha', -1],
+    R: ['fruta', 1],
+    r: ['fruta', -1],
+    W: ['algodao', 1],
+    w: ['algodao', -2],
+    v: ['algodao', -4],
+  },
+} as const satisfies Stamp
 
 function cebolinha(): Canvas {
   const c = canvas()
-  for (const [foot, x, y] of SPRING_ONIONS)
-    tube(c, [foot + 0.5, 18], [x, y], 1.7, 0.8, 'folha', { base: 1, range: 2, dither: false })
-  // their white feet, one beside the other
-  for (const [foot] of SPRING_ONIONS)
-    for (let y = 18; y <= 21; y++)
-      for (const [dx, tone] of [
-        [-1, 0],
-        [0, 1],
-        [1, -3],
-      ] as const)
-        put(c, foot + dx, y, 'algodao', y === 21 && dx ? -4 : tone)
-  for (let y = 18; y <= 20; y++) put(c, 10, y, 'algodao', -3)
+  stamp(c, LABEL_SPRING_ONIONS, 11, 10)
   return c
 }
 
@@ -260,18 +269,18 @@ function trigo(): Canvas {
 /** One split sesame capsule, a letter a px: its points P, the seeds W in its mouth, its side S in shade. */
 const LABEL_SESAME = {
   rows: [
-    'P...p....S',
-    'PP.WpW..SS',
-    'PPWWWWWMS.',
-    '.PPWWWMMS.',
-    '.PPPkMMMS.',
-    '.PPPkMMMS.',
-    '.PPPkMMMS.',
-    '.PPMkMMSS.',
-    '..PMkMMS..',
-    '...MkMS...',
-    '....kS....',
-    '....kk....',
+    '.P...S....',
+    '.PW.WS....',
+    '.PWWWS.S..',
+    '.PPWMS.PS.',
+    '.PMkMSPMkS',
+    '.PMkMSPMkS',
+    '.PMkMSPMkS',
+    '.PMkMSPMkS',
+    '.PMkMSPMkS',
+    '..MkS..MkS',
+    '...k....k.',
+    '...k....k.',
   ],
   legend: {
     P: ['palha', 2],

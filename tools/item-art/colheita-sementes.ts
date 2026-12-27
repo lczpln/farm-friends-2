@@ -1,6 +1,6 @@
 /** Harvest icons of the small dried seeds (fases-sementes.ts), one canvas px = one art px. */
 import { type Stamp, setOff, stamp } from './fases-kit'
-import { type Pt, ball, canvas, line, put, tiltedBall, tube } from './icon-kit'
+import { type Pt, ball, canvas, line, put, tiltedBall } from './icon-kit'
 import type { Icon } from './icons-build'
 import type { Canvas } from './painter'
 
@@ -148,53 +148,56 @@ function lentilha(): Canvas {
 
 /** The sesame seeds spilled out, back ones first: x, y and turn. */
 const SESAME_SEEDS: readonly (readonly [x: number, y: number, turn: number])[] = [
-  [21, 20, 0.5],
-  [26, 20.5, -0.6],
-  [18, 23, -0.4],
-  [23.5, 23, 0.2],
-  [28.5, 24, 0.6],
-  [15.5, 26, 0.3],
-  [20.5, 26.4, -0.3],
-  [25.8, 26.6, 0.1],
-  [17.5, 29, 0],
-  [23, 29.4, 0.4],
-  [28.4, 29, -0.5],
+  [24.5, 20.5, 0.5],
+  [21, 23, -0.4],
+  [27, 23.4, 0.2],
+  [18, 26, 0.3],
+  [23.6, 26, -0.3],
+  [28.6, 27, 0.6],
+  [20.4, 29, 0],
+  [26, 29.4, 0.4],
 ]
-/** A ripe capsule from the mouth down: how far out it reaches, art px a row. */
-const SESAME_CAPSULE = [5, 5, 5, 5, 5.4, 5.6, 5.8, 5.8, 5.8, 5.8, 5.6, 5.4, 5, 4.4, 3.6, 2.4] as const
+/** A ripe capsule from its tip down: how far out it reaches, art px a row; one split at the tip shows its first rows. */
+const SESAME_CAPSULE = [1, 1.6, 2, 2.6, 3, 3.4, 3.6, 3.8, 4, 4, 4, 4, 4, 4, 3.8, 3.8, 3.6, 3.4, 3, 2.4, 1.6] as const
+/** Rows of the tip that split open. */
+const SESAME_SPLIT = 9
 
-/** A ripe sesame capsule split at the mouth, its rows of seeds showing, more spilled beside it. */
+/** A narrow sesame capsule standing on its stalk, ribbed down its middle, its tip closed or split over white seeds. */
+function sesameCapsule(c: Canvas, cx: number, top: number, tone: number, split: boolean): void {
+  const foot = top + SESAME_CAPSULE.length
+  setOff(c, (layer) => {
+    line([cx, foot], [cx, foot + 4], (x, y) => {
+      put(layer, x, y, 'palha', tone)
+      put(layer, x + 1, y, 'palha', tone - 2)
+    })
+    SESAME_CAPSULE.forEach((half, i) => {
+      // a split tip leans apart: its two halves move out, and what is between them is dark
+      const apart = split && i < SESAME_SPLIT ? ((SESAME_SPLIT - i) / SESAME_SPLIT) * 2.4 : 0
+      const wide = Math.round(half + apart)
+      for (let dx = -wide; dx <= wide; dx++) {
+        const u = dx / Math.max(1, half + apart)
+        if (apart > 0.4 && Math.abs(dx) < apart) {
+          if (i > 1) put(layer, cx + dx, top + i, 'palha', -4)
+          continue
+        }
+        const groove = dx === 0 ? -3 : dx === 1 ? 1 : 0
+        put(layer, cx + dx, top + i, 'palha', Math.round(tone + 1.2 - u * 1.8 + groove))
+      }
+    })
+    if (split)
+      for (const [dx, dy] of [
+        [-0.6, 3],
+        [0.8, 5],
+      ] as const)
+        ball(layer, cx + dx + 0.4, top + dy, 1.5, 1.4, 'algodao', { base: 2, range: 1, dither: false })
+  }, ['palha', -4])
+}
+
+/** Two narrow sesame capsules, the front one split at its tip, white seeds spilled beside them. */
 function gergelim(): Canvas {
   const c = canvas()
-  const [cx, top] = [10, 9]
-  line([cx, 24], [cx - 1, 30], (x, y) => {
-    put(c, x, y, 'palha', 0)
-    put(c, x + 1, y, 'palha', -2)
-  })
-  // its four corners split into points that lean out, the dark between them
-  for (const [dx, tip, tone] of [
-    [-1.5, 3, -2],
-    [1.8, 3, -3],
-  ] as const)
-    tube(c, [cx + dx, top + 1], [cx + dx * 1.4, tip], 1.8, 0.4, 'palha', { base: tone, range: 1 })
-  ball(c, cx + 0.5, top, 4.6, 2.6, 'palha', { base: -4, range: 0 })
-  for (const [x, y] of [
-    [cx - 2.4, top - 0.4],
-    [cx + 0.6, top - 1.4],
-    [cx + 3.4, top - 0.2],
-    [cx + 0.4, top + 1],
-  ] as const)
-    ball(c, x, y, 1.6, 1.4, 'algodao', { base: 1, range: 1, dither: false })
-  SESAME_CAPSULE.forEach((half, i) => {
-    for (let dx = -Math.round(half); dx <= Math.round(half); dx++) {
-      if (i < 2 && Math.abs(dx) < 3 - i) continue // the mouth dips between its two near points
-      const u = dx / half
-      const groove = dx === 0 ? -3 : dx === 1 ? 1 : 0
-      put(c, cx + dx, top + 1 + i, 'palha', Math.round(1.4 - u * 2 + groove - (i > 11 ? 1 : 0)))
-    }
-  })
-  tube(c, [cx - 4, top + 2], [cx - 6.4, 4], 1.8, 0.4, 'palha', { base: 2, range: 1 })
-  tube(c, [cx + 4.6, top + 2], [cx + 7.4, 4], 1.8, 0.4, 'palha', { base: -1, range: 1 })
+  sesameCapsule(c, 17, 2, -1, false)
+  sesameCapsule(c, 8, 4, 0, true)
   for (const [x, y, turn] of SESAME_SEEDS)
     setOff(c, (layer) => tiltedBall(layer, x, y, 2.4, 1.6, turn, 'algodao', { base: 1, range: 2, dither: false }), [
       'palha',

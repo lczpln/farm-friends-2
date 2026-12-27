@@ -119,15 +119,14 @@ const COWPEA_LEAVES: readonly BushLeaf[] = [
 ]
 /** A pod stalk: x of its top off the middle, its height above the foot, how long its pods are. */
 const COWPEA_STALKS: readonly (readonly [dx: number, up: number, len: number])[] = [
-  [2, 45, 25],
-  [-15, 39, 23],
-  [16, 36, 22],
+  [1, 45, 25],
+  [-17, 39, 23],
+  [19, 37, 22],
 ]
-/** The pods off one stalk's top, falling to its two sides: which side, how far out, its length share, tone. */
-const COWPEA_BUNCH: readonly (readonly [side: -1 | 1, out: number, len: number, tone: number])[] = [
-  [1, 7, 0.8, -1],
-  [-1, 6, 1, 0],
-  [1, 3, 1.05, 0],
+/** The pair of pods off one stalk's top: which side each falls to, how far out, its length share, tone. */
+const COWPEA_PAIR: readonly (readonly [side: -1 | 1, out: number, len: number, tone: number])[] = [
+  [1, 6, 0.8, -1],
+  [-1, 5, 1, 0],
 ]
 
 function cowpeaBush(c: Canvas, cx: number, foot: number, half: number, tall: number, size: number): void {
@@ -144,33 +143,33 @@ function cowpeaStalks(c: Canvas, cx: number, foot: number): void {
     })
 }
 
-/** Very long thin pods falling from one point: over like a fountain first, then straight down. */
+/** How a cowpea pod falls: how soon it swings out from its stalk (1 evenly, less sooner), and its green neck (art px). */
+const COWPEA_FALL = { swing: 0.75, neck: 3 } as const
+
+/** Two very long smooth pods falling from one point, leaning apart, air between them. */
 export function podBunch(c: Canvas, [x, y]: Pt, len: number): void {
-  for (const [side, out, k, tone] of COWPEA_BUNCH)
+  for (const [side, out, k, tone] of COWPEA_PAIR)
     setOff(
       c,
       (layer) => {
         const n = Math.round(len * k)
         for (let i = 0; i <= n; i++) {
-          const t = i / n
-          const px = Math.round(x + side * out * Math.min(1, Math.sqrt(t * 2.2)))
-          const lump = i % 4 < 2 ? 1 : 0
-          put(layer, px, y + i, 'palha', tone + 2 + lump)
-          if (i < n) put(layer, px + 1, y + i, 'palha', tone + lump)
-          if (i > 2 && i < n - 2 && lump) put(layer, px + 2, y + i, 'palha', tone - 1)
+          const px = Math.round(x + side * (1 + out * (i / n) ** COWPEA_FALL.swing))
+          const family = i < COWPEA_FALL.neck ? 'grama' : 'palha'
+          put(layer, px, y + i, family, tone + 2)
+          put(layer, px + 1, y + i, family, tone + 1)
+          if (i > 1 && i < n - 1) put(layer, px + 2, y + i, family, tone - 1)
         }
       },
       POD_SHADE,
     )
-  put(c, x, y - 1, 'grama', 0)
-  put(c, x + 1, y - 1, 'grama', -1)
 }
 
 function feijaoDeCorda(): Stage[] {
   const bush = (w: number, h: number, half: number, tall: number, size: number): Canvas =>
     plant(w, h, (c, cx, foot) => cowpeaBush(c, cx, foot, half, tall, size))
   const tallBush = (draw: (c: Canvas, at: Pt, len: number) => void): Canvas =>
-    plant(56, 52, (c, cx, foot) => {
+    plant(62, 52, (c, cx, foot) => {
       cowpeaStalks(c, cx, foot)
       cowpeaBush(c, cx, foot, 21, 17, 8)
       for (const [dx, up, len] of COWPEA_STALKS) draw(c, [cx + dx, foot - up], len)
@@ -208,43 +207,51 @@ const SNOW_PEA_LEAVES: readonly TrellisLeaf[] = [
   [-0.5, 0.2, -1, 1],
   [0.5, 0.18, 1, 0],
 ]
-/** The flat pods: x off the middle, y above the foot of their stalk, whether they lean left. */
+/** The flat pods, hung clear of the leaves: x off the middle, y above the foot of their stalk, whether they lean left. */
 const FLAT_PODS: readonly (readonly [dx: number, up: number, flip: boolean])[] = [
-  [-12, 40, false],
-  [6, 40, true],
-  [16, 31, true],
-  [-4, 26, false],
-  [-18, 23, true],
-  [9, 18, false],
+  [-19, 41, true],
+  [19, 42, false],
+  [-3, 37, true],
+  [7, 28, false],
+  [-18, 21, true],
+  [20, 21, false],
 ]
 /** A flat pea pod, a letter a px, hung by its stalk k from its cap c: long, broad and thin, bowed to a point, the small
  *  peas showing as bumps b. */
 export const FLAT_POD = {
   rows: [
-    '.k.....',
-    '.kk....',
-    'ccc....',
-    'LMcc...',
-    'LMMD...',
-    'LMbMD..',
-    'LMMMD..',
-    '.LMbMD.',
-    '.LMMMD.',
-    '..LMbMD',
-    '..LMMMD',
-    '...LMMD',
-    '....LMD',
-    '.....MD',
+    '..k......',
+    '..kk.....',
+    '.cccc....',
+    'LMMcc....',
+    'LMMMMD...',
+    'LMbbMMD..',
+    'LMbbMMD..',
+    '.LMMMMMD.',
+    '.LMMbbMD.',
+    '..LMbbMD.',
+    '..LMMMMMD',
+    '...LMbbMD',
+    '...LMbbMD',
+    '....LMMMD',
+    '.....LMMD',
+    '......LMD',
+    '........D',
   ],
   legend: {
     k: ['folha-clara', 0],
     c: ['folha', -1],
     L: ['grama', 3],
-    M: ['grama', 1],
+    M: ['grama', 2],
     b: ['grama', 3],
-    D: ['grama', -1],
+    D: ['grama', 0],
   },
 } as const satisfies Stamp
+/** Columns from the pod's left edge to its stalk, as drawn and turned over. */
+const FLAT_POD_STALK = { plain: 2, flip: 6 } as const
+
+/** The full trellis with the pods hanging off its sides, art px. */
+const SNOW_PEA = { w: 64, h: 48 } as const
 
 function trellisPea(w: number, h: number, r: number, leaves: readonly TrellisLeaf[], flowers = false): Canvas {
   return plant(w, h, (c, cx, foot) => {
@@ -264,15 +271,16 @@ function trellisPea(w: number, h: number, r: number, leaves: readonly TrellisLea
 }
 
 function ervilhaTorta(): Stage[] {
-  const m = trellisPea(54, 48, 3.3, SNOW_PEA_LEAVES)
-  FLAT_PODS.forEach(([dx, up, flip]) =>
-    setOff(m, (layer) => stamp(layer, FLAT_POD, 27 + dx - 3, m.H - 2 - up, flip), POD_SHADE),
-  )
+  const m = trellisPea(SNOW_PEA.w, SNOW_PEA.h, 3.3, SNOW_PEA_LEAVES)
+  for (const [dx, up, flip] of FLAT_PODS) {
+    const x = SNOW_PEA.w / 2 + dx - FLAT_POD_STALK[flip ? 'flip' : 'plain']
+    setOff(m, (layer) => stamp(layer, FLAT_POD, x, m.H - 2 - up, flip), POD_SHADE)
+  }
   return [
     seedStage(),
     stage('broto', 'Broto', sprout(14, 12, 'folha-fria', 4)),
     stage('jovem', 'Jovem', trellisPea(42, 32, 2.8, SNOW_PEA_LEAVES.slice(6))),
-    stage('flor', 'Flor', trellisPea(54, 48, 3.3, SNOW_PEA_LEAVES, true)),
+    stage('flor', 'Flor', trellisPea(SNOW_PEA.w, SNOW_PEA.h, 3.3, SNOW_PEA_LEAVES, true)),
     stage('maduro', 'Maduro', m),
   ]
 }
