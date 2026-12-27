@@ -51,6 +51,8 @@ const HOUR_MS = 3_600_000
 const BRAZIL_UTC_OFFSET_MS = -3 * HOUR_MS
 const DAY_MS = 24 * HOUR_MS
 const NIGHT_HOUR = 22
+/** From NIGHT_HOUR to 06:00, once the orders are in the mailbox (05:00). */
+const HOURS_TO_THE_MAIL = 8
 const MIDDAY_HOUR = 12
 const NO_OFFSET = 0
 /** Réis to pay the first garden step (3,200) with some left. */
@@ -401,7 +403,7 @@ test('dev: Ana takes an isca boa order at night, charges once and mails it for c
   await goThroughGate(owner, [39, 51], [39.5, 53.5])
   await sceneIs(owner, 'trail')
   await owner.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
-  expect(await setClockOffset(owner, night + 3 * HOUR_MS)).toBe(200)
+  expect(await setClockOffset(owner, night + HOURS_TO_THE_MAIL * HOUR_MS)).toBe(200)
   const home = await trailDoor(owner, gateDoorOf(`Sitio Anzol ${tag}`))
   await goThroughGate(owner, home.near, home.door)
   await sceneIs(owner, 'farm')

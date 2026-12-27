@@ -20,7 +20,7 @@ export const ANA_SHOP = {
   order: 'Encomendar',
   ordered: 'Encomendada',
   orderedQty: (qty: number) => 'Encomenda: ' + qty,
-  delivery: 'No correio à meia-noite',
+  delivery: 'No correio às 5h',
   noDiscount: 'Calma, {primo}. Campeã não dá desconto.',
   orderedToast: 'Encomenda feita',
   collect: 'Retire no correio',

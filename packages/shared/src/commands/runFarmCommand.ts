@@ -33,7 +33,8 @@ import { tillArea, waterArea, type AreaCell } from '../farming/workArea'
 import { openGift } from '../social/gifts'
 import type { ReadMail } from '../mail/readMail'
 import { BUILD_ID } from '../constants/builds'
-import { queueLetter, UNLOCK, deliverLetters, readLetter, deliverFishingOrders, claimOrder } from '../mail/letters'
+import { queueLetter, UNLOCK, deliverLetters, readLetter } from '../mail/letters'
+import { claimOrder, deliverParcels } from '../mail/parcels'
 import { queueMineLetter } from '../mine/mineEntrance'
 import { buyChestStep, storeInChest, storeMatchingInChest, takeOutOfChest } from '../inventory/chest'
 import { feedAnimal, settleAnimals } from '../animals/animals'
@@ -52,8 +53,6 @@ import { plantTree } from '../wilds/treePlanting'
 import { advanceTour, skipTour } from '../tour/firstDayTour'
 import { readTheftNote, robMilk, robNest, robPlot, type StolenUnit } from '../social/theft'
 import { settleBuilds } from '../builds/builds'
-import { deliverForgeOrders, readForgeNote } from '../village/forge'
-import { deliverSmelts, readSmelted } from '../village/smelt'
 import { FARM_COMMAND, type FarmCommand } from './farmCommand'
 
 /** What running a command did, for the caller's sound and motion. The doc itself is the state. */
@@ -141,8 +140,6 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       FARM_COMMAND.announcePayout,
       FARM_COMMAND.readNote,
       FARM_COMMAND.readThefts,
-      FARM_COMMAND.readForge,
-      FARM_COMMAND.readSmelt,
       FARM_COMMAND.openJar,
     ].some((t) => t === type)
   )
@@ -208,12 +205,6 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return ALLOWED
     case FARM_COMMAND.readBuild:
       if (ctx.doc.buildDeliveries?.[0]?.startedAt === command.startedAt) ctx.doc.buildDeliveries.shift()
-      return ALLOWED
-    case FARM_COMMAND.readForge:
-      readForgeNote(ctx.doc)
-      return ALLOWED
-    case FARM_COMMAND.readSmelt:
-      readSmelted(ctx.doc)
       return ALLOWED
     case FARM_COMMAND.openJar:
       openJar(ctx.doc.progress)
@@ -348,11 +339,9 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       if (firstCoop) queueLetter(ctx.doc, 'patricia', UNLOCK.galinhas, firstCoop.readyAt)
       const built = finished.map((build) => build.what)
       const paid = command.holdShipping ? 0 : collectShipping(ctx.doc, ctx.now)
-      deliverForgeOrders(ctx.doc, ctx.now)
-      deliverSmelts(ctx.doc, ctx.now)
-      const orders = deliverFishingOrders(ctx.doc, ctx.now)
+      const parcels = deliverParcels(ctx.doc, ctx.now)
       queueMineLetter(ctx.doc, ctx.now)
-      const letters = orders + (command.holdLetters ? 0 : deliverLetters(ctx.doc, ctx.now).length)
+      const letters = parcels + (command.holdLetters ? 0 : deliverLetters(ctx.doc, ctx.now).length)
       settleSeedCrate(ctx.doc, ctx.now, ctx.random ?? Math.random)
       const grown = [...storm.grown, ...growWilds(ctx, command.farmers ?? [])]
       const { fell } = storm

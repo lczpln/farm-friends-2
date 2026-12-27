@@ -26,7 +26,7 @@ import type { LetterKind, UnlockId } from '../mail/letters'
 import type { TheftScene } from '../village/theftLetters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 41
+export const PLAYER_DOC_VERSION = 42
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -143,7 +143,7 @@ export interface PlayerDoc {
   villageRestorationsSeen: number
   /** Gifts this player sent to friends (version 15, #195): today's count, for the daily cap. */
   gifts: GiftLedger
-  /** Tools ordered on the board at Dona Cida's forge door (version 16, #171): paid, waiting for Danilo at midnight. */
+  /** Tools ordered on the board at Dona Cida's forge door (version 16, #171) and ore left to smelt: paid, waiting for 05:00. */
   forge: ForgeOrders
   /** Today's orders on the village board (version 17, #194): drawn when first read after 05:00 Brasília. */
   orders: OrderBoard
@@ -183,16 +183,12 @@ export interface StallSlot {
   sold: number
 }
 
-/** Orders at the forge: night tool orders (#171) and smelting (#173), what waits and what came unread. */
+/** Orders at the forge, waiting for the mail of the next 05:00: tools from the board (#171) and smelting (#173). */
 export interface ForgeOrders {
   /** One open order per tool, paid when placed. */
   orders: ForgeOrder[]
-  /** Tools Danilo brought, for his note (cleared once read). */
-  delivered: ForgeOrder[]
   /** Ore left with Dona Cida to smelt (version 18, #173): bars waiting for the next 05:00 Brasília. */
   smelts: SmeltOrder[]
-  /** Bars that came at 05:00 and the owner has not been told of yet (cleared once read). */
-  smelted: ItemStack[]
 }
 
 /** Bars of one kind smelting at the forge (#173). */
@@ -200,7 +196,7 @@ export interface SmeltOrder {
   /** The bar's item id. */
   itemId: string
   qty: number
-  /** The mine day (`mineDay`, turns at 05:00 Brasília) the ore was left: the bars come when it turns. */
+  /** The `parcelDay` the ore was left: the bars come in the mailbox when it turns. */
   day: number
 }
 
@@ -208,7 +204,7 @@ export interface ForgeOrder {
   tool: ForgeTool
   /** The tier the tool comes up to. */
   tier: number
-  /** The Brasília day (`brazilDay`) it was ordered: it arrives at the next midnight. */
+  /** The `parcelDay` it was ordered: it comes in the mailbox when it turns. */
   day: number
 }
 
@@ -634,8 +630,8 @@ export interface Letter {
   /** The NPC who wrote it (their head and name come from the NPC table). */
   from: VillageNpcId
   kind: LetterKind
-  /** All orders from a single night, including those already claimed. */
-  attachments?: (FishingOrder & { claimedAt?: EpochMs })[]
+  /** What was ordered from them on one day, including what was already claimed. */
+  attachments?: Parcel[]
   claimedAt?: EpochMs
   /** What the seal shows, one icon per unlock (up to LETTER_SEAL_MAX_ICONS). */
   unlocks: UnlockId[]
@@ -650,10 +646,22 @@ export interface PendingLetter {
   queuedAt: EpochMs
 }
 
+/** One thing in an NPC's envelope (mail/parcels.ts). */
+export interface Parcel {
+  /** The item, or the ForgeTool when `tier` is set. */
+  itemId: string
+  qty: number
+  /** The `parcelDay` it was ordered. */
+  day: number
+  /** Only on a tool from Dona Cida's forge: the tier it comes up to once taken. */
+  tier?: number
+  claimedAt?: EpochMs
+}
+
 export interface FishingOrder {
   itemId: string
   qty: number
-  /** Brasília day paid at the board. Mail on the first later farm tick. */
+  /** The `parcelDay` it was paid at the board: it comes in the mailbox when it turns. */
   day: number
 }
 

@@ -16,12 +16,6 @@ export interface NoteLines {
   lines: readonly TheftLoss[]
 }
 
-/** Or what he brought from Dona Cida's forge (#171): a heading in faded ink, then each tool's icon and name. */
-export interface NoteTools {
-  heading: string
-  tools: readonly { icon: string; name: string }[]
-}
-
 /** A part of one of the note's rows: a word or an icon. */
 type RowPart = Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText
 
@@ -85,7 +79,7 @@ export class PinnedNote {
     return gameObject === this.dim || gameObject === this.paper
   }
 
-  show(content: SlipNote | NoteLines | NoteTools, onClosed: (coinAt: { x: number; y: number }) => void): void {
+  show(content: SlipNote | NoteLines, onClosed: (coinAt: { x: number; y: number }) => void): void {
     this.scene.tweens.killTweensOf([this.note, this.dim])
     this.onClosed = onClosed
     this.open = true
@@ -93,7 +87,6 @@ export class PinnedNote {
     this.receipt = undefined
     this.letter.setVisible(!('slip' in content))
     if ('lines' in content) this.fillThefts(content)
-    else if ('tools' in content) this.fillTools(content)
     else {
       this.receipt = new SaleSlip(this.scene, content.slip)
       const top = -this.receipt.halfHeight - 66
@@ -164,28 +157,6 @@ export class PinnedNote {
   private paragraph(text: string): Phaser.GameObjects.BitmapText {
     const words = this.inkText('', DANILO_NOTE_LOOK.ink).setOrigin(0, 0).setCenterAlign()
     return words.setText(wrapEvenly(text, (line) => words.setText(line).width, DANILO_NOTE_LOOK.textWidth))
-  }
-
-  /** The tools Danilo brought from the forge (#171): the heading, then one row per tool (icon and name). */
-  private fillTools(content: NoteTools): void {
-    const { maxLines, ink, fadedInk, theftIcon } = DANILO_NOTE_LOOK
-    const shown = content.tools.slice(0, maxLines - 1)
-    const rows: RowPart[][] = [[this.inkText(content.heading, fadedInk)]]
-    for (const tool of shown) {
-      const icon = this.scene.add.image(0, 0, ICONS_KEY, iconFrame(this.scene, tool.icon))
-      icon.setScale(theftIcon / icon.width)
-      rows.push([icon, this.inkText(tool.name, ink)])
-    }
-    const more = content.tools.length - shown.length
-    if (more > 0) rows[rows.length - 1]!.push(this.inkText(`+${more}`, fadedInk))
-    this.fillRows(rows)
-  }
-
-  /** Rows alone on a paper of its own size, a little under its middle. */
-  private fillRows(rows: readonly (readonly RowPart[])[]): void {
-    this.layPaper(this.paper.height)
-    this.lines.removeAll(true)
-    this.addRows(rows, DANILO_NOTE_LOOK.linesDrop)
   }
 
   /** Rows of parts centred one under another round `middle`. */

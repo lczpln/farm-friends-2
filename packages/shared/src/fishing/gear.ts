@@ -1,5 +1,5 @@
 import { shopPriceFor } from '../social/reputation'
-import { brazilDay } from '../time/brazilTime'
+import { parcelDay } from '../mail/parcelDay'
 import { INVENTORY } from '../constants/inventory'
 import { addItem, countOf, roomFor } from '../inventory/inventory'
 import type { PlayerDoc, EpochMs } from '../player/PlayerDoc'
@@ -70,7 +70,7 @@ export function buyFishingGear(
   const price = shopPriceFor(doc, offer.price, now, qty)
   if (doc.wallet.reis < price) return 'funds'
   if (orderAt !== undefined) {
-    doc.fishing.orders.push({ itemId, qty, day: brazilDay(orderAt) })
+    doc.fishing.orders.push({ itemId, qty, day: parcelDay(orderAt) })
   } else {
     if (roomFor(doc.inventory, INVENTORY.bagSlots, itemId) < qty) return 'full'
     addItem(doc.inventory, itemId, qty)

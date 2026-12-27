@@ -92,11 +92,7 @@ export const FARM_COMMAND = {
   guardar: 'guardar',
   /** Danilo's note about thefts while away was read (#191): its lines are gone. */
   readThefts: 'readThefts',
-  /** Danilo's note about tools he brought from the forge was read (#171). */
-  readForge: 'readForge',
   readBuild: 'readBuild',
-  /** The owner was told of the bars Dona Cida left at 05:00 (#173). */
-  readSmelt: 'readSmelt',
   /** The owner came home and the rested XP jar on the porch opens (#206). */
   openJar: 'openJar',
   /** Server only: the game sees the player (rested XP) and the shipping box is settled. */
@@ -188,11 +184,7 @@ export interface SkipTourCommand {
 
 /** Danilo's note was read (or he paid in person): the farm stops showing it. */
 export interface ReadNoteCommand {
-  type:
-    | typeof FARM_COMMAND.readNote
-    | typeof FARM_COMMAND.readThefts
-    | typeof FARM_COMMAND.readForge
-    | typeof FARM_COMMAND.readSmelt
+  type: typeof FARM_COMMAND.readNote | typeof FARM_COMMAND.readThefts
 }
 
 /** Opens the porch jar: the time away joins the rested XP pool (#206). */
@@ -443,8 +435,6 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     case FARM_COMMAND.acordar:
     case FARM_COMMAND.readNote:
     case FARM_COMMAND.readThefts:
-    case FARM_COMMAND.readForge:
-    case FARM_COMMAND.readSmelt:
     case FARM_COMMAND.openJar:
     case FARM_COMMAND.skipTour:
       return { type: raw.type }

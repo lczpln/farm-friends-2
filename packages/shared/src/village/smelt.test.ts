@@ -4,17 +4,10 @@ import { addItem, countOf } from '../inventory/inventory'
 import { fillBag } from '../inventory/testBag'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { FORGE_UPGRADES } from '../constants/tools'
-import { FORGE_REFUSAL } from './forge'
-import {
-  BAR_OF_ORE,
-  barsAffordable,
-  deliverSmelts,
-  readSmelted,
-  SMELT_REFUSAL,
-  smeltOre,
-  smeltPrice,
-  smeltsWaiting,
-} from './smelt'
+import { FARM_REFUSAL } from '../farming/plots'
+import { claimOrder, deliverParcels } from '../mail/parcels'
+import { FORGE_REFUSAL, orderTool } from './forge'
+import { BAR_OF_ORE, barsAffordable, SMELT_REFUSAL, smeltOre, smeltPrice, smeltsWaiting } from './smelt'
 
 /** Epoch ms for a Brasília hour on 2026-12-12 (UTC-3); hours past 24 run into the next days. */
 const brazilAt = (hour: number) => Date.UTC(2026, 11, 12, hour + 3)
@@ -57,7 +50,8 @@ describe("smelting at Dona Cida's forge (#173)", () => {
     expect(smeltOre(d, 'minerio-prata', 2, brazilAt(23), AT_BOARD)).toBeNull()
     expect(d.wallet.reis).toBe(1)
     // The bars come without another charge.
-    deliverSmelts(d, brazilAt(24 + 5))
+    deliverParcels(d, brazilAt(24 + 5))
+    expect(claimOrder(d, d.mailbox[0]!.id, brazilAt(24 + 5))).not.toBeNull()
     expect(d.wallet.reis).toBe(1)
   })
 
@@ -114,36 +108,33 @@ describe("smelting at Dona Cida's forge (#173)", () => {
     expect(smeltOre(d, 'minerio-cobre', 1, brazilAt(23), AT_BOARD)).toBeNull()
   })
 
-  it('keeps the bars at the forge while the Bolsa has no room, and gives them once it has (#410)', () => {
+  it('brings the bars in the mailbox at the next 05:00 Brasília, where they wait for room in the Bolsa (#410)', () => {
     const d = doc()
     addItem(d.inventory, 'minerio-cobre', 6)
     smeltOre(d, 'minerio-cobre', 3, DAY, AT_ANVIL)
     fillBag(d)
-    expect(deliverSmelts(d, brazilAt(24 + 6))).toEqual([])
-    expect(smeltsWaiting(d)).toEqual([{ itemId: 'barra-cobre', quality: 0, qty: 3 }])
+    expect(deliverParcels(d, brazilAt(18))).toBe(0)
+    expect(deliverParcels(d, brazilAt(24 + 4))).toBe(0)
+    const morning = brazilAt(24 + 5)
+    expect(deliverParcels(d, morning)).toBe(1)
+    expect(smeltsWaiting(d)).toEqual([])
+    const [letter] = d.mailbox
+    expect(letter).toMatchObject({ from: 'cida', attachments: [{ itemId: 'barra-cobre', qty: 3 }] })
+    expect(claimOrder(d, letter!.id, morning)).toBe(FARM_REFUSAL.bagFull)
     d.inventory.pop()
-    expect(deliverSmelts(d, brazilAt(24 + 7))).toEqual([{ itemId: 'barra-cobre', quality: 0, qty: 3 }])
-  })
-
-  it('puts the bars in the Bolsa at the next 05:00 Brasília, not at midnight', () => {
-    const d = doc()
-    addItem(d.inventory, 'minerio-cobre', 6)
-    smeltOre(d, 'minerio-cobre', 3, DAY, AT_ANVIL)
-    expect(deliverSmelts(d, brazilAt(18))).toEqual([])
-    expect(deliverSmelts(d, brazilAt(24 + 4))).toEqual([])
-    expect(countOf(d.inventory, 'barra-cobre')).toBe(0)
-    expect(deliverSmelts(d, brazilAt(24 + 5))).toEqual([{ itemId: 'barra-cobre', quality: 0, qty: 3 }])
+    expect(claimOrder(d, letter!.id, morning)).toMatchObject({ claimedAt: morning })
     expect(countOf(d.inventory, 'barra-cobre')).toBe(3)
-    expect(d.forge.smelts).toEqual([])
-    expect(d.forge.smelted).toEqual([{ itemId: 'barra-cobre', quality: 0, qty: 3 }])
-    readSmelted(d)
-    expect(d.forge.smelted).toEqual([])
   })
 
-  it('a night order before 05:00 comes that same morning', () => {
+  it('a night order before 05:00 comes that same morning, in one envelope with the tool ordered with it', () => {
     const d = doc()
+    d.progress.level = 6
     addItem(d.inventory, 'minerio-cobre', 2)
-    smeltOre(d, 'minerio-cobre', 1, brazilAt(24 + 2), AT_BOARD)
-    expect(deliverSmelts(d, brazilAt(24 + 5))).toHaveLength(1)
+    addItem(d.inventory, 'barra-cobre', 3)
+    const night = brazilAt(24 + 2)
+    expect(smeltOre(d, 'minerio-cobre', 1, night, AT_BOARD)).toBeNull()
+    expect(orderTool(d, 'regador', night, true)).toBeNull()
+    expect(deliverParcels(d, brazilAt(24 + 5))).toBe(1)
+    expect(d.mailbox[0]!.attachments!.map((parcel) => parcel.itemId)).toEqual(['regador', 'barra-cobre'])
   })
 })

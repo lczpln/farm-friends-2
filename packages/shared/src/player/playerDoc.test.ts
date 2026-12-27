@@ -228,7 +228,7 @@ describe('upgradePlayerDoc', () => {
 
   it('upgrades a version 17 doc: no ore left with Dona Cida', () => {
     const v17 = { ...playedDoc(), v: 17 }
-    const forge = { orders: v17.forge.orders, delivered: v17.forge.delivered }
+    const forge = { orders: v17.forge.orders, delivered: [] }
     const doc = upgradePlayerDoc({ ...v17, forge })
     expect(doc).toEqual(playedDoc())
     expect(doc.forge.smelts).toEqual([])

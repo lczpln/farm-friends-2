@@ -4,7 +4,10 @@ import { FORGE_UPGRADES, type ForgeTool, WATERING_CAN_CHARGES } from '../constan
 import { addItem, countOf, removeItem } from '../inventory/inventory'
 import { PICKAXE_TIER_LEVEL } from '../mine/constants'
 import { createPlayerDoc } from '../player/createPlayerDoc'
-import { deliverForgeOrders, FORGE_REFUSAL, forgeShortfall, orderTool, readForgeNote, upgradeTool } from './forge'
+import { claimOrder, deliverParcels } from '../mail/parcels'
+import { cloneDoc } from '../player/PlayerDoc'
+import { fillBag } from '../inventory/testBag'
+import { FORGE_REFUSAL, forgeShortfall, orderTool, upgradeTool } from './forge'
 
 /** Epoch ms for a Brasília hour on 2026-12-12 (UTC-3). */
 const brazilAt = (hour: number) => Date.UTC(2026, 11, 12, hour + 3)
@@ -108,15 +111,24 @@ describe("Dona Cida's forge (#170)", () => {
     expect(d.tools.tiers.regador).toBe(0)
     expect(orderTool(d, 'regador', night, true)).toBe(FORGE_REFUSAL.ordered)
     expect(upgradeTool(d, 'regador', DAY, true)).toBe(FORGE_REFUSAL.ordered)
-    // Still the same day: nothing yet.
-    expect(deliverForgeOrders(d, brazilAt(23))).toEqual([])
-    const next = brazilAt(22) + 3 * 3_600_000
-    expect(deliverForgeOrders(d, next)).toEqual([expect.objectContaining({ tool: 'regador', tier: 1 })])
+    // Midnight brings nothing: the mail comes when the village opens.
+    expect(deliverParcels(d, brazilAt(24 + 4))).toBe(0)
+    const morning = brazilAt(24 + 5)
+    expect(deliverParcels(d, morning)).toBe(1)
+    expect(d.forge.orders).toEqual([])
+    const [letter] = d.mailbox
+    expect(letter).toMatchObject({ from: 'cida', attachments: [{ itemId: 'regador', qty: 1, tier: 1 }] })
+    // The old can works until the new one is taken, and the next tier waits for it.
+    expect(d.tools.tiers.regador).toBe(0)
+    expect(orderTool(d, 'regador', morning, true)).toBe(FORGE_REFUSAL.ordered)
+    // A tool takes no slot of the Bolsa.
+    fillBag(d)
+    const bag = cloneDoc(d).inventory
+    expect(claimOrder(d, letter!.id, morning)).toMatchObject({ claimedAt: morning })
+    expect(d.inventory).toEqual(bag)
     expect(d.tools.tiers.regador).toBe(1)
     expect(d.tools.canCharges).toBe(WATERING_CAN_CHARGES[1])
-    expect(d.forge.orders).toEqual([])
-    expect(d.forge.delivered).toHaveLength(1)
-    readForgeNote(d)
-    expect(d.forge.delivered).toEqual([])
+    expect(d.mailbox).toEqual([])
+    expect(orderTool(d, 'regador', morning, true)).not.toBe(FORGE_REFUSAL.ordered)
   })
 })

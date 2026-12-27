@@ -1,4 +1,4 @@
-import { atDensity, BAR_ITEM_ID, ORE_ITEM_ID, type ForgeRefusal, type ForgeTool, type SmeltRefusal } from '@ff2/shared'
+import { atDensity, ORE_ITEM_ID, type ForgeRefusal, type ForgeTool, type SmeltRefusal } from '@ff2/shared'
 import { TIER_NAMES } from './wilds'
 
 /** Dona Cida's forge piece on the village map (art/pieces/forja.json). */
@@ -12,7 +12,6 @@ export const FORGE_TEXT = {
   tab: 'Forja',
   orderTab: 'Encomenda',
   heading: 'Ferramentas',
-  orderHeading: 'Entrega à meia-noite',
   lowBalance: 'Faltam réis',
   /** What the tier is made of is short: bars, or the diamond tools' gems. */
   needMaterial: (itemId: string) => (itemId === ORE_ITEM_ID.diamond ? 'Faltam diamantes' : 'Faltam barras'),
@@ -23,16 +22,16 @@ export const FORGE_TEXT = {
   forging: 'Forjando',
   /** The plank on the board at her door, any hour (#171). */
   order: 'Encomendar',
-  /** A tool already ordered, paid, waiting for midnight. */
+  /** A tool already ordered, paid, not taken from the mailbox yet. */
   ordered: 'Encomendada',
-  arrives: 'Chega à meia-noite',
+  arrives: 'No correio às 5h',
+  /** It came: the envelope waits in the mailbox. */
+  collect: 'Retire no correio',
   /** The Bolsa footer's notes, in its capitals font. */
   orderedNote: 'ENCOMENDADA',
   maxedNote: 'NO MÁXIMO',
   /** The toast once the order is paid. */
-  orderedToast: (tool: ForgeTool, tier: number) => `${FORGE_TEXT.toolAt(tool, tier)} chega à meia-noite`,
-  /** Danilo's note line heading the tools he brought. */
-  noteHeading: 'Encomenda da Dona Cida:',
+  orderedToast: (tool: ForgeTool, tier: number) => `${FORGE_TEXT.toolAt(tool, tier)} chega às 5h no correio`,
   /** Instead of Forjar while the tier's Nível is not reached. */
   level: (level: number) => `Libera no nível ${level}`,
   maxed: 'No máximo',
@@ -47,12 +46,6 @@ export const FORGE_TOOL_NAMES: Readonly<Record<ForgeTool, string>> = {
   enxada: 'Enxada',
   picareta: 'Picareta',
   machado: 'Machado',
-}
-
-const BAR_METAL_NAMES: Readonly<Record<string, string>> = {
-  [BAR_ITEM_ID.copper]: 'cobre',
-  [BAR_ITEM_ID.silver]: 'prata',
-  [BAR_ITEM_ID.gold]: 'ouro',
 }
 
 /** What a refusal from the server says (the client checks first, so these are rare). */
@@ -104,7 +97,7 @@ export const SMELT_ICON = ORE_ITEM_ID.copper
 export const SMELT_TEXT = {
   tab: 'Fundir',
   heading: 'Minérios',
-  ready: 'Entrega às 5h',
+  ready: 'No correio às 5h',
   working: 'Em andamento',
   notEnough: 'Falta minério',
   lowBalance: FORGE_TEXT.lowBalance,
@@ -116,11 +109,8 @@ export const SMELT_TEXT = {
   oneShort: 'FALTA UM',
   oneShortToast: 'Precisa de 2 minérios',
   /** Once the ore is left: before 05:00 the bars come that same morning. */
-  readyTomorrow: 'Barras prontas amanhã às 5h',
-  readyToday: 'Barras prontas hoje às 5h',
-  /** On the farm after 05:00: "Dona Cida deixou 3 barras de cobre na sua Bolsa". */
-  delivered: (qty: number, barItem: string) =>
-    `Dona Cida deixou ${qty} ${qty === 1 ? 'barra' : 'barras'} de ${BAR_METAL_NAMES[barItem] ?? ''} na sua Bolsa`,
+  readyTomorrow: 'Barras no correio amanhã às 5h',
+  readyToday: 'Barras no correio hoje às 5h',
 } as const
 
 const ORE_METAL_ORDER: readonly string[] = [ORE_ITEM_ID.copper, ORE_ITEM_ID.silver, ORE_ITEM_ID.gold]

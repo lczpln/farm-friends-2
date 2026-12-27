@@ -154,6 +154,11 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   39: (doc) => ({ ...doc, lastMeal: null }),
   /** 40 -> 41: the werewolf has never visited. */
   40: (doc) => ({ ...doc, werewolfSeen: null }),
+  /** 41 -> 42: what is ordered from Dona Cida comes in the mailbox; the notes on what came before are gone. */
+  41: (doc) => {
+    const { orders, smelts } = doc.forge as Record<string, unknown>
+    return { ...doc, forge: { orders, smelts } }
+  },
 }
 
 /**

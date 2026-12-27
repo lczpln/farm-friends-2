@@ -68,9 +68,9 @@ export const START = {
   routineNote: 'O jogo segue o horário de Brasília.',
   routine: {
     midnight:
-      'O Danilo paga o que está no caixote e entrega cartas, presentes e encomendas da noite. Os bichos comem, o estoque diário de sementes chega e os limites de presentes e roubos zeram.',
+      'O Danilo paga o que está no caixote e entrega as cartas dos moradores. Os bichos comem, o estoque diário de sementes chega e os limites de presentes e roubos zeram.',
     morning:
-      'As lojas da vila abrem, o mural traz pedidos novos, as pedras da mina reaparecem, as barras da forja ficam prontas e a bica rega a horta.',
+      'As lojas da vila abrem, o mural traz pedidos novos, as pedras da mina reaparecem, as encomendas da Ana e da Dona Cida chegam pelo correio e a bica rega a horta.',
     evening:
       'As lojas da vila fecham e o Tio Cedinho para de trabalhar até a manhã seguinte. Os murais continuam funcionando.',
   } satisfies Record<RoutineTime, string>,
