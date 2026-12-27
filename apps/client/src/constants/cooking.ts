@@ -1,5 +1,5 @@
 import { atDensity, FARM_COMMAND, OVEN, STOVE } from '@ff2/shared'
-import { CHARACTER_CYCLE } from './character'
+import { CHARACTER_CYCLE, type CharacterCycle } from './character'
 import type { PieceLight } from './lighting'
 
 interface Spot {
@@ -17,6 +17,8 @@ export interface FireLook {
   food: Spot
   /** What the fire lights while it burns. */
   glow: readonly PieceLight[]
+  /** How high over its foot the bar and the balloon stand; without it, over the whole picture. */
+  signs?: { bar: number; balloon: number }
 }
 
 const flamesOf = (piece: string) => Array.from({ length: 8 }, (_, i) => `${piece}_chama${i + 1}`)
@@ -45,6 +47,8 @@ export const FIRE_LOOK = {
       { kind: 'torch', ...STOVE_MOUTH },
       { kind: 'lampGround', x: atDensity(-15), y: atDensity(7) },
     ],
+    // By the pan, not over the tall chimney: the bar just under its mouth, clear of the smoke, and the dish over the lid.
+    signs: { bar: atDensity(46), balloon: atDensity(25) },
   },
 } as const satisfies Record<string, FireLook>
 
@@ -59,7 +63,7 @@ export const STOVE_LOOK = {
 
 export const COOKING_FIRE = {
   flameMs: 95,
-  /** How far over the picture the bar stands, and the balloon. */
+  /** How far over the picture the bar stands, and the balloon, where the place has no spot of its own for them. */
   barAbove: atDensity(7),
   balloonAbove: atDensity(2),
   /** The crackle: its level beside the fire, and how far away it is no longer heard. */
@@ -99,11 +103,12 @@ export const COOKING_PLACE = {
 } as const satisfies Record<string, { loading: Loading } & Record<string, unknown>>
 export type CookingPlaceId = keyof typeof COOKING_PLACE
 
-/** Getting a dish going on the stove: he bends to feed the fire, then works over the pan (2 to 3 s, #803). */
-export const COOKING_GESTURE = {
-  feedFire: { cycle: CHARACTER_CYCLE.gather, ms: 650 },
-  stir: { cycle: CHARACTER_CYCLE.knock, ms: 1830 },
-} as const
+/** Getting a dish going on the stove (2 to 3 s, #803): he bends to feed the fire, puts things in the pan, then stirs. */
+export const COOKING_GESTURE = [
+  { cycle: CHARACTER_CYCLE.gather, ms: 650 },
+  { cycle: CHARACTER_CYCLE.plant, ms: 800 },
+  { cycle: CHARACTER_CYCLE.knock, ms: 1200 },
+] as const satisfies readonly { cycle: CharacterCycle; ms: number }[]
 
 /** The fire waits for the lenha to land, at most this long (ms). */
 export const FIRE_WAIT_MS = 1200

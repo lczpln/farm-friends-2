@@ -28,17 +28,17 @@ const heroX = 54
 const infoY = 323
 const lineGap = 27
 const WARNING_INK = 0x9d301e
+/** A row across the whole receipt. */
+const rowWidth = 284
+/** A recipe: its name, what it gives and takes long, then up to three ingredients beside the dish. */
 const RECIPE = {
-  nameX: 76,
-  nameWidth: 146,
-  headingY: 264,
-  summaryX: 157,
-  summaryWidth: 132,
+  nameY: 262,
+  summaryY: 286,
   heroX: 42,
-  centreY: 326,
+  centreY: 337,
   left: 86,
   right: 280,
-  gap: 31,
+  gap: 27,
   countWidth: 54,
   countGap: 7,
 } as const
@@ -373,7 +373,7 @@ export class ShopControls {
       this.header.add(title)
       return
     }
-    if (heading) this.header.add(this.label(heading, middle, 21, pages > 1 ? 192 : 284))
+    if (heading) this.header.add(this.label(heading, middle, 21, pages > 1 ? 192 : rowWidth))
     if (pages <= 1) return
     this.target('prev', 24, 22, 48, 46).add(addIcon(this.scene, 0, 0, 'seta-esquerda'))
     this.target('next', 268, 22, 48, 46).add(addIcon(this.scene, 0, 0, 'seta-direita'))
@@ -399,7 +399,7 @@ export class ShopControls {
     if (entry?.itemId !== this.detailItem) this.tear = wholePaper()
     this.detailItem = entry?.itemId
     this.detail.add(this.scene.add.rectangle(middle, 244, 288, 1, 0xbc8d69))
-    if (!recipe) this.detail.add(this.label(name, middle, 268, 284))
+    this.detail.add(this.label(name, middle, recipe ? RECIPE.nameY : 268, rowWidth))
     if (!entry) return
     const frame = entry.previewFrame ? this.scene.textures.getFrame(PIECES_ATLAS_KEY, entry.previewFrame) : undefined
     const hero = frame
@@ -416,7 +416,7 @@ export class ShopControls {
     if (recipe) {
       this.heroAt = { x: RECIPE.heroX, y: RECIPE.centreY }
       this.detail.add(hero.setPosition(this.heroAt.x, this.heroAt.y))
-      this.recipeInfo(name, recipe)
+      this.recipeInfo(recipe)
     } else if (crop) {
       const info = this.target('info', 266, tagged ? PERK.infoY : 322, 46, 46)
       this.heroAt.x = SEED_HERO_X
@@ -460,11 +460,10 @@ export class ShopControls {
     plank.setAlpha(action.disabled ? 0.62 : 1)
   }
 
-  private recipeInfo(name: string, { summary, ingredients }: BagRecipe) {
-    const { nameX, nameWidth, headingY, summaryX, summaryWidth, centreY, gap, left, right, countWidth, countGap } =
-      RECIPE
-    this.detail.add(this.label(name, nameX, headingY, nameWidth))
-    this.detail.add(this.line(summary, headingY, false, summaryX, summaryWidth).row)
+  private recipeInfo({ summary, ingredients }: BagRecipe) {
+    const { summaryY, centreY, gap, left, right, countWidth, countGap } = RECIPE
+    const { row, width } = this.line(summary, summaryY, false, 0, rowWidth)
+    this.detail.add(row.setX(middle - Math.round(width / 2)))
     ingredients.forEach(({ itemId, name, have, need }, i) => {
       const y = centreY + Math.round((i - (ingredients.length - 1) / 2) * gap)
       const count = this.label(have + '/' + need, 0, y, countWidth)
@@ -553,7 +552,7 @@ export class ShopControls {
     return [...text].reduce((sum, letter) => sum + (chars[letter.codePointAt(0)!]?.xAdvance ?? 0), 0)
   }
 
-  /** One row of words and icons from its left edge; the coin's place is relative to the receipt. */
+  /** One row of words and icons from its left edge, and how wide it is; the coin's place is relative to the receipt. */
   private line(tokens: BagLine, y: number, compact: boolean, x: number = ROWS.x, max: number = ROWS.max) {
     const { gap, icon: iconSize } = RECEIPT_ROW
     let coin: BagPoint | undefined
@@ -597,6 +596,6 @@ export class ShopControls {
         cursor += iconSize + gap
       }
     })
-    return { row, coin }
+    return { row, coin, width: cursor - gap }
   }
 }

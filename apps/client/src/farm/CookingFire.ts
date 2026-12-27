@@ -42,7 +42,7 @@ export class CookingFire {
       .setVisible(false)
     this.balloon = new SignBalloon(scene, CLOUD.icon, this.reduced ? { ...CLOUD, bob: 0 } : CLOUD, () => ({
       x: Math.round(image.x),
-      y: Math.round(this.top) - COOKING_FIRE.balloonAbove,
+      y: Math.round(this.signY('balloon', COOKING_FIRE.balloonAbove)),
     }))
   }
 
@@ -80,7 +80,7 @@ export class CookingFire {
     if (cooking) {
       const elapsed = Math.max(0, now - cooking.startedAt)
       this.bar
-        .setPosition(this.image.x, this.top - COOKING_FIRE.barAbove)
+        .setPosition(this.image.x, this.signY('bar', COOKING_FIRE.barAbove))
         .setProgress(elapsed / (cooking.readyAt - cooking.startedAt))
       this.burn(elapsed)
     } else this.goOut()
@@ -92,9 +92,10 @@ export class CookingFire {
     this.balloon.destroy()
   }
 
-  /** The top of the picture, in world px. */
-  private get top(): number {
-    return this.image.y - this.image.displayHeight * this.image.originY
+  /** The height of a sign, in world px: its own over the foot, or `above` the top of the picture. */
+  private signY(sign: 'bar' | 'balloon', above: number): number {
+    const { image, look } = this
+    return image.y - (look.signs?.[sign] ?? image.displayHeight * image.originY + above)
   }
 
   private burn(elapsed: number): void {

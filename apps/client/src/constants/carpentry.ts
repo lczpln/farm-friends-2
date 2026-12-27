@@ -69,14 +69,14 @@ export const CARPENTRY_TEXT = {
   /** Over the model of the house (#201): what it shows. */
   house: { next: 'Próximo cômodo', running: 'Em obra', done: 'A casa hoje' },
   /** On the plank of a room that stands. */
-  built: 'Já construída',
+  built: 'Pronta',
   /** The footer's line 1: the repair and what it opens. */
   footerName: (name: string, unlock: string) => `${name} · ${unlock}`,
-  /** Receipt words (the receipt's word font has capitals only). */
+  /** When it is done, in the receipt's row under how long it takes: short enough that no letter is squeezed. */
   ready: {
-    today: 'PRONTO HOJE ÀS',
-    tomorrow: 'PRONTO AMANHÃ ÀS',
-    inDays: (days: number) => `PRONTO EM ${days} DIAS ÀS`,
+    today: 'Hoje às',
+    tomorrow: 'Amanhã às',
+    inDays: (days: number) => `Em ${days} dias,`,
   },
 } as const
 
@@ -139,11 +139,12 @@ export const CARPENTRY_LOOK = { footerInset: atDensity(6) } as const
 
 /** Tio's model of the house on the paper (#201), in screen art px from the middle of the house. */
 export const HOUSE_MODEL_LOOK = {
-  /** The front edges of the kitchen's floor, which throw up dust as it lands. */
+  /** Along the kitchen's two front edges, dust flies out as it lands: to the left of the screen, then to the right. */
   dustAt: [
-    { x: atDensity(-4), y: atDensity(17) },
-    { x: atDensity(14), y: atDensity(26) },
-    { x: atDensity(36), y: atDensity(16) },
+    { x: atDensity(1), y: atDensity(20), side: -1 },
+    { x: atDensity(9), y: atDensity(24), side: -1 },
+    { x: atDensity(20), y: atDensity(24), side: 1 },
+    { x: atDensity(30), y: atDensity(19), side: 1 },
   ],
   /** What is paid for the kitchen goes into it here. */
   target: { x: atDensity(22), y: atDensity(8) },
@@ -160,6 +161,8 @@ export const HOUSE_MODEL_FEEL = {
   giveMs: 50,
   hop: atDensity(3),
   hopMs: 90,
+  /** How far off the board the dust goes. */
+  dust: { x: atDensity(7), y: atDensity(3), ms: 380 },
   secondKnock: { semitones: 3, gain: 0.45 },
 } as const
 

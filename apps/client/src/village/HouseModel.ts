@@ -30,7 +30,7 @@ export class HouseModel implements SheetStage {
     this.board = this.addPart('bedroom', BAG_LAYER.slot)
     // Over the heading: it comes from above it.
     this.kitchen = this.addPart('kitchen', BAG_LAYER.badge)
-    const { key, origin } = EFFECT.constructionDust
+    const { key, origin } = EFFECT.dust
     const hasDust = addStripAnimation(scene, key) !== undefined
     this.dust = (hasDust ? HOUSE_MODEL_LOOK.dustAt : []).map(() =>
       scene.add
@@ -62,7 +62,7 @@ export class HouseModel implements SheetStage {
     this.motion?.stop()
     Object.assign(this.pose, { height: 0, give: 0 })
     this.setShown(false)
-    for (const puff of this.dust) puff.setVisible(false)
+    for (const puff of this.dust) puff.setVisible(false).stop()
   }
 
   private addPart(room: keyof typeof HOUSE_MODEL_SCENE, layer: number): Phaser.GameObjects.Image {
@@ -122,12 +122,18 @@ export class HouseModel implements SheetStage {
   private land(): void {
     this.draw()
     this.audio.play(SOUND.pieceLand)
+    const { x: outX, y: outY, ms: duration } = HOUSE_MODEL_FEEL.dust
     this.dust.forEach((puff, i) => {
-      const { x, y } = HOUSE_MODEL_LOOK.dustAt[i]!
-      puff
-        .setPosition(this.at.x + x, this.at.y + y)
-        .setVisible(true)
-        .play({ key: EFFECT.constructionDust.key, hideOnComplete: true })
+      const { x, y, side } = HOUSE_MODEL_LOOK.dustAt[i]!
+      const from = { x: this.at.x + x, y: this.at.y + y }
+      puff.setPosition(from.x, from.y).setVisible(true).play({ key: EFFECT.dust.key, hideOnComplete: true })
+      this.scene.tweens.add({
+        targets: puff,
+        x: from.x + side * outX,
+        y: from.y + outY,
+        duration,
+        ease: 'Quad.easeOut',
+      })
     })
   }
 

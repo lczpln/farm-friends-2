@@ -131,17 +131,14 @@ export class Stove extends CookingPlace {
     if (this.start({ type: COOKING_PLACE.stove.start, product }, load?.taken ?? [])) this.getItGoing()
   }
 
-  /** He bends to feed the fire, then works over the pan. Walking away ends it: the dish cooks by itself. */
-  private getItGoing(): void {
+  /** One gesture after the other. Walking away ends them: the dish cooks by itself. */
+  private getItGoing(step = 0): void {
     const { player, scene } = this.parts
-    const { feedFire, stir } = COOKING_GESTURE
-    player.startWork(feedFire.cycle)
-    scene.time.delayedCall(feedFire.ms, () => {
-      if (!player.isDoing(feedFire.cycle)) return
-      player.loopWork(stir.cycle)
-      scene.time.delayedCall(stir.ms, () => {
-        if (player.isDoing(stir.cycle)) player.endWork()
-      })
+    const gesture = COOKING_GESTURE[step]
+    if (!gesture) return player.endWork()
+    player.loopWork(gesture.cycle)
+    scene.time.delayedCall(gesture.ms, () => {
+      if (player.isDoing(gesture.cycle)) this.getItGoing(step + 1)
     })
   }
 

@@ -344,7 +344,7 @@ describe('the shared shop receipt', () => {
     now = doc.builds[0]!.readyAt
     settleBuilds(doc, now)
     expect(view).toMatchObject({ heading: 'A casa hoje' })
-    expect(view.actionOf?.(room)).toMatchObject({ label: 'Já construída', disabled: true })
+    expect(view.actionOf?.(room)).toMatchObject({ label: 'Pronta', disabled: true })
   })
 })
 
