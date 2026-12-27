@@ -10,7 +10,7 @@ export const SALE_LOCK = {
 } as const
 
 export const SALE_LOCK_USE: Partial<Record<ItemKind, ReceiptRows>> = {
-  [ITEM_KIND.rod]: ['Fica com você'],
+  [ITEM_KIND.rod]: ['Use na pesca'],
   [ITEM_KIND.bar]: ['Usada na forja'],
   [ITEM_KIND.ore]: ['Vira barra', 'na forja'],
   [ITEM_KIND.seed]: ['Plante na horta'],
