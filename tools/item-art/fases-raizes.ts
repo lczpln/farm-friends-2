@@ -7,7 +7,7 @@ import { type Pt, ball, line, nudge, put, tiltedBall, tube } from './icon-kit'
 import type { Canvas } from './painter'
 
 /** What is planted instead of a seed: a piece of the root, half out of its mound, with a green bud. */
-function plantedPiece(
+export function plantedPiece(
   label: string,
   family: string,
   tone: number,
