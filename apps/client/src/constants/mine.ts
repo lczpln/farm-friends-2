@@ -4,6 +4,7 @@ import {
   MINE_ORE,
   MINE_ROCK_SIZE,
   ORE_ITEM_ID,
+  type CrystalGem,
   type MineOre,
   type MineRockSize,
 } from '@ff2/shared'
@@ -270,6 +271,39 @@ export const ORE_GLINT = {
   restMs: 1700,
   /** Each rock blinks at its own moment: up to this much later than the others. */
   phaseMs: 1400,
+} as const
+
+/**
+ * The wall crystals' notes, in semitones off their sound: from the left of the screen to the right they go round a
+ * major pentatonic scale, so crystals tapped in a row make a tune whatever the order.
+ */
+export const CRYSTAL_NOTES = [-5, -3, 0, 2, 4] as const
+/** Each gem's floors ring in a key of their own, the diamond the highest (semitones). */
+export const CRYSTAL_KEY: Readonly<Record<CrystalGem, number>> = { amethyst: -2, topaz: 0, diamond: 3 }
+
+/** A crystal rung by a tap: its points glint one after another while it shivers. */
+export const CRYSTAL_RING = {
+  /** Its points by height, as shares of its picture: the first one struck glints first. */
+  tallTips: [
+    [0.6, 0.06],
+    [0.24, 0.14],
+    [0.74, 0.34],
+  ],
+  lowTips: [
+    [0.59, 0.1],
+    [0.08, 0.16],
+  ],
+  /** The next point glints this long after the last, as the sound's answering note. */
+  staggerMs: 90,
+  growMs: 70,
+  fadeMs: 320,
+  fromScale: 0.4,
+  /** The shiver: this far to each side (art px), so many times. */
+  shiverPx: 1,
+  shiverMs: 35,
+  shivers: 3,
+  /** One crystal rings again only after this long, so a drumming finger stays under the room's message limit. */
+  restMs: 120,
 } as const
 
 /** The glint's arms take the metal's colour. */

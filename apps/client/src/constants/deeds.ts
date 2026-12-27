@@ -27,6 +27,8 @@ export interface DeedLook {
   /** What it is seen and heard doing on a map that shows nothing more of it. */
   effect?: EffectArt
   sound?: string
+  /** Done with a tap from wherever they stand: their body has no part in it, so they walk on. */
+  isFromAfar?: boolean
 }
 
 const wildLook = (action: WildAction, look: Omit<DeedLook, 'swing'>): DeedLook => ({
@@ -93,6 +95,7 @@ export const DEED_LOOK: Readonly<Record<DeedAction, DeedLook>> = {
   [THING_DEED.takeBatch]: { sound: SOUND.toolTaken },
   [THING_DEED.useChest]: { sound: CHEST.sounds.open },
   [THING_DEED.donate]: { sound: SOUND.coin },
+  [THING_DEED.ringCrystal]: { sound: SOUND.crystalTall, isFromAfar: true },
 }
 
 /** How others are seen at work, whatever they do. */

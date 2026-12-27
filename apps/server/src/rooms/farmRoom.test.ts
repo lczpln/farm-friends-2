@@ -3,6 +3,7 @@ import { Client, type SeatReservation, type Room } from '@colyseus/sdk'
 import {
   barnStations,
   DEED,
+  crystalOf,
   addItem,
   BUILD_ID,
   FOOTPRINT_HALF_SIZE_TILES,
@@ -4098,6 +4099,32 @@ describe('mine rooms', () => {
       again.send(MINE_MSG.hit, { seq: 5, rockId: hard.id })
       expect((await docs.next()).answeredSeq).toBe(1)
       await again.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'lets everyone else on a deep floor hear a wall crystal rung from afar, and nothing else on the map ring',
+    async () => {
+      const FLOOR = 16
+      const { pieces } = maps.mineFloor(FLOOR)
+      const crystal = pieces.find((piece) => crystalOf(piece))!
+      const plain = pieces.find((piece) => !crystalOf(piece))!
+      const lu = await newFarmer('LuCristal', 'Sítio da Lu cristal')
+      const bia = await newFarmer('BiaCristal', 'Sítio da Bia cristal')
+      enterMine(lu.id)
+      enterMine(bia.id)
+      const luMine = await joinRoom(lu.cookie, { floor: FLOOR }, MINE_ROOM_JOIN_PATH)
+      const biaMine = await joinRoom(bia.cookie, { floor: FLOOR }, MINE_ROOM_JOIN_PATH)
+      const biaHears = inbox<DeedNotice>(biaMine, FARM_MSG.deed)
+      await until(() => stateOf(luMine).farmers?.size === 2)
+      luMine.send(MINE_MSG.ring, { pieceId: plain.id })
+      luMine.send(MINE_MSG.ring, null)
+      luMine.send(MINE_MSG.ring, { pieceId: crystal.id })
+      const ring = { action: DEED.ringCrystal, at: crystal.position, pieceId: crystal.id }
+      expect(await biaHears.next()).toEqual({ sessionId: luMine.sessionId, ...ring })
+      await luMine.leave()
+      await biaMine.leave()
     },
     TIMEOUT_MS,
   )
