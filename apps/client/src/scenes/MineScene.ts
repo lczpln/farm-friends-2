@@ -46,6 +46,7 @@ import { watchMapRoom, type ConnectionWatch } from '../net/watchMapRoom'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
 import { PAPER_PANEL_KEY } from '../constants/ui'
+import { FOREST_PIN } from '../constants/village'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { reportClientError } from '../debug/errorReporter'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
@@ -64,7 +65,7 @@ import { MineRocks } from '../mine/MineRocks'
 import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
-import { ActionBubbles } from '../interaction/ActionBubbles'
+import { ActionBubbles, type ActionExtras } from '../interaction/ActionBubbles'
 import type { BubbleOption, ChosenAction, Interactable } from '../interaction/Interactable'
 import { Interactions } from '../interaction/Interactions'
 import { ClockSync } from '../net/ClockSync'
@@ -142,12 +143,14 @@ function rocksOfState(state: MineStateView): MineRock[] {
 
 /**
  * A floor of A Lavra (#180): the floor's band map on the dark stone, the bank under its front edges, the room's rocks
- * (gravel where this player broke one today), the ledge back to the village, and a
+ * (gravel where this player broke one today), the ledge back to the forest, and a
  * fixed light per floor: no day and night underground, torches always lit (Lucas 2026-12-17). Online only: the mine
  * room decides where each player stands and every pickaxe blow (#181, `mine/MineMining`); the day's rocks come from
  * the room and change at 05:00 while the floor is on screen (`mine/MineRocks`).
  */
 const WALK_BUBBLE: BubbleOption = { action: ACTION.walk, iconId: ACTION_ICONS.walk }
+/** The way out leads to the forest, so its bubble wears the tree that points there from the village (Lucas 2026-12-27). */
+const WAY_OUT_LOOK: ActionExtras = { [ACTION.travel]: { iconId: FOREST_PIN.icon } }
 
 export class MineScene extends Phaser.Scene {
   private map!: GameMap
@@ -658,7 +661,7 @@ export class MineScene extends Phaser.Scene {
   private showBubbles(target: Interactable): void {
     if (this.riding) return
     if (target.target === MINE_CART_TARGET) this.bubbles.showArc(target, this.cartArc())
-    else this.bubbles.show(this.queue?.taps.offered(target) ?? target)
+    else this.bubbles.show(this.queue?.taps.offered(target) ?? target, {}, WAY_OUT_LOOK)
     this.audio.play(SOUND.bubbles)
   }
 
@@ -754,7 +757,7 @@ export class MineScene extends Phaser.Scene {
     if (!this.walker.walkBeside(cart, ask)) ask()
   }
 
-  /** The way up: walk onto the ledge, the room lets the player through, the village opens. */
+  /** The way up: walk onto the ledge, the room lets the player through, the Morro opens. */
   private goThrough(door: MapDoor | undefined): void {
     const room = this.room
     if (!door || !room || !this.walker) return
