@@ -7,8 +7,6 @@ import {
   MATERIAL_ID,
   addWorkingTime,
   workingTimeBetween,
-  brazilDay,
-  brazilMinuteOfDay,
   countOf,
   nextRepairLevel,
   repairLevelOf,
@@ -105,12 +103,6 @@ export function carpentryRows(doc: PlayerDoc): CarpentryRow[] {
 /** When Tio would finish a row's level if ordered at `now`: its hours counted only while the village is open (#242). */
 export function readyAtIfOrdered(row: CarpentryRow, now: EpochMs): EpochMs {
   return addWorkingTime(now, row.cost.hours * HOUR_MS)
-}
-
-/** A finishing time as the footer says it: the day from today (0 today, 1 tomorrow), the hour and its minutes. */
-export function readyWhen(now: EpochMs, readyAt: EpochMs): { days: number; hour: number; minute: number } {
-  const minuteOfDay = brazilMinuteOfDay(readyAt)
-  return { days: brazilDay(readyAt) - brazilDay(now), hour: Math.floor(minuteOfDay / 60), minute: minuteOfDay % 60 }
 }
 
 const MINUTE_MS = 60_000

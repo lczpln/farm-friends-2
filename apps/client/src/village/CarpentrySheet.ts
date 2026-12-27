@@ -11,6 +11,7 @@ import {
   PLACED_BUILDS,
   REPAIR_ID,
   countOf,
+  readyWhen,
   type PlacedBuildId,
 } from '@ff2/shared'
 import type { PlayerDoc, RepairId } from '@ff2/shared'
@@ -27,7 +28,7 @@ import { COIN_ICON } from '../constants/ui'
 import type { BagAction, BagEntry, BagLine, BagPoint, BagView } from '../ui/BagPanel'
 import type { SheetStage } from '../ui/bag/SheetStage'
 import { formatReis } from '../ui/formatReis'
-import { repairRow, carpentryRows, readyAtIfOrdered, readyWhen, timeLeft, type CarpentryRow } from './carpentryRows'
+import { repairRow, carpentryRows, readyAtIfOrdered, timeLeft, type CarpentryRow } from './carpentryRows'
 
 export type CostKind = 'reis' | 'wood' | 'stone' | 'bars'
 export const COST_ICON: Record<CostKind, string> = {
