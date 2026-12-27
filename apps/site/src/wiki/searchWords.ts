@@ -251,6 +251,9 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   frutifera: list('viveiro muda fruta pomar'),
   fruta: list('viveiro muda frutifera'),
   muda: list('viveiro frutifera feira'),
+  aroeira: list('arvore'),
+  jequitiba: list('arvore'),
+  pinheiro: list('arvore'),
   prato: list('cozinha forno receita comer energia'),
   fuba: list('monjolo milho broa'),
 }

@@ -62,7 +62,11 @@ export const LOW_WOOD_BITE: AxeBite = { heightPx: 13, deepPx: 12 }
 /** The axe's head goes on this far ahead of the middle of its edge: this toe is what bites. */
 export const AXE_TOE_PX = 8
 /** The stumps, bare or with a sapling on them. */
-export const STUMP_STAGES: ReadonlySet<string> = new Set([WILD_FRAME.stump, WILD_FRAME.stumpSapling])
+export const STUMP_STAGES: ReadonlySet<string> = new Set([
+  WILD_FRAME.stump,
+  WILD_FRAME.stumpSapling,
+  WILD_FRAME.pineStumpSapling,
+])
 /**
  * The ways he faces to chop, when there is room: straight up or down the screen his own hat or the trunk hides the
  * axe, and the blow seems to miss.

@@ -27,9 +27,11 @@ export const TREE_PLANT_ENERGY = ENERGY_COST.plant
 const TREE_STAGES: ReadonlySet<string> = new Set([
   WILD_FRAME.stump,
   WILD_FRAME.stumpSapling,
+  WILD_FRAME.pineStumpSapling,
   WILD_FRAME.seedHole,
   WILD_FRAME.seedSprout,
   WILD_FRAME.seedSapling,
+  WILD_FRAME.pineSapling,
 ])
 
 export function isTreeStage(frame: string): boolean {

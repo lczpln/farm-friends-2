@@ -53,6 +53,8 @@ export function decorationHint(piece: Decoration) {
 /** Shared wording for the shop receipt and its single action. */
 export const SHOP_TEXT = {
   seed: 'SEMENTE',
+  /** A tree seed's own line, so its name is never taken for a fruit tree's (Lucas 2026-12-27). */
+  treeSeed: 'ÁRVORE DE LENHA',
   crate: 'Sementes de hoje',
   shipping: 'Envio à meia-noite',
   stall: 'Na banca',

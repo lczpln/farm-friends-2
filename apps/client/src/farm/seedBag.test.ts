@@ -96,6 +96,7 @@ describe('seedBubbleOptions', () => {
 describe("the Morro's Plantar", () => {
   it('offers a bubble for each kind of tree seed in the bag, the common one first', () => {
     const inventory = [
+      { itemId: 'semente-pinheiro', quality: 0 as const, qty: 4 },
       { itemId: 'semente-arvore-grande', quality: 0 as const, qty: 2 },
       { itemId: 'semente-rabanete', quality: 0 as const, qty: 3 },
       { itemId: 'semente-arvore', quality: 0 as const, qty: 1 },
@@ -103,6 +104,7 @@ describe("the Morro's Plantar", () => {
     expect(treeSeedOptions(inventory).map(({ seedId, count }) => [seedId, count])).toEqual([
       ['semente-arvore', 1],
       ['semente-arvore-grande', 2],
+      ['semente-pinheiro', 4],
     ])
   })
 })
