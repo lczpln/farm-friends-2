@@ -218,7 +218,7 @@
    }
   },
   {
-   "id": "amendoim-4-terra",
+   "id": "amendoim-4-atras",
    "if": "$fase == 4",
    "relief": false,
    "outline": false,

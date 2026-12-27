@@ -26,7 +26,7 @@ export function stage(key: string, label: string, c: Canvas): Stage {
 export function buriedStage(key: string, label: string, plant: Canvas, soil: Canvas): Stage {
   const [, , rows, legend] = stage(key, label, plant)
   const [soilRows, soilLegend] = soil.rows()
-  return [key, label, rows, legend, { own: true, soil: { rows: soilRows, legend: soilLegend }, below: MOUND_FRONT }]
+  return [key, label, rows, legend, { own: true, behind: { rows: soilRows, legend: soilLegend }, below: MOUND_FRONT }]
 }
 
 /** A ripe root crop's mound: half its width, its height, how far up it the plant leaves the soil (art px), its shape. */

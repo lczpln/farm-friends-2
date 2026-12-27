@@ -229,7 +229,7 @@
    }
   },
   {
-   "id": "batata-doce-4-terra",
+   "id": "batata-doce-4-atras",
    "if": "$fase == 4",
    "relief": false,
    "outline": false,
