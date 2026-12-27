@@ -419,7 +419,7 @@ export class VillageScene extends Phaser.Scene {
     this.hud = new FarmHud(this, this.store, {
       room,
       causos: {
-        feet: () => this.worldToScreen(this.player.sprite),
+        player: this.player,
         blocked: () =>
           this.fountainStory?.showing ||
           this.talk.isOpen ||

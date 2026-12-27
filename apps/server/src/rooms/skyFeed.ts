@@ -5,6 +5,9 @@ import {
   skyScenes,
   TRAIL_MSG,
   trailSkyPoint,
+  skyAlong,
+  TRAIL_SKY_STEP,
+  type TrailStretch,
   type Biome,
   type SkyMessage,
   type SkyReading,
@@ -65,6 +68,10 @@ export class SkyFeed extends HourlySkyFeed<SkyMessage> {
     super(sky, FARM_MSG.sky, (source) => ({ hour: source.hour, sky: source.skyAt(point) }))
   }
 
+  readingAt(): SkyReading | undefined {
+    return this.sky?.skyAt(this.point)
+  }
+
   /** Whether it rains at the room's point now (#305: the fish bite sooner); never without a sky. */
   isRaining(threshold: number = RAIN_WETS_FROM_MM): boolean {
     return (this.sky?.skyAt(this.point).rainMm ?? 0) >= threshold
@@ -84,10 +91,19 @@ export class SkyFeed extends HourlySkyFeed<SkyMessage> {
 
 /** The sky over each biome stretch of a trail (#337), read at the corridor's point for that stretch. */
 export class TrailSkyFeed extends HourlySkyFeed<TrailSkiesMessage> {
-  constructor(source: SkySource | undefined, biomes: readonly Biome[]) {
-    super(source, TRAIL_MSG.skies, (sky) => ({
+  constructor(
+    private readonly sky: SkySource | undefined,
+    biomes: readonly Biome[],
+    private readonly stretches: readonly TrailStretch[] = [],
+  ) {
+    super(sky, TRAIL_MSG.skies, (sky) => ({
       hour: sky.hour,
       skies: Object.fromEntries(biomes.map((biome) => [biome, sky.skyAt(trailSkyPoint(biome))])),
     }))
+  }
+
+  readingAt(u: number): SkyReading | undefined {
+    const position = Math.round(u / TRAIL_SKY_STEP) * TRAIL_SKY_STEP
+    return skyAlong(this.stretches, (biome) => this.sky?.skyAt(trailSkyPoint(biome)), position)
   }
 }

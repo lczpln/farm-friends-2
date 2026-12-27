@@ -22,6 +22,7 @@ interface Label {
 
 /** How a label that flies into the HUD looks and when it leaves. */
 export interface LabelLook extends FlightTiming {
+  icon?: string
   /** A bigger word after the text, in its own colour (what the rested bonus adds: "x2"). */
   tag?: { text: string; tint: number }
 }
@@ -88,7 +89,7 @@ export class FloatingLabels {
     look: LabelLook,
     on: { land: () => void; tag?: () => void },
   ): LabelFlight {
-    const label = this.show(message, at, undefined, look.tag)
+    const label = this.show(message, at, look.icon, look.tag)
     const width = this.widthOf(label)
     this.makeRoom(at, width)
     const flight: LabelFlight = new LabelFlight(

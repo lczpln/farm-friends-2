@@ -251,8 +251,8 @@ import { attachGameRooms, type GameRooms } from './attachGameRooms'
 import { SEAT_HOLD_SECONDS } from './constants'
 import { forestRankingOf } from './forestRanking'
 import { registerFarmRoomRoute } from './farmRoomRoute'
-import { SkyFeed } from './skyFeed'
 import { villageDocOf } from './villageDoc'
+import { SKY_CHECK_MS, SkyFeed } from './skyFeed'
 import { SoilFeed } from './soilFeed'
 import { loadFarmWorlds, type FarmWorld, type FarmWorlds } from './farmWorld'
 import { registerMineRoomRoute } from './mineRoomRoute'
@@ -486,6 +486,45 @@ function fieldCell(): { u: number; v: number; stand: { x: number; y: number } } 
 }
 
 describe('farm room', () => {
+  it('strikes only the visitor outside and delivers the private reward before the updated doc', async () => {
+    const owner = await newFarmer('CasaRaio', 'Casa do Raio')
+    const guest = await newFarmer('LiaRaio', 'Sitio do Raio')
+    const room = await joinRoom(owner.cookie)
+    const visit = await joinRoom(guest.cookie, 'Casa do Raio')
+    const weather = vi.spyOn(SkyFeed.prototype, 'readingAt').mockReturnValue({
+      rainMm: 14,
+      storm: 1,
+      cloud: 1,
+      temperature: 20,
+      humidity: 1,
+      windU: 0,
+      windV: 0,
+      fog: 0,
+      dew: 0,
+      frost: 0,
+    })
+    try {
+      const server = matchMaker.getLocalRoomById(room.roomId)
+      const state = server.state as unknown as RoomState
+      state.farmers.get(room.sessionId)!.area = INTERIOR_MAP.house
+      store.getPlayer(guest.id)!.energy.current = 40
+      const events: string[] = []
+      visit.onMessage(FARM_MSG.lightning, ({ energy }: { energy: number }) => events.push('+' + energy))
+      visit.onMessage(FARM_MSG.doc, ({ doc }: DocMessage) => {
+        if (causoMemories(doc).includes('raio-de-sorte')) events.push('album')
+      })
+      server.clock.currentTime -= SKY_CHECK_MS
+      server.clock.tick()
+      await until(() => events.includes('album'))
+      expect(events).toEqual(['+20', 'album'])
+      expect(causoMemories(store.getPlayer(owner.id)!)).toEqual([])
+    } finally {
+      weather.mockRestore()
+      await visit.leave()
+      await room.leave()
+    }
+  }, 30_000)
+
   it(
     'adds private memories only by a placed vane and the unlocked dance, once even on replay',
     async () => {

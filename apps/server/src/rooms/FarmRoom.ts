@@ -152,7 +152,7 @@ import {
 import type { FarmerState } from './FarmRoomState'
 import { BarnAnimalViewState, FarmRoomState, HenViewState, PlotState, WildViewState } from './FarmRoomState'
 import type { FarmWorld, FarmWorlds } from './farmWorld'
-import { SKY_CHECK_MS, SkyFeed, type SkySource } from './skyFeed'
+import { SkyFeed, type SkySource } from './skyFeed'
 import { SoilFeed, type SoilSource } from './soilFeed'
 import { FarmThefts } from './farmThefts'
 import { DaniloVisit, standBeside, type DaniloStop } from './daniloVisit'
@@ -449,7 +449,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.onMessage(TRAVEL_MSG.enter, (client, message) => this.enterArea(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.sky = new SkyFeed(this.deps.weather, doc.farm.world)
-    this.clock.setInterval(() => this.sky.tick(this.broadcastSky), SKY_CHECK_MS)
+    this.watchSky(this.sky, () => this.sky.tick(this.broadcastSky))
     this.onMessage(FARM_MSG.helpBuild, (client, message) => this.onHelpBuild(client, message))
     this.onMessage(FARM_MSG.steal, (client, message) => this.onSteal(client, message))
     this.onMessage(FARM_MSG.catchThief, (client, message) => this.onCatchThief(client, message))
