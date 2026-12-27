@@ -247,13 +247,53 @@
    }
   },
   {
+   "id": "batata-4-terra",
+   "if": "$fase == 4",
+   "relief": false,
+   "outline": false,
+   "pixels": {
+    "at": [
+     0,
+     -7,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@terra-2",
+     "B": "@terra-1",
+     "C": "@terra-3",
+     "D": "@terra-arada+1",
+     "E": "@terra-arada+2",
+     "F": "@terra-arada",
+     "G": "@terra-arada-3",
+     "H": "@terra-arada+3",
+     "I": "@terra-arada-1",
+     "J": "@terra-arada-2"
+    },
+    "rows": [
+     ".....................AAAAAAA..........",
+     ".........AAABCAAD.ABCAAAADEFDD........",
+     ".......AAAAAAADDDGGAAGDDDDDDDDDD......",
+     ".....AAABCADDDGGGBAABDGFDDDDDEFDD.....",
+     ".....AAAADDDDHGEDAAADEGDDDFFDFDFDD....",
+     "....BCAADDDEFGFFFAEFGGDGFDIFFFFFDF....",
+     "....AAADDDDGGGFFFDDGEFDFGFFFFFFFFF....",
+     "...AAADEGGGDEFDIFDEDFDIEGFFFDIFFFFD..D",
+     ".DFAADDEEDFFFFFFFDFFFFFDFGIIIIFIFFF..J",
+     ".JJBCDDFFFDIFFIIIDIFFFFIDGIIIIIFJFF...",
+     "....DDFFFFFIIIIIIFFFFIIIFIIIIII.I..DF.",
+     "....J......III.II.FFIIII.IJJ.J.....JJ."
+    ]
+   }
+  },
+  {
    "id": "batata-4",
    "if": "$fase == 4",
    "relief": false,
    "pixels": {
     "at": [
      0,
-     0,
+     -7,
      0
     ],
     "shade": 0.2,
@@ -276,15 +316,7 @@
      "P": "@palha-2",
      "Q": "@grama-3",
      "R": "@grama-2",
-     "S": "@terra-arada+2",
-     "T": "@terra-arada+1",
-     "U": "@terra-arada+3",
-     "V": "@terra-arada",
-     "W": "@palha+3",
-     "X": "@terra-arada-4",
-     "Y": "@terra-arada-3",
-     "Z": "@terra-arada-2",
-     "a": "@terra-arada-1"
+     "S": "@palha+3"
     },
     "rows": [
      "................AB..............................",
@@ -303,14 +335,16 @@
      ".....OGPEEMMFPE...PPP..R.RP..PPPPPMMMGGGEFF.....",
      ".OP......PPPGP.......P.RRR.PP.....EMMGHHEPF.....",
      ".OPPF.OFFPMPG.........PPRPP.......EOPPHH.....FE.",
-     "FOOMMMMFFPOOG.......SSSPRSSTT......OOPMMPE.MFFE.",
-     "MMOMMMMFGP.....SSSTSUUUUSSSTTTV....OPPFMMEGGGEEM",
-     ".OOEEPPGWW..UUSSSSUUUXXXSSXYXUUUSUS...FMMPGGGEGG",
-     ".OPEE.FGGW.SUUSSUUXXXYYYUSSXUXXXXUTTV.OOPPEHFEE.",
-     "......P...SSSSSSXXTTTYTSXUSYXUXSSTTTVTPPPM..FFE.",
-     ".........SSSSSSSTTTTTVVTYZSSSSTSXSXVVaa..F......",
-     ".........SSUUSSSTTTTVVVaYYSSSSTTTXSVVaa.........",
-     ".........TSSTSSTTTTaVVaaXSTSSTTTTaVVaaa........."
+     "FOOMMMMFFPOOG...........R..........OOPMMPE.MFFE.",
+     "MMOMMMMFGP.........................OPPFMMEGGGEEM",
+     ".OOEEPPGSS............................FMMPGGGEGG",
+     ".OPEE.FGGS............................OOPPEHFEE.",
+     "......P...............................PPPM..FFE.",
+     ".........................................F......",
+     "................................................",
+     "................................................",
+     "................................................",
+     "................................................"
     ]
    }
   }

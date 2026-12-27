@@ -16,7 +16,8 @@ be made in the JSON by hand, but a redraw is easier here and keeps every file in
   Keep each crop's stage count and labels: the game names frames `<crop>_<stage>`.
 - A ripe root crop sits in the soil as the real plant does (Lucas 2026-12-27): what grows under the ground stays there,
   and `heaved-soil.ts` says "ready" with a raised, cracked mound under yellow, fallen leaves (potato, sweet potato,
-  peanut). Only what stands out of the soil in real life is seen: the carrot's shoulder, half the radish, the onion.
+  peanut): a layer of its own behind the plant (`buriedStage`), with no outline, so it reads as soil and not as a stone.
+  Only what stands out of the soil in real life is seen: the carrot's shoulder, half the radish, the onion.
 - `icons-build.ts <module>`: writes the 32 px icons (density 2) from a module's `ICONS` (and `TOOLS`, whose tiers
   become linked variants that swap the `ferro` metal). Icons use `"outline": {"place": "outside"}` (atelier round 46)
   and stay within 30 px. Modules: `icones-colheita` (crops, fruit; the families' own icons in

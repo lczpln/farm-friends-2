@@ -4,6 +4,7 @@
  * row, in the middle: the piece stands on the plot tile there.
  */
 import type { Stage } from './crop-piece'
+import { MOUND_FRONT } from './heaved-soil'
 import { type Pt, ball, canvas, leaf, line, nudge, put, tiltedBall } from './icon-kit'
 import type { Canvas } from './painter'
 
@@ -18,6 +19,14 @@ export function stage(key: string, label: string, c: Canvas): Stage {
   despeckle(c)
   const [rows, legend] = c.rows()
   return [key, label, rows, legend, { own: true }]
+}
+
+/** A ripe root crop's stage: the plant over the raised soil that hides the root (heaved-soil.ts), on canvases of one
+ *  size whose last MOUND_FRONT rows lie below the plant's foot. */
+export function buriedStage(key: string, label: string, plant: Canvas, soil: Canvas): Stage {
+  const [, , rows, legend] = stage(key, label, plant)
+  const [soilRows, soilLegend] = soil.rows()
+  return [key, label, rows, legend, { own: true, soil: { rows: soilRows, legend: soilLegend }, below: MOUND_FRONT }]
 }
 
 /** A small mound of tilled soil at the foot (cx, the canvas's bottom row), lit from the upper left. */
