@@ -43,6 +43,7 @@ const PLANTED_TREE_FRAMES: ReadonlySet<string> = new Set([
   WILD_FRAME.seedHole,
   WILD_FRAME.seedSprout,
   WILD_FRAME.seedSapling,
+  WILD_FRAME.pineSapling,
 ])
 
 function standsAsTree(frame: string | null): boolean {

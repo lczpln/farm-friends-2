@@ -267,9 +267,9 @@ export const FORGE = {
     `Converse com a Dona Cida das ${open} às ${close} e a ferramenta fica pronta na hora. Com a forja fechada, faça o pedido no mural da porta: a ferramenta chega pelo correio às ${open}. Até você retirar a nova, a antiga continua funcionando.`,
   head: ['Ferramenta', 'Cobre', 'Prata', 'Ouro', 'Diamante'],
   barsTitle: 'Barras',
-  smeltHead: ['Barra', 'Minério', 'Preço da Dona Cida'],
-  smelt: (ores: number, goldPrice: string): string =>
-    `Junte ${ores} minérios do mesmo metal e peça para fundir na forja. Eles viram uma barra, que chega pelo correio na manhã seguinte. As barras servem para ferramentas, obras e máquinas. O minério de ouro também pode ser vendido por ${goldPrice}.`,
+  smeltHead: ['Barra', 'Minério', 'Preço da Dona Cida', 'Vende por'],
+  smelt: (ores: number): string =>
+    `Junte ${ores} minérios do mesmo metal e peça para fundir na forja. Eles viram uma barra, que chega pelo correio na manhã seguinte. As barras servem para ferramentas, obras e máquinas, e o que sobrar você vende: a barra vale um pouco mais que os minérios e a fundição juntos.`,
 } as const
 
 export const CARPENTRY = {
@@ -315,7 +315,6 @@ export const MINE = {
   passage: (hits: number, energy: number): string =>
     `Para descer ao próximo andar, quebre a pedra da passagem junto com quem estiver ali. Ela aguenta ${hits} batidas no total (somando todos os jogadores), gastando ${energy} de energia por batida. Depois de aberta, a escada fica liberada para todos até a manhã seguinte.`,
   oreHead: ['Minério ou gema', 'Rende', 'Picareta', 'Vende por'],
-  notSold: 'não vende',
   hitsTitle: 'Batidas na pedra pequena',
   hitsRock: 'Pedra',
   hitsNote:
@@ -419,8 +418,9 @@ export const WILDS = {
   name: {
     weeds: 'Mato',
     twigs: 'Gravetos',
-    smallTree: 'Árvore pequena',
-    bigTree: 'Árvore grande',
+    smallTree: 'Aroeira (árvore pequena)',
+    bigTree: 'Jequitibá (árvore grande)',
+    pine: 'Pinheiro (árvore grande)',
     stump: 'Toco',
     fallenTree: 'Tronco caído',
     smallRock: 'Pedra pequena',
@@ -438,19 +438,22 @@ export const WILDS = {
     'Vale mais a pena guardar a lenha e a pedra: as obras do Tio Cedinho pedem bastante das duas, e cada prato feito no fogão ou no forno gasta uma lenha.',
   factsTitle: 'Árvores, tocos e mato',
   axe: 'As batidas da tabela são com o machado mais simples que corta cada coisa. Cada metal melhor economiza uma batida, até sobrar uma só.',
-  stump: (small: string, big: string, sapling: string): string =>
-    `Se você deixar o toco no chão, a árvore volta: a pequena em ${small} e a grande em ${big} (a muda aparece ${sapling} antes).`,
+  seedsTitle: 'Sementes de árvore',
+  seedsIntro:
+    'Cada árvore dá a sua própria semente. Os dias contam a partir do plantio, e não precisa regar. Aroeira, jequitibá e pinheiro são árvores de lenha: não dão fruta.',
+  seedsHead: ['Semente', 'Tamanho', 'Brota em', 'Vira muda em', 'Adulta em', 'Toco volta em', 'Venda'],
+  size: { small: 'Pequena', big: 'Grande' },
+  stump: (sapling: string): string =>
+    `Se você deixar o toco no chão, a mesma árvore volta sozinha, mais rápido do que plantando de novo. A muda aparece no toco ${sapling} antes. Na fazenda do tipo Mata, o toco volta ainda mais cedo.`,
   stumpSeed: (odds: string): string =>
-    `Se arrancar o toco, a árvore não volta, mas você tem ${odds} de chance de ganhar uma semente. O toco de uma árvore grande dá semente de árvore grande.`,
-  weedsSeed: (odds: string): string => `Ao roçar mato, há ${odds} de chance de encontrar uma semente de árvore.`,
+    `Para conseguir a semente, derrube a árvore e arranque o toco: há ${odds} de chance de vir a semente daquela árvore. Sem o toco, ela não volta sozinha.`,
+  weedsSeed: (odds: string): string =>
+    `Ao roçar mato, há ${odds} de chance de encontrar uma semente de alguma planta da horta que você já liberou.`,
   plant: (energy: number): string =>
     `Para plantar uma árvore, escolha a semente na Bolsa, toque em Plantar e depois na grama livre (gasta ${energy} de energia). Ela precisa de espaço nas laterais — não pode encostar em outra árvore, em pedra nem bloquear passagem — mas pode tocar outra árvore na diagonal ou ficar perto de mato. No Morro funciona igual.`,
-  plantGrow: (sprout: string, sapling: string, full: string): string =>
-    `A árvore pequena brota em ${sprout}, vira muda em ${sapling} e fica adulta em ${full}. Não precisa regar.`,
-  plantBig: (full: string): string =>
-    `A semente de árvore grande se planta do mesmo jeito, mas leva ${full} até virar uma árvore grande.`,
+  plantGrow: 'Jequitibá e pinheiro demoram mais para crescer que a aroeira, mas rendem muito mais lenha.',
   storm: (min: number, max: number, odds: string): string =>
-    `Depois de uma tempestade, procure gravetos pelo chão: caem de ${min} a ${max} (ou mais, se você plantou árvores). Em ${odds} das tempestades, o vento também derruba uma árvore grande, que rende bastante lenha.`,
+    `Depois de uma tempestade, procure gravetos pelo chão: caem de ${min} a ${max} (ou mais, se você plantou árvores). Em ${odds} das tempestades, o vento também derruba um jequitibá, que rende bastante lenha.`,
   regrow: (twigs: string): string =>
     `Pedras e mato voltam a nascer com o tempo em pontos livres da grama. Os gravetos reaparecem em ${twigs}.`,
   pace: 'A velocidade com que tudo renasce varia conforme o tipo de fazenda. Veja os números da sua em ',
@@ -491,9 +494,9 @@ export const ANIMALS = {
 
 export const VILLAGE = {
   sellTitle: 'Vender',
-  sellSearch: 'vender peixe ovo leite queijo prato lenha pedra',
+  sellSearch: 'vender peixe ovo leite queijo prato lenha pedra minério barra',
   sell: (ratio: string): string =>
-    `Coloque sua colheita no caixote da fazenda: o Danilo passa à meia-noite, leva tudo e paga o valor cheio (se mudar de ideia antes disso, retire pela aba “Na caixa”). Precisa do dinheiro na hora? Venda na barraca da Tia Lurdinha, que paga imediatamente, mas ${ratio} do valor.`,
+    `Coloque sua colheita no caixote da fazenda: o Danilo passa à meia-noite, leva tudo e paga o valor cheio (se mudar de ideia antes disso, retire pela aba “Na caixa”). Precisa do dinheiro na hora? Venda na barraca da Tia Lurdinha, que paga imediatamente, mas ${ratio} do valor. Ela só compra o que se planta e se colhe: lavoura, frutas, sementes de árvore, fubá, capim, pequi, pinhão e cogumelo. O resto, como peixe, lenha, minério, ovo e queijo, você vende para o Danilo ou na sua barraquinha.`,
   hours: (open: number, close: number): string =>
     `As lojas da vila abrem às ${open}h e fecham às ${close}h. Os murais e a caixa de doações funcionam a qualquer hora.`,
   ordersTitle: 'Mural de encomendas',
@@ -504,9 +507,9 @@ export const VILLAGE = {
   ordersXp: (share: string): string =>
     `Entregar encomendas também rende XP: ${share} do total do seu nível. Quem entrega todo dia sobe de nível mais rápido.`,
   ordersWho:
-    'A Tia Lurdinha pede colheitas; a Dona Cida pede pedra e lenha; o Tio Cedinho pede lenha e peixes da sua fazenda.',
+    'A Tia Lurdinha pede colheitas; a Dona Cida pede pedra, lenha e, para quem já explora a mina, minério; o Tio Cedinho pede lenha e peixes da sua fazenda.',
   ordersSeed: (level: number): string =>
-    `A partir do nível ${level}, encomendas de pedra, lenha e peixe também dão uma semente rara como recompensa.`,
+    `A partir do nível ${level}, encomendas de pedra, lenha, minério e peixe também dão uma semente rara como recompensa.`,
   lettersTitle: 'Correio',
   letters: {
     round:

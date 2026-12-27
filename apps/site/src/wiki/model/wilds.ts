@@ -4,20 +4,20 @@ import {
   FORAGE,
   BIG_ROCK_PICKAXE_TIER,
   BIG_TREE_AXE_TIER,
-  COMMON_PACE,
   FALLEN_TREES,
+  isBigTreeFrame,
   MATERIALS,
   STORM_DROPS,
   STUMP_SAPLING_LAST_MS,
   STUMP_TREE_SEED_ODDS,
   TREE_PLANT_ENERGY,
-  BIG_TREE_SEED,
-  TREE_SEED,
   TREE_SEED_GROWTH,
+  TREE_SEEDS,
   TWIGS_REGROW_MS,
   WEEDS_SEED_ODDS,
   WILD_FRAME,
   wildSheetOf,
+  stumpRegrowMs,
   type WildTool,
 } from '@ff2/shared'
 
@@ -26,7 +26,8 @@ export const WILD_KINDS = [
   { key: 'weeds', frame: WILD_FRAME.weeds },
   { key: 'twigs', frame: WILD_FRAME.twigs },
   { key: 'smallTree', frame: WILD_FRAME.smallTree },
-  { key: 'bigTree', frame: 'arvore' },
+  { key: 'bigTree', frame: WILD_FRAME.bigTree },
+  { key: 'pine', frame: WILD_FRAME.pine },
   { key: 'stump', frame: WILD_FRAME.stump },
   { key: 'fallenTree', frame: FALLEN_TREES[0]!.frame },
   { key: 'smallRock', frame: WILD_FRAME.smallRock },
@@ -77,14 +78,25 @@ export const materialRows = () =>
     biome: BIOMES.find((biome) => FORAGE[biome] === material.id),
   }))
 
+/** Each tree's seed: the size of its tree and when it grows, against its stump left in the ground. */
+export const treeSeedRows = () =>
+  TREE_SEEDS.map(({ id, name, sellPrice }) => {
+    const { tree, ...growth } = TREE_SEED_GROWTH[id]
+    return {
+      id,
+      name,
+      sellPrice,
+      ...growth,
+      isBig: isBigTreeFrame(tree),
+      stumpMs: stumpRegrowMs(tree),
+    }
+  })
+
 export const wildFacts = {
   bigTreeTier: BIG_TREE_AXE_TIER,
   bigRockTier: BIG_ROCK_PICKAXE_TIER,
-  stumpRegrowMs: COMMON_PACE.stumpRegrowMs,
   /** How long before the tree is back its sapling shows. */
   stumpSaplingMs: STUMP_SAPLING_LAST_MS,
-  seed: TREE_SEED_GROWTH[TREE_SEED.id],
-  bigSeed: TREE_SEED_GROWTH[BIG_TREE_SEED.id],
   plantEnergy: TREE_PLANT_ENERGY,
   stumpSeedOdds: STUMP_TREE_SEED_ODDS,
   weedsSeedOdds: WEEDS_SEED_ODDS,

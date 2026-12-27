@@ -20,6 +20,7 @@ import {
   FARM_COMMAND,
   FARM_REFUSAL,
   isSellableItem,
+  lurdinhaBuys,
   itemInfo,
   priceAtQuality,
   treeForSapling,
@@ -72,9 +73,9 @@ export const stackName = ({ itemId }: BagEntry) =>
 const goodsBeforeLocked = (entries: BagEntry[]): BagEntry[] =>
   entries.sort((a, b) => Number(!!a.dimmed) - Number(!!b.dimmed))
 /** The whole Bolsa where things are sold: what cannot be stays in view, faded, after what can (Lucas 2026-12-27). */
-export function outgoingEntries(doc: PlayerDoc) {
+export function outgoingEntries(doc: PlayerDoc, lockOf: SaleLock = saleLock) {
   return goodsBeforeLocked(
-    stackEntries(doc.inventory).map((entry) => (saleLock(doc, entry.itemId) ? { ...entry, dimmed: true } : entry)),
+    stackEntries(doc.inventory).map((entry) => (lockOf(doc, entry.itemId) ? { ...entry, dimmed: true } : entry)),
   )
 }
 /** The Bolsa as the gift tab shows it: what cannot be given stays in view, faded, after what can. */
@@ -93,9 +94,16 @@ export function gearLock(doc: PlayerDoc, itemId: string) {
   if (isBaitItem(itemId)) return ANA_SHOP.hooked
   return itemInfo(itemId)?.sellPrice ? ANA_SHOP.hand : ANA_SHOP.tool
 }
-export function lockedAction(doc: PlayerDoc, itemId: string) {
-  if (saleLock(doc, itemId)) return { disabled: true, locked: true, label: SALE_LOCK.label }
+export function lockedAction(doc: PlayerDoc, itemId: string, lockOf: SaleLock = saleLock) {
+  if (!lockOf(doc, itemId)) return undefined
+  // What sells elsewhere is not "Não se vende": only this buyer does not take it.
+  return { disabled: true, locked: true, label: saleLock(doc, itemId) ? SALE_LOCK.label : SALE_LOCK.notHere }
 }
+/** Why a buyer does not take an item, in the receipt's rows, or nothing when they do. */
+export type SaleLock = (doc: PlayerDoc, itemId: string) => ReceiptRows | undefined
+/** What Tia Lurdinha does not take: what nobody buys, and what was neither planted nor picked. */
+export const lurdinhaLock: SaleLock = (doc, itemId) =>
+  saleLock(doc, itemId) ?? (lurdinhaBuys(itemId) ? undefined : SALE_LOCK.notToLurdinha)
 /** Why this item cannot be sold, in the receipt's rows, or nothing when it can. */
 export function saleLock(doc: PlayerDoc, itemId: string): ReceiptRows | undefined {
   const gear = gearLock(doc, itemId)
@@ -110,12 +118,13 @@ export function saleLock(doc: PlayerDoc, itemId: string): ReceiptRows | undefine
 export function saleList(
   doc: PlayerDoc,
   dealOf: (entry: BagEntry, qty?: number) => Deal,
+  lockOf: SaleLock = saleLock,
 ): Pick<BagView, 'entries' | 'nameOf' | 'detailsOf' | 'dealOf'> {
   return {
-    entries: () => outgoingEntries(doc),
+    entries: () => outgoingEntries(doc, lockOf),
     nameOf: stackName,
     // A locked item quotes no price, even the rod in hand, which sells once another takes its place.
-    detailsOf: ({ itemId }) => saleLock(doc, itemId)?.map((row) => [row]),
+    detailsOf: ({ itemId }) => lockOf(doc, itemId)?.map((row) => [row]),
     dealOf: (entry, qty) => (entry.dimmed ? { kind: 'note', words: '' } : dealOf(entry, qty)),
   }
 }
@@ -212,8 +221,7 @@ export function createBagView(
         ]
       return undefined
     },
-    descriptionOf: ({ itemId, pendingLoot }) =>
-      pendingLoot ? 'LIBERA AO SAIR' : FORAGE_IDS.has(itemId) ? 'VENDA OU GUARDE' : ANA_SHOP.tip[itemId]?.toUpperCase(),
+    descriptionOf: ({ itemId, pendingLoot }) => (pendingLoot ? 'LIBERA AO SAIR' : bagTipOf(itemId)),
     dealOf: (entry) =>
       entry.pendingLoot
         ? { kind: 'note', words: 'DA FAZENDA' }
@@ -223,6 +231,13 @@ export function createBagView(
             ? { kind: 'note', words: SHOP_TEXT.seed }
             : shippingDeal(entry),
   }
+}
+
+/** What an item is for, said under its name in the Bolsa (undefined: its name says it). */
+function bagTipOf(itemId: string): string | undefined {
+  if (isTreeSeedId(itemId)) return SHOP_TEXT.treeSeed
+  if (FORAGE_IDS.has(itemId)) return 'VENDA OU GUARDE'
+  return ANA_SHOP.tip[itemId]?.toUpperCase()
 }
 
 /** Only the owner can take a seed from the Bolsa into the hand; a visitor still changes their rod and bait. */

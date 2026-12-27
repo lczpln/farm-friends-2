@@ -35,7 +35,7 @@ export function mineSection(): HTMLElement {
     named(row.icon, row.itemName),
     MINE.yield(row.yield.min, row.yield.max),
     pickaxeCell(row.pickaxeTier),
-    row.price === undefined ? MINE.notSold : reis(row.price),
+    reis(row.price),
   ])
   const hits = oreRows().map((row) => [
     named(row.icon, row.itemName),

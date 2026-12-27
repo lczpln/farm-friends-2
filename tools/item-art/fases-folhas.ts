@@ -17,7 +17,8 @@ import {
   trifoliate,
   yellowing,
 } from './fases-kit'
-import { type Pt, ball, canvas, leaf, line, nudge, put, tiltedBall, toneOf, tube } from './icon-kit'
+import { heavedSoil } from './heaved-soil'
+import { type Pt, ball, canvas, leaf, line, nudge, paste, put, toneOf, tube } from './icon-kit'
 import type { Canvas } from './painter'
 
 // ---------- Morango: a rosette of three-part leaves, white flowers, berries hanging over the edge ----------
@@ -423,7 +424,7 @@ export function feijao(): Stage[] {
   ]
 }
 
-// ---------- Amendoim: a low clover bush, small yellow flowers, yellowing with pods at the foot ----------
+// ---------- Amendoim: a low clover bush, small yellow flowers, yellowing over the soil its pods raise ----------
 
 /** A peanut leaf: two pairs of small oval leaflets on a short stalk. */
 /** A peanut leaf at `tip`: two pairs of oval leaflets, the far pair at the tip, the near pair a little back. */
@@ -452,10 +453,19 @@ function peanutBush(
   })
 }
 
-/** A peanut pod: two lobes with a waist, netted. */
-function peanutPod(c: Canvas, x: number, y: number, angle: number): void {
-  tiltedBall(c, x, y, 2.6, 1.6, angle, 'palha', { base: 0, range: 2 })
-  tiltedBall(c, x + Math.cos(angle) * 3.6, y + Math.sin(angle) * 3.6, 2.4, 1.5, angle, 'palha', { base: -1, range: 2 })
+/** The ripe peanut's mound: half its width, its height, and how much of it stands below the bush, in art px; the
+ *  pods are small, so it cracks less than a potato's. */
+const PEANUT_MOUND = { half: 16, height: 7, under: 3, cracks: [0, 1] } as const
+/** Which of the ripe peanut's leaves (LEAF_SPRAY) have turned yellow. */
+const PEANUT_YELLOW: readonly number[] = [1, 2, 4, 6]
+
+/** The ripe peanut: a yellowing bush over the raised, cracked soil that hides the pods. */
+function ripePeanut(): Canvas {
+  const bushed = peanutBush(38, 16, (i) => (PEANUT_YELLOW.includes(i) ? 'palha' : 'grama'))
+  const c = canvas(bushed.W, bushed.H + PEANUT_MOUND.under)
+  paste(c, bushed, 0, 0)
+  heavedSoil(c, c.W / 2, PEANUT_MOUND.half, PEANUT_MOUND.height, { cracks: PEANUT_MOUND.cracks })
+  return c
 }
 
 export function amendoim(): Stage[] {
@@ -470,10 +480,7 @@ export function amendoim(): Stage[] {
       bud(c, Math.round(tip[0]) + 2, Math.round(tip[1]) - 1, 'milho', 1)
     },
   )
-  const m = peanutBush(38, 16, (i) => (yellowing(i, 2) ? 'palha' : 'grama'))
-  peanutPod(m, 2, 14, 0.25)
-  peanutPod(m, 31, 13, -0.2)
-  peanutPod(m, 26, 15, 0.1)
+  const m = ripePeanut()
   return [
     seedStage(),
     stage('broto', 'Broto', sprout(14, 12, 'grama', 4)),
@@ -483,7 +490,7 @@ export function amendoim(): Stage[] {
   ]
 }
 
-// ---------- Batata: a leafy bush, white flowers, yellowing with potatoes dug at the foot ----------
+// ---------- Batata: a leafy bush, white flowers, yellow and fallen over the soil its potatoes raise ----------
 
 /** A potato leaf: a blade with a pair of small leaflets below the tip. */
 function potatoLeaf(c: Canvas, from: Pt, to: Pt, tone: number, family = 'folha'): void {
@@ -500,6 +507,55 @@ function potatoBush(w: number, h: number, family: (i: number) => string): Canvas
   })
 }
 
+/** A stem of the ripe potato, off the crown (up is negative): how high it still stands on its way, where its end has
+ *  fallen, its leaves and whether they are still green. Back ones first. */
+interface FallenStem {
+  bend: Pt
+  end: Pt
+  leaves: number
+  green?: boolean
+}
+const FALLEN_STEMS: readonly FallenStem[] = [
+  { bend: [-3, -9], end: [-8, -11], leaves: 3, green: true },
+  { bend: [4, -9], end: [10, -9], leaves: 3 },
+  { bend: [-10, -8], end: [-18, 1], leaves: 4 },
+  { bend: [10, -7], end: [18, 2], leaves: 4 },
+  { bend: [1, -4], end: [2, -6], leaves: 1, green: true },
+]
+/** The ripe potato's mound (half its width, its height) and how far up it the stems leave the soil, in art px. */
+const POTATO_MOUND = { half: 15, height: 8, crown: 7 } as const
+/** Degrees a leaf hangs to each side of its fallen stem, and its length in art px. */
+const FALLEN_LEAF = { turn: 40, len: 6.5 } as const
+
+/** The point `t` (0..1) along a stem that rises to `bend` and falls to `end`. */
+const alongStem = ({ bend, end }: FallenStem, t: number): Pt => [
+  2 * t * (1 - t) * bend[0] + t * t * end[0],
+  2 * t * (1 - t) * bend[1] + t * t * end[1],
+]
+
+/** The ripe potato: its tops yellow and fallen over the raised, cracked soil that hides the potatoes. */
+function fallenPotato(): Canvas {
+  const c = canvas(48, 24)
+  const cx = c.W / 2
+  const crown: Pt = [cx, c.H - 1 - POTATO_MOUND.crown]
+  const from = (p: Pt): Pt => [crown[0] + p[0], crown[1] + p[1]]
+  heavedSoil(c, cx, POTATO_MOUND.half, POTATO_MOUND.height)
+  for (const s of FALLEN_STEMS) {
+    for (let t = 0; t < 1; t += 0.1)
+      stem(c, from(alongStem(s, t)), from(alongStem(s, t + 0.1)), s.green ? 'grama' : 'palha', -2)
+    for (let i = 0; i < s.leaves; i++) {
+      const t = 0.4 + (0.6 * (i + 1)) / s.leaves
+      const at = from(alongStem(s, Math.min(1, t)))
+      const before = from(alongStem(s, t - 0.2))
+      const deg = (Math.atan2(at[1] - before[1], at[0] - before[0]) * 180) / Math.PI
+      const side = (i % 2 === 0 ? 1 : -1) * Math.sign(s.end[0])
+      const tone = (s.end[0] < 0 ? 0 : -1) - (i % 2)
+      potatoLeaf(c, at, toward(at, deg + side * FALLEN_LEAF.turn, FALLEN_LEAF.len), tone, s.green ? 'couve' : 'palha')
+    }
+  }
+  return c
+}
+
 export function batata(): Stage[] {
   // darker and bluer than the bean and the peanut
   const j = potatoBush(28, 20, () => 'couve')
@@ -512,14 +568,7 @@ export function batata(): Stage[] {
     [21, 12],
   ] as const)
     blossom(f, x, y)
-  const m = potatoBush(36, 26, (i) => (yellowing(i) ? 'palha' : 'couve'))
-  for (const [x, y, rx] of [
-    [5, 23, 3],
-    [30, 23, 3.5],
-    [10, 24, 2.5],
-    [25, 24, 2.5],
-  ] as const)
-    ball(m, x, y, rx, rx * 0.75, 'pele-morena', { base: 0, range: 2, glint: ['pele', 0] })
+  const m = fallenPotato()
   return [
     seedStage(),
     stage('broto', 'Broto', sprout(14, 12, 'folha', 4)),

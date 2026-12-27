@@ -6,7 +6,7 @@ import type { CutResult } from '../wilds/wilds'
 import type { GameMap, MapPiece } from '../maps/GameMap'
 import { blockFarmGround } from '../wilds/wildCollision'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
-import { isTreeFrame, WILD_FRAME } from '../wilds/wildSheets'
+import { isSeedSapling, isTreeFrame, WILD_FRAME } from '../wilds/wildSheets'
 
 export const FOREST_ROOM_NAME = 'forest'
 export const FOREST_ROOM_JOIN_PATH = '/api/rooms/forest'
@@ -123,7 +123,7 @@ export const upgradeForestDoc = createDocUpgrader<ForestDoc>({
   migrations: { 1: (doc) => ({ ...doc, planted: {}, nextId: GROWN_WILD_FIRST_ID }) },
 })
 export function forestStanding(stage: string | null): boolean {
-  return stage !== null && (isTreeFrame(stage) || stage === WILD_FRAME.seedHole || stage === WILD_FRAME.seedSapling)
+  return stage !== null && (isTreeFrame(stage) || stage === WILD_FRAME.seedHole || isSeedSapling(stage))
 }
 /** The authored spots keep the same footprint until their stump is pulled. */
 export function blockForest(map: GameMap, empty: (id: number) => boolean, planted: readonly MapPiece[]): void {
