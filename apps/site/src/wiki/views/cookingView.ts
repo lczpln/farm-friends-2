@@ -37,7 +37,7 @@ export function cookingSection(): HTMLElement {
         seeAlso(COOKING.order, SECTION.repairs, SECTION_TEXT.carpintaria.title),
       ]),
       heading3(COOKING.howTitle),
-      bullets(COOKING.how),
+      bullets([...COOKING.how, seeAlso(COOKING.fish, SECTION.fishing, SECTION_TEXT.pesca.title)]),
       heading3(COOKING.starsTitle),
       bullets(COOKING.stars),
       heading3(COOKING.eatTitle),

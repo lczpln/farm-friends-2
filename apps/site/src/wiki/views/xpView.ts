@@ -64,6 +64,7 @@ export function xpSection(): HTMLElement {
         ENERGY.afterCap(energyFacts.stepAfterCap, energyFacts.everyLevels),
         ENERGY.regen(ENERGY.perPoint(1 / energyFacts.awakePerMinute)),
         ENERGY.sleep(times(firstBedSpeedup)),
+        seeAlso(ENERGY.eat, SECTION.cooking, GUIDE_SECTION.cozinha.title),
         ENERGY.costs(ENERGY_COST.till, ENERGY_COST.plant, ENERGY_COST.water, ENERGY_COST.harvest),
         ENERGY.cast(CAST_ENERGY),
       ]),

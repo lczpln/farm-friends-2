@@ -33,6 +33,7 @@ export function animalsSection(): HTMLElement {
         ANIMALS.silo(coop.silo),
         ANIMALS.meal(coop.portionsPerMeal),
         ANIMALS.egg(reis(coop.eggPrice), coop.eggsPerNest),
+        seeAlso(ANIMALS.cook, SECTION.cooking, GUIDE_SECTION.cozinha.title),
         ANIMALS.streak(list(coop.streakSteps.slice(1))),
         seeAlso(ANIMALS.buildLink, SECTION.buildings, GUIDE_SECTION.construcoes.title),
       ]),

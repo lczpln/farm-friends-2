@@ -291,6 +291,12 @@ describe('smart search', () => {
     expect(searchIndex(index, 'helicoptero').scores.size).toBe(0)
   })
 
+  it('does not take a word that says nothing for a form of a synonym, unless it is that very word', () => {
+    const page = buildIndex(['Como começar', 'Toque em Comer', 'Quem é quem'].map((text) => ({ title: '', text })))
+    expect([...searchIndex(page, 'comida').scores.keys()]).toEqual([1])
+    expect([...searchIndex(page, 'npc').scores.keys()]).toEqual([2])
+  })
+
   it('writes the synonyms the way words are compared', () => {
     for (const word of [...Object.keys(SYNONYMS), ...Object.values(SYNONYMS).flat()]) {
       expect(word).toMatch(/^[a-z]+$/)

@@ -32,8 +32,8 @@ export function startSection(): HTMLElement {
       bullets(Object.values(meanwhile)),
     ),
     pair(
-      paper(heading3(START.controlsTitle, 'mao-apontar'), bullets(byTouch, 'controles comandos')),
-      paper(heading3(START.desktopTitle, 'andar'), bullets(Object.values(desktop), 'controles comandos teclado pc')),
+      paper(heading3(START.controlsTitle, 'mao-apontar'), bullets(byTouch, 'controles')),
+      paper(heading3(START.desktopTitle, 'andar'), bullets(Object.values(desktop), 'controles teclado pc')),
     ),
     paper(
       heading3(START.routineTitle, 'relogio'),
