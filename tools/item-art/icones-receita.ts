@@ -181,6 +181,104 @@ function cuscuz(): Canvas {
   return c
 }
 
+/** Cuscuz with a fried egg slipping down the top of the dome. */
+function cuscuzComOvo(): Canvas {
+  const c = cuscuz()
+  tiltedBall(c, 15, 9.5, 9, 4.2, 0.12, 'algodao', { base: 1, range: 2, shadow: 2 })
+  ball(c, 9, 13, 3, 2.6, 'algodao', { base: 0, range: 1, shadow: 1 })
+  ball(c, 21.5, 13.5, 2.6, 3, 'algodao', { base: 0, range: 1, shadow: 1 })
+  ball(c, 15.5, 8, 4, 3, 'laranja', { base: 1, range: 2, glint: ['algodao', 2] })
+  return c
+}
+
+/** One slice of raw fish leaning back: o flesh, l its lit top, w a line of fat, s the shaded side. */
+const FISH_SLICE = [
+  '...lllll.',
+  '..loowooo',
+  '..lowooos',
+  '.loowoows',
+  '.lowooows',
+  '.loooowos',
+  'loowoowos',
+  'lowooowos',
+  'lowoowos.',
+  'loooowos.',
+  '.ssssss..',
+] as const
+const FISH_TONES: Readonly<Record<string, readonly [family: string, tone: number]>> = {
+  o: ['laranja', 1],
+  l: ['laranja', 3],
+  w: ['algodao', 1],
+  s: ['laranja', -2],
+}
+
+/** Slices of raw fish leaning on each other on a leaf, a little dish of sauce beside them. */
+function sashimi(): Canvas {
+  const c = canvas()
+  plate(c, 16, 22, 15, 6.5)
+  leaf(c, [1, 23], [25, 7], 11, 'grama', { base: 0, veins: 4 })
+  for (const x of [14, 9, 4]) {
+    FISH_SLICE.forEach((row, i) =>
+      [...row].forEach((ch, j) => {
+        const tone = FISH_TONES[ch]
+        if (tone) put(c, x + j, 11 + i, tone[0], tone[1])
+      }),
+    )
+  }
+  ball(c, 25.5, 22, 5, 3.4, 'agua', { base: 0, range: 2, shadow: 1 })
+  ball(c, 25.5, 21.4, 3.6, 2, 'madeira-escura', { base: -2, range: 1 })
+  put(c, 24, 21, 'algodao', 0)
+  return c
+}
+
+/** An omelette folded in two in its iron pan, corn, carrot and chive showing where it opens. */
+function omeleteCaipira(): Canvas {
+  const c = canvas()
+  line([22, 11], [28, 5], (x, y) => {
+    put(c, x - 1, y - 1, 'madeira', 2)
+    put(c, x, y - 1, 'madeira', 1)
+    put(c, x, y, 'madeira', 0)
+    put(c, x + 1, y, 'madeira', -2)
+  })
+  ball(c, 14, 18.5, 13.5, 10.5, 'ferro', { base: 0, range: 2, dome: 0.4 })
+  ball(c, 14, 18, 11.5, 8.6, 'ferro', { base: -3, range: 1, dome: 0.2 })
+  // the fold runs across the pan, a little askew, and the open edge is the round one in front
+  const fold = (x: number): number => 15.5 - (x - 14) * 0.18
+  const half = (dy: number, base: number): void =>
+    ball(c, 14, 16.5 + dy, 10.5, 8.2, 'milho', {
+      base,
+      range: 1,
+      dome: 0.4,
+      shadow: 1,
+      cut: (x, y) => y < fold(x) + dy,
+    })
+  half(2, -2)
+  for (let x = 4; x <= 24; x++) {
+    const u = (x + 0.5 - 14) / 10.5
+    const y = Math.round(17 + Math.sqrt(Math.max(0, 1 - u * u)) * 8.2)
+    const carrot = speck(x, y, 3, 3)
+    const chive = speck(x, y, 5, 4)
+    put(c, x, y, carrot ? 'laranja' : chive ? 'grama' : 'algodao', carrot || chive ? 1 : 0)
+  }
+  half(0, 1)
+  // toasted where it touched the iron
+  for (const [x, y, rx, ry] of [
+    [9.5, 18.5, 2.6, 1.4],
+    [16, 17, 3, 1.4],
+    [14, 21.5, 2.6, 1.2],
+  ] as const)
+    ball(c, x, y, rx, ry, 'laranja', { base: 0, range: 1, dome: 0.3 })
+  for (const [x, y] of [
+    [12, 17],
+    [19, 19],
+    [8, 21],
+  ] as const) {
+    put(c, x, y, 'grama', -1)
+    put(c, x + 1, y, 'grama', 1)
+  }
+  return c
+}
+
 /** A cast-iron pan seen from above a little, with a handle to the right. */
 function pan(c: Canvas, fill: Fill): void {
   line([27, 16], [31, 14], (x, y) => {
@@ -400,18 +498,22 @@ function mesaFarta(): Canvas {
 }
 
 export const ICONS: readonly Icon[] = [
-  ['prato-ovo-cozido', 'Ovo cozido', ovoCozido],
-  ['prato-pamonha', 'Pamonha', pamonha],
-  ['prato-cuscuz', 'Cuscuz', cuscuz],
+  // the wood stove's dishes (#803): the icon's id is the item's
+  ['sashimi', 'Sashimi', sashimi],
+  ['pamonha', 'Pamonha', pamonha],
+  ['peixe-frito', 'Peixe frito', peixeFrito],
+  ['moqueca', 'Moqueca', moqueca],
+  ['ovo-cozido', 'Ovo cozido', ovoCozido],
+  ['cuscuz-com-ovo', 'Cuscuz com ovo', cuscuzComOvo],
+  ['omelete-caipira', 'Omelete caipira', omeleteCaipira],
+  ['bolo-de-fuba', 'Bolo de fubá', boloFuba],
+  // dishes no recipe uses yet
   ['prato-caldo-de-mandioca', 'Caldo de mandioca', caldoMandioca],
-  ['prato-peixe-frito', 'Peixe frito', peixeFrito],
-  ['prato-bolo-de-fuba', 'Bolo de fubá', boloFuba],
   ['prato-tutu-de-feijao', 'Tutu de feijão', tutu],
   ['prato-canjica', 'Canjica', canjica],
   ['prato-pao-de-queijo', 'Pão de queijo', paoDeQueijo],
   ['prato-feijao-tropeiro', 'Feijão tropeiro', feijaoTropeiro],
   ['prato-galinhada', 'Galinhada', galinhada],
-  ['prato-moqueca', 'Moqueca de peixe', moqueca],
   ['prato-cafe-com-rapadura', 'Café com rapadura', cafeRapadura],
   ['prato-queijo-com-doce-de-laranja', 'Queijo com doce de laranja', queijoDoceLaranja],
   ['prato-mesa-farta', 'Mesa farta', mesaFarta],
