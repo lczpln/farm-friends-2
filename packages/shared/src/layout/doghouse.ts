@@ -18,9 +18,10 @@ const isDoghouse = (piece: MapPiece): boolean => repairOfFrame(piece.piece) === 
 /** The dog lives on the farm once his house is mended. */
 export const hasGuardDog = (doc: PlayerDoc): boolean => repairLevelOf(doc, REPAIR_ID.casinha) > 0
 
-/** Whether the owner may move this piece now: the doghouse only once it is mended and the dog lives there. */
+/** Whether the owner may move this piece now: what Tio Cedinho repairs or builds (doghouse, weather station) only once done. */
 export function canMovePiece(doc: PlayerDoc, piece: MapPiece): boolean {
-  return isMovablePiece(piece) && (!isDoghouse(piece) || hasGuardDog(doc))
+  const repair = repairOfFrame(piece.piece)
+  return isMovablePiece(piece) && (!repair || repairLevelOf(doc, repair) > 0)
 }
 
 /** The dog sitting by his house, when `piece` is that house: he moves with it and his cell must be free too. */

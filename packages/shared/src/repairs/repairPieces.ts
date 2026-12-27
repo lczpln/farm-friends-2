@@ -50,6 +50,19 @@ export function bicaAtLevel(map: GameMap, piece: MapPiece, level = 0): MapPiece 
   return { ...piece, footprint }
 }
 
+/**
+ * The weather station with the ground its level really covers: each instrument stands on a post of its own beside the
+ * box. What is put somewhere keeps off all of it; the walking ground blocks only the box, as it always has.
+ */
+export function stationAsBuilt(map: GameMap, piece: MapPiece, doc: PlayerDoc): MapPiece {
+  if (repairOfFrame(piece.piece) !== REPAIR_ID.estacao) return piece
+  const frame = repairFrame(REPAIR_ID.estacao, repairLevelOf(doc, REPAIR_ID.estacao))
+  const shape = frame && map.footprints?.get(frame)
+  if (!shape) return piece
+  const { x, y } = piece.position
+  return { ...piece, piece: frame, footprint: shape.map((point) => ({ x: x + point.x, y: y + point.y })) }
+}
+
 /** What everyone on a farm sees of its repairs: the level each reached, and the one Tio is working on now. */
 export interface RepairsView {
   oven?: Omit<NonNullable<PlayerDoc['oven']>, 'quality'>

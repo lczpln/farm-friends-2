@@ -369,6 +369,48 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
     expect(movePiece(farm, ref, OPEN_SPOT)).toBe(FARM_REFUSAL.spotTaken)
   })
 
+  it('moves the weather station only once built, never during an upgrade, with room for its instruments', () => {
+    const farm = farmOn(file)
+    const { doc } = farm
+    const station = pieceNamed(farm, 'estacao')
+    const ref = { map: station.id }
+    const { u, v } = farm.fieldOrigin!
+    const gardens = () => GARDEN_STEPS.map((size) => checkGardenPlacement(farm, { x: u, y: v }, size))
+    const before = gardens()
+    expect(movePiece(farm, ref, OPEN_SPOT)).toBe(FARM_REFUSAL.notMovable)
+    doc.repairs.estacao = 1
+    const job = {
+      id: 1,
+      what: { repair: 'estacao', level: 2 },
+      place: null,
+      startedAt: 0,
+      readyAt: 1,
+      helpers: [],
+    } as const
+    doc.builds = [{ ...job, helpers: [] }]
+    expect(movePiece(farm, ref, OPEN_SPOT)).toBe(FARM_REFUSAL.workBusy)
+    doc.builds = []
+    expect(movePiece(farm, ref, OPEN_SPOT)).toBeNull()
+    const at = doc.layout.moved[station.id]!
+    expect(groundOf(farm).isBlockedAt(at.x, at.y)).toBe(true)
+    expect(groundOf(farm).isBlockedAt(station.position.x, station.position.y)).toBe(false)
+    // A bed right beside the box fits at level 1. The last level's rain gauge would stand on it.
+    addItem(doc.inventory, 'vaso-de-flor', 1)
+    expect(placeDecoration(farm, 'vaso-de-flor', { x: at.x + 1, y: at.y })).toBeNull()
+    doc.layout.moved = {}
+    doc.repairs.estacao = 3
+    expect(movePiece(farm, ref, OPEN_SPOT)).toBe(FARM_REFUSAL.spotTaken)
+    doc.layout.placed = []
+    expect(movePiece(farm, ref, OPEN_SPOT)).toBeNull()
+    const moved = doc.layout.moved[station.id]!
+    addItem(doc.inventory, 'vaso-de-flor', 1)
+    expect(placeDecoration(farm, 'vaso-de-flor', { x: moved.x + 1, y: moved.y })).toBe(FARM_REFUSAL.spotTaken)
+    // Where every farm has it, it goes back to exactly, and it never stops a garden from growing.
+    expect(movePiece(farm, ref, station.position)).toBeNull()
+    expect(isLayoutEmpty(doc.layout)).toBe(true)
+    expect(gardens()).toEqual(before)
+  })
+
   it('keeps one stocked Baú and moves its collision and reach with the saved layout (#527)', () => {
     const farm = farmOn(file)
     const chest = pieceNamed(farm, FARM_PIECE.chest)
@@ -415,8 +457,9 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
   it('lets every movable map piece return exactly to its original position (#527)', () => {
     const farm = farmOn(file)
     farm.doc.repairs.casinha = 1
+    farm.doc.repairs.estacao = 1
     const pieces = farm.wilds.map!.pieces.filter(isMovablePiece)
-    expect(pieces).toHaveLength(9)
+    expect(pieces).toHaveLength(10)
     for (const piece of pieces) {
       const ref = { map: piece.id }
       // This clearing fits even the farmhouse on both maps.

@@ -7,6 +7,7 @@ import { USE_POINT_OFFSET } from '../layout/placement'
 import type { GameMap, MapPiece } from '../maps/GameMap'
 import { reachableCells, reachesNear } from '../pathfinding/reachable'
 import type { BuildWhat, PlayerDoc } from '../player/PlayerDoc'
+import { repairOfFrame } from './repairPieces'
 import { repairLevelOf } from './repairs'
 
 /** How many renovations the farmhouse has had (#201): 0 is the house every farm starts with. */
@@ -26,10 +27,12 @@ export function isHouseUnderWork(doc: PlayerDoc): boolean {
 
 /**
  * Whether Tio works on this very piece now, so it must stay where it is. A placed building's job knows its place; a
- * renovation is of the house wherever it stands.
+ * renovation is of the house wherever it stands, and a repair is of its own piece.
  */
 export function isUnderWork(doc: PlayerDoc, piece: MapPiece): boolean {
   if (piece.piece === FARM_PIECE.house && isHouseUnderWork(doc)) return true
+  const repair = repairOfFrame(piece.piece)
+  if (repair && doc.builds.some(({ what }) => typeof what === 'object' && what.repair === repair)) return true
   const place = doc.builds[0]?.place
   return !!place && place.x === piece.position.x && place.y === piece.position.y
 }

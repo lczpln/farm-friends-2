@@ -728,7 +728,7 @@ export class FarmTouch {
     return target.target === `zone:${ZONE_KIND.plot}` ? this.plotTarget(target, cell.u, cell.v) : target
   }
 
-  /** A repair piece stays put until it is mended (the doghouse then moves with its dog). */
+  /** A repair piece stays put until it is mended (the doghouse then moves with its dog), and while Tio works on it. */
   private settledTarget(target: Interactable): Interactable {
     const repair = RepairPieces.repairOfTarget(target.target)
     if (!repair || this.parts.repairs()?.looksMended(repair)) return target
