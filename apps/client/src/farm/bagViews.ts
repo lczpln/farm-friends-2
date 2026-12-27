@@ -109,14 +109,14 @@ export function saleLock(doc: PlayerDoc, itemId: string): ReceiptRows | undefine
 /** What every sale list shows of the Bolsa: Danilo's box, Tia Lurdinha and the stall differ only in the deal. */
 export function saleList(
   doc: PlayerDoc,
-  dealOf: (entry: BagEntry) => Deal,
+  dealOf: (entry: BagEntry, qty?: number) => Deal,
 ): Pick<BagView, 'entries' | 'nameOf' | 'detailsOf' | 'dealOf'> {
   return {
     entries: () => outgoingEntries(doc),
     nameOf: stackName,
     // A locked item quotes no price, even the rod in hand, which sells once another takes its place.
     detailsOf: ({ itemId }) => saleLock(doc, itemId)?.map((row) => [row]),
-    dealOf: (entry) => (entry.dimmed ? { kind: 'note', words: '' } : dealOf(entry)),
+    dealOf: (entry, qty) => (entry.dimmed ? { kind: 'note', words: '' } : dealOf(entry, qty)),
   }
 }
 export function equipMessage(doc: PlayerDoc, itemId: string) {

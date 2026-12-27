@@ -14,10 +14,11 @@ import {
   theftMsOf,
 } from './reputation'
 import { finishTheftVisit, receiveStolen, recoverStolen } from './theft'
-import { buyFeedAtStall, buySeedAtStall, stallRatioOf, stallUnitPrice } from '../village/stall'
+import { buyFeedAtStall, buySeedAtStall, sellAtStall, stallQuote, stallRatioOf, stallUnitPrice } from '../village/stall'
 import { buyFishingGear } from '../fishing/gear'
 import { FISHING_SHOP, isRodItem } from '../fishing/catalogue'
 import { INVENTORY } from '../constants/inventory'
+import { addItem } from '../inventory/inventory'
 import { buyFromCrate } from '../farming/seedCrate'
 import { CROPS } from '../items'
 import { itemInfo } from '../items/catalogue'
@@ -125,16 +126,31 @@ describe('reputation (#646)', () => {
     for (const { itemId, price } of goods) {
       for (const qty of [1, INVENTORY.stackMax]) {
         const cheapest = shopPriceFor(player(100), price, NOW, qty)
-        expect(stallUnitPrice({ itemId, quality: 0 }, 0.65) * qty).toBeLessThan(cheapest)
+        expect(stallQuote([{ itemId, quality: 0, qty }], 0.65)).toBeLessThan(cheapest)
         expect(itemInfo(itemId)!.sellPrice * qty).toBeLessThan(cheapest)
       }
     }
   })
 
   it('raises only the Malandro stall price and only the Gente Boa order pay', () => {
-    const melon = { itemId: 'melancia', quality: 3 }
     expect([100, 0, -50, -100].map((s) => stallRatioOf(player(s), NOW))).toEqual([0.5, 0.5, 0.575, 0.65])
-    expect(stallUnitPrice(melon, 0.65)).toBeGreaterThan(stallUnitPrice(melon))
     expect([-100, 0, 50, 100].map((s) => orderPayFor(player(s), 200, NOW))).toEqual([200, 200, 210, 220])
+  })
+
+  it('puts the Malandro bonus on the whole sale, so cheap goods get it too', () => {
+    const sold = (score: number, itemId: string, qty: number) => {
+      const doc = player(score)
+      addItem(doc.inventory, itemId, qty)
+      const { reis, refusal } = sellAtStall(doc, [{ itemId, qty, quality: 0 }], NOW)
+      expect(refusal).toBeNull()
+      return reis
+    }
+    // A radish is worth 1 here: +30% is nothing on one of them and 3 on ten.
+    expect(stallUnitPrice({ itemId: 'rabanete', quality: 0 })).toBe(1)
+    expect([1, 10].map((qty) => sold(-100, 'rabanete', qty))).toEqual([1, 13])
+    expect([0, 100].map((score) => sold(score, 'rabanete', 10))).toEqual([10, 10])
+    // Ana's tools have one resale price.
+    const rod = FISHING_SHOP.find((offer) => isRodItem(offer.itemId) && offer.price > 0)!.itemId
+    expect(stallQuote([{ itemId: rod, qty: 1, quality: 0 }], 0.65)).toBe(itemInfo(rod)!.sellPrice)
   })
 })

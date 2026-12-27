@@ -56,7 +56,7 @@ export class LurdinhaStall {
         tabIcon: BAG_TAB_ICON.toShip,
         title: () => STALL_TEXT.sellTab,
         emptyTitle: STALL_TEXT.emptySell,
-        ...saleList(store.doc, (entry) => saleDeal(store.doc, entry, store.now())),
+        ...saleList(store.doc, (entry, qty) => saleDeal(store.doc, entry, store.now(), qty)),
         actionOf: ({ itemId, quality, qty: max }) =>
           lockedAction(store.doc, itemId) ?? {
             label: SHOP_TEXT.sell,
