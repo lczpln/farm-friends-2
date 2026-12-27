@@ -80,12 +80,12 @@ export function reputationDetails(doc: PlayerDoc, now: EpochMs): Record<Reputati
         bonus('theft', soonerText(bad ? theftMsOf(doc, now) : theftFastestMs)),
         bonus('sale', saleGain(bad ? stallRatioOf(doc, now) : STALL_PRICE_RATIO + stallRatio)),
       ],
-      actions: [action('theft'), action('forestFelled')],
+      actions: [action('theft'), action('forestFelled'), action('forestStumpPulled')],
     },
     good: {
       mine: good,
       bonuses: [bonus('shop', shareText(shopDiscount * share)), bonus('orders', shareText(orderBonus * share))],
-      actions: [action('villageOrder'), action('buildHelp'), action('gift'), action('forestPlanted')],
+      actions: [action('villageOrder'), action('buildHelp'), action('forestPlanted'), action('gift')],
     },
   }
 }

@@ -1,0 +1,58 @@
+{
+ "id": "toco",
+ "label": "Toco",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@madeira-escura+2",
+   "B": "@palha+2",
+   "C": "@madeira+1",
+   "D": "@madeira-1",
+   "E": "@palha+1",
+   "F": "@madeira-escura+3",
+   "G": "@madeira-escura-1",
+   "H": "@madeira-escura+1",
+   "I": "@madeira-escura",
+   "J": "@madeira-escura-3",
+   "K": "@madeira-escura-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..............AAAA..............",
+   "..........AAABBBBBBAAA..........",
+   "........AABBBCCCCCCBBBAA........",
+   ".......AABBCCBBBBBBCCBBAA.......",
+   ".......AABBCBBDDBBBBCBEAA.......",
+   ".......FFBBCBBDDBBBBCEEFF.......",
+   ".......FFBBCCBBBBBECCEEFF.......",
+   ".......AFFBBBCCCCCCEEEFFG.......",
+   ".......AHHFFFBBEEEEFFFGGG.......",
+   ".......AHHHHHHFFFFIIIGGGG.......",
+   ".......AHHHHHHHHHIIIIGJGG.......",
+   ".......AHHGHHHHHHIIIIGJGG.......",
+   ".......AHHGHHHHGHIIIIGJGG.......",
+   ".......AHHGHHHHGHIIIIGJGG.......",
+   ".......HHGHHHHHGHIKIIGGJG.......",
+   "......AHHGHHHHHGHIKIIGGJGG......",
+   "......AHHGHHHHHHHIKIIGGJGG......",
+   ".....AAHHGHHHHHHHIIKIGGJGGI.....",
+   "....FAHHHHHHHHHHHIIKIGGGGGGG....",
+   "...AAHHHHHHHHHHHHIIKIGGGGGGG....",
+   "..AAHIGGHHHHHHHHHIIIIGGGGGGGI...",
+   ".AHIGGG..HHHHHHHHIIIIGG.KGGGGI..",
+   "..G........HHHHHHIIII.....KKGGI.",
+   "............................KGG.",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

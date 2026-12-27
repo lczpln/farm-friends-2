@@ -121,7 +121,8 @@ Watering is **required** for crops to grow; rain waters every plot, drought asks
 ### Reputation: one bar
 
 - One bar from **Malandro (-100)** to **Gente Boa (+100)**, everyone starts at **0**.
-- Points (decided 2026-12-22, #646): gift +1 per friend per day, tree planted on the Morro +1 and felled -1, theft -3
+- Points (decided 2026-12-22, #646): gift +1 per friend per day, tree on the Morro planted +2, felled -1 and its stump
+  pulled -1 more, whoever felled it (decided 2026-12-27: a stump left alone is the tree again, a pulled one is not), theft -3
   once the thief leaves with it, help on a friend's build +2, village order +2. Being stolen from, donations, trade and
   the farm's own trees do not move it.
 - It drifts to zero at midnight (decided 2026-12-23): 2 points up to 30, 5 at 70, 10 at 100, a straight line between.
