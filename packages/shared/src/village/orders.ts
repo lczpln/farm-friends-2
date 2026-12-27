@@ -11,6 +11,9 @@ import { dailyCrateCandidates } from '../farming/seedCrate'
 import { itemInfo, seedsUnlockedAt } from '../items/catalogue'
 import { ITEM_KIND } from '../items/types'
 import { MATERIAL_ID } from '../items/materials'
+import { MINE_ORE, MINE_ORE_MIN_PICKAXE_TIER, oreOdds } from '../mine/constants'
+import { isMineOpen } from '../mine/mineEntrance'
+import { ORE_ITEM_ID } from '../mine/ores'
 import type { XpGain } from '../commands/runFarmCommand'
 import type { EpochMs, ItemStack, PlayerDoc, VillageOrder } from '../player/PlayerDoc'
 import { awardXp } from '../progress/awardXp'
@@ -30,13 +33,16 @@ import { VILLAGE_NPC, type VillageNpcId } from './villageNpcs'
 export const ORDER_NPCS = [VILLAGE_NPC.lurdinha, VILLAGE_NPC.cida, VILLAGE_NPC.cedinho] as const
 export type OrderNpc = (typeof ORDER_NPCS)[number]
 
-/** What each NPC asks for: Tia Lurdinha's venda crops, Dona Cida's forge stone and firewood, Tio Cedinho firewood and fish. */
+/** What each NPC asks for: Tia Lurdinha's venda crops, Dona Cida's forge stone and firewood (and ore, `oreWanted`), Tio Cedinho firewood and fish. */
 const WANTS: Readonly<Record<OrderNpc, readonly ('crops' | 'fish' | MaterialWant)[]>> = {
   [VILLAGE_NPC.lurdinha]: ['crops'],
   [VILLAGE_NPC.cida]: [MATERIAL_ID.pedra, MATERIAL_ID.lenha],
   [VILLAGE_NPC.cedinho]: [MATERIAL_ID.lenha, 'fish'],
 }
 type MaterialWant = typeof MATERIAL_ID.pedra | typeof MATERIAL_ID.lenha
+
+/** The ores the forge smelts, never the gems (Lucas 2026-12-27). Bars come at 05:00, as the board turns, so none are asked. */
+export const ASKED_ORES = [MINE_ORE.copper, MINE_ORE.silver, MINE_ORE.gold] as const
 
 export const ORDER_REFUSAL = {
   /** No order of today's board at that place. */
@@ -76,6 +82,27 @@ function candidatesFor(doc: PlayerDoc, want: (typeof WANTS)[OrderNpc][number], f
   }
   if (want === 'fish') return fish.map((itemId) => ({ itemId, maxQty: ORDERS.maxFish }))
   return [{ itemId: want, maxQty: ORDERS.maxMaterials }]
+}
+
+/** Ores Dona Cida may ask of this player: their pickaxe breaks them and a floor they reached holds enough. */
+function diggableOres(doc: PlayerDoc): Candidate[] {
+  if (!isMineOpen(doc)) return []
+  const floors = Array.from({ length: doc.mine.deepest }, (_, index) => oreOdds(index + 1))
+  return ASKED_ORES.filter(
+    (ore) =>
+      (doc.tools.tiers.picareta ?? 0) >= MINE_ORE_MIN_PICKAXE_TIER[ore] &&
+      floors.some((odds) => odds[ore] / 100 >= ORDERS.minRockShare),
+  ).map((ore) => ({ itemId: ORE_ITEM_ID[ore], maxQty: ORDERS.maxOre[ore] }))
+}
+
+/**
+ * The ore Dona Cida asks today, or none when it is a day for stone or wood. Drawn apart from what pays best, or gold
+ * would push everything else off her orders.
+ */
+function oreWanted(doc: PlayerDoc, share: number, random: () => number): Candidate | null {
+  const ores = diggableOres(doc).filter(({ itemId }) => orderPay(itemId, 1) <= share)
+  if (ores.length === 0 || random() >= ORDERS.oreShare) return null
+  return ores[Math.min(ores.length - 1, Math.floor(random() * ores.length))]!
 }
 
 /** Fish the farm's own water gives this player's rod, at the time and weather of the draw, once their Nível opens it; none without water. */
@@ -120,8 +147,9 @@ export function drawOrders(doc: PlayerDoc, random: () => number, night = false, 
     // Two NPCs never ask for the same item on one day (Dona Cida and Tio Cedinho both burn firewood).
     const asked = new Set(orders.map((order) => order.itemId))
     if (reserveWood && npc === VILLAGE_NPC.cida) asked.add(MATERIAL_ID.lenha)
-    const sized = WANTS[npc]
-      .flatMap((want) => candidatesFor(doc, want, fish))
+    const ore = npc === VILLAGE_NPC.cida ? oreWanted(doc, share, random) : null
+    const wanted = ore ? [ore] : WANTS[npc].flatMap((want) => candidatesFor(doc, want, fish))
+    const sized = wanted
       .filter((candidate) => !asked.has(candidate.itemId))
       .filter((candidate) => orderPay(candidate.itemId, 1) > 0 && orderPay(candidate.itemId, 1) <= share)
       .map((candidate) => sizedOrder(npc, candidate, share))

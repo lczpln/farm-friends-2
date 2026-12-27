@@ -6,7 +6,6 @@ import {
   stallQuote,
   stallRatioOf,
   stallUnitPrice,
-  takesStallBonus,
   type EpochMs,
   type ItemStack,
   type PlayerDoc,
@@ -47,7 +46,7 @@ export function saleDeal(
 ): PriceDeal {
   const ratio = stallRatioOf(doc, now)
   const unit = stallUnitPrice({ itemId, quality })
-  if (ratio === STALL_PRICE_RATIO || !takesStallBonus(itemId)) return { kind: 'price', qty, unit }
+  if (ratio === STALL_PRICE_RATIO) return { kind: 'price', qty, unit }
   const total = stallQuote([{ itemId, quality, qty }], ratio)
   const bonus = ratio / STALL_PRICE_RATIO - 1
   const perk = total === unit * qty ? undefined : { percent: bonus * 100 }

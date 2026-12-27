@@ -16,6 +16,7 @@ import {
   giftLock,
   isSellable,
   lockedAction,
+  lurdinhaLock,
   outgoingEntries,
   saleList,
   saleLock,
@@ -244,7 +245,14 @@ it('shows everything in the Bolsa where things are sold, fading with a reason ju
     expect(lockedAction(doc, entry.itemId) === undefined, entry.itemId).toBe(sold)
     expect(saleLock(doc, entry.itemId), entry.itemId).not.toEqual([SALE_LOCK.label])
   })
-  const bar = entries.find((entry) => entry.itemId === 'barra-cobre')!
-  expect(lockedAction(doc, bar.itemId)).toEqual({ disabled: true, locked: true, label: 'Não se vende' })
-  expect(list.detailsOf?.(bar, 1)).toEqual([['Usada na forja']])
+  const seed = entries.find((entry) => entry.itemId === 'semente-milho')!
+  expect(lockedAction(doc, seed.itemId)).toEqual({ disabled: true, locked: true, label: 'Não se vende' })
+  expect(list.detailsOf?.(seed, 1)).toEqual([['Plante na horta']])
+  // Tia Lurdinha takes only what is planted or picked, and says who takes the rest.
+  const atLurdinha = saleList(doc, () => ({ kind: 'note', words: '' }), lurdinhaLock)
+  const bar = atLurdinha.entries().find((entry) => entry.itemId === 'barra-cobre')!
+  expect(bar.dimmed).toBe(true)
+  expect(lockedAction(doc, bar.itemId, lurdinhaLock)?.label).toBe('Ela não compra')
+  expect(lockedAction(doc, seed.itemId, lurdinhaLock)?.label).toBe('Não se vende')
+  expect(atLurdinha.detailsOf?.(bar, 1)).toEqual([['Venda para'], ['o Danilo']])
 })
