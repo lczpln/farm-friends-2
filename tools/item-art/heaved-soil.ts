@@ -37,7 +37,7 @@ const CRACKS: readonly (readonly Pt[])[] = [
  *  shade below, each row shifted from the one above. */
 const CLOD = { every: 7, rows: 2, shift: 4 } as const
 const SOIL = 'terra-arada'
-const CRACK_TONE = -5
+const CRACK_TONE = -4
 
 /** Which of CRACKS open, and whether the mound is mirrored, so two crops side by side don't crack alike. */
 export interface HeavedLook {

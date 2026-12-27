@@ -245,9 +245,10 @@
      "N": "@terra-arada+2",
      "O": "@terra-arada+3",
      "P": "@terra-arada+1",
-     "Q": "@terra-arada-4",
-     "R": "@terra-arada",
-     "S": "@terra-arada-1"
+     "Q": "@terra-arada",
+     "R": "@terra-arada-4",
+     "S": "@terra-arada-3",
+     "T": "@terra-arada-1"
     },
     "rows": [
      "...........AAB....CDE...........",
@@ -263,12 +264,12 @@
      "....MMK.HHB..BBBBBB..CCGCCCC....",
      "....BBBAAMEDJ..DDD..JCIIGEEE....",
      "......AABB..NNONNNOPPPIDDI......",
-     ".....NNNNOONOOQNNNQNNPRRJ.......",
-     "...NNNNNNQQNQQQNNNQQQOOOOPPPR...",
-     ".NNNNNOOOQPQQQQNNNNQQQQQOOPPRR..",
-     ".NNNNNOOQPPQQRSSSNNNNQNNQQNNRRR.",
-     "NNOONNNQPPPRRRRSOONNNNNNQPQQRRSS",
-     "NNNPNPPPPPRRRRSSNPNNNPPPRPRRRSSS"
+     ".....NNNNOONOOONNNONNPQQJ.......",
+     "...NNNNNNRRNRRRNNNRRROOOOPPPQ...",
+     ".NNNNNOOORPSSSSNNNNSSRRROOPPQQ..",
+     ".NNNNNOORPPPSQTTTNNNNNNNRRNNQQQ.",
+     "NNOONNNRPPPQQQQTOONNNNNNRPRRQQTT",
+     "NNNPNPPPPPQQQQTTNPNNNPPPQPQQQTTT"
     ]
    }
   }
