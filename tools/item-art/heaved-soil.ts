@@ -126,6 +126,13 @@ const TONES: readonly (readonly [light: number, family: string, tone: number])[]
   [-0.62, 'terra-arada', -1],
   [-9, 'terra-arada', -2],
 ]
+/** The light on the mound's crest, down from its top edge, a little lighter than the dry bed: without it a mound
+ *  darker than the bed reads as a hole (critic). Up to where along the mound (share of its half width) each row of it goes. */
+const CREST: readonly (readonly [family: string, tone: number, until: number])[] = [
+  ['terra', 2, 0.55],
+  ['terra', 0, 0.3],
+  ['terra', -1, 0],
+]
 const CRACK = ['terra-arada', -3] as const
 /** The mound's crumbs: every so many px along a row a lit one with its shade beside it, each row shifted. */
 const CRUMBS = { every: 7, rows: 2, shift: 4 } as const
@@ -148,8 +155,9 @@ export function heavedSoil(w: number, h: number, half: number, height: number, l
       const v = (y - y0) / Math.max(1, height + MOUND_FRONT)
       const slope = lumps.reduce((s, [lx, lw]) => (Math.abs(u - lx) < Math.abs(s) ? (u - lx) / lw : s), 1)
       const light = 0.95 - v * 1.5 - slope * 0.5
-      const [, family, tone] = TONES.find(([least]) => light >= least)!
-      put(c, x, y, family, tone)
+      const crest = CREST[y - y0]
+      const lit = crest && u < crest[2] ? crest : TONES.find(([least]) => light >= least)!.slice(1)
+      put(c, x, y, lit[0] as string, lit[1] as number)
       inside.add(y * w + x)
     }
   }
