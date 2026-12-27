@@ -9,6 +9,7 @@ import {
   loadTiledMap,
   MAP_ID,
   mineMapFileOfFloor,
+  MINE_ENTRANCE_FLOOR,
   readGround,
   tileToWorld,
   vec2,
@@ -29,6 +30,7 @@ import {
   MINE_CART_PIECE,
   MINE_MSG,
   PASSAGE_ROCK,
+  withoutWayOut,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
@@ -36,12 +38,12 @@ import { GameAudio } from '../audio/GameAudio'
 import { MINE_UI_SOUNDS } from '../audio/sceneSounds'
 import { SceneChores } from '../chores/SceneChores'
 import { torchFlames } from '../chores/torchFlames'
-import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, mineMapKey } from '../constants/assets'
+import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, closedMineMapKey, mineMapKey } from '../constants/assets'
 import { SOUND } from '../constants/audio'
 import { FARM_REFRESH_MS } from '../constants/farm'
 import { ACTION_KEYS } from '../constants/input'
 import { ACTION, ACTION_ICONS, MINE_CART_TARGET, MINE_ROCK_TARGET, BUBBLE_LOCKED } from '../constants/interaction'
-import { MINE_ENTRANCE_FLOOR, MINE_LIGHT_MINUTE, PASSAGE_BAR, mineFloorName, mineLightOfFloor } from '../constants/mine'
+import { MINE_LIGHT_MINUTE, PASSAGE_BAR, mineFloorName, mineLightOfFloor } from '../constants/mine'
 import { watchMapRoom, type ConnectionWatch } from '../net/watchMapRoom'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
@@ -282,7 +284,7 @@ export class MineScene extends Phaser.Scene {
   /** The floor's map, read from its band's Tiled file (the day's rocks are MineRocks', not the map's). */
   private layFloor(arrival: Arrival): { key: string; ground: Ground } {
     this.floor = arrival.floor
-    const key = mineMapKey(mineMapFileOfFloor(this.floor))
+    const key = this.mapKeyOfFloor()
     const tiled = this.cache.tilemap.get(key).data as TiledMap
     const map = loadTiledMap(tiled)
     const tileset = new GroundTileset(this.cache.json.get(GROUND_TILESET_INFO_KEY) as GroundTilesetData)
@@ -291,6 +293,19 @@ export class MineScene extends Phaser.Scene {
     if (problems.length > 0) throw new Error(`mine ground:\n- ${problems.join('\n- ')}`)
     this.map = map
     return { key, ground }
+  }
+
+  /** The Tiled map this floor is drawn from: its band's file, or that file without the way out (shared withoutWayOut). */
+  private mapKeyOfFloor(): string {
+    const file = mineMapFileOfFloor(this.floor)
+    const bandKey = mineMapKey(file)
+    if (this.floor === MINE_ENTRANCE_FLOOR) return bandKey
+    const key = closedMineMapKey(file)
+    if (!this.cache.tilemap.exists(key)) {
+      const band = this.cache.tilemap.get(bandKey) as { format: number; data: TiledMap }
+      this.cache.tilemap.add(key, { ...band, data: withoutWayOut(band.data) })
+    }
+    return key
   }
 
   private build(arrival: Arrival): void {
@@ -446,7 +461,7 @@ export class MineScene extends Phaser.Scene {
         walker.recentre()
       },
     )
-    this.forestPin = this.isEntranceFloor && exit ? this.pinTheWayOut(exit, walker) : undefined
+    this.forestPin = exit ? this.pinTheWayOut(exit, walker) : undefined
     this.pan = new CameraPan(
       this,
       (over) => !this.startsOnUi(over),
@@ -566,11 +581,6 @@ export class MineScene extends Phaser.Scene {
     this.mining.docArrived(arrival.doc)
   }
 
-  /** The floor one comes in on from the forest. */
-  private get isEntranceFloor(): boolean {
-    return this.floor === MINE_ENTRANCE_FLOOR
-  }
-
   /** While the way out is off the screen, a tree on the edge points at it; a tap glides the view there. */
   private pinTheWayOut(exit: MapDoor, walker: WorldWalker): ForestPin {
     const centre = doorCentre(exit)
@@ -582,9 +592,8 @@ export class MineScene extends Phaser.Scene {
     })
   }
 
-  /** Only the first floor is near enough the surface: a little daylight falls round the entrance. */
+  /** A little daylight falls round the way out, which only the first floor has. */
   private addDaylightDownTheWayIn(): void {
-    if (!this.isEntranceFloor) return
     for (const door of this.map.doors) {
       const centre = doorCentre(door)
       const world = tileToWorld(centre.x, centre.y, this.scratch)

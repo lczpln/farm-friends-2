@@ -1,3 +1,5 @@
+import { MAP_LAYER } from '../maps/mapSchema'
+import type { TiledLayer, TiledMap, TiledObject } from '../maps/tiled'
 import { bandOfFloor, MINE_FLOORS } from './constants'
 
 /**
@@ -12,6 +14,33 @@ export type MineMapFile = (typeof MINE_MAP_FILES)[number]
 export function mineMapFileOfFloor(floor: number): MineMapFile {
   if (!Number.isInteger(floor) || floor < 1 || floor > MINE_FLOORS) throw new Error(`no mine floor ${floor}`)
   return MINE_MAP_FILES[bandOfFloor(floor)]!
+}
+
+/**
+ * A band's Tiled map as every floor but MINE_ENTRANCE_FLOOR plays it. The file has the stone ledge to the forest in its
+ * last row, and only the entrance floor keeps it (Lucas 2026-12-27: from below one goes back up by the cart). Here that
+ * row is gone and the bank closes along the whole front edge, blocked where the ledge began like the rest of the edge.
+ */
+export function withoutWayOut(band: TiledMap): TiledMap {
+  const height = band.height - 1
+  const doors = band.layers.flatMap((layer) =>
+    layer.type === 'objectgroup' && layer.name === MAP_LAYER.doors ? layer.objects : [],
+  )
+  const closed = doors.map((door) => edgeBlockerBefore(door, band.tileheight))
+  return { ...band, height, layers: band.layers.map((layer) => withoutLedge(layer, height, closed)) }
+}
+
+function withoutLedge(layer: TiledLayer, height: number, closed: TiledObject[]): TiledLayer {
+  if (layer.type === 'tilelayer') return { ...layer, height, data: layer.data.slice(0, layer.width * height) }
+  if (layer.type !== 'objectgroup') return layer
+  if (layer.name === MAP_LAYER.doors) return { ...layer, objects: [] }
+  if (layer.name === MAP_LAYER.collision) return { ...layer, objects: [...layer.objects, ...closed] }
+  return layer
+}
+
+/** Blocks the row of the front edge a door on the ledge opened (an object's axes are both in tile heights). */
+function edgeBlockerBefore({ id, x, y, width, height }: TiledObject, tile: number): TiledObject {
+  return { id, name: '', x, y: y - tile, width, height }
 }
 
 /** Zone kinds of a mine floor map: where the day's rocks may stand and where the stair down may open. */
