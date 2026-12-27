@@ -1,0 +1,23 @@
+{
+ "id": "hud-maquete-quarto",
+ "label": "Carpintaria: maquete da casa, a tábua e o quarto",
+ "mode": "screen",
+ "size": [
+  440,
+  280
+ ],
+ "layers": [
+  "peca"
+ ],
+ "items": [
+  {
+   "piece": "maquete-quarto",
+   "at": [
+    220,
+    156
+   ],
+   "anchor": "foot",
+   "layer": "peca"
+  }
+ ]
+}

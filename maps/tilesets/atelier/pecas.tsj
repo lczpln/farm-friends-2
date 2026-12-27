@@ -5,7 +5,7 @@
  "name": "pecas",
  "tilewidth": 690,
  "tileheight": 732,
- "tilecount": 532,
+ "tilecount": 548,
  "columns": 0,
  "margin": 0,
  "spacing": 0,
@@ -10643,6 +10643,176 @@
   },
   {
    "id": 230,
+   "image": "pecas/cozinha-armario.png",
+   "imagewidth": 76,
+   "imageheight": 132,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "cozinha-armario"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "cozinha-armario"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 38,
+      "y": 66,
+      "polygon": [
+       {
+        "x": -4.86,
+        "y": -10.25
+       },
+       {
+        "x": 20.92,
+        "y": 2.63
+       },
+       {
+        "x": 5.13,
+        "y": 10.53
+       },
+       {
+        "x": -20.65,
+        "y": -2.36
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 231,
+   "image": "pecas/cozinha-parede.png",
+   "imagewidth": 376,
+   "imageheight": 320,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "cozinha-parede"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "cozinha-parede"
+    }
+   ]
+  },
+  {
+   "id": 232,
+   "image": "pecas/cozinha-pia.png",
+   "imagewidth": 74,
+   "imageheight": 100,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "cozinha-pia"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "cozinha-pia"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 37,
+      "y": 50,
+      "polygon": [
+       {
+        "x": -6.74,
+        "y": -13.19
+       },
+       {
+        "x": 26.53,
+        "y": 3.45
+       },
+       {
+        "x": 5.48,
+        "y": 13.97
+       },
+       {
+        "x": -27.79,
+        "y": -2.66
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 233,
+   "image": "pecas/cozinha-piso.png",
+   "imagewidth": 324,
+   "imageheight": 176,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "cozinha-piso"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "cozinha-piso"
+    }
+   ]
+  },
+  {
+   "id": 234,
+   "image": "pecas/cozinha-tapete.png",
+   "imagewidth": 66,
+   "imageheight": 36,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "cozinha-tapete"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "cozinha-tapete"
+    }
+   ]
+  },
+  {
+   "id": 235,
    "image": "pecas/engenho.png",
    "imagewidth": 136,
    "imageheight": 108,
@@ -10700,7 +10870,7 @@
    }
   },
   {
-   "id": 231,
+   "id": 236,
    "image": "pecas/engenho.png",
    "imagewidth": 136,
    "imageheight": 108,
@@ -10763,7 +10933,7 @@
    }
   },
   {
-   "id": 232,
+   "id": 237,
    "image": "pecas/enxada.png",
    "imagewidth": 32,
    "imageheight": 64,
@@ -10821,7 +10991,7 @@
    }
   },
   {
-   "id": 233,
+   "id": 238,
    "image": "pecas/espantalho-enfeitado.png",
    "imagewidth": 128,
    "imageheight": 202,
@@ -10879,7 +11049,7 @@
    }
   },
   {
-   "id": 234,
+   "id": 239,
    "image": "pecas/estacao.png",
    "imagewidth": 68,
    "imageheight": 122,
@@ -10937,7 +11107,7 @@
    }
   },
   {
-   "id": 235,
+   "id": 240,
    "image": "pecas/estacao_nivel-2.png",
    "imagewidth": 68,
    "imageheight": 138,
@@ -11000,7 +11170,7 @@
    }
   },
   {
-   "id": 236,
+   "id": 241,
    "image": "pecas/estacao_nivel-3.png",
    "imagewidth": 102,
    "imageheight": 126,
@@ -11063,7 +11233,7 @@
    }
   },
   {
-   "id": 237,
+   "id": 242,
    "image": "pecas/esteira-cobertor.png",
    "imagewidth": 78,
    "imageheight": 44,
@@ -11081,7 +11251,7 @@
    ]
   },
   {
-   "id": 238,
+   "id": 243,
    "image": "pecas/esteira-cobertor_recolhido.png",
    "imagewidth": 78,
    "imageheight": 40,
@@ -11104,7 +11274,7 @@
    ]
   },
   {
-   "id": 239,
+   "id": 244,
    "image": "pecas/esteira.png",
    "imagewidth": 80,
    "imageheight": 48,
@@ -11162,7 +11332,7 @@
    }
   },
   {
-   "id": 240,
+   "id": 245,
    "image": "pecas/estufa-sala.png",
    "imagewidth": 360,
    "imageheight": 284,
@@ -11180,7 +11350,7 @@
    ]
   },
   {
-   "id": 241,
+   "id": 246,
    "image": "pecas/estufa-sala.png",
    "imagewidth": 360,
    "imageheight": 284,
@@ -11203,7 +11373,7 @@
    ]
   },
   {
-   "id": 242,
+   "id": 247,
    "image": "pecas/estufa-sala_4.png",
    "imagewidth": 424,
    "imageheight": 316,
@@ -11226,7 +11396,7 @@
    ]
   },
   {
-   "id": 243,
+   "id": 248,
    "image": "pecas/estufa-sala_5.png",
    "imagewidth": 488,
    "imageheight": 348,
@@ -11249,7 +11419,7 @@
    ]
   },
   {
-   "id": 244,
+   "id": 249,
    "image": "pecas/estufa.png",
    "imagewidth": 210,
    "imageheight": 198,
@@ -11307,7 +11477,7 @@
    }
   },
   {
-   "id": 245,
+   "id": 250,
    "image": "pecas/estufa.png",
    "imagewidth": 210,
    "imageheight": 198,
@@ -11370,7 +11540,7 @@
    }
   },
   {
-   "id": 246,
+   "id": 251,
    "image": "pecas/estufa_quebrada.png",
    "imagewidth": 212,
    "imageheight": 200,
@@ -11433,7 +11603,7 @@
    }
   },
   {
-   "id": 247,
+   "id": 252,
    "image": "pecas/estufa_brotos.png",
    "imagewidth": 210,
    "imageheight": 198,
@@ -11496,7 +11666,7 @@
    }
   },
   {
-   "id": 248,
+   "id": 253,
    "image": "pecas/estufa_cheia.png",
    "imagewidth": 210,
    "imageheight": 198,
@@ -11559,7 +11729,7 @@
    }
   },
   {
-   "id": 249,
+   "id": 254,
    "image": "pecas/fardo-de-feno.png",
    "imagewidth": 74,
    "imageheight": 82,
@@ -11617,7 +11787,7 @@
    }
   },
   {
-   "id": 250,
+   "id": 255,
    "image": "pecas/feijao.png",
    "imagewidth": 28,
    "imageheight": 76,
@@ -11635,7 +11805,7 @@
    ]
   },
   {
-   "id": 251,
+   "id": 256,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -11658,7 +11828,7 @@
    ]
   },
   {
-   "id": 252,
+   "id": 257,
    "image": "pecas/feijao_broto.png",
    "imagewidth": 14,
    "imageheight": 26,
@@ -11681,7 +11851,7 @@
    ]
   },
   {
-   "id": 253,
+   "id": 258,
    "image": "pecas/feijao_jovem.png",
    "imagewidth": 22,
    "imageheight": 60,
@@ -11704,7 +11874,7 @@
    ]
   },
   {
-   "id": 254,
+   "id": 259,
    "image": "pecas/feijao_flor.png",
    "imagewidth": 26,
    "imageheight": 72,
@@ -11727,7 +11897,7 @@
    ]
   },
   {
-   "id": 255,
+   "id": 260,
    "image": "pecas/feijao.png",
    "imagewidth": 28,
    "imageheight": 76,
@@ -11750,7 +11920,7 @@
    ]
   },
   {
-   "id": 256,
+   "id": 261,
    "image": "pecas/feixe.png",
    "imagewidth": 34,
    "imageheight": 52,
@@ -11808,7 +11978,7 @@
    }
   },
   {
-   "id": 257,
+   "id": 262,
    "image": "pecas/filtro-de-barro.png",
    "imagewidth": 60,
    "imageheight": 114,
@@ -11866,7 +12036,7 @@
    }
   },
   {
-   "id": 258,
+   "id": 263,
    "image": "pecas/fitas-do-bonfim.png",
    "imagewidth": 50,
    "imageheight": 88,
@@ -11884,7 +12054,7 @@
    ]
   },
   {
-   "id": 259,
+   "id": 264,
    "image": "pecas/florzinhas.png",
    "imagewidth": 14,
    "imageheight": 22,
@@ -11902,7 +12072,7 @@
    ]
   },
   {
-   "id": 260,
+   "id": 265,
    "image": "pecas/florzinhas_p.png",
    "imagewidth": 8,
    "imageheight": 16,
@@ -11925,7 +12095,7 @@
    ]
   },
   {
-   "id": 261,
+   "id": 266,
    "image": "pecas/florzinhas.png",
    "imagewidth": 14,
    "imageheight": 22,
@@ -11948,7 +12118,7 @@
    ]
   },
   {
-   "id": 262,
+   "id": 267,
    "image": "pecas/florzinhas_g.png",
    "imagewidth": 20,
    "imageheight": 30,
@@ -11971,7 +12141,569 @@
    ]
   },
   {
-   "id": 263,
+   "id": 268,
+   "image": "pecas/fogao.png",
+   "imagewidth": 96,
+   "imageheight": 218,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "fogao"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "fogao"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 48,
+      "y": 109,
+      "polygon": [
+       {
+        "x": -11.3,
+        "y": -19.61
+       },
+       {
+        "x": 39.29,
+        "y": 5.68
+       },
+       {
+        "x": 11.31,
+        "y": 19.67
+       },
+       {
+        "x": -39.28,
+        "y": -5.63
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 269,
+   "image": "pecas/fogao_chama1.png",
+   "imagewidth": 96,
+   "imageheight": 218,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "fogao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Chama1"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "fogao_chama1"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 48,
+      "y": 109,
+      "polygon": [
+       {
+        "x": -11.3,
+        "y": -19.61
+       },
+       {
+        "x": 39.29,
+        "y": 5.68
+       },
+       {
+        "x": 11.31,
+        "y": 19.67
+       },
+       {
+        "x": -39.28,
+        "y": -5.63
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 270,
+   "image": "pecas/fogao_chama2.png",
+   "imagewidth": 96,
+   "imageheight": 218,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "fogao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Chama2"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "fogao_chama2"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 48,
+      "y": 109,
+      "polygon": [
+       {
+        "x": -11.3,
+        "y": -19.61
+       },
+       {
+        "x": 39.29,
+        "y": 5.68
+       },
+       {
+        "x": 11.31,
+        "y": 19.67
+       },
+       {
+        "x": -39.28,
+        "y": -5.63
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 271,
+   "image": "pecas/fogao_chama3.png",
+   "imagewidth": 96,
+   "imageheight": 218,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "fogao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Chama3"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "fogao_chama3"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 48,
+      "y": 109,
+      "polygon": [
+       {
+        "x": -11.3,
+        "y": -19.61
+       },
+       {
+        "x": 39.29,
+        "y": 5.68
+       },
+       {
+        "x": 11.31,
+        "y": 19.67
+       },
+       {
+        "x": -39.28,
+        "y": -5.63
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 272,
+   "image": "pecas/fogao_chama4.png",
+   "imagewidth": 96,
+   "imageheight": 218,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "fogao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Chama4"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "fogao_chama4"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 48,
+      "y": 109,
+      "polygon": [
+       {
+        "x": -11.3,
+        "y": -19.61
+       },
+       {
+        "x": 39.29,
+        "y": 5.68
+       },
+       {
+        "x": 11.31,
+        "y": 19.67
+       },
+       {
+        "x": -39.28,
+        "y": -5.63
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 273,
+   "image": "pecas/fogao_chama5.png",
+   "imagewidth": 96,
+   "imageheight": 218,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "fogao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Chama5"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "fogao_chama5"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 48,
+      "y": 109,
+      "polygon": [
+       {
+        "x": -11.3,
+        "y": -19.61
+       },
+       {
+        "x": 39.29,
+        "y": 5.68
+       },
+       {
+        "x": 11.31,
+        "y": 19.67
+       },
+       {
+        "x": -39.28,
+        "y": -5.63
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 274,
+   "image": "pecas/fogao_chama6.png",
+   "imagewidth": 96,
+   "imageheight": 218,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "fogao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Chama6"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "fogao_chama6"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 48,
+      "y": 109,
+      "polygon": [
+       {
+        "x": -11.3,
+        "y": -19.61
+       },
+       {
+        "x": 39.29,
+        "y": 5.68
+       },
+       {
+        "x": 11.31,
+        "y": 19.67
+       },
+       {
+        "x": -39.28,
+        "y": -5.63
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 275,
+   "image": "pecas/fogao_chama7.png",
+   "imagewidth": 96,
+   "imageheight": 218,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "fogao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Chama7"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "fogao_chama7"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 48,
+      "y": 109,
+      "polygon": [
+       {
+        "x": -11.3,
+        "y": -19.61
+       },
+       {
+        "x": 39.29,
+        "y": 5.68
+       },
+       {
+        "x": 11.31,
+        "y": 19.67
+       },
+       {
+        "x": -39.28,
+        "y": -5.63
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 276,
+   "image": "pecas/fogao_chama8.png",
+   "imagewidth": 96,
+   "imageheight": 218,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "fogao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Chama8"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "fogao_chama8"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 48,
+      "y": 109,
+      "polygon": [
+       {
+        "x": -11.3,
+        "y": -19.61
+       },
+       {
+        "x": 39.29,
+        "y": 5.68
+       },
+       {
+        "x": 11.31,
+        "y": 19.67
+       },
+       {
+        "x": -39.28,
+        "y": -5.63
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 277,
    "image": "pecas/fogueira.png",
    "imagewidth": 58,
    "imageheight": 86,
@@ -12029,7 +12761,7 @@
    }
   },
   {
-   "id": 264,
+   "id": 278,
    "image": "pecas/fonte.png",
    "imagewidth": 112,
    "imageheight": 152,
@@ -12087,7 +12819,7 @@
    }
   },
   {
-   "id": 265,
+   "id": 279,
    "image": "pecas/forja.png",
    "imagewidth": 322,
    "imageheight": 298,
@@ -12145,7 +12877,7 @@
    }
   },
   {
-   "id": 266,
+   "id": 280,
    "image": "pecas/forno.png",
    "imagewidth": 122,
    "imageheight": 100,
@@ -12203,7 +12935,7 @@
    }
   },
   {
-   "id": 267,
+   "id": 281,
    "image": "pecas/forno.png",
    "imagewidth": 122,
    "imageheight": 100,
@@ -12266,7 +12998,7 @@
    }
   },
   {
-   "id": 268,
+   "id": 282,
    "image": "pecas/forno_consertado.png",
    "imagewidth": 106,
    "imageheight": 132,
@@ -12329,7 +13061,7 @@
    }
   },
   {
-   "id": 269,
+   "id": 283,
    "image": "pecas/forno_chama1.png",
    "imagewidth": 106,
    "imageheight": 132,
@@ -12392,7 +13124,7 @@
    }
   },
   {
-   "id": 270,
+   "id": 284,
    "image": "pecas/forno_chama2.png",
    "imagewidth": 106,
    "imageheight": 132,
@@ -12455,7 +13187,7 @@
    }
   },
   {
-   "id": 271,
+   "id": 285,
    "image": "pecas/forno_chama3.png",
    "imagewidth": 106,
    "imageheight": 132,
@@ -12518,7 +13250,7 @@
    }
   },
   {
-   "id": 272,
+   "id": 286,
    "image": "pecas/forno_chama4.png",
    "imagewidth": 106,
    "imageheight": 132,
@@ -12581,7 +13313,7 @@
    }
   },
   {
-   "id": 273,
+   "id": 287,
    "image": "pecas/forno_chama5.png",
    "imagewidth": 106,
    "imageheight": 132,
@@ -12644,7 +13376,7 @@
    }
   },
   {
-   "id": 274,
+   "id": 288,
    "image": "pecas/forno_chama6.png",
    "imagewidth": 106,
    "imageheight": 132,
@@ -12707,7 +13439,7 @@
    }
   },
   {
-   "id": 275,
+   "id": 289,
    "image": "pecas/forno_chama7.png",
    "imagewidth": 106,
    "imageheight": 132,
@@ -12770,7 +13502,7 @@
    }
   },
   {
-   "id": 276,
+   "id": 290,
    "image": "pecas/forno_chama8.png",
    "imagewidth": 106,
    "imageheight": 132,
@@ -12833,7 +13565,7 @@
    }
   },
   {
-   "id": 277,
+   "id": 291,
    "image": "pecas/galinheiro-chao.png",
    "imagewidth": 354,
    "imageheight": 196,
@@ -12851,7 +13583,7 @@
    ]
   },
   {
-   "id": 278,
+   "id": 292,
    "image": "pecas/galinheiro-chao.png",
    "imagewidth": 354,
    "imageheight": 196,
@@ -12874,7 +13606,7 @@
    ]
   },
   {
-   "id": 279,
+   "id": 293,
    "image": "pecas/galinheiro-chao_8.png",
    "imagewidth": 450,
    "imageheight": 242,
@@ -12897,7 +13629,7 @@
    ]
   },
   {
-   "id": 280,
+   "id": 294,
    "image": "pecas/galinheiro-chao_12.png",
    "imagewidth": 546,
    "imageheight": 290,
@@ -12920,7 +13652,7 @@
    ]
   },
   {
-   "id": 281,
+   "id": 295,
    "image": "pecas/galinheiro-chao_celeiro.png",
    "imagewidth": 642,
    "imageheight": 338,
@@ -12943,7 +13675,7 @@
    ]
   },
   {
-   "id": 282,
+   "id": 296,
    "image": "pecas/galinheiro-parede.png",
    "imagewidth": 406,
    "imageheight": 318,
@@ -12961,7 +13693,7 @@
    ]
   },
   {
-   "id": 283,
+   "id": 297,
    "image": "pecas/galinheiro-parede.png",
    "imagewidth": 406,
    "imageheight": 318,
@@ -12984,7 +13716,7 @@
    ]
   },
   {
-   "id": 284,
+   "id": 298,
    "image": "pecas/galinheiro-parede_8.png",
    "imagewidth": 504,
    "imageheight": 366,
@@ -13007,7 +13739,7 @@
    ]
   },
   {
-   "id": 285,
+   "id": 299,
    "image": "pecas/galinheiro-parede_12.png",
    "imagewidth": 600,
    "imageheight": 414,
@@ -13030,7 +13762,7 @@
    ]
   },
   {
-   "id": 286,
+   "id": 300,
    "image": "pecas/galinheiro-parede_celeiro.png",
    "imagewidth": 690,
    "imageheight": 462,
@@ -13053,7 +13785,7 @@
    ]
   },
   {
-   "id": 287,
+   "id": 301,
    "image": "pecas/galinheiro-porta.png",
    "imagewidth": 90,
    "imageheight": 124,
@@ -13071,7 +13803,7 @@
    ]
   },
   {
-   "id": 288,
+   "id": 302,
    "image": "pecas/galinheiro-porta.png",
    "imagewidth": 90,
    "imageheight": 124,
@@ -13094,7 +13826,7 @@
    ]
   },
   {
-   "id": 289,
+   "id": 303,
    "image": "pecas/galinheiro-porta_open.png",
    "imagewidth": 90,
    "imageheight": 124,
@@ -13117,7 +13849,7 @@
    ]
   },
   {
-   "id": 290,
+   "id": 304,
    "image": "pecas/galinheiro-soleira.png",
    "imagewidth": 66,
    "imageheight": 50,
@@ -13135,7 +13867,7 @@
    ]
   },
   {
-   "id": 291,
+   "id": 305,
    "image": "pecas/galinheiro-soleira_celeiro.png",
    "imagewidth": 96,
    "imageheight": 64,
@@ -13158,7 +13890,7 @@
    ]
   },
   {
-   "id": 292,
+   "id": 306,
    "image": "pecas/galinheiro.png",
    "imagewidth": 268,
    "imageheight": 312,
@@ -13216,7 +13948,7 @@
    }
   },
   {
-   "id": 293,
+   "id": 307,
    "image": "pecas/galinheiro.png",
    "imagewidth": 268,
    "imageheight": 312,
@@ -13279,7 +14011,7 @@
    }
   },
   {
-   "id": 294,
+   "id": 308,
    "image": "pecas/galinheiro_8.png",
    "imagewidth": 300,
    "imageheight": 312,
@@ -13342,7 +14074,7 @@
    }
   },
   {
-   "id": 295,
+   "id": 309,
    "image": "pecas/galinheiro_12.png",
    "imagewidth": 396,
    "imageheight": 346,
@@ -13405,7 +14137,7 @@
    }
   },
   {
-   "id": 296,
+   "id": 310,
    "image": "pecas/galo-cata-vento.png",
    "imagewidth": 82,
    "imageheight": 158,
@@ -13463,7 +14195,7 @@
    }
   },
   {
-   "id": 297,
+   "id": 311,
    "image": "pecas/galo-de-barro.png",
    "imagewidth": 62,
    "imageheight": 90,
@@ -13521,7 +14253,7 @@
    }
   },
   {
-   "id": 298,
+   "id": 312,
    "image": "pecas/gazebo.png",
    "imagewidth": 226,
    "imageheight": 338,
@@ -13579,7 +14311,7 @@
    }
   },
   {
-   "id": 299,
+   "id": 313,
    "image": "pecas/girassol.png",
    "imagewidth": 30,
    "imageheight": 128,
@@ -13597,7 +14329,7 @@
    ]
   },
   {
-   "id": 300,
+   "id": 314,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -13620,7 +14352,7 @@
    ]
   },
   {
-   "id": 301,
+   "id": 315,
    "image": "pecas/abobora_broto.png",
    "imagewidth": 14,
    "imageheight": 20,
@@ -13643,7 +14375,7 @@
    ]
   },
   {
-   "id": 302,
+   "id": 316,
    "image": "pecas/girassol_jovem.png",
    "imagewidth": 26,
    "imageheight": 56,
@@ -13666,7 +14398,7 @@
    ]
   },
   {
-   "id": 303,
+   "id": 317,
    "image": "pecas/girassol_botao.png",
    "imagewidth": 30,
    "imageheight": 96,
@@ -13689,7 +14421,7 @@
    ]
   },
   {
-   "id": 304,
+   "id": 318,
    "image": "pecas/girassol.png",
    "imagewidth": 30,
    "imageheight": 128,
@@ -13712,7 +14444,7 @@
    ]
   },
   {
-   "id": 305,
+   "id": 319,
    "image": "pecas/gravetos.png",
    "imagewidth": 28,
    "imageheight": 38,
@@ -13730,7 +14462,7 @@
    ]
   },
   {
-   "id": 306,
+   "id": 320,
    "image": "pecas/guirlanda.png",
    "imagewidth": 70,
    "imageheight": 104,
@@ -13788,7 +14520,7 @@
    }
   },
   {
-   "id": 307,
+   "id": 321,
    "image": "pecas/ipe-amarelo.png",
    "imagewidth": 206,
    "imageheight": 326,
@@ -13846,7 +14578,7 @@
    }
   },
   {
-   "id": 308,
+   "id": 322,
    "image": "pecas/ipe-amarelo.png",
    "imagewidth": 206,
    "imageheight": 326,
@@ -13909,7 +14641,7 @@
    }
   },
   {
-   "id": 309,
+   "id": 323,
    "image": "pecas/ipe-amarelo_florido.png",
    "imagewidth": 206,
    "imageheight": 326,
@@ -13972,7 +14704,7 @@
    }
   },
   {
-   "id": 310,
+   "id": 324,
    "image": "pecas/jabuticabeira.png",
    "imagewidth": 144,
    "imageheight": 242,
@@ -14030,7 +14762,7 @@
    }
   },
   {
-   "id": 311,
+   "id": 325,
    "image": "pecas/jabuticabeira_muda.png",
    "imagewidth": 40,
    "imageheight": 76,
@@ -14093,7 +14825,7 @@
    }
   },
   {
-   "id": 312,
+   "id": 326,
    "image": "pecas/jabuticabeira_jovem.png",
    "imagewidth": 96,
    "imageheight": 162,
@@ -14156,7 +14888,7 @@
    }
   },
   {
-   "id": 313,
+   "id": 327,
    "image": "pecas/jabuticabeira_adulta.png",
    "imagewidth": 144,
    "imageheight": 242,
@@ -14219,7 +14951,7 @@
    }
   },
   {
-   "id": 314,
+   "id": 328,
    "image": "pecas/jabuticabeira_flor.png",
    "imagewidth": 144,
    "imageheight": 242,
@@ -14282,7 +15014,7 @@
    }
   },
   {
-   "id": 315,
+   "id": 329,
    "image": "pecas/jabuticabeira.png",
    "imagewidth": 144,
    "imageheight": 242,
@@ -14345,7 +15077,7 @@
    }
   },
   {
-   "id": 316,
+   "id": 330,
    "image": "pecas/janela.png",
    "imagewidth": 92,
    "imageheight": 152,
@@ -14363,7 +15095,7 @@
    ]
   },
   {
-   "id": 317,
+   "id": 331,
    "image": "pecas/junco.png",
    "imagewidth": 32,
    "imageheight": 92,
@@ -14381,7 +15113,7 @@
    ]
   },
   {
-   "id": 318,
+   "id": 332,
    "image": "pecas/junco_baixo.png",
    "imagewidth": 26,
    "imageheight": 44,
@@ -14404,7 +15136,7 @@
    ]
   },
   {
-   "id": 319,
+   "id": 333,
    "image": "pecas/junco.png",
    "imagewidth": 32,
    "imageheight": 92,
@@ -14427,7 +15159,7 @@
    ]
   },
   {
-   "id": 320,
+   "id": 334,
    "image": "pecas/junco_moita.png",
    "imagewidth": 46,
    "imageheight": 98,
@@ -14450,7 +15182,7 @@
    ]
   },
   {
-   "id": 321,
+   "id": 335,
    "image": "pecas/lacre.png",
    "imagewidth": 42,
    "imageheight": 86,
@@ -14468,7 +15200,7 @@
    ]
   },
   {
-   "id": 322,
+   "id": 336,
    "image": "pecas/lagoa.png",
    "imagewidth": 130,
    "imageheight": 64,
@@ -14486,7 +15218,7 @@
    ]
   },
   {
-   "id": 323,
+   "id": 337,
    "image": "pecas/lagoinha-com-patos.png",
    "imagewidth": 130,
    "imageheight": 140,
@@ -14544,7 +15276,7 @@
    }
   },
   {
-   "id": 324,
+   "id": 338,
    "image": "pecas/lampiao-banca.png",
    "imagewidth": 24,
    "imageheight": 42,
@@ -14602,7 +15334,7 @@
    }
   },
   {
-   "id": 325,
+   "id": 339,
    "image": "pecas/lampiao.png",
    "imagewidth": 44,
    "imageheight": 100,
@@ -14660,7 +15392,7 @@
    }
   },
   {
-   "id": 326,
+   "id": 340,
    "image": "pecas/lanterna-de-papel.png",
    "imagewidth": 58,
    "imageheight": 144,
@@ -14718,7 +15450,7 @@
    }
   },
   {
-   "id": 327,
+   "id": 341,
    "image": "pecas/laranjeira.png",
    "imagewidth": 124,
    "imageheight": 210,
@@ -14776,7 +15508,7 @@
    }
   },
   {
-   "id": 328,
+   "id": 342,
    "image": "pecas/laranjeira_muda.png",
    "imagewidth": 36,
    "imageheight": 76,
@@ -14839,7 +15571,7 @@
    }
   },
   {
-   "id": 329,
+   "id": 343,
    "image": "pecas/laranjeira_jovem.png",
    "imagewidth": 78,
    "imageheight": 138,
@@ -14902,7 +15634,7 @@
    }
   },
   {
-   "id": 330,
+   "id": 344,
    "image": "pecas/laranjeira_adulta.png",
    "imagewidth": 120,
    "imageheight": 210,
@@ -14965,7 +15697,7 @@
    }
   },
   {
-   "id": 331,
+   "id": 345,
    "image": "pecas/laranjeira_flor.png",
    "imagewidth": 124,
    "imageheight": 212,
@@ -15028,7 +15760,7 @@
    }
   },
   {
-   "id": 332,
+   "id": 346,
    "image": "pecas/laranjeira.png",
    "imagewidth": 124,
    "imageheight": 210,
@@ -15091,7 +15823,7 @@
    }
   },
   {
-   "id": 333,
+   "id": 347,
    "image": "pecas/lenha.png",
    "imagewidth": 48,
    "imageheight": 74,
@@ -15149,7 +15881,7 @@
    }
   },
   {
-   "id": 334,
+   "id": 348,
    "image": "pecas/lixo.png",
    "imagewidth": 38,
    "imageheight": 36,
@@ -15167,7 +15899,7 @@
    ]
   },
   {
-   "id": 335,
+   "id": 349,
    "image": "pecas/lixo.png",
    "imagewidth": 38,
    "imageheight": 36,
@@ -15190,7 +15922,7 @@
    ]
   },
   {
-   "id": 336,
+   "id": 350,
    "image": "pecas/lixo_garrafa.png",
    "imagewidth": 30,
    "imageheight": 30,
@@ -15213,7 +15945,7 @@
    ]
   },
   {
-   "id": 337,
+   "id": 351,
    "image": "pecas/lixo_garrafa-virada.png",
    "imagewidth": 32,
    "imageheight": 18,
@@ -15236,7 +15968,7 @@
    ]
   },
   {
-   "id": 338,
+   "id": 352,
    "image": "pecas/lixo_lata.png",
    "imagewidth": 24,
    "imageheight": 22,
@@ -15259,7 +15991,7 @@
    ]
   },
   {
-   "id": 339,
+   "id": 353,
    "image": "pecas/mandioca.png",
    "imagewidth": 52,
    "imageheight": 116,
@@ -15277,7 +16009,7 @@
    ]
   },
   {
-   "id": 340,
+   "id": 354,
    "image": "pecas/mandioca_maniva.png",
    "imagewidth": 20,
    "imageheight": 16,
@@ -15300,7 +16032,7 @@
    ]
   },
   {
-   "id": 341,
+   "id": 355,
    "image": "pecas/mandioca_broto.png",
    "imagewidth": 18,
    "imageheight": 24,
@@ -15323,7 +16055,7 @@
    ]
   },
   {
-   "id": 342,
+   "id": 356,
    "image": "pecas/mandioca_jovem.png",
    "imagewidth": 26,
    "imageheight": 58,
@@ -15346,7 +16078,7 @@
    ]
   },
   {
-   "id": 343,
+   "id": 357,
    "image": "pecas/mandioca_crescida.png",
    "imagewidth": 46,
    "imageheight": 96,
@@ -15369,7 +16101,7 @@
    ]
   },
   {
-   "id": 344,
+   "id": 358,
    "image": "pecas/mandioca.png",
    "imagewidth": 52,
    "imageheight": 116,
@@ -15392,7 +16124,7 @@
    ]
   },
   {
-   "id": 345,
+   "id": 359,
    "image": "pecas/mangueira.png",
    "imagewidth": 186,
    "imageheight": 286,
@@ -15450,7 +16182,7 @@
    }
   },
   {
-   "id": 346,
+   "id": 360,
    "image": "pecas/mangueira_muda.png",
    "imagewidth": 40,
    "imageheight": 76,
@@ -15513,7 +16245,7 @@
    }
   },
   {
-   "id": 347,
+   "id": 361,
    "image": "pecas/mangueira_jovem.png",
    "imagewidth": 114,
    "imageheight": 186,
@@ -15576,7 +16308,7 @@
    }
   },
   {
-   "id": 348,
+   "id": 362,
    "image": "pecas/mangueira_adulta.png",
    "imagewidth": 174,
    "imageheight": 278,
@@ -15639,7 +16371,7 @@
    }
   },
   {
-   "id": 349,
+   "id": 363,
    "image": "pecas/mangueira_flor.png",
    "imagewidth": 172,
    "imageheight": 280,
@@ -15702,7 +16434,7 @@
    }
   },
   {
-   "id": 350,
+   "id": 364,
    "image": "pecas/mangueira.png",
    "imagewidth": 186,
    "imageheight": 286,
@@ -15765,7 +16497,43 @@
    }
   },
   {
-   "id": 351,
+   "id": 365,
+   "image": "pecas/maquete-cozinha.png",
+   "imagewidth": 206,
+   "imageheight": 104,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "maquete-cozinha"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "maquete-cozinha"
+    }
+   ]
+  },
+  {
+   "id": 366,
+   "image": "pecas/maquete-quarto.png",
+   "imagewidth": 218,
+   "imageheight": 154,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "maquete-quarto"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "maquete-quarto"
+    }
+   ]
+  },
+  {
+   "id": 367,
    "image": "pecas/mato.png",
    "imagewidth": 46,
    "imageheight": 84,
@@ -15783,7 +16551,7 @@
    ]
   },
   {
-   "id": 352,
+   "id": 368,
    "image": "pecas/melancia.png",
    "imagewidth": 56,
    "imageheight": 46,
@@ -15801,7 +16569,7 @@
    ]
   },
   {
-   "id": 353,
+   "id": 369,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -15824,7 +16592,7 @@
    ]
   },
   {
-   "id": 354,
+   "id": 370,
    "image": "pecas/abobora_broto.png",
    "imagewidth": 14,
    "imageheight": 20,
@@ -15847,7 +16615,7 @@
    ]
   },
   {
-   "id": 355,
+   "id": 371,
    "image": "pecas/melancia_rama.png",
    "imagewidth": 44,
    "imageheight": 42,
@@ -15870,7 +16638,7 @@
    ]
   },
   {
-   "id": 356,
+   "id": 372,
    "image": "pecas/melancia_flor.png",
    "imagewidth": 52,
    "imageheight": 48,
@@ -15893,7 +16661,7 @@
    ]
   },
   {
-   "id": 357,
+   "id": 373,
    "image": "pecas/melancia.png",
    "imagewidth": 56,
    "imageheight": 46,
@@ -15916,7 +16684,7 @@
    ]
   },
   {
-   "id": 358,
+   "id": 374,
    "image": "pecas/mesa-com-toalha-xadrez.png",
    "imagewidth": 124,
    "imageheight": 148,
@@ -15974,7 +16742,7 @@
    }
   },
   {
-   "id": 359,
+   "id": 375,
    "image": "pecas/mesinha.png",
    "imagewidth": 68,
    "imageheight": 84,
@@ -16032,7 +16800,7 @@
    }
   },
   {
-   "id": 360,
+   "id": 376,
    "image": "pecas/milho-pipoca.png",
    "imagewidth": 40,
    "imageheight": 102,
@@ -16050,7 +16818,7 @@
    ]
   },
   {
-   "id": 361,
+   "id": 377,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -16073,7 +16841,7 @@
    ]
   },
   {
-   "id": 362,
+   "id": 378,
    "image": "pecas/abobora_broto.png",
    "imagewidth": 14,
    "imageheight": 20,
@@ -16096,7 +16864,7 @@
    ]
   },
   {
-   "id": 363,
+   "id": 379,
    "image": "pecas/milho-pipoca_jovem.png",
    "imagewidth": 24,
    "imageheight": 36,
@@ -16119,7 +16887,7 @@
    ]
   },
   {
-   "id": 364,
+   "id": 380,
    "image": "pecas/milho-pipoca_pendao.png",
    "imagewidth": 40,
    "imageheight": 102,
@@ -16142,7 +16910,7 @@
    ]
   },
   {
-   "id": 365,
+   "id": 381,
    "image": "pecas/milho-pipoca.png",
    "imagewidth": 40,
    "imageheight": 102,
@@ -16165,7 +16933,7 @@
    ]
   },
   {
-   "id": 366,
+   "id": 382,
    "image": "pecas/milho.png",
    "imagewidth": 44,
    "imageheight": 126,
@@ -16183,7 +16951,7 @@
    ]
   },
   {
-   "id": 367,
+   "id": 383,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -16206,7 +16974,7 @@
    ]
   },
   {
-   "id": 368,
+   "id": 384,
    "image": "pecas/abobora_broto.png",
    "imagewidth": 14,
    "imageheight": 20,
@@ -16229,7 +16997,7 @@
    ]
   },
   {
-   "id": 369,
+   "id": 385,
    "image": "pecas/milho_jovem.png",
    "imagewidth": 34,
    "imageheight": 48,
@@ -16252,7 +17020,7 @@
    ]
   },
   {
-   "id": 370,
+   "id": 386,
    "image": "pecas/milho_pendao.png",
    "imagewidth": 44,
    "imageheight": 126,
@@ -16275,7 +17043,7 @@
    ]
   },
   {
-   "id": 371,
+   "id": 387,
    "image": "pecas/milho.png",
    "imagewidth": 44,
    "imageheight": 126,
@@ -16298,7 +17066,7 @@
    ]
   },
   {
-   "id": 372,
+   "id": 388,
    "image": "pecas/mina-boca.png",
    "imagewidth": 210,
    "imageheight": 254,
@@ -16356,7 +17124,7 @@
    }
   },
   {
-   "id": 373,
+   "id": 389,
    "image": "pecas/mina-boca_fechada.png",
    "imagewidth": 210,
    "imageheight": 254,
@@ -16419,7 +17187,7 @@
    }
   },
   {
-   "id": 374,
+   "id": 390,
    "image": "pecas/mina-cacamba.png",
    "imagewidth": 82,
    "imageheight": 102,
@@ -16477,7 +17245,7 @@
    }
   },
   {
-   "id": 375,
+   "id": 391,
    "image": "pecas/mina-escada.png",
    "imagewidth": 64,
    "imageheight": 38,
@@ -16495,7 +17263,7 @@
    ]
   },
   {
-   "id": 376,
+   "id": 392,
    "image": "pecas/mina-escada_buraco.png",
    "imagewidth": 64,
    "imageheight": 38,
@@ -16518,7 +17286,7 @@
    ]
   },
   {
-   "id": 377,
+   "id": 393,
    "image": "pecas/mina-trilho.png",
    "imagewidth": 208,
    "imageheight": 110,
@@ -16536,7 +17304,7 @@
    ]
   },
   {
-   "id": 378,
+   "id": 394,
    "image": "pecas/mirante.png",
    "imagewidth": 284,
    "imageheight": 562,
@@ -16594,7 +17362,7 @@
    }
   },
   {
-   "id": 379,
+   "id": 395,
    "image": "pecas/mobile-de-garrafas.png",
    "imagewidth": 74,
    "imageheight": 148,
@@ -16652,7 +17420,7 @@
    }
   },
   {
-   "id": 380,
+   "id": 396,
    "image": "pecas/moedor.png",
    "imagewidth": 68,
    "imageheight": 108,
@@ -16710,7 +17478,7 @@
    }
   },
   {
-   "id": 381,
+   "id": 397,
    "image": "pecas/moinho-de-vento.png",
    "imagewidth": 212,
    "imageheight": 370,
@@ -16768,7 +17536,7 @@
    }
   },
   {
-   "id": 382,
+   "id": 398,
    "image": "pecas/monjolo.png",
    "imagewidth": 166,
    "imageheight": 144,
@@ -16826,7 +17594,7 @@
    }
   },
   {
-   "id": 383,
+   "id": 399,
    "image": "pecas/monjolo.png",
    "imagewidth": 166,
    "imageheight": 144,
@@ -16889,7 +17657,7 @@
    }
   },
   {
-   "id": 384,
+   "id": 400,
    "image": "pecas/monjolo_consertado.png",
    "imagewidth": 180,
    "imageheight": 140,
@@ -16952,7 +17720,7 @@
    }
   },
   {
-   "id": 385,
+   "id": 401,
    "image": "pecas/monjolo_enchendo.png",
    "imagewidth": 180,
    "imageheight": 140,
@@ -17015,7 +17783,7 @@
    }
   },
   {
-   "id": 386,
+   "id": 402,
    "image": "pecas/monjolo_subindo.png",
    "imagewidth": 180,
    "imageheight": 140,
@@ -17078,7 +17846,7 @@
    }
   },
   {
-   "id": 387,
+   "id": 403,
    "image": "pecas/monjolo_virando.png",
    "imagewidth": 180,
    "imageheight": 140,
@@ -17141,7 +17909,7 @@
    }
   },
   {
-   "id": 388,
+   "id": 404,
    "image": "pecas/monjolo_despejando.png",
    "imagewidth": 184,
    "imageheight": 140,
@@ -17204,7 +17972,7 @@
    }
   },
   {
-   "id": 389,
+   "id": 405,
    "image": "pecas/morango.png",
    "imagewidth": 38,
    "imageheight": 56,
@@ -17222,7 +17990,7 @@
    ]
   },
   {
-   "id": 390,
+   "id": 406,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -17245,7 +18013,7 @@
    ]
   },
   {
-   "id": 391,
+   "id": 407,
    "image": "pecas/morango_broto.png",
    "imagewidth": 14,
    "imageheight": 26,
@@ -17268,7 +18036,7 @@
    ]
   },
   {
-   "id": 392,
+   "id": 408,
    "image": "pecas/morango_jovem.png",
    "imagewidth": 30,
    "imageheight": 44,
@@ -17291,7 +18059,7 @@
    ]
   },
   {
-   "id": 393,
+   "id": 409,
    "image": "pecas/morango_flor.png",
    "imagewidth": 34,
    "imageheight": 50,
@@ -17314,7 +18082,7 @@
    ]
   },
   {
-   "id": 394,
+   "id": 410,
    "image": "pecas/morango.png",
    "imagewidth": 38,
    "imageheight": 56,
@@ -17337,7 +18105,7 @@
    ]
   },
   {
-   "id": 395,
+   "id": 411,
    "image": "pecas/mural.png",
    "imagewidth": 108,
    "imageheight": 180,
@@ -17395,7 +18163,7 @@
    }
   },
   {
-   "id": 396,
+   "id": 412,
    "image": "pecas/ninho.png",
    "imagewidth": 38,
    "imageheight": 48,
@@ -17413,7 +18181,7 @@
    ]
   },
   {
-   "id": 397,
+   "id": 413,
    "image": "pecas/ninho.png",
    "imagewidth": 38,
    "imageheight": 48,
@@ -17436,7 +18204,7 @@
    ]
   },
   {
-   "id": 398,
+   "id": 414,
    "image": "pecas/ninho_egg.png",
    "imagewidth": 38,
    "imageheight": 48,
@@ -17459,7 +18227,7 @@
    ]
   },
   {
-   "id": 399,
+   "id": 415,
    "image": "pecas/oratorio.png",
    "imagewidth": 132,
    "imageheight": 252,
@@ -17517,7 +18285,7 @@
    }
   },
   {
-   "id": 400,
+   "id": 416,
    "image": "pecas/parreira.png",
    "imagewidth": 66,
    "imageheight": 126,
@@ -17575,7 +18343,7 @@
    }
   },
   {
-   "id": 401,
+   "id": 417,
    "image": "pecas/parreira_muda.png",
    "imagewidth": 66,
    "imageheight": 112,
@@ -17638,7 +18406,7 @@
    }
   },
   {
-   "id": 402,
+   "id": 418,
    "image": "pecas/parreira_jovem.png",
    "imagewidth": 66,
    "imageheight": 126,
@@ -17701,7 +18469,7 @@
    }
   },
   {
-   "id": 403,
+   "id": 419,
    "image": "pecas/parreira_adulta.png",
    "imagewidth": 66,
    "imageheight": 126,
@@ -17764,7 +18532,7 @@
    }
   },
   {
-   "id": 404,
+   "id": 420,
    "image": "pecas/parreira.png",
    "imagewidth": 66,
    "imageheight": 126,
@@ -17827,7 +18595,7 @@
    }
   },
   {
-   "id": 405,
+   "id": 421,
    "image": "pecas/passaro-baixo.png",
    "imagewidth": 14,
    "imageheight": 10,
@@ -17845,7 +18613,7 @@
    ]
   },
   {
-   "id": 406,
+   "id": 422,
    "image": "pecas/passaro-cima.png",
    "imagewidth": 16,
    "imageheight": 16,
@@ -17863,7 +18631,7 @@
    ]
   },
   {
-   "id": 407,
+   "id": 423,
    "image": "pecas/passaro-meio.png",
    "imagewidth": 16,
    "imageheight": 12,
@@ -17881,7 +18649,7 @@
    ]
   },
   {
-   "id": 408,
+   "id": 424,
    "image": "pecas/pedra-chata.png",
    "imagewidth": 42,
    "imageheight": 20,
@@ -17899,7 +18667,7 @@
    ]
   },
   {
-   "id": 409,
+   "id": 425,
    "image": "pecas/pedra-chata_laje.png",
    "imagewidth": 28,
    "imageheight": 20,
@@ -17922,7 +18690,7 @@
    ]
   },
   {
-   "id": 410,
+   "id": 426,
    "image": "pecas/pedra-chata.png",
    "imagewidth": 42,
    "imageheight": 20,
@@ -17945,7 +18713,7 @@
    ]
   },
   {
-   "id": 411,
+   "id": 427,
    "image": "pecas/pedra-chata_trio.png",
    "imagewidth": 46,
    "imageheight": 20,
@@ -17968,7 +18736,7 @@
    ]
   },
   {
-   "id": 412,
+   "id": 428,
    "image": "pecas/pedra-passagem.png",
    "imagewidth": 74,
    "imageheight": 100,
@@ -18026,7 +18794,7 @@
    }
   },
   {
-   "id": 413,
+   "id": 429,
    "image": "pecas/pedra-passagem_quebrada.png",
    "imagewidth": 84,
    "imageheight": 48,
@@ -18089,7 +18857,7 @@
    }
   },
   {
-   "id": 414,
+   "id": 430,
    "image": "pecas/pedrinhas.png",
    "imagewidth": 18,
    "imageheight": 20,
@@ -18107,7 +18875,7 @@
    ]
   },
   {
-   "id": 415,
+   "id": 431,
    "image": "pecas/pedrinhas_p.png",
    "imagewidth": 8,
    "imageheight": 12,
@@ -18130,7 +18898,7 @@
    ]
   },
   {
-   "id": 416,
+   "id": 432,
    "image": "pecas/pedrinhas.png",
    "imagewidth": 18,
    "imageheight": 20,
@@ -18153,7 +18921,7 @@
    ]
   },
   {
-   "id": 417,
+   "id": 433,
    "image": "pecas/pedrinhas_g.png",
    "imagewidth": 24,
    "imageheight": 28,
@@ -18176,7 +18944,7 @@
    ]
   },
   {
-   "id": 418,
+   "id": 434,
    "image": "pecas/pedrinhas_dupla.png",
    "imagewidth": 14,
    "imageheight": 12,
@@ -18199,7 +18967,7 @@
    ]
   },
   {
-   "id": 419,
+   "id": 435,
    "image": "pecas/pedrinhas_cinco.png",
    "imagewidth": 16,
    "imageheight": 20,
@@ -18222,7 +18990,7 @@
    ]
   },
   {
-   "id": 420,
+   "id": 436,
    "image": "pecas/pedrinhas_trio.png",
    "imagewidth": 18,
    "imageheight": 14,
@@ -18245,7 +19013,7 @@
    ]
   },
   {
-   "id": 421,
+   "id": 437,
    "image": "pecas/pilha-de-lenha.png",
    "imagewidth": 58,
    "imageheight": 70,
@@ -18303,7 +19071,7 @@
    }
   },
   {
-   "id": 422,
+   "id": 438,
    "image": "pecas/pinheiro-frio.png",
    "imagewidth": 106,
    "imageheight": 350,
@@ -18361,7 +19129,7 @@
    }
   },
   {
-   "id": 423,
+   "id": 439,
    "image": "pecas/pinheiro.png",
    "imagewidth": 104,
    "imageheight": 318,
@@ -18419,7 +19187,7 @@
    }
   },
   {
-   "id": 424,
+   "id": 440,
    "image": "pecas/pinheiro_araucaria.png",
    "imagewidth": 202,
    "imageheight": 328,
@@ -18482,7 +19250,7 @@
    }
   },
   {
-   "id": 425,
+   "id": 441,
    "image": "pecas/pinheiro_araucaria-b.png",
    "imagewidth": 188,
    "imageheight": 284,
@@ -18545,7 +19313,7 @@
    }
   },
   {
-   "id": 426,
+   "id": 442,
    "image": "pecas/pinheiro_largo.png",
    "imagewidth": 110,
    "imageheight": 276,
@@ -18608,7 +19376,7 @@
    }
   },
   {
-   "id": 427,
+   "id": 443,
    "image": "pecas/pinheiro_velho.png",
    "imagewidth": 122,
    "imageheight": 332,
@@ -18671,7 +19439,7 @@
    }
   },
   {
-   "id": 428,
+   "id": 444,
    "image": "pecas/pinheiro_araucaria-jovem.png",
    "imagewidth": 132,
    "imageheight": 254,
@@ -18734,7 +19502,7 @@
    }
   },
   {
-   "id": 429,
+   "id": 445,
    "image": "pecas/pinheiro_araucaria-alta.png",
    "imagewidth": 196,
    "imageheight": 362,
@@ -18797,7 +19565,7 @@
    }
   },
   {
-   "id": 430,
+   "id": 446,
    "image": "pecas/placa-arrumando.png",
    "imagewidth": 114,
    "imageheight": 80,
@@ -18815,7 +19583,7 @@
    ]
   },
   {
-   "id": 431,
+   "id": 447,
    "image": "pecas/placa-banca-aberta.png",
    "imagewidth": 52,
    "imageheight": 62,
@@ -18873,7 +19641,7 @@
    }
   },
   {
-   "id": 432,
+   "id": 448,
    "image": "pecas/placa-banca-fechada.png",
    "imagewidth": 52,
    "imageheight": 62,
@@ -18931,7 +19699,7 @@
    }
   },
   {
-   "id": 433,
+   "id": 449,
    "image": "pecas/placa-com-nome.png",
    "imagewidth": 90,
    "imageheight": 120,
@@ -18989,7 +19757,7 @@
    }
   },
   {
-   "id": 434,
+   "id": 450,
    "image": "pecas/placa-decoracao-da-semana.png",
    "imagewidth": 110,
    "imageheight": 84,
@@ -19007,7 +19775,7 @@
    ]
   },
   {
-   "id": 435,
+   "id": 451,
    "image": "pecas/placa-fazenda.png",
    "imagewidth": 96,
    "imageheight": 116,
@@ -19065,7 +19833,7 @@
    }
   },
   {
-   "id": 436,
+   "id": 452,
    "image": "pecas/placa-mata.png",
    "imagewidth": 90,
    "imageheight": 120,
@@ -19123,7 +19891,7 @@
    }
   },
   {
-   "id": 437,
+   "id": 453,
    "image": "pecas/placa-morro.png",
    "imagewidth": 154,
    "imageheight": 162,
@@ -19181,7 +19949,7 @@
    }
   },
   {
-   "id": 438,
+   "id": 454,
    "image": "pecas/placa-vila-trilha.png",
    "imagewidth": 132,
    "imageheight": 162,
@@ -19239,7 +20007,7 @@
    }
   },
   {
-   "id": 439,
+   "id": 455,
    "image": "pecas/placa-vila.png",
    "imagewidth": 106,
    "imageheight": 162,
@@ -19297,7 +20065,7 @@
    }
   },
   {
-   "id": 440,
+   "id": 456,
    "image": "pecas/placa.png",
    "imagewidth": 50,
    "imageheight": 88,
@@ -19355,7 +20123,7 @@
    }
   },
   {
-   "id": 441,
+   "id": 457,
    "image": "pecas/poco.png",
    "imagewidth": 144,
    "imageheight": 234,
@@ -19413,7 +20181,7 @@
    }
   },
   {
-   "id": 442,
+   "id": 458,
    "image": "pecas/ponte.png",
    "imagewidth": 136,
    "imageheight": 126,
@@ -19431,7 +20199,7 @@
    ]
   },
   {
-   "id": 443,
+   "id": 459,
    "image": "pecas/ponte.png",
    "imagewidth": 136,
    "imageheight": 126,
@@ -19454,7 +20222,7 @@
    ]
   },
   {
-   "id": 444,
+   "id": 460,
    "image": "pecas/ponte_ruina.png",
    "imagewidth": 136,
    "imageheight": 124,
@@ -19477,7 +20245,7 @@
    ]
   },
   {
-   "id": 445,
+   "id": 461,
    "image": "pecas/ponte_chegada.png",
    "imagewidth": 328,
    "imageheight": 166,
@@ -19500,7 +20268,7 @@
    ]
   },
   {
-   "id": 446,
+   "id": 462,
    "image": "pecas/ponte_inteira.png",
    "imagewidth": 192,
    "imageheight": 152,
@@ -19523,7 +20291,7 @@
    ]
   },
   {
-   "id": 447,
+   "id": 463,
    "image": "pecas/porteira.png",
    "imagewidth": 70,
    "imageheight": 96,
@@ -19581,7 +20349,7 @@
    }
   },
   {
-   "id": 448,
+   "id": 464,
    "image": "pecas/poste.png",
    "imagewidth": 62,
    "imageheight": 120,
@@ -19639,7 +20407,7 @@
    }
   },
   {
-   "id": 449,
+   "id": 465,
    "image": "pecas/pote.png",
    "imagewidth": 36,
    "imageheight": 94,
@@ -19657,7 +20425,7 @@
    ]
   },
   {
-   "id": 450,
+   "id": 466,
    "image": "pecas/pote_noite.png",
    "imagewidth": 36,
    "imageheight": 94,
@@ -19680,7 +20448,7 @@
    ]
   },
   {
-   "id": 451,
+   "id": 467,
    "image": "pecas/prensa.png",
    "imagewidth": 76,
    "imageheight": 158,
@@ -19738,7 +20506,7 @@
    }
   },
   {
-   "id": 452,
+   "id": 468,
    "image": "pecas/prensa.png",
    "imagewidth": 76,
    "imageheight": 158,
@@ -19801,7 +20569,7 @@
    }
   },
   {
-   "id": 453,
+   "id": 469,
    "image": "pecas/prensa_pressing.png",
    "imagewidth": 74,
    "imageheight": 140,
@@ -19864,7 +20632,7 @@
    }
   },
   {
-   "id": 454,
+   "id": 470,
    "image": "pecas/prensa_ready.png",
    "imagewidth": 76,
    "imageheight": 158,
@@ -19927,7 +20695,7 @@
    }
   },
   {
-   "id": 455,
+   "id": 471,
    "image": "pecas/presepio.png",
    "imagewidth": 110,
    "imageheight": 138,
@@ -19985,7 +20753,7 @@
    }
   },
   {
-   "id": 456,
+   "id": 472,
    "image": "pecas/quarto-assoalho.png",
    "imagewidth": 388,
    "imageheight": 210,
@@ -20003,7 +20771,7 @@
    ]
   },
   {
-   "id": 457,
+   "id": 473,
    "image": "pecas/quarto-parede.png",
    "imagewidth": 440,
    "imageheight": 352,
@@ -20021,7 +20789,7 @@
    ]
   },
   {
-   "id": 458,
+   "id": 474,
    "image": "pecas/quarto-soleira.png",
    "imagewidth": 66,
    "imageheight": 50,
@@ -20039,7 +20807,7 @@
    ]
   },
   {
-   "id": 459,
+   "id": 475,
    "image": "pecas/rabanete.png",
    "imagewidth": 28,
    "imageheight": 54,
@@ -20057,7 +20825,7 @@
    ]
   },
   {
-   "id": 460,
+   "id": 476,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -20080,7 +20848,7 @@
    ]
   },
   {
-   "id": 461,
+   "id": 477,
    "image": "pecas/abobora_broto.png",
    "imagewidth": 14,
    "imageheight": 20,
@@ -20103,7 +20871,7 @@
    ]
   },
   {
-   "id": 462,
+   "id": 478,
    "image": "pecas/rabanete_jovem.png",
    "imagewidth": 22,
    "imageheight": 30,
@@ -20126,7 +20894,7 @@
    ]
   },
   {
-   "id": 463,
+   "id": 479,
    "image": "pecas/rabanete.png",
    "imagewidth": 28,
    "imageheight": 54,
@@ -20149,7 +20917,7 @@
    ]
   },
   {
-   "id": 464,
+   "id": 480,
    "image": "pecas/radio-de-pilha.png",
    "imagewidth": 72,
    "imageheight": 76,
@@ -20207,7 +20975,7 @@
    }
   },
   {
-   "id": 465,
+   "id": 481,
    "image": "pecas/rasgo-dobra-0.png",
    "imagewidth": 12,
    "imageheight": 174,
@@ -20265,7 +21033,7 @@
    }
   },
   {
-   "id": 466,
+   "id": 482,
    "image": "pecas/rasgo-dobra-1.png",
    "imagewidth": 20,
    "imageheight": 174,
@@ -20323,7 +21091,7 @@
    }
   },
   {
-   "id": 467,
+   "id": 483,
    "image": "pecas/rasgo-dobra-2.png",
    "imagewidth": 28,
    "imageheight": 172,
@@ -20381,7 +21149,7 @@
    }
   },
   {
-   "id": 468,
+   "id": 484,
    "image": "pecas/rasgo-dobra-3.png",
    "imagewidth": 34,
    "imageheight": 174,
@@ -20439,7 +21207,7 @@
    }
   },
   {
-   "id": 469,
+   "id": 485,
    "image": "pecas/rasgo-dobra-4.png",
    "imagewidth": 40,
    "imageheight": 172,
@@ -20497,7 +21265,7 @@
    }
   },
   {
-   "id": 470,
+   "id": 486,
    "image": "pecas/rasgo-dobra-5.png",
    "imagewidth": 46,
    "imageheight": 172,
@@ -20555,7 +21323,7 @@
    }
   },
   {
-   "id": 471,
+   "id": 487,
    "image": "pecas/rasgo-fundo.png",
    "imagewidth": 292,
    "imageheight": 186,
@@ -20613,7 +21381,7 @@
    }
   },
   {
-   "id": 472,
+   "id": 488,
    "image": "pecas/rasgo-relogio.png",
    "imagewidth": 22,
    "imageheight": 40,
@@ -20631,7 +21399,7 @@
    ]
   },
   {
-   "id": 473,
+   "id": 489,
    "image": "pecas/rasgo-termometro.png",
    "imagewidth": 12,
    "imageheight": 40,
@@ -20649,7 +21417,7 @@
    ]
   },
   {
-   "id": 474,
+   "id": 490,
    "image": "pecas/rede.png",
    "imagewidth": 178,
    "imageheight": 178,
@@ -20707,7 +21475,7 @@
    }
   },
   {
-   "id": 475,
+   "id": 491,
    "image": "pecas/regador.png",
    "imagewidth": 30,
    "imageheight": 38,
@@ -20765,7 +21533,7 @@
    }
   },
   {
-   "id": 476,
+   "id": 492,
    "image": "pecas/rocha.png",
    "imagewidth": 32,
    "imageheight": 30,
@@ -20823,7 +21591,7 @@
    }
   },
   {
-   "id": 477,
+   "id": 493,
    "image": "pecas/rocha.png",
    "imagewidth": 32,
    "imageheight": 30,
@@ -20886,7 +21654,7 @@
    }
   },
   {
-   "id": 478,
+   "id": 494,
    "image": "pecas/rocha_grande.png",
    "imagewidth": 68,
    "imageheight": 88,
@@ -20949,7 +21717,7 @@
    }
   },
   {
-   "id": 479,
+   "id": 495,
    "image": "pecas/rocha_pequena-cobre.png",
    "imagewidth": 32,
    "imageheight": 30,
@@ -21012,7 +21780,7 @@
    }
   },
   {
-   "id": 480,
+   "id": 496,
    "image": "pecas/rocha_pequena-prata.png",
    "imagewidth": 32,
    "imageheight": 30,
@@ -21075,7 +21843,7 @@
    }
   },
   {
-   "id": 481,
+   "id": 497,
    "image": "pecas/rocha_pequena-ouro.png",
    "imagewidth": 32,
    "imageheight": 30,
@@ -21138,7 +21906,7 @@
    }
   },
   {
-   "id": 482,
+   "id": 498,
    "image": "pecas/rocha_grande-cobre.png",
    "imagewidth": 68,
    "imageheight": 88,
@@ -21201,7 +21969,7 @@
    }
   },
   {
-   "id": 483,
+   "id": 499,
    "image": "pecas/rocha_grande-prata.png",
    "imagewidth": 68,
    "imageheight": 88,
@@ -21264,7 +22032,7 @@
    }
   },
   {
-   "id": 484,
+   "id": 500,
    "image": "pecas/rocha_grande-ouro.png",
    "imagewidth": 68,
    "imageheight": 88,
@@ -21327,7 +22095,7 @@
    }
   },
   {
-   "id": 485,
+   "id": 501,
    "image": "pecas/rochedo.png",
    "imagewidth": 76,
    "imageheight": 110,
@@ -21385,7 +22153,7 @@
    }
   },
   {
-   "id": 486,
+   "id": 502,
    "image": "pecas/roda-d-agua.png",
    "imagewidth": 224,
    "imageheight": 242,
@@ -21443,7 +22211,7 @@
    }
   },
   {
-   "id": 487,
+   "id": 503,
    "image": "pecas/semente-mao.png",
    "imagewidth": 6,
    "imageheight": 8,
@@ -21501,7 +22269,7 @@
    }
   },
   {
-   "id": 488,
+   "id": 504,
    "image": "pecas/silo.png",
    "imagewidth": 160,
    "imageheight": 314,
@@ -21559,7 +22327,7 @@
    }
   },
   {
-   "id": 489,
+   "id": 505,
    "image": "pecas/sino-de-vento.png",
    "imagewidth": 60,
    "imageheight": 122,
@@ -21617,7 +22385,7 @@
    }
   },
   {
-   "id": 490,
+   "id": 506,
    "image": "pecas/tapete-de-fuxico.png",
    "imagewidth": 88,
    "imageheight": 48,
@@ -21675,7 +22443,7 @@
    }
   },
   {
-   "id": 491,
+   "id": 507,
    "image": "pecas/termometro.png",
    "imagewidth": 30,
    "imageheight": 72,
@@ -21733,7 +22501,7 @@
    }
   },
   {
-   "id": 492,
+   "id": 508,
    "image": "pecas/tocha.png",
    "imagewidth": 34,
    "imageheight": 118,
@@ -21791,7 +22559,7 @@
    }
   },
   {
-   "id": 493,
+   "id": 509,
    "image": "pecas/toco.png",
    "imagewidth": 42,
    "imageheight": 42,
@@ -21849,7 +22617,7 @@
    }
   },
   {
-   "id": 494,
+   "id": 510,
    "image": "pecas/toco_muda.png",
    "imagewidth": 44,
    "imageheight": 132,
@@ -21912,7 +22680,7 @@
    }
   },
   {
-   "id": 495,
+   "id": 511,
    "image": "pecas/tomate.png",
    "imagewidth": 36,
    "imageheight": 96,
@@ -21930,7 +22698,7 @@
    ]
   },
   {
-   "id": 496,
+   "id": 512,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -21953,7 +22721,7 @@
    ]
   },
   {
-   "id": 497,
+   "id": 513,
    "image": "pecas/algodao_broto.png",
    "imagewidth": 14,
    "imageheight": 20,
@@ -21976,7 +22744,7 @@
    ]
   },
   {
-   "id": 498,
+   "id": 514,
    "image": "pecas/tomate_jovem.png",
    "imagewidth": 18,
    "imageheight": 28,
@@ -21999,7 +22767,7 @@
    ]
   },
   {
-   "id": 499,
+   "id": 515,
    "image": "pecas/tomate_flor.png",
    "imagewidth": 34,
    "imageheight": 92,
@@ -22022,7 +22790,7 @@
    ]
   },
   {
-   "id": 500,
+   "id": 516,
    "image": "pecas/tomate_verde.png",
    "imagewidth": 36,
    "imageheight": 96,
@@ -22045,7 +22813,7 @@
    ]
   },
   {
-   "id": 501,
+   "id": 517,
    "image": "pecas/tomate.png",
    "imagewidth": 36,
    "imageheight": 96,
@@ -22068,7 +22836,7 @@
    ]
   },
   {
-   "id": 502,
+   "id": 518,
    "image": "pecas/tora.png",
    "imagewidth": 26,
    "imageheight": 38,
@@ -22126,7 +22894,7 @@
    }
   },
   {
-   "id": 503,
+   "id": 519,
    "image": "pecas/torre.png",
    "imagewidth": 304,
    "imageheight": 732,
@@ -22184,7 +22952,7 @@
    }
   },
   {
-   "id": 504,
+   "id": 520,
    "image": "pecas/torre.png",
    "imagewidth": 304,
    "imageheight": 732,
@@ -22247,7 +23015,7 @@
    }
   },
   {
-   "id": 505,
+   "id": 521,
    "image": "pecas/torre_ruina.png",
    "imagewidth": 264,
    "imageheight": 608,
@@ -22310,7 +23078,7 @@
    }
   },
   {
-   "id": 506,
+   "id": 522,
    "image": "pecas/tufo.png",
    "imagewidth": 18,
    "imageheight": 26,
@@ -22328,7 +23096,7 @@
    ]
   },
   {
-   "id": 507,
+   "id": 523,
    "image": "pecas/tufo_p.png",
    "imagewidth": 10,
    "imageheight": 18,
@@ -22351,7 +23119,7 @@
    ]
   },
   {
-   "id": 508,
+   "id": 524,
    "image": "pecas/tufo.png",
    "imagewidth": 18,
    "imageheight": 26,
@@ -22374,7 +23142,7 @@
    ]
   },
   {
-   "id": 509,
+   "id": 525,
    "image": "pecas/tufo_g.png",
    "imagewidth": 24,
    "imageheight": 34,
@@ -22397,7 +23165,7 @@
    ]
   },
   {
-   "id": 510,
+   "id": 526,
    "image": "pecas/tufo_capim.png",
    "imagewidth": 14,
    "imageheight": 28,
@@ -22420,7 +23188,7 @@
    ]
   },
   {
-   "id": 511,
+   "id": 527,
    "image": "pecas/tufo_flor.png",
    "imagewidth": 18,
    "imageheight": 26,
@@ -22443,7 +23211,7 @@
    ]
   },
   {
-   "id": 512,
+   "id": 528,
    "image": "pecas/tufo_ralo.png",
    "imagewidth": 14,
    "imageheight": 18,
@@ -22466,7 +23234,7 @@
    ]
   },
   {
-   "id": 513,
+   "id": 529,
    "image": "pecas/varal-de-roupas.png",
    "imagewidth": 102,
    "imageheight": 140,
@@ -22524,7 +23292,7 @@
    }
   },
   {
-   "id": 514,
+   "id": 530,
    "image": "pecas/vaso-de-flor.png",
    "imagewidth": 48,
    "imageheight": 100,
@@ -22582,7 +23350,7 @@
    }
   },
   {
-   "id": 515,
+   "id": 531,
    "image": "pecas/venda.png",
    "imagewidth": 352,
    "imageheight": 388,
@@ -22640,7 +23408,7 @@
    }
   },
   {
-   "id": 516,
+   "id": 532,
    "image": "pecas/viola-caipira.png",
    "imagewidth": 54,
    "imageheight": 144,
@@ -22698,7 +23466,7 @@
    }
   },
   {
-   "id": 517,
+   "id": 533,
    "image": "pecas/viveiro-passaro-bicando.png",
    "imagewidth": 20,
    "imageheight": 24,
@@ -22716,7 +23484,7 @@
    ]
   },
   {
-   "id": 518,
+   "id": 534,
    "image": "pecas/viveiro-passaro-pousado.png",
    "imagewidth": 20,
    "imageheight": 24,
@@ -22734,7 +23502,7 @@
    ]
   },
   {
-   "id": 519,
+   "id": 535,
    "image": "pecas/viveiro-passaro-saltando.png",
    "imagewidth": 20,
    "imageheight": 28,
@@ -22752,7 +23520,7 @@
    ]
   },
   {
-   "id": 520,
+   "id": 536,
    "image": "pecas/viveiro.png",
    "imagewidth": 142,
    "imageheight": 152,
@@ -22810,7 +23578,7 @@
    }
   },
   {
-   "id": 521,
+   "id": 537,
    "image": "pecas/viveiro.png",
    "imagewidth": 142,
    "imageheight": 152,
@@ -22873,7 +23641,7 @@
    }
   },
   {
-   "id": 522,
+   "id": 538,
    "image": "pecas/viveiro_consertado.png",
    "imagewidth": 140,
    "imageheight": 146,
@@ -22936,7 +23704,7 @@
    }
   },
   {
-   "id": 523,
+   "id": 539,
    "image": "pecas/zona-mina-agulhas-baixas.png",
    "imagewidth": 30,
    "imageheight": 50,
@@ -22954,7 +23722,7 @@
    ]
   },
   {
-   "id": 524,
+   "id": 540,
    "image": "pecas/zona-mina-agulhas.png",
    "imagewidth": 48,
    "imageheight": 78,
@@ -22972,7 +23740,7 @@
    ]
   },
   {
-   "id": 525,
+   "id": 541,
    "image": "pecas/zona-mina-crista.png",
    "imagewidth": 118,
    "imageheight": 250,
@@ -22990,7 +23758,7 @@
    ]
   },
   {
-   "id": 526,
+   "id": 542,
    "image": "pecas/zona-mina-lajes.png",
    "imagewidth": 108,
    "imageheight": 206,
@@ -23008,7 +23776,7 @@
    ]
   },
   {
-   "id": 527,
+   "id": 543,
    "image": "pecas/zona-mina-trilhos.png",
    "imagewidth": 90,
    "imageheight": 54,
@@ -23026,7 +23794,7 @@
    ]
   },
   {
-   "id": 528,
+   "id": 544,
    "image": "pecas/zona-sitio-argila.png",
    "imagewidth": 28,
    "imageheight": 42,
@@ -23044,7 +23812,7 @@
    ]
   },
   {
-   "id": 529,
+   "id": 545,
    "image": "pecas/zona-sitio-cogumelo.png",
    "imagewidth": 28,
    "imageheight": 40,
@@ -23062,7 +23830,7 @@
    ]
   },
   {
-   "id": 530,
+   "id": 546,
    "image": "pecas/zona-sitio-pequi.png",
    "imagewidth": 24,
    "imageheight": 40,
@@ -23080,7 +23848,7 @@
    ]
   },
   {
-   "id": 531,
+   "id": 547,
    "image": "pecas/zona-sitio-pinhao.png",
    "imagewidth": 22,
    "imageheight": 40,

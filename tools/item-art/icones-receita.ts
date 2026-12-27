@@ -348,7 +348,9 @@ function moqueca(): Canvas {
 
 function ovoCozido(): Canvas {
   const c = canvas()
-  plate(c, 16, 23, 15, 5.5)
+  // a plate in the shade of the eggs, or their white and its white run together
+  ball(c, 16, 23, 15, 5.5, 'algodao', { base: -1, range: 1, dome: 0.25 })
+  ball(c, 16, 22.5, 10.8, 3.4, 'algodao', { base: -2, range: 1, dome: 0.1 })
   // one whole, standing behind, and one cut in half: the round yolk is what says egg
   ball(c, 22, 15.5, 6, 6.5, 'algodao', { base: 1, range: 2, shadow: 1 })
   ball(c, 22, 12, 4.8, 6, 'algodao', { base: 1, range: 2 })
@@ -361,23 +363,21 @@ function ovoCozido(): Canvas {
 
 function pamonha(): Canvas {
   const c = canvas()
-  // the corn dough, showing where the husk opens
-  tiltedBall(c, 21, 14, 9.5, 6.4, -0.4, 'milho', { base: 0, range: 2 })
-  for (let y = 5; y < 23; y++)
-    for (let x = 12; x < 31; x++) if (c.px[y]?.[x] && speck(x, y, 4, 5)) nudge(c, x, y, x % 2 ? 1 : -1)
+  // the steamed dough, smooth and round where the husk opens: grains would read as an ear of corn
+  tiltedBall(c, 20.5, 14.5, 9, 6.6, -0.4, 'milho', { base: 1, range: 1, dome: 0.8 })
+  line([21, 10], [25, 9], (x, y) => put(c, x, y, 'algodao', 1))
+  put(c, 26, 10, 'algodao', 1)
   // the parcel of husk, folded, and two strips peeled back from its mouth
-  leaf(c, [15, 11], [27, 3], 6, 'grama', { base: 0, veins: 3, shadow: 1 })
-  leaf(c, [17, 22], [30, 20], 6, 'grama', { base: -1, veins: 3, shadow: 1 })
+  leaf(c, [15, 11], [26, 3], 6, 'grama', { base: 0, veins: 3, shadow: 1 })
+  leaf(c, [17, 22], [30, 21], 6, 'grama', { base: -1, veins: 3, shadow: 1 })
   tiltedBall(c, 11, 18.5, 10, 6.6, -0.4, 'grama', { base: 0, range: 2, cut: (x, y) => x - y * 0.4 > 11, shadow: 1 })
   for (const k of [-4, 0, 4]) line([4, 20 + k * 0.9], [16, 15 + k], (x, y) => nudge(c, x, y, -1))
   leaf(c, [5, 21], [1, 27], 4, 'grama', { base: -1 })
-  // tied with a strip of straw, a few silks at the mouth
+  // tied with a strip of straw
   line([10, 12], [14, 25], (x, y) => {
     put(c, x, y, 'palha', 1)
     put(c, x + 1, y, 'palha', -1)
   })
-  line([26, 9], [29, 6], (x, y) => put(c, x, y, 'palha', 2))
-  line([28, 12], [29, 11], (x, y) => put(c, x, y, 'palha', 1))
   return c
 }
 

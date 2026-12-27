@@ -1,0 +1,790 @@
+{
+ "id": "maquete-cozinha",
+ "label": "Maquete da casa: a cozinha",
+ "footprint": false,
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "Uma casa inteira em miniatura: tábuas, reboco, ladrilho e móveis na mesma peça."
+  },
+  {
+   "axis": "colours",
+   "why": "Uma casa inteira em miniatura: tábuas, reboco, ladrilho e móveis na mesma peça."
+  }
+ ],
+ "note": "The room the first renovation adds (#804), on the same origin as maquete-quarto.",
+ "parts": [
+  {
+   "id": "piso",
+   "material": "@tijolo",
+   "shape": {
+    "solid": "box",
+    "size": [
+     136,
+     6,
+     204
+    ],
+    "at": [
+     102,
+     -3,
+     0
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "ladrilhos",
+   "outline": false,
+   "pixels": {
+    "at": [
+     102,
+     0,
+     102
+    ],
+    "on": {
+     "part": "piso",
+     "face": "top",
+     "light": false
+    },
+    "legend": {
+     "a": "@terra+2",
+     "l": "@terra+3",
+     "x": "@tijolo+1",
+     "L": "@tijolo+2",
+     "j": "@tijolo-1"
+    },
+    "rows": [
+     "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj",
+     "jllllllllllljLLLLLLLLLLLjllllllllllljLLLLLLLLLLL",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj",
+     "jLLLLLLLLLLLjllllllllllljLLLLLLLLLLLjlllllllllll",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj",
+     "jllllllllllljLLLLLLLLLLLjllllllllllljLLLLLLLLLLL",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj",
+     "jLLLLLLLLLLLjllllllllllljLLLLLLLLLLLjlllllllllll",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj",
+     "jllllllllllljLLLLLLLLLLLjllllllllllljLLLLLLLLLLL",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxx",
+     "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj",
+     "jLLLLLLLLLLLjllllllllllljLLLLLLLLLLLjlllllllllll",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa",
+     "jLxxxxxxxxxxjlaaaaaaaaaajLxxxxxxxxxxjlaaaaaaaaaa"
+    ]
+   }
+  },
+  {
+   "id": "testeira",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     138,
+     6,
+     206
+    ],
+    "at": [
+     102,
+     -5,
+     0
+    ]
+   }
+  },
+  {
+   "id": "parede",
+   "material": "reboco",
+   "shape": {
+    "solid": "box",
+    "size": [
+     136,
+     58,
+     6
+    ],
+    "at": [
+     102,
+     29,
+     -99
+    ]
+   }
+  },
+  {
+   "id": "rodape",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     136,
+     6,
+     2
+    ],
+    "at": [
+     102,
+     3,
+     -95
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "viga",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     136,
+     7,
+     10
+    ],
+    "at": [
+     102,
+     58,
+     -99
+    ]
+   }
+  },
+  {
+   "id": "esteios",
+   "material": "@madeira-escura",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       10,
+       62,
+       11
+      ],
+      "at": [
+       166,
+       29,
+       -99
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       9,
+       63,
+       12
+      ],
+      "at": [
+       34,
+       29,
+       -99
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "janela",
+   "material": "@janela",
+   "shape": {
+    "solid": "box",
+    "size": [
+     30,
+     20,
+     3
+    ],
+    "at": [
+     142.79999999999998,
+     38,
+     -96
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "caixilho",
+   "material": "@madeira-escura",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       36,
+       3,
+       5
+      ],
+      "at": [
+       142.79999999999998,
+       49,
+       -95
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       38,
+       4,
+       8
+      ],
+      "at": [
+       142.79999999999998,
+       27,
+       -93
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       3,
+       22,
+       5
+      ],
+      "at": [
+       126.79999999999998,
+       38,
+       -95
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       3,
+       22,
+       5
+      ],
+      "at": [
+       158.79999999999998,
+       38,
+       -95
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       3,
+       20,
+       4
+      ],
+      "at": [
+       142.79999999999998,
+       38,
+       -95
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "armario",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     24,
+     42,
+     16
+    ],
+    "at": [
+     51.679999999999986,
+     21,
+     -87
+    ]
+   }
+  },
+  {
+   "id": "armario-topo",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     28,
+     4,
+     20
+    ],
+    "at": [
+     51.679999999999986,
+     43,
+     -87
+    ]
+   }
+  },
+  {
+   "id": "louca",
+   "outline": false,
+   "pixels": {
+    "at": [
+     51.679999999999986,
+     25,
+     0
+    ],
+    "on": {
+     "part": "armario",
+     "face": "front",
+     "light": false
+    },
+    "legend": {
+     "k": "@madeira-escura-3",
+     "p": "@algodao",
+     "a": "@agua+1"
+    },
+    "rows": [
+     "kkkkkkkk",
+     "kpakpakk",
+     "kpakpakk",
+     "kkkkkkkk"
+    ]
+   }
+  },
+  {
+   "id": "fogao",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "size": [
+     58,
+     24,
+     30
+    ],
+    "at": [
+     100.30000000000001,
+     12,
+     -78.88
+    ]
+   }
+  },
+  {
+   "id": "fogao-pe",
+   "material": "@telhado",
+   "shape": {
+    "solid": "box",
+    "size": [
+     61,
+     5,
+     33
+    ],
+    "at": [
+     100.30000000000001,
+     2.5,
+     -78.88
+    ]
+   }
+  },
+  {
+   "id": "fogao-tampo",
+   "material": "@telhado",
+   "shape": {
+    "solid": "box",
+    "size": [
+     63,
+     5,
+     35
+    ],
+    "at": [
+     100.30000000000001,
+     26,
+     -78.88
+    ]
+   },
+   "values": {
+    "brightness": 0.12
+   }
+  },
+  {
+   "id": "chapa",
+   "material": "@ferro",
+   "shape": {
+    "solid": "box",
+    "size": [
+     34,
+     2,
+     24
+    ],
+    "at": [
+     109.30000000000001,
+     29,
+     -78.88
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "chamine",
+   "material": "@tijolo",
+   "shape": {
+    "solid": "box",
+    "size": [
+     20,
+     50,
+     18
+    ],
+    "at": [
+     82.30000000000001,
+     53,
+     -84.88
+    ]
+   },
+   "values": {
+    "brightness": 0.06
+   }
+  },
+  {
+   "id": "chamine-boca",
+   "material": "@tijolo",
+   "shape": {
+    "solid": "box",
+    "size": [
+     25,
+     6,
+     23
+    ],
+    "at": [
+     82.30000000000001,
+     80,
+     -84.88
+    ]
+   },
+   "values": {
+    "brightness": -0.1
+   }
+  },
+  {
+   "id": "chamine-fundo",
+   "material": "@contorno",
+   "shape": {
+    "solid": "box",
+    "size": [
+     13,
+     1,
+     11
+    ],
+    "at": [
+     82.30000000000001,
+     83,
+     -84.88
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "fiadas",
+   "outline": false,
+   "pixels": {
+    "at": [
+     82.30000000000001,
+     30,
+     0
+    ],
+    "on": {
+     "part": "chamine",
+     "face": "front",
+     "light": false
+    },
+    "legend": {
+     "t": "@tijolo-2"
+    },
+    "rows": [
+     "ttttttt",
+     "..t....",
+     "..t....",
+     "ttttttt",
+     ".....t.",
+     ".....t.",
+     "ttttttt",
+     "..t....",
+     "..t...."
+    ]
+   }
+  },
+  {
+   "id": "panela",
+   "material": "@agua",
+   "shape": {
+    "solid": "cylinder",
+    "r": 10,
+    "h": 13,
+    "at": [
+     108.30000000000001,
+     36,
+     -76.88
+    ]
+   }
+  },
+  {
+   "id": "tampa",
+   "material": "@algodao",
+   "shape": {
+    "union": [
+     {
+      "solid": "cylinder",
+      "r": 10.5,
+      "h": 4,
+      "at": [
+       108.30000000000001,
+       44,
+       -76.88
+      ]
+     },
+     {
+      "solid": "sphere",
+      "r": 3,
+      "at": [
+       108.30000000000001,
+       48,
+       -76.88
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "fogo",
+   "outline": false,
+   "pixels": {
+    "at": [
+     90.30000000000001,
+     5,
+     0
+    ],
+    "on": {
+     "part": "fogao",
+     "face": "front",
+     "light": false
+    },
+    "legend": {
+     "t": "@tijolo",
+     "k": "@contorno",
+     "o": "@laranja",
+     "g": "@milho+1"
+    },
+    "rows": [
+     "..ttt..",
+     ".tkkkt.",
+     "tkkokkt",
+     "tkoogkt",
+     "tkoggot",
+     "tkgggot"
+    ]
+   }
+  },
+  {
+   "id": "lenha",
+   "outline": false,
+   "pixels": {
+    "at": [
+     114.30000000000001,
+     5,
+     0
+    ],
+    "on": {
+     "part": "fogao",
+     "face": "front",
+     "light": false
+    },
+    "legend": {
+     "k": "@contorno",
+     "a": "@madeira",
+     "b": "@palha"
+    },
+    "rows": [
+     ".kkkk.",
+     "kabkak",
+     "kaabab",
+     "kkaaak"
+    ]
+   }
+  },
+  {
+   "id": "pia",
+   "material": "@couve",
+   "shape": {
+    "solid": "box",
+    "size": [
+     34,
+     21,
+     24
+    ],
+    "at": [
+     150.28,
+     10.5,
+     -83
+    ]
+   }
+  },
+  {
+   "id": "pia-tampo",
+   "material": "@sombra",
+   "shape": {
+    "solid": "box",
+    "size": [
+     37,
+     5,
+     27
+    ],
+    "at": [
+     150.28,
+     23,
+     -83
+    ]
+   }
+  },
+  {
+   "id": "cuba",
+   "material": "@agua-brilho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     18,
+     1,
+     13
+    ],
+    "at": [
+     145.28,
+     25.4,
+     -82
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "torneira",
+   "material": "@milho",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       3,
+       11,
+       3
+      ],
+      "at": [
+       145.28,
+       31,
+       -93
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       3,
+       3,
+       9
+      ],
+      "at": [
+       145.28,
+       36,
+       -90
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": -0.1
+   }
+  },
+  {
+   "id": "tapete",
+   "material": "@capacho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     46,
+     2,
+     20
+    ],
+    "at": [
+     100.30000000000001,
+     1,
+     -44.879999999999995
+    ]
+   }
+  },
+  {
+   "id": "tapete-faixas",
+   "material": "@telhado",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       5,
+       2.6,
+       20
+      ],
+      "at": [
+       82.30000000000001,
+       1,
+       -44.879999999999995
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       5,
+       2.6,
+       20
+      ],
+      "at": [
+       118.30000000000001,
+       1,
+       -44.879999999999995
+      ]
+     }
+    ]
+   },
+   "outline": false,
+   "values": {
+    "brightness": 0.1
+   }
+  }
+ ]
+}

@@ -2,6 +2,7 @@ import { FISH, fishItemId } from '../fishing/catalogue'
 import { COOP_ITEM_ID } from '../items/coop'
 import { BARN_ITEM_ID } from '../items/barn'
 import { MONJOLO } from './monjolo'
+import { OVEN } from './oven'
 
 /** In a recipe, any common fish. A rare one never goes in the pan (Lucas 2026-12-26). */
 export const COMMON_FISH = 'peixe-comum'
@@ -20,10 +21,10 @@ export function itemsServingAs(itemId: string): readonly string[] {
 /** The house renovation that brings the kitchen (`houseTierOf`). */
 export const KITCHEN_TIER = 1
 
-/** The stove of the farmhouse's kitchen (#803). It burns no wood: cooking takes the farmer's own energy (Lucas). */
+/** The wood stove of the farmhouse's kitchen (#803). */
 export const STOVE = {
-  /** Energy each unit that goes in the pan costs. */
-  energyPerUnit: 1,
+  /** One a dish, as the oven burns. Cooking takes none of the farmer's own energy (Lucas 2026-12-27). */
+  fuel: OVEN.fuel,
   /** `energy` is what eating gives, `work` what making it is worth as XP (`cookingXp`). Numbers: Lucas 2026-12-27. */
   recipes: [
     {
@@ -136,9 +137,4 @@ export function stoveRecipeFor(product: string): StoveRecipe | undefined {
 
 export function isStoveProduct(value: unknown): value is StoveProduct {
   return STOVE.recipes.some(({ product }) => product === value)
-}
-
-/** The farmer's energy that cooking a recipe takes. */
-export function cookingEnergyOf({ ingredients }: { ingredients: readonly Ingredient[] }): number {
-  return STOVE.energyPerUnit * ingredients.reduce((sum, { units }) => sum + units, 0)
 }

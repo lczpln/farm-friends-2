@@ -4,7 +4,6 @@ import {
   checkPlace,
   cloneDoc,
   COMMON_FISH,
-  cookingEnergyOf,
   countOf,
   createPlayerDoc,
   defaultStarterLook,
@@ -51,23 +50,24 @@ function farmer(level: number) {
 function stocked(product: StoveProduct, quality = 0) {
   const recipe = stoveRecipeFor(product)!
   const doc = farmer(recipe.level)
+  addItem(doc.inventory, STOVE.fuel, 1)
   for (const { itemId, units } of recipe.ingredients) addItem(doc.inventory, itemsServingAs(itemId)[0]!, units, quality)
   return doc
 }
 
 describe('the stove', () => {
   it.each([
-    ['sashimi', 15, 2, 10, 1, 180, 31],
-    ['pamonha', 15, 10, 15, 2, 1200, 61],
-    ['peixe-frito', 19, 8, 18, 3, 2100, 127],
-    ['moqueca', 21, 25, 22, 5, 4400, 267],
-    ['ovo-cozido', 22, 5, 15, 1, 1050, 53],
-    ['cuscuz-com-ovo', 23, 12, 18, 2, 3200, 133],
-    ['omelete-caipira', 24, 20, 20, 4, 5000, 240],
-    ['bolo-de-fuba', 30, 30, 25, 5, 9800, 320],
+    ['sashimi', 15, 2, 10, 180, 31],
+    ['pamonha', 15, 10, 15, 1200, 61],
+    ['peixe-frito', 19, 8, 18, 2100, 127],
+    ['moqueca', 21, 25, 22, 4400, 267],
+    ['ovo-cozido', 22, 5, 15, 1050, 53],
+    ['cuscuz-com-ovo', 23, 12, 18, 3200, 133],
+    ['omelete-caipira', 24, 20, 20, 5000, 240],
+    ['bolo-de-fuba', 30, 30, 25, 9800, 320],
   ] as const)(
-    'cooks %s for the farmer energy alone and gives its XP as it is taken out',
-    (product, level, minutes, energy, cost, price, xp) => {
+    'cooks %s on one lenha and gives its XP as it is taken out',
+    (product, level, minutes, energy, price, xp) => {
       const doc = stocked(product, 1)
       const before = energyAt(doc.energy, now)
       doc.progress.level = level - 1
@@ -75,7 +75,7 @@ describe('the stove', () => {
       doc.progress.level = level
       expect(cook(doc, product, now)).toBeNull()
       expect(doc.inventory).toEqual([])
-      expect(energyAt(doc.energy, now)).toBe(before - cost)
+      expect(energyAt(doc.energy, now)).toBe(before)
 
       const ready = now + minutes * MINUTE_MS
       const later = cloneDoc(doc)
@@ -118,6 +118,7 @@ describe('the stove', () => {
     addItem(doc.inventory, 'peixe-bagre', 2)
     expect(itemsServingAs(COMMON_FISH)).not.toContain('peixe-dourado')
     addItem(doc.inventory, 'fuba', 2)
+    addItem(doc.inventory, STOVE.fuel, 2)
     addItem(doc.inventory, 'peixe-lambari', 1)
     expect(cook(doc, 'peixe-frito', now)).toBeNull()
     expect(countOf(doc.inventory, 'peixe-lambari')).toBe(0)
@@ -148,7 +149,7 @@ describe('the stove', () => {
     expect(panLoadOf(stock.slice(0, 3), ingredients)).toBeNull()
   })
 
-  it('changes nothing without the kitchen, an ingredient or the energy', () => {
+  it('changes nothing without the kitchen, an ingredient or the wood', () => {
     const refused = (doc: ReturnType<typeof farmer>, reason: string) => {
       const before = cloneDoc(doc)
       expect(cook(doc, 'peixe-frito', now)).toBe(reason)
@@ -160,9 +161,9 @@ describe('the stove', () => {
     const short = stocked('peixe-frito')
     short.inventory.pop()
     refused(short, FARM_REFUSAL.notEnoughItems)
-    const tired = stocked('peixe-frito')
-    tired.energy.current = cookingEnergyOf(stoveRecipeFor('peixe-frito')!) - 1
-    refused(tired, FARM_REFUSAL.noEnergy)
+    const cold = stocked('peixe-frito')
+    cold.inventory.shift()
+    refused(cold, FARM_REFUSAL.notEnoughItems)
   })
 
   it('keeps the dish on the stove, XP and all, while the Bolsa is full', () => {

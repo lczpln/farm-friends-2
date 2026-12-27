@@ -1,14 +1,13 @@
 import { QUALITY_TIERS } from '../constants/player'
 import {
-  cookingEnergyOf,
   itemsServingAs,
   KITCHEN_TIER,
+  STOVE,
   stoveRecipeFor,
   type Ingredient,
   type StoveProduct,
 } from '../constants/stove'
 import { MINUTE_MS } from '../constants/time'
-import { spendEnergy } from '../energy/energy'
 import { FARM_REFUSAL, type FarmRefusal } from '../farming/plots'
 import { countOf, removeItem } from '../inventory/inventory'
 import { itemInfo } from '../items/catalogue'
@@ -71,8 +70,8 @@ export function cook(doc: PlayerDoc, product: StoveProduct, now: EpochMs): FarmR
   const recipe = stoveRecipeFor(product)
   if (!recipe || doc.progress.level < recipe.level) return FARM_REFUSAL.locked
   const load = panLoadOf(doc.inventory, recipe.ingredients)
-  if (!load) return FARM_REFUSAL.notEnoughItems
-  if (!spendEnergy(doc.energy, cookingEnergyOf(recipe), now)) return FARM_REFUSAL.noEnergy
+  if (!load || !countOf(doc.inventory, STOVE.fuel)) return FARM_REFUSAL.notEnoughItems
+  removeItem(doc.inventory, STOVE.fuel, 1)
   for (const { itemId, qty, quality } of load.taken) removeItem(doc.inventory, itemId, qty, quality)
   doc.stove = { product, quality: load.quality, startedAt: now, readyAt: now + recipe.minutes * MINUTE_MS }
   return null

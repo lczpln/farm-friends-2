@@ -344,8 +344,17 @@ export const GATE_PLAQUE_ART = {
   medallion: { w: 24, h: 24 },
 } as const
 
+/** Tio Cedinho's little model of the house (#201): the board with today's bedroom, and each room that joins it. */
+export const HOUSE_MODEL_SCENE = { bedroom: 'hud-maquete-quarto', kitchen: 'hud-maquete-cozinha' } as const
+/** Their sizes in density-1 art px, and where in each picture the middle of the whole house stands: it joins them. */
+export const HOUSE_MODEL_ART = {
+  bedroom: { w: 110, h: 70, origin: { x: 55, y: 39 } },
+  kitchen: { w: 64, h: 48, origin: { x: 14, y: 21.5 } },
+} as const
+
 export const SCREEN_SCENE_IDS: readonly string[] = [
   ...Object.values(VILLAGE_SCENE),
+  ...Object.values(HOUSE_MODEL_SCENE),
   ...Object.values(TRAIL_SCENE),
   ...Object.values(GATE_PLAQUE_SCENE),
   ...Object.values(ENTRY_SCENE),
