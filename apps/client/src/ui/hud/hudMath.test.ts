@@ -1,18 +1,7 @@
 import { HOUR_MS, levelSpan, OVEN } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { MEAL_RING, XP_RING } from '../../constants/hud'
-import { ART_PORTRAIT_WIDTH_PX } from '../../constants/render'
-import { AREA_SLOT } from '../../constants/workArea'
-import {
-  energySegments,
-  fanFirstX,
-  isDaytime,
-  mealClock,
-  restedReach,
-  ringPixel,
-  ringPoint,
-  segmentSpans,
-} from './hudMath'
+import { energySegments, isDaytime, mealClock, restedReach, ringPixel, ringPoint, segmentSpans } from './hudMath'
 
 describe('energy bar', () => {
   it('cuts the energy into segments of ten, the last one part full', () => {
@@ -114,23 +103,5 @@ describe('meal countdown', () => {
     expect(px(mid)).toBe('none')
     expect(px(mid + band)).toMatch(/^gold/)
     expect(px(mid - band)).toMatch(/^groove/)
-  })
-})
-
-describe('fan of work areas', () => {
-  const { fanStep, size } = AREA_SLOT
-  const last = (first: number, slots: number) => first + (slots - 1) * fanStep + size / 2
-
-  it('stays over the chip while there is room', () => {
-    expect(fanFirstX(3, 180, 400)).toBe(180 - fanStep)
-  })
-
-  it('moves left as a whole to leave the microphone the gap its slots have', () => {
-    expect(last(fanFirstX(5, 280, 300), 5)).toBe(300 - (fanStep - size))
-  })
-
-  it('has room for the five shapes of diamond on the narrowest screen', () => {
-    const micLeft = ART_PORTRAIT_WIDTH_PX - 2 * size
-    expect(fanFirstX(5, ART_PORTRAIT_WIDTH_PX / 2, micLeft) - size / 2).toBeGreaterThan(0)
   })
 })

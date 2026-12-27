@@ -1442,7 +1442,6 @@ export class FarmScene extends Phaser.Scene {
           workFlow: this.workFlow,
           costTag: this.ui.costTag,
           refreshChip: () => this.touch.refreshToolChip(),
-          fanRight: () => this.voice?.left ?? this.scale.width,
         })
       : undefined
     const returning = new Map<number, { frame: MachineId; point: { x: number; y: number } }>()

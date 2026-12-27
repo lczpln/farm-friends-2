@@ -65,11 +65,6 @@ export class MicButton {
     return this.disc.y - this.disc.height / 2
   }
 
-  /** The button's left edge on the screen: what opens beside it stops short of it. */
-  get left(): number {
-    return this.disc.x - this.disc.width / 2
-  }
-
   /** The button's middle on the screen (scripted checks tap it). */
   get centre(): { x: number; y: number } {
     return { x: this.disc.x, y: this.disc.y }

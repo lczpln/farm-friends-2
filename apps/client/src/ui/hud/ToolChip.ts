@@ -27,7 +27,7 @@ export interface ToolLook {
 export interface AreaSlotInput {
   /** A tap: the next shape. */
   tap: () => void
-  /** A long press: the fan of shapes over the slot (its centre and the chip's top, screen art px). */
+  /** A long press: the fan of shapes centred over the chip (the chip's middle and top, screen art px). */
   hold: (centreX: number, chipTop: number) => void
 }
 
@@ -116,7 +116,7 @@ export class ToolChip {
     this.areaHeld = this.scene.time.delayedCall(AREA_FEEL.longPressMs, () => {
       this.areaHeld = undefined
       this.areaLongPressed = true
-      this.areaInput?.hold(this.areaSlot.x, this.chip.y)
+      this.areaInput?.hold(this.chip.x + this.chip.width / 2, this.chip.y)
     })
   }
 
