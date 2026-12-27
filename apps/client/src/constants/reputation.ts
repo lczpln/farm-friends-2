@@ -89,7 +89,7 @@ export const REPUTATION_ICONS = {
   actions: {
     theft: 'mao-pegar',
     forestFelled: 'machado',
-    forestStumpPulled: 'tora',
+    forestStumpPulled: 'toco',
     gift: 'presente',
     forestPlanted: 'broto',
     buildHelp: 'tabua',
