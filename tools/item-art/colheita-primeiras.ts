@@ -3,11 +3,11 @@
 import { type LeafShape, broadLeaf } from './broad-leaf'
 import { type Curve, roundPod } from './colheita-trepadeiras'
 import { type Stamp, setOff, stamp, toward } from './fases-kit'
-import { tuftedHead } from './fases-milhetos'
+import { RIPE_GRAINS, grainCandle, tuftedHead } from './fases-milhetos'
 import { courgette, squashFlower } from './fases-pepinos'
 import { TURNIP_LOOK } from './fases-redondas'
 import { basilLeaf, mustardFlowers, mustardLeaf, rocketLeaf } from './fases-saladas'
-import { type Pt, ball, canvas, line, put, repaint, tube } from './icon-kit'
+import { type Pt, ball, canvas, line, put, repaint, tiltedBall, tube } from './icon-kit'
 import type { Icon } from './icons-build'
 import type { Canvas } from './painter'
 
@@ -24,49 +24,26 @@ function abobrinha(): Canvas {
   return c
 }
 
-/** A millet grain at the icon's size, a tone a px: round, lit from the upper left. */
-const BIG_GRAIN = [
-  [1, 2, 0],
-  [1, 1, -1],
-  [-1, -1, -3],
-] as const
-/** How far each row of grains starts from the one above (art px). */
-const GRAIN_STEP = 1
+/** The grains fallen at the candle's foot, back ones first. */
+const LOOSE_GRAINS: readonly Pt[] = [
+  [20.5, 25.5],
+  [25, 26.5],
+  [17.5, 28.5],
+  [22, 29],
+  [27, 29.5],
+]
 
-/** A grain candle at the icon's size, standing on (x, y): beads in rows, its sides bumpy with them. */
-function beadCandle(c: Canvas, [x, y]: Pt, [len, half]: readonly [len: number, half: number]): void {
-  const size = BIG_GRAIN.length
-  setOff(
-    c,
-    (layer) => {
-      for (let i = 0; i < len; i++) {
-        const row = Math.floor(i / size)
-        const inside = i % size
-        const round = i < half ? half - ((half - i) ** 2 / half) * 0.6 : i > len - 3 ? half - 1 : half
-        const reach = Math.round(round) - (inside === size - 1 ? 1 : 0)
-        for (let dx = -reach; dx <= reach; dx++) {
-          const across = (dx + half * size + row * GRAIN_STEP) % size
-          const side = dx < -half * 0.4 ? 1 : dx > half * 0.45 ? -1 : 0
-          put(layer, x + dx, y - len + 1 + i, 'capacho', 1 + side + BIG_GRAIN[inside]![across]!)
-        }
-      }
-    },
-    ['madeira-escura', -2],
-  )
-}
-
-/** Two grain candles standing on their stems, a leaf to each side. */
+/** One greenish gold grain candle leaning on its stem, a leaf at its foot, a few grains fallen. */
 function milheto(): Canvas {
   const c = canvas()
-  for (const [x, y] of [
-    [9, 24],
-    [20, 24],
-  ] as const)
-    tube(c, [15, 31], [x, y], 1.5, 1.3, 'palha', { base: 1, range: 2 })
-  broadLeaf(c, [14, 30], -168, 12, 4.4, MILLET_LEAF, 'palha', { base: 1 })
-  broadLeaf(c, [17, 30], -14, 12, 4.4, MILLET_LEAF, 'palha', { base: -1 })
-  beadCandle(c, [9, 23], [16, 4])
-  beadCandle(c, [20, 22], [21, 5])
+  tube(c, [5, 30], [10, 22], 1.4, 1.2, 'palha', { base: 1, range: 2 })
+  broadLeaf(c, [6, 29], -118, 11, 4.2, MILLET_LEAF, 'palha', { base: 1 })
+  grainCandle(c, [9.5, 23.5], [24.5, 1.5], 4.2, ...RIPE_GRAINS)
+  for (const [x, y] of LOOSE_GRAINS)
+    setOff(c, (layer) => tiltedBall(layer, x, y, 1.6, 1.4, 0, 'milho', { base: 0, range: 2, dither: false }), [
+      'madeira-escura',
+      -2,
+    ])
   return c
 }
 
@@ -248,16 +225,30 @@ function rucula(): Canvas {
   return c
 }
 
-/** One fat ochre foxtail bowed right over on its stem, a leaf at its foot. */
+/** The foxtail's way off its stem: over the bend, then straight down to its tip. */
+const FOXTAIL_WAY: readonly Pt[] = [
+  [12, 5],
+  [16, 3.5],
+  [20, 6],
+  [22, 12],
+  [23, 20],
+  [23.5, 28],
+]
+
+/** One ochre foxtail hanging off a tall stem that bends only at its top, a long leaf beside it. */
 function painco(): Canvas {
   const c = canvas()
-  tube(c, [6, 31], [7, 12], 1.3, 1.1, 'palha', { base: 1, range: 2 })
-  broadLeaf(c, [7, 29], -24, 12, 4.4, MILLET_LEAF, 'palha', { base: 0 })
+  tube(c, [9, 31], [9, 9], 1.3, 1.1, 'palha', { base: 1, range: 2 })
+  tube(c, [9, 9], [12, 4.5], 1.1, 1, 'palha', { base: 1, range: 2 })
+  broadLeaf(c, [9, 27], -112, 17, 4.6, MILLET_LEAF, 'palha', { base: 1, bend: 2 })
   const path = (t: number): Pt => {
-    const turn = Math.PI * (1 - Math.min(1, t * 1.6))
-    return [15.5 + 8 * Math.cos(turn), 12 - 7 * Math.sin(turn) + Math.max(0, t - 0.4) * 26]
+    const at = Math.min(t * (FOXTAIL_WAY.length - 1), FOXTAIL_WAY.length - 1.001)
+    const [a, b] = [FOXTAIL_WAY[Math.floor(at)]!, FOXTAIL_WAY[Math.floor(at) + 1]!]
+    const k = at % 1
+    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]
   }
-  tuftedHead(c, path, [21, 3.3, 2], 'milho', -1)
+  const thick = (t: number) => 0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, 0.08 + t * 0.92)) ** 0.8
+  tuftedHead(c, path, [24, 3.4, 2.4], 'milho', -1, thick)
   return c
 }
 

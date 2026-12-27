@@ -74,7 +74,7 @@ const CROPS: Readonly<Record<string, readonly [label: string, band: string]>> = 
   'couve-flor': ['Couve-flor', 'couve'],
   trigo: ['Trigo', 'milho'],
   abobrinha: ['Abobrinha', 'grama'],
-  milheto: ['Milheto', 'capacho'],
+  milheto: ['Milheto', 'grama'],
   manjericao: ['Manjericão', 'folha-clara'],
   pepino: ['Pepino', 'folha-fria'],
   mostarda: ['Mostarda', 'milho'],

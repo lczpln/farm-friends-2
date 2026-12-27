@@ -7,7 +7,7 @@ import { type Pt, ball, put } from './icon-kit'
 import type { Canvas } from './painter'
 
 /** The families a head wears once ripe. */
-const RIPE_HEADS: readonly string[] = ['capacho', 'milho']
+const RIPE_HEADS: readonly string[] = ['milho']
 /** The dark line that sets a head off the stems and leaves behind it: brown for a ripe one, green for a young one. */
 const shadeOf = (family: string) =>
   RIPE_HEADS.includes(family) ? (['madeira-escura', -2] as const) : (['folha', -4] as const)
@@ -23,40 +23,76 @@ const MILLET_STEMS: readonly Stem[] = [
   [-4, -19, 0.8, 0],
   [4, 20, 0.74, 0],
 ]
-/** A candle of grains: its length and half width, and how wide and tall one grain is (art px). */
-const CANDLE = { len: 20, half: 3, grain: [3, 2] } as const
+/** A candle of grains: its length and half width (art px), the share of its length from which it narrows to its tip. */
+const CANDLE = { len: 22, half: 3.4, narrows: 0.35 } as const
+/** How far a candle leans out, as a share of how far its stem does. */
+const CANDLE_LEAN = 0.14
+/** The room of one grain, a px of husk with it (art px). */
+const GRAIN_PITCH = 3
+/** Of ten rows, how many have a grain standing out of the candle's side. */
+const OUT_OF_TEN = 4
 
-/** A grain candle standing on (x, y): a thick rod with a round top, packed with grains, lit from the left. */
+/** What a candle's grains wear and the husk between them: greenish gold when ripe, plain green before. */
+export const RIPE_GRAINS = [
+  ['milho', -1],
+  ['grama', -1],
+] as const
+const YOUNG_GRAINS = [
+  ['folha-clara', 1],
+  ['folha-clara', -2],
+] as const
+
+/** A steady dice for one grain of a candle: 0 to 9 by its row and its place in it. */
+const grainDice = (row: number, cell: number): number => {
+  const wave = Math.sin(row * 12.9898 + cell * 78.233) * 43758.5453
+  return Math.floor((wave - Math.floor(wave)) * 10)
+}
+
+/** A millet candle from its foot to its tip: a rod narrowing to a point, packed with round `grain`s on green `husk`,
+ *  each row a chance step off the one below, a few standing out of its sides. */
 export function grainCandle(
   c: Canvas,
-  [x, y]: Pt,
-  [len, half]: readonly [len: number, half: number],
-  family: string,
-  tone = 0,
+  from: Pt,
+  to: Pt,
+  half: number,
+  grain: readonly [family: string, tone: number],
+  husk: readonly [family: string, tone: number],
 ): void {
+  const [ex, ey] = [to[0] - from[0], to[1] - from[1]]
+  const len = Math.hypot(ex, ey)
+  const reach = Math.ceil(len + half)
   setOff(
     c,
     (layer) => {
-      for (let i = 0; i < len; i++) {
-        const left = len - 1 - i
-        const reach = left < half ? half - Math.round(((half - left) ** 2 / half) * 0.7) : i === 0 ? half - 1 : half
-        // grains set like bricks: a dark gap between two in a row, each row a step over
-        const row = Math.floor(i / CANDLE.grain[1])
-        for (let dx = -reach; dx <= reach; dx++) {
-          const u = dx / half
-          const light = u < -0.4 ? 2 : u > 0.5 ? -1 : 1
-          const gap = (dx + half + row * 2) % CANDLE.grain[0] === 0
-          put(layer, x + dx, y - i, family, tone + (gap ? light - 3 : light))
+      for (let y = Math.floor(from[1] - reach); y <= from[1] + reach; y++)
+        for (let x = Math.floor(from[0] - reach); x <= from[0] + reach; x++) {
+          const [dx, dy] = [x + 0.5 - from[0], y + 0.5 - from[1]]
+          const along = (dx * ex + dy * ey) / len
+          const across = (dy * ex - dx * ey) / len
+          if (along < 0 || along > len) continue
+          const row = Math.floor(along / GRAIN_PITCH)
+          const narrow = Math.max(0, (along / len - CANDLE.narrows) / (1 - CANDLE.narrows))
+          const out = grainDice(row, across < 0 ? 50 : 90) < OUT_OF_TEN ? 1 : 0
+          const edge = half * (1 - 0.95 * narrow ** 1.4) - (along < 1 ? 1 : 0) + out
+          if (Math.abs(across) > edge) continue
+          const place = across + GRAIN_PITCH * 32 + (grainDice(row, 7) % GRAIN_PITCH)
+          const cell = Math.floor(place / GRAIN_PITCH)
+          const [u, v] = [place - cell * GRAIN_PITCH, along - row * GRAIN_PITCH]
+          const side = across < -half * 0.3 ? 1 : across > half * 0.45 ? -1 : 0
+          const between = u >= GRAIN_PITCH - 1
+          const [family, tone] = between ? husk : grain
+          // each grain round: lit at its upper left, darker at its foot
+          const round = between ? 0 : u < 1 && v >= GRAIN_PITCH - 1 ? 1 : v < 1 ? -1 : 0
+          put(layer, x, y, family, tone + round + side - (grainDice(row, cell) < 3 ? 1 : 0))
         }
-      }
     },
-    shadeOf(family),
+    shadeOf(grain[0]),
   )
 }
 
 function millet(w: number, h: number, tall: number, stems: readonly Stem[], ripe: boolean): Canvas {
   return plant(w, h, (c, cx, foot) => {
-    const [stemFamily, head] = ripe ? (['palha', 'capacho'] as const) : (['grama', 'folha-clara'] as const)
+    const stemFamily = ripe ? 'palha' : 'grama'
     const len = ripe ? CANDLE.len : CANDLE.len * 0.7
     tuft(c, cx, foot, tall * 0.5, (i) => (ripe && i % 3 === 0 ? ['palha', 0] : ['grama', 0]))
     for (const [from, to, k, tone] of stems) {
@@ -65,7 +101,10 @@ function millet(w: number, h: number, tall: number, stems: readonly Stem[], ripe
       const side = Math.sign(to)
       const node = at(0.56)
       blade(c, node, side < 0 ? -150 : -30, 13, 6, 4, ripe ? 'palha' : 'grama', tone)
-      grainCandle(c, [cx + to, top + 1], [Math.round(len), ripe ? CANDLE.half : 2], head, tone + 1)
+      const base: Pt = [cx + to + 0.5, top + 2]
+      const tip: Pt = [base[0] + to * CANDLE_LEAN, base[1] - len]
+      const [grain, husk] = ripe ? RIPE_GRAINS : YOUNG_GRAINS
+      grainCandle(c, base, tip, ripe ? CANDLE.half : 2.2, [grain[0], grain[1] + tone], [husk[0], husk[1] + tone])
     }
   })
 }
@@ -93,13 +132,14 @@ const FOXTAIL_STEMS: readonly Stem[] = [
 const FOXTAIL = { out: 12, rise: 6, hang: 20, tuft: 2, sway: 1.1, tufts: 20 } as const
 
 /** A head ragged with tufts of grain along `path` (0 at its stem, 1 at its tip): `n` tufts of radius `r`, each `sway` off
- *  the middle, one side then the other, the dark between them showing. */
+ *  the middle, one side then the other, the dark between them showing; `thick` is how thick it is along the way. */
 export function tuftedHead(
   c: Canvas,
   path: (t: number) => Pt,
   [n, r, sway]: readonly [n: number, r: number, sway: number],
   family: string,
   tone = 0,
+  thick: (t: number) => number = (t) => 1 - t * 0.35,
 ): void {
   setOff(
     c,
@@ -107,8 +147,8 @@ export function tuftedHead(
       for (let i = 0; i <= n; i++) {
         const t = i / n
         const [x, y] = path(t)
-        const size = r * (1 - t * 0.35)
-        const off = (i % 2 ? 1 : -1) * sway
+        const size = r * thick(t)
+        const off = (i % 2 ? 1 : -1) * sway * thick(t)
         ball(layer, x + off, y, size, size, family, { base: tone + (i % 3 === 0 ? 1 : 0), range: 2, dither: false })
         if (i % 3 !== 1) continue
         for (const dx of [0, 1]) put(layer, x - off * 0.4 + dx, y + size * 0.5, family, tone - 3)
@@ -160,7 +200,7 @@ export const CROPS: readonly CropPiece[] = [
   [
     'milheto',
     'Milheto',
-    'Crop: pearl millet by stage (seed mound, three blades, tuft, green candles on tall stems, thick tan grain candles standing up). One plant per plot tile.',
+    'Crop: pearl millet by stage (seed mound, three blades, tuft, green candles on tall stems, thick greenish gold grain candles standing up). One plant per plot tile.',
     milheto(),
     [...FLAT_CROP, SMALL_GRAINS],
   ],

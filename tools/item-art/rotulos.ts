@@ -10,7 +10,7 @@ import { bigWheatEar } from './colheita-graos'
 import { type Curve, okra, roundPod } from './colheita-trepadeiras'
 import { parsleyFrond } from './fases-ervas'
 import { type Stamp, setOff, stamp } from './fases-kit'
-import { grainCandle } from './fases-milhetos'
+import { RIPE_GRAINS, grainCandle } from './fases-milhetos'
 import { type Pt, ball, canvas, line, put, tiltedBall, tube } from './icon-kit'
 import type { Canvas } from './painter'
 
@@ -357,7 +357,39 @@ function milheto(): Canvas {
   const c = canvas()
   tube(c, [15.5, 19], [15.5, 23], 1, 1, 'palha', { base: 0, range: 0 })
   for (const side of [-1, 1]) broadLeaf(c, [15.5, 23], side < 0 ? -155 : -25, 6, 2.4, LANCE, 'palha', { base: 0 })
-  grainCandle(c, [15, 20], [11, 2], 'capacho', 1)
+  grainCandle(c, [15.5, 21], [15.5, 9], 2.6, ...RIPE_GRAINS)
+  return c
+}
+
+/** A bowed foxtail on its stem, a letter a px, a leaf beside it. */
+const LABEL_FOXTAIL = {
+  rows: [
+    '....sss......',
+    '...s..sM.....',
+    '...s..MMm....',
+    '...s..MmMm...',
+    '...s.MMMmm...',
+    'l..s.MmMMmd..',
+    'l..s.MMMmMd..',
+    '.l.s.MMmMmd..',
+    '.l.s..MMmmd..',
+    '..ls..MmMd...',
+    '..ls...Mmd...',
+    '...s...Md....',
+    '...s....d....',
+  ],
+  legend: {
+    s: ['palha', 0],
+    l: ['folha', 0],
+    M: ['milho', 0],
+    m: ['milho', -2],
+    d: ['milho', -3],
+  },
+} as const satisfies Stamp
+
+function painco(): Canvas {
+  const c = canvas()
+  stamp(c, LABEL_FOXTAIL, 9, 10)
   return c
 }
 
@@ -381,4 +413,5 @@ export const LABEL_PICTURES: Readonly<Record<string, () => Canvas>> = {
   rucula,
   manjericao,
   milheto,
+  painco,
 }

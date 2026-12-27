@@ -173,27 +173,42 @@ function mostarda(): Stage[] {
 
 // ---------- Rúcula: a loose fountain of narrow leaves cut in round lobes, a big lobe at each tip ----------
 
-/** How a rocket leaf is cut: lobes to a leaf's length, how thin it is between two, where its big end lobe starts. */
-const ROCKET_CUT = { lobes: 4.4, waist: 0.24, end: 0.76 } as const
-/** A rocket leaf: a bare foot, pairs of lobes growing up it, a big round lobe at its tip. */
+/** A rocket leaf's pairs of lobes, foot to tip: where each starts and ends along it and how far it reaches out (shares);
+ *  each points to the tip, so it is widest at its far end. */
+const ROCKET_LOBES: readonly (readonly [from: number, to: number, reach: number])[] = [
+  [0.16, 0.32, 0.62],
+  [0.4, 0.57, 0.9],
+]
+/** How wide the bare leaf is between two lobes, and where its long round tip starts. */
+const ROCKET_BARE = { waist: 0.2, tip: 0.64 } as const
+const rocketTip = ovate(0.4, 0.55)
+/** A rocket leaf: narrow, cut nearly to its rib between its lobes. */
 export const ROCKET_LEAF: LeafShape = {
   half: (t) => {
-    if (t >= ROCKET_CUT.end) {
-      const half = (1 - ROCKET_CUT.end) / 2
-      return Math.max(ROCKET_CUT.waist, Math.sqrt(Math.max(0, 1 - ((t - ROCKET_CUT.end - half) / half) ** 2)))
-    }
-    const lobe = t < 0.16 ? 0 : Math.max(0, Math.sin(((t * ROCKET_CUT.lobes) % 1) * Math.PI)) ** 0.7
-    return ROCKET_CUT.waist + (0.36 + 0.6 * t) * lobe
+    if (t >= ROCKET_BARE.tip) return rocketTip((t - ROCKET_BARE.tip) / (1 - ROCKET_BARE.tip)) * 0.92
+    const lobe = ROCKET_LOBES.find(([from, to]) => t >= from && t <= to)
+    if (!lobe) return ROCKET_BARE.waist
+    const [from, to, reach] = lobe
+    return ROCKET_BARE.waist + (reach - ROCKET_BARE.waist) * ((t - from) / (to - from)) ** 0.6
   },
 }
 const ROCKET_LEAVES: readonly Ray[] = [
   [-90, 1, -1],
-  [-62, 1, -2],
-  [-118, 1, 0],
-  [-34, 0.98, -1],
-  [-146, 0.98, 1],
-  [-12, 0.84, 0],
-  [-168, 0.84, 1],
+  [-47, 1, -1],
+  [-133, 1, 0],
+  [-14, 0.94, 0],
+  [-166, 0.94, 1],
+]
+/** Its flower, a letter a px: four cream petals, a dark vein at the foot of each. */
+const ROCKET_FLOWER = {
+  rows: ['..WWw..', '..WWw..', 'WWWkwww', 'WWkYkww', 'wWWkwww', '..Www..', '..www..'],
+  legend: { W: ['algodao', 2], w: ['algodao', 0], k: ['madeira-escura', -1], Y: ['milho', 0] },
+} as const satisfies Stamp
+/** Where the flowers stand: x off the middle, y above the foot. */
+const ROCKET_FLOWERS: readonly (readonly [dx: number, up: number])[] = [
+  [-12, 38],
+  [2, 44],
+  [15, 36],
 ]
 
 /** A lobed rocket leaf from its foot. */
@@ -201,13 +216,18 @@ export function rocketLeaf(c: Canvas, at: Pt, deg: number, len: number, tone: nu
   setOff(
     c,
     (layer) =>
-      broadLeaf(layer, at, deg, len, len * 0.32, ROCKET_LEAF, 'folha', { base: tone + 1, rib: ['grama', 2], bend }),
+      broadLeaf(layer, at, deg, len, len * 0.34, ROCKET_LEAF, 'folha', { base: tone + 1, rib: ['grama', 2], bend }),
     SHADE,
   )
 }
 
-function rocket(w: number, h: number, size: number, leaves: readonly Ray[]): Canvas {
+function rocket(w: number, h: number, size: number, leaves: readonly Ray[], flowers = false): Canvas {
   return plant(w, h, (c, cx, foot) => {
+    if (flowers)
+      for (const [dx, up] of ROCKET_FLOWERS) {
+        thinStem(c, [cx, foot], [cx + dx, foot - up], 1)
+        setOff(c, (layer) => stamp(layer, ROCKET_FLOWER, cx + dx - 3, foot - up - 3), SHADE)
+      }
     for (const [deg, k, tone] of leaves) rocketLeaf(c, [cx, foot - 1], deg, size * k, tone, Math.abs(deg + 90) * 0.08)
   })
 }
@@ -216,8 +236,8 @@ function rucula(): Stage[] {
   return [
     seedStage(),
     stage('broto', 'Broto', sprout(14, 12, 'folha', 4)),
-    stage('jovem', 'Jovem', rocket(40, 24, 20, ROCKET_LEAVES.slice(1, 5))),
-    stage('maduro', 'Maduro', rocket(64, 38, 33, ROCKET_LEAVES)),
+    stage('jovem', 'Jovem', rocket(40, 24, 19, ROCKET_LEAVES.slice(1))),
+    stage('maduro', 'Maduro', rocket(64, 52, 31, ROCKET_LEAVES, true)),
   ]
 }
 
@@ -239,7 +259,7 @@ export const CROPS: readonly CropPiece[] = [
   [
     'rucula',
     'Rúcula',
-    'Crop: rocket by stage (seed mound, sprout, young rosette, a loose fountain of narrow leaves cut in round lobes). One plant per plot tile.',
+    'Crop: rocket by stage (seed mound, sprout, young rosette, a loose fountain of narrow leaves cut in round lobes, cream flowers over it). One plant per plot tile.',
     rucula(),
     [...FLAT_CROP, FINE_LEAVES],
   ],

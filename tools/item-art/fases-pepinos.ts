@@ -69,26 +69,29 @@ const COURGETTE_LEAVES: readonly BushLeaf[] = [
   [21, 18, 6, 10, 0],
   [-3, 22, -100, 10, 1],
 ]
-/** The ripe fruit: where each starts by the foot and where its flower end lies, art px off the foot. Back first. */
+/** The ripe fruit: where each starts, clear of the stalks, and where its flower end lies, art px off the foot. */
 const COURGETTES: readonly (readonly [from: Pt, to: Pt])[] = [
   [
-    [11, -10],
-    [25, -3],
+    [13, -7],
+    [27, -2],
   ],
   [
-    [-9, -8],
-    [-25, 0],
+    [-12, -5],
+    [-26, 0],
   ],
 ]
+/** How far across the courgette its light stripes run (-1 to 1), and half of each one's width. */
+const COURGETTE_STRIPES = { at: [-0.5, 0.05, 0.6], half: 0.12 } as const
 
-/** A courgette from its stalk to its flower end: a pale green rod with two dark stripes along it, `r` its half width. */
+/** A courgette from its stalk to its flower end: a dark green rod with thin light stripes along it, `r` its half
+ *  width. */
 export function courgette(c: Canvas, from: Pt, to: Pt, r: number): void {
   setOff(
     c,
     (layer) => {
-      tube(layer, from, to, r * 0.8, r, 'grama', { base: 1, range: 2, round: true, dither: false }, (x, y, t, s) => {
-        const stripe = Math.abs(Math.abs(s) - 0.42) < 0.2
-        if (stripe && t > 0.06 && t < 0.94) put(layer, x, y, 'folha', s < 0 ? 0 : -1)
+      tube(layer, from, to, r * 0.8, r, 'folha', { base: -2, range: 3, round: true, dither: false }, (x, y, t, s) => {
+        const stripe = COURGETTE_STRIPES.at.some((at) => Math.abs(s - at) < COURGETTE_STRIPES.half)
+        if (stripe && t > 0.08 && t < 0.92) put(layer, x, y, 'grama', s < 0 ? 2 : 0)
       })
       const deg = (Math.atan2(from[1] - to[1], from[0] - to[0]) * 180) / Math.PI
       tube(layer, toward(from, deg, r * 0.3), toward(from, deg, r * 1.5), r * 0.62, r * 0.5, 'grama', {
@@ -223,36 +226,35 @@ const GHERKIN_LEAVES: readonly MatLeaf[] = [
 ]
 /** The ripe gherkins: x off the middle and y above the foot. Back ones first. */
 const GHERKINS: readonly (readonly [dx: number, up: number])[] = [
-  [-9, 12],
-  [11, 11],
-  [-25, 4],
-  [25, 3],
-  [-13, 0],
-  [13, -1],
+  [-9, 11],
+  [11, 10],
+  [-23, 1],
+  [23, 0],
 ]
-/** A gherkin, a letter a px: a pale egg, its soft spines standing out round it and dotting it. */
+/** A gherkin, a letter a px: a pale yellowish egg, its soft spines standing out round it and dotting it. */
 const GHERKIN = {
   rows: [
-    '.....k.....',
-    '..s.kk..s..',
-    '...sMMMs...',
-    's.LLMMMmm.s',
-    '.sLLssMmms.',
-    '..LLMMMmm..',
-    'ssLssMssmss',
-    '..LLMMMmm..',
-    '.sLLMssmms.',
-    's..LMMmm..s',
-    '...smmds...',
-    '..s.....s..',
+    '......k......',
+    '..s..kk...s..',
+    '...sLLLLms...',
+    '..LLLLLLMmm..',
+    's.LLsLLLMmm.s',
+    '.LLLsLLsMMmm.',
+    '.LLLLLLsMMmm.',
+    'sLLLLLLLMMmms',
+    '.LLsLLLLMsmm.',
+    '.LLsLLsLMsmm.',
+    's.LLLLsLMmm.s',
+    '..LLLLLMMmm..',
+    '...sLLMMms...',
+    '..s...s...s..',
   ],
   legend: {
     k: ['folha', 1],
-    s: ['folha-clara', 0],
+    s: ['folha-clara', -1],
     L: ['grama', 3],
     M: ['grama', 2],
     m: ['grama', 1],
-    d: ['grama', 0],
   },
 } as const satisfies Stamp
 
@@ -261,31 +263,39 @@ export function gherkin(c: Canvas, x: number, y: number, flip = false): void {
   setOff(
     c,
     (layer) => {
-      stamp(layer, GHERKIN, x - 5, y - 6, flip)
+      stamp(layer, GHERKIN, x - 6, y - 7, flip)
     },
     SHADE,
   )
 }
 
-function gherkinMat(w: number, h: number, size: number, leaves: readonly MatLeaf[], flowers = false): Canvas {
+function gherkinMat(
+  w: number,
+  h: number,
+  size: number,
+  leaves: readonly MatLeaf[],
+  shade = 0,
+  flowers = false,
+): Canvas {
   return plant(w, h, (c, cx, foot) => {
     const at = ([u, v]: MatLeaf): Pt => [cx + u * (w / 2 - size * 0.9), foot - 4 - v * (foot - 5 - size)]
     for (const l of leaves) line([cx, foot - 1], at(l), (x, y) => put(c, x, y, 'grama', l[3]))
     leaves.forEach((l, i) => {
-      vineLeaf(c, at(l), l[2], size, l[3], 'folha', 0.7)
+      vineLeaf(c, at(l), l[2], size, l[3] - shade, 'folha', 0.7)
       if (flowers && i % 2 === 0) starFlower(c, Math.round(at(l)[0]) + 3, Math.round(at(l)[1]) - 3)
     })
   })
 }
 
 function maxixe(): Stage[] {
-  const m = gherkinMat(66, 30, 7.5, GHERKIN_LEAVES)
+  // the leaves a tone darker under the pale fruit
+  const m = gherkinMat(66, 30, 7.5, GHERKIN_LEAVES, 1)
   GHERKINS.forEach(([dx, up], i) => gherkin(m, 33 + dx, m.H - 7 - up, i % 2 === 1))
   return [
     seedStage(),
     stage('broto', 'Broto', sprout(14, 12, 'folha', 4)),
     stage('jovem', 'Jovem', gherkinMat(38, 22, 6, GHERKIN_LEAVES.slice(3))),
-    stage('flor', 'Flor', gherkinMat(66, 30, 7.5, GHERKIN_LEAVES, true)),
+    stage('flor', 'Flor', gherkinMat(66, 30, 7.5, GHERKIN_LEAVES, 0, true)),
     stage('maduro', 'Maduro', m),
   ]
 }
