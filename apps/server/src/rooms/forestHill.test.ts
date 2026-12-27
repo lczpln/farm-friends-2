@@ -27,7 +27,7 @@ import {
   TREE_SEED,
   TREE_SEED_GROWTH,
   type TreeSeedId,
-  TREE_STUMP_REGROW_MS,
+  stumpRegrowMs,
   WILD_FRAME,
   blowsToCut,
   wildSheetOf,
@@ -111,7 +111,12 @@ describe('Morro de todos (#320)', () => {
     const hill = build(new GameStore(memory()), () => 0)
     const doc = samplePlayerDoc('Lua')
     const spot = [...hill.spots.all()].find((s) => s.frame === 'pinheiro')!
-    hill.doc.trees[spot.id] = { stage: WILD_FRAME.stump, tree: WILD_FRAME.smallTree, hits: 0, regrowAt: now + TREE_STUMP_REGROW_MS }
+    hill.doc.trees[spot.id] = {
+      stage: WILD_FRAME.stump,
+      tree: WILD_FRAME.smallTree,
+      hits: 0,
+      regrowAt: now + stumpRegrowMs(WILD_FRAME.smallTree),
+    }
     for (let seq = 1; seq <= wildSheetOf(WILD_FRAME.stump)!.hits; seq++)
       hill.work(doc, spot.position, { pieceId: spot.id, seq, stage: WILD_FRAME.stump }, now)
     expect(countOf(doc.inventory, TREE_SEED.id)).toBe(1)
@@ -264,9 +269,9 @@ describe('Morro de todos (#320)', () => {
       hill.work(doc, spot.position, { pieceId: spot.id, seq, stage: spot.frame }, now)
     }
     expect(tree.stage).toBe(WILD_FRAME.stump)
-    hill.advance(now + TREE_STUMP_REGROW_MS - 1)
+    hill.advance(now + stumpRegrowMs(WILD_FRAME.smallTree) - 1)
     expect(tree.stage).toBe(WILD_FRAME.stumpSapling)
-    hill.advance(now + TREE_STUMP_REGROW_MS)
+    hill.advance(now + stumpRegrowMs(WILD_FRAME.smallTree))
     expect(tree.stage).toBe(WILD_FRAME.smallTree)
   })
   it('two real seats see the same stump, the losing swing costs nothing, and the tree returns after restart', async () => {

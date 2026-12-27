@@ -16,7 +16,7 @@ import { createPlayerDoc } from '../player/createPlayerDoc'
 import { blockFarmGround } from './wildCollision'
 import { isSellableItem, itemInfo } from '../items/catalogue'
 import { BIG_TREE_SEED, TREE_SEED } from '../items/treeSeed'
-import { TREE_STUMP_REGROW_MS, TREE_STUMP_SAPLING_AT_MS, TWIGS_REGROW_MS, WILD_FRAME } from './wildSheets'
+import { STUMP_SAPLING_LAST_MS, stumpRegrowMs, TWIGS_REGROW_MS, WILD_FRAME } from './wildSheets'
 import { placedSpot, wildIdsTimeChanges, wildNow, wildSpotsInCell, wildSpotsOf } from './wildSpots'
 import { addRockMark, rockMarkAge } from './rockMarks'
 import { cutWild, type CutResult } from './wilds'
@@ -72,6 +72,9 @@ const result = (outcome: CutResult | string): CutResult => {
   if (typeof outcome === 'string') throw new Error(`refused: ${outcome}`)
   return outcome
 }
+
+const SMALL_STUMP_MS = stumpRegrowMs(WILD_FRAME.smallTree)
+const SMALL_SAPLING_AT_MS = SMALL_STUMP_MS - STUMP_SAPLING_LAST_MS
 
 describe('cutting weeds with the foice', () => {
   it('cuts weeds in one blow for 1 energy, giving capim and side-work XP', () => {
@@ -158,7 +161,7 @@ describe('chopping with the machado', () => {
     const ctx = farm()
     for (let i = 0; i < 3; i++) cutWild(ctx, TREE)
     const spot = wilds.get(TREE)!
-    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + TREE_STUMP_REGROW_MS).stage).toBe(WILD_FRAME.smallTree)
+    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + SMALL_STUMP_MS).stage).toBe(WILD_FRAME.smallTree)
     cutWild(ctx, TREE)
     const pulled = result(cutWild(ctx, TREE))
     expect(pulled).toMatchObject({ felled: true, stage: WILD_FRAME.stump, standing: null })
@@ -209,7 +212,7 @@ describe('stumps growing back and the tree seed (#149)', () => {
     expect(pull(0.5)).toEqual([0, 0])
   })
 
-  it('shows the stump, then its sapling from day 3, then the same tree at day 5', () => {
+  it('shows the stump, then its sapling for the last 2 days, then the same tree: a big one later (Lucas 2026-12-27)', () => {
     const ctx = farm()
     ctx.doc.tools.tiers.machado = 1
     fell(ctx, TREE)
@@ -218,45 +221,47 @@ describe('stumps growing back and the tree seed (#149)', () => {
       [TREE, WILD_FRAME.smallTree],
       [BIG_TREE, 'pinheiro'],
     ] as const) {
-      expect(stageAt(ctx, id, TREE_STUMP_SAPLING_AT_MS - 1)).toBe(WILD_FRAME.stump)
-      expect(stageAt(ctx, id, TREE_STUMP_SAPLING_AT_MS)).toBe(WILD_FRAME.stumpSapling)
-      expect(stageAt(ctx, id, TREE_STUMP_REGROW_MS - 1)).toBe(WILD_FRAME.stumpSapling)
-      expect(stageAt(ctx, id, TREE_STUMP_REGROW_MS)).toBe(tree)
+      const back = stumpRegrowMs(tree)
+      expect(stageAt(ctx, id, back - STUMP_SAPLING_LAST_MS - 1)).toBe(WILD_FRAME.stump)
+      expect(stageAt(ctx, id, back - STUMP_SAPLING_LAST_MS)).toBe(WILD_FRAME.stumpSapling)
+      expect(stageAt(ctx, id, back - 1)).toBe(WILD_FRAME.stumpSapling)
+      expect(stageAt(ctx, id, back)).toBe(tree)
     }
+    expect(stumpRegrowMs('pinheiro')).toBeGreaterThan(stumpRegrowMs(WILD_FRAME.smallTree))
   })
 
   it("grows the map's own stump back from the farm's first day, into a small tree", () => {
     const ctx = farm()
     expect(stageAt(ctx, STUMP, 0)).toBe(WILD_FRAME.stump)
-    expect(stageAt(ctx, STUMP, TREE_STUMP_SAPLING_AT_MS)).toBe(WILD_FRAME.stumpSapling)
-    expect(stageAt(ctx, STUMP, TREE_STUMP_REGROW_MS)).toBe(WILD_FRAME.smallTree)
+    expect(stageAt(ctx, STUMP, SMALL_SAPLING_AT_MS)).toBe(WILD_FRAME.stumpSapling)
+    expect(stageAt(ctx, STUMP, SMALL_STUMP_MS)).toBe(WILD_FRAME.smallTree)
     // Felled again, it leaves its stump, which grows back the same way.
-    const later = at(ctx, TREE_STUMP_REGROW_MS)
+    const later = at(ctx, SMALL_STUMP_MS)
     fell(later, STUMP)
-    expect(stageAt(later, STUMP, TREE_STUMP_REGROW_MS)).toBe(WILD_FRAME.stump)
-    expect(stageAt(later, STUMP, 2 * TREE_STUMP_REGROW_MS)).toBe(WILD_FRAME.smallTree)
+    expect(stageAt(later, STUMP, SMALL_STUMP_MS)).toBe(WILD_FRAME.stump)
+    expect(stageAt(later, STUMP, 2 * SMALL_STUMP_MS)).toBe(WILD_FRAME.smallTree)
   })
 
   it("brings a Mata farm's stumps back sooner, the felled ones and the map's own, the sapling 2 days before (#361)", () => {
     const ctx = farm()
     ctx.doc.farm.biome = 'mata'
-    const { stumpRegrowMs } = BIOME_PACE.mata
-    expect(stumpRegrowMs).toBeLessThan(TREE_STUMP_REGROW_MS)
+    const back = stumpRegrowMs(WILD_FRAME.smallTree, BIOME_PACE.mata)
+    expect(back).toBeLessThan(SMALL_STUMP_MS)
     fell(ctx, TREE)
     for (const id of [TREE, STUMP]) {
-      expect(stageAt(ctx, id, stumpRegrowMs - 2 * DAY_MS - 1)).toBe(WILD_FRAME.stump)
-      expect(stageAt(ctx, id, stumpRegrowMs - 2 * DAY_MS)).toBe(WILD_FRAME.stumpSapling)
-      expect(stageAt(ctx, id, stumpRegrowMs)).toBe(WILD_FRAME.smallTree)
+      expect(stageAt(ctx, id, back - 2 * DAY_MS - 1)).toBe(WILD_FRAME.stump)
+      expect(stageAt(ctx, id, back - 2 * DAY_MS)).toBe(WILD_FRAME.stumpSapling)
+      expect(stageAt(ctx, id, back)).toBe(WILD_FRAME.smallTree)
     }
   })
 
   it('keeps the time of a stump felled before its farm had a pace of its own (#361)', () => {
     const ctx = farm()
     ctx.doc.farm.biome = 'mata'
-    ctx.doc.wilds[TREE] = { stage: WILD_FRAME.stump, hits: 0, regrowAt: T0 + TREE_STUMP_REGROW_MS, at: null }
-    expect(stageAt(ctx, TREE, TREE_STUMP_SAPLING_AT_MS - 1)).toBe(WILD_FRAME.stump)
-    expect(stageAt(ctx, TREE, TREE_STUMP_SAPLING_AT_MS)).toBe(WILD_FRAME.stumpSapling)
-    expect(stageAt(ctx, TREE, TREE_STUMP_REGROW_MS)).toBe(WILD_FRAME.smallTree)
+    ctx.doc.wilds[TREE] = { stage: WILD_FRAME.stump, hits: 0, regrowAt: T0 + SMALL_STUMP_MS, at: null }
+    expect(stageAt(ctx, TREE, SMALL_SAPLING_AT_MS - 1)).toBe(WILD_FRAME.stump)
+    expect(stageAt(ctx, TREE, SMALL_SAPLING_AT_MS)).toBe(WILD_FRAME.stumpSapling)
+    expect(stageAt(ctx, TREE, SMALL_STUMP_MS)).toBe(WILD_FRAME.smallTree)
   })
 
   it("lets the room follow the map's untouched stumps as they grow", () => {
@@ -266,18 +271,18 @@ describe('stumps growing back and the tree seed (#149)', () => {
   it('keeps growing a stump struck once and left, and keeps its sapling in the doc as the stump', () => {
     const ctx = farm()
     fell(ctx, TREE)
-    const sapling = at(ctx, TREE_STUMP_SAPLING_AT_MS)
+    const sapling = at(ctx, SMALL_SAPLING_AT_MS)
     expect(result(cutWild(sapling, TREE))).toMatchObject({ felled: false, stage: WILD_FRAME.stumpSapling })
-    expect(ctx.doc.wilds[TREE]).toMatchObject({ stage: WILD_FRAME.stump, hits: 1, regrowAt: T0 + TREE_STUMP_REGROW_MS })
-    expect(stageAt(ctx, TREE, TREE_STUMP_REGROW_MS)).toBe(WILD_FRAME.smallTree)
+    expect(ctx.doc.wilds[TREE]).toMatchObject({ stage: WILD_FRAME.stump, hits: 1, regrowAt: T0 + SMALL_STUMP_MS })
+    expect(stageAt(ctx, TREE, SMALL_STUMP_MS)).toBe(WILD_FRAME.smallTree)
     // The tree that grew back starts with no blows, and a blow on it does not bring the stump back.
-    const grown = at(ctx, TREE_STUMP_REGROW_MS)
+    const grown = at(ctx, SMALL_STUMP_MS)
     expect(result(cutWild(grown, TREE))).toMatchObject({ felled: false, hitsLeft: 2 })
-    expect(stageAt(ctx, TREE, 2 * TREE_STUMP_REGROW_MS)).toBe(WILD_FRAME.smallTree)
+    expect(stageAt(ctx, TREE, 2 * SMALL_STUMP_MS)).toBe(WILD_FRAME.smallTree)
   })
 
   it('pulls a stump with its sapling like a stump, and nothing grows there again', () => {
-    const ctx = at(farm(), TREE_STUMP_SAPLING_AT_MS)
+    const ctx = at(farm(), SMALL_SAPLING_AT_MS)
     const first = result(cutWild(ctx, STUMP))
     expect(first.stage).toBe(WILD_FRAME.stumpSapling)
     expect(result(cutWild(ctx, STUMP))).toMatchObject({ felled: true, standing: null })

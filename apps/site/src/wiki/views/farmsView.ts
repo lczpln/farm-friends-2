@@ -40,7 +40,7 @@ export function farmsSection(): HTMLElement {
           el('span', { class: 'wk-nome' }, icon(`bioma-${biome}`), name),
           FARMS.perWeek(number(pace.rocksPerWeek)),
           FARMS.perDay(number(pace.weedsPerDay)),
-          FARMS.stumpTime(duration(pace.stumpRegrowMs)),
+          FARMS.stumpTime(duration(pace.stumpRegrowMs.small), duration(pace.stumpRegrowMs.big)),
         ]),
         { stack: true },
       ),

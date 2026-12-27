@@ -20,7 +20,7 @@ import { cellsOfPiece, type Cell } from './growthGround'
 import { settleStorms, STORM_DROPS, stormsPassed } from './storm'
 import { GROWN_WILD_FIRST_ID } from './wildIds'
 import { epochHourOf } from './wildGrowth'
-import { TREE_STUMP_REGROW_MS, TREE_SEED_GROWTH, WILD_FRAME, wildSheetOf } from './wildSheets'
+import { stumpRegrowMs, TREE_SEED_GROWTH, WILD_FRAME, wildSheetOf } from './wildSheets'
 import { grownSpots, placedSpot, standingPieceOf, wildNow, wildSpotsOf } from './wildSpots'
 import { cutWild } from './wilds'
 
@@ -204,7 +204,7 @@ describe('a big wild tree blown down by a storm (#305)', () => {
         expect(stump.at).toBeNull()
         expect(placedSpot(ctx.doc, wilds.get(OPEN_TREE.id)!).position).toEqual(OPEN_TREE.position)
         // It grows back into the tree as any stump does.
-        const later = ctx.now + TREE_STUMP_REGROW_MS
+        const later = ctx.now + stumpRegrowMs(OPEN_TREE.piece)
         expect(wildNow(ctx.doc, ctx.ground, wilds.get(OPEN_TREE.id)!, later).stage).toBe(OPEN_TREE.piece)
       }
     }

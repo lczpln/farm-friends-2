@@ -18,7 +18,7 @@ import { cloneDoc } from '../player/PlayerDoc'
 import { blockLaidOutGround } from '../layout/layoutGround'
 import { TREE_PLANT_ENERGY } from './treePlanting'
 import { GROWN_WILD_FIRST_ID } from './wildIds'
-import { TREE_SEED_GROWTH, TREE_SEED_TREE, TREE_STUMP_REGROW_MS, WILD_FRAME } from './wildSheets'
+import { TREE_SEED_GROWTH, TREE_SEED_TREE, stumpRegrowMs, WILD_FRAME } from './wildSheets'
 import { wildNow, wildSpotOf, wildSpotsOf } from './wildSpots'
 import { cutWild } from './wilds'
 
@@ -131,7 +131,7 @@ describe('planting a tree seed (#150)', () => {
     }
     const grown = T0 + TREE_SEED_GROWTH[BIG_TREE_SEED.id].growMs
     expect(chop(grown)).toMatchObject({ stage: WILD_FRAME.bigTree, standing: WILD_FRAME.stump })
-    const back = grown + TREE_STUMP_REGROW_MS
+    const back = grown + stumpRegrowMs(WILD_FRAME.bigTree)
     expect(stageAt(state, id, back)).toBe(WILD_FRAME.bigTree)
     chop(back)
     state.doc.energy.current = 100

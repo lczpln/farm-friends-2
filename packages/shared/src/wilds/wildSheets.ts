@@ -1,5 +1,5 @@
 import { treeForFrame } from '../items/treeSapling'
-import { COMMON_PACE } from '../constants/biomePace'
+import { COMMON_PACE, type BiomePace } from '../constants/biomePace'
 import { DAY_MS } from '../constants/time'
 import { forageFrame, FORAGE, MATERIAL_ID, type MaterialId } from '../items/materials'
 import { BIG_TREE_SEED, TREE_SEED, type TreeSeedId } from '../items/treeSeed'
@@ -80,13 +80,9 @@ export interface WildSheet {
   after: WildAfter
 }
 
-/**
- * A stump left in the ground is the same tree again 5 days after the felling, small and big trees alike (#149, owner
- * 2026-12-16 "Fecha com 5 e 8"), sooner on a farm whose biome says so (`BIOME_PACE`, #361); a sapling shows from it for
- * the last 2 of them, the same cue as a planted seed's sapling (#150).
- */
-export const TREE_STUMP_REGROW_MS = COMMON_PACE.stumpRegrowMs
-export const TREE_STUMP_SAPLING_AT_MS = 3 * DAY_MS
+/** The last days of a stump's wait show a sapling on it, the same cue as a planted seed's (#149, #150). */
+export const STUMP_SAPLING_LAST_MS = 2 * DAY_MS
+
 /** How a planted tree seed grows, with no watering: the hole with the seed, then its sprout, its sapling and the tree. */
 export interface TreeSeedGrowth {
   /** The tree it grows into. */
@@ -97,8 +93,8 @@ export interface TreeSeedGrowth {
 }
 
 /**
- * The common seed is a small tree, the one the starting axe fells, a day later than a stump left in the ground; a big
- * tree's seed takes longer for about three times the wood (Lucas 2026-12-27). The sapling shows for the last 2 days, as on a stump.
+ * The common seed is a small tree, the one the starting axe fells, a big tree's takes longer
+ * for about three times the wood. Each is 2 days later than its stump left in the ground (Lucas 2026-12-27). The sapling shows for the last 2 days, as on a stump.
  */
 export const TREE_SEED_GROWTH: Readonly<Record<TreeSeedId, TreeSeedGrowth>> = {
   [TREE_SEED.id]: {
@@ -144,7 +140,7 @@ const SMALL_TREE: WildSheet = {
   hits: 3,
   energyPerHit: 2,
   drops: { itemId: MATERIAL_ID.lenha, min: 2, max: 4, seedOdds: 0, extra: null },
-  after: { stage: WILD_FRAME.stump, regrowMs: TREE_STUMP_REGROW_MS },
+  after: { stage: WILD_FRAME.stump, regrowMs: COMMON_PACE.stumpRegrowMs.small },
 }
 
 const BIG_TREE: WildSheet = {
@@ -153,7 +149,7 @@ const BIG_TREE: WildSheet = {
   hits: 5,
   energyPerHit: 2,
   drops: { itemId: MATERIAL_ID.lenha, min: 8, max: 12, seedOdds: 0, extra: null },
-  after: { stage: WILD_FRAME.stump, regrowMs: TREE_STUMP_REGROW_MS },
+  after: { stage: WILD_FRAME.stump, regrowMs: COMMON_PACE.stumpRegrowMs.big },
 }
 
 /**
@@ -191,7 +187,7 @@ const FALLEN_TREE: WildSheet = {
   hits: 5,
   energyPerHit: 1,
   drops: { itemId: MATERIAL_ID.lenha, min: 16, max: 24, seedOdds: 0, extra: null },
-  after: { stage: WILD_FRAME.stump, regrowMs: TREE_STUMP_REGROW_MS },
+  after: { stage: WILD_FRAME.stump, regrowMs: COMMON_PACE.stumpRegrowMs.big },
 }
 
 /** Twigs are picked up by hand: a little wood before the axe pays (Lucas 2026-12-10). */
@@ -275,6 +271,14 @@ export function wildSheetOf(frame: string): WildSheet | undefined {
 /** The sheet of a stump by the tree it was: big trees' and small trees' look the same and give different seeds. */
 export function stumpSheetOf(tree: string): WildSheet {
   return isBigTreeFrame(tree) ? BIG_STUMP : STUMP
+}
+
+/**
+ * How long the stump of a tree takes to be that tree again: at its farm's pace (`BIOME_PACE`, #361), or the common one,
+ * as on the Morro.
+ */
+export function stumpRegrowMs(tree: string, pace: BiomePace = COMMON_PACE): number {
+  return isBigTreeFrame(tree) ? pace.stumpRegrowMs.big : pace.stumpRegrowMs.small
 }
 
 /** The seed a tree comes from. */

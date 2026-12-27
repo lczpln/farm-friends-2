@@ -12,8 +12,8 @@ import {
   TREE_SEED_GROWTH,
   TREE_SEED_TREE,
   TREE_PLANT_ENERGY,
-  TREE_STUMP_SAPLING_AT_MS,
-  TREE_STUMP_REGROW_MS,
+  STUMP_SAPLING_LAST_MS,
+  stumpRegrowMs,
   WILD_FRAME,
   checkPlace,
   cutWild,
@@ -134,10 +134,7 @@ export class ForestHill {
         tree.regrowAt = null
         tree.hits = 0
         changed = true
-      } else if (
-        tree.stage === WILD_FRAME.stump &&
-        now >= tree.regrowAt - TREE_STUMP_REGROW_MS + TREE_STUMP_SAPLING_AT_MS
-      ) {
+      } else if (tree.stage === WILD_FRAME.stump && now >= tree.regrowAt - STUMP_SAPLING_LAST_MS) {
         tree.stage = WILD_FRAME.stumpSapling
         changed = true
       } else if (
@@ -243,7 +240,7 @@ export class ForestHill {
     if (hit.felled) {
       tree.stage = after.stage
       // The hill is everyone's: its stumps take the same time whoever felled the tree (a farm's own pace is #361).
-      tree.regrowAt = after.regrowAt === null ? null : now + TREE_STUMP_REGROW_MS
+      tree.regrowAt = after.regrowAt === null ? null : now + stumpRegrowMs(tree.tree)
     }
     return hit
   }

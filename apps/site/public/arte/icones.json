@@ -3056,8 +3056,8 @@
    "fits": true
   },
   {
-   "id": "semente-arvore",
-   "label": "Semente de árvore",
+   "id": "semente-arvore-grande",
+   "label": "Semente de árvore grande",
    "index": 339,
    "x": 96,
    "y": 1344,
@@ -3065,8 +3065,8 @@
    "fits": true
   },
   {
-   "id": "semente-batata-doce",
-   "label": "Rama de batata-doce",
+   "id": "semente-arvore",
+   "label": "Semente de árvore",
    "index": 340,
    "x": 128,
    "y": 1344,
@@ -3074,8 +3074,8 @@
    "fits": true
   },
   {
-   "id": "semente-batata",
-   "label": "Batata-semente",
+   "id": "semente-batata-doce",
+   "label": "Rama de batata-doce",
    "index": 341,
    "x": 160,
    "y": 1344,
@@ -3083,8 +3083,8 @@
    "fits": true
   },
   {
-   "id": "semente-cafe",
-   "label": "Muda de café",
+   "id": "semente-batata",
+   "label": "Batata-semente",
    "index": 342,
    "x": 192,
    "y": 1344,
@@ -3092,8 +3092,8 @@
    "fits": true
   },
   {
-   "id": "semente-cana",
-   "label": "Tolete de cana",
+   "id": "semente-cafe",
+   "label": "Muda de café",
    "index": 343,
    "x": 224,
    "y": 1344,
@@ -3101,8 +3101,8 @@
    "fits": true
   },
   {
-   "id": "semente-cebola",
-   "label": "Semente de cebola",
+   "id": "semente-cana",
+   "label": "Tolete de cana",
    "index": 344,
    "x": 0,
    "y": 1376,
@@ -3110,8 +3110,8 @@
    "fits": true
   },
   {
-   "id": "semente-cenoura",
-   "label": "Semente de cenoura",
+   "id": "semente-cebola",
+   "label": "Semente de cebola",
    "index": 345,
    "x": 32,
    "y": 1376,
@@ -3119,8 +3119,8 @@
    "fits": true
   },
   {
-   "id": "semente-couve",
-   "label": "Semente de couve",
+   "id": "semente-cenoura",
+   "label": "Semente de cenoura",
    "index": 346,
    "x": 64,
    "y": 1376,
@@ -3128,8 +3128,8 @@
    "fits": true
   },
   {
-   "id": "semente-feijao",
-   "label": "Semente de feijão",
+   "id": "semente-couve",
+   "label": "Semente de couve",
    "index": 347,
    "x": 96,
    "y": 1376,
@@ -3137,8 +3137,8 @@
    "fits": true
   },
   {
-   "id": "semente-girassol",
-   "label": "Semente de girassol",
+   "id": "semente-feijao",
+   "label": "Semente de feijão",
    "index": 348,
    "x": 128,
    "y": 1376,
@@ -3146,8 +3146,8 @@
    "fits": true
   },
   {
-   "id": "semente-mandioca",
-   "label": "Maniva de mandioca",
+   "id": "semente-girassol",
+   "label": "Semente de girassol",
    "index": 349,
    "x": 160,
    "y": 1376,
@@ -3155,8 +3155,8 @@
    "fits": true
   },
   {
-   "id": "semente-melancia",
-   "label": "Semente de melancia",
+   "id": "semente-mandioca",
+   "label": "Maniva de mandioca",
    "index": 350,
    "x": 192,
    "y": 1376,
@@ -3164,8 +3164,8 @@
    "fits": true
   },
   {
-   "id": "semente-milho-pipoca",
-   "label": "Semente de milho-pipoca",
+   "id": "semente-melancia",
+   "label": "Semente de melancia",
    "index": 351,
    "x": 224,
    "y": 1376,
@@ -3173,8 +3173,8 @@
    "fits": true
   },
   {
-   "id": "semente-milho",
-   "label": "Semente de milho",
+   "id": "semente-milho-pipoca",
+   "label": "Semente de milho-pipoca",
    "index": 352,
    "x": 0,
    "y": 1408,
@@ -3182,8 +3182,8 @@
    "fits": true
   },
   {
-   "id": "semente-morango",
-   "label": "Muda de morango",
+   "id": "semente-milho",
+   "label": "Semente de milho",
    "index": 353,
    "x": 32,
    "y": 1408,
@@ -3191,8 +3191,8 @@
    "fits": true
   },
   {
-   "id": "semente-rabanete",
-   "label": "Semente de rabanete",
+   "id": "semente-morango",
+   "label": "Muda de morango",
    "index": 354,
    "x": 64,
    "y": 1408,
@@ -3200,8 +3200,8 @@
    "fits": true
   },
   {
-   "id": "semente-tomate",
-   "label": "Semente de tomate",
+   "id": "semente-rabanete",
+   "label": "Semente de rabanete",
    "index": 355,
    "x": 96,
    "y": 1408,
@@ -3209,8 +3209,8 @@
    "fits": true
   },
   {
-   "id": "semente",
-   "label": "Sementes",
+   "id": "semente-tomate",
+   "label": "Semente de tomate",
    "index": 356,
    "x": 128,
    "y": 1408,
@@ -3218,8 +3218,8 @@
    "fits": true
   },
   {
-   "id": "seta-direita",
-   "label": "Próximo",
+   "id": "semente",
+   "label": "Sementes",
    "index": 357,
    "x": 160,
    "y": 1408,
@@ -3227,8 +3227,8 @@
    "fits": true
   },
   {
-   "id": "seta-esquerda",
-   "label": "Anterior",
+   "id": "seta-direita",
+   "label": "Próximo",
    "index": 358,
    "x": 192,
    "y": 1408,
@@ -3236,8 +3236,8 @@
    "fits": true
   },
   {
-   "id": "sino-de-vento",
-   "label": "Sino de vento",
+   "id": "seta-esquerda",
+   "label": "Anterior",
    "index": 359,
    "x": 224,
    "y": 1408,
@@ -3245,8 +3245,8 @@
    "fits": true
   },
   {
-   "id": "sino",
-   "label": "Efeitos",
+   "id": "sino-de-vento",
+   "label": "Sino de vento",
    "index": 360,
    "x": 0,
    "y": 1440,
@@ -3254,8 +3254,8 @@
    "fits": true
   },
   {
-   "id": "sol-nuvem",
-   "label": "Tempo",
+   "id": "sino",
+   "label": "Efeitos",
    "index": 361,
    "x": 32,
    "y": 1440,
@@ -3263,8 +3263,8 @@
    "fits": true
   },
   {
-   "id": "sol",
-   "label": "Dia",
+   "id": "sol-nuvem",
+   "label": "Tempo",
    "index": 362,
    "x": 64,
    "y": 1440,
@@ -3272,8 +3272,8 @@
    "fits": true
   },
   {
-   "id": "som",
-   "label": "Som ligado",
+   "id": "sol",
+   "label": "Dia",
    "index": 363,
    "x": 96,
    "y": 1440,
@@ -3281,8 +3281,8 @@
    "fits": true
   },
   {
-   "id": "sombra-pintado",
-   "label": "A testemunha da pesagem",
+   "id": "som",
+   "label": "Som ligado",
    "index": 364,
    "x": 128,
    "y": 1440,
@@ -3290,8 +3290,8 @@
    "fits": true
   },
   {
-   "id": "suporte-baiacu",
-   "label": "Braço da luminária de baiacu",
+   "id": "sombra-pintado",
+   "label": "A testemunha da pesagem",
    "index": 365,
    "x": 160,
    "y": 1440,
@@ -3299,8 +3299,8 @@
    "fits": true
   },
   {
-   "id": "tabua",
-   "label": "Tábua",
+   "id": "suporte-baiacu",
+   "label": "Braço da luminária de baiacu",
    "index": 366,
    "x": 192,
    "y": 1440,
@@ -3308,8 +3308,8 @@
    "fits": true
   },
   {
-   "id": "tapete-de-fuxico",
-   "label": "Tapete de fuxico",
+   "id": "tabua",
+   "label": "Tábua",
    "index": 367,
    "x": 224,
    "y": 1440,
@@ -3317,8 +3317,8 @@
    "fits": true
   },
   {
-   "id": "telha",
-   "label": "Telha",
+   "id": "tapete-de-fuxico",
+   "label": "Tapete de fuxico",
    "index": 368,
    "x": 0,
    "y": 1472,
@@ -3326,8 +3326,8 @@
    "fits": true
   },
   {
-   "id": "tempestade-dia",
-   "label": "Tempestade (dia)",
+   "id": "telha",
+   "label": "Telha",
    "index": 369,
    "x": 32,
    "y": 1472,
@@ -3335,8 +3335,8 @@
    "fits": true
   },
   {
-   "id": "tempestade-noite",
-   "label": "Tempestade (noite)",
+   "id": "tempestade-dia",
+   "label": "Tempestade (dia)",
    "index": 370,
    "x": 64,
    "y": 1472,
@@ -3344,8 +3344,8 @@
    "fits": true
   },
   {
-   "id": "termometro",
-   "label": "Termômetro",
+   "id": "tempestade-noite",
+   "label": "Tempestade (noite)",
    "index": 371,
    "x": 96,
    "y": 1472,
@@ -3353,8 +3353,8 @@
    "fits": true
   },
   {
-   "id": "tijolo",
-   "label": "Tijolo",
+   "id": "termometro",
+   "label": "Termômetro",
    "index": 372,
    "x": 128,
    "y": 1472,
@@ -3362,8 +3362,8 @@
    "fits": true
   },
   {
-   "id": "tilapia-assada",
-   "label": "Tilápia assada",
+   "id": "tijolo",
+   "label": "Tijolo",
    "index": 373,
    "x": 160,
    "y": 1472,
@@ -3371,8 +3371,8 @@
    "fits": true
   },
   {
-   "id": "tomate-seco",
-   "label": "Tomate seco",
+   "id": "tilapia-assada",
+   "label": "Tilápia assada",
    "index": 374,
    "x": 192,
    "y": 1472,
@@ -3380,8 +3380,8 @@
    "fits": true
   },
   {
-   "id": "tomate",
-   "label": "Tomate",
+   "id": "tomate-seco",
+   "label": "Tomate seco",
    "index": 375,
    "x": 224,
    "y": 1472,
@@ -3389,8 +3389,8 @@
    "fits": true
   },
   {
-   "id": "tora",
-   "label": "Tora",
+   "id": "tomate",
+   "label": "Tomate",
    "index": 376,
    "x": 0,
    "y": 1504,
@@ -3398,8 +3398,8 @@
    "fits": true
   },
   {
-   "id": "varal-de-roupas",
-   "label": "Varal de roupas",
+   "id": "tora",
+   "label": "Tora",
    "index": 377,
    "x": 32,
    "y": 1504,
@@ -3407,8 +3407,8 @@
    "fits": true
   },
   {
-   "id": "vaso-de-flor",
-   "label": "Vaso de flor",
+   "id": "varal-de-roupas",
+   "label": "Varal de roupas",
    "index": 378,
    "x": 64,
    "y": 1504,
@@ -3416,8 +3416,8 @@
    "fits": true
   },
   {
-   "id": "vidro",
-   "label": "Vidro",
+   "id": "vaso-de-flor",
+   "label": "Vaso de flor",
    "index": 379,
    "x": 96,
    "y": 1504,
@@ -3425,8 +3425,8 @@
    "fits": true
   },
   {
-   "id": "vila",
-   "label": "Vila do Sino",
+   "id": "vidro",
+   "label": "Vidro",
    "index": 380,
    "x": 128,
    "y": 1504,
@@ -3434,8 +3434,8 @@
    "fits": true
   },
   {
-   "id": "viola-caipira",
-   "label": "Viola caipira",
+   "id": "vila",
+   "label": "Vila do Sino",
    "index": 381,
    "x": 160,
    "y": 1504,
@@ -3443,8 +3443,8 @@
    "fits": true
   },
   {
-   "id": "viveiro",
-   "label": "Viveiro",
+   "id": "viola-caipira",
+   "label": "Viola caipira",
    "index": 382,
    "x": 192,
    "y": 1504,
@@ -3452,11 +3452,20 @@
    "fits": true
   },
   {
-   "id": "zzz",
-   "label": "Sono",
+   "id": "viveiro",
+   "label": "Viveiro",
    "index": 383,
    "x": 224,
    "y": 1504,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "zzz",
+   "label": "Sono",
+   "index": 384,
+   "x": 0,
+   "y": 1536,
    "size": 32,
    "fits": true
   }

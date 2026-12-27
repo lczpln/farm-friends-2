@@ -14,6 +14,7 @@ import {
   WILD_FRAME,
   WILD_TOOL,
   isBigTreeFrame,
+  stumpRegrowMs,
   stumpSheetOf,
   wildSheetOf,
   type WildAfter,
@@ -173,7 +174,7 @@ export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefu
   ctx.doc.wilds[spot.id] = {
     stage: after.stage,
     hits: 0,
-    regrowAt: regrowAtAfter(ctx, after),
+    regrowAt: regrowAtAfter(ctx, spot, after),
     at: placeAfter(ctx, spot.id, stage),
     ...plantedTreeOf(ctx, spot, stage),
   }
@@ -187,8 +188,11 @@ function plantedTreeOf(ctx: FarmContext, spot: WildSpot, stage: string): Pick<Wi
 }
 
 /** When what a blow left is back: a stump at its farm's own pace (#361), the rest after its sheet's time. */
-function regrowAtAfter(ctx: FarmContext, after: WildAfter): EpochMs | null {
-  if (after.stage === WILD_FRAME.stump) return ctx.now + BIOME_PACE[ctx.doc.farm.biome].stumpRegrowMs
+function regrowAtAfter(ctx: FarmContext, spot: WildSpot, after: WildAfter): EpochMs | null {
+  if (after.stage === WILD_FRAME.stump) {
+    const tree = treeOfStump(spot, ctx.doc.wilds[spot.id])
+    return ctx.now + stumpRegrowMs(tree, BIOME_PACE[ctx.doc.farm.biome])
+  }
   return after.regrowMs === null ? null : ctx.now + after.regrowMs
 }
 

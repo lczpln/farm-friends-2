@@ -18,11 +18,11 @@ import { isGrownWildId } from './wildIds'
 import {
   isWildFrame,
   MAP_STUMP_TREE,
-  TREE_STUMP_REGROW_MS,
   TREE_SEED_GROWTH,
   TREE_SEED_TREE,
   treeSeedOf,
-  TREE_STUMP_SAPLING_AT_MS,
+  STUMP_SAPLING_LAST_MS,
+  stumpRegrowMs,
   WILD_FRAME,
   wildSheetOf,
 } from './wildSheets'
@@ -259,7 +259,7 @@ export function wildNow(doc: PlayerDoc, ground: Ground, spot: WildSpot, now: Epo
   const grownInto = regrowFrameOf(spot, state)
   if (regrowAt !== null && grownInto !== null && !isCellTilled(doc, ground, placedSpot(doc, spot))) {
     if (now >= regrowAt) return { stage: grownInto, hits: 0, regrowAt: null }
-    if (stage === WILD_FRAME.stump && now >= regrowAt - TREE_STUMP_REGROW_MS + TREE_STUMP_SAPLING_AT_MS) {
+    if (stage === WILD_FRAME.stump && now >= regrowAt - STUMP_SAPLING_LAST_MS) {
       return { stage: WILD_FRAME.stumpSapling, hits: state?.hits ?? 0, regrowAt }
     }
   }
@@ -272,7 +272,7 @@ export function wildNow(doc: PlayerDoc, ground: Ground, spot: WildSpot, now: Epo
  */
 function regrowAtOfMapStump(doc: PlayerDoc, spot: WildSpot): EpochMs | null {
   if (spot.frame !== WILD_FRAME.stump) return null
-  return doc.createdAt + BIOME_PACE[doc.farm.biome].stumpRegrowMs
+  return doc.createdAt + stumpRegrowMs(MAP_STUMP_TREE, BIOME_PACE[doc.farm.biome])
 }
 
 /**

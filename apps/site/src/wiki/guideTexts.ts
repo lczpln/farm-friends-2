@@ -100,7 +100,7 @@ export const FARMS = {
   paceHead: ['Fazenda', 'Pedras novas', 'Mato novo', 'Toco vira árvore'],
   perWeek: (count: string): string => `Umas ${count} por semana`,
   perDay: (count: string): string => `Uns ${count} por dia`,
-  stumpTime: (time: string): string => `Em ${time}`,
+  stumpTime: (small: string, big: string): string => `Pequena em ${small}, grande em ${big}`,
   paceNote: 'Os valores são médias: em alguns dias nasce mais, em outros menos.',
   forage: (price: string): string =>
     `Cada item de coleta só aparece no seu tipo de fazenda. Pegue com a mão (sem gastar ferramenta) — cada unidade rende ${price} na venda.`,
@@ -369,7 +369,7 @@ export const PLACES = {
     where: 'Fica depois da feira, na Vila do Sino. É uma floresta compartilhada por todos os jogadores.',
     rain: 'Quanto mais árvores estiverem de pé, mais chove na região. Desmatar tudo deixa o clima mais seco para todo mundo.',
     plant:
-      'Qualquer jogador pode cortar e plantar no Morro. Para plantar, escolha a semente de árvore na Bolsa e toque em um dos espaços marcados no chão.',
+      'Qualquer jogador pode cortar e plantar no Morro. Para plantar, escolha a semente de árvore, pequena ou grande, na Bolsa e toque em um dos espaços marcados no chão. Tocos e sementes levam ali o mesmo tempo que na maioria das fazendas; só o toco da Mata é mais rápido.',
     farm: (cap: number): string =>
       `As árvores das fazendas também entram nessa conta da chuva: cada fazenda pode somar ou reduzir até ${cap} árvores no saldo da região.`,
     full: (trees: number): string => `A mata atinge o máximo de chuva quando a soma chega a ${trees} árvores.`,
