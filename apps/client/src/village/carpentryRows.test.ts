@@ -8,10 +8,11 @@ import {
   createPlayerDoc,
   defaultStarterLook,
   orderRepair,
+  readyWhen,
   type PlayerDoc,
 } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { CARPENTRY_ROW, carpentryRows, jobShare, readyAtIfOrdered, readyWhen, timeLeft } from './carpentryRows'
+import { CARPENTRY_ROW, carpentryRows, jobShare, readyAtIfOrdered, timeLeft } from './carpentryRows'
 
 const at = (hour: number, day = 10) => Date.UTC(2026, 11, day, hour) - BRAZIL_UTC_OFFSET_MS
 

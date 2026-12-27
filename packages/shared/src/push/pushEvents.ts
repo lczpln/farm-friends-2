@@ -8,6 +8,8 @@ export const PUSH_EVENT = {
   mail: 'mail',
   /** Something a friend could take is ready on the farm (`harvestWords`). */
   harvest: 'harvest',
+  /** Tio Cedinho's job on the farm: a friend helped, or it is done (`buildWords`). */
+  build: 'build',
 } as const
 export type PushEvent = (typeof PUSH_EVENT)[keyof typeof PUSH_EVENT]
 
@@ -70,6 +72,14 @@ export const PUSH_SHEETS: Readonly<Record<PushEvent, PushSheet>> = {
     // It races a thief.
     urgent: true,
     // How often is `HARVEST_ALERT`'s to say.
+    quietMs: 0,
+  },
+  [PUSH_EVENT.build]: {
+    // Each job brings its own words (`buildHelpWords`, `buildReadyWords`).
+    message: { title: 'Obra', body: 'Tem novidade na sua obra.', icon: 'cedinho-192.png', tag: PUSH_EVENT.build },
+    keepMs: DAY_MS,
+    urgent: false,
+    // One help or one job done is never the same news twice.
     quietMs: 0,
   },
 }

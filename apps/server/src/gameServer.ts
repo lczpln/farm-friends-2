@@ -37,6 +37,7 @@ import { registerVillageRoomRoute } from './rooms/villageRoomRoute'
 import { loadWorldMaps, type WorldMaps } from './rooms/worldMaps'
 import { createPushSender } from './push/createPushSender'
 import { startAwayChecks } from './push/awayChecks'
+import { BuildPush } from './push/BuildPush'
 import { HarvestPush } from './push/HarvestPush'
 import { MailPush } from './push/MailPush'
 import { PushDevices } from './push/PushDevices'
@@ -129,8 +130,9 @@ export async function startGameServer(
   const mailPush = push && new MailPush({ store, push, now: clock.now })
   const isPlaying = (id: string) => notices.isConnected(id)
   const harvestPush = push && new HarvestPush({ store, push, devices, isPlaying, worlds, weather, now: clock.now })
+  const buildPush = push && new BuildPush({ store, push, now: clock.now })
   const awayTimer = startAwayChecks(
-    [mailPush, harvestPush].filter((check) => check !== undefined),
+    [mailPush, buildPush, harvestPush].filter((check) => check !== undefined),
     onError,
   )
   const onGiftLeft = mailPush && ((id: string) => void mailPush.giftLeft(id))

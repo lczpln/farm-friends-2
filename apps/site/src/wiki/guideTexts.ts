@@ -189,6 +189,8 @@ export const BUILDINGS = {
     `O tempo de obra só corre das ${open}h às ${close}h, e o Tio Cedinho executa uma obra por vez (incluindo consertos e a reforma da casa).`,
   help: (minutes: number): string =>
     `Amigos que visitarem sua fazenda podem ajudar: ao tocar na obra, o tempo cai ${minutes} minutos. Cada amigo pode ajudar uma vez por obra.`,
+  alerts:
+    'Fora do jogo, seu aparelho avisa na hora quando um amigo ajuda e quando a obra fica pronta. Ligue em Menu > Configurações > Notificações.',
   head: ['Obra', 'Nível', 'Preço', 'Materiais', 'Trabalho'],
   free: 'Só os materiais',
   machinesTitle: 'Máquinas',

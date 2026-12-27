@@ -116,6 +116,7 @@ export class GameMenu {
     onWiki: () => void,
     private readonly player: () => PlayerDoc,
     private readonly now: () => EpochMs,
+    private readonly readCauso: (id: CausoId) => void,
   ) {
     this.prefs = SoundPrefs.of(scene.game)
     this.sheet = new WoodSheet(scene, {
@@ -327,9 +328,10 @@ export class GameMenu {
     else this.open()
   }
 
-  open(): void {
+  open(memory?: CausoId): void {
     if (this.isOpen) return
-    this.page = 'profile'
+    this.page = memory ? 'causos' : 'profile'
+    if (memory) this.title.setText(this.openAlbum(memory))
     this.card.show(this.info())
     this.showSettings()
     this.setContentVisible(true)
@@ -356,12 +358,18 @@ export class GameMenu {
       this.logout.setLabel('Tente de novo')
     }
   }
+  private openAlbum(memory?: CausoId) {
+    const doc = this.player()
+    const title = this.causos.show(causoMemories(doc), memory, doc.story.unreadCausos)
+    if (memory && this.causos.reading && doc.story.unreadCausos?.includes(memory)) this.readCauso(memory)
+    return title
+  }
   private visit(page: GameMenu['page'], memory?: CausoId) {
     if (!this.isSettled) return
     const opening = page === 'causos' && !this.causos.reading
     this.play(opening && this.scene.cache.audio.exists(SOUND.letter) ? SOUND.letter : SOUND.tap)
     this.page = page
-    this.title.setText(page === 'causos' ? this.causos.show(causoMemories(this.player()), memory) : PAGE_TITLE[page])
+    this.title.setText(page === 'causos' ? this.openAlbum(memory) : PAGE_TITLE[page])
     if (page === 'reputation') {
       this.reputation.open(this.player(), this.now(), CARD_REPUTATION_TOP - PAGE_TOP_HEIGHT - REPUTATION_PAGE.top)
     }
@@ -425,6 +433,7 @@ export class GameMenu {
 
   private showLinks(visible: boolean): void {
     const unlocked = visible && causoMemories(this.player()).length > 0
+    if (unlocked) this.causosLink.setCount(this.player().story.unreadCausos?.length ?? 0)
     this.profileLinks = unlocked ? this.links : this.links.filter((row) => row !== this.causosLink)
     for (const row of this.links) row.setVisible(visible && (row !== this.causosLink || unlocked))
     this.rules.forEach((rule, i) => rule.setVisible(visible && i < this.profileLinks.length - 1))

@@ -2,6 +2,7 @@ import { CloseCode, Deferred, Room, type Client } from '@colyseus/core'
 import type { MapSchema } from '@colyseus/schema'
 import {
   FACINGS,
+  readCauso,
   FARM_CLOSE,
   FARM_MSG,
   type Deed,
@@ -77,6 +78,18 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
   state: State
   client: SeatClient
 }> {
+  constructor() {
+    super()
+    this.onMessage(FARM_MSG.readCauso, (client, id: unknown) => {
+      const seat = client.userData
+      if (!seat || seat.replaced || seat.traveled) return
+      const doc = this.deps.store.getPlayer(seat.auth.playerId)
+      if (!doc || !readCauso(doc, id)) return
+      this.deps.store.markPlayerDirty(doc.id)
+      this.sendDoc(client, doc)
+    })
+  }
+
   protected abstract readonly deps: MapRoomDeps
   /** Proximity voice (#660), opened in `onCreate` by the rooms where players meet. */
   protected voice: VoicePairs | undefined
