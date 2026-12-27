@@ -348,35 +348,36 @@ function moqueca(): Canvas {
 
 function ovoCozido(): Canvas {
   const c = canvas()
-  plate(c, 16, 22, 15, 6)
-  for (const [x, y] of [
-    [10, 18],
-    [21, 19],
-  ] as const) {
-    tiltedBall(c, x, y, 6.5, 4.5, -0.2, 'algodao', { base: 1, range: 2, shadow: 1 })
-    ball(c, x, y, 2.8, 2.3, 'milho', { base: 1, range: 2, dome: 0.4 })
-    put(c, x - 1, y - 1, 'milho', 3)
-  }
-  for (const [x, y] of [
-    [8, 15],
-    [20, 16],
-  ] as const)
-    put(c, x, y, 'contorno', 0) // a pinch of pepper
+  plate(c, 16, 23, 15, 5.5)
+  // one whole, standing behind, and one cut in half: the round yolk is what says egg
+  ball(c, 22, 15.5, 6, 6.5, 'algodao', { base: 1, range: 2, shadow: 1 })
+  ball(c, 22, 12, 4.8, 6, 'algodao', { base: 1, range: 2 })
+  tiltedBall(c, 11, 18.5, 9, 6.6, -0.12, 'algodao', { base: 0, range: 2, shadow: 1 })
+  tiltedBall(c, 11, 17.6, 8, 5.4, -0.12, 'algodao', { base: 2, range: 0 })
+  ball(c, 11, 17.6, 4.2, 3.5, 'laranja', { base: 1, range: 1, dome: 0.3 })
+  ball(c, 11, 17.4, 3.2, 2.6, 'milho', { base: 1, range: 1, dome: 0.4, glint: ['algodao', 2] })
   return c
 }
 
 function pamonha(): Canvas {
   const c = canvas()
-  // a parcel of corn husk, folded, tied with a strip of straw
-  tiltedBall(c, 16, 17, 13, 6.5, -0.35, 'grama', { base: 0, range: 2 })
-  for (const k of [-6, -2, 2, 6])
-    line([16 + k - 8, 20 + k * 0.4 + 2], [16 + k + 8, 14 + k * 0.4 - 2], (x, y) => nudge(c, x, y, -1))
-  leaf(c, [26, 12], [31, 7], 4, 'grama', { base: -1 })
-  leaf(c, [6, 22], [1, 26], 4, 'grama', { base: -1 })
-  line([13, 10], [18, 24], (x, y) => {
+  // the corn dough, showing where the husk opens
+  tiltedBall(c, 21, 14, 9.5, 6.4, -0.4, 'milho', { base: 0, range: 2 })
+  for (let y = 5; y < 23; y++)
+    for (let x = 12; x < 31; x++) if (c.px[y]?.[x] && speck(x, y, 4, 5)) nudge(c, x, y, x % 2 ? 1 : -1)
+  // the parcel of husk, folded, and two strips peeled back from its mouth
+  leaf(c, [15, 11], [27, 3], 6, 'grama', { base: 0, veins: 3, shadow: 1 })
+  leaf(c, [17, 22], [31, 20], 6, 'grama', { base: -1, veins: 3, shadow: 1 })
+  tiltedBall(c, 11, 18.5, 10, 6.6, -0.4, 'grama', { base: 0, range: 2, cut: (x, y) => x - y * 0.4 > 11, shadow: 1 })
+  for (const k of [-4, 0, 4]) line([4, 20 + k * 0.9], [16, 15 + k], (x, y) => nudge(c, x, y, -1))
+  leaf(c, [5, 21], [1, 27], 4, 'grama', { base: -1 })
+  // tied with a strip of straw, a few silks at the mouth
+  line([10, 12], [14, 25], (x, y) => {
     put(c, x, y, 'palha', 1)
     put(c, x + 1, y, 'palha', -1)
   })
+  line([26, 9], [30, 6], (x, y) => put(c, x, y, 'palha', 2))
+  line([28, 12], [31, 11], (x, y) => put(c, x, y, 'palha', 1))
   return c
 }
 
