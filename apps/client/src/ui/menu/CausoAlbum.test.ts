@@ -121,3 +121,14 @@ it('reveals the boot steps before the paw prints', () => {
   const delays = tween.mock.calls.slice(0, 8).map(([options]) => options.delay)
   expect(delays[4]).toBeGreaterThan(delays[3])
 })
+
+it('marks unread entries until the first reveal, respecting reduced motion', () => {
+  const { album, pictures, tween } = setup()
+  album.show(['lobo', 'saci'], undefined, ['lobo'])
+  expect(pictures.filter((p) => p === CAUSO_ALBUM.star)).toHaveLength(1)
+  album.show(['lobo'], 'lobo', ['lobo'])
+  expect(tween).not.toHaveBeenCalled()
+  pictures.length = 0
+  album.show(['lobo', 'saci'])
+  expect(pictures).not.toContain(CAUSO_ALBUM.star)
+})

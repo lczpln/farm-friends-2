@@ -93,6 +93,8 @@ export class FarmUi {
       play: (id) => this.audio.play(id),
     })
     this.hud = new FarmHud(scene, store, {
+      room,
+      causos: { feet: () => space.toScreen(player.sprite), blocked: () => this.bag.isOpen },
       panelsBlocked: parts.fishingBusy,
       playerName: () => ownFarmerName(room),
       play: (id, semitones, gain) => this.audio.play(id, semitones, gain),

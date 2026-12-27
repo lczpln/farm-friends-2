@@ -15,6 +15,7 @@ import {
   MAP_SPAWN,
   PLACE_REFUSAL,
   CAUSO_MEMORY,
+  flagCauso,
   DANCE,
   danceUnlocked,
   danceSpot,
@@ -171,6 +172,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       const doc = this.ownDoc(client)
       if (!doc || !danceUnlocked(doc)) return
       doc.story.seen.push(CAUSO_MEMORY.lobo)
+      flagCauso(doc, 'lobo')
       this.deps.store.markPlayerDirty(doc.id)
       this.sendDoc(client, doc)
     })
@@ -306,6 +308,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     const rehearsal = heard && !forecast && message.npc === 'cedinho' && tellRehearsal(doc)
     const memory = heard && message.npc === 'cida' ? cidaMemory(doc) : undefined
     const ana = heard && message.npc === 'ana' && !tip && !primeiraLata ? pandoraReply(doc, seen) : undefined
+    if (memory === 'ending' || ana === 'ending') flagCauso(doc, memory === 'ending' ? 'cida' : 'pandora')
     if (heard && !forecast) {
       if (!primeiraLata && !memory && !rehearsal && ana === undefined) doc.story.seen = seen
       this.deps.store.markPlayerDirty(doc.id)
@@ -322,6 +325,10 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       ...(rehearsal ? { cedinhoRehearsal: true, doc } : {}),
       ...(ana === 'ending' ? { pandoraEnding: true } : {}),
     } satisfies NpcSaidReply)
+    // Send the new album entry after the speech starts. The client waits for the final line to close.
+    if (memory === 'ending' || ana === 'ending') {
+      this.sendDoc(client, doc)
+    }
   }
 
   private momentsOf(doc: PlayerDoc, now: number): VillagerMoment[] {

@@ -44,14 +44,14 @@ export class CausoAlbum {
   }
 
   /** Returns the title for the shared menu header. */
-  show(memories: readonly CausoId[], id?: CausoId): string {
+  show(memories: readonly CausoId[], id?: CausoId, unread: readonly CausoId[] = []): string {
     this.clear()
     if (id && memories.includes(id)) {
       this.selected = id
-      this.read(id)
+      this.read(id, unread.includes(id))
       return CAUSO_PAGES[id].title
     }
-    memories.forEach((entry, i) => this.row(entry, i))
+    memories.forEach((entry, i) => this.row(entry, i, unread.includes(entry)))
     return ALBUM.title
   }
 
@@ -60,7 +60,7 @@ export class CausoAlbum {
     this.taps.forEach((zone, i) => zone.setPosition(left + this.width / 2, top + centreOfRow(i)))
   }
 
-  private row(id: CausoId, index: number): void {
+  private row(id: CausoId, index: number, fresh: boolean): void {
     const { scene, width } = this
     const { title, where } = CAUSO_PAGES[id]
     const group = scene.add.container(0, centreOfRow(index))
@@ -69,6 +69,7 @@ export class CausoAlbum {
     const print = scene.add.container(33, 0)
     group.add(print)
     drawCausoStamp(print, id, index)
+    if (fresh) group.add(addIcon(scene, 56, -21, ALBUM.star).setDisplaySize(23, 23))
     const left = 76,
       room = width - left - 36
     const name = scene.add.bitmapText(left, -11, LABEL_FONT_KEY, title).setOrigin(0, 0.5)
@@ -111,20 +112,29 @@ export class CausoAlbum {
     }
   }
 
-  private read(id: CausoId): void {
+  private read(id: CausoId, fresh: boolean): void {
     const { scene, body } = this
     const centre = this.width / 2
     const { lines, place, where } = CAUSO_PAGES[id]
     const illustration = scene.add.container(centre, 80)
     const text = scene.add.container(centre, 189)
     body.add([illustration, text])
-    drawCausoStamp(illustration, id)
+    drawCausoStamp(illustration, id, undefined, fresh)
     lines.forEach((line, i) => {
       if (!line) return
       const label = scene.add.bitmapText(0, 0, LABEL_FONT_KEY, line)
       label.setScale(Math.min(1, (this.width - 4) / label.width))
       centreInkOn(label, 0, i * 27)
       text.add(label)
+      if (fresh && !prefersReducedMotion()) {
+        scene.tweens.add({
+          targets: label.setAlpha(0),
+          alpha: 1,
+          delay: (id === 'lobo' ? 1400 : 520) + i * 240,
+          duration: 230,
+        })
+        label.once('destroy', () => scene.tweens.killTweensOf(label))
+      }
     })
     const rule = scene.add.container(centre, 326)
     body.add(rule)

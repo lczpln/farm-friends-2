@@ -412,6 +412,16 @@ export class VillageScene extends Phaser.Scene {
       play: (id) => this.audio.play(id),
     })
     this.hud = new FarmHud(this, this.store, {
+      room,
+      causos: {
+        feet: () => this.worldToScreen(this.player.sprite),
+        blocked: () =>
+          this.talk.isOpen ||
+          this.bag.isOpen ||
+          this.restoration.showing ||
+          this.orderBoard.isOpen ||
+          this.donation.isOpen,
+      },
       playerName: () => ownFarmerName(this.room),
       play: (id, semitones, gain) => this.audio.play(id, semitones, gain),
       onMenuOpen: () => {
