@@ -23,6 +23,8 @@ export interface GiftDeps {
   store: GameStore
   notices: PlayerNotices
   now: () => EpochMs
+  /** A gift was left for a player who is away. */
+  onGiftLeft?: (playerId: string) => void
 }
 
 export class GiftService {
@@ -57,6 +59,7 @@ export class GiftService {
     notices.docChanged(senderId)
     notices.docChanged(friend.id)
     if (live) notices.notify(friend.id, SOCIAL_MSG.giftReceived, { name: senderName } satisfies GiftNotice)
+    else this.deps.onGiftLeft?.(friend.id)
     return { ok: true, value: { name: friend.name, giftsLeft: giftsLeft(sender, at) } }
   }
 }

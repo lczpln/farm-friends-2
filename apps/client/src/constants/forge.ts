@@ -1,5 +1,11 @@
-import { atDensity, ORE_ITEM_ID, type ForgeRefusal, type ForgeTool, type SmeltRefusal } from '@ff2/shared'
-import { TIER_NAMES } from './wilds'
+import {
+  atDensity,
+  forgedToolName,
+  ORE_ITEM_ID,
+  type ForgeRefusal,
+  type ForgeTool,
+  type SmeltRefusal,
+} from '@ff2/shared'
 
 /** Dona Cida's forge piece on the village map (art/pieces/forja.json). */
 export const FORGE_PIECE = 'forja'
@@ -16,7 +22,7 @@ export const FORGE_TEXT = {
   /** What the tier is made of is short: bars, or the diamond tools' gems. */
   needMaterial: (itemId: string) => (itemId === ORE_ITEM_ID.diamond ? 'Faltam diamantes' : 'Faltam barras'),
   /** "Regador de cobre": the tool at a tier. */
-  toolAt: (tool: ForgeTool, tier: number) => `${FORGE_TOOL_NAMES[tool]} de ${TIER_NAMES[tier] ?? TIER_NAMES.at(-1)}`,
+  toolAt: forgedToolName,
   forge: 'Forjar',
   /** On the plank held down while Dona Cida hammers. */
   forging: 'Forjando',
@@ -39,14 +45,6 @@ export const FORGE_TEXT = {
   done: (tool: ForgeTool, tier: number) => `${FORGE_TEXT.toolAt(tool, tier)}!`,
   closed: 'A forja está fechada',
 } as const
-
-/** The forge's tools by name (pt-BR). */
-export const FORGE_TOOL_NAMES: Readonly<Record<ForgeTool, string>> = {
-  regador: 'Regador',
-  enxada: 'Enxada',
-  picareta: 'Picareta',
-  machado: 'Machado',
-}
 
 /** What a refusal from the server says (the client checks first, so these are rare). */
 export const FORGE_REFUSAL_TEXT: Readonly<Record<ForgeRefusal, string>> = {

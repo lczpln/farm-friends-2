@@ -1,9 +1,11 @@
-import { HOUR_MS, MINUTE_MS } from '../constants/time'
+import { DAY_MS, HOUR_MS, MINUTE_MS } from '../constants/time'
 
 /** What the game may tell a player on their phone while they are away. */
 export const PUSH_EVENT = {
   /** The guard dog barks: somebody started to rob the farm. */
   dogBark: 'dog-bark',
+  /** Letters or gifts in the mailbox (`mailWords`). */
+  mail: 'mail',
 } as const
 export type PushEvent = (typeof PUSH_EVENT)[keyof typeof PUSH_EVENT]
 
@@ -16,6 +18,9 @@ export interface PushMessage {
   /** A newer notification with the same tag takes the older one's place on the phone. */
   tag: PushEvent
 }
+
+/** What one piece of news may say in its own way. */
+export type PushWords = Pick<PushMessage, 'title' | 'body' | 'icon'>
 
 export interface PushSheet {
   message: PushMessage
@@ -39,5 +44,13 @@ export const PUSH_SHEETS: Readonly<Record<PushEvent, PushSheet>> = {
     keepMs: HOUR_MS,
     urgent: true,
     quietMs: 10 * MINUTE_MS,
+  },
+  [PUSH_EVENT.mail]: {
+    // Each delivery brings its own words (`mailWords`).
+    message: { title: 'Correio', body: 'Chegou carta para você.', icon: 'carta-192.png', tag: PUSH_EVENT.mail },
+    keepMs: DAY_MS,
+    urgent: false,
+    // Every notification tells all the mail that waits, so a newer one is never old news.
+    quietMs: 0,
   },
 }

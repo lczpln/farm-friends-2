@@ -1,6 +1,8 @@
 import {
   BRAZIL_UTC_OFFSET_MS,
-  itemInfo,
+  LETTER_NEWS,
+  letterNews,
+  parcelName,
   type ForgeTool,
   VILLAGE_NPCS,
   isVillageNpcId,
@@ -8,24 +10,18 @@ import {
   VILLAGE_NPC,
   type CharacterBody,
   type Letter,
+  type LetterNews,
   type MailEntry,
   type Parcel,
 } from '@ff2/shared'
 import { NEPHEW_WORD } from '../../constants/entry'
-import { FORGE_TEXT } from '../../constants/forge'
 import { toolTierIcon } from '../../constants/wilds'
-import { LETTER_LOOK, LETTER_TEXT, unlockDetail } from '../../constants/mailbox'
+import { LETTER_LOOK, LETTER_TEXT } from '../../constants/mailbox'
 
 /** What a letter shows: its lines of text and the sender's name for the signature. */
 export interface LetterWords {
   lines: string[]
   signature: string
-}
-
-/** "a", "a e b", "a, b e c". */
-function joinNews(parts: readonly string[]): string {
-  if (parts.length <= 1) return parts[0] ?? ''
-  return `${parts.slice(0, -1).join(', ')}${LETTER_TEXT.and}${parts.at(-1)}`
 }
 
 /** The sender's name, from the NPC table (a sender no longer in it signs with their id). */
@@ -45,17 +41,16 @@ export function mailStamp(entry: MailEntry) {
 }
 
 /** What a parcel shows: a forged tool has its tier's name and icon, and no count. */
-export function parcelLook({ itemId, qty, tier }: Pick<Parcel, 'itemId' | 'qty' | 'tier'>): {
+export function parcelLook(parcel: Pick<Parcel, 'itemId' | 'qty' | 'tier'>): {
   icon: string
   name: string
   count?: number
 } {
-  if (tier === undefined) return { icon: itemId, name: itemInfo(itemId)!.name, count: qty }
-  const tool = itemId as ForgeTool
-  return { icon: toolTierIcon(tool, tier), name: FORGE_TEXT.toolAt(tool, tier) }
+  const { itemId, qty, tier } = parcel
+  const name = parcelName(parcel)
+  if (tier === undefined) return { icon: itemId, name, count: qty }
+  return { icon: toolTierIcon(itemId as ForgeTool, tier), name }
 }
-
-type News = Pick<Letter, 'from' | 'unlocks' | 'attachments'>
 
 /** One envelope per sender. Give the mine its own page and keep each pair of seals with its news. */
 export function letterPages(letter: Letter): Letter[] {
@@ -68,54 +63,9 @@ export function letterPages(letter: Letter): Letter[] {
   return pages.length ? pages : [letter]
 }
 
-/** One list for the Cartas preview or the current page. */
-export function letterNews(letter: News): string {
-  if (letter.attachments?.length) {
-    const first = letter.attachments[0]!
-    if (letter.attachments.length === 1) {
-      const { name, count } = parcelLook(first)
-      return count === undefined ? name : LETTER_TEXT.order(name, count)
-    }
-    const pending = letter.attachments.filter((row) => row.claimedAt === undefined).length
-    return pending && pending < letter.attachments.length
-      ? LETTER_TEXT.pending(pending)
-      : LETTER_TEXT.orders(letter.attachments.length)
-  }
-  if (letter.unlocks.length === 0) return LETTER_TEXT.plainLine
-  const list = joinNews(letter.unlocks.map((id) => unlockDetail(id).name))
-  if (letter.from === VILLAGE_NPC.patricia) return LETTER_TEXT.animals.replace('{lista}', list)
-  if (letter.from === VILLAGE_NPC.cida) {
-    const tools: string[] = []
-    const recipes: string[] = []
-    for (const id of letter.unlocks) {
-      if (id === UNLOCK.mina) continue
-      const names = id === UNLOCK.receitaMoedor || id === UNLOCK.receitaPrensa ? recipes : tools
-      names.push(unlockDetail(id).name)
-    }
-    return [
-      letter.unlocks.includes(UNLOCK.mina) && LETTER_TEXT.mine,
-      tools.length && LETTER_TEXT.forge.replace('{lista}', joinNews(tools)),
-      recipes.length && LETTER_TEXT.recipes.replace('{lista}', joinNews(recipes)),
-    ]
-      .filter(Boolean)
-      .join(' ')
-  }
-  if (letter.from === VILLAGE_NPC.cedinho) {
-    const [only] = letter.unlocks
-    if (
-      letter.unlocks.length === 1 &&
-      (only === UNLOCK.casinha || only === UNLOCK.ponte || only === UNLOCK.estufa || only === UNLOCK.bica)
-    ) {
-      return LETTER_TEXT.repair.replace('{coisa}', list)
-    }
-    return LETTER_TEXT.build.replace('{lista}', list)
-  }
-  return LETTER_TEXT.news.replace('{lista}', list)
-}
-
-export function letterWords(letter: News, playerName: string | undefined, body: CharacterBody): LetterWords {
+export function letterWords(letter: LetterNews, playerName: string | undefined, body: CharacterBody): LetterWords {
   if (letter.from === VILLAGE_NPC.patricia)
-    return { lines: [LETTER_TEXT.sneeze, letterNews(letter)], signature: senderName(letter) }
+    return { lines: [LETTER_NEWS.sneeze, letterNews(letter)], signature: senderName(letter) }
   const greeting = playerName ? LETTER_TEXT.greeting.replace('{nome}', playerName) : LETTER_TEXT.greetingNoName
   const uncle = letter.from === VILLAGE_NPC.cedinho
   const lines = [

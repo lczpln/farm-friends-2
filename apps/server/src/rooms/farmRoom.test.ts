@@ -301,6 +301,8 @@ let clockShiftMs = 0
 const routeFlags = { allowVisits: true }
 /** Hears what the server would notify players of on their phones. */
 const tellAway = vi.fn(async (..._news: Parameters<PlayerPush['tell']>) => {})
+/** Hears of gifts left for a player who is away. */
+const giftLeft = vi.fn()
 /** The server's dice: 0 unless a test needs another roll (most rules give the least on 0). */
 let diceRoll = 0
 
@@ -325,7 +327,11 @@ beforeAll(async () => {
   notices = new PlayerNotices()
   const friends = new FriendService(db, notices, { docOf: (id) => store.getPlayer(id), now: () => Date.now() })
   const app = createHttpApp({ auth, accounts, friends, onError: (error) => console.error(error) })
-  registerGiftRoute(app, auth, new GiftService({ friends, store, notices, now: () => Date.now() + clockShiftMs }))
+  registerGiftRoute(
+    app,
+    auth,
+    new GiftService({ friends, store, notices, now: () => Date.now() + clockShiftMs, onGiftLeft: giftLeft }),
+  )
   maps = await loadWorldMaps(world.map)
   const rooms: GameRooms = await attachGameRooms(app.server, {
     friends,
@@ -4107,6 +4113,7 @@ describe('friends', () => {
     // Two gifts to the same friend on one day count once (#646).
     expect(store.getPlayer(sender.id)!.reputation).toBe(REPUTATION_POINTS.gift)
     expect(doc.gifts.waiting.map((g) => g.toldAt)).toEqual([null, null])
+    expect(giftLeft.mock.calls).toEqual([[doc.id], [doc.id]])
     const mailbox = world.map.pieces.find((piece) => piece.piece === FARM_PIECE.mailbox)!
     doc.location = { mapId: 'farm', x: mailbox.position.x + 1, y: mailbox.position.y + 1 }
     const box = doc.gifts.waiting[0]!
