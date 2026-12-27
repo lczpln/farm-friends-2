@@ -71,6 +71,8 @@ function card(crop: CropCard, bestPerHour: number): HTMLElement {
       el('span', {}, `${CROP_STAT.profitPerHour}: ${reis(Math.round(crop.profitPerHour))}`),
       bar,
     ),
+    // No bar nor order by it: the first crops would lead, though the energy ends long before their hour does.
+    el('div', { class: 'wk-lucro' }, `${CROP_STAT.xpPerHour}: ${number(Math.round(crop.xpPerHour))}`),
     el(
       'div',
       { class: 'wk-clima' },

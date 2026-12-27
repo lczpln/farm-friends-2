@@ -48,7 +48,7 @@ export const SECTION_TEXT = {
     intro: (count: number): string =>
       `São ${count} culturas para plantar. Cada semente ocupa um canteiro, e o cartão mostra o retorno dele. O preço de venda é o do caixote, para uma colheita sem estrelas.`,
     profitNote:
-      'O lucro já desconta o valor da semente. Se você entra poucas vezes ao dia, prefira o maior lucro por colheita; se joga com frequência, olhe o lucro por hora.',
+      'O lucro já desconta o valor da semente. Se você entra poucas vezes ao dia, prefira o maior lucro por colheita; se joga com frequência, olhe o lucro por hora. Use o XP por hora para comparar culturas de nível parecido: as primeiras têm o maior, mas pedem colheita a toda hora e gastam mais energia.',
   },
   estrelas: {
     title: 'Estrelas e qualidade',
@@ -137,6 +137,7 @@ export const CROP_STAT = {
   harvest: 'Colheita',
   xp: 'XP',
   profitPerHour: 'Lucro por hora',
+  xpPerHour: 'XP por hora',
   profitPerHarvest: 'Lucro por colheita',
   level: 'Nível',
   water: 'Água',
@@ -149,14 +150,14 @@ export const CROP_ROLE_LABEL: Record<CropRole, string> = {
   steady: 'Equilibrada',
   fast: 'Rápida',
   slow: 'Demorada',
-  xp: 'De XP',
+  xp: 'Mais XP',
 }
 export const CROP_ROLES = {
   title: 'Qual semente escolher',
   steady: 'Equilibrada: rende bem em tudo. Na dúvida, plante a mais nova que você tiver.',
   fast: 'Rápida: fica pronta logo e dá mais lucro por hora. Boa para quem volta logo com energia sobrando, porque você planta mais vezes.',
   slow: 'Demorada: dá mais lucro em cada colheita. Boa para plantar quando você vai demorar a voltar.',
-  xp: 'De XP: rende um pouco menos em dinheiro e mais em XP. Boa para subir de nível.',
+  xp: 'Mais XP: rende um pouco menos em dinheiro e mais em XP. Boa para subir de nível.',
 } as const
 
 export const NUMBERS_TITLE = 'Para quem gosta de números'

@@ -28,6 +28,7 @@ export interface CropCard {
   /** Harvest value minus the seed. */
   profit: number
   profitPerHour: number
+  xpPerHour: number
 }
 
 export type CropOrder = 'level' | 'hour' | 'harvest' | 'xp'
@@ -36,6 +37,7 @@ export function cropCards(): CropCard[] {
   return CROPS.map((crop) => {
     const harvestValue = crop.sellPrice * crop.units
     const profit = harvestValue - crop.seedPrice
+    const hours = crop.growMs / HOUR_MS
     return {
       id: crop.id,
       name: crop.name,
@@ -51,7 +53,8 @@ export function cropCards(): CropCard[] {
       climate: crop.climate,
       harvestValue,
       profit,
-      profitPerHour: profit / (crop.growMs / HOUR_MS),
+      profitPerHour: profit / hours,
+      xpPerHour: crop.xp / hours,
     }
   })
 }

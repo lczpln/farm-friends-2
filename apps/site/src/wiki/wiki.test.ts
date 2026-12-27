@@ -110,6 +110,7 @@ describe('crop cards', () => {
         climate: crop.climate,
         profit: crop.sellPrice * crop.units - crop.seedPrice,
         profitPerHour: (crop.sellPrice * crop.units - crop.seedPrice) / (crop.growMs / HOUR_MS),
+        xpPerHour: crop.xp / (crop.growMs / HOUR_MS),
         name: crop.name,
         role: crop.role,
         level: crop.unlockLevel,
