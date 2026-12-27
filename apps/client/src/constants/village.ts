@@ -72,12 +72,8 @@ export const NIGHT_ZZZ = {
   startScale: 0.5,
 } as const
 export const NPC_CLOSED_NOTE = 'Abre às 5h'
-/**
- * The "Fechado" plank hung on a closed door (critic 2026-12-11): its nail this high over the door's ground spot, the
- * plank `drop` under the nail, the twine from the nail to `inset` in from its top corners (world px).
- */
-export const CLOSED_PLAQUE = {
-  nailAboveDoor: 104,
+/** The village's hanging signs. Cord length, nail and inset from the plank corners in world pixels. */
+export const HANGING_PLAQUE = {
   drop: 14,
   inset: 10,
   twine: 0x30140f, // @contorno
@@ -87,8 +83,13 @@ export const CLOSED_PLAQUE = {
   nailSize: 4,
   textNudgeY: 1,
 } as const
-/** Where a home's door is off its villager's `casa` spot (world px, x only): the spot sits on the free lane beside it. */
-export const CLOSED_PLAQUE_DOOR_X: Readonly<Partial<Record<VillageNpcId, number>>> = { lurdinha: 64 }
+/** Nail offsets from the NPC's shop or home spawn (world px). Each door sits differently on its façade. */
+export const CLOSED_PLAQUE_NAIL: Readonly<Partial<Record<VillageNpcId, { x: number; y: number }>>> = {
+  lurdinha: { x: 32, y: -96 },
+  cida: { x: -3, y: -84 },
+  cedinho: { x: 10, y: -110 }, // on the porch beam, between the two lights
+  ana: { x: 11, y: -106 },
+}
 export const CLOSED_PLAQUE_TEXT = 'Fechado'
 
 /** Tia Lurdinha's stall timings and look (#134). */
