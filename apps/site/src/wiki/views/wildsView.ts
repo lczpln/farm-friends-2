@@ -1,9 +1,9 @@
 /** "Mato, pedras e árvores": what grows loose on the farm, the tool each thing asks for and what it gives. */
-import type { WildTool } from '@ff2/shared'
+import { BIOME_TEXT, type WildTool } from '@ff2/shared'
 import { SECTION } from '../constants'
-import { duration, number, percent, reis } from '../format'
+import { capitalized, duration, listed, number, percent, reis } from '../format'
 import { GUIDE_SECTION } from '../guideTexts'
-import { materialPrices, wildFacts, wildRows } from '../model/wilds'
+import { materialRows, wildFacts, wildRows } from '../model/wilds'
 import { SECTION_TEXT, TIER_NAME, WILDS, toolIcon } from '../texts'
 import { named } from './materials'
 import { bullets, heading3, note, paper, seeAlso, table, wikiSection } from './section'
@@ -52,7 +52,14 @@ export function wildsSection(): HTMLElement {
       heading3(WILDS.pricesTitle, 'moeda'),
       table(
         WILDS.pricesHead,
-        materialPrices.map((material) => [named(material.id, material.name), reis(material.sellPrice)]),
+        materialRows().map(({ id, name, sellPrice, from, biome }) => [
+          named(id, name),
+          biome
+            ? WILDS.fromFarm(BIOME_TEXT[biome].name)
+            : capitalized(listed(from.map((key) => WILDS.name[key]!.toLowerCase()))),
+          reis(sellPrice),
+        ]),
+        { stack: true, about: materialRows().map((material) => material.id) },
       ),
       note(WILDS.pricesNote),
     ),

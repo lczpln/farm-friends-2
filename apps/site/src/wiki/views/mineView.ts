@@ -64,7 +64,10 @@ export function mineSection(): HTMLElement {
         MINE.energy(facts.energyPerHit),
         MINE.reset(facts.rerollHour),
       ]),
-      table(MINE.oreHead, ores, { stack: true }),
+      table(MINE.oreHead, ores, {
+        stack: true,
+        about: oreRows().map((row) => (row.ore === 'stone' ? undefined : row.icon)),
+      }),
       heading3(MINE.hitsTitle),
       table([MINE.hitsRock, ...PICKAXE_TIERS.map(pickaxeHead)], hits, { tight: true }),
       note(MINE.hitsNote),

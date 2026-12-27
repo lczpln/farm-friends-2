@@ -21,6 +21,8 @@ export const PAGE = {
   footer: 'Farm Friends, um jogo de fazenda para jogar com a família e os amigos.',
   play: 'Jogar',
   top: 'Voltar ao topo',
+  /** After following a link to a thing: back to where it was tapped. */
+  back: 'Voltar',
   home: 'Página inicial',
 } as const
 
@@ -429,7 +431,8 @@ export const WILDS = {
   drop: (name: string, min: number, max: number): string =>
     min === max ? `${min} de ${name.toLowerCase()}` : `${min} a ${max} de ${name.toLowerCase()}`,
   pricesTitle: 'Quanto valem os materiais',
-  pricesHead: ['Material', 'Venda'],
+  pricesHead: ['Material', 'De onde vem', 'Venda'],
+  fromFarm: (farm: string): string => `Grama das fazendas do tipo ${farm}`,
   pricesNote:
     'Vale mais a pena guardar a lenha e a pedra: as obras do Tio Cedinho pedem bastante das duas, e cada prato feito no fogão ou no forno gasta uma lenha.',
   factsTitle: 'Árvores, tocos e mato',

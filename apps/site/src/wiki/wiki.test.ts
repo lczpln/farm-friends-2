@@ -38,6 +38,7 @@ import { farmRows } from './model/farms'
 import { cropCards, sortCrops } from './model/crops'
 import { levelRows } from './model/levels'
 import { timeline, unlocksAt } from './model/timeline'
+import { itemId, placesOf } from './itemLinks'
 import { versionedArt } from '../versionedArt'
 import { askedWords, buildIndex, searchIndex } from './searchIndex'
 import { SYNONYMS } from './searchWords'
@@ -365,6 +366,27 @@ it('finds the picture of every tool at every tier, copper included (its icon id 
   const sheet = readFileSync(join(WIKI_DIR, '../../public/arte/icones.json'), 'utf8')
   const icons = new Set((JSON.parse(sheet) as { icons: { id: string }[] }).icons.map((icon) => icon.id))
   for (const tool of FORGE_TOOLS) TIER_NAME.forEach((_, tier) => expect(icons).toContain(toolIcon(tool, tier)))
+})
+
+describe('links to the things the wiki names', () => {
+  it('looks for the thing itself before what tells about it under another name', () => {
+    expect(placesOf('barra-cobre-prata')[0]).toBe(itemId('barra-cobre-prata'))
+    expect(placesOf('semente-milho')).toContain(itemId('milho'))
+    expect(placesOf('leite-vaca')).toContain(itemId('leite'))
+    expect(placesOf('desbloqueio-mina')[0]).toBe('mina')
+  })
+
+  it('sends every forged tier to its tool', () => {
+    for (const tool of FORGE_TOOLS)
+      FORGE_UPGRADES[tool].forEach((_, step) =>
+        expect(placesOf(toolIcon(tool, step + 1))).toContain(itemId(toolIcon(tool, 0))),
+      )
+  })
+
+  it('grinds the flour where it says', () => {
+    const jobs = repairRows().map((row) => itemId(row.key))
+    expect(placesOf('fuba').some((place) => jobs.includes(place))).toBe(true)
+  })
 })
 
 describe('versions of the exported pictures', () => {

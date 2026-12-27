@@ -1,9 +1,20 @@
-import { GUIDE, SECTION } from './constants'
+import { GUIDE } from './constants'
 import { IN_GAME } from './inGame'
+import { itemId } from './itemLinks'
 import { PAGE } from './texts'
 
+/** Worn for a moment by the thing a link led to. */
+const POINTED_OUT = 'wk-apontada'
+
+/** What was on the screen: how far down, under which search and at which address. */
+interface Place {
+  y: number
+  query: string
+  hash: string
+}
+
 /** Keep the compact drawer attached to the sticky toolbar without forcing a page scroll. */
-export function bindNavigation(sections: HTMLElement[], input: HTMLInputElement) {
+export function bindNavigation(sections: HTMLElement[], input: HTMLInputElement, search: (query: string) => void) {
   const links = [...document.querySelectorAll<HTMLAnchorElement>('#indice a')]
   const mobile = matchMedia(GUIDE.compact),
     menu = document.getElementById('menu')!,
@@ -74,19 +85,79 @@ export function bindNavigation(sections: HTMLElement[], input: HTMLInputElement)
       else link.removeAttribute('aria-current')
     }
   }
+  /** The subject an address is in: its own, or the one that holds the thing it names. */
+  function sectionOf(id: string): HTMLElement | undefined {
+    const place = document.getElementById(id)
+    return place ? sections.find((section) => section.contains(place)) : undefined
+  }
   function arrive(keyboard = false): void {
     toggle(false)
     const id = location.hash.slice(1)
-    const target = sections.find((s) => s.id === (id === 'xp-tabela' ? SECTION.xp : id) && !s.hidden)
+    const section = sectionOf(id)
+    const target = section?.hidden ? undefined : section
     const found = target ?? sections.find((s) => !s.hidden)
     select(found?.id ?? '')
     if (!target) return
-    const heading = id === 'xp-tabela' ? document.getElementById(id)! : target
+    const place = document.getElementById(id)!
+    const isThing = id.startsWith(itemId(''))
+    // A filter of the subject may hide the thing: its first button shows everything.
+    if (!place.offsetParent) target.querySelector<HTMLElement>('.wk-filtros .wk-botao')?.click()
     if (keyboard) {
-      heading.tabIndex = -1
-      heading.focus({ preventScroll: true })
+      place.tabIndex = -1
+      place.focus({ preventScroll: true })
     }
-    heading.scrollIntoView({ behavior: 'instant', block: 'start' })
+    place.scrollIntoView({ behavior: 'instant', block: isThing ? 'center' : 'start' })
+    if (isThing) pointOut(place)
+  }
+  /** Lights up the thing a link led to, for a moment. */
+  function pointOut(place: HTMLElement): void {
+    document.querySelector('.' + POINTED_OUT)?.classList.remove(POINTED_OUT)
+    // Reading its size starts the light again when the same thing is asked for twice.
+    void place.offsetWidth
+    place.classList.add(POINTED_OUT)
+  }
+
+  const back = document.getElementById('voltar')!
+  /** Where the links to things were tapped, for the game's drawer: there the browser keeps no pages to go back to. */
+  const tapped: Place[] = []
+  const showBack = (): void => {
+    back.hidden = IN_GAME ? tapped.length === 0 : !history.state?.linked
+  }
+  const here = (): Place => ({ y: scrollY, query: input.value, hash: location.hash })
+  /** Follows a link inside the page and remembers where it was tapped. */
+  function follow(hash: string, keyboard: boolean): void {
+    if (hash === location.hash) {
+      search('')
+      arrive(keyboard)
+      return
+    }
+    const place = here()
+    if (IN_GAME) {
+      tapped.push(place)
+      history.replaceState(null, '', hash)
+    } else {
+      history.replaceState({ ...history.state, place }, '')
+      history.pushState({ linked: true }, '', hash)
+    }
+    search('')
+    arrive(keyboard)
+    showBack()
+  }
+  function returnTo({ y, query }: Place): void {
+    search(query)
+    if (!query) select(sectionOf(location.hash.slice(1))?.id ?? sections[0]!.id)
+    scrollTo({ top: y, behavior: 'instant' })
+    showBack()
+  }
+  back.onclick = () => {
+    if (!IN_GAME) {
+      history.back()
+      return
+    }
+    const place = tapped.pop()
+    if (!place) return
+    history.replaceState(null, '', place.hash || location.pathname)
+    returnTo(place)
   }
   for (const link of links)
     link.onclick = (e) => {
@@ -95,8 +166,17 @@ export function bindNavigation(sections: HTMLElement[], input: HTMLInputElement)
       // Inside the game Back leaves the wiki; it never walks through the subjects read.
       if (location.hash !== link.hash) history[IN_GAME ? 'replaceState' : 'pushState'](null, '', link.hash)
       arrive(e.detail === 0)
+      tapped.length = 0
+      showBack()
     }
-  addEventListener('hashchange', () => arrive())
+  addEventListener('hashchange', () => {
+    const place: Place | undefined = history.state?.place
+    if (place) returnTo(place)
+    else {
+      arrive()
+      showBack()
+    }
+  })
   const topLink = document.getElementById('subir')!
   function scroll(): void {
     topLink.hidden = scrollY < GUIDE.backToTop
@@ -117,12 +197,12 @@ export function bindNavigation(sections: HTMLElement[], input: HTMLInputElement)
     toggle(false)
     const id = location.hash.slice(1)
     const first = sections.find((s) => !s.hidden)
-    const saved = sections.find((s) => s.id === (id === 'xp-tabela' ? SECTION.xp : id))
+    const saved = sectionOf(id)
     select((document.body.classList.contains('buscando') ? first : (saved ?? first))?.id ?? '')
     document.getElementById('xp-rolar')!.scrollTop = 0
     const height = document.getElementById('tela')!.offsetHeight
     if (scrollY > toolbar.offsetHeight + height) scrollTo({ top: height, behavior: 'instant' })
   }
   select(sections[0]!.id)
-  return { arrive, filtered }
+  return { arrive, filtered, follow }
 }

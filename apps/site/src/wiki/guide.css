@@ -675,3 +675,40 @@ body.buscando .wk-cabeca {
   order: -9999;
   align-self: flex-start;
 }
+
+/* A thing that leads to the place that tells about it (itemLinks.ts). */
+.wk-coisa {
+  color: inherit;
+  text-decoration: underline dotted #a06a39;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .wk-coisa:hover {
+    color: #78451b;
+    text-decoration-style: solid;
+  }
+}
+
+/* The thing a link led to lights up, then fades: its colour only, in few steps. */
+.wk-apontada {
+  animation: wk-apontar 2.4s steps(8) both;
+}
+
+@keyframes wk-apontar {
+  0%,
+  50% {
+    background-color: #ffc94d;
+  }
+}
+
+/* Back to where the link was tapped: over the page, in the thumb's reach. */
+.wk-voltar {
+  position: fixed;
+  left: 12px;
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  z-index: 9;
+  margin: 0;
+  box-shadow: 0 3px 0 #30140f66;
+}

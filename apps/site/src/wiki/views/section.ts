@@ -1,6 +1,7 @@
 /** The building blocks every wiki section shares: the section frame with its plank heading, paper and tables. */
 import { SEARCH_ATTR, type SectionId } from '../constants'
 import { append, el, icon, type Child } from '../dom'
+import { itemId } from '../itemLinks'
 import { CROP_STAT, MINE } from '../texts'
 
 /** `<section>` with a wood plank heading (icon + bitmap title) over the content. */
@@ -38,8 +39,9 @@ export function paper(...children: Child[]): HTMLDivElement {
 /** Two papers side by side on wide screens, stacked on phones. */
 export const pair = (...papers: Child[]): HTMLDivElement => el('div', { class: 'wk-dois' }, ...papers)
 
-export const heading3 = (title: string, iconId?: string): HTMLHeadingElement =>
-  el('h3', {}, iconId ? icon(iconId) : null, title)
+/** `about`: the thing the paragraph under it tells about, for the links to it. */
+export const heading3 = (title: string, iconId?: string, about?: string): HTMLHeadingElement =>
+  el('h3', { id: about && itemId(about) }, iconId ? icon(iconId) : null, title)
 
 /** `search`: words that also find every line of the list, for what people type but the text does not say. */
 export const bullets = (items: readonly Child[], search?: string): HTMLUListElement =>
@@ -75,6 +77,8 @@ export interface TableOptions {
   tight?: boolean
   /** Columns whose figures line up on the right. */
   numeric?: 'all'
+  /** What each row tells about, by its key: links to that thing arrive there (itemLinks.ts). */
+  about?: readonly (string | undefined)[]
   /** Filter the rows with the search box. */
   searchable?: boolean
 }
@@ -100,20 +104,24 @@ export function table(
   )
   // "Nível 20" and "andar 20" find the row of that number: the figure alone would be anything.
   const numbered = head.findIndex((label) => label === CROP_STAT.level || label === MINE.floor)
-  const body = rows.map((cells) =>
-    el(
+  const body = rows.map((cells, place) => {
+    const key = options.about?.[place]
+    return el(
       'tr',
-      options.searchable === false
-        ? {}
-        : {
-            [SEARCH_ATTR.item]: '',
-            [SEARCH_ATTR.extra]: numbered < 0 ? undefined : `${labelOf(head[numbered])} ${cells[numbered]}`,
-          },
+      {
+        id: key && itemId(key),
+        ...(options.searchable === false
+          ? {}
+          : {
+              [SEARCH_ATTR.item]: '',
+              [SEARCH_ATTR.extra]: numbered < 0 ? undefined : `${labelOf(head[numbered])} ${cells[numbered]}`,
+            }),
+      },
       ...cells.map((cell, column) =>
         el('td', { 'data-l': labelOf(head[column]), class: isNumeric(column) ? 'n' : undefined }, cell),
       ),
-    ),
-  )
+    )
+  })
   return el(
     'div',
     { class: 'wk-rolar', [SEARCH_ATTR.group]: options.searchable === false ? undefined : '' },

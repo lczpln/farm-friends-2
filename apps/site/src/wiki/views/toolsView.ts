@@ -36,7 +36,7 @@ const forgeCell = (step: ForgeStep): HTMLElement =>
 
 function smeltTable(): HTMLElement {
   const rows = smeltRows().map(({ bar, ore, fee }) => [named(bar.icon, bar.name), materialList([ore]), reis(fee)])
-  return table(FORGE.smeltHead, rows, { stack: true })
+  return table(FORGE.smeltHead, rows, { stack: true, about: smeltRows().map(({ bar }) => bar.icon) })
 }
 
 function forgeTable(): HTMLElement {
@@ -44,7 +44,7 @@ function forgeTable(): HTMLElement {
     named(toolIcon(row.tool, FIRST_TIER), TOOL_NAME[row.tool]),
     ...row.steps.map(forgeCell),
   ])
-  return table(FORGE.head, rows, { stack: true })
+  return table(FORGE.head, rows, { stack: true, about: forgeRows().map((row) => toolIcon(row.tool, FIRST_TIER)) })
 }
 
 export function toolsSection(): HTMLElement {
@@ -54,7 +54,7 @@ export function toolsSection(): HTMLElement {
     SECTION_TEXT.ferramentas.icon,
     pair(
       paper(
-        heading3(GARDEN.title, 'cerca'),
+        heading3(GARDEN.title, 'cerca', 'cerca'),
         gardenTable(),
         note(GARDEN.note),
         el('p', {}, seeAlso(GARDEN.second, SECTION.buildings, GUIDE_SECTION.construcoes.title)),

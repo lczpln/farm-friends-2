@@ -154,4 +154,25 @@ test('the wiki links to the full XP table, navigates subjects and searches acros
   await expect(page).toHaveURL(/#roubo$/)
   await expect(page.locator('main section:visible')).toHaveCount(1)
   await expect(theft).toBeInViewport()
+
+  // What a job asks for leads to the thing itself, and back to the search and the row it was tapped in.
+  await page.locator('#q').fill('estacao do tempo')
+  const bars = page.locator('#carpintaria a:visible', { hasText: 'barras de cobre' }).first()
+  await bars.click()
+  await expect(page.locator('#item-barra-cobre')).toBeInViewport()
+  await expect(page.locator('main section:visible')).toHaveCount(1)
+  await page.locator('#voltar').click()
+  await expect(page.locator('#q')).toHaveValue('estacao do tempo')
+  await expect(bars).toBeInViewport()
+  // The theft guide was reached by a link too: one more step back.
+  await page.locator('#voltar').click()
+  await expect(page.locator('#q')).toHaveValue('proteger a sua')
+  await expect(page.locator('#voltar')).toBeHidden()
+  // Every link leads somewhere, and to one place only.
+  const lost = await page.evaluate(() =>
+    [...document.querySelectorAll('main a[href^="#"]')]
+      .map((link) => link.getAttribute('href')!)
+      .filter((href) => document.querySelectorAll(`[id="${href.slice(1)}"]`).length !== 1),
+  )
+  expect(lost).toEqual([])
 })

@@ -1,4 +1,5 @@
 import { BAR_ITEM_ID, MATERIAL_ID, REPAIRS, REPAIRS_SOON, REPAIR_IDS, type RepairId } from '@ff2/shared'
+import { jobKey } from '../itemLinks'
 import { CARPENTRY } from '../texts'
 import { materialsOf } from './materials'
 
@@ -21,6 +22,7 @@ export function repairRows() {
       REPAIRS[id].map((step, index) => ({
         ...step,
         id,
+        key: jobKey(id, index + 1),
         icon: icons[id] ?? 'tora',
         materials: materialsOf({
           [MATERIAL_ID.lenha]: step.wood,

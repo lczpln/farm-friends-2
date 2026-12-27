@@ -2,15 +2,26 @@
 import { el, icon } from '../dom'
 import { number } from '../format'
 import { BUILDINGS } from '../guideTexts'
+import { ITEM_ATTR } from '../itemLinks'
 import type { Material } from '../model/materials'
 
-export const named = (iconId: string, name: string): HTMLElement => el('span', { class: 'wk-nome' }, icon(iconId), name)
+/** `key`: the thing it names, which it links to when the wiki tells about it elsewhere (itemLinks.ts). */
+export const named = (iconId: string, name: string, key = iconId): HTMLElement =>
+  el('span', { class: 'wk-nome', [ITEM_ATTR]: key }, icon(iconId), name)
+
+/** Names in a row, each leading to its thing: "Traíra, Dourado". */
+export const namedInline = (things: readonly { key: string; name: string }[]): HTMLElement =>
+  el(
+    'span',
+    {},
+    ...things.flatMap(({ key, name }, place) => [place > 0 && ', ', el('span', { [ITEM_ATTR]: key }, name)]),
+  )
 
 export const materialList = (materials: readonly Material[]): HTMLElement =>
   el(
     'span',
     { class: 'wk-materiais' },
     ...materials.map((material) =>
-      named(material.icon, BUILDINGS.material(material.qty, number(material.qty), material.name)),
+      named(material.icon, BUILDINGS.material(material.qty, number(material.qty), material.name), material.key),
     ),
   )

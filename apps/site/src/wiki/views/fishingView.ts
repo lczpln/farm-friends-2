@@ -1,13 +1,12 @@
 /** "Pesca": the fish, rods, spots and baits, from the fishing catalogue. */
 import { SECTION } from '../constants'
-import { el, icon } from '../dom'
 import { number, percent, reis } from '../format'
 import { GUIDE_SECTION } from '../guideTexts'
+import { COMMON_FISH_KEY } from '../itemLinks'
 import { baitRows, fishRows, fishingFacts, rodRows, spotRows } from '../model/fishing'
 import { FISHING, SECTION_TEXT } from '../texts'
+import { named, namedInline } from './materials'
 import { bullets, heading3, note, paper, seeAlso, table, wikiSection } from './section'
-
-const named = (iconId: string, name: string): HTMLElement => el('span', { class: 'wk-nome' }, icon(iconId), name)
 
 export function fishingSection(): HTMLElement {
   const facts = fishingFacts
@@ -33,7 +32,7 @@ export function fishingSection(): HTMLElement {
   const baits = baitRows().map((bait) => [
     named(bait.icon, bait.name),
     number(bait.level ?? 1),
-    bait.attracts.length === 0 ? FISHING.worm(percent(1 - facts.wormWaitShare)) : bait.attracts.join(', '),
+    bait.attracts.length === 0 ? FISHING.worm(percent(1 - facts.wormWaitShare)) : namedInline(bait.attracts),
     bait.price ? reis(bait.price) : '—',
   ])
   return wikiSection(
@@ -59,20 +58,20 @@ export function fishingSection(): HTMLElement {
         FISHING.how.album,
         seeAlso(FISHING.how.cook, SECTION.cooking, GUIDE_SECTION.cozinha.title),
       ]),
-      heading3(FISHING.fishTitle, SECTION_TEXT.pesca.icon),
+      heading3(FISHING.fishTitle, SECTION_TEXT.pesca.icon, COMMON_FISH_KEY),
       note(SECTION_TEXT.pesca.intro),
-      table(FISHING.fishHead, fish, { compact: true }),
+      table(FISHING.fishHead, fish, { compact: true, about: fishRows().map((row) => row.icon) }),
     ),
     paper(
-      heading3(FISHING.spotsTitle, 'mapa'),
+      heading3(FISHING.spotsTitle, 'mapa', 'mapa'),
       table(FISHING.spotsHead, spots, { stack: true }),
       note(FISHING.spotFriend),
       heading3(FISHING.rodsTitle, 'ferramenta-vara'),
       note(FISHING.shop(facts.can)),
-      table(FISHING.rodsHead, rods),
+      table(FISHING.rodsHead, rods, { about: rodRows().map((rod) => rod.itemId) }),
       heading3(FISHING.baitsTitle, 'lata-minhoca'),
       note(FISHING.bait),
-      table(FISHING.baitsHead, baits, { stack: true }),
+      table(FISHING.baitsHead, baits, { stack: true, about: baitRows().map((bait) => bait.icon) }),
     ),
   )
 }

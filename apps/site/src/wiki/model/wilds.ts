@@ -1,5 +1,7 @@
 /** Weeds, rocks and trees, read from the wild sheets and the tree rules. */
 import {
+  BIOMES,
+  FORAGE,
   BIG_ROCK_PICKAXE_TIER,
   BIG_TREE_AXE_TIER,
   FALLEN_TREES,
@@ -65,8 +67,15 @@ export function wildRows(): WildRow[] {
   })
 }
 
-/** What each loose material sells for. */
-export const materialPrices = MATERIALS
+/** What each loose material sells for, and what gives it: things on the ground, or the kind of farm it grows on. */
+export const materialRows = () =>
+  MATERIALS.map((material) => ({
+    ...material,
+    from: wildRows()
+      .filter((row) => row.dropId === material.id)
+      .map((row) => row.key),
+    biome: BIOMES.find((biome) => FORAGE[biome] === material.id),
+  }))
 
 export const wildFacts = {
   bigTreeTier: BIG_TREE_AXE_TIER,

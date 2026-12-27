@@ -55,6 +55,6 @@ export function bagSection(): HTMLElement {
     SECTION_TEXT.bolsa.title,
     SECTION_TEXT.bolsa.icon,
     paper(bullets([BAG.bag(bagSlots, stackMax), BAG.chest(chestSlots), BAG.full, BAG.quantity, BAG.tabs, BAG.bamboo])),
-    paper(heading3(BAG.growTitle, 'bau'), chestTable(), note(BAG.grow)),
+    paper(heading3(BAG.growTitle, 'bau', 'bau'), chestTable(), note(BAG.grow)),
   )
 }

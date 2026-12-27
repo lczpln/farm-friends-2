@@ -3,6 +3,8 @@ import { BAR_ITEM_ID, BAR_ITEM_NAMES, MATERIALS } from '@ff2/shared'
 
 export interface Material {
   icon: string
+  /** The thing it links to, when its picture stands for something else. */
+  key?: string
   name: string
   qty: number
 }

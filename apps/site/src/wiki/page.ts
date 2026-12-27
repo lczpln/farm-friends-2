@@ -2,6 +2,7 @@
 import { ID, type SectionId } from './constants'
 import { coinify, el, icon } from './dom'
 import { GUIDE_SECTION } from './guideTexts'
+import { linkItems } from './itemLinks'
 import { PAGE, SECTION_TEXT } from './texts'
 import { animalsSection } from './views/animalsView'
 import { buildingsSection } from './views/buildingsView'
@@ -67,6 +68,7 @@ export function indexChips(sections: readonly HTMLElement[]): HTMLElement[] {
 export function mountPage(): HTMLElement[] {
   const content = document.getElementById(ID.content)!
   const sections = buildSections()
+  linkItems(sections)
   content.replaceChildren(...sections)
   coinify(content)
   document.getElementById(ID.index)!.replaceChildren(...indexChips(sections))
@@ -89,5 +91,6 @@ export function fillPageTexts(): void {
   document.getElementById(ID.query)!.setAttribute('placeholder', PAGE.searchPlaceholder)
   document.getElementById(ID.clear)!.setAttribute('aria-label', PAGE.clear)
   document.getElementById('indice-nav')!.setAttribute('aria-label', PAGE.indexLabel)
+  setText('voltar', `← ${PAGE.back}`)
   document.getElementById('subir')!.setAttribute('aria-label', PAGE.top)
 }
