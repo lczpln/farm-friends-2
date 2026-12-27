@@ -596,7 +596,7 @@ export const THEFT_GUIDE = {
     limits: 'roubo roubar ladrão proteção proteger',
     recover: 'roubo roubar ladrão recuperar pegar de volta',
     dog: 'roubo roubar ladrão cachorro cão latido latir proteção casinha notificação notificações aviso',
-    alert: 'notificação notificações aviso avisar celular colheita pronta madura ovo leite',
+    alert: 'roubo roubar ladrão notificação notificações aviso avisar celular colheita pronta madura ovo leite',
   },
 } as const
 
