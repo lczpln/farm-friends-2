@@ -19,7 +19,7 @@ const count = document.getElementById(ID.count)!
 const box = document.getElementById(ID.search)!
 const indexItems = document.querySelectorAll<HTMLElement>('[data-para]')
 
-const navigation = bindNavigation(sections, input)
+const navigation = bindNavigation(sections, input, searchFor)
 const pageSearch = bindSearch(sections)
 
 function countText({ shown, corrected, closest }: PageAnswer): string {
@@ -52,10 +52,14 @@ input.addEventListener('input', () => {
   clearTimeout(timer)
   timer = window.setTimeout(search, SEARCH_DELAY_MS)
 })
+function searchFor(query: string): void {
+  if (input.value === query) return
+  input.value = query
+  search()
+}
 function clearSearch(): boolean {
   if (!input.value) return false
-  input.value = ''
-  search()
+  searchFor('')
   return true
 }
 clear.addEventListener('click', () => {
@@ -63,9 +67,13 @@ clear.addEventListener('click', () => {
   input.focus()
 })
 bindInGame(clearSearch)
-// A link from one subject to another must arrive even when the search has hidden where it goes.
+// A link inside the page must arrive even when the search has hidden where it goes, and leave a way back.
 content.addEventListener('click', (event) => {
-  if (event.target instanceof Element && event.target.closest('a[href^="#"]')) clearSearch()
+  if (event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) return
+  const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href^="#"]')
+  if (!link) return
+  event.preventDefault()
+  navigation.follow(link.hash, event.detail === 0)
 })
 
 for (const link of document.querySelectorAll<HTMLAnchorElement>(SELECTOR.playLink)) link.href = GAME_URL

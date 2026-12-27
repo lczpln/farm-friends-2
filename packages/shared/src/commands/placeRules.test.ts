@@ -53,6 +53,18 @@ function farmMap(): GameMap {
   }
 }
 
+it('checks the current doghouse location before allowing a rename', () => {
+  const map = farmMap()
+  const doghouse = { id: 6, piece: FARM_PIECE.doghouse, position: { x: 8, y: 4 }, footprint: [] }
+  const command = { type: FARM_COMMAND.nameDog, name: 'Pipoca' } as const
+  const at = { x: 9, y: 6 }
+  expect(checkPlace(map, at, command)).toBe(PLACE_REFUSAL.tooFar)
+  map.pieces.push(doghouse)
+  expect(checkPlace(map, at, command)).toBeNull()
+  doghouse.position.x = 18
+  expect(checkPlace(map, at, command)).toBe(PLACE_REFUSAL.tooFar)
+})
+
 describe('where a command may happen', () => {
   const map = farmMap()
   const till = (u: number, v: number) => ({ type: FARM_COMMAND.till, u, v }) as const

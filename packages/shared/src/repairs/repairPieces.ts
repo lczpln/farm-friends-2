@@ -65,6 +65,7 @@ export function stationAsBuilt(map: GameMap, piece: MapPiece, doc: PlayerDoc): M
 
 /** What everyone on a farm sees of its repairs: the level each reached, and the one Tio is working on now. */
 export interface RepairsView {
+  dogName?: string
   oven?: Omit<NonNullable<PlayerDoc['oven']>, 'quality'>
   nursery?: PlayerDoc['nursery']
   mill?: { startedAt: EpochMs; readyAt: EpochMs }
@@ -92,6 +93,7 @@ export function repairsView(doc: PlayerDoc, now: EpochMs): RepairsView {
   const working = repairWorkingOn(doc, now)
   const what = doc.builds[0]?.what
   return {
+    ...(levels.casinha && doc.dogName && { dogName: doc.dogName }),
     ...(doc.oven && { oven: { product: doc.oven.product, startedAt: doc.oven.startedAt, readyAt: doc.oven.readyAt } }),
     ...(doc.nursery && { nursery: { ...doc.nursery } }),
     ...(doc.mill && { mill: { startedAt: doc.mill.startedAt, readyAt: doc.mill.readyAt } }),
@@ -120,6 +122,7 @@ export function parseRepairsView(json: string | undefined): RepairsView {
   try {
     const view = JSON.parse(json) as Partial<RepairsView>
     return {
+      ...(view.dogName && { dogName: view.dogName }),
       ...(view.oven && { oven: view.oven }),
       ...(view.nursery && { nursery: view.nursery }),
       ...(view.mill && { mill: view.mill }),

@@ -4,6 +4,7 @@ import { el, icon } from '../dom'
 import { duration, number, reis } from '../format'
 import { FARMS, GUIDE_SECTION } from '../guideTexts'
 import { farmRows } from '../model/farms'
+import { named } from './materials'
 import { bullets, heading3, note, paper, table, wikiSection } from './section'
 
 export function farmsSection(): HTMLElement {
@@ -23,7 +24,7 @@ export function farmsSection(): HTMLElement {
           el('span', { class: 'wk-nome' }, icon(`bioma-${row.biome}`), row.name),
           row.spot ? FARMS.spot(row.spot.name, row.spot.level) : FARMS.noSpot,
           FARMS.soil[row.dryingRank],
-          el('span', { class: 'wk-nome' }, icon(row.forage.id), row.forage.name),
+          named(row.forage.id, row.forage.name),
           FARMS.climate(row.coldest, row.hottest),
         ]),
         { stack: true },

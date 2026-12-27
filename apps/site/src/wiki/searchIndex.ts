@@ -6,6 +6,10 @@
 import {
   LATE_WORD_LOSS,
   MATCH_WEIGHT,
+  NAME_BONUS,
+  PRICE_BONUS,
+  COLUMN_SHARE,
+  MISSING_WORD_LOSS,
   SEARCH_MIN_CHARS,
   SHORTEST_ROOT,
   SWAPPED_LETTERS,
@@ -13,9 +17,11 @@ import {
   TYPOS,
   WORTH_SHOWING,
 } from './constants'
-import { IGNORED_WORDS, SAME_WORD, SYNONYMS } from './searchWords'
+import { IGNORED_PAIRS, IGNORED_WORDS, ONE_THING, PRICE_WORDS, SAME_WORD, SYNONYMS } from './searchWords'
 
-const LEVEL = 'nivel'
+/** Words that make one thing with the number after them: "nível 22" is not a price of 22 réis, nor "andar 20" 20%. */
+const NUMBERED: ReadonlySet<string> = new Set(['nivel', 'andar'])
+const REIS = 'reis'
 const WORD = /[\p{L}\d]+(?:,\d+)?/gu
 const THOUSANDS = /(\d)\.(?=\d\d\d)/g
 
@@ -89,13 +95,20 @@ export interface SearchEntry {
   text: string
   /** The titles it is under. */
   title: string
+  /** What the entry is about, when it says so: a row's first cell, a card's or a chip's name. */
+  name?: string
+  /** The names of its table's columns. */
+  columns?: string
 }
 
 interface IndexedEntry {
   /** Each word and how far into the text it first shows up, from 0 to 1. */
   text: ReadonlyMap<string, number>
   title: ReadonlySet<string>
-  levels: ReadonlySet<string>
+  name: readonly string[]
+  columns: ReadonlySet<string>
+  /** "nivel 22", "andar 20". */
+  numbered: ReadonlySet<string>
 }
 
 export interface SearchIndex {
@@ -106,10 +119,16 @@ export interface SearchIndex {
   written: Map<string, string>
 }
 
-/** The Níveis an entry names, so "nível 22" never finds a price of 22 réis. */
-function levelsOf(words: readonly string[]): Set<string> {
-  return new Set(words.filter((word, index) => words[index - 1] === LEVEL && /^\d+$/.test(word)))
+/** The number the word at `place` goes with, as "nivel 22". */
+function numberedAt(words: readonly string[], place: number): string | undefined {
+  const [label, number] = [words[place] ?? '', words[place + 1] ?? '']
+  return NUMBERED.has(label) && /^\d+$/.test(number) ? `${label} ${number}` : undefined
 }
+
+const numberedOf = (words: readonly string[]): Set<string> =>
+  new Set(words.flatMap((_, place) => numberedAt(words, place) ?? []))
+
+const usefulWords = (words: readonly string[]): string[] => words.filter((word) => !IGNORED_WORDS.has(word))
 
 function placesOf(words: readonly string[]): Map<string, number> {
   const places = new Map<string, number>()
@@ -122,9 +141,15 @@ function placesOf(words: readonly string[]): Map<string, number> {
 export function buildIndex(entries: readonly SearchEntry[]): SearchIndex {
   const vocabulary = new Map<string, number>()
   const written = new Map<string, string>()
-  const indexed = entries.map(({ text, title }) => {
+  const indexed = entries.map(({ text, title, name = '', columns = '' }) => {
     const words = wordsOf(text)
-    const entry = { text: placesOf(words), title: new Set(wordsOf(title)), levels: levelsOf(words) }
+    const entry = {
+      text: placesOf(words),
+      title: new Set(wordsOf(title)),
+      name: usefulWords(wordsOf(name)),
+      columns: new Set(wordsOf(columns)),
+      numbered: numberedOf(words),
+    }
     for (const word of new Set([...entry.text.keys(), ...entry.title]))
       vocabulary.set(word, (vocabulary.get(word) ?? 0) + 1)
     for (const word of `${text} ${title}`.toLowerCase().match(/[\p{L}]+/gu) ?? []) {
@@ -136,10 +161,10 @@ export function buildIndex(entries: readonly SearchEntry[]): SearchIndex {
   return { entries: indexed, vocabulary, written }
 }
 
-/** One thing the search asks for: the wiki's words that answer it and how well, or a Nível. */
+/** One thing the search asks for: the wiki's words that answer it and how well, or a numbered one ("nivel 22"). */
 interface Term {
   typed: string
-  level?: string
+  numbered?: string
   matches: Map<string, number>
 }
 
@@ -148,13 +173,18 @@ function sameForm(a: string, b: string): boolean {
   return a === b || (a.length > SHORTEST_ROOT && b.length > SHORTEST_ROOT && rootOf(a) === rootOf(b))
 }
 
+/** "prata" and "prato" have one root but are two things: a word the wiki has is not taken for its other gender. */
+const isOtherWord = (a: string, b: string): boolean =>
+  a !== b && a.length === b.length && /[ao]$/.test(a) && /[ao]$/.test(b) && a.slice(0, -1) === b.slice(0, -1)
+
 function matchesFor(word: string, index: SearchIndex): Map<string, number> {
   const found = new Map<string, number>()
   const isNumber = /^\d/.test(word)
+  const isKnown = index.vocabulary.has(word)
   for (const known of index.vocabulary.keys()) {
     if (known === word) found.set(known, MATCH_WEIGHT.exact)
     else if (isNumber || IGNORED_WORDS.has(known)) continue
-    else if (sameForm(known, word)) found.set(known, MATCH_WEIGHT.form)
+    else if (sameForm(known, word) && !(isKnown && isOtherWord(known, word))) found.set(known, MATCH_WEIGHT.form)
     else if (known.startsWith(word)) found.set(known, MATCH_WEIGHT.prefix)
   }
   const meanings = SYNONYMS[word] ?? SYNONYMS[Object.keys(SYNONYMS).find((key) => sameForm(key, word)) ?? ''] ?? []
@@ -200,7 +230,14 @@ export interface SearchAnswer {
 export function askedWords(query: string): string[] {
   if (normalize(query).length < SEARCH_MIN_CHARS) return []
   const words = wordsOf(query).map((word) => SAME_WORD[word] ?? word)
-  const useful = words.filter((word) => !IGNORED_WORDS.has(word))
+  const saying = words.filter(
+    (word, place) =>
+      !IGNORED_PAIRS.has(`${words[place - 1]} ${word}`) && !IGNORED_PAIRS.has(`${word} ${words[place + 1]}`),
+  )
+  const useful = usefulWords(saying).flatMap((word, place, all) => {
+    if (ONE_THING[`${all[place - 1]} ${word}`]) return []
+    return ONE_THING[`${word} ${all[place + 1]}`]?.split(' ') ?? word
+  })
   return useful.length > 0 ? useful : words
 }
 
@@ -208,9 +245,10 @@ function termsOf(words: readonly string[], index: SearchIndex): { terms: Term[];
   let fixed = false
   const terms: Term[] = []
   words.forEach((word, place) => {
-    if (word === LEVEL && /^\d+$/.test(words[place + 1] ?? '')) return
-    if (words[place - 1] === LEVEL && /^\d+$/.test(word)) {
-      terms.push({ typed: `${LEVEL} ${word}`, level: word, matches: new Map() })
+    if (numberedAt(words, place - 1)) return
+    const numbered = numberedAt(words, place)
+    if (numbered) {
+      terms.push({ typed: numbered, numbered, matches: new Map() })
       return
     }
     const matches = matchesFor(word, index)
@@ -222,38 +260,52 @@ function termsOf(words: readonly string[], index: SearchIndex): { terms: Term[];
 }
 
 function scoreOf(term: Term, entry: IndexedEntry): number {
-  if (term.level !== undefined) return entry.levels.has(term.level) ? MATCH_WEIGHT.exact : 0
+  if (term.numbered !== undefined) return entry.numbered.has(term.numbered) ? MATCH_WEIGHT.exact : 0
   let best = 0
   for (const [word, weight] of term.matches) {
     const place = entry.text.get(word)
     if (place !== undefined) best = Math.max(best, weight * (1 - LATE_WORD_LOSS * place))
     if (weight * TITLE_SHARE > best && entry.title.has(word)) best = weight * TITLE_SHARE
+    if (weight * COLUMN_SHARE > best && entry.columns.has(word)) best = weight * COLUMN_SHARE
   }
   return best
+}
+
+/** How much of the entry's name was asked for, from 0 to 1: all of "Tomate", half of "Tomate seco". */
+function nameShare(terms: readonly Term[], entry: IndexedEntry): number {
+  if (entry.name.length === 0) return 0
+  // A synonym counts for less: "casa do cachorro" is the row "Casinha do cachorro", but "Casinha" itself fits better.
+  const asked = entry.name.map((word) => Math.max(...terms.map((term) => term.matches.get(word) ?? 0)))
+  return asked.reduce((sum, weight) => sum + weight / MATCH_WEIGHT.exact, 0) / entry.name.length
 }
 
 export function searchIndex(index: SearchIndex, query: string): SearchAnswer {
   const { terms, fixed } = termsOf(askedWords(query), index)
   const written = terms.map((term) => index.written.get(term.typed) ?? term.typed).join(' ')
   const found = index.entries.map((entry) => terms.map((term) => scoreOf(term, entry)))
-  // A word few entries have says more about the search than one that is everywhere.
+  // A word few entries have says more about the search than one that is everywhere; one that none has says nothing.
   const rarity = terms.map((_, term) => {
     const uses = found.filter((scores) => scores[term]! > 0).length
     return uses === 0 ? 0 : 1 + Math.log(index.entries.length / uses)
   })
-  const answered = found.map((scores) => scores.filter((score) => score > 0).length)
-  const most = answered.reduce((a, b) => Math.max(a, b), 0)
-  let scores = new Map<number, number>()
-  if (most > 0) {
-    found.forEach((entry, number) => {
-      if (answered[number] !== most) return
-      scores.set(
-        number,
-        entry.reduce((sum, score, term) => sum + score * rarity[term]!, 0),
-      )
-    })
-    const best = Math.max(...scores.values())
-    scores = new Map([...scores].filter(([, score]) => score >= best * WORTH_SHOWING))
+  const allRarity = rarity.reduce((sum, value) => sum + value, 0)
+  const asksPrice = wordsOf(query).some((word) => PRICE_WORDS.has(word))
+
+  const answers = index.entries.flatMap((entry, number) => {
+    const scores = found[number]!
+    const total = scores.reduce((sum, score, term) => sum + score * rarity[term]!, 0)
+    if (total === 0) return []
+    const answered = scores.reduce((sum, score, term) => sum + (score > 0 ? rarity[term]! : 0), 0) / allRarity
+    const fit = total * answered ** MISSING_WORD_LOSS * (asksPrice && entry.text.has(REIS) ? PRICE_BONUS : 1)
+    // The name decides who comes first, never who shows: "barra de prata" is also what the forge asks for.
+    const value = fit * (1 + NAME_BONUS * nameShare(terms, entry))
+    return [{ number, fit, value, isWhole: scores.every((score) => score > 0) }]
+  })
+  const best = answers.reduce((most, { fit }) => Math.max(most, fit), 0)
+  const shown = answers.filter(({ fit }) => fit >= best * WORTH_SHOWING)
+  return {
+    scores: new Map(shown.map(({ number, value }) => [number, value])),
+    corrected: fixed ? written : undefined,
+    closest: shown.length > 0 && !shown.some(({ isWhole }) => isWhole),
   }
-  return { scores, corrected: fixed ? written : undefined, closest: most > 0 && most < terms.length }
 }
