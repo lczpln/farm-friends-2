@@ -1,7 +1,26 @@
-import { createPlayerDoc, giveStarterKit, defaultStarterLook, DECORATION, addItem } from '@ff2/shared'
+import {
+  addItem,
+  canGoOnStall,
+  catalogueItems,
+  createPlayerDoc,
+  DECORATION,
+  defaultStarterLook,
+  giveStarterKit,
+} from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
+import { SALE_LOCK } from '../constants/saleLock'
 import { decorationName, decorationWords, DECORATION_TEXT } from '../constants/decoration'
-import { outgoingEntries, createBagView, giftEntries, giftLock, isSellable, stackEntries } from './bagViews'
+import {
+  createBagView,
+  giftEntries,
+  giftLock,
+  isSellable,
+  lockedAction,
+  outgoingEntries,
+  saleList,
+  saleLock,
+  stackEntries,
+} from './bagViews'
 
 describe('Decoração in the Bolsa (#280)', () => {
   it('mixes regular items with every owned decoration, even seasonal and fair pieces', () => {
@@ -121,7 +140,7 @@ it('shows masked loot separately and excludes it from sale and gift choices', ()
   expect(bag.actionOf?.(held!)).toEqual({ disabled: true, label: 'Espólio' })
   expect(bag.dealOf(normal!).kind).toBe('price')
   expect(giftEntries(doc)).toEqual([normal])
-  expect(outgoingEntries(doc, true)).toEqual([normal])
+  expect(outgoingEntries(doc)).toEqual([normal])
 })
 
 it('fades every decoration on the gift tab, after what can be given, and says why (Lucas 2026-12-26)', () => {
@@ -202,4 +221,31 @@ it('shows padlock and required level for gifted seeds above player level, then u
   melonUnlocked?.run?.(1, { x: 0, y: 0 })
   expect(held).toEqual(['semente-melancia'])
   expect(bag.actionOf?.(carrot)).toMatchObject({ label: `Nível ${carrotLevel}`, locked: true, disabled: true })
+})
+
+it('shows everything in the Bolsa where things are sold, fading with a reason just what nobody buys (Lucas 2026-12-27)', () => {
+  const doc = createPlayerDoc({
+    id: 'owner',
+    look: defaultStarterLook('mulher'),
+    farm: { name: 'Sítio', biome: 'campo', world: { x: 0, y: 0 } },
+    spawn: { mapId: 'farm', x: 1, y: 1 },
+    now: 0,
+  })
+  const ids = [...catalogueItems(), ...DECORATION].map(({ id }) => id)
+  doc.inventory = ids.map((itemId) => ({ itemId, quality: 0, qty: 2 }))
+  const list = saleList(doc, () => ({ kind: 'note', words: '' }))
+  const entries = list.entries()
+  expect(entries).toHaveLength(ids.length)
+  const firstLocked = entries.findIndex((entry) => entry.dimmed)
+  entries.forEach((entry, index) => {
+    const sold = canGoOnStall(doc, entry.itemId)
+    expect(!entry.dimmed, entry.itemId).toBe(sold)
+    expect(index < firstLocked, entry.itemId).toBe(sold)
+    expect(lockedAction(doc, entry.itemId) === undefined, entry.itemId).toBe(sold)
+    expect(saleLock(doc, entry.itemId), entry.itemId).not.toBe(SALE_LOCK.label)
+  })
+  const bar = entries.find((entry) => entry.itemId === 'barra-cobre')!
+  expect(lockedAction(doc, bar.itemId)).toEqual({ disabled: true, locked: true, label: 'Não se vende' })
+  expect(list.descriptionOf?.(bar)).toBe('USADA NA FORJA')
+  expect(list.dealOf(bar)).toEqual({ kind: 'note', words: 'USADA NA FORJA' })
 })

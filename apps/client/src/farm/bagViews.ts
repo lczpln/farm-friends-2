@@ -1,4 +1,5 @@
 import { ANA_SHOP } from '../constants/anaShop'
+import { SALE_LOCK, SALE_LOCK_USE } from '../constants/saleLock'
 import { SHOP_TEXT } from '../constants/shop'
 import {
   dishOf,
@@ -70,11 +71,10 @@ export const stackName = ({ itemId }: BagEntry) =>
   isDecorationId(itemId) ? decorationName(decorationById(itemId)) : undefined
 const goodsBeforeLocked = (entries: BagEntry[]): BagEntry[] =>
   entries.sort((a, b) => Number(!!a.dimmed) - Number(!!b.dimmed))
-/** Keep protected tools visible, after the goods that can actually be sold or gifted. */
-export function outgoingEntries(doc: PlayerDoc, sale = false) {
-  const stacks = sale ? doc.inventory.filter((stack) => isSellable(stack) || isRodItem(stack.itemId)) : doc.inventory
+/** The whole Bolsa where things are sold: what cannot be stays in view, faded, after what can (Lucas 2026-12-27). */
+export function outgoingEntries(doc: PlayerDoc) {
   return goodsBeforeLocked(
-    stackEntries(stacks).map((entry) => (fishingGearLocked(doc, entry.itemId) ? { ...entry, dimmed: true } : entry)),
+    stackEntries(doc.inventory).map((entry) => (saleLock(doc, entry.itemId) ? { ...entry, dimmed: true } : entry)),
   )
 }
 /** The Bolsa as the gift tab shows it: what cannot be given stays in view, faded, after what can. */
@@ -94,8 +94,34 @@ export function gearLock(doc: PlayerDoc, itemId: string) {
   return itemInfo(itemId)?.sellPrice ? ANA_SHOP.hand : ANA_SHOP.tool
 }
 export function lockedAction(doc: PlayerDoc, itemId: string) {
-  const lock = gearLock(doc, itemId)
-  if (lock) return { disabled: true, locked: true, label: lock === ANA_SHOP.tool ? ANA_SHOP.fixed : lock }
+  if (saleLock(doc, itemId)) return { disabled: true, locked: true, label: SALE_LOCK.label }
+}
+/** Why this item cannot be sold, in the words the player reads, or nothing when it can. */
+export function saleLock(doc: PlayerDoc, itemId: string): string | undefined {
+  const gear = gearLock(doc, itemId)
+  // The tool's own sentence is a toast's: too long for the receipt's row.
+  if (gear && gear !== ANA_SHOP.tool) return gear
+  if (!gear && isSellableItem(itemId)) return
+  if (isDecorationId(itemId)) return SALE_LOCK.decoration
+  const kind = itemInfo(itemId)?.kind
+  return (kind && SALE_LOCK_USE[kind]) ?? SALE_LOCK.label
+}
+/** What every sale list shows of the Bolsa: Danilo's box, Tia Lurdinha and the stall differ only in the deal. */
+export function saleList(
+  doc: PlayerDoc,
+  dealOf: (entry: BagEntry) => Deal,
+): Pick<BagView, 'entries' | 'nameOf' | 'descriptionOf' | 'dealOf'> {
+  const lockOf = ({ itemId }: BagEntry) => saleLock(doc, itemId)?.toUpperCase()
+  return {
+    entries: () => outgoingEntries(doc),
+    nameOf: stackName,
+    descriptionOf: lockOf,
+    dealOf: (entry) => {
+      const lock = lockOf(entry)
+      // The receipt says a note equal to the description only once, so the reason stands alone.
+      return lock && !isSellable(entry) ? { kind: 'note', words: lock } : dealOf(entry)
+    },
+  }
 }
 export function equipMessage(doc: PlayerDoc, itemId: string) {
   const name = itemInfo(itemId)!.name
@@ -238,9 +264,7 @@ export function createFarmBagViews(
     title: () => HUD_TEXT.sell,
     emptyTitle: HUD_TEXT.shippingEmpty,
     emptyIcon: BAG_TAB_ICON.inBox,
-    entries: () => outgoingEntries(doc, true),
-    descriptionOf: ({ itemId }) => gearLock(doc, itemId)?.toUpperCase(),
-    dealOf: shippingDeal,
+    ...saleList(doc, shippingDeal),
     actionOf: ({ itemId, quality, qty: max }) =>
       lockedAction(doc, itemId) ?? {
         label: SHOP_TEXT.send,

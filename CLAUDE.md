@@ -328,6 +328,8 @@ it was drawn by the same artist as that house.
   "walk". The coin balloon over one's own stall opens the sales slip and pays as Danilo's note does, when it closes. The
   balloon is the only news of a sale: no toast while playing, no paper on coming back (Lucas 2026-12-25). By night a lamp hangs lit on a
   stall with something for sale, and only there (`lampiao-banca`, light pools only).
+  Where things are sold (the stall, Danilo's box, Tia Lurdinha) the whole Bolsa shows (Lucas 2026-12-27): what nobody buys is faded,
+  after the rest, its plank locked and its receipt saying what it is for (`farm/bagViews` `saleList`, `constants/saleLock.ts`).
   Papers share `farm/PinnedNote` + `farm/SaleSlip`, their words in `farm/slips.ts`. The gates' plaques keep off the stalls (`GateTags`).
   The shop sheet's parts made for it: `BagView.whole` (the receipt while no cell is picked), `BagAction.price` (a second stepper for the
   price of one), `BagEntry.slot`, `opensTab`, `cellIcon` and `badge`.
