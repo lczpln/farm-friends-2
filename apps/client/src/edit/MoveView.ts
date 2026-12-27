@@ -68,6 +68,8 @@ export class MoveView {
   width = 0
   private readonly roomScale?: number
   private readonly attachment?: MapPiece
+  /** What the marks on the ground are of. */
+  private readonly built: MapPiece
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -79,16 +81,25 @@ export class MoveView {
       construction = false,
       roomScale,
       attachment,
-    }: { fresh?: boolean; construction?: boolean; roomScale?: number; attachment?: MapPiece } = {},
+      built = piece,
+    }: {
+      fresh?: boolean
+      construction?: boolean
+      roomScale?: number
+      attachment?: MapPiece
+      /** The piece with the ground it covers as built, where that is not its own footprint (stationAsBuilt). */
+      built?: MapPiece
+    } = {},
   ) {
     this.roomScale = roomScale
     this.attachment = attachment
+    this.built = built
     const depth = construction ? DEPTH.farmerGhost - 3 : DEPTH.bubbles
     makeMarks(scene)
     this.rest = this.project(piece.position.x, piece.position.y)
     if (roomScale) image.setScale(roomScale)
     this.foot = { ...this.rest }
-    this.original = moveCells(piece, piece.position, attachment).map(({ u, v }) => {
+    this.original = moveCells(built, piece.position, attachment).map(({ u, v }) => {
       const pt = this.project(u + 0.5, v + 0.5)
       return scene.add
         .image(pt.x, pt.y, MOVE_MARK.old.key)
@@ -179,7 +190,7 @@ export class MoveView {
     this.ok.setAlpha(valid ? 1 : MOVE.blockedAlpha)
     // A saved foot can be off-grid. Rebuild the marks for the actual landing cells, keeping
     // the dashed source outline and the sprite's pivot independent of the snapped footprint.
-    const cells = moveCells(this.piece, position, this.attachment)
+    const cells = moveCells(this.built, position, this.attachment)
     let left = Infinity,
       right = -Infinity,
       bottom = -Infinity

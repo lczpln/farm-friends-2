@@ -1,4 +1,4 @@
-import { bicaAtLevel } from '../repairs/repairPieces'
+import { bicaAtLevel, stationAsBuilt } from '../repairs/repairPieces'
 import { LIVESTOCK_DOOR_OFFSET } from '../coop/room'
 import { USE_SIDES } from '../constants/useSides'
 import { MACHINE_IDS, WORKBENCH_FRAME } from '../constants/machines'
@@ -116,8 +116,9 @@ export function checkPlacement(farm: PlacementFarm, ref: MoveRef, position: Vec2
       ? checkGardenPlacement(farm, position, gardenSizeFor(farm.doc, 'second'), 'second')
       : checkGardenPlacement(farm, position)
   const layout = layoutWith(farm.doc.layout, ref, position)
-  const piece = pieceOf(map, layout, ref)
-  if (!piece) return PLACEMENT_REFUSAL.occupied
+  const drawn = pieceOf(map, layout, ref)
+  if (!drawn) return PLACEMENT_REFUSAL.occupied
+  const piece = stationAsBuilt(map, drawn, farm.doc)
   if (piece.piece === 'fitas-do-bonfim' && 'placed' in ref) {
     const sameSpot = (at: Vec2) => at.x === position.x && at.y === position.y
     const post = map.pieces.some((p) => p.piece === 'porteira' && sameSpot(p.position))
@@ -215,8 +216,10 @@ function takenCells(
       continue
     }
     // Ground details (tufts, pebbles, flowers) have no footprint and never block: they hide while covered.
-    if (piece.footprint.length > 0)
-      take(cellsOfPiece(bicaAtLevel(map, piece, second ? layout.secondGarden?.bica : farm.doc.repairs.bica)))
+    if (piece.footprint.length > 0) {
+      const built = stationAsBuilt(map, piece, farm.doc)
+      take(cellsOfPiece(bicaAtLevel(map, built, second ? layout.secondGarden?.bica : farm.doc.repairs.bica)))
+    }
     const dog = guardDogBy(farm.doc, piece)
     if (dog) take(cellsOfPiece(dog))
   }

@@ -11,6 +11,7 @@ import { applyTilesToGround, tileOf, FARM_REFUSAL, type FarmContext, type FarmRe
 import type { Vec2 } from '../iso/vector'
 import { canMovePiece } from './doghouse'
 import { isUnderWork } from '../repairs/houseWork'
+import { stationAsBuilt } from '../repairs/repairPieces'
 import { pieceOf, snappedPosition, type MoveRef } from './layout'
 import { checkPlacement } from './placement'
 
@@ -40,7 +41,7 @@ export function movePiece(ctx: FarmContext, ref: MoveRef, wanted: Vec2): FarmRef
   const piece = pieceOf(map, layout, ref, area)
   if (!piece || !canMovePiece(ctx.doc, piece)) return FARM_REFUSAL.notMovable
   if (area === MAP_ID.farm && isUnderWork(ctx.doc, piece)) return FARM_REFUSAL.workBusy
-  const position = snappedPosition(piece, wanted, map)
+  const position = snappedPosition(stationAsBuilt(map, piece, ctx.doc), wanted, map)
   const refusal = checkPlacement({ ...ctx, wilds }, ref, position)
   if (refusal) return refusal
   if ('placed' in ref) {
