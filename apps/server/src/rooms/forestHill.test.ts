@@ -347,6 +347,17 @@ describe('Morro de todos (#320)', () => {
       b.send(FOREST_MSG.finishSketch, {})
       expect(await read()).toEqual(ranking)
       before.story.seen.push(FOREST_RAIN_SKETCH)
+      before.story.unreadCausos = ['bilu']
+      expect(docs[1]).toEqual(before)
+      a.send(FARM_MSG.readCauso, 'bilu')
+      b.send(FARM_MSG.readCauso, 'cida')
+      b.send(FARM_MSG.readCauso, { id: 'bilu' })
+      expect(await read()).toEqual(ranking)
+      expect(docs[1]).toEqual(before)
+      b.send(FARM_MSG.readCauso, 'bilu')
+      b.send(FOREST_MSG.finishSketch, {})
+      expect(await read()).toEqual(ranking)
+      before.story.unreadCausos = []
       expect(docs[1]).toEqual(before)
       expect(rainSketchUnlocked(docs[0]!.story.seen)).toBe(false)
       await Promise.all([a.leave(), b.leave()])

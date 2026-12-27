@@ -43,6 +43,7 @@ import type { ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { Toast } from '../ui/kit/Toast'
 import type { CropLayer } from './CropLayer'
 import { TheftChase } from './TheftChase'
+import type { Player } from '../entities/Player'
 import { GuardDog } from './GuardDog'
 import { TheftBar } from './TheftBar'
 import { sameTheftArea, canTakeFrom, holdsForAll, maskHeight } from './theftRules'
@@ -176,8 +177,13 @@ export class FarmThefts {
     return theft && sameTheftArea(this.parts.area(), theft.area) ? theft.gesture : undefined
   }
 
+  petDog(player: Player) {
+    if (this.parts.owner) this.dog?.pet(player)
+  }
+
   update(): void {
-    this.dog?.update((this.parts.room.state as { farmers?: Map<string, unknown> }).farmers?.size ?? 0)
+    const state = this.parts.room.state as { farmers?: Map<string, unknown>; repairs?: string }
+    this.dog?.update(state.farmers?.size ?? 0, state.repairs)
     for (const [id, theft] of this.visible) {
       if (!sameTheftArea(this.parts.area(), theft.area)) {
         this.take(id)

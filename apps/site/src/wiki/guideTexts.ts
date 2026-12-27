@@ -165,10 +165,10 @@ export const WEATHER = {
 } as const
 
 export const BUILDINGS = {
-  /** "1 barra de cobre" vs "5 barras de cobre", while wood and stone stay uncountable. */
+  /** "1 barra de cobre" vs "5 barras de cobre", while wood and loose stone stay uncountable. */
   material: (qty: number, formatted: string, name: string): string => {
     const lower = name.toLowerCase()
-    return `${formatted} ${qty === 1 ? lower : lower.replace(/^barra /, 'barras ')}`
+    return `${formatted} ${qty === 1 ? lower : lower.replace(/^(barra|minério) /, '$1s ').replace(/^diamante$/, 'diamantes')}`
   },
   name: {
     [BUILD_ID.coop4]: 'Galinheiro',
@@ -189,6 +189,8 @@ export const BUILDINGS = {
     `O tempo de obra só corre das ${open}h às ${close}h, e o Tio Cedinho executa uma obra por vez (incluindo consertos e a reforma da casa).`,
   help: (minutes: number): string =>
     `Amigos que visitarem sua fazenda podem ajudar: ao tocar na obra, o tempo cai ${minutes} minutos. Cada amigo pode ajudar uma vez por obra.`,
+  alerts:
+    'Fora do jogo, seu aparelho avisa na hora quando um amigo ajuda e quando a obra fica pronta. Ligue em Menu > Configurações > Notificações.',
   head: ['Obra', 'Nível', 'Preço', 'Materiais', 'Trabalho'],
   free: 'Só os materiais',
   machinesTitle: 'Máquinas',
@@ -372,7 +374,7 @@ export const PLACES = {
       `As árvores das fazendas também entram nessa conta da chuva: cada fazenda pode somar ou reduzir até ${cap} árvores no saldo da região.`,
     full: (trees: number): string => `A mata atinge o máximo de chuva quando a soma chega a ${trees} árvores.`,
     sign: (rows: number): string =>
-      `A placa na entrada lista os ${rows} jogadores que mais plantaram e os que mais cortaram (somando fazenda e Morro). Arrancar tocos e roçar mato não entram no placar.`,
+      `A placa na entrada mostra o ranking: os ${rows} jogadores que mais plantaram e os que mais cortaram árvores ali no Morro. O que você faz na sua fazenda não conta. Arrancar tocos e roçar mato não entram no ranking.`,
   },
   riverTitle: 'Rio da estrada',
   river: {

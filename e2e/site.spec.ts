@@ -82,11 +82,18 @@ test('the wiki links to the full XP table, navigates subjects and searches acros
   page,
   isMobile,
 }) => {
+  // A cache may keep an old icon picture beside a new table, which shows wrong icons: both ask by their content.
+  const sheets: string[] = []
+  page.on('request', (request) => {
+    if (request.url().includes('/arte/')) sheets.push(request.url())
+  })
   await page.goto(SITE_URL + 'wiki/#xp-tabela')
   const table = page.locator('#xp-rolar')
   const rows = table.locator('tbody tr')
   await expect(table).toBeInViewport()
   await expect(rows).toHaveCount(100)
+  expect(sheets.some((url) => url.includes('/icones.png'))).toBe(true)
+  expect(sheets.filter((url) => !/\?v=\w+/.test(url))).toEqual([])
   await expect(rows.last().locator('td').first()).toHaveText('100')
   await expect(page.locator('#indice a')).toHaveCount(21)
   await expect(page.locator('#indice a[aria-current]')).toHaveAttribute('href', '#xp')
@@ -131,6 +138,14 @@ test('the wiki links to the full XP table, navigates subjects and searches acros
   await page.locator('#q').fill('onde compro cemente de cenora?')
   await expect(page.locator('#contagem')).toContainText('“compro semente cenoura”')
   await expect(page.locator('main section:visible').first()).toHaveId('culturas')
+  await page.locator('#q').fill('casa cachorro')
+  await expect(page.locator('main section:visible').first()).toHaveId('carpintaria')
+  // The bar itself comes before the forge's tools, which only ask for it.
+  await page.locator('#q').fill('barra de prata')
+  const barRow = page.locator('#ferramentas tr:visible', { hasText: 'Barra de prata' })
+  const forgeRow = page.locator('#ferramentas tr:visible', { hasText: 'Regador' })
+  await expect(forgeRow).toBeVisible()
+  expect((await barRow.boundingBox())!.y).toBeLessThan((await forgeRow.boundingBox())!.y)
   // The link must arrive although this search hides the theft guide.
   await page.locator('#q').fill('presentes')
   await expect(theft).toBeHidden()
@@ -139,4 +154,26 @@ test('the wiki links to the full XP table, navigates subjects and searches acros
   await expect(page).toHaveURL(/#roubo$/)
   await expect(page.locator('main section:visible')).toHaveCount(1)
   await expect(theft).toBeInViewport()
+
+  // What a job asks for leads to the thing itself, and back to the search and the row it was tapped in.
+  await page.locator('#q').fill('estacao do tempo')
+  const bars = page.locator('#carpintaria a:visible', { hasText: 'barras de cobre' }).first()
+  await bars.click()
+  await expect(page.locator('#item-barra-cobre')).toBeInViewport()
+  await expect(page.locator('main section:visible')).toHaveCount(1)
+  await expect(page.locator('#voltar')).toContainText('Voltar para a busca estacao do tempo')
+  await page.locator('#voltar').click()
+  await expect(page.locator('#q')).toHaveValue('estacao do tempo')
+  await expect(bars).toBeInViewport()
+  // The theft guide was reached by a link too: one more step back.
+  await page.locator('#voltar').click()
+  await expect(page.locator('#q')).toHaveValue('proteger a sua')
+  await expect(page.locator('#voltar')).toBeHidden()
+  // Every link leads somewhere, and to one place only.
+  const lost = await page.evaluate(() =>
+    [...document.querySelectorAll('main a[href^="#"]')]
+      .map((link) => link.getAttribute('href')!)
+      .filter((href) => document.querySelectorAll(`[id="${href.slice(1)}"]`).length !== 1),
+  )
+  expect(lost).toEqual([])
 })

@@ -19,7 +19,7 @@ function recipeTable(dishes: readonly DishRow[]): HTMLElement {
     number(dish.xp),
     reis(dish.price),
   ])
-  return table(COOKING.head, rows, { stack: true })
+  return table(COOKING.head, rows, { stack: true, about: dishes.map((dish) => dish.product) })
 }
 
 export function cookingSection(): HTMLElement {

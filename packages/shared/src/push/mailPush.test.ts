@@ -5,12 +5,12 @@ import { DAY_MS, HOUR_MS, MINUTE_MS } from '../constants/time'
 import { queueLetter, type UnlockId } from '../mail/letters'
 import { BAITS, baitItemId } from '../fishing/catalogue'
 import { BAR_ITEM_IDS } from '../items/bars'
-import { cameOvernight, waitingMail } from '../mail/waitingMail'
+import { lastMailRound } from '../mail/mailRound'
+import { lettersCameAt, waitingMail } from '../mail/waitingMail'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { cloneDoc, type PlayerDoc, type WaitingGift } from '../player/PlayerDoc'
 import type { VillageNpcId } from '../village/villageNpcs'
 import { mailWords, parcelPhrase } from './mailWords'
-import { isAlertHour, lastAlertMorning } from './quietHours'
 
 /** Epoch ms for a Brasília hour on 2026-12-12 (UTC-3); hours past 24 run into the next days. */
 const brazilAt = (hour: number) => Date.UTC(2026, 11, 12, hour + 3)
@@ -155,26 +155,30 @@ describe('mail that came while away', () => {
     expect(said(doc)).toBeNull()
   })
 
-  it('is news of the night only once, letters and late gifts alike', () => {
+  it('is news only at the round that brings it', () => {
     const doc = away()
     news(doc, 'cedinho', 'celeiro')
+    const [midnight, opening] = [brazilAt(24), brazilAt(24 + 5)]
+    expect([midnight, opening].map((round) => lettersCameAt(doc, round))).toEqual([true, false])
     order(doc, ['isca-boa', 5])
-    expect(cameOvernight(doc, MORNING)).toBe(true)
-    expect(cameOvernight(doc, MORNING + DAY_MS)).toBe(false)
-    const other = away()
-    gift(other, 'Bia', brazilAt(22) - 1)
-    expect(cameOvernight(other, MORNING)).toBe(false)
-    gift(other, 'Bia', brazilAt(22))
-    expect(cameOvernight(other, MORNING)).toBe(true)
+    expect([midnight, opening, midnight + DAY_MS].map((round) => lettersCameAt(doc, round))).toEqual([
+      true,
+      true,
+      false,
+    ])
     // A letter for the mine is only queued once the farm wakes up: it is not announced before.
     const miner = away()
     miner.progress.level = 30
-    expect(cameOvernight(miner, MORNING)).toBe(false)
+    expect(lettersCameAt(miner, midnight)).toBe(false)
   })
 })
 
-it('keeps the phone quiet from 22:00 to 08:00', () => {
-  expect([7, 8, 21, 22].map((hour) => isAlertHour(brazilAt(hour)))).toEqual([false, true, true, false])
-  expect(lastAlertMorning(MORNING)).toBe(MORNING)
-  expect(lastAlertMorning(MORNING - 1)).toBe(MORNING - DAY_MS)
+it('has its rounds at midnight and as the village opens', () => {
+  const [midnight, opening] = [brazilAt(24), brazilAt(24 + 5)]
+  expect([midnight, opening - 1, opening, midnight + DAY_MS - 1].map(lastMailRound)).toEqual([
+    midnight,
+    midnight,
+    opening,
+    opening,
+  ])
 })

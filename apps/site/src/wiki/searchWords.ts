@@ -16,7 +16,37 @@ export const IGNORED_WORDS: ReadonlySet<string> = new Set(
     querer sei saber da dar ganhar ganho ganha pegar pego arrumar arrumo obter usar uso serve funciona funcionam jogo
     jogar coisa coisas tipo tipos melhor bom boa ai entao cada todo toda todos todas
     custa custam custar preco valor vale rapido rapida devagar agora hoje primeiro lugar
+    acho achar acha encontro encontrar encontra pega pegam demora demoram leva render rende rendem caro cara barato
+    comeca funcionar precisar quantidade cada maneira jeito
   `),
+)
+
+/** Pairs that say nothing together, though the second word alone does: "quanto tempo" is not about the weather. */
+export const IGNORED_PAIRS: ReadonlySet<string> = new Set(['quanto tempo', 'que horas', 'que hora', 'que dia'])
+
+/** Two words, whatever stands between them, that name one thing of the game: "casa das galinhas". */
+export const ONE_THING: Readonly<Record<string, string>> = {
+  'casa galinha': 'galinheiro',
+  'casa galinhas': 'galinheiro',
+  'casinha galinha': 'galinheiro',
+  'casinha galinhas': 'galinheiro',
+  'casa vaca': 'celeiro',
+  'casa vacas': 'celeiro',
+  'casa cabra': 'celeiro',
+  'casa cabras': 'celeiro',
+  'horta 2': 'segunda horta',
+  '2 horta': 'segunda horta',
+  '2 hortas': 'segunda horta',
+  'duas hortas': 'segunda horta',
+  'outra horta': 'segunda horta',
+  'nova horta': 'segunda horta',
+  'casa planta': 'estufa',
+  'casa plantas': 'estufa',
+}
+
+/** Said by who wants a price: what costs or pays something comes first. */
+export const PRICE_WORDS: ReadonlySet<string> = new Set(
+  list('custa custam custar custo preco precos valor vale valem caro cara barato paga pagar reis dinheiro'),
 )
 
 /** Other spellings of one word, swapped before anything else. */
@@ -30,6 +60,7 @@ export const SAME_WORD: Readonly<Record<string, string>> = {
   comando: 'controles',
   comandos: 'controles',
   dog: 'cachorro',
+  cao: 'cachorro',
   pet: 'cachorro',
   farm: 'fazenda',
   chat: 'voz',
@@ -38,7 +69,26 @@ export const SAME_WORD: Readonly<Record<string, string>> = {
 
 /** What a player types (left) also finds these words (right), after what matches the word itself. */
 export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
-  dinheiro: list('vender lucro paga caixote encomenda'),
+  planta: list('cultura'),
+  plantar: list('cultura semente'),
+  sair: list('saida voltar'),
+  saio: list('saida voltar'),
+  vazio: list('acabar encha'),
+  encher: list('encha'),
+  maior: list('ampliar ampliado ampliacao grande'),
+  ampliar: list('ampliado horta'),
+  excluir: list('vaga'),
+  remover: list('vaga retirar'),
+  desfazer: list('vaga'),
+  desligar: list('desative desativar desligue'),
+  desativar: list('desligue'),
+  pescaria: list('pesca pescar'),
+  forte: list('melhor ouro diamante'),
+  lucrativo: list('lucro'),
+  mover: list('mova reorganizar'),
+  mudar: list('trocar'),
+  apagar: list('retirar'),
+  dinheiro: list('lucro vender paga caixote encomenda'),
   grana: list('vender lucro paga caixote encomenda'),
   moeda: list('reis vender lucro'),
   moedas: list('reis vender lucro'),
@@ -82,9 +132,17 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   ladrao: list('roubo roubar'),
   furtar: list('roubo roubar'),
   furto: list('roubo roubar'),
+  cachorro: list('cao'),
+  acariciar: list('carinho'),
+  brincar: list('carinho'),
+  batizar: list('nome'),
+  apelido: list('nome'),
+  renomear: list('nome'),
   proteger: list('protecao cachorro'),
-  cao: list('cachorro'),
   casinha: list('cachorro'),
+  moer: list('moedor'),
+  quebrado: list('conserto consertar obra'),
+  quebrada: list('conserto consertar obra'),
   frango: list('galinha'),
   galo: list('galinha'),
   animal: list('galinha vaca cabra bicho'),
@@ -125,7 +183,10 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   construir: list('obra construcao'),
   construcao: list('obra'),
   predio: list('obra construcao'),
-  casa: list('fazenda construcao cozinha'),
+  casa: list('casinha cozinha fazenda construcao'),
+  casota: list('casinha'),
+  canil: list('casinha'),
+  toca: list('casinha'),
   enfeite: list('decoracao'),
   enfeitar: list('decoracao enfeite'),
   decorar: list('decoracao enfeite'),
@@ -137,7 +198,7 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   estoque: list('bau bolsa'),
   tempo: list('clima chuva'),
   previsao: list('clima barometro'),
-  frio: list('geada temperatura'),
+  frio: list('geada temperatura fresco'),
   calor: list('temperatura'),
   chover: list('chuva'),
   estacao: list('clima temperatura'),

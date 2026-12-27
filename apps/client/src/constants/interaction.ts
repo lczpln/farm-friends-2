@@ -108,6 +108,8 @@ export const ACTION = {
   /** Ride the mine cart to a floor it stops at that the player reached (#184): one bubble per stop. */
   cart: 'cart',
   /** A broken piece of the farm (#272): its paper says what it is, what mending it costs and who mends it. */
+  nameDog: 'name-dog',
+  petDog: 'pet-dog',
   repairInfo: 'repair-info',
   /** Read the forest sign at the Morro's entrance: who planted and who felled (#321). */
   forestRanking: 'forest-ranking',
@@ -270,6 +272,8 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   'plant-tree': 'Plantar',
   descend: 'Descer',
   cart: 'Caçamba',
+  'name-dog': 'Dar nome',
+  'pet-dog': 'Fazer carinho',
   'repair-info': 'Ver',
   'forest-ranking': 'Ver',
   'gate-stall': 'Banca',
@@ -355,6 +359,8 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   // The mine seal: a mouth with rails running out of it.
   cart: 'cacamba',
   // Each piece shows its own icon on the bubble (carpentry's REPAIR_ICON); this one is never seen there.
+  'name-dog': 'cachorro-latido',
+  'pet-dog': 'coracao',
   'repair-info': 'cerca',
   'forest-ranking': 'olho',
   'gate-stall': 'barraquinha',

@@ -37,6 +37,7 @@ import {
   countOf,
   newBarnAnimal,
   parseFarmLayout,
+  parseRepairsView,
   PLACED_PIECE_FIRST_ID,
   newHen,
   queueLetter,
@@ -265,6 +266,7 @@ interface RoomState {
   radios: Map<string, boolean>
   biome: string
   farmName: string
+  repairs: string
   farmers: Map<string, FarmerView>
   plots: Map<string, PlotView>
   estufaPlots: Map<string, PlotView>
@@ -1533,7 +1535,11 @@ describe('farm room', () => {
           seats.farmers.get(visit.sessionId)!,
           world.map.pieces.find((p) => p.piece === 'casinha-cachorro_quebrada')!.position,
         )
+        tellAway.mockClear()
         expect(await help()).toEqual({ name: 'Juca', startedAt })
+        // The owner's phone hears of it too, when they are away.
+        const words = expect.objectContaining({ title: 'Juca deu uma mãozinha!' })
+        expect(tellAway.mock.calls).toEqual([[owner.id, PUSH_EVENT.build, '', words]])
         expect(await notices.next()).toEqual({ name: 'Juca', startedAt })
         await until(() => JSON.parse(stateOf(visit).job)?.helpers.length === 1)
         expect(JSON.parse(stateOf(visit).job)).toMatchObject({
@@ -1541,6 +1547,7 @@ describe('farm room', () => {
           readyAt: readyAt - JOB_HELP_MINUTES * MINUTE_MS,
         })
         expect(await help()).toEqual({ refusal: FARM_REFUSAL.alreadyHelped })
+        expect(tellAway).toHaveBeenCalledTimes(1)
         // Only the help that counted moves the helper's reputation (#646); the owner's stays.
         expect(store.getPlayer(helper.id)!.reputation).toBe(REPUTATION_POINTS.buildHelp)
         expect(doc.reputation).toBe(0)
@@ -2585,6 +2592,31 @@ describe('farm room', () => {
       await until(() => Math.abs(stateOf(visitor).farmers.get(visitor.sessionId)!.y - step.y) < 0.001)
       await visitor.leave()
       if (end === 'drop') await until(() => !room.reconnection.isReconnecting)
+      await room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'shows the owner’s dog name to visitors without giving them permission to change it',
+    async () => {
+      const owner = await newFarmer('DoraPet', 'Sítio do Caramelo')
+      const visitor = await newFarmer('VizinhaPet', 'Sítio do Biscoito')
+      const doc = store.getPlayer(owner.id)!
+      const house = worlds.of(doc.farm.biome).map.pieces.find((piece) => piece.piece === FARM_PIECE.doghouse)!
+      doc.repairs.casinha = 1
+      doc.location = { mapId: 'farm', x: house.position.x + 1.6, y: house.position.y + 1.3 }
+      const room = await joinRoom(owner.cookie)
+      room.onMessage(FARM_MSG.applied, () => undefined)
+      await inbox<DocMessage>(room, FARM_MSG.doc).next()
+      const guest = await joinRoom(visitor.cookie, 'sitio do caramelo')
+      const denied = inbox<RefusedMessage>(guest, FARM_MSG.refused)
+      room.send(FARM_MSG.command, { seq: 1, command: { type: 'nameDog', name: 'Paçoca' } })
+      await until(() => parseRepairsView(stateOf(guest).repairs).dogName === 'Paçoca')
+      guest.send(FARM_MSG.command, { seq: 1, command: { type: 'nameDog', name: 'Pipoca' } })
+      expect((await denied.next()).refusal).toBe(MALFORMED_COMMAND_REFUSAL)
+      expect(doc.dogName).toBe('Paçoca')
+      await guest.leave()
       await room.leave()
     },
     TIMEOUT_MS,

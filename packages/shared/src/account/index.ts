@@ -1,5 +1,6 @@
 export * from './biomes'
 export * from './farmName'
+export * from './dogName'
 export * from './characterLook'
 export * from './biomeText'
 export * from './names'

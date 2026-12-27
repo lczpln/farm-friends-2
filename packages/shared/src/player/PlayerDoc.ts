@@ -9,6 +9,7 @@
  * - Any change of shape bumps PLAYER_DOC_VERSION and adds a step in upgradePlayerDoc.ts.
  * - Fields marked "provisional" follow design that is still open; their shape may change through a migration.
  */
+import type { CausoId } from '../causoMemories'
 import type { Biome, CharacterLook } from '../account'
 import type { BarnAnimalKind, BarnSize } from '../constants/barn'
 import type { DishId } from '../constants/dishes'
@@ -84,6 +85,8 @@ export interface PlayerDoc {
   rockMarks: RockMark[]
   /** The level reached of each repair of the uncle's farm (version 24, #271); absent = still broken. */
   repairs: Partial<Record<RepairId, number>>
+  /** Absent until the owner names the dog. Travels with its house. */
+  dogName?: string
   /** Tio Cedinho's jobs under way (version 23, #242): done by the clock, never by a timer. One at a time. */
   builds: Build[]
   /** Finished sites awaiting their owner on the farm, oldest first. */
@@ -619,6 +622,8 @@ export interface DailyCount {
 }
 
 export interface StoryProgress {
+  /** Only newly earned pages wait for a first reading. Pre-album saves start with no badges. */
+  unreadCausos?: CausoId[]
   chapter: number
   /** Story beats seen, by id (dialogues, letters, cut scenes). */
   seen: string[]

@@ -1,6 +1,7 @@
 import {
   BUILD_ID,
   FARM_PIECE,
+  helperList,
   isBarnBuildId,
   isHouseRenovation,
   DANILO_WALK_SPEED_TILES_PER_SECOND,
@@ -46,8 +47,7 @@ export interface BuilderParts {
 
 export function completionLine(names: readonly string[]) {
   if (names.length === 0) return 'Pronto! Agora deixa eu voltar pra minha rede.'
-  const who = names.length > 2 ? names[0] + ' e mais ' + (names.length - 1) : names.join(' e ')
-  return 'Valeu pela mãozinha, ' + who + '!'
+  return 'Valeu pela mãozinha, ' + helperList(names) + '!'
 }
 
 /** A reachable scaffold edge, preferring the front corner. */

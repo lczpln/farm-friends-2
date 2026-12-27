@@ -33,6 +33,7 @@ export const FARM_MSG = {
   /** Owner -> server -> owner: claim a visible crossing for this evening. Only an accepted claim is echoed. */
   werewolf: 'lobisomem',
   sawCap: 'saw-vane-cap',
+  readCauso: 'read-causo',
   sawWerewolf: 'saw-werewolf',
   readInvitation: 'read-rehearsal-invitation',
   /** client -> server: where my character is. */

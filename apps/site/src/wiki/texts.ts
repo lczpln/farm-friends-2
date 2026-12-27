@@ -4,16 +4,7 @@
  * it from @ff2/shared. Update these in the same PR that changes the game system they describe.
  */
 import { workArea } from '@ff2/shared'
-import type { AreaTool, ForgeTool, RepairId, VillageNpcId, WaterNeed, WorkAreaShape } from '@ff2/shared'
-
-/** Keeps an amount and its unit on one line. */
-const unbroken = (text: string): string => text.replace(/ /g, '\u00a0')
-
-/** Formats a forge material name in singular or plural according to its count. */
-const forgeMaterial = (count: number, name: string): string => {
-  const lower = name.toLowerCase()
-  return count === 1 ? lower : lower.replace(/^barra /, 'barras ').replace(/^diamante$/, 'diamantes')
-}
+import type { AreaTool, ForgeTool, MineOre, RepairId, VillageNpcId, WaterNeed, WorkAreaShape } from '@ff2/shared'
 
 export const PAGE = {
   title: 'Wiki do sítio',
@@ -30,6 +21,9 @@ export const PAGE = {
   footer: 'Farm Friends, um jogo de fazenda para jogar com a família e os amigos.',
   play: 'Jogar',
   top: 'Voltar ao topo',
+  /** After following a link to a thing: over the name of the subject it was tapped in, or over what was searched. */
+  backTo: 'Voltar para',
+  backToSearch: 'Voltar para a busca',
   home: 'Página inicial',
 } as const
 
@@ -58,7 +52,7 @@ export const SECTION_TEXT = {
   },
   ferramentas: {
     title: 'Horta e ferramentas',
-    icon: 'ferramenta-enxada-prata',
+    icon: 'ferramenta-enxada',
   },
   carpintaria: {
     title: 'Carpintaria',
@@ -255,6 +249,7 @@ export const GARDEN = {
   size: (cols: number, rows: number): string => `${cols} × ${rows}`,
   free: 'Grátis',
   note: 'Chegou ao nível necessário? Toque na placa ao lado do portão da horta e pague para ampliar.',
+  second: 'Dá para ter uma segunda horta, construída pelo Tio Cedinho. Veja o preço em ',
 } as const
 
 export const CAN = {
@@ -271,13 +266,10 @@ export const FORGE = {
   intro: (open: string, close: string): string =>
     `Converse com a Dona Cida das ${open} às ${close} e a ferramenta fica pronta na hora. Com a forja fechada, faça o pedido no mural da porta: a ferramenta chega pelo correio às ${open}. Até você retirar a nova, a antiga continua funcionando.`,
   head: ['Ferramenta', 'Cobre', 'Prata', 'Ouro', 'Diamante'],
-  cell: (level: number, reis: string, qty: number, material: string): string =>
-    `Nível ${level} · ${reis} · ${unbroken(`${qty} ${forgeMaterial(qty, material)}`)}`,
   barsTitle: 'Barras',
-  smeltFee: (barName: string, fee: string): string => `${fee} a ${barName.toLowerCase()}`,
-  /** `fees`: what each bar costs to smelt, by `smeltFee`. */
-  smelt: (ores: number, fees: readonly string[], goldPrice: string): string =>
-    `Junte ${ores} minérios do mesmo metal e peça para fundir na forja. Eles viram uma barra, que chega pelo correio na manhã seguinte. A Dona Cida cobra ${fees.join(', ')}. As barras servem para ferramentas, obras e máquinas. O minério de ouro também pode ser vendido por ${goldPrice}.`,
+  smeltHead: ['Barra', 'Minério', 'Preço da Dona Cida'],
+  smelt: (ores: number, goldPrice: string): string =>
+    `Junte ${ores} minérios do mesmo metal e peça para fundir na forja. Eles viram uma barra, que chega pelo correio na manhã seguinte. As barras servem para ferramentas, obras e máquinas. O minério de ouro também pode ser vendido por ${goldPrice}.`,
 } as const
 
 export const CARPENTRY = {
@@ -331,13 +323,21 @@ export const MINE = {
   tooWeak: '-',
   plainRock: 'Só pedra',
   oddsTitle: 'Chance de cada minério por andar',
-  oddsHead: ['Andar', 'Cobre', 'Prata', 'Ouro', 'Pedra'],
+  floor: 'Andar',
+  oreShort: {
+    copper: 'Cobre',
+    silver: 'Prata',
+    gold: 'Ouro',
+    stone: 'Pedra',
+    amethyst: 'Ametista',
+    topaz: 'Topázio',
+    diamond: 'Diamante',
+  } satisfies Record<MineOre, string>,
   oddsNote:
     'Mostra, em porcentagem, a chance de cada pedra do andar conter aquele minério. Nos andares mais fundos, a diferença restante corresponde às gemas (veja a tabela abaixo).',
   gems: (floors: { amethyst: number; topaz: number; diamond: number }): string =>
     `Lá no fundo aparecem gemas: ametista a partir do andar ${floors.amethyst}, topázio imperial a partir do ${floors.topaz} e diamante a partir do ${floors.diamond}. Todas podem ser vendidas, e com o diamante a Dona Cida forja as melhores ferramentas.`,
   gemOddsTitle: 'Chance de cada gema por andar',
-  gemOddsHead: ['Andar', 'Ametista', 'Topázio', 'Diamante'],
   pickaxe: (tier: string, level: number | undefined): string =>
     level === undefined ? 'Qualquer uma' : `De ${tier} (nível ${level})`,
   yield: (min: number, max: number): string => (min === max ? `${min}` : `${min} a ${max}`),
@@ -432,7 +432,8 @@ export const WILDS = {
   drop: (name: string, min: number, max: number): string =>
     min === max ? `${min} de ${name.toLowerCase()}` : `${min} a ${max} de ${name.toLowerCase()}`,
   pricesTitle: 'Quanto valem os materiais',
-  pricesHead: ['Material', 'Venda'],
+  pricesHead: ['Material', 'De onde vem', 'Venda'],
+  fromFarm: (farm: string): string => `Grama das fazendas do tipo ${farm}`,
   pricesNote:
     'Vale mais a pena guardar a lenha e a pedra: as obras do Tio Cedinho pedem bastante das duas, e cada prato feito no fogão ou no forno gasta uma lenha.',
   factsTitle: 'Árvores, tocos e mato',
@@ -513,8 +514,8 @@ export const VILLAGE = {
   },
   parcels: (open: string): string =>
     `Tudo o que você encomenda da Ana e da Dona Cida chega às ${open}, em uma carta de cada uma: varas, iscas, ferramentas e barras. Abra a carta e toque em Retirar. Se a Bolsa estiver cheia, a encomenda fica guardada na carta.`,
-  alerts: (from: string, until: string): string =>
-    `Fora do jogo, o correio avisa no seu aparelho: às ${from}, tudo o que chegou durante a noite; das ${from} às ${until}, cada presente na hora. Ligue em Menu > Configurações > Notificações.`,
+  alerts:
+    'Fora do jogo, o correio avisa no seu aparelho assim que chega uma carta ou um presente. Ligue em Menu > Configurações > Notificações.',
   donateTitle: 'Doações e Livro de Ouro',
   donate: (amounts: string): string =>
     `Você pode doar na caixa em frente à capela (${amounts}). As doações de todos os jogadores se somam para restaurar a vila, uma construção de cada vez.`,
@@ -578,8 +579,18 @@ export const THEFT_GUIDE = {
     title: 'O cachorro de guarda',
     repair: (level: number, price: string, wood: string, work: string): string =>
       `O cachorro chega assim que a casinha dele for consertada. Peça a obra ao Tio Cedinho na carpintaria a partir do nível ${level}: custa ${price}, ${wood} de lenha e ${work} de trabalho.`,
+    name: (letters: number): string =>
+      `Para dar um nome a ele, toque na casinha e escolha Dar nome. Cabem até ${letters} letras, contando os espaços. O nome fica escrito na casinha, quem visita sua fazenda também vê, e você pode trocar quando quiser, sem pagar nada.`,
+    pet: 'Para fazer carinho, toque na casinha e escolha Fazer carinho. Ele abana o rabo e late feliz. Não gasta energia, e só o dono da fazenda pode.',
     bark: 'Ele late na hora em que alguém começa a roubar. Se você estiver na fazenda (mesmo dentro de casa), o retrato dele aparece com “Au! Au! Au!”. Se estiver fora do jogo, o aviso chega como notificação no seu aparelho: ligue em Menu > Configurações > Notificações. No iPhone, adicione antes o jogo à Tela de Início.',
     only: 'O cachorro só avisa: quem corre atrás do ladrão é você. Sem ele, os roubos funcionam do mesmo jeito, só não há alerta.',
+  },
+  alert: {
+    title: 'Aviso de colheita',
+    ready:
+      'Fora do jogo, seu aparelho avisa na hora em que uma colheita, um ovo ou o leite fica pronto, de dia ou de noite, para você chegar antes do ladrão. Ligue em Menu > Configurações > Notificações.',
+    pace: (first: string, between: string, unanswered: number): string =>
+      `Nada chega nos primeiros ${first} depois que você sai, e entre dois avisos passam pelo menos ${between}. Depois de ${unanswered} avisos sem você abrir o jogo, eles param até você voltar.`,
   },
   /** What people may type to find each block. */
   search: {
@@ -587,6 +598,7 @@ export const THEFT_GUIDE = {
     limits: 'roubo roubar ladrão proteção proteger',
     recover: 'roubo roubar ladrão recuperar pegar de volta',
     dog: 'roubo roubar ladrão cachorro cão latido latir proteção casinha notificação notificações aviso',
+    alert: 'roubo roubar ladrão notificação notificações aviso avisar celular colheita pronta madura ovo leite',
   },
 } as const
 
