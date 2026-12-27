@@ -1,3 +1,4 @@
+import { CAUSOS, advanceCauso } from '../causoMemories'
 import { meetsCausoRequirements } from '../player/causo'
 import type { PlayerDoc } from '../player/PlayerDoc'
 import { DEEP_FROM_FLOOR, MINE_OPEN_LEVEL } from './constants'
@@ -5,9 +6,9 @@ import { DEEP_FROM_FLOOR, MINE_OPEN_LEVEL } from './constants'
 /** Only the three lasting steps belong to story.seen. The rhythm belongs to a single seat on one floor. */
 export const FORGE_ECHO = {
   requires: { level: MINE_OPEN_LEVEL },
-  heard: 'cida:serra:pista',
-  answered: 'cida:serra:parede',
-  told: 'cida:serra:lembranca',
+  heard: CAUSOS.cida.steps[0],
+  answered: CAUSOS.cida.steps[1],
+  told: CAUSOS.cida.ending,
 } as const
 
 export const FORGE_LINES = {
@@ -20,12 +21,10 @@ export const FORGE_LINES = {
 export function cidaMemory(doc: PlayerDoc): keyof typeof FORGE_LINES | undefined {
   const { seen } = doc.story
   if (!meetsCausoRequirements(doc, FORGE_ECHO.requires) || seen.includes(FORGE_ECHO.told)) return
-  if (seen.includes(FORGE_ECHO.answered)) {
-    seen.push(FORGE_ECHO.told)
+  if (advanceCauso(doc, 'cida', FORGE_ECHO.told)) {
     return 'ending'
   }
-  if (!seen.includes(FORGE_ECHO.heard)) {
-    seen.push(FORGE_ECHO.heard)
+  if (advanceCauso(doc, 'cida', FORGE_ECHO.heard)) {
     return 'hint'
   }
 }

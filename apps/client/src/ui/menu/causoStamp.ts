@@ -124,6 +124,17 @@ export function drawCausoStamp(parent: Group, id: CausoId, row?: number, fresh =
     return signedSketch(group, large)
   }
   const { icon: stamp, tilt, ink } = CAUSO_STAMPS[id]
+  if (id === 'sino') {
+    const water = parent.scene.add.graphics()
+    mount.add(water)
+    const scale = large ? 2 : 1
+    for (let i = 0; i < 3; i++) {
+      const half = (20 - i * 5) * scale
+      water.fillStyle(0x486e86, 0.86 - i * 0.18).fillRect(-half, (13 + i * 4) * scale, half * 2, scale * 2)
+    }
+    icon(mount, stamp, 0, -5 * scale, 40 * scale, tilt)
+    return
+  }
   if (id === 'cao')
     mount.add(
       parent.scene.add

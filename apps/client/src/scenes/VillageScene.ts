@@ -40,6 +40,7 @@ import {
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
+import { FountainStory } from '../village/FountainStory'
 import { BandstandDance } from '../village/BandstandDance'
 import { VillageRestoration } from '../village/VillageRestoration'
 import { GameAudio } from '../audio/GameAudio'
@@ -189,6 +190,7 @@ export class VillageScene extends Phaser.Scene {
   private readonly grassFeet: Vec2[] = []
   private farmerGhost!: FarmerGhost
   private lighting!: WorldLighting
+  private fountainStory?: FountainStory
   private fountain: FountainWater | undefined
   /** The sky over the village's own cell (#304), heard from the moment the seat is taken. */
   private sky: SkyWatch | undefined
@@ -317,6 +319,7 @@ export class VillageScene extends Phaser.Scene {
         showPlaceSign(this, 'village', VILLAGE_NAME)
         this.hud.arrived()
         this.restoration.ready()
+        this.fountainStory?.arrive()
       },
       () => this.audio.play(SOUND.mapReady),
     )
@@ -418,6 +421,7 @@ export class VillageScene extends Phaser.Scene {
       causos: {
         feet: () => this.worldToScreen(this.player.sprite),
         blocked: () =>
+          this.fountainStory?.showing ||
           this.talk.isOpen ||
           this.bag.isOpen ||
           this.restoration.showing ||
@@ -569,6 +573,35 @@ export class VillageScene extends Phaser.Scene {
     const keyboard = this.input.keyboard ? new KeyboardDirection(this.input.keyboard) : undefined
     this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard)
     this.walker.snapCamera()
+    const fountain = this.map.pieces.findIndex((piece) => piece.piece === VILLAGE_PIECE.fountain)
+    this.fountainStory =
+      fountain < 0
+        ? undefined
+        : new FountainStory({
+            scene: this,
+            room,
+            store: this.store,
+            walker: this.walker,
+            audio: this.audio,
+            piece: this.map.pieces[fountain]!,
+            image: pieceImages[fountain]!,
+            band: () => {
+              if (
+                this.leaving ||
+                !this.input.enabled ||
+                this.restoration.showing ||
+                this.hud.isMenuOpen ||
+                this.bag.isOpen ||
+                this.orderBoard.isOpen ||
+                this.donation.isOpen ||
+                this.talk.isOpen ||
+                this.gifts.giftPaper.isOpen ||
+                this.bubbles.isOpen
+              )
+                return
+              return { top: this.hud.bottom, bottom: this.voice.top }
+            },
+          })
     const walker = this.walker
     this.dance = undefined
     this.showDance()
@@ -605,7 +638,7 @@ export class VillageScene extends Phaser.Scene {
     }
     this.pan = new CameraPan(
       this,
-      (over) => !this.restoration.showing && !this.startsOnUi(over),
+      (over) => !this.restoration.showing && !this.fountainStory?.showing && !this.startsOnUi(over),
       () => {
         this.walker?.stopFollowing()
         this.bubbles.close()
@@ -613,6 +646,7 @@ export class VillageScene extends Phaser.Scene {
       this.walker!,
       (over) =>
         !this.restoration.showing &&
+        !this.fountainStory?.showing &&
         !this.bag.isOpen &&
         !this.hud.isMenuOpen &&
         !this.startsOnUi(over) &&
@@ -681,9 +715,9 @@ export class VillageScene extends Phaser.Scene {
   }
 
   private step(deltaMs: number): void {
-    this.walker!.update(deltaMs, this.restoration.showing)
+    this.walker!.update(deltaMs, this.restoration.showing || this.fountainStory?.showing)
     this.farmerPin.update(this.time.now)
-    const hidesRoads = this.restoration.showing || this.talk.isOpen
+    const hidesRoads = this.restoration.showing || this.talk.isOpen || this.fountainStory?.showing
     this.forestPin?.update(this.time.now, hidesRoads)
     this.trailPin?.update(this.time.now, hidesRoads)
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
@@ -719,6 +753,7 @@ export class VillageScene extends Phaser.Scene {
     this.grass.update(feet)
     this.weather.update(deltaMs, this.store.now(), this.lighting.hour.minute, feet)
     this.lighting.update(this.store.now())
+    this.fountainStory?.update(deltaMs, this.lighting.hour.minute, this.sky?.reading?.rainMm ?? 0, this.player.position)
     this.fountain?.update(deltaMs, { ...this.lighting.hour, ...this.weather.overWater })
     this.ambient.update(this.lighting.hour, deltaMs)
     this.soundscape.updateHour(this.lighting.hour.minute)
@@ -746,7 +781,14 @@ export class VillageScene extends Phaser.Scene {
 
   /** A tap opens bubbles where it landed, "walk" first; a drag that panned is not a tap. */
   private onTap(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
-    if (this.restoration.showing || this.pan.consumedGesture || this.startsOnUi(over) || this.talk.isOpen) return
+    if (
+      this.restoration.showing ||
+      this.fountainStory?.showing ||
+      this.pan.consumedGesture ||
+      this.startsOnUi(over) ||
+      this.talk.isOpen
+    )
+      return
     if (this.bag.isOpen) {
       this.bag.close()
       return
@@ -784,6 +826,7 @@ export class VillageScene extends Phaser.Scene {
       this.audio.play(SOUND.bubbles)
       return
     }
+    if (this.fountainStory?.tap(worldX, worldY, (piece, arrive) => this.goToPiece(piece, arrive))) return
     this.answerIfAsleep(over)
     const lamp = this.fishingLamp && over.includes(this.fishingLamp)
     const target =

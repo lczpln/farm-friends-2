@@ -34,7 +34,7 @@ import {
   readInvitation,
   rememberWolf,
   CAUSO_MEMORY,
-  flagCauso,
+  advanceCauso,
   VANE_FRAME,
   werewolfDraw,
   werewolfNight,
@@ -422,9 +422,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
         return
       // A guest inspecting the owner's vane keeps their own memory.
       const doc = this.deps.store.getPlayer(seat.auth.playerId)
-      if (!doc || doc.energy.sleep || doc.story.seen.includes(CAUSO_MEMORY.saci)) return
-      doc.story.seen.push(CAUSO_MEMORY.saci)
-      flagCauso(doc, 'saci')
+      if (!doc || doc.energy.sleep || !advanceCauso(doc, 'saci', CAUSO_MEMORY.saci)) return
       this.deps.store.markPlayerDirty(doc.id)
       this.sendDoc(client, doc)
     })

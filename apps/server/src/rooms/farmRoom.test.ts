@@ -85,6 +85,10 @@ import {
   INTERIOR_MAP,
   type EnterReply,
   VILLAGE_ROOM_JOIN_PATH,
+  FOUNTAIN,
+  fountainNight,
+  tileToWorld,
+  vec2,
   VILLAGE_DOC_KEY,
   goldenTierOf,
   ORDER_REFUSAL,
@@ -248,6 +252,7 @@ import { SEAT_HOLD_SECONDS } from './constants'
 import { forestRankingOf } from './forestRanking'
 import { registerFarmRoomRoute } from './farmRoomRoute'
 import { SkyFeed } from './skyFeed'
+import { villageDocOf } from './villageDoc'
 import { SoilFeed } from './soilFeed'
 import { loadFarmWorlds, type FarmWorld, type FarmWorlds } from './farmWorld'
 import { registerMineRoomRoute } from './mineRoomRoute'
@@ -590,6 +595,83 @@ describe('farm room', () => {
         await near.leave()
       } finally {
         clockShiftMs = before
+      }
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'only reveals the second bell at the actual fountain, after the clue, on a dry night',
+    async () => {
+      const before = clockShiftMs
+      const village = villageDocOf(store)
+      const original = { ...village }
+      const sky = vi.spyOn(SkyFeed.prototype, 'isRaining').mockReturnValue(false)
+      try {
+        clockShiftMs = untilBrazilHour(23)
+        village.donated = 75000
+        const owner = await newFarmer('Sininho', 'Casa do Sininho')
+        const doc = store.getPlayer(owner.id)!
+        const fountain = maps.village.pieces.find((piece) => piece.piece === VILLAGE_PIECE.fountain)!
+        let night = fountainNight(doc.id, Date.now() + clockShiftMs)
+        for (let day = 0; night === undefined && day < 256; day++) {
+          clockShiftMs += DAY_MS
+          night = fountainNight(doc.id, Date.now() + clockShiftMs)
+        }
+        expect(night).toBeDefined()
+        doc.location = { mapId: MAP_ID.village, ...maps.village.spawns.get(MAP_SPAWN.villageFromFarm)! }
+        const room = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+        try {
+          const state = matchMaker.getLocalRoomById(room.roomId).state as unknown as RoomState
+          const farmer = state.farmers.get(room.sessionId)!
+          const time = inbox<TimeReply>(room, FARM_MSG.time)
+          const inspect = async () => {
+            room.send(VILLAGE_MSG.inspectFountain)
+            room.send(FARM_MSG.time, { clientTime: 1 })
+            await time.next()
+            return doc.story.seen.filter((step) => step === FOUNTAIN.reflection).length
+          }
+          const foot = tileToWorld(fountain.position.x, fountain.position.y, vec2())
+          const hear = async (horizontal = 0, evening = night) => {
+            room.send(VILLAGE_MSG.heardFountain, {
+              night: evening,
+              view: {
+                left: foot.x - 80 + horizontal,
+                right: foot.x + 80 + horizontal,
+                top: foot.y - 100,
+                bottom: foot.y + 100,
+              },
+            })
+            room.send(FARM_MSG.time, { clientTime: 1 })
+            await time.next()
+            return doc.story.seen.filter((step) => step === FOUNTAIN.heard).length
+          }
+          sky.mockReturnValue(true)
+          expect(await hear()).toBe(0)
+          Object.assign(farmer, fountain.position)
+          expect(await hear(200)).toBe(0)
+          expect(await hear(0, -42)).toBe(0)
+          expect(await hear()).toBe(1)
+          expect(await hear()).toBe(1)
+          sky.mockReturnValue(false)
+          expect(await inspect()).toBe(0)
+          doc.story.seen.push(FOUNTAIN.clue)
+          Object.assign(farmer, maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!)
+          expect(await inspect()).toBe(0)
+          Object.assign(farmer, fountain.position)
+          sky.mockReturnValue(true)
+          expect(await inspect()).toBe(0)
+          sky.mockReturnValue(false)
+          expect(await inspect()).toBe(1)
+          expect(await inspect()).toBe(1)
+          expect(doc.story.unreadCausos).toBeUndefined()
+        } finally {
+          await room.leave()
+        }
+      } finally {
+        Object.assign(village, original)
+        clockShiftMs = before
+        sky.mockRestore()
       }
     },
     TIMEOUT_MS,

@@ -3,6 +3,7 @@ import {
   DANCE,
   DOG_STORY,
   FORGE_LINES,
+  FOUNTAIN_LINES,
   PANDORA,
   NPC_LINES,
   VILLAGE_MSG,
@@ -106,6 +107,10 @@ export class NpcTalk {
     }
     if (reply.npc === 'cedinho' && reply.prediction) {
       this.say(reply.npc, reply.prediction)
+      return
+    }
+    if (reply.npc === 'lurdinha' && reply.fountain) {
+      this.say(reply.npc, FOUNTAIN_LINES[reply.fountain])
       return
     }
     if (reply.npc === 'cedinho' && reply.dogClue) {
