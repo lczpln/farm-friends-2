@@ -80,7 +80,7 @@ export class Lightning {
       return
     }
     this.nextAt ??= timeMs + between(stormAway > 0 ? LIGHTNING.approachMs : LIGHTNING.everyMs)
-    if (timeMs < this.nextAt) return
+    if (timeMs < this.nextAt || timeMs < (quietUntil.get(this.scene) ?? 0)) return
     this.nextAt = timeMs + between(LIGHTNING.everyMs)
     this.strike(stormAway + (1 - stormAway) * Math.random(), place, 1 - stormAway)
   }
@@ -127,12 +127,12 @@ export class Lightning {
     const toY = trunk![trunk!.length - 1]!
     this.bolt.clear().setVisible(true)
     this.bolt.fillStyle(BOLT.glow, BOLT.glowAlpha)
-    this.stamp(trunk!, BOLT.glowPx)
+    stampBolt(this.bolt, trunk!, BOLT.glowPx)
     this.stampFoot(toX, toY, BOLT.footWidthPx, BOLT.footHeightPx)
     this.bolt.fillStyle(BOLT.core, 1)
-    this.stamp(trunk!, BOLT.corePx)
+    stampBolt(this.bolt, trunk!, BOLT.corePx)
     this.stampFoot(toX, toY, BOLT.footWidthPx / 2, BOLT.corePx)
-    for (const branch of branches) this.stamp(branch, BOLT.branchPx)
+    for (const branch of branches) stampBolt(this.bolt, branch, BOLT.branchPx)
   }
 
   /** A bolt down to open ground in view, over nobody; undefined when a few throws find no such place. */
@@ -173,24 +173,31 @@ export class Lightning {
       this.bolt.fillRect(Math.round(x / grid) * grid - half, Math.round((y + row) / grid) * grid, half * 2, grid)
     }
   }
-
-  /** A line as square art pixels `size` wide on the art grid, never a smooth stroke. */
-  private stamp(line: BoltLine, size: number): void {
-    const grid = Math.min(size, BOLT.corePx)
-    for (let n = 2; n < line.length; n += 2) {
-      const [x0, y0, x1, y1] = [line[n - 2]!, line[n - 1]!, line[n]!, line[n + 1]!]
-      const steps = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) / grid))
-      for (let s = 0; s < steps; s++) {
-        const x = Math.round((x0 + ((x1 - x0) * s) / steps) / grid) * grid
-        const y = Math.round((y0 + ((y1 - y0) * s) / steps) / grid) * grid
-        this.bolt.fillRect(x - (size - grid) / 2, y - (size - grid) / 2, size, grid)
-      }
-    }
-  }
 }
 
 function boltPiece(piece: Phaser.GameObjects.Image): BoltPiece {
   const left = piece.x - piece.displayOriginX
   const top = piece.y - piece.displayOriginY
   return { x: piece.x, y: piece.y, left, top, right: left + piece.displayWidth, bottom: top + piece.displayHeight }
+}
+
+/** A line as square art pixels `size` wide on the art grid, never a smooth stroke. */
+export function stampBolt(bolt: Phaser.GameObjects.Graphics, line: BoltLine, size: number): void {
+  const grid = Math.min(size, BOLT.corePx)
+  for (let n = 2; n < line.length; n += 2) {
+    const [x0, y0, x1, y1] = [line[n - 2]!, line[n - 1]!, line[n]!, line[n + 1]!]
+    const steps = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) / grid))
+    for (let s = 0; s < steps; s++) {
+      const x = Math.round((x0 + ((x1 - x0) * s) / steps) / grid) * grid
+      const y = Math.round((y0 + ((y1 - y0) * s) / steps) / grid) * grid
+      bolt.fillRect(x - (size - grid) / 2, y - (size - grid) / 2, size, grid)
+    }
+  }
+}
+
+const quietUntil = new WeakMap<Phaser.Scene, number>()
+
+/** Keep random storm flashes away from the player strike. */
+export function holdStormFlashes(scene: Phaser.Scene, ms: number): void {
+  quietUntil.set(scene, scene.time.now + ms)
 }

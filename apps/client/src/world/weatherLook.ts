@@ -1,4 +1,4 @@
-import { WORLD_CELL_KM, type SkyReading } from '@ff2/shared'
+import { isThunderstorm, WORLD_CELL_KM, type SkyReading } from '@ff2/shared'
 import {
   CLOUD_LIGHT,
   DEW,
@@ -30,7 +30,8 @@ export type RainBand = 0 | 1 | 2
 
 /** How the sky reads in words (#306 names the same kinds): the first that holds of storm, rain, frost, fog, cloud. */
 export function weatherKindOf(sky: SkyReading): WeatherKind {
-  if (sky.rainMm >= WEATHER_KIND.rainFromMm) return sky.storm >= WEATHER_KIND.stormShare ? 'tempestade' : 'chuva'
+  if (isThunderstorm(sky)) return 'tempestade'
+  if (sky.rainMm >= WEATHER_KIND.rainFromMm) return 'chuva'
   if (sky.frost >= WEATHER_KIND.frostShare) return 'geada'
   if (sky.fog >= WEATHER_KIND.fogShare) return 'neblina'
   if (sky.cloud >= WEATHER_KIND.cloudyFrom) return 'nublado'

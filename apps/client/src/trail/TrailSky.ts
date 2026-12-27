@@ -1,12 +1,9 @@
 import type { SkyReading, TrailStretch } from '@ff2/shared'
-import { TRAIL_SKY } from '../constants/trail'
+import { TRAIL_SKY_STEP as STEP_TILES } from '@ff2/shared'
 import type { DrawnSky } from '../world/SkyWatch'
 import { weatherKindOf, type SkyShade } from '../world/weatherLook'
 import { shadeAlong, skyAlong, stormAwayAt } from './skyCrossing'
 import type { TrailSkies } from './TrailSkies'
-
-/** The sky moves on only this often along the trail (tiles), so the light is not laid again at every step walked. */
-const STEP_TILES = TRAIL_SKY.crossingTiles / TRAIL_SKY.steps
 
 /**
  * The sky over a point that moves along the trail (Lucas 2026-12-24): its stretch's own, changing little by little into

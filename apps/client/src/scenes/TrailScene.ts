@@ -403,7 +403,7 @@ export class TrailScene extends Phaser.Scene {
     })
     this.hud = new FarmHud(this, this.store, {
       room,
-
+      causos: { player: this.player, blocked: () => this.bag.isOpen },
       playerName: () => ownFarmerName(this.room),
       play: (id, semitones, gain) => this.audio.play(id, semitones, gain),
       onMenuOpen: () => {

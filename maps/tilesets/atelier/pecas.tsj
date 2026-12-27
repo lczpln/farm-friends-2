@@ -395,8 +395,8 @@
   {
    "id": 17,
    "image": "pecas/amendoim.png",
-   "imagewidth": 42,
-   "imageheight": 36,
+   "imagewidth": 38,
+   "imageheight": 46,
    "properties": [
     {
      "name": "piece",
@@ -505,8 +505,8 @@
   {
    "id": 22,
    "image": "pecas/amendoim.png",
-   "imagewidth": 42,
-   "imageheight": 36,
+   "imagewidth": 38,
+   "imageheight": 46,
    "properties": [
     {
      "name": "piece",
@@ -5689,8 +5689,8 @@
   {
    "id": 110,
    "image": "pecas/batata-doce.png",
-   "imagewidth": 44,
-   "imageheight": 40,
+   "imagewidth": 62,
+   "imageheight": 42,
    "properties": [
     {
      "name": "piece",
@@ -5799,8 +5799,8 @@
   {
    "id": 115,
    "image": "pecas/batata-doce.png",
-   "imagewidth": 44,
-   "imageheight": 40,
+   "imagewidth": 62,
+   "imageheight": 42,
    "properties": [
     {
      "name": "piece",
@@ -5822,8 +5822,8 @@
   {
    "id": 116,
    "image": "pecas/batata.png",
-   "imagewidth": 36,
-   "imageheight": 56,
+   "imagewidth": 52,
+   "imageheight": 50,
    "properties": [
     {
      "name": "piece",
@@ -5932,8 +5932,8 @@
   {
    "id": 121,
    "image": "pecas/batata.png",
-   "imagewidth": 36,
-   "imageheight": 56,
+   "imagewidth": 52,
+   "imageheight": 50,
    "properties": [
     {
      "name": "piece",

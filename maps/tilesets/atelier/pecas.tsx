@@ -139,7 +139,7 @@
    <property name="piece" value="amendoim"/>
    <property name="frame" value="amendoim"/>
   </properties>
-  <image source="pecas/amendoim.png" width="42" height="36"/>
+  <image source="pecas/amendoim.png" width="38" height="46"/>
  </tile>
  <tile id="18">
   <properties>
@@ -179,7 +179,7 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="amendoim_maduro"/>
   </properties>
-  <image source="pecas/amendoim.png" width="42" height="36"/>
+  <image source="pecas/amendoim.png" width="38" height="46"/>
  </tile>
  <tile id="23">
   <properties>
@@ -1268,7 +1268,7 @@
    <property name="piece" value="batata-doce"/>
    <property name="frame" value="batata-doce"/>
   </properties>
-  <image source="pecas/batata-doce.png" width="44" height="40"/>
+  <image source="pecas/batata-doce.png" width="62" height="42"/>
  </tile>
  <tile id="111">
   <properties>
@@ -1308,14 +1308,14 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="batata-doce_maduro"/>
   </properties>
-  <image source="pecas/batata-doce.png" width="44" height="40"/>
+  <image source="pecas/batata-doce.png" width="62" height="42"/>
  </tile>
  <tile id="116">
   <properties>
    <property name="piece" value="batata"/>
    <property name="frame" value="batata"/>
   </properties>
-  <image source="pecas/batata.png" width="36" height="56"/>
+  <image source="pecas/batata.png" width="52" height="50"/>
  </tile>
  <tile id="117">
   <properties>
@@ -1355,7 +1355,7 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="batata_maduro"/>
   </properties>
-  <image source="pecas/batata.png" width="36" height="56"/>
+  <image source="pecas/batata.png" width="52" height="50"/>
  </tile>
  <tile id="122">
   <properties>
