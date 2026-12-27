@@ -167,6 +167,15 @@ export const CART_LIST_LABEL = 'Viajar'
 /** The mine's mouth on the Morro (#184, art #189): boarded until the mine letter is read, then open with lit lanterns. */
 export const MINE_MOUTH_FRAME = { boarded: 'mina-boca_fechada', open: 'mina-boca' } as const
 
+/** The way back up from the floors with no way out (Lucas 2026-12-27): the edge pin with the cart. */
+export const CART_PIN = {
+  /** Without its rails: their ends touched the ring of the pin (critic). */
+  icon: 'cacamba-sem-trilho',
+  /** The cart around its foot (world px): the pin shows once none of it is in view. */
+  halfWidth: atDensity(18),
+  height: atDensity(26),
+} as const
+
 /** The way to the mine on the Morro (Lucas 2026-12-26): the edge pin with its mouth. */
 export const MINE_PIN = {
   icon: 'desbloqueio-mina',

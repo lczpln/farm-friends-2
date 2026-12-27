@@ -17,12 +17,14 @@ import {
   INTERIOR_MAP,
   type BuiltCoop,
   MINE_MAP_FILES,
+  MINE_ENTRANCE_FLOOR,
   mineMapFileOfFloor,
   type GameMap,
   type MapId,
   type MineMapFile,
   type TiledMap,
   type Vec2,
+  withoutWayOut,
 } from '@ff2/shared'
 import { SERVER_PATHS } from '../paths'
 
@@ -40,9 +42,9 @@ export interface WorldMaps {
   /** The Rio da estrada (#275) and its ground (water and grass, never changed by anyone). */
   river: GameMap
   riverGround: Ground
-  /** The mine's first floor, where the way down from the village arrives (its spawns are every band's). */
+  /** The mine's first floor, where its mouth leads and the only one with a way out (its spawns are every band's). */
   mine: GameMap
-  /** The map a mine floor (1 to 30) is played on: one per band (#180). */
+  /** The map a mine floor (1 to 30) is played on: one per band (#180), with no way out below the first. */
   mineFloor: (floor: number) => GameMap
   /**
    * A named spawn of a map (where a door puts the player). The trail is each player's own, built at run time: its
@@ -51,8 +53,12 @@ export interface WorldMaps {
   spawnOf: (mapId: MapId, spawn: string) => Vec2 | undefined
 }
 
+async function readTiled(url: URL): Promise<TiledMap> {
+  return JSON.parse(await readFile(url, 'utf8')) as TiledMap
+}
+
 async function readMap(url: URL): Promise<GameMap> {
-  return loadTiledMap(JSON.parse(await readFile(url, 'utf8')) as TiledMap)
+  return loadTiledMap(await readTiled(url))
 }
 
 /** A map whose ground the server reads too (the shared outdoor maps). */
@@ -80,10 +86,12 @@ export async function loadWorldMaps(farm: GameMap): Promise<WorldMaps> {
   )
   const { map: morro, ground: morroGround } = await readMapWithGround(MAP_ID.morro, groundTileset)
   const { map: river, ground: riverGround } = await readMapWithGround(MAP_ID.river, groundTileset)
-  const floors = new Map<MineMapFile, GameMap>()
-  for (const file of MINE_MAP_FILES) floors.set(file, await readMap(SERVER_PATHS.mineMapFile(file)))
-  const mineFloor = (floor: number) => floors.get(mineMapFileOfFloor(floor))!
-  const mine = mineFloor(1)
+  const bands = new Map<MineMapFile, GameMap>()
+  for (const file of MINE_MAP_FILES) {
+    bands.set(file, loadTiledMap(withoutWayOut(await readTiled(SERVER_PATHS.mineMapFile(file)))))
+  }
+  const mine = await readMap(SERVER_PATHS.mineMapFile(mineMapFileOfFloor(MINE_ENTRANCE_FLOOR)))
+  const mineFloor = (floor: number) => (floor === MINE_ENTRANCE_FLOOR ? mine : bands.get(mineMapFileOfFloor(floor))!)
   const byId: Readonly<Record<Exclude<MapId, typeof MAP_ID.trail>, GameMap>> = {
     [MAP_ID.farm]: farm,
     [INTERIOR_MAP.estufa]: estufas[3],
