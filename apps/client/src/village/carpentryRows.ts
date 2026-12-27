@@ -1,4 +1,5 @@
 import {
+  REPAIR_ID,
   REPAIR_IDS,
   REPAIRS,
   REPAIRS_SOON,
@@ -92,8 +93,10 @@ export function repairRow(doc: PlayerDoc, repair: RepairId, garden: 'first' | 's
   if (job) row.job = { startedAt: job.startedAt, readyAt: job.readyAt }
   return row
 }
+
+/** The Obras tab's rows: the farmhouse has a tab of its own (#201), the spouts are mended on the farm. */
 export function carpentryRows(doc: PlayerDoc): CarpentryRow[] {
-  const rows = REPAIR_IDS.filter((id) => id !== 'bica').map((id) => repairRow(doc, id))
+  const rows = REPAIR_IDS.filter((id) => id !== REPAIR_ID.bica && id !== REPAIR_ID.casa).map((id) => repairRow(doc, id))
   const sinks = (row: CarpentryRow) => (row.state === CARPENTRY_ROW.done ? 1 : 0)
   // Array.sort is stable: equal Níveis keep REPAIRS' order.
   return rows.sort((a, b) => sinks(a) - sinks(b) || a.cost.nivel - b.cost.nivel)

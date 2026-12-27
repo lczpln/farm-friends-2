@@ -269,6 +269,7 @@ export const CARPENTRY = {
     viveiro: 'Viveiro',
     bica: 'Bica',
     estacao: 'Estação do tempo',
+    casa: 'Cozinha',
   } satisfies Record<RepairId, string>,
   order: (name: string, stage: number) => (stage === 1 ? name : `${name} · etapa ${stage}`),
   pricesTitle: 'Preços e materiais',

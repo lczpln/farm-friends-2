@@ -3,6 +3,7 @@ import { ICONS_KEY } from '../constants/entry'
 import { iconFrame } from '../ui/icons'
 import {
   atDensity,
+  REPAIR_ID,
   SECOND_GARDEN_SIGN_ID,
   SECOND_BICA_ID,
   BUILD_ID,
@@ -33,7 +34,7 @@ import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
 import { HUD_SCENE } from '../constants/entryArt'
 import { HUD_FONT_KEY } from '../constants/entry'
-import { scaffoldFoot, SCAFFOLD } from '../constants/carpentry'
+import { houseScaffoldFrame, scaffoldFoot, SCAFFOLD } from '../constants/carpentry'
 import { CHARACTER_CYCLE } from '../constants/character'
 import { repairScaffold } from './repairFinish'
 import { Builder, type BuilderParts } from './Builder'
@@ -75,6 +76,7 @@ export class WorkSite {
   private located(job: Build) {
     const what = job.what
     if (!hasFarmRepairSite(what)) return job
+    if (what.repair === REPAIR_ID.casa) return { ...job, place: this.parts.houseSite().place }
     const piece = this.pieces.find(
       (p) =>
         p.repair === what.repair && (p.piece.id === SECOND_BICA_ID) === ('garden' in what && what.garden === 'second'),
@@ -190,7 +192,9 @@ export class WorkSite {
       const name = isPlacedBuildId(what)
         ? SCAFFOLD[what]
         : what && hasFarmRepairSite(what)
-          ? repairScaffold(what)
+          ? what.repair === REPAIR_ID.casa
+            ? houseScaffoldFrame(this.parts.houseSite())
+            : repairScaffold(what)
           : undefined
       const frame = name ? this.parts.scene.textures.getFrame(PIECES_ATLAS_KEY, name) : null
       const height = frame
@@ -206,6 +210,15 @@ export class WorkSite {
         HUD_SCENE.progressFill,
       ).setDepth(DEPTH.names + 1)
     }
+  }
+
+  /** The house's scaffold went elsewhere, as the owner moved things about (#201): its bar and Tio go along. */
+  relocate(): void {
+    if (!this.job) return
+    this.job = this.located(this.job)
+    this.place(this.pieces)
+    this.builder?.destroy()
+    this.builder = undefined
   }
 
   private showTio(open: boolean, site: Vec2, now: number): void {

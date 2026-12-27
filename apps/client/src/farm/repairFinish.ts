@@ -25,6 +25,7 @@ const TITLE: Record<RepairUnlock, string> = {
   [REPAIR_UNLOCK.baking]: 'Forno consertado',
   [REPAIR_UNLOCK.nursery]: 'Viveiro consertado',
   [REPAIR_UNLOCK.flour]: 'Monjolo consertado',
+  [REPAIR_UNLOCK.kitchen]: 'Cozinha pronta',
   [REPAIR_UNLOCK.soon]: '',
 }
 

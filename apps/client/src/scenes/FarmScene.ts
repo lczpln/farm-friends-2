@@ -93,6 +93,7 @@ import { FarmWorldLook } from '../farm/FarmWorldLook'
 import { FarmMailbox } from '../farm/FarmMailbox'
 import { ChestGrowth } from '../farm/ChestGrowth'
 import { FarmChest } from '../farm/FarmChest'
+import { HouseWork } from '../farm/HouseWork'
 import { RepairPieces } from '../farm/RepairPieces'
 import { SITE, WorkSite } from '../farm/WorkSite'
 import { TagNote } from '../ui/kit/TagNote'
@@ -175,7 +176,7 @@ import { GroundLayer } from '../world/GroundLayer'
 import { SkyWatch } from '../world/SkyWatch'
 import { DEBUG_SKY } from '../debug/debugFlags'
 import { bicaView } from '../village/CarpentrySheet'
-import { SCAFFOLD, scaffoldFoot } from '../constants/carpentry'
+import { REVEAL_FROM, SCAFFOLD, scaffoldFoot } from '../constants/carpentry'
 import { addPieceImage, createPieceLayer } from '../world/PieceLayer'
 import { farmPieceArtFrame } from '../world/pieceName'
 import type { GroundShadows } from '../world/GroundShadows'
@@ -693,7 +694,18 @@ export class FarmScene extends Phaser.Scene {
       })
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, stop)
     }
+    const houseWork = new HouseWork({
+      scene: this,
+      map: this.map,
+      images: pieceImages,
+      gate: this.visitorStart(),
+      shadows,
+      tappable: (piece, image, target) =>
+        this.interactions.addPiece(piece, image, target, session.canWork && isMovablePiece(piece)),
+      untappable: (piece) => this.interactions.removePiece(piece.id),
+    })
     this.repairPieces = new RepairPieces({
+      house: houseWork,
       secondLevel: () => this.secondGarden?.bica ?? 0,
       openBica: (garden) => this.openBica(session, garden),
       estufaCount: () => {
@@ -712,6 +724,7 @@ export class FarmScene extends Phaser.Scene {
             walker: () => this.walker,
             gate: this.visitorStart(),
             exit: this.map.doors[0] ? doorCentre(this.map.doors[0]) : this.farmEntrance(),
+            houseSite: () => houseWork.site,
             crossGate: () => {
               const door = this.map.doors[0]
               if (door)
@@ -726,8 +739,11 @@ export class FarmScene extends Phaser.Scene {
             delivery: () => (session.canWork ? session.store.doc.buildDeliveries?.[0] : undefined),
             reveal: (job: Build) => {
               const at = job.place!
-              const index = this.map.pieces.findIndex(
-                (p) => p.position.x === at.x && p.position.y === at.y && isBuildingFrame(p.piece),
+              const isHouse = typeof job.what === 'object' && job.what.repair === REPAIR_ID.casa
+              const index = this.map.pieces.findIndex(({ piece, position }) =>
+                isHouse
+                  ? piece === FARM_PIECE.house
+                  : position.x === at.x && position.y === at.y && isBuildingFrame(piece),
               )
               this.ui.audio.play(SOUND.buildDone)
               this.ui.audio.play(SOUND.fenceKnock)
@@ -737,8 +753,14 @@ export class FarmScene extends Phaser.Scene {
               this.workEffects.playAtPoint(EFFECT.sparkle, at.x, at.y, 1.4)
               const image = pieceImages[index]
               if (image) {
-                image.setScale(0.85)
-                this.tweens.add({ targets: image, scaleX: 1, scaleY: 1, duration: 460, ease: 'Back.easeOut' })
+                image.setScale(isHouse ? REVEAL_FROM.house : REVEAL_FROM.building)
+                this.tweens.add({
+                  targets: image,
+                  scaleX: 1,
+                  scaleY: 1,
+                  duration: REVEAL_FROM.ms,
+                  ease: 'Back.easeOut',
+                })
               }
               if (session.canWork) session.run({ type: 'readBuild', startedAt: job.startedAt })
             },
@@ -1287,6 +1309,7 @@ export class FarmScene extends Phaser.Scene {
         if (layout !== state.layout && !this.mover?.active && !session.pendingCommands) {
           layout = state.layout
           sync(parseFarmLayout(layout))
+          this.repairPieces?.relocate()
           if (this.interior?.inside) this.interior.syncPlaced()
         }
       } else if (layout !== state.layout && session.wilds.map) {
@@ -1307,6 +1330,7 @@ export class FarmScene extends Phaser.Scene {
           stand(pieceImages[index]!, piece, shadows)
           moved(index)
         })
+        this.repairPieces?.relocate()
       }
       if (siteJob !== state.job) this.repairPieces?.sync()
       const hold =

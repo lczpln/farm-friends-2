@@ -14,6 +14,8 @@ export const REPAIR_ID = {
   viveiro: 'viveiro',
   bica: 'bica',
   estacao: 'estacao',
+  /** The farmhouse's renovations (#201), ordered on the carpentry's Casa tab: level n = the n-th one. */
+  casa: 'casa',
 } as const
 export type RepairId = (typeof REPAIR_ID)[keyof typeof REPAIR_ID]
 export const REPAIR_IDS: readonly RepairId[] = Object.values(REPAIR_ID)
@@ -36,6 +38,7 @@ export const REPAIR_UNLOCK = {
   barometer: 'barometro',
   gauge: 'pluviometro',
   hygrometer: 'higrometro',
+  kitchen: 'cozinha',
 } as const
 export type RepairUnlock = (typeof REPAIR_UNLOCK)[keyof typeof REPAIR_UNLOCK]
 
@@ -84,6 +87,8 @@ export const REPAIRS: Readonly<Record<RepairId, readonly RepairLevel[]>> = {
     level(40, 365_000, 80, 150, 10, REPAIR_UNLOCK.bica4Rows),
     level(45, 465_000, 100, 180, 12, REPAIR_UNLOCK.bicaAll),
   ],
+  // One row per renovation, in order; the second one (a bigger bedroom, #806) is its next row.
+  casa: [level(15, 35_000, 60, 40, 6, REPAIR_UNLOCK.kitchen)],
 }
 
 /** The repairs that show "Em breve" in the beta (their workshops come later, #269): turning one on is one line. */

@@ -1,8 +1,10 @@
 import { BicaFlow } from './BicaFlow'
+import type { HouseWork } from './HouseWork'
 import { repairScaffold } from './repairFinish'
 import type { WorkSite } from './WorkSite'
 import {
   SECOND_BICA_ID,
+  REPAIR_ID,
   type GardenId,
   ESTUFA_SIDES,
   hasWeatherStationSite,
@@ -32,6 +34,8 @@ export interface RepairPiecesParts {
   openBica: (garden: GardenId) => void
   estufaCount: () => number
   site: WorkSite | undefined
+  /** The farmhouse's renovation (#201), which has no broken piece of its own. */
+  house: HouseWork
   map: GameMap
   pieceImages: readonly Phaser.GameObjects.Image[]
   shadows: GroundShadows
@@ -117,6 +121,11 @@ export class RepairPieces {
     return this.parts.view().working === repair
   }
 
+  /** The owner moved things about: the house's scaffold, and Tio with it, may have to stand elsewhere now. */
+  relocate(): void {
+    if (this.parts.house.relocate()) this.site?.relocate()
+  }
+
   /** Whether the piece on screen is the mended one: only then may it be moved, never during the work's last show. */
   looksMended(repair: RepairId): boolean {
     const image = this.imageOf(repair)
@@ -143,7 +152,7 @@ export class RepairPieces {
     if (this.parts.site?.choose(repair, pieceId)) return
     const second = pieceId === SECOND_BICA_ID
     if (repair === 'bica' && this.parts.reader().owner) return this.parts.openBica(second ? 'second' : 'first')
-    const image = this.imageOf(repair, pieceId)
+    const image = repair === REPAIR_ID.casa ? this.parts.house.image : this.imageOf(repair, pieceId)
     const card = repair === 'bica' ? { name: REPAIR_NAME.bica, line: null, locked: false } : this.cardOf(repair)
     if (!image || !card) return
     const top = this.parts.toScreen({ x: image.x, y: image.y - image.displayHeight * image.originY })
@@ -156,6 +165,7 @@ export class RepairPieces {
     this.parts.site?.sync(this.pieces)
     const { levels, working } = this.parts.view()
     const active = this.site?.repairInProgress
+    this.parts.house.sync(active?.repair === REPAIR_ID.casa)
     const side = ESTUFA_SIDES[(levels.estufa ?? 0) - 1]
     const planted = side ? this.parts.estufaCount() : 0
     const glass = side && planted ? (planted >= side * side ? 'estufa_cheia' : 'estufa_brotos') : undefined

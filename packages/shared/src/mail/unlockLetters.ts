@@ -48,6 +48,7 @@ export const UNLOCK_LETTERS: readonly UnlockLetter[] = [
   ...repairs('ponte', UNLOCK.ponte),
   ...repairs('estufa', UNLOCK.estufa, UNLOCK.estufa4, UNLOCK.estufa5),
   ...repairs('bica', UNLOCK.bica, UNLOCK.bica4, UNLOCK.bicaAll),
+  ...repairs('casa', UNLOCK.cozinha),
 ].sort((a, b) => a.level - b.level)
 
 /** Only newly crossed levels. The mine keeps its special retroactive farm tick in queueMineLetter (#184). */

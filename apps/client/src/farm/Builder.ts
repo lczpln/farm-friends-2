@@ -1,5 +1,6 @@
 import {
   BUILD_ID,
+  REPAIR_ID,
   isBarnBuildId,
   DANILO_WALK_SPEED_TILES_PER_SECOND,
   NpcWalker,
@@ -9,6 +10,7 @@ import {
   findPath,
   type Build,
   type GameMap,
+  type HouseWorkSite,
   type Vec2,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
@@ -27,6 +29,8 @@ export interface BuilderParts {
   map: GameMap
   gate: Vec2
   exit: Vec2
+  /** Where the farmhouse is worked at (#201): it depends on what stands round it today. */
+  houseSite: () => HouseWorkSite
   crossGate: () => void
   walker: () => WorldWalker
   carryLights: CarryLights
@@ -42,7 +46,8 @@ export function completionLine(names: readonly string[]) {
 }
 
 /** A reachable scaffold edge, preferring the front corner. */
-function edge({ map, gate }: BuilderParts, site: Vec2, job: Build) {
+function edge({ map, gate, houseSite }: BuilderParts, site: Vec2, job: Build) {
+  if (typeof job.what === 'object' && job.what.repair === REPAIR_ID.casa) return houseSite().stand
   const greenhouse = typeof job.what === 'object' && job.what.repair === 'estufa'
   const smallRepair = typeof job.what === 'object' && !greenhouse
   // Leave enough room for the builder to clear the greenhouse's collision box.

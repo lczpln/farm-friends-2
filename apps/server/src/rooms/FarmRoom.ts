@@ -79,7 +79,10 @@ import {
   nextGardenStep,
   FARM_REFUSAL,
   helpBuild,
+  isByHouseWork,
   repairOfFrame,
+  REPAIR_ID,
+  type Build,
   PLACE_REFUSAL,
   PIECE_REACH_TILES,
   type BuildHelp,
@@ -894,13 +897,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     const job = this.farm.doc.builds[0]
     const now = this.deps.now()
     if (!job || job.startedAt !== message.startedAt || job.readyAt <= now) return refuse(FARM_REFUSAL.noBuild)
-    const repair = typeof job.what === 'object' ? job.what.repair : null
-    const second = typeof job.what === 'object' && job.what.garden === 'second'
-    const site =
-      job.place ??
-      this.map.pieces.find((p) => repairOfFrame(p.piece) === repair && (p.id === SECOND_BICA_ID) === second)?.position
-    if (!site || Math.hypot(site.x - farmer.x, site.y - farmer.y) > PIECE_REACH_TILES + POSITION_SLACK_TILES)
-      return refuse(PLACE_REFUSAL.tooFar)
+    if (!this.isByWorkSite(job, farmer)) return refuse(PLACE_REFUSAL.tooFar)
     if (farmer.area !== MAP_ID.farm || seat.traveled) return refuse(PLACE_REFUSAL.tooFar)
     const refusal = helpBuild(this.farm.doc, seat.auth.playerId, now, farmer.name)
     if (refusal) return refuse(refusal)
@@ -915,6 +912,20 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     const owner = this.ownerClient()
     if (owner) this.sendDoc(owner, this.farm.doc)
     this.broadcast(FARM_MSG.buildHelp, { name: farmer.name, startedAt: job.startedAt } satisfies BuildHelp)
+  }
+
+  /** Whether somebody stands near enough to Tio's job to lend him a hand. */
+  private isByWorkSite(job: Build, at: Vec2): boolean {
+    const repair = typeof job.what === 'object' ? job.what.repair : null
+    if (repair === REPAIR_ID.casa) {
+      const house = this.map.pieces.find((p) => p.piece === FARM_PIECE.house)
+      return !!house && isByHouseWork(house, at, POSITION_SLACK_TILES)
+    }
+    const second = typeof job.what === 'object' && job.what.garden === 'second'
+    const site =
+      job.place ??
+      this.map.pieces.find((p) => repairOfFrame(p.piece) === repair && (p.id === SECOND_BICA_ID) === second)?.position
+    return !!site && Math.hypot(site.x - at.x, site.y - at.y) <= PIECE_REACH_TILES + POSITION_SLACK_TILES
   }
 
   private setGardenView(): void {

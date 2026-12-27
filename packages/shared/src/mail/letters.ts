@@ -44,6 +44,7 @@ export const UNLOCK = {
   celeiro8: 'celeiro-8',
   celeiro12: 'celeiro-12',
   casinha: 'casinha',
+  cozinha: 'cozinha',
 } as const
 export type BuildingUnlock = (typeof UNLOCK)[keyof typeof UNLOCK]
 

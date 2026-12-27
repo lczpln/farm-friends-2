@@ -657,11 +657,9 @@ export class FarmTouch {
     // Keyboard proximity and pointer taps must use the same private-door action and outline.
     if (target.actions.includes(ACTION.enter) && this.parts.interior) return this.parts.interior.showDoor()
     const visible = this.shownTarget(target, cell)
-    // Lift only this presentation. The original anchor remains available for a second tap.
+    // Move only this presentation. The original anchor remains available for a second tap.
     const repair = RepairPieces.repairOfTarget(visible.target)
-    const shown = repair
-      ? { ...visible, anchor: vec2(visible.anchor.x, visible.anchor.y - this.repairLift(repair)) }
-      : visible
+    const shown = repair ? { ...visible, anchor: this.repairAnchor(repair, visible.anchor, cell) } : visible
     const selection =
       repair === 'bica'
         ? {
@@ -736,10 +734,18 @@ export class FarmTouch {
     return { ...target, actions: target.actions.filter((action) => action !== ACTION.move) }
   }
 
-  /** How much higher a repair piece's bubbles open: clear of its scaffold, or of the bica's channel and the bridge. */
-  private repairLift(repair: RepairId): number {
-    if (repair === REPAIR_ID.bica || this.parts.repairs()?.workingOn(repair)) return SITE.bubbleLift
-    return repair === REPAIR_ID.ponte ? BRIDGE_NAME_LIFT_PX : 0
+  /**
+   * Where a repair piece's bubbles open: clear of its scaffold, or of the bica's channel and the bridge. The farmhouse
+   * is taller than most views, so its bubbles open where the finger landed (#201).
+   */
+  private repairAnchor(repair: RepairId, top: Vec2, cell: Cell): Vec2 {
+    if (repair === REPAIR_ID.casa) {
+      const at = tileToWorld(cell.u + 0.5, cell.v + 0.5, vec2())
+      return vec2(at.x, at.y - GROUND_BUBBLE_LIFT_PX)
+    }
+    if (repair === REPAIR_ID.bica || this.parts.repairs()?.workingOn(repair))
+      return vec2(top.x, top.y - SITE.bubbleLift)
+    return vec2(top.x, top.y - (repair === REPAIR_ID.ponte ? BRIDGE_NAME_LIFT_PX : 0))
   }
 
   /**

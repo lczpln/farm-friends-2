@@ -9,6 +9,7 @@ import {
   type PlacedBuildId,
   REPAIR_UNLOCK,
   atDensity,
+  type HouseWorkSite,
   type RepairId,
   type RepairUnlock,
 } from '@ff2/shared'
@@ -46,6 +47,17 @@ export const SCAFFOLD: Record<PlacedBuildId, string> = {
   [BUILD_ID.silo]: 'andaime_2x2',
 }
 
+/** The farmhouse's scaffold is no piece of the map (#201): the id it takes taps and casts its shadow under. */
+export const HOUSE_SCAFFOLD_ID = -1300
+
+/** The frame of the farmhouse's scaffold where it fits today; undefined where none does. */
+export function houseScaffoldFrame({ scaffold }: HouseWorkSite): string | undefined {
+  return scaffold ? `andaime_${scaffold.x}x${scaffold.y}` : undefined
+}
+
+/** A finished work springs up from this much of its size; the farmhouse was there all along and only gives a start. */
+export const REVEAL_FROM = { building: 0.85, house: 0.96, ms: 460 } as const
+
 /** The Consertos tab and what a carpentry row says (#273). In-game text in pt-BR. */
 export const CARPENTRY_TEXT = {
   tab: 'Obras',
@@ -75,6 +87,7 @@ export const REPAIR_NAME: Readonly<Record<RepairId, string>> = {
   viveiro: 'Viveiro',
   bica: 'Bica',
   estacao: 'Estação do tempo',
+  casa: 'Casa',
 }
 
 /** What a level opens, in a few words (the same words as the unlock seal, #274). */
@@ -94,6 +107,7 @@ export const REPAIR_UNLOCK_WORDS: Readonly<Record<RepairUnlock, string>> = {
   [REPAIR_UNLOCK.gauge]: 'pluviômetro',
   [REPAIR_UNLOCK.hygrometer]: 'higrômetro',
   [REPAIR_UNLOCK.bicaAll]: 'rega a horta toda',
+  [REPAIR_UNLOCK.kitchen]: 'fogão e receitas',
 }
 
 /** Each repair's icon on its row and on its piece's bubble. Its upgrades keep it; the unlock letters have their own. */
@@ -107,6 +121,7 @@ export const REPAIR_ICON: Readonly<Record<RepairId, string>> = {
   viveiro: 'viveiro',
   bica: 'reparo-bica',
   estacao: 'barometro',
+  casa: 'casa',
 }
 
 /** The Consertos tab's icon. */
