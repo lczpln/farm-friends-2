@@ -1,9 +1,9 @@
-import { ESTUFA_SIDES, HOUR_MS, type RepairId } from '@ff2/shared'
+import { DAY_MS, ESTUFA_SIDES, HOUR_MS, ORCHARD, type RepairId } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { spoutHour } from '../model/routine'
 import { GUIDE_SECTION, REPAIR_USE, REPAIR_USE_TEXT } from '../guideTexts'
 import { el, durationLabel } from '../dom'
-import { hours, listed, number, reis } from '../format'
+import { duration, hours, listed, number, reis } from '../format'
 import { repairRows } from '../model/repairs'
 import { villageFacts } from '../model/village'
 import { CARPENTRY, SECTION_TEXT } from '../texts'
@@ -40,6 +40,20 @@ export function repairsSection(): HTMLElement {
       el('p', {}, text.intro(villageFacts.openHour, villageFacts.closeHour)),
       heading3(REPAIR_USE_TEXT.title),
       bullets(uses),
+      heading3(REPAIR_USE_TEXT.orchardTitle, 'viveiro'),
+      bullets(REPAIR_USE_TEXT.orchardTips, REPAIR_USE_TEXT.orchardSearch),
+      table(
+        REPAIR_USE_TEXT.orchardHead,
+        ORCHARD.map((t) => [
+          named(t.fruit, t.name),
+          number(t.level),
+          reis(t.fair),
+          durationLabel(duration(t.first * DAY_MS)),
+          number(t.units),
+          reis(t.price),
+        ]),
+        { stack: true },
+      ),
       heading3(CARPENTRY.pricesTitle),
       table(CARPENTRY.head, rows, { stack: true }),
     ),

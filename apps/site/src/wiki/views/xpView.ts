@@ -79,6 +79,12 @@ export function xpSection(): HTMLElement {
           XP.harvest,
           XP.side(percent(SIDE_XP_SHARE)),
           seeAlso(XP.cooking, SECTION.cooking, GUIDE_SECTION.cozinha.title),
+        ],
+        XP.search,
+      ),
+      heading3(XP.restedTitle, 'estrela'),
+      bullets(
+        [
           XP.jar,
           XP.double,
           XP.rested(percent(RESTED_SHARE_PER_HOUR), XP.restedCap(RESTED_CAP_SPANS), `${JAR_MAX_HOURS} horas`),
