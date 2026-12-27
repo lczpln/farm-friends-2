@@ -242,10 +242,9 @@ it('shows everything in the Bolsa where things are sold, fading with a reason ju
     expect(!entry.dimmed, entry.itemId).toBe(sold)
     expect(index < firstLocked, entry.itemId).toBe(sold)
     expect(lockedAction(doc, entry.itemId) === undefined, entry.itemId).toBe(sold)
-    expect(saleLock(doc, entry.itemId), entry.itemId).not.toBe(SALE_LOCK.label)
+    expect(saleLock(doc, entry.itemId), entry.itemId).not.toEqual([SALE_LOCK.label])
   })
   const bar = entries.find((entry) => entry.itemId === 'barra-cobre')!
   expect(lockedAction(doc, bar.itemId)).toEqual({ disabled: true, locked: true, label: 'Não se vende' })
-  expect(list.descriptionOf?.(bar)).toBe('USADA NA FORJA')
-  expect(list.dealOf(bar)).toEqual({ kind: 'note', words: 'USADA NA FORJA' })
+  expect(list.detailsOf?.(bar, 1)).toEqual([['Usada na forja']])
 })

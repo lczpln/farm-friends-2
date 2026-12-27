@@ -1,5 +1,5 @@
 import { ANA_SHOP } from '../constants/anaShop'
-import { SALE_LOCK, SALE_LOCK_USE } from '../constants/saleLock'
+import { SALE_LOCK, SALE_LOCK_USE, type ReceiptRows } from '../constants/saleLock'
 import { SHOP_TEXT } from '../constants/shop'
 import {
   dishOf,
@@ -96,31 +96,27 @@ export function gearLock(doc: PlayerDoc, itemId: string) {
 export function lockedAction(doc: PlayerDoc, itemId: string) {
   if (saleLock(doc, itemId)) return { disabled: true, locked: true, label: SALE_LOCK.label }
 }
-/** Why this item cannot be sold, in the words the player reads, or nothing when it can. */
-export function saleLock(doc: PlayerDoc, itemId: string): string | undefined {
+/** Why this item cannot be sold, in the receipt's rows, or nothing when it can. */
+export function saleLock(doc: PlayerDoc, itemId: string): ReceiptRows | undefined {
   const gear = gearLock(doc, itemId)
-  // The tool's own sentence is a toast's: too long for the receipt's row.
-  if (gear && gear !== ANA_SHOP.tool) return gear
+  // The tool's own sentence is a toast's: too long for the receipt.
+  if (gear && gear !== ANA_SHOP.tool) return [gear]
   if (!gear && isSellableItem(itemId)) return
   if (isDecorationId(itemId)) return SALE_LOCK.decoration
   const kind = itemInfo(itemId)?.kind
-  return (kind && SALE_LOCK_USE[kind]) ?? SALE_LOCK.label
+  return (kind && SALE_LOCK_USE[kind]) ?? [SALE_LOCK.label]
 }
 /** What every sale list shows of the Bolsa: Danilo's box, Tia Lurdinha and the stall differ only in the deal. */
 export function saleList(
   doc: PlayerDoc,
   dealOf: (entry: BagEntry) => Deal,
-): Pick<BagView, 'entries' | 'nameOf' | 'descriptionOf' | 'dealOf'> {
-  const lockOf = ({ itemId }: BagEntry) => saleLock(doc, itemId)?.toUpperCase()
+): Pick<BagView, 'entries' | 'nameOf' | 'detailsOf' | 'dealOf'> {
   return {
     entries: () => outgoingEntries(doc),
     nameOf: stackName,
-    descriptionOf: lockOf,
-    dealOf: (entry) => {
-      const lock = lockOf(entry)
-      // The receipt says a note equal to the description only once, so the reason stands alone.
-      return lock && !isSellable(entry) ? { kind: 'note', words: lock } : dealOf(entry)
-    },
+    // A locked item quotes no price, even the rod in hand, which sells once another takes its place.
+    detailsOf: ({ itemId }) => saleLock(doc, itemId)?.map((row) => [row]),
+    dealOf: (entry) => (entry.dimmed ? { kind: 'note', words: '' } : dealOf(entry)),
   }
 }
 export function equipMessage(doc: PlayerDoc, itemId: string) {
