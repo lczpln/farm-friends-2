@@ -106,6 +106,7 @@ export const SMELT_TEXT = {
   ready: 'Entrega às 5h',
   working: 'Em andamento',
   notEnough: 'Falta minério',
+  lowBalance: FORGE_TEXT.lowBalance,
   emptyTitle: 'Sem minério',
   /** The footer: "6 DÃO 3 BARRAS" (capitals font). */
   bars: 'BARRAS',
@@ -135,10 +136,12 @@ export const SMELT_REFUSAL_TEXT: Readonly<Record<SmeltRefusal, string>> = {
   'falta-minerio': SMELT_TEXT.oneShortToast,
 }
 
-/** The smelt's feel: ore flies from its slot into the forge's fire, the fire flares, the bellows then the anvil. */
+/** The smelt's feel: coins and ore fly into the forge's fire, the fire flares, the bellows then the anvil. */
 export const SMELT_FEEL = {
   /** Ores that fly (FEEL.maxCoinsFlying at most). */
   maxOresFlying: 6,
+  /** Coins that fly to pay her: one per bar, up to this many. */
+  maxCoinsFlying: 5,
   /** The fire's flare once the ore is in (the issue's 400 ms). */
   flareMs: 400,
   /** The anvil's ring comes this long after the bellows. */

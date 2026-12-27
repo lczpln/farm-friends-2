@@ -35,7 +35,8 @@ A small rock (Lucas 2026-12-26: the harder the ore the more hits, and a better p
 - **2 energy per hit**; walking in the mine is free.
 - XP per hit follows the game's side-work rule (`sideWorkXp`), as trees and farm rocks do: more hits give
   more XP and the XP grows with the Nível. There is no XP table.
-- Copper and silver ore do not sell in the beta: they are only smelted into bars (#173). **Gold ore sells** (owner
+- Copper and silver ore do not sell in the beta: they are only smelted into bars (#173), for Dona Cida's small fee per bar
+  (`SMELT_FEE`, Lucas 2026-12-26). **Gold ore sells** (owner
   2026-12-17, #181): it opens at Nível 22 with the prata pickaxe and nothing spends gold before the gold tools at
   Nível 35, so `minerio-ouro` sells for `GOLD_ORE_SELL_PRICE` (proposed 2,000 réis). Rule: from Nível 22 to 35 the
   best mine trip for gold (only big gold rocks, 7 blows of 2 energy for 2 ores = 286 réis per energy; 333 with the ouro pickaxe) pays less per energy

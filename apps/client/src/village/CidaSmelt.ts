@@ -5,10 +5,12 @@ import {
   MINE_REROLL_HOUR,
   SMELT,
   VILLAGE_MSG,
+  barsAffordable,
   barsFromOre,
   brazilMinuteOfDay,
   isSmeltableOre,
   countOf,
+  smeltPrice,
   type SmeltPlace,
   type SmeltRequest,
   type SmeltResultReply,
@@ -17,11 +19,14 @@ import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { SMELT_FEEL, SMELT_ICON, SMELT_REFUSAL_TEXT, SMELT_TEXT, oreOrder } from '../constants/forge'
+import { COIN_ICON, MONEY_FLIGHT } from '../constants/ui'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { BagEntry, BagPanel, BagView } from '../ui/BagPanel'
+import type { FarmHud } from '../ui/FarmHud'
 import type { Deal } from '../ui/bag/footerDeal'
+import { formatReis } from '../ui/formatReis'
 import type { FlyingIcons, ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { Toast } from '../ui/kit/Toast'
 
@@ -29,6 +34,7 @@ export interface CidaSmeltParts {
   scene: Phaser.Scene
   room: Room
   store: PlayerStore
+  hud: FarmHud
   bag: BagPanel
   toast: Toast
   audio: GameAudio
@@ -41,7 +47,7 @@ export interface CidaSmeltParts {
 
 /**
  * Select a quantity of bars on Fundir, starting at the most that can be made from the chosen ore. On the
- * room's yes the ore flies from its slot into the fire (or onto the board at night), the fire flares, the bellows
+ * room's yes her fee and the ore fly into the fire (or onto the board at night), the fire flares, the bellows
  * then the anvil sound, and a toast says when the bars come (05:00, the farm's tick hands them over).
  */
 export class CidaSmelt {
@@ -64,6 +70,7 @@ export class CidaSmelt {
       detailsOf: (entry, qty) => {
         const bars = Math.max(1, qty)
         const ore = bars * SMELT.oresPerBar
+        const price = smeltPrice(entry.itemId, bars)
         return [
           [
             { text: String(ore), warn: ore > entry.qty },
@@ -72,16 +79,18 @@ export class CidaSmelt {
             String(bars),
             { icon: BAR_OF_ORE[entry.itemId]! },
           ],
+          [{ text: formatReis(price), warn: price > parts.store.doc.wallet.reis }, { icon: COIN_ICON }],
           [SMELT_TEXT.ready],
         ]
       },
       actionOf: (entry) => {
         const doc = parts.store.doc
-        const max = barsFromOre(doc, entry.itemId)
-        if (max === 0) {
+        if (barsFromOre(doc, entry.itemId) === 0) {
           const waiting = doc.forge.smelts.some((order) => order.itemId === BAR_OF_ORE[entry.itemId])
           return { label: waiting ? SMELT_TEXT.working : SMELT_TEXT.notEnough, disabled: true }
         }
+        const max = barsAffordable(doc, entry.itemId)
+        if (max === 0) return { label: SMELT_TEXT.lowBalance, disabled: true }
         return {
           label: SMELT_TEXT.tab,
           max,
@@ -138,7 +147,7 @@ export class CidaSmelt {
   }
 
   private onResult(reply: SmeltResultReply): void {
-    const { store, bag, toast, audio } = this.parts
+    const { store, hud, bag, toast, audio } = this.parts
     this.busy = false
     Object.assign(store.doc, reply.doc)
     store.changed()
@@ -150,8 +159,20 @@ export class CidaSmelt {
       if (reply.refusal === FORGE_REFUSAL.closed) bag.close()
       return
     }
+    hud.showChange(-smeltPrice(reply.ore, reply.bars))
+    hud.pulseCoin()
     bag.tradeDone()
+    this.payFee(reply)
     this.flyIntoFire(reply)
+  }
+
+  /** Her fee leaves the balance for the fire, or for the board at night. */
+  private payFee(reply: SmeltResultReply): void {
+    const { flying, audio, hud } = this.parts
+    const from = hud.coinCentre()
+    const to = () => this.parts.target(reply.at) ?? from
+    const coins = Math.min(SMELT_FEEL.maxCoinsFlying, reply.bars)
+    flying.fly(COIN_ICON, from, to, coins, () => audio.playInRow(SOUND.coin), MONEY_FLIGHT)
   }
 
   /** The ore arcs from its slot into the fire; when the last lands the fire flares, the bellows, then the anvil. */

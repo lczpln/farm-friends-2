@@ -253,8 +253,10 @@ export const FORGE = {
   cell: (level: number, reis: string, bars: number, barName: string): string =>
     `Nível ${level} · ${reis} · ${unbroken(`${bars} ${barName.toLowerCase().replace(/^barra /, 'barras ')}`)}`,
   barsTitle: 'Barras',
-  smelt: (ores: number, bars: readonly string[], goldPrice: string): string =>
-    `Junte ${ores} minérios do mesmo metal e peça à Dona Cida para fundir. Eles viram uma barra, pronta na manhã seguinte (${bars.join(', ').toLowerCase()}). As barras servem para ferramentas, obras e máquinas. O minério de ouro também pode ser vendido por ${goldPrice}.`,
+  smeltFee: (barName: string, fee: string): string => `${fee} a ${barName.toLowerCase()}`,
+  /** `fees`: what each bar costs to smelt, by `smeltFee`. */
+  smelt: (ores: number, fees: readonly string[], goldPrice: string): string =>
+    `Junte ${ores} minérios do mesmo metal e peça para fundir na forja. Eles viram uma barra, pronta na manhã seguinte. A Dona Cida cobra ${fees.join(', ')}. As barras servem para ferramentas, obras e máquinas. O minério de ouro também pode ser vendido por ${goldPrice}.`,
 } as const
 
 export const CARPENTRY = {

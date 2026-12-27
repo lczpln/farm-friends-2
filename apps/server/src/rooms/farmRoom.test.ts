@@ -78,6 +78,7 @@ import {
   WORKBENCH_FRAME,
   type RecipeResultReply,
   type ForgeResultReply,
+  smeltPrice,
   type SmeltResultReply,
   type FishingGearReply,
   type NpcSaidReply,
@@ -3126,8 +3127,12 @@ describe('village rooms', () => {
       room.send(VILLAGE_MSG.forgeSmelt, { ore: 'minerio-prata', bars: 3, at: 'board' })
       expect((await smelts.next()).refusal).toBe('falta-minerio')
       room.send(VILLAGE_MSG.forgeSmelt, { ore: 'minerio-prata', bars: 2, at: 'board' })
+      expect((await smelts.next()).refusal).toBe('faltam-reis')
+      doc.wallet.reis = smeltPrice('minerio-prata', 2)
+      room.send(VILLAGE_MSG.forgeSmelt, { ore: 'minerio-prata', bars: 2, at: 'board' })
       expect((await smelts.next()).refusal).toBeUndefined()
       expect(countOf(doc.inventory, 'minerio-prata')).toBe(1)
+      expect(doc.wallet.reis).toBe(0)
       await room.leave()
 
       // After 05:00, home on the farm: the joining tick hands the hoe and the bars over, and leaves Danilo's note.

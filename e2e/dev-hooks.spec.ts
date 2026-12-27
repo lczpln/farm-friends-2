@@ -14,6 +14,7 @@ import {
   NPC_LINES,
   npcSpawn,
   REPAIRS,
+  smeltPrice,
   stallUnitPrice,
   villageStretchBiome,
   VILLAGE_NPC_IDS,
@@ -448,12 +449,15 @@ test('dev: Cida upgrades the can, smelts a chosen quantity and takes a hoe order
   test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
   const tag = unique()
   const owner = await newFarmer(`Metal${tag}`, `Sitio Ferro ${tag}`)
-  const errors = await openVillageByDay(owner, 'debug&nivel=9&reis=2500&bolsa=barra-cobre:6,minerio-cobre:7')
+  const errors = await openVillageByDay(
+    owner,
+    `debug&nivel=9&reis=${1000 + 1500 + smeltPrice('minerio-cobre', 2)}&bolsa=barra-cobre:6,minerio-cobre:7`,
+  )
   await openVillageShop(owner, 'Dona Cida', 'forge')
   expect(await owner.evaluate(() => window.__ff2world!.bagItem(0))).toBe('ferramenta-regador-bronze')
   await pressShopAction(owner)
   await owner.waitForFunction(() => window.__ff2world!.bagItem(0) === 'ferramenta-regador-prata')
-  expect(await owner.evaluate(() => window.__ff2world!.reis())).toBe(1500)
+  expect(await owner.evaluate(() => window.__ff2world!.reis())).toBe(1500 + smeltPrice('minerio-cobre', 2))
   const smelt = await settled(owner, (i) => window.__ff2world!.bagTabOnPage(i), 1)
   await owner.mouse.click(smelt.x, smelt.y)
   await owner.waitForFunction(() => window.__ff2world!.bagQuantity() === 3)
@@ -462,6 +466,8 @@ test('dev: Cida upgrades the can, smelts a chosen quantity and takes a hoe order
   await pressShopAction(owner)
   await owner.waitForFunction(() => window.__ff2world!.bagStackCount(0) === 3)
   expect(await owner.evaluate(() => window.__ff2world!.bagQuantity())).toBe(1)
+  // Dona Cida's fee left with the ore.
+  expect(await owner.evaluate(() => window.__ff2world!.reis())).toBe(1500)
   await owner.keyboard.press('Escape')
   await owner.waitForFunction(() => !window.__ff2world!.bagCellOnPage(0))
   // The board at the forge door in maps/vila.tmj.

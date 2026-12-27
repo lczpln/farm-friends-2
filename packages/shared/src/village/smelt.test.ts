@@ -3,23 +3,37 @@ import { defaultStarterLook } from '../account'
 import { addItem, countOf } from '../inventory/inventory'
 import { fillBag } from '../inventory/testBag'
 import { createPlayerDoc } from '../player/createPlayerDoc'
+import { FORGE_UPGRADES } from '../constants/tools'
 import { FORGE_REFUSAL } from './forge'
-import { deliverSmelts, readSmelted, SMELT_REFUSAL, smeltOre, smeltsWaiting } from './smelt'
+import {
+  BAR_OF_ORE,
+  barsAffordable,
+  deliverSmelts,
+  readSmelted,
+  SMELT_REFUSAL,
+  smeltOre,
+  smeltPrice,
+  smeltsWaiting,
+} from './smelt'
 
 /** Epoch ms for a Brasília hour on 2026-12-12 (UTC-3); hours past 24 run into the next days. */
 const brazilAt = (hour: number) => Date.UTC(2026, 11, 12, hour + 3)
 const DAY = brazilAt(10)
+/** Forging already costs réis: the bars' fee stays a small part of it. */
+const MAX_FEE_SHARE = 0.1
 const AT_ANVIL = { kind: 'anvil', atPost: true } as const
 const AT_BOARD = { kind: 'board', atBoard: true } as const
 
 function doc() {
-  return createPlayerDoc({
+  const d = createPlayerDoc({
     id: 'p1',
     look: defaultStarterLook('mulher'),
     farm: { name: 'Sítio', biome: 'mata', world: { x: 0, y: 0 } },
     spawn: { mapId: 'village', x: 10, y: 10 },
     now: DAY,
   })
+  d.wallet.reis = 10_000
+  return d
 }
 
 describe("smelting at Dona Cida's forge (#173)", () => {
@@ -31,6 +45,29 @@ describe("smelting at Dona Cida's forge (#173)", () => {
     expect(countOf(d.inventory, 'barra-cobre')).toBe(0)
     expect(smeltsWaiting(d)).toEqual([{ itemId: 'barra-cobre', quality: 0, qty: 3 }])
     expect(smeltOre(d, 'minerio-cobre', 1, DAY, AT_ANVIL)).toBe(SMELT_REFUSAL.notEnoughOre)
+  })
+
+  it("charges Dona Cida's fee per bar as the ore is left, and takes nothing when the réis run short", () => {
+    const d = doc()
+    addItem(d.inventory, 'minerio-prata', 6)
+    d.wallet.reis = smeltPrice('minerio-prata', 2) + 1
+    expect(barsAffordable(d, 'minerio-prata')).toBe(2)
+    expect(smeltOre(d, 'minerio-prata', 3, DAY, AT_ANVIL)).toBe(FORGE_REFUSAL.notEnoughReis)
+    expect(countOf(d.inventory, 'minerio-prata')).toBe(6)
+    expect(smeltOre(d, 'minerio-prata', 2, brazilAt(23), AT_BOARD)).toBeNull()
+    expect(d.wallet.reis).toBe(1)
+    // The bars come without another charge.
+    deliverSmelts(d, brazilAt(24 + 5))
+    expect(d.wallet.reis).toBe(1)
+  })
+
+  it('keeps each fee small beside the tool its bars forge', () => {
+    for (const tiers of Object.values(FORGE_UPGRADES)) {
+      for (const { reis, bars } of tiers) {
+        const ore = Object.keys(BAR_OF_ORE).find((id) => BAR_OF_ORE[id] === bars.itemId)!
+        expect(smeltPrice(ore, bars.qty) / reis).toBeLessThanOrEqual(MAX_FEE_SHARE)
+      }
+    }
   })
 
   it('accepts part of the available batch and refuses fractional and stale quantities', () => {
