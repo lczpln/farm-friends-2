@@ -386,7 +386,7 @@ test('dev: Ana takes an isca boa order at night, charges once and mails it for c
   const night = offsetToBrazilHour(NIGHT_HOUR)
   expect(await setClockOffset(owner, night)).toBe(200)
   const errors = await openVillage(owner, 'debug&nivel=18&hora=')
-  await openVillageShop(owner, { u: 26.9, v: 29.2 }, 'fishing-order')
+  await openVillageShop(owner, { u: 19.6, v: 35.2 }, 'fishing-order')
   const tab = await settled(owner, (i) => window.__ff2world!.bagTabOnPage(i), 1)
   await owner.mouse.click(tab.x, tab.y)
   await owner.waitForFunction(() => window.__ff2world!.bagItem(3) === 'isca-boa')
@@ -477,7 +477,7 @@ test('dev: Cida upgrades the can, smelts a chosen quantity and takes a hoe order
   await owner.keyboard.press('Escape')
   await owner.waitForFunction(() => !window.__ff2world!.bagCellOnPage(0))
   // The board at the forge door in maps/vila.tmj.
-  await openVillageShop(owner, { u: 36, v: 34.8 }, 'forge-order')
+  await openVillageShop(owner, { u: 37.6, v: 24.2 }, 'forge-order')
   const hoe = await settled(owner, (i) => window.__ff2world!.bagCellOnPage(i), 1)
   await owner.mouse.click(hoe.x, hoe.y)
   await pressShopAction(owner)

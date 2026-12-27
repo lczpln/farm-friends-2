@@ -72,11 +72,11 @@ test('online: the farm gate leads out to the trail, its road to one shared villa
   expect(await lu.evaluate(() => window.__ff2entry!.hensShown())).toBeGreaterThan(hensBefore)
   await expect.poll(() => lu.evaluate(() => window.__ff2entry!.hen())).toBeNull()
 
-  // Tap the trunk of the pine at (28, 38) in vila.tmj. Village trees are scenery (#458).
+  // Tap the trunk of the pine at (41, 37.6) in vila.tmj. Village trees are scenery (#458).
   await walkTo(lu, 36, 40)
   await readyAfterWalk(lu)
-  const pine = await lu.evaluate(() => window.__ff2world!.tileToPage(27, 37))
-  await lu.mouse.click(pine.x, pine.y)
+  const tree = await lu.evaluate(() => window.__ff2world!.tileToPage(40, 36.6))
+  await lu.mouse.click(tree.x, tree.y)
   expect(await lu.evaluate(() => window.__ff2world!.bubbleActions())).toEqual(['walk'])
 
   // Only run a second live game while checking multiplayer presence.
@@ -93,12 +93,12 @@ test('online: the farm gate leads out to the trail, its road to one shared villa
   await together()
 
   // The server remembers the village: a reload opens it again.
-  const byPine = await lu.evaluate(() => window.__ff2world!.position())
+  const byTree = await lu.evaluate(() => window.__ff2world!.position())
   await lu.reload()
   await sceneIs(lu, 'village')
   await together()
   const resumed = await lu.evaluate(() => window.__ff2world!.position())
-  expect(Math.hypot(resumed.u - byPine.u, resumed.v - byPine.v)).toBeLessThan(1)
+  expect(Math.hypot(resumed.u - byTree.u, resumed.v - byTree.v)).toBeLessThan(1)
 
   // Out through the village gate onto the trail, at the end of the village road, then home through the own gate.
   await goThroughGate(lu, VILLAGE_GATE.near, VILLAGE_GATE.door)
