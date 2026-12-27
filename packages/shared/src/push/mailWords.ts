@@ -1,7 +1,7 @@
 import { UNLOCK } from '../mail/letters'
-import { joinNews, LETTER_NEWS, letterNews, parcelNews } from '../mail/letterNews'
+import { joinNews, LETTER_NEWS, letterNews, parcelName } from '../mail/letterNews'
 import type { WaitingMail } from '../mail/waitingMail'
-import type { Letter, WaitingGift } from '../player/PlayerDoc'
+import type { Letter, Parcel, WaitingGift } from '../player/PlayerDoc'
 import { VILLAGE_NPCS, type VillageNpcId } from '../village/villageNpcs'
 import type { PushWords } from './pushEvents'
 
@@ -67,12 +67,24 @@ function giftsWords(gifts: readonly WaitingGift[]): PushWords {
 
 function letterLine(letter: Letter): string {
   if (letter.attachments) {
-    const parcels = letter.attachments.filter((parcel) => parcel.claimedAt === undefined).map(parcelNews)
+    const parcels = letter.attachments.filter((parcel) => parcel.claimedAt === undefined).map(parcelPhrase)
     if (parcels.length > NAMED_PARCELS) return TEXT.manyOrders(parcels.length)
     return (parcels.length === 1 ? TEXT.orderCame : TEXT.ordersCame)(joinNews(parcels))
   }
   if (letter.unlocks.includes(UNLOCK.mina)) return TEXT.mine
   return (letter.from === 'patricia' ? `${LETTER_NEWS.sneeze} ` : '') + letterNews(letter)
+}
+
+/** "enxada de cobre", "2 barras de cobre", "5 iscas boas": as one says it, not as a list shows it. */
+export function parcelPhrase(parcel: Parcel): string {
+  const name = parcelName(parcel).toLowerCase()
+  return parcel.qty === 1 ? name : `${parcel.qty} ${plural(name)}`
+}
+
+/** All that is ordered takes an "s" on each word before "de" (`mailPush.test.ts` goes through the lot). */
+function plural(name: string): string {
+  const [thing, ...of] = name.split(' de ')
+  return [thing!.replaceAll(/(?= |$)/g, 's'), ...of].join(' de ')
 }
 
 /** "da Ana", "do Tio Cedinho". */
