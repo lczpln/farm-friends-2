@@ -41,6 +41,9 @@ export const CLOUD_SHADOW = {
   bands: 2,
 } as const
 
+/** The restored chapel's candlelit glass: a faint amber halo, so its pale walls never turn grey. */
+const CHAPEL_HALO = { colour: 0xff9838, strength: 0.12, flicker: 0, flickerSpeed: 1 }
+
 /** Bloom: a small additive halo on lit glass and flames, over the light map, at night only. */
 export const BLOOM_LOOK = {
   pufferLamp: {
@@ -51,6 +54,8 @@ export const BLOOM_LOOK = {
     flicker: 0,
     flickerSpeed: 1,
   },
+  chapelWindow: { ...CHAPEL_HALO, radiusX: atDensity(9), radiusY: atDensity(14) },
+  chapelOculus: { ...CHAPEL_HALO, radiusX: atDensity(9), radiusY: atDensity(9) },
   window: {
     radiusX: atDensity(9),
     radiusY: atDensity(9),

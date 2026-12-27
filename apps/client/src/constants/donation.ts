@@ -126,8 +126,14 @@ export const RESTORATION = {
   bell: 'sino',
   jingle: 'jingle_conserto',
   glideMs: 1500,
+  /** How far beside the landmark the view stops: the chapel's shows its street lamp too, on the narrowest phone. */
+  viewShiftPx: { capela: atDensity(-27), torre: 0, coreto: 0 },
   coinWaitMs: 1200,
   appearMs: 280,
+  /** Once the chapel stands, its street lamp rises, then its windows light up one by one (critic 2026-12-27). */
+  lampAfterMs: 500,
+  windowsAfterMs: 1100,
+  windowStepMs: 350,
   sparkles: 10,
   sparkleMs: 640,
   sparkleIcon: 'estrela-selo',
