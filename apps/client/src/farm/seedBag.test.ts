@@ -1,5 +1,6 @@
 import { CROPS, TREE_SEED, type ItemStack } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
+import { RecentSeeds } from './RecentSeeds'
 import { bagSeeds, onlySeed, plantCount, seedBubbleOptions, treeSeedOptions } from './seedBag'
 
 const seed = (i: number, qty: number, quality: ItemStack['quality'] = 0): ItemStack => ({
@@ -90,6 +91,29 @@ describe('seedBubbleOptions', () => {
       locked: true,
       empty: true,
     })
+  })
+})
+
+describe('the seeds Plantar offers first', () => {
+  const kinds = [0, 1, 2, 3, 4, 5, 6]
+  const bag = kinds.map((i) => seed(i, 1))
+  const ids = (indexes: number[]) => indexes.map((i) => CROPS[i]!.seedId)
+  const standing = (i: number, plantedAt: number) => ({
+    tilled: true,
+    wetUntil: 0,
+    crop: { cropId: CROPS[i]!.id, plantedAt, grownMs: 0, checkedAt: plantedAt },
+  })
+
+  it('shows the last planted, then the newest crops, and skips what the bag no longer holds', () => {
+    const recent = new RecentSeeds()
+    for (const seedId of ids([1, 0, 1, 8])) recent.note(seedId)
+    const options = seedBubbleOptions(bag, 99, recent.lastFirst({ tiles: {} }))
+    expect(options.map((option) => option.seedId)).toEqual(ids([1, 0, 6, 5, 4]))
+  })
+
+  it('goes by what stands in the ground when the game has just opened', () => {
+    const doc = { tiles: { a: standing(2, 100), b: standing(0, 300) }, estufa: { c: standing(3, 200) } }
+    expect(new RecentSeeds().lastFirst(doc)).toEqual(ids([0, 3, 2]))
   })
 })
 

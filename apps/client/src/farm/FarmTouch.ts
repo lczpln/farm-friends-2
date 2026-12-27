@@ -100,6 +100,7 @@ import type { FarmWorkFlow } from './FarmWorkFlow'
 import type { AreaControl } from './AreaControl'
 import { AREA_TOOL_OF } from '../constants/workArea'
 import { isSpent } from './heldSpent'
+import { RECENT_SEEDS } from './RecentSeeds'
 import { onlySeed, plantCount, seedBubbleOptions } from './seedBag'
 import type { CedinhoTour } from './CedinhoTour'
 import type { FarmMailbox } from './FarmMailbox'
@@ -1033,12 +1034,13 @@ export class FarmTouch {
     return area ? { area } : {}
   }
 
-  /** The planting arc: the newest seeds the bag holds, with their counts and any level lock (#636). */
+  /** The planting arc: the seeds planted last, then the newest the bag holds, with counts and any level lock (#636). */
   private openSeedArc(): void {
     const p = this.parts
     const target = this.lastTapped
     if (!target) return
-    const seeds = seedBubbleOptions(p.store.doc.inventory, p.store.doc.progress.level)
+    const { doc } = p.store
+    const seeds = seedBubbleOptions(doc.inventory, doc.progress.level, RECENT_SEEDS.lastFirst(doc))
     // The Plantar bubble is greyed out when the bag has none; this only catches the bag emptied while it was open.
     if (seeds.length === 0) {
       p.audio.play(SOUND.denied)

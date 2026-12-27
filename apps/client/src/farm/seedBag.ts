@@ -9,8 +9,7 @@ export interface BagSeed {
 }
 
 /**
- * The seeds the planting arc offers: plain seeds (quality 0) of every crop the bag holds, newest crop first; the
- * arc shows the first few of them.
+ * The seeds one can plant: plain seeds (quality 0) of every crop the bag holds, newest crop first.
  */
 export function bagSeeds(inventory: readonly ItemStack[]): BagSeed[] {
   const seeds: BagSeed[] = []
@@ -47,9 +46,18 @@ export function treeSeedOptions(inventory: readonly ItemStack[]): BubbleOption[]
   return bagTreeSeeds(inventory).map((seed) => ({ action: ACTION.plantTree, iconId: seed.seedId, ...seed }))
 }
 
-/** Seed bubbles for the plot's Plantar picker: seeds above the player's level stay visible with a padlock. */
-export function seedBubbleOptions(inventory: readonly ItemStack[], level: number): BubbleOption[] {
-  return bagSeeds(inventory)
+/**
+ * Seed bubbles for the plot's Plantar picker: the ones planted last (`lastPlanted`, last one first), then the newest
+ * crops. Seeds above the player's level stay visible with a padlock.
+ */
+export function seedBubbleOptions(
+  inventory: readonly ItemStack[],
+  level: number,
+  lastPlanted: readonly string[] = [],
+): BubbleOption[] {
+  const held = bagSeeds(inventory)
+  const again = lastPlanted.flatMap((seedId) => held.find((seed) => seed.seedId === seedId) ?? [])
+  return [...again, ...held.filter((seed) => !again.includes(seed))]
     .slice(0, MAX_SEED_BUBBLES)
     .map(({ seedId, count }) => {
       const unlockLevel = cropOfSeed(seedId)?.unlockLevel ?? 1
