@@ -36,6 +36,10 @@ export const FARM_MSG = {
   werewolf: 'lobisomem',
   sawCap: 'saw-vane-cap',
   readCauso: 'read-causo',
+  /** client -> server: change rod or bait from the Bolsa (`EquipFishingGearRequest`), on every map. */
+  equipFishingGear: 'equip-fishing-gear',
+  /** server -> client: the doc after changing, buying or ordering fishing gear, or why not (`FishingGearReply`). */
+  fishingGearResult: 'fishing-gear-result',
   sawWerewolf: 'saw-werewolf',
   readInvitation: 'read-rehearsal-invitation',
   /** client -> server: where my character is. */

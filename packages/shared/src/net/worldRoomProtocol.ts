@@ -96,8 +96,6 @@ export const VILLAGE_MSG = {
   stallSell: 'stall-sell',
   orderFishingGear: 'order-fishing-gear',
   buyFishingGear: 'buy-fishing-gear',
-  equipFishingGear: 'equip-fishing-gear',
-  fishingGearResult: 'fishing-gear-result',
   buyAnimal: 'comprarAnimal',
   animalResult: 'animal-result',
   /** Hen-only clients still get the original response. */

@@ -161,6 +161,12 @@ export interface ReelCommand {
   taps: number[]
 }
 
+/** Puts a rod in the hand, or a bait on the hook (off it when it is there already). */
+export interface EquipGearCommand {
+  type: typeof FARM_COMMAND.equipFishingGear
+  itemId: string
+}
+
 /** Strikes a wild piece of the farm map, named by its map piece id (the server knows what stands there). */
 export interface CutCommand {
   type: typeof FARM_COMMAND.cut
@@ -288,7 +294,7 @@ export type PlayerCommand =
   | RefillCommand
   | StackCommand
   | BuySeedCommand
-  | { type: typeof FARM_COMMAND.equipFishingGear; itemId: string }
+  | EquipGearCommand
   | CastCommand
   | ReelCommand
   | CutCommand
@@ -345,11 +351,15 @@ export function isCellCommand(command: FarmCommand): command is CellTargetComman
   )
 }
 
-/** What a visiting friend may do on someone's farm (#405): fish its water, on their own doc. Nothing else. */
-export type VisitorCommand = CastCommand | ReelCommand
+/** What a visiting friend may do on someone's farm (#405), on their own doc: fish its water and change rod or bait. */
+export type VisitorCommand = CastCommand | ReelCommand | EquipGearCommand
 
 export function isVisitorCommand(command: FarmCommand): command is VisitorCommand {
-  return command.type === FARM_COMMAND.cast || command.type === FARM_COMMAND.reel
+  return (
+    command.type === FARM_COMMAND.cast ||
+    command.type === FARM_COMMAND.reel ||
+    command.type === FARM_COMMAND.equipFishingGear
+  )
 }
 
 /** The longest item id a message may carry (ids are short slugs). */

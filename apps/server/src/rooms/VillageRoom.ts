@@ -37,7 +37,6 @@ import {
   isAnimalKind,
   buySeedAtStall,
   buyFishingGear,
-  equipFishingGear,
   giveFirstCan,
   type FishingGearReply,
   isForgeTool,
@@ -235,7 +234,6 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     this.onMessage(VILLAGE_MSG.talk, (client, message) => this.onTalk(client, message))
     this.onMessage(VILLAGE_MSG.orderFishingGear, (client, message) => this.onFishingGear(client, message, 'order'))
     this.onMessage(VILLAGE_MSG.buyFishingGear, (client, message) => this.onFishingGear(client, message, 'buy'))
-    this.onMessage(VILLAGE_MSG.equipFishingGear, (client, message) => this.onFishingGear(client, message, 'equip'))
     this.onMessage(VILLAGE_MSG.stallSell, (client, message) => this.onStallSell(client, message))
     this.onMessage(VILLAGE_MSG.buyAnimal, (client, message: unknown) => {
       if (isRecord(message) && isAnimalKind(message.kind)) this.onBuyAnimal(client, message.kind)
@@ -386,31 +384,29 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     return villagerMoments(doc, now, { raining: this.sky.isRaining(), frost: farmFrost >= FROST_SHARE })
   }
 
-  private onFishingGear(client: SeatClient, message: unknown, action: FishingGearReply['action']): void {
+  private onFishingGear(client: SeatClient, message: unknown, action: 'buy' | 'order'): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const session = client.userData
     if (!farmer || !session || !isRecord(message) || typeof message.itemId !== 'string') return
     const doc = this.deps.store.getPlayer(session.auth.playerId)
     if (!doc) return
-    const qty = action === 'equip' ? 1 : message.qty
+    const { qty } = message
     if (typeof qty !== 'number' || !Number.isSafeInteger(qty)) return
     const now = this.deps.now()
     const at = { x: farmer.x, y: farmer.y }
     const refusal =
-      action === 'equip'
-        ? equipFishingGear(doc, message.itemId, now)
-        : action === 'order'
-          ? buyFishingGear(
-              doc,
-              message.itemId,
-              qty,
-              isNearFishingBoard(this.deps.maps.village, at, POSITION_SLACK_TILES),
-              now,
-              now,
-            )
-          : buyFishingGear(doc, message.itemId, qty, this.npcs.isAtPost('ana', at, now), now)
+      action === 'order'
+        ? buyFishingGear(
+            doc,
+            message.itemId,
+            qty,
+            isNearFishingBoard(this.deps.maps.village, at, POSITION_SLACK_TILES),
+            now,
+            now,
+          )
+        : buyFishingGear(doc, message.itemId, qty, this.npcs.isAtPost('ana', at, now), now)
     if (!refusal) this.deps.store.markPlayerDirty(doc.id)
-    client.send(VILLAGE_MSG.fishingGearResult, {
+    client.send(FARM_MSG.fishingGearResult, {
       action,
       doc,
       itemId: message.itemId,

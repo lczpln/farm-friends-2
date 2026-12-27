@@ -9,6 +9,7 @@ import {
   type TiledMap,
   doorAt,
   doorCentre,
+  FARM_COMMAND,
   FARM_MSG,
   GroundTileset,
   loadTiledMap,
@@ -53,8 +54,10 @@ import { DebugOverlay } from '../debug/DebugOverlay'
 import { DEBUG_HOUR, DEBUG_SKY } from '../debug/debugFlags'
 import { reportClientError } from '../debug/errorReporter'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
+import { heldToolsKey } from '../entities/heldTools'
 import { Player } from '../entities/Player'
 import { createBagView } from '../farm/bagViews'
+import { tellGear } from '../fishing/GearSwitch'
 import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
@@ -288,6 +291,10 @@ export class RiverScene extends Phaser.Scene {
       arrival.look,
       this.store.doc.tools.tiers,
     )
+    this.store.watch(
+      (doc) => heldToolsKey(doc.tools.tiers),
+      () => this.player.wearTools(this.store.doc.tools.tiers),
+    )
     this.lighting.carry(this.player.sprite)
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
@@ -338,7 +345,13 @@ export class RiverScene extends Phaser.Scene {
       gift: (name) => this.gifts.start(name),
     })
     this.hud.updateTheftNews(this.store.now())
-    this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id), this.store, fishingBusy)
+    this.bag = new BagPanel(
+      this,
+      [createBagView(this.store.doc, undefined, (id) => this.equipGear(id))],
+      (id) => this.audio.play(id),
+      this.store,
+      fishingBusy,
+    )
     this.toast = new Toast(this)
     this.voice = new SceneVoice(this, {
       room,
@@ -630,6 +643,12 @@ export class RiverScene extends Phaser.Scene {
         choice.tile,
       )
     }
+  }
+
+  /** Changes the rod or the bait on the bank: the prediction shows it at once and the room confirms. */
+  private equipGear(itemId: string): void {
+    const { refusal } = this.session.run({ type: FARM_COMMAND.equipFishingGear, itemId })
+    tellGear({ store: this.store, bag: this.bag, toast: this.toast, audio: this.audio }, itemId, !!refusal)
   }
 
   private poseAngler(state: FishingState): void {

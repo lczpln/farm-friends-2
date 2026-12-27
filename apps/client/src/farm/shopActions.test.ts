@@ -469,6 +469,9 @@ describe('the shop adapters', () => {
     doc.fishing.bait = bait
     expect(action(rod)).toMatchObject({ label: 'Vara na mão', disabled: true })
     expect(action(bait)).toMatchObject({ label: 'Tirar do anzol' })
+    const visiting = { store: { doc, now: () => 0 }, canWork: false } as unknown as FarmSession
+    const visitorBag = createFarmBagViews(visiting, vi.fn(), vi.fn(), vi.fn(), equip).bag[0]!
+    expect(visitorBag.actionOf?.(visitorBag.entries().find((e) => e.itemId === bait)!)?.run).toBeDefined()
     const session = { store: { doc, now: () => 0 }, canWork: true } as unknown as FarmSession
     const ship = createFarmBagViews(session, vi.fn(), vi.fn(), vi.fn()).shipping[0]!
     expect(ship.entries().map((e) => e.itemId)).toEqual([bamboo, rod, bait])

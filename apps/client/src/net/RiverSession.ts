@@ -20,7 +20,7 @@ import { onRoomMessage } from './onRoomMessage'
 import type { PositionReporter } from './PositionReporter'
 import { PredictedPlay } from './PredictedPlay'
 
-/** Only fishing is done on the river: anything else is refused on the spot, as the room would. */
+/** Only fishing (and changing rod or bait) is done on the river: anything else is refused on the spot, as the room would. */
 const RIVER_REFUSAL: CommandOutcome = { refusal: 'cannot-till' }
 
 /**

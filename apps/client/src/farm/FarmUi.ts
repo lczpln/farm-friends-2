@@ -1,7 +1,6 @@
 import { waitWords } from '../ui/duration'
 import { FARM_COMMAND, FARM_REFUSAL, mealBlock, energyAt, isRodItem } from '@ff2/shared'
 import { SOUND } from '../constants/audio'
-import { ANA_SHOP } from '../constants/anaShop'
 import { SHOP_TEXT } from '../constants/shop'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
@@ -31,7 +30,8 @@ import { Veil } from '../ui/kit/Veil'
 import { LevelUpCelebration, type LevelUpGarden } from '../ui/levelUp/LevelUpCelebration'
 import { StarReveal } from '../ui/StarReveal'
 import { TakenOverPanel } from '../ui/TakenOverPanel'
-import { createFarmBagViews, type PlaceAction, equipMessage, type FarmBagViews } from './bagViews'
+import { tellGear } from '../fishing/GearSwitch'
+import { createFarmBagViews, type PlaceAction, type FarmBagViews } from './bagViews'
 import { FarmFeel } from './FarmFeel'
 import type { FarmSession } from './FarmSession'
 import type { ScreenSpace } from './ScreenSpace'
@@ -114,14 +114,8 @@ export class FarmUi {
       () => this.toast.show(BAG_FULL_NOTE.text, BAG_TAB_ICON.bag),
       (itemId) => {
         const { refusal } = session.run({ type: FARM_COMMAND.equipFishingGear, itemId })
-        if (refusal) {
-          this.audio.play(SOUND.denied)
-          this.toast.show(ANA_SHOP.unavailable)
-          return
-        }
-        this.audio.play(SOUND.toolTaken)
-        if (isRodItem(itemId)) parts.holdRod()
-        this.toast.showAbove(this.bag.isOpen ? this.bag.sheetTop : Infinity, equipMessage(store.doc, itemId), itemId)
+        if (!refusal && isRodItem(itemId)) parts.holdRod()
+        tellGear({ store, bag: this.bag, toast: this.toast, audio: this.audio }, itemId, !!refusal)
       },
       parts.placeAction,
       (level, seedId) => this.toast.show(SHOP_TEXT.plantLocked(level), seedId),

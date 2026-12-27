@@ -55,6 +55,7 @@ import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { Player } from '../entities/Player'
 import { SHOP_TEXT } from '../constants/shop'
 import { createBagView } from '../farm/bagViews'
+import { GearSwitch } from '../fishing/GearSwitch'
 import { FarmFeel } from '../farm/FarmFeel'
 import { ScreenSpace } from '../farm/ScreenSpace'
 import { WorkEffects } from '../farm/WorkEffects'
@@ -178,6 +179,7 @@ export class MineScene extends Phaser.Scene {
   /** Points at the way back from off the screen: the forest's tree on the first floor, the cart on every other. */
   private wayBackPin: PlacePin | undefined
   private bag!: BagPanel
+  private gear!: GearSwitch
   private gifts!: GiftFlow
   private toast!: Toast
   private occlusion!: OcclusionFade
@@ -400,14 +402,19 @@ export class MineScene extends Phaser.Scene {
     this.bag = new BagPanel(
       this,
       [
-        createBagView(this.store.doc, undefined, undefined, undefined, (level, seedId) =>
-          this.toast.show(SHOP_TEXT.plantLocked(level), seedId),
+        createBagView(
+          this.store.doc,
+          undefined,
+          (id) => this.gear.equip(id),
+          undefined,
+          (level, seedId) => this.toast.show(SHOP_TEXT.plantLocked(level), seedId),
         ),
       ],
       (id) => this.audio.play(id),
       this.store,
     )
     this.toast = new Toast(this)
+    this.gear = new GearSwitch(room, { store: this.store, bag: this.bag, toast: this.toast, audio: this.audio })
     this.voice = new SceneVoice(this, {
       room,
       farmers: this.remote,

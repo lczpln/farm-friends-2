@@ -738,7 +738,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       return
     }
     const parsed = parsePlayerCommand(message.command)
-    // A visiting friend only fishes (#405): anything else is not theirs to do here, and is refused like a malformed one.
+    // A visiting friend only fishes, with the rod and bait they like (#405): anything else is not theirs to do here, and is refused like a malformed one.
     if (!parsed || (!farmer.owner && !isVisitorCommand(parsed))) {
       // Not taken, so the seq stays free; the client starts again from the doc.
       this.refuse(client, seat.lastSeq, MALFORMED_COMMAND_REFUSAL)
@@ -787,7 +787,8 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       if (!this.state.arrumando && this.hasVisitor()) return this.refuse(client, message.seq, 'visita')
       this.endEdit(client)
     }
-    if (!farmer.owner && this.state.arrumando) return this.refuse(client, message.seq, 'visita')
+    const isOwnGear = parsed.type === FARM_COMMAND.equipFishingGear
+    if (!farmer.owner && this.state.arrumando && !isOwnGear) return this.refuse(client, message.seq, 'visita')
     const map = this.mapWith(parsed, farmer.area)
     const placeRefusal = this.placeRefusalOf(parsed, farmer, map)
     if (placeRefusal) {
