@@ -29,6 +29,13 @@ export interface SkyReading {
 export const FROST_SHARE = 0.5
 /** Threshold shared by the weather badge and fishing. */
 export const VISIBLE_RAIN_MM = 0.2
+const STORM_SHARE = 0.5
+
+/** Thunder and lightning require both visible rain and storm coverage. */
+export function isThunderstorm(sky: Pick<SkyReading, 'rainMm' | 'storm'>): boolean {
+  return sky.rainMm >= VISIBLE_RAIN_MM && sky.storm >= STORM_SHARE
+}
+
 /** From this fog on a place counts as foggy: the HUD's icon shows it and Danilo writes of it. */
 export const FOG_SHARE = 0.5
 

@@ -38,6 +38,7 @@ import type { ScreenSpace } from './ScreenSpace'
 
 export interface FarmUiParts {
   fishingBusy: () => boolean
+  interiorBusy: () => boolean
   session: FarmSession
   store: PlayerStore
   room: Room | undefined
@@ -94,7 +95,7 @@ export class FarmUi {
     })
     this.hud = new FarmHud(scene, store, {
       room,
-      causos: { feet: () => space.toScreen(player.sprite), blocked: () => this.bag.isOpen },
+      causos: { player, blocked: () => this.bag.isOpen, indoors: parts.interiorBusy },
       panelsBlocked: parts.fishingBusy,
       playerName: () => ownFarmerName(room),
       play: (id, semitones, gain) => this.audio.play(id, semitones, gain),

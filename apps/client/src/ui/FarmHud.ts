@@ -1,6 +1,9 @@
 import { FARM_MSG } from '@ff2/shared'
 import { sendIfOpen, type SendableRoom } from '../net/sendIfOpen'
-import { CausoCelebration, type CelebrationSource } from './menu/CausoCelebration'
+import { LuckyLightning } from '../world/LuckyLightning'
+import type { ListenableRoom } from '../net/onRoomMessage'
+import type { Player } from '../entities/Player'
+import { CausoCelebration } from './menu/CausoCelebration'
 import { THEFT_DISC } from '../constants/theft'
 import { DESKTOP_HUD_MARGIN, isDesktopLayout } from '../constants/render'
 import {
@@ -55,8 +58,8 @@ export interface HudSky {
 
 /** What the HUD's menu needs from its scene. */
 export interface FarmHudOptions {
-  room: SendableRoom | undefined
-  causos?: CelebrationSource
+  room: (SendableRoom & ListenableRoom) | undefined
+  causos?: { player: Player; blocked(): boolean; indoors?(): boolean }
   panelsBlocked?: () => boolean
   /** The player's character name (the menu's card). */
   playerName(): string
@@ -84,6 +87,7 @@ export interface FarmHudOptions {
 export class FarmHud {
   private readonly medal: LevelMedal
   private readonly energy: EnergyBar
+  private readonly lightning?: LuckyLightning
   private readonly coins: CoinPill
   private clearChange?: () => void
   private readonly changeRow = new ChangeRow(TRADE_FEEL.rowMs)
@@ -148,10 +152,23 @@ export class FarmHud {
     )
     if (options.causos) {
       const source = options.causos
+      const blocked = () => this.isMenuOpen || !!options.panelsBlocked?.() || source.blocked()
+      const lightning = new LuckyLightning(scene, source.player, {
+        blocked: () => blocked() || !!source.indoors?.(),
+        play: options.play,
+        energyCentre: () => this.energyCentre(),
+        land: () => {
+          this.updateEnergy(this.store.now())
+          this.energy.showNumber()
+          this.pulseEnergy()
+        },
+      })
+      this.lightning = lightning
+      if (options.room) lightning.listen(options.room)
       this.host(
         new CausoCelebration(scene, this.store, {
-          feet: source.feet,
-          blocked: () => this.isMenuOpen || !!options.panelsBlocked?.() || source.blocked(),
+          feet: () => lightning.feet(),
+          blocked: () => lightning.busy || blocked(),
           top: () => this.bottom + 8,
           play: options.play,
           open: (id) => {
@@ -512,7 +529,9 @@ export class FarmHud {
     const doc = this.store.doc
     this.mealTag.update(now)
     this.theftTag.setMealBeside(this.mealTag.isVisible)
-    this.energy.set(Math.floor(energyAt(doc.energy, now)), doc.energy.max)
+    // Only hold back the flying reward. Spending and regeneration still come from the live document.
+    const pending = this.lightning?.inFlight ?? 0
+    this.energy.set(Math.max(0, Math.floor(energyAt(doc.energy, now)) - pending), doc.energy.max)
   }
 
   /** Hides the sun/moon clock where there is no day and night (the mine, #180). */

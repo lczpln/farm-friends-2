@@ -17,6 +17,7 @@ import {
   PLAYER_GROUP_MAX,
   type Vec2,
   BLOCK_ORDER,
+  trailStretchesOf,
   STALL_MSG,
   stallSpotOf,
   type GateStallReply,
@@ -27,7 +28,7 @@ import type { NewTrailGate, OwnedTrailFarm } from '../social/TrailService'
 import { openRoomVoice } from '../voice/roomVoice'
 import { STEP_OFF_REACH_TILES } from './constants'
 import { MapRoom, type MapRoomDeps, type Place, type SeatClient } from './MapRoom'
-import { SKY_CHECK_MS, TrailSkyFeed, type SkySource } from './skyFeed'
+import { TrailSkyFeed, type SkySource } from './skyFeed'
 import { answerTravel } from './travel'
 import type { TrailMapBuilder } from './trailMaps'
 import { applyMove, isRecord, nearestFreeSpot } from './walking'
@@ -92,8 +93,8 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
     for (const action of ['put', 'withdraw', 'collect', 'buy'] as const) {
       this.onMessage(STALL_MSG[action], (client, message) => this.onStall(client, action, message))
     }
-    this.skies = new TrailSkyFeed(this.deps.weather, BLOCK_ORDER)
-    this.clock.setInterval(() => this.skies.tick((type, message) => this.broadcast(type, message)), SKY_CHECK_MS)
+    this.skies = new TrailSkyFeed(this.deps.weather, BLOCK_ORDER, trailStretchesOf(this.map))
+    this.watchSky(this.skies, () => this.skies.tick((type, message) => this.broadcast(type, message)))
   }
 
   override onDispose(): void {
