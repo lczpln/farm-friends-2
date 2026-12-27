@@ -8,7 +8,7 @@
    "shape": {
     "solid": "box",
     "size": [
-     84,
+     74,
      8,
      44
     ],
@@ -30,7 +30,7 @@
      {
       "solid": "box",
       "size": [
-       82,
+       72,
        112,
        42
       ],
@@ -43,7 +43,7 @@
      {
       "solid": "box",
       "size": [
-       70,
+       60,
        54,
        18
       ],
@@ -62,7 +62,7 @@
    "shape": {
     "solid": "box",
     "size": [
-     70,
+     60,
      54,
      2
     ],
@@ -84,7 +84,7 @@
      {
       "solid": "box",
       "size": [
-       70,
+       60,
        4,
        14
       ],
@@ -97,7 +97,7 @@
      {
       "solid": "box",
       "size": [
-       70,
+       60,
        2,
        14
       ],
@@ -119,7 +119,7 @@
    "shape": {
     "solid": "box",
     "size": [
-     92,
+     82,
      7,
      48
     ],
@@ -136,7 +136,7 @@
    "shape": {
     "solid": "box",
     "size": [
-     86,
+     76,
      6,
      48
     ],
@@ -155,12 +155,12 @@
      {
       "solid": "box",
       "size": [
-       30,
+       27,
        36,
        3
       ],
       "at": [
-       -18,
+       -16,
        32,
        21
       ]
@@ -168,12 +168,12 @@
      {
       "solid": "box",
       "size": [
-       30,
+       27,
        36,
        3
       ],
       "at": [
-       18,
+       16,
        32,
        21
       ]
@@ -214,7 +214,7 @@
    "id": "pratos",
    "pixels": {
     "at": [
-     -7,
+     -6,
      90,
      0
     ],
@@ -228,13 +228,13 @@
      "b": "@agua"
     },
     "rows": [
-     "..ppp....ppp....ppp...",
-     ".pbbbp..pbbbp..pbbbp..",
-     "pbpppbppbpppbppbpppbp.",
-     "pbpPpbppbpPpbppbpPpbp.",
-     "pbpppbppbpppbppbpppbp.",
-     ".pbbbp..pbbbp..pbbbp..",
-     "..ppp....ppp....ppp..."
+     "..ppp......ppp..",
+     ".pbbbp....pbbbp.",
+     "pbpppbp..pbpppbp",
+     "pbpPpbp..pbpPpbp",
+     "pbpppbp..pbpppbp",
+     ".pbbbp....pbbbp.",
+     "..ppp......ppp.."
     ]
    }
   },
@@ -242,7 +242,7 @@
    "id": "canecas",
    "pixels": {
     "at": [
-     -7,
+     -6,
      63,
      0
     ],
@@ -254,17 +254,15 @@
      "c": "@agua",
      "C": "@agua+2",
      "h": "@algodao",
-     "p": "@agua+1",
-     "t": "@tijolo+1",
-     "T": "@tijolo+3"
+     "a": "@agua+3"
     },
     "rows": [
-     "hhhhh...hhhhh...ttt.",
-     "cCCccpp.cCCccpp.tTtt",
-     "cCCcc.p.cCCcc.p.TTtt",
-     "cCCccpp.cCCccpp.TTtt",
-     "cCCcc...cCCcc...tTtt",
-     ".ccc.....ccc....ttt."
+     "hhhhh....hhhhh..",
+     "cCCccaa..cCCccaa",
+     "cCCcc.a..cCCcc.a",
+     "cCCccaa..cCCccaa",
+     "cCCcc....cCCcc..",
+     ".ccc......ccc..."
     ]
    }
   }

@@ -22,6 +22,88 @@
    "outline": false
   },
   {
+   "id": "trinca",
+   "outline": false,
+   "pixels": {
+    "at": [
+     -60,
+     0,
+     60
+    ],
+    "on": {
+     "part": "ladrilho",
+     "face": "top"
+    },
+    "legend": {
+     "d": "@tijolo-1",
+     "m": "@tijolo",
+     "l": "@tijolo+2"
+    },
+    "rows": [
+     "d.........",
+     ".d........",
+     ".dl.......",
+     "..dd......",
+     "...ldd....",
+     ".....ldd..",
+     ".......ld.",
+     "........d."
+    ]
+   }
+  },
+  {
+   "id": "lasca",
+   "outline": false,
+   "pixels": {
+    "at": [
+     84,
+     0,
+     170
+    ],
+    "on": {
+     "part": "ladrilho",
+     "face": "top"
+    },
+    "legend": {
+     "d": "@tijolo-1",
+     "m": "@tijolo",
+     "l": "@tijolo+2"
+    },
+    "rows": [
+     "mmdd",
+     "mdd.",
+     "dd..",
+     "d..."
+    ]
+   }
+  },
+  {
+   "id": "gasto",
+   "outline": false,
+   "pixels": {
+    "at": [
+     20,
+     0,
+     215
+    ],
+    "on": {
+     "part": "ladrilho",
+     "face": "top"
+    },
+    "legend": {
+     "d": "@tijolo-1",
+     "m": "@tijolo",
+     "l": "@tijolo+2"
+    },
+    "rows": [
+     ".d......",
+     "d.l..d..",
+     "..d.l...",
+     ".l....d."
+    ]
+   }
+  },
+  {
    "id": "filete",
    "material": "@tijolo",
    "shape": {
