@@ -5,7 +5,7 @@
  "name": "pecas",
  "tilewidth": 690,
  "tileheight": 732,
- "tilecount": 560,
+ "tilecount": 587,
  "columns": 0,
  "margin": 0,
  "spacing": 0,
@@ -18106,6 +18106,622 @@
   },
   {
    "id": 411,
+   "image": "pecas/morcego.png",
+   "imagewidth": 16,
+   "imageheight": 24,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego"
+    }
+   ]
+  },
+  {
+   "id": 412,
+   "image": "pecas/morcego.png",
+   "imagewidth": 16,
+   "imageheight": 24,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "sono"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_sono"
+    }
+   ]
+  },
+  {
+   "id": 413,
+   "image": "pecas/morcego_albino-sono.png",
+   "imagewidth": 16,
+   "imageheight": 24,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "albino-sono"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_albino-sono"
+    }
+   ]
+  },
+  {
+   "id": 414,
+   "image": "pecas/morcego_alerta.png",
+   "imagewidth": 16,
+   "imageheight": 24,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "alerta"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_alerta"
+    }
+   ]
+  },
+  {
+   "id": 415,
+   "image": "pecas/morcego_albino-alerta.png",
+   "imagewidth": 16,
+   "imageheight": 24,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "albino-alerta"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_albino-alerta"
+    }
+   ]
+  },
+  {
+   "id": 416,
+   "image": "pecas/morcego_solta.png",
+   "imagewidth": 26,
+   "imageheight": 24,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "solta"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_solta"
+    }
+   ]
+  },
+  {
+   "id": 417,
+   "image": "pecas/morcego_albino-solta.png",
+   "imagewidth": 26,
+   "imageheight": 24,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "albino-solta"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_albino-solta"
+    }
+   ]
+  },
+  {
+   "id": 418,
+   "image": "pecas/morcego_salto.png",
+   "imagewidth": 32,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "salto"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_salto"
+    }
+   ]
+  },
+  {
+   "id": 419,
+   "image": "pecas/morcego_albino-salto.png",
+   "imagewidth": 32,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "albino-salto"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_albino-salto"
+    }
+   ]
+  },
+  {
+   "id": 420,
+   "image": "pecas/morcego_mergulho.png",
+   "imagewidth": 32,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "mergulho"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_mergulho"
+    }
+   ]
+  },
+  {
+   "id": 421,
+   "image": "pecas/morcego_albino-mergulho.png",
+   "imagewidth": 32,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "albino-mergulho"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_albino-mergulho"
+    }
+   ]
+  },
+  {
+   "id": 422,
+   "image": "pecas/morcego_ergue.png",
+   "imagewidth": 32,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "ergue"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_ergue"
+    }
+   ]
+  },
+  {
+   "id": 423,
+   "image": "pecas/morcego_albino-ergue.png",
+   "imagewidth": 32,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "albino-ergue"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_albino-ergue"
+    }
+   ]
+  },
+  {
+   "id": 424,
+   "image": "pecas/morcego_sobe.png",
+   "imagewidth": 28,
+   "imageheight": 24,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "sobe"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_sobe"
+    }
+   ]
+  },
+  {
+   "id": 425,
+   "image": "pecas/morcego_albino-sobe.png",
+   "imagewidth": 28,
+   "imageheight": 24,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "albino-sobe"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_albino-sobe"
+    }
+   ]
+  },
+  {
+   "id": 426,
+   "image": "pecas/morcego_alto.png",
+   "imagewidth": 34,
+   "imageheight": 26,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "alto"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_alto"
+    }
+   ]
+  },
+  {
+   "id": 427,
+   "image": "pecas/morcego_albino-alto.png",
+   "imagewidth": 34,
+   "imageheight": 26,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "albino-alto"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_albino-alto"
+    }
+   ]
+  },
+  {
+   "id": 428,
+   "image": "pecas/morcego_abre.png",
+   "imagewidth": 34,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "abre"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_abre"
+    }
+   ]
+  },
+  {
+   "id": 429,
+   "image": "pecas/morcego_albino-abre.png",
+   "imagewidth": 34,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "albino-abre"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_albino-abre"
+    }
+   ]
+  },
+  {
+   "id": 430,
+   "image": "pecas/morcego_plana.png",
+   "imagewidth": 34,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "plana"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_plana"
+    }
+   ]
+  },
+  {
+   "id": 431,
+   "image": "pecas/morcego_albino-plana.png",
+   "imagewidth": 34,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "albino-plana"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_albino-plana"
+    }
+   ]
+  },
+  {
+   "id": 432,
+   "image": "pecas/morcego_desce.png",
+   "imagewidth": 34,
+   "imageheight": 24,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "desce"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_desce"
+    }
+   ]
+  },
+  {
+   "id": 433,
+   "image": "pecas/morcego_albino-desce.png",
+   "imagewidth": 34,
+   "imageheight": 24,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "albino-desce"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_albino-desce"
+    }
+   ]
+  },
+  {
+   "id": 434,
+   "image": "pecas/morcego_baixo.png",
+   "imagewidth": 26,
+   "imageheight": 24,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "baixo"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_baixo"
+    }
+   ]
+  },
+  {
+   "id": 435,
+   "image": "pecas/morcego_albino-baixo.png",
+   "imagewidth": 26,
+   "imageheight": 24,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "albino-baixo"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_albino-baixo"
+    }
+   ]
+  },
+  {
+   "id": 436,
+   "image": "pecas/morcego_dobra.png",
+   "imagewidth": 22,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "dobra"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_dobra"
+    }
+   ]
+  },
+  {
+   "id": 437,
+   "image": "pecas/morcego_albino-dobra.png",
+   "imagewidth": 22,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "morcego"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "albino-dobra"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "morcego_albino-dobra"
+    }
+   ]
+  },
+  {
+   "id": 438,
    "image": "pecas/mural.png",
    "imagewidth": 108,
    "imageheight": 180,
@@ -18163,7 +18779,7 @@
    }
   },
   {
-   "id": 412,
+   "id": 439,
    "image": "pecas/ninho.png",
    "imagewidth": 38,
    "imageheight": 48,
@@ -18181,7 +18797,7 @@
    ]
   },
   {
-   "id": 413,
+   "id": 440,
    "image": "pecas/ninho.png",
    "imagewidth": 38,
    "imageheight": 48,
@@ -18204,7 +18820,7 @@
    ]
   },
   {
-   "id": 414,
+   "id": 441,
    "image": "pecas/ninho_egg.png",
    "imagewidth": 38,
    "imageheight": 48,
@@ -18227,7 +18843,7 @@
    ]
   },
   {
-   "id": 415,
+   "id": 442,
    "image": "pecas/oratorio.png",
    "imagewidth": 132,
    "imageheight": 252,
@@ -18285,7 +18901,7 @@
    }
   },
   {
-   "id": 416,
+   "id": 443,
    "image": "pecas/parreira.png",
    "imagewidth": 66,
    "imageheight": 126,
@@ -18343,7 +18959,7 @@
    }
   },
   {
-   "id": 417,
+   "id": 444,
    "image": "pecas/parreira_muda.png",
    "imagewidth": 66,
    "imageheight": 112,
@@ -18406,7 +19022,7 @@
    }
   },
   {
-   "id": 418,
+   "id": 445,
    "image": "pecas/parreira_jovem.png",
    "imagewidth": 66,
    "imageheight": 126,
@@ -18469,7 +19085,7 @@
    }
   },
   {
-   "id": 419,
+   "id": 446,
    "image": "pecas/parreira_adulta.png",
    "imagewidth": 66,
    "imageheight": 126,
@@ -18532,7 +19148,7 @@
    }
   },
   {
-   "id": 420,
+   "id": 447,
    "image": "pecas/parreira.png",
    "imagewidth": 66,
    "imageheight": 126,
@@ -18595,7 +19211,7 @@
    }
   },
   {
-   "id": 421,
+   "id": 448,
    "image": "pecas/passaro-baixo.png",
    "imagewidth": 14,
    "imageheight": 10,
@@ -18613,7 +19229,7 @@
    ]
   },
   {
-   "id": 422,
+   "id": 449,
    "image": "pecas/passaro-cima.png",
    "imagewidth": 16,
    "imageheight": 16,
@@ -18631,7 +19247,7 @@
    ]
   },
   {
-   "id": 423,
+   "id": 450,
    "image": "pecas/passaro-meio.png",
    "imagewidth": 16,
    "imageheight": 12,
@@ -18649,7 +19265,7 @@
    ]
   },
   {
-   "id": 424,
+   "id": 451,
    "image": "pecas/pedra-chata.png",
    "imagewidth": 42,
    "imageheight": 20,
@@ -18667,7 +19283,7 @@
    ]
   },
   {
-   "id": 425,
+   "id": 452,
    "image": "pecas/pedra-chata_laje.png",
    "imagewidth": 28,
    "imageheight": 20,
@@ -18690,7 +19306,7 @@
    ]
   },
   {
-   "id": 426,
+   "id": 453,
    "image": "pecas/pedra-chata.png",
    "imagewidth": 42,
    "imageheight": 20,
@@ -18713,7 +19329,7 @@
    ]
   },
   {
-   "id": 427,
+   "id": 454,
    "image": "pecas/pedra-chata_trio.png",
    "imagewidth": 46,
    "imageheight": 20,
@@ -18736,7 +19352,7 @@
    ]
   },
   {
-   "id": 428,
+   "id": 455,
    "image": "pecas/pedra-passagem.png",
    "imagewidth": 74,
    "imageheight": 100,
@@ -18794,7 +19410,7 @@
    }
   },
   {
-   "id": 429,
+   "id": 456,
    "image": "pecas/pedra-passagem_quebrada.png",
    "imagewidth": 84,
    "imageheight": 48,
@@ -18857,7 +19473,7 @@
    }
   },
   {
-   "id": 430,
+   "id": 457,
    "image": "pecas/pedrinhas.png",
    "imagewidth": 18,
    "imageheight": 20,
@@ -18875,7 +19491,7 @@
    ]
   },
   {
-   "id": 431,
+   "id": 458,
    "image": "pecas/pedrinhas_p.png",
    "imagewidth": 8,
    "imageheight": 12,
@@ -18898,7 +19514,7 @@
    ]
   },
   {
-   "id": 432,
+   "id": 459,
    "image": "pecas/pedrinhas.png",
    "imagewidth": 18,
    "imageheight": 20,
@@ -18921,7 +19537,7 @@
    ]
   },
   {
-   "id": 433,
+   "id": 460,
    "image": "pecas/pedrinhas_g.png",
    "imagewidth": 24,
    "imageheight": 28,
@@ -18944,7 +19560,7 @@
    ]
   },
   {
-   "id": 434,
+   "id": 461,
    "image": "pecas/pedrinhas_dupla.png",
    "imagewidth": 14,
    "imageheight": 12,
@@ -18967,7 +19583,7 @@
    ]
   },
   {
-   "id": 435,
+   "id": 462,
    "image": "pecas/pedrinhas_cinco.png",
    "imagewidth": 16,
    "imageheight": 20,
@@ -18990,7 +19606,7 @@
    ]
   },
   {
-   "id": 436,
+   "id": 463,
    "image": "pecas/pedrinhas_trio.png",
    "imagewidth": 18,
    "imageheight": 14,
@@ -19013,7 +19629,7 @@
    ]
   },
   {
-   "id": 437,
+   "id": 464,
    "image": "pecas/pilha-de-lenha.png",
    "imagewidth": 58,
    "imageheight": 70,
@@ -19071,7 +19687,7 @@
    }
   },
   {
-   "id": 438,
+   "id": 465,
    "image": "pecas/pinheiro-frio.png",
    "imagewidth": 106,
    "imageheight": 350,
@@ -19129,7 +19745,7 @@
    }
   },
   {
-   "id": 439,
+   "id": 466,
    "image": "pecas/pinheiro.png",
    "imagewidth": 104,
    "imageheight": 318,
@@ -19187,7 +19803,7 @@
    }
   },
   {
-   "id": 440,
+   "id": 467,
    "image": "pecas/pinheiro_araucaria.png",
    "imagewidth": 202,
    "imageheight": 328,
@@ -19250,7 +19866,7 @@
    }
   },
   {
-   "id": 441,
+   "id": 468,
    "image": "pecas/pinheiro_araucaria-b.png",
    "imagewidth": 188,
    "imageheight": 284,
@@ -19313,7 +19929,7 @@
    }
   },
   {
-   "id": 442,
+   "id": 469,
    "image": "pecas/pinheiro_largo.png",
    "imagewidth": 110,
    "imageheight": 276,
@@ -19376,7 +19992,7 @@
    }
   },
   {
-   "id": 443,
+   "id": 470,
    "image": "pecas/pinheiro_velho.png",
    "imagewidth": 122,
    "imageheight": 332,
@@ -19439,7 +20055,7 @@
    }
   },
   {
-   "id": 444,
+   "id": 471,
    "image": "pecas/pinheiro_araucaria-jovem.png",
    "imagewidth": 132,
    "imageheight": 254,
@@ -19502,7 +20118,7 @@
    }
   },
   {
-   "id": 445,
+   "id": 472,
    "image": "pecas/pinheiro_araucaria-alta.png",
    "imagewidth": 196,
    "imageheight": 362,
@@ -19565,7 +20181,7 @@
    }
   },
   {
-   "id": 446,
+   "id": 473,
    "image": "pecas/placa-arrumando.png",
    "imagewidth": 114,
    "imageheight": 80,
@@ -19583,7 +20199,7 @@
    ]
   },
   {
-   "id": 447,
+   "id": 474,
    "image": "pecas/placa-banca-aberta.png",
    "imagewidth": 52,
    "imageheight": 62,
@@ -19641,7 +20257,7 @@
    }
   },
   {
-   "id": 448,
+   "id": 475,
    "image": "pecas/placa-banca-fechada.png",
    "imagewidth": 52,
    "imageheight": 62,
@@ -19699,7 +20315,7 @@
    }
   },
   {
-   "id": 449,
+   "id": 476,
    "image": "pecas/placa-com-nome.png",
    "imagewidth": 90,
    "imageheight": 120,
@@ -19757,7 +20373,7 @@
    }
   },
   {
-   "id": 450,
+   "id": 477,
    "image": "pecas/placa-decoracao-da-semana.png",
    "imagewidth": 110,
    "imageheight": 84,
@@ -19775,7 +20391,7 @@
    ]
   },
   {
-   "id": 451,
+   "id": 478,
    "image": "pecas/placa-fazenda.png",
    "imagewidth": 96,
    "imageheight": 116,
@@ -19833,7 +20449,7 @@
    }
   },
   {
-   "id": 452,
+   "id": 479,
    "image": "pecas/placa-mata.png",
    "imagewidth": 90,
    "imageheight": 120,
@@ -19891,7 +20507,7 @@
    }
   },
   {
-   "id": 453,
+   "id": 480,
    "image": "pecas/placa-morro.png",
    "imagewidth": 154,
    "imageheight": 162,
@@ -19949,7 +20565,7 @@
    }
   },
   {
-   "id": 454,
+   "id": 481,
    "image": "pecas/placa-vila-trilha.png",
    "imagewidth": 132,
    "imageheight": 162,
@@ -20007,7 +20623,7 @@
    }
   },
   {
-   "id": 455,
+   "id": 482,
    "image": "pecas/placa-vila.png",
    "imagewidth": 106,
    "imageheight": 162,
@@ -20065,7 +20681,7 @@
    }
   },
   {
-   "id": 456,
+   "id": 483,
    "image": "pecas/placa.png",
    "imagewidth": 50,
    "imageheight": 88,
@@ -20123,7 +20739,7 @@
    }
   },
   {
-   "id": 457,
+   "id": 484,
    "image": "pecas/poco.png",
    "imagewidth": 144,
    "imageheight": 234,
@@ -20181,7 +20797,7 @@
    }
   },
   {
-   "id": 458,
+   "id": 485,
    "image": "pecas/ponte.png",
    "imagewidth": 136,
    "imageheight": 126,
@@ -20199,7 +20815,7 @@
    ]
   },
   {
-   "id": 459,
+   "id": 486,
    "image": "pecas/ponte.png",
    "imagewidth": 136,
    "imageheight": 126,
@@ -20222,7 +20838,7 @@
    ]
   },
   {
-   "id": 460,
+   "id": 487,
    "image": "pecas/ponte_ruina.png",
    "imagewidth": 136,
    "imageheight": 124,
@@ -20245,7 +20861,7 @@
    ]
   },
   {
-   "id": 461,
+   "id": 488,
    "image": "pecas/ponte_chegada.png",
    "imagewidth": 328,
    "imageheight": 166,
@@ -20268,7 +20884,7 @@
    ]
   },
   {
-   "id": 462,
+   "id": 489,
    "image": "pecas/ponte_inteira.png",
    "imagewidth": 192,
    "imageheight": 152,
@@ -20291,7 +20907,7 @@
    ]
   },
   {
-   "id": 463,
+   "id": 490,
    "image": "pecas/porteira.png",
    "imagewidth": 70,
    "imageheight": 96,
@@ -20349,7 +20965,7 @@
    }
   },
   {
-   "id": 464,
+   "id": 491,
    "image": "pecas/poste.png",
    "imagewidth": 62,
    "imageheight": 120,
@@ -20407,7 +21023,7 @@
    }
   },
   {
-   "id": 465,
+   "id": 492,
    "image": "pecas/pote.png",
    "imagewidth": 36,
    "imageheight": 94,
@@ -20425,7 +21041,7 @@
    ]
   },
   {
-   "id": 466,
+   "id": 493,
    "image": "pecas/pote_noite.png",
    "imagewidth": 36,
    "imageheight": 94,
@@ -20448,7 +21064,7 @@
    ]
   },
   {
-   "id": 467,
+   "id": 494,
    "image": "pecas/prensa.png",
    "imagewidth": 76,
    "imageheight": 158,
@@ -20506,7 +21122,7 @@
    }
   },
   {
-   "id": 468,
+   "id": 495,
    "image": "pecas/prensa.png",
    "imagewidth": 76,
    "imageheight": 158,
@@ -20569,7 +21185,7 @@
    }
   },
   {
-   "id": 469,
+   "id": 496,
    "image": "pecas/prensa_pressing.png",
    "imagewidth": 74,
    "imageheight": 140,
@@ -20632,7 +21248,7 @@
    }
   },
   {
-   "id": 470,
+   "id": 497,
    "image": "pecas/prensa_ready.png",
    "imagewidth": 76,
    "imageheight": 158,
@@ -20695,7 +21311,7 @@
    }
   },
   {
-   "id": 471,
+   "id": 498,
    "image": "pecas/presepio.png",
    "imagewidth": 110,
    "imageheight": 138,
@@ -20753,7 +21369,7 @@
    }
   },
   {
-   "id": 472,
+   "id": 499,
    "image": "pecas/quarto-assoalho.png",
    "imagewidth": 388,
    "imageheight": 210,
@@ -20771,7 +21387,7 @@
    ]
   },
   {
-   "id": 473,
+   "id": 500,
    "image": "pecas/quarto-parede.png",
    "imagewidth": 440,
    "imageheight": 352,
@@ -20789,7 +21405,7 @@
    ]
   },
   {
-   "id": 474,
+   "id": 501,
    "image": "pecas/quarto-soleira.png",
    "imagewidth": 66,
    "imageheight": 50,
@@ -20807,7 +21423,7 @@
    ]
   },
   {
-   "id": 475,
+   "id": 502,
    "image": "pecas/rabanete.png",
    "imagewidth": 28,
    "imageheight": 54,
@@ -20825,7 +21441,7 @@
    ]
   },
   {
-   "id": 476,
+   "id": 503,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -20848,7 +21464,7 @@
    ]
   },
   {
-   "id": 477,
+   "id": 504,
    "image": "pecas/abobora_broto.png",
    "imagewidth": 14,
    "imageheight": 20,
@@ -20871,7 +21487,7 @@
    ]
   },
   {
-   "id": 478,
+   "id": 505,
    "image": "pecas/rabanete_jovem.png",
    "imagewidth": 22,
    "imageheight": 30,
@@ -20894,7 +21510,7 @@
    ]
   },
   {
-   "id": 479,
+   "id": 506,
    "image": "pecas/rabanete.png",
    "imagewidth": 28,
    "imageheight": 54,
@@ -20917,7 +21533,7 @@
    ]
   },
   {
-   "id": 480,
+   "id": 507,
    "image": "pecas/radio-de-pilha.png",
    "imagewidth": 72,
    "imageheight": 76,
@@ -20975,7 +21591,7 @@
    }
   },
   {
-   "id": 481,
+   "id": 508,
    "image": "pecas/rasgo-dobra-0.png",
    "imagewidth": 12,
    "imageheight": 174,
@@ -21033,7 +21649,7 @@
    }
   },
   {
-   "id": 482,
+   "id": 509,
    "image": "pecas/rasgo-dobra-1.png",
    "imagewidth": 20,
    "imageheight": 174,
@@ -21091,7 +21707,7 @@
    }
   },
   {
-   "id": 483,
+   "id": 510,
    "image": "pecas/rasgo-dobra-2.png",
    "imagewidth": 28,
    "imageheight": 172,
@@ -21149,7 +21765,7 @@
    }
   },
   {
-   "id": 484,
+   "id": 511,
    "image": "pecas/rasgo-dobra-3.png",
    "imagewidth": 34,
    "imageheight": 174,
@@ -21207,7 +21823,7 @@
    }
   },
   {
-   "id": 485,
+   "id": 512,
    "image": "pecas/rasgo-dobra-4.png",
    "imagewidth": 40,
    "imageheight": 172,
@@ -21265,7 +21881,7 @@
    }
   },
   {
-   "id": 486,
+   "id": 513,
    "image": "pecas/rasgo-dobra-5.png",
    "imagewidth": 46,
    "imageheight": 172,
@@ -21323,7 +21939,7 @@
    }
   },
   {
-   "id": 487,
+   "id": 514,
    "image": "pecas/rasgo-fundo.png",
    "imagewidth": 292,
    "imageheight": 186,
@@ -21381,7 +21997,7 @@
    }
   },
   {
-   "id": 488,
+   "id": 515,
    "image": "pecas/rasgo-relogio.png",
    "imagewidth": 22,
    "imageheight": 40,
@@ -21399,7 +22015,7 @@
    ]
   },
   {
-   "id": 489,
+   "id": 516,
    "image": "pecas/rasgo-termometro.png",
    "imagewidth": 12,
    "imageheight": 40,
@@ -21417,7 +22033,7 @@
    ]
   },
   {
-   "id": 490,
+   "id": 517,
    "image": "pecas/rede.png",
    "imagewidth": 178,
    "imageheight": 178,
@@ -21475,7 +22091,7 @@
    }
   },
   {
-   "id": 491,
+   "id": 518,
    "image": "pecas/regador.png",
    "imagewidth": 30,
    "imageheight": 38,
@@ -21533,7 +22149,7 @@
    }
   },
   {
-   "id": 492,
+   "id": 519,
    "image": "pecas/rocha.png",
    "imagewidth": 32,
    "imageheight": 30,
@@ -21591,7 +22207,7 @@
    }
   },
   {
-   "id": 493,
+   "id": 520,
    "image": "pecas/rocha.png",
    "imagewidth": 32,
    "imageheight": 30,
@@ -21654,7 +22270,7 @@
    }
   },
   {
-   "id": 494,
+   "id": 521,
    "image": "pecas/rocha_grande.png",
    "imagewidth": 68,
    "imageheight": 88,
@@ -21717,7 +22333,7 @@
    }
   },
   {
-   "id": 495,
+   "id": 522,
    "image": "pecas/rocha_pequena-cobre.png",
    "imagewidth": 32,
    "imageheight": 30,
@@ -21780,7 +22396,7 @@
    }
   },
   {
-   "id": 496,
+   "id": 523,
    "image": "pecas/rocha_pequena-prata.png",
    "imagewidth": 32,
    "imageheight": 30,
@@ -21843,7 +22459,7 @@
    }
   },
   {
-   "id": 497,
+   "id": 524,
    "image": "pecas/rocha_pequena-ouro.png",
    "imagewidth": 32,
    "imageheight": 30,
@@ -21906,7 +22522,7 @@
    }
   },
   {
-   "id": 498,
+   "id": 525,
    "image": "pecas/rocha_grande-cobre.png",
    "imagewidth": 68,
    "imageheight": 88,
@@ -21969,7 +22585,7 @@
    }
   },
   {
-   "id": 499,
+   "id": 526,
    "image": "pecas/rocha_grande-prata.png",
    "imagewidth": 68,
    "imageheight": 88,
@@ -22032,7 +22648,7 @@
    }
   },
   {
-   "id": 500,
+   "id": 527,
    "image": "pecas/rocha_grande-ouro.png",
    "imagewidth": 68,
    "imageheight": 88,
@@ -22095,7 +22711,7 @@
    }
   },
   {
-   "id": 501,
+   "id": 528,
    "image": "pecas/rocha_pequena-ametista.png",
    "imagewidth": 32,
    "imageheight": 30,
@@ -22158,7 +22774,7 @@
    }
   },
   {
-   "id": 502,
+   "id": 529,
    "image": "pecas/rocha_pequena-topazio.png",
    "imagewidth": 32,
    "imageheight": 30,
@@ -22221,7 +22837,7 @@
    }
   },
   {
-   "id": 503,
+   "id": 530,
    "image": "pecas/rocha_pequena-diamante.png",
    "imagewidth": 32,
    "imageheight": 30,
@@ -22284,7 +22900,7 @@
    }
   },
   {
-   "id": 504,
+   "id": 531,
    "image": "pecas/rocha_grande-ametista.png",
    "imagewidth": 68,
    "imageheight": 88,
@@ -22347,7 +22963,7 @@
    }
   },
   {
-   "id": 505,
+   "id": 532,
    "image": "pecas/rocha_grande-topazio.png",
    "imagewidth": 68,
    "imageheight": 88,
@@ -22410,7 +23026,7 @@
    }
   },
   {
-   "id": 506,
+   "id": 533,
    "image": "pecas/rocha_grande-diamante.png",
    "imagewidth": 68,
    "imageheight": 88,
@@ -22473,7 +23089,7 @@
    }
   },
   {
-   "id": 507,
+   "id": 534,
    "image": "pecas/rochedo.png",
    "imagewidth": 76,
    "imageheight": 110,
@@ -22531,7 +23147,7 @@
    }
   },
   {
-   "id": 508,
+   "id": 535,
    "image": "pecas/roda-d-agua.png",
    "imagewidth": 224,
    "imageheight": 242,
@@ -22589,7 +23205,7 @@
    }
   },
   {
-   "id": 509,
+   "id": 536,
    "image": "pecas/semente-mao.png",
    "imagewidth": 6,
    "imageheight": 8,
@@ -22647,7 +23263,7 @@
    }
   },
   {
-   "id": 510,
+   "id": 537,
    "image": "pecas/silo.png",
    "imagewidth": 160,
    "imageheight": 314,
@@ -22705,7 +23321,7 @@
    }
   },
   {
-   "id": 511,
+   "id": 538,
    "image": "pecas/sino-de-vento.png",
    "imagewidth": 60,
    "imageheight": 122,
@@ -22763,7 +23379,7 @@
    }
   },
   {
-   "id": 512,
+   "id": 539,
    "image": "pecas/tapete-de-fuxico.png",
    "imagewidth": 88,
    "imageheight": 48,
@@ -22821,7 +23437,7 @@
    }
   },
   {
-   "id": 513,
+   "id": 540,
    "image": "pecas/termometro.png",
    "imagewidth": 30,
    "imageheight": 72,
@@ -22879,7 +23495,7 @@
    }
   },
   {
-   "id": 514,
+   "id": 541,
    "image": "pecas/tocha.png",
    "imagewidth": 34,
    "imageheight": 118,
@@ -22937,7 +23553,7 @@
    }
   },
   {
-   "id": 515,
+   "id": 542,
    "image": "pecas/toco.png",
    "imagewidth": 42,
    "imageheight": 42,
@@ -22995,7 +23611,7 @@
    }
   },
   {
-   "id": 516,
+   "id": 543,
    "image": "pecas/toco_muda.png",
    "imagewidth": 44,
    "imageheight": 132,
@@ -23058,7 +23674,7 @@
    }
   },
   {
-   "id": 517,
+   "id": 544,
    "image": "pecas/tomate.png",
    "imagewidth": 36,
    "imageheight": 96,
@@ -23076,7 +23692,7 @@
    ]
   },
   {
-   "id": 518,
+   "id": 545,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -23099,7 +23715,7 @@
    ]
   },
   {
-   "id": 519,
+   "id": 546,
    "image": "pecas/algodao_broto.png",
    "imagewidth": 14,
    "imageheight": 20,
@@ -23122,7 +23738,7 @@
    ]
   },
   {
-   "id": 520,
+   "id": 547,
    "image": "pecas/tomate_jovem.png",
    "imagewidth": 18,
    "imageheight": 28,
@@ -23145,7 +23761,7 @@
    ]
   },
   {
-   "id": 521,
+   "id": 548,
    "image": "pecas/tomate_flor.png",
    "imagewidth": 34,
    "imageheight": 92,
@@ -23168,7 +23784,7 @@
    ]
   },
   {
-   "id": 522,
+   "id": 549,
    "image": "pecas/tomate_verde.png",
    "imagewidth": 36,
    "imageheight": 96,
@@ -23191,7 +23807,7 @@
    ]
   },
   {
-   "id": 523,
+   "id": 550,
    "image": "pecas/tomate.png",
    "imagewidth": 36,
    "imageheight": 96,
@@ -23214,7 +23830,7 @@
    ]
   },
   {
-   "id": 524,
+   "id": 551,
    "image": "pecas/tora.png",
    "imagewidth": 26,
    "imageheight": 38,
@@ -23272,7 +23888,7 @@
    }
   },
   {
-   "id": 525,
+   "id": 552,
    "image": "pecas/torre.png",
    "imagewidth": 304,
    "imageheight": 732,
@@ -23330,7 +23946,7 @@
    }
   },
   {
-   "id": 526,
+   "id": 553,
    "image": "pecas/torre.png",
    "imagewidth": 304,
    "imageheight": 732,
@@ -23393,7 +24009,7 @@
    }
   },
   {
-   "id": 527,
+   "id": 554,
    "image": "pecas/torre_ruina.png",
    "imagewidth": 264,
    "imageheight": 608,
@@ -23456,7 +24072,7 @@
    }
   },
   {
-   "id": 528,
+   "id": 555,
    "image": "pecas/tufo.png",
    "imagewidth": 18,
    "imageheight": 26,
@@ -23474,7 +24090,7 @@
    ]
   },
   {
-   "id": 529,
+   "id": 556,
    "image": "pecas/tufo_p.png",
    "imagewidth": 10,
    "imageheight": 18,
@@ -23497,7 +24113,7 @@
    ]
   },
   {
-   "id": 530,
+   "id": 557,
    "image": "pecas/tufo.png",
    "imagewidth": 18,
    "imageheight": 26,
@@ -23520,7 +24136,7 @@
    ]
   },
   {
-   "id": 531,
+   "id": 558,
    "image": "pecas/tufo_g.png",
    "imagewidth": 24,
    "imageheight": 34,
@@ -23543,7 +24159,7 @@
    ]
   },
   {
-   "id": 532,
+   "id": 559,
    "image": "pecas/tufo_capim.png",
    "imagewidth": 14,
    "imageheight": 28,
@@ -23566,7 +24182,7 @@
    ]
   },
   {
-   "id": 533,
+   "id": 560,
    "image": "pecas/tufo_flor.png",
    "imagewidth": 18,
    "imageheight": 26,
@@ -23589,7 +24205,7 @@
    ]
   },
   {
-   "id": 534,
+   "id": 561,
    "image": "pecas/tufo_ralo.png",
    "imagewidth": 14,
    "imageheight": 18,
@@ -23612,7 +24228,7 @@
    ]
   },
   {
-   "id": 535,
+   "id": 562,
    "image": "pecas/varal-de-roupas.png",
    "imagewidth": 102,
    "imageheight": 140,
@@ -23670,7 +24286,7 @@
    }
   },
   {
-   "id": 536,
+   "id": 563,
    "image": "pecas/vaso-de-flor.png",
    "imagewidth": 48,
    "imageheight": 100,
@@ -23728,7 +24344,7 @@
    }
   },
   {
-   "id": 537,
+   "id": 564,
    "image": "pecas/venda.png",
    "imagewidth": 352,
    "imageheight": 388,
@@ -23786,7 +24402,7 @@
    }
   },
   {
-   "id": 538,
+   "id": 565,
    "image": "pecas/viola-caipira.png",
    "imagewidth": 54,
    "imageheight": 144,
@@ -23844,7 +24460,7 @@
    }
   },
   {
-   "id": 539,
+   "id": 566,
    "image": "pecas/viveiro-passaro-bicando.png",
    "imagewidth": 20,
    "imageheight": 24,
@@ -23862,7 +24478,7 @@
    ]
   },
   {
-   "id": 540,
+   "id": 567,
    "image": "pecas/viveiro-passaro-pousado.png",
    "imagewidth": 20,
    "imageheight": 24,
@@ -23880,7 +24496,7 @@
    ]
   },
   {
-   "id": 541,
+   "id": 568,
    "image": "pecas/viveiro-passaro-saltando.png",
    "imagewidth": 20,
    "imageheight": 28,
@@ -23898,7 +24514,7 @@
    ]
   },
   {
-   "id": 542,
+   "id": 569,
    "image": "pecas/viveiro.png",
    "imagewidth": 142,
    "imageheight": 152,
@@ -23956,7 +24572,7 @@
    }
   },
   {
-   "id": 543,
+   "id": 570,
    "image": "pecas/viveiro.png",
    "imagewidth": 142,
    "imageheight": 152,
@@ -24019,7 +24635,7 @@
    }
   },
   {
-   "id": 544,
+   "id": 571,
    "image": "pecas/viveiro_consertado.png",
    "imagewidth": 140,
    "imageheight": 146,
@@ -24082,7 +24698,7 @@
    }
   },
   {
-   "id": 545,
+   "id": 572,
    "image": "pecas/zona-mina-agulhas-baixas.png",
    "imagewidth": 30,
    "imageheight": 50,
@@ -24100,7 +24716,7 @@
    ]
   },
   {
-   "id": 546,
+   "id": 573,
    "image": "pecas/zona-mina-agulhas.png",
    "imagewidth": 48,
    "imageheight": 78,
@@ -24118,7 +24734,7 @@
    ]
   },
   {
-   "id": 547,
+   "id": 574,
    "image": "pecas/zona-mina-ametista-baixo.png",
    "imagewidth": 32,
    "imageheight": 46,
@@ -24136,7 +24752,7 @@
    ]
   },
   {
-   "id": 548,
+   "id": 575,
    "image": "pecas/zona-mina-ametista.png",
    "imagewidth": 50,
    "imageheight": 88,
@@ -24154,7 +24770,7 @@
    ]
   },
   {
-   "id": 549,
+   "id": 576,
    "image": "pecas/zona-mina-crista.png",
    "imagewidth": 118,
    "imageheight": 250,
@@ -24172,7 +24788,7 @@
    ]
   },
   {
-   "id": 550,
+   "id": 577,
    "image": "pecas/zona-mina-diamante-baixo.png",
    "imagewidth": 32,
    "imageheight": 46,
@@ -24190,7 +24806,7 @@
    ]
   },
   {
-   "id": 551,
+   "id": 578,
    "image": "pecas/zona-mina-diamante.png",
    "imagewidth": 50,
    "imageheight": 88,
@@ -24208,7 +24824,7 @@
    ]
   },
   {
-   "id": 552,
+   "id": 579,
    "image": "pecas/zona-mina-lajes.png",
    "imagewidth": 108,
    "imageheight": 206,
@@ -24226,7 +24842,7 @@
    ]
   },
   {
-   "id": 553,
+   "id": 580,
    "image": "pecas/zona-mina-topazio-baixo.png",
    "imagewidth": 32,
    "imageheight": 46,
@@ -24244,7 +24860,7 @@
    ]
   },
   {
-   "id": 554,
+   "id": 581,
    "image": "pecas/zona-mina-topazio.png",
    "imagewidth": 50,
    "imageheight": 88,
@@ -24262,7 +24878,7 @@
    ]
   },
   {
-   "id": 555,
+   "id": 582,
    "image": "pecas/zona-mina-trilhos.png",
    "imagewidth": 90,
    "imageheight": 54,
@@ -24280,7 +24896,7 @@
    ]
   },
   {
-   "id": 556,
+   "id": 583,
    "image": "pecas/zona-sitio-argila.png",
    "imagewidth": 28,
    "imageheight": 42,
@@ -24298,7 +24914,7 @@
    ]
   },
   {
-   "id": 557,
+   "id": 584,
    "image": "pecas/zona-sitio-cogumelo.png",
    "imagewidth": 28,
    "imageheight": 40,
@@ -24316,7 +24932,7 @@
    ]
   },
   {
-   "id": 558,
+   "id": 585,
    "image": "pecas/zona-sitio-pequi.png",
    "imagewidth": 24,
    "imageheight": 40,
@@ -24334,7 +24950,7 @@
    ]
   },
   {
-   "id": 559,
+   "id": 586,
    "image": "pecas/zona-sitio-pinhao.png",
    "imagewidth": 22,
    "imageheight": 40,

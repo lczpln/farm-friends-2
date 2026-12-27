@@ -1384,6 +1384,15 @@
         "audio/sfx/monjolo.m4a"
       ]
     },
+    "morcego": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/morcego.ogg",
+        "audio/sfx/morcego.m4a"
+      ]
+    },
     "muda_plantar": {
       "kind": "sfx",
       "loop": false,
@@ -1965,6 +1974,15 @@
       "urls": [
         "audio/sfx/regar.ogg",
         "audio/sfx/regar.m4a"
+      ]
+    },
+    "revoada": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/revoada.ogg",
+        "audio/sfx/revoada.m4a"
       ]
     },
     "roubo_loop": {

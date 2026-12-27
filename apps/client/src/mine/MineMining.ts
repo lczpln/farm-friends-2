@@ -79,6 +79,7 @@ const REFUSALS_TOLD: ReadonlySet<MineRefusal> = new Set([
 
 /** What mining needs from the mine scene. */
 export interface MiningParts {
+  rockBroken: (at: Vec2) => void
   scene: Phaser.Scene
   room: Room
   store: PlayerStore
@@ -369,6 +370,7 @@ export class MineMining implements ChoreClearing {
     const spot = rocks.spotOf(result.rockId)
     this.tallyXp(result.rockId, result.broken, { xp: result.xp, levelsGained: result.levelsGained }, reply, spot)
     if (!result.broken || !rock || !spot) return
+    this.parts.rockBroken(spot.position)
     const burstEnds = this.bursting.get(rock.id) ?? 0
     this.bursting.delete(rock.id)
     this.parts.scene.time.delayedCall(Math.max(0, burstEnds - this.parts.scene.time.now), () => {

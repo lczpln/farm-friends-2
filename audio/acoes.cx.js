@@ -304,3 +304,18 @@ sfx("bica_agua", { norm: -17 },
   noise({ color: "pink", dur: 1, env: [0.12, 0.3, 0.7, 0.22], filter: { type: "bp", cutoff: 385, q: 5 }, vol: 0.8, seed: 2792 }),
   espalhar(34, 1.13, 2793, (r) => bolha(310 + r() * 560, { up: 1.25 + r() * 0.35, vol: 0.05 + r() * 0.12 })),
   at(1.21, bolha(485, { vol: 0.12 })), at(1.39, bolha(630, { vol: 0.075 })))
+
+// Bats leaving the slate. A little leather snap on each downstroke and a softer rustle coming back.
+// One sound per roost, with faster overlapping wings for the larger colonies.
+const batWing = (t, vol, pan, seed) => at(t,
+  noise({ color: "pink", dur: 0.078, env: [0.024, 0.05, 0.2, 0.055], filter: { type: "bp", from: 1550, to: 360, q: 0.85 }, vol, pan, seed }),
+  at(0.024, noise({ dur: 0.021, env: [0.006, 0.015, 0.2, 0.023], filter: { type: "bp", from: 2600, to: 740, q: 1.1 }, vol: vol * 0.37, pan, seed: seed + 1 })),
+  at(0.124, noise({ color: "pink", dur: 0.054, env: [0.018, 0.03, 0.3, 0.032], filter: { type: "bp", from: 410, to: 1350, q: 1.2 }, vol: vol * 0.55, pan, seed: seed + 2 })))
+const batCall = (t, hz, pan) => at(t,
+  tone({ wave: "sine", freq: hz, to: hz * 0.53, slide: 0.047, dur: 0.042, env: [0.008, 0.03, 0.25, 0.022], vol: 0.048, pan }),
+  tone({ wave: "sine", freq: hz * 1.54, to: hz * 0.86, slide: 0.04, dur: 0.035, env: [0.008, 0.025, 0.25, 0.017], vol: 0.015, pan }))
+;["morcego", "revoada"].forEach((id, i) => sfx(id, { norm: i ? -14 : -16, fx: [GRUTA()] },
+  batCall(0.03, 3800, -0.1), batCall(0.124, 4350, -0.13),
+  [0.22, 0.5, 0.76, 1.06, 1.33, 1.57, 1.82].map((t, j) => batWing(t, [0.6, 0.9, 1, 0.86, 0.6, 0.38, 0.19][j], 0.32 - j * 0.1, 1190 + j * 3)),
+  i ? [batCall(0.6, 3300, 0.26), batCall(0.67, 3550, 0.27),
+    [0.33, 0.6, 0.94, 1.15, 1.44, 1.72, 1.94, 2.27].map((t, j) => batWing(t, [0.55, 0.77, 0.93, 1, 0.82, 0.64, 0.37, 0.18][j], j * 0.1 - 0.37, 1220 + j * 3))] : []))

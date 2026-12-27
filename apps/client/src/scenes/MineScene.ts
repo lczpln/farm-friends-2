@@ -55,6 +55,7 @@ import { createBagView } from '../farm/bagViews'
 import { FarmFeel } from '../farm/FarmFeel'
 import { ScreenSpace } from '../farm/ScreenSpace'
 import { WorkEffects } from '../farm/WorkEffects'
+import { MineBats } from '../mine/MineBats'
 import { MineCart } from '../mine/MineCart'
 import { MineCrystals } from '../mine/MineCrystals'
 import { MineMining } from '../mine/MineMining'
@@ -181,6 +182,7 @@ export class MineScene extends Phaser.Scene {
   private queue: SceneChores | undefined
   /** The floor's cart (#184). */
   private cart!: MineCart
+  private bats!: MineBats
   /** This floor opened from a cart ride: the cart rolls in once the map shows. */
   private byCart = false
   /** A cart ride is on screen: the farmer is in the cart, so nothing walks or reports where they stand. */
@@ -340,6 +342,7 @@ export class MineScene extends Phaser.Scene {
     })
     this.audio = new GameAudio(this)
     this.audio.load(MINE_UI_SOUNDS)
+    this.bats = new MineBats(this, this.floor, (id) => this.audio.play(id))
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
     this.crystals = new MineCrystals(this, this.map, pieceImages, {
       play: (id, semitones, gain) => this.audio.play(id, semitones, gain),
@@ -535,6 +538,7 @@ export class MineScene extends Phaser.Scene {
     })
     this.passage.update((room.state as MineStateView).passage)
     this.mining = new MineMining({
+      rockBroken: (at) => this.bats.rockBroken(at),
       scene: this,
       room,
       store: this.store,
@@ -585,6 +589,7 @@ export class MineScene extends Phaser.Scene {
       this.walker!.update(deltaMs)
       this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     }
+    this.bats.update(deltaMs, this.player.position)
     this.farmerPin.update(this.time.now)
     this.remote.update()
     this.voice.update(performance.now(), deltaMs)
