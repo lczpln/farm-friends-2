@@ -27,11 +27,12 @@ time, each batch balanced when it comes in. Each batch becomes its own issue, sp
   `cana`, `cafe` and their icons stay in the repo). No save conversion (owner 2026-12-16: nobody is playing yet,
   so no notice or fallback).
 - With them, the workshops and goods that left the beta (the `AFTER_BETA_*` lists in `tools/crops/items-catalogue.ts`:
-  bring them back by moving the lines into `WORKSHOP_OUTPUTS`, `PROCESSING`, `WORKSHOPS` and `RECIPES`): coffee roasting
+  bring them back by moving the lines into `WORKSHOP_OUTPUTS`, `PROCESSING` and `WORKSHOPS`): coffee roasting
   at the forno (Café torrado), the engenho's Rapadura, the casa de farinha's Farinha, and the Doce de leite that takes
   rapadura; and the dishes that need them (Caldo de mandioca, Tutu de feijão, Canjica, Pão de queijo, Feijão
-  tropeiro, Café com rapadura, Doce de leite, Queijo com doce de laranja, Mesa farta). The pieces themselves follow
-  #269 (processing repairs) and the kitchen of #201.
+  tropeiro, Café com rapadura, Doce de leite, Queijo com doce de laranja, Mesa farta), which become recipes of the
+  kitchen's stove (shared `STOVE.recipes`), priced as [cozinha.md](cozinha.md) says. The other pieces follow #269
+  (processing repairs).
 
 ## Still to decide
 

@@ -5,9 +5,9 @@ Status: **decided** (Lucas, 2026-12-17, #404): only the Nível. The crafts (ofí
 pescando." The garden stays the heart ("tudo vai girar em torno da horta"); every other activity gives Nível XP too,
 only less. Numbers are proposals until playtests.
 
-Builds on `crops-balance.md` (farm XP curve ×8, rested XP) and `economy-balance.md` (cooking, dish buffs, tool tiers).
+Builds on `crops-balance.md` (farm XP curve ×8, rested XP), `economy-balance.md` (tool tiers) and `cozinha.md` (cooking).
 Code: `packages/shared/src/progress/sideWork.ts` (`SIDE_XP_SHARE`, `sideWorkXp`), `fishing/fishing.ts` (`catchXp`),
-`tools/crops/economy-sim.ts`, `items-catalogue.ts` (cooking), `tools/fish/fish-catalogue.ts`.
+`progress/cookingXp.ts`, `tools/crops/economy-sim.ts`, `oven-sim.ts` (cooking), `tools/fish/fish-catalogue.ts`.
 
 ## 1. The rule
 
@@ -37,9 +37,10 @@ yet, owner 2026-12-17).
 - **Village orders:** each delivery gives 2 % of the XP the player's Nível asks (`ORDERS.xpLevelShare`, Lucas
   2026-12-26), the same for every order. In the economy sim a casual player who fills every board from day 1 (2.5 a
   day) is at 24.2 instead of 23.1 on day 14, 36.0 instead of 35.1 on day 30 and 47.7 instead of 45.6 on day 60.
-- **Cooking** (not built yet; defaults of #404): a dish gives the side XP of 0.2 × the energy it restores (pamonha,
-  30 energy -> 6 energy of side work). Cooking costs no energy and is fed by harvests, so the garden still comes first.
-  A recipe opens at its reference Nível (the old cooking level × 3: pamonha 3, cuscuz 6 ... mesa farta 30).
+- **Cooking** (Lucas 2026-12-27, the oven and the kitchen's stove): taking a dish out gives its `work` × the XP per energy
+  of the newest seed you have unlocked (`cookingXp`), from 0.2 for roasted peanuts to 6 for a bolo de fubá. No 35 % share
+  here, as `work` is already set per dish, and no rested bonus. Cooking costs one lenha and no energy. With both fires
+  a casual day gains 4 to 9 % XP ([cozinha.md](cozinha.md)).
 
 The garden leads: side work gives 35 % of the garden's XP per energy (2.9×); fishing with the difficulty bonus gives
 36–42 % (the boat's hard fish with the gold rod: 2.38×). `economy-sim.ts --check` asserts the 2.5× for side work,
@@ -69,9 +70,9 @@ under it; a tap on it shakes it and says "Abre no Nível N.". Village fish order
 
 ## 4. Stars, one rule
 
-Fish and dishes use the garden's star rule with no bonus of their own (`quality/harvestQuality.ts`): 20 % base,
-+2 % per Nível above the thing's reference up to +20 %, plus `luckBonus`, times care (garden: share of growth wet;
-fish: share of good taps, #399; dish: 1). No rod, tool or bait bonus to stars.
+Fish use the garden's star rule with no bonus of their own (`quality/harvestQuality.ts`): 20 % base, +2 % per Nível
+above the thing's reference up to +20 %, plus `luckBonus`, times care (garden: share of growth wet; fish: share of good
+taps, #399). No rod, tool or bait bonus to stars. A dish rolls nothing: it has the stars of its worst ingredient.
 
 ## 5. Decisions
 

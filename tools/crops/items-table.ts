@@ -157,23 +157,6 @@ export function itemTables(): string[] {
     ),
   )
 
-  heading('### Food (all known from the start; a dish opens at its reference Nível, #404)')
-  out.push(
-    ...table(
-      ['Dish', 'Nível', 'Ingredients', 'Energy', 'Buff kind', 'Buff', 'Lasts', 'XP when cooked at its Nível'],
-      cat.RECIPES.map(([d, lv, i, e, k, b, h]) => [
-        d,
-        lv || '—',
-        i,
-        e,
-        k,
-        b,
-        h ? `${h} h` : '—',
-        lv ? fixed(cat.dishXp(lv, e), 1) : '—',
-      ]),
-    ),
-  )
-
   heading('### Fair')
   out.push(...table(['Item', 'Price'], cat.FAIR))
 
