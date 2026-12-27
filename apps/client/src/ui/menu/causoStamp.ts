@@ -104,7 +104,7 @@ function tracks(parent: Group) {
 }
 
 /** A small print in the index or its illustrated scene on the open page. */
-export function drawCausoStamp(parent: Group, id: CausoId, row?: number): void {
+export function drawCausoStamp(parent: Group, id: CausoId, row?: number, fresh = false): void {
   const large = row === undefined
   const mount = large ? parent : paper(parent, 60, 60, row % 2 ? 4 : -4)
   if (large) {
@@ -128,6 +128,13 @@ export function drawCausoStamp(parent: Group, id: CausoId, row?: number): void {
   if (large && !prefersReducedMotion()) {
     const size = image.scaleX
     image.setScale(size * 0.77)
-    parent.scene.tweens.add({ targets: image, scale: size, ease: 'Back.easeOut', duration: ALBUM.stampMs })
+    if (fresh) image.setAlpha(0)
+    animate(image, {
+      delay: fresh ? (id === 'lobo' ? 1000 : 210) : 0,
+      alpha: 1,
+      scale: size,
+      ease: 'Back.easeOut',
+      duration: ALBUM.stampMs,
+    })
   }
 }
