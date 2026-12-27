@@ -212,8 +212,7 @@ export function createBagView(
         ]
       return undefined
     },
-    descriptionOf: ({ itemId, pendingLoot }) =>
-      pendingLoot ? 'LIBERA AO SAIR' : FORAGE_IDS.has(itemId) ? 'VENDA OU GUARDE' : ANA_SHOP.tip[itemId]?.toUpperCase(),
+    descriptionOf: ({ itemId, pendingLoot }) => (pendingLoot ? 'LIBERA AO SAIR' : bagTipOf(itemId)),
     dealOf: (entry) =>
       entry.pendingLoot
         ? { kind: 'note', words: 'DA FAZENDA' }
@@ -223,6 +222,13 @@ export function createBagView(
             ? { kind: 'note', words: SHOP_TEXT.seed }
             : shippingDeal(entry),
   }
+}
+
+/** What an item is for, said under its name in the Bolsa (undefined: its name says it). */
+function bagTipOf(itemId: string): string | undefined {
+  if (isTreeSeedId(itemId)) return SHOP_TEXT.treeSeed
+  if (FORAGE_IDS.has(itemId)) return 'VENDA OU GUARDE'
+  return ANA_SHOP.tip[itemId]?.toUpperCase()
 }
 
 /** Only the owner can take a seed from the Bolsa into the hand; a visitor still changes their rod and bait. */

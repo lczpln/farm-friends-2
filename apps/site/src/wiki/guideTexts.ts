@@ -122,7 +122,8 @@ export const WEATHER = {
     `Na geada, quase tudo cresce pela metade da velocidade até o tempo esquentar. Só estas culturas resistem sem perder ritmo: ${hardy}.`,
   shelter: 'Dentro da estufa, a horta fica protegida de geada, frio e calor: tudo cresce em velocidade máxima.',
   moreTitle: 'O que mais muda',
-  storm: 'Tempestades derrubam gravetos e, às vezes, uma árvore grande — ótimo para juntar lenha no dia seguinte.',
+  storm:
+    'Tempestades derrubam gravetos e, às vezes, um jequitibá, a árvore grande — ótimo para juntar lenha no dia seguinte.',
   fish: 'Em dias de chuva, os peixes mordem mais rápido.',
   moon: 'As fases da lua acompanham o céu de verdade: a lua cheia ilumina a noite, enquanto a lua nova deixa tudo mais escuro. Nuvens e chuva escondem o luar.',
   forest: 'Quanto mais árvores de pé houver no Morro de todos, mais chove na região. Saiba mais em ',
@@ -369,7 +370,7 @@ export const PLACES = {
     where: 'Fica depois da feira, na Vila do Sino. É uma floresta compartilhada por todos os jogadores.',
     rain: 'Quanto mais árvores estiverem de pé, mais chove na região. Desmatar tudo deixa o clima mais seco para todo mundo.',
     plant:
-      'Qualquer jogador pode cortar e plantar no Morro. Para plantar, escolha a semente de árvore, pequena ou grande, na Bolsa e toque em um dos espaços marcados no chão. Tocos e sementes levam ali o mesmo tempo que na maioria das fazendas; só o toco da Mata é mais rápido.',
+      'Qualquer jogador pode cortar e plantar no Morro. Para plantar, escolha a semente de aroeira, jequitibá ou pinheiro na Bolsa e toque em um dos espaços marcados no chão. Tocos e sementes levam ali o mesmo tempo que na maioria das fazendas; só o toco da Mata é mais rápido.',
     farm: (cap: number): string =>
       `As árvores das fazendas também entram nessa conta da chuva: cada fazenda pode somar ou reduzir até ${cap} árvores no saldo da região.`,
     full: (trees: number): string => `A mata atinge o máximo de chuva quando a soma chega a ${trees} árvores.`,

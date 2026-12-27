@@ -11,14 +11,21 @@ import { Ground } from '../ground/Ground'
 import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
 import { addItem, countOf } from '../inventory/inventory'
-import { BIG_TREE_SEED, TREE_SEED, TREE_SEEDS } from '../items/treeSeed'
+import { BIG_TREE_SEED, PINE_SEED, TREE_SEED, TREE_SEEDS } from '../items/treeSeed'
 import type { GameMap, MapPiece } from '../maps/GameMap'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { cloneDoc } from '../player/PlayerDoc'
 import { blockLaidOutGround } from '../layout/layoutGround'
 import { TREE_PLANT_ENERGY } from './treePlanting'
 import { GROWN_WILD_FIRST_ID } from './wildIds'
-import { TREE_SEED_GROWTH, TREE_SEED_TREE, stumpRegrowMs, WILD_FRAME } from './wildSheets'
+import {
+  TREE_SEED_GROWTH,
+  TREE_SEED_TREE,
+  seedSaplingOf,
+  stumpRegrowMs,
+  stumpSaplingOf,
+  WILD_FRAME,
+} from './wildSheets'
 import { wildNow, wildSpotOf, wildSpotsOf } from './wildSpots'
 import { cutWild } from './wilds'
 
@@ -105,39 +112,47 @@ describe('planting a tree seed (#150)', () => {
     'grows $id by the steps of its kind into its own tree, also from a reloaded doc',
     ({ id: seed }) => {
       const state = farm()
-      addItem(state.doc.inventory, BIG_TREE_SEED.id, 1)
+      addItem(state.doc.inventory, seed, 1)
       const { sproutAtMs, saplingAtMs, growMs, tree } = TREE_SEED_GROWTH[seed]
       const id = plant(state, FREE.u, FREE.v, T0, seed).planted!
       expect(stageAt(state, id, T0 + sproutAtMs - 1)).toBe(WILD_FRAME.seedHole)
       expect(stageAt(state, id, T0 + sproutAtMs)).toBe(WILD_FRAME.seedSprout)
       expect(stageAt(state, id, T0 + saplingAtMs - 1)).toBe(WILD_FRAME.seedSprout)
-      expect(stageAt(state, id, T0 + saplingAtMs)).toBe(WILD_FRAME.seedSapling)
-      expect(stageAt(state, id, T0 + growMs - 1)).toBe(WILD_FRAME.seedSapling)
+      expect(stageAt(state, id, T0 + saplingAtMs)).toBe(seedSaplingOf(tree))
+      expect(stageAt(state, id, T0 + growMs - 1)).toBe(seedSaplingOf(tree))
       expect(stageAt(state, id, T0 + growMs)).toBe(tree)
     },
   )
 
-  it('keeps a planted big tree big: its stump grows back into it, and pulled gives its seed (Lucas 2026-12-27)', () => {
-    const state = farm(0)
-    addItem(state.doc.inventory, BIG_TREE_SEED.id, 1)
-    state.doc.tools.tiers.machado = 1
-    const id = plant(state, FREE.u, FREE.v, T0, BIG_TREE_SEED.id).planted!
-    const chop = (now: number) => {
-      for (;;) {
-        const cut = cutWild({ ...state, now, random: () => 0 }, id)
-        if (typeof cut === 'string') throw new Error(cut)
-        if (cut.felled) return cut
+  it.each([BIG_TREE_SEED, PINE_SEED])(
+    'keeps the tree of $id: its stump grows back into it, and pulled gives its seed (Lucas 2026-12-27)',
+    ({ id: seed }) => {
+      const { tree, growMs } = TREE_SEED_GROWTH[seed]
+      const state = farm(0)
+      addItem(state.doc.inventory, seed, 1)
+      state.doc.tools.tiers.machado = 1
+      const id = plant(state, FREE.u, FREE.v, T0, seed).planted!
+      const chop = (now: number) => {
+        for (;;) {
+          const cut = cutWild({ ...state, now, random: () => 0 }, id)
+          if (typeof cut === 'string') throw new Error(cut)
+          if (cut.felled) return cut
+        }
       }
-    }
-    const grown = T0 + TREE_SEED_GROWTH[BIG_TREE_SEED.id].growMs
-    expect(chop(grown)).toMatchObject({ stage: WILD_FRAME.bigTree, standing: WILD_FRAME.stump })
-    const back = grown + stumpRegrowMs(WILD_FRAME.bigTree)
-    expect(stageAt(state, id, back)).toBe(WILD_FRAME.bigTree)
-    chop(back)
-    state.doc.energy.current = 100
-    expect(chop(back).drops).toContainEqual({ itemId: BIG_TREE_SEED.id, qty: 1 })
-    expect(state.doc.wilds[id]).toBeUndefined()
-  })
+      const grown = T0 + growMs
+      expect(chop(grown)).toMatchObject({ stage: tree, standing: WILD_FRAME.stump })
+      const back = grown + stumpRegrowMs(tree)
+      expect(stageAt(state, id, back - 1)).toBe(stumpSaplingOf(tree))
+      expect(stageAt(state, id, back)).toBe(tree)
+      // The screen, the collision and the forest's count read the spot itself.
+      const frameAt = (now: number) => wildSpotOf(state.doc, wilds, id, now)!.frame
+      expect([grown, back - 1, back].map(frameAt)).toEqual([WILD_FRAME.stump, stumpSaplingOf(tree), tree])
+      chop(back)
+      state.doc.energy.current = 100
+      expect(chop(back).drops).toContainEqual({ itemId: seed, qty: 1 })
+      expect(state.doc.wilds[id]).toBeUndefined()
+    },
+  )
 
   it('blocks the ground only once it is a tree', () => {
     const state = farm()
