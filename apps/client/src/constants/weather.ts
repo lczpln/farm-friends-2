@@ -14,8 +14,6 @@ export type WeatherKind = 'limpo' | 'poucas-nuvens' | 'nublado' | 'chuva' | 'tem
 
 /** How a reading is named: the first that holds wins, in this order (storm, rain, frost, fog, cloud). */
 export const WEATHER_KIND = {
-  /** A storm share over this, raining, is a storm. */
-  stormShare: 0.5,
   /** mm/h from which it rains on screen (the soil takes rain from 0.5 mm, RAIN_WETS_FROM_MM). */
   rainFromMm: VISIBLE_RAIN_MM,
   frostShare: FROST_SHARE,

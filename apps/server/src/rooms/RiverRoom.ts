@@ -32,7 +32,7 @@ import { CastLines } from './castLines'
 import type { FarmRoomDeps } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
 import { MapRoom, type Place, type SeatClient } from './MapRoom'
-import { SKY_CHECK_MS, SkyFeed } from './skyFeed'
+import { SkyFeed } from './skyFeed'
 import { answerTravel } from './travel'
 import { applyMove, isRecord } from './walking'
 import { openRoomVoice } from '../voice/roomVoice'
@@ -60,7 +60,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
 
   override onCreate(): void {
     this.sky = new SkyFeed(this.deps.weather, RIVER_POINT)
-    this.clock.setInterval(() => this.sky.tick((type, message) => this.broadcast(type, message)), SKY_CHECK_MS)
+    this.watchSky(this.sky, () => this.sky.tick((type, message) => this.broadcast(type, message)))
     this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(FARM_MSG.command, (client, message) => this.onCommand(client, message))

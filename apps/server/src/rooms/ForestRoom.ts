@@ -39,7 +39,7 @@ import { forestRankingFor, tallyTree } from './forestRanking'
 import type { FarmRoomDeps } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
 import { MapRoom, type Place, type SeatClient } from './MapRoom'
-import { SKY_CHECK_MS, SkyFeed } from './skyFeed'
+import { SkyFeed } from './skyFeed'
 import { answerTravel } from './travel'
 import { applyMove, isRecord } from './walking'
 import { openRoomVoice } from '../voice/roomVoice'
@@ -67,7 +67,7 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
     this.sync()
     this.clock.setInterval(() => this.sync(), 1000)
     this.sky = new SkyFeed(this.deps.weather, MORRO_POINT)
-    this.clock.setInterval(() => this.sky.tick((type, message) => this.broadcast(type, message)), SKY_CHECK_MS)
+    this.watchSky(this.sky, () => this.sky.tick((type, message) => this.broadcast(type, message)))
     this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(FOREST_MSG.work, (client, message) => this.work(client, message))
