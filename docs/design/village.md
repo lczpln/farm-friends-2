@@ -130,3 +130,6 @@ office in the village.
 
 The bandstand and the chapel appear as ruins from M4, with a "reforma em breve" sign, waiting for the server-wide
 restoration.
+
+At night the ruined chapel stays dark. Restored, its windows light up and the forecourt gets a street lamp beside the
+donation box (`CHAPEL_LAMP`, Lucas 2026-12-10).

@@ -1,10 +1,18 @@
-import { VILLAGE_MSG, type GameMap, type VillageGoalId, type VillageRestorations } from '@ff2/shared'
+import {
+  CHAPEL_LAMP,
+  VILLAGE_MSG,
+  vec2,
+  type GameMap,
+  type MapPiece,
+  type VillageGoalId,
+  type VillageRestorations,
+} from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
-import { LANDMARKS, RESTORATION } from '../constants/donation'
+import { CHAPEL_LAMP_PIECE, LANDMARKS, RESTORATION } from '../constants/donation'
 import { ICONS_KEY } from '../constants/entry'
 import { FEEL } from '../constants/ui'
 import { BIOME_SIGN } from '../constants/trail'
@@ -13,7 +21,8 @@ import { sendIfOpen } from '../net/sendIfOpen'
 import { iconFrame } from '../ui/icons'
 import type { Toast } from '../ui/kit/Toast'
 import type { GroundShadows } from '../world/GroundShadows'
-import { shadowStampOf } from '../world/PieceLayer'
+import { addPieceImage, shadowStampOf } from '../world/PieceLayer'
+import type { WorldLighting } from '../world/WorldLighting'
 import type { WorldWalker } from '../world/WorldWalker'
 import type { DonationBox } from './DonationBox'
 
@@ -23,6 +32,7 @@ interface Parts {
   map: GameMap
   images: Phaser.GameObjects.Image[]
   shadows: GroundShadows
+  lighting: WorldLighting
   walker: WorldWalker
   audio: GameAudio
   toast: Toast
@@ -97,7 +107,7 @@ export class VillageRestoration {
   }
 
   private restore(goal: VillageGoalId, celebrate: boolean): void {
-    const { scene, map, images, shadows } = this.parts
+    const { scene, map, images, shadows, lighting } = this.parts
     const index = map.pieces.findIndex((p) => p.piece === goal + '_ruina')
     const image = images[index]
     const piece = map.pieces[index]
@@ -105,10 +115,13 @@ export class VillageRestoration {
     if (!piece || !image || image.name === frame) return
     image.setFrame(frame).setName(frame)
     shadows.replace(piece.id, shadowStampOf(scene.textures.get(PIECES_ATLAS_KEY), frame, piece, image.x, image.y))
+    const lamp = goal === 'capela' ? this.addChapelLamp(piece) : undefined
+    lighting.addPieceLights(lamp ? [image, lamp] : [image])
     if (!celebrate) return
     // Atelier's aparecer: grow from the foot with a small overshoot.
-    image.setScale(0.6)
-    scene.tweens.add({ targets: image, scale: 1, duration: RESTORATION.appearMs, ease: 'Back.Out' })
+    const appearing = lamp ? [image, lamp] : [image]
+    for (const shown of appearing) shown.setScale(0.6)
+    scene.tweens.add({ targets: appearing, scale: 1, duration: RESTORATION.appearMs, ease: 'Back.Out' })
     for (let i = 0; i < RESTORATION.sparkles; i++) {
       const angle = (2 * Math.PI * i) / RESTORATION.sparkles
       const spark = scene.add
@@ -127,5 +140,16 @@ export class VillageRestoration {
         onComplete: () => spark.destroy(),
       })
     }
+  }
+
+  /** The forecourt gets its street lamp with the chapel, never before (Lucas 2026-12-10). */
+  private addChapelLamp(chapel: MapPiece): Phaser.GameObjects.Image {
+    const { scene, shadows } = this.parts
+    const { id, frame } = CHAPEL_LAMP_PIECE
+    const position = vec2(chapel.position.x + CHAPEL_LAMP.u, chapel.position.y + CHAPEL_LAMP.v)
+    const lamp = addPieceImage(scene, { id, piece: frame, position, footprint: [] })
+    const atlas = scene.textures.get(PIECES_ATLAS_KEY)
+    shadows.replace(id, shadowStampOf(atlas, frame, { footprint: [] }, lamp.x, lamp.y))
+    return lamp
   }
 }

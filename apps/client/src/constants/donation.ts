@@ -119,6 +119,9 @@ export const LANDMARKS = {
   coreto: { frame: 'coreto_restaurado', toast: 'O coreto foi restaurado!' },
 } as const satisfies Record<VillageGoalId, { frame: string; toast: string }>
 
+/** The restored chapel's street lamp (CHAPEL_LAMP): it is on no map, so its shadow goes by an id no Tiled piece has. */
+export const CHAPEL_LAMP_PIECE = { id: -1, frame: 'poste' } as const
+
 export const RESTORATION = {
   bell: 'sino',
   jingle: 'jingle_conserto',

@@ -433,6 +433,16 @@ export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
     { kind: 'groundPool', x: -78, y: 22 },
   ],
   // Vila do Sino: the ruins (capela, torre, coreto) stay dark until they are restored.
+  capela_restaurada: [
+    { kind: 'window', x: -81, y: -92 },
+    // The nave's tall windows: a light on the upper and on the lower half of each.
+    { kind: 'window', x: 44, y: -43 },
+    { kind: 'window', x: 44, y: -23 },
+    { kind: 'window', x: 95, y: -69 },
+    { kind: 'window', x: 95, y: -49 },
+    { kind: 'windowGround', x: 58, y: 46 },
+    { kind: 'windowGround', x: 109, y: 20 },
+  ],
   venda: [
     { kind: 'window', x: 98, y: -52 },
     { kind: 'window', x: -109, y: -34 },

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { findPath, loadTiledMap, npcSpawn, vec2, type TiledMap, type Vec2 } from '@ff2/shared'
+import { CHAPEL_LAMP, findPath, loadTiledMap, npcSpawn, vec2, type TiledMap, type Vec2 } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 
 const village = loadTiledMap(JSON.parse(readFileSync(join(process.cwd(), 'maps/vila.tmj'), 'utf8')) as TiledMap)
@@ -24,5 +24,10 @@ describe('Vila do Sino', () => {
       expect(path.length).toBeGreaterThan(0)
       expect(walkLength(from, path) / distance(from, post)).toBeLessThan(MOST_DETOUR)
     }
+  })
+
+  it("keeps the ground closed where the restored chapel's lamp will stand", () => {
+    const chapel = village.pieces.find(({ piece }) => piece === 'capela_ruina')!.position
+    expect(village.collision.isBlockedAt(chapel.x + CHAPEL_LAMP.u, chapel.y + CHAPEL_LAMP.v)).toBe(true)
   })
 })
