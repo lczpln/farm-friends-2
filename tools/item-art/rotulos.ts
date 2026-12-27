@@ -7,10 +7,10 @@ import { quinoaPlume } from './colheita-espigas'
 import { BIG_CHICKPEA, lentil } from './colheita-sementes'
 import { type Bunch, grainHead } from './fases-espigas'
 import { bigWheatEar } from './colheita-graos'
+import { milletSpike } from './colheita-primeiras'
 import { type Curve, okra, roundPod } from './colheita-trepadeiras'
 import { parsleyFrond } from './fases-ervas'
 import { type Stamp, setOff, stamp } from './fases-kit'
-import { RIPE_GRAINS, grainCandle } from './fases-milhetos'
 import { type Pt, ball, canvas, line, put, tiltedBall, tube } from './icon-kit'
 import type { Canvas } from './painter'
 
@@ -352,12 +352,11 @@ function manjericao(): Canvas {
   return c
 }
 
-/** One grain candle on its stem, a leaf to each side. */
+/** One slim millet spike on its stalk. */
 function milheto(): Canvas {
   const c = canvas()
-  tube(c, [15.5, 19], [15.5, 23], 1, 1, 'palha', { base: 0, range: 0 })
-  for (const side of [-1, 1]) broadLeaf(c, [15.5, 23], side < 0 ? -155 : -25, 6, 2.4, LANCE, 'palha', { base: 0 })
-  grainCandle(c, [15.5, 21], [15.5, 9], 2.6, ...RIPE_GRAINS)
+  tube(c, [14, 23], [15, 18], 0.8, 0.8, 'palha', { base: 0, range: 0 })
+  milletSpike(c, [15, 19], [17, 9], 2)
   return c
 }
 

@@ -33,7 +33,7 @@ const GRAIN_PITCH = 3
 const OUT_OF_TEN = 4
 
 /** What a candle's grains wear and the husk between them: greenish gold when ripe, plain green before. */
-export const RIPE_GRAINS = [
+const RIPE_GRAINS = [
   ['milho', -1],
   ['grama', -1],
 ] as const
@@ -50,7 +50,7 @@ const grainDice = (row: number, cell: number): number => {
 
 /** A millet candle from its foot to its tip: a rod narrowing to a point, packed with round `grain`s on green `husk`,
  *  each row a chance step off the one below, a few standing out of its sides. */
-export function grainCandle(
+function grainCandle(
   c: Canvas,
   from: Pt,
   to: Pt,
