@@ -457,6 +457,8 @@ export const BUBBLE_PAPER_COLOURS = {
 export const BUBBLE_PAPER_FIBRE_SPACING = atDensity(7)
 /** Angle between neighbouring bubbles of an arc (radians); the arc is centred straight above the anchor. */
 export const BUBBLE_ARC_STEP = Math.PI / 5
+/** How much a full seed arc rises when the screen's edge pushes it off its plot. */
+export const BUBBLE_ARC_EDGE_LIFT = atDensity(6)
 /** A list of rows (#649): each row's size, the step between rows, the walk disc's distance left of them, the icon's
  *  inset and the gap to the text. */
 export const BUBBLE_LIST = {

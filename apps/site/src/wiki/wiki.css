@@ -515,12 +515,16 @@ body:not(.buscando) .fora-da-familia,
   font-size: 14px;
 }
 
-/* The numbers in one column and the bars in the other, so the bars start in line. */
+/*
+ * The numbers in one column and the bars in the other. The column is as wide as the longest text of any card ("Lucro por
+ * colheita" with five digits and its coin), so every bar starts at one place and two crops compare at a glance.
+ */
 .wk-barras {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-columns: minmax(14.25em, max-content) minmax(0, 1fr);
   align-items: center;
   gap: 2px 8px;
+  font-size: 14px;
 }
 
 .wk-barras .wk-lucro {

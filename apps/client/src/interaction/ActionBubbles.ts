@@ -17,6 +17,8 @@ import {
   BUBBLE_RADIUS,
   BUBBLE_SCREEN_MARGIN_PX,
   BUBBLE_WHEEL,
+  SEED_ARC_PLACES,
+  BUBBLE_ARC_EDGE_LIFT,
   BUBBLE_RISKY,
   RISKY_ACTIONS,
   LOCK_BADGE,
@@ -169,10 +171,12 @@ export class ActionBubbles {
       const count = scene.add.bitmapText(0, 0, COUNT_FONT_KEY, '').setDepth(DEPTH.actionArc).setVisible(false)
       const lock = scene.add.image(0, 0, LOCK_BADGE.key).setDepth(DEPTH.actionArc).setVisible(false)
       paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+        if (this.ridesBy(i)) return
         const choice = this.choiceAt(i)
         if (choice && !this.bubbles[i]!.empty) onPress?.(choice)
       })
       paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+        if (this.ridesBy(i)) return
         const choice = this.choiceAt(i)
         const bubble = this.bubbles[i]!
         if (choice && bubble.empty) {
@@ -312,8 +316,6 @@ export class ActionBubbles {
       const { paper, icon, count, lock } = bubble
       this.stopRefusal(bubble)
       this.scene.tweens.killTweensOf([paper, icon, count, lock])
-      // What rides out takes no more taps.
-      paper.disableInteractive()
     }
     this.ride(0, -(this.options.length - 1), BUBBLE_WHEEL.outMs, BUBBLE_WHEEL.outEase, arrive)
   }
@@ -351,6 +353,11 @@ export class ActionBubbles {
         onDone?.()
       },
     })
+  }
+
+  /** A seed passing under the finger as the arc turns: a tap in a hurry must not plant it, nor close the arc. */
+  private ridesBy(i: number): boolean {
+    return this.wheel !== undefined && i < this.options.length - 1
   }
 
   private countAlpha(i: number): number {
@@ -839,7 +846,7 @@ export class ActionBubbles {
             ? 48
             : BUBBLE_RADIUS) + BUBBLE_SCREEN_MARGIN_PX
     let dx = 0
-    let dy = 0
+    let drop = -Infinity
     for (let i = 0; i < count; i++) {
       const { x, y } = this.centres[i]!
       const { rowText, caption } = this.options[i]!
@@ -847,8 +854,11 @@ export class ActionBubbles {
       const side = Math.max(rowText === undefined ? margin : rowMargin, line)
       dx = Math.max(dx, left + side - x)
       dx = Math.min(dx, right - side - x)
-      dy = Math.max(dy, top + this.topInset() + margin - y)
+      drop = Math.max(drop, top + this.topInset() + margin - y)
     }
+    // The ends of a full seed arc hang low: pushed off its plot, one would cover the farmer's face (critic).
+    const isPushed = dx !== 0 && count >= SEED_ARC_PLACES && this.options[0]!.action === ACTION.plant
+    const dy = Math.max(drop, isPushed ? -BUBBLE_ARC_EDGE_LIFT : 0)
     if (dx === 0 && dy === 0) return
     for (let i = 0; i < count; i++) {
       this.centres[i]!.x = Math.round(this.centres[i]!.x + dx)
