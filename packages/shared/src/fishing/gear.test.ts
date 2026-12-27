@@ -7,6 +7,7 @@ import { addItem, countOf } from '../inventory/inventory'
 import { fillBag } from '../inventory/testBag'
 import { putInChest, takeFromChest } from '../inventory/bag'
 import { shipItem, unshipItem, collectShipping } from '../farming/shipping'
+import { sellItem } from '../farming/plots'
 import { sellAtStall } from '../village/stall'
 import { sendGift, openGift } from '../social/gifts'
 import { DAY_MS } from '../constants/time'
@@ -116,7 +117,7 @@ describe("Ana's fishing supplies", () => {
     expect(equipFishingGear(doc, bamboo, now)).toBeNull()
     expect(doc.inventory).toEqual([stack(silver), stack(bamboo), stack(bronze)])
     expect(putInChest(doc, 1)).toBe(0)
-    expect(sellAtStall(doc, [stack(silver)], now).reis).toBe(15000)
+    expect(sellItem(doc, silver, 1, 0)).toBe(15000)
     expect(buyFishingGear(doc, silver, 1, true, 0)).toBeNull()
     expect(shipItem(doc, bronze, 1, 0, now)).toBeNull()
     expect(buyFishingGear(doc, bronze, 1, true, 0)).toBe('owned')

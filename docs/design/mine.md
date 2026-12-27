@@ -35,10 +35,21 @@ A small rock (Lucas 2026-12-26: the harder the ore the more hits, and a better p
 - **2 energy per hit**; walking in the mine is free.
 - XP per hit follows the game's side-work rule (`sideWorkXp`), as trees and farm rocks do: more hits give
   more XP and the XP grows with the Nível. There is no XP table.
-- Copper and silver ore do not sell in the beta: they are only smelted into bars (#173), for Dona Cida's small fee per bar
-  (`SMELT_FEE`, Lucas 2026-12-26). **Gold ore sells** (owner
+- **Every ore and bar sells** (Lucas 2026-12-27), to Danilo and at the gate's stall; Tia Lurdinha buys only what is
+  planted or picked (`lurdinhaBuys`). Dona Cida asks ore on the village's order board (`oreWanted`), inside the board's daily budget.
+
+  | | Ore | 2 ores + Dona Cida's fee (`SMELT_FEE`) | Bar |
+  |---|---|---|---|
+  | Copper | 15 | 30 + 20 = 50 | 55 |
+  | Silver | 50 | 100 + 100 = 200 | 220 |
+  | Gold | 2,000 | 4,000 + 500 = 4,500 | 4,700 |
+
+  Copper must beat plain stone per energy with every pickaxe (over 13.4 réis). Silver is held by the third-of-a-day rule below:
+  at Nível 22 gold and gems already take 31 % of a casual day. The best band cleared alone gives, sold as ore / as bars: Nível 10
+  34 / 41 %, Nível 16 8 / 9 %, Nível 22 33 / 35 %, Nível 30 17 / 18 %, Nível 41 20 / 20 %.
+- **Gold ore sells** since the beta (owner
   2026-12-17, #181): it opens at Nível 22 with the prata pickaxe and nothing spends gold before the gold tools at
-  Nível 35, so `minerio-ouro` sells for `GOLD_ORE_SELL_PRICE` (proposed 2,000 réis). Rule: from Nível 22 to 35 the
+  Nível 35, so `minerio-ouro` sells for `GOLD_ORE_SELL_PRICE` (2,000 réis). Rule: from Nível 22 to 35 the
   best mine trip for gold (only big gold rocks, 7 blows of 2 energy for 2 ores = 286 réis per energy; 333 with the ouro pickaxe) pays less per energy
   than a plain harvest of the newest seed (`newestSeedReisPerEnergy`: Nível 22 tomate 457, 26 morango 547,
   30 milho-pipoca 590, 35 cebola 613). `orePrice.test.ts` checks it.
@@ -101,7 +112,7 @@ A small rock (Lucas 2026-12-26: the harder the ore the more hits, and a better p
 - Each player's day is in their doc (`PlayerDoc.mine`, version 7): the mine day (`mineDay`, a Brasília day turning at
   05:00) and their blows per rock (`mineRockKey(floor, rockId)`). A rock at its hits to break is gravel for that
   player only; leaving, coming back or another copy of the floor gives no fresh rocks.
-- Ores are items `minerio-cobre/prata/ouro` (kind `ore`, not sellable in the beta); stone is the farm's `pedra`.
+- Ores are items `minerio-cobre/prata/ouro` (kind `ore`); stone is the farm's `pedra`.
 - Client (#181): `mine/MineRocks` stands the room's rocks (crack from half the blows, gravel once this player broke
   one, the farm's RockMarks), `mine/MineMining` sends the farmer with the farm's WildWork and lands each blow as
   `mine-hit` (energy and the blow mirrored in the doc until the answer, never the ore), each blow looks like the

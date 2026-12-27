@@ -8,7 +8,8 @@ import { COOP_BUILDS, HEN_PRICE, RACAO_PRICE } from '../constants/coop'
 import { newHen } from '../coop/coop'
 import { fitsInBag } from '../inventory/bag'
 import { COOP_ITEM_ID } from '../items/coop'
-import { isRodItem } from '../fishing/catalogue'
+import { ITEM_KIND, type ItemKind } from '../items/types'
+import { MATERIAL_ID } from '../items/materials'
 import { buySeed, checkSell, FARM_REFUSAL, type FarmRefusal } from '../farming/plots'
 import { addItem, countOf, removeItem } from '../inventory/inventory'
 import { itemInfo } from '../items/catalogue'
@@ -18,6 +19,22 @@ import { brazilMinuteOfDay, isVillageOpen } from './npcRoutine'
 
 /** Tia Lurdinha buys on the spot for 50% of Danilo's shipping price (decided 2026-12-11). */
 export const STALL_PRICE_RATIO = 0.5
+
+/** Tia Lurdinha buys only what is planted or picked (Lucas 2026-12-27); all the rest sells to Danilo and at the gate. */
+const LURDINHA_KINDS: readonly ItemKind[] = [ITEM_KIND.crop, ITEM_KIND.fruit, ITEM_KIND.treeSeed, ITEM_KIND.flour]
+/** What the ground gives without planting: wood, stone and clay are of the same kind and are not for her. */
+const LURDINHA_PICKED: readonly string[] = [
+  MATERIAL_ID.capim,
+  MATERIAL_ID.pequi,
+  MATERIAL_ID.pinhao,
+  MATERIAL_ID.cogumelo,
+]
+
+/** Whether Tia Lurdinha buys this item, of those that sell. */
+export function lurdinhaBuys(itemId: string): boolean {
+  const kind = itemInfo(itemId)?.kind
+  return (kind !== undefined && LURDINHA_KINDS.includes(kind)) || LURDINHA_PICKED.includes(itemId)
+}
 
 /** Whether the village stalls are open by the Brasília clock (05:00 to 19:00). */
 export function isStallOpenAt(now: EpochMs): boolean {
@@ -29,18 +46,11 @@ export function stallRatioOf(doc: PlayerDoc, now: EpochMs): number {
   return STALL_PRICE_RATIO + REPUTATION_PERKS.stallRatio * malandroShare(doc, now)
 }
 
-/** Whether a Malandro gets more for it: Ana's tools have one resale price for everyone. */
-export function takesStallBonus(itemId: string): boolean {
-  return !isRodItem(itemId)
-}
-
 /**
  * What Tia Lurdinha pays anyone for one unit of a stack: 50% of Danilo's price at its quality, rounded half up per unit
  * (#350). A Malandro's bonus is never in it: it goes on the whole sale (`stallQuote`).
  */
 export function stallUnitPrice(stack: Pick<ItemStack, 'itemId' | 'quality'>): number {
-  // Ana's replacement tools already carry their half-price resale value.
-  if (isRodItem(stack.itemId)) return itemInfo(stack.itemId)?.sellPrice ?? 0
   return Math.floor(priceAtQuality(itemInfo(stack.itemId)?.sellPrice ?? 0, stack.quality) * STALL_PRICE_RATIO + 0.5)
 }
 
@@ -51,14 +61,8 @@ export function stallUnitPrice(stack: Pick<ItemStack, 'itemId' | 'quality'>): nu
  */
 export function stallQuote(items: readonly ItemStack[], ratio = STALL_PRICE_RATIO): number {
   let total = 0
-  let raised = 0
-  for (const stack of items) {
-    if (stack.qty <= 0) continue
-    const price = stallUnitPrice(stack) * stack.qty
-    total += price
-    if (takesStallBonus(stack.itemId)) raised += price
-  }
-  return total + Math.round(raised * (ratio / STALL_PRICE_RATIO - 1))
+  for (const stack of items) if (stack.qty > 0) total += stallUnitPrice(stack) * stack.qty
+  return total + Math.round(total * (ratio / STALL_PRICE_RATIO - 1))
 }
 
 export interface StallSaleOutcome {
@@ -83,6 +87,7 @@ export function sellAtStall(
   for (const stack of items) {
     const refusal = checkSell(doc, stack.itemId, stack.qty, stack.quality)
     if (refusal) return { reis: 0, refusal }
+    if (!lurdinhaBuys(stack.itemId)) return { reis: 0, refusal: FARM_REFUSAL.notSellable }
     const key = `${stack.itemId}:${stack.quality}`
     const prev = totals.get(key)
     const nextQty = (prev?.qty ?? 0) + stack.qty

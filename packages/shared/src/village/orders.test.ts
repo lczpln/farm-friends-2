@@ -144,6 +144,32 @@ describe('the village order board', () => {
     },
   )
 
+  it('has Dona Cida ask the ores a player can dig, among stone and wood, within the day (Lucas 2026-12-27)', () => {
+    const cidaAsks = (level: number, tier: number, deepest: number, opened = true) => {
+      const doc = player(level)
+      doc.mineOpenedAt = opened ? BEFORE_BELL : null
+      doc.tools.tiers.picareta = tier
+      doc.mine.deepest = deepest
+      const asked = new Set<string>()
+      for (let seed = 1; seed <= 200; seed++) {
+        const orders = drawOrders(doc, dice(seed))
+        expect(orders.reduce((sum, order) => sum + order.pay, 0)).toBeLessThanOrEqual(orderBudget(level))
+        for (const { npc, itemId, qty } of orders) {
+          if (npc !== 'cida') expect(itemInfo(itemId)!.kind).not.toBe('ore')
+          else asked.add(itemId)
+          if (itemId === 'minerio-ouro') expect(qty).toBeLessThanOrEqual(ORDERS.maxOre.gold)
+        }
+      }
+      return [...asked].sort()
+    }
+    expect(cidaAsks(30, 2, 15, false)).toEqual(['lenha', 'pedra'])
+    expect(cidaAsks(6, 0, 15)).toEqual(['lenha', 'minerio-cobre', 'pedra'])
+    // Silver shows up too thinly on the first floors to be asked.
+    expect(cidaAsks(12, 1, 5)).toEqual(['lenha', 'minerio-cobre', 'pedra'])
+    expect(cidaAsks(12, 1, 11)).toEqual(['lenha', 'minerio-cobre', 'minerio-prata', 'pedra'])
+    expect(cidaAsks(41, 3, 30)).toEqual(['lenha', 'minerio-cobre', 'minerio-ouro', 'minerio-prata', 'pedra'])
+  })
+
   it('caps the units: variety, not volume', () => {
     for (let seed = 1; seed <= 40; seed++) {
       for (const order of drawOrders(player(36), dice(seed))) {

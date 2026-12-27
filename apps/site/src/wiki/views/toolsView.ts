@@ -1,5 +1,5 @@
 /** "Horta e ferramentas": the garden's steps, the can, the forge and the smelting. */
-import { SMELT, GOLD_ORE_SELL_PRICE, VILLAGE_CLOSE_MINUTE, VILLAGE_OPEN_MINUTE } from '@ff2/shared'
+import { SMELT, VILLAGE_CLOSE_MINUTE, VILLAGE_OPEN_MINUTE } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { el } from '../dom'
 import { hourOf, number, reis } from '../format'
@@ -33,7 +33,12 @@ const forgeCell = (step: ForgeStep): HTMLElement =>
   )
 
 function smeltTable(): HTMLElement {
-  const rows = smeltRows().map(({ bar, ore, fee }) => [named(bar.icon, bar.name), materialList([ore]), reis(fee)])
+  const rows = smeltRows().map(({ bar, ore, fee, price }) => [
+    named(bar.icon, bar.name),
+    materialList([ore]),
+    reis(fee),
+    reis(price),
+  ])
   return table(FORGE.smeltHead, rows, { stack: true, about: smeltRows().map(({ bar }) => bar.icon) })
 }
 
@@ -64,7 +69,7 @@ export function toolsSection(): HTMLElement {
       el('p', {}, FORGE.intro(hourOf(VILLAGE_OPEN_MINUTE), hourOf(VILLAGE_CLOSE_MINUTE))),
       forgeTable(),
       heading3(FORGE.barsTitle, 'barra-cobre'),
-      el('p', {}, FORGE.smelt(SMELT.oresPerBar, reis(GOLD_ORE_SELL_PRICE))),
+      el('p', {}, FORGE.smelt(SMELT.oresPerBar)),
       smeltTable(),
     ),
   )

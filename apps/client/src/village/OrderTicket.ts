@@ -20,6 +20,7 @@ import { OrderStub } from './OrderStub'
 import { ensureOrderStamp, ensureTicketHalf } from './orderTicketArt'
 import { addPaperShade } from './paperShade'
 import { burstSpecks } from './paperSpecks'
+import { ticketName } from './ticketName'
 
 /**
  * One order pinned on the board: the light paper is the ask (whose, what, how many the Bolsa holds, Entregar), the
@@ -67,8 +68,9 @@ export class OrderTicket {
     ensurePressedSlotTexture(scene, slot.key, slot.size)
     const item = scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, order.itemId))
     this.slot = scene.add.container(slot.x, slot.y, [scene.add.image(0, 0, slot.key), item])
-    this.itemName = addScreenText(scene, LABEL_FONT_KEY, (itemInfo(order.itemId)?.name ?? order.itemId).toLowerCase())
-    this.itemName.setPosition(ask.x, ask.nameY)
+    this.itemName = addScreenText(scene, LABEL_FONT_KEY).setPosition(ask.x, ask.nameY)
+    const fits = (words: string) => ask.x + this.itemName.setText(words).width <= ticket.bodyWidth
+    this.itemName.setText(ticketName(itemInfo(order.itemId)?.name ?? order.itemId, fits))
     this.bar = new FramedProgressBar(scene, 0, ask.barY, HUD_SCENE.progress, HUD_SCENE.progressFill)
     this.bar.setX(ask.x + this.bar.width / 2)
     this.count = addScreenText(scene, LABEL_FONT_KEY).setPosition(ask.x + this.bar.width + ask.countGap, ask.countY)

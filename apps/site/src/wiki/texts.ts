@@ -267,9 +267,9 @@ export const FORGE = {
     `Converse com a Dona Cida das ${open} às ${close} e a ferramenta fica pronta na hora. Com a forja fechada, faça o pedido no mural da porta: a ferramenta chega pelo correio às ${open}. Até você retirar a nova, a antiga continua funcionando.`,
   head: ['Ferramenta', 'Cobre', 'Prata', 'Ouro', 'Diamante'],
   barsTitle: 'Barras',
-  smeltHead: ['Barra', 'Minério', 'Preço da Dona Cida'],
-  smelt: (ores: number, goldPrice: string): string =>
-    `Junte ${ores} minérios do mesmo metal e peça para fundir na forja. Eles viram uma barra, que chega pelo correio na manhã seguinte. As barras servem para ferramentas, obras e máquinas. O minério de ouro também pode ser vendido por ${goldPrice}.`,
+  smeltHead: ['Barra', 'Minério', 'Preço da Dona Cida', 'Vende por'],
+  smelt: (ores: number): string =>
+    `Junte ${ores} minérios do mesmo metal e peça para fundir na forja. Eles viram uma barra, que chega pelo correio na manhã seguinte. As barras servem para ferramentas, obras e máquinas, e o que sobrar você vende: a barra vale um pouco mais que os minérios e a fundição juntos.`,
 } as const
 
 export const CARPENTRY = {
@@ -315,7 +315,6 @@ export const MINE = {
   passage: (hits: number, energy: number): string =>
     `Para descer ao próximo andar, quebre a pedra da passagem junto com quem estiver ali. Ela aguenta ${hits} batidas no total (somando todos os jogadores), gastando ${energy} de energia por batida. Depois de aberta, a escada fica liberada para todos até a manhã seguinte.`,
   oreHead: ['Minério ou gema', 'Rende', 'Picareta', 'Vende por'],
-  notSold: 'não vende',
   hitsTitle: 'Batidas na pedra pequena',
   hitsRock: 'Pedra',
   hitsNote:
@@ -491,9 +490,9 @@ export const ANIMALS = {
 
 export const VILLAGE = {
   sellTitle: 'Vender',
-  sellSearch: 'vender peixe ovo leite queijo prato lenha pedra',
+  sellSearch: 'vender peixe ovo leite queijo prato lenha pedra minério barra',
   sell: (ratio: string): string =>
-    `Coloque sua colheita no caixote da fazenda: o Danilo passa à meia-noite, leva tudo e paga o valor cheio (se mudar de ideia antes disso, retire pela aba “Na caixa”). Precisa do dinheiro na hora? Venda na barraca da Tia Lurdinha, que paga imediatamente, mas ${ratio} do valor.`,
+    `Coloque sua colheita no caixote da fazenda: o Danilo passa à meia-noite, leva tudo e paga o valor cheio (se mudar de ideia antes disso, retire pela aba “Na caixa”). Precisa do dinheiro na hora? Venda na barraca da Tia Lurdinha, que paga imediatamente, mas ${ratio} do valor. Ela só compra o que se planta e se colhe: lavoura, frutas, sementes de árvore, fubá, capim, pequi, pinhão e cogumelo. O resto, como peixe, lenha, minério, ovo e queijo, você vende para o Danilo ou na sua barraquinha.`,
   hours: (open: number, close: number): string =>
     `As lojas da vila abrem às ${open}h e fecham às ${close}h. Os murais e a caixa de doações funcionam a qualquer hora.`,
   ordersTitle: 'Mural de encomendas',
@@ -504,9 +503,9 @@ export const VILLAGE = {
   ordersXp: (share: string): string =>
     `Entregar encomendas também rende XP: ${share} do total do seu nível. Quem entrega todo dia sobe de nível mais rápido.`,
   ordersWho:
-    'A Tia Lurdinha pede colheitas; a Dona Cida pede pedra e lenha; o Tio Cedinho pede lenha e peixes da sua fazenda.',
+    'A Tia Lurdinha pede colheitas; a Dona Cida pede pedra, lenha e, para quem já explora a mina, minério; o Tio Cedinho pede lenha e peixes da sua fazenda.',
   ordersSeed: (level: number): string =>
-    `A partir do nível ${level}, encomendas de pedra, lenha e peixe também dão uma semente rara como recompensa.`,
+    `A partir do nível ${level}, encomendas de pedra, lenha, minério e peixe também dão uma semente rara como recompensa.`,
   lettersTitle: 'Correio',
   letters: {
     round:

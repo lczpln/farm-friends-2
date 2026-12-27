@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { catalogueItems, ITEM_KIND, ORDER_LINES, ORDER_NOTES } from '@ff2/shared'
+import { ASKED_ORES, catalogueItems, ITEM_KIND, itemInfo, itemOfOre, ORDER_LINES, ORDER_NOTES } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { ORDERS_LOOK } from '../constants/orders'
 import type { AtelierFontData } from '../ui/atelierFont'
 import { wrapWords } from '../ui/wrapWords'
+import { ticketName } from './ticketName'
 
 const LABEL_FONT = JSON.parse(
   readFileSync(fileURLToPath(new URL('../../public/assets/atelier/fontes/rotulo.json', import.meta.url)), 'utf8'),
@@ -28,12 +29,14 @@ describe("what is written on an order's ticket", () => {
     for (const row of rows) expect(widthOf(row)).toBeLessThanOrEqual(ORDERS_LOOK.reply.width)
   })
 
-  it('has room for the name of any crop, fish or material an order may ask', () => {
+  it('has room for the name of any crop, fish, material or ore an order may ask', () => {
     const { ask, ticket } = ORDERS_LOOK
     const asked: readonly string[] = [ITEM_KIND.crop, ITEM_KIND.fish, ITEM_KIND.material]
-    const tooLong = catalogueItems().filter(
-      ({ kind, name }) => asked.includes(kind) && ask.x + widthOf(name.toLowerCase()) > ticket.bodyWidth,
-    )
-    expect(tooLong.map(({ name }) => name)).toEqual([])
+    const fits = (words: string) => ask.x + widthOf(words) <= ticket.bodyWidth
+    const ores = ASKED_ORES.map((ore) => itemInfo(itemOfOre(ore))!)
+    const items = [...catalogueItems().filter(({ kind }) => asked.includes(kind)), ...ores]
+    const names = items.map(({ name }) => ticketName(name, fits))
+    expect(names.filter((name) => !fits(name))).toEqual([])
+    expect(names).toContain('minério cobre')
   })
 })
