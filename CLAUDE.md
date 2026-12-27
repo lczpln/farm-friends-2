@@ -148,6 +148,8 @@ it was drawn by the same artist as that house.
   thing (`nextId`, `at`) stored as `arvore-cova` with `regrowAt`; `plantedTreeNow` derives the sprout, sapling and tree by the steps of
   its kind (`TREE_SEED_GROWTH`), so every reader of a grown thing passes `now` (`grownSpot(s)`,
   `grownPieces`, `wildSpotOf`). A grown thing's frame change keeps its image (`FarmWilds.changeGrownFrame`).
+- Tree names (Lucas 2026-12-27): players read the small tree as aroeira and the big one as jequitibá, always with "árvore" near the first time, so
+  nobody takes them for fruit trees; `arvore` stays only in ids.
 - Big tree seed (Lucas 2026-12-27: big trees felled never came back): a big tree's stump gives `semente-arvore-grande` instead of the common
   seed, with the same odds, and it grows into `arvore`. A stump looks the same whatever it was: ask `treeOfStump` for its tree and
   `stumpSheetOf` for its sheet. Only a planted big tree is written down (`WildState.tree`, absent = the small one). A stump left alone

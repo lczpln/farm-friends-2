@@ -172,6 +172,6 @@ export const ICONS: readonly Icon[] = [
     OWN_LABEL[crop] ?? `${KIND[crop] ?? 'Semente de'} ${label.toLowerCase()}`,
     () => seedPacket(crop, band),
   ]),
-  ['semente-arvore', 'Semente de árvore', treeSeedPacket],
-  ['semente-arvore-grande', 'Semente de árvore grande', bigTreeSeedPacket],
+  ['semente-arvore', 'Semente de aroeira', treeSeedPacket],
+  ['semente-arvore-grande', 'Semente de jequitibá', bigTreeSeedPacket],
 ]

@@ -290,7 +290,7 @@ describe('stumps growing back and the tree seed (#149)', () => {
   })
 
   it('sells the tree seed at the box for 5 réis', () => {
-    expect(itemInfo(TREE_SEED.id)).toMatchObject({ name: 'Semente de árvore', sellPrice: 5 })
+    expect(itemInfo(TREE_SEED.id)).toMatchObject({ name: 'Semente de aroeira', sellPrice: 5 })
     expect(isSellableItem(TREE_SEED.id)).toBe(true)
   })
 

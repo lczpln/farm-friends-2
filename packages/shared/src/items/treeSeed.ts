@@ -1,10 +1,10 @@
 /**
  * The tree seeds (#149, owner 2026-12-16 "Fecha com 5 e 8"): what a pulled stump gives. Planted on grass one grows into
- * a tree (#150). Each id is also its atelier icon (the packet, #151).
+ * a tree (#150). The trees' names are Lucas's (2026-12-27): the small one is an aroeira, the big one a jequitibá. Each id is also its atelier icon (the packet, #151).
  */
 export const TREE_SEED = {
   id: 'semente-arvore',
-  name: 'Semente de árvore',
+  name: 'Semente de aroeira',
   /** What Danilo pays per seed. */
   sellPrice: 5,
 } as const
@@ -15,7 +15,7 @@ export const TREE_SEED = {
  */
 export const BIG_TREE_SEED = {
   id: 'semente-arvore-grande',
-  name: 'Semente árvore grande',
+  name: 'Semente de jequitibá',
   /** The common seed's price by the wood its tree gives, about three times as much. */
   sellPrice: 15,
 } as const
