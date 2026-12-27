@@ -18,6 +18,10 @@
   {
    "axis": "detail",
    "why": "cabeça de grãos miúdos: a textura é o que separa o grão de uma fruta lisa"
+  },
+  {
+   "axis": "chroma",
+   "why": "o fruto maduro é o sinal de colheita: saturado de propósito, como o tomate e o café maduros"
   }
  ],
  "footprint": false,

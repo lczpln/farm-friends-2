@@ -202,7 +202,7 @@ export const CROPS: readonly CropPiece[] = [
     'Milheto',
     'Crop: pearl millet by stage (seed mound, three blades, tuft, green candles on tall stems, thick greenish gold grain candles standing up). One plant per plot tile.',
     milheto(),
-    [...FLAT_CROP, SMALL_GRAINS],
+    [...FLAT_CROP, SMALL_GRAINS, RIPE_COLOUR],
   ],
   [
     'painco',
