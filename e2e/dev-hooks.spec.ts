@@ -307,6 +307,10 @@ async function tapNpc(owner: Page, target: string | { u: number; v: number }, ac
   await cameraSettled(owner)
   const body = await owner.evaluate(({ u, v }) => window.__ff2world!.tileToPage(u, v), spot)
   await owner.mouse.click(body.x, body.y - ABOVE_FOOT_PX)
+  await chooseVillageAction(owner, action)
+}
+
+async function chooseVillageAction(owner: Page, action: string) {
   await owner.waitForFunction((key) => window.__ff2world!.bubbleActions().includes(key), action)
   const index = (await owner.evaluate(() => window.__ff2world!.bubbleActions())).indexOf(action)
   const bubble = await stillOnPage(owner, () => owner.evaluate((i) => window.__ff2world!.bubblesOnPage()[i]!, index))
@@ -616,6 +620,12 @@ test('dev: village fair sells this week’s decoration (#281)', async ({ newFarm
   const at = await owner.evaluate(() => window.__ff2world!.tileToPage(28.5, 27.6))
   // Tap the striped awning above Lurdinha’s counter.
   await owner.mouse.click(at.x, at.y - 80)
+  await owner.waitForFunction(() => window.__ff2world!.bubbleActions().includes('fair'))
+  expect(await owner.evaluate(() => window.__ff2world!.bubbleActions())).toEqual(['walk', 'fair'])
+  await owner.mouse.click(at.x, at.y)
+  await owner.waitForFunction(() => window.__ff2world!.bubbleActions().length === 0)
+  await owner.mouse.click(at.x, at.y - 80)
+  await chooseVillageAction(owner, 'fair')
   await owner.waitForFunction((id) => window.__ff2world!.bagItem(0) === id, piece.id)
   await pressShopAction(owner)
   await owner.waitForFunction((amount) => window.__ff2world!.reis() === amount, 4500 - piece.reis)
