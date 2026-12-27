@@ -1891,7 +1891,8 @@
       null,
       "bronze",
       "prata",
-      "ouro"
+      "ouro",
+      "diamante"
      ],
      "atlas": "personagens/homem/mao-enxada.png",
      "sheet": "personagens/homem/mao-enxada.json"
@@ -1908,7 +1909,8 @@
       null,
       "bronze",
       "prata",
-      "ouro"
+      "ouro",
+      "diamante"
      ],
      "atlas": "personagens/homem/mao-machado.png",
      "sheet": "personagens/homem/mao-machado.json"
@@ -1939,7 +1941,8 @@
       null,
       "bronze",
       "prata",
-      "ouro"
+      "ouro",
+      "diamante"
      ],
      "atlas": "personagens/homem/mao-picareta.png",
      "sheet": "personagens/homem/mao-picareta.json"
@@ -1956,7 +1959,8 @@
       null,
       "bronze",
       "prata",
-      "ouro"
+      "ouro",
+      "diamante"
      ],
      "atlas": "personagens/homem/mao-regador.png",
      "sheet": "personagens/homem/mao-regador.json"
