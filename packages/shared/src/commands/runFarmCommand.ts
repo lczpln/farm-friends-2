@@ -15,8 +15,8 @@ import type { GardenStep } from '../farming/garden'
 import { buyGardenStep } from '../farming/gardenGate'
 import { buyFromCrate, settleSeedCrate } from '../farming/seedCrate'
 import { collectShipping, markPayoutSeen, shipItem, unshipItem } from '../farming/shipping'
-import { bicaHour, bicaMorning, waterBica, type BicaRun } from '../farming/bica'
-import { settleSoilWater } from '../farming/soilWater'
+import { bicaMorning, type BicaRun } from '../farming/bica'
+import { settleField } from '../farming/settleField'
 import {
   harvestPlot,
   plantSeed,
@@ -320,14 +320,7 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return outcome(movePiece(ctx, command.piece, command.position))
     case FARM_COMMAND.tick: {
       const storms = command.soil ? stormsPassed(ctx, command.soil) : []
-      let bica: BicaRun | undefined
-      if (command.soil) {
-        settleSoilWater(ctx.doc, command.soil, ctx.growth, (at) => {
-          if (bicaHour(at)) bica = waterBica(ctx, at) ?? bica
-        })
-      }
-      // Weather can lag the clock or be unavailable. Always use the scheduled instant.
-      bica = waterBica(ctx, bicaMorning(ctx.now)) ?? bica
+      const bica = settleField(ctx, ctx.now, command.soil)
       if (command.soil || bica) applyTilesToGround(ctx.ground, ctx.doc, ctx.now)
       const storm = settleStorms(ctx, storms, command.farmers ?? [])
       settleAnimals(ctx.doc, ctx.now)

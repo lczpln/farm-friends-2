@@ -8,6 +8,9 @@ import { canRewater, settleGrowth } from './growth'
 import type { FarmContext } from './plots'
 import { fillPlot } from './soilWater'
 
+/** What the spout needs of a farm. */
+export type BicaFarm = Pick<FarmContext, 'doc' | 'fieldOrigin' | 'growth'>
+
 export interface BicaRun {
   at: number
   rows: { u: number; v: number }[][]
@@ -57,7 +60,7 @@ export function bicaBounds(origin: FieldOrigin, garden: GardenSize | undefined, 
 }
 
 /** Called in chronological order as missed hours settle. A wet row still counts towards the reach. */
-export function waterBica(ctx: FarmContext, at: number): BicaRun | undefined {
+export function waterBica(ctx: BicaFarm, at: number): BicaRun | undefined {
   const { doc, fieldOrigin } = ctx
   if (!fieldOrigin || !bicaDue(doc, at)) return
   const rows = due(doc, at, false) ? waterRows(ctx, at, gardenOrigin(doc.layout, fieldOrigin), doc.garden, false) : []
@@ -66,7 +69,7 @@ export function waterBica(ctx: FarmContext, at: number): BicaRun | undefined {
   return { at, rows: [...rows, ...secondRows], secondRows }
 }
 
-function waterRows(ctx: FarmContext, at: number, origin: FieldOrigin, size: GardenSize, second: boolean) {
+function waterRows(ctx: BicaFarm, at: number, origin: FieldOrigin, size: GardenSize, second: boolean) {
   const { doc } = ctx
   const { u0, u1, v0, v1 } = bicaBounds(origin, size, levelAt(doc, at, second))
   const rows: BicaRun['rows'] = []

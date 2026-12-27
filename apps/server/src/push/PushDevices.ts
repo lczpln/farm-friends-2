@@ -31,6 +31,12 @@ export class PushDevices {
     return rows.map(({ endpoint, p256dh, auth }) => ({ endpoint, keys: { p256dh, auth } }))
   }
 
+  /** Everybody the game may notify. */
+  async players(): Promise<Set<PlayerId>> {
+    const rows = await this.db.selectDistinct({ playerId: pushDevices.playerId }).from(pushDevices)
+    return new Set(rows.map(({ playerId }) => playerId))
+  }
+
   async remove(playerId: PlayerId, endpoint: string): Promise<void> {
     await this.db.delete(pushDevices).where(and(eq(pushDevices.playerId, playerId), eq(pushDevices.endpoint, endpoint)))
   }
