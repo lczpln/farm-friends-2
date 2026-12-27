@@ -34,6 +34,8 @@ export const ACTION = {
   storeDecoration: 'store-decoration',
   till: 'till',
   plant: 'plant',
+  /** The last bubble of a full planting arc: turns it to the next seeds (Lucas 2026-12-27). */
+  moreSeeds: 'more-seeds',
   water: 'water',
   harvest: 'harvest',
   drawWater: 'draw-water',
@@ -227,6 +229,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   'store-decoration': 'Guardar',
   till: 'Arar',
   plant: 'Plantar',
+  'more-seeds': 'Mais sementes',
   water: 'Regar',
   harvest: 'Colher',
   'draw-water': 'Tirar água',
@@ -308,6 +311,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'store-decoration': 'guardar',
   till: 'enxada',
   plant: 'semente',
+  'more-seeds': 'girar-esquerda',
   water: 'regador',
   harvest: 'cesta',
   'draw-water': 'balde-agua',
@@ -366,10 +370,14 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'gate-stall': 'barraquinha',
   'drop-chore': 'fechar',
 }
-/** Icons drawn in another colour than their own: the X is white, which is faint on the paper (critic). */
-export const BUBBLE_ICON_TINTS: Partial<Record<ActionId, number>> = { 'drop-chore': 0x7d5d4b }
-/** The seed arc shows at most this many seeds (the newest the bag holds). */
-export const MAX_SEED_BUBBLES = 5
+const BROWN_INK = 0x7d5d4b
+/** Icons drawn in another colour than their own: the X and the turning arrow are white, faint on the paper (critic). */
+export const BUBBLE_ICON_TINTS: Partial<Record<ActionId, number>> = {
+  'drop-chore': BROWN_INK,
+  'more-seeds': BROWN_INK,
+}
+/** The places of the planting arc. With more kinds of seed than that, the last place turns the arc to the next ones. */
+export const SEED_ARC_PLACES = 6
 /** Two taps on the same ripe plot within this long harvest it (interface doc). */
 export const DOUBLE_TAP_MS = 350
 
@@ -465,6 +473,15 @@ export const BUBBLE_LIST = {
  * another and overshoot into place; a tap outside sucks them back and the bubble pops up again.
  */
 export const BUBBLE_MORPH = { openMs: 240, staggerMs: 40, foldMs: 140, fromScale: 0.6, ease: 'Back.easeOut' } as const
+/** The planting arc turning like a wheel to its next seeds: the old ones ride out, then the new ones ride in. */
+export const BUBBLE_WHEEL = {
+  outMs: 150,
+  outEase: 'Quad.easeIn',
+  inMs: 280,
+  inEase: 'Cubic.easeOut',
+  /** The bubble that turns it is pressed in this much as it is tapped. */
+  press: { scale: 0.86, ms: 90 },
+} as const
 /** Bubbles keep this far inside the screen's edge (art px); the HUD bar takes the top. */
 export const BUBBLE_SCREEN_MARGIN_PX = atDensity(2)
 /** A seed bubble's count sits at its lower right, this far from the centre. */

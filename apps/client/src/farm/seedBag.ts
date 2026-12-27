@@ -1,5 +1,5 @@
 import { countOf, CROPS, cropOfSeed, TREE_SEEDS, type ItemStack, type TreeSeedId } from '@ff2/shared'
-import { ACTION, MAX_SEED_BUBBLES } from '../constants/interaction'
+import { ACTION, ACTION_ICONS, ACTION_LABELS, SEED_ARC_PLACES } from '../constants/interaction'
 import type { BubbleOption } from '../interaction/Interactable'
 
 /** A kind of seed the bag holds, and how many. */
@@ -57,20 +57,41 @@ export function seedBubbleOptions(
 ): BubbleOption[] {
   const held = bagSeeds(inventory)
   const again = lastPlanted.flatMap((seedId) => held.find((seed) => seed.seedId === seedId) ?? [])
-  return [...again, ...held.filter((seed) => !again.includes(seed))]
-    .slice(0, MAX_SEED_BUBBLES)
-    .map(({ seedId, count }) => {
-      const unlockLevel = cropOfSeed(seedId)?.unlockLevel ?? 1
-      const locked = level < unlockLevel
-      return {
-        action: ACTION.plant,
-        iconId: seedId,
-        seedId,
-        count,
-        ...(locked && {
-          locked: true,
-          empty: true,
-        }),
-      }
-    })
+  return [...again, ...held.filter((seed) => !again.includes(seed))].map(({ seedId, count }) => {
+    const unlockLevel = cropOfSeed(seedId)?.unlockLevel ?? 1
+    const locked = level < unlockLevel
+    return {
+      action: ACTION.plant,
+      iconId: seedId,
+      seedId,
+      count,
+      ...(locked && {
+        locked: true,
+        empty: true,
+      }),
+    }
+  })
+}
+
+/** Turns the planting arc to its next page; it keeps the last place of every page, under the same finger. */
+const TURN: BubbleOption = {
+  action: ACTION.moreSeeds,
+  iconId: ACTION_ICONS[ACTION.moreSeeds],
+  label: ACTION_LABELS[ACTION.moreSeeds],
+  opensList: true,
+}
+const NO_SEED: BubbleOption = { action: ACTION.plant, iconId: '', blank: true }
+
+/**
+ * The seeds as pages of the planting arc: one page while they all fit, else pages of one seed less, each ending in the
+ * bubble that turns to the next.
+ */
+export function seedArcPages(seeds: readonly BubbleOption[]): BubbleOption[][] {
+  if (seeds.length <= SEED_ARC_PLACES) return [[...seeds]]
+  const perPage = SEED_ARC_PLACES - 1
+  return Array.from({ length: Math.ceil(seeds.length / perPage) }, (_, page) => {
+    const shown = seeds.slice(page * perPage, (page + 1) * perPage)
+    const gaps = Array.from({ length: perPage - shown.length }, () => NO_SEED)
+    return [...shown, ...gaps, TURN]
+  })
 }

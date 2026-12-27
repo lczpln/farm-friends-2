@@ -1,7 +1,7 @@
 import { vec2 } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { BUBBLE_ARC_RADIUS, BUBBLE_LIST } from '../constants/interaction'
-import { layoutBubbles, layoutList } from './bubbleLayout'
+import { layoutBubbles, layoutList, wheelSeat } from './bubbleLayout'
 
 describe('layoutBubbles', () => {
   it('puts a single bubble straight above the anchor', () => {
@@ -14,6 +14,24 @@ describe('layoutBubbles', () => {
     expect(left!.x).toBe(-right!.x)
     expect(left!.y).toBe(right!.y)
     expect(left!.y).toBeGreaterThan(middle!.y)
+  })
+})
+
+describe('wheelSeat', () => {
+  it('rides a bubble from under the last place to its own and away past the first', () => {
+    const [first, second] = layoutBubbles(
+      vec2(0, 0),
+      6,
+      Array.from({ length: 6 }, () => vec2()),
+    )
+    expect(wheelSeat(6, 1, 1)).toEqual({ dx: 0, dy: 0, scale: 1 })
+    const { dx, dy, scale } = wheelSeat(6, 1, 0)
+    expect(Math.abs(second!.x + dx - first!.x)).toBeLessThanOrEqual(1)
+    expect(Math.abs(second!.y + dy - first!.y)).toBeLessThanOrEqual(1)
+    expect(scale).toBe(1)
+    expect(wheelSeat(6, 1, 5).scale).toBe(0)
+    expect(wheelSeat(6, 1, 8).scale).toBe(0)
+    expect(wheelSeat(6, 1, -1).scale).toBe(0)
   })
 })
 

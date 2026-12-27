@@ -540,7 +540,7 @@ it was drawn by the same artist as that house.
   is saved in the browser); `farm/FarmPlots` runs the rules and keeps ground and
   `farm/CropLayer` in step (crop frames `<crop>_<stage>` from the pieces atlas). Plant = "Plantar" opens a seed arc; with one kind of
   seed in the Bolsa its bubble is that seed already (`onlySeed`, Lucas 2026-12-25), and a number on it is always seeds, never kinds;
-  a seed bubble paints like Arar/Regar. With more kinds than bubbles, the seeds planted last come first (`farm/RecentSeeds`, Lucas 2026-12-27). Double tap on a ripe plot harvests. Harvest stars come from `quality/harvestQuality.ts` (care = wet share of
+  a seed bubble paints like Arar/Regar. The seeds planted last come first (`farm/RecentSeeds`), and with more than `SEED_ARC_PLACES` kinds the last bubble turns the arc like a wheel to the next ones (`seedArcPages`, `ActionBubbles.turn`, Lucas 2026-12-27). Double tap on a ripe plot harvests. Harvest stars come from `quality/harvestQuality.ts` (care = wet share of
   the growing time, tracked as `dryMs` in `settleGrowth`; Nível above the crop's unlock; a roll with a `luckBonus`
   hook). The shipping box (`caixote`, `farming/shipping.ts`) is paid at every Brasília midnight by Danilo
   (`collectShipping` in the `tick` command, run by the room); `farm/bagViews.ts` keeps all item kinds together in the Bolsa.

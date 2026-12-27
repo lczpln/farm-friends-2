@@ -16,7 +16,7 @@ import {
   BUBBLE_MORPH,
   BUBBLE_RADIUS,
   BUBBLE_SCREEN_MARGIN_PX,
-  MAX_SEED_BUBBLES,
+  BUBBLE_WHEEL,
   BUBBLE_RISKY,
   RISKY_ACTIONS,
   LOCK_BADGE,
@@ -27,7 +27,7 @@ import { iconFrame } from '../ui/icons'
 import { ensurePipTexture } from '../ui/kit/Pip'
 import { bubbleAnchors } from '../view/keepScreensFixed'
 import { BubbleRowText } from './BubbleRowText'
-import { layoutBubbles, layoutList } from './bubbleLayout'
+import { layoutBubbles, layoutList, wheelSeat } from './bubbleLayout'
 import { paperPillTexture } from './paperBubbleTexture'
 import type { ActionId } from '../constants/interaction'
 import { BubbleCaptionTag } from './BubbleCaptionTag'
@@ -38,7 +38,7 @@ import { TapOutline } from './TapOutline'
 const EDIT_TIMER_STEP = 100
 // Clear the top of the running press and its progress bar outdoors and indoors.
 const TIMER_LIFT = 140
-const MAX_BUBBLES = Math.max(8, MAX_SEED_BUBBLES)
+const MAX_BUBBLES = 8
 const ROW_ICON_SCALE = 0.5
 /** What a bubble's icon wears at its lower right. */
 const MARKS: Partial<Record<ActionId, typeof BEFRIEND_MARK | typeof FRIEND_WAITING_MARK>> = {
@@ -123,6 +123,8 @@ export class ActionBubbles {
   private foldPoint: Vec2 | undefined
   private folding = false
   private foldTimer: Phaser.Time.TimerEvent | undefined
+  /** The arc turning to other seeds (`turn`). */
+  private wheel: Phaser.Tweens.Tween | undefined
   private options: BubbleOption[] = []
   private readonly outline: TapOutline
   private readonly burst: Burst
@@ -285,9 +287,80 @@ export class ActionBubbles {
     )
   }
 
-  /** The planting arc over a plot: one bubble per seed. */
+  /** The planting arc over a plot: one bubble per seed, the last one turning it when there are more (`turn`). */
   showSeeds(interactable: Interactable, seeds: readonly BubbleOption[]): void {
-    this.showOptions(interactable, seeds.slice(0, MAX_SEED_BUBBLES))
+    this.showOptions(interactable, [...seeds])
+  }
+
+  /**
+   * The open arc turns like a wheel to `options`: its bubbles ride out past the left end and the new ones ride in from
+   * under the last bubble, which turned it and stays under the finger. A tap while it turns goes straight on.
+   */
+  turn(options: readonly BubbleOption[]): void {
+    const target = this.open
+    if (!target) return
+    const turning = this.wheel !== undefined
+    const arrive = () => {
+      this.showOptions(target, [...options], 'arc', 'wheel')
+      if (!prefersReducedMotion()) this.ride(this.options.length - 1, 0, BUBBLE_WHEEL.inMs, BUBBLE_WHEEL.inEase)
+    }
+    if (turning || prefersReducedMotion()) {
+      arrive()
+      return
+    }
+    for (const bubble of this.bubbles.slice(0, this.options.length - 1)) {
+      const { paper, icon, count, lock } = bubble
+      this.stopRefusal(bubble)
+      this.scene.tweens.killTweensOf([paper, icon, count, lock])
+      // What rides out takes no more taps.
+      paper.disableInteractive()
+    }
+    this.ride(0, -(this.options.length - 1), BUBBLE_WHEEL.outMs, BUBBLE_WHEEL.outEase, arrive)
+  }
+
+  /** The seeds of the open arc ride it from `from` to `to` places beside their own; the last bubble stands still. */
+  private ride(from: number, to: number, duration: number, ease: string, onDone?: () => void): void {
+    const places = this.options.length
+    const wheel = { turned: from }
+    const seat = () => {
+      for (let i = 0; i < places - 1; i++) {
+        if (this.options[i]!.blank) continue
+        const { paper, icon, count, lock, homeX, iconX, countX, lockX } = this.bubbles[i]!
+        const { dx, dy, scale } = wheelSeat(places, i, i + wheel.turned)
+        // Everything on the bubble goes along with its paper.
+        const down = this.centres[i]!.y + dy - paper.y
+        for (const part of [paper, icon, count, lock]) part.y += down
+        paper.setX(homeX + dx).setScale(scale)
+        icon.setX(iconX + dx).setScale(scale)
+        count.setX(countX + dx).setAlpha(scale < 1 ? 0 : this.countAlpha(i))
+        lock.setX(lockX + dx).setAlpha(scale < 1 ? 0 : 1)
+      }
+    }
+    // The counts and padlocks land with the wheel, not when a bubble that springs up would show them.
+    this.scene.tweens.killTweensOf(this.bubbles.flatMap(({ count, lock }) => [count, lock]))
+    seat()
+    this.wheel = this.scene.tweens.add({
+      targets: wheel,
+      turned: to,
+      duration,
+      ease,
+      onUpdate: seat,
+      onComplete: () => {
+        seat()
+        this.wheel = undefined
+        onDone?.()
+      },
+    })
+  }
+
+  private countAlpha(i: number): number {
+    return this.options[i]?.empty ? BUBBLE_EMPTY.countAlpha : 1
+  }
+
+  /** The bubble that turned the wheel is pressed in and springs back. */
+  private pressIn({ paper, icon }: Bubble): void {
+    const { scale, ms } = BUBBLE_WHEEL.press
+    if (!prefersReducedMotion()) this.scene.tweens.add({ targets: [paper, icon], scale, duration: ms, yoyo: true })
   }
 
   /** An arc of ready-made bubbles (the cart's stops, #184). */
@@ -387,6 +460,8 @@ export class ActionBubbles {
   }
 
   private forgetMorph(): void {
+    this.wheel?.stop()
+    this.wheel = undefined
     this.foldTimer?.remove()
     this.foldTimer = undefined
     this.foldPoint = undefined
@@ -437,8 +512,8 @@ export class ActionBubbles {
     interactable: Interactable,
     options: BubbleOption[],
     arrangement: BubbleArrangement = 'arc',
-    /** Where bubble `i` flies in from, instead of springing up where it stands. */
-    from?: (i: number) => Vec2,
+    /** Where bubble `i` flies in from, or 'wheel' (`turn` moves them), instead of springing up where it stands. */
+    from?: ((i: number) => Vec2) | 'wheel',
   ): void {
     this.forgetMorph()
     this.open?.onSelection?.(false)
@@ -475,7 +550,7 @@ export class ActionBubbles {
     this.outline.show(interactable.outline)
     this.bubbles.forEach((bubble, i) => {
       const { paper, icon, mark, count, caption, lock, rowText } = bubble
-      const option = this.options[i]
+      const option = this.options[i]?.blank ? undefined : this.options[i]
       this.stopRefusal(bubble)
       this.scene.tweens.killTweensOf([paper, icon, mark, count, lock, caption.container, rowText.container])
       // Hidden images get no input, so unused bubbles cannot be tapped.
@@ -506,7 +581,11 @@ export class ActionBubbles {
       if (option.rowText !== undefined) rowText.show(option.rowText, centre.x, centre.y)
       // A row is low: its icon stands at half size inside it.
       const iconScale = bubble.row ? ROW_ICON_SCALE : 1
-      if (from && !prefersReducedMotion()) {
+      if (from === 'wheel') {
+        paper.setScale(1).setAlpha(1)
+        icon.setScale(1).setAlpha(1)
+        if (i === this.options.length - 1) this.pressIn(bubble)
+      } else if (from && !prefersReducedMotion()) {
         paper.setScale(1)
         icon.setScale(iconScale)
         // Walk (the first) only slides over; the rest grow out, the one nearest to where they come from first.

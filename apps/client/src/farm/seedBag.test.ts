@@ -1,7 +1,7 @@
 import { CROPS, TREE_SEED, type ItemStack } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { RecentSeeds } from './RecentSeeds'
-import { bagSeeds, onlySeed, plantCount, seedBubbleOptions, treeSeedOptions } from './seedBag'
+import { bagSeeds, onlySeed, plantCount, seedArcPages, seedBubbleOptions, treeSeedOptions } from './seedBag'
 
 const seed = (i: number, qty: number, quality: ItemStack['quality'] = 0): ItemStack => ({
   itemId: CROPS[i]!.seedId,
@@ -108,7 +108,18 @@ describe('the seeds Plantar offers first', () => {
     const recent = new RecentSeeds()
     for (const seedId of ids([1, 0, 1, 8])) recent.note(seedId)
     const options = seedBubbleOptions(bag, 99, recent.lastFirst({ tiles: {} }))
-    expect(options.map((option) => option.seedId)).toEqual(ids([1, 0, 6, 5, 4]))
+    expect(options.map((option) => option.seedId)).toEqual(ids([1, 0, 6, 5, 4, 3, 2]))
+  })
+
+  it('turns to a next page only when the seeds do not all fit, the turning bubble always in the last place', () => {
+    const seeds = (kinds: number) => seedBubbleOptions(bag.slice(0, kinds), 99)
+    expect(seedArcPages(seeds(6))).toEqual([seeds(6)])
+    const pages = seedArcPages(seeds(7))
+    expect(pages.map((page) => page.map(({ action, blank }) => (blank ? '-' : action)))).toEqual([
+      ['plant', 'plant', 'plant', 'plant', 'plant', 'more-seeds'],
+      ['plant', 'plant', '-', '-', '-', 'more-seeds'],
+    ])
+    expect(pages.flat().flatMap(({ seedId }) => seedId ?? [])).toEqual(seeds(7).map(({ seedId }) => seedId))
   })
 
   it('goes by what stands in the ground when the game has just opened', () => {
