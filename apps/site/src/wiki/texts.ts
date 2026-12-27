@@ -438,15 +438,17 @@ export const WILDS = {
     'Vale mais a pena guardar a lenha e a pedra: as obras do Tio Cedinho pedem bastante das duas, e cada prato feito no fogão ou no forno gasta uma lenha.',
   factsTitle: 'Árvores, tocos e mato',
   axe: 'As batidas da tabela são com o machado mais simples que corta cada coisa. Cada metal melhor economiza uma batida, até sobrar uma só.',
-  stump: (regrow: string, sapling: string): string =>
-    `Se você deixar o toco no chão, a árvore volta a crescer em ${regrow} (a muda aparece ${sapling} antes).`,
+  stump: (small: string, big: string, sapling: string): string =>
+    `Se você deixar o toco no chão, a árvore volta: a pequena em ${small} e a grande em ${big} (a muda aparece ${sapling} antes).`,
   stumpSeed: (odds: string): string =>
-    `Se arrancar o toco, a árvore não volta, mas você tem ${odds} de chance de ganhar uma semente de árvore.`,
+    `Se arrancar o toco, a árvore não volta, mas você tem ${odds} de chance de ganhar uma semente. O toco de uma árvore grande dá semente de árvore grande.`,
   weedsSeed: (odds: string): string => `Ao roçar mato, há ${odds} de chance de encontrar uma semente de árvore.`,
   plant: (energy: number): string =>
     `Para plantar uma árvore, escolha a semente na Bolsa, toque em Plantar e depois na grama livre (gasta ${energy} de energia). Ela precisa de espaço nas laterais — não pode encostar em outra árvore, em pedra nem bloquear passagem — mas pode tocar outra árvore na diagonal ou ficar perto de mato. No Morro funciona igual.`,
   plantGrow: (sprout: string, sapling: string, full: string): string =>
-    `A árvore brota em ${sprout}, vira muda em ${sapling} e fica adulta em ${full}. Não precisa regar.`,
+    `A árvore pequena brota em ${sprout}, vira muda em ${sapling} e fica adulta em ${full}. Não precisa regar.`,
+  plantBig: (full: string): string =>
+    `A semente de árvore grande se planta do mesmo jeito, mas leva ${full} até virar uma árvore grande.`,
   storm: (min: number, max: number, odds: string): string =>
     `Depois de uma tempestade, procure gravetos pelo chão: caem de ${min} a ${max} (ou mais, se você plantou árvores). Em ${odds} das tempestades, o vento também derruba uma árvore grande, que rende bastante lenha.`,
   regrow: (twigs: string): string =>

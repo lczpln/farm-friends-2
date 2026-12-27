@@ -5,7 +5,7 @@ import {
   FOREST_FULL_POOL,
   hillCover,
   startingTrees,
-  TREE_SEED_GROW_MS,
+  TREE_SEED_GROWTH,
   WILD_FRAME,
   WEATHER_DOC_KEY,
   WORLD_CELLS,
@@ -57,7 +57,7 @@ function plantSeeds(doc: PlayerDoc, count: number, now: number): void {
     doc.wilds[doc.wildGrowth.nextId++] = {
       stage: WILD_FRAME.seedHole,
       hits: 0,
-      regrowAt: now + TREE_SEED_GROW_MS,
+      regrowAt: now + TREE_SEED_GROWTH['semente-arvore'].growMs,
       at: { u: 5.5 + index, v: 5.5 },
     }
   }
@@ -90,7 +90,12 @@ describe('ForestFeed', () => {
     let felled = 0
     for (const spot of worlds.of('campo').wilds.all()) {
       if (spot.frame !== WILD_FRAME.smallTree) continue
-      cutter.wilds[spot.id] = { stage: WILD_FRAME.stump, hits: 0, regrowAt: NOW + TREE_SEED_GROW_MS, at: null }
+      cutter.wilds[spot.id] = {
+        stage: WILD_FRAME.stump,
+        hits: 0,
+        regrowAt: NOW + TREE_SEED_GROWTH['semente-arvore'].growMs,
+        at: null,
+      }
       felled++
     }
     expect(felled).toBeGreaterThan(0)

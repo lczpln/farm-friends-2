@@ -1,7 +1,9 @@
 import {
   FOREST_NAME,
   ForestGround,
+  isTreeSeedId,
   TREE_SEED,
+  type TreeSeedId,
   MAP_ID,
   type TiledMap,
   doorAt,
@@ -23,6 +25,7 @@ import {
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import { FarmFeel } from '../farm/FarmFeel'
+import { treeSeedOptions } from '../farm/seedBag'
 import { ScreenSpace } from '../farm/ScreenSpace'
 import { GameFeedback } from '../state/GameFeedback'
 import { BagFullNote } from '../ui/BagFullNote'
@@ -150,6 +153,8 @@ export class ForestScene extends Phaser.Scene {
   private voice!: SceneVoice
   private work!: ForestWork
   private planting: ForestPlanting | undefined
+  /** What the bubbles last opened on. */
+  private tapped: Interactable | undefined
   /** What the farmer was told to do on the hill, in order. */
   private queue: SceneChores | undefined
   private sign!: ForestSign
@@ -168,6 +173,7 @@ export class ForestScene extends Phaser.Scene {
     this.arrived = false
     this.walker = undefined
     this.planting = undefined
+    this.tapped = undefined
     this.queue = undefined
     this.loading = new MapLoading(this, data?.splash)
     void this.connect()
@@ -431,7 +437,7 @@ export class ForestScene extends Phaser.Scene {
       freeCells: () => this.work.freeCells,
       refusalOf: (cell, sown) => this.work.seedRefusal(cell, sown),
       chores: () => queue.chores,
-      send: (cell) => this.work.plant(cell),
+      send: (cell, seedId) => this.work.plant(cell, seedId),
       refused: (refusal) => this.work.refused(refusal),
     })
     this.planting = planting
@@ -631,8 +637,25 @@ export class ForestScene extends Phaser.Scene {
 
   private showBubbles(target: Interactable): void {
     const offered = this.queue?.taps.offered(target) ?? this.work.actions(target)
-    this.bubbles.show(offered, {}, this.mineMouth.bubbleLook(offered.target, this.store.doc))
+    this.tapped = offered
+    const [seed, other] = treeSeedOptions(this.store.doc.inventory)
+    // One kind of seed leaves nothing to pick: Plantar is that seed already, as on the farm.
+    const plant = seed && !other ? { [ACTION.plantTree]: seed } : {}
+    this.bubbles.show(offered, {}, { ...this.mineMouth.bubbleLook(offered.target, this.store.doc), ...plant })
     this.audio.play(SOUND.bubbles)
+  }
+
+  /** Plantar on a free place: at once, or with both kinds of tree seed in the Bolsa a bubble for each. */
+  private plantAt({ tile, seedId }: ChosenAction): void {
+    const seeds = treeSeedOptions(this.store.doc.inventory)
+    if (!seedId && seeds.length > 1 && this.tapped) {
+      this.bubbles.showSeeds(this.tapped, seeds)
+      this.audio.play(SOUND.bubbles)
+      return
+    }
+    const chosen = seedId ?? seeds[0]?.seedId
+    const cell = { u: Math.floor(tile.x), v: Math.floor(tile.y) }
+    this.planting?.plantAt(cell, isTreeSeedId(chosen) ? chosen : TREE_SEED.id)
   }
 
   private openNearest(): void {
@@ -641,9 +664,10 @@ export class ForestScene extends Phaser.Scene {
     if (target) this.showBubbles(target)
   }
 
-  private onAction({ action, target, tile, pieceId, choreId }: ChosenAction) {
+  private onAction(choice: ChosenAction) {
+    const { action, target, tile, pieceId, choreId } = choice
     this.audio.play(SOUND.tap)
-    if (action === ACTION.plantTree) this.planting?.plantAt({ u: Math.floor(tile.x), v: Math.floor(tile.y) })
+    if (action === ACTION.plantTree) this.plantAt(choice)
     else if (action === ACTION.dropChore) this.queue?.taps.drop(choreId)
     else if (pieceId !== undefined && isWildAction(action)) this.goClear(pieceId, action)
     else {
@@ -665,23 +689,25 @@ export class ForestScene extends Phaser.Scene {
     return Math.min(this.voice.top, this.planting?.chipTop ?? Infinity)
   }
 
-  /** The Bolsa, where the tree seed is the only one that can be planted on the hill. */
+  /** The Bolsa, where the tree seeds are the only ones that can be planted on the hill. */
   private bagView(): BagView {
     const view = createBagView(this.store.doc)
     return {
       ...view,
-      actionOf: (entry) =>
-        entry.itemId === TREE_SEED.id && !entry.pendingLoot
-          ? { label: SHOP_TEXT.plant, run: () => this.holdSeed() }
-          : view.actionOf?.(entry),
+      actionOf: (entry) => {
+        const { itemId, pendingLoot } = entry
+        return isTreeSeedId(itemId) && !pendingLoot
+          ? { label: SHOP_TEXT.plant, run: () => this.holdSeed(itemId) }
+          : view.actionOf?.(entry)
+      },
     }
   }
 
-  private holdSeed(): void {
+  private holdSeed(seedId: TreeSeedId): void {
     if (this.connection?.blocksPlay) return
     this.bag.close()
     this.bubbles.close()
-    this.planting?.hold()
+    this.planting?.hold(seedId)
   }
 
   /** Walks up to the forest sign (#321), then asks for its ranking. */

@@ -23,8 +23,11 @@ import {
   MAP_ID,
   MAP_SPAWN,
   TREE_PLANT_ENERGY,
+  BIG_TREE_SEED,
   TREE_SEED,
-  TREE_STUMP_REGROW_MS,
+  TREE_SEED_GROWTH,
+  type TreeSeedId,
+  stumpRegrowMs,
   WILD_FRAME,
   blowsToCut,
   wildSheetOf,
@@ -80,7 +83,7 @@ describe('Morro de todos (#320)', () => {
     const [free, seed, stump] = Object.values(hill.doc.trees)
     free!.stage = null
     seed!.stage = WILD_FRAME.seedHole
-    seed!.regrowAt = now + 8 * DAY_MS
+    seed!.regrowAt = now + TREE_SEED_GROWTH[TREE_SEED.id].growMs
     stump!.stage = WILD_FRAME.stump
     stump!.regrowAt = now + 5 * DAY_MS
     expect(hill.treesStandingOnHill(now)).toBe(198)
@@ -92,6 +95,33 @@ describe('Morro de todos (#320)', () => {
     expect(hill.treesStandingOnHill(now + 9 * DAY_MS)).toBe(200)
     expect(free!.stage).toBe(WILD_FRAME.smallTree)
   })
+  it('birds bring a big tree back where the map has one, also where a small one took its place (Lucas 2026-12-27)', () => {
+    const hill = build(new GameStore(memory()), () => 0)
+    const roots = [...hill.spots.all()]
+    const big = roots.find((s) => s.frame === 'pinheiro')!
+    const small = roots.find((s) => s.frame === WILD_FRAME.smallTree)!
+    hill.doc.trees[big.id] = { stage: null, tree: WILD_FRAME.smallTree, hits: 0, regrowAt: null }
+    hill.doc.trees[small.id]!.stage = null
+    // Sown at the next midnight, so within a day of the longest growth.
+    hill.advance(now + DAY_MS + TREE_SEED_GROWTH[BIG_TREE_SEED.id].growMs)
+    expect(hill.doc.trees[big.id]!.stage).toBe('pinheiro')
+    expect(hill.doc.trees[small.id]!.stage).toBe(WILD_FRAME.smallTree)
+  })
+  it('gives the common seed for the stump of a small tree planted where the map has a big one', () => {
+    const hill = build(new GameStore(memory()), () => 0)
+    const doc = samplePlayerDoc('Lua')
+    const spot = [...hill.spots.all()].find((s) => s.frame === 'pinheiro')!
+    hill.doc.trees[spot.id] = {
+      stage: WILD_FRAME.stump,
+      tree: WILD_FRAME.smallTree,
+      hits: 0,
+      regrowAt: now + stumpRegrowMs(WILD_FRAME.smallTree),
+    }
+    for (let seq = 1; seq <= wildSheetOf(WILD_FRAME.stump)!.hits; seq++)
+      hill.work(doc, spot.position, { pieceId: spot.id, seq, stage: WILD_FRAME.stump }, now)
+    expect(countOf(doc.inventory, TREE_SEED.id)).toBe(1)
+    expect(countOf(doc.inventory, BIG_TREE_SEED.id)).toBe(0)
+  })
   it('checks distance, axe tier and seed, spends only on the vacant root and never edits the farm trees', () => {
     const doc = samplePlayerDoc('Lua')
     const original = structuredClone(doc.wilds)
@@ -102,24 +132,31 @@ describe('Morro de todos (#320)', () => {
     expect(typeof chop({ x: 0, y: 0 })).toBe('string')
     expect(chop()).toBe(FARM_REFUSAL.toolTooWeak)
     doc.tools.tiers.machado = 1
-    const plant = () => hill.plant(doc, spot.position, { u: spot.u, v: spot.v }, now)
+    let seedId: TreeSeedId = TREE_SEED.id
+    const plant = () => hill.plant(doc, spot.position, { u: spot.u, v: spot.v, seedId }, now)
     expect(plant()).toBe(FARM_REFUSAL.noSeed)
     for (let i = 0; i < wildSheetOf(spot.frame)!.hits; i++) expect(typeof chop()).toBe('object')
     expect(hill.treesStandingOnHill(now)).toBe(199)
     const stumpBlows = blowsToCut(wildSheetOf(WILD_FRAME.stump)!, doc.tools.tiers.machado)
     for (let i = 0; i < stumpBlows; i++) expect(typeof chop()).toBe('object')
     expect(tree.stage).toBeNull()
-    expect(countOf(doc.inventory, TREE_SEED.id)).toBe(1)
-    expect(plant()).toBe(spot.id)
+    // A big tree's stump gives a big tree's seed, which brings the very tree back.
     expect(countOf(doc.inventory, TREE_SEED.id)).toBe(0)
+    expect(countOf(doc.inventory, BIG_TREE_SEED.id)).toBe(1)
+    expect(plant()).toBe(FARM_REFUSAL.noSeed)
+    seedId = BIG_TREE_SEED.id
+    expect(plant()).toBe(spot.id)
+    expect(countOf(doc.inventory, BIG_TREE_SEED.id)).toBe(0)
     expect(hill.treesStandingOnHill(now)).toBe(200)
-    addItem(doc.inventory, TREE_SEED.id, 1)
+    addItem(doc.inventory, seedId, 1)
     expect(plant()).toBe(FARM_REFUSAL.noRoomForTree)
-    expect(countOf(doc.inventory, TREE_SEED.id)).toBe(1)
+    expect(countOf(doc.inventory, seedId)).toBe(1)
     hill.advance(now + DAY_MS)
     expect(tree.stage).toBe(WILD_FRAME.seedSapling)
-    hill.advance(now + 8 * DAY_MS)
-    expect(tree.stage).toBe(WILD_FRAME.smallTree)
+    hill.advance(now + TREE_SEED_GROWTH[seedId].growMs - 1)
+    expect(tree.stage).toBe(WILD_FRAME.seedSapling)
+    hill.advance(now + TREE_SEED_GROWTH[seedId].growMs)
+    expect(tree.stage).toBe(spot.frame)
     expect(doc.wilds).toEqual(original)
   })
   it('takes seeds on open grass too, past its 200 places, and forgets the tree once its stump is pulled', () => {
@@ -131,15 +168,17 @@ describe('Morro de todos (#320)', () => {
     const at = { x: cell!.u + 0.5, y: cell!.v + 0.5 }
     const collision = maps.morro.collision
     expect(collision.isBlockedAt(at.x, at.y)).toBe(false)
-    const planted = hill.plant(doc, at, cell!, now)
+    const planted = hill.plant(doc, at, { ...cell!, seedId: TREE_SEED.id }, now)
     expect(planted).toBeTypeOf('number')
     const id = planted as number
     expect(hill.treesStandingOnHill(now)).toBe(201)
     expect(collision.isBlockedAt(at.x, at.y)).toBe(true)
     // The next cell is too close to it, and a path or another tree never takes one.
-    expect(hill.plant(doc, at, { u: cell!.u + 1, v: cell!.v }, now)).toBe(FARM_REFUSAL.noRoomForTree)
+    expect(hill.plant(doc, at, { u: cell!.u + 1, v: cell!.v, seedId: TREE_SEED.id }, now)).toBe(
+      FARM_REFUSAL.noRoomForTree,
+    )
     expect(countOf(doc.inventory, TREE_SEED.id)).toBe(1)
-    const grown = now + 8 * DAY_MS
+    const grown = now + TREE_SEED_GROWTH[TREE_SEED.id].growMs
     hill.advance(grown)
     const tree = hill.doc.planted[id]!
     expect(tree.stage).toBe(WILD_FRAME.smallTree)
@@ -184,7 +223,7 @@ describe('Morro de todos (#320)', () => {
     const root = roots.find(({ u, v }) =>
       hill.roomForTrees().cells.some((c) => c.u === u + 1 && c.v === v && !isRoot(u + 1, v)),
     )!
-    expect(hill.plant(doc, root.position, { u: root.u + 1, v: root.v }, now)).toBeTypeOf('number')
+    expect(hill.plant(doc, root.position, { u: root.u + 1, v: root.v, seedId: TREE_SEED.id }, now)).toBeTypeOf('number')
     expect(hill.roomForTrees().cells).not.toContainEqual({ u: root.u, v: root.v })
     hill.advance(now + DAY_MS)
     expect(hill.doc.trees[root.id]!.stage).toBeNull()
@@ -197,7 +236,9 @@ describe('Morro de todos (#320)', () => {
     for (let [cell] = hill.roomForTrees().cells; cell; [cell] = hill.roomForTrees().cells) {
       addItem(doc.inventory, TREE_SEED.id, 1)
       doc.energy = { ...doc.energy, current: TREE_PLANT_ENERGY }
-      expect(hill.plant(doc, { x: cell.u + 0.5, y: cell.v + 0.5 }, cell, now)).toBeTypeOf('number')
+      expect(hill.plant(doc, { x: cell.u + 0.5, y: cell.v + 0.5 }, { ...cell, seedId: TREE_SEED.id }, now)).toBeTypeOf(
+        'number',
+      )
       trees++
     }
     expect(trees).toBeGreaterThan(40)
@@ -228,9 +269,9 @@ describe('Morro de todos (#320)', () => {
       hill.work(doc, spot.position, { pieceId: spot.id, seq, stage: spot.frame }, now)
     }
     expect(tree.stage).toBe(WILD_FRAME.stump)
-    hill.advance(now + TREE_STUMP_REGROW_MS - 1)
+    hill.advance(now + stumpRegrowMs(WILD_FRAME.smallTree) - 1)
     expect(tree.stage).toBe(WILD_FRAME.stumpSapling)
-    hill.advance(now + TREE_STUMP_REGROW_MS)
+    hill.advance(now + stumpRegrowMs(WILD_FRAME.smallTree))
     expect(tree.stage).toBe(WILD_FRAME.smallTree)
   })
   it('two real seats see the same stump, the losing swing costs nothing, and the tree returns after restart', async () => {

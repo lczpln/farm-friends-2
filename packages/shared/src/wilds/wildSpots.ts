@@ -18,12 +18,11 @@ import { isGrownWildId } from './wildIds'
 import {
   isWildFrame,
   MAP_STUMP_TREE,
-  TREE_STUMP_REGROW_MS,
-  TREE_SEED_GROW_MS,
-  TREE_SEED_SAPLING_AT_MS,
-  TREE_SEED_SPROUT_AT_MS,
+  TREE_SEED_GROWTH,
   TREE_SEED_TREE,
-  TREE_STUMP_SAPLING_AT_MS,
+  treeSeedOf,
+  STUMP_SAPLING_LAST_MS,
+  stumpRegrowMs,
   WILD_FRAME,
   wildSheetOf,
 } from './wildSheets'
@@ -257,10 +256,10 @@ export function wildNow(doc: PlayerDoc, ground: Ground, spot: WildSpot, now: Epo
   if (planted) return planted
   const stage = state ? state.stage : spot.frame
   const regrowAt = state ? state.regrowAt : regrowAtOfMapStump(doc, spot)
-  const grownInto = regrowFrameOf(spot)
+  const grownInto = regrowFrameOf(spot, state)
   if (regrowAt !== null && grownInto !== null && !isCellTilled(doc, ground, placedSpot(doc, spot))) {
     if (now >= regrowAt) return { stage: grownInto, hits: 0, regrowAt: null }
-    if (stage === WILD_FRAME.stump && now >= regrowAt - TREE_STUMP_REGROW_MS + TREE_STUMP_SAPLING_AT_MS) {
+    if (stage === WILD_FRAME.stump && now >= regrowAt - STUMP_SAPLING_LAST_MS) {
       return { stage: WILD_FRAME.stumpSapling, hits: state?.hits ?? 0, regrowAt }
     }
   }
@@ -273,27 +272,25 @@ export function wildNow(doc: PlayerDoc, ground: Ground, spot: WildSpot, now: Epo
  */
 function regrowAtOfMapStump(doc: PlayerDoc, spot: WildSpot): EpochMs | null {
   if (spot.frame !== WILD_FRAME.stump) return null
-  return doc.createdAt + BIOME_PACE[doc.farm.biome].stumpRegrowMs
+  return doc.createdAt + stumpRegrowMs(MAP_STUMP_TREE, BIOME_PACE[doc.farm.biome])
 }
 
 /**
- * A planted tree seed as the time makes it (#150): the doc keeps the hole with the seed (`arvore-cova`) and when it is
- * a tree (`regrowAt`); the sprout shows from day 3, the sapling from day 6 (about 2 days left, like a stump's), the
- * tree from day 8. Null for anything else.
+ * A planted tree seed as the time makes it (#150): the doc keeps the hole with the seed (`arvore-cova`), when it is a
+ * tree (`regrowAt`) and which one if not the small one (`tree`); its sprout and sapling show at the steps of its seed
+ * (TREE_SEED_GROWTH). Null for anything else.
  */
 export function plantedTreeNow(state: WildState, now: EpochMs): WildNow | null {
   const fruit = orchardFrame(state, now)
   if (fruit) return { stage: fruit, hits: 0, regrowAt: state.regrowAt }
   if (state.stage !== WILD_FRAME.seedHole || state.regrowAt === null) return null
   const left = state.regrowAt - now
-  if (left <= 0) return { stage: TREE_SEED_TREE, hits: 0, regrowAt: null }
-  const grown = TREE_SEED_GROW_MS - left
+  const tree = state.tree ?? TREE_SEED_TREE
+  if (left <= 0) return { stage: tree, hits: 0, regrowAt: null }
+  const { growMs, saplingAtMs, sproutAtMs } = TREE_SEED_GROWTH[treeSeedOf(tree)]
+  const grown = growMs - left
   const stage =
-    grown >= TREE_SEED_SAPLING_AT_MS
-      ? WILD_FRAME.seedSapling
-      : grown >= TREE_SEED_SPROUT_AT_MS
-        ? WILD_FRAME.seedSprout
-        : WILD_FRAME.seedHole
+    grown >= saplingAtMs ? WILD_FRAME.seedSapling : grown >= sproutAtMs ? WILD_FRAME.seedSprout : WILD_FRAME.seedHole
   return { stage, hits: 0, regrowAt: state.regrowAt }
 }
 
@@ -302,9 +299,18 @@ export function storedStage(stage: string | null): string | null {
   return stage === WILD_FRAME.stumpSapling ? WILD_FRAME.stump : stage
 }
 
-/** What grows back on a spot once its time comes: its own piece (a map stump grows a tree), or null for nothing. */
-function regrowFrameOf(spot: WildSpot): string | null {
-  const frame = spot.frame === WILD_FRAME.stump ? MAP_STUMP_TREE : spot.frame
+/**
+ * The tree a stump on this spot was and grows back into: the one the doc names (a planted big tree's), the map's own,
+ * or the small tree for a stump the map starts with and for a planted small tree's.
+ */
+export function treeOfStump(spot: WildSpot, state: WildState | undefined): string {
+  if (state?.tree) return state.tree
+  return spot.frame === WILD_FRAME.stump || spot.frame === WILD_FRAME.stumpSapling ? MAP_STUMP_TREE : spot.frame
+}
+
+/** What grows back on a spot once its time comes: its own piece (a stump its tree), or null for nothing. */
+function regrowFrameOf(spot: WildSpot, state: WildState | undefined): string | null {
+  const frame = treeOfStump(spot, state)
   const regrowMs = wildSheetOf(frame)?.after.regrowMs
   return regrowMs === undefined || regrowMs === null ? null : frame
 }

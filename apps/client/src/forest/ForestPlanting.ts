@@ -5,7 +5,7 @@ import {
   FOREST_MSG,
   tileToWorld,
   TREE_PLANT_ENERGY,
-  TREE_SEED,
+  isTreeSeedId,
   vec2,
   worldToTile,
   type CollisionGrid,
@@ -13,6 +13,7 @@ import {
   type ForestResult,
   type Vec2,
   type Cell,
+  type TreeSeedId,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
@@ -59,7 +60,7 @@ interface ForestPlantingParts {
   /** What the farmer was told to do: the places marked for seeds wait their turn in it. */
   chores: () => FarmerChores
   /** Asks the server to plant there; the request's number, or undefined when it could not be sent. */
-  send: (cell: Cell) => number | undefined
+  send: (cell: Cell, seedId: TreeSeedId) => number | undefined
   /** The crowns over the ground's pictures, which open for a seed. */
   occlusion: OcclusionFade
   /** The server said no. */
@@ -79,7 +80,7 @@ export class ForestPlanting implements WorkedGround {
   private readonly outlines: WaterOutlines
   private readonly refusal: TreeSeedRefusal
   /** Seeds sent to the server and not answered yet: the Bolsa still counts them. */
-  private readonly unanswered = new Set<number>()
+  private readonly unanswered = new Map<number, TreeSeedId>()
   private seedsShown = 0
   /** The numbers say once per drag that nothing more fits in the queue. */
   private dragFullShown = false
@@ -89,7 +90,7 @@ export class ForestPlanting implements WorkedGround {
     const { scene, room, player, collision } = parts
     this.plots = new WorkQueue(scene, player, collision, (job) => this.perform(job), DEPTH.forestMarks)
     this.painter = new SoilPainter(
-      (cell, _action, _seed, fromDrag) => this.mark(cell, fromDrag),
+      (cell, _action, seedId, fromDrag) => isTreeSeedId(seedId) && this.mark(cell, seedId, fromDrag),
       // Where there is no room the tap says why, rather than putting the seed away (as on the farm).
       () => true,
     )
@@ -114,7 +115,7 @@ export class ForestPlanting implements WorkedGround {
   }
 
   markedEnergy(): number {
-    return this.seedsMarked * TREE_PLANT_ENERGY
+    return (this.plots.pending.length + this.unanswered.size) * TREE_PLANT_ENERGY
   }
 
   isPainting(): boolean {
@@ -136,7 +137,7 @@ export class ForestPlanting implements WorkedGround {
   }
 
   /** The seed comes out of the Bolsa; false (and says so) when the hill has no room for a tree. */
-  hold(): boolean {
+  hold(seedId: TreeSeedId): boolean {
     const { audio, toast, walker } = this.parts
     const nearest = this.nearestFreeCell()
     if (!nearest) {
@@ -145,9 +146,9 @@ export class ForestPlanting implements WorkedGround {
       return false
     }
     walker.stopFollowing()
-    this.painter.hold(ACTION.plantTree, TREE_SEED.id)
+    this.painter.hold(ACTION.plantTree, seedId)
     audio.play(SOUND.toolTaken)
-    this.showChip()
+    this.showChip(seedId)
     this.showFreeCells()
     this.bringIntoView(nearest)
     return true
@@ -159,8 +160,8 @@ export class ForestPlanting implements WorkedGround {
   }
 
   /** Marks one place to plant, with no seed held in the hand (the bubble's Plantar). */
-  plantAt(cell: Cell): void {
-    this.mark(cell, false)
+  plantAt(cell: Cell, seedId: TreeSeedId): void {
+    this.mark(cell, seedId)
   }
 
   /** The seed goes back in the Bolsa; the places already marked are still planted. */
@@ -179,24 +180,26 @@ export class ForestPlanting implements WorkedGround {
   update(deltaMs: number): void {
     this.plots.update(deltaMs)
     this.outlines.keepOff(this.parts.player.sprite)
-    if (!this.isHolding) return
-    if (this.seedsLeft !== this.seedsShown) this.showChip()
+    const { seedId } = this.painter
+    if (!this.isHolding || !isTreeSeedId(seedId)) return
+    if (this.seedsLeft(seedId) !== this.seedsShown) this.showChip(seedId)
     const waiting = this.plots.isBusy || this.unanswered.size > 0 || this.isPainting()
-    if (!waiting && isSpent({ action: ACTION.plantTree, seedId: TREE_SEED.id }, this.parts.store.doc)) this.putAway()
+    if (!waiting && isSpent({ action: ACTION.plantTree, seedId }, this.parts.store.doc)) this.putAway()
   }
 
-  private get seedsLeft(): number {
-    return countOf(this.parts.store.doc.inventory, TREE_SEED.id)
+  private seedsLeft(seedId: TreeSeedId): number {
+    return countOf(this.parts.store.doc.inventory, seedId)
   }
 
-  /** The seeds on their way into the ground: still to be planted, or planted and not answered yet. */
-  private get seedsMarked(): number {
-    return this.plots.pending.length + this.unanswered.size
+  /** The seeds of a kind on their way into the ground: still to be planted, or planted and not answered yet. */
+  private seedsMarked(seedId: TreeSeedId): number {
+    const sent = [...this.unanswered.values()]
+    return [...this.plots.pending.map((job) => job.seedId), ...sent].filter((id) => id === seedId).length
   }
 
-  private showChip(): void {
-    this.seedsShown = this.seedsLeft
-    this.chip.show({ iconId: TREE_SEED.id, count: this.seedsShown })
+  private showChip(seedId: TreeSeedId): void {
+    this.seedsShown = this.seedsLeft(seedId)
+    this.chip.show({ iconId: seedId, count: this.seedsShown })
   }
 
   private showFreeCells(): void {
@@ -230,7 +233,7 @@ export class ForestPlanting implements WorkedGround {
   }
 
   /** Marks a place for a seed, by the rules the server checks again when the seed lands. */
-  private mark(cell: Cell, fromDrag = false): boolean {
+  private mark(cell: Cell, seedId: TreeSeedId, fromDrag = false): boolean {
     const { plots } = this
     if (plots.pending.some((job) => isSame(job, cell))) return false
     const noRoom = this.parts.refusalOf(cell, plots.pending)
@@ -241,7 +244,7 @@ export class ForestPlanting implements WorkedGround {
       this.refusal.show(noRoom, cell)
       return false
     }
-    if (this.seedsMarked >= this.seedsLeft) {
+    if (this.seedsMarked(seedId) >= this.seedsLeft(seedId)) {
       plots.refuse(cell)
       if (!fromDrag) this.parts.refused(FARM_REFUSAL.noSeed)
       return false
@@ -259,14 +262,15 @@ export class ForestPlanting implements WorkedGround {
       return false
     }
     this.refusal.clear()
-    return chores.addPlot({ u: cell.u, v: cell.v, action: ACTION.plantTree, seedId: TREE_SEED.id, fromDrag })
+    return chores.addPlot({ u: cell.u, v: cell.v, action: ACTION.plantTree, seedId, fromDrag })
   }
 
   /** The seed leaves the hand: the server is asked, and what the hill shows waits for its answer. */
   private perform(job: WorkJob): boolean {
-    const seq = this.parts.send({ u: job.u, v: job.v })
+    if (!isTreeSeedId(job.seedId)) return false
+    const seq = this.parts.send({ u: job.u, v: job.v }, job.seedId)
     if (seq === undefined) return false
-    this.unanswered.add(seq)
+    this.unanswered.set(seq, job.seedId)
     const { effects, player, occlusion } = this.parts
     const { x, y } = tileToWorld(job.u + CELL_MIDDLE, job.v + CELL_MIDDLE, this.scratch)
     occlusion.reveal(x, y, FOREST_SEED_SEEN_MS)

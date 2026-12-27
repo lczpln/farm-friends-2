@@ -131,10 +131,10 @@ it was drawn by the same artist as that house.
   (`WILD_APPEAR_FEEL`).
 - Biome pace (#361, shared `constants/biomePace.ts` `BIOME_PACE`, read by `doc.farm.biome`): how fast wild things come back is the
   only thing that differs by biome: Serra gets more rocks, Campo more weeds, a stump left on a Mata farm is a tree again sooner;
-  Rio keeps `COMMON_PACE` (its edge is fishing at home from day one). Caps, yields, planted seeds and the Morro (always
-  `TREE_STUMP_REGROW_MS`) are the same for everyone. A stump keeps the `regrowAt` it was stored with, so nothing migrates.
-- Stumps and the tree seed (#149, owner 2026-12-16): a felled tree's stump is the same tree again 5 days later (Mata sooner, #361), its sapling
-  (`toco_muda`) showing for the last 2 (`TREE_STUMP_*` in wilds/wildSheets.ts; the doc stores `toco`, `wildNow` derives the
+  Rio keeps `COMMON_PACE` (its edge is fishing at home from day one). Caps, yields, planted seeds and the Morro
+  (always `COMMON_PACE`'s stumps) are the same for everyone. A stump keeps the `regrowAt` it was stored with, so nothing migrates.
+- Stumps and the tree seed (#149, owner 2026-12-16): a felled tree's stump is the same tree again 4 days later, a big one 6 (Lucas 2026-12-27; a day sooner on Mata, `stumpRegrowMs`), its sapling
+  (`toco_muda`) showing for the last 2 (`STUMP_SAPLING_LAST_MS` in wilds/wildSheets.ts; the doc stores `toco`, `wildNow` derives the
   sapling). The map's own stumps (the garden corner's too, owner) count from `doc.createdAt` and grow `arvore_nova`. Felling gives no seed; pulling a stump gives `semente-arvore` (kind `treeSeed`) half
   the time. A frame change by growth pops on screen (`FarmWilds` hook `grew`).
 - Planting a tree seed (#150, `wilds/treePlanting.ts`): on the owner's farm select `semente-arvore` in the Bolsa and press Plantar.
@@ -145,9 +145,14 @@ it was drawn by the same artist as that house.
   (`TREE_PLANT_SPACING` 2 steps along the grid: corner to corner is fine, Lucas 2026-12-25); else `no-room-for-tree` (reddish mark
   300 ms, `ui_negado`, toast). Nor may it shut a part of the ground off (`closes-the-way`: `wilds/openWays` finds the cells that are the
   only way). One rule for the farm and the Morro, `wilds/treeRoom.ts` `TreeRoom`: never give one of them its own (Lucas). The seed is a grown-style wild
-  thing (`nextId`, `at`) stored as `arvore-cova` with `regrowAt` = planted + 8 days; `plantedTreeNow` derives the sprout
-  (day 3), sapling (day 6) and `arvore_nova` (day 8), so every reader of a grown thing passes `now` (`grownSpot(s)`,
+  thing (`nextId`, `at`) stored as `arvore-cova` with `regrowAt`; `plantedTreeNow` derives the sprout, sapling and tree by the steps of
+  its kind (`TREE_SEED_GROWTH`), so every reader of a grown thing passes `now` (`grownSpot(s)`,
   `grownPieces`, `wildSpotOf`). A grown thing's frame change keeps its image (`FarmWilds.changeGrownFrame`).
+- Big tree seed (Lucas 2026-12-27: big trees felled never came back): a big tree's stump gives `semente-arvore-grande` instead of the common
+  seed, with the same odds, and it grows into `arvore`. A stump looks the same whatever it was: ask `treeOfStump` for its tree and
+  `stumpSheetOf` for its sheet. Only a planted big tree is written down (`WildState.tree`, absent = the small one). A stump left alone
+  beats planting by 2 days for both kinds (seeds 6 and 8 days, stumps 4 and 6), the same on the Morro. On the Morro birds sow the seed of the tree the map has there, so its big trees come back. Its Plantar
+  shows a bubble for each kind held (`treeSeedOptions`); `FOREST_MSG.plant` carries `seedId`.
 - Indoor decoration (#282, Lucas 2026-12-23): in the house, coop and barn (never the greenhouse) the owner may stand
   machines and the one-tile pieces of `INDOOR_DECORATIONS` (shared `decoration/catalogue.ts`; no tall trees or scarecrow).
   `roomPlaced` (`layout/interior.ts`) is what stands in a room; `FarmInterior` draws and lights it, and

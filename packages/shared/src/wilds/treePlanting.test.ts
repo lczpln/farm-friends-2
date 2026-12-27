@@ -11,18 +11,19 @@ import { Ground } from '../ground/Ground'
 import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
 import { addItem, countOf } from '../inventory/inventory'
-import { TREE_SEED } from '../items/treeSeed'
+import { BIG_TREE_SEED, TREE_SEED, TREE_SEEDS } from '../items/treeSeed'
 import type { GameMap, MapPiece } from '../maps/GameMap'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { cloneDoc } from '../player/PlayerDoc'
 import { blockLaidOutGround } from '../layout/layoutGround'
 import { TREE_PLANT_ENERGY } from './treePlanting'
 import { GROWN_WILD_FIRST_ID } from './wildIds'
-import { TREE_SEED_TREE, WILD_FRAME } from './wildSheets'
+import { TREE_SEED_GROWTH, TREE_SEED_TREE, stumpRegrowMs, WILD_FRAME } from './wildSheets'
 import { wildNow, wildSpotOf, wildSpotsOf } from './wildSpots'
 import { cutWild } from './wilds'
 
 const T0 = Date.UTC(2026, 11, 17, 12)
+const GROW_MS = TREE_SEED_GROWTH[TREE_SEED.id].growMs
 const SIZE = 24
 const tileset = new GroundTileset(makeTestTilesetData(Object.values(GROUND_TERRAIN)))
 const square = (u0: number, v0: number, u1: number, v1: number) => [
@@ -75,8 +76,8 @@ function farm(seeds = 3): FarmState {
   return { doc, ground, wilds }
 }
 
-const plant = (state: FarmState, u: number, v: number, now = T0) =>
-  executeFarmCommand(state, { type: 'plantTree', u, v }, now).outcome
+const plant = (state: FarmState, u: number, v: number, now = T0, sapling?: string) =>
+  executeFarmCommand(state, { type: 'plantTree', u, v, sapling }, now).outcome
 
 /** What the planted thing shows at `now`, read from a fresh copy of the doc (as after a server restart). */
 const stageAt = (state: FarmState, id: number, now: number) => {
@@ -100,15 +101,42 @@ describe('planting a tree seed (#150)', () => {
     })
   })
 
-  it('sprouts from day 3, is a sapling from day 6 and a tree at day 8, also from a reloaded doc', () => {
-    const state = farm()
-    const id = plant(state, FREE.u, FREE.v).planted!
-    expect(stageAt(state, id, T0 + 3 * DAY_MS - 1)).toBe(WILD_FRAME.seedHole)
-    expect(stageAt(state, id, T0 + 3 * DAY_MS)).toBe(WILD_FRAME.seedSprout)
-    expect(stageAt(state, id, T0 + 6 * DAY_MS - 1)).toBe(WILD_FRAME.seedSprout)
-    expect(stageAt(state, id, T0 + 6 * DAY_MS)).toBe(WILD_FRAME.seedSapling)
-    expect(stageAt(state, id, T0 + 8 * DAY_MS - 1)).toBe(WILD_FRAME.seedSapling)
-    expect(stageAt(state, id, T0 + 8 * DAY_MS)).toBe(TREE_SEED_TREE)
+  it.each(TREE_SEEDS)(
+    'grows $id by the steps of its kind into its own tree, also from a reloaded doc',
+    ({ id: seed }) => {
+      const state = farm()
+      addItem(state.doc.inventory, BIG_TREE_SEED.id, 1)
+      const { sproutAtMs, saplingAtMs, growMs, tree } = TREE_SEED_GROWTH[seed]
+      const id = plant(state, FREE.u, FREE.v, T0, seed).planted!
+      expect(stageAt(state, id, T0 + sproutAtMs - 1)).toBe(WILD_FRAME.seedHole)
+      expect(stageAt(state, id, T0 + sproutAtMs)).toBe(WILD_FRAME.seedSprout)
+      expect(stageAt(state, id, T0 + saplingAtMs - 1)).toBe(WILD_FRAME.seedSprout)
+      expect(stageAt(state, id, T0 + saplingAtMs)).toBe(WILD_FRAME.seedSapling)
+      expect(stageAt(state, id, T0 + growMs - 1)).toBe(WILD_FRAME.seedSapling)
+      expect(stageAt(state, id, T0 + growMs)).toBe(tree)
+    },
+  )
+
+  it('keeps a planted big tree big: its stump grows back into it, and pulled gives its seed (Lucas 2026-12-27)', () => {
+    const state = farm(0)
+    addItem(state.doc.inventory, BIG_TREE_SEED.id, 1)
+    state.doc.tools.tiers.machado = 1
+    const id = plant(state, FREE.u, FREE.v, T0, BIG_TREE_SEED.id).planted!
+    const chop = (now: number) => {
+      for (;;) {
+        const cut = cutWild({ ...state, now, random: () => 0 }, id)
+        if (typeof cut === 'string') throw new Error(cut)
+        if (cut.felled) return cut
+      }
+    }
+    const grown = T0 + TREE_SEED_GROWTH[BIG_TREE_SEED.id].growMs
+    expect(chop(grown)).toMatchObject({ stage: WILD_FRAME.bigTree, standing: WILD_FRAME.stump })
+    const back = grown + stumpRegrowMs(WILD_FRAME.bigTree)
+    expect(stageAt(state, id, back)).toBe(WILD_FRAME.bigTree)
+    chop(back)
+    state.doc.energy.current = 100
+    expect(chop(back).drops).toContainEqual({ itemId: BIG_TREE_SEED.id, qty: 1 })
+    expect(state.doc.wilds[id]).toBeUndefined()
   })
 
   it('blocks the ground only once it is a tree', () => {
@@ -119,14 +147,14 @@ describe('planting a tree seed (#150)', () => {
       blockLaidOutGround(grid, { ...state, wilds, now }, map)
       return grid.isBlockedAt(FREE.u + 0.5, FREE.v + 0.5)
     }
-    expect(blocked(T0 + 7 * DAY_MS)).toBe(false)
-    expect(blocked(T0 + 8 * DAY_MS)).toBe(true)
+    expect(blocked(T0 + GROW_MS - 1)).toBe(false)
+    expect(blocked(T0 + GROW_MS)).toBe(true)
   })
 
   it('grows into a tree that is felled like the others, leaving its stump', () => {
     const state = farm()
     const id = plant(state, FREE.u, FREE.v).planted!
-    const now = T0 + 8 * DAY_MS
+    const now = T0 + GROW_MS
     const ctx = { ...state, now, random: () => 0 }
     expect(wildNow(state.doc, state.ground, wildSpotOf(state.doc, wilds, id, now)!, now).stage).toBe(TREE_SEED_TREE)
     let felled = false
@@ -196,6 +224,9 @@ describe('planting a tree seed (#150)', () => {
 
   it('is a command the server reads and only takes within reach of the cell', () => {
     expect(parsePlayerCommand({ type: 'plantTree', u: 3, v: 4, extra: 1 })).toEqual({ type: 'plantTree', u: 3, v: 4 })
+    const big = { type: 'plantTree', u: 3, v: 4, sapling: BIG_TREE_SEED.id }
+    expect(parsePlayerCommand(big)).toEqual(big)
+    expect(parsePlayerCommand({ ...big, sapling: 'semente-milho' })).toBeNull()
     expect(parsePlayerCommand({ type: 'plantTree', u: -1, v: 4 })).toBeNull()
     const command = { type: 'plantTree', u: FREE.u, v: FREE.v } as const
     expect(checkPlace(map, { x: FREE.u + 0.5, y: FREE.v + 1.2 }, command)).toBeNull()
