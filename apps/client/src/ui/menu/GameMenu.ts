@@ -241,7 +241,7 @@ export class GameMenu {
     this.friends.setCount(waiting)
   }
 
-  /** The score moved while the Profile is on screen. */
+  /** The score or the XP moved while the menu is open. */
   refresh(): void {
     if (this.isOpen && this.page === 'reputation') this.reputation.show(this.player(), this.now())
     if (!this.isOpen || this.page !== 'profile') return

@@ -28,12 +28,21 @@ vi.mock('../kit/Sparks', () => ({
     burst() {}
   },
 }))
-vi.mock('../kit/Pip', () => ({ Pip: class {} }))
-vi.mock('./DropShadow', () => ({ DropShadow: class {} }))
+vi.mock('../kit/Pip', () => ({
+  Pip: class {
+    setPosition() {}
+  },
+}))
+vi.mock('./DropShadow', () => ({
+  DropShadow: class {
+    setVisible() {}
+  },
+}))
 vi.mock('../../jar/RingSitter', () => ({
   RingSitter: class {
     follow() {}
     stir() {}
+    setAway() {}
   },
 }))
 
@@ -46,6 +55,7 @@ function chained(own: Record<string, unknown>): Record<string, unknown> {
 }
 
 interface Step {
+  delay?: number
   onStart?: () => void
   onComplete?: () => void
 }
@@ -58,16 +68,21 @@ function medalAtNine() {
     steps.push(tweens)
     return { stop: () => {} }
   }
+  const added: Step[] = []
+  const add = (step: Step) => {
+    added.push(step)
+    return { stop: () => {} }
+  }
   const canvas = { context: { createImageData: () => ({ data: [] }), putImageData: () => {} }, refresh: () => {} }
   const scene = {
     textures: { exists: () => false, createCanvas: () => canvas },
     add: { image: (x: number, y: number) => chained({ x, y }) },
-    tweens: { chain, add: () => ({ stop: () => {} }), killTweensOf: () => {} },
+    tweens: { chain, add, killTweensOf: () => {} },
   }
   const start = { share: 0.9, rested: 0.9 }
   const on = { press: () => {}, play: () => {} }
   const medal = new LevelMedal(scene as unknown as Phaser.Scene, 9, start, false, on)
-  return { medal, steps, numbers: () => texts.map(({ text }) => text) }
+  return { medal, steps, added, numbers: () => texts.map(({ text }) => text) }
 }
 
 const TEN = { share: 0.1, rested: 0.1 }
@@ -91,4 +106,18 @@ it('starts the new level from an empty ring when more XP lands during the flash'
   flash!.onStart!()
   medal.show(10, { share: 0.2, rested: 0.2 })
   expect(medal['shown']).toEqual({ share: 0, rested: 0 })
+})
+
+it('comes back from the show with a full ring, which runs down to the XP that landed meanwhile', () => {
+  const { medal, added } = medalAtNine()
+  medal.show(10, TEN)
+  medal.setAway(true)
+  const landed = { share: 0.4, rested: 0.7 }
+  medal.show(10, landed)
+  medal.setAway(false, { scaleX: 1, scaleY: 1, ms: 100 })
+  expect(medal['shown']).toEqual({ share: 1, rested: 1 })
+  const drain = added.find(({ delay }) => delay !== undefined)!
+  expect(drain.delay).toBe(200)
+  drain.onComplete!()
+  expect(medal['shown']).toEqual(landed)
 })

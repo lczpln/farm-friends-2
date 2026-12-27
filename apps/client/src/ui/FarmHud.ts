@@ -530,6 +530,8 @@ export class FarmHud {
     this.catchUp?.remove()
     this.catchUp = undefined
     this.medal.show(this.store.doc.progress.level, this.ringFill())
+    // The open menu's XP bar hangs from the medal: both tell the same XP.
+    this.menu.refresh()
   }
 
   /** The map is in (its loader has left). */
