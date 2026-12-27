@@ -1,5 +1,6 @@
 import { loadFarmWorlds } from '../rooms/farmWorld'
 import {
+  brazilDay,
   DAY_MS,
   BUILD_ID,
   npcSpawn,
@@ -174,6 +175,8 @@ async function main(): Promise<void> {
             if (!doc || doc.progress.seenAt !== undefined || ![4, 8, 12].includes(size))
               return reply.status(HTTP_STATUS.conflict).send()
             const barn = request.body.barn
+            // Tonight's meal is behind them: a check that runs across midnight must not find the silo's feed in every slot.
+            doc.mealDay = brazilDay(Date.now()) + 1
             doc.location = request.body.inside
               ? {
                   mapId: barn ? INTERIOR_MAP.barn : INTERIOR_MAP.coop,
