@@ -12,6 +12,7 @@ import {
   forgeShortfall,
   nextForgeTier,
   openForgeOrder,
+  parcelDay,
   type ForgeRequestKind,
   type ForgeResultReply,
   type ForgeTier,
@@ -204,7 +205,7 @@ export class CidaForge {
   private forgeView(order: boolean): BagView {
     return {
       shop: true,
-      heading: order ? FORGE_TEXT.orderHeading : FORGE_TEXT.heading,
+      heading: FORGE_TEXT.heading,
       tabIcon: FORGE_ICON,
       title: () => (order ? FORGE_TEXT.orderTab : FORGE_TEXT.tab),
       emptyTitle: FORGE_TEXT.tab,
@@ -228,18 +229,23 @@ export class CidaForge {
     const tool = this.toolOfIcon.get(entry.itemId)
     const doc = this.parts.store.doc
     if (!tool) return []
-    if (openForgeOrder(doc, tool)) return [[FORGE_TEXT.arrives]]
+    const order = openForgeOrder(doc, tool)
+    if (order && order.day < parcelDay(this.parts.store.now())) return [[FORGE_TEXT.collect]]
     const tier = this.nextTier(tool)
     if (!tier) return [[FORGE_TEXT.maxed]]
-    // Already paid while she hammers: what is left is never short.
-    const paid = this.forging?.tool === tool
+    // Already paid while she hammers or it is on its way: what is left is never short.
+    const paid = !!order || this.forging?.tool === tool
     const have = countOf(doc.inventory, tier.material.itemId)
     return [
       [
         { icon: tier.material.itemId },
-        { text: String(have) + '/' + tier.material.qty, warn: !paid && have < tier.material.qty },
+        {
+          text: order ? String(tier.material.qty) : have + '/' + tier.material.qty,
+          warn: !paid && have < tier.material.qty,
+        },
       ],
       [{ icon: COIN_ICON }, { text: formatReis(tier.reis), warn: !paid && doc.wallet.reis < tier.reis }],
+      ...(order || this.kind === 'order' ? [[FORGE_TEXT.arrives]] : []),
     ]
   }
 
@@ -264,7 +270,7 @@ export class CidaForge {
 
   /**
    * Opens the Forja tab (and Fundir beside it, #173): from her bubble to forge now, or from the board at her door to
-   * order for midnight (#171).
+   * order for the next 05:00 (#171).
    */
   open(kind: ForgeRequestKind = 'upgrade'): void {
     this.kind = kind

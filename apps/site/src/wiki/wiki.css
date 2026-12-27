@@ -723,7 +723,8 @@ tr:last-child td {
     display: flow-root;
     white-space: normal;
     overflow-wrap: anywhere;
-    padding: 2px 0 2px 7.5em;
+    /* 7.5em of the label's own letters, whatever the size of the value's. */
+    padding: 2px 0 2px 105px;
     border: 0;
     text-align: start;
   }

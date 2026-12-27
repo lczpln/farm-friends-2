@@ -153,7 +153,7 @@ describe('player commands from the network', () => {
     expect(parsePlayerCommand({ type: 'guardarIguais', index: 2 })).toEqual({ type: 'guardarIguais' })
   })
 
-  it('keeps Cida’s delivery independent of Ana’s paid envelopes, each redeemable once', () => {
+  it('brings Cida’s and Ana’s orders in an envelope each, each redeemable once', () => {
     const { server } = serverAndClient()
     const doc = server.doc
     doc.progress.level = 18
@@ -162,9 +162,9 @@ describe('player commands from the network', () => {
       expect(buyFishingGear(doc, id, 1, true, T0, T0)).toBeNull()
     const tick = T0 + 24 * HOUR_MS
     executeFarmCommand(server, { type: FARM_COMMAND.tick }, tick)
-    expect(doc.forge.delivered).toHaveLength(1)
-    executeFarmCommand(server, { type: FARM_COMMAND.readForge }, tick)
-    expect(doc.forge.delivered).toHaveLength(0)
+    const fromCida = doc.mailbox.find((m) => m.from === 'cida' && m.attachments)!
+    executeFarmCommand(server, { type: FARM_COMMAND.claimOrder, id: fromCida.id, itemId: 'enxada' }, tick)
+    expect(doc.tools.tiers.enxada).toBe(1)
     const notices = doc.mailbox.filter((m) => m.attachments)
     expect(notices).toHaveLength(1)
     expect(notices[0]!.attachments).toHaveLength(3)

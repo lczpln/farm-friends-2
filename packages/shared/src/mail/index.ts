@@ -1,3 +1,5 @@
 export * from './letters'
+export * from './parcelDay'
+export * from './parcels'
 export * from './unlockLetters'
 export * from './readMail'

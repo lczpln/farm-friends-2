@@ -126,7 +126,6 @@ import { joinFarmRoom } from '../net/joinRoom'
 import { reloadIfJoinRequiresEntry } from '../net/outdatedClient'
 import { OwnerFarmSession, VisitorFarmSession } from '../net/OnlineFarmSession'
 import { farmCyclesOf, RemoteFarmers } from '../net/RemoteFarmers'
-import { SmeltDelivery } from '../farm/SmeltDelivery'
 import { DaniloOnFarm } from '../farm/DaniloOnFarm'
 import { CedinhoTour, SKIP_TOUR_COMMAND } from '../farm/CedinhoTour'
 import { MapLoading } from '../ui/MapLoading'
@@ -233,8 +232,6 @@ export class FarmScene extends Phaser.Scene {
   private thefts: FarmThefts | undefined
   /** Danilo's midnight round, his lines and his note (on the farm room only). */
   private danilo: DaniloOnFarm | undefined
-  /** Bars smelted at Dona Cida's forge, told once the farm is shown (#173). */
-  private smeltDelivery: SmeltDelivery | undefined
   /** Tio Cedinho's first-day tour (#137), on the owner's farm only. */
   private tour: CedinhoTour | undefined
   /** The mailbox and its letters (#289), on the owner's farm only: visitors see it with its flag down. */
@@ -331,7 +328,6 @@ export class FarmScene extends Phaser.Scene {
     this.voice = undefined
     this.thefts = undefined
     this.danilo = undefined
-    this.smeltDelivery = undefined
     this.tour = undefined
     this.mailbox = undefined
     this.jar = undefined
@@ -532,8 +528,6 @@ export class FarmScene extends Phaser.Scene {
         readNote: () => session.run({ type: 'readNote' }),
         theftLines: () => (session.canWork ? session.store.doc.steal.robbed : []),
         readThefts: () => session.run({ type: 'readThefts' }),
-        forgeDeliveries: () => (session.canWork ? session.store.doc.forge.delivered : []),
-        readForge: () => session.run({ type: 'readForge' }),
         box: pieceImages.find((image) => image.name === FARM_PIECE.shippingBox),
         toScreen: (world) => this.space.toScreen(world),
         dust: (at) => {
@@ -550,16 +544,6 @@ export class FarmScene extends Phaser.Scene {
       this.plots?.refresh()
       this.clearing?.sync()
     })
-    if (session.canWork) {
-      this.smeltDelivery = new SmeltDelivery(this, {
-        smelted: () => session.store.doc.forge.smelted,
-        read: () => session.run({ type: 'readSmelt' }),
-        // The HUD is built after the farm's world: reach it when a delivery is told.
-        say: (text, iconId) => this.ui.toast.show(text, iconId),
-        play: (id) => this.ui.audio.play(id),
-        pulseBag: () => this.ui.bag.pulseButton(),
-      })
-    }
     session.on('paid', (reis) => this.danilo?.paid(reis))
     session.on('answered', (command, outcome) => this.workFlow.answered(command, outcome))
     session.on('corrected', (position) => {
@@ -1952,7 +1936,6 @@ export class FarmScene extends Phaser.Scene {
     this.queue?.pins.update()
     this.remoteFarmers?.updateNames()
     this.jar?.update()
-    if (this.mapIn) this.smeltDelivery?.update()
     this.gardenGate?.update()
     this.secondGate?.update()
     // Coming home, what the porch jar has to show comes first (#206).

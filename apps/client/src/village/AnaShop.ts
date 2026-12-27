@@ -2,7 +2,8 @@ import Phaser from 'phaser'
 import {
   FISHING_SHOP,
   openFishingOrder,
-  brazilDay,
+  parcelDay,
+  VILLAGE_NPC,
   MAX_BAIT_QTY,
   VILLAGE_MSG,
   countOf,
@@ -67,8 +68,8 @@ export class AnaShop {
     if (order) {
       const { store } = this.parts
       const delayed =
-        store.doc.mailbox.some((letter) => letter.attachments) ||
-        store.doc.fishing.orders.some((o) => o.day < brazilDay(store.now()))
+        store.doc.mailbox.some((letter) => letter.from === VILLAGE_NPC.ana && letter.attachments) ||
+        store.doc.fishing.orders.some((o) => o.day < parcelDay(store.now()))
       for (const tab of this.board) tab.heading = delayed ? ANA_SHOP.title : ANA_SHOP.delivery
     }
     this.parts.bag.open(order ? this.board : this.views)
@@ -122,7 +123,7 @@ export class AnaShop {
         }),
       descriptionOf: ({ itemId }) => {
         const delivery = pending(itemId)
-        if (delivery && delivery.day < brazilDay(store.now())) return ANA_SHOP.collect
+        if (delivery && delivery.day < parcelDay(store.now())) return ANA_SHOP.collect
         return ANA_SHOP.tip[itemId]?.toUpperCase()
       },
       dealOf: ({ itemId }, qty) => {

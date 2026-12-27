@@ -1,6 +1,7 @@
 /** "Pesca": the fish, rods, spots and baits, from the fishing catalogue. */
+import { VILLAGE_OPEN_MINUTE } from '@ff2/shared'
 import { SECTION } from '../constants'
-import { number, percent, reis } from '../format'
+import { hourOf, number, percent, reis } from '../format'
 import { GUIDE_SECTION } from '../guideTexts'
 import { COMMON_FISH_KEY } from '../itemLinks'
 import { baitRows, fishRows, fishingFacts, rodRows, spotRows } from '../model/fishing'
@@ -67,7 +68,7 @@ export function fishingSection(): HTMLElement {
       table(FISHING.spotsHead, spots, { stack: true }),
       note(FISHING.spotFriend),
       heading3(FISHING.rodsTitle, 'ferramenta-vara'),
-      note(FISHING.shop(facts.can)),
+      note(FISHING.shop(facts.can, hourOf(VILLAGE_OPEN_MINUTE))),
       table(FISHING.rodsHead, rods, { about: rodRows().map((rod) => rod.itemId) }),
       heading3(FISHING.baitsTitle, 'lata-minhoca'),
       note(FISHING.bait),

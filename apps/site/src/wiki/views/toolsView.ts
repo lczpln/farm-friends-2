@@ -1,15 +1,13 @@
 /** "Horta e ferramentas": the garden's steps, the can, the forge and the smelting. */
-import { SMELT, GOLD_ORE_SELL_PRICE, VILLAGE_CLOSE_MINUTE, VILLAGE_OPEN_MINUTE, MINUTE_MS, HOUR_MS } from '@ff2/shared'
+import { SMELT, GOLD_ORE_SELL_PRICE, VILLAGE_CLOSE_MINUTE, VILLAGE_OPEN_MINUTE } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { el } from '../dom'
-import { number, reis } from '../format'
+import { hourOf, number, reis } from '../format'
 import { GUIDE_SECTION } from '../guideTexts'
 import { canCharges, forgeRows, gardenRows, smeltRows, type ForgeStep } from '../model/tools'
 import { CAN, FORGE, GARDEN, SECTION_TEXT, TOOL_NAME, levelLabel, toolIcon } from '../texts'
 import { materialList, named } from './materials'
 import { heading3, note, pair, paper, seeAlso, table, wikiSection } from './section'
-
-const hourOf = (minute: number): string => `${number(minute / (HOUR_MS / MINUTE_MS))}h`
 
 /** A tool that stands for all its metals always shows the first one, iron (Lucas 2026-12-27). */
 const FIRST_TIER = 0
