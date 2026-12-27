@@ -360,8 +360,11 @@ td {
 tbody tr:nth-child(even) {
   background: #ffe4af90;
 }
-tbody tr:hover {
-  background: #ffdc8d;
+/* Only for a mouse: on a phone the colour would stay on the row last touched. */
+@media (hover: hover) {
+  tbody tr:hover {
+    background: #ffdc8d;
+  }
 }
 .rodape {
   background: var(--green);
@@ -604,15 +607,42 @@ tbody tr:hover {
     gap: 8px;
   }
 }
-@media (max-width: 390px) {
-  :is(#mina, #ferramentas) table:not([class]) :is(td, th),
-  :is(#mina, #ferramentas) table[class=''] :is(td, th) {
+/* Plain columns stand closer where there is little room for them. */
+@container (max-width: 440px) {
+  :is(td, th) {
     padding-inline: 4px;
     font-size: 14px;
   }
-  :is(#mina, #ferramentas) table:not([class]) th,
-  :is(#mina, #ferramentas) table[class=''] th {
+
+  th {
+    font-size: 13px;
+  }
+
+  /* Beside figures, a picture over its name instead of before it. */
+  .wk-apertada .wk-nome {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    line-height: 1.2;
+  }
+
+  .wk-apertada .wk-coluna {
     font-size: 12px;
+  }
+}
+
+/* The smallest phones: five pickaxes side by side still fit. */
+@container (max-width: 350px) {
+  .wk-apertada :is(td, th) {
+    padding-inline: 2px;
+  }
+
+  .wk-apertada .wk-coluna {
+    font-size: 11px;
+  }
+
+  .wk-apertada .wk-nome {
+    font-size: 13px;
   }
 }
 
@@ -620,4 +650,90 @@ tbody tr:hover {
 body.buscando .wk-papel:not([data-grupo]):not([data-item]),
 body.buscando .wk-papel > p {
   display: none;
+}
+
+/* The block of the best answer comes first (its `order` is set by search.ts), always under the subject's plank. */
+body.buscando :is(.wk-secao, .wk-papel):not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Margins do not collapse in a column, so the gap between blocks is this one alone. */
+body.buscando .wk-papel {
+  row-gap: 28px;
+}
+
+body.buscando .wk-papel > [data-grupo] > :first-child {
+  margin-top: 0;
+}
+
+body.buscando .wk-papel > [data-grupo] > :last-child {
+  margin-bottom: 0;
+}
+
+body.buscando .wk-cabeca {
+  order: -9999;
+  align-self: flex-start;
+}
+
+/* A thing that leads to the place that tells about it (itemLinks.ts). */
+.wk-coisa {
+  color: inherit;
+  text-decoration: underline dotted #a06a39;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* A chip looks like a button already: its paper answers instead of a line. */
+.wk-chip.wk-coisa {
+  text-decoration: none;
+}
+
+.wk-chip.wk-coisa:active {
+  background: #ffc94d;
+}
+
+@media (hover: hover) {
+  .wk-coisa:hover {
+    color: #78451b;
+    text-decoration-style: solid;
+  }
+
+  .wk-chip.wk-coisa:hover {
+    background: #ffd578;
+  }
+}
+
+/* The thing a link led to lights up, then fades: its colour only, in few steps. */
+.wk-apontada {
+  animation: wk-apontar 2.4s steps(8) both;
+}
+
+@keyframes wk-apontar {
+  0%,
+  50% {
+    background-color: #ffc94d;
+  }
+}
+
+/* A stacked row has no room at its sides: there the light goes a little past the text, over the paper's margin. */
+.wk-rolar:has(> .wk-empilha) {
+  margin-inline: -8px;
+  padding-inline: 8px;
+}
+
+@container (max-width: 780px) {
+  .wk-empilha .wk-apontada {
+    animation-name: wk-apontar-largo;
+  }
+}
+
+@keyframes wk-apontar-largo {
+  0%,
+  50% {
+    background-color: #ffc94d;
+    box-shadow:
+      -8px 0 #ffc94d,
+      8px 0 #ffc94d;
+  }
 }

@@ -1,9 +1,12 @@
 /** The garden, the can, the forge and the work areas, read from the tool and garden rules. */
 import {
   AREA_TOOLS,
+  BAR_ITEM_NAMES,
   BAR_OF_ORE,
+  ORE_ITEM_NAMES,
   SMELT,
   itemInfo,
+  smeltPrice,
   FORGE_TOOLS,
   FORGE_UPGRADES,
   GARDEN_START,
@@ -16,6 +19,7 @@ import {
   type WorkAreaShape,
 } from '@ff2/shared'
 import { FIRST_LEVEL } from '../constants'
+import { materialIcon, type Material } from './materials'
 
 export interface GardenRow {
   level: number
@@ -42,9 +46,8 @@ export interface ForgeStep {
   tier: number
   level: number
   reis: number
-  /** The bar or gem it is made of. */
-  materialName: string
-  qty: number
+  /** The bars or gems it is made of. */
+  material: Material
 }
 
 export interface ForgeRow {
@@ -59,8 +62,11 @@ export function forgeRows(): ForgeRow[] {
       tier: index + 1,
       level: step.level,
       reis: step.reis,
-      materialName: itemInfo(step.material.itemId)?.name ?? step.material.itemId,
-      qty: step.material.qty,
+      material: {
+        icon: materialIcon(step.material.itemId),
+        name: itemInfo(step.material.itemId)?.name ?? step.material.itemId,
+        qty: step.material.qty,
+      },
     })),
   }))
 }
@@ -88,7 +94,16 @@ export function areaRows(): AreaRow[] {
   })
 }
 
-export const smeltFacts = {
-  oresPerBar: SMELT.oresPerBar,
-  oreToBar: BAR_OF_ORE,
+export interface SmeltRow {
+  bar: { icon: string; name: string }
+  ore: Material
+  /** What Dona Cida asks to smelt one bar. */
+  fee: number
 }
+
+export const smeltRows = (): SmeltRow[] =>
+  Object.entries(BAR_OF_ORE).map(([oreId, barId]) => ({
+    bar: { icon: materialIcon(barId), name: BAR_ITEM_NAMES[barId] ?? barId },
+    ore: { icon: oreId, name: ORE_ITEM_NAMES[oreId] ?? oreId, qty: SMELT.oresPerBar },
+    fee: smeltPrice(oreId, 1),
+  }))

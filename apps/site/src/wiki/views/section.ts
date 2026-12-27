@@ -1,7 +1,8 @@
 /** The building blocks every wiki section shares: the section frame with its plank heading, paper and tables. */
 import { SEARCH_ATTR, type SectionId } from '../constants'
 import { append, el, icon, type Child } from '../dom'
-import { CROP_STAT } from '../texts'
+import { itemId } from '../itemLinks'
+import { CROP_STAT, MINE } from '../texts'
 
 /** `<section>` with a wood plank heading (icon + bitmap title) over the content. */
 export function wikiSection(id: SectionId, title: string, iconId: string, ...body: Child[]): HTMLElement {
@@ -38,8 +39,9 @@ export function paper(...children: Child[]): HTMLDivElement {
 /** Two papers side by side on wide screens, stacked on phones. */
 export const pair = (...papers: Child[]): HTMLDivElement => el('div', { class: 'wk-dois' }, ...papers)
 
-export const heading3 = (title: string, iconId?: string): HTMLHeadingElement =>
-  el('h3', {}, iconId ? icon(iconId) : null, title)
+/** `about`: the thing the paragraph under it tells about, for the links to it. */
+export const heading3 = (title: string, iconId?: string, about?: string): HTMLHeadingElement =>
+  el('h3', { id: about && itemId(about) }, iconId ? icon(iconId) : null, title)
 
 /** `search`: words that also find every line of the list, for what people type but the text does not say. */
 export const bullets = (items: readonly Child[], search?: string): HTMLUListElement =>
@@ -71,8 +73,12 @@ export interface TableOptions {
   stack?: boolean
   /** On phones each row is a name line and one short line of details instead of labelled rows. */
   compact?: boolean
+  /** On phones the pictures stand over their names: for many narrow columns that must stay side by side. */
+  tight?: boolean
   /** Columns whose figures line up on the right. */
   numeric?: 'all'
+  /** What each row tells about, by its key: links to that thing arrive there (itemLinks.ts). */
+  about?: readonly (string | undefined)[]
   /** Filter the rows with the search box. */
   searchable?: boolean
 }
@@ -80,6 +86,10 @@ export interface TableOptions {
 /** A column's name as text: a heading may be a picture with its name. */
 const labelOf = (head: string | HTMLElement | undefined): string | undefined =>
   typeof head === 'string' ? head : (head?.textContent ?? undefined)
+
+const LAYOUT_CLASS = { compact: 'wk-compacta', stack: 'wk-empilha', tight: 'wk-apertada', plain: undefined } as const
+const layoutOf = (options: TableOptions): keyof typeof LAYOUT_CLASS =>
+  options.compact ? 'compact' : options.stack ? 'stack' : options.tight ? 'tight' : 'plain'
 
 export function table(
   head: readonly (string | HTMLElement)[],
@@ -92,29 +102,29 @@ export function table(
     {},
     ...head.map((label, column) => el('th', { class: isNumeric(column) ? 'n' : undefined }, label)),
   )
-  const levelColumn = head.indexOf(CROP_STAT.level)
-  const body = rows.map((cells) =>
-    el(
+  // "Nível 20" and "andar 20" find the row of that number: the figure alone would be anything.
+  const numbered = head.findIndex((label) => label === CROP_STAT.level || label === MINE.floor)
+  const body = rows.map((cells, place) => {
+    const key = options.about?.[place]
+    return el(
       'tr',
-      options.searchable === false
-        ? {}
-        : {
-            [SEARCH_ATTR.item]: '',
-            [SEARCH_ATTR.extra]: levelColumn < 0 ? undefined : `${CROP_STAT.level} ${cells[levelColumn]}`,
-          },
+      {
+        id: key && itemId(key),
+        ...(options.searchable === false
+          ? {}
+          : {
+              [SEARCH_ATTR.item]: '',
+              [SEARCH_ATTR.extra]: numbered < 0 ? undefined : `${labelOf(head[numbered])} ${cells[numbered]}`,
+            }),
+      },
       ...cells.map((cell, column) =>
         el('td', { 'data-l': labelOf(head[column]), class: isNumeric(column) ? 'n' : undefined }, cell),
       ),
-    ),
-  )
+    )
+  })
   return el(
     'div',
     { class: 'wk-rolar', [SEARCH_ATTR.group]: options.searchable === false ? undefined : '' },
-    el(
-      'table',
-      { class: options.compact ? 'wk-compacta' : options.stack ? 'wk-empilha' : undefined },
-      el('thead', {}, header),
-      el('tbody', {}, ...body),
-    ),
+    el('table', { class: LAYOUT_CLASS[layoutOf(options)] }, el('thead', {}, header), el('tbody', {}, ...body)),
   )
 }

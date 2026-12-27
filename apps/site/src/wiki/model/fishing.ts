@@ -77,7 +77,10 @@ export function baitRows() {
     name: bait.name,
     level: bait.nivel,
     price: bait.price,
-    attracts: Object.keys(bait.attracts).map((id) => OPEN_FISH.find((fish) => fish.id === id)?.name ?? id),
+    attracts: Object.keys(bait.attracts).map((id) => {
+      const fish = OPEN_FISH.find((candidate) => candidate.id === id)
+      return { key: fish ? fishItemId(fish) : id, name: fish?.name ?? id }
+    }),
   }))
 }
 

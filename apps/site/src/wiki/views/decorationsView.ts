@@ -3,6 +3,7 @@ import { SEARCH_ATTR, SECTION } from '../constants'
 import { el, icon } from '../dom'
 import { capitalized, listed, number, reis } from '../format'
 import { DECORATE } from '../guideTexts'
+import { itemId } from '../itemLinks'
 import { carpentryPieces, fairPieces, fitsIndoors, touchPieces } from '../model/decorations'
 import { CROP_STAT, DECORATION_TEXT, SECTION_TEXT, levelLabel } from '../texts'
 import { bullets, heading3, note, paper, table, wikiSection } from './section'
@@ -14,7 +15,12 @@ export function decorationsSection(): HTMLElement {
     const season = piece.season ? DECORATION_TEXT.seasons[piece.season] : undefined
     return el(
       'li',
-      { class: 'wk-carta', [SEARCH_ATTR.item]: '', [SEARCH_ATTR.extra]: `${text.title} ${levelLabel(piece.nivel)}` },
+      {
+        class: 'wk-carta',
+        id: itemId(piece.id),
+        [SEARCH_ATTR.item]: '',
+        [SEARCH_ATTR.extra]: `${text.title} ${levelLabel(piece.nivel)}`,
+      },
       el(
         'div',
         { class: 'wk-alto' },

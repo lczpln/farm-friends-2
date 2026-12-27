@@ -25,6 +25,17 @@ function headingOf(item: Element): string {
   return ''
 }
 
+/** What an item is about: a row's first cell, a chip's label, the bold name of a card or of a line. */
+function nameOf(item: Element): string {
+  if (item instanceof HTMLTableRowElement) return item.cells[0]?.textContent ?? ''
+  if (item.matches('.wk-chip')) return item.textContent ?? ''
+  return item.querySelector('b')?.textContent ?? ''
+}
+
+function columnsOf(item: Element): string {
+  return [...(item.closest('table')?.querySelectorAll('thead th') ?? [])].map((head) => head.textContent).join(' ')
+}
+
 export interface PageSearch {
   apply: (query: string) => PageAnswer
 }
@@ -47,7 +58,9 @@ export function bindSearch(sections: readonly HTMLElement[]): PageSearch {
   const index: SearchIndex = buildIndex(
     items.map(({ element, section }) => ({
       text: `${element.getAttribute(SEARCH_ATTR.extra) ?? ''} ${textOf(element)}`,
-      title: `${section.dataset.titulo ?? ''} ${headingOf(element)}`,
+      title: element.closest(`[${SEARCH_ATTR.figures}]`) ? '' : `${section.dataset.titulo ?? ''} ${headingOf(element)}`,
+      name: nameOf(element),
+      columns: columnsOf(element),
     })),
   )
   const names = buildIndex(pageOrder.map((section) => ({ text: section.dataset.titulo ?? '', title: '' })))
@@ -57,14 +70,21 @@ export function bindSearch(sections: readonly HTMLElement[]): PageSearch {
     document.body.classList.toggle('buscando', searching)
     const { scores, corrected, closest } = searchIndex(index, query)
     const best = new Map<HTMLElement, number>()
+    const bestIn = new Map<Element, number>()
     items.forEach(({ element, section }, number) => {
       const score = scores.get(number)
       element.hidden = searching && score === undefined
-      if (score !== undefined) best.set(section, Math.max(best.get(section) ?? 0, score))
+      if (score === undefined) return
+      best.set(section, Math.max(best.get(section) ?? 0, score))
+      for (let group = element.closest(GROUP); group; group = group.parentElement?.closest(GROUP) ?? null) {
+        bestIn.set(group, Math.max(bestIn.get(group) ?? 0, score))
+      }
     })
     for (const section of pageOrder) {
       for (const group of section.querySelectorAll<HTMLElement>(GROUP)) {
         group.hidden = searching && !group.querySelector(`${ITEM}:not([hidden])`)
+        // The best answer's block comes first in its paper, and its paper first in the subject (`order` in guide.css).
+        group.style.order = searching ? String(-Math.round(bestIn.get(group) ?? 0)) : ''
       }
       section.hidden = searching && !best.has(section)
     }

@@ -1,11 +1,18 @@
 /** "Mato, pedras e árvores": what grows loose on the farm, the tool each thing asks for and what it gives. */
+import { BIOME_TEXT, type WildTool } from '@ff2/shared'
 import { SECTION } from '../constants'
-import { duration, number, percent, reis } from '../format'
+import { capitalized, duration, listed, number, percent, reis } from '../format'
 import { GUIDE_SECTION } from '../guideTexts'
-import { materialPrices, wildFacts, wildRows } from '../model/wilds'
-import { SECTION_TEXT, TIER_NAME, WILDS } from '../texts'
+import { materialRows, wildFacts, wildRows } from '../model/wilds'
+import { SECTION_TEXT, TIER_NAME, WILDS, toolIcon } from '../texts'
 import { named } from './materials'
 import { bullets, heading3, note, paper, seeAlso, table, wikiSection } from './section'
+
+/** The scythe is the one tool that is never forged. */
+function wildToolIcon(tool: WildTool | null, tier: number): string {
+  if (!tool) return 'mao-catar'
+  return tool === 'foice' ? tool : toolIcon(tool, tier)
+}
 
 export function wildsSection(): HTMLElement {
   const facts = wildFacts
@@ -14,7 +21,7 @@ export function wildsSection(): HTMLElement {
     const tier = TIER_NAME[row.minTier]
     return [
       WILDS.name[row.key] ?? row.key,
-      row.minTier > 0 && tier ? WILDS.tierOrBetter(tool, tier) : tool,
+      named(wildToolIcon(row.tool, row.minTier), row.minTier > 0 && tier ? WILDS.tierOrBetter(tool, tier) : tool),
       number(row.hits),
       number(row.energyPerHit),
       named(row.dropId, WILDS.drop(row.dropName, row.dropMin, row.dropMax)),
@@ -27,7 +34,7 @@ export function wildsSection(): HTMLElement {
     paper(
       heading3(SECTION_TEXT.mato.title, SECTION_TEXT.mato.icon),
       note(SECTION_TEXT.mato.intro),
-      table(WILDS.head, rows, { stack: true, numeric: 'all' }),
+      table(WILDS.head, rows, { stack: true }),
     ),
     paper(
       heading3(WILDS.factsTitle, 'tora'),
@@ -45,7 +52,14 @@ export function wildsSection(): HTMLElement {
       heading3(WILDS.pricesTitle, 'moeda'),
       table(
         WILDS.pricesHead,
-        materialPrices.map((material) => [named(material.id, material.name), reis(material.sellPrice)]),
+        materialRows().map(({ id, name, sellPrice, from, biome }) => [
+          named(id, name),
+          biome
+            ? WILDS.fromFarm(BIOME_TEXT[biome].name)
+            : capitalized(listed(from.map((key) => WILDS.name[key]!.toLowerCase()))),
+          reis(sellPrice),
+        ]),
+        { stack: true, about: materialRows().map((material) => material.id) },
       ),
       note(WILDS.pricesNote),
     ),
