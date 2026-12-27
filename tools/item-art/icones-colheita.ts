@@ -1,6 +1,11 @@
 /**
  * Harvest icons (crops and fruit) redrawn by hand at density 2: one canvas px = one art px, lit by icon-kit.
  */
+import { ICONS as FRUIT } from './colheita-frutos'
+import { ICONS as GRAINS } from './colheita-graos'
+import { ICONS as ROOTS } from './colheita-raizes'
+import { ICONS as PULSES } from './colheita-vagens'
+import { ICONS as GREENS } from './colheita-verdes'
 import type { Icon } from './icons-build'
 import { type Pt, ball, canvas, ellipse, leaf, line, nudge, put, repaint, tiltedBall, toneOf, tube } from './icon-kit'
 import type { Canvas } from './painter'
@@ -647,4 +652,9 @@ export const ICONS: readonly Icon[] = [
   ['fruta-jabuticaba', 'Jabuticaba', jabuticaba],
   ['fruta-laranja', 'Laranja', laranja],
   ['fruta-manga', 'Manga', manga],
+  ...GREENS,
+  ...GRAINS,
+  ...FRUIT,
+  ...PULSES,
+  ...ROOTS,
 ]

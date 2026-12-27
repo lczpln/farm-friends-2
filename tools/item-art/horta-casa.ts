@@ -1,17 +1,22 @@
-/** Mature crops planted in an iso garden in front of casa-pedra, at game scale (zoom 1), to judge them beside the house. */
+/**
+ * Mature crops planted in an iso garden in front of casa-pedra, at game scale (zoom 1), to judge them beside the house:
+ * the crops named, or the set below.
+ */
 import { Atelier } from '../lib/atelier'
 import { scriptArgs, usage } from '../lib/cli'
 import { GRASS, TILE_H, TILE_W, plot } from '../lib/garden'
 import { RgbaImage } from '../lib/image'
 import { ART_PIXEL } from '../lib/scene'
 
-const USAGE = 'tsx tools/item-art/horta-casa.ts <mlab.mjs> <project dir> <out.png>'
+const USAGE = 'tsx tools/item-art/horta-casa.ts <mlab.mjs> <project dir> <out.png> [crop,crop]'
 const ZOOM = 1
 const SHEET: readonly [number, number] = [1400, 900]
 const HOUSE_FOOT = [360, 470] as const
 const BARREL_FOOT = [560, 560] as const
 const GARDEN_ORIGIN = [800, 330] as const
 const GARDEN_COLUMNS = 6
+/** The ripe stage's label in every crop but the first ones named in the feminine. */
+const RIPE = 'Maduro'
 const CROPS: readonly (readonly [string, string])[] = [
   ['rabanete', 'Maduro'],
   ['alface', 'Maduro'],
@@ -37,7 +42,7 @@ const CROPS: readonly (readonly [string, string])[] = [
 ]
 
 function main(): void {
-  const [mlab, project, out] = scriptArgs()
+  const [mlab, project, out, named] = scriptArgs()
   if (!mlab || !project || !out) usage(USAGE)
   const atelier = new Atelier(mlab, project)
   const sheet = RgbaImage.filled(...SHEET, GRASS)
@@ -49,7 +54,8 @@ function main(): void {
   const scale = ART_PIXEL * ZOOM
   const tw = TILE_W * scale
   const th = TILE_H * scale
-  const cells = CROPS.map(([piece, preset], i) => {
+  const crops = named?.split(',').map((id) => [id, RIPE] as const) ?? CROPS
+  const cells = crops.map(([piece, preset], i) => {
     const col = i % GARDEN_COLUMNS
     const row = Math.floor(i / GARDEN_COLUMNS)
     const cx = GARDEN_ORIGIN[0] + Math.floor(((col - row) * tw) / 2)

@@ -29,6 +29,20 @@ const CROPS: Readonly<Record<string, readonly [label: string, band: string]>> = 
   'milho-pipoca': ['Milho-pipoca', 'fruta'],
   cebola: ['Cebola', 'madeira'],
   algodao: ['Algodão', 'flor'],
+  brocolis: ['Brócolis', 'couve'],
+  arroz: ['Arroz', 'milho'],
+  jilo: ['Jiló', 'laranja'],
+  amaranto: ['Amaranto', 'rabanete'],
+  'ora-pro-nobis': ['Ora-pro-nóbis', 'folha'],
+  'ervilha-seca': ['Ervilha seca', 'grama'],
+  inhame: ['Inhame', 'terra'],
+  pimentao: ['Pimentão', 'fruta'],
+  aveia: ['Aveia', 'palha'],
+  alho: ['Alho', 'flor'],
+  mamona: ['Mamona', 'tijolo'],
+  berinjela: ['Berinjela', 'uva'],
+  soja: ['Soja', 'madeira'],
+  araruta: ['Araruta', 'folha-clara'],
 }
 /** What is planted: seeds, or a cutting (maniva, tolete), a slip (rama) or a seedling (muda) for some crops. */
 const KIND: Readonly<Record<string, string>> = {
@@ -37,12 +51,16 @@ const KIND: Readonly<Record<string, string>> = {
   morango: 'Muda de',
   'batata-doce': 'Rama de',
   cafe: 'Muda de',
+  'ora-pro-nobis': 'Estaca de',
+  inhame: 'Muda de',
+  alho: 'Dente de',
+  araruta: 'Rizoma de',
 }
 /** Potato is planted from seed potatoes, which have their own name. */
 const OWN_LABEL: Readonly<Record<string, string>> = { batata: 'Batata-semente' }
 
 /** Crops whose harvest is pale on the pale label: their picture gets a dark line round it. */
-const PALE_HARVEST: ReadonlySet<string> = new Set(['algodao'])
+const PALE_HARVEST: ReadonlySet<string> = new Set(['algodao', 'alho', 'araruta'])
 /** The line round a pale picture on the label. */
 const LABEL_LINE = ['madeira-escura', -1] as const
 

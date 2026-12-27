@@ -1,0 +1,59 @@
+{
+ "id": "soja",
+ "label": "Soja",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@palha-2",
+   "B": "@palha-1",
+   "C": "@palha-3",
+   "D": "@madeira",
+   "E": "@madeira-2",
+   "F": "@milho-3",
+   "G": "@milho+3",
+   "H": "@milho+2",
+   "I": "@milho+1",
+   "J": "@milho",
+   "K": "@madeira-1",
+   "L": "@palha-4"
+  },
+  "rows": [
+   "................................",
+   "..................AAAA..........",
+   ".................BBBBBB.........",
+   "...............ABCBBBBBB....D...",
+   "..........AAABBBABBCBBBBBBDDE...",
+   ".........ABBBBBBBBABBCBBBDEE....",
+   "........ABCBBBBBBBBBABBC.E......",
+   ".......ABABBCBBBBBBBBAAA........",
+   ".......BBBBABBCBAAAAAAA.........",
+   ".....AABBBBBBABA...CC...........",
+   "....ACBBBBBBBAAC................",
+   "...AABBCBBBAAAC.................",
+   "..ABBBABBCAAC...................",
+   "..BBBBBBAA......................",
+   ".ABBBBBBAA......................",
+   ".ACBBBBBAA..........FFF.........",
+   ".CBBCBBBA...FFFF..FGGGHHF.......",
+   ".ABABBCAC..FGGGHFFGGGGHHIF......",
+   ".ABBBAA...FGGGGHIFGGGGHIJF......",
+   ".ABBBA....GGGGHHIHGGHHHIJJ......",
+   ".ABBC....FGGHHHIJFHHHIKKJF......",
+   ".LBA......HHHHKKJFIIIIFGGGHF....",
+   ".AB....FGGGHFIJJFGHFJFGGGGHIF...",
+   "......FGGGGHIFFGGGGHIGGGGHHIJ...",
+   "......GGGGHHIJGGGGHHFGGGHHIIJF..",
+   ".....FGGGHHIIFGGGHHIFHGHHKKJJF..",
+   ".....FHGHHKKJFHGHHKKJHHHIIJJJ...",
+   "......HHHIIJJJHHHIIJJFIIJJJJF...",
+   "......FIIJJJJFFIIIJJJFFJJJJF....",
+   ".......FJJJJF..FJJJJF...........",
+   ".................FF.............",
+   "................................"
+  ]
+ }
+}
