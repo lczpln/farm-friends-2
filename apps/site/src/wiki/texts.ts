@@ -21,8 +21,9 @@ export const PAGE = {
   footer: 'Farm Friends, um jogo de fazenda para jogar com a família e os amigos.',
   play: 'Jogar',
   top: 'Voltar ao topo',
-  /** After following a link to a thing: back to where it was tapped. */
-  back: 'Voltar',
+  /** After following a link to a thing: back to where it was tapped, a subject or what was searched. */
+  backTo: (subject: string): string => `← Voltar para ${subject}`,
+  backToSearch: (query: string): string => `← Voltar para a busca “${query}”`,
   home: 'Página inicial',
 } as const
 

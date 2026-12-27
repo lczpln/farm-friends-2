@@ -11,6 +11,8 @@ interface Place {
   y: number
   query: string
   hash: string
+  /** What the way back to it says. */
+  name: string
 }
 
 /** Keep the compact drawer attached to the sticky toolbar without forcing a page scroll. */
@@ -120,10 +122,18 @@ export function bindNavigation(sections: HTMLElement[], input: HTMLInputElement,
   const back = document.getElementById('voltar')!
   /** Where the links to things were tapped, for the game's drawer: there the browser keeps no pages to go back to. */
   const tapped: Place[] = []
-  const showBack = (): void => {
-    back.hidden = IN_GAME ? tapped.length === 0 : !history.state?.linked
+  /** Shows the way back, or hides it; it moves the page, so always before going to a place in it. */
+  function showBack(): void {
+    const from: string | undefined = IN_GAME ? tapped.at(-1)?.name : history.state?.from
+    back.hidden = !from
+    back.textContent = from ?? ''
   }
-  const here = (): Place => ({ y: scrollY, query: input.value, hash: location.hash })
+  const here = (): Place => ({
+    y: scrollY,
+    query: input.value,
+    hash: location.hash,
+    name: input.value ? PAGE.backToSearch(input.value) : PAGE.backTo(currentLink()?.textContent.trim() ?? ''),
+  })
   /** Follows a link inside the page and remembers where it was tapped. */
   function follow(hash: string, keyboard: boolean): void {
     if (hash === location.hash) {
@@ -137,17 +147,17 @@ export function bindNavigation(sections: HTMLElement[], input: HTMLInputElement,
       history.replaceState(null, '', hash)
     } else {
       history.replaceState({ ...history.state, place }, '')
-      history.pushState({ linked: true }, '', hash)
+      history.pushState({ from: place.name }, '', hash)
     }
     search('')
-    arrive(keyboard)
     showBack()
+    arrive(keyboard)
   }
   function returnTo({ y, query }: Place): void {
     search(query)
     if (!query) select(sectionOf(location.hash.slice(1))?.id ?? sections[0]!.id)
-    scrollTo({ top: y, behavior: 'instant' })
     showBack()
+    scrollTo({ top: y, behavior: 'instant' })
   }
   back.onclick = () => {
     if (!IN_GAME) {
@@ -165,16 +175,16 @@ export function bindNavigation(sections: HTMLElement[], input: HTMLInputElement,
       e.preventDefault()
       // Inside the game Back leaves the wiki; it never walks through the subjects read.
       if (location.hash !== link.hash) history[IN_GAME ? 'replaceState' : 'pushState'](null, '', link.hash)
-      arrive(e.detail === 0)
       tapped.length = 0
       showBack()
+      arrive(e.detail === 0)
     }
   addEventListener('hashchange', () => {
     const place: Place | undefined = history.state?.place
     if (place) returnTo(place)
     else {
-      arrive()
       showBack()
+      arrive()
     }
   })
   const topLink = document.getElementById('subir')!

@@ -38,6 +38,8 @@
   --paper: #fff1cf;
   --green: #293c20;
   --toolbar: 78px;
+  /* The strip that leads back (.wk-voltar) under the toolbar, while it shows. */
+  --volta: 0px;
   --page: 1180px;
 }
 body {
@@ -198,8 +200,8 @@ body {
 }
 #indice-nav {
   position: sticky;
-  top: calc(var(--toolbar) + 10px);
-  max-height: calc(100dvh - var(--toolbar) - 22px);
+  top: calc(var(--toolbar) + var(--volta) + 10px);
+  max-height: calc(100dvh - var(--toolbar) - var(--volta) - 22px);
   overflow-y: auto;
   border: 0;
   background: none;
@@ -241,7 +243,7 @@ body:not(.buscando) .wk-secao:not(.active) {
 }
 .wk-secao {
   width: 100%;
-  scroll-margin-top: calc(var(--toolbar) + 22px);
+  scroll-margin-top: calc(var(--toolbar) + var(--volta) + 22px);
   gap: 16px;
   outline: none;
 }
@@ -560,7 +562,7 @@ tbody tr:nth-child(even) {
     padding-top: 18px;
   }
   .wk-secao {
-    scroll-margin-top: calc(var(--toolbar) + 16px);
+    scroll-margin-top: calc(var(--toolbar) + var(--volta) + 16px);
   }
   .wk-subir {
     display: none;
@@ -684,10 +686,27 @@ body.buscando .wk-cabeca {
   text-underline-offset: 4px;
 }
 
+/* A chip looks like a button already: its paper answers instead of a line. */
+.wk-chip.wk-coisa {
+  text-decoration: none;
+}
+
+.wk-chip.wk-coisa:active {
+  background: #ffc94d;
+}
+
 @media (hover: hover) {
   .wk-coisa:hover {
     color: #78451b;
     text-decoration-style: solid;
+  }
+
+  .wk-chip.wk-coisa:hover {
+    background: #ffd578;
+  }
+
+  .wk-voltar:hover {
+    background: #ffd578;
   }
 }
 
@@ -703,12 +722,61 @@ body.buscando .wk-cabeca {
   }
 }
 
-/* Back to where the link was tapped: over the page, in the thumb's reach. */
+/* A stacked row has no room at its sides: there the light goes a little past the text, over the paper's margin. */
+.wk-rolar:has(> .wk-empilha) {
+  margin-inline: -8px;
+  padding-inline: 8px;
+}
+
+@container (max-width: 780px) {
+  .wk-empilha .wk-apontada {
+    animation-name: wk-apontar-largo;
+  }
+}
+
+@keyframes wk-apontar-largo {
+  0%,
+  50% {
+    background-color: #ffc94d;
+    box-shadow:
+      -8px 0 #ffc94d,
+      8px 0 #ffc94d;
+  }
+}
+
+/* Back to where the link was tapped: a strip of the toolbar, so it never lies over the page. */
 .wk-voltar {
-  position: fixed;
-  left: 12px;
-  bottom: calc(env(safe-area-inset-bottom) + 12px);
-  z-index: 9;
-  margin: 0;
-  box-shadow: 0 3px 0 #30140f66;
+  display: block;
+  width: 100%;
+  height: 40px;
+  padding: 0 3%;
+  overflow: hidden;
+  border: 0;
+  border-top: 3px solid #17230e;
+  background: #ffe0a0;
+  color: #4a2412;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.wk-voltar[hidden] {
+  display: none;
+}
+
+.wk-voltar:active {
+  background: #ffc94d;
+}
+
+.wk-voltar:focus-visible {
+  outline: 3px solid #78451b;
+  outline-offset: -5px;
+}
+
+:root:has(.wk-voltar:not([hidden])) {
+  --volta: 40px;
 }

@@ -91,6 +91,5 @@ export function fillPageTexts(): void {
   document.getElementById(ID.query)!.setAttribute('placeholder', PAGE.searchPlaceholder)
   document.getElementById(ID.clear)!.setAttribute('aria-label', PAGE.clear)
   document.getElementById('indice-nav')!.setAttribute('aria-label', PAGE.indexLabel)
-  setText('voltar', `← ${PAGE.back}`)
   document.getElementById('subir')!.setAttribute('aria-label', PAGE.top)
 }

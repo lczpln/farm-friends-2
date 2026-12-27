@@ -1,5 +1,5 @@
 #xp-tabela {
-  scroll-margin-top: calc(var(--toolbar) + 20px);
+  scroll-margin-top: calc(var(--toolbar) + var(--volta) + 20px);
   margin-block: 20px 14px;
   line-height: 1.25;
 }
@@ -60,7 +60,7 @@
 }
 @media (max-width: 696px) {
   #xp-tabela {
-    scroll-margin-top: calc(var(--toolbar) + 14px);
+    scroll-margin-top: calc(var(--toolbar) + var(--volta) + 14px);
   }
   #xp-rolar tr > * {
     padding: 5px 7px;
@@ -247,7 +247,7 @@
   transform: rotate(180deg);
 }
 #xp-rolar {
-  max-height: max(145px, min(607px, calc(100dvh - var(--toolbar) - 108px)));
+  max-height: max(145px, min(607px, calc(100dvh - var(--toolbar) - var(--volta) - 108px)));
 }
 @media (max-width: 879px) {
   .wk-cabeca {
@@ -264,6 +264,6 @@
     inset: 1px 0 1px 14px;
   }
   #xp-rolar {
-    max-height: max(145px, min(585px, calc(100dvh - var(--toolbar) - 108px)));
+    max-height: max(145px, min(585px, calc(100dvh - var(--toolbar) - var(--volta) - 108px)));
   }
 }
