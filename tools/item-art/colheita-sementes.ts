@@ -1,6 +1,6 @@
 /** Harvest icons of the small dried seeds (fases-sementes.ts), one canvas px = one art px. */
 import { type Stamp, setOff, stamp } from './fases-kit'
-import { type Pt, ball, canvas, line, put, tiltedBall } from './icon-kit'
+import { type Pt, ball, canvas, line, put, tiltedBall, tube } from './icon-kit'
 import type { Icon } from './icons-build'
 import type { Canvas } from './painter'
 
@@ -146,8 +146,66 @@ function lentilha(): Canvas {
   return c
 }
 
+/** The sesame seeds spilled out, back ones first: x, y and turn. */
+const SESAME_SEEDS: readonly (readonly [x: number, y: number, turn: number])[] = [
+  [21, 20, 0.5],
+  [26, 20.5, -0.6],
+  [18, 23, -0.4],
+  [23.5, 23, 0.2],
+  [28.5, 24, 0.6],
+  [15.5, 26, 0.3],
+  [20.5, 26.4, -0.3],
+  [25.8, 26.6, 0.1],
+  [17.5, 29, 0],
+  [23, 29.4, 0.4],
+  [28.4, 29, -0.5],
+]
+/** A ripe capsule from the mouth down: how far out it reaches, art px a row. */
+const SESAME_CAPSULE = [5, 5, 5, 5, 5.4, 5.6, 5.8, 5.8, 5.8, 5.8, 5.6, 5.4, 5, 4.4, 3.6, 2.4] as const
+
+/** A ripe sesame capsule split at the mouth, its rows of seeds showing, more spilled beside it. */
+function gergelim(): Canvas {
+  const c = canvas()
+  const [cx, top] = [10, 9]
+  line([cx, 24], [cx - 1, 30], (x, y) => {
+    put(c, x, y, 'palha', 0)
+    put(c, x + 1, y, 'palha', -2)
+  })
+  // its four corners split into points that lean out, the dark between them
+  for (const [dx, tip, tone] of [
+    [-1.5, 3, -2],
+    [1.8, 3, -3],
+  ] as const)
+    tube(c, [cx + dx, top + 1], [cx + dx * 1.4, tip], 1.8, 0.4, 'palha', { base: tone, range: 1 })
+  ball(c, cx + 0.5, top, 4.6, 2.6, 'palha', { base: -4, range: 0 })
+  for (const [x, y] of [
+    [cx - 2.4, top - 0.4],
+    [cx + 0.6, top - 1.4],
+    [cx + 3.4, top - 0.2],
+    [cx + 0.4, top + 1],
+  ] as const)
+    ball(c, x, y, 1.6, 1.4, 'algodao', { base: 1, range: 1, dither: false })
+  SESAME_CAPSULE.forEach((half, i) => {
+    for (let dx = -Math.round(half); dx <= Math.round(half); dx++) {
+      if (i < 2 && Math.abs(dx) < 3 - i) continue // the mouth dips between its two near points
+      const u = dx / half
+      const groove = dx === 0 ? -3 : dx === 1 ? 1 : 0
+      put(c, cx + dx, top + 1 + i, 'palha', Math.round(1.4 - u * 2 + groove - (i > 11 ? 1 : 0)))
+    }
+  })
+  tube(c, [cx - 4, top + 2], [cx - 6.4, 4], 1.8, 0.4, 'palha', { base: 2, range: 1 })
+  tube(c, [cx + 4.6, top + 2], [cx + 7.4, 4], 1.8, 0.4, 'palha', { base: -1, range: 1 })
+  for (const [x, y, turn] of SESAME_SEEDS)
+    setOff(c, (layer) => tiltedBall(layer, x, y, 2.4, 1.6, turn, 'algodao', { base: 1, range: 2, dither: false }), [
+      'palha',
+      -4,
+    ])
+  return c
+}
+
 export const ICONS: readonly Icon[] = [
   ['linhaca', 'Linhaça', linhaca],
   ['grao-de-bico', 'Grão-de-bico', graoDeBico],
   ['lentilha', 'Lentilha', lentilha],
+  ['gergelim', 'Gergelim', gergelim],
 ]

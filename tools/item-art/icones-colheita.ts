@@ -5,6 +5,8 @@ import { ICONS as EARS } from './colheita-espigas'
 import { ICONS as FRUIT } from './colheita-frutos'
 import { ICONS as GRAINS } from './colheita-graos'
 import { ICONS as ROOTS } from './colheita-raizes'
+import { ICONS as BUNCHES } from './colheita-macos'
+import { ICONS as PODS } from './colheita-trepadeiras'
 import { ICONS as RHIZOMES } from './colheita-rizomas'
 import { ICONS as SEEDS } from './colheita-sementes'
 import { ICONS as PULSES } from './colheita-vagens'
@@ -663,4 +665,6 @@ export const ICONS: readonly Icon[] = [
   ...EARS,
   ...SEEDS,
   ...RHIZOMES,
+  ...BUNCHES,
+  ...PODS,
 ]

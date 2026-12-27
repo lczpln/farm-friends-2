@@ -1,0 +1,401 @@
+{
+ "id": "ervilha-torta",
+ "label": "Ervilha-torta",
+ "note": "Crop: snow pea by stage (seed mound, sprout, young vine on a string trellis, the vine in white and pink flower, wide flat green pods). One plant per plot tile.",
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "planta pequena em pixels planos: poucos tons por folha, como milho, tomate e batata"
+  },
+  {
+   "axis": "spread",
+   "why": "folhas lisas de 2-3 tons, como as outras culturas; o contraste vem do contorno"
+  },
+  {
+   "axis": "flat",
+   "why": "lâminas de folha e caule em tom chapado de propósito, igual ao milho"
+  }
+ ],
+ "footprint": false,
+ "outline": {
+  "place": "outside"
+ },
+ "groups": [
+  {
+   "id": "fase",
+   "label": "Fase",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Fase",
+     "type": "select",
+     "options": [
+      [
+       "0",
+       "Semente"
+      ],
+      [
+       "1",
+       "Broto"
+      ],
+      [
+       "2",
+       "Jovem"
+      ],
+      [
+       "3",
+       "Flor"
+      ],
+      [
+       "4",
+       "Maduro"
+      ]
+     ],
+     "default": "4"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "Semente": {
+   "fase": "0"
+  },
+  "Broto": {
+   "fase": "1"
+  },
+  "Jovem": {
+   "fase": "2"
+  },
+  "Flor": {
+   "fase": "3"
+  },
+  "Maduro": {
+   "fase": "4"
+  }
+ },
+ "parts": [
+  {
+   "id": "ervilha-torta-0",
+   "if": "$fase == 0",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@terra-arada+3",
+     "B": "@terra-arada-1",
+     "C": "@terra-arada-2",
+     "D": "@palha+1",
+     "E": "@palha-1",
+     "F": "@terra-arada+2",
+     "G": "@terra-arada-3",
+     "H": "@terra-arada+1",
+     "I": "@terra-arada"
+    },
+    "rows": [
+     "......ABC..DE...",
+     "..FADEFGGCHHII..",
+     "FFFFFFFFHHHIIIIB",
+     "HFFFFFHHHHIIIBBB"
+    ]
+   }
+  },
+  {
+   "id": "ervilha-torta-1",
+   "if": "$fase == 1",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@folha-fria-1",
+     "B": "@folha-fria+3",
+     "C": "@folha-fria+2",
+     "D": "@folha-fria-2",
+     "E": "@folha-fria+1",
+     "F": "@folha-fria",
+     "G": "@terra-arada+2",
+     "H": "@terra-arada+3",
+     "I": "@terra-arada+1",
+     "J": "@terra-arada",
+     "K": "@terra-arada-1"
+    },
+    "rows": [
+     ".ABBB.CCD.",
+     "..AAC.EDD.",
+     "...AAFDD..",
+     ".....FD...",
+     ".....FD...",
+     ".GHGGGIIJ.",
+     "GGHGGGIIIK",
+     "GGGIIIJJKK"
+    ]
+   }
+  },
+  {
+   "id": "ervilha-torta-2",
+   "if": "$fase == 2",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@madeira+1",
+     "B": "@madeira-2",
+     "C": "@palha-1",
+     "D": "@palha+1",
+     "E": "@folha-fria+1",
+     "F": "@folha-fria",
+     "G": "@folha-fria+2",
+     "H": "@folha-fria-1",
+     "I": "@folha-fria+3",
+     "J": "@folha-clara-2",
+     "K": "@folha-clara",
+     "L": "@folha-clara-1",
+     "M": "@madeira",
+     "N": "@madeira-3",
+     "O": "@palha-3",
+     "P": "@palha",
+     "Q": "@folha-clara+1",
+     "R": "@terra-arada+3",
+     "S": "@terra-arada+2",
+     "T": "@terra-arada+1",
+     "U": "@terra-arada",
+     "V": "@terra-arada-1"
+    },
+    "rows": [
+     ".......AB..........................AB.....",
+     ".......AB..........................AB.....",
+     ".......AB..........................AB.....",
+     ".......AB..........................AB.....",
+     ".......CDDCDDCDDCDDCDDCDDCDDCDDCDDCAB.....",
+     ".......AB..........................AB.....",
+     ".......AB..........................AB.....",
+     ".......AB..........................AB.....",
+     ".......AB..........................AB.....",
+     ".......AB..........................AB.....",
+     ".......AB..........................AB.....",
+     ".......AB..........................AB.....",
+     ".......AB....................EEF..EEB.....",
+     ".......CDDCDDCDDCDDCDDCDGGEEEEFFHECEB.....",
+     ".......AB...............GEEEFFFHH..AB.....",
+     "..GG...AGGE.............EEEFFFHHH..AB.....",
+     "..GIGGGGGEEF....GG.GG.GEEFHF.JH.GE.EEFF.EE",
+     "...IGGGEEEFF....GGGGGGEEEF...KGGEEEEFFHE.E",
+     "...GGGEEEFFF.....GGGGEEEEF..K.EEEEFFFHH...",
+     "....EEEFL........GGGEFFFFF..K.EEEEFFHHH...",
+     ".......MGG....GGEEFEE.L....K...FFEEFN.....",
+     ".......CGGGIGGGGEEFOPPQDGGEEEEFFFEEJB.....",
+     ".......ABGGGGEEEEFF...QEGEEFEFFHHL.AB.....",
+     ".......ABGGGEEEEFF....QEEEEFFFHHH..AB.....",
+     ".......AB.EEEELFF.....Q.EFFHHHHH...AB.....",
+     ".......AB....K.K.....Q....LL..L....AB.....",
+     ".......AB.....Q.Q....Q...KK..K.....AB.....",
+     ".......AB.....Q..Q...Q...KK.K......AB.....",
+     ".......AB......QRSRSSSSTTU.K.......AB.....",
+     ".......AB.....SSRSSSSSSTUUVV.......AB.....",
+     "..............SSSSSTTTTUUVVV.............."
+    ]
+   }
+  },
+  {
+   "id": "ervilha-torta-3",
+   "if": "$fase == 3",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@madeira+1",
+     "B": "@madeira-2",
+     "C": "@flor+2",
+     "D": "@pinho-4",
+     "E": "@folha-fria+2",
+     "F": "@folha-fria+1",
+     "G": "@folha-fria",
+     "H": "@algodao+2",
+     "I": "@folha-fria-1",
+     "J": "@algodao",
+     "K": "@folha-fria-2",
+     "L": "@rabanete+1",
+     "M": "@rabanete-1",
+     "N": "@flor",
+     "O": "@palha-1",
+     "P": "@palha+1",
+     "Q": "@palha",
+     "R": "@folha-clara-2",
+     "S": "@folha-clara",
+     "T": "@folha-clara-3",
+     "U": "@folha-clara-1",
+     "V": "@madeira",
+     "W": "@folha-clara+1",
+     "X": "@madeira-3",
+     "Y": "@folha-fria+3",
+     "Z": "@madeira-4",
+     "a": "@terra-arada+3",
+     "b": "@terra-arada+2",
+     "c": "@terra-arada+1",
+     "d": "@terra-arada",
+     "e": "@terra-arada-1"
+    },
+    "rows": [
+     ".......AB................................AB.....",
+     ".......AB................................AB.....",
+     ".......AB................................AB.....",
+     ".......AB..CCCD.EF.FFGG......HHH.........AB.....",
+     ".......AB.CCCCDDFFFFGGGI..FDHHHHJDKGG....AB.....",
+     ".......AB..LMDNFFFGGGGGI.FFGGDMDJIG.G....AB.....",
+     ".......OPPODMDFFFFGGGIIIQFGGGLMJIIKQPOPPOAB.....",
+     ".......AB.....FGGGIIIII..GGGGDKKKKK......AB.....",
+     ".......AB.......GG.R......IIIKKKKK.......AB.....",
+     "..EE.EEEEEFF.......S..........T..........AB.....",
+     "..EEEEEEEEFFG......S..........U.....EEFFFFGG.FF.",
+     "...EEEEFFFFGG......S..........U....EEFFDDDGGF.F.",
+     "...EEEEFFFGGG.......SEF.FFGG.FF...FEFFCCCCGII...",
+     "...FEFFGGGGG.......EEFFFFGGGFRF....FFFCCCCDD....",
+     ".....FFVU..........EFFFGGGGGIR.....GGGDLMDD.....",
+     ".......VBW.........FFFFGGGIIIR..........MNX.....",
+     ".......ABEE.....EFFDDDGIIIII.R.........S.AB.....",
+     ".......ABE.EYEEEEFFHHH..R....U.........S.AB.....",
+     ".......AB.YYEEFEFFHHHHJ.S....U....GG...S.AB.....",
+     ".......DPPEEEEFFFFHDMJDPSOPPOEEFFFFGGIFFOAB.....",
+     ".....CCCD.EEEFFFGGGDM...S...EEFFGFGGGIUF.AB.....",
+     "....CCCCN..FFFFU....D...S...FFFFGGGGIIU..AB.....",
+     ".....LMDD..S...S.....S..S...FFFFIGIIII...AB.....",
+     "......MNB..W....W....S..S...RGGGIIII.U...AB.....",
+     "..EEYYEEEEFFS...W....S..S...U....D..U....AB.....",
+     "..EYEEEEEFFFG...W..EES..SEEFF...HHH.S....FFG..FF",
+     "..EYEEFFFFFGG...W..EYEEEEEFFFG.HHHHJEEFFFFGGGF.F",
+     "...EEEFFFGGGGS...W.EYEEFEFFFFG..LMJJDFFGFGGGGI..",
+     "...FFFFGGGG..S...W.EEEEFFFFGGG..DM.FFFFGGGGIII..",
+     ".......VGS...W...W..EEFFGGGGG..S...UFFGGIIIII...",
+     ".......ABW....W..W...FFFUU..R..S..S..GGGIIZ.....",
+     ".......AB.W...W...W...U.UW..U..S..S.....UAB.....",
+     ".......AB..W...W.FS...S.SW.U...S..S....S.AB.....",
+     ".......OPPEEYEEEEFFFQPSPSWPUOPSSPFFGQOFFOAB.....",
+     ".......AB.EEEEFEFFFFG.S.SW.UEEFFFFGGGF.F.AB.....",
+     ".......AB.EEEEFFFFFGG.S.SW.FEFFGFGGGII...AB.....",
+     ".......AB.EEEEFFGGGG..S.SW.FFFFGGGGIII...AB.....",
+     ".......AB..FFFFGGGGS..S.SW.RFFFGGIIII....AB.....",
+     ".......AB.....S..S.S..S.W..U.GGGR.U......AB.....",
+     ".......AB......W.W..W.S.W..U.U.UU.S......AB.....",
+     ".......AB.......WWW.W.S.W..US..S.S.......AB.....",
+     ".......AB.......W.WWW..SW.U.S.S.S........AB.....",
+     ".......AB........WW.W..SW.U.SSSS.........AB.....",
+     ".......AB.........W.WW.SW.U.SSSS.........AB.....",
+     ".......AB.........WabbbbbbccSSS..........AB.....",
+     ".......AB........bbabbbbbbcddee..........AB.....",
+     ".................bbbbbccccddeee................."
+    ]
+   }
+  },
+  {
+   "id": "ervilha-torta-4",
+   "if": "$fase == 4",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@madeira+1",
+     "B": "@madeira-2",
+     "C": "@folha-fria+1",
+     "D": "@folha-fria+2",
+     "E": "@folha-fria",
+     "F": "@folha-fria-1",
+     "G": "@pinho-4",
+     "H": "@folha-fria-2",
+     "I": "@folha-clara",
+     "J": "@palha-1",
+     "K": "@palha",
+     "L": "@palha+1",
+     "M": "@folha-1",
+     "N": "@grama+3",
+     "O": "@grama+1",
+     "P": "@folha-clara-2",
+     "Q": "@grama-1",
+     "R": "@madeira",
+     "S": "@folha-clara-1",
+     "T": "@folha-clara+1",
+     "U": "@folha-fria+3",
+     "V": "@madeira-4",
+     "W": "@terra-arada+3",
+     "X": "@terra-arada+2",
+     "Y": "@terra-arada+1",
+     "Z": "@terra-arada",
+     "a": "@terra-arada-1"
+    },
+    "rows": [
+     ".......AB................................AB.....",
+     ".......AB................................AB.....",
+     ".......AB................................AB.....",
+     ".......AB....CC.DC.CCEE..................AB.....",
+     ".......AB....CDCCCCCEEEF..CCEEEEGFHEE....AB.....",
+     ".......AB.I...DCCCEEEEEF.CCEEEEEIGE.E....AB.....",
+     ".......JGGIIGJCCCCEEEFFFKCEEEFGIIGGKLJLLJAB.....",
+     ".......AGMMM..CEEEFFFFF..EEEEFGMMMG......AB.....",
+     ".......AGNOMM...EE.P......FFFGMMON.......AB.....",
+     "..DD.DDDGNOOQ......I..........QOON.......AB.....",
+     "..DDDDDDGNOOOQ.....I.........QOOON..DDCCCCEE.CC.",
+     "...DDDDCGNOOOQ.....I.........QOOON.DDCECCEEEC.C.",
+     "...DDDDCCGNOOOQ.....IDC.CCEGQOOON.CDCCEEEEEFF...",
+     "...CDCCEEGNOOOQ....DDCCCCEEGQOOON..CCCEEEEFF....",
+     ".....CCRS..NOOOQ...DCCCEEEGQOOON...EEEEFFFI.....",
+     ".......RBT.NOOOQ...CCCCEEEGQOOON........GII.....",
+     ".......ABDD.NOOQGCCCEEEFFFGQOON........I.MMM....",
+     ".......ABD.DNOOQGCCEP...P..QON.........GMMON....",
+     ".......AB.UUDDOQGCCES...I..QOG....EE...GOOON....",
+     ".......JLLDDDDGGGGIISLJLIJLGGDDCCCCEEFGQOOON....",
+     ".......AB.DDDCCEEGIIG...I...DDCCECEEEGGQOOON....",
+     ".......AG..CCCCS.MMMG...I...CCCCEEEEFGQOOON.....",
+     ".......GI..I...I.NOMMG..I...CCCCFEFFFGQOOON.....",
+     ".......II..T....GNOOOG..I...PEEEFFFF.QOOONG.....",
+     "..DDUUGMMMGCI...GNOOOQ..I...S....S..GQOOONG.....",
+     "..DUDGMMONGCE...GNOOOQ..IDDCC...I...GQOOONGE..CC",
+     "..DUDGOOONGEE...T.NOOOQGDDCCCE..I...GQOONGEEEC.C",
+     "...DGQOOONGEEI...GNOOOQGDCCCCE.IG..CGQONGEEEEF..",
+     "...CGQOOONG..I...T.NOOOQGCCEEE.II..CCGGEEEEFFF..",
+     "....QOOONG...T...T.NOOOQGEEEE.MMM..SCCEEFFFFF...",
+     "....QOOONG....T..T..NOOQGS..P.NOMMG..EEEFFV.....",
+     "...QOOONG.T...T...T..NOQGT..S.NOOOG.....SAB.....",
+     "...QOOONG..T...T.CI...OQGT.S..NOOOQ....I.AB.....",
+     "...QOONNLLDDUDDDDCCCKLGGITLSJGNOOOQGKJCCJAB.....",
+     "...QON.AB.DDDDCDCCCCE.I.IT.SDDGNOOOQGC.C.AB.....",
+     "...QO..AB.DDDDCCCCCEE.I.IT.CDCGNOOOQGF...AB.....",
+     ".......AB.DDDDCCEEEE..I.IT.CCCCGNOOOQG...AB.....",
+     ".......AB..CCCCEEEEI..I.IT.PCCCGNOOOQ....AB.....",
+     ".......AB.....I..I.I..I.T..S.EEENNOOQ....AB.....",
+     ".......AB......T.T..T.I.T..S.S.SS.NOQ....AB.....",
+     ".......AB.......TTT.T.I.T..SI..I.I.OQ....AB.....",
+     ".......AB.......T.TTT..IT.S.I.I.I........AB.....",
+     ".......AB........TT.T..IT.S.IIII.........AB.....",
+     ".......AB.........T.TT.IT.S.IIII.........AB.....",
+     ".......AB.........TWXXXXXXYYIII..........AB.....",
+     ".......AB........XXWXXXXXXYZZaa..........AB.....",
+     ".................XXXXXYYYYZZaaa................."
+    ]
+   }
+  }
+ ]
+}

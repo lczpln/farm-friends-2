@@ -1,0 +1,62 @@
+{
+ "id": "couve-flor",
+ "label": "Couve-flor",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@algodao-3",
+   "B": "@algodao+2",
+   "C": "@algodao+1",
+   "D": "@algodao+3",
+   "E": "@algodao",
+   "F": "@algodao-1",
+   "G": "@algodao-2",
+   "H": "@folha-4",
+   "I": "@couve+3",
+   "J": "@couve+2",
+   "K": "@couve+1",
+   "L": "@couve-1",
+   "M": "@couve-2",
+   "N": "@couve",
+   "O": "@couve-3"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "...........AA.....AAA...........",
+   "........AABBBCAAABBBCCA.........",
+   ".......ABDBBBCAADBBBBCEA........",
+   ".......BBBBBBCABBBBBCCEFA.......",
+   "......ABBBBBCAAAAAACCEEFAA......",
+   ".....AABBCCCABBBBCCAEEFFAAA.....",
+   ".....AAAAACADBBBBCCEAAAAAAA.....",
+   "....AABBBCABBBBBBCCEFAEEEFFA....",
+   "...ABDBBBCABBBBCCCEEFAEEEFFGA...",
+   "...ABBBBCCAAACCCCEAAAAEEFFGAA...",
+   "...ABBBCAACCCEAAAAEEEEFAFGGAA...",
+   "...ACCCACBCCCEEAECEEEEFGAAAAA...",
+   "...AEEACCCCCEEFAEEEEEFFGAAAAA...",
+   "...HAAACCCCEEEFEEEEEFFGGAAAAH...",
+   ".IIJHAACCEEEEFFFFFFFFGGAAAAHKII.",
+   ".LIIIHAEEEEFFGGHHFFGGGAAAAHIIIM.",
+   "..LNHHHHHHHHGGHJMHGGHHHHHHHHLM..",
+   "..LHLIJJIIIIHHJKIMHHKKKKNNIOHM..",
+   "...LHIIJJJJJHJKKILMHNNNNNIIHM...",
+   "....HLNIIJJHJKKKILLMHNNIIMOH....",
+   ".....LNNIIJHJKKKILLMHNIIMMO.....",
+   "......LNNNIHJKKKILLMHIMMMO......",
+   "......LNNNNHJKKKILLMHMMMMO......",
+   ".......LNNNNHJKKILMHMMMMO.......",
+   "........LLNNNHJKIMHMMMOO........",
+   "..........LLLLHHHHOOOO..........",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

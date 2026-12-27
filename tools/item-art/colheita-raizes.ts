@@ -1,5 +1,6 @@
 /** Harvest icons of the crops grown for what is under the soil (fases-raizes.ts), one canvas px = one art px. */
 import { LANCE, broadLeaf } from './broad-leaf'
+import { setOff, toward } from './fases-kit'
 import { type Pt, ball, canvas, line, nudge, put, tiltedBall, tube } from './icon-kit'
 import type { Icon } from './icons-build'
 import type { Canvas } from './painter'
@@ -130,8 +131,41 @@ function araruta(): Canvas {
   return c
 }
 
+/** The rings of a cut beet from its rim to its heart: share of the radius and tone. */
+const BEET_RINGS: readonly (readonly [r: number, tone: number])[] = [
+  [1, -2],
+  [0.82, 1],
+  [0.62, -2],
+  [0.46, 1],
+  [0.24, -2],
+]
+
+/** A deep red beet with its stalks and tail, a cut slice showing its rings in front. */
+function beterraba(): Canvas {
+  const c = canvas()
+  for (const [deg, tone] of [
+    [-122, 0],
+    [-58, -1],
+    [-90, 1],
+  ] as const) {
+    const heart = toward([13, 11], deg, 3)
+    line([13, 11], heart, (x, y) => {
+      put(c, x, y, 'rabanete', 1)
+      put(c, x + 1, y, 'rabanete', -1)
+    })
+    broadLeaf(c, heart, deg, 8, 5.4, LANCE, 'folha', { base: tone, rib: ['rabanete', 1] })
+  }
+  tube(c, [12, 24], [8, 30], 2.6, 0.5, 'rabanete', { base: -2, range: 2 })
+  ball(c, 13, 18, 9.4, 8, 'rabanete', { base: -2, range: 2, glint: ['rabanete', 3] })
+  setOff(c, (layer) => {
+    for (const [r, tone] of BEET_RINGS) ball(layer, 23, 23.5, 6.8 * r, 6 * r, 'rabanete', { base: tone, range: 0 })
+  })
+  return c
+}
+
 export const ICONS: readonly Icon[] = [
   ['inhame', 'Inhame', inhame],
   ['alho', 'Alho', alho],
   ['araruta', 'Araruta', araruta],
+  ['beterraba', 'Beterraba', beterraba],
 ]

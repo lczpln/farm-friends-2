@@ -1,0 +1,63 @@
+{
+ "id": "semente-gergelim",
+ "label": "Semente de gergelim",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@capacho-1",
+   "B": "@capacho-2",
+   "C": "@capacho",
+   "D": "@capacho-3",
+   "E": "@algodao+2",
+   "F": "@algodao+1",
+   "G": "@algodao",
+   "H": "@algodao-1",
+   "I": "@algodao-2",
+   "J": "@algodao-3",
+   "K": "@madeira-escura-1",
+   "L": "@palha+2",
+   "M": "@palha-2",
+   "N": "@algodao+3",
+   "O": "@palha",
+   "P": "@palha-4"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "......A.A.A.A.A.A.A.A.A.B.......",
+   "......ACACACACACACACACACBB......",
+   "......BABABABABABABABABADD......",
+   "......EFFFFFFFFFFFFFFFFFGH......",
+   "......GHHHHHHHHHHHHHHHHHIJ......",
+   "......FGGGGGGGGGGGGGGGGGHI......",
+   "......FGIIIIIIIIIIIIIIIIHI......",
+   "......FGIEEKEEEKEEEEKEEGHI......",
+   "......FGIEKLKEKMKEEKMKEGHI......",
+   "......FGIEKLLKNMNKKMMKEGHI......",
+   "......FGIEKLLNNNNNOMKEEGHI......",
+   "......FGIEEKLLNNNOOMKEEGHI......",
+   "......FGIEEKLLLPOOOMKEEGHI......",
+   "......FGIEEKLLLPOOOMKEEGHI......",
+   "......FGIEEKLLLPOOOMKEEGHI......",
+   "......FGIEEKLLOPOOMMKEEGHI......",
+   "......FGIEEEKLOPOOMKEEEGHI......",
+   "......FGIEEEEKOPOMKEEEEGHI......",
+   "......FGIEEEEEKPMKEEEEEGHI......",
+   "......FGIEEEEEKPPKEEEEEGHI......",
+   "......FGIEEEEEEKKEEEEEEGHI......",
+   "......FGIGGGGGGGGGGGGGGGHI......",
+   "......FGGGGGGGGGGGGGGGGGHI......",
+   "......FGGGGGGGGGGGGGGGGGHI......",
+   "......EFFFFFFFFFFFFFFFFFGH......",
+   "......GHHHHHHHHHHHHHHHHHIJ......",
+   "......GHHHHHHHHHHHHHHHHHIJ......",
+   "......GHHHHHHHHHHHHHHHHHIJ......",
+   "................................",
+   "................................"
+  ]
+ }
+}

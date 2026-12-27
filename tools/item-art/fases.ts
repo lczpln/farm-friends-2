@@ -7,14 +7,21 @@ import { FINE_LEAVES, FLAT_CROP, RIPE_COLOUR } from './crop-accept'
 import type { CropPiece, DrawnPiece } from './crop-piece'
 import { stage, treeSeedMound, treeSprout } from './fases-kit'
 import { cafe, cana, girassol, mandioca, milho, milhoPipoca, tomate } from './fases-altas'
+import { CROPS as HEADS } from './fases-cabecas'
 import { CROPS as YAMS } from './fases-caras'
+import { CROPS as HERBS } from './fases-ervas'
 import { CROPS as EARS } from './fases-espigas'
 import { CROPS as FRUIT } from './fases-frutos'
 import { CROPS as GRAINS } from './fases-graos'
 import { CROPS as ROOTS } from './fases-raizes'
 import { abobora, batataDoce, melancia } from './fases-ramas'
 import { CROPS as RHIZOMES } from './fases-rizomas'
+import { CROPS as ROSETTES } from './fases-rosetas'
 import { CROPS as SEEDS } from './fases-sementes'
+import { CROPS as CLIMBERS } from './fases-trepadeiras'
+import { CROPS as ROUND_ROOTS } from './fases-redondas'
+import { CROPS as STEMS } from './fases-hastes'
+import { CROPS as UPRIGHT_FRUIT } from './fases-pimentas'
 import { CROPS as PULSES } from './fases-vagens'
 import { CROPS as GREENS } from './fases-verdes'
 import { alface, algodao, amendoim, batata, cebola, cenoura, couve, feijao, morango, rabanete } from './fases-folhas'
@@ -152,6 +159,13 @@ export const CROPS: readonly CropPiece[] = [
   ...SEEDS,
   ...RHIZOMES,
   ...YAMS,
+  ...HERBS,
+  ...ROSETTES,
+  ...HEADS,
+  ...CLIMBERS,
+  ...ROUND_ROOTS,
+  ...STEMS,
+  ...UPRIGHT_FRUIT,
 ]
 
 /**

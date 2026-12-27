@@ -1,0 +1,57 @@
+{
+ "id": "agriao",
+ "label": "Agrião",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@folha+2",
+   "B": "@folha+1",
+   "C": "@folha",
+   "D": "@grama+2",
+   "E": "@pinho-4",
+   "F": "@grama-1",
+   "G": "@grama+1",
+   "H": "@folha+3",
+   "I": "@folha-1",
+   "J": "@folha-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   ".............AAABBB.............",
+   "...........AAAAABBBBC...........",
+   "...........AAAABBBBBC...........",
+   "..........BBBBBBDBBCCC..........",
+   "..........BBBBBBDBCCCC..........",
+   "...........BBBBBDCCCC...........",
+   "...........CBBCCDCCCC...........",
+   ".............CCCDCC.............",
+   "................DE..............",
+   "................EF..............",
+   "..........BB....GF..CC..........",
+   "........AAABBB..GEBBBCCC.BCC....",
+   "...HHAEAAABBBCC.ECBBCCCCIECCCI..",
+   "..HHHAEBBBBBBCC.ECCCCCCIIECDCI..",
+   ".AHADAEBBBBBCCC.ECCCCCIIIEDCII..",
+   ".AAAADBEBCCCCC..GEIIIIIIEDIIII..",
+   "..AABBDBECCCCE..GFEIIII.DIII....",
+   "...BBBBDEEEEE...GF....EEE.......",
+   ".........EEE....GF...ECII.......",
+   ".......HAA.GF...GF..ECCIIJ......",
+   "......HHAAB.GF..GFGGEIIIJJ......",
+   "......AAABB..GFFGGF..JJJJ.......",
+   "......BBBB.....GFF..............",
+   "...............GF...............",
+   "...............GF...............",
+   "...............GF...............",
+   "...............GF...............",
+   "...............GF...............",
+   "................................",
+   "................................"
+  ]
+ }
+}

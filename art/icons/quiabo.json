@@ -1,0 +1,61 @@
+{
+ "id": "quiabo",
+ "label": "Quiabo",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@folha+1",
+   "B": "@folha",
+   "C": "@folha+2",
+   "D": "@grama+2",
+   "E": "@grama",
+   "F": "@folha-1",
+   "G": "@grama+1",
+   "H": "@folha-2",
+   "I": "@grama-2",
+   "J": "@pinho-4",
+   "K": "@grama-3",
+   "L": "@grama-1",
+   "M": "@grama+3",
+   "N": "@algodao+3"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "....................AB..........",
+   "...................AAABCC.......",
+   ".................DDAACCCAB......",
+   "................DDDEAAAAFF......",
+   "...............DDEEDBBBF........",
+   ".............DDDEDGGGFFHH.......",
+   "............DDEEGGGIIHJJH.......",
+   "...........DDEGGGIIKLJAA........",
+   "..........DEEGGIIKLLL.CAA.CC....",
+   "........DDEGGIILLLL..MAACCABF...",
+   ".......DEGGIKLLL....DDBABABF....",
+   "......DEGIKLL......DDEEBBBFH....",
+   "....DEGIKL........DDEEGGFFFH....",
+   "...DGILL.........DDEEGGIIHHH....",
+   "..DEL............DEEGGIKLLHH....",
+   "................DEDGEIKLL.......",
+   "...............DEDGEIJJJ........",
+   "..............MEGGIKJGGGEE......",
+   ".............MEGGILJGGMMMEE.....",
+   "............MEGEKLJGGMMNMMEE....",
+   "...........MEGILL.GGMMLNLMMLL...",
+   "..........MEGIL...EMNMMLMMNML...",
+   ".........MEGKL....EMNLMGMLNML...",
+   "........DEIL......EMMMLGLMMML...",
+   "........DEL.......EEMLNMNLMLL...",
+   ".......GL..........EEMNMNMLL....",
+   "....................LLMMMLL.....",
+   ".....................LLLLL......",
+   "................................",
+   "................................"
+  ]
+ }
+}

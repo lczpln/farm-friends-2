@@ -1,0 +1,60 @@
+{
+ "id": "gergelim",
+ "label": "Gergelim",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@palha-2",
+   "B": "@palha-3",
+   "C": "@palha+2",
+   "D": "@palha-1",
+   "E": "@palha-4",
+   "F": "@algodao+2",
+   "G": "@algodao+1",
+   "H": "@palha",
+   "I": "@palha+1",
+   "J": "@algodao",
+   "K": "@palha+3",
+   "L": "@algodao-1",
+   "M": "@algodao+3"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "......A....B....................",
+   "..C...AB...B....A...............",
+   "..CC..AA..BB...DA...............",
+   "...C..AAEFGB..HD................",
+   "...CI.FGGGJEG.DA................",
+   "...CCIGJJJJFGHDA................",
+   "...CCCJJFGJGDDDA................",
+   "...CCCKEGGJEHDDA................",
+   "...CKKKCEEEIHHD.................",
+   "....KKKCCACIHHD.................",
+   "....KKKCCACIHHD.................",
+   "....KKKCCACIHHH.................",
+   "...KKKCCCACIHHHD................",
+   "...KKKCCCACIHHHD................",
+   "...KKKCCCACIHHHD................",
+   "...KKKCCCACIHHHD..FFG...........",
+   "...KKKCCCACIHHHD..FFGJ..FFJ.....",
+   "...KKKCCCACIHHHD..EGJE.FGJL.....",
+   "....KKKCCACIHHH.FFJEEFFEEL......",
+   "....CCCIIBIHDDEFFGJ.FFFGL.FF....",
+   ".....CCIIBIDDE.GGJL.GGJJEFFGJ...",
+   ".....KCCIBIDEFFEEL....LE..GJJL..",
+   ".......CIBIEFFFGL.MFGL.MFG.LL...",
+   ".........HA.JGJJEFFGJEFFGGL.....",
+   "........HA....EEFEELE..EJLEFG...",
+   "........HA....FFFGL.FFGJ..FFJL..",
+   "........HA....GGJLL.GGGJ.GGJL...",
+   "........HA......L....JLL..LL....",
+   "................................",
+   "................................"
+  ]
+ }
+}

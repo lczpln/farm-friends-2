@@ -1,0 +1,55 @@
+{
+ "id": "chuchu",
+ "label": "Chuchu",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@folha+1",
+   "B": "@folha-1",
+   "C": "@grama+3",
+   "D": "@grama+2",
+   "E": "@grama+1",
+   "F": "@grama",
+   "G": "@grama-1",
+   "H": "@folha-2"
+  },
+  "rows": [
+   "................................",
+   ".................AB.............",
+   "................AB..............",
+   "............CCCDABE.............",
+   "............CCCABEE.............",
+   "............CCCDDEE.............",
+   "...........CCCDDDEEE............",
+   "...........CCCDDDEEE............",
+   "..........CCCCDDDEEEF...........",
+   "..........CCCCDDDEEEF...........",
+   ".........CCCCDDDDEEEEF..........",
+   ".........CCCCDDDDEEEFF..........",
+   ".........CCCCDDDDEEEFF..........",
+   "........CCCCDDDDDEEEEFF.........",
+   "........CCGCDDDDDDGEEFF.........",
+   ".......CCCGEEDDDEDGFEEFF........",
+   ".......CCFGEEDDDEDFGEEFF........",
+   "......CCCGDEEDDDEEEGEEFFF.......",
+   "......CCCGDEEDDDEEEGEEFFF.......",
+   "......CCCGDEECFGEEEGEFFFF.......",
+   ".....CCCFGDEECGEEEEFGFFFFF......",
+   ".....CCCFGDEECGEEEEFGFFFFF......",
+   ".....CCCFGDEECGEEEEFGFFFFF......",
+   ".....CCCFGDEECGEEEEFGFFFFF......",
+   "......CCCGDEECGEEEEGFFFFF.......",
+   "......CCCGDEDFGEEEEGFFFFF.......",
+   "......CCCFGEDFGEEDFGFFFFF.......",
+   ".......CCCGEDFGEEDGGFFFF........",
+   ".......CCDDEEDEEEEFGFFFF........",
+   ".........CDDDEEEEFFFFG..........",
+   ".........CDDDEEHEGFFFG..........",
+   "................................"
+  ]
+ }
+}
