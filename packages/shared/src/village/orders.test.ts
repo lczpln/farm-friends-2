@@ -6,8 +6,8 @@ import { HOUR_MS } from '../constants/time'
 import type { Biome } from '../account/biomes'
 import { addItem, totalOf } from '../inventory/inventory'
 import { fillBag } from '../inventory/testBag'
-import { dailyCrateCandidates } from '../farming/seedCrate'
 import { itemInfo } from '../items/catalogue'
+import { CROP_ROLE } from '../items/types'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { dayIncomeAt } from '../progress/dayIncome'
 import { levelSpan } from '../progress/level'
@@ -20,6 +20,7 @@ import {
   orderBudget,
   orderDay,
   orderPay,
+  rareSeedCrops,
   settleOrders,
 } from './orders'
 
@@ -231,11 +232,13 @@ describe('the village order board', () => {
   })
 
   it('gives one rare seed besides the pay for wood, stone, ore and fish orders, never for crops (#196)', () => {
+    // Seeds with a role are cheaper: they would shrink the gift (#324).
+    expect(rareSeedCrops(99).every((crop) => crop.role === CROP_ROLE.steady)).toBe(true)
     expect(['lenha', 'pedra', 'minerio-cobre'].every(earnsExtra)).toBe(true)
     expect(earnsExtra('tomate')).toBe(false)
     for (let seed = 1; seed <= 60; seed++) {
       const level = 6 + (seed % 25)
-      const rare = new Set(dailyCrateCandidates(level).map((crop) => crop.seedId))
+      const rare = new Set(rareSeedCrops(level).map((crop) => crop.seedId))
       for (const order of drawOrders(player(level), dice(seed))) {
         if (!earnsExtra(order.itemId) || rare.size === 0) expect(order.extra).toBeNull()
         else expect(rare.has(order.extra ?? '')).toBe(true)

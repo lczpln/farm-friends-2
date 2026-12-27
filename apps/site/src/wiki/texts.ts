@@ -154,7 +154,7 @@ export const CROP_ROLE_LABEL: Record<CropRole, string> = {
 export const CROP_ROLES = {
   title: 'Qual semente escolher',
   steady: 'Equilibrada: rende bem em tudo. Na dúvida, plante a mais nova que você tiver.',
-  fast: 'Rápida: fica pronta logo e dá mais lucro por hora. Boa para quando você vai ficar no jogo.',
+  fast: 'Rápida: fica pronta logo e dá mais lucro por hora. Boa para quem volta logo com energia sobrando, porque você planta mais vezes.',
   slow: 'Demorada: dá mais lucro em cada colheita. Boa para plantar quando você vai demorar a voltar.',
   xp: 'De XP: rende um pouco menos em dinheiro e mais em XP. Boa para subir de nível.',
 } as const
