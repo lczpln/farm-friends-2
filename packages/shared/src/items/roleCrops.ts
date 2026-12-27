@@ -30,11 +30,11 @@ export const ROLE_CROPS: readonly RoleCropRow[] = [
   ['ora-pro-nobis', 'Ora-pro-nóbis', fast, 110, 20, 390, 340, 3, 78, low],
   ['ervilha-seca', 'Ervilha seca', xp, 225, 22, 690, 370, 5, 180, medium],
   ['inhame', 'Inhame', slow, 375, 23, 950, 620, 4, 150, high],
-  ['pimentao', 'Pimentão', fast, 135, 25, 590, 390, 4, 85, medium],
+  ['pimentao', 'Pimentão', fast, 135, 25, 560, 370, 4, 80, medium],
   ['aveia', 'Aveia', xp, 245, 26, 860, 450, 5, 180, medium],
   ['alho', 'Alho', slow, 420, 28, 1150, 610, 5, 150, medium],
   ['mamona', 'Mamona', xp, 255, 29, 880, 580, 4, 180, low],
-  ['berinjela', 'Berinjela', fast, 150, 31, 600, 530, 3, 80, medium],
+  ['berinjela', 'Berinjela', fast, 150, 31, 630, 550, 3, 84, medium],
   ['soja', 'Soja', xp, 270, 32, 900, 480, 5, 180, medium],
   ['araruta', 'Araruta', slow, 500, 34, 1260, 830, 4, 150, low],
 ]

@@ -10,7 +10,9 @@ later batch (below).
 - **The ladder does not change**: not a price, a time nor a Nível of the 17 players already know.
 - **Three roles**, so that seeds of one Nível are different choices. Each crop is measured against the ladder's newest
   seed of its Nível:
-  - **fast**: about half the time; 12 % more réis an hour, about 55 % of the réis a harvest, the same XP an hour;
+  - **fast**: about half the time; 12 % more réis an hour, about 55 % of the réis a harvest, the same XP an hour.
+    Pimentão gives 6 % more an hour and Berinjela 15 %, so that Berinjela and Sorgo are each worth planting as they open
+    (Lucas, 2026-12-27);
   - **slow**: 1.4 to 2.2 times as long; 12 % more réis a harvest, far less an hour, 7 % less XP;
   - **XP**: about the same time; 12 % more XP (180 at most) for 15 % fewer réis.
 - **The time in the game follows the real cycle** over all 53. The Nível follows it only inside each role.
@@ -81,11 +83,11 @@ Seed and sell in réis (sell per unit × units a harvest), water L/M/H as in `cr
 | 20 | Ora-pro-nóbis | fast | 90–120 days | H6, H9 | 1 h 50 | 390 | 340 × 3 | 78 | L | 17–30 |
 | 22 | Ervilha seca | XP | 110–120 days | G9 | 3 h 45 | 690 | 370 × 5 | 180 | M | 11–21, hates rain, takes frost |
 | 23 | Inhame | slow | 150–180 days | H1 | 6 h 15 | 950 | 620 × 4 | 150 | H | 20–31 |
-| 25 | Pimentão | fast | 100–120 days | H1 | 2 h 15 | 590 | 390 × 4 | 85 | M | 18–27 |
+| 25 | Pimentão | fast | 100–120 days | H1 | 2 h 15 | 560 | 370 × 4 | 80 | M | 18–27 |
 | 26 | Aveia | XP | 110–130 days | — | 4 h 5 | 860 | 450 × 5 | 180 | M | 11–22, takes frost |
 | 28 | Alho | slow | 150–180 days | H1 | 7 h | 1150 | 610 × 5 | 150 | M | 11–20, hates rain, takes frost |
 | 29 | Mamona | XP | 120 days | G12 | 4 h 15 | 880 | 580 × 4 | 180 | L | 20–31 |
-| 31 | Berinjela | fast | 100–120 days | H1 | 2 h 30 | 600 | 530 × 3 | 80 | M | 19–30 |
+| 31 | Berinjela | fast | 100–120 days | H1 | 2 h 30 | 630 | 550 × 3 | 84 | M | 19–30 |
 | 32 | Soja | XP | 100–150 days | G2 | 4 h 30 | 900 | 480 × 5 | 180 | M | 20–30 |
 | 34 | Araruta | slow | 180–210 days | G16 | 8 h 20 | 1260 | 830 × 4 | 150 | L | 20–31 |
 | 38 | Sorgo | fast | 100–120 days | G3 | 3 h | 730 | 380 × 5 | 87 | L | 20–32 |

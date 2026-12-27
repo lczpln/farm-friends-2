@@ -93,7 +93,7 @@ describe('the crops with a role (#324)', () => {
       const { time, reis, reisPerHour, xpPerHour: xpRate } = against(crop)
       expect(time, crop.id).toBeLessThanOrEqual(0.75)
       expect(reis, crop.id).toBeLessThanOrEqual(0.85)
-      expect(reisPerHour, crop.id).toBeGreaterThanOrEqual(1.08)
+      expect(reisPerHour, crop.id).toBeGreaterThanOrEqual(1.05)
       expect(reisPerHour, crop.id).toBeLessThanOrEqual(1.2)
       expect(xpRate, crop.id).toBeLessThanOrEqual(1.1)
     }
