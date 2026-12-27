@@ -4,16 +4,7 @@
  * it from @ff2/shared. Update these in the same PR that changes the game system they describe.
  */
 import { workArea } from '@ff2/shared'
-import type { AreaTool, ForgeTool, RepairId, VillageNpcId, WaterNeed, WorkAreaShape } from '@ff2/shared'
-
-/** Keeps an amount and its unit on one line. */
-const unbroken = (text: string): string => text.replace(/ /g, '\u00a0')
-
-/** Formats a forge material name in singular or plural according to its count. */
-const forgeMaterial = (count: number, name: string): string => {
-  const lower = name.toLowerCase()
-  return count === 1 ? lower : lower.replace(/^barra /, 'barras ').replace(/^diamante$/, 'diamantes')
-}
+import type { AreaTool, ForgeTool, MineOre, RepairId, VillageNpcId, WaterNeed, WorkAreaShape } from '@ff2/shared'
 
 export const PAGE = {
   title: 'Wiki do sítio',
@@ -271,13 +262,10 @@ export const FORGE = {
   intro: (open: string, close: string): string =>
     `Converse com a Dona Cida das ${open} às ${close} e a ferramenta fica pronta na hora. Com a forja fechada, faça o pedido no mural da porta: o Danilo entrega à meia-noite.`,
   head: ['Ferramenta', 'Cobre', 'Prata', 'Ouro', 'Diamante'],
-  cell: (level: number, reis: string, qty: number, material: string): string =>
-    `Nível ${level} · ${reis} · ${unbroken(`${qty} ${forgeMaterial(qty, material)}`)}`,
   barsTitle: 'Barras',
-  smeltFee: (barName: string, fee: string): string => `${fee} a ${barName.toLowerCase()}`,
-  /** `fees`: what each bar costs to smelt, by `smeltFee`. */
-  smelt: (ores: number, fees: readonly string[], goldPrice: string): string =>
-    `Junte ${ores} minérios do mesmo metal e peça para fundir na forja. Eles viram uma barra, pronta na manhã seguinte. A Dona Cida cobra ${fees.join(', ')}. As barras servem para ferramentas, obras e máquinas. O minério de ouro também pode ser vendido por ${goldPrice}.`,
+  smeltHead: ['Barra', 'Minério', 'Preço da Dona Cida'],
+  smelt: (ores: number, goldPrice: string): string =>
+    `Junte ${ores} minérios do mesmo metal e peça para fundir na forja. Eles viram uma barra, pronta na manhã seguinte. As barras servem para ferramentas, obras e máquinas. O minério de ouro também pode ser vendido por ${goldPrice}.`,
 } as const
 
 export const CARPENTRY = {
@@ -331,13 +319,21 @@ export const MINE = {
   tooWeak: '-',
   plainRock: 'Só pedra',
   oddsTitle: 'Chance de cada minério por andar',
-  oddsHead: ['Andar', 'Cobre', 'Prata', 'Ouro', 'Pedra'],
+  floor: 'Andar',
+  oreShort: {
+    copper: 'Cobre',
+    silver: 'Prata',
+    gold: 'Ouro',
+    stone: 'Pedra',
+    amethyst: 'Ametista',
+    topaz: 'Topázio',
+    diamond: 'Diamante',
+  } satisfies Record<MineOre, string>,
   oddsNote:
     'Mostra, em porcentagem, a chance de cada pedra do andar conter aquele minério. Nos andares mais fundos, a diferença restante corresponde às gemas (veja a tabela abaixo).',
   gems: (floors: { amethyst: number; topaz: number; diamond: number }): string =>
     `Lá no fundo aparecem gemas: ametista a partir do andar ${floors.amethyst}, topázio imperial a partir do ${floors.topaz} e diamante a partir do ${floors.diamond}. Todas podem ser vendidas, e com o diamante a Dona Cida forja as melhores ferramentas.`,
   gemOddsTitle: 'Chance de cada gema por andar',
-  gemOddsHead: ['Andar', 'Ametista', 'Topázio', 'Diamante'],
   pickaxe: (tier: string, level: number | undefined): string =>
     level === undefined ? 'Qualquer uma' : `De ${tier} (nível ${level})`,
   yield: (min: number, max: number): string => (min === max ? `${min}` : `${min} a ${max}`),

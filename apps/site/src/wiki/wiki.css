@@ -30,8 +30,8 @@
   gap: 6px;
 }
 
-/* A pickaxe heading its column: the picture over the name of its metal. */
-.wk-picareta {
+/* A picture heading its column, over its short name. */
+.wk-coluna {
   display: inline-grid;
   justify-items: center;
   gap: 2px;
@@ -566,6 +566,7 @@ body:not(.buscando) .fora-da-familia,
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
+  container-type: inline-size;
 }
 
 table {
@@ -644,16 +645,17 @@ tr:last-child td {
   }
 }
 
-/* A phone shows each table row as a labelled block, so nothing scrolls sideways. */
 @media (max-width: 600px) {
   table {
     font-size: 14px;
   }
+}
 
-  .wk-xp :is(td, th) {
-    padding-inline: 4px;
-  }
-
+/*
+ * Where a table has no room for its columns, each row is a labelled block, so nothing is cut or scrolls sideways. It
+ * goes by the room of the table and not of the window: beside the index a computer has less of it than a tablet.
+ */
+@container (max-width: 780px) {
   .wk-compacta thead {
     display: none;
   }
@@ -778,6 +780,13 @@ tr:last-child td {
 
 .wk-ponto-4 {
   --metal: #a4dcf0;
+}
+
+/* What a forge tier asks for, a line for each thing. */
+.wk-forja {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
 }
 
 /* The section chips run past the edge: a fade says there is more to scroll. */

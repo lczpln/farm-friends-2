@@ -604,15 +604,42 @@ tbody tr:hover {
     gap: 8px;
   }
 }
-@media (max-width: 390px) {
-  :is(#mina, #ferramentas) table:not([class]) :is(td, th),
-  :is(#mina, #ferramentas) table[class=''] :is(td, th) {
+/* Plain columns stand closer where there is little room for them. */
+@container (max-width: 440px) {
+  :is(td, th) {
     padding-inline: 4px;
     font-size: 14px;
   }
-  :is(#mina, #ferramentas) table:not([class]) th,
-  :is(#mina, #ferramentas) table[class=''] th {
+
+  th {
+    font-size: 13px;
+  }
+
+  /* Beside figures, a picture over its name instead of before it. */
+  .wk-apertada .wk-nome {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    line-height: 1.2;
+  }
+
+  .wk-apertada .wk-coluna {
     font-size: 12px;
+  }
+}
+
+/* The smallest phones: five pickaxes side by side still fit. */
+@container (max-width: 350px) {
+  .wk-apertada :is(td, th) {
+    padding-inline: 2px;
+  }
+
+  .wk-apertada .wk-coluna {
+    font-size: 11px;
+  }
+
+  .wk-apertada .wk-nome {
+    font-size: 13px;
   }
 }
 

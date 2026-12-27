@@ -82,11 +82,18 @@ test('the wiki links to the full XP table, navigates subjects and searches acros
   page,
   isMobile,
 }) => {
+  // A cache may keep an old icon picture beside a new table, which shows wrong icons: both ask by their content.
+  const sheets: string[] = []
+  page.on('request', (request) => {
+    if (request.url().includes('/arte/')) sheets.push(request.url())
+  })
   await page.goto(SITE_URL + 'wiki/#xp-tabela')
   const table = page.locator('#xp-rolar')
   const rows = table.locator('tbody tr')
   await expect(table).toBeInViewport()
   await expect(rows).toHaveCount(100)
+  expect(sheets.some((url) => url.includes('/icones.png'))).toBe(true)
+  expect(sheets.filter((url) => !/\?v=\w+/.test(url))).toEqual([])
   await expect(rows.last().locator('td').first()).toHaveText('100')
   await expect(page.locator('#indice a')).toHaveCount(21)
   await expect(page.locator('#indice a[aria-current]')).toHaveAttribute('href', '#xp')
@@ -131,6 +138,8 @@ test('the wiki links to the full XP table, navigates subjects and searches acros
   await page.locator('#q').fill('onde compro cemente de cenora?')
   await expect(page.locator('#contagem')).toContainText('“compro semente cenoura”')
   await expect(page.locator('main section:visible').first()).toHaveId('culturas')
+  await page.locator('#q').fill('casa cachorro')
+  await expect(page.locator('main section:visible').first()).toHaveId('carpintaria')
   // The link must arrive although this search hides the theft guide.
   await page.locator('#q').fill('presentes')
   await expect(theft).toBeHidden()

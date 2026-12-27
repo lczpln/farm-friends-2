@@ -13,12 +13,15 @@ const BAR_ICON: Readonly<Record<string, string>> = {
   [BAR_ITEM_ID.gold]: 'barra-cobre-ouro',
 }
 
+/** The sheet's icon of a material: its own id, except for the bars above. */
+export const materialIcon = (itemId: string): string => BAR_ICON[itemId] ?? itemId
+
 /** Only what is really asked: a job that takes no stone does not say "0 pedra". */
 export const materialsOf = (materials: Readonly<Record<string, number>>): Material[] =>
   Object.entries(materials)
     .filter(([, qty]) => qty > 0)
     .map(([id, qty]) => ({
-      icon: BAR_ICON[id] ?? id,
+      icon: materialIcon(id),
       name: BAR_ITEM_NAMES[id] ?? MATERIALS.find((material) => material.id === id)?.name ?? id,
       qty,
     }))

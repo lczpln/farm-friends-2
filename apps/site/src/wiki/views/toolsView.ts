@@ -1,20 +1,11 @@
 /** "Horta e ferramentas": the garden's steps, the can, the forge and the smelting. */
-import {
-  BAR_ITEM_NAMES,
-  SMELT,
-  smeltPrice,
-  BAR_OF_ORE,
-  GOLD_ORE_SELL_PRICE,
-  VILLAGE_CLOSE_MINUTE,
-  VILLAGE_OPEN_MINUTE,
-  MINUTE_MS,
-  HOUR_MS,
-} from '@ff2/shared'
+import { SMELT, GOLD_ORE_SELL_PRICE, VILLAGE_CLOSE_MINUTE, VILLAGE_OPEN_MINUTE, MINUTE_MS, HOUR_MS } from '@ff2/shared'
 import { SECTION } from '../constants'
-import { el, icon } from '../dom'
+import { el } from '../dom'
 import { number, reis } from '../format'
-import { canCharges, forgeRows, gardenRows } from '../model/tools'
-import { CAN, FORGE, GARDEN, SECTION_TEXT, TOOL_NAME, toolIcon } from '../texts'
+import { canCharges, forgeRows, gardenRows, smeltRows, type ForgeStep } from '../model/tools'
+import { CAN, FORGE, GARDEN, SECTION_TEXT, TOOL_NAME, levelLabel, toolIcon } from '../texts'
+import { materialList, named } from './materials'
 import { heading3, note, pair, paper, table, wikiSection } from './section'
 
 const hourOf = (minute: number): string => `${number(minute / (HOUR_MS / MINUTE_MS))}h`
@@ -29,25 +20,30 @@ function gardenTable(): HTMLElement {
   return table(GARDEN.head, rows, { numeric: 'all' })
 }
 
+/** What one tier asks for, a line for each thing. */
+const forgeCell = (step: ForgeStep): HTMLElement =>
+  el(
+    'div',
+    { class: 'wk-forja' },
+    el('span', {}, el('i', { class: `wk-ponto wk-ponto-${step.tier}` }), levelLabel(step.level)),
+    el('span', {}, reis(step.reis)),
+    materialList([step.material]),
+  )
+
+function smeltTable(): HTMLElement {
+  const rows = smeltRows().map(({ bar, ore, fee }) => [named(bar.icon, bar.name), materialList([ore]), reis(fee)])
+  return table(FORGE.smeltHead, rows, { stack: true })
+}
+
 function forgeTable(): HTMLElement {
   const rows = forgeRows().map((row) => [
-    el('span', { class: 'wk-nome' }, icon(toolIcon(row.tool, row.steps.length)), TOOL_NAME[row.tool]),
-    ...row.steps.map((step) =>
-      el(
-        'span',
-        {},
-        el('i', { class: `wk-ponto wk-ponto-${step.tier}` }),
-        FORGE.cell(step.level, reis(step.reis), step.qty, step.materialName),
-      ),
-    ),
+    named(toolIcon(row.tool, row.steps.length), TOOL_NAME[row.tool]),
+    ...row.steps.map(forgeCell),
   ])
   return table(FORGE.head, rows, { stack: true })
 }
 
 export function toolsSection(): HTMLElement {
-  const fees = Object.entries(BAR_OF_ORE).map(([oreId, barId]) =>
-    FORGE.smeltFee(BAR_ITEM_NAMES[barId] ?? barId, reis(smeltPrice(oreId, 1))),
-  )
   return wikiSection(
     SECTION.tools,
     SECTION_TEXT.ferramentas.title,
@@ -61,7 +57,8 @@ export function toolsSection(): HTMLElement {
       el('p', {}, FORGE.intro(hourOf(VILLAGE_OPEN_MINUTE), hourOf(VILLAGE_CLOSE_MINUTE))),
       forgeTable(),
       heading3(FORGE.barsTitle, 'barra-cobre'),
-      el('p', {}, FORGE.smelt(SMELT.oresPerBar, fees, reis(GOLD_ORE_SELL_PRICE))),
+      el('p', {}, FORGE.smelt(SMELT.oresPerBar, reis(GOLD_ORE_SELL_PRICE))),
+      smeltTable(),
     ),
   )
 }

@@ -25,6 +25,17 @@ function headingOf(item: Element): string {
   return ''
 }
 
+/** What an item is about: a row's first cell, a chip's label, the bold name of a card or of a line. */
+function nameOf(item: Element): string {
+  if (item instanceof HTMLTableRowElement) return item.cells[0]?.textContent ?? ''
+  if (item.matches('.wk-chip')) return item.textContent ?? ''
+  return item.querySelector('b')?.textContent ?? ''
+}
+
+function columnsOf(item: Element): string {
+  return [...(item.closest('table')?.querySelectorAll('thead th') ?? [])].map((head) => head.textContent).join(' ')
+}
+
 export interface PageSearch {
   apply: (query: string) => PageAnswer
 }
@@ -47,7 +58,9 @@ export function bindSearch(sections: readonly HTMLElement[]): PageSearch {
   const index: SearchIndex = buildIndex(
     items.map(({ element, section }) => ({
       text: `${element.getAttribute(SEARCH_ATTR.extra) ?? ''} ${textOf(element)}`,
-      title: `${section.dataset.titulo ?? ''} ${headingOf(element)}`,
+      title: element.closest(`[${SEARCH_ATTR.figures}]`) ? '' : `${section.dataset.titulo ?? ''} ${headingOf(element)}`,
+      name: nameOf(element),
+      columns: columnsOf(element),
     })),
   )
   const names = buildIndex(pageOrder.map((section) => ({ text: section.dataset.titulo ?? '', title: '' })))

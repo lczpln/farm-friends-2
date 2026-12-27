@@ -38,7 +38,8 @@ import { farmRows } from './model/farms'
 import { cropCards, sortCrops } from './model/crops'
 import { levelRows } from './model/levels'
 import { timeline, unlocksAt } from './model/timeline'
-import { buildIndex, searchIndex } from './searchIndex'
+import { versionedArt } from '../versionedArt'
+import { askedWords, buildIndex, searchIndex } from './searchIndex'
 import { SYNONYMS } from './searchWords'
 import { buildRows, machineRows } from './model/buildings'
 import { BUILDINGS } from './guideTexts'
@@ -297,6 +298,46 @@ describe('smart search', () => {
     expect([...searchIndex(page, 'npc').scores.keys()]).toEqual([2])
   })
 
+  it('puts the row named as what was asked before the ones that only mention it', () => {
+    const page = buildIndex([
+      { title: 'Cozinha', text: 'Moqueca 1 tomate', name: 'Moqueca' },
+      { title: 'Cozinha', text: 'Tomate seco 2 tomates', name: 'Tomate seco' },
+      { title: 'Culturas', text: 'Tomate Nível 21 Venda 440 réis', name: 'Tomate' },
+    ])
+    const { scores } = searchIndex(page, 'quanto vale o tomate')
+    expect(Math.max(...scores.values())).toBe(scores.get(2))
+  })
+
+  it('finds a thing by what people call it: "casa cachorro", "casa das galinhas"', () => {
+    const page = buildIndex([
+      { title: 'Roubo', text: 'O cachorro late; se você não estiver em casa, nada feito' },
+      { title: 'Carpintaria', text: 'Casinha do cachorro 3.500 réis', name: 'Casinha do cachorro' },
+      { title: 'Construções', text: 'Galinheiro 60.000 réis', name: 'Galinheiro' },
+    ])
+    const first = (query: string): number | undefined =>
+      [...searchIndex(page, query).scores].sort((a, b) => b[1] - a[1])[0]?.[0]
+    expect(first('casa cachorro')).toBe(1)
+    expect(first('casa das galinhas')).toBe(2)
+  })
+
+  it('does not show every row of a table because its column has the word', () => {
+    const page = buildIndex([
+      { title: '', text: 'Uma pedra dá pedra; venda no caixote' },
+      { title: '', text: 'Cobre 1 a 2', columns: 'Minério Venda' },
+      { title: '', text: 'Pedra 5 réis', columns: 'Minério Venda' },
+    ])
+    expect([...searchIndex(page, 'venda pedra').scores.keys()].sort()).toEqual([0, 2])
+  })
+
+  it('takes "prata" and "prato" for two things, and "quanto tempo" for no question about the weather', () => {
+    const page = buildIndex(
+      ['Barra de prata', 'Prato de peixe', 'O tempo no topo da tela'].map((text) => ({ title: '', text })),
+    )
+    expect([...searchIndex(page, 'prata').scores.keys()]).toEqual([0])
+    expect(askedWords('quanto tempo demora a cenoura')).toEqual(['cenoura'])
+    expect(askedWords('como está o tempo')).toContain('tempo')
+  })
+
   it('writes the synonyms the way words are compared', () => {
     for (const word of [...Object.keys(SYNONYMS), ...Object.values(SYNONYMS).flat()]) {
       expect(word).toMatch(/^[a-z]+$/)
@@ -313,4 +354,13 @@ it('finds the picture of every tool at every tier, copper included (its icon id 
   const sheet = readFileSync(join(WIKI_DIR, '../../public/arte/icones.json'), 'utf8')
   const icons = new Set((JSON.parse(sheet) as { icons: { id: string }[] }).icons.map((icon) => icon.id))
   for (const tool of FORGE_TOOLS) TIER_NAME.forEach((_, tier) => expect(icons).toContain(toolIcon(tool, tier)))
+})
+
+describe('versions of the exported pictures', () => {
+  it('gives the picture and its table the hash of what they hold, and leaves an unknown address alone', () => {
+    const versions = { '/arte/icones.png': 'a1', '/arte/icones.json': 'b2' }
+    expect(versionedArt('/arte/icones.png', versions)).toBe('/arte/icones.png?v=a1')
+    expect(versionedArt('/arte/icones.json', versions)).toBe('/arte/icones.json?v=b2')
+    expect(versionedArt('/arte/outra.png', versions)).toBe('/arte/outra.png')
+  })
 })
