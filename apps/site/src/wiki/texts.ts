@@ -246,6 +246,7 @@ export const GARDEN = {
   size: (cols: number, rows: number): string => `${cols} × ${rows}`,
   free: 'Grátis',
   note: 'Chegou ao nível necessário? Toque na placa ao lado do portão da horta e pague para ampliar.',
+  second: 'Dá para ter uma segunda horta, construída pelo Tio Cedinho. Veja o preço em ',
 } as const
 
 export const CAN = {

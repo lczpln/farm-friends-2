@@ -3,10 +3,11 @@ import { SMELT, GOLD_ORE_SELL_PRICE, VILLAGE_CLOSE_MINUTE, VILLAGE_OPEN_MINUTE, 
 import { SECTION } from '../constants'
 import { el } from '../dom'
 import { number, reis } from '../format'
+import { GUIDE_SECTION } from '../guideTexts'
 import { canCharges, forgeRows, gardenRows, smeltRows, type ForgeStep } from '../model/tools'
 import { CAN, FORGE, GARDEN, SECTION_TEXT, TOOL_NAME, levelLabel, toolIcon } from '../texts'
 import { materialList, named } from './materials'
-import { heading3, note, pair, paper, table, wikiSection } from './section'
+import { heading3, note, pair, paper, seeAlso, table, wikiSection } from './section'
 
 const hourOf = (minute: number): string => `${number(minute / (HOUR_MS / MINUTE_MS))}h`
 
@@ -52,7 +53,12 @@ export function toolsSection(): HTMLElement {
     SECTION_TEXT.ferramentas.title,
     SECTION_TEXT.ferramentas.icon,
     pair(
-      paper(heading3(GARDEN.title, 'cerca'), gardenTable(), note(GARDEN.note)),
+      paper(
+        heading3(GARDEN.title, 'cerca'),
+        gardenTable(),
+        note(GARDEN.note),
+        el('p', {}, seeAlso(GARDEN.second, SECTION.buildings, GUIDE_SECTION.construcoes.title)),
+      ),
       paper(heading3(CAN.title, 'ferramenta-regador'), el('p', {}, CAN.charges(canCharges()))),
     ),
     paper(

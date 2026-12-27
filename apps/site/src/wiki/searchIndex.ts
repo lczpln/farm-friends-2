@@ -236,7 +236,7 @@ export function askedWords(query: string): string[] {
   )
   const useful = usefulWords(saying).flatMap((word, place, all) => {
     if (ONE_THING[`${all[place - 1]} ${word}`]) return []
-    return ONE_THING[`${word} ${all[place + 1]}`] ?? word
+    return ONE_THING[`${word} ${all[place + 1]}`]?.split(' ') ?? word
   })
   return useful.length > 0 ? useful : words
 }

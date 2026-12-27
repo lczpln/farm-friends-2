@@ -34,6 +34,12 @@ export const ONE_THING: Readonly<Record<string, string>> = {
   'casa vacas': 'celeiro',
   'casa cabra': 'celeiro',
   'casa cabras': 'celeiro',
+  'horta 2': 'segunda horta',
+  '2 horta': 'segunda horta',
+  '2 hortas': 'segunda horta',
+  'duas hortas': 'segunda horta',
+  'outra horta': 'segunda horta',
+  'nova horta': 'segunda horta',
   'casa planta': 'estufa',
   'casa plantas': 'estufa',
 }

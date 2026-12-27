@@ -345,6 +345,7 @@ describe('smart search', () => {
     )
     expect([...searchIndex(page, 'prata').scores.keys()]).toEqual([0])
     expect(askedWords('quanto tempo demora a cenoura')).toEqual(['cenoura'])
+    expect(askedWords('horta 2')).toEqual(['segunda', 'horta'])
     expect(askedWords('como está o tempo')).toContain('tempo')
   })
 
