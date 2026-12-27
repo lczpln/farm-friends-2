@@ -3389,8 +3389,8 @@
    "fits": true
   },
   {
-   "id": "tomate-seco",
-   "label": "Tomate seco",
+   "id": "toco",
+   "label": "Toco",
    "index": 376,
    "x": 0,
    "y": 1504,
@@ -3398,8 +3398,8 @@
    "fits": true
   },
   {
-   "id": "tomate",
-   "label": "Tomate",
+   "id": "tomate-seco",
+   "label": "Tomate seco",
    "index": 377,
    "x": 32,
    "y": 1504,
@@ -3407,8 +3407,8 @@
    "fits": true
   },
   {
-   "id": "tora",
-   "label": "Tora",
+   "id": "tomate",
+   "label": "Tomate",
    "index": 378,
    "x": 64,
    "y": 1504,
@@ -3416,8 +3416,8 @@
    "fits": true
   },
   {
-   "id": "varal-de-roupas",
-   "label": "Varal de roupas",
+   "id": "tora",
+   "label": "Tora",
    "index": 379,
    "x": 96,
    "y": 1504,
@@ -3425,8 +3425,8 @@
    "fits": true
   },
   {
-   "id": "vaso-de-flor",
-   "label": "Vaso de flor",
+   "id": "varal-de-roupas",
+   "label": "Varal de roupas",
    "index": 380,
    "x": 128,
    "y": 1504,
@@ -3434,8 +3434,8 @@
    "fits": true
   },
   {
-   "id": "vidro",
-   "label": "Vidro",
+   "id": "vaso-de-flor",
+   "label": "Vaso de flor",
    "index": 381,
    "x": 160,
    "y": 1504,
@@ -3443,8 +3443,8 @@
    "fits": true
   },
   {
-   "id": "vila",
-   "label": "Vila do Sino",
+   "id": "vidro",
+   "label": "Vidro",
    "index": 382,
    "x": 192,
    "y": 1504,
@@ -3452,8 +3452,8 @@
    "fits": true
   },
   {
-   "id": "viola-caipira",
-   "label": "Viola caipira",
+   "id": "vila",
+   "label": "Vila do Sino",
    "index": 383,
    "x": 224,
    "y": 1504,
@@ -3461,8 +3461,8 @@
    "fits": true
   },
   {
-   "id": "viveiro",
-   "label": "Viveiro",
+   "id": "viola-caipira",
+   "label": "Viola caipira",
    "index": 384,
    "x": 0,
    "y": 1536,
@@ -3470,10 +3470,19 @@
    "fits": true
   },
   {
-   "id": "zzz",
-   "label": "Sono",
+   "id": "viveiro",
+   "label": "Viveiro",
    "index": 385,
    "x": 32,
+   "y": 1536,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "zzz",
+   "label": "Sono",
+   "index": 386,
+   "x": 64,
    "y": 1536,
    "size": 32,
    "fits": true
