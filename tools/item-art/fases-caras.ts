@@ -135,14 +135,14 @@ const TENT_LEAVES: readonly (readonly [u: number, up: number, deg: number, tone:
 ]
 
 /** Which of TENT_LEAVES have turned yellow on the ripe plant (the rest are green), and which have already fallen. */
-const TENT_YELLOW: readonly number[] = [0, 1, 3, 5, 6]
-const TENT_FALLEN: readonly number[] = [2]
+const TENT_YELLOW: readonly number[] = [0, 1, 5, 6]
+const TENT_FALLEN: readonly number[] = [2, 3]
 /** Fallen leaves lying round the ripe plant's hill: x off the middle, px up from the foot, degrees. */
 const TENT_LITTER: readonly (readonly [x: number, up: number, deg: number])[] = [
-  [-13, 1, 165],
-  [15, -1, 12],
+  [-15, 0, 168],
+  [17, -2, 10],
 ]
-const YAM_MOUND: RipeMound = { half: 18, height: 11, crown: 0, look: 'threeLumps' }
+const YAM_MOUND: RipeMound = { half: 18, height: 12, crown: 1, look: 'threeLumps' }
 
 /** The tent of stakes and its leaves over the foot (cx, foot), `tall` px high; `ripe`, it has turned yellow. */
 function tent(c: Canvas, cx: number, foot: number, tall: number, size: number, count: number, ripe = false): void {

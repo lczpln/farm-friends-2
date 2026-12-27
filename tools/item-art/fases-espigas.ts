@@ -7,14 +7,14 @@ import { grassSprout, reed, tuft } from './grass-kit'
 import { type Pt, ball, canvas, line, put, tiltedBall } from './icon-kit'
 import type { Canvas } from './painter'
 
-// ---------- Sorgo: three leafy canes, each with a fat upright head of round rust-red grains ----------
+// ---------- Sorgo: three leafy canes, each with a loose head of round rust-red grains, one bigger than the others ----------
 
-/** A sorghum cane: x of its foot and of its top off the middle, height share, tone. Back ones first. */
+/** A sorghum cane: x of its foot and of its top off the middle, height share, tone. Back ones first, the tallest last. */
 type Cane = readonly [foot: number, top: number, height: number, tone: number]
 const SORGHUM_CANES: readonly Cane[] = [
-  [1, 1, 1, -1],
-  [-3, -13, 0.84, 0],
-  [4, 14, 0.76, -1],
+  [-3, -16, 0.74, 0],
+  [4, 16, 0.56, -1],
+  [1, 0, 1, 0],
 ]
 /** A cane's blades: how far up it, the side and the length share. The side canes only bear theirs outward. */
 const SORGHUM_BLADES: readonly (readonly [up: number, side: -1 | 1, len: number])[] = [
@@ -23,59 +23,84 @@ const SORGHUM_BLADES: readonly (readonly [up: number, side: -1 | 1, len: number]
   [0.24, 1, 1],
   [0.1, -1, 1],
 ]
-/** The grains of a head's rows from its tip down: one more or one less than the row over it, so each stands in its gaps. */
-const HEAD_ROWS: readonly number[] = [1, 2, 3, 2, 3, 4, 3, 4, 3, 4, 3, 2, 1]
-const GREEN_HEAD_ROWS: readonly number[] = [1, 2, 3, 2, 3, 2, 3, 2, 1]
-/** Art px between two grains of a row, and between two rows. */
-const HEAD_GRAIN = { across: 4, down: 2 } as const
-/** A grain, 3 x 2 px, by the tone steps of its px: lit at its upper left. */
-const GRAIN: readonly (readonly number[])[] = [
-  [2, 1, 0],
-  [1, 0, -1],
+/** The bunches of a sorghum head, uneven on purpose: x and height off its foot, radius (art px). Back ones first, the
+ *  sides standing out of it. */
+export type Bunch = readonly [dx: number, up: number, r: number]
+export const SORGHUM_BUNCHES: readonly Bunch[] = [
+  [0.5, 25, 1.6],
+  [-2.2, 21.5, 2.2],
+  [2.8, 20, 2.3],
+  [-6.6, 16.5, 2.3],
+  [0, 17, 2.6],
+  [6, 14.8, 2.5],
+  [-3.6, 13, 2.8],
+  [2.4, 11.4, 2.9],
+  [-8.4, 9.6, 2.4],
+  [8, 8.6, 2.3],
+  [-2, 7.4, 2.8],
+  [4, 5.2, 2.4],
+  [-5, 4.6, 2.2],
+  [0.4, 2.4, 2],
 ]
-/** Tone steps the gaps between grains lie under them. */
-const HEAD_GAP = -2
+/** The bunches of a smaller or a green head. */
+export const SMALL_BUNCHES: readonly Bunch[] = [
+  [0.2, 18.5, 1.5],
+  [-2.4, 14.8, 1.9],
+  [2.8, 13.6, 1.9],
+  [-5, 11.6, 2],
+  [0.4, 10.2, 2],
+  [5.6, 9.2, 2],
+  [-4.4, 6.2, 2.1],
+  [1, 5.6, 2.1],
+  [4.6, 4.4, 1.8],
+  [-1.2, 1.6, 1.7],
+]
+/** The grains of a bunch: how many round its edge, how far out they lie (share of its radius). */
+const BUNCH_GRAINS = { around: 5, out: 0.86 } as const
+/** The dark round a bunch, that parts it from the next: art px and tone steps. */
+const BUNCH_GAP = { px: 0.7, tone: -4 } as const
+/** A grain, 2 x 2 px, by the tone steps of its px: a lit upper left, a shaded lower right. */
+const GRAIN: readonly (readonly [dx: number, dy: number, tone: number])[] = [
+  [0, 0, 2],
+  [1, 0, 0],
+  [0, 1, 0],
+  [1, 1, -2],
+]
 
-/** A head packed with round grains, standing on (x, y): a pointed egg, laid like bricks. */
-export function grainHead(
-  c: Canvas,
-  x: number,
-  y: number,
-  rows: readonly number[],
-  family: string,
-  tone: number,
-): void {
-  const { across, down } = HEAD_GRAIN
+/** A loose head of round grains on (x, y): uneven bunches on short branches off one stalk, dark gaps between them. */
+export function grainHead(c: Canvas, x: number, y: number, bunches: readonly Bunch[], family: string, tone: number) {
+  const dark = tone + BUNCH_GAP.tone
   setOff(c, (layer) => {
-    rows.forEach((n, row) => {
-      const top = y - (rows.length - row) * down
-      const left = Math.round(x - (n * across) / 2)
-      for (let px = left + 1; px < left + n * across; px++)
-        for (let dy = 0; dy < down; dy++) put(layer, px, top + dy, family, tone + HEAD_GAP)
-      for (let i = 0; i < n; i++) {
-        const off = i - (n - 1) / 2
-        const light = (off < -0.9 ? 1 : off > 0.9 ? -1 : 0) + (row < 3 ? 1 : row > rows.length - 4 ? -1 : 0)
-        GRAIN.forEach((tones, dy) =>
-          tones.forEach((t, dx) => put(layer, left + i * across + dx, top + dy, family, tone + light + t)),
-        )
+    for (const [dx, up] of bunches)
+      line([x, y - up * 0.8], [x + dx, y - up], (px, py) => put(layer, px, py, family, dark))
+    bunches.forEach(([dx, up, r], b) => {
+      const [bx, by] = [x + dx, y - up]
+      const side = dx < -3 ? 1 : dx > 3 ? -1 : 0
+      ball(layer, bx, by, r + BUNCH_GAP.px, r + BUNCH_GAP.px, family, { base: dark, range: 0 })
+      const { around, out } = BUNCH_GRAINS
+      for (let i = 0; i <= around; i++) {
+        const a = (i / around) * Math.PI * 2 + b * 1.3
+        const reach = i === around ? 0 : r * out
+        const [gx, gy] = [Math.round(bx + Math.cos(a) * reach - 1), Math.round(by + Math.sin(a) * reach - 1)]
+        for (const [px, py, t] of GRAIN) put(layer, gx + px, gy + py, family, tone + side + t)
       }
     })
   })
 }
 
-function sorghum(w: number, h: number, canes: readonly Cane[], rows: readonly number[], family: string, shade: number) {
+/** Three sorghum canes, the middle one `tall` px, each with its head of `family` grains; ripe, the middle head is full. */
+function sorghum(w: number, h: number, tall: number, family: string, shade: number, ripe: boolean): Canvas {
   return plant(w, h, (c, cx, foot) => {
-    const tall = foot - rows.length * HEAD_GRAIN.down - 2
-    const tops = canes.map(([from, to, height, tone]) => {
+    const tops = SORGHUM_CANES.map(([from, to, height, tone]) => {
       const at = reed(c, [cx + from, foot], [cx + to, foot - tall * height], 1.5, 'grama', tone + 1)
       for (const [up, side, len] of SORGHUM_BLADES) {
         if (to * side < -4) continue
         blade(c, at(up), side < 0 ? -140 : -40, 14 * len, 11 * len, 4, 'grama', tone + (side < 0 ? 1 : 0))
       }
-      return [at(1), tone] as const
+      return { top: at(1), tone, bunches: ripe && height === 1 ? SORGHUM_BUNCHES : SMALL_BUNCHES }
     })
-    for (const [[x, y], tone] of tops)
-      grainHead(c, Math.round(x) + 1, Math.round(y) + 1, rows, family, shade + (tone < 0 ? 0 : 1))
+    for (const { top, tone, bunches } of tops)
+      grainHead(c, Math.round(top[0]) + 0.5, Math.round(top[1]) + 2, bunches, family, shade + tone)
   })
 }
 
@@ -85,8 +110,8 @@ function sorgo(): Stage[] {
     seedStage(),
     stage('broto', 'Broto', grassSprout('grama')),
     stage('jovem', 'Jovem', j),
-    stage('espiga', 'Espiga', sorghum(48, 46, SORGHUM_CANES, GREEN_HEAD_ROWS, 'folha-clara', 0)),
-    stage('maduro', 'Maduro', sorghum(52, 58, SORGHUM_CANES, HEAD_ROWS, 'tijolo', 0)),
+    stage('espiga', 'Espiga', sorghum(50, 46, 26, 'folha-clara', 0, false)),
+    stage('maduro', 'Maduro', sorghum(56, 60, 31, 'tijolo', 0, true)),
   ]
 }
 
@@ -302,7 +327,7 @@ export const CROPS: readonly CropPiece[] = [
   [
     'sorgo',
     'Sorgo',
-    'Crop: sorghum by stage (seed mound, three blades, tuft, three leafy canes with small green heads, fat upright heads of round rust-red grains). One plant per plot tile.',
+    'Crop: sorghum by stage (seed mound, three blades, tuft, three leafy canes with small green heads, loose heads of round rust-red grains in uneven bunches). One plant per plot tile.',
     sorgo(),
     [...FLAT_CROP, SMALL_GRAINS],
   ],

@@ -3,9 +3,10 @@
  * icon turns to noise when it is shrunk: one big thing each.
  */
 import { LANCE, broadLeaf } from './broad-leaf'
-import { barleyIcon } from './colheita-espigas'
-import { CHICKPEA, lentil } from './colheita-sementes'
-import { stamp } from './fases-kit'
+import { quinoaPlume } from './colheita-espigas'
+import { BIG_CHICKPEA, lentil } from './colheita-sementes'
+import { type Bunch, grainHead } from './fases-espigas'
+import { setOff, stamp } from './fases-kit'
 import { type Pt, ball, canvas, line, put, tiltedBall, tube } from './icon-kit'
 import type { Canvas } from './painter'
 
@@ -80,38 +81,75 @@ function brocolis(): Canvas {
   return c
 }
 
-/** A sorghum head on its cane, its grains in rows, with one leaf. */
+/** The label's sorghum head: its bunches as x and height off its foot, radius. */
+const SORGHUM_BUNCHES: readonly Bunch[] = [
+  [1, 10, 0.8],
+  [-1.6, 7.8, 1],
+  [2.4, 7, 1],
+  [-3.8, 4.8, 1],
+  [0.4, 4.8, 1.2],
+  [4.2, 3.6, 1],
+  [-2, 1.6, 1],
+  [1.6, 1.4, 1],
+]
+
+/** A loose sorghum head on its cane, with one leaf. */
 function sorgo(): Canvas {
   const c = canvas()
   for (let y = 18; y <= 22; y++) for (const dx of [0, 1]) put(c, 15 + dx, y, 'folha-clara', dx ? -1 : 1)
   broadLeaf(c, [15, 22], -155, 6, 3, LANCE, 'folha-clara', { base: 1 })
-  ball(c, 16, 14, 3.8, 5, 'tijolo', { base: -3, range: 0 })
-  ;[1, 2, 3, 2, 3, 2].forEach((n, row) => {
-    for (let i = 0; i < n; i++) {
-      const [x, y] = [15 + (i - (n - 1) / 2) * 3, 9 + row * 2]
-      for (const [dx, dy, tone] of [
-        [0, 0, 2],
-        [1, 0, 1],
-        [0, 1, 1],
-        [1, 1, 0],
-      ] as const)
-        put(c, Math.floor(x) + dx, y + dy - (row > 3 ? 1 : 0), 'tijolo', tone)
-    }
-  })
+  grainHead(c, 15.5, 20, SORGHUM_BUNCHES, 'tijolo', -1)
   return c
 }
 
-/** One barley ear with its brush of bristles. */
+/** The label's barley: its grains up the ear as x, y (each with its pair to the other side), and three bristles. */
+const BARLEY_STEM: readonly [Pt, Pt] = [
+  [10.5, 22],
+  [17, 15],
+]
+const BARLEY_BRISTLES: readonly Pt[] = [
+  [16, 9],
+  [21, 9],
+  [22, 15],
+]
+
+/** One big barley ear with three bristles. */
 function cevada(): Canvas {
   const c = canvas()
-  barleyIcon(c, [11.5, 20.5], -50, 0.48)
+  const [foot, top] = BARLEY_STEM
+  for (const tip of BARLEY_BRISTLES) line(top, tip, (x, y) => put(c, x, y, 'palha', 0))
+  line(foot, top, (x, y) => put(c, x, y, 'palha', -2))
+  const turn = Math.atan2(top[1] - foot[1], top[0] - foot[0])
+  for (let i = 2; i >= 0; i--) {
+    const [x, y] = [foot[0] + 1.6 + i * 2, foot[1] - 1.8 - i * 2.2]
+    for (const side of [1, -1])
+      setOff(
+        c,
+        (layer) =>
+          tiltedBall(
+            layer,
+            x - Math.sin(turn) * 1.7 * side,
+            y + Math.cos(turn) * 1.7 * side,
+            2.3,
+            1.5,
+            turn + side * 0.5,
+            'palha',
+            {
+              base: side < 0 ? 1 : 0,
+              range: 1,
+              dither: false,
+            },
+          ),
+        ['palha', -4],
+      )
+  }
   return c
 }
 
 /** One chickpea, as big as the label takes. */
 function graoDeBico(): Canvas {
   const c = canvas()
-  stamp(c, CHICKPEA, 9, 9)
+  stamp(c, BIG_CHICKPEA, 9, 10)
   return c
 }
 
@@ -124,26 +162,12 @@ function lentilha(): Canvas {
   return c
 }
 
-/** The label's quinoa plumes: x, y of the foot, how many lumps up, tone. Back ones first. */
-const QUINOA_PLUMES: readonly (readonly [x: number, y: number, lumps: number, tone: number])[] = [
-  [11.6, 17.5, 3, 0],
-  [20, 17.5, 3, -1],
-  [15.8, 19.5, 5, 0],
-]
-
-/** Three upright quinoa plumes, yellow at their tips, on one stalk. */
+/** One quinoa plume aslant, a leaf at its foot. */
 function quinoa(): Canvas {
   const c = canvas()
-  for (let y = 18; y <= 22; y++) put(c, 15, y, 'folha-clara', 0)
-  line([15, 21], [12, 18], (x, y) => put(c, x, y, 'folha-clara', 0))
-  line([16, 21], [19, 18], (x, y) => put(c, x, y, 'folha-clara', -1))
-  for (const [x, y, lumps, tone] of QUINOA_PLUMES)
-    for (let i = 0; i < lumps; i++)
-      ball(c, x + (i % 2 ? 0.4 : -0.4), y - i * 2.2, 2.1 - i * 0.16, 1.8, i === lumps - 1 ? 'milho' : 'laranja', {
-        base: tone + (i % 2 ? 0 : 1),
-        range: 2,
-        dither: false,
-      })
+  line([9, 22], [12, 19], (x, y) => put(c, x, y, 'folha-clara', 0))
+  broadLeaf(c, [11, 21], 0, 7, 4, LANCE, 'folha', { base: 0 })
+  quinoaPlume(c, [12, 18.5], -52, 0.95)
   return c
 }
 

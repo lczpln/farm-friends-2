@@ -1,5 +1,6 @@
 /** Harvest icons of the late grains (fases-espigas.ts), one canvas px = one art px. */
 import { LANCE, broadLeaf } from './broad-leaf'
+import { type Bunch, grainHead } from './fases-espigas'
 import { setOff, toward } from './fases-kit'
 import { type Pt, ball, canvas, line, put, tiltedBall } from './icon-kit'
 import type { Icon } from './icons-build'
@@ -13,78 +14,65 @@ function stalkUp(c: Canvas, from: Pt, to: Pt, family: string): void {
   })
 }
 
-/** A round grain with the dark line that parts it from what lies behind. */
-const grain = (c: Canvas, [x, y]: Pt, r: number, family: string, base: number): void =>
-  setOff(c, (layer) => ball(layer, x, y, r, r * 0.92, family, { base, range: 2, dither: false }))
+/** The bunches of the icon's sorghum head, widest halfway up: x and height off its foot, radius. Back ones first. */
+const SORGHUM_BUNCHES: readonly Bunch[] = [
+  [3.4, 23.6, 1.4],
+  [0.2, 20.6, 1.9],
+  [5.6, 18.4, 1.8],
+  [-3, 16.6, 2],
+  [2.2, 14.8, 2.3],
+  [8, 13.2, 2],
+  [-6.4, 11.2, 2.1],
+  [-1, 9.8, 2.4],
+  [4.8, 8.6, 2.3],
+  [-5.4, 5, 2.1],
+  [0.4, 4, 2.3],
+  [5.4, 3, 1.9],
+]
 
-/** The sorghum head's grains by row, from its tip down, and the art px between grains and between rows. */
-const SORGHUM_HEAD: readonly number[] = [1, 2, 3, 4, 3, 4, 3, 2]
-const SORGHUM_GRAIN = { across: 4, down: 2.6 } as const
-/** The head's grains that are still pale, by row and place in it. */
-const PALE_GRAINS: ReadonlySet<string> = new Set(['1:0', '2:2', '3:1', '4:0', '5:3', '5:1', '6:2'])
-
-/** A sorghum head on its long cane between two strap leaves: round rust grains, some still pale. */
+/** A loose sorghum head on its bare cane, one strap leaf hanging from it. */
 function sorgo(): Canvas {
   const c = canvas()
-  stalkUp(c, [16, 30], [16, 20], 'folha-clara')
-  broadLeaf(c, [15, 27], -142, 15, 4.4, LANCE, 'folha-clara', { base: 1, rib: ['grama', 3], bend: 8 })
-  broadLeaf(c, [17, 25], -38, 15, 4.4, LANCE, 'folha-clara', { base: 0, rib: ['grama', 3], bend: 8 })
-  const { across, down } = SORGHUM_GRAIN
+  stalkUp(c, [13, 30], [15, 20], 'folha-clara')
+  broadLeaf(c, [14, 29], -30, 15, 4.6, LANCE, 'folha-clara', { base: 0, rib: ['grama', 3], bend: 5 })
+  grainHead(c, 14.5, 24.8, SORGHUM_BUNCHES, 'tijolo', 1)
+  return c
+}
+
+/** The quinoa plume's seeds, set by rows along it: how many in each, from its foot to its tip. */
+const PLUME_ROWS: readonly number[] = [2, 3, 4, 3, 4, 3, 4, 3, 2, 3, 2, 1]
+/** Which of its seeds are the pale ones, one in so many. */
+const PALE_SEED = 6
+
+/** One quinoa plume from `foot` along `deg`, its round seeds `r` art px in radius. */
+export function quinoaPlume(c: Canvas, foot: Pt, deg: number, r: number): void {
+  const across = (deg + 90) * (Math.PI / 180)
   setOff(c, (layer) => {
-    tiltedBall(layer, 16, 12, 10.6, 7.6, Math.PI / 2, 'tijolo', { base: -4, range: 0 })
-    SORGHUM_HEAD.forEach((n, row) => {
+    let count = 0
+    PLUME_ROWS.forEach((n, row) => {
+      const [x, y] = toward(foot, deg, row * r * 1.22)
       for (let i = 0; i < n; i++) {
-        const off = i - (n - 1) / 2
-        const pale = PALE_GRAINS.has(`${row}:${i}`)
-        const base = off < -0.6 ? 1 : off > 0.6 ? -1 : 0
-        const at: Pt = [16 + off * across, 3 + row * down]
-        ball(layer, at[0], at[1], 2, 1.8, pale ? 'palha' : 'tijolo', {
-          base: base + (pale ? 0 : 1),
+        const off = (i - (n - 1) / 2) * r * 1.9
+        const pale = count++ % PALE_SEED === 3
+        const [gx, gy] = [x + Math.cos(across) * off, y + Math.sin(across) * off]
+        ball(layer, gx, gy, r + 0.5, r + 0.5, 'laranja', { base: -4, range: 0 })
+        ball(layer, gx, gy, r, r, pale ? 'milho' : 'laranja', {
+          base: off < 0 ? 1 : off > 0 ? -1 : 0,
           range: 2,
           dither: false,
         })
       }
     })
   })
-  return c
 }
 
-/** Quinoa plumes: x and y of the foot, how many rows of seed, tone. Back ones first. */
-const QUINOA_PLUMES: readonly (readonly [x: number, y: number, rows: number, tone: number])[] = [
-  [7, 20, 6, 0],
-  [22.5, 19, 6, -1],
-  [14.5, 24, 10, 0],
-]
-/** How many seeds in each of a plume's rows, from its tip down. */
-const PLUME_ROWS: readonly number[] = [1, 1, 2, 1, 2, 3, 2, 3, 2, 1]
-/** The pale seeds heaped at the plume's foot. */
-const QUINOA_SEEDS: readonly Pt[] = [
-  [24.5, 23],
-  [20.8, 26],
-  [28, 26],
-  [17, 29],
-  [24.2, 29],
-]
-
-/** Quinoa plumes, orange with yellow tips, on their stalk with a leaf; pale round seeds at their foot. */
+/** A quinoa plume lying aslant, its round orange seeds packed along it, two green leaves at its foot. */
 function quinoa(): Canvas {
   const c = canvas()
-  stalkUp(c, [14, 30], [14, 22], 'folha-clara')
-  broadLeaf(c, [13, 29], -158, 11, 7, LANCE, 'folha', { base: 1, rib: ['grama', 1], shadow: 2 })
-  for (const [x, y, rows, tone] of QUINOA_PLUMES)
-    for (let row = 0; row < rows; row++) {
-      const n = PLUME_ROWS[rows < PLUME_ROWS.length ? row + 1 : row]!
-      for (let i = 0; i < n; i++) {
-        const off = i - (n - 1) / 2
-        const at: Pt = [x + off * 3.2, y - (rows - 1 - row) * 2.3]
-        ball(c, at[0], at[1], 2.1, 2, row < rows * 0.3 ? 'milho' : 'laranja', {
-          base: tone + (off < 0 ? 1 : off > 0 ? -1 : 0) - (row % 2),
-          range: 2,
-          dither: false,
-        })
-      }
-    }
-  for (const at of QUINOA_SEEDS) grain(c, at, 2.4, 'algodao', 0)
+  stalkUp(c, [4, 30], [10, 23], 'folha-clara')
+  broadLeaf(c, [8, 26], -170, 9, 6, LANCE, 'folha', { base: 1, rib: ['grama', 1], shadow: 2 })
+  broadLeaf(c, [9, 26], 8, 14, 8, LANCE, 'folha', { base: 0, rib: ['grama', 1], shadow: 2 })
+  quinoaPlume(c, [10.5, 22], -52, 1.75)
   return c
 }
 

@@ -164,61 +164,63 @@ const CHICKPEA_LEAVES: readonly Fern[] = [
   [-3, 3, -160, 0.9, 1],
   [-1, 4, -112, 0.7, 1],
 ]
-/** The ripe bush's pods, by their cap: x off the middle, y above the foot, whether it has split. */
+/** The ripe bush's pods, by the top of their stalk: x off the middle, y above the foot, whether it has split. */
 const CHICKPEA_PODS: readonly (readonly [dx: number, up: number, open: boolean])[] = [
-  [-3, 33, false],
-  [-15, 27, true],
-  [9, 28, true],
-  [-21, 15, false],
-  [15, 17, false],
-  [-8, 16, false],
-  [3, 18, true],
+  [-4, 34, false],
+  [6, 31, false],
+  [-14, 28, false],
+  [15, 25, true],
+  [-1, 21, false],
+  [-22, 18, false],
+  [-11, 17, true],
+  [9, 17, false],
+  [21, 16, false],
 ]
-/** A chickpea pod hanging by its cap, a letter a px: a short inflated purse with a beak. L lit, M mid, D dark, d its
- *  beak, G its cap; split (second one), its one round pea: P lit, p shaded, N the pea's own small nose, x the dark round
- *  it. */
+/** A chickpea pod, a letter a px: short and swollen, hung by its thin stalk k, a hooked beak d at its tip. L lit, M mid, D dark;
+ *  split (second one), its one round pea: P lit, p shaded, x the dark round it. */
 const CHICKPEA_POD = {
   closed: [
-    '..GG......',
-    '.GLMg.....',
-    '.LLMM.....',
-    'LLMMMD....',
-    'LLMMMD....',
-    'LMMMMDD...',
-    '.MMMMDD...',
-    '..MMDDDd..',
-    '.....dddd.',
-    '........d.',
+    '....k...',
+    '...kk...',
+    '..LLM...',
+    '.LLMMM..',
+    'LLLMMMD.',
+    'LLMMMMD.',
+    'LMMMMMD.',
+    '.MMMMDD.',
+    '..MMDDd.',
+    '....DDd.',
+    '......dd',
   ],
   open: [
-    '...GGg....',
-    '..Gxxxg...',
-    '.LxNPPxM..',
-    'LxNPPPpxD.',
-    'LxPPPPpxD.',
-    'LxPPPppxD.',
-    'LLxpppxDD.',
-    '.LMxxxDDd.',
-    '..MMMDDddd',
-    '.........d',
+    '....k...',
+    '...kk...',
+    '..LxM...',
+    '.LxPxM..',
+    'LxPPPxD.',
+    'LxPPpxD.',
+    'LxPppxD.',
+    '.MxpxDD.',
+    '..MxDDd.',
+    '....DDd.',
+    '......dd',
   ],
 } as const
 const CHICKPEA_TONES: Readonly<Record<string, readonly [family: string, tone: number]>> = {
-  L: ['palha', 1],
-  M: ['palha', 0],
+  k: ['folha-clara', 0],
+  L: ['palha', 2],
+  M: ['palha', 1],
   D: ['palha', -1],
   d: ['palha', -2],
   x: ['palha', -5],
-  G: ['folha-clara', 1],
-  g: ['folha-clara', -1],
-  N: ['algodao', 3],
-  P: ['palha', 3],
-  p: ['palha', 2],
+  P: ['algodao', 1],
+  p: ['palha', 3],
 }
 
-/** A chickpea pod hung with its cap at (x, y). */
+/** A chickpea pod hung from (x, y). */
 function chickpeaPod(c: Canvas, x: number, y: number, open: boolean): void {
-  setOff(c, (layer) => stamp(layer, { rows: CHICKPEA_POD[open ? 'open' : 'closed'], legend: CHICKPEA_TONES }, x, y))
+  const rows = CHICKPEA_POD[open ? 'open' : 'closed']
+  setOff(c, (layer) => stamp(layer, { rows, legend: CHICKPEA_TONES }, x - 4, y, x < c.W / 2))
 }
 
 function chickpea(
@@ -253,8 +255,8 @@ function graoDeBico(): Stage[] {
     ] as const)
       put(f, x + px, y + py, 'flor', t)
   }
-  const m = chickpea(48, 38, 19, CHICKPEA_LEAVES, () => ['grama', 0])
-  for (const [dx, up, open] of CHICKPEA_PODS) chickpeaPod(m, 24 + dx, m.H - 2 - up, open)
+  const m = chickpea(54, 40, 20, CHICKPEA_LEAVES, () => ['grama', 0])
+  for (const [dx, up, open] of CHICKPEA_PODS) chickpeaPod(m, 27 + dx, m.H - 2 - up, open)
   return [
     seedStage(),
     stage('broto', 'Broto', sprout(14, 12, 'folha', 4)),
@@ -264,7 +266,7 @@ function graoDeBico(): Stage[] {
   ]
 }
 
-// ---------- Lentilha: a low fountain of thin stems, flat pods like coins hung on it, two orange lentils in each ----------
+// ---------- Lentilha: a low fountain of thin stems, a few broad flat pods hung under its leaves ----------
 
 /** A lentil stem: how far out and how high it arches, its tone. Back ones first. */
 type Arch = readonly [out: number, up: number, tone: number]
@@ -276,33 +278,35 @@ const LENTIL_ARCHES: readonly Arch[] = [
   [-23, 0.56, 1],
   [23, 0.5, 0],
 ]
-/** Where the ripe pods hang: x off the middle, y above the foot (their short stalk), whether it has split. */
-const LENTIL_PODS: readonly (readonly [dx: number, up: number, open: boolean])[] = [
-  [-6, 31, true],
-  [5, 28, false],
-  [-17, 26, false],
-  [15, 24, true],
-  [-3, 20, false],
-  [-24, 15, true],
-  [23, 13, false],
-  [-13, 13, false],
-  [8, 14, true],
+/** Where the ripe pods hang, under the leaves: x off the middle and y above the foot (their stalk's top). */
+const LENTIL_PODS: readonly Pt[] = [
+  [4, 21],
+  [-14, 17],
+  [17, 16],
+  [-24, 11],
+  [25, 10],
 ]
-/** A lentil's flat pod, a letter a px, hung aslant by its stalk s: a short lozenge of pale straw with a point. Split, it
- *  shows its two flat orange lentils, one over the other. */
-const LENTIL_POD: Readonly<Record<'closed' | 'open', readonly string[]>> = {
-  closed: ['.s.......', '.LLL.....', 'LLMMMM...', 'LMMdMMM..', '.MMMMdMD.', '..MMMMMDD', '....DDDDD', '........d'],
-  open: ['.s.......', '.LLL.....', 'LOOoxM...', 'LOooxOo..', '.xxxOooxD', '..MMOooxD', '....DxxDD', '........d'],
-}
-const LENTIL_TONES: Stamp['legend'] = {
-  s: ['palha', -3],
-  L: ['palha', 2],
-  M: ['palha', 1],
-  D: ['palha', -1],
-  d: ['palha', -3],
-  O: ['laranja', 2],
-  o: ['laranja', 0],
-  x: ['laranja', -4],
+/** A lentil's flat pod, a letter a px, hung aslant by its stalk s: a broad lozenge in one pale straw tone, the two flat
+ *  seeds in it only swelling its skin. */
+const LENTIL_POD: Stamp = {
+  rows: [
+    '.s...........',
+    '.sLL.........',
+    'LLMMMM.......',
+    'LMLLMMMM.....',
+    'LMLMMDMMMM...',
+    '.MMMDMLLMMM..',
+    '..MDMMLMMDMM.',
+    '...MMMMMDMMDD',
+    '....DMMDDDD..',
+    '......DDD....',
+  ],
+  legend: {
+    s: ['folha-clara', -1],
+    L: ['palha', 2],
+    M: ['palha', 1],
+    D: ['palha', 0],
+  },
 }
 
 function lentil(
@@ -349,11 +353,9 @@ function lentilha(): Stage[] {
     ] as const)
       put(c, Math.round(x) + dx, Math.round(y) - 2 + dy, 'algodao', t)
   })
-  const m = lentil(56, 38, 21, LENTIL_ARCHES, (i) => (i % 2 ? ['palha', -1] : ['grama', 0]))
-  for (const [dx, up, open] of LENTIL_PODS) {
-    const rows = LENTIL_POD[open ? 'open' : 'closed'].map((row) => (dx > 0 ? [...row].reverse().join('') : row))
-    setOff(m, (layer) => stamp(layer, { rows, legend: LENTIL_TONES }, 28 + dx - 4, m.H - 2 - up))
-  }
+  const m = lentil(56, 38, 21, LENTIL_ARCHES, () => ['grama', 0])
+  for (const [dx, up] of LENTIL_PODS)
+    setOff(m, (layer) => stamp(layer, LENTIL_POD, 28 + dx - (dx > 0 ? 10 : 2), m.H - 2 - up, dx > 0))
   return [
     seedStage(),
     stage('broto', 'Broto', sprout(14, 12, 'folha-clara', 3)),
@@ -381,7 +383,7 @@ export const CROPS: readonly CropPiece[] = [
   [
     'lentilha',
     'Lentilha',
-    'Crop: lentil by stage (seed mound, sprout, low arching stems, stems in small white flowers, straw stems hung with flat pods of two orange lentils). One plant per plot tile.',
+    'Crop: lentil by stage (seed mound, sprout, low arching stems, stems in small white flowers, yellowing leaves over a few broad flat straw pods). One plant per plot tile.',
     lentilha(),
     [...FLAT_CROP, FINE_LEAVES],
   ],

@@ -69,14 +69,14 @@ const TURMERIC_FINGERS: readonly Finger[] = [
 function curcuma(): Canvas {
   const c = canvas()
   for (const f of TURMERIC_FINGERS) finger(c, f, 'madeira')
-  cutFace(c, [21.5, 15], [2.6, 3.8], 0.1, ['madeira', ['laranja', 0], ['laranja', -1]])
+  cutFace(c, [21.5, 15], [2.6, 3.8], 0.1, ['madeira', ['milho', 0], ['milho', -2]])
   for (const [x, y] of [
     [10, 24.5],
     [21, 25.5],
   ] as const)
     setOff(c, (layer) => {
-      cutFace(layer, [x, y + 1], [5, 3], 0, ['madeira', ['laranja', 0], ['laranja', 0]])
-      cutFace(layer, [x, y], [5, 3], 0, ['madeira', ['laranja', 0], ['laranja', -1]])
+      cutFace(layer, [x, y + 1], [5, 3], 0, ['madeira', ['milho', -2], ['milho', -2]])
+      cutFace(layer, [x, y], [5, 3], 0, ['madeira', ['milho', 0], ['milho', -2]])
     })
   return c
 }

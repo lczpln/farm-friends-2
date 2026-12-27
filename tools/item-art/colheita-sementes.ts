@@ -1,6 +1,6 @@
 /** Harvest icons of the small dried seeds (fases-sementes.ts), one canvas px = one art px. */
 import { type Stamp, setOff, stamp } from './fases-kit'
-import { ball, canvas, line, put, tiltedBall } from './icon-kit'
+import { type Pt, ball, canvas, line, put, tiltedBall } from './icon-kit'
 import type { Icon } from './icons-build'
 import type { Canvas } from './painter'
 
@@ -53,46 +53,60 @@ function linhaca(): Canvas {
   return c
 }
 
-/** A chickpea, a letter a px: a round pale pea, the cleft from its top down one side, its small beak over it. */
-export const CHICKPEA: Stamp = {
+/** A chickpea, a letter a px: a round beige pea, the groove down its middle, its hooked beak to one side. */
+const CHICKPEA: Stamp = {
   rows: [
-    '..........MM.',
-    '...LLLL..LMD.',
-    '.LLLLLLL.LMD.',
-    '.LWWLLLLLgMDD',
-    'LLWLLLLLMMgDD',
-    'LLLLLLLLMMgDD',
-    'LLLLLLLMMMgDD',
-    'LLLLLLMMMMgDD',
-    'LLLLLMMMMgDDD',
-    '.LLMMMMMMMDD.',
-    '.MMMMMMMMDDD.',
-    '..MMMMMMDDD..',
-    '....DDDDD....',
+    '...LLL.....',
+    '.LLLLLL.MM.',
+    '.LWLLLLgMMD',
+    'LWWLLLLLgMD',
+    'LLLLLLLMgMD',
+    'LLLLLLMgMMD',
+    'LLLLMMgMMD.',
+    '.LLMMgMMMD.',
+    '..MMMMMDD..',
+    '....DDD....',
   ],
   legend: {
-    W: ['algodao', 3],
-    L: ['palha', 3],
-    M: ['palha', 2],
-    D: ['palha', 0],
-    g: ['palha', -2],
+    W: ['palha', 3],
+    L: ['palha', 2],
+    M: ['palha', 1],
+    D: ['palha', -1],
+    g: ['palha', -3],
   },
 }
+/** The same pea at the size of a packet's label. */
+export const BIG_CHICKPEA: Stamp = {
+  rows: [
+    '....LLLL.....',
+    '..LLLLLLL.MM.',
+    '.LLWLLLLLgMMD',
+    '.LWWLLLLLLgMD',
+    'LLWLLLLLLMgMD',
+    'LLLLLLLLMMgMD',
+    'LLLLLLLMMgMMD',
+    'LLLLLLMMgMMMD',
+    '.LLLLMMgMMMD.',
+    '.LLMMMgMMMDD.',
+    '..MMMMMMMDD..',
+    '....MMDDD....',
+  ],
+  legend: CHICKPEA.legend,
+}
+/** The heap's peas, back ones first: the top left of each. */
+const CHICKPEAS: readonly Pt[] = [
+  [11, 2],
+  [5, 11],
+  [16, 11],
+  [0, 20],
+  [11, 20],
+  [21, 20],
+]
 
-/** Three chickpeas heaped, a dry leaf-capped pod behind them. */
+/** A heap of six chickpeas. */
 function graoDeBico(): Canvas {
   const c = canvas()
-  tiltedBall(c, 22.5, 8.5, 6.4, 5, 0.9, 'palha', { base: -1, range: 2 })
-  line([27, 14], [28, 16], (x, y) => put(c, x, y, 'palha', -2))
-  for (const [x, y, tone] of [
-    [16, 5, 1],
-    [20, 2, 1],
-    [24, 2, 0],
-  ] as const)
-    line([19, 5], [x, y], (px, py) => put(c, px, py, 'folha-clara', tone))
-  setOff(c, (layer) => stamp(layer, CHICKPEA, 5, 4))
-  setOff(c, (layer) => stamp(layer, CHICKPEA, 1, 16))
-  setOff(c, (layer) => stamp(layer, CHICKPEA, 15, 16))
+  for (const [x, y] of CHICKPEAS) setOff(c, (layer) => stamp(layer, CHICKPEA, x, y))
   return c
 }
 
