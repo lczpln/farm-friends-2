@@ -4,6 +4,7 @@ import {
   blade,
   blossom,
   bud,
+  buriedStage,
   bush,
   fan,
   mound,
@@ -17,7 +18,7 @@ import {
   trifoliate,
   yellowing,
 } from './fases-kit'
-import { heavedSoil } from './heaved-soil'
+import { MOUND_FRONT, heavedSoil } from './heaved-soil'
 import { type Pt, ball, canvas, leaf, line, nudge, paste, put, toneOf, tube } from './icon-kit'
 import type { Canvas } from './painter'
 
@@ -332,22 +333,22 @@ const LEAF_SPRAY: readonly (readonly [u: number, v: number, tone: number])[] = [
   [0, -0.45, 1],
 ]
 
-/** A low bush: a stem from the foot to each LEAF_SPRAY place, a leaf drawn there by `draw` (i counts the leaves). */
-function leafSpray(
-  w: number,
-  h: number,
-  size: number,
-  draw: (c: Canvas, from: Pt, tip: Pt, tone: number, u: number, i: number) => void,
-): Canvas {
-  return plant(w, h, (c, cx, foot) => {
-    const rx = w / 2 - size
-    const ry = h - size * 1.6
-    LEAF_SPRAY.forEach(([u, v, tone], i) => {
-      const tip: Pt = [cx + u * rx, foot - size * 0.6 + v * ry]
-      stem(c, [cx, foot], tip)
-      draw(c, [cx, foot], tip, tone, u, i)
-    })
+type SprayLeaf = (c: Canvas, from: Pt, tip: Pt, tone: number, u: number, i: number) => void
+
+/** The leaves of a low bush filling the canvas from its foot (cx, foot). */
+function spray(c: Canvas, cx: number, foot: number, size: number, draw: SprayLeaf): void {
+  const rx = c.W / 2 - size
+  const ry = c.H - size * 1.6
+  LEAF_SPRAY.forEach(([u, v, tone], i) => {
+    const tip: Pt = [cx + u * rx, foot - size * 0.6 + v * ry]
+    stem(c, [cx, foot], tip)
+    draw(c, [cx, foot], tip, tone, u, i)
   })
+}
+
+/** A low bush: a stem from the foot to each LEAF_SPRAY place, a leaf drawn there by `draw` (i counts the leaves). */
+function leafSpray(w: number, h: number, size: number, draw: SprayLeaf): Canvas {
+  return plant(w, h, (c, cx, foot) => spray(c, cx, foot, size, draw))
 }
 
 /** Degrees each bean leaf is turned beyond its lean, so no leaf repeats the one beside it. */
@@ -441,31 +442,37 @@ function peanutLeaf(c: Canvas, from: Pt, tip: Pt, tone: number, family = 'grama'
   }
 }
 
+/** The room a peanut leaf takes round its tip, in art px. */
+const PEANUT_LEAF = 5
+
 function peanutBush(
   w: number,
   h: number,
   family: (i: number) => string,
   extra?: (c: Canvas, tip: Pt, i: number) => void,
 ): Canvas {
-  return leafSpray(w, h, 5, (c, from, tip, tone, _u, i) => {
+  return leafSpray(w, h, PEANUT_LEAF, (c, from, tip, tone, _u, i) => {
     peanutLeaf(c, from, tip, tone, family(i))
     extra?.(c, tip, i)
   })
 }
 
-/** The ripe peanut's mound: half its width, its height, and how much of it stands below the bush, in art px; the
- *  pods are small, so it cracks less than a potato's. */
-const PEANUT_MOUND = { half: 16, height: 7, under: 3, cracks: [0, 1] } as const
 /** Which of the ripe peanut's leaves (LEAF_SPRAY) have turned yellow. */
-const PEANUT_YELLOW: readonly number[] = [1, 2, 4, 6]
+const PEANUT_YELLOW: readonly number[] = [0, 2, 3, 4, 6]
+/** The ripe peanut's mound (half its width, its height) and how far up it the bush stands, in art px. */
+const PEANUT_MOUND = { half: 15, height: 7, crown: 4 } as const
 
-/** The ripe peanut: a yellowing bush over the raised, cracked soil that hides the pods. */
-function ripePeanut(): Canvas {
-  const bushed = peanutBush(38, 16, (i) => (PEANUT_YELLOW.includes(i) ? 'palha' : 'grama'))
-  const c = canvas(bushed.W, bushed.H + PEANUT_MOUND.under)
-  paste(c, bushed, 0, 0)
-  heavedSoil(c, c.W / 2, PEANUT_MOUND.half, PEANUT_MOUND.height, { cracks: PEANUT_MOUND.cracks })
-  return c
+/** The ripe peanut: a round, yellowing bush over the raised, cracked soil that hides the pods. */
+function ripePeanut(): Stage {
+  const [w, h] = [36, 17]
+  const bushed = canvas(w, h + PEANUT_MOUND.crown + MOUND_FRONT)
+  const tops = canvas(w, h)
+  spray(tops, w / 2, h - 2, PEANUT_LEAF, (c, from, tip, tone, _u, i) =>
+    peanutLeaf(c, from, tip, tone, PEANUT_YELLOW.includes(i) ? 'palha' : 'grama'),
+  )
+  paste(bushed, tops, 0, 0)
+  const soil = heavedSoil(bushed.W, bushed.H, PEANUT_MOUND.half, PEANUT_MOUND.height, 'threeLumps')
+  return buriedStage('maduro', 'Maduro', bushed, soil)
 }
 
 export function amendoim(): Stage[] {
@@ -480,13 +487,12 @@ export function amendoim(): Stage[] {
       bud(c, Math.round(tip[0]) + 2, Math.round(tip[1]) - 1, 'milho', 1)
     },
   )
-  const m = ripePeanut()
   return [
     seedStage(),
     stage('broto', 'Broto', sprout(14, 12, 'grama', 4)),
     stage('jovem', 'Jovem', j),
     stage('flor', 'Flor', f),
-    stage('maduro', 'Maduro', m),
+    ripePeanut(),
   ]
 }
 
@@ -523,7 +529,7 @@ const FALLEN_STEMS: readonly FallenStem[] = [
   { bend: [1, -4], end: [2, -6], leaves: 1, green: true },
 ]
 /** The ripe potato's mound (half its width, its height) and how far up it the stems leave the soil, in art px. */
-const POTATO_MOUND = { half: 15, height: 8, crown: 7 } as const
+const POTATO_MOUND = { half: 16, height: 8, crown: 6 } as const
 /** Degrees a leaf hangs to each side of its fallen stem, and its length in art px. */
 const FALLEN_LEAF = { turn: 40, len: 6.5 } as const
 
@@ -534,12 +540,10 @@ const alongStem = ({ bend, end }: FallenStem, t: number): Pt => [
 ]
 
 /** The ripe potato: its tops yellow and fallen over the raised, cracked soil that hides the potatoes. */
-function fallenPotato(): Canvas {
-  const c = canvas(48, 24)
-  const cx = c.W / 2
-  const crown: Pt = [cx, c.H - 1 - POTATO_MOUND.crown]
+function fallenPotato(): Stage {
+  const c = canvas(48, 28)
+  const crown: Pt = [c.W / 2, c.H - 1 - MOUND_FRONT - POTATO_MOUND.crown]
   const from = (p: Pt): Pt => [crown[0] + p[0], crown[1] + p[1]]
-  heavedSoil(c, cx, POTATO_MOUND.half, POTATO_MOUND.height)
   for (const s of FALLEN_STEMS) {
     for (let t = 0; t < 1; t += 0.1)
       stem(c, from(alongStem(s, t)), from(alongStem(s, t + 0.1)), s.green ? 'grama' : 'palha', -2)
@@ -553,7 +557,7 @@ function fallenPotato(): Canvas {
       potatoLeaf(c, at, toward(at, deg + side * FALLEN_LEAF.turn, FALLEN_LEAF.len), tone, s.green ? 'couve' : 'palha')
     }
   }
-  return c
+  return buriedStage('maduro', 'Maduro', c, heavedSoil(c.W, c.H, POTATO_MOUND.half, POTATO_MOUND.height, 'twoLumps'))
 }
 
 export function batata(): Stage[] {
@@ -568,13 +572,12 @@ export function batata(): Stage[] {
     [21, 12],
   ] as const)
     blossom(f, x, y)
-  const m = fallenPotato()
   return [
     seedStage(),
     stage('broto', 'Broto', sprout(14, 12, 'folha', 4)),
     stage('jovem', 'Jovem', j),
     stage('flor', 'Flor', f),
-    stage('maduro', 'Maduro', m),
+    fallenPotato(),
   ]
 }
 
