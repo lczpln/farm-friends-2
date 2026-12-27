@@ -679,6 +679,67 @@ function madeira(): Canvas {
   return c
 }
 
+/** The stump of a felled tree, squat as the one on the ground: its cut on top, bark furrows and a root to each side. */
+const STUMP = {
+  cut: { cx: 16, cy: 9, rx: 9, ry: 4.6 },
+  /** Of the cut's radius: the bark round it, and the ring round the heart. */
+  bark: 0.84,
+  ring: { from: 0.44, to: 0.62 },
+  /** A little left of the middle, or the closed ring round it reads as an eye. */
+  heart: { x: 14, y: 8, size: 2 },
+  /** The trunk stands on a round foot this deep. */
+  foot: { y: 22, depth: 5 },
+  /** From inside the trunk out to the tip, thick to thin; the second piece lies on the ground. */
+  roots: [
+    { from: [10, 20], knee: [6, 23.5], tip: [2.5, 25.5], radii: [3.4, 2.2, 1.2], tone: 1 },
+    { from: [22, 20], knee: [26, 24], tip: [29.5, 27], radii: [3.4, 2.4, 1.2], tone: -1 },
+  ],
+  /** Furrows of the bark, top to bottom. */
+  furrows: [
+    [[10, 15], [9, 21]],
+    [[15, 16], [15, 19]],
+    [[18, 18], [19, 23]],
+    [[22, 14], [23, 21]],
+  ],
+} as const
+
+function toco(): Canvas {
+  const c = canvas()
+  const { cut, bark, ring, heart, foot, roots, furrows } = STUMP
+  for (const { from, knee, tip, radii, tone } of roots) {
+    tube(c, knee, tip, radii[1], radii[2], 'madeira-escura', { base: tone, dither: false, round: true })
+    tube(c, from, knee, radii[0], radii[1], 'madeira-escura', { base: tone, dither: false, round: true })
+  }
+  for (let x = cut.cx - cut.rx; x < cut.cx + cut.rx; x++) {
+    const across = (x + 0.5 - cut.cx) / cut.rx
+    const front = Math.sqrt(1 - across * across)
+    const tone = toneOf([across, 0.15, front], x, 0, { base: 1, dither: false })
+    for (let y = cut.cy; y < foot.y + foot.depth * front; y++) put(c, x, y, 'madeira-escura', tone)
+  }
+  // The root on the shaded side is lit along its top edge only.
+  for (let x = cut.cx + cut.rx; x < c.W; x++) {
+    const top = c.px.findIndex((row) => row[x])
+    if (top >= 0) nudge(c, x, top, 1)
+  }
+  // The lit edge of the bark, down to where the root leaves it.
+  line([cut.cx - cut.rx, cut.cy + 2], [cut.cx - cut.rx, foot.y - 5], (x, y) => nudge(c, x, y, 1))
+  for (const [top, bottom] of furrows) line(top, bottom, (x, y) => nudge(c, x, y, -2))
+  for (let y = Math.floor(cut.cy - cut.ry); y < cut.cy + cut.ry; y++) {
+    for (let x = cut.cx - cut.rx; x < cut.cx + cut.rx; x++) {
+      const u = (x + 0.5 - cut.cx) / cut.rx
+      const v = (y + 0.5 - cut.cy) / cut.ry
+      const d = Math.hypot(u, v)
+      if (d > 1) continue
+      if (d > bark) put(c, x, y, 'madeira-escura', v < 0 ? 2 : 3)
+      else if (d >= ring.from && d < ring.to) put(c, x, y, 'madeira', 1)
+      else put(c, x, y, 'palha', u + v > 0.6 ? 1 : 2)
+    }
+  }
+  for (let i = 0; i < heart.size ** 2; i++)
+    put(c, heart.x + (i % heart.size), heart.y + Math.floor(i / heart.size), 'madeira', -1)
+  return c
+}
+
 // ---------- Tools ----------
 
 export function enxada(): Canvas {
@@ -891,6 +952,7 @@ export const ICONS: readonly Icon[] = [
   ['mel', 'Mel', mel],
   ['la', 'Lã', la],
   ['madeira', 'Madeira', madeira],
+  ['toco', 'Toco', toco],
   ['pedra', 'Pedra', pedra],
   // Argila is authored directly in art/icons alongside the other forage icons.
   ['areia', 'Areia', areia],
