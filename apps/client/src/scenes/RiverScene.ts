@@ -1,5 +1,8 @@
 import {
   RIVER_NAME,
+  RIVER_SPAWN,
+  RIVER_WITNESS,
+  expectsShoal,
   MAP_ID,
   ZONE_KIND,
   needsFishingLesson,
@@ -95,6 +98,7 @@ import { MapLoading, type MapSplash } from '../ui/MapLoading'
 import { createPaperPanelTexture } from '../ui/paperPanelTexture'
 import { bridgeRise } from '../world/bridgeDeck'
 import { AmbientLife } from '../world/AmbientLife'
+import { showPandoraShoal } from '../world/PandoraShoal'
 import { FarmerGhost } from '../world/FarmerGhost'
 import { GrassBends } from '../world/GrassBends'
 import { GroundLayer } from '../world/GroundLayer'
@@ -231,6 +235,13 @@ export class RiverScene extends Phaser.Scene {
       () => {
         showPlaceSign(this, 'river', RIVER_NAME)
         this.hud.arrived()
+        const bridge = this.map.spawns.get(RIVER_SPAWN.fromFarm)
+        if (bridge && expectsShoal(this.store.doc, bridge)) {
+          this.audio.load([SOUND.cat])
+          showPandoraShoal(this, bridge, this.audio, () => {
+            if (!this.bag.isOpen && !this.hud.isMenuOpen && !this.leaving) sendIfOpen(room, RIVER_WITNESS)
+          })
+        }
       },
       () => this.audio.play(SOUND.mapReady),
     )

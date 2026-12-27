@@ -225,6 +225,15 @@
         "audio/sfx/bigorna_2.m4a"
       ]
     },
+    "bilu_estalos": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/bilu_estalos.ogg",
+        "audio/sfx/bilu_estalos.m4a"
+      ]
+    },
     "bocejo": {
       "kind": "sfx",
       "loop": false,

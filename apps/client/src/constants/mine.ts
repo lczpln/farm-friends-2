@@ -281,6 +281,24 @@ export const CRYSTAL_NOTES = [-5, -3, 0, 2, 4] as const
 /** Each gem's floors ring in a key of their own, the diamond the highest (semitones). */
 export const CRYSTAL_KEY: Readonly<Record<CrystalGem, number>> = { amethyst: -2, topaz: 0, diamond: 3 }
 
+/** Cida's quiet trace in the wall. No player input is timed. */
+export const WALL_ECHO = {
+  handprints: 'maos-da-serra',
+  // The same powder catches a little torchlight on dark stone and stains the lighter paper.
+  stoneTint: 0xd99478,
+  stoneAlpha: 0.58,
+  paperTint: 0x934f39,
+  paperAlpha: 0.73,
+  hintEveryMs: 8500,
+  firstHintMs: 4800,
+  beatMs: 680,
+  showMs: 5000,
+  revealMs: 450,
+  fadeMs: 900,
+  aboveTips: atDensity(7),
+  stampY: atDensity(11),
+} as const
+
 /** A crystal rung by a tap: its points glint one after another while it shivers. */
 export const CRYSTAL_RING = {
   /** Its points by height, as shares of its picture: the first one struck glints first. */

@@ -2,6 +2,7 @@ import { machineCountdown } from '../edit/machineActions'
 import { NOTHING_OVERHEAD } from '../chores/pinPose'
 import { SceneChores } from '../chores/SceneChores'
 import { mealBlock } from '@ff2/shared'
+import { GateInvitation } from '../farm/GateInvitation'
 import { Werewolf } from '../farm/Werewolf'
 import { Nursery } from '../farm/Nursery'
 import { Oven } from '../farm/Oven'
@@ -31,6 +32,7 @@ import {
   PIECE_REACH_TILES,
   REPAIRS,
   FARM_MSG,
+  invitationReady,
   type BicaRun,
   FARM_COMMAND,
   FARM_REFUSAL,
@@ -198,6 +200,7 @@ import { SceneVoice } from '../voice/SceneVoice'
  * players in the room walking around. There is no play without the server.
  */
 export class FarmScene extends Phaser.Scene {
+  private invitation?: GateInvitation
   private werewolf?: Werewolf
   private interior?: FarmInterior
   get changingPose() {
@@ -315,6 +318,7 @@ export class FarmScene extends Phaser.Scene {
     this.oven = undefined
     this.bench = undefined
     this.waitingAtGate = false
+    this.invitation = undefined
     this.werewolf = undefined
     this.interior = undefined
     this.session = undefined
@@ -1036,6 +1040,7 @@ export class FarmScene extends Phaser.Scene {
       this.player,
       this.remoteFarmers,
       this.sky!,
+      session.store.doc,
       () => this.interior!.placedViews(),
     )
     this.interior.onPlaced = () => this.decorations?.refresh()
@@ -1779,6 +1784,8 @@ export class FarmScene extends Phaser.Scene {
   private refresh(): void {
     if (!this.session) return
     const now = this.store.now()
+    if (!this.invitation && this.session.canWork && this.room && invitationReady(this.store.doc, now))
+      this.invitation = new GateInvitation(this, this.farmEntrance(), this.room, this.store.doc)
     this.visitorPlots?.refresh()
     this.plots?.refresh()
     this.clearing.sync()
@@ -1804,6 +1811,7 @@ export class FarmScene extends Phaser.Scene {
   /** Pause normal play while disconnected or a farm edit is in progress. */
   private get playBlocked(): boolean {
     return (
+      this.invitation?.isOpen ||
       this.bench?.open ||
       this.interior?.busy ||
       this.interior?.coop.milking ||
@@ -1966,6 +1974,19 @@ export class FarmScene extends Phaser.Scene {
     if (danilo) feet.push(danilo)
     this.look.update(deltaMs, this.player.sprite, feet, this.store.now())
     this.soundscape.update(deltaMs, this.store.now(), this.look.lighting.hour.minute)
+    if (
+      this.mapIn &&
+      this.currentArea === MAP_ID.farm &&
+      !this.playBlocked &&
+      !this.screenHeld &&
+      !this.mailbox?.isOpen &&
+      !this.tour?.step &&
+      !document.hidden &&
+      !this.fishing?.ownsTap &&
+      !this.jar?.takesStage &&
+      !this.player.isMoving
+    )
+      this.invitation?.update(this.player.position, this.ui.toast, this.ui.audio)
     this.werewolf?.update(
       this.store.now(),
       this.store.doc,

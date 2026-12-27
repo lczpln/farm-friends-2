@@ -4,6 +4,7 @@ import {
   DEED,
   FARM_MSG,
   FOREST_MSG,
+  rainSketchUnlocked,
   FOREST_TAKEN,
   FARM_REFUSAL,
   TREE_PLANT_ENERGY,
@@ -58,7 +59,7 @@ import type { GroundShadows } from '../world/GroundShadows'
 import type { OcclusionFade } from '../world/OcclusionFade'
 import { addPieceImage, shadowStampOf } from '../world/PieceLayer'
 import { treeLook } from '../world/pieceName'
-import { ForestVisitor } from './ForestVisitor'
+import { ForestVisitor, type VisitorObserver } from './ForestVisitor'
 import type { ScreenSpace } from '../farm/ScreenSpace'
 const WOODS = { day: 'amb_morro_aves', dusk: 'amb_morro_cigarras', night: 'amb_morro_grilos', water: 'amb_morro_sapos' }
 export const FOREST_SOUNDS = [...CHOP_SOUNDS, SOUND.treePlant, SOUND.toolTaken, SOUND.toolStowed]
@@ -124,8 +125,20 @@ export class ForestWork implements ChoreClearing {
     private onGroundChanged: () => void,
     /** What everyone else on the hill does. */
     private others: OthersDeeds,
+    visitorBand: VisitorObserver['band'],
   ) {
-    this.visitor = new ForestVisitor(scene)
+    this.visitor = new ForestVisitor(scene, {
+      band: visitorBand,
+      seen: (tree, view) => {
+        if (!rainSketchUnlocked(store.doc.story.seen)) sendIfOpen(room, FOREST_MSG.sawVisitor, { tree, view })
+      },
+      call: {
+        player: store.doc.id,
+        prepare: () => audio.load([SOUND.biluClicks]),
+        ready: () => scene.cache.audio.exists(SOUND.biluClicks),
+        play: () => audio.play(SOUND.biluClicks),
+      },
+    })
     this.look = new WildEffects(scene, effects, () => {})
     this.chop = new TreeChop({
       scene,

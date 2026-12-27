@@ -2,11 +2,14 @@ import { atDensity, vec2, WALK_SPEED_TILES_PER_SECOND, worldToTile, type Vec2 } 
 import type Phaser from 'phaser'
 import type { AsepriteSheet } from '../entities/asepriteSheet'
 import { FigureShadow } from '../entities/FigureShadow'
+import { addIcon } from '../ui/icons'
 import { depthOfFoot } from '../world/depth'
 import { HIDE_AFTER_MS, WerewolfBush } from './WerewolfBush'
-import type { Crossing } from './werewolfLane'
+import { inView, type Crossing } from './werewolfLane'
 
 export const WOLF_KEY = 'personagem_lobisomem'
+// Throat offset from the pivot, keyed to each of the ten mirrored gallop poses.
+const NECK_Y = [-16, -13, -8, -8, -11, -15, -16, -17, -17, -16]
 const SPEED = WALK_SPEED_TILES_PER_SECOND * 3.25
 const PREPARE_MS = 75
 const CONTACT_FROM_END_MS = 225
@@ -34,6 +37,7 @@ export function startRun(scene: Phaser.Scene, { left, right, east }: Crossing<Pl
   const poseMs = sheet.frames[cycle + ' 0']!.duration
   const figure = scene.add.sprite(0, 0, WOLF_KEY, cycle + ' 0').setVisible(false)
   figure.setOrigin(pivot.x / figure.width, pivot.y / figure.height)
+  const tie = addIcon(scene, 0, 0, 'laco-xadrez').setDisplaySize(atDensity(7), atDensity(7)).setVisible(false)
   const shadow = new FigureShadow(scene, figure)
   shadow.scaleFoot(1.25)
   shadow.follow()
@@ -50,6 +54,17 @@ export function startRun(scene: Phaser.Scene, { left, right, east }: Crossing<Pl
   departure.strike(0, heading)
 
   return {
+    /** After camera culling, while the neck has emerged from the departure canopy. */
+    visibleInFrame() {
+      const camera = scene.cameras.main
+      return (
+        figure.visible &&
+        tie.visible &&
+        inView(camera.worldView, tie) &&
+        camera.renderList.includes(figure) &&
+        camera.renderList.includes(tie)
+      )
+    },
     update(deltaMs: number) {
       elapsed += deltaMs
       const ms = elapsed - PREPARE_MS
@@ -60,6 +75,7 @@ export function startRun(scene: Phaser.Scene, { left, right, east }: Crossing<Pl
       departure.update(elapsed)
       arrival.update(elapsed)
       figure.setVisible(ms >= 0 && ms < travel)
+      tie.setVisible(false)
       if (figure.visible) {
         const t = east ? ms / travel : 1 - ms / travel
         const x = left.x + t * dx
@@ -71,6 +87,13 @@ export function startRun(scene: Phaser.Scene, { left, right, east }: Crossing<Pl
         const entering = Math.max(0, OVERLAP - (1 - t) * distance)
         const leaving = Math.max(0, OVERLAP - t * distance)
         underLeaves(figure, left.x + leaving, right.x - entering)
+        const neck = figure.x + heading * atDensity(8)
+        if (neck - tie.displayWidth / 2 > left.x + leaving && neck + tie.displayWidth / 2 < right.x - entering) {
+          tie
+            .setPosition(neck, figure.y + NECK_Y[pose]!)
+            .setDepth(figure.depth + 0.01)
+            .setVisible(true)
+        }
       }
       shadow.follow()
       return ms >= travel + HIDE_AFTER_MS
@@ -79,6 +102,7 @@ export function startRun(scene: Phaser.Scene, { left, right, east }: Crossing<Pl
       departure.destroy()
       arrival.destroy()
       shadow.destroy()
+      tie.destroy()
       figure.destroy()
     },
   }

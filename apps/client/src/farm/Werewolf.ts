@@ -1,7 +1,9 @@
 import type { Room } from '@colyseus/sdk'
 import {
   atDensity,
+  DANCE,
   FARM_MSG,
+  firstWolfNight,
   PLACED_PIECE_FIRST_ID,
   werewolfNight,
   type GameMap,
@@ -36,6 +38,7 @@ export class Werewolf {
   private retry = 0
   private granted = false
   private spent = false
+  private awaitingSight = false
   private release?: () => void
   private loading = false
   private closed = false
@@ -54,8 +57,15 @@ export class Werewolf {
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       stop()
       this.closed = true
+      scene.events.off(Phaser.Scenes.Events.RENDER, this.confirmSight)
       this.release?.()
     })
+  }
+
+  private readonly confirmSight = () => {
+    if (!document.hidden && this.run?.visibleInFrame() && this.timing) {
+      if (sendIfOpen(this.room, FARM_MSG.sawWerewolf, this.timing.night)) this.awaitingSight = false
+    }
   }
 
   private async preload() {
@@ -118,10 +128,13 @@ export class Werewolf {
   update(now: number, doc: PlayerDoc, feet: readonly Vec2[], deltaMs: number, watching: boolean) {
     if (this.run) {
       if (this.reduced.matches || werewolfNight(now) !== this.timing?.night || (watching && this.run.update(deltaMs))) {
+        this.awaitingSight = false
         this.run.destroy()
         this.run = undefined
         this.release?.()
         this.release = undefined
+      } else if (this.awaitingSight && watching) {
+        this.scene.events.once(Phaser.Scenes.Events.RENDER, this.confirmSight)
       }
       return
     }
@@ -161,5 +174,6 @@ export class Werewolf {
     }
     this.spent = true
     this.run = startRun(this.scene, lane)
+    this.awaitingSight = !doc.story.seen.includes(DANCE.note) && firstWolfNight(doc) === undefined
   }
 }

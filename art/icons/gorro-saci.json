@@ -1,0 +1,53 @@
+{
+ "id": "gorro-saci",
+ "label": "Gorro do Saci",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "H": "@fruta+3",
+   "L": "@fruta+2",
+   "R": "@fruta+1",
+   "F": "@fruta",
+   "S": "@fruta-1",
+   "D": "@fruta-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".......LRRRRR...................",
+   ".....LLLLRRRRRRR................",
+   "....LRRRLLRRRRRRRR..............",
+   "...LRFSSFRLLRRRRRRRF............",
+   "...RFSDDSFRLRRRRRRRRF...........",
+   "...FS...DRRRRLLLLRRRRFF.........",
+   "...F....RRLHLLRRRRRRRRFF........",
+   "..R....RRLHLLRRRRRFFRRFFF.......",
+   ".......RLLLRRRRRRFFFRRRFF.......",
+   "......RLLRRRRRRFFRSSFRRRFS......",
+   "......RLRRRRRRRLLRRFFFSFSS......",
+   ".....RRRRRRRRRRFFFFFFFFSSS......",
+   ".....RRRRRRFFFFFFFSSSSSSSS......",
+   ".....FFFFFFFFFSSSSSSSDDDDS......",
+   ".....FSSSFFFFFSSSSRRRRRRRR......",
+   "....LRRRRRRRLLLLLLLRRRRRRF......",
+   "....LHLHLLLLRRRRRRRRFRFRFS......",
+   "....RLRLRLRRRRFRFRFFFSFSSS......",
+   "....FRFRFRFRFFFFFSSSSSDDD.......",
+   ".....SSSSSSSSSDDDDDDD...........",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

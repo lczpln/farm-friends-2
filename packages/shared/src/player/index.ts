@@ -1,4 +1,5 @@
 export * from './PlayerDoc'
+export * from './causo'
 export * from './createPlayerDoc'
 export * from './upgradePlayerDoc'
 export * from './starterKit'

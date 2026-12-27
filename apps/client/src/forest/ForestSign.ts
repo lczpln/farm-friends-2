@@ -1,4 +1,12 @@
-import { FOREST_MSG, type ForestRankingReply, type GameMap, type MapPiece } from '@ff2/shared'
+import {
+  FOREST_MSG,
+  FOREST_RAIN_SKETCH,
+  rainSketchUnlocked,
+  type ForestRankingReply,
+  type GameMap,
+  type MapPiece,
+  type PlayerDoc,
+} from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import { FOREST_SIGN_FRAME } from '../constants/forestRanking'
@@ -26,8 +34,13 @@ export class ForestSign {
     interactions: Interactions,
     corner: () => { right: number; top: number },
     play: (id: string) => void,
+    player: PlayerDoc,
   ) {
-    this.sheet = new ForestRankingSheet(scene, corner, play)
+    this.sheet = new ForestRankingSheet(scene, corner, play, {
+      unlocked: () => rainSketchUnlocked(player.story.seen),
+      seen: () => player.story.seen.includes(FOREST_RAIN_SKETCH),
+      finish: () => sendIfOpen(room, FOREST_MSG.finishSketch, {}),
+    })
     const index = map.pieces.findIndex((piece) => piece.piece === FOREST_SIGN_FRAME)
     const sign = map.pieces[index]
     const image = pieceImages[index]

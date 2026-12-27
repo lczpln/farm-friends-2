@@ -1,6 +1,9 @@
 import { VillageBell } from './villageBell'
 import {
   DEED,
+  cidaMemory,
+  tellRehearsal,
+  pandoraReply,
   forecastForFarm,
   claimRestorations,
   restoredCount,
@@ -11,6 +14,10 @@ import {
   MAP_ID,
   MAP_SPAWN,
   PLACE_REFUSAL,
+  CAUSO_MEMORY,
+  DANCE,
+  danceUnlocked,
+  danceSpot,
   POSITION_SLACK_TILES,
   TRAVEL_MSG,
   VILLAGE_DOC_KEY,
@@ -155,6 +162,18 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     })
     this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.setSimulationInterval(() => this.tickNpcs(), NPC_TICK_MS)
+    const rehearsal = danceSpot(this.deps.maps.village)
+    this.onMessage(VILLAGE_MSG.sawBow, (client) => {
+      const seat = client.userData
+      const farmer = this.state.farmers.get(client.sessionId)
+      if (!seat || seat.traveled || seat.replaced || !farmer || !rehearsal) return
+      if (Math.hypot(farmer.x - rehearsal.x, farmer.y - rehearsal.y) > DANCE.radius + POSITION_SLACK_TILES) return
+      const doc = this.ownDoc(client)
+      if (!doc || !danceUnlocked(doc)) return
+      doc.story.seen.push(CAUSO_MEMORY.lobo)
+      this.deps.store.markPlayerDirty(doc.id)
+      this.sendDoc(client, doc)
+    })
     this.onMessage(VILLAGE_MSG.talk, (client, message) => this.onTalk(client, message))
     this.onMessage(VILLAGE_MSG.orderFishingGear, (client, message) => this.onFishingGear(client, message, 'order'))
     this.onMessage(VILLAGE_MSG.buyFishingGear, (client, message) => this.onFishingGear(client, message, 'buy'))
@@ -284,18 +303,24 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     const line = this.npcs.talk(message.npc, at, now, seen, tip, Math.random, this.momentsOf(doc, now))
     const heard = typeof line === 'number'
     const primeiraLata = heard && message.npc === 'ana' && !tip && giveFirstCan(doc)
+    const rehearsal = heard && !forecast && message.npc === 'cedinho' && tellRehearsal(doc)
+    const memory = heard && message.npc === 'cida' ? cidaMemory(doc) : undefined
+    const ana = heard && message.npc === 'ana' && !tip && !primeiraLata ? pandoraReply(doc, seen) : undefined
     if (heard && !forecast) {
-      if (!primeiraLata) doc.story.seen = seen
+      if (!primeiraLata && !memory && !rehearsal && ana === undefined) doc.story.seen = seen
       this.deps.store.markPlayerDirty(doc.id)
     }
     client.send(VILLAGE_MSG.said, {
       npc: message.npc,
-      line,
+      line: typeof ana === 'number' ? ana : line,
       tip,
       ...(forecast && typeof line === 'number'
         ? { prediction: forecastForFarm(this.deps.weather?.forecast, doc.farm.world, doc.farm.biome) }
         : {}),
       ...(primeiraLata ? { primeiraLata, doc } : {}),
+      ...(memory ? { cidaMemory: memory } : {}),
+      ...(rehearsal ? { cedinhoRehearsal: true, doc } : {}),
+      ...(ana === 'ending' ? { pandoraEnding: true } : {}),
     } satisfies NpcSaidReply)
   }
 

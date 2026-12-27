@@ -7,6 +7,9 @@ import { PIECE_REACH_TILES } from '../constants/reach'
 export const TOUCH_DECORATIONS = DECORATION.filter((d) => (d.effects as readonly string[]).includes('toque')).map(
   (d) => d.id,
 )
+/** The vane is inspected in the yard only. Its trick is local, never a room gesture. */
+export const VANE_FRAME = 'galo-cata-vento'
+export const YARD_TOUCH_DECORATIONS: readonly DecorationId[] = [...TOUCH_DECORATIONS, VANE_FRAME]
 export const USE_DECORATION = 'usar-enfeite'
 export interface DecorationNotice {
   sessionId: string

@@ -2,7 +2,7 @@ import { ORCHARD } from '@ff2/shared'
 import {
   atDensity,
   FARM_PIECE,
-  TOUCH_DECORATIONS,
+  YARD_TOUCH_DECORATIONS,
   MINE_CART_PIECE,
   REPAIR_IDS,
   TRAIL_PIECE,
@@ -176,7 +176,7 @@ export const BUBBLE_EXTRA_LIFT: Readonly<Partial<Record<string, number>>> = {
 
 export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = {
   [`zone:${ZONE_KIND.plot}`]: [ACTION.harvest, ACTION.till, ACTION.plant, ACTION.water],
-  ...Object.fromEntries(TOUCH_DECORATIONS.map((id) => ['piece:' + id, [ACTION.decorate]])),
+  ...Object.fromEntries(YARD_TOUCH_DECORATIONS.map((id) => ['piece:' + id, [ACTION.decorate]])),
   'piece:poco': [ACTION.drawWater],
   [MINE_ROCK_TARGET]: [ACTION.mine],
   [MINE_PASSAGE_TARGET]: [ACTION.mine],

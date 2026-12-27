@@ -11,13 +11,17 @@ import {
   FOREST_RANKING_TEXT,
 } from '../../constants/forestRanking'
 import { BAG_SHEET, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
+import { SKETCH } from '../../constants/rainSketch'
 import { BagSheet } from '../bag/BagSheet'
 import { fitText } from '../friends/friendLines'
 import { FriendPortraits } from '../friends/FriendPortraits'
 import { ensureRingedDisc } from '../headPortrait'
+import { addIcon, iconFrame } from '../icons'
 import { prefersReducedMotion, pulseFeel } from '../kit/feel'
 import { addScreenText } from '../paperSlice'
 import { forestBarOf } from './forestBar'
+import { RainSketch } from './RainSketch'
+import { nearSketch, openingSketch } from './sketchSteps'
 
 type PlaySound = (id: string) => void
 
@@ -58,6 +62,9 @@ export class ForestRankingSheet {
   private readonly bar: Phaser.GameObjects.Graphics
   private readonly scrollBar: Phaser.GameObjects.Graphics
   private readonly pinLine: Phaser.GameObjects.Rectangle
+  private readonly drop: Phaser.GameObjects.Image
+  private sketch?: RainSketch
+  private touchingDrop = false
   private reply: ForestRankingReply | undefined
   private tab = 0
   private rows: RowView[] = []
@@ -75,6 +82,7 @@ export class ForestRankingSheet {
     /** Where the sheet rises from (the Bolsa button's corner, like the Bolsa). */
     corner: () => { right: number; top: number },
     private readonly play: PlaySound,
+    private readonly story: { unlocked: () => boolean; seen: () => boolean; finish: () => void },
   ) {
     this.sheet = new BagSheet(
       scene,
@@ -89,6 +97,7 @@ export class ForestRankingSheet {
     const ink = (text: Phaser.GameObjects.BitmapText) =>
       text.setTintMode(Phaser.TintModes.FILL).setTint(FOREST_RANKING_LOOK.ink).setDepth(this.depth('ink'))
     this.title = ink(addScreenText(scene, LABEL_FONT_KEY))
+    this.drop = addIcon(scene, 0, 0, SKETCH.icons.night).setScrollFactor(0).setDepth(this.depth('ink'))
     this.emptyText = ink(addScreenText(scene, LABEL_FONT_KEY)).setCenterAlign()
     this.bar = scene.add.graphics().setScrollFactor(0).setDepth(this.depth('bar'))
     this.scrollBar = scene.add.graphics().setScrollFactor(0).setDepth(this.depth('bar'))
@@ -149,23 +158,37 @@ export class ForestRankingSheet {
 
   private showTab(index: number): void {
     if (!this.reply) return
+    this.sketch?.destroy()
+    this.sketch = undefined
+    this.drag = undefined
+    this.touchingDrop = false
     const switching = this.sheet.isOpen && index !== this.tab
     if (switching) this.play(SOUND.tap)
     this.tab = index
     this.first = 0
     this.clearRows()
-    const opening = this.sheet.show(
-      FOREST_RANKING_TABS.map(({ iconId, title }) => ({ iconId, title })),
-      index,
-      FOREST_RANKING_PICTURES,
-      {
-        layout: (left, top, alpha) => this.layout(left, top, alpha),
-        onTap: () => undefined,
-        onPointerDown: (_x, y) => (this.drag = { y, first: this.first }),
-        onPointerMove: (_x, y) => this.dragTo(y),
-        onPointerCancel: () => (this.drag = undefined),
+    const unlocked = this.story.unlocked()
+    this.drop
+      .setFrame(iconFrame(this.scene, unlocked ? SKETCH.icons.drop : SKETCH.icons.night))
+      .setScale(unlocked ? 2 : 1)
+      .setFlipY(unlocked)
+    const opening = this.sheet.show(FOREST_RANKING_TABS, index, FOREST_RANKING_PICTURES, {
+      layout: (left, top, alpha) => this.layout(left, top, alpha),
+      onTap: (x, y) => {
+        this.drag = undefined
+        if (this.touchingDrop && nearSketch({ x, y }, SKETCH.mark, SKETCH.markRadius)) this.turnPaper()
+        this.touchingDrop = false
       },
-    )
+      onPointerDown: (x, y) => {
+        this.touchingDrop = unlocked && this.isSettled && nearSketch({ x, y }, SKETCH.mark, SKETCH.markRadius)
+        if (!this.touchingDrop) this.drag = { y, first: this.first }
+      },
+      onPointerMove: (_x, y) => this.dragTo(y),
+      onPointerCancel: () => {
+        this.drag = undefined
+        this.touchingDrop = false
+      },
+    })
     this.sheet.setFooter(undefined)
     const tab = this.openTab!
     const untouched = this.reply.planted.rows.length === 0 && this.reply.felled.rows.length === 0
@@ -176,12 +199,38 @@ export class ForestRankingSheet {
     this.rows = tab.rows.map((row) => this.makeRow(row))
     this.pinned = tab.pinned ? this.makeRow(tab.pinned) : undefined
     this.setExtrasVisible(true)
+    if (opening && unlocked && !prefersReducedMotion()) {
+      this.scene.tweens.add({
+        targets: this.drop,
+        originY: 0.6,
+        duration: SKETCH.hoverMs,
+        ease: 'Sine.easeInOut',
+        yoyo: true,
+        repeat: 2,
+        onUpdate: () => this.drop.updateDisplayOrigin(),
+      })
+    }
     this.pinLine.setVisible(!!this.pinned)
     const bar = forestBarOf(this.reply.standing)
     if (opening) this.rollBar(bar.filled)
     else this.barFill = bar.filled
     this.popRows()
     this.layout(this.origin.x, this.origin.y, this.alpha)
+  }
+
+  /** Both tabs still lead back to their unchanged copy of the ranking. */
+  private turnPaper(): void {
+    if (!this.reply || !this.isSettled || !this.story.unlocked()) return
+    this.clear()
+    this.tab = FOREST_RANKING_TABS.length
+    this.play(SOUND.quill)
+    this.sketch = new RainSketch(
+      this.scene,
+      openingSketch(this.story.seen(), this.reply.planted),
+      this.play,
+      this.story.finish,
+    )
+    this.sheet.show([...FOREST_RANKING_TABS, SKETCH.tab], this.tab, FOREST_RANKING_PICTURES, this.sketch)
   }
 
   private rollBar(to: number): void {
@@ -324,6 +373,7 @@ export class ForestRankingSheet {
     this.origin = { x: left, y: top }
     this.alpha = alpha
     this.title.setPosition(left, top).setAlpha(alpha)
+    this.drop.setPosition(left + SKETCH.mark.x, top + SKETCH.mark.y).setAlpha(alpha)
     this.emptyText
       .setPosition(
         Math.round(left + this.listWidth / 2 - this.emptyText.width / 2),
@@ -411,6 +461,10 @@ export class ForestRankingSheet {
   }
 
   private clear(): void {
+    this.scene.tweens.killTweensOf([this, this.drop])
+    this.drop.setOrigin(0.5)
+    this.sketch?.destroy()
+    this.sketch = undefined
     this.clearRows()
     this.setExtrasVisible(false)
     this.bar.clear()
@@ -419,6 +473,7 @@ export class ForestRankingSheet {
 
   private setExtrasVisible(visible: boolean): void {
     this.title.setVisible(visible)
+    this.drop.setVisible(visible)
     this.emptyText.setVisible(visible && this.openTab?.rows.length === 0)
     this.bar.setVisible(visible)
     this.pinLine.setVisible(visible && !!this.pinned)

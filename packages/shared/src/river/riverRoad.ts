@@ -1,6 +1,8 @@
 import type { SpotId } from '../fishing/catalogue'
 import { PUBLIC_SPOT } from '../fishing/catalogue'
 import type { PlayerDoc } from '../player/PlayerDoc'
+import type { Vec2 } from '../iso/vector'
+import { knowsPandoraClue, PANDORA } from '../village/npcLines'
 import { isBridgeOpen } from '../repairs/repairPieces'
 
 /**
@@ -10,6 +12,17 @@ import { isBridgeOpen } from '../repairs/repairPieces'
 export const RIVER_ROOM_NAME = 'river'
 export const RIVER_ROOM_JOIN_PATH = '/api/rooms/river'
 export const RIVER_NAME = 'Rio da estrada'
+/** Only acknowledges that a scene offered on this seat actually finished loading and played. */
+export const RIVER_WITNESS = 'river-witness'
+export function expectsShoal(doc: PlayerDoc, bridge: Vec2): boolean {
+  const { seen } = doc.story
+  // An occupied arrival tile can put the next angler one step to the side.
+  return (
+    knowsPandoraClue(doc) &&
+    !seen.includes(PANDORA.witnessed) &&
+    Math.hypot(doc.location.x - bridge.x, doc.location.y - bridge.y) <= 1.5
+  )
+}
 /** The spot fished on the river map: every fish of the public table bites there. */
 export const RIVER_SPOT: SpotId = PUBLIC_SPOT
 /** The farm's door at the bridge's far end. */

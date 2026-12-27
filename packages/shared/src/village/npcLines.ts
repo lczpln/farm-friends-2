@@ -1,3 +1,5 @@
+import type { PlayerDoc } from '../player/PlayerDoc'
+import { meetsCausoRequirements } from '../player/causo'
 import { REPAIR_REFUSAL, type RepairRefusal } from '../repairs/repairs'
 import { CEDINHO } from './cedinhoLines'
 import { LURDINHA } from './lurdinhaLines'
@@ -19,7 +21,10 @@ const ANA_TALE = [
   ['dois', 'Dois metros tinha aquele pintado! O tio Cedinho até largou o café.'],
   ['pantufa', 'Fui pegar a peneira pra pescar. A Pantufa tava dormindo nela.'],
   ['tres', 'Três metros! Dizem que o peixe cresce cada vez que eu conto.'],
-  ['pandora', 'A Pandora viu a pesagem. Vai lá perguntar se ela desmente!'],
+  [
+    'pandora',
+    'A Pandora viu a pesagem! Espia debaixo da ponte, no Rio da estrada. Se ela miar, é porque eu não minto!',
+  ],
   ['quatro', 'Quatro metros de pintado! E a vila acha que inventei o prêmio.'],
 ] as const
 
@@ -34,6 +39,53 @@ const ANA_CHAT = [
 ] as const
 
 const ANA_LINES = [...ANA_TALE, ...ANA_CHAT]
+const ANA_PREFIX = 'ana:pintado:'
+const WITNESS_LINE = ANA_LINES.findIndex(([id]) => id === 'pandora')
+
+export const PANDORA = {
+  requires: { riverAccess: true, caught: { fish: 'pintado', minimum: 1 } },
+  clue: 'pandora:ponte',
+  witnessed: 'pandora:cardume',
+  told: 'pandora:pesagem',
+  ending:
+    'Quatro peixes?! A Pandora tá contando errado! Era um pintado só... Os outros três só tavam nadando do lado dele!',
+} as const
+
+/** A saved marker alone must never bypass the requirements at the bridge or in the album. */
+export function knowsPandoraClue(doc: PlayerDoc): boolean {
+  return doc.story.seen.includes(PANDORA.clue) && meetsCausoRequirements(doc, PANDORA.requires)
+}
+
+export function witnessedPandora(doc: PlayerDoc): boolean {
+  return doc.story.seen.includes(PANDORA.witnessed) && knowsPandoraClue(doc)
+}
+
+/** Older players may have passed the original weighing line before it gave a location.
+ * An override commits only the progress for the line actually spoken. */
+export function pandoraReply(doc: PlayerDoc, next: string[]): number | 'ending' | undefined {
+  const { seen } = doc.story
+  const marker = ANA_PREFIX + 'pandora'
+  const offer = !seen.includes(marker) && next.includes(marker)
+  if (!meetsCausoRequirements(doc, PANDORA.requires)) {
+    if (!offer) return
+    // Keep talking normally. The marker past the clue lets Ana offer it later.
+    const line = nextAnaLine(next)
+    doc.story.seen = next
+    return line
+  }
+  if (seen.includes(PANDORA.clue) && seen.includes(PANDORA.witnessed) && !seen.includes(PANDORA.told)) {
+    seen.push(PANDORA.told)
+    return 'ending'
+  }
+  if (!seen.includes(PANDORA.clue)) {
+    const current = ANA_LINES.findIndex(([id]) => seen.includes(ANA_PREFIX + id))
+    if (current >= WITNESS_LINE) {
+      seen.push(PANDORA.clue)
+      return WITNESS_LINE
+    }
+    if (offer) next.push(PANDORA.clue)
+  }
+}
 const TIPS = [
   ['fisgada', 'Espera a boia afundar. Viu o sinal de exclamação? Toca!'],
   ['ritmo', 'Pega o ritmo, {primo}! Toca quando os dois aros se juntarem.'],
@@ -49,7 +101,7 @@ export const ANA_TIPS = TIPS.map(([, text]) => text)
 
 /** Tips and chat have separate per-player markers. Only the tale is told once. */
 export function nextAnaLine(seen: string[], tip = false): number {
-  return tip ? nextInTurn(seen, 'ana:dica:', TIPS, 0) : nextInTurn(seen, 'ana:pintado:', ANA_LINES, ANA_TALE.length)
+  return tip ? nextInTurn(seen, 'ana:dica:', TIPS, 0) : nextInTurn(seen, ANA_PREFIX, ANA_LINES, ANA_TALE.length)
 }
 
 /**

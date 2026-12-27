@@ -27,6 +27,10 @@ import {
   isLayoutCommand,
   MALFORMED_COMMAND_REFUSAL,
   FARM_MSG,
+  readInvitation,
+  rememberWolf,
+  CAUSO_MEMORY,
+  VANE_FRAME,
   werewolfDraw,
   werewolfNight,
   USE_DECORATION,
@@ -304,6 +308,22 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       if (this.hasVisitor()) client.send(FARM_MSG.editDenied, {})
       else this.state.arrumando = true
     })
+    this.onMessage(FARM_MSG.readInvitation, (client) => {
+      if (!this.isCurrentOwner(client) || this.state.arrumando) return
+      const farmer = this.state.farmers.get(client.sessionId)
+      const entrance = this.map.spawns.get(MAP_SPAWN.farmFromVillage)
+      if (
+        !farmer ||
+        farmer.area !== MAP_ID.farm ||
+        !entrance ||
+        !readInvitation(this.farm.doc, farmer, entrance, this.deps.now())
+      )
+        return
+      this.deps.store.markPlayerDirty(this.ownerId)
+      this.sendDoc(client, this.farm.doc)
+    })
+    // The grant prevents re-rolls. Only its recipient can confirm that a frame actually reached the screen.
+    const grantedRuns = new WeakMap<SeatClient, number>()
     this.onMessage(FARM_MSG.werewolf, (client, night: unknown) => {
       if (!this.isCurrentOwner(client) || this.state.arrumando) return
       if (this.state.farmers.get(client.sessionId)?.area !== MAP_ID.farm) return
@@ -311,8 +331,24 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       if (typeof night !== 'number' || doc.werewolfSeen === night || doc.energy.sleep) return
       if (night !== werewolfNight(this.deps.now()) || !werewolfDraw(this.ownerId, night).appears) return
       doc.werewolfSeen = night
+      grantedRuns.set(client, night)
       this.deps.store.markPlayerDirty(this.ownerId)
       client.send(FARM_MSG.werewolf, night)
+    })
+    this.onMessage(FARM_MSG.sawWerewolf, (client, night: unknown) => {
+      if (typeof night !== 'number' || grantedRuns.get(client) !== night) return
+      if (
+        !this.isCurrentOwner(client) ||
+        this.state.arrumando ||
+        this.state.farmers.get(client.sessionId)?.area !== MAP_ID.farm
+      )
+        return
+      const { doc } = this.farm
+      if (doc.energy.sleep || doc.werewolfSeen !== night || werewolfNight(this.deps.now()) !== night) return
+      grantedRuns.delete(client)
+      if (!rememberWolf(doc, night)) return
+      this.deps.store.markPlayerDirty(this.ownerId)
+      this.sendDoc(client, doc)
     })
     this.onMessage(FARM_MSG.cancelEdit, (client) => this.endEdit(client))
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
@@ -320,6 +356,25 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.onMessage(FARM_MSG.command, (client, message) => this.onCommand(client, message))
     this.onMessage(FARM_MSG.setsAbout, (client, message) => this.onSetsAbout(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
+    this.onMessage(FARM_MSG.sawCap, (client, id: unknown) => {
+      const seat = client.userData
+      const farmer = this.state.farmers.get(client.sessionId)
+      if (!seat || seat.traveled || seat.replaced || farmer?.area !== MAP_ID.farm || this.state.arrumando) return
+      const vane = this.farm.doc.layout.placed.find(
+        (p) => p.id === id && p.map === MAP_ID.farm && p.frame === VANE_FRAME,
+      )
+      if (
+        !vane ||
+        Math.hypot(farmer.x - vane.position.x, farmer.y - vane.position.y) > PIECE_REACH_TILES + POSITION_SLACK_TILES
+      )
+        return
+      // A guest inspecting the owner's vane keeps their own memory.
+      const doc = this.deps.store.getPlayer(seat.auth.playerId)
+      if (!doc || doc.energy.sleep || doc.story.seen.includes(CAUSO_MEMORY.saci)) return
+      doc.story.seen.push(CAUSO_MEMORY.saci)
+      this.deps.store.markPlayerDirty(doc.id)
+      this.sendDoc(client, doc)
+    })
     this.onMessage(USE_DECORATION, (client, id: unknown) => {
       const seat = client.userData
       const farmer = this.state.farmers.get(client.sessionId)

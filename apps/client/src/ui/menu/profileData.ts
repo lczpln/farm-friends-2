@@ -7,6 +7,7 @@ export interface ProfileLine {
   name: string
   detail?: string
   stars?: number
+  paw?: boolean
 }
 
 export function toolLines(tools: PlayerDoc['tools']): ProfileLine[] {
@@ -23,7 +24,7 @@ export function toolLines(tools: PlayerDoc['tools']): ProfileLine[] {
   ]
 }
 
-export function albumLines(fishing: Pick<PlayerDoc['fishing'], 'album'>): ProfileLine[] {
+export function albumLines(fishing: Pick<PlayerDoc['fishing'], 'album'>, witnessed = false): ProfileLine[] {
   return FISH.flatMap<ProfileLine>((fish) => {
     const record = fishing.album[fish.id]
     if (!record) return []
@@ -34,6 +35,7 @@ export function albumLines(fishing: Pick<PlayerDoc['fishing'], 'album'>): Profil
         name: fish.name,
         detail: caught ? caught + 'x  Maior ' + bestCm + ' cm' : 'Avistado',
         stars: caught ? bestQuality : 0,
+        ...(witnessed && caught >= 1 && fish.id === 'pintado' ? { paw: true } : {}),
       },
     ]
   })

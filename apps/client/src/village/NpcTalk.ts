@@ -1,5 +1,8 @@
 import {
   ANA_TIPS,
+  DANCE,
+  FORGE_LINES,
+  PANDORA,
   NPC_LINES,
   VILLAGE_MSG,
   VILLAGE_NPCS,
@@ -12,6 +15,8 @@ import {
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import { SOUND, VILLAGE_NPC_VOICE } from '../constants/audio'
+import { WALL_ECHO } from '../constants/mine'
+import { addIcon } from '../ui/icons'
 import { NPC_CLOSED_NOTE, NPC_TOO_FAR_LINE } from '../constants/village'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
@@ -45,6 +50,8 @@ export class NpcTalk {
     /** The box's bottom edge on the screen: over the Bolsa's button, so the box never hides it (critic, #194). */
     private readonly boxBottom: () => number,
     private readonly firstCan: (doc: NonNullable<NpcSaidReply['doc']>) => void,
+    /** Apply the reply at once. Its return value runs when the last page closes. */
+    private readonly rehearsal: (doc: NonNullable<NpcSaidReply['doc']>) => () => void,
   ) {
     onRoomMessage<NpcSaidReply>(room, VILLAGE_MSG.said, (reply) => this.onSaid(reply))
   }
@@ -100,6 +107,18 @@ export class NpcTalk {
       this.say(reply.npc, reply.prediction)
       return
     }
+    if (reply.npc === 'cedinho' && reply.cedinhoRehearsal && reply.doc) {
+      this.say(reply.npc, DANCE.lines, this.rehearsal(reply.doc))
+      return
+    }
+    if (reply.npc === 'cida' && reply.cidaMemory && !this.box) {
+      this.say('cida', FORGE_LINES[reply.cidaMemory])
+      return
+    }
+    if (reply.npc === 'ana' && reply.pandoraEnding) {
+      this.say('ana', PANDORA.ending)
+      return
+    }
     const line = (reply.tip ? ANA_TIPS : NPC_LINES[reply.npc])[reply.line]
     if (line === undefined || this.box) return
     this.say(reply.npc, line)
@@ -109,9 +128,9 @@ export class NpcTalk {
    * An NPC says a line in their speech box (`{sobrinho}` and `{primo}` fit the player); one box at a time. `onDone` runs once the
    * player closes it (Tio Cedinho sets off to the farm after taking a job, #273).
    */
-  say(npc: VillageNpcId, template: string, onDone?: () => void): void {
+  say(npc: VillageNpcId, template: string | readonly string[], onDone?: () => void): void {
     if (this.box) return
-    const line = npcLine(template, this.body())
+    const lines = (typeof template === 'string' ? [template] : template).map((line) => npcLine(line, this.body()))
     if (npc === 'ana') this.play(SOUND.anaGreeting)
     const box = openSpeechBox(
       this.scene,
@@ -125,13 +144,17 @@ export class NpcTalk {
     this.box = box
     this.lastBox = box
     this.speaker = npc
-    this.line = line
-    box.say([line], () => {
+    this.line = lines.join(' ')
+    box.say(lines, () => {
       box.container.destroy()
       this.box = undefined
       this.speaker = undefined
       this.line = undefined
       onDone?.()
     })
+    if (npc === 'cida' && template === FORGE_LINES.ending) {
+      const stamp = addIcon(this.scene, 0, WALL_ECHO.stampY - box.height / 2, WALL_ECHO.handprints)
+      box.container.add(stamp.setScrollFactor(0).setTint(WALL_ECHO.paperTint).setAlpha(WALL_ECHO.paperAlpha))
+    }
   }
 }

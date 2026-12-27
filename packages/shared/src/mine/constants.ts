@@ -128,7 +128,7 @@ export const PASSAGE_ROCK = {
 } as const
 
 /** From this floor on, the gems take their share and `DEEP_ODDS` holds (Lucas 2026-12-26). */
-const DEEP_FROM_FLOOR = 16
+export const DEEP_FROM_FLOOR = 16
 
 /** A share that goes evenly from its first floor to the deepest one; nothing above its first floor. */
 interface DeepShare {

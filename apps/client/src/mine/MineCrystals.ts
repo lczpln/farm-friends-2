@@ -1,7 +1,10 @@
 import { crystalOf, type CrystalKind, type GameMap, type Vec2 } from '@ff2/shared'
 import Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
-import { CRYSTAL_RING, ORE_GLINT, ORE_GLINT_TINT } from '../constants/mine'
+import { CRYSTAL_RING, ORE_GLINT, ORE_GLINT_TINT, WALL_ECHO } from '../constants/mine'
+import { EFFECT } from '../constants/effects'
+import type { WorkEffects } from '../farm/WorkEffects'
+import { addIcon } from '../ui/icons'
 import { prefersReducedMotion } from '../ui/kit/feel'
 import { pieceCoversPoint } from '../world/pieceOpacity'
 import { crystalNotes } from './crystalNote'
@@ -34,6 +37,7 @@ export class MineCrystals {
   private readonly byId = new Map<number, Crystal>()
   private readonly idOfImage = new Map<Phaser.GameObjects.GameObject, number>()
   private readonly still = prefersReducedMotion()
+  private hintTimer?: Phaser.Time.TimerEvent
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -86,6 +90,59 @@ export class MineCrystals {
     if (this.ring(pieceId, 1)) this.hooks.rung(pieceId)
   }
 
+  /** A private, silent example. Glints never ring, claim a cooldown or count as a tap. */
+  hint(): void {
+    if (!this.byId.size) return
+    this.hintTimer = this.scene.time.addEvent({
+      delay: WALL_ECHO.hintEveryMs,
+      startAt: WALL_ECHO.hintEveryMs - WALL_ECHO.firstHintMs,
+      loop: true,
+      callback: () => {
+        const view = this.scene.cameras.main.worldView
+        const visible = [...this.byId.values()].filter(({ image }) => view.contains(image.x, image.getTopCenter().y))
+        visible.sort((a, b) => Math.abs(a.restX - view.centerX) - Math.abs(b.restX - view.centerX))
+        const tall = visible.find((crystal) => crystal.kind.isTall)
+        const low = visible.find((crystal) => !crystal.kind.isTall)
+        if (!tall || !low) return
+        const beats = [tall, tall, low]
+        beats.forEach((crystal, i) => {
+          this.scene.time.delayedCall(i * WALL_ECHO.beatMs, () => {
+            if (this.hintTimer && this.scene.time.now - crystal.rungAt > WALL_ECHO.beatMs) this.sparkle(crystal)
+          })
+        })
+      },
+    })
+  }
+
+  /** Only this miner's own three taps can elicit the fourth knock. */
+  answer(pieceId: number, effects: WorkEffects): void {
+    const crystal = this.byId.get(pieceId)
+    if (!crystal) return
+    this.hintTimer?.remove()
+    this.hintTimer = undefined
+    const { beatMs, revealMs, showMs, fadeMs, aboveTips, handprints } = WALL_ECHO
+    const x = crystal.restX
+    const y = Math.round(crystal.image.getTopCenter().y - aboveTips)
+    this.scene.time.delayedCall(beatMs, () => {
+      this.hooks.play(SOUND.anvil, -9, 0.8)
+      const depth = ORE_GLINT.depth
+      if (!this.still) {
+        effects.burst(EFFECT.dust, { x, y }, { depth: depth + 1, fromFrame: 0, flipX: false })
+        this.shiver(crystal)
+      }
+      this.sparkle(crystal)
+      const prints = addIcon(this.scene, x, y, handprints).setDepth(depth).setTint(WALL_ECHO.stoneTint).setAlpha(0)
+      this.scene.tweens.chain({
+        targets: prints,
+        tweens: [
+          { alpha: WALL_ECHO.stoneAlpha, duration: revealMs },
+          { alpha: 0, delay: showMs, duration: fadeMs },
+        ],
+        onComplete: () => prints.destroy(),
+      })
+    })
+  }
+
   /** A crystal rings, by this player's finger or another's (`loudness` 0 only glints); false when it rang just now. */
   ring(pieceId: number, loudness: number): boolean {
     const crystal = this.byId.get(pieceId)
@@ -93,12 +150,16 @@ export class MineCrystals {
     if (!crystal || now - crystal.rungAt < CRYSTAL_RING.restMs) return false
     crystal.rungAt = now
     const { kind, semitones } = crystal
-    this.clearStars(crystal)
     if (loudness > 0) this.hooks.play(kind.isTall ? SOUND.crystalTall : SOUND.crystalLow, semitones, loudness)
-    const tips = kind.isTall ? CRYSTAL_RING.tallTips : CRYSTAL_RING.lowTips
-    tips.forEach(([x, y], i) => this.glint(crystal, x, y, i * CRYSTAL_RING.staggerMs))
+    this.sparkle(crystal)
     if (!this.still) this.shiver(crystal)
     return true
+  }
+
+  private sparkle(crystal: Crystal): void {
+    this.clearStars(crystal)
+    const tips = crystal.kind.isTall ? CRYSTAL_RING.tallTips : CRYSTAL_RING.lowTips
+    tips.forEach(([x, y], i) => this.glint(crystal, x, y, i * CRYSTAL_RING.staggerMs))
   }
 
   private clearStars(crystal: Crystal): void {

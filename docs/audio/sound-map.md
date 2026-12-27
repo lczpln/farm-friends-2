@@ -250,6 +250,7 @@ played one at a time at a random wait from the place's call set.
 | `amb_morro_cigarras` | Morro at dusk, cicadas and the first crickets (−18 dBFS) | v1 |
 | `amb_morro_grilos` | Morro by night, a cricket chorus (−19 dBFS) | v1 |
 | `amb_morro_sapos` | Frogs and water near the western stream at night, by distance (−19 dBFS) | v1 |
+| `bilu_estalos` | Bilu's first visible peek on the Morro, including after the rain sketch. Two soft tongue clicks, a breath, then three quicker clicks (SFX, −10 dBFS). | v1 |
 | `amb_vila` | Village by day: distant chatter murmur, low street hum | v2 |
 | `amb_vila_noite` | Village by night: empty, a breeze, crickets far off (Lucas: "vila vazia") | v1 |
 

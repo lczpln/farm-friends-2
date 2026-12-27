@@ -1,0 +1,51 @@
+{
+ "id": "pegada-pandora",
+ "label": "Pegada da Pandora",
+ "outline": {
+  "place": "inside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@algodao-4",
+   "b": "@algodao-2",
+   "c": "@algodao",
+   "h": "@algodao+2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "..........aaa......aaa..........",
+   ".........abcca....accba.........",
+   "........abhhcca..acchhba........",
+   "........achccca..accchca........",
+   "........abcccba..abcccba........",
+   ".........abcbba..abbcba.........",
+   "..aaa....abbbba..abbbba....aaa..",
+   ".abcca....aaaa....aaaa....accba.",
+   ".ahhcca..................acchha.",
+   ".achcca..................acchca.",
+   ".abccba..................abccba.",
+   "..abbba.......aaaa.......abbba..",
+   "...aaa.......acccca.......aaa...",
+   "............acchhcca............",
+   "...........acchhhhcca...........",
+   "..........acccccccccca..........",
+   "........abccccccccccccba........",
+   ".......abccccccccccccccba.......",
+   "......abccccccccccccccccba......",
+   "......abcccccccbbcccccccba......",
+   "......abccccccbbbbccccccba......",
+   "......abccbbbbbbbbbbbbccba......",
+   ".......abbbbaaabbaaabbbba.......",
+   "........aaaa...aa...aaaa........",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

@@ -2,6 +2,7 @@ import {
   attachGardenBica,
   gardenBica,
   canExtendBica,
+  canTouchDecoration,
   recordFence,
   GARDEN_START,
   waterBica,
@@ -284,6 +285,29 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
     expect(countOf(doc.inventory, id)).toBe(2)
     expect(doc.layout.placed).toHaveLength(0)
   })
+  it('keeps the local vane reachable without granting a room gesture or trapping older layouts', () => {
+    const farm = farmOn(file)
+    const { doc } = farm
+    const at = { x: 6, y: 6.5 }
+    const frame = 'galo-cata-vento'
+    addItem(doc.inventory, frame, 1)
+    const gap = { x: at.x, y: at.y + 3 }
+    const ring = wallWithGap(gap)
+    doc.layout.placed = ring
+    doc.layout.nextPlacedId += ring.length
+    const well = { map: pieceNamed(farm, FARM_PIECE.well).id }
+    expect(checkPlacement(farm, well, gap)).toBeNull()
+    expect(placeDecoration(farm, frame, at)).toBeNull()
+    const vane = doc.layout.placed.at(-1)!
+    expect(canTouchDecoration(doc.layout, vane.id, vane.position, 0)).toBe(false)
+    expect(checkPlacement(farm, well, gap)).toBe(FARM_REFUSAL.cutsPath)
+    doc.layout.moved[well.map] = gap
+    const chest = { map: pieceNamed(farm, FARM_PIECE.chest).id }
+    expect(checkPlacement(farm, chest, OPEN_SPOT)).toBeNull()
+    expect(storeDecoration(farm, vane.id)).toBeNull()
+    expect(placeDecoration(farm, frame, at)).toBe(FARM_REFUSAL.cutsPath)
+  })
+
   it('keeps a decoration placed when the last slot has been used', () => {
     const farm = farmOn(file)
     const id = 'canteiro-de-margaridas'
@@ -429,7 +453,7 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
     const well = pieceNamed(farm, FARM_PIECE.well)
     // Without the wall, the spot is fine.
     expect(checkPlacement(farm, { map: well.id }, gapFoot(house))).toBeNull()
-    const ring = wallAroundDoor(house, gapFoot(house))
+    const ring = wallWithGap(gapFoot(house))
     farm.doc.layout.placed = ring
     farm.doc.layout.nextPlacedId = PLACED_PIECE_FIRST_ID + ring.length
     const gap = gapFoot(house)
@@ -485,11 +509,11 @@ function gapFoot(house: MapPiece): Vec2 {
 }
 
 /**
- * Wells placed side by side in a square round the house's door step, one tile apart (their footprints overlap into a
+ * Wells placed side by side in a square, one tile apart (their footprints overlap into a
  * wall), with three left out in front where the well being moved will stand.
  */
-function wallAroundDoor(house: MapPiece, gap: Vec2): PlacedPiece[] {
-  const centre = { x: house.position.x, y: gap.y - 3 }
+function wallWithGap(gap: Vec2): PlacedPiece[] {
+  const centre = { x: gap.x, y: gap.y - 3 }
   const ring: PlacedPiece[] = []
   const add = (x: number, y: number) => {
     if (Math.abs(y - gap.y) < 0.01 && Math.abs(x - gap.x) <= 1) return
