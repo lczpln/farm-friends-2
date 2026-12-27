@@ -731,14 +731,12 @@ export class VillageScene extends Phaser.Scene {
       this.audio.play(SOUND.bubbles)
       return
     }
-    if (this.fair?.owns(over)) {
-      const fair = this.fair
-      this.goToPiece(fair.piece, () => fair.open())
-      return
-    }
     this.answerIfAsleep(over)
     const lamp = this.fishingLamp && over.includes(this.fishingLamp)
-    const target = this.interactions.at(tile, lamp && this.fishingBoard ? [this.fishingBoard] : over)
+    const target =
+      this.fair && over.includes(this.fair.icon)
+        ? this.interactions.onPiece(this.fair.piece.id)
+        : this.interactions.at(tile, lamp && this.fishingBoard ? [this.fishingBoard] : over)
     if (!target) return
     this.bubbles.show(target, {}, { [ACTION.fishingOrder]: { caption: { text: ACTION_LABELS[ACTION.fishingOrder] } } })
     this.audio.play(SOUND.bubbles)
@@ -824,6 +822,7 @@ export class VillageScene extends Phaser.Scene {
     else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(this.map, choice.target))
     else if (choice.action === ACTION.donate) this.goToPiece(this.donationPiece, () => this.donation.open())
     else if (choice.action === ACTION.orders) this.goToPiece(this.orderBoardPiece, () => this.orderBoard.open())
+    else if (choice.action === ACTION.fair) this.goToPiece(this.fair?.piece, () => this.fair?.open())
     else if (choice.action === ACTION.fishingOrder)
       this.goToPiece(fishingBoardOf(this.map), () => this.fishingShop.open(true))
     else if (choice.action === ACTION.forgeOrder) this.goToPiece(forgeBoardOf(this.map), () => this.forge.open('order'))
