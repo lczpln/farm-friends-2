@@ -1,6 +1,7 @@
 import type Phaser from 'phaser'
 import type { CausoId } from '@ff2/shared'
 import { CAUSO_ALBUM as ALBUM, CAUSO_PAPER, CAUSO_STAMPS, DANCE_TRACKS } from '../../constants/causoAlbum'
+import { ENTRY_SCENE } from '../../constants/entryArt'
 import { SIGNATURE_FONT_KEY } from '../../constants/entry'
 import { SKETCH } from '../../constants/rainSketch'
 import { addIcon } from '../icons'
@@ -123,7 +124,15 @@ export function drawCausoStamp(parent: Group, id: CausoId, row?: number, fresh =
     return signedSketch(group, large)
   }
   const { icon: stamp, tilt, ink } = CAUSO_STAMPS[id]
-  const image = icon(mount, stamp, 0, 0, large ? 119 : 55, tilt)
+  if (id === 'cao')
+    mount.add(
+      parent.scene.add
+        .image(0, 0, ENTRY_SCENE.button)
+        .setDisplaySize(large ? 156 : 54, large ? 78 : 28)
+        .setAngle(tilt),
+    )
+  const size = id === 'cao' ? (large ? 62 : 23) : large ? 119 : 55
+  const image = icon(mount, stamp, 0, 0, size, tilt)
   if (ink !== undefined) image.setTint(ink)
   if (large && !prefersReducedMotion()) {
     const size = image.scaleX

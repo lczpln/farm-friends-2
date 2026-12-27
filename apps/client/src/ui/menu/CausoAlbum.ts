@@ -10,7 +10,7 @@ import { centreInkOn } from '../textInk'
 import { drawCausoStamp } from './causoStamp'
 
 const DEPTH = UI_DEPTH + MENU_LAYER.content
-const centreOfRow = (i: number) => Math.floor(ALBUM.line / 2) + i * ALBUM.line
+const INDEX_HEIGHT = 5 * ALBUM.line
 
 /** Only completed memories make a row. The back button returns to the index, even with just one memory. */
 export class CausoAlbum {
@@ -18,6 +18,10 @@ export class CausoAlbum {
   private readonly taps: Phaser.GameObjects.Zone[] = []
   // The zone goes away on release. FarmTouch must still know whose tap it was.
   private readonly owned = new WeakSet<Phaser.GameObjects.GameObject>()
+  private line = ALBUM.line
+  private centreOfRow(i: number) {
+    return Math.round(this.line * (i + 0.5))
+  }
   private selected?: CausoId
 
   constructor(
@@ -51,23 +55,25 @@ export class CausoAlbum {
       this.read(id, unread.includes(id))
       return CAUSO_PAGES[id].title
     }
+    this.line = Math.min(ALBUM.line, Math.floor(INDEX_HEIGHT / Math.max(1, memories.length)))
     memories.forEach((entry, i) => this.row(entry, i, unread.includes(entry)))
     return ALBUM.title
   }
 
   place(left: number, top: number, alpha: number): void {
     this.body.setPosition(left, top).setAlpha(alpha)
-    this.taps.forEach((zone, i) => zone.setPosition(left + this.width / 2, top + centreOfRow(i)))
+    this.taps.forEach((zone, i) => zone.setPosition(left + this.width / 2, top + this.centreOfRow(i)))
   }
 
   private row(id: CausoId, index: number, fresh: boolean): void {
     const { scene, width } = this
     const { title, where } = CAUSO_PAGES[id]
-    const group = scene.add.container(0, centreOfRow(index))
+    const group = scene.add.container(0, this.centreOfRow(index))
     this.body.add(group)
-    if (index) group.add(scene.add.rectangle(0, -Math.ceil(ALBUM.line / 2), width, 1, MENU.divider.colour).setOrigin(0))
+    if (index) group.add(scene.add.rectangle(0, -Math.ceil(this.line / 2), width, 1, MENU.divider.colour).setOrigin(0))
     const print = scene.add.container(33, 0)
     group.add(print)
+    if (this.line < ALBUM.line) print.setScale(this.line / ALBUM.line)
     drawCausoStamp(print, id, index)
     if (fresh) group.add(addIcon(scene, 56, -21, ALBUM.star).setDisplaySize(23, 23))
     const left = 76,
@@ -89,7 +95,7 @@ export class CausoAlbum {
     ])
 
     const zone = scene.add
-      .zone(0, 0, width, ALBUM.line - 1)
+      .zone(0, 0, width, this.line - 1)
       .setScrollFactor(0)
       .setDepth(DEPTH + 1)
       .setInteractive()

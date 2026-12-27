@@ -1,6 +1,7 @@
 import {
   ANA_TIPS,
   DANCE,
+  DOG_STORY,
   FORGE_LINES,
   PANDORA,
   NPC_LINES,
@@ -105,6 +106,10 @@ export class NpcTalk {
     }
     if (reply.npc === 'cedinho' && reply.prediction) {
       this.say(reply.npc, reply.prediction)
+      return
+    }
+    if (reply.npc === 'cedinho' && reply.dogClue) {
+      this.say('cedinho', DOG_STORY.lines)
       return
     }
     if (reply.npc === 'cedinho' && reply.cedinhoRehearsal && reply.doc) {

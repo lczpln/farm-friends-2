@@ -19,6 +19,7 @@ import {
   type PlaceableId,
   canMovePiece,
   isUnderWork,
+  dogStoryStage,
   guardDogBy,
   pieceOf,
   PLACED_PIECE_FIRST_ID,
@@ -72,7 +73,8 @@ interface MoveParts {
   pan: CameraPan
   walker: WorldWalker
   occupants: () => Iterable<Vec2>
-  lift: () => boolean
+  lift: (id?: number) => boolean
+  uncover: (id: number, x: number, y: number) => boolean
   cancel: () => void
   liftGarden: (piece: MapPiece) => { group: Phaser.GameObjects.Container; bica: MapPiece | undefined; land: () => void }
   landed: (piece: MapPiece, image: Phaser.GameObjects.Image) => void
@@ -211,12 +213,16 @@ export class MovePiece {
       return
     }
     if (this.active || !session.canWork || !piece || !image || !canMovePiece(session.store.doc, piece)) return
-    if (!this.p.lift()) return
+    if (!this.p.lift(piece.id)) return
     walker.stopFollowing()
     const ref = piece.id >= PLACED_PIECE_FIRST_ID ? { placed: id } : { map: id }
     const attachment = guardDogBy(session.store.doc, piece)
     const built = stationAsBuilt(session.wilds.map ?? map, piece, session.store.doc)
-    const view = new MoveView(this.scene, piece, image, shadows, { attachment, built })
+    const view = new MoveView(this.scene, piece, image, shadows, {
+      attachment,
+      built,
+      uncover: !!attachment && dogStoryStage(session.store.doc) === 'lift',
+    })
     const move: Move = { piece, built, image, ref, view, position: piece.position, refusal: null, phase: 'drag' }
     this.move = move
     this.check(move)
@@ -409,6 +415,10 @@ export class MovePiece {
       return
     }
     const button = m.view.hit(pointer.x, pointer.y)
+    if (!button && !m.build && !m.decoration && this.p.uncover(m.piece.id, pointer.x, pointer.y)) {
+      this.finish(m)
+      return
+    }
     if (!button || button !== m.view.hit(pointer.downX, pointer.downY)) return
     if (button === 'cancel') {
       if (m.build) this.p.session.run({ type: 'construir', what: m.build, position: null })
