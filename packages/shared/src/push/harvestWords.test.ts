@@ -27,7 +27,7 @@ it('adds what comes soon, what still waits and the machines, each thing once', (
   expect(said(news, ['no forno', 'na prensa'])).toEqual([
     'Hora de colher milho!',
     'Os ovos também estão prontos. Daqui a pouco tem abóbora também. Ainda tem tomate esperando. ' +
-      'Tem coisa pronta no forno e na prensa. Colha antes que alguém pegue!',
+      'Colha antes que alguém pegue! Tem coisa pronta no forno e na prensa.',
   ])
 })
 

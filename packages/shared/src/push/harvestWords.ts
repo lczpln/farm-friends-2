@@ -50,8 +50,9 @@ export function harvestWords({ ready, soon, waiting }: HarvestNews, machines: re
     crops.length > 0 && products,
     later.length > 0 && TEXT.soon(named(later)),
     before.length > 0 && TEXT.waiting(named(before)),
-    machines.length > 0 && TEXT.machines(joinNews(machines)),
     crops.length > 0 ? TEXT.harvestFirst : TEXT.takeFirst,
+    // After the hurry, which is not about them: nobody can take these.
+    machines.length > 0 && TEXT.machines(joinNews(machines)),
   ]
   return {
     title: crops.length > 0 ? TEXT.crops(named(crops)) : eggs && milk ? TEXT.both : eggs ? TEXT.eggs : TEXT.milk,
