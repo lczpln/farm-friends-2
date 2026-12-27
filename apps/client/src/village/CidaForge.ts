@@ -12,6 +12,7 @@ import {
   forgeShortfall,
   nextForgeTier,
   openForgeOrder,
+  parcelDay,
   type ForgeRequestKind,
   type ForgeResultReply,
   type ForgeTier,
@@ -228,7 +229,8 @@ export class CidaForge {
     const tool = this.toolOfIcon.get(entry.itemId)
     const doc = this.parts.store.doc
     if (!tool) return []
-    if (openForgeOrder(doc, tool)) return [[FORGE_TEXT.arrives]]
+    const order = openForgeOrder(doc, tool)
+    if (order) return [[order.day < parcelDay(this.parts.store.now()) ? FORGE_TEXT.collect : FORGE_TEXT.arrives]]
     const tier = this.nextTier(tool)
     if (!tier) return [[FORGE_TEXT.maxed]]
     // Already paid while she hammers: what is left is never short.
@@ -264,7 +266,7 @@ export class CidaForge {
 
   /**
    * Opens the Forja tab (and Fundir beside it, #173): from her bubble to forge now, or from the board at her door to
-   * order for midnight (#171).
+   * order for the next 05:00 (#171).
    */
   open(kind: ForgeRequestKind = 'upgrade'): void {
     this.kind = kind

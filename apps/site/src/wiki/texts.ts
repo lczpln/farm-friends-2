@@ -269,7 +269,7 @@ export const CAN = {
 export const FORGE = {
   title: 'Forja da Dona Cida',
   intro: (open: string, close: string): string =>
-    `Converse com a Dona Cida das ${open} às ${close} e a ferramenta fica pronta na hora. Com a forja fechada, faça o pedido no mural da porta: o Danilo entrega à meia-noite.`,
+    `Converse com a Dona Cida das ${open} às ${close} e a ferramenta fica pronta na hora. Com a forja fechada, faça o pedido no mural da porta: a ferramenta chega pelo correio às ${open}. Até você retirar a nova, a antiga continua funcionando.`,
   head: ['Ferramenta', 'Cobre', 'Prata', 'Ouro', 'Diamante'],
   cell: (level: number, reis: string, qty: number, material: string): string =>
     `Nível ${level} · ${reis} · ${unbroken(`${qty} ${forgeMaterial(qty, material)}`)}`,
@@ -277,7 +277,7 @@ export const FORGE = {
   smeltFee: (barName: string, fee: string): string => `${fee} a ${barName.toLowerCase()}`,
   /** `fees`: what each bar costs to smelt, by `smeltFee`. */
   smelt: (ores: number, fees: readonly string[], goldPrice: string): string =>
-    `Junte ${ores} minérios do mesmo metal e peça para fundir na forja. Eles viram uma barra, pronta na manhã seguinte. A Dona Cida cobra ${fees.join(', ')}. As barras servem para ferramentas, obras e máquinas. O minério de ouro também pode ser vendido por ${goldPrice}.`,
+    `Junte ${ores} minérios do mesmo metal e peça para fundir na forja. Eles viram uma barra, que chega pelo correio na manhã seguinte. A Dona Cida cobra ${fees.join(', ')}. As barras servem para ferramentas, obras e máquinas. O minério de ouro também pode ser vendido por ${goldPrice}.`,
 } as const
 
 export const CARPENTRY = {
@@ -395,8 +395,8 @@ export const FISHING = {
   rodsTitle: 'Varas',
   rodsHead: ['Vara', 'Nível', 'Preço'],
   starter: 'Inicial',
-  shop: (count: number) =>
-    `A Ana vende varas e iscas na vila. Na primeira conversa, ela dá uma lata com ${count} minhocas. À noite, peça no mural dela e a encomenda chega pelo correio à meia-noite.`,
+  shop: (count: number, open: string) =>
+    `A Ana vende varas e iscas na vila. Na primeira conversa, ela dá uma lata com ${count} minhocas. À noite, peça no mural dela e a encomenda chega pelo correio às ${open}.`,
   bait: 'Escolha a vara ou a isca na Bolsa e toque em Usar. Dá para pescar sem isca. A isca não muda o horário nem o clima de cada espécie. Se nenhum dos peixes que ela atrai puder morder, você guarda a isca. A minhoca reduz a espera em qualquer condição.',
   spotsTitle: 'Onde pescar',
   spotsHead: ['Ponto', 'Nível', 'Onde fica'],
@@ -507,8 +507,10 @@ export const VILLAGE = {
     round:
       'O Danilo passa à meia-noite e deixa as cartas na caixa de correio da fazenda. Bandeirinha levantada significa correspondência nova.',
     news: 'Sempre que você sobe de nível, os moradores escrevem avisando o que foi liberado.',
-    parcels: 'Presentes de amigos e encomendas da Ana também chegam pelo correio.',
+    gifts: 'Presentes de amigos também chegam pelo correio.',
   },
+  parcels: (open: string): string =>
+    `Tudo o que você encomenda da Ana e da Dona Cida chega às ${open}, em uma carta de cada uma: varas, iscas, ferramentas e barras. Abra a carta e toque em Retirar. Se a Bolsa estiver cheia, a encomenda fica guardada na carta.`,
   donateTitle: 'Doações e Livro de Ouro',
   donate: (amounts: string): string =>
     `Você pode doar na caixa em frente à capela (${amounts}). As doações de todos os jogadores se somam para restaurar a vila, uma construção de cada vez.`,

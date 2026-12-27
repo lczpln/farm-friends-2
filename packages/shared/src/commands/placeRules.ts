@@ -135,8 +135,6 @@ export function checkPlace(
     case FARM_COMMAND.readNote:
     case FARM_COMMAND.readThefts:
     case FARM_COMMAND.readBuild:
-    case FARM_COMMAND.readForge:
-    case FARM_COMMAND.readSmelt:
     case FARM_COMMAND.openJar:
     case FARM_COMMAND.skipTour:
       return null

@@ -1,4 +1,3 @@
-import { itemInfo } from '@ff2/shared'
 import type { CharacterBody, Letter, MailEntry, GiftMail, ReadMail } from '@ff2/shared'
 import Phaser from 'phaser'
 import { BUTTON_FONT_KEY, ICONS_KEY, TIMING } from '../../constants/entry'
@@ -15,7 +14,16 @@ import { FlyingIcons } from '../kit/FlyingIcons'
 import { parcelFlights, flyParcel, type ParcelFlight } from './parcelFlights'
 import { MailHistory } from './MailHistory'
 import { addIcon, iconFrame } from '../icons'
-import { cutToWidth, letterDate, letterNews, letterPages, letterWords, mailStamp, senderName } from './letterText'
+import {
+  cutToWidth,
+  letterDate,
+  letterNews,
+  letterPages,
+  letterWords,
+  mailStamp,
+  parcelLook,
+  senderName,
+} from './letterText'
 import { npcHead } from './npcHead'
 
 /** What the sheet needs from the game. */
@@ -317,7 +325,7 @@ export class LetterSheet {
     })
     this.content.add([frame, hello, ...lines, signature, mark])
     if (letter.attachments?.[0]) {
-      if (!picked.length) this.content.add(addIcon(this.scene, seal.x, seal.y, letter.attachments[0].itemId))
+      if (!picked.length) this.content.add(addIcon(this.scene, seal.x, seal.y, parcelLook(letter.attachments[0]).icon))
       this.addParcel(letter)
     }
   }
@@ -343,14 +351,15 @@ export class LetterSheet {
       this.content.add(label)
       return label
     }
-    title(look.headerX, headY - 10, LETTER_TEXT.parcelTitle, look.headerWidth, 0)
+    title(look.headerX, headY - 10, LETTER_TEXT.parcelTitle(senderName(letter)), look.headerWidth, 0)
     title(look.headerX, headY + 10, letterNews(letter), look.headerWidth, 0)
     rows.slice(page * size, (page + 1) * size).forEach((row, i) => {
       const y = look.rowY[i]!
-      const item = addIcon(this.scene, look.itemX, y, row.itemId)
+      const { icon, name, count } = parcelLook(row)
+      const item = addIcon(this.scene, look.itemX, y, icon)
       this.content.add(item)
-      title(look.nameX, y - 8, itemInfo(row.itemId)!.name, look.nameWidth, 0)
-      title(look.nameX, y + 9, '×' + row.qty, look.nameWidth, 0)
+      title(look.nameX, count === undefined ? y : y - 8, name, look.nameWidth, 0)
+      if (count !== undefined) title(look.nameX, y + 9, '×' + count, look.nameWidth, 0)
       if (row.claimedAt !== undefined) {
         const { scale, lift, startScale, durationMs } = look.stamp
         const mark = this.stamp(LETTER_TEXT.taken, look.actionX, y, scale)

@@ -163,7 +163,7 @@ export const LETTER_TEXT = {
   noRoom: 'Sem vaga',
   notEnoughRoom: 'Falta espaço',
   claimAll: 'Retirar tudo',
-  parcelTitle: 'Encomenda da Ana',
+  parcelTitle: (from: string) => 'Encomenda da ' + from,
   taken: 'Retirado',
   pending: (n: number) => (n === 1 ? '1 pendente' : n + ' pendentes'),
   orders: (n: number) => n + ' pedidos',

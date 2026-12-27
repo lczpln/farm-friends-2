@@ -1,7 +1,7 @@
 import { FORGE_TOOLS, FORGE_UPGRADES, WATERING_CAN_CHARGES, type ForgeTier, type ForgeTool } from '../constants/tools'
 import { countOf, removeItem } from '../inventory/inventory'
 import type { EpochMs, ForgeOrder, PlayerDoc } from '../player/PlayerDoc'
-import { brazilDay } from '../time/brazilTime'
+import { parcelDay } from '../mail/parcelDay'
 import { brazilMinuteOfDay, isVillageOpen } from './npcRoutine'
 
 /** Why Dona Cida says no to an upgrade (#170). */
@@ -14,7 +14,7 @@ export const FORGE_REFUSAL = {
   level: 'nivel',
   notEnoughReis: 'faltam-reis',
   notEnoughMaterial: 'falta-material',
-  /** The tool already waits for midnight on an order from the board (#171): one open order per tool. */
+  /** The tool is on its way or in the mailbox from an order at the board (#171): one open order per tool. */
   ordered: 'encomendada',
   /** The board at her door takes orders only from someone standing by it (#171). */
   farFromBoard: 'longe-do-quadro',
@@ -45,9 +45,15 @@ export function forgeShortfall(doc: PlayerDoc, tool: ForgeTool): { reis: number;
   }
 }
 
-/** The tool's order waiting for midnight, if any (#171). */
+/** The tool's order not taken yet, if any (#171): waiting for 05:00 or in its envelope in the mailbox. */
 export function openForgeOrder(doc: PlayerDoc, tool: ForgeTool): ForgeOrder | undefined {
-  return doc.forge.orders.find((order) => order.tool === tool)
+  const pending = doc.forge.orders.find((order) => order.tool === tool)
+  if (pending) return pending
+  for (const { attachments = [] } of doc.mailbox) {
+    for (const { itemId, tier, day, claimedAt } of attachments)
+      if (itemId === tool && tier !== undefined && claimedAt === undefined) return { tool, tier, day }
+  }
+  return undefined
 }
 
 /** What stops paying for the tool's next tier, wherever it is bought: an open order, the top, the Nível, the price. */
@@ -100,28 +106,17 @@ export function checkForgeOrder(doc: PlayerDoc, tool: ForgeTool, atBoard: boolea
 }
 
 /**
- * Orders the tool's next tier on the board at the forge door (#171): pays now, and Danilo brings it at the next
- * Brasília midnight (`deliverForgeOrders`). Returns the refusal and changes nothing when it cannot.
+ * Orders the tool's next tier on the board at the forge door (#171): pays now, and it comes in the
+ * mailbox at the next 05:00 (`deliverParcels`); the old one works until then. Returns the refusal and changes nothing when it cannot.
  */
 export function orderTool(doc: PlayerDoc, tool: ForgeTool, now: EpochMs, atBoard: boolean): ForgeRefusal | null {
   const refusal = checkForgeOrder(doc, tool, atBoard)
   if (refusal) return refusal
-  doc.forge.orders.push({ tool, tier: payNextTier(doc, tool), day: brazilDay(now) })
+  doc.forge.orders.push({ tool, tier: payNextTier(doc, tool), day: parcelDay(now) })
   return null
 }
 
-/** Hands over every order placed before the last Brasília midnight (the farm's tick); returns what came. */
-export function deliverForgeOrders(doc: PlayerDoc, now: EpochMs): ForgeOrder[] {
-  const today = brazilDay(now)
-  const due = doc.forge.orders.filter((order) => order.day < today)
-  if (due.length === 0) return []
-  doc.forge.orders = doc.forge.orders.filter((order) => order.day >= today)
-  for (const order of due) setToolTier(doc, order.tool, Math.max(order.tier, doc.tools.tiers[order.tool] ?? 0))
-  doc.forge.delivered.push(...due)
-  return due
-}
-
-/** Danilo's note on the delivered tools was read. */
-export function readForgeNote(doc: PlayerDoc): void {
-  doc.forge.delivered = []
+/** The ordered tool is taken out of its envelope (`claimOrder`): it takes the old one's place. */
+export function receiveForgedTool(doc: PlayerDoc, tool: ForgeTool, tier: number): void {
+  setToolTier(doc, tool, Math.max(tier, doc.tools.tiers[tool] ?? 0))
 }

@@ -7,17 +7,13 @@ import {
   GOLD_ORE_SELL_PRICE,
   VILLAGE_CLOSE_MINUTE,
   VILLAGE_OPEN_MINUTE,
-  MINUTE_MS,
-  HOUR_MS,
 } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { el, icon } from '../dom'
-import { number, reis } from '../format'
+import { hourOf, number, reis } from '../format'
 import { canCharges, forgeRows, gardenRows } from '../model/tools'
 import { CAN, FORGE, GARDEN, SECTION_TEXT, TOOL_NAME, toolIcon } from '../texts'
 import { heading3, note, pair, paper, table, wikiSection } from './section'
-
-const hourOf = (minute: number): string => `${number(minute / (HOUR_MS / MINUTE_MS))}h`
 
 function gardenTable(): HTMLElement {
   const rows = gardenRows().map((row) => [

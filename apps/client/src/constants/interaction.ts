@@ -59,7 +59,7 @@ export const ACTION = {
   stallSeeds: 'stall-seeds',
   /** Take a tool up a tier at Dona Cida's forge by day (#170). */
   forge: 'forge',
-  /** Order a tool's next tier on the board at the forge door, any hour; Danilo brings it at midnight (#171). */
+  /** Order a tool's next tier on the board at the forge door, any hour; it comes in the mailbox at 05:00 (#171). */
   fishingOrder: 'fishing-order',
   forgeOrder: 'forge-order',
   /** Order a repair from Tio Cedinho at the carpentry by day (#273). */

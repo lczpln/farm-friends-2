@@ -1,10 +1,12 @@
 import type { Letter } from '@ff2/shared'
 import { LETTER_LOOK } from '../../constants/mailbox'
 import { GIFT_FEEL } from '../../constants/gifts'
+import { parcelLook } from './letterText'
 import type { FlyingIcons, ScreenPoint } from '../kit/FlyingIcons'
 
 export interface ParcelFlight {
   itemId: string
+  icon: string
   source: 'seal' | 'envelope' | number
 }
 
@@ -17,9 +19,11 @@ export function parcelFlights(letter: Letter, page: number, itemId?: string): Pa
   const hidden: ParcelFlight[] = []
   rows.forEach((row, i) => {
     if (row.claimedAt !== undefined || (itemId !== undefined && row.itemId !== itemId)) return
+    const { itemId: id } = row
+    const { icon } = parcelLook(row)
     if (Math.floor(i / count) === page)
-      visible.push({ itemId: row.itemId, source: rows.length === 1 ? 'seal' : i % count })
-    else hidden.push({ itemId: row.itemId, source: 'envelope' })
+      visible.push({ itemId: id, icon, source: rows.length === 1 ? 'seal' : i % count })
+    else hidden.push({ itemId: id, icon, source: 'envelope' })
   })
   return [...visible, ...hidden]
 }
@@ -34,7 +38,7 @@ export function flyParcel(
 ): void {
   const { parcel } = LETTER_LOOK
   let left = flights.length
-  flights.forEach(({ itemId, source }, i) => {
+  flights.forEach(({ icon, source }, i) => {
     const offset =
       source === 'seal'
         ? seal
@@ -42,7 +46,7 @@ export function flyParcel(
           ? { x: 0, y: parcel.pageY }
           : { x: parcel.itemX, y: parcel.rowY[source]! }
     flying.fly(
-      itemId,
+      icon,
       { x: centre.x + offset.x, y: centre.y + offset.y },
       target,
       1,

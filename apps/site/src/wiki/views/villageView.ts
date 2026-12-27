@@ -1,6 +1,7 @@
 /** "Vila e comércio" and "Bolsa e baú": how money and goods move, the village's people and the bag's limits. */
+import { VILLAGE_OPEN_MINUTE } from '@ff2/shared'
 import { SECTION } from '../constants'
-import { listed, percent, reis, times } from '../format'
+import { hourOf, listed, percent, reis, times } from '../format'
 import { chestRows, npcRows, rareSeedLevel, villageFacts } from '../model/village'
 import { BAG, SECTION_TEXT, VILLAGE } from '../texts'
 import { bullets, heading3, note, paper, table, wikiSection } from './section'
@@ -26,7 +27,7 @@ export function villageSection(): HTMLElement {
         VILLAGE.ordersSeed(rareSeedLevel()),
       ]),
       heading3(VILLAGE.lettersTitle, 'carta'),
-      bullets(Object.values(VILLAGE.letters)),
+      bullets([...Object.values(VILLAGE.letters), VILLAGE.parcels(hourOf(VILLAGE_OPEN_MINUTE))]),
     ),
     paper(
       heading3(VILLAGE.donateTitle, 'sino'),

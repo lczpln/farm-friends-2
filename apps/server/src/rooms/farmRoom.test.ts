@@ -3343,20 +3343,25 @@ describe('village rooms', () => {
       expect(doc.wallet.reis).toBe(0)
       await room.leave()
 
-      // After 05:00, home on the farm: the joining tick hands the hoe and the bars over, and leaves Danilo's note.
+      // After 05:00, home on the farm: the joining tick puts the hoe and the bars in the mailbox.
       clockShiftMs = untilBrazilHour(6)
       doc.location = { mapId: 'farm', ...world.map.spawns.get(MAP_SPAWN.farmFromVillage)! }
       const farm = await joinRoom(smith.cookie)
       const applied = inbox<AppliedCommand>(farm, FARM_MSG.applied)
       await applied.next() // the joining tick
-      expect(doc.tools.tiers.enxada).toBe(1)
-      expect(doc.forge).toEqual({
-        orders: [],
-        delivered: [expect.objectContaining({ tool: 'enxada', tier: 1 })],
-        smelts: [],
-        smelted: [{ itemId: 'barra-prata', quality: 0, qty: 2 }],
-      })
-      expect(countOf(doc.inventory, 'barra-prata')).toBe(2)
+      expect(doc.forge).toEqual({ orders: [], smelts: [] })
+      expect(doc.tools.tiers.enxada).toBe(0)
+      expect(countOf(doc.inventory, 'barra-prata')).toBe(0)
+      expect(doc.mailbox).toContainEqual(
+        expect.objectContaining({
+          from: 'cida',
+          readAt: null,
+          attachments: [
+            expect.objectContaining({ itemId: 'enxada', tier: 1 }),
+            expect.objectContaining({ itemId: 'barra-prata', qty: 2 }),
+          ],
+        }),
+      )
       await farm.leave()
       clockShiftMs = before
     },
@@ -3395,7 +3400,7 @@ describe('village rooms', () => {
         expect(doc.wallet.reis).toBe(450)
         expect(countOf(doc.inventory, 'isca-boa')).toBe(0)
         await room.leave()
-        clockShiftMs = untilBrazilHour(1)
+        clockShiftMs = untilBrazilHour(5)
         doc.location = { mapId: MAP_ID.farm, ...world.map.spawns.get(MAP_SPAWN.farmFromVillage)! }
         const home = await joinRoom(fisher.cookie)
         const applied = inbox<AppliedCommand>(home, FARM_MSG.applied)

@@ -1,6 +1,6 @@
 /** How the wiki writes numbers, in pt-BR: réis with thousand dots, durations in hours and minutes, shares in %. */
 export { formatDuration as duration } from '@ff2/shared'
-import { HOUR_MS } from '@ff2/shared'
+import { HOUR_MS, MINUTE_MS } from '@ff2/shared'
 import { MULTIPLIER_DECIMALS, PERCENT, PLURAL_FROM } from './constants'
 
 const locale = 'pt-BR'
@@ -13,6 +13,9 @@ export const reis = (value: number): string => `${number(value)} réis`
 
 /** Always in hours, for work that only counts by day: 24 hours of it are not "1 dia". */
 export const hours = (ms: number): string => `${number(ms / HOUR_MS, 1)} h`
+
+/** A minute of the day as its hour: "5h". */
+export const hourOf = (minute: number): string => `${number(minute / (HOUR_MS / MINUTE_MS))}h`
 
 export const percent = (share: number): string => `${number(share * PERCENT)}%`
 

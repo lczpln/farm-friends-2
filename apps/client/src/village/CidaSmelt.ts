@@ -2,7 +2,7 @@ import type { Room } from '@colyseus/sdk'
 import {
   BAR_OF_ORE,
   FORGE_REFUSAL,
-  MINE_REROLL_HOUR,
+  VILLAGE_OPEN_MINUTE,
   SMELT,
   VILLAGE_MSG,
   barsAffordable,
@@ -48,7 +48,7 @@ export interface CidaSmeltParts {
 /**
  * Select a quantity of bars on Fundir, starting at the most that can be made from the chosen ore. On the
  * room's yes her fee and the ore fly into the fire (or onto the board at night), the fire flares, the bellows
- * then the anvil sound, and a toast says when the bars come (05:00, the farm's tick hands them over).
+ * then the anvil sound, and a toast says when the bars come (05:00, in the mailbox).
  */
 export class CidaSmelt {
   readonly view: BagView
@@ -194,6 +194,6 @@ export class CidaSmelt {
 
   /** Left before 05:00 the bars come that same morning; else the next. */
   private readyText(now: number): string {
-    return brazilMinuteOfDay(now) < MINE_REROLL_HOUR * 60 ? SMELT_TEXT.readyToday : SMELT_TEXT.readyTomorrow
+    return brazilMinuteOfDay(now) < VILLAGE_OPEN_MINUTE ? SMELT_TEXT.readyToday : SMELT_TEXT.readyTomorrow
   }
 }

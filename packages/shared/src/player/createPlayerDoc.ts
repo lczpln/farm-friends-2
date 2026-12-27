@@ -93,7 +93,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     villageRestorationsSeen: 0,
     orders: { day: 0, list: [] },
     gifts: { waiting: [], sentToday: { day: 0, count: 0 }, creditedToday: { day: 0, ids: [] } },
-    forge: { orders: [], delivered: [], smelts: [], smelted: [] },
+    forge: { orders: [], smelts: [] },
     stall: emptyStall(),
   }
 }

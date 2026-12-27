@@ -1,6 +1,7 @@
 import {
   BRAZIL_UTC_OFFSET_MS,
   itemInfo,
+  type ForgeTool,
   VILLAGE_NPCS,
   isVillageNpcId,
   UNLOCK,
@@ -8,8 +9,11 @@ import {
   type CharacterBody,
   type Letter,
   type MailEntry,
+  type Parcel,
 } from '@ff2/shared'
 import { NEPHEW_WORD } from '../../constants/entry'
+import { FORGE_TEXT } from '../../constants/forge'
+import { toolTierIcon } from '../../constants/wilds'
 import { LETTER_LOOK, LETTER_TEXT, unlockDetail } from '../../constants/mailbox'
 
 /** What a letter shows: its lines of text and the sender's name for the signature. */
@@ -39,6 +43,17 @@ export function mailStamp(entry: MailEntry) {
     : { short: LETTER_TEXT.collected, full: LETTER_TEXT.stamp(date) }
 }
 
+/** What a parcel shows: a forged tool has its tier's name and icon, and no count. */
+export function parcelLook({ itemId, qty, tier }: Pick<Parcel, 'itemId' | 'qty' | 'tier'>): {
+  icon: string
+  name: string
+  count?: number
+} {
+  if (tier === undefined) return { icon: itemId, name: itemInfo(itemId)!.name, count: qty }
+  const tool = itemId as ForgeTool
+  return { icon: toolTierIcon(tool, tier), name: FORGE_TEXT.toolAt(tool, tier) }
+}
+
 type News = Pick<Letter, 'from' | 'unlocks' | 'attachments'>
 
 /** One envelope per sender. Give the mine its own page and keep each pair of seals with its news. */
@@ -56,7 +71,10 @@ export function letterPages(letter: Letter): Letter[] {
 export function letterNews(letter: News): string {
   if (letter.attachments?.length) {
     const first = letter.attachments[0]!
-    if (letter.attachments.length === 1) return LETTER_TEXT.order(itemInfo(first.itemId)!.name, first.qty)
+    if (letter.attachments.length === 1) {
+      const { name, count } = parcelLook(first)
+      return count === undefined ? name : LETTER_TEXT.order(name, count)
+    }
     const pending = letter.attachments.filter((row) => row.claimedAt === undefined).length
     return pending && pending < letter.attachments.length
       ? LETTER_TEXT.pending(pending)

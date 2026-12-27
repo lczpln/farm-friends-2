@@ -49,8 +49,6 @@ type NothingToSee = (typeof FARM_COMMAND)[
   | 'acordar'
   | 'readNote'
   | 'readThefts'
-  | 'readForge'
-  | 'readSmelt'
   | 'claimOrder'
   | 'openJar'
   | 'skipTour'
