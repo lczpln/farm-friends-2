@@ -9,6 +9,7 @@ import {
   MAP_SPAWN,
   MORRO_POINT,
   FOREST_MSG,
+  flagCauso,
   FOREST_RAIN_SKETCH,
   FOREST_VISITOR_SEEN,
   meetsCausoRequirements,
@@ -241,6 +242,7 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
       doc.story.seen.includes(FOREST_RAIN_SKETCH)
     )
       return
+    flagCauso(doc, 'bilu')
     this.remember(client, doc, FOREST_RAIN_SKETCH)
   }
 

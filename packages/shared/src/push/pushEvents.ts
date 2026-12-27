@@ -6,6 +6,8 @@ export const PUSH_EVENT = {
   dogBark: 'dog-bark',
   /** Letters or gifts in the mailbox (`mailWords`). */
   mail: 'mail',
+  /** Tio Cedinho's job on the farm: a friend helped, or it is done (`buildWords`). */
+  build: 'build',
 } as const
 export type PushEvent = (typeof PUSH_EVENT)[keyof typeof PUSH_EVENT]
 
@@ -51,6 +53,14 @@ export const PUSH_SHEETS: Readonly<Record<PushEvent, PushSheet>> = {
     keepMs: DAY_MS,
     urgent: false,
     // Every notification tells all the mail that waits, so a newer one is never old news.
+    quietMs: 0,
+  },
+  [PUSH_EVENT.build]: {
+    // Each job brings its own words (`buildHelpWords`, `buildReadyWords`).
+    message: { title: 'Obra', body: 'Tem novidade na sua obra.', icon: 'cedinho-192.png', tag: PUSH_EVENT.build },
+    keepMs: DAY_MS,
+    urgent: false,
+    // One help or one job done is never the same news twice.
     quietMs: 0,
   },
 }

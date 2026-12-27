@@ -1,5 +1,5 @@
 import { DAY_MS, MINUTE_MS } from '../constants/time'
-import { brazilDay, BRAZIL_UTC_OFFSET_MS } from '../time/brazilTime'
+import { brazilClock, brazilDay, BRAZIL_UTC_OFFSET_MS } from '../time/brazilTime'
 import { VILLAGE_CLOSE_MINUTE, VILLAGE_OPEN_MINUTE } from '../village/villageNpcs'
 
 /** Tio Cedinho works only while the village is open (05:00 to 19:00 Brasília, #242). */
@@ -46,4 +46,10 @@ export function workingTimeBetween(from: number, to: number): number {
     at = nextWorkTime(stop)
   }
   return total
+}
+
+/** A finishing time as it is said: the day from today (0 today, 1 tomorrow), the hour and its minutes. */
+export function readyWhen(now: number, readyAt: number): { days: number; hour: number; minute: number } {
+  const { day, hour, minute } = brazilClock(readyAt)
+  return { days: day - brazilDay(now), hour, minute }
 }

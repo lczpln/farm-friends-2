@@ -1,3 +1,6 @@
+import { FARM_MSG } from '@ff2/shared'
+import { sendIfOpen, type SendableRoom } from '../net/sendIfOpen'
+import { CausoCelebration, type CelebrationSource } from './menu/CausoCelebration'
 import { THEFT_DISC } from '../constants/theft'
 import { DESKTOP_HUD_MARGIN, isDesktopLayout } from '../constants/render'
 import {
@@ -52,6 +55,8 @@ export interface HudSky {
 
 /** What the HUD's menu needs from its scene. */
 export interface FarmHudOptions {
+  room: SendableRoom | undefined
+  causos?: CelebrationSource
   panelsBlocked?: () => boolean
   /** The player's character name (the menu's card). */
   playerName(): string
@@ -137,7 +142,25 @@ export class FarmHud {
       () => this.openWiki(),
       () => this.store.doc,
       () => this.store.now(),
+      (id) => {
+        if (options.room) sendIfOpen(options.room, FARM_MSG.readCauso, id)
+      },
     )
+    if (options.causos) {
+      const source = options.causos
+      this.host(
+        new CausoCelebration(scene, this.store, {
+          feet: source.feet,
+          blocked: () => this.isMenuOpen || !!options.panelsBlocked?.() || source.blocked(),
+          top: () => this.bottom + 8,
+          play: options.play,
+          open: (id) => {
+            options.onMenuOpen()
+            this.menu.open(id)
+          },
+        }),
+      )
+    }
     this.wiki = new WikiDrawer(
       scene,
       () => this.bottom,

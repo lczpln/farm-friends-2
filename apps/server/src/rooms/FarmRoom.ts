@@ -30,6 +30,7 @@ import {
   readInvitation,
   rememberWolf,
   CAUSO_MEMORY,
+  flagCauso,
   VANE_FRAME,
   werewolfDraw,
   werewolfNight,
@@ -83,6 +84,7 @@ import {
   type GrowGardenCommand,
   nextGardenStep,
   FARM_REFUSAL,
+  buildHelpWords,
   helpBuild,
   houseFileOf,
   houseTierOf,
@@ -378,6 +380,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       const doc = this.deps.store.getPlayer(seat.auth.playerId)
       if (!doc || doc.energy.sleep || doc.story.seen.includes(CAUSO_MEMORY.saci)) return
       doc.story.seen.push(CAUSO_MEMORY.saci)
+      flagCauso(doc, 'saci')
       this.deps.store.markPlayerDirty(doc.id)
       this.sendDoc(client, doc)
     })
@@ -972,6 +975,8 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     const owner = this.ownerClient()
     if (owner) this.sendDoc(owner, this.farm.doc)
     this.broadcast(FARM_MSG.buildHelp, { name: farmer.name, startedAt: job.startedAt } satisfies BuildHelp)
+    const words = buildHelpWords(job, now)
+    if (words) void this.deps.push?.tell(this.ownerId, PUSH_EVENT.build, '', words)
   }
 
   /** Whether somebody stands near enough to Tio's job to lend him a hand. */
