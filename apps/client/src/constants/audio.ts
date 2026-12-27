@@ -123,6 +123,9 @@ export const SOUND = {
   anvil: 'picareta',
   /** A rock bursting into stones. */
   rockBreaks: 'pedra_quebra',
+  /** The deep mine's wall crystals rung by a tap: a tall cluster, a low one (variants _1.._2). */
+  crystalTall: 'cristal_alto',
+  crystalLow: 'cristal_baixo',
   /** A fallen tree's logs thudding on the grass. */
   logsLand: 'toras_caem',
   /** The garden gate's sign is paid (#139): the gate's creak and latch. */

@@ -35,7 +35,14 @@ export const MINE_MSG = {
   descend: 'mine-descend',
   /** client -> server: ride the cart to one of its stops the player reached (#184); answered with TRAVEL_MSG.traveled. */
   cart: 'mine-cart',
+  /** client -> server: a tap rang a crystal of the wall; the others on the floor hear it as a deed. Changes nothing. */
+  ring: 'mine-ring',
 } as const
+
+/** The crystal rung, by its id on the floor's map. */
+export interface MineRingRequest {
+  pieceId: number
+}
 
 /** A cart ride: the floor to ride to. */
 export interface MineCartRequest {

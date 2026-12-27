@@ -156,6 +156,13 @@ describe("another player's deed", () => {
     expect(figure.swing).toHaveBeenCalledOnce()
   })
 
+  it('leaves whoever rings a crystal from afar walking on', () => {
+    tell({ action: DEED.ringCrystal, at: BLOW.at, pieceId: TREE_ID, sessionId: 'seat' })
+    vi.advanceTimersByTime(nameLeadMs)
+    expect(play).toHaveBeenCalledOnce()
+    expect(figure.fallBehind).not.toHaveBeenCalled()
+  })
+
   it('keeps whoever swings where they did it, as they are told of it only when it is done', () => {
     deeds.play('seat', BLOW, vi.fn())
     const [lagMs, forMs] = figure.fallBehind.mock.calls[0]!
