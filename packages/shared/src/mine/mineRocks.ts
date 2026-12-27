@@ -7,13 +7,13 @@ import { awardXp } from '../progress/awardXp'
 import { brazilDayFrom } from '../time/brazilTime'
 import {
   MINE_ENERGY_PER_HIT,
-  MINE_HITS,
   MINE_OPEN_LEVEL,
   MINE_ORE_MIN_PICKAXE_TIER,
   MINE_REROLL_HOUR,
-  MINE_ROCK_SIZE,
-  MINE_YIELD,
+  hitsToBreak,
+  yieldOfRock,
   type MineOre,
+  type MineRockSize,
 } from './constants'
 import { itemOfOre } from './ores'
 
@@ -24,6 +24,7 @@ export const MINE_REACH_TILES = 1.8
 export interface MineRock {
   id: number
   ore: MineOre
+  size: MineRockSize
   x: number
   y: number
 }
@@ -66,12 +67,13 @@ export function mineRockKey(floor: number, rockId: number): string {
   return `${floor}:${rockId}`
 }
 
-/** Blows a rock takes to break: small rocks 2, big rocks 4. */
-export function hitsToBreak(ore: MineOre): number {
-  return MINE_HITS[MINE_ROCK_SIZE[ore]]
-}
+/**
+ * What the player's day keeps for a rock they broke. Not its blows: a better pickaxe forged the same day needs fewer,
+ * and a rock only cracked before must not read as broken.
+ */
+export const BROKEN_ROCK_HITS = 1_000
 
-/** Blows this player gave a rock today (0 for a hit of an older mine day: those rocks were drawn again). */
+/** Blows this player gave a rock today, BROKEN_ROCK_HITS once broken (0 for an older mine day: those rocks were drawn again). */
 export function mineHitsToday(state: MineDayState, floor: number, rockId: number, now: number): number {
   if (state.day !== mineDay(now)) return 0
   return state.hits[mineRockKey(floor, rockId)] ?? 0
@@ -79,7 +81,19 @@ export function mineHitsToday(state: MineDayState, floor: number, rockId: number
 
 /** Whether this player broke this rock today: it shows as gravel for them until the 05:00 draw. */
 export function isMineRockBroken(doc: PlayerDoc, floor: number, rock: MineRock, now: number): boolean {
-  return mineHitsToday(doc.mine, floor, rock.id, now) >= hitsToBreak(rock.ore)
+  return mineHitsToday(doc.mine, floor, rock.id, now) >= BROKEN_ROCK_HITS
+}
+
+/** Blows this rock still takes from this player's pickaxe (0 once broken). */
+export function mineHitsLeft(doc: PlayerDoc, floor: number, rock: MineRock, now: number): number {
+  if (isMineRockBroken(doc, floor, rock, now)) return 0
+  const struck = mineHitsToday(doc.mine, floor, rock.id, now)
+  // Struck enough for the better pickaxe forged since: the next blow breaks it.
+  return Math.max(1, hitsToBreak(rock, pickaxeTierOf(doc)) - struck)
+}
+
+function pickaxeTierOf(doc: PlayerDoc): number {
+  return doc.tools.tiers.picareta ?? 0
 }
 
 /** Why a player cannot hit this rock now, or null. Whether the rock stands on the floor is the room's to know. */
@@ -93,8 +107,8 @@ export function checkMineHit(
   if (doc.progress.level < MINE_OPEN_LEVEL) return MINE_REFUSAL.locked
   if (isMineRockBroken(doc, floor, rock, now)) return MINE_REFUSAL.broken
   if (Math.hypot(at.x - rock.x, at.y - rock.y) > MINE_REACH_TILES) return MINE_REFUSAL.tooFar
-  if ((doc.tools.tiers.picareta ?? 0) < MINE_ORE_MIN_PICKAXE_TIER[rock.ore]) return MINE_REFUSAL.toolTooWeak
-  if (!fitsInBag(doc, [{ itemId: itemOfOre(rock.ore), qty: MINE_YIELD[rock.ore].max }])) return MINE_REFUSAL.bagFull
+  if (pickaxeTierOf(doc) < MINE_ORE_MIN_PICKAXE_TIER[rock.ore]) return MINE_REFUSAL.toolTooWeak
+  if (!fitsInBag(doc, [{ itemId: itemOfOre(rock.ore), qty: yieldOfRock(rock).max }])) return MINE_REFUSAL.bagFull
   if (!hasEnergy(doc.energy, MINE_ENERGY_PER_HIT, now)) return MINE_REFUSAL.noEnergy
   return null
 }
@@ -118,10 +132,9 @@ export function hitMineRock(
   const xp = sideWorkXp(doc.progress.level, MINE_ENERGY_PER_HIT)
   const levelsGained = awardXp(doc, xp, now)
 
-  const hits = addMineHit(doc.mine, floor, rock.id, now)
-  const hitsLeft = hitsToBreak(rock.ore) - hits
+  const hitsLeft = strikeMineRock(doc, floor, rock, now)
   if (hitsLeft > 0) return { rockId: rock.id, ore: rock.ore, broken: false, hitsLeft, drops: [], xp, levelsGained }
-  const { min, max } = MINE_YIELD[rock.ore]
+  const { min, max } = yieldOfRock(rock)
   const span = max - min + 1
   const qty = max - Math.min(span - 1, Math.floor(random() * span))
   const itemId = itemOfOre(rock.ore)
@@ -130,17 +143,17 @@ export function hitMineRock(
 }
 
 /**
- * Adds one blow on a rock to the player's day (a new mine day starts empty); returns the blows so far today. The client
- * mirrors its own blow with it until the server's answer brings the doc.
+ * Counts one blow on a rock in the player's day (a new mine day starts empty); returns the blows still needed, 0 when it
+ * broke. The client mirrors its own blow with it until the server's answer brings the doc.
  */
-export function addMineHit(state: MineDayState, floor: number, rockId: number, now: number): number {
+export function strikeMineRock(doc: PlayerDoc, floor: number, rock: MineRock, now: number): number {
   const today = mineDay(now)
-  if (state.day !== today) {
-    state.day = today
-    state.hits = {}
+  if (doc.mine.day !== today) {
+    doc.mine.day = today
+    doc.mine.hits = {}
   }
-  const key = mineRockKey(floor, rockId)
-  const hits = (state.hits[key] ?? 0) + 1
-  state.hits[key] = hits
-  return hits
+  const hitsLeft = Math.max(0, mineHitsLeft(doc, floor, rock, now) - 1)
+  const key = mineRockKey(floor, rock.id)
+  doc.mine.hits[key] = hitsLeft === 0 ? BROKEN_ROCK_HITS : (doc.mine.hits[key] ?? 0) + 1
+  return hitsLeft
 }

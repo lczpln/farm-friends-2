@@ -271,7 +271,8 @@ export abstract class MineRoom extends MapRoom<MineRoomState> {
     this.state.rocks.clear()
     for (const rock of drawMineRocks(this.floor, day, this.rockCells)) {
       this.rocks.set(rock.id, rock)
-      this.state.rocks.set(String(rock.id), new MineRockState({ ore: rock.ore, x: rock.x, y: rock.y }))
+      const { ore, size, x, y } = rock
+      this.state.rocks.set(String(rock.id), new MineRockState({ ore, size, x, y }))
     }
     this.passage = drawPassageSpot(this.floor, day, this.stairCells)
     this.passageHitAt.clear()

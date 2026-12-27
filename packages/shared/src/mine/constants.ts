@@ -23,24 +23,26 @@ export function bandOfFloor(floor: number): number {
 /** The cart stops at these floors. */
 export const MINE_CART_STOPS: readonly number[] = [1, 6, 11]
 
-/**
- * Rocks per floor. Each draws its ore from the floor's odds and its size follows the ore (Lucas 2026-12-18, #181):
- * the shallow floors have only small rocks, the deepest about 4 big ones in 10.
- */
+/** Rocks per floor. Each draws its ore from the floor's odds and, apart from it, its size (Lucas 2026-12-26). */
 export const MINE_ROCKS_PER_FLOOR = 10
 
-/** Hits to break a rock: small rocks 2, big rocks 4. */
-export const MINE_HITS = { small: 2, big: 4 } as const
+export const MINE_ROCK_SIZE = { small: 'small', big: 'big' } as const
+export type MineRockSize = (typeof MINE_ROCK_SIZE)[keyof typeof MINE_ROCK_SIZE]
 
-/** Which ores sit on small rocks and which on big ones. */
-export const MINE_ROCK_SIZE: Readonly<Record<MineOre, 'small' | 'big'>> = {
-  stone: 'small',
-  copper: 'small',
-  silver: 'big',
-  gold: 'big',
-}
+/** The share of rocks that are big, whatever they hold (Lucas 2026-12-26: the size is chance, any ore in either). */
+export const MINE_BIG_ROCK_SHARE = 0.4
 
-/** Units one broken rock gives, inclusive range. */
+/**
+ * Hits a small rock takes from the weakest pickaxe that breaks its ore: the harder the ore, the more (Lucas
+ * 2026-12-26). Each pickaxe tier above that one saves a hit, never below MINE_LEAST_HITS.
+ */
+export const MINE_ORE_HITS: Readonly<Record<MineOre, number>> = { stone: 2, copper: 3, silver: 4, gold: 5 }
+export const MINE_LEAST_HITS = 1
+
+/** What a big rock adds to a small one of the same ore: hits to break it, and units it gives. */
+export const MINE_BIG_ROCK_ADDS = { hits: 2, units: 1 } as const
+
+/** Units one broken small rock gives, inclusive range. */
 export const MINE_YIELD: Readonly<Record<MineOre, { min: number; max: number }>> = {
   stone: { min: 1, max: 3 },
   copper: { min: 1, max: 2 },
@@ -57,6 +59,20 @@ export const MINE_ORE_MIN_PICKAXE_TIER: Readonly<Record<MineOre, number>> = {
   copper: 0,
   silver: 1,
   gold: 2,
+}
+
+/** Hits a rock takes to break with a pickaxe of this tier (one too weak for it counts as the weakest that breaks it). */
+export function hitsToBreak({ ore, size }: { ore: MineOre; size: MineRockSize }, pickaxeTier: number): number {
+  const tiersAbove = Math.max(0, pickaxeTier - MINE_ORE_MIN_PICKAXE_TIER[ore])
+  const small = Math.max(MINE_LEAST_HITS, MINE_ORE_HITS[ore] - tiersAbove)
+  return size === MINE_ROCK_SIZE.big ? small + MINE_BIG_ROCK_ADDS.hits : small
+}
+
+/** Units a broken rock gives, inclusive range. */
+export function yieldOfRock({ ore, size }: { ore: MineOre; size: MineRockSize }): { min: number; max: number } {
+  const { min, max } = MINE_YIELD[ore]
+  const more = size === MINE_ROCK_SIZE.big ? MINE_BIG_ROCK_ADDS.units : 0
+  return { min: min + more, max: max + more }
 }
 
 /** The Nível each pickaxe tier (1 bronze, 2 prata, 3 ouro) opens at: Dona Cida's forge table, never a copy (#407). */

@@ -7,28 +7,35 @@ Status: **numbers approved by the owner, 2026-12-15** (issue #178). The code rea
 
 - **15 floors** in 3 bands of 5. The cart stops at floors **1, 6 and 11**.
 - Opens at **Nível 4**, with a letter from Dona Cida.
-- **10 rocks per floor**, each drawing its ore from the floor's odds below; its size follows the ore (stone and copper
-  small, silver and gold big), so floors 1-3 have only small rocks (Lucas 2026-12-18, #181). Farm rocks stay stone only.
+- **10 rocks per floor**, each drawing its ore from the floor's odds below and, apart from it, its size: 4 in 10 are big,
+  whatever they hold (Lucas 2026-12-26; before, the size followed the ore). Farm rocks stay stone only.
 - Rocks are drawn again at **05:00 Brasília**, with the village bell.
 - A room holds up to **30 players per floor**; a second copy opens when it is full.
 - **Passage rock**: 10 hits in total from everyone, 1 energy per hit.
 
 ## Rocks and tools
 
-| | Hits | Yield | Pickaxe |
-|---|---|---|---|
-| Stone (small) | 2 | 1 to 3 | iron |
-| Copper (small) | 2 | 1 to 2 | iron |
-| Silver (big) | 4 | 1 to 2 | bronze (Nível 10) |
-| Gold (big) | 4 | 1 | silver (Nível 15) |
+A small rock (Lucas 2026-12-26: the harder the ore the more hits, and a better pickaxe needs fewer):
+
+| | ferro | bronze | prata | ouro | Yield | Pickaxe |
+|---|---|---|---|---|---|---|
+| Stone | 2 | 1 | 1 | 1 | 1 to 3 | ferro |
+| Copper | 3 | 2 | 1 | 1 | 1 to 2 | ferro |
+| Silver | - | 4 | 3 | 2 | 1 to 2 | bronze (Nível 10) |
+| Gold | - | - | 5 | 4 | 1 | prata (Nível 22) |
+
+- `hitsToBreak`: the ore's hits (`MINE_ORE_HITS`) less one per pickaxe tier above the weakest that breaks it, never
+  below 1. A **big rock** always adds 2 hits and gives 1 unit more (`MINE_BIG_ROCK_ADDS`).
+- A rock a player broke is kept as `BROKEN_ROCK_HITS`, not as its blows, so a pickaxe forged the same day never turns a
+  cracked rock into a broken one that gave nothing: its next blow breaks it.
 
 - **2 energy per hit**; walking in the mine is free.
-- XP per hit follows the game's side-work rule (`sideWorkXp`), as trees and farm rocks do: a big rock (4 hits) gives
-  twice a small one and the XP grows with the Nível. There is no XP table.
+- XP per hit follows the game's side-work rule (`sideWorkXp`), as trees and farm rocks do: more hits give
+  more XP and the XP grows with the Nível. There is no XP table.
 - Copper and silver ore do not sell in the beta: they are only smelted into bars (#173). **Gold ore sells** (owner
   2026-12-17, #181): it opens at Nível 22 with the prata pickaxe and nothing spends gold before the gold tools at
   Nível 35, so `minerio-ouro` sells for `GOLD_ORE_SELL_PRICE` (proposed 2,000 réis). Rule: from Nível 22 to 35 the
-  best mine trip for gold (only gold rocks, 4 blows of 2 energy for 1 ore = 250 réis per energy) pays less per energy
+  best mine trip for gold (only big gold rocks, 7 blows of 2 energy for 2 ores = 286 réis per energy; 333 with the ouro pickaxe) pays less per energy
   than a plain harvest of the newest seed (`newestSeedReisPerEnergy`: Nível 22 tomate 457, 26 morango 547,
   30 milho-pipoca 590, 35 cebola 613). `goldPrice.test.ts` checks it.
 
@@ -54,7 +61,8 @@ Status: **numbers approved by the owner, 2026-12-15** (issue #178). The code rea
   #183, never sharing a cell with a rock zone; `pnpm check:maps` checks both are free and walkable), standing torches
   (`tocha`), and a three-tile stone ledge beyond the front bank. Its door `para-morro` leads back to the Morro's spawn
   `da-mina`. Arrivals through the mouth or a stair stand just inside the ledge. Cart stops retain their own spawn.
-  The slate and stalagmites have no footprint. The back wall band blocks movement. The cart and track share
+  The slate and stalagmites have no footprint: the back wall band and a blocker under each outcrop stop movement.
+  Brown stone is what breaks, blue-grey stone is the cave: no brown boulder may stand there as scenery. The cart and track share
   `mina-cacamba.glb`, with the wheels drawn over static two-tile rail sections running towards the wall along -u.
   Shared `mineMapFileOfFloor` picks the file. Dev-login builds can enter with `?debug&mina=<floor>`.
 - Light (Lucas 2026-12-17): no day and night underground. Each floor has one fixed light (client `constants/mine.ts`
