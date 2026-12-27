@@ -3,6 +3,7 @@ import type { PlayerDoc } from './player/PlayerDoc'
 /** Persisted IDs are save data. List permanent beats in order; live actions (a tap,
  * a rhythm, a sighting) still belong to the room that can verify them. */
 export const CAUSOS = {
+  'raio-de-sorte': { steps: [], ending: 'tempo:raio', replay: true },
   lobo: { steps: ['coreto:bilhete', 'coreto:ensaio'], ending: 'coreto:laco', replay: false },
   cao: { steps: ['casinha:pista', 'casinha:terra'], ending: 'casinha:placa', replay: false },
   saci: { steps: [], ending: 'saci:gorro', replay: false },

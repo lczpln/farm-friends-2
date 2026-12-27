@@ -193,7 +193,7 @@ export class EnergyBar {
     return this.energy < this.max * LOW_ENERGY_SHARE
   }
 
-  private showNumber(): void {
+  showNumber(): void {
     this.numberUntil = this.scene.time.now + ENERGY_BAR.numberMs
     this.draw()
   }

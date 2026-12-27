@@ -96,7 +96,7 @@ it('shows just one row from the first discovery, without a teaser or hidden hit 
 
 it('keeps discovery order and reads every scene using the shipped icon sheet, with no motion when reduced', () => {
   const { album, pictures, words, release, onRead, tween } = setup()
-  const ids: CausoId[] = ['saci', 'cida', 'lobo', 'pandora', 'bilu', 'cao', 'sino']
+  const ids: CausoId[] = ['saci', 'cida', 'lobo', 'pandora', 'bilu', 'cao', 'sino', 'raio-de-sorte']
   album.show(ids)
   expect(words.slice(0, 4)).toEqual(['O gorro do Saci', 'Na fazenda', 'O eco de Cida', 'A Lavra'])
   expect(release).toHaveLength(ids.length)
@@ -106,6 +106,7 @@ it('keeps discovery order and reads every scene using the shipped icon sheet, wi
     pictures.length = words.length = 0
     expect(album.show(ids, id)).toBe(CAUSO_PAGES[id].title)
     expect(words).toContain(CAUSO_PAGES[id].where)
+    if (id === 'raio-de-sorte') expect(pictures).toEqual(expect.arrayContaining(['energia', 'tempestade-dia']))
     if (id === 'sino') expect(pictures).toContain('sino')
     if (id === 'cao') expect(pictures).toContain('pegada-lobo')
     if (id === 'lobo') expect(pictures).toContain('laco-xadrez')

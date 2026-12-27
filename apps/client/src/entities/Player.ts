@@ -115,11 +115,15 @@ export class Player implements NameNeighbour {
     }
   }
 
+  get headAboveFoot(): number {
+    return headAboveFootOfLook(this.look) * this.sprite.scaleY
+  }
+
   /** The other players' names keep off the local player's face. */
   appendToNames(around: NameSurroundings): void {
-    const { x, y, scaleY, visible } = this.sprite
+    const { x, y, visible } = this.sprite
     if (!visible) return
-    const head = headAboveFootOfLook(this.look) * scaleY
+    const head = this.headAboveFoot
     around.bodies.push({ id: LOCAL_PLAYER, x, y, head, moving: this.moving, named: 'never' })
     around.player = { x, y }
   }
