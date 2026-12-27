@@ -116,6 +116,11 @@ export function workLeft(build: Build, now: EpochMs): number {
   return workingTimeBetween(now, build.readyAt)
 }
 
+/** Whether a job is done within a minute, the least a friend's help leaves of it. */
+export function isWorkAlmostDone(build: Build, now: EpochMs): boolean {
+  return workLeft(build, now) <= MINUTE_MS
+}
+
 /**
  * A visitor's help (#242): once per job and only while Tio works, it takes JOB_HELP_MINUTES of working time off, but
  * never finishes the job on the spot (the job is ready at the next minute at the earliest).

@@ -55,10 +55,18 @@ export const SEARCH_DELAY_MS = 120
 export const MATCH_WEIGHT = { exact: 10, form: 7, prefix: 6, synonym: 3 } as const
 /** A word found in the subject's or the paragraph's title counts this share of one found in the text itself. */
 export const TITLE_SHARE = 0.6
+/** The name of a table's column says little about one row: it only helps along with another word ("vender pedra"). */
+export const COLUMN_SHARE = 0.25
+/** An entry named as what was asked counts up to this much more: the row "Tomate" before a recipe that takes one. */
+export const NAME_BONUS = 0.9
+/** "Quanto custa": an entry with a price counts this many times more. */
+export const PRICE_BONUS = 1.4
+/** How hard an entry falls for each word asked that it does not have (the power of the share it answers). */
+export const MISSING_WORD_LOSS = 2
 /** A word at the very end of an entry counts this much less than one that opens it. */
 export const LATE_WORD_LOSS = 0.2
 /** An entry that answers this much worse than the best one is left out: the best answers would drown in it. */
-export const WORTH_SHOWING = 0.4
+export const WORTH_SHOWING = 0.55
 /** A subject whose own name answers the search counts this many times more, so it comes before one that only mentions the word. */
 export const SECTION_NAME_BONUS = 2
 /** A word this short only matches itself or its start, never another form of it. */
@@ -119,5 +127,13 @@ export const ID = {
 /** On the page while the game shows it in its drawer (inGame.ts). */
 export const IN_GAME_CLASS = 'no-jogo'
 
-/** Marks used by the search: elements with `data-item` are filtered; `data-grupo` hides when it has none left. */
-export const SEARCH_ATTR = { item: 'data-item', group: 'data-grupo', extra: 'data-busca' } as const
+/**
+ * Marks used by the search: elements with `data-item` are filtered; `data-grupo` hides when it has none left. A table
+ * marked `data-numeros` is only figures: its rows answer by their own Nível, never because the title has the word.
+ */
+export const SEARCH_ATTR = {
+  item: 'data-item',
+  group: 'data-grupo',
+  extra: 'data-busca',
+  figures: 'data-numeros',
+} as const

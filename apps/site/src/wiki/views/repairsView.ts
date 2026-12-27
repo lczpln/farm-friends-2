@@ -16,7 +16,7 @@ const COOKS: ReadonlySet<RepairId> = new Set(['casa', 'forno'])
 export function repairsSection(): HTMLElement {
   const text = SECTION_TEXT.carpintaria
   const rows = repairRows().map((row) => [
-    named(row.icon, row.name),
+    named(row.icon, row.name, row.key),
     number(row.nivel),
     reis(row.reis),
     materialList(row.materials),
@@ -52,10 +52,10 @@ export function repairsSection(): HTMLElement {
           number(t.units),
           reis(t.price),
         ]),
-        { stack: true },
+        { stack: true, about: ORCHARD.map((t) => t.fruit) },
       ),
       heading3(CARPENTRY.pricesTitle),
-      table(CARPENTRY.head, rows, { stack: true }),
+      table(CARPENTRY.head, rows, { stack: true, about: repairRows().map((row) => row.key) }),
     ),
   )
 }

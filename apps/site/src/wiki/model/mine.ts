@@ -30,6 +30,7 @@ export const PICKAXE_TIERS: readonly number[] = [0, ...FORGE_UPGRADES.picareta.m
 
 export interface OreRow {
   ore: MineOre
+  icon: string
   itemName: string
   /** Hits on a small rock by pickaxe tier; undefined where the pickaxe is too weak. */
   hits: (number | undefined)[]
@@ -43,6 +44,7 @@ export interface OreRow {
 export function oreRows(): OreRow[] {
   return MINE_ORES.map((ore) => ({
     ore,
+    icon: itemOfOre(ore),
     itemName: ORE_ITEM_NAMES[itemOfOre(ore)] ?? MINE.plainRock,
     hits: PICKAXE_TIERS.map((tier) =>
       tier < MINE_ORE_MIN_PICKAXE_TIER[ore] ? undefined : hitsToBreak({ ore, size: MINE_ROCK_SIZE.small }, tier),

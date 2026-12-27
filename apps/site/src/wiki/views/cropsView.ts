@@ -3,6 +3,7 @@ import { PERCENT, MAX_WATER_DROPS, SEARCH_ATTR, SECTION, WATER_DROPS } from '../
 import { el, icon, durationLabel } from '../dom'
 import { duration, hours, listed, number, percent, reis } from '../format'
 import { GUIDE_SECTION } from '../guideTexts'
+import { itemId } from '../itemLinks'
 import { cropCards, sortCrops, wateringFacts, type CropCard, type CropOrder } from '../model/crops'
 import { starterSeeds } from '../model/routine'
 import { villageFacts } from '../model/village'
@@ -30,7 +31,13 @@ function card(crop: CropCard, bestPerHour: number): HTMLElement {
   bar.style.setProperty('--w', String(share * PERCENT))
   return el(
     'li',
-    { class: 'wk-carta', [SEARCH_ATTR.item]: '', [SEARCH_ATTR.extra]: `nivel ${crop.level}`, 'data-id': crop.id },
+    {
+      class: 'wk-carta',
+      id: itemId(crop.id),
+      [SEARCH_ATTR.item]: '',
+      [SEARCH_ATTR.extra]: `nivel ${crop.level}`,
+      'data-id': crop.id,
+    },
     el('div', { class: 'wk-alto' }, icon(crop.id, 'g'), el('b', {}, crop.name), medal(crop.level, CROP_STAT.level)),
     el(
       'div',
