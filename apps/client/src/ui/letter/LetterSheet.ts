@@ -1,4 +1,4 @@
-import type { CharacterBody, Letter, MailEntry, GiftMail, ReadMail } from '@ff2/shared'
+import { letterNews, type CharacterBody, type Letter, type MailEntry, type GiftMail, type ReadMail } from '@ff2/shared'
 import Phaser from 'phaser'
 import {
   BUTTON_FONT_KEY,
@@ -30,16 +30,7 @@ import { FlyingIcons } from '../kit/FlyingIcons'
 import { parcelFlights, flyParcel, type ParcelFlight } from './parcelFlights'
 import { MailHistory } from './MailHistory'
 import { addIcon, iconFrame } from '../icons'
-import {
-  cutToWidth,
-  letterDate,
-  letterNews,
-  letterPages,
-  letterWords,
-  mailStamp,
-  parcelLook,
-  senderName,
-} from './letterText'
+import { cutToWidth, letterDate, letterPages, letterWords, mailStamp, parcelLook, senderName } from './letterText'
 import { npcHead } from './npcHead'
 import { fontMetrics } from '../atelierFont'
 import { centreInkOn, inkBox } from '../textInk'

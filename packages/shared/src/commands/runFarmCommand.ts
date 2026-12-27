@@ -32,9 +32,9 @@ import {
 import { tillArea, waterArea, type AreaCell } from '../farming/workArea'
 import { openGift } from '../social/gifts'
 import type { ReadMail } from '../mail/readMail'
-import { BUILD_ID } from '../constants/builds'
-import { queueLetter, UNLOCK, deliverLetters, readLetter } from '../mail/letters'
-import { claimOrder, deliverParcels } from '../mail/parcels'
+import { bringMail } from '../mail/bringMail'
+import { readLetter } from '../mail/letters'
+import { claimOrder } from '../mail/parcels'
 import { queueMineLetter } from '../mine/mineEntrance'
 import { buyChestStep, storeInChest, storeMatchingInChest, takeOutOfChest } from '../inventory/chest'
 import { feedAnimal, settleAnimals } from '../animals/animals'
@@ -334,14 +334,10 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
           const target = what.garden === 'second' ? ctx.doc.layout.secondGarden : ctx.doc
           if (target) target.bicaWateredAt = bicaMorning(ctx.now)
         }
-      // Even if the farm wakes up days later, the next round after completion should have Patricia’s invitation.
-      const firstCoop = finished.find((build) => build.what === BUILD_ID.coop4)
-      if (firstCoop) queueLetter(ctx.doc, 'patricia', UNLOCK.galinhas, firstCoop.readyAt)
       const built = finished.map((build) => build.what)
       const paid = command.holdShipping ? 0 : collectShipping(ctx.doc, ctx.now)
-      const parcels = deliverParcels(ctx.doc, ctx.now)
       queueMineLetter(ctx.doc, ctx.now)
-      const letters = parcels + (command.holdLetters ? 0 : deliverLetters(ctx.doc, ctx.now).length)
+      const letters = bringMail(ctx.doc, finished, ctx.now, command.holdLetters)
       settleSeedCrate(ctx.doc, ctx.now, ctx.random ?? Math.random)
       const grown = [...storm.grown, ...growWilds(ctx, command.farmers ?? [])]
       const { fell } = storm

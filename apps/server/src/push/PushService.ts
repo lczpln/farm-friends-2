@@ -1,4 +1,12 @@
-import { PUSH_SHEETS, type EpochMs, type PlayerId, type PushDevice, type PushEvent, type PushSheet } from '@ff2/shared'
+import {
+  PUSH_SHEETS,
+  type EpochMs,
+  type PlayerId,
+  type PushDevice,
+  type PushEvent,
+  type PushSheet,
+  type PushWords,
+} from '@ff2/shared'
 import type { PushDevices } from './PushDevices'
 
 /** Hands one notification to a device's push service. False when that device is gone for good. */
@@ -6,7 +14,7 @@ export type PushSender = (device: PushDevice, sheet: PushSheet) => Promise<boole
 
 /** What the rest of the server sees of the notifications. */
 export interface PlayerPush {
-  tell(playerId: PlayerId, event: PushEvent, about?: string): Promise<void>
+  tell(playerId: PlayerId, event: PushEvent, about?: string, words?: PushWords): Promise<void>
 }
 
 export interface PushDeps {
@@ -28,10 +36,11 @@ export class PushService implements PlayerPush {
 
   constructor(private readonly deps: PushDeps) {}
 
-  /** `about`: what tells one such news from another (who is robbing). Never throws: the game goes on without it. */
-  async tell(playerId: PlayerId, event: PushEvent, about = ''): Promise<void> {
+  /** `about`: what tells one such news from another (who is robbing). `words`: what it says instead of its sheet's. Never throws: the game goes on without it. */
+  async tell(playerId: PlayerId, event: PushEvent, about = '', words?: PushWords): Promise<void> {
     const { devices, send, isPlaying, onError } = this.deps
-    const sheet = PUSH_SHEETS[event]
+    const known = PUSH_SHEETS[event]
+    const sheet = words ? { ...known, message: { ...known.message, ...words } } : known
     if (isPlaying(playerId) || this.wasToldLately(JSON.stringify([playerId, event, about]), sheet.quietMs)) return
     try {
       const gone: string[] = []

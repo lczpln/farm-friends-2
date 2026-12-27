@@ -93,3 +93,11 @@ it('gives a device to whoever signed in there last, and keeps a player’s lates
   expect(kept).toHaveLength(MAX_DEVICES)
   expect(kept).not.toContainEqual(device('n0'))
 })
+
+it('says a case in its own words, under the sheet of its event', async () => {
+  await devices.add(OWNER, device('celular'))
+  const words = { title: 'Carta da Ana', body: 'Sua encomenda chegou.', icon: 'ana-192.png' }
+  await service().tell(OWNER, PUSH_EVENT.mail, '', words)
+  const mail = PUSH_SHEETS[PUSH_EVENT.mail]
+  expect(send).toHaveBeenCalledWith(device('celular'), { ...mail, message: { ...words, tag: PUSH_EVENT.mail } })
+})
