@@ -1,27 +1,40 @@
-import { FOREST_RAIN_SKETCH } from './forest/morro'
-import { FORGE_ECHO } from './mine/forgeEcho'
 import type { PlayerDoc } from './player/PlayerDoc'
-import { PANDORA } from './village/npcLines'
 
-/** Only the final beat earns an album entry. Older stories already have that beat in the saved doc. */
-export const CAUSO_MEMORY = {
-  lobo: 'coreto:laco',
-  cao: 'casinha:placa',
-  saci: 'saci:gorro',
-  pandora: PANDORA.told,
-  cida: FORGE_ECHO.told,
-  bilu: FOREST_RAIN_SKETCH,
+/** Persisted IDs are save data. List permanent beats in order; live actions (a tap,
+ * a rhythm, a sighting) still belong to the room that can verify them. */
+export const CAUSOS = {
+  lobo: { steps: ['coreto:bilhete', 'coreto:ensaio'], ending: 'coreto:laco', replay: false },
+  cao: { steps: ['casinha:pista', 'casinha:terra'], ending: 'casinha:placa', replay: false },
+  saci: { steps: [], ending: 'saci:gorro', replay: false },
+  pandora: { steps: ['pandora:ponte', 'pandora:cardume'], ending: 'pandora:pesagem', replay: false },
+  cida: { steps: ['cida:serra:pista', 'cida:serra:parede'], ending: 'cida:serra:lembranca', replay: false },
+  bilu: { steps: ['morro:vi-bilu'], ending: 'morro:plantar-chuva', replay: true },
+  sino: { steps: ['fonte:badalada', 'fonte:pista', 'fonte:reflexo'], ending: 'fonte:lembranca', replay: false },
 } as const
+export type CausoId = keyof typeof CAUSOS
+type CausoBeat<K extends CausoId> = (typeof CAUSOS)[K]['steps'][number] | (typeof CAUSOS)[K]['ending']
 
-export type CausoId = keyof typeof CAUSO_MEMORY
+const ids = Object.keys(CAUSOS) as CausoId[]
+export const CAUSO_MEMORY = Object.fromEntries(ids.map((id) => [id, CAUSOS[id].ending])) as {
+  [K in CausoId]: (typeof CAUSOS)[K]['ending']
+}
+const byEnding = new Map<string, CausoId>(ids.map((id) => [CAUSO_MEMORY[id], id]))
 
-const byEnding = new Map<string, CausoId>()
-for (const id of Object.keys(CAUSO_MEMORY) as CausoId[]) byEnding.set(CAUSO_MEMORY[id], id)
+/** A completed old save can lack the introductory beats. Never grant a second ending. */
+export function nextCausoBeat(seen: readonly string[], id: CausoId) {
+  const { steps, ending } = CAUSOS[id]
+  if (seen.includes(ending)) return
+  return steps.find((step) => !seen.includes(step)) ?? ending
+}
 
-/** Called only when the room awards the ending. The ending remains the source of truth. */
-export function flagCauso(doc: PlayerDoc, id: CausoId): void {
-  const unread = (doc.story.unreadCausos ??= [])
-  if (!unread.includes(id)) unread.push(id)
+export function advanceCauso<K extends CausoId>(doc: PlayerDoc, id: K, beat: CausoBeat<K>): boolean {
+  if (nextCausoBeat(doc.story.seen, id) !== beat) return false
+  doc.story.seen.push(beat)
+  if (beat === CAUSOS[id].ending) {
+    const unread = (doc.story.unreadCausos ??= [])
+    if (!unread.includes(id)) unread.push(id)
+  }
+  return true
 }
 
 /** Only the owner's own unlocked unread page can change, regardless of the map they are on. */

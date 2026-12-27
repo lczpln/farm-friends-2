@@ -1,5 +1,13 @@
 import { expect, it, vi } from 'vitest'
-import { CAUSO_MEMORY, createPlayerDoc, defaultStarterLook, flagCauso, readCauso, type CausoId } from '@ff2/shared'
+import {
+  CAUSO_MEMORY,
+  createPlayerDoc,
+  defaultStarterLook,
+  advanceCauso,
+  CAUSOS,
+  readCauso,
+  type CausoId,
+} from '@ff2/shared'
 import { PlayerStore } from '../../state/PlayerStore'
 import { watchEndings } from './CausoCelebration'
 
@@ -18,8 +26,8 @@ it('celebrates each live ending once, never a replay, a login or a legacy story'
   const stop = watchEndings(store, notify)
   const all = Object.keys(CAUSO_MEMORY) as CausoId[]
   for (const id of all) {
-    doc.story.seen.push(CAUSO_MEMORY[id])
-    flagCauso(doc, id)
+    doc.story.seen.push(...CAUSOS[id].steps)
+    advanceCauso(doc, id, CAUSO_MEMORY[id])
     store.changed()
     store.changed()
     doc.story.seen.push('extra-' + id)

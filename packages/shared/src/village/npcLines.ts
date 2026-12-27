@@ -1,4 +1,5 @@
 import type { PlayerDoc } from '../player/PlayerDoc'
+import { CAUSOS, advanceCauso } from '../causoMemories'
 import { meetsCausoRequirements } from '../player/causo'
 import { REPAIR_REFUSAL, type RepairRefusal } from '../repairs/repairs'
 import { CEDINHO } from './cedinhoLines'
@@ -44,9 +45,9 @@ const WITNESS_LINE = ANA_LINES.findIndex(([id]) => id === 'pandora')
 
 export const PANDORA = {
   requires: { riverAccess: true, caught: { fish: 'pintado', minimum: 1 } },
-  clue: 'pandora:ponte',
-  witnessed: 'pandora:cardume',
-  told: 'pandora:pesagem',
+  clue: CAUSOS.pandora.steps[0],
+  witnessed: CAUSOS.pandora.steps[1],
+  told: CAUSOS.pandora.ending,
   ending:
     'Quatro peixes?! A Pandora tá contando errado! Era um pintado só... Os outros três só tavam nadando do lado dele!',
 } as const
@@ -73,14 +74,13 @@ export function pandoraReply(doc: PlayerDoc, next: string[]): number | 'ending' 
     doc.story.seen = next
     return line
   }
-  if (seen.includes(PANDORA.clue) && seen.includes(PANDORA.witnessed) && !seen.includes(PANDORA.told)) {
-    seen.push(PANDORA.told)
+  if (advanceCauso(doc, 'pandora', PANDORA.told)) {
     return 'ending'
   }
   if (!seen.includes(PANDORA.clue)) {
     const current = ANA_LINES.findIndex(([id]) => seen.includes(ANA_PREFIX + id))
     if (current >= WITNESS_LINE) {
-      seen.push(PANDORA.clue)
+      advanceCauso(doc, 'pandora', PANDORA.clue)
       return WITNESS_LINE
     }
     if (offer) next.push(PANDORA.clue)

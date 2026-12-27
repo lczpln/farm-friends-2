@@ -3,6 +3,7 @@ import {
   checkPlace,
   expectsShoal,
   knowsPandoraClue,
+  advanceCauso,
   PANDORA,
   RIVER_WITNESS,
   executeFarmCommand,
@@ -98,7 +99,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
       doc.story.seen.includes(PANDORA.witnessed)
     )
       return
-    doc.story.seen.push(PANDORA.witnessed)
+    if (!advanceCauso(doc, 'pandora', PANDORA.witnessed)) return
     this.deps.store.markPlayerDirty(doc.id)
   }
 
