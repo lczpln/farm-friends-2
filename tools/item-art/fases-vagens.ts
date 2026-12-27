@@ -37,7 +37,7 @@ const SOY_POD = [
   '...MD.',
   '....D.',
 ] as const
-const SOY_POD_TONES: Readonly<Record<string, number>> = { L: 0, M: -2, D: -4, S: -3, B: -1, b: -2 }
+const SOY_POD_TONES: Readonly<Record<string, number>> = { L: 2, M: -1, D: -4, S: -3, B: 0, b: -1 }
 /** The split pod's beans: golden, a light and a shaded half. */
 const SOY_BEAN: Readonly<Record<string, number>> = { B: 1, b: -1 }
 

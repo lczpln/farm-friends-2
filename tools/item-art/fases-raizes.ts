@@ -2,7 +2,7 @@
 import { type BroadLeafOptions, HEART, LANCE, broadLeaf } from './broad-leaf'
 import { FLAT_CROP } from './crop-accept'
 import type { CropPiece, Stage } from './crop-piece'
-import { blade, blossom, plant, seedMound, setOff, stage, stalk } from './fases-kit'
+import { blade, blossom, mound, plant, seedMound, setOff, stage, stalk } from './fases-kit'
 import { type Pt, ball, line, nudge, put, tiltedBall, tube } from './icon-kit'
 import type { Canvas } from './painter'
 
@@ -314,12 +314,14 @@ function rootCone(c: Canvas, a: Pt, b: Pt, r: number): void {
 const ROOT_RINGS = [0.28, 0.56] as const
 /** The ripe clump's roots, off the crown (x) and up from the foot (y), thick end to tip. Back ones first. */
 const ARROWROOT_CONES: readonly (readonly [from: Pt, to: Pt, r: number])[] = [
-  [[-5, 11], [-18, 1], 3.6],
-  [[6, 11], [18, 2], 3.4],
-  [[1, 10], [3, -1], 3.6],
+  [[-5, 9], [-13, -1], 3.8],
+  [[6, 9], [13, -1], 3.6],
+  [[1, 8], [2, -3], 3.8],
 ]
+/** Half the width of the ripe clump's mound, which the roots' tips are sunk in, in art px. */
+const ARROWROOT_MOUND = 16
 /** How far the ripe clump's crown stands out of the soil, showing its roots, in art px. */
-const ARROWROOT_CROWN = 9
+const ARROWROOT_CROWN = 6
 
 /** The flower stalks over the leaves: x, where they leave the clump, their top. */
 const ARROWROOT_FLOWERS: readonly (readonly [x: number, y: number, top: number])[] = [
@@ -346,10 +348,11 @@ function araruta(): Stage[] {
     blossom(f, x - 1, top)
     blossom(f, x + 2, top + 3)
   }
-  const m = arrowroot(50, 50, ARROWROOT_LEAVES, 17, (i) => i % 3 !== 1, 11, 41, ARROWROOT_CROWN)
+  const m = arrowroot(50, 50, ARROWROOT_LEAVES, 17, (i) => i % 3 !== 1, ARROWROOT_MOUND, 41, ARROWROOT_CROWN)
   const foot = m.H - 2
   for (const [[ax, ay], [bx, by], r] of ARROWROOT_CONES)
     setOff(m, (layer) => rootCone(layer, [25 + ax, foot - ay], [25 + bx, foot - by], r))
+  mound(m, 25, ARROWROOT_MOUND) // the soil over the tips: the plant is held by it, not standing on its roots
   return [
     plantedPiece('Rizoma', 'algodao', -1, ['grama', 1]),
     stage('broto', 'Broto', b),
