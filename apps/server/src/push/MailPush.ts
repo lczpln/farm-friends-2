@@ -1,7 +1,6 @@
 import {
-  cameOvernight,
-  isAlertHour,
-  lastAlertMorning,
+  lastMailRound,
+  lettersCameAt,
   mailWords,
   PUSH_EVENT,
   waitingMail,
@@ -20,12 +19,11 @@ export interface MailPushDeps {
 }
 
 /**
- * Tells players who are away of their mail (Lucas 2026-12-27): once each morning what came by night, letters, orders
- * and late gifts together, and a friend's gift by day as it comes. It says all that waits, so the newest notification
- * takes the place of the one before.
+ * Tells players who are away of their mail as it comes, at any hour (Lucas 2026-12-27): letters at the mail's rounds, a
+ * friend's gift at once. It says all that waits, so the newest notification takes the place of the one before.
  */
 export class MailPush implements AwayCheck {
-  /** Only a morning that comes while the server is up is told: a restart never tells one twice. */
+  /** Only a round that comes while the server is up is told: a restart never tells one twice. */
   private checkedAt: EpochMs
 
   constructor(private readonly deps: MailPushDeps) {
@@ -34,16 +32,16 @@ export class MailPush implements AwayCheck {
 
   async check(): Promise<void> {
     const now = this.deps.now()
-    const morning = lastAlertMorning(now)
-    const isNews = morning > this.checkedAt
+    const round = lastMailRound(now)
+    const isNews = round > this.checkedAt
     this.checkedAt = now
     if (!isNews) return
-    for (const doc of [...this.deps.store.allPlayers()]) if (cameOvernight(doc, morning)) await this.tell(doc)
+    for (const doc of [...this.deps.store.allPlayers()]) if (lettersCameAt(doc, round)) await this.tell(doc)
   }
 
   async giftLeft(playerId: PlayerId): Promise<void> {
     const doc = this.deps.store.getPlayer(playerId)
-    if (doc && isAlertHour(this.deps.now())) await this.tell(doc)
+    if (doc) await this.tell(doc)
   }
 
   private async tell(doc: PlayerDoc): Promise<void> {

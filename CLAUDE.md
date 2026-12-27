@@ -321,8 +321,8 @@ it was drawn by the same artist as that house.
   PlayerDoc; `isPushEndpoint` lists the only hosts the server may send to. No `VAPID_*` keys, no notifications and no question.
   Client `push/PushAlerts`: the title asks (`askAboutAlerts`) at every opening until yes or no, then the switch in Configurações;
   permission is asked straight from the tap. An iPhone only gets them from the Home Screen, so its browser shows how.
-- Mail on the phone (Lucas 2026-12-27, event `mail`): what comes by night, letters, orders and gifts, is told once at 08:00 Brasília
-  (`push/quietHours.ts`: quiet from 22:00 to 08:00, for the mail alone), a friend's gift by day as it comes.
+- Mail on the phone (Lucas 2026-12-27, event `mail`): told as it comes, at any hour, with no quiet hours (Lucas): the NPCs' news at 00:00
+  Brasília and orders at 05:00 (`mail/mailRound.ts`), a friend's gift at once.
   One notification says all that waits unseen (`mailWords`), so a newer one takes the older one's place; no reminders. A gift's
   never says what is inside (Lucas), nor the mine letter's that the mine is open: reading it opens it. A farm with nobody on it
   stands still, so shared `mail/waitingMail.ts` works out its mail on a copy (`bringMail`, the tick's own rule) and server

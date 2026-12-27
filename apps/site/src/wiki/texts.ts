@@ -513,8 +513,8 @@ export const VILLAGE = {
   },
   parcels: (open: string): string =>
     `Tudo o que você encomenda da Ana e da Dona Cida chega às ${open}, em uma carta de cada uma: varas, iscas, ferramentas e barras. Abra a carta e toque em Retirar. Se a Bolsa estiver cheia, a encomenda fica guardada na carta.`,
-  alerts: (from: string, until: string): string =>
-    `Fora do jogo, o correio avisa no seu aparelho: às ${from}, tudo o que chegou durante a noite; das ${from} às ${until}, cada presente na hora. Ligue em Menu > Configurações > Notificações.`,
+  alerts:
+    'Fora do jogo, o correio avisa no seu aparelho assim que chega uma carta ou um presente. Ligue em Menu > Configurações > Notificações.',
   donateTitle: 'Doações e Livro de Ouro',
   donate: (amounts: string): string =>
     `Você pode doar na caixa em frente à capela (${amounts}). As doações de todos os jogadores se somam para restaurar a vila, uma construção de cada vez.`,
