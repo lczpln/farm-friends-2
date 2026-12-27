@@ -7,6 +7,9 @@ import { unlockLook } from '../ui/levelUp/UnlockBadge'
 import { FarmChest, type FarmChestParts } from './FarmChest'
 import { SeedCrate, type SeedCrateParts } from './SeedCrate'
 import { SessionEvents } from './FarmSession'
+import { PatriciaShop } from '../village/PatriciaShop'
+import type { NpcTalk } from '../village/NpcTalk'
+import { StallTrade } from '../village/StallTrade'
 import { LurdinhaStall, type LurdinhaStallParts } from '../village/LurdinhaStall'
 import type { BagView } from '../ui/BagPanel'
 import { CHEST } from '../constants/chest'
@@ -546,6 +549,46 @@ describe('the shop adapters', () => {
     expect(store(1)).toBe(CHEST.text.allStored)
     expect(store(INVENTORY.chestSlots)).toBe(CHEST.text.chestFull)
   })
+  it('sells feed only at Patricia’s stall, in batches with a single exchange on confirmation', () => {
+    vi.mocked(shopFeedback).mockClear()
+    const doc = player()
+    const send = vi.fn()
+    let reply!: (answer: StallResultReply) => void
+    let view!: BagView
+    const parts = {
+      room: {
+        connection: { isOpen: true },
+        send,
+        onMessage: (event: string, cb: typeof reply) => {
+          if (event === VILLAGE_MSG.stallResult) reply = cb
+        },
+      },
+      scene: { textures: { exists: () => true } },
+      bag: {
+        open: ([first]: BagView[]) => {
+          view = first!
+        },
+        awaitTrade: vi.fn(),
+        isShowing: (current: BagView) => current === view,
+        refresh: vi.fn(),
+      },
+      store: { doc, now: () => at(6), changed: vi.fn() },
+    } as unknown as LurdinhaStallParts
+    const trade = new StallTrade(parts)
+    new LurdinhaStall(trade).openSeeds()
+    expect(view.entries().map((e) => e.itemId)).toEqual(CROPS.map((c) => c.seedId))
+    new PatriciaShop(trade, {} as NpcTalk).open()
+    const feed = view.entries().find((e) => e.itemId === 'racao')!
+    const action = view.actionOf!(feed)!
+    expect(action.max).toBe(6)
+    expect(view.dealOf!(feed, 3)).toEqual({ kind: 'price', qty: 3, unit: 150 })
+    action.run!(3, cell)
+    action.run!(3, cell)
+    expect(send).toHaveBeenCalledExactlyOnceWith(VILLAGE_MSG.buyFeed, { qty: 3 })
+    expect(shopFeedback).not.toHaveBeenCalled()
+    reply({ action: 'buy', doc, serverTime: at(6), itemId: 'racao', qty: 3 })
+    expect(shopFeedback).toHaveBeenCalledExactlyOnceWith(parts, cell, 'racao', 450, true)
+  })
   it('only plays the sale on a successful reply, at the submitted slot and authoritative amount', () => {
     vi.mocked(shopFeedback).mockClear()
     const doc = player()
@@ -572,7 +615,7 @@ describe('the shop adapters', () => {
       store: { doc, now: () => 0, changed: vi.fn() },
       audio: { play: vi.fn() },
     } as unknown as LurdinhaStallParts
-    new LurdinhaStall(parts).openSell()
+    new LurdinhaStall(new StallTrade(parts)).openSell()
     const sellSome = () => sell.actionOf?.(sell.entries()[0]!)?.run?.(2, cell)
     sellSome()
     expect(send).toHaveBeenCalledWith(VILLAGE_MSG.stallSell, { items: [{ itemId: 'melancia', qty: 2, quality: 0 }] })

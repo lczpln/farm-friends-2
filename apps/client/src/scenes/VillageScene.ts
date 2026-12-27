@@ -132,6 +132,7 @@ import { addIcon } from '../ui/icons'
 import { ANA_SHOP } from '../constants/anaShop'
 import { AnaShop } from '../village/AnaShop'
 import { FairStall } from '../village/FairStall'
+import { StallTrade } from '../village/StallTrade'
 import { PatriciaShop } from '../village/PatriciaShop'
 import { LurdinhaStall } from '../village/LurdinhaStall'
 import { NpcTalk } from '../village/NpcTalk'
@@ -460,8 +461,9 @@ export class VillageScene extends Phaser.Scene {
       toast: this.toast,
       audio: this.audio,
     }
-    this.stall = new LurdinhaStall(shop)
-    this.patricia = new PatriciaShop(shop, this.talk)
+    const trade = new StallTrade(shop)
+    this.stall = new LurdinhaStall(trade)
+    this.patricia = new PatriciaShop(trade, this.talk)
     void this.patricia.load()
     const fairIndex = this.map.pieces.findIndex((piece) => piece.piece === VILLAGE_PIECE.fair)
     const fairImage = pieceImages[fairIndex]
