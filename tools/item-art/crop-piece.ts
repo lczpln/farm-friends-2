@@ -2,7 +2,7 @@
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { type JsonValue, pyJson } from '../lib/pyJson'
-import { ART_DIR, JSON_INDENT } from '../lib/paths'
+import { ART_DIR, ART_PIXEL, JSON_INDENT } from '../lib/paths'
 import { blow } from './painter'
 
 /** Shared legend entries: letters keep one meaning across every crop. */
@@ -19,12 +19,25 @@ export const BASE: ReadonlyMap<string, string> = new Map([
 ])
 export const MOUND = ['.ttutt.', 'uuuuuuu']
 const DEFAULT_SHADE = 0.2
+/** Screen px a drawing goes down for each unit its `at` goes down: the iso camera looks from 30 degrees up. */
+const ISO_HEIGHT = Math.cos(Math.PI / 6)
+/** Where a drawing's bottom middle stands, so `below` art px of it lie under the plant's foot. */
+const drawingAt = (below: number): number[] => [0, below ? -Math.round((below * ART_PIXEL) / ISO_HEIGHT) : 0, 0]
 
 export interface StageOptions {
   /** the legend is the stage's own (no BASE letters) */
   own?: boolean
   outline?: boolean
   shade?: number
+  /** a layer behind the drawing with no outline, the same size as it: a ripe root crop's raised soil, bristles too fine
+   *  for a line round them */
+  behind?: Pick<Drawing, 'rows' | 'legend'>
+  /** art px of the drawing that lie below the plant's foot (none by default) */
+  below?: number
+}
+interface Drawing {
+  rows: readonly string[]
+  legend: Legend
 }
 export type Legend = ReadonlyMap<string, string> | Readonly<Record<string, string>>
 /** key, label, rows, extra legend, options */
@@ -59,6 +72,17 @@ function checkRows(cid: string, sid: string, rows: readonly string[]): void {
   })
 }
 
+/** The part behind a stage's plant: shown with it, not outlined. */
+function partBehind(plant: ReadonlyMap<string, JsonValue>, drawing: Drawing, at: number[], shade: number): JsonValue {
+  return new Map<string, JsonValue>([
+    ['id', `${String(plant.get('id'))}-atras`],
+    ['if', plant.get('if')!],
+    ['relief', false],
+    ['outline', false],
+    ['pixels', { at, shade, legend: new Map(entriesOf(drawing.legend)), rows: [...drawing.rows] }],
+  ])
+}
+
 /** The piece's JSON: one drawn part per stage, picked by the "fase" select. */
 export function piece(
   cid: string,
@@ -91,7 +115,9 @@ export function piece(
       ['relief', false],
     ])
     if (opts.outline === false) part.set('outline', false)
-    part.set('pixels', { at: [0, 0, 0], shade: opts.shade ?? shade, legend: leg, rows })
+    const at = drawingAt(opts.below ?? 0)
+    if (opts.behind) parts.push(partBehind(part, opts.behind, at, opts.shade ?? shade))
+    part.set('pixels', { at, shade: opts.shade ?? shade, legend: leg, rows })
     parts.push(part)
   })
   return {

@@ -64,13 +64,13 @@ export const CROPS: readonly CropPiece[] = [
   [
     'amendoim',
     'Amendoim',
-    'Crop: peanut by stage (seed mound, sprout, low clover bush, bush with small yellow flowers, yellowing bush with pods at the foot). One plant per plot tile.',
+    'Crop: peanut by stage (seed mound, sprout, low clover bush, bush with small yellow flowers, yellowing bush over the raised, cracked soil that hides the pods). One plant per plot tile.',
     amendoim(),
   ],
   [
     'batata',
     'Batata',
-    'Crop: potato by stage (seed mound, sprout, leafy bush, bush in white flower, yellowing bush with potatoes dug at the foot). One plant per plot tile.',
+    'Crop: potato by stage (seed mound, sprout, leafy bush, bush in white flower, yellow tops fallen over the raised, cracked soil that hides the potatoes). One plant per plot tile.',
     batata(),
   ],
   [
@@ -94,7 +94,7 @@ export const CROPS: readonly CropPiece[] = [
   [
     'batata-doce',
     'Batata-doce',
-    'Crop: sweet potato by stage (seed mound, sprout, young vine, sprawling vine with heart leaves on purple stems, vine with the rose-purple root out of the soil). One plant per plot tile.',
+    'Crop: sweet potato by stage (seed mound, sprout, young vine, sprawling vine with heart leaves on purple stems, yellowing vine over the raised, cracked soil that hides the roots). One plant per plot tile.',
     batataDoce(),
   ],
   [
@@ -106,7 +106,7 @@ export const CROPS: readonly CropPiece[] = [
   [
     'milho',
     'Milho',
-    'Crop: corn by stage (seed mound, sprout, young blades, tall stalk with its tassel, ripe with ears in opened husks). One plant per plot tile; the plot tile carries dry or wet.',
+    'Crop: corn by stage (seed mound, sprout, young blades, tall stalk with its tassel, ripe with yellow ears in opened husks). One plant per plot tile; the plot tile carries dry or wet.',
     milho(),
   ],
   [
