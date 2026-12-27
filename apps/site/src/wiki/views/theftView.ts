@@ -48,6 +48,8 @@ export function theftSection(): HTMLElement {
       bullets(
         [
           dog.repair(doghouse.nivel, reis(doghouse.reis), number(doghouse.wood), duration(doghouse.hours * HOUR_MS)),
+          dog.name(facts.dogNameLetters),
+          dog.pet,
           dog.bark,
           dog.only,
         ],
