@@ -48,11 +48,21 @@ describe("the stove's recipe book", () => {
 
   it('shows the stars the dish would have and names the best thing that leaves the Bolsa', () => {
     const { cell, plank, start } = bookOf(
-      cook(['lenha', 1], ['peixe-lambari', 3, 1], ['tomate', 1, 3], ['abobora', 1, 2], ['milho', 2]),
+      cook(
+        ['lenha', 1],
+        ['peixe-tilapia', 3, 1],
+        ['tomate', 1, 3],
+        ['abobora', 1, 2],
+        ['milho', 2],
+        ['fuba', 2],
+        ['ovo', 2, 1],
+        ['leite-vaca', 1, 3],
+      ),
     )
     expect(cell('moqueca').quality).toBe(1)
     expect(plank('moqueca')).toMatchObject({ label: 'Cozinhar · tomate perfeito', cost: { itemId: 'lenha', qty: 1 } })
     expect(plank('sashimi').label).toBe('Cozinhar · peixe bom')
+    expect(plank('bolo-de-fuba').label).toBe('Cozinhar · leite perfeito')
     expect(plank('pamonha').label).toBe('Cozinhar')
     plank('moqueca').run!(1, { x: 0, y: 0 })
     expect(start).toHaveBeenCalledWith(expect.objectContaining({ product: 'moqueca' }))

@@ -10,7 +10,7 @@ import {
   type PlayerDoc,
   type StoveRecipe,
 } from '@ff2/shared'
-import { COOKING_PLACE, COOKING_TEXT } from '../constants/cooking'
+import { COOKING_PLACE, COOKING_TEXT, PLANK_NAMES } from '../constants/cooking'
 import type { BagRecipe } from '../ui/BagPanel'
 import { cookLabel } from './cookLabel'
 
@@ -41,8 +41,9 @@ function rowsOf<T extends readonly Ingredient[]>(
 /** The plank's words: they name the best thing that would leave the Bolsa. */
 function labelOf({ taken }: PanLoad): string {
   const best = taken.reduce((best, unit) => (unit.quality > best.quality ? unit : best))
-  const name = itemsServingAs(COMMON_FISH).includes(best.itemId) ? COOKING_TEXT.fish : itemInfo(best.itemId)!.name
-  return cookLabel(COOKING_PLACE.stove.verb, { itemId: best.itemId, name }, best.quality)
+  const itemId = itemsServingAs(COMMON_FISH).includes(best.itemId) ? COMMON_FISH : best.itemId
+  const name = PLANK_NAMES[itemId] ?? itemInfo(itemId)!.name
+  return cookLabel(COOKING_PLACE.stove.verb, { itemId, name }, best.quality)
 }
 
 /** The kitchen's recipes as the Bolsa is now (#803). The pan takes the cheapest units, as the server does (`panLoadOf`). */

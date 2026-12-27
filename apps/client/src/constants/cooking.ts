@@ -1,4 +1,4 @@
-import { atDensity, FARM_COMMAND, OVEN, STOVE } from '@ff2/shared'
+import { atDensity, BARN_ITEM_ID, COMMON_FISH, FARM_COMMAND, OVEN, STOVE } from '@ff2/shared'
 import { CHARACTER_CYCLE, type CharacterCycle } from './character'
 import type { PieceLight } from './lighting'
 
@@ -121,5 +121,10 @@ export const COOKING_TEXT = {
   noFuel: 'Falta lenha',
   missing: (ingredient: string) => `Falta ${ingredient.toLowerCase()}`,
   commonFish: 'Peixe comum',
-  fish: 'Peixe',
 } as const
+
+/** What the plank calls an ingredient whose own name is too long to stand beside the verb and the lenha. */
+export const PLANK_NAMES: Readonly<Partial<Record<string, string>>> = {
+  [COMMON_FISH]: 'Peixe',
+  [BARN_ITEM_ID.leiteVaca]: 'Leite',
+}
