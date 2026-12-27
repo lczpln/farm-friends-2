@@ -1,4 +1,5 @@
 import type Phaser from 'phaser'
+import { CAUSO_ALBUM } from '../../constants/causoAlbum'
 import { ICONS_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
 import { FRIEND_COUNT_PIP, FRIENDS_ICON, FRIENDS_TEXT } from '../../constants/friends'
@@ -9,7 +10,7 @@ import { pressFeel } from '../kit/feel'
 import { Pip } from '../kit/Pip'
 import { addScreenText } from '../paperSlice'
 
-/** One full-width profile link. Only Amigos has a pending request count. */
+/** One full-width profile link. The count tracks friend requests or unread album pages. */
 export class ProfileRow {
   private readonly hit: Phaser.GameObjects.Zone
   private readonly disc: Phaser.GameObjects.Image
@@ -43,7 +44,7 @@ export class ProfileRow {
         .setDisplaySize(15, 15)
         .setScrollFactor(0)
         .setDepth(UI_DEPTH + MENU_LAYER.content)
-    if (iconId === FRIENDS_ICON.friends)
+    if (iconId === FRIENDS_ICON.friends || iconId === CAUSO_ALBUM.book)
       this.count = new Pip(scene, FRIEND_COUNT_PIP, UI_DEPTH + MENU_LAYER.close, true)
     this.hit = scene.add
       .zone(0, 0, 1, 1)

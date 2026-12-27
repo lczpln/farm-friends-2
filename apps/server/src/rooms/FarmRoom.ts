@@ -30,6 +30,7 @@ import {
   readInvitation,
   rememberWolf,
   CAUSO_MEMORY,
+  flagCauso,
   VANE_FRAME,
   werewolfDraw,
   werewolfNight,
@@ -379,6 +380,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       const doc = this.deps.store.getPlayer(seat.auth.playerId)
       if (!doc || doc.energy.sleep || doc.story.seen.includes(CAUSO_MEMORY.saci)) return
       doc.story.seen.push(CAUSO_MEMORY.saci)
+      flagCauso(doc, 'saci')
       this.deps.store.markPlayerDirty(doc.id)
       this.sendDoc(client, doc)
     })
