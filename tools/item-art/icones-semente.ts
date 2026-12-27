@@ -177,7 +177,7 @@ const PINE_SEED = {
   tiers: [
     { top: 15, foot: 19, reach: 5 },
     { top: 12, foot: 16, reach: 4 },
-    { top: 9, foot: 13, reach: 3 },
+    { top: 10, foot: 13, reach: 3 },
   ],
 } as const
 

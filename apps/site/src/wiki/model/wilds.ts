@@ -5,6 +5,7 @@ import {
   BIG_ROCK_PICKAXE_TIER,
   BIG_TREE_AXE_TIER,
   FALLEN_TREES,
+  isBigTreeFrame,
   MATERIALS,
   STORM_DROPS,
   STUMP_SAPLING_LAST_MS,
@@ -77,7 +78,7 @@ export const materialRows = () =>
     biome: BIOMES.find((biome) => FORAGE[biome] === material.id),
   }))
 
-/** Each tree's seed: what it grows into and when, against its stump left in the ground. */
+/** Each tree's seed: the size of its tree and when it grows, against its stump left in the ground. */
 export const treeSeedRows = () =>
   TREE_SEEDS.map(({ id, name, sellPrice }) => {
     const { tree, ...growth } = TREE_SEED_GROWTH[id]
@@ -86,7 +87,7 @@ export const treeSeedRows = () =>
       name,
       sellPrice,
       ...growth,
-      tree: WILD_KINDS.find(({ frame }) => frame === tree)!.key,
+      isBig: isBigTreeFrame(tree),
       stumpMs: stumpRegrowMs(tree),
     }
   })

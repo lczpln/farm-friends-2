@@ -441,8 +441,9 @@ export const WILDS = {
   axe: 'As batidas da tabela são com o machado mais simples que corta cada coisa. Cada metal melhor economiza uma batida, até sobrar uma só.',
   seedsTitle: 'Sementes de árvore',
   seedsIntro:
-    'Cada árvore dá a sua própria semente. A semente e a muda não precisam de água. Aroeira, jequitibá e pinheiro são árvores de lenha: não dão fruta.',
-  seedsHead: ['Semente', 'Árvore', 'Brota em', 'Vira muda em', 'Adulta em', 'Toco volta em', 'Venda'],
+    'Cada árvore dá a sua própria semente. Os dias contam a partir do plantio, e não precisa regar. Aroeira, jequitibá e pinheiro são árvores de lenha: não dão fruta.',
+  seedsHead: ['Semente', 'Tamanho', 'Brota em', 'Vira muda em', 'Adulta em', 'Toco volta em', 'Venda'],
+  size: { small: 'Pequena', big: 'Grande' },
   stump: (sapling: string): string =>
     `Se você deixar o toco no chão, a mesma árvore volta sozinha, mais rápido do que plantando de novo. A muda aparece no toco ${sapling} antes. Na fazenda do tipo Mata, o toco volta ainda mais cedo.`,
   stumpSeed: (odds: string): string =>

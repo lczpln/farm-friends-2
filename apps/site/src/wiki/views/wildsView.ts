@@ -53,7 +53,7 @@ export function wildsSection(): HTMLElement {
         WILDS.seedsHead,
         treeSeedRows().map((seed) => [
           named(seed.id, seed.name),
-          WILDS.name[seed.tree] ?? seed.tree,
+          seed.isBig ? WILDS.size.big : WILDS.size.small,
           duration(seed.sproutAtMs),
           duration(seed.saplingAtMs),
           duration(seed.growMs),
