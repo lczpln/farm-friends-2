@@ -284,6 +284,10 @@ export class FarmWorkFlow {
     const harvest = outcome.harvest
     if (command.type !== FARM_COMMAND.harvest || !harvest) return
     const at = space.cellOnScreen(command.u, command.v)
+    // The new Nível first: with the menu or the Bolsa open the XP lands at once, and its show starts as it does.
+    if (harvest.levelsGained > 0) {
+      feedback.emit('levelUp', { from: harvest.level - harvest.levelsGained, to: harvest.level })
+    }
     feedback.emit('harvestJudged', {
       stars: harvest.quality,
       xp: harvest.xp,
@@ -291,9 +295,6 @@ export class FarmWorkFlow {
       screenX: at.x,
       screenY: at.y,
     })
-    if (harvest.levelsGained > 0) {
-      feedback.emit('levelUp', { from: harvest.level - harvest.levelsGained, to: harvest.level })
-    }
   }
 
   private afterWork(outcome: PlotOutcome, job: WorkJob): void {
