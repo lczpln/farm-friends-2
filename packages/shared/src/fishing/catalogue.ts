@@ -17,7 +17,7 @@ export interface Rod {
 }
 export const RODS: readonly Rod[] = [
   { id: 'bambu', name: 'Vara de bambu', nivel: 1, ring: 1.0 },
-  { id: 'bronze', name: 'Vara de bronze', nivel: 12, ring: 1.15 },
+  { id: 'bronze', name: 'Vara de cobre', nivel: 12, ring: 1.15 },
   { id: 'prata', name: 'Vara de prata', nivel: 24, ring: 1.3 },
   { id: 'ouro', name: 'Vara de ouro', nivel: 30, afterBeta: true, ring: 1.45 },
 ]

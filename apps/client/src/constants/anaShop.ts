@@ -51,7 +51,7 @@ export const ANA_SHOP = {
     'isca-tucunare': 'Atrai tucunaré',
   } as Record<string, string>,
   lines: {
-    'ferramenta-vara-bronze': 'Bronze! Foi com uma dessas que eu ganhei minha primeira medalha.',
+    'ferramenta-vara-bronze': 'Cobre! Foi com uma dessas que eu ganhei minha primeira medalha.',
     'ferramenta-vara-prata': 'Prata... essa já fisgou pintado de metro, {primo}.',
     'isca-minhoca': 'Minhoca fresquinha. Clássico não falha.',
     'isca-massa': 'Massa de fubá: tilápia não resiste.',

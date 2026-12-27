@@ -29,7 +29,7 @@ import {
 import { describe, expect, it } from 'vitest'
 import { carpentryPieces } from './model/decorations'
 import { repairRows } from './model/repairs'
-import { CARPENTRY, AREA_SHAPE, AREA_TOOL_LABEL, UNLOCK, toolWithTier } from './texts'
+import { CARPENTRY, AREA_SHAPE, AREA_TOOL_LABEL, TIER_NAME, UNLOCK, toolIcon, toolWithTier } from './texts'
 import { FIRST_LEVEL, LAST_LEVEL, XP_LAST_LEVEL } from './constants'
 import { OPEN_FISH, OPEN_SPOTS, baitRows, fishRows, rodRows } from './model/fishing'
 import { cropCards, sortCrops } from './model/crops'
@@ -288,4 +288,10 @@ describe('smart search', () => {
 it('keeps the readable duration text for both hour and multi-day clocks', () => {
   expect(duration(2 * HOUR_MS)).toBe('2 h')
   expect(duration(48 * HOUR_MS)).toBe('2 dias')
+})
+
+it('finds the picture of every tool at every tier, copper included (its icon id is still bronze)', () => {
+  const sheet = readFileSync(join(WIKI_DIR, '../../public/arte/icones.json'), 'utf8')
+  const icons = new Set((JSON.parse(sheet) as { icons: { id: string }[] }).icons.map((icon) => icon.id))
+  for (const tool of FORGE_TOOLS) TIER_NAME.forEach((_, tier) => expect(icons).toContain(toolIcon(tool, tier)))
 })

@@ -275,7 +275,8 @@ At one DAY each, Nível 15, 25, 36 and 40 move at most a day in the spending sim
 
 **Tools.** No durability (decided); four tiers. Lucas 2026-12-11: every farmer starts with iron tools (wooden tools
 make no sense) and climbs bronze, prata, ouro (more may follow); the tier numbers in code are 0 = ferro, 1 = bronze,
-2 = prata, 3 = ouro. Which bars each tier's forge recipe takes is still open (the costs above are the old ladder's). The blacksmith sells for coins
+2 = prata, 3 = ouro. Players read tier 1 as "cobre", the name of the ore and bar it is made of (Lucas
+2026-12-26); `bronze` stays as its id in code, saves and art. Which bars each tier's forge recipe takes is still open (the costs above are the old ladder's). The blacksmith sells for coins
 only; with your own forge you pay a third of the coins and bring iron bars and charcoal, which makes the forge (and
 trade with serra and mata players) worth it. A tier never cuts a work's energy (owner 2026-12-17, #401: the old
 ×0.85, ×0.7, ×0.55 cut is dropped); it opens content: the bronze axe fells big trees and the bronze pickaxe breaks big

@@ -223,12 +223,13 @@ export const TOOL_NAME: Record<ForgeTool, string> = {
 }
 export const AREA_TOOL_LABEL: Record<AreaTool, string> = { enxada: 'Enxada', regador: 'Regador' }
 /** Tier names by tier number: 0 is the start tool. */
-export const TIER_NAME = ['ferro', 'bronze', 'prata', 'ouro'] as const
+export const TIER_NAME = ['ferro', 'cobre', 'prata', 'ouro'] as const
 export const toolWithTier = (tool: ForgeTool, tier: number): string =>
   `${TOOL_NAME[tool]} de ${TIER_NAME[tier] ?? ''}`.trim()
-/** Icon id of a tool at a tier (the start tier has no suffix). */
-export const toolIcon = (tool: ForgeTool, tier: number): string =>
-  tier === 0 ? `ferramenta-${tool}` : `ferramenta-${tool}-${TIER_NAME[tier]}`
+/** How each tier's icon id ends: the start tool has no ending, and copper keeps the id `bronze` it had. */
+const TIER_ICON_SUFFIX = ['', '-bronze', '-prata', '-ouro'] as const
+/** Icon id of a tool at a tier. */
+export const toolIcon = (tool: ForgeTool, tier: number): string => `ferramenta-${tool}${TIER_ICON_SUFFIX[tier] ?? ''}`
 
 export const GARDEN = {
   title: 'Horta cercada',
@@ -248,7 +249,7 @@ export const FORGE = {
   title: 'Forja da Dona Cida',
   intro: (open: string, close: string): string =>
     `Converse com a Dona Cida das ${open} às ${close} e a ferramenta fica pronta na hora. Com a forja fechada, faça o pedido no mural da porta: o Danilo entrega à meia-noite.`,
-  head: ['Ferramenta', 'Bronze', 'Prata', 'Ouro'],
+  head: ['Ferramenta', 'Cobre', 'Prata', 'Ouro'],
   cell: (level: number, reis: string, bars: number, barName: string): string =>
     `Nível ${level} · ${reis} · ${unbroken(`${bars} ${barName.toLowerCase().replace(/^barra /, 'barras ')}`)}`,
   barsTitle: 'Barras',

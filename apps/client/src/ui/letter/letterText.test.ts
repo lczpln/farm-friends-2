@@ -91,7 +91,7 @@ describe('letter words', () => {
   it('keeps the mine directions when Cida also has forge news', () => {
     const words = letterWords({ from: 'cida', unlocks: ['mina', 'regador-1', 'picareta-2'] }, 'Lu', 'mulher')
     expect(words.lines[0]).toBe('Oi, Lu!')
-    expect(words.lines[1]).toContain('Leva a picareta. Aprendi a fazer regador de bronze e picareta de prata.')
+    expect(words.lines[1]).toContain('Leva a picareta. Aprendi a fazer regador de cobre e picareta de prata.')
     expect(words.signature).toBe('Dona Cida')
     expect(letterWords({ from: 'cida', unlocks: ['mina'] }, undefined, 'homem').lines.join(' ')).not.toContain('forja')
   })

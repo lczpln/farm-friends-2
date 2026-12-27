@@ -15,7 +15,7 @@ export const FORGE_TEXT = {
   orderHeading: 'Entrega à meia-noite',
   lowBalance: 'Faltam réis',
   needBars: 'Faltam barras',
-  /** "Regador de bronze": the tool at a tier. */
+  /** "Regador de cobre": the tool at a tier. */
   toolAt: (tool: ForgeTool, tier: number) => `${FORGE_TOOL_NAMES[tool]} de ${TIER_NAMES[tier] ?? TIER_NAMES.at(-1)}`,
   forge: 'Forjar',
   /** On the plank held down while Dona Cida hammers. */
